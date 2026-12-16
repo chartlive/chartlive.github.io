@@ -14,7 +14,7 @@ window.addEventListener('unhandledrejection', (e) => { try { window.__errs.push(
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v3.0.6';
+const VERSION = 'v3.0.7';
 
 /* ── 카테고리 ─────────────────────────────────────────── */
 const CATS = [
@@ -348,12 +348,13 @@ async function pumpJina() {
     setTimeout(pumpJina, 30);
   }
 }
-/* jina 텍스트에서 JSON 객체 추출 */
+/* jina 텍스트에서 JSON 객체/배열 추출 (중괄호·대괄호 짝 맞추기) */
 function parseJsonText(text, marker) {
   let start = marker ? text.indexOf(marker) : -1;
   if (start < 0) start = text.indexOf('{');
   if (start < 0) throw new Error('응답 형식 오류');
-  let depth = 0, inStr = false, esc = false;
+  const stack = [];
+  let inStr = false, esc = false;
   for (let i = start; i < text.length; i++) {
     const ch = text[i];
     if (inStr) {
@@ -362,9 +363,12 @@ function parseJsonText(text, marker) {
       else if (ch === '"') inStr = false;
       continue;
     }
-    if (ch === '"') inStr = true;
-    else if (ch === '{') depth++;
-    else if (ch === '}') { depth--; if (depth === 0) return JSON.parse(text.slice(start, i + 1)); }
+    if (ch === '"') { inStr = true; continue; }
+    if (ch === '{' || ch === '[') stack.push(ch);
+    else if (ch === '}' || ch === ']') {
+      stack.pop();
+      if (!stack.length) return JSON.parse(text.slice(start, i + 1));
+    }
   }
   throw new Error('응답 형식 오류');
 }
@@ -1130,6 +1134,7 @@ async function chartData(it, range) {
     else if (it.cat === 'coin') out = await bithumbChart(it, range);
     else out = await yahooChart(it, range);
   } catch (e) {
+    state.lastChartErr = 'primary: ' + ((e && e.message) || e);
     if (it.src === 'nidx' || it.src === 'nstk') out = await yahooChart(it, range).catch(() => null);
     else throw e;
   }
