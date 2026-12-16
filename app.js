@@ -2333,9 +2333,10 @@ function scheduleDraw() {
 }
 function monthKeyKst(t) { const p = tzParts(t, 'Asia/Seoul'); return `${p.y}.${String(p.m).padStart(2, '0')}`; }
 function yearKeyKst(t) { return String(tzParts(t, 'Asia/Seoul').y); }
-function fmtXTime(t, range) {
+function fmtXTime(t, range, multiDay) {
   const k = tfMeta(range).kind;
   if (k === 'min') {
+    if (multiDay) return `${md(t)} ${hm(t)}`;
     const d = new Date(t);
     return (d.getHours() === 0 && d.getMinutes() === 0) ? md(t) : hm(t);
   }
@@ -2575,11 +2576,12 @@ function drawChart() {
   ctx.font = '600 9px Pretendard, -apple-system, sans-serif';
   ctx.fillStyle = C.tx3; ctx.textBaseline = 'middle';
   const xCount = g.plotW < 250 ? 3 : 4;
+  const xMulti = (cs[iEnd].t - cs[iStart].t) > 1.6 * 86400e3;
   let lastRight = -1e9;
   for (let k = 0; k < xCount; k++) {
     const frac = k / (xCount - 1);
     const idx = Math.max(0, Math.min(n - 1, Math.round(a + span * frac)));
-    const label = fmtXTime(cs[idx].t, CH.range);
+    const label = fmtXTime(cs[idx].t, CH.range, xMulti);
     const x = g.padL + frac * g.plotW;
     const w = ctx.measureText(label).width;
     const align = k === 0 ? 'left' : k === xCount - 1 ? 'right' : 'center';
