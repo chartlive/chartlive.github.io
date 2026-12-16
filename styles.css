@@ -157,7 +157,7 @@ main{ padding-bottom:calc(var(--nav-h) + 26px + env(safe-area-inset-bottom)); }
 /* 종목 행 */
 .row{
   /* 가격 칸은 최소 120px 고정 — 값이 바뀌어도 칸 폭·스파크라인 위치가 흔들리지 않는다 */
-  display:grid; grid-template-columns:minmax(0,1fr) 62px minmax(120px, max-content);
+  display:grid; grid-template-columns:minmax(0,1fr) 62px 130px;
   align-items:center; gap:6px;
   width:100%; padding:9px 14px; min-height:60px;
   border-bottom:1px solid color-mix(in srgb, var(--line) 70%, transparent);
