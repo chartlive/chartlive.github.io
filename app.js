@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.2.0';
+const VERSION = 'v4.2.1';
 
 /* ── 카테고리 ─────────────────────────────────────────── */
 const CATS = [
@@ -295,6 +295,18 @@ function tzClock(tz) {
   const mins = (parseInt(p.hour, 10) % 24) * 60 + parseInt(p.minute, 10);
   return { dow, mins, weekend: dow === 0 || dow === 6 };
 }
+/* 넥스트레이드(NXT) 프리·애프터마켓이 지금 살아 있는지 — 네이버가 준 세션 정보가 기준 */
+function nxtLive(it) {
+  const q = state.quotes[it.id];
+  const nx = q && q.nx;
+  if (!nx || nx.status !== 'OPEN' || !(nx.p > 0)) return null;
+  if (nx.ts && Date.now() - nx.ts > 15 * 60e3) return null;   // 오래된 시세로 배지를 띄우지 않는다
+  const t = tzClock(TZ.KR);
+  if (t.weekend) return null;
+  if (t.mins >= 540 && t.mins < 930) return null;              // 정규장에는 '장중'을 쓴다
+  return nx;
+}
+function nxtLabel(nx) { return nx && nx.sess === 'pre' ? 'NXT 프리' : 'NXT 애프터'; }
 function marketState(it) {
   const q = state.quotes[it.id];
   const mk = it.mk;
@@ -320,6 +332,8 @@ function marketState(it) {
     return { on:false, label:'마감', cls:'closed' };
   }
   if (mk === 'KR') {
+    const nx = nxtLive(it);
+    if (nx) return { on:true, label:nxtLabel(nx), cls:'nxt' };
     const t = tzClock(TZ.KR);
     if (!t.weekend && t.mins >= 540 && t.mins < 930) return { on:true, label:'장중', cls:'open' };
     return { on:false, label:'마감', cls:'closed' };
@@ -575,6 +589,59 @@ function parseNaver(text) {
   if (!Array.isArray(j.datas)) throw new Error('네이버 응답 형식 오류');
   return j.datas;
 }
+/* ── KRX 정규장 종가 기록 ───────────────────────────────
+   네이버·다음 모두 15:30 이후에는 NXT 체결을 현재가에 합쳐서 내려주고, KRX 정규장 종가만 따로 주는 필드가 없다.
+   그래서 정규장(09:00~15:30)에 마지막으로 받은 시세를 그 종목의 ‘정규장 종가’로 기기에 기록해 두고 쓴다. */
+const KRXC = { map: LS.get('ml.krxclose', {}) || {}, at: 0 };
+function inRegularKr() {
+  const t = tzClock(TZ.KR);
+  return !t.weekend && t.mins >= 540 && t.mins < 930;
+}
+function krxCloseSet(id, p) {
+  if (!(p > 0)) return;
+  const d = new Date();
+  const key = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+  const cur = KRXC.map[id];
+  if (!cur || cur.d !== key || cur.p !== p) {
+    KRXC.map[id] = { d: key, p };
+    if (Date.now() - KRXC.at > 5000) {
+      KRXC.at = Date.now();
+      try { LS.set('ml.krxclose', KRXC.map); } catch (_) {}
+    }
+  }
+}
+function krxCloseOf(it) {
+  const m = KRXC.map[it.id];
+  return m && isNum(m.p) && m.p > 0 ? m.p : NaN;
+}
+
+/* 등락 부호: compareToPreviousPrice.code 1 하락 · 2 상승 · 3 보합 */
+function signedBy(cmp, raw) {
+  const v = num(raw);
+  if (!isNum(v)) return NaN;
+  const code = cmp && cmp.code;
+  return code === '1' ? -Math.abs(v) : code === '2' ? Math.abs(v) : v;
+}
+/* 넥스트레이드(NXT) 프리·애프터마켓 — 네이버가 내려주는 overMarketPriceInfo */
+function nxtParse(d) {
+  const om = d && d.overMarketPriceInfo;
+  if (!om) return null;
+  const p = num(om.overPrice);
+  if (!(p > 0)) return null;
+  const c = signedBy(om.compareToPreviousPrice, om.compareToPreviousClosePriceRaw ?? om.compareToPreviousClosePrice);
+  const sess = om.tradingSessionType === 'PRE_MARKET' ? 'pre'
+    : om.tradingSessionType === 'AFTER_MARKET' ? 'after'
+    : (d.marketSessionType === 'preMarket' ? 'pre' : 'after');
+  const lt = om.localTradedAt ? new Date(om.localTradedAt).getTime() : Date.now();
+  return {
+    sess, status: om.overMarketStatus || '', p, c,
+    pc: signedBy(om.compareToPreviousPrice, om.fluctuationsRatioRaw ?? om.fluctuationsRatio),
+    prev: isNum(c) ? p - c : NaN,
+    open: num(om.openPrice), high: num(om.highPrice), low: num(om.lowPrice),
+    vol: num(om.accumulatedTradingVolumeRaw ?? om.accumulatedTradingVolume),
+    ts: isNaN(lt) ? Date.now() : lt,
+  };
+}
 function applyNaver(datas, kind) {
   let ok = 0;
   for (const d of datas) {
@@ -588,17 +655,23 @@ function applyNaver(datas, kind) {
       id = it ? it.id : ('kx:' + code);
     }
     if (!id) continue;
-    const p = num(d.closePriceRaw ?? d.closePrice);
+    const nx = nxtParse(d);
+    const nxOn = !!(nx && nx.status === 'OPEN');
+    const closeP = num(d.closePriceRaw ?? d.closePrice);
+    const cReg = signedBy(d.compareToPreviousPrice, d.compareToPreviousClosePriceRaw ?? d.compareToPreviousClosePrice);
+    const pcReg = signedBy(d.compareToPreviousPrice, d.fluctuationsRatioRaw ?? d.fluctuationsRatio);
+    // 프리·애프터 장중에는 네이버 현재가(closePrice)까지 NXT 시세로 내려온다 → NXT 값을 현재가로 쓰고,
+    // KRX 정규장 종가는 정규장(09:00~15:30) 마지막 시세를 이 기기에 직접 기록해 둔 값을 쓴다.
+    const p = nxOn ? nx.p : closeP;
     if (!(p > 0)) continue;
-    const cRaw = num(d.compareToPreviousClosePriceRaw ?? d.compareToPreviousClosePrice);
-    const signCode = d.compareToPreviousPrice?.code;      // 1 하락 · 2 상승 · 3 보합
-    const c = signCode === '1' ? -Math.abs(cRaw) : signCode === '2' ? Math.abs(cRaw) : (isNum(cRaw) ? cRaw : 0);
-    const pc = num(d.fluctuationsRatioRaw ?? d.fluctuationsRatio);
+    const c = nxOn ? nx.c : cReg;
     const prev = isNum(c) ? p - c : NaN;
+    if (!nxOn && kind === 'stk' && inRegularKr()) krxCloseSet(id, p);
     const lt = d.localTradedAt ? new Date(d.localTradedAt).getTime() : Date.now();
     state.quotes[id] = {
-      p, c, pc: (signCode === '1' ? -Math.abs(pc) : signCode === '2' ? Math.abs(pc) : pc),
-      prev, open: num(d.openPriceRaw ?? d.openPrice), high: num(d.highPriceRaw ?? d.highPrice), low: num(d.lowPriceRaw ?? d.lowPrice),
+      p, c, pc: nxOn ? nx.pc : pcReg,
+      prev, nx: nxOn ? nx : null,
+      open: num(d.openPriceRaw ?? d.openPrice), high: num(d.highPriceRaw ?? d.highPrice), low: num(d.lowPriceRaw ?? d.lowPrice),
       vol: num(d.accumulatedTradingVolumeRaw ?? d.accumulatedTradingVolume),
       ts: isNaN(lt) ? Date.now() : lt, src: '네이버', delayed: false,
       mst: d.marketStatus || '',
@@ -1221,6 +1294,8 @@ function paint() {
       }
       const cmEl = el.querySelector('.r-cm');
       if (cmEl) { const cm = cmOf(it); cmEl.textContent = cm ? cm.label : ''; cmEl.title = cm ? cm.title : ''; }
+      const stEl = el.querySelector('.r-state');
+      if (stEl) { const st = marketState(it); stEl.className = 'r-state ' + st.cls; stEl.textContent = st.label; }
     }
     if (q && isNum(q.p)) shownP[id] = q.p;
   }
@@ -1371,7 +1446,8 @@ function buildSheet(it) {
         <div class="ctype" id="chartType" role="group" aria-label="차트 형식">
           <button type="button" data-ct="candle">봉</button>
           <button type="button" data-ct="line">선</button>
-          <button type="button" id="chartFull" class="cfull" aria-label="가로 전체화면" title="가로 전체화면">⛶</button>
+          <button type="button" id="chartPort" class="cfull" aria-label="세로 전체화면" title="세로로 크게 보기">⛶</button>
+          <button type="button" id="chartLand" class="cfull" aria-label="가로 회전 전체화면" title="가로로 돌려 보기">⟳</button>
           <button type="button" id="chartReset" class="creset" aria-label="차트 초기화" title="차트 초기화">↺</button>
         </div>
       </div>
@@ -1417,8 +1493,10 @@ function buildSheet(it) {
     syncChartHeight();
     updateChartLegend(); scheduleDraw();
   };
-  const cf = $('#chartFull');
-  if (cf) cf.onclick = () => enterLandscape();
+  const cp = $('#chartPort');
+  if (cp) cp.onclick = () => { if (land.on && land.mode === 'port') closeChartFull(); else openChartFull('port'); };
+  const cl = $('#chartLand');
+  if (cl) cl.onclick = () => { if (land.on && land.mode === 'land') closeChartFull(); else openChartFull('land'); };
   const ct = $('#chartType');
   if (ct) ct.onclick = (e) => {
     const b = e.target.closest('[data-ct]');
@@ -1454,7 +1532,7 @@ function updateSheet() {
       </div>
       <div class="d-chg">
         ${chip}
-        <span class="d-state"><i></i>${st.label}</span>
+        <span class="d-state ${st.cls}"><i></i>${st.label}</span>
       </div>`;
     const dpEl = priceEl.querySelector('.d-px');
     if (dpEl && isNum(q.p)) {
@@ -1484,6 +1562,17 @@ function updateSheet() {
     } else {
       add('전일 종가', isNum(q.prev) ? pricePlain(it, q.prev) : '–');
       add('전일 대비', isNum(q.c) ? signedPrice(it, q.c) : '–');
+    }
+    const nxl = nxtLive(it);
+    if (nxl) {
+      // KRX 정규장 종가 ↔ NXT 프리·애프터 현재가를 나란히 비교
+      const kc = krxCloseOf(it);
+      const dif = (isNum(kc) && isNum(nxl.p)) ? nxl.p - kc : NaN;
+      if (isNum(kc)) add('KRX 정규장 종가', pricePlain(it, kc));
+      const difTxt = (isNum(dif) && dif !== 0)
+        ? ` <em class="nxt-diff ${dirOf(dif)}">${dif > 0 ? '+' : '-'}${fmt(Math.abs(dif), dpOf(it, nxl.p))}</em>` : '';
+      add(nxl.sess === 'pre' ? 'NXT 프리 현재가' : 'NXT 애프터 현재가', isNum(nxl.p) ? pricePlain(it, nxl.p) + difTxt : '–');
+      if (isNum(nxl.vol) && nxl.vol > 0) add(nxl.sess === 'pre' ? 'NXT 프리 거래량' : 'NXT 애프터 거래량', fmtVol(nxl.vol));
     }
     if (isNum(q.open)) add('시가', pricePlain(it, q.open));
     add('고가', isNum(q.high) ? pricePlain(it, q.high) : '–');
@@ -1525,6 +1614,7 @@ function updateSheet() {
     const parts = [];
     if (it.id === 'gold' || it.id === 'silver') parts.push('<b>금·은은 국제 현물(XAU/USD·XAG/USD, $/oz) 기준</b>이고 등락률·전일가·차트까지 모두 같은 현물 시세로 보여줘요.');
     if (it.cat === 'coin') parts.push('코인 원화 시세는 업비트(막히면 빗썸) 기준, 김치프리미엄은 코인베이스 달러 × 원/달러로 계산해요.');
+    if (nxtLive(it)) parts.push('프리·애프터 시세는 <b>넥스트레이드(NXT)</b> 기준이고, 정규장 종가는 <b>한국거래소(KRX)</b> 기준이에요.');
     if (it.src === 'nstk' || it.src === 'nidx') parts.push('국내 시세는 네이버 금융(한국거래소 기준)에서 받아와요.');
     if (it.src === 'cnbc' && it.cat !== 'fut') parts.push('해외 시세는 CNBC Quote 기준이며, 장 마감 뒤에는 마지막 거래가가 표시돼요.');
     if (it.cat === 'fut') parts.push('선물은 CNBC·Yahoo 최근월물 기준이고, 차트는 같은 심볼의 실제 OHLC 봉이에요. 목록의 1월물·3월물 배지는 실제 계약월이에요.');
@@ -2364,25 +2454,36 @@ function syncChartHeight() {
   wrap.style.height = (204 + chartSubCount() * 58) + 'px';
 }
 
-/* ── 차트 가로 채움(전체화면) 모드 ──
-   세로 화면에서도 차트 카드를 #landRot(rotate 90deg)로 옮겨 가로 전체화면으로 펼친다.
-   캔버스·툴바·이벤트는 그대로 같은 DOM을 쓴다. */
-const land = { on: false, card: null, anchor: null };
-function enterLandscape() {
-  if (land.on || !sheetOpen) return;
-  const card = $('#sheetScroll .chartcard');
-  const ov = $('#landOv'), rot = $('#landRot');
-  if (!card || !ov || !rot) return;
-  const anchor = document.createComment('chartcard');
-  card.parentNode.insertBefore(anchor, card);
-  land.anchor = anchor; land.card = card;
-  rot.appendChild(card);
-  land.on = true;
+/* ── 차트 전체화면 모드 (v4.2.1) ──
+   · port : 화면을 돌리지 않고 세로 방향 그대로 모바일 화면 전체(100vw × 100dvh)를 차트로 채운다
+   · land : 카드를 #landRot(rotate 90deg)로 옮겨 가로 전체화면으로 펼친다(기존 v4.2.0 방식)
+   두 모드는 같은 카드 DOM을 서로 옮겨 다니며 바로 전환하고, ✕ 또는 같은 버튼을 다시 누르면 상세 시트로 돌아간다. */
+const land = { on: false, mode: 'land', card: null, anchor: null };
+function openChartFull(mode) {
+  if (!sheetOpen) return;
+  const ov = $('#landOv'), rot = $('#landRot'), port = $('#landPort');
+  if (!ov || !rot || !port) return;
+  const want = mode === 'port' ? 'port' : 'land';
+  if (!land.on) {
+    const card = $('#sheetScroll .chartcard');
+    if (!card) return;
+    const anchor = document.createComment('chartcard');
+    card.parentNode.insertBefore(anchor, card);
+    land.anchor = anchor; land.card = card;
+    land.on = true;
+    ov.hidden = false;
+  }
+  const card = land.card;
+  if (!card) return;
+  const target = want === 'port' ? port : rot;
+  rot.hidden = want !== 'land';
+  port.hidden = want !== 'port';
+  if (card.parentNode !== target) target.appendChild(card);
+  land.mode = want;
   document.documentElement.classList.add('land-on');
-  ov.hidden = false;
   CH.hover = null; CH.pinned = false; CH.pointers.clear(); CH.drag = null; CH.pinch = null;
   const redraw = () => {
-    if (!land.on) return;
+    if (!land.on || land.mode !== want) return;
     if (CH.view) clampView(CH.view.a, CH.view.b);
     updateChartLegend(); drawChart();
   };
@@ -2390,11 +2491,11 @@ function enterLandscape() {
   setTimeout(redraw, 120);
   setTimeout(redraw, 360);
 }
-function exitLandscape() {
+function closeChartFull() {
   if (!land.on) return;
   land.on = false;
   document.documentElement.classList.remove('land-on');
-  const ov = $('#landOv'), card = land.card;
+  const ov = $('#landOv'), rot = $('#landRot'), port = $('#landPort'), card = land.card;
   if (card) {
     if (land.anchor && land.anchor.parentNode) {
       land.anchor.parentNode.insertBefore(card, land.anchor);
@@ -2403,8 +2504,10 @@ function exitLandscape() {
       const host = $('#sheetScroll'); if (host) host.appendChild(card);
     }
   }
+  if (rot) rot.hidden = true;
+  if (port) port.hidden = true;
   if (ov) ov.hidden = true;
-  land.card = null; land.anchor = null;
+  land.card = null; land.anchor = null; land.mode = 'land';
   CH.hover = null; CH.pinned = false; CH.pointers.clear(); CH.drag = null; CH.pinch = null;
   if (sheetOpen) {
     syncChartHeight();
@@ -2418,6 +2521,8 @@ function exitLandscape() {
     setTimeout(redraw, 340);
   }
 }
+function enterLandscape() { openChartFull('land'); }
+function exitLandscape() { closeChartFull(); }
 function clampView(a, b) {
   const n = CH.candles.length;
   if (!n) return;
@@ -3088,7 +3193,7 @@ function chartPoint(clientX, clientY) {
   const cv = $('#chartCanvas');
   if (!cv) return { x: 0, y: 0 };
   const rect = cv.getBoundingClientRect();
-  if (land.on) return { x: clientY - rect.top, y: rect.right - clientX };
+  if (land.on && land.mode === 'land') return { x: clientY - rect.top, y: rect.right - clientX };
   return { x: clientX - rect.left, y: clientY - rect.top };
 }
 function chartIdxFromX(x) {
@@ -4183,6 +4288,7 @@ function bind() {
   $('#searchBtn').onclick = () => setNav('search');
   $('#newsRefresh') && ($('#newsRefresh').onclick = () => loadNews(true));
   $('#landClose') && ($('#landClose').onclick = exitLandscape);
+  $('#portClose') && ($('#portClose').onclick = exitLandscape);
   $('#refreshBtn').onclick = () => {
     Object.values(SRC).forEach(s => { s.next = 0; s.last = 0; });
     sparkFetched.at = 0;

@@ -182,6 +182,13 @@ main{ padding-bottom:calc(var(--nav-h) + 26px + env(safe-area-inset-bottom)); }
 .badge.cmd{ color:#b98a5e; border-color:rgba(185,138,94,.3); background:rgba(185,138,94,.1); }
 .r-state{ font-weight:600; }
 .r-state.open{ color:var(--up); }
+/* NXT 프리·애프터 배지 (v4.2.1) — 마감과 확실히 구분되는 보라 배지 */
+.r-state.nxt{
+  display:inline-flex; align-items:center; padding:1px 5px; border-radius:5px; line-height:1.3;
+  font-size:9.5px; font-weight:800; letter-spacing:.1px;
+  color:#c4b5fd; background:rgba(139,92,246,.18); border:1px solid rgba(139,92,246,.45);
+}
+:root[data-theme="light"] .r-state.nxt{ color:#6d28d9; background:rgba(124,58,237,.1); border-color:rgba(124,58,237,.3); }
 .r-cm{ padding:1px 4px; border-radius:4px; font-size:9.5px; font-weight:700; line-height:1.15; color:var(--tx-2); background:color-mix(in srgb, var(--tx-3) 13%, transparent); white-space:nowrap; }
 .r-cm:empty{ display:none; }
 :root[data-colors="global"] .r-state.open{ color:#0ecb81; }
@@ -377,6 +384,11 @@ main{ padding-bottom:calc(var(--nav-h) + 26px + env(safe-area-inset-bottom)); }
   background:var(--card); border:1px solid var(--line); padding:2px 6px; border-radius:6px;
 }
 .d-state i{ width:5px; height:5px; border-radius:50%; background:currentColor; }
+.d-state.nxt{ color:#c4b5fd; border-color:rgba(139,92,246,.45); background:rgba(139,92,246,.16); }
+:root[data-theme="light"] .d-state.nxt{ color:#6d28d9; border-color:rgba(124,58,237,.3); background:rgba(124,58,237,.08); }
+.stat .v .nxt-diff{ font-style:normal; font-size:11px; font-weight:750; margin-left:3px; }
+.stat .v .nxt-diff.up{ color:var(--up); }
+.stat .v .nxt-diff.down{ color:var(--down); }
 
 .dayrange{ margin:14px 0 4px; }
 .dr-top{ display:flex; justify-content:space-between; font-size:10.5px; color:var(--tx-3); font-variant-numeric:tabular-nums; margin-bottom:5px; }
@@ -384,13 +396,13 @@ main{ padding-bottom:calc(var(--nav-h) + 26px + env(safe-area-inset-bottom)); }
 .dr-dot{ position:absolute; top:50%; width:11px; height:11px; border-radius:50%; background:var(--tx); border:2.5px solid var(--bg-elev); transform:translate(-50%,-50%); box-shadow:0 1px 4px rgba(0,0,0,.4); }
 
 .chartcard{ margin-top:12px; background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:10px 10px 6px; }
-.chart-top{ display:flex; align-items:center; gap:6px; margin-bottom:6px; }
-.periods{ display:grid; grid-template-columns:repeat(5,1fr); gap:2px; background:var(--card-2); border-radius:10px; padding:2px; flex:1 1 auto; min-width:0; }
-.periods button{ height:30px; border-radius:8px; font-size:12px; font-weight:750; color:var(--tx-2); }
+.chart-top{ display:flex; align-items:center; gap:5px; margin-bottom:6px; }
+.periods{ display:grid; grid-template-columns:repeat(4,1fr); gap:2px; background:var(--card-2); border-radius:10px; padding:2px; flex:1 1 auto; min-width:0; }
+.periods button{ height:30px; padding:0 4px; border-radius:8px; font-size:12px; font-weight:750; color:var(--tx-2); }
 .periods button.on{ background:var(--bg-elev); color:var(--tx); box-shadow:0 1px 5px rgba(0,0,0,.22); }
 :root[data-theme="light"] .periods button.on{ background:#fff; }
 .ctype{ display:flex; align-items:center; gap:2px; background:var(--card-2); border-radius:10px; padding:2px; flex:0 0 auto; }
-.ctype button{ height:30px; min-width:30px; padding:0 7px; border-radius:8px; font-size:11.5px; font-weight:750; color:var(--tx-2); transition:background .15s,color .15s; }
+.ctype button{ height:30px; min-width:26px; padding:0 4px; border-radius:8px; font-size:11.5px; font-weight:750; color:var(--tx-2); transition:background .15s,color .15s; }
 .ctype button.on{ background:var(--bg-elev); color:var(--tx); box-shadow:0 1px 5px rgba(0,0,0,.22); }
 .ctype button:disabled{ opacity:.32; cursor:not-allowed; }
 .ctype .creset{ padding:0; font-size:15px; color:var(--tx-3); }
@@ -458,7 +470,7 @@ main{ padding-bottom:calc(var(--nav-h) + 26px + env(safe-area-inset-bottom)); }
 .tfsel{ position:relative; flex:0 0 auto; }
 .tfsel select{
   appearance:none; -webkit-appearance:none;
-  height:30px; padding:0 22px 0 9px; border-radius:8px;
+  height:30px; padding:0 20px 0 8px; border-radius:8px;
   background:var(--card-2); border:1px solid var(--line); color:var(--tx-2);
   font-family:inherit; font-size:11.5px; font-weight:750; letter-spacing:-.2px; outline:none;
 }
@@ -468,7 +480,7 @@ main{ padding-bottom:calc(var(--nav-h) + 26px + env(safe-area-inset-bottom)); }
   font-size:9px; color:var(--tx-3); pointer-events:none;
 }
 .bigtf{ display:flex; align-items:center; gap:2px; background:var(--card-2); border-radius:10px; padding:2px; flex:0 0 auto; }
-.bigtf button{ height:30px; min-width:28px; padding:0 6px; border-radius:8px; font-size:11.5px; font-weight:750; color:var(--tx-2); transition:background .15s,color .15s; }
+.bigtf button{ height:30px; min-width:26px; padding:0 5px; border-radius:8px; font-size:11.5px; font-weight:750; color:var(--tx-2); transition:background .15s,color .15s; }
 .bigtf button.on{ background:var(--bg-elev); color:var(--tx); box-shadow:0 1px 5px rgba(0,0,0,.22); }
 :root[data-theme="light"] .bigtf button.on{ background:#fff; }
 .chart-ind{ display:flex; gap:5px; padding:0 2px 6px; }
@@ -497,20 +509,27 @@ main{ padding-bottom:calc(var(--nav-h) + 26px + env(safe-area-inset-bottom)); }
    세로 화면(390px)에서도 차트 카드를 90도 회전해 가로 전체화면(100dvh × 100vw)으로 펼친다.
    회전 축·좌표 변환은 app.js chartPoint()가 rotate(90deg) 기준으로 역변환한다. */
 .land-ov{ position:fixed; inset:0; z-index:66; background:var(--bg); }
+.land-rot[hidden], .land-port[hidden]{ display:none !important; }
 .land-rot{
   position:fixed; top:0; left:100vw; left:100dvw;
   width:100vh; width:100dvh; height:100vw; height:100dvw;
   transform-origin:0 0; transform:rotate(90deg);
   background:var(--bg-elev); overflow:hidden; display:flex; flex-direction:column;
 }
-.land-rot .chartcard{
+/* v4.2.1 · 세로 확대: 화면을 돌리지 않고 모바일 세로 화면 전체를 차트로 채운다 */
+.land-port{
+  position:fixed; inset:0; width:100vw; height:100vh; height:100dvh;
+  background:var(--bg-elev); overflow:hidden; display:flex; flex-direction:column;
+}
+.land-rot .chartcard, .land-port .chartcard{
   margin:0; border:0; border-radius:0; padding:8px 14px 4px;
   flex:1 1 auto; min-height:0; display:flex; flex-direction:column;
   background:var(--bg-elev);
 }
-.land-rot .chart-top{ padding-right:46px; }
-.land-rot .chart{ flex:1 1 auto; height:auto !important; min-height:120px; }
-.land-rot .chart-legend, .land-rot .chart-indlegend{ flex:0 0 auto; }
+.land-rot .chart-top, .land-port .chart-top{ padding-right:46px; }
+.land-rot .chart, .land-port .chart{ flex:1 1 auto; height:auto !important; min-height:120px; }
+.land-rot .chart-legend, .land-rot .chart-indlegend,
+.land-port .chart-legend, .land-port .chart-indlegend{ flex:0 0 auto; }
 .land-close{
   position:absolute; top:7px; right:10px; z-index:5;
   width:34px; height:34px; border-radius:11px; display:grid; place-items:center;
