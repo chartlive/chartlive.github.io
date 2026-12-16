@@ -11,10 +11,24 @@
 window.__errs = [];
 window.addEventListener('error', (e) => { try { window.__errs.push(String(e.message) + ' @' + String(e.filename || '').split('/').pop() + ':' + (e.lineno || '')); } catch (_) {} });
 window.addEventListener('unhandledrejection', (e) => { try { window.__errs.push('promise: ' + String((e.reason && (e.reason.message || e.reason)) || '')); } catch (_) {} });
+window.__netFails = [];
+(function () {
+  const of = window.fetch;
+  window.fetch = function (input, init) {
+    const url = typeof input === 'string' ? input : (input && input.url) || '';
+    return of.call(this, input, init).then((r) => {
+      if (!r.ok && window.__netFails.length < 40) window.__netFails.push(r.status + ' ' + String(url).slice(0, 110));
+      return r;
+    }).catch((e) => {
+      if (window.__netFails.length < 40) window.__netFails.push('ERR ' + String(url).slice(0, 110));
+      throw e;
+    });
+  };
+})();
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v3.0.12';
+const VERSION = 'v3.1.0';
 
 /* ── 카테고리 ─────────────────────────────────────────── */
 const CATS = [
@@ -1842,6 +1856,7 @@ function bind() {
   $('#copyBtn').onclick = async () => {
     const txt = buildShareText();
     if (txt.split('\n').length < 4) { toast('아직 시세를 못 불러왔어요'); return; }
+    state.lastShareText = txt;
     const ok = await copyText(txt);
     if (ok) toast('복사했어요! 단톡방에 붙여넣기 하세요 📋');
     else openModal(txt);
