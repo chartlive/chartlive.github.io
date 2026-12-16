@@ -197,16 +197,15 @@ function pricePlain(it, v) {
   return (PRE[it.unit] || '') + fmt(v, it.dp) + (SUF[it.unit] || '');
 }
 function changePair(it, q) {
-  if (!q || !isNum(q.p)) return { cls:'flat', txt:'–', abs:'' };
+  if (!q || !isNum(q.p)) return { cls:'flat', abs:'–', pct:'', txt:'–' };
   if (it.unit === 'PCT') {
     const bp = isNum(q.c) ? q.c * 100 : NaN;
-    return { cls: dirOf(bp), txt: isNum(bp) ? `${arrowOf(bp)} ${fmt(Math.abs(bp),1)}bp` : '–', abs: '' };
+    const abs = isNum(bp) ? `${arrowOf(bp)} ${fmt(Math.abs(bp), 1)}bp` : '–';
+    return { cls: dirOf(bp), abs, pct:'', txt:abs };
   }
-  return {
-    cls: dirOf(q.c),
-    txt: isNum(q.pc) ? `${arrowOf(q.c)} ${Math.abs(q.pc).toFixed(2)}%` : '–',
-    abs: isNum(q.c) ? `${arrowOf(q.c)} ${absText(q.c, it.dp)}` : '',
-  };
+  const abs = isNum(q.c) ? `${arrowOf(q.c)} ${fmt(Math.abs(q.c), it.dp)}` : '';
+  const pct = isNum(q.pc) ? `${q.pc > 0 ? '+' : ''}${q.pc.toFixed(2)}%` : '';
+  return { cls: dirOf(q.c), abs, pct, txt: (abs + ' ' + pct).trim() };
 }
 function fmtVol(v) {
   if (!isNum(v) || v <= 0) return '–';
@@ -809,7 +808,7 @@ function rowHtml(it) {
     <div class="r-spark" data-spark="${it.id}"></div>
     <div class="r-price">
       <span class="px ${ch.cls}">${pricePlainHTML(it, q)}</span>
-      <span class="chg ${ch.cls}">${ch.txt}</span>
+      <span class="chg ${ch.cls}"><i>${ch.abs}</i>${ch.pct ? `<em class="pct">${ch.pct}</em>` : ''}</span>
     </div>
   </button>`;
 }
@@ -830,7 +829,10 @@ function paint() {
       const px = el.querySelector('.px');
       const cg = el.querySelector('.chg');
       if (px) { px.innerHTML = pricePlainHTML(it, q); px.className = 'px ' + ch.cls; }
-      if (cg) { cg.textContent = ch.txt; cg.className = 'chg ' + ch.cls; }
+      if (cg) {
+        cg.className = 'chg ' + ch.cls;
+        cg.innerHTML = `<i>${ch.abs}</i>${ch.pct ? `<em class="pct">${ch.pct}</em>` : ''}`;
+      }
       const sp = el.querySelector('[data-spark]');
       if (sp) {
         const vals = state.sparks[id];
@@ -842,20 +844,22 @@ function paint() {
   if (sheetOpen) updateSheet();
 }
 
-function sparkSvg(vals, cls, w = 54, h = 26) {
+function sparkSvg(vals, cls, w = 62, h = 28) {
   if (!vals || vals.length < 2) return '';
-  const min = Math.min(...vals), max = Math.max(...vals);
+  const rawMin = Math.min(...vals), rawMax = Math.max(...vals);
+  const pad = (rawMax - rawMin) * 0.14 || Math.abs(rawMax) * 0.002 || 1;
+  const min = rawMin - pad, max = rawMax + pad;
   const span = (max - min) || 1;
   const step = w / (vals.length - 1);
   let d = '';
   for (let i = 0; i < vals.length; i++) {
-    const x = i * step, y = h - 2 - ((vals[i] - min) / span) * (h - 5);
+    const x = i * step, y = h - 3 - ((vals[i] - min) / span) * (h - 6);
     d += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1);
   }
   const col = cls === 'up' ? 'var(--up)' : cls === 'down' ? 'var(--down)' : 'var(--flat)';
   return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">
-    <path d="${d} L ${w} ${h} L 0 ${h} Z" fill="${col}" opacity=".12"/>
-    <path d="${d}" fill="none" stroke="${col}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="${d} L ${w} ${h} L 0 ${h} Z" fill="${col}" opacity=".085"/>
+    <path d="${d}" fill="none" stroke="${col}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
   </svg>`;
 }
 
@@ -973,16 +977,14 @@ function updateSheet() {
   const priceEl = $('#dPrice');
   if (priceEl) {
     const cur = it.unit === 'KRW' ? '원' : it.unit === 'PCT' ? '%' : it.unit.startsWith('USD') ? '달러' : '';
-    const abs = it.unit === 'PCT'
-      ? (isNum(q.c) ? `${q.c > 0 ? '+' : ''}${(q.c * 100).toFixed(1)}bp` : '')
-      : (isNum(q.c) && isNum(q.pc) ? `${ch.abs ? ch.abs + ' ' : ''}(${pctText(q.pc)})` : '');
+    const chip = `<span class="d-chip ${ch.cls}">${ch.abs}${ch.pct ? `<em style="font-weight:750;opacity:.8">${ch.pct}</em>` : ''}</span>`;
     priceEl.innerHTML = `
       <div class="d-px-row">
         <b class="d-px ${ch.cls}">${isNum(q.p) ? (PRE[it.unit] || '') + fmt(q.p, it.dp) : '–'}</b>
         <span class="d-cur">${cur}</span>
       </div>
       <div class="d-chg">
-        <span class="d-chip ${ch.cls}">${ch.txt} <span style="opacity:.75;font-weight:650">${abs}</span></span>
+        ${chip}
         <span class="d-state"><i></i>${st.label}</span>
       </div>`;
   }

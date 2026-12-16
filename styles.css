@@ -155,8 +155,8 @@ main{ padding-bottom:calc(var(--nav-h) + 26px + env(safe-area-inset-bottom)); }
 
 /* 종목 행 */
 .row{
-  display:grid; grid-template-columns:minmax(0,1fr) 54px auto;
-  align-items:center; gap:8px;
+  display:grid; grid-template-columns:minmax(0,1fr) 62px auto;
+  align-items:center; gap:6px;
   width:100%; padding:9px 14px; min-height:60px;
   border-bottom:1px solid color-mix(in srgb, var(--line) 70%, transparent);
   text-align:left; transition:background .12s;
@@ -181,19 +181,19 @@ main{ padding-bottom:calc(var(--nav-h) + 26px + env(safe-area-inset-bottom)); }
 .r-state{ font-weight:600; }
 .r-state.open{ color:var(--up); }
 :root[data-colors="global"] .r-state.open{ color:#0ecb81; }
-.r-spark{ width:54px; height:26px; opacity:.95; }
+.r-spark{ width:62px; height:28px; opacity:.95; }
 .r-spark svg{ width:100%; height:100%; overflow:visible; }
-.r-price{ text-align:right; min-width:86px; }
+.r-price{ text-align:right; min-width:96px; }
 .px{ display:block; font-size:15px; font-weight:750; letter-spacing:-.5px; font-variant-numeric:tabular-nums; }
 .r-price .sub{ display:block; font-size:9.5px; color:var(--tx-3); margin-top:2px; font-variant-numeric:tabular-nums; letter-spacing:-.1px; }
-.chg{ display:inline-flex; align-items:center; gap:3px; margin-top:2px; font-size:11px; font-weight:700; font-variant-numeric:tabular-nums; letter-spacing:-.2px; }
-.chg em{ font-weight:700; }
+.chg{ display:inline-flex; align-items:center; gap:4px; margin-top:2px; font-size:10.5px; font-weight:700; font-variant-numeric:tabular-nums; letter-spacing:-.2px; }
+.chg i{ font-style:normal; font-weight:700; white-space:nowrap; }
 .up{ color:var(--up); }
 .down{ color:var(--down); }
 .flat{ color:var(--flat); }
-.pct{
-  padding:1.5px 4px; border-radius:5px; font-size:10.5px; font-weight:800;
-  background:color-mix(in srgb, currentColor 14%, transparent);
+.chg .pct{
+  padding:1px 4px; border-radius:5px; font-size:10px; font-weight:800;
+  background:color-mix(in srgb, currentColor 15%, transparent); white-space:nowrap;
 }
 
 /* 스켈레톤 */
