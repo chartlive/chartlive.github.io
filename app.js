@@ -3488,9 +3488,10 @@ function renderPortfolio() {
          <em>${isNum(pct) ? (pct > 0 ? '+' : '') + pct.toFixed(2) + '%' : ''}</em></div></div>`
     : `<div class="sg-empty">종목을 추가하면 실시간 시세로 평가금액·수익률을 계산해 드려요.</div>`;
   listEl.innerHTML = rows.map(({ p, it, q, r }) => {
-    const unitTxt = it.unit === 'KRW' ? '원' : '$';
+    const qtyTxt = fmt(p.qty, p.qty % 1 ? 4 : 0) + (it.cat === 'coin' ? '개' : '주');
+    const avgTxt = it.unit === 'KRW' ? fmt(p.avg, dpOf(it, p.avg)) + '원' : '$' + fmt(p.avg, dpOf(it, p.avg));
     return `<div class="pf-row">
-      <div class="pf-nm"><b>${it.ko}</b><em>${fmt(p.qty, p.qty % 1 ? 4 : 0)}주 · 평단 ${unitTxt}${fmt(p.avg, dpOf(it, p.avg))}</em></div>
+      <div class="pf-nm"><b>${it.ko}</b><em>${qtyTxt} · 평단 ${avgTxt}</em></div>
       <div class="pf-v"><b>${isNum(r.val) ? fmt(r.val, 0) + '원' : '–'}</b>
         <em class="${r.cls}">${isNum(r.pl) ? (r.pl > 0 ? '+' : '') + fmt(r.pl, 0) + '원 (' + (r.pct > 0 ? '+' : '') + r.pct.toFixed(2) + '%)' : '시세 없음'}</em></div>
       <button class="pf-del" data-del="${p.id}" type="button" aria-label="삭제">✕</button>
