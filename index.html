@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0a0e16" id="metaTheme" />
 <meta name="color-scheme" content="dark light" />
 <title>마켓라이브 · 실시간 시세</title>
-<meta name="description" content="코스피·코스닥·S&P500·나스닥·선물·환율·금·은·비트코인까지 한 화면에서. 봉차트·선차트 2종, 실시간 웹소켓·2초 폴링, 줌·팬·크로스헤어, 종목 검색, 관심종목 저장. 단톡방 공유 문구 복사 지원." />
+<meta name="description" content="코스피·코스닥·S&P500·나스닥부터 선물 33종·환율·금·은·비트코인까지 한 화면에. 1분~240분 분봉과 일·주·월·년봉, 거래량·이동평균·볼린저밴드, 공포탐욕 지수·경제 일정·내 포트폴리오까지 무료로." />
 
 <!-- PWA / 홈 화면 추가 -->
 <link rel="manifest" href="manifest.webmanifest" />
@@ -23,13 +23,13 @@
 <!-- 공유 미리보기 -->
 <meta property="og:type" content="website" />
 <meta property="og:title" content="마켓라이브 · 실시간 시세" />
-<meta property="og:description" content="국장·미장·선물·환율·원자재·코인·금리 한 화면에. 봉차트·선차트와 실시간 시세." />
+<meta property="og:description" content="국장·미장·선물·환율·원자재·코인·금리 한 화면에. 분봉부터 년봉까지 실제 차트와 보조지표, 공포탐욕·경제일정·포트폴리오까지." />
 <meta property="og:image" content="icons/icon-512.png" />
 <meta name="twitter:card" content="summary" />
 
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="styles.css?v=4.0.2" />
+<link rel="stylesheet" href="styles.css?v=4.1.0" />
 </head>
 <body>
 
@@ -98,6 +98,62 @@
       </button>
 
       <section class="card">
+        <h2 class="card-h">시장 심리</h2>
+        <div class="sg">
+          <div class="sg-item" id="fngBox"></div>
+          <div class="sg-item" id="vixBox"></div>
+        </div>
+        <p class="hint">크립토 공포·탐욕은 alternative.me, VIX는 CBOE 실시간 시세 기준이에요.</p>
+      </section>
+
+      <section class="card">
+        <h2 class="card-h">주요 경제 일정</h2>
+        <div class="cal" id="calList"></div>
+        <button class="ghost wide" id="calMore" type="button" hidden>다음 일정 더 보기</button>
+        <p class="hint">미국 발표 시간을 한국시간(KST)으로 환산했어요. 연준·BLS·한국은행 공식 일정 기준.</p>
+      </section>
+
+      <section class="card">
+        <h2 class="card-h">내 포트폴리오</h2>
+        <div class="pf-sum" id="pfSum"></div>
+        <div class="pf-list" id="pfList"></div>
+        <button class="addbtn" id="pfAdd" type="button">＋ 종목 추가</button>
+        <div class="pf-picker" id="pfPicker" hidden>
+          <input id="pfSearch" type="search" placeholder="종목명·티커로 찾기" autocomplete="off" />
+          <div class="pf-results" id="pfResults"></div>
+        </div>
+        <div class="pf-form" id="pfForm" hidden>
+          <div class="pf-f-name" id="pfFName"></div>
+          <div class="pf-fields">
+            <label>수량<input id="pfQty" type="number" inputmode="decimal" step="any" min="0" placeholder="0" /></label>
+            <label>평단가<input id="pfAvg" type="number" inputmode="decimal" step="any" min="0" placeholder="0" /></label>
+          </div>
+          <div class="pf-f-acts">
+            <button class="primary" id="pfSave" type="button">추가</button>
+            <button class="ghost" id="pfCancel" type="button">취소</button>
+          </div>
+        </div>
+        <div class="pf-calc" id="pfCalc">
+          <div class="pf-calc-h">물타기 계산기</div>
+          <div class="pf-fields">
+            <label>보유수량<input id="wdQty" type="number" inputmode="decimal" step="any" min="0" placeholder="0" /></label>
+            <label>평단가<input id="wdAvg" type="number" inputmode="decimal" step="any" min="0" placeholder="0" /></label>
+            <label>추가수량<input id="wdAddQty" type="number" inputmode="decimal" step="any" min="0" placeholder="0" /></label>
+            <label>추가가격<input id="wdAddPrice" type="number" inputmode="decimal" step="any" min="0" placeholder="0" /></label>
+          </div>
+          <div class="pf-calc-out" id="wdOut"></div>
+        </div>
+        <p class="hint">평단가는 종목의 표시 통화(원·달러) 그대로 넣으면 돼요. 모든 입력값은 이 기기에만 저장됩니다.</p>
+      </section>
+
+      <section class="card muted-card">
+        <h2 class="card-h">안내</h2>
+        <button class="linkrow" id="privacyBtn" type="button">개인정보처리방침 <span aria-hidden="true">›</span></button>
+        <button class="linkrow" id="disclaimerBtn" type="button">투자 유의 · 면책 안내 <span aria-hidden="true">›</span></button>
+        <p class="fine">관심종목·포트폴리오는 사용자 기기(localStorage)에만 저장되고 외부 서버로 수집·전송하지 않아요.</p>
+      </section>
+
+      <section class="card">
         <h2 class="card-h">표시 설정</h2>
         <div class="opt">
           <div class="opt-lb"><b>등락 색상</b><small>상승·하락 색을 바꿔요</small></div>
@@ -152,10 +208,11 @@
           <li><b>코인 원화</b> 업비트 WebSocket 실시간 · 빗썸 폴백</li>
           <li><b>코인 달러</b> 코인베이스</li>
           <li><b>금·은 현물</b> gold-api, 차트는 COMEX 선물 기준</li>
-          <li><b>차트 OHLC 캔들</b> 업비트·CNBC bars·네이버·Yahoo</li>
+          <li><b>차트 OHLC 캔들</b> 업비트·빗썸·네이버·CNBC bars·Yahoo</li>
+          <li><b>시장 심리·경제 일정</b> alternative.me · CBOE · 연준·BLS·한국은행</li>
         </ul>
         <p class="fine">시세는 참고용이에요. 투자 판단과 책임은 본인에게 있습니다.<br />화면을 벗어나면 자동 갱신을 잠시 멈춰요.</p>
-        <p class="fine dim" id="verLine">v4.0</p>
+        <p class="fine dim" id="verLine">v4.1</p>
       </section>
     </div>
   </section>
@@ -202,6 +259,16 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="app.js?v=4.0.2"></script>
+<!-- ───────── 약관·정책 모달 ───────── -->
+<div class="backdrop" id="docBack" hidden></div>
+<div class="modal docmodal" id="docModal" hidden role="dialog" aria-modal="true" aria-labelledby="docTitle">
+  <h2 id="docTitle">안내</h2>
+  <div class="docbody" id="docBody"></div>
+  <div class="modal-actions">
+    <button class="primary" id="docClose" type="button">확인</button>
+  </div>
+</div>
+
+<script src="app.js?v=4.1.0"></script>
 </body>
 </html>

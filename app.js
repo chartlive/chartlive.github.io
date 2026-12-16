@@ -1,9 +1,11 @@
 /* ═══════════════════════════════════════════════════════════
-   마켓라이브 · 실시간 시세  v4.0
+   마켓라이브 · 실시간 시세  v4.1
    ─ 국내 주식·지수 : 네이버 금융 (한국거래소 기준)
    ─ 해외 지수·선물·환율·금리·미국 주식 : CNBC Quote (2초 폴링)
    ─ 코인 원화 : 업비트 WebSocket 실시간 → 빗썸 폴백
    ─ 금·은 현물 : gold-api / 차트 : 업비트·CNBC·네이버·Yahoo OHLC 캔들
+   ─ 차트 주기 : 분봉 1·3·5·15·30·60·120·240 + 일·주·월·년 (전부 실제 OHLC)
+   ─ 보조지표 : 거래량 · 이동평균(5/20/60) · 볼린저밴드(20,2)
    ═══════════════════════════════════════════════════════════ */
 'use strict';
 
@@ -28,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.0.2';
+const VERSION = 'v4.1.0';
 
 /* ── 카테고리 ─────────────────────────────────────────── */
 const CATS = [
@@ -65,11 +67,44 @@ const ITEMS = [
   { id:'ftse',     ko:'영국 FTSE 100',     en:'FTSE 100',           tk:'FTSE',     cat:'idx', src:'cnbc', key:'.FTSE',    dp:2, unit:'P',    badge:'EU',  mk:'EU', al:['영국지수'] },
   { id:'dax',      ko:'독일 DAX',          en:'DAX',                tk:'DAX',      cat:'idx', src:'cnbc', key:'.GDAXI',   dp:2, unit:'P',    badge:'EU',  mk:'EU', al:['독일지수'] },
 
-  /* 선물 */
-  { id:'nqf',      ko:'나스닥100 선물',    en:'Nasdaq 100 Futures', tk:'NQ',       cat:'fut', src:'cnbc', key:'@ND.1',    dp:2, unit:'P',    badge:'FUT', mk:'FUT' },
-  { id:'esf',      ko:'S&P500 선물',       en:'S&P 500 Futures',    tk:'ES',       cat:'fut', src:'cnbc', key:'@SP.1',    dp:2, unit:'P',    badge:'FUT', mk:'FUT' },
-  { id:'ymf',      ko:'다우 선물',         en:'Dow Futures',        tk:'YM',       cat:'fut', src:'cnbc', key:'@DJ.1',    dp:2, unit:'P',    badge:'FUT', mk:'FUT' },
-  { id:'nkf',      ko:'닛케이 선물',       en:'Nikkei Futures',     tk:'NIY',      cat:'fut', src:'cnbc', key:'@NK.1',    dp:2, unit:'P',    badge:'FUT', mk:'FUT' },
+  /* 선물 — grp: idx 지수선물 / eng 에너지·금속 / agr 농산물 / rat 국채·통화
+     전부 CNBC·Yahoo 공개 시세로 값과 OHLC 캔들이 실제로 확인된 심볼만 넣는다 */
+  { id:'esf',      ko:'S&P500 선물',       en:'S&P 500 Futures',    tk:'ES',      cat:'fut', grp:'idx', src:'cnbc', key:'@SP.1', dp:2, unit:'P', badge:'FUT', mk:'FUT' },
+  { id:'nqf',      ko:'나스닥100 선물',    en:'Nasdaq 100 Futures', tk:'NQ',      cat:'fut', grp:'idx', src:'cnbc', key:'@ND.1', dp:2, unit:'P', badge:'FUT', mk:'FUT' },
+  { id:'ymf',      ko:'다우 선물',         en:'Dow Futures',        tk:'YM',      cat:'fut', grp:'idx', src:'cnbc', key:'@DJ.1', dp:2, unit:'P', badge:'FUT', mk:'FUT' },
+  { id:'rtyf',     ko:'러셀2000 선물',     en:'Russell 2000 Futures',tk:'RTY',    cat:'fut', grp:'idx', src:'ysym', key:'RTY=F', dp:1, unit:'P', badge:'FUT', mk:'FUT' },
+  { id:'nkf',      ko:'닛케이225 선물',    en:'Nikkei 225 Futures', tk:'NIY',     cat:'fut', grp:'idx', src:'cnbc', key:'@NK.1', dp:0, unit:'P', badge:'FUT', mk:'FUT' },
+
+  { id:'wti',      ko:'WTI 원유',          en:'WTI Crude',          tk:'CL',      cat:'fut', grp:'eng', src:'cnbc', key:'@CL.1', dp:2, unit:'USDbbl',badge:'FUT', mk:'FUT', also:['cmd'], al:['원유','wti','서부텍사스'] },
+  { id:'brent',    ko:'브렌트유',          en:'Brent Crude',        tk:'BZ',      cat:'fut', grp:'eng', src:'cnbc', key:'@LCO.1',dp:2, unit:'USDbbl',badge:'FUT', mk:'FUT', also:['cmd'], al:['브렌트'] },
+  { id:'ng',       ko:'천연가스',          en:'Natural Gas',        tk:'NG',      cat:'fut', grp:'eng', src:'cnbc', key:'@NG.1', dp:3, unit:'USDmmbtu', badge:'FUT', mk:'FUT', also:['cmd'] },
+  { id:'rb',       ko:'휘발유 선물',       en:'RBOB Gasoline',      tk:'RB',      cat:'fut', grp:'eng', src:'cnbc', key:'@RB.1', dp:4, unit:'USDgal',badge:'FUT', mk:'FUT' },
+  { id:'ho',       ko:'난방유 선물',       en:'Heating Oil',        tk:'HO',      cat:'fut', grp:'eng', src:'cnbc', key:'@HO.1', dp:4, unit:'USDgal',badge:'FUT', mk:'FUT' },
+  { id:'goldf',    ko:'금 선물',           en:'Gold Futures (COMEX)',tk:'GC',     cat:'fut', grp:'eng', src:'cnbc', key:'@GC.1', dp:2, unit:'USDoz',badge:'FUT', mk:'FUT', al:['금선물','골드선물'] },
+  { id:'silverf',  ko:'은 선물',           en:'Silver Futures',     tk:'SI',      cat:'fut', grp:'eng', src:'cnbc', key:'@SI.1', dp:3, unit:'USDoz',badge:'FUT', mk:'FUT' },
+  { id:'copper',   ko:'구리 선물',         en:'Copper Futures',     tk:'HG',      cat:'fut', grp:'eng', src:'cnbc', key:'@HG.1', dp:4, unit:'USDlb',badge:'FUT', mk:'FUT', also:['cmd'] },
+  { id:'platinum', ko:'백금 선물',         en:'Platinum Futures',   tk:'PL',      cat:'fut', grp:'eng', src:'cnbc', key:'@PL.1', dp:2, unit:'USDoz',badge:'FUT', mk:'FUT' },
+  { id:'palladium',ko:'팔라듐 선물',       en:'Palladium Futures',  tk:'PA',      cat:'fut', grp:'eng', src:'cnbc', key:'@PA.1', dp:2, unit:'USDoz',badge:'FUT', mk:'FUT' },
+
+  { id:'corn',     ko:'옥수수',            en:'Corn Futures',       tk:'ZC',      cat:'fut', grp:'agr', src:'cnbc', key:'@C.1',  dp:2, unit:'USDbu',badge:'FUT', mk:'FUT' },
+  { id:'soybean',  ko:'대두',              en:'Soybean Futures',    tk:'ZS',      cat:'fut', grp:'agr', src:'cnbc', key:'@S.1',  dp:2, unit:'USDbu',badge:'FUT', mk:'FUT', al:['콩','대콩'] },
+  { id:'wheat',    ko:'밀(시카고)',        en:'Chicago Wheat',      tk:'ZW',      cat:'fut', grp:'agr', src:'cnbc', key:'@W.1',  dp:2, unit:'USDbu',badge:'FUT', mk:'FUT', al:['밀','소맥'] },
+  { id:'coffee',   ko:'커피',              en:'Coffee Futures',     tk:'KC',      cat:'fut', grp:'agr', src:'cnbc', key:'@KC.1', dp:2, unit:'USDlb',badge:'FUT', mk:'FUT' },
+  { id:'sugar',    ko:'설탕',              en:'Sugar Futures',      tk:'SB',      cat:'fut', grp:'agr', src:'cnbc', key:'@SB.1', dp:2, unit:'USDlb',badge:'FUT', mk:'FUT' },
+  { id:'cotton',   ko:'면화',              en:'Cotton Futures',     tk:'CT',      cat:'fut', grp:'agr', src:'cnbc', key:'@CT.1', dp:2, unit:'USDlb',badge:'FUT', mk:'FUT', al:['목화'] },
+  { id:'cocoa',    ko:'카카오',            en:'Cocoa Futures',      tk:'CC',      cat:'fut', grp:'agr', src:'cnbc', key:'@CC.1', dp:0, unit:'USDt', badge:'FUT', mk:'FUT' },
+  { id:'ojuice',   ko:'오렌지주스',        en:'Orange Juice',       tk:'OJ',      cat:'fut', grp:'agr', src:'cnbc', key:'@OJ.1', dp:2, unit:'USDlb',badge:'FUT', mk:'FUT', al:['오렌지'] },
+  { id:'cattle',   ko:'생우',              en:'Live Cattle',        tk:'LE',      cat:'fut', grp:'agr', src:'cnbc', key:'@LC.1', dp:2, unit:'USDlb',badge:'FUT', mk:'FUT', al:['소','생우'] },
+  { id:'hogs',     ko:'돼지',              en:'Lean Hogs',          tk:'HE',      cat:'fut', grp:'agr', src:'cnbc', key:'@LH.1', dp:2, unit:'USDlb',badge:'FUT', mk:'FUT' },
+
+  { id:'us30f',    ko:'미국채30년 선물',   en:'US 30Y T-Bond Future',tk:'ZB',     cat:'fut', grp:'rat', src:'cnbc', key:'@US.1', dp:2, unit:'P', badge:'FUT', mk:'FUT' },
+  { id:'us10f',    ko:'미국채10년 선물',   en:'US 10Y T-Note Future',tk:'ZN',     cat:'fut', grp:'rat', src:'cnbc', key:'@TY.1', dp:4, unit:'P', badge:'FUT', mk:'FUT' },
+  { id:'us5f',     ko:'미국채5년 선물',    en:'US 5Y T-Note Future', tk:'ZF',     cat:'fut', grp:'rat', src:'cnbc', key:'@FV.1', dp:4, unit:'P', badge:'FUT', mk:'FUT' },
+  { id:'us2f',     ko:'미국채2년 선물',    en:'US 2Y T-Note Future', tk:'ZT',     cat:'fut', grp:'rat', src:'cnbc', key:'@TU.1', dp:3, unit:'P', badge:'FUT', mk:'FUT' },
+  { id:'dxf',      ko:'달러인덱스 선물',   en:'Dollar Index Future',tk:'DX',      cat:'fut', grp:'rat', src:'cnbc', key:'@DX.1', dp:3, unit:'P', badge:'FUT', mk:'FUT' },
+  { id:'eurofx',   ko:'유로 FX 선물',      en:'Euro FX Future',     tk:'6E',      cat:'fut', grp:'rat', src:'cnbc', key:'@URO.1',dp:4, unit:'P', badge:'FUT', mk:'FUT' },
+  { id:'jpyfx',    ko:'엔화 선물',         en:'Japanese Yen Future',tk:'6J',      cat:'fut', grp:'rat', src:'cnbc', key:'@JY.1', dp:5, unit:'P', badge:'FUT', mk:'FUT', al:['엔선물','엔화선물'] },
+  { id:'gbpfx',    ko:'파운드 FX 선물',    en:'British Pound Future',tk:'6B',     cat:'fut', grp:'rat', src:'cnbc', key:'@BP.1', dp:4, unit:'P', badge:'FUT', mk:'FUT' },
 
   /* 국내 주식 */
   { id:'samsung',  ko:'삼성전자',          en:'Samsung Electronics',tk:'005930',   cat:'stk', src:'nstk', key:'005930',   dp:0, unit:'KRW',  badge:'KRX', mk:'KR' },
@@ -93,13 +128,9 @@ const ITEMS = [
   { id:'avgo',     ko:'브로드컴',          en:'Broadcom',           tk:'AVGO',     cat:'stk', src:'cnbc', key:'AVGO',  dp:2, unit:'USD', badge:'US', mk:'US' },
   { id:'amd',      ko:'AMD',               en:'Advanced Micro Devices', tk:'AMD',  cat:'stk', src:'cnbc', key:'AMD',   dp:2, unit:'USD', badge:'US', mk:'US' },
 
-  /* 원자재 */
+  /* 원자재 — 금·은은 국제 현물(§/oz), 에너지·구리는 선물 탭과 같은 심볼 */
   { id:'gold',     ko:'국제 금',           en:'Gold Spot',          tk:'XAU/USD',  cat:'cmd', src:'gold', key:'XAU',    dp:2, unit:'USDoz', badge:'CMD', mk:'FX', al:['금','금값','국제금','골드'] },
   { id:'silver',   ko:'국제 은',           en:'Silver Spot',        tk:'XAG/USD',  cat:'cmd', src:'gold', key:'XAG',    dp:2, unit:'USDoz', badge:'CMD', mk:'FX', al:['은','은값','실버'] },
-  { id:'copper',   ko:'구리',              en:'Copper',             tk:'HG',       cat:'cmd', src:'cnbc', key:'@HG.1',   dp:3, unit:'USDlb', badge:'CMD', mk:'FUT' },
-  { id:'wti',      ko:'WTI 유',            en:'WTI Crude',          tk:'CL',       cat:'cmd', src:'cnbc', key:'@CL.1',   dp:2, unit:'USDbbl',badge:'CMD', mk:'FUT', al:['원유','wti','서부텍사스'] },
-  { id:'brent',    ko:'브렌트유',          en:'Brent Crude',        tk:'BZ',       cat:'cmd', src:'cnbc', key:'@LCO.1',  dp:2, unit:'USDbbl',badge:'CMD', mk:'FUT', al:['브렌트'] },
-  { id:'ng',       ko:'천연가스',          en:'Natural Gas',        tk:'NG',       cat:'cmd', src:'cnbc', key:'@NG.1',   dp:3, unit:'USDmmbtu', badge:'CMD', mk:'FUT' },
 
   /* 환율 */
   { id:'usdkrw',   ko:'원/달러',           en:'USD/KRW',            tk:'USDKRW',   cat:'fx', src:'cnbc', key:'KRW=',   dp:2, unit:'KRW', badge:'FX', mk:'FX', al:['달러','환율','원달러','달러원'] },
@@ -131,7 +162,10 @@ const ITEMS = [
 const YSYM = {
   spx:'^GSPC', ixic:'^IXIC', dji:'^DJI', rut:'^RUT', sox:'^SOX', vix:'^VIX',
   n225:'^N225', hsi:'^HSI', ssec:'000001.SS', sx5e:'^STOXX50E', ftse:'^FTSE', dax:'^GDAXI',
-  nqf:'NQ=F', esf:'ES=F', ymf:'YM=F', nkf:'NIY=F',
+  nqf:'NQ=F', esf:'ES=F', ymf:'YM=F', nkf:'NIY=F', rtyf:'RTY=F',
+  goldf:'GC=F', silverf:'SI=F', platinum:'PL=F', palladium:'PA=F', rb:'RB=F', ho:'HO=F',
+  corn:'ZC=F', soybean:'ZS=F', wheat:'ZW=F', coffee:'KC=F', sugar:'SB=F', cotton:'CT=F', cocoa:'CC=F', ojuice:'OJ=F', cattle:'LE=F', hogs:'HE=F',
+  us30f:'ZB=F', us10f:'ZN=F', us5f:'ZF=F', us2f:'ZT=F', eurofx:'6E=F', jpyfx:'6J=F', gbpfx:'6B=F',
   kospi:'^KS11', kosdaq:'^KQ11', kospi200:'^KS200',
   samsung:'005930.KS', hynix:'000660.KS', hyundai:'005380.KS', kia:'000270.KS',
   naver:'035420.KS', kakao:'035720.KS', celltrion:'068270.KS', ecopro:'086520.KQ',
@@ -200,8 +234,8 @@ function dirOf(v) { return v > 0 ? 'up' : v < 0 ? 'down' : 'flat'; }
 function pctText(v) { return isNum(v) ? (v > 0 ? '+' : '') + v.toFixed(2) + '%' : '–'; }
 function absText(v, dp = 2) { return isNum(v) ? fmt(Math.abs(v), dp) : '–'; }
 
-const PRE = { KRW:'', USD:'$', USDoz:'$', USDbbl:'$', USDlb:'$', USDmmbtu:'$', PCT:'', P:'', };
-const SUF = { KRW:'원', USD:'', USDoz:'/oz', USDbbl:'/bbl', USDlb:'/lb', USDmmbtu:'/MMBtu', PCT:'%', P:'' };
+const PRE = { KRW:'', USD:'$', USDoz:'$', USDbbl:'$', USDlb:'$', USDmmbtu:'$', USDbu:'$', USDgal:'$', USDt:'$', PCT:'', P:'', };
+const SUF = { KRW:'원', USD:'', USDoz:'/oz', USDbbl:'/bbl', USDlb:'/lb', USDmmbtu:'/MMBtu', USDbu:'/bu', USDgal:'/gal', USDt:'/t', PCT:'%', P:'' };
 
 function priceHtml(it, v) {
   if (!isNum(v)) return '<span class="px">–</span>';
@@ -407,7 +441,7 @@ function parseJsonText(text, marker) {
 const CNBC_MAP = {};
 ITEMS.forEach(it => { if (it.src === 'cnbc') CNBC_MAP[it.key] = it.id; });
 /* 화면에 따로 띄우지 않고 계산에만 쓰는 시세 */
-const CNBC_EXTRA = { '@GC.1':'_goldf', '@SI.1':'_silverf', 'CNY=':'usdcny', '.KS11':'_ks11', '.KQ11':'_kq11', '.KS200':'_ks200' };
+const CNBC_EXTRA = { 'CNY=':'usdcny', '.KS11':'_ks11', '.KQ11':'_kq11', '.KS200':'_ks200' };
 Object.entries(CNBC_EXTRA).forEach(([k, id]) => { CNBC_MAP[k] = id; });
 const CNBC_SYMBOLS = Object.keys(CNBC_MAP);
 function cnbcQuoteUrl(symbols) {
@@ -437,6 +471,8 @@ function applyCnbcList(j) {
       c: isNum(c) ? c : (isNum(prev) ? p - prev : NaN),
       pc: isNum(pc) ? pc : (isNum(prev) && prev ? (p / prev - 1) * 100 : NaN),
       open: pos(q.open), high: pos(q.high), low: pos(q.low),
+      vol: pos(q.volume), w52h: pos(q.yrhiprice), w52l: pos(q.yrloprice),
+      contract: q.onAirName || q.name || '', expiry: q.expiration_date || '',
       ts, src: 'CNBC', delayed: q.realTime === 'false',
       mst: q.curmktstatus || '',
     };
@@ -737,8 +773,8 @@ async function loadMetals() {
     if (!(p > 0)) return false;
     const old = state.quotes[id];
     const ts = j.updatedAt ? new Date(j.updatedAt).getTime() : Date.now();
-    // 등락은 COMEX 선물(같은 방향)에서 가져온다
-    const ref = futRef(id === 'gold' ? '_goldf' : '_silverf');
+    // 등락은 COMEX 금 선물(같은 방향)에서 가져온다
+    const ref = futRef(id === 'gold' ? 'goldf' : 'silverf');
     state.quotes[id] = {
       p,
       c: isNum(ref.c) ? ref.c : (old && isNum(old.prev) ? p - old.prev : NaN),
@@ -756,7 +792,7 @@ async function loadMetals() {
 }
 /* 금·은: COMEX 선물 등락률로 현물 등락을 보정 (둘은 거의 같이 움직인다) */
 function patchMetalChange() {
-  for (const [id, hid] of [['gold','_goldf'], ['silver','_silverf']]) {
+  for (const [id, hid] of [['gold','goldf'], ['silver','silverf']]) {
     const q = state.quotes[id], f = state.quotes[hid];
     if (!q || !f || !isNum(f.pc) || !(q.p > 0)) continue;
     q.pc = f.pc;
@@ -794,16 +830,20 @@ async function loadSparks() {
         const id = Object.keys(YSYM).find(k => YSYM[k] === row.symbol);
         if (!id) continue;
         if (closes.length > 2) state.sparks[id] = closes;
-        // 폴백 시세: 네이버·CNBC가 아직 못 채운 경우에만
-        if (!state.quotes[id] && isNum(meta.regularMarketPrice)) {
+        // 폴백 시세: 네이버·CNBC가 아직 못 채운 경우 + Yahoo 전용 종목은 갱신
+        const ysymItem = itemById(id);
+        const needQ = !state.quotes[id] || (ysymItem && ysymItem.src === 'ysym');
+        if (needQ && isNum(meta.regularMarketPrice)) {
           const prev = num(meta.chartPreviousClose) || num(meta.previousClose);
+          const oldQ = state.quotes[id];
           state.quotes[id] = {
             p: meta.regularMarketPrice,
             c: isNum(prev) ? meta.regularMarketPrice - prev : NaN,
-            pc: isNum(meta.regularMarketChangePercent) ? meta.regularMarketChangePercent : NaN,
-            prev, open: NaN,
+            pc: isNum(prev) && prev ? (meta.regularMarketPrice / prev - 1) * 100 : (isNum(meta.regularMarketChangePercent) ? meta.regularMarketChangePercent : NaN),
+            prev, open: num(meta.regularMarketOpen) > 0 ? num(meta.regularMarketOpen) : NaN,
             high: num(meta.regularMarketDayHigh) > 0 ? num(meta.regularMarketDayHigh) : NaN,
             low: num(meta.regularMarketDayLow) > 0 ? num(meta.regularMarketDayLow) : NaN,
+            vol: num(meta.regularMarketVolume) > 0 ? num(meta.regularMarketVolume) : (oldQ && isNum(oldQ.vol) ? oldQ.vol : NaN),
             ts: meta.regularMarketTime ? meta.regularMarketTime * 1000 : null,
             src:'Yahoo', delayed:true, mst:'',
           };
@@ -978,7 +1018,9 @@ function fastTick() {
     const syms = cnbcNeededSymbols();
     if (syms.length) {
       fast.cnbcBusy = true;
-      fast.cnbcNext = now + (fast.cnbcBackoff || 1900);
+      // 심볼이 많으면(선물 탭 등) 호출 간격을 늘려 통신량을 줄인다
+      const gapMs = syms.length > 18 ? 3200 : syms.length > 10 ? 2400 : 1900;
+      fast.cnbcNext = now + (fast.cnbcBackoff || gapMs);
       loadCnbcFast(syms)
         .then(() => { fast.cnbcBackoff = 0; })
         .catch(() => { fast.cnbcBackoff = Math.min(15000, (fast.cnbcBackoff || 1900) * 2); })
@@ -1053,6 +1095,15 @@ function renderList() {
   const groups = [];
   if (state.tab === 'watch') {
     groups.push({ title:'⭐ 내 관심종목', items });
+  } else if (state.tab === 'fut') {
+    // 선물 탭은 지수·에너지/금속·농산물·국채/통화로 나눠 보여준다
+    const labels = { idx:'지수 선물', eng:'에너지 · 금속', agr:'농산물', rat:'국채 · 통화' };
+    for (const g of ['idx', 'eng', 'agr', 'rat']) {
+      const arr = items.filter(it => (it.grp || 'idx') === g);
+      if (arr.length) groups.push({ title:`📈 ${labels[g]}`, items: arr });
+    }
+    const rest = items.filter(it => !['idx','eng','agr','rat'].includes(it.grp || 'idx'));
+    if (rest.length) groups.push({ title:'📈 선물', items: rest });
   } else {
     const cat = CATS.find(c => c.id === state.tab);
     groups.push({ title:`${cat.icon} ${cat.label}`, items });
@@ -1134,6 +1185,10 @@ function paint() {
     }
     if (q && isNum(q.p)) shownP[id] = q.p;
   }
+  if (state.nav === 'tools') {
+    if (Date.now() - (PF.at || 0) > 1500) renderPortfolio();
+    if (Date.now() - (SENT.renderAt || 0) > 2000) { SENT.renderAt = Date.now(); renderSentiment(); }
+  }
   updateStatus();
   if (sheetOpen) { updateSheet(); maybeLiveTick(); }
 }
@@ -1194,7 +1249,7 @@ function openSheet(id) {
   const it = itemById(id);
   if (!it) return;
   sheetId = id;
-  CH.item = it; CH.range = '1D'; CH.candles = []; CH.prev = null; CH.view = null; CH.busy = false;
+  CH.item = it; CH.range = savedRange(); CH.candles = []; CH.prev = null; CH.view = null; CH.busy = false;
   CH.hover = null; CH.pinned = false; CH.lineOnly = false; CH.reason = '';
   CH.unitMs = 0; CH.bucketMode = 'tz';
   sheetShown.id = id; sheetShown.p = NaN;
@@ -1207,7 +1262,23 @@ function openSheet(id) {
   });
   document.body.style.overflow = 'hidden';
   sheetOpen = true;
-  loadChart(it, '1D');
+  loadChart(it, CH.range);
+}
+/* 마지막으로 고른 차트 주기 (기본: 일봉) */
+function savedRange() {
+  const r = LS.get('ml.tf', 'D');
+  return (TF_KEYS.concat(TF_BIG).includes(r)) ? r : 'D';
+}
+function setRange(range) {
+  CH.range = range;
+  LS.set('ml.tf', range);
+  syncTfUI();
+  if (CH.item) loadChart(CH.item, range);
+}
+function syncTfUI() {
+  const sel = $('#tfSel');
+  if (sel) sel.value = isIntra(CH.range) ? CH.range : '';
+  $$('#periods button').forEach(b => b.classList.toggle('on', b.dataset.r === CH.range));
 }
 function closeSheet() {
   sheetOpen = false; sheetId = null;
@@ -1247,8 +1318,14 @@ function buildSheet(it) {
 
     <div class="chartcard">
       <div class="chart-top">
-        <div class="periods" id="periods">
-          ${['1D','1W','1M','3M','1Y'].map(r => `<button type="button" data-r="${r}" class="${r === CH.range ? 'on' : ''}">${r}</button>`).join('')}
+        <div class="tfsel">
+          <select id="tfSel" aria-label="분봉 주기">
+            <option value="">분봉</option>
+            ${TF_KEYS.map(k => `<option value="${k}"${CH.range === k ? ' selected' : ''}>${TF[k].label}</option>`).join('')}
+          </select>
+        </div>
+        <div class="bigtf" id="periods" role="group" aria-label="봉 주기">
+          ${TF_BIG.map(k => `<button type="button" data-r="${k}" class="${CH.range === k ? 'on' : ''}">${TF[k].label.replace('봉', '')}</button>`).join('')}
         </div>
         <div class="ctype" id="chartType" role="group" aria-label="차트 형식">
           <button type="button" data-ct="candle">봉</button>
@@ -1256,7 +1333,13 @@ function buildSheet(it) {
           <button type="button" id="chartReset" class="creset" aria-label="차트 초기화" title="차트 초기화">↺</button>
         </div>
       </div>
+      <div class="chart-ind" id="chartInd" role="group" aria-label="보조지표">
+        <button type="button" data-ind="vol" class="${CH.ind.vol ? 'on' : ''}">거래량</button>
+        <button type="button" data-ind="ma" class="${CH.ind.ma ? 'on' : ''}">이평선</button>
+        <button type="button" data-ind="bb" class="${CH.ind.bb ? 'on' : ''}">볼린저</button>
+      </div>
       <div class="chart-legend" id="chartLegend"></div>
+      <div class="chart-indlegend" id="indLegend"></div>
       <div class="chart-note" id="chartNote" hidden></div>
       <div class="chart" id="chartWrap">
         <canvas id="chartCanvas" aria-label="가격 차트"></canvas>
@@ -1272,12 +1355,22 @@ function buildSheet(it) {
 
   $('#sheetClose').onclick = closeSheet;
   $('#starBtn').onclick = () => toggleWatch(it.id);
+  const tfSel = $('#tfSel');
+  if (tfSel) tfSel.onchange = () => { if (tfSel.value) setRange(tfSel.value); };
   $('#periods').onclick = (e) => {
     const b = e.target.closest('[data-r]');
     if (!b) return;
-    $$('#periods button').forEach(x => x.classList.toggle('on', x === b));
-    CH.range = b.dataset.r;
-    loadChart(it, CH.range);
+    setRange(b.dataset.r);
+  };
+  const indBar = $('#chartInd');
+  if (indBar) indBar.onclick = (e) => {
+    const b = e.target.closest('[data-ind]');
+    if (!b) return;
+    const k = b.dataset.ind;
+    CH.ind[k] = !CH.ind[k];
+    LS.set('ml.ind.1', CH.ind);
+    b.classList.toggle('on', !!CH.ind[k]);
+    updateChartLegend(); scheduleDraw();
   };
   const ct = $('#chartType');
   if (ct) ct.onclick = (e) => {
@@ -1349,6 +1442,8 @@ function updateSheet() {
     add('고가', isNum(q.high) ? pricePlain(it, q.high) : '–');
     add('저가', isNum(q.low) ? pricePlain(it, q.low) : '–');
     if (isNum(q.vol)) add('거래량', fmtVol(q.vol));
+    if (q.contract) add('계약', q.contract);
+    if (q.expiry) add('만기', String(q.expiry).replace(/-/g, '.'));
     if (isNum(q.w52h)) add('52주 최고', pricePlain(it, q.w52h));
     if (isNum(q.w52l)) add('52주 최저', pricePlain(it, q.w52l));
     add('출처', q.src || '–');
@@ -1384,6 +1479,7 @@ function updateSheet() {
     if (it.cat === 'coin') parts.push('코인 원화 시세는 업비트(막히면 빗썸) 기준, 김치프리미엄은 코인베이스 달러 × 원/달러로 계산해요.');
     if (it.src === 'nstk' || it.src === 'nidx') parts.push('국내 시세는 네이버 금융(한국거래소 기준)에서 받아와요.');
     if (it.src === 'cnbc') parts.push('해외 시세는 CNBC Quote 기준이며, 장 마감 뒤에는 마지막 거래가가 표시돼요.');
+    if (it.cat === 'fut') parts.push('선물은 CNBC·Yahoo 최근월물 기준이고, 차트는 같은 심볼의 실제 OHLC 봉이에요.');
     if (it.unit === 'PCT') parts.push('금리는 %로 표시하고, 등락은 bp(1bp=0.01%p)로 보여줘요.');
     if (it.cat === 'coin') parts.push('코인 시세·차트 마지막 봉은 업비트 WebSocket 체결가로 실시간 갱신돼요.');
     if (CH.item && CH.item.id === it.id && CH.src) parts.push(`차트는 ${CH.src} OHLC 기준이에요.`);
@@ -1409,12 +1505,99 @@ function toggleWatch(id) {
 }
 
 /* ── 차트 v4: 봉차트/선차트 · 줌/팬/크로스헤어 · 실시간 마지막 봉 ── */
+/* ── 차트 주기 ────────────────────────────────────────────
+   분봉 1·3·5·15·30·60·120·240  +  일·주·월·년
+   모든 봉은 실제 OHLC(거래소·공급자 원본)를 쓰고, 없는 주기는 하위 봉을 시간 경계에 맞춰 병합한다. */
+const TF = {
+  '1m':   { label:'1분',   kind:'min', unit:60000 },
+  '3m':   { label:'3분',   kind:'min', unit:180000 },
+  '5m':   { label:'5분',   kind:'min', unit:300000 },
+  '15m':  { label:'15분',  kind:'min', unit:900000 },
+  '30m':  { label:'30분',  kind:'min', unit:1800000 },
+  '60m':  { label:'60분',  kind:'min', unit:3600000 },
+  '120m': { label:'120분', kind:'min', unit:7200000 },
+  '240m': { label:'240분', kind:'min', unit:14400000 },
+  'D':    { label:'일봉',  kind:'day',   unit:86400000 },
+  'W':    { label:'주봉',  kind:'week',  unit:7 * 86400000 },
+  'MO':   { label:'월봉',  kind:'month', unit:0 },
+  'Y':    { label:'년봉',  kind:'year',  unit:0 },
+};
+const TF_KEYS = ['1m','3m','5m','15m','30m','60m','120m','240m'];
+const TF_BIG = ['D','W','MO','Y'];
+const tfMeta = (r) => TF[r] || TF.D;
+const isIntra = (r) => tfMeta(r).kind === 'min';
+const isShort = (r) => ['min', 'day'].includes(tfMeta(r).kind);
+const tfLabel = (r) => tfMeta(r).label;
+
 const CH = {
-  range: '1D', candles: [], prev: null, item: null, busy: false, cache: new Map(),
+  range: (TF_KEYS.concat(TF_BIG).includes(LS.get('ml.tf', 'D')) ? LS.get('ml.tf', 'D') : 'D'),
+  ind: Object.assign({ vol:false, ma:false, bb:false }, LS.get('ml.ind.1', {}) || {}),
+  candles: [], prev: null, item: null, busy: false, cache: new Map(),
   lineOnly: false, reason: '', src: '', unitMs: 0, bucketMode: 'tz', view: null, follow: true,
   hover: null, pinned: false, pointers: new Map(), drag: null, pinch: null,
   raf: 0, reqId: 0, lastTap: 0, geo: null, colors: null, colorsKey: '',
 };
+
+/* 월·년 경계 (거래소 시간대 기준) */
+function monthStartTz(ts, it) { const p = tzParts(ts, dailyTzOf(it)); return msKst(p.y, p.m, 1); }
+function yearStartTz(ts, it) { const p = tzParts(ts, dailyTzOf(it)); return msKst(p.y, 1, 1); }
+
+/* 하위 봉 → 상위 봉 병합 (시가=첫봉, 고가=max, 저가=min, 종가=마지막봉, 거래량=합) */
+function aggTo(candles, target, it, mode) {
+  const map = new Map();
+  for (const c of candles) {
+    let b;
+    if (target === 'MO') b = monthStartTz(c.t, it);
+    else if (target === 'Y') b = yearStartTz(c.t, it);
+    else b = bucketStart(c.t, target, it, mode);
+    const cur = map.get(b);
+    if (!cur) map.set(b, { t:b, o:c.o, h:c.h, l:c.l, c:c.c, v:isNum(c.v) ? c.v : 0 });
+    else {
+      cur.h = Math.max(cur.h, c.h);
+      cur.l = Math.min(cur.l, c.l);
+      cur.c = c.c;
+      cur.v = (cur.v || 0) + (isNum(c.v) ? c.v : 0);
+    }
+  }
+  return Array.from(map.values()).sort((a, b) => a.t - b.t);
+}
+
+/* 이동평균·볼린저밴드 (종가 기준) */
+function smaOf(vals, n) {
+  const out = new Array(vals.length).fill(NaN);
+  let sum = 0, cnt = 0;
+  for (let i = 0; i < vals.length; i++) {
+    const v = vals[i];
+    if (isNum(v)) { sum += v; cnt++; }
+    if (i >= n) { const o = vals[i - n]; if (isNum(o)) { sum -= o; cnt--; } }
+    if (i >= n - 1 && cnt === n) out[i] = sum / n;
+  }
+  return out;
+}
+function bollOf(vals, n = 20, k = 2) {
+  const mid = smaOf(vals, n);
+  const up = new Array(vals.length).fill(NaN);
+  const lo = new Array(vals.length).fill(NaN);
+  for (let i = n - 1; i < vals.length; i++) {
+    if (!isNum(mid[i])) continue;
+    let s = 0;
+    for (let j = i - n + 1; j <= i; j++) s += Math.pow((isNum(vals[j]) ? vals[j] : mid[i]) - mid[i], 2);
+    const sd = Math.sqrt(s / n);
+    up[i] = mid[i] + k * sd; lo[i] = mid[i] - k * sd;
+  }
+  return { mid, up, lo };
+}
+
+/* 보조지표 값 계산 (차트 그리기와 범례가 같은 값을 쓰도록 한 곳에서) */
+function indSeries() {
+  const cs = CH.candles || [];
+  const closes = cs.map(c => c.c);
+  const out = { closes };
+  if (CH.ind.ma) out.ma = { 5: smaOf(closes, 5), 20: smaOf(closes, 20), 60: smaOf(closes, 60) };
+  if (CH.ind.bb) out.bb = bollOf(closes, 20, 2);
+  out.hasVol = cs.some(c => isNum(c.v) && c.v > 0);
+  return out;
+}
 const sheetShown = { id: null, p: NaN };
 const shownP = {};
 
@@ -1517,7 +1700,7 @@ function maybeLiveTick() {
   let q = state.quotes[it.id];
   let p = q && q.p, ts = q && q.ts;
   if (it.id === 'gold' || it.id === 'silver') { // 현물가 대신 COMEX 선물가로 봉 갱신 (차트와 같은 기준)
-    const f = state.quotes[it.id === 'gold' ? '_goldf' : '_silverf'];
+    const f = state.quotes[it.id === 'gold' ? 'goldf' : 'silverf'];
     if (f && isNum(f.p) && f.p > 0) { p = f.p; ts = f.ts; }
   }
   if (!isNum(p) || p <= 0) return;
@@ -1529,9 +1712,21 @@ function maybeLiveTick() {
     return;
   }
   if (!isNum(ts) || ts <= 0) return;
-  if (!CH.unitMs) return;
+  if (!CH.unitMs) {
+    // 월봉·년봉: 지금 기간의 봉이면 마지막 봉을 실시간으로 갱신 (아니면 조용히 다시 불러오기)
+    const kind = tfMeta(CH.range).kind;
+    if (kind !== 'month' && kind !== 'year') return;
+    const curStart = kind === 'month' ? monthStartTz(Date.now(), it) : yearStartTz(Date.now(), it);
+    const lastStart = kind === 'month' ? monthStartTz(last.t, it) : yearStartTz(last.t, it);
+    if (lastStart !== curStart) { scheduleQuietRefresh(); return; }
+    if (p !== last.c || p > last.h || p < last.l) {
+      last.c = p; last.h = Math.max(last.h, p); last.l = Math.min(last.l, p);
+      updateChartLegend(); scheduleDraw();
+    }
+    return;
+  }
   // 너무 오래된 시세(휴장 중 이전 거래분 등)로 봉을 만들지 않는다
-  if (CH.range === '1D' && Math.abs(Date.now() - ts) > 3 * 86400e3) return;
+  if (isIntra(CH.range) && Math.abs(Date.now() - ts) > 3 * 86400e3) return;
   const is24 = it.cat === 'coin' || is24hItem(it) || it.id === 'gold' || it.id === 'silver';
   // 24시간 자산(선물·환율·금리·귀금속)은 CNBC last_time이 늦게 찍히는 경우가 있어 폴링 시각을 쓴다
   const tsEff = is24 ? Math.max(ts, Date.now()) : ts;
@@ -1612,106 +1807,97 @@ function mkCandles(arr) {
   return ded;
 }
 
+const UP_MIN = { '1m':1, '3m':3, '5m':5, '15m':15, '30m':30, '60m':60, '240m':240 };
 async function upbitCandles(it, range) {
   const sym = 'KRW-' + (COIN_KRW[it.id] || 'BTC');
-  const cfg = {
-    '1D': ['minutes/10', 144, 600000, '10분봉'],
-    '1W': ['minutes/240', 42, 14400000, '4시간봉'],
-    '1M': ['days', 30, 86400000, '일봉'],
-    '3M': ['days', 92, 86400000, '일봉'],
-    '1Y': ['weeks', 52, 7 * 86400000, '주봉'],
-  }[range] || ['minutes/10', 144, 600000, '10분봉'];
-  const j = await getJSON(`https://api.upbit.com/v1/candles/${cfg[0]}?market=${sym}&count=${cfg[1]}`, 8000);
-  if (!Array.isArray(j) || j.length < 2) throw new Error('업비트 캔들 없음');
-  const raw = j.slice().reverse().map(d => ({
-    t: Date.parse(String(d.candle_date_time_utc || '').replace(' ', 'T') + 'Z'),
-    o: num(d.opening_price), h: num(d.high_price), l: num(d.low_price), c: num(d.trade_price),
-    v: num(d.candle_acc_trade_volume),
-  }));
+  const grab = async (kind, count) => {
+    const j = await getJSON(`https://api.upbit.com/v1/candles/${kind}?market=${sym}&count=${count}`, 9000);
+    if (!Array.isArray(j) || j.length < 2) throw new Error('업비트 캔들 없음');
+    return j.slice().reverse().map(d => ({
+      t: Date.parse(String(d.candle_date_time_utc || '').replace(' ', 'T') + 'Z'),
+      o: num(d.opening_price), h: num(d.high_price), l: num(d.low_price), c: num(d.trade_price),
+      v: num(d.candle_acc_trade_volume),
+    }));
+  };
+  const t = tfMeta(range);
+  let raw, unitMs = t.unit;
+  if (t.kind === 'min') {
+    if (range === '120m') raw = aggTo(await grab('minutes/60', 200), t.unit, it, 'upbit');
+    else raw = await grab('minutes/' + UP_MIN[range], 200);
+  } else if (t.kind === 'day') raw = await grab('days', 200);
+  else if (t.kind === 'week') raw = await grab('weeks', 200);
+  else if (t.kind === 'month') { raw = await grab('months', 112); unitMs = 0; }
+  else { raw = aggTo(await grab('months', 112), 'Y', it, 'upbit'); unitMs = 0; }
   const candles = mkCandles(raw);
   if (candles.length < 2) throw new Error('업비트 캔들 형식 오류');
-  return { candles, prev: state.quotes[it.id]?.prev ?? null, src: `업비트 캔들 · ${cfg[3]}`, unitMs: cfg[2], bucketMode: 'upbit' };
+  return { candles, prev: state.quotes[it.id]?.prev ?? null, src: `업비트 캔들 · ${t.label}`, unitMs, bucketMode: 'upbit' };
 }
 
+const BT_UNIT = { '1m':['1m',1], '3m':['3m',1], '5m':['5m',1], '15m':['5m',3], '30m':['30m',1], '60m':['1h',1], '120m':['1h',2], '240m':['4h',1] };
 async function bithumbCandles(it, range) {
   const sym = COIN_KRW[it.id] || 'BTC';
-  const cfg = {
-    '1D': ['10m', 24 * 3600e3, 600000, '10분봉'],
-    '1W': ['4h', 7 * 86400e3, 14400000, '4시간봉'],
-    '1M': ['24h', 30 * 86400e3, 86400000, '일봉'],
-    '3M': ['24h', 92 * 86400e3, 86400000, '일봉'],
-    '1Y': ['1w', 366 * 86400e3, 7 * 86400000, '주봉'],
-  }[range] || ['10m', 24 * 3600e3, 600000, '10분봉'];
-  const j = await getJSON(`https://api.bithumb.com/public/candlestick/${sym}_KRW/${cfg[0]}`, 8000);
-  const arr = j && j.data;
-  if (!Array.isArray(arr)) throw new Error('빗썸 캔들 없음');
-  // 빗썸 캔들 형식: [시각, 시가, 종가, 고가, 저가, 거래량]
-  let raw = arr.map(d => ({ t: +d[0], o: num(d[1]), c: num(d[2]), h: num(d[3]), l: num(d[4]), v: num(d[5]) }));
-  const cut = Date.now() - cfg[1];
-  if (range !== '1Y') raw = raw.filter(x => x.t >= cut);
+  const grab = async (unit) => {
+    const j = await getJSON(`https://api.bithumb.com/public/candlestick/${sym}_KRW/${unit}`, 9000);
+    const arr = j && j.data;
+    if (!Array.isArray(arr)) throw new Error('빗썸 캔들 없음');
+    // 빗썸 캔들 형식: [시각, 시가, 종가, 고가, 저가, 거래량]
+    return arr.map(d => ({ t: +d[0], o: num(d[1]), c: num(d[2]), h: num(d[3]), l: num(d[4]), v: num(d[5]) }));
+  };
+  const t = tfMeta(range);
+  let raw, unitMs = t.unit;
+  if (t.kind === 'min') {
+    const [u, merge] = BT_UNIT[range] || BT_UNIT['1m'];
+    raw = await grab(u);
+    if (merge > 1) raw = aggTo(raw, t.unit, it, 'kst');
+  } else if (t.kind === 'day') raw = await grab('24h');
+  else if (t.kind === 'week') raw = aggTo(await grab('24h'), t.unit, it, 'kst');
+  else if (t.kind === 'month') { raw = aggTo(await grab('24h'), 'MO', it, 'kst'); unitMs = 0; }
+  else { raw = aggTo(await grab('24h'), 'Y', it, 'kst'); unitMs = 0; }
   const candles = mkCandles(raw);
   if (candles.length < 2) throw new Error('빗썸 캔들 부족');
-  return { candles, prev: state.quotes[it.id]?.prev ?? null, src: `빗썸 캔들 · ${cfg[3]}`, unitMs: cfg[2], bucketMode: 'kst' };
+  return { candles, prev: state.quotes[it.id]?.prev ?? null, src: `빗썸 캔들 · ${t.label}`, unitMs, bucketMode: 'kst' };
 }
 
+/* 네이버 분봉의 누적 거래량을 '그 봉의 거래량'으로 바꿔준다 */
 function parseNaverMinute(arr) {
+  let acc0 = 0, dayKey = '';
   return mkCandles((arr || []).map(d => {
     const s = String(d.localDateTime || '');
     if (s.length < 12) return null;
+    const day = s.slice(0, 8);
+    const acc = num(d.accumulatedTradingVolume);
+    if (day !== dayKey) { dayKey = day; acc0 = 0; }
+    let v = 0;
+    if (isNum(acc)) { v = Math.max(0, acc - acc0); acc0 = acc; }
     return {
       t: msKst(+s.slice(0, 4), +s.slice(4, 6), +s.slice(6, 8), +s.slice(8, 10), +s.slice(10, 12)),
       o: num(d.openPrice), h: num(d.highPrice), l: num(d.lowPrice), c: num(d.currentPrice),
-      v: num(d.accumulatedTradingVolume),
+      v,
     };
   }));
 }
 function aggregateCandles(candles, ms) {
-  const map = new Map();
-  for (const c of candles) {
-    const b = Math.floor((c.t + 9 * 3600e3) / ms) * ms - 9 * 3600e3;
-    const cur = map.get(b);
-    if (!cur) map.set(b, { t: b, o: c.o, h: c.h, l: c.l, c: c.c, v: c.v || 0 });
-    else { cur.h = Math.max(cur.h, c.h); cur.l = Math.min(cur.l, c.l); cur.c = c.c; cur.v += c.v || 0; }
-  }
-  return Array.from(map.values()).sort((a, b) => a.t - b.t);
+  return aggTo(candles, ms, null, 'kst');
 }
 async function naverCandles(it, range) {
   const kind = it.src === 'nidx' ? 'index' : 'item';
+  const t = tfMeta(range);
   const today = new Date();
-  if (range === '1D' || range === '1W') {
-    if (range === '1D') {
-      let bars = [];
-      try {
-        const url = `https://api.stock.naver.com/chart/domestic/${kind}/${it.key}/minute?startDateTime=${ymd(today)}0900&endDateTime=${ymd(today)}1530`;
-        const txt = await jinaFetch(url, 22000, true);
-        bars = parseNaverMinute(parseJsonText(txt, '[{'));
-      } catch (_) { bars = []; }
-      let lastDate = bars.length ? ymd(new Date(bars[bars.length - 1].t)) : '';
-      let dayBars = bars.filter(b => ymd(new Date(b.t)) === lastDate);
-      if (dayBars.length < 2) {
-        const from = ymd(addDays(today, -7));
-        const txt2 = await jinaFetch(`https://api.stock.naver.com/chart/domestic/${kind}/${it.key}/minute?startDateTime=${from}0900&endDateTime=${ymd(today)}1530`, 22000, true);
-        bars = parseNaverMinute(parseJsonText(txt2, '[{'));
-        lastDate = bars.length ? ymd(new Date(bars[bars.length - 1].t)) : '';
-        dayBars = bars.filter(b => ymd(new Date(b.t)) === lastDate);
-      }
-      if (dayBars.length < 2) throw new Error('네이버 분봉 없음');
-      return { candles: dayBars, prev: state.quotes[it.id]?.prev ?? null, src: '네이버 분봉', unitMs: 60000, bucketMode: 'kst' };
-    }
-    const from = ymd(addDays(today, -7));
+  if (t.kind === 'min') {
+    const back = { '1m':1, '3m':1, '5m':2, '15m':3, '30m':5 }[range] ?? 7;
+    const from = ymd(addDays(today, -back));
     const txt = await jinaFetch(`https://api.stock.naver.com/chart/domestic/${kind}/${it.key}/minute?startDateTime=${from}0900&endDateTime=${ymd(today)}1530`, 22000, true);
-    const arr = parseJsonText(txt, '[{');
-    const agg = aggregateCandles(parseNaverMinute(arr), 30 * 60000);
-    const cut = Date.now() - 7 * 86400e3;
-    const candles = agg.filter(c => c.t >= cut);
+    const bars = parseNaverMinute(parseJsonText(txt, '[{'));
+    if (bars.length < 2) throw new Error('네이버 분봉 없음');
+    const candles = range === '1m' ? bars : aggTo(bars, t.unit, it, 'kst');
     if (candles.length < 2) throw new Error('네이버 분봉 없음');
-    return { candles, prev: null, src: '네이버 분봉 · 30분', unitMs: 30 * 60000, bucketMode: 'kst' };
+    return { candles, prev: state.quotes[it.id]?.prev ?? null, src: `네이버 분봉 · ${t.label}`, unitMs: t.unit, bucketMode: 'kst' };
   }
-  const days = { '1M': 40, '3M': 100, '1Y': 380 }[range] || 40;
+  const days = t.kind === 'day' ? 260 : t.kind === 'week' ? 365 * 5 : 365 * 10;
   const url = `https://api.stock.naver.com/chart/domestic/${kind}/${it.key}/day?startDateTime=${ymd(addDays(today, -days))}&endDateTime=${ymd(today)}`;
   const txt = await jinaFetch(url, 22000, true);
   const arr = parseJsonText(txt, '[{');
-  const candles = mkCandles((arr || []).map(d => {
+  const daily = mkCandles((arr || []).map(d => {
     const s = String(d.localDate || '');
     if (s.length < 8) return null;
     return {
@@ -1720,8 +1906,13 @@ async function naverCandles(it, range) {
       v: num(d.accumulatedTradingVolume),
     };
   }));
-  if (candles.length < 2) throw new Error('네이버 일봉 없음');
-  return { candles, prev: null, src: '네이버 일봉', unitMs: 86400000, bucketMode: 'kst' };
+  if (daily.length < 2) throw new Error('네이버 일봉 없음');
+  let candles = daily, unitMs = 86400000;
+  if (t.kind === 'week') { candles = aggTo(daily, t.unit, it, 'kst'); unitMs = t.unit; }
+  else if (t.kind === 'month') { candles = aggTo(daily, 'MO', it, 'kst'); unitMs = 0; }
+  else if (t.kind === 'year') { candles = aggTo(daily, 'Y', it, 'kst'); unitMs = 0; }
+  if (candles.length < 2) throw new Error('네이버 캔들 부족');
+  return { candles, prev: null, src: `네이버 일봉 · ${t.label}`, unitMs, bucketMode: 'kst' };
 }
 
 /* CNBC 차트 bars API — CORS 허용(★), 0원 공개 엔드포인트 (지수·선물·미국주식·환율·금리·귀금속) */
@@ -1774,42 +1965,48 @@ function filterUsRegular(candles, mode) { // 미국 정규장 09:30~16:00 ET만
   const lastDate = nyParts(reg[reg.length - 1].t).date;
   return reg.filter(c => nyParts(c.t).date === lastDate);
 }
+/* 분봉·큰봉 주기별 CNBC 봉 설정 — [bars 단위, 조회 일수, 병합 배수]
+   1M· 5M· 30M· 1H· 1D· 1W 만 직접 제공되므로 3분/15분/120분/240분은 하위 봉을 병합한다 */
+const CB_UNIT = {
+  '1m':['1M', 1.05, 1], '3m':['1M', 1.2, 3], '5m':['5M', 1.15, 1], '15m':['5M', 5, 3],
+  '30m':['30M', 3, 1], '60m':['1H', 8, 1], '120m':['1H', 16, 2], '240m':['1H', 30, 4],
+};
 async function cnbcCandles(it, range, opts = {}) {
   const sym = opts.sym || (it.src === 'gold' ? (it.id === 'gold' ? '@GC.1' : '@SI.1') : it.key);
   if (!sym) throw new Error('차트 미지원');
   const now = Date.now();
   const h24 = is24hItem(it) || !!opts.force24h;
-  const cfg = {
-    '1D': { bar: '5M', days: h24 ? 1.15 : 5, label: '5분봉' },
-    '1W': { bar: '30M', days: 7.5, label: '30분봉' },
-    '1M': { bar: '1D', days: 40, label: '일봉' },
-    '3M': { bar: '1D', days: 100, label: '일봉' },
-    '1Y': { bar: '1D', days: 380, label: '일봉' },
-  }[range] || { bar: '5M', days: 1.15, label: '5분봉' };
-  const bars = await cnbcRawBars(sym, cfg.bar, now - cfg.days * 86400e3, now);
-  const daily = cfg.bar === '1D';
-  let candles = cbToCandles(bars, daily);
-  if (!daily) {
-    if (range === '1D') {
-      if (it.mk === 'US' && !h24) candles = filterUsRegular(candles, 'last');
-      else if (h24) candles = candles.filter(c => c.t >= now - 24 * 3600e3);
-      else if (candles.length) {
-        const tz = TZ[it.mk] || 'UTC';
-        const lastDay = dateKeyTz(candles[candles.length - 1].t, tz);
-        candles = candles.filter(c => dateKeyTz(c.t, tz) === lastDay);
-      }
-    } else if (range === '1W') {
-      if (it.mk === 'US' && !h24) candles = filterUsRegular(candles, 'all');
-      candles = candles.filter(c => c.t >= now - 7 * 86400e3);
-    }
+  const t = tfMeta(range);
+  let candles, unitMs = t.unit, label = t.label;
+  if (t.kind === 'min') {
+    const [bar, days, merge] = CB_UNIT[range];
+    const bars = await cnbcRawBars(sym, bar, now - days * 86400e3, now);
+    candles = cbToCandles(bars, false);
+    if (it.mk === 'US' && !h24) candles = filterUsRegular(candles, 'all');
+    if (merge > 1) candles = aggTo(candles, t.unit, it, 'tz');
+    const cut = now - days * 86400e3;
+    candles = candles.filter(c => c.t >= cut);
+  } else if (t.kind === 'day') {
+    const bars = await cnbcRawBars(sym, '1D', now - 260 * 86400e3, now);
+    candles = cbToCandles(bars, true);
+    unitMs = 86400000;
+  } else if (t.kind === 'week') {
+    const bars = await cnbcRawBars(sym, '1W', now - 5 * 365 * 86400e3, now);
+    candles = mkCandles(cbToCandles(bars, true).map(c => ({ ...c, t: bucketStart(c.t, 7 * 86400e3, it, 'kst') })));
+    unitMs = 7 * 86400000;
+  } else {
+    const bars = await cnbcRawBars(sym, '1D', now - 10 * 365 * 86400e3, now);
+    const daily = cbToCandles(bars, true);
+    candles = aggTo(daily, t.kind === 'month' ? 'MO' : 'Y', it, 'tz');
+    if (t.kind === 'month') candles = candles.slice(-120);
+    unitMs = 0;
   }
   if (candles.length < 2) throw new Error('CNBC 캔들 없음');
   const base = /^@(GC|SI)/.test(sym) ? 'COMEX 선물' : 'CNBC';
-  const unitMs = { '5M': 300000, '30M': 1800000, '1D': 86400000 }[cfg.bar];
   return {
     candles,
-    prev: range === '1D' ? (state.quotes[it.id]?.prev ?? null) : null,
-    src: `${base} · ${cfg.label}`, unitMs, bucketMode: 'tz',
+    prev: isIntra(range) ? (state.quotes[it.id]?.prev ?? null) : null,
+    src: `${base} · ${label}`, unitMs, bucketMode: 'tz',
   };
 }
 
@@ -1823,23 +2020,19 @@ async function deriveCandles(it, range) {
   const d = DERIVE_SRC[it.key];
   if (!d) throw new Error('파생 차트 미지원');
   const now = Date.now();
-  const cfg = {
-    '1D': { bar: '5M', days: 1.15, unitMs: 300000, label: '5분봉' },
-    '1W': { bar: '30M', days: 7.5, unitMs: 1800000, label: '30분봉' },
-    '1M': { bar: '1D', days: 40, unitMs: 86400000, label: '일봉' },
-    '3M': { bar: '1D', days: 100, unitMs: 86400000, label: '일봉' },
-    '1Y': { bar: '1D', days: 380, unitMs: 86400000, label: '일봉' },
-  }[range] || { bar: '5M', days: 1.15, unitMs: 300000, label: '5분봉' };
-  const daily = cfg.bar === '1D';
+  const t = tfMeta(range);
+  let bar = '1D', days = 260, target = null;
+  if (t.kind === 'min') { [bar, days] = CB_UNIT[range]; target = t.unit; }
+  else if (t.kind === 'week') { days = 365 * 10; target = t.unit; }
+  else if (t.kind === 'month') { days = 365 * 10; target = 'MO'; }
+  else if (t.kind === 'year') { days = 365 * 10; target = 'Y'; }
+  const daily = bar === '1D';
   const [ab, bb] = await Promise.all([
-    cnbcRawBars(d.a, cfg.bar, now - cfg.days * 86400e3, now),
-    cnbcRawBars(d.b, cfg.bar, now - cfg.days * 86400e3, now),
+    cnbcRawBars(d.a, bar, now - days * 86400e3, now),
+    cnbcRawBars(d.b, bar, now - days * 86400e3, now),
   ]);
   let A = cbToCandles(ab, daily), B = cbToCandles(bb, daily);
-  if (!daily) {
-    const cut = now - (range === '1W' ? 7 * 86400e3 : 24 * 3600e3);
-    A = A.filter(c => c.t >= cut); B = B.filter(c => c.t >= cut);
-  }
+  if (!daily) { const cut = now - days * 86400e3; A = A.filter(c => c.t >= cut); B = B.filter(c => c.t >= cut); }
   const bmap = new Map(B.map(c => [c.t, c]));
   const raw = [];
   const f = d.fn;
@@ -1851,40 +2044,53 @@ async function deriveCandles(it, range) {
     if (vals.length < 6) continue;
     raw.push({ t: a.t, o, c, h: Math.max(...vals), l: Math.min(...vals), v: 0 });
   }
-  const candles = mkCandles(raw);
+  let candles = target ? aggTo(mkCandles(raw), target, it, 'tz') : mkCandles(raw);
+  if (target === 'MO') candles = candles.slice(-120);
   if (candles.length < 2) throw new Error('교차환율 캔들 없음');
   return {
     candles,
-    prev: range === '1D' ? (state.quotes[it.id]?.prev ?? null) : null,
-    src: `계산 · CNBC ${cfg.label}`, unitMs: cfg.unitMs, bucketMode: 'tz',
+    prev: isIntra(range) ? (state.quotes[it.id]?.prev ?? null) : null,
+    src: `계산 · CNBC ${t.label}`, unitMs: target === 'MO' || target === 'Y' ? 0 : (target || 86400000), bucketMode: 'tz',
   };
 }
 
+const YF_RANGE = {
+  '1m':['1d','1m',1], '3m':['1d','1m',3], '5m':['5d','5m',1], '15m':['5d','15m',1], '30m':['5d','30m',1],
+  '60m':['1mo','60m',1], '120m':['3mo','60m',2], '240m':['6mo','60m',4],
+  'D':['1y','1d',1], 'W':['10y','1wk',1], 'MO':['10y','1mo',1], 'Y':['10y','1mo',1],
+};
 async function yahooCandles(it, range) {
   const sym = YSYM[it.id] || it.key;
   if (!sym) throw new Error('차트 미지원');
-  const map = { '1D':['1d','5m'], '1W':['5d','30m'], '1M':['1mo','1d'], '3M':['3mo','1d'], '1Y':['1y','1d'] }[range] || ['1d','5m'];
-  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?range=${map[0]}&interval=${map[1]}&includePrePost=false`;
+  const t = tfMeta(range);
+  const [rng, itv, merge] = YF_RANGE[range] || YF_RANGE.D;
+  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?range=${rng}&interval=${itv}&includePrePost=false`;
   const txt = await jinaFetch(url, 22000, true);
   const j = parseJsonText(txt, '{"chart"');
   const r = j?.chart?.result?.[0];
   if (!r || !r.timestamp) throw new Error('차트 없음');
   const qd = r.indicators?.quote?.[0] || {};
-  const raw = r.timestamp.map((t, i) => {
+  const raw = r.timestamp.map((ts, i) => {
     const o = qd.open?.[i], h = qd.high?.[i], l = qd.low?.[i], c = qd.close?.[i];
     if (![o, h, l, c].every(isNum)) return null;
-    let tt = t * 1000;
-    if (map[1] === '1d' && range !== '1D' && range !== '1W') { // 일봉은 거래소 날짜의 KST 자정으로 통일
+    let tt = ts * 1000;
+    if (['1d', '1wk', '1mo'].includes(itv)) { // 일·주·월봉은 거래소 날짜의 KST 경계로 통일
       const p = tzParts(tt, dailyTzOf(it));
-      tt = msKst(p.y, p.m, p.d);
+      tt = itv === '1mo' ? msKst(p.y, p.m, 1) : msKst(p.y, p.m, p.d);
+      if (itv === '1wk') tt = bucketStart(tt, 7 * 86400e3, it, 'kst');
     }
     return { t: tt, o, h, l, c, v: isNum(qd.volume?.[i]) ? qd.volume[i] : 0 };
   }).filter(Boolean);
-  const candles = mkCandles(raw);
+  let candles = mkCandles(raw);
+  let unitMs = itv === '1m' ? 60000 : itv === '5m' ? 300000 : itv === '15m' ? 900000 : itv === '30m' ? 1800000
+    : itv === '60m' ? 3600000 : itv === '1d' ? 86400000 : itv === '1wk' ? 7 * 86400000 : 0;
+  if (t.kind === 'min' && merge > 1) candles = aggTo(candles, t.unit, it, 'tz');
+  if (t.kind === 'year') { candles = aggTo(candles, 'Y', it, 'tz'); unitMs = 0; }
+  if (t.kind === 'min') unitMs = t.unit;
+  if (t.kind === 'month') unitMs = 0;
   if (candles.length < 2) throw new Error('OHLC 없음');
   const pv = num(r.meta?.chartPreviousClose);
-  const unitMs = map[1] === '5m' ? 300000 : map[1] === '30m' ? 1800000 : 86400000;
-  return { candles, prev: isNum(pv) ? pv : null, src: 'Yahoo Finance', unitMs, bucketMode: 'tz', meta: r.meta || null };
+  return { candles, prev: isNum(pv) ? pv : null, src: `Yahoo Finance · ${t.label}`, unitMs, bucketMode: 'tz', meta: r.meta || null };
 }
 
 /* 구버전 종가 전용 차트 (OHLC를 못 구했을 때 선차트 폴백으로만 사용) */
@@ -1893,26 +2099,21 @@ function addDays(d, n) { const x = new Date(d.getTime()); x.setDate(x.getDate() 
 
 async function naverLineChart(it, range) {
   const kind = it.src === 'nidx' ? 'index' : 'item';
+  const t = tfMeta(range);
   const today = new Date();
-  if (range === '1D' || range === '1W') {
-    const back = range === '1D' ? 0 : 7;
-    const from = ymd(addDays(today, -back));
-    const to = ymd(today);
-    const url = `https://api.stock.naver.com/chart/domestic/${kind}/${it.key}/minute?startDateTime=${from}0900&endDateTime=${to}1530`;
-    const txt = await jinaFetch(url, 22000, true);
+  if (t.kind === 'min') {
+    const from = ymd(addDays(today, -2));
+    const txt = await jinaFetch(`https://api.stock.naver.com/chart/domestic/${kind}/${it.key}/minute?startDateTime=${from}0900&endDateTime=${ymd(today)}1530`, 22000, true);
     const arr = parseJsonText(txt, '[{');
     if (!Array.isArray(arr) || !arr.length) throw new Error('분봉 없음');
     let pts = arr.map(d => {
       const s = String(d.localDateTime || '');
       return { t: msKst(+s.slice(0,4), +s.slice(4,6), +s.slice(6,8), +s.slice(8,10), +s.slice(10,12)), v: num(d.currentPrice) };
     }).filter(p => isNum(p.v));
-    if (range === '1D') {
-      const lastDay = String(arr[arr.length-1].localDateTime || '').slice(0,8);
-      pts = pts.filter(p => ymd(new Date(p.t)) === `${lastDay.slice(0,4)}${lastDay.slice(4,6)}${lastDay.slice(6,8)}`);
-    } else pts = downsample(pts, 140);
-    return { pts, prev: state.quotes[it.id]?.prev ?? null, src:'네이버 분봉' };
+    if (pts.length < 2) throw new Error('분봉 없음');
+    return { pts: downsample(pts, 160), prev: state.quotes[it.id]?.prev ?? null, src:'네이버 분봉' };
   }
-  const days = { '1M':40, '3M':100, '1Y':380 }[range] || 40;
+  const days = t.kind === 'day' ? 260 : t.kind === 'week' ? 1825 : 3650;
   const url = `https://api.stock.naver.com/chart/domestic/${kind}/${it.key}/day?startDateTime=${ymd(addDays(today, -days))}&endDateTime=${ymd(today)}`;
   const txt = await jinaFetch(url, 22000, true);
   const arr = parseJsonText(txt, '[{');
@@ -1921,34 +2122,36 @@ async function naverLineChart(it, range) {
     const s = String(d.localDate || '');
     return { t: msKst(+s.slice(0,4), +s.slice(4,6), +s.slice(6,8)), v: num(d.closePrice) };
   }).filter(p => isNum(p.v));
-  return { pts, prev: null, src:'네이버 일봉' };
+  return { pts: t.kind === 'day' ? pts : downsample(pts, 200), prev: null, src:'네이버 일봉' };
 }
 async function bithumbLineChart(it, range) {
-  const unit = (range === '1D' || range === '1W') ? '1h' : '24h';
+  const t = tfMeta(range);
+  const unit = t.kind === 'min' ? '1h' : '24h';
   const sym = COIN_KRW[it.id] || 'BTC';
   const j = await getJSON(`https://api.bithumb.com/public/candlestick/${sym}_KRW/${unit}`, 8000);
   const arr = j?.data;
   if (!Array.isArray(arr) || !arr.length) throw new Error('캔들 없음');
   let pts = arr.map(d => ({ t: +d[0], v: num(d[2]) })).filter(p => isNum(p.v)).sort((a,b) => a.t - b.t);
-  const span = { '1D':86400e3, '1W':7*86400e3, '1M':30*86400e3, '3M':95*86400e3, '1Y':365*86400e3 }[range];
+  const span = t.kind === 'min' ? 2 * 86400e3 : t.kind === 'day' ? 200 * 86400e3 : t.kind === 'week' ? 1500 * 86400e3 : 4000 * 86400e3;
   const cut = Date.now() - span;
   const sub = pts.filter(p => p.t >= cut);
-  pts = range === '1D' ? (sub.length > 2 ? sub : pts.slice(-24)) : (sub.length > 2 ? sub : pts);
-  if (range === '1M' || range === '3M' || range === '1Y') pts = pts.slice(-Math.min(pts.length, range === '1M' ? 31 : range === '3M' ? 95 : 200));
+  pts = sub.length > 2 ? sub : pts;
+  if (t.kind !== 'min') pts = downsample(pts, 200);
   return { pts, prev: state.quotes[it.id]?.prev ?? null, src:'빗썸 캔들' };
 }
 async function yahooLineChart(it, range) {
   const sym = YSYM[it.id] || it.key;
   if (!sym) throw new Error('차트 미지원');
-  const map = { '1D':['1d','5m'], '1W':['5d','30m'], '1M':['1mo','1d'], '3M':['3mo','1d'], '1Y':['1y','1d'] }[range] || ['1d','5m'];
-  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?range=${map[0]}&interval=${map[1]}&includePrePost=false`;
+  const t = tfMeta(range);
+  const [rng, itv] = YF_RANGE[range] || YF_RANGE.D;
+  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?range=${rng}&interval=${itv}&includePrePost=false`;
   const txt = await jinaFetch(url, 22000, true);
   const j = parseJsonText(txt, '{"chart"');
   const r = j?.chart?.result?.[0];
   if (!r || !r.timestamp) throw new Error('차트 없음');
   const closes = r.indicators?.quote?.[0]?.close || [];
   const pts = [];
-  r.timestamp.forEach((t, i) => { const v = closes[i]; if (isNum(v)) pts.push({ t: t * 1000, v }); });
+  r.timestamp.forEach((tt, i) => { const v = closes[i]; if (isNum(v)) pts.push({ t: tt * 1000, v }); });
   if (pts.length < 2) throw new Error('차트 데이터 없음');
   const pv = num(r.meta?.chartPreviousClose);
   return { pts, prev: isNum(pv) ? pv : null, src:'Yahoo Finance', meta: r.meta || null };
@@ -2012,7 +2215,7 @@ async function chartData(it, range, force) {
   }
   if (!out) out = await lineFallback(it, range);
   if (!out) throw (lastErr || new Error('차트 데이터 없음'));
-  const ttl = range === '1D' ? 30000 : range === '1W' ? 120000 : 600000;
+  const ttl = isIntra(range) ? 20000 : tfMeta(range).kind === 'day' ? 60000 : 600000;
   if (out.candles && out.candles.length > 1) cachePut(key, out, ttl);
   return out;
 }
@@ -2021,8 +2224,10 @@ async function chartData(it, range, force) {
 function defaultView(n, range) {
   if (!n) return { a: 0, b: 1 };
   const full = { a: -0.5, b: n - 0.5 };
-  if (range === '1D' || range === '1W') {
-    const k = Math.min(n, 80);
+  const t = tfMeta(range);
+  const keep = t.kind === 'min' ? 90 : t.kind === 'day' ? 120 : t.kind === 'week' ? 104 : 0;
+  if (keep) {
+    const k = Math.min(n, keep);
     if (k >= n) return full;
     return { a: n - k - 0.5, b: n - 0.5 };
   }
@@ -2124,9 +2329,14 @@ function scheduleDraw() {
   CH.raf = requestAnimationFrame(() => { CH.raf = 0; drawChart(); });
 }
 function fmtXTime(t, range) {
-  if (range === '1D') return hm(t);
-  if (range === '1W') return `${md(t)} ${hm(t)}`;
-  return md(t);
+  const k = tfMeta(range).kind;
+  if (k === 'min') {
+    const d = new Date(t);
+    return (d.getHours() === 0 && d.getMinutes() === 0) ? md(t) : hm(t);
+  }
+  if (k === 'day' || k === 'week') return md(t);
+  if (k === 'month') return `${String(new Date(t).getFullYear()).slice(2)}.${String(new Date(t).getMonth() + 1).padStart(2, '0')}`;
+  return `${new Date(t).getFullYear()}`;
 }
 function drawChart() {
   const wrap = $('#chartWrap'); const cv = $('#chartCanvas');
@@ -2148,8 +2358,10 @@ function drawChart() {
   const a = CH.view.a, b = CH.view.b, span = Math.max(1e-6, b - a);
   const type = effectiveType();
   const isLine = type === 'line' || CH.lineOnly;
+  const ind = indSeries();
+  const showVol = !!CH.ind.vol && ind.hasVol;
 
-  // 가시 구간 고/저
+  // 가시 구간 고/저 (보조지표 포함)
   let lo = Infinity, hi = -Infinity;
   const vi0 = Math.max(0, Math.floor(a)), vi1 = Math.min(n - 1, Math.ceil(b));
   for (let i = vi0; i <= vi1; i++) {
@@ -2159,7 +2371,18 @@ function drawChart() {
     if (isNum(l) && l < lo) lo = l;
     if (isNum(h) && h > hi) hi = h;
   }
-  const showPrev = CH.range === '1D' && isNum(CH.prev) && CH.prev > 0;
+  const consider = (arr) => {
+    if (!arr) return;
+    for (let i = vi0; i <= vi1; i++) {
+      const v = arr[i];
+      if (!isNum(v)) continue;
+      if (v < lo) lo = v;
+      if (v > hi) hi = v;
+    }
+  };
+  if (ind.ma) { consider(ind.ma[5]); consider(ind.ma[20]); consider(ind.ma[60]); }
+  if (ind.bb) { consider(ind.bb.up); consider(ind.bb.lo); }
+  const showPrev = isIntra(CH.range) && isNum(CH.prev) && CH.prev > 0;
   if (showPrev) { lo = Math.min(lo, CH.prev); hi = Math.max(hi, CH.prev); }
   if (!isFinite(lo) || !isFinite(hi)) return;
   if (hi - lo < 1e-9) { const d = Math.abs(hi) * 0.002 || 1; hi += d; lo -= d; }
@@ -2175,24 +2398,56 @@ function drawChart() {
   g.padR = Math.max(44, Math.min(84, Math.ceil(maxTw) + 10));
   g.plotW = g.W - g.padL - g.padR;
   g.plotH = g.H - g.padT - g.padB;
-  CH.geo = { padL: g.padL, plotW: g.plotW, W: g.W, H: g.H, padT: g.padT, padB: g.padB };
+  // 거래량 패널 자리 (켜져 있을 때만)
+  const volGap = showVol ? 7 : 0;
+  const volH = showVol ? Math.max(26, Math.min(58, Math.round(g.plotH * 0.24))) : 0;
+  const priceH = g.plotH - volH - volGap;
+  const volTop = g.padT + priceH + volGap;
+  CH.geo = { padL: g.padL, padR: g.padR, plotW: g.plotW, W: g.W, H: g.H, padT: g.padT, padB: g.padB, priceH, volTop, volH };
 
   const xOf = (i) => g.padL + ((i - a) / span) * g.plotW;
-  const yOf = (v) => g.padT + (1 - (v - lo) / (hi - lo)) * g.plotH;
+  const yOf = (v) => g.padT + (1 - (v - lo) / (hi - lo)) * priceH;
 
   // 그리드 + 가격 눈금
   ctx.textBaseline = 'middle';
   ctx.lineWidth = 1;
   for (const tv of ticks) {
     const y = Math.round(yOf(tv)) + 0.5;
-    if (y < g.padT - 1 || y > g.padT + g.plotH + 1) continue;
+    if (y < g.padT - 1 || y > g.padT + priceH + 1) continue;
     ctx.strokeStyle = C.grid; ctx.globalAlpha = 0.5;
     ctx.beginPath(); ctx.moveTo(g.padL, y); ctx.lineTo(g.padL + g.plotW, y); ctx.stroke();
     ctx.globalAlpha = 1; ctx.fillStyle = C.tx3; ctx.textAlign = 'left';
     ctx.fillText(fmt(tv, dp), g.padL + g.plotW + 5, y);
   }
 
-  // 시리즈
+  // 볼린저밴드 (봉 뒤쪽)
+  if (ind.bb) {
+    const band = (arr, i) => (isNum(arr[i]) ? yOf(arr[i]) : null);
+    ctx.save();
+    const upPts = [], loPts = [];
+    for (let i = vi0; i <= vi1; i++) {
+      const u = band(ind.bb.up, i), l = band(ind.bb.lo, i);
+      if (u == null || l == null) continue;
+      upPts.push([xOf(i), u]); loPts.push([xOf(i), l]);
+    }
+    if (upPts.length > 1) {
+      ctx.beginPath();
+      upPts.forEach((p, k) => { if (k) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); });
+      for (let k = loPts.length - 1; k >= 0; k--) ctx.lineTo(loPts[k][0], loPts[k][1]);
+      ctx.closePath();
+      ctx.fillStyle = withAlpha(C.accent || '#4f7cff', 0.09); ctx.fill();
+      ctx.strokeStyle = withAlpha('#8fa6c8', 0.75); ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+      for (const arr of [upPts, loPts]) {
+        ctx.beginPath();
+        arr.forEach((p, k) => { if (k) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); });
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+    }
+    ctx.restore();
+  }
+
+  // 시리즈 (봉·선)
   const iStart = Math.max(0, Math.floor(a) - 1);
   const iEnd = Math.min(n - 1, Math.ceil(b) + 1);
   if (!isLine) {
@@ -2226,13 +2481,13 @@ function drawChart() {
       const col = up ? C.up : C.down;
       let d = '';
       pts.forEach((p, k) => { d += (k ? 'L' : 'M') + p[0].toFixed(2) + ' ' + p[1].toFixed(2); });
-      const grad = ctx.createLinearGradient(0, g.padT, 0, g.padT + g.plotH);
+      const grad = ctx.createLinearGradient(0, g.padT, 0, g.padT + priceH);
       grad.addColorStop(0, withAlpha(col, 0.26));
       grad.addColorStop(1, withAlpha(col, 0));
       ctx.beginPath();
-      ctx.moveTo(pts[0][0], g.padT + g.plotH);
+      ctx.moveTo(pts[0][0], g.padT + priceH);
       pts.forEach(p => ctx.lineTo(p[0], p[1]));
-      ctx.lineTo(pts[pts.length - 1][0], g.padT + g.plotH);
+      ctx.lineTo(pts[pts.length - 1][0], g.padT + priceH);
       ctx.closePath();
       ctx.fillStyle = grad; ctx.fill();
       ctx.beginPath();
@@ -2246,10 +2501,32 @@ function drawChart() {
     }
   }
 
-  // 전일 종가 기준선 (1D)
+  // 이동평균선 5 / 20 / 60
+  if (ind.ma) {
+    const cols = { 5:'#f0b90b', 20:'#4f7cff', 60:'#b07cf6' };
+    for (const k of [60, 20, 5]) {
+      const arr = ind.ma[k];
+      if (!arr) continue;
+      ctx.save();
+      ctx.beginPath();
+      let started = false;
+      for (let i = iStart; i <= iEnd; i++) {
+        const v = arr[i];
+        if (!isNum(v)) { started = false; continue; }
+        const x = xOf(i), y = yOf(v);
+        if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = cols[k]; ctx.lineWidth = k === 60 ? 1.2 : 1.4;
+      ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.globalAlpha = 0.92;
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  // 전일 종가 기준선 (분봉에서만)
   if (showPrev) {
     const y = Math.round(yOf(CH.prev)) + 0.5;
-    if (y > g.padT && y < g.padT + g.plotH) {
+    if (y > g.padT && y < g.padT + priceH) {
       ctx.save();
       ctx.setLineDash([3, 3]); ctx.strokeStyle = C.tx3; ctx.globalAlpha = 0.6; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(g.padL, y); ctx.lineTo(g.padL + g.plotW, y); ctx.stroke();
@@ -2261,6 +2538,31 @@ function drawChart() {
       roundRect(ctx, g.padL + 2, y - 15, tw, 12, 3); ctx.fill();
       ctx.fillStyle = C.tx3; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
       ctx.fillText(lbl, g.padL + 6, y - 9);
+    }
+  }
+
+  // 거래량 막대 (하단 별도 패널)
+  if (showVol) {
+    let maxV = 0;
+    for (let i = vi0; i <= vi1; i++) { const v = cs[i].v; if (isNum(v) && v > maxV) maxV = v; }
+    if (maxV > 0) {
+      const slot = g.plotW / span;
+      const bw = Math.max(1, Math.min(18, slot * 0.66));
+      ctx.save();
+      ctx.strokeStyle = withAlpha(C.grid, 0.8); ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(g.padL, volTop - 1.5); ctx.lineTo(g.padL + g.plotW, volTop - 1.5); ctx.stroke();
+      for (let i = iStart; i <= iEnd; i++) {
+        const c = cs[i];
+        const v = c.v;
+        if (!isNum(v) || v <= 0) continue;
+        const x = xOf(i);
+        if (x < g.padL - bw || x > g.padL + g.plotW + bw) continue;
+        const h = Math.max(1, (v / maxV) * (volH - 2));
+        const up = isNum(c.o) ? c.c >= c.o : (i > 0 ? c.c >= cs[i - 1].c : true);
+        ctx.fillStyle = withAlpha(up ? C.up : C.down, 0.5);
+        ctx.fillRect(x - bw / 2, volTop + volH - h, Math.max(1, bw), h);
+      }
+      ctx.restore();
     }
   }
 
@@ -2289,13 +2591,13 @@ function drawChart() {
     const c = cs[i];
     if (c) {
       const x = Math.round(xOf(i)) + 0.5;
-      const y = Math.round(isNum(CH.hover.y) ? CH.hover.y : yOf(c.c)) + 0.5;
+      const y = Math.round(isNum(CH.hover.y) ? Math.min(CH.hover.y, g.padT + priceH) : yOf(c.c)) + 0.5;
       ctx.save();
       ctx.strokeStyle = withAlpha(C.tx2, 0.55); ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
       ctx.beginPath(); ctx.moveTo(x, g.padT); ctx.lineTo(x, g.padT + g.plotH); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(g.padL, y); ctx.lineTo(g.padL + g.plotW, y); ctx.stroke();
       ctx.setLineDash([]);
-      const yv = lo + (1 - (y - g.padT) / g.plotH) * (hi - lo);
+      const yv = lo + (1 - (y - g.padT) / priceH) * (hi - lo);
       const ptag = fmt(yv, dp);
       ctx.font = '700 9.5px Pretendard, -apple-system, sans-serif';
       const pw = ctx.measureText(ptag).width + 8;
@@ -2322,16 +2624,24 @@ function drawChart() {
   }
 }
 
+function whenLabel(t, range) {
+  const k = tfMeta(range).kind;
+  if (k === 'min') return mdhm(t);
+  if (k === 'day' || k === 'week') return `${new Date(t).getFullYear()}.${md(t)}`;
+  if (k === 'month') return `${new Date(t).getFullYear()}.${String(new Date(t).getMonth() + 1).padStart(2, '0')}`;
+  return `${new Date(t).getFullYear()}년`;
+}
 function updateChartLegend() {
   const el = $('#chartLegend'); if (!el) return;
   const cs = CH.candles;
-  if (!cs || !cs.length) { el.innerHTML = ''; el.dataset.idx = ''; return; }
+  const indEl = $('#indLegend');
+  if (!cs || !cs.length) { el.innerHTML = ''; el.dataset.idx = ''; if (indEl) indEl.innerHTML = ''; return; }
   let idx = (CH.hover && isNum(CH.hover.idx)) ? CH.hover.idx : cs.length - 1;
   idx = Math.max(0, Math.min(cs.length - 1, idx));
   const c = cs[idx];
   const it = CH.item || {};
   const type = effectiveType();
-  const when = (CH.range === '1D' || CH.range === '1W') ? mdhm(c.t) : `${new Date(c.t).getFullYear()}.${md(c.t)}`;
+  const when = whenLabel(c.t, CH.range);
   if (type === 'line' || CH.lineOnly) {
     el.innerHTML = `<span class="lg-t">${when}</span><span class="lg-i">종가 <b>${chartPrice(it, c.c)}</b></span>`;
   } else {
@@ -2350,13 +2660,32 @@ function updateChartLegend() {
   } else {
     el.dataset.open = ''; el.dataset.high = ''; el.dataset.low = ''; el.dataset.close = String(c.c);
   }
+  if (indEl) {
+    const ind = indSeries();
+    const parts = [];
+    if (CH.ind.ma && ind.ma) {
+      for (const k of [5, 20, 60]) {
+        const v = ind.ma[k][idx];
+        if (isNum(v)) parts.push(`<span class="lg-m${k}">MA${k} <b>${chartPrice(it, v)}</b></span>`);
+      }
+    }
+    if (CH.ind.bb && ind.bb) {
+      const b = ind.bb;
+      if (isNum(b.up[idx])) parts.push(`<span class="lg-bb">BB <b>${chartPrice(it, b.up[idx])}</b> / ${chartPrice(it, b.lo[idx])}</span>`);
+    }
+    if (CH.ind.vol) {
+      parts.push(ind.hasVol ? `<span class="lg-vol">거래량 <b>${fmtVol(c.v)}</b></span>` : `<span class="lg-vol">거래량 없음</span>`);
+    }
+    indEl.innerHTML = parts.join('');
+  }
 }
 function syncChartFooter() {
   const src = $('#chartSrc'), rl = $('#chartRange');
   if (src) src.textContent = CH.src ? `${CH.src} · ${CH.candles.length}개` : '';
   if (rl && CH.candles.length) {
     const a = CH.candles[0].t, b = CH.candles[CH.candles.length - 1].t;
-    rl.textContent = CH.range === '1D' ? `${mdhm(a)} ~ ${mdhm(b)}` : `${md(a)} ~ ${md(b)}`;
+    const k = tfMeta(CH.range).kind;
+    rl.textContent = k === 'min' ? `${mdhm(a)} ~ ${mdhm(b)}` : k === 'year' ? `${new Date(a).getFullYear()} ~ ${new Date(b).getFullYear()}` : `${md(a)} ~ ${md(b)}`;
   }
 }
 function updateChartTypeUI() {
@@ -2979,6 +3308,329 @@ function bindSettings() {
   $('#watchCount') && ($('#watchCount').textContent = state.watch.length);
 }
 
+/* ═════════ 도구 탭 : 시장 심리 · 경제 캘린더 · 포트폴리오 · 안내 ═════════ */
+
+/* ── 1. 시장 심리 ─────────────────────────────────────── */
+const SENT = { fng:null, at:0, busy:false, err:'' };
+const FNG_KO = { 'Extreme Fear':'극단적 공포', 'Fear':'공포', 'Neutral':'중립', 'Greed':'탐욕', 'Extreme Greed':'극단적 탐욕' };
+const FNG_COL = (v) => v < 25 ? '#2f6ff6' : v < 45 ? '#3f9be0' : v < 55 ? '#8b95a7' : v < 75 ? '#f0a90b' : '#f6465d';
+async function loadFng(force) {
+  if (!force && SENT.fng && Date.now() - SENT.at < 300000) return;
+  if (SENT.busy) return;
+  SENT.busy = true;
+  try {
+    const j = await getJSON('https://api.alternative.me/fng/?limit=1', 8000);
+    const d = j && Array.isArray(j.data) ? j.data[0] : null;
+    if (!d) throw new Error('응답 없음');
+    SENT.fng = { v: Number(d.value), cls: d.value_classification || '', ts: (Number(d.timestamp) * 1000) || Date.now() };
+    SENT.err = ''; SENT.at = Date.now();
+  } catch (e) { SENT.err = (e && e.message) || '불러오기 실패'; }
+  finally { SENT.busy = false; renderSentiment(); }
+}
+function arcPath(cx, cy, r, a0, a1) {
+  const px = (a) => [cx + r * Math.cos((a * Math.PI) / 180), cy + r * Math.sin((a * Math.PI) / 180)];
+  const [x0, y0] = px(a0), [x1, y1] = px(a1);
+  return `M${x0.toFixed(2)} ${y0.toFixed(2)} A${r} ${r} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
+}
+function gaugeHtml(v, label, color) {
+  const val = Math.max(0, Math.min(100, Number(v)));
+  const segs = [[180, 216, '#2f6ff6'], [216, 252, '#3f9be0'], [252, 288, '#8b95a7'], [288, 324, '#f0a90b'], [324, 360, '#f6465d']];
+  const ang = 180 + val * 1.8;
+  const cx = 64, cy = 62, r = 46;
+  const nx = cx + (r - 9) * Math.cos((ang * Math.PI) / 180), ny = cy + (r - 9) * Math.sin((ang * Math.PI) / 180);
+  return `<svg viewBox="0 0 128 72" class="gauge" aria-hidden="true">
+    ${segs.map(([a0, a1, c]) => `<path d="${arcPath(cx, cy, r, a0, a1)}" fill="none" stroke="${c}" stroke-width="9" stroke-linecap="butt" opacity=".85"/>`).join('')}
+    <line x1="${cx}" y1="${cy}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="var(--tx)" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="${cx}" cy="${cy}" r="3.6" fill="var(--tx)"/>
+    <text x="8" y="70" class="g-lb">0</text><text x="120" y="70" class="g-lb" text-anchor="end">100</text>
+  </svg>
+  <div class="g-val" style="color:${color}">${val}<em>${label}</em></div>`;
+}
+function vixZone(v) {
+  if (!isNum(v)) return { txt:'–', cls:'' };
+  if (v < 13) return { txt:'극단적 안정', cls:'down' };
+  if (v < 17) return { txt:'안정', cls:'down' };
+  if (v < 21) return { txt:'보통', cls:'' };
+  if (v < 26) return { txt:'경계', cls:'up' };
+  if (v < 33) return { txt:'공포', cls:'up' };
+  return { txt:'극단적 공포', cls:'up' };
+}
+function renderSentiment() {
+  const fb = $('#fngBox');
+  if (fb) {
+    if (SENT.fng) {
+      fb.innerHTML = `<div class="sg-h">크립토 공포·탐욕</div>` + gaugeHtml(SENT.fng.v, FNG_KO[SENT.fng.cls] || SENT.fng.cls, FNG_COL(SENT.fng.v)) +
+        `<div class="sg-f">${mdhm(SENT.fng.ts)} 기준 · alternative.me</div>`;
+    } else {
+      fb.innerHTML = `<div class="sg-h">크립토 공포·탐욕</div><div class="sg-empty">${SENT.busy ? '불러오는 중…' : (SENT.err ? '지금은 불러올 수 없어요' : '불러오는 중…')}</div>`;
+    }
+  }
+  const vb = $('#vixBox');
+  if (vb) {
+    const q = state.quotes.vix;
+    const z = vixZone(q && q.p);
+    vb.innerHTML = `<div class="sg-h">증시 변동성 (VIX)</div>` +
+      `<div class="vix-val"><b class="${z.cls}">${q && isNum(q.p) ? fmt(q.p, 2) : '–'}</b><em class="${z.cls}">${q && isNum(q.p) ? z.txt : '시세 없음'}</em></div>` +
+      `<div class="vix-bar"><span style="left:${q && isNum(q.p) ? Math.max(0, Math.min(100, (q.p / 40) * 100)).toFixed(0) : 0}%"></span></div>` +
+      `<div class="sg-f">${q && isNum(q.pc) ? pctText(q.pc) + ' · ' : ''}CBOE · 0~40 구간</div>`;
+  }
+}
+
+/* ── 2. 주요 경제 일정 (공식 발표 일정 → KST 환산) ──────── */
+/* FOMC=연준 금리결정(둘째 날 14:00 ET), CPI·고용=8:30 ET, PCE=8:30 ET, 금통위=10:00 KST
+   출처: federalreserve.gov FOMC 일정(2026-12-09 기준) · BLS/OMB 2027 발표일정 · 한국은행 2027 금통위 일정(2026-10-29) */
+const ECON_RAW = [
+  /* FOMC */
+  ['2027-01-28T04:00', 'fomc'], ['2027-03-18T03:00', 'fomc'], ['2027-04-29T03:00', 'fomc'], ['2027-06-10T03:00', 'fomc'],
+  ['2027-07-29T03:00', 'fomc'], ['2027-09-16T03:00', 'fomc'], ['2027-10-28T03:00', 'fomc'], ['2027-11-18T04:00', 'fomc'],
+  /* CPI */
+  ['2027-01-13T22:30', 'cpi'], ['2027-02-11T22:30', 'cpi'], ['2027-03-10T22:30', 'cpi'], ['2027-04-13T21:30', 'cpi'],
+  ['2027-05-12T21:30', 'cpi'], ['2027-06-10T21:30', 'cpi'], ['2027-07-14T21:30', 'cpi'], ['2027-08-11T21:30', 'cpi'],
+  ['2027-09-14T21:30', 'cpi'], ['2027-10-14T21:30', 'cpi'], ['2027-11-10T22:30', 'cpi'], ['2027-12-10T22:30', 'cpi'],
+  /* 고용보고서(비농업) */
+  ['2027-01-08T22:30', 'nfp'], ['2027-02-05T22:30', 'nfp'], ['2027-03-05T22:30', 'nfp'], ['2027-04-02T21:30', 'nfp'],
+  ['2027-05-07T21:30', 'nfp'], ['2027-06-04T21:30', 'nfp'], ['2027-07-02T21:30', 'nfp'], ['2027-08-06T21:30', 'nfp'],
+  ['2027-09-03T21:30', 'nfp'], ['2027-10-08T21:30', 'nfp'], ['2027-11-05T22:30', 'nfp'], ['2027-12-03T22:30', 'nfp'],
+  /* PCE 물가 */
+  ['2027-01-28T22:30', 'pce'], ['2027-02-25T22:30', 'pce'], ['2027-03-31T21:30', 'pce'], ['2027-04-29T21:30', 'pce'],
+  ['2027-05-27T21:30', 'pce'], ['2027-06-25T21:30', 'pce'], ['2027-07-29T21:30', 'pce'], ['2027-08-25T21:30', 'pce'],
+  ['2027-09-30T21:30', 'pce'], ['2027-10-28T21:30', 'pce'], ['2027-11-24T22:30', 'pce'], ['2027-12-22T22:30', 'pce'],
+  /* 한국은행 금통위 (기준금리 결정) */
+  ['2027-01-14T10:00', 'bok'], ['2027-02-25T10:00', 'bok'], ['2027-04-09T10:00', 'bok'], ['2027-05-27T10:00', 'bok'],
+  ['2027-07-15T10:00', 'bok'], ['2027-08-26T10:00', 'bok'], ['2027-10-15T10:00', 'bok'], ['2027-11-25T10:00', 'bok'],
+];
+const ECON_KIND = {
+  fomc: { name:'미국 FOMC 금리결정', stars:3, tag:'US', col:'us' },
+  cpi:  { name:'미국 소비자물가(CPI)', stars:3, tag:'US', col:'us' },
+  nfp:  { name:'미국 고용보고서(비농업)', stars:3, tag:'US', col:'us' },
+  pce:  { name:'미국 PCE 물가', stars:2, tag:'US', col:'us' },
+  bok:  { name:'한국은행 금통위', stars:3, tag:'KR', col:'kr' },
+};
+const ECON = ECON_RAW.map(([iso, kind]) => ({ t: new Date(iso + ':00+09:00').getTime(), iso, kind, ...ECON_KIND[kind] }))
+  .sort((a, b) => a.t - b.t);
+const CAL = { open:false };
+function dday(t) {
+  const now = new Date();
+  const d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const d = new Date(t);
+  const d1 = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const n = Math.round((d1 - d0) / 86400000);
+  if (n === 0) return '오늘';
+  if (n === 1) return '내일';
+  if (n > 1) return `D-${n}`;
+  return `${-n}일 전`;
+}
+function renderCalendar() {
+  const el = $('#calList'); if (!el) return;
+  const now = Date.now();
+  const up = ECON.filter(e => e.t >= now - 3600e3);
+  const list = CAL.open ? up.slice(0, 24) : up.slice(0, 6);
+  if (!up.length) { el.innerHTML = '<div class="sg-empty">예정된 일정이 없어요</div>'; return; }
+  el.innerHTML = list.map(e => {
+    const d = new Date(e.t);
+    const time = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    return `<div class="cal-row">
+      <div class="cal-dd"><b>${dday(e.t)}</b><em>${d.getMonth() + 1}/${d.getDate()}</em></div>
+      <div class="cal-main"><div class="cal-nm"><span class="badge ${e.col}">${e.tag}</span>${e.name}</div>
+        <div class="cal-sub">${time} KST · <span class="stars">${'★'.repeat(e.stars)}${'☆'.repeat(3 - e.stars)}</span></div></div>
+    </div>`;
+  }).join('');
+  const more = $('#calMore');
+  if (more) {
+    const rest = up.length - 6;
+    more.hidden = rest <= 0;
+    more.textContent = CAL.open ? '접기' : `다음 일정 ${Math.min(rest, 18)}개 더 보기`;
+  }
+}
+
+/* ── 3. 내 포트폴리오 (기기 저장) ─────────────────────── */
+const PF = { key:'ml.pf.1', items:[], at:0, pick:null };
+const PF_UNITS = ['KRW','USD','USDoz','USDbbl','USDlb','USDmmbtu','USDbu','USDgal','USDt'];
+function pfLoad() { const v = LS.get(PF.key, []); PF.items = Array.isArray(v) ? v : []; }
+function pfSave() { LS.set(PF.key, PF.items); }
+function pfFx() { return state.quotes.usdkrw?.p || NaN; }
+function pfMult(it) { return it.unit === 'KRW' ? 1 : pfFx(); }
+function pfRow(it, q, mult) {
+  const p = q && isNum(q.p) ? q.p : NaN;
+  const val = isNum(p) ? it.qty * p * mult : NaN;
+  const cost = it.qty * it.avg * mult;
+  const pl = isNum(val) ? val - cost : NaN;
+  const pct = cost > 0 && isNum(pl) ? (pl / cost) * 100 : NaN;
+  const cls = pl > 0 ? 'up' : pl < 0 ? 'down' : 'flat';
+  return { val, cost, pl, pct, cls };
+}
+function renderPortfolio() {
+  const sumEl = $('#pfSum');
+  const listEl = $('#pfList');
+  if (!sumEl || !listEl) return;
+  PF.at = Date.now();
+  const mult = pfFx();
+  let total = 0, cost = 0, any = false;
+  const rows = PF.items.map(p => {
+    const it = itemById(p.id);
+    if (!it) return null;
+    const q = state.quotes[p.id];
+    const r = pfRow(Object.assign({ qty:p.qty, avg:p.avg }, it), q, pfMult(it));
+    if (isNum(r.val)) { total += r.val; cost += r.cost; any = true; }
+    return { p, it, q, r };
+  }).filter(Boolean);
+  const pl = any ? total - cost : NaN;
+  const pct = cost > 0 ? (pl / cost) * 100 : NaN;
+  const cls = pl > 0 ? 'up' : pl < 0 ? 'down' : 'flat';
+  sumEl.innerHTML = PF.items.length
+    ? `<div class="pf-total"><div class="k">평가금액</div><div class="v">${any ? fmt(total, 0) + '원' : '–'}</div></div>
+       <div class="pf-pl ${cls}"><div class="k">평가손익</div><div class="v">${any && isNum(pl) ? (pl > 0 ? '+' : '') + fmt(pl, 0) + '원' : '–'}
+         <em>${isNum(pct) ? (pct > 0 ? '+' : '') + pct.toFixed(2) + '%' : ''}</em></div></div>`
+    : `<div class="sg-empty">종목을 추가하면 실시간 시세로 평가금액·수익률을 계산해 드려요.</div>`;
+  listEl.innerHTML = rows.map(({ p, it, q, r }) => {
+    const unitTxt = it.unit === 'KRW' ? '원' : '$';
+    return `<div class="pf-row">
+      <div class="pf-nm"><b>${it.ko}</b><em>${fmt(p.qty, p.qty % 1 ? 4 : 0)}주 · 평단 ${unitTxt}${fmt(p.avg, dpOf(it, p.avg))}</em></div>
+      <div class="pf-v"><b>${isNum(r.val) ? fmt(r.val, 0) + '원' : '–'}</b>
+        <em class="${r.cls}">${isNum(r.pl) ? (r.pl > 0 ? '+' : '') + fmt(r.pl, 0) + '원 (' + (r.pct > 0 ? '+' : '') + r.pct.toFixed(2) + '%)' : '시세 없음'}</em></div>
+      <button class="pf-del" data-del="${p.id}" type="button" aria-label="삭제">✕</button>
+    </div>`;
+  }).join('');
+  const addList = $('#pfResults');
+  if (addList && !addList.hidden) renderPfPicker();
+}
+function pfPickerCandidates(q) {
+  const q0 = String(q || '').trim();
+  const all = allItems().filter(it => PF_UNITS.includes(it.unit));
+  if (!q0) return all.filter(it => ['kospi','samsung','hynix','nvda','aapl','tsla','btc','eth','usdkrw','gold'].includes(it.id)).slice(0, 10);
+  return searchCatalog(q0).filter(it => PF_UNITS.includes(it.unit)).slice(0, 12);
+}
+function renderPfPicker() {
+  const box = $('#pfResults'); if (!box) return;
+  const q = $('#pfSearch') ? $('#pfSearch').value : '';
+  const list = pfPickerCandidates(q);
+  box.innerHTML = list.length ? list.map(it => {
+    const qq = state.quotes[it.id];
+    return `<button class="pf-pick" type="button" data-pick="${it.id}">
+      <span class="pf-pick-n">${it.ko}</span>
+      <span class="pf-pick-p">${qq && isNum(qq.p) ? pricePlain(it, qq.p) : '–'}</span>
+    </button>`;
+  }).join('') : `<div class="sg-empty">검색 결과가 없어요</div>`;
+}
+function pfOpenForm(id) {
+  const it = itemById(id); if (!it) return;
+  PF.pick = id;
+  const form = $('#pfForm');
+  if (!form) return;
+  form.hidden = false;
+  $('#pfFName').textContent = it.ko + (it.unit === 'KRW' ? ' · 원' : ' · 달러');
+  const q = state.quotes[id];
+  $('#pfQty').value = '';
+  $('#pfAvg').value = q && isNum(q.p) ? String(Number(q.p.toFixed(dpOf(it, q.p)))) : '';
+  $('#pfQty').focus();
+}
+function bindPortfolio() {
+  const add = $('#pfAdd');
+  if (add) add.onclick = () => {
+    const pk = $('#pfPicker');
+    pk.hidden = !pk.hidden;
+    if (!pk.hidden) { $('#pfSearch').value = ''; renderPfPicker(); }
+  };
+  const s = $('#pfSearch');
+  if (s) s.oninput = () => renderPfPicker();
+  const res = $('#pfResults');
+  if (res) res.onclick = (e) => {
+    const b = e.target.closest('[data-pick]');
+    if (b) pfOpenForm(b.dataset.pick);
+  };
+  const save = $('#pfSave');
+  if (save) save.onclick = () => {
+    if (!PF.pick) return;
+    const qty = Number($('#pfQty').value);
+    const avg = Number($('#pfAvg').value);
+    if (!(qty > 0) || !(avg > 0)) { toast('수량과 평단가를 넣어주세요'); return; }
+    const ex = PF.items.find(x => x.id === PF.pick);
+    if (ex) { ex.qty = qty; ex.avg = avg; } else PF.items.unshift({ id: PF.pick, qty, avg });
+    pfSave();
+    $('#pfForm').hidden = true;
+    $('#pfPicker').hidden = true;
+    PF.pick = null;
+    renderPortfolio();
+    toast('포트폴리오에 담았어요');
+  };
+  const cancel = $('#pfCancel');
+  if (cancel) cancel.onclick = () => { $('#pfForm').hidden = true; PF.pick = null; };
+  const list = $('#pfList');
+  if (list) list.onclick = (e) => {
+    const b = e.target.closest('[data-del]');
+    if (!b) return;
+    PF.items = PF.items.filter(x => x.id !== b.dataset.del);
+    pfSave(); renderPortfolio(); toast('뺐어요');
+  };
+  /* 물타기 계산기 */
+  const calc = $('#pfCalc');
+  if (calc) {
+    const upd = () => {
+      const q1 = Number($('#wdQty').value), a1 = Number($('#wdAvg').value);
+      const q2 = Number($('#wdAddQty').value), p2 = Number($('#wdAddPrice').value);
+      const out = $('#wdOut');
+      if (!out) return;
+      if (!(q1 > 0 && a1 > 0 && q2 > 0 && p2 > 0)) { out.innerHTML = '<span class="dim">값을 모두 넣으면 새 평단가를 계산해요.</span>'; return; }
+      const tq = q1 + q2;
+      const avg = (q1 * a1 + q2 * p2) / tq;
+      const before = q1 * a1, after = tq * avg;
+      out.innerHTML = `<b>새 평단가 ${fmt(avg, avg < 1000 ? 2 : 0)}</b><br>총 ${fmt(tq, tq % 1 ? 2 : 0)}주 · 총매수 ${fmt(after, 0)} <span class="dim">(기존 ${fmt(before, 0)} + 추가 ${fmt(q2 * p2, 0)})</span>`;
+    };
+    calc.querySelectorAll('input').forEach(i => { i.oninput = upd; });
+    upd();
+  }
+}
+
+/* ── 4. 개인정보처리방침 · 투자 유의 ─────────────────── */
+const DOCS = {
+  privacy: {
+    title: '개인정보처리방침',
+    body: `<p><b>마켓라이브는 회원가입도, 서버도 없습니다.</b> 관심종목·차트 설정·포트폴리오는 모두 이 기기(브라우저 localStorage)에만 저장되고 외부 서버로 보내지 않아요.</p>
+<ul>
+<li>수집하는 개인정보: 없음 (이름·전화번호·이메일·위치·연락처를 요구하지 않습니다)</li>
+<li>기기 저장 항목: 관심종목, 표시 설정(테마·등락색·갱신주기), 차트 주기·보조지표, 포트폴리오 입력값, 최근 검색어, 시세 캐시</li>
+<li>전송되는 것: 종목 시세를 받기 위한 심볼(예: 005930, NVDA)만 시세 제공처에 요청돼요. 사용자를 식별하는 값은 보내지 않습니다</li>
+<li>광고·분석 도구: 없음 (추적 스크립트·광고 SDK를 넣지 않았습니다)</li>
+<li>보관·삭제: 앱 데이터 삭제 또는 브라우저 저장소 초기화로 언제든 전부 지워집니다</li>
+<li>시세 제공처: 네이버 금융, CNBC, 업비트, 빗썸, 코인베이스, gold-api, Yahoo Finance, alternative.me</li>
+</ul>
+<p class="dim">문의: 앱을 설치한 사용자 본인이 직접 관리합니다.</p>`,
+  },
+  disclaimer: {
+    title: '투자 유의 · 면책 안내',
+    body: `<p><b>이 앱은 정보 제공용이며 투자 권유가 아닙니다.</b></p>
+<ul>
+<li>표시되는 시세는 각 제공처의 공개 데이터로, 지연·오류·누락이 있을 수 있어요.</li>
+<li>해외 지수·선물·환율은 약 2초 폴링, 국내 주식은 약 10초, 코인은 WebSocket 기준이며 제공처 사정에 따라 지연될 수 있습니다.</li>
+<li>선물 가격은 최근월물 기준이고, 계약월·만기일은 종목 상세에서 확인할 수 있어요.</li>
+<li>포트폴리오 평가금액·수익률은 입력한 평단가와 현재 시세·환율로 계산한 참고값입니다. 세금·수수료·환전 수수료는 반영하지 않았어요.</li>
+<li>이 앱의 정보로 인한 투자 판단과 결과의 책임은 사용자 본인에게 있습니다.</li>
+</ul>
+<p class="dim">© 마켓라이브 · 무료 공개 시세 기반</p>`,
+  },
+};
+function openDoc(key) {
+  const d = DOCS[key]; if (!d) return;
+  $('#docTitle').textContent = d.title;
+  $('#docBody').innerHTML = d.body;
+  $('#docBack').hidden = false; $('#docModal').hidden = false;
+}
+function closeDoc() { $('#docModal').hidden = true; $('#docBack').hidden = true; }
+function bindDocs() {
+  const pb = $('#privacyBtn'), db = $('#disclaimerBtn');
+  if (pb) pb.onclick = () => openDoc('privacy');
+  if (db) db.onclick = () => openDoc('disclaimer');
+  const c = $('#docClose'), bk = $('#docBack');
+  if (c) c.onclick = closeDoc;
+  if (bk) bk.onclick = closeDoc;
+}
+
+function renderTools() {
+  renderSentiment();
+  renderCalendar();
+  renderPortfolio();
+}
+
 /* ── 내비게이션 ───────────────────────────────────────── */
 function setNav(nav) {
   state.nav = nav;
@@ -2999,6 +3651,8 @@ function setNav(nav) {
     renderSearch();
   } else if (nav === 'tools') {
     $('#watchCount') && ($('#watchCount').textContent = state.watch.length);
+    loadFng();
+    renderTools();
   }
   headerHeight();
   window.scrollTo(0, 0);
@@ -3021,6 +3675,10 @@ if (typeof ResizeObserver !== 'undefined') {
 
 function bind() {
   $$('#tabbar button').forEach(b => b.onclick = () => setNav(b.dataset.nav));
+  bindPortfolio();
+  bindDocs();
+  const calMore = $('#calMore');
+  if (calMore) calMore.onclick = () => { CAL.open = !CAL.open; renderCalendar(); };
   $('#searchBtn').onclick = () => setNav('search');
   $('#refreshBtn').onclick = () => {
     Object.values(SRC).forEach(s => { s.next = 0; s.last = 0; });
@@ -3117,6 +3775,7 @@ function startClock() {
 function init() {
   applySettings();
   loadCache();
+  pfLoad();
   buildTabs();
   bind();
   bindSettings();
