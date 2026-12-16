@@ -2652,7 +2652,9 @@ function updateChartLegend() {
   const cs = CH.candles;
   const indEl = $('#indLegend');
   if (!cs || !cs.length) { el.innerHTML = ''; el.dataset.idx = ''; if (indEl) indEl.innerHTML = ''; return; }
-  let idx = (CH.hover && isNum(CH.hover.idx)) ? CH.hover.idx : cs.length - 1;
+  // 호버 중이 아니면 '지금 화면에 보이는 가장 오른쪽 봉'의 OHLC를 보여준다(팬·줌 때 범례가 화면과 어긋나지 않게)
+  let idx = (CH.hover && isNum(CH.hover.idx)) ? CH.hover.idx
+    : (CH.view ? Math.floor(CH.view.b) : cs.length - 1);
   idx = Math.max(0, Math.min(cs.length - 1, idx));
   const c = cs[idx];
   const it = CH.item || {};
@@ -2851,7 +2853,8 @@ function bindChartEvents() {
           const span = d.b0 - d.a0;
           const shift = -(dx / m.plotW) * span;
           clampView(d.a0 + shift, d.b0 + shift);
-          if (CH.hover || CH.pinned) { CH.hover = null; CH.pinned = false; updateChartLegend(); }
+          if (CH.hover || CH.pinned) { CH.hover = null; CH.pinned = false; }
+          updateChartLegend();
           scheduleDraw();
         }
       } else if (d.mode === 'cross') {
