@@ -2,7 +2,7 @@
  * 정책: 같은 출처 GET은 네트워크 우선(항상 최신 앱), 실패 시 캐시.
  *       아이콘·매니페스트 등 정적 자원은 캐시 우선.
  */
-const VERSION = 'ml-v3.0.0';
+const VERSION = 'ml-v3.0.2';
 const SHELL = [
   './',
   './index.html',
@@ -47,7 +47,7 @@ self.addEventListener('fetch', (e) => {
   }
 
   e.respondWith(
-    fetch(req)
+    fetch(req, { cache: req.mode === 'navigate' ? 'no-cache' : 'default' })
       .then((res) => {
         const copy = res.clone();
         caches.open(VERSION).then((c) => c.put(req, copy)).catch(() => {});
