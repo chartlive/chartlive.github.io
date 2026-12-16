@@ -91,7 +91,7 @@ cd projects/market-live && git add -A && git commit -m "update" && git push
 > GitHub 연결(@dannyyoon7)에는 저장소 생성·Pages API·workflows 권한이 없어 푸시만 가능합니다.
 > Pages는 저장소 Settings → Pages “Deploy from a branch / main / (root)”로 켜져 있습니다.
 
-## 검증 기록 (2026-12-16, v3.1.1)
+## 검증 기록 (2026-12-16, v3.1.2)
 
 - 390×844 뷰포트에서 8개 탭 전환, 검색(한글·초성·코드), 상세 시트, 기간 전환(1D/1W/3M), 관심종목 토글, 공유 문구 복사, 테마·색상 전환 실제 클릭으로 확인
 - 콘솔 런타임 오류 0건(`window.__errs` 비어 있음)

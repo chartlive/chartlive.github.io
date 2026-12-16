@@ -28,7 +28,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v3.1.1';
+const VERSION = 'v3.1.2';
 
 /* ── 카테고리 ─────────────────────────────────────────── */
 const CATS = [
@@ -1658,6 +1658,7 @@ function line(id, name, dp) {
   const q = state.quotes[id];
   if (!it || !q || !isNum(q.p)) return null;
   const d = dp ?? dpOf(it, q.p);
+  const cd = it.cat === 'coin' ? (Math.abs(q.c) < 10 ? 2 : Math.abs(q.c) < 100 ? 1 : 0) : d;
   const v = (PRE[it.unit] || '') + fmt(q.p, d) + (SUF[it.unit] || '');
   if (it.unit === 'PCT') {
     const bp = isNum(q.c) ? q.c * 100 : NaN;
@@ -1665,7 +1666,7 @@ function line(id, name, dp) {
   }
   if (!isNum(q.pc)) return `${name} ${v}`;
   const ar = q.pc > 0 ? '▲' : q.pc < 0 ? '▼' : '–';
-  return `${name} ${v} ${ar}${fmt(Math.abs(q.c), d)} (${q.pc > 0 ? '+' : ''}${q.pc.toFixed(2)}%)`;
+  return `${name} ${v} ${ar}${fmt(Math.abs(q.c), cd)} (${q.pc > 0 ? '+' : ''}${q.pc.toFixed(2)}%)`;
 }
 function buildShareText() {
   const now = state.lastOk || new Date();
