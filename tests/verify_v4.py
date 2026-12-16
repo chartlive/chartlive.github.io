@@ -42,10 +42,17 @@ async def main():
         if MOCK_JINA:
             await pg.route("**/r.jina.ai/**", jina_mock)
         await pg.goto(URL, wait_until="domcontentloaded", timeout=60000)
+        if os.environ.get("WARM") == "1":
+            # 공용 IP 테스트 환경에서 첫 방문에 업비트가 429를 주면 그 사실을 localStorage에 기억해
+            # 다음 방문부터 빗썸 경로로 바로 우회한다 — 재방문(정상 상태)을 깨끗하게 측정
+            await pg.wait_for_timeout(4000)
+            logs.clear(); bad.clear(); ws.clear()
+            await pg.reload(wait_until="domcontentloaded")
         await pg.wait_for_timeout(4500)
         await pg.screenshot(path=f"{SHOT_DIR}/v4-main-390x844.png")
         out = {"url": URL, "ver": await pg.evaluate("() => document.querySelector('#verLine')?.textContent"),
-               "ws": ws}
+               "ws": ws,
+               "wsState": await pg.evaluate("() => ({venue: upWS.venue, state: upWS.state, healthy: wsHealthy(), coinSrc: state.quotes.btc?.src})")}
         # 비트코인 상세 — 봉차트
         await pg.evaluate("() => openSheet('btc')")
         await pg.wait_for_timeout(4500)
