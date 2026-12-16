@@ -304,7 +304,9 @@ function nxtLive(it) {
   const t = tzClock(TZ.KR);
   if (t.weekend) return null;
   if (t.mins >= 540 && t.mins < 930) return null;              // 정규장에는 '장중'을 쓴다
-  return nx;
+  // 네이버가 장 마감 후에도 OPEN을 남기는 경우를 막는 시간대 울타리(프리 08:00~08:50 · 애프터 15:30~20:00)
+  const win = nx.sess === 'pre' ? (t.mins >= 478 && t.mins < 535) : (t.mins >= 928 && t.mins < 1207);
+  return win ? nx : null;
 }
 function nxtLabel(nx) { return nx && nx.sess === 'pre' ? 'NXT 프리' : 'NXT 애프터'; }
 function marketState(it) {
