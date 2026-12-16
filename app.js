@@ -3,7 +3,7 @@
    ─ 국내 주식·지수 : 네이버 금융 (한국거래소 기준)
    ─ 해외 지수·선물·환율·금리·미국 주식 : CNBC Quote (2초 폴링)
    ─ 코인 원화 : 업비트 WebSocket 실시간 → 빗썸 폴백
-   ─ 금·은 현물 : gold-api / 차트 : 업비트·CNBC·네이버·Yahoo OHLC 캔들
+   ─ 금·은 현물 : CNBC XAU=·XAG= (폴백 gold-api) / 차트 : 업비트·CNBC·네이버·Yahoo OHLC 캔들
    ─ 차트 주기 : 분봉 1·3·5·15·30·60·120·240 + 일·주·월·년 (전부 실제 OHLC)
    ─ 보조지표 : 거래량 · 이동평균(5/20/60) · 볼린저밴드(20,2)
    ═══════════════════════════════════════════════════════════ */
@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.1.1';
+const VERSION = 'v4.1.2';
 
 /* ── 카테고리 ─────────────────────────────────────────── */
 const CATS = [
@@ -46,7 +46,7 @@ const CATS = [
 
 /* ── 종목 카탈로그 ─────────────────────────────────────
    src: cnbc | nidx(국내지수) | nstk(국내주식) | coin | gold | derive | ysym
-   unit: P(포인트) KRW USD USDoz USDbbl USDlb PCT USDmmbtu
+   unit: P(포인트) KRW USD USDoz USDbbl USDlb USDmmbtu USDbu USDgal USDt USDxbu(¢/bu) USDxlb(¢/lb) PCT
    mk: KR US JP HK CN EU FUT CRYPTO FX BOND
    ─────────────────────────────────────────────────── */
 const ITEMS = [
@@ -69,11 +69,11 @@ const ITEMS = [
 
   /* 선물 — grp: idx 지수선물 / eng 에너지·금속 / agr 농산물 / rat 국채·통화
      전부 CNBC·Yahoo 공개 시세로 값과 OHLC 캔들이 실제로 확인된 심볼만 넣는다 */
-  { id:'esf',      ko:'S&P500 선물',       en:'S&P 500 Futures',    tk:'ES',      cat:'fut', grp:'idx', src:'cnbc', key:'@SP.1', dp:2, unit:'P', badge:'FUT', mk:'FUT' },
-  { id:'nqf',      ko:'나스닥100 선물',    en:'Nasdaq 100 Futures', tk:'NQ',      cat:'fut', grp:'idx', src:'cnbc', key:'@ND.1', dp:2, unit:'P', badge:'FUT', mk:'FUT' },
-  { id:'ymf',      ko:'다우 선물',         en:'Dow Futures',        tk:'YM',      cat:'fut', grp:'idx', src:'cnbc', key:'@DJ.1', dp:2, unit:'P', badge:'FUT', mk:'FUT' },
-  { id:'rtyf',     ko:'러셀2000 선물',     en:'Russell 2000 Futures',tk:'RTY',    cat:'fut', grp:'idx', src:'ysym', key:'RTY=F', dp:1, unit:'P', badge:'FUT', mk:'FUT' },
-  { id:'nkf',      ko:'닛케이225 선물',    en:'Nikkei 225 Futures', tk:'NIY',     cat:'fut', grp:'idx', src:'cnbc', key:'@NK.1', dp:0, unit:'P', badge:'FUT', mk:'FUT' },
+  { id:'esf',      ko:'S&P500 선물',       en:'S&P 500 Futures',    tk:'ES',      cat:'fut', grp:'idx', src:'cnbc', key:'@SP.1', dp:2, unit:'P', badge:'FUT', mk:'FUT', al:['US500','SP500','S&P선물','에스앤피선물'] },
+  { id:'nqf',      ko:'나스닥100 선물',    en:'Nasdaq 100 Futures', tk:'NQ',      cat:'fut', grp:'idx', src:'cnbc', key:'@ND.1', dp:2, unit:'P', badge:'FUT', mk:'FUT', al:['US100','NAS100','NDX','나스닥선물'] },
+  { id:'ymf',      ko:'다우 선물',         en:'Dow Futures',        tk:'YM',      cat:'fut', grp:'idx', src:'cnbc', key:'@DJ.1', dp:2, unit:'P', badge:'FUT', mk:'FUT', al:['US30','DOW','다우30선물','다우지수선물'] },
+  { id:'rtyf',     ko:'러셀2000 선물',     en:'Russell 2000 Futures',tk:'RTY',    cat:'fut', grp:'idx', src:'ysym', key:'RTY=F', dp:1, unit:'P', badge:'FUT', mk:'FUT', al:['US2000','러셀선물'] },
+  { id:'nkf',      ko:'닛케이225 선물',    en:'Nikkei 225 Futures', tk:'NIY',     cat:'fut', grp:'idx', src:'cnbc', key:'@NK.1', dp:0, unit:'P', badge:'FUT', mk:'FUT', al:['닛케이선물','일본선물'] },
 
   { id:'wti',      ko:'WTI 원유',          en:'WTI Crude',          tk:'CL',      cat:'fut', grp:'eng', src:'cnbc', key:'@CL.1', dp:2, unit:'USDbbl',badge:'FUT', mk:'FUT', also:['cmd'], al:['원유','wti','서부텍사스'] },
   { id:'brent',    ko:'브렌트유',          en:'Brent Crude',        tk:'BZ',      cat:'fut', grp:'eng', src:'cnbc', key:'@LCO.1',dp:2, unit:'USDbbl',badge:'FUT', mk:'FUT', also:['cmd'], al:['브렌트'] },
@@ -86,16 +86,17 @@ const ITEMS = [
   { id:'platinum', ko:'백금 선물',         en:'Platinum Futures',   tk:'PL',      cat:'fut', grp:'eng', src:'cnbc', key:'@PL.1', dp:2, unit:'USDoz',badge:'FUT', mk:'FUT' },
   { id:'palladium',ko:'팔라듐 선물',       en:'Palladium Futures',  tk:'PA',      cat:'fut', grp:'eng', src:'cnbc', key:'@PA.1', dp:2, unit:'USDoz',badge:'FUT', mk:'FUT' },
 
-  { id:'corn',     ko:'옥수수',            en:'Corn Futures',       tk:'ZC',      cat:'fut', grp:'agr', src:'cnbc', key:'@C.1',  dp:2, unit:'USDbu',badge:'FUT', mk:'FUT' },
-  { id:'soybean',  ko:'대두',              en:'Soybean Futures',    tk:'ZS',      cat:'fut', grp:'agr', src:'cnbc', key:'@S.1',  dp:2, unit:'USDbu',badge:'FUT', mk:'FUT', al:['콩','대콩'] },
-  { id:'wheat',    ko:'밀(시카고)',        en:'Chicago Wheat',      tk:'ZW',      cat:'fut', grp:'agr', src:'cnbc', key:'@W.1',  dp:2, unit:'USDbu',badge:'FUT', mk:'FUT', al:['밀','소맥'] },
-  { id:'coffee',   ko:'커피',              en:'Coffee Futures',     tk:'KC',      cat:'fut', grp:'agr', src:'cnbc', key:'@KC.1', dp:2, unit:'USDlb',badge:'FUT', mk:'FUT' },
-  { id:'sugar',    ko:'설탕',              en:'Sugar Futures',      tk:'SB',      cat:'fut', grp:'agr', src:'cnbc', key:'@SB.1', dp:2, unit:'USDlb',badge:'FUT', mk:'FUT' },
-  { id:'cotton',   ko:'면화',              en:'Cotton Futures',     tk:'CT',      cat:'fut', grp:'agr', src:'cnbc', key:'@CT.1', dp:2, unit:'USDlb',badge:'FUT', mk:'FUT', al:['목화'] },
+  /* 농산물 9종은 달러가 아니라 센트 단위로 호가된다 — ¢/bu(부셸당 센트), ¢/lb(파운드당 센트) */
+  { id:'corn',     ko:'옥수수',            en:'Corn Futures',       tk:'ZC',      cat:'fut', grp:'agr', src:'cnbc', key:'@C.1',  dp:2, unit:'USDxbu',badge:'FUT', mk:'FUT' },
+  { id:'soybean',  ko:'대두',              en:'Soybean Futures',    tk:'ZS',      cat:'fut', grp:'agr', src:'cnbc', key:'@S.1',  dp:2, unit:'USDxbu',badge:'FUT', mk:'FUT', al:['콩','대콩'] },
+  { id:'wheat',    ko:'밀(시카고)',        en:'Chicago Wheat',      tk:'ZW',      cat:'fut', grp:'agr', src:'cnbc', key:'@W.1',  dp:2, unit:'USDxbu',badge:'FUT', mk:'FUT', al:['밀','소맥'] },
+  { id:'coffee',   ko:'커피',              en:'Coffee Futures',     tk:'KC',      cat:'fut', grp:'agr', src:'cnbc', key:'@KC.1', dp:2, unit:'USDxlb',badge:'FUT', mk:'FUT' },
+  { id:'sugar',    ko:'설탕',              en:'Sugar Futures',      tk:'SB',      cat:'fut', grp:'agr', src:'cnbc', key:'@SB.1', dp:2, unit:'USDxlb',badge:'FUT', mk:'FUT' },
+  { id:'cotton',   ko:'면화',              en:'Cotton Futures',     tk:'CT',      cat:'fut', grp:'agr', src:'cnbc', key:'@CT.1', dp:2, unit:'USDxlb',badge:'FUT', mk:'FUT', al:['목화'] },
   { id:'cocoa',    ko:'카카오',            en:'Cocoa Futures',      tk:'CC',      cat:'fut', grp:'agr', src:'cnbc', key:'@CC.1', dp:0, unit:'USDt', badge:'FUT', mk:'FUT' },
-  { id:'ojuice',   ko:'오렌지주스',        en:'Orange Juice',       tk:'OJ',      cat:'fut', grp:'agr', src:'cnbc', key:'@OJ.1', dp:2, unit:'USDlb',badge:'FUT', mk:'FUT', al:['오렌지'] },
-  { id:'cattle',   ko:'생우',              en:'Live Cattle',        tk:'LE',      cat:'fut', grp:'agr', src:'cnbc', key:'@LC.1', dp:2, unit:'USDlb',badge:'FUT', mk:'FUT', al:['소','생우'] },
-  { id:'hogs',     ko:'돼지',              en:'Lean Hogs',          tk:'HE',      cat:'fut', grp:'agr', src:'cnbc', key:'@LH.1', dp:2, unit:'USDlb',badge:'FUT', mk:'FUT' },
+  { id:'ojuice',   ko:'오렌지주스',        en:'Orange Juice',       tk:'OJ',      cat:'fut', grp:'agr', src:'cnbc', key:'@OJ.1', dp:2, unit:'USDxlb',badge:'FUT', mk:'FUT', al:['오렌지'] },
+  { id:'cattle',   ko:'생우',              en:'Live Cattle',        tk:'LE',      cat:'fut', grp:'agr', src:'cnbc', key:'@LC.1', dp:2, unit:'USDxlb',badge:'FUT', mk:'FUT', al:['소','생우'] },
+  { id:'hogs',     ko:'돼지',              en:'Lean Hogs',          tk:'HE',      cat:'fut', grp:'agr', src:'cnbc', key:'@LH.1', dp:2, unit:'USDxlb',badge:'FUT', mk:'FUT' },
 
   { id:'us30f',    ko:'미국채30년 선물',   en:'US 30Y T-Bond Future',tk:'ZB',     cat:'fut', grp:'rat', src:'cnbc', key:'@US.1', dp:2, unit:'P', badge:'FUT', mk:'FUT' },
   { id:'us10f',    ko:'미국채10년 선물',   en:'US 10Y T-Note Future',tk:'ZN',     cat:'fut', grp:'rat', src:'cnbc', key:'@TY.1', dp:4, unit:'P', badge:'FUT', mk:'FUT' },
@@ -128,9 +129,9 @@ const ITEMS = [
   { id:'avgo',     ko:'브로드컴',          en:'Broadcom',           tk:'AVGO',     cat:'stk', src:'cnbc', key:'AVGO',  dp:2, unit:'USD', badge:'US', mk:'US' },
   { id:'amd',      ko:'AMD',               en:'Advanced Micro Devices', tk:'AMD',  cat:'stk', src:'cnbc', key:'AMD',   dp:2, unit:'USD', badge:'US', mk:'US' },
 
-  /* 원자재 — 금·은은 국제 현물(§/oz), 에너지·구리는 선물 탭과 같은 심볼 */
-  { id:'gold',     ko:'국제 금',           en:'Gold Spot',          tk:'XAU/USD',  cat:'cmd', src:'gold', key:'XAU',    dp:2, unit:'USDoz', badge:'CMD', mk:'FX', al:['금','금값','국제금','골드'] },
-  { id:'silver',   ko:'국제 은',           en:'Silver Spot',        tk:'XAG/USD',  cat:'cmd', src:'gold', key:'XAG',    dp:2, unit:'USDoz', badge:'CMD', mk:'FX', al:['은','은값','실버'] },
+  /* 원자재 — 금·은은 CNBC 현물(XAU=·XAG=, $/oz) 시세·등락·차트, 에너지·구리는 선물 탭과 같은 심볼 */
+  { id:'gold',     ko:'국제 금',           en:'Gold Spot',          tk:'XAU/USD',  cat:'cmd', src:'cnbc', key:'XAU=',   dp:2, unit:'USDoz', badge:'CMD', mk:'FX', al:['금','금값','국제금','골드'] },
+  { id:'silver',   ko:'국제 은',           en:'Silver Spot',        tk:'XAG/USD',  cat:'cmd', src:'cnbc', key:'XAG=',   dp:2, unit:'USDoz', badge:'CMD', mk:'FX', al:['은','은값','실버'] },
 
   /* 환율 */
   { id:'usdkrw',   ko:'원/달러',           en:'USD/KRW',            tk:'USDKRW',   cat:'fx', src:'cnbc', key:'KRW=',   dp:2, unit:'KRW', badge:'FX', mk:'FX', al:['달러','환율','원달러','달러원'] },
@@ -234,8 +235,11 @@ function dirOf(v) { return v > 0 ? 'up' : v < 0 ? 'down' : 'flat'; }
 function pctText(v) { return isNum(v) ? (v > 0 ? '+' : '') + v.toFixed(2) + '%' : '–'; }
 function absText(v, dp = 2) { return isNum(v) ? fmt(Math.abs(v), dp) : '–'; }
 
-const PRE = { KRW:'', USD:'$', USDoz:'$', USDbbl:'$', USDlb:'$', USDmmbtu:'$', USDbu:'$', USDgal:'$', USDt:'$', PCT:'', P:'', };
-const SUF = { KRW:'원', USD:'', USDoz:'/oz', USDbbl:'/bbl', USDlb:'/lb', USDmmbtu:'/MMBtu', USDbu:'/bu', USDgal:'/gal', USDt:'/t', PCT:'%', P:'' };
+const PRE = { KRW:'', USD:'$', USDoz:'$', USDbbl:'$', USDlb:'$', USDmmbtu:'$', USDbu:'$', USDgal:'$', USDt:'$', USDxbu:'', USDxlb:'', PCT:'', P:'', };
+const SUF = { KRW:'원', USD:'', USDoz:'/oz', USDbbl:'/bbl', USDlb:'/lb', USDmmbtu:'/MMBtu', USDbu:'/bu', USDgal:'/gal', USDt:'/t', USDxbu:'¢/bu', USDxlb:'¢/lb', PCT:'%', P:'' };
+/* 농산물 9종처럼 센트(¢)로 호가되는 단위 — 원화 환산 시 100으로 나눠 달러로 바꾼 뒤 환율을 곱한다 */
+const isCentUnit = (u) => u === 'USDxbu' || u === 'USDxlb';
+const centMark = (it) => (it && isCentUnit(it.unit) ? '¢' : '');
 
 function priceHtml(it, v) {
   if (!isNum(v)) return '<span class="px">–</span>';
@@ -243,7 +247,7 @@ function priceHtml(it, v) {
   return `<span class="px">${pre}${fmt(v, it.dp)}<em style="font-size:.72em;font-weight:700;opacity:.62;margin-left:1px">${suf}</em></span>`;
 }
 function dpOf(it, v) {
-  if (it.cat === 'coin' && isNum(v)) return v < 100 ? 2 : v < 1000 ? 1 : 0;
+  if (it.cat === 'coin' && isNum(v)) return v < 100 ? 2 : v < 1000 ? 1 : (it.dp || 0);
   return it.dp;
 }
 function pricePlain(it, v) {
@@ -273,7 +277,8 @@ function signedPrice(it, v) {
   if (!isNum(v)) return '–';
   const pre = PRE[it.unit] || '', suf = SUF[it.unit] || '';
   const sign = v > 0 ? '+' : v < 0 ? '-' : '';
-  return `${sign}${pre}${fmt(Math.abs(v), it.dp)}${suf}`;
+  const dp = it.cat === 'coin' ? (Math.abs(v) < 10 ? 2 : Math.abs(v) < 100 ? 1 : 0) : dpOf(it, v);
+  return `${sign}${pre}${fmt(Math.abs(v), dp)}${suf}`;
 }
 
 /* 시간 ── */
@@ -465,26 +470,71 @@ function applyCnbcList(j) {
     const prev = isNum(c) ? p - c : num(q.previous_day_closing);
     const raw = q.last_time || '';
     const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(raw);
-    const ts = dateOnly ? null : (() => { const d = new Date(String(raw).replace(/([+-]\d{2})(\d{2})$/, '$1:$2')); return isNaN(d) ? null : d.getTime(); })();
+    let ts = dateOnly ? null : (() => { const d = new Date(String(raw).replace(/([+-]\d{2})(\d{2})$/, '$1:$2')); return isNaN(d) ? null : d.getTime(); })();
+    // 생우·돼지 등 일부 선물은 last_time이 장외 시간대로 미래 시각으로 내려온다 → 현재 시각으로 클램프
+    if (ts && ts > Date.now() + 60000) ts = Date.now();
+    const item = itemById(id);
+    const cm = contractMonthOf(item, q);
     state.quotes[id] = {
       p, prev: isNum(prev) ? prev : NaN,
       c: isNum(c) ? c : (isNum(prev) ? p - prev : NaN),
       pc: isNum(pc) ? pc : (isNum(prev) && prev ? (p / prev - 1) * 100 : NaN),
       open: pos(q.open), high: pos(q.high), low: pos(q.low),
-      vol: pos(q.volume), w52h: pos(q.yrhiprice), w52l: pos(q.yrloprice),
+      vol: pos(q.volume),
+      // 금·은 현물(XAU=·XAG=)은 52주 통계가 없어(당일 값만 내려옴) 표시하지 않는다
+      w52h: (id === 'gold' || id === 'silver') ? NaN : pos(q.yrhiprice),
+      w52l: (id === 'gold' || id === 'silver') ? NaN : pos(q.yrloprice),
       contract: q.onAirName || q.name || '', expiry: q.expiration_date || '',
+      cm: cm ? cm.label : '', cmT: cm ? cm.title : '',
       ts, src: 'CNBC', delayed: q.realTime === 'false',
       mst: q.curmktstatus || '',
     };
     ok++;
   }
-  if (ok) { deriveFx(); patchMetalChange(); }
+  if (ok) deriveFx();
   return ok;
+}
+
+/* CNBC 응답의 계약월 표기(onAirName의 '(Mar\'27)' 등 또는 expiration_date)를 '3월물'로 변환 */
+const CM_NAME = { jan:1, feb:2, mar:3, apr:4, may:5, jun:6, jul:7, aug:8, sep:9, oct:10, nov:11, dec:12 };
+function parseCmFromName(name) {
+  const m = /\(([A-Za-z]{3,9})\.?\s*'?(\d{2,4})\)/.exec(String(name || ''));
+  if (!m) return null;
+  const mo = CM_NAME[m[1].slice(0, 3).toLowerCase()];
+  if (!mo) return null;
+  let yr = +m[2];
+  if (yr < 100) yr += 2000;
+  return { y: yr, m: mo };
+}
+function contractMonthOf(it, q) {
+  if (!it || (it.cat !== 'fut' && it.badge !== 'FUT')) return null;
+  let ym = parseCmFromName(q && (q.onAirName || q.contract || q.name));
+  if (!ym && q && /^\d{4}-\d{2}/.test(String(q.expiration_date || ''))) {
+    const s = String(q.expiration_date);
+    let y = +s.slice(0, 4), mo = +s.slice(5, 7);
+    // 난방유(HO)는 전월 말일 만기 → 계약월은 다음 달(예: 2026-12-31 만기 = 2027년 1월물)
+    if (it.key === '@HO.1') { mo += 1; if (mo > 12) { mo = 1; y += 1; } }
+    ym = { y, m: mo };
+  }
+  return ym ? { label: `${ym.m}월물`, title: `${ym.y}년 ${ym.m}월물` } : null;
+}
+function cmOf(it) {
+  if (!it || (it.cat !== 'fut' && it.badge !== 'FUT')) return null;
+  const q = state.quotes[it.id];
+  let label = q && q.cm, title = q && q.cmT;
+  // 러셀2000 선물(Yahoo)은 계약월 문자열이 없어 같은 분기 지수선물(S&P500 선물)의 계약월을 따른다
+  if (!label && it.id === 'rtyf') { const e = state.quotes.esf; if (e && e.cm) { label = e.cm; title = e.cmT; } }
+  return label ? { label, title: title || label } : null;
 }
 async function loadCnbc() {
   const j = await getJSON(cnbcQuoteUrl(CNBC_SYMBOLS), 7000);
   const ok = applyCnbcList(j);
   if (!ok) throw new Error('CNBC 유효 시세 없음');
+  // CNBC 응답은 한 번에 5~6개 심볼이 간헐적으로 code:1로 빠질 때가 있어 빠진 심볼만 한 번 더 요청한다
+  const missing = CNBC_SYMBOLS.filter(sym => { const q = state.quotes[CNBC_MAP[sym]]; return !q || !isNum(q.p); }).slice(0, 24);
+  if (missing.length) {
+    try { applyCnbcList(await getJSON(cnbcQuoteUrl(missing), 6000)); } catch (_) {}
+  }
 }
 
 /* CNBC 빠른 무음 폴링 전용: 지금 보이는 목록 + 열린 상세 종목에 필요한 심볼만 묶어 요청 */
@@ -493,7 +543,6 @@ function cnbcNeededSymbols() {
   const addItem = (it) => {
     if (!it) return;
     if (it.src === 'cnbc') set.add(it.key);
-    else if (it.src === 'gold') set.add(it.id === 'gold' ? '@GC.1' : '@SI.1');
     else if (it.src === 'derive') {
       const d = DERIVE_SRC[it.key];
       if (d) { set.add(d.a); set.add(d.b); }
@@ -501,8 +550,8 @@ function cnbcNeededSymbols() {
   };
   for (const it of visibleItems()) addItem(it);
   if (sheetOpen && CH.item) addItem(CH.item);
-  // 계산·보정에 쓰는 기초 시세(귀금속 등락, 교차환율)
-  ['@GC.1', '@SI.1', 'CNY=', 'KRW=', 'JPY=', 'EUR='].forEach(k => set.add(k));
+  // 계산·보정에 쓰는 기초 시세(현물 금·은은 둘을 함께 묶어야 응답이 온다, 교차환율)
+  ['XAU=', 'XAG=', 'CNY=', 'KRW=', 'JPY=', 'EUR='].forEach(k => set.add(k));
   return Array.from(set).filter(k => CNBC_MAP[k]);
 }
 async function loadCnbcFast(syms) {
@@ -765,46 +814,30 @@ function kickCoinRealtime(delay) {
   }, delay || 1800);
 }
 
-/* ── 소스 4. 금·은 현물 ───────────────────────────────── */
+/* ── 소스 4. 금·은 현물 폴백 (CNBC 현물 XAU=·XAG= 이전에 먼저 그릴 때만) ──
+   금·은 가격·등락률·전일가·차트는 모두 CNBC 현물(XAU=·XAG=)을 쓴다.
+   CNBC 현물 시세를 아직 못 받았을 때만 gold-api의 현재가로 빈칸을 채운다(등락은 계산하지 않는다). */
 async function loadMetals() {
-  const jobs = [['gold','XAU'], ['silver','XAG']].map(async ([id, sym]) => {
+  const pend = [['gold', 'XAU'], ['silver', 'XAG']].filter(([id]) => {
+    const q = state.quotes[id];
+    return !q || !isNum(q.p) || q.src !== 'CNBC';
+  });
+  if (!pend.length) return;
+  const jobs = pend.map(async ([id, sym]) => {
     const j = await getJSON(`https://api.gold-api.com/price/${sym}`, 6000);
     const p = num(j?.price);
     if (!(p > 0)) return false;
-    const old = state.quotes[id];
+    const cur = state.quotes[id];
+    if (cur && cur.src === 'CNBC' && isNum(cur.p)) return true; // 그사이 CNBC 현물이 먼저 왔으면 덮지 않는다
     const ts = j.updatedAt ? new Date(j.updatedAt).getTime() : Date.now();
-    // 등락은 COMEX 금 선물(같은 방향)에서 가져온다
-    const ref = futRef(id === 'gold' ? 'goldf' : 'silverf');
     state.quotes[id] = {
-      p,
-      c: isNum(ref.c) ? ref.c : (old && isNum(old.prev) ? p - old.prev : NaN),
-      pc: isNum(ref.pc) ? ref.pc : (old ? old.pc : NaN),
-      prev: old && isNum(old.p) ? old.p : NaN,
-      open: NaN, high: NaN, low: NaN,
-      ts: isNaN(ts) ? Date.now() : ts, src:'gold-api', delayed:false, mst:'24H',
-      futPct: isNum(ref.pc) ? ref.pc : NaN,
+      p, c: NaN, pc: NaN, prev: NaN, open: NaN, high: NaN, low: NaN,
+      ts: isNaN(ts) ? Date.now() : ts, src: 'gold-api', delayed: false, mst: '24H',
     };
     return true;
   });
   const r = await Promise.allSettled(jobs);
-  patchMetalChange();
   if (!r.some(x => x.status === 'fulfilled' && x.value)) throw new Error('귀금속 시세 실패');
-}
-/* 금·은: COMEX 선물 등락률로 현물 등락을 보정 (둘은 거의 같이 움직인다) */
-function patchMetalChange() {
-  for (const [id, hid] of [['gold','goldf'], ['silver','silverf']]) {
-    const q = state.quotes[id], f = state.quotes[hid];
-    if (!q || !f || !isNum(f.pc) || !(q.p > 0)) continue;
-    q.pc = f.pc;
-    q.c = (q.p * f.pc) / 100;
-    if (!(q.prev > 0)) q.prev = q.p - q.c;
-  }
-}
-
-/* 금·은 등락 참조용 COMEX 선물 */
-function futRef(id) {
-  const q = state.quotes[id];
-  return q ? { c: q.c, pc: q.pc } : { c: NaN, pc: NaN };
 }
 
 /* ── 소스 5. Yahoo 스파크 (스파크라인 + 폴백) ──────────── */
@@ -1134,12 +1167,16 @@ function rowHtml(it) {
   const badgeCls = { KRX:'kr', US:'us', FUT:'fut', COIN:'coin', BOND:'bond', CMD:'cmd', FX:'kr', JP:'us', HK:'us', CN:'us', EU:'us', ETC:'' }[badge] || '';
   const isKrWon = it.mk === 'KR';
   const stateTag = isKrWon ? '' : '';
+  const cm = cmOf(it);
+  const cmHtml = (it.cat === 'fut' || badge === 'FUT')
+    ? `<span class="r-cm" title="${cm ? cm.title : ''}">${cm ? cm.label : ''}</span>` : '';
   return `<button class="row" data-id="${it.id}" type="button">
     <div class="r-main">
       <div class="r-name"><span>${it.ko}</span></div>
       <div class="r-meta">
         <span class="badge ${badgeCls}">${badge}</span>
         <span class="r-tk">${it.tk}</span>
+        ${cmHtml}
         <span class="r-state ${marketState(it).cls}">${marketState(it).label}</span>
       </div>
     </div>
@@ -1182,6 +1219,8 @@ function paint() {
         const vals = state.sparks[id];
         sp.innerHTML = (vals && vals.length > 2) ? sparkSvg(vals, ch.cls) : '';
       }
+      const cmEl = el.querySelector('.r-cm');
+      if (cmEl) { const cm = cmOf(it); cmEl.textContent = cm ? cm.label : ''; cmEl.title = cm ? cm.title : ''; }
     }
     if (q && isNum(q.p)) shownP[id] = q.p;
   }
@@ -1398,11 +1437,11 @@ function updateSheet() {
 
   const priceEl = $('#dPrice');
   if (priceEl) {
-    const cur = it.unit === 'KRW' ? '원' : it.unit === 'PCT' ? '%' : it.unit.startsWith('USD') ? '달러' : '';
+    const cur = it.unit === 'KRW' ? '원' : it.unit === 'PCT' ? '%' : isCentUnit(it.unit) ? SUF[it.unit] : it.unit.startsWith('USD') ? '달러' : '';
     const chip = `<span class="d-chip ${ch.cls}">${ch.abs}${ch.pct ? `<em style="font-weight:750;opacity:.8">${ch.pct}</em>` : ''}</span>`;
     priceEl.innerHTML = `
       <div class="d-px-row">
-        <b class="d-px ${ch.cls}">${isNum(q.p) ? (PRE[it.unit] || '') + fmt(q.p, it.dp) : '–'}</b>
+        <b class="d-px ${ch.cls}">${isNum(q.p) ? (PRE[it.unit] || '') + fmt(q.p, dpOf(it, q.p)) : '–'}</b>
         <span class="d-cur">${cur}</span>
       </div>
       <div class="d-chg">
@@ -1442,7 +1481,8 @@ function updateSheet() {
     add('고가', isNum(q.high) ? pricePlain(it, q.high) : '–');
     add('저가', isNum(q.low) ? pricePlain(it, q.low) : '–');
     if (isNum(q.vol)) add('거래량', fmtVol(q.vol));
-    if (q.contract) add('계약', q.contract);
+    if (q.contract && (it.cat === 'fut' || it.badge === 'FUT')) add('계약', q.contract);
+    if (it.id === 'gold' || it.id === 'silver') add('기준', '현물 ' + it.tk);
     if (q.expiry) add('만기', String(q.expiry).replace(/-/g, '.'));
     if (isNum(q.w52h)) add('52주 최고', pricePlain(it, q.w52h));
     if (isNum(q.w52l)) add('52주 최저', pricePlain(it, q.w52l));
@@ -1475,11 +1515,12 @@ function updateSheet() {
   const note = $('#dNote');
   if (note) {
     const parts = [];
-    if (it.id === 'gold' || it.id === 'silver') parts.push('<b>금·은은 국제 현물($/oz) 기준</b>이고 등락률·차트는 COMEX 선물 시세를 참고해요.');
+    if (it.id === 'gold' || it.id === 'silver') parts.push('<b>금·은은 국제 현물(XAU/USD·XAG/USD, $/oz) 기준</b>이고 등락률·전일가·차트까지 모두 같은 현물 시세로 보여줘요.');
     if (it.cat === 'coin') parts.push('코인 원화 시세는 업비트(막히면 빗썸) 기준, 김치프리미엄은 코인베이스 달러 × 원/달러로 계산해요.');
     if (it.src === 'nstk' || it.src === 'nidx') parts.push('국내 시세는 네이버 금융(한국거래소 기준)에서 받아와요.');
-    if (it.src === 'cnbc') parts.push('해외 시세는 CNBC Quote 기준이며, 장 마감 뒤에는 마지막 거래가가 표시돼요.');
-    if (it.cat === 'fut') parts.push('선물은 CNBC·Yahoo 최근월물 기준이고, 차트는 같은 심볼의 실제 OHLC 봉이에요.');
+    if (it.src === 'cnbc' && it.cat !== 'fut') parts.push('해외 시세는 CNBC Quote 기준이며, 장 마감 뒤에는 마지막 거래가가 표시돼요.');
+    if (it.cat === 'fut') parts.push('선물은 CNBC·Yahoo 최근월물 기준이고, 차트는 같은 심볼의 실제 OHLC 봉이에요. 목록의 1월물·3월물 배지는 실제 계약월이에요.');
+    if (isCentUnit(it.unit)) parts.push(`농산물 선물은 달러가 아닌 센트(¢) 호가예요. 이 종목은 ${SUF[it.unit]}(${it.unit === 'USDxbu' ? '부셸당 센트' : '파운드당 센트'}) 기준이에요.`);
     if (it.unit === 'PCT') parts.push('금리는 %로 표시하고, 등락은 bp(1bp=0.01%p)로 보여줘요.');
     if (it.cat === 'coin') parts.push('코인 시세·차트 마지막 봉은 업비트 WebSocket 체결가로 실시간 갱신돼요.');
     if (CH.item && CH.item.id === it.id && CH.src) parts.push(`차트는 ${CH.src} OHLC 기준이에요.`);
@@ -1625,7 +1666,7 @@ function chartDp(it, v) {
   if (it.cat === 'coin') return dpOf(it, v);
   return it.dp;
 }
-function chartPrice(it, v) { return isNum(v) ? fmt(v, chartDp(it, v)) : '–'; }
+function chartPrice(it, v) { return isNum(v) ? fmt(v, chartDp(it, v)) + centMark(it) : '–'; }
 function vnum(v) { return num(v); }
 function effectiveType() {
   if (CH.lineOnly) return 'line';
@@ -1699,10 +1740,6 @@ function maybeLiveTick() {
   const it = CH.item;
   let q = state.quotes[it.id];
   let p = q && q.p, ts = q && q.ts;
-  if (it.id === 'gold' || it.id === 'silver') { // 현물가 대신 COMEX 선물가로 봉 갱신 (차트와 같은 기준)
-    const f = state.quotes[it.id === 'gold' ? 'goldf' : 'silverf'];
-    if (f && isNum(f.p) && f.p > 0) { p = f.p; ts = f.ts; }
-  }
   if (!isNum(p) || p <= 0) return;
   const last = CH.candles[CH.candles.length - 1];
   if (CH.lineOnly) {
@@ -1972,7 +2009,7 @@ const CB_UNIT = {
   '30m':['30M', 3, 1], '60m':['1H', 8, 1], '120m':['1H', 16, 2], '240m':['1H', 30, 4],
 };
 async function cnbcCandles(it, range, opts = {}) {
-  const sym = opts.sym || (it.src === 'gold' ? (it.id === 'gold' ? '@GC.1' : '@SI.1') : it.key);
+  const sym = opts.sym || it.key;
   if (!sym) throw new Error('차트 미지원');
   const now = Date.now();
   const h24 = is24hItem(it) || !!opts.force24h;
@@ -2003,7 +2040,7 @@ async function cnbcCandles(it, range, opts = {}) {
     unitMs = 0;
   }
   if (candles.length < 2) throw new Error('CNBC 캔들 없음');
-  const base = /^@(GC|SI)/.test(sym) ? 'COMEX 선물' : 'CNBC';
+  const base = /^@(GC|SI)/.test(sym) ? 'COMEX 선물' : sym === 'XAU=' ? '금 현물' : sym === 'XAG=' ? '은 현물' : 'CNBC';
   return {
     candles,
     prev: isIntra(range) ? (state.quotes[it.id]?.prev ?? null) : null,
@@ -2406,10 +2443,11 @@ function drawChart() {
 
   // 오른쪽 가격 라벨 폭에 맞춰 padR 조정
   const dp = chartDp(it, hi);
+  const cmk = centMark(it);
   ctx.font = '600 9.5px Pretendard, -apple-system, sans-serif';
   const ticks = niceTicks(lo, hi, 4);
   let maxTw = 0;
-  for (const tv of ticks) maxTw = Math.max(maxTw, ctx.measureText(fmt(tv, dp)).width);
+  for (const tv of ticks) maxTw = Math.max(maxTw, ctx.measureText(fmt(tv, dp) + cmk).width);
   g.padR = Math.max(44, Math.min(84, Math.ceil(maxTw) + 10));
   g.plotW = g.W - g.padL - g.padR;
   g.plotH = g.H - g.padT - g.padB;
@@ -2432,7 +2470,7 @@ function drawChart() {
     ctx.strokeStyle = C.grid; ctx.globalAlpha = 0.5;
     ctx.beginPath(); ctx.moveTo(g.padL, y); ctx.lineTo(g.padL + g.plotW, y); ctx.stroke();
     ctx.globalAlpha = 1; ctx.fillStyle = C.tx3; ctx.textAlign = 'left';
-    ctx.fillText(fmt(tv, dp), g.padL + g.plotW + 5, y);
+    ctx.fillText(fmt(tv, dp) + cmk, g.padL + g.plotW + 5, y);
   }
 
   // 볼린저밴드 (봉 뒤쪽)
@@ -2614,7 +2652,7 @@ function drawChart() {
       ctx.beginPath(); ctx.moveTo(g.padL, y); ctx.lineTo(g.padL + g.plotW, y); ctx.stroke();
       ctx.setLineDash([]);
       const yv = lo + (1 - (y - g.padT) / priceH) * (hi - lo);
-      const ptag = fmt(yv, dp);
+      const ptag = fmt(yv, dp) + cmk;
       ctx.font = '700 9.5px Pretendard, -apple-system, sans-serif';
       const pw = ctx.measureText(ptag).width + 8;
       const upC = isLine ? (c.c >= cs[Math.max(0, vi0)].c) : (c.c >= c.o);
@@ -2948,11 +2986,12 @@ function searchCatalog(q) {
   const scored = [];
   for (const it of items) {
     const ko = norm(it.ko), tk = norm(it.tk), en = norm(it.en);
+    const als = (it.al || []).map(norm);
     let s = 0;
-    if (ko === nq || tk === nq) s = 100;
-    else if (ko.startsWith(nq) || tk.startsWith(nq)) s = 80;
-    else if (ko.includes(nq) || tk.includes(nq) || en.includes(nq)) s = 60;
-    else if ((it.al || []).some(a => norm(a).includes(nq))) s = 50;
+    // 별칭(US30 → 다우 선물 등) 정확 일치를 티커 접두 일치(US30Y 등)보다 우선
+    if (ko === nq || tk === nq || als.includes(nq)) s = 100;
+    else if (ko.startsWith(nq) || tk.startsWith(nq) || als.some(a => a.startsWith(nq))) s = 80;
+    else if (ko.includes(nq) || tk.includes(nq) || en.includes(nq) || als.some(a => a.includes(nq))) s = 60;
     else if (/^[ㄱ-ㅎ]+$/.test(q) && ([it.ko, ...(it.al || [])].some(n => chosung(n).startsWith(q)))) s = 40;
     if (s) scored.push({ it, s });
   }
@@ -3465,11 +3504,12 @@ function renderCalendar() {
 
 /* ── 3. 내 포트폴리오 (기기 저장) ─────────────────────── */
 const PF = { key:'ml.pf.1', items:[], at:0, pick:null };
-const PF_UNITS = ['KRW','USD','USDoz','USDbbl','USDlb','USDmmbtu','USDbu','USDgal','USDt'];
+const PF_UNITS = ['KRW','USD','USDoz','USDbbl','USDlb','USDmmbtu','USDbu','USDgal','USDt','USDxbu','USDxlb'];
 function pfLoad() { const v = LS.get(PF.key, []); PF.items = Array.isArray(v) ? v : []; }
 function pfSave() { LS.set(PF.key, PF.items); }
 function pfFx() { return state.quotes.usdkrw?.p || NaN; }
-function pfMult(it) { return it.unit === 'KRW' ? 1 : pfFx(); }
+/* 원화 환산 배수 — 센트(¢) 단위 종목은 100으로 나눠 달러로 바꾼 뒤 원/달러 환율을 곱한다 */
+function pfMult(it) { return it.unit === 'KRW' ? 1 : isCentUnit(it.unit) ? pfFx() / 100 : pfFx(); }
 function pfRow(it, q, mult) {
   const p = q && isNum(q.p) ? q.p : NaN;
   const val = isNum(p) ? it.qty * p * mult : NaN;
@@ -3478,6 +3518,11 @@ function pfRow(it, q, mult) {
   const pct = cost > 0 && isNum(pl) ? (pl / cost) * 100 : NaN;
   const cls = pl > 0 ? 'up' : pl < 0 ? 'down' : 'flat';
   return { val, cost, pl, pct, cls };
+}
+function pfQtyUnit(it) {
+  if (it.cat === 'coin') return '개';
+  if (it.cat === 'fut') return '계약';
+  return ({ USDoz:'oz', USDbbl:'배럴', USDgal:'갤런', USDmmbtu:'MMBtu', USDbu:'부셸', USDxbu:'부셸', USDlb:'파운드', USDxlb:'파운드', USDt:'톤' })[it.unit] || '주';
 }
 function renderPortfolio() {
   const sumEl = $('#pfSum');
@@ -3503,8 +3548,8 @@ function renderPortfolio() {
          <em>${isNum(pct) ? (pct > 0 ? '+' : '') + pct.toFixed(2) + '%' : ''}</em></div></div>`
     : `<div class="sg-empty">종목을 추가하면 실시간 시세로 평가금액·수익률을 계산해 드려요.</div>`;
   listEl.innerHTML = rows.map(({ p, it, q, r }) => {
-    const qtyTxt = fmt(p.qty, p.qty % 1 ? 4 : 0) + (it.cat === 'coin' ? '개' : '주');
-    const avgTxt = it.unit === 'KRW' ? fmt(p.avg, dpOf(it, p.avg)) + '원' : '$' + fmt(p.avg, dpOf(it, p.avg));
+    const qtyTxt = fmt(p.qty, p.qty % 1 ? 4 : 0) + pfQtyUnit(it);
+    const avgTxt = pricePlain(it, p.avg);
     return `<div class="pf-row">
       <div class="pf-nm"><b>${it.ko}</b><em>${qtyTxt} · 평단 ${avgTxt}</em></div>
       <div class="pf-v"><b>${isNum(r.val) ? fmt(r.val, 0) + '원' : '–'}</b>
@@ -3537,7 +3582,7 @@ function pfOpenForm(id) {
   const form = $('#pfForm');
   if (!form) return;
   form.hidden = false;
-  $('#pfFName').textContent = it.ko + (it.unit === 'KRW' ? ' · 원' : ' · 달러');
+  $('#pfFName').textContent = it.ko + (it.unit === 'KRW' ? ' · 원' : isCentUnit(it.unit) ? ' · 센트(¢)' : ' · 달러' + (SUF[it.unit] || ''));
   const q = state.quotes[id];
   $('#pfQty').value = '';
   $('#pfAvg').value = q && isNum(q.p) ? String(Number(q.p.toFixed(dpOf(it, q.p)))) : '';

@@ -182,6 +182,8 @@ main{ padding-bottom:calc(var(--nav-h) + 26px + env(safe-area-inset-bottom)); }
 .badge.cmd{ color:#b98a5e; border-color:rgba(185,138,94,.3); background:rgba(185,138,94,.1); }
 .r-state{ font-weight:600; }
 .r-state.open{ color:var(--up); }
+.r-cm{ padding:1px 4px; border-radius:4px; font-size:9.5px; font-weight:700; line-height:1.15; color:var(--tx-2); background:color-mix(in srgb, var(--tx-3) 13%, transparent); white-space:nowrap; }
+.r-cm:empty{ display:none; }
 :root[data-colors="global"] .r-state.open{ color:#0ecb81; }
 .r-spark{ width:62px; height:28px; opacity:.95; }
 .row.plain{ grid-template-columns:minmax(0,1fr) minmax(120px, max-content); }
