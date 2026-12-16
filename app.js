@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.1.0';
+const VERSION = 'v4.1.1';
 
 /* ── 카테고리 ─────────────────────────────────────────── */
 const CATS = [
@@ -2236,13 +2236,21 @@ function defaultView(n, range) {
   }
   return full;
 }
+/* 확대·축소 시 보이는 봉 수 범위 — 최대 확대 10봉, 최대 축소는 봉 한 칸이 1.2px보다 좁아지지 않는 선까지(겹침 방지) */
+function chartBarRange(n) {
+  const g = chartGeom();
+  const plotW = g ? Math.max(140, g.W - g.padL - 56) : 280;
+  const minBars = Math.min(n, 10);
+  const maxBars = Math.max(minBars, Math.min(n, Math.floor(plotW / 1.2)));
+  return { minBars, maxBars };
+}
 function clampView(a, b) {
   const n = CH.candles.length;
   if (!n) return;
-  const minBars = Math.min(n, 12);
+  const { minBars, maxBars } = chartBarRange(n);
   let span = b - a;
   if (!(span > 0)) span = minBars;
-  span = Math.max(minBars, Math.min(n, span));
+  span = Math.max(minBars, Math.min(maxBars, span));
   if (a < -0.5) { a = -0.5; b = a + span; }
   if (b > n - 0.5) { b = n - 0.5; a = b - span; }
   if (a < -0.5) { a = -0.5; b = Math.min(n - 0.5, a + span); }
@@ -2259,7 +2267,7 @@ function zoomAt(fracX, factor) {
   if (!CH.view) return;
   const n = CH.candles.length;
   const a = CH.view.a, b = CH.view.b, span = b - a;
-  const minBars = Math.min(n, 12), maxBars = n;
+  const { minBars, maxBars } = chartBarRange(n);
   let ns = Math.max(minBars, Math.min(maxBars, span * factor));
   if (Math.abs(ns - span) < 1e-6) return;
   const anchor = a + fracX * span;
@@ -2388,8 +2396,9 @@ function drawChart() {
   };
   if (ind.ma) { consider(ind.ma[5]); consider(ind.ma[20]); consider(ind.ma[60]); }
   if (ind.bb) { consider(ind.bb.up); consider(ind.bb.lo); }
+  // 전일 종가 기준선은 어디까지나 '보조선' — Y축 범위는 지금 보이는 봉/보조지표만으로 잡는다
+  // (전일 종가가 멀리 있으면 확대해도 봉이 납작하게 찌그러지는 원인이었음)
   const showPrev = isIntra(CH.range) && isNum(CH.prev) && CH.prev > 0;
-  if (showPrev) { lo = Math.min(lo, CH.prev); hi = Math.max(hi, CH.prev); }
   if (!isFinite(lo) || !isFinite(hi)) return;
   if (hi - lo < 1e-9) { const d = Math.abs(hi) * 0.002 || 1; hi += d; lo -= d; }
   const padV = (hi - lo) * 0.08;
@@ -2453,12 +2462,13 @@ function drawChart() {
     ctx.restore();
   }
 
-  // 시리즈 (봉·선)
+  // 시리즈 (봉·선) — 봉 너비·심지 굵기는 화면에 보이는 봉 수(barStep)에 비례해 확대/축소 때마다 다시 계산
+  const barStep = g.plotW / span;                       // 봉 한 칸의 픽셀 폭
+  const bodyW = Math.max(1, Math.min(28, Math.round(barStep * 0.68)));
+  const wickW = barStep >= 16 ? 2 : barStep >= 5 ? 1.4 : 1;
   const iStart = Math.max(0, Math.floor(a) - 1);
   const iEnd = Math.min(n - 1, Math.ceil(b) + 1);
   if (!isLine) {
-    const slot = g.plotW / span;
-    const bodyW = Math.max(1, Math.min(18, slot * 0.66));
     for (let i = iStart; i <= iEnd; i++) {
       const c = cs[i];
       if (!isNum(c.o)) continue;
@@ -2468,11 +2478,12 @@ function drawChart() {
       const col = up ? C.up : C.down;
       const yH = yOf(c.h), yL = yOf(c.l), yO = yOf(c.o), yC = yOf(c.c);
       const cx = Math.round(x) + 0.5;
+      const bx = Math.round(x - bodyW / 2);
       ctx.strokeStyle = col; ctx.fillStyle = col;
-      ctx.lineWidth = slot > 4 ? 1.2 : 1;
+      ctx.lineWidth = wickW;
       ctx.beginPath(); ctx.moveTo(cx, yH); ctx.lineTo(cx, yL); ctx.stroke();
       const top = Math.min(yO, yC), bh = Math.max(1, Math.abs(yC - yO));
-      if (bodyW >= 2) ctx.fillRect(cx - bodyW / 2, top, Math.max(1, Math.round(bodyW)), bh);
+      ctx.fillRect(bx, top, bodyW, bh);
     }
   } else {
     const pts = [];
@@ -2552,8 +2563,6 @@ function drawChart() {
     let maxV = 0;
     for (let i = vi0; i <= vi1; i++) { const v = cs[i].v; if (isNum(v) && v > maxV) maxV = v; }
     if (maxV > 0) {
-      const slot = g.plotW / span;
-      const bw = Math.max(1, Math.min(18, slot * 0.66));
       ctx.save();
       ctx.strokeStyle = withAlpha(C.grid, 0.8); ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(g.padL, volTop - 1.5); ctx.lineTo(g.padL + g.plotW, volTop - 1.5); ctx.stroke();
@@ -2562,11 +2571,11 @@ function drawChart() {
         const v = c.v;
         if (!isNum(v) || v <= 0) continue;
         const x = xOf(i);
-        if (x < g.padL - bw || x > g.padL + g.plotW + bw) continue;
+        if (x < g.padL - bodyW || x > g.padL + g.plotW + bodyW) continue;
         const h = Math.max(1, (v / maxV) * (volH - 2));
         const up = isNum(c.o) ? c.c >= c.o : (i > 0 ? c.c >= cs[i - 1].c : true);
         ctx.fillStyle = withAlpha(up ? C.up : C.down, 0.5);
-        ctx.fillRect(x - bw / 2, volTop + volH - h, Math.max(1, bw), h);
+        ctx.fillRect(Math.round(x - bodyW / 2), volTop + volH - h, bodyW, h);
       }
       ctx.restore();
     }
@@ -2742,6 +2751,7 @@ async function loadChart(it, range) {
   CH.prev = data.prev; CH.unitMs = data.unitMs || 0; CH.bucketMode = data.bucketMode || 'tz';
   CH.lineOnly = !!data.lineOnly; CH.reason = data.reason || ''; CH.src = data.src || '';
   CH.view = defaultView(CH.candles.length, range); CH.follow = true;
+  clampView(CH.view.a, CH.view.b);
   if (data.meta) {
     const q0 = state.quotes[it.id] || {};
     const posv = (v) => (num(v) > 0 ? num(v) : NaN);
@@ -2823,7 +2833,7 @@ function bindChartEvents() {
       const frac = Math.max(0, Math.min(1, (midX - m.padL) / m.plotW));
       const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1;
       const n = CH.candles.length;
-      const minBars = Math.min(n, 12), maxBars = n;
+      const { minBars, maxBars } = chartBarRange(n);
       let ns = CH.pinch.span0 * (CH.pinch.dist0 / dist);
       ns = Math.max(minBars, Math.min(maxBars, ns));
       const na = CH.pinch.anchor - frac * ns;
