@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.1.2';
+const VERSION = 'v4.2.0';
 
 /* ── 카테고리 ─────────────────────────────────────────── */
 const CATS = [
@@ -1287,6 +1287,7 @@ let sheetId = null;
 function openSheet(id) {
   const it = itemById(id);
   if (!it) return;
+  if (land.on) exitLandscape();
   sheetId = id;
   CH.item = it; CH.range = savedRange(); CH.candles = []; CH.prev = null; CH.view = null; CH.busy = false;
   CH.hover = null; CH.pinned = false; CH.lineOnly = false; CH.reason = '';
@@ -1320,6 +1321,7 @@ function syncTfUI() {
   $$('#periods button').forEach(b => b.classList.toggle('on', b.dataset.r === CH.range));
 }
 function closeSheet() {
+  if (land.on) exitLandscape();
   sheetOpen = false; sheetId = null;
   CH.pointers.clear(); CH.drag = null; CH.pinch = null; CH.hover = null; CH.pinned = false;
   $('#sheet').classList.remove('open');
@@ -1369,6 +1371,7 @@ function buildSheet(it) {
         <div class="ctype" id="chartType" role="group" aria-label="차트 형식">
           <button type="button" data-ct="candle">봉</button>
           <button type="button" data-ct="line">선</button>
+          <button type="button" id="chartFull" class="cfull" aria-label="가로 전체화면" title="가로 전체화면">⛶</button>
           <button type="button" id="chartReset" class="creset" aria-label="차트 초기화" title="차트 초기화">↺</button>
         </div>
       </div>
@@ -1376,6 +1379,8 @@ function buildSheet(it) {
         <button type="button" data-ind="vol" class="${CH.ind.vol ? 'on' : ''}">거래량</button>
         <button type="button" data-ind="ma" class="${CH.ind.ma ? 'on' : ''}">이평선</button>
         <button type="button" data-ind="bb" class="${CH.ind.bb ? 'on' : ''}">볼린저</button>
+        <button type="button" data-ind="rsi" class="${CH.ind.rsi ? 'on' : ''}">RSI</button>
+        <button type="button" data-ind="macd" class="${CH.ind.macd ? 'on' : ''}">MACD</button>
       </div>
       <div class="chart-legend" id="chartLegend"></div>
       <div class="chart-indlegend" id="indLegend"></div>
@@ -1409,8 +1414,11 @@ function buildSheet(it) {
     CH.ind[k] = !CH.ind[k];
     LS.set('ml.ind.1', CH.ind);
     b.classList.toggle('on', !!CH.ind[k]);
+    syncChartHeight();
     updateChartLegend(); scheduleDraw();
   };
+  const cf = $('#chartFull');
+  if (cf) cf.onclick = () => enterLandscape();
   const ct = $('#chartType');
   if (ct) ct.onclick = (e) => {
     const b = e.target.closest('[data-ct]');
@@ -1572,7 +1580,7 @@ const tfLabel = (r) => tfMeta(r).label;
 
 const CH = {
   range: (TF_KEYS.concat(TF_BIG).includes(LS.get('ml.tf', 'D')) ? LS.get('ml.tf', 'D') : 'D'),
-  ind: Object.assign({ vol:false, ma:false, bb:false }, LS.get('ml.ind.1', {}) || {}),
+  ind: Object.assign({ vol:false, ma:false, bb:false, rsi:false, macd:false }, LS.get('ml.ind.1', {}) || {}),
   candles: [], prev: null, item: null, busy: false, cache: new Map(),
   lineOnly: false, reason: '', src: '', unitMs: 0, bucketMode: 'tz', view: null, follow: true,
   hover: null, pinned: false, pointers: new Map(), drag: null, pinch: null,
@@ -1629,6 +1637,68 @@ function bollOf(vals, n = 20, k = 2) {
   return { mid, up, lo };
 }
 
+/* RSI(14, Wilder) — 종가 상승폭·하락폭을 14기간 지수평활 */
+function rsiOf(vals, n = 14) {
+  const out = new Array(vals.length).fill(NaN);
+  if (!vals || vals.length <= n) return out;
+  let g = 0, l = 0;
+  for (let i = 1; i <= n; i++) {
+    const d = vals[i] - vals[i - 1];
+    if (!isNum(d)) continue;
+    if (d >= 0) g += d; else l -= d;
+  }
+  let ag = g / n, al = l / n;
+  const val = (ag, al) => al === 0 ? (ag === 0 ? 50 : 100) : 100 - 100 / (1 + ag / al);
+  out[n] = val(ag, al);
+  for (let i = n + 1; i < vals.length; i++) {
+    const d = vals[i] - vals[i - 1];
+    if (isNum(d)) {
+      ag = (ag * (n - 1) + (d > 0 ? d : 0)) / n;
+      al = (al * (n - 1) + (d < 0 ? -d : 0)) / n;
+    }
+    out[i] = val(ag, al);
+  }
+  return out;
+}
+/* EMA — 첫 n개는 단순평균으로 시드, 이후 지수평활 */
+function emaOf(vals, n) {
+  const out = new Array(vals.length).fill(NaN);
+  const k = 2 / (n + 1);
+  let sum = 0, cnt = 0, prev = NaN;
+  for (let i = 0; i < vals.length; i++) {
+    const v = vals[i];
+    if (!isNum(v)) continue;
+    if (!isNum(prev)) {
+      sum += v; cnt++;
+      if (cnt === n) { prev = sum / n; out[i] = prev; }
+    } else {
+      prev = v * k + prev * (1 - k);
+      out[i] = prev;
+    }
+  }
+  return out;
+}
+/* MACD(12, 26, 9) — MACD선 = EMA12 − EMA26, Signal = MACD선의 EMA9, 히스토그램 = MACD − Signal */
+function macdOf(vals, fast = 12, slow = 26, sigN = 9) {
+  const eF = emaOf(vals, fast), eS = emaOf(vals, slow);
+  const line = new Array(vals.length).fill(NaN);
+  for (let i = 0; i < vals.length; i++) if (isNum(eF[i]) && isNum(eS[i])) line[i] = eF[i] - eS[i];
+  const sig = new Array(vals.length).fill(NaN);
+  const k = 2 / (sigN + 1);
+  let sum = 0, cnt = 0, prev = NaN;
+  for (let i = 0; i < vals.length; i++) {
+    const v = line[i];
+    if (!isNum(v)) continue;
+    if (!isNum(prev)) {
+      sum += v; cnt++;
+      if (cnt === sigN) { prev = sum / sigN; sig[i] = prev; }
+    } else { prev = v * k + prev * (1 - k); sig[i] = prev; }
+  }
+  const hist = new Array(vals.length).fill(NaN);
+  for (let i = 0; i < vals.length; i++) if (isNum(line[i]) && isNum(sig[i])) hist[i] = line[i] - sig[i];
+  return { line, sig, hist };
+}
+
 /* 보조지표 값 계산 (차트 그리기와 범례가 같은 값을 쓰도록 한 곳에서) */
 function indSeries() {
   const cs = CH.candles || [];
@@ -1636,6 +1706,8 @@ function indSeries() {
   const out = { closes };
   if (CH.ind.ma) out.ma = { 5: smaOf(closes, 5), 20: smaOf(closes, 20), 60: smaOf(closes, 60) };
   if (CH.ind.bb) out.bb = bollOf(closes, 20, 2);
+  if (CH.ind.rsi) out.rsi = rsiOf(closes, 14);
+  if (CH.ind.macd) out.macd = macdOf(closes, 12, 26, 9);
   out.hasVol = cs.some(c => isNum(c.v) && c.v > 0);
   return out;
 }
@@ -2281,6 +2353,71 @@ function chartBarRange(n) {
   const maxBars = Math.max(minBars, Math.min(n, Math.floor(plotW / 1.2)));
   return { minBars, maxBars };
 }
+/* 하단 보조지표 패널 수(거래량·RSI·MACD)에 맞춰 차트 높이 조정 — 가로 채움 모드에서는 CSS가 높이를 꽉 채운다 */
+function chartSubCount() {
+  const cs = CH.candles || [];
+  const hasVol = cs.some(c => isNum(c.v) && c.v > 0);
+  return (CH.ind.vol && hasVol ? 1 : 0) + (CH.ind.rsi ? 1 : 0) + (CH.ind.macd ? 1 : 0);
+}
+function syncChartHeight() {
+  const wrap = $('#chartWrap'); if (!wrap) return;
+  wrap.style.height = (204 + chartSubCount() * 58) + 'px';
+}
+
+/* ── 차트 가로 채움(전체화면) 모드 ──
+   세로 화면에서도 차트 카드를 #landRot(rotate 90deg)로 옮겨 가로 전체화면으로 펼친다.
+   캔버스·툴바·이벤트는 그대로 같은 DOM을 쓴다. */
+const land = { on: false, card: null, anchor: null };
+function enterLandscape() {
+  if (land.on || !sheetOpen) return;
+  const card = $('#sheetScroll .chartcard');
+  const ov = $('#landOv'), rot = $('#landRot');
+  if (!card || !ov || !rot) return;
+  const anchor = document.createComment('chartcard');
+  card.parentNode.insertBefore(anchor, card);
+  land.anchor = anchor; land.card = card;
+  rot.appendChild(card);
+  land.on = true;
+  document.documentElement.classList.add('land-on');
+  ov.hidden = false;
+  CH.hover = null; CH.pinned = false; CH.pointers.clear(); CH.drag = null; CH.pinch = null;
+  const redraw = () => {
+    if (!land.on) return;
+    if (CH.view) clampView(CH.view.a, CH.view.b);
+    updateChartLegend(); drawChart();
+  };
+  requestAnimationFrame(() => { redraw(); requestAnimationFrame(redraw); });
+  setTimeout(redraw, 120);
+  setTimeout(redraw, 360);
+}
+function exitLandscape() {
+  if (!land.on) return;
+  land.on = false;
+  document.documentElement.classList.remove('land-on');
+  const ov = $('#landOv'), card = land.card;
+  if (card) {
+    if (land.anchor && land.anchor.parentNode) {
+      land.anchor.parentNode.insertBefore(card, land.anchor);
+      land.anchor.remove();
+    } else {
+      const host = $('#sheetScroll'); if (host) host.appendChild(card);
+    }
+  }
+  if (ov) ov.hidden = true;
+  land.card = null; land.anchor = null;
+  CH.hover = null; CH.pinned = false; CH.pointers.clear(); CH.drag = null; CH.pinch = null;
+  if (sheetOpen) {
+    syncChartHeight();
+    const redraw = () => {
+      if (!land.on && sheetOpen) {
+        if (CH.view) clampView(CH.view.a, CH.view.b);
+        updateChartLegend(); drawChart();
+      }
+    };
+    requestAnimationFrame(redraw);
+    setTimeout(redraw, 340);
+  }
+}
 function clampView(a, b) {
   const n = CH.candles.length;
   if (!n) return;
@@ -2411,6 +2548,8 @@ function drawChart() {
   const isLine = type === 'line' || CH.lineOnly;
   const ind = indSeries();
   const showVol = !!CH.ind.vol && ind.hasVol;
+  const showRsi = !!CH.ind.rsi && !!ind.rsi;
+  const showMacd = !!CH.ind.macd && !!ind.macd;
 
   // 가시 구간 고/저 (보조지표 포함)
   let lo = Infinity, hi = -Infinity;
@@ -2451,12 +2590,26 @@ function drawChart() {
   g.padR = Math.max(44, Math.min(84, Math.ceil(maxTw) + 10));
   g.plotW = g.W - g.padL - g.padR;
   g.plotH = g.H - g.padT - g.padB;
-  // 거래량 패널 자리 (켜져 있을 때만)
-  const volGap = showVol ? 7 : 0;
-  const volH = showVol ? Math.max(26, Math.min(58, Math.round(g.plotH * 0.24))) : 0;
-  const priceH = g.plotH - volH - volGap;
-  const volTop = g.padT + priceH + volGap;
-  CH.geo = { padL: g.padL, padR: g.padR, plotW: g.plotW, W: g.W, H: g.H, padT: g.padT, padB: g.padB, priceH, volTop, volH };
+  // 하단 서브패널(거래량 · RSI · MACD)을 세로로 고르게 분배 — 켜진 것만, 1·2·3개일 때 높이를 조정
+  const subs = [];
+  if (showVol) subs.push('vol');
+  if (showRsi) subs.push('rsi');
+  if (showMacd) subs.push('macd');
+  const kSub = subs.length, subGap = kSub ? 6 : 0;
+  let subH = 0;
+  if (kSub) {
+    const frac = kSub === 1 ? 0.24 : kSub === 2 ? 0.19 : 0.16;
+    const cap = kSub === 1 ? 62 : kSub === 2 ? 50 : 46;
+    subH = Math.max(kSub === 3 ? 26 : 28, Math.min(cap, Math.round(g.plotH * frac)));
+    const maxH = Math.floor((g.plotH - 56 - kSub * subGap) / kSub);
+    if (maxH < subH) subH = Math.max(12, maxH);
+  }
+  const priceH = Math.max(30, g.plotH - kSub * (subH + subGap));
+  const panelTop = {};
+  { let yy = g.padT + priceH + subGap; for (const s of subs) { panelTop[s] = yy; yy += subH + subGap; } }
+  const volTop = panelTop.vol ?? 0, volH = showVol ? subH : 0;
+  CH.geo = { padL: g.padL, padR: g.padR, plotW: g.plotW, W: g.W, H: g.H, padT: g.padT, padB: g.padB, plotH: g.plotH, priceH, volTop, volH,
+             subs, subH, panelTop, rsiTop: panelTop.rsi ?? 0, rsiH: showRsi ? subH : 0, macdTop: panelTop.macd ?? 0, macdH: showMacd ? subH : 0 };
 
   const xOf = (i) => g.padL + ((i - a) / span) * g.plotW;
   const yOf = (v) => g.padT + (1 - (v - lo) / (hi - lo)) * priceH;
@@ -2603,7 +2756,7 @@ function drawChart() {
     if (maxV > 0) {
       ctx.save();
       ctx.strokeStyle = withAlpha(C.grid, 0.8); ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(g.padL, volTop - 1.5); ctx.lineTo(g.padL + g.plotW, volTop - 1.5); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(g.padL, Math.round(volTop - 3.5) + 0.5); ctx.lineTo(g.padL + g.plotW, Math.round(volTop - 3.5) + 0.5); ctx.stroke();
       for (let i = iStart; i <= iEnd; i++) {
         const c = cs[i];
         const v = c.v;
@@ -2617,6 +2770,99 @@ function drawChart() {
       }
       ctx.restore();
     }
+  }
+
+  // RSI(14) 하단 패널 — 0~100 고정 스케일, 70 과매수 · 30 과매도 기준선
+  if (showRsi) {
+    const top = panelTop.rsi, ph = subH, arr = ind.rsi;
+    const yR = (v) => top + (1 - Math.max(0, Math.min(100, v)) / 100) * ph;
+    ctx.save();
+    ctx.strokeStyle = withAlpha(C.grid, 0.8); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(g.padL, Math.round(top - 3.5) + 0.5); ctx.lineTo(g.padL + g.plotW, Math.round(top - 3.5) + 0.5); ctx.stroke();
+    ctx.setLineDash([3, 3]); ctx.lineWidth = 1;
+    ctx.strokeStyle = withAlpha(C.up, 0.62);
+    ctx.beginPath(); ctx.moveTo(g.padL, Math.round(yR(70)) + 0.5); ctx.lineTo(g.padL + g.plotW, Math.round(yR(70)) + 0.5); ctx.stroke();
+    ctx.strokeStyle = withAlpha(C.down, 0.62);
+    ctx.beginPath(); ctx.moveTo(g.padL, Math.round(yR(30)) + 0.5); ctx.lineTo(g.padL + g.plotW, Math.round(yR(30)) + 0.5); ctx.stroke();
+    ctx.strokeStyle = withAlpha(C.grid, 0.42); ctx.setLineDash([2, 4]);
+    ctx.beginPath(); ctx.moveTo(g.padL, Math.round(yR(50)) + 0.5); ctx.lineTo(g.padL + g.plotW, Math.round(yR(50)) + 0.5); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.font = '700 8px Pretendard, -apple-system, sans-serif';
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = withAlpha(C.up, 0.92); ctx.fillText('70', g.padL + g.plotW + 5, yR(70));
+    ctx.fillStyle = withAlpha(C.down, 0.92); ctx.fillText('30', g.padL + g.plotW + 5, yR(30));
+    let started = false;
+    ctx.beginPath();
+    for (let i = iStart; i <= iEnd; i++) {
+      const v = arr[i];
+      if (!isNum(v)) { started = false; continue; }
+      const x = xOf(i), y = yR(v);
+      if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 1.5; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    ctx.stroke();
+    const li = Math.min(n - 1, vi1);
+    if (li >= vi0 && isNum(arr[li])) {
+      ctx.beginPath(); ctx.arc(xOf(li), yR(arr[li]), 2.4, 0, Math.PI * 2);
+      ctx.fillStyle = '#c084fc'; ctx.fill();
+    }
+    ctx.font = '700 8px Pretendard, -apple-system, sans-serif';
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    const tag = 'RSI 14';
+    const tw = ctx.measureText(tag).width + 8;
+    ctx.fillStyle = withAlpha(C.card, 0.94); roundRect(ctx, g.padL + 2, top + 1.5, tw, 12, 3); ctx.fill();
+    ctx.fillStyle = C.tx3; ctx.fillText(tag, g.padL + 6, top + 8);
+    ctx.restore();
+  }
+
+  // MACD(12, 26, 9) 하단 패널 — 0선 히스토그램(양수 상승색·음수 하락색), MACD선·Signal선
+  if (showMacd) {
+    const top = panelTop.macd, ph = subH, m = ind.macd;
+    const line = m.line, sig = m.sig, hist = m.hist;
+    let mx = 0;
+    for (let i = vi0; i <= vi1; i++) {
+      for (const arr of [line, sig, hist]) { const v = arr[i]; if (isNum(v) && Math.abs(v) > mx) mx = Math.abs(v); }
+    }
+    if (!(mx > 0)) mx = 1;
+    mx *= 1.12;
+    const yM = (v) => top + (1 - (v + mx) / (2 * mx)) * ph;
+    const y0 = Math.round(yM(0)) + 0.5;
+    ctx.save();
+    ctx.strokeStyle = withAlpha(C.grid, 0.8); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(g.padL, Math.round(top - 3.5) + 0.5); ctx.lineTo(g.padL + g.plotW, Math.round(top - 3.5) + 0.5); ctx.stroke();
+    const bw = Math.max(1, Math.min(bodyW, Math.max(1, Math.floor(barStep * 0.5))));
+    for (let i = iStart; i <= iEnd; i++) {
+      const v = hist[i];
+      if (!isNum(v) || v === 0) continue;
+      const x = xOf(i);
+      if (x < g.padL - bw || x > g.padL + g.plotW + bw) continue;
+      const y = yM(v);
+      ctx.fillStyle = withAlpha(v >= 0 ? C.up : C.down, 0.55);
+      ctx.fillRect(Math.round(x - bw / 2), Math.min(y, y0), bw, Math.max(1, Math.abs(y - y0)));
+    }
+    ctx.strokeStyle = withAlpha(C.line, 0.95); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(g.padL, y0); ctx.lineTo(g.padL + g.plotW, y0); ctx.stroke();
+    const strokeLine = (arr, col) => {
+      let started = false;
+      ctx.beginPath();
+      for (let i = iStart; i <= iEnd; i++) {
+        const v = arr[i];
+        if (!isNum(v)) { started = false; continue; }
+        const x = xOf(i), y = yM(v);
+        if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = col; ctx.lineWidth = 1.4; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke();
+    };
+    strokeLine(sig, '#f0b90b');
+    strokeLine(line, '#4f7cff');
+    ctx.font = '700 8px Pretendard, -apple-system, sans-serif';
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = C.tx3; ctx.fillText('0', g.padL + g.plotW + 5, Math.max(top + 6, Math.min(top + ph - 6, y0)));
+    const tag = 'MACD 12,26,9';
+    const tw = ctx.measureText(tag).width + 8;
+    ctx.fillStyle = withAlpha(C.card, 0.94); roundRect(ctx, g.padL + 2, top + 1.5, tw, 12, 3); ctx.fill();
+    ctx.fillStyle = C.tx3; ctx.fillText(tag, g.padL + 6, top + 8);
+    ctx.restore();
   }
 
   // X축 시간 라벨
@@ -2732,6 +2978,20 @@ function updateChartLegend() {
     if (CH.ind.vol) {
       parts.push(ind.hasVol ? `<span class="lg-vol">거래량 <b>${fmtVol(c.v)}</b></span>` : `<span class="lg-vol">거래량 없음</span>`);
     }
+    if (CH.ind.rsi) {
+      const v = ind.rsi ? ind.rsi[idx] : NaN;
+      const cls = isNum(v) ? (v >= 70 ? 'up' : v <= 30 ? 'down' : '') : '';
+      parts.push(`<span class="lg-rsi">RSI(14) <b class="${cls}">${isNum(v) ? v.toFixed(1) : '–'}</b></span>`);
+    }
+    if (CH.ind.macd) {
+      const m = ind.macd;
+      const lv = m ? m.line[idx] : NaN, sv = m ? m.sig[idx] : NaN, hv = m ? m.hist[idx] : NaN;
+      const dpM = chartDp(it, isNum(c.c) ? c.c : 0);
+      const fmtM = (v) => isNum(v) ? (v > 0 ? '+' : '') + fmt(v, dpM) : '–';
+      parts.push(`<span class="lg-macd">MACD <b class="${isNum(lv) ? (lv >= 0 ? 'up' : 'down') : ''}">${fmtM(lv)}</b></span>`);
+      parts.push(`<span class="lg-sig">Signal <b>${fmtM(sv)}</b></span>`);
+      parts.push(`<span class="lg-hist">Hist <b class="${isNum(hv) ? (hv >= 0 ? 'up' : 'down') : ''}">${fmtM(hv)}</b></span>`);
+    }
     indEl.innerHTML = parts.join('');
   }
 }
@@ -2792,6 +3052,7 @@ async function loadChart(it, range) {
   CH.lineOnly = !!data.lineOnly; CH.reason = data.reason || ''; CH.src = data.src || '';
   CH.view = defaultView(CH.candles.length, range); CH.follow = true;
   clampView(CH.view.a, CH.view.b);
+  syncChartHeight();
   if (data.meta) {
     const q0 = state.quotes[it.id] || {};
     const posv = (v) => (num(v) > 0 ? num(v) : NaN);
@@ -2822,12 +3083,22 @@ function chartMetrics() {
   const plotW = g.W - g.padL - padR;
   return { wrap, cv, W: g.W, H: g.H, padL: g.padL, padR, plotW, a: CH.view.a, b: CH.view.b, n: CH.candles.length };
 }
-function chartIdxAt(clientX) {
+/* 화면 좌표 → 캔버스 로컬 좌표. 가로 채움 모드에서는 rotate(90deg)된 바운딩박스를 역변환한다 */
+function chartPoint(clientX, clientY) {
+  const cv = $('#chartCanvas');
+  if (!cv) return { x: 0, y: 0 };
+  const rect = cv.getBoundingClientRect();
+  if (land.on) return { x: clientY - rect.top, y: rect.right - clientX };
+  return { x: clientX - rect.left, y: clientY - rect.top };
+}
+function chartIdxFromX(x) {
   const m = chartMetrics(); if (!m || !m.plotW) return null;
-  const rect = m.cv.getBoundingClientRect();
-  const x = clientX - rect.left;
   const frac = (x - m.padL) / m.plotW;
   return Math.max(0, Math.min(m.n - 1, Math.round(m.a + frac * (m.b - m.a))));
+}
+function chartIdxAt(clientX, clientY) {
+  const p = chartPoint(clientX, clientY);
+  return chartIdxFromX(p.x);
 }
 let chartEventsBound = false;
 function bindChartEvents() {
@@ -2836,24 +3107,22 @@ function bindChartEvents() {
   cv.addEventListener('pointerdown', (e) => {
     if (!CH.view) return;
     try { cv.setPointerCapture(e.pointerId); } catch (_) {}
-    CH.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const pt = chartPoint(e.clientX, e.clientY);
+    CH.pointers.set(e.pointerId, { x: pt.x, y: pt.y });
     if (CH.pointers.size === 1) {
       const m = chartMetrics(); if (!m) return;
-      const rect = cv.getBoundingClientRect();
-      const xIn = e.clientX - rect.left;
       const hIdx = (CH.pinned && CH.hover) ? CH.hover.idx : null;
       let nearCross = false;
       if (hIdx != null) {
         const cx = m.padL + ((hIdx - m.a) / (m.b - m.a)) * m.plotW;
-        nearCross = Math.abs(cx - xIn) < 22;
+        nearCross = Math.abs(cx - pt.x) < 22;
       }
       if (nearCross) CH.drag = { mode: 'cross', id: e.pointerId };
-      else CH.drag = { mode: 'pan', id: e.pointerId, x0: e.clientX, y0: e.clientY, a0: CH.view.a, b0: CH.view.b, moved: false };
+      else CH.drag = { mode: 'pan', id: e.pointerId, x0: pt.x, y0: pt.y, a0: CH.view.a, b0: CH.view.b, moved: false };
     } else if (CH.pointers.size === 2) {
       const pts = Array.from(CH.pointers.values());
       const m = chartMetrics(); if (!m) return;
-      const rect = cv.getBoundingClientRect();
-      const midX = (pts[0].x + pts[1].x) / 2 - rect.left;
+      const midX = (pts[0].x + pts[1].x) / 2;
       const frac = Math.max(0, Math.min(1, (midX - m.padL) / m.plotW));
       const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1;
       CH.pinch = { dist0: dist, span0: m.b - m.a, anchor: m.a + frac * (m.b - m.a), frac };
@@ -2864,12 +3133,12 @@ function bindChartEvents() {
   });
   cv.addEventListener('pointermove', (e) => {
     if (!CH.view) return;
-    if (CH.pointers.has(e.pointerId)) CH.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const pt = chartPoint(e.clientX, e.clientY);
+    if (CH.pointers.has(e.pointerId)) CH.pointers.set(e.pointerId, { x: pt.x, y: pt.y });
     if (CH.pointers.size === 2 && CH.pinch) {
       const pts = Array.from(CH.pointers.values());
       const m = chartMetrics(); if (!m) return;
-      const rect = cv.getBoundingClientRect();
-      const midX = (pts[0].x + pts[1].x) / 2 - rect.left;
+      const midX = (pts[0].x + pts[1].x) / 2;
       const frac = Math.max(0, Math.min(1, (midX - m.padL) / m.plotW));
       const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1;
       const n = CH.candles.length;
@@ -2884,8 +3153,8 @@ function bindChartEvents() {
     const d = CH.drag;
     if (d && d.id === e.pointerId) {
       if (d.mode === 'pan') {
-        const dx = e.clientX - d.x0;
-        if (Math.abs(dx) > 5 || Math.abs(e.clientY - d.y0) > 5) d.moved = true;
+        const dx = pt.x - d.x0;
+        if (Math.abs(dx) > 5 || Math.abs(pt.y - d.y0) > 5) d.moved = true;
         if (d.moved) {
           const m = chartMetrics(); if (!m) return;
           const span = d.b0 - d.a0;
@@ -2896,24 +3165,23 @@ function bindChartEvents() {
           scheduleDraw();
         }
       } else if (d.mode === 'cross') {
-        const idx = chartIdxAt(e.clientX);
+        const idx = chartIdxFromX(pt.x);
         if (idx != null) { CH.hover = { idx, y: null }; CH.pinned = true; updateChartLegend(); scheduleDraw(); }
       }
       return;
     }
     if (e.pointerType === 'mouse') {
-      const rect = cv.getBoundingClientRect();
-      const x = e.clientX - rect.left;
       const m = chartMetrics(); if (!m) return;
+      const x = pt.x;
       const inPlot = x >= m.padL - 6 && x <= m.padL + m.plotW + 6;
       if (!inPlot) {
         if (CH.hover && !CH.pinned) { CH.hover = null; updateChartLegend(); scheduleDraw(); }
         return;
       }
-      const idx = chartIdxAt(e.clientX);
+      const idx = chartIdxFromX(x);
       if (idx == null) return;
-      if (!CH.hover || CH.hover.idx !== idx || CH.hover.y !== e.clientY - rect.top) {
-        CH.hover = { idx, y: e.clientY - rect.top };
+      if (!CH.hover || CH.hover.idx !== idx || CH.hover.y !== pt.y) {
+        CH.hover = { idx, y: pt.y };
         updateChartLegend(); scheduleDraw();
       }
     }
@@ -2936,7 +3204,7 @@ function bindChartEvents() {
         const now = Date.now();
         if (now - CH.lastTap < 320) { CH.lastTap = 0; CH.drag = null; resetView(); return; }
         CH.lastTap = now;
-        const idx = chartIdxAt(e.clientX);
+        const idx = chartIdxAt(e.clientX, e.clientY);
         if (idx != null) { CH.hover = { idx, y: null }; CH.pinned = true; updateChartLegend(); scheduleDraw(); }
       }
       CH.drag = null;
@@ -2951,7 +3219,7 @@ function bindChartEvents() {
     if (!CH.view) return;
     e.preventDefault();
     const m = chartMetrics(); if (!m) return;
-    const rect = cv.getBoundingClientRect();
+    const pt = chartPoint(e.clientX, e.clientY);
     if (Math.abs(e.deltaX) > Math.abs(e.deltaY) * 1.2) {
       const span = CH.view.b - CH.view.a;
       const shift = (e.deltaX / m.plotW) * span;
@@ -2959,7 +3227,7 @@ function bindChartEvents() {
       updateChartLegend(); scheduleDraw();
       return;
     }
-    const frac = Math.max(0, Math.min(1, (e.clientX - rect.left - m.padL) / m.plotW));
+    const frac = Math.max(0, Math.min(1, (pt.x - m.padL) / m.plotW));
     zoomAt(frac, e.deltaY > 0 ? 1.14 : 0.88);
   }, { passive: false });
   cv.addEventListener('dblclick', () => resetView());
@@ -3695,12 +3963,178 @@ function renderTools() {
   renderPortfolio();
 }
 
+/* ── 실시간 경제 뉴스 피드 (v4.2) ──────────────────────
+   공개 RSS를 브라우저에서 직접 불러온다: CNBC RSS(CORS 허용) + rss2json 경유 연합뉴스·Cointelegraph.
+   실제 응답만 표시하고 가짜·하드코딩 기사는 두지 않는다. */
+const NEWS_KEY = 'ml.news.1';
+const NEWS = {
+  items: [], at: 0, busy: false, filter: 'all', lastOk: 0, lastTotal: 0, failed: [],
+  cats: [ { id:'all', label:'전체' }, { id:'kr', label:'국내' }, { id:'global', label:'해외' }, { id:'coin', label:'코인' } ],
+  sources: [
+    { id:'yna-mkt', cat:'kr', name:'연합뉴스', tag:'국내 증시', kind:'rss2json', url:'https://www.yna.co.kr/rss/market.xml' },
+    { id:'yna-eco', cat:'kr', name:'연합뉴스', tag:'국내 경제', kind:'rss2json', url:'https://www.yna.co.kr/rss/economy.xml' },
+    { id:'cnbc-fin', cat:'global', name:'CNBC', tag:'해외 증시', kind:'xml', url:'https://www.cnbc.com/id/10000664/device/rss/rss.html' },
+    { id:'cnbc-eco', cat:'global', name:'CNBC', tag:'해외 경제', kind:'xml', url:'https://www.cnbc.com/id/20910258/device/rss/rss.html' },
+    { id:'ct', cat:'coin', name:'Cointelegraph', tag:'코인', kind:'rss2json', url:'https://cointelegraph.com/rss' },
+  ],
+};
+function newsClean(s, max = 0) {
+  let t = String(s == null ? '' : s);
+  if (/<[a-z!/]/i.test(t)) {
+    try { const doc = new DOMParser().parseFromString(t, 'text/html'); t = (doc.body && doc.body.textContent) || ''; } catch (_) {}
+  }
+  for (let k = 0; k < 2; k++) {
+    if (!/&[a-zA-Z#0-9]+;/.test(t)) break;
+    try { const d = document.createElement('textarea'); d.innerHTML = t; t = d.value; } catch (_) { break; }
+  }
+  t = t.replace(/\s+/g, ' ').trim();
+  if (max && t.length > max) t = t.slice(0, max - 1).trimEnd() + '…';
+  return t;
+}
+function newsParseDate(s) {
+  if (!s) return NaN;
+  const t = String(s).trim();
+  const ts = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(t)
+    ? Date.parse(t.replace(' ', 'T') + 'Z')   // rss2json pubDate는 UTC
+    : Date.parse(t);
+  if (!isNum(ts)) return NaN;
+  // 피드가 현지시각(KST)을 문자로만 줘서 미래로 찍히면 9시간 되돌린다
+  if (ts - Date.now() > 3600e3) return ts - 9 * 3600e3;
+  return ts;
+}
+function newsAgo(ts) {
+  if (!isNum(ts) || ts <= 0) return '';
+  const d = Date.now() - ts;
+  if (d < 60000) return '방금';
+  if (d < 3600000) return Math.floor(d / 60000) + '분 전';
+  if (d < 86400000) return Math.floor(d / 3600000) + '시간 전';
+  const p = tzParts(ts, 'Asia/Seoul');
+  return `${p.m}/${p.d} ${String(p.hh).padStart(2, '0')}:${String(p.mi).padStart(2, '0')}`;
+}
+async function fetchNewsSource(s) {
+  if (s.kind === 'xml') {
+    const res = await withTimeout(fetch(s.url, { cache: 'no-store' }), 12000, 'news');
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const xml = new DOMParser().parseFromString(await res.text(), 'application/xml');
+    if (xml.querySelector('parsererror')) throw new Error('XML 파싱 오류');
+    return Array.from(xml.querySelectorAll('item')).map(el => ({
+      title: newsClean(el.querySelector('title')?.textContent),
+      link: (el.querySelector('link')?.textContent || '').trim(),
+      desc: newsClean(el.querySelector('description')?.textContent, 140),
+      ts: newsParseDate(el.querySelector('pubDate')?.textContent),
+    }));
+  }
+  const u = 'https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(s.url);
+  const res = await withTimeout(fetch(u, { cache: 'no-store' }), 12000, 'news');
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  const j = await res.json();
+  if (j.status !== 'ok') throw new Error(j.message || '피드 오류');
+  return (j.items || []).map(it => ({
+    title: newsClean(it.title),
+    link: String(it.link || '').trim(),
+    desc: newsClean(it.description, 140),
+    ts: newsParseDate(it.pubDate),
+  }));
+}
+function newsLoadCache() {
+  const c = LS.get(NEWS_KEY, null);
+  if (c && Array.isArray(c.items)) {
+    NEWS.items = c.items.filter(x => x && x.title && /^https?:\/\//.test(x.link || ''));
+    NEWS.at = c.at || 0;
+  }
+}
+async function loadNews(force) {
+  if (NEWS.busy) return;
+  if (!force && NEWS.at && Date.now() - NEWS.at < 180000 && NEWS.items.length) return;
+  NEWS.busy = true;
+  const btn = $('#newsRefresh'); if (btn) btn.classList.add('spin');
+  if (!NEWS.items.length) renderNews();
+  const settled = await Promise.allSettled(NEWS.sources.map(async (s) => {
+    const arr = await fetchNewsSource(s);
+    return arr.filter(x => x.title && /^https?:\/\//.test(x.link)).map(x => ({
+      src: s.name, tag: s.tag, cat: s.cat, sid: s.id, title: x.title, link: x.link, desc: x.desc, ts: isNum(x.ts) ? x.ts : 0,
+    }));
+  }));
+  const merged = []; const failed = []; let ok = 0;
+  settled.forEach((r, i) => {
+    if (r.status === 'fulfilled' && r.value && r.value.length) { ok++; for (const x of r.value) merged.push(x); }
+    else failed.push(NEWS.sources[i].name + ' ' + NEWS.sources[i].tag);
+  });
+  NEWS.lastOk = ok; NEWS.lastTotal = NEWS.sources.length; NEWS.failed = failed;
+  if (ok > 0) {
+    merged.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+    const seen = new Set(); const uniq = [];
+    for (const x of merged) {
+      const key = x.link.split('#')[0];
+      if (seen.has(key)) continue;
+      seen.add(key); uniq.push(x);
+    }
+    NEWS.items = uniq.slice(0, 100);
+    NEWS.at = Date.now();
+    LS.set(NEWS_KEY, { at: NEWS.at, items: NEWS.items });
+  }
+  NEWS.busy = false;
+  if (btn) btn.classList.remove('spin');
+  if (state.nav === 'news') renderNews();
+  if (force) {
+    if (ok === 0) toast('뉴스를 불러오지 못했어요 · 잠시 후 다시 시도');
+    else toast(`경제 뉴스 ${NEWS.items.length}건 업데이트`);
+  }
+}
+function renderNews() {
+  const chipsEl = $('#newsChips'), listEl = $('#newsList'), foot = $('#newsFoot');
+  if (!chipsEl || !listEl) return;
+  chipsEl.innerHTML = NEWS.cats.map(c => `<button type="button" data-ncat="${c.id}" class="${NEWS.filter === c.id ? 'on' : ''}">${c.label}</button>`).join('');
+  chipsEl.onclick = (e) => {
+    const b = e.target.closest('[data-ncat]'); if (!b) return;
+    NEWS.filter = b.dataset.ncat;
+    renderNews();
+  };
+  const items = NEWS.items.filter(it => NEWS.filter === 'all' || it.cat === NEWS.filter);
+  listEl.textContent = '';
+  if (!items.length) {
+    listEl.innerHTML = NEWS.busy
+      ? '<div class="sloading"><span class="spinner"></span> 뉴스를 불러오는 중…</div>'
+      : '<div class="sempty">불러온 뉴스가 없어요.<br><b>새로고침</b>을 눌러 다시 시도해 주세요.</div>';
+  } else {
+    const frag = document.createDocumentFragment();
+    for (const it of items) {
+      const a = document.createElement('a');
+      a.className = 'nitem'; a.href = it.link; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      const top = document.createElement('div'); top.className = 'n-top';
+      const tag = document.createElement('span'); tag.className = 'n-tag ' + it.cat; tag.textContent = it.tag || '';
+      const src = document.createElement('span'); src.className = 'n-src'; src.textContent = it.src || '';
+      const tm = document.createElement('span'); tm.className = 'n-time'; tm.textContent = newsAgo(it.ts);
+      top.append(tag, src, tm);
+      const h = document.createElement('div'); h.className = 'n-title'; h.textContent = it.title || '제목 없음';
+      a.append(top, h);
+      if (it.desc) { const d = document.createElement('div'); d.className = 'n-desc'; d.textContent = it.desc; a.appendChild(d); }
+      frag.appendChild(a);
+    }
+    listEl.appendChild(frag);
+  }
+  if (foot) {
+    let txt = '';
+    if (NEWS.at) {
+      const p = tzParts(NEWS.at, 'Asia/Seoul');
+      const hhmm = `${String(p.hh).padStart(2, '0')}:${String(p.mi).padStart(2, '0')}`;
+      txt = `출처: 연합뉴스(마켓+·경제) · CNBC(Finance·Economy) · Cointelegraph RSS · ${hhmm} KST 갱신`;
+      if (NEWS.failed && NEWS.failed.length) txt += ` · 일부 출처 일시 오류(${NEWS.failed.join(', ')})`;
+      txt += ' · 기사를 누르면 원문이 새 탭에서 열립니다.';
+    } else if (NEWS.busy) {
+      txt = '실시간 경제 뉴스를 불러오는 중…';
+    }
+    foot.textContent = txt;
+  }
+}
+
 /* ── 내비게이션 ───────────────────────────────────────── */
 function setNav(nav) {
   state.nav = nav;
   const isMarket = nav === 'market' || nav === 'watch';
   $('#view-market').hidden = !isMarket;
   $('#view-search').hidden = nav !== 'search';
+  $('#view-news').hidden = nav !== 'news';
   $('#view-tools').hidden = nav !== 'tools';
   const hdr = $('#hdr');
   if (hdr) hdr.classList.toggle('no-tabs', !isMarket);
@@ -3713,6 +4147,9 @@ function setNav(nav) {
     setTimeout(() => { $('#searchInput').focus({ preventScroll:true }); }, 60);
     loadKrx().then(() => { if (search.q) renderSearch(); });
     renderSearch();
+  } else if (nav === 'news') {
+    renderNews();
+    loadNews();
   } else if (nav === 'tools') {
     $('#watchCount') && ($('#watchCount').textContent = state.watch.length);
     loadFng();
@@ -3744,11 +4181,14 @@ function bind() {
   const calMore = $('#calMore');
   if (calMore) calMore.onclick = () => { CAL.open = !CAL.open; renderCalendar(); };
   $('#searchBtn').onclick = () => setNav('search');
+  $('#newsRefresh') && ($('#newsRefresh').onclick = () => loadNews(true));
+  $('#landClose') && ($('#landClose').onclick = exitLandscape);
   $('#refreshBtn').onclick = () => {
     Object.values(SRC).forEach(s => { s.next = 0; s.last = 0; });
     sparkFetched.at = 0;
     fast.cnbcNext = 0; fast.cnbcBackoff = 0; fast.naverNext = 0;
     if (!upWS.ws) { upWS.retry = 0; }
+    if (state.nav === 'news') loadNews(true);
     const b = $('#refreshBtn');
     b.classList.add('spin');
     tick(true).finally(() => setTimeout(() => b.classList.remove('spin'), 600));
@@ -3800,6 +4240,7 @@ function bind() {
       upWS.retry = 0;
       tick(true);
       kickCoinRealtime(1500);
+      if (state.nav === 'news') loadNews();
     } else {
       closeUpbitWS(true); // 백그라운드에서는 연결을 잠시 닫아둔다
     }
@@ -3819,7 +4260,7 @@ function bind() {
     const btn = $('#installBtn');
     if (btn) { btn.hidden = false; btn.onclick = async () => { btn.hidden = true; window.__bip.prompt(); await window.__bip.userChoice; }; }
   });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (sheetOpen) closeSheet(); if (!$('#modal').hidden) closeModal(); } });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (land.on) { exitLandscape(); return; } if (sheetOpen) closeSheet(); if (!$('#modal').hidden) closeModal(); } });
 }
 
 function startClock() {
@@ -3839,6 +4280,7 @@ function startClock() {
 function init() {
   applySettings();
   loadCache();
+  newsLoadCache();
   pfLoad();
   buildTabs();
   bind();
@@ -3850,6 +4292,7 @@ function init() {
 
   const p = new URLSearchParams(location.search);
   if (p.get('nav') === 'search') setNav('search');
+  else if (p.get('nav') === 'news') setNav('news');
   else if (p.get('tab') === 'watch') { state.tab = 'watch'; buildTabs(); setNav('watch'); }
   else setNav('market');
 
@@ -3865,6 +4308,10 @@ function init() {
     nextTickAt = Date.now() + (refreshMs() || 3000);
     tick();
   }, Math.max(1000, Math.min(3000, refreshMs() || 3000)));
+  // 뉴스 탭을 보고 있을 때만 3분마다 조용히 갱신
+  setInterval(() => {
+    if (state.nav === 'news' && document.visibilityState === 'visible' && Date.now() - NEWS.at > 180000) loadNews();
+  }, 30000);
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     navigator.serviceWorker.register('sw.js').catch(() => {});
