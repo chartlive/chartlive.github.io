@@ -14,7 +14,7 @@ window.addEventListener('unhandledrejection', (e) => { try { window.__errs.push(
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v3.0.4';
+const VERSION = 'v3.0.5';
 
 /* ── 카테고리 ─────────────────────────────────────────── */
 const CATS = [
@@ -37,7 +37,7 @@ const ITEMS = [
   /* 지수 */
   { id:'kospi',    ko:'코스피',            en:'KOSPI',              tk:'KOSPI',    cat:'idx', src:'nidx', key:'KOSPI',    dp:2, unit:'P',    badge:'KRX', mk:'KR', al:['코스피지수','종합주가지수'] },
   { id:'kosdaq',   ko:'코스닥',            en:'KOSDAQ',             tk:'KOSDAQ',   cat:'idx', src:'nidx', key:'KOSDAQ',   dp:2, unit:'P',    badge:'KRX', mk:'KR' },
-  { id:'kospi200', ko:'코스피200',         en:'KOSPI 200',          tk:'KOSPI200', cat:'idx', src:'nidx', key:'KOSPI200', dp:2, unit:'P',    badge:'KRX', mk:'KR', also:['fut'] },
+  { id:'kospi200', ko:'코스피200',         en:'KOSPI 200',          tk:'KOSPI200', cat:'idx', src:'nidx', key:'KPI200',   dp:2, unit:'P',    badge:'KRX', mk:'KR', also:['fut'] },
   { id:'spx',      ko:'S&P 500',           en:'S&P 500',            tk:'SPX',      cat:'idx', src:'cnbc', key:'.SPX',     dp:2, unit:'P',    badge:'US',  mk:'US', al:['에스앤피','스탠다드앤푸어스'] },
   { id:'ixic',     ko:'나스닥 종합',       en:'NASDAQ Composite',   tk:'IXIC',     cat:'idx', src:'cnbc', key:'.IXIC',    dp:2, unit:'P',    badge:'US',  mk:'US', al:['나스닥','나스닥지수'] },
   { id:'dji',      ko:'다우존스',          en:'Dow Jones',          tk:'DJI',      cat:'idx', src:'cnbc', key:'.DJI',     dp:2, unit:'P',    badge:'US',  mk:'US', al:['다우','다우산업평균'] },
@@ -313,9 +313,10 @@ async function getText(url, ms = 20000) {
 
 /* r.jina.ai 프록시 큐 — 분당 20회 제한을 넘지 않게 직렬 처리 */
 const jina = { q: [], busy:false, lastAt:0, cool:0 };
-function jinaFetch(url, timeout = 22000) {
+function jinaFetch(url, timeout = 22000, front = false) {
   return new Promise((resolve, reject) => {
-    jina.q.push({ url, resolve, reject, timeout });
+    const job = { url, resolve, reject, timeout };
+    if (front) jina.q.unshift(job); else jina.q.push(job);
     pumpJina();
   });
 }
@@ -950,7 +951,7 @@ function buildSheet(it) {
     <div class="d-head">
       <div class="d-title">
         <div class="d-name">${it.ko} <span class="badge ${badgeCls}">${badge}</span></div>
-        <div class="d-sub">${it.tk} · ${it.en || ''}</div>
+        <div class="d-sub">${it.tk}${it.en && it.en !== it.tk ? ' · ' + it.en : ''}${it.custom ? ' · 검색으로 추가' : ''}</div>
       </div>
       <div class="d-acts">
         <button class="starbtn ${inWatch ? 'on' : ''}" id="starBtn" type="button" aria-label="관심종목 ${inWatch ? '빼기' : '담기'}">
@@ -1125,7 +1126,7 @@ async function naverChart(it, range) {
     const from = ymd(addDays(today, -back));
     const to = ymd(today);
     const url = `https://api.stock.naver.com/chart/domestic/${kind}/${it.key}/minute?startDateTime=${from}0900&endDateTime=${to}1530`;
-    const txt = await jinaFetch(url);
+    const txt = await jinaFetch(url, 22000, true);
     const arr = parseJsonText(txt, '[{');
     if (!Array.isArray(arr) || !arr.length) throw new Error('분봉 없음');
     let pts = arr.map(d => {
@@ -1137,7 +1138,7 @@ async function naverChart(it, range) {
       pts = pts.filter(p => ymd(new Date(p.t)) === `${lastDay.slice(0,4)}${lastDay.slice(4,6)}${lastDay.slice(6,8)}`);
       if (pts.length < 2) {
         const from2 = ymd(addDays(today, -6));
-        const txt2 = await jinaFetch(`https://api.stock.naver.com/chart/domestic/${kind}/${it.key}/minute?startDateTime=${from2}0900&endDateTime=${ymd(today)}1530`);
+        const txt2 = await jinaFetch(`https://api.stock.naver.com/chart/domestic/${kind}/${it.key}/minute?startDateTime=${from2}0900&endDateTime=${ymd(today)}1530`, 22000, true);
         const arr2 = parseJsonText(txt2, '[{');
         const lastDay2 = String(arr2[arr2.length-1].localDateTime).slice(0,8);
         pts = arr2.filter(d => String(d.localDateTime).slice(0,8) === lastDay2).map(d => {
@@ -1152,7 +1153,7 @@ async function naverChart(it, range) {
   }
   const days = { '1M':40, '3M':100, '1Y':380 }[range] || 40;
   const url = `https://api.stock.naver.com/chart/domestic/${kind}/${it.key}/day?startDateTime=${ymd(addDays(today, -days))}&endDateTime=${ymd(today)}`;
-  const txt = await jinaFetch(url);
+  const txt = await jinaFetch(url, 22000, true);
   const arr = parseJsonText(txt, '[{');
   if (!Array.isArray(arr) || !arr.length) throw new Error('일봉 없음');
   const pts = arr.map(d => {
@@ -1182,7 +1183,7 @@ async function yahooChart(it, range) {
   if (!sym) throw new Error('차트 미지원');
   const map = { '1D':['1d','5m'], '1W':['5d','30m'], '1M':['1mo','1d'], '3M':['3mo','1d'], '1Y':['1y','1d'] }[range] || ['1d','5m'];
   const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?range=${map[0]}&interval=${map[1]}&includePrePost=false`;
-  const txt = await jinaFetch(url);
+  const txt = await jinaFetch(url, 22000, true);
   const j = parseJsonText(txt, '{"chart"');
   const r = j?.chart?.result?.[0];
   if (!r || !r.timestamp) throw new Error('차트 없음');
