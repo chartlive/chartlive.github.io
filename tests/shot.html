@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>마켓라이브 · 390x844 미리보기</title>
+<style>
+  html,body{margin:0;padding:0;background:#000;overflow:hidden;}
+  iframe{display:block;width:390px;height:844px;border:0;background:#080b11;}
+</style>
+</head>
+<body>
+<iframe id="fr" src="../index.html"></iframe>
+<script>
+  // ?q= 쿼리를 앱에 그대로 전달 (예: ?q=open=btc, ?q=nav=search)
+  var q = new URLSearchParams(location.search).get('q');
+  if (q) document.getElementById('fr').src = '../index.html?' + q;
+</script>
+</body>
+</html>

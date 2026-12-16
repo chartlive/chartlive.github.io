@@ -1809,8 +1809,12 @@ function init() {
   else if (p.get('tab') === 'watch') { state.tab = 'watch'; buildTabs(); setNav('watch'); }
   else setNav('market');
 
+  window.__ml = state;
+
   renderList();
   tick(true);
+  const openId = p.get('open');
+  if (openId) setTimeout(() => openSheet(openId), 900);
   setInterval(() => {
     nextTickAt = Date.now() + (refreshMs() || 3000);
     tick();
