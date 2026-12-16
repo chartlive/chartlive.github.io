@@ -14,7 +14,7 @@ window.addEventListener('unhandledrejection', (e) => { try { window.__errs.push(
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v3.0.8';
+const VERSION = 'v3.0.9';
 
 /* ── 카테고리 ─────────────────────────────────────────── */
 const CATS = [
@@ -216,6 +216,13 @@ function fmtVol(v) {
   return fmt(v, 0);
 }
 
+function signedPrice(it, v) {
+  if (!isNum(v)) return '–';
+  const pre = PRE[it.unit] || '', suf = SUF[it.unit] || '';
+  const sign = v > 0 ? '+' : v < 0 ? '-' : '';
+  return `${sign}${pre}${fmt(Math.abs(v), it.dp)}${suf}`;
+}
+
 /* 시간 ── */
 const TZ = { KR:'Asia/Seoul', JP:'Asia/Tokyo', HK:'Asia/Hong_Kong', CN:'Asia/Shanghai', EU:'Europe/London', US:'America/New_York', BOND:'America/New_York', FUT:'America/New_York', CRYPTO:'Asia/Seoul', FX:'Asia/Seoul' };
 const clockFmt = new Intl.DateTimeFormat('ko-KR', { timeZone:'Asia/Seoul', hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false });
@@ -388,15 +395,17 @@ async function loadCnbc() {
   const j = await getJSON(CNBC_URL(), 7000);
   const list = j?.FormattedQuoteResult?.FormattedQuote;
   if (!Array.isArray(list) || !list.length) throw new Error('CNBC 응답 없음');
+  const pos = (v) => { const n = num(v); return n > 0 ? n : NaN; };
   let ok = 0;
   for (const q of list) {
     const id = CNBC_MAP[q.symbol];
     if (!id || q.code !== 0) continue;
     const p = num(q.last);
     if (!(p > 0)) continue;
-    const prev = num(q.previous_day_closing);
     const c = num(q.change);
     const pc = num(q.change_pct);
+    // CNBC의 previous_day_closing은 종목에 따라 어긋나서, 등락폭으로 역산하는 편이 정확하다
+    const prev = isNum(c) ? p - c : num(q.previous_day_closing);
     const raw = q.last_time || '';
     const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(raw);
     const ts = dateOnly ? null : (() => { const d = new Date(String(raw).replace(/([+-]\d{2})(\d{2})$/, '$1:$2')); return isNaN(d) ? null : d.getTime(); })();
@@ -404,7 +413,7 @@ async function loadCnbc() {
       p, prev: isNum(prev) ? prev : NaN,
       c: isNum(c) ? c : (isNum(prev) ? p - prev : NaN),
       pc: isNum(pc) ? pc : (isNum(prev) && prev ? (p / prev - 1) * 100 : NaN),
-      open: num(q.open), high: num(q.high), low: num(q.low),
+      open: pos(q.open), high: pos(q.high), low: pos(q.low),
       ts, src: 'CNBC', delayed: q.realTime === 'false',
       mst: q.curmktstatus || '',
     };
@@ -607,7 +616,9 @@ async function loadSparks() {
             p: meta.regularMarketPrice,
             c: isNum(prev) ? meta.regularMarketPrice - prev : NaN,
             pc: isNum(meta.regularMarketChangePercent) ? meta.regularMarketChangePercent : NaN,
-            prev, open: NaN, high: num(meta.regularMarketDayHigh), low: num(meta.regularMarketDayLow),
+            prev, open: NaN,
+            high: num(meta.regularMarketDayHigh) > 0 ? num(meta.regularMarketDayHigh) : NaN,
+            low: num(meta.regularMarketDayLow) > 0 ? num(meta.regularMarketDayLow) : NaN,
             ts: meta.regularMarketTime ? meta.regularMarketTime * 1000 : null,
             src:'Yahoo', delayed:true, mst:'',
           };
@@ -1059,7 +1070,7 @@ function updateSheet() {
       add('전일 대비', isNum(q.c) ? `${q.c > 0 ? '+' : ''}${(q.c * 100).toFixed(1)}bp` : '–');
     } else {
       add('전일 종가', isNum(q.prev) ? pricePlain(it, q.prev) : '–');
-      add('전일 대비', isNum(q.c) ? (q.c > 0 ? '+' : '') + pricePlain(it, q.c) : '–');
+      add('전일 대비', isNum(q.c) ? signedPrice(it, q.c) : '–');
     }
     if (isNum(q.open)) add('시가', pricePlain(it, q.open));
     add('고가', isNum(q.high) ? pricePlain(it, q.high) : '–');
@@ -1251,7 +1262,7 @@ async function loadChart(it, range) {
   const rl = $('#chartRange');
   if (rl) {
     const a = CH.pts[0].t, b = CH.pts[CH.pts.length-1].t;
-    rl.textContent = range === '1D' ? `${hm(a)} ~ ${hm(b)}` : `${md(a)} ~ ${md(b)}`;
+    rl.textContent = range === '1D' ? `${hm(a)} ~ ${hm(b)} KST` : `${md(a)} ~ ${md(b)}`;
   }
   drawChart();
 }
