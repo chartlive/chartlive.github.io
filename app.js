@@ -14,7 +14,7 @@ window.addEventListener('unhandledrejection', (e) => { try { window.__errs.push(
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v3.0.11';
+const VERSION = 'v3.0.12';
 
 /* ── 카테고리 ─────────────────────────────────────────── */
 const CATS = [
@@ -210,7 +210,7 @@ function changePair(it, q) {
     return { cls: dirOf(bp), abs, pct:'', txt:abs };
   }
   const abs = isNum(q.c) ? (q.c === 0 ? '보합' : `${arrowOf(q.c)} ${fmt(Math.abs(q.c), dpOf(it, q.p))}`) : '';
-  const pct = isNum(q.pc) ? `${q.pc > 0 ? '+' : ''}${q.pc.toFixed(2)}%` : '';
+  const pct = (isNum(q.pc) && !(q.c === 0)) ? `${q.pc > 0 ? '+' : ''}${q.pc.toFixed(2)}%` : '';
   return { cls: dirOf(q.c), abs, pct, txt: (abs + ' ' + pct).trim() };
 }
 function fmtVol(v) {
@@ -388,7 +388,7 @@ function parseJsonText(text, marker) {
 const CNBC_MAP = {};
 ITEMS.forEach(it => { if (it.src === 'cnbc') CNBC_MAP[it.key] = it.id; });
 /* 화면에 따로 띄우지 않고 계산에만 쓰는 시세 */
-const CNBC_EXTRA = { '.GC.1':'_goldf', '.SI.1':'_silverf', 'CNY=':'usdcny', '.KS11':'_ks11', '.KQ11':'_kq11', '.KS200':'_ks200' };
+const CNBC_EXTRA = { '@GC.1':'_goldf', '@SI.1':'_silverf', 'CNY=':'usdcny', '.KS11':'_ks11', '.KQ11':'_kq11', '.KS200':'_ks200' };
 Object.entries(CNBC_EXTRA).forEach(([k, id]) => { CNBC_MAP[k] = id; });
 const CNBC_SYMBOLS = Object.keys(CNBC_MAP);
 const CNBC_URL = () => 'https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=' +
