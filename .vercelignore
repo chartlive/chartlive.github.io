@@ -1,0 +1,9 @@
+# 정적 배포에 필요 없는 파일 — Vercel 업로드에서 제외
+.git
+.tmp
+tests
+screenshots
+deploy
+deploy.sh
+.vercelignore
+README.md

@@ -146,6 +146,11 @@ cd projects/market-live && git add -A && git commit -m "update" && git push
 > GitHub 연결(@dannyyoon7)에는 저장소 생성·Pages API·workflows 권한이 없어 푸시만 가능합니다.
 > Pages는 저장소 Settings → Pages “Deploy from a branch / main / (root)”로 켜져 있습니다.
 
+### 루트 도메인(Vercel 등) 호환
+- 모든 자산 경로가 상대경로(`./`)라 루트 도메인(`https://<프로젝트>.vercel.app/`)과 하위 경로(`https://dannyyoon7.github.io/market-live/`)에서 똑같이 동작합니다.
+- `manifest.webmanifest`의 `id`도 `"./"`(상대)라 두 주소에서 각각의 범위(`/` 또는 `/market-live/`)로 해석됩니다.
+- Vercel 배포(로그인 필요): `vercel deploy --prod --project <프로젝트명> --create-if-missing --yes` — `.vercelignore`로 `tests`·`screenshots`·`.tmp`는 업로드하지 않습니다.
+
 ## 검증 기록
 
 ### v4.1.0 (2026-12-16)
