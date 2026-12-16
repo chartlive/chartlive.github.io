@@ -12,8 +12,8 @@
 <iframe id="fr" src="../index.html"></iframe>
 <script>
   // ?q= 쿼리를 앱에 그대로 전달 (예: ?q=open=btc, ?q=nav=search)
-  var q = new URLSearchParams(location.search).get('q');
-  if (q) document.getElementById('fr').src = '../index.html?' + q;
+  var q = new URLSearchParams(location.search).get('q') || '';
+  document.getElementById('fr').src = '../index.html?' + q + (q ? '&' : '') + '_t=' + Date.now();
 </script>
 </body>
 </html>
