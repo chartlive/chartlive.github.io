@@ -200,6 +200,10 @@ main{ padding-bottom:calc(var(--nav-h) + 26px + env(safe-area-inset-bottom)); }
 }
 
 /* 스켈레톤 */
+.listfoot{
+  padding:18px 22px 28px; text-align:center;
+  font-size:10.5px; line-height:1.75; color:var(--tx-3);
+}
 .sk-row{ display:flex; align-items:center; gap:10px; padding:12px 14px; border-bottom:1px solid color-mix(in srgb, var(--line) 60%, transparent); }
 .sk{ background:linear-gradient(100deg, var(--card) 20%, var(--card-2) 40%, var(--card) 60%); background-size:220% 100%; animation:shimmer 1.3s infinite linear; border-radius:7px; }
 @keyframes shimmer{ to{ background-position:-120% 0; } }

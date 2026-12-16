@@ -14,7 +14,7 @@ window.addEventListener('unhandledrejection', (e) => { try { window.__errs.push(
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v3.0.10';
+const VERSION = 'v3.0.11';
 
 /* ── 카테고리 ─────────────────────────────────────────── */
 const CATS = [
@@ -194,18 +194,22 @@ function priceHtml(it, v) {
   const pre = PRE[it.unit] || '', suf = SUF[it.unit] || '';
   return `<span class="px">${pre}${fmt(v, it.dp)}<em style="font-size:.72em;font-weight:700;opacity:.62;margin-left:1px">${suf}</em></span>`;
 }
+function dpOf(it, v) {
+  if (it.cat === 'coin' && isNum(v)) return v < 100 ? 2 : v < 1000 ? 1 : 0;
+  return it.dp;
+}
 function pricePlain(it, v) {
   if (!isNum(v)) return '–';
-  return (PRE[it.unit] || '') + fmt(v, it.dp) + (SUF[it.unit] || '');
+  return (PRE[it.unit] || '') + fmt(v, dpOf(it, v)) + (SUF[it.unit] || '');
 }
 function changePair(it, q) {
   if (!q || !isNum(q.p)) return { cls:'flat', abs:'–', pct:'', txt:'–' };
   if (it.unit === 'PCT') {
     const bp = isNum(q.c) ? q.c * 100 : NaN;
-    const abs = isNum(bp) ? `${arrowOf(bp)} ${fmt(Math.abs(bp), 1)}bp` : '–';
+    const abs = !isNum(bp) ? '–' : Math.abs(bp) < 0.05 ? '보합' : `${arrowOf(bp)} ${fmt(Math.abs(bp), 1)}bp`;
     return { cls: dirOf(bp), abs, pct:'', txt:abs };
   }
-  const abs = isNum(q.c) ? `${arrowOf(q.c)} ${fmt(Math.abs(q.c), it.dp)}` : '';
+  const abs = isNum(q.c) ? (q.c === 0 ? '보합' : `${arrowOf(q.c)} ${fmt(Math.abs(q.c), dpOf(it, q.p))}`) : '';
   const pct = isNum(q.pc) ? `${q.pc > 0 ? '+' : ''}${q.pc.toFixed(2)}%` : '';
   return { cls: dirOf(q.c), abs, pct, txt: (abs + ' ' + pct).trim() };
 }
@@ -421,6 +425,7 @@ async function loadCnbc() {
   }
   if (!ok) throw new Error('CNBC 유효 시세 없음');
   deriveFx();
+  patchMetalChange();
 }
 
 /* ── 소스 2. 네이버 (국내 주식·지수) ───────────────────── */
@@ -578,8 +583,20 @@ async function loadMetals() {
     return true;
   });
   const r = await Promise.allSettled(jobs);
+  patchMetalChange();
   if (!r.some(x => x.status === 'fulfilled' && x.value)) throw new Error('귀금속 시세 실패');
 }
+/* 금·은: COMEX 선물 등락률로 현물 등락을 보정 (둘은 거의 같이 움직인다) */
+function patchMetalChange() {
+  for (const [id, hid] of [['gold','_goldf'], ['silver','_silverf']]) {
+    const q = state.quotes[id], f = state.quotes[hid];
+    if (!q || !f || !isNum(f.pc) || !(q.p > 0)) continue;
+    q.pc = f.pc;
+    q.c = (q.p * f.pc) / 100;
+    if (!(q.prev > 0)) q.prev = q.p - q.c;
+  }
+}
+
 /* 금·은 등락 참조용 COMEX 선물 */
 function futRef(id) {
   const q = state.quotes[id];
@@ -832,6 +849,7 @@ function renderList() {
     html += `<div class="sec"><span>${g.title}</span><em>${g.items.length}</em></div>`;
     html += g.items.map(it => rowHtml(it)).join('');
   }
+  html += `<div class="listfoot">국내는 네이버 금융(한국거래소), 해외는 CNBC, 코인은 업비트·빗썸 기준이에요.<br>시세는 참고용이며 투자 판단의 책임은 본인에게 있습니다.</div>`;
   host.innerHTML = html;
 
   $$('.row', host).forEach(el => {
@@ -870,7 +888,7 @@ function rowHtml(it) {
 function pricePlainHTML(it, q) {
   if (!q || !isNum(q.p)) return '–';
   const pre = PRE[it.unit] || '', suf = SUF[it.unit] || '';
-  return `${pre}${fmt(q.p, it.dp)}${suf ? `<em class="sfx">${suf}</em>` : ''}`;
+  return `${pre}${fmt(q.p, dpOf(it, q.p))}${suf ? `<em class="sfx">${suf}</em>` : ''}`;
 }
 
 function paint() {
@@ -1624,7 +1642,7 @@ function line(id, name, dp) {
   const it = itemById(id);
   const q = state.quotes[id];
   if (!it || !q || !isNum(q.p)) return null;
-  const d = dp ?? it.dp;
+  const d = dp ?? dpOf(it, q.p);
   const v = (PRE[it.unit] || '') + fmt(q.p, d) + (SUF[it.unit] || '');
   if (it.unit === 'PCT') {
     const bp = isNum(q.c) ? q.c * 100 : NaN;
