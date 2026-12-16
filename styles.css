@@ -156,7 +156,8 @@ main{ padding-bottom:calc(var(--nav-h) + 26px + env(safe-area-inset-bottom)); }
 
 /* 종목 행 */
 .row{
-  display:grid; grid-template-columns:minmax(0,1fr) 62px auto;
+  /* 가격 칸은 최소 112px 고정 — 값이 바뀌어도 칸 폭·스파크라인 위치가 흔들리지 않는다 */
+  display:grid; grid-template-columns:minmax(0,1fr) 62px minmax(112px, max-content);
   align-items:center; gap:6px;
   width:100%; padding:9px 14px; min-height:60px;
   border-bottom:1px solid color-mix(in srgb, var(--line) 70%, transparent);
@@ -183,13 +184,14 @@ main{ padding-bottom:calc(var(--nav-h) + 26px + env(safe-area-inset-bottom)); }
 .r-state.open{ color:var(--up); }
 :root[data-colors="global"] .r-state.open{ color:#0ecb81; }
 .r-spark{ width:62px; height:28px; opacity:.95; }
-.row.plain{ grid-template-columns:minmax(0,1fr) auto; }
+.row.plain{ grid-template-columns:minmax(0,1fr) minmax(112px, max-content); }
 .r-spark svg{ width:100%; height:100%; overflow:visible; }
-.r-price{ text-align:right; min-width:96px; }
-.px{ display:block; font-size:15px; font-weight:750; letter-spacing:-.5px; font-variant-numeric:tabular-nums; }
+/* 가격 칸: 항상 세로 2줄(현재가 / 등락) 고정 — 실시간 플래시 중에도 display·폭·줄바꿈이 바뀌지 않는다 */
+.r-price{ display:flex; flex-direction:column; align-items:flex-end; justify-content:center; text-align:right; min-width:0; }
+.px{ display:block; white-space:nowrap; max-width:100%; font-size:15px; font-weight:750; letter-spacing:-.5px; font-variant-numeric:tabular-nums; }
 .px .sfx{ font-style:normal; font-size:.68em; font-weight:700; opacity:.55; margin-left:2px; letter-spacing:0; }
 .r-price .sub{ display:block; font-size:9.5px; color:var(--tx-3); margin-top:2px; font-variant-numeric:tabular-nums; letter-spacing:-.1px; }
-.chg{ display:inline-flex; align-items:center; gap:4px; margin-top:2px; font-size:10.5px; font-weight:700; font-variant-numeric:tabular-nums; letter-spacing:-.2px; }
+.chg{ display:inline-flex; flex:0 0 auto; align-items:center; gap:4px; margin-top:2px; white-space:nowrap; font-size:10.5px; font-weight:700; font-variant-numeric:tabular-nums; letter-spacing:-.2px; }
 .chg i{ font-style:normal; font-weight:700; white-space:nowrap; }
 .up{ color:var(--up); }
 .down{ color:var(--down); }
@@ -404,10 +406,12 @@ main{ padding-bottom:calc(var(--nav-h) + 26px + env(safe-area-inset-bottom)); }
 
 @keyframes flUp{ 0%{ background:color-mix(in srgb, var(--up) 34%, transparent); } 100%{ background:transparent; } }
 @keyframes flDown{ 0%{ background:color-mix(in srgb, var(--down) 34%, transparent); } 100%{ background:transparent; } }
+/* 플래시는 배경색만 바꾼다 — display·폭·높이를 건드리면 행 정렬이 깨지므로 금지(v4.0.1) */
 .fl-up{ animation:flUp .72s ease-out; border-radius:5px; }
 .fl-down{ animation:flDown .72s ease-out; border-radius:5px; }
-div.fl-up, div.fl-down{ display:inline-block; }
-td.fl-up, b.fl-up, span.fl-up{ display:inline-block; }
+/* 플래시 클래스가 붙어도 가격 칸의 세로 2줄 배치를 그대로 유지 */
+.r-price .px.fl-up, .r-price .px.fl-down, .px.fl-up, .px.fl-down{ display:block; }
+.d-px.fl-up, .d-px.fl-down{ display:block; }
 
 .stats{ display:grid; grid-template-columns:1fr 1fr; gap:1px; margin-top:12px; background:var(--line); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; }
 .stat{ background:var(--card); padding:10px 12px; }

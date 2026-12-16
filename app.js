@@ -28,7 +28,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.0.0';
+const VERSION = 'v4.0.1';
 
 /* ── 카테고리 ─────────────────────────────────────────── */
 const CATS = [
