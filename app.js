@@ -553,10 +553,20 @@ function krIdxFromCnbc() {
 
 /* ── 소스 3. 코인 ─────────────────────────────────────── */
 const coinState = { mode:'upbit', bithumbUntil:0, usdUntil:0 };
+let upDeadUntil = Math.max(0, Number(LS.get('ml.updead', 0)) || 0); // 업비트 429 기간엔 업비트 요청을 건너뛰고 빗썸으로 바로 우회 (재방문에도 유지)
+function markUpDead(ms) {
+  upDeadUntil = Math.max(upDeadUntil, Date.now() + ms);
+  LS.set('ml.updead', upDeadUntil);
+}
+function clearUpDead() {
+  if (upDeadUntil) { upDeadUntil = 0; LS.set('ml.updead', 0); }
+}
 
 async function loadCoins() {
   const markets = Object.values(COIN_KRW).map(c => 'KRW-' + c);
   let done = false;
+  if (coinState.mode === 'bithumb' && coinState.bithumbUntil && Date.now() > coinState.bithumbUntil) { coinState.mode = 'upbit'; clearUpDead(); }
+  if (coinState.mode === 'upbit' && Date.now() < upDeadUntil) { coinState.mode = 'bithumb'; coinState.bithumbUntil = Math.max(coinState.bithumbUntil || 0, upDeadUntil); }
   if (coinState.mode === 'upbit') {
     try {
       const j = await getJSON('https://api.upbit.com/v1/ticker?markets=' + markets.join(','), 6000);
@@ -573,15 +583,18 @@ async function loadCoins() {
           };
         }
         done = true;
+        clearUpDead();
+        if (!upWS.ws) connectUpbitWS('upbit');
       }
     } catch (e) {
       coinState.mode = 'bithumb';
       coinState.bithumbUntil = Date.now() + 180000;
+      markUpDead(180000);
+      if (!upWS.ws) connectUpbitWS('bithumb');
     }
   }
-  if (!done && Date.now() > (coinState.bithumbUntil - 150000)) {
+  if (!done) {
     // 빗썸 개별 시세 (ALL_KRW는 170KB라 개별 호출)
-    if (Date.now() > coinState.bithumbUntil) coinState.mode = 'upbit';
     const jobs = Object.entries(COIN_KRW).map(async ([id, sym]) => {
       const j = await getJSON(`https://api.bithumb.com/public/ticker/${sym}_KRW`, 6000);
       const d = j && j.data;
@@ -599,6 +612,7 @@ async function loadCoins() {
     });
     const r = await Promise.allSettled(jobs);
     done = r.some(x => x.status === 'fulfilled' && x.value);
+    if (done && !upWS.ws) connectUpbitWS(Date.now() < upDeadUntil ? 'bithumb' : 'upbit');
   }
   // 달러 시세 (김치프리미엄·USD 병기)
   if (Date.now() > coinState.usdUntil) {
@@ -613,12 +627,16 @@ async function loadCoins() {
   if (!done && !Object.keys(state.quotes).some(k => COIN_KRW[k])) throw new Error('코인 시세 실패');
 }
 
-/* ── 코인 실시간 WebSocket (업비트 공개 소스) ────────── */
+/* ── 코인 실시간 WebSocket (업비트 1순위 → 빗썸 자동 폴백) ──
+   두 거래소 모두 공개 WebSocket(v1)에서 같은 형식의 ticker JSON을 준다.
+   업비트가 연결 제한(429)을 주면 잠시 빗썸 WebSocket으로 붙는다. */
 const COIN_ID = {};
 Object.entries(COIN_KRW).forEach(([id, sym]) => { COIN_ID['KRW-' + sym] = id; });
-const upWS = { ws: null, state: 'idle', lastMsg: 0, retry: 0, timer: null, openedAt: 0 };
+const WS_URL = { upbit: 'wss://api.upbit.com/websocket/v1', bithumb: 'wss://ws-api.bithumb.com/websocket/v1' };
+const WS_SRC = { upbit: '업비트 실시간', bithumb: '빗썸 실시간' };
+const upWS = { ws: null, venue: null, state: 'idle', lastMsg: 0, retry: 0, timer: null, openedAt: 0, gotMsg: false, lastFailAt: 0 };
 function wsHealthy() { return upWS.state === 'open' && Date.now() - upWS.lastMsg < 25000; }
-function applyWsTicker(m) {
+function applyWsTicker(m, venue) {
   if (!m || m.type !== 'ticker') return;
   const id = COIN_ID[m.code];
   if (!id) return;
@@ -632,23 +650,37 @@ function applyWsTicker(m) {
     c: isNum(c) ? c : (isNum(prevClose) ? p - prevClose : NaN),
     pc: isNum(rate) ? rate * 100 : (isNum(prevClose) && prevClose ? (p / prevClose - 1) * 100 : NaN),
     prev: prevClose, open: num(m.opening_price), high: num(m.high_price), low: num(m.low_price),
-    vol: num(m.acc_trade_volume_24h), ts: num(m.trade_timestamp) || Date.now(),
-    src: '업비트 실시간', delayed: false, mst: '24H', ws: true,
+    vol: num(m.acc_trade_volume_24h), ts: num(m.trade_timestamp) || num(m.timestamp) || Date.now(),
+    src: WS_SRC[venue] || '업비트 실시간', delayed: false, mst: '24H', ws: true,
   };
   upWS.lastMsg = Date.now();
   state.lastOk = new Date();
   queuePaint();
   saveCache();
 }
-function connectUpbitWS() {
+function onWsFail(v) {
+  if (v === 'upbit') markUpDead(180000); // 업비트 제한 → 잠시 빗썸 WS로
+  clearTimeout(upWS.timer);
+  const rapid = upWS.lastFailAt && Date.now() - upWS.lastFailAt < 8000;
+  const delay = rapid ? Math.min(30000, 1200 * Math.pow(1.7, Math.min(upWS.retry++, 6))) : 300;
+  upWS.lastFailAt = Date.now();
+  upWS.timer = setTimeout(() => {
+    upWS.timer = null;
+    if (upWS.ws) return;
+    if (v === 'upbit') connectUpbitWS(Date.now() < upDeadUntil ? 'bithumb' : 'upbit');
+    else connectUpbitWS(Date.now() < upDeadUntil ? 'bithumb' : 'upbit');
+  }, delay);
+}
+function connectUpbitWS(venue) {
   if (document.visibilityState !== 'visible' || navigator.onLine === false) return;
   if (upWS.ws && (upWS.ws.readyState === 0 || upWS.ws.readyState === 1)) return;
   if (typeof WebSocket === 'undefined') return;
+  const v = (venue === 'upbit' || venue === 'bithumb') ? venue : (Date.now() < upDeadUntil ? 'bithumb' : 'upbit');
   clearTimeout(upWS.timer); upWS.timer = null;
   let ws;
-  try { ws = new WebSocket('wss://api.upbit.com/websocket/v1'); } catch (_) { scheduleWSReconnect(); return; }
+  try { ws = new WebSocket(WS_URL[v]); } catch (_) { onWsFail(v); return; }
   ws.binaryType = 'arraybuffer';
-  upWS.ws = ws; upWS.state = 'connecting';
+  upWS.ws = ws; upWS.venue = v; upWS.state = 'connecting'; upWS.gotMsg = false;
   ws.onopen = () => {
     if (upWS.ws !== ws) return;
     upWS.state = 'open'; upWS.openedAt = Date.now();
@@ -662,14 +694,17 @@ function connectUpbitWS() {
     if (typeof s !== 'string') { try { s = new TextDecoder().decode(s); } catch (_) { return; } }
     let m; try { m = JSON.parse(s); } catch (_) { return; }
     if (!m || !m.type) return; // 구독 응답 등
+    upWS.gotMsg = true;
     if (upWS.openedAt && Date.now() - upWS.openedAt > 5000) upWS.retry = 0;
-    applyWsTicker(m);
+    applyWsTicker(m, upWS.venue);
   };
   ws.onerror = () => {};
   ws.onclose = () => {
     if (upWS.ws !== ws) return;
+    const failedVenue = upWS.venue, got = upWS.gotMsg;
     upWS.ws = null; upWS.state = 'closed';
-    scheduleWSReconnect();
+    if (!got) onWsFail(failedVenue);
+    else scheduleWSReconnect();
   };
 }
 function scheduleWSReconnect() {
@@ -680,11 +715,18 @@ function scheduleWSReconnect() {
 }
 function closeUpbitWS(forBackground) {
   clearTimeout(upWS.timer); upWS.timer = null;
-  const ws = upWS.ws; upWS.ws = null; upWS.state = 'closed';
+  const ws = upWS.ws; upWS.ws = null; upWS.venue = null; upWS.state = 'closed';
   if (ws) {
     try { ws.onopen = null; ws.onmessage = null; ws.onerror = null; ws.onclose = null; ws.close(); } catch (_) {}
   }
   if (!forBackground) scheduleWSReconnect();
+}
+function kickCoinRealtime(delay) {
+  setTimeout(() => {
+    if (upWS.ws || upWS.state === 'open') return;
+    if (document.visibilityState !== 'visible' || navigator.onLine === false) return;
+    connectUpbitWS();
+  }, delay || 1800);
 }
 
 /* ── 소스 4. 금·은 현물 ───────────────────────────────── */
@@ -1948,7 +1990,10 @@ async function chartData(it, range, force) {
     return null;
   };
   if (it.src === 'coin') {
-    out = await tryStep(() => upbitCandles(it, range), '업비트');
+    if (Date.now() >= upDeadUntil) {
+      out = await tryStep(() => upbitCandles(it, range), '업비트');
+      if (!out && /429/.test(String((lastErr && lastErr.message) || ''))) markUpDead(60000);
+    }
     if (!out) out = await tryStep(() => bithumbCandles(it, range), '빗썸');
   } else if (it.src === 'nidx') {
     out = await tryStep(() => cnbcCandles(it, range, { sym: KR_IDX_SYM[it.id] }), 'CNBC');
@@ -2981,10 +3026,11 @@ function bind() {
     Object.values(SRC).forEach(s => { s.next = 0; s.last = 0; });
     sparkFetched.at = 0;
     fast.cnbcNext = 0; fast.cnbcBackoff = 0; fast.naverNext = 0;
-    if (!upWS.ws) { upWS.retry = 0; connectUpbitWS(); }
+    if (!upWS.ws) { upWS.retry = 0; }
     const b = $('#refreshBtn');
     b.classList.add('spin');
     tick(true).finally(() => setTimeout(() => b.classList.remove('spin'), 600));
+    kickCoinRealtime(700);
     toast('새로고침 중…');
   };
   $('#copyBtn').onclick = async () => {
@@ -3029,8 +3075,9 @@ function bind() {
     if (document.visibilityState === 'visible') {
       Object.values(SRC).forEach(s => { s.next = 0; s.last = 0; });
       fast.cnbcNext = 0; fast.cnbcBackoff = 0; fast.naverNext = 0;
-      upWS.retry = 0; connectUpbitWS();
+      upWS.retry = 0;
       tick(true);
+      kickCoinRealtime(1500);
     } else {
       closeUpbitWS(true); // 백그라운드에서는 연결을 잠시 닫아둔다
     }
@@ -3039,7 +3086,8 @@ function bind() {
   window.addEventListener('online', () => {
     state.online = true;
     upWS.retry = 0; fast.cnbcNext = 0; fast.cnbcBackoff = 0; fast.naverNext = 0;
-    connectUpbitWS(); tick(true);
+    tick(true);
+    kickCoinRealtime(1500);
   });
   window.addEventListener('offline', () => { state.online = false; closeUpbitWS(true); updateStatus(); });
   window.addEventListener('resize', () => { headerHeight(); if (sheetOpen) drawChart(); });
@@ -3086,7 +3134,7 @@ function init() {
 
   renderList();
   tick(true);
-  connectUpbitWS();
+  kickCoinRealtime(1800);
   setInterval(fastTick, 450);
   const openId = p.get('open');
   if (openId) setTimeout(() => openSheet(openId), 900);
