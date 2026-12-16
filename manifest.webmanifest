@@ -1,0 +1,25 @@
+{
+  "name": "마켓라이브 · 실시간 시세",
+  "short_name": "마켓라이브",
+  "description": "코스피·코스닥·S&P500·나스닥·선물·환율·금·비트코인까지 한 화면에서. 3초 자동 갱신, 기간별 차트, 종목 검색, 관심종목 저장.",
+  "lang": "ko",
+  "dir": "ltr",
+  "id": "/market-live/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "orientation": "portrait",
+  "background_color": "#080b11",
+  "theme_color": "#0a0e16",
+  "categories": ["finance", "business", "news"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "관심목록", "short_name": "관심", "url": "./?tab=watch", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "종목 검색", "short_name": "검색", "url": "./?nav=search", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
