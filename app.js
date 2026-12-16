@@ -370,7 +370,7 @@ function parseJsonText(text, marker) {
 const CNBC_MAP = {};
 ITEMS.forEach(it => { if (it.src === 'cnbc') CNBC_MAP[it.key] = it.id; });
 /* 화면에 따로 띄우지 않고 계산에만 쓰는 시세 */
-const CNBC_EXTRA = { '.GC.1':'_goldf', '.SI.1':'_silverf', 'CNY=':'usdcny' };
+const CNBC_EXTRA = { '.GC.1':'_goldf', '.SI.1':'_silverf', 'CNY=':'usdcny', '.KS11':'_ks11', '.KQ11':'_kq11', '.KS200':'_ks200' };
 Object.entries(CNBC_EXTRA).forEach(([k, id]) => { CNBC_MAP[k] = id; });
 const CNBC_SYMBOLS = Object.keys(CNBC_MAP);
 const CNBC_URL = () => 'https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=' +
@@ -457,9 +457,25 @@ async function loadNaverStocks(codes) {
 }
 async function loadNaverIdx(codes) {
   if (!codes.length) return;
-  const txt = await jinaFetch(naverUrl('idx', codes));
-  const n = applyNaver(parseNaver(txt), 'idx');
-  if (!n) throw new Error('네이버 지수 시세 없음');
+  try {
+    const txt = await jinaFetch(naverUrl('idx', codes));
+    const n = applyNaver(parseNaver(txt), 'idx');
+    if (!n) throw new Error('네이버 지수 시세 없음');
+  } catch (e) {
+    krIdxFromCnbc();
+    throw e;
+  }
+}
+/* 네이버가 막혔을 때 국내지수는 CNBC(20분 지연)로 버틴다 */
+function krIdxFromCnbc() {
+  const map = { kospi:'_ks11', kosdaq:'_kq11', kospi200:'_ks200' };
+  for (const [id, hid] of Object.entries(map)) {
+    const s = state.quotes[hid];
+    if (!s || !(s.p > 0)) continue;
+    const cur = state.quotes[id];
+    if (cur && cur.src === '네이버' && cur.ts && Date.now() - cur.ts < 120000) continue;
+    state.quotes[id] = Object.assign({}, s, { src:'CNBC', delayed:true });
+  }
 }
 
 /* ── 소스 3. 코인 ─────────────────────────────────────── */
@@ -557,7 +573,8 @@ function futRef(id) {
 /* ── 소스 5. Yahoo 스파크 (스파크라인 + 폴백) ──────────── */
 const sparkFetched = { at: 0 };
 async function loadSparks() {
-  const list = Object.values(YSYM).filter(s => s && !/^(BTC|ETH|XRP|SOL|DOGE|USDT)-USD$/.test(s));
+  const list = Object.values(YSYM).filter(s => s && !/^(BTC|ETH|XRP|SOL|DOGE|USDT)-USD$/.test(s)
+    && !['JPYKRW=X','EURKRW=X','CNYKRW=X'].includes(s));
   const uniq = Array.from(new Set(list));
   const chunks = [];
   for (let i = 0; i < uniq.length; i += 14) chunks.push(uniq.slice(i, i + 14));
@@ -624,7 +641,7 @@ async function pumpSpark() {
       state.sparkAt[job.id] = Date.now();
     }
   } catch (_) { /* 스파크 없으면 폴백 유지 */ }
-  finally { sparkReq.busy = false; setTimeout(pumpSpark, 900); }
+  finally { sparkReq.busy = false; setTimeout(pumpSpark, 2500); }
 }
 function downsample(arr, n) {
   if (arr.length <= n) return arr.slice();
@@ -1175,13 +1192,23 @@ async function loadChart(it, range) {
   CH.item = it; CH.range = range; CH.busy = true;
   const wrap = $('#chartWrap');
   if (wrap) wrap.innerHTML = `<div class="chart-empty"><span class="spinner" style="display:inline-block"></span> 차트 불러오는 중…</div>`;
-  let data = null;
-  try { data = await chartData(it, range); } catch (e) { data = null; }
+  let data = null, err = null;
+  try { data = await chartData(it, range); } catch (e) { err = e; }
   if (!sheetOpen || CH.item?.id !== it.id || CH.range !== range) return;
   CH.busy = false;
   if (!data || !data.pts || data.pts.length < 2) {
-    if (wrap) wrap.innerHTML = `<div class="chart-empty">차트를 제공하지 않는 종목이에요</div>`;
-    $('#chartSrc') && ($('#chartSrc').textContent = '차트 없음');
+    const noChart = err && /미지원/.test(err.message || '');
+    if (wrap) {
+      wrap.innerHTML = noChart
+        ? `<div class="chart-empty">이 종목은 차트를 제공하지 않아요</div>`
+        : `<div class="chart-empty" style="display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center">
+             <span>차트를 불러오지 못했어요</span>
+             <button class="ghost" id="chartRetry" type="button" style="padding:6px 14px">다시 시도</button>
+           </div>`;
+      const rb = $('#chartRetry');
+      if (rb) rb.onclick = () => loadChart(it, range);
+    }
+    $('#chartSrc') && ($('#chartSrc').textContent = noChart ? '차트 없음' : '불러오기 실패');
     return;
   }
   CH.pts = data.pts; CH.prev = data.prev;
@@ -1233,8 +1260,10 @@ function drawChart() {
   svg += `<path d="${area}" fill="url(#ga)"/>`;
   if (CH.range === '1D' && isNum(prev) && prev > 0) {
     const yb = yOf(prev);
+    const lbl = `전일 ${fmt(prev, CH.item?.dp ?? 2)}`;
     svg += `<line class="base" x1="0" y1="${yb.toFixed(1)}" x2="${W}" y2="${yb.toFixed(1)}"/>`;
-    svg += `<text class="base-lb" x="2" y="${(yb - 4).toFixed(1)}">전일 ${fmt(prev, CH.item?.dp ?? 2)}</text>`;
+    svg += `<rect x="0" y="${(yb - 13).toFixed(1)}" width="${(lbl.length * 5.4 + 6).toFixed(0)}" height="12" rx="3" fill="${cssVar('--card')}" opacity=".82"/>`;
+    svg += `<text class="base-lb" x="3" y="${(yb - 4).toFixed(1)}">${lbl}</text>`;
   }
   svg += `<path class="line" d="${line}" style="stroke:${colVar}"/>`;
   // 가격 라벨 (오른쪽)
