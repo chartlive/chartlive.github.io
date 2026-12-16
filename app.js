@@ -1893,7 +1893,7 @@ async function naverCandles(it, range) {
     if (candles.length < 2) throw new Error('네이버 분봉 없음');
     return { candles, prev: state.quotes[it.id]?.prev ?? null, src: `네이버 분봉 · ${t.label}`, unitMs: t.unit, bucketMode: 'kst' };
   }
-  const days = t.kind === 'day' ? 260 : t.kind === 'week' ? 365 * 5 : 365 * 10;
+  const days = t.kind === 'day' ? 260 : t.kind === 'week' ? 365 * 3 : t.kind === 'month' ? 365 * 6 : 365 * 10;
   const url = `https://api.stock.naver.com/chart/domestic/${kind}/${it.key}/day?startDateTime=${ymd(addDays(today, -days))}&endDateTime=${ymd(today)}`;
   const txt = await jinaFetch(url, 22000, true);
   const arr = parseJsonText(txt, '[{');
@@ -1995,7 +1995,8 @@ async function cnbcCandles(it, range, opts = {}) {
     candles = mkCandles(cbToCandles(bars, true).map(c => ({ ...c, t: bucketStart(c.t, 7 * 86400e3, it, 'kst') })));
     unitMs = 7 * 86400000;
   } else {
-    const bars = await cnbcRawBars(sym, '1D', now - 10 * 365 * 86400e3, now);
+    const yrs = t.kind === 'month' ? 6 : 10;
+    const bars = await cnbcRawBars(sym, '1D', now - yrs * 365 * 86400e3, now);
     const daily = cbToCandles(bars, true);
     candles = aggTo(daily, t.kind === 'month' ? 'MO' : 'Y', it, 'tz');
     if (t.kind === 'month') candles = candles.slice(-120);
@@ -2198,6 +2199,8 @@ async function chartData(it, range, force) {
       if (!out && /429/.test(String((lastErr && lastErr.message) || ''))) markUpDead(60000);
     }
     if (!out) out = await tryStep(() => bithumbCandles(it, range), '빗썸');
+    // 장기 봉(월·년)은 거래소 분봉 한도가 짧아 Yahoo 장기 데이터로 보충한다
+    if (!out) out = await tryStep(() => yahooCandles(it, range), 'Yahoo');
   } else if (it.src === 'nidx') {
     out = await tryStep(() => cnbcCandles(it, range, { sym: KR_IDX_SYM[it.id] }), 'CNBC');
     if (!out) out = await tryStep(() => naverCandles(it, range), '네이버');
