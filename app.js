@@ -14,7 +14,7 @@ window.addEventListener('unhandledrejection', (e) => { try { window.__errs.push(
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v3.0.7';
+const VERSION = 'v3.0.8';
 
 /* ── 카테고리 ─────────────────────────────────────────── */
 const CATS = [
@@ -1247,7 +1247,7 @@ async function loadChart(it, range) {
   }
   CH.pts = data.pts; CH.prev = data.prev;
   const src = $('#chartSrc');
-  if (src) src.textContent = `${data.src} · ${CH.pts.length}포인트`;
+  if (src) src.textContent = `${data.src} · ${CH.pts.length}개`;
   const rl = $('#chartRange');
   if (rl) {
     const a = CH.pts[0].t, b = CH.pts[CH.pts.length-1].t;
@@ -1335,10 +1335,10 @@ function drawChart() {
   };
   const hide = () => { dragging = false; el.xhair.style.opacity = '0'; el.xdot.style.opacity = '0'; el.xtip.style.opacity = '0'; };
   wrap.onpointerdown = (e) => { dragging = true; wrap.setPointerCapture?.(e.pointerId); show(e.clientX); };
-  wrap.onpointermove = (e) => { if (dragging) { e.preventDefault?.(); show(e.clientX); } };
+  wrap.onpointermove = (e) => { if (dragging) { e.preventDefault?.(); show(e.clientX); } else if (e.pointerType === 'mouse') show(e.clientX); };
   wrap.onpointerup = hide;
   wrap.onpointercancel = hide;
-  wrap.onpointerleave = () => { if (dragging) hide(); };
+  wrap.onpointerleave = hide;
 }
 
 function cssVar(name) {
