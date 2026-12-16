@@ -14,7 +14,7 @@ window.addEventListener('unhandledrejection', (e) => { try { window.__errs.push(
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v3.0.9';
+const VERSION = 'v3.0.10';
 
 /* ── 카테고리 ─────────────────────────────────────────── */
 const CATS = [
@@ -1076,6 +1076,8 @@ function updateSheet() {
     add('고가', isNum(q.high) ? pricePlain(it, q.high) : '–');
     add('저가', isNum(q.low) ? pricePlain(it, q.low) : '–');
     if (isNum(q.vol)) add('거래량', fmtVol(q.vol));
+    if (isNum(q.w52h)) add('52주 최고', pricePlain(it, q.w52h));
+    if (isNum(q.w52l)) add('52주 최저', pricePlain(it, q.w52l));
     add('출처', q.src || '–');
     add('갱신', q.ts ? mdhm(q.ts) : (state.lastOk ? mdhm(state.lastOk.getTime()) : '–'));
     stEl.innerHTML = cells.join('');
@@ -1230,7 +1232,7 @@ async function yahooChart(it, range) {
   r.timestamp.forEach((t, i) => { const v = closes[i]; if (isNum(v)) pts.push({ t: t * 1000, v }); });
   if (pts.length < 2) throw new Error('차트 데이터 없음');
   const pv = num(r.meta?.chartPreviousClose);
-  return { pts, prev: isNum(pv) ? pv : null, src:'Yahoo Finance' };
+  return { pts, prev: isNum(pv) ? pv : null, src:'Yahoo Finance', meta: r.meta || null };
 }
 
 async function loadChart(it, range) {
@@ -1257,6 +1259,19 @@ async function loadChart(it, range) {
     return;
   }
   CH.pts = data.pts; CH.prev = data.prev;
+  if (data.meta) {
+    const q0 = state.quotes[it.id] || {};
+    const posv = (v) => (num(v) > 0 ? num(v) : NaN);
+    state.quotes[it.id] = Object.assign({}, q0, {
+      high: (q0.high > 0) ? q0.high : posv(data.meta.regularMarketDayHigh),
+      low: (q0.low > 0) ? q0.low : posv(data.meta.regularMarketDayLow),
+      vol: isNum(q0.vol) ? q0.vol : posv(data.meta.regularMarketVolume),
+      w52h: posv(data.meta.fiftyTwoWeekHigh),
+      w52l: posv(data.meta.fiftyTwoWeekLow),
+    });
+    if (!(state.quotes[it.id].prev > 0) && isNum(data.prev)) state.quotes[it.id].prev = data.prev;
+    updateSheet();
+  }
   const src = $('#chartSrc');
   if (src) src.textContent = `${data.src} · ${CH.pts.length}개`;
   const rl = $('#chartRange');
