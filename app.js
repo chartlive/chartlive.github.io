@@ -28,7 +28,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v3.1.0';
+const VERSION = 'v3.1.1';
 
 /* ── 카테고리 ─────────────────────────────────────────── */
 const CATS = [
@@ -223,7 +223,8 @@ function changePair(it, q) {
     const abs = !isNum(bp) ? '–' : Math.abs(bp) < 0.05 ? '보합' : `${arrowOf(bp)} ${fmt(Math.abs(bp), 1)}bp`;
     return { cls: dirOf(bp), abs, pct:'', txt:abs };
   }
-  const abs = isNum(q.c) ? (q.c === 0 ? '보합' : `${arrowOf(q.c)} ${fmt(Math.abs(q.c), dpOf(it, q.p))}`) : '';
+  const absDp = it.cat === 'coin' ? (Math.abs(q.c) < 10 ? 2 : Math.abs(q.c) < 100 ? 1 : 0) : dpOf(it, q.p);
+  const abs = isNum(q.c) ? (q.c === 0 ? '보합' : `${arrowOf(q.c)} ${fmt(Math.abs(q.c), absDp)}`) : '';
   const pct = (isNum(q.pc) && !(q.c === 0)) ? `${q.pc > 0 ? '+' : ''}${q.pc.toFixed(2)}%` : '';
   return { cls: dirOf(q.c), abs, pct, txt: (abs + ' ' + pct).trim() };
 }
@@ -1702,12 +1703,12 @@ function buildShareText() {
       const kimp = (state.quotes.btc.p / (usd.p * fx) - 1) * 100;
       rows.push(`김치프리미엄 ${kimp > 0 ? '+' : ''}${kimp.toFixed(2)}% · BTC $${fmt(usd.p, 0)}`);
     }
-    block('🪙 코인 (업비트)', rows);
+    block(`🪙 코인 (${state.quotes.btc?.src || '업비트'})`, rows);
   }
   const cmdRows = [];
   const w = line('wti','WTI'), b = line('brent','브렌트');
-  if (w) cmdRows.push(w.replace('WTI', 'WTI $'));
-  if (b) cmdRows.push(b.replace('브렌트', '브렌트 $'));
+  if (w) cmdRows.push(w);
+  if (b) cmdRows.push(b);
   const fx = state.quotes.usdkrw?.p;
   for (const id of ['gold','silver']) {
     const q = state.quotes[id];
@@ -1723,7 +1724,7 @@ function buildShareText() {
     }
   }
   const cu = line('copper','구리');
-  if (cu) cmdRows.push(cu.replace('구리 ', '구리 $'));
+  if (cu) cmdRows.push(cu);
   block('🛢️ 원자재', cmdRows);
   block('🏦 미국 금리', [ line('us10y','미국채10년'), line('us2y','미국채2년'), line('us30y','미국채30년') ]);
   L.push('출처 네이버금융 · CNBC · 업비트 · 코인베이스 · gold-api');
