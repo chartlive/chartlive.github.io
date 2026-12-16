@@ -116,9 +116,11 @@ async def main():
             await pg.evaluate("(t) => { state.tab = t; renderList(); }", tab)
             await pg.wait_for_timeout(900)
             before = await pg.evaluate(ROW_JS)
-            n_up = check(before, await pg.evaluate("(async () => { %s; return %s; })()" % (FORCE_JS % 1, ROW_JS)), label, problems)
+            await pg.evaluate(FORCE_JS, 1)
+            n_up = check(before, await pg.evaluate(ROW_JS), label, problems)
             await pg.wait_for_timeout(80)
-            n_dn = check(before, await pg.evaluate("(async () => { %s; return %s; })()" % (FORCE_JS % -1, ROW_JS)), label, problems)
+            await pg.evaluate(FORCE_JS, -1)
+            n_dn = check(before, await pg.evaluate(ROW_JS), label, problems)
             after = await pg.evaluate(ROW_JS)
             # 플래시가 끝난 뒤 기준값으로 정확히 돌아오는지
             stable = all(
@@ -168,7 +170,7 @@ async def main():
         # ── 스크린샷: 코인 탭, 상승 플래시가 걸린 순간 ──
         await pg.evaluate("() => { state.tab = 'coin'; renderList(); }")
         await pg.wait_for_timeout(1200)
-        await pg.evaluate("(async () => { %s; return 1; })()" % (FORCE_JS % 1))
+        await pg.evaluate(FORCE_JS, 1)
         await pg.wait_for_timeout(60)
         shot = f"{SHOT_DIR}/v4-crypto-fixed-390x844.png"
         await pg.screenshot(path=shot)
