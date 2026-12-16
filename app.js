@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.2.1';
+const VERSION = 'v4.2.2';
 
 /* ── 카테고리 ─────────────────────────────────────────── */
 const CATS = [
@@ -133,12 +133,23 @@ const ITEMS = [
   { id:'gold',     ko:'국제 금',           en:'Gold Spot',          tk:'XAU/USD',  cat:'cmd', src:'cnbc', key:'XAU=',   dp:2, unit:'USDoz', badge:'CMD', mk:'FX', al:['금','금값','국제금','골드'] },
   { id:'silver',   ko:'국제 은',           en:'Silver Spot',        tk:'XAG/USD',  cat:'cmd', src:'cnbc', key:'XAG=',   dp:2, unit:'USDoz', badge:'CMD', mk:'FX', al:['은','은값','실버'] },
 
-  /* 환율 */
+  /* 환율 — 중요도 순: 핵심 원화·지수 → 주요국 원화 환율 → 해외 교차 환율 */
   { id:'usdkrw',   ko:'원/달러',           en:'USD/KRW',            tk:'USDKRW',   cat:'fx', src:'cnbc', key:'KRW=',   dp:2, unit:'KRW', badge:'FX', mk:'FX', al:['달러','환율','원달러','달러원'] },
   { id:'jpy100',   ko:'100엔/원',          en:'JPY/KRW (x100)',     tk:'JPYKRW',   cat:'fx', src:'derive', key:'jpy100',dp:2, unit:'KRW', badge:'FX', mk:'FX', al:['엔화','엔','100엔'] },
   { id:'eurkrw',   ko:'유로/원',           en:'EUR/KRW',            tk:'EURKRW',   cat:'fx', src:'derive', key:'eurkrw',dp:2, unit:'KRW', badge:'FX', mk:'FX', al:['유로'] },
   { id:'cnykrw',   ko:'위안/원',           en:'CNY/KRW',            tk:'CNYKRW',   cat:'fx', src:'derive', key:'cnykrw',dp:2, unit:'KRW', badge:'FX', mk:'FX', al:['위안','중국환율'] },
   { id:'dxy',      ko:'달러인덱스',        en:'Dollar Index',       tk:'DXY',      cat:'fx', src:'cnbc', key:'.DXY',   dp:3, unit:'P',   badge:'FX', mk:'FX', al:['달러지수','dxy'] },
+
+  { id:'gbpkrw',   ko:'파운드/원',         en:'GBP/KRW',            tk:'GBPKRW',   cat:'fx', src:'derive', key:'gbpkrw', dp:2, unit:'KRW', badge:'FX', mk:'FX', al:['파운드','영국','gbp'] },
+  { id:'audkrw',   ko:'호주달러/원',       en:'AUD/KRW',            tk:'AUDKRW',   cat:'fx', src:'derive', key:'audkrw', dp:2, unit:'KRW', badge:'FX', mk:'FX', al:['호주','호주달러','aud'] },
+  { id:'cadkrw',   ko:'캐나다달러/원',     en:'CAD/KRW',            tk:'CADKRW',   cat:'fx', src:'derive', key:'cadkrw', dp:2, unit:'KRW', badge:'FX', mk:'FX', al:['캐나다','캐나다달러','cad'] },
+  { id:'chfkrw',   ko:'스위스프랑/원',     en:'CHF/KRW',            tk:'CHFKRW',   cat:'fx', src:'derive', key:'chfkrw', dp:2, unit:'KRW', badge:'FX', mk:'FX', al:['스위스','프랑','스위스프랑','chf'] },
+  { id:'hkdkrw',   ko:'홍콩달러/원',       en:'HKD/KRW',            tk:'HKDKRW',   cat:'fx', src:'derive', key:'hkdkrw', dp:2, unit:'KRW', badge:'FX', mk:'FX', al:['홍콩','홍콩달러','hkd'] },
+  { id:'sgdkrw',   ko:'싱가포르/원',       en:'SGD/KRW',            tk:'SGDKRW',   cat:'fx', src:'derive', key:'sgdkrw', dp:2, unit:'KRW', badge:'FX', mk:'FX', al:['싱가포르','싱가폴','sgd'] },
+  { id:'twdkrw',   ko:'대만달러/원',       en:'TWD/KRW',            tk:'TWDKRW',   cat:'fx', src:'derive', key:'twdkrw', dp:2, unit:'KRW', badge:'FX', mk:'FX', al:['대만','대만달러','twd'] },
+  { id:'thdkrw',   ko:'태국 바트/원',      en:'THB/KRW',            tk:'THBKRW',   cat:'fx', src:'derive', key:'thdkrw', dp:2, unit:'KRW', badge:'FX', mk:'FX', al:['태국','바트','thb'] },
+  { id:'vnd100',   ko:'100베트남 동/원',   en:'VND/KRW (x100)',     tk:'VNDKRW',   cat:'fx', src:'derive', key:'vnd100',dp:2, unit:'KRW', badge:'FX', mk:'FX', al:['베트남','동','브이엔디','vnd','100동'] },
+
   { id:'eurusd',   ko:'유로/달러',         en:'EUR/USD',            tk:'EURUSD',   cat:'fx', src:'cnbc', key:'EUR=',   dp:4, unit:'P',   badge:'FX', mk:'FX' },
   { id:'usdjpy',   ko:'달러/엔',           en:'USD/JPY',            tk:'USDJPY',   cat:'fx', src:'cnbc', key:'JPY=',   dp:2, unit:'P',   badge:'FX', mk:'FX', al:['달러엔'] },
   { id:'gbpusd',   ko:'파운드/달러',       en:'GBP/USD',            tk:'GBPUSD',   cat:'fx', src:'cnbc', key:'GBP=',   dp:4, unit:'P',   badge:'FX', mk:'FX', al:['파운드'] },
@@ -174,6 +185,8 @@ const YSYM = {
   tsla:'TSLA', tsm:'TSM', avgo:'AVGO', amd:'AMD',
   gold:'GC=F', silver:'SI=F', copper:'HG=F', wti:'CL=F', brent:'BZ=F', ng:'NG=F',
   usdkrw:'KRW=X', jpy100:'JPYKRW=X', eurkrw:'EURKRW=X', cnykrw:'CNYKRW=X',
+  gbpkrw:'GBPKRW=X', audkrw:'AUDKRW=X', cadkrw:'CADKRW=X', chfkrw:'CHFKRW=X',
+  hkdkrw:'HKDKRW=X', sgdkrw:'SGDKRW=X', twdkrw:'TWDKRW=X', thdkrw:'THBKRW=X', vnd100:'VNDKRW=X',
   dxy:'DX-Y.NYB', eurusd:'EURUSD=X', usdjpy:'JPY=X', gbpusd:'GBP=X',
   us10y:'^TNX', us2y:'', us30y:'^TYX', us5y:'^FVX', us3m:'^IRX',
   btc:'BTC-USD', eth:'ETH-USD', xrp:'XRP-USD', sol:'SOL-USD', doge:'DOGE-USD', usdt:'USDT-USD',
@@ -462,7 +475,9 @@ function parseJsonText(text, marker) {
 const CNBC_MAP = {};
 ITEMS.forEach(it => { if (it.src === 'cnbc') CNBC_MAP[it.key] = it.id; });
 /* 화면에 따로 띄우지 않고 계산에만 쓰는 시세 */
-const CNBC_EXTRA = { 'CNY=':'usdcny', '.KS11':'_ks11', '.KQ11':'_kq11', '.KS200':'_ks200' };
+const CNBC_EXTRA = { 'CNY=':'usdcny', '.KS11':'_ks11', '.KQ11':'_kq11', '.KS200':'_ks200',
+  'AUD=':'usdaud', 'CAD=':'usdcad', 'CHF=':'usdchf', 'HKD=':'usdhkd',
+  'SGD=':'usdsgd', 'TWD=':'usdtwd', 'THB=':'usdthb', 'VND=':'usdvnd' };
 Object.entries(CNBC_EXTRA).forEach(([k, id]) => { CNBC_MAP[k] = id; });
 const CNBC_SYMBOLS = Object.keys(CNBC_MAP);
 function cnbcQuoteUrl(symbols) {
@@ -567,7 +582,7 @@ function cnbcNeededSymbols() {
   for (const it of visibleItems()) addItem(it);
   if (sheetOpen && CH.item) addItem(CH.item);
   // 계산·보정에 쓰는 기초 시세(현물 금·은은 둘을 함께 묶어야 응답이 온다, 교차환율)
-  ['XAU=', 'XAG=', 'CNY=', 'KRW=', 'JPY=', 'EUR='].forEach(k => set.add(k));
+  ['XAU=', 'XAG=', 'CNY=', 'KRW=', 'JPY=', 'EUR=', 'GBP=', 'AUD=', 'CAD=', 'CHF=', 'HKD=', 'SGD=', 'TWD=', 'THB=', 'VND='].forEach(k => set.add(k));
   return Array.from(set).filter(k => CNBC_MAP[k]);
 }
 async function loadCnbcFast(syms) {
@@ -1006,10 +1021,12 @@ function downsample(arr, n) {
   return out;
 }
 
-/* ── 파생 환율 ────────────────────────────────────────── */
+/* ── 파생 환율 ──────────────────────────────────────────
+   CNBC 표기 방향(2026-12-16 실측): GBP=·AUD=는 ‘1통화당 달러’(GBP/USD·AUD/USD) → × 원/달러
+   CAD=·CHF=·HKD=·SGD=·TWD=·THB=·VND=는 ‘1달러당 해당 통화’(USD/CAD 등) → 원/달러 ÷ 환율 */
 function deriveFx() {
-  const usdkrw = state.quotes.usdkrw, usdjpy = state.quotes.usdjpy,
-        eurusd = state.quotes.eurusd, usdcny = state.quotes.usdcny;
+  const q = state.quotes;
+  const usdkrw = q.usdkrw;
   const set = (id, p, prev) => {
     if (!(p > 0)) return;
     state.quotes[id] = {
@@ -1018,18 +1035,29 @@ function deriveFx() {
       open: NaN, high: NaN, low: NaN, ts: Date.now(), src:'계산', delayed:false, mst:'24H',
     };
   };
-  if (usdkrw && usdkrw.p > 0 && usdjpy && usdjpy.p > 0) {
-    set('jpy100', (100 * usdkrw.p) / usdjpy.p,
-      (usdkrw.prev > 0 && usdjpy.prev > 0) ? (100 * usdkrw.prev) / usdjpy.prev : NaN);
-  }
-  if (usdkrw && usdkrw.p > 0 && eurusd && eurusd.p > 0) {
-    set('eurkrw', eurusd.p * usdkrw.p,
-      (eurusd.prev > 0 && usdkrw.prev > 0) ? eurusd.prev * usdkrw.prev : NaN);
-  }
-  if (usdkrw && usdkrw.p > 0 && usdcny && usdcny.p > 0) {
-    set('cnykrw', usdkrw.p / usdcny.p,
-      (usdkrw.prev > 0 && usdcny.prev > 0) ? usdkrw.prev / usdcny.prev : NaN);
-  }
+  if (!usdkrw || !(usdkrw.p > 0)) return;
+  const krw = usdkrw.p, krwPrev = usdkrw.prev;
+  /* a·b: a는 ‘1통화당 달러’(GBP·AUD·EUR), b는 ‘1달러당 통화’(JPY·CNY·CAD…) */
+  const mul = (id, base) => {
+    if (!base || !(base.p > 0)) return;
+    set(id, base.p * krw, (base.prev > 0 && krwPrev > 0) ? base.prev * krwPrev : NaN);
+  };
+  const div = (id, base, k = 1) => {
+    if (!base || !(base.p > 0)) return;
+    set(id, (k * krw) / base.p, (base.prev > 0 && krwPrev > 0) ? (k * krwPrev) / base.prev : NaN);
+  };
+  mul('eurkrw', q.eurusd);          // EUR/USD × 원/달러
+  mul('gbpkrw', q.gbpusd);          // GBP/USD × 원/달러
+  mul('audkrw', q.usdaud);          // AUD/USD × 원/달러
+  div('jpy100', q.usdjpy, 100);     // 100 × 원/달러 ÷ (USD/JPY)
+  div('cnykrw', q.usdcny);          // 원/달러 ÷ (USD/CNY)
+  div('cadkrw', q.usdcad);
+  div('chfkrw', q.usdchf);
+  div('hkdkrw', q.usdhkd);
+  div('sgdkrw', q.usdsgd);
+  div('twdkrw', q.usdtwd);
+  div('thdkrw', q.usdthb);
+  div('vnd100', q.usdvnd, 100);     // 100 × 원/달러 ÷ (USD/VND)
 }
 
 /* ── 마지막 시세 캐시 (즉시 그리기) ───────────────────── */
@@ -1543,8 +1571,7 @@ function updateSheet() {
     }
   }
 
-  const rangeEl = $('#dRange');
-  if (rangeEl) {
+  const rangeEl = $('#dRange');  if (rangeEl) {
     const hi = q.high, lo = q.low;
     if (isNum(hi) && isNum(lo) && hi > lo && isNum(q.p)) {
       const p = Math.min(100, Math.max(0, ((q.p - lo) / (hi - lo)) * 100));
@@ -1627,6 +1654,7 @@ function updateSheet() {
     parts.push('시세는 참고용이며 투자 판단의 책임은 본인에게 있어요.');
     note.innerHTML = parts.join(' ');
   }
+  if (land.on) { updateFsHead(); scheduleDraw(); }
 }
 
 function toggleWatch(id) {
@@ -2217,6 +2245,15 @@ const DERIVE_SRC = {
   jpy100: { a: 'KRW=', b: 'JPY=', fn: (a, b) => 100 * a / b },
   eurkrw: { a: 'EUR=', b: 'KRW=', fn: (a, b) => a * b },
   cnykrw: { a: 'KRW=', b: 'CNY=', fn: (a, b) => a / b },
+  gbpkrw: { a: 'GBP=', b: 'KRW=', fn: (a, b) => a * b },
+  audkrw: { a: 'AUD=', b: 'KRW=', fn: (a, b) => a * b },
+  cadkrw: { a: 'KRW=', b: 'CAD=', fn: (a, b) => a / b },
+  chfkrw: { a: 'KRW=', b: 'CHF=', fn: (a, b) => a / b },
+  hkdkrw: { a: 'KRW=', b: 'HKD=', fn: (a, b) => a / b },
+  sgdkrw: { a: 'KRW=', b: 'SGD=', fn: (a, b) => a / b },
+  twdkrw: { a: 'KRW=', b: 'TWD=', fn: (a, b) => a / b },
+  thdkrw: { a: 'KRW=', b: 'THB=', fn: (a, b) => a / b },
+  vnd100: { a: 'KRW=', b: 'VND=', fn: (a, b) => 100 * a / b },
 };
 async function deriveCandles(it, range) {
   const d = DERIVE_SRC[it.key];
@@ -2483,6 +2520,7 @@ function openChartFull(mode) {
   if (card.parentNode !== target) target.appendChild(card);
   land.mode = want;
   document.documentElement.classList.add('land-on');
+  updateFsHead();
   CH.hover = null; CH.pinned = false; CH.pointers.clear(); CH.drag = null; CH.pinch = null;
   const redraw = () => {
     if (!land.on || land.mode !== want) return;
@@ -2525,6 +2563,20 @@ function closeChartFull() {
 }
 function enterLandscape() { openChartFull('land'); }
 function exitLandscape() { closeChartFull(); }
+/* 전체화면 상단 헤더 — 종목명·큰 현재가·등락폭/률·세션 배지 (paint마다 갱신) */
+function updateFsHead() {
+  const it = CH.item;
+  if (!it) return;
+  const q = state.quotes[it.id] || {};
+  const ch = changePair(it, q);
+  const st = marketState(it);
+  const px = isNum(q.p) ? (PRE[it.unit] || '') + fmt(q.p, dpOf(it, q.p)) : '–';
+  const html = `<span class="fs-name">${it.ko}</span>` +
+    `<b class="fs-px ${ch.cls}">${px}</b>` +
+    `<em class="fs-chg ${ch.cls}">${ch.txt || ''}</em>` +
+    `<span class="fs-state ${st.cls}">${st.label}</span>`;
+  for (const sel of ['#fsHeadRot', '#fsHeadPort']) { const el = $(sel); if (el) el.innerHTML = html; }
+}
 function clampView(a, b) {
   const n = CH.candles.length;
   if (!n) return;
@@ -2853,6 +2905,33 @@ function drawChart() {
       roundRect(ctx, g.padL + 2, y - 15, tw, 12, 3); ctx.fill();
       ctx.fillStyle = C.tx3; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
       ctx.fillText(lbl, g.padL + 6, y - 9);
+    }
+  }
+
+  // 현재가 수평 점선 + Y축 현재가 배지 (v4.2.2) — 키움·트레이딩뷰처럼 마지막 가격을 한눈에
+  // 크로스헤어가 떠 있을 땀에는 겹치지 않게 숨기고 기존 태그에 맡긴다
+  if (!(CH.hover && isNum(CH.hover.idx))) {
+    const lq = state.quotes[it.id];
+    let liveP = (lq && isNum(lq.p) && lq.p >= lo && lq.p <= hi) ? { v: lq.p, c: lq.c } : null;
+    if (!liveP) {
+      const lc = cs[vi1];
+      if (lc && isNum(lc.c)) liveP = { v: lc.c, c: isNum(lc.c) && isNum(cs[vi0] && cs[vi0].o) ? lc.c - cs[vi0].o : NaN };
+    }
+    if (liveP) {
+      const y = Math.round(yOf(liveP.v)) + 0.5;
+      const col = liveP.c < 0 ? C.down : C.up;
+      ctx.save();
+      ctx.setLineDash([4, 3]); ctx.strokeStyle = withAlpha(col, 0.8); ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(g.padL, y); ctx.lineTo(g.padL + g.plotW, y); ctx.stroke();
+      ctx.setLineDash([]);
+      const lbl = fmt(liveP.v, dp) + cmk;
+      ctx.font = '800 10px Pretendard, -apple-system, sans-serif';
+      const tw3 = ctx.measureText(lbl).width + 10;
+      ctx.fillStyle = col;
+      roundRect(ctx, g.padL + g.plotW + 3, y - 8.5, Math.max(tw3, g.padR - 4), 17, 4); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillText(lbl, g.padL + g.plotW + 8, y);
+      ctx.restore();
     }
   }
 

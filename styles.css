@@ -530,6 +530,23 @@ main{ padding-bottom:calc(var(--nav-h) + 26px + env(safe-area-inset-bottom)); }
 .land-rot .chart, .land-port .chart{ flex:1 1 auto; height:auto !important; min-height:120px; }
 .land-rot .chart-legend, .land-rot .chart-indlegend,
 .land-port .chart-legend, .land-port .chart-indlegend{ flex:0 0 auto; }
+/* 전체화면 상단 현재가 헤더 (v4.2.2) — 종목명·큰 현재가·등락폭/률·세션 배지 */
+.fs-head{
+  flex:0 0 auto; display:flex; align-items:baseline; flex-wrap:wrap; gap:2px 8px;
+  padding:8px 52px 0 14px; min-height:34px;
+}
+.fs-head .fs-name{ font-size:13px; font-weight:800; letter-spacing:-.3px; color:var(--tx); }
+.fs-head .fs-px{ font-size:25px; font-weight:800; letter-spacing:-1px; line-height:1.05; font-variant-numeric:tabular-nums; }
+.fs-head .fs-chg{ font-style:normal; font-size:12px; font-weight:800; font-variant-numeric:tabular-nums; letter-spacing:-.2px; }
+.fs-head .fs-state{
+  align-self:center; padding:1px 6px; border-radius:6px; font-size:10px; font-weight:800;
+  color:var(--tx-2); background:var(--card); border:1px solid var(--line);
+}
+.fs-head .fs-state.nxt{ color:#c4b5fd; border-color:rgba(139,92,246,.45); background:rgba(139,92,246,.16); }
+:root[data-theme="light"] .fs-head .fs-state.nxt{ color:#6d28d9; border-color:rgba(124,58,237,.3); background:rgba(124,58,237,.08); }
+.fs-head .fs-px.up, .fs-head .fs-chg.up{ color:var(--up); }
+.fs-head .fs-px.down, .fs-head .fs-chg.down{ color:var(--down); }
+.fs-head .fs-px.flat, .fs-head .fs-chg.flat{ color:var(--tx); }
 .land-close{
   position:absolute; top:7px; right:10px; z-index:5;
   width:34px; height:34px; border-radius:11px; display:grid; place-items:center;
