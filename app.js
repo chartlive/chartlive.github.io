@@ -14,7 +14,7 @@ window.addEventListener('unhandledrejection', (e) => { try { window.__errs.push(
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v3.0.3';
+const VERSION = 'v3.0.4';
 
 /* ── 카테고리 ─────────────────────────────────────────── */
 const CATS = [
@@ -832,7 +832,7 @@ function rowHtml(it) {
 function pricePlainHTML(it, q) {
   if (!q || !isNum(q.p)) return '–';
   const pre = PRE[it.unit] || '', suf = SUF[it.unit] || '';
-  return `${pre}${fmt(q.p, it.dp)}<em style="font-size:.7em;font-weight:700;opacity:.6;margin-left:1px">${suf}</em>`;
+  return `${pre}${fmt(q.p, it.dp)}${suf ? `<em class="sfx">${suf}</em>` : ''}`;
 }
 
 function paint() {
@@ -861,6 +861,7 @@ function paint() {
   if (sheetOpen) updateSheet();
 }
 
+let sparkSeq = 0;
 function sparkSvg(vals, cls, w = 62, h = 28) {
   if (!vals || vals.length < 2) return '';
   const rawMin = Math.min(...vals), rawMax = Math.max(...vals);
@@ -874,8 +875,13 @@ function sparkSvg(vals, cls, w = 62, h = 28) {
     d += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1);
   }
   const col = cls === 'up' ? 'var(--up)' : cls === 'down' ? 'var(--down)' : 'var(--flat)';
+  const gid = 'sg' + (++sparkSeq);
   return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">
-    <path d="${d} L ${w} ${h} L 0 ${h} Z" fill="${col}" opacity=".085"/>
+    <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" style="stop-color:${col};stop-opacity:.22"/>
+      <stop offset="1" style="stop-color:${col};stop-opacity:0"/>
+    </linearGradient></defs>
+    <path d="${d} L ${w} ${h} L 0 ${h} Z" fill="url(#${gid})"/>
     <path d="${d}" fill="none" stroke="${col}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
   </svg>`;
 }
@@ -1410,12 +1416,11 @@ function renderSearch() {
       const q2 = state.quotes['kx:' + r.code];
       const mkLabel = r.mk === 'KS' ? '코스피' : r.mk === 'KQ' ? '코스닥' : 'ETF';
       const ch = q2 && isNum(q2.pc) ? dirOf(q2.pc) : 'flat';
-      return `<button class="row" data-krx="${r.code}" data-name="${r.name}" type="button">
+      return `<button class="row plain" data-krx="${r.code}" data-name="${r.name}" type="button">
         <div class="r-main">
           <div class="r-name"><span>${r.name}</span></div>
           <div class="r-meta"><span class="badge kr">${mkLabel}</span><span class="r-tk">${r.code}</span></div>
         </div>
-        <div class="r-spark"></div>
         <div class="r-price">
           <span class="px ${ch}">${q2 && isNum(q2.p) ? fmt(q2.p, 0) + '원' : '<span style="color:var(--tx-3);font-size:12px;font-weight:600">조회</span>'}</span>
           <span class="chg ${ch}">${q2 && isNum(q2.pc) ? (q2.pc > 0 ? '▲ ' : q2.pc < 0 ? '▼ ' : '') + Math.abs(q2.pc).toFixed(2) + '%' : ''}</span>
@@ -1454,24 +1459,22 @@ function searchRowCatalog(it) {
   const ch = changePair(it, q);
   const badge = it.badge || 'ETC';
   const badgeCls = { KRX:'kr', US:'us', FUT:'fut', COIN:'coin', BOND:'bond', CMD:'cmd', FX:'kr' }[badge] || '';
-  return `<button class="row" data-id="${it.id}" type="button">
+  return `<button class="row plain" data-id="${it.id}" type="button">
     <div class="r-main">
       <div class="r-name"><span>${it.ko}</span></div>
       <div class="r-meta"><span class="badge ${badgeCls}">${badge}</span><span class="r-tk">${it.tk}</span></div>
     </div>
-    <div class="r-spark"></div>
     <div class="r-price"><span class="px ${ch.cls}">${pricePlainHTML(it, q)}</span><span class="chg ${ch.cls}">${isNum(q?.pc) ? (q.pc > 0 ? '▲ ' : q.pc < 0 ? '▼ ' : '') + Math.abs(q.pc).toFixed(2) + '%' : ''}</span></div>
   </button>`;
 }
 function remoteRow(x) {
   const typeLabel = { EQUITY:'주식', ETF:'ETF', INDEX:'지수', CRYPTOCURRENCY:'코인', FUTURE:'선물', CURRENCY:'환율' }[x.quoteType] || '';
   const nm = x.longname || x.shortname || x.symbol;
-  return `<button class="row" data-sym="${x.symbol}" data-name="${(x.shortname || nm).replace(/"/g,'')}" data-exch="${x.exchDisp || ''}" data-type="${x.quoteType || ''}" type="button">
+  return `<button class="row plain" data-sym="${x.symbol}" data-name="${(x.shortname || nm).replace(/"/g,'')}" data-exch="${x.exchDisp || ''}" data-type="${x.quoteType || ''}" type="button">
     <div class="r-main">
       <div class="r-name"><span>${nm}</span></div>
       <div class="r-meta"><span class="badge us">${typeLabel}</span><span class="r-tk">${x.symbol}</span><span>${x.exchDisp || ''}</span></div>
     </div>
-    <div class="r-spark"></div>
     <div class="r-price"><span class="px" style="font-size:13px;color:var(--tx-2)">${x.symbol}</span></div>
   </button>`;
 }
@@ -1720,6 +1723,8 @@ function setNav(nav) {
   $('#view-market').hidden = !isMarket;
   $('#view-search').hidden = nav !== 'search';
   $('#view-tools').hidden = nav !== 'tools';
+  const hdr = $('#hdr');
+  if (hdr) hdr.classList.toggle('no-tabs', !isMarket);
   $$('#tabbar button').forEach(b => b.classList.toggle('on', b.dataset.nav === nav));
   if (nav === 'market') {
     if (state.tab === 'watch') { state.tab = 'idx'; buildTabs(); renderList(); }
@@ -1732,7 +1737,8 @@ function setNav(nav) {
   } else if (nav === 'tools') {
     $('#watchCount') && ($('#watchCount').textContent = state.watch.length);
   }
-  window.scrollTo({ top: 0, behavior: 'instant' in window ? 'auto' : 'auto' });
+  headerHeight();
+  window.scrollTo(0, 0);
 }
 
 /* ── 초기화 ───────────────────────────────────────────── */
@@ -1742,6 +1748,12 @@ function headerHeight() {
   const h = $('#hdr');
   if (!h) return;
   document.documentElement.style.setProperty('--hdr-h', h.offsetHeight + 'px');
+}
+if (typeof ResizeObserver !== 'undefined') {
+  document.addEventListener('DOMContentLoaded', () => {
+    const h = $('#hdr');
+    if (h) new ResizeObserver(() => headerHeight()).observe(h);
+  });
 }
 
 function bind() {
