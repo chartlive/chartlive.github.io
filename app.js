@@ -2331,6 +2331,8 @@ function scheduleDraw() {
   if (CH.raf) return;
   CH.raf = requestAnimationFrame(() => { CH.raf = 0; drawChart(); });
 }
+function monthKeyKst(t) { const p = tzParts(t, 'Asia/Seoul'); return `${p.y}.${String(p.m).padStart(2, '0')}`; }
+function yearKeyKst(t) { return String(tzParts(t, 'Asia/Seoul').y); }
 function fmtXTime(t, range) {
   const k = tfMeta(range).kind;
   if (k === 'min') {
@@ -2338,8 +2340,8 @@ function fmtXTime(t, range) {
     return (d.getHours() === 0 && d.getMinutes() === 0) ? md(t) : hm(t);
   }
   if (k === 'day' || k === 'week') return md(t);
-  if (k === 'month') return `${String(new Date(t).getFullYear()).slice(2)}.${String(new Date(t).getMonth() + 1).padStart(2, '0')}`;
-  return `${new Date(t).getFullYear()}`;
+  if (k === 'month') return monthKeyKst(t).slice(2);
+  return yearKeyKst(t);
 }
 function drawChart() {
   const wrap = $('#chartWrap'); const cv = $('#chartCanvas');
@@ -2631,8 +2633,8 @@ function whenLabel(t, range) {
   const k = tfMeta(range).kind;
   if (k === 'min') return mdhm(t);
   if (k === 'day' || k === 'week') return `${new Date(t).getFullYear()}.${md(t)}`;
-  if (k === 'month') return `${new Date(t).getFullYear()}.${String(new Date(t).getMonth() + 1).padStart(2, '0')}`;
-  return `${new Date(t).getFullYear()}년`;
+  if (k === 'month') return monthKeyKst(t);
+  return `${yearKeyKst(t)}년`;
 }
 function updateChartLegend() {
   const el = $('#chartLegend'); if (!el) return;
@@ -2688,7 +2690,7 @@ function syncChartFooter() {
   if (rl && CH.candles.length) {
     const a = CH.candles[0].t, b = CH.candles[CH.candles.length - 1].t;
     const k = tfMeta(CH.range).kind;
-    rl.textContent = k === 'min' ? `${mdhm(a)} ~ ${mdhm(b)}` : k === 'year' ? `${new Date(a).getFullYear()} ~ ${new Date(b).getFullYear()}` : `${md(a)} ~ ${md(b)}`;
+    rl.textContent = k === 'min' ? `${mdhm(a)} ~ ${mdhm(b)}` : k === 'year' ? `${yearKeyKst(a)} ~ ${yearKeyKst(b)}` : k === 'month' ? `${monthKeyKst(a)} ~ ${monthKeyKst(b)}` : `${md(a)} ~ ${md(b)}`;
   }
 }
 function updateChartTypeUI() {
