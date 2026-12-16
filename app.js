@@ -14,7 +14,7 @@ window.addEventListener('unhandledrejection', (e) => { try { window.__errs.push(
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v3.0.2';
+const VERSION = 'v3.0.3';
 
 /* ── 카테고리 ─────────────────────────────────────────── */
 const CATS = [
