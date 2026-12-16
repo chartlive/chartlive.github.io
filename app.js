@@ -3499,8 +3499,6 @@ function renderPortfolio() {
       <button class="pf-del" data-del="${p.id}" type="button" aria-label="삭제">✕</button>
     </div>`;
   }).join('');
-  const addList = $('#pfResults');
-  if (addList && !addList.hidden) renderPfPicker();
 }
 function pfPickerCandidates(q) {
   const q0 = String(q || '').trim();
