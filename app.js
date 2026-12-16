@@ -14,7 +14,7 @@ window.addEventListener('unhandledrejection', (e) => { try { window.__errs.push(
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v3.0.5';
+const VERSION = 'v3.0.6';
 
 /* ── 카테고리 ─────────────────────────────────────────── */
 const CATS = [
@@ -140,7 +140,7 @@ const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (_) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
 };
-const KEY = { set: 'ml.settings.3', watch: 'ml.watch.3', custom: 'ml.custom.3', recent: 'ml.recent.3' };
+const KEY = { set: 'ml.settings.3', watch: 'ml.watch.3', custom: 'ml.custom.3', recent: 'ml.recent.3', cache: 'ml.cache.3' };
 
 /* ── 상태 ─────────────────────────────────────────────── */
 const state = {
@@ -155,6 +155,8 @@ const state = {
   nav: 'market',
   lastOk: null,
   online: true,
+  cachedAt: 0,
+  lastChartErr: '',
   krx: null,
   jinaDown: 0,
   sparkAt: {},
@@ -678,6 +680,25 @@ function deriveFx() {
   }
 }
 
+/* ── 마지막 시세 캐시 (즉시 그리기) ───────────────────── */
+let __cacheAt = 0;
+function saveCache() {
+  const now = Date.now();
+  if (now - __cacheAt < 8000) return;
+  __cacheAt = now;
+  try { LS.set(KEY.cache, { t: now, quotes: state.quotes, usd: state.usd, sparks: state.sparks, sparkAt: state.sparkAt }); } catch (_) {}
+}
+function loadCache() {
+  const c = LS.get(KEY.cache, null);
+  if (!c || !c.t || Date.now() - c.t > 30 * 60 * 1000) return;
+  state.quotes = c.quotes || {};
+  state.usd = c.usd || {};
+  state.sparks = c.sparks || {};
+  state.sparkAt = c.sparkAt || {};
+  state.cachedAt = c.t;
+  sparkFetched.at = c.t;
+}
+
 /* ── 스케줄러 ─────────────────────────────────────────── */
 const SRC = {
   cnbc:    { last:0, min:0,     lock:false, fails:0, next:0 },
@@ -728,6 +749,7 @@ async function tick(force) {
   list.filter(it => it.src === 'nstk' || it.src === 'nidx').slice(0, 14).forEach(it => queueKrSpark(it));
 
   paint();
+  saveCache();
 }
 
 /* ── 렌더: 탭 ─────────────────────────────────────────── */
@@ -1200,7 +1222,7 @@ async function loadChart(it, range) {
   const wrap = $('#chartWrap');
   if (wrap) wrap.innerHTML = `<div class="chart-empty"><span class="spinner" style="display:inline-block"></span> 차트 불러오는 중…</div>`;
   let data = null, err = null;
-  try { data = await chartData(it, range); } catch (e) { err = e; }
+  try { data = await chartData(it, range); } catch (e) { err = e; state.lastChartErr = (e && e.message) || String(e); }
   if (!sheetOpen || CH.item?.id !== it.id || CH.range !== range) return;
   CH.busy = false;
   if (!data || !data.pts || data.pts.length < 2) {
@@ -1840,6 +1862,7 @@ function startClock() {
 
 function init() {
   applySettings();
+  loadCache();
   buildTabs();
   bind();
   bindSettings();
