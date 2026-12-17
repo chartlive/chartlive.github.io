@@ -118,6 +118,8 @@
     aiHelp3: ['급등주 · 거래대금 순위', 'Top gainers · turnover ranking', '涨幅榜·成交额榜', '値上がり・売買代金ランキング'],
     aiHelp4: ['일정 · 한강 · 뉴스 속보', 'Calendar · Han river · news', '日程·汉江·新闻快讯', '日程・漢江・ニュース速報'],
     aiFut: ['코스피200 선물', 'KOSPI 200 futures', '韩综指200期货', 'コスピ200先物'],
+    aiCoinsT: ['🪙 주요 코인', '🪙 Top coins', '🪙 主要币种', '🪙 主要コイン'],
+    aiCoinsSay: ['업비트 원화 시세예요. 김치프리미엄은 "김프"라고 물어보세요.', 'Upbit KRW prices. Ask "kimchi premium" for the Korea premium.', 'Upbit 韩元报价。想问泡菜溢价请问“泡菜溢价”。', 'Upbit ウォン相場です。キムチプレミアムは「キムチプレミアム」と聞いてください。'],
     qPrice: ['현재가', 'Last', '现价', '現在値'],
     qRsi: ['RSI(14)', 'RSI(14)', 'RSI(14)', 'RSI(14)'],
     qMa20: ['20일선', '20-day MA', '20日均线', '20日線'],
@@ -1226,16 +1228,40 @@
       code: '',
     };
   }
+  const COIN_LIST = [
+    ['btc', ['비트코인', 'Bitcoin', '比特币', 'ビットコイン']],
+    ['eth', ['이더리움', 'Ethereum', '以太坊', 'イーサリアム']],
+    ['xrp', ['리플', 'XRP', '瑞波币', 'リップル']],
+    ['sol', ['솔라나', 'Solana', '索拉纳', 'ソラナ']],
+    ['doge', ['도지코인', 'Dogecoin', '狗狗币', 'ドージコイン']],
+  ];
+  async function answerCoins() {
+    const rows = await Promise.all(COIN_LIST.map(async ([id, names]) => {
+      let q = ctxQ(id);
+      if (!q) { try { q = await upbitTicker('KRW-' + id.toUpperCase()); } catch (_) { q = null; } }
+      return { id, name: names[LI()] || names[0], q };
+    }));
+    const use = rows.filter((r) => r.q && isNum(r.q.p));
+    if (!use.length) throw new Error('코인 시세 없음');
+    return {
+      html: `<div class="w480-a-top"><b>${esc(T('aiCoinsT'))}</b><em>${esc(kstHM())}</em></div>
+        <div class="w480-rows">${use.map((r) => `<div class="w480-row"><span>${esc(r.name)}</span><b>${money(r.q.p, r.q.p >= 1000 ? 0 : 2)}</b><em class="${dirOf(r.q.pc)}">${esc(fmtPct(r.q.pc))}</em></div>`).join('')}</div>
+        <p class="w480-a-say">${esc(T('aiCoinsSay'))}</p>`,
+      foot: '업비트 · KRW',
+      code: '',
+    };
+  }
   async function answerAsk(q) {
     const s = String(q || '').trim();
     if (!s) return null;
     if (/(도움말|뭐\s*물어|무엇을\s*물어|뭘\s*물어|help|帮助|ヘルプ|使い方)/i.test(s)) return answerHelp();
     if (/(한강|수온|물\s*온도|water\s*temp|hangang|汉江|漢江)/i.test(s)) return answerHangang();
     if (/(김프|김치|프리미엄|premium|kimchi|泡菜|プレミアム)/i.test(s)) return answerKimchi();
+    if (/(crypto|加密货币|コイン|알트코인|altcoin|(^|\s)코인|\bcoins?\b)/i.test(s)) return answerCoins();
     if (/(거래대금|turnover|成交额|売買代金|trading\s*value)/i.test(s)) return answerRanking('value');
     if (/(급등|상한가|랭킹|top\s*\d|gainers?|涨幅|値上がり|上昇率)/i.test(s)) return answerRanking('up');
     if (/(미증시|미국\s*증시|미장|us\s*market|美股|米国株|다우|dow\s*jones)/i.test(s)) return answerUS();
-    if (/(환율|엔화|엔\s|유로|위안|파운드|exchange|\bfx\b|usdkrw|jpy|eur|汇率|為替|ドル|円)/i.test(s)) return answerFx(s);
+    if (/(환율|달러|dollar|엔화|엔\s|유로|위안|파운드|exchange|\bfx\b|usdkrw|jpy|eur|汇率|為替|ドル|円)/i.test(s)) return answerFx(s);
     if (/(d램|dram|낸드|nand|반도체|현물가|semiconductor|内存|メモリ)/i.test(s)) return answerDram(s);
     if (/(수급|외국인|기관|매매동향|flows?|investor|供需|需給|선물|futures?|期货|先物)/i.test(s)) return answerFlow(s);
     if (/(일정|캘린더|경제지표|발표|calendar|events?|日程|日历)/i.test(s)) return answerCalendar();
