@@ -720,12 +720,18 @@ function krxCloseOf(it) {
   return m && isNum(m.p) && m.p > 0 ? m.p : NaN;
 }
 
-/* 등락 부호: compareToPreviousPrice.code 1 하락 · 2 상승 · 3 보합 */
+/* 등락 부호: 네이버 compareToPreviousPrice 공식 규격
+   1 UPPER_LIMIT(상한가) = + · 2 RISING(상승) = + · 3 STEADY(보합) = 0 · 4 LOWER_LIMIT(하한가) = - · 5 FALLING(하락) = -
+   (예전엔 1 을 하락으로 잘못 처리해 상한가 종목의 등락률·전일종가가 부호 반대로 뒤집혔다) */
 function signedBy(cmp, raw) {
   const v = num(raw);
   if (!isNum(v)) return NaN;
-  const code = cmp && cmp.code;
-  return code === '1' ? -Math.abs(v) : code === '2' ? Math.abs(v) : v;
+  const code = String((cmp && cmp.code) || '');
+  const name = String((cmp && cmp.name) || '').toUpperCase();
+  if (code === '4' || code === '5' || name === 'LOWER_LIMIT' || name === 'FALLING') return -Math.abs(v);
+  if (code === '1' || code === '2' || name === 'UPPER_LIMIT' || name === 'RISING') return Math.abs(v);
+  if (code === '3' || name === 'STEADY') return 0;
+  return v;
 }
 /* 넥스트레이드(NXT) 프리·애프터마켓 — 네이버가 내려주는 overMarketPriceInfo */
 function nxtParse(d) {
