@@ -185,8 +185,9 @@ async function priceOf(env, key, attempts = 3) {
   const cands = monthCands(now.getUTCFullYear(), now.getUTCMonth() + 1, prod, attempts)
     .filter((c) => now < secondThursday(c.y, c.m));
   const isNight = nightNow();
-  /* 야간장에는 야간선물(CM)만 본다 — 주간 종가(784.75)와 섞이면 3초마다 값이 널뛴다 */
-  const order = isNight ? ['CM'] : [prod.mkt === 'CF' ? 'CF' : 'F'];
+  /* 야간장: 지수선물은 야간선물(CM)만 — 주간 종가(784.75)와 섞이면 3초마다 값이 널뛴다.
+     금리·통화선물은 야간 체결이 없어 주간 마지막 체결가(CF)를 그대로 보여준다(값이 변하지 않아 널뛰지 않는다). */
+  const order = isNight ? (prod.mkt === 'CF' ? ['CF', 'CM'] : ['CM']) : [prod.mkt === 'CF' ? 'CF' : 'F'];
   let last = null;
   for (const c of cands) {
     const code = fcode(prod, c.y, c.m);
