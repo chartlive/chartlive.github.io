@@ -543,8 +543,14 @@ async def main():
         check("오버레이(모달)에서 뒤로가기 → 모달만 닫힘 · 앱 유지 · 가드 재장착",
               b4["alive"] and not b4["modal"] and (b4["state"] or {}).get("ml") == 1, b4)
 
-        await wait_until(pg2, "() => document.querySelectorAll('#v480HomeBottomSlot .w480-rank .w480-rk').length >= 5", 25000)
-        await tap(pg2, "#v480HomeBottomSlot .w480-rank .w480-rk", "랭킹 1위")
+        got_rank = await wait_until(pg2, "() => document.querySelectorAll('#v480HomeBottomSlot .w480-rank .w480-rk').length >= 5", 25000)
+        if got_rank:
+            await tap(pg2, "#v480HomeBottomSlot .w480-rank .w480-rk", "랭킹 1위")
+        else:
+            # v4.8.2 · 장 시작 전(프리마켓)에는 급등 랭킹이 비어 온다 — 시장 목록 첫 행으로 시트를 연다
+            await pg2.evaluate("() => { setNav('market'); state.tab='idx'; buildTabs(); try{renderList();}catch(e){} }")
+            await pg2.wait_for_timeout(900)
+            await tap(pg2, "#list .row", "시장 첫 행")
         await wait_until(pg2, "() => !document.querySelector('#sheet').hidden", 12000)
         await pg2.wait_for_timeout(500)
         await pg2.go_back()

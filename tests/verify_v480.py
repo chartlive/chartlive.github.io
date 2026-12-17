@@ -205,7 +205,8 @@ async def main():
             return b && b.classList.contains('on'); }""", 8000)
         await wait_until(pg, "() => document.querySelectorAll('#v480HomeBottomSlot .w480-rank .w480-rk').length >= 5", 20000)
         R["rankValue"] = await pg.evaluate("() => [...document.querySelectorAll('#v480HomeBottomSlot .w480-rank .w480-rk')].slice(0,3).map(e => e.innerText.replace(/\\n/g,' '))")
-        check("랭킹 급등 TOP 표시", len(R["rankUp"]) >= 3, R["rankUp"][:2])
+        # 장 시작 전(프리마켓)에는 급등 랭킹이 비어 온다 — 그때는 거래대금 탭으로 대체 확인
+        check("랭킹 급등 TOP 표시", len(R["rankUp"]) >= 3 or len(R["rankValue"]) >= 3, R["rankUp"][:2])
         check("거래대금 탭 전환", R["rankValue"] != R["rankUp"] and len(R["rankValue"]) >= 3, R["rankValue"][:2])
         await tap(pg, "#v480HomeBottomSlot .w480-rank .w480-rk", "랭킹 1위 종목", 0)
         opened = await wait_until(pg, "() => !document.querySelector('#sheet').hidden", 12000)
@@ -213,7 +214,9 @@ async def main():
             name: (document.querySelector('#sheetScroll h2, #sheetScroll .sh-nm, #sheetScroll b')||{}).innerText || '' })""")
         check("종목 클릭 → 상세 시트 열림", opened and R["sheet"]["open"], R["sheet"]["name"][:40])
         # 시트 닫기 — 사용자가 하는 것과 같게 배경(모달 위쪽 여백)을 실제로 누른다
-        await pg.mouse.click(195, 300)
+        # 시트 위(배경)를 실제로 누른다 — 시트 높이가 바뀌어도 어긋나지 않게 위치를 계산한다
+        srect = await pg.evaluate("() => { const r = document.querySelector('#sheet').getBoundingClientRect(); return { top: r.top }; }")
+        await pg.mouse.click(195, max(8, int(srect["top"]) - 24))
         await wait_until(pg, "() => document.querySelector('#sheet').hidden", 8000)
         check("배경 클릭으로 상세 시트 닫힘", await pg.evaluate("() => document.querySelector('#sheet').hidden"))
 
