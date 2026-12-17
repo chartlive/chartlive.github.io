@@ -165,8 +165,8 @@ async def main():
           alertBtn: (() => { const e = document.querySelector('#alertBtn'); return !!e && !e.hidden; })(),
           sw: null
         })""")
-        check("앱 버전 v4.8.0", R["version"]["app"] == "v4.8.0", R["version"]["app"])
-        check("위젯 모듈 로드(4.8.0)", R["version"]["module"] == "4.8.0", R["version"]["module"])
+        check("앱 버전 v4.8.1", R["version"]["app"] == "v4.8.1", R["version"]["app"])
+        check("위젯 모듈 로드(4.8.1)", R["version"]["module"] == "4.8.1", R["version"]["module"])
         check("홈 위젯 슬롯 마운트(상단 1 · 하단 3)", R["version"]["slots"]["top"] >= 1 and R["version"]["slots"]["bottom"] >= 3,
               R["version"]["slots"])
         check("헤더 🔔 알림 버튼 노출", R["version"]["alertBtn"])
@@ -174,7 +174,7 @@ async def main():
         # ── 1) 홈 · AI 증시 비서 추천칩 ─────────────────────────────
         chips = await pg.evaluate("() => [...document.querySelectorAll('#v480HomeTopSlot .w480-chips .w480-chip')].map(e => e.innerText.trim())")
         R["aiChips"] = chips
-        check("AI 추천칩 4개", len(chips) == 4, chips)
+        check("AI 추천칩 12개(v4.8.1 확장)", len(chips) == 12, chips)
         await tap(pg, "#v480HomeTopSlot .w480-chips .w480-chip", "AI 추천칩", 0)
         await wait_until(pg, """() => { const b = [...document.querySelectorAll('#v480HomeTopSlot .w480-log .w480-bub.ai')];
             return b.length && !b[b.length-1].classList.contains('on') && b[b.length-1].innerText.trim().length > 25; }""", 20000)
@@ -281,9 +281,9 @@ async def main():
         check("🔔 클릭 → 알림 설정 열림", opened and R["alSet"] and R["alSet"]["sw"] == 5, R["alSet"]["rows"] if R["alSet"] else None)
         await pg.screenshot(path=shot("2-alert-settings"))
         await tap(pg, ".w480-alset [data-test=\"sidecar\"]", "사이드카 테스트")
-        tgot = await wait_until(pg, """() => [...document.querySelectorAll('.w480-toasts .w480-toast')]
+        tgot = await wait_until(pg, """() => [...document.querySelectorAll('.w480-toasts .w480-toast, #toast.on')]
             .some(t => /사이드카|한강|매도/.test(t.innerText));""", 12000)
-        R["alertToast"] = await pg.evaluate("""() => [...document.querySelectorAll('.w480-toasts .w480-toast')]
+        R["alertToast"] = await pg.evaluate("""() => [...document.querySelectorAll('.w480-toasts .w480-toast, #toast.on')]
             .map(t => t.innerText.replace(/\\n/g,' | ')).join(' || ').slice(0,240)""")
         check("사이드카 테스트 알림 표시", tgot and ("사이드카" in R["alertToast"] or "한강" in R["alertToast"] or "매도" in R["alertToast"]), R["alertToast"])
         await pg.screenshot(path=shot("2b-alert-test"))

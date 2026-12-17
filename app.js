@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.8.0';
+const VERSION = 'v4.8.1';
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');
@@ -6843,7 +6843,9 @@ function trPalette() {
   return {
     light, C: TRC_COL[light ? 'light' : 'dark'],
     tx3: light ? '#8b95a7' : '#66717f', line: light ? '#e6eaf1' : '#1f2937',
-    band: light ? 'rgba(15,23,42,.035)' : 'rgba(255,255,255,.035)',
+    /* v4.8.1 · 날짜 칸 구분 — 교차 배경띠를 또렷하게, 경계선은 충분한 대비 */
+    band: light ? 'rgba(15,23,42,.05)' : 'rgba(148,163,184,.09)',
+    sep: light ? 'rgba(15,23,42,.20)' : 'rgba(148,163,184,.36)',
     panel: light ? '#f4f7fb' : '#0d141e',
   };
 }
@@ -6981,48 +6983,88 @@ function trDrawIntraday(cv, pts, phase, sel) {
     });
   }
 }
-/* ── 기간별 막대 — 날짜 그룹마다 옅은 배경띠 + 3색 막대 ── */
+/* v4.8.1 · X축 날짜 라벨 — 12칸 이하면 모든 칸에 빠짐없이.
+   같은 달이면 일(05·08)만, 첫 칸·월이 바뀌는 칸은 월/일(12/04)로 짧게 적어 390px에서도 겹치지 않게. */
+function trAxisLabels(list, mode) {
+  return list.map((r, i) => {
+    const s = String(r.label || '');
+    if (mode === 'month') return s;                 // '25.12' 그대로
+    const m = /^(\d{2})\.(\d{2})$/.exec(s);
+    if (!m) return s;                               // '오늘' 등
+    if (i === 0) return `${m[1]}/${m[2]}`;
+    const pm = /^(\d{2})\.(\d{2})$/.exec(String((list[i - 1] || {}).label || ''));
+    return (pm && pm[1] === m[1]) ? m[2] : `${m[1]}/${m[2]}`;
+  });
+}
+/* 라벨 글자 크기 — 칸 폭에 맞춰 절대 겹치지 않게 줄인다 */
+function trFitFont(ctx, labels, maxW) {
+  let px = 8.5;
+  trFont(ctx, px, 700);
+  const widest = Math.max(1, ...labels.map((s) => ctx.measureText(String(s)).width));
+  if (widest > maxW) { px = Math.max(6.5, Math.round(px * maxW / widest * 10) / 10); trFont(ctx, px, 700); }
+  return px;
+}
+/* ── 기간별 막대 — 날짜 칸마다 교차 배경띠 + 선명한 경계선 + 3색 막대 ──
+   v4.8.1 · 칸 경계를 확실히, 막대 그룹은 칸의 65~70% 이하(좌우 여백), X축은 12칸 이하면 전부 라벨. */
 function trDrawBars(cv, groups, cssH = 128, sel) {
   const g = trCv(cv, cssH); if (!g) return;
   const { ctx, cssW, cssH: H } = g, P = trPalette();
-  const padL = 3, padR = 3, top = 8, bottom = 17;
+  const padL = 4, padR = 4, top = 8, bottom = 18;
   const plotW = cssW - padL - padR, plotH = H - top - bottom;
   const zero = top + plotH / 2;
   const list = groups || [];
   if (!list.length) { trFont(ctx, 10, 700); ctx.fillStyle = P.tx3; ctx.textAlign = 'center'; ctx.fillText(homeT('표시할 데이터가 없어요'), cssW / 2, zero); cv.__trSlots = []; return; }
   const max = Math.max(1, ...list.flatMap((r) => [r.p, r.f, r.o]).filter(isNum).map(Math.abs));
   const slot = plotW / list.length;
-  /* 날짜 그룹 구분 — 짝수 칸 옅은 띠, 경계 세로선 */
+  /* ① 날짜 칸 — 짝수 칸 또렷한 배경띠 + 칸마다 선명한 세로 경계선 */
   list.forEach((_, i) => {
-    if (i % 2 === 0) { ctx.fillStyle = P.band; ctx.fillRect(padL + slot * i, top - 2, slot, plotH + 4); }
-    if (i) { ctx.strokeStyle = P.line; ctx.globalAlpha = 0.55; ctx.beginPath(); ctx.moveTo(Math.round(padL + slot * i) + 0.5, top - 2); ctx.lineTo(Math.round(padL + slot * i) + 0.5, top + plotH + 2); ctx.stroke(); ctx.globalAlpha = 1; }
+    const x0 = padL + slot * i;
+    if (i % 2 === 0) { ctx.fillStyle = P.band; ctx.fillRect(x0, top - 2, slot, plotH + 4); }
+    if (i) {
+      ctx.strokeStyle = P.sep; ctx.globalAlpha = 1; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(Math.round(x0) + 0.5, top - 2); ctx.lineTo(Math.round(x0) + 0.5, top + plotH + 2); ctx.stroke();
+    }
   });
-  ctx.strokeStyle = P.tx3; ctx.globalAlpha = 0.55; ctx.beginPath(); ctx.moveTo(padL, Math.round(zero) + 0.5); ctx.lineTo(padL + plotW, Math.round(zero) + 0.5); ctx.stroke(); ctx.globalAlpha = 1;
-  const bw = Math.max(3, Math.min(16, slot * 0.3));
-  const gap = Math.max(1, bw * 0.26);
+  /* 좌우 끝 테두리 */
+  ctx.strokeStyle = P.sep; ctx.globalAlpha = 0.55; ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(padL + 0.5, top - 2); ctx.lineTo(padL + 0.5, top + plotH + 2);
+  ctx.moveTo(Math.round(padL + plotW) - 0.5, top - 2); ctx.lineTo(Math.round(padL + plotW) - 0.5, top + plotH + 2);
+  ctx.stroke(); ctx.globalAlpha = 1;
+  /* ② 0선 */
+  ctx.strokeStyle = P.tx3; ctx.globalAlpha = 0.6; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(padL, Math.round(zero) + 0.5); ctx.lineTo(padL + plotW, Math.round(zero) + 0.5); ctx.stroke(); ctx.globalAlpha = 1;
+  /* ③ 막대 — 그룹 전체 폭이 칸의 68% 이하(이웃 칸 막대와 붙지 않게 좌우 여백) */
+  const groupW = Math.min(slot * 0.68, 54);
+  const gap = Math.max(1, groupW * 0.08);
+  const bw = Math.max(2.2, (groupW - gap * 2) / 3);
   const hi = sel && isNum(sel.i) ? sel.i : -1;
   list.forEach((r, i) => {
     const cx = padL + slot * (i + 0.5);
+    const gx = cx - (bw * 3 + gap * 2) / 2;
     [['p', P.C.p], ['f', P.C.f], ['o', P.C.o]].forEach(([k, col], si) => {
       const v = r[k];
       if (!isNum(v) || v === 0) return;
       const h = Math.max(1.4, (Math.abs(v) / max) * (plotH / 2 - 2));
-      const x = cx + (si - 1) * (bw + gap) - bw / 2;
+      const x = gx + si * (bw + gap);
       ctx.fillStyle = col; ctx.globalAlpha = hi < 0 || hi === i ? 1 : 0.42;
       roundRect(ctx, x, v > 0 ? zero - h : zero, bw, h, Math.min(1.8, bw / 2));
       ctx.fill(); ctx.globalAlpha = 1;
     });
   });
-  trFont(ctx, 8.5, 700); ctx.fillStyle = P.tx3; ctx.textBaseline = 'alphabetic';
-  if (list.length === 1) {
-    ctx.textAlign = 'center';
-    ctx.fillText(list[0].label, padL + plotW / 2, H - 4);
+  /* ④ X축 라벨 — 12칸 이하면 모든 칸에 빠짐없이, 넘으면 3개만 */
+  ctx.textBaseline = 'alphabetic';
+  if (list.length <= 12) {
+    const labs = trAxisLabels(list, list.trMode);
+    trFitFont(ctx, labs, Math.max(14, slot - 2));
+    ctx.fillStyle = P.tx3; ctx.textAlign = 'center';
+    labs.forEach((s, i) => ctx.fillText(s, padL + slot * (i + 0.5), H - 4));
   } else {
-    const idx = list.length <= 3 ? list.map((_, i) => i) : [0, Math.floor((list.length - 1) / 2), list.length - 1];
+    trFont(ctx, 8.5, 700); ctx.fillStyle = P.tx3;
+    const idx = [0, Math.floor((list.length - 1) / 2), list.length - 1];
     idx.forEach((n, k) => {
       ctx.textAlign = k === 0 ? 'left' : k === idx.length - 1 ? 'right' : 'center';
       const x = k === 0 ? padL : k === idx.length - 1 ? padL + plotW : padL + slot * (n + 0.5);
-      ctx.fillText(list[n].label, x, H - 4);
+      ctx.fillText(String(list[n].label || ''), x, H - 4);
     });
   }
   cv.__trSlots = list.map((r, i) => ({ i, x0: padL + slot * i, x1: padL + slot * (i + 1), label: r.label, p: r.p, f: r.f, o: r.o }));
@@ -7049,6 +7091,19 @@ function trDrawCum(cv, groups, cssH = 124, sel, fmt) {
   const zero = top + plotH / 2;
   const xOf = (i) => padL + (cum.length === 1 ? plotW / 2 : (plotW / (cum.length - 1)) * i);
   const yOf = (v) => zero - (v / (max * 1.12)) * (plotH / 2);
+  /* ① 날짜 칸 — 짝수 칸 교차 배경띠 + 지점마다 옅은 세로 구분선 (v4.8.1) */
+  const step = cum.length > 1 ? plotW / (cum.length - 1) : plotW;
+  cum.forEach((_, i) => {
+    const x = xOf(i);
+    if (i % 2 === 0) {
+      const bx0 = Math.max(padL, x - step / 2), bx1 = Math.min(padL + plotW, x + step / 2);
+      ctx.fillStyle = P.band; ctx.fillRect(bx0, top - 2, Math.max(0, bx1 - bx0), plotH + 4);
+    }
+    if (i) {
+      ctx.strokeStyle = P.sep; ctx.globalAlpha = 0.5; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(Math.round(x) + 0.5, top - 2); ctx.lineTo(Math.round(x) + 0.5, top + plotH + 2); ctx.stroke(); ctx.globalAlpha = 1;
+    }
+  });
   ctx.strokeStyle = P.line; ctx.beginPath(); ctx.moveTo(padL, Math.round(zero) + 0.5); ctx.lineTo(padL + plotW, Math.round(zero) + 0.5); ctx.stroke();
   /* 끝점 라벨 — 겹치지 않게 위아래로 밀어 놓는다 */
   const labs = [];
@@ -7070,12 +7125,25 @@ function trDrawCum(cv, groups, cssH = 124, sel, fmt) {
     trFont(ctx, 9, 800); ctx.fillStyle = L.col; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     ctx.fillText(L.txt, padL + plotW + 5, L.y);
   });
-  trFont(ctx, 8.5, 700); ctx.fillStyle = P.tx3; ctx.textBaseline = 'alphabetic';
-  const idx = cum.length <= 3 ? cum.map((_, i) => i) : [0, Math.floor((cum.length - 1) / 2), cum.length - 1];
-  idx.forEach((n, k) => {
-    ctx.textAlign = k === 0 ? 'left' : k === idx.length - 1 ? 'right' : 'center';
-    ctx.fillText(cum[n].label, k === 0 ? padL : k === idx.length - 1 ? padL + plotW : xOf(n), H - 4);
-  });
+  /* X축 날짜 라벨 — 12칸 이하면 모든 지점에 빠짐없이(막대와 같은 규칙), 넘으면 3개만 */
+  ctx.textBaseline = 'alphabetic';
+  if (cum.length <= 12) {
+    const xLabs = trAxisLabels(cum, list.trMode);
+    trFitFont(ctx, xLabs, Math.max(14, step - 4));
+    ctx.fillStyle = P.tx3;
+    xLabs.forEach((s, i) => {
+      const lastI = i === xLabs.length - 1;
+      ctx.textAlign = i === 0 ? 'left' : lastI ? 'right' : 'center';
+      ctx.fillText(s, i === 0 ? padL : lastI ? padL + plotW : xOf(i), H - 4);
+    });
+  } else {
+    trFont(ctx, 8.5, 700); ctx.fillStyle = P.tx3;
+    const idx = [0, Math.floor((cum.length - 1) / 2), cum.length - 1];
+    idx.forEach((n, k) => {
+      ctx.textAlign = k === 0 ? 'left' : k === idx.length - 1 ? 'right' : 'center';
+      ctx.fillText(cum[n].label, k === 0 ? padL : k === idx.length - 1 ? padL + plotW : xOf(n), H - 4);
+    });
+  }
   cv.__trSlots = cum.map((r, i) => ({ i, x0: xOf(i) - 8, x1: xOf(i) + 8, label: r.label, p: r.p, f: r.f, o: r.o }));
   const hi = sel && isNum(sel.i) ? sel.i : -1;
   if (hi >= 0 && hi < cum.length) trFocusLine(ctx, xOf(hi), top, top + plotH, P);
@@ -7091,7 +7159,10 @@ function trCumPadR(ctx, f, cum) {
 /* ── 일·주·월 집계 ── */
 function trAgg(rows, mode) {
   const list = (rows || []).slice().sort((a, b) => (a.d < b.d ? -1 : 1));  // 과거 → 최근
-  if (mode === 'day') return list.slice(-10).map((r) => ({ label: trMMDD(r.d), d: r.d, c: r.c, p: r.p, f: r.f, o: r.o, n: 1 }));
+  if (mode === 'day') {
+    const out = list.slice(-10).map((r) => ({ label: trMMDD(r.d), d: r.d, c: r.c, p: r.p, f: r.f, o: r.o, n: 1 }));
+    out.trMode = mode; return out;
+  }
   const map = new Map();
   for (const r of list) {
     let key;
@@ -7108,10 +7179,11 @@ function trAgg(rows, mode) {
   }
   const arr = Array.from(map.values());
   const lim = mode === 'week' ? 8 : 6;
-  return arr.slice(-lim).map((r) => ({
+  const out = arr.slice(-lim).map((r) => ({
     label: mode === 'week' ? trMMDD(r.key) : `${r.key.slice(2, 4)}.${r.key.slice(4, 6)}`,
     d: r.d, c: r.c, p: r.p, f: r.f, o: r.o, n: r.n,
   }));
+  out.trMode = mode; return out;
 }
 function noteForView() {
   if (MKT_TREND.view !== 'today') return '한투 KIS 일별 투자자 매매동향을 주·월 단위로 합산했어요(억원).';
@@ -8139,7 +8211,43 @@ function setNav(nav) {
   mountV480();       /* v4.8.0 · 슬롯에 위젯을 붙이고(첫 1회) 시세·뉴스 ctx 를 새로 넘긴다 */
   headerHeight();
   window.scrollTo(0, 0);
+  updateScrollTop();  /* v4.8.1 · 탭 전환 직후 맨 위로 버튼 상태를 scrollY 에 맞춰 즉시 갱신 */
   saveView();
+}
+
+/* ── v4.8.1 · 맨 위로 버튼 (하단 목록바 바로 위 · 오른쪽 구석) ──────────
+   window.scrollY > 240 일 때만 나타나고, 모달·시트가 열려 있으면 숨긴다. */
+function overlayOpen() {
+  if (document.querySelector('.w480-modal-wrap')) return true;
+  for (const sel of ['#sheet', '#modal', '#docModal', '#capModal', '#artModal', '#calModal', '#dramModal', '#landOv']) {
+    const el = $(sel);
+    if (el && !el.hidden) return true;
+  }
+  return false;
+}
+let SCROLLTOP_RAF = 0;
+function updateScrollTop() {
+  const btn = $('#scrollTopBtn');
+  if (!btn) return;
+  const show = window.scrollY > 240 && !overlayOpen();
+  if (btn.hidden !== !show) btn.hidden = !show;
+}
+function bindScrollTop() {
+  const btn = $('#scrollTopBtn');
+  if (!btn) return;
+  btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  const queue = () => {
+    if (SCROLLTOP_RAF) return;
+    SCROLLTOP_RAF = requestAnimationFrame(() => { SCROLLTOP_RAF = 0; updateScrollTop(); });
+  };
+  window.addEventListener('scroll', queue, { passive: true });
+  window.addEventListener('resize', queue, { passive: true });
+  /* 시트·모달은 hidden/클래스가 바뀌어 열리고 닫힌다 — DOM 변화를 엿봐 바로 반영 */
+  if (typeof MutationObserver !== 'undefined') {
+    const mo = new MutationObserver(queue);
+    mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] });
+  }
+  updateScrollTop();
 }
 
 /* ── 초기화 ───────────────────────────────────────────── */
@@ -11108,11 +11216,13 @@ function startClock() {
    · 메인 화면에서 첫 뒤로가기 → 토스트 "'뒤로' 버튼을 한 번 더 누르시면 종료됩니다." (2초)
      2초 안에 다시 누르면 그대로 앱을 빠져나가고, 2초가 지나면 가드 state 를 다시 얹는다.
    v4.8.0 · 안드로이드 실폰에서 "한 번 누르면 바로 꺼지는" 제보 대응:
-     크로미움의 History Manipulation Intervention 은 **사용자 제스처 없이 만든, URL 이 그대로인**
-     pushState 항목을 '건너뛸 수 있는 항목'으로 표시해 첫 뒤로가기에서 그 항목까지 지나쳐 앱을 종료시킨다.
-     그래서 가드 항목의 URL 을 `#app` 해시로 달리해 실제 기록으로 남기고,
-     첫 실제 제스처(pointerdown·touchend·click) 순간에도 한 번 더 확실히 얹는다. */
-const BACK_GUARD = { timer: 0 };
+     크로미움의 History Manipulation Intervention 은 **사용자 제스처 없이 만든** pushState 항목을
+     '건너뛸 수 있는 항목'으로 표시해 첫 뒤로가기에서 그 항목까지 지나쳐 앱을 종료시킨다.
+     그래서 가드 항목의 URL 을 `#app` 해시로 달리해 실제 기록으로 남긴다.
+   v4.8.1 · 부팅 시(제스처 없음) pushState 를 아예 하지 않는다 — 그 항목은 skippable 이라
+     첫 뒤로가기에서 건너뛰어져 앱이 바로 종료됐다. 가드 항목은 첫 실제 사용자 제스처
+     (e.isTrusted 인 pointerdown·touchstart·click·keydown)가 일어난 순간에만 만든다. */
+const BACK_GUARD = { timer: 0, gestureOn: false };
 function backGuardState() {
   try { return !!(history.state && history.state.ml === 1); } catch (_) { return false; }
 }
@@ -11124,23 +11234,51 @@ function backGuardHref() {
     return u.pathname + u.search + u.hash;
   } catch (_) { return '#app'; }
 }
-/* 이미 가드 항목이 최상단이면 pushState 를 다시 하지 않는다 — 뒤로가기 기록이 쌓이는 것을 막는다 */
-function backGuardArm() {
-  if (backGuardState()) return false;
+/* 이미 가드 항목이 최상단이면 pushState 를 다시 하지 않는다 — 뒤로가기 기록이 쌓이는 것을 막는다.
+   force=true 는 뒤로가기(popstate)로 항목이 벗겨진 뒤 바로 재장작할 때만 쓴다. */
+function backGuardArm(force) {
+  if (!force && backGuardState()) return false;
   try { history.pushState({ ml: 1, t: Date.now() }, '', backGuardHref()); return backGuardState(); } catch (_) { return false; }
 }
-/* 앱을 열 때(그리고 bfcache 로 돌아올 때) 가드를 확실히 얹는다.
-   주소에 이미 #app 이 붙은 채로 열렸다면(새로고침·공유 링크) 기준 항목을 해시 없는 주소로 되돌려
-   '기준 항목(해시 없음) → 가드 항목(#app)' 두 칸이 서로 다른 URL 이 되게 만든다. */
+/* 앱을 열 때(또는 bfcache 로 돌아올 때) — 이미 #app 해시로 열렸다면(새로고침·공유 링크)
+   기준 항목을 해시 없는 주소로 되돌리기만 한다. 여기서 pushState 로 가드를 얹지 않는다.
+   제스처 없이 만든 항목은 크로미움이 '건너뛸 항목'으로 표시하기 때문이다(v4.8.1). */
 function backGuardBoot() {
   try {
     if (location.hash === '#app') history.replaceState(null, '', location.pathname + location.search);
   } catch (_) {}
-  return backGuardArm();
+  return backGuardState();
+}
+/* 실제 사용자 제스처(e.isTrusted)에서만 가드 항목을 실제로 1회 만든다.
+   신로된 제스처 뒤의 pushState 는 skippable 이 되지 않아 첫 뒤로가기에서 지나쳐지지 않는다. */
+function armOnGesture(e) {
+  if (!e || e.isTrusted !== true) return;        // 합성 이벤트는 무시
+  if (BACK_GUARD.timer) return;                 // '한 번 더' 안내 2초 동안은 얹지 않는다
+  if (backGuardState()) { backGestureOff(); return; }
+  if (backGuardArm()) backGestureOff();
+}
+function backGestureOn() {
+  if (BACK_GUARD.gestureOn) return;
+  BACK_GUARD.gestureOn = true;
+  window.addEventListener('pointerdown', armOnGesture, { passive: true, capture: true });
+  window.addEventListener('touchstart', armOnGesture, { passive: true, capture: true });
+  window.addEventListener('click', armOnGesture, true);
+  window.addEventListener('keydown', armOnGesture, true);
+}
+function backGestureOff() {
+  if (!BACK_GUARD.gestureOn) return;
+  BACK_GUARD.gestureOn = false;
+  window.removeEventListener('pointerdown', armOnGesture, true);
+  window.removeEventListener('touchstart', armOnGesture, true);
+  window.removeEventListener('click', armOnGesture, true);
+  window.removeEventListener('keydown', armOnGesture, true);
 }
 /* 열려 있는 가장 위 오버레이 하나만 닫는다 — 닫았으면 true */
 function closeTopOverlay() {
   const vis = (el) => !!el && !el.hidden;
+  /* v4.8.1 · 위젯(v480) 모달 — 알림 설정·계산기 카드 등 (z-index 120 으로 가장 위) */
+  const wm = document.querySelector('.w480-modal-wrap');
+  if (wm) { const x = wm.querySelector('[data-close]'); if (x) x.click(); else wm.remove(); return true; }
   if (vis($('#capModal'))) { closeCapModal(); return true; }
   if (vis($('#calModal'))) { closeCalModal(); return true; }
   if (vis($('#dramModal'))) { closeDramChart(); return true; }
@@ -11154,32 +11292,24 @@ function closeTopOverlay() {
 function bindBackGuard() {
   if (!window.history || !history.pushState) return;
   backGuardBoot();
-  /* 가드가 아직 최상단이 아니면 첫 실제 제스처에서 한 번 더 얹는다.
-     (init 시점 pushState 가 크로미움에 의해 '건너뛸 항목'이 되었더라도, 제스처 뒤 항목은 남는다) */
-  const releaseGestureArm = () => {
-    window.removeEventListener('pointerdown', armOnGesture, true);
-    window.removeEventListener('touchend', armOnGesture, true);
-    window.removeEventListener('click', armOnGesture, true);
-    window.removeEventListener('keydown', armOnGesture, true);
+  /* 부팅 때는 pushState 하지 않고, 첫 실제 사용자 제스처를 기다렸다가 가드 항목을 만든다 */
+  backGestureOn();
+  /* 앱을 다시 열거나(설치 앱·탭 복귀) bfcache 에서 돌아오면 — 해시만 되돌리고 제스처 대기를 다시 켠다 */
+  const rearmOnReturn = () => {
+    if (BACK_GUARD.timer || backGuardState()) return;
+    backGuardBoot();
+    backGestureOn();
   };
-  const armOnGesture = () => {
-    if (BACK_GUARD.timer) return;            // '한 번 더' 안내 2초 동안은 얹지 않는다
-    if (backGuardArm() || backGuardState()) releaseGestureArm();
-  };
-  window.addEventListener('pointerdown', armOnGesture, { passive: true, capture: true });
-  window.addEventListener('touchend', armOnGesture, { passive: true, capture: true });
-  window.addEventListener('click', armOnGesture, true);
-  window.addEventListener('keydown', armOnGesture, true);
-  /* 앱을 다시 열거나(설치 앱·탭 복귀) bfcache 에서 돌아오면 가드를 다시 얹는다 */
-  window.addEventListener('pageshow', () => { if (!backGuardState()) backGuardBoot(); });
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && !BACK_GUARD.timer && !backGuardState()) backGuardBoot();
-  });
+  window.addEventListener('pageshow', rearmOnReturn);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') rearmOnReturn(); });
   window.addEventListener('popstate', () => {
-    /* 1) 오버레이가 있으면 먼저 닫고 가드를 다시 얹는다 */
+    /* 1) 오버레이가 있으면 먼저 닫고, 바로 가드를 다시 얹는다 */
     if (closeTopOverlay()) {
       clearTimeout(BACK_GUARD.timer); BACK_GUARD.timer = 0;
-      backGuardArm();
+      setTimeout(() => {
+        if (!BACK_GUARD.timer && !backGuardState()) backGuardArm(true);
+        backGestureOn();
+      }, 0);
       return;
     }
     /* 2) 2초 안의 두 번째 뒤로가기 → 가드를 얹지 않고 그대로 빠져나간다.
@@ -11189,9 +11319,13 @@ function bindBackGuard() {
       try { history.back(); } catch (_) {}
       return;
     }
-    /* 3) 첫 뒤로가기 → 안내만 하고 2초 뒤 가드를 복원 */
+    /* 3) 첫 뒤로가기 → 안내만 하고 2초 뒤 가드를 복원(제스처 대기도 함께 켜 둔다) */
     toast(AI_TXT("'뒤로' 버튼을 한 번 더 누르시면 종료됩니다."), 2000);
-    BACK_GUARD.timer = setTimeout(() => { BACK_GUARD.timer = 0; backGuardArm(); }, 2000);
+    BACK_GUARD.timer = setTimeout(() => {
+      BACK_GUARD.timer = 0;
+      if (!backGuardState()) backGuardArm(true);
+      backGestureOn();
+    }, 2000);
   });
 }
 
@@ -11217,7 +11351,7 @@ function v480Ctx() {
     usd: state.usd,
     news: (NEWS.items || []).map((x) => ({ title: x.title, link: x.link, at: x.ts, source: x.src })),
     openDetail: v480OpenDetail,
-    toast: (m) => toast(m),
+    toast: (m, ms) => toast(m, ms),
     lang: (window.ML && ML.lang && ML.lang()) || 'ko',
   };
 }
@@ -11246,6 +11380,7 @@ function init() {
   pfLoad();
   buildTabs();
   bind();
+  bindScrollTop();   /* v4.8.1 · 맨 위로 버튼 */
   bindSettings();
   startClock();
   headerHeight();

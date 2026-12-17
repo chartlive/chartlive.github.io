@@ -266,6 +266,24 @@ main{ padding-bottom:calc(var(--nav-h) + 26px + env(safe-area-inset-bottom)); }
 .tabbar button.on{ color:var(--accent); }
 .tabbar button:active{ transform:scale(.96); }
 
+/* ───────── v4.8.1 · 맨 위로 버튼 (하단 탭바 바로 위 · 오른쪽 구석) ───────── */
+.scrolltop{
+  position:fixed; right:14px; bottom:calc(var(--nav-h, 60px) + 12px + env(safe-area-inset-bottom));
+  z-index:48; width:40px; height:40px; padding:0;
+  display:flex; align-items:center; justify-content:center;
+  border-radius:50%; border:1px solid var(--line-2);
+  background:color-mix(in srgb, var(--bg-elev) 84%, transparent);
+  color:var(--tx);
+  box-shadow:0 6px 18px rgba(0,0,0,.32);
+  backdrop-filter:saturate(160%) blur(12px); -webkit-backdrop-filter:saturate(160%) blur(12px);
+  cursor:pointer; -webkit-tap-highlight-color:transparent;
+  animation:scrolltopIn .18s ease-out;
+}
+.scrolltop[hidden]{ display:none; }
+.scrolltop:active{ transform:scale(.92); }
+:root[data-theme="light"] .scrolltop{ box-shadow:0 6px 18px rgba(15,23,42,.14); }
+@keyframes scrolltopIn{ from{ opacity:0; transform:translateY(8px) scale(.92); } to{ opacity:1; transform:none; } }
+
 /* ───────── 검색 ───────── */
 .searchwrap{
   position:sticky; top:var(--hdr-h); z-index:25;

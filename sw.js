@@ -2,8 +2,9 @@
  * 정책: 같은 출처 GET은 네트워크 우선(항상 최신 앱), 실패 시 캐시.
  *       아이콘·매니페스트 등 정적 자원은 캐시 우선.
  * v4.8.0: v480_widgets.js/css 를 셸에 포함, 알림 클릭(notificationclick) 시 앱 포커스.
+ * v4.8.1: 자동 알림은 시스템 알림만(앱 토스트 제거) · 우측하단 맨 위로 버튼.
  */
-const VERSION = 'ml-v4.8.0';
+const VERSION = 'ml-v4.8.1';
 const SHELL = [
   './',
   './index.html',

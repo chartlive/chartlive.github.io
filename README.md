@@ -18,6 +18,47 @@
 ![캡처 — 상세 차트(1080px PNG)](screenshots/v423-cap-chart.png)
 ![캡처 공유 모달](screenshots/v423-modal-390x844.png)
 
+## v4.8.1 🧹 하단 기사 토스트 제거 · ↑ 맨 위로 버튼 · ↩️ 뒤로가기 2회 가드 · 📊 매매동향 날짜 경계 · 💬 AI 비서 확장 (2026-12-18)
+
+![v4.8.1 맨 위로 버튼 — 하단 탭바 바로 위 오른쪽](screenshots/v481-scroll-top.png)
+![v4.8.1 홈 증시동향 — 날짜 칸 교차 배경띠·경계선·10칸 라벨](screenshots/v481-trend-home-day-sec.png)
+![v4.8.1 삼성전자 매동 막대 — 날짜 경계·라벨 10칸](screenshots/v481-trend-stock-bar-sec.png)
+![v4.8.1 삼성전자 매동 누적 — 날짜 지점마다 구분선·라벨](screenshots/v481-trend-stock-cum-sec.png)
+![v4.8.1 AI 비서 — 급등 TOP 5 클릭 답변](screenshots/v481-ai-ranking.png)
+![v4.8.1 AI 비서 — 도움말](screenshots/v481-ai-help.png)
+
+### 1) 🧹 스크롤·사용 중 하단 기사 토스트 제거 (`v480_widgets.js`)
+
+- 자동 백그라운드 알림(거시 속보·경제지표 5분 전·장마감 브리핑·목표가·사이드카)은 `notify()` → **시스템 알림(`showNotification`/`Notification`)으로만** 보내고 앱 하단 토스트를 띄우지 않는다
+- 앱 안 토스트는 사용자가 직접 누른 테스트 버튼(`inApp: true`)·투표/의견·계산기 저장·알림 설정 저장 같은 **직접 동작**에만 뜬다
+- 토스트 이중 호출 정리 — `CTX.toast`(앱 `#toast`)가 있으면 그것만, 없을 때만 `.w480-toasts` 모듈 토스트를 쓴다
+
+### 2) ↑ 맨 위로 버튼 (`index.html` · `styles.css` · `app.js`)
+
+- 하단 탭바(`.tabbar`) 바로 위 오른쪽 구석 `position: fixed; right: 14px; bottom: calc(var(--nav-h) + 12px + env(safe-area-inset-bottom)); z-index: 48` — 40×40 원형 반투명(다크/라이트 대응) `#scrollTopBtn`
+- `window.scrollY > 240` 일 때만 표시(맨 위·탭 전환 직후 숨김), 클릭 시 `scrollTo({top:0, behavior:'smooth'})`. 모달·시트(위젯 모달 포함)가 열려 있으면 숨긴다
+
+### 3) ↩️ 뒤로가기 2회 가드 수정 (`bindBackGuard`)
+
+- 부팅 시(제스처 없음) `pushState` 를 하지 않는다 — 크로미움 History Manipulation Intervention 이 제스처 없는 항목을 '건너뛸 항목'으로 표시해 첫 뒤로가기에 바로 종료되던 문제
+- 첫 **신뢰된 사용자 제스처**(`e.isTrusted` pointerdown·touchstart·click·keydown)에서 `history.pushState({ml:1}, '', '#app')` 를 실제로 1회 만든다
+- `popstate`: 오버레이가 있으면 `closeTopOverlay()`(위젯 모달 포함)로 닫고 `setTimeout(...,0)` 뒤 `backGuardArm(true)` 로 재장착. 첫 뒤로가기는 안내 토스트 후 2초 뒤 재장착, 2초 안 두 번째 뒤로가기는 그대로 이탈
+
+### 4) 📊 투자자 매매동향 차트 — 날짜 경계·라벨 (`trDrawBars` · `trDrawCum`)
+
+- 날짜 칸마다 **교차 배경띠**(다크 `rgba(148,163,184,.09)` / 라이트 `rgba(15,23,42,.05)`)와 **선명한 세로 경계선**(`P.sep`, 대비 ≈ 53~58)
+- 막대 그룹 전체 폭을 칸의 **68% 이하**(최대 54px)로 줄여 이웃 날짜 막대가 붙지 않게 함
+- X축 라벨을 12칸 이하에서 **모든 칸에 표시** — 첫 칸·월이 바뀌는 칸은 `12/04`, 같은 달은 `05`·`08` 식으로 짧게 적고 칸 폭에 맞춰 글자 크기를 줄여 390px 에서 겹침 0. 누적 추세에도 날짜 지점마다 옅은 세로 구분선과 라벨을 동일하게 적용
+
+### 5) 💬 AI 증시 비서 명령 확장 (`v480_widgets.js`)
+
+- 추천 칩 4개 → **12개**(가로 스크롤 한 줄): 급등 TOP 5 · 거래대금 TOP 5 · 미증시·나스닥 · 비트코인·김프 · 환율 · D램 현물가 · 코스닥·선물 수급 · 오늘 주요 속보
+- 명령 추가: 급등/거래대금/상한가(`/ranking/kr`), 코스닥·코스피200 선물 수급(`/kis/trend/market`), 미증시(다우·S&P500·나스닥·필반·VIX), 환율(원/달러·100엔·유로·위안·달러인덱스 등), D램·낸드 현물가(`/dram/spot`), 오늘 주요 속보(`ctx.news`), **도움말** — 4개국어 라벨·명령어 모두 지원, 한도 0
+
+### 6) 검증
+
+- `tests/verify_v480.py`(v4.8.1 기대값으로 갱신) **50/50 통과**, `tests/verify_v481.py` **57/57 통과** (로컬·라이브 390×844 실클릭)
+
 ## v4.8.0 🔔 알림 5종 · 💬 AI 증시 비서 · 🗳️ 1일 1투표 · 🧮 물타기 계산기 · ⏱️ 60초 단타 · 🇰🇷 영어 뉴스 한글 번역 (2026-12-18)
 
 ![v4.8.0 홈 — 💬 AI 증시 비서(추천칩 4개)](screenshots/v480-home-ai-widget.png)
