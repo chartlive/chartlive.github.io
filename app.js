@@ -4429,7 +4429,7 @@ function renderCalView() {
   }
 
   /* 14일 뒤 공식 일정 — 연말·연초 휴장, 금통위, FOMC 처럼 미리 알아야 하는 것들 */
-  const later = CAL.data.filter((e) => e.official && e.ts >= to).sort((a, b) => a.ts - b.ts);
+  const later = CAL.data.filter((e) => e.official && e.ts >= to && calPass(e, CAL.filter)).sort((a, b) => a.ts - b.ts);
   if (later.length) {
     html += `<div class="calv-day rest"><span>${L.official}</span><b>${later.length}</b></div>`;
     html += later.slice(0, CAL.offMore).map((e) => calEvHtml(e, now)).join('');
