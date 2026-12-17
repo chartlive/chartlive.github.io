@@ -2,12 +2,14 @@
  * 정책: 같은 출처 GET은 네트워크 우선(항상 최신 앱), 실패 시 캐시.
  *       아이콘·매니페스트 등 정적 자원은 캐시 우선.
  */
-const VERSION = 'ml-v4.2.5';
+const VERSION = 'ml-v4.3.0';
 const SHELL = [
   './',
   './index.html',
   './styles.css',
   './app.js',
+  './i18n.js',
+  './i18n-data.js',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',

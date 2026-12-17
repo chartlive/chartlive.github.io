@@ -29,7 +29,7 @@
 
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="styles.css?v=4.2.5" />
+<link rel="stylesheet" href="styles.css?v=4.3.0" />
 </head>
 <body>
 
@@ -45,6 +45,18 @@
         <span class="live" id="liveChip"><i></i>LIVE</span>
       </div>
       <div class="hdr-tools">
+        <div class="langwrap">
+          <button class="langbtn" id="langBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="언어 변경">
+            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><circle cx="12" cy="12" r="8.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.6 12h16.8M12 3.6c2.3 2.4 3.5 5.2 3.5 8.4s-1.2 6-3.5 8.4c-2.3-2.4-3.5-5.2-3.5-8.4S9.7 6 12 3.6z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+            <b id="langBtnLabel">KO</b>
+          </button>
+          <div class="langmenu" id="langMenu" hidden role="menu" aria-label="언어">
+            <button type="button" role="menuitemradio" data-lang="ko" data-i18n-skip aria-pressed="true">한국어</button>
+            <button type="button" role="menuitemradio" data-lang="en" data-i18n-skip aria-pressed="false">English</button>
+            <button type="button" role="menuitemradio" data-lang="zh" data-i18n-skip aria-pressed="false">中文</button>
+            <button type="button" role="menuitemradio" data-lang="ja" data-i18n-skip aria-pressed="false">日本語</button>
+          </div>
+        </div>
         <span class="clock"><b id="clock">--:--:--</b><em>KST</em></span>
         <button class="icon-btn" id="searchBtn" type="button" aria-label="종목 검색">
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
@@ -106,6 +118,17 @@
   <!-- 도구 / 설정 -->
   <section class="view" id="view-tools" hidden>
     <div class="tools">
+      <section class="card langcard">
+        <h2 class="card-h">언어</h2>
+        <div class="langchips" id="langChips" role="group" aria-label="언어">
+          <button type="button" data-lang="ko" data-i18n-skip aria-pressed="true">한국어</button>
+          <button type="button" data-lang="en" data-i18n-skip aria-pressed="false">English</button>
+          <button type="button" data-lang="zh" data-i18n-skip aria-pressed="false">中文</button>
+          <button type="button" data-lang="ja" data-i18n-skip aria-pressed="false">日本語</button>
+        </div>
+        <p class="hint">화면 언어를 바꾸면 시세·차트·뉴스·도구 화면이 그 언어로 바뀌어요.</p>
+      </section>
+
       <button class="sharecard" id="copyBtn" type="button">
         <span class="sc-ico" aria-hidden="true">📋</span>
         <span class="sc-tx"><b>단톡방 공유 문구 복사</b><small>지금 시세를 깔끔한 브리핑으로</small></span>
@@ -228,7 +251,7 @@
           <li><b>실시간 경제 뉴스</b> 연합뉴스 마켓+·경제, CNBC Finance·Economy, Cointelegraph RSS</li>
         </ul>
         <p class="fine">시세는 참고용이에요. 투자 판단과 책임은 본인에게 있습니다.<br />화면을 벗어나면 자동 갱신을 잠시 멈춰요.</p>
-        <p class="fine dim" id="verLine">v4.2.5</p>
+        <p class="fine dim" id="verLine">v4.3.0</p>
       </section>
     </div>
   </section>
@@ -320,6 +343,8 @@
   </div>
 </div>
 
-<script src="app.js?v=4.2.5"></script>
+<script src="i18n-data.js?v=4.3.0"></script>
+<script src="i18n.js?v=4.3.0"></script>
+<script src="app.js?v=4.3.0"></script>
 </body>
 </html>

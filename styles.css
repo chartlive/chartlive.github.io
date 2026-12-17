@@ -396,7 +396,7 @@ main{ padding-bottom:calc(var(--nav-h) + 26px + env(safe-area-inset-bottom)); }
 .dr-dot{ position:absolute; top:50%; width:11px; height:11px; border-radius:50%; background:var(--tx); border:2.5px solid var(--bg-elev); transform:translate(-50%,-50%); box-shadow:0 1px 4px rgba(0,0,0,.4); }
 
 .chartcard{ margin-top:12px; background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:10px 10px 6px; }
-.chart-top{ display:flex; align-items:center; gap:5px; margin-bottom:6px; }
+.chart-top{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 7px; margin-bottom:6px; }
 .periods{ display:grid; grid-template-columns:repeat(4,1fr); gap:2px; background:var(--card-2); border-radius:10px; padding:2px; flex:1 1 auto; min-width:0; }
 .periods button{ height:30px; padding:0 4px; border-radius:8px; font-size:12px; font-weight:750; color:var(--tx-2); }
 .periods button.on{ background:var(--bg-elev); color:var(--tx); box-shadow:0 1px 5px rgba(0,0,0,.22); }
@@ -747,3 +747,89 @@ main{ padding-bottom:calc(var(--nav-h) + 26px + env(safe-area-inset-bottom)); }
 @media (prefers-reduced-motion:reduce){
   *{ animation-duration:.01ms !important; transition-duration:.01ms !important; }
 }
+
+
+/* ───────── v4.3.0 · 다국어 전환 · 차트 크로스헤어 카드 ───────── */
+.langwrap{ position:relative; display:flex; align-items:center; }
+.langbtn{
+  display:inline-flex; align-items:center; gap:3px;
+  height:26px; padding:0 7px; border-radius:9px;
+  background:var(--card); border:1px solid var(--line);
+  color:var(--tx-2); font-size:10px; font-weight:800; letter-spacing:-.1px;
+  white-space:nowrap;
+}
+.langbtn b{ font-size:10px; line-height:1; }
+.langbtn:active{ transform:scale(.95); }
+.langmenu{
+  position:absolute; top:31px; right:0; z-index:70;
+  min-width:134px; padding:5px;
+  background:var(--bg-elev); border:1px solid var(--line-2); border-radius:12px;
+  box-shadow:var(--shadow);
+  display:flex; flex-direction:column; gap:2px;
+}
+.langmenu[hidden]{ display:none; }
+.langmenu button{
+  height:33px; padding:0 10px; border-radius:8px; text-align:left;
+  font-size:12.5px; font-weight:650; color:var(--tx-2);
+}
+.langmenu button.on{ background:var(--accent-soft); color:var(--tx); }
+.langchips{ display:flex; flex-wrap:wrap; gap:6px; }
+.langchips button{
+  height:34px; padding:0 13px; border-radius:999px;
+  background:var(--card-2); border:1px solid var(--line);
+  font-size:12.5px; font-weight:700; color:var(--tx-2);
+  transition:background .15s, color .15s, border-color .15s;
+}
+.langchips button.on{
+  background:var(--accent-soft); border-color:color-mix(in srgb,var(--accent) 55%,transparent);
+  color:color-mix(in srgb,var(--accent) 72%, #fff);
+}
+:root[data-theme="light"] .langchips button.on{ color:#2b56d6; }
+/* 브랜드가 긴 언어(일본어)에서도 헤더가 한 줄에 들어가게 */
+:root[data-lang="ja"] .brand-name{ font-size:12.5px; letter-spacing:-.5px; }
+:root[data-lang="en"] .brand-name{ font-size:14px; letter-spacing:-.3px; }
+:root[data-lang="zh"] .brand-name{ font-size:14px; }
+/* 390px 폭에서 언어 버튼이 늘어도 브랜드·시계·아이콘이 겹치지 않게 */
+.hdr-row{ gap:6px; }
+.brand{ flex:1 1 auto; min-width:0; }
+.brand-name{ min-width:0; overflow:hidden; text-overflow:ellipsis; }
+.hdr-tools{ flex:0 0 auto; }
+@media (max-width:460px){
+  .brand .live{ display:none; }
+  .hdr-tools .icon-btn{ width:31px; height:32px; }
+  .clock b{ font-size:12px; }
+  .clock em{ font-size:8.5px; }
+  .clock{ margin-right:2px; }
+  .langbtn{ padding:0 6px; }
+}
+/* 종목 상세 한 줄 설명 · 긴 이름 처리 */
+.d-nm{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.d-name{ overflow:hidden; }
+.d-name .badge{ flex:0 0 auto; }
+.d-desc{ margin:3px 0 0; font-size:11.5px; color:var(--tx-3); line-height:1.45; }
+/* 크로스헤어 정보 카드 — 차트를 최소한만 가리는 반투명 카드 */
+.chart-tip{
+  position:absolute; z-index:4; min-width:104px; max-width:158px;
+  padding:6px 8px 7px; border-radius:9px;
+  background:color-mix(in srgb, var(--bg-elev) 84%, transparent);
+  border:1px solid var(--line-2);
+  -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
+  box-shadow:0 4px 14px rgba(0,0,0,.3);
+  font-size:9.5px; line-height:1.35; pointer-events:none;
+  font-variant-numeric:tabular-nums;
+}
+.chart-tip[hidden]{ display:none; }
+.chart-tip .ct-h{ display:flex; align-items:baseline; justify-content:space-between; gap:6px; font-size:10px; font-weight:800; color:var(--tx-2); margin-bottom:3px; }
+.chart-tip .ct-h em{ font-style:normal; font-weight:800; }
+.chart-tip .ct-g{ display:grid; grid-template-columns:auto 1fr; gap:1px 6px; }
+.chart-tip .ct-g span{ color:var(--tx-3); font-weight:700; }
+.chart-tip .ct-g b{ text-align:right; font-weight:750; color:var(--tx); }
+.chart-tip .up{ color:var(--up); }
+.chart-tip .down{ color:var(--down); }
+.chart-tip .ct-h em.up{ color:var(--up); }
+.chart-tip .ct-h em.down{ color:var(--down); }
+/* 뉴스 목록은 원문 유지 — 번역 대상에서 제외(엔진이 .n-title/.n-desc 를 건너뛴다) */
+
+/* 영문·중문·일문 라벨이 길어도 차트 상단 버튼이 잘리지 않게 */
+:root:not([data-lang="ko"]) .ctype button{ font-size:10.5px; padding:0 3px; }
+:root:not([data-lang="ko"]) .ctype .cfull{ font-size:13px; }
