@@ -107,7 +107,7 @@ window.addEventListener('appinstalled', function () {
     </div>
     <div class="home">
       <div class="hm-sec">
-        <div class="hm-h"><b>🌐 글로벌 마켓</b><button class="hm-more" id="hMktMore" type="button">전체 ›</button></div>
+        <div class="hm-h"><b>🌐 글로벌 마켓</b><button class="hm-more" id="hMktMore" type="button">전체 ›</button><button class="capbtn" id="capHome" type="button" aria-label="이 화면 캡처">📷 캡처</button></div>
         <div class="qgrid" id="hQuick"></div>
       </div>
       <!-- 📊 v4.7.1 · 코스피·코스닥 실시간 투자자 매매동향 (개인·외국인·기관) -->
@@ -143,6 +143,7 @@ window.addEventListener('appinstalled', function () {
     <div class="listbar" id="listBar">
       <span class="orderhint" id="orderHint" hidden>↑ ↓ 로 옮기면 바로 저장돼요</span>
       <button class="ghost tiny" id="orderReset" type="button" hidden>기본값 초기화</button>
+      <button class="capbtn" id="capMarket" type="button" aria-label="이 화면 캡처">📷 캡처</button>
       <button class="ordertoggle" id="orderToggle" type="button" aria-pressed="false">⇅ <b>순서 편집</b></button>
     </div>
     <div class="list" id="list" aria-live="off"></div>
@@ -166,7 +167,10 @@ window.addEventListener('appinstalled', function () {
   <section class="view" id="view-news" hidden>
     <div class="news-head">
       <div class="news-title">실시간 뉴스 <span class="news-live"><i></i>LIVE</span></div>
-      <button class="ghost news-refresh" id="newsRefresh" type="button" aria-label="뉴스 새로고침">↻ 새로고침</button>
+      <div class="news-acts">
+        <button class="ghost news-refresh" id="newsRefresh" type="button" aria-label="뉴스 새로고침">↻ 새로고침</button>
+        <button class="capbtn" id="capNews" type="button" aria-label="이 화면 캡처">📷 캡처</button>
+      </div>
     </div>
     <div class="news-status" id="newsStatus"></div>
     <div class="news-chips" id="newsChips" role="group" aria-label="뉴스 분류"></div>
@@ -179,6 +183,7 @@ window.addEventListener('appinstalled', function () {
     <div class="calv-head">
       <div class="calv-t">📅 <b>증시 캘린더</b></div>
       <button class="ghost calv-refresh" id="calRefresh" type="button" aria-label="일정 새로고침">↻ <span>새로고침</span></button>
+      <button class="capbtn" id="capCal" type="button" aria-label="이 화면 캡처">📷 캡처</button>
     </div>
     <div class="calv-chips" id="calChips" role="group" aria-label="일정 필터">
       <button type="button" data-calf="all" class="on" aria-pressed="true">전체</button>
