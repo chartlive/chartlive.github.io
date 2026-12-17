@@ -5559,23 +5559,27 @@ function aiNews(it) {
   const keys = aiKeywords(it);
   const hits = [];
   for (const n of NEWS.items) {
-    const t = (n.title || '') + ' ' + (n.desc || '');
-    if (keys.some(re => re.test(t))) hits.push(n);
+    const inTitle = keys.some(re => re.test(n.title || ''));
+    const inDesc = keys.some(re => re.test(n.desc || ''));
+    if (inTitle || inDesc) hits.push({ n, rank: inTitle ? 2 : 1 });
   }
+  /* 대표 헤드라인은 제목에서 종목이 직접 걸린 기사를 먼저 — 요약에만 스친 기사가 맨 앞에 오지 않게 */
+  hits.sort((a, b) => b.rank - a.rank);
+  const hitList = hits.map((h) => h.n);
   let pos = 0, neg = 0;
-  for (const h of hits) {
+  for (const h of hitList) {
     if (AI_POS.test(h.title || '')) pos += 2; else if (AI_POS.test(h.desc || '')) pos += 1;
     if (AI_NEG.test(h.title || '')) neg += 2; else if (AI_NEG.test(h.desc || '')) neg += 1;
   }
-  const n = hits.length;
+  const n = hitList.length;
   const score = n ? aiClamp(Math.round(50 + 40 * (pos - neg) / Math.max(1, pos + neg) + Math.min(n, 4) * 2.5), 5, 96) : 50;
   const word = !n ? '중립' : pos > neg * 1.2 ? '긍정' : neg > pos * 1.2 ? '부정' : '중립';
-  const top = hits[0];
+  const top = hitList[0];
   const tip = n
     ? `<p class="ai-tip">${AI_TXT('관련 기사')} <b>${n}</b> · ${AI_TXT('호재')} ${pos} · ${AI_TXT('악재')} ${neg}` +
       `${top ? `<br><span class="n-title">${String(top.title || '').slice(0, 70)}</span>` : ''}</p>`
     : `<p class="ai-tip">${AI_TXT('최근 직접 기사 없음')} — ${AI_TXT('중립 50점')}</p>`;
-  return { score, n, pos, neg, word, tip, top: top ? top.title : '', tops: hits.slice(0, 3).map(h => String(h.title || '')) };
+  return { score, n, pos, neg, word, tip, top: top ? top.title : '', tops: hitList.slice(0, 3).map(h => String(h.title || '')) };
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -5588,6 +5592,11 @@ function aiOpLang() { try { return (window.ML && ML.lang && ML.lang()) || 'ko'; 
 const AOP_B = (x) => `<b>${x}</b>`;
 const AOP_ESC = (s) => String(s).replace(/[&<>"]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
 const aopSgn = (v) => isNum(v) ? (v > 0 ? '+' : '') + v.toFixed(1) + '%' : '–';
+/* 대표 헤드라인 — 70자에서 자르고, 잘렸으면 말줄임표 */
+function aopHead(s) {
+  const t = String(s || '').trim();
+  return t.length > 70 ? t.slice(0, 70).trim() + '…' : t;
+}
 /* 가격 표기 — 한국어 밖에서는 원(KRW)을 ₩ 로 써서 문장 속에 한글이 섞이지 않게 */
 function aopPrice(it, v) {
   if (!isNum(v)) return '–';
@@ -5731,7 +5740,7 @@ function aopKo(c) {
   }
   s3.push(({ hot: '20일선과의 간격이 크게 벌어져 있어 눌림이 나올 때 20일선 지지 여부를 먼저 확인하는 것이 좋습니다', deep: '20일선 아래 이탈이 깊어 반등 시 20일선 회복 여부가 관건입니다', over: '볼린저 상단을 뚫은 상태라 단기 되돌림 가능성도 함께 열어 두는 것이 좋습니다', under: '볼린저 하단을 이탈한 상태라 과매도 반등이 나오는지 지켜볼 자리입니다', mid: '현재가는 밴드 안쪽에 있어 상·하단 돌파 방향을 지켜보면 됩니다' })[c.advice] + '.');
   if (c.nN > 0) {
-    s3.push(`실시간 뉴스에서는 관련 기사 ${AOP_B(c.nN + '건')}에서 호재 신호 ${AOP_B(c.nPos + '건')}, 악재 신호 ${AOP_B(c.nNeg + '건')}이 잡혀 ${AOP_B(c.nWord)} 분위기입니다.` + (c.tops[0] ? ` 대표 헤드라인은 <span class="n-title">“${AOP_ESC(String(c.tops[0]).slice(0, 70))}”</span>입니다.` : ''));
+    s3.push(`실시간 뉴스에서는 관련 기사 ${AOP_B(c.nN + '건')}에서 호재 신호 ${AOP_B(c.nPos + '건')}, 악재 신호 ${AOP_B(c.nNeg + '건')}이 잡혀 ${AOP_B(c.nWord)} 분위기입니다.` + (c.tops[0] ? ` 대표 헤드라인은 <span class="n-title">“${AOP_ESC(aopHead(c.tops[0]))}”</span>입니다.` : ''));
   } else {
     s3.push('최근 수집된 기사 중 직접 관련 기사가 없어 뉴스 항목은 중립 50점으로 반영됐습니다.');
   }
@@ -5829,7 +5838,7 @@ function aopEn(c) {
   }
   s3.push(({ hot: 'The gap above the 20-day average is wide, so on any pullback check first whether the 20-day holds', deep: 'The break below the 20-day average is deep, so whether it is reclaimed on a bounce is the key test', over: 'With the price above the upper band, keep the possibility of a short-term pullback in mind', under: 'With the price below the lower band, watch for an oversold bounce', mid: 'The price sits inside the bands — watch which band it breaks' })[c.advice] + '.');
   if (c.nN > 0) {
-    s3.push(`Live news: ${AOP_B(c.nN + (c.nN === 1 ? ' related article' : ' related articles'))} with ${AOP_B(c.nPos)} positive and ${AOP_B(c.nNeg)} negative signals, a ${AOP_B(({ '긍정': 'positive', '부정': 'negative', '중립': 'neutral' })[c.nWord] || 'neutral')} tone.` + (c.tops[0] ? ` Top headline: <span class="n-title">“${AOP_ESC(String(c.tops[0]).slice(0, 70))}”</span>.` : ''));
+    s3.push(`Live news: ${AOP_B(c.nN + (c.nN === 1 ? ' related article' : ' related articles'))} with ${AOP_B(c.nPos)} positive and ${AOP_B(c.nNeg)} negative signals, a ${AOP_B(({ '긍정': 'positive', '부정': 'negative', '중립': 'neutral' })[c.nWord] || 'neutral')} tone.` + (c.tops[0] ? ` Top headline: <span class="n-title">“${AOP_ESC(aopHead(c.tops[0]))}”</span>.` : ''));
   } else {
     s3.push('No directly related article was found in the latest news feed, so the news item stays at a neutral 50.');
   }
@@ -5929,7 +5938,7 @@ function aopZh(c) {
   }
   s3.push(({ hot: '与20日线差距较大，出现回调时先看20日线能否守住', deep: '跌破20日线幅度较深，反弹时能否收复20日线是关键', over: '已突破布林上轨，也需留意短线回落的可能', under: '已跌破布林下轨，可关注超卖反弹的契机', mid: '现价位于布林带内部，可关注上下轨的突破方向' })[c.advice] + '。');
   if (c.nN > 0) {
-    s3.push(`实时新闻中，相关报道 ${AOP_B(c.nN + '条')}，利好信号 ${AOP_B(c.nPos)}、利空信号 ${AOP_B(c.nNeg)}，整体氛围${AOP_B(({ '긍정': '偏正面', '부정': '偏负面', '중립': '中性' })[c.nWord] || '中性')}。` + (c.tops[0] ? ` 代表标题：<span class="n-title">“${AOP_ESC(String(c.tops[0]).slice(0, 70))}”</span>。` : ''));
+    s3.push(`实时新闻中，相关报道 ${AOP_B(c.nN + '条')}，利好信号 ${AOP_B(c.nPos)}、利空信号 ${AOP_B(c.nNeg)}，整体氛围${AOP_B(({ '긍정': '偏正面', '부정': '偏负面', '중립': '中性' })[c.nWord] || '中性')}。` + (c.tops[0] ? ` 代表标题：<span class="n-title">“${AOP_ESC(aopHead(c.tops[0]))}”</span>。` : ''));
   } else {
     s3.push('最近收集的新闻中没有直接相关的报道，新闻项按中性50分计入。');
   }
@@ -6027,7 +6036,7 @@ function aopJa(c) {
   }
   s3.push(({ hot: '20日線との乖離が大きく開いているため、押し戻しが来た際は20日線の支持をまず確認したいところです', deep: '20日線割れが深く、反発局面では20日線を回復できるかが鍵です', over: 'ボリンジャー上バンドを突破しており、短期的な反落の可能性も念頭に置くべきです', under: 'ボリンジャー下バンドを割り込んでおり、売られ過ぎからの反発を注視したい位置です', mid: '現在値はバンドの内側にあり、上下バンドのどちらに抜けるかを注視すれば十分です' })[c.advice] + '。');
   if (c.nN > 0) {
-    s3.push(`リアルタイムニュースでは関連記事 ${AOP_B(c.nN + '件')} のうち好材料 ${AOP_B(c.nPos)}・悪材料 ${AOP_B(c.nNeg)} で、${AOP_B(({ '긍정': '強気', '부정': '弱気', '중립': '中立' })[c.nWord] || '中立')}な雰囲気です。` + (c.tops[0] ? ` 代表ヘッドラインは<span class="n-title">「${AOP_ESC(String(c.tops[0]).slice(0, 70))}」</span>です。` : ''));
+    s3.push(`リアルタイムニュースでは関連記事 ${AOP_B(c.nN + '件')} のうち好材料 ${AOP_B(c.nPos)}・悪材料 ${AOP_B(c.nNeg)} で、${AOP_B(({ '긍정': '強気', '부정': '弱気', '중립': '中立' })[c.nWord] || '中立')}な雰囲気です。` + (c.tops[0] ? ` 代表ヘッドラインは<span class="n-title">「${AOP_ESC(aopHead(c.tops[0]))}」</span>です。` : ''));
   } else {
     s3.push('最近収集した記事に直接関連するものがないため、ニュース項目は中立50点として反映しました。');
   }
@@ -6285,7 +6294,7 @@ function capAiImage() {
   const tx = cx + rad + 16;
   capF(ctx, 15.5, 800); ctx.fillStyle = rc;
   ctx.fillText(T(g.label), tx, cy - 14);
-  const priceTxt = isNum(q.p) ? (PRE[it.unit] || '') + fmt(q.p, dpOf(it, q.p)) + (SUF[it.unit] || '') : '–';
+  const priceTxt = aopPrice(it, q.p);
   capF(ctx, 20, 800); ctx.fillStyle = capColor(ch.cls, th);
   ctx.fillText(priceTxt, tx, cy + 12);
   ctx.font = `800 12px ${CAP_FONT}`;
