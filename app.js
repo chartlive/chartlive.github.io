@@ -5403,7 +5403,13 @@ function renderAiReport() {
   }).join('');
   out.innerHTML = `
     <div class="ai-top">
-      <div class="ai-ring" style="--p:${aiClamp(r.overall, 0, 100)};--rc:${color}"><b>${r.overall}</b><i>/100</i></div>
+      <div class="ai-ring" style="--rc:${color}">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <circle class="ai-trk" cx="50" cy="50" r="42"></circle>
+          <circle class="ai-val" cx="50" cy="50" r="42" style="stroke-dasharray:${(264 * aiClamp(r.overall, 0, 100) / 100).toFixed(1)} 264"></circle>
+        </svg>
+        <div class="ai-ringtx"><b>${r.overall}</b><i>/100</i></div>
+      </div>
       <div class="ai-sum">
         <div class="ai-grade ${g.cls}">${T(g.label)}</div>
         <div class="ai-meta">${T('4개 항목 평균')} · ${capStamp()} KST<br>${r.daily ? T('일봉 기준') : tfLabel(r.range)} · ${r.bars} · ${T('참고용 분석')}</div>
