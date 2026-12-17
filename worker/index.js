@@ -235,6 +235,8 @@ function mapDailyBars(list) {
     const t = b.stck_bsop_date;
     const c = num(b.futs_prpr || b.futu_prpr);
     if (!t || !c) continue;
+    /* 상장 전 구간은 KIS가 기초지수 값(거래량 0·1)을 채워 준다 — 차트를 왜곡하므로 버린다 */
+    if (num(b.acml_vol) < 2) continue;
     bars.push({
       t: t.slice(0, 4) + '-' + t.slice(4, 6) + '-' + t.slice(6, 8),
       o: num(b.futs_oprc || b.futu_oprc) || c,
@@ -457,6 +459,19 @@ export default {
             const page2 = await dailyChart(env, code, 'D', back(span), bars[0].t.replace(/-/g, ''), mk);
             const seen = new Set(bars.map((b) => b.t));
             bars = page2.bars.filter((b) => !seen.has(b.t)).concat(bars);
+          }
+          /* 상장 전 기초지수 값(거래량 극소)이 앞에 붙는 경우가 있어, 최근 거래량의 1% 미만 봉은 걷어낸다 */
+          if (bars.length > 5) {
+            const lastV = bars[bars.length - 1].v || 0;
+            const cut = Math.max(2, lastV * 0.001);
+            const kept = bars.filter((b) => b.v >= cut);
+            if (kept.length >= 5) bars = kept;
+          }
+          /* 일봉은 최근 5개월만 — 최근월물의 얇은 상장 초기 호가가 화면을 눌러 세로 폭을 잡아먹지 않게 */
+          if (iv === 'D' && bars.length) {
+            const cutoff = Date.now() - 150 * 86400000;
+            const recent = bars.filter((b) => Date.parse(b.t + 'T00:00:00Z') >= cutoff);
+            if (recent.length >= 20) bars = recent;
           }
           if (iv === 'Y' && bars.length) {
             const byYear = new Map();

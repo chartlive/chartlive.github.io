@@ -107,7 +107,11 @@ async def run(base, lang="ko", shots=True, tag="v454"):
 
         # 상세 · 차트
         await pg.evaluate("() => openSheet('kospi200f')")
-        await pg.wait_for_timeout(4500)
+        try:
+            await pg.wait_for_function("() => CH.candles && CH.candles.length > 1", timeout=20000)
+        except Exception:
+            pass
+        await pg.wait_for_timeout(900)
         rep["sheet"] = await pg.evaluate(SHEET)
         if shots:
             await pg.screenshot(path=os.path.join(OUT, f"{tag}-kospi200f-chart-390x844.png"))
