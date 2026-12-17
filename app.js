@@ -65,6 +65,7 @@ const ITEMS = [
   { id:'vix',      ko:'VIX 공포지수',      en:'CBOE Volatility',    tk:'VIX',      cat:'idx', src:'cnbc', key:'.VIX',     dp:2, unit:'P',    badge:'US',  mk:'US', al:['빅스','공포지수','변동성지수'] },
   { id:'n225',     ko:'닛케이 225',        en:'Nikkei 225',         tk:'N225',     cat:'idx', src:'cnbc', key:'.N225',    dp:2, unit:'P',    badge:'JP',  mk:'JP', al:['닛케이','일본지수'] },
   { id:'hsi',      ko:'항셍',              en:'Hang Seng',          tk:'HSI',      cat:'idx', src:'cnbc', key:'.HSI',     dp:2, unit:'P',    badge:'HK',  mk:'HK', al:['홍콩지수'] },
+  { id:'twii',     ko:'대만 가권',         en:'Taiwan TAIEX',       tk:'TWII',     cat:'idx', src:'cnbc', key:'.TWII',    dp:2, unit:'P',    badge:'TW',  mk:'TW', al:['대만지수','가권지수','타이완','TAIEX'] },
   { id:'ssec',     ko:'상해종합',          en:'Shanghai Composite', tk:'SSEC',     cat:'idx', src:'cnbc', key:'.SSEC',    dp:2, unit:'P',    badge:'CN',  mk:'CN', al:['상해','중국지수'] },
   { id:'sx5e',     ko:'유로스톡스 50',     en:'Euro STOXX 50',      tk:'SX5E',     cat:'idx', src:'cnbc', key:'.STOXX50E',dp:2, unit:'P',    badge:'EU',  mk:'EU', al:['유로스톡스'] },
   { id:'ftse',     ko:'영국 FTSE 100',     en:'FTSE 100',           tk:'FTSE',     cat:'idx', src:'cnbc', key:'.FTSE',    dp:2, unit:'P',    badge:'EU',  mk:'EU', al:['영국지수'] },
@@ -176,7 +177,7 @@ const ITEMS = [
 /* Yahoo 심볼 (차트·스파크라인·검색 조회) */
 const YSYM = {
   spx:'^GSPC', ixic:'^IXIC', dji:'^DJI', rut:'^RUT', sox:'^SOX', vix:'^VIX',
-  n225:'^N225', hsi:'^HSI', ssec:'000001.SS', sx5e:'^STOXX50E', ftse:'^FTSE', dax:'^GDAXI',
+  n225:'^N225', hsi:'^HSI', twii:'^TWII', ssec:'000001.SS', sx5e:'^STOXX50E', ftse:'^FTSE', dax:'^GDAXI',
   nqf:'NQ=F', esf:'ES=F', ymf:'YM=F', nkf:'NIY=F', rtyf:'RTY=F',
   goldf:'GC=F', silverf:'SI=F', platinum:'PL=F', palladium:'PA=F', rb:'RB=F', ho:'HO=F',
   corn:'ZC=F', soybean:'ZS=F', wheat:'ZW=F', coffee:'KC=F', sugar:'SB=F', cotton:'CT=F', cocoa:'CC=F', ojuice:'OJ=F', cattle:'LE=F', hogs:'HE=F',
@@ -307,7 +308,7 @@ function signedPrice(it, v) {
 }
 
 /* 시간 ── */
-const TZ = { KR:'Asia/Seoul', JP:'Asia/Tokyo', HK:'Asia/Hong_Kong', CN:'Asia/Shanghai', EU:'Europe/London', US:'America/New_York', BOND:'America/New_York', FUT:'America/New_York', CRYPTO:'Asia/Seoul', FX:'Asia/Seoul' };
+const TZ = { KR:'Asia/Seoul', JP:'Asia/Tokyo', HK:'Asia/Hong_Kong', TW:'Asia/Taipei', CN:'Asia/Shanghai', EU:'Europe/London', US:'America/New_York', BOND:'America/New_York', FUT:'America/New_York', CRYPTO:'Asia/Seoul', FX:'Asia/Seoul' };
 const clockFmt = new Intl.DateTimeFormat('ko-KR', { timeZone:'Asia/Seoul', hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false });
 function hm(ms) { const d = new Date(ms); return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'); }
 function md(ms) { const d = new Date(ms); return `${d.getMonth()+1}/${d.getDate()}`; }
@@ -373,6 +374,11 @@ function marketState(it) {
   if (mk === 'HK') {
     const t = tzClock(TZ.HK);
     if (!t.weekend && t.mins >= 570 && t.mins < 960) return { on:true, label:'장중', cls:'open' };
+    return { on:false, label:'마감', cls:'closed' };
+  }
+  if (mk === 'TW') {                       // 대만증권거래소 09:00~13:30 (현지)
+    const t = tzClock(TZ.TW);
+    if (!t.weekend && t.mins >= 540 && t.mins < 810) return { on:true, label:'장중', cls:'open' };
     return { on:false, label:'마감', cls:'closed' };
   }
   if (mk === 'CN') {
@@ -2094,6 +2100,7 @@ function dailyTzOf(it) {
   if (it.mk === 'KR') return 'Asia/Seoul';
   if (it.mk === 'JP') return 'Asia/Tokyo';
   if (it.mk === 'HK') return 'Asia/Hong_Kong';
+  if (it.mk === 'TW') return 'Asia/Taipei';
   if (it.mk === 'CN') return 'Asia/Shanghai';
   if (it.mk === 'EU') return 'Europe/London';
   return 'America/New_York';
@@ -4048,7 +4055,7 @@ function buildShareText() {
   block('📈 선물', [
     line('nqf','나스닥100'), line('esf','S&P500'), line('ymf','다우'), line('nkf','닛케이'),
   ]);
-  block('🇯🇵 일본 · 🇨🇳 중국', [ line('n225','닛케이225'), line('hsi','항셍'), line('ssec','상해종합') ]);
+  block('🇯🇵 일본 · 🇨🇳 중국 · 🇹🇼 대만', [ line('n225','닛케이225'), line('hsi','항셍'), line('twii','대만 가권'), line('ssec','상해종합') ]);
   const fxRows = [
     line('usdkrw','원/달러'),
     state.quotes.jpy100?.p ? line('jpy100','100엔') : null,
