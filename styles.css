@@ -962,3 +962,107 @@ main{ padding-bottom:calc(var(--nav-h) + 26px + env(safe-area-inset-bottom)); }
 /* AI 리포트 — 지표 칩의 개별 점수와 뉴스 원문(번역 제외) 표기 */
 .ai-chips .mt i{ font-style:normal; font-size:9px; font-weight:800; color:var(--tx-3); opacity:.85; }
 .ai-tip .n-title{ display:inline; font:inherit; font-weight:650; color:var(--tx-2); }
+
+/* ═════════ v4.5.0 · 📅 증시 캘린더 · 시장 화면 탭 순서 편집 ═════════ */
+
+/* ── 캘린더 탭 ── */
+.calv-head{ display:flex; align-items:center; gap:8px; padding:12px 14px 4px; }
+.calv-t{ font-size:15px; font-weight:800; letter-spacing:-.4px; }
+.calv-refresh{ margin-left:auto; height:28px; padding:0 10px; font-size:11px; font-weight:700; border-radius:999px; }
+.calv-chips{ display:flex; flex-wrap:wrap; gap:6px; padding:8px 14px 6px; }
+.calv-chips::-webkit-scrollbar{ display:none; }
+.calv-chips button{
+  flex:0 0 auto; display:inline-flex; align-items:center; gap:3px; height:30px; padding:0 11px;
+  border-radius:999px; background:var(--card); border:1px solid var(--line);
+  font-size:11.5px; font-weight:700; color:var(--tx-2); white-space:nowrap;
+}
+.calv-chips button:active{ transform:scale(.97); }
+.calv-chips button.on{
+  background:var(--accent-soft); border-color:color-mix(in srgb,var(--accent) 55%,transparent);
+  color:color-mix(in srgb,var(--accent) 72%,#fff);
+}
+:root[data-theme="light"] .calv-chips button.on{ color:#2b56d6; }
+.calv-chips .cnt{ font-size:9.5px; font-weight:800; color:var(--tx-3); font-variant-numeric:tabular-nums; }
+.calv-chips button.on .cnt{ color:inherit; opacity:.72; }
+.calv-sum{ padding:0 14px 4px; font-size:10.5px; font-weight:650; color:var(--tx-3); font-variant-numeric:tabular-nums; }
+.calv-body{ padding:0 12px; }
+.calv-day{
+  display:flex; align-items:center; gap:6px; margin:12px 2px 6px;
+  font-size:11.5px; font-weight:800; color:var(--tx-2); letter-spacing:-.2px;
+}
+.calv-day em{
+  font-style:normal; font-size:9.5px; font-weight:800; color:var(--accent);
+  background:var(--accent-soft); border-radius:5px; padding:1px 5px;
+}
+.calv-day b{
+  margin-left:auto; font-size:10px; font-weight:700; color:var(--tx-3);
+  background:var(--card); border:1px solid var(--line); border-radius:5px; padding:1px 6px;
+}
+.calv-day.rest{ margin-top:20px; }
+.calv-msg{ padding:26px 10px; text-align:center; font-size:12px; line-height:1.6; color:var(--tx-3); }
+.calv-msg .ghost{ display:block; margin:10px auto 0; height:32px; }
+.calv-foot{ padding:12px 14px 4px; font-size:10px; line-height:1.6; color:var(--tx-3); }
+.primary.wide{ width:100%; height:36px; margin-top:8px; border-radius:10px; background:var(--accent); color:#fff; font-size:12.5px; font-weight:800; }
+.primary.wide:active{ transform:scale(.99); }
+
+/* 일정 카드 */
+.cev{
+  display:flex; gap:9px; padding:9px 10px; margin-bottom:6px;
+  background:var(--card); border:1px solid var(--line); border-radius:12px;
+}
+.cev.hi{ border-color:color-mix(in srgb, var(--gold) 38%, var(--line)); }
+.cev.past{ opacity:.62; }
+.cev.off{ background:var(--card-2); }
+.cev-t{ flex:0 0 42px; text-align:center; padding-top:1px; }
+.cev-t b{ display:block; font-size:12.5px; font-weight:800; letter-spacing:-.4px; font-variant-numeric:tabular-nums; }
+.cev-t b.allday{ font-size:11px; color:var(--tx-2); }
+.cev-t em{ display:block; margin-top:1px; font-size:8.5px; font-style:normal; color:var(--tx-3); letter-spacing:.3px; }
+.cev-b{ min-width:0; flex:1 1 auto; }
+.cev-top{ display:flex; align-items:center; gap:5px; flex-wrap:wrap; }
+.cev-st{ color:var(--gold); font-size:9.5px; letter-spacing:.3px; flex:0 0 auto; }
+.cev-ti{ flex:1 1 100%; min-width:0; font-size:12.5px; font-weight:700; line-height:1.35; letter-spacing:-.2px; word-break:break-word; }
+.cev-n{ display:grid; grid-template-columns:repeat(3,1fr); gap:5px; margin-top:6px; }
+.cev-n span{
+  display:flex; flex-direction:column; gap:1px; min-width:0; padding:4px 6px; border-radius:8px;
+  background:color-mix(in srgb, var(--card-2) 85%, transparent);
+  border:1px solid color-mix(in srgb, var(--line) 85%, transparent);
+}
+.cev-n i{ font-style:normal; font-size:9px; font-weight:700; color:var(--tx-3); }
+.cev-n b{
+  font-size:11.5px; font-weight:800; letter-spacing:-.3px; font-variant-numeric:tabular-nums;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.cev-n .cev-a.on{ background:rgba(79,124,255,.16); border-color:rgba(79,124,255,.45); }
+.cev-n .cev-a.on b{ color:color-mix(in srgb, var(--accent) 72%, #fff); }
+:root[data-theme="light"] .cev-n .cev-a.on b{ color:#2b56d6; }
+.cev-n .cev-a em{
+  align-self:flex-start; margin-top:1px; font-style:normal; font-size:8px; font-weight:800;
+  color:#fff; background:var(--accent); border-radius:4px; padding:0 4px; line-height:1.5;
+}
+.cev-nt{ margin-top:6px; font-size:10.5px; line-height:1.5; color:var(--tx-2); word-break:break-word; }
+
+/* ── ⇅ 순서 편집 — 상단 탭 순서 바 ── */
+.catbar{
+  margin:4px 12px 8px; padding:9px 10px; border-radius:12px;
+  background:var(--card); border:1px solid rgba(79,124,255,.3);
+}
+.cb-hd{ display:flex; align-items:center; gap:6px; margin-bottom:7px; }
+.cb-t{ font-size:11.5px; font-weight:800; color:var(--tx-2); letter-spacing:-.2px; }
+.cb-hd em{ font-style:normal; font-size:10px; font-weight:800; color:var(--tx-3); font-variant-numeric:tabular-nums; }
+.cb-hd .ghost.tiny{ margin-left:auto; }
+.cb-chips{ display:flex; gap:5px; overflow-x:auto; padding-bottom:2px; scrollbar-width:none; }
+.cb-chips::-webkit-scrollbar{ display:none; }
+.cb-chip{
+  flex:0 0 auto; height:28px; padding:0 9px; border-radius:999px;
+  background:var(--card-2); border:1px solid var(--line-2);
+  font-size:11px; font-weight:700; color:var(--tx-2); white-space:nowrap;
+}
+.cb-chip.on{ background:var(--accent); border-color:var(--accent); color:#fff; }
+.cb-acts{ display:flex; align-items:center; gap:6px; margin-top:8px; }
+.cb-mv{
+  width:38px; height:30px; border-radius:9px; background:var(--card-2); border:1px solid var(--line-2);
+  color:var(--tx-2); font-size:12px; font-weight:800; line-height:1;
+}
+.cb-mv:active{ background:var(--accent-soft); color:var(--accent); }
+.cb-mv:disabled{ opacity:.32; }
+.cb-tip{ flex:1 1 auto; min-width:0; font-size:10px; line-height:1.45; color:var(--tx-3); }

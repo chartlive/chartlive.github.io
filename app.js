@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.4.0';
+const VERSION = 'v4.5.0';
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');
@@ -226,6 +226,7 @@ const state = {
   jinaDown: 0,
   sparkAt: {},
   reorder: false,      // v4.4.0 · 종목 순서 편집 모드
+  catSel: 'watch',     // v4.5.0 · 순서 편집 바에서 고른 상단 탭(◀ ▶ 로 옮긴다)
 };
 
 const CHANGE_SRC = { cnbc:'CNBC', nidx:'네이버', nstk:'네이버', coin:'업비트', gold:'gold-api', ysym:'Yahoo', derive:'계산' };
@@ -1340,12 +1341,30 @@ function renderList() {
 
   const reorder = !!state.reorder;
   let html = '';
+  /* v4.5.0 · 시장 화면에서 바로 상단 탭 순서까지 바꾼다 */
+  if (reorder) html += catBarHtml();
   for (const g of groups) {
     html += `<div class="sec"><span>${g.title}</span><em>${g.items.length}</em></div>`;
     html += g.items.map(it => rowHtml(it, reorder)).join('');
   }
   html += `<div class="listfoot">국내는 네이버 금융(한국거래소), 해외는 CNBC, 코인은 업비트·빗썸 기준이에요.<br>시세는 참고용이며 투자 판단의 책임은 본인에게 있습니다.</div>`;
   host.innerHTML = html;
+
+  /* 순서 편집 바 — 칩을 고르고 ◀ ▶ 로 옮기면 상단 탭·스와이프 순서가 같이 바뀐다 */
+  const cb = $('#catBar', host);
+  if (cb) cb.addEventListener('click', (e) => {
+    const t = e.target && e.target.closest ? e.target.closest('[data-csel],[data-cstep],[data-creset]') : null;
+    if (!t) return;
+    e.preventDefault();
+    if (t.hasAttribute('data-creset')) {
+      resetCatOrder(); buildTabs(); renderList();
+      toast(AI_TXT('탭 순서를 기본값으로 되돌렸어요'));
+      return;
+    }
+    if (t.dataset.csel) { state.catSel = t.dataset.csel; renderList(); return; }
+    const dir = Number(t.dataset.cstep) < 0 ? -1 : 1;
+    if (moveCat(state.catSel, dir)) { buildTabs(); renderList(); }
+  });
 
   $$('.row', host).forEach(el => {
     const id = el.dataset.id;
@@ -1381,7 +1400,29 @@ function syncOrderUI() {
 function toggleReorder() {
   state.reorder = !state.reorder;
   renderList();
-  if (state.reorder) toast('↑ ↓ 버튼으로 종목 순서를 바꿔보세요');
+  if (state.reorder) toast(AI_TXT('종목 순서와 상단 탭 순서를 여기서 한 번에 바꿔보세요'));
+}
+
+/* v4.5.0 · 순서 편집 바 — 상단 카테고리 탭 순서(ml.catorder.1)를 시장 화면에서 바로 바꾼다.
+   도구 탭의 '탭 순서' 카드와 같은 ORDER.cat 을 쓰므로 어느 쪽에서 바꿔도 똑같이 저장된다. */
+function catBarHtml() {
+  const list = catsOrdered();
+  const sel = catOf(state.catSel) ? state.catSel : ((list[0] && list[0].id) || 'idx');
+  state.catSel = sel;
+  const i = list.findIndex(c => c.id === sel);
+  return `<div class="catbar" id="catBar">
+    <div class="cb-hd">
+      <span class="cb-t">⇅ ${AI_TXT('상단 탭 순서')}</span>
+      <em>${i + 1}/${list.length}</em>
+      <button type="button" class="ghost tiny" data-creset="1">${AI_TXT('초기화')}</button>
+    </div>
+    <div class="cb-chips">${list.map(c => `<button type="button" class="cb-chip${c.id === sel ? ' on' : ''}" data-csel="${c.id}" aria-pressed="${c.id === sel ? 'true' : 'false'}">${c.icon} ${AI_TXT(c.label)}</button>`).join('')}</div>
+    <div class="cb-acts">
+      <button type="button" class="cb-mv" data-cstep="-1"${i <= 0 ? ' disabled' : ''} aria-label="${AI_TXT('왼쪽으로 옮기기')}">◀</button>
+      <button type="button" class="cb-mv" data-cstep="1"${i >= list.length - 1 ? ' disabled' : ''} aria-label="${AI_TXT('오른쪽으로 옮기기')}">▶</button>
+      <span class="cb-tip">${AI_TXT('탭을 고르고 ◀ ▶ 로 옮기면 위쪽 탭에 바로 저장돼요')}</span>
+    </div>
+  </div>`;
 }
 
 function rowHtml(it, reorder) {
@@ -4189,39 +4230,64 @@ function renderSentiment() {
   }
 }
 
-/* ── 2. 주요 경제 일정 (공식 발표 일정 → KST 환산) ──────── */
-/* FOMC=연준 금리결정(둘째 날 14:00 ET), CPI·고용=8:30 ET, PCE=8:30 ET, 금통위=10:00 KST
-   출처: federalreserve.gov FOMC 일정(2026-12-09 기준) · BLS/OMB 2027 발표일정 · 한국은행 2027 금통위 일정(2026-10-29) */
-const ECON_RAW = [
-  /* FOMC */
-  ['2027-01-28T04:00', 'fomc'], ['2027-03-18T03:00', 'fomc'], ['2027-04-29T03:00', 'fomc'], ['2027-06-10T03:00', 'fomc'],
-  ['2027-07-29T03:00', 'fomc'], ['2027-09-16T03:00', 'fomc'], ['2027-10-28T03:00', 'fomc'], ['2027-11-18T04:00', 'fomc'],
-  /* CPI */
-  ['2027-01-13T22:30', 'cpi'], ['2027-02-11T22:30', 'cpi'], ['2027-03-10T22:30', 'cpi'], ['2027-04-13T21:30', 'cpi'],
-  ['2027-05-12T21:30', 'cpi'], ['2027-06-10T21:30', 'cpi'], ['2027-07-14T21:30', 'cpi'], ['2027-08-11T21:30', 'cpi'],
-  ['2027-09-14T21:30', 'cpi'], ['2027-10-14T21:30', 'cpi'], ['2027-11-10T22:30', 'cpi'], ['2027-12-10T22:30', 'cpi'],
-  /* 고용보고서(비농업) */
-  ['2027-01-08T22:30', 'nfp'], ['2027-02-05T22:30', 'nfp'], ['2027-03-05T22:30', 'nfp'], ['2027-04-02T21:30', 'nfp'],
-  ['2027-05-07T21:30', 'nfp'], ['2027-06-04T21:30', 'nfp'], ['2027-07-02T21:30', 'nfp'], ['2027-08-06T21:30', 'nfp'],
-  ['2027-09-03T21:30', 'nfp'], ['2027-10-08T21:30', 'nfp'], ['2027-11-05T22:30', 'nfp'], ['2027-12-03T22:30', 'nfp'],
-  /* PCE 물가 */
-  ['2027-01-28T22:30', 'pce'], ['2027-02-25T22:30', 'pce'], ['2027-03-31T21:30', 'pce'], ['2027-04-29T21:30', 'pce'],
-  ['2027-05-27T21:30', 'pce'], ['2027-06-25T21:30', 'pce'], ['2027-07-29T21:30', 'pce'], ['2027-08-25T21:30', 'pce'],
-  ['2027-09-30T21:30', 'pce'], ['2027-10-28T21:30', 'pce'], ['2027-11-24T22:30', 'pce'], ['2027-12-22T22:30', 'pce'],
-  /* 한국은행 금통위 (기준금리 결정) */
-  ['2027-01-14T10:00', 'bok'], ['2027-02-25T10:00', 'bok'], ['2027-04-09T10:00', 'bok'], ['2027-05-27T10:00', 'bok'],
-  ['2027-07-15T10:00', 'bok'], ['2027-08-26T10:00', 'bok'], ['2027-10-15T10:00', 'bok'], ['2027-11-25T10:00', 'bok'],
-];
-const ECON_KIND = {
-  fomc: { name:'미국 FOMC 금리결정', stars:3, tag:'US', col:'us' },
-  cpi:  { name:'미국 소비자물가(CPI)', stars:3, tag:'US', col:'us' },
-  nfp:  { name:'미국 고용보고서(비농업)', stars:3, tag:'US', col:'us' },
-  pce:  { name:'미국 PCE 물가', stars:2, tag:'US', col:'us' },
-  bok:  { name:'한국은행 금통위', stars:3, tag:'KR', col:'kr' },
+/* ── 2. 📅 증시 캘린더 (v4.5.0) ────────────────────────────
+   data/calendar.json = GitHub Actions(.github/workflows/update-calendar.yml)가 하루 4회
+   ForexFactory 주간 일정 JSON(ff_calendar_thisweek/nextweek)을 받아 KST 로 바꾸고,
+   data/official.json 의 공식 확인 일정(한국거래소·한국은행·연준·BLS)을 병합해 커밋한 파일.
+   · 화면은 이 파일 하나만 읽는다(외부 API 직접 호출 없음 → 차단·지연 없음, 오프라인은 서비스워커 캐시)
+   · 공식 일정은 제목·설명이 4개 언어로 들어 있고, 지표 이름은 i18n-data.js 의 calTitles 표를 쓴다. */
+const CAL = { data:null, at:0, busy:false, err:'', filter:'all', offMore:12 };
+const CAL_RANGE = 14;          // 오늘부터 14일치를 날짜별로, 그 뒤 공식 일정은 아래 '주요 공식 일정'으로
+const CAL_FLAG = { USD:'🇺🇸', EUR:'🇪🇺', GBP:'🇬🇧', JPY:'🇯🇵', CNY:'🇨🇳', KRW:'🇰🇷', KR:'🇰🇷',
+  CAD:'🇨🇦', AUD:'🇦🇺', NZD:'🇳🇿', CHF:'🇨🇭', ALL:'🌐' };
+const CAL_BADGE = { USD:'us', EUR:'us', GBP:'us', CAD:'us', CHF:'us', AUD:'us', NZD:'us',
+  JPY:'us', CNY:'us', KRW:'kr', KR:'kr', ALL:'' };
+
+const CAL_L = {
+  ko: { wd:['일','월','화','수','목','금','토'], today:'오늘', tomorrow:'내일', allDay:'종일',
+    date:(m, d, w) => `${m}월 ${d}일 (${w})`, prev:'이전', fc:'예상', act:'실제', released:'발표',
+    cnt:(n, h) => `일정 ${n}개 · 중요 ${h}개`, upd:(s) => `업데이트 ${s}`,
+    none:'이 조건에 맞는 일정이 없어요', official:'📌 다음 주요 공식 일정', more:(n) => `공식 일정 ${n}개 더 보기`,
+    loading:'일정을 불러오는 중…', fail:'일정을 불러오지 못했어요 · 잠시 후 다시 시도해 주세요', retry:'다시 시도' },
+  en: { wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], today:'Today', tomorrow:'Tomorrow', allDay:'All day',
+    date:(m, d, w) => `${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m - 1]} ${d} (${w})`,
+    prev:'Previous', fc:'Forecast', act:'Actual', released:'Released',
+    cnt:(n, h) => `${n} events · ${h} high impact`, upd:(s) => `Updated ${s}`,
+    none:'No events match this filter', official:'📌 Next official events', more:(n) => `Show ${n} more official events`,
+    loading:'Loading the calendar…', fail:'Could not load the calendar. Please try again.', retry:'Retry' },
+  zh: { wd:['周日','周一','周二','周三','周四','周五','周六'], today:'今天', tomorrow:'明天', allDay:'全天',
+    date:(m, d, w) => `${m}月${d}日 (${w})`, prev:'前值', fc:'预期', act:'实际', released:'已公布',
+    cnt:(n, h) => `日程 ${n}个 · 重要 ${h}个`, upd:(s) => `更新 ${s}`,
+    none:'没有符合条件的日程', official:'📌 后续官方日程', more:(n) => `再显示${n}个官方日程`,
+    loading:'正在加载日程…', fail:'无法加载日程，请稍后重试。', retry:'重试' },
+  ja: { wd:['日','月','火','水','木','金','土'], today:'今日', tomorrow:'明日', allDay:'終日',
+    date:(m, d, w) => `${m}月${d}日 (${w})`, prev:'前回', fc:'予想', act:'実績', released:'発表済み',
+    cnt:(n, h) => `予定 ${n}件 · 重要 ${h}件`, upd:(s) => `更新 ${s}`,
+    none:'条件に合う予定がありません', official:'📌 今後の公式予定', more:(n) => `公式予定をあと${n}件表示`,
+    loading:'予定を読み込み中…', fail:'予定を読み込めませんでした。しばらくして再度お試しください。', retry:'再試行' },
 };
-const ECON = ECON_RAW.map(([iso, kind]) => ({ t: new Date(iso + ':00+09:00').getTime(), iso, kind, ...ECON_KIND[kind] }))
-  .sort((a, b) => a.t - b.t);
-const CAL = { open:false };
+function calLang() { return (window.ML && ML.lang()) || 'ko'; }
+function calT() { return CAL_L[calLang()] || CAL_L.ko; }
+
+/* 지표 이름 번역표 — i18n-data.js 의 calTitles [영문, 한국어, 中文, 日本語] */
+const CAL_TMAP = new Map();
+((window.ML_I18N_DATA && window.ML_I18N_DATA.calTitles) || []).forEach((r) => {
+  if (Array.isArray(r) && r[0]) CAL_TMAP.set(r[0], r);
+});
+function calTitle(ev) {
+  if (!ev) return '';
+  const t = ev.title;
+  if (t && typeof t === 'object') return t[calLang()] || t.ko || t.en || '';
+  const row = CAL_TMAP.get(t);
+  if (!row) return String(t || '');
+  const lang = calLang();
+  return lang === 'ko' ? (row[1] || t) : lang === 'zh' ? (row[2] || t) : lang === 'ja' ? (row[3] || t) : t;
+}
+function calNote(ev) {
+  const n = ev && ev.note;
+  if (!n || typeof n !== 'object') return '';
+  return n[calLang()] || n.ko || '';
+}
 function dday(t) {
   const now = new Date();
   const d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
@@ -4233,27 +4299,180 @@ function dday(t) {
   if (n > 1) return `D-${n}`;
   return `${-n}일 전`;
 }
-function renderCalendar() {
-  const el = $('#calList'); if (!el) return;
+function calStartOfDay(ts) {
+  const d = new Date(ts);
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+}
+function calHm(ev) { return ev.allDay ? '' : (ev.time || ''); }
+
+async function loadCalendar(force) {
+  if (CAL.busy) return;
+  if (!force && CAL.data && Date.now() - CAL.at < 120000) { renderCalView(); renderCalendar(); return; }
+  CAL.busy = true; CAL.err = '';
+  if (!CAL.data) renderCalView();
+  try {
+    const url = 'data/calendar.json?v=' + VERSION + (force ? '&t=' + Date.now() : '');
+    const r = await withTimeout(fetch(url, { cache: force ? 'reload' : 'default' }), 9000, '캘린더');
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const j = await r.json();
+    const list = [];
+    for (const e of (j.events || [])) {
+      if (!e || !e.date) continue;
+      const ts = Date.parse(e.kst || (e.date + 'T' + (e.time || '00:00') + ':00+09:00'));
+      if (!Number.isFinite(ts)) continue;
+      list.push(Object.assign({}, e, { ts }));
+    }
+    list.sort((a, b) => a.ts - b.ts || (a.official ? -1 : 1));
+    CAL.data = list;
+    CAL.meta = { updatedAt: j.updatedAt || '', source: j.source || '' };
+    CAL.at = Date.now();
+  } catch (e) {
+    CAL.err = String((e && e.message) || e);
+  }
+  CAL.busy = false;
+  renderCalView();
+  renderCalendar();
+}
+
+function calInRange(ev, from, to) { return ev.ts >= from && ev.ts < to; }
+function calPass(ev, f) {
+  if (f === 'high') return ev.impact === 'High';
+  if (f === 'us') return ev.country === 'USD' || ev.country === 'US';
+  if (f === 'kr') return ev.country === 'KR' || ev.country === 'KRW';
+  if (f === 'etc') return !(ev.country === 'USD' || ev.country === 'US' || ev.country === 'KR' || ev.country === 'KRW');
+  return true;
+}
+function calEvHtml(ev, now) {
+  const L = calT();
+  const imp = ev.impact === 'High' ? 3 : ev.impact === 'Medium' ? 2 : 1;
+  const fired = ev.actual != null && String(ev.actual).trim() !== '';
+  const past = ev.ts < now;
+  const tm = calHm(ev);
+  const flag = CAL_FLAG[ev.country] || '🌐';
+  const ticker = ev.tag || ev.country;
+  const note = calNote(ev);
+  return `<div class="cev${imp === 3 ? ' hi' : ''}${past ? ' past' : ''}${ev.official ? ' off' : ''}">
+    <div class="cev-t">${tm ? `<b>${tm}</b><em>KST</em>` : `<b class="allday">${L.allDay}</b>`}</div>
+    <div class="cev-b">
+      <div class="cev-top">
+        <span class="badge ${CAL_BADGE[ev.country] || ''}">${flag} ${ticker}</span>
+        <span class="cev-st" aria-label="${imp}/3">${'★'.repeat(imp)}${'☆'.repeat(3 - imp)}</span>
+        <span class="cev-ti">${calTitle(ev)}</span>
+      </div>
+      <div class="cev-n">
+        <span><i>${L.prev}</i><b>${ev.previous || '–'}</b></span>
+        <span><i>${L.fc}</i><b>${ev.forecast || '–'}</b></span>
+        <span class="cev-a${fired ? ' on' : ''}"><i>${L.act}</i><b>${fired ? ev.actual : '–'}</b>${fired ? `<em>${L.released}</em>` : ''}</span>
+      </div>
+      ${note ? `<div class="cev-nt">${note}</div>` : ''}
+    </div>
+  </div>`;
+}
+
+function renderCalView() {
+  const host = $('#calBody');
+  if (!host) return;
+  const L = calT();
   const now = Date.now();
-  const up = ECON.filter(e => e.t >= now - 3600e3);
-  const list = CAL.open ? up.slice(0, 24) : up.slice(0, 6);
-  if (!up.length) { el.innerHTML = '<div class="sg-empty">예정된 일정이 없어요</div>'; return; }
-  el.innerHTML = list.map(e => {
-    const d = new Date(e.t);
-    const time = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  const day0 = calStartOfDay(now);
+  const to = day0 + CAL_RANGE * 864e5;
+
+  if (!CAL.data) {
+    host.innerHTML = `<div class="calv-msg">${CAL.err ? AI_TXT(L.fail) + `<button class="ghost" id="calRetry" type="button">${AI_TXT(L.retry)}</button>` : AI_TXT(L.loading)}</div>`;
+    const rt = $('#calRetry');
+    if (rt) rt.onclick = () => loadCalendar(true);
+    $('#calSum') && ($('#calSum').textContent = '');
+    return;
+  }
+
+  const inRange = CAL.data.filter((e) => calInRange(e, day0, to));
+  const shown = inRange.filter((e) => calPass(e, CAL.filter));
+  const nHigh = inRange.filter((e) => e.impact === 'High').length;
+
+  /* 상단 필터 칩의 개수 배지 */
+  $$('#calChips [data-calf]').forEach((b) => {
+    const f = b.dataset.calf;
+    b.classList.toggle('on', f === CAL.filter);
+    b.setAttribute('aria-pressed', f === CAL.filter ? 'true' : 'false');
+    const n = inRange.filter((e) => calPass(e, f)).length;
+    let cnt = b.querySelector('.cnt');
+    if (!cnt) { cnt = document.createElement('span'); cnt.className = 'cnt'; b.appendChild(cnt); }
+    cnt.textContent = String(n);
+  });
+
+  const sum = $('#calSum');
+  if (sum) sum.textContent = `${L.cnt(shown.length, shown.filter((e) => e.impact === 'High').length)}` +
+    (CAL.meta && CAL.meta.updatedAt ? ` · ${L.upd(calStamp(CAL.meta.updatedAt))}` : '');
+
+  let html = '';
+  if (!shown.length) {
+    html += `<div class="calv-msg">${L.none}</div>`;
+  } else {
+    const byDay = new Map();
+    for (const e of shown) {
+      if (!byDay.has(e.date)) byDay.set(e.date, []);
+      byDay.get(e.date).push(e);
+    }
+    const days = [...byDay.keys()].sort();
+    for (const d of days) {
+      const arr = byDay.get(d);
+      const dt = new Date(d + 'T00:00:00+09:00');
+      const d0 = calStartOfDay(dt.getTime());
+      const rel = d0 === day0 ? L.today : d0 === day0 + 864e5 ? L.tomorrow : '';
+      html += `<div class="calv-day${rel ? ' now' : ''}">
+        <span>${L.date(dt.getMonth() + 1, dt.getDate(), L.wd[dt.getDay()])}</span>
+        ${rel ? `<em>${rel}</em>` : ''}
+        <b>${arr.length}</b>
+      </div>`;
+      html += arr.map((e) => calEvHtml(e, now)).join('');
+    }
+  }
+
+  /* 14일 뒤 공식 일정 — 연말·연초 휴장, 금통위, FOMC 처럼 미리 알아야 하는 것들 */
+  const later = CAL.data.filter((e) => e.official && e.ts >= to).sort((a, b) => a.ts - b.ts);
+  if (later.length) {
+    html += `<div class="calv-day rest"><span>${L.official}</span><b>${later.length}</b></div>`;
+    html += later.slice(0, CAL.offMore).map((e) => calEvHtml(e, now)).join('');
+    if (later.length > CAL.offMore) {
+      html += `<button class="ghost wide" id="calOffMore" type="button">${L.more(Math.min(12, later.length - CAL.offMore))}</button>`;
+    }
+  }
+  host.innerHTML = html;
+  const more = $('#calOffMore');
+  if (more) more.onclick = () => { CAL.offMore += 12; renderCalView(); };
+
+  const foot = $('#calFoot');
+  if (foot) foot.textContent = AI_TXT('발표 시각은 한국시간(KST)이에요. 일정·수치는 자동 수집이라 바뀔 수 있어요.') +
+    (CAL.meta && CAL.meta.updatedAt ? ` · ${L.upd(calStamp(CAL.meta.updatedAt))}` : '');
+}
+function calStamp(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return String(iso).slice(0, 16).replace('T', ' ');
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getMonth() + 1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+/* 도구 탭 요약 — 다가오는 3건 + '전체 보기' */
+function renderCalendar() {
+  const el = $('#calList');
+  if (!el) return;
+  if (!CAL.data) {
+    el.innerHTML = `<div class="sg-empty">${CAL.err ? AI_TXT('일정을 불러오지 못했어요') : AI_TXT('일정을 불러오는 중…')}</div>`;
+    return;
+  }
+  const now = Date.now();
+  const up = CAL.data.filter((e) => e.ts >= now - 10 * 60e3).slice(0, 3);
+  if (!up.length) { el.innerHTML = `<div class="sg-empty">${AI_TXT('예정된 일정이 없어요')}</div>`; return; }
+  el.innerHTML = up.map((e) => {
+    const d = new Date(e.ts);
+    const time = e.allDay ? calT().allDay : e.time;
+    const imp = e.impact === 'High' ? 3 : e.impact === 'Medium' ? 2 : 1;
     return `<div class="cal-row">
-      <div class="cal-dd"><b>${dday(e.t)}</b><em>${d.getMonth() + 1}/${d.getDate()}</em></div>
-      <div class="cal-main"><div class="cal-nm"><span class="badge ${e.col}">${e.tag}</span>${e.name}</div>
-        <div class="cal-sub">${time} KST · <span class="stars">${'★'.repeat(e.stars)}${'☆'.repeat(3 - e.stars)}</span></div></div>
+      <div class="cal-dd"><b>${dday(e.ts)}</b><em>${d.getMonth() + 1}/${d.getDate()}</em></div>
+      <div class="cal-main"><div class="cal-nm"><span class="badge ${CAL_BADGE[e.country] || ''}">${CAL_FLAG[e.country] || '🌐'} ${e.tag || e.country}</span>${calTitle(e)}</div>
+        <div class="cal-sub">${time} ${e.allDay ? '' : 'KST'} · <span class="stars">${'★'.repeat(imp)}${'☆'.repeat(3 - imp)}</span></div></div>
     </div>`;
   }).join('');
-  const more = $('#calMore');
-  if (more) {
-    const rest = up.length - 6;
-    more.hidden = rest <= 0;
-    more.textContent = CAL.open ? '접기' : `다음 일정 ${Math.min(rest, 18)}개 더 보기`;
-  }
 }
 
 /* ── 3. 내 포트폴리오 (기기 저장) ─────────────────────── */
@@ -4847,6 +5066,7 @@ function setNav(nav) {
   const isMarket = nav === 'market' || nav === 'watch';
   $('#view-market').hidden = !isMarket;
   $('#view-search').hidden = nav !== 'search';
+  $('#view-calendar').hidden = nav !== 'calendar';
   $('#view-news').hidden = nav !== 'news';
   $('#view-tools').hidden = nav !== 'tools';
   const hdr = $('#hdr');
@@ -4860,6 +5080,9 @@ function setNav(nav) {
     setTimeout(() => { $('#searchInput').focus({ preventScroll:true }); }, 60);
     loadKrx().then(() => { if (search.q) renderSearch(); });
     renderSearch();
+  } else if (nav === 'calendar') {
+    renderCalView();
+    loadCalendar();
   } else if (nav === 'news') {
     renderNews();
     loadNews();
@@ -5012,8 +5235,17 @@ function bind() {
   bindPortfolio();
   bindDocs();
   bindCapture();
-  const calMore = $('#calMore');
-  if (calMore) calMore.onclick = () => { CAL.open = !CAL.open; renderCalendar(); };
+  const calOpen = $('#calOpen');
+  if (calOpen) calOpen.onclick = () => setNav('calendar');
+  const calRefresh = $('#calRefresh');
+  if (calRefresh) calRefresh.onclick = () => { CAL.at = 0; loadCalendar(true).then(() => toast(AI_TXT(CAL.err ? '일정을 불러오지 못했어요' : '일정을 새로 불러왔어요'))); };
+  const calChips = $('#calChips');
+  if (calChips) calChips.onclick = (ev) => {
+    const b = ev.target && ev.target.closest ? ev.target.closest('[data-calf]') : null;
+    if (!b) return;
+    CAL.filter = b.dataset.calf;
+    renderCalView();
+  };
   $('#searchBtn').onclick = () => setNav('search');
   $('#newsRefresh') && ($('#newsRefresh').onclick = () => loadNews(true));
   $('#landClose') && ($('#landClose').onclick = exitLandscape);
@@ -6107,6 +6339,7 @@ function init() {
   const p = new URLSearchParams(location.search);
   const pnav = p.get('nav');
   if (pnav === 'search') setNav('search');
+  else if (pnav === 'calendar') setNav('calendar');
   else if (pnav === 'news') setNav('news');
   else if (pnav === 'tools') setNav('tools');
   else if (p.get('tab') === 'watch') { state.tab = 'watch'; buildTabs(); setNav('watch'); }
@@ -6133,6 +6366,7 @@ function init() {
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }
   setTimeout(() => loadKrx(), 1200);
+  setTimeout(() => loadCalendar(), 900);   // v4.5.0 · 증시 캘린더(도구 탭 요약에도 쓰인다)
 }
 
 document.addEventListener('DOMContentLoaded', init);
