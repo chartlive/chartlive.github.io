@@ -4157,7 +4157,7 @@ function renderTools() {
 
 /* ── 실시간 경제 뉴스 피드 (v4.2.4) ─────────────────────
    언론사 공개 RSS·REST를 브라우저에서 '직접' 받는다(프록시·rss2json 캐시 없음 → 지연 없음).
-   · ⚡속보: 뉴시스 속보 RSS(수 분 내) + CNBC Top News(해외 속보)
+   · ⚡속보: 최근 60분 안에 들어온 모든 분류 기사(뉴스와이어 잡뉴스는 싣지 않는다)
    · 🇰🇷국내: 뉴시스 경제·산업 RSS
    · 🌎해외: CNBC Economy·World·Asia RSS + MarketWatch Top Stories
    · 🪙코인: 블록미디어(워드프레스 REST)·AMBCrypto(REST)·Bitcoin.com News RSS
@@ -4166,7 +4166,7 @@ const NEWS_KEY = 'ml.news.2';
 const NEWS_TTL = 45000;                 // 탭 전환 쿨타임 45초
 const NEWS_AUTO = 60000;                // 뉴스 탭을 보는 동안 자동 갱신 60초
 const NEWS_FRESH = 30 * 60000;          // NEW 강조 기준 30분
-const NEWS_BRK_SPAN = 3 * 3600000;      // 속보 탭에 남기는 구간 3시간
+const NEWS_BRK_SPAN = 60 * 60000;       // 속보 탭 = 최근 60분 기사
 const NEWS = {
   items: [], at: 0, busy: false, filter: 'all', lastOk: 0, lastTotal: 0, failed: [], rev: 0,
   cats: [
@@ -4178,8 +4178,6 @@ const NEWS = {
   ],
   prio: { kr: 1, global: 2, coin: 3, brk: 4 },   // 같은 기사가 여러 피드에 있으면 내용 분류(국내·해외·코인)를 남긴다
   sources: [
-    { id:'ns-sokbo',  cat:'brk',    name:'뉴시스',      tag:'속보',  kind:'xml', max:30, url:'https://www.newsis.com/RSS/sokbo.xml' },
-    { id:'cnbc-top',  cat:'brk',    name:'CNBC',        tag:'속보',  kind:'xml', max:12, url:'https://www.cnbc.com/id/100003114/device/rss/rss.html' },
     { id:'ns-eco',    cat:'kr',     name:'뉴시스',      tag:'경제',  kind:'xml', max:30, url:'https://www.newsis.com/RSS/economy.xml' },
     { id:'ns-ind',    cat:'kr',     name:'뉴시스',      tag:'산업',  kind:'xml', max:16, url:'https://www.newsis.com/RSS/industry.xml' },
     { id:'cnbc-eco',  cat:'global', name:'CNBC',        tag:'경제',  kind:'xml', max:12, url:'https://www.cnbc.com/id/20910258/device/rss/rss.html' },
@@ -4269,14 +4267,9 @@ function newsLoadCache() {
 }
 function newsByCat(id) {
   const now = Date.now();
-  // '전체'는 경제 뉴스(국내·해외·코인) — 와이어 속보는 '⚡속보' 탭에서 본다.
-  // (경제 기사가 속보에도 실리면 중복 제거에서 '국내'로 남으므로 전체에서 빠지지 않는다)
-  if (id === 'all') return NEWS.items.filter(it => it.cat !== 'brk');
-  // 속보 = 속보 피드 최근 3시간 + 모든 분류의 최근 30분(NEW) 기사
-  if (id === 'brk') return NEWS.items.filter(it => {
-    const age = now - (it.ts || 0);
-    return (it.cat === 'brk' && age <= NEWS_BRK_SPAN) || age <= NEWS_FRESH;
-  });
+  if (id === 'all') return NEWS.items;
+  // 속보 = 최근 60분 안에 들어온 기사(분류 불문, 시간순)
+  if (id === 'brk') return NEWS.items.filter(it => now - (it.ts || 0) <= NEWS_BRK_SPAN);
   return NEWS.items.filter(it => it.cat === id);
 }
 function newsIsFresh(ts) { return isNum(ts) && ts > 0 && Date.now() - ts <= NEWS_FRESH; }
@@ -4392,7 +4385,7 @@ function renderNews(silent) {
   const anchor = silent ? newsAnchor() : null;
   chipsEl.innerHTML = NEWS.cats.map(c => {
     const n = newsByCat(c.id).length;
-    const tip = c.id === 'brk' ? '속보 피드 최근 3시간 + 모든 분류 최근 30분' : c.id === 'all' ? '전체 기사' : '';
+    const tip = c.id === 'brk' ? '최근 60분 안에 들어온 기사' : c.id === 'all' ? '전체 기사' : '';
     return `<button type="button" data-ncat="${c.id}" class="${NEWS.filter === c.id ? 'on' : ''}" aria-pressed="${NEWS.filter === c.id}"${tip ? ` title="${tip}"` : ''}>${c.label}<b class="cnt">${n}</b></button>`;
   }).join('');
   chipsEl.onclick = (e) => {
@@ -4408,7 +4401,7 @@ function renderNews(silent) {
     listEl.innerHTML = NEWS.busy
       ? '<div class="sloading"><span class="spinner"></span> 뉴스를 불러오는 중…</div>'
       : (NEWS.filter === 'brk'
-        ? '<div class="sempty">최근 3시간 안에 들어온 속보가 없어요.<br><b>전체</b> 탭에서 최신 기사를 볼 수 있어요.</div>'
+        ? '<div class="sempty">최근 60분 안에 들어온 새 기사가 없어요.<br>60초마다 자동으로 다시 확인합니다.</div>'
         : '<div class="sempty">불러온 뉴스가 없어요.<br><b>새로고침</b>을 눌러 다시 시도해 주세요.</div>');
   } else {
     const frag = document.createDocumentFragment();
@@ -4436,8 +4429,8 @@ function renderNews(silent) {
   if (foot) {
     let txt = '';
     if (NEWS.at) {
-      txt = `전체 = 국내·해외·코인 경제 뉴스 · ⚡속보 = 뉴시스 속보(최근 3시간) + 모든 분류 최근 30분 기사.`;
-      txt += ` 출처: 뉴시스(속보·경제·산업) · CNBC(Top·Economy·World·Asia) · MarketWatch · 블록미디어 · AMBCrypto · Bitcoin.com News — 언론사 RSS/REST 직접 수신(프록시·캐시 없음)`;
+      txt = `⚡속보 = 최근 60분 안에 들어온 기사 · NEW = 최근 30분 기사.`;
+      txt += ` 출처: 뉴시스(경제·산업) · CNBC(Economy·World·Asia) · MarketWatch · 블록미디어 · AMBCrypto · Bitcoin.com News — 언론사 RSS/REST 직접 수신(프록시·캐시 없음)`;
       if (NEWS.failed && NEWS.failed.length) txt += ` · 일부 출처 일시 오류(${NEWS.failed.join(', ')})`;
       txt += ' · 기사를 누르면 원문이 새 탭에서 열립니다.';
     } else if (NEWS.busy) {
