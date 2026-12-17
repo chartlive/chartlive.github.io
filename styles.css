@@ -833,3 +833,7 @@ main{ padding-bottom:calc(var(--nav-h) + 26px + env(safe-area-inset-bottom)); }
 /* 영문·중문·일문 라벨이 길어도 차트 상단 버튼이 잘리지 않게 */
 :root:not([data-lang="ko"]) .ctype button{ font-size:10.5px; padding:0 3px; }
 :root:not([data-lang="ko"]) .ctype .cfull{ font-size:13px; }
+
+/* 종목 상세 하단 설명 — 문장 단위 블록 */
+.d-note .dn{ display:block; }
+.d-note .dn + .dn{ margin-top:3px; }

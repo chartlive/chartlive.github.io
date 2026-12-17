@@ -1679,7 +1679,8 @@ function updateSheet() {
     if (it.cat === 'coin') parts.push('코인 시세·차트 마지막 봉은 업비트 WebSocket 체결가로 실시간 갱신돼요.');
     if (CH.item && CH.item.id === it.id && CH.src) parts.push(`차트는 ${CH.src} OHLC 기준이에요.`);
     parts.push('시세는 참고용이며 투자 판단의 책임은 본인에게 있어요.');
-    note.innerHTML = parts.join(' ');
+    /* 문장마다 따로 그린다 — 다국어 번역이 문장 단위로 정확히 걸리게(이어 붙이면 일부만 번역된다) */
+    note.innerHTML = parts.map(t => `<span class="dn">${t}</span>`).join('');
   }
   if (land.on) { updateFsHead(); scheduleDraw(); }
 }
