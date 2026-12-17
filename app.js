@@ -1049,7 +1049,7 @@ async function loadKisFutures(keys) {
       low: num(d.low) > 0 ? num(d.low) : NaN,
       vol: num(d.volume) > 0 ? num(d.volume) : NaN,
       contract: d.code || '', expiry: String(d.expiry || '').replace(/-/g, '.'), cm: cmLabelOf(d.expiry), cmT: '',
-      ts: d.ts || Date.now(), src: '한투 KIS', delayed: false, mst: '', stale: !!d.stale,
+      ts: d.ts || Date.now(), src: '한투 KIS', delayed: false, mst: '', stale: !!d.stale, night: !!d.night,
     };
     ok++;
   }

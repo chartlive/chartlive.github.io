@@ -206,21 +206,26 @@ async function priceOf(env, key, attempts = 3) {
           lastQuote[key] = { q: p, t: Date.now(), night: isNight };
           return p;
         }
-        last = {
-          ok: false, src: 'kis', id: key, code, mkt,
-          msg: (r && r.json && (r.json.msg1 || r.json.msg_cd)) || (r && r.text || '').slice(0, 120),
-        };
+        const msg1 = (r && r.json && r.json.msg1) || '';
+        const msgCd = (r && r.json && r.json.msg_cd) || '';
+        last = { ok: false, src: 'kis', id: key, code, mkt, msg: msg1 || msgCd || (r && r.text || '').slice(0, 120) };
+        /* 초당 제한·인증 같은 일시 오류면 다음 월물로 넘어가지 않는다(엉뚱한 월물 가격 방지) */
+        if (/^EGW/.test(msgCd) || /초당|유효하지 않은|잠시/.test(msg1)) return cacheOr(last, key, isNight);
       }
       /* 최근월물이 일시적 호출 제한으로 비면 다음 달로 넘기기 전에 한 번 더 시도 */
       await new Promise((res) => setTimeout(res, 300));
     }
   }
-  /* 이번 세션(주간/야간)의 마지막 성공값이 있으면 그 값을 유지 — 종가와 현재가가 번갈아 나오지 않게 */
+  return cacheOr(last || { ok: false, id: key, error: 'no candidate' }, key, isNight);
+}
+
+/* 이번 세션(주간/야간)의 마지막 성공값이 있으면 그 값을 유지 — 종가와 현재가가 번갈아 나오지 않게 */
+function cacheOr(fallback, key, isNight) {
   const cache = lastQuote[key];
   if (cache && cache.night === isNight && Date.now() - cache.t < 20 * 60 * 1000) {
     return Object.assign({}, cache.q, { stale: true });
   }
-  return last || { ok: false, id: key, error: 'no candidate' };
+  return fallback;
 }
 
 /* ── 일·주·월·년 봉 ── */
