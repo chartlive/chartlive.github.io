@@ -1330,7 +1330,7 @@ function fastTick() {
   if (!fast.kisBusy && now >= fast.kisNext) {
     /* 자주 보는 3종(코스피200·코스닥150·미국달러)만 빠르게 — 나머지는 배경 갱신(12초)이 채운다 */
     const KIS_FAST = ['kospi200', 'kosdaq150', 'usdfut'];
-    const need = kisItems().filter(it => KIS_FAST.includes(it.key)
+    const need = kisItems().filter(it => KIS_FAST.includes(it.key) || !state.quotes[it.id]
       || (CH.item && CH.item.id === it.id) || state.watch.includes(it.id));
     if (need.length) {
       fast.kisBusy = true; fast.kisNext = now + 4000;
