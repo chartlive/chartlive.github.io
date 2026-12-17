@@ -110,19 +110,27 @@ async function kisToken(env) {
   return tokPromise;
 }
 
-/* 모든 KIS 호출을 한 줄로 세워 초당 제한(EGW00201)을 피한다 — 4/sec 내외 */
-let kisChain = Promise.resolve();
-function kisQueue(fn, gap = 60) {
-  const p = kisChain.then(async () => {
-    try { return await fn(); }
-    finally { await new Promise((r) => setTimeout(r, gap)); }
-  });
-  kisChain = p.catch(() => {});
-  return p;
+/* KIS 호출 간격을 벌려 초당 제한(EGW00201)을 피한다.
+   ⚠️ Cloudflare Workers 는 다른 요청에서 만든 Promise 를 기다릴 수 없어(handle_cross_request_promise_resolution),
+   전역 promise 체인 대신 '마지막 호출 시각' 숫자만 공유한다. */
+let kisLastAt = 0;
+async function kisQueue(fn, gap = 90) {
+  const now = Date.now();
+  const wait = Math.max(0, kisLastAt + gap - now);
+  kisLastAt = now + wait;
+  if (wait) await new Promise((r) => setTimeout(r, wait));
+  return fn();
 }
 
 async function kisGet(env, path, params, trId, timeout = 9000) {
-  return kisQueue(() => kisGetRaw(env, path, params, trId, timeout));
+  let last = null;
+  for (let i = 0; i < 3; i++) {
+    last = await kisQueue(() => kisGetRaw(env, path, params, trId, timeout));
+    const cd = last && last.json && last.json.msg_cd;
+    if (!(cd && /^EGW/.test(String(cd)))) return last;
+    await new Promise((r) => setTimeout(r, 300 * (i + 1)));
+  }
+  return last;
 }
 
 async function kisGetRaw(env, path, params, trId, timeout = 9000) {
@@ -652,6 +660,530 @@ async function investingCalendar() {
   return { ok: false, src: 'investing', status, ts: now, error: html ? 'parse fail' : 'fetch fail', events: [] };
 }
 
+/* ═══════════════════════════════════════════════════════════════
+   v1.5.0 · 공용 — 메모리 + Cache API 캐시, 네이버 직접 조회, 시장 시간
+   ═══════════════════════════════════════════════════════════════ */
+const mlMem = {};
+async function cachedJSON(key, ttl, fn) {
+  const now = Date.now();
+  const m = mlMem[key];
+  if (m && now - m.t < ttl) return m.d;
+  const cache = caches.default;
+  const ck = new Request('https://ml-cache.internal/' + encodeURIComponent(key));
+  try {
+    const hit = await cache.match(ck);
+    if (hit) {
+      const d = await hit.json();
+      if (d && now - num(d.ts) < ttl) { mlMem[key] = { t: now, d }; return d; }
+    }
+  } catch (_) {}
+  const d = await fn();
+  if (d) mlMem[key] = { t: now, d };
+  if (d && d.ok) {
+    try {
+      await cache.put(ck, new Response(JSON.stringify(d), {
+        headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'max-age=' + Math.max(1, Math.round(ttl / 1000)) },
+      }));
+    } catch (_) {}
+  }
+  return d;
+}
+const NAVER_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
+async function naverJSON(path, timeout = 9000) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), timeout);
+  try {
+    const r = await fetch('https://m.stock.naver.com' + path, {
+      signal: ctl.signal,
+      headers: { 'user-agent': NAVER_UA, accept: 'application/json', referer: 'https://m.stock.naver.com/' },
+    });
+    if (!r.ok) throw new Error('naver ' + r.status);
+    return await r.json();
+  } finally { clearTimeout(timer); }
+}
+function shiftYmd(ymd, days) {
+  const t = Date.UTC(+ymd.slice(0, 4), +ymd.slice(4, 6) - 1, +ymd.slice(6, 8)) + days * 86400000;
+  const d = new Date(t);
+  return '' + d.getUTCFullYear() + pad2(d.getUTCMonth() + 1) + pad2(d.getUTCDate());
+}
+/* 한국 정규장 기준 시각 상태 — open(09:00~15:35) / closed(15:35 이후) / pre(개장 전) / weekend */
+function marketPhase() {
+  const p = kstParts();
+  const dow = p.date.getUTCDay();
+  if (dow === 0 || dow === 6) return 'weekend';
+  if (p.mins < 9 * 60) return 'pre';
+  if (p.mins <= 15 * 60 + 35) return 'open';
+  return 'closed';
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   v1.5.0 · 한투 KIS 투자자 매매동향 1순위 + 네이버 폴백
+   ─ 시장별 일별 : inquire-investor-daily-by-market (FHPTJ04040000)
+   ─ 시장별 시세(시간대) : inquire-investor-time-by-market (FHPPG04650201)
+   ─ 종목별 일별 : investor-trade-by-stock-daily (FHPTJ04160001)
+   거래대금 단위는 KIS 가 백만원 → 앱은 억원(/100)으로 맞춘다.
+   당일 값은 장 종료 후에야 확정되므로, 비어 있으면 네이버 당일치와 병합한다.
+   ═══════════════════════════════════════════════════════════════ */
+const MKT_KIS = { KOSPI: { iscd: '0001', mkt: 'KSP' }, KOSDAQ: { iscd: '1001', mkt: 'KSQ' } };
+function investorRows(j) {
+  const cands = [];
+  if (!j) return cands;
+  for (const k of ['output2', 'output1', 'output']) if (Array.isArray(j[k])) cands.push(j[k]);
+  for (const a of cands) if (a.length && Object.keys(a[0] || {}).some((x) => /ntby/.test(x))) return a;
+  return cands.find((a) => a.length) || [];
+}
+const PB = (o) => ({ p: num(o && o.prsn_ntby_tr_pbmn), f: num(o && o.frgn_ntby_tr_pbmn), o: num(o && o.orgn_ntby_tr_pbmn) });
+const toEok = (v) => Math.round(v / 100);   // 백만원 → 억원
+
+async function kisMarketDaily(env, market, days) {
+  const M = MKT_KIS[market];
+  if (!M) return null;
+  const today = kstParts().ymd;
+  /* 시장별 일별 API 는 FID_INPUT_DATE_1 을 '끝 날짜'로 보고 약 300거래일을 한 번에 준다. */
+  let err = '';
+  let msg = '';
+  let rows = [];
+  for (const back of [0, 1, 2, 3, 4]) {
+    const end = shiftYmd(today, -back);
+    const r = await kisGet(env, '/uapi/domestic-stock/v1/quotations/inquire-investor-daily-by-market', {
+      FID_COND_MRKT_DIV_CODE: 'U', FID_INPUT_ISCD: M.iscd, FID_INPUT_DATE_1: end,
+      FID_INPUT_ISCD_1: M.mkt, FID_INPUT_DATE_2: end, FID_INPUT_ISCD_2: M.iscd,
+    }, 'FHPTJ04040000', 15000);
+    if (!r || r.status !== 200 || !r.json) { err = (r && r.text || '').slice(0, 160); continue; }
+    msg = r.json.msg1 || msg;
+    rows = investorRows(r.json).map((o) => {
+      const v = PB(o);
+      return { d: String(o.stck_bsop_date || ''), p: toEok(v.p), f: toEok(v.f), o: toEok(v.o), close: num(o.bstp_nmix_prpr) };
+    }).filter((x) => /^\d{8}$/.test(x.d));
+    if (rows.length) break;
+    await new Promise((res) => setTimeout(res, 120));
+  }
+  const seen = new Set();
+  const uniq = rows.filter((x) => (seen.has(x.d) ? false : (seen.add(x.d), true)));
+  uniq.sort((a, b) => (a.d < b.d ? 1 : -1));
+  return { rows: uniq, msg, err };
+}
+
+async function kisMarketIntraday(env, market) {
+  const M = MKT_KIS[market];
+  if (!M) return null;
+  const r = await kisGet(env, '/uapi/domestic-stock/v1/quotations/inquire-investor-time-by-market', {
+    FID_COND_MRKT_DIV_CODE: 'U', FID_INPUT_ISCD: M.iscd, FID_INPUT_ISCD_1: M.mkt, FID_INPUT_HOUR_1: '153000',
+  }, 'FHPPG04650201', 12000);
+  if (!r || r.status !== 200 || !r.json) return { pts: [], err: (r && r.text || '').slice(0, 160) };
+  const rows = investorRows(r.json).map((o) => {
+    const v = PB(o);
+    const hm = String(o.bsop_hour || o.stck_cntg_hour || '').replace(/[^0-9]/g, '').slice(0, 4);
+    return { hm, p: toEok(v.p), f: toEok(v.f), o: toEok(v.o) };
+  }).filter((x) => /^\d{4}$/.test(x.hm));
+  rows.sort((a, b) => (a.hm < b.hm ? -1 : 1));
+  return { pts: rows, msg: r.json.msg1 || '', raw: r.json };
+}
+
+async function kisStockDaily(env, code, days) {
+  const today = kstParts().ymd;
+  /* 첫 호출은 '오늘'이 거래일이 아닐 수 있어(TIME LIMIT) 성공하는 날짜까지 하루씩 물러난다.
+     요청 1회당 약 30거래일을 주므로, 더 긴 기간은 30일씩 창을 옮겨 이어 붙인다. */
+  const out = [];
+  let err = '';
+  let base = null;
+  for (let back = 0; back < 6 && !base; back++) {
+    const end = shiftYmd(today, -back);
+    const r = await kisGet(env, '/uapi/domestic-stock/v1/quotations/investor-trade-by-stock-daily', {
+      FID_COND_MRKT_DIV_CODE: 'J', FID_INPUT_ISCD: code, FID_INPUT_DATE_1: end,
+      FID_ORG_ADJ_PRC: '', FID_ETC_CLS_CODE: '',
+    }, 'FHPTJ04160001', 15000);
+    const got = (r && r.json) ? investorRows(r.json) : [];
+    if (got.length) { base = end; pushStockRows(out, got); }
+    else err = (r && r.json && r.json.msg1) || (r && r.text || '').slice(0, 120);
+    await new Promise((res) => setTimeout(res, 100));
+  }
+  const nWin = days > 90 ? 5 : days > 40 ? 3 : days > 20 ? 2 : 1;
+  for (let i = 1; i < nWin && base; i++) {
+    const end = shiftYmd(base, -i * 30);
+    const r = await kisGet(env, '/uapi/domestic-stock/v1/quotations/investor-trade-by-stock-daily', {
+      FID_COND_MRKT_DIV_CODE: 'J', FID_INPUT_ISCD: code, FID_INPUT_DATE_1: end,
+      FID_ORG_ADJ_PRC: '', FID_ETC_CLS_CODE: '',
+    }, 'FHPTJ04160001', 15000);
+    const got = (r && r.json) ? investorRows(r.json) : [];
+    if (!got.length) break;
+    pushStockRows(out, got);
+    await new Promise((res) => setTimeout(res, 100));
+  }
+  const seen = new Set();
+  const rows = out.filter((x) => (seen.has(x.d) ? false : (seen.add(x.d), true))).sort((a, b) => (a.d < b.d ? 1 : -1));
+  return { rows, err: rows.length ? '' : err };
+}
+function pushStockRows(out, got) {
+  for (const o of got) {
+    const d = String(o.stck_bsop_date || '');
+    if (!/^\d{8}$/.test(d)) continue;
+    out.push({ d, c: num(o.stck_clpr), p: num(o.prsn_ntby_qty), f: num(o.frgn_ntby_qty), o: num(o.orgn_ntby_qty) });
+  }
+}
+
+async function naverMarketTrend(market) {
+  const j = await naverJSON('/api/index/' + market + '/trend');
+  const d = Array.isArray(j) ? j[0] : j;
+  if (!d) return null;
+  return { d: String(d.bizdate || '').slice(0, 8), p: num(d.personalValue), f: num(d.foreignValue), o: num(d.institutionalValue) };
+}
+
+/* 시장 매매동향 — 일별 시계열(days) + 오늘 시간대별(intraday) */
+async function marketTrend(env, market, days, forceIntra) {
+  const M = { KOSPI: 'KOSPI', KOSDAQ: 'KOSDAQ', FUT: 'FUT' }[market] || 'KOSPI';
+  const isFut = M === 'FUT';
+  let rows = [], src = '';
+  let intra = { pts: [], src: '' };
+  let kisErr = '';
+  if (!isFut) {
+    const k = await kisMarketDaily(env, M, days).catch((e) => { kisErr = String(e.message || e); return null; });
+    if (k && k.rows.length) { rows = k.rows; src = 'kis'; }
+    if (k && k.err) kisErr = k.err;
+    if (marketPhase() === 'open' || forceIntra) {
+      const it = await kisMarketIntraday(env, M).catch(() => null);
+      if (it && it.pts.length) intra = { pts: it.pts, src: 'kis' };
+      else if (it && it.err) intra.err = it.err;
+    }
+  }
+  /* 네이버 — 오늘 확정치 보강 + KIS 가 비었을 때 폴백 (선물은 네이버가 1순위) */
+  let nv = null;
+  try { nv = await naverMarketTrend(M); } catch (_) {}
+  const today = kstParts().ymd;
+  if (nv) {
+    if (isFut || !rows.length) { rows = [{ d: nv.d, p: nv.p, f: nv.f, o: nv.o }]; src = 'naver'; }
+    else if (nv.d && nv.d !== rows[0].d) {
+      /* KIS 당일 잠정치가 비었거나 직전 영업일이면 네이버 당일 확정치로 채운다 */
+      if (nv.d >= rows[0].d) { rows.unshift({ d: nv.d, p: nv.p, f: nv.f, o: nv.o, nv: 1 }); src = 'kis+naver'; }
+    }
+  }
+  /* KV 스냅샷 — 시간대별 TR 이 비는 경우를 대비해 장중 값을 5분 간격으로 쌓는다 */
+  if (!isFut && !intra.pts.length) {
+    const snap = await intradaySnapshot(env, M).catch(() => null);
+    if (snap && snap.pts && snap.pts.length) intra = { pts: snap.pts, src: 'snapshot' };
+  }
+  const latest = rows[0] || null;
+  return {
+    ok: !!latest, src: src || 'none', market: M, ts: Date.now(),
+    phase: marketPhase(), today,
+    bizdate: latest ? latest.d : '',
+    personalValue: latest ? latest.p : null, foreignValue: latest ? latest.f : null, institutionalValue: latest ? latest.o : null,
+    unit: '억원',
+    rows: rows.slice(0, Math.max(10, Math.min(160, days || 30))),
+    intraday: { date: today, src: intra.src || 'none', pts: intra.pts || [] },
+    note: kisErr ? String(kisErr).slice(0, 120) : '',
+  };
+}
+
+/* 장중 스냅샷 — KIS 시간대별 TR 이 없을 때 09:00~15:30 축을 채울 실데이터 */
+async function intradaySnapshot(env, market) {
+  if (!env.KIS_KV) return null;
+  const p = kstParts();
+  const today = p.ymd;
+  const key = 'tr_in_' + market + '_' + today;
+  let cur = null;
+  try { cur = await env.KIS_KV.get(key, 'json'); } catch (_) {}
+  const st = { pts: [], at: 0 };
+  if (cur && Array.isArray(cur.pts)) { st.pts = cur.pts; st.at = num(cur.at); }
+  const phase = marketPhase();
+  if (phase === 'open' && Date.now() - st.at > 5 * 60 * 1000) {
+    try {
+      const nv = await naverMarketTrend(market);
+      if (nv && nv.d === today) {
+        const hm = pad2(p.date.getUTCHours()) + pad2(p.date.getUTCMinutes());
+        const last = st.pts[st.pts.length - 1];
+        if (!last || last.hm !== hm) st.pts.push({ hm, p: nv.p, f: nv.f, o: nv.o });
+        st.at = Date.now();
+        st.pts = st.pts.slice(-100);
+        await env.KIS_KV.put(key, JSON.stringify(st), { expirationTtl: 3 * 86400 });
+      }
+    } catch (_) {}
+  }
+  return st;
+}
+
+async function stockTrend(env, code, days) {
+  let rows = [], src = '', err = '';
+  const k = await kisStockDaily(env, code, days).catch((e) => { err = String(e.message || e); return null; });
+  if (k && k.rows.length) { rows = k.rows; src = 'kis'; }
+  if (k && k.err) err = k.err;
+  let nv = [];
+  try {
+    const j = await naverJSON('/api/stock/' + encodeURIComponent(code) + '/trend');
+    nv = (Array.isArray(j) ? j : []).map((x) => ({
+      d: String(x.bizdate || '').slice(0, 8), c: num(x.closePrice), p: num(x.individualPureBuyQuant),
+      f: num(x.foreignerPureBuyQuant), o: num(x.organPureBuyQuant), r: num(x.foreignerHoldRatio),
+    })).filter((x) => /^\d{8}$/.test(x.d));
+  } catch (_) {}
+  const hold = {};
+  for (const x of nv) if (isFinite(x.r) && x.r > 0) hold[x.d] = x.r;
+  if (!rows.length && nv.length) { rows = nv.map(({ d, c, p, f, o }) => ({ d, c, p, f, o })); src = 'naver'; }
+  else if (rows.length && nv.length && nv[0].d > rows[0].d) {
+    rows.unshift({ d: nv[0].d, c: nv[0].c, p: nv[0].p, f: nv[0].f, o: nv[0].o, nv: 1 });
+    src = 'kis+naver';
+  }
+  for (const r of rows) if (hold[r.d] && !isFinite(r.r)) r.r = hold[r.d];
+  rows.sort((a, b) => (a.d < b.d ? 1 : -1));
+  return { ok: rows.length > 0, code, src: src || 'none', ts: Date.now(), phase: marketPhase(), today: kstParts().ymd, rows: rows.slice(0, Math.max(12, days || 12)), note: err ? String(err).slice(0, 120) : '' };
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   v1.5.0 · 뉴스 기사 상세 — 원문 HTML 에서 대표 이미지·제목·언론사·시각·본문 단락
+   og:image / og:title / og:site_name / article:published_time / <p> 단락.
+   원문이 막히면 ok:false 만 돌려주고 앱은 RSS 값으로 그린다.
+   ═══════════════════════════════════════════════════════════════ */
+function safeFetchUrl(u) {
+  try {
+    const x = new URL(u);
+    if (!/^https?:$/.test(x.protocol)) return null;
+    if (x.port && !['80', '443', '8080', '8443'].includes(x.port)) return null;
+    const h = x.hostname.toLowerCase();
+    if (h === 'localhost' || h.endsWith('.local') || h.endsWith('.internal')) return null;
+    if (/^(10\.|127\.|0\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(h)) return null;
+    if (h === '::1' || h.startsWith('[')) return null;
+    return x;
+  } catch (_) { return null; }
+}
+const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', middot: '·', hellip: '…' };
+function decEnt(s) {
+  return String(s == null ? '' : s).replace(/&(#x?[0-9a-fA-F]+|[a-zA-Z]+);/g, (m, e) => {
+    if (e[0] === '#') {
+      const n = e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
+      return isFinite(n) && n > 0 && n < 0x110000 ? String.fromCodePoint(n) : m;
+    }
+    return ENT[e.toLowerCase()] != null ? ENT[e.toLowerCase()] : m;
+  });
+}
+function stripTags(s) {
+  return decEnt(String(s || '').replace(/<(script|style|noscript)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+}
+function metaOf(h, key) {
+  const re = new RegExp('<meta[^>]+(?:property|name|itemprop)=["\']' + key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '["\'][^>]*>', 'i');
+  const m = h.match(re);
+  if (!m) return '';
+  const c = m[0].match(/content=["']([^"']*)["']/i);
+  return c ? decEnt(c[1]).trim() : '';
+}
+function ldOf(h) {
+  const out = {};
+  const re = /<script[^>]+application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi;
+  let m;
+  while ((m = re.exec(h))) {
+    let j = null;
+    try { j = JSON.parse(m[1].trim()); } catch (_) { continue; }
+    const list = Array.isArray(j) ? j : (j['@graph'] && Array.isArray(j['@graph']) ? j['@graph'] : [j]);
+    for (const o of list) {
+      if (!o || typeof o !== 'object') continue;
+      if (o.articleBody && !out.body) out.body = String(o.articleBody);
+      if (o.datePublished && !out.date) out.date = String(o.datePublished);
+      if (o.image && !out.image) out.image = typeof o.image === 'string' ? o.image : (Array.isArray(o.image) ? (o.image[0] && (o.image[0].url || o.image[0])) : (o.image.url || ''));
+      if (o.headline && !out.head) out.head = String(o.headline);
+    }
+  }
+  return out;
+}
+function paragraphsOf(h, ldBody) {
+  let scope = h;
+  const art = h.match(/<article[\s\S]*?<\/article>/i);
+  if (art) scope = art[0];
+  else {
+    const div = h.match(/<div[^>]+(?:id|class)=["'][^"']*(?:article|news|content|본문|view)[^"']*["'][\s\S]*?<\/div>/i);
+    if (div) scope = div[0];
+  }
+  const out = [];
+  const seen = new Set();
+  const push = (t) => {
+    let v = String(t || '').replace(/\s+/g, ' ').trim();
+    if (v.length < 30) return;
+    if (/^(무단전재|ⓒ|ⓒ |Copyright|저작권자|재배포|구독신청|이 기사를|기사제보|자료사진|사진=|▶)/i.test(v)) return;
+    v = v.slice(0, 420);
+    if (seen.has(v)) return;
+    seen.add(v); out.push(v);
+  };
+  const ps = scope.match(/<p[^>]*>([\s\S]*?)<\/p>/gi) || [];
+  for (const p of ps) push(stripTags(p));
+  if (out.length < 2 && ldBody) {
+    for (const s of String(ldBody).split(/(?:\r?\n){1,}|(?<=[.!?。])\s+/)) push(s);
+  }
+  return out.slice(0, 9);
+}
+const BOILER = /(무단전재|무단 전재|재배포|저작권자|ⓒ|Copyright|구독|로그인|회원가입|댓글|기사제보|카카오톡|텔레그램|광고문의|관련기사|많이 본|추천기사|네이버에서|구글뉴스|클립보드|챗GPT)/;
+/* <p> 가 없는 매체(뉴시스 등)가 많다 — <br>·<div> 로 끊린 긴 줄을 본문으로 쓴다 */
+function soupParagraphs(html) {
+  let h = String(html || '')
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<noscript[\s\S]*?<\/noscript>/gi, ' ')
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/<(nav|header|footer|aside|form|select|figure)[\s\S]*?<\/\1>/gi, ' ');
+  h = h.replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|div|h[1-6]|li|tr|section|article)>/gi, '\n');
+  h = decEnt(h.replace(/<[^>]+>/g, ' '));
+  const lines = h.split(/\n+/).map((s) => s.replace(/\s+/g, ' ').trim()).filter(Boolean);
+  const out = [];
+  const seen = new Set();
+  for (const ln of lines) {
+    if (ln.length < 60) continue;
+    if (BOILER.test(ln)) continue;
+    if (/(사진|이미지|자료|그래픽)\s*=/.test(ln) || /재판매|DB 금지/.test(ln)) continue;
+    const k = ln.slice(0, 50);
+    if (seen.has(k)) continue;
+    seen.add(k);
+    out.push(ln.slice(0, 420));
+    if (out.length >= 8) break;
+  }
+  return out;
+}
+async function newsArticle(target) {
+  const u = safeFetchUrl(target);
+  if (!u) return { ok: false, url: target, error: 'bad url' };
+  const now = Date.now();
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 13000);
+  let r, buf = null, ctype = '';
+  try {
+    r = await fetch(u.toString(), {
+      signal: ctl.signal, redirect: 'follow',
+      headers: {
+        'user-agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',
+        accept: 'text/html,application/xhtml+xml', 'accept-language': 'ko-KR,ko;q=0.9,en;q=0.8',
+      },
+    });
+    ctype = r.headers.get('content-type') || '';
+    if (!r.ok) return { ok: false, url: u.toString(), status: r.status, error: 'http ' + r.status, ts: now };
+    buf = await r.arrayBuffer();
+    if (buf.byteLength > 3.5 * 1024 * 1024) buf = buf.slice(0, 3.5 * 1024 * 1024);
+  } catch (e) {
+    return { ok: false, url: u.toString(), error: String(e.message || e), ts: now };
+  } finally { clearTimeout(timer); }
+  let html = '';
+  const cs = (ctype.match(/charset=([\w-]+)/i) || [])[1] || (new TextDecoder().decode(buf.slice(0, 2000)).match(/charset=["']?([\w-]+)/i) || [])[1] || 'utf-8';
+  try { html = new TextDecoder(/euc-?kr|ks_c_5601/i.test(cs) ? 'euc-kr' : 'utf-8').decode(buf); }
+  catch (_) { try { html = new TextDecoder('utf-8').decode(buf); } catch (__) { html = ''; } }
+  if (!html) return { ok: false, url: u.toString(), error: 'decode fail', ts: now };
+  const ld = ldOf(html);
+  const title = metaOf(html, 'og:title') || ld.head || stripTags((html.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || '');
+  let image = metaOf(html, 'og:image:secure_url') || metaOf(html, 'og:image') || metaOf(html, 'twitter:image') || ld.image || '';
+  if (image && image.startsWith('//')) image = 'https:' + image;
+  if (image && image.startsWith('/')) { try { image = new URL(image, u).toString(); } catch (_) {} }
+  const publisher = metaOf(html, 'og:site_name') || metaOf(html, 'publisher') || u.hostname.replace(/^www\./, '');
+  const published = metaOf(html, 'article:published_time') || metaOf(html, 'og:article:published_time') || ld.date ||
+    ((html.match(/<time[^>]+datetime=["']([^"']+)["']/i) || [])[1] || '');
+  const desc = metaOf(html, 'og:description') || metaOf(html, 'description') || '';
+  const paragraphs0 = paragraphsOf(html, ld.body);
+  let paragraphs = paragraphs0;
+  if (paragraphs0.join(' ').length < 200) {
+    const soup = soupParagraphs(html);
+    if (soup.join(' ').length > paragraphs0.join(' ').length) paragraphs = soup;
+  }
+  return {
+    ok: true, url: u.toString(), final: u.toString(), ts: now,
+    title: title.slice(0, 200), image: image || '', publisher: publisher.slice(0, 60),
+    published: String(published).slice(0, 40), desc: desc.slice(0, 400),
+    paragraphs, chars: paragraphs.join(' ').length, blocked: paragraphs.length ? '' : 'no-body',
+  };
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   v1.5.0 · DRAMeXchange D램·낸드 현물가 (/dram/spot, /dram/chart)
+   dramexchange.com 첫 페이지에 실려 있는 현물가 표를 파싱한다(무료 공개분).
+   과거 차트(chart.dramexchange.com/chart.php)는 MI 회원 전용이라,
+   하루 1회 값을 KV(dram_hist_v1)에 쌓아 시계열을 만든다.
+   ═══════════════════════════════════════════════════════════════ */
+const DRAM_HOME = 'https://www.dramexchange.com/';
+const DRAM_SEC = [
+  ['dram-spot-price', 'DRAM Spot Price', 'dram'],
+  ['Module-spot-price', 'Module Spot Price', 'module'],
+  ['flash-spot-price', 'Flash Spot Price', 'flash'],
+  ['gddr-spot-price', 'GDDR Spot Price', 'gddr'],
+  ['wafer-spot-price', 'Wafer Spot Price', 'wafer'],
+];
+const MX = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+function dramDate(s) {
+  const m = String(s || '').match(/(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\.?\s*(\d{1,2})\s+(\d{4})/);
+  if (!m) return '';
+  const mm = MX.indexOf(m[1]) + 1;
+  return m[3] + '-' + pad2(mm) + '-' + pad2(+m[2]);
+}
+function dramCells(row) {
+  const out = [];
+  const re = /<td[^>]*>([\s\S]*?)<\/td>/gi;
+  let m;
+  while ((m = re.exec(row))) out.push(stripTags(m[1]));
+  return out;
+}
+function dramNums(s) {
+  const out = [];
+  const re = /-?\d+(?:\.\d+)?/g;
+  let m;
+  const t = String(s || '').replace(/,/g, '');
+  while ((m = re.exec(t))) out.push(parseFloat(m[0]));
+  return out;
+}
+const DRAM_ITEM = /^(DDR\d|MLC|SLC|TLC|QLC|GDDR\d|eMMC|LPDDR\d|UDIMM|RDIMM|MicroSD|NAND|\d+Gb)/;
+function dramKey(name) {
+  return String(name).toLowerCase().replace(/gb/g, 'g').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+}
+async function dramSpot() {
+  const now = Date.now();
+  let html = '', status = 0;
+  try {
+    const r = await fetch(DRAM_HOME, {
+      headers: {
+        'user-agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',
+        accept: 'text/html', 'accept-language': 'en-US,en;q=0.9,ko;q=0.8',
+      },
+    });
+    status = r.status;
+    if (r.ok) html = await r.text();
+  } catch (_) { status = 0; }
+  const sections = [];
+  if (html) {
+    for (const [id, title, sec] of DRAM_SEC) {
+      const re = new RegExp('<div id="' + id + '" class="index-price">([\\s\\S]*?)<\\/div>\\s*<!--');
+      const m = html.match(re);
+      if (!m) continue;
+      const body = m[1];
+      const dm = body.match(/index-price-title-date">([^<]*)/);
+      const date = dramDate(dm ? dm[1] : '');
+      const rows = [];
+      const rre = /<tr class="index-price-items-content">([\s\S]*?)<\/tr>/g;
+      let rm;
+      while ((rm = rre.exec(body))) {
+        const cs = dramCells(rm[1]);
+        if (cs.length < 6 || !DRAM_ITEM.test(cs[0])) continue;
+        const v = dramNums(cs.slice(1).join(' '));
+        if (v.length < 5) continue;
+        const chg = v.length > 5 && Math.abs(v[5]) < 1000 ? v[5] : 0;
+        rows.push({ k: dramKey(cs[0]), n: cs[0], h: v[0], l: v[1], avg: v[4], chg });
+      }
+      if (rows.length) sections.push({ sec, title, date, rows });
+    }
+  }
+  return { ok: sections.length > 0, src: 'dramexchange', url: DRAM_HOME, status, ts: now, sections };
+}
+/* KV 누적: 하루 1회, 마지막 점과 날짜가 다를 때만 append */
+async function dramHistory(env, sections) {
+  if (!env.KIS_KV || !sections || !sections.length) return false;
+  let hist = null;
+  try { hist = await env.KIS_KV.get('dram_hist_v1', 'json'); } catch (_) {}
+  const H = hist && hist.items ? hist : { v: 1, items: {} };
+  let changed = false;
+  for (const s of sections) {
+    for (const row of s.rows) {
+      const it = H.items[row.k] || (H.items[row.k] = { n: row.n, sec: s.sec, pts: [] });
+      it.n = row.n; it.sec = s.sec;
+      const last = it.pts[it.pts.length - 1];
+      if (!last || last[0] !== s.date) { it.pts.push([s.date, row.avg]); changed = true; }
+      else last[1] = row.avg;
+      if (it.pts.length > 500) it.pts = it.pts.slice(-500);
+    }
+  }
+  if (changed) {
+    try { await env.KIS_KV.put('dram_hist_v1', JSON.stringify(H)); } catch (_) { return false; }
+  }
+  return changed;
+}
+
 /* ── 고속 프록시 화이트리스트 ── */
 const ALLOW = new Set([
   'm.stock.naver.com', 'api.stock.naver.com', 'polling.finance.naver.com',
@@ -668,7 +1200,7 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.4.0', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.5.0', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
           keyHint: String(env.KIS_APP_KEY || '').slice(-2), night: nightNow(), t: new Date().toISOString() });
       }
@@ -851,6 +1383,134 @@ export default {
       if (p === '/coin/tickers') {
         const d = await coinTickers((url.searchParams.get('ex') || 'upbit').toLowerCase());
         return jbody(d, 200, { 'cache-control': 'public, max-age=' + (d.ok ? 5 : 2) });
+      }
+
+      /* ── v1.5.0 · 한투 KIS 투자자 매매동향 (1순위) + 네이버 폴백 · 20초 캐시 ──
+         /kis/trend/market?market=KOSPI|KOSDAQ|FUT&days=30
+         /kis/trend/stock?code=005930&days=120 */
+      if (p === '/kis/trend/market') {
+        const market = (url.searchParams.get('market') || 'KOSPI').toUpperCase();
+        const days = Math.max(10, Math.min(160, parseInt(url.searchParams.get('days') || '30', 10) || 30));
+        const ttl = days > 40 ? 120000 : 20000;
+        const d = await cachedJSON('trend_m_' + market + '_' + days + (url.searchParams.get('intra') ? '_i' : ''), ttl, () => marketTrend(env, market, days, !!url.searchParams.get('intra')));
+        return jbody(d, 200, { 'cache-control': 'public, max-age=' + Math.round(ttl / 1000) });
+      }
+      if (p === '/kis/trend/stock') {
+        const code = String(url.searchParams.get('code') || '').replace(/[^0-9A-Za-z]/g, '');
+        if (!code) return jbody({ ok: false, error: 'code required' }, 400);
+        const days = Math.max(12, Math.min(160, parseInt(url.searchParams.get('days') || '14', 10) || 14));
+        const ttl = days > 40 ? 300000 : 20000;
+        const d = await cachedJSON('trend_s_' + code + '_' + days, ttl, () => stockTrend(env, code, days));
+        return jbody(d, 200, { 'cache-control': 'public, max-age=' + Math.round(ttl / 1000) });
+      }
+
+      /* ── v1.5.0 · 뉴스 기사 상세/대표 이미지 프록시 (캔버스용 CORS) ── */
+      if (p === '/news/article') {
+        const target = url.searchParams.get('url') || '';
+        if (!target) return jbody({ ok: false, error: 'url required' }, 400);
+        const key = 'art_v2_' + target;
+        const d = await cachedJSON(key, 15 * 60 * 1000, () => newsArticle(target));
+        return jbody(d, 200, { 'cache-control': 'public, max-age=60' });
+      }
+      if (p === '/news/img') {
+        const target = url.searchParams.get('url') || '';
+        const tu = safeFetchUrl(target);
+        if (!tu) return jbody({ ok: false, error: 'bad url' }, 400);
+        const ck = new Request('https://news-img.internal/' + encodeURIComponent(tu.toString()));
+        const cache = caches.default;
+        const hit = await cache.match(ck);
+        if (hit) return new Response(hit.body, { status: 200, headers: { ...CORS, 'content-type': hit.headers.get('content-type') || 'image/jpeg', 'cache-control': 'public, max-age=86400', 'x-img': 'hit' } });
+        const ctl = new AbortController();
+        const timer = setTimeout(() => ctl.abort(), 12000);
+        let r;
+        try {
+          r = await fetch(tu.toString(), {
+            signal: ctl.signal,
+            headers: {
+              'user-agent': NAVER_UA, accept: 'image/avif,image/webp,image/*,*/*;q=0.8',
+              referer: tu.origin + '/',
+            },
+          });
+        } finally { clearTimeout(timer); }
+        const ctype = r.headers.get('content-type') || '';
+        if (!r.ok || !/^image\//.test(ctype)) return jbody({ ok: false, error: 'not image', status: r.status, ctype }, 502);
+        const buf = await r.arrayBuffer();
+        if (buf.byteLength > 6 * 1024 * 1024) return jbody({ ok: false, error: 'too large' }, 413);
+        const res = new Response(buf, { status: 200, headers: { ...CORS, 'content-type': ctype, 'cache-control': 'public, max-age=86400' } });
+        ctx.waitUntil(cache.put(ck, res.clone()));
+        return res;
+      }
+
+      /* ── v1.5.0 · DRAMeXchange 현물가 + 과거 시계열 ── */
+      if (p === '/dram/spot') {
+        const d = await cachedJSON('dram_spot_v1', 120000, () => dramSpot());
+        if (d && d.ok && d.sections) ctx.waitUntil(dramHistory(env, d.sections).catch(() => {}));
+        return jbody(d, 200, { 'cache-control': 'public, max-age=60' });
+      }
+      if (p === '/dram/chart') {
+        const key = url.searchParams.get('item') || '';
+        const days = Math.max(7, Math.min(500, parseInt(url.searchParams.get('days') || '30', 10) || 30));
+        let hist = null;
+        try { hist = env.KIS_KV ? await env.KIS_KV.get('dram_hist_v1', 'json') : null; } catch (_) {}
+        const H = (hist && hist.items) || {};
+        const it = key ? H[key] : null;
+        if (!it) return jbody({ ok: false, item: key, days, error: 'no history yet', ts: Date.now() });
+        const from = shiftYmd(kstParts().ymd, -days).replace(/^(\d{4})(\d{2})(\d{2})$/, '$1-$2-$3');
+        const pts = (it.pts || []).filter((x) => x[0] >= from);
+        return jbody({ ok: pts.length > 0, item: key, name: it.n, sec: it.sec, days, src: 'kv-daily', pts, ts: Date.now() });
+      }
+
+      if (p === '/kis/trend/debug') {
+        const market = (url.searchParams.get('market') || 'KOSPI').toUpperCase();
+        const M = MKT_KIS[market] || MKT_KIS.KOSPI;
+        const today = kstParts().ymd;
+        const out = { today };
+        const code = url.searchParams.get('code');
+        if (code) {
+          out.stock = [];
+          for (const back of [0, 1, 2]) {
+            const rr = await kisGet(env, '/uapi/domestic-stock/v1/quotations/investor-trade-by-stock-daily', {
+              FID_COND_MRKT_DIV_CODE: 'J', FID_INPUT_ISCD: code, FID_INPUT_DATE_1: shiftYmd(today, -back),
+              FID_ORG_ADJ_PRC: '', FID_ETC_CLS_CODE: '',
+            }, 'FHPTJ04160001', 15000);
+            const a = rr.json ? investorRows(rr.json) : [];
+            out.stock.push({ back, status: rr.status, msg: rr.json && (rr.json.msg1 || rr.json.msg_cd), n: a.length, first: a[0] || null, text: a.length ? '' : (rr.text || '').slice(0, 300) });
+            await new Promise((res) => setTimeout(res, 400));
+          }
+          return jbody(out);
+        }
+        const r1 = await kisGet(env, '/uapi/domestic-stock/v1/quotations/inquire-investor-daily-by-market', {
+          FID_COND_MRKT_DIV_CODE: 'U', FID_INPUT_ISCD: M.iscd, FID_INPUT_DATE_1: today,
+          FID_INPUT_ISCD_1: M.mkt, FID_INPUT_DATE_2: today, FID_INPUT_ISCD_2: M.iscd,
+        }, 'FHPTJ04040000', 15000);
+        out.daily = { status: r1.status, text: (r1.text || '').slice(0, 2600) };
+        if (r1.json) {
+          const rowsArr = investorRows(r1.json);
+          out.daily.count = rowsArr.length;
+          out.daily.dates = rowsArr.slice(0, 3).map((x) => x.stck_bsop_date).concat(rowsArr.slice(-2).map((x) => x.stck_bsop_date));
+          out.daily.sample = rowsArr[0];
+        }
+        const r2 = await kisGet(env, '/uapi/domestic-stock/v1/quotations/inquire-investor-time-by-market', {
+          FID_COND_MRKT_DIV_CODE: 'U', FID_INPUT_ISCD: M.iscd, FID_INPUT_ISCD_1: M.mkt, FID_INPUT_HOUR_1: '153000',
+        }, 'FHPPG04650201', 12000);
+        out.intra = { status: r2.status, text: (r2.text || '').slice(0, 2000) };
+        if (r2.json) {
+          const a = investorRows(r2.json);
+          out.intra.count = a.length; out.intra.sample = a[0]; out.intra.keys = a[0] ? Object.keys(a[0]) : [];
+        }
+        const variants = [
+          { FID_COND_MRKT_DIV_CODE: 'J', FID_INPUT_ISCD: '0001', FID_INPUT_ISCD_1: 'KSP', FID_INPUT_DATE_1: shiftYmd(today, -1) },
+          { FID_COND_MRKT_DIV_CODE: 'J', FID_INPUT_ISCD: '0001', FID_INPUT_ISCD_1: 'KSP', FID_INPUT_DATE_1: shiftYmd(today, -1), FID_INPUT_HOUR_1: '153000' },
+        ];
+        out.tries = [];
+        for (const vv of variants) {
+          const rr = await kisGet(env, '/uapi/domestic-stock/v1/quotations/inquire-investor-time-by-market',
+            Object.assign({}, vv, { FID_INPUT_HOUR_1: '153000' }), 'FHPPG04650201', 12000);
+          const a = rr.json ? investorRows(rr.json) : [];
+          out.tries.push({ p: vv, status: rr.status, msg: rr.json && (rr.json.msg1 || rr.json.msg_cd), n: a.length, sample: a[0] || null, text: (rr.text || '').slice(0, 1200) });
+          await new Promise((res) => setTimeout(res, 400));
+        }
+        return jbody(out);
       }
 
       /* 고속 프록시 : /proxy?url=...&ct=20 */

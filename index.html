@@ -46,7 +46,7 @@ window.addEventListener('appinstalled', function () {
 
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="styles.css?v=4.7.1" />
+<link rel="stylesheet" href="styles.css?v=4.7.2" />
 </head>
 <body>
 
@@ -112,7 +112,7 @@ window.addEventListener('appinstalled', function () {
       </div>
       <!-- 📊 v4.7.1 · 코스피·코스닥 실시간 투자자 매매동향 (개인·외국인·기관) -->
       <div class="hm-sec" id="hTrendSec">
-        <div class="hm-h"><b>📊 실시간 투자자 매매동향</b><span class="hm-unit">(억원)</span><span class="hm-date" id="hTrendDate"></span></div>
+        <div class="hm-h"><b>📊 실시간 투자자 매매동향</b><span class="hm-unit">(억원)</span><span class="hm-date" id="hTrendDate"></span><span class="trbadge" id="hTrendBadge" hidden></span></div>
         <div class="trcard" id="hTrend"><div class="hempty">매매동향을 불러오는 중…</div></div>
       </div>
       <div class="hm-sec">
@@ -433,8 +433,44 @@ window.addEventListener('appinstalled', function () {
   </div>
 </div>
 
-<script src="i18n-data.js?v=4.7.1"></script>
-<script src="i18n.js?v=4.7.1"></script>
-<script src="app.js?v=4.7.1"></script>
+<!-- ───────── 📰 기사 상세 모달 (v4.7.2) ───────── -->
+<div class="backdrop" id="artBack" hidden></div>
+<div class="modal artmodal" id="artModal" hidden role="dialog" aria-modal="true" aria-labelledby="artTitle">
+  <div class="art-top">
+    <span class="art-pub" id="artPub"></span>
+    <span class="art-time" id="artTime"></span>
+    <button class="cap-x" id="artClose" type="button" aria-label="닫기">✕</button>
+  </div>
+  <div class="art-scroll">
+    <h2 class="art-title" id="artTitle"></h2>
+    <div class="art-hero" id="artHero" hidden><img id="artImg" alt="기사 대표 사진" /></div>
+    <div class="art-text" id="artText"></div>
+    <p class="art-note" id="artNote"></p>
+  </div>
+  <div class="art-acts">
+    <button class="primary" id="artOpen" type="button">원문 보기 ↗</button>
+    <button class="ghost" id="artLink" type="button">🔗 링크 공유</button>
+    <button class="ghost" id="artCard" type="button">📷 기사 카드 공유</button>
+  </div>
+</div>
+
+<!-- ───────── 💾 DRAM 현물가 과거 차트 (v4.7.2) ───────── -->
+<div class="backdrop" id="dramBack" hidden></div>
+<div class="modal drammodal" id="dramModal" hidden role="dialog" aria-modal="true" aria-labelledby="dramTitle">
+  <div class="art-top">
+    <span class="art-pub">💾 DRAMeXchange</span>
+    <span class="art-time" id="dramNow"></span>
+    <button class="cap-x" id="dramClose" type="button" aria-label="닫기">✕</button>
+  </div>
+  <h2 class="art-title" id="dramTitle"></h2>
+  <div class="trsel" id="dramChips"></div>
+  <div class="dram-chart"><canvas id="dramCv"></canvas></div>
+  <p class="art-note" id="dramNote"></p>
+  <div class="art-acts"><button class="ghost" id="dramOpen" type="button">DRAMeXchange ↗</button></div>
+</div>
+
+<script src="i18n-data.js?v=4.7.2"></script>
+<script src="i18n.js?v=4.7.2"></script>
+<script src="app.js?v=4.7.2"></script>
 </body>
 </html>
