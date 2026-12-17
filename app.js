@@ -1083,7 +1083,8 @@ async function loadKisAll() {
   /* 화면에 먼저 보이는 3종을 먼저 받고, 나머지(국채·통화)는 이어서 받는다 — 첫 화면이 늦게 비지 않게 */
   const r = await Promise.allSettled([loadKisFutures(KIS_FAST_KEYS), loadKisOverseas()]);
   const rest = kisItems().map(it => it.key).filter(k => !KIS_FAST_KEYS.includes(k));
-  const r2 = rest.length ? await Promise.allSettled([loadKisFutures(rest)]) : [{ status: 'fulfilled' }];
+  /* 나머지는 종목별로 따로 받아 한 종목 지연이 다른 종목을 막지 않게 한다 */
+  const r2 = rest.length ? await Promise.allSettled(rest.map(k => loadKisFutures([k]))) : [{ status: 'fulfilled' }];
   if (!r.some(x => x.status === 'fulfilled') && !(r2[0] && r2[0].status === 'fulfilled')) {
     throw (r[0] && r[0].reason) || new Error('KIS 시세 없음');
   }

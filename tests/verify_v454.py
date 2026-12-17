@@ -74,7 +74,8 @@ async def run(base, lang="ko", shots=True, tag="v454"):
     async with async_playwright() as p:
         b = await p.chromium.launch()
         ctx = await b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2,
-                                  has_touch=True, is_mobile=True, user_agent=UA)
+                                  has_touch=True, is_mobile=True, user_agent=UA,
+                                  locale="ko-KR", extra_http_headers={"Accept-Language": "ko-KR,ko;q=0.9"})
         pg = await ctx.new_page()
         errs, cons = [], []
         pg.on("pageerror", lambda e: errs.append(str(e)))

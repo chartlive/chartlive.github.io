@@ -504,11 +504,16 @@ export default {
       if (p === '/kis/hkfront') {
         const base = url.searchParams.get('id') || 'HSI';
         const cands = hkSymbols(base, 3);
+        const memKey = 'hk:' + base;
         for (const sym of cands) {
-          const r = await overseasQuote(env, sym);
-          if (r && r.ok) return jbody(r);
+          try {
+            const r = await overseasQuote(env, sym);
+            if (r && r.ok) { lastQuote[memKey] = { q: Object.assign({}, r, { id: 'hsif' }), t: Date.now(), night: true }; return jbody(r); }
+          } catch (_) { /* 다음 월물 시도 */ }
           await new Promise((res) => setTimeout(res, 300));
         }
+        const c = lastQuote[memKey];
+        if (c && Date.now() - c.t < 20 * 60 * 1000) return jbody(Object.assign({}, c.q, { stale: true }));
         return jbody({ ok: false, id: base, symbols: cands, error: 'no quote' });
       }
 
