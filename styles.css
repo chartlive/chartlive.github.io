@@ -706,6 +706,8 @@ main{ padding-bottom:calc(var(--nav-h) + 26px + env(safe-area-inset-bottom)); }
 .cap-row{ display:flex; gap:8px; margin-top:8px; }
 .cap-row .ghost{ flex:1 1 0; height:42px; border-radius:12px; font-size:13px; font-weight:700; }
 .cap-acts button:disabled{ opacity:.55; }
+/* 공유 미지원 브라우저: 흐린 파랑 대신 확실히 꺼진 모양으로 */
+.cap-acts .primary:disabled{ background:var(--card-2); color:var(--tx-3); opacity:1; border:1px solid var(--line-2); }
 
 @media (min-width:520px){
   body{ font-size:15px; }
