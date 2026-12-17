@@ -4390,7 +4390,8 @@ function renderNews(silent) {
   const anchor = silent ? newsAnchor() : null;
   chipsEl.innerHTML = NEWS.cats.map(c => {
     const n = newsByCat(c.id).length;
-    return `<button type="button" data-ncat="${c.id}" class="${NEWS.filter === c.id ? 'on' : ''}" aria-pressed="${NEWS.filter === c.id}">${c.label}<b class="cnt">${n}</b></button>`;
+    const tip = c.id === 'brk' ? '속보 피드 최근 3시간 + 모든 분류 최근 30분' : c.id === 'all' ? '전체 기사' : '';
+    return `<button type="button" data-ncat="${c.id}" class="${NEWS.filter === c.id ? 'on' : ''}" aria-pressed="${NEWS.filter === c.id}"${tip ? ` title="${tip}"` : ''}>${c.label}<b class="cnt">${n}</b></button>`;
   }).join('');
   chipsEl.onclick = (e) => {
     const b = e.target.closest('[data-ncat]'); if (!b) return;
