@@ -9392,10 +9392,11 @@ function capHomeImage() {
     const trN = MKT_TREND.data ? [MKT_TREND.data.kospi, MKT_TREND.data.kosdaq, MKT_TREND.data.fut].filter(Boolean).length : 0;
     if (trN) est += 19 + trN * 19;
   }
-  if (calTop.length) est += 18 + calTop.length * 20;
-  if (newsTop.length) est += 18 + newsTop.length * 20;
-  const base = est + 26;
-  const H = base + 26;
+  if (calTop.length) est += 18 + calTop.length * 22;
+  if (newsTop.length) est += 18 + newsTop.length * 22;
+  /* v4.7.1 · 어림값(est)은 넉넉히 잡고, 다 그린 뒤 실제 높이로 잘라 낸다 — 행이 접히거나
+     값 배지가 붙어 한 줄이 조금만 높아져도 글자가 하단 링크에 겹치지 않는다. */
+  const H = est + 26 + 26 + 160;
   const now = new Date();
   const wd = calT().wd[now.getDay()];
   const sub = `${now.getMonth() + 1}/${now.getDate()} (${wd}) ${clockFmt.format(now)} KST · ${tv('시세 기준')} ${clockFmt.format(state.lastOk || now)}`;
@@ -9439,9 +9440,19 @@ function capHomeImage() {
       ctx.fillText(capFit(ctx, newsClean(x.title, 90), inner - 74, 11, 700, 8).text, pad + 52, y);
     }
   }
-  capFoot(ctx, T, W, pad, base);
+  const realBase = y + 26;
+  capFoot(ctx, T, W, pad, realBase);
+  const finalH = Math.round(realBase + 22);
+  let outCv = sh.cv;
+  if (finalH > 40 && finalH < H) {
+    outCv = document.createElement('canvas');
+    outCv.width = sh.cv.width;
+    outCv.height = Math.round(finalH * CAP.S);
+    const octx = outCv.getContext('2d');
+    octx.drawImage(sh.cv, 0, 0, outCv.width, outCv.height, 0, 0, outCv.width, outCv.height);
+  }
   return {
-    cv: sh.cv,
+    cv: outCv,
     name: `market-live-home-${capFileStamp()}.png`,
     text: `${window.ML ? ML.brand() : '마켓라이브'} · ${tv('오늘의 글로벌 증시')}\nhttps://${CAP_SITE}/`,
   };
