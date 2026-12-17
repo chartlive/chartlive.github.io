@@ -111,6 +111,7 @@ def main():
     ap.add_argument("--plan", default=DEFAULT_PLAN)
     ap.add_argument("--source", default=os.path.join(HERE, "index.js"))
     ap.add_argument("--no-secrets", action="store_true")
+    ap.add_argument("--no-ai", action="store_true")
     ap.add_argument("--compat", default="2024-12-01")
     a = ap.parse_args()
 
@@ -118,6 +119,9 @@ def main():
     kv_id = ensure_kv_namespace()
     if kv_id:
         bindings.append({"type": "kv_namespace", "name": "KIS_KV", "namespace_id": kv_id})
+    # 번역 폴백용 Workers AI 바인딩 (키를 저장하지 않는다). 없으면 워커가 그냥 건너뛴다.
+    if not a.no_ai:
+        bindings.append({"type": "ai", "name": "AI"})
 
     meta = {"main_module": "index.js", "compatibility_date": a.compat,
             "compatibility_flags": ["nodejs_compat"],

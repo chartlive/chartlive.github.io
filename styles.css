@@ -1261,16 +1261,7 @@ main{ padding-bottom:calc(var(--nav-h) + 26px + env(safe-area-inset-bottom)); }
 .trchip.t{ color:var(--tx-2); font-weight:800; border-color:color-mix(in srgb,var(--accent) 40%,transparent); background:var(--accent-soft); }
 .trchart{ margin:2px 0 9px; }
 .trchart canvas{ display:block; width:100%; height:132px; }
-.trleg{ display:flex; align-items:center; flex-wrap:wrap; gap:4px 9px; margin-top:5px; font-size:9.5px; font-weight:700; color:var(--tx-3); white-space:nowrap; }
-.trleg span{ display:inline-flex; align-items:center; gap:4px; }
-.trleg i{ width:8px; height:8px; border-radius:2px; flex:0 0 auto; }
-.trleg i.p{ background:#FBBF24; }
-.trleg i.f{ background:#F6465D; }
-.trleg i.o{ background:#38BDF8; }
-.trleg .trleg-z{ margin-left:auto; color:var(--tx-3); font-weight:600; letter-spacing:-.2px; }
-:root[data-theme="light"] .trleg i.p{ background:#D97706; }
-:root[data-theme="light"] .trleg i.f{ background:#E11D48; }
-:root[data-theme="light"] .trleg i.o{ background:#0284C7; }
+/* v4.8.0 · 예전 .trleg(차트 아래 작은 범례)는 차트 위 고정 범례(.trlg)로 옮겼다 */
 .trtab{ width:100%; table-layout:fixed; border-collapse:collapse; }
 .trtab th{
   font-size:9.5px; font-weight:700; color:var(--tx-3); text-align:right; padding:0 0 5px;
@@ -1375,18 +1366,9 @@ main{ padding-bottom:calc(var(--nav-h) + 26px + env(safe-area-inset-bottom)); }
 .trgraph{ position:relative; margin:2px 0 6px; }
 .trgraph canvas{ display:block; width:100%; height:108px; }
 .trtip{
-  position:absolute; top:0; z-index:3; min-width:132px; padding:5px 7px; border-radius:8px;
-  background:color-mix(in srgb, var(--card) 94%, #000); border:1px solid var(--line);
-  box-shadow:0 6px 18px rgba(0,0,0,.28); font-size:9.5px; font-weight:700; color:var(--tx-2);
-  display:flex; flex-wrap:wrap; gap:2px 7px; pointer-events:none;
+  /* v4.8.0 에서 큰 글자·3줄 툴팁으로 다시 정의했다(파일 아래 v4.8.0 섹션) */
+  position:absolute; top:0; z-index:3; pointer-events:none;
 }
-.trtip b{ flex:1 0 100%; font-size:9.5px; color:var(--tx); letter-spacing:-.2px; }
-.trtip .p{ color:#FBBF24; }
-.trtip .f{ color:#F6465D; }
-.trtip .o{ color:#38BDF8; }
-:root[data-theme="light"] .trtip .p{ color:#B45309; }
-:root[data-theme="light"] .trtip .f{ color:#BE123C; }
-:root[data-theme="light"] .trtip .o{ color:#0369A1; }
 .trchart{ position:relative; }
 .trchart .trtip{ top:2px; }
 .trtab tr.today .trbadge{ margin-left:3px; }
@@ -1407,6 +1389,19 @@ main{ padding-bottom:calc(var(--nav-h) + 26px + env(safe-area-inset-bottom)); }
 .art-acts{ display:flex; gap:6px; padding:10px 16px 14px; border-top:1px solid var(--line); flex:0 0 auto; flex-wrap:wrap; }
 .art-acts .primary{ flex:1 1 100%; }
 .art-acts .ghost{ flex:1 1 0; font-size:11.5px; }
+/* v4.8.0 · 기사 모달 한글 번역 토글 (영어 기사일 때만 보인다) */
+.art-tr{
+  flex:0 0 auto; margin-left:8px; padding:5px 10px; border-radius:999px;
+  border:1px solid color-mix(in srgb, var(--accent) 58%, transparent);
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+  color: var(--accent); font-size:10.5px; font-weight:800; letter-spacing:-.2px;
+  white-space:nowrap; line-height:1.2; cursor:pointer;
+}
+.art-tr:active{ filter:brightness(1.18); }
+.art-tr[data-on="1"]{ background:var(--card-2); border-color:var(--line); color:var(--tx-2); }
+.art-tr[data-busy="1"]{ opacity:.6; }
+.art-tr[hidden]{ display:none; }
+.art-tr-note{ font-size:10px; line-height:1.5; color:var(--accent); margin:0 0 8px; font-weight:700; }
 
 /* 💾 반도체 탭 — DRAMeXchange 현물가 */
 .drampanel{ margin:2px 0 12px; padding:11px 12px 10px; background:var(--card); border:1px solid var(--line); border-radius:var(--radius); }
@@ -1441,3 +1436,125 @@ main{ padding-bottom:calc(var(--nav-h) + 26px + env(safe-area-inset-bottom)); }
 #artModal, #dramModal{ z-index:74; }
 #capBack{ z-index:88; }
 #capModal{ z-index:90; }
+
+/* ═════════════════════════════════════════════════════════════
+   v4.8.0 · 매매동향 직관성(고정 범례·큰 숫자·보기 안내) · 지표 모달 · 첫 화면 스켈레톤
+   ─ 색 = 주체(개인 🟡 · 외국인 🔴 · 기관 🔵), 위치·부호 = 방향(0선 위/오른쪽 = 순매수)
+   ═════════════════════════════════════════════════════════════ */
+:root{ --tr-p:#FBBF24; --tr-f:#F6465D; --tr-o:#38BDF8; }
+:root[data-theme="light"]{ --tr-p:#B45309; --tr-f:#BE123C; --tr-o:#0369A1; }
+
+/* v4.8.0 위젯 마운트 슬롯 — 비어 있으면 자리를 차지하지 않는다 */
+.v480-slot:empty{ display:none; }
+.alertbtn{ position:relative; }
+.alertdot{ position:absolute; top:4px; right:5px; width:6px; height:6px; border-radius:50%; background:var(--live); }
+
+/* ── 스켈레톤 — 값이 오기 전에 자리만 잡아 둔다 ── */
+.skel{
+  color:transparent !important;
+  border-radius:6px;
+  background:linear-gradient(90deg, var(--card-2) 25%, color-mix(in srgb, var(--line) 80%, transparent) 37%, var(--card-2) 63%);
+  background-size:300% 100%;
+  animation:skelPulse 1.15s ease-in-out infinite;
+}
+@keyframes skelPulse{ 0%{ background-position:120% 0; } 100%{ background-position:-20% 0; } }
+.qc .q-p.skel{ width:64%; height:19px; margin:4px 0 5px; }
+.qc .q-c.skel{ width:46%; height:12px; }
+.tk-i .p.skel{ display:inline-block; width:54px; height:10px; vertical-align:middle; }
+.tk-i .c.skel{ display:inline-block; width:36px; height:10px; vertical-align:middle; }
+.hrow .h-p.skel{ display:inline-block; width:58px; height:12px; }
+.hrow .h-c.skel{ display:inline-block; width:46px; height:10px; margin-top:3px; }
+.skelwrap{ display:flex; flex-direction:column; gap:7px; align-items:stretch; }
+.skel-line{ height:12px; border-radius:6px; background:linear-gradient(90deg, var(--card-2) 25%, color-mix(in srgb, var(--line) 80%, transparent) 37%, var(--card-2) 63%); background-size:300% 100%; animation:skelPulse 1.15s ease-in-out infinite; }
+.skel-line.short{ width:62%; }
+
+/* ── 고정 범례 · 큰 숫자 요약 카드 ── */
+.trchart-wrap{ margin:0 0 9px; }
+.trlg{
+  display:flex; align-items:center; flex-wrap:nowrap; gap:10px;
+  padding:5px 2px 4px; font-size:10.5px; font-weight:800; color:var(--tx-2); letter-spacing:-.2px;
+}
+.trlg-i{ display:inline-flex; align-items:center; gap:4px; }
+.trlg i, .trm-k .td, .trtip .tr i, .trbg .k i{ display:inline-block; width:8px; height:8px; border-radius:2px; flex:0 0 auto; }
+.trlg i.p, .trm-k .td.p, .trtip .tr i.p, .trbg.p .k i{ background:var(--tr-p); }
+.trlg i.f, .trm-k .td.f, .trtip .tr i.f, .trbg.f .k i{ background:var(--tr-f); }
+.trlg i.o, .trm-k .td.o, .trtip .tr i.o, .trbg.o .k i{ background:var(--tr-o); }
+.trlg em{ margin-left:auto; font-style:normal; font-size:9.5px; font-weight:700; color:var(--tx-3); }
+.trbig{ display:grid; grid-template-columns:repeat(3, 1fr); gap:5px; margin:1px 0 0; }
+.trbg{
+  display:flex; flex-direction:column; gap:1px; min-width:0;
+  padding:6px 7px 5px; border-radius:10px; background:var(--card-2); border:1px solid var(--line);
+}
+.trbg .k{ display:flex; align-items:center; gap:4px; font-size:9.5px; font-weight:800; color:var(--tx-3); letter-spacing:-.2px; }
+.trbg b{ font-size:15px; font-weight:850; letter-spacing:-.5px; font-variant-numeric:tabular-nums; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.trbg em{ font-style:normal; font-size:8.5px; font-weight:700; color:var(--tx-3); }
+.trbg.p b, .trm-v.p, .trtip b.p{ color:var(--tr-p); }
+.trbg.f b, .trm-v.f, .trtip b.f{ color:var(--tr-f); }
+.trbg.o b, .trm-v.o, .trtip b.o{ color:var(--tr-o); }
+.trbig-d{ margin:4px 1px 0; font-size:9.5px; font-weight:700; color:var(--tx-3); letter-spacing:-.2px; }
+
+/* ── 보기 안내 띠 — '오늘'과 '일별'을 확실히 구분 ── */
+.trvb{
+  display:flex; align-items:center; flex-wrap:wrap; gap:4px 6px;
+  margin:0 0 5px; padding:4px 7px; border-radius:8px;
+  background:color-mix(in srgb, var(--accent) 9%, transparent); border:1px solid color-mix(in srgb, var(--accent) 26%, transparent);
+}
+.trvb b{ font-size:10px; font-weight:850; color:var(--accent); letter-spacing:-.2px; }
+.trvb span{ font-size:9.5px; font-weight:700; color:var(--tx-2); letter-spacing:-.2px; }
+.trvb-live{ font-style:normal; font-size:8px; font-weight:800; color:#fff; background:var(--live); border-radius:4px; padding:1px 4px; }
+.trleg-foot{ display:flex; align-items:center; flex-wrap:wrap; gap:4px 8px; margin-top:4px; padding:0 4px 0 1px; font-size:8.5px; font-weight:700; color:var(--tx-3); }
+.trleg-foot span:last-child{ margin-left:auto; white-space:nowrap; }
+
+/* ── 툴팁 — 값 13px, 주체 색 점 + 3줄 ── */
+.trgraph canvas, .trchart canvas{ touch-action:pan-y; }
+.trtip{
+  position:absolute; top:2px; z-index:3; min-width:146px; padding:6px 8px 7px; border-radius:9px;
+  background:color-mix(in srgb, var(--card) 95%, #000); border:1px solid var(--line-2);
+  box-shadow:0 8px 20px rgba(0,0,0,.34); pointer-events:none;
+  display:grid; grid-template-columns:1fr; gap:3px;
+}
+.trtip b{ display:flex; align-items:baseline; gap:5px; font-size:11px; font-weight:850; color:var(--tx); letter-spacing:-.2px; }
+.trtip b em{ font-style:normal; font-size:8.5px; font-weight:700; color:var(--tx-3); }
+.trtip .tr{ display:flex; align-items:center; gap:5px; font-size:10.5px; font-weight:700; color:var(--tx-2); }
+.trtip .tr b{ margin-left:auto; font-size:13px; font-weight:850; letter-spacing:-.4px; font-variant-numeric:tabular-nums; }
+.trchart .trtip{ top:2px; }
+.trm-v em{ font-style:normal; font-size:7.5px; margin-right:1px; vertical-align:1px; }
+.trg i.p{ background:var(--tr-p); }
+.trg i.f{ background:var(--tr-f); }
+.trg i.o{ background:var(--tr-o); }
+.trm.on{ border-color:color-mix(in srgb, var(--accent) 42%, transparent); background:color-mix(in srgb, var(--accent) 5%, var(--card)); }
+.trm{ cursor:pointer; }
+
+/* ── 📅 지표 요약 모달 ── */
+#calBack{ z-index:76; }
+#calModal{ z-index:78; }
+.calmodal{ width:min(94vw, 460px); max-height:86vh; display:flex; flex-direction:column; padding:0; overflow:hidden; }
+.calm-top{ display:flex; align-items:center; gap:6px; padding:11px 44px 9px 16px; border-bottom:1px solid var(--line); position:relative; flex:0 0 auto; }
+.calm-when{ font-size:10.5px; font-weight:800; color:var(--tx-3); font-variant-numeric:tabular-nums; }
+.calm-top .cap-x{ position:absolute; right:8px; top:6px; }
+.calm-scroll{ overflow-y:auto; padding:12px 16px 6px; -webkit-overflow-scrolling:touch; }
+.calm-head{ display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:7px; }
+.calm-cat{ font-size:9.5px; font-weight:800; color:var(--tx-3); background:var(--card-2); border:1px solid var(--line); border-radius:6px; padding:1px 6px; }
+.calm-verdict{ margin-left:auto; font-size:10px; font-weight:850; border-radius:6px; padding:2px 7px; }
+.calm-verdict.up{ color:var(--up); background:color-mix(in srgb, var(--up) 14%, transparent); }
+.calm-verdict.down{ color:var(--down); background:color-mix(in srgb, var(--down) 14%, transparent); }
+.calm-verdict.flat{ color:var(--tx-2); background:var(--card-2); }
+.calm-title{ margin:0 0 2px; font-size:16.5px; }
+.calm-sub{ margin:0 0 10px; font-size:11px; font-weight:700; color:var(--tx-3); letter-spacing:-.2px; }
+.calm-nums{ display:grid; grid-template-columns:repeat(3, 1fr); gap:5px; margin:10px 0 12px; }
+.calm-nums div{ padding:7px 8px 6px; border-radius:10px; background:var(--card-2); border:1px solid var(--line); display:flex; flex-direction:column; gap:2px; }
+.calm-nums i{ font-style:normal; font-size:9.5px; font-weight:800; color:var(--tx-3); }
+.calm-nums b{ font-size:14px; font-weight:850; letter-spacing:-.4px; font-variant-numeric:tabular-nums; }
+.calm-nums div.on{ border-color:color-mix(in srgb, var(--accent) 45%, transparent); background:color-mix(in srgb, var(--accent) 10%, var(--card)); }
+.calm-sec{ margin:0 0 12px; }
+.calm-sec h3{ font-size:11px; font-weight:850; color:var(--accent); letter-spacing:-.2px; margin:0 0 4px; }
+.calm-sec p{ font-size:12.5px; line-height:1.68; color:var(--tx-2); letter-spacing:-.2px; margin:0 0 5px; }
+.calm-line{ padding-left:11px; position:relative; }
+.calm-line::before{ content:'·'; position:absolute; left:2px; color:var(--tx-3); }
+.calm-dir{ margin-top:7px !important; padding:7px 9px; border-radius:9px; background:var(--card-2); border:1px solid var(--line); color:var(--tx) !important; font-weight:700; }
+.calm-acts{ display:flex; gap:6px; padding:10px 16px 14px; border-top:1px solid var(--line); flex:0 0 auto; }
+.calm-acts .ghost{ flex:1 1 0; font-size:11.5px; height:40px; border-radius:11px; }
+.calm-acts .primary{ flex:0 0 88px; height:40px; border-radius:11px; background:var(--accent); color:#fff; font-weight:800; font-size:13px; }
+.cev[data-cev]{ cursor:pointer; }
+.cev[data-cev]:active{ background:var(--card-2); }
+.cev-go{ margin-left:auto; padding-left:4px; font-size:13px; font-weight:800; color:var(--tx-3); flex:0 0 auto; }

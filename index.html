@@ -46,7 +46,8 @@ window.addEventListener('appinstalled', function () {
 
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="styles.css?v=4.7.2" />
+<link rel="stylesheet" href="styles.css?v=4.8.0" />
+<link rel="stylesheet" href="v480_widgets.css?v=4.8.0" />
 </head>
 <body>
 
@@ -75,6 +76,11 @@ window.addEventListener('appinstalled', function () {
           </div>
         </div>
         <span class="clock"><b id="clock">--:--:--</b><em>KST</em></span>
+        <!-- v4.8.0 슬롯 · 가격 알림 — v480_widgets.js 가 hidden 을 풀고 onclick 을 붙인다(없으면 그대로 숨김) -->
+        <button class="icon-btn alertbtn" id="alertBtn" type="button" aria-label="가격 알림" data-mount="v480" hidden>
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3.4a5.6 5.6 0 00-5.6 5.6v3.3l-1.5 2.9a.9.9 0 00.8 1.3h12.6a.9.9 0 00.8-1.3l-1.5-2.9V9A5.6 5.6 0 0012 3.4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.7 19.3a2.5 2.5 0 004.6 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <i class="alertdot" id="alertDot" hidden></i>
+        </button>
         <button class="icon-btn" id="searchBtn" type="button" aria-label="종목 검색">
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         </button>
@@ -102,6 +108,8 @@ window.addEventListener('appinstalled', function () {
 
   <!-- 🏠 홈 (v4.7.0) — 실시간 전광판 · 글로벌 마켓 · 관심종목 · 오늘 일정 · 속보 -->
   <section class="view" id="view-home" hidden>
+    <!-- v4.8.0 슬롯 · 홈 상단/하단 위젯 마운트 지점 (v480_widgets.js 가 여기에 그린다) -->
+    <div class="v480-slot" id="v480HomeTopSlot"></div>
     <div class="tk" id="homeTicker" aria-label="실시간 전광판">
       <div class="tk-track" id="hTkTrack"></div>
     </div>
@@ -128,6 +136,7 @@ window.addEventListener('appinstalled', function () {
         <div class="hlist" id="hNews"></div>
       </div>
       <p class="hfine" id="hFine"></p>
+      <div class="v480-slot" id="v480HomeBottomSlot"></div>
     </div>
   </section>
 
@@ -200,6 +209,8 @@ window.addEventListener('appinstalled', function () {
   <!-- 도구 / 설정 -->
   <section class="view" id="view-tools" hidden>
     <div class="tools">
+      <!-- v4.8.0 슬롯 · 도구 탭 위젯 마운트 지점 -->
+      <div class="v480-slot" id="v480ToolsSlot"></div>
       <section class="card langcard">
         <h2 class="card-h">언어</h2>
         <div class="langchips" id="langChips" role="group" aria-label="언어">
@@ -439,6 +450,8 @@ window.addEventListener('appinstalled', function () {
   <div class="art-top">
     <span class="art-pub" id="artPub"></span>
     <span class="art-time" id="artTime"></span>
+    <!-- v4.8.0 · 해외(영어) 기사 한글 번역 토글 — app.js 가 영어 기사일 때만 보이게 한다 -->
+    <button class="art-tr" id="artTr" type="button" hidden>🇰🇷 한글 번역</button>
     <button class="cap-x" id="artClose" type="button" aria-label="닫기">✕</button>
   </div>
   <div class="art-scroll">
@@ -451,6 +464,22 @@ window.addEventListener('appinstalled', function () {
     <button class="primary" id="artOpen" type="button">원문 보기 ↗</button>
     <button class="ghost" id="artLink" type="button">🔗 링크 공유</button>
     <button class="ghost" id="artCard" type="button">📷 기사 카드 공유</button>
+  </div>
+</div>
+
+<!-- ───────── 📅 경제지표 요약 모달 (v4.8.0) ─────────
+     캘린더·홈 주요 일정의 지표 행을 누르면 — 무엇을 보는 지표인지, 이전/예상/실제 비교,
+     시장 영향 요약을 보여준다. 내용은 app.js 의 openCalModal() 이 채운다. -->
+<div class="backdrop" id="calBack" hidden></div>
+<div class="modal calmodal" id="calModal" hidden role="dialog" aria-modal="true" aria-labelledby="calModalTitle">
+  <div class="calm-top">
+    <span class="calm-when" id="calModalWhen"></span>
+    <button class="cap-x" id="calModalClose" type="button" aria-label="닫기">✕</button>
+  </div>
+  <div class="calm-scroll" id="calModalBody"></div>
+  <div class="calm-acts">
+    <button class="ghost" id="calModalMore" type="button">📅 캘린더 전체 보기</button>
+    <button class="primary" id="calModalOk" type="button">확인</button>
   </div>
 </div>
 
@@ -469,8 +498,12 @@ window.addEventListener('appinstalled', function () {
   <div class="art-acts"><button class="ghost" id="dramOpen" type="button">DRAMeXchange ↗</button></div>
 </div>
 
-<script src="i18n-data.js?v=4.7.2"></script>
-<script src="i18n.js?v=4.7.2"></script>
-<script src="app.js?v=4.7.2"></script>
+<script src="i18n-data.js?v=4.8.0"></script>
+<script src="i18n.js?v=4.8.0"></script>
+<!-- v4.8.0 · 알림·AI 비서·한강/김프·랭킹·투표·도구 위젯 모듈 (app.js 가 mountIntoSlots 로 붙인다) -->
+<script src="v480_widgets.js?v=4.8.0"></script>
+<script src="app.js?v=4.8.0"></script>
+<!-- v4.8.0 슬롯 · 위젯은 #v480HomeTopSlot · #v480HomeBottomSlot · #v480ToolsSlot · #alertBtn 에만 붙고
+     이 파일의 코어 스크립트를 건드리지 않는다. -->
 </body>
 </html>

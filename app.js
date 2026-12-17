@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.7.2';
+const VERSION = 'v4.8.0';
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');
@@ -492,6 +492,20 @@ async function mlApiJSON(path, ms = 14000) {
   const r = await abortedFetch(CF_PROXY + path, ms, null, '워커');
   if (!r.ok) throw new Error('HTTP ' + r.status);
   return r.json();
+}
+/* 워커 POST — 번역처럼 본문을 보내야 하는 요청 (v4.8.0) */
+async function mlApiPost(path, body, ms = 20000) {
+  const ctl = new AbortController();
+  const tmr = setTimeout(() => { try { ctl.abort(); } catch (_) {} }, ms);
+  try {
+    const r = await fetch(CF_PROXY + path, {
+      method: 'POST', cache: 'no-store', mode: 'cors', signal: ctl.signal,
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body || {}),
+    });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  } finally { clearTimeout(tmr); }
 }
 
 /* r.jina.ai 프록시 큐 — 분당 20회 제한을 넘지 않게 직렬 처리 */
@@ -5631,7 +5645,7 @@ function calPass(ev, f) {
   if (f === 'etc') return !(ev.country === 'USD' || ev.country === 'US' || ev.country === 'KR' || ev.country === 'KRW');
   return true;
 }
-function calEvHtml(ev, now) {
+function calEvHtml(ev, now, idx) {
   const L = calT();
   const imp = ev.impact === 'High' ? 3 : ev.impact === 'Medium' ? 2 : 1;
   const fired = ev.actual != null && String(ev.actual).trim() !== '';
@@ -5642,12 +5656,13 @@ function calEvHtml(ev, now) {
   const note = calNote(ev);
   /* 이전·예상·실제가 모두 없는 일정(휴장·개장·금통위처럼 시각만 있는 공식 일정)은 3열을 그리지 않는다 */
   const hasNums = fired || !!(ev.previous || ev.forecast);
-  return `<div class="cev${imp === 3 ? ' hi' : ''}${past ? ' past' : ''}${ev.official ? ' off' : ''}">
+  return `<div class="cev${imp === 3 ? ' hi' : ''}${past ? ' past' : ''}${ev.official ? ' off' : ''}" data-cev="${idx}" role="button" tabindex="0" aria-label="${escAttr(calTitle(ev))} 자세히 보기">
     <div class="cev-t">${tm ? `<b>${tm}</b><em>KST</em>` : `<b class="allday">${L.allDay}</b>`}</div>
     <div class="cev-b">
       <div class="cev-top">
         <span class="badge ${CAL_BADGE[ev.country] || ''}">${flag} ${ticker}</span>
         <span class="cev-st" aria-label="${imp}/3">${'★'.repeat(imp)}${'☆'.repeat(3 - imp)}</span>
+        <span class="cev-go" aria-hidden="true">›</span>
         <span class="cev-ti">${calTitle(ev)}</span>
       </div>
       ${hasNums ? `<div class="cev-n">
@@ -5697,6 +5712,8 @@ function renderCalView() {
     (INV.data && INV.updated ? ` ${calStamp(INV.updated)}` : (CAL.meta && CAL.meta.updatedAt ? ` · ${L.upd(calStamp(CAL.meta.updatedAt))}` : ''));
 
   let html = '';
+  const evs = [];
+  const evHtml = (e) => { evs.push(e); return calEvHtml(e, now, evs.length - 1); };
   if (!shown.length) {
     html += `<div class="calv-msg">${L.none}</div>`;
   } else {
@@ -5716,7 +5733,7 @@ function renderCalView() {
         ${rel ? `<em>${rel}</em>` : ''}
         <b>${arr.length}</b>
       </div>`;
-      html += arr.map((e) => calEvHtml(e, now)).join('');
+      html += arr.map(evHtml).join('');
     }
   }
 
@@ -5724,12 +5741,14 @@ function renderCalView() {
   const later = CAL.data.filter((e) => e.official && e.ts >= to && calPass(e, CAL.filter)).sort((a, b) => a.ts - b.ts);
   if (later.length) {
     html += `<div class="calv-day rest"><span>${L.official}</span><b>${later.length}</b></div>`;
-    html += later.slice(0, CAL.offMore).map((e) => calEvHtml(e, now)).join('');
+    html += later.slice(0, CAL.offMore).map(evHtml).join('');
     if (later.length > CAL.offMore) {
       html += `<button class="ghost wide" id="calOffMore" type="button">${L.more(Math.min(12, later.length - CAL.offMore))}</button>`;
     }
   }
   host.innerHTML = html;
+  /* 행을 누르면 그 지표의 요약 모달 — 행 객체는 DOM 에 직접 붙여 둔다(문자열 안에 넣지 않는다) */
+  host.querySelectorAll('[data-cev]').forEach((el) => { el.__ev = evs[+el.dataset.cev] || null; });
   const more = $('#calOffMore');
   if (more) more.onclick = () => { CAL.offMore += 12; renderCalView(); };
 
@@ -5765,6 +5784,241 @@ function renderCalendar() {
         <div class="cal-sub">${time} ${e.allDay ? '' : 'KST'} · <span class="stars">${'★'.repeat(imp)}${'☆'.repeat(3 - imp)}</span></div></div>
     </div>`;
   }).join('');
+}
+
+/* ═════════ v4.8.0 · 📅 지표 요약 모달 ═════════
+   캘린더 탭·홈 주요 일정의 지표 행을 누르면 — ① 무엇을 보는 지표인지 ② 실제/예상/이전 비교 해석
+   ③ 시장 영향 요약을 한 장으로 보여 준다. 설명 사전(CAL_INFO)에 없는 지표는 숫자·중요도만 정리하고
+   '해석 사전이 없다'고 솔직히 적는다(없는 설명을 지어내지 않는다). */
+const CAL_M = {
+  ko: { what: '무엇을 보는 지표인가요', cmp: '숫자 비교', impact: '시장 영향', note: '자동 수집한 값이라 잠시 뒤 바뀔 수 있어요. 투자 판단의 책임은 본인에게 있습니다.',
+    before: '아직 발표 전이에요', beforeSub: '예상과 이전 값을 보고 미리 대비해 보세요.', above: '예상 상회', below: '예상 하회', inLine: '예상 부합',
+    relHigh: '높았어요', relLow: '낮았어요', relSame: '같았어요', vsForecast: '예상', vsPrev: '이전', fcHigher: '높아요', fcLower: '낮아요', fcSame: '같아요',
+    hotUp: '지표가 예상보다 강하면 금리가 더 오래 높게 유지될 수 있어 주식·채권엔 부담, 달러엔 우호적이에요.',
+    hotDown: '지표가 예상보다 약하면 금리 인하 기대가 살아나 주식엔 우호적이에요. 다만 너무 빠른 악화는 침체 우려로 이어질 수 있어요.',
+    coolUp: '실업·청구처럼 경기가 식는 신호가 강해지면 금리 인하 기대가 커져요(주식엔 단기 우호적).',
+    coolDown: '고용이 예상보다 탄탄하면 금리 인하 기대가 줄어 주식엔 부담이 될 수 있어요.',
+    neutral: '방향이 한쪽으로 정해지지 않는 지표라, 다른 지표와 같이 보는 게 좋아요.',
+    close: '확인', more: '캘린더 전체 보기', release: '발표' },
+  en: { what: 'What this indicator measures', cmp: 'Numbers', impact: 'Market impact', note: 'Collected automatically, so values can change. Investing decisions are your own.',
+    before: 'Not released yet', beforeSub: 'Use the forecast and previous value to prepare.', above: 'Above forecast', below: 'Below forecast', inLine: 'In line',
+    relHigh: 'was higher', relLow: 'was lower', relSame: 'was the same', vsForecast: 'forecast', vsPrev: 'previous', fcHigher: 'higher', fcLower: 'lower', fcSame: 'unchanged',
+    hotUp: 'A stronger-than-expected reading can keep rates high for longer: a headwind for stocks and bonds, support for the dollar.',
+    hotDown: 'A weaker reading revives rate-cut hopes, which tends to help stocks — unless the slowdown looks too fast.',
+    coolUp: 'More layoffs or claims raise rate-cut expectations, which usually helps stocks short term.',
+    coolDown: 'A resilient labour market trims rate-cut hopes, which can weigh on stocks.',
+    neutral: 'Direction is not clear-cut for this one; read it with other releases.',
+    close: 'Close', more: 'Open calendar', release: 'Released' },
+};
+function calM() { const l = calLang(); return l === 'ko' ? CAL_M.ko : CAL_M.en; }
+/* _k 는 한국어·영어 제목에 같이 걸리는 정규식. 순서가 중요하다(근원 CPI 를 CPI 보다 먼저) */
+const CAL_INFO = [
+  { k: /근원\s*소비자물가|근원\s*CPI|core\s*cpi/i, hot: 1, cat: { ko: '물가', en: 'Inflation' },
+    name: { ko: '근원 소비자물가 (Core CPI)', en: 'Core CPI' },
+    what: { ko: '식품·에너지를 뺀 물가 상승률이에요. 잘 튀는 항목을 빼서 물가의 큰 흐름을 봅니다.', en: 'Inflation excluding food and energy — the trend least distorted by volatile prices.' },
+    watch: { ko: '연준이 가장 중시하는 물가 지표예요. 발표 직후 나스닥·미 국채금리·달러가 크게 흔들립니다.', en: 'The Fed’s preferred inflation gauge; Nasdaq, Treasury yields and the dollar react immediately.' } },
+  { k: /소비자물가|\bCPI\b/, hot: 1, cat: { ko: '물가', en: 'Inflation' },
+    name: { ko: '소비자물가 (CPI)', en: 'CPI' },
+    what: { ko: '소비자가 사는 물건·서비스 가격이 얼마나 올랐는지 보는 지표예요.', en: 'How much prices of goods and services consumers buy have risen.' },
+    watch: { ko: '물가가 예상보다 강하면 금리 인하가 미뤄져 주식엔 부담, 달러엔 강세로 이어져요.', en: 'Hotter inflation delays rate cuts — a headwind for stocks and support for the dollar.' } },
+  { k: /생산자물가|\bPPI\b|도매물가/, hot: 1, cat: { ko: '물가', en: 'Inflation' },
+    name: { ko: '생산자물가 (PPI)', en: 'Producer prices (PPI)' },
+    what: { ko: '공장에서 물건을 내보낼 때의 가격이에요. 소비자물가보다 1~2달 먼저 움직입니다.', en: 'Factory-gate prices; they usually move a month or two before consumer prices.' },
+    watch: { ko: '생산자물가가 오르면 곧 소비자물가로 이어질 수 있어 금리·물가 경계심을 키워요.', en: 'Rising producer prices can pass through to consumers and raise rate worries.' } },
+  { k: /\bPCE\b|개인소비지출/, hot: 1, cat: { ko: '물가', en: 'Inflation' },
+    name: { ko: '개인소비지출 물가 (PCE)', en: 'PCE price index' },
+    what: { ko: '미국 개인소비지출 물가예요. 연준이 물가 목표(2%)를 판단할 때 보는 대표 지표입니다.', en: 'The Fed’s headline inflation measure for its 2% target.' },
+    watch: { ko: '연준이 보는 물가라 금리 전망에 직접 영향을 줍니다.', en: 'Directly shapes the Fed’s rate outlook.' } },
+  { k: /비농업|non-?farm|고용보고서/i, hot: 1, cat: { ko: '고용', en: 'Jobs' },
+    name: { ko: '미국 비농업 고용 (NFP)', en: 'US non-farm payrolls' },
+    what: { ko: '미국 비농업 일자리가 한 달에 몇 개 늘었는지 보는 고용 지표예요.', en: 'How many non-farm jobs the US added in the month.' },
+    watch: { ko: '고용이 예상보다 강하면 금리 인하 기대가 줄어 주식엔 부담이 될 수 있어요.', en: 'Strong hiring trims rate-cut hopes and can weigh on stocks.' } },
+  { k: /\bADP\b/, hot: 1, cat: { ko: '고용', en: 'Jobs' },
+    name: { ko: 'ADP 민간 고용', en: 'ADP employment' },
+    what: { ko: '민간 고용조사 업체 ADP가 집계한 민간 일자리 변화예요. 비농업 고용의 미리보기로 봅니다.', en: 'Private payrolls from ADP, often read as a preview of non-farm payrolls.' },
+    watch: { ko: '비농업 고용 발표 전에 시장 기대를 움직이는 참고 지표예요.', en: 'A warm-up that shifts expectations before the official payrolls report.' } },
+  { k: /실업률|unemployment\s*rate/i, hot: -1, cat: { ko: '고용', en: 'Jobs' },
+    name: { ko: '실업률', en: 'Unemployment rate' },
+    what: { ko: '일할 의사가 있는데 일자리가 없는 사람의 비율이에요.', en: 'The share of people who want work but do not have a job.' },
+    watch: { ko: '실업률이 오르면 금리 인하 기대가 커져요. 너무 빠르면 침체 우려로 주식이 흔들립니다.', en: 'Rising unemployment feeds rate-cut hopes, though a rapid rise can spark recession fears.' } },
+  { k: /실업수당|unemployment\s*claims|claimant/i, hot: -1, cat: { ko: '고용', en: 'Jobs' },
+    name: { ko: '신규 실업수당 청구', en: 'Jobless claims' },
+    what: { ko: '새로 실업수당을 신청한 사람 수예요. 고용시장이 식는지 가장 빨리 보여 줍니다.', en: 'New claims for unemployment benefits — the fastest read on the labour market.' },
+    watch: { ko: '청구가 늘면 고용 둔화 신호로 금리 인하 기대가 커져요.', en: 'More claims signal cooling hiring and lift rate-cut expectations.' } },
+  { k: /\bGDP\b|국내총생산|\bGDPNow\b/i, hot: 1, cat: { ko: '성장', en: 'Growth' },
+    name: { ko: '국내총생산 (GDP)', en: 'GDP' },
+    what: { ko: '한 나라가 일정 기간에 만든 재화·서비스의 총량(경제 성장률)이에요.', en: 'Total goods and services an economy produced in the period.' },
+    watch: { ko: '성장이 예상보다 강하면 경기엔 좋지만 금리 부담이 커질 수 있어요.', en: 'Stronger growth is good for the economy but can raise rate pressure.' } },
+  { k: /소매판매|retail\s*sales/i, hot: 1, cat: { ko: '소비', en: 'Consumer' },
+    name: { ko: '소매판매', en: 'Retail sales' },
+    what: { ko: '소비자가 매장·온라인에서 쓴 돈의 변화예요. 미국 경제의 3분의 2가 소비입니다.', en: 'Changes in consumer spending; consumption is about two-thirds of the US economy.' },
+    watch: { ko: '소비가 강하면 경기엔 긍정적이지만 금리 인하 기대는 줄어요.', en: 'Strong spending supports growth but trims rate-cut hopes.' } },
+  { k: /\bPMI\b|\bISM\b|제조업\s*PMI|서비스업\s*PMI/, hot: 1, cat: { ko: '경기', en: 'Business' },
+    name: { ko: '구매담당자 경기지수 (PMI)', en: 'PMI' },
+    what: { ko: '구매담당자 설문으로 만든 경기 체감 지수예요. 50을 넘으면 확장, 아래면 위축입니다.', en: 'A survey of purchasing managers: above 50 means expansion, below means contraction.' },
+    watch: { ko: '50을 경계로 경기 방향을 읽어요. 예상을 크게 웃돌면 경기 기대가 살아납니다.', en: 'Watch the 50 line; a big beat revives growth optimism.' } },
+  { k: /필라델피아|엠파이어|empire\s*state|philly\s*fed|시카고\s*연준|리치먼드/i, hot: 1, cat: { ko: '경기', en: 'Business' },
+    name: { ko: '지역 연준 제조업지수', en: 'Regional Fed manufacturing' },
+    what: { ko: '지역 연방준비은행이 조사한 제조업 체감 지수예요. 0을 넘으면 확장입니다.', en: 'A regional Fed survey of manufacturers; above zero means expansion.' },
+    watch: { ko: '미국 제조업 분위기를 이른 시점에 보여 줍니다.', en: 'An early read on US manufacturing sentiment.' } },
+  { k: /소비자심리|consumer\s*sentiment|소비자신뢰|consumer\s*confidence|GfK|ZEW|ifo/i, hot: 1, cat: { ko: '소비', en: 'Consumer' },
+    name: { ko: '소비자·기업 심리지수', en: 'Consumer / business sentiment' },
+    what: { ko: '소비자·기업이 지금 경기와 앞날을 어떻게 느끼는지 설문한 지수예요.', en: 'Survey measures of how consumers and firms see the economy now and ahead.' },
+    watch: { ko: '심리가 나빠지면 소비·투자가 줄 수 있어 주식엔 부담이에요.', en: 'Falling sentiment can cut spending and investment, weighing on stocks.' } },
+  { k: /금리|정책금리|기준금리|\bFOMC\b|\bRate\b|금통위|MPC/i, hot: 1, cat: { ko: '금리', en: 'Rates' },
+    name: { ko: '기준금리 결정', en: 'Policy rate decision' },
+    what: { ko: '중앙은행이 정한 기준금리예요. 시장 금리·환율·주식의 출발점입니다.', en: 'The central bank’s policy rate — the anchor for market rates, FX and stocks.' },
+    watch: { ko: '예상과 같아도 향후 금리 전망(점도표·기자회견) 문구에 시장이 크게 반응해요.', en: 'Even an expected hold can move markets through the guidance and press conference.' } },
+  { k: /연설|speaks|기자회견|press\s*conference|연준의장|의장/i, hot: 0, cat: { ko: '금리', en: 'Rates' },
+    name: { ko: '중앙은행 인사 발언', en: 'Central bank remarks' },
+    what: { ko: '중앙은행 인사가 정책 방향을 말하는 자리예요. 숫자 지표가 아니라 말이 재료입니다.', en: 'Central bankers speaking about policy — words, not numbers, are the input.' },
+    watch: { ko: '매파(긴축) 발언이면 금리 부담, 비둘기(완화) 발언이면 주식에 우호적이에요.', en: 'Hawkish remarks pressure stocks; dovish ones help them.' } },
+  { k: /무역수지|trade\s*balance|경상수지|current\s*account/i, hot: 0, cat: { ko: '무역', en: 'Trade' },
+    name: { ko: '무역수지', en: 'Trade balance' },
+    what: { ko: '수출에서 수입을 뺀 금액이에요. 흑자면 벌어들인 돈이 많다는 뜻입니다.', en: 'Exports minus imports; a surplus means the country earned more than it spent.' },
+    watch: { ko: '수출 회복은 그 나라 통화·주식에 긍정적이에요.', en: 'Improving exports support the currency and equities.' } },
+  { k: /주택|housing|home\s*sales|건축허가|building\s*permits|NAHB/i, hot: 0, cat: { ko: '부동산', en: 'Housing' },
+    name: { ko: '주택시장 지표', en: 'Housing market' },
+    what: { ko: '주택 착공·허가·판매·가격처럼 부동산 시장의 온도를 보는 지표예요.', en: 'Housing starts, permits, sales and prices — the temperature of the property market.' },
+    watch: { ko: '금리에 민감해서, 금리 전망이 바뀌면 주택 지표가 크게 출렁여요.', en: 'Rate-sensitive, so housing data swings with rate expectations.' } },
+  { k: /원유|crude|천연가스|natural\s*gas|원유재고|API\s*Weekly/i, hot: 0, cat: { ko: '원자재', en: 'Commodities' },
+    name: { ko: '원유·천연가스 재고', en: 'Oil & gas inventories' },
+    what: { ko: '미국이 보관 중인 원유·휘발유·천연가스 재고량이에요.', en: 'US stockpiles of crude, gasoline and natural gas.' },
+    watch: { ko: '재고가 늘면 유가엔 하락 압력, 줄면 상승 압력이에요.', en: 'More inventory pushes energy prices down; less pushes them up.' } },
+  { k: /인플레이션\s*기대|inflation\s*expectations/i, hot: 1, cat: { ko: '물가', en: 'Inflation' },
+    name: { ko: '인플레이션 기대', en: 'Inflation expectations' },
+    what: { ko: '사람들이 앞으로 물가가 얼마나 오를 것으로 보는지예요.', en: 'How much people expect prices to rise in the future.' },
+    watch: { ko: '기대 인플레이션이 오르면 금리 인하가 어려워져요.', en: 'Higher expectations make rate cuts harder.' } },
+  { k: /고용변화|employment\s*change|payrolls/i, hot: 1, cat: { ko: '고용', en: 'Jobs' },
+    name: { ko: '고용 변화', en: 'Employment change' },
+    what: { ko: '그 나라의 일자리 수 변화예요.', en: 'The change in jobs for that economy.' },
+    watch: { ko: '고용이 강하면 그 나라 통화가 강해지는 쪽이에요.', en: 'Stronger hiring tends to strengthen that country’s currency.' } },
+  { k: /산업생산|industrial\s*production/i, hot: 1, cat: { ko: '경기', en: 'Business' },
+    name: { ko: '산업생산', en: 'Industrial production' },
+    what: { ko: '공장·광산·전력이 실제로 얼마나 생산했는지예요.', en: 'Actual output of factories, mines and utilities.' },
+    watch: { ko: '생산이 늘면 경기 회복 신호예요.', en: 'Rising output is a recovery signal.' } },
+];
+function calInfoFor(ev) {
+  const ko = calTitle(ev);
+  const en = (ev && typeof ev.title === 'object') ? (ev.title.en || '') : String((ev && ev.title) || '');
+  for (const it of CAL_INFO) { try { if (it.k.test(ko) || it.k.test(en)) return it; } catch (_) {} }
+  return { hot: 0, cat: { ko: '일정', en: 'Event' }, name: { ko: ko, en: ko || 'Event' },
+    what: { ko: '자동으로 모은 경제 일정이에요. 이 지표의 해석 사전은 아직 없어서 숫자와 중요도만 정리했어요.', en: 'A scheduled event. We do not have a dictionary entry yet, so only the numbers are summarised.' },
+    watch: { ko: '중요도가 높은 일정일수록 발표 직후 시장이 크게 움직여요.', en: 'Higher-impact events tend to move markets more.' } };
+}
+/* 휴장·개장·금통위처럼 숫자 없이 시각만 있는 공식 일정 */
+const CAL_OFFICIAL = { hot: 0, cat: { ko: '공식 일정', en: 'Official' }, name: { ko: '', en: '' },
+  what: { ko: '휴장·개장·금통위처럼 숫자 없이 미리 알아 두어야 하는 공식 일정이에요.', en: 'An official schedule item such as a market holiday or opening, with no numbers.' },
+  watch: { ko: '거래 시간이나 발표 일정이 바뀔 수 있으니 그날 계획에 미리 넣어 두세요.', en: 'Trading hours or release plans can shift, so keep it in mind for that day.' } };
+function calNum(v) {
+  const s = String(v == null ? '' : v).replace(/[,\s]/g, '').replace(/[−–]/g, '-');
+  const m = s.match(/^(-?\d+(?:\.\d+)?)([KMBT])?/i);
+  if (!m) return NaN;
+  const sc = { k: 1e3, m: 1e6, b: 1e9, t: 1e12 }[String(m[2] || '').toLowerCase()] || 1;
+  return parseFloat(m[1]) * sc;
+}
+function calUnitOf(v) {
+  const s = String(v == null ? '' : v);
+  if (/%/.test(s)) return '%';
+  const m = s.match(/-?\d+(?:\.\d+)?\s*([KMBT])/i);
+  return m ? m[1].toUpperCase() : '';
+}
+function calDiffTxt(d, unit) {
+  const a = Math.abs(d);
+  const body = a >= 100 ? Math.round(a).toLocaleString('ko-KR') : String(Math.round(a * 100) / 100);
+  return (d > 0 ? '+' : '−') + body + (unit === '%' ? '%p' : (unit ? unit : ''));
+}
+/* 부호 없는 차이 — '예상보다 0.8%p 낮았어요' 처럼 쓰기 위해 */
+function calDiffAbs(d, unit) {
+  const a = Math.abs(d);
+  const body = a >= 100 ? Math.round(a).toLocaleString('ko-KR') : String(Math.round(a * 100) / 100);
+  return body + (unit === '%' ? '%p' : (unit ? unit : ''));
+}
+function calModalHtml(ev) {
+  const L = calM();
+  const lang = calLang() === 'ko' ? 'ko' : 'en';
+  const info = (ev.official && !(ev.actual != null && String(ev.actual).trim() !== '') && !ev.previous && !ev.forecast) ? CAL_OFFICIAL : calInfoFor(ev);
+  const TX = (o) => (o && (o[lang] || o.ko || o.en)) || '';
+  const imp = ev.impact === 'High' ? 3 : ev.impact === 'Medium' ? 2 : 1;
+  const fired = ev.actual != null && String(ev.actual).trim() !== '';
+  const an = calNum(ev.actual), fn = calNum(ev.forecast), pn = calNum(ev.previous);
+  const unit = calUnitOf(ev.actual) || calUnitOf(ev.forecast) || calUnitOf(ev.previous);
+  const hasNums = fired || !!(ev.previous || ev.forecast);
+  /* 예상·실제 비교 */
+  const cmp = [];
+  if (isNum(fn) && isNum(pn)) {
+    const d = fn - pn;
+    cmp.push(`${L.vsPrev} ${ev.previous} → ${L.vsForecast} ${ev.forecast}: ${d > 0 ? L.fcHigher : d < 0 ? L.fcLower : L.fcSame} (${calDiffTxt(d, unit)})`);
+  } else if (isNum(fn)) {
+    cmp.push(`${L.vsForecast} ${ev.forecast}`);
+  } else if (isNum(pn)) {
+    cmp.push(`${L.vsPrev} ${ev.previous}`);
+  }
+  let verdict = '', vcls = 'flat';
+  if (isNum(an) && isNum(fn)) {
+    const d = an - fn;
+    const same = Math.abs(d) < 1e-9;
+    verdict = same ? L.inLine : d > 0 ? L.above : L.below;
+    vcls = same ? 'flat' : d > 0 ? 'up' : 'down';
+    cmp.push(`${L.release} ${ev.actual} — ${L.vsForecast} ${ev.forecast}${lang === 'ko' ? '보다' : ' vs'} ${same ? L.relSame : `${calDiffAbs(d, unit)} ${d > 0 ? L.relHigh : L.relLow}`}`);
+    if (isNum(pn) && Math.abs(an - pn) > 0) {
+      cmp.push(`${L.vsPrev} ${ev.previous}${lang === 'ko' ? '보다' : ' vs'} ${calDiffAbs(an - pn, unit)} ${an > pn ? L.relHigh : L.relLow}`);
+    }
+  }
+  /* 방향별 시장 영향 */
+  let dir = '';
+  if (isNum(an) && isNum(fn)) {
+    const strong = an > fn;
+    if (info.hot > 0) dir = strong ? L.hotUp : L.hotDown;
+    else if (info.hot < 0) dir = strong ? L.coolDown : L.coolUp;
+    else dir = L.neutral;
+  } else dir = L.neutral;
+  const flag = CAL_FLAG[ev.country] || '🌐';
+  const ticker = ev.tag || ev.country || '';
+  const nm = TX(info.name) || calTitle(ev);
+  const realTitle = calTitle(ev);
+  return `<div class="calm-head">
+      <span class="badge ${CAL_BADGE[ev.country] || ''}">${flag} ${escHtml(ticker)}</span>
+      <span class="cev-st" aria-label="${imp}/3">${'★'.repeat(imp)}${'☆'.repeat(3 - imp)}</span>
+      <span class="calm-cat">${escHtml(TX(info.cat))}</span>
+      ${verdict ? `<span class="calm-verdict ${vcls}">${verdict}</span>` : ''}
+    </div>
+    <h2 class="art-title calm-title" id="calModalTitle">${escHtml(realTitle)}</h2>
+    ${nm && nm !== realTitle ? `<p class="calm-sub">${escHtml(nm)}</p>` : ''}
+    ${hasNums ? `<div class="calm-nums">
+      <div><i>${calT().prev}</i><b>${escHtml(ev.previous || '–')}</b></div>
+      <div><i>${calT().fc}</i><b>${escHtml(ev.forecast || '–')}</b></div>
+      <div class="on"><i>${calT().act}</i><b>${escHtml(fired ? ev.actual : '–')}</b></div>
+    </div>` : ''}
+    <section class="calm-sec"><h3>${L.what}</h3><p>${escHtml(TX(info.what))}</p></section>
+    <section class="calm-sec"><h3>${L.cmp}</h3>
+      ${cmp.length ? cmp.map((s) => `<p class="calm-line">${escHtml(s)}</p>`).join('')
+        : `<p class="calm-line">${L.before} · ${L.beforeSub}</p>`}
+    </section>
+    <section class="calm-sec"><h3>${L.impact}</h3>
+      <p>${escHtml(TX(info.watch))}</p>
+      <p class="calm-dir">${escHtml(dir)}</p>
+    </section>`;
+}
+function openCalModal(ev) {
+  if (!ev) return;
+  const m = $('#calModal'), b = $('#calBack'), body = $('#calModalBody');
+  if (!m || !body) return;
+  body.innerHTML = calModalHtml(ev);
+  const when = $('#calModalWhen');
+  if (when) {
+    const d = new Date(ev.ts);
+    const wd = calT().wd[d.getDay()];
+    when.textContent = `${d.getMonth() + 1}.${d.getDate()}(${wd}) ${calHm(ev) || calT().allDay} KST`;
+  }
+  m.hidden = false;
+  if (b) b.hidden = false;
+  m.scrollTop = 0; body.scrollTop = 0;
+}
+function closeCalModal() {
+  const m = $('#calModal'), b = $('#calBack');
+  if (m) m.hidden = true;
+  if (b) b.hidden = true;
 }
 
 /* ── 3. 내 포트폴리오 (기기 저장) ─────────────────────── */
@@ -6358,6 +6612,7 @@ function renderNews(silent) {
   }
   newsStatus();
   if (anchor) newsRestore(anchor);
+  mountV480();       /* v4.8.0 · 속보 목록이 갱신되면 위젯(거시 속보 알림)의 news ctx 도 따라간다 */
 }
 
 /* ═════════ v4.7.0 · 🏠 홈 화면 ═════════
@@ -6373,8 +6628,9 @@ function homeTickerGroup(dup) {
   return HOME_TICKER.map((id) => {
     const it = itemById(id);
     if (!it) return '';
+    const has = isNum(state.quotes[id] && state.quotes[id].p);
     return `<button class="tk-i" data-hid="${id}" type="button"${dup ? ' tabindex="-1" aria-hidden="true"' : ''}>
-      <span class="n">${nm(it)}</span><span class="p">–</span><span class="c flat">–</span>
+      <span class="n">${nm(it)}</span><span class="p${has ? '' : ' skel'}">–</span><span class="c${has ? ' flat' : ' skel'}">–</span>
     </button>`;
   }).join('');
 }
@@ -6382,21 +6638,25 @@ function homeQuickHtml() {
   return HOME_BOARD.map((id) => {
     const it = itemById(id);
     if (!it) return '';
+    const has = isNum(state.quotes[id] && state.quotes[id].p);
     return `<button class="qc" data-hid="${id}" type="button">
       <span class="q-top"><span class="q-nm">${nm(it)}</span><span class="q-sp" data-hspark="${id}"></span></span>
-      <span class="q-p" data-hp="${id}">–</span>
-      <span class="q-c flat" data-hc="${id}">–</span>
+      <span class="q-p${has ? '' : ' skel'}" data-hp="${id}">–</span>
+      <span class="q-c${has ? ' flat' : ' skel'}" data-hc="${id}">–</span>
     </button>`;
   }).join('');
 }
 function homeWatchHtml() {
   const list = orderedFor('watch', watched()).slice(0, 4);
   if (!list.length) return `<div class="hempty">${homeT('아직 담은 종목이 없어요.')}<br>${homeT('검색에서 ⭐를 눌러 담아보세요.')}</div>`;
-  return list.map((it) => `<button class="hrow" data-hid="${it.id}" type="button">
+  return list.map((it) => {
+    const has = isNum(state.quotes[it.id] && state.quotes[it.id].p);
+    return `<button class="hrow" data-hid="${it.id}" type="button">
       <span class="h-main"><span class="h-nm">${nm(it)}</span>
         <span class="h-mt"><span class="badge">${it.badge || 'ETC'}</span>${it.tk}</span></span>
-      <span class="h-v"><span class="h-p" data-hp="${it.id}">–</span><span class="h-c flat" data-hc="${it.id}">–</span></span>
-    </button>`).join('');
+      <span class="h-v"><span class="h-p${has ? '' : ' skel'}" data-hp="${it.id}">–</span><span class="h-c${has ? ' flat' : ' skel'}" data-hc="${it.id}">–</span></span>
+    </button>`;
+  }).join('');
 }
 /* 오늘 주요 일정 — 오늘 날짜의 일정을 중요도 높은 순으로 3개 */
 function homeCalTop() {
@@ -6407,16 +6667,18 @@ function homeCalTop() {
   return pool.slice().sort((a, b) => impOf(b) - impOf(a) || a.ts - b.ts).slice(0, 3);
 }
 function homeCalHtml() {
+  HOME_CAL_ROWS = [];
   if (!CAL.data) {
-    return `<div class="hempty">${homeT('일정을 불러오는 중…')}</div>`;
+    return `<div class="hempty skelwrap"><span class="skel-line"></span><span class="skel-line short"></span></div>`;
   }
   const top = homeCalTop();
+  HOME_CAL_ROWS = top;
   if (!top.length) return `<div class="hempty">${homeT('예정된 일정이 없어요')}</div>`;
   const L = calT();
-  return top.map((e) => {
+  return top.map((e, i) => {
     const imp = impOf(e);
     const fired = e.actual != null && String(e.actual).trim() !== '';
-    return `<button class="hrow" data-hcal="1" type="button">
+    return `<button class="hrow" data-hcal="${i}" type="button">
       <span class="h-time">${e.allDay ? L.allDay : (e.time || '')}<em>${e.allDay ? '' : 'KST'}</em></span>
       <span class="h-main"><span class="h-nm">${calTitle(e)}</span>
         <span class="h-mt"><span class="badge ${CAL_BADGE[e.country] || ''}">${CAL_FLAG[e.country] || '🌐'} ${e.tag || e.country}</span><span class="h-st">${'★'.repeat(imp)}${'☆'.repeat(3 - imp)}</span></span></span>
@@ -6424,6 +6686,7 @@ function homeCalHtml() {
     </button>`;
   }).join('');
 }
+let HOME_CAL_ROWS = [];
 /* 실시간 속보 — 최근 60분 기사가 있으면 그것부터, 없으면 최신 3건 */
 function homeNewsTop() {
   const arr = (NEWS.items || []);
@@ -6435,7 +6698,8 @@ function homeNewsTop() {
 function homeNewsHtml() {
   const top = homeNewsTop();
   if (!top.length) {
-    return `<div class="hempty">${NEWS.busy ? homeT('뉴스를 불러오는 중…') : homeT('불러온 뉴스가 없어요.')}</div>`;
+    if (NEWS.busy || !NEWS.at) return `<div class="hempty skelwrap"><span class="skel-line"></span><span class="skel-line"></span><span class="skel-line short"></span></div>`;
+    return `<div class="hempty">${homeT('불러온 뉴스가 없어요.')}</div>`;
   }
   return top.map((x) => `<button class="hrow" data-hnews="1" type="button" data-hlink="${escAttr(x.link)}">
       <span class="h-main"><span class="h-nm">${newsClean(x.title, 120)}</span>
@@ -6449,10 +6713,14 @@ function renderHome() {
   tk.innerHTML = `<div class="tk-g">${homeTickerGroup(false)}</div><div class="tk-g">${homeTickerGroup(true)}</div>`;
   const q = $('#hQuick'); if (q) q.innerHTML = homeQuickHtml();
   const w = $('#hWatch'); if (w) w.innerHTML = homeWatchHtml();
-  const c = $('#hCal'); if (c) c.innerHTML = homeCalHtml();
+  const c = $('#hCal');
+  if (c) {
+    c.innerHTML = homeCalHtml();
+    c.querySelectorAll('[data-hcal]').forEach((el) => { el.__ev = HOME_CAL_ROWS[+el.dataset.hcal] || null; });
+  }
   const n = $('#hNews'); if (n) n.innerHTML = homeNewsHtml();
   renderMktTrend();                 // v4.7.1 · 코스피·코스닥 투자자 매매동향
-  if (!MKT_TREND.data || Date.now() - MKT_TREND.at > 20000) loadMktTrend();
+  /* v4.8.0 · 무거운 후속 데이터(매동·캘린더·뉴스)는 첫 화면을 그린 뒤에 채운다 — setNav('home') 가 예약한다 */
   const f = $('#hFine');
   if (f) {
     const at = state.lastOk || new Date();
@@ -6461,6 +6729,7 @@ function renderHome() {
       ' · ' + homeT('참고용 시세예요. 투자 판단의 책임은 본인에게 있습니다.');
   }
   paintHome();
+  mountV480();       /* v4.8.0 · 위젯에 최신 시세·뉴스를 넘긴다(이미 붙었으면 ctx 만 새로) */
 }
 function paintHome() {
   if (state.nav !== 'home') return;
@@ -6469,18 +6738,21 @@ function paintHome() {
     if (!it) return;
     const q = state.quotes[it.id], ch = changePair(it, q);
     const p = el.querySelector('.p'), c = el.querySelector('.c');
-    if (p) p.textContent = pricePlain(it, q && q.p);
-    if (c) { c.className = 'c ' + ch.cls; c.textContent = ch.pct ? `${ch.abs} ${ch.pct}` : ch.abs; }
+    if (p) { p.textContent = pricePlain(it, q && q.p); if (isNum(q && q.p)) p.classList.remove('skel'); }
+    if (c) {
+      c.className = 'c ' + (isNum(q && q.p) ? ch.cls : 'skel');
+      c.textContent = isNum(q && q.p) ? (ch.pct ? `${ch.abs} ${ch.pct}` : ch.abs) : '–';
+    }
   });
   $$('#hQuick .qc').forEach((el) => {
     const id = el.dataset.hid, it = itemById(id);
     if (!it) return;
     const q = state.quotes[id], ch = changePair(it, q);
     const p = el.querySelector('[data-hp]'), c = el.querySelector('[data-hc]'), sp = el.querySelector('[data-hspark]');
-    if (p) { p.innerHTML = pricePlain(it, q && q.p); p.className = 'q-p ' + (isNum(q && q.p) ? ch.cls : ''); }
+    if (p) { p.innerHTML = pricePlain(it, q && q.p); p.className = 'q-p ' + (isNum(q && q.p) ? ch.cls : 'skel'); }
     if (c) {
-      c.className = 'q-c ' + ch.cls;
-      c.innerHTML = `<i>${ch.abs}</i>${ch.pct ? `<span class="pc">${ch.pct}</span>` : ''}`;
+      c.className = 'q-c ' + (isNum(q && q.p) ? ch.cls : 'skel');
+      c.innerHTML = isNum(q && q.p) ? `<i>${ch.abs}</i>${ch.pct ? `<span class="pc">${ch.pct}</span>` : ''}` : '–';
     }
     if (sp) {
       const vals = state.sparks[id];
@@ -6492,8 +6764,8 @@ function paintHome() {
     if (!it) return;
     const q = state.quotes[id], ch = changePair(it, q);
     const p = el.querySelector('.h-p'), c = el.querySelector('.h-c');
-    if (p) { p.textContent = pricePlain(it, q && q.p); p.className = 'h-p ' + (isNum(q && q.p) ? ch.cls : ''); }
-    if (c) { c.className = 'h-c ' + ch.cls; c.textContent = ch.pct ? `${ch.abs} ${ch.pct}` : ch.abs; }
+    if (p) { p.textContent = pricePlain(it, q && q.p); p.className = 'h-p ' + (isNum(q && q.p) ? ch.cls : 'skel'); }
+    if (c) { c.className = 'h-c ' + (isNum(q && q.p) ? ch.cls : 'skel'); c.textContent = isNum(q && q.p) ? (ch.pct ? `${ch.abs} ${ch.pct}` : ch.abs) : '–'; }
   });
 }
 
@@ -6588,42 +6860,65 @@ function trCv(cv, cssH) {
   return { ctx, cssW, cssH };
 }
 const trFont = (ctx, px, w) => { ctx.font = `${w} ${px}px Pretendard, -apple-system, "Noto Sans KR", sans-serif`; };
-/* 하단 툴팁 — 캔버스를 누르면 그 날짜/시각의 3주체 값을 보여준다 */
-function trTipBind(cv, tipEl, slots, fmtVal) {
-  if (!cv || !tipEl || !slots || !slots.length) return;
-  cv.__trTip = { el: tipEl, slots, fmtVal };
+/* 하단 툴팁 — 캔버스를 누르거나(터치) 마우스를 올리면 그 날짜/시각의 3주체 값을 크게 보여준다.
+   v4.8.0 · 글자를 키우고(값 13px) 주체 색 점 + 3줄 배치로 바꿨다. 누른 자리에 세로 기준선도 같이 그린다. */
+function trTipBind(cv, tipEl, slots, fmtVal, unit) {
+  if (!cv || !tipEl) return;
+  cv.__trTip = { el: tipEl, slots, fmtVal, unit };
   if (cv.__trTipBound) return;
   cv.__trTipBound = true;
-  const show = (ev) => {
+  let hideTimer = 0;
+  const paint = (ev) => {
     const cur = cv.__trTip || {};
-    const slots = cur.slots || [], fmtVal = cur.fmtVal || ((v) => String(v));
+    const list = cur.slots || [], fmt = cur.fmtVal || ((v) => String(v));
+    const el = cur.el;
+    if (!el || !list.length) return;
     const r = cv.getBoundingClientRect();
     const x = (ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left;
     let hit = null, best = Infinity;
-    for (const s of slots) {
-      const c = (s.x0 + s.x1) / 2;
-      const d = Math.abs(c - x);
+    for (const s of list) {
+      const d = Math.abs((s.x0 + s.x1) / 2 - x);
       if (d < best) { best = d; hit = s; }
     }
     if (!hit) return;
-    const tipEl = cur.el;
-    if (!tipEl) return;
+    clearTimeout(hideTimer);
     const T = homeT;
-    tipEl.innerHTML = `<b>${hit.label}</b><span class="p">${T('개인')} ${fmtVal(hit.p)}</span><span class="f">${T('외국인')} ${fmtVal(hit.f)}</span><span class="o">${T('기관')} ${fmtVal(hit.o)}</span>`;
-    tipEl.hidden = false;
-    const left = Math.max(6, Math.min(r.width - 150, hit.x0));
-    tipEl.style.left = left + 'px';
+    el.innerHTML = `<b>${hit.label}${cur.unit ? `<em>${cur.unit}</em>` : ''}</b>`
+      + `<span class="tr"><i class="p"></i>${T('개인')}<b class="p">${fmt(hit.p)}</b></span>`
+      + `<span class="tr"><i class="f"></i>${T('외국인')}<b class="f">${fmt(hit.f)}</b></span>`
+      + `<span class="tr"><i class="o"></i>${T('기관')}<b class="o">${fmt(hit.o)}</b></span>`;
+    el.hidden = false;
+    const w = el.offsetWidth || 148;
+    el.style.left = Math.max(4, Math.min(Math.max(4, r.width - w - 4), (hit.x0 + hit.x1) / 2 - w / 2)) + 'px';
     cv.__trSel = hit;
     if (cv.__trRedraw) cv.__trRedraw();
   };
-  cv.addEventListener('pointerdown', show);
-  cv.addEventListener('pointerup', () => { setTimeout(() => { tipEl.hidden = true; cv.__trSel = null; if (cv.__trRedraw) cv.__trRedraw(); }, 2200); });
-  cv.addEventListener('pointercancel', () => { tipEl.hidden = true; });
+  const hide = (ms) => {
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(() => {
+      tipEl.hidden = true;
+      cv.__trSel = null;
+      if (cv.__trRedraw) cv.__trRedraw();
+    }, ms);
+  };
+  cv.addEventListener('pointerdown', (ev) => { cv.__trHold = 1; paint(ev); });
+  cv.addEventListener('pointermove', (ev) => { if (ev.pointerType === 'mouse' || ev.buttons) paint(ev); });
+  cv.addEventListener('pointerup', () => { cv.__trHold = 0; hide(2600); });
+  cv.addEventListener('pointercancel', () => { cv.__trHold = 0; tipEl.hidden = true; cv.__trSel = null; if (cv.__trRedraw) cv.__trRedraw(); });
+  cv.addEventListener('pointerleave', (ev) => { if (ev.pointerType === 'mouse' && !cv.__trHold) hide(60); });
+}
+/* 툴팁을 띄운 자리에 세로 기준선 — 막대·선 어느 쪽에서도 같은 규칙 */
+function trFocusLine(ctx, x, top, bottom, P) {
+  ctx.save();
+  ctx.strokeStyle = P.light ? 'rgba(15,23,42,.40)' : 'rgba(255,255,255,.42)';
+  ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+  ctx.beginPath(); ctx.moveTo(Math.round(x) + 0.5, top - 2); ctx.lineTo(Math.round(x) + 0.5, bottom); ctx.stroke();
+  ctx.restore();
 }
 
 /* ── 오늘 장중 — X축 09:00~15:30 고정, 지금까지 채운다 ── */
-function trDrawIntraday(cv, pts, phase) {
-  const g = trCv(cv, 108); if (!g) return;
+function trDrawIntraday(cv, pts, phase, sel) {
+  const g = trCv(cv, 116); if (!g) return;
   const { ctx, cssW, cssH } = g, P = trPalette();
   const padL = 4, padR = 4, top = 12, bottom = 18;
   const plotW = cssW - padL - padR, plotH = cssH - top - bottom;
@@ -6670,13 +6965,24 @@ function trDrawIntraday(cv, pts, phase) {
     }
   });
   cv.__trSlots = list.map((x, i) => ({
-    x0: xOf(x.m) - 6, x1: xOf(x.m) + 6,
+    i, x0: xOf(x.m) - 6, x1: xOf(x.m) + 6,
     label: `${String(Math.floor(x.m / 60)).padStart(2, '0')}:${String(x.m % 60).padStart(2, '0')}`,
     p: x.p, f: x.f, o: x.o,
   }));
+  /* 누른 자리 세로 기준선 + 3색 점 — 어느 시각을 보고 있는지 바로 보이게 */
+  const pick = sel && isNum(sel.i) ? cv.__trSlots[sel.i] : null;
+  if (pick) {
+    const px = (pick.x0 + pick.x1) / 2;
+    trFocusLine(ctx, px, top, top + plotH, P);
+    [['p', P.C.p], ['f', P.C.f], ['o', P.C.o]].forEach(([k, col]) => {
+      if (!isNum(pick[k])) return;
+      ctx.beginPath(); ctx.fillStyle = col; ctx.strokeStyle = P.panel; ctx.lineWidth = 1.6;
+      ctx.arc(px, yOf(pick[k]), 3.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    });
+  }
 }
 /* ── 기간별 막대 — 날짜 그룹마다 옅은 배경띠 + 3색 막대 ── */
-function trDrawBars(cv, groups, cssH = 128) {
+function trDrawBars(cv, groups, cssH = 128, sel) {
   const g = trCv(cv, cssH); if (!g) return;
   const { ctx, cssW, cssH: H } = g, P = trPalette();
   const padL = 3, padR = 3, top = 8, bottom = 17;
@@ -6694,7 +7000,7 @@ function trDrawBars(cv, groups, cssH = 128) {
   ctx.strokeStyle = P.tx3; ctx.globalAlpha = 0.55; ctx.beginPath(); ctx.moveTo(padL, Math.round(zero) + 0.5); ctx.lineTo(padL + plotW, Math.round(zero) + 0.5); ctx.stroke(); ctx.globalAlpha = 1;
   const bw = Math.max(3, Math.min(16, slot * 0.3));
   const gap = Math.max(1, bw * 0.26);
-  const sel = cv.__trSel;
+  const hi = sel && isNum(sel.i) ? sel.i : -1;
   list.forEach((r, i) => {
     const cx = padL + slot * (i + 0.5);
     [['p', P.C.p], ['f', P.C.f], ['o', P.C.o]].forEach(([k, col], si) => {
@@ -6702,28 +7008,34 @@ function trDrawBars(cv, groups, cssH = 128) {
       if (!isNum(v) || v === 0) return;
       const h = Math.max(1.4, (Math.abs(v) / max) * (plotH / 2 - 2));
       const x = cx + (si - 1) * (bw + gap) - bw / 2;
-      ctx.fillStyle = col; ctx.globalAlpha = sel && sel.i === i ? 1 : 0.92;
+      ctx.fillStyle = col; ctx.globalAlpha = hi < 0 || hi === i ? 1 : 0.42;
       roundRect(ctx, x, v > 0 ? zero - h : zero, bw, h, Math.min(1.8, bw / 2));
       ctx.fill(); ctx.globalAlpha = 1;
     });
   });
   trFont(ctx, 8.5, 700); ctx.fillStyle = P.tx3; ctx.textBaseline = 'alphabetic';
-  const idx = list.length <= 3 ? list.map((_, i) => i) : [0, Math.floor((list.length - 1) / 2), list.length - 1];
-  idx.forEach((n, k) => {
-    ctx.textAlign = k === 0 ? 'left' : k === idx.length - 1 ? 'right' : 'center';
-    const x = k === 0 ? padL : k === idx.length - 1 ? padL + plotW : padL + slot * (n + 0.5);
-    ctx.fillText(list[n].label, x, H - 4);
-  });
+  if (list.length === 1) {
+    ctx.textAlign = 'center';
+    ctx.fillText(list[0].label, padL + plotW / 2, H - 4);
+  } else {
+    const idx = list.length <= 3 ? list.map((_, i) => i) : [0, Math.floor((list.length - 1) / 2), list.length - 1];
+    idx.forEach((n, k) => {
+      ctx.textAlign = k === 0 ? 'left' : k === idx.length - 1 ? 'right' : 'center';
+      const x = k === 0 ? padL : k === idx.length - 1 ? padL + plotW : padL + slot * (n + 0.5);
+      ctx.fillText(list[n].label, x, H - 4);
+    });
+  }
   cv.__trSlots = list.map((r, i) => ({ i, x0: padL + slot * i, x1: padL + slot * (i + 1), label: r.label, p: r.p, f: r.f, o: r.o }));
+  if (hi >= 0 && hi < list.length) trFocusLine(ctx, padL + slot * (hi + 0.5), top, top + plotH, P);
 }
-/* ── 누적 추세 — 0선 기준 3색 선, 끝점에 이름+값 ── */
-function trDrawCum(cv, groups, cssH = 118) {
+/* ── 누적 추세 — 0선 기준 3색 선, 끝점에 이름+값 ──
+   v4.8.0 · 끝점 숫자를 `+1,760만` 처럼 줄여 쓴다(길게 붙어 잘리던 문제). fmt 를 안 주면 주식 수 축약. */
+function trDrawCum(cv, groups, cssH = 124, sel, fmt) {
   const g = trCv(cv, cssH); if (!g) return;
   const { ctx, cssW, cssH: H } = g, P = trPalette();
-  const padL = 3, padR = 46, top = 12, bottom = 17;
-  const plotW = cssW - padL - padR, plotH = H - top - bottom;
+  const f = fmt || ((v) => (isNum(v) ? trQty(v) : '–'));
   const list = groups || [];
-  if (!list.length) { trFont(ctx, 10, 700); ctx.fillStyle = P.tx3; ctx.textAlign = 'center'; ctx.fillText(homeT('표시할 데이터가 없어요'), cssW / 2, top + plotH / 2); cv.__trSlots = []; return; }
+  if (!list.length) { trFont(ctx, 10, 700); ctx.fillStyle = P.tx3; ctx.textAlign = 'center'; ctx.fillText(homeT('표시할 데이터가 없어요'), cssW / 2, 12 + (H - 29) / 2); cv.__trSlots = []; return; }
   const cum = []; let sp = 0, sf = 0, so = 0;
   for (const r of list) {
     sp += isNum(r.p) ? r.p : 0; sf += isNum(r.f) ? r.f : 0; so += isNum(r.o) ? r.o : 0;
@@ -6731,18 +7043,32 @@ function trDrawCum(cv, groups, cssH = 118) {
   }
   const all = cum.flatMap((r) => [r.p, r.f, r.o]);
   const max = Math.max(1, ...all.map((v) => Math.abs(v)));
-  const zero = top + (max / (max * 2)) * plotH;
+  const padL = 3, top = 12, bottom = 17;
+  const padR = trCumPadR(ctx, f, cum);
+  const plotW = cssW - padL - padR, plotH = H - top - bottom;
+  const zero = top + plotH / 2;
   const xOf = (i) => padL + (cum.length === 1 ? plotW / 2 : (plotW / (cum.length - 1)) * i);
   const yOf = (v) => zero - (v / (max * 1.12)) * (plotH / 2);
   ctx.strokeStyle = P.line; ctx.beginPath(); ctx.moveTo(padL, Math.round(zero) + 0.5); ctx.lineTo(padL + plotW, Math.round(zero) + 0.5); ctx.stroke();
+  /* 끝점 라벨 — 겹치지 않게 위아래로 밀어 놓는다 */
+  const labs = [];
   [['p', P.C.p], ['f', P.C.f], ['o', P.C.o]].forEach(([k, col]) => {
     ctx.beginPath(); ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.lineJoin = 'round';
     cum.forEach((r, i) => { const x = xOf(i), y = yOf(r[k]); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
     ctx.stroke();
     const last = cum[cum.length - 1];
     ctx.beginPath(); ctx.fillStyle = col; ctx.arc(xOf(cum.length - 1), yOf(last[k]), 2.2, 0, Math.PI * 2); ctx.fill();
-    trFont(ctx, 8.5, 800); ctx.fillStyle = col; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-    ctx.fillText((last[k] > 0 ? '+' : '') + Math.round(last[k]).toLocaleString('ko-KR'), padL + plotW + 5, Math.max(top + 4, Math.min(H - bottom, yOf(last[k]))));
+    labs.push({ k, col, y: Math.max(top + 6, Math.min(H - bottom, yOf(last[k]))), txt: f(last[k]) });
+  });
+  labs.sort((a, b) => a.y - b.y);
+  for (let i = 1; i < labs.length; i++) if (labs[i].y - labs[i - 1].y < 11) labs[i].y = labs[i - 1].y + 11;
+  for (let i = labs.length - 1; i >= 0; i--) {
+    const lim = H - bottom + 2;
+    if (labs[i].y > lim) { labs[i].y = lim; if (i) labs[i - 1].y = Math.min(labs[i - 1].y, lim - 11); }
+  }
+  labs.forEach((L) => {
+    trFont(ctx, 9, 800); ctx.fillStyle = L.col; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(L.txt, padL + plotW + 5, L.y);
   });
   trFont(ctx, 8.5, 700); ctx.fillStyle = P.tx3; ctx.textBaseline = 'alphabetic';
   const idx = cum.length <= 3 ? cum.map((_, i) => i) : [0, Math.floor((cum.length - 1) / 2), cum.length - 1];
@@ -6751,6 +7077,16 @@ function trDrawCum(cv, groups, cssH = 118) {
     ctx.fillText(cum[n].label, k === 0 ? padL : k === idx.length - 1 ? padL + plotW : xOf(n), H - 4);
   });
   cv.__trSlots = cum.map((r, i) => ({ i, x0: xOf(i) - 8, x1: xOf(i) + 8, label: r.label, p: r.p, f: r.f, o: r.o }));
+  const hi = sel && isNum(sel.i) ? sel.i : -1;
+  if (hi >= 0 && hi < cum.length) trFocusLine(ctx, xOf(hi), top, top + plotH, P);
+}
+/* 누적 그래프 오른쪽 여백 — 끝점 라벨(축약) 길이에 맞춰 넓힌다 */
+function trCumPadR(ctx, f, cum) {
+  const last = cum[cum.length - 1];
+  if (!last) return 40;
+  trFont(ctx, 9, 800);
+  const w = Math.max(ctx.measureText(f(last.p)).width, ctx.measureText(f(last.f)).width, ctx.measureText(f(last.o)).width);
+  return Math.max(34, Math.min(74, Math.round(w) + 9));
 }
 /* ── 일·주·월 집계 ── */
 function trAgg(rows, mode) {
@@ -6790,40 +7126,45 @@ function bindMktChips() {
     b.onclick = async () => {
       if (MKT_TREND.view === b.dataset.trvw) return;
       MKT_TREND.view = b.dataset.trvw;
+      MKT_TREND.loading = true;
+      renderMktTrend();          // 버튼을 누른 즉시 그 보기로 다시 그린다(가진 자료로 먼저)
       await loadMktTrend(true);
+      MKT_TREND.loading = false;
+      renderMktTrend();          // 기간별 자료가 다 도착했으면 마지막으로 한 번 더
     };
   });
   $$('#hTrend .trm').forEach((el) => { el.onclick = () => openItemById(String(el.dataset.trm).toLowerCase() === 'fut' ? 'kospi200f' : String(el.dataset.trm).toLowerCase()); });
 }
-function paintHomeTrend() {
+function paintHomeTrend(keepSel) {
   const cv = $('#hTrCv'); if (!cv) return;
   const tip = $('#hTrTip');
   const key = MKT_TREND.sel;
   const D = MKT_TREND.data && MKT_TREND.data[key];
-  const rows = MKT_TREND.rows[key] || (D ? [D] : []);
-  cv.__trSel = null;
-  cv.__trRedraw = () => {
-    if (MKT_TREND.view === 'today') paintHomeTrend();
-  };
+  const rows = (MKT_TREND.rows[key] || (D ? [D] : [])).slice().sort((a, b) => (a.d < b.d ? -1 : 1));
+  const keep = keepSel ? cv.__trSel : null;
+  cv.__trRedraw = () => paintHomeTrend(true);
   if (MKT_TREND.view === 'today') {
     const intra = MKT_TREND.intra[key];
     if (intra && intra.pts && intra.pts.length) {
-      trDrawIntraday(cv, intra.pts, MKT_TREND.phase);
+      trDrawIntraday(cv, intra.pts, MKT_TREND.phase, keep);
     } else {
-      /* 시간대별 원천이 없으면 — 오늘 개인·외국인·기관 비교 막대 + 최근 일별 흐름 */
-      const today = kstToday();
-      const groups = (rows || []).slice(0, 12).reverse().map((r) => ({
-        label: r.d === today ? homeT('오늘') : trMMDD(r.d), d: r.d, p: r.p, f: r.f, o: r.o,
-      }));
-      trDrawBars(cv, groups.slice(-6));
+      /* 장중 시계열이 없으면 오늘 하루 3주체만 — 일별(10거래일) 막대와 모양부터 다르게 보여 준다 */
+      const last = rows[rows.length - 1];
+      const groups = last ? [{ label: homeT('오늘'), d: last.d, p: last.p, f: last.f, o: last.o }] : [];
+      trDrawBars(cv, groups, 116, keep);
     }
   } else {
-    trDrawBars(cv, trAgg(rows, MKT_TREND.view));
+    trDrawBars(cv, trAgg(rows, MKT_TREND.view), 116, keep);
   }
-  if (tip) trTipBind(cv, tip, cv.__trSlots, (v) => trAmt(v));
+  if (tip) trTipBind(cv, tip, cv.__trSlots, (v) => trAmt(v), homeT('억원'));
 }
 async function loadMktTrend(force) {
-  if (MKT_TREND.busy && MKT_TREND._p) { try { return await MKT_TREND._p; } catch (_) { return MKT_TREND.data; } }
+  /* 앞선 요청이 아직 돌고 있으면 ⇒ 기다린 뒤, 강제(탭 전환)면 새 기간으로 다시 읽는다.
+     (기다리지 않고 돌아가면 주별·월별 탭을 빨리 누를 때 이전 기간 자료가 남는다) */
+  if (MKT_TREND.busy && MKT_TREND._p) {
+    try { await MKT_TREND._p; } catch (_) {}
+    if (!force) return MKT_TREND.data;
+  }
   const days = TR_DAYS[MKT_TREND.view] || 14;
   const ttl = days > 40 ? 120000 : 20000;
   if (!force && MKT_TREND.data && Date.now() - MKT_TREND.at < ttl) return MKT_TREND.data;
@@ -6858,13 +7199,89 @@ async function loadMktTrendRun(days) {
   } catch (_) { MKT_TREND.err = true; }
   return MKT_TREND.data;
 }
-/* 게이지 — 0 을 가운데 두고 순매수는 오른쪽(빨강), 순매도는 왼쪽(파랑)으로 |값|/최대 비율만큼 */
-function trGauge(v, max) {
+/* ═════════ v4.8.0 · 매매동향을 한눈에 — 고정 범례 · 큰 숫자 카드 · 보기 안내 ═════════
+   사용자 피드백: 무슨 색이 누구인지, 지금 값이 얼마인지, '오늘'과 '일별'이 뭐가 다른지 모르겠다.
+   → 색은 **누가**(개인 🟡 · 외국인 🔴 · 기관 🔵), 위치·부호는 **방향**(0선 위/오른쪽 = 순매수)으로 통일한다. */
+function trWd(d) {
+  const s = String(d || '');
+  if (s.length < 8) return '';
+  const t = new Date(`${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}T00:00:00+09:00`);
+  return ['일', '월', '화', '수', '목', '금', '토'][t.getDay()] || '';
+}
+/* 고정 범례 — 차트 위에 항상 같은 자리·같은 색으로 */
+function trLegendHtml(right) {
+  const T = homeT;
+  return `<div class="trlg">`
+    + `<span class="trlg-i"><i class="p"></i>${T('개인')}</span>`
+    + `<span class="trlg-i"><i class="f"></i>${T('외국인')}</span>`
+    + `<span class="trlg-i"><i class="o"></i>${T('기관')}</span>`
+    + (right ? `<em>${right}</em>` : '')
+    + `</div>`;
+}
+/* 큰 숫자 요약 카드 — 최신일(선택일) 순매수 금액을 먼저 보여 준다 */
+function trBigHtml(v, fmt, unitLabel, caption) {
+  const T = homeT;
+  if (!v) return '';
+  const cells = [['p', T('개인'), v.p], ['f', T('외국인'), v.f], ['o', T('기관'), v.o]].map(([k, name, n]) =>
+    `<div class="trbg ${k}"><span class="k"><i></i>${name}</span><b class="${k}">${fmt(n)}</b><em>${unitLabel}</em></div>`).join('');
+  return `<div class="trbig">${cells}</div>` + (caption ? `<p class="trbig-d">${caption}</p>` : '');
+}
+/* 선택 시장·기간의 최신(마지막) 값 3개 — 오늘 보기는 장중 마지막 점, 일/주/월 보기는 마지막 묶음 */
+function trLatest(key) {
+  const D = MKT_TREND.data && MKT_TREND.data[key];
+  const rows = (MKT_TREND.rows[key] || (D ? [D] : [])).slice().sort((a, b) => (a.d < b.d ? -1 : 1));
+  if (!rows.length) return null;
+  const last = rows[rows.length - 1];
+  if (MKT_TREND.view === 'today') {
+    const intra = MKT_TREND.intra[key];
+    if (intra && intra.pts && intra.pts.length) {
+      const p = intra.pts[intra.pts.length - 1];
+      const hm = String(p.hm || '').padStart(4, '0');
+      return { intra: 1, label: `${hm.slice(0, 2)}:${hm.slice(2, 4)}`, d: last.d, p: p.p, f: p.f, o: p.o };
+    }
+    return { label: homeT('오늘'), d: last.d, p: last.p, f: last.f, o: last.o };
+  }
+  const g = trAgg(rows, MKT_TREND.view);
+  const t = g[g.length - 1];
+  return t ? { label: t.label, d: t.d, p: t.p, f: t.f, o: t.o } : null;
+}
+function trBigCaption(key) {
+  const T = homeT;
+  const v = trLatest(key);
+  if (!v) return '';
+  const wd = v.d ? trWd(v.d) : '';
+  if (MKT_TREND.view === 'today') {
+    return v.intra ? `${v.label} ${T('장중')}` : `${T('오늘')} ${T('확정치')}`;
+  }
+  if (MKT_TREND.view === 'day') return `${trMMDD(v.d)}${wd ? `(${wd})` : ''} ${T('종가')}`;
+  if (MKT_TREND.view === 'week') return `${v.label}~${trMMDD(v.d)} ${T('주간 합산')}`;
+  return `${v.label} ${T('월간 합산')}`;
+}
+/* 보기 안내 띠 — '오늘'과 '일별'이 같은 막대로 보이지 않게 하는 라벨 */
+function trViewBanner(o) {
+  const T = homeT, v = o.view;
+  let b = '', s = '';
+  if (v === 'today') {
+    if (o.intra) { b = `${T('오늘')}(${T('장중 흐름')})`; s = '09:00~15:30 ' + T('시간대별 누적 순매수'); }
+    else if (o.stock) { b = T('오늘'); s = T('오늘 하루 순매수') + ' · ' + T('아래 10거래일 막대와 달라요'); }
+    else { b = `${T('오늘')}(${T('장중 흐름')})`; s = T('장중 시계열이 없어 오늘 하루 3주체 막대로 보여줘요'); }
+  } else if (v === 'day') { b = T('일별'); s = T('최근 10거래일') + ' · ' + T('날짜별 순매수'); }
+  else if (v === 'week') { b = T('주별'); s = T('최근 8주') + ' · ' + T('주 단위 합산'); }
+  else { b = T('월별'); s = T('최근 6개월') + ' · ' + T('월 단위 합산'); }
+  /* 지금 그리는 모양(누적 선·막대)도 같이 적어 두면 보기 버튼과 그래프가 어긋나 보이지 않는다 */
+  if (o.mode === 'cum') s += ' · ' + T('누적 추세');
+  else if (o.mode === 'bar') s += ' · ' + T('일별 막대');
+  const live = (v === 'today' && o.intra && MKT_TREND.phase === 'open') ? `<i class="trvb-live">${T('실시간')}</i>` : '';
+  return `<div class="trvb"><b>${b}</b>${live}<span>${s}</span></div>`;
+}
+/* 게이지 — 색은 주체(k), 방향은 0선 기준 좌(순매도)·우(순매수) */
+function trGauge(v, max, k) {
   const w = (max > 0 && isNum(v)) ? Math.max(2, Math.min(50, (Math.abs(v) / max) * 50)) : 0;
   const side = (isNum(v) && v < 0) ? 'right:50%' : 'left:50%';
-  const col = (isNum(v) && v < 0) ? 'down' : 'up';
+  const col = k || ((isNum(v) && v < 0) ? 'down' : 'up');
   return `<span class="trg">${w ? `<i class="${col}" style="${side};width:${w.toFixed(2)}%"></i>` : ''}<b></b></span>`;
 }
+/* 시장 한 칸 — 주체 색 점 + 게이지 + 주체 색 숫자(▲▼로 방향) */
 function trMarketHtml(name, code, d, phase) {
   const T = homeT;
   if (!d) return '';
@@ -6872,10 +7289,15 @@ function trMarketHtml(name, code, d, phase) {
   const max = Math.max(...[v.p, v.f, v.o].filter(isNum).map(Math.abs), 0);
   const today = kstToday();
   const bad = trBadge(phase || MKT_TREND.phase, v.d === today);
-  const rows = [
-    [T('개인'), v.p], [T('외국인'), v.f], [T('기관'), v.o],
-  ].map(([k, n]) => `<div class="trm-r"><span class="trm-k">${k}</span>${trGauge(n, max)}<span class="trm-v ${dirOf(n)}">${trAmt(n)}</span></div>`).join('');
-  return `<div class="trm" data-trm="${code}"><div class="trm-h"><b>${T(name)}</b>${bad}</div>${rows}</div>`;
+  const sel = String(code).toLowerCase() === MKT_TREND.sel ? ' on' : '';
+  const rows = [['p', T('개인'), v.p], ['f', T('외국인'), v.f], ['o', T('기관'), v.o]].map(([k, label, n]) =>
+    `<div class="trm-r"><span class="trm-k"><i class="td ${k}"></i>${label}</span>${trGauge(n, max, k)}<span class="trm-v ${k}">${trArrow(n)}${trAmt(n)}</span></div>`).join('');
+  return `<div class="trm${sel}" data-trm="${code}"><div class="trm-h"><b>${T(name)}</b>${bad}</div>${rows}</div>`;
+}
+/* 방향 표시 — 주체 색은 유지하고 부호·화살표만 바꿔 순매수/순매도를 알린다 */
+function trArrow(n) {
+  if (!isNum(n) || n === 0) return '';
+  return n > 0 ? '<em>▲</em>' : '<em>▼</em>';
 }
 function trSelRow() {
   const T = homeT;
@@ -6899,8 +7321,20 @@ function renderMktTrend() {
   const date = (D.kospi && D.kospi.d) || (D.kosdaq && D.kosdaq.d) || (D.fut && D.fut.d) || '';
   if (de) de.textContent = trDate(date);
   if (be) { be.innerHTML = trBadge(MKT_TREND.phase, date === kstToday()); be.hidden = !be.innerHTML; }
+  const key = MKT_TREND.sel;
+  const intraOk = !!(MKT_TREND.view === 'today' && MKT_TREND.intra[key] && MKT_TREND.intra[key].pts && MKT_TREND.intra[key].pts.length);
+  const g = trLatest(key);
+  const range = MKT_TREND.view === 'today' ? (intraOk ? homeT('오늘 장중') : homeT('오늘'))
+    : MKT_TREND.view === 'day' ? homeT('최근 10거래일')
+    : MKT_TREND.view === 'week' ? homeT('최근 8주') : homeT('최근 6개월');
   box.innerHTML = trSelRow()
+    + trBigHtml(g, (v) => trAmt(v, Number.isInteger(v) ? 0 : 1), homeT('억원'), trBigCaption(key))
+    + `<div class="trchart-wrap">`
+    + trLegendHtml(`${range} · ${homeT('억원')}${MKT_TREND.loading ? ' · ' + homeT('불러오는 중…') : ''}`)
+    + trViewBanner({ view: MKT_TREND.view, intra: intraOk })
     + `<div class="trgraph"><canvas id="hTrCv" aria-label="${homeT('투자자 매매동향 그래프')}"></canvas><div class="trtip" id="hTrTip" hidden></div></div>`
+    + `<div class="trleg-foot"><span>${homeT('0선 위 + · 아래 −')}</span><span>${homeT('누르면 값')}</span></div>`
+    + `</div>`
     + trMarketHtml('코스피', 'KOSPI', D.kospi, MKT_TREND.phase)
     + trMarketHtml('코스닥', 'KOSDAQ', D.kosdaq, MKT_TREND.phase)
     + trMarketHtml('코스피200 선물', 'FUT', D.fut, MKT_TREND.phase)
@@ -6932,10 +7366,11 @@ function trQty(v) {
 function futTrendHtml(d, phase) {
   const T = AI_TXT;
   const max = Math.max(...[d.p, d.f, d.o].filter(isNum).map(Math.abs), 0);
-  const rows = [['개인', d.p], ['외국인', d.f], ['기관', d.o]].map(([k, n]) =>
-    `<div class="trm-r"><span class="trm-k">${T(k)}</span>${trGauge(n, max)}<span class="trm-v ${dirOf(n)}">${trAmt(n)}</span></div>`).join('');
+  const rows = [['p', '개인', d.p], ['f', '외국인', d.f], ['o', '기관', d.o]].map(([k, label, n]) =>
+    `<div class="trm-r"><span class="trm-k"><i class="td ${k}"></i>${T(label)}</span>${trGauge(n, max, k)}<span class="trm-v ${k}">${trArrow(n)}${trAmt(n)}</span></div>`).join('');
   return `<section class="trsec" id="dTrendSec">
       <div class="trsec-h"><b>📊 ${T('오늘의 투자자 매매동향')}</b>${trBadge(phase || MKT_TREND.phase, d.d === kstToday())}<span>${trDate(d.d)} · ${T('억원')}</span></div>
+      ${trLegendHtml(T('억원'))}
       <div class="trmrow">${rows}</div>
       <p class="trnote">${T('코스피200 선물 투자자별 순매수 금액이에요(억원, 네이버 금융).')}</p>
     </section>`;
@@ -6982,6 +7417,7 @@ function stockTrendHtml(rows) {
     + (isNum(last.r) ? `<span class="trchip">${T('외인 보유')} <b>${last.r.toFixed(2)}%</b></span>` : '');
   const groups = stkGroups(rows);
   const showMode = STK_VIEW.view !== 'today';
+  const lastG = groups.length ? groups[groups.length - 1] : null;
   const tabs = `<div class="trsel">${TR_VIEWS.map(([k, label]) =>
     `<button type="button" class="trtb ${STK_VIEW.view === k ? 'on' : ''}" data-stv="${k}">${T(label)}</button>`).join('')}</div>`
     + (showMode ? `<div class="trsel trsel-2">${[['cum', '누적 추세'], ['bar', '일별 막대']].map(([k, label]) =>
@@ -7009,30 +7445,52 @@ function stockTrendHtml(rows) {
       </table>`;
   return `<section class="trsec" id="dTrendSec">
       ${head}${tabs}
+      ${trBigHtml(lastG, (v) => trQty(v), T('주'), stkBigCaption(lastG))}
       <div class="trsum">${chips}</div>
-      <div class="trchart"><canvas id="dTrendCv" aria-label="${T('투자자별 순매수 그래프')}"></canvas>
+      <div class="trchart">
+        ${trLegendHtml(`${T('주')} · ${stkRangeLabel()}`)}
+        ${trViewBanner({ view: STK_VIEW.view, stock: 1, intra: 0, mode: STK_VIEW.view === 'today' ? 'bar' : STK_VIEW.mode })}
+        <canvas id="dTrendCv" aria-label="${T('투자자별 순매수 그래프')}"></canvas>
         <div class="trtip" id="dTrendTip" hidden></div>
-        <div class="trleg"><span><i class="p"></i>${T('개인')}</span><span><i class="f"></i>${T('외국인')}</span><span><i class="o"></i>${T('기관')}</span><span class="trleg-z">${T('0선 위 + · 아래 −')}</span></div>
+        <div class="trleg-foot"><span>${T('0선 위 + · 아래 −')}</span><span>${T('누르면 값')}</span></div>
       </div>
       ${table}
       <p class="trnote">${T('한투 KIS 투자자별 매매동향(주) · 외인 보유비중은 네이버 금융 기준이에요.')}</p>
     </section>`;
 }
-function paintStockTrend(rows, tries) {
+/* 종목 상세 보기 라벨·기준일 */
+function stkRangeLabel() {
+  const T = AI_TXT, v = STK_VIEW.view;
+  if (v === 'today') return T('오늘');
+  if (v === 'day') return T('최근 10거래일');
+  if (v === 'week') return T('최근 8주');
+  return T('최근 6개월');
+}
+function stkBigCaption(g) {
+  const T = AI_TXT;
+  if (!g) return '';
+  const v = STK_VIEW.view;
+  if (v === 'today') return `${T('오늘')} ${T('하루')}`;
+  const wd = g.d ? trWd(g.d) : '';
+  if (v === 'day') return `${trMMDD(g.d)}${wd ? `(${wd})` : ''} ${T('종가')}`;
+  if (v === 'week') return `${g.label}~${trMMDD(g.d)} ${T('주간 합산')}`;
+  return `${g.label} ${T('월간 합산')}`;
+}
+function paintStockTrend(rows, tries, keepSel) {
   const cv = $('#dTrendCv');
   if (!cv) return;
   const w = (cv.parentElement && cv.parentElement.clientWidth) || cv.clientWidth || 0;
-  if (w < 200 && (tries || 0) < 8) { setTimeout(() => paintStockTrend(rows, (tries || 0) + 1), 150); return; }
+  if (w < 200 && (tries || 0) < 8) { setTimeout(() => paintStockTrend(rows, (tries || 0) + 1, keepSel), 150); return; }
   requestAnimationFrame(() => {
     try {
       const groups = stkGroups(rows);
-      cv.__trSel = null;
-      cv.__trRedraw = () => paintStockTrend(rows);
-      if (STK_VIEW.view === 'today') trDrawBars(cv, groups, 108);
-      else if (STK_VIEW.mode === 'cum') trDrawCum(cv, groups, 124);
-      else trDrawBars(cv, groups, 124);
+      const keep = keepSel ? cv.__trSel : null;
+      cv.__trRedraw = () => paintStockTrend(rows, 0, true);
+      if (STK_VIEW.view === 'today') trDrawBars(cv, groups, 108, keep);
+      else if (STK_VIEW.mode === 'cum') trDrawCum(cv, groups, 124, keep, (v) => trQty(v));
+      else trDrawBars(cv, groups, 116, keep);
       const tip = $('#dTrendTip');
-      if (tip) trTipBind(cv, tip, cv.__trSlots, (v) => trQty(v));
+      if (tip) trTipBind(cv, tip, cv.__trSlots, (v) => trQty(v), AI_TXT('주'));
     } catch (_) {}
   });
 }
@@ -7101,7 +7559,7 @@ async function loadStockTrend(it, force) {
    본문은 워커 `/news/article`(원문 HTML og:image·og:title·<p>·긴 줄 파싱)에서 받고,
    실패하면 RSS 제목·요약·언론사로 그대로 그린다(빈 화면 없음).
    `📷 기사 카드 공유` 는 1080px PNG — 대표 이미지 + 제목 + 핵심 요약 + 언론사/시각 + 하단 링크. */
-const ART = { cur: null, imgOk: false, busy: false };
+const ART = { cur: null, imgOk: false, busy: false, tr: null, trOn: false, trBusy: false, note: '' };
 function newsByLink(link) {
   const l = String(link || '');
   return NEWS.items.find((x) => x.link === l) || null;
@@ -7115,21 +7573,96 @@ function openNewsArticle(link, seed) {
     paragraphs: [], loaded: false,
   };
   ART.imgOk = false;
+  ART.tr = null; ART.trOn = false; ART.trBusy = false; ART.note = '';
   const m = $('#artModal');
   $('#artPub').textContent = it.src || '';
   $('#artTime').textContent = it.ts ? newsAgo(it.ts) : '';
-  $('#artTitle').textContent = it.title || '';
   const hero = $('#artHero'); if (hero) hero.hidden = true;
-  $('#artText').innerHTML = it.desc
-    ? `<p>${escHtml(it.desc)}</p>`
-    : `<p class="art-load">${homeT('본문을 불러오는 중…')}</p>`;
-  $('#artNote').textContent = '';
+  artPaint();
+  artSyncTrBtn();
   m.hidden = false;
   const back = $('#artBack'); if (back) back.hidden = false;
   loadNewsArticleBody(ART.cur);
 }
 function escHtml(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+/* ── v4.8.0 · 🇰🇷 한글 번역 토글 (해외 기사) ────────────────────────
+   영어 기사면 제목줄에 `🇰🇷 한글 번역` 이 보이고, 누르면 워커 POST /translate 로
+   제목·본문 단락을 한국어로 바꿔 그린다. 다시 누르면 `🌐 원문 보기` 로 원문으로 돌아온다.
+   번역 상태에서 📷 기사 카드 공유 를 누르면 번역된 제목·요약으로 카드를 만든다. */
+function artNeedTranslate(A) {
+  if (!A) return false;
+  const t = [A.title, A.desc].concat((A.paragraphs || []).slice(0, 3)).join(' ');
+  const han = (t.match(/[\uac00-\ud7af]/g) || []).length;
+  const lat = (t.match(/[A-Za-z]/g) || []).length;
+  return han === 0 && lat >= 10;      // 한글이 하나도 없고 영문이 충분히 많으면 해외 기사
+}
+function artSyncTrBtn() {
+  const b = $('#artTr');
+  if (!b) return;
+  const A = ART.cur;
+  b.hidden = !artNeedTranslate(A);
+  b.dataset.on = ART.trOn ? '1' : '0';
+  b.dataset.busy = ART.trBusy ? '1' : '0';
+  b.disabled = !!ART.trBusy;
+  b.textContent = ART.trBusy ? '🇰🇷 번역 중…' : (ART.trOn ? '🌐 원문 보기' : '🇰🇷 한글 번역');
+  b.setAttribute('aria-pressed', ART.trOn ? 'true' : 'false');
+}
+function artPaint() {
+  const A = ART.cur;
+  if (!A) return;
+  const tr = (ART.trOn && ART.tr) ? ART.tr : null;
+  const titleEl = $('#artTitle'), textEl = $('#artText'), noteEl = $('#artNote');
+  if (titleEl) titleEl.textContent = (tr && tr.title) ? tr.title : (A.title || '');
+  const paras = tr ? (tr.paras || []) : (A.paragraphs || []);
+  const fb = tr ? (tr.desc || '') : (A.desc || '');
+  if (textEl) {
+    if (paras.length) textEl.innerHTML = paras.map((p) => `<p>${escHtml(p)}</p>`).join('');
+    else if (fb) textEl.innerHTML = `<p>${escHtml(fb)}</p>`;
+    else textEl.innerHTML = `<p class="art-load">${homeT('본문을 불러오는 중…')}</p>`;
+  }
+  if (noteEl) {
+    noteEl.textContent = homeT(tr
+      ? '기계 번역으로 옮긴 한국어예요. 원문은 아래 `원문 보기`에서 확인할 수 있어요.'
+      : (A.note || ''));
+  }
+}
+async function artToggleTranslate() {
+  const A = ART.cur;
+  if (!A) return;
+  if (ART.trBusy) return;
+  if (ART.trOn) { ART.trOn = false; artPaint(); artSyncTrBtn(); return; }   // 원문으로
+  if (ART.tr) { ART.trOn = true; artPaint(); artSyncTrBtn(); return; }      // 이미 받아둔 번역
+  const hasTitle = !!(A.title && A.title.trim());
+  const texts = [];
+  if (hasTitle) texts.push(A.title);
+  const srcParas = (A.paragraphs && A.paragraphs.length)
+    ? A.paragraphs
+    : (A.desc ? [A.desc] : []);
+  srcParas.slice(0, 14).forEach((p) => { if (String(p || '').trim()) texts.push(String(p)); });
+  if (!texts.length) { toast(homeT('번역할 본문이 없어요')); return; }
+  ART.trBusy = true;
+  artSyncTrBtn();
+  try {
+    const j = await mlApiPost('/translate', { texts, target: 'ko' }, 20000);
+    const out = (j && Array.isArray(j.translated)) ? j.translated : [];
+    const live = out.filter((t) => String(t || '').trim()).length;
+    if (!live) throw new Error('empty');
+    let title = A.title, rest = out;
+    if (hasTitle) { title = String(out[0] || '').trim() || A.title; rest = out.slice(1); }
+    const paras = rest.map((x) => String(x || '').trim()).filter(Boolean);
+    ART.tr = { title, paras, desc: paras[0] || '' };
+    if (ART.cur !== A) return;          // 그새 다른 기사를 열었다면 버린다
+    ART.trOn = true;
+    artPaint();
+    toast(homeT((j && j.partial) ? '일부 문단만 번역했어요 · 원문 보기로 확인' : '한국어로 번역했어요'));
+  } catch (e) {
+    toast(homeT('번역을 지금은 할 수 없어요. 잠시 뒤 다시 눌러주세요.'));
+  } finally {
+    ART.trBusy = false;
+    artSyncTrBtn();
+  }
 }
 async function loadNewsArticleBody(A) {
   if (!A || ART.busy) return;
@@ -7148,7 +7681,6 @@ async function loadNewsArticleBody(A) {
       if (A.publisher) $('#artPub').textContent = A.publisher;
       const when = A.published ? artWhen(A.published) : (A.ts ? newsAgo(A.ts) : '');
       if (when) $('#artTime').textContent = when;
-      $('#artTitle').textContent = A.title;
       const hero = $('#artHero'), img = $('#artImg');
       if (hero && img && A.image) {
         img.crossOrigin = 'anonymous';
@@ -7156,18 +7688,20 @@ async function loadNewsArticleBody(A) {
         img.onload = () => { hero.hidden = false; ART.imgOk = true; };
         img.onerror = () => { hero.hidden = true; ART.imgOk = false; };
       }
-      const body = A.paragraphs.length
-        ? A.paragraphs.map((p) => `<p>${escHtml(p)}</p>`).join('')
-        : `<p>${escHtml(A.desc || '')}</p>`;
-      $('#artText').innerHTML = body;
-      $('#artNote').textContent = A.paragraphs.length
-        ? homeT('원문 전체는 아래 `원문 보기`에서 볼 수 있어요.')
-        : homeT('이 매체는 본문을 앱으로 보내지 않아요. 제목·요약과 원문 링크로 보여드려요.');
+      A.note = A.paragraphs.length
+        ? '원문 전체는 아래 `원문 보기`에서 볼 수 있어요.'
+        : '이 매체는 본문을 앱으로 보내지 않아요. 제목·요약과 원문 링크로 보여드려요.';
+      /* 본문(제목)이 새로 왔으면 이전 번역은 버린다 — 화면과 다른 제목이 남지 않게 */
+      ART.tr = null; ART.trOn = false;
+      artPaint();
     } else {
-      $('#artNote').textContent = homeT('원문이 열리지 않아 요약으로 보여드려요. 아래 `원문 보기`를 눌러주세요.');
+      A.note = '원문이 열리지 않아 요약으로 보여드려요. 아래 `원문 보기`를 눌러주세요.';
+      artPaint();
     }
+    artSyncTrBtn();
   } catch (_) {
-    if ($('#artNote')) $('#artNote').textContent = homeT('원문이 열리지 않아 요약으로 보여드려요. 아래 `원문 보기`를 눌러주세요.');
+    if (A && A.note !== undefined) A.note = '원문이 열리지 않아 요약으로 보여드려요. 아래 `원문 보기`를 눌러주세요.';
+    if (ART.cur === A) { artPaint(); artSyncTrBtn(); }
   } finally {
     ART.busy = false;
   }
@@ -7183,6 +7717,8 @@ function closeNewsArticle() {
   const m = $('#artModal'); if (m) m.hidden = true;
   const b = $('#artBack'); if (b) b.hidden = true;
   ART.cur = null;
+  ART.tr = null; ART.trOn = false; ART.trBusy = false;
+  const t = $('#artTr'); if (t) t.hidden = true;
 }
 /* 공유 링크는 언론사 원문이 아니라 우리 앱으로 들어오게 — 열면 뉴스 탭 + 그 기사 상세가 바로 뜬다 */
 function artDeeplink(A) {
@@ -7214,14 +7750,19 @@ function artOpenOriginal() {
 /* ── 1080px 기사 카드 PNG — 상단 파란선 없음, 하단 🌐 링크 ── */
 async function artCardImage() {
   const A = ART.cur; if (!A) return null;
+  /* 번역 상태면 번역된 제목·요약으로 카드를 만든다 (v4.8.0) */
+  const tr = (ART.trOn && ART.tr) ? ART.tr : null;
+  const cardTitle = (tr && tr.title) ? tr.title : (A.title || homeT('제목 없음'));
+  const bodySrc = tr
+    ? (tr.paras && tr.paras.length ? tr.paras.slice(0, 2).join(' ') : (tr.desc || ''))
+    : (A.paragraphs && A.paragraphs.length ? A.paragraphs.slice(0, 2).join(' ') : (A.desc || ''));
   try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (_) {}
   const T = capTheme(), W = CAP.W, S = CAP.S, pad = 22, inner = W - pad * 2;
   const meas = document.createElement('canvas').getContext('2d');
   capF(meas, 25.5, 800);
-  let titleLines = capWrap(meas, A.title || homeT('제목 없음'), inner);
+  let titleLines = capWrap(meas, cardTitle, inner);
   if (titleLines.length > 4) titleLines = titleLines.slice(0, 4);
   capF(meas, 13, 600);
-  const bodySrc = (A.paragraphs && A.paragraphs.length ? A.paragraphs.slice(0, 2).join(' ') : (A.desc || ''));
   let bodyLines = capWrap(meas, bodySrc, inner);
   const bodyMax = 6;
   const bodyCut = bodyLines.length > bodyMax;
@@ -7286,7 +7827,7 @@ async function artCardImage() {
   return {
     cv,
     name: `market-live-news-${capFileStamp()}.png`,
-    text: `${A.title}\n🌐 https://${CAP_SITE}/`,
+    text: `${cardTitle}\n🌐 https://${CAP_SITE}/`,
   };
 }
 function capLoadImage(src, ms) {
@@ -7327,6 +7868,7 @@ function bindNewsArticle() {
   on('#artOpen', artOpenOriginal);
   on('#artLink', artShareLink);
   on('#artCard', artShareCard);
+  on('#artTr', artToggleTranslate);
 }
 
 /* ═════════ v4.7.2 · 💾 반도체 탭 — DRAMeXchange D램·낸드 현물가 + 과거 차트 ═════════
@@ -7362,6 +7904,7 @@ function dramPanelHtml() {
 }
 async function loadDramSpot(force) {
   if (DRAM.busy) return DRAM.data;
+  loadDramSeed();          // v4.8.0 · 미리 받아 두면 항목을 눌렀을 때 로컬 시드로 즉시 그릴 수 있다
   if (!force && DRAM.data && Date.now() - DRAM.at < 300000) return DRAM.data;
   DRAM.busy = true;
   try {
@@ -7395,7 +7938,7 @@ async function loadDramSeed() {
   return DRAM.seed;
 }
 async function openDramChart(key, name, sec) {
-  DRAM.cur = { key, name, sec, pts: [] };
+  DRAM.cur = { key, name, sec, pts: [], seq: 0 };
   DRAM.days = DRAM.days || 90;
   const m = $('#dramModal'); if (!m) return;
   $('#dramTitle').textContent = name || key;
@@ -7407,7 +7950,37 @@ async function openDramChart(key, name, sec) {
   m.hidden = false;
   const b = $('#dramBack'); if (b) b.hidden = false;
   renderDramChips();
-  await loadDramSeries();
+  /* v4.8.0 · 누르자마자 멈춘 것처럼 보이지 않게 — 이미 받아 둔 로컬 시드로 곧바로 1차로 그린다.
+     (원격 /dram/chart 는 최대 12초까지 걸릴 수 있어, 그동안 빈 캔버스가 남지 않도록) */
+  paintDramLocal();
+  loadDramSeries();          // 원격은 뒤에서 채운다 — 기다리지 않는다
+}
+/* v4.8.0 · DRAM 현물가 과거 차트 모달 닫기 — #dramClose·#dramBack 에 리스너가 없어
+   한 번 열면 닫히지 않던 문제를 고친다(버튼·백드롭·Escape·뒤로가기 모두 여기로 모인다). */
+function closeDramChart() {
+  const m = $('#dramModal'), b = $('#dramBack');
+  if (m) m.hidden = true;
+  if (b) b.hidden = true;
+  DRAM.cur = null;           // 진행 중이던 원격 응답은 그리지 않는다
+}
+/* 로컬 시드(data/dram-history.json)만으로 즉시 1차 그리기 — 시드가 아직 없으면 안내 문구 */
+function paintDramLocal() {
+  const A = DRAM.cur; if (!A) return;
+  const cv = $('#dramCv'); if (!cv) return;
+  const map = new Map();
+  const s = DRAM.seed && DRAM.seed[A.key];
+  if (s && Array.isArray(s.pts)) for (const [d, v] of s.pts) map.set(d, v);
+  const pts = dramClip(map, DRAM.days);
+  A.pts = pts;
+  drawDramChart(cv, pts, A.name);
+  const note = $('#dramNote');
+  if (note) note.textContent = pts.length
+    ? homeT('저장된 과거 시계열로 먼저 보여드려요. 최신 값은 뒤에서 채우는 중이에요.')
+    : homeT('과거 차트를 불러오는 중이에요…');
+}
+function dramClip(map, days) {
+  const from = (() => { const d = new Date(Date.now() + 9 * 3600 * 1000 - days * 86400000); return d.toISOString().slice(0, 10); })();
+  return Array.from(map.entries()).filter(([d]) => d >= from).sort((a, b) => (a[0] < b[0] ? -1 : 1));
 }
 function renderDramChips() {
   const box = $('#dramChips'); if (!box) return;
@@ -7420,23 +7993,36 @@ function renderDramChips() {
 async function loadDramSeries() {
   const A = DRAM.cur; if (!A) return;
   const cv = $('#dramCv'); if (!cv) return;
+  const seq = (A.seq = (A.seq || 0) + 1);      // 기간을 빠르게 바꿔도 늦게 온 응답이 덮어쓰지 않게
   const map = new Map();
   const seed = await loadDramSeed();
   const s = seed && seed[A.key];
   if (s && Array.isArray(s.pts)) for (const [d, v] of s.pts) map.set(d, v);
+  if (A.seq !== seq || DRAM.cur !== A) return;
+  /* 시드만으로 먼저 한 번 그린다 — 원격 응답을 기다리는 동안 화면이 비어 있지 않게 */
+  const pts0 = dramClip(map, DRAM.days);
+  A.pts = pts0;
+  drawDramChart(cv, pts0, A.name);
+  const note0 = $('#dramNote');
+  if (note0) note0.textContent = pts0.length
+    ? homeT('저장된 과거 시계열로 먼저 보여드려요. 최신 값은 뒤에서 채우는 중이에요.')
+    : homeT('과거 차트를 불러오는 중이에요…');
+  let remoteFail = false;
   try {
     const j = await mlApiJSON(`/dram/chart?item=${encodeURIComponent(A.key)}&days=${DRAM.days}`, 12000);
     if (j && j.ok && Array.isArray(j.pts)) for (const [d, v] of j.pts) map.set(d, v);
-  } catch (_) {}
-  const from = (() => { const d = new Date(Date.now() + 9 * 3600 * 1000 - DRAM.days * 86400000); return d.toISOString().slice(0, 10); })();
-  const pts = Array.from(map.entries()).filter(([d]) => d >= from).sort((a, b) => (a[0] < b[0] ? -1 : 1));
+  } catch (_) { remoteFail = true; }
+  if (A.seq !== seq || DRAM.cur !== A) return;   // 그 사이 닫혔거나 다른 항목·기간을 눌렀다
+  const pts = dramClip(map, DRAM.days);
   A.pts = pts;
   drawDramChart(cv, pts, A.name);
   const note = $('#dramNote');
   if (note) {
     note.textContent = pts.length
       ? homeT('Session Average(달러) 기준이에요. 과거 값은 DRAMeXchange 공개 스냅샷과 앱 누적 기록입니다.')
-      : homeT('이 항목의 과거 시계열이 아직 없어요. 오늘 값부터 하루 1회 쌓입니다.');
+      : remoteFail
+        ? homeT('과거 시계열을 지금 불러오지 못했어요. 잠시 뒤 30일·90일·1년을 다시 눌러 주세요.')
+        : homeT('이 항목의 과거 시계열이 아직 없어요. 오늘 값부터 하루 1회 쌓입니다.');
   }
 }
 function drawDramChart(cv, pts, name) {
@@ -7522,12 +8108,17 @@ function setNav(nav) {
   $$('#tabbar button').forEach(b => b.classList.toggle('on', b.dataset.nav === nav));
   if (nav === 'home') {
     renderHome();
-    loadCalendar();
-    loadInvCal();
-    loadMktTrend();                 // v4.7.1 · 매매동향은 홈에서 25초마다 갱신
-    if (!NEWS.items.length || Date.now() - NEWS.at > NEWS_TTL) loadNews();
+    /* v4.8.0 · 첫 화면(전광판·지수 카드)을 먼저 그리고, 무거운 후속 데이터(매동·캘린더·뉴스)는
+       두 번의 rAF 뒤(첫 페인트 뒤)에 병렬로 채운다 — 진입 체감 대기를 줄인다. */
+    afterPaint(() => {
+      loadCalendar();
+      loadInvCal();
+      loadMktTrend();               // v4.7.1 · 매매동향은 홈에서 25초마다 갱신
+      if (!NEWS.items.length || Date.now() - NEWS.at > NEWS_TTL) loadNews();
+    }, 40);
   } else if (nav === 'market') {
     if (state.tab === 'watch') { state.tab = 'idx'; buildTabs(); renderList(); }
+    else if (!$('#list').childElementCount) renderList();   // 첫 페인트 뒤로 미뤄 둔 목록을 여기서 채운다
   } else if (nav === 'watch') {
     if (state.tab !== 'watch') { state.tab = 'watch'; buildTabs(); renderList(); }
   } else if (nav === 'search') {
@@ -7545,6 +8136,7 @@ function setNav(nav) {
     loadFng();
     renderTools();
   }
+  mountV480();       /* v4.8.0 · 슬롯에 위젯을 붙이고(첫 1회) 시세·뉴스 ctx 를 새로 넘긴다 */
   headerHeight();
   window.scrollTo(0, 0);
   saveView();
@@ -7552,6 +8144,14 @@ function setNav(nav) {
 
 /* ── 초기화 ───────────────────────────────────────────── */
 let nextTickAt = Date.now() + 3000;
+/* 첫 페인트 뒤로 작업을 미룬다 — 두 번의 rAF 로 화면이 실제로 그려진 다음에 실행된다 */
+function afterPaint(fn, delay) {
+  const run = () => setTimeout(fn, delay || 0);
+  if (window.requestAnimationFrame) requestAnimationFrame(() => requestAnimationFrame(run));
+  else run();
+}
+/* 검증용 성능 표시 — 화면에는 영향 없음(브라우저 Performance 타임라인에 남는다) */
+function perfMark(name) { try { performance.mark('ml:' + name); } catch (_) {} }
 
 function headerHeight() {
   const h = $('#hdr');
@@ -7587,7 +8187,7 @@ function swipeBlockedTarget(t) {
 }
 function swipeOverlayOpen() {
   if (sheetOpen || land.on) return true;
-  for (const sel of ['#sheet', '#landOv', '#capModal', '#modal', '#docModal', '#artModal', '#dramModal']) {
+  for (const sel of ['#sheet', '#landOv', '#capModal', '#modal', '#docModal', '#artModal', '#dramModal', '#calModal']) {
     const el = $(sel);
     if (el && !el.hidden) return true;
   }
@@ -7705,7 +8305,8 @@ function bind() {
       if (t.closest('.hm-more')) return;
       const link = t.closest('[data-hlink]');
       if (link) { openNewsArticle(link.dataset.hlink); return; }
-      if (t.closest('[data-hcal]')) { setNav('calendar'); return; }
+      const calRow = t.closest('[data-hcal]');
+      if (calRow) { openCalModal(calRow.__ev); return; }
       if (t.closest('[data-hnews]')) { setNav('news'); return; }
       const row = t.closest('[data-hid]');
       if (row && row.dataset.hid) openSheet(row.dataset.hid);
@@ -7726,6 +8327,23 @@ function bind() {
     CAL.filter = b.dataset.calf;
     renderCalView();
   };
+  /* v4.8.0 · 캘린더 지표 행 → 요약 모달 */
+  const calBody = $('#calBody');
+  if (calBody) {
+    const pick = (e) => {
+      const row = e.target && e.target.closest ? e.target.closest('[data-cev]') : null;
+      if (!row || !row.__ev) return false;
+      openCalModal(row.__ev);
+      return true;
+    };
+    calBody.addEventListener('click', pick);
+    calBody.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { if (pick(e)) e.preventDefault(); } });
+  }
+  const calModalBtn = (sel, fn) => { const el = $(sel); if (el) el.onclick = fn; };
+  calModalBtn('#calModalClose', closeCalModal);
+  calModalBtn('#calModalOk', closeCalModal);
+  calModalBtn('#calBack', closeCalModal);
+  calModalBtn('#calModalMore', () => { closeCalModal(); setNav('calendar'); });
   $('#searchBtn').onclick = () => setNav('search');
   $('#newsRefresh') && ($('#newsRefresh').onclick = () => loadNews(true));
   $('#landClose') && ($('#landClose').onclick = exitLandscape);
@@ -7806,7 +8424,7 @@ function bind() {
     window.__bip = e;
     updateInstallUI();
   });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (!$('#capModal').hidden) { closeCapModal(); return; } if ($('#artModal') && !$('#artModal').hidden) { closeNewsArticle(); return; } if ($('#dramModal') && !$('#dramModal').hidden) { $('#dramModal').hidden = true; $('#dramBack').hidden = true; return; } if (land.on) { exitLandscape(); return; } if (sheetOpen) closeSheet(); if (!$('#modal').hidden) closeModal(); } });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (!$('#capModal').hidden) { closeCapModal(); return; } if ($('#calModal') && !$('#calModal').hidden) { closeCalModal(); return; } if ($('#artModal') && !$('#artModal').hidden) { closeNewsArticle(); return; } if ($('#dramModal') && !$('#dramModal').hidden) { closeDramChart(); return; } if (land.on) { exitLandscape(); return; } if (sheetOpen) closeSheet(); if (!$('#modal').hidden) closeModal(); } });
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -9660,6 +10278,9 @@ function capTheme() {
     down: cssVar('--down') || '#2f7cf6',
     flat: cssVar('--flat') || '#8b95a7',
     accent: cssVar('--accent') || '#4f7cff',
+    trp: cssVar('--tr-p') || '#FBBF24',
+    trf: cssVar('--tr-f') || '#F6465D',
+    tro: cssVar('--tr-o') || '#38BDF8',
   };
 }
 const capColor = (cls, T) => (cls === 'up' ? T.up : cls === 'down' ? T.down : T.flat);
@@ -10055,14 +10676,14 @@ function capFoot(ctx, T, W, pad, base) {
 }
 
 /* ── 캔버스용 투자자 매매동향 게이지 — 0 기준선에서 좌우로 */
-function capTrendBar(ctx, T, x, y, w, h, v, max) {
+function capTrendBar(ctx, T, x, y, w, h, v, max, col) {
   roundRect(ctx, x, y, w, h, h / 2); ctx.fillStyle = T.panel; ctx.fill();
   const half = w / 2;
   if (max > 0 && isNum(v)) {
     const len = Math.max(2, Math.min(half, (Math.abs(v) / max) * half));
     const bx = v >= 0 ? x + half : x + half - len;
     roundRect(ctx, bx, y, len, h, Math.min(h / 2, len / 2));
-    ctx.fillStyle = v >= 0 ? T.up : T.down; ctx.fill();
+    ctx.fillStyle = col || (v >= 0 ? T.up : T.down); ctx.fill();
   }
   ctx.fillStyle = withAlpha(T.tx3, 0.55);
   ctx.fillRect(Math.round(x + half), y - 1, 1, h + 2);
@@ -10078,6 +10699,15 @@ function capTrendBlock(ctx, T, x, inner, y, D, rightX) {
     ctx.fillText(dt, rightX, y + 13); ctx.textAlign = 'left';
   }
   y += 18;
+  /* 색 범례 — 화면과 같은 규칙(개인 노랑 · 외국인 빨강 · 기관 파랑) */
+  let lx = x;
+  [['개인', T.trp], ['외국인', T.trf], ['기관', T.tro]].forEach(([nm2, col]) => {
+    roundRect(ctx, lx, y + 1, 7, 7, 2); ctx.fillStyle = col; ctx.fill();
+    capF(ctx, 9.5, 700); ctx.fillStyle = T.tx3; ctx.textAlign = 'left';
+    ctx.fillText(tv(nm2), lx + 10, y + 8);
+    lx += 12 + ctx.measureText(tv(nm2)).width + 10;
+  });
+  y += 13;
   const rows = [['코스피', D.kospi], ['코스닥', D.kosdaq], ['코스피200 선물', D.fut]].filter(r => !!r[1]);
   const nameW = 70, cellW = (inner - nameW) / 3;
   rows.forEach(([mname, d], ri) => {
@@ -10085,11 +10715,11 @@ function capTrendBlock(ctx, T, x, inner, y, D, rightX) {
     const fit = capFit(ctx, tv(mname), nameW - 8, 10.5, 800, 8);
     capF(ctx, fit.size, 800); ctx.fillStyle = T.tx; ctx.textAlign = 'left';
     ctx.fillText(fit.text, x, ry);
-    [['개인', d.p], ['외국인', d.f], ['기관', d.o]].forEach(([label, n], ci) => {
+    [['개인', d.p, T.trp], ['외국인', d.f, T.trf], ['기관', d.o, T.tro]].forEach(([label, n, col], ci) => {
       const cx = x + nameW + cellW * ci;
       capF(ctx, 9.5, 700); ctx.fillStyle = T.tx3; ctx.textAlign = 'left';
       ctx.fillText(tv(label), cx, ry);
-      capF(ctx, 10.5, 800); ctx.fillStyle = !isNum(n) ? T.tx3 : n > 0 ? T.up : n < 0 ? T.down : T.tx3;
+      capF(ctx, 10.5, 800); ctx.fillStyle = isNum(n) ? col : T.tx3;
       ctx.textAlign = 'right'; ctx.fillText(trAmt(n), cx + cellW - 10, ry); ctx.textAlign = 'left';
     });
   });
@@ -10445,6 +11075,9 @@ function bindCapture() {
   document.addEventListener('click', (e) => {
     const b = e.target && e.target.closest ? e.target.closest('[data-cap]') : null;
     if (!b) return;
+    /* v4.8.0 · 위젯(v480) 카드의 📷 버튼은 위젯이 자기 카드로 처리한다 —
+       같은 data-cap 속성을 쓰므로 여기서는 건너뛴다(앱 화면 캡처가 겹쳐 열리던 문제) */
+    if (b.closest('.w480')) return;
     e.preventDefault();
     doCapture(b.dataset.cap || 'auto');
   });
@@ -10473,21 +11106,44 @@ function startClock() {
 /* ═════════ v4.5.5 · 뒤로가기 가드 (업비트식 2회 뒤로가기 종료) ═════════
    · 상세 시트·AI 분석·검색·캘린더·뉴스·도구·캐처·문서 모달이 열려 있으면 뒤로가기는 그 화면만 닫는다.
    · 메인 화면에서 첫 뒤로가기 → 토스트 "'뒤로' 버튼을 한 번 더 누르시면 종료됩니다." (2초)
-     2초 안에 다시 누르면 그대로 앱을 빠져나가고, 2초가 지나면 가드 state 를 다시 얹는다. */
+     2초 안에 다시 누르면 그대로 앱을 빠져나가고, 2초가 지나면 가드 state 를 다시 얹는다.
+   v4.8.0 · 안드로이드 실폰에서 "한 번 누르면 바로 꺼지는" 제보 대응:
+     크로미움의 History Manipulation Intervention 은 **사용자 제스처 없이 만든, URL 이 그대로인**
+     pushState 항목을 '건너뛸 수 있는 항목'으로 표시해 첫 뒤로가기에서 그 항목까지 지나쳐 앱을 종료시킨다.
+     그래서 가드 항목의 URL 을 `#app` 해시로 달리해 실제 기록으로 남기고,
+     첫 실제 제스처(pointerdown·touchend·click) 순간에도 한 번 더 확실히 얹는다. */
 const BACK_GUARD = { timer: 0 };
 function backGuardState() {
   try { return !!(history.state && history.state.ml === 1); } catch (_) { return false; }
 }
+/* 가드 항목의 주소 — 지금 주소에 #app 해시만 다르게 붙인다(쿼리·화면 복원 파라미터는 그대로) */
+function backGuardHref() {
+  try {
+    const u = new URL(location.href);
+    u.hash = '#app';
+    return u.pathname + u.search + u.hash;
+  } catch (_) { return '#app'; }
+}
 /* 이미 가드 항목이 최상단이면 pushState 를 다시 하지 않는다 — 뒤로가기 기록이 쌓이는 것을 막는다 */
 function backGuardArm() {
   if (backGuardState()) return false;
-  try { history.pushState({ ml: 1, t: Date.now() }, ''); return backGuardState(); } catch (_) { return false; }
+  try { history.pushState({ ml: 1, t: Date.now() }, '', backGuardHref()); return backGuardState(); } catch (_) { return false; }
+}
+/* 앱을 열 때(그리고 bfcache 로 돌아올 때) 가드를 확실히 얹는다.
+   주소에 이미 #app 이 붙은 채로 열렸다면(새로고침·공유 링크) 기준 항목을 해시 없는 주소로 되돌려
+   '기준 항목(해시 없음) → 가드 항목(#app)' 두 칸이 서로 다른 URL 이 되게 만든다. */
+function backGuardBoot() {
+  try {
+    if (location.hash === '#app') history.replaceState(null, '', location.pathname + location.search);
+  } catch (_) {}
+  return backGuardArm();
 }
 /* 열려 있는 가장 위 오버레이 하나만 닫는다 — 닫았으면 true */
 function closeTopOverlay() {
   const vis = (el) => !!el && !el.hidden;
   if (vis($('#capModal'))) { closeCapModal(); return true; }
-  if (vis($('#dramModal'))) { $('#dramModal').hidden = true; $('#dramBack').hidden = true; return true; }
+  if (vis($('#calModal'))) { closeCalModal(); return true; }
+  if (vis($('#dramModal'))) { closeDramChart(); return true; }
   if (vis($('#artModal'))) { closeNewsArticle(); return true; }
   if (vis($('#docModal'))) { closeDoc(); return true; }
   if (vis($('#modal'))) { closeModal(); return true; }
@@ -10497,15 +11153,13 @@ function closeTopOverlay() {
 }
 function bindBackGuard() {
   if (!window.history || !history.pushState) return;
-  backGuardArm();
-  /* 안드로이드 크롬·WebAPK 보완 (v4.7.1)
-     Chromium 의 History Manipulation Intervention 은 **User Activation 이 없는 시점(init)에 pushState**
-     로 만든 항목을 '건너뛸 수 있는 항목'으로 보고 첫 뒤로가기에서 그 항목을 지나쳐 앱을 종료시킨다.
-     그래서 첫 실제 입력(포인터·터치·키) 순간에 가드 항목을 한 번 더 얹어, 사용자 조작으로 만들어진
-     항목이 뒤로가기의 첫 대상이 되게 한다. */
+  backGuardBoot();
+  /* 가드가 아직 최상단이 아니면 첫 실제 제스처에서 한 번 더 얹는다.
+     (init 시점 pushState 가 크로미움에 의해 '건너뛸 항목'이 되었더라도, 제스처 뒤 항목은 남는다) */
   const releaseGestureArm = () => {
     window.removeEventListener('pointerdown', armOnGesture, true);
-    window.removeEventListener('touchstart', armOnGesture, true);
+    window.removeEventListener('touchend', armOnGesture, true);
+    window.removeEventListener('click', armOnGesture, true);
     window.removeEventListener('keydown', armOnGesture, true);
   };
   const armOnGesture = () => {
@@ -10513,8 +11167,14 @@ function bindBackGuard() {
     if (backGuardArm() || backGuardState()) releaseGestureArm();
   };
   window.addEventListener('pointerdown', armOnGesture, { passive: true, capture: true });
-  window.addEventListener('touchstart', armOnGesture, { passive: true, capture: true });
+  window.addEventListener('touchend', armOnGesture, { passive: true, capture: true });
+  window.addEventListener('click', armOnGesture, true);
   window.addEventListener('keydown', armOnGesture, true);
+  /* 앱을 다시 열거나(설치 앱·탭 복귀) bfcache 에서 돌아오면 가드를 다시 얹는다 */
+  window.addEventListener('pageshow', () => { if (!backGuardState()) backGuardBoot(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && !BACK_GUARD.timer && !backGuardState()) backGuardBoot();
+  });
   window.addEventListener('popstate', () => {
     /* 1) 오버레이가 있으면 먼저 닫고 가드를 다시 얹는다 */
     if (closeTopOverlay()) {
@@ -10535,7 +11195,49 @@ function bindBackGuard() {
   });
 }
 
+/* ═════════ v4.8.0 · 🔔 알림·💬 AI 비서·🌊 한강/김프·🔥 랭킹·🗳️ 투표·🧰 도구 위젯 통합
+   v480_widgets.js 의 공개 API(window.ML_V480)만 쓴다. 슬롯(#v480HomeTopSlot·
+   #v480HomeBottomSlot·#v480ToolsSlot·#alertBtn)에 첫 1회만 붙이고, 그 다음부터는
+   갱신된 시세·뉴스를 ctx 로 넘기기만 한다(위젯이 같은 데이터를 다시 받지 않게). */
+const V480 = { mounted: false, handles: null, lastNews: 0 };
+/* 위젯(랭킹·비서)은 종목 코드만 넘긴다 — 앱 화면이 쓰는 종목 id 로 바꿔 상세를 연다 */
+function v480OpenDetail(code) {
+  const c = String(code || '').trim();
+  if (!c) return;
+  if (itemById(c)) { openSheet(c); return; }
+  const all = allItems().concat(Object.values(state.custom || {}));
+  const hit = all.find((it) => it && (it.tk === c || it.key === c));
+  if (hit) { openSheet(hit.id); return; }
+  const row = (state.krx || []).find((r) => r && r[0] === c);
+  openKrx(c, (row && row[1]) || c);   // 목록에 없는 종목은 커스텀 종목으로 열기
+}
+function v480Ctx() {
+  return {
+    quotes: state.quotes,
+    usd: state.usd,
+    news: (NEWS.items || []).map((x) => ({ title: x.title, link: x.link, at: x.ts, source: x.src })),
+    openDetail: v480OpenDetail,
+    toast: (m) => toast(m),
+    lang: (window.ML && ML.lang && ML.lang()) || 'ko',
+  };
+}
+function mountV480() {
+  const M = window.ML_V480;
+  if (!M || typeof M.mountIntoSlots !== 'function') return;
+  try {
+    if (!V480.mounted) {
+      V480.handles = M.mountIntoSlots(v480Ctx());
+      V480.mounted = true;
+    } else {
+      if (typeof M.setCtx === 'function') M.setCtx(v480Ctx());
+    }
+  } catch (e) {
+    console.warn('v480 mount fail', e);   // 위젯이 죽어도 앱 본체는 계속 돈다
+  }
+}
+
 function init() {
+  perfMark('init-start');
   applySettings();
   bindMarketSwipe();
   bindOrderUI();
@@ -10548,6 +11250,11 @@ function init() {
   startClock();
   headerHeight();
   $('#verLine').textContent = `${VERSION} · ${new Date().getFullYear()}.${String(new Date().getMonth()+1).padStart(2,'0')} 배포`;
+  /* v4.8.0 · 💾 DRAM 현물가 차트 닫기 — 버튼·백드롭에 리스너가 없어 한 번 열면 닫히지 않던 문제 */
+  const dramClose = $('#dramClose');
+  if (dramClose) dramClose.onclick = closeDramChart;
+  const dramBack = $('#dramBack');
+  if (dramBack) dramBack.onclick = closeDramChart;
   $('#watchCount') && ($('#watchCount').textContent = state.watch.length);
   renderCatOrder();
   updateInstallUI();
@@ -10584,7 +11291,10 @@ function init() {
   window.__ml = state;
   window.__CH = CH;   // 검증용(차트 상태 열람) — 화면에는 영향 없음
 
-  renderList();
+  /* v4.8.0 · 홈으로 시작하면 화면에 보이지 않는 시장 목록은 첫 페인트 뒤에 그린다 */
+  perfMark('home-painted');
+  if (state.nav === 'home') afterPaint(() => { renderList(); paint(); perfMark('list'); }, 0);
+  else { renderList(); perfMark('list'); }
   bindBackGuard();
   tick(true);
   kickCoinRealtime(1800);

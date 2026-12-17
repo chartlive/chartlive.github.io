@@ -8,12 +8,33 @@
    ═══════════════════════════════════════════════════════════════ */
 
 const KIS_BASE = 'https://openapi.koreainvestment.com:9443';
-const CORS = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, OPTIONS',
-  'Access-Control-Allow-Headers': '*',
-  'Access-Control-Max-Age': '86400',
-};
+/* ── 오리진 잠금 : 우리 사이트에서만 브라우저 API 를 부를 수 있다 ──
+   허용 = chartlive.github.io · dannyyoon7.github.io(깃허브 리다이렉트) · 로컬 테스트(localhost / 127.0.0.1)
+   Origin 헤더가 아예 없는 호출(curl·서버·워커 자체)은 브라우저가 아니므로 통과시키고 CORS 헤더만 붙이지 않는다. */
+const ALLOWED_ORIGINS = ['https://chartlive.github.io', 'https://dannyyoon7.github.io'];
+let ACAO = 'https://chartlive.github.io';   // 요청마다 fetch() 시작에서 실제 허용 오리진으로 바뀐다
+function originAllowed(o) {
+  if (!o) return false;
+  if (ALLOWED_ORIGINS.includes(o)) return true;
+  /* 로컬 테스트 : http://localhost:5173, http://127.0.0.1:8000 … (포트 자유) */
+  if (/^http:\/\/(localhost|127\.0\.0\.1)(:\d{1,5})?$/.test(o)) return true;
+  if (/^https:\/\/(localhost|127\.0\.0\.1)(:\d{1,5})?$/.test(o)) return true;
+  return false;
+}
+function corsHeaders() {
+  return {
+    'Access-Control-Allow-Origin': ACAO,
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Headers': '*',
+    'Access-Control-Max-Age': '86400',
+    'Vary': 'Origin',
+    /* 기본 보안 헤더 */
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY',
+    'Referrer-Policy': 'no-referrer',
+    'Cross-Origin-Resource-Policy': 'cross-origin',
+  };
+}
 
 /* 국내선물 상품 — 단축코드 = A + xy(2) + 연도1 + 월1 (2026년 만기부터 신코드) */
 const PRODUCTS = {
@@ -30,7 +51,7 @@ const PRODUCTS = {
 function jbody(obj, status = 200, extra = {}) {
   return new Response(JSON.stringify(obj), {
     status,
-    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...CORS, ...extra },
+    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...corsHeaders(), ...extra },
   });
 }
 const num = (v) => {
@@ -688,6 +709,32 @@ async function cachedJSON(key, ttl, fn) {
   }
   return d;
 }
+/* 성공한 응답만 캐시한다 — 실패(429 등)를 1시간짜리 캐시에 눌러앉히지 않기 위한 번역 전용 캐시 */
+const okMem = {};
+async function cachedJSONOk(key, ttl, fn) {
+  const now = Date.now();
+  const m = okMem[key];
+  if (m && now - m.t < ttl) return m.d;
+  const cache = caches.default;
+  const ck = new Request('https://ml-cache.internal/ok/' + encodeURIComponent(key));
+  try {
+    const hit = await cache.match(ck);
+    if (hit) {
+      const d = await hit.json();
+      if (d && d.ok && now - num(d.ts) < ttl) { okMem[key] = { t: now, d }; return d; }
+    }
+  } catch (_) {}
+  const d = await fn();
+  if (d && d.ok) {
+    okMem[key] = { t: now, d };
+    try {
+      await cache.put(ck, new Response(JSON.stringify(d), {
+        headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'max-age=' + Math.max(1, Math.round(ttl / 1000)) },
+      }));
+    } catch (_) {}
+  }
+  return d;
+}
 const NAVER_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
 async function naverJSON(path, timeout = 9000) {
   const ctl = new AbortController();
@@ -932,15 +979,41 @@ async function stockTrend(env, code, days) {
    og:image / og:title / og:site_name / article:published_time / <p> 단락.
    원문이 막히면 ok:false 만 돌려주고 앱은 RSS 값으로 그린다.
    ═══════════════════════════════════════════════════════════════ */
+/* 사설·내부 주소인지 — SSRF 방지. 내부망·메타데이터·루프백은 절대 밖으로 요청하지 않는다. */
+function privateHost(host) {
+  const h = String(host || '').toLowerCase().replace(/^\[|\]$/g, '').trim();
+  if (!h) return true;
+  if (h === 'localhost' || h.endsWith('.localhost') || h.endsWith('.local') || h.endsWith('.internal')) return true;
+  if (h === 'metadata.google.internal' || h === 'metadata') return true;
+  const m = h.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  if (m) {
+    const a = +m[1], b = +m[2];
+    if (a === 0 || a === 10 || a === 127) return true;           // 0/8, 10/8, 127/8
+    if (a === 169 && b === 254) return true;                     // 링크로컬(클라우드 메타데이터)
+    if (a === 172 && b >= 16 && b <= 31) return true;            // 172.16/12
+    if (a === 192 && b === 168) return true;                     // 192.168/16
+    if (a === 100 && b >= 64 && b <= 127) return true;           // CGNAT 100.64/10
+    if (a === 192 && b === 0) return true;                       // 192.0.0/24, 192.0.2/24
+    if (a === 198 && (b === 18 || b === 19)) return true;        // 벤치마크 198.18/15
+    if (a >= 224) return true;                                   // 멀티캐스트·예약
+    return false;
+  }
+  if (h.includes(':')) {                                          // IPv6
+    if (h === '::1' || h === '::') return true;
+    if (/^f[cd][0-9a-f]{2}:/.test(h)) return true;                // fc00::/7 (ULA)
+    if (/^fe[89ab][0-9a-f]:/.test(h)) return true;                // fe80::/10 (링크로컬)
+    if (h.startsWith('::ffff:')) return privateHost(h.slice(7));   // IPv4-mapped
+    return false;
+  }
+  return false;
+}
 function safeFetchUrl(u) {
   try {
     const x = new URL(u);
     if (!/^https?:$/.test(x.protocol)) return null;
     if (x.port && !['80', '443', '8080', '8443'].includes(x.port)) return null;
-    const h = x.hostname.toLowerCase();
-    if (h === 'localhost' || h.endsWith('.local') || h.endsWith('.internal')) return null;
-    if (/^(10\.|127\.|0\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(h)) return null;
-    if (h === '::1' || h.startsWith('[')) return null;
+    if (x.hostname.startsWith('[')) return null;                  // IPv6 리터럴은 쓰지 않는다
+    if (privateHost(x.hostname)) return null;
     return x;
   } catch (_) { return null; }
 }
@@ -1184,6 +1257,459 @@ async function dramHistory(env, sections) {
   return changed;
 }
 
+/* ═══════════════════════════════════════════════════════════════
+   v1.6.0 (사이트 v4.8.0) · 새 엔드포인트 5종
+   ─ /hangang        : 한강 기온 (api.ivl.is, 5분 캐시)
+   ─ /trend/futures  : 네이버 선물 매매동향 + KV 일별 60거래일 누적
+   ─ /ranking/kr     : 네이버 실시간 랭킹 급등률·거래대금 TOP10 (20초 캐시)
+   ─ /poll           : KV 1일 1투표 + 한줄 의견 (GET·POST)
+   ─ /translate      : 해외 뉴스 한글 번역 (1시간 캐시, GET·POST)
+   ═══════════════════════════════════════════════════════════════ */
+
+/* 짧은 해시 — 캐시 키·투표자 식별용 (FNV-1a 32bit) */
+function hash32(s) {
+  let h = 0x811c9dc5;
+  const str = String(s == null ? '' : s);
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = (h + ((h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24))) >>> 0;
+  }
+  return h.toString(36);
+}
+const comma = (n) => {
+  const v = Math.round(Math.abs(num(n)));
+  const s = String(v);
+  let out = '';
+  for (let i = 0; i < s.length; i++) out += s[i] + (s.length - i > 1 && (s.length - i) % 3 === 1 ? ',' : '');
+  return (num(n) < 0 ? '-' : '') + out;
+};
+/* 원 단위 → '3조 1,274억' */
+function wonText(v) {
+  const n = Math.abs(num(v));
+  if (n >= 1e12) { const jo = Math.floor(n / 1e12); const eok = Math.round((n % 1e12) / 1e8); return jo + '조' + (eok ? ' ' + comma(eok) + '억' : ''); }
+  if (n >= 1e8) return comma(Math.round(n / 1e8)) + '억';
+  if (n >= 1e4) return comma(Math.round(n / 1e4)) + '만';
+  return comma(n);
+}
+
+/* ── /hangang · 한강 기온 ──────────────────────────────────────── */
+const HANGANG_URL = 'https://api.ivl.is/hangangtemp/';
+let hangangLast = null;      // 마지막 성공값 — 제공처가 잠깐 막혀도 이 값을 유지
+async function hangangTemp() {
+  const ts = Date.now();
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 8000);
+  let err = '';
+  try {
+    const r = await fetch(HANGANG_URL, {
+      signal: ctl.signal, redirect: 'follow',
+      headers: { 'user-agent': NAVER_UA, accept: 'application/json' },
+    });
+    const txt = await r.text();
+    let j = null;
+    try { j = JSON.parse(txt); } catch (_) {}
+    if (!r.ok || !j) throw new Error('ivl ' + r.status + ' ' + txt.slice(0, 60));
+    const temp = num(j.temperature != null ? j.temperature : j.temp);
+    if (!isFinite(temp)) throw new Error('no temperature');
+    const station = String(j.location || j.station || '중랑천');
+    const time = String(j.time || '');
+    const date = String(j.date || '');
+    /* 갱신 지연 판정 — date+time(KST) 이 2시간 넘게 과거면 stale */
+    let stale = false;
+    let ageMin = null;
+    try {
+      if (/^\d{8}$/.test(date) && /^\d{2}:\d{2}$/.test(time)) {
+        const at = Date.UTC(+date.slice(0, 4), +date.slice(4, 6) - 1, +date.slice(6, 8),
+          +time.slice(0, 2), +time.slice(3, 5)) - 9 * 3600 * 1000;
+        ageMin = Math.max(0, Math.round((Date.now() - at) / 60000));
+        stale = ageMin > 180;
+      }
+    } catch (_) {}
+    const d = {
+      ok: true, src: 'ivl', temp: Math.round(temp * 10) / 10, unit: '°C', station, time, date,
+      text: (Math.round(temp * 10) / 10).toFixed(1) + '°C',
+      desc: station + (time ? ' ' + time : '') + ' 기준',
+      stale, ageMin, ts,
+    };
+    hangangLast = { d, t: ts };
+    return d;
+  } catch (e) {
+    err = String((e && e.message) || e);
+  } finally { clearTimeout(timer); }
+  if (hangangLast && ts - hangangLast.t < 30 * 60 * 1000) {
+    return Object.assign({}, hangangLast.d, { stale: true, ts, note: '제공처 응답 지연 — 직전 값을 보여줍니다', error: err });
+  }
+  return { ok: false, src: 'ivl', temp: null, unit: '°C', station: '', time: '', text: '', err,
+    message: '한강 기온을 지금은 받아올 수 없어요. 잠시 뒤 다시 확인해 주세요.', ts };
+}
+
+/* ── /trend/futures · 선물 매매동향 + KV 일별 누적 ────────────── */
+const FUT_HIST_KEY = 'fut_hist_v1';
+const FUT_HIST_MAX = 60;               // 최대 60거래일
+const FUT_WRITE_GAP = 4 * 60 * 1000;   // KV 쓰기는 4분에 한 번까지(무료 쓰기 한도 보호)
+async function futuresTrend(env) {
+  const ts = Date.now();
+  const today = kstParts().ymd;
+  let nv = null;
+  let err = '';
+  try { nv = await naverMarketTrend('FUT'); } catch (e) { err = String((e && e.message) || e); }
+  let raw = null;
+  try { raw = env.KIS_KV ? await env.KIS_KV.get(FUT_HIST_KEY, 'json') : null; } catch (_) {}
+  const H = raw && Array.isArray(raw.items) ? raw : { v: 1, items: [], at: 0 };
+  let changed = false;
+  if (nv && /^\d{8}$/.test(String(nv.d || ''))) {
+    const row = { d: nv.d, p: nv.p, f: nv.f, o: nv.o };
+    const i = H.items.findIndex((x) => x && x.d === row.d);
+    if (i >= 0) {
+      const cur = H.items[i];
+      if (cur.p !== row.p || cur.f !== row.f || cur.o !== row.o) { H.items[i] = Object.assign({}, cur, row); changed = true; }
+    } else { H.items.push(row); changed = true; }
+    H.items.sort((a, b) => (a.d < b.d ? -1 : 1));
+    if (H.items.length > FUT_HIST_MAX) { H.items = H.items.slice(-FUT_HIST_MAX); changed = true; }
+    if (env.KIS_KV && changed && (Date.now() - num(H.at) > FUT_WRITE_GAP || H.items.length === 1)) {
+      H.v = 1; H.at = Date.now();
+      try { await env.KIS_KV.put(FUT_HIST_KEY, JSON.stringify(H)); } catch (_) {}
+    }
+  }
+  const rows = H.items.slice().sort((a, b) => (a.d < b.d ? 1 : -1)).map((x) => ({
+    d: x.d, date: x.d.slice(0, 4) + '-' + x.d.slice(4, 6) + '-' + x.d.slice(6, 8),
+    p: x.p, f: x.f, o: x.o,
+  }));
+  const latest = rows[0] || null;
+  return {
+    ok: rows.length > 0, src: nv ? 'naver' : (rows.length ? 'kv' : 'none'), market: 'FUT',
+    ts, today, unit: '억원', bizdate: latest ? latest.d : '',
+    personalValue: latest ? latest.p : null, foreignValue: latest ? latest.f : null, institutionalValue: latest ? latest.o : null,
+    latest, rows: rows.slice(0, FUT_HIST_MAX), days: rows.length,
+    note: err ? String(err).slice(0, 120) : '',
+  };
+}
+
+/* ── /ranking/kr · 네이버 실시간 랭킹 ─────────────────────────── */
+const RANK_URL = 'https://stock.naver.com/api/domestic/market/stock/ranking';
+const RANK_TYPES = { up: 'changeRateDescUpAll', value: 'tradingValueDesc' };
+const RANK_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+const RANK_MKT = { all: '', kospi: 'KOSPI', kosdaq: 'KOSDAQ' };
+
+async function naverRanking(listingType, marketType) {
+  const qs = new URLSearchParams({ exchangeType: 'krx', index: '0', size: '20', listingType });
+  if (marketType) qs.set('marketType', marketType);
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 9000);
+  try {
+    const r = await fetch(RANK_URL + '?' + qs.toString(), {
+      signal: ctl.signal,
+      headers: { 'user-agent': RANK_UA, accept: 'application/json', 'accept-language': 'ko-KR,ko;q=0.9', referer: 'https://stock.naver.com/' },
+    });
+    const txt = await r.text();
+    if (!r.ok) throw new Error('naver ranking ' + r.status + ' ' + txt.slice(0, 80));
+    const j = JSON.parse(txt);
+    const items = Array.isArray(j.items) ? j.items : [];
+    if (!items.length) throw new Error('empty ranking');
+    return items;
+  } finally { clearTimeout(timer); }
+}
+
+/* 모바일 API 폴백 — 급등률만 (거래대금 순위를 주지 않는다) */
+async function naverUpFallback(marketType) {
+  const mkts = marketType ? [marketType] : ['KOSPI', 'KOSDAQ'];
+  const out = [];
+  for (const m of mkts) {
+    const j = await naverJSON('/api/stocks/up/' + m);
+    for (const s of (j && j.stocks) || []) {
+      out.push({
+        itemCode: s.itemCode, itemName: s.stockName, marketType: s.sosok === '1' ? 'KOSDAQ' : 'KOSPI',
+        stockEndType: s.stockEndType,
+        krx: {
+          currentPrice: String(s.closePriceRaw != null ? s.closePriceRaw : s.closePrice || '').replace(/,/g, ''),
+          changePrice: String(s.compareToPreviousClosePriceRaw != null ? s.compareToPreviousClosePriceRaw : s.compareToPreviousClosePrice || '').replace(/,/g, ''),
+          changeRate: s.fluctuationsRatio, tradingVolume: String(s.accumulatedTradingVolumeRaw || '').replace(/,/g, ''),
+          tradingValue: String(s.accumulatedTradingValueRaw || '').replace(/,/g, ''),
+        },
+      });
+    }
+  }
+  out.sort((a, b) => num(b.krx.changeRate) - num(a.krx.changeRate));
+  return out;
+}
+
+function rankShape(list, type, market) {
+  const rows = [];
+  const all = (list || []).map((it) => {
+    const q = it.krx || it.nxt || {};
+    const price = num(q.currentPrice);
+    if (!price) return null;
+    return {
+      code: String(it.itemCode || ''), name: String(it.itemName || ''),
+      market: String(it.marketType || ''), kind: String(it.stockEndType || ''),
+      price, change: num(q.changePrice), changePct: num(q.changeRate),
+      volume: num(q.tradingVolume), value: num(q.tradingValue),
+    };
+  }).filter(Boolean);
+  /* 급등·거래대금 순위는 보통주 위주가 자연스럽다 — 보통주가 10개 미만일 때만 ETF·ETN 을 섞는다 */
+  const stocks = all.filter((x) => !x.kind || x.kind === 'stock');
+  const src = stocks.length >= 10 ? stocks : all;
+  const seen = new Set();
+  for (const x of src) {
+    if (seen.has(x.code)) continue;
+    seen.add(x.code);
+    rows.push(Object.assign({ rank: rows.length + 1 }, x, {
+      priceText: comma(x.price), valueText: wonText(x.value), valueEok: Math.round(x.value / 1e8),
+    }));
+    if (rows.length >= 10) break;
+  }
+  return { type, market: market || 'all', rows };
+}
+
+/* ── /poll · 1일 1투표 + 한줄 의견 ────────────────────────────── */
+const POLL_Q = '내일 코스피, 오른다 vs 내린다';
+const POLL_COMMENT_MAX = 80;
+const POLL_NICK_MAX = 12;
+const POLL_COMMENTS_KEEP = 30;
+const POLL_IDS_MAX = 3000;
+const POLL_SPAM = [
+  /(https?:\/\/|www\.|[a-z0-9-]+\.(com|net|kr|io|co|me|ly|gl)\b)/i,
+  /(카톡|카카오톡|텔레그램|텔레방|디스코드|오픈채팅|리딩방|선물방|수익인증|대출|광고|홍보|상담|문의)/i,
+  /01[016789][^0-9]?\d{3,4}[^0-9]?\d{4}/,
+  /[<>]/,                                        // HTML 태그 자체를 막는다(저장형 XSS 원천 차단)
+  /j\s*a\s*v\s*a\s*s\s*c\s*r\s*i\s*p\s*t\s*:/i,
+  /(script|iframe|onerror|onload|alert\s*\(|document\.|window\.)/i,
+  /&(lt|gt|#60|#62|#x3c|#x3e);/i,
+];
+const memPoll = {};   // KV 가 없을 때의 최소 동작
+/* 짧은 시간 연타 도배 방지 — IP 기준 60초에 5회까지 (워커 인스턴스 메모리 기준) */
+const memPost = {};
+const POLL_POST_WINDOW = 60 * 1000;
+const POLL_POST_MAX = 5;
+function pollRateOk(ip) {
+  const key = hash32('ip:' + String(ip || 'anon'));
+  const now = Date.now();
+  const cur = memPost[key];
+  if (!cur || now - cur.t > POLL_POST_WINDOW) { memPost[key] = { n: 1, t: now }; return true; }
+  cur.n += 1;
+  return cur.n <= POLL_POST_MAX;
+}
+/* KV 쪽 카운터 — 요청이 여러 워커 인스턴스로 흩어져도 1분 5회 제한이 유지된다.
+   한도 초과 뒤에는 KV 쓰기를 멈춰 무료 쓰기 한도를 태우지 않는다. */
+async function pollRateOkKV(env, ip) {
+  if (!env.KIS_KV) return true;
+  const bucket = Math.floor(Date.now() / 60000);
+  const key = 'rl_' + hash32('ip:' + String(ip || 'anon')) + '_' + bucket;
+  let n = 0;
+  try { n = num(await env.KIS_KV.get(key)); } catch (_) {}
+  n += 1;
+  if (n <= POLL_POST_MAX + 3) { try { await env.KIS_KV.put(key, String(n), { expirationTtl: 180 }); } catch (_) {} }
+  return n <= POLL_POST_MAX;
+}
+const pollKeyOf = (d) => 'poll_' + d;
+function pollSanitize(v, max) {
+  return String(v == null ? '' : v)
+    .replace(/[\u0000-\u001f\u007f]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, max);
+}
+function pollSpammy(s) {
+  if (!s) return false;
+  for (const re of POLL_SPAM) if (re.test(s)) return true;
+  if (/(.)\1{6,}/.test(s)) return true;         // ㅋㅋㅋㅋㅋㅋㅋ 같은 도배
+  return false;
+}
+function pollShape(st, d, clientId) {
+  const up = num(st.up), down = num(st.down);
+  const total = up + down;
+  const idh = clientId ? hash32(clientId) : '';
+  return {
+    ok: true, date: d.slice(0, 4) + '-' + d.slice(4, 6) + '-' + d.slice(6, 8), ymd: d, question: POLL_Q,
+    up, down, total,
+    upPct: total ? Math.round((up / total) * 1000) / 10 : 0,
+    downPct: total ? Math.round((down / total) * 1000) / 10 : 0,
+    comments: (Array.isArray(st.comments) ? st.comments : []).slice(0, POLL_COMMENTS_KEEP),
+    myVote: idh && st.ids && st.ids[idh] ? st.ids[idh] : null,
+    ts: Date.now(),
+  };
+}
+async function pollLoad(env, d) {
+  let kv = null;
+  try { kv = env.KIS_KV ? await env.KIS_KV.get(pollKeyOf(d), 'json') : null; } catch (_) {}
+  /* KV 가 정본. KV 를 못 읽었을 때만 이 인스턴스 메모리로 버틴다
+     (메모리 값을 우선하면 KV 에서 지운 값이 되살아난다) */
+  const pick = kv || memPoll[d] || null;
+  const st = pick && typeof pick === 'object' ? pick : {};
+  return { v: 1, d, up: num(st.up), down: num(st.down), comments: Array.isArray(st.comments) ? st.comments : [], ids: st.ids && typeof st.ids === 'object' ? st.ids : {}, at: num(st.at) };
+}
+async function pollSave(env, st) {
+  st.at = Date.now();
+  st.total = st.up + st.down;
+  memPoll[st.d] = st;
+  if (env.KIS_KV) { try { await env.KIS_KV.put(pollKeyOf(st.d), JSON.stringify(st), { expirationTtl: 7 * 86400 }); } catch (_) {} }
+}
+
+/* ── /translate · 해외 뉴스 한글 번역 ─────────────────────────── */
+const TR_MAX_ITEMS = 15;
+const TR_MAX_CHARS = 3500;      // 요청 1회에 묶는 원문 길이 (URL 길이·구글 한도 보호)
+let trLastAt = 0;               // 구글 호출 간격 — 같은 IP 로 몰아치면 429 가 온다
+let trDownUntil = 0;            // 모두 429 면 잠시 구글을 건너뛰고 MyMemory 로 간다
+/* 구글 공개 번역 경로 — 호스트마다 한도가 따로 잡히는 경우가 있어 번갈아 쓴다.
+   (clients5 는 클라우드플레어 egress 에서 403/429 가 잦아 맨 뒤로 둔다) */
+const TR_VARIANTS = [
+  { name: 'gtx', kind: 'single', url: 'https://translate.googleapis.com/translate_a/single' },
+  { name: 'gtxwww', kind: 'single', url: 'https://translate.google.com/translate_a/single' },
+  { name: 'gtxkr', kind: 'single', url: 'https://translate.google.co.kr/translate_a/single' },
+  { name: 'clients5', kind: 'multi', url: 'https://clients5.google.com/translate_a/t' },
+];
+/* 영어 원문인지 — 이 판정으로 sl 을 'en' 으로 못 박아, 한국어로 오인해 원문이 그대로 돌아오는 일을 막는다 */
+function mostlyLatin(s) {
+  const lat = (String(s).match(/[A-Za-z]/g) || []).length;
+  const han = (String(s).match(/[\uac00-\ud7a3]/g) || []).length;
+  return lat > 20 && lat > han * 3;
+}
+function gtxText(j) {
+  const segs = Array.isArray(j) && Array.isArray(j[0]) ? j[0] : [];
+  let text = '';
+  for (const s of segs) if (s && s[0]) text += s[0];
+  return text;
+}
+async function trThrottle(gap) {
+  const now = Date.now();
+  const wait = Math.max(0, trLastAt + (gap || 450) - now);
+  trLastAt = now + wait;
+  if (wait) await new Promise((r) => setTimeout(r, wait));
+}
+async function trFetch(url, timeout) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), timeout || 9000);
+  try {
+    const r = await fetch(url, {
+      signal: ctl.signal,
+      headers: { 'user-agent': RANK_UA, accept: '*/*', 'accept-language': 'ko-KR,ko;q=0.9' },
+    });
+    const txt = await r.text();
+    if (!r.ok || !txt || txt.trim().startsWith('<')) throw new Error('http ' + r.status);
+    return JSON.parse(txt);
+  } finally { clearTimeout(timer); }
+}
+async function trTry(variant, items, tl) {
+  const q = items.join('\n');
+  await trThrottle();
+  if (variant.kind === 'multi') {
+    const qs = new URLSearchParams({ client: 'dict-chrome-ex', sl: 'auto', tl });
+    for (const s of items) qs.append('q', s);
+    const j = await trFetch(variant.url + '?' + qs.toString());
+    const rows = Array.isArray(j) ? j : [];
+    if (rows.length !== items.length) throw new Error('shape ' + rows.length);
+    const out = rows.map((x) => (Array.isArray(x) ? String(x[0] == null ? '' : x[0]) : String(x == null ? '' : x)));
+    if (!out.some(Boolean)) throw new Error('empty');
+    return out;
+  }
+  const j = await trFetch(variant.url + '?' +
+    new URLSearchParams({ client: 'gtx', sl: 'en', tl, dt: 't', q }).toString());
+  const text = gtxText(j);
+  if (!text) throw new Error('empty');
+  const parts = text.split('\n');
+  if (items.length > 1 && parts.length !== items.length) throw new Error('lines ' + parts.length);
+  return items.length === 1 ? [text] : parts;
+}
+/* Cloudflare Workers AI (m2m100) — 구글이 429 로 막힐 때 키 없이 쓰는 폴백. 품질은 구글보다 낮다. */
+async function trWorkersAI(env, items) {
+  if (!env || !env.AI) throw new Error('no ai');
+  const out = [];
+  for (const s of items) {
+    if (!s.trim()) { out.push(''); continue; }
+    const r = await env.AI.run('@cf/meta/m2m100-1.2b', { text: s.slice(0, 900), source_lang: 'en', target_lang: 'ko' });
+    const t = r && (r.translated_text || r.translations && r.translations[0] && r.translations[0].text);
+    if (!t) throw new Error('ai empty');
+    out.push(String(t));
+  }
+  return out;
+}
+/* MyMemory — 구글 경로가 전부 막혔을 때의 마지막 시도 (영어→한국어) */
+async function trMyMemory(items) {
+  const out = [];
+  for (const s of items) {
+    if (!s.trim()) { out.push(''); continue; }
+    await trThrottle(250);
+    const j = await trFetch('https://api.mymemory.translated.net/get?' +
+      new URLSearchParams({ q: s.slice(0, 480), langpair: 'en|ko' }).toString(), 8000);
+    const t = j && j.responseData && j.responseData.translatedText;
+    if (!t || /QUERY LENGTH LIMIT|INVALID|MYMEMORY WARNING|PLEASE SELECT/i.test(t) || (j && j.quotaFinished)) {
+      throw new Error('bad');
+    }
+    out.push(String(t));
+  }
+  return out;
+}
+/* 문단 배열 → 번역 배열.
+   영어 문단만 구글에 보내고(연속된 영어 문단은 한 번에), 이미 한국어인 문단은 그대로 둔다.
+   구글 공개 엔드포인트는 연속 호출에 429 를 주므로 요청 수를 최소로 유지한다. */
+async function translateTexts(texts, tl, env) {
+  const src = texts.map((t) => pollSanitize(t, 4000));
+  const out = new Array(src.length).fill('');
+  const errs = [];
+  const chunks = [];
+  let cur = [], len = 0;
+  for (let i = 0; i < src.length; i++) {
+    if (!src[i]) continue;
+    const add = src[i].length + 1;
+    if (cur.length && len + add > TR_MAX_CHARS) { chunks.push(cur); cur = []; len = 0; }
+    cur.push(i); len += add;
+  }
+  if (cur.length) chunks.push(cur);
+  let usedSrc = '';
+  for (const idxs of chunks) {
+    /* 문단을 '영어 / 비영어' 덩어리로 묶는다 */
+    const groups = [];
+    let g = null, gLatin = null;
+    for (const i of idxs) {
+      const isLat = mostlyLatin(src[i]);
+      if (!g || isLat !== gLatin) { g = []; gLatin = isLat; groups.push({ latin: isLat, idxs: g }); }
+      g.push(i);
+    }
+    for (const grp of groups) {
+      if (!grp.latin) { for (const i of grp.idxs) out[i] = src[i].trim(); continue; }
+      const items = grp.idxs.map((i) => src[i]);
+      let got = null;
+      /* 구글 호스트들은 같은 쿼터를 함께 쓰므로, 429 면 다른 호스트를 두드리지 않고 3초 뒤 같은 곳에 한 번 더.
+         그래도 안 되면 클라이언트 쪽(clients5)을 한 번만 시도한다 — 요청을 아껴 쿼터를 태우지 않는다. */
+      const gtxV = TR_VARIANTS[0];
+      const multiV = TR_VARIANTS[TR_VARIANTS.length - 1];
+      if (Date.now() >= trDownUntil) {
+        for (let a = 0; a < 2 && !got; a++) {
+          if (a) await new Promise((r) => setTimeout(r, 3000));
+          try { got = { arr: await trTry(gtxV, items, tl), mode: gtxV.name }; break; } catch (e) {
+            const m = String((e && e.message) || e);
+            errs.push(gtxV.name + ':' + m.slice(0, 30));
+            if (!/429/.test(m)) break;                       // 429 가 아니면 다른 경로로
+          }
+        }
+        if (!got && !/429/.test(errs[errs.length - 1] || '')) {
+          try { got = { arr: await trTry(multiV, items, tl), mode: multiV.name }; } catch (e) {
+            errs.push(multiV.name + ':' + String((e && e.message) || e).slice(0, 30));
+          }
+        }
+        if (!got && errs.length && /429/.test(errs[errs.length - 1] || '')) trDownUntil = Date.now() + 20 * 1000;
+      } else {
+        try { got = { arr: await trTry(multiV, items, tl), mode: multiV.name }; } catch (e) {
+          errs.push(multiV.name + ':' + String((e && e.message) || e).slice(0, 30));
+        }
+      }
+      if (!got) {
+        try { got = { arr: await trWorkersAI(env, items), mode: 'cf-ai' }; }
+        catch (e) { errs.push('cf-ai:' + String((e && e.message) || e).slice(0, 30)); }
+      }
+      if (!got) {
+        try { got = { arr: await trMyMemory(items), mode: 'mymemory' }; }
+        catch (e) { errs.push('mymemory:' + String((e && e.message) || e).slice(0, 30)); }
+      }
+      if (got) {
+        usedSrc = got.mode;
+        for (let k = 0; k < grp.idxs.length; k++) out[grp.idxs[k]] = String(got.arr[k] == null ? '' : got.arr[k]).trim();
+      }
+    }
+  }
+  return { translated: out, src: usedSrc, inputs: src, errs: Array.from(new Set(errs)).slice(0, 3) };
+}
+
 /* ── 고속 프록시 화이트리스트 ── */
 const ALLOW = new Set([
   'm.stock.naver.com', 'api.stock.naver.com', 'polling.finance.naver.com',
@@ -1197,10 +1723,26 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const p = url.pathname;
-    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
+
+    /* ── 오리진 잠금 ──
+       Origin 헤더가 있는데 우리 사이트가 아니면 브라우저 요청이므로 즉시 403.
+       (헤더가 없으면 curl·서버·워커 자체 호출 → 브라우저 차단과 무관하므로 통과)
+       /health 는 상태 확인용이라 예외. */
+    const origin = request.headers.get('Origin') || '';
+    const isHealth = p === '/' || p === '/health';
+    if (origin) {
+      if (!originAllowed(origin)) {
+        if (!isHealth) return jbody({ ok: false, error: 'origin not allowed', origin: origin.slice(0, 80) }, 403);
+      } else {
+        ACAO = origin;
+      }
+    }
+    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders() });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.5.0', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.6.0', site: '4.8.0', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+          kv: !!env.KIS_KV, ai: !!env.AI,
+          feats: ['hangang', 'trend/futures', 'ranking/kr', 'poll', 'translate'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
           keyHint: String(env.KIS_APP_KEY || '').slice(-2), night: nightNow(), t: new Date().toISOString() });
       }
@@ -1408,6 +1950,7 @@ export default {
       if (p === '/news/article') {
         const target = url.searchParams.get('url') || '';
         if (!target) return jbody({ ok: false, error: 'url required' }, 400);
+        if (!safeFetchUrl(target)) return jbody({ ok: false, error: 'bad url' }, 400);
         const key = 'art_v2_' + target;
         const d = await cachedJSON(key, 15 * 60 * 1000, () => newsArticle(target));
         return jbody(d, 200, { 'cache-control': 'public, max-age=60' });
@@ -1419,7 +1962,7 @@ export default {
         const ck = new Request('https://news-img.internal/' + encodeURIComponent(tu.toString()));
         const cache = caches.default;
         const hit = await cache.match(ck);
-        if (hit) return new Response(hit.body, { status: 200, headers: { ...CORS, 'content-type': hit.headers.get('content-type') || 'image/jpeg', 'cache-control': 'public, max-age=86400', 'x-img': 'hit' } });
+        if (hit) return new Response(hit.body, { status: 200, headers: { ...corsHeaders(), 'content-type': hit.headers.get('content-type') || 'image/jpeg', 'cache-control': 'public, max-age=86400', 'x-img': 'hit' } });
         const ctl = new AbortController();
         const timer = setTimeout(() => ctl.abort(), 12000);
         let r;
@@ -1436,7 +1979,7 @@ export default {
         if (!r.ok || !/^image\//.test(ctype)) return jbody({ ok: false, error: 'not image', status: r.status, ctype }, 502);
         const buf = await r.arrayBuffer();
         if (buf.byteLength > 6 * 1024 * 1024) return jbody({ ok: false, error: 'too large' }, 413);
-        const res = new Response(buf, { status: 200, headers: { ...CORS, 'content-type': ctype, 'cache-control': 'public, max-age=86400' } });
+        const res = new Response(buf, { status: 200, headers: { ...corsHeaders(), 'content-type': ctype, 'cache-control': 'public, max-age=86400' } });
         ctx.waitUntil(cache.put(ck, res.clone()));
         return res;
       }
@@ -1513,6 +2056,163 @@ export default {
         return jbody(out);
       }
 
+      /* ── v1.6.0 · 한강 기온 (api.ivl.is · 5분 캐시) ── */
+      if (p === '/hangang') {
+        const d = await cachedJSON('hangang_v1', 5 * 60 * 1000, () => hangangTemp());
+        return jbody(d, 200, { 'cache-control': 'public, max-age=' + (d && d.ok ? 60 : 20) });
+      }
+
+      /* ── v1.6.0 · 선물 매매동향 + KV 일별 60거래일 누적 ── */
+      if (p === '/trend/futures') {
+        const d = await futuresTrend(env);
+        return jbody(d, 200, { 'cache-control': 'public, max-age=' + (d.ok ? 30 : 10) });
+      }
+
+      /* ── v1.6.0 · 국내 실시간 랭킹 : /ranking/kr?type=up|value&market=all|kospi|kosdaq ── */
+      if (p === '/ranking/kr') {
+        const type = (url.searchParams.get('type') || 'up').toLowerCase() === 'value' ? 'value' : 'up';
+        const mkey = (url.searchParams.get('market') || 'all').toLowerCase();
+        const market = RANK_MKT[mkey] != null ? RANK_MKT[mkey] : '';
+        const d = await cachedJSON('rank_kr_' + type + '_' + (mkey || 'all'), 20000, async () => {
+          let list = null;
+          let err = '';
+          try { list = await naverRanking(RANK_TYPES[type], market); } catch (e) { err = String((e && e.message) || e); }
+          if (!list && type === 'up') {
+            try { list = await naverUpFallback(market); } catch (e2) { err += ' | ' + String((e2 && e2.message) || e2); }
+          }
+          const shaped = rankShape(list, type, mkey);
+          return Object.assign({
+            ok: shaped.rows.length > 0, src: list ? 'naver' : 'none', ts: Date.now(),
+            phase: marketPhase(), today: kstParts().ymd, unit: '원',
+          }, shaped, { note: err ? String(err).slice(0, 120) : '' });
+        });
+        return jbody(d, 200, { 'cache-control': 'public, max-age=' + (d && d.ok ? 15 : 5) });
+      }
+
+      /* ── v1.6.0 · 1일 1투표 + 한줄 의견 (GET 조회 / POST 투표) ── */
+      if (p === '/poll') {
+        const today = kstParts().ymd;
+        const qcid = String(url.searchParams.get('clientId') || '').slice(0, 64);
+        if (request.method === 'POST') {
+          const ip = request.headers.get('cf-connecting-ip') || request.headers.get('x-forwarded-for') || '';
+          if (!pollRateOk(ip) || !(await pollRateOkKV(env, ip))) {
+            return jbody({ ok: false, error: 'too many requests', message: '너무 빠르게 여러 번 보냈어요. 잠시 뒤 다시 시도해 주세요.' }, 429);
+          }
+          const clen = parseInt(request.headers.get('content-length') || '0', 10) || 0;
+          if (clen > 4096) return jbody({ ok: false, error: 'payload too large' }, 413);
+          let body = null;
+          try {
+            const raw = await request.text();
+            if (raw.length > 4096) return jbody({ ok: false, error: 'payload too large' }, 413);
+            body = raw ? JSON.parse(raw) : {};
+          } catch (_) { body = null; }
+          if (!body || typeof body !== 'object') return jbody({ ok: false, error: 'invalid json' }, 400);
+          const choice = String(body.choice || '').toLowerCase();
+          if (choice !== 'up' && choice !== 'down') return jbody({ ok: false, error: "choice must be 'up' or 'down'" }, 400);
+          /* clientId 가 없으면 IP 로 신원을 잡아 1일 1투표를 지킨다 */
+          const cid = String(body.clientId || qcid || (ip ? 'ip:' + ip : '')).slice(0, 64);
+          const st = await pollLoad(env, today);
+          const idh = cid ? hash32(cid) : '';
+          const nick = pollSanitize(body.nick, POLL_NICK_MAX) || '익명';
+          if (idh && st.ids[idh]) {
+            /* v4.8.0 — 이미 투표한 사용자라도 '한줄 의견'은 받는다.
+               집계(up/down)는 절대 늘리지 않고, 그때 고른 choice 로 의견만 남긴다.
+               스팸·링크·태그 검사(닉네임 포함)와 IP 레이트 리미트는 투표와 똑같이 적용된다. */
+            if (pollSpammy(nick)) return jbody({ ok: false, error: '닉네임에 링크나 광고 문구는 쓸 수 없어요.' }, 400);
+            let c2 = pollSanitize(body.comment, POLL_COMMENT_MAX);
+            if (!c2) {
+              return jbody(Object.assign(pollShape(st, today, cid), {
+                saved: false, duplicate: true, message: '이미 투표했어요. 대신 한줄 의견은 남길 수 있어요.',
+              }));
+            }
+            let cBlocked = false;
+            if (pollSpammy(c2)) { c2 = ''; cBlocked = true; }
+            let cSaved = false;
+            if (c2) {
+              /* 같은 사람이 같은 문구를 다시 보내면(재시도·대기줄) 한 번만 남긴다 */
+              const dup = (st.comments || []).some((c) => c && c.comment === c2 && c.nick === nick);
+              if (!dup) {
+                const now2 = kstParts().date;
+                st.comments.unshift({
+                  nick, choice: st.ids[idh], comment: c2,
+                  at: pad2(now2.getUTCHours()) + ':' + pad2(now2.getUTCMinutes()), ts: Date.now(),
+                });
+                st.comments = st.comments.slice(0, POLL_COMMENTS_KEEP);
+                await pollSave(env, st);
+              }
+              cSaved = true;
+            }
+            return jbody(Object.assign(pollShape(st, today, cid), {
+              saved: cSaved, duplicate: true, commentOnly: true, commentSaved: cSaved, commentBlocked: cBlocked,
+              message: cBlocked
+                ? '링크·광고 문구가 있어 의견은 저장하지 않았어요. (투표는 그대로 유지)'
+                : '의견을 남겼어요. (투표 집계는 그대로)',
+            }));
+          }
+          if (pollSpammy(nick)) return jbody({ ok: false, error: '닉네임에 링크나 광고 문구는 쓸 수 없어요.' }, 400);
+          let comment = pollSanitize(body.comment, POLL_COMMENT_MAX);
+          let commentBlocked = false;
+          if (comment && pollSpammy(comment)) { comment = ''; commentBlocked = true; }
+          if (choice === 'up') st.up += 1; else st.down += 1;
+          if (idh) {
+            st.ids[idh] = choice;
+            const keys = Object.keys(st.ids);
+            if (keys.length > POLL_IDS_MAX) for (const k of keys.slice(0, keys.length - POLL_IDS_MAX)) delete st.ids[k];
+          }
+          if (comment) {
+            const now = kstParts().date;
+            st.comments.unshift({
+              nick, choice, comment,
+              at: pad2(now.getUTCHours()) + ':' + pad2(now.getUTCMinutes()), ts: Date.now(),
+            });
+            st.comments = st.comments.slice(0, POLL_COMMENTS_KEEP);
+          }
+          await pollSave(env, st);
+          return jbody(Object.assign(pollShape(st, today, cid), { saved: true, commentBlocked }));
+        }
+        const st = await pollLoad(env, today);
+        return jbody(pollShape(st, today, qcid), 200, { 'cache-control': 'no-store' });
+      }
+
+      /* ── v1.6.0 · 해외 뉴스 한글 번역 (GET ?text= / POST {texts:[]} · 1시간 캐시) ── */
+      if (p === '/translate') {
+        const target = (url.searchParams.get('target') || 'ko').toLowerCase() === 'ko' ? 'ko' : 'ko';
+        let texts = [];
+        if (request.method === 'POST') {
+          let body = null;
+          try { const raw = await request.text(); body = raw ? JSON.parse(raw) : {}; } catch (_) { body = null; }
+          if (!body || typeof body !== 'object') return jbody({ ok: false, error: 'invalid json' }, 400);
+          if (Array.isArray(body.texts)) texts = body.texts.map((x) => String(x == null ? '' : x));
+          else if (typeof body.text === 'string') texts = body.text.split('\n');
+        } else {
+          texts = url.searchParams.getAll('text');
+          if (!texts.length) { const q = url.searchParams.get('q'); if (q) texts = q.split('\n'); }
+        }
+        texts = texts.map((t) => String(t == null ? '' : t).slice(0, 4000));
+        if (texts.length > TR_MAX_ITEMS) texts = texts.slice(0, TR_MAX_ITEMS);
+        if (!texts.length || !texts.some((t) => t.trim())) return jbody({ ok: false, error: 'texts required' }, 400);
+        const key = 'tr3_' + target + '_' + texts.length + '_' + hash32(texts.join('\u0001'));
+        const d = await cachedJSONOk(key, 3600 * 1000, async () => {
+          try {
+            const r = await translateTexts(texts, target, env);
+            /* 영어 문단이 비어 있으면 부분 실패 — 앱이 '번역 실패' 를 알아챌 수 있게 ok 를 내린다 */
+            const missing = r.inputs.filter((t, i) => t && mostlyLatin(t) && !r.translated[i]).length;
+            const done = r.inputs.filter((t, i) => t && r.translated[i]).length;
+            return {
+              ok: missing === 0 && done > 0, partial: missing > 0 && done > 0,
+              target, src: r.src, texts: r.inputs, translated: r.translated, missing,
+              note: missing ? (r.errs || []).join(' | ') : '', ts: Date.now(),
+            };
+          } catch (e) {
+            return {
+              ok: false, target, src: '', texts, translated: texts.map(() => ''),
+              error: String((e && e.message) || e).slice(0, 140), message: '번역을 지금은 할 수 없어요.', ts: Date.now(),
+            };
+          }
+        });
+        return jbody(d, 200, { 'cache-control': 'public, max-age=' + (d && d.ok ? 3600 : 10) });
+      }
+
       /* 고속 프록시 : /proxy?url=...&ct=20 */
       if (p === '/proxy') {
         const target = url.searchParams.get('url');
@@ -1520,11 +2220,12 @@ export default {
         let tu;
         try { tu = new URL(target); } catch (_) { return jbody({ ok: false, error: 'bad url' }, 400); }
         if (!ALLOW.has(tu.hostname) || !/^https?:$/.test(tu.protocol)) return jbody({ ok: false, error: 'host not allowed', host: tu.hostname }, 403);
+        if (privateHost(tu.hostname)) return jbody({ ok: false, error: 'private host blocked', host: tu.hostname }, 403);
         const ct = Math.min(300, Math.max(0, parseInt(url.searchParams.get('ct') || '20', 10) || 20));
         const ck = new Request('https://proxy-cache.internal/' + encodeURIComponent(tu.toString()));
         const cache = caches.default;
         const hit = ct > 0 ? await cache.match(ck) : null;
-        if (hit) return new Response(hit.body, { status: 200, headers: { ...CORS, 'content-type': hit.headers.get('content-type') || 'application/json; charset=utf-8', 'x-proxy': 'hit', 'cache-control': 'public, max-age=' + ct } });
+        if (hit) return new Response(hit.body, { status: 200, headers: { ...corsHeaders(), 'content-type': hit.headers.get('content-type') || 'application/json; charset=utf-8', 'x-proxy': 'hit', 'cache-control': 'public, max-age=' + ct } });
         const ctl = new AbortController();
         const timer = setTimeout(() => ctl.abort(), 12000);
         let r;
@@ -1546,7 +2247,7 @@ export default {
           const cc = new Response(buf, { status: 200, headers: { 'content-type': ctype, 'cache-control': 'max-age=' + ct } });
           ctx.waitUntil(cache.put(ck, cc));
         }
-        return new Response(buf, { status: r.status, headers: { ...CORS, 'content-type': ctype, 'x-proxy': 'miss', 'cache-control': 'public, max-age=' + ct } });
+        return new Response(buf, { status: r.status, headers: { ...corsHeaders(), 'content-type': ctype, 'x-proxy': 'miss', 'cache-control': 'public, max-age=' + ct } });
       }
 
       return jbody({ ok: false, error: 'not found', path: p }, 404);

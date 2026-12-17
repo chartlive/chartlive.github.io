@@ -1,13 +1,16 @@
 /* 마켓라이브 서비스워커 — 앱 셸 오프라인 캐시
  * 정책: 같은 출처 GET은 네트워크 우선(항상 최신 앱), 실패 시 캐시.
  *       아이콘·매니페스트 등 정적 자원은 캐시 우선.
+ * v4.8.0: v480_widgets.js/css 를 셸에 포함, 알림 클릭(notificationclick) 시 앱 포커스.
  */
-const VERSION = 'ml-v4.7.2';
+const VERSION = 'ml-v4.8.0';
 const SHELL = [
   './',
   './index.html',
   './styles.css',
   './app.js',
+  './v480_widgets.js',
+  './v480_widgets.css',
   './data/calendar.json',
   './i18n.js',
   './i18n-data.js',
@@ -58,4 +61,28 @@ self.addEventListener('fetch', (e) => {
       })
       .catch(() => caches.match(req).then((hit) => hit || caches.match('./index.html')))
   );
+});
+
+/* v4.8.0 · 알림(사이드카·거시 속보·목표가·경제지표·장마감)을 누르면 앱으로 돌아온다.
+   앱이 이미 열려 있으면 그 창을 포커스하고, 없으면 새로 연다. */
+self.addEventListener('notificationclick', (e) => {
+  const n = e.notification || {};
+  const data = (n.data && typeof n.data === 'object') ? n.data : {};
+  try { n.close(); } catch (_) {}
+  const target = data.url || './?nav=home';
+  e.waitUntil((async () => {
+    const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const c of all) {
+      try {
+        if ('focus' in c) {
+          await c.focus();
+          if (c.navigate && new URL(c.url).search !== new URL(target, self.location.origin).search) {
+            try { await c.navigate(target); } catch (_) {}
+          }
+          return;
+        }
+      } catch (_) {}
+    }
+    if (self.clients.openWindow) await self.clients.openWindow(target);
+  })());
 });
