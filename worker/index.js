@@ -1,7 +1,8 @@
 /* ═══════════════════════════════════════════════════════════════
-   chartlive-proxy  ·  Cloudflare Worker (ES module)  v1.2.0
+   chartlive-proxy  ·  Cloudflare Worker (ES module)  v1.4.0
    ─ 한투 KIS OpenAPI 중계 : 국내선물 시세·차트 (/kis/*)
    ─ 고속 시세/차트 프록시 : 화이트리스트 서버사이드 fetch (/proxy)
+   ─ 실시간 경제 캘린더 : 인베스팅닷컴 __NEXT_DATA__ (/investing/calendar)
    ─ KIS 토큰 캐시 : 메모리 + Cache API (12h, 1분 1회 발급 제한 회피)
    시크릿은 Cloudflare Worker Secrets(KIS_APP_KEY·KIS_APP_SECRET)에서만 읽는다.
    ═══════════════════════════════════════════════════════════════ */
@@ -521,13 +522,122 @@ async function coinTickers(ex) {
   }
 }
 
+/* ═══════════════════════════════════════════════════════════════
+   인베스팅닷컴 실시간 경제 캘린더 — /investing/calendar
+   kr.investing.com/economic-calendar 의 __NEXT_DATA__ →
+   props.pageProps.state.economicCalendarStore.calendarEventsByDate 에
+   그날 모든 지표가 이전·예상·**실제(actual)**·actualColor 까지 들어 있다.
+   발표 시각에 맞춰 actual 이 채워지므로 앱은 30초마다 이 값을 다시 읽는다.
+   ─ 시각(time)은 UTC ISO → KST(한국시간) 날짜·HH:MM 으로 바꿔 준다.
+   ─ 30초 캐시(메모리 + Cache API). 실패하면 직전 성공값(10분) 유지.
+   ═══════════════════════════════════════════════════════════════ */
+const INV_CAL_URL = 'https://kr.investing.com/economic-calendar';
+const INV_CAL_TTL = 30000;
+const INV_IMP = { '1': 'Low', '2': 'Medium', '3': 'High' };
+let invCalMem = null;      // isolate 메모리 캐시 30초
+let invCalLast = null;     // 마지막 성공값
+
+function invKst(iso) {
+  const t = Date.parse(iso);
+  if (!isFinite(t)) return null;
+  const d = new Date(t + 9 * 3600 * 1000);   // UTC getter 로 KST 벽시계를 읽는다
+  return {
+    ts: t,
+    date: d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate()),
+    time: pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes()),
+  };
+}
+
+function invCalShape(e) {
+  const k = invKst(e && e.time);
+  if (!k) return null;
+  const imp = INV_IMP[String(e.importance || '')] || 'Low';
+  const s = (v) => (v == null ? '' : String(v).trim());
+  return {
+    date: k.date, time: k.time, ts: k.ts,
+    currency: s(e.currency).toUpperCase(), country: s(e.country),
+    importance: imp, imp: imp === 'High' ? 3 : imp === 'Medium' ? 2 : 1,
+    event: s(e.event), eventLong: s(e.eventLong), period: s(e.period),
+    previous: s(e.previous), forecast: s(e.forecast), actual: s(e.actual),
+    actualColor: s(e.actualColor), revisedFrom: s(e.revisedFrom), unit: s(e.unit),
+    speech: !!e.isSpeech, path: s(e.path),
+  };
+}
+
+async function investingCalendar() {
+  const now = Date.now();
+  if (invCalMem && now - invCalMem.t < INV_CAL_TTL) return invCalMem.d;
+  const ck = new Request('https://investing-cache.internal/calendar-v1');
+  const cache = caches.default;
+  try {
+    const hit = await cache.match(ck);
+    if (hit) {
+      const d = await hit.json();
+      if (d && d.ok && now - num(d.ts) < INV_CAL_TTL) { invCalMem = { t: now, d }; return d; }
+    }
+  } catch (_) {}
+  let html = '';
+  let status = 0;
+  try {
+    const r = await fetch(INV_CAL_URL, {
+      headers: {
+        'user-agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',
+        accept: 'text/html,application/xhtml+xml',
+        'accept-language': 'ko-KR,ko;q=0.9,en;q=0.8',
+      },
+    });
+    status = r.status;
+    if (r.ok) html = await r.text();
+  } catch (_) { status = 0; }
+
+  let events = [];
+  if (html) {
+    const m = html.match(/<script id="__NEXT_DATA__" type="application\/json">([\s\S]*?)<\/script>/);
+    if (m) {
+      try {
+        const j = JSON.parse(m[1]);
+        const byDate = j && j.props && j.props.pageProps && j.props.pageProps.state
+          && j.props.pageProps.state.economicCalendarStore
+          && j.props.pageProps.state.economicCalendarStore.calendarEventsByDate;
+        if (byDate && typeof byDate === 'object') {
+          for (const k of Object.keys(byDate)) {
+            for (const e of (Array.isArray(byDate[k]) ? byDate[k] : [])) {
+              const x = invCalShape(e);
+              if (x && x.event) events.push(x);
+            }
+          }
+        }
+      } catch (_) {}
+    }
+  }
+
+  if (events.length) {
+    events.sort((a, b) => a.ts - b.ts || b.imp - a.imp);
+    const d = {
+      ok: true, src: 'investing', url: INV_CAL_URL, ts: now, status,
+      updated: new Date(now).toISOString(), count: events.length,
+      fired: events.filter((e) => e.actual).length, events,
+    };
+    invCalLast = d;
+    invCalMem = { t: now, d };
+    try {
+      await cache.put(ck, new Response(JSON.stringify(d), {
+        headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'max-age=30' },
+      }));
+    } catch (_) {}
+    return d;
+  }
+  if (invCalLast && now - invCalLast.ts < 10 * 60 * 1000) return Object.assign({}, invCalLast, { stale: true, status });
+  return { ok: false, src: 'investing', status, ts: now, error: html ? 'parse fail' : 'fetch fail', events: [] };
+}
+
 /* ── 고속 프록시 화이트리스트 ── */
 const ALLOW = new Set([
   'm.stock.naver.com', 'api.stock.naver.com', 'polling.finance.naver.com',
   'ac.stock.naver.com',
   'query1.finance.yahoo.com', 'query2.finance.yahoo.com',
   'quote.cnbc.com', 'webapi.cnbc.com', 'ts-api.cnbc.com', 'news.google.com',
-  'api.upbit.com', 'api.bithumb.com',
+  'api.upbit.com', 'api.bithumb.com', 'kr.investing.com',
 ]);
 
 export default {
@@ -537,7 +647,7 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.3.1', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.4.0', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
           keyHint: String(env.KIS_APP_KEY || '').slice(-2), night: nightNow(), t: new Date().toISOString() });
       }
@@ -708,6 +818,12 @@ export default {
       if (p === '/investing/futures') {
         const d = await investingFutures();
         return jbody(d, 200, { 'cache-control': 'public, max-age=' + (d.ok ? 6 : 2) });
+      }
+
+      /* 인베스팅닷컴 실시간 경제 캘린더 : /investing/calendar (30초 캐시) */
+      if (p === '/investing/calendar') {
+        const d = await investingCalendar();
+        return jbody(d, 200, { 'cache-control': 'public, max-age=' + (d.ok ? 30 : 5) });
       }
 
       /* 업비트·빗썸 전체 코인 : /coin/tickers?ex=upbit|bithumb */

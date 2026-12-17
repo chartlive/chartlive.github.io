@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════
-   마켓라이브 다국어 사전 v4.5.1
+   마켓라이브 다국어 사전 v4.7.0
    ui   : [한국어 원문, English, 中文, 日本語]
    calTitles : [ForexFactory 영문, 한국어, 中文, 日本語] — 증시 캘린더 지표 이름
    pats : [정규식, En, 中, 日]  — 숫자·시각이 섞인 문장
@@ -613,6 +613,42 @@ window.ML_I18N_DATA = {
     ['업비트·빗썸', 'Upbit·Bithumb', 'Upbit·Bithumb', 'Upbit・Bithumb'],
     ['업비트·빗썸 원화마켓 전체 코인을 거래대금 순으로 보여줘요.', 'Every KRW-market coin on Upbit and Bithumb, sorted by 24h trade value.', '按成交额排序显示Upbit与Bithumb的全部韩元市场币种。', 'Upbit・Bithumbのウォン市場の全銘柄を売買代金順に表示します。'],
     ['이 코인의 차트는 해당 거래소 원본 캔들로 그려요.', 'The chart uses the candles of the exchange this coin trades on.', '该币种的图表使用其所在交易所的原始K线。', 'この銘柄のチャートは取引所のオリジナル足で描画します。'],
+    /* ── v4.7.0 · 🏠 홈 · 화면별 캡처 ── */
+    ['홈', 'Home', '首页', 'ホーム'],
+    ['글로벌 마켓', 'Global markets', '全球市场', 'グローバル市場'],
+    ['내 관심종목', 'My watchlist', '我的自选', 'マイウォッチ'],
+    ['더보기 ›', 'More ›', '更多 ›', 'もっと ›'],
+    ['전체 ›', 'All ›', '全部 ›', 'すべて ›'],
+    ['캘린더 ›', 'Calendar ›', '日历 ›', 'カレンダー ›'],
+    ['오늘 주요 일정', "Today's key events", '今日重要日程', '今日の主な予定'],
+    ['실시간 속보', 'Live breaking news', '实时快讯', '速報'],
+    ['오늘의 글로벌 증시 요약', 'Global markets today', '今日全球股市摘要', '本日の世界市場まとめ'],
+    ['오늘의 글로벌 증시', 'Global markets today', '今日全球股市', '本日の世界市場'],
+    ['주요 경제지표 일정', 'Key economic calendar', '主要经济指标日程', '主要経済指標カレンダー'],
+    ['실시간 뉴스 브리핑', 'Live news briefing', '实时新闻简报', 'リアルタイムニュース'],
+    ['인베스팅 실시간', 'Investing live', '英为财情实时', 'Investing ライブ'],
+    ['경제 일정 인베스팅 실시간', 'Economic calendar · Investing live', '经济日程 · 实时', '経済指標 · リアルタイム'],
+    ['경제 일정 2분마다 갱신', 'Economic calendar · every 2 min', '经济日程 · 每2分钟', '経済指標 · 2分ごと'],
+    ['참고용 시세예요. 투자 판단의 책임은 본인에게 있습니다.', 'For reference only. Investment decisions are your own.', '仅供参考，投资判断由本人负责。', '参考情報です。投資判断はご自身で。'],
+    ['아직 담은 종목이 없어요.', 'No symbols saved yet.', '还没有自选标的。', 'まだ登録した銘柄がありません。'],
+    ['검색에서 ⭐를 눌러 담아보세요.', 'Tap ⭐ in Search to add one.', '在搜索中点击 ⭐ 添加。', '検索で ⭐ を押して追加してください。'],
+    ['현재가', 'Price', '现价', '現在値'],
+    ['등락', 'Change', '涨跌', '騰落'],
+    ['필터', 'Filter', '筛选', 'フィルター'],
+    ['통화', 'Ccy', '货币', '通貨'],
+    ['시각', 'Time', '时间', '時刻'],
+    ['지표', 'Event', '指标', '指標'],
+    ['뉴스 기준', 'News as of', '新闻基准', 'ニュース基準'],
+    ['자동 수집', 'auto-collected', '自动采集', '自動収集'],
+    ['자동 갱신', 'auto refresh', '自动刷新', '自動更新'],
+    ['수동 갱신', 'manual', '手动刷新', '手動更新'],
+    ['시세 기준', 'Quotes as of', '行情基准', '相場基準'],
+    ['선택 삭제', 'Delete selected', '删除所选', '選択を削除'],
+    ['선택한 그림을 지웠어요', 'Selected drawing deleted', '已删除所选图形', '選択した図形を削除しました'],
+    ['지울 그림을 먼저 선택해 주세요', 'Select a drawing first', '请先选择图形', '先に図形を選択してください'],
+    ['차트에서 끌어서 놓으면 그 자리에 그려져요', 'Drag on the chart and release to draw', '在图表上拖动后松手即可绘制', 'チャート上でドラッグして離すと描画されます'],
+    ['차트에서 끌어서 그리거나, 두 번 탭해 두 점을 찍으세요', 'Drag on the chart, or tap twice to set two points', '可拖动绘制，也可点两次确定两点', 'ドラッグするか2回タップで2点を指定'],
+    ['위아래로 조금 더 벌려 주세요', 'Spread the two points a bit more', '请把两点上下拉开一些', '上下にもう少し広げてください'],
     /* ── v4.5.5 · AI 리포트 밸류에이션 업그레이드 ── */
     ['동일업종', 'Peers', '同业', '同業'],
     ['업종 평균 PER', 'Peer avg PER', '同业平均PER', '同業平均PER'],
