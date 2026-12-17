@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.2.3';
+const VERSION = 'v4.2.4';
 
 /* ── 카테고리 ─────────────────────────────────────────── */
 const CATS = [
@@ -4155,21 +4155,43 @@ function renderTools() {
   renderPortfolio();
 }
 
-/* ── 실시간 경제 뉴스 피드 (v4.2) ──────────────────────
-   공개 RSS를 브라우저에서 직접 불러온다: CNBC RSS(CORS 허용) + rss2json 경유 연합뉴스·Cointelegraph.
+/* ── 실시간 경제 뉴스 피드 (v4.2.4) ─────────────────────
+   언론사 공개 RSS·REST를 브라우저에서 '직접' 받는다(프록시·rss2json 캐시 없음 → 지연 없음).
+   · ⚡속보: 뉴시스 속보 RSS(수 분 내) + CNBC Top News(해외 속보)
+   · 🇰🇷국내: 뉴시스 경제·산업 RSS
+   · 🌎해외: CNBC Economy·World·Asia RSS + MarketWatch Top Stories
+   · 🪙코인: 블록미디어(워드프레스 REST)·AMBCrypto(REST)·Bitcoin.com News RSS
    실제 응답만 표시하고 가짜·하드코딩 기사는 두지 않는다. */
-const NEWS_KEY = 'ml.news.1';
+const NEWS_KEY = 'ml.news.2';
+const NEWS_TTL = 45000;                 // 탭 전환 쿨타임 45초
+const NEWS_AUTO = 60000;                // 뉴스 탭을 보는 동안 자동 갱신 60초
+const NEWS_FRESH = 30 * 60000;          // NEW 강조 기준 30분
+const NEWS_BRK_SPAN = 3 * 3600000;      // 속보 탭에 남기는 구간 3시간
 const NEWS = {
-  items: [], at: 0, busy: false, filter: 'all', lastOk: 0, lastTotal: 0, failed: [],
-  cats: [ { id:'all', label:'전체' }, { id:'kr', label:'국내' }, { id:'global', label:'해외' }, { id:'coin', label:'코인' } ],
+  items: [], at: 0, busy: false, filter: 'all', lastOk: 0, lastTotal: 0, failed: [], rev: 0,
+  cats: [
+    { id: 'all', label: '전체' },
+    { id: 'brk', label: '⚡ 속보' },
+    { id: 'kr', label: '🇰🇷 국내' },
+    { id: 'global', label: '🌎 해외' },
+    { id: 'coin', label: '🪙 코인' },
+  ],
+  prio: { kr: 1, global: 2, coin: 3, brk: 4 },   // 같은 기사가 여러 피드에 있으면 내용 분류(국내·해외·코인)를 남긴다
   sources: [
-    { id:'yna-mkt', cat:'kr', name:'연합뉴스', tag:'국내 증시', kind:'rss2json', url:'https://www.yna.co.kr/rss/market.xml' },
-    { id:'yna-eco', cat:'kr', name:'연합뉴스', tag:'국내 경제', kind:'rss2json', url:'https://www.yna.co.kr/rss/economy.xml' },
-    { id:'cnbc-fin', cat:'global', name:'CNBC', tag:'해외 증시', kind:'xml', url:'https://www.cnbc.com/id/10000664/device/rss/rss.html' },
-    { id:'cnbc-eco', cat:'global', name:'CNBC', tag:'해외 경제', kind:'xml', url:'https://www.cnbc.com/id/20910258/device/rss/rss.html' },
-    { id:'ct', cat:'coin', name:'Cointelegraph', tag:'코인', kind:'rss2json', url:'https://cointelegraph.com/rss' },
+    { id:'ns-sokbo',  cat:'brk',    name:'뉴시스',      tag:'속보',  kind:'xml', max:30, url:'https://www.newsis.com/RSS/sokbo.xml' },
+    { id:'cnbc-top',  cat:'brk',    name:'CNBC',        tag:'속보',  kind:'xml', max:12, url:'https://www.cnbc.com/id/100003114/device/rss/rss.html' },
+    { id:'ns-eco',    cat:'kr',     name:'뉴시스',      tag:'경제',  kind:'xml', max:30, url:'https://www.newsis.com/RSS/economy.xml' },
+    { id:'ns-ind',    cat:'kr',     name:'뉴시스',      tag:'산업',  kind:'xml', max:16, url:'https://www.newsis.com/RSS/industry.xml' },
+    { id:'cnbc-eco',  cat:'global', name:'CNBC',        tag:'경제',  kind:'xml', max:12, url:'https://www.cnbc.com/id/20910258/device/rss/rss.html' },
+    { id:'cnbc-wld',  cat:'global', name:'CNBC',        tag:'증시',  kind:'xml', max:12, url:'https://www.cnbc.com/id/100727362/device/rss/rss.html' },
+    { id:'cnbc-asia', cat:'global', name:'CNBC',        tag:'아시아', kind:'xml', max:12, url:'https://www.cnbc.com/id/19832390/device/rss/rss.html' },
+    { id:'mw-top',    cat:'global', name:'MarketWatch', tag:'증시',  kind:'xml', max:8,  url:'https://feeds.content.dowjones.io/public/rss/mw_topstories' },
+    { id:'bm',        cat:'coin',   name:'블록미디어',  tag:'코인',  kind:'wp',  max:14, url:'https://www.blockmedia.co.kr/wp-json/wp/v2/posts?per_page=20&_fields=date_gmt,link,title,excerpt' },
+    { id:'amb',       cat:'coin',   name:'AMBCrypto',   tag:'코인',  kind:'wp',  max:12, url:'https://ambcrypto.com/wp-json/wp/v2/posts?per_page=20&_fields=date_gmt,link,title,excerpt' },
+    { id:'btcnews',   cat:'coin',   name:'Bitcoin.com', tag:'코인',  kind:'xml', max:8,  url:'https://news.bitcoin.com/feed/' },
   ],
 };
+const NEWS_CAT_LABEL = { brk: '속보', kr: '국내', global: '해외', coin: '코인' };
 function newsClean(s, max = 0) {
   let t = String(s == null ? '' : s);
   if (/<[a-z!/]/i.test(t)) {
@@ -4186,9 +4208,9 @@ function newsClean(s, max = 0) {
 function newsParseDate(s) {
   if (!s) return NaN;
   const t = String(s).trim();
-  const ts = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(t)
-    ? Date.parse(t.replace(' ', 'T') + 'Z')   // rss2json pubDate는 UTC
-    : Date.parse(t);
+  let ts;
+  if (/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2})?$/.test(t)) ts = Date.parse(t.replace(' ', 'T') + 'Z'); // 시간대 없는 값은 UTC(워드프레스 date_gmt)
+  else ts = Date.parse(t);
   if (!isNum(ts)) return NaN;
   // 피드가 현지시각(KST)을 문자로만 줘서 미래로 찍히면 9시간 되돌린다
   if (ts - Date.now() > 3600e3) return ts - 9 * 3600e3;
@@ -4203,49 +4225,72 @@ function newsAgo(ts) {
   const p = tzParts(ts, 'Asia/Seoul');
   return `${p.m}/${p.d} ${String(p.hh).padStart(2, '0')}:${String(p.mi).padStart(2, '0')}`;
 }
+function newsKstClock(ms) {
+  const d = new Date(ms + 9 * 3600000); // KST = UTC+9 (서머타임 없음)
+  const p = (n) => String(n).padStart(2, '0');
+  return `${p(d.getUTCHours())}:${p(d.getUTCMinutes())}:${p(d.getUTCSeconds())}`;
+}
+/* 통신사 기사 도입부의 '[서울=뉴시스]' 같은 머리표만 떼어낸다 */
+function newsDesc(s, max) {
+  let t = newsClean(s, 0);
+  const m = t.match(/^\[([^\]]{2,40})\]\s*/);
+  if (m && /[=·]|뉴시스|연합/.test(m[1])) t = t.slice(m[0].length);
+  if (max && t.length > max) t = t.slice(0, max - 1).trimEnd() + '…';
+  return t.trim();
+}
 async function fetchNewsSource(s) {
-  if (s.kind === 'xml') {
-    const res = await withTimeout(fetch(s.url, { cache: 'no-store' }), 12000, 'news');
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const xml = new DOMParser().parseFromString(await res.text(), 'application/xml');
-    if (xml.querySelector('parsererror')) throw new Error('XML 파싱 오류');
-    return Array.from(xml.querySelectorAll('item')).map(el => ({
-      title: newsClean(el.querySelector('title')?.textContent),
-      link: (el.querySelector('link')?.textContent || '').trim(),
-      desc: newsClean(el.querySelector('description')?.textContent, 140),
-      ts: newsParseDate(el.querySelector('pubDate')?.textContent),
+  const res = await withTimeout(fetch(s.url, { cache: 'no-store' }), 14000, 'news');
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  if (s.kind === 'wp') {
+    const arr = await res.json();
+    if (!Array.isArray(arr)) throw new Error('응답 형식 오류');
+    return arr.map(p => ({
+      title: newsClean(p && p.title && (p.title.rendered || p.title)),
+      link: String((p && p.link) || '').trim(),
+      desc: newsDesc(p && p.excerpt && (p.excerpt.rendered || p.excerpt), 140),
+      ts: newsParseDate(p && (p.date_gmt || p.date)),
     }));
   }
-  const u = 'https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(s.url);
-  const res = await withTimeout(fetch(u, { cache: 'no-store' }), 12000, 'news');
-  if (!res.ok) throw new Error('HTTP ' + res.status);
-  const j = await res.json();
-  if (j.status !== 'ok') throw new Error(j.message || '피드 오류');
-  return (j.items || []).map(it => ({
-    title: newsClean(it.title),
-    link: String(it.link || '').trim(),
-    desc: newsClean(it.description, 140),
-    ts: newsParseDate(it.pubDate),
+  const xml = new DOMParser().parseFromString(await res.text(), 'application/xml');
+  if (xml.querySelector('parsererror')) throw new Error('XML 파싱 오류');
+  return Array.from(xml.querySelectorAll('item')).map(el => ({
+    title: newsClean(el.querySelector('title')?.textContent),
+    link: (el.querySelector('link')?.textContent || '').trim(),
+    desc: newsDesc(el.querySelector('description')?.textContent, 140),
+    ts: newsParseDate(el.querySelector('pubDate')?.textContent),
   }));
 }
 function newsLoadCache() {
   const c = LS.get(NEWS_KEY, null);
   if (c && Array.isArray(c.items)) {
-    NEWS.items = c.items.filter(x => x && x.title && /^https?:\/\//.test(x.link || ''));
+    NEWS.items = c.items.filter(x => x && x.title && /^https?:\/\//.test(x.link || '') && NEWS.prio[x.cat] != null);
     NEWS.at = c.at || 0;
   }
 }
-async function loadNews(force) {
+function newsByCat(id) {
+  const now = Date.now();
+  if (id === 'all') return NEWS.items;
+  // 속보 = 속보 피드 최근 3시간 + 모든 분류의 최근 30분(NEW) 기사
+  if (id === 'brk') return NEWS.items.filter(it => {
+    const age = now - (it.ts || 0);
+    return (it.cat === 'brk' && age <= NEWS_BRK_SPAN) || age <= NEWS_FRESH;
+  });
+  return NEWS.items.filter(it => it.cat === id);
+}
+function newsIsFresh(ts) { return isNum(ts) && ts > 0 && Date.now() - ts <= NEWS_FRESH; }
+async function loadNews(force, silent) {
   if (NEWS.busy) return;
-  if (!force && NEWS.at && Date.now() - NEWS.at < 180000 && NEWS.items.length) return;
+  if (!force && NEWS.at && Date.now() - NEWS.at < NEWS_TTL && NEWS.items.length) return;
   NEWS.busy = true;
   const btn = $('#newsRefresh'); if (btn) btn.classList.add('spin');
   if (!NEWS.items.length) renderNews();
+  newsStatus();
   const settled = await Promise.allSettled(NEWS.sources.map(async (s) => {
     const arr = await fetchNewsSource(s);
-    return arr.filter(x => x.title && /^https?:\/\//.test(x.link)).map(x => ({
-      src: s.name, tag: s.tag, cat: s.cat, sid: s.id, title: x.title, link: x.link, desc: x.desc, ts: isNum(x.ts) ? x.ts : 0,
-    }));
+    const list = arr
+      .filter(x => x.title && /^https?:\/\//.test(x.link))
+      .map(x => ({ src: s.name, tag: s.tag, cat: s.cat, sid: s.id, title: x.title, link: x.link, desc: x.desc, ts: isNum(x.ts) ? x.ts : 0 }));
+    return list.slice(0, s.max || 30);
   }));
   const merged = []; const failed = []; let ok = 0;
   settled.forEach((r, i) => {
@@ -4255,49 +4300,129 @@ async function loadNews(force) {
   NEWS.lastOk = ok; NEWS.lastTotal = NEWS.sources.length; NEWS.failed = failed;
   if (ok > 0) {
     merged.sort((a, b) => (b.ts || 0) - (a.ts || 0));
-    const seen = new Set(); const uniq = [];
+    // 중복 제거 — 같은 링크/같은 제목이면 '국내 > 해외 > 코인 > 속보' 순으로 남긴다
+    const byLink = new Map(); const byTitle = new Map(); const uniq = [];
+    const tkey = (t) => String(t || '').replace(/[^0-9a-z가-힣]/gi, '').slice(0, 42);
     for (const x of merged) {
-      const key = x.link.split('#')[0];
-      if (seen.has(key)) continue;
-      seen.add(key); uniq.push(x);
+      const lk = x.link.split('#')[0];
+      const tk = tkey(x.title);
+      const idx = byLink.has(lk) ? byLink.get(lk) : (tk ? byTitle.get(tk) : undefined);
+      if (idx != null) {
+        const cur = uniq[idx];
+        if (cur && NEWS.prio[x.cat] < NEWS.prio[cur.cat]) {
+          const oldTk = tkey(cur.title);
+          if (oldTk && byTitle.get(oldTk) === idx) byTitle.delete(oldTk);
+          uniq[idx] = x;
+          byLink.set(lk, idx);
+          if (tk) byTitle.set(tk, idx);
+        }
+        continue;
+      }
+      const i = uniq.length;
+      byLink.set(lk, i);
+      if (tk) byTitle.set(tk, i);
+      uniq.push(x);
     }
-    NEWS.items = uniq.slice(0, 100);
+    // 일주일 전 기사까지 끌고 오는 피드가 있어 48시간 안의 기사만 남긴다
+    const cut = Date.now() - 48 * 3600000;
+    NEWS.items = uniq.filter(x => !x.ts || x.ts >= cut).slice(0, 200);
     NEWS.at = Date.now();
+    NEWS.rev++;
     LS.set(NEWS_KEY, { at: NEWS.at, items: NEWS.items });
   }
   NEWS.busy = false;
   if (btn) btn.classList.remove('spin');
-  if (state.nav === 'news') renderNews();
-  if (force) {
+  if (state.nav === 'news') renderNews(silent);
+  if (force && !silent) {
     if (ok === 0) toast('뉴스를 불러오지 못했어요 · 잠시 후 다시 시도');
     else toast(`경제 뉴스 ${NEWS.items.length}건 업데이트`);
   }
 }
-function renderNews() {
+function newsStatus() {
+  const el = $('#newsStatus'); if (!el) return;
+  if (!NEWS.at) {
+    el.innerHTML = NEWS.busy
+      ? '<span class="dot live"></span>실시간 자동 갱신 (60초) · 뉴스를 불러오는 중…'
+      : '<span class="dot"></span>실시간 자동 갱신 (60초) · 새로고침을 눌러 주세요';
+    return;
+  }
+  let s = `<span class="dot live"></span>실시간 자동 갱신 (60초) · 마지막 갱신 <b>${newsKstClock(NEWS.at)}</b> KST`;
+  if (NEWS.failed && NEWS.failed.length) s += ` <span class="warn">출처 오류 ${NEWS.failed.length}/${NEWS.lastTotal}</span>`;
+  el.innerHTML = s;
+}
+/* 목록을 다시 그리지 않고 상대 시간만 갱신 (스크롤·읽던 위치 유지) */
+function newsTickLabels() {
+  const now = Date.now();
+  $$('#newsList .nitem').forEach(a => {
+    const ts = +a.dataset.ts || 0;
+    const t = a.querySelector('.n-time'); if (t) t.textContent = newsAgo(ts);
+    const fresh = newsIsFresh(ts);
+    a.classList.toggle('fresh', fresh);
+    const nb = a.querySelector('.n-new'); if (nb) nb.hidden = !(fresh && a.dataset.cat !== 'brk');
+  });
+  newsStatus();
+}
+/* 자동 갱신 — 뉴스 탭을 보는 동안 60초마다 */
+function newsAutoTick() {
+  if (state.nav !== 'news' || document.visibilityState !== 'visible') return;
+  const now = Date.now();
+  if (now - (NEWS.tickAt || 0) >= 5000) { NEWS.tickAt = now; newsTickLabels(); } // 상대 시간은 5초에 한 번만
+  if (!NEWS.busy && now - NEWS.at >= NEWS_AUTO) loadNews(false, true);            // 60초 자동 갱신
+}
+function newsAnchor() {
+  if (window.scrollY < 140) return null;
+  for (const el of $$('#newsList .nitem')) {
+    const r = el.getBoundingClientRect();
+    if (r.bottom > 90) return { link: el.getAttribute('href'), top: r.top };
+  }
+  return null;
+}
+function newsRestore(anchor) {
+  if (!anchor) return;
+  const el = $$('#newsList .nitem').find(a => a.getAttribute('href') === anchor.link);
+  if (!el) return;
+  const d = el.getBoundingClientRect().top - anchor.top;
+  if (Math.abs(d) > 4) window.scrollBy(0, d);
+}
+function renderNews(silent) {
   const chipsEl = $('#newsChips'), listEl = $('#newsList'), foot = $('#newsFoot');
   if (!chipsEl || !listEl) return;
-  chipsEl.innerHTML = NEWS.cats.map(c => `<button type="button" data-ncat="${c.id}" class="${NEWS.filter === c.id ? 'on' : ''}">${c.label}</button>`).join('');
+  const anchor = silent ? newsAnchor() : null;
+  chipsEl.innerHTML = NEWS.cats.map(c => {
+    const n = newsByCat(c.id).length;
+    return `<button type="button" data-ncat="${c.id}" class="${NEWS.filter === c.id ? 'on' : ''}" aria-pressed="${NEWS.filter === c.id}">${c.label}<b class="cnt">${n}</b></button>`;
+  }).join('');
   chipsEl.onclick = (e) => {
     const b = e.target.closest('[data-ncat]'); if (!b) return;
+    if (NEWS.filter === b.dataset.ncat) return;
     NEWS.filter = b.dataset.ncat;
     renderNews();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
-  const items = NEWS.items.filter(it => NEWS.filter === 'all' || it.cat === NEWS.filter);
+  const items = newsByCat(NEWS.filter);
   listEl.textContent = '';
   if (!items.length) {
     listEl.innerHTML = NEWS.busy
       ? '<div class="sloading"><span class="spinner"></span> 뉴스를 불러오는 중…</div>'
-      : '<div class="sempty">불러온 뉴스가 없어요.<br><b>새로고침</b>을 눌러 다시 시도해 주세요.</div>';
+      : (NEWS.filter === 'brk'
+        ? '<div class="sempty">최근 3시간 안에 들어온 속보가 없어요.<br><b>전체</b> 탭에서 최신 기사를 볼 수 있어요.</div>'
+        : '<div class="sempty">불러온 뉴스가 없어요.<br><b>새로고침</b>을 눌러 다시 시도해 주세요.</div>');
   } else {
     const frag = document.createDocumentFragment();
     for (const it of items) {
+      const fresh = newsIsFresh(it.ts);
       const a = document.createElement('a');
-      a.className = 'nitem'; a.href = it.link; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      a.className = 'nitem' + (fresh ? ' fresh' : '') + (it.cat === 'brk' ? ' brk' : '');
+      a.href = it.link; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      a.dataset.ts = String(it.ts || 0);
+      a.dataset.cat = it.cat;
       const top = document.createElement('div'); top.className = 'n-top';
-      const tag = document.createElement('span'); tag.className = 'n-tag ' + it.cat; tag.textContent = it.tag || '';
-      const src = document.createElement('span'); src.className = 'n-src'; src.textContent = it.src || '';
+      const tag = document.createElement('span'); tag.className = 'n-tag ' + it.cat; tag.textContent = NEWS_CAT_LABEL[it.cat] || it.tag || '';
+      const nu = document.createElement('span'); nu.className = 'n-new'; nu.textContent = 'NEW'; nu.hidden = !(fresh && it.cat !== 'brk');
+      const src = document.createElement('span'); src.className = 'n-src';
+      src.textContent = it.tag && it.tag !== tag.textContent ? `${it.src} · ${it.tag}` : (it.src || '');
       const tm = document.createElement('span'); tm.className = 'n-time'; tm.textContent = newsAgo(it.ts);
-      top.append(tag, src, tm);
+      top.append(tag, nu, src, tm);
       const h = document.createElement('div'); h.className = 'n-title'; h.textContent = it.title || '제목 없음';
       a.append(top, h);
       if (it.desc) { const d = document.createElement('div'); d.className = 'n-desc'; d.textContent = it.desc; a.appendChild(d); }
@@ -4308,9 +4433,7 @@ function renderNews() {
   if (foot) {
     let txt = '';
     if (NEWS.at) {
-      const p = tzParts(NEWS.at, 'Asia/Seoul');
-      const hhmm = `${String(p.hh).padStart(2, '0')}:${String(p.mi).padStart(2, '0')}`;
-      txt = `출처: 연합뉴스(마켓+·경제) · CNBC(Finance·Economy) · Cointelegraph RSS · ${hhmm} KST 갱신`;
+      txt = `출처: 뉴시스(속보·경제·산업) · CNBC(Top·Economy·World·Asia) · MarketWatch · 블록미디어 · AMBCrypto · Bitcoin.com News — 언론사 RSS/REST 직접 수신(프록시·캐시 없음)`;
       if (NEWS.failed && NEWS.failed.length) txt += ` · 일부 출처 일시 오류(${NEWS.failed.join(', ')})`;
       txt += ' · 기사를 누르면 원문이 새 탭에서 열립니다.';
     } else if (NEWS.busy) {
@@ -4318,6 +4441,8 @@ function renderNews() {
     }
     foot.textContent = txt;
   }
+  newsStatus();
+  if (anchor) newsRestore(anchor);
 }
 
 /* ── 내비게이션 ───────────────────────────────────────── */
@@ -4968,10 +5093,8 @@ function init() {
     nextTickAt = Date.now() + (refreshMs() || 3000);
     tick();
   }, Math.max(1000, Math.min(3000, refreshMs() || 3000)));
-  // 뉴스 탭을 보고 있을 때만 3분마다 조용히 갱신
-  setInterval(() => {
-    if (state.nav === 'news' && document.visibilityState === 'visible' && Date.now() - NEWS.at > 180000) loadNews();
-  }, 30000);
+  // 뉴스 탭을 보고 있는 동안 60초마다 자동 갱신 + 상대 시간('방금','3분 전') 갱신
+  setInterval(newsAutoTick, 1000);
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     navigator.serviceWorker.register('sw.js').catch(() => {});
