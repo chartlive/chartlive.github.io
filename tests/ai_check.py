@@ -21,7 +21,11 @@ def serve(port):
 
 
 async def main():
-    httpd = serve(8893)
+    import sys
+    base = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8893/"
+    httpd = None if base.startswith("https://") else serve(8893)
+    if httpd is None:
+        base = base
     async with async_playwright() as p:
         b = await p.chromium.launch(args=["--no-sandbox"])
         ctx = await b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2,
@@ -29,7 +33,7 @@ async def main():
         pg = await ctx.new_page()
         errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)))
-        await pg.goto("http://127.0.0.1:8893/?lang=ko", wait_until="load")
+        await pg.goto(base + "?lang=ko", wait_until="load")
         await pg.wait_for_function("() => !!document.querySelector('#list .row')", timeout=20000)
         await pg.wait_for_timeout(2500)
         await pg.evaluate("() => openKrx('005930','삼성전자')")
@@ -55,11 +59,14 @@ async def main():
         if png:
             import base64
             data = png["url"].split(",", 1)[1]
-            path = os.path.join(ROOT, "screenshots", "_ai_report.png")
+            path = os.path.join(ROOT, "screenshots", os.environ.get("AI_PNG", "_ai_report.png"))
             open(path, "wb").write(base64.b64decode(data))
             print("png:", png["w"], "x", png["h"], "->", path)
-        await pg.screenshot(path=os.path.join(ROOT, "screenshots", "_ai_view.png"), full_page=False)
+        await pg.evaluate("() => { const o = document.querySelector('#aiOut .ai-facts'); if (o) o.scrollIntoView({block:'center'}); }")
+        await pg.wait_for_timeout(800)
+        await pg.screenshot(path=os.path.join(ROOT, "screenshots", os.environ.get("AI_VIEW", "_ai_view.png")), full_page=False)
         await b.close()
-    httpd.shutdown()
+    if httpd:
+        httpd.shutdown()
 
 asyncio.run(main())
