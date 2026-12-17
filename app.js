@@ -5778,7 +5778,7 @@ async function aiSymbolNews(it) {
         `https://m.stock.naver.com/api/news/stock/${code}?pageSize=15`) + '&ct=120', 9000);
       for (const g of (Array.isArray(j) ? j : [])) {
         for (const n of (g && g.items) || []) {
-          const t = String(n.titleFull || n.title || '').trim();
+          const t = newsClean(n.titleFull || n.title || '');   // &quot; 같은 엔티티·태그 제거
           if (!t) continue;
           const dt = String(n.datetime || '');
           out.push({
