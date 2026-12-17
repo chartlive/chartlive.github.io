@@ -18,6 +18,14 @@
 ![캡처 — 상세 차트(1080px PNG)](screenshots/v423-cap-chart.png)
 ![캡처 공유 모달](screenshots/v423-modal-390x844.png)
 
+## v4.5.3 🧹 선물 탭에 섞여 있던 코스피200 현물 지수 정리 (2026-12-17)
+
+- **원인**: 카탈로그 59행 `kospi200` 에 `also:['fut']` 가 붙어 있어, `visibleItems()` 가 같은 종목을 `선물` 탭에 `dupOf` 사본으로 한번 더 그렸습니다. 사본에는 `grp` 가 없어 `지수 선물` 그룹에 "코스피200(현물)"이 섞여 나왔습니다.
+- **수정**: `kospi200` 에서 `also:['fut']` 제거 → `지수` 탭에만 남습니다. `선물` 탭은 진짜 선물 33종(지수 5 · 에너지·금속 8 · 농산물 10 · 국채·통화 10)만 나옵니다.
+- **전수 확인**: `also` 가 붙은 나머지 항목은 전부 `cat:'fut'` 에 `also:['cmd']` 인 유가·천연가스·구리 선물뿐(원자재 탭에도 같이 보이는 것이 의도된 동작) — 지수·현물 쪽에 잘못 붙은 `also` 는 더 없습니다.
+- **캐시 무효화**: `sw.js` `ml-v4.5.3`, `index.html`·`styles.css`·`app.js`·`i18n.js`·`i18n-data.js` `?v=4.5.3`, `VERSION = 'v4.5.3'`
+- 라이브 검증(390×844): 지수 탭 `코스피200` 유지 · 선물 탭 `코스피200` 없음(33행) · 콘솔·페이지 예외 0 · 가로 넘침 0px
+
 ## v4.5.2 🔗 조직 저장소 이전 — https://chartlive.github.io/ (2026-12-17)
 
 - **주소 이전**: `https://dannyyoon7.github.io/market-live/` → **`https://chartlive.github.io/`** (GitHub 조직 `chartlive` 의 user site 저장소 `chartlive.github.io`, branch `main` / root)
