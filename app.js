@@ -1883,9 +1883,13 @@ function rowHtml(it, reorder) {
   const vnHtml = (it.cat === 'coin' && coinAll.ex === 'all' && it.vn)
     ? `<span class="r-vn">${it.vn}</span>` : '';
   const stHtml = vnHtml ? '' : `<span class="r-state ${marketState(it).cls}">${marketState(it).label}</span>`;
+  /* 긴 이름(예: 나스닥 100 (US TECH 100))은 괄호 앞에서 두 줄로 나뉘게 — 인베스팅 코드가 잘리지 않는다 */
+  const nmTxt = nm(it);
+  const longName = nmTxt.length > 15;
+  const nmHtml = longName ? nmTxt.replace(/\(/, '\u200b(') : nmTxt;
   const inner = `
     <div class="r-main">
-      <div class="r-name"><span>${nm(it)}</span></div>
+      <div class="r-name${longName ? ' wrap' : ''}"><span>${nmHtml}</span></div>
       <div class="r-meta">
         <span class="badge ${badgeCls}">${badge}</span>
         <span class="r-tk">${it.tk}</span>

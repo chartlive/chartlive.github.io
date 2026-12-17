@@ -167,6 +167,13 @@ main{ padding-bottom:calc(var(--nav-h) + 26px + env(safe-area-inset-bottom)); }
 .r-main{ min-width:0; }
 .r-name{ display:flex; align-items:center; gap:5px; font-size:14.5px; font-weight:650; letter-spacing:-.35px; }
 .r-name span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+/* v4.5.5 · 인베스팅 코드가 붙은 긴 이름은 괄호 앞에서 두 줄로 — 잘리지 않게 */
+.r-name.wrap{ align-items:flex-start; }
+.r-name.wrap span{
+  white-space:normal; overflow:visible; text-overflow:clip;
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;
+  line-height:1.16;
+}
 .r-meta{ display:flex; align-items:center; gap:5px; margin-top:3px; font-size:10.5px; color:var(--tx-3); }
 .badge{
   font-size:9px; font-weight:800; letter-spacing:.2px; line-height:1;
