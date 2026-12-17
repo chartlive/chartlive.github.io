@@ -6892,13 +6892,13 @@ function renderMktTrend() {
   const be = $('#hTrendBadge');
   if (!D) {
     if (de) de.textContent = '';
-    if (be) be.innerHTML = '';
+    if (be) { be.innerHTML = ''; be.hidden = true; }
     box.innerHTML = `<div class="trm"><div class="hempty">${MKT_TREND.err ? homeT('매매동향을 불러오지 못했어요.') : homeT('매매동향을 불러오는 중…')}</div></div>`;
     return;
   }
   const date = (D.kospi && D.kospi.d) || (D.kosdaq && D.kosdaq.d) || (D.fut && D.fut.d) || '';
   if (de) de.textContent = trDate(date);
-  if (be) be.innerHTML = trBadge(MKT_TREND.phase, date === kstToday());
+  if (be) { be.innerHTML = trBadge(MKT_TREND.phase, date === kstToday()); be.hidden = !be.innerHTML; }
   box.innerHTML = trSelRow()
     + `<div class="trgraph"><canvas id="hTrCv" aria-label="${homeT('투자자 매매동향 그래프')}"></canvas><div class="trtip" id="hTrTip" hidden></div></div>`
     + trMarketHtml('코스피', 'KOSPI', D.kospi, MKT_TREND.phase)
