@@ -51,7 +51,9 @@ function nightNow() { const m = kstParts().mins; return m >= 1080 || m < 510; }
 /* ── KIS access token ─ 메모리 우선, 없으면 Cache API(12h) ── */
 let memTok = null;
 let memFut = null;
-const lastMkt = {};   // 상품별로 마지막에 성공한 시장구분(CM/CF/F) — 다음 조회는 그 시장부터
+const lastMkt = {};
+const lastQuote = {};    // 상품별 마지막 성공 시세(주간/야간 구분 포함) — 실패 시 이 값으로 유지
+const lastMinute = {};   // 분봉 마지막 성공본 (code|barSec|mkt)   // 상품별로 마지막에 성공한 시장구분(CM/CF/F) — 다음 조회는 그 시장부터
 async function kisToken(env) {
   if (memTok && memTok.exp > Date.now() + 120000) return memTok.t;
   const cache = caches.default;
@@ -183,9 +185,8 @@ async function priceOf(env, key, attempts = 3) {
   const cands = monthCands(now.getUTCFullYear(), now.getUTCMonth() + 1, prod, attempts)
     .filter((c) => now < secondThursday(c.y, c.m));
   const isNight = nightNow();
-  const def = isNight ? ['CM', 'D'] : ['D', 'CM'];
-  const memo = lastMkt[key];
-  const order = memo && memo !== def[0] ? [memo, ...def.filter((m) => m !== memo)] : def;
+  /* 야간장에는 야간선물(CM)만 본다 — 주간 종가(784.75)와 섞이면 3초마다 값이 널뛴다 */
+  const order = isNight ? ['CM'] : [prod.mkt === 'CF' ? 'CF' : 'F'];
   let last = null;
   for (const c of cands) {
     const code = fcode(prod, c.y, c.m);
@@ -199,7 +200,12 @@ async function priceOf(env, key, attempts = 3) {
           continue;
         }
         const ok = r && r.status === 200 && r.json && r.json.output1 && num(r.json.output1.futs_prpr) > 0;
-        if (ok) { lastMkt[key] = mode; return mapPrice(prod, key, code, r.json.output1, { expiry, night: mode === 'CM' }); }
+        if (ok) {
+          lastMkt[key] = mode;
+          const p = mapPrice(prod, key, code, r.json.output1, { expiry, night: mode === 'CM' });
+          lastQuote[key] = { q: p, t: Date.now(), night: isNight };
+          return p;
+        }
         last = {
           ok: false, src: 'kis', id: key, code, mkt,
           msg: (r && r.json && (r.json.msg1 || r.json.msg_cd)) || (r && r.text || '').slice(0, 120),
@@ -208,6 +214,11 @@ async function priceOf(env, key, attempts = 3) {
       /* 최근월물이 일시적 호출 제한으로 비면 다음 달로 넘기기 전에 한 번 더 시도 */
       await new Promise((res) => setTimeout(res, 300));
     }
+  }
+  /* 이번 세션(주간/야간)의 마지막 성공값이 있으면 그 값을 유지 — 종가와 현재가가 번갈아 나오지 않게 */
+  const cache = lastQuote[key];
+  if (cache && cache.night === isNight && Date.now() - cache.t < 20 * 60 * 1000) {
+    return Object.assign({}, cache.q, { stale: true });
   }
   return last || { ok: false, id: key, error: 'no candidate' };
 }
@@ -467,7 +478,12 @@ export default {
           await new Promise((r) => setTimeout(r, 400));
           m = await minuteChart(env, code, mkt, barSec, pages);
         }
-        if (!m.bars.length && mkt === 'CM') m = await minuteChart(env, code, 'F', barSec, pages);
+        const mkey = code + '|' + barSec + '|' + mkt;
+        if (m.bars.length) lastMinute[mkey] = { bars: m.bars, t: Date.now() };
+        else {
+          const c = lastMinute[mkey];
+          if (c && Date.now() - c.t < 15 * 60 * 1000) m = { bars: c.bars, err: 'stale' };   // 직전 유효 봉 유지
+        }
         let note = '';
         if (!m.bars.length && barSec >= 120) {            // 2·4시간봉은 1시간봉을 묶는다
           const h = await minuteChart(env, code, mkt, 3600, 2);

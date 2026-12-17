@@ -1049,7 +1049,7 @@ async function loadKisFutures(keys) {
       low: num(d.low) > 0 ? num(d.low) : NaN,
       vol: num(d.volume) > 0 ? num(d.volume) : NaN,
       contract: d.code || '', expiry: String(d.expiry || '').replace(/-/g, '.'), cm: cmLabelOf(d.expiry), cmT: '',
-      ts: d.ts || Date.now(), src: '한투 KIS', delayed: false, mst: '',
+      ts: d.ts || Date.now(), src: '한투 KIS', delayed: false, mst: '', stale: !!d.stale,
     };
     ok++;
   }
@@ -2300,6 +2300,7 @@ function maybeLiveTick() {
   let q = state.quotes[it.id];
   let p = q && q.p, ts = q && q.ts;
   if (!isNum(p) || p <= 0) return;
+  if (q && q.stale) return;          // 직전 값 유지 중(일시 실패)이면 봉을 건드리지 않는다
   const last = CH.candles[CH.candles.length - 1];
   if (CH.lineOnly) {
     if (last.c === p) return;
