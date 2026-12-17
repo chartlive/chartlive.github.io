@@ -4269,7 +4269,9 @@ function newsLoadCache() {
 }
 function newsByCat(id) {
   const now = Date.now();
-  if (id === 'all') return NEWS.items;
+  // '전체'는 경제 뉴스(국내·해외·코인) — 와이어 속보는 '⚡속보' 탭에서 본다.
+  // (경제 기사가 속보에도 실리면 중복 제거에서 '국내'로 남으므로 전체에서 빠지지 않는다)
+  if (id === 'all') return NEWS.items.filter(it => it.cat !== 'brk');
   // 속보 = 속보 피드 최근 3시간 + 모든 분류의 최근 30분(NEW) 기사
   if (id === 'brk') return NEWS.items.filter(it => {
     const age = now - (it.ts || 0);
@@ -4434,7 +4436,8 @@ function renderNews(silent) {
   if (foot) {
     let txt = '';
     if (NEWS.at) {
-      txt = `출처: 뉴시스(속보·경제·산업) · CNBC(Top·Economy·World·Asia) · MarketWatch · 블록미디어 · AMBCrypto · Bitcoin.com News — 언론사 RSS/REST 직접 수신(프록시·캐시 없음)`;
+      txt = `전체 = 국내·해외·코인 경제 뉴스 · ⚡속보 = 뉴시스 속보(최근 3시간) + 모든 분류 최근 30분 기사.`;
+      txt += ` 출처: 뉴시스(속보·경제·산업) · CNBC(Top·Economy·World·Asia) · MarketWatch · 블록미디어 · AMBCrypto · Bitcoin.com News — 언론사 RSS/REST 직접 수신(프록시·캐시 없음)`;
       if (NEWS.failed && NEWS.failed.length) txt += ` · 일부 출처 일시 오류(${NEWS.failed.join(', ')})`;
       txt += ' · 기사를 누르면 원문이 새 탭에서 열립니다.';
     } else if (NEWS.busy) {
