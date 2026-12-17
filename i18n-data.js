@@ -247,6 +247,7 @@ window.ML_I18N_DATA = {
     ['▲빨강', '▲Red', '▲红', '▲赤'],
     ['글로벌', 'Global', '全球', 'グローバル'],
     ['▲초록', '▲Green', '▲绿', '▲緑'],
+    ['한국·중국·일본은 상승이 빨강, 영미권은 상승이 초록이에요. 취향에 맞게 바꿔 쓰세요.', 'Korea, China and Japan use red for gains while Western markets use green. Pick whichever feels natural.', '韩国、中国和日本用红色表示上涨，欧美市场用绿色。按习惯选择即可。', '韓国・中国・日本は上昇が赤、欧米は上昇が緑です。見やすい方を選んでください。'],
     ['화면 테마', 'Theme', '主题', 'テーマ'],
     ['다크·라이트', 'Dark · light', '深色 · 浅色', 'ダーク・ライト'],
     ['다크', 'Dark', '深色', 'ダーク'],
