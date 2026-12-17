@@ -1878,9 +1878,11 @@ function rowHtml(it, reorder) {
   const cm = cmOf(it);
   const cmHtml = (it.cat === 'fut' || badge === 'FUT')
     ? `<span class="r-cm" title="${cm ? cm.title : ''}">${cm ? cm.label : ''}</span>` : '';
-  /* 암호화폐 '전체' 탭에서는 어느 거래소 시세인지 표시(업비트·빗썸은 두 곳 모두) */
+  /* 암호화폐 '전체' 탭에서는 어느 거래소 시세인지 표시(업비트·빗썸은 두 곳 모두)
+     — 좁은 행에서 거래소 배지와 '24시간'이 겹쳐 줄바꿈되지 않도록 배지가 있으면 상태 표시는 생략한다 */
   const vnHtml = (it.cat === 'coin' && coinAll.ex === 'all' && it.vn)
     ? `<span class="r-vn">${it.vn}</span>` : '';
+  const stHtml = vnHtml ? '' : `<span class="r-state ${marketState(it).cls}">${marketState(it).label}</span>`;
   const inner = `
     <div class="r-main">
       <div class="r-name"><span>${nm(it)}</span></div>
@@ -1889,7 +1891,7 @@ function rowHtml(it, reorder) {
         <span class="r-tk">${it.tk}</span>
         ${vnHtml}
         ${cmHtml}
-        <span class="r-state ${marketState(it).cls}">${marketState(it).label}</span>
+        ${stHtml}
       </div>
     </div>
     <div class="r-spark" data-spark="${it.id}"></div>
@@ -2251,7 +2253,7 @@ function updateSheet() {
     if (q.expiry) add('만기', String(q.expiry).replace(/-/g, '.'));
     if (isNum(q.w52h)) add('52주 최고', pricePlain(it, q.w52h));
     if (isNum(q.w52l)) add('52주 최저', pricePlain(it, q.w52l));
-    add('출처', q.src || '–');
+    add('출처', q.src ? AI_TXT(q.src) : '–');
     add('갱신', q.ts ? mdhm(q.ts) : (state.lastOk ? mdhm(state.lastOk.getTime()) : '–'));
     stEl.innerHTML = cells.join('');
   }

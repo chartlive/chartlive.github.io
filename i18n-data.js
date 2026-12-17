@@ -613,6 +613,7 @@ window.ML_I18N_DATA = {
     ['시총', 'Market cap', '市值', '時価総額'],
     ['외인소진율', 'Foreign ownership', '外资持股比', '外国人保有比率'],
     ['기본', 'Basics', '基础', '基本'],
+    ['인베스팅', 'Investing', 'Investing', 'Investing'],
     ['조', 'tn', '万亿', '兆'],
     ['억', '100M', '亿', '億'],
     ['주', ' shares', '股', '株'],
