@@ -458,9 +458,16 @@ export default {
 
         const n = parseInt(iv, 10) || 1;
         const barSec = n * 60;
-        const mkt = mktParam === 'AUTO' ? (prod.mkt === 'CF' ? 'CF' : 'F') : mktParam;
-        const pages = barSec <= 60 ? 3 : barSec <= 300 ? 2 : 1;
-        let m = await minuteChart(env, code, n >= 120 ? mkt : mkt, barSec, pages);
+        /* 야간에는 야간선물(CM) 봉을 우선 — 지금 체결되는 세션을 보여준다 */
+        const auto = prod.mkt === 'CF' ? 'CF' : (nightNow() ? 'CM' : 'F');
+        const mkt = mktParam === 'AUTO' ? auto : mktParam;
+        const pages = barSec <= 60 ? 2 : barSec <= 300 ? 2 : 1;
+        let m = await minuteChart(env, code, mkt, barSec, pages);
+        if (!m.bars.length) {                                   // 첫 시도가 초당 제한에 걸리면 한 번 더
+          await new Promise((r) => setTimeout(r, 400));
+          m = await minuteChart(env, code, mkt, barSec, pages);
+        }
+        if (!m.bars.length && mkt === 'CM') m = await minuteChart(env, code, 'F', barSec, pages);
         let note = '';
         if (!m.bars.length && barSec >= 120) {            // 2·4시간봉은 1시간봉을 묶는다
           const h = await minuteChart(env, code, mkt, 3600, 2);
