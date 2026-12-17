@@ -4287,7 +4287,19 @@ function searchCatalog(q) {
     if (s) scored.push({ it, s });
   }
   scored.sort((a, b) => b.s - a.s);
-  return scored.map(x => x.it).slice(0, 12);
+  /* v4.5.5 · 같은 코인이 업비트·빗썸 양쪽에 있으면 검색 결과에 한 번만 — 점수가 높은 쪽을 남긴다 */
+  const out = [], seenCoin = new Set();
+  for (const x of scored) {
+    const it = x.it;
+    if (it.cat === 'coin') {
+      const sym = String(it.key || it.tk || it.id);
+      if (seenCoin.has(sym)) continue;
+      seenCoin.add(sym);
+    }
+    out.push(it);
+    if (out.length >= 12) break;
+  }
+  return out;
 }
 
 async function loadKrx() {
