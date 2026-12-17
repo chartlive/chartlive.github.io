@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.5.3';
+const VERSION = 'v4.5.4';
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');
@@ -72,23 +72,43 @@ const ITEMS = [
   { id:'dax',      ko:'독일 DAX',          en:'DAX',                tk:'DAX',      cat:'idx', src:'cnbc', key:'.GDAXI',   dp:2, unit:'P',    badge:'EU',  mk:'EU', al:['독일지수'] },
 
   /* 선물 — grp: idx 지수선물 / eng 에너지·금속 / agr 농산물 / rat 국채·통화
-     전부 CNBC·Yahoo 공개 시세로 값과 OHLC 캔들이 실제로 확인된 심볼만 넣는다 */
+     · 국내선물(코스피200·코스닥150·국채·미국달러) : 한국투자증권 KIS OpenAPI (Cloudflare Worker 중계, src:'cf_kis')
+     · 해외선물 : CNBC·Yahoo 공개 시세로 값과 OHLC 캔들이 실제로 확인된 심볼만 넣는다
+     · 목록 순서 = 중요도 순 (지수 → 에너지·금속 → 국채·통화 → 농산물) */
+  { id:'kospi200f', ko:'코스피200 선물',   en:'KOSPI 200 Futures',  tk:'K2F',    cat:'fut', grp:'idx', src:'cf_kis', key:'kospi200', dp:2, unit:'P', badge:'KRX', mk:'KRX', al:['코스피200선물','kospi200f','코스피선물'] },
+  { id:'kosdaq150f',ko:'코스닥150 선물',   en:'KOSDAQ 150 Futures', tk:'KQ150',  cat:'fut', grp:'idx', src:'cf_kis', key:'kosdaq150', dp:2, unit:'P', badge:'KRX', mk:'KRX', al:['코스닥150선물','코스닥선물','kosdaq150f'] },
   { id:'esf',      ko:'S&P500 선물',       en:'S&P 500 Futures',    tk:'ES',      cat:'fut', grp:'idx', src:'cnbc', key:'@SP.1', dp:2, unit:'P', badge:'FUT', mk:'FUT', al:['US500','SP500','S&P선물','에스앤피선물'] },
   { id:'nqf',      ko:'나스닥100 선물',    en:'Nasdaq 100 Futures', tk:'NQ',      cat:'fut', grp:'idx', src:'cnbc', key:'@ND.1', dp:2, unit:'P', badge:'FUT', mk:'FUT', al:['US100','NAS100','NDX','나스닥선물'] },
   { id:'ymf',      ko:'다우 선물',         en:'Dow Futures',        tk:'YM',      cat:'fut', grp:'idx', src:'cnbc', key:'@DJ.1', dp:2, unit:'P', badge:'FUT', mk:'FUT', al:['US30','DOW','다우30선물','다우지수선물'] },
   { id:'rtyf',     ko:'러셀2000 선물',     en:'Russell 2000 Futures',tk:'RTY',    cat:'fut', grp:'idx', src:'ysym', key:'RTY=F', dp:1, unit:'P', badge:'FUT', mk:'FUT', al:['US2000','러셀선물'] },
   { id:'nkf',      ko:'닛케이225 선물',    en:'Nikkei 225 Futures', tk:'NIY',     cat:'fut', grp:'idx', src:'cnbc', key:'@NK.1', dp:0, unit:'P', badge:'FUT', mk:'FUT', al:['닛케이선물','일본선물'] },
+  { id:'hsif',     ko:'항셍 선물',         en:'Hang Seng Futures',  tk:'HSI',     cat:'fut', grp:'idx', src:'cf_kis_os', key:'HSI', dp:0, unit:'P', badge:'HK', mk:'HK', al:['항셍선물','홍콩선물','HangSeng'] },
 
+  { id:'goldf',    ko:'금 선물',           en:'Gold Futures (COMEX)',tk:'GC',     cat:'fut', grp:'eng', src:'cnbc', key:'@GC.1', dp:2, unit:'USDoz',badge:'FUT', mk:'FUT', al:['금선물','골드선물'] },
+  { id:'silverf',  ko:'은 선물',           en:'Silver Futures',     tk:'SI',      cat:'fut', grp:'eng', src:'cnbc', key:'@SI.1', dp:3, unit:'USDoz',badge:'FUT', mk:'FUT' },
   { id:'wti',      ko:'WTI 원유',          en:'WTI Crude',          tk:'CL',      cat:'fut', grp:'eng', src:'cnbc', key:'@CL.1', dp:2, unit:'USDbbl',badge:'FUT', mk:'FUT', also:['cmd'], al:['원유','wti','서부텍사스'] },
   { id:'brent',    ko:'브렌트유',          en:'Brent Crude',        tk:'BZ',      cat:'fut', grp:'eng', src:'cnbc', key:'@LCO.1',dp:2, unit:'USDbbl',badge:'FUT', mk:'FUT', also:['cmd'], al:['브렌트'] },
   { id:'ng',       ko:'천연가스',          en:'Natural Gas',        tk:'NG',      cat:'fut', grp:'eng', src:'cnbc', key:'@NG.1', dp:3, unit:'USDmmbtu', badge:'FUT', mk:'FUT', also:['cmd'] },
-  { id:'rb',       ko:'휘발유 선물',       en:'RBOB Gasoline',      tk:'RB',      cat:'fut', grp:'eng', src:'cnbc', key:'@RB.1', dp:4, unit:'USDgal',badge:'FUT', mk:'FUT' },
-  { id:'ho',       ko:'난방유 선물',       en:'Heating Oil',        tk:'HO',      cat:'fut', grp:'eng', src:'cnbc', key:'@HO.1', dp:4, unit:'USDgal',badge:'FUT', mk:'FUT' },
-  { id:'goldf',    ko:'금 선물',           en:'Gold Futures (COMEX)',tk:'GC',     cat:'fut', grp:'eng', src:'cnbc', key:'@GC.1', dp:2, unit:'USDoz',badge:'FUT', mk:'FUT', al:['금선물','골드선물'] },
-  { id:'silverf',  ko:'은 선물',           en:'Silver Futures',     tk:'SI',      cat:'fut', grp:'eng', src:'cnbc', key:'@SI.1', dp:3, unit:'USDoz',badge:'FUT', mk:'FUT' },
   { id:'copper',   ko:'구리 선물',         en:'Copper Futures',     tk:'HG',      cat:'fut', grp:'eng', src:'cnbc', key:'@HG.1', dp:4, unit:'USDlb',badge:'FUT', mk:'FUT', also:['cmd'] },
   { id:'platinum', ko:'백금 선물',         en:'Platinum Futures',   tk:'PL',      cat:'fut', grp:'eng', src:'cnbc', key:'@PL.1', dp:2, unit:'USDoz',badge:'FUT', mk:'FUT' },
   { id:'palladium',ko:'팔라듐 선물',       en:'Palladium Futures',  tk:'PA',      cat:'fut', grp:'eng', src:'cnbc', key:'@PA.1', dp:2, unit:'USDoz',badge:'FUT', mk:'FUT' },
+  { id:'rb',       ko:'휘발유 선물',       en:'RBOB Gasoline',      tk:'RB',      cat:'fut', grp:'eng', src:'cnbc', key:'@RB.1', dp:4, unit:'USDgal',badge:'FUT', mk:'FUT' },
+  { id:'ho',       ko:'난방유 선물',       en:'Heating Oil',        tk:'HO',      cat:'fut', grp:'eng', src:'cnbc', key:'@HO.1', dp:4, unit:'USDgal',badge:'FUT', mk:'FUT' },
+
+  { id:'usdfut',   ko:'미국달러 선물',     en:'USD/KRW Futures',    tk:'USD1',    cat:'fut', grp:'rat', src:'cf_kis', key:'usdfut', dp:2, unit:'KRW', badge:'KRX', mk:'KRX', al:['달러선물','미국달러선물','usdfut'] },
+  { id:'us10f',    ko:'미국채10년 선물',   en:'US 10Y T-Note Future',tk:'ZN',     cat:'fut', grp:'rat', src:'cnbc', key:'@TY.1', dp:4, unit:'P', badge:'FUT', mk:'FUT' },
+  { id:'us30f',    ko:'미국채30년 선물',   en:'US 30Y T-Bond Future',tk:'ZB',     cat:'fut', grp:'rat', src:'cnbc', key:'@US.1', dp:2, unit:'P', badge:'FUT', mk:'FUT' },
+  { id:'us2f',     ko:'미국채2년 선물',    en:'US 2Y T-Note Future', tk:'ZT',     cat:'fut', grp:'rat', src:'cnbc', key:'@TU.1', dp:3, unit:'P', badge:'FUT', mk:'FUT' },
+  { id:'us5f',     ko:'미국채5년 선물',    en:'US 5Y T-Note Future', tk:'ZF',     cat:'fut', grp:'rat', src:'cnbc', key:'@FV.1', dp:4, unit:'P', badge:'FUT', mk:'FUT' },
+  { id:'ktb3f',    ko:'국채3년 선물',      en:'KTB 3Y Futures',     tk:'KTB3',    cat:'fut', grp:'rat', src:'cf_kis', key:'ktb3', dp:2, unit:'P', badge:'KRX', mk:'KRX', al:['3년국채선물','국채3년선물','ktb3f'] },
+  { id:'ktb10f',   ko:'국채10년 선물',     en:'KTB 10Y Futures',    tk:'KTB10',   cat:'fut', grp:'rat', src:'cf_kis', key:'ktb10', dp:2, unit:'P', badge:'KRX', mk:'KRX', al:['10년국채선물','국채10년선물','ktb10f'] },
+  { id:'dxf',      ko:'달러인덱스 선물',   en:'Dollar Index Future',tk:'DX',      cat:'fut', grp:'rat', src:'cnbc', key:'@DX.1', dp:3, unit:'P', badge:'FUT', mk:'FUT' },
+  { id:'eurkrwf',  ko:'유로 선물',         en:'EUR/KRW Futures',    tk:'EUR1',    cat:'fut', grp:'rat', src:'cf_kis', key:'eurfut', dp:2, unit:'KRW', badge:'KRX', mk:'KRX', al:['유로선물'] },
+  { id:'jpykrwf',  ko:'엔 선물',           en:'JPY/KRW Futures',    tk:'JPY1',    cat:'fut', grp:'rat', src:'cf_kis', key:'jpyfut', dp:2, unit:'KRW', badge:'KRX', mk:'KRX', al:['엔선물','엔화선물'] },
+  { id:'cnykrwf',  ko:'위안 선물',         en:'CNY/KRW Futures',    tk:'CNY1',    cat:'fut', grp:'rat', src:'cf_kis', key:'cnyfut', dp:2, unit:'KRW', badge:'KRX', mk:'KRX', al:['위안선물','위안화선물'] },
+  { id:'eurofx',   ko:'유로 FX 선물',      en:'Euro FX Future',     tk:'6E',      cat:'fut', grp:'rat', src:'cnbc', key:'@URO.1',dp:4, unit:'P', badge:'FUT', mk:'FUT' },
+  { id:'jpyfx',    ko:'엔화 선물(CME)',    en:'Japanese Yen Future',tk:'6J',      cat:'fut', grp:'rat', src:'cnbc', key:'@JY.1', dp:5, unit:'P', badge:'FUT', mk:'FUT', al:['엔선물','엔화선물'] },
+  { id:'gbpfx',    ko:'파운드 FX 선물',    en:'British Pound Future',tk:'6B',     cat:'fut', grp:'rat', src:'cnbc', key:'@BP.1', dp:4, unit:'P', badge:'FUT', mk:'FUT' },
 
   /* 농산물 9종은 달러가 아니라 센트 단위로 호가된다 — ¢/bu(부셸당 센트), ¢/lb(파운드당 센트) */
   { id:'corn',     ko:'옥수수',            en:'Corn Futures',       tk:'ZC',      cat:'fut', grp:'agr', src:'cnbc', key:'@C.1',  dp:2, unit:'USDxbu',badge:'FUT', mk:'FUT' },
@@ -96,20 +116,11 @@ const ITEMS = [
   { id:'wheat',    ko:'밀(시카고)',        en:'Chicago Wheat',      tk:'ZW',      cat:'fut', grp:'agr', src:'cnbc', key:'@W.1',  dp:2, unit:'USDxbu',badge:'FUT', mk:'FUT', al:['밀','소맥'] },
   { id:'coffee',   ko:'커피',              en:'Coffee Futures',     tk:'KC',      cat:'fut', grp:'agr', src:'cnbc', key:'@KC.1', dp:2, unit:'USDxlb',badge:'FUT', mk:'FUT' },
   { id:'sugar',    ko:'설탕',              en:'Sugar Futures',      tk:'SB',      cat:'fut', grp:'agr', src:'cnbc', key:'@SB.1', dp:2, unit:'USDxlb',badge:'FUT', mk:'FUT' },
-  { id:'cotton',   ko:'면화',              en:'Cotton Futures',     tk:'CT',      cat:'fut', grp:'agr', src:'cnbc', key:'@CT.1', dp:2, unit:'USDxlb',badge:'FUT', mk:'FUT', al:['목화'] },
   { id:'cocoa',    ko:'카카오',            en:'Cocoa Futures',      tk:'CC',      cat:'fut', grp:'agr', src:'cnbc', key:'@CC.1', dp:0, unit:'USDt', badge:'FUT', mk:'FUT' },
+  { id:'cotton',   ko:'면화',              en:'Cotton Futures',     tk:'CT',      cat:'fut', grp:'agr', src:'cnbc', key:'@CT.1', dp:2, unit:'USDxlb',badge:'FUT', mk:'FUT', al:['목화'] },
   { id:'ojuice',   ko:'오렌지주스',        en:'Orange Juice',       tk:'OJ',      cat:'fut', grp:'agr', src:'cnbc', key:'@OJ.1', dp:2, unit:'USDxlb',badge:'FUT', mk:'FUT', al:['오렌지'] },
   { id:'cattle',   ko:'생우',              en:'Live Cattle',        tk:'LE',      cat:'fut', grp:'agr', src:'cnbc', key:'@LC.1', dp:2, unit:'USDxlb',badge:'FUT', mk:'FUT', al:['소','생우'] },
   { id:'hogs',     ko:'돼지',              en:'Lean Hogs',          tk:'HE',      cat:'fut', grp:'agr', src:'cnbc', key:'@LH.1', dp:2, unit:'USDxlb',badge:'FUT', mk:'FUT' },
-
-  { id:'us30f',    ko:'미국채30년 선물',   en:'US 30Y T-Bond Future',tk:'ZB',     cat:'fut', grp:'rat', src:'cnbc', key:'@US.1', dp:2, unit:'P', badge:'FUT', mk:'FUT' },
-  { id:'us10f',    ko:'미국채10년 선물',   en:'US 10Y T-Note Future',tk:'ZN',     cat:'fut', grp:'rat', src:'cnbc', key:'@TY.1', dp:4, unit:'P', badge:'FUT', mk:'FUT' },
-  { id:'us5f',     ko:'미국채5년 선물',    en:'US 5Y T-Note Future', tk:'ZF',     cat:'fut', grp:'rat', src:'cnbc', key:'@FV.1', dp:4, unit:'P', badge:'FUT', mk:'FUT' },
-  { id:'us2f',     ko:'미국채2년 선물',    en:'US 2Y T-Note Future', tk:'ZT',     cat:'fut', grp:'rat', src:'cnbc', key:'@TU.1', dp:3, unit:'P', badge:'FUT', mk:'FUT' },
-  { id:'dxf',      ko:'달러인덱스 선물',   en:'Dollar Index Future',tk:'DX',      cat:'fut', grp:'rat', src:'cnbc', key:'@DX.1', dp:3, unit:'P', badge:'FUT', mk:'FUT' },
-  { id:'eurofx',   ko:'유로 FX 선물',      en:'Euro FX Future',     tk:'6E',      cat:'fut', grp:'rat', src:'cnbc', key:'@URO.1',dp:4, unit:'P', badge:'FUT', mk:'FUT' },
-  { id:'jpyfx',    ko:'엔화 선물',         en:'Japanese Yen Future',tk:'6J',      cat:'fut', grp:'rat', src:'cnbc', key:'@JY.1', dp:5, unit:'P', badge:'FUT', mk:'FUT', al:['엔선물','엔화선물'] },
-  { id:'gbpfx',    ko:'파운드 FX 선물',    en:'British Pound Future',tk:'6B',     cat:'fut', grp:'rat', src:'cnbc', key:'@BP.1', dp:4, unit:'P', badge:'FUT', mk:'FUT' },
 
   /* 국내 주식 */
   { id:'samsung',  ko:'삼성전자',          en:'Samsung Electronics',tk:'005930',   cat:'stk', src:'nstk', key:'005930',   dp:0, unit:'KRW',  badge:'KRX', mk:'KR' },
@@ -344,6 +355,13 @@ function marketState(it) {
     if (t.weekend) return { on:false, label:'주말 휴장', cls:'closed' };
     return { on:true, label:'24시간', cls:'open' };
   }
+  if (mk === 'KRX') {                       // 국내 선물: 주간 08:45~15:45 · 야간 18:00~05:00 (KST)
+    const t = tzClock(TZ.KR);
+    if (t.weekend) return { on:false, label:'주말 휴장', cls:'closed' };
+    if (t.mins >= 525 && t.mins < 945) return { on:true, label:'장중', cls:'open' };
+    if (t.mins >= 1080 || t.mins < 300) return { on:true, label:'야간', cls:'open' };
+    return { on:false, label:'마감', cls:'closed' };
+  }
   if (mk === 'FUT') return { on:true, label:'선물', cls:'open' };
   if (mk === 'BOND') {
     const t = tzClock('America/New_York');
@@ -435,9 +453,37 @@ async function getText(url, ms = 20000, signal) {
   return r.text();
 }
 
+/* ── Cloudflare Worker 고속 프록시 (chartlive-proxy · v4.5.4) ──
+   네이버·야후·CNBC를 서버사이드에서 그대로 중계한다. 응답 0.1~0.3초로 r.jina.ai(2~8초·분당 20회
+   제한)의 지연·401·429 문제를 없앤다. 워커가 막히면 자동으로 기존 r.jina.ai 폴백으로 넘어간다. */
+const CF_PROXY = 'https://chartlive-proxy.chartlive.workers.dev';
+const CF_HOSTS = new Set(['m.stock.naver.com', 'api.stock.naver.com', 'polling.finance.naver.com',
+  'query1.finance.yahoo.com', 'query2.finance.yahoo.com', 'quote.cnbc.com', 'webapi.cnbc.com',
+  'ts-api.cnbc.com', 'news.google.com', 'api.upbit.com', 'api.bithumb.com']);
+let cfDown = 0;
+function cfEligible(url) { try { return CF_HOSTS.has(new URL(url, location.href).hostname); } catch (_) { return false; } }
+/* 고속 프록시 — 8초 이상 기다리고(원 서버가 느린 경우 대비) 실패하면 0.3초 뒤 한 번 더 시도한다 */
+async function cfFetch(url, ms = 12000) {
+  const once = async () => {
+    const r = await abortedFetch(CF_PROXY + '/proxy?url=' + encodeURIComponent(url) + '&ct=20', ms, null, '고속프록시');
+    if (!r.ok) throw Object.assign(new Error('HTTP ' + r.status), { status: r.status });
+    return r.text();
+  };
+  try { return await once(); }
+  catch (e) {
+    if (e && (e.status === 400 || e.status === 403 || e.status === 404)) throw e;   // 주소·호스트 문제는 재시도 무의미
+    await new Promise(r => setTimeout(r, 300));
+    return once();
+  }
+}
+async function cfGetJSON(url, ms = 10000, signal) {
+  const txt = await cfFetch(url, ms);
+  return JSON.parse(txt);
+}
+
 /* r.jina.ai 프록시 큐 — 분당 20회 제한을 넘지 않게 직렬 처리 */
 const jina = { q: [], busy:false, lastAt:0, cool:0 };
-function jinaFetch(url, timeout = 22000, front = false) {
+function jinaQueue(url, timeout = 22000, front = false) {
   return new Promise((resolve, reject) => {
     const job = { url, resolve, reject, timeout };
     if (front) jina.q.unshift(job); else jina.q.push(job);
@@ -474,6 +520,19 @@ async function pumpJina() {
     setTimeout(pumpJina, 30);
   }
 }
+/* 화이트리스트 호스트는 고속 프록시 → 실패 시 r.jina.ai */
+function jinaFetch(url, timeout = 22000, front = false) {
+  if (cfEligible(url) && Date.now() >= cfDown) {
+    /* 프록시는 최소 8초까지 기다린다(차트처럼 짧은 타임아웃을 넘겨도 원 서버 지연을 견디게) */
+    return cfFetch(url, Math.min(Math.max(timeout, 8000), 12000)).catch((e) => {
+      const st = e && e.status;
+      if (st === 401 || st === 403 || st === 429 || st >= 500) cfDown = Date.now() + 45000;
+      return jinaQueue(url, timeout, front);
+    });
+  }
+  return jinaQueue(url, timeout, front);
+}
+
 /* jina 텍스트에서 JSON 객체/배열 추출 (중괄호·대괄호 짝 맞추기) */
 function parseJsonText(text, marker) {
   let start = marker ? text.indexOf(marker) : -1;
@@ -960,6 +1019,70 @@ async function loadMetals() {
   if (!r.some(x => x.status === 'fulfilled' && x.value)) throw new Error('귀금속 시세 실패');
 }
 
+/* ── 소스 6. 한투 KIS 국내선물 (Cloudflare Worker 경유) ────
+   코스피200·코스닥150·국채3/10년·미국달러·엔·유로·파운드 선물을 워커가 한 번에 받아온다.
+   워커가 만기(결제월 두 번째 목요일) 지난 월물을 건너뛰고 최근월물 코드를 스스로 골라 준다. */
+function kisItems() { return allItems().filter(it => it.src === 'cf_kis'); }
+function cmLabelOf(expiry) {
+  const m = /^(\d{4})-(\d{1,2})$/.exec(String(expiry || ''));
+  return m ? (+m[2]) + '월물' : '';
+}
+async function loadKisFutures(keys) {
+  const list = (keys && keys.length ? keys : kisItems().map(it => it.key));
+  if (!list.length) return;
+  const j = await getJSON(CF_PROXY + '/kis/futures?ids=' + encodeURIComponent(list.join(',')), 15000);
+  const arr = (j && j.items) || [];
+  const items = kisItems();
+  let ok = 0;
+  for (const d of arr) {
+    const p = num(d && d.price);
+    if (!(p > 0)) continue;
+    const it = items.find(x => x.key === d.id);
+    if (!it) continue;
+    const prev = num(d.prevClose) > 0 ? num(d.prevClose) : (isNum(d.change) ? p - num(d.change) : NaN);
+    state.quotes[it.id] = {
+      p, prev,
+      c: isNum(d.change) ? num(d.change) : (isNum(prev) ? p - prev : NaN),
+      pc: isNum(d.changePct) ? num(d.changePct) : (isNum(prev) && prev ? (p / prev - 1) * 100 : NaN),
+      open: num(d.open) > 0 ? num(d.open) : NaN,
+      high: num(d.high) > 0 ? num(d.high) : NaN,
+      low: num(d.low) > 0 ? num(d.low) : NaN,
+      vol: num(d.volume) > 0 ? num(d.volume) : NaN,
+      contract: d.code || '', expiry: String(d.expiry || '').replace(/-/g, '.'), cm: cmLabelOf(d.expiry), cmT: '',
+      ts: d.ts || Date.now(), src: '한투 KIS', delayed: false, mst: '',
+    };
+    ok++;
+  }
+  if (!ok) throw new Error('KIS 선물 시세 없음');
+}
+
+/* 해외선물(홍콩 항셍) — 한투 KIS 해외선물 시세. 최근월물은 워커가 알아서 고른다. */
+const KIS_OS = { hsif: { api: '/kis/hkfront', key: 'HSI' } };
+function kisOsItems() { return allItems().filter(it => it.src === 'cf_kis_os'); }
+async function loadKisOverseas() {
+  for (const it of kisOsItems()) {
+    const conf = KIS_OS[it.id];
+    if (!conf) continue;
+    try {
+      const d = await getJSON(CF_PROXY + conf.api + '?id=' + conf.key, 9000);
+      if (!d || !(num(d.price) > 0)) continue;
+      state.quotes[it.id] = {
+        p: num(d.price), prev: num(d.prev) > 0 ? num(d.prev) : NaN,
+        c: isNum(d.change) ? num(d.change) : NaN,
+        pc: isNum(d.changePct) ? num(d.changePct) : NaN,
+        open: num(d.open) > 0 ? num(d.open) : NaN, high: num(d.high) > 0 ? num(d.high) : NaN,
+        low: num(d.low) > 0 ? num(d.low) : NaN, vol: num(d.vol) > 0 ? num(d.vol) : NaN,
+        contract: d.symbol || '', expiry: String(d.expiry || '').replace(/-/g, '.'), cm: cmLabelOf(d.expiry), cmT: '',
+        ts: d.ts || Date.now(), src: '한투 KIS', delayed: false, mst: '',
+      };
+    } catch (_) { /* 다음 폴링에서 재시도 */ }
+  }
+}
+async function loadKisAll() {
+  const r = await Promise.allSettled([loadKisFutures(), loadKisOverseas()]);
+  if (!r.some(x => x.status === 'fulfilled')) throw (r[0] && r[0].reason) || new Error('KIS 시세 없음');
+}
+
 /* ── 소스 5. Yahoo 스파크 (스파크라인 + 폴백) ──────────── */
 const sparkFetched = { at: 0 };
 async function loadSparks() {
@@ -1112,6 +1235,7 @@ function loadCache() {
 /* ── 스케줄러 ─────────────────────────────────────────── */
 const SRC = {
   cnbc:    { last:0, min:0,     lock:false, fails:0, next:0 },
+  kis:     { last:0, min:0,     lock:false, fails:0, next:0 },
   coin:    { last:0, min:0,     lock:false, fails:0, next:0 },
   metals:  { last:0, min:25000, lock:false, fails:0, next:0 },
   nstk:    { last:0, min:10000, lock:false, fails:0, next:0 },
@@ -1138,7 +1262,7 @@ function run(key, fn, force) {
   const now = Date.now();
   if (now < s.next) return;
   if (state.settings.refresh === 0 && !force) return;          // 수동 모드
-  const floor = key === 'cnbc' ? refreshMs()
+  const floor = (key === 'cnbc' || key === 'kis') ? refreshMs()
     : key === 'coin' ? (wsHealthy() ? Math.max(30000, refreshMs()) : refreshMs()) // WS 정상이면 REST는 보험용
     : s.min;
   if (!force && now - s.last < floor) return;
@@ -1158,6 +1282,7 @@ async function tick(force) {
 
   // 자동 모드에선 CNBC는 2초 빠른 폴링이 담당 (수동 모드·강제 새로고침은 여기서)
   if (force || !fastOn) run('cnbc', () => loadCnbc(), force);
+  run('kis', () => loadKisAll(), force);
   run('coin', () => loadCoins(), force);
   run('metals', () => loadMetals(), force);
 
@@ -1176,7 +1301,7 @@ async function tick(force) {
 }
 
 /* ── 빠른 무음 폴링 루프 (CNBC 2초 · 국내 상세 3.2초) ── */
-const fast = { cnbcNext: 0, cnbcBusy: false, cnbcBackoff: 0, naverNext: 0, naverBusy: false };
+const fast = { cnbcNext: 0, cnbcBusy: false, cnbcBackoff: 0, naverNext: 0, naverBusy: false, kisNext: 0, kisBusy: false };
 function fastTick() {
   if (!fastActive()) return;
   const now = Date.now();
@@ -1192,6 +1317,19 @@ function fastTick() {
         .catch(() => { fast.cnbcBackoff = Math.min(15000, (fast.cnbcBackoff || 1900) * 2); })
         .finally(() => { fast.cnbcBusy = false; });
     } else fast.cnbcNext = now + 1000;
+  }
+  // 국내선물: 선물 탭·관심종목·상세를 보고 있을 때만 2.5초 (워커가 2초 캐시)
+  if (!fast.kisBusy && now >= fast.kisNext) {
+    const need = kisItems().filter(it => (CH.item && CH.item.id === it.id) || state.tab === 'fut' || state.watch.includes(it.id));
+    if (need.length) {
+      fast.kisBusy = true; fast.kisNext = now + 4000;
+      loadKisFutures(need.map(it => it.key))
+        .then(() => queuePaint()).catch(() => {})
+        .finally(() => { fast.kisBusy = false; });
+      if (kisOsItems().some(it => (CH.item && CH.item.id === it.id) || state.tab === 'fut' || state.watch.includes(it.id))) {
+        loadKisOverseas().then(() => queuePaint()).catch(() => {});
+      }
+    } else fast.kisNext = now + 5000;
   }
   // 국내 주식·지수: 열린 상세 종목만 집중 폴링 (r.jina.ai 분당 20회 한도 안에서)
   if (!fast.naverBusy && naverDetailOpen() && now >= fast.naverNext) {
@@ -1844,7 +1982,9 @@ function updateSheet() {
     if (nxtLive(it)) parts.push('프리·애프터 시세는 <b>넥스트레이드(NXT)</b> 기준이고, 정규장 종가는 <b>한국거래소(KRX)</b> 기준이에요.');
     if (it.src === 'nstk' || it.src === 'nidx') parts.push('국내 시세는 네이버 금융(한국거래소 기준)에서 받아와요.');
     if (it.src === 'cnbc' && it.cat !== 'fut') parts.push('해외 시세는 CNBC Quote 기준이며, 장 마감 뒤에는 마지막 거래가가 표시돼요.');
-    if (it.cat === 'fut') parts.push('선물은 CNBC·Yahoo 최근월물 기준이고, 차트는 같은 심볼의 실제 OHLC 봉이에요. 목록의 1월물·3월물 배지는 실제 계약월이에요.');
+    if (it.src === 'cf_kis') parts.push('국내선물 시세는 <b>한국투자증권 KIS OpenAPI</b>를 Cloudflare Worker로 중계해 받아와요. 만기가 지난 월물은 건너뛰고 최근월물을 스스로 골라요.' + (q && q.night ? ' 지금은 <b>야간선물</b> 시간대라 야간 체결가를 보여줘요(주간장은 08:45~15:45).' : ''));
+    if (it.src === 'cf_kis_os') parts.push('항셍 선물은 <b>한국투자증권 KIS 해외선물 시세</b> 기준이에요. 이 종목은 KIS가 OHLC 차트를 제공하지 않아 시세만 보여줘요.');
+    if (it.cat === 'fut' && it.src !== 'cf_kis' && it.src !== 'cf_kis_os') parts.push('선물은 CNBC·Yahoo 최근월물 기준이고, 차트는 같은 심볼의 실제 OHLC 봉이에요. 목록의 1월물·3월물 배지는 실제 계약월이에요.');
     if (isCentUnit(it.unit)) parts.push(`농산물 선물은 달러가 아닌 센트(¢) 호가예요. 이 종목은 ${SUF[it.unit]}(${it.unit === 'USDxbu' ? '부셸당 센트' : '파운드당 센트'}) 기준이에요.`);
     if (it.unit === 'PCT') parts.push('금리는 %로 표시하고, 등락은 bp(1bp=0.01%p)로 보여줘요.');
     if (it.cat === 'coin') parts.push('코인 시세·차트 마지막 봉은 업비트 WebSocket 체결가로 실시간 갱신돼요.');
@@ -2375,7 +2515,9 @@ async function cnbcRawBars(sym, bar, startMs, endMs, sig) {
   const unit = CB_BAR_MS[bar] || 1;
   const s = Math.floor(startMs / unit) * unit, e = Math.floor(endMs / unit) * unit;
   const url = `${CB_BARS}${encodeURIComponent(sym)}/${bar}/${utcStamp(s)}/${utcStamp(e)}/adjusted/UTC.json`;
-  const j = await getJSON(url, 9000, sig);
+  let j;
+  try { j = await cfGetJSON(url, 9000); }
+  catch (_) { j = await getJSON(url, 9000, sig); }
   const bars = j?.barData?.priceBars;
   if (!Array.isArray(bars)) throw new Error('CNBC 차트 응답 없음');
   return bars;
@@ -2634,6 +2776,28 @@ async function lineFallback(it, range, s) {
   };
 }
 
+/* 한투 KIS 국내선물 차트 — 워커가 일·주·월·년봉과 분봉(1분 원본을 집계)을 내려준다 */
+const KIS_IV = { '1m':1, '3m':3, '5m':5, '15m':15, '30m':30, '60m':60, '120m':120, '240m':240, 'D':'D', 'W':'W', 'MO':'M', 'Y':'Y' };
+function kisBarTime(b) {
+  const s = String(b.t || '');
+  if (s.length >= 16) return msKst(+s.slice(0, 4), +s.slice(5, 7), +s.slice(8, 10), +s.slice(11, 13), +s.slice(14, 16));
+  return msKst(+s.slice(0, 4), +s.slice(5, 7), +s.slice(8, 10));
+}
+async function kisCandles(it, range, sig) {
+  const iv = KIS_IV[range] || 'D';
+  const j = await getJSON(CF_PROXY + '/kis/chart?id=' + encodeURIComponent(it.key) + '&interval=' + iv, 14000, sig);
+  const arr = (j && j.bars) || [];
+  if (arr.length < 2) throw new Error('KIS 차트 없음');
+  const t = tfMeta(range);
+  const candles = mkCandles(arr.map(b => ({
+    t: typeof b.t === 'number' ? b.t : kisBarTime(b),
+    o: num(b.o), h: num(b.h), l: num(b.l), c: num(b.c), v: num(b.v),
+  })));
+  if (candles.length < 2) throw new Error('KIS 차트 없음');
+  const unitMs = t.kind === 'day' ? 86400000 : t.kind === 'week' ? 7 * 86400000 : t.kind === 'min' ? t.unit : 0;
+  return { candles, prev: state.quotes[it.id]?.prev ?? null, src: `한투 KIS · ${tfLabel(range)}`, unitMs, bucketMode: 'kst' };
+}
+
 async function chartData(it, range, force) {
   const key = `${it.id}|${range}`;
   if (!force) {
@@ -2660,7 +2824,9 @@ async function chartData(it, range, force) {
     finally { clearTimeout(tmr); }
     return null;
   };
-  if (it.src === 'coin') {
+  if (it.src === 'cf_kis') {
+    out = await tryStep((s) => kisCandles(it, range, s), '한투 KIS');
+  } else if (it.src === 'coin') {
     if (Date.now() >= upDeadUntil) {
       out = await tryStep((s) => upbitCandles(it, range, s), '업비트');
       if (!out && /429/.test(String((lastErr && lastErr.message) || ''))) markUpDead(60000);
@@ -2677,6 +2843,8 @@ async function chartData(it, range, force) {
   } else if (it.src === 'cnbc' || it.src === 'gold') {
     out = await tryStep((s) => cnbcCandles(it, range, null, s), 'CNBC');
     if (!out) out = await tryStep((s) => yahooCandles(it, range, s), 'Yahoo');
+  } else if (it.src === 'cf_kis_os') {
+    out = null;                       // 해외선물은 KIS가 차트 OHLC를 주지 않는다(시세만)
   } else if (it.src === 'derive') {
     out = await tryStep((s) => deriveCandles(it, range, s), '교차환율');
     if (!out) out = await tryStep((s) => yahooCandles(it, range, s), 'Yahoo');
@@ -5559,13 +5727,77 @@ function aiKeywords(it) {
       : new RegExp(esc, 'i');
   });
 }
-function aiNews(it) {
-  if (!NEWS.items.length) {
+/* 뉴스 합치기 — 종목 전용으로 받아온 기사(extra)를 일반 뉴스보다 앞에 두고, 같은 제목은 한 번만 */
+function aiNewsPool(base, extra) {
+  const out = [], seen = new Set();
+  const key = (t) => String(t || '').replace(/[^0-9a-z가-힣]/gi, '').slice(0, 40);
+  for (const n of (extra || []).concat(base || [])) {
+    const k = key(n && n.title);
+    if (!k || seen.has(k)) continue;
+    seen.add(k);
+    out.push(n);
+  }
+  return out;
+}
+/* Google News RSS(XML) → [{title,desc,link,ts}] */
+function rssNewsItems(txt) {
+  try {
+    const doc = new DOMParser().parseFromString(String(txt || ''), 'application/xml');
+    if (doc.querySelector('parsererror')) return [];
+    return Array.from(doc.querySelectorAll('item')).slice(0, 20).map(el => ({
+      title: newsClean(el.querySelector('title')?.textContent, 120),
+      link: (el.querySelector('link')?.textContent || '').trim(),
+      desc: newsDesc(el.querySelector('description')?.textContent, 140),
+      ts: newsParseDate(el.querySelector('pubDate')?.textContent) || 0,
+    })).filter(x => x.title);
+  } catch (_) { return []; }
+}
+/* 종목 전용 실시간 뉴스 — 국내 종목·지수는 네이버 종목뉴스, 그 밖은 Google News RSS.
+   AI 종합 분석을 누를 때만 1회 조회하고 3분 동안 재사용한다. */
+const AI_NEWS_CACHE = new Map();
+const NAVER_NEWS_CODE = { kospi: 'KOSPI', kosdaq: 'KOSDAQ', kospi200: 'KOSPI', kospi200f: 'KOSPI' };
+async function aiSymbolNews(it) {
+  const hit = AI_NEWS_CACHE.get(it.id);
+  if (hit && Date.now() - hit.at < 180000) return hit.items;
+  const out = [];
+  const code = /^\d{6}$/.test(it.key || '') ? it.key : (NAVER_NEWS_CODE[it.id] || '');
+  if (code) {
+    try {
+      const j = await getJSON(CF_PROXY + '/proxy?url=' + encodeURIComponent(
+        `https://m.stock.naver.com/api/news/stock/${code}?pageSize=15`) + '&ct=120', 9000);
+      for (const g of (Array.isArray(j) ? j : [])) {
+        for (const n of (g && g.items) || []) {
+          const t = String(n.titleFull || n.title || '').trim();
+          if (!t) continue;
+          const dt = String(n.datetime || '');
+          out.push({
+            title: t, link: n.mobileNewsUrl || '', desc: String(n.body || '').slice(0, 140),
+            ts: dt.length >= 12 ? msKst(+dt.slice(0, 4), +dt.slice(4, 6), +dt.slice(6, 8), +dt.slice(8, 10), +dt.slice(10, 12)) : 0,
+          });
+        }
+      }
+    } catch (_) {}
+  }
+  if (!out.length) {
+    try {
+      const q = (it.ko || it.en || '').replace(/\s+/g, ' ').trim();
+      if (q) out.push(...rssNewsItems(await cfFetch(
+        `https://news.google.com/rss/search?q=${encodeURIComponent(q)}&hl=ko&gl=KR&ceid=KR:ko`, 9000)));
+    } catch (_) {}
+  }
+  const items = out.slice(0, 20);
+  AI_NEWS_CACHE.set(it.id, { at: Date.now(), items });
+  return items;
+}
+
+function aiNews(it, extra) {
+  const pool = aiNewsPool(NEWS.items, extra);
+  if (!pool.length) {
     return { score: 50, n: 0, pos: 0, neg: 0, word: '중립', tip: `<p class="ai-tip">${AI_TXT('뉴스를 아직 불러오지 못했어요')}</p>`, tops: [] };
   }
   const keys = aiKeywords(it);
   const hits = [];
-  for (const n of NEWS.items) {
+  for (const n of pool) {
     const inTitle = keys.some(re => re.test(n.title || ''));
     const inDesc = keys.some(re => re.test(n.desc || ''));
     if (inTitle || inDesc) hits.push({ n, rank: inTitle ? 2 : 1 });
@@ -6184,7 +6416,9 @@ async function runAiAnalysis() {
     const val = aiValuation(it, f);
     const trend = aiTrend(it, candles);
     const heat = aiHeat(it, candles);
-    const news = aiNews(it);
+    let extraNews = [];
+    try { extraNews = await withTimeout(aiSymbolNews(it), 8000, 'AI 종목뉴스'); } catch (_) {}
+    const news = aiNews(it, extraNews);
     const overall = Math.round((val.score + trend.score + heat.score + news.score) / 4);
     AI.res = { it, at: Date.now(), val, trend, heat, news, overall, bars: candles.length, daily: !!daily, range: daily ? 'D' : CH.range };
     AI.at = Date.now();

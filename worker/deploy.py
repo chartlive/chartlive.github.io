@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+"""chartlive-proxy 워커 배포 스크립트 (Cloudflare Workers REST API).
+
+  · 시크릿은 절대 출력/저장하지 않는다. KIS App Secret 은 os.environ, App Key 는 인자로 받은
+    파일(기본: 이 핸드오프의 plan.md)에서 메모리로만 읽어 사용한다.
+  · 사용: python3 worker/deploy.py [--plan path/to/plan.md] [--no-secrets] [--appkey-file path]
+"""
+import argparse
+import json
+import os
+import re
+import sys
+import urllib.error
+import urllib.request
+import uuid
+
+ACCOUNT = "b3e93fad08edd19e10ed06a71700248a"
+SCRIPT = "chartlive-proxy"
+HERE = os.path.dirname(os.path.abspath(__file__))
+DEFAULT_PLAN = os.path.abspath(os.path.join(HERE, "..", "..", "..",
+                                            "handoffs", "⚡-cloudflare-worker-한투-코스피200-선물-및-고속-차트", "plan.md"))
+API = "https://api.cloudflare.com/client/v4"
+
+
+def token():
+    t = os.environ.get("CLOUDFLARE_API_TOKEN")
+    if not t:
+        sys.exit("CLOUDFLARE_API_TOKEN missing")
+    return t
+
+
+def api(method, path, body=None, ctype="application/json"):
+    data = None
+    if body is not None:
+        data = body if isinstance(body, bytes) else json.dumps(body).encode()
+    req = urllib.request.Request(API + path, data=data, method=method,
+                                 headers={"Authorization": "Bearer " + token(), "Content-Type": ctype})
+    try:
+        with urllib.request.urlopen(req, timeout=90) as f:
+            return f.status, json.load(f)
+    except urllib.error.HTTPError as e:
+        try:
+            return e.code, json.load(e)
+        except Exception:
+            return e.code, {"raw": e.read()[:300].decode("utf-8", "replace")}
+
+
+def app_key(plan_path):
+    env_key = os.environ.get("KIS_APP_KEY")
+    if env_key:
+        return env_key.strip()
+    txt = open(plan_path, encoding="utf-8").read()
+    m = re.search(r"KIS App Key:\s*`([^`]+)`", txt)
+    if not m:
+        sys.exit("app key not found in plan")
+    return m.group(1).strip()
+
+
+def upload(source, metadata):
+    boundary = "----cf" + uuid.uuid4().hex
+    parts = []
+    parts.append(("--" + boundary + "\r\n").encode())
+    parts.append(b'Content-Disposition: form-data; name="metadata"\r\nContent-Type: application/json\r\n\r\n')
+    parts.append(json.dumps(metadata).encode() + b"\r\n")
+    parts.append(("--" + boundary + "\r\n").encode())
+    parts.append(b'Content-Disposition: form-data; name="index.js"; filename="index.js"\r\n'
+                 b"Content-Type: application/javascript+module\r\n\r\n")
+    parts.append(open(source, "rb").read() + b"\r\n")
+    parts.append(("--" + boundary + "--\r\n").encode())
+    body = b"".join(parts)
+    st, res = api("PUT", f"/accounts/{ACCOUNT}/workers/scripts/{SCRIPT}", body,
+                  ctype="multipart/form-data; boundary=" + boundary)
+    print("upload:", st, "success=", res.get("success"), "errors=", res.get("errors"))
+    return st == 200 and res.get("success")
+
+
+def put_secret(name, value):
+    st, res = api("PUT", f"/accounts/{ACCOUNT}/workers/scripts/{SCRIPT}/secrets",
+                  {"name": name, "text": value, "type": "secret_text"})
+    print(f"secret {name}:", st, res.get("success"), res.get("errors"))
+    return st == 200 and res.get("success")
+
+
+def enable_subdomain():
+    st, res = api("POST", f"/accounts/{ACCOUNT}/workers/scripts/{SCRIPT}/subdomain",
+                  {"enabled": True, "previews_enabled": False})
+    print("subdomain:", st, res.get("success"), str(res.get("result"))[:120], res.get("errors"))
+    st2, res2 = api("GET", f"/accounts/{ACCOUNT}/workers/subdomain")
+    print("subdomain name:", (res2.get("result") or {}).get("subdomain"))
+    return res2.get("result") or {}
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--plan", default=DEFAULT_PLAN)
+    ap.add_argument("--source", default=os.path.join(HERE, "index.js"))
+    ap.add_argument("--no-secrets", action="store_true")
+    ap.add_argument("--compat", default="2024-12-01")
+    a = ap.parse_args()
+
+    meta = {"main_module": "index.js", "compatibility_date": a.compat,
+            "compatibility_flags": ["nodejs_compat"],
+            "observability": {"enabled": True}}
+    ok = upload(a.source, meta)
+    if not ok:
+        sys.exit(1)
+    if not a.no_secrets:
+        key = app_key(a.plan)
+        sec = os.environ.get("KIS_APP_SECRET")
+        if not sec:
+            sys.exit("KIS_APP_SECRET missing")
+        put_secret("KIS_APP_KEY", key)
+        put_secret("KIS_APP_SECRET", sec)
+    sub = enable_subdomain()
+    name = sub.get("subdomain") or "chartlive"
+    print("URL: https://%s.%s.workers.dev" % (SCRIPT, name))
+
+
+if __name__ == "__main__":
+    main()
