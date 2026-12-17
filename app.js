@@ -1262,7 +1262,8 @@ function run(key, fn, force) {
   const now = Date.now();
   if (now < s.next) return;
   if (state.settings.refresh === 0 && !force) return;          // 수동 모드
-  const floor = (key === 'cnbc' || key === 'kis') ? refreshMs()
+  const floor = key === 'cnbc' ? refreshMs()
+    : key === 'kis' ? Math.max(12000, refreshMs())   // KIS는 호출 제한이 있어 배경 갱신은 12초에 한 번
     : key === 'coin' ? (wsHealthy() ? Math.max(30000, refreshMs()) : refreshMs()) // WS 정상이면 REST는 보험용
     : s.min;
   if (!force && now - s.last < floor) return;
@@ -1320,7 +1321,10 @@ function fastTick() {
   }
   // 국내선물: 선물 탭·관심종목·상세를 보고 있을 때만 2.5초 (워커가 2초 캐시)
   if (!fast.kisBusy && now >= fast.kisNext) {
-    const need = kisItems().filter(it => (CH.item && CH.item.id === it.id) || state.tab === 'fut' || state.watch.includes(it.id));
+    /* 자주 보는 3종(코스피200·코스닥150·미국달러)만 빠르게 — 나머지는 배경 갱신(12초)이 채운다 */
+    const KIS_FAST = ['kospi200', 'kosdaq150', 'usdfut'];
+    const need = kisItems().filter(it => KIS_FAST.includes(it.key)
+      || (CH.item && CH.item.id === it.id) || state.watch.includes(it.id));
     if (need.length) {
       fast.kisBusy = true; fast.kisNext = now + 4000;
       loadKisFutures(need.map(it => it.key))
@@ -2806,7 +2810,7 @@ async function chartData(it, range, force) {
   }
   let out = null, lastErr = null;
   /* 단일 소스가 3.8초를 넘기면 연결을 끊고 곧장 다음 소스로 넘어간다 */
-  const CH_BUDGET = 3800;
+  const CH_BUDGET = 9000;   // 프록시가 최소 8초는 기다리므로 그보다 길게
   const tryStep = async (fn, tag) => {
     const ctl = new AbortController();
     let tmr = 0;

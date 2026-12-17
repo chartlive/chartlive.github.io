@@ -86,7 +86,22 @@ async function kisToken(env) {
   return memTok.t;
 }
 
+/* 모든 KIS 호출을 한 줄로 세워 초당 제한(EGW00201)을 피한다 — 4/sec 내외 */
+let kisChain = Promise.resolve();
+function kisQueue(fn, gap = 60) {
+  const p = kisChain.then(async () => {
+    try { return await fn(); }
+    finally { await new Promise((r) => setTimeout(r, gap)); }
+  });
+  kisChain = p.catch(() => {});
+  return p;
+}
+
 async function kisGet(env, path, params, trId, timeout = 9000) {
+  return kisQueue(() => kisGetRaw(env, path, params, trId, timeout));
+}
+
+async function kisGetRaw(env, path, params, trId, timeout = 9000) {
   const token = await kisToken(env);
   const url = KIS_BASE + path + '?' + new URLSearchParams(params).toString();
   const ctl = new AbortController();
@@ -288,9 +303,11 @@ async function minuteChart(env, code, mkt, barSec, pages) {
   }
   const seen = new Set();
   const uniq = all.filter((b) => (seen.has(b.t) ? false : (seen.add(b.t), true)));
-  /* 마지막 거래일 봉만 남긴다 — 이어받기 과정에서 섞인 지난 날 봉을 걷어낸다 */
-  const lastDay = uniq.length ? uniq[uniq.length - 1].t.slice(0, 10) : '';
-  const bars = lastDay ? uniq.filter((b) => b.t.slice(0, 10) === lastDay) : uniq;
+  /* 최근 30시간만 남긴다 — 주간장에 이어지는 야간장 봉까지 한 번에 보이게 */
+  if (!uniq.length) return { bars: uniq, err };
+  const lastMs = Date.parse(uniq[uniq.length - 1].t.replace(' ', 'T') + ':00Z');
+  const cut = lastMs - 30 * 3600 * 1000;
+  const bars = uniq.filter((b) => Date.parse(b.t.replace(' ', 'T') + ':00Z') >= cut);
   return { bars, err };
 }
 function aggregate(bars, n) {
@@ -367,7 +384,6 @@ export default {
             const i = cursor++;
             if (i >= keys.length) return;
             const k = keys[i];
-            if (i) await new Promise((r) => setTimeout(r, 120));
             let r = await priceOf(env, k).catch((e) => ({ ok: false, id: k, error: String(e.message || e) }));
             if (!r || !r.ok) {
               await new Promise((res) => setTimeout(res, 250));
@@ -377,7 +393,7 @@ export default {
             out[i] = r;
           }
         };
-        await Promise.all([worker(), worker(), worker()]);
+        await Promise.all([worker(), worker()]);
         const d = { ok: true, ts: now, night: nightNow(), items: out };
         memFut = { k: ids, t: now, d };
         return jbody(d, 200, { 'cache-control': 'public, max-age=2' });
