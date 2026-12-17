@@ -524,6 +524,7 @@ async function coinTickers(ex) {
 /* ── 고속 프록시 화이트리스트 ── */
 const ALLOW = new Set([
   'm.stock.naver.com', 'api.stock.naver.com', 'polling.finance.naver.com',
+  'ac.stock.naver.com',
   'query1.finance.yahoo.com', 'query2.finance.yahoo.com',
   'quote.cnbc.com', 'webapi.cnbc.com', 'ts-api.cnbc.com', 'news.google.com',
   'api.upbit.com', 'api.bithumb.com',
@@ -536,7 +537,7 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.3.0', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.3.1', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
           keyHint: String(env.KIS_APP_KEY || '').slice(-2), night: nightNow(), t: new Date().toISOString() });
       }

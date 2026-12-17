@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.5.5';
+const VERSION = 'v4.6.0';
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');
@@ -460,7 +460,7 @@ async function getText(url, ms = 20000, signal) {
    네이버·야후·CNBC를 서버사이드에서 그대로 중계한다. 응답 0.1~0.3초로 r.jina.ai(2~8초·분당 20회
    제한)의 지연·401·429 문제를 없앤다. 워커가 막히면 자동으로 기존 r.jina.ai 폴백으로 넘어간다. */
 const CF_PROXY = 'https://chartlive-proxy.chartlive.workers.dev';
-const CF_HOSTS = new Set(['m.stock.naver.com', 'api.stock.naver.com', 'polling.finance.naver.com',
+const CF_HOSTS = new Set(['m.stock.naver.com', 'api.stock.naver.com', 'polling.finance.naver.com', 'ac.stock.naver.com',
   'query1.finance.yahoo.com', 'query2.finance.yahoo.com', 'quote.cnbc.com', 'webapi.cnbc.com',
   'ts-api.cnbc.com', 'news.google.com', 'api.upbit.com', 'api.bithumb.com']);
 let cfDown = 0;
@@ -2018,6 +2018,7 @@ function openSheet(id) {
   if (land.on) exitLandscape();
   sheetId = id;
   CH.item = it; CH.range = savedRange(); CH.candles = []; CH.prev = null; CH.view = null; CH.busy = false;
+  drawLoad(it);                       // v4.6.0 · 종목별로 저장한 그림(ml.drawings.1) 복원
   CH.hover = null; CH.pinned = false; CH.pinIdx = null; CH.lineOnly = false; CH.reason = '';
   CH.unitMs = 0; CH.bucketMode = 'tz';
   sheetShown.id = id; sheetShown.p = NaN;
@@ -2101,6 +2102,7 @@ function buildSheet(it) {
         <div class="ctype" id="chartType" role="group" aria-label="차트 형식">
           <button type="button" data-ct="candle">봉</button>
           <button type="button" data-ct="line">선</button>
+          <button type="button" id="drawBtn" class="cfull cdraw" aria-label="차트에 그리기" aria-pressed="false" title="차트에 그리기">✏️</button>
           <button type="button" id="chartCap" class="cfull ccap" data-cap="chart" aria-label="차트 캡처" title="차트 캡처">📷</button>
           <button type="button" id="chartPort" class="cfull" aria-label="세로 전체화면" title="세로로 크게 보기">⛶</button>
           <button type="button" id="chartLand" class="cfull" aria-label="가로 회전 전체화면" title="가로로 돌려 보기">⟳</button>
@@ -2112,6 +2114,16 @@ function buildSheet(it) {
         <button type="button" data-ind="bb" class="${CH.ind.bb ? 'on' : ''}">볼린저</button>
         <button type="button" data-ind="rsi" class="${CH.ind.rsi ? 'on' : ''}">RSI</button>
         <button type="button" data-ind="macd" class="${CH.ind.macd ? 'on' : ''}">MACD</button>
+        <button type="button" data-ind="profile" class="${CH.ind.profile ? 'on' : ''}">매물대</button>
+      </div>
+      <div class="chart-draw" id="chartDraw" hidden role="group" aria-label="그리기 도구">
+        <button type="button" data-dt="trend">추세선</button>
+        <button type="button" data-dt="hline">수평선</button>
+        <button type="button" data-dt="vline">수직선</button>
+        <button type="button" data-dt="quarters">4등분선</button>
+        <button type="button" data-dt="fib">피보나치</button>
+        <button type="button" data-dt="undo" class="dw-act">되돌리기</button>
+        <button type="button" data-dt="clear" class="dw-act">전체 삭제</button>
       </div>
       <div class="chart-legend" id="chartLegend"></div>
       <div class="chart-indlegend" id="indLegend"></div>
@@ -2159,6 +2171,22 @@ function buildSheet(it) {
     syncChartHeight();
     updateChartLegend(); scheduleDraw();
   };
+  /* v4.6.0 · 그리기 도구 모음 접기/펼치기 + 도구 선택 */
+  const drawBtn = $('#drawBtn');
+  if (drawBtn) drawBtn.onclick = () => {
+    const row = $('#chartDraw'); if (!row) return;
+    row.hidden = !row.hidden;
+    if (row.hidden) drawToolOff(); else { syncDrawUI(); }
+  };
+  const drawRow = $('#chartDraw');
+  if (drawRow) drawRow.onclick = (e) => {
+    const b = e.target.closest('[data-dt]');
+    if (!b) return;
+    const k = b.dataset.dt;
+    if (k === 'undo') { drawUndo(); return; }
+    if (k === 'clear') { drawClearAll(); return; }
+    drawToolSet(k);
+  };
   const cp = $('#chartPort');
   if (cp) cp.onclick = () => { if (land.on && land.mode === 'port') closeChartFull(); else openChartFull('port'); };
   const cl = $('#chartLand');
@@ -2186,6 +2214,7 @@ function buildSheet(it) {
   bindChartEvents();
   updateChartTypeUI();
   updateChartLegend();
+  syncDrawUI();
   updateSheet();
 }
 
@@ -2348,11 +2377,14 @@ const tfLabel = (r) => (window.ML ? ML.tfLabel(r) : tfMeta(r).label);
 
 const CH = {
   range: (TF_KEYS.concat(TF_BIG).includes(LS.get('ml.tf', 'D')) ? LS.get('ml.tf', 'D') : 'D'),
-  ind: Object.assign({ vol:false, ma:false, bb:false, rsi:false, macd:false }, LS.get('ml.ind.1', {}) || {}),
+  ind: Object.assign({ vol:false, ma:false, bb:false, rsi:false, macd:false, profile:false }, LS.get('ml.ind.1', {}) || {}),
   candles: [], prev: null, item: null, busy: false, cache: new Map(),
   lineOnly: false, reason: '', src: '', unitMs: 0, bucketMode: 'tz', view: null, follow: true,
   hover: null, pinned: false, pointers: new Map(), drag: null, pinch: null,
   raf: 0, reqId: 0, lastTap: 0, geo: null, colors: null, colorsKey: '',
+  /* v4.6.0 · 일반 차트 그리기 — 도구·임시 점·종목별 그림 저장소(ml.drawings.1) */
+  drawings: LS.get('ml.drawings.1', {}) || {}, drawList: [], drawTool: '', drawPts: [], drawPrev: null,
+  drawing: false, drawPtr: 0, drawStart: null, drawItemId: '',
 };
 
 /* 월·년 경계 (거래소 시간대 기준) */
@@ -3400,6 +3432,317 @@ function scheduleDraw() {
 }
 function monthKeyKst(t) { const p = tzParts(t, 'Asia/Seoul'); return `${p.y}.${String(p.m).padStart(2, '0')}`; }
 function yearKeyKst(t) { return String(tzParts(t, 'Asia/Seoul').y); }
+
+/* ── v4.6.0 · 일반 차트 그리기 도구 ────────────────────────────
+   추세선·수평선·수직선·4등분선·피보나치. 그린 그림은 종목 id별로 localStorage
+   (ml.drawings.1)에 저장하고, 점은 봉 인덱스가 아니라 시각(t)+가격(v)으로 남겨
+   줌·이동·주기 변경 뒤에도 같은 자리에 그려진다. */
+const DRAW_KEY = 'ml.drawings.1';
+const DRAW_MAX = 60;
+const DRAW_COL = { trend:'#4f7cff', hline:'#8fa6c8', vline:'#8fa6c8', quarters:'#f0b90b', fib:'#b07cf6' };
+const DT = (s) => (window.ML ? ML.t(s) : s);
+
+function drawSave() {
+  if (!CH.item) return;
+  CH.drawings[CH.item.id] = CH.drawList.slice(-DRAW_MAX);
+  try { LS.set(DRAW_KEY, CH.drawings); } catch (_) {}
+  syncDrawUI();
+}
+function drawLoad(it) {
+  CH.drawItemId = it ? it.id : '';
+  const v = (it && CH.drawings[it.id]) || [];
+  CH.drawList = Array.isArray(v) ? v.filter(d => d && d.k).slice(-DRAW_MAX) : [];
+  CH.drawTool = ''; CH.drawPts = []; CH.drawPrev = null; CH.drawing = false; CH.drawPtr = 0; CH.drawStart = null;
+  syncDrawUI();
+}
+function syncDrawUI() {
+  const bar = $('#chartDraw');
+  if (bar) $$('#chartDraw [data-dt]').forEach(b => b.classList.toggle('on', !!CH.drawTool && CH.drawTool === b.dataset.dt));
+  const btn = $('#drawBtn');
+  if (btn) {
+    const n = CH.drawList.length;
+    btn.classList.toggle('on', !!CH.drawTool || n > 0);
+    btn.dataset.n = n ? String(n) : '';
+    btn.setAttribute('aria-pressed', CH.drawTool ? 'true' : 'false');
+    btn.title = CH.drawTool ? DT('그리기 도구 사용 중') : DT('차트에 그리기');
+  }
+  const wrap = $('#chartWrap');
+  if (wrap) wrap.classList.toggle('drawing', !!CH.drawTool);
+}
+function drawToolOff() {
+  CH.drawTool = ''; CH.drawPts = []; CH.drawPrev = null; CH.drawing = false; CH.drawPtr = 0;
+  syncDrawUI(); scheduleDraw();
+}
+function drawToolSet(k) {
+  if (CH.drawTool === k) { drawToolOff(); return; }
+  CH.drawTool = k; CH.drawPts = []; CH.drawPrev = null; CH.drawing = false;
+  CH.hover = null; CH.pinned = false; CH.pinIdx = null;
+  updateChartLegend();
+  const two = (k === 'trend' || k === 'quarters' || k === 'fib');
+  toast(two ? DT('차트에서 두 점을 탭하거나 끌어서 그려 주세요') : DT('차트에서 원하는 위치를 탭하세요'));
+  syncDrawUI(); scheduleDraw();
+}
+function drawUndo() {
+  if (!CH.drawList.length) { toast(DT('지울 그림이 없어요')); return; }
+  CH.drawList.pop(); drawSave(); scheduleDraw();
+}
+function drawClearAll() {
+  if (!CH.drawList.length) { toast(DT('지울 그림이 없어요')); return; }
+  CH.drawList = []; drawSave(); scheduleDraw();
+  toast(DT('그린 그림을 모두 지웠어요'));
+}
+/* 시각(t) → 지금 차트의 봉 인덱스 (가까운 봉) */
+function drawIdxOf(t) {
+  const cs = CH.candles;
+  if (!cs || !cs.length || !isNum(t)) return null;
+  let lo = 0, hi = cs.length - 1;
+  while (lo < hi) { const m = (lo + hi) >> 1; if (cs[m].t < t) lo = m + 1; else hi = m; }
+  if (lo > 0 && Math.abs(cs[lo - 1].t - t) <= Math.abs(cs[lo].t - t)) return lo - 1;
+  return lo;
+}
+/* 캔버스 좌표 → {t, v, i} (줌·이동·전체화면 좌표계 모두 CH.geo 기준) */
+function chartDataAt(x, y) {
+  const g = CH.geo, cs = CH.candles;
+  if (!g || !CH.view || !cs || !cs.length) return null;
+  const a = CH.view.a, b = CH.view.b, span = Math.max(1e-6, b - a);
+  const iF = a + ((x - g.padL) / Math.max(1, g.plotW)) * span;
+  const i = Math.max(0, Math.min(cs.length - 1, Math.round(iF)));
+  const yy = Math.max(g.padT, Math.min(g.padT + g.priceH, y));
+  const v = g.lo + (1 - (yy - g.padT) / Math.max(1, g.priceH)) * (g.hi - g.lo);
+  return { t: cs[i].t, v, i };
+}
+function drawAdd(d) {
+  if (!CH.item || !d || !d.k) return;
+  CH.drawList.push(d);
+  if (CH.drawList.length > DRAW_MAX) CH.drawList.shift();
+  drawSave(); scheduleDraw();
+}
+function drawCommit(p2) {
+  const p1 = CH.drawPts && CH.drawPts[0];
+  if (!p1 || !p2) return;
+  const sameX = Math.abs(p1.t - p2.t) < 1;
+  const sameY = Math.abs(p1.v - p2.v) < Math.max(1e-9, Math.abs(p1.v) * 1e-5);
+  if (sameX || ((CH.drawTool === 'quarters' || CH.drawTool === 'fib') && sameY)) {
+    toast(DT('두 점을 조금 더 떨어뜨려 주세요'));
+    CH.drawPts = [p2]; CH.drawPrev = null; CH.drawing = false;
+    scheduleDraw(); return;
+  }
+  drawAdd({ k: CH.drawTool, a: { t: p1.t, v: p1.v }, b: { t: p2.t, v: p2.v } });
+  drawToolOff();
+}
+function drawPointerDown(e, pt) {
+  const cv = $('#chartCanvas');
+  try { if (cv) cv.setPointerCapture(e.pointerId); } catch (_) {}
+  const dp = chartDataAt(pt.x, pt.y);
+  if (!dp) return;
+  if (CH.drawTool === 'hline') { drawAdd({ k:'hline', v: dp.v }); drawToolOff(); return; }
+  if (CH.drawTool === 'vline') { drawAdd({ k:'vline', t: dp.t }); drawToolOff(); return; }
+  if (!CH.drawPts || !CH.drawPts.length) {
+    CH.drawPts = [dp]; CH.drawPrev = null; CH.drawing = true; CH.drawPtr = e.pointerId;
+    CH.drawStart = { x: pt.x, y: pt.y };
+    scheduleDraw();
+    return;
+  }
+  drawCommit(dp);
+}
+function drawPointerMove(e) {
+  if (!CH.drawing || e.pointerId !== CH.drawPtr) return;
+  const pt = chartPoint(e.clientX, e.clientY);
+  const dp = chartDataAt(pt.x, pt.y);
+  if (!dp) return;
+  CH.drawPrev = dp; scheduleDraw();
+}
+function drawPointerUp(e) {
+  if (!CH.drawing || e.pointerId !== CH.drawPtr) return;
+  CH.drawing = false;
+  const pt = chartPoint(e.clientX, e.clientY);
+  const moved = CH.drawStart && (Math.abs(pt.x - CH.drawStart.x) > 8 || Math.abs(pt.y - CH.drawStart.y) > 8);
+  if (!moved) return;                    // 첫 점만 찍은 상태 — 두 번째 탭을 기다린다
+  const dp = chartDataAt(pt.x, pt.y);
+  if (dp) drawCommit(dp);
+}
+/* 그린 그림 렌더 — drawChart 안에서 봉·지표 위에 얹는다 */
+function renderDrawings(ctx, E) {
+  const list = CH.drawList || [];
+  const ghost = (CH.drawTool && CH.drawPts && CH.drawPts.length && CH.drawPrev)
+    ? [{ k: CH.drawTool, a: CH.drawPts[0], b: CH.drawPrev, ghost: true }] : [];
+  if (!list.length && !ghost.length) return;
+  const g = E.g, priceH = E.priceH;
+  const xOfT = (t) => { const i = drawIdxOf(t); return i == null ? null : E.xOf(i); };
+  const yTop = g.padT, yBot = g.padT + priceH;
+  const inY = (y) => y >= yTop - 1 && y <= yBot + 1;
+  const clipPlot = () => { ctx.beginPath(); ctx.rect(g.padL - 1, yTop - 1, g.plotW + 2, priceH + 2); ctx.clip(); };
+  /* 라벨은 모든 도형을 그린 뒤 마지막에 얹는다(추세선·캔들에 글자가 가리지 않게) */
+  const labelQ = [];
+  const pill = (txt, y, col, align) => labelQ.push(() => {
+    ctx.save();
+    ctx.font = '700 9px Pretendard, -apple-system, sans-serif';
+    const tw = ctx.measureText(txt).width;
+    const x = align === 'left' ? g.padL + 4 : g.padL + g.plotW - 4 - tw;
+    const bx = align === 'left' ? g.padL + 1 : g.padL + g.plotW - 7 - tw;
+    ctx.fillStyle = withAlpha(E.C.card || '#111823', 0.9);
+    roundRect(ctx, bx, y - 7, tw + 8, 14, 4); ctx.fill();
+    ctx.fillStyle = col; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(txt, x, y + 0.5);
+    ctx.restore();
+  });
+  const drawOne = (d) => {
+    const col = DRAW_COL[d.k] || E.C.accent || '#4f7cff';
+    const aw = d.ghost ? 0.55 : 0.95;
+    if (d.k === 'hline') {
+      const y = E.yOf(d.v);
+      if (!inY(y)) return;
+      ctx.save(); clipPlot();
+      ctx.strokeStyle = col; ctx.lineWidth = 1.3; ctx.globalAlpha = aw; ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(g.padL, Math.round(y) + 0.5); ctx.lineTo(g.padL + g.plotW, Math.round(y) + 0.5); ctx.stroke();
+      ctx.restore();
+      pill(fmt(d.v, E.dp) + E.cmk, y, col, 'right');
+      return;
+    }
+    if (d.k === 'vline') {
+      const x = xOfT(d.t); if (x == null || x < g.padL - 1 || x > g.padL + g.plotW + 1) return;
+      ctx.save(); clipPlot();
+      ctx.strokeStyle = col; ctx.lineWidth = 1.3; ctx.globalAlpha = aw; ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(Math.round(x) + 0.5, yTop); ctx.lineTo(Math.round(x) + 0.5, yBot); ctx.stroke();
+      ctx.restore();
+      const i = drawIdxOf(d.t); const c = i == null ? null : CH.candles[i];
+      if (c) {
+        const txt = crossTimeLabel(c.t, CH.range);
+        labelQ.push(() => {
+          ctx.save();
+          ctx.font = '700 9px Pretendard, -apple-system, sans-serif';
+          const tw = ctx.measureText(txt).width;
+          const bx = Math.max(g.padL, Math.min(g.padL + g.plotW - tw - 8, x - tw / 2 - 4));
+          ctx.fillStyle = withAlpha(E.C.card || '#111823', 0.92);
+          roundRect(ctx, bx, yBot - 17, tw + 8, 14, 4); ctx.fill();
+          ctx.fillStyle = col; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+          ctx.fillText(txt, bx + 4, yBot - 10);
+          ctx.restore();
+        });
+      }
+      return;
+    }
+    if (d.k === 'trend') {
+      const xa = xOfT(d.a.t), xb = xOfT(d.b.t);
+      if (xa == null || xb == null) return;
+      const ya = E.yOf(d.a.v), yb = E.yOf(d.b.v);
+      ctx.save(); clipPlot();
+      ctx.strokeStyle = col; ctx.lineWidth = d.ghost ? 1.2 : 1.7; ctx.globalAlpha = aw;
+      ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(xa, ya); ctx.lineTo(xb, yb); ctx.stroke();
+      for (const [x, y] of [[xa, ya], [xb, yb]]) {
+        ctx.beginPath(); ctx.arc(x, y, 2.8, 0, Math.PI * 2);
+        ctx.fillStyle = col; ctx.fill(); ctx.strokeStyle = E.C.card || '#111823'; ctx.lineWidth = 1.2; ctx.stroke();
+      }
+      ctx.restore();
+      return;
+    }
+    if (d.k === 'quarters' || d.k === 'fib') {
+      const rs = d.k === 'quarters' ? [0, 25, 50, 75, 100] : [0, 23.6, 38.2, 50, 61.8, 100];
+      const top = Math.max(d.a.v, d.b.v), bot = Math.min(d.a.v, d.b.v);
+      const yA = E.yOf(top), yB = E.yOf(bot);
+      ctx.save(); clipPlot();
+      ctx.globalAlpha = d.ghost ? 0.05 : 0.07; ctx.fillStyle = col;
+      ctx.fillRect(g.padL, Math.min(yA, yB), g.plotW, Math.abs(yB - yA));
+      ctx.globalAlpha = aw; ctx.strokeStyle = col; ctx.lineWidth = 1; ctx.setLineDash(d.ghost ? [4, 3] : []);
+      for (const r of rs) {
+        const y = E.yOf(top + (bot - top) * r / 100);
+        if (!inY(y)) continue;
+        ctx.beginPath(); ctx.moveTo(g.padL, Math.round(y) + 0.5); ctx.lineTo(g.padL + g.plotW, Math.round(y) + 0.5); ctx.stroke();
+      }
+      /* 선택한 두 시점을 얇은 세로선으로 표시 */
+      ctx.setLineDash([3, 3]); ctx.globalAlpha = d.ghost ? 0.3 : 0.4;
+      for (const t of [d.a.t, d.b.t]) {
+        const x = xOfT(t); if (x == null) continue;
+        ctx.beginPath(); ctx.moveTo(Math.round(x) + 0.5, yTop); ctx.lineTo(Math.round(x) + 0.5, yBot); ctx.stroke();
+      }
+      ctx.restore();
+      /* 비율·가격 라벨 — 가까운 레벨끼리 겹치지 않게 12px씩 밀어 놓는다 */
+      const rows = rs.map(r => ({ y: E.yOf(top + (bot - top) * r / 100), r, p: top + (bot - top) * r / 100 }))
+        .filter(o => inY(o.y)).sort((a, b) => a.y - b.y);
+      for (let i = 1; i < rows.length; i++) if (rows[i].y - rows[i - 1].y < 12) rows[i].y = rows[i - 1].y + 12;
+      for (const o of rows) pill(`${o.r}%  ${fmt(o.p, E.dp)}${E.cmk}`, o.y, col, 'right');
+    }
+  };
+  for (const d of list) drawOne(d);
+  for (const d of ghost) drawOne(d);
+  if (labelQ.length) {
+    ctx.save();
+    ctx.textBaseline = 'middle';
+    for (const f of labelQ) f();
+    ctx.restore();
+  }
+  /* 첫 점만 찍힌 상태의 앵커 표시 */
+  if (!ghost.length && CH.drawPts && CH.drawPts.length) {
+    const p = CH.drawPts[0]; const x = xOfT(p.t); const y = E.yOf(p.v);
+    if (x != null && inY(y)) {
+      ctx.save();
+      ctx.beginPath(); ctx.arc(x, y, 3.4, 0, Math.PI * 2);
+      ctx.fillStyle = DRAW_COL[CH.drawTool] || '#4f7cff'; ctx.globalAlpha = 0.9; ctx.fill();
+      ctx.restore();
+    }
+  }
+}
+/* ── v4.6.0 · 매물대(Volume Profile) ────────────────────────────
+   화면에 보이는 봉(vi0~vi1)의 거래량을 가격 20~24구간에 나눠 쌓는다.
+   각 봉의 거래량은 그 봉의 저가~고가 구간에 고르게 분배하고, 거래량이 없는
+   지수·환율은 봉 빈도로 대신한다. 최대 구간(POC)을 점선+가격 라벨로 강조. */
+function volumeProfile(cs, i0, i1, lo, hi, bins) {
+  const B = bins || 22;
+  if (!cs || !cs.length || !(hi > lo)) return null;
+  const step = (hi - lo) / B;
+  const acc = new Array(B).fill(0);
+  let hasVol = false;
+  for (let i = i0; i <= i1; i++) { const c = cs[i]; if (c && isNum(c.v) && c.v > 0) { hasVol = true; break; } }
+  for (let i = i0; i <= i1; i++) {
+    const c = cs[i]; if (!c || !isNum(c.c)) continue;
+    const w = hasVol ? (isNum(c.v) && c.v > 0 ? c.v : 0) : 1;
+    if (!(w > 0)) continue;
+    const pl = isNum(c.l) ? c.l : c.c, ph = isNum(c.h) ? c.h : c.c;
+    let b0 = Math.floor((Math.min(pl, ph) - lo) / step);
+    let b1 = Math.floor((Math.max(pl, ph) - lo) / step);
+    b0 = Math.max(0, Math.min(B - 1, b0)); b1 = Math.max(0, Math.min(B - 1, b1));
+    if (b1 < b0) { const t = b0; b0 = b1; b1 = t; }
+    const k = b1 - b0 + 1;
+    for (let b = b0; b <= b1; b++) acc[b] += w / k;
+  }
+  let max = 0, poc = -1;
+  for (let b = 0; b < B; b++) if (acc[b] > max) { max = acc[b]; poc = b; }
+  if (!(max > 0)) return null;
+  return { acc, max, step, lo, hi, B, poc, hasVol };
+}
+function paintProfile(ctx, g, yOf, prof, dp, cmk, C) {
+  if (!prof) return;
+  const maxW = Math.max(30, g.plotW * 0.34);
+  const bw = 0.72;
+  ctx.save();
+  ctx.beginPath(); ctx.rect(g.padL, g.padT, g.plotW, g.priceH); ctx.clip();
+  for (let b = 0; b < prof.B; b++) {
+    const v = prof.acc[b]; if (!(v > 0)) continue;
+    const w = Math.max(1, (v / prof.max) * maxW);
+    const yLow = prof.lo + b * prof.step, yHigh = yLow + prof.step;
+    const y1 = yOf(yHigh), y2 = yOf(yLow);
+    const h = Math.max(1, (y2 - y1) * bw);
+    const isPoc = b === prof.poc;
+    ctx.fillStyle = withAlpha(isPoc ? '#4f7cff' : '#8fa6c8', isPoc ? 0.46 : 0.24);
+    ctx.fillRect(g.padL + g.plotW - w, y1 + (y2 - y1 - h) / 2, w, h);
+  }
+  /* POC — 최대 매물대 점선 + 가격 라벨 */
+  const pocP = prof.lo + (prof.poc + 0.5) * prof.step;
+  const y = Math.round(yOf(pocP)) + 0.5;
+  ctx.setLineDash([4, 3]); ctx.strokeStyle = withAlpha('#4f7cff', 0.9); ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(g.padL, y); ctx.lineTo(g.padL + g.plotW, y); ctx.stroke();
+  ctx.restore();
+  ctx.save();
+  ctx.font = '700 8.5px Pretendard, -apple-system, sans-serif';
+  const txt = `POC ${fmt(pocP, dp)}${cmk}`;
+  const tw = ctx.measureText(txt).width;
+  ctx.fillStyle = withAlpha(C.card || '#111823', 0.9);
+  roundRect(ctx, g.padL + 3, y - 13, tw + 8, 12, 3); ctx.fill();
+  ctx.fillStyle = withAlpha('#8fb0ff', 1); ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.fillText(txt, g.padL + 7, y - 7);
+  ctx.restore();
+}
 function fmtXTime(t, range, multiDay) {
   const k = tfMeta(range).kind;
   if (k === 'min') {
@@ -3497,7 +3840,8 @@ function drawChart(t) {
   const volTop = panelTop.vol ?? 0, volH = showVol ? subH : 0;
   const prevGeo = CH.geo;   // 캡처용 임시 캔버스에 그릴 때는 화면 기하(CH.geo)를 건드리지 않는다
   CH.geo = { padL: g.padL, padR: g.padR, plotW: g.plotW, W: g.W, H: g.H, padT: g.padT, padB: g.padB, plotH: g.plotH, priceH, volTop, volH,
-             subs, subH, panelTop, rsiTop: panelTop.rsi ?? 0, rsiH: showRsi ? subH : 0, macdTop: panelTop.macd ?? 0, macdH: showMacd ? subH : 0 };
+             subs, subH, panelTop, rsiTop: panelTop.rsi ?? 0, rsiH: showRsi ? subH : 0, macdTop: panelTop.macd ?? 0, macdH: showMacd ? subH : 0,
+             lo, hi, a, b };
   if (t) CH.geo = prevGeo;
 
   const xOf = (i) => g.padL + ((i - a) / span) * g.plotW;
@@ -3514,6 +3858,10 @@ function drawChart(t) {
     ctx.globalAlpha = 1; ctx.fillStyle = C.tx3; ctx.textAlign = 'left';
     ctx.fillText(fmt(tv, dp) + cmk, g.padL + g.plotW + 5, y);
   }
+
+  /* v4.6.0 · 매물대 — 봉 뒤쪽에 반투명 가로 히스토그램 (POC 강조) */
+  const prof = CH.ind.profile ? volumeProfile(cs, vi0, vi1, lo, hi, 22) : null;
+  if (prof) paintProfile(ctx, Object.assign({}, g, { priceH }), yOf, prof, dp, cmk, C);
 
   // 볼린저밴드 (봉 뒤쪽)
   if (ind.bb) {
@@ -3800,6 +4148,9 @@ function drawChart(t) {
     ctx.fillText(label, x, g.H - 7);
     lastRight = lx + w;
   }
+
+  /* v4.6.0 · 사용자가 그린 그림(추세선·수평선·수직선·4등분선·피보나치) — 십자가보다 아래 */
+  renderDrawings(ctx, { g, priceH, xOf, yOf, C, dp, cmk });
 
   // 크로스헤어 + 가격/시간 태그
   if (CH.hover && isNum(CH.hover.idx)) {
@@ -4130,6 +4481,8 @@ function bindChartEvents() {
   if (!cv) return;
   cv.addEventListener('pointerdown', (e) => {
     if (!CH.view) return;
+    /* 그리기 도구가 켜져 있으면 팬·십자가 대신 그리기 입력만 받는다 */
+    if (CH.drawTool) { drawPointerDown(e, chartPoint(e.clientX, e.clientY)); return; }
     try { cv.setPointerCapture(e.pointerId); } catch (_) {}
     const pt = chartPoint(e.clientX, e.clientY);
     CH.pointers.set(e.pointerId, { x: pt.x, y: pt.y });
@@ -4152,6 +4505,10 @@ function bindChartEvents() {
   });
   cv.addEventListener('pointermove', (e) => {
     if (!CH.view) return;
+    if (CH.drawTool) {
+      if (CH.drawing) drawPointerMove(e);
+      return;
+    }
     const pt = chartPoint(e.clientX, e.clientY);
     if (CH.pointers.has(e.pointerId)) CH.pointers.set(e.pointerId, { x: pt.x, y: pt.y });
     if (CH.pointers.size === 2 && CH.pinch) {
@@ -4216,6 +4573,7 @@ function bindChartEvents() {
     }
   });
   const onUp = (e, cancelled) => {
+    if (CH.drawTool) { CH.pointers.delete(e.pointerId); if (cancelled) { CH.drawing = false; scheduleDraw(); } else drawPointerUp(e); return; }
     CH.pointers.delete(e.pointerId);
     const wasPinch = !!(CH.pinch || (CH.drag && CH.drag.mode === 'pinch'));
     if (CH.pointers.size < 2) CH.pinch = null;
@@ -4339,11 +4697,52 @@ function searchKrx(q, known) {
 function remoteQuery(q) {
   return /^[a-zA-Z0-9.\-^=]{1,12}$/.test(q.trim());
 }
+/* v4.6.0 · 원격 검색 대상 — 티커(영문)뿐 아니라 '모더나'·'팔란티어' 같은 한글 종목명도 */
+function remoteEligible(q) {
+  const s = String(q || '').trim();
+  if (s.length < 2) return false;
+  return remoteQuery(s) || /[가-힣]/.test(s);
+}
 async function searchYahoo(q) {
   const url = `https://query1.finance.yahoo.com/v1/finance/search?q=${encodeURIComponent(q)}&quotesCount=12&newsCount=0&listsCount=0&enableFuzzyQuery=true`;
   const txt = await jinaFetch(url);
   const j = parseJsonText(txt, '{"explains"');
-  return (j.quotes || []).filter(x => ['EQUITY','ETF','INDEX','CRYPTOCURRENCY','FUTURE','CURRENCY'].includes(x.quoteType)).slice(0, 10);
+  return (j.quotes || [])
+    .filter(x => ['EQUITY','ETF','INDEX','CRYPTOCURRENCY','FUTURE','CURRENCY'].includes(x.quoteType))
+    .slice(0, 10)
+    .map(x => ({ sym: x.symbol, name: x.longname || x.shortname || x.symbol, disp: x.exchDisp || '', type: x.quoteType || '', kind: 'yh', nat: '' }));
+}
+/* 네이버 증권 자동완성 — 한글 종목명으로 미국주식·ETF까지 (워커 /proxy 경유, CORS 통과) */
+async function searchNaver(q) {
+  const u = 'https://ac.stock.naver.com/ac?q=' + encodeURIComponent(q) + '&target=stock,worldstock,etf,index';
+  const j = await getJSON(CF_PROXY + '/proxy?url=' + encodeURIComponent(u) + '&ct=120', 6000);
+  const items = (j && j.items) || [];
+  return items.filter(x => x && x.code && x.name).slice(0, 10).map(x => {
+    const dom = x.nationCode === 'KOR' || /^KOS|^KONEX/.test(x.typeCode || '');
+    return {
+      sym: x.code,
+      name: x.name,
+      disp: dom ? (x.typeCode === 'KOSDAQ' ? '코스닥' : x.typeCode === 'KOSPI' ? '코스피' : (x.typeName || '')) : (x.typeCode || ''),
+      type: dom ? 'KRX' : (x.category === 'etf' ? 'ETF' : 'EQUITY'),
+      kind: dom ? 'kr' : 'yh',
+      nat: x.nationName || '',
+    };
+  });
+}
+/* 야후 + 네이버 자동완성을 병렬로 받아 기호(symbol) 중복을 제거 */
+async function remoteSearch(q) {
+  const jobs = [];
+  if (remoteQuery(q)) jobs.push(searchYahoo(q).catch(() => []));
+  jobs.push(searchNaver(q).catch(() => []));
+  const out = [], seen = new Set();
+  for (const arr of await Promise.all(jobs)) {
+    for (const x of arr) {
+      const k = String(x.sym || '').toUpperCase();
+      if (!k || seen.has(k)) continue;
+      seen.add(k); out.push(x);
+    }
+  }
+  return out.slice(0, 12);
 }
 
 function renderSearch() {
@@ -4388,18 +4787,20 @@ function renderSearch() {
     }).join('');
     if (krx.length) prefetchKrx(krx.map(r => r.code));
   }
-  if (remoteQuery(q)) {
-    html += `<div class="sgroup">해외 종목·지수·ETF</div>`;
-    if (search.busy) html += `<div class="sloading"><span class="spinner"></span> 해외 종목 찾는 중…</div>`;
-    else if (search.remoteQ === q && search.remote.length) {
-      html += search.remote.map(x => remoteRow(x)).join('');
+  if (remoteEligible(q)) {
+    const remoteShown = (search.remoteQ === q && search.remote.length)
+      ? search.remote.filter(x => !(x.kind === 'kr' && krx.some(r => r.code === x.sym))) : [];
+    html += `<div class="sgroup">한글 종목명 · 해외 종목 · ETF</div>`;
+    if (search.busy) html += `<div class="sloading"><span class="spinner"></span> 종목 찾는 중…</div>`;
+    else if (search.remoteQ === q && remoteShown.length) {
+      html += remoteShown.map(x => remoteRow(x)).join('');
     } else if (search.remoteQ === q && !search.remote.length) {
-      html += `<div class="sempty" style="padding:18px">해외 검색 결과가 없어요.</div>`;
+      html += `<div class="sempty" style="padding:18px">검색 결과가 없어요.</div>`;
     } else {
-      html += `<div class="sloading"><span class="spinner"></span> 해외 종목 찾는 중…</div>`;
+      html += `<div class="sloading"><span class="spinner"></span> 종목 찾는 중…</div>`;
     }
   }
-  if (!local.length && !krx.length && !remoteQuery(q)) {
+  if (!local.length && !krx.length && !remoteEligible(q)) {
     html += `<div class="sempty">‘${q}’ 검색 결과가 없어요.<br><b>티커</b>(예: AAPL)나 <b>종목코드</b>(예: 005930)로도 찾아보세요.</div>`;
   }
   body.innerHTML = html;
@@ -4409,7 +4810,9 @@ function renderSearch() {
     if (!row) return;
     if (row.dataset.id) { openSheet(row.dataset.id); return; }
     if (row.dataset.krx) { openKrx(row.dataset.krx, row.dataset.name); return; }
-    if (row.dataset.sym) { openYahoo(row.dataset.sym, row.dataset.name, row.dataset.exch, row.dataset.type); }
+    /* v4.6.0 · 네이버 자동완성의 국내 종목은 종목코드로 바로 연다 */
+    if (row.dataset.kind === 'kr') { openKrx(row.dataset.sym, row.dataset.name); return; }
+    if (row.dataset.sym) { openYahoo(row.dataset.sym, row.dataset.name, row.dataset.disp, row.dataset.type); }
   };
 }
 
@@ -4427,16 +4830,18 @@ function searchRowCatalog(it) {
   </button>`;
 }
 function remoteRow(x) {
-  const typeLabel = { EQUITY:'주식', ETF:'ETF', INDEX:'지수', CRYPTOCURRENCY:'코인', FUTURE:'선물', CURRENCY:'환율' }[x.quoteType] || '';
-  const nm = x.longname || x.shortname || x.symbol;
-  return `<button class="row plain" data-sym="${x.symbol}" data-name="${(x.shortname || nm).replace(/"/g,'')}" data-exch="${x.exchDisp || ''}" data-type="${x.quoteType || ''}" type="button">
+  const typeLabel = x.type === 'KRX' ? '국내' : ({ EQUITY:'주식', ETF:'ETF', INDEX:'지수', CRYPTOCURRENCY:'코인', FUTURE:'선물', CURRENCY:'환율' }[x.type] || '');
+  const name = x.name || x.sym;
+  const meta = [x.disp, x.nat].filter(Boolean).join(' · ');
+  return `<button class="row plain" data-sym="${escAttr(x.sym)}" data-name="${escAttr(name)}" data-disp="${escAttr(x.disp)}" data-type="${escAttr(x.type)}" data-kind="${escAttr(x.kind)}" type="button">
     <div class="r-main">
-      <div class="r-name"><span>${nm}</span></div>
-      <div class="r-meta"><span class="badge us">${typeLabel}</span><span class="r-tk">${x.symbol}</span><span>${x.exchDisp || ''}</span></div>
+      <div class="r-name"><span>${escAttr(name)}</span></div>
+      <div class="r-meta"><span class="badge us">${typeLabel}</span><span class="r-tk">${escAttr(x.sym)}</span><span>${meta}</span></div>
     </div>
-    <div class="r-price"><span class="px" style="font-size:13px;color:var(--tx-2)">${x.symbol}</span></div>
+    <div class="r-price"><span class="px" style="font-size:13px;color:var(--tx-2)">${escAttr(x.sym)}</span></div>
   </button>`;
 }
+const escAttr = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (m) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[m]));
 
 let krxPrefetchAt = {};
 function prefetchKrx(codes) {
@@ -4462,12 +4867,12 @@ function onSearchInput(v) {
   clearTimeout(search.timer);
   renderSearch();
   const q = v.trim();
-  if (!q || !remoteQuery(q) || q.length < 2) return;
+  if (!q || !remoteEligible(q)) return;
   search.timer = setTimeout(async () => {
     if (search.remoteQ === q && (search.remote.length || search.busy)) return;
     search.busy = true; renderSearch();
     try {
-      const res = await searchYahoo(q);
+      const res = await remoteSearch(q);
       if (search.q.trim() !== q) return;
       search.remote = res; search.remoteQ = q;
     } catch (_) { search.remote = []; search.remoteQ = q; }
@@ -5584,6 +5989,25 @@ function renderNews(silent) {
 }
 
 /* ── 내비게이션 ───────────────────────────────────────── */
+/* ── v4.6.0 · 보던 화면 유지 ─────────────────────────────────
+   하단 탭(NAV)·시장 카테고리(CAT)를 바꿀 때마다 sessionStorage 와 주소(?nav=&cat=)에
+   남겨 두고, 새로고침(pull-to-refresh)·재실행 때 첫 화면이 아니라 그 탭으로 바로 복원한다.
+   뒤로가기 2회 종료 가드가 history.state 를 쓰므로 여기서는 replaceState 만 쓴다. */
+const VIEW_KEY = 'ml.view.1';
+function saveView() {
+  const nav = (state.nav === 'search') ? 'market' : state.nav;   // 검색 화면은 임시 화면이라 복원하지 않는다
+  try { sessionStorage.setItem(VIEW_KEY, JSON.stringify({ nav, cat: state.tab })); } catch (_) {}
+  try {
+    const u = new URL(location.href);
+    u.searchParams.set('nav', nav);
+    if (nav === 'market' || nav === 'watch') u.searchParams.set('cat', state.tab);
+    else u.searchParams.delete('cat');
+    history.replaceState(history.state, '', u.pathname + u.search + u.hash);
+  } catch (_) {}
+}
+function savedView() {
+  try { return JSON.parse(sessionStorage.getItem(VIEW_KEY) || 'null'); } catch (_) { return null; }
+}
 function setNav(nav) {
   state.nav = nav;
   const isMarket = nav === 'market' || nav === 'watch';
@@ -5616,6 +6040,7 @@ function setNav(nav) {
   }
   headerHeight();
   window.scrollTo(0, 0);
+  saveView();
 }
 
 /* ── 초기화 ───────────────────────────────────────────── */
@@ -6962,6 +7387,182 @@ const AI_ITEMS = [
   { key: 'news', label: '실시간 뉴스 분위기' },
 ];
 
+/* ── v4.6.0 · AI 기술적 차트 ─────────────────────────────────
+   runAiAnalysis 가 이미 받아 둔 일봉 OHLCV 만으로(추가 API 호출 0건)
+   최근 90봉 + 20/60일선 + 매물대(POC) + 스윙 고점·저점 기반 자동 추세선
+   + 핵심 지지/저항을 계산해 모달과 리포트 PNG 에 그린다. */
+function aiTechData(cs) {
+  if (!cs || cs.length < 24) return null;
+  const n = cs.length;
+  const N = Math.min(90, n);
+  const win = cs.slice(n - N);
+  const closes = cs.map(c => c.c);
+  const ma20 = smaOf(closes, 20).slice(n - N);
+  const ma60 = smaOf(closes, 60).slice(n - N);
+  let lo = Infinity, hi = -Infinity;
+  for (const c of win) {
+    if (isNum(c.l) && c.l < lo) lo = c.l;
+    if (isNum(c.h) && c.h > hi) hi = c.h;
+  }
+  if (!(hi > lo)) return null;
+  const pad = (hi - lo) * 0.05; lo -= pad; hi += pad;
+  const prof = volumeProfile(win, 0, win.length - 1, lo, hi, 22);
+  const poc = prof ? prof.lo + (prof.poc + 0.5) * prof.step : NaN;
+  const swH = [], swL = [], k = 3;
+  for (let i = k; i < win.length - k; i++) {
+    const c = win[i];
+    let isH = true, isL = true;
+    for (let j = 1; j <= k; j++) {
+      if (win[i - j].h >= c.h || win[i + j].h > c.h) isH = false;
+      if (win[i - j].l <= c.l || win[i + j].l < c.l) isL = false;
+    }
+    if (isH) swH.push({ i, p: c.h });
+    if (isL) swL.push({ i, p: c.l });
+  }
+  const lineOf = (arr) => {
+    if (!arr || arr.length < 2) return null;
+    const a = arr[arr.length - 2], b = arr[arr.length - 1];
+    if (!(b.i - a.i >= 3)) return null;
+    return { i1: a.i, p1: a.p, i2: b.i, p2: b.p, k: (b.p - a.p) / (b.i - a.i) };
+  };
+  const last = win[win.length - 1].c;
+  const cands = [];
+  if (isNum(poc)) cands.push({ p: poc });
+  for (const s of swH.slice(-3)) cands.push({ p: s.p });
+  for (const s of swL.slice(-3)) cands.push({ p: s.p });
+  const m20 = aiLast(ma20), m60 = aiLast(ma60);
+  if (isNum(m20)) cands.push({ p: m20 });
+  if (isNum(m60)) cands.push({ p: m60 });
+  let sup = null, res = null;
+  for (const c of cands) {
+    if (!isNum(c.p)) continue;
+    if (c.p < last && (!sup || c.p > sup.p)) sup = c;
+    if (c.p > last && (!res || c.p < res.p)) res = c;
+  }
+  return { win, lo, hi, ma20, ma60, prof, poc, sup, res, last, tHi: lineOf(swH), tLo: lineOf(swL) };
+}
+/* AI 기술적 차트 그리기 — 화면 모달과 공유 PNG가 같은 코드를 쓴다 */
+function aiTechDraw(cv, W, H, dpr, r) {
+  const tech = r && r.tech;
+  if (!cv || !tech) return false;
+  const C = chartColors();
+  cv.width = Math.max(1, Math.round(W * dpr)); cv.height = Math.max(1, Math.round(H * dpr));
+  const ctx = cv.getContext('2d');
+  if (!ctx) return false;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  const padL = 6, padR = 44, padT = 13, padB = 13;
+  const plotW = Math.max(40, W - padL - padR), plotH = Math.max(40, H - padT - padB);
+  const { win, lo, hi, prof } = tech;
+  const n = win.length;
+  const xOf = (i) => padL + (i + 0.5) * (plotW / n);
+  const yOf = (v) => padT + (1 - (v - lo) / (hi - lo)) * plotH;
+  const dp = chartDp(r.it || CH.item || {}, hi);
+  const F = (s, w = 700) => { ctx.font = `${w} ${s}px Pretendard, -apple-system, sans-serif`; };
+
+  ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
+  /* 가격 눈금 */
+  F(8.5, 600); ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  for (const tv of niceTicks(lo, hi, 3)) {
+    const y = Math.round(yOf(tv)) + 0.5;
+    if (y < padT || y > padT + plotH) continue;
+    ctx.strokeStyle = C.grid; ctx.globalAlpha = 0.45; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
+    ctx.globalAlpha = 1; ctx.fillStyle = C.tx3;
+    ctx.fillText(fmt(tv, dp), padL + plotW + 4, y);
+  }
+  ctx.save();
+  ctx.beginPath(); ctx.rect(padL, padT, plotW, plotH); ctx.clip();
+  /* 매물대 — 오른쪽 안쪽 반투명 가로 히스토그램 */
+  if (prof) {
+    const maxW = plotW * 0.30;
+    for (let b = 0; b < prof.B; b++) {
+      const v = prof.acc[b]; if (!(v > 0)) continue;
+      const w = Math.max(1, (v / prof.max) * maxW);
+      const y1 = yOf(prof.lo + (b + 1) * prof.step), y2 = yOf(prof.lo + b * prof.step);
+      const bh = Math.max(1, (y2 - y1) * 0.7);
+      const isPoc = b === prof.poc;
+      ctx.fillStyle = withAlpha(isPoc ? '#4f7cff' : '#8fa6c8', isPoc ? 0.50 : 0.28);
+      ctx.fillRect(padL + plotW - w, y1 + (y2 - y1 - bh) / 2, w, bh);
+    }
+  }
+  /* 캔들 */
+  const step = plotW / n;
+  const bw = Math.max(1, Math.min(4, Math.round(step * 0.62)));
+  for (let i = 0; i < n; i++) {
+    const c = win[i];
+    if (!isNum(c.o)) continue;
+    const up = c.c >= c.o, col = up ? C.up : C.down;
+    const x = Math.round(xOf(i)) + 0.5;
+    ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x, yOf(c.h)); ctx.lineTo(x, yOf(c.l)); ctx.stroke();
+    const yO = yOf(c.o), yC = yOf(c.c);
+    ctx.fillRect(Math.round(x - bw / 2), Math.min(yO, yC), bw, Math.max(1, Math.abs(yC - yO)));
+  }
+  /* 20일선 / 60일선 */
+  const strokeArr = (arr, col, w) => {
+    let started = false;
+    ctx.beginPath();
+    for (let i = 0; i < n; i++) {
+      const v = arr[i];
+      if (!isNum(v)) { started = false; continue; }
+      const x = xOf(i), y = yOf(v);
+      if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke();
+  };
+  strokeArr(tech.ma60, '#b07cf6', 1);
+  strokeArr(tech.ma20, '#4f7cff', 1.2);
+  /* POC */
+  if (isNum(tech.poc)) {
+    const y = Math.round(yOf(tech.poc)) + 0.5;
+    ctx.setLineDash([4, 3]); ctx.strokeStyle = withAlpha('#4f7cff', 0.85); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke(); ctx.setLineDash([]);
+  }
+  /* 자동 추세선 — 최근 스윙 고점/저점 두 개를 이어 오른쪽 끝까지 연장 */
+  const trendLine = (t, col, dash) => {
+    if (!t) return;
+    const i2 = n - 1;
+    const p2 = t.p2 + t.k * (i2 - t.i2);
+    ctx.setLineDash(dash); ctx.strokeStyle = col; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(xOf(t.i1), yOf(t.p1)); ctx.lineTo(xOf(i2), yOf(p2)); ctx.stroke();
+    ctx.setLineDash([]);
+  };
+  trendLine(tech.tHi, withAlpha(C.down, 0.9), [6, 3]);
+  trendLine(tech.tLo, withAlpha(C.up, 0.9), [6, 3]);
+  ctx.restore();
+
+  /* 라벨 — 오른쪽 안쪽에 겹치지 않게 */
+  const labs = [];
+  if (isNum(tech.poc)) labs.push({ p: tech.poc, t: `POC ${fmt(tech.poc, dp)}`, c: '#8fb0ff' });
+  if (tech.sup && isNum(tech.sup.p)) labs.push({ p: tech.sup.p, t: `${DT('지지')} ${fmt(tech.sup.p, dp)}`, c: C.up });
+  if (tech.res && isNum(tech.res.p)) labs.push({ p: tech.res.p, t: `${DT('저항')} ${fmt(tech.res.p, dp)}`, c: C.down });
+  const rows = labs.map(o => ({ ...o, y: yOf(o.p) }))
+    .filter(o => o.y >= padT - 2 && o.y <= padT + plotH + 2)
+    .sort((a, b) => a.y - b.y);
+  for (let i = 1; i < rows.length; i++) if (rows[i].y - rows[i - 1].y < 11) rows[i].y = rows[i - 1].y + 11;
+  ctx.textBaseline = 'middle';
+  for (const o of rows) {
+    F(8.5, 800);
+    const tw = ctx.measureText(o.t).width;
+    const x1 = padL + plotW - 2;
+    ctx.fillStyle = withAlpha(C.card || '#111823', 0.9);
+    roundRect(ctx, x1 - tw - 6, o.y - 6.5, tw + 8, 13, 3); ctx.fill();
+    ctx.fillStyle = o.c; ctx.textAlign = 'right'; ctx.fillText(o.t, x1 - 2, o.y);
+    ctx.textAlign = 'left';
+  }
+  /* 범례 — 캔버스 위쪽에 짧게 (블록 제목은 바깥에서 이미 보여 준다) */
+  F(8, 700); ctx.fillStyle = C.tx3; ctx.textAlign = 'left';
+  ctx.fillText(`MA20 / MA60 · ${DT('매물대')}`, padL + 2, 7);
+  return true;
+}
+function drawAiTech() {
+  const cv = $('#aiTechCv');
+  if (!cv || !AI.res) return;
+  const W = cv.clientWidth || 300, H = cv.clientHeight || 168;
+  try { aiTechDraw(cv, W, H, Math.min(3, window.devicePixelRatio || 1), AI.res); } catch (_) {}
+}
+
 async function runAiAnalysis() {
   const it = CH.item;
   if (!it || AI.busy) return;
@@ -6989,7 +7590,7 @@ async function runAiAnalysis() {
     try { extraNews = await withTimeout(aiSymbolNews(it), 8000, 'AI 종목뉴스'); } catch (_) {}
     const news = aiNews(it, extraNews);
     const overall = Math.round((val.score + trend.score + heat.score + news.score) / 4);
-    AI.res = { it, at: Date.now(), val, trend, heat, news, overall, bars: candles.length, daily: !!daily, range: daily ? 'D' : CH.range };
+    AI.res = { it, at: Date.now(), val, trend, heat, news, overall, bars: candles.length, daily: !!daily, range: daily ? 'D' : CH.range, tech: aiTechData(candles) };
     AI.at = Date.now();
     if (sheetOpen && sheetId === it.id) renderAiReport();
   } finally {
@@ -7029,6 +7630,10 @@ function renderAiReport() {
       </div>
     </div>
     <div class="ai-items">${rows}</div>
+    ${r.tech ? `<div class="ai-tech">
+      <div class="ai-tech-h"><span aria-hidden="true">📈</span> ${T('AI 기술적 차트')}<em>${T('매물대 · 추세선 · 지지/저항')}</em></div>
+      <canvas id="aiTechCv" aria-label="${T('AI 기술적 차트')}"></canvas>
+    </div>` : ''}
     ${aiStatGrid(r)}
     ${aiOpinionHtml(r)}
     <p class="ai-warn">${T('참고용 데이터 분석이며 투자 권유가 아닙니다')}</p>
@@ -7038,6 +7643,8 @@ function renderAiReport() {
     const small = btn.querySelector('small');
     if (small) small.textContent = T('다시 분석');
   }
+  /* v4.6.0 · AI 기술적 차트 캔버스 — 레이아웃이 잡힌 다음 프레임에 그린다 */
+  if ($('#aiTechCv')) requestAnimationFrame(() => drawAiTech());
 }
 
 /* ── 리포트 카드 PNG (1080px) — 화면과 같은 값을 오프스크린 캔버스에 다시 그린다 ── */
@@ -7056,7 +7663,7 @@ function capAiImage() {
   const opLines = [];
   (opTxt ? capWrap(mctx, opTxt, inner - 24) : []).forEach((ln) => opLines.push(ln));
   const opLH = 15.5, opBoxH = opLines.length * opLH + 20;
-  const rowH = 56, H = 22 + 32 + 18 + 42 + 100 + AI_ITEMS.length * rowH + 6 + 20 + 10 + opBoxH + 16 + 22 + 8 + 14;
+  const rowH = 56, H = 22 + 32 + 18 + 42 + 100 + AI_ITEMS.length * rowH + 6 + (r.tech ? 218 : 0) + 20 + 10 + opBoxH + 16 + 22 + 8 + 14;
   const cv = document.createElement('canvas');
   cv.width = Math.round(W * S); cv.height = Math.round(H * S);
   const ctx = cv.getContext('2d');
@@ -7065,7 +7672,6 @@ function capAiImage() {
   const bgG = ctx.createLinearGradient(0, 0, 0, H);
   bgG.addColorStop(0, th.card); bgG.addColorStop(1, th.bg);
   ctx.fillStyle = bgG; ctx.fillRect(0, 0, W, H);
-  capTopLine(ctx, th, pad, inner);
 
   let y = pad;
   capBrand(ctx, th, pad, W - pad, y);
@@ -7145,6 +7751,31 @@ function capAiImage() {
     if (tip) { capF(ctx, 9.5, 650); ctx.fillStyle = th.tx3; ctx.fillText(tip, pad, y + 38); }
     y += rowH;
   });
+
+  /* 📈 AI 기술적 차트 — 매물대·자동 추세선·지지/저항 (이미 받은 일봉만 사용) */
+  if (r.tech) {
+    y += 4;
+    capDivider(ctx, th, pad, W - pad, y - 2);
+    y += 18;
+    capF(ctx, 12, 800); ctx.fillStyle = th.tx;
+    ctx.fillText(T('AI 기술적 차트'), pad, y);
+    capF(ctx, 9.5, 650); ctx.fillStyle = th.tx3; ctx.textAlign = 'right';
+    ctx.fillText(T('매물대 · 추세선 · 지지/저항'), W - pad, y);
+    ctx.textAlign = 'left';
+    y += 8;
+    const techH = 176;
+    roundRect(ctx, pad, y, inner, techH, 10);
+    ctx.fillStyle = th.panel; ctx.fill();
+    ctx.strokeStyle = th.line; ctx.lineWidth = 1; ctx.stroke();
+    ctx.save();
+    roundRect(ctx, pad, y, inner, techH, 10); ctx.clip();
+    try {
+      const tmp2 = document.createElement('canvas');
+      if (aiTechDraw(tmp2, inner, techH, S, r)) ctx.drawImage(tmp2, pad, y, inner, techH);
+    } catch (_) {}
+    ctx.restore();
+    y += techH + 12;
+  }
 
   /* 💡 AI 종합 분석 의견 — 2~3문장을 자연스럽게 줄바꿈해 패널에 담는다 */
   y += 6;
@@ -7316,13 +7947,6 @@ function capChip(ctx, T, x, y, text, kind) {
   ctx.textBaseline = 'alphabetic';
   return w;
 }
-function capTopLine(ctx, T, x, w) {
-  const g = ctx.createLinearGradient(x, 0, x + w, 0);
-  g.addColorStop(0, withAlpha(T.accent, 0.92));
-  g.addColorStop(0.55, withAlpha(T.accent, 0.22));
-  g.addColorStop(1, withAlpha(T.accent, 0));
-  ctx.fillStyle = g; ctx.fillRect(x, 0, w, 2);
-}
 function capTag(ctx, T, x, yTop, text, tone) {
   const h = 18;
   capF(ctx, 10, 800);
@@ -7340,8 +7964,17 @@ function capTag(ctx, T, x, yTop, text, tone) {
 function capWatermark(ctx, T, x1, x2, base) {
   capF(ctx, 11, 800); ctx.fillStyle = T.tx2; ctx.textAlign = 'left';
   ctx.fillText(window.ML ? ML.t('마켓라이브 · 실시간 증시') : '마켓라이브 · 실시간 증시', x1, base);
-  capF(ctx, 10, 600); ctx.fillStyle = T.tx3; ctx.textAlign = 'right';
-  ctx.fillText(CAP_SITE, x2, base);
+  /* v4.6.0 · 주소는 누가 봐도 링크로 — 지구본 + 밝은 파랑(#60A5FA) + 밑줄 */
+  const url = 'https://' + CAP_SITE;
+  const head = '🌐 ';
+  capF(ctx, 12.5, 800);
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#60A5FA';
+  ctx.fillText(head + url, x2, base);
+  const uw = ctx.measureText(url).width;
+  ctx.strokeStyle = 'rgba(96,165,250,.9)'; ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(x2 - uw, Math.round(base + 3) + 0.5); ctx.lineTo(x2, Math.round(base + 3) + 0.5); ctx.stroke();
   ctx.textAlign = 'left';
 }
 function capSpark(ctx, vals, cls, T, x, y, w, h) {
@@ -7388,7 +8021,6 @@ function capChartImage() {
   const bgG = ctx.createLinearGradient(0, 0, 0, H);
   bgG.addColorStop(0, T.card); bgG.addColorStop(1, T.bg);
   ctx.fillStyle = bgG; ctx.fillRect(0, 0, W, H);
-  capTopLine(ctx, T, pad, inner);
 
   let y = pad;
   capBrand(ctx, T, pad, W - pad, y);
@@ -7542,7 +8174,6 @@ function capMainImage() {
   const bgG = ctx.createLinearGradient(0, 0, 0, H);
   bgG.addColorStop(0, T.card); bgG.addColorStop(1, T.bg);
   ctx.fillStyle = bgG; ctx.fillRect(0, 0, W, H);
-  capTopLine(ctx, T, pad, inner);
 
   let y = pad;
   capBrand(ctx, T, pad, W - pad, y);
@@ -7773,13 +8404,18 @@ function init() {
   updateInstallUI();
 
   const p = new URLSearchParams(location.search);
-  const pnav = p.get('nav');
-  if (pnav === 'search') setNav('search');
-  else if (pnav === 'calendar') setNav('calendar');
-  else if (pnav === 'news') setNav('news');
-  else if (pnav === 'tools') setNav('tools');
-  else if (p.get('tab') === 'watch') { state.tab = 'watch'; buildTabs(); setNav('watch'); }
-  else setNav('market');
+  const sv = savedView() || {};
+  const pnav = p.get('nav') || sv.nav || '';
+  const pcat = p.get('cat') || sv.cat || '';
+  if (pnav === 'search' || pnav === 'calendar' || pnav === 'news' || pnav === 'tools') setNav(pnav);
+  else if (pnav === 'watch' || pcat === 'watch') { state.tab = 'watch'; buildTabs(); setNav('watch'); }
+  else if (pnav === 'market') {
+    if (pcat && catOf(pcat)) state.tab = pcat;
+    setNav('market'); buildTabs();
+  } else {
+    if (pcat && catOf(pcat)) state.tab = pcat;
+    setNav('market'); buildTabs();
+  }
   if (p.get('lang') && window.ML) document.documentElement.dataset.lang = ML.lang();
 
   window.__ml = state;
