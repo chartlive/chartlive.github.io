@@ -433,8 +433,8 @@ export default {
           const period = iv === 'Y' ? 'M' : iv;
           const span = iv === 'D' ? 400 : iv === 'W' ? 1500 : iv === 'M' ? 3200 : 4600;
           let bars = [];
-          for (let attempt = 0; attempt < 2 && !bars.length; attempt++) {
-            if (attempt) await new Promise((r) => setTimeout(r, 400));
+          for (let attempt = 0; attempt < 3 && !bars.length; attempt++) {
+            if (attempt) await new Promise((r) => setTimeout(r, 500));
             bars = (await dailyChart(env, code, period, back(span), to, mk)).bars;
           }
           if (iv === 'D' && bars.length >= 70) {

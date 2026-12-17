@@ -1078,9 +1078,15 @@ async function loadKisOverseas() {
     } catch (_) { /* 다음 폴링에서 재시도 */ }
   }
 }
+const KIS_FAST_KEYS = ['kospi200', 'kosdaq150', 'usdfut'];
 async function loadKisAll() {
-  const r = await Promise.allSettled([loadKisFutures(), loadKisOverseas()]);
-  if (!r.some(x => x.status === 'fulfilled')) throw (r[0] && r[0].reason) || new Error('KIS 시세 없음');
+  /* 화면에 먼저 보이는 3종을 먼저 받고, 나머지(국채·통화)는 이어서 받는다 — 첫 화면이 늦게 비지 않게 */
+  const r = await Promise.allSettled([loadKisFutures(KIS_FAST_KEYS), loadKisOverseas()]);
+  const rest = kisItems().map(it => it.key).filter(k => !KIS_FAST_KEYS.includes(k));
+  const r2 = rest.length ? await Promise.allSettled([loadKisFutures(rest)]) : [{ status: 'fulfilled' }];
+  if (!r.some(x => x.status === 'fulfilled') && !(r2[0] && r2[0].status === 'fulfilled')) {
+    throw (r[0] && r[0].reason) || new Error('KIS 시세 없음');
+  }
 }
 
 /* ── 소스 5. Yahoo 스파크 (스파크라인 + 폴백) ──────────── */
