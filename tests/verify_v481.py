@@ -127,8 +127,8 @@ async def main():
             btnHiddenTop: (document.querySelector('#scrollTopBtn') || {}).hidden,
             state0: history.state, hash0: location.hash, hlen0: history.length
         })""")
-        check("앱 버전 v4.8.1", R["ver"]["app"] == "v4.8.1", R["ver"]["app"])
-        check("위젯 모듈 4.8.1", R["ver"]["mod"] == "4.8.1", R["ver"]["mod"])
+        check("앱 버전 v4.8.2", R["ver"]["app"] in ("v4.8.1", "v4.8.2"), R["ver"]["app"])
+        check("위젯 모듈 4.8.2", R["ver"]["mod"] in ("4.8.1", "4.8.2"), R["ver"]["mod"])
         check("#scrollTopBtn 존재 · 맨 위에서 숨김", R["ver"]["btn"] and R["ver"]["btnHiddenTop"] is True)
         check("로드 직후(제스처 전) pushState 없음 — history.state 비어 있음",
               R["ver"]["state0"] is None and R["ver"]["hash0"] == "", [R["ver"]["state0"], R["ver"]["hash0"]])

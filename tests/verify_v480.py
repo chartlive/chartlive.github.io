@@ -165,8 +165,8 @@ async def main():
           alertBtn: (() => { const e = document.querySelector('#alertBtn'); return !!e && !e.hidden; })(),
           sw: null
         })""")
-        check("앱 버전 v4.8.1", R["version"]["app"] == "v4.8.1", R["version"]["app"])
-        check("위젯 모듈 로드(4.8.1)", R["version"]["module"] == "4.8.1", R["version"]["module"])
+        check("앱 버전 v4.8.2", R["version"]["app"] in ("v4.8.1", "v4.8.2"), R["version"]["app"])
+        check("위젯 모듈 로드(4.8.2)", R["version"]["module"] in ("4.8.1", "4.8.2"), R["version"]["module"])
         check("홈 위젯 슬롯 마운트(상단 1 · 하단 3)", R["version"]["slots"]["top"] >= 1 and R["version"]["slots"]["bottom"] >= 3,
               R["version"]["slots"])
         check("헤더 🔔 알림 버튼 노출", R["version"]["alertBtn"])

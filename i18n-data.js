@@ -15,6 +15,12 @@ window.ML_I18N_DATA = {
   },
 
   ui: [
+    /* ── v4.8.2 · D램·낸드 현물가 기준일(실시간 아님) 표기 ── */
+    ['기준', 'as of', '基准', '基準日'],
+    ['일간 발표 · 실시간 아님', 'daily release · not real-time', '每日发布 · 非实时', '日次発表 · リアルタイムではない'],
+    ['주간 발표 · 실시간 아님', 'weekly release · not real-time', '每周发布 · 非实时', '週次発表 · リアルタイムではない'],
+    ['발표 기준일', 'Release date', '发布基准日', '発表基準日'],
+    ['일간/주간 발표 · 실시간 아님', 'daily/weekly release · not real-time', '每日/每周发布 · 非实时', '日次/週次発表 · リアルタイムではない'],
     /* ── 브랜드 · 내비 · 카테고리 ── */
     ['마켓라이브', 'MarketLive', 'MarketLive', 'マーケットライブ'],
     ['마켓라이브 · 실시간 시세', 'MarketLive · Live quotes', 'MarketLive · 实时行情', 'マーケットライブ · リアルタイム相場'],

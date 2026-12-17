@@ -44,7 +44,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '4.8.1';
+  const VERSION = '4.8.2';
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
   /* ── 전역 ctx ─────────────────────────────────────────── */
@@ -76,13 +76,17 @@
     /* 💬 AI 비서 */
     aiTitle: ['AI 증시 비서', 'AI Market Assistant', 'AI 行情助手', 'AI 相場アシスタント'],
     aiSub: ['무료 · 한도 0 · 실시간 데이터', 'Free · no quota · live data', '免费 · 无限额 · 实时数据', '無料・回数制限なし・実データ'],
-    aiPh: ['삼성전자·수급·환율·D램… "도움말" 입력', 'Samsung · flows · FX · DRAM… type "help"', '三星电子·供需·汇率·DRAM… 输入“帮助”', 'サムスン・需給・為替・DRAM… 「ヘルプ」と入力'],
+    aiPh: ['안랩·모더나·코스피 수급·투자 질문 뭐든 물어보세요', 'AhnLab · Moderna · KOSPI flows · any investing question', '安랩·모더나·韩综指供需… 投资问题都可以问', 'アンラップ・モデルナ・コスピ需給… 投資の質問は何でも'],
     aiSend: ['전송', 'Send', '发送', '送信'],
-    aiThink: ['실시간 데이터 계산 중…', 'Reading live data…', '正在计算实时数据…', '実データを計算中…'],
+    aiThink: ['분석 중…', 'Analyzing…', '分析中…', '分析中…'],
+    aiScan: ['실시간 데이터 모으는 중…', 'Gathering live data…', '正在收集实时数据…', '実データを収集中…'],
+    aiNoAi: ['AI 없이 실시간 팩트로 정리', 'Live facts (AI off)', '以实时数据整理', '実データで整理'],
+    aiDown: ['AI가 잠깐 쉬는 중이라 실시간 팩트로만 답할게요.', 'AI is resting — here are the live facts.', 'AI 暂时休息，先看实时数据。', 'AIが休憩中 — 実データでお答えします。'],
+    aiFacts: ['실시간 팩트', 'Live facts', '实时数据', '実データ'],
     aiSay: ['이렇게 물어보세요', 'Try asking', '可以这样问', 'こう聞いてください'],
-    aiNo: ['그건 못 찾았어요. "도움말"이라고 물어보면 할 수 있는 걸 다 알려드려요.', 'Not sure about that. Type "help" to see everything I can do.', '这个还查不到。输入“帮助”可以查看我能做的全部事项。', 'それは分かりません。「ヘルプ」と聞けばできることを全部お伝えします。'],
+    aiNo: ['지금은 그 종목의 실시간 값을 못 받았어요. 잠시 뒤 다시 물어봐 주세요.', 'Could not load live data for that one. Try again in a moment.', '暂时拿不到该股的实时数据，请稍后再问。', '今はその銘柄の実データを取得できません。少し後で再度お尋ねください。'],
     aiYou: ['나', 'You', '我', '私'],
-    aiQ1: ['삼성전자 어때?', 'How is Samsung?', '三星电子怎么样？', 'サムスンはどう？'],
+    aiQ1: ['안랩 어때?', 'How is AhnLab?', '安랩怎么样？', 'アンラップはどう？'],
     aiQ2: ['코스피 수급 어때?', 'KOSPI investor flows?', '韩综指供需如何？', 'コスピの需給は？'],
     aiQ3: ['오늘 주요 일정', "Today's key events", '今日主要日程', '今日の主な予定'],
     aiQ4: ['한강 물 온도 몇도야?', 'Han river water temp?', '汉江水温多少？', '漢江の水温は？'],
@@ -1251,26 +1255,585 @@
       code: '',
     };
   }
+  /* ══════════════════════════════════════════════════════════════════
+     v4.8.2 · 🔎 전종목·전코인 동적 탐색 + Workers AI 두뇌
+     ─ 기존 15개 TARGETS 는 '빠른 길'로만 남긴다. 못 찾으면
+       ① 지금 보고 있는 상세 종목 → ② 앱에 이미 로드된 전 종목(ctx.items)
+       → ③ 네이버 자동완성(국내·해외 전 종목) → ④ 업비트 원화마켓 순으로 찾는다.
+     ─ 찾은 종목/시장의 실시간 팩트만 모아 워커 POST /ai/chat 에 넘기고,
+       AI 가 죽으면 같은 팩트로 카드라도 반드시 답한다(무응답 금지).
+     ══════════════════════════════════════════════════════════════════ */
+  /* 조사·어미·일반어 — 검색어에서 떼어낸다 */
+  const ASK_STOP = new Set(('지금 현재 오늘 내일 어제 방금 요즘 최근 이거 그거 저거 여기 저기 이것 그것 저것 종목 코인 주식 시장 지수 증시 현황 상황 동향 흐름 추세 차트 가격 시세 주가 얼마 어때 어떄 어떰 어떻게 어떤 왜 무슨 뭔 뭐 분석 수급 뉴스 속보 목표가 목표 매수 매도 사도 팔아 살까 팔까 알려 알려줘 보여 보여줘 궁금 관련 전망 실적 호재 악재 의견 생각 정보 대해 대해서 비교 영향 반응 투자 매매 단타 장기 단기 오를 떨어질 올라 떨어 내려 상승 하락 등락 좋아 좋을까 괜찮 있나 있어 되나 될까 할까 줄래 줘 좀 이야 임 입니다 인가요 가요 나요 하고 그리고 vs 해 해줘 어디 얼마나 몇').split(/\s+/));
+  const PARTICLE_RE = /(으로서|으로써|에서는|에게서|이라고|라고|에서|에게|한테|부터|까지|보다|처럼|이라|으로|이랑|랑|과|와|은|는|이|가|을|를|의|에|도|만|로)$/;
+  function cleanAsk(q) {
+    return String(q || '').toLowerCase()
+      .replace(/[?!.,~"'“”‘’`()\[\]{}<>·…:;/]+/g, ' ')
+      .replace(/\s+/g, ' ').trim();
+  }
+  function stripParticle(w) {
+    const s = String(w || '');
+    const t = s.replace(PARTICLE_RE, '');
+    return t.length >= 2 ? t : s;
+  }
+  function askCandidates(q) {
+    const s = cleanAsk(q);
+    const out = [];
+    const add = (w) => {
+      const v = String(w || '').trim();
+      if (v.length < 2 || ASK_STOP.has(v)) return;
+      if (!out.some((x) => x === v)) out.push(v);
+    };
+    for (const tok of s.split(' ')) { add(tok); add(stripParticle(tok)); }
+    return out.sort((a, b) => b.length - a.length);   /* 긴 후보 먼저 */
+  }
+
+  /* ② 앱에 이미 로드된 전 종목 — 이름·티커·코드·별칭 */
+  let ITEM_IDX = null;
+  function itemIndex() {
+    const items = cval('items', null);
+    if (!Array.isArray(items) || !items.length) return null;
+    if (ITEM_IDX && ITEM_IDX.src === items) return ITEM_IDX;
+    const rows = [];
+    for (const it of items) {
+      const names = [];
+      [it.ko, it.en, it.tk, it.key].forEach((v) => { if (v) names.push(String(v).toLowerCase()); });
+      (Array.isArray(it.al) ? it.al : []).forEach((v) => { if (v) names.push(String(v).toLowerCase()); });
+      for (const n of names) if (n.length >= 2) rows.push({ n, it });
+    }
+    rows.sort((a, b) => b.n.length - a.n.length);
+    ITEM_IDX = { src: items, rows };
+    return ITEM_IDX;
+  }
+  function matchCtxItem(q) {
+    const idx = itemIndex();
+    if (!idx) return null;
+    const s = cleanAsk(q);
+    for (const r of idx.rows) {
+      if (s === r.n) return r.it;
+      if (s.includes(r.n) && (r.n.length >= 3 || /[가-힣]/.test(r.n))) return r.it;
+    }
+    return null;
+  }
+  function ctxItemTarget(it) {
+    const cat = String(it.cat || '');
+    const tk = String(it.tk || '');
+    const key = String(it.key || '');
+    const base = {
+      id: it.id, name: (LANG === 'ko' ? it.ko : it.en) || it.ko || it.en || tk || key,
+      code: tk || key, market: it.badge || '', typeName: it.badge || '',
+    };
+    if (cat === 'idx' && /^(KOSPI|KOSDAQ|KPI200|KPI100|KPI50)$/i.test(key)) return Object.assign(base, { kind: 'index', code: key.toUpperCase() });
+    if (cat === 'coin') return Object.assign(base, { kind: 'coin', code: (key.split('-').pop() || tk).toUpperCase(), market: '업비트' });
+    if ((cat === 'stk' || cat === 'semi') && /^\d{6}$/.test(key)) return Object.assign(base, { kind: 'item', code: key, market: it.badge || 'KOSPI' });
+    return Object.assign(base, { kind: 'ctx', code: key });
+  }
+
+  /* ③ 네이버 자동완성 — 국내·해외 전 종목·ETF·지수 */
+  async function naverAc(q) {
+    const u = 'https://ac.stock.naver.com/ac?q=' + encodeURIComponent(q) + '&target=stock,worldstock,etf,index';
+    const j = await jget(viaProxy(u, 300), 9000);
+    return ((j && j.items) || []).filter((x) => x && x.code && x.name);
+  }
+  function acToTarget(it, q) {
+    const tc = String(it.typeCode || '').toUpperCase();
+    const nation = String(it.nationName || '');
+    const code = String(it.code || '');
+    const name = String(it.name || '');
+    const reuters = String(it.reutersCode || '');
+    const same = (() => {
+      const a = cleanAsk(q), b = cleanAsk(name);
+      if (!a || !b) return 0;
+      if (a === b) return 3;
+      if (b.startsWith(a) || a.startsWith(b)) return 2;
+      return 0;
+    })();
+    if (tc === 'INDEX') return { kind: 'index', code: /^[A-Z0-9]{3,10}$/.test(reuters) ? reuters : code, name, market: it.typeName || '', typeName: it.typeName || '', hit: same };
+    if (nation === '대한민국' || /^(KOSPI|KOSDAQ|KONEX)$/.test(tc) || /^\d{6}$/.test(code)) {
+      return { kind: 'item', code, name, market: it.typeName || tc, typeName: it.typeName || tc, hit: same };
+    }
+    return { kind: 'world', code: code || reuters.split('.')[0], reuters: reuters || code, name, market: it.typeName || nation, typeName: it.typeName || nation, hit: same };
+  }
+
+  /* ④ 업비트 원화마켓 — 코인 한글·영문 이름 */
+  async function upbitMarkets() {
+    return cached('upbit_markets', 6 * 3600e3, async () => {
+      const j = await jget(viaProxy('https://api.upbit.com/v1/market/all', 600), 12000);
+      return (Array.isArray(j) ? j : []).filter((x) => x && /^KRW-/.test(x.market));
+    });
+  }
+  async function coinTarget(q) {
+    try {
+      const list = await upbitMarkets();
+      const s = cleanAsk(q);
+      const cands = askCandidates(q);
+      let best = null;
+      for (const m of list) {
+        const tick = m.market.split('-')[1];
+        const names = [String(m.korean_name || '').toLowerCase(), String(m.english_name || '').toLowerCase(), tick.toLowerCase()];
+        for (const n of names) {
+          if (!n || n.length < 2) continue;
+          const hit = s.includes(n) ? (cands.some((c) => c === n) ? 3 : 2) : 0;
+          if (hit && (!best || hit > best.hit || (hit === best.hit && n.length > best.n.length))) {
+            best = { hit, n, tick, ko: m.korean_name || tick };
+          }
+        }
+      }
+      if (!best) return null;
+      return { kind: 'coin', code: best.tick, name: best.ko, market: '업비트 원화', typeName: '업비트 원화' };
+    } catch (_) { return null; }
+  }
+
+  /** 종목/코인/지수 찾기 — 못 찾으면 null (그때는 시장 전체 질문으로 본다) */
+  async function resolveDynamicTarget(q) {
+    const s = String(q || '');
+    if (!s.trim()) return null;
+    /* ① 지금 보고 있는 상세 종목 — "이거", "이 종목", "여기" */
+    if (/(이거|이\s*종목|이거야|여기|지금\s*보는|이\s*차트|얘|이놈)/.test(s)) {
+      const curId = typeof cval('current', null) === 'function' ? cval('current', null)() : '';
+      if (curId) {
+        const items = cval('items', null);
+        const it = Array.isArray(items) ? items.find((x) => x && x.id === curId) : null;
+        if (it) return ctxItemTarget(it);
+      }
+    }
+    /* 빠른 길 — 15개 단축 별칭 */
+    const quick = matchTarget(s);
+    if (quick && quick.key !== 'code') return quick;
+    /* ② 앱 목록 */
+    const hit = matchCtxItem(s);
+    if (hit) return ctxItemTarget(hit);
+    /* 6자리 코드만 입력 */
+    if (quick && quick.key === 'code') return Object.assign({}, quick, { name: quick.code, market: '국내' });
+    /* ③ 네이버 자동완성 — 후보 검색어마다 */
+    for (const c of askCandidates(s)) {
+      try {
+        const list = await naverAc(c);
+        if (!list.length) continue;
+        const mapped = list.map((x) => acToTarget(x, c));
+        mapped.sort((a, b) => b.hit - a.hit);
+        const best = mapped[0];
+        if (best && best.hit >= 2) return best;
+        /* 이름이 겹치지 않아도 자동완성이 1건뿐이고 후보가 2자 이상이면 그 종목으로 본다 */
+        if (best && list.length === 1) return best;
+      } catch (_) {}
+    }
+    /* ④ 코인 */
+    return await coinTarget(s);
+  }
+
+  /* ── 실시간 팩트 수집 ─────────────────────────────────── */
+  function kvOf(arr, code) {
+    const row = (Array.isArray(arr) ? arr : []).find((x) => x && x.code === code);
+    return row ? String(row.value || '') : '';
+  }
+  async function naverIntegration(code) {
+    return cached('intg_' + code, 5 * 60e3, async () => {
+      const j = await jget(viaProxy('https://m.stock.naver.com/api/stock/' + encodeURIComponent(code) + '/integration', 120), 12000);
+      return j && typeof j === 'object' ? j : null;
+    });
+  }
+  function intFacts(j) {
+    const out = { val: {}, flows: [], research: [] };
+    const ti = j.totalInfos || [];
+    const put = (k, code) => { const v = kvOf(ti, code); if (v && v !== 'N/A' && v !== '-') out.val[k] = v.replace(/배$/, '배'); };
+    put('시가총액', 'marketValue'); put('PER', 'per'); put('PBR', 'pbr');
+    put('EPS', 'eps'); put('BPS', 'bps'); put('배당수익률', 'dividendYieldRatio');
+    put('52주 최고', 'highPriceOf52Weeks'); put('52주 최저', 'lowPriceOf52Weeks');
+    put('외국인 보유율', 'foreignRate'); put('추정PER', 'cnsPer');
+    out.flows = (j.dealTrendInfos || []).slice(0, 5).map((r) => ({
+      date: String(r.bizdate || '').replace(/(\d{4})(\d{2})(\d{2})/, '$1-$2-$3'),
+      foreign: num(r.foreignerPureBuyQuant), inst: num(r.organPureBuyQuant), personal: num(r.individualPureBuyQuant),
+      close: num(r.closePrice), ratio: num(r.fluctuationsRatio !== undefined ? r.fluctuationsRatio : NaN),
+    })).filter((r) => isNum(r.foreign) || isNum(r.inst));
+    out.research = (j.researches || []).slice(0, 2).map((r) => ({ broker: r.bnm || '', title: r.tit || '', date: String(r.wdt || '').replace(/(\d{4})(\d{2})(\d{2})/, '$1-$2-$3') }));
+    return out;
+  }
+  async function worldBasic(reuters) {
+    if (!reuters) return null;
+    return cached('wbasic_' + reuters, 5 * 60e3, async () => {
+      try {
+        const j = await jget(viaProxy('https://api.stock.naver.com/stock/' + encodeURIComponent(reuters) + '/basic', 300), 12000);
+        return j && typeof j === 'object' ? j : null;
+      } catch (_) { return null; }
+    });
+  }
+  function worldVal(j) {
+    const v = {};
+    const ti = j.stockItemTotalInfos || [];
+    const g = (code) => kvOf(ti, code);
+    if (g('per')) v['PER'] = g('per');
+    if (g('pbr')) v['PBR'] = g('pbr');
+    const cap = num(j.marketValueFullRaw);
+    if (isNum(cap) && cap > 0) v['시가총액'] = cap >= 1e12 ? fmt(cap / 1e12, 2) + '조' : fmt(cap / 1e8, 0) + '억';
+    const cur = (j.currencyType && j.currencyType.code) || '';
+    if (cur) v['통화'] = cur;
+    return v;
+  }
+  async function stockNews(code) {
+    const key = 'snews_' + code;
+    return cached(key, 5 * 60e3, async () => {
+      try {
+        const u = 'https://m.stock.naver.com/api/news/stock/' + encodeURIComponent(code) + '?pageSize=12';
+        const j = await jget(viaProxy(u, 120), 11000);
+        const arr = (Array.isArray(j) && j[0] && j[0].items) || [];
+        return arr.map((a) => ({
+          title: decodeEntities(a.titleFull || a.title || ''),
+          link: a.mobileNewsUrl || (a.officeId && a.articleId ? 'https://n.news.naver.com/mnews/article/' + a.officeId + '/' + a.articleId : ''),
+          source: a.officeName || '',
+          at: a.datetime && a.datetime.length >= 12 ? Date.parse(a.datetime.slice(0, 4) + '-' + a.datetime.slice(4, 6) + '-' + a.datetime.slice(6, 8) + 'T' + a.datetime.slice(8, 10) + ':' + a.datetime.slice(10, 12) + ':00+09:00') : 0,
+        })).filter((n) => n.title).slice(0, 5);
+      } catch (_) { return []; }
+    });
+  }
+  async function naverResearch(code) {
+    return cached('res_' + code, 30 * 60e3, async () => {
+      try {
+        const j = await jget(viaProxy('https://m.stock.naver.com/api/research/stock/' + encodeURIComponent(code) + '?pageSize=3', 600), 11000);
+        return (Array.isArray(j) ? j : []).slice(0, 2).map((r) => ({ broker: r.brokerName || '', title: r.title || '', date: r.writeDate || '' }));
+      } catch (_) { return []; }
+    });
+  }
+
+  function pricePlain(t, v) {
+    if (!isNum(v)) return '';
+    const dp = Math.abs(v) >= 1000 ? 0 : Math.abs(v) >= 10 ? 2 : v >= 1 ? 2 : 4;
+    if (t.kind === 'item' || t.kind === 'coin') return fmt(v, dp) + '원';
+    if (t.kind === 'index') return fmt(v, 2) + 'pt';
+    if (t.kind === 'fx') return fmt(v, 2) + '원';
+    if (t.kind === 'world') return '$' + fmt(v, 2);
+    const u = String(t.typeName || t.market || '');
+    return fmt(v, dp) + (u && u.length <= 6 ? ' ' + u : '');
+  }
+  async function gatherFactsForTarget(t) {
+    const f = { t, name: t.name || t.code, code: t.code || '', market: t.typeName || t.market || '', quote: null, stats: null, val: {}, flows: [], research: [], news: [], ok: false };
+    const jobs = [];
+    jobs.push(quoteOf(t).then((q) => { if (q && isNum(q.p)) f.quote = q; }).catch(() => {}));
+    jobs.push(seriesOf(t).then((ser) => {
+      const closes = (ser || []).map((x) => x.c);
+      if (f.quote && isNum(f.quote.p)) closes.push(f.quote.p);
+      if (closes.length > 15) f.stats = statsOf(closes);
+    }).catch(() => {}));
+    if (t.kind === 'item' && /^\d{6}$/.test(t.code)) {
+      jobs.push(naverIntegration(t.code).then((j) => { if (j) { const x = intFacts(j); f.val = x.val; f.flows = x.flows; f.research = x.research; } }).catch(() => {}));
+      jobs.push(stockNews(t.code).then((n) => { f.news = n || []; }).catch(() => {}));
+      if (!f.research || !f.research.length) jobs.push(naverResearch(t.code).then((r) => { if (r && r.length) f.research = r; }).catch(() => {}));
+    }
+    if (t.kind === 'world') {
+      jobs.push(worldBasic(t.reuters || t.code).then((j) => { if (j) f.val = worldVal(j); }).catch(() => {}));
+    }
+    /* v4.8.2 · 국내 지수 — '왜 올라?'에 답하려면 그날 수급이 필요하다 */
+    if (t.kind === 'index' && /^(KOSPI|KOSDAQ)$/i.test(t.code || '')) {
+      jobs.push(trendMarket(t.code.toUpperCase()).then((j) => {
+        const rows = (j && j.rows) || [];
+        /* 장 시작 전에는 오늘 행이 0으로 비어 있다 — 값이 있는 가장 최근 거래일을 쓴다 */
+        const last = rows.find((r) => num(r.f) !== 0 || num(r.o) !== 0 || num(r.p) !== 0) || rows[0] || {};
+        const fv = num(j && j.foreignValue !== undefined && j.foreignValue !== 0 ? j.foreignValue : last.f);
+        const ov = num(j && j.institutionalValue !== undefined && j.institutionalValue !== 0 ? j.institutionalValue : last.o);
+        const pv = num(j && j.personalValue !== undefined && j.personalValue !== 0 ? j.personalValue : last.p);
+        if ((isNum(fv) && fv !== 0) || (isNum(ov) && ov !== 0)) {
+          f.indexFlow = { foreign: fv, inst: ov, personal: pv, date: String(last.d || (j && j.bizdate) || '') };
+        }
+      }).catch(() => {}));
+    }
+    await Promise.all(jobs);
+    if (t.kind === 'item' && !f.research.length) { try { f.research = await naverResearch(t.code); } catch (_) {} }
+    f.ok = !!(f.quote || Object.keys(f.val).length);
+    f.ai = aiContextOf(f);
+    return f;
+  }
+  /** AI 에 넘길 팩트 시트 — 있는 값만, 단위까지 붙여서 */
+  function aiContextOf(f) {
+    const t = f.t, q = f.quote || {};
+    const out = {};
+    const 종목 = { '이름': f.name, '코드': f.code };
+    if (f.market) 종목['시장'] = f.market;
+    out['종목'] = 종목;
+    const px = {};
+    if (isNum(q.p)) px['현재가'] = pricePlain(t, q.p);
+    if (isNum(q.c) && q.c !== 0) px['전일대비'] = (q.c > 0 ? '+' : '-') + pricePlain(t, Math.abs(q.c));
+    if (isNum(q.pc) && q.pc !== 0) px['등락률'] = fmtPct(q.pc);
+    if (q.at) px['기준시각'] = String(q.at).replace('T', ' ').slice(0, 16);
+    else px['기준'] = kstYmd() + ' ' + kstHM() + ' KST';
+    if (q.src) px['출처'] = q.src;
+    if (Object.keys(px).length) out['시세'] = px;
+    if (f.stats) {
+      const s = f.stats, st = {};
+      if (isNum(s.rsi)) st['RSI(14)'] = fmt(s.rsi, 1) + (s.rsi >= 70 ? ' (과열)' : s.rsi <= 30 ? ' (침체)' : '');
+      if (isNum(s.d20)) st['20일선 대비'] = fmtPct(s.d20);
+      if (isNum(s.d60)) st['60일선 대비'] = fmtPct(s.d60);
+      if (s.trend) st['추세'] = s.trend === 'up' ? '정배열 상승' : s.trend === 'down' ? '역배열 하락' : '혼조';
+      if (Object.keys(st).length) out['기술적 지표'] = st;
+    }
+    if (f.val && Object.keys(f.val).length) out['밸류에이션'] = f.val;
+    if (f.indexFlow) {
+      const x = f.indexFlow;
+      out['지수 수급(억원)'] = {
+        '외국인': isNum(x.foreign) ? fmtSigned(x.foreign, 0) : '',
+        '기관': isNum(x.inst) ? fmtSigned(x.inst, 0) : '',
+        '개인': isNum(x.personal) ? fmtSigned(x.personal, 0) : '',
+        '거래일': x.date,
+      };
+    }
+    if (f.flows && f.flows.length) {
+      out['수급(최근 거래일)'] = f.flows.slice(0, 3).map((r) => ({
+        '날짜': r.date,
+        '외국인': isNum(r.foreign) ? (r.foreign > 0 ? '+' : '') + fmt(r.foreign, 0) + '주' : '',
+        '기관': isNum(r.inst) ? (r.inst > 0 ? '+' : '') + fmt(r.inst, 0) + '주' : '',
+        '개인': isNum(r.personal) ? (r.personal > 0 ? '+' : '') + fmt(r.personal, 0) + '주' : '',
+        '종가': isNum(r.close) ? fmt(r.close, 0) : '',
+      }));
+    }
+    if (f.research && f.research.length) out['증권사 리포트'] = f.research.map((r) => ({ '증권사': r.broker, '제목': r.title, '날짜': r.date }));
+    if (f.news && f.news.length) out['최근 뉴스'] = f.news.slice(0, 4).map((n) => ({ '제목': n.title, '언론사': n.source }));
+    return out;
+  }
+
+  /* ── AI 호출 (워커 /ai/chat) ─────────────────────────── */
+  async function aiChat(query, contextData) {
+    const j = await jpost(wurl('/ai/chat'), { query: String(query || '').slice(0, 300), lang: LANG, contextData: contextData || {} }, 26000);
+    if (!j || j.ok !== true || !String(j.text || '').trim()) {
+      throw new Error((j && (j.error || (j.rate ? 'rate' : ''))) || 'AI 응답 없음');
+    }
+    return String(j.text).trim();
+  }
+  /** AI 문장 → 안전한 HTML (줄바꿈 유지, 굵게·이모지 그대로) */
+  function aiTextHtml(text) {
+    const t = String(text || '')
+      .replace(/\r/g, '')
+      .replace(/^#{1,6}\s*/gm, '')
+      .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+      .replace(/^\s*[-•]\s*/gm, '· ')
+      .trim();
+    return `<p class="w480-a-ai">${esc(t)}</p>`;
+  }
+  /** 종목 팩트 카드 — AI 가 죽어도 이건 항상 나온다 */
+  function factsCardHtml(f) {
+    const t = f.t, q = f.quote || {};
+    const rows = [];
+    const kv = (k, v, cls) => { if (v) rows.push(`<div class="w480-kv"><span>${esc(k)}</span><b class="${cls || ''}">${esc(v)}</b><em></em></div>`); };
+    if (f.stats && isNum(f.stats.rsi)) rows.push(`<div class="w480-kv"><span>RSI(14)</span><b>${fmt(f.stats.rsi, 1)}</b>${meter(f.stats.rsi, f.stats.rsi >= 70 ? 'hot' : f.stats.rsi <= 30 ? 'cold' : '')}<em>${esc(rsiWord(f.stats.rsi))}</em></div>`);
+    if (f.stats && isNum(f.stats.d20)) kv('20일선', fmtPct(f.stats.d20), dirOf(f.stats.d20));
+    if (f.stats && isNum(f.stats.d60)) kv('60일선', fmtPct(f.stats.d60), dirOf(f.stats.d60));
+    const v = f.val || {};
+    ['시가총액', 'PER', 'PBR', '52주 최고', '52주 최저', '배당수익률'].forEach((k) => kv(k, v[k]));
+    if (f.indexFlow) {
+      const x = f.indexFlow;
+      const box = [['외국인', x.foreign], ['기관', x.inst], ['개인', x.personal]]
+        .map(([k, n]) => `<div><span>${esc(k)}</span><b class="${dirOf(n)}">${isNum(n) ? (n > 0 ? '+' : '') + fmt(n, 0) : '–'}</b></div>`).join('');
+      rows.push(`<div class="w480-flow">${box}</div>`);
+    }
+    const fl = (f.flows || [])[0];
+    if (fl) {
+      const box = [['외국인', fl.foreign], ['기관', fl.inst], ['개인', fl.personal]]
+        .map(([k, n]) => `<div><span>${esc(k)}</span><b class="${dirOf(n)}">${isNum(n) ? (n > 0 ? '+' : '') + fmt(n, 0) : '–'}</b></div>`).join('');
+      rows.push(`<div class="w480-flow">${box}</div>`);
+    }
+    const news = (f.news || []).slice(0, 3).map((n) => `<a class="w480-row" href="${esc(n.link || '#')}" target="_blank" rel="noopener noreferrer"><span>${esc(n.title)}</span><i>${esc(n.source || '')}</i></a>`).join('');
+    const res = (f.research || []).slice(0, 1).map((r) => `<div class="w480-kv"><span>${esc(r.broker || '리포트')}</span><b style="font-weight:700">${esc(r.title || '')}</b><em></em></div>`).join('');
+    const px = isNum(q.p) ? `<div class="w480-a-px"><b>${esc(pricePlain(t, q.p))}</b><span class="${dirOf(q.pc)}">${esc(fmtPct(q.pc))}</span></div>` : '<p class="w480-a-say">지금 시세를 못 받았어요.</p>';
+    const tag = f.stats && isNum(f.stats.rsi) ? `<span class="w480-a-tag">${esc(T(judgeOf(f.stats)[0]))}</span>` : '';
+    return `<div class="w480-a-top"><b>${esc(f.name)}</b><em>${esc(f.code)}${f.market ? ' · ' + esc(f.market) : ''}</em>${tag}</div>`
+      + px
+      + (rows.length ? `<div class="w480-a-kvs">${rows.join('')}${res}</div>` : '')
+      + (news ? `<div class="w480-rows w480-news" style="margin-top:8px">${news}</div>` : '');
+  }
+  /** 종목 질문 → AI 자연어 + 팩트 카드 */
+  async function answerTargetAi(t, q) {
+    const f = await gatherFactsForTarget(t);
+    let text = '';
+    try { text = await aiChat(q, f.ai); } catch (e) { NET.lastErr = String((e && e.message) || e); }
+    const card = factsCardHtml(f);
+    const html = text ? aiTextHtml(text) : '';
+    return {
+      html: (html ? html : '') + (f.ok ? card : `<p class="w480-a-say">${esc(T('aiNo'))}</p>`),
+      foot: [f.quote && f.quote.src, f.kind === 'world' ? '네이버 해외' : '', text ? 'AI' : T('aiNoAi')].filter(Boolean).join(' · '),
+      code: t.kind === 'item' && /^\d{6}$/.test(t.code || '') ? t.code : '',
+    };
+  }
+
+  /* ── 시장 전체 질문 — 의도별 실시간 팩트를 모아 AI 에 넘긴다 ── */
+  function askIntent(s) {
+    const q = String(s || '');
+    if (/(도움말|뭐\s*물어|무엇을\s*물어|뭘\s*물어|help|帮助|ヘルプ|使い方)/i.test(q)) return 'help';
+    if (/(한강|수온|물\s*온도|water\s*temp|hangang)/i.test(q)) return 'hangang';
+    if (/(김프|김치\s*프리미엄|kimchi|premium)/i.test(q)) return 'kimchi';
+    if (/(d램|dram|낸드|nand|현물가|메모리\s*가격)/i.test(q)) return 'dram';
+    if (/(거래대금|turnover|成交额|売買代金)/i.test(q)) return 'value';
+    if (/(급등|상한가|랭킹|top\s*\d|gainers?|涨幅|値上がり|상승률)/i.test(q)) return 'gainers';
+    if (/(환율|달러|엔화|유로|위안|파운드|usdkrw|jpy|eur|汇率|為替|ドル)/i.test(q)) return 'fx';
+    if (/(미증시|미국\s*증시|미장|us\s*market|나스닥|다우|s&p|sox|필라델피아|美股|米国株)/i.test(q)) return 'us';
+    if (/(수급|외국인|기관|매매동향|flows?|선물|futures?|供需|需給|先物)/i.test(q)) return 'flow';
+    if (/(일정|캘린더|경제지표|발표|calendar|events?|日程|日历)/i.test(q)) return 'calendar';
+    if (/(뉴스|속보|headline|news|快讯|新闻|速報)/i.test(q)) return 'news';
+    if (/(코인|비트|이더|리플|업비트|알트|coin|crypto|加密货币)/i.test(q)) return 'coins';
+    if (/(시황|장세|증시|코스피|코스닥|지수|오늘\s*장|마감|개장|market|指数)/i.test(q)) return 'market';
+    return 'general';
+  }
+  async function gatherMarketFacts(intent, q) {
+    const out = { '기준': kstYmd() + ' ' + kstHM() + ' KST' };
+    const idxRow = async (id, sym, name) => {
+      let x = ctxQ(id);
+      if (!x && sym) { try { x = await cnbcQuote(sym); } catch (_) { x = null; } }
+      return x && isNum(x.p) ? { '지수': name, '값': fmt(x.p, 2), '등락률': fmtPct(x.pc) } : null;
+    };
+    if (intent === 'gainers' || intent === 'value') {
+      try {
+        let d = null;
+        for (let a = 0; a < 2 && !d; a++) {
+          if (a) await new Promise((r) => setTimeout(r, 600));
+          try { d = await ranking(intent === 'value' ? 'value' : 'up'); } catch (e) { d = null; }
+        }
+        if (!d) d = await ranking(intent === 'value' ? 'up' : 'value');
+        out[intent === 'value' ? '거래대금 상위' : '급등 상위'] = (d.items || []).slice(0, 5).map((r, i) => ({
+          '순위': i + 1, '종목': r.name, '코드': r.code,
+          '현재가': isNum(r.p) ? money(r.p, 0) : '', '등락률': fmtPct(r.pct),
+          ...(intent === 'value' ? { '거래대금': r.valueText || (isNum(r.value) ? fmt(r.value / 1e8, 0) + '억원' : '') } : {}),
+        }));
+        out['출처'] = d.src === 'worker' ? '한국투자증권·네이버' : '네이버';
+      } catch (_) {}
+    }
+    if (intent === 'market' || intent === 'flow') {
+      const rows = await Promise.all([
+        idxRow('kospi', '.KS11', '코스피'), idxRow('kosdaq', '.KQ11', '코스닥'),
+      ]);
+      const use = rows.filter(Boolean);
+      if (use.length) out['국내 지수'] = use;
+      try {
+        const t = await trendMarket('KOSPI');
+        const last = (t.rows || [])[0] || {};
+        const f = num(t.foreignValue !== undefined ? t.foreignValue : last.f);
+        const o = num(t.institutionalValue !== undefined ? t.institutionalValue : last.o);
+        const p = num(t.personalValue !== undefined ? t.personalValue : last.p);
+        if (isNum(f) || isNum(o)) out['코스피 수급(억원)'] = { '외국인': fmtSigned(f, 0), '기관': fmtSigned(o, 0), '개인': fmtSigned(p, 0), '거래일': String(last.d || t.bizdate || '') };
+      } catch (_) {}
+      if (intent === 'market') {
+        try {
+          const d = await ranking('up');
+          const up = (d.items || []).filter((r) => isNum(r.pct) && r.pct > 0).length;
+          out['상위 종목 흐름'] = (d.items || []).slice(0, 3).map((r) => r.name + ' ' + fmtPct(r.pct));
+        } catch (_) {}
+      }
+    }
+    if (intent === 'us') {
+      const rows = await Promise.all(US_LIST.map(([id, sym, names]) => idxRow(id, sym, names[LI()] || names[0])));
+      const use = rows.filter(Boolean);
+      if (use.length) out['미국 지수'] = use;
+    }
+    if (intent === 'fx') {
+      const rows = await Promise.all(FX_LIST.slice(0, 4).map(async ([id, sym, names, dp, money0]) => {
+        let x = ctxQ(id);
+        if (!x && sym) { try { x = await cnbcQuote(sym); } catch (_) { x = null; } }
+        return x && isNum(x.p) ? { '환율': names[LI()] || names[0], '값': fmt(x.p, dp), '등락률': fmtPct(x.pc) } : null;
+      }));
+      const use = rows.filter(Boolean);
+      if (use.length) out['환율'] = use;
+    }
+    if (intent === 'dram') {
+      try {
+        const j = await dramSpot();
+        const secs = (j.sections || []).filter((x) => x.rows && x.rows.length).slice(0, 1);
+        if (secs.length) {
+          out['D램 현물가(달러)'] = secs[0].rows.slice(0, 6).map((r) => ({ '품목': r.n, '가격': '$' + fmt(r.avg, r.avg >= 10 ? 2 : 3), '등락률': isNum(r.chg) ? (r.chg > 0 ? '+' : '') + fmt(r.chg, 2) + '%' : '' }));
+          out['기준일'] = secs[0].date || '';
+        }
+      } catch (_) {}
+    }
+    if (intent === 'calendar') {
+      try {
+        const list = await calendarList();
+        const now = Date.now();
+        const today = todayEvents(list, now).filter(highImpact);
+        const use = (today.length ? today : upcomingEvents(list, now, 4)).slice(0, 5);
+        if (use.length) out['오늘 일정'] = use.map((e) => ({ '시각': e.allDay || !e.time ? '종일' : String(e.time).slice(0, 5), '국가': e.country, '지표': e.title, '중요도': e.impact }));
+      } catch (_) {}
+    }
+    if (intent === 'news') {
+      try {
+        const list = await newsList();
+        const items = (list || []).slice().sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 5);
+        if (items.length) out['최근 속보'] = items.map((n) => ({ '제목': n.title, '출처': n.source }));
+      } catch (_) {}
+    }
+    if (intent === 'coins') {
+      const rows = await Promise.all(COIN_LIST.map(async ([id, names]) => {
+        let x = ctxQ(id);
+        if (!x) { try { x = await upbitTicker('KRW-' + id.toUpperCase()); } catch (_) { x = null; } }
+        return x && isNum(x.p) ? { '코인': names[LI()] || names[0], '가격': money(x.p, x.p >= 1000 ? 0 : 2), '등락률': fmtPct(x.pc) } : null;
+      }));
+      const use = rows.filter(Boolean);
+      if (use.length) out['주요 코인'] = use;
+      try { const k = await kimchi(); out['김치프리미엄'] = fmtPct(k.premium); } catch (_) {}
+    }
+    if (intent === 'general') {
+      /* 일반 투자 질문 — 시장 분위기만 살짝 붙인다 */
+      const rows = await Promise.all([idxRow('kospi', '.KS11', '코스피'), idxRow('ixic', '.IXIC', '나스닥')]);
+      const use = rows.filter(Boolean);
+      if (use.length) out['오늘 시장'] = use;
+    }
+    return out;
+  }
+  /* AI 가 죽었을 때 쓰는 결정형 카드 (기존 함수 재사용) */
+  const LOCAL_ANSWER = {
+    gainers: () => answerRanking('up'),
+    value: () => answerRanking('value'),
+    us: () => answerUS(),
+    fx: (q) => answerFx(q),
+    dram: (q) => answerDram(q),
+    flow: (q) => answerFlow(q),
+    calendar: () => answerCalendar(),
+    news: () => answerNews(),
+    coins: () => answerCoins(),
+  };
+  async function answerMarketAi(intent, q) {
+    const ctx = await gatherMarketFacts(intent, q).catch(() => ({}));
+    let text = '';
+    try { text = await aiChat(q, ctx); } catch (e) { NET.lastErr = String((e && e.message) || e); }
+    if (text) {
+      const local = LOCAL_ANSWER[intent] && intent !== 'general'
+        ? LOCAL_ANSWER[intent](q).catch(() => null)
+        : Promise.resolve(null);
+      const card = await local;
+      return {
+        html: aiTextHtml(text) + (card && card.html ? `<div style="margin-top:9px;padding-top:8px;border-top:1px solid var(--w480-line)">${card.html}</div>` : ''),
+        foot: ['AI · 실시간 데이터', card && card.foot].filter(Boolean).join(' · '),
+        code: (card && card.code) || '',
+      };
+    }
+    /* AI 실패 → 기존 결정형 카드로 반드시 답한다 */
+    if (LOCAL_ANSWER[intent]) {
+      try {
+        const card = await LOCAL_ANSWER[intent](q);
+        if (card && card.html) return card;
+      } catch (_) {}
+    }
+    return null;
+  }
   async function answerAsk(q) {
     const s = String(q || '').trim();
     if (!s) return null;
-    if (/(도움말|뭐\s*물어|무엇을\s*물어|뭘\s*물어|help|帮助|ヘルプ|使い方)/i.test(s)) return answerHelp();
-    if (/(한강|수온|물\s*온도|water\s*temp|hangang|汉江|漢江)/i.test(s)) return answerHangang();
-    if (/(김프|김치|프리미엄|premium|kimchi|泡菜|プレミアム)/i.test(s)) return answerKimchi();
-    if (/(crypto|加密货币|コイン|알트코인|altcoin|(^|\s)코인|\bcoins?\b)/i.test(s)) return answerCoins();
-    if (/(거래대금|turnover|成交额|売買代金|trading\s*value)/i.test(s)) return answerRanking('value');
-    if (/(급등|상한가|랭킹|top\s*\d|gainers?|涨幅|値上がり|上昇率)/i.test(s)) return answerRanking('up');
-    if (/(미증시|미국\s*증시|미장|us\s*market|美股|米国株|다우|dow\s*jones)/i.test(s)) return answerUS();
-    if (/(환율|달러|dollar|엔화|엔\s|유로|위안|파운드|exchange|\bfx\b|usdkrw|jpy|eur|汇率|為替|ドル|円)/i.test(s)) return answerFx(s);
-    if (/(d램|dram|낸드|nand|반도체|현물가|semiconductor|内存|メモリ)/i.test(s)) return answerDram(s);
-    if (/(수급|외국인|기관|매매동향|flows?|investor|供需|需給|선물|futures?|期货|先物)/i.test(s)) return answerFlow(s);
-    if (/(일정|캘린더|경제지표|발표|calendar|events?|日程|日历)/i.test(s)) return answerCalendar();
-    if (/(뉴스|속보|시황|headline|news|快讯|新闻|速報)/i.test(s)) return answerNews();
-    const t = matchTarget(s);
-    if (t) return answerQuote(t);
-    return null;
+    const intent = askIntent(s);
+    if (intent === 'help') return answerHelp();
+    if (intent === 'hangang') return answerHangang();
+    if (intent === 'kimchi') return answerKimchi();
+    /* 목록·지표 질문은 종목 탐색보다 시장 데이터가 우선이다 */
+    const listOnly = /(급등|상한가|거래대금|랭킹|top\s*\d|일정|캘린더|속보|도움말|전체|목록|리스트|환율|미증시|d램|dram)/i.test(s);
+    let t = null;
+    if (!listOnly) { try { t = await resolveDynamicTarget(s); } catch (_) { t = null; } }
+    /* 종목을 찾았으면 그 종목의 실시간 팩트 + AI */
+    if (t && (intent === 'general' || intent === 'market' || intent === 'coins' || intent === 'us' || (intent === 'flow' && t.kind === 'item'))) {
+      return answerTargetAi(t, s);
+    }
+    /* 시장 전체 질문 — 실시간 데이터를 모아 AI */
+    const a = await answerMarketAi(intent, s);
+    if (a) return a;
+    if (t) return answerTargetAi(t, s);
+    const g = await answerMarketAi('general', s);
+    if (g) return g;
+    /* 정말 아무것도 안 되면 도움말 카드 (무응답 금지) */
+    const h = await answerHelp();
+    return { html: aiTextHtml(T('aiDown')) + h.html, foot: h.foot, code: '' };
   }
-
   function mountAiAssistant(container, ctx) {
     if (ctx) setCtx(ctx);
     syncLang();
@@ -1314,9 +1877,16 @@
       if (!text) return;
       const my = ++seq;
       bubble('me', `<span>${esc(text)}</span>`);
+      /* v4.8.2 · 타이핑 인디케이터 — 2.5초가 넘으면 문구가 '실시간 데이터 모으는 중'으로 바뀐다 */
       const wait = bubble('ai on', `<span class="w480-dots"><i></i><i></i><i></i></span><em>${esc(T('aiThink'))}</em>`);
+      const slow = setTimeout(() => {
+        if (my !== seq) return;
+        const em = wait.querySelector('em');
+        if (em) em.textContent = T('aiScan');
+      }, 2500);
       let ans = null;
       try { ans = await answerAsk(text); } catch (e) { NET.lastErr = String((e && e.message) || e); ans = null; }
+      clearTimeout(slow);
       if (my !== seq) return;
       if (!ans) {
         wait.classList.remove('on');
@@ -1324,7 +1894,10 @@
         return;
       }
       wait.classList.remove('on');
-      wait.innerHTML = ans.html + `<div class="w480-a-foot"><span>${esc(ans.foot || '')}</span>${ans.code ? `<button type="button" class="w480-link" data-code="${esc(ans.code)}">${esc(T('openDetail'))} →</button>` : ''}</div>`;
+      const btn = ans.code
+        ? `<button type="button" class="w480-link" data-code="${esc(ans.code)}">📊 ${esc(ans.detailName || T('openDetail'))} ${esc(T('openDetail'))} →</button>`
+        : '';
+      wait.innerHTML = ans.html + `<div class="w480-a-foot"><span>${esc(ans.foot || '')}</span>${btn}</div>`;
       const d = wait.querySelector('[data-code]');
       if (d) d.addEventListener('click', () => openDetail(d.getAttribute('data-code')));
       log.scrollTop = log.scrollHeight;

@@ -3,8 +3,9 @@
  *       아이콘·매니페스트 등 정적 자원은 캐시 우선.
  * v4.8.0: v480_widgets.js/css 를 셸에 포함, 알림 클릭(notificationclick) 시 앱 포커스.
  * v4.8.1: 자동 알림은 시스템 알림만(앱 토스트 제거) · 우측하단 맨 위로 버튼.
+ * v4.8.2: AI 증시 비서 전면 개편(전종목 동적검색·Workers AI) · 기사 공유 미리보기(/s) · 뒤로가기 2회 가드 수정.
  */
-const VERSION = 'ml-v4.8.1';
+const VERSION = 'ml-v4.8.2';
 const SHELL = [
   './',
   './index.html',

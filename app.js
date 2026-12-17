@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.8.1';
+const VERSION = 'v4.8.2';
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');
@@ -7792,24 +7792,28 @@ function closeNewsArticle() {
   ART.tr = null; ART.trOn = false; ART.trBusy = false;
   const t = $('#artTr'); if (t) t.hidden = true;
 }
-/* 공유 링크는 언론사 원문이 아니라 우리 앱으로 들어오게 — 열면 뉴스 탭 + 그 기사 상세가 바로 뜬다 */
+/* 공유 링크는 언론사 원문이 아니라 우리 앱으로 들어오게 — 열면 뉴스 탭 + 그 기사 상세가 바로 뜬다.
+   v4.8.2 · 카톡·단톡방 미리보기에 기사 사진·제목이 뜨도록 워커의 /s(공유 미리보기)를 거친다.
+   봇(카카오톡 스크랩 등)에게는 OG 메타가 담긴 HTML, 사람에게는 302 로 ?nav=news&article= 딥링크.
+   제목·언론사를 쿼리에 넣지 않는다 — 한글이 %EB… 로 붙어 링크가 외계어처럼 길어지던 원인. */
 function artDeeplink(A) {
   try {
-    const u = new URL(location.origin + location.pathname);
-    u.searchParams.set('nav', 'news');
-    u.searchParams.set('article', A.link);
-    if (A.title) u.searchParams.set('title', A.title.slice(0, 120));
-    if (A.publisher || A.src) u.searchParams.set('src', (A.publisher || A.src).slice(0, 40));
-    return u.toString();
+    if (!A || !A.link) return 'https://' + CAP_SITE + '/';
+    return CF_PROXY + '/s?u=' + encodeURIComponent(A.link);
   } catch (_) { return 'https://' + CAP_SITE + '/'; }
 }
 async function artShareLink() {
   const A = ART.cur; if (!A) return;
   const url = artDeeplink(A);
-  const text = `${A.title}\n${url}`;
+  /* v4.8.2 · 안드로이드 navigator.share 는 title·text·url 을 스스로 이어 붙여
+     제목·URL 이 두 번씩 찍혔다 — text 한 덩어리만 넘긴다. */
+  const text = `📰 ${A.title}\n${url}`;
   try {
-    if (navigator.share) { await navigator.share({ title: A.title, text, url }); toast(homeT('링크를 공유했어요')); return; }
-  } catch (e) { if (e && e.name === 'AbortError') return; }
+    if (navigator.share) { await navigator.share({ text }); toast(homeT('링크를 공유했어요')); return; }
+  } catch (e) {
+    if (e && e.name === 'AbortError') return;
+    /* 공유 시트가 열리지 않는 브라우저는 아래 복사로 */
+  }
   try {
     await navigator.clipboard.writeText(text);
     toast(homeT('링크를 복사했어요 · 단톡방에 붙여넣기 하세요'));
@@ -7958,9 +7962,11 @@ function dramPanelHtml() {
   const secs = (DRAM.data.sections || []).filter((s) => s.rows && s.rows.length);
   if (!secs.length) return `<div class="drampanel" id="semiDram"><div class="dram-h"><b>💾 ${T('D램·낸드 현물가')}</b></div><div class="trfail">${T('현물가를 불러오지 못했어요.')}</div></div>`;
   const date = secs[0].date || '';
+  /* v4.8.2 · 현물가는 실시간이 아니라 발표 기준일 값이다 — 섹션마다 '언제 기준'인지 함께 보여준다 */
+  const cadence = (sec) => T(['dram', 'flash'].includes(sec) ? '일간 발표 · 실시간 아님' : '주간 발표 · 실시간 아님');
   const body = secs.map((s) => `
     <div class="dram-sec">
-      <div class="dram-sh"><b>${T(DRAM_LABEL[s.sec] || s.title)}</b><span>${s.date === date ? '' : s.date}</span></div>
+      <div class="dram-sh"><b>${T(DRAM_LABEL[s.sec] || s.title)}</b><span>${escHtml(s.date || date || '')} ${T('기준')} · ${escHtml(cadence(s.sec))}</span></div>
       ${s.rows.map((r) => `<button type="button" class="dram-r" data-dram="${escAttr(r.k)}" data-dramname="${escAttr(r.n)}" data-dramsec="${s.sec}">
         <span class="dram-n">${escHtml(r.n)}</span>
         <span class="dram-v">${fmt(r.avg, r.avg >= 100 ? 1 : r.avg >= 10 ? 2 : 3)}<i>${T('달러')}</i></span>
@@ -7969,7 +7975,7 @@ function dramPanelHtml() {
       </button>`).join('')}
     </div>`).join('');
   return `<div class="drampanel" id="semiDram">
-    <div class="dram-h"><b>💾 ${T('D램·낸드 현물가')}</b><span>DRAMeXchange · ${date}</span></div>
+    <div class="dram-h"><b>💾 ${T('D램·낸드 현물가')}</b><span>DRAMeXchange · ${date} ${T('기준')} · ${T('일간 발표 · 실시간 아님')}</span></div>
     ${body}
     <p class="dram-note">${T('항목을 누르면 30일·90일·1년 과거 차트를 볼 수 있어요. 과거 시계열은 DRAMeXchange 공개 스냅샷과 앱 누적 기록이에요.')}</p>
   </div>`;
@@ -8021,11 +8027,37 @@ async function openDramChart(key, name, sec) {
   if (mine) $('#dramTitle').textContent = mine.n;
   m.hidden = false;
   const b = $('#dramBack'); if (b) b.hidden = false;
+  if (DRAM.syncHref) DRAM.syncHref();      /* v4.8.2 · 지금 품목의 원문 링크로 */
   renderDramChips();
   /* v4.8.0 · 누르자마자 멈춘 것처럼 보이지 않게 — 이미 받아 둔 로컬 시드로 곧바로 1차로 그린다.
      (원격 /dram/chart 는 최대 12초까지 걸릴 수 있어, 그동안 빈 캔버스가 남지 않도록) */
   paintDramLocal();
   loadDramSeries();          // 원격은 뒤에서 채운다 — 기다리지 않는다
+}
+/* v4.8.2 · DRAMeXchange 원문 링크 — 품목별 차트 페이지가 있으면 그쪽, 없으면 사이트 첫 화면.
+   버튼에 href 를 함께 걸어 두어(새 탭으로 열기·길게 눌러 복사) 어떤 브라우저에서도 열린다. */
+function dramOpenUrl() {
+  const A = DRAM.cur;
+  const k = (A && A.key) || '';
+  /* 품목별 딥링크는 사이트 개편 때 404 가 되므로(2026-12 확인) 공개 첫 화면으로 보낸다 */
+  return 'https://www.dramexchange.com/';
+}
+function bindDramOpen() {
+  const btn = $('#dramOpen');
+  if (!btn) return;
+  const go = (e) => {
+    if (e) { e.preventDefault(); e.stopPropagation(); }
+    const url = dramOpenUrl();
+    try { window.open(url, '_blank', 'noopener'); } catch (_) { location.href = url; }
+  };
+  btn.onclick = go;
+  try { btn.setAttribute('href', 'https://www.dramexchange.com/'); btn.setAttribute('rel', 'noopener noreferrer'); } catch (_) {}
+  if (!DRAM.openSync) {
+    DRAM.openSync = true;
+    const sync = () => { try { btn.setAttribute('href', dramOpenUrl()); } catch (_) {} };
+    DRAM.syncHref = sync;
+  }
+  if (DRAM.syncHref) DRAM.syncHref();
 }
 /* v4.8.0 · DRAM 현물가 과거 차트 모달 닫기 — #dramClose·#dramBack 에 리스너가 없어
    한 번 열면 닫히지 않던 문제를 고친다(버튼·백드롭·Escape·뒤로가기 모두 여기로 모인다). */
@@ -10965,6 +10997,95 @@ function capMarketImage() {
   };
 }
 
+/* ── 💾 반도체 — 주요 반도체 시세 + DRAMeXchange D램·낸드 현물가 (v4.8.2)
+   시장 → 반도체 탭에서 📷 를 누르면 일반 지수/시세가 아니라 이 표가 나온다. */
+function capSemiImage() {
+  const cats = ['semi'];
+  const stocks = allItems().filter((it) => cats.includes(it.cat) || (it.also && it.also.includes('semi'))).slice(0, 6);
+  const secs = ((DRAM.data && DRAM.data.sections) || []).filter((x) => x.rows && x.rows.length);
+  const dRows = [];
+  for (const sec of secs) {
+    if (!['dram', 'module', 'flash'].includes(sec.sec)) continue;
+    for (const r of sec.rows) {
+      if (dRows.length >= 14) break;
+      dRows.push({ sec: DRAM_LABEL[sec.sec] || sec.title, ...r });
+    }
+  }
+  if (!stocks.length && !dRows.length) return null;
+  const rowH = 30, shH = 20;
+  const h1 = stocks.length ? shH + stocks.length * rowH + 10 : 0;
+  const h2 = dRows.length ? shH + dRows.length * rowH + 10 : 0;
+  const bodyTop = CAP.pad + 30 + 16 + 26 + 18 + 12;
+  const H = bodyTop + h1 + h2 + 58;
+  const at = state.lastOk || new Date();
+  const dDate = (secs[0] && secs[0].date) || '';
+  const cad = tv('일간/주간 발표 · 실시간 아님');
+  const sub = `DRAMeXchange · ${dDate} ${tv('기준')} · ${cad} · ${tv('시세 기준')} ${clockFmt.format(at)} KST`;
+  const sh = capShell(H, `💾 ${tv('반도체')} · ${tv('D램·낸드 현물가')} & ${tv('주요 반도체')}`, sub);
+  const { ctx, T, W, pad, inner } = sh;
+  let y = sh.y + 6;
+  if (stocks.length) {
+    capF(ctx, 11, 800); ctx.fillStyle = T.accent;
+    ctx.fillText(tv('주요 반도체'), pad, y + 8);
+    capF(ctx, 8.5, 700); ctx.fillStyle = T.tx3; ctx.textAlign = 'right';
+    ctx.fillText(tv('현재가'), W - pad - 82, y + 8); ctx.fillText(tv('등락'), W - pad, y + 8);
+    ctx.textAlign = 'left';
+    y += shH;
+    stocks.forEach((it, i) => {
+      const ty = y + i * rowH;
+      if (i) { ctx.fillStyle = T.line; ctx.fillRect(pad, ty - 7, inner, 1); }
+      const q = state.quotes[it.id];
+      const ch = changePair(it, q);
+      const nf = capFit(ctx, nm(it), inner - 280, 12.5, 800, 9.5);
+      ctx.font = `800 ${nf.size}px ${CAP_FONT}`; ctx.fillStyle = T.tx;
+      ctx.fillText(nf.text, pad, ty + 15);
+      const priceTxt = isNum(q && q.p) ? (PRE[it.unit] || '') + fmt(q.p, dpOf(it, q.p)) + (SUF[it.unit] || '') : '–';
+      const pf = capFit(ctx, priceTxt, 122, 13, 800, 9.5);
+      ctx.font = `800 ${pf.size}px ${CAP_FONT}`;
+      ctx.fillStyle = isNum(q && q.p) ? capColor(ch.cls, T) : T.tx3;
+      ctx.textAlign = 'right'; ctx.fillText(pf.text, W - pad - 82, ty + 15);
+      ctx.font = `800 11px ${CAP_FONT}`;
+      ctx.textAlign = 'right'; ctx.fillText(capFit(ctx, ch.pct || ch.abs || '–', 76, 11, 800, 8).text, W - pad, ty + 15);
+      ctx.textAlign = 'left';
+    });
+    y += stocks.length * rowH + 10;
+  }
+  if (dRows.length) {
+    capF(ctx, 11, 800); ctx.fillStyle = T.accent;
+    ctx.fillText(tv('D램·낸드 현물가') + ` (${tv('달러')}) · ${dDate} ${tv('기준')} · ${tv('일간/주간 발표 · 실시간 아님')}`, pad, y + 8);
+    capF(ctx, 8.5, 700); ctx.fillStyle = T.tx3; ctx.textAlign = 'right';
+    ctx.fillText(tv('평균'), W - pad - 236, y + 8);
+    ctx.fillText(tv('등락'), W - pad - 126, y + 8);
+    ctx.fillText(`${tv('고')} / ${tv('저')}`, W - pad, y + 8);
+    ctx.textAlign = 'left';
+    y += shH;
+    dRows.forEach((r, i) => {
+      const ty = y + i * rowH;
+      if (i) { ctx.fillStyle = T.line; ctx.fillRect(pad, ty - 7, inner, 1); }
+      capF(ctx, 8, 800); ctx.fillStyle = T.tx3;
+      ctx.fillText(tv(r.sec === 'DDR5 모듈' ? '모듈' : r.sec === '낸드 플래시' ? '낸드' : 'D램'), pad, ty + 15);
+      const nf = capFit(ctx, String(r.n || ''), inner - 300, 11.5, 800, 8.5);
+      ctx.font = `800 ${nf.size}px ${CAP_FONT}`; ctx.fillStyle = T.tx;
+      ctx.fillText(nf.text, pad + 34, ty + 15);
+      ctx.font = `800 12px ${CAP_FONT}`; ctx.fillStyle = T.tx; ctx.textAlign = 'right';
+      ctx.fillText(fmt(r.avg, r.avg >= 100 ? 1 : r.avg >= 10 ? 2 : 3), W - pad - 236, ty + 15);
+      ctx.font = `800 10.5px ${CAP_FONT}`;
+      ctx.fillStyle = capColor(r.chg > 0 ? 'up' : r.chg < 0 ? 'down' : 'flat', T);
+      ctx.fillText(`${r.chg > 0 ? '▲' : r.chg < 0 ? '▼' : '–'} ${Math.abs(num(r.chg) || 0).toFixed(2)}%`, W - pad - 126, ty + 15);
+      capF(ctx, 9, 700); ctx.fillStyle = T.tx3;
+      ctx.fillText(`${fmt(r.h, r.h >= 100 ? 1 : 2)} / ${fmt(r.l, r.l >= 100 ? 1 : 2)}`, W - pad, ty + 15);
+      ctx.textAlign = 'left';
+    });
+    y += dRows.length * rowH + 10;
+  }
+  capFoot(ctx, T, W, pad, y + 18);
+  return {
+    cv: sh.cv,
+    name: `market-live-semi-${capFileStamp()}.png`,
+    text: `${window.ML ? ML.brand() : '마켓라이브'} · ${tv('반도체')} · ${tv('D램·낸드 현물가')} (${dDate} ${tv('기준')}) · DRAMeXchange\nhttps://${CAP_SITE}/`,
+  };
+}
+
 /* ── 📅 캘린더 — 지금 고른 필터의 주요 경제지표 일정표 ── */
 function capCalImage() {
   if (!CAL.data || !CAL.data.length) return null;
@@ -11075,11 +11196,14 @@ async function doCapture(kind) {
   /* v4.7.1 · 홈 캡처에는 오늘의 투자자 매매동향이 빠지지 않도록 최신 값을 한 번 더 확인한다 */
   if (kind === 'home') { try { await loadMktTrend(); } catch (_) {} }
   let out = null;
+  /* v4.8.2 · 시장 → 반도체 탭은 반도체 전용 캡처(주요 종목 + D램·낸드 현물가) */
+  if (kind === 'market' && state.tab === 'semi') kind = 'semi';
   try {
     out = kind === 'chart' ? capChartImage()
       : kind === 'home' ? capHomeImage()
       : kind === 'cal' ? capCalImage()
       : kind === 'news' ? capNewsImage()
+      : kind === 'semi' ? capSemiImage()
       : capMarketImage();
   }
   catch (e) { console.warn('capture failed', e); }
@@ -11223,6 +11347,14 @@ function startClock() {
      첫 뒤로가기에서 건너뛰어져 앱이 바로 종료됐다. 가드 항목은 첫 실제 사용자 제스처
      (e.isTrusted 인 pointerdown·touchstart·click·keydown)가 일어난 순간에만 만든다. */
 const BACK_GUARD = { timer: 0, gestureOn: false };
+/* v4.8.2 · 크롬의 User Activation 판정 — 활성화 전에 만든 pushState 항목은 skippable 이 된다. */
+function gestureActivated() {
+  try {
+    const ua = navigator.userActivation;
+    if (ua && typeof ua.hasBeenActive === 'boolean') return ua.hasBeenActive;
+  } catch (_) {}
+  return true;   // userActivation 미지원 브라우저 — 이벤트 신뢰도(e.isTrusted)로 판단
+}
 function backGuardState() {
   try { return !!(history.state && history.state.ml === 1); } catch (_) { return false; }
 }
@@ -11255,21 +11387,27 @@ function armOnGesture(e) {
   if (!e || e.isTrusted !== true) return;        // 합성 이벤트는 무시
   if (BACK_GUARD.timer) return;                 // '한 번 더' 안내 2초 동안은 얹지 않는다
   if (backGuardState()) { backGestureOff(); return; }
-  if (backGuardArm()) backGestureOff();
+  if (!gestureActivated()) return;              // v4.8.2 · 활성화 전 — 해제하지 않고 다음 제스처를 기다린다
+  setTimeout(() => {                            // click 처리 뒤 한 틱 — 활성화가 확정된 뒤에
+    if (BACK_GUARD.timer) return;
+    if (backGuardState()) { backGestureOff(); return; }
+    if (!gestureActivated()) return;
+    if (backGuardArm()) backGestureOff();
+  }, 0);
 }
 function backGestureOn() {
   if (BACK_GUARD.gestureOn) return;
   BACK_GUARD.gestureOn = true;
-  window.addEventListener('pointerdown', armOnGesture, { passive: true, capture: true });
-  window.addEventListener('touchstart', armOnGesture, { passive: true, capture: true });
+  /* v4.8.2 · pointerdown·touchstart 는 뗐다 — 그 순간엔 아직 User Activation 이 false 라
+     skippable 항목만 쌓였던 것이 실폰 재제보의 원인이었다. */
+  window.addEventListener('touchend', armOnGesture, { passive: true, capture: true });
   window.addEventListener('click', armOnGesture, true);
   window.addEventListener('keydown', armOnGesture, true);
 }
 function backGestureOff() {
   if (!BACK_GUARD.gestureOn) return;
   BACK_GUARD.gestureOn = false;
-  window.removeEventListener('pointerdown', armOnGesture, true);
-  window.removeEventListener('touchstart', armOnGesture, true);
+  window.removeEventListener('touchend', armOnGesture, { passive: true, capture: true });
   window.removeEventListener('click', armOnGesture, true);
   window.removeEventListener('keydown', armOnGesture, true);
 }
@@ -11353,6 +11491,13 @@ function v480Ctx() {
     openDetail: v480OpenDetail,
     toast: (m, ms) => toast(m, ms),
     lang: (window.ML && ML.lang && ML.lang()) || 'ko',
+    /* v4.8.2 · AI 비서 동적 종목 탐색 — 앱에 이미 로드된 전 종목(지수·미장·선물·코인·원자재 포함) */
+    items: allItems().map((it) => ({
+      id: it.id, ko: it.ko, en: it.en, tk: it.tk, key: it.key, cat: it.cat, mk: it.mk,
+      al: it.al || null, badge: it.badge || '',
+    })),
+    /* 지금 상세 시트로 보고 있는 종목이면 그 id — "이거 어때" 같은 말을 받아준다 */
+    current: () => (sheetOpen && sheetId ? sheetId : ''),
   };
 }
 function mountV480() {
@@ -11390,6 +11535,8 @@ function init() {
   if (dramClose) dramClose.onclick = closeDramChart;
   const dramBack = $('#dramBack');
   if (dramBack) dramBack.onclick = closeDramChart;
+  /* v4.8.2 · 'DRAMeXchange ↗' — 리스너가 없어 눌러도 아무 일이 없던 버튼. 지금 품목의 원문으로 새 탭 */
+  bindDramOpen();
   $('#watchCount') && ($('#watchCount').textContent = state.watch.length);
   renderCatOrder();
   updateInstallUI();

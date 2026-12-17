@@ -337,10 +337,47 @@ function mapMinuteBars(list) {
   const seen = new Set();
   return out.filter((b) => (seen.has(b.t) ? false : (seen.add(b.t), true)));
 }
+/* 야간선물(CM) 분봉 커서 — KIS 야간장은 '거래일 18:00 ~ 거래일 30:00' 의 연장시각(24시제)을 쓴다.
+   그래서 오늘 00:00~06:00 봉은 '전일 24:00~30:00' 이다. 23:59 로만 조회하면 새벽 봉을 통째로 놓쳐
+   차트 마지막 봉이 상단 현재가와 어긋났다(799.70 vs 814.70).
+   · 18:00 이후  : (오늘, 지금)                  — 진행 중인 야간장
+   · 00:00~06:00 : (전일, 24:00+지금)             — 오늘 새벽 봉
+   · 06:00~18:00 : (전일, 30:00)                 — 휴장, 직전 야간장 마지막 봉 */
+function ymdPrev(ymd) {
+  const t = new Date(String(ymd).slice(0, 4) + '-' + String(ymd).slice(4, 6) + '-' + String(ymd).slice(6, 8) + 'T00:00:00Z');
+  t.setUTCDate(t.getUTCDate() - 1);
+  return t.toISOString().slice(0, 10).replace(/-/g, '');
+}
+function cmCursor(p0) {
+  const m = p0.mins;
+  const f = (x) => pad2(Math.floor(x / 60)) + pad2(x % 60) + '00';
+  if (m >= 1080) return { date: p0.ymd, hour: f(m) };
+  if (m < 360) return { date: ymdPrev(p0.ymd), hour: f(1440 + m) };
+  return { date: ymdPrev(p0.ymd), hour: '300000' };
+}
+/* 봉 라벨(일반 달력 시각) → 야간장 커서(거래일 + 연장시각). 18:00 이전 봉은 전일 24시제로 되돌린다 */
+function cmPrevCursor(label, barSec) {
+  const [ds, ts] = String(label || '').split(' ');
+  if (!ds || !ts) return null;
+  let h = +ts.slice(0, 2), mi = +ts.slice(3, 5);
+  let d = ds.replace(/-/g, '');
+  if (h < 12) { d = ymdPrev(d); h += 24; }
+  let total = h * 60 + mi - Math.max(1, Math.ceil((barSec || 60) / 60));
+  if (total < 0) { d = ymdPrev(d); total += 1440; }
+  return { date: d, hour: pad2(Math.floor(total / 60)) + pad2(total % 60) + '00', mins: total };
+}
+/* 야간장(CM) 봉만 남긴다 — 18:00~06:10 사이만 실제 야간 체결이다 */
+function nightBarOnly(b) {
+  const hm = String(b.t || '').slice(11, 16);
+  return hm >= '18:00' || hm < '06:10';
+}
 async function minuteChart(env, code, mkt, barSec, pages) {
   const all = [];
   const p0 = kstParts();
-  let date = p0.ymd, hour = '235959';
+  const night = mkt === 'CM';
+  const c0 = night ? cmCursor(p0) : null;
+  let date = c0 ? c0.date : p0.ymd;
+  let hour = c0 ? c0.hour : '235959';
   let err = '';
   for (let i = 0; i < pages; i++) {
     let r = null;
@@ -359,20 +396,29 @@ async function minuteChart(env, code, mkt, barSec, pages) {
     if (!bars.length) break;
     all.unshift(...bars);
     const first = bars[0];
-    const [d, hm] = first.t.split(' ');
-    let secs = (+hm.slice(0, 2)) * 3600 + (+hm.slice(3, 5)) * 60 - barSec;
-    let dd = d.replace(/-/g, '');
-    if (secs < 0) {            // 이른 시각 → 이전 영업일로 넘어간다
-      const t = new Date(d + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() - 1);
-      dd = t.toISOString().slice(0, 10).replace(/-/g, '');
-      secs += 24 * 3600;
+    if (night) {
+      /* 야간장 — 연장시각 커서로 되돌아가며 페이지를 이어 붙인다. 18:00 이전(주간장)이면 그만 */
+      const nx = cmPrevCursor(first.t, barSec);
+      if (!nx) break;
+      date = nx.date; hour = nx.hour;
+      if (nx.mins < 18 * 60) break;
+    } else {
+      const [d, hm] = first.t.split(' ');
+      let secs = (+hm.slice(0, 2)) * 3600 + (+hm.slice(3, 5)) * 60 - barSec;
+      let dd = d.replace(/-/g, '');
+      if (secs < 0) {            // 이른 시각 → 이전 영업일로 넘어간다
+        const t = new Date(d + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() - 1);
+        dd = t.toISOString().slice(0, 10).replace(/-/g, '');
+        secs += 24 * 3600;
+      }
+      if (secs < 8 * 3600) break;   // 08:00 이전이면 그날 장 시작 전 → 중지
+      date = dd; hour = pad2(Math.floor(secs / 3600)) + pad2(Math.floor((secs % 3600) / 60)) + '00';
     }
-    if (secs < 8 * 3600) break; // 08:00 이전이면 그날 장 시작 전 → 중지
-    date = dd; hour = pad2(Math.floor(secs / 3600)) + pad2(Math.floor((secs % 3600) / 60)) + '00';
     await new Promise((res) => setTimeout(res, 220));
   }
   const seen = new Set();
-  const uniq = all.filter((b) => (seen.has(b.t) ? false : (seen.add(b.t), true)));
+  let uniq = all.filter((b) => (seen.has(b.t) ? false : (seen.add(b.t), true)));
+  if (night) uniq = uniq.filter(nightBarOnly);
   /* 최근 30시간만 남긴다 — 주간장에 이어지는 야간장 봉까지 한 번에 보이게 */
   if (!uniq.length) return { bars: uniq, err };
   const lastMs = Date.parse(uniq[uniq.length - 1].t.replace(' ', 'T') + ':00Z');
@@ -1710,6 +1756,176 @@ async function translateTexts(texts, tl, env) {
   return { translated: out, src: usedSrc, inputs: src, errs: Array.from(new Set(errs)).slice(0, 3) };
 }
 
+/* ══════════════════════════════════════════════════════════════════
+   v1.7.0 · 💬 AI 증시 비서 — Cloudflare Workers AI (무료 · 키 없음 · 한도 0)
+   ─ 프론트가 실시간으로 모은 팩트(contextData)만 근거로 자연어 답변을 만든다.
+   ─ 모델은 한국어가 자연스러운 무료 모델을 순서대로 시도하고, 성공한 모델을 기억한다.
+   ─ 실패·한도 초과면 즉시 { ok:false, fallback:true } — 프론트가 자기 팩트 카드로 답한다.
+   ══════════════════════════════════════════════════════════════════ */
+/* 2026-12-18 계정에서 실제 동작을 확인한 순서.
+   · qwen2.5 계열은 이 계정에 없고(5007), llama-3.1-8b(비 fast)는 폐기(5028)됐다.
+   · mistral-small 이 한국어 문장·숫자 인용이 가장 자연스러웠고(≈2초),
+     llama-3.3-70b 는 2순위, llama-3.1-8b-fast 는 마지막 안전망(≈0.4초). */
+const AI_MODELS = [
+  '@cf/mistralai/mistral-small-3.1-24b-instruct',
+  '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
+  '@cf/meta/llama-4-scout-17b-16e-instruct',
+  '@cf/meta/llama-3.1-8b-instruct-fast',
+];
+let AI_OK_MODEL = '';                 // 이 isolate 에서 마지막으로 성공한 모델
+const AI_HIT = new Map();             // ip → 최근 요청 시각(ms) · 1분 창 제한
+const AI_CACHE = new Map();           // 같은 질문+같은 팩트 → 같은 답 (뉴런 절약)
+const AI_WINDOW = 60 * 1000;          // 1분
+const AI_PER_IP = 12;                 // 1분에 12회까지(연타 방지 · 정상 대화는 여유)
+const AI_PER_MIN = 40;                // isolate 전체 안전판
+let AI_MIN = { t: 0, n: 0 };
+
+function aiLangTag(lang) {
+  return ({ ko: '한국어', en: 'English', zh: '中文', ja: '日本語' })[lang] || '한국어';
+}
+function aiSystemPrompt(lang) {
+  return [
+    '너는 주식·코인 앱 "마켓라이브" 안의 AI 증시 비서다. 사용자는 한국어로 묻는다.',
+    '규칙:',
+    '1) 아래 CONTEXT 에 들어 있는 실제 숫자·사실만 근거로 답한다. CONTEXT 에 없는 가격·등락률·목표가·뉴스·날짜는 절대 지어내지 않는다. 물어본 값이 CONTEXT 에 없으면 "그 데이터는 지금 없어요"라고 한 구절로 말한다.',
+    '2) 첫 문장에서 질문의 핵심 답을 바로 말한다. 그다음 2~4줄로 근거(숫자)를 붙인다. 전체 4~7줄.',
+    '3) 이모지는 최대 2개, 마크다운 제목(#)·표·코드블록은 쓰지 않는다. 줄바꿈과 · 로 정리한다.',
+    '4) 매수·매도·손절 판단을 물으면 CONTEXT 의 수치(수급·RSI·이동평균·밸류에이션)를 근거로 요약하고, 마지막 줄에 "투자 판단은 본인 몫이에요" 같은 짧은 면책을 한 번만 붙인다.',
+    '5) CONTEXT 에 있는 숫자는 단위·통화를 그대로 쓴다. 새 반올림 값을 만들지 않는다.',
+    '6) 일반 투자 용어 질문(PBR, 사이드카, 물타기 등)은 CONTEXT 없이도 정확히 설명하되, 4~6줄로 짧게.',
+    '7) 모르면 모른다고 말한다. 추측해서 답을 꾸미지 않는다. 같은 숫자를 두 줄에 반복하지 않는다(한 값은 한 번만).',
+    '8) 순위·목록 질문은 종목마다 숫자를 늘어놓지 말고 1~5위를 한두 줄로 묶고, 눈에 띄는 특징만 한 줄 덧붙인다.',
+    '9) 용어 뜻은 정확히: PER=주가수익비율(Price/Earnings), PBR=주가순자산비율(Price/Book), PSR=주가매출비율, ROE=자기자본이익률, RSI=상대강도지수(70 이상 과열·30 이하 침체), 사이드카=선물이 급변할 때 프로그램 매매를 잠시 멈추는 제도, 김프=김치프리미엄(국내 코인 가격이 해외보다 비싼 정도), 물타기=주가 하락 시 추가 매수로 평균단가를 낮추는 것, 공매도=빌린 주식을 먼저 팔고 나중에 되사는 거래.',
+    '답변 언어: ' + aiLangTag(lang) + '.',
+  ].join('\n');
+}
+function aiText(r) {
+  if (!r) return '';
+  if (typeof r === 'string') return r.trim();
+  const t = r.response || r.answer || r.text || (r.result && (r.result.response || r.result.text)) ||
+    (r.choices && r.choices[0] && ((r.choices[0].message && r.choices[0].message.content) || r.choices[0].text)) || '';
+  return String(t || '').trim();
+}
+/* 1분 창 제한 — t 는 창의 시작 시각, n 은 그 창에서 센 횟수 */
+function aiRateGate(ip) {
+  const now = Date.now();
+  if (now - AI_MIN.t > AI_WINDOW) AI_MIN = { t: now, n: 0 };
+  if (AI_MIN.n >= AI_PER_MIN) return 30;
+  const rec = AI_HIT.get(ip);
+  let t0 = now, n = 0;
+  if (rec && now - rec.t < AI_WINDOW) { t0 = rec.t; n = rec.n; }
+  if (n >= AI_PER_IP) return Math.max(1, Math.ceil((AI_WINDOW - (now - t0)) / 1000));
+  AI_HIT.set(ip, { t: t0, n: n + 1 });
+  if (AI_HIT.size > 600) {
+    for (const [k, v] of AI_HIT) if (now - v.t > AI_WINDOW) AI_HIT.delete(k);
+    while (AI_HIT.size > 600) AI_HIT.delete(AI_HIT.keys().next().value);
+  }
+  AI_MIN.n += 1;
+  return 0;
+}
+async function aiChat(env, query, lang, contextData) {
+  const q = String(query || '').slice(0, 400).trim();
+  if (!q) throw new Error('empty query');
+  let ctxStr = '';
+  try { ctxStr = JSON.stringify(contextData || {}); } catch (_) { ctxStr = ''; }
+  ctxStr = ctxStr.slice(0, 9000);
+  const messages = [
+    { role: 'system', content: aiSystemPrompt(lang) },
+    { role: 'user', content: 'CONTEXT:\n' + ctxStr + '\n\nQUESTION: ' + q },
+  ];
+  const rank = AI_OK_MODEL ? [AI_OK_MODEL].concat(AI_MODELS.filter((m) => m !== AI_OK_MODEL)) : AI_MODELS.slice();
+  const errs = [];
+  for (const model of rank) {
+    try {
+      const r = await env.AI.run(model, { messages, max_tokens: 640, temperature: 0.25 });
+      const text = aiText(r);
+      if (text) { AI_OK_MODEL = model; return { text, model }; }
+      errs.push(model.split('/').pop() + ':empty');
+    } catch (e) {
+      errs.push(model.split('/').pop() + ':' + String((e && e.message) || e).slice(0, 60));
+    }
+  }
+  throw new Error('models failed — ' + errs.join(' | ').slice(0, 400));
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   v1.7.0 · 🔗 공유 미리보기 — /s?u=<기사 원문>
+   ─ 카톡·텔레그램·슬랙 등 미리보기 봇에게는 기사 사진(og:image)·제목을 담은 200 HTML,
+   ─ 사람 브라우저에는 302 로 우리 앱 딥링크(?nav=news&article=)를 준다.
+   ══════════════════════════════════════════════════════════════════ */
+const SITE_URL = 'https://chartlive.github.io/';
+const SHARE_FALLBACK_IMG = 'https://chartlive.github.io/icons/icon-512.png';
+const BOT_UA = /(kakaotalk[-\s_]?scrap|kakao|telegram|facebookexternalhit|facebot|twitterbot|slackbot|slack-imgproxy|discordbot|yeti|naver|daum|googlebot|bingbot|yandex|linkedinbot|pinterest|whatsapp|line-poker|embedly|quora|outbrain|vkshare|w3c_validator|bot\b|crawler|spider|preview|scrap)/i;
+const SHARE_CACHE = new Map();
+function escHtmlShare(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function shareImg(url) {
+  if (!url) return SHARE_FALLBACK_IMG;
+  let u = String(url).trim();
+  if (u.startsWith('//')) u = 'https:' + u;
+  if (!/^https?:\/\//i.test(u)) return SHARE_FALLBACK_IMG;
+  if (!safeFetchUrl(u)) return SHARE_FALLBACK_IMG;
+  /* 기사 사진은 우리 이미지 프록시로 — 핫링크 차단·http 혼합 회피 */
+  return 'https://chartlive-proxy.chartlive.workers.dev/news/img?url=' + encodeURIComponent(u);
+}
+async function shareMeta(target, ctx) {
+  const hit = SHARE_CACHE.get(target);
+  if (hit && Date.now() - hit.t < (hit.v.title ? 5 * 60e3 : 45e3)) return hit.v;
+  /* 앱이 이미 기사를 열어 본 URL 이면 /news/article 캐시(15분)에 제목·사진이 있다 — 즉시 답한다 */
+  let got = null;
+  const pr = cachedJSON('art_v2_' + target, 15 * 60e3, () => newsArticle(target)).catch(() => null);
+  try {
+    /* 카톡·텔레그램 스크랩은 5초 안에 끊는다 — 4초에 먼저 답하고 수집은 백그라운드로 넘긴다 */
+    got = await Promise.race([pr, new Promise((res) => setTimeout(() => res(null), 4000))]);
+    if (ctx && ctx.waitUntil) ctx.waitUntil(pr);
+  } catch (_) { got = null; }
+  let v;
+  if (got && got.ok) {
+    let desc = String(got.desc || '').replace(/\s+/g, ' ').trim();
+    /* og:description 이 '■ 모닝벨' 처럼 조각이면 본문 첫 단락으로 대신한다 */
+    if (desc.length < 30 && Array.isArray(got.paragraphs) && got.paragraphs.length) {
+      desc = String(got.paragraphs[0] || '').replace(/\s+/g, ' ').trim();
+    }
+    v = { title: String(got.title || '').slice(0, 120), desc: desc.slice(0, 200), image: got.image || '', publisher: got.publisher || '' };
+  } else {
+    let host = '';
+    try { host = new URL(target).hostname.replace(/^www\./, ''); } catch (_) {}
+    v = { title: '', desc: '', image: '', publisher: host };
+  }
+  SHARE_CACHE.set(target, { t: Date.now(), v });
+  if (SHARE_CACHE.size > 300) SHARE_CACHE.delete(SHARE_CACHE.keys().next().value);
+  return v;
+}
+function shareHtml(o) {
+  const title = escHtmlShare(o.title);
+  const desc = escHtmlShare(o.desc);
+  const img = escHtmlShare(o.image);
+  const link = escHtmlShare(o.link);
+  return '<!doctype html><html lang="ko"><head><meta charset="utf-8">' +
+    '<title>' + title + '</title>' +
+    '<meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<meta property="og:type" content="article">' +
+    '<meta property="og:site_name" content="마켓라이브">' +
+    '<meta property="og:title" content="' + title + '">' +
+    '<meta property="og:description" content="' + desc + '">' +
+    '<meta property="og:image" content="' + img + '">' +
+    '<meta property="og:url" content="' + link + '">' +
+    '<meta name="twitter:card" content="summary_large_image">' +
+    '<meta name="twitter:title" content="' + title + '">' +
+    '<meta name="twitter:description" content="' + desc + '">' +
+    '<meta name="twitter:image" content="' + img + '">' +
+    (o.redirect ? '<meta http-equiv="refresh" content="0;url=' + link + '">' : '') +
+    '</head><body style="margin:0;font:16px/1.5 -apple-system,BlinkMacSystemFont,\'Apple SD Gothic Neo\',sans-serif;background:#0b1120;color:#e8eefc">' +
+    '<div style="max-width:640px;margin:0 auto;padding:28px 20px">' +
+    '<div style="font-size:13px;letter-spacing:.08em;color:#8fa3c8">마켓라이브 · 실시간 시세</div>' +
+    '<h1 style="font-size:22px;line-height:1.35;margin:10px 0 12px">' + title + '</h1>' +
+    (desc ? '<p style="color:#b9c7e0;margin:0 0 18px">' + desc + '</p>' : '') +
+    '<a href="' + link + '" style="display:inline-block;padding:13px 20px;border-radius:999px;background:#2f6df6;color:#fff;text-decoration:none;font-weight:700">기사 열기 →</a>' +
+    '<p style="color:#7f92b4;font-size:12px;margin-top:22px">' + escHtmlShare(o.publisher || '') + '</p>' +
+    '</div></body></html>';
+}
+
 /* ── 고속 프록시 화이트리스트 ── */
 const ALLOW = new Set([
   'm.stock.naver.com', 'api.stock.naver.com', 'polling.finance.naver.com',
@@ -1740,9 +1956,9 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders() });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.6.0', site: '4.8.0', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
-          kv: !!env.KIS_KV, ai: !!env.AI,
-          feats: ['hangang', 'trend/futures', 'ranking/kr', 'poll', 'translate'],
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.7.0', site: '4.8.2', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+          kv: !!env.KIS_KV, ai: !!env.AI, aiModel: AI_OK_MODEL || '',
+          feats: ['hangang', 'trend/futures', 'ranking/kr', 'poll', 'translate', 'ai/chat', 'share'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
           keyHint: String(env.KIS_APP_KEY || '').slice(-2), night: nightNow(), t: new Date().toISOString() });
       }
@@ -1852,7 +2068,8 @@ export default {
         /* 야간에는 야간선물(CM) 봉을 우선 — 지금 체결되는 세션을 보여준다 */
         const auto = prod.mkt === 'CF' ? 'CF' : (nightNow() ? 'CM' : 'F');
         const mkt = mktParam === 'AUTO' ? auto : mktParam;
-        const pages = barSec <= 60 ? 2 : barSec <= 300 ? 2 : 1;
+        /* v4.8.2 · 야간장(CM) 1분봉은 06:00 마지막 봉까지 거슬러 올라가야 해서 페이지를 하나 더 쓴다 */
+        const pages = barSec <= 60 ? (mkt === 'CM' ? 3 : 2) : barSec <= 300 ? 2 : 1;
         let m = await minuteChart(env, code, mkt, barSec, pages);
         if (!m.bars.length) {                                   // 첫 시도가 초당 제한에 걸리면 한 번 더
           await new Promise((r) => setTimeout(r, 400));
@@ -2211,6 +2428,58 @@ export default {
           }
         });
         return jbody(d, 200, { 'cache-control': 'public, max-age=' + (d && d.ok ? 3600 : 10) });
+      }
+
+      /* ── v1.7.0 · 💬 AI 증시 비서 (POST {query, lang, contextData}) ── */
+      if (p === '/ai/chat') {
+        if (request.method !== 'POST') return jbody({ ok: false, error: 'POST only' }, 405);
+        if (!env.AI) return jbody({ ok: false, fallback: true, error: 'AI binding 없음' });
+        const ip = request.headers.get('cf-connecting-ip') || request.headers.get('x-real-ip') || 'anon';
+        const wait = aiRateGate(ip);
+        if (wait) return jbody({ ok: false, fallback: true, rate: true, retry: wait, error: 'rate limit (1분)' }, 429);
+        let body = null;
+        try { const raw = await request.text(); body = raw ? JSON.parse(raw) : {}; } catch (_) { body = null; }
+        if (!body || typeof body !== 'object') return jbody({ ok: false, fallback: true, error: 'invalid json' }, 400);
+        const lang = ['ko', 'en', 'zh', 'ja'].includes(body.lang) ? body.lang : 'ko';
+        const query = String(body.query || '').slice(0, 400);
+        if (!query.trim()) return jbody({ ok: false, fallback: true, error: 'query required' }, 400);
+        const key = 'ai_q_' + lang + '_' + hash32(query + '\u0001' + JSON.stringify(body.contextData || {}));
+        const hit = AI_CACHE.get(key);
+        if (hit && Date.now() - hit.t < 5 * 60e3) {
+          return jbody({ ok: true, text: hit.text, model: hit.model, cached: true, lang }, 200, { 'cache-control': 'no-store' });
+        }
+        const t0 = Date.now();
+        try {
+          const got = await aiChat(env, query, lang, body.contextData);
+          AI_CACHE.set(key, { t: Date.now(), text: got.text, model: got.model });
+          if (AI_CACHE.size > 200) AI_CACHE.delete(AI_CACHE.keys().next().value);
+          return jbody({ ok: true, text: got.text, model: got.model, ms: Date.now() - t0, lang }, 200, { 'cache-control': 'no-store' });
+        } catch (e) {
+          return jbody({ ok: false, fallback: true, error: String((e && e.message) || e).slice(0, 400), ms: Date.now() - t0 });
+        }
+      }
+
+      /* ── v1.7.0 · 🔗 공유 미리보기 — 봇은 OG HTML, 사람은 앱 딥링크로 302 ── */
+      if (p === '/s' || p === '/share') {
+        const rawTarget = url.searchParams.get('u') || url.searchParams.get('url') || '';
+        const appLink = SITE_URL + '?nav=news&article=' + encodeURIComponent(rawTarget);
+        const ua = request.headers.get('user-agent') || '';
+        const isBot = BOT_UA.test(ua);
+        const tu = safeFetchUrl(rawTarget);
+        if (!tu) {
+          return new Response(shareHtml({ title: '마켓라이브 · 실시간 시세', desc: '국장·미장·선물·환율·코인·금리 한 화면에.', image: SHARE_FALLBACK_IMG, link: SITE_URL, publisher: 'chartlive.github.io' }),
+            { status: 200, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300' } });
+        }
+        /* 사람·일반 브라우저 → 앱으로 즉시 이동(봇에게는 절대 302 금지) */
+        if (!isBot) return new Response(null, { status: 302, headers: { location: appLink, 'cache-control': 'no-store' } });
+        const m = await shareMeta(tu.toString(), ctx);
+        const title = (m.title || (m.publisher ? m.publisher + ' 뉴스' : '마켓라이브 뉴스')).slice(0, 120);
+        const desc = (m.desc || (m.title ? m.title : '기사 원문을 마켓라이브에서 바로 보세요.')).slice(0, 200);
+        const html = shareHtml({
+          title, desc, image: shareImg(m.image), link: appLink,
+          publisher: m.publisher || tu.hostname.replace(/^www\./, ''),
+        });
+        return new Response(html, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=180', 'x-share': m.title ? 'meta' : 'fallback' } });
       }
 
       /* 고속 프록시 : /proxy?url=...&ct=20 */
