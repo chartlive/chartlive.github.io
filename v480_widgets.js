@@ -1649,6 +1649,7 @@
       html: (html ? html : '') + (f.ok ? card : `<p class="w480-a-say">${esc(T('aiNo'))}</p>`),
       foot: [f.quote && f.quote.src, f.kind === 'world' ? '네이버 해외' : '', text ? 'AI' : T('aiNoAi')].filter(Boolean).join(' · '),
       code: t.kind === 'item' && /^\d{6}$/.test(t.code || '') ? t.code : '',
+      detailName: f.name || '',
     };
   }
 
@@ -1894,8 +1895,9 @@
         return;
       }
       wait.classList.remove('on');
+      const label = ans.detailName ? `${ans.detailName} ${T('openDetail')}` : T('openDetail');
       const btn = ans.code
-        ? `<button type="button" class="w480-link" data-code="${esc(ans.code)}">📊 ${esc(ans.detailName || T('openDetail'))} ${esc(T('openDetail'))} →</button>`
+        ? `<button type="button" class="w480-link" data-code="${esc(ans.code)}">📊 ${esc(label)} →</button>`
         : '';
       wait.innerHTML = ans.html + `<div class="w480-a-foot"><span>${esc(ans.foot || '')}</span>${btn}</div>`;
       const d = wait.querySelector('[data-code]');
