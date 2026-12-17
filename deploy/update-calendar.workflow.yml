@@ -1,0 +1,42 @@
+name: 증시 캘린더 자동 갱신
+
+# 하루 4회(06:10·12:10·18:10·00:10 KST) ForexFactory 주간 일정을 받아
+# data/calendar.json 을 갱신한다. 0원 — 공개 JSON + 표준 파이썬만 쓴다.
+
+on:
+  schedule:
+    # UTC 기준 — 21:10=06:10 KST, 03:10=12:10 KST, 09:10=18:10 KST, 15:10=00:10 KST
+    - cron: '10 21,3,9,15 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-calendar
+  cancel-in-progress: true
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: 일정 수집 (이번 주 + 다음 주 · KST 변환 · 공식 일정 병합)
+        run: python3 tools/fetch_calendar.py
+
+      - name: 바뀐 게 있으면 커밋·푸시
+        run: |
+          git config user.name "market-live-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet -- data/calendar.json; then
+            echo "변경 없음 — 커밋하지 않습니다"
+            exit 0
+          fi
+          git add data/calendar.json
+          git commit -m "chore(calendar): 증시 캘린더 자동 갱신 $(date -u '+%Y-%m-%d %H:%M UTC')"
+          git push
