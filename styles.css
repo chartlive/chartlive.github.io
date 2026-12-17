@@ -837,3 +837,129 @@ main{ padding-bottom:calc(var(--nav-h) + 26px + env(safe-area-inset-bottom)); }
 /* 종목 상세 하단 설명 — 문장 단위 블록 */
 .d-note .dn{ display:block; }
 .d-note .dn + .dn{ margin-top:3px; }
+
+/* ═════════ v4.4.0 · AI 종합 분석 · 홈 화면 추가 · 자유 순서 배치 ═════════ */
+
+/* ── 📲 홈 화면에 추가 배너(시장 화면 상단) ── */
+.installbar{
+  display:flex; align-items:center; gap:8px;
+  margin:9px 12px 0; padding:8px 10px; border-radius:12px;
+  background:linear-gradient(120deg, rgba(79,124,255,.16), rgba(79,124,255,.05));
+  border:1px solid rgba(79,124,255,.3);
+}
+.ib-ico{ font-size:15px; flex:0 0 auto; }
+.ib-tx{ flex:1 1 auto; min-width:0; font-size:11.5px; font-weight:650; color:var(--tx-2); line-height:1.4; }
+.ib-btn{
+  flex:0 0 auto; height:28px; padding:0 11px; border-radius:9px;
+  background:var(--accent); color:#fff; font-size:11.5px; font-weight:800;
+}
+.ib-x{ flex:0 0 auto; width:24px; height:24px; border-radius:7px; color:var(--tx-3); font-size:11px; font-weight:800; }
+
+/* ── 순서 편집 바 ── */
+.listbar{ display:flex; align-items:center; justify-content:flex-end; gap:6px; padding:6px 12px 2px; }
+.listbar .orderhint{ margin-right:auto; font-size:10.5px; font-weight:650; color:var(--tx-3); }
+.listbar .orderhint[hidden]{ display:none; }
+.ordertoggle{
+  display:inline-flex; align-items:center; gap:4px; height:28px; padding:0 10px;
+  border-radius:999px; background:var(--card); border:1px solid var(--line);
+  font-size:11.5px; font-weight:700; color:var(--tx-2);
+}
+.ordertoggle b{ font-weight:800; }
+.ordertoggle.on{
+  background:var(--accent-soft); border-color:color-mix(in srgb,var(--accent) 55%,transparent);
+  color:color-mix(in srgb,var(--accent) 72%,#fff);
+}
+:root[data-theme="light"] .ordertoggle.on{ color:#2b56d6; }
+.ghost.tiny{ height:28px; padding:0 10px; font-size:11px; border-radius:999px; }
+
+/* 편집 중 행 — ↑ ↓ 버튼이 들어갈 칸을 만들고 스파크라인은 잠시 숨긴다 */
+.row.reordering{ grid-template-columns:52px minmax(0,1fr) 120px; cursor:default; }
+.row.reordering .r-spark{ display:none; }
+.row.reordering:active{ background:transparent; }
+.ordcell{ display:flex; gap:4px; align-items:center; }
+.ordbtn{
+  width:24px; height:30px; border-radius:8px; display:grid; place-items:center;
+  background:var(--card-2); border:1px solid var(--line-2);
+  font-size:12px; font-weight:800; color:var(--tx-2); line-height:1;
+}
+.ordbtn:active{ background:var(--accent-soft); color:var(--accent); }
+.ordbtn:disabled{ opacity:.3; }
+
+/* ── 도구 탭 · 탭 순서 편집 ── */
+.catorder{ display:flex; flex-direction:column; }
+.catrow{ display:flex; align-items:center; gap:8px; padding:6px 0; border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent); }
+.catrow:last-child{ border-bottom:0; }
+.cr-lb{ flex:1 1 auto; min-width:0; font-size:12.5px; font-weight:650; letter-spacing:-.2px; }
+.cr-acts{ display:flex; gap:4px; flex:0 0 auto; }
+.cr-acts button{
+  width:30px; height:28px; border-radius:8px; background:var(--card-2);
+  border:1px solid var(--line-2); color:var(--tx-2); font-size:12px; font-weight:800; line-height:1;
+}
+.cr-acts button:active{ background:var(--accent-soft); color:var(--accent); }
+.cr-acts button:disabled{ opacity:.3; }
+
+/* ── 🤖 AI 종합 분석 ── */
+.aicard{ margin-top:12px; }
+.aibtn{
+  display:flex; align-items:center; gap:11px; width:100%; padding:12px 13px;
+  border-radius:var(--radius); border:1px solid rgba(79,124,255,.32);
+  background:linear-gradient(120deg, rgba(79,124,255,.17), rgba(79,124,255,.05));
+  text-align:left;
+}
+.aibtn:active{ transform:scale(.99); }
+.ai-ico{ font-size:19px; flex:0 0 auto; }
+.ai-tx{ display:flex; flex-direction:column; gap:2px; min-width:0; }
+.ai-tx b{ font-size:14px; font-weight:800; letter-spacing:-.3px; }
+.ai-tx small{ font-size:10.5px; font-weight:600; color:var(--tx-2); }
+.ai-go{ margin-left:auto; color:var(--tx-3); font-size:18px; flex:0 0 auto; }
+.aiout{ margin-top:9px; padding:13px; border-radius:var(--radius); background:var(--card); border:1px solid var(--line); }
+.ai-load{ display:flex; align-items:center; gap:8px; font-size:12px; color:var(--tx-3); padding:8px 2px; }
+.ai-top{ display:flex; align-items:center; gap:13px; }
+.ai-ring{
+  --p:0; --rc:var(--accent);
+  position:relative; flex:0 0 auto; width:76px; height:76px; border-radius:50%;
+  display:grid; place-items:center;
+  background:conic-gradient(var(--rc) calc(var(--p) * 1%), color-mix(in srgb, var(--line-2) 75%, transparent) 0);
+}
+.ai-ring::before{ content:''; position:absolute; inset:7px; border-radius:50%; background:var(--card); }
+.ai-ring b{ position:relative; font-size:23px; font-weight:800; letter-spacing:-1.2px; font-variant-numeric:tabular-nums; }
+.ai-ring i{ position:relative; display:block; font-style:normal; font-size:8.5px; font-weight:750; color:var(--tx-3); text-align:center; margin-top:-3px; }
+.ai-sum{ min-width:0; flex:1 1 auto; }
+.ai-grade{ font-size:14.5px; font-weight:800; letter-spacing:-.3px; }
+.ai-grade.good{ color:var(--accent); }
+.ai-grade.mid{ color:var(--gold); }
+.ai-grade.low{ color:var(--tx-2); }
+.ai-meta{ margin-top:3px; font-size:10.5px; color:var(--tx-3); line-height:1.45; }
+.ai-items{ margin-top:12px; display:flex; flex-direction:column; gap:9px; }
+.ai-item .ai-l{ display:flex; align-items:baseline; justify-content:space-between; gap:8px; font-size:11.5px; font-weight:700; color:var(--tx-2); }
+.ai-item .ai-l b{ font-size:12.5px; font-weight:800; color:var(--tx); font-variant-numeric:tabular-nums; }
+.ai-bar{ margin-top:4px; height:6px; border-radius:4px; background:color-mix(in srgb, var(--line-2) 65%, transparent); overflow:hidden; }
+.ai-bar i{ display:block; height:100%; border-radius:4px; background:var(--accent); }
+.ai-bar i.mid{ background:var(--gold); }
+.ai-bar i.low{ background:var(--tx-3); }
+.ai-tip{ margin-top:4px; font-size:10px; color:var(--tx-3); line-height:1.5; }
+.ai-chips{ display:flex; flex-wrap:wrap; gap:4px; margin-top:5px; }
+.ai-chips .mt{
+  display:inline-flex; align-items:baseline; gap:3px; padding:2px 6px; border-radius:6px;
+  background:var(--card-2); border:1px solid var(--line);
+  font-size:10px; font-weight:700; color:var(--tx-2); font-variant-numeric:tabular-nums;
+}
+.ai-chips .mt b{ font-size:9px; font-weight:800; color:var(--tx-3); letter-spacing:.1px; }
+.ai-chips .mt em{ font-style:normal; font-size:9px; opacity:.7; }
+.ai-3{ margin-top:12px; padding-top:10px; border-top:1px solid var(--line); display:flex; flex-direction:column; gap:5px; }
+.ai-3 p{ position:relative; padding-left:11px; font-size:11px; line-height:1.55; color:var(--tx-2); }
+.ai-3 p::before{ content:'·'; position:absolute; left:2px; color:var(--tx-3); }
+.ai-3 b{ color:var(--tx); font-weight:750; }
+.ai-warn{ margin-top:9px; font-size:9.5px; color:var(--tx-3); line-height:1.5; }
+.ai-share{
+  width:100%; height:38px; margin-top:9px; border-radius:11px;
+  background:var(--card-2); border:1px solid var(--line-2); color:var(--tx);
+  font-size:12.5px; font-weight:800;
+}
+.ai-share:active{ background:var(--accent-soft); }
+@media (max-width:400px){
+  .row.reordering{ grid-template-columns:50px minmax(0,1fr) 112px; }
+}
+/* AI 리포트 — 지표 칩의 개별 점수와 뉴스 원문(번역 제외) 표기 */
+.ai-chips .mt i{ font-style:normal; font-size:9px; font-weight:800; color:var(--tx-3); opacity:.85; }
+.ai-tip .n-title{ display:inline; font:inherit; font-weight:650; color:var(--tx-2); }

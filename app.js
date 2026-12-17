@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.3.0';
+const VERSION = 'v4.4.0';
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');
@@ -205,7 +205,7 @@ const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (_) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
 };
-const KEY = { set: 'ml.settings.3', watch: 'ml.watch.3', custom: 'ml.custom.3', recent: 'ml.recent.3', cache: 'ml.cache.3' };
+const KEY = { set: 'ml.settings.3', watch: 'ml.watch.3', custom: 'ml.custom.3', recent: 'ml.recent.3', cache: 'ml.cache.3', order: 'ml.order.1', catorder: 'ml.catorder.1', install: 'ml.install.dismiss' };
 
 /* ── 상태 ─────────────────────────────────────────────── */
 const state = {
@@ -225,6 +225,7 @@ const state = {
   krx: null,
   jinaDown: 0,
   sparkAt: {},
+  reorder: false,      // v4.4.0 · 종목 순서 편집 모드
 };
 
 const CHANGE_SRC = { cnbc:'CNBC', nidx:'네이버', nstk:'네이버', coin:'업비트', gold:'gold-api', ysym:'Yahoo', derive:'계산' };
@@ -537,6 +538,7 @@ function applyCnbcList(j) {
       w52l: (id === 'gold' || id === 'silver') ? NaN : pos(q.yrloprice),
       contract: q.onAirName || q.name || '', expiry: q.expiration_date || '',
       cm: cm ? cm.label : '', cmT: cm ? cm.title : '',
+      per: pos(q.pe), divy: num(q.dividendyield),
       ts, src: 'CNBC', delayed: q.realTime === 'false',
       mst: q.curmktstatus || '',
     };
@@ -774,6 +776,7 @@ async function loadCoins() {
             p: num(t.trade_price), c: num(t.signed_change_price), pc: num(t.signed_change_rate) * 100,
             prev: num(t.prev_closing_price), open: num(t.opening_price), high: num(t.high_price), low: num(t.low_price),
             vol: num(t.acc_trade_volume_24h), ts: num(t.trade_timestamp) || Date.now(),
+            w52h: num(t.highest_52_week_price), w52l: num(t.lowest_52_week_price),
             src:'업비트', delayed:false, mst:'24H',
           };
         }
@@ -1207,7 +1210,7 @@ function watched() {
   return state.watch.map(id => itemById(id)).filter(Boolean);
 }
 function visibleItems() {
-  if (state.tab === 'watch') return watched();
+  if (state.tab === 'watch') return orderedFor('watch', watched());
   const out = [];
   for (const it of allItems()) {
     if (it.cat === state.tab) { out.push(it); continue; }
@@ -1216,10 +1219,74 @@ function visibleItems() {
       out.push(Object.assign({}, it, { dupOf: it.id }));
     }
   }
+  return orderedFor(state.tab, out);
+}
+
+/* ── v4.4.0 · 탭·종목 순서 자유 배치 ──────────────────────
+   탭 순서는 ml.catorder.1, 카테고리별 종목 순서는 ml.order.1에 저장한다.
+   저장된 순서에 없는 종목(새로 담은 관심종목·검색으로 추가한 종목)은
+   관심목록은 맨 위, 그 밖의 탭은 맨 아래에 자연 순서대로 붙는다. */
+const ORDER = {
+  map: (() => { const v = LS.get(KEY.order, {}); return v && typeof v === 'object' ? v : {}; })(),
+  cat: (() => {
+    const ids = CATS.map(c => c.id);
+    const saved = LS.get(KEY.catorder, null);
+    if (!Array.isArray(saved)) return ids.slice();
+    const out = saved.filter(x => ids.includes(x));
+    for (const id of ids) if (!out.includes(id)) out.push(id);
+    return out.length ? out : ids.slice();
+  })(),
+};
+function catOf(id) { return CATS.find(c => c.id === id) || null; }
+function catsOrdered() { return ORDER.cat.map(id => catOf(id)).filter(Boolean); }
+function saveCatOrder() { LS.set(KEY.catorder, ORDER.cat); }
+function moveCat(id, dir) {
+  const i = ORDER.cat.indexOf(id), j = i + dir;
+  if (i < 0 || j < 0 || j >= ORDER.cat.length) return false;
+  ORDER.cat.splice(j, 0, ORDER.cat.splice(i, 1)[0]);
+  saveCatOrder();
+  return true;
+}
+function resetCatOrder() { ORDER.cat = CATS.map(c => c.id); saveCatOrder(); }
+function orderOf(cat) { const v = ORDER.map[cat]; return Array.isArray(v) ? v.slice() : []; }
+function saveOrder(cat, ids) {
+  if (ids && ids.length) ORDER.map[cat] = ids.slice();
+  else delete ORDER.map[cat];
+  LS.set(KEY.order, ORDER.map);
+}
+function orderedFor(cat, arr) {
+  const saved = orderOf(cat);
+  if (!saved.length || !arr.length) return arr;
+  const rank = new Map(saved.map((id, i) => [id, i]));
+  const ids = arr.map(it => it.id);
+  const listed = saved.filter(id => ids.includes(id));
+  const rest = ids.filter(id => !rank.has(id));
+  const out = cat === 'watch' ? rest.concat(listed) : listed.concat(rest);
+  return out.map(id => arr.find(it => it.id === id)).filter(Boolean);
+}
+function moveItem(cat, id, dir) {
+  const ids = displayOrder();
+  const i = ids.indexOf(id), j = i + dir;
+  if (i < 0 || j < 0 || j >= ids.length) return false;
+  ids.splice(j, 0, ids.splice(i, 1)[0]);
+  saveOrder(cat, ids);
+  return true;
+}
+/* 화면에 실제로 보이는 순서 — 선물 탭은 지수·에너지·농산물·국채 4그룹으로 나뉘어 그려지므로
+   그룹 순서대로 펼친 목록을 기준으로 옮겨야 ↑ ↓ 가 눈에 보이는 대로 동작한다. */
+function displayOrder() {
+  const items = visibleItems();
+  if (state.tab !== 'fut') return items.map(it => it.id);
+  const out = [];
+  const grps = ['idx', 'eng', 'agr', 'rat'];
+  for (const g of grps) out.push(...items.filter(it => (it.grp || 'idx') === g).map(it => it.id));
+  out.push(...items.filter(it => !grps.includes(it.grp || 'idx')).map(it => it.id));
   return out;
 }
+function resetItemOrder(cat) { saveOrder(cat, null); }
+
 function selectTab(id) {
-  if (!CATS.some(c => c.id === id)) return;
+  if (!catOf(id)) return;
   state.tab = id;
   setNav(id === 'watch' ? 'watch' : 'market');
   buildTabs();
@@ -1229,7 +1296,8 @@ function selectTab(id) {
 }
 function buildTabs() {
   const el = $('#tabs');
-  el.innerHTML = CATS.map(c =>
+  if (!el) return;
+  el.innerHTML = catsOrdered().map(c =>
     `<button class="tab ${c.id === state.tab ? 'on' : ''}" data-tab="${c.id}" type="button">${c.icon} ${c.label}</button>`
   ).join('');
   el.onclick = (e) => {
@@ -1249,6 +1317,7 @@ function renderList() {
 
   if (!items.length) {
     host.innerHTML = `<div class="sempty">아직 관심종목이 없어요.<br><b>검색</b>에서 종목을 찾아 ⭐를 눌러 담아보세요.</div>`;
+    syncOrderUI();
     return;
   }
 
@@ -1265,14 +1334,15 @@ function renderList() {
     const rest = items.filter(it => !['idx','eng','agr','rat'].includes(it.grp || 'idx'));
     if (rest.length) groups.push({ title:'📈 선물', items: rest });
   } else {
-    const cat = CATS.find(c => c.id === state.tab);
+    const cat = catOf(state.tab) || { icon:'📊', label:'시장' };
     groups.push({ title:`${cat.icon} ${cat.label}`, items });
   }
 
+  const reorder = !!state.reorder;
   let html = '';
   for (const g of groups) {
     html += `<div class="sec"><span>${g.title}</span><em>${g.items.length}</em></div>`;
-    html += g.items.map(it => rowHtml(it)).join('');
+    html += g.items.map(it => rowHtml(it, reorder)).join('');
   }
   html += `<div class="listfoot">국내는 네이버 금융(한국거래소), 해외는 CNBC, 코인은 업비트·빗썸 기준이에요.<br>시세는 참고용이며 투자 판단의 책임은 본인에게 있습니다.</div>`;
   host.innerHTML = html;
@@ -1282,12 +1352,39 @@ function renderList() {
     (rowsById[id] = rowsById[id] || []).push(el);
   });
   $$('.row', host).forEach(el => {
-    el.addEventListener('click', () => openSheet(el.dataset.id));
+    el.addEventListener('click', (e) => {
+      const mb = e.target && e.target.closest ? e.target.closest('[data-move]') : null;
+      if (mb) {
+        e.preventDefault(); e.stopPropagation();
+        if (moveItem(state.tab, el.dataset.id, mb.dataset.move === 'up' ? -1 : 1)) renderList();
+        return;
+      }
+      if (el.classList.contains('reordering')) return;   // 편집 중에는 상세를 열지 않는다
+      openSheet(el.dataset.id);
+    });
   });
+  syncOrderUI();
   paint();
 }
 
-function rowHtml(it) {
+/* 순서 편집 바 상태 — 편집 중에만 안내·초기화 버튼을 보여준다 */
+function syncOrderUI() {
+  const btn = $('#orderToggle'), hint = $('#orderHint'), rst = $('#orderReset');
+  if (btn) {
+    btn.classList.toggle('on', !!state.reorder);
+    btn.setAttribute('aria-pressed', state.reorder ? 'true' : 'false');
+    btn.innerHTML = state.reorder ? '✓ <b>완료</b>' : '⇅ <b>순서 편집</b>';
+  }
+  if (hint) hint.hidden = !state.reorder;
+  if (rst) rst.hidden = !state.reorder || !orderOf(state.tab).length;
+}
+function toggleReorder() {
+  state.reorder = !state.reorder;
+  renderList();
+  if (state.reorder) toast('↑ ↓ 버튼으로 종목 순서를 바꿔보세요');
+}
+
+function rowHtml(it, reorder) {
   const q = state.quotes[it.id];
   const ch = changePair(it, q);
   const badge = it.badge || 'ETC';
@@ -1297,7 +1394,7 @@ function rowHtml(it) {
   const cm = cmOf(it);
   const cmHtml = (it.cat === 'fut' || badge === 'FUT')
     ? `<span class="r-cm" title="${cm ? cm.title : ''}">${cm ? cm.label : ''}</span>` : '';
-  return `<button class="row" data-id="${it.id}" type="button">
+  const inner = `
     <div class="r-main">
       <div class="r-name"><span>${nm(it)}</span></div>
       <div class="r-meta">
@@ -1311,8 +1408,16 @@ function rowHtml(it) {
     <div class="r-price">
       <span class="px ${ch.cls}">${pricePlainHTML(it, q)}</span>
       <span class="chg ${ch.cls}"><i>${ch.abs}</i>${ch.pct ? `<em class="pct">${ch.pct}</em>` : ''}</span>
-    </div>
-  </button>`;
+    </div>`;
+  /* v4.4.0 · 순서 편집 모드에서는 <button> 안에 버튼을 넣을 수 없어(중첩 불가) 행을 div 로 그린다 */
+  if (reorder) {
+    return `<div class="row reordering" data-id="${it.id}" role="button" tabindex="0">
+      <div class="ordcell">
+        <button class="ordbtn" type="button" data-move="up" aria-label="위로 이동">↑</button>
+        <button class="ordbtn" type="button" data-move="down" aria-label="아래로 이동">↓</button>
+      </div>${inner}</div>`;
+  }
+  return `<button class="row" data-id="${it.id}" type="button">${inner}</button>`;
 }
 function pricePlainHTML(it, q) {
   if (!q || !isNum(q.p)) return '–';
@@ -1422,6 +1527,7 @@ function openSheet(id) {
   CH.hover = null; CH.pinned = false; CH.pinIdx = null; CH.lineOnly = false; CH.reason = '';
   CH.unitMs = 0; CH.bucketMode = 'tz';
   sheetShown.id = id; sheetShown.p = NaN;
+  AI.res = null; AI.itemId = id; AI.at = 0;
   buildSheet(it);
   $('#backdrop').hidden = false;
   $('#sheet').hidden = false;
@@ -1525,6 +1631,15 @@ function buildSheet(it) {
       <div class="chart-foot"><span id="chartSrc">불러오는 중…</span><span id="chartRange"></span></div>
     </div>
 
+    <div class="aicard" id="aiCard">
+      <button class="aibtn" id="aiRun" type="button">
+        <span class="ai-ico" aria-hidden="true">🤖</span>
+        <span class="ai-tx"><b>AI 종합 분석</b><small>4개 항목 100점 만점 · 누를 때만 계산</small></span>
+        <span class="ai-go" aria-hidden="true">›</span>
+      </button>
+      <div class="aiout" id="aiOut" hidden></div>
+    </div>
+
     <div class="stats" id="dStats"></div>
     <div id="dExtra"></div>
     <p class="d-note" id="dNote"></p>
@@ -1565,6 +1680,15 @@ function buildSheet(it) {
   };
   const rf = $('#chartResetFab');
   if (rf) rf.onclick = () => resetView();
+  const aiRun = $('#aiRun');
+  if (aiRun) aiRun.onclick = () => runAiAnalysis();
+  const aiOut = $('#aiOut');
+  if (aiOut) aiOut.addEventListener('click', (e) => {
+    const b = e.target && e.target.closest ? e.target.closest('#aiShare') : null;
+    if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    doAiShare();
+  });
   bindChartEvents();
   updateChartTypeUI();
   updateChartLegend();
@@ -4323,6 +4447,111 @@ function renderTools() {
   renderSentiment();
   renderCalendar();
   renderPortfolio();
+  renderCatOrder();
+  updateInstallUI();
+}
+
+/* ═════════ v4.4.0 · 📲 홈 화면에 추가 (PWA 원클릭 설치) ═════════
+   안드로이드 크롬·삼성인터넷은 beforeinstallprompt 의 deferredPrompt 를 잡아 두었다가
+   버튼 한 번으로 설치 창을 띄운다. iOS 사파리·인앱 브라우저(카카오톡 등)는
+   prompt() 가 없으므로 그 환경에 맞는 2줄 안내 모달을 보여준다. */
+function isStandalone() {
+  try {
+    return !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+  } catch (_) { return false; }
+}
+function updateInstallUI() {
+  const standalone = isStandalone();
+  const btn = $('#installBtn');
+  if (btn) {
+    btn.hidden = standalone;
+    btn.innerHTML = window.__bip ? `📲 ${AI_TXT('홈 화면에 추가')}` : `📲 ${AI_TXT('설치 방법 보기')}`;
+  }
+  const card = $('#installCard');
+  if (card) card.hidden = standalone;
+  const bar = $('#installBar');
+  if (bar) bar.hidden = standalone || !!LS.get(KEY.install, false);
+}
+async function doInstall() {
+  if (isStandalone()) { toast(AI_TXT('이미 앱으로 열고 있어요')); return; }
+  const bip = window.__bip;
+  if (bip && bip.prompt) {
+    try {
+      bip.prompt();
+      const res = await bip.userChoice;
+      window.__bip = null;
+      updateInstallUI();
+      if (res && res.outcome === 'accepted') toast(AI_TXT('설치를 시작했어요 · 홈 화면에서 열어보세요'));
+      return;
+    } catch (_) {}
+  }
+  openInstallHelp();
+}
+function openInstallHelp() {
+  const T = AI_TXT;
+  const ua = String(navigator.userAgent || '');
+  const ios = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1);
+  const inapp = /KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\/|DaumApps|everytime|Whale/i.test(ua);
+  const rows = [];
+  if (inapp) rows.push([T('앱 안의 브라우저예요'), T('우측 상단 ⋮ → 크롬·삼성인터넷으로 열기')]);
+  if (ios) rows.push([T('아이폰 · 사파리'), T('아래 공유(□↑) → 홈 화면에 추가')]);
+  rows.push([T('안드로이드 · 크롬'), T('오른쪽 위 ⋮ → 홈 화면에 추가')]);
+  $('#docTitle').textContent = T('홈 화면에 추가');
+  $('#docBody').innerHTML = `<ul>` + rows.map(([t, d]) => `<li><b>${t}</b><br>${d}</li>`).join('') +
+    `</ul><p class="dim">${T('이 브라우저는 설치 창을 바로 띄우지 못해요. 위 메뉴로 추가하면 주소창 없이 앱처럼 열려요.')}</p>`;
+  $('#docBack').hidden = false;
+  $('#docModal').hidden = false;
+}
+
+/* ═════════ v4.4.0 · 도구 탭의 탭 순서 편집 ═════════ */
+function renderCatOrder() {
+  const host = $('#catOrder');
+  if (!host) return;
+  const list = catsOrdered();
+  host.innerHTML = list.map((c, i) => `
+    <div class="catrow" data-cat="${c.id}">
+      <span class="cr-lb">${c.icon} ${AI_TXT(c.label)}</span>
+      <span class="cr-acts">
+        <button type="button" data-cmove="up" aria-label="${AI_TXT('위로 이동')}"${i === 0 ? ' disabled' : ''}>↑</button>
+        <button type="button" data-cmove="down" aria-label="${AI_TXT('아래로 이동')}"${i === list.length - 1 ? ' disabled' : ''}>↓</button>
+      </span>
+    </div>`).join('');
+}
+function bindOrderUI() {
+  const t = $('#orderToggle');
+  if (t) t.onclick = toggleReorder;
+  const rst = $('#orderReset');
+  if (rst) rst.onclick = () => {
+    resetItemOrder(state.tab);
+    renderList();
+    toast(AI_TXT('종목 순서를 기본값으로 되돌렸어요'));
+  };
+  const co = $('#catOrder');
+  if (co) co.onclick = (e) => {
+    const b = e.target && e.target.closest ? e.target.closest('[data-cmove]') : null;
+    if (!b) return;
+    const row = b.closest('[data-cat]');
+    if (!row) return;
+    if (!moveCat(row.dataset.cat, b.dataset.cmove === 'up' ? -1 : 1)) return;
+    buildTabs(); renderList(); renderCatOrder();
+  };
+  const cr = $('#catOrderReset');
+  if (cr) cr.onclick = () => {
+    resetCatOrder(); buildTabs(); renderList(); renderCatOrder();
+    toast(AI_TXT('탭 순서를 기본값으로 되돌렸어요'));
+  };
+  const ib = $('#installBtn');
+  if (ib) ib.onclick = doInstall;
+  const ibb = $('#installBarBtn');
+  if (ibb) ibb.onclick = doInstall;
+  const ibx = $('#installBarX');
+  if (ibx) ibx.onclick = () => { LS.set(KEY.install, true); updateInstallUI(); };
+  window.addEventListener('ml:bip', updateInstallUI);
+  window.addEventListener('appinstalled', () => { updateInstallUI(); toast(AI_TXT('앱으로 설치됐어요 · 홈 화면에서 열어보세요')); });
+  try {
+    const mq = window.matchMedia('(display-mode: standalone)');
+    if (mq && mq.addEventListener) mq.addEventListener('change', updateInstallUI);
+  } catch (_) {}
 }
 
 /* ── 실시간 경제 뉴스 피드 (v4.2.4) ─────────────────────
@@ -4700,7 +4929,7 @@ function swipeAnimEnd(vm, fn, ms) {
   vm.addEventListener('transitionend', onEnd);
   const tmr = setTimeout(finish, ms + 90);
 }
-function swipeTabIdx() { return CATS.findIndex(c => c.id === state.tab); }
+function swipeTabIdx() { return ORDER.cat.indexOf(state.tab); }
 function bindMarketSwipe() {
   const vm = $('#view-market');
   if (!vm) return;
@@ -4732,7 +4961,7 @@ function bindMarketSwipe() {
     if (SWIPE.axis !== 'x') return;
     if (e.cancelable) e.preventDefault();
     const i = swipeTabIdx();
-    const edge = (dx > 0 && i <= 0) || (dx < 0 && i === CATS.length - 1);
+    const edge = (dx > 0 && i <= 0) || (dx < 0 && i === ORDER.cat.length - 1);
     SWIPE.dx = edge ? dx * 0.28 : dx;
     const now = performance.now();
     const dt = now - SWIPE.tLast;
@@ -4753,7 +4982,7 @@ function bindMarketSwipe() {
     const target = i + dir;
     const flick = Math.abs(SWIPE.vx) > 0.45 && Math.abs(rawDx) > 24;
     const far = Math.abs(rawDx) >= 65;
-    if (!(far || flick) || target < 0 || target >= CATS.length) { back(); return; }
+    if (!(far || flick) || target < 0 || target >= ORDER.cat.length) { back(); return; }
     SWIPE.busy = true;
     SWIPE.suppressClick = Date.now() + 420;
     const w = vm.clientWidth || 390;
@@ -4761,8 +4990,8 @@ function bindMarketSwipe() {
     swipeAnimEnd(vm, () => {
       const cur = swipeTabIdx();
       const next = cur + dir;
-      if (next < 0 || next >= CATS.length) { SWIPE.busy = false; swipeSet(vm, null); return; }
-      selectTab(CATS[next].id);
+      if (next < 0 || next >= ORDER.cat.length) { SWIPE.busy = false; swipeSet(vm, null); return; }
+      selectTab(ORDER.cat[next]);
       /* 새 탭 내용은 반대쪽에서 들어온다 */
       swipeSet(vm, `translate3d(${dir > 0 ? w : -w}px,0,0)`, 0);
       void vm.offsetWidth;
@@ -4863,10 +5092,508 @@ function bind() {
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     window.__bip = e;
-    const btn = $('#installBtn');
-    if (btn) { btn.hidden = false; btn.onclick = async () => { btn.hidden = true; window.__bip.prompt(); await window.__bip.userChoice; }; }
+    updateInstallUI();
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (!$('#capModal').hidden) { closeCapModal(); return; } if (land.on) { exitLandscape(); return; } if (sheetOpen) closeSheet(); if (!$('#modal').hidden) closeModal(); } });
+}
+
+/* ═══════════════════════════════════════════════════════════
+   v4.4.0 · 🤖 AI 종합 분석 (0원 · 지금 앱이 가진 데이터만으로 계산)
+   ─ 버튼을 누를 때만 실행한다(불필요한 API 호출 없음).
+   ─ 4개 항목 × 100점 + 종합 점수(4항목 평균):
+       1) 밸류에이션 · 현재가 위치  — PER·PBR·배당수익률·52주 범위(국내는 네이버 통합 지표 1회 조회)
+       2) 차트 추세                — 일봉 MA5/20/60 배열·20일선 이격·20일선 기울기
+       3) 과열 · 타이밍            — RSI(14)·MACD 히스토그램·볼린저 %B·거래량 변화
+       4) 실시간 뉴스 분위기        — 수집된 9개 언론사 기사에서 종목 키워드 매칭 + 호재/악재 키워드
+   ─ 없는 지표는 0점으로 깎지 않고 '그 종목에 있는 지표'만으로 평균을 낸다(무엇을 썼는지 화면에 표시).
+   ─ 참고용 데이터 분석이며 투자 권유가 아니다. */
+const AI = { busy:false, res:null, itemId:null, at:0 };
+const AIF = new Map();   // 국내 종목 네이버 통합 지표 캐시(10분) — 같은 종목을 다시 열면 즉시 계산
+const AI_TXT = (s) => (window.ML ? ML.t(s) : s);
+
+const aiLast = (arr) => { for (let i = (arr ? arr.length : 0) - 1; i >= 0; i--) if (isNum(arr[i])) return arr[i]; return NaN; };
+function aiAvg(arr) { const v = (arr || []).filter(isNum); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : NaN; }
+const aiClamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+/* 국내 종목 밸류에이션 — 네이버 통합 페이지가 내려주는 PER·PBR·배당·52주 (r.jina.ai 경유 1회) */
+async function aiFundamentals(it) {
+  const q = state.quotes[it.id] || {};
+  const out = { per: q.per, pbr: NaN, divy: q.divy, w52h: q.w52h, w52l: q.w52l, src: q.src || '' };
+  if (it.src !== 'nstk') return out;
+  const hit = AIF.get(it.key);
+  if (hit && Date.now() - hit.at < 10 * 60000) return Object.assign(out, hit.data);
+  try {
+    const txt = await jinaFetch(`https://m.stock.naver.com/api/stock/${it.key}/integration`, 12000);
+    const j = parseJsonText(txt, '{"stockEndType"');
+    const map = {};
+    for (const t of (j.totalInfos || [])) map[t.code] = t.value;
+    const data = {
+      per: num(map.per), pbr: num(map.pbr), divy: num(map.dividendYieldRatio),
+      w52h: num(map.highPriceOf52Weeks), w52l: num(map.lowPriceOf52Weeks),
+      cnsPer: num(map.cnsPer), div: num(map.dividend), eps: num(map.eps),
+    };
+    AIF.set(it.key, { at: Date.now(), data });
+    return Object.assign(out, data);
+  } catch (_) { return out; }
+}
+
+/* ── 1) 밸류에이션 · 현재가 위치 ── */
+function aiPerScore(v) {
+  if (!isNum(v) || v <= 0) return null;
+  if (v <= 8) return 100;
+  if (v <= 12) return 88;
+  if (v <= 18) return 74;
+  if (v <= 25) return 58;
+  if (v <= 35) return 42;
+  if (v <= 50) return 26;
+  return 12;
+}
+function aiPbrScore(v) {
+  if (!isNum(v) || v <= 0) return null;
+  if (v <= 1) return 100;
+  if (v <= 1.5) return 86;
+  if (v <= 2.5) return 70;
+  if (v <= 4) return 54;
+  if (v <= 6) return 38;
+  return 22;
+}
+function aiDivScore(v) {
+  if (!isNum(v)) return null;
+  if (v <= 0) return 18;
+  if (v < 1) return 34;
+  if (v < 2) return 52;
+  if (v < 3) return 68;
+  if (v < 4) return 84;
+  return 96;
+}
+function aiValuation(it, f) {
+  const q = state.quotes[it.id] || {};
+  const p = q.p;
+  const parts = [];
+  const scores = [];
+  let pos52 = NaN;
+  if (isNum(p) && isNum(f.w52h) && isNum(f.w52l) && f.w52h > f.w52l) {
+    pos52 = aiClamp((p - f.w52l) / (f.w52h - f.w52l), 0, 1);
+    const s = Math.round(100 - pos52 * 100);
+    scores.push(s);
+    parts.push({ k: AI_TXT('52주'), v: Math.round(pos52 * 100) + '%', u: '', s });
+  }
+  const perS = aiPerScore(f.per);
+  if (perS != null) { scores.push(perS); parts.push({ k: 'PER', v: fmt(f.per, f.per < 10 ? 2 : 1), u: '배', s: perS }); }
+  const pbrS = aiPbrScore(f.pbr);
+  if (pbrS != null) { scores.push(pbrS); parts.push({ k: 'PBR', v: fmt(f.pbr, 2), u: '배', s: pbrS }); }
+  const divS = aiDivScore(f.divy);
+  if (divS != null) { scores.push(divS); parts.push({ k: AI_TXT('배당'), v: fmt(f.divy, 2) + '%', u: '', s: divS }); }
+  /* 52주·PER 같은 지표가 아예 없는 종목(교차환율 등)은 당일 고저 범위로만 판단한다 */
+  let posDay = NaN;
+  if (!scores.length && isNum(p) && isNum(q.high) && isNum(q.low) && q.high > q.low) {
+    posDay = aiClamp((p - q.low) / (q.high - q.low), 0, 1);
+    const s = Math.round(100 - posDay * 100);
+    scores.push(s);
+    parts.push({ k: AI_TXT('당일'), v: Math.round(posDay * 100) + '%', u: '', s });
+  }
+  const score = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 50;
+  const chips = parts.map(pt =>
+    `<span class="mt"><b>${pt.k}</b> ${pt.v}${pt.u ? `<em>${pt.u}</em>` : ''}<i>${pt.s}</i></span>`).join('');
+  const tip = chips
+    ? `<div class="ai-chips">${chips}</div><p class="ai-tip">${AI_TXT('있는 지표만으로 계산했어요')}</p>`
+    : `<p class="ai-tip">${AI_TXT('가용 지표 없음')}</p>`;
+  return { score, parts, pos52, posDay, per: f.per, pbr: f.pbr, divy: f.divy, tip };
+}
+
+/* ── 2) 차트 추세 (일봉) ── */
+function aiTrend(it, candles) {
+  const closes = (candles || []).map(c => c && c.c).filter(isNum);
+  if (closes.length < 21) return { score: 50, word: '', dev: NaN, tip: `<p class="ai-tip">${AI_TXT('차트 데이터 부족')}</p>` };
+  const q = state.quotes[it.id] || {};
+  const p = isNum(q.p) ? q.p : closes[closes.length - 1];
+  const m5 = aiLast(smaOf(closes, 5)), m20 = aiLast(smaOf(closes, 20));
+  const m60 = closes.length >= 60 ? aiLast(smaOf(closes, 60)) : NaN;
+  let alignS, word;
+  if (isNum(m60)) {
+    if (m5 > m20 && m20 > m60) { alignS = 45; word = '정배열'; }
+    else if (m5 > m20) { alignS = 26; word = '단기 반등'; }
+    else if (m20 > m60) { alignS = 18; word = '조정'; }
+    else { alignS = 5; word = '역배열'; }
+  } else {
+    if (m5 > m20) { alignS = 45; word = '정배열'; } else { alignS = 10; word = '역배열'; }
+  }
+  const dev = (isNum(m20) && m20) ? (p / m20 - 1) * 100 : NaN;
+  let devS = 16;
+  if (isNum(dev)) {
+    if (dev >= 0 && dev < 5) devS = 25;
+    else if (dev >= 5 && dev < 12) devS = 18;
+    else if (dev >= 12) devS = 10;
+    else if (dev >= -3) devS = 18;
+    else if (dev >= -8) devS = 10;
+    else devS = 4;
+  }
+  const m20prev = closes.length >= 26 ? smaOf(closes, 20)[closes.length - 6] : NaN;
+  const slope = (isNum(m20prev) && m20prev && isNum(m20)) ? (m20 / m20prev - 1) * 100 : NaN;
+  let slopeS = 16;
+  if (isNum(slope)) slopeS = slope > 1 ? 30 : slope > 0.3 ? 26 : slope > -0.3 ? 16 : slope > -1 ? 8 : 3;
+  const score = aiClamp(Math.round(alignS + devS + slopeS), 0, 100);
+  const slopeWord = !isNum(slope) ? '' : slope > 0.3 ? '상승' : slope < -0.3 ? '하락' : '보합';
+  const tip = `<p class="ai-tip"><span>MA5</span> ${isNum(m5) ? fmt(m5, chartDp(it, m5)) : '–'} · ` +
+    `<span>MA20</span> ${isNum(m20) ? fmt(m20, chartDp(it, m20)) : '–'} · ` +
+    `${AI_TXT('20일선 이격')} <b class="${dirOf(dev)}">${isNum(dev) ? pctText(dev) : '–'}</b>` +
+    `${slopeWord ? ` · ${AI_TXT('20일선 기울기')} ${AI_TXT(slopeWord)}` : ''}</p>`;
+  return { score, word, m5, m20, m60, dev, slope, tip };
+}
+
+/* ── 3) 과열 · 타이밍 ── */
+function aiHeat(it, candles) {
+  const cs = (candles || []).filter(c => c && isNum(c.c));
+  if (cs.length < 30) return { score: 50, rsi: NaN, tip: `<p class="ai-tip">${AI_TXT('차트 데이터 부족')}</p>` };
+  const closes = cs.map(c => c.c);
+  const q = state.quotes[it.id] || {};
+  const p = isNum(q.p) ? q.p : closes[closes.length - 1];
+  const rsi = aiLast(rsiOf(closes, 14));
+  const md = macdOf(closes);
+  const hist = aiLast(md.hist), hist1 = md.hist[md.hist.length - 2];
+  const bb = bollOf(closes, 20, 2);
+  const up = aiLast(bb.up), lo = aiLast(bb.lo);
+  const pb = (isNum(up) && isNum(lo) && up > lo) ? (p - lo) / (up - lo) : NaN;
+  const vols = cs.map(c => (isNum(c.v) ? c.v : NaN));
+  const v5 = aiAvg(vols.slice(-5)), v20 = aiAvg(vols.slice(-25, -5));
+  const vr = (isNum(v5) && isNum(v20) && v20 > 0) ? v5 / v20 : NaN;
+  const scores = [];
+  let rsiW = '';
+  if (isNum(rsi)) {
+    let s;
+    if (rsi < 20) { s = 30; rsiW = '침체'; }
+    else if (rsi < 30) { s = 60; rsiW = '약세'; }
+    else if (rsi <= 45) { s = 88; rsiW = '안정'; }
+    else if (rsi <= 60) { s = 100; rsiW = '중립'; }
+    else if (rsi <= 70) { s = 72; rsiW = '상승 지속'; }
+    else if (rsi <= 80) { s = 40; rsiW = '과열'; }
+    else { s = 16; rsiW = '과열'; }
+    scores.push(s);
+  }
+  let macdW = '';
+  if (isNum(hist)) {
+    const rise = isNum(hist1) ? hist - hist1 : 0;
+    if (hist > 0 && rise >= 0) { scores.push(100); macdW = '양전'; }
+    else if (hist > 0) { scores.push(65); macdW = '양전'; }
+    else if (rise > 0) { scores.push(55); macdW = '음전'; }
+    else { scores.push(20); macdW = '음전'; }
+  }
+  if (isNum(pb)) scores.push(pb > 1 ? 25 : pb >= 0.8 ? 52 : pb >= 0.2 ? 100 : pb >= 0 ? 62 : 35);
+  if (isNum(vr)) scores.push(vr >= 0.8 && vr <= 1.2 ? 70 : vr > 1.2 && vr <= 2.5 ? 100 : vr > 2.5 && vr <= 4 ? 55 : vr > 4 ? 35 : 45);
+  const score = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 50;
+  const tip = `<p class="ai-tip">RSI ${isNum(rsi) ? rsi.toFixed(1) : '–'}` +
+    `${rsiW ? ` (${AI_TXT(rsiW)})` : ''} · ${AI_TXT('MACD')} ${macdW ? AI_TXT(macdW) : '–'}` +
+    `${isNum(pb) ? ` · ${AI_TXT('볼린저')} ${Math.round(pb * 100)}%` : ''}` +
+    `${isNum(vr) ? ` · ${AI_TXT('거래량')} ${vr.toFixed(1)}${AI_TXT('배')}` : ''}</p>`;
+  return { score, rsi, rsiW, macdW, pb, vr, tip };
+}
+
+/* ── 4) 실시간 뉴스 분위기 ── */
+const AI_POS = /(상승|급등|강세|호조|호실적|신고가|사상 최대|최고가|수주|흑자|개선|반등|순매수|목표가 상향|상향|돌파|성장|수혜|긍정|surge|soar|rally|jump|record high|beat|upgrade|bullish|gains?|rises?|profit|growth|strong)/i;
+const AI_NEG = /(하락|급락|약세|부진|악화|적자|손실|우려|리스크|논란|소송|조사|제재|파산|순매도|목표가 하향|하향|경고|둔화|침체|신저가|plunge|crash|slump|drops?|falls?|miss(es)?|downgrade|lawsuit|probe|warning|bearish|risk|loss|weak)/i;
+function aiKeywords(it) {
+  const words = [];
+  const push = (s) => {
+    const t = String(s || '').trim();
+    if (t.length < 2 || words.includes(t)) return;
+    words.push(t);
+  };
+  push(it.ko);
+  if (it.en && it.en !== it.ko) push(it.en);
+  if (it.tk && it.tk.length >= 2) push(it.tk);
+  for (const a of (it.al || [])) push(a);
+  const skip = new Set(['지수', '선물', '주식', '코인', '달러', '환율', '금리', '국제']);
+  return words.filter(w => !skip.has(w)).map(w => {
+    const esc = w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return /^[A-Za-z0-9./=&\- ]+$/.test(w)
+      ? new RegExp(`(^|[^A-Za-z0-9])${esc}([^A-Za-z0-9]|$)`, 'i')
+      : new RegExp(esc, 'i');
+  });
+}
+function aiNews(it) {
+  if (!NEWS.items.length) {
+    return { score: 50, n: 0, pos: 0, neg: 0, word: '중립', tip: `<p class="ai-tip">${AI_TXT('뉴스를 아직 불러오지 못했어요')}</p>` };
+  }
+  const keys = aiKeywords(it);
+  const hits = [];
+  for (const n of NEWS.items) {
+    const t = (n.title || '') + ' ' + (n.desc || '');
+    if (keys.some(re => re.test(t))) hits.push(n);
+  }
+  let pos = 0, neg = 0;
+  for (const h of hits) {
+    if (AI_POS.test(h.title || '')) pos += 2; else if (AI_POS.test(h.desc || '')) pos += 1;
+    if (AI_NEG.test(h.title || '')) neg += 2; else if (AI_NEG.test(h.desc || '')) neg += 1;
+  }
+  const n = hits.length;
+  const score = n ? aiClamp(Math.round(50 + 40 * (pos - neg) / Math.max(1, pos + neg) + Math.min(n, 4) * 2.5), 5, 96) : 50;
+  const word = !n ? '중립' : pos > neg * 1.2 ? '긍정' : neg > pos * 1.2 ? '부정' : '중립';
+  const top = hits[0];
+  const tip = n
+    ? `<p class="ai-tip">${AI_TXT('관련 기사')} <b>${n}</b> · ${AI_TXT('호재')} ${pos} · ${AI_TXT('악재')} ${neg}` +
+      `${top ? `<br><span class="n-title">${String(top.title || '').slice(0, 70)}</span>` : ''}</p>`
+    : `<p class="ai-tip">${AI_TXT('최근 직접 기사 없음')} — ${AI_TXT('중립 50점')}</p>`;
+  return { score, n, pos, neg, word, tip, top: top ? top.title : '' };
+}
+
+/* ── 종합 ── */
+function aiGradeOf(v) {
+  if (v >= 75) return { cls: 'good', label: '우호적 신호' };
+  if (v >= 60) return { cls: 'good', label: '긍정 우위' };
+  if (v >= 45) return { cls: 'mid', label: '중립' };
+  if (v >= 30) return { cls: 'low', label: '주의 신호' };
+  return { cls: 'low', label: '비우호적' };
+}
+const AI_ITEMS = [
+  { key: 'val', label: '밸류에이션 · 현재가 위치' },
+  { key: 'trend', label: '차트 추세' },
+  { key: 'heat', label: '과열 · 타이밍' },
+  { key: 'news', label: '실시간 뉴스 분위기' },
+];
+
+async function runAiAnalysis() {
+  const it = CH.item;
+  if (!it || AI.busy) return;
+  AI.busy = true; AI.itemId = it.id; AI.res = null;
+  const out = $('#aiOut'), btn = $('#aiRun');
+  if (out) { out.hidden = false; out.innerHTML = `<div class="ai-load"><span class="spinner"></span> ${AI_TXT('실시간 데이터로 계산하는 중…')}</div>`; }
+  if (btn) btn.disabled = true;
+  try {
+    const q0 = state.quotes[it.id] || {};
+    const f = await withTimeout(aiFundamentals(it), 9000, 'AI 지표')
+      .catch(() => ({ per: q0.per, pbr: NaN, divy: q0.divy, w52h: q0.w52h, w52l: q0.w52l }));
+    let daily = null;
+    try {
+      const d = await withTimeout(chartData(it, 'D'), 9000, 'AI 차트');
+      if (d && d.candles && d.candles.length > 20) daily = d.candles;
+    } catch (_) {}
+    const candles = daily || CH.candles || [];
+    if (!NEWS.items.length || Date.now() - (NEWS.at || 0) > 5 * 60000) {
+      try { await withTimeout(loadNews(false, true), 11000, 'AI 뉴스'); } catch (_) {}
+    }
+    const val = aiValuation(it, f);
+    const trend = aiTrend(it, candles);
+    const heat = aiHeat(it, candles);
+    const news = aiNews(it);
+    const overall = Math.round((val.score + trend.score + heat.score + news.score) / 4);
+    AI.res = { it, at: Date.now(), val, trend, heat, news, overall, bars: candles.length, daily: !!daily, range: daily ? 'D' : CH.range };
+    AI.at = Date.now();
+    if (sheetOpen && sheetId === it.id) renderAiReport();
+  } finally {
+    AI.busy = false;
+    if (btn) btn.disabled = false;
+  }
+}
+
+function renderAiReport() {
+  const r = AI.res;
+  const out = $('#aiOut');
+  if (!r || !out) return;
+  const T = AI_TXT;
+  const g = aiGradeOf(r.overall);
+  const color = g.cls === 'good' ? 'var(--accent)' : g.cls === 'mid' ? 'var(--gold)' : 'var(--tx-3)';
+  const barCls = (s) => (s >= 70 ? '' : s >= 45 ? 'mid' : 'low');
+  const rows = AI_ITEMS.map(({ key, label }) => {
+    const d = r[key];
+    return `<div class="ai-item">
+      <div class="ai-l"><span>${T(label)}</span><b>${d.score}</b></div>
+      <div class="ai-bar"><i class="${barCls(d.score)}" style="width:${aiClamp(d.score, 2, 100)}%"></i></div>
+      ${d.tip}
+    </div>`;
+  }).join('');
+  out.innerHTML = `
+    <div class="ai-top">
+      <div class="ai-ring" style="--p:${aiClamp(r.overall, 0, 100)};--rc:${color}"><b>${r.overall}</b><i>/100</i></div>
+      <div class="ai-sum">
+        <div class="ai-grade ${g.cls}">${T(g.label)}</div>
+        <div class="ai-meta">${T('4개 항목 평균')} · ${capStamp()} KST<br>${r.daily ? T('일봉 기준') : tfLabel(r.range)} · ${r.bars} · ${T('참고용 분석')}</div>
+      </div>
+    </div>
+    <div class="ai-items">${rows}</div>
+    <div class="ai-3">${aiSummaryHtml(r)}</div>
+    <p class="ai-warn">${T('참고용 데이터 분석이며 투자 권유가 아닙니다')}</p>
+    <button class="ai-share" id="aiShare" type="button">📷 ${T('리포트 이미지로 공유')}</button>`;
+  const btn = $('#aiRun');
+  if (btn) {
+    const small = btn.querySelector('small');
+    if (small) small.textContent = T('다시 분석');
+  }
+}
+
+/* 현재가 대비 핵심 요약 3줄 — 숫자는 그대로, 문구는 사전을 거쳐 언어별로 */
+function aiSummaryHtml(r) {
+  const T = AI_TXT;
+  const it = r.it;
+  const q = state.quotes[it.id] || {};
+  const ch = changePair(it, q);
+  const line1 = `<p>${T('현재가')} <b>${pricePlain(it, q.p)}</b> <em class="${ch.cls}" style="font-style:normal">${ch.txt}</em>` +
+    (isNum(r.val.pos52) ? ` · ${T('52주 범위')} <b>${Math.round(r.val.pos52 * 100)}%</b> ${T('위치')}`
+      : isNum(r.val.posDay) ? ` · ${T('당일 범위')} <b>${Math.round(r.val.posDay * 100)}%</b> ${T('위치')}` : '') + `</p>`;
+  const line2 = `<p>${T('추세')} <b>${r.trend.word ? T(r.trend.word) : '–'}</b>` +
+    (isNum(r.trend.dev) ? ` · ${T('20일선 이격')} <b class="${dirOf(r.trend.dev)}">${pctText(r.trend.dev)}</b>` : '') + `</p>`;
+  const line3 = `<p>${T('타이밍')} <b>${r.heat.rsiW ? T(r.heat.rsiW) : '–'}</b> · ${T('뉴스')} ` +
+    `<b>${r.news.n}</b>${T('건')} <b class="${r.news.word === '긍정' ? 'up' : r.news.word === '부정' ? 'down' : ''}">${T(r.news.word)}</b></p>`;
+  return line1 + line2 + line3;
+}
+
+/* ── 리포트 카드 PNG (1080px) — 화면과 같은 값을 오프스크린 캔버스에 다시 그린다 ── */
+function capAiImage() {
+  const r = AI.res;
+  if (!r) return null;
+  const it = r.it;
+  const T = AI_TXT;
+  const q = state.quotes[it.id] || {};
+  const ch = changePair(it, q);
+  const th = capTheme(), S = CAP.S, W = CAP.W, pad = CAP.pad, inner = W - pad * 2;
+  const rowH = 56, H = pad + 30 + 26 + 96 + AI_ITEMS.length * rowH + 66 + 44;
+  const cv = document.createElement('canvas');
+  cv.width = Math.round(W * S); cv.height = Math.round(H * S);
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(S, 0, 0, S, 0, 0);
+  ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+  const bgG = ctx.createLinearGradient(0, 0, 0, H);
+  bgG.addColorStop(0, th.card); bgG.addColorStop(1, th.bg);
+  ctx.fillStyle = bgG; ctx.fillRect(0, 0, W, H);
+  capTopLine(ctx, th, pad, inner);
+
+  let y = pad;
+  capBrand(ctx, th, pad, W - pad, y);
+  y += 32;
+  capDivider(ctx, th, pad, W - pad, y - 8);
+  y += 18;
+
+  /* 제목 · 종목명 */
+  capF(ctx, 16, 800); ctx.fillStyle = th.tx;
+  ctx.fillText(T('AI 종합 분석'), pad, y + 4);
+  const cf = capFit(ctx, nm(it), inner - 150, 13, 700, 9);
+  capF(ctx, cf.size, 700); ctx.fillStyle = th.tx2; ctx.textAlign = 'right';
+  ctx.fillText(cf.text, W - pad, y + 4);
+  ctx.textAlign = 'left';
+  y += 20;
+
+  /* 종합 점수 링 */
+  const cx = pad + 48, cy = y + 46, rad = 38;
+  const g = aiGradeOf(r.overall);
+  const rc = g.cls === 'good' ? th.accent : g.cls === 'mid' ? '#f0b90b' : th.tx3;
+  ctx.save();
+  ctx.lineWidth = 9; ctx.lineCap = 'round';
+  ctx.strokeStyle = th.line;
+  ctx.beginPath(); ctx.arc(cx, cy, rad, -Math.PI / 2, Math.PI * 1.5); ctx.stroke();
+  ctx.strokeStyle = rc;
+  ctx.beginPath(); ctx.arc(cx, cy, rad, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (aiClamp(r.overall, 0, 100) / 100)); ctx.stroke();
+  ctx.restore();
+  ctx.textAlign = 'center';
+  capF(ctx, 30, 800); ctx.fillStyle = th.tx;
+  ctx.fillText(String(r.overall), cx, cy + 5);
+  capF(ctx, 9.5, 700); ctx.fillStyle = th.tx3;
+  ctx.fillText('/100', cx, cy + 19);
+  ctx.textAlign = 'left';
+
+  /* 등급 + 현재가 */
+  const tx = cx + rad + 16;
+  capF(ctx, 15.5, 800); ctx.fillStyle = rc;
+  ctx.fillText(T(g.label), tx, cy - 14);
+  const priceTxt = isNum(q.p) ? (PRE[it.unit] || '') + fmt(q.p, dpOf(it, q.p)) + (SUF[it.unit] || '') : '–';
+  capF(ctx, 20, 800); ctx.fillStyle = capColor(ch.cls, th);
+  ctx.fillText(priceTxt, tx, cy + 12);
+  ctx.font = `800 12px ${CAP_FONT}`;
+  ctx.fillText(`${ch.abs}${ch.pct ? '  ' + ch.pct : ''}`, tx, cy + 29);
+  capF(ctx, 10, 700); ctx.fillStyle = th.tx3;
+  ctx.textAlign = 'right';
+  ctx.fillText(`${T('4개 항목 평균')} · ${capStamp()}`, W - pad, cy + 29);
+  ctx.textAlign = 'left';
+  y += 100;
+
+  /* 4개 항목 */
+  AI_ITEMS.forEach(({ key, label }) => {
+    const d = r[key];
+    const col = d.score >= 70 ? th.accent : d.score >= 45 ? '#f0b90b' : th.tx3;
+    capF(ctx, 12, 750); ctx.fillStyle = th.tx2;
+    ctx.fillText(T(label), pad, y + 12);
+    capF(ctx, 13, 800); ctx.fillStyle = th.tx; ctx.textAlign = 'right';
+    ctx.fillText(String(d.score), W - pad, y + 12);
+    ctx.textAlign = 'left';
+    roundRect(ctx, pad, y + 19, inner, 6, 3);
+    ctx.fillStyle = th.line; ctx.fill();
+    roundRect(ctx, pad, y + 19, Math.max(3, inner * aiClamp(d.score, 0, 100) / 100), 6, 3);
+    ctx.fillStyle = col; ctx.fill();
+    const tip = aiTipText(r, key);
+    if (tip) { capF(ctx, 9.5, 650); ctx.fillStyle = th.tx3; ctx.fillText(tip, pad, y + 38); }
+    y += rowH;
+  });
+
+  /* 요약 3줄 */
+  y += 4;
+  capDivider(ctx, th, pad, W - pad, y - 2);
+  y += 16;
+  const lines = aiSummaryLines(r);
+  lines.forEach((ln, i) => {
+    capF(ctx, 10.5, 700); ctx.fillStyle = th.tx2;
+    ctx.fillText('·', pad, y + i * 16);
+    capFit(ctx, ln, inner - 12, 10.5, 700, 8);
+    ctx.fillText(capFit(ctx, ln, inner - 12, 10.5, 700, 8).text, pad + 9, y + i * 16);
+  });
+  y += lines.length * 16 + 12;
+
+  /* 유의문구 · 워터마크 */
+  capF(ctx, 9, 650); ctx.fillStyle = th.tx3;
+  ctx.fillText(T('참고용 데이터 분석이며 투자 권유가 아닙니다'), pad, y + 2);
+  y += 22;
+  capDivider(ctx, th, pad, W - pad, y - 8);
+  capWatermark(ctx, th, pad, W - pad, y + 8);
+
+  const stamp = capFileStamp();
+  return {
+    cv,
+    name: `market-live-ai-${it.id}-${stamp}.png`,
+    text: `${window.ML ? ML.brand() : '마켓라이브'} · ${nm(it)} ${T('AI 종합 분석')} ${r.overall}/100\nhttps://${CAP_SITE}/`,
+  };
+}
+/* 캔버스용 한 줄 팁 (HTML 태그 없이) */
+function aiTipText(r, key) {
+  const T = AI_TXT;
+  const d = r[key];
+  if (key === 'val') {
+    if (!d.parts || !d.parts.length) return T('가용 지표 없음');
+    return d.parts.map(pt => `${pt.k} ${pt.v}${pt.u === '배' ? 'x' : pt.u}`).join(' · ');
+  }
+  if (key === 'trend') {
+    if (!isNum(d.dev)) return T('차트 데이터 부족');
+    return `MA5 ${isNum(d.m5) ? fmt(d.m5, 2) : '–'} · MA20 ${isNum(d.m20) ? fmt(d.m20, 2) : '–'} · ${T('20일선 이격')} ${pctText(d.dev)}`;
+  }
+  if (key === 'heat') {
+    if (!isNum(d.rsi)) return T('차트 데이터 부족');
+    return `RSI ${d.rsi.toFixed(1)}${d.rsiW ? ' (' + T(d.rsiW) + ')' : ''} · MACD ${d.macdW ? T(d.macdW) : '–'}` +
+      `${isNum(d.pb) ? ' · ' + T('볼린저') + ' ' + Math.round(d.pb * 100) + '%' : ''}` +
+      `${isNum(d.vr) ? ' · ' + T('거래량') + ' ' + d.vr.toFixed(1) + 'x' : ''}`;
+  }
+  if (key === 'news') {
+    return d.n ? `${T('관련 기사')} ${d.n} · ${T('호재')} ${d.pos} · ${T('악재')} ${d.neg}` : T('최근 직접 기사 없음');
+  }
+  return '';
+}
+function aiSummaryLines(r) {
+  const T = AI_TXT;
+  const it = r.it;
+  const q = state.quotes[it.id] || {};
+  const ch = changePair(it, q);
+  const l1 = `${T('현재가')} ${pricePlain(it, q.p)} ${ch.txt}` +
+    (isNum(r.val.pos52) ? ` · ${T('52주 범위')} ${Math.round(r.val.pos52 * 100)}% ${T('위치')}`
+      : isNum(r.val.posDay) ? ` · ${T('당일 범위')} ${Math.round(r.val.posDay * 100)}% ${T('위치')}` : '');
+  const l2 = `${T('추세')} ${r.trend.word ? T(r.trend.word) : '–'}` +
+    (isNum(r.trend.dev) ? ` · ${T('20일선 이격')} ${pctText(r.trend.dev)}` : '');
+  const l3 = `${T('타이밍')} ${r.heat.rsiW ? T(r.heat.rsiW) : '–'} · ${T('뉴스')} ${r.news.n}${T('건')} ${T(r.news.word)}`;
+  return [l1, l2, l3];
+}
+async function doAiShare() {
+  if (!AI.res) { toast('먼저 AI 분석을 실행해 주세요'); return; }
+  try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (_) {}
+  let out = null;
+  try { out = capAiImage(); } catch (e) { console.warn('ai capture failed', e); }
+  if (!out) { toast('리포트 이미지를 만들지 못했어요 · 다시 시도해 주세요'); return; }
+  const blob = await new Promise((res) => { try { out.cv.toBlob(res, 'image/png'); } catch (_) { res(null); } });
+  if (!blob) { toast('이미지를 만들지 못했어요 · 다시 시도해 주세요'); return; }
+  openCapModal(blob, out.name, out.text, out.cv);
 }
 
 /* ───────── v4.2.3 · 원클릭 캡처 & 단톡방 공유 ─────────
@@ -5164,7 +5891,7 @@ function capMainImage() {
   const T = capTheme(), S = CAP.S, W = CAP.W, pad = CAP.pad, inner = W - pad * 2;
   const items = visibleItems().slice(0, 12);
   if (!items.length) return null;
-  const cat = state.tab === 'watch' ? { label:'관심종목' } : (CATS.find(c => c.id === state.tab) || { label:'시장' });
+  const cat = state.tab === 'watch' ? { label:'관심종목' } : (catOf(state.tab) || { label:'시장' });
   const catLabel = window.ML ? ML.t(cat.label) : cat.label;
   const gap = 8, cellH = 62, cw = (inner - gap) / 2;
   const rows = Math.ceil(items.length / 2);
@@ -5357,6 +6084,7 @@ function startClock() {
 function init() {
   applySettings();
   bindMarketSwipe();
+  bindOrderUI();
   loadCache();
   newsLoadCache();
   pfLoad();
@@ -5367,6 +6095,8 @@ function init() {
   headerHeight();
   $('#verLine').textContent = `${VERSION} · ${new Date().getFullYear()}.${String(new Date().getMonth()+1).padStart(2,'0')} 배포`;
   $('#watchCount') && ($('#watchCount').textContent = state.watch.length);
+  renderCatOrder();
+  updateInstallUI();
 
   const p = new URLSearchParams(location.search);
   const pnav = p.get('nav');
