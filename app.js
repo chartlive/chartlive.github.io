@@ -4351,6 +4351,8 @@ function calEvHtml(ev, now) {
   const flag = CAL_FLAG[ev.country] || '🌐';
   const ticker = ev.tag || ev.country;
   const note = calNote(ev);
+  /* 이전·예상·실제가 모두 없는 일정(휴장·개장·금통위처럼 시각만 있는 공식 일정)은 3열을 그리지 않는다 */
+  const hasNums = fired || !!(ev.previous || ev.forecast);
   return `<div class="cev${imp === 3 ? ' hi' : ''}${past ? ' past' : ''}${ev.official ? ' off' : ''}">
     <div class="cev-t">${tm ? `<b>${tm}</b><em>KST</em>` : `<b class="allday">${L.allDay}</b>`}</div>
     <div class="cev-b">
@@ -4359,11 +4361,11 @@ function calEvHtml(ev, now) {
         <span class="cev-st" aria-label="${imp}/3">${'★'.repeat(imp)}${'☆'.repeat(3 - imp)}</span>
         <span class="cev-ti">${calTitle(ev)}</span>
       </div>
-      <div class="cev-n">
+      ${hasNums ? `<div class="cev-n">
         <span><i>${L.prev}</i><b>${ev.previous || '–'}</b></span>
         <span><i>${L.fc}</i><b>${ev.forecast || '–'}</b></span>
         <span class="cev-a${fired ? ' on' : ''}"><i>${L.act}</i><b>${fired ? ev.actual : '–'}</b>${fired ? `<em>${L.released}</em>` : ''}</span>
-      </div>
+      </div>` : ''}
       ${note ? `<div class="cev-nt">${note}</div>` : ''}
     </div>
   </div>`;
