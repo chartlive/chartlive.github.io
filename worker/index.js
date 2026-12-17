@@ -368,6 +368,159 @@ async function overseasQuote(env, sym) {
   };
 }
 
+/* ═══════════════════════════════════════════════════════════════
+   인베스팅닷컴 기준 지수 선물 — /investing/futures
+   인베스팅닷컴(kr.investing.com) 「지수 선물」 페이지의 __NEXT_DATA__ 에서
+   US 30(1175152) · US 500(1175153) · US Tech 100(1175151) · US 2000(1174944)
+   실시간 파생(Cash) 호가를 그대로 읽어 온다. 앱의 지수 선물 4종을 이 값에 맞춘다.
+   (CME 실물 선물가와는 기준이 달라 몇 % 차이가 난다 — 인베스팅 화면과 같은 값이 목표)
+   ═══════════════════════════════════════════════════════════════ */
+const INV_IDS = { '1175152': 'us30', '1175153': 'us500', '1175151': 'ustech100', '1174944': 'us2000' };
+const INV_URL = 'https://kr.investing.com/indices/indices-futures';
+let invMem = null;          // isolate 메모리 캐시 6초
+let invLast = null;         // 마지막 성공값 (인베스팅이 막혀도 직전값 유지)
+
+function invCollect(o, out, depth) {
+  if (!o || typeof o !== 'object' || depth > 12) return;
+  if (Array.isArray(o)) { for (const v of o) invCollect(v, out, depth + 1); return; }
+  const id = o.id != null ? String(o.id) : '';
+  if (id && INV_IDS[id] && typeof o.last === 'number' && o.last > 0) out[INV_IDS[id]] = o;
+  for (const k in o) invCollect(o[k], out, depth + 1);
+}
+function invShape(q, key) {
+  const last = num(q.last), pct = num(q.changeOneDayPercent), chg = num(q.changeOneDay);
+  return {
+    key, name: q.name || q.title || key, symbol: q.symbol || '',
+    last, change: chg, changePct: pct,
+    open: num(q.open), high: num(q.high), low: num(q.low),
+    prev: last && chg ? last - chg : 0,
+    t: q.lastUpdateTime || '',
+  };
+}
+async function investingFutures() {
+  const now = Date.now();
+  if (invMem && now - invMem.t < 6000) return invMem.d;
+  const ck = new Request('https://investing-cache.internal/futures-v1');
+  const cache = caches.default;
+  const hit = await cache.match(ck);
+  if (hit) {
+    try {
+      const d = await hit.json();
+      if (d && d.ok && now - num(d.ts) < 9000) { invMem = { t: now, d }; return d; }
+    } catch (_) {}
+  }
+  let html = '';
+  let status = 0;
+  try {
+    const r = await fetch(INV_URL, {
+      headers: {
+        'user-agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',
+        accept: 'text/html,application/xhtml+xml',
+        'accept-language': 'ko-KR,ko;q=0.9,en;q=0.8',
+      },
+    });
+    status = r.status;
+    if (r.ok) html = await r.text();
+  } catch (e) {
+    status = 0;
+  }
+  const out = {};
+  if (html) {
+    const m = html.match(/<script id="__NEXT_DATA__" type="application\/json">([\s\S]*?)<\/script>/);
+    if (m) {
+      try { invCollect(JSON.parse(m[1]), out, 0); } catch (_) {}
+    }
+  }
+  const keys = Object.keys(out);
+  if (keys.length) {
+    const items = {};
+    for (const k of keys) items[k] = invShape(out[k], k);
+    const d = { ok: true, src: 'investing', url: INV_URL, ts: now, status, items };
+    invLast = d;
+    invMem = { t: now, d };
+    try {
+      await cache.put(ck, new Response(JSON.stringify(d), {
+        headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'max-age=8' },
+      }));
+    } catch (_) {}
+    return d;
+  }
+  /* 실패 → 직전 성공값(5분 이내) 또는 오류 사유 */
+  if (invLast && now - invLast.ts < 5 * 60 * 1000) return Object.assign({}, invLast, { stale: true, status });
+  return { ok: false, src: 'investing', status, error: html ? 'parse fail' : 'fetch fail', ts: now };
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   업비트·빗썸 원화마켓 전체 코인 — /coin/tickers?ex=upbit|bithumb
+   각 거래소 공식 무료 API (시장 목록 v1/market/all + v1/ticker 100개 단위 청크)를
+   서버에서 합쳐 앱에 필요한 필드만 추린다(업비트 307 · 빗썸 489).
+   ═══════════════════════════════════════════════════════════════ */
+const COIN_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
+const coinMem = {};
+let coinLast = {};
+async function coinTickers(ex) {
+  const venue = ex === 'bithumb' ? 'bithumb' : 'upbit';
+  const now = Date.now();
+  if (coinMem[venue] && now - coinMem[venue].t < 5000) return coinMem[venue].d;
+  const base = venue === 'bithumb' ? 'https://api.bithumb.com' : 'https://api.upbit.com';
+  const ck = new Request('https://coin-cache.internal/tickers-' + venue + '-v1');
+  const cache = caches.default;
+  const hit = await cache.match(ck);
+  if (hit) {
+    try {
+      const d = await hit.json();
+      if (d && d.ok && now - num(d.ts) < 8000) { coinMem[venue] = { t: now, d }; return d; }
+    } catch (_) {}
+  }
+  const getj = async (url) => {
+    const r = await fetch(url, { headers: { 'user-agent': COIN_UA, accept: 'application/json' } });
+    if (!r.ok) throw new Error(venue + ' ' + r.status);
+    return r.json();
+  };
+  let items = [];
+  try {
+    const mk = await getj(base + '/v1/market/all?isDetails=false');
+    const list = (Array.isArray(mk) ? mk : []).filter((x) => x && String(x.market || '').startsWith('KRW-'));
+    const nameOf = {};
+    for (const x of list) nameOf[x.market] = { ko: x.korean_name || '', en: x.english_name || '' };
+    const markets = list.map((x) => x.market);
+    const chunks = [];
+    for (let i = 0; i < markets.length; i += 100) chunks.push(markets.slice(i, i + 100));
+    const tick = await Promise.all(chunks.map((c) => getj(base + '/v1/ticker?markets=' + c.join(','))));
+    for (const arr of tick) {
+      for (const t of (Array.isArray(arr) ? arr : [])) {
+        const p = num(t.trade_price);
+        if (!(p > 0)) continue;
+        const nmx = nameOf[t.market] || {};
+        const prev = num(t.prev_closing_price);
+        items.push({
+          m: String(t.market || '').replace('KRW-', ''), ko: nmx.ko, en: nmx.en,
+          p, c: num(t.signed_change_price), pc: num(t.signed_change_rate) * 100,
+          prev, op: num(t.opening_price), hi: num(t.high_price), lo: num(t.low_price),
+          vol: num(t.acc_trade_price_24h) || 0, vq: num(t.acc_trade_volume_24h) || 0,
+          h52: num(t.highest_52_week_price), l52: num(t.lowest_52_week_price),
+          t: num(t.trade_timestamp) || now,
+        });
+      }
+    }
+    if (!items.length) throw new Error('empty');
+    items.sort((a, b) => b.vol - a.vol);
+    const d = { ok: true, ex: venue, ts: now, count: items.length, items };
+    coinLast[venue] = d;
+    coinMem[venue] = { t: now, d };
+    try {
+      await cache.put(ck, new Response(JSON.stringify(d), {
+        headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'max-age=6' },
+      }));
+    } catch (_) {}
+    return d;
+  } catch (e) {
+    const last = coinLast[venue];
+    if (last && now - last.ts < 3 * 60 * 1000) return Object.assign({}, last, { stale: true, error: String(e.message || e) });
+    return { ok: false, ex: venue, ts: now, error: String(e.message || e) };
+  }
+}
+
 /* ── 고속 프록시 화이트리스트 ── */
 const ALLOW = new Set([
   'm.stock.naver.com', 'api.stock.naver.com', 'polling.finance.naver.com',
@@ -383,7 +536,7 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.2.0', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.3.0', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
           keyHint: String(env.KIS_APP_KEY || '').slice(-2), night: nightNow(), t: new Date().toISOString() });
       }
@@ -548,6 +701,18 @@ export default {
           vol: o ? num(o.vol) : null, proc: o ? ((o.proc_date || '') + ' ' + (o.proc_time || '')).trim() : '',
           raw: o ? undefined : (r.text || '').slice(0, 300),
         }, (r.status === 200 ? 200 : 502));
+      }
+
+      /* 인베스팅닷컴 기준 지수 선물 4종 : /investing/futures */
+      if (p === '/investing/futures') {
+        const d = await investingFutures();
+        return jbody(d, 200, { 'cache-control': 'public, max-age=' + (d.ok ? 6 : 2) });
+      }
+
+      /* 업비트·빗썸 전체 코인 : /coin/tickers?ex=upbit|bithumb */
+      if (p === '/coin/tickers') {
+        const d = await coinTickers((url.searchParams.get('ex') || 'upbit').toLowerCase());
+        return jbody(d, 200, { 'cache-control': 'public, max-age=' + (d.ok ? 5 : 2) });
       }
 
       /* 고속 프록시 : /proxy?url=...&ct=20 */

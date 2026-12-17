@@ -3,3 +3,4 @@
 .github/
 .tmp/
 __pycache__/
+.scratch/

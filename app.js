@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.5.4';
+const VERSION = 'v4.5.5';
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');
@@ -57,10 +57,12 @@ const ITEMS = [
   { id:'kospi',    ko:'코스피',            en:'KOSPI',              tk:'KOSPI',    cat:'idx', src:'nidx', key:'KOSPI',    dp:2, unit:'P',    badge:'KRX', mk:'KR', al:['코스피지수','종합주가지수'] },
   { id:'kosdaq',   ko:'코스닥',            en:'KOSDAQ',             tk:'KOSDAQ',   cat:'idx', src:'nidx', key:'KOSDAQ',   dp:2, unit:'P',    badge:'KRX', mk:'KR' },
   { id:'kospi200', ko:'코스피200',         en:'KOSPI 200',          tk:'KOSPI200', cat:'idx', src:'nidx', key:'KPI200',   dp:2, unit:'P',    badge:'KRX', mk:'KR' },
-  { id:'spx',      ko:'S&P 500',           en:'S&P 500',            tk:'SPX',      cat:'idx', src:'cnbc', key:'.SPX',     dp:2, unit:'P',    badge:'US',  mk:'US', al:['에스앤피','스탠다드앤푸어스'] },
+  /* 미국 4대 지수 — 인베스팅닷컴 표기(US 30 · US 500 · US TECH 100 · US 2000)를 괄호로 병기 */
+  { id:'spx',      ko:'S&P 500 (US 500)',  en:'S&P 500 (US 500)',   tk:'SPX',      cat:'idx', src:'cnbc', key:'.SPX',     dp:2, unit:'P',    badge:'US',  mk:'US', al:['에스앤피','스탠다드앤푸어스','US 500','US500','S&P500'] },
   { id:'ixic',     ko:'나스닥 종합',       en:'NASDAQ Composite',   tk:'IXIC',     cat:'idx', src:'cnbc', key:'.IXIC',    dp:2, unit:'P',    badge:'US',  mk:'US', al:['나스닥','나스닥지수'] },
-  { id:'dji',      ko:'다우존스',          en:'Dow Jones',          tk:'DJI',      cat:'idx', src:'cnbc', key:'.DJI',     dp:2, unit:'P',    badge:'US',  mk:'US', al:['다우','다우산업평균'] },
-  { id:'rut',      ko:'러셀 2000',         en:'Russell 2000',       tk:'RUT',      cat:'idx', src:'cnbc', key:'.RUT',     dp:2, unit:'P',    badge:'US',  mk:'US' },
+  { id:'ndx',      ko:'나스닥 100 (US TECH 100)', en:'Nasdaq 100 (US TECH 100)', tk:'NDX', cat:'idx', src:'cnbc', key:'.NDX', dp:2, unit:'P', badge:'US', mk:'US', al:['나스닥100','나스닥 100','나스닥100지수','US TECH 100','USTECH100','US100','NDX'] },
+  { id:'dji',      ko:'다우존스 (US 30)',  en:'Dow Jones (US 30)',  tk:'DJI',      cat:'idx', src:'cnbc', key:'.DJI',     dp:2, unit:'P',    badge:'US',  mk:'US', al:['다우','다우산업평균','US 30','US30'] },
+  { id:'rut',      ko:'러셀 2000 (US 2000)', en:'Russell 2000 (US 2000)', tk:'RUT', cat:'idx', src:'cnbc', key:'.RUT',   dp:2, unit:'P',    badge:'US',  mk:'US', al:['러셀','US 2000','US2000'] },
   { id:'sox',      ko:'필라델피아 반도체', en:'PHLX Semiconductor', tk:'SOX',      cat:'idx', src:'cnbc', key:'.SOX',     dp:2, unit:'P',    badge:'US',  mk:'US', al:['반도체지수','필반도체'] },
   { id:'vix',      ko:'VIX 공포지수',      en:'CBOE Volatility',    tk:'VIX',      cat:'idx', src:'cnbc', key:'.VIX',     dp:2, unit:'P',    badge:'US',  mk:'US', al:['빅스','공포지수','변동성지수'] },
   { id:'n225',     ko:'닛케이 225',        en:'Nikkei 225',         tk:'N225',     cat:'idx', src:'cnbc', key:'.N225',    dp:2, unit:'P',    badge:'JP',  mk:'JP', al:['닛케이','일본지수'] },
@@ -77,10 +79,11 @@ const ITEMS = [
      · 목록 순서 = 중요도 순 (지수 → 에너지·금속 → 국채·통화 → 농산물) */
   { id:'kospi200f', ko:'코스피200 선물',   en:'KOSPI 200 Futures',  tk:'K2F',    cat:'fut', grp:'idx', src:'cf_kis', key:'kospi200', dp:2, unit:'P', badge:'KRX', mk:'KRX', al:['코스피200선물','kospi200f','코스피선물'] },
   { id:'kosdaq150f',ko:'코스닥150 선물',   en:'KOSDAQ 150 Futures', tk:'KQ150',  cat:'fut', grp:'idx', src:'cf_kis', key:'kosdaq150', dp:2, unit:'P', badge:'KRX', mk:'KRX', al:['코스닥150선물','코스닥선물','kosdaq150f'] },
-  { id:'esf',      ko:'S&P500 선물',       en:'S&P 500 Futures',    tk:'ES',      cat:'fut', grp:'idx', src:'cnbc', key:'@SP.1', dp:2, unit:'P', badge:'FUT', mk:'FUT', al:['US500','SP500','S&P선물','에스앤피선물'] },
-  { id:'nqf',      ko:'나스닥100 선물',    en:'Nasdaq 100 Futures', tk:'NQ',      cat:'fut', grp:'idx', src:'cnbc', key:'@ND.1', dp:2, unit:'P', badge:'FUT', mk:'FUT', al:['US100','NAS100','NDX','나스닥선물'] },
-  { id:'ymf',      ko:'다우 선물',         en:'Dow Futures',        tk:'YM',      cat:'fut', grp:'idx', src:'cnbc', key:'@DJ.1', dp:2, unit:'P', badge:'FUT', mk:'FUT', al:['US30','DOW','다우30선물','다우지수선물'] },
-  { id:'rtyf',     ko:'러셀2000 선물',     en:'Russell 2000 Futures',tk:'RTY',    cat:'fut', grp:'idx', src:'ysym', key:'RTY=F', dp:1, unit:'P', badge:'FUT', mk:'FUT', al:['US2000','러셀선물'] },
+  /* 미국 4대 지수 선물 — 인베스팅닷컴 실시간 지수 선물(파생/Cash) 값을 그대로 쓴다(src:'inv') */
+  { id:'esf',      ko:'S&P500 선물 (US 500)', en:'S&P 500 Futures (US 500)', tk:'ES', cat:'fut', grp:'idx', src:'inv', inv:'us500', key:'@SP.1', dp:2, unit:'P', badge:'FUT', mk:'FUT', al:['US500','US 500','SP500','S&P선물','에스앤피선물'] },
+  { id:'nqf',      ko:'나스닥100 선물 (US TECH 100)', en:'Nasdaq 100 Futures (US TECH 100)', tk:'NQ', cat:'fut', grp:'idx', src:'inv', inv:'ustech100', key:'@ND.1', dp:2, unit:'P', badge:'FUT', mk:'FUT', al:['US100','NAS100','NDX','나스닥선물','US TECH 100','USTECH100'] },
+  { id:'ymf',      ko:'다우 선물 (US 30)', en:'Dow Futures (US 30)', tk:'YM', cat:'fut', grp:'idx', src:'inv', inv:'us30', key:'@DJ.1', dp:2, unit:'P', badge:'FUT', mk:'FUT', al:['US30','US 30','DOW','다우30선물','다우지수선물'] },
+  { id:'rtyf',     ko:'러셀2000 선물 (US 2000)', en:'Russell 2000 Futures (US 2000)', tk:'RTY', cat:'fut', grp:'idx', src:'inv', inv:'us2000', key:'RTY=F', dp:1, unit:'P', badge:'FUT', mk:'FUT', al:['US2000','US 2000','러셀선물'] },
   { id:'nkf',      ko:'닛케이225 선물',    en:'Nikkei 225 Futures', tk:'NIY',     cat:'fut', grp:'idx', src:'cnbc', key:'@NK.1', dp:0, unit:'P', badge:'FUT', mk:'FUT', al:['닛케이선물','일본선물'] },
   { id:'hsif',     ko:'항셍 선물',         en:'Hang Seng Futures',  tk:'HSI',     cat:'fut', grp:'idx', src:'cf_kis_os', key:'HSI', dp:0, unit:'P', badge:'HK', mk:'HK', al:['항셍선물','홍콩선물','HangSeng'] },
 
@@ -187,7 +190,7 @@ const ITEMS = [
 
 /* Yahoo 심볼 (차트·스파크라인·검색 조회) */
 const YSYM = {
-  spx:'^GSPC', ixic:'^IXIC', dji:'^DJI', rut:'^RUT', sox:'^SOX', vix:'^VIX',
+  spx:'^GSPC', ixic:'^IXIC', ndx:'^NDX', dji:'^DJI', rut:'^RUT', sox:'^SOX', vix:'^VIX',
   n225:'^N225', hsi:'^HSI', twii:'^TWII', ssec:'000001.SS', sx5e:'^STOXX50E', ftse:'^FTSE', dax:'^GDAXI',
   nqf:'NQ=F', esf:'ES=F', ymf:'YM=F', nkf:'NIY=F', rtyf:'RTY=F',
   goldf:'GC=F', silverf:'SI=F', platinum:'PL=F', palladium:'PA=F', rb:'RB=F', ho:'HO=F',
@@ -217,7 +220,7 @@ const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (_) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
 };
-const KEY = { set: 'ml.settings.3', watch: 'ml.watch.3', custom: 'ml.custom.3', recent: 'ml.recent.3', cache: 'ml.cache.3', order: 'ml.order.1', catorder: 'ml.catorder.1', install: 'ml.install.dismiss' };
+const KEY = { set: 'ml.settings.3', watch: 'ml.watch.3', custom: 'ml.custom.3', recent: 'ml.recent.3', cache: 'ml.cache.3', order: 'ml.order.1', catorder: 'ml.catorder.1', install: 'ml.install.dismiss', coinex: 'ml.coinex.1' };
 
 /* ── 상태 ─────────────────────────────────────────────── */
 const state = {
@@ -241,7 +244,7 @@ const state = {
   catSel: 'watch',     // v4.5.0 · 순서 편집 바에서 고른 상단 탭(◀ ▶ 로 옮긴다)
 };
 
-const CHANGE_SRC = { cnbc:'CNBC', nidx:'네이버', nstk:'네이버', coin:'업비트', gold:'gold-api', ysym:'Yahoo', derive:'계산' };
+const CHANGE_SRC = { cnbc:'CNBC', nidx:'네이버', nstk:'네이버', coin:'업비트', coinall:'업비트·빗썸', gold:'gold-api', ysym:'Yahoo', derive:'계산', inv:'인베스팅' };
 
 /* ── 유틸 ─────────────────────────────────────────────── */
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
@@ -684,6 +687,96 @@ async function loadCnbcFast(syms) {
   return ok;
 }
 
+/* ── 소스 1b. 인베스팅닷컴 기준 미국 4대 지수 선물 (US 30 · US 500 · US TECH 100 · US 2000) ──
+   인베스팅닷컴 「지수 선물」 화면에 뜨는 실시간 파생(Cash) 호가와 같은 값으로 맞춘다.
+   CME 실물 근월물(CNBC @DJ.1·@SP.1·@ND.1)과는 기준이 달라 1% 안팠 차이가 난다.
+   워커(/investing/futures)가 kr.investing.com __NEXT_DATA__ 를 6초 캐시로 중계한다.
+   워커가 막히면 CNBC 근월물로 임시 유지(출처 CNBC · 지연 표시). */
+const invList = () => ITEMS.filter(it => it.src === 'inv');
+let invSleepUntil = 0;
+/* 분기월(3·6·9·12) 두 번째 목요일 만기 기준 최근월물 — 차트봉 라벨용 */
+function invFrontMonth() {
+  const now = new Date();
+  let y = now.getFullYear(), m = now.getMonth() + 1;
+  for (let i = 0; i < 15; i++) {
+    if (m % 3 === 0) {
+      const first = new Date(y, m - 1, 1);
+      const day = 1 + ((4 - first.getDay() + 7) % 7) + 7;   // 두 번째 목요일
+      if (now < new Date(y, m - 1, day, 23, 59)) return { y, m };
+    }
+    m += 1; if (m > 12) { m = 1; y += 1; }
+  }
+  return { y, m: 3 };
+}
+/* 워커까지 막혔을 때만 — CNBC 근월물로 화면을 비우지 않는다 */
+async function invCnbcFallback() {
+  const map = {};
+  for (const it of invList()) if (/^@/.test(it.key)) map[it.key] = it.id;
+  const keys = Object.keys(map);
+  if (!keys.length) return false;
+  let j = null;
+  try { j = await getJSON(cnbcQuoteUrl(keys), 7000); } catch (_) { return false; }
+  const list = j && j.FormattedQuoteResult && j.FormattedQuoteResult.FormattedQuote;
+  if (!Array.isArray(list)) return false;
+  let ok = 0;
+  for (const q of list) {
+    const id = map[q.symbol];
+    const p = num(q.last);
+    if (!id || q.code !== 0 || !(p > 0)) continue;
+    const c = num(q.change), pc = num(q.change_pct);
+    state.quotes[id] = {
+      p, c: isNum(c) ? c : NaN, pc: isNum(pc) ? pc : NaN,
+      prev: isNum(c) ? p - c : NaN,
+      open: num(q.open) > 0 ? num(q.open) : NaN, high: num(q.high) > 0 ? num(q.high) : NaN, low: num(q.low) > 0 ? num(q.low) : NaN,
+      vol: NaN, ts: Date.now(), src: 'CNBC', delayed: true, mst: '', stale: true,
+    };
+    ok++;
+  }
+  return ok > 0;
+}
+async function loadInvestingFutures() {
+  if (Date.now() < invSleepUntil) throw new Error('인베스팅 잠시 대기');
+  let j = null;
+  try {
+    j = await getJSON(CF_PROXY + '/investing/futures', 9000);
+  } catch (e) {
+    invSleepUntil = Date.now() + 25000;          // 워커·인베스팅 동시 장애 — 25초 쉼
+  }
+  let ok = 0;
+  if (j && j.ok && j.items) {
+    const fm = invFrontMonth();
+    const cm = window.ML ? ML.contractMonth(fm.m, fm.y) : { label: `${fm.m}월물`, title: `${fm.y}년 ${fm.m}월물` };
+    for (const it of invList()) {
+      const d = j.items[it.inv];
+      if (!d || !(num(d.last) > 0)) continue;
+      const last = num(d.last), chg = num(d.change);
+      state.quotes[it.id] = {
+        p: last,
+        c: isNum(chg) ? chg : NaN,
+        pc: isNum(num(d.changePct)) ? num(d.changePct) : NaN,
+        prev: isNum(chg) ? last - chg : NaN,
+        open: num(d.open) > 0 ? num(d.open) : NaN,
+        high: num(d.high) > 0 ? num(d.high) : NaN,
+        low: num(d.low) > 0 ? num(d.low) : NaN,
+        vol: NaN,
+        ts: d.t ? (Date.parse(d.t) || Date.now()) : Date.now(),
+        src: '인베스팅', delayed: false, mst: '',
+        cm: cm.label, cmT: cm.title, contract: d.name || '',
+        stale: !!j.stale,
+      };
+      ok++;
+    }
+  }
+  if (!ok) {
+    /* 실패 — 이미 값이 있으면 직전값을 그대로 두고(깜박임 방지), 한 번도 못 받았으면 CNBC 폴백 */
+    if (invList().some(it => isNum((state.quotes[it.id] || {}).p))) return;
+    if (!(await invCnbcFallback())) throw new Error('인베스팅 선물 시세 실패');
+  }
+  state.lastOk = new Date();
+  queuePaint();
+  saveCache();
+}
+
 /* ── 소스 2. 네이버 (국내 주식·지수) ───────────────────── */
 function naverUrl(kind, codes) {
   const base = kind === 'idx' ? 'https://polling.finance.naver.com/api/realtime/domestic/index/' : 'https://polling.finance.naver.com/api/realtime/domestic/stock/';
@@ -999,6 +1092,158 @@ function kickCoinRealtime(delay) {
   }, delay || 1800);
 }
 
+/* ══════════════════════════════════════════════════════════════
+   소스 3b. 업비트·빗썸 원화마켓 전체 코인 (업비트 307 · 빗썸 489)
+   · 워커 /coin/tickers 가 두 거래소 공식 무료 API(시장 목록 + ticker 100개 청크)를
+     서버에서 합쳐 거래대금 순으로 내려준다. 워커가 막히면 브라우저가 직접 같은 API를 부른다.
+   · 수동 6종(btc·eth·xrp·sol·doge·usdt)은 카탈로그 id 를 그대로 써 중복이 생기지 않고,
+     나머지는 cu:SIM(업비트) · cb:SIM(빗썸) 으로 붙는다.
+   ══════════════════════════════════════════════════════════════ */
+const COIN_EXS = ['all', 'upbit', 'bithumb'];
+const coinAll = {
+  ex: (() => { const v = LS.get(KEY.coinex, 'all'); return COIN_EXS.includes(v) ? v : 'all'; })(),
+  upbit:   { items: [], at: 0, ok: false },
+  bithumb: { items: [], at: 0, ok: false },
+  reg: {},        // id → 동적 코인 아이템(검색·관심목록·상세에서 쓴다)
+  list: [],       // Object.values(reg) 캐시
+  rows: { all: [], upbit: [], bithumb: [] },
+  man: {},        // 수동 6종 심볼 → 카탈로그 id
+  sig: '',        // 행 구성 서명(같으면 다시 그리지 않는다)
+};
+ITEMS.forEach(it => { if (it.cat === 'coin') coinAll.man[it.key] = it.id; });
+function coinIdOf(sym, ex) { return coinAll.man[sym] || (ex === 'bithumb' ? 'cb:' : 'cu:') + sym; }
+function coinVenueName(ex) { return ex === 'bithumb' ? '빗썸' : '업비트'; }
+/* 행 아이템 얻기 — 수동 6종은 카탈로그 객체를 그대로 재사용(중복 없음) */
+function dynCoin(c, ex) {
+  const man = coinAll.man[c.m];
+  if (man) {
+    const it = ITEMS.find(x => x.id === man);
+    if (it) {
+      it.cvol = Math.max(it.cvol || 0, num(c.vol) || 0);
+      it.cex = it.cex || {};
+      it.cex[ex] = true;
+      return it;
+    }
+  }
+  const id = coinIdOf(c.m, ex);
+  let it = coinAll.reg[id];
+  if (!it) {
+    it = { id, ko: c.ko || c.m, en: c.en || c.m, tk: c.m, cat:'coin', src:'coin', key: c.m,
+      dp: 0, unit:'KRW', badge:'COIN', mk:'CRYPTO', dyn: true, al: [c.ko, c.en, c.m].filter(Boolean) };
+    coinAll.reg[id] = it;
+  }
+  it.cvol = Math.max(it.cvol || 0, num(c.vol) || 0);
+  it.ex = ex;
+  return it;
+}
+function rebuildCoinRows() {
+  const up = coinAll.upbit.items, bt = coinAll.bithumb.items;
+  const byVol = (a, b) => (b.cvol || 0) - (a.cvol || 0);
+  coinAll.rows.upbit = up.map(c => dynCoin(c, 'upbit')).sort(byVol);
+  coinAll.rows.bithumb = bt.map(c => dynCoin(c, 'bithumb')).sort(byVol);
+  /* 전체 = 두 거래소 합집합(심볼 중복 제거) — 거래대금이 큰 쪽 시세를 쓴다 */
+  const map = new Map();
+  const put = (c, ex) => {
+    const it = dynCoin(c, ex), vol = num(c.vol) || 0;
+    const cur = map.get(c.m);
+    if (!cur) { map.set(c.m, { it, vol, exs: [ex] }); return; }
+    cur.exs.push(ex);
+    if (vol > cur.vol) { cur.it = it; cur.vol = vol; }
+  };
+  for (const c of up) put(c, 'upbit');
+  for (const c of bt) put(c, 'bithumb');
+  const all = [];
+  for (const x of map.values()) {
+    x.it.vn = x.exs.length > 1 ? '업비트·빗썸' : coinVenueName(x.exs[0]);
+    all.push(x.it);
+  }
+  coinAll.rows.all = all.sort(byVol);
+  coinAll.list = Object.values(coinAll.reg);
+}
+function coinRows() {
+  const f = coinAll.ex === 'upbit' || coinAll.ex === 'bithumb' ? coinAll.ex : 'all';
+  return coinAll.rows[f] || [];
+}
+function coinCount(ex) {
+  if (ex === 'all') return coinAll.rows.all.length;
+  return coinAll.rows[ex] ? coinAll.rows[ex].length : 0;
+}
+function setCoinEx(ex) {
+  if (!COIN_EXS.includes(ex)) return;
+  coinAll.ex = ex;
+  LS.set(KEY.coinex, ex);
+  rebuildCoinRows();
+  renderList();
+}
+function applyCoinList(ex, j) {
+  const arr = (j && j.ok && Array.isArray(j.items)) ? j.items : [];
+  if (!arr.length) return 0;
+  for (const c of arr) {
+    if (coinAll.man[c.m]) continue;      // 수동 6종은 loadCoins·WS 값을 그대로 둔다
+    const id = coinIdOf(c.m, ex);
+    state.quotes[id] = {
+      p: num(c.p), c: num(c.c), pc: num(c.pc), prev: num(c.prev),
+      open: num(c.op), high: num(c.hi), low: num(c.lo),
+      vol: num(c.vq), ts: num(c.t) || Date.now(),
+      w52h: num(c.h52), w52l: num(c.l52),
+      src: coinVenueName(ex), delayed: false, mst: '24H',
+    };
+  }
+  coinAll[ex] = { items: arr, at: Date.now(), ok: true };
+  rebuildCoinRows();
+  const sig = coinRows().map(it => it.id).join(',');
+  if (state.tab === 'coin' && sig !== coinAll.drawn) renderList();
+  return arr.length;
+}
+/* 워커가 막혔을 때 — 브라우저가 거래소 공식 API를 직접 100개 단위로 청크 호출 */
+async function coinDirectFetch(ex) {
+  const base = ex === 'bithumb' ? 'https://api.bithumb.com' : 'https://api.upbit.com';
+  const mk = await getJSON(base + '/v1/market/all?isDetails=false', 9000);
+  const list = (Array.isArray(mk) ? mk : []).filter(x => x && String(x.market || '').startsWith('KRW-'));
+  if (!list.length) throw new Error(ex + ' 목록 없음');
+  const nameOf = {};
+  for (const x of list) nameOf[x.market] = { ko: x.korean_name || '', en: x.english_name || '' };
+  const markets = list.map(x => x.market);
+  const chunks = [];
+  for (let i = 0; i < markets.length; i += 100) chunks.push(markets.slice(i, i + 100));
+  const out = [];
+  for (const ck of chunks) {
+    const j = await getJSON(base + '/v1/ticker?markets=' + ck.join(','), 9000);
+    for (const t of (Array.isArray(j) ? j : [])) {
+      const p = num(t.trade_price);
+      if (!(p > 0)) continue;
+      const nmx = nameOf[t.market] || {};
+      out.push({
+        m: String(t.market || '').replace('KRW-', ''), ko: nmx.ko, en: nmx.en,
+        p, c: num(t.signed_change_price), pc: num(t.signed_change_rate) * 100,
+        prev: num(t.prev_closing_price), op: num(t.opening_price), hi: num(t.high_price), lo: num(t.low_price),
+        vol: num(t.acc_trade_price_24h) || 0, vq: num(t.acc_trade_volume_24h) || 0,
+        h52: num(t.highest_52_week_price), l52: num(t.lowest_52_week_price),
+        t: num(t.trade_timestamp) || Date.now(),
+      });
+    }
+  }
+  if (!out.length) throw new Error(ex + ' 시세 없음');
+  out.sort((a, b) => (b.vol || 0) - (a.vol || 0));
+  return { ok: true, ex, items: out };
+}
+async function loadCoinAll() {
+  let ok = 0, lastErr = null;
+  for (const ex of ['upbit', 'bithumb']) {
+    let j = null;
+    try { j = await getJSON(CF_PROXY + '/coin/tickers?ex=' + ex, 12000); } catch (e) { lastErr = e; }
+    if (!j || !j.ok) {
+      try { j = await coinDirectFetch(ex); } catch (e) { lastErr = e; }
+    }
+    const n = applyCoinList(ex, j);
+    if (n) ok += n;
+  }
+  if (!ok) throw (lastErr || new Error('코인 전체 목록 실패'));
+  state.lastOk = new Date();
+  paint();
+  saveCache();
+}
+
 /* ── 소스 4. 금·은 현물 폴백 (CNBC 현물 XAU=·XAG= 이전에 먼저 그릴 때만) ──
    금·은 가격·등락률·전일가·차트는 모두 CNBC 현물(XAU=·XAG=)을 쓴다.
    CNBC 현물 시세를 아직 못 받았을 때만 gold-api의 현재가로 빈칸을 채운다(등락은 계산하지 않는다). */
@@ -1228,11 +1473,20 @@ function deriveFx() {
 
 /* ── 마지막 시세 캐시 (즉시 그리기) ───────────────────── */
 let __cacheAt = 0;
+function cacheQuotes() {
+  /* 동적 코인(업비트·빗썸 전체)은 800여 종이라 캐시에 담지 않는다 — 다시 1초면 받는다 */
+  const out = {};
+  for (const id in state.quotes) {
+    if (id.startsWith('cu:') || id.startsWith('cb:')) continue;
+    out[id] = state.quotes[id];
+  }
+  return out;
+}
 function saveCache() {
   const now = Date.now();
   if (now - __cacheAt < 8000) return;
   __cacheAt = now;
-  try { LS.set(KEY.cache, { t: now, quotes: state.quotes, usd: state.usd, sparks: state.sparks, sparkAt: state.sparkAt }); } catch (_) {}
+  try { LS.set(KEY.cache, { t: now, quotes: cacheQuotes(), usd: state.usd, sparks: state.sparks, sparkAt: state.sparkAt }); } catch (_) {}
 }
 function loadCache() {
   const c = LS.get(KEY.cache, null);
@@ -1248,8 +1502,10 @@ function loadCache() {
 /* ── 스케줄러 ─────────────────────────────────────────── */
 const SRC = {
   cnbc:    { last:0, min:0,     lock:false, fails:0, next:0 },
+  inv:     { last:0, min:5000,  lock:false, fails:0, next:0 },
   kis:     { last:0, min:0,     lock:false, fails:0, next:0 },
   coin:    { last:0, min:0,     lock:false, fails:0, next:0 },
+  coinall: { last:0, min:15000, lock:false, fails:0, next:0 },
   metals:  { last:0, min:25000, lock:false, fails:0, next:0 },
   nstk:    { last:0, min:10000, lock:false, fails:0, next:0 },
   nidx:    { last:0, min:20000, lock:false, fails:0, next:0 },
@@ -1296,8 +1552,10 @@ async function tick(force) {
 
   // 자동 모드에선 CNBC는 2초 빠른 폴링이 담당 (수동 모드·강제 새로고침은 여기서)
   if (force || !fastOn) run('cnbc', () => loadCnbc(), force);
+  run('inv', () => loadInvestingFutures(), force);
   run('kis', () => loadKisAll(), force);
   run('coin', () => loadCoins(), force);
+  run('coinall', () => loadCoinAll(), force);
   run('metals', () => loadMetals(), force);
 
   if (!krDetail) {
@@ -1363,16 +1621,19 @@ function fastTick() {
 
 /* ── 렌더: 탭 ─────────────────────────────────────────── */
 function allItems() {
-  return ITEMS.concat(Object.values(state.custom));
+  if (!coinAll.list.length) return ITEMS.concat(Object.values(state.custom));
+  return ITEMS.concat(coinAll.list, Object.values(state.custom));
 }
 function itemById(id) {
-  return ITEMS.find(i => i.id === id) || state.custom[id] || null;
+  return ITEMS.find(i => i.id === id) || state.custom[id] || coinAll.reg[id] || null;
 }
 function watched() {
   return state.watch.map(id => itemById(id)).filter(Boolean);
 }
 function visibleItems() {
   if (state.tab === 'watch') return orderedFor('watch', watched());
+  /* 암호화폐 탭 = 업비트·빗썸 원화마켓 전체(거래대금 순). 아직 못 받았으면 수동 6종만 */
+  if (state.tab === 'coin' && coinRows().length) return orderedFor('coin', coinRows());
   const out = [];
   for (const it of allItems()) {
     if (it.cat === state.tab) { out.push(it); continue; }
@@ -1476,6 +1737,7 @@ function renderList() {
   const host = $('#list');
   for (const k of Object.keys(rowsById)) delete rowsById[k];
   const items = visibleItems();
+  if (state.tab === 'coin') coinAll.drawn = items.map(it => it.id).join(',');
 
   if (!items.length) {
     host.innerHTML = `<div class="sempty">아직 관심종목이 없어요.<br><b>검색</b>에서 종목을 찾아 ⭐를 눌러 담아보세요.</div>`;
@@ -1495,6 +1757,10 @@ function renderList() {
     }
     const rest = items.filter(it => !['idx','eng','agr','rat'].includes(it.grp || 'idx'));
     if (rest.length) groups.push({ title:'📈 선물', items: rest });
+  } else if (state.tab === 'coin') {
+    const cat = catOf('coin') || { icon:'🪙', label:'암호화폐' };
+    const exName = coinAll.ex === 'all' ? AI_TXT('전체') : (coinAll.ex === 'bithumb' ? '빗썸' : '업비트');
+    groups.push({ title:`${cat.icon} ${cat.label} · ${exName} · ${AI_TXT('거래대금 순')}`, items });
   } else {
     const cat = catOf(state.tab) || { icon:'📊', label:'시장' };
     groups.push({ title:`${cat.icon} ${cat.label}`, items });
@@ -1504,6 +1770,8 @@ function renderList() {
   let html = '';
   /* v4.5.0 · 시장 화면에서 바로 상단 탭 순서까지 바꾼다 */
   if (reorder) html += catBarHtml();
+  /* v4.5.5 · 업비트·빗썸 원화마켓 전체 필터 */
+  if (state.tab === 'coin') html += coinBarHtml();
   for (const g of groups) {
     html += `<div class="sec"><span>${g.title}</span><em>${g.items.length}</em></div>`;
     html += g.items.map(it => rowHtml(it, reorder)).join('');
@@ -1512,6 +1780,13 @@ function renderList() {
   host.innerHTML = html;
 
   /* 순서 편집 바 — 칩을 고르고 ◀ ▶ 로 옮기면 상단 탭·스와이프 순서가 같이 바뀐다 */
+  const cbar = $('#coinBar', host);
+  if (cbar) cbar.addEventListener('click', (e) => {
+    const b = e.target && e.target.closest ? e.target.closest('[data-ex]') : null;
+    if (!b) return;
+    e.preventDefault();
+    setCoinEx(b.dataset.ex);
+  });
   const cb = $('#catBar', host);
   if (cb) cb.addEventListener('click', (e) => {
     const t = e.target && e.target.closest ? e.target.closest('[data-csel],[data-cstep],[data-creset]') : null;
@@ -1586,6 +1861,13 @@ function catBarHtml() {
   </div>`;
 }
 
+function coinBarHtml() {
+  const n = { all: coinCount('all'), upbit: coinCount('upbit'), bithumb: coinCount('bithumb') };
+  const label = { all: AI_TXT('전체'), upbit: '업비트', bithumb: '빗썸' };
+  return `<div class="coinbar" id="coinBar">${COIN_EXS.map(ex =>
+    `<button type="button" class="cchip${coinAll.ex === ex ? ' on' : ''}" data-ex="${ex}">${label[ex]}${n[ex] ? `<em>${n[ex]}</em>` : ''}</button>`).join('')}</div>`;
+}
+
 function rowHtml(it, reorder) {
   const q = state.quotes[it.id];
   const ch = changePair(it, q);
@@ -1596,12 +1878,16 @@ function rowHtml(it, reorder) {
   const cm = cmOf(it);
   const cmHtml = (it.cat === 'fut' || badge === 'FUT')
     ? `<span class="r-cm" title="${cm ? cm.title : ''}">${cm ? cm.label : ''}</span>` : '';
+  /* 암호화폐 '전체' 탭에서는 어느 거래소 시세인지 표시(업비트·빗썸은 두 곳 모두) */
+  const vnHtml = (it.cat === 'coin' && coinAll.ex === 'all' && it.vn)
+    ? `<span class="r-vn">${it.vn}</span>` : '';
   const inner = `
     <div class="r-main">
       <div class="r-name"><span>${nm(it)}</span></div>
       <div class="r-meta">
         <span class="badge ${badgeCls}">${badge}</span>
         <span class="r-tk">${it.tk}</span>
+        ${vnHtml}
         ${cmHtml}
         <span class="r-state ${marketState(it).cls}">${marketState(it).label}</span>
       </div>
@@ -2412,8 +2698,10 @@ function mkCandles(arr) {
 }
 
 const UP_MIN = { '1m':1, '3m':3, '5m':5, '15m':15, '30m':30, '60m':60, '240m':240 };
+/* 동적 코인(업비트·빗썸 전체)도 같은 함수를 쓴다 — 심볼은 it.key(KRW 마켓 코드) */
+function coinSym(it) { return (it && it.key) ? it.key : (COIN_KRW[it && it.id] || 'BTC'); }
 async function upbitCandles(it, range, sig) {
-  const sym = 'KRW-' + (COIN_KRW[it.id] || 'BTC');
+  const sym = 'KRW-' + coinSym(it);
   const grab = async (kind, count) => {
     const j = await getJSON(`https://api.upbit.com/v1/candles/${kind}?market=${sym}&count=${count}`, 9000);
     if (!Array.isArray(j) || j.length < 2) throw new Error('업비트 캔들 없음');
@@ -2439,7 +2727,7 @@ async function upbitCandles(it, range, sig) {
 
 const BT_UNIT = { '1m':['1m',1], '3m':['3m',1], '5m':['5m',1], '15m':['5m',3], '30m':['30m',1], '60m':['1h',1], '120m':['1h',2], '240m':['4h',1] };
 async function bithumbCandles(it, range, sig) {
-  const sym = COIN_KRW[it.id] || 'BTC';
+  const sym = coinSym(it);
   const grab = async (unit) => {
     const j = await getJSON(`https://api.bithumb.com/public/candlestick/${sym}_KRW/${unit}`, 9000);
     const arr = j && j.data;
@@ -2744,7 +3032,7 @@ async function naverLineChart(it, range) {
 async function bithumbLineChart(it, range) {
   const t = tfMeta(range);
   const unit = t.kind === 'min' ? '1h' : '24h';
-  const sym = COIN_KRW[it.id] || 'BTC';
+  const sym = coinSym(it);
   const j = await getJSON(`https://api.bithumb.com/public/candlestick/${sym}_KRW/${unit}`, 8000);
   const arr = j?.data;
   if (!Array.isArray(arr) || !arr.length) throw new Error('캔들 없음');
@@ -2845,11 +3133,13 @@ async function chartData(it, range, force) {
   if (it.src === 'cf_kis') {
     out = await tryStep((s) => kisCandles(it, range, s), '한투 KIS');
   } else if (it.src === 'coin') {
-    if (Date.now() >= upDeadUntil) {
+    const upFirst = it.ex !== 'bithumb';
+    if (upFirst && Date.now() >= upDeadUntil) {
       out = await tryStep((s) => upbitCandles(it, range, s), '업비트');
       if (!out && /429/.test(String((lastErr && lastErr.message) || ''))) markUpDead(60000);
     }
     if (!out) out = await tryStep((s) => bithumbCandles(it, range, s), '빗썸');
+    if (!out && !upFirst) out = await tryStep((s) => upbitCandles(it, range, s), '업비트');
     // 장기 봉(월·년)은 거래소 분봉 한도가 짧아 Yahoo 장기 데이터로 보충한다
     if (!out) out = await tryStep((s) => yahooCandles(it, range, s), 'Yahoo');
   } else if (it.src === 'nidx') {
@@ -2858,7 +3148,7 @@ async function chartData(it, range, force) {
   } else if (it.src === 'nstk') {
     out = await tryStep((s) => naverCandles(it, range, s), '네이버');
     if (!out) out = await tryStep((s) => yahooCandles(it, range, s), 'Yahoo');
-  } else if (it.src === 'cnbc' || it.src === 'gold') {
+  } else if (it.src === 'cnbc' || it.src === 'gold' || it.src === 'inv') {
     out = await tryStep((s) => cnbcCandles(it, range, null, s), 'CNBC');
     if (!out) out = await tryStep((s) => yahooCandles(it, range, s), 'Yahoo');
   } else if (it.src === 'cf_kis_os') {
@@ -3512,7 +3802,9 @@ function drawChart(t) {
     const c = cs[i];
     if (c) {
       const x = Math.round(xOf(iF)) + 0.5;
-      const y = Math.round(isNum(CH.hover.y) ? Math.min(CH.hover.y, g.padT + priceH) : yOf(c.c)) + 0.5;
+      /* 가로선은 봉 종가가 아니라 손가락이 닿은 Y좌표(가격 영역으로 클램프)를 따라간다 */
+      const yTouch = isNum(CH.hover.y) ? CH.hover.y : yOf(c.c);
+      const y = Math.round(Math.max(g.padT, Math.min(g.padT + priceH, yTouch))) + 0.5;
       ctx.save();
       ctx.strokeStyle = withAlpha(C.tx2, 0.55); ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
       ctx.beginPath(); ctx.moveTo(x, g.padT); ctx.lineTo(x, g.padT + g.plotH); ctx.stroke();
@@ -3738,23 +4030,25 @@ function chartIdxAt(clientX, clientY) {
   return chartIdxFromX(p.x);
 }
 /* ── 업비트식 크로스헤어(v4.3.0): 탭하면 그 봉에 고정, 다른 봉을 탭하면 부드럽게 이동,
-      같은 봉을 다시 탭하거나 초기화를 누르면 해제. 드래그하면 봉을 따라 실시간 이동 ── */
+      같은 봉을 다시 탭하거나 초기화를 누르면 해제. 드래그하면 봉을 따라 실시간 이동 ──
+   v4.5.5 · 세로선은 봉에 스냅하지만, 가로선·Y축 가격 배지는 ‘실제로 누른 Y좌표’의 가격을 따라간다. */
 let crossTimer = 0;
-function toggleCrosshair(idx, animate) {
+function toggleCrosshair(idx, animate, y) {
   if (CH.pinned && CH.pinIdx === idx) {
     CH.hover = null; CH.pinned = false; CH.pinIdx = null;
     updateChartLegend(); scheduleDraw();
     return;
   }
   CH.pinned = true; CH.pinIdx = idx;
-  moveCrosshair(idx, !!(animate && CH.hover && isNum(CH.hover.idx)));
+  moveCrosshair(idx, !!(animate && CH.hover && isNum(CH.hover.idx)), y);
 }
 /* 다른 봉을 탭하면 150ms 동안 부드럽게 옮겨간다(setTimeout 기반 — rAF 스로틀과 무관) */
-function moveCrosshair(idx, animate) {
+function moveCrosshair(idx, animate, y) {
+  const yv = isNum(y) ? y : null;
   const from = (CH.hover && isNum(CH.hover.idx)) ? CH.hover.idx : idx;
   clearTimeout(crossTimer);
   if (!animate || Math.abs(from - idx) < 0.4) {
-    CH.hover = { idx, y: null }; CH.pinIdx = idx;
+    CH.hover = { idx, y: yv }; CH.pinIdx = idx;
     updateChartLegend(); scheduleDraw();
     return;
   }
@@ -3763,11 +4057,11 @@ function moveCrosshair(idx, animate) {
   const step = () => {
     const k = Math.min(1, Math.max(0, (Date.now() - t0) / dur));
     const e = 1 - Math.pow(1 - k, 3);
-    CH.hover = { idx: from + (idx - from) * e, y: null };
+    CH.hover = { idx: from + (idx - from) * e, y: yv };
     updateChartLegend(); scheduleDraw();
     if (k < 1) crossTimer = setTimeout(step, 16);
     else {
-      CH.hover = { idx, y: null };
+      CH.hover = { idx, y: yv };
       updateChartLegend(); scheduleDraw();
     }
   };
@@ -3886,7 +4180,15 @@ function bindChartEvents() {
       } else if (d.mode === 'cross') {
         if (Math.abs(pt.x - d.x0) > 3 || Math.abs(pt.y - d.y0) > 3) d.moved = true;
         const idx = chartIdxFromX(pt.x);
-        if (idx != null && CH.hover && idx !== Math.round(CH.hover.idx)) { CH.hover = { idx, y: null }; CH.pinned = true; CH.pinIdx = idx; updateChartLegend(); scheduleDraw(); }
+        if (idx != null) {
+          const sameIdx = CH.hover && isNum(CH.hover.idx) && idx === Math.round(CH.hover.idx);
+          const sameY = CH.hover && isNum(CH.hover.y) && Math.abs(CH.hover.y - pt.y) < 0.5;
+          if (!sameIdx || !sameY) {
+            CH.hover = { idx, y: pt.y };
+            CH.pinned = true; CH.pinIdx = idx;
+            updateChartLegend(); scheduleDraw();
+          }
+        }
       }
       return;
     }
@@ -3922,8 +4224,9 @@ function bindChartEvents() {
     const d = CH.drag;
     if (d && d.id === e.pointerId) {
       if (!cancelled && !d.moved && (d.mode === 'pan' || d.mode === 'cross')) {
-        const idx = chartIdxAt(e.clientX, e.clientY);
-        if (idx != null) toggleCrosshair(idx, true);
+        const pt = chartPoint(e.clientX, e.clientY);
+        const idx = chartIdxFromX(pt.x);
+        if (idx != null) toggleCrosshair(idx, true, pt.y);
       }
       CH.drag = null;
     }
@@ -4299,12 +4602,12 @@ async function copyText(text) {
 }
 
 let toastTimer = null;
-function toast(msg) {
+function toast(msg, ms) {
   const el = $('#toast');
   el.textContent = msg;
   el.classList.add('on');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('on'), 2100);
+  toastTimer = setTimeout(() => el.classList.remove('on'), ms || 2100);
 }
 function openModal(text) {
   $('#modalText').value = text;
@@ -5543,13 +5846,87 @@ function bind() {
    ─ 참고용 데이터 분석이며 투자 권유가 아니다. */
 const AI = { busy:false, res:null, itemId:null, at:0 };
 const AIF = new Map();   // 국내 종목 네이버 통합 지표 캐시(10분) — 같은 종목을 다시 열면 즉시 계산
+const AIP = new Map();   // 동일업종 대표 종목 PER·PBR 캐시(30분)
 const AI_TXT = (s) => (window.ML ? ML.t(s) : s);
 
 const aiLast = (arr) => { for (let i = (arr ? arr.length : 0) - 1; i >= 0; i--) if (isNum(arr[i])) return arr[i]; return NaN; };
 function aiAvg(arr) { const v = (arr || []).filter(isNum); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : NaN; }
 const aiClamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
-/* 국내 종목 밸류에이션 — 네이버 통합 페이지가 내려주는 PER·PBR·배당·52주 (r.jina.ai 경유 1회) */
+/* 국내 종목 밸류에이션 — 네이버 통합 페이지가 내려주는 PER·PBR·배당·52주·시총·수급·컨센서스 (r.jina.ai 경유 1회)
+   + 동일업종 대표 2~3곳의 PER·PBR을 워커(/proxy)로 병렬 조회해 업종 평균 대비 저평가/고평가를 낸다 */
+/* 네이버 금액 문자열('3조 5,438억', '826,334') → 원 단위 숫자 */
+function korMoney(s) {
+  const t = String(s == null ? '' : s).replace(/\s+/g, '');
+  if (!t || /N\/A/i.test(t)) return NaN;
+  let v = 0, hit = false;
+  const grab = (re, mul) => { const m = re.exec(t); if (m) { const n = parseFloat(m[1].replace(/,/g, '')); if (isFinite(n)) { v += n * mul; hit = true; } } };
+  grab(/([\d,.]+)조/, 1e12);
+  grab(/([\d,.]+)억/, 1e8);
+  grab(/([\d,.]+)만/, 1e4);
+  if (!hit) { const n = parseFloat(t.replace(/,/g, '')); if (isFinite(n)) return n; }
+  return hit ? v : NaN;
+}
+const aiMean = (arr) => { const v = (arr || []).filter(x => isNum(x) && x > 0); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : NaN; };
+/* 네이버 integration 응답 → 지표 객체 */
+function aiParseIntegration(j) {
+  const map = {};
+  for (const t of (j.totalInfos || [])) map[t.code] = t.value;
+  const d = {
+    per: num(map.per), pbr: num(map.pbr), divy: num(map.dividendYieldRatio),
+    w52h: num(map.highPriceOf52Weeks), w52l: num(map.lowPriceOf52Weeks),
+    cnsPer: num(map.cnsPer), cnsEps: num(map.cnsEps), eps: num(map.eps), bps: num(map.bps), div: num(map.dividend),
+    mcap: korMoney(map.marketValue), fRate: num(map.foreignRate),
+    target: NaN, recomm: NaN, cAt: '',
+    peers: [], deal: [], avgPer: NaN, avgPbr: NaN, perVs: NaN, pbrVs: NaN, peerN: 0,
+  };
+  const ci = j.consensusInfo;
+  if (ci) { d.target = num(ci.priceTargetMean); d.recomm = num(ci.recommMean); d.cAt = ci.createDate || ''; }
+  const dt = Array.isArray(j.dealTrendInfos) ? j.dealTrendInfos : [];
+  d.deal = dt.slice(0, 5).map(x => ({
+    d: String(x.bizdate || '').slice(0, 8),
+    f: num(x.foreignerPureBuyQuant), o: num(x.organPureBuyQuant), r: num(x.foreignerHoldRatio),
+  })).filter(x => isNum(x.f) || isNum(x.o));
+  return d;
+}
+/* 연속 순매수/순매도 일수와 합계 — deal 은 최신일이 앞 */
+function aiDealStreak(deal, key) {
+  const v = (deal || []).map(x => x[key]).filter(isNum);
+  if (!v.length || v[0] === 0) return null;
+  const neg = v[0] < 0;
+  let n = 0, sum = 0;
+  for (const x of v) { if (x === 0 || (x < 0) !== neg) break; n++; sum += x; }
+  return { n, sum, dir: neg ? 'sell' : 'buy' };
+}
+/* 동일업종 대표 2~3곳의 PER·PBR — 워커 /proxy 병렬 조회(같은 응답의 industryCompareInfo 종목코드 사용) */
+async function aiPeers(j) {
+  const arr = (Array.isArray(j.industryCompareInfo) ? j.industryCompareInfo : []).slice(0, 3);
+  const jobs = arr.map(async (x) => {
+    const code = String(x.itemCode || '');
+    if (!code) return null;
+    const hit = AIP.get(code);
+    if (hit && Date.now() - hit.at < 30 * 60000) return Object.assign({ code, name: x.stockName || code }, hit.data);
+    try {
+      const r = await cfGetJSON('https://m.stock.naver.com/api/stock/' + code + '/integration', 9000);
+      const mp = {};
+      for (const t of (r && r.totalInfos) || []) mp[t.code] = t.value;
+      const data = { per: num(mp.per), pbr: num(mp.pbr) };
+      AIP.set(code, { at: Date.now(), data });
+      return Object.assign({ code, name: x.stockName || code }, data);
+    } catch (_) { return null; }
+  });
+  return (await Promise.all(jobs)).filter(Boolean);
+}
+/* 업종 평균 대비 저평가/고평가 % */
+function aiPeerStats(d) {
+  const peers = (d.peers || []).filter(p => p && (isNum(p.per) || isNum(p.pbr)));
+  d.peerN = peers.length;
+  d.avgPer = aiMean(peers.filter(p => isNum(p.per) && p.per > 0).map(p => p.per));
+  d.avgPbr = aiMean(peers.filter(p => isNum(p.pbr) && p.pbr > 0).map(p => p.pbr));
+  d.perVs = (isNum(d.per) && d.per > 0 && isNum(d.avgPer) && d.avgPer > 0) ? (d.per / d.avgPer - 1) * 100 : NaN;
+  d.pbrVs = (isNum(d.pbr) && d.pbr > 0 && isNum(d.avgPbr) && d.avgPbr > 0) ? (d.pbr / d.avgPbr - 1) * 100 : NaN;
+  return d;
+}
 async function aiFundamentals(it) {
   const q = state.quotes[it.id] || {};
   const out = { per: q.per, pbr: NaN, divy: q.divy, w52h: q.w52h, w52l: q.w52l, src: q.src || '' };
@@ -5559,13 +5936,9 @@ async function aiFundamentals(it) {
   try {
     const txt = await jinaFetch(`https://m.stock.naver.com/api/stock/${it.key}/integration`, 12000);
     const j = parseJsonText(txt, '{"stockEndType"');
-    const map = {};
-    for (const t of (j.totalInfos || [])) map[t.code] = t.value;
-    const data = {
-      per: num(map.per), pbr: num(map.pbr), divy: num(map.dividendYieldRatio),
-      w52h: num(map.highPriceOf52Weeks), w52l: num(map.lowPriceOf52Weeks),
-      cnsPer: num(map.cnsPer), div: num(map.dividend), eps: num(map.eps),
-    };
+    const data = aiParseIntegration(j);
+    try { data.peers = await withTimeout(aiPeers(j), 6000, '업종 비교'); } catch (_) { data.peers = []; }
+    aiPeerStats(data);
     AIF.set(it.key, { at: Date.now(), data });
     return Object.assign(out, data);
   } catch (_) { return out; }
@@ -5600,6 +5973,70 @@ function aiDivScore(v) {
   if (v < 4) return 84;
   return 96;
 }
+/* 동일업종 평균 PER 대비 — 마이너스(저평가)일수록 높은 점수 */
+function aiPeerScore(vs) {
+  if (!isNum(vs)) return null;
+  if (vs <= -40) return 100;
+  if (vs <= -20) return 88;
+  if (vs <= -10) return 78;
+  if (vs <= 10) return 62;
+  if (vs <= 25) return 44;
+  if (vs <= 50) return 28;
+  return 14;
+}
+/* 증권사 평균 목표주가 상승여력 */
+function aiUpsideScore(u) {
+  if (!isNum(u)) return null;
+  if (u >= 40) return 100;
+  if (u >= 25) return 90;
+  if (u >= 15) return 78;
+  if (u >= 5) return 64;
+  if (u >= -5) return 48;
+  if (u >= -15) return 32;
+  return 18;
+}
+/* 목표주가·수급·업종비교를 한 카드에 묶어 보여준다(있는 지표만) */
+function aiFundBlock(it, f) {
+  const T = AI_TXT;
+  const q = state.quotes[it.id] || {};
+  const p = num(q.p);
+  const rows = [];
+  const money = (v) => fmt(v, v >= 1000 ? 0 : v >= 100 ? 1 : 2) + T('원');
+  if (f && f.peerN) {
+    const bits = [];
+    if (isNum(f.perVs)) bits.push(`${T('업종 평균 PER')} ${fmt(f.avgPer, f.avgPer < 10 ? 2 : 1)}${T('배')} ${T('대비')} <b>${Math.abs(f.perVs).toFixed(0)}% ${f.perVs < 0 ? T('저평가') : T('고평가')}</b>`);
+    if (isNum(f.pbrVs)) bits.push(`PBR ${Math.abs(f.pbrVs).toFixed(0)}% ${f.pbrVs < 0 ? T('저평가') : T('고평가')}`);
+    if (bits.length) rows.push({ k: T('동일업종'), v: bits.join(' · '), s: (f.peers || []).map(x => x.name).join(' · ') });
+  }
+  if (isNum(f && f.target) && f.target > 0) {
+    const up = isNum(p) && p > 0 ? (f.target / p - 1) * 100 : NaN;
+    const bits = [`${T('평균')} ${money(f.target)}`];
+    if (isNum(up)) bits.push(`<b class="${dirOf(up)}">${pctText(up)}</b> ${T('괴리')}`);
+    if (isNum(f.recomm)) bits.push(`${T('투자의견')} ${f.recomm.toFixed(2)}/5`);
+    rows.push({ k: T('목표주가'), v: bits.join(' · '), s: f.cAt ? `${f.cAt} ${T('기준')}` : '' });
+  }
+  if (f && f.deal && f.deal.length) {
+    const fs = aiDealStreak(f.deal, 'f'), os = aiDealStreak(f.deal, 'o');
+    const bits = [];
+    const say = (lab, x) => {
+      if (!x) return;
+      bits.push(`${lab} <b class="${x.dir === 'buy' ? 'up' : 'down'}">${x.n}${T('일 연속')} ${x.dir === 'buy' ? T('순매수') : T('순매도')}</b> ${x.sum > 0 ? '+' : ''}${fmt(x.sum, 0)}${T('주')}`);
+    };
+    say(T('외국인'), fs); say(T('기관'), os);
+    if (bits.length) rows.push({ k: T('수급'), v: bits.join(' · '), s: '' });
+  }
+  const basics = [];
+  if (isNum(f && f.cnsPer) && f.cnsPer > 0) basics.push(`${T('추정PER')} ${fmt(f.cnsPer, f.cnsPer < 10 ? 2 : 1)}${T('배')}`);
+  if (isNum(f && f.mcap) && f.mcap > 0) {
+    const jo = f.mcap / 1e12;
+    basics.push(`${T('시총')} ${jo >= 1 ? fmt(jo, jo >= 100 ? 0 : jo >= 10 ? 1 : 2) + T('조') : fmt(f.mcap / 1e8, 0) + T('억')}`);
+  }
+  if (isNum(f && f.fRate)) basics.push(`${T('외인소진율')} ${f.fRate.toFixed(2)}%`);
+  if (basics.length) rows.push({ k: T('기본'), v: basics.join(' · '), s: '' });
+  if (!rows.length) return '';
+  return `<div class="ai-facts">${rows.map(r =>
+    `<div class="ai-fact"><span>${r.k}</span><div>${r.v}${r.s ? `<em>${r.s}</em>` : ''}</div></div>`).join('')}</div>`;
+}
 function aiValuation(it, f) {
   const q = state.quotes[it.id] || {};
   const p = q.p;
@@ -5618,6 +6055,19 @@ function aiValuation(it, f) {
   if (pbrS != null) { scores.push(pbrS); parts.push({ k: 'PBR', v: fmt(f.pbr, 2), u: '배', s: pbrS }); }
   const divS = aiDivScore(f.divy);
   if (divS != null) { scores.push(divS); parts.push({ k: AI_TXT('배당'), v: fmt(f.divy, 2) + '%', u: '', s: divS }); }
+  /* v4.5.5 · 동일업종 대비 저평가/고평가 — 점수에도 반영 */
+  const peerS = aiPeerScore(f.perVs);
+  if (peerS != null) {
+    scores.push(peerS);
+    parts.push({ k: AI_TXT('업종PER'), v: (f.perVs > 0 ? '+' : '-' ) + Math.abs(f.perVs).toFixed(0) + '%', u: '', s: peerS });
+  }
+  /* v4.5.5 · 증권사 평균 목표주가 상승여력 — 점수에도 반영 */
+  const upside = (isNum(f.target) && f.target > 0 && isNum(p) && p > 0) ? (f.target / p - 1) * 100 : NaN;
+  const upS = aiUpsideScore(upside);
+  if (upS != null) {
+    scores.push(upS);
+    parts.push({ k: AI_TXT('목표가'), v: pctText(upside), u: '', s: upS });
+  }
   /* 52주·PER 같은 지표가 아예 없는 종목(교차환율 등)은 당일 고저 범위로만 판단한다 */
   let posDay = NaN;
   if (!scores.length && isNum(p) && isNum(q.high) && isNum(q.low) && q.high > q.low) {
@@ -5629,11 +6079,15 @@ function aiValuation(it, f) {
   const score = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 50;
   const chips = parts.map(pt =>
     `<span class="mt"><b>${pt.k}</b> ${pt.v}${pt.u ? `<em>${pt.u}</em>` : ''}<i>${pt.s}</i></span>`).join('');
-  const tip = chips
+  const facts = aiFundBlock(it, f);
+  const tip = (chips
     ? `<div class="ai-chips">${chips}</div><p class="ai-tip">${AI_TXT('있는 지표만으로 계산했어요')}</p>`
-    : `<p class="ai-tip">${AI_TXT('가용 지표 없음')}</p>`;
+    : `<p class="ai-tip">${AI_TXT('가용 지표 없음')}</p>`) + facts;
   return { score, parts, pos52, posDay, per: f.per, pbr: f.pbr, divy: f.divy, tip,
-    w52h: f.w52h, w52l: f.w52l, high: q.high, low: q.low };
+    w52h: f.w52h, w52l: f.w52l, high: q.high, low: q.low,
+    peers: f.peers || [], avgPer: f.avgPer, avgPbr: f.avgPbr, perVs: f.perVs, pbrVs: f.pbrVs, peerN: f.peerN,
+    target: f.target, upside, recomm: f.recomm, cAt: f.cAt, cnsPer: f.cnsPer, mcap: f.mcap, fRate: f.fRate,
+    deal: f.deal || [], fStreak: aiDealStreak(f.deal || [], 'f'), oStreak: aiDealStreak(f.deal || [], 'o') };
 }
 
 /* ── 2) 차트 추세 (일봉) ── */
@@ -5895,6 +6349,21 @@ function aiOpCtx(r) {
   c.nN = n.n | 0; c.nPos = n.pos | 0; c.nNeg = n.neg | 0; c.nWord = n.word || '중립';
   c.tops = Array.isArray(n.tops) ? n.tops.filter(Boolean) : (n.top ? [n.top] : []);
   c.scores = { val: v.score | 0, trend: t.score | 0, heat: h.score | 0, news: n.score | 0 };
+  /* v4.5.5 · 동일업종 비교 · 목표주가 · 수급 (국내 종목만 값이 있다) */
+  c.peerN = v.peerN | 0;
+  c.avgPer = isNum(v.avgPer) ? v.avgPer : NaN;
+  c.avgPbr = isNum(v.avgPbr) ? v.avgPbr : NaN;
+  c.perVs = isNum(v.perVs) ? v.perVs : NaN;
+  c.pbrVs = isNum(v.pbrVs) ? v.pbrVs : NaN;
+  c.peerNames = (v.peers || []).map(x => x.name).filter(Boolean).slice(0, 3).join(' · ');
+  c.target = isNum(v.target) ? v.target : NaN;
+  c.upside = isNum(v.upside) ? v.upside : NaN;
+  c.recomm = isNum(v.recomm) ? v.recomm : NaN;
+  c.cnsPer = isNum(v.cnsPer) ? v.cnsPer : NaN;
+  c.mcap = isNum(v.mcap) ? v.mcap : NaN;
+  c.fRate = isNum(v.fRate) ? v.fRate : NaN;
+  c.fs = v.fStreak || null;
+  c.os = v.oStreak || null;
   /* 구간·방향 코드 — 문장 템플릿이 언어별로 이 코드를 단어로 바꾼다 */
   c.band52 = c.pos52 == null ? '' : c.pos52 < 25 ? 'low' : c.pos52 < 50 ? 'midLow' : c.pos52 < 75 ? 'midHigh' : 'high';
   c.perBand = !isNum(c.per) ? '' : c.per <= 8 ? 'cheap' : c.per <= 18 ? 'fair' : c.per <= 25 ? 'moderate' : c.per <= 35 ? 'rich' : 'expensive';
@@ -5919,7 +6388,8 @@ function aiOpCtx(r) {
   if (isNum(c.bbUp) && isNum(p)) (c.bbUp > p ? c.above : c.below).push(lv('bbUp', c.bbUp, (c.bbUp / p - 1) * 100));
   c.below.sort((a, b) => b.val - a.val); c.above.sort((a, b) => a.val - b.val);
   c.toHi = isNum(c.w52h) && isNum(p) && p ? (c.w52h / p - 1) * 100 : NaN;
-  c.toLo = isNum(c.w52l) && isNum(p) && p ? (p / c.w52l - 1) * 100 : NaN;
+  /* 52주 저점까지의 하락 여지 — 저점이 현재가보다 낮으면 음수로(최대 -100%) */
+  c.toLo = isNum(c.w52l) && isNum(p) && p ? (c.w52l / p - 1) * 100 : NaN;
   return c;
 }
 
@@ -5935,7 +6405,7 @@ function aopKo(c) {
       high: '52주 최고가 부근의 고점권으로 신고가 기대와 차익 매물 부담이 함께 있는 자리',
     }[c.band52];
     s1.push(`현재가는 52주 최저 ${px(c.w52l)}~최고 ${px(c.w52h)} 범위의 ${AOP_B(c.pos52 + '%')} 지점으로, ${zone}입니다.`);
-    if (isNum(c.toHi) && isNum(c.toLo)) s1.push(`52주 고점까지는 ${AOP_B(aopSgn(c.toHi))}의 상승 여력이, 저점까지는 ${AOP_B('-' + c.toLo.toFixed(1) + '%')}의 하방 여지가 남아 있습니다.`);
+    if (isNum(c.toHi) && isNum(c.toLo)) s1.push(`52주 고점까지는 ${AOP_B(aopSgn(c.toHi))}의 상승 여력이, 저점까지는 ${AOP_B(pctText(c.toLo))}의 하방 여지가 남아 있습니다.`);
   }
   if (c.hasFund) {
     const bits = [];
@@ -5953,6 +6423,23 @@ function aopKo(c) {
     s1.push(`밸류에이션 점수 ${AOP_B(c.scores.val + '점')} 기준으로는 ${vv}입니다.`);
   } else if (c.pos52 != null) {
     s1.push('PER·PBR·배당 같은 재무 지표는 제공되지 않아 52주 가격 위치와 당일 등락만으로 평가했습니다.');
+  }
+  /* v4.5.5 · 동일업종 대비 · 목표주가 · 수급 */
+  if (c.peerN) {
+    const bits = [];
+    if (isNum(c.perVs)) bits.push(`PER은 업종 평균 ${AOP_B(fmt(c.avgPer, c.avgPer < 10 ? 2 : 1) + '배')} 대비 ${AOP_B(Math.abs(c.perVs).toFixed(0) + '%')} ${c.perVs < 0 ? '낮아 저평가' : '높아 고평가'}`);
+    if (isNum(c.pbrVs)) bits.push(`PBR도 ${AOP_B(Math.abs(c.pbrVs).toFixed(0) + '%')} ${c.pbrVs < 0 ? '낮은' : '높은'} 수준`);
+    if (bits.length) s1.push(`동일업종 대표 ${AOP_B(c.peerN + '곳')}(${c.peerNames})과 견주면 ${bits.join(', ')}입니다.`);
+  }
+  if (isNum(c.upside)) {
+    s1.push(`증권사 평균 목표주가는 ${AOP_B(px(c.target))}로 현재가 대비 ${AOP_B(pctText(c.upside))} ${c.upside >= 0 ? '상승 여력이' : '괴리가'} 있습니다` +
+      `${isNum(c.recomm) ? `(투자의견 ${AOP_B(c.recomm.toFixed(2) + '/5')})` : ''}.`);
+  }
+  if (c.fs || c.os) {
+    const bits = [];
+    if (c.fs) bits.push(`외국인 ${c.fs.n}일 연속 ${c.fs.dir === 'buy' ? '순매수' : '순매도'}(${AOP_B((c.fs.sum > 0 ? '+' : '') + fmt(c.fs.sum, 0) + '주')})`);
+    if (c.os) bits.push(`기관 ${c.os.n}일 연속 ${c.os.dir === 'buy' ? '순매수' : '순매도'}`);
+    s1.push(`수급은 ${bits.join(', ')} 흐름입니다.`);
   }
   if (c.pos52 == null && !c.hasFund) {
     if (c.posDay != null && isNum(c.lo) && isNum(c.hi)) {
@@ -6039,7 +6526,7 @@ function aopEn(c) {
       high: 'near the 52-week high, where breakout hope and profit-taking pressure sit side by side',
     }[c.band52];
     s1.push(`At ${AOP_B(c.pos52 + '%')} of its 52-week range (${px(c.w52l)}–${px(c.w52h)}), the price is ${zone}.`);
-    if (isNum(c.toHi) && isNum(c.toLo)) s1.push(`That leaves ${AOP_B(aopSgn(c.toHi))} to the high and ${AOP_B('-' + c.toLo.toFixed(1) + '%')} to the low.`);
+    if (isNum(c.toHi) && isNum(c.toLo)) s1.push(`That leaves ${AOP_B(aopSgn(c.toHi))} to the high and ${AOP_B(pctText(c.toLo))} to the low.`);
   }
   if (c.hasFund) {
     const bits = [];
@@ -6051,6 +6538,22 @@ function aopEn(c) {
     s1.push(`With a valuation score of ${AOP_B(c.scores.val)}, ${vv}.`);
   } else if (c.pos52 != null) {
     s1.push('No PER, PBR or dividend data is available, so the reading relies on the 52-week position and today’s move alone.');
+  }
+  if (c.peerN) {
+    const bits = [];
+    if (isNum(c.perVs)) bits.push(`its PER is ${AOP_B(Math.abs(c.perVs).toFixed(0) + '%')} ${c.perVs < 0 ? 'below' : 'above'} the peer average of ${AOP_B(fmt(c.avgPer, c.avgPer < 10 ? 2 : 1) + 'x')}`);
+    if (isNum(c.pbrVs)) bits.push(`PBR is ${AOP_B((c.pbrVs > 0 ? '+' : '') + c.pbrVs.toFixed(0) + '%')} versus peers`);
+    if (bits.length) s1.push(`Against ${AOP_B(c.peerN + ' industry peers')} (${c.peerNames}), ${bits.join(' and ')}.`);
+  }
+  if (isNum(c.upside)) {
+    s1.push(`The average analyst target is ${AOP_B(px(c.target))}, ${AOP_B(pctText(c.upside))} ${c.upside >= 0 ? 'above' : 'below'} the current price` +
+      `${isNum(c.recomm) ? ` (consensus ${AOP_B(c.recomm.toFixed(2) + '/5')})` : ''}.`);
+  }
+  if (c.fs || c.os) {
+    const bits = [];
+    if (c.fs) bits.push(`foreigners ${c.fs.n} sessions of net ${c.fs.dir === 'buy' ? 'buying' : 'selling'} (${AOP_B((c.fs.sum > 0 ? '+' : '') + fmt(c.fs.sum, 0))} shares)`);
+    if (c.os) bits.push(`institutions ${c.os.n} sessions of net ${c.os.dir === 'buy' ? 'buying' : 'selling'}`);
+    s1.push(`On flows: ${bits.join(', ')}.`);
   }
   if (c.pos52 == null && !c.hasFund) {
     if (c.posDay != null && isNum(c.lo) && isNum(c.hi)) {
@@ -6139,7 +6642,7 @@ function aopZh(c) {
       high: '接近52周高点，既有创新高的期待，也面临获利了结压力',
     }[c.band52];
     s1.push(`现价位于52周最低 ${px(c.w52l)}～最高 ${px(c.w52h)} 区间的 ${AOP_B(c.pos52 + '%')} 位置，${zone}。`);
-    if (isNum(c.toHi) && isNum(c.toLo)) s1.push(`距高点还有 ${AOP_B(aopSgn(c.toHi))}，距低点还有 ${AOP_B('-' + c.toLo.toFixed(1) + '%')} 的空间。`);
+    if (isNum(c.toHi) && isNum(c.toLo)) s1.push(`距高点还有 ${AOP_B(aopSgn(c.toHi))}，距低点还有 ${AOP_B(pctText(c.toLo))} 的空间。`);
   }
   if (c.hasFund) {
     const bits = [];
@@ -6151,6 +6654,21 @@ function aopZh(c) {
     s1.push(`以估值得分 ${AOP_B(c.scores.val + '分')} 来看，${vv}。`);
   } else if (c.pos52 != null) {
     s1.push('暂无PER、PBR、股息等财务数据，仅以52周价格位置和当日涨跌进行评估。');
+  }
+  if (c.peerN) {
+    const bits = [];
+    if (isNum(c.perVs)) bits.push(`PER较同业均值 ${AOP_B(fmt(c.avgPer, c.avgPer < 10 ? 2 : 1) + '倍')} ${c.perVs < 0 ? '低 ' : '高 '}${AOP_B(Math.abs(c.perVs).toFixed(0) + '%')}（${c.perVs < 0 ? '低估' : '高估'}）`);
+    if (isNum(c.pbrVs)) bits.push(`PBR为 ${AOP_B((c.pbrVs > 0 ? '+' : '') + c.pbrVs.toFixed(0) + '%')} 的水平`);
+    if (bits.length) s1.push(`与同业 ${AOP_B(c.peerN + '家')}（${c.peerNames}）相比，${bits.join('，')}。`);
+  }
+  if (isNum(c.upside)) {
+    s1.push(`券商平均目标价为 ${AOP_B(px(c.target))}，较现价 ${AOP_B(pctText(c.upside))}` + `${isNum(c.recomm) ? `（投资意见 ${AOP_B(c.recomm.toFixed(2) + '/5')}）` : ''}。`);
+  }
+  if (c.fs || c.os) {
+    const bits = [];
+    if (c.fs) bits.push(`外资连续 ${c.fs.n} 日净${c.fs.dir === 'buy' ? '买入' : '卖出'}（${AOP_B((c.fs.sum > 0 ? '+' : '') + fmt(c.fs.sum, 0) + '股')}）`);
+    if (c.os) bits.push(`机构连续 ${c.os.n} 日净${c.os.dir === 'buy' ? '买入' : '卖出'}`);
+    s1.push(`资金流向方面，${bits.join('，')}。`);
   }
   if (c.pos52 == null && !c.hasFund) {
     if (c.posDay != null && isNum(c.lo) && isNum(c.hi)) {
@@ -6237,7 +6755,7 @@ function aopJa(c) {
       high: '52週高値付近の高値圏で、新高値への期待と利益確定の重みが同居する位置',
     }[c.band52];
     s1.push(`現在値は52週安値 ${px(c.w52l)}〜高値 ${px(c.w52h)} レンジの ${AOP_B(c.pos52 + '%')} 水準にあり、${zone}です。`);
-    if (isNum(c.toHi) && isNum(c.toLo)) s1.push(`高値まで ${AOP_B(aopSgn(c.toHi))}、安値まで ${AOP_B('-' + c.toLo.toFixed(1) + '%')} の余地があります。`);
+    if (isNum(c.toHi) && isNum(c.toLo)) s1.push(`高値まで ${AOP_B(aopSgn(c.toHi))}、安値まで ${AOP_B(pctText(c.toLo))} の余地があります。`);
   }
   if (c.hasFund) {
     const bits = [];
@@ -6249,6 +6767,21 @@ function aopJa(c) {
     s1.push(`バリュエーション・スコア ${AOP_B(c.scores.val + '点')} では、魅力は${vv}と評価できます。`);
   } else if (c.pos52 != null) {
     s1.push('PER・PBR・配当のデータがないため、52週の位置と当日の値動きだけで評価しています。');
+  }
+  if (c.peerN) {
+    const bits = [];
+    if (isNum(c.perVs)) bits.push(`PERは同業平均 ${AOP_B(fmt(c.avgPer, c.avgPer < 10 ? 2 : 1) + '倍')} に対して ${AOP_B(Math.abs(c.perVs).toFixed(0) + '%')} ${c.perVs < 0 ? '低く割安' : '高く割高'}`);
+    if (isNum(c.pbrVs)) bits.push(`PBRも ${AOP_B((c.pbrVs > 0 ? '+' : '') + c.pbrVs.toFixed(0) + '%')} の水準`);
+    if (bits.length) s1.push(`同業の代表 ${AOP_B(c.peerN + '社')}（${c.peerNames}）と比べると、${bits.join('、')}です。`);
+  }
+  if (isNum(c.upside)) {
+    s1.push(`証券会社の平均目標株価は ${AOP_B(px(c.target))} で、現在値から ${AOP_B(pctText(c.upside))}` + `${isNum(c.recomm) ? `（投資判断 ${AOP_B(c.recomm.toFixed(2) + '/5')}）` : ''} の位置です。`);
+  }
+  if (c.fs || c.os) {
+    const bits = [];
+    if (c.fs) bits.push(`外国人は ${c.fs.n} 日連続${c.fs.dir === 'buy' ? '買い越し' : '売り越し'}（${AOP_B((c.fs.sum > 0 ? '+' : '') + fmt(c.fs.sum, 0) + '株')}）`);
+    if (c.os) bits.push(`機関は ${c.os.n} 日連続${c.os.dir === 'buy' ? '買い越し' : '売り越し'}`);
+    s1.push(`需給は${bits.join('、')}の流れです。`);
   }
   if (c.pos52 == null && !c.hasFund) {
     if (c.posDay != null && isNum(c.lo) && isNum(c.hi)) {
@@ -6505,7 +7038,7 @@ function capAiImage() {
   const opLines = [];
   (opTxt ? capWrap(mctx, opTxt, inner - 24) : []).forEach((ln) => opLines.push(ln));
   const opLH = 15.5, opBoxH = opLines.length * opLH + 20;
-  const rowH = 56, H = 22 + 32 + 18 + 20 + 100 + AI_ITEMS.length * rowH + 6 + 20 + 10 + opBoxH + 16 + 22 + 8 + 14;
+  const rowH = 56, H = 22 + 32 + 18 + 42 + 100 + AI_ITEMS.length * rowH + 6 + 20 + 10 + opBoxH + 16 + 22 + 8 + 14;
   const cv = document.createElement('canvas');
   cv.width = Math.round(W * S); cv.height = Math.round(H * S);
   const ctx = cv.getContext('2d');
@@ -6522,14 +7055,27 @@ function capAiImage() {
   capDivider(ctx, th, pad, W - pad, y - 8);
   y += 18;
 
-  /* 제목 · 종목명 */
+  /* 제목 · 종목명 — v4.5.5: 종목명을 크게(23px) 올리고 그 아래 줄에 종목코드·시장 배지 */
   capF(ctx, 16, 800); ctx.fillStyle = th.tx;
-  ctx.fillText(T('AI 종합 분석'), pad, y + 4);
-  const cf = capFit(ctx, nm(it), inner - 150, 13, 700, 9);
-  capF(ctx, cf.size, 700); ctx.fillStyle = th.tx2; ctx.textAlign = 'right';
-  ctx.fillText(cf.text, W - pad, y + 4);
+  ctx.fillText(T('AI 종합 분석'), pad, y + 7);
+  const cf = capFit(ctx, nm(it), inner - 128, 23, 800, 12);
+  capF(ctx, cf.size, 800); ctx.fillStyle = th.tx; ctx.textAlign = 'right';
+  ctx.fillText(cf.text, W - pad, y + 12);
   ctx.textAlign = 'left';
-  y += 20;
+  {
+    const codeTxt = [it.tk || it.id, it.badge || ''].filter(Boolean).join(' · ');
+    capF(ctx, 11, 800);
+    const cw = ctx.measureText(codeTxt).width + 16;
+    const chTop = y + 19;
+    roundRect(ctx, W - pad - cw, chTop, cw, 18, 9);
+    ctx.fillStyle = th.light ? 'rgba(79,124,255,.10)' : 'rgba(88,120,255,.17)';
+    ctx.fill();
+    ctx.strokeStyle = th.light ? 'rgba(79,124,255,.30)' : 'rgba(120,150,255,.32)';
+    ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = th.light ? '#2b56d6' : '#a9bcff';
+    ctx.fillText(codeTxt, W - pad - cw + 8, chTop + 13);
+  }
+  y += 42;
 
   /* 종합 점수 링 */
   const cx = pad + 48, cy = y + 46, rad = 38;
@@ -7152,6 +7698,45 @@ function startClock() {
   setInterval(tickFn, 1000);
 }
 
+/* ═════════ v4.5.5 · 뒤로가기 가드 (업비트식 2회 뒤로가기 종료) ═════════
+   · 상세 시트·AI 분석·검색·캘린더·뉴스·도구·캐처·문서 모달이 열려 있으면 뒤로가기는 그 화면만 닫는다.
+   · 메인 화면에서 첫 뒤로가기 → 토스트 "'뒤로' 버튼을 한 번 더 누르시면 종료됩니다." (2초)
+     2초 안에 다시 누르면 그대로 앱을 빠져나가고, 2초가 지나면 가드 state 를 다시 얹는다. */
+const BACK_GUARD = { timer: 0 };
+function backGuardArm() {
+  try { history.pushState({ ml: 1, t: Date.now() }, ''); } catch (_) {}
+}
+/* 열려 있는 가장 위 오버레이 하나만 닫는다 — 닫았으면 true */
+function closeTopOverlay() {
+  const vis = (el) => !!el && !el.hidden;
+  if (vis($('#capModal'))) { closeCapModal(); return true; }
+  if (vis($('#docModal'))) { closeDoc(); return true; }
+  if (vis($('#modal'))) { closeModal(); return true; }
+  if (sheetOpen) { closeSheet(); return true; }
+  if (state.nav !== 'market' && state.nav !== 'watch') { setNav('market'); return true; }
+  return false;
+}
+function bindBackGuard() {
+  if (!window.history || !history.pushState) return;
+  backGuardArm();
+  window.addEventListener('popstate', () => {
+    /* 1) 오버레이가 있으면 먼저 닫고 가드를 다시 얹는다 */
+    if (closeTopOverlay()) {
+      clearTimeout(BACK_GUARD.timer); BACK_GUARD.timer = 0;
+      backGuardArm();
+      return;
+    }
+    /* 2) 2초 안의 두 번째 뒤로가기 → 가드를 얹지 않고 그대로 브라우저·PWA 를 빠져나간다 */
+    if (BACK_GUARD.timer) {
+      clearTimeout(BACK_GUARD.timer); BACK_GUARD.timer = 0;
+      return;
+    }
+    /* 3) 첫 뒤로가기 → 안내만 하고 2초 뒤 가드를 복원 */
+    toast(AI_TXT("'뒤로' 버튼을 한 번 더 누르시면 종료됩니다."), 2000);
+    BACK_GUARD.timer = setTimeout(() => { BACK_GUARD.timer = 0; backGuardArm(); }, 2000);
+  });
+}
+
 function init() {
   applySettings();
   bindMarketSwipe();
@@ -7183,6 +7768,7 @@ function init() {
   window.__CH = CH;   // 검증용(차트 상태 열람) — 화면에는 영향 없음
 
   renderList();
+  bindBackGuard();
   tick(true);
   kickCoinRealtime(1800);
   setInterval(fastTick, 450);
