@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.2.4';
+const VERSION = 'v4.2.5';
 
 /* ── 카테고리 ─────────────────────────────────────────── */
 const CATS = [
@@ -1198,6 +1198,15 @@ function visibleItems() {
   }
   return out;
 }
+function selectTab(id) {
+  if (!CATS.some(c => c.id === id)) return;
+  state.tab = id;
+  setNav(id === 'watch' ? 'watch' : 'market');
+  buildTabs();
+  renderList();
+  const on = $('#tabs') && $('#tabs').querySelector('.tab.on');
+  if (on) on.scrollIntoView({ inline:'center', block:'nearest', behavior:'smooth' });
+}
 function buildTabs() {
   const el = $('#tabs');
   el.innerHTML = CATS.map(c =>
@@ -1206,12 +1215,7 @@ function buildTabs() {
   el.onclick = (e) => {
     const b = e.target.closest('[data-tab]');
     if (!b) return;
-    state.tab = b.dataset.tab;
-    setNav(state.tab === 'watch' ? 'watch' : 'market');
-    buildTabs();
-    renderList();
-    const on = el.querySelector('.tab.on');
-    if (on) on.scrollIntoView({ inline:'center', block:'nearest', behavior:'smooth' });
+    selectTab(b.dataset.tab);
   };
 }
 
@@ -1479,7 +1483,6 @@ function buildSheet(it) {
           <button type="button" id="chartCap" class="cfull ccap" data-cap="chart" aria-label="차트 캡처" title="차트 캡처">📷</button>
           <button type="button" id="chartPort" class="cfull" aria-label="세로 전체화면" title="세로로 크게 보기">⛶</button>
           <button type="button" id="chartLand" class="cfull" aria-label="가로 회전 전체화면" title="가로로 돌려 보기">⟳</button>
-          <button type="button" id="chartReset" class="creset" aria-label="차트 초기화" title="차트 초기화">↺</button>
         </div>
       </div>
       <div class="chart-ind" id="chartInd" role="group" aria-label="보조지표">
@@ -1494,6 +1497,7 @@ function buildSheet(it) {
       <div class="chart-note" id="chartNote" hidden></div>
       <div class="chart" id="chartWrap">
         <canvas id="chartCanvas" aria-label="가격 차트"></canvas>
+        <button type="button" id="chartResetFab" class="chart-reset" aria-label="차트 초기화" title="차트를 기본 상태로 되돌리기" hidden>초기화</button>
         <div class="chart-empty" id="chartMsg" hidden></div>
       </div>
       <div class="chart-foot"><span id="chartSrc">불러오는 중…</span><span id="chartRange"></span></div>
@@ -1537,8 +1541,8 @@ function buildSheet(it) {
     if (cur !== b.dataset.ct) { state.settings.chartType = b.dataset.ct; LS.set(KEY.set, state.settings); }
     updateChartTypeUI(); updateChartLegend(); scheduleDraw();
   };
-  const cr = $('#chartReset');
-  if (cr) cr.onclick = () => resetView();
+  const rf = $('#chartResetFab');
+  if (rf) rf.onclick = () => resetView();
   bindChartEvents();
   updateChartTypeUI();
   updateChartLegend();
@@ -2121,7 +2125,7 @@ async function naverCandles(it, range) {
     if (bars.length < 2) throw new Error('네이버 분봉 없음');
     const candles = range === '1m' ? bars : aggTo(bars, t.unit, it, 'kst');
     if (candles.length < 2) throw new Error('네이버 분봉 없음');
-    return { candles, prev: state.quotes[it.id]?.prev ?? null, src: `네이버 분봉 · ${t.label}`, unitMs: t.unit, bucketMode: 'kst' };
+    return { candles, prev: state.quotes[it.id]?.prev ?? null, src: `네이버 · ${t.label}`, unitMs: t.unit, bucketMode: 'kst' };
   }
   const days = t.kind === 'day' ? 260 : t.kind === 'week' ? 365 * 3 : t.kind === 'month' ? 365 * 6 : 365 * 10;
   const url = `https://api.stock.naver.com/chart/domestic/${kind}/${it.key}/day?startDateTime=${ymd(addDays(today, -days))}&endDateTime=${ymd(today)}`;
@@ -2142,7 +2146,7 @@ async function naverCandles(it, range) {
   else if (t.kind === 'month') { candles = aggTo(daily, 'MO', it, 'kst'); unitMs = 0; }
   else if (t.kind === 'year') { candles = aggTo(daily, 'Y', it, 'kst'); unitMs = 0; }
   if (candles.length < 2) throw new Error('네이버 캔들 부족');
-  return { candles, prev: null, src: `네이버 일봉 · ${t.label}`, unitMs, bucketMode: 'kst' };
+  return { candles, prev: null, src: `네이버 · ${t.label}`, unitMs, bucketMode: 'kst' };
 }
 
 /* CNBC 차트 bars API — CORS 허용(★), 0원 공개 엔드포인트 (지수·선물·미국주식·환율·금리·귀금속) */
@@ -2597,6 +2601,20 @@ function resetView() {
   CH.view = defaultView(CH.candles.length, CH.range);
   CH.follow = true; CH.hover = null; CH.pinned = false;
   updateChartLegend(); drawChart();
+  syncResetBtn();
+}
+/* 플로팅 [초기화] 버튼(v4.2.5) — 줌/팬으로 기본 뷰에서 벗어났을 때만 보인다 */
+function isViewDefault() {
+  if (!CH.view || !CH.candles || CH.candles.length < 2) return true;
+  const d = defaultView(CH.candles.length, CH.range);
+  return Math.abs(CH.view.a - d.a) < 0.02 && Math.abs(CH.view.b - d.b) < 0.02;
+}
+function syncResetBtn() {
+  const btn = $('#chartResetFab');
+  if (!btn) return;
+  const show = !isViewDefault();
+  if (btn.hidden === !show) return;
+  btn.hidden = !show;
 }
 function zoomAt(fracX, factor) {
   if (!CH.view) return;
@@ -2694,6 +2712,7 @@ function drawChart(t) {
   if (!cv) return;
   const cs = CH.candles;
   if (!cs || cs.length < 2 || !CH.view) return;
+  if (!t) syncResetBtn();
   const g0 = chartGeom(t && t.wrap, t && t.W, t && t.H); if (!g0) return;
   const g = Object.assign({}, g0);
   const dpr = (t && t.dpr) || Math.min(3, window.devicePixelRatio || 1);
@@ -3235,6 +3254,7 @@ async function loadChart(it, range) {
       : `<div style="display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center"><span>차트를 불러오지 못했어요</span><button class="ghost" id="chartRetry" type="button" style="padding:6px 14px">다시 시도</button></div>`);
     const rb = $('#chartRetry'); if (rb) rb.onclick = () => loadChart(it, range);
     const src = $('#chartSrc'); if (src) src.textContent = noChart ? '차트 없음' : '불러오기 실패';
+    syncResetBtn();
     updateChartTypeUI(); updateChartLegend();
     return;
   }
@@ -3244,6 +3264,7 @@ async function loadChart(it, range) {
   CH.lineOnly = !!data.lineOnly; CH.reason = data.reason || ''; CH.src = data.src || '';
   CH.view = defaultView(CH.candles.length, range); CH.follow = true;
   clampView(CH.view.a, CH.view.b);
+  syncResetBtn();
   syncChartHeight();
   if (data.meta) {
     const q0 = state.quotes[it.id] || {};
@@ -4488,6 +4509,67 @@ if (typeof ResizeObserver !== 'undefined') {
   });
 }
 
+/* ── 시장 탭 좌우 스와이프 (v4.2.5) ─────────────────────
+   #view-market 위에서 |dx|>=56px 이고 |dx|>|dy|*1.6 일 때만 이전/다음 탭으로 넘긴다.
+   세로 스크롤·상세 시트·차트 전체화면·모달·가로 스크롤 영역에서는 동작하지 않는다. */
+const SWIPE = { x0: 0, y0: 0, ok: false, suppressClick: 0 };
+function swipeBlockedTarget(t) {
+  if (!t || !t.closest) return true;
+  if (t.closest('.tabs, .subchips, .news-chips')) return true;
+  let el = t;
+  while (el && el !== document.body) {
+    if (el.id === 'view-market') break;
+    const cs = getComputedStyle(el);
+    if ((cs.overflowX === 'auto' || cs.overflowX === 'scroll') && el.scrollWidth > el.clientWidth + 1) return true;
+    el = el.parentElement;
+  }
+  return false;
+}
+function swipeOverlayOpen() {
+  if (sheetOpen || land.on) return true;
+  for (const sel of ['#sheet', '#landOv', '#capModal', '#modal', '#docModal']) {
+    const el = $(sel);
+    if (el && !el.hidden) return true;
+  }
+  return false;
+}
+function bindMarketSwipe() {
+  const vm = $('#view-market');
+  if (!vm) return;
+  vm.addEventListener('touchstart', (e) => {
+    SWIPE.ok = false;
+    if (e.touches.length !== 1) return;
+    if (swipeOverlayOpen() || swipeBlockedTarget(e.target)) return;
+    const t = e.touches[0];
+    SWIPE.x0 = t.clientX; SWIPE.y0 = t.clientY; SWIPE.ok = true;
+  }, { passive: true });
+  vm.addEventListener('touchmove', (e) => {
+    if (e.touches.length !== 1) SWIPE.ok = false;
+  }, { passive: true });
+  vm.addEventListener('touchcancel', () => { SWIPE.ok = false; }, { passive: true });
+  vm.addEventListener('touchend', (e) => {
+    if (!SWIPE.ok) return;
+    SWIPE.ok = false;
+    if (e.touches.length) return;
+    const t = e.changedTouches && e.changedTouches[0];
+    if (!t || swipeOverlayOpen()) return;
+    const dx = t.clientX - SWIPE.x0, dy = t.clientY - SWIPE.y0;
+    if (Math.abs(dx) < 56 || Math.abs(dx) <= Math.abs(dy) * 1.6) return;
+    const i = CATS.findIndex(c => c.id === state.tab);
+    if (i < 0) return;
+    const ni = i + (dx < 0 ? 1 : -1);
+    if (ni < 0 || ni >= CATS.length) return;
+    SWIPE.suppressClick = Date.now() + 400;
+    selectTab(CATS[ni].id);
+  }, { passive: true });
+  document.addEventListener('click', (e) => {
+    if (Date.now() >= SWIPE.suppressClick) return;
+    SWIPE.suppressClick = 0;
+    if (e.target && e.target.closest && e.target.closest('#view-market')) {
+      e.preventDefault(); e.stopPropagation();
+    }
+  }, true);
+}
 function bind() {
   $$('#tabbar button').forEach(b => b.onclick = () => setNav(b.dataset.nav));
   bindPortfolio();
@@ -5061,6 +5143,7 @@ function startClock() {
 
 function init() {
   applySettings();
+  bindMarketSwipe();
   loadCache();
   newsLoadCache();
   pfLoad();
