@@ -252,6 +252,8 @@ async def main():
         await pg.mouse.click(box["x"] + box["w"] * 0.4, box["y"] + yLine)
         await pg.wait_for_timeout(500)
         R["sel_click"] = await pg.evaluate("() => ({ sel: CH.drawSel, drag: !!CH.drawDrag, barOpen: !document.getElementById('chartDraw').hidden, delOn: !document.getElementById('drawDelSel').disabled })")
+        await pg.mouse.move(3, 3)
+        await pg.wait_for_timeout(300)
         await pg.screenshot(path=os.path.join(OUT, "v470-draw-selected-390x844.png"))
         # 몸통 끌어 이동
         await pg.mouse.move(box["x"] + box["w"] * 0.4, box["y"] + yLine)
@@ -295,6 +297,8 @@ async def main():
         await pg.wait_for_timeout(500)
         R["del_sel"] = await pg.evaluate("""() => ({ before: %d, after: CH.drawList.length, sel: CH.drawSel,
           stored: (() => { try { const j = JSON.parse(localStorage.getItem('ml.drawings.1')||'{}'); return (j['samsung']||[]).length; } catch(e) { return -1; } })() })""" % before)
+        await pg.mouse.move(3, 3)
+        await pg.wait_for_timeout(250)
         await pg.screenshot(path=os.path.join(OUT, "v470-draw-tools-390x844.png"))
         R["overflow_chart"] = await pg.evaluate(OVERFLOW)
 
@@ -311,6 +315,8 @@ async def main():
           const lum = (d) => { let s = 0; for (let i = 0; i < d.length; i += 4) s += d[i] + d[i+1] + d[i+2]; return s / (d.length / 4) / 3; };
           return { leftLum: +lum(left).toFixed(2), rightLum: +lum(right).toFixed(2) };
         }""")
+        await pg.mouse.move(3, 3)
+        await pg.wait_for_timeout(250)
         await pg.screenshot(path=os.path.join(OUT, "v470-profile-left-390x844.png"))
 
         # ───── 5) AI 기술적 차트 ─────
