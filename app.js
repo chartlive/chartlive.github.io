@@ -4684,12 +4684,19 @@ function updateInstallUI() {
   const btn = $('#installBtn');
   if (btn) {
     btn.hidden = standalone;
-    btn.innerHTML = window.__bip ? `📲 ${AI_TXT('홈 화면에 추가')}` : `📲 ${AI_TXT('설치 방법 보기')}`;
+    btn.innerHTML = `📲 ${AI_TXT('앱 설치')}`;
   }
   const card = $('#installCard');
   if (card) card.hidden = standalone;
   const bar = $('#installBar');
   if (bar) bar.hidden = standalone || !!LS.get(KEY.install, false);
+}
+/* 설치 완료 안내 — 안드로이드는 WebAPK 라 '앱 목록'에도 들어간다(홈 화면 바로가기와 다르다) */
+let installDoneAt = 0;
+function installDoneToast() {
+  if (Date.now() - installDoneAt < 6000) return;   // prompt 수락 → appinstalled 로 두 번 뜨지 않게
+  installDoneAt = Date.now();
+  toast(AI_TXT('설치 완료! 바탕화면이나 앱 목록에서 마켓라이브를 열어보세요.'));
 }
 async function doInstall() {
   if (isStandalone()) { toast(AI_TXT('이미 앱으로 열고 있어요')); return; }
@@ -4700,7 +4707,7 @@ async function doInstall() {
       const res = await bip.userChoice;
       window.__bip = null;
       updateInstallUI();
-      if (res && res.outcome === 'accepted') toast(AI_TXT('설치를 시작했어요 · 홈 화면에서 열어보세요'));
+      if (res && res.outcome === 'accepted') installDoneToast();
       return;
     } catch (_) {}
   }
@@ -4715,7 +4722,7 @@ function openInstallHelp() {
   if (inapp) rows.push([T('앱 안의 브라우저예요'), T('우측 상단 ⋮ → 크롬·삼성인터넷으로 열기')]);
   if (ios) rows.push([T('아이폰 · 사파리'), T('아래 공유(□↑) → 홈 화면에 추가')]);
   rows.push([T('안드로이드 · 크롬'), T('오른쪽 위 ⋮ → 홈 화면에 추가')]);
-  $('#docTitle').textContent = T('홈 화면에 추가');
+  $('#docTitle').textContent = T('앱 설치 방법');
   $('#docBody').innerHTML = `<ul>` + rows.map(([t, d]) => `<li><b>${t}</b><br>${d}</li>`).join('') +
     `</ul><p class="dim">${T('이 브라우저는 설치 창을 바로 띄우지 못해요. 위 메뉴로 추가하면 주소창 없이 앱처럼 열려요.')}</p>`;
   $('#docBack').hidden = false;
@@ -4766,7 +4773,7 @@ function bindOrderUI() {
   const ibx = $('#installBarX');
   if (ibx) ibx.onclick = () => { LS.set(KEY.install, true); updateInstallUI(); };
   window.addEventListener('ml:bip', updateInstallUI);
-  window.addEventListener('appinstalled', () => { updateInstallUI(); toast(AI_TXT('앱으로 설치됐어요 · 홈 화면에서 열어보세요')); });
+  window.addEventListener('appinstalled', () => { updateInstallUI(); installDoneToast(); });
   try {
     const mq = window.matchMedia('(display-mode: standalone)');
     if (mq && mq.addEventListener) mq.addEventListener('change', updateInstallUI);

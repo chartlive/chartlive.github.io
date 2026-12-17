@@ -533,6 +533,14 @@ window.ML_I18N_DATA = {
     ['테슬라', 'Tesla', '特斯拉', 'テスラ'],
     ['미국채 10년', 'US 10Y', '美国10年期', '米10年債'],
     ['화면 언어를 바꾸면 시세·차트·뉴스·도구 화면이 그 언어로 바뀌어요.', 'Switching the language turns quotes, charts, news and tools into that language.', '切换语言后，行情、图表、新闻与工具界面都会变为该语言。', '言語を切り替えると、相場・チャート・ニュース・ツール画面がその言語になります。'],
+    /* ── v4.5.0 · 📲 설치 문구 정정(PWA 앱 설치 — 홈 화면 바로가기가 아니라 앱 목록에 설치) ── */
+    ['앱으로 설치하면 더 편하게 볼 수 있어요', 'Install as an app for quick access', '安装为应用，随时快速查看', 'アプリとしてインストールして快適に'],
+    ['앱 설치', 'Install App', '安装应用', 'アプリをインストール'],
+    ['📲 앱 설치', '📲 Install App', '📲 安装应用', '📲 アプリをインストール'],
+    ['앱 설치 방법', 'How to install the app', '应用安装方法', 'アプリのインストール方法'],
+    ['안드로이드는 앱으로 설치되어 앱 목록에, 아이폰은 홈 화면에 추가돼요.', 'On Android it installs as an app and appears in your app list; on iPhone it is added to the home screen.', '安卓会作为应用安装并出现在应用列表中，iPhone 则添加到主屏幕。', 'Android はアプリとしてインストールされアプリ一覧に入り、iPhone はホーム画面に追加されます。'],
+    ['설치 완료! 바탕화면이나 앱 목록에서 마켓라이브를 열어보세요.', 'Installed! Open MarketLive from your home screen or app list.', '安装完成！请从主屏幕或应用列表打开 MarketLive。', 'インストール完了！ホーム画面またはアプリ一覧からマーケットライブを開いてください。'],
+    ['설치 완료', 'Installed', '安装完成', 'インストール完了'],
     /* ── v4.5.0 · 📅 증시 캘린더 ── */
     ['캘린더', 'Calendar', '日历', 'カレンダー'],
     ['증시 캘린더', 'Economic calendar', '经济日历', '経済カレンダー'],
@@ -564,6 +572,7 @@ window.ML_I18N_DATA = {
 
     /* ── v4.5.0 · ⇅ 시장 화면에서 상단 탭 순서 편집 ── */
     ['상단 탭 순서', 'Top tab order', '顶部标签顺序', '上部タブ順序'],
+    ['바꾼 순서는 위쪽 탭 바와 좌우 스와이프에 바로 반영되고, 이 기기에 저장돼요. 시장 화면의 ⇅ 순서 편집에서도 같은 순서를 바꿀 수 있어요.', 'Your order applies to the top tab bar and left/right swipes right away and is saved on this device. You can change the same order from ⇅ Reorder on the market screen.', '调整后的顺序会立即应用到顶部标签栏与左右滑动，并保存在本设备。也可在行情页的 ⇅ 排序中调整同一顺序。', '変更した順序は上部タブバーと左右スワイプにすぐ反映され、この端末に保存されます。市場画面の ⇅ 並べ替えからも同じ順序を変更できます。'],
     ['탭을 고르고 ◀ ▶ 로 옮기면 위쪽 탭에 바로 저장돼요', 'Pick a tab and move it with ◀ ▶ — saved to the top tabs right away.', '选择标签后用◀▶移动，即刻保存到顶部标签。', 'タブを選んで◀▶で移動すると上部タブにすぐ保存されます。'],
     ['왼쪽으로 옮기기', 'Move left', '向左移动', '左へ移動'],
     ['오른쪽으로 옮기기', 'Move right', '向右移动', '右へ移動'],
