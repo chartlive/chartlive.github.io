@@ -7184,14 +7184,26 @@ function closeNewsArticle() {
   const b = $('#artBack'); if (b) b.hidden = true;
   ART.cur = null;
 }
+/* 공유 링크는 언론사 원문이 아니라 우리 앱으로 들어오게 — 열면 뉴스 탭 + 그 기사 상세가 바로 뜬다 */
+function artDeeplink(A) {
+  try {
+    const u = new URL(location.origin + location.pathname);
+    u.searchParams.set('nav', 'news');
+    u.searchParams.set('article', A.link);
+    if (A.title) u.searchParams.set('title', A.title.slice(0, 120));
+    if (A.publisher || A.src) u.searchParams.set('src', (A.publisher || A.src).slice(0, 40));
+    return u.toString();
+  } catch (_) { return 'https://' + CAP_SITE + '/'; }
+}
 async function artShareLink() {
   const A = ART.cur; if (!A) return;
-  const share = { title: A.title, text: `${A.title}`, url: A.link };
+  const url = artDeeplink(A);
+  const text = `${A.title}\n${url}`;
   try {
-    if (navigator.share) { await navigator.share(share); toast(homeT('링크를 공유했어요')); return; }
+    if (navigator.share) { await navigator.share({ title: A.title, text, url }); toast(homeT('링크를 공유했어요')); return; }
   } catch (e) { if (e && e.name === 'AbortError') return; }
   try {
-    await navigator.clipboard.writeText(`${A.title}\n${A.link}`);
+    await navigator.clipboard.writeText(text);
     toast(homeT('링크를 복사했어요 · 단톡방에 붙여넣기 하세요'));
   } catch (_) { toast(homeT('링크를 복사하지 못했어요')); }
 }
@@ -10556,6 +10568,18 @@ function init() {
     setNav('home');
   }
   if (p.get('lang') && window.ML) document.documentElement.dataset.lang = ML.lang();
+
+  /* v4.7.2 · 공유 링크(?nav=news&article=…)로 들어오면 뉴스 탭 + 그 기사 상세를 바로 연다 */
+  const artParam = p.get('article') || '';
+  if (artParam && /^https?:\/\//.test(artParam)) {
+    state.nav = 'news';
+    setNav('news');
+    setTimeout(() => {
+      loadNews().finally(() => {
+        openNewsArticle(artParam, { link: artParam, title: p.get('title') || '', src: p.get('src') || '', ts: 0, cat: 'kr', desc: '' });
+      });
+    }, 260);
+  }
 
   window.__ml = state;
   window.__CH = CH;   // 검증용(차트 상태 열람) — 화면에는 영향 없음
