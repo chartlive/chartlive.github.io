@@ -1,4 +1,4 @@
-{"updatedAt": "2026-12-17T19:08:47+09:00", "source": "ForexFactory 주간 일정 JSON(nfs.faireconomy.media) · KST 변환 · 공식 확인 일정 56건 병합(한국거래소·한국은행·연준·BLS)", "counts": {"events": 188, "high": 65, "official": 56}, "events": [
+{"updatedAt": "2026-12-18T07:08:51+09:00", "source": "ForexFactory 주간 일정 JSON(nfs.faireconomy.media) · KST 변환 · 공식 확인 일정 56건 병합(한국거래소·한국은행·연준·BLS)", "counts": {"events": 187, "high": 65, "official": 56}, "events": [
 {"date": "2026-12-14", "time": "06:30", "kst": "2026-12-14T06:30:00+09:00", "country": "NZD", "title": "BusinessNZ Services Index", "impact": "Low", "previous": "51.7", "forecast": "", "actual": ""}, 
 {"date": "2026-12-14", "time": "08:50", "kst": "2026-12-14T08:50:00+09:00", "country": "JPY", "title": "Tankan Manufacturing Index", "impact": "Low", "previous": "24", "forecast": "26", "actual": ""}, 
 {"date": "2026-12-14", "time": "08:50", "kst": "2026-12-14T08:50:00+09:00", "country": "JPY", "title": "Tankan Non-Manufacturing Index", "impact": "Low", "previous": "35", "forecast": "35", "actual": ""}, 
@@ -100,7 +100,6 @@
 {"date": "2026-12-17", "time": "22:30", "kst": "2026-12-17T22:30:00+09:00", "country": "USD", "title": "Philly Fed Manufacturing Index", "impact": "Medium", "previous": "6.3", "forecast": "12.3", "actual": ""}, 
 {"date": "2026-12-17", "time": "22:30", "kst": "2026-12-17T22:30:00+09:00", "country": "CAD", "title": "Foreign Securities Purchases", "impact": "Low", "previous": "19.46B", "forecast": "15.48B", "actual": ""}, 
 {"date": "2026-12-17", "time": "22:30", "kst": "2026-12-17T22:30:00+09:00", "country": "CAD", "title": "IPPI m/m", "impact": "Low", "previous": "0.3%", "forecast": "-0.1%", "actual": ""}, 
-{"date": "2026-12-17", "time": "22:30", "kst": "2026-12-17T22:30:00+09:00", "country": "CAD", "title": "NHPI m/m", "impact": "Low", "previous": "-0.2%", "forecast": "-0.1%", "actual": ""}, 
 {"date": "2026-12-17", "time": "22:30", "kst": "2026-12-17T22:30:00+09:00", "country": "CAD", "title": "RMPI m/m", "impact": "Low", "previous": "-1.0%", "forecast": "-2.3%", "actual": ""}, 
 {"date": "2026-12-17", "time": "22:30", "kst": "2026-12-17T22:30:00+09:00", "country": "USD", "title": "Building Permits", "impact": "Low", "previous": "1.30M", "forecast": "1.31M", "actual": ""}, 
 {"date": "2026-12-17", "time": "22:30", "kst": "2026-12-17T22:30:00+09:00", "country": "USD", "title": "Housing Starts", "impact": "Low", "previous": "1.31M", "forecast": "1.26M", "actual": ""}, 
