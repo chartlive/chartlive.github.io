@@ -49,44 +49,65 @@ function kstParts() {
 /* 야간선물(18:00~05:00) 여부 */
 function nightNow() { const m = kstParts().mins; return m >= 1080 || m < 510; }
 
-/* ── KIS access token ─ 메모리 우선, 없으면 Cache API(12h) ── */
+/* ── KIS access token ─ 메모리 → Cloudflare KV(전역 영구 공유) → Cache API → 발급(singleflight) ── */
 let memTok = null;
+let tokPromise = null;
 let memFut = null;
 const lastMkt = {};
 const lastQuote = {};    // 상품별 마지막 성공 시세(주간/야간 구분 포함) — 실패 시 이 값으로 유지
 const lastMinute = {};   // 분봉 마지막 성공본 (code|barSec|mkt)   // 상품별로 마지막에 성공한 시장구분(CM/CF/F) — 다음 조회는 그 시장부터
 async function kisToken(env) {
-  if (memTok && memTok.exp > Date.now() + 120000) return memTok.t;
-  const cache = caches.default;
-  const key = new Request('https://kis-token.internal/token-v2');
-  const hit = await cache.match(key);
-  if (hit) {
+  if (memTok && memTok.exp > Date.now() + 1800000) return memTok.t;
+  if (tokPromise) return tokPromise;
+  tokPromise = (async () => {
     try {
-      const j = await hit.json();
-      if (j && j.t && j.exp > Date.now() + 120000) { memTok = j; return j.t; }
-    } catch (_) {}
-  }
-  if (!env.KIS_APP_KEY || !env.KIS_APP_SECRET) throw new Error('KIS secrets not bound');
-  const r = await fetch(KIS_BASE + '/oauth2/tokenP', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json; charset=utf-8' },
-    body: JSON.stringify({ grant_type: 'client_credentials', appkey: env.KIS_APP_KEY, appsecret: env.KIS_APP_SECRET }),
-  });
-  const txt = await r.text();
-  let j = {};
-  try { j = JSON.parse(txt); } catch (_) {}
-  if (!r.ok || !j.access_token) {
-    if (hit) { try { const o = await hit.json(); if (o && o.t) { memTok = o; return o.t; } } catch (_) {} }
-    throw new Error('token ' + r.status + ' ' + (j.msg1 || j.error_description || txt.slice(0, 140)));
-  }
-  const ttl = Math.max(600, (j.expires_in ? j.expires_in : 86400) - 600);
-  memTok = { t: j.access_token, exp: Date.now() + ttl * 1000 };
-  try {
-    await cache.put(key, new Response(JSON.stringify(memTok), {
-      headers: { 'content-type': 'application/json', 'cache-control': 'max-age=' + Math.min(ttl, 43200) },
-    }));
-  } catch (_) {}
-  return memTok.t;
+      if (env.KIS_KV) {
+        try {
+          const kv = await env.KIS_KV.get('kis_token_v1', 'json');
+          if (kv && kv.t && kv.exp > Date.now() + 1800000) {
+            memTok = kv;
+            return kv.t;
+          }
+        } catch (_) {}
+      }
+      const cache = caches.default;
+      const key = new Request('https://kis-token.internal/token-v2');
+      const hit = await cache.match(key);
+      if (hit) {
+        try {
+          const j = await hit.json();
+          if (j && j.t && j.exp > Date.now() + 1800000) { memTok = j; return j.t; }
+        } catch (_) {}
+      }
+      if (!env.KIS_APP_KEY || !env.KIS_APP_SECRET) throw new Error('KIS secrets not bound');
+      const r = await fetch(KIS_BASE + '/oauth2/tokenP', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json; charset=utf-8' },
+        body: JSON.stringify({ grant_type: 'client_credentials', appkey: env.KIS_APP_KEY, appsecret: env.KIS_APP_SECRET }),
+      });
+      const txt = await r.text();
+      let j = {};
+      try { j = JSON.parse(txt); } catch (_) {}
+      if (!r.ok || !j.access_token) {
+        if (hit) { try { const o = await hit.json(); if (o && o.t) { memTok = o; return o.t; } } catch (_) {} }
+        throw new Error('token ' + r.status + ' ' + (j.msg1 || j.error_description || txt.slice(0, 140)));
+      }
+      const ttl = Math.max(600, (j.expires_in ? j.expires_in : 86400) - 600);
+      memTok = { t: j.access_token, exp: Date.now() + ttl * 1000 };
+      if (env.KIS_KV) {
+        try { await env.KIS_KV.put('kis_token_v1', JSON.stringify(memTok), { expirationTtl: ttl }); } catch (_) {}
+      }
+      try {
+        await cache.put(key, new Response(JSON.stringify(memTok), {
+          headers: { 'content-type': 'application/json', 'cache-control': 'max-age=' + Math.min(ttl, 43200) },
+        }));
+      } catch (_) {}
+      return memTok.t;
+    } finally {
+      tokPromise = null;
+    }
+  })();
+  return tokPromise;
 }
 
 /* 모든 KIS 호출을 한 줄로 세워 초당 제한(EGW00201)을 피한다 — 4/sec 내외 */

@@ -90,6 +90,22 @@ def enable_subdomain():
     return res2.get("result") or {}
 
 
+def ensure_kv_namespace(title="chartlive-kis-token"):
+    st, res = api("GET", f"/accounts/{ACCOUNT}/storage/kv/namespaces?per_page=100")
+    if st == 200 and res.get("success"):
+        for ns in (res.get("result") or []):
+            if ns.get("title") == title:
+                print("kv reused:", ns.get("id"))
+                return ns.get("id")
+    st2, res2 = api("POST", f"/accounts/{ACCOUNT}/storage/kv/namespaces", {"title": title})
+    if st2 in (200, 201) and res2.get("success"):
+        ns_id = (res2.get("result") or {}).get("id")
+        print("kv created:", ns_id)
+        return ns_id
+    print("kv warn:", st2, res2.get("errors"))
+    return None
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--plan", default=DEFAULT_PLAN)
@@ -98,9 +114,17 @@ def main():
     ap.add_argument("--compat", default="2024-12-01")
     a = ap.parse_args()
 
+    bindings = []
+    kv_id = ensure_kv_namespace()
+    if kv_id:
+        bindings.append({"type": "kv_namespace", "name": "KIS_KV", "namespace_id": kv_id})
+
     meta = {"main_module": "index.js", "compatibility_date": a.compat,
             "compatibility_flags": ["nodejs_compat"],
+            "keep_bindings": ["secret_text"],
             "observability": {"enabled": True}}
+    if bindings:
+        meta["bindings"] = bindings
     ok = upload(a.source, meta)
     if not ok:
         sys.exit(1)

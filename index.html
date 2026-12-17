@@ -46,7 +46,7 @@ window.addEventListener('appinstalled', function () {
 
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="styles.css?v=4.7.0" />
+<link rel="stylesheet" href="styles.css?v=4.7.1" />
 </head>
 <body>
 
@@ -109,6 +109,11 @@ window.addEventListener('appinstalled', function () {
       <div class="hm-sec">
         <div class="hm-h"><b>🌐 글로벌 마켓</b><button class="hm-more" id="hMktMore" type="button">전체 ›</button></div>
         <div class="qgrid" id="hQuick"></div>
+      </div>
+      <!-- 📊 v4.7.1 · 코스피·코스닥 실시간 투자자 매매동향 (개인·외국인·기관) -->
+      <div class="hm-sec" id="hTrendSec">
+        <div class="hm-h"><b>📊 실시간 투자자 매매동향</b><span class="hm-unit">(억원)</span><span class="hm-date" id="hTrendDate"></span></div>
+        <div class="trcard" id="hTrend"><div class="hempty">매매동향을 불러오는 중…</div></div>
       </div>
       <div class="hm-sec">
         <div class="hm-h"><b>⭐ 내 관심종목</b><button class="hm-more" id="hWatchMore" type="button">더보기 ›</button></div>
@@ -423,8 +428,8 @@ window.addEventListener('appinstalled', function () {
   </div>
 </div>
 
-<script src="i18n-data.js?v=4.7.0"></script>
-<script src="i18n.js?v=4.7.0"></script>
-<script src="app.js?v=4.7.0"></script>
+<script src="i18n-data.js?v=4.7.1"></script>
+<script src="i18n.js?v=4.7.1"></script>
+<script src="app.js?v=4.7.1"></script>
 </body>
 </html>

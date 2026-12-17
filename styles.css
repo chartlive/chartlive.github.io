@@ -1221,6 +1221,66 @@ main{ padding-bottom:calc(var(--nav-h) + 26px + env(safe-area-inset-bottom)); }
 .qc .q-c{ display:flex; align-items:center; gap:5px; margin-top:2px; font-size:11px; font-weight:800; font-variant-numeric:tabular-nums; }
 .qc .q-c .pc{ padding:1px 4px; border-radius:5px; font-size:10px; background:color-mix(in srgb, currentColor 15%, transparent); }
 
+/* 📊 v4.7.1 · 홈 — 코스피·코스닥 투자자 매매동향 */
+.hm-h .hm-unit{ font-size:10px; font-weight:700; color:var(--tx-3); letter-spacing:-.2px; }
+.hm-h .hm-date{ margin-left:auto; font-size:10px; font-weight:700; color:var(--tx-3); font-variant-numeric:tabular-nums; }
+.trcard{ display:flex; flex-direction:column; gap:8px; }
+.trm{
+  background:var(--card); border:1px solid var(--line); border-radius:13px;
+  padding:9px 11px 8px;
+}
+.trm-h{ display:flex; align-items:baseline; gap:5px; margin-bottom:4px; }
+.trm-h b{ font-size:12.5px; font-weight:800; letter-spacing:-.3px; }
+.trm-h span{ font-size:9.5px; font-weight:700; color:var(--tx-3); letter-spacing:.2px; }
+.trm-r{ display:flex; align-items:center; gap:7px; height:22px; }
+.trm-r .trm-k{ flex:0 0 auto; width:34px; font-size:10.5px; font-weight:700; color:var(--tx-2); }
+.trm-r .trm-v{
+  flex:0 0 auto; width:68px; text-align:right; font-size:12px; font-weight:800;
+  letter-spacing:-.3px;
+}
+.trg{ position:relative; flex:1 1 auto; height:6px; border-radius:3px; background:var(--card-2); overflow:hidden; }
+.trg i{ position:absolute; top:0; bottom:0; border-radius:3px; }
+.trg i.up{ background:var(--up); }
+.trg i.down{ background:var(--down); }
+.trg b{ position:absolute; left:50%; top:-1px; bottom:-1px; width:1px; background:color-mix(in srgb, var(--tx-3) 60%, transparent); }
+
+/* 📊 v4.7.1 · 상세 시트 — 투자자별 매매동향 표 */
+.trsec{ margin-top:12px; background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:11px 12px 10px; }
+.trsec-h{ display:flex; align-items:baseline; gap:6px; margin-bottom:8px; }
+.trsec-h b{ font-size:13px; font-weight:800; letter-spacing:-.3px; }
+.trsec-h span{ margin-left:auto; font-size:10px; font-weight:700; color:var(--tx-3); }
+.trsum{ display:flex; flex-wrap:wrap; gap:5px; margin-bottom:9px; }
+.trchip{
+  display:inline-flex; align-items:center; gap:4px; height:21px; padding:0 7px; border-radius:7px;
+  background:var(--card-2); border:1px solid var(--line);
+  font-size:10px; font-weight:700; color:var(--tx-3); white-space:nowrap; letter-spacing:-.2px;
+}
+.trchip b{ font-size:10.5px; font-weight:800; color:var(--tx); }
+.trchip b.up{ color:var(--up); }
+.trchip b.down{ color:var(--down); }
+.trchip.t{ color:var(--tx-2); font-weight:800; border-color:color-mix(in srgb,var(--accent) 40%,transparent); background:var(--accent-soft); }
+.trtab{ width:100%; table-layout:fixed; border-collapse:collapse; }
+.trtab th{
+  font-size:9.5px; font-weight:700; color:var(--tx-3); text-align:right; padding:0 0 5px;
+  border-bottom:1px solid var(--line); white-space:nowrap;
+}
+.trtab th:first-child, .trtab td:first-child{ text-align:left; }
+.trtab th.d, .trtab td.d{ text-align:right; }
+.trtab td{
+  font-size:10.5px; font-weight:700; text-align:right; padding:5px 0; color:var(--tx-2);
+  border-top:1px solid color-mix(in srgb, var(--line) 55%, transparent); white-space:nowrap;
+  overflow:hidden; text-overflow:ellipsis; letter-spacing:-.25px;
+}
+.trtab tr:first-child td{ border-top:0; }
+.trtab td.c{ color:var(--tx); font-weight:750; }
+.trtab td.up{ color:var(--up); font-weight:800; }
+.trtab td.down{ color:var(--down); font-weight:800; }
+.trtab td.flat{ color:var(--tx-3); }
+.trtab td.r{ color:var(--tx-2); font-weight:700; }
+.trtab tr.today td.d{ color:var(--tx); font-weight:800; }
+.trfail{ padding:14px 4px; text-align:center; font-size:11px; color:var(--tx-3); }
+.trnote{ margin-top:7px; font-size:9.5px; line-height:1.5; color:var(--tx-3); }
+
 /* 홈 목록(관심종목·일정·속보) */
 .hlist{ border-radius:13px; background:var(--card); border:1px solid var(--line); overflow:hidden; }
 .hlist:empty{ display:none; }

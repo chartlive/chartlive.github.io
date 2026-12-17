@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.7.0';
+const VERSION = 'v4.7.1';
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');
@@ -2148,6 +2148,8 @@ function buildSheet(it) {
       <div class="aiout" id="aiOut" hidden></div>
     </div>
 
+    <div id="dTrend"></div>
+
     <div class="stats" id="dStats"></div>
     <div id="dExtra"></div>
     <p class="d-note" id="dNote"></p>
@@ -2219,6 +2221,7 @@ function buildSheet(it) {
   updateChartLegend();
   syncDrawUI();
   updateSheet();
+  if (it.src === 'nstk') loadStockTrend(it);   // v4.7.1 · 개인·외국인·기관 매매동향
 }
 
 function updateSheet() {
@@ -6435,6 +6438,8 @@ function renderHome() {
   const w = $('#hWatch'); if (w) w.innerHTML = homeWatchHtml();
   const c = $('#hCal'); if (c) c.innerHTML = homeCalHtml();
   const n = $('#hNews'); if (n) n.innerHTML = homeNewsHtml();
+  renderMktTrend();                 // v4.7.1 · 코스피·코스닥 투자자 매매동향
+  if (!MKT_TREND.data || Date.now() - MKT_TREND.at > 20000) loadMktTrend();
   const f = $('#hFine');
   if (f) {
     const at = state.lastOk || new Date();
@@ -6479,6 +6484,163 @@ function paintHome() {
   });
 }
 
+/* ═════════ v4.7.1 · 📊 실시간 투자자 매매동향 (코스피 · 코스닥) ═════════
+   네이버 금융 지수 trend API — 개인·외국인·기관 순매수 금액(억원, + 순매수 / - 순매도).
+   워커(/proxy)로 20초 캐시해 받고, 홈을 보는 동안 25초마다 다시 읽는다.
+   값이 없거나 순매수 0 이면 게이지 없이 숫자만 보여준다. */
+const MKT_TREND = { data: null, at: 0, busy: false, err: false };
+const MKT_TREND_URL = {
+  kospi: 'https://m.stock.naver.com/api/index/KOSPI/trend',
+  kosdaq: 'https://m.stock.naver.com/api/index/KOSDAQ/trend',
+};
+const mktNum = (v) => {
+  const n = parseFloat(String(v == null ? '' : v).replace(/[+,%\s]/g, ''));
+  return Number.isFinite(n) ? n : NaN;
+};
+function mktTrendParse(j) {
+  if (!j || typeof j !== 'object') return null;
+  return {
+    d: String(j.bizdate || '').slice(0, 8),
+    p: mktNum(j.personalValue), f: mktNum(j.foreignValue), o: mktNum(j.institutionalValue),
+  };
+}
+/* 순매수 금액 → '+8,578' / '-4,618' (억원 단위, 부호 유지) */
+function trAmt(v, dp = 0) {
+  if (!isNum(v)) return '–';
+  const body = fmt(Math.abs(v), dp);
+  return v > 0 ? '+' + body : v < 0 ? '-' + body : '0';
+}
+function trDate(d) {
+  const s = String(d || '');
+  return s.length >= 8 ? `${s.slice(0, 4)}.${s.slice(4, 6)}.${s.slice(6, 8)}` : '';
+}
+function trMMDD(d) {
+  const s = String(d || '');
+  return s.length >= 8 ? `${s.slice(4, 6)}.${s.slice(6, 8)}` : '';
+}
+async function loadMktTrend(force) {
+  if (MKT_TREND.busy) return MKT_TREND.data;
+  if (!force && MKT_TREND.data && Date.now() - MKT_TREND.at < 20000) return MKT_TREND.data;
+  MKT_TREND.busy = true;
+  let ok = false;
+  try {
+    const [kj, dj] = await Promise.all([
+      cfGetJSON(MKT_TREND_URL.kospi, 9000).catch(() => null),
+      cfGetJSON(MKT_TREND_URL.kosdaq, 9000).catch(() => null),
+    ]);
+    const k = mktTrendParse(kj), d = mktTrendParse(dj);
+    if (k || d) {
+      MKT_TREND.data = { kospi: k, kosdaq: d };
+      MKT_TREND.at = Date.now(); ok = true;
+    }
+    MKT_TREND.err = !ok;
+  } catch (_) { MKT_TREND.err = true; }
+  MKT_TREND.busy = false;
+  renderMktTrend();
+  return MKT_TREND.data;
+}
+/* 게이지 — 0 을 가운데 두고 순매수는 오른쪽(빨강), 순매도는 왼쪽(파랑)으로 |값|/최대 비율만큼 */
+function trGauge(v, max) {
+  const w = (max > 0 && isNum(v)) ? Math.max(2, Math.min(50, (Math.abs(v) / max) * 50)) : 0;
+  const side = (isNum(v) && v < 0) ? 'right:50%' : 'left:50%';
+  const col = (isNum(v) && v < 0) ? 'down' : 'up';
+  return `<span class="trg">${w ? `<i class="${col}" style="${side};width:${w.toFixed(2)}%"></i>` : ''}<b></b></span>`;
+}
+function trMarketHtml(name, code, d) {
+  const T = homeT;
+  const v = d || {};
+  const max = Math.max(...[v.p, v.f, v.o].filter(isNum).map(Math.abs), 0);
+  const rows = [
+    [T('개인'), v.p], [T('외국인'), v.f], [T('기관'), v.o],
+  ].map(([k, n]) => `<div class="trm-r"><span class="trm-k">${k}</span>${trGauge(n, max)}<span class="trm-v ${dirOf(n)}">${trAmt(n)}</span></div>`).join('');
+  return `<div class="trm" data-trm="${code}"><div class="trm-h"><b>${T(name)}</b><span>${code}</span></div>${rows}</div>`;
+}
+function renderMktTrend() {
+  const box = $('#hTrend');
+  if (!box) return;
+  const D = MKT_TREND.data;
+  const de = $('#hTrendDate');
+  if (!D) {
+    if (de) de.textContent = '';
+    box.innerHTML = `<div class="trm"><div class="hempty">${MKT_TREND.err ? homeT('매매동향을 불러오지 못했어요.') : homeT('매매동향을 불러오는 중…')}</div></div>`;
+    return;
+  }
+  const date = (D.kospi && D.kospi.d) || (D.kosdaq && D.kosdaq.d) || '';
+  if (de) de.textContent = trDate(date);
+  box.innerHTML = trMarketHtml('코스피', 'KOSPI', D.kospi) + trMarketHtml('코스닥', 'KOSDAQ', D.kosdaq);
+}
+
+/* ═════════ v4.7.1 · 📊 국내주식 투자자별 매매동향 (최근 10거래일) ═════════
+   네이버 금융 stock trend API — 일자별 종가 · 개인/외국인/기관 순매수량(주) · 외국인 보유비중(%).
+   같은 종목을 다시 열 때는 3분 캐시를 쓴다. 표는 가로 넘침이 없도록 % 폭 고정 + 만/억 축약. */
+const STK_TREND = new Map();
+function trQty(v) {
+  if (!isNum(v)) return '–';
+  const a = Math.abs(v), s = v > 0 ? '+' : v < 0 ? '-' : '';
+  const L = (window.ML && ML.lang()) || 'ko';
+  if (L === 'ko') {
+    if (a >= 1e8) return s + (a / 1e8).toFixed(2) + '억';
+    if (a >= 1e4) return s + (a / 1e4 >= 1000 ? Math.round(a / 1e4).toLocaleString('ko-KR') : (a / 1e4).toFixed(1)) + '만';
+    return s + Math.round(a).toLocaleString('ko-KR');
+  }
+  if (a >= 1e9) return s + (a / 1e9).toFixed(2) + 'B';
+  if (a >= 1e6) return s + (a / 1e6).toFixed(1) + 'M';
+  if (a >= 1e3) return s + (a / 1e3).toFixed(1) + 'K';
+  return s + Math.round(a).toLocaleString('en-US');
+}
+function stockTrendHtml(rows) {
+  const T = AI_TXT;
+  const sum = (k) => rows.slice(0, 5).map(r => r[k]).filter(isNum).reduce((a, b) => a + b, 0);
+  const chip = (label, v) => `<span class="trchip">${label} <b class="${dirOf(v)}">${trQty(v)}</b></span>`;
+  const last = rows[0] || {};
+  const chips = `<span class="trchip t">${T('최근 5일 합계')}</span>`
+    + chip(T('개인'), sum('p')) + chip(T('외국인'), sum('f')) + chip(T('기관'), sum('o'))
+    + (isNum(last.r) ? `<span class="trchip">${T('외인 보유')} <b>${last.r.toFixed(2)}%</b></span>` : '');
+  const body = rows.map((r, i) => `<tr class="${i === 0 ? 'today' : ''}">
+      <td class="d">${trMMDD(r.d)}</td>
+      <td class="c">${isNum(r.c) ? fmt(r.c, 0) : '–'}</td>
+      <td class="${dirOf(r.p)}">${trQty(r.p)}</td>
+      <td class="${dirOf(r.f)}">${trQty(r.f)}</td>
+      <td class="${dirOf(r.o)}">${trQty(r.o)}</td>
+      <td class="r">${isNum(r.r) ? r.r.toFixed(2) + '%' : '–'}</td>
+    </tr>`).join('');
+  return `<section class="trsec" id="dTrendSec">
+      <div class="trsec-h"><b>📊 ${T('투자자별 매매동향')}</b><span>${T('최근 10거래일')} · ${T('주')}</span></div>
+      <div class="trsum">${chips}</div>
+      <table class="trtab">
+        <colgroup><col style="width:15%" /><col style="width:19%" /><col style="width:17%" /><col style="width:18%" /><col style="width:17%" /><col style="width:14%" /></colgroup>
+        <thead><tr><th class="d">${T('일자')}</th><th>${T('종가')}</th><th>${T('개인')}</th><th>${T('외국인')}</th><th>${T('기관')}</th><th>${T('외인')}</th></tr></thead>
+        <tbody>${body}</tbody>
+      </table>
+      <p class="trnote">${T('순매수량은 주 단위고, 외인 보유비중은 네이버 금융 기준이에요.')}</p>
+    </section>`;
+}
+async function loadStockTrend(it) {
+  const box = $('#dTrend');
+  if (!box) return;
+  if (!it || it.src !== 'nstk') { box.innerHTML = ''; return; }
+  const code = String(it.key || '');
+  const hit = STK_TREND.get(code);
+  if (hit && Date.now() - hit.at < 180000) { box.innerHTML = stockTrendHtml(hit.rows); return; }
+  box.innerHTML = `<section class="trsec" id="dTrendSec"><div class="trsec-h"><b>📊 ${AI_TXT('투자자별 매매동향')}</b><span>${AI_TXT('최근 10거래일')}</span></div><div class="trfail">${AI_TXT('매매동향을 불러오는 중…')}</div></section>`;
+  try {
+    const j = await cfGetJSON('https://m.stock.naver.com/api/stock/' + encodeURIComponent(code) + '/trend', 9000);
+    const rows = (Array.isArray(j) ? j : []).slice(0, 10).map(x => ({
+      d: String(x.bizdate || '').slice(0, 8),
+      c: mktNum(x.closePrice), p: mktNum(x.individualPureBuyQuant),
+      f: mktNum(x.foreignerPureBuyQuant), o: mktNum(x.organPureBuyQuant),
+      r: mktNum(x.foreignerHoldRatio),
+    })).filter(x => x.d);
+    if (!rows.length) throw new Error('empty');
+    STK_TREND.set(code, { at: Date.now(), rows });
+    if (sheetId === it.id && $('#dTrend')) $('#dTrend').innerHTML = stockTrendHtml(rows);
+  } catch (_) {
+    if (sheetId === it.id && $('#dTrend')) {
+      $('#dTrend').innerHTML = `<section class="trsec" id="dTrendSec"><div class="trsec-h"><b>📊 ${AI_TXT('투자자별 매매동향')}</b></div><div class="trfail">${AI_TXT('투자자별 매매동향을 불러오지 못했어요.')}</div></section>`;
+    }
+  }
+}
+
 /* ── 내비게이션 ───────────────────────────────────────── */
 /* ── v4.6.0 · 보던 화면 유지 ─────────────────────────────────
    하단 탭(NAV)·시장 카테고리(CAT)를 바꿀 때마다 sessionStorage 와 주소(?nav=&cat=)에
@@ -6515,6 +6677,7 @@ function setNav(nav) {
     renderHome();
     loadCalendar();
     loadInvCal();
+    loadMktTrend();                 // v4.7.1 · 매매동향은 홈에서 25초마다 갱신
     if (!NEWS.items.length || Date.now() - NEWS.at > NEWS_TTL) loadNews();
   } else if (nav === 'market') {
     if (state.tab === 'watch') { state.tab = 'idx'; buildTabs(); renderList(); }
@@ -8853,6 +9016,48 @@ function capFoot(ctx, T, W, pad, base) {
   capWatermark(ctx, T, pad, W - pad, base);
 }
 
+/* ── 캔버스용 투자자 매매동향 게이지 — 0 기준선에서 좌우로 */
+function capTrendBar(ctx, T, x, y, w, h, v, max) {
+  roundRect(ctx, x, y, w, h, h / 2); ctx.fillStyle = T.panel; ctx.fill();
+  const half = w / 2;
+  if (max > 0 && isNum(v)) {
+    const len = Math.max(2, Math.min(half, (Math.abs(v) / max) * half));
+    const bx = v >= 0 ? x + half : x + half - len;
+    roundRect(ctx, bx, y, len, h, Math.min(h / 2, len / 2));
+    ctx.fillStyle = v >= 0 ? T.up : T.down; ctx.fill();
+  }
+  ctx.fillStyle = withAlpha(T.tx3, 0.55);
+  ctx.fillRect(Math.round(x + half), y - 1, 1, h + 2);
+}
+/* 홈 캡처 — 코스피·코스닥 투자자별 매매동향 요약 블록. 그린 푸의 다음 y(기준선)를 돌려준다 */
+function capTrendBlock(ctx, T, x, inner, y, D, rightX) {
+  if (!D) return y;
+  capF(ctx, 11.5, 800); ctx.fillStyle = T.tx2; ctx.textAlign = 'left';
+  ctx.fillText(tv('📊 실시간 투자자 매매동향') + ' ' + tv('(억원)'), x, y + 13);
+  const dt = trDate((D.kospi && D.kospi.d) || (D.kosdaq && D.kosdaq.d) || '');
+  if (dt) {
+    capF(ctx, 10, 700); ctx.fillStyle = T.tx3; ctx.textAlign = 'right';
+    ctx.fillText(dt, rightX, y + 13); ctx.textAlign = 'left';
+  }
+  y += 18;
+  const colW = (inner - 14) / 2;
+  [['코스피', D.kospi], ['코스닥', D.kosdaq]].forEach(([mname, d], ci) => {
+    const cx = x + ci * (colW + 14), v = d || {};
+    const max = Math.max(...[v.p, v.f, v.o].filter(isNum).map(Math.abs), 0);
+    capF(ctx, 10.5, 800); ctx.fillStyle = T.tx;
+    ctx.fillText(tv(mname), cx, y + 10);
+    [['개인', v.p], ['외국인', v.f], ['기관', v.o]].forEach(([label, n], ri) => {
+      const ry = y + 19 + ri * 16;
+      capF(ctx, 9.5, 700); ctx.fillStyle = T.tx3; ctx.textAlign = 'left';
+      ctx.fillText(tv(label), cx, ry + 7);
+      capTrendBar(ctx, T, cx + 33, ry + 2, colW - 33 - 44, 5, n, max);
+      capF(ctx, 10.5, 800); ctx.fillStyle = !isNum(n) ? T.tx3 : n > 0 ? T.up : n < 0 ? T.down : T.tx3;
+      ctx.textAlign = 'right'; ctx.fillText(trAmt(n), cx + colW, ry + 7); ctx.textAlign = 'left';
+    });
+  });
+  return y + 19 + 3 * 16;
+}
+
 /* ── 🏠 홈 — 오늘의 글로벌 증시 요약 + 핵심 마켓 보드 ── */
 function capHomeImage() {
   const T = capTheme(), gap = 8, cellH = 62, cw = (CAP.W - CAP.pad * 2 - gap) / 2;
@@ -8863,6 +9068,7 @@ function capHomeImage() {
   const calTop = homeCalTop(), newsTop = homeNewsTop();
   const bodyTop = 120;                       /* 제목·부제 아래 본문 시작 */
   let est = bodyTop + gridH + 18;
+  if (MKT_TREND.data) est += 18 + 19 + 3 * 16 + 12;   // v4.7.1 · 투자자 매매동향 블록
   if (calTop.length) est += 18 + calTop.length * 20;
   if (newsTop.length) est += 18 + newsTop.length * 20;
   const base = est + 26;
@@ -8878,6 +9084,7 @@ function capHomeImage() {
     capCell(ctx, T, it, pad + col * (cw + gap), y + row * (cellH + gap), cw, cellH);
   });
   y += gridH + 18;
+  if (MKT_TREND.data) y = capTrendBlock(ctx, T, pad, inner, y, MKT_TREND.data, W - pad) + 12;
   if (calTop.length) {
     capF(ctx, 11.5, 800); ctx.fillStyle = T.tx2; ctx.textAlign = 'left';
     ctx.fillText(tv('오늘 주요 일정'), pad, y + 14);
@@ -9075,6 +9282,8 @@ async function doCapture(kind) {
     if (!CH.candles || CH.candles.length < 2 || !CH.view) { toast('차트를 아직 불러오는 중이에요 · 잠시 뒤 다시 눌러주세요'); return; }
   }
   try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (_) {}
+  /* v4.7.1 · 홈 캡처에는 오늘의 투자자 매매동향이 빠지지 않도록 최신 값을 한 번 더 확인한다 */
+  if (kind === 'home') { try { await loadMktTrend(); } catch (_) {} }
   let out = null;
   try {
     out = kind === 'chart' ? capChartImage()
@@ -9303,6 +9512,11 @@ function init() {
     if (document.visibilityState !== 'visible') return;
     if (state.nav === 'calendar' || state.nav === 'home') loadInvCal();
   }, 30000);
+  // v4.7.1 · 투자자 매매동향 — 홈을 보는 동안 25초마다 다시 읽는다(워커 캐시 20초)
+  setInterval(() => {
+    if (document.visibilityState !== 'visible') return;
+    if (state.nav === 'home') loadMktTrend();
+  }, 25000);
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     navigator.serviceWorker.register('sw.js').catch(() => {});
