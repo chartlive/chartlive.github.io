@@ -16,7 +16,7 @@
 import asyncio, json, os, sys
 from playwright.async_api import async_playwright
 
-URL = sys.argv[1] if len(sys.argv) > 1 else "https://dannyyoon7.github.io/market-live/"
+URL = sys.argv[1] if len(sys.argv) > 1 else "https://chartlive.github.io/"
 SHOT_DIR = os.environ.get("SHOT_DIR", "screenshots")
 os.makedirs(SHOT_DIR, exist_ok=True)
 

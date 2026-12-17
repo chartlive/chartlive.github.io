@@ -1,7 +1,7 @@
 import asyncio, json, time
 from playwright.async_api import async_playwright
 
-BASE = "https://dannyyoon7.github.io/market-live/"
+BASE = "https://chartlive.github.io/"
 SKIP_SEL = "[data-i18n-skip], script, style, textarea, canvas, .n-title, .n-desc"
 HANGUL = """
 (skipSel) => {

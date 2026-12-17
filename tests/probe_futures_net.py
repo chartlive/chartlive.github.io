@@ -38,7 +38,7 @@ async def main():
         b = await p.chromium.launch()
         ctx = await b.new_context()
         pg = await ctx.new_page()
-        await pg.goto("https://dannyyoon7.github.io/market-live/", wait_until="domcontentloaded")
+        await pg.goto("https://chartlive.github.io/", wait_until="domcontentloaded")
         out = await pg.evaluate(JS)
         print(json.dumps(out, ensure_ascii=False, indent=1))
         await b.close()

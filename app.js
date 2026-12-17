@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.5.1';
+const VERSION = 'v4.5.2';
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');
@@ -6402,7 +6402,7 @@ async function doAiShare() {
    논리 좌표 540px 폭으로 그리고 2배(1080px)로 구워 카톡에서도 글씨가 선명하다. */
 const CAP = { W:540, S:2, pad:22, blob:null, url:'', name:'', text:'' };
 const CAP_FONT = 'Pretendard, "Pretendard Variable", -apple-system, "Noto Sans KR", sans-serif';
-const CAP_SITE = 'dannyyoon7.github.io/market-live';
+const CAP_SITE = 'chartlive.github.io';
 
 function capTheme() {
   const light = (document.documentElement.dataset.theme || 'dark') === 'light';

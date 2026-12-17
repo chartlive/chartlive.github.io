@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# market-live → GitHub Pages 원클릭 배포
-#   전제: github.com/dannyyoon7 에 빈 Public 저장소 `market-live` 가 있고,
+# chartlive/chartlive.github.io → GitHub Pages 원클릭 배포
+#   전제: github.com/chartlive 에 빈 Public 저장소 `chartlive.github.io` 가 있고,
 #        Pickle의 GitHub 연결이 그 저장소에 쓰기 권한을 가짐.
-#   사용: bash projects/market-live/deploy.sh
+#   사용: bash projects/chartlive-site/deploy.sh
 set -euo pipefail
 
-OWNER="${GITHUB_OWNER:-dannyyoon7}"
-REPO="${GITHUB_REPO:-market-live}"
+OWNER="${GITHUB_OWNER:-chartlive}"
+REPO="${GITHUB_REPO:-chartlive.github.io}"
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$DIR"
 
@@ -37,4 +37,4 @@ gh api -X POST "repos/${OWNER}/${REPO}/pages" \
 
 echo "── 배포 상태"
 gh api "repos/${OWNER}/${REPO}/pages" --jq '.html_url, .status' 2>/dev/null || true
-echo "URL: https://${OWNER}.github.io/${REPO}/"
+echo "URL: https://${OWNER}.github.io/"

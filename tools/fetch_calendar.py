@@ -32,7 +32,7 @@ FEEDS = [
     ('nextweek', 'https://nfs.faireconomy.media/ff_calendar_nextweek.json'),
 ]
 KST = timezone(timedelta(hours=9))
-UA = 'MarketLive-calendar/1.0 (+https://dannyyoon7.github.io/market-live/)'
+UA = 'MarketLive-calendar/1.0 (+https://chartlive.github.io/)'
 
 
 def get(url, tries=3, wait=4):

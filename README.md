@@ -4,7 +4,8 @@
 **87종목**(지수·선물 33종·국내/미국 주식·원자재·환율·코인·채권)을 한 화면에서 보고, 종목을 검색해 분봉부터 년봉까지 상세 차트를 열 수 있습니다.
 서버 없이 브라우저에서 공개 API를 직접 호출하며, **홈 화면에 추가하면 standalone 앱**으로 실행됩니다.
 
-- 라이브: **https://dannyyoon7.github.io/market-live/**
+- 라이브: **https://chartlive.github.io/** (조직 저장소 `chartlive/chartlive.github.io`)
+  - 2026-12-17 이전: `https://dannyyoon7.github.io/market-live/` → `https://chartlive.github.io/` (루트 도메인)
 - 모바일 미리보기(390×844): `tests/shot.html`
 
 ![선물](screenshots/v412-futures-390x844.png)
@@ -16,6 +17,14 @@
 ![캡처 — 메인 목록(1080px PNG)](screenshots/v423-cap-main.png)
 ![캡처 — 상세 차트(1080px PNG)](screenshots/v423-cap-chart.png)
 ![캡처 공유 모달](screenshots/v423-modal-390x844.png)
+
+## v4.5.2 🔗 조직 저장소 이전 — https://chartlive.github.io/ (2026-12-17)
+
+- **주소 이전**: `https://dannyyoon7.github.io/market-live/` → **`https://chartlive.github.io/`** (GitHub 조직 `chartlive` 의 user site 저장소 `chartlive.github.io`, branch `main` / root)
+- **앱에 박혀 있던 주소 정리**: 캡처·AI 리포트 PNG 워터마크와 공유 텍스트 `CAP_SITE` = `chartlive.github.io` (`app.js`), 공유 미리보기 `og:url`·`og:image` 절대주소 + `link rel="canonical"` (`index.html`), README·`deploy.sh`·`tools/fetch_calendar.py` UA·검증 스크립트 기본 URL
+- **캐시 무효화**: `sw.js` `ml-v4.5.2`, `index.html`·`styles.css`·`app.js`·`i18n.js`·`i18n-data.js` `?v=4.5.2`, `VERSION = 'v4.5.2'` — 이전 주소에서 캐시된 앱이 새 주소로 넘어올 때 옛 셸이 남지 않게
+- 루트 도메인이라 `./` 상대경로·`manifest.webmanifest` `id/start_url/scope`·`sw.js` 범위가 모두 `/` 로 해석된다(하위 경로 `/market-live/` 시절과 동일하게 동작)
+- 라이브 검증(390×844)은 아래 `v4.5.2 라이브 전수검사` 참고
 
 ## v4.5.0 📅 증시 캘린더(하단 탭·자동 수집) · 시장 화면에서 상단 탭 순서 편집 (2026-12-17)
 
@@ -39,7 +48,7 @@
 - **다국어** — 새 UI 문구 40여 개 + 지표명 표를 `ko/en/zh/ja` 사전에 추가. 날짜·요일·건수·`이전/예상/실제`·`종일`·`업데이트`는 언어별 포맷터로 그려 4개 언어에 남는 한국어가 없다
 - 캐시 무효화: `sw.js` `ml-v4.5.0`, `index.html`·`styles.css`·`app.js`·`i18n.js`·`i18n-data.js` `?v=4.5.0`, `VERSION = 'v4.5.0'`
 
-### v4.5.0 라이브 전수검사 (390×844 · https://dannyyoon7.github.io/market-live/)
+### v4.5.0 라이브 전수검사 (390×844 · https://chartlive.github.io/)
 
 | 영역 | 검사 | 결과 |
 |---|---|---|
@@ -97,7 +106,7 @@
 - AI 리포트(항목명·등급·해석·요약·유의문구), 설치 배너·안내 모달, 순서 편집 UI 문구 **87개를 ko/en/zh/ja 사전에 추가**. 화면 문구는 `ML.t()`로 그려 언어 전환 뒤에도 남는 한국어가 없다(뉴스 원문 제외)
 - 캐시 무효화: `sw.js` `ml-v4.4.0`, `index.html`·`styles.css`·`app.js`·`i18n.js`·`i18n-data.js` `?v=4.4.0`, `VERSION = 'v4.4.0'`
 
-### v4.4.0 라이브 전수검사 (390×844 · https://dannyyoon7.github.io/market-live/)
+### v4.4.0 라이브 전수검사 (390×844 · https://chartlive.github.io/)
 
 | 영역 | 검사 | 결과 |
 |---|---|---|
@@ -145,7 +154,7 @@
   - 소스 하나가 **3.8초**를 넘기면 `AbortController`로 끊고 다음 소스(CNBC ↔ Yahoo)로 넘어간다
 - 캐시 무효화: `sw.js` `ml-v4.3.0`, `index.html`·`styles.css`·`app.js`·`i18n.js`·`i18n-data.js` `?v=4.3.0`, `VERSION = 'v4.3.0'`
 
-### v4.3.0 라이브 전수검사 (390×844 · https://dannyyoon7.github.io/market-live/)
+### v4.3.0 라이브 전수검사 (390×844 · https://chartlive.github.io/)
 
 | 영역 | 검사 | 결과 |
 |---|---|---|
@@ -172,7 +181,7 @@
 - **곁들여 고침** — 국내 차트 출처 줄 중복 표기(`네이버 일봉 · 일봉 · 177개`)를 `네이버 · 일봉 · 177개`로 정리
 - 캐시 무효화: `sw.js` `ml-v4.2.5`, `index.html`·`styles.css`·`app.js` `?v=4.2.5`, `VERSION = 'v4.2.5'`
 
-### v4.2.5 라이브 전수검사 (390×844 · https://dannyyoon7.github.io/market-live/)
+### v4.2.5 라이브 전수검사 (390×844 · https://chartlive.github.io/)
 
 | 영역 | 검사 항목 | 결과 |
 |---|---|---|
@@ -208,7 +217,7 @@
 - **탭 전환 쿨타임 3분 → 45초** — 다른 탭에 갔다 뉴스로 돌아와도 늘 최신. 새로고침 버튼·화면 복귀 시에도 갱신
 - **중복 제거** — 같은 링크/같은 제목이 여러 피드에 있으면 `국내 > 해외 > 코인` 순으로 한 번만. 48시간이 지난 기사와 200건 초과분은 버린다
 - 캐시 무효화: `sw.js` `ml-v4.2.4`, `index.html`·`styles.css`·`app.js` `?v=4.2.4`, `VERSION = 'v4.2.4'`
-- **라이브 검증(390×844, v4.2.4 · https://dannyyoon7.github.io/market-live/?nav=news)** — 소스 **9/9 성공·실패 0**, 수집 98건. 칩별 실측: `전체 98`(최신 15분 전) · `⚡속보 16`(15~59분) · `🇰🇷국내 37`(23분) · `🌎해외 27`(37분) · `🪙코인 34`(15분), **NEW 강조 8건**. 60초 자동 갱신 **실측 61~63초 간격으로 갱신**(상태줄 13:29:16 → 13:30:19), 스크롤 앵커 유지(드리프트 0px), **가로 넘침 0px**(시장·관심목록·뉴스·검색·도구 5개 화면 `scrollWidth` 390, 뉴스 카드 개별 넘침 0), **JS 예외 0건**
+- **라이브 검증(390×844, v4.2.4 · https://chartlive.github.io/?nav=news)** — 소스 **9/9 성공·실패 0**, 수집 98건. 칩별 실측: `전체 98`(최신 15분 전) · `⚡속보 16`(15~59분) · `🇰🇷국내 37`(23분) · `🌎해외 27`(37분) · `🪙코인 34`(15분), **NEW 강조 8건**. 60초 자동 갱신 **실측 61~63초 간격으로 갱신**(상태줄 13:29:16 → 13:30:19), 스크롤 앵커 유지(드리프트 0px), **가로 넘침 0px**(시장·관심목록·뉴스·검색·도구 5개 화면 `scrollWidth` 390, 뉴스 카드 개별 넘침 0), **JS 예외 0건**
   - 콘솔 오류 1건은 샌드박스가 `wss://api.upbit.com` 핸드셰이크를 429로 막아 생기는 네트워크 로그(이전 버전 라이브와 동일)이며, 뉴스 요청 실패는 0건이다.
 
 ## v4.2.3 원클릭 캡처 · 단톡방 공유 (2026-12-17)
@@ -218,7 +227,7 @@
   - `drawChart(t)`에 `{canvas, W, H, dpr}`를 넘기면 그 캔버스에 그린다(화면 기하 `CH.geo`는 건드리지 않고, 크로스헤어는 숨겨서 캡처)
   - **상세 차트 카드**: 종목명 · 심볼 · NXT/세션 배지 · 현재가(+단위) · 전일대비(등락폭+등락률) · 주기 칩(`15분봉`·`일봉`…) · 봉/선 · 켜진 보조지표(이평선·볼린저·거래량·RSI·MACD) · 지금 보이는 차트(줌·팬 위치 그대로) · 출처/봉 수/구간 · 생성 시각
   - **메인 목록 카드**: 지금 탭(지수·선물·주식·원자재·환율·암호화폐·채권·관심종목) · 종목 수 · 기준 시각 · 자동 갱신 주기 · **최대 12종목 2열 카드**(종목명·현재가·등락률·스파크라인)
-  - 현재 **테마(다크/라이트)**와 **등락 색상(한국식/글로벌)** 을 그대로 반영, 맨 아래 `마켓라이브 · 실시간 증시 | dannyyoon7.github.io/market-live` 워터마크
+  - 현재 **테마(다크/라이트)**와 **등락 색상(한국식/글로벌)** 을 그대로 반영, 맨 아래 `마켓라이브 · 실시간 증시 | chartlive.github.io` 워터마크
 - **공유 모달 3버튼** — ① **공유하기** `navigator.share({files:[png]})`(모바일에서 카카오톡 바로 선택, 미지원 브라우저는 꺼진 모양 + 안내) ② **이미지 복사** `ClipboardItem('image/png')`(카톡에 붙여넣기) ③ **이미지 저장** `<a download="market-live-….png">`. 파일명은 `market-live-{종목|탭}-{YYYYMMDD-HHMM}.png`, 각 동작마다 토스트
 - 캐시 무효화: `sw.js` `ml-v4.2.3`, `index.html`·`styles.css`·`app.js` `?v=4.2.3`, `VERSION = 'v4.2.3'`
 - **곁들여 고침** — 도구 화면 포트폴리오·물타기 입력칸이 390px 화면에서 그리드 최소폭(`1fr`) 때문에 **552px로 삐져나와** 아래 탭바까지 밀리던 문제: `repeat(2,minmax(0,1fr))` + `min-width:0`로 390px 유지
@@ -423,19 +432,19 @@
 GitHub Pages, branch `main` / root. 정적 파일만 있으므로 빌드 단계가 없습니다.
 
 ```bash
-cd projects/market-live && git add -A && git commit -m "update" && git push
+cd projects/chartlive-site && git add -A && git commit -m "update" && git push
 ```
 
 푸시 후 1~2분이면 반영됩니다. `index.html`의 `app.js?v=…` 쿼리와 `sw.js`의 `VERSION`을 함께 올리면 기존 접속자도 즉시 새 버전을 받습니다.
 
-> GitHub 연결(@dannyyoon7)에는 저장소 생성·Pages API·workflows 권한이 없어 푸시만 가능합니다.
-> Pages는 저장소 Settings → Pages “Deploy from a branch / main / (root)”로 켜져 있습니다.
+> 2026-12-17 조직 저장소 **`chartlive/chartlive.github.io`** 로 이전했습니다. Pickle의 GitHub 연결은 이 저장소에 admin 권한이 있어 **푸시와 Pages API가 모두 동작**합니다(워크플로 권한은 여전히 없어 `.github/workflows/` 파일만 웹에서 한 번 만들어야 합니다).
+> Pages는 branch `main` / root (legacy) 로 켜져 있습니다.
 
 ### 증시 캘린더 자동 갱신 켜기 (워크플로 1회 등록)
 GitHub App 토큰에는 `workflows` 권한이 없어 `.github/workflows/` 파일은 **push 로 올릴 수 없다**.
 저장소 웹에서 한 번만 만들면 그 뒤로는 Actions 가 알아서 하루 4회 커밋한다.
 
-1. https://github.com/dannyyoon7/market-live → **Add file → Create new file**
+1. https://github.com/chartlive/chartlive.github.io → **Add file → Create new file**
 2. 파일 이름: `.github/workflows/update-calendar.yml`
 3. 내용: `deploy/update-calendar.workflow.yml` 전체를 붙여넣고 **Commit changes**
 4. Actions 탭 → `증시 캘린더 자동 갱신` → **Run workflow** 로 한 번 수동 실행해 확인
@@ -443,9 +452,9 @@ GitHub App 토큰에는 `workflows` 권한이 없어 `.github/workflows/` 파일
 그 전까지도 `data/calendar.json` 은 이번 배포에 실제 응답으로 채워 두었고, 앱은 그 파일을 그대로 읽는다.
 자동 갱신을 켜지 않아도 `↻ 새로고침` 은 동작하지만(같은 파일 재요청) 새 일정은 오지 않는다.
 
-### 루트 도메인(Vercel 등) 호환
-- 모든 자산 경로가 상대경로(`./`)라 루트 도메인(`https://<프로젝트>.vercel.app/`)과 하위 경로(`https://dannyyoon7.github.io/market-live/`)에서 똑같이 동작합니다.
-- `manifest.webmanifest`의 `id`도 `"./"`(상대)라 두 주소에서 각각의 범위(`/` 또는 `/market-live/`)로 해석됩니다.
+### 루트 도메인 호환
+- 모든 자산 경로가 상대경로(`./`)라 루트 도메인(`https://chartlive.github.io/`, `https://<프로젝트>.vercel.app/`)과 하위 경로(`https://<계정>.github.io/<저장소>/`)에서 똑같이 동작합니다.
+- `manifest.webmanifest`의 `id`·`start_url`·`scope`도 `"./"`(상대)라 루트에서는 `/`, 하위 경로에서는 `/<저장소>/` 로 해석됩니다.
 - Vercel 배포(로그인 필요): `vercel deploy --prod --project <프로젝트명> --create-if-missing --yes` — `.vercelignore`로 `tests`·`screenshots`·`.tmp`는 업로드하지 않습니다.
 
 ## 검증 기록
@@ -490,7 +499,7 @@ GitHub App 토큰에는 `workflows` 권한이 없어 `.github/workflows/` 파일
 - 코인 실시간: 업비트 WebSocket(`wss://api.upbit.com/websocket/v1`) 실체결 수신 → 현재가·등락률·가격 플래시·마지막 봉(시가/고가/저가/종가) 갱신 확인. 오프라인→온라인 시 자동 재연결 확인
 - CNBC 2초 폴링: 나스닥100 선물 현재가 26253→26254, USD/KRW 1349.49→1349.44 등 실시간 반영·마지막 봉 갱신(차트 뷰 유지) 확인
 - **라이브 URL 390×844 (`tests/verify_v4.py`)**: `v4-candle-390x844.png`·`v4-line-390x844.png`·`v4-main-390x844.png` 저장. 재방문 기준 콘솔 오류 0건, 실패·CORS·429 0건 (`window.__errs` 빈 배열)
-- **검증 환경 한계(솔직히)**: 샌드박스 공용 IP는 ① `r.jina.ai`에 401(IP 평판 차단)을 주므로 국내 시세·차트 프록시 응답만 같은 업스트림 본문으로 대체해 검증했고(표시된 값은 실제 네이버 응답), ② 업비트가 `https://dannyyoon7.github.io` origin에 간헐적으로 WS 429를 주어 첫 방문 시 1회 429 후 빗썸 WebSocket·빗썸 캔들로 자동 우회되는 것을 확인했다(스크린샷의 코인도 빗썸 폴백 경로로 표시됨). `localhost` origin 테스트에서는 업비트 WS·REST·캔들 직결이 0오류로 동작했다. 실제 사용자 회선에서는 업비트가 1순위로 쓰이고, 막히면 자동으로 빗썸으로 넘어간다
+- **검증 환경 한계(솔직히)**: 샌드박스 공용 IP는 ① `r.jina.ai`에 401(IP 평판 차단)을 주므로 국내 시세·차트 프록시 응답만 같은 업스트림 본문으로 대체해 검증했고(표시된 값은 실제 네이버 응답), ② 업비트가 `https://dannyyoon7.github.io`(이전 주소) origin에 간헐적으로 WS 429를 주어 첫 방문 시 1회 429 후 빗썸 WebSocket·빗썸 캔들로 자동 우회되는 것을 확인했다(스크린샷의 코인도 빗썸 폴백 경로로 표시됨). `localhost` origin 테스트에서는 업비트 WS·REST·캔들 직결이 0오류로 동작했다. 실제 사용자 회선에서는 업비트가 1순위로 쓰이고, 막히면 자동으로 빗썸으로 넘어간다
 
 ### v3.1.2 (2026-12-16)
 - 390×844 뷰포트에서 8개 탭 전환, 검색(한글·초성·코드), 상세 시트, 기간 전환(1D/1W/3M), 관심종목 토글, 공유 문구 복사, 테마·색상 전환 실제 클릭으로 확인

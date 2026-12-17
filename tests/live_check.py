@@ -1,6 +1,6 @@
 import asyncio, collections, json, sys
 from playwright.async_api import async_playwright
-URL="https://dannyyoon7.github.io/market-live/"
+URL="https://chartlive.github.io/"
 async def main(name, vp, dev, seconds=25):
     async with async_playwright() as p:
         b=await p.chromium.launch(); ctx=await b.new_context(viewport=vp, device_scale_factor=dev)

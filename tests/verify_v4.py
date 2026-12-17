@@ -1,6 +1,6 @@
 """v4 차트·실시간 검증 스크립트 (Playwright)
 사용:
-  LD_LIBRARY_PATH=/workspace/.chromeruntime/lib python3 tests/verify_v4.py https://dannyyoon7.github.io/market-live/
+  LD_LIBRARY_PATH=/workspace/.chromeruntime/lib python3 tests/verify_v4.py https://chartlive.github.io/
 옵션 환경변수:
   SHOT_DIR=screenshots  스크린샷 저장 폴더
   MOCK_JINA=1           r.jina.ai가 막힌 테스트 환경에서만: 같은 업스트림 본문으로 대체(프록시 정상 상황 재현)
@@ -8,7 +8,7 @@
 import asyncio, json, os, sys, urllib.parse, urllib.request, collections
 from playwright.async_api import async_playwright
 
-URL = sys.argv[1] if len(sys.argv) > 1 else "https://dannyyoon7.github.io/market-live/"
+URL = sys.argv[1] if len(sys.argv) > 1 else "https://chartlive.github.io/"
 SHOT_DIR = os.environ.get("SHOT_DIR", "screenshots")
 MOCK_JINA = os.environ.get("MOCK_JINA") == "1"
 os.makedirs(SHOT_DIR, exist_ok=True)

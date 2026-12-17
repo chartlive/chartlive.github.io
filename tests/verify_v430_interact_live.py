@@ -1,7 +1,7 @@
 import asyncio, json, time
 from playwright.async_api import async_playwright
 
-BASE = "https://dannyyoon7.github.io/market-live/"
+BASE = "https://chartlive.github.io/"
 
 async def touch(cdp, x, y, t="touchMove"):
     await cdp.send("Input.dispatchTouchEvent", {"type": t, "touchPoints": [] if t == "touchEnd" else [{"x": x, "y": y}]})
