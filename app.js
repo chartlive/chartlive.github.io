@@ -4697,7 +4697,11 @@ function capChartImage() {
   // 차트 출처·구간
   const footBase = y + 14;
   capF(ctx, 10, 700); ctx.fillStyle = T.tx3; ctx.textAlign = 'left';
-  ctx.fillText([CH.src || tfLabel(CH.range), `${CH.candles.length}봉`].join(' · '), pad, footBase);
+  // CH.src 는 이미 "네이버 일봉 · 일봉"처럼 주기를 포함한다 — 같은 주기를 두 번 쓰지 않는다
+  const rlbl = ' · ' + tfLabel(CH.range);
+  let srcTxt = CH.src || tfLabel(CH.range);
+  if (srcTxt.endsWith(rlbl)) srcTxt = srcTxt.slice(0, -rlbl.length);
+  ctx.fillText([srcTxt, `${CH.candles.length}봉`].join(' · '), pad, footBase);
   const rl = $('#chartRange');
   if (rl && rl.textContent) { ctx.textAlign = 'right'; ctx.fillText(rl.textContent, W - pad, footBase); ctx.textAlign = 'left'; }
 
