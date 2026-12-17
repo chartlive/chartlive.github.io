@@ -963,6 +963,34 @@ main{ padding-bottom:calc(var(--nav-h) + 26px + env(safe-area-inset-bottom)); }
 .ai-chips .mt i{ font-style:normal; font-size:9px; font-weight:800; color:var(--tx-3); opacity:.85; }
 .ai-tip .n-title{ display:inline; font:inherit; font-weight:650; color:var(--tx-2); }
 
+/* ═════════ v4.5.1 · 💡 AI 종합 분석 의견 · 핵심 지표 요약 그리드 ═════════ */
+.ai-grid-h{ margin-top:12px; font-size:11px; font-weight:800; color:var(--tx-2); letter-spacing:-.2px; }
+.ai-grid{ margin-top:6px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+.ai-gt{ min-width:0; padding:8px 9px 7px; border-radius:10px; background:var(--card-2); border:1px solid var(--line); }
+.ai-gt em{ display:block; font-style:normal; font-size:9.5px; font-weight:750; color:var(--tx-3); letter-spacing:.1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ai-gt b{ display:block; margin-top:3px; font-size:14px; font-weight:800; letter-spacing:-.3px; color:var(--tx); font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ai-gt b.up{ color:var(--up); }
+.ai-gt b.down{ color:var(--down); }
+.ai-gt small{ display:block; margin-top:1px; font-size:9.5px; font-weight:650; color:var(--tx-2); line-height:1.35; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-variant-numeric:tabular-nums; }
+.ai-op{
+  margin-top:10px; padding:11px 12px 10px; border-radius:12px;
+  background:linear-gradient(160deg, color-mix(in srgb, var(--accent) 12%, transparent), color-mix(in srgb, var(--accent) 2%, transparent));
+  border:1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+}
+.ai-op-h{ display:flex; align-items:center; gap:5px; font-size:13px; font-weight:800; letter-spacing:-.3px; color:var(--tx); }
+.ai-op-sec{ margin-top:9px; }
+.ai-op-sec h4{ display:flex; align-items:center; gap:6px; font-size:11px; font-weight:800; color:var(--tx); letter-spacing:-.2px; }
+.ai-op-sec h4 i{
+  flex:0 0 auto; display:inline-grid; place-items:center; width:15px; height:15px; border-radius:5px;
+  background:color-mix(in srgb, var(--accent) 22%, transparent); color:var(--accent);
+  font-style:normal; font-size:9px; font-weight:800; line-height:1;
+}
+:root[data-theme="light"] .ai-op-sec h4 i{ color:#2b56d6; }
+.ai-op-sec p{ margin-top:3px; font-size:11.5px; line-height:1.62; color:var(--tx-2); word-break:keep-all; overflow-wrap:anywhere; }
+.ai-op-sec p b{ color:var(--tx); font-weight:750; }
+.ai-op .n-title{ font:inherit; color:var(--tx-2); }
+.ai-op-foot{ margin-top:9px; padding-top:8px; border-top:1px dashed var(--line); font-size:10px; font-weight:650; color:var(--tx-3); line-height:1.5; word-break:keep-all; overflow-wrap:anywhere; }
+
 /* ═════════ v4.5.0 · 📅 증시 캘린더 · 시장 화면 탭 순서 편집 ═════════ */
 
 /* ── 캘린더 탭 ── */

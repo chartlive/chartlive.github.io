@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.5.0';
+const VERSION = 'v4.5.1';
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');
@@ -5439,7 +5439,8 @@ function aiValuation(it, f) {
   const tip = chips
     ? `<div class="ai-chips">${chips}</div><p class="ai-tip">${AI_TXT('있는 지표만으로 계산했어요')}</p>`
     : `<p class="ai-tip">${AI_TXT('가용 지표 없음')}</p>`;
-  return { score, parts, pos52, posDay, per: f.per, pbr: f.pbr, divy: f.divy, tip };
+  return { score, parts, pos52, posDay, per: f.per, pbr: f.pbr, divy: f.divy, tip,
+    w52h: f.w52h, w52l: f.w52l, high: q.high, low: q.low };
 }
 
 /* ── 2) 차트 추세 (일봉) ── */
@@ -5526,7 +5527,7 @@ function aiHeat(it, candles) {
     `${rsiW ? ` (${AI_TXT(rsiW)})` : ''} · ${AI_TXT('MACD')} ${macdW ? AI_TXT(macdW) : '–'}` +
     `${isNum(pb) ? ` · ${AI_TXT('볼린저')} ${Math.round(pb * 100)}%` : ''}` +
     `${isNum(vr) ? ` · ${AI_TXT('거래량')} ${vr.toFixed(1)}${AI_TXT('배')}` : ''}</p>`;
-  return { score, rsi, rsiW, macdW, pb, vr, tip };
+  return { score, rsi, rsiW, macdW, pb, vr, tip, hist, hist1, bbUp: up, bbLo: lo };
 }
 
 /* ── 4) 실시간 뉴스 분위기 ── */
@@ -5553,7 +5554,7 @@ function aiKeywords(it) {
 }
 function aiNews(it) {
   if (!NEWS.items.length) {
-    return { score: 50, n: 0, pos: 0, neg: 0, word: '중립', tip: `<p class="ai-tip">${AI_TXT('뉴스를 아직 불러오지 못했어요')}</p>` };
+    return { score: 50, n: 0, pos: 0, neg: 0, word: '중립', tip: `<p class="ai-tip">${AI_TXT('뉴스를 아직 불러오지 못했어요')}</p>`, tops: [] };
   }
   const keys = aiKeywords(it);
   const hits = [];
@@ -5574,7 +5575,559 @@ function aiNews(it) {
     ? `<p class="ai-tip">${AI_TXT('관련 기사')} <b>${n}</b> · ${AI_TXT('호재')} ${pos} · ${AI_TXT('악재')} ${neg}` +
       `${top ? `<br><span class="n-title">${String(top.title || '').slice(0, 70)}</span>` : ''}</p>`
     : `<p class="ai-tip">${AI_TXT('최근 직접 기사 없음')} — ${AI_TXT('중립 50점')}</p>`;
-  return { score, n, pos, neg, word, tip, top: top ? top.title : '' };
+  return { score, n, pos, neg, word, tip, top: top ? top.title : '', tops: hits.slice(0, 3).map(h => String(h.title || '')) };
+}
+
+/* ═══════════════════════════════════════════════════════════
+   v4.5.1 · 💡 AI 종합 분석 의견 · 핵심 지표 요약 그리드
+   ─ 추가 요청 0건: AI.res 에 이미 계산된 실제 수치만 재료로 쓴다.
+   ─ 문장은 언어별 템플릿으로 직접 만든다(ko/en/zh/ja).
+     화면 번역기를 거치지 않아 숫자·조사가 섞인 문장도 4개 언어에서 자연스럽다.
+   ═══════════════════════════════════════════════════════════ */
+function aiOpLang() { try { return (window.ML && ML.lang && ML.lang()) || 'ko'; } catch (_) { return 'ko'; } }
+const AOP_B = (x) => `<b>${x}</b>`;
+const AOP_ESC = (s) => String(s).replace(/[&<>"]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
+const aopSgn = (v) => isNum(v) ? (v > 0 ? '+' : '') + v.toFixed(1) + '%' : '–';
+/* 가격 표기 — 한국어 밖에서는 원(KRW)을 ₩ 로 써서 문장 속에 한글이 섞이지 않게 */
+function aopPrice(it, v) {
+  if (!isNum(v)) return '–';
+  if (it.unit === 'KRW' && aiOpLang() !== 'ko') return '₩' + fmt(v, dpOf(it, v));
+  return pricePlain(it, v);
+}
+
+function aiOpCtx(r) {
+  const it = r.it, q = state.quotes[it.id] || {}, v = r.val || {}, t = r.trend || {}, h = r.heat || {}, n = r.news || {};
+  const p = q.p;
+  const c = { it, q, r, p };
+  c.pct = isNum(q.pc) ? q.pc : NaN;
+  c.dir = dirOf(q.pc);
+  c.pos52 = isNum(v.pos52) ? Math.round(v.pos52 * 100) : null;
+  c.posDay = isNum(v.posDay) ? Math.round(v.posDay * 100) : null;
+  c.w52h = isNum(v.w52h) ? v.w52h : NaN;
+  c.w52l = isNum(v.w52l) ? v.w52l : NaN;
+  c.hi = isNum(q.high) ? q.high : NaN;
+  c.lo = isNum(q.low) ? q.low : NaN;
+  c.per = isNum(v.per) && v.per > 0 ? v.per : NaN;
+  c.pbr = isNum(v.pbr) && v.pbr > 0 ? v.pbr : NaN;
+  c.divy = isNum(v.divy) ? v.divy : NaN;
+  c.hasFund = isNum(c.per) || isNum(c.pbr) || isNum(c.divy);
+  c.dev = isNum(t.dev) ? t.dev : NaN;
+  c.slope = isNum(t.slope) ? t.slope : NaN;
+  c.m5 = isNum(t.m5) ? t.m5 : NaN;
+  c.m20 = isNum(t.m20) ? t.m20 : NaN;
+  c.m60 = isNum(t.m60) ? t.m60 : NaN;
+  c.word = t.word || '';
+  c.rsi = isNum(h.rsi) ? h.rsi : NaN;
+  c.rsiW = h.rsiW || '';
+  c.macdW = h.macdW || '';
+  c.hist = isNum(h.hist) ? h.hist : NaN;
+  c.hist1 = isNum(h.hist1) ? h.hist1 : NaN;
+  c.pb = isNum(h.pb) ? h.pb : NaN;
+  c.vr = isNum(h.vr) ? h.vr : NaN;
+  c.bbUp = isNum(h.bbUp) ? h.bbUp : NaN;
+  c.bbLo = isNum(h.bbLo) ? h.bbLo : NaN;
+  c.nN = n.n | 0; c.nPos = n.pos | 0; c.nNeg = n.neg | 0; c.nWord = n.word || '중립';
+  c.tops = Array.isArray(n.tops) ? n.tops.filter(Boolean) : (n.top ? [n.top] : []);
+  c.scores = { val: v.score | 0, trend: t.score | 0, heat: h.score | 0, news: n.score | 0 };
+  /* 구간·방향 코드 — 문장 템플릿이 언어별로 이 코드를 단어로 바꾼다 */
+  c.band52 = c.pos52 == null ? '' : c.pos52 < 25 ? 'low' : c.pos52 < 50 ? 'midLow' : c.pos52 < 75 ? 'midHigh' : 'high';
+  c.perBand = !isNum(c.per) ? '' : c.per <= 8 ? 'cheap' : c.per <= 18 ? 'fair' : c.per <= 25 ? 'moderate' : c.per <= 35 ? 'rich' : 'expensive';
+  c.pbrBand = !isNum(c.pbr) ? '' : c.pbr <= 1 ? 'deep' : c.pbr <= 2.5 ? 'fair' : c.pbr <= 4 ? 'high' : 'premium';
+  c.divBand = !isNum(c.divy) ? '' : c.divy <= 0 ? 'zero' : c.divy < 1 ? 'low' : c.divy < 2 ? 'ok' : c.divy < 3 ? 'good' : c.divy < 4 ? 'high' : 'very';
+  c.devBand = !isNum(c.dev) ? '' : c.dev >= 12 ? 'hot' : c.dev >= 5 ? 'high' : c.dev >= 0 ? 'ok' : c.dev >= -3 ? 'dip' : c.dev >= -8 ? 'below' : 'deep';
+  c.slopeBand = !isNum(c.slope) ? '' : c.slope > 0.3 ? 'up' : c.slope < -0.3 ? 'down' : 'flat';
+  c.vrBand = !isNum(c.vr) ? '' : c.vr >= 2.5 ? 'hot' : c.vr >= 1.2 ? 'busy' : c.vr >= 0.8 ? 'normal' : 'quiet';
+  c.pbBand = !isNum(c.pb) ? '' : c.pb > 1 ? 'over' : c.pb >= 0.8 ? 'nearUp' : c.pb >= 0.2 ? 'mid' : c.pb >= 0 ? 'nearLo' : 'under';
+  c.macdUp = isNum(c.hist) && isNum(c.hist1) ? c.hist > c.hist1 : isNum(c.hist) ? c.hist > 0 : false;
+  c.macdBand = c.macdW === '양전' ? (c.macdUp ? 'posUp' : 'posDown') : c.macdW === '음전' ? (c.macdUp ? 'negUp' : 'negDown') : '';
+  const ts = c.scores.trend, hs = c.scores.heat;
+  c.verdict = ts >= 70 && hs >= 60 ? 'strong' : ts >= 60 && hs < 45 ? 'trendOnly' : ts < 45 && hs >= 60 ? 'reboundOnly' : ts < 45 && hs < 45 ? 'weak' : 'neutral';
+  c.advice = c.devBand === 'hot' ? 'hot' : c.devBand === 'deep' ? 'deep' : c.pbBand === 'over' ? 'over' : c.pbBand === 'under' ? 'under' : 'mid';
+  c.dUp = isNum(c.bbUp) && isNum(p) && p ? (c.bbUp / p - 1) * 100 : NaN;
+  c.dLo = isNum(c.bbLo) && isNum(p) && p ? (c.bbLo / p - 1) * 100 : NaN;
+  /* 지지·저항 후보 — 현재가 기준 아래/위로 실제로 놓인 선만 고른다 */
+  c.below = []; c.above = [];
+  const lv = (name, val, gap) => ({ name, val, gap });
+  if (isNum(c.m20) && isNum(p)) (c.m20 <= p ? c.below : c.above).push(lv('ma20', c.m20, (c.m20 / p - 1) * 100));
+  if (isNum(c.bbLo) && isNum(p)) (c.bbLo <= p ? c.below : c.above).push(lv('bbLo', c.bbLo, (c.bbLo / p - 1) * 100));
+  if (isNum(c.bbUp) && isNum(p)) (c.bbUp > p ? c.above : c.below).push(lv('bbUp', c.bbUp, (c.bbUp / p - 1) * 100));
+  c.below.sort((a, b) => b.val - a.val); c.above.sort((a, b) => a.val - b.val);
+  c.toHi = isNum(c.w52h) && isNum(p) && p ? (c.w52h / p - 1) * 100 : NaN;
+  c.toLo = isNum(c.w52l) && isNum(p) && p ? (p / c.w52l - 1) * 100 : NaN;
+  return c;
+}
+
+/* ── 한국어 ── */
+function aopKo(c) {
+  const it = c.it, px = (v) => aopPrice(it, v);
+  const s1 = [];
+  if (c.pos52 != null) {
+    const zone = {
+      low: '52주 최저가 부근의 바닥권으로 추가 하락 여지는 상대적으로 좁지만 반등 탄력도 아직 확인되지 않은 자리',
+      midLow: '52주 범위 하단~중단에 머물러 아직 추세 전환을 확인하기 이른 자리',
+      midHigh: '52주 범위 상단 절반에서 강세를 유지하고 있는 자리',
+      high: '52주 최고가 부근의 고점권으로 신고가 기대와 차익 매물 부담이 함께 있는 자리',
+    }[c.band52];
+    s1.push(`현재가는 52주 최저 ${px(c.w52l)}~최고 ${px(c.w52h)} 범위의 ${AOP_B(c.pos52 + '%')} 지점으로, ${zone}입니다.`);
+    if (isNum(c.toHi) && isNum(c.toLo)) s1.push(`52주 고점까지는 ${AOP_B(aopSgn(c.toHi))}의 상승 여력이, 저점까지는 ${AOP_B('-' + c.toLo.toFixed(1) + '%')}의 하방 여지가 남아 있습니다.`);
+  }
+  if (c.hasFund) {
+    const bits = [];
+    if (isNum(c.per)) bits.push(`PER ${AOP_B(fmt(c.per, c.per < 10 ? 2 : 1) + '배')}(${({
+      cheap: '이익 대비 저렴한 구간', fair: '무난한 수준', moderate: '성장 기대가 일부 반영된 수준', rich: '다소 높은 편', expensive: '이익 대비 부담이 큰 고밸류',
+    })[c.perBand]})`);
+    if (isNum(c.pbr)) bits.push(`PBR ${AOP_B(fmt(c.pbr, 2) + '배')}(${({
+      deep: '자산가치 이하로 저평가', fair: '자산가치 대비 무난', high: '자산 대비 다소 높은 편', premium: '자산가치 대비 높은 프리미엄',
+    })[c.pbrBand]})`);
+    if (isNum(c.divy)) bits.push(`배당수익률 ${AOP_B(fmt(c.divy, 2) + '%')}(${({
+      zero: '배당 없음', low: '배당 매력은 크지 않음', ok: '배당을 조금 기대할 수 있는 수준', good: '배당 매력 양호', high: '배당 매력이 높은 편', very: '고배당주로 분류될 만큼 높음',
+    })[c.divBand]})`);
+    s1.push(`재무 지표는 ${bits.join(', ')}입니다.`);
+    const vv = c.scores.val >= 70 ? '매력이 높은 편' : c.scores.val >= 55 ? '무난한 수준' : c.scores.val >= 40 ? '가격 위치는 중립적' : '현재 가격 부담이 큰 편';
+    s1.push(`밸류에이션 점수 ${AOP_B(c.scores.val + '점')} 기준으로는 ${vv}입니다.`);
+  } else if (c.pos52 != null) {
+    s1.push('PER·PBR·배당 같은 재무 지표는 제공되지 않아 52주 가격 위치와 당일 등락만으로 평가했습니다.');
+  }
+  if (c.pos52 == null && !c.hasFund) {
+    if (c.posDay != null && isNum(c.lo) && isNum(c.hi)) {
+      const z = c.posDay < 30 ? '당일 저가 부근에서 반등을 시도하고 있는 자리' : c.posDay < 70 ? '당일 중간대에서 등락하고 있는 자리' : '당일 고가 부근에서 강세를 유지하고 있는 자리';
+      s1.push(`PER·PBR 같은 재무 지표가 없는 지수·선물·코인 등이라, 당일 저가 ${px(c.lo)}~고가 ${px(c.hi)} 범위의 ${AOP_B(c.posDay + '%')} 지점에서 움직이며 ${z}입니다.`);
+    }
+    if (isNum(c.pct)) s1.push(`전일 대비로는 ${AOP_B(pctText(c.pct))} ${c.dir === 'up' ? '상승' : c.dir === 'down' ? '하락' : '보합'} 중입니다.`);
+  }
+  if (!s1.length) s1.push('현재 이 종목에서 읽을 수 있는 가격 지표가 제한적입니다.');
+
+  const s2 = [];
+  if (c.word) s2.push(`일봉 기준 ${({
+    '정배열': '5·20·60일 이동평균이 모두 우상향으로 배열된 정배열',
+    '단기 반등': '5일선이 20일선을 웃도는 단기 반등 국면',
+    '조정': '20일선은 60일선 위를 지키지만 5일선이 눌린 조정 국면',
+    '역배열': '단기선이 장기선 아래로 내려앉은 역배열',
+  })[c.word] || c.word}입니다.`);
+  if (isNum(c.dev)) s2.push(`현재가는 20일선(${px(c.m20)}) 대비 ${AOP_B(pctText(c.dev))} 이격으로, ${({
+    hot: '단기 과열을 경계할 만큼 크게 벌어진 상태', high: '추세 대비 다소 높게 벌어져 눌림 여지가 있는 상태', ok: '건강한 범위의 이격을 유지하고 있는 상태',
+    dip: '20일선에 바짝 붙어 지지 여부를 시험하는 자리', below: '20일선 아래로 눌려 단기 약세를 보이는 상태', deep: '추세 훼손 우려가 있는 깊은 이격',
+  })[c.devBand]}입니다.`);
+  if (isNum(c.slope)) s2.push(`20일선 기울기는 최근 5일간 ${AOP_B(pctText(c.slope))}로 ${({ up: '상승', flat: '보합', down: '하락' })[c.slopeBand]} 흐름입니다.`);
+  if (isNum(c.rsi)) {
+    const rd = { '침체': '극단적 과매도 구간', '약세': '과매도 경계에 가까운 약세 구간', '안정': '과매도권을 막 벗어나 힘을 되찾는 구간', '중립': '과열과 침체 어디에도 치우치지 않은 중립 구간', '상승 지속': '상승 모멘텀이 이어지되 과열 직전의 구간', '과열': '과매수 부담이 커진 과열 구간' }[c.rsiW] || '';
+    s2.push(`RSI(14) ${AOP_B(c.rsi.toFixed(1))}${rd ? ' — ' + rd : ''}입니다.`);
+  }
+  const md = { posUp: 'MACD는 양전(매수 우위) 흐름을 이어가고 있습니다', posDown: 'MACD는 양전이지만 히스토그램이 줄어 탄력이 둔화되고 있습니다', negUp: 'MACD는 음전에서 개선 조짐을 보이고 있습니다', negDown: 'MACD는 음전 상태로 약세 압력이 남아 있습니다' }[c.macdBand];
+  if (md) s2.push(md + '.');
+  if (isNum(c.pb)) s2.push(`볼린저 밴드 내 위치는 ${AOP_B(Math.round(c.pb * 100) + '%')}(${({ over: '상단 밴드 위로 뚫은 과열권', nearUp: '상단 밴드에 근접', mid: '밴드 중간 영역', nearLo: '하단 밴드에 근접', under: '하단 밴드를 이탈한 과매도권' })[c.pbBand]})입니다.`);
+  if (isNum(c.vr)) s2.push(`거래량은 20일 평균 대비 ${AOP_B(c.vr.toFixed(1) + '배')}로 ${({ hot: '거래가 크게 몰린 과열 수준', busy: '평균을 웃도는 활발한 거래', normal: '평소 수준의 거래', quiet: '관심이 식은 한산한 거래' })[c.vrBand]}입니다.`);
+  if (!s2.length) s2.push('일봉 데이터가 충분하지 않아 차트 진단은 제한적입니다.');
+  else s2.push(`종합하면 ${({ strong: '추세와 모멘텀이 함께 살아 있는 우호적 흐름', trendOnly: '추세는 버티고 있지만 단기 과열·눌림 부담이 겹친 구간', reboundOnly: '추세는 약하지만 단기 반등 모멘텀이 붙은 자리', weak: '추세와 모멘텀이 모두 약해져 방어가 필요한 구간', neutral: '방향성이 뚜렷하지 않은 중립적 흐름' })[c.verdict]}입니다.`);
+
+  const s3 = [];
+  {
+    const nm = { ma20: '20일선', bbLo: '볼린저 하단', bbUp: '볼린저 상단' };
+    const lab = (l) => `${nm[l.name]} ${px(l.val)}(${pctText(l.gap)})`;
+    const sup = c.below.map(lab), res = c.above.map(lab);
+    if (sup.length && res.length) s3.push(`아래로는 ${sup.join('과 ')}이 지지 후보, 위로는 ${res.join('과 ')}이 저항 후보입니다.`);
+    else if (sup.length) s3.push(`아래로는 ${sup.join('과 ')}이 지지 후보입니다.`);
+    else if (res.length) s3.push(`위로는 ${res.join('과 ')}이 저항 후보입니다.`);
+  }
+  s3.push(({ hot: '20일선과의 간격이 크게 벌어져 있어 눌림이 나올 때 20일선 지지 여부를 먼저 확인하는 것이 좋습니다', deep: '20일선 아래 이탈이 깊어 반등 시 20일선 회복 여부가 관건입니다', over: '볼린저 상단을 뚫은 상태라 단기 되돌림 가능성도 함께 열어 두는 것이 좋습니다', under: '볼린저 하단을 이탈한 상태라 과매도 반등이 나오는지 지켜볼 자리입니다', mid: '현재가는 밴드 안쪽에 있어 상·하단 돌파 방향을 지켜보면 됩니다' })[c.advice] + '.');
+  if (c.nN > 0) {
+    s3.push(`실시간 뉴스에서는 관련 기사 ${AOP_B(c.nN + '건')}에서 호재 신호 ${AOP_B(c.nPos + '건')}, 악재 신호 ${AOP_B(c.nNeg + '건')}이 잡혀 ${AOP_B(c.nWord)} 분위기입니다.` + (c.tops[0] ? ` 대표 헤드라인은 <span class="n-title">“${AOP_ESC(String(c.tops[0]).slice(0, 70))}”</span>입니다.` : ''));
+  } else {
+    s3.push('최근 수집된 기사 중 직접 관련 기사가 없어 뉴스 항목은 중립 50점으로 반영됐습니다.');
+  }
+
+  const card = [];
+  if (c.pos52 != null) {
+    const fund = [];
+    if (isNum(c.per)) fund.push(`PER ${fmt(c.per, c.per < 10 ? 2 : 1)}배`);
+    if (isNum(c.pbr)) fund.push(`PBR ${fmt(c.pbr, 2)}배`);
+    if (isNum(c.divy)) fund.push(`배당 ${fmt(c.divy, 2)}%`);
+    card.push(`현재가는 52주 범위의 ${c.pos52}% 지점${fund.length ? '으로 ' + fund.join('·') + ' 수준' : ''}입니다.`);
+  } else if (c.posDay != null) {
+    card.push(`재무 지표가 없는 자산으로, 당일 변동 범위의 ${c.posDay}% 지점에서${isNum(c.pct) ? ' 전일 대비 ' + pctText(c.pct) + (c.dir === 'up' ? ' 상승 중' : c.dir === 'down' ? ' 하락 중' : ' 보합 중') : ' 움직이고'}입니다.`);
+  }
+  const tBits = [];
+  if (c.word) tBits.push(`일봉은 ${c.word}`);
+  if (isNum(c.rsi)) tBits.push(`RSI ${c.rsi.toFixed(1)}${c.rsiW ? '(' + c.rsiW + ')' : ''}`);
+  if (c.macdW) tBits.push(`MACD ${c.macdW}`);
+  if (isNum(c.dev)) tBits.push(`20일선 대비 ${pctText(c.dev)}`);
+  card.push(`${tBits.length ? tBits.join(', ') + '로 ' : ''}${({ strong: '추세와 모멘텀이 함께 살아 있는 흐름', trendOnly: '추세는 버티지만 단기 과열 부담이 겹친 구간', reboundOnly: '추세는 약하나 단기 반등 모멘텀이 붙은 자리', weak: '추세와 모멘텀이 모두 약해 방어가 필요한 구간', neutral: '방향성이 뚜렷하지 않은 중립 흐름' })[c.verdict]}입니다.`);
+  const cBits = [];
+  const nmK = { ma20: '20일선', bbLo: '볼린저 하단', bbUp: '볼린저 상단' };
+  const labK = (l) => `${nmK[l.name]} ${px(l.val)}(${pctText(l.gap)})`;
+  if (c.below.length) cBits.push(`${c.below.map(labK).join('·')}이 지지`);
+  if (c.above.length) cBits.push(`${c.above.map(labK).join('·')}이 저항`);
+  card.push(`${cBits.length ? cBits.join(', ') + '이며, ' : ''}뉴스는 ${c.nN ? `관련 기사 ${c.nN}건 ${c.nWord}` : '직접 관련 기사 없음(중립)'}입니다.`);
+  return { s1: s1.join(' '), s2: s2.join(' '), s3: s3.join(' '), card };
+}
+
+/* ── English ── */
+function aopEn(c) {
+  const it = c.it, px = (v) => aopPrice(it, v);
+  const s1 = [];
+  if (c.pos52 != null) {
+    const zone = {
+      low: 'near the bottom of the 52-week range, where downside room is narrower but a rebound is not yet confirmed',
+      midLow: 'in the lower-to-middle part of the 52-week range, still early to call a trend reversal',
+      midHigh: 'in the upper half of the 52-week range, holding on to its strength',
+      high: 'near the 52-week high, where breakout hope and profit-taking pressure sit side by side',
+    }[c.band52];
+    s1.push(`At ${AOP_B(c.pos52 + '%')} of its 52-week range (${px(c.w52l)}–${px(c.w52h)}), the price is ${zone}.`);
+    if (isNum(c.toHi) && isNum(c.toLo)) s1.push(`That leaves ${AOP_B(aopSgn(c.toHi))} to the high and ${AOP_B('-' + c.toLo.toFixed(1) + '%')} to the low.`);
+  }
+  if (c.hasFund) {
+    const bits = [];
+    if (isNum(c.per)) bits.push(`PER ${AOP_B(fmt(c.per, c.per < 10 ? 2 : 1) + 'x')} (${({ cheap: 'cheap versus earnings', fair: 'a reasonable level', moderate: 'partly pricing in growth', rich: 'on the high side', expensive: 'demanding versus earnings' })[c.perBand]})`);
+    if (isNum(c.pbr)) bits.push(`PBR ${AOP_B(fmt(c.pbr, 2) + 'x')} (${({ deep: 'below book value', fair: 'reasonable versus book value', high: 'a bit rich versus assets', premium: 'a rich premium to book value' })[c.pbrBand]})`);
+    if (isNum(c.divy)) bits.push(`a dividend yield of ${AOP_B(fmt(c.divy, 2) + '%')} (${({ zero: 'no dividend', low: 'a modest yield', ok: 'a small but visible yield', good: 'a solid yield', high: 'an attractive yield', very: 'a high-yield level' })[c.divBand]})`);
+    s1.push(`On valuation: ${bits.join(', ')}.`);
+    const vv = c.scores.val >= 70 ? 'valuation appeal is strong' : c.scores.val >= 55 ? 'valuation is reasonable' : c.scores.val >= 40 ? 'the price position is neutral' : 'the price looks stretched';
+    s1.push(`With a valuation score of ${AOP_B(c.scores.val)}, ${vv}.`);
+  } else if (c.pos52 != null) {
+    s1.push('No PER, PBR or dividend data is available, so the reading relies on the 52-week position and today’s move alone.');
+  }
+  if (c.pos52 == null && !c.hasFund) {
+    if (c.posDay != null && isNum(c.lo) && isNum(c.hi)) {
+      const z = c.posDay < 30 ? 'near the day’s low, trying to bounce' : c.posDay < 70 ? 'in the middle of the day’s range' : 'near the day’s high, holding its strength';
+      s1.push(`With no financial metrics such as PER or PBR (an index, futures or crypto asset), it trades at ${AOP_B(c.posDay + '%')} of today’s ${px(c.lo)}–${px(c.hi)} range — ${z}.`);
+    }
+    if (isNum(c.pct)) s1.push(`It is ${c.dir === 'up' ? 'up ' : c.dir === 'down' ? 'down ' : 'flat, '}${AOP_B(pctText(c.pct))} from the previous close.`);
+  }
+  if (!s1.length) s1.push('Price metrics available for this symbol are limited.');
+
+  const s2 = [];
+  if (c.word) s2.push(`On the daily chart, ${({
+    '정배열': 'the 5-, 20- and 60-day moving averages are stacked upward in a bullish alignment',
+    '단기 반등': 'the 5-day average has crossed above the 20-day in a short-term rebound',
+    '조정': 'the 20-day holds above the 60-day while the 5-day is capped in a pullback',
+    '역배열': 'the short-term averages have slipped below the long-term ones in a bearish alignment',
+  })[c.word] || c.word}.`);
+  if (isNum(c.dev)) s2.push(`The price is ${AOP_B(pctText(c.dev))} versus the 20-day average (${px(c.m20)}) — ${({
+    hot: 'stretched far enough to warrant overheating caution', high: 'a bit extended, leaving room for a pullback', ok: 'a healthy gap above the 20-day line',
+    dip: 'hugging the 20-day line and testing whether it holds', below: 'pressed below the 20-day line in short-term weakness', deep: 'a deep gap below the 20-day line that raises trend-damage concerns',
+  })[c.devBand]}.`);
+  if (isNum(c.slope)) s2.push(`The 20-day slope over the last five sessions is ${AOP_B(pctText(c.slope))} (${({ up: 'rising', flat: 'flat', down: 'falling' })[c.slopeBand]}).`);
+  if (isNum(c.rsi)) {
+    const rd = { '침체': 'deeply oversold', '약세': 'weak and close to oversold', '안정': 'just above oversold, regaining its footing', '중립': 'neutral, neither overheated nor depressed', '상승 지속': 'carrying upward momentum just short of overbought', '과열': 'in overheated territory with growing overbought pressure' }[c.rsiW] || '';
+    s2.push(`RSI(14) at ${AOP_B(c.rsi.toFixed(1))} is ${rd || 'neutral'}.`);
+  }
+  const md = { posUp: 'MACD is positive (bullish) and still rising', posDown: 'MACD is positive but its histogram is shrinking, so momentum is fading', negUp: 'MACD is negative but showing signs of improvement', negDown: 'MACD is negative, with bearish pressure still in place' }[c.macdBand];
+  if (md) s2.push(md + '.');
+  if (isNum(c.pb)) s2.push(`Bollinger %B is ${AOP_B(Math.round(c.pb * 100) + '%')} (${({ over: 'above the upper band — overheated', nearUp: 'near the upper band', mid: 'in the middle of the bands', nearLo: 'near the lower band', under: 'below the lower band — oversold' })[c.pbBand]}).`);
+  if (isNum(c.vr)) s2.push(`Volume is ${AOP_B(c.vr.toFixed(1) + 'x')} the 20-day average (${({ hot: 'heavy, crowded trading', busy: 'busier than average', normal: 'around normal', quiet: 'quiet, with fading interest' })[c.vrBand]}).`);
+  if (!s2.length) s2.push('Not enough daily data for a meaningful chart read.');
+  else s2.push(`In sum, ${({ strong: 'trend and momentum are both supportive', trendOnly: 'the trend is holding but short-term overheating and pullback risk are stacking up', reboundOnly: 'the trend is weak, but a short-term rebound is gathering momentum', weak: 'both trend and momentum have weakened, so defense is warranted', neutral: 'direction is not yet clear — a neutral setup' })[c.verdict]}.`);
+
+  const s3 = [];
+  {
+    const nm = { ma20: 'the 20-day average', bbLo: 'the lower Bollinger band', bbUp: 'the upper Bollinger band' };
+    const lab = (l) => `${nm[l.name]} ${px(l.val)} (${pctText(l.gap)})`;
+    const sup = c.below.map(lab), res = c.above.map(lab);
+    if (sup.length && res.length) s3.push(`Support sits at ${sup.join(' and ')}; resistance at ${res.join(' and ')}.`);
+    else if (sup.length) s3.push(`Support sits at ${sup.join(' and ')}.`);
+    else if (res.length) s3.push(`Resistance sits at ${res.join(' and ')}.`);
+  }
+  s3.push(({ hot: 'The gap above the 20-day average is wide, so on any pullback check first whether the 20-day holds', deep: 'The break below the 20-day average is deep, so whether it is reclaimed on a bounce is the key test', over: 'With the price above the upper band, keep the possibility of a short-term pullback in mind', under: 'With the price below the lower band, watch for an oversold bounce', mid: 'The price sits inside the bands — watch which band it breaks' })[c.advice] + '.');
+  if (c.nN > 0) {
+    s3.push(`Live news: ${AOP_B(c.nN + (c.nN === 1 ? ' related article' : ' related articles'))} with ${AOP_B(c.nPos)} positive and ${AOP_B(c.nNeg)} negative signals, a ${AOP_B(({ '긍정': 'positive', '부정': 'negative', '중립': 'neutral' })[c.nWord] || 'neutral')} tone.` + (c.tops[0] ? ` Top headline: <span class="n-title">“${AOP_ESC(String(c.tops[0]).slice(0, 70))}”</span>.` : ''));
+  } else {
+    s3.push('No directly related article was found in the latest news feed, so the news item stays at a neutral 50.');
+  }
+
+  const card = [];
+  if (c.pos52 != null) {
+    const fund = [];
+    if (isNum(c.per)) fund.push(`PER ${fmt(c.per, c.per < 10 ? 2 : 1)}x`);
+    if (isNum(c.pbr)) fund.push(`PBR ${fmt(c.pbr, 2)}x`);
+    if (isNum(c.divy)) fund.push(`yield ${fmt(c.divy, 2)}%`);
+    card.push(`The price sits at ${c.pos52}% of its 52-week range${fund.length ? ' (' + fund.join(', ') + ')' : ''}.`);
+  } else if (c.posDay != null) {
+    card.push(`With no financial metrics, it trades at ${c.posDay}% of today’s range${isNum(c.pct) ?`, ${pctText(c.pct)} ${c.dir === 'up' ? 'higher' : c.dir === 'down' ? 'lower' : 'flat'} on the day` : ''}.`);
+  }
+  const tBits = [];
+  if (c.word) tBits.push(`daily ${({ '정배열': 'bullish alignment', '단기 반등': 'short-term rebound', '조정': 'pullback', '역배열': 'bearish alignment' })[c.word] || c.word}`);
+  if (isNum(c.rsi)) tBits.push(`RSI ${c.rsi.toFixed(1)}${c.rsiW ? ' (' + ({ '침체': 'sluggish', '약세': 'weak', '안정': 'steady', '중립': 'neutral', '상승 지속': 'still rising', '과열': 'overheated' })[c.rsiW] + ')' : ''}`);
+  if (c.macdW) tBits.push(`MACD ${c.macdW === '양전' ? 'positive' : 'negative'}`);
+  if (isNum(c.dev)) tBits.push(`${pctText(c.dev)} vs the 20-day`);
+  if (tBits.length) tBits[0] = tBits[0].charAt(0).toUpperCase() + tBits[0].slice(1);
+  card.push(`${tBits.length ? tBits.join(', ') + ' — ' : ''}${({ strong: 'trend and momentum are both supportive', trendOnly: 'the trend is holding but short-term overheating is stacking up', reboundOnly: 'the trend is weak but a short-term rebound is gathering momentum', weak: 'both trend and momentum have weakened and defense is warranted', neutral: 'direction is not yet clear' })[c.verdict]}.`);
+  const nmE = { ma20: 'the 20-day average', bbLo: 'the lower band', bbUp: 'the upper band' };
+  const labE = (l) => `${nmE[l.name]} ${px(l.val)} (${pctText(l.gap)})`;
+  const cBits = [];
+  if (c.below.length) cBits.push(`${c.below.map(labE).join(' and ')} as support`);
+  if (c.above.length) cBits.push(`${c.above.map(labE).join(' and ')} as resistance`);
+  const newsTxt = c.nN ? `${c.nN} related ${c.nN === 1 ? 'article' : 'articles'} (${({ '긍정': 'positive', '부정': 'negative', '중립': 'neutral' })[c.nWord] || 'neutral'})` : 'neutral, with no direct article';
+  card.push(`${cBits.length ? 'Watch ' + cBits.join(', and ') + '; ' : ''}news has ${newsTxt}.`);
+  return { s1: s1.join(' '), s2: s2.join(' '), s3: s3.join(' '), card };
+}
+
+/* ── 中文 ── */
+function aopZh(c) {
+  const it = c.it, px = (v) => aopPrice(it, v);
+  const s1 = [];
+  if (c.pos52 != null) {
+    const zone = {
+      low: '处于52周低点附近的底部区域，进一步下行空间相对有限，但反弹力度尚未确认',
+      midLow: '位于52周区间下半部，目前判断趋势反转仍为时尚早',
+      midHigh: '位于52周区间上半部，仍保持强势',
+      high: '接近52周高点，既有创新高的期待，也面临获利了结压力',
+    }[c.band52];
+    s1.push(`现价位于52周最低 ${px(c.w52l)}～最高 ${px(c.w52h)} 区间的 ${AOP_B(c.pos52 + '%')} 位置，${zone}。`);
+    if (isNum(c.toHi) && isNum(c.toLo)) s1.push(`距高点还有 ${AOP_B(aopSgn(c.toHi))}，距低点还有 ${AOP_B('-' + c.toLo.toFixed(1) + '%')} 的空间。`);
+  }
+  if (c.hasFund) {
+    const bits = [];
+    if (isNum(c.per)) bits.push(`PER ${AOP_B(fmt(c.per, c.per < 10 ? 2 : 1) + '倍')}（${({ cheap: '相对盈利偏低', fair: '水平适中', moderate: '已部分反映增长预期', rich: '略偏高', expensive: '相对盈利偏高' })[c.perBand]}）`);
+    if (isNum(c.pbr)) bits.push(`PBR ${AOP_B(fmt(c.pbr, 2) + '倍')}（${({ deep: '低于净资产，估值偏低', fair: '相对净资产适中', high: '相对净资产略高', premium: '相对净资产溢价较高' })[c.pbrBand]}）`);
+    if (isNum(c.divy)) bits.push(`股息率 ${AOP_B(fmt(c.divy, 2) + '%')}（${({ zero: '无股息', low: '股息吸引力有限', ok: '有一定股息', good: '股息吸引力尚可', high: '股息率较高', very: '属于高股息水平' })[c.divBand]}）`);
+    s1.push(`估值指标方面，${bits.join('，')}。`);
+    const vv = c.scores.val >= 70 ? '估值吸引力较高' : c.scores.val >= 55 ? '估值水平尚可' : c.scores.val >= 40 ? '价格位置偏中性' : '当前价格偏高';
+    s1.push(`以估值得分 ${AOP_B(c.scores.val + '分')} 来看，${vv}。`);
+  } else if (c.pos52 != null) {
+    s1.push('暂无PER、PBR、股息等财务数据，仅以52周价格位置和当日涨跌进行评估。');
+  }
+  if (c.pos52 == null && !c.hasFund) {
+    if (c.posDay != null && isNum(c.lo) && isNum(c.hi)) {
+      const z = c.posDay < 30 ? '处于当日低点附近，正在尝试反弹' : c.posDay < 70 ? '在当日区间中部震荡' : '处于当日高点附近，保持强势';
+      s1.push(`该资产没有PER、PBR等财务指标（指数、期货或加密货币等），现价位于当日最低 ${px(c.lo)}～最高 ${px(c.hi)} 区间的 ${AOP_B(c.posDay + '%')} 位置，${z}。`);
+    }
+    if (isNum(c.pct)) s1.push(`较前收盘${AOP_B(pctText(c.pct))}，${c.dir === 'up' ? '上涨' : c.dir === 'down' ? '下跌' : '持平'}。`);
+  }
+  if (!s1.length) s1.push('该标的目前可读取的价格指标较为有限。');
+
+  const s2 = [];
+  if (c.word) s2.push(`日线级别上，${({
+    '정배열': '5日、20日、60日均线呈多头排列且整体向上',
+    '단기 반등': '5日线站上20日线的短期反弹格局',
+    '조정': '20日线仍在60日线上方，但5日线受压的调整格局',
+    '역배열': '短期均线跌破长期均线的空头排列',
+  })[c.word] || c.word}。`);
+  if (isNum(c.dev)) s2.push(`现价较20日均线（${px(c.m20)}）${AOP_B(pctText(c.dev))}，${({
+    hot: '偏离过大，需警惕短线过热', high: '偏离略高，存在回调空间', ok: '偏离处于健康范围',
+    dip: '紧贴20日线，正在测试支撑', below: '位于20日线下方，短线偏弱', deep: '偏离较深，趋势受损风险上升',
+  })[c.devBand]}。`);
+  if (isNum(c.slope)) s2.push(`20日均线近5个交易日斜率 ${AOP_B(pctText(c.slope))}，呈${({ up: '上升', flat: '走平', down: '下降' })[c.slopeBand]}态势。`);
+  if (isNum(c.rsi)) {
+    const rd = { '침체': '处于极度超卖区', '약세': '偏弱并接近超卖', '안정': '刚脱离超卖、正在恢复的区间', '중립': '不偏热也不过冷的中性区间', '상승 지속': '上行动能延续、接近超买', '과열': '超买压力上升的过热区间' }[c.rsiW] || '';
+    s2.push(`RSI(14) 为 ${AOP_B(c.rsi.toFixed(1))}${rd ? '，' + rd : ''}。`);
+  }
+  const md = { posUp: 'MACD转正（多头占优）且动能仍在增强', posDown: 'MACD虽为正值但柱状线缩短，动能放缓', negUp: 'MACD仍为负值但出现改善迹象', negDown: 'MACD仍为负值，空头压力尚未解除' }[c.macdBand];
+  if (md) s2.push(md + '。');
+  if (isNum(c.pb)) s2.push(`布林带位置 ${AOP_B(Math.round(c.pb * 100) + '%')}（${({ over: '突破上轨的过热区', nearUp: '接近上轨', mid: '位于轨道中部', nearLo: '接近下轨', under: '跌破下轨的超卖区' })[c.pbBand]}）。`);
+  if (isNum(c.vr)) s2.push(`成交量为20日均量的 ${AOP_B(c.vr.toFixed(1) + '倍')}，${({ hot: '成交量明显放大', busy: '高于均量的活跃交易', normal: '与平时相当', quiet: '交易清淡' })[c.vrBand]}。`);
+  if (!s2.length) s2.push('日线数据不足，图表诊断较为有限。');
+  else s2.push(`综合判断，${({ strong: '趋势与动能同时向好', trendOnly: '趋势尚能维持，但短线过热与回调压力叠加', reboundOnly: '趋势偏弱，但短线反弹动能正在积聚', weak: '趋势与动能均走弱，需要保持防守', neutral: '方向尚不明朗，属中性走势' })[c.verdict]}。`);
+
+  const s3 = [];
+  {
+    const nm = { ma20: '20日均线', bbLo: '布林下轨', bbUp: '布林上轨' };
+    const lab = (l) => `${nm[l.name]} ${px(l.val)}（${pctText(l.gap)}）`;
+    const sup = c.below.map(lab), res = c.above.map(lab);
+    if (sup.length && res.length) s3.push(`下方 ${sup.join('、')} 可视为支撑参考，上方 ${res.join('、')} 可视为阻力参考。`);
+    else if (sup.length) s3.push(`下方 ${sup.join('、')} 可视为支撑参考。`);
+    else if (res.length) s3.push(`上方 ${res.join('、')} 可视为阻力参考。`);
+  }
+  s3.push(({ hot: '与20日线差距较大，出现回调时先看20日线能否守住', deep: '跌破20日线幅度较深，反弹时能否收复20日线是关键', over: '已突破布林上轨，也需留意短线回落的可能', under: '已跌破布林下轨，可关注超卖反弹的契机', mid: '现价位于布林带内部，可关注上下轨的突破方向' })[c.advice] + '。');
+  if (c.nN > 0) {
+    s3.push(`实时新闻中，相关报道 ${AOP_B(c.nN + '条')}，利好信号 ${AOP_B(c.nPos)}、利空信号 ${AOP_B(c.nNeg)}，整体氛围${AOP_B(({ '긍정': '偏正面', '부정': '偏负面', '중립': '中性' })[c.nWord] || '中性')}。` + (c.tops[0] ? ` 代表标题：<span class="n-title">“${AOP_ESC(String(c.tops[0]).slice(0, 70))}”</span>。` : ''));
+  } else {
+    s3.push('最近收集的新闻中没有直接相关的报道，新闻项按中性50分计入。');
+  }
+
+  const card = [];
+  if (c.pos52 != null) {
+    const fund = [];
+    if (isNum(c.per)) fund.push(`PER ${fmt(c.per, c.per < 10 ? 2 : 1)}倍`);
+    if (isNum(c.pbr)) fund.push(`PBR ${fmt(c.pbr, 2)}倍`);
+    if (isNum(c.divy)) fund.push(`股息 ${fmt(c.divy, 2)}%`);
+    card.push(`现价位于52周区间的 ${c.pos52}% 位置${fund.length ? '（' + fund.join('、') + '）' : ''}。`);
+  } else if (c.posDay != null) {
+    card.push(`该资产没有财务指标，现价位于当日区间的 ${c.posDay}% 位置${isNum(c.pct) ? `，较前收盘${pctText(c.pct)}${c.dir === 'up' ? '上涨' : c.dir === 'down' ? '下跌' : '持平'}` : ''}。`);
+  }
+  const tBits = [];
+  if (c.word) tBits.push(`日线${({ '정배열': '多头排列', '단기 반등': '短期反弹', '조정': '调整', '역배열': '空头排列' })[c.word] || c.word}`);
+  if (isNum(c.rsi)) tBits.push(`RSI ${c.rsi.toFixed(1)}${c.rsiW ? '（' + ({ '침체': '低迷', '약세': '弱势', '안정': '稳定', '중립': '中性', '상승 지속': '涨势延续', '과열': '过热' })[c.rsiW] + '）' : ''}`);
+  if (c.macdW) tBits.push(`MACD ${c.macdW === '양전' ? '转正' : '转负'}`);
+  if (isNum(c.dev)) tBits.push(`较20日线 ${pctText(c.dev)}`);
+  card.push(`${tBits.length ? tBits.join('，') + '，' : ''}${({ strong: '趋势与动能同时向好', trendOnly: '趋势尚能维持，但短线过热压力叠加', reboundOnly: '趋势偏弱，但短线反弹动能正在积聚', weak: '趋势与动能均走弱，需要保持防守', neutral: '方向尚不明朗' })[c.verdict]}。`);
+  const nmZ = { ma20: '20日均线', bbLo: '布林下轨', bbUp: '布林上轨' };
+  const labZ = (l) => `${nmZ[l.name]} ${px(l.val)}（${pctText(l.gap)}）`;
+  const cBits = [];
+  if (c.below.length) cBits.push(`${c.below.map(labZ).join('、')}为支撑`);
+  if (c.above.length) cBits.push(`${c.above.map(labZ).join('、')}为阻力`);
+  card.push(`${cBits.length ? cBits.join('，') + '，' : ''}新闻方面${c.nN ? `有 ${c.nN} 条相关报道（${({ '긍정': '偏正面', '부정': '偏负面', '중립': '中性' })[c.nWord] || '中性'}）` : '暂无直接相关报道（中性）'}。`);
+  return { s1: s1.join(''), s2: s2.join(''), s3: s3.join(''), card };
+}
+
+/* ── 日本語 ── */
+function aopJa(c) {
+  const it = c.it, px = (v) => aopPrice(it, v);
+  const s1 = [];
+  if (c.pos52 != null) {
+    const zone = {
+      low: '52週安値付近の底値圏で、下値余地は相対的に限られるものの反発力はまだ確認されていない位置',
+      midLow: '52週レンジの下半分にとどまり、トレンド転換と判断するには早い位置',
+      midHigh: '52週レンジの上半分で強さを維持している位置',
+      high: '52週高値付近の高値圏で、新高値への期待と利益確定の重みが同居する位置',
+    }[c.band52];
+    s1.push(`現在値は52週安値 ${px(c.w52l)}〜高値 ${px(c.w52h)} レンジの ${AOP_B(c.pos52 + '%')} 水準にあり、${zone}です。`);
+    if (isNum(c.toHi) && isNum(c.toLo)) s1.push(`高値まで ${AOP_B(aopSgn(c.toHi))}、安値まで ${AOP_B('-' + c.toLo.toFixed(1) + '%')} の余地があります。`);
+  }
+  if (c.hasFund) {
+    const bits = [];
+    if (isNum(c.per)) bits.push(`PER ${AOP_B(fmt(c.per, c.per < 10 ? 2 : 1) + '倍')}（${({ cheap: '利益に対して割安', fair: '妥当な水準', moderate: '成長期待を一部織り込んだ水準', rich: 'やや高め', expensive: '利益に対して割高感が強い水準' })[c.perBand]}）`);
+    if (isNum(c.pbr)) bits.push(`PBR ${AOP_B(fmt(c.pbr, 2) + '倍')}（${({ deep: '純資産を下回る割安水準', fair: '純資産比で妥当', high: '資産比でやや高め', premium: '純資産比で高いプレミアム' })[c.pbrBand]}）`);
+    if (isNum(c.divy)) bits.push(`配当利回り ${AOP_B(fmt(c.divy, 2) + '%')}（${({ zero: '配当なし', low: '配当の魅力は限定的', ok: 'わずかな配当が見込める水準', good: '配当の魅力は良好', high: '配当利回りは高め', very: '高配当といえる水準' })[c.divBand]}）`);
+    s1.push(`バリュエーションは、${bits.join('、')}です。`);
+    const vv = c.scores.val >= 70 ? '高め' : c.scores.val >= 55 ? '妥当な水準' : c.scores.val >= 40 ? '中立的' : '乏しい水準';
+    s1.push(`バリュエーション・スコア ${AOP_B(c.scores.val + '点')} では、魅力は${vv}と評価できます。`);
+  } else if (c.pos52 != null) {
+    s1.push('PER・PBR・配当のデータがないため、52週の位置と当日の値動きだけで評価しています。');
+  }
+  if (c.pos52 == null && !c.hasFund) {
+    if (c.posDay != null && isNum(c.lo) && isNum(c.hi)) {
+      const z = c.posDay < 30 ? '当日安値付近で反発を試みている位置' : c.posDay < 70 ? '当日レンジの中盤で推移している位置' : '当日高値付近で強さを維持している位置';
+      s1.push(`PER・PBRなどの財務指標がない指数・先物・暗号資産などのため、当日安値 ${px(c.lo)}〜高値 ${px(c.hi)} レンジの ${AOP_B(c.posDay + '%')} 水準で推移しており、${z}です。`);
+    }
+    if (isNum(c.pct)) s1.push(`前日比は ${AOP_B(pctText(c.pct))} の${c.dir === 'up' ? '上昇' : c.dir === 'down' ? '下落' : '横ばい'}です。`);
+  }
+  if (!s1.length) s1.push('この銘柄で読み取れる価格指標は限られています。');
+
+  const s2 = [];
+  if (c.word) s2.push(`日足では${({
+    '정배열': '5日・20日・60日移動平均線がすべて上向きに並ぶパーフェクトオーダー',
+    '단기 반등': '5日線が20日線を上回る短期反発局面',
+    '조정': '20日線は60日線の上を維持するものの5日線が押し戻された調整局面',
+    '역배열': '短期線が長期線を下回る逆パーフェクトオーダー',
+  })[c.word] || c.word}です。`);
+  if (isNum(c.dev)) s2.push(`現在値は20日線（${px(c.m20)}）に対して ${AOP_B(pctText(c.dev))} で、${({
+    hot: '短期的な過熱を警戒すべき大きく開いた乖離', high: 'やや上に開いており、押し戻しの余地がある状態', ok: '健全な範囲のプラス乖離を維持している状態',
+    dip: '20日線に貼り付き、支持されるかを試す位置', below: '20日線の下に押し込まれた短期弱含みの状態', deep: 'トレンド毀損が懸念される深いマイナス乖離',
+  })[c.devBand]}です。`);
+  if (isNum(c.slope)) s2.push(`20日線の傾きは直近5日で ${AOP_B(pctText(c.slope))} と${({ up: '上昇', flat: '横ばい', down: '下降' })[c.slopeBand]}基調です。`);
+  if (isNum(c.rsi)) {
+    const rd = { '침체': '極端な売られ過ぎ圏', '약세': '売られ過ぎに近い弱含み', '안정': '売られ過ぎ圏を抜けて持ち直しつつある圏', '중립': '過熱でも低迷でもない中立圏', '상승 지속': '上昇モメンタムが続く過熱手前の圏', '과열': '買われ過ぎの負担が増した過熱圏' }[c.rsiW] || '';
+    s2.push(`RSI(14) は ${AOP_B(c.rsi.toFixed(1))}${rd ? ' で、' + rd : ''}です。`);
+  }
+  const md = { posUp: 'MACDはプラス（買い優勢）でなお上向きです', posDown: 'MACDはプラスだがヒストグラムが縮み、勢いが鈍化しています', negUp: 'MACDはマイナスながら改善の兆しがあります', negDown: 'MACDはマイナスで弱気圧力が残っています' }[c.macdBand];
+  if (md) s2.push(md + '。');
+  if (isNum(c.pb)) s2.push(`ボリンジャーバンド内の位置は ${AOP_B(Math.round(c.pb * 100) + '%')}（${({ over: '上バンドを超えた過熱圏', nearUp: '上バンド付近', mid: 'バンド中央', nearLo: '下バンド付近', under: '下バンドを割り込んだ売られ過ぎ圏' })[c.pbBand]}）です。`);
+  if (isNum(c.vr)) s2.push(`出来高は20日平均の ${AOP_B(c.vr.toFixed(1) + '倍')} で、${({ hot: '取引が大きく集中した水準', busy: '平均を上回る活発な取引', normal: '平常時並みの取引', quiet: '関心が薄れた閑散とした取引' })[c.vrBand]}です。`);
+  if (!s2.length) s2.push('日足データが十分ではなく、チャート診断は限定的です。');
+  else s2.push(`総合すると、${({ strong: 'トレンドとモメンタムがともに働く好材料の流れ', trendOnly: 'トレンドは維持するものの短期的な過熱・押し戻しの重みが重なる局面', reboundOnly: 'トレンドは弱いものの短期反発のモメンタムが付いた位置', weak: 'トレンドとモメンタムがともに弱まり、守りが必要な局面', neutral: '方向感に乏しい中立の流れ' })[c.verdict]}です。`);
+
+  const s3 = [];
+  {
+    const nm = { ma20: '20日線', bbLo: 'ボリンジャー下バンド', bbUp: 'ボリンジャー上バンド' };
+    const lab = (l) => `${nm[l.name]} ${px(l.val)}（${pctText(l.gap)}）`;
+    const sup = c.below.map(lab), res = c.above.map(lab);
+    if (sup.length && res.length) s3.push(`支持線は${sup.join('と')}、抵抗線は${res.join('と')}が意識されそうです。`);
+    else if (sup.length) s3.push(`支持線は${sup.join('と')}が意識されそうです。`);
+    else if (res.length) s3.push(`抵抗線は${res.join('と')}が意識されそうです。`);
+  }
+  s3.push(({ hot: '20日線との乖離が大きく開いているため、押し戻しが来た際は20日線の支持をまず確認したいところです', deep: '20日線割れが深く、反発局面では20日線を回復できるかが鍵です', over: 'ボリンジャー上バンドを突破しており、短期的な反落の可能性も念頭に置くべきです', under: 'ボリンジャー下バンドを割り込んでおり、売られ過ぎからの反発を注視したい位置です', mid: '現在値はバンドの内側にあり、上下バンドのどちらに抜けるかを注視すれば十分です' })[c.advice] + '。');
+  if (c.nN > 0) {
+    s3.push(`リアルタイムニュースでは関連記事 ${AOP_B(c.nN + '件')} のうち好材料 ${AOP_B(c.nPos)}・悪材料 ${AOP_B(c.nNeg)} で、${AOP_B(({ '긍정': '強気', '부정': '弱気', '중립': '中立' })[c.nWord] || '中立')}な雰囲気です。` + (c.tops[0] ? ` 代表ヘッドラインは<span class="n-title">「${AOP_ESC(String(c.tops[0]).slice(0, 70))}」</span>です。` : ''));
+  } else {
+    s3.push('最近収集した記事に直接関連するものがないため、ニュース項目は中立50点として反映しました。');
+  }
+
+  const card = [];
+  if (c.pos52 != null) {
+    const fund = [];
+    if (isNum(c.per)) fund.push(`PER ${fmt(c.per, c.per < 10 ? 2 : 1)}倍`);
+    if (isNum(c.pbr)) fund.push(`PBR ${fmt(c.pbr, 2)}倍`);
+    if (isNum(c.divy)) fund.push(`配当 ${fmt(c.divy, 2)}%`);
+    card.push(`現在値は52週レンジの ${c.pos52}% 水準${fund.length ? '（' + fund.join('・') + '）' : ''}です。`);
+  } else if (c.posDay != null) {
+    card.push(`財務指標がない資産で、当日レンジの ${c.posDay}% 水準${isNum(c.pct) ? `、前日比 ${pctText(c.pct)} の${c.dir === 'up' ? '上昇' : c.dir === 'down' ? '下落' : '横ばい'}` : ''}です。`);
+  }
+  const tBits = [];
+  if (c.word) tBits.push(`日足は${({ '정배열': 'パーフェクトオーダー', '단기 반등': '短期反発', '조정': '調整', '역배열': '逆パーフェクトオーダー' })[c.word] || c.word}`);
+  if (isNum(c.rsi)) tBits.push(`RSI ${c.rsi.toFixed(1)}${c.rsiW ? '（' + ({ '침체': '低迷', '약세': '弱含み', '안정': '安定', '중립': '中立', '상승 지속': '上昇継続', '과열': '過熱' })[c.rsiW] + '）' : ''}`);
+  if (c.macdW) tBits.push(`MACD ${c.macdW === '양전' ? 'プラス' : 'マイナス'}`);
+  if (isNum(c.dev)) tBits.push(`20日線比 ${pctText(c.dev)}`);
+  card.push(`${tBits.length ? tBits.join('、') + 'で、' : ''}${({ strong: 'トレンドとモメンタムがともに働く好材料の流れ', trendOnly: 'トレンドは維持するものの短期的な過熱の重みが重なる局面', reboundOnly: 'トレンドは弱いものの短期反発のモメンタムが付いた位置', weak: 'トレンドとモメンタムがともに弱まり守りが必要な局面', neutral: '方向感に乏しい中立の流れ' })[c.verdict]}です。`);
+  const nmJ = { ma20: '20日線', bbLo: '下バンド', bbUp: '上バンド' };
+  const labJ = (l) => `${nmJ[l.name]} ${px(l.val)}（${pctText(l.gap)}）`;
+  const cBits = [];
+  if (c.below.length) cBits.push(`${c.below.map(labJ).join('・')}が支持`);
+  if (c.above.length) cBits.push(`${c.above.map(labJ).join('・')}が抵抗`);
+  card.push(`${cBits.length ? cBits.join('、') + 'で、' : ''}ニュースは${c.nN ? `関連記事 ${c.nN}件（${({ '긍정': '強気', '부정': '弱気', '중립': '中立' })[c.nWord] || '中立'}）` : '直接関連記事なし（中立）'}です。`);
+  return { s1: s1.join(''), s2: s2.join(''), s3: s3.join(''), card };
+}
+
+const AI_OP_TITLE = { ko: 'AI 종합 분석 의견', en: 'AI analysis opinion', zh: 'AI综合分析意见', ja: 'AI総合分析の見解' };
+const AI_OP_SECS = {
+  ko: ['밸류·가격 위치', '차트·타이밍 흐름', '체크 포인트·뉴스'],
+  en: ['Valuation & price position', 'Chart & timing', 'Checkpoints & news'],
+  zh: ['估值与价格位置', '图表与时机走势', '关注点与新闻'],
+  ja: ['バリュエーション・価格位置', 'チャート・タイミングの流れ', 'チェックポイント・ニュース'],
+};
+const AI_OP_FOOT = {
+  ko: (b, w) => `가장 강한 항목은 ${b.label}(${b.score}점), 가장 약한 항목은 ${w.label}(${w.score}점)입니다.`,
+  en: (b, w) => `Strongest: ${b.label} (${b.score}) · Weakest: ${w.label} (${w.score})`,
+  zh: (b, w) => `最强项：${b.label}（${b.score}分） · 最弱项：${w.label}（${w.score}分）`,
+  ja: (b, w) => `最も強い項目：${b.label}（${b.score}点） · 最も弱い項目：${w.label}（${w.score}点）`,
+};
+function aiOpinion(r) {
+  const c = aiOpCtx(r);
+  const L = aiOpLang();
+  const f = L === 'en' ? aopEn(c) : L === 'zh' ? aopZh(c) : L === 'ja' ? aopJa(c) : aopKo(c);
+  const rank = AI_ITEMS.map(({ key, label }) => ({ key, label: AI_TXT(label), score: r[key].score | 0 })).sort((a, b) => b.score - a.score);
+  const foot = (AI_OP_FOOT[L] || AI_OP_FOOT.ko)(rank[0], rank[rank.length - 1]);
+  return { c, f, L, title: AI_OP_TITLE[L] || AI_OP_TITLE.ko, secs: AI_OP_SECS[L] || AI_OP_SECS.ko, foot };
+}
+/* 리포트 안 미니 스탯 그리드 — 4칸(52주·PER/PBR / MA20·거래량 / RSI·MACD / 관련 기사) */
+function aiStatGrid(r) {
+  const T = AI_TXT;
+  const c = aiOpCtx(r);
+  const tiles = [];
+  {
+    const hasPos = c.pos52 != null;
+    const main = hasPos ? c.pos52 + '%' : c.posDay != null ? c.posDay + '%' : '–';
+    const bits = [];
+    if (isNum(c.per)) bits.push('PER ' + fmt(c.per, c.per < 10 ? 2 : 1));
+    if (isNum(c.pbr)) bits.push('PBR ' + fmt(c.pbr, 2));
+    if (!bits.length && isNum(c.divy)) bits.push(T('배당') + ' ' + fmt(c.divy, 2) + '%');
+    const dayRange = isNum(c.lo) && isNum(c.hi) ? `${fmt(c.lo, dpOf(c.it, c.lo))}~${fmt(c.hi, dpOf(c.it, c.hi))}` : T('가용 지표 없음');
+    const sub = bits.length ? bits.join(' · ') : (hasPos ? T('가용 지표 없음') : dayRange);
+    const label = hasPos ? (bits.length || isNum(c.divy) ? T('52주 위치 · PER/PBR') : T('52주 위치')) : T('당일 범위');
+    tiles.push([label, main, sub, '']);
+  }
+  {
+    const main = isNum(c.dev) ? pctText(c.dev) : '–';
+    const cls = isNum(c.dev) ? dirOf(c.dev) : '';
+    const sub = isNum(c.vr) ? T('거래량') + ' ' + c.vr.toFixed(1) + T('배') : (c.word ? T(c.word) : '–');
+    tiles.push([T('MA20 이격 · 거래량'), main, sub, cls]);
+  }
+  {
+    const main = isNum(c.rsi) ? 'RSI ' + c.rsi.toFixed(1) : 'RSI –';
+    const sub = c.macdW ? 'MACD ' + T(c.macdW) + (c.rsiW ? ' · ' + T(c.rsiW) : '') : 'MACD –';
+    tiles.push(['RSI · MACD', main, sub, '']);
+  }
+  {
+    const cls = c.nWord === '긍정' ? 'up' : c.nWord === '부정' ? 'down' : '';
+    const main = c.nN + T('건');
+    const sub = c.nN ? T('호재') + ' ' + c.nPos + ' · ' + T('악재') + ' ' + c.nNeg : T('최근 직접 기사 없음');
+    tiles.push([T('관련 기사'), main, sub, cls]);
+  }
+  return `<div class="ai-grid-h">${T('핵심 지표 요약')}</div>
+    <div class="ai-grid" aria-label="${T('핵심 지표 요약')}">${tiles.map(t =>
+    `<div class="ai-gt"><em>${t[0]}</em><b class="${t[3]}">${t[1]}</b><small>${t[2]}</small></div>`).join('')}</div>`;
+}
+function aiOpinionHtml(r) {
+  const op = aiOpinion(r);
+  const bodies = [op.f.s1, op.f.s2, op.f.s3];
+  const secHtml = bodies.map((b, i) => b ? `<div class="ai-op-sec"><h4><i>${i + 1}</i>${op.secs[i]}</h4><p>${b}</p></div>` : '').join('');
+  return `<div class="ai-op">
+    <div class="ai-op-h"><span>💡</span> ${op.title}</div>
+    ${secHtml}
+    <div class="ai-op-foot">${op.foot}</div>
+  </div>`;
+}
+function aiCardText(r) {
+  try { return (aiOpinion(r).f.card || []).filter(Boolean).join(' '); } catch (_) { return ''; }
 }
 
 /* ── 종합 ── */
@@ -5657,7 +6210,8 @@ function renderAiReport() {
       </div>
     </div>
     <div class="ai-items">${rows}</div>
-    <div class="ai-3">${aiSummaryHtml(r)}</div>
+    ${aiStatGrid(r)}
+    ${aiOpinionHtml(r)}
     <p class="ai-warn">${T('참고용 데이터 분석이며 투자 권유가 아닙니다')}</p>
     <button class="ai-share" id="aiShare" type="button">📷 ${T('리포트 이미지로 공유')}</button>`;
   const btn = $('#aiRun');
@@ -5665,22 +6219,6 @@ function renderAiReport() {
     const small = btn.querySelector('small');
     if (small) small.textContent = T('다시 분석');
   }
-}
-
-/* 현재가 대비 핵심 요약 3줄 — 숫자는 그대로, 문구는 사전을 거쳐 언어별로 */
-function aiSummaryHtml(r) {
-  const T = AI_TXT;
-  const it = r.it;
-  const q = state.quotes[it.id] || {};
-  const ch = changePair(it, q);
-  const line1 = `<p>${T('현재가')} <b>${pricePlain(it, q.p)}</b> <em class="${ch.cls}" style="font-style:normal">${ch.txt}</em>` +
-    (isNum(r.val.pos52) ? ` · ${T('52주 범위')} <b>${Math.round(r.val.pos52 * 100)}%</b> ${T('위치')}`
-      : isNum(r.val.posDay) ? ` · ${T('당일 범위')} <b>${Math.round(r.val.posDay * 100)}%</b> ${T('위치')}` : '') + `</p>`;
-  const line2 = `<p>${T('추세')} <b>${r.trend.word ? T(r.trend.word) : '–'}</b>` +
-    (isNum(r.trend.dev) ? ` · ${T('20일선 이격')} <b class="${dirOf(r.trend.dev)}">${pctText(r.trend.dev)}</b>` : '') + `</p>`;
-  const line3 = `<p>${T('타이밍')} <b>${r.heat.rsiW ? T(r.heat.rsiW) : '–'}</b> · ${T('뉴스')} ` +
-    `<b>${r.news.n}</b>${T('건')} <b class="${r.news.word === '긍정' ? 'up' : r.news.word === '부정' ? 'down' : ''}">${T(r.news.word)}</b></p>`;
-  return line1 + line2 + line3;
 }
 
 /* ── 리포트 카드 PNG (1080px) — 화면과 같은 값을 오프스크린 캔버스에 다시 그린다 ── */
@@ -5692,7 +6230,14 @@ function capAiImage() {
   const q = state.quotes[it.id] || {};
   const ch = changePair(it, q);
   const th = capTheme(), S = CAP.S, W = CAP.W, pad = CAP.pad, inner = W - pad * 2;
-  const rowH = 56, H = pad + 30 + 26 + 96 + AI_ITEMS.length * rowH + 66 + 44;
+  /* v4.5.1 · 핵심 AI 분석 의견(2~3문장)을 줄바꿈한 줄 수만큼 카드 높이를 먼저 계산한다 */
+  const opTxt = aiCardText(r);
+  const mctx = document.createElement('canvas').getContext('2d');
+  capF(mctx, 10.5, 650);
+  const opLines = [];
+  (opTxt ? capWrap(mctx, opTxt, inner - 24) : []).forEach((ln) => opLines.push(ln));
+  const opLH = 15.5, opBoxH = opLines.length * opLH + 20;
+  const rowH = 56, H = 22 + 32 + 18 + 20 + 100 + AI_ITEMS.length * rowH + 6 + 20 + 10 + opBoxH + 16 + 22 + 8 + 14;
   const cv = document.createElement('canvas');
   cv.width = Math.round(W * S); cv.height = Math.round(H * S);
   const ctx = cv.getContext('2d');
@@ -5769,18 +6314,22 @@ function capAiImage() {
     y += rowH;
   });
 
-  /* 요약 3줄 */
-  y += 4;
+  /* 💡 AI 종합 분석 의견 — 2~3문장을 자연스럽게 줄바꿈해 패널에 담는다 */
+  y += 6;
   capDivider(ctx, th, pad, W - pad, y - 2);
+  y += 20;
+  capF(ctx, 12, 800); ctx.fillStyle = th.tx;
+  ctx.fillText(T('AI 종합 분석 의견'), pad, y);
+  y += 10;
+  if (opLines.length) {
+    roundRect(ctx, pad, y, inner, opBoxH, 9);
+    ctx.fillStyle = withAlpha(th.accent, 0.09); ctx.fill();
+    ctx.strokeStyle = withAlpha(th.accent, 0.30); ctx.lineWidth = 1; ctx.stroke();
+    capF(ctx, 10.5, 650); ctx.fillStyle = th.tx2;
+    opLines.forEach((ln, i) => ctx.fillText(ln, pad + 12, y + 20 + i * opLH));
+  }
+  y += opBoxH;
   y += 16;
-  const lines = aiSummaryLines(r);
-  lines.forEach((ln, i) => {
-    capF(ctx, 10.5, 700); ctx.fillStyle = th.tx2;
-    ctx.fillText('·', pad, y + i * 16);
-    capFit(ctx, ln, inner - 12, 10.5, 700, 8);
-    ctx.fillText(capFit(ctx, ln, inner - 12, 10.5, 700, 8).text, pad + 9, y + i * 16);
-  });
-  y += lines.length * 16 + 12;
 
   /* 유의문구 · 워터마크 */
   capF(ctx, 9, 650); ctx.fillStyle = th.tx3;
@@ -5818,19 +6367,6 @@ function aiTipText(r, key) {
     return d.n ? `${T('관련 기사')} ${d.n} · ${T('호재')} ${d.pos} · ${T('악재')} ${d.neg}` : T('최근 직접 기사 없음');
   }
   return '';
-}
-function aiSummaryLines(r) {
-  const T = AI_TXT;
-  const it = r.it;
-  const q = state.quotes[it.id] || {};
-  const ch = changePair(it, q);
-  const l1 = `${T('현재가')} ${pricePlain(it, q.p)} ${ch.txt}` +
-    (isNum(r.val.pos52) ? ` · ${T('52주 범위')} ${Math.round(r.val.pos52 * 100)}% ${T('위치')}`
-      : isNum(r.val.posDay) ? ` · ${T('당일 범위')} ${Math.round(r.val.posDay * 100)}% ${T('위치')}` : '');
-  const l2 = `${T('추세')} ${r.trend.word ? T(r.trend.word) : '–'}` +
-    (isNum(r.trend.dev) ? ` · ${T('20일선 이격')} ${pctText(r.trend.dev)}` : '');
-  const l3 = `${T('타이밍')} ${r.heat.rsiW ? T(r.heat.rsiW) : '–'} · ${T('뉴스')} ${r.news.n}${T('건')} ${T(r.news.word)}`;
-  return [l1, l2, l3];
 }
 async function doAiShare() {
   if (!AI.res) { toast('먼저 AI 분석을 실행해 주세요'); return; }
@@ -5881,6 +6417,26 @@ function capFit(ctx, text, maxW, size, weight = 800, min = 9) {
     t += '…';
   }
   return { text:t, size:s, weight };
+}
+/* 캔버스 줄바꿈 — 공백 단위로 접고, 한 덩어리가 폭을 넘으면(CJK 등) 글자 단위로 나눈다 */
+function capWrap(ctx, text, maxW) {
+  const out = [];
+  const words = String(text || '').split(/\s+/).filter(Boolean);
+  let cur = '';
+  const breakWord = (w) => {
+    for (const ch of Array.from(w)) {
+      if (cur && ctx.measureText(cur + ch).width > maxW) { out.push(cur); cur = ''; }
+      cur += ch;
+    }
+  };
+  for (const w of words) {
+    const cand = cur ? cur + ' ' + w : w;
+    if (ctx.measureText(cand).width <= maxW) { cur = cand; continue; }
+    if (cur) { out.push(cur); cur = ''; }
+    if (ctx.measureText(w).width <= maxW) cur = w; else breakWord(w);
+  }
+  if (cur) out.push(cur);
+  return out;
 }
 function capStamp() {
   const d = new Date();
