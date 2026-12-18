@@ -2117,6 +2117,7 @@ function rptDueSlots() {
 function rptSlotDate(type) {
   const d = rptMeta(type);
   const p = kstParts();
+  if (d.ondemand) return { ymd: p.ymd, pending: false };   // 요청 시 생성 — 오늘 날짜
   if (d.market === 'us') {
     const ny = nyParts();
     const tgt = d.ny != null ? d.ny : 16 * 60 + 15;
