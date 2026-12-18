@@ -2757,8 +2757,16 @@ function rptSystemPrompt(type) {
     ...rptSecGuide(type),
     '· 국내 지수·종목의 상태가 PREOPEN 이면 "전일 종가" 기준이라고 표기하고 "거래 중"이라고 쓰지 않는다. 시장상태가 "진행 중(장중)"이면 지수·종목 수치는 현재가이므로 "전일 종가"라고 쓰지 않는다.',
     '· 시간외(애프터마켓/프리마켓) 수치는 반드시 "정규장"과 "시간외"를 구분해서 쓴다.',
+    '[가독성 — v4.8.6 표·항목 정리. 반드시 지킨다]',
+    '· 한 문단에 여러 수치를 콤마(,)로 길게 나열하지 않는다. 설명 문장은 2~3줄 이내로 짧게 끊어 쓴다.',
+    '· 수치 목록은 첫 줄에 짧은 제목을 쓰고, 다음 줄부터 항목마다 "• " 로 한 줄씩 나눈다. 줄바꿈은 JSON 문자열 안의 \\n 이스케이프로 표기한다.',
+    '  예) "주요 반도체주 정규장 마감\\n• 엔비디아 137.77 (+11.75%)\\n• 마이크론 859.81 (+7.24%)"',
+    '· 시간외 흐름은 종목당 한 줄로 "• 마이크론: 정규장 859.81 (+7.24%) → 프리마켓 799.30 (-7.04%)" 형식으로 쓴다.',
+    '· 수급은 "• 코스피: 외국인 2,582억원 순매도 · 기관 2,238억원 순매수 · 개인 37억원 순매수" 형식으로 한 줄에 정리한다.',
+    '· 일정은 "• 12:00 Japan 일본 금리결정 (예상 1.50%, 이전 1.25%)" 형식으로 나라 이름은 DATA 표기 그대로 두고 한 줄에 쓴다.',
+    '· 헤드라인은 "• [언론사] 제목 — 요약" 형식으로 항목마다 한 줄씩 쓴다.',
     '종류: ' + rptKindBrief(type),
-    '문체: 담백한 증권사 모닝노트 톤. 존댓말. 문단마다 "·" 기호로 시작하지 않는다. 각 문단은 완전한 문장으로 끝낸다.',
+    '문체: 담백한 증권사 모닝노트 톤. 존댓말. 문단 첫 줄은 "·" 기호로 시작하지 않는다(항목 나열 줄은 "• " 사용). 각 문단은 완전한 문장으로 끝낸다.',
   ].join('\n');
 }
 /* v4.8.4 · AI JSON 파서 — 코드펜스·제어문자·잘린 JSON(문자열/배열/객체 미닫힘)까지 복구 시도 */
@@ -2905,16 +2913,17 @@ async function rptAiGenerate(env, facts, metrics) {
     }
     const j = rptParseJson(text);
     if (!j) { errs.push(model.split('/').pop() + ':json(' + text.length + ',' + text.slice(-50).replace(/\s+/g, ' ') + ')'); continue; }
-    const summary = (Array.isArray(j.summary) ? j.summary : []).map((s) => String(s || '').replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 8);
+    const summary = (Array.isArray(j.summary) ? j.summary : []).map((s) => String(s || '').replace(/[ \t]+/g, ' ').replace(/ *\n */g, ' ').trim()).filter(Boolean).slice(0, 8);
     const secsIn = Array.isArray(j.sections) ? j.sections : [];
     if (summary.length < 5 || secsIn.length < 4) { errs.push(model.split('/').pop() + ':shape'); continue; }
     const secDefs = rptSecs(facts.type);
+    const cleanPara = (x) => String(x || '').replace(/\r/g, '').replace(/[ \t]+/g, ' ').replace(/ *\n */g, '\n').replace(/\n{2,}/g, '\n').trim();
     const sections = secDefs.map((def, i) => {
       const s = secsIn[i] || {};
       let paras = s.paras != null ? s.paras : s.paragraphs;
       if (typeof paras === 'string') paras = [paras];
       if (!Array.isArray(paras)) paras = [];
-      paras = paras.map((x) => String(x || '').replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 4);
+      paras = paras.map(cleanPara).filter(Boolean).slice(0, 4);
       return { no: i + 1, icon: def[1], title: (i + 1) + '. ' + def[0], paras };
     }).filter((s) => s.paras.length > 0);
     if (sections.length < 4) { errs.push(model.split('/').pop() + ':sections'); continue; }
@@ -2981,7 +2990,7 @@ function rptDeterministic(f, metrics) {
     const krHead = [kLabel, qLabel].filter(Boolean).join(' · ');
     if (krHead || futLine) summary.push([krHead, futLine ? `${futLine}${f.fut.night ? ' (야간)' : ''}` : null].filter(Boolean).join(' · '));
     if (flK) summary.push(flK);
-    const semi = [lineUs('NVDA'), lineUs('MU'), extLine('MU'), f.samsung ? `삼성전자 ${rptNum(f.samsung.v, 0)}원 (${rptPct(f.samsung.pc, 2)})` : null, f.skhynix ? `SK하이닉스 ${rptNum(f.skhynix.v, 0)}원 (${rptPct(f.skhynix.pc, 2)})` : null].filter(Boolean);
+    const semi = [lineUs('NVDA'), extLine('MU') || lineUs('MU'), f.samsung ? `삼성전자 ${rptNum(f.samsung.v, 0)}원 (${rptPct(f.samsung.pc, 2)})` : null, f.skhynix ? `SK하이닉스 ${rptNum(f.skhynix.v, 0)}원 (${rptPct(f.skhynix.pc, 2)})` : null].filter(Boolean);
     if (semi.length) summary.push(`반도체: ${semi.join(' · ')}`);
     const fxRate = [f.fx ? `원/달러 ${rptNum(f.fx.v, 2)}원 (${rptNum(f.fx.c, 2)})` : null, f.us10y ? `미 10년물 ${rptNum(f.us10y.v, 3)}%` : null].filter(Boolean);
     if (fxRate.length) summary.push(fxRate.join(' · '));
@@ -2991,35 +3000,41 @@ function rptDeterministic(f, metrics) {
     if (dramLine) summary.push(`DRAMeXchange 현물가: ${dramLine}`);
   }
 
-  /* 1. 시장 한눈에 보기 */
+  /* 1. 시장 한눈에 보기 — v4.8.6 줄글 대신 제목 + 불릿 줄바꿈 */
+  const bullet = (head, items) => (items && items.length ? head + '\n' + items.map((x) => '• ' + x).join('\n') : '');
   const s1 = [];
+  const usIdxItems = ['.DJI', '.SPX', '.IXIC', '.SOX'].map((s) => lineUs(s)).filter(Boolean);
+  const usIdxShort = ['.DJI', '.SPX', '.IXIC'].map((s) => lineUs(s)).filter(Boolean);
   if (usType) {
-    if (usHead.length) {
+    if (usIdxItems.length) {
       const tense = (f.type === 'usclose') ? '마감했습니다' : (f.type === 'uspre' ? '전일 정규장에서 마감했습니다' : '장중입니다');
-      s1.push(`미국 증시는 ${['.DJI', '.SPX', '.IXIC', '.SOX'].map(lineUs).filter(Boolean).join(', ')}로 ${tense}. 필라델피아 반도체지수와 나스닥의 방향이 국내 반도체 대형주 심리에 그대로 이어지는 구간입니다.`);
+      s1.push(bullet('미국 증시', usIdxItems) + `\n미국 증시는 위 지수로 ${tense}. 필라델피아 반도체지수와 나스닥의 방향이 국내 반도체 대형주 심리에 그대로 이어지는 구간입니다.`);
     }
-    if (usFutHead.length) s1.push(`미국 주가지수 선물은 ${usFutHead.join(', ')}로 거래 중입니다. 현물 지수와 선물 방향이 엇갈리는지가 다음 타임의 첫 단서입니다.`);
+    if (usFutHead.length) s1.push(bullet('미국 주가지수 선물', usFutHead) + '\n현물 지수와 선물 방향이 엇갈리는지가 다음 타임의 첫 단서입니다.');
     if (futLine) s1.push(`${f.fut.label}은 ${rptNum(f.fut.v, 2)} (${rptPct(f.fut.pc, 2)})입니다.${f.futDay ? ` 전일 정규장 선물 종가는 ${rptNum(f.futDay.v, 2)} (${rptPct(f.futDay.pc, 2)})입니다.` : ''}`);
-    if (kLabel || qLabel) s1.push(`한국 증시는 ${[kLabel, qLabel].filter(Boolean).join(', ')}로, 미장 흐름이 다음 국장 출발에 어떻게 반영될지가 관건입니다.`);
+    if (kLabel || qLabel) s1.push(bullet('한국 증시', [kLabel, qLabel].filter(Boolean)) + '\n미장 흐름이 다음 국장 출발에 어떻게 반영될지가 관건입니다.');
   } else if (intraday) {
-    if (kLabel || qLabel) s1.push(`지금 국내 증시는 ${[kLabel, qLabel].filter(Boolean).join(', ')}입니다.`);
-    if (flK) s1.push(`현재 코스피 수급은 ${flK}입니다.${flQ ? ' ' + flQ + '입니다.' : ''}`);
-    if (futLine) s1.push(`${f.fut.label}은 ${rptNum(f.fut.v, 2)} (${rptPct(f.fut.pc, 2)})입니다.`);
-    if (usHead.length) s1.push(`간밤 미 증시는 ${['.DJI', '.SPX', '.IXIC', '.SOX'].map(lineUs).filter(Boolean).join(', ')}로 마감했습니다.`);
-    if (usFutHead.length) s1.push(`현재 미국 주가지수 선물은 ${usFutHead.join(', ')}로 거래 중입니다.`);
+    if (kLabel || qLabel) {
+      let p = bullet('지금 국내 증시', [kLabel, qLabel].filter(Boolean));
+      if (futLine) p += `\n${f.fut.label}은 ${rptNum(f.fut.v, 2)} (${rptPct(f.fut.pc, 2)})입니다.`;
+      s1.push(p);
+    } else if (futLine) s1.push(`${f.fut.label}은 ${rptNum(f.fut.v, 2)} (${rptPct(f.fut.pc, 2)})입니다.`);
+    if (flK) s1.push(bullet('투자자별 수급', [flK, flQ].filter(Boolean)));
+    if (usIdxItems.length) s1.push(bullet('간밤 미 증시', usIdxItems) + '\n간밤 미 증시는 위 수치로 마감했습니다.');
+    if (usFutHead.length) s1.push(bullet('미국 주가지수 선물', usFutHead) + '\n현재 미국 주가지수 선물은 위 수치로 거래 중입니다.');
   } else if (f.type === 'pre') {
-    const usAll = ['.DJI', '.SPX', '.IXIC', '.SOX'].map(lineUs).filter(Boolean);
-    if (usAll.length) s1.push(`간밤 뉴욕 증시는 ${usAll.join(', ')}로 마감했습니다. 필라델피아 반도체지수가 이끄는 위험선호 흐름이 국내 반도체 대형주에 우호적인 출발 배경이 됩니다.`);
-    if (usFutHead.length) s1.push(`현재 시각 미국 주가지수 선물은 ${usFutHead.join(', ')}로 거래 중입니다. 간밤 현물 지수 강세와 선물 방향이 엇갈리는지 여부가 오늘 아침 국내 장의 출발 강도를 가늠할 첫 단서입니다.`);
+    if (usIdxItems.length) s1.push(bullet('간밤 뉴욕 증시', usIdxItems) + '\n간밤 뉴욕 증시는 위 흐름으로 마감했습니다. 필라델피아 반도체지수가 이끄는 위험선호 흐름이 국내 반도체 대형주에 우호적인 출발 배경이 됩니다.');
+    if (usFutHead.length) s1.push(bullet('미국 주가지수 선물', usFutHead) + '\n간밤 현물 지수 강세와 선물 방향이 엇갈리는지 여부가 오늘 아침 국내 장의 출발 강도를 가늠할 첫 단서입니다.');
     if (futLine) s1.push(`${f.fut.label}은 ${rptNum(f.fut.v, 2)} (${rptPct(f.fut.pc, 2)})에 거래를 마쳤습니다.${f.futDay ? ` 전일 정규장 선물 종가는 ${rptNum(f.futDay.v, 2)} (${rptPct(f.futDay.pc, 2)})입니다.` : ''}${f.kospi ? ` 코스피는 ${rptNum(f.kospi.v, 2)} (${rptPct(f.kospi.pc, 2)})입니다.` : ''}`);
-    if (flK) s1.push(`전일 코스피 수급은 ${flK}입니다.${flQ ? ' ' + flQ + '입니다.' : ''}`);
+    if (flK) s1.push(bullet('전일 투자자별 수급', [flK, flQ].filter(Boolean)));
   } else {
-    if (kLabel || qLabel) s1.push(`오늘 국내 증시는 ${[kLabel, qLabel].filter(Boolean).join(', ')}로 마감했습니다.`);
-    if (flK) s1.push(`코스피 수급은 ${flK}입니다.${flQ ? ' ' + flQ + '입니다.' : ''}`);
-    if (futLine) s1.push(`코스피200 선물은 ${rptNum(f.fut.v, 2)} (${rptPct(f.fut.pc, 2)})에 마감했습니다.`);
-    const usAll = ['.DJI', '.SPX', '.IXIC'].map(lineUs).filter(Boolean);
-    if (usAll.length) s1.push(`전일 미 증시는 ${usAll.join(', ')}로 마감했습니다.`);
-    if (usFutHead.length) s1.push(`현재 시각 미국 주가지수 선물은 ${usFutHead.join(', ')}로 거래 중입니다.`);
+    if (kLabel || qLabel) s1.push(bullet('오늘 국내 증시 마감', [kLabel, qLabel].filter(Boolean)));
+    if (flK) s1.push(bullet('투자자별 수급', [flK, flQ].filter(Boolean)));
+    const p3 = [];
+    if (futLine) p3.push(`${f.fut.label}은 ${rptNum(f.fut.v, 2)} (${rptPct(f.fut.pc, 2)})에 마감했습니다.`);
+    if (usIdxShort.length) p3.push(bullet('전일 미 증시', usIdxShort));
+    if (p3.length) s1.push(p3.join('\n'));
+    if (usFutHead.length) s1.push(bullet('미국 주가지수 선물', usFutHead) + '\n현재 시각 미국 주가지수 선물은 위 수치로 거래 중입니다.');
   }
   if (!s1.length) s1.push('오늘 시장 데이터를 일부만 불러왔습니다. 실시간 차트에서 최신 수치를 확인해 주세요.');
 
@@ -3027,11 +3042,19 @@ function rptDeterministic(f, metrics) {
   const s2 = [];
   if (u['.SOX']) s2.push(`필라델피아 반도체지수는 ${rptNum(u['.SOX'].v, 2)} (${rptPct(u['.SOX'].pc, 2)})를 기록했습니다.`);
   const usSemi = usType ? bigTech.slice(0, 6) : [lineUs('NVDA'), lineUs('MU'), lineUs('TSM'), lineUs('AVGO')].filter(Boolean);
-  if (usSemi.length) s2.push(`${usType ? '빅테크·반도체 주요 종목은' : '주요 반도체주의 정규장 마감은'} ${usSemi.join(', ')}입니다.`);
-  if (extAll.length) s2.push(`시간외 시장에서는 ${extAll.join(', ')}로 정규장과 다른 방향이 나타났습니다. 정규장 마감 뒤 나온 실적·가이던스·수출규제 소식이 국내 반도체 대형주의 개장 심리에 영향을 줄 수 있습니다.`);
+  if (usSemi.length) s2.push(bullet(usType ? '빅테크·반도체 주요 종목' : '주요 반도체주 정규장 마감', usSemi));
+  if (extAll.length) {
+    const extWord = extAll[0].includes('프리마켓') ? '프리마켓' : '애프터마켓';
+    s2.push(bullet(`시간외 시장 (정규장 → ${extWord})`, extAll) + '\n시간외 시장에서는 정규장과 다른 방향이 나타났습니다. 정규장 마감 뒤 나온 실적·가이던스·수출규제 소식이 국내 반도체 대형주의 개장 심리에 영향을 줄 수 있습니다.');
+  }
   const krSemi = [f.samsung ? `삼성전자 ${rptNum(f.samsung.v, 0)}원 (${rptPct(f.samsung.pc, 2)})` : null, f.skhynix ? `SK하이닉스 ${rptNum(f.skhynix.v, 0)}원 (${rptPct(f.skhynix.pc, 2)})` : null].filter(Boolean);
-  if (krSemi.length) s2.push(`국내 반도체 대형주는 ${krSemi.join(', ')}입니다.`);
-  if ((f.dram || []).length) s2.push(`DRAMeXchange 현물가 기준 ${(f.dram || []).map((d) => `${d.name} 평균가 $${rptNum(d.avg, 3)} (${d.date})`).join(', ')}입니다.`);
+  const dramItems = (f.dram || []).map((d) => `${d.name} 평균가 $${rptNum(d.avg, 3)} (${d.date})`);
+  if (krSemi.length || dramItems.length) {
+    let p = '';
+    if (krSemi.length) p += bullet('국내 반도체 대형주', krSemi);
+    if (dramItems.length) p += (p ? '\n' : '') + bullet('DRAMeXchange 현물가', dramItems);
+    s2.push(p);
+  }
   if (!s2.length) s2.push('반도체 지표를 불러오지 못했습니다. 반도체 탭에서 현물가와 지수를 확인해 주세요.');
 
   /* 3. 환율·금리·매크로 */
@@ -3044,10 +3067,12 @@ function rptDeterministic(f, metrics) {
 
   /* 4. 일정 + 헤드라인 + 한 줄 전략 */
   const s4 = [];
-  if ((f.events || []).length) s4.push(`오늘 주요 일정: ${f.events.slice(0, 4).map(evFmt).join(' · ')}`);
-  if ((f.nextEvents || []).length) s4.push(`${usType ? '다음' : '내일'} 주요 일정: ${f.nextEvents.slice(0, 4).map(evFmt).join(' · ')}`);
+  const evItems = (f.events || []).slice(0, 4).map(evFmt);
+  if (evItems.length) s4.push(bullet('오늘 주요 일정', evItems));
+  const nxItems = (f.nextEvents || []).slice(0, 4).map(evFmt);
+  if (nxItems.length) s4.push(bullet(`${usType ? '다음' : '내일'} 주요 일정`, nxItems));
   const hs = (f.headlines || []).slice(0, 5);
-  if (hs.length) s4.push('주요 헤드라인: ' + hs.map((h) => `[${h.src}] ${h.title}${h.desc ? ' — ' + h.desc : ''}`).join(' / '));
+  if (hs.length) s4.push(bullet('주요 헤드라인', hs.map((h) => `[${h.src}] ${h.title}${h.desc ? ' — ' + String(h.desc).replace(/\s+/g, ' ').slice(0, 150) : ''}`)));
   if (!s4.length) s4.push('예정된 주요 경제지표 일정은 확인되지 않았습니다.');
   const upDown = [];
   if (f.fut) upDown.push(`코스피200 ${f.fut.night ? '야간' : ''}선물 ${rptPct(f.fut.pc, 2)}`);
@@ -3078,7 +3103,7 @@ function rptDeterministic(f, metrics) {
     strategy,
   };
 }
-/* ── 단톡방 복사용 텍스트 (v4.8.5 · 8타임 라벨 + 풍성한 문단 전체 + 2,800자 — 링크는 항상 보존) ── */
+/* ── 단톡방 복사용 텍스트 (v4.8.6 · 항목별 불릿·줄바꿈 + 2,800자 — 링크는 항상 보존) ── */
 function rptShareText(rep) {
   const lines = [];
   const meta = rptMeta(rep.type);
@@ -3091,19 +3116,25 @@ function rptShareText(rep) {
     for (const m of ms) {
       const tail = m.pctText || (m.chgText ? `(${m.chgText})` : '');
       const sub = m.sub && !/^美 전일$/.test(m.sub) && m.sub !== '국내' && m.sub !== '실시간' && m.sub !== '美' ? ` [${m.sub}]` : '';
-      lines.push(`· ${m.label}${sub} ${m.value}${tail ? ' ' + tail : ''}`);
+      lines.push(`• ${m.label}${sub} ${m.value}${tail ? ' ' + tail : ''}`);
     }
     lines.push('');
   }
   for (const s of (rep.sections || [])) {
     lines.push(`${s.no}. ${String(s.title || '').replace(/^\d+\.\s*/, '')}`);
-    for (const p of (s.paras || [])) lines.push('· ' + String(p).replace(/\s+/g, ' ').trim());
+    for (const p of (s.paras || [])) {
+      const pl = String(p || '').replace(/\r/g, '').split('\n').map((x) => x.trim()).filter(Boolean);
+      for (const ln of pl) {
+        if (/^•/.test(ln)) lines.push('  ' + ln.replace(/\s+/g, ' ').trim());
+        else lines.push('• ' + ln.replace(/\s+/g, ' ').trim());
+      }
+    }
     lines.push('');
   }
   if (rep.strategy) { lines.push(`🎯 한 줄 전략: ${rep.strategy}`); lines.push(''); }
   const foot = '\n👉 실시간 차트·수급: ' + RPT_SITE;
   const LIMIT = 2800;
-  let text = lines.join('\n');
+  let text = lines.join('\n').replace(/\n{3,}/g, '\n\n');
   if (text.length + foot.length > LIMIT) text = text.slice(0, Math.max(0, LIMIT - foot.length - 2)).trimEnd() + '…';
   return text + foot;
 }
@@ -3123,7 +3154,7 @@ async function rptBuild(env, type, ymd, opts = {}) {
   const facts = await rptCollect(env, type, ymd);
   const metrics = rptMetrics(facts);
   const base = {
-    ok: true, v: '1.8.5', type, typeLabel: rptTypeLabel(type), market: rptMeta(type).market,
+    ok: true, v: '1.8.6', type, typeLabel: rptTypeLabel(type), market: rptMeta(type).market,
     date: dash, dow: facts.dow, dateLabel: facts.dateLabel,
     generatedAt: new Date().toISOString(), generatedAtKST: facts.asOf, ts: Date.now(),
     marketPhase: facts.marketPhase, metrics, strategy: '', summary: [], sections: [],
@@ -3271,7 +3302,7 @@ async function rptLiveSnapshot(env) {
   const p = kstParts();
   const ny = nyParts();
   const d = {
-    ok: true, v: '1.8.5', ts: Date.now(),
+    ok: true, v: '1.8.6', ts: Date.now(),
     asOfKST: pad2(p.date.getUTCHours()) + ':' + pad2(p.date.getUTCMinutes()),
     asOfET: ny.hm, marketPhase: marketPhase(), night: nightNow(),
     items: rptMetrics(facts),
