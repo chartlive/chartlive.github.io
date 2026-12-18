@@ -1,0 +1,477 @@
+{
+ "pass": [
+  "[live:m] 라이브 VERSION v4.8.22",
+  "[live:m] KOSPI 상단 3칸 = 하단 장마감 카드 = 꺾은선 끝점 수치",
+  "[live:m] KOSPI 라벨 `15:30 장마감` · 꺾은선 마지막 점 15:30",
+  "[live:m] KOSPI 상단 = API 상위값(dataTop) 일치",
+  "[live:m] KOSDAQ 상단 3칸 = 하단 장마감 카드 = 꺾은선 끝점 수치",
+  "[live:m] KOSDAQ 라벨 `15:30 장마감` · 꺾은선 마지막 점 15:30",
+  "[live:m] KOSDAQ 상단 = API 상위값(dataTop) 일치",
+  "[live:m] FUT 상단 3칸 = 하단 장마감 카드 = 꺾은선 끝점 수치",
+  "[live:m] FUT 라벨 `15:45 장마감` · 꺾은선 마지막 점 15:45",
+  "[live:m] FUT 상단 = API 상위값(dataTop) 일치",
+  "[live:m] API KOSPI 마지막 점이 1530 확정점 · 값 = 상위값(-1950, -2977, 4219)",
+  "[live:m] API KOSDAQ 마지막 점이 1530 확정점 · 값 = 상위값(-1462, 712, 1051)",
+  "[live:m] API FUT 마지막 점이 1545 확정점 · 값 = 상위값(1159, 8154, -9434)",
+  "[live:m] FUT 상세 시트 — 상단 3칸 = 확정치 · 라벨 `15:45 장마감` · 끝점 15:45 확정치",
+  "[live:m] JS 예외 0 · 사이트 콘솔 오류 0 (외부 업비트 429 6건은 분리 기록)",
+  "[live:d] 라이브 VERSION v4.8.22",
+  "[live:d] KOSPI 상단 3칸 = 하단 장마감 카드 = 꺾은선 끝점 수치",
+  "[live:d] KOSPI 라벨 `15:30 장마감` · 꺾은선 마지막 점 15:30",
+  "[live:d] KOSPI 상단 = API 상위값(dataTop) 일치",
+  "[live:d] KOSDAQ 상단 3칸 = 하단 장마감 카드 = 꺾은선 끝점 수치",
+  "[live:d] KOSDAQ 라벨 `15:30 장마감` · 꺾은선 마지막 점 15:30",
+  "[live:d] KOSDAQ 상단 = API 상위값(dataTop) 일치",
+  "[live:d] FUT 상단 3칸 = 하단 장마감 카드 = 꺾은선 끝점 수치",
+  "[live:d] FUT 라벨 `15:45 장마감` · 꺾은선 마지막 점 15:45",
+  "[live:d] FUT 상단 = API 상위값(dataTop) 일치",
+  "[live:d] API KOSPI 마지막 점이 1530 확정점 · 값 = 상위값(-1950, -2977, 4219)",
+  "[live:d] API KOSDAQ 마지막 점이 1530 확정점 · 값 = 상위값(-1462, 712, 1051)",
+  "[live:d] API FUT 마지막 점이 1545 확정점 · 값 = 상위값(1159, 8154, -9434)",
+  "[live:d] FUT 상세 시트 — 상단 3칸 = 확정치 · 라벨 `15:45 장마감` · 끝점 15:45 확정치",
+  "[live:d] JS 예외 0 · 사이트 콘솔 오류 0 (외부 업비트 429 2건은 분리 기록)"
+ ],
+ "fail": [],
+ "R": {
+  "live_m": {
+   "version": "v4.8.22",
+   "kospi": {
+    "sel": "kospi",
+    "big": [
+     "-1,950",
+     "-2,977",
+     "+4,219"
+    ],
+    "cap": "15:30 장마감",
+    "banner": "오늘(장마감 확정)\n09:00~15:30 시간대별 누적 순매수",
+    "last": {
+     "label": "15:30",
+     "p": -1950,
+     "f": -2977,
+     "o": 4219
+    },
+    "nSlots": 38,
+    "cardVals": [
+     "▼-1,950",
+     "▼-2,977",
+     "▲+4,219"
+    ],
+    "cardBadge": "장마감",
+    "topBadge": "장마감",
+    "phase": "closed",
+    "today": "20261218",
+    "todayRow": {
+     "d": "20261218",
+     "p": -1950,
+     "f": -2977,
+     "o": 4219
+    },
+    "dataTop": {
+     "d": "20261218",
+     "p": -1950,
+     "f": -2977,
+     "o": 4219
+    },
+    "rawLast": {
+     "hm": "1530",
+     "t": "15:30",
+     "p": -1950,
+     "f": -2977,
+     "o": 4219
+    }
+   },
+   "kosdaq": {
+    "sel": "kosdaq",
+    "big": [
+     "-1,462",
+     "+712",
+     "+1,051"
+    ],
+    "cap": "15:30 장마감",
+    "banner": "오늘(장마감 확정)\n09:00~15:30 시간대별 누적 순매수",
+    "last": {
+     "label": "15:30",
+     "p": -1462,
+     "f": 712,
+     "o": 1051
+    },
+    "nSlots": 38,
+    "cardVals": [
+     "▼-1,462",
+     "▲+712",
+     "▲+1,051"
+    ],
+    "cardBadge": "장마감",
+    "topBadge": "장마감",
+    "phase": "closed",
+    "today": "20261218",
+    "todayRow": {
+     "d": "20261218",
+     "p": -1462,
+     "f": 712,
+     "o": 1051
+    },
+    "dataTop": {
+     "d": "20261218",
+     "p": -1462,
+     "f": 712,
+     "o": 1051
+    },
+    "rawLast": {
+     "hm": "1530",
+     "t": "15:30",
+     "p": -1462,
+     "f": 712,
+     "o": 1051
+    }
+   },
+   "fut": {
+    "sel": "fut",
+    "big": [
+     "+1,159",
+     "+8,154",
+     "-9,434"
+    ],
+    "cap": "15:45 장마감",
+    "banner": "오늘(장마감 확정)\n08:45~15:45 시간대별 누적 순매수",
+    "last": {
+     "label": "15:45",
+     "p": 1159,
+     "f": 8154,
+     "o": -9434
+    },
+    "nSlots": 4,
+    "cardVals": [
+     "▲+1,159",
+     "▲+8,154",
+     "▼-9,434"
+    ],
+    "cardBadge": "주간장 마감",
+    "topBadge": "주간장 마감",
+    "phase": "closed",
+    "today": "20261218",
+    "todayRow": {
+     "d": "20261218",
+     "p": 1159,
+     "f": 8154,
+     "o": -9434
+    },
+    "dataTop": {
+     "d": "20261218",
+     "p": 1159,
+     "f": 8154,
+     "o": -9434
+    },
+    "rawLast": {
+     "hm": "1545",
+     "t": "15:45",
+     "p": 1159,
+     "f": 8154,
+     "o": -9434
+    }
+   },
+   "api": {
+    "KOSPI": {
+     "p": -1950,
+     "f": -2977,
+     "o": 4219,
+     "bizdate": "20261218",
+     "phase": "closed",
+     "src": "snapshot",
+     "last": {
+      "hm": "1530",
+      "p": -1950,
+      "f": -2977,
+      "o": 4219
+     },
+     "n": 38
+    },
+    "KOSDAQ": {
+     "p": -1462,
+     "f": 712,
+     "o": 1051,
+     "bizdate": "20261218",
+     "phase": "closed",
+     "src": "snapshot",
+     "last": {
+      "hm": "1530",
+      "p": -1462,
+      "f": 712,
+      "o": 1051
+     },
+     "n": 38
+    },
+    "FUT": {
+     "p": 1159,
+     "f": 8154,
+     "o": -9434,
+     "bizdate": "20261218",
+     "phase": "closed",
+     "src": "kv",
+     "last": {
+      "t": "15:45",
+      "p": 1159,
+      "f": 8154,
+      "o": -9434
+     },
+     "n": 4
+    }
+   },
+   "futSheet": {
+    "big": [
+     "+1,159",
+     "+8,154",
+     "-9,434"
+    ],
+    "cap": "15:45 장마감",
+    "last": {
+     "label": "15:45",
+     "p": 1159,
+     "f": 8154,
+     "o": -9434
+    }
+   },
+   "ext_429": 6,
+   "errs": [
+    [
+     "WebSocket connection to 'wss://api.upbit.com/websocket/v1' failed: Error during WebSocket handshake: Unexpected response code: 429",
+     "https://chartlive.github.io/app.js?v=4.8.22"
+    ],
+    [
+     "WebSocket connection to 'wss://api.upbit.com/websocket/v1' failed: Error during WebSocket handshake: Unexpected response code: 429",
+     "https://chartlive.github.io/app.js?v=4.8.22"
+    ],
+    [
+     "WebSocket connection to 'wss://api.upbit.com/websocket/v1' failed: Error during WebSocket handshake: Unexpected response code: 429",
+     "https://chartlive.github.io/app.js?v=4.8.22"
+    ],
+    [
+     "Failed to load resource: the server responded with a status of 429 ()",
+     "https://api.upbit.com/v1/ticker?markets=KRW-BTC,KRW-ETH,KRW-XRP,KRW-SOL,KRW-DOGE,KRW-USDT"
+    ],
+    [
+     "WebSocket connection to 'wss://api.upbit.com/websocket/v1' failed: Error during WebSocket handshake: Unexpected response code: 429",
+     "https://chartlive.github.io/app.js?v=4.8.22"
+    ],
+    [
+     "WebSocket connection to 'wss://api.upbit.com/websocket/v1' failed: Error during WebSocket handshake: Unexpected response code: 429",
+     "https://chartlive.github.io/app.js?v=4.8.22"
+    ]
+   ],
+   "pageerrors": [],
+   "reqfail": []
+  },
+  "live_d": {
+   "version": "v4.8.22",
+   "kospi": {
+    "sel": "kospi",
+    "big": [
+     "-1,950",
+     "-2,977",
+     "+4,219"
+    ],
+    "cap": "15:30 장마감",
+    "banner": "오늘(장마감 확정)\n09:00~15:30 시간대별 누적 순매수",
+    "last": {
+     "label": "15:30",
+     "p": -1950,
+     "f": -2977,
+     "o": 4219
+    },
+    "nSlots": 38,
+    "cardVals": [
+     "▼-1,950",
+     "▼-2,977",
+     "▲+4,219"
+    ],
+    "cardBadge": "장마감",
+    "topBadge": "장마감",
+    "phase": "closed",
+    "today": "20261218",
+    "todayRow": {
+     "d": "20261218",
+     "p": -1950,
+     "f": -2977,
+     "o": 4219
+    },
+    "dataTop": {
+     "d": "20261218",
+     "p": -1950,
+     "f": -2977,
+     "o": 4219
+    },
+    "rawLast": {
+     "hm": "1530",
+     "t": "15:30",
+     "p": -1950,
+     "f": -2977,
+     "o": 4219
+    }
+   },
+   "kosdaq": {
+    "sel": "kosdaq",
+    "big": [
+     "-1,462",
+     "+712",
+     "+1,051"
+    ],
+    "cap": "15:30 장마감",
+    "banner": "오늘(장마감 확정)\n09:00~15:30 시간대별 누적 순매수",
+    "last": {
+     "label": "15:30",
+     "p": -1462,
+     "f": 712,
+     "o": 1051
+    },
+    "nSlots": 38,
+    "cardVals": [
+     "▼-1,462",
+     "▲+712",
+     "▲+1,051"
+    ],
+    "cardBadge": "장마감",
+    "topBadge": "장마감",
+    "phase": "closed",
+    "today": "20261218",
+    "todayRow": {
+     "d": "20261218",
+     "p": -1462,
+     "f": 712,
+     "o": 1051
+    },
+    "dataTop": {
+     "d": "20261218",
+     "p": -1462,
+     "f": 712,
+     "o": 1051
+    },
+    "rawLast": {
+     "hm": "1530",
+     "t": "15:30",
+     "p": -1462,
+     "f": 712,
+     "o": 1051
+    }
+   },
+   "fut": {
+    "sel": "fut",
+    "big": [
+     "+1,159",
+     "+8,154",
+     "-9,434"
+    ],
+    "cap": "15:45 장마감",
+    "banner": "오늘(장마감 확정)\n08:45~15:45 시간대별 누적 순매수",
+    "last": {
+     "label": "15:45",
+     "p": 1159,
+     "f": 8154,
+     "o": -9434
+    },
+    "nSlots": 4,
+    "cardVals": [
+     "▲+1,159",
+     "▲+8,154",
+     "▼-9,434"
+    ],
+    "cardBadge": "주간장 마감",
+    "topBadge": "주간장 마감",
+    "phase": "closed",
+    "today": "20261218",
+    "todayRow": {
+     "d": "20261218",
+     "p": 1159,
+     "f": 8154,
+     "o": -9434
+    },
+    "dataTop": {
+     "d": "20261218",
+     "p": 1159,
+     "f": 8154,
+     "o": -9434
+    },
+    "rawLast": {
+     "hm": "1545",
+     "t": "15:45",
+     "p": 1159,
+     "f": 8154,
+     "o": -9434
+    }
+   },
+   "api": {
+    "KOSPI": {
+     "p": -1950,
+     "f": -2977,
+     "o": 4219,
+     "bizdate": "20261218",
+     "phase": "closed",
+     "src": "snapshot",
+     "last": {
+      "hm": "1530",
+      "p": -1950,
+      "f": -2977,
+      "o": 4219
+     },
+     "n": 38
+    },
+    "KOSDAQ": {
+     "p": -1462,
+     "f": 712,
+     "o": 1051,
+     "bizdate": "20261218",
+     "phase": "closed",
+     "src": "snapshot",
+     "last": {
+      "hm": "1530",
+      "p": -1462,
+      "f": 712,
+      "o": 1051
+     },
+     "n": 38
+    },
+    "FUT": {
+     "p": 1159,
+     "f": 8154,
+     "o": -9434,
+     "bizdate": "20261218",
+     "phase": "closed",
+     "src": "kv",
+     "last": {
+      "t": "15:45",
+      "p": 1159,
+      "f": 8154,
+      "o": -9434
+     },
+     "n": 4
+    }
+   },
+   "futSheet": {
+    "big": [
+     "+1,159",
+     "+8,154",
+     "-9,434"
+    ],
+    "cap": "15:45 장마감",
+    "last": {
+     "label": "15:45",
+     "p": 1159,
+     "f": 8154,
+     "o": -9434
+    }
+   },
+   "ext_429": 2,
+   "errs": [
+    [
+     "Failed to load resource: the server responded with a status of 429 ()",
+     "https://api.upbit.com/v1/ticker?markets=KRW-BTC,KRW-ETH,KRW-XRP,KRW-SOL,KRW-DOGE,KRW-USDT"
+    ],
+    [
+     "WebSocket connection to 'wss://api.upbit.com/websocket/v1' failed: Error during WebSocket handshake: Unexpected response code: 429",
+     "https://chartlive.github.io/app.js?v=4.8.22"
+    ]
+   ],
+   "pageerrors": [],
+   "reqfail": []
+  }
+ }
+}
