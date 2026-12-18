@@ -1,7 +1,7 @@
 # 마켓라이브 · 실시간 시세
 
 인베스팅닷컴 모바일 앱 스타일의 **실시간 금융 시세 앱**입니다.
-**지수·선물 42종·국내/미국 주식·원자재·환율·채권**에 더해 **업비트·빗썸 원화마켓 전체 코인(307·489)** 을 한 화면에서 보고, 종목을 검색해 분봉부터 년봉까지 상세 차트를 열 수 있습니다.
+**지수·선물 42종·국내/미국 주식·원자재·환율·채권**에 더해 **업비트 원화마켓 전체 코인(307)** 을 한 화면에서 보고, 종목을 검색해 분봉부터 년봉까지 상세 차트를 열 수 있습니다.
 서버 없이 브라우저에서 공개 API를 직접 호출하며, **홈 화면에 추가하면 standalone 앱**으로 실행됩니다.
 
 - 라이브: **https://chartlive.github.io/** (조직 저장소 `chartlive/chartlive.github.io`)
@@ -17,6 +17,30 @@
 ![캡처 — 메인 목록(1080px PNG)](screenshots/v423-cap-main.png)
 ![캡처 — 상세 차트(1080px PNG)](screenshots/v423-cap-chart.png)
 ![캡처 공유 모달](screenshots/v423-modal-390x844.png)
+
+## v4.8.21 🪙 코인 업비트 단독 통일 · 기준가/등락률 널뛰기 수정 (2026-12-18)
+
+![v4.8.21 라이브 모바일 390×844 — 암호화폐 탭(업비트 307 · 거래소 필터 제거)](screenshots/v4821-live-m-coin.png)
+![v4.8.21 라이브 모바일 — BTC 상세(업비트 캔들 · 업비트 기준 안내)](screenshots/v4821-live-m-coin-sheet.png)
+
+- **원인** — 업비트(전일 종가 09:00 KST 기준)와 빗썸(00:00 KST 기준)의 기준 시각이 달라 같은 시점 BTC 기준가가 `6,076만(+0.34%)` vs `6,236만(-2.22%)`로 크게 달랐고, `loadCoins()`가 `wsHealthy()` 확인 없이 10초마다 `state.quotes`를 덮어쓰며 `upWS.venue`·`coinState.mode`가 3분마다 업비트↔빗썸을 오가 두 거래소의 기준가·등락률이 실시간으로 교차 덮어쓰기(널뛰기)됐음
+- **업비트 단독 통일 (빗썸 완전 제거)** — 사용자 최종 결정 「업비트만 쓰자」
+  - `loadCoins()`: 빗썸 폴백 삭제 · 업비트 REST 하나만(09:00 KST 기준). `upDeadUntil`(ml.updead) / `coinState.mode='bithumb'` / `bithumbUntil` 제거 → `const upLimit = { fails, until }` 지수 백오프(3→6→12→24→48→96→120초)로 대체. 백오프 중엔 기존 캐시 시세 유지, `prev_closing_price` 없는 비정상 응답은 무시
+  - `connectUpbitWS()` / `onWsFail()`: 거래소 인자·빗썸 WebSocket 주소 제거, 업비트 한 곳만(1.2→…→30초 지수 백오프 재연결)
+  - `upbitJSON()`: 업비트 직접 호출이 429면 같은 업비트 API를 Cloudflare Worker 릴레이(`/proxy`)로 한 번 더 시도(같은 업비트 데이터·09:00 KST 기준). 직접 호출 429는 3→6→12→24→48→60초 백오프 동안 건너뜀. 릴레이까지 실패하면 지수 백오프 + 캐시 유지
+  - 차트: `bithumbCandles`·`bithumbLineChart` 삭제 → `upbitCandles`(업비트 캔들) → Yahoo 장기봉 보충. 동적 코인 Yahoo 심볼은 `SYM-USD`
+  - `시장 → 코인` 탭: `COIN_EXS`·`coinBarHtml()`(전체/업비트/빗썸 칩)·`setCoinEx()`·`cb:` 동적 코인 제거 → **업비트 원화마켓 307종**(거래대금 순, 섹션 제목 `🪙 암호화폐 · 업비트 · 거래대금 순 307`). `cu:`·수동 6종만 표시
+  - 문구·사전: `index.html` 데이터 출처, `i18n-data.js`(빗썸/Bithumb 키 삭제 · 업비트 기준 4개국어), 상세 안내문·푸터·공유 카드 캡션 모두 '업비트'로 정리
+- **기준가·등락률 널뛰기 수정**
+  - `loadCoins()`: `wsHealthy()`(WS open + 25초 내 ticker 수신)면 업비트 REST로 `state.quotes`(KRW 코인 6종)를 **덮어쓰지 않고** `state.usd`(김치프리미엄)만 갱신. REST 응답을 기다리는 사이 WS가 살아나도 덮지 않음
+  - `applyWsTicker()`: `prev_closing_price`가 누락되거나 0인 비정상 ticker → 기존 `prev` 보존(가격만 반영), 기존 기준가도 없으면 메시지 무시
+  - `applyCoinList()`: `prev` 없는 비정상 행 스킵(동일 종목 기준가 혼선 방지 — 업비트 단독이라 이제 거래소 혼합 자체가 없음)
+- **버전 범프**: `app.js` `v4.8.21` · `index.html` `?v=4.8.21`(15곳) · `manifest.webmanifest` 아이콘 `?v=4.8.21` · `sw.js` `ml-v4.8.21` · 커밋 `f463a14` → `3c169de` (`chartlive/chartlive.github.io` `main` 푸시)
+- **검수(`tests/verify_v4821_upbit.py`)**
+  - **결정형(mock WS) PASS 23 · FAIL 0** — 가짜 업비트 WebSocket: `wsHealthy()` 중 `loadCoins()` 3회 호출해도 REST ticker 호출 0 · 독약 prev(99,999,999) 무시, `applyWsTicker` prev 누락/0 보존·무시, 직접 429+릴레이 429 → 백오프 2배·캐시 유지, 직접 429만 → 릴레이로 시세 유지 + 직접 재시도 0, WS 재시도 URL 전부 `wss://api.upbit.com/websocket/v1`
+  - **라이브 PASS 16 · FAIL 0** — v4.8.21 · 업비트 307종 · `cb:` 0 · 필터 칩 없음 · 코인 탭/상세 차트(`업비트 캔들 · 일봉`·200봉) 업비트 확인. **32초 관찰 80표본 × 8종(BTC·ETH·XRP·SOL·DOGE·USDT + 상위 동적 2종)**: `prev` 값 종목별 1개 고정 · 부호(▲/▼) 널뛰기 **0건**. 관찰 중 실제 업비트 WS도 연결(44표본 `업비트 실시간`, 초기 429 백오프 후 연결) → REST(`업비트`)→WS(`업비트 실시간`) 전환에도 `prev` 동일(60,769,000)
+  - JS 예외 0 · 사이트 콘솔 오류 0 · 동일출처 4xx 0. 외부 업스트림 429(샌드박스 공용 IP: 직접 업비트 REST 3건·WS 핸드셰이크 4건)는 분리 기록 — 사이트 오류 아님
+  - 리포트: `screenshots/v4821-mock-report.json` · `v4821-live-report.json`
 
 ## v4.8.20 🧩 시장 심리 홈 이동 · 하단 탭 6칸(기타·설정) 개편 · 카톡 OG 배너 캐시 버스터 (2026-12-18)
 
