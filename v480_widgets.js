@@ -6882,7 +6882,7 @@
       const rr = t - st.railT;
       const ease = (v) => 1 - Math.pow(1 - clamp(v, 0, 1), 3);
       const inA = ease((rr - 0.55) / 0.7), inM = ease((rr - 0.55) / 0.7);
-      const ax = px / w - 0.155, mx2 = px / w + 0.155;
+      const ax = px / w - 0.205, mx2 = px / w + 0.175;
       if (inA > 0) spAngel(g, w * (-0.25 + (ax + 0.25) * inA), py + h * 0.015, u * 0.58, { t });
       if (inM > 0) spMonk(g, w * (1.25 - (1.25 - mx2) * inM), py + h * 0.085, u * 0.62, { t });
       /* 안전매트 */
