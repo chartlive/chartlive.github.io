@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.9.3';   /* v4.9.3 · 📷 새창·모달 캡처(히트맵·D램 현물가·경제지표·기사) + v4.9.2 히트맵 · v4.9.1 3D 기도성전 · v4.9.0 PC 와이드 대시보드 */
+const VERSION = 'v4.9.4';   /* v4.9.4 · ⛪ 기도예배당 · 📜 말씀 뽑기 · 뇌동매매 브레이크 · 🕊️ 성령강림 + 잔여 익명 광장 문구 정리 */
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');
@@ -7339,7 +7339,7 @@ const DOCS = {
 <li>표시되는 시세는 각 제공처의 공개 데이터로, 지연·오류·누락이 있을 수 있어요.</li>
 <li>해외 지수·선물·환율은 약 2초 폴링, 국내 주식은 약 10초, 코인은 WebSocket 기준이며 제공처 사정에 따라 지연될 수 있습니다.</li>
 <li>선물 가격은 최근월물 기준이고, 계약월·만기일은 종목 상세에서 확인할 수 있어요.</li>
-<li>대나무숲 글·반응과 투표는 익명 닉네임과 함께 공개 저장소(KV)에 보관되며, 사주 풀이는 재미용 참고 정보입니다.</li>
+<li>기도예배당에 올린 기도 글·아멘과 투표는 익명 닉네임과 함께 공개 저장소(KV)에 보관되며, 사주 풀이는 재미용 참고 정보입니다.</li>
 <li>이 앱의 정보로 인한 투자 판단과 결과의 책임은 사용자 본인에게 있습니다.</li>
 </ul>
 <p class="dim">© 마켓라이브 · 무료 공개 시세 기반</p>`,
@@ -7369,7 +7369,7 @@ function renderTools() {
   if (wc) wc.textContent = state.watch.length;
 }
 
-/* 🎡 개미 놀이터 (v4.8.29 · 기타 탭 → 개미놀이터) — 위젯 슬롯(대나무숲·뇌동 브레이크·사주 투자운) · 공유
+/* 🎡 개미 놀이터 (v4.8.29 · 기타 탭 → 개미놀이터) — 위젯 슬롯(기도예배당·뇌동매매 브레이크·사주 투자운) · 공유
    (v4.8.29 · 중복이던 '주요 경제 일정' 카드는 캘린더 탭이 대신하므로 제거) */
 function renderExtra() {
   updateInstallUI();

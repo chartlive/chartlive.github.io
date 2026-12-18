@@ -2091,7 +2091,7 @@ main{
   #view-news .news-list > .sempty, #view-news .news-list > .sloading{ grid-column:1 / -1; }
   #view-news .news-foot{ padding:12px 0 16px; }
 
-  /* ══════ 5) 개미놀이터 — 대나무숲·기도·뇌동브레이크·사주 2단 그리드 ══════ */
+  /* ══════ 5) 개미놀이터 — 기도예배당·뇌동브레이크·사주 2단 그리드 ══════ */
   #view-extra .tools{ padding:16px 24px 10px; gap:12px; }
   #view-extra .extra-hd b{ font-size:16px; }
   #view-extra .extra-hd small{ font-size:11.5px; }

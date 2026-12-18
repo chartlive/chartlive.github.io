@@ -427,6 +427,7 @@ window.ML_I18N_DATA = {
     ['안내', 'Notices', '说明', 'ご案内'],
     ['개인정보처리방침', 'Privacy policy', '隐私政策', 'プライバシーポリシー'],
     ['투자 유의 · 면책 안내', 'Investment risks & disclaimer', '投资风险与免责说明', '投資リスク・免責事項'],
+    ['기도예배당에 올린 기도 글·아멘과 투표는 익명 닉네임과 함께 공개 저장소(KV)에 보관되며, 사주 풀이는 재미용 참고 정보입니다.', 'Prayers, Amens and votes in the Prayer Chapel are kept with an anonymous nickname in public storage (KV); Saju readings are for fun only.', '在祈祷礼拜堂发布的祈祷、阿们与投票将与匿名昵称一同保存在公开存储(KV)中，四柱命理仅供参考娱乐。', '祈り礼拝堂に投稿した祈り・アーメンと投票は匿名ニックネームとともに公開ストレージ(KV)に保存されます。四柱占いは娯楽用の参考情報です。'],
     ['관심종목·포트폴리오는 사용자 기기(localStorage)에만 저장되고 외부 서버로 수집·전송하지 않아요.', 'Watchlist and portfolio are stored only on your device (localStorage); nothing is collected or sent to a server.', '自选与投资组合只保存在用户设备(localStorage)上，不会收集或发送到外部服务器。', 'ウォッチリストとポートフォリオは端末（localStorage）にのみ保存され、外部サーバーへ送信しません。'],
     ['표시 설정', 'Display settings', '显示设置', '表示設定'],
     ['등락 색상', 'Change colors', '涨跌颜色', '騰落色'],
@@ -912,8 +913,7 @@ window.ML_I18N_DATA = {
     ['종토방', 'Forum', '讨论区', '掲示板'],
     ['네이버 종토방 열기', 'Open Naver forum', '打开Naver论坛', 'Naver掲示板を開く'],
     ['🎡 개미 놀이터', '🎡 Retail playground', '🎡 散户游乐场', '🎡 個人投資家の広場'],
-    ['대나무숲 · 뇌동 브레이크 · 사주 투자운', 'Bamboo grove · Anti-FOMO brake · Saju fortune', '匿名树洞 · 防冲动刹车 · 四柱财运', '匿名広場・冷静ブレーキ・四柱占い'],
-    ['대나무숲 · 뇌동 브레이크 · 사주 투자운 · 경제 일정', 'Bamboo grove · Anti-FOMO brake · Saju fortune · Calendar', '匿名树洞 · 防冲动刹车 · 四柱财运 · 经济日程', '匿名広場・冷静ブレーキ・四柱占い・経済日程'],
+    ['기도예배당 · 뇌동매매 브레이크 · 사주 투자운', 'Prayer Chapel · Anti-FOMO brake · Saju fortune', '祈祷礼拜堂 · 防冲动交易刹车 · 四柱财运', '祈り礼拝堂 · 衝動売買ブレーキ · 四柱占い'],
     /* ── v4.8.29 · 🏢 주식(국장·미장) · 📅 달력 그리드 · ⚙️ 글씨 크기 · 개미놀이터 ── */
     ['국내 주식', 'Korean stocks', '韩国股票', '韓国株'],
     ['해외 주식', 'US stocks', '美国股票', '米国株'],
