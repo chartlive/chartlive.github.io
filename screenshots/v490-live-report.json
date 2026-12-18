@@ -1,0 +1,255 @@
+{
+ "checks": [
+  {
+   "name": "정적: app.js VERSION = v4.9.0",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "정적: index.html 전 ?v=4.9.0 (구버전 ?v=4.8.33 없음)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "정적: sw.js ml-v4.9.0",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "정적: index.html #pcNav 6버튼",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "정적: 홈 섹션 id(hMktSec·hWatchSec·hCalSec·hNewsSec)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "정적: styles.css PC 미디어쿼리(1024px) · pcnav · pc-detail",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "정적: 매매동향 Y축 헬퍼(trNiceAxis·trYAxis) · 툴팁 헤더(trtip-u)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "정적: AI 비서 placeholder 교체 · 10초 쿨타임 안내",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "정적: 당겨서 새로고침(#ptr · bindPullToRefresh · .ptr CSS)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "정적: 병렬 작업 파일(v480_widgets.js·v480_widgets.css·worker/index.js)은 이번 커밋에서 미수정",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "live 데스크톱 버전 = v4.9.0",
+   "ok": true,
+   "detail": "v4.9.0"
+  },
+  {
+   "name": "live 최대 1440px 와이드 컨테이너",
+   "ok": true,
+   "detail": "body width=1440"
+  },
+  {
+   "name": "live PC 상단 가로 내비 표시 · 하단 탭바 숨김",
+   "ok": true,
+   "detail": "{'tabbar': 'none', 'pcnav': 'flex', 'n': 6, 'labels': ['홈', '시장', '캘린더', '뉴스', '개미놀이터', '설정']}"
+  },
+  {
+   "name": "live PC 내비 6칸 라벨",
+   "ok": true,
+   "detail": "['홈', '시장', '캘린더', '뉴스', '개미놀이터', '설정']"
+  },
+  {
+   "name": "live 홈 상단 시황 리포트 | AI 비서 2단",
+   "ok": true,
+   "detail": "rep=(12, 661) ai=(687, 741)"
+  },
+  {
+   "name": "live 홈 글로벌 마켓 | 시장 심리 나란히",
+   "ok": true,
+   "detail": "mkt.w=922 sent.w=452"
+  },
+  {
+   "name": "live 홈 글로벌 마켓 카드 4열",
+   "ok": true,
+   "detail": "[{'x': 24, 'y': 433}, {'x': 257, 'y': 433}, {'x': 490, 'y': 433}, {'x': 723, 'y': 433}]"
+  },
+  {
+   "name": "live 홈 매매동향 | 관심종목 나란히",
+   "ok": true,
+   "detail": "trend.w=922 watch.x=964"
+  },
+  {
+   "name": "live 홈 오늘 일정 | 실시간 속보 2단",
+   "ok": true,
+   "detail": "cal.w=687 news.w=687"
+  },
+  {
+   "name": "live 홈 매매동향 Y축 금액 눈금 그려짐(왼쪽 여백 글자 픽셀)",
+   "ok": true,
+   "detail": "{'leftPixels': 485, 'dashRows': 5, 'w': 922, 'h': 116}"
+  },
+  {
+   "name": "live 홈 매매동향 가로 점선 가이드라인(2줄 이상)",
+   "ok": true,
+   "detail": "5"
+  },
+  {
+   "name": "live 툴팁 헤더 `단위: 억원` 오른쪽 끝 정렬",
+   "ok": true,
+   "detail": "{'text': '오늘 | 단위: 억원 | 개인 | -2,574 | 외국인 | -2,675 | 기관 | +4,440', 'tipR': 573, 'tipL': 427, 'dRight': 455.609375, 'uLeft': 527, 'uRight': 564, 'uText': '단위: 억원'}"
+  },
+  {
+   "name": "live 시장 목록 2열 고밀도 그리드",
+   "ok": true,
+   "detail": "[{'x': 24, 'y': 276, 'w': 687, 'id': 'kospi'}, {'x': 729, 'y': 276, 'w': 687, 'id': 'kosdaq'}]"
+  },
+  {
+   "name": "live 시장 종목 클릭 → 우측 도킹 마스터-디테일",
+   "ok": true,
+   "detail": "{'sheet': {'x': 562, 'w': 878, 'top': 130, 'right': 1440}, 'main': {'w': 562, 'right': 562}, 'chart': {'x': 583, 'w': 478, 'y': 300}, 'ai': {'x': 1083, 'y': 288}, 'backdrop': 'none', 'name': '코스피'}"
+  },
+  {
+   "name": "live 도킹 상세 2단(좌 차트 / 우 지표·AI)",
+   "ok": true,
+   "detail": "chart={'x': 583, 'w': 478, 'y': 300} ai={'x': 1083, 'y': 288}"
+  },
+  {
+   "name": "live 도킹 상태에서 다른 종목 클릭 → 상세 전환",
+   "ok": true,
+   "detail": "코스피 → 코스닥"
+  },
+  {
+   "name": "live 상세 닫으면 목록 원복",
+   "ok": true,
+   "detail": "1440"
+  },
+  {
+   "name": "live 캘린더 좌 월간 달력 + 우 일정 목록 2단",
+   "ok": true,
+   "detail": "{'g': {'x': 24, 'w': 400, 'y': 204}, 'c': {'x': 448, 'w': 968, 'y': 242}}"
+  },
+  {
+   "name": "live 뉴스 좌 핫뉴스 TOP + 우 2열 카드 피드",
+   "ok": true,
+   "detail": "{'rk': {'x': 24, 'w': 392}, 'it': [{'x': 438, 'y': 216}, {'x': 932, 'y': 216}]}"
+  },
+  {
+   "name": "live 개미놀이터 2×2 그리드(대나무숲·기도·브레이크·사주)",
+   "ok": true,
+   "detail": "[{'c': 'w480-bamboo', 'x': 24, 'y': 135}, {'c': 'w480-pr', 'x': 728, 'y': 135}, {'c': 'w480-brake', 'x': 24, 'y': 1340}, {'c': 'w480-saju', 'x': 728, 'y': 1340}]"
+  },
+  {
+   "name": "live 설정 2열 카드 그리드",
+   "ok": true,
+   "detail": "[{'x': 24, 'y': 135}, {'x': 728, 'y': 135}]"
+  },
+  {
+   "name": "live 데스크톱 pageerror 0 · 콘솔 error 0",
+   "ok": true,
+   "detail": "([], [])"
+  },
+  {
+   "name": "live 모바일 하단 6칸 탭바 유지 · PC 내비 숨김",
+   "ok": true,
+   "detail": "{'tb': 'grid', 'tbN': 6, 'pn': 'none', 'bodyW': 390, 'mainOverflow': 'auto'}"
+  },
+  {
+   "name": "live 모바일 #main 내부 스크롤 유지",
+   "ok": true,
+   "detail": "auto"
+  },
+  {
+   "name": "live #main 스크롤 시 #scrollTopBtn 표시",
+   "ok": true,
+   "detail": "scrollTop=600 btn={'hidden': False, 'display': 'flex'}"
+  },
+  {
+   "name": "live #scrollTopBtn 클릭 → 맨 위로",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "live 하단 탭 전환 동작(캘린더)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "live 모바일 매매동향 Y축 눈금 + 가로 점선",
+   "ok": true,
+   "detail": "{'leftPixels': 1743, 'dashRows': 4, 'w': 732, 'h': 232}"
+  },
+  {
+   "name": "live 모바일 툴팁 헤더 `단위: 억원` 오른쪽 정렬",
+   "ok": true,
+   "detail": "{'tipR': 281.5, 'tipL': 135.5, 'dRight': 164.109375, 'uLeft': 235.5, 'uRight': 272.5, 'uText': '단위: 억원'}"
+  },
+  {
+   "name": "live 모바일 상세 시트 기존 하단 시트 그대로(2단 아님)",
+   "ok": true,
+   "detail": "{'w': 390, 'top': 76, 'h': 768, 'cls': '', 'dc': 'contents', 'dcol': 'contents'}"
+  },
+  {
+   "name": "live 당겨서 새로고침: 짧게 당기면 '당겨서 새로고침' 인디케이터",
+   "ok": true,
+   "detail": "{'cls': 'ptr on', 'text': '↓ 당겨서 새로고침', 'op': '1', 'top': 64, 'disp': 'flex'}"
+  },
+  {
+   "name": "live 짧게 놓으면 원복(새로고침 안 함)",
+   "ok": true,
+   "detail": "{'cls': 'ptr', 'text': '↓ 당겨서 새로고침', 'op': '0', 'top': 38, 'disp': 'flex'}"
+  },
+  {
+   "name": "live 당겨서 새로고침: 충분히 당기면 '놓으면 새로고침'",
+   "ok": true,
+   "detail": "{'cls': 'ptr on ready', 'text': '🔄 놓으면 새로고침', 'op': '1', 'top': 132, 'disp': 'flex'}"
+  },
+  {
+   "name": "live 놓으면 새로고침(location.reload) 실행",
+   "ok": true,
+   "detail": "__ptrMark=None"
+  },
+  {
+   "name": "live 가로 스와이프(dx 우세)에서는 당겨서 새로고침 안 뜸",
+   "ok": true,
+   "detail": "{'cls': 'ptr', 'text': '↓ 당겨서 새로고침', 'op': '0', 'top': 38, 'disp': 'flex'}"
+  },
+  {
+   "name": "live 시트·모달 열림 중에는 당겨서 새로고침 안 뜸",
+   "ok": true,
+   "detail": "{'cls': 'ptr', 'text': '↓ 당겨서 새로고침', 'op': '0', 'top': 38, 'disp': 'flex'}"
+  },
+  {
+   "name": "live 모바일 pageerror 0",
+   "ok": true,
+   "detail": "[]"
+  }
+ ],
+ "shots": [
+  "v490-live-pc-home.png",
+  "v490-live-trend-yaxis.png",
+  "v490-live-pc-market.png",
+  "v490-live-pc-sheet.png",
+  "v490-live-pc-cal.png",
+  "v490-live-pc-news.png",
+  "v490-live-pc-extra.png",
+  "v490-live-pc-tools.png",
+  "v490-live-m-home.png",
+  "v490-live-trend-yaxis-mobile.png",
+  "v490-live-m-ptr.png"
+ ],
+ "pass": 47,
+ "fail": 0,
+ "failNames": []
+}
