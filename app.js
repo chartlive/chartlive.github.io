@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.8.15';
+const VERSION = 'v4.8.16';
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');
@@ -7024,25 +7024,28 @@ function trFocusLine(ctx, x, top, bottom, P) {
 }
 
 /* ── 오늘 장중 — X축 09:00~15:30 고정, 지금까지 채운다 ── */
-function trDrawIntraday(cv, pts, phase, sel) {
+function trDrawIntraday(cv, pts, phase, sel, opt) {
   const g = trCv(cv, 116); if (!g) return;
   const { ctx, cssW, cssH } = g, P = trPalette();
   const padL = 4, padR = 4, top = 12, bottom = 18;
   const plotW = cssW - padL - padR, plotH = cssH - top - bottom;
-  const minOfDay = 9 * 60, maxOfDay = 15 * 60 + 30;
+  /* v4.8.16 · opt 로 시간축을 바꿀 수 있다 — 코스피·코스닥 09:00~15:30 / 선물 08:45~15:45 */
+  const minOfDay = (opt && opt.min) || 9 * 60, maxOfDay = (opt && opt.max) || 15 * 60 + 30;
+  const ticks = (opt && opt.ticks) || [[540, '09:00', 'left'], [660, '11:00', 'center'], [780, '13:00', 'center'], [930, '15:30', 'right']];
   const xOf = (m) => padL + ((Math.max(minOfDay, Math.min(maxOfDay, m)) - minOfDay) / (maxOfDay - minOfDay)) * plotW;
-  /* 세로 눈금 09:00 · 11:00 · 13:00 · 15:30 */
+  /* 세로 눈금 09:00 · 11:00 · 13:00 · 15:30 (선물은 08:45 · 11:00 · 13:00 · 15:45) */
   trFont(ctx, 8.5, 700); ctx.fillStyle = P.tx3; ctx.textBaseline = 'alphabetic';
-  [[540, '09:00', 'left'], [660, '11:00', 'center'], [780, '13:00', 'center'], [930, '15:30', 'right']].forEach(([m, lb, al]) => {
+  ticks.forEach(([m, lb, al]) => {
     const x = xOf(m);
     ctx.strokeStyle = P.line; ctx.globalAlpha = 0.7; ctx.beginPath();
     ctx.moveTo(Math.round(x) + 0.5, top - 4); ctx.lineTo(Math.round(x) + 0.5, top + plotH); ctx.stroke(); ctx.globalAlpha = 1;
     ctx.textAlign = al; ctx.fillText(lb, x, cssH - 4);
   });
-  const list = (pts || []).map((x) => ({
-    m: (+String(x.hm).slice(0, 2)) * 60 + (+String(x.hm).slice(2, 4)),
-    p: x.p, f: x.f, o: x.o,
-  })).filter((x) => x.m >= minOfDay && x.m <= maxOfDay);
+  const hmOf = (x) => String(x.hm || String(x.t || '').replace(':', '')).padStart(4, '0');
+  const list = (pts || []).map((x) => {
+    const hm = hmOf(x);
+    return { m: (+hm.slice(0, 2)) * 60 + (+hm.slice(2, 4)), p: x.p, f: x.f, o: x.o };
+  }).filter((x) => x.m >= minOfDay && x.m <= maxOfDay);
   const all = list.flatMap((x) => [x.p, x.f, x.o]).filter(isNum);
   const max = Math.max(1, ...all.map(Math.abs));
   const zero = top + plotH / 2;
@@ -7293,6 +7296,11 @@ function trAgg(rows, mode) {
 function noteForView() {
   if (MKT_TREND.view !== 'today') return '한투 KIS 일별 투자자 매매동향을 주·월 단위로 합산했어요(억원).';
   const intra = MKT_TREND.intra[MKT_TREND.sel];
+  if (MKT_TREND.sel === 'fut') {
+    const n = intra && intra.pts ? intra.pts.length : 0;
+    if (n >= 2) return '오늘 주간 정규장(08:45~15:45)을 5분 단위로 누적한 실시간 꺾은선 흐름이에요(억원).';
+    return '장중 5분 단위로 실시간 꺾은선이 자동 누적됩니다. 지금은 오늘 하루 3주체 막대로 보여줘요(억원).';
+  }
   if (intra && intra.pts && intra.pts.length) return '오늘 장중 09:00~15:30 투자자별 누적 순매수 흐름이에요(억원).';
   return '장중 시간대별 원천이 없어 최근 거래일 수급 흐름으로 보여줘요(억원).';
 }
@@ -7322,8 +7330,10 @@ function paintHomeTrend(keepSel) {
   cv.__trRedraw = () => paintHomeTrend(true);
   if (MKT_TREND.view === 'today') {
     const intra = MKT_TREND.intra[key];
-    if (intra && intra.pts && intra.pts.length) {
-      trDrawIntraday(cv, intra.pts, MKT_TREND.phase, keep);
+    /* v4.8.16 · 선물은 장중 점이 2개 이상 모여야 꺾은선, 1점 이하는 막대 1세트 + 자동 누적 안내 */
+    const useLine = !!(intra && intra.pts && intra.pts.length && (key !== 'fut' || intra.pts.length >= 2));
+    if (useLine) {
+      trDrawIntraday(cv, intra.pts, MKT_TREND.phase, keep, key === 'fut' ? FUT_AXIS : null);
     } else {
       /* 장중 시계열이 없으면 오늘 하루 3주체만 — 일별(10거래일) 막대와 모양부터 다르게 보여 준다 */
       const last = rows[rows.length - 1];
@@ -7364,7 +7374,8 @@ async function loadMktTrendRun(days) {
       const d = mktTrendParse(j);
       if (d) data[k] = d;
       if (j && Array.isArray(j.rows)) rows[k] = j.rows;
-      if (j && j.intraday && Array.isArray(j.intraday.pts) && j.intraday.pts.length) intra[k] = j.intraday;
+      const ni = futIntraNorm(j && j.intraday);
+      if (ni && ni.pts.length) intra[k] = ni;
       if (j && j.phase) phase = j.phase;
     });
     if (data.kospi || data.kosdaq || data.fut) {
@@ -7439,7 +7450,8 @@ function trViewBanner(o) {
   const T = homeT, v = o.view;
   let b = '', s = '';
   if (v === 'today') {
-    if (o.intra) { b = `${T('오늘')}(${T('장중 흐름')})`; s = '09:00~15:30 ' + T('시간대별 누적 순매수'); }
+    if (o.fut && !o.intra) { b = T('오늘'); s = T('장중 5분 단위로 실시간 꺾은선이 자동 누적됩니다'); }
+    else if (o.intra) { b = `${T('오늘')}(${T('장중 흐름')})`; s = (o.fut ? '08:45~15:45 ' : '09:00~15:30 ') + T('시간대별 누적 순매수'); }
     else if (o.stock) { b = T('오늘'); s = T('오늘 하루 순매수') + ' · ' + T('아래 10거래일 막대와 달라요'); }
     else { b = `${T('오늘')}(${T('장중 흐름')})`; s = T('장중 시계열이 없어 오늘 하루 3주체 막대로 보여줘요'); }
   } else if (v === 'day') { b = T('일별'); s = T('최근 10거래일') + ' · ' + T('날짜별 순매수'); }
@@ -7448,8 +7460,10 @@ function trViewBanner(o) {
   /* 지금 그리는 모양(누적 선·막대)도 같이 적어 두면 보기 버튼과 그래프가 어긋나 보이지 않는다 */
   if (o.mode === 'cum') s += ' · ' + T('누적 추세');
   else if (o.mode === 'bar') s += ' · ' + T('일별 막대');
+  else if (o.mode === 'line') s += ' · ' + T('장중 실시간 꺾은선');
   const live = (v === 'today' && o.intra && MKT_TREND.phase === 'open') ? `<i class="trvb-live">${T('실시간')}</i>` : '';
-  return `<div class="trvb"><b>${b}</b>${live}<span>${s}</span></div>`;
+  const wait = (o.fut && v === 'today' && !o.intra) ? `<i class="trvb-live wait">${T('자동 누적 대기')}</i>` : '';
+  return `<div class="trvb"><b>${b}</b>${live}${wait}<span>${s}</span></div>`;
 }
 /* 게이지 — 색은 주체(k), 방향은 0선 기준 좌(순매도)·우(순매수) */
 function trGauge(v, max, k) {
@@ -7511,7 +7525,10 @@ function renderMktTrend() {
       : trBadge(MKT_TREND.phase, date === kstToday(), (curD && curD.ts) ? trKstHM(curD.ts) : '');
     be.hidden = !be.innerHTML;
   }
-  const intraOk = !!(MKT_TREND.view === 'today' && MKT_TREND.intra[key] && MKT_TREND.intra[key].pts && MKT_TREND.intra[key].pts.length);
+  const rawIntra = MKT_TREND.intra[key];
+  const rawN = rawIntra && rawIntra.pts ? rawIntra.pts.length : 0;
+  /* v4.8.16 · 선물은 장중 점이 2개 이상 모여야 꺾은선으로 그린다(1점 이하는 막대 1세트 + 자동 누적 안내) */
+  const intraOk = !!(MKT_TREND.view === 'today' && rawN && (key !== 'fut' || rawN >= 2));
   const g = trLatest(key);
   const range = MKT_TREND.view === 'today' ? (intraOk ? homeT('오늘 장중') : homeT('오늘'))
     : MKT_TREND.view === 'day' ? homeT('최근 10거래일')
@@ -7520,7 +7537,7 @@ function renderMktTrend() {
     + trBigHtml(g, (v) => trAmt(v, Number.isInteger(v) ? 0 : 1), homeT('억원'), trBigCaption(key))
     + `<div class="trchart-wrap">`
     + trLegendHtml(`${range} · ${homeT('억원')}${MKT_TREND.loading ? ' · ' + homeT('불러오는 중…') : ''}`)
-    + trViewBanner({ view: MKT_TREND.view, intra: intraOk })
+    + trViewBanner({ view: MKT_TREND.view, intra: intraOk, fut: key === 'fut', mode: (key === 'fut' && MKT_TREND.view === 'today') ? (intraOk ? 'line' : 'bar') : '' })
     + `<div class="trgraph"><canvas id="hTrCv" aria-label="${homeT('투자자 매매동향 그래프')}"></canvas><div class="trtip" id="hTrTip" hidden></div></div>`
     + `<div class="trleg-foot"><span>${homeT('0선 위 + · 아래 −')}</span><span>${homeT('누르면 값')}</span></div>`
     + `</div>`
@@ -7551,37 +7568,126 @@ function trQty(v) {
   if (a >= 1e3) return s + (a / 1e3).toFixed(1) + 'K';
   return s + Math.round(a).toLocaleString('en-US');
 }
-/* ── 코스피200 선물 — 오늘의 투자자별 매매동향(억원, 게이지) ── */
-function futTrendHtml(d, phase) {
+/* ── v4.8.16 · 코스피200 선물 — 홈 매매동향과 같은 차트 경험(오늘 꺾은선·일/주/월 막대·누적) ── */
+const FUT_AXIS = { min: 8 * 60 + 45, max: 15 * 60 + 45, ticks: [[525, '08:45', 'left'], [660, '11:00', 'center'], [780, '13:00', 'center'], [945, '15:45', 'right']] };
+const FUT_VIEW = { view: 'today', mode: 'cum' };
+const FUT_DAYS = { today: 14, day: 14, week: 70, month: 160 };
+function futIntraNorm(intra) {
+  if (!intra || !Array.isArray(intra.pts)) return null;
+  const pts = intra.pts.map((x) => {
+    const hm = String(x.hm || String(x.t || '').replace(':', '')).padStart(4, '0');
+    return { hm, t: x.t || (hm.slice(0, 2) + ':' + hm.slice(2, 4)), p: x.p, f: x.f, o: x.o };
+  }).filter((x) => /^\d{4}$/.test(x.hm));
+  return { date: intra.date || '', src: intra.src || '', pts };
+}
+function futGroups(rows) {
+  if (FUT_VIEW.view === 'today') {
+    const t = (rows || [])[0];
+    return t ? [{ label: homeT('오늘'), d: t.d, p: t.p, f: t.f, o: t.o, n: 1 }] : [];
+  }
+  return trAgg(rows, FUT_VIEW.view);
+}
+function futTrendHtml(d, phase, rows, intra) {
   const T = AI_TXT;
   const sess = futSessionNow().s;
-  const max = Math.max(...[d.p, d.f, d.o].filter(isNum).map(Math.abs), 0);
-  const rows = [['p', '개인', d.p], ['f', '외국인', d.f], ['o', '기관', d.o]].map(([k, label, n]) =>
-    `<div class="trm-r"><span class="trm-k"><i class="td ${k}"></i>${T(label)}</span>${trGauge(n, max, k)}<span class="trm-v ${k}">${trArrow(n)}${trAmt(n)}</span></div>`).join('');
+  rows = (rows || []).filter((r) => r && r.d);
+  const pts = (intra && Array.isArray(intra.pts)) ? intra.pts : [];
+  const v = FUT_VIEW.view;
+  const lineOk = v === 'today' && pts.length >= 2;
+  const groups = futGroups(rows);
+  const lastG = groups.length ? groups[groups.length - 1] : (rows[0] ? { label: T('오늘'), d: rows[0].d, p: rows[0].p, f: rows[0].f, o: rows[0].o } : null);
+  let big = lastG, caption = '';
+  if (v === 'today' && pts.length) {
+    const lp = pts[pts.length - 1];
+    const hm = String(lp.hm).padStart(4, '0');
+    big = { p: lp.p, f: lp.f, o: lp.o };
+    caption = `${hm.slice(0, 2)}:${hm.slice(2, 4)} ${T('장중')}`;
+  } else if (v === 'today') caption = `${T('오늘')} ${T('확정치')}`;
+  else if (lastG) {
+    const wd = lastG.d ? trWd(lastG.d) : '';
+    caption = v === 'day' ? `${trMMDD(lastG.d)}${wd ? `(${wd})` : ''} ${T('종가')}`
+      : v === 'week' ? `${lastG.label}~${trMMDD(lastG.d)} ${T('주간 합산')}` : `${lastG.label} ${T('월간 합산')}`;
+  }
   const stamp = sess === 'day' ? trMDHM(d.ts || Date.now())
     : (sess === 'night' ? trMMDD(d.d) + ' ' + T('주간장 마감 기준') : trDate(d.d));
+  const showMode = v !== 'today';
+  const tabs = `<div class="trsel">${TR_VIEWS.map(([k, label]) =>
+    `<button type="button" class="trtb ${FUT_VIEW.view === k ? 'on' : ''}" data-fuv="${k}">${T(label)}</button>`).join('')}</div>`
+    + (showMode ? `<div class="trsel trsel-2">${[['cum', '누적 추세'], ['bar', '일별 막대']].map(([k, label]) =>
+      `<button type="button" class="trtb ${FUT_VIEW.mode === k ? 'on' : ''}" data-fum="${k}">${T(label)}</button>`).join('')}</div>` : '');
+  const range = v === 'today' ? (lineOk ? T('오늘 장중') : T('오늘')) : v === 'day' ? T('최근 10거래일') : v === 'week' ? T('최근 8주') : T('최근 6개월');
+  const mode = v === 'today' ? (lineOk ? 'line' : 'bar') : FUT_VIEW.mode;
+  const fmt = (x) => trAmt(x, Number.isInteger(x) ? 0 : 1);
   return `<section class="trsec" id="dTrendSec" data-futsess="${sess}">
       <div class="trsec-h"><b>📊 ${T('오늘의 투자자 매매동향')}</b>${futBadgeHtml(sess)}<span>${stamp} · ${T('억원')}</span></div>
-      ${trLegendHtml(T('억원'))}
-      <div class="trmrow">${rows}</div>
+      ${tabs}
+      ${trBigHtml(big, fmt, T('억원'), caption)}
+      <div class="trchart">
+        ${trLegendHtml(`${T('억원')} · ${range}`)}
+        ${trViewBanner({ view: v, intra: lineOk ? 1 : 0, fut: 1, mode })}
+        <canvas id="dTrendCv" aria-label="${T('투자자별 순매수 그래프')}"></canvas>
+        <div class="trtip" id="dTrendTip" hidden></div>
+        <div class="trleg-foot"><span>${T('0선 위 + · 아래 −')}</span><span>${T('누르면 값')}</span></div>
+      </div>
       <p class="trnote">${T(futNoteText(sess))}</p>
     </section>`;
 }
-async function loadFutTrend(it) {
+function paintFutTrend(d, phase, rows, intra, keepSel, tries) {
+  const cv = $('#dTrendCv');
+  if (!cv) return;
+  const w = (cv.parentElement && cv.parentElement.clientWidth) || cv.clientWidth || 0;
+  if (w < 200 && (tries || 0) < 8) { setTimeout(() => { if ($('#dTrendCv')) paintFutTrend(d, phase, rows, intra, keepSel, (tries || 0) + 1); }, 150); return; }
+  requestAnimationFrame(() => {
+    try {
+      const pts = (intra && Array.isArray(intra.pts)) ? intra.pts : [];
+      const keep = keepSel ? cv.__trSel : null;
+      const fmt = (x) => trAmt(x, Number.isInteger(x) ? 0 : 1);
+      cv.__trRedraw = () => paintFutTrend(d, phase, rows, intra, true);
+      if (FUT_VIEW.view === 'today') {
+        if (pts.length >= 2) trDrawIntraday(cv, pts, phase, keep, FUT_AXIS);
+        else trDrawBars(cv, futGroups(rows), 116, keep);
+      } else if (FUT_VIEW.mode === 'cum') trDrawCum(cv, futGroups(rows), 124, keep, fmt);
+      else trDrawBars(cv, futGroups(rows), 116, keep);
+      const tip = $('#dTrendTip');
+      if (tip) trTipBind(cv, tip, cv.__trSlots, fmt, AI_TXT('억원'));
+    } catch (_) {}
+  });
+}
+function renderFutTrend(it, d) {
   const box = $('#dTrend');
   if (!box) return;
-  const draw = (d, ph) => { if (sheetId === it.id && $('#dTrend')) $('#dTrend').innerHTML = futTrendHtml(d, ph); };
+  const rows = (MKT_TREND.rows && MKT_TREND.rows.fut) || [];
+  const intra = (MKT_TREND.intra && MKT_TREND.intra.fut) || null;
+  box.innerHTML = futTrendHtml(d, MKT_TREND.phase, rows, intra);
+  box.querySelectorAll('[data-fuv]').forEach((bt) => {
+    bt.onclick = () => { if (FUT_VIEW.view === bt.dataset.fuv) return; FUT_VIEW.view = bt.dataset.fuv; loadFutTrend(it, true); };
+  });
+  box.querySelectorAll('[data-fum]').forEach((bt) => {
+    bt.onclick = () => { if (FUT_VIEW.mode === bt.dataset.fum) return; FUT_VIEW.mode = bt.dataset.fum; renderFutTrend(it, d); };
+  });
+  paintFutTrend(d, MKT_TREND.phase, rows, intra);
+}
+async function loadFutTrend(it, force) {
+  const box = $('#dTrend');
+  if (!box) return;
+  const days = FUT_DAYS[FUT_VIEW.view] || 14;
   const cached = MKT_TREND.data && MKT_TREND.data.fut;
-  if (cached && Date.now() - MKT_TREND.at < 60000) { draw(cached, MKT_TREND.phase); return; }
+  if (!force && cached && MKT_TREND.futDays === days && Date.now() - MKT_TREND.at < 60000) { renderFutTrend(it, cached); return; }
   box.innerHTML = `<section class="trsec" id="dTrendSec"><div class="trsec-h"><b>📊 ${AI_TXT('오늘의 투자자 매매동향')}</b></div><div class="trfail">${AI_TXT('매매동향을 불러오는 중…')}</div></section>`;
   try {
-    const j = await mlApiJSON('/kis/trend/market?market=FUT&days=14', 14000);
+    const j = await mlApiJSON(`/kis/trend/market?market=FUT&days=${days}`, 16000);
     const d = mktTrendParse(j);
     if (!d || (!isNum(d.p) && !isNum(d.f) && !isNum(d.o))) throw new Error('empty');
     MKT_TREND.data = Object.assign({ kospi: null, kosdaq: null, fut: null }, MKT_TREND.data || {}, { fut: d });
+    MKT_TREND.rows = Object.assign({}, MKT_TREND.rows || {});
+    if (j && Array.isArray(j.rows)) MKT_TREND.rows.fut = j.rows.map((x) => ({ d: String(x.d || '').slice(0, 8), c: mktNum(x.c), p: mktNum(x.p), f: mktNum(x.f), o: mktNum(x.o) })).filter((x) => /^\d{8}$/.test(x.d));
+    MKT_TREND.intra = Object.assign({}, MKT_TREND.intra || {});
+    const ni = futIntraNorm(j && j.intraday);
+    if (ni && ni.pts.length) MKT_TREND.intra.fut = ni;
     MKT_TREND.phase = (j && j.phase) || MKT_TREND.phase || trPhaseLocal();
+    MKT_TREND.futDays = days;
     MKT_TREND.at = Date.now();
-    draw(d, MKT_TREND.phase);
+    if (sheetId === it.id && $('#dTrend')) renderFutTrend(it, d);
     if (state.nav === 'home') renderMktTrend();
   } catch (_) {
     if (sheetId === it.id && $('#dTrend')) {
@@ -7589,6 +7695,13 @@ async function loadFutTrend(it) {
     }
   }
 }
+window.addEventListener('resize', () => {
+  if (!sheetOpen || !$('#dTrendCv')) return;
+  if (CH.item && CH.item.id === 'kospi200f') {
+    const d = MKT_TREND.data && MKT_TREND.data.fut;
+    if (d) { try { paintFutTrend(d, MKT_TREND.phase, (MKT_TREND.rows && MKT_TREND.rows.fut) || [], (MKT_TREND.intra && MKT_TREND.intra.fut) || null); } catch (_) {} }
+  }
+});
 /* ── 종목 상세 — 탭(오늘·일별·주별·월별) + 전환(누적 추세·일별 막대) ── */
 function stkGroups(rows) {
   if (STK_VIEW.view === 'today') {
@@ -12414,8 +12527,26 @@ function mountV480() {
   }
 }
 
+/* v4.8.16 · 조용한 방문자 집계 — 화면에는 아무것도 표시하지 않고 1회만 알린다 */
+function trackVisit() {
+  try {
+    if (location.protocol === 'file:') return;
+    let cid = LS.get('ml.cid.v1', null);
+    if (!cid || typeof cid !== 'string') {
+      cid = (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+        : 'c-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
+      LS.set('ml.cid.v1', cid);
+    }
+    fetch(CF_PROXY + '/visit', {
+      method: 'POST', keepalive: true, mode: 'cors', cache: 'no-store',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ clientId: cid, path: location.pathname + location.search }),
+    }).catch(() => {});
+  } catch (_) {}
+}
 function init() {
   perfMark('init-start');
+  trackVisit();
   applySettings();
   bindMarketSwipe();
   bindOrderUI();

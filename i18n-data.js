@@ -8,13 +8,19 @@
    ═══════════════════════════════════════════════════════════ */
 window.ML_I18N_DATA = {
   chrome: {
-    ko: { app: '마켓라이브', title: '마켓라이브 · 실시간 시세', desc: '마켓라이브 · 실시간 증시 — 국장 코스피·코스닥, 미장 나스닥·S&P500, 야간선물, 외인/기관 수급, 반도체 램시세, 뉴스 속보, AI 시황 리포트를 무료로 한눈에 보는 실시간 차트 시황판' },
+    ko: { app: '마켓라이브', title: '마켓라이브 · 실시간 증시 | 코스피 선물·야간선물·나스닥 선물·외인/기관 수급·램시세', desc: '마켓라이브 · 실시간 증시 — 코스피·코스닥·나스닥 선물, 야간선물(야선), 코스피 선물, 외국인·기관 수급, 반도체 램시세(D램 현물가), 경제지표 캘린더, 뉴스 속보, AI 시황 리포트를 무료로 한눈에 보는 실시간 차트 시황판' },
     en: { app: 'MarketLive', title: 'MarketLive · Live quotes & charts', desc: 'KOSPI, KOSDAQ, S&P 500, Nasdaq, 41 futures, FX, gold, silver and Bitcoin on one screen. 1m-240m and daily to yearly candles, volume, moving averages, Bollinger bands, RSI, MACD, full-screen charts, live market news, Fear & Greed, economic calendar and a portfolio tracker - free.' },
     zh: { app: 'MarketLive', title: 'MarketLive · 实时行情', desc: '韩国综合指数、科斯达克、标普500、纳斯达克到41种期货、汇率、黄金、白银、比特币一屏查看。1分钟至240分钟及日线至年线K线、成交量、均线、布林带、RSI、MACD、全屏图表、实时经济新闻、恐惧贪婪指数、经济日程与投资组合。' },
     ja: { app: 'マーケットライブ', title: 'マーケットライブ · リアルタイム相場', desc: 'KOSPI・KOSDAQ・S&P500・ナスダックから先物41銘柄・為替・金・銀・ビットコインまでを1画面に。1分足〜240分足と日足〜年足、出来高・移動平均・ボリンジャーバンド・RSI・MACD、全画面チャート、リアルタイム経済ニュース、恐怖強欲指数・経済指標カレンダー・ポートフォリオまで無料。' },
   },
 
   ui: [
+    /* ── v4.8.16 · 선물 장중 실시간 꺾은선 · 자동 누적 안내 ── */
+    ['장중 5분 단위로 실시간 꺾은선이 자동 누적됩니다', 'The live intraday line builds automatically every 5 minutes', '盘中每5分钟自动累积实时折线', '日中は5分ごとにリアルタイム折れ線が自動で蓄積されます'],
+    ['자동 누적 대기', 'auto-accumulating', '自动累积准备中', '自動蓄積待ち'],
+    ['장중 실시간 꺾은선', 'live intraday line', '盘中实时折线', '日中リアルタイム折れ線'],
+    ['오늘 주간 정규장(08:45~15:45)을 5분 단위로 누적한 실시간 꺾은선 흐름이에요(억원).', 'Live intraday line of the regular day session (08:45~15:45), accumulated every 5 minutes (KRW 100 million).', '当日日间正常交易时段（08:45~15:45）每5分钟累积的实时折线走势（亿韩元）。', '本日のデイセッション（08:45~15:45）を5分ごとに蓄積したリアルタイム折れ線の推移です（億ウォン）。'],
+    ['장중 5분 단위로 실시간 꺾은선이 자동 누적됩니다. 지금은 오늘 하루 3주체 막대로 보여줘요(억원).', 'The live intraday line builds automatically every 5 minutes. For now, today\'s three investor groups are shown as bars (KRW 100 million).', '盘中每5分钟自动累积实时折线，目前先以当日三方柱状图显示（亿韩元）。', '日中は5分ごとにリアルタイム折れ線が自動で蓄積されます。今は本日の3主体のバーで表示しています（億ウォン）。'],
     /* ── v4.8.4 · 코스피200 선물 매매동향 주간/야간 구분 · 실시간 기준 시각 ── */
     ['주간장', 'Day session', '日间交易', 'デイセッション'],
     ['주간장 마감', 'Day session closed', '日间交易收盘', 'デイセッション終了'],

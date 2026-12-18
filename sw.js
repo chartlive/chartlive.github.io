@@ -27,8 +27,10 @@
  *          전 ?v= 쿼리 4.8.14 · 캐시 ml-v4.8.14 즉시 갱신(워커 SHARE_FALLBACK_IMG 도 같은 배너).
  * v4.8.15: 🔍 검색엔진 등록(SEO) — robots.txt·sitemap.xml 신규, description·keywords·JSON-LD(WebSite+WebApplication),
  *          구글 서치콘솔·네이버 서치어드바이저 소유 확인 메타태그, 전 ?v= 쿼리 4.8.15 · 캐시 ml-v4.8.15.
+ * v4.8.16: 📈 선물 장중 실시간 꺾은선(5분 KV 누적) · 조용한 방문자 집계(/visit) · 고검색 SEO 보강 —
+ *          전 ?v= 쿼리 4.8.16 · 캐시 ml-v4.8.16.
  */
-const VERSION = 'ml-v4.8.15';
+const VERSION = 'ml-v4.8.16';
 const SHELL = [
   './',
   './index.html',

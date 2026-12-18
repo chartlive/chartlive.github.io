@@ -955,6 +955,11 @@ async function marketTrend(env, market, days, forceIntra) {
     const snap = await intradaySnapshot(env, M).catch(() => null);
     if (snap && snap.pts && snap.pts.length) intra = { pts: snap.pts, src: 'snapshot' };
   }
+  /* v4.8.16 · 선물(FUT)도 장중 5분 꺾은선을 KV 에 누적해 내려준다 */
+  if (isFut) {
+    const st = await futIntradayUpdate(env, nv).catch(() => null);
+    if (st && st.pts && st.pts.length) intra = { pts: st.pts, src: 'kv' };
+  }
   const latest = rows[0] || null;
   return {
     ok: !!latest, src: src || 'none', market: M, ts: Date.now(),
@@ -1389,6 +1394,46 @@ async function hangangTemp() {
     message: '한강 기온을 지금은 받아올 수 없어요. 잠시 뒤 다시 확인해 주세요.', ts };
 }
 
+/* ── v4.8.16 · 선물 장중 실시간 꺾은선 — KV 5분 누적(fut_intraday_v1:{YYYYMMDD}, TTL 7일) ── */
+const FUT_INTRA_PREFIX = 'fut_intraday_v1:';
+const FUT_INTRA_TTL = 7 * 86400;
+const FUT_INTRA_MAX = 100;
+function futIntraWindow(p) {
+  const dow = p.date.getUTCDay();
+  if (dow === 0 || dow === 6) return false;
+  const mins = p.date.getUTCHours() * 60 + p.date.getUTCMinutes();
+  return mins >= 8 * 60 + 45 && mins <= 15 * 60 + 45;   /* 평일 08:45~15:45 KST */
+}
+async function futIntradayState(env, ymd) {
+  let st = null;
+  try { st = env.KIS_KV ? await env.KIS_KV.get(FUT_INTRA_PREFIX + ymd, 'json') : null; } catch (_) {}
+  return st && Array.isArray(st.pts) ? st : { date: ymd, pts: [], at: 0 };
+}
+/* 장중일 때만 오늘 점을 누적 — 5분 버킷 단위, 같은 버킷은 값이 바뀔 때만 교체. 마감 후엔 그대로 유지 */
+async function futIntradayUpdate(env, nv) {
+  const p = kstParts();
+  const today = p.ymd;
+  const st = await futIntradayState(env, today);
+  if (!env.KIS_KV || !nv || nv.d !== today) return st;
+  if (!futIntraWindow(p)) return st;
+  const mins = p.date.getUTCHours() * 60 + p.date.getUTCMinutes();
+  const b = Math.floor(mins / 5) * 5;
+  const t = pad2(Math.floor(b / 60)) + ':' + pad2(b % 60);
+  const pt = { t, p: nv.p, f: nv.f, o: nv.o };
+  const last = st.pts[st.pts.length - 1];
+  let changed = false;
+  if (!last) { st.pts.push(pt); changed = true; }
+  else if (last.t === t) {
+    if (last.p !== pt.p || last.f !== pt.f || last.o !== pt.o) { st.pts[st.pts.length - 1] = pt; changed = true; }
+  } else if (String(last.t) < t) { st.pts.push(pt); changed = true; }
+  if (st.pts.length > FUT_INTRA_MAX) { st.pts = st.pts.slice(-FUT_INTRA_MAX); changed = true; }
+  if (changed) {
+    st.date = today; st.at = Date.now();
+    try { await env.KIS_KV.put(FUT_INTRA_PREFIX + today, JSON.stringify(st), { expirationTtl: FUT_INTRA_TTL }); } catch (_) {}
+  }
+  return st;
+}
+
 /* ── /trend/futures · 선물 매매동향 + KV 일별 누적 ────────────── */
 const FUT_HIST_KEY = 'fut_hist_v1';
 const FUT_HIST_MAX = 60;               // 최대 60거래일
@@ -1399,6 +1444,9 @@ async function futuresTrend(env) {
   let nv = null;
   let err = '';
   try { nv = await naverMarketTrend('FUT'); } catch (e) { err = String((e && e.message) || e); }
+  /* v4.8.16 · 장중이면 오늘 5분 꺾은선 점을 KV 에 누적 */
+  let intra = { date: today, pts: [], at: 0 };
+  try { intra = await futIntradayUpdate(env, nv); } catch (_) {}
   let raw = null;
   try { raw = env.KIS_KV ? await env.KIS_KV.get(FUT_HIST_KEY, 'json') : null; } catch (_) {}
   const H = raw && Array.isArray(raw.items) ? raw : { v: 1, items: [], at: 0 };
@@ -1427,6 +1475,7 @@ async function futuresTrend(env) {
     ts, today, unit: '억원', bizdate: latest ? latest.d : '',
     personalValue: latest ? latest.p : null, foreignValue: latest ? latest.f : null, institutionalValue: latest ? latest.o : null,
     latest, rows: rows.slice(0, FUT_HIST_MAX), days: rows.length,
+    intraday: { date: today, src: (intra.pts && intra.pts.length) ? 'kv' : 'none', pts: intra.pts || [] },
     note: err ? String(err).slice(0, 120) : '',
   };
 }
@@ -3380,6 +3429,81 @@ const ALLOW = new Set([
   'api.upbit.com', 'api.bithumb.com', 'kr.investing.com',
 ]);
 
+/* ═══════════════════════════════════════════════════════════════
+   v4.8.16 · 조용한 방문자 집계 (화면 비노출 · POST /visit · GET /visit)
+   ─ visit_stats_v1:{YYYYMMDD} = { date, uv, pv, seen:[hash...] }
+   ─ visit_total_v1          = { uv, pv, seen:[hash...] }
+   ─ clientId 원문은 저장하지 않는다(해시만). 봇 UA 제외. 같은 clientId 30분 내 재방문은
+     isolate 메모리로 걸러 KV 쓰기를 줄인다. ═══════════════════════════════════════════════════════════════ */
+const VISIT_DAY_PREFIX = 'visit_stats_v1:';
+const VISIT_TOTAL_KEY = 'visit_total_v1';
+const VISIT_SEEN_MAX = 800;
+const VISIT_TOTAL_SEEN_MAX = 4000;
+const VISIT_DEDUP_MS = 30 * 60 * 1000;
+const visitMem = new Map();
+const VBOT_UA = /(bot|crawler|spider|crawl|slurp|googlebot|bingbot|yandex|baiduspider|duckduckbot|facebookexternalhit|kakaotalk-scrap|telegrambot|slackbot|discordbot|embedly|pinterest|whatsapp|preview|headless|curl\/|wget\/|python-requests|axios|node-fetch|go-http-client|okhttp|monitor|uptime|bytespider|gptbot|claudebot|ccbot|applebot)/i;
+function visitHash(cid) {
+  return hash32('a:' + cid) + hash32('b:' + cid);
+}
+async function visitDay(env, ymd) {
+  let st = null;
+  try { st = env.KIS_KV ? await env.KIS_KV.get(VISIT_DAY_PREFIX + ymd, 'json') : null; } catch (_) {}
+  return { date: ymd, uv: num(st && st.uv), pv: num(st && st.pv) };
+}
+async function visitRecord(env, body, ua) {
+  if (VBOT_UA.test(ua || '')) return { ok: true, counted: false, bot: true };
+  if (!env.KIS_KV) return { ok: false, error: 'kv unavailable' };
+  const cid = String((body && body.clientId) || '').slice(0, 128).trim();
+  if (!cid) return { ok: false, error: 'clientId required' };
+  const p = kstParts();
+  const today = p.ymd;
+  const h = visitHash(cid);
+  const now = Date.now();
+  const mk = today + ':' + h;
+  const prev = visitMem.get(mk);
+  if (prev && now - prev < VISIT_DEDUP_MS) return { ok: true, counted: false, dedup: true };
+  if (visitMem.size > 4000) {
+    for (const [k, t] of visitMem) { if (now - t > VISIT_DEDUP_MS) visitMem.delete(k); }
+    if (visitMem.size > 4000) visitMem.clear();
+  }
+  let ds = null, tot = null;
+  try { ds = await env.KIS_KV.get(VISIT_DAY_PREFIX + today, 'json'); } catch (_) {}
+  try { tot = await env.KIS_KV.get(VISIT_TOTAL_KEY, 'json'); } catch (_) {}
+  const D = ds && typeof ds === 'object' ? ds : { date: today, uv: 0, pv: 0, seen: [] };
+  if (!Array.isArray(D.seen)) D.seen = [];
+  D.date = today; D.pv = num(D.pv) + 1;
+  if (D.seen.indexOf(h) < 0) { D.uv = num(D.uv) + 1; D.seen.push(h); if (D.seen.length > VISIT_SEEN_MAX) D.seen = D.seen.slice(-VISIT_SEEN_MAX); }
+  const T = tot && typeof tot === 'object' ? tot : { uv: 0, pv: 0, seen: [] };
+  if (!Array.isArray(T.seen)) T.seen = [];
+  T.pv = num(T.pv) + 1;
+  if (T.seen.indexOf(h) < 0) { T.uv = num(T.uv) + 1; T.seen.push(h); if (T.seen.length > VISIT_TOTAL_SEEN_MAX) T.seen = T.seen.slice(-VISIT_TOTAL_SEEN_MAX); }
+  D.at = now; T.at = now;
+  visitMem.set(mk, now);
+  try { await env.KIS_KV.put(VISIT_DAY_PREFIX + today, JSON.stringify(D), { expirationTtl: 90 * 86400 }); } catch (_) {}
+  try { await env.KIS_KV.put(VISIT_TOTAL_KEY, JSON.stringify(T)); } catch (_) {}
+  return { ok: true, counted: true, today: { date: today, uv: num(D.uv), pv: num(D.pv) } };
+}
+async function visitSummary(env) {
+  const today = kstParts().ymd;
+  const yday = shiftYmd(today, -1);
+  const days = [];
+  for (let i = 6; i >= 0; i--) days.push(shiftYmd(today, -i));
+  const got = await Promise.all(days.map((d) => visitDay(env, d)));
+  const todaySt = got[got.length - 1];
+  const ySt = { date: yday };
+  const yv = await visitDay(env, yday);
+  Object.assign(ySt, yv);
+  let tot = null;
+  try { tot = env.KIS_KV ? await env.KIS_KV.get(VISIT_TOTAL_KEY, 'json') : null; } catch (_) {}
+  return {
+    ok: true, ts: Date.now(),
+    today: todaySt,
+    yesterday: ySt,
+    total: { uv: num(tot && tot.uv), pv: num(tot && tot.pv) },
+    recent7d: got,
+  };
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -3403,7 +3527,7 @@ export default {
       if (p === '/' || p === '/health') {
         return jbody({ ok: true, service: 'chartlive-proxy', v: '1.8.5', site: '4.8.5', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           kv: !!env.KIS_KV, ai: !!env.AI, aiModel: AI_OK_MODEL || '',
-          feats: ['hangang', 'trend/futures', 'ranking/kr', 'poll', 'translate', 'ai/chat', 'share', 'report/daily', 'report/cron', 'short', 'report/v484', 'report/8slot', 'report/live', 'report/list'],
+          feats: ['hangang', 'trend/futures', 'ranking/kr', 'poll', 'translate', 'ai/chat', 'share', 'report/daily', 'report/cron', 'short', 'report/v484', 'report/8slot', 'report/live', 'report/list', 'fut_intraday', 'visit'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
           keyHint: String(env.KIS_APP_KEY || '').slice(-2), night: nightNow(), t: new Date().toISOString() });
       }
@@ -3722,6 +3846,21 @@ export default {
       if (p === '/hangang') {
         const d = await cachedJSON('hangang_v1', 5 * 60 * 1000, () => hangangTemp());
         return jbody(d, 200, { 'cache-control': 'public, max-age=' + (d && d.ok ? 60 : 20) });
+      }
+
+      /* ── v4.8.16 · 조용한 방문자 집계 — POST /visit {clientId, path} · GET /visit ── */
+      if (p === '/visit') {
+        if (request.method === 'POST') {
+          const clen = parseInt(request.headers.get('content-length') || '0', 10) || 0;
+          if (clen > 4096) return jbody({ ok: false, error: 'payload too large' }, 413);
+          let body = null;
+          try { const raw = await request.text(); if (raw.length > 4096) return jbody({ ok: false, error: 'payload too large' }, 413); body = raw ? JSON.parse(raw) : {}; } catch (_) { body = null; }
+          if (!body || typeof body !== 'object') return jbody({ ok: false, error: 'invalid json' }, 400);
+          const d = await visitRecord(env, body, request.headers.get('user-agent') || '');
+          return jbody(d, d.ok ? 200 : 503, { 'cache-control': 'no-store' });
+        }
+        const d = await visitSummary(env);
+        return jbody(d, 200, { 'cache-control': 'no-store' });
       }
 
       /* ── v1.6.0 · 선물 매매동향 + KV 일별 60거래일 누적 ── */
@@ -4043,8 +4182,14 @@ export default {
      같은 날짜·타입이 이미 KV 에 있으면 건너뛴다. 실패해도 GET /report/daily 가 안전망. */
   async scheduled(event, env, ctx) {
     const due = rptDueSlots();
-    if (!due.length) return;
     const job = (async () => {
+      /* v4.8.16 · 선물 장중 5분 꺾은선 누적 — 크론마다 조용히 갱신(장중일 때만) */
+      try {
+        if (futIntraWindow(kstParts())) {
+          const nvF = await naverMarketTrend('FUT');
+          if (nvF) await futIntradayUpdate(env, nvF);
+        }
+      } catch (_) {}
       for (const d of due) {
         try {
           const have = await rptKVGet(env, `daily_report:${rptDash(d.ymd)}:${d.type}`);
