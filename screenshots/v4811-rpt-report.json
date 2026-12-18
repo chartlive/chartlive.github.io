@@ -1,0 +1,272 @@
+{
+ "pass": [
+  "app.js VERSION v4.8.11",
+  "index.html ?v=4.8.11 · 옛 ?v=4.8.10 없음",
+  "sw.js VERSION ml-v4.8.11 · 변경 주석",
+  "v483_report.js VERSION 4.8.11 · buildCardCanvases · 단일 대시보드(옛 planSummaryPage 제거)",
+  "onCard → openCapModal(blob, name, text, cv) 단일 1장",
+  "app.js 단일 모달 메타 '1장 고화질' · 다중 배열 호환 유지",
+  "styles.css 다중 카드 스타일 유지(호환)",
+  "런타임 — app v4.8.11 · ML_V483 4.8.11 · ML_V4811 별칭 · buildCardCanvases 공개",
+  "SW 캐시 ml-v4.8.11 활성",
+  "홈 배너 실제 클릭 → 리포트 모달 열림",
+  "buildCardCanvases(rep) → 단 1장",
+  "가로 1440px",
+  "세로 2,048px 절대 이하",
+  "세로 1,920px 이하(목표)",
+  "세로 1,900px 이하(권장 규격)",
+  "카드 높이 = 계산 높이(하단 잘림 없음)",
+  "좌우 칼럼 높이 균형 (차이 260px 이하)",
+  "2단 그리드 — 좌(48px)·우(736px) 칼럼 카드 모두 존재",
+  "글자 화면 밖 잘림 0 (가로 여백·세로 경계)",
+  "글자 겹침 0",
+  "블록·표 박스 캔버스 경계 잘림 0",
+  "헤더 — 📰 마켓라이브 시황 리포트 · 제목 · 기준 시각 · 타임 뱃지",
+  "핵심 지표 바 8개 — 라벨·수치 모두 표시",
+  "좌 칼럼 — 📌 한눈에 보기 · 국내 증시 & 수급 · 간밤 미 증시 & 선물",
+  "우 칼럼 — 반도체 & 시간외 시장 · 환율 · 금리 · 원자재 · 코인 · 주요 일정 & 헤드라인 TOP 3",
+  "수급 4열 표 — 시장/외국인/기관/개인 헤더",
+  "시간외 3열 표 — 종목/정규장/프리마켓 헤더",
+  "하단 — 🎯 한 줄 전략(전략 원문) · 실시간 차트·수급 → · 딥링크 · 면책",
+  "요소 개수 상한 — 요약 ≤8 · 시간외 ≤6 · 일정 ≤3 · 헤드라인 ≤3",
+  "자동 축소 설정 적용(높이 1,900px 이내 유지)",
+  "📷 카드 이미지 실제 클릭 → 단일 미리보기 모달(다중 아님)",
+  "모달 메타 — 1440×1896px · 1장 고화질 · KB",
+  "미리보기 이미지 — 1440×H · 단일 img 표시",
+  "단일 버튼 라벨 — 공유하기 · 이미지 저장 · 이미지 복사",
+  "모달 가로 넘침 0 · 버튼 화면 안",
+  "📤 공유하기 실제 클릭 → 단 1장(image/png · 20KB 이상) 바로 공유",
+  "공유 파일 이름 — market-live-report-<type>-<date>.png (순번 없음)",
+  "공유 완료 토스트",
+  "💾 이미지 저장 실제 클릭 → 1장 저장(blob URL · 20KB 이상)",
+  "저장 완료 토스트",
+  "닫기 → 모달 닫힘",
+  "다른 타임 [pre] 리포트 — 실제 탭 클릭 → 1장 1440×1760px (≤1900px) · 잘림 0 · 겹침 0",
+  "다른 타임 [noon] 리포트 — 실제 탭 클릭 → 1장 1440×1896px (≤1900px) · 잘림 0 · 겹침 0",
+  "다른 타임 [usclose·12.17 (목) 미장 마감 리포트] — 1장 1440×1862px (≤1900px) · 잘림 0 · 겹침 0",
+  "단일 캡처 호환 — openCapModal(blob,name,text,cv) · multi 아님 · 1050×1312px · 1장 고화질",
+  "다중 배열 호환 유지 — 2장 넘기면 다중 미리보기(총 2장 · 1장 고화질 아님)",
+  "회귀·홈 캡처 — 단일 모달 · 1050px 폭 · 1장 고화질 표기",
+  "JS 예외 0건",
+  "콘솔 오류 0건(외부 429 제외)"
+ ],
+ "fail": [],
+ "data": {
+  "base": "https://chartlive.github.io/",
+  "version": {
+   "app": "v4.8.11",
+   "rv": "4.8.11",
+   "alias": true,
+   "fns": [
+    "buildCardCanvas",
+    "buildCardCanvases",
+    "pickCardMetrics",
+    "wrapLines",
+    "esc",
+    "DEEPLINK",
+    "typeMeta",
+    "parseSectionBlocks",
+    "parseSummaryItem",
+    "buildShareText",
+    "splitSentences"
+   ]
+  },
+  "sw_cache_keys": [
+   "ml-v4.8.11"
+  ],
+  "cur": {
+   "type": "pm",
+   "date": "2026-12-18"
+  },
+  "card": {
+   "n": 1,
+   "w": 1440,
+   "h": 1896,
+   "calcH": 1896,
+   "cfg": {
+    "sumMax": 7,
+    "sumLines": 2,
+    "extMax": 5,
+    "evMax": 3,
+    "headMax": 3,
+    "dram": false
+   },
+   "leftEnd": 1524,
+   "rightEnd": 1590,
+   "kind": "dashboard",
+   "rep": {
+    "type": "pm",
+    "date": "2026-12-18",
+    "title": "12.18 (금) 국장 오후 리포트",
+    "strategy": "코스피200 선물 +0.13%, 나스닥100 선물 -0.79%, 필라델피아 반도체 +8.65%, 원/달러 1,343.60원 흐름을 기준으로 종가 동시호가 전 외국인·기관 순매수 방향과 코스피200 선물, 환율 흐름을 함께 확인하세요.",
+    "source": "deterministic"
+   },
+   "rectOut": 0,
+   "leftRect": 3,
+   "rightRect": 5,
+   "clip": [],
+   "ov": []
+  },
+  "modal": {
+   "open": true,
+   "cls": "modal capmodal",
+   "multi": false,
+   "meta": "1440×1896px · 1장 고화질 · 2307KB",
+   "hint": "이 브라우저는 공유 창을 지원하지 않아요. 이미지 복사나 저장을 써주세요. 저장이 안 되면 위 이미지를 꾹 눌러 사진첩에 저장해 주세요.",
+   "multiHidden": true,
+   "multiPages": 0,
+   "img": {
+    "w": 1440,
+    "h": 1896,
+    "disp": "block"
+   },
+   "btns": [
+    {
+     "sel": "#capShare",
+     "text": "공유하기",
+     "disabled": true,
+     "hit": true,
+     "top": 642,
+     "bottom": 688
+    },
+    {
+     "sel": "#capCopy",
+     "text": "이미지 복사",
+     "disabled": false,
+     "hit": true,
+     "top": 696,
+     "bottom": 738
+    },
+    {
+     "sel": "#capSave",
+     "text": "이미지 저장",
+     "disabled": false,
+     "hit": true,
+     "top": 696,
+     "bottom": 738
+    }
+   ],
+   "toast": "",
+   "modalOverflowX": 0,
+   "vh": 844
+  },
+  "share": {
+   "calls": [
+    {
+     "n": 1,
+     "names": [
+      "market-live-report-pm-20261218.png"
+     ],
+     "types": [
+      "image/png"
+     ],
+     "sizes": [
+      2362786
+     ]
+    }
+   ],
+   "toast": "공유 완료! 단톡방에 올라갔는지 확인해 주세요"
+  },
+  "save": {
+   "dl": [
+    {
+     "download": "market-live-report-pm-20261218.png",
+     "len": 69,
+     "href": "blob:https://chartlive.g"
+    }
+   ],
+   "toast": "이미지를 저장했어요 · 안 되면 위 이미지를 꾹 눌러 저장해 주세요",
+   "blobSize": 2362786
+  },
+  "card_pre": {
+   "n": 1,
+   "w": 1440,
+   "h": 1760,
+   "calcH": 1760,
+   "cfg": {
+    "sumMax": 8,
+    "sumLines": 2,
+    "extMax": 6,
+    "evMax": 3,
+    "headMax": 3,
+    "dram": true
+   },
+   "leftEnd": 1476,
+   "rightEnd": 1490,
+   "rep": {
+    "type": "pre",
+    "date": "2026-12-18",
+    "title": "12.18 (금) 국장 장전 리포트",
+    "strategy": "일본 금리결정과 미국 반도체 기업들의 실적 발표에 주목해야 합니다.",
+    "source": "ai"
+   }
+  },
+  "card_noon": {
+   "n": 1,
+   "w": 1440,
+   "h": 1896,
+   "calcH": 1896,
+   "cfg": {
+    "sumMax": 7,
+    "sumLines": 2,
+    "extMax": 5,
+    "evMax": 3,
+    "headMax": 3,
+    "dram": false
+   },
+   "leftEnd": 1524,
+   "rightEnd": 1590,
+   "rep": {
+    "type": "noon",
+    "date": "2026-12-18",
+    "title": "12.18 (금) 국장 오전 리포트",
+    "strategy": "코스피200 선물 +0.18%, 나스닥100 선물 -0.93%, 필라델피아 반도체 +8.65%, 원/달러 1,340.13원 흐름을 기준으로 오후장에서 오전 강세 업종에 수급이 이어지는지, 선물·환율이 지수를 받쳐 주는지 확인하세요.",
+    "source": "deterministic"
+   }
+  },
+  "card_usclose": {
+   "n": 1,
+   "w": 1440,
+   "h": 1862,
+   "calcH": 1862,
+   "cfg": {
+    "sumMax": 8,
+    "sumLines": 2,
+    "extMax": 6,
+    "evMax": 3,
+    "headMax": 3,
+    "dram": true
+   },
+   "leftEnd": 1592,
+   "rightEnd": 1490,
+   "title": "12.17 (목) 미장 마감 리포트"
+  },
+  "compat_single": {
+   "open": true,
+   "cls": "modal capmodal",
+   "multiHidden": true,
+   "imgW": 1050,
+   "imgH": 1312,
+   "imgDisp": "block",
+   "meta": "1050×1312px · 1장 고화질 · 31KB",
+   "share": "공유하기",
+   "save": "이미지 저장",
+   "items": 1
+  },
+  "compat_multi": {
+   "open": true,
+   "cls": "modal capmodal multi",
+   "pages": 2,
+   "meta": "총 2장 · 1050×1400px 이하 · 고화질 · 65KB"
+  },
+  "reg_home": {
+   "open": true,
+   "img": {
+    "w": 1050,
+    "h": 1878,
+    "disp": "block"
+   },
+   "meta": "1050×1878px · 1장 고화질 · 467KB"
+  }
+ }
+}
