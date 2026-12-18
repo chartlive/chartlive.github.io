@@ -7823,6 +7823,39 @@ function artPaint() {
       : (A.note || ''));
   }
 }
+async function translateClientFallback(texts) {
+  const out = new Array(texts.length).fill('');
+  for (let i = 0; i < texts.length; i++) {
+    const s = String(texts[i] || '').replace(/\r?\n+/g, ' ').trim();
+    if (!s) continue;
+    try {
+      const r = await fetch('https://translate.googleapis.com/translate_a/single?' +
+        new URLSearchParams({ client: 'gtx', sl: 'en', tl: 'ko', dt: 't', q: s.slice(0, 1400) }));
+      if (r.ok) {
+        const j = await r.json();
+        const segs = Array.isArray(j) && Array.isArray(j[0]) ? j[0] : [];
+        const t = segs.map((x) => (x && x[0]) || '').join('').trim();
+        if (t) { out[i] = t; continue; }
+      }
+    } catch (_) {}
+    try {
+      const parts = [];
+      for (let pos = 0; pos < s.length; pos += 440) parts.push(s.slice(pos, pos + 440));
+      const resParts = [];
+      for (const p of parts.slice(0, 4)) {
+        const mr = await fetch('https://api.mymemory.translated.net/get?' +
+          new URLSearchParams({ q: p, langpair: 'en|ko' }));
+        if (!mr.ok) break;
+        const mj = await mr.json();
+        const mt = mj && mj.responseData && mj.responseData.translatedText;
+        if (!mt || /QUERY LENGTH LIMIT|INVALID|MYMEMORY WARNING/i.test(mt)) break;
+        resParts.push(String(mt).trim());
+      }
+      if (resParts.length) out[i] = resParts.join(' ');
+    } catch (_) {}
+  }
+  return out;
+}
 async function artToggleTranslate() {
   const A = ART.cur;
   if (!A) return;
@@ -7840,9 +7873,15 @@ async function artToggleTranslate() {
   ART.trBusy = true;
   artSyncTrBtn();
   try {
-    const j = await mlApiPost('/translate', { texts, target: 'ko' }, 20000);
-    const out = (j && Array.isArray(j.translated)) ? j.translated : [];
-    const live = out.filter((t) => String(t || '').trim()).length;
+    let j = null;
+    try { j = await mlApiPost('/translate', { texts, target: 'ko' }, 20000); } catch (_) { j = null; }
+    let out = (j && Array.isArray(j.translated)) ? j.translated : [];
+    let live = out.filter((t) => String(t || '').trim()).length;
+    if (!live) {
+      out = await translateClientFallback(texts);
+      live = out.filter((t) => String(t || '').trim()).length;
+      if (live) j = { ok: true, partial: live < texts.length };
+    }
     if (!live) throw new Error('empty');
     let title = A.title, rest = out;
     if (hasTitle) { title = String(out[0] || '').trim() || A.title; rest = out.slice(1); }

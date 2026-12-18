@@ -1636,14 +1636,15 @@ async function trFetch(url, timeout) {
   } finally { clearTimeout(timer); }
 }
 async function trTry(variant, items, tl) {
-  const q = items.join('\n');
-  await trThrottle();
+  const clean = items.map((s) => String(s || '').replace(/\r?\n+/g, ' ').trim());
+  const q = clean.join('\n');
+  await trThrottle(180);
   if (variant.kind === 'multi') {
     const qs = new URLSearchParams({ client: 'dict-chrome-ex', sl: 'auto', tl });
-    for (const s of items) qs.append('q', s);
+    for (const s of clean) qs.append('q', s);
     const j = await trFetch(variant.url + '?' + qs.toString());
     const rows = Array.isArray(j) ? j : [];
-    if (rows.length !== items.length) throw new Error('shape ' + rows.length);
+    if (rows.length !== clean.length) throw new Error('shape ' + rows.length);
     const out = rows.map((x) => (Array.isArray(x) ? String(x[0] == null ? '' : x[0]) : String(x == null ? '' : x)));
     if (!out.some(Boolean)) throw new Error('empty');
     return out;
@@ -1652,9 +1653,17 @@ async function trTry(variant, items, tl) {
     new URLSearchParams({ client: 'gtx', sl: 'en', tl, dt: 't', q }).toString());
   const text = gtxText(j);
   if (!text) throw new Error('empty');
-  const parts = text.split('\n');
-  if (items.length > 1 && parts.length !== items.length) throw new Error('lines ' + parts.length);
-  return items.length === 1 ? [text] : parts;
+  if (clean.length === 1) return [text.trim()];
+  const parts = text.split(/\n+/).map((x) => x.trim()).filter(Boolean);
+  if (parts.length === clean.length) return parts;
+  /* 줄 수가 달라지면 에러로 버리지 않고 절반씩 쪼개어 재시도 (1건씩은 무조건 성공) */
+  if (clean.length > 1) {
+    const mid = Math.ceil(clean.length / 2);
+    const left = await trTry(variant, clean.slice(0, mid), tl);
+    const right = await trTry(variant, clean.slice(mid), tl);
+    return left.concat(right);
+  }
+  return [text.trim()];
 }
 /* Cloudflare Workers AI (m2m100) — 구글이 429 로 막힐 때 키 없이 쓰는 폴백. 품질은 구글보다 낮다. */
 async function trWorkersAI(env, items) {
