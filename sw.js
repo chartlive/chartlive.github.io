@@ -25,8 +25,10 @@
  *          (og:image·twitter:image summary_large_image), 정적 셸 목록에 og-banner.png 추가, 캐시 ml-v4.8.13.
  * v4.8.14: ✨ 최종 확정 4번 VIP 배너(1200×630 · 골드 버튼 "실시간 증시 한눈에 보기")로 og-banner.png 교체,
  *          전 ?v= 쿼리 4.8.14 · 캐시 ml-v4.8.14 즉시 갱신(워커 SHARE_FALLBACK_IMG 도 같은 배너).
+ * v4.8.15: 🔍 검색엔진 등록(SEO) — robots.txt·sitemap.xml 신규, description·keywords·JSON-LD(WebSite+WebApplication),
+ *          구글 서치콘솔·네이버 서치어드바이저 소유 확인 메타태그, 전 ?v= 쿼리 4.8.15 · 캐시 ml-v4.8.15.
  */
-const VERSION = 'ml-v4.8.14';
+const VERSION = 'ml-v4.8.15';
 const SHELL = [
   './',
   './index.html',

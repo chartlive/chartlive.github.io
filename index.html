@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0a0e16" id="metaTheme" />
 <meta name="color-scheme" content="dark light" />
 <title>마켓라이브 · 실시간 시세</title>
-<meta name="description" content="코스피·코스닥·S&P500·나스닥부터 선물 33종·환율·금·은·비트코인까지 한 화면에. 1분~240분 분봉과 일·주·월·년봉, 거래량·이동평균·볼린저밴드·RSI·MACD, 가로 전체화면 차트, 실시간 경제 뉴스, 공포탐욕 지수·경제 일정·내 포트폴리오까지 무료로." />
+<meta name="description" content="마켓라이브 · 실시간 증시 — 국장 코스피·코스닥, 미장 나스닥·S&amp;P500, 야간선물, 외인/기관 수급, 반도체 램시세, 뉴스 속보, AI 시황 리포트를 무료로 한눈에 보는 실시간 차트 시황판" />
 
 <!-- PWA / 홈 화면 추가 -->
 <link rel="manifest" href="manifest.webmanifest" />
@@ -52,12 +52,58 @@ window.addEventListener('appinstalled', function () {
 <meta name="twitter:description" content="코스피·나스닥·선물·환율·코인·금리 한 화면에. 실시간 수급과 시황 리포트까지." />
 <meta name="twitter:image" content="https://chartlive.github.io/og-banner.png" />
 
+<!-- 검색엔진 등록 · SEO (v4.8.15) -->
+<meta name="keywords" content="마켓라이브, 실시간 증시, 코스피, 코스닥, 나스닥, 야간선물, 램시세, D램 현물가, 외인 기관 수급, AI 시황 리포트, chartlive" />
+<meta name="google-site-verification" content="280KxIgPgrV_CMbZGUSHEKpP5F1GO1_jxCA7Xiarvxo" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://chartlive.github.io/#website",
+      "url": "https://chartlive.github.io/",
+      "name": "마켓라이브",
+      "alternateName": "MarketLive",
+      "inLanguage": "ko-KR",
+      "description": "마켓라이브 · 실시간 증시 — 국장 코스피·코스닥, 미장 나스닥·S&P500, 야간선물, 외인/기관 수급, 반도체 램시세, 뉴스 속보, AI 시황 리포트를 무료로 한눈에 보는 실시간 차트 시황판"
+    },
+    {
+      "@type": "WebApplication",
+      "@id": "https://chartlive.github.io/#webapp",
+      "url": "https://chartlive.github.io/",
+      "name": "마켓라이브",
+      "alternateName": "MarketLive",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Web",
+      "browserRequirements": "JavaScript",
+      "inLanguage": "ko-KR",
+      "isAccessibleForFree": true,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+      "description": "국장 코스피·코스닥, 미장 나스닥·S&P500, 야간선물, 외인/기관 수급, 반도체 램시세, 뉴스 속보, AI 시황 리포트를 무료로 한눈에 보는 실시간 차트 시황판",
+      "image": "https://chartlive.github.io/og-banner.png",
+      "featureList": [
+        "실시간 지수 — 코스피·코스닥·나스닥·S&P500·다우존스",
+        "야간선물·해외 선물 33종",
+        "외국인·기관 수급",
+        "반도체 램시세(D램 현물가)",
+        "실시간 경제 뉴스 속보",
+        "AI 시황 리포트",
+        "1분봉~년봉 차트와 보조지표(이동평균·볼린저밴드·RSI·MACD)",
+        "경제 일정·포트폴리오·가격 알림"
+      ],
+      "publisher": { "@type": "Organization", "name": "마켓라이브", "url": "https://chartlive.github.io/" }
+    }
+  ]
+}
+</script>
+
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="styles.css?v=4.8.14" />
-<link rel="stylesheet" href="v480_widgets.css?v=4.8.14" />
-<link rel="stylesheet" href="v483_report.css?v=4.8.14" />
-<link rel="stylesheet" href="v486_news_rank.css?v=4.8.14" />
+<link rel="stylesheet" href="styles.css?v=4.8.15" />
+<link rel="stylesheet" href="v480_widgets.css?v=4.8.15" />
+<link rel="stylesheet" href="v483_report.css?v=4.8.15" />
+<link rel="stylesheet" href="v486_news_rank.css?v=4.8.15" />
 </head>
 <body>
 
@@ -516,15 +562,15 @@ window.addEventListener('appinstalled', function () {
   <div class="art-acts"><button class="ghost" id="dramOpen" type="button">DRAMeXchange ↗</button></div>
 </div>
 
-<script src="i18n-data.js?v=4.8.14"></script>
-<script src="i18n.js?v=4.8.14"></script>
+<script src="i18n-data.js?v=4.8.15"></script>
+<script src="i18n.js?v=4.8.15"></script>
 <!-- v4.8.0 · 알림·AI 비서·한강/김프·랭킹·투표·도구 위젯 모듈 (app.js 가 mountIntoSlots 로 붙인다) -->
-<script src="v480_widgets.js?v=4.8.14"></script>
+<script src="v480_widgets.js?v=4.8.15"></script>
 <!-- v4.8.5 · 📰 마켓라이브 시황 리포트 — 국장 4타임 + 미장 4타임(8타임) · 뉴욕 시계 서머타임 자동 · 상단 지표 실시간 연동 -->
-<script src="v483_report.js?v=4.8.14"></script>
+<script src="v483_report.js?v=4.8.15"></script>
 <!-- v4.8.6 · 🔥 섹터별 핫뉴스 랭킹 — 규칙 기반 화제도·이슈 클러스터링 (AI 뉴런 0) · app.js 보다 먼저 로드 -->
-<script src="v486_news_rank.js?v=4.8.14"></script>
-<script src="app.js?v=4.8.14"></script>
+<script src="v486_news_rank.js?v=4.8.15"></script>
+<script src="app.js?v=4.8.15"></script>
 <!-- v4.8.0 슬롯 · 위젯은 #v480HomeTopSlot · #v480HomeBottomSlot · #v480ToolsSlot · #alertBtn 에만 붙고
      이 파일의 코어 스크립트를 건드리지 않는다. -->
 </body>

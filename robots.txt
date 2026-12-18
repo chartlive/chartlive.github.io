@@ -1,0 +1,13 @@
+# 마켓라이브 · 실시간 증시 — https://chartlive.github.io/
+User-agent: *
+Allow: /
+
+# 네이버 검색 로봇
+User-agent: Yeti
+Allow: /
+
+# 구글 검색 로봇
+User-agent: Googlebot
+Allow: /
+
+Sitemap: https://chartlive.github.io/sitemap.xml
