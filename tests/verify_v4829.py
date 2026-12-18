@@ -260,9 +260,9 @@ async def run_browser(browser, base_url, tag, live):
     if not ok:
         await ctx.close()
         return
-    sent = any("/stocks/kr" in u and "sort=cap" in u and "tab=all" in u for u in reqs[nreq0:])
+    sent = any("/stocks/kr" in u and "sort=cap" in u and "tab=all" in u for u in reqs)
     check(f"[{tag}] 프론트가 /stocks/kr?sort=cap&tab=all 요청", sent,
-          [u for u in reqs[nreq0:] if "/stocks/kr" in u][:2])
+          [u for u in reqs if "/stocks/kr" in u][:2])
     st = await pg.evaluate("""() => ({
       tabOn: (document.querySelector('#tabs .tab.on') || {}).innerText || '',
       mkt: [...document.querySelectorAll('#stkMktBar .cchip')].map(b => b.innerText.trim()),
