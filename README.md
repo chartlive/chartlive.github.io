@@ -18,6 +18,11 @@
 ![캡처 — 상세 차트(1080px PNG)](screenshots/v423-cap-chart.png)
 ![캡처 공유 모달](screenshots/v423-modal-390x844.png)
 
+## v4.8.24 ✂️ 기사 공유 문구에서 홍보 한 줄 제거 — `📰 제목` + 짧은 링크 2줄 (2026-12-18)
+
+- **기사 공유 문구(`app.js` `artShareLink()`)**: `📰 제목` / `📊 마켓라이브에서 실시간 차트·시황 보기` / 링크 3줄 → **`📰 ${A.title}\n${url}` 2줄만** 공유(홍보 문구 제거). `navigator.share` 와 클립보드 복사 모두 같은 2줄 문구를 쓴다.
+- **버전 범프**: `app.js` `v4.8.24` · `index.html` `?v=4.8.24`(15곳) · `manifest.webmanifest` `?v=4.8.24`(5곳) · `sw.js` `ml-v4.8.24` (`chartlive/chartlive.github.io` `main` 푸시).
+
 ## v4.8.23 🌙 선물 주간·야간·해외 탭 — 야간 미결제(ΔOI) 수급 · 해외선물 CFTC COT · 가격 차트 세션 토글 · 알림 허용 토스트 · 아이콘 (2026-12-18)
 
 ![v4.8.23 라이브 모바일 390×844 — 선물 야간 미결제(ΔOI) 수급(18:10 신규 매수(롱) 유입)](screenshots/v4823-live-m-night-sec.png)
@@ -514,7 +519,7 @@ GET /report/list         → { ok, types[9], kst, et, recent[] }
 ### 5) 🔗 기사 공유 단축 링크 + 브랜드 노출 (워커 v1.8.1 · `app.js`)
 - `POST /s {url,title,img,src}` → 6자리 코드(base36 결정적 해시, 같은 URL 은 같은 코드 재사용) · `KIS_KV` `short:{code}` 30일 보관 → `https://chartlive-proxy.chartlive.workers.dev/s/<6자리>`(쿼리 `?u=%EA%B5%AD…` 제거). 허용 Origin 외 403.
 - `GET /s/<code>` — 봇(카카오톡 스크랩 등)에게는 KV 에 저장한 제목·이미지로 즉시 200 OG HTML, 사람에게는 302 `?nav=news&article=`. 기존 `GET /s?u=` 하위호환 유지.
-- 기사 모달이 열리면 `artWarmShort()` 가 백그라운드로 단축 URL 을 미리 받아 `ART.cur.shortUrl` 에 두고, 공유 버튼 클릭 즉시 `navigator.share` 호출(제스처 타이밍 유지). 공유 문구는 `📰 제목` / `📊 마켓라이브에서 실시간 차트·시황 보기`(4개국어) / `/s/<6자리>` 3줄.
+- 기사 모달이 열리면 `artWarmShort()` 가 백그라운드로 단축 URL 을 미리 받아 `ART.cur.shortUrl` 에 두고, 공유 버튼 클릭 즉시 `navigator.share` 호출(제스처 타이밍 유지). 공유 문구는 v4.8.24부터 `📰 제목` / `/s/<6자리>` 2줄(이전에는 그 사이에 `📊 마켓라이브에서 실시간 차트·시황 보기` 안내 줄이 있었다).
 - OG 메타: `og:site_name="마켓라이브 · 실시간 증시"`, `og:description` 앞에 `📊 마켓라이브(chartlive.github.io) · ` 접두사 — 카톡 미리보기 하단에 사이트 이름이 보이게.
 
 ### 6) 검증 — `tests/verify_v483.py` (390×844 라이브 실클릭, **71/71 통과**)

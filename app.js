@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.8.23';
+const VERSION = 'v4.8.24';
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');
@@ -8520,8 +8520,8 @@ async function artShareLink() {
     } catch (_) {}
   }
   if (!url) url = artDeeplink(A);
-  /* v4.8.3 · 공유 문구 — 제목 + 우리 사이트 안내 한 줄 + 짧은 링크(사이트 노출 강화) */
-  const text = `📰 ${A.title}\n📊 ${AI_TXT('마켓라이브에서 실시간 차트·시황 보기')}\n${url}`;
+  /* v4.8.24 · 공유 문구 — 제목 + 짧은 링크 2줄만(홍보 문구 제거) */
+  const text = `📰 ${A.title}\n${url}`;
   const noted = () => { if (window.MLNewsRank) window.MLNewsRank.markShare(A.link); };   /* v4.8.6 */
   /* v4.8.2 · 안드로이드 navigator.share 는 title·text·url 을 스스로 이어 붙여
      제목·URL 이 두 번씩 찍혔다 — text 한 덩어리만 넘긴다. */
