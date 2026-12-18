@@ -21,8 +21,10 @@
  *          단일 PNG 모달(1440×… · 1장 고화질) · 1장 바로 공유.
  * v4.8.12: ✨ 확정 골드 심볼마크를 앱 아이콘·파비콘으로 교체(512·192·180 apple-touch·maskable·64 파비콘) —
  *          정적 셸 목록에 파비콘·마스커블 추가, 캐시 ml-v4.8.12 로 즉시 갱신.
+ * v4.8.13: 🖼️ 확정 2번 큰 글씨 OG 배너(1200×630) — 공유 미리보기를 아이콘에서 배너로 교체
+ *          (og:image·twitter:image summary_large_image), 정적 셸 목록에 og-banner.png 추가, 캐시 ml-v4.8.13.
  */
-const VERSION = 'ml-v4.8.12';
+const VERSION = 'ml-v4.8.13';
 const SHELL = [
   './',
   './index.html',
@@ -38,6 +40,7 @@ const SHELL = [
   './i18n.js',
   './i18n-data.js',
   './manifest.webmanifest',
+  './og-banner.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/apple-touch-icon.png',
