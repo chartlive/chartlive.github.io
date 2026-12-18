@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.8.10';
+const VERSION = 'v4.8.11';
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');
@@ -11975,7 +11975,8 @@ function capRenderPreview() {
     } else {
       const c = items[0].canvas;
       const wh = c ? `${c.width}×${c.height}px` : (maxW ? `${maxW}×${maxH}px` : '');
-      meta.textContent = wh ? `${wh} · ${kb}KB` : `${kb}KB`;
+      /* v4.8.11 · 단일 고화질 카드(1장) 표기 */
+      meta.textContent = wh ? `${wh} · 1장 고화질 · ${kb}KB` : `${kb}KB`;
     }
   }
   capUpdateControls();
