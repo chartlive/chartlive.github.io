@@ -329,7 +329,7 @@ async def run_browser(browser, base_url, tag, live):
           and lay["fsRight"] <= 12 and lay["joyLeft"] <= 20 and lay["joyBottom"] <= 20 and 60 <= lay["joyW"] <= 90
           and lay["overflowX"] <= 0 and lay["stageW"] >= 300 and lay["stageH"] >= 200, lay)
 
-    await pg.locator(".w480-pr-church").scroll_into_view_if_needed()
+    await pg.evaluate("() => { const el = document.querySelector('.w480-pr-church'); if (el) el.scrollIntoView({ block: 'center' }); }")
     await pg.wait_for_timeout(500)
 
     # NPC 5명 · 일반 닉네임 · 말풍선(2~4초) 표시 대기
@@ -395,11 +395,16 @@ async def run_browser(browser, base_url, tag, live):
           {"z": [s0["player"]["z"], s1["player"]["z"], s2["player"]["z"]], "x": [s0["player"]["x"], s1["player"]["x"], s2["player"]["x"]], "knob": knob[:40]})
 
     # ── ⌨️ 키보드 WASD/방향키 — 전광판 닉네임 입력칸에선 무시, 캔버스 포커스에서 이동 ──
-    # 조이스틱으로 오른쪽 장의자 틈에 간 상태 → A 로 중앙 통로로 돌아온 뒤 W 전진
+    # 조이스틱으로 오른쪽 장의자 틈에 간 상태 → A 를 짧게 반복해 중앙 통로(|x|<0.8)로 돌아온 뒤 W 전진
     await pg.locator(".w480-pr-3d").click(position={"x": 200, "y": 40})
-    await pg.keyboard.down("KeyA")
-    await pg.wait_for_timeout(1000)
-    await pg.keyboard.up("KeyA")
+    for _ in range(30):
+        stx = await get_state(pg)
+        if abs(stx["player"]["x"]) <= 0.8:
+            break
+        await pg.keyboard.down("KeyA")
+        await pg.wait_for_timeout(110)
+        await pg.keyboard.up("KeyA")
+        await pg.wait_for_timeout(50)
     await pg.wait_for_timeout(150)
     stp = await get_state(pg)
     await pg.keyboard.down("KeyW")
@@ -473,6 +478,8 @@ async def run_browser(browser, base_url, tag, live):
         check(f"[{tag}] 검수 기도 관리자 삭제 → 카드 즉시 제거(원복)", dr.status == 200 and okdel, {"status": dr.status})
         await pg.click(".w480-pr-adminout")
         await pg.wait_for_timeout(200)
+        # 관리자 로그아웃 토스트('로그아웃')가 사라진 뒤 전체화면 스크린샷을 찍는다
+        await pg.wait_for_timeout(3800)
 
     # ── ⛶ 전체화면 토글 ──
     await pg.wait_for_timeout(200)
