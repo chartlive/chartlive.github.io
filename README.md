@@ -18,6 +18,45 @@
 ![캡처 — 상세 차트(1080px PNG)](screenshots/v423-cap-chart.png)
 ![캡처 공유 모달](screenshots/v423-modal-390x844.png)
 
+## v4.8.29 🏢 주식 탭 국장·미장 개편 · 📅 캘린더 달력형 뷰 · 🕘 넥스트레이드(08:00~20:05) 분봉 · ⚙️ 글씨 크기 · 하단 탭 `개미놀이터` (2026-12-18)
+
+![v4.8.29 라이브 — 🏢 주식 · 🇰🇷 국장 (시총순 · 분류 칩 · 검색 · 시총/거래대금/등락률)](screenshots/v4829-live-stocks.png)
+![v4.8.29 라이브 — 🏢 주식 · 🇺🇸 미장 (시총순 71종 · $ 시총/거래대금)](screenshots/v4829-live-stocks-us.png)
+![v4.8.29 라이브 — 📅 증시 캘린더 월간 달력 (날짜 클릭 → 그날 일정 · 휴장/배당락 배지)](screenshots/v4829-live-calendar.png)
+![v4.8.29 라이브 — ⚙️ 설정 글씨 크기 '아주 크게' (헤더·탭바 유지 · 넘침 0)](screenshots/v4829-live-settings-font.png)
+![v4.8.29 라이브 — 삼성전자 1분봉 15:30 이후 넥스트레이드 애프터마켓 19:59까지 연속](screenshots/v4829-live-nxt-1m.png)
+
+- **① 🏢 주식 탭 — 국장·미장 프로 스타일 개편** (`worker/index.js` · `app.js` · `styles.css` · `i18n-data.js`)
+  - **워커 `GET /stocks/kr`** (신규 · `v1.8.7`): 네이버 금융 5개 목록을 합쳐 **384종**을 만들고 **20초 KV(`stocks_kr_v1`)·메모리 캐시**.
+    - `m.stock.naver.com/api/stocks/marketValue/{KOSPI,KOSDAQ}?page=1&pageSize=100` (시총 상위 · `marketValue` 억원 ×1e8, `accumulatedTradingValue` 백만원 ×1e6, ETF·ETN `stockEndType!=='stock'` 제외)
+    - `stock.naver.com/api/domestic/market/stock/ranking?listingType=changeRateDescUpAll|changeRateDescDownAll|tradingValueDesc&size=100` (상승·하락·거래대금 · `tradingValue`·`marketCap` 원)
+    - 파라미터 `sort=cap|value|up|down` · `tab=all|kospi|kosdaq|semi|battery|bio|finance|internet|industry` · `q`(이름/코드 공백·대소문자 무시) · `limit=1~200`(기본 60)
+    - 섹터 분류 `STK_KR_SECTORS`(코드→키, 236종): 반도체·AI 46 · 2차전지·자동차 15 · 바이오 54 · 금융·지주 33 · 인터넷·SW 34 · 산업·에너지 53, `counts` 9종 반환
+    - 응답 행: `code·name·market(KOSPI/KOSDAQ)·price·diff·pct·volume·value·cap·valueText·capText·sector`
+  - **프론트 뷰** (`renderStkList` 등): 1단 **`[🇰🇷 국장] [🇺🇸 미장]`** → 2단 **`[시총순] [거래대금] [상승률] [하락률]`** → 3단 분류 칩(국장 9 / 미장 6) → 4단 검색(220ms 디바운스 · 응답 뒤 입력칸을 다시 그리지 않아 **포커스 유지**)
+  - 행: 종목명 · `KOSPI`/`KOSDAQ`(또는 `US`) 배지 · 코드/티커 · 섹터 · `시총` · `거래대금` · 현재가 · 등락폭/등락률. 클릭 → **기존 상세 시트**(openSheet) + **`[N] 종토방`**(국내는 `domestic/stock/{코드}`, 미국은 확인된 55종 월드스톡 코드)
+  - **미국 주식 59종 추가 → 총 71종**(빅테크·AI 13 / 반도체 17 / 금융·결제 10 / 소비·헬스케어 21 / 에너지·산업 10): ORCL·PLTR·ARM·INTC·QCOM·AMAT·JPM·V·MA·LLY·COST·WMT·NFLX·XOM·CAT 등. CNBC `mktcapView`('3.306T') 파싱(`capNum`)으로 시총 정렬, 거래대금 = 현재가 × 거래량(CNBC 2초 폴링 상위 30종 · 나머지는 배경 폴링)
+  - `JONGTO_US` 매핑 55종 확장(네이버 월드스톡 페이지 제목으로 코드 확인: JPM→`JPM`, COST→`COST.O`, PLTR→`PLTR.O`, ARM→`ARM.O` 등)
+  - ⭐ 즐겨찾기는 `ml.kr.watch.1`에 정의를 저장해 새로고침 뒤에도 유지 · 기존 ITEMS(삼성전자 등 9종)는 같은 id를 재사용
+- **② 📅 캘린더 — 월간 달력 그리드 + 날짜 클릭 일정 조회** (`app.js` · `styles.css`)
+  - `#calBody` 맨 위에 **월간 달력**(`#calGrid`): `◀ 2026년 12월 ▶` + `오늘` 버튼 · 요일 7칸(일 빨강·토 파랑) · 오늘 테두리 · 선택 날짜 하이라이트
+  - 날짜 칸 표시: **중요(금색 점) · 보통(파랑 점) · 낮음(회색 점)** 종류별 하나씩 + 공식 일정 배지 **`휴장` / `배당락`**(12/29 배당락 · 12/30·31 휴장)
+  - **날짜 클릭 → 달력 바로 아래에 그날 일정 리스트**(시간 KST · 국가 배지 · ★중요도 · 지표명 · 이전/예상/발표치 · 탭하면 요약 모달)
+  - 일정 없는 날: **`예정된 주요 일정이 없어요`** + **`전체 다가오는 일정 보기`** 버튼 → 14일 목록 + 이후 주요 공식 일정(기존 뷰)
+  - 기존 필터 칩(`전체/중요/미국/한국/기타`)과 **달력 점도 연동**(🔥 중요 → 금색 점만) · 4개국어(`CAL_L`) 월 제목·요일·문구
+- **③ 🕘 넥스트레이드(NXT) 프리·애프터 분봉** — `naverCandles()`(및 `naverLineChart`) 분봉 요청을 `nstk`(국내 주식·ETF)이면 **`08:00~20:05`**(`startDateTime=YYYYMMDD0800&endDateTime=YYYYMMDD2005`), `nidx` 지수는 기존 `09:00~15:35` 유지
+  - 라이브 실측: 삼성전자(005930) 1분봉 **1,269봉** · 15:30 이후 **669봉** · 마지막 봉 **12/18 19:59** (차트 가로축 18:30~19:59 · 19:59 시가 177,700/고가 177,800/저가 177,600/종가 177,800)
+- **④ ⚙️ 설정 — 글씨 크기** (`작게 0.92 · 보통 1 · 크게 1.08 · 아주 크게 1.16`)
+  - 표시 설정 카드(등락 색상·화면 테마 아래)에 4단 세그 추가 · `localStorage ml.fontScale` 저장·복원 · `html[data-fs]`
+  - 모든 CSS 규칙의 `font-size(px)`를 원래 값 기준으로 다시 계산(`applyFontScale`). 헤더(`#hdr`/`.brand`/`.langbtn`/`.clock`)·하단 6칸 탭바(`.tabbar`)·카테고리 탭(`.tabs`)·상태바는 제외해 390px에서 줄바꿈·넘침·브랜드 잘림 0
+  - 실측: 13.5px→15.66px(1.16배) · 탭바 9.5px 유지 · `scrollWidth 390` · 새로고침 뒤 복원 확인 · 4개국어 라벨(Small/Normal/Large/Extra large)
+- **⑤ 하단 탭 `기타` → `개미놀이터`** — `index.html` 탭바 라벨 변경(6칸 모두 1줄 · 넘침 0, '개미놀이터' 39px) · `i18n-data.js` 4개국어(`Playground`)
+- **⑥ 기타 탭 중복 카드 제거** — `#view-extra`의 `주요 경제 일정` 카드(`#calList`·`#calOpen`) 삭제 · `renderExtra()` 정리 (캘린더 탭이 대신) · 워커 대나무숲 리액션 4종(`like/lol/cry/fire`)도 함께 배포(`/plaza/react`)
+- **버전**: `app.js v4.8.29` · `index.html ?v=4.8.29` ×15 · `manifest ?v=4.8.29` ×5 · `sw.js ml-v4.8.29` · 워커 `/health feats`에 `stocks/kr`
+- **검수** (`tests/verify_v4829.py`, 라이브 390×844): **PASS 92 · FAIL 0**
+  - 정적 21 · 워커 14(시총순 60·384종·counts·sort 4종·tab 7종·검색·limit·폴백) · 브라우저 57(국장/미장 정렬·분류·검색·포커스·상세 시트·종토방 2건·달력 셀 35·날짜 클릭 2건·빈 날·전체 보기·월 이동·오늘·중요 필터 연동·글씨 크기 4단·복원·무넘침·탭바 6칸·기타 일정 카드 제거·삼성전자 1분봉 NXT 19:59)
+  - JS 예외 0 · 사이트 콘솔 오류 0 · 스크린샷: `v4829-live-stocks.png` · `v4829-live-stocks-us.png` · `v4829-live-calendar.png` · `v4829-live-settings-font.png` · `v4829-live-nxt-1m.png`
+
 ## v4.8.28 🎡 종토방 · 개미 놀이터 · AI 24시간 Gemini 백업 · 📷 캡처 버튼 첫 줄 이동 (2026-12-18)
 
 ![v4.8.28 라이브 모바일 — 상세 시트 상단 ☆ 왼쪽 [N] 종토방 버튼 (SK하이닉스 · 긴 이름 ETF 나란히)](screenshots/v4828-live-jongto.png)
