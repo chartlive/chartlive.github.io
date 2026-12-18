@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.8.28';
+const VERSION = 'v4.8.29';
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');
@@ -151,6 +151,70 @@ const ITEMS = [
   { id:'tsm',      ko:'TSMC',              en:'Taiwan Semiconductor',tk:'TSM',     cat:'stk', src:'cnbc', key:'TSM',   dp:2, unit:'USD', badge:'US', mk:'US', also:['semi'] },
   { id:'avgo',     ko:'브로드컴',          en:'Broadcom',           tk:'AVGO',     cat:'stk', src:'cnbc', key:'AVGO',  dp:2, unit:'USD', badge:'US', mk:'US' },
   { id:'amd',      ko:'AMD',               en:'Advanced Micro Devices', tk:'AMD',  cat:'stk', src:'cnbc', key:'AMD',   dp:2, unit:'USD', badge:'US', mk:'US' },
+  /* v4.8.29 · 미국 주식 대표 59종목 추가 — 빅테크·AI / 반도체 / 금융·결제 / 소비·헬스케어 / 에너지·산업 */
+  { id:'orcl', ko:'오라클', en:'Oracle', tk:'ORCL', cat:'stk', src:'cnbc', key:'ORCL', dp:2, unit:'USD', badge:'US', mk:'US', al:['오라클'] },
+  { id:'crm', ko:'세일즈포스', en:'Salesforce', tk:'CRM', cat:'stk', src:'cnbc', key:'CRM', dp:2, unit:'USD', badge:'US', mk:'US' },
+  { id:'adbe', ko:'어도비', en:'Adobe', tk:'ADBE', cat:'stk', src:'cnbc', key:'ADBE', dp:2, unit:'USD', badge:'US', mk:'US' },
+  { id:'ibm', ko:'IBM', en:'IBM', tk:'IBM', cat:'stk', src:'cnbc', key:'IBM', dp:2, unit:'USD', badge:'US', mk:'US' },
+  { id:'now', ko:'서비스나우', en:'ServiceNow', tk:'NOW', cat:'stk', src:'cnbc', key:'NOW', dp:2, unit:'USD', badge:'US', mk:'US' },
+  { id:'pltr', ko:'팔란티어', en:'Palantir', tk:'PLTR', cat:'stk', src:'cnbc', key:'PLTR', dp:2, unit:'USD', badge:'US', mk:'US' },
+  { id:'arm', ko:'ARM', en:'Arm Holdings', tk:'ARM', cat:'stk', src:'cnbc', key:'ARM', dp:2, unit:'USD', badge:'US', mk:'US' },
+  { id:'snow', ko:'스노플레이크', en:'Snowflake', tk:'SNOW', cat:'stk', src:'cnbc', key:'SNOW', dp:2, unit:'USD', badge:'US', mk:'US' },
+  { id:'dell', ko:'델 테크놀로지', en:'Dell Technologies', tk:'DELL', cat:'stk', src:'cnbc', key:'DELL', dp:2, unit:'USD', badge:'US', mk:'US', al:['델'] },
+
+  { id:'intc', ko:'인텔', en:'Intel', tk:'INTC', cat:'stk', src:'cnbc', key:'INTC', dp:2, unit:'USD', badge:'US', mk:'US' },
+  { id:'qcom', ko:'퀄컴', en:'Qualcomm', tk:'QCOM', cat:'stk', src:'cnbc', key:'QCOM', dp:2, unit:'USD', badge:'US', mk:'US' },
+  { id:'txn', ko:'텍사스인스트루먼트', en:'Texas Instruments', tk:'TXN', cat:'stk', src:'cnbc', key:'TXN', dp:2, unit:'USD', badge:'US', mk:'US', al:['텍사스인스트루먼트','TI'] },
+  { id:'amat', ko:'어플라이드머티리얼즈', en:'Applied Materials', tk:'AMAT', cat:'stk', src:'cnbc', key:'AMAT', dp:2, unit:'USD', badge:'US', mk:'US', al:['어플라이드'] },
+  { id:'lrcx', ko:'램리서치', en:'Lam Research', tk:'LRCX', cat:'stk', src:'cnbc', key:'LRCX', dp:2, unit:'USD', badge:'US', mk:'US', al:['램리서치'] },
+  { id:'klac', ko:'KLA', en:'KLA', tk:'KLAC', cat:'stk', src:'cnbc', key:'KLAC', dp:2, unit:'USD', badge:'US', mk:'US' },
+  { id:'adi', ko:'아날로그디바이시스', en:'Analog Devices', tk:'ADI', cat:'stk', src:'cnbc', key:'ADI', dp:2, unit:'USD', badge:'US', mk:'US' },
+  { id:'mrvl', ko:'마벨테크놀로지', en:'Marvell Technology', tk:'MRVL', cat:'stk', src:'cnbc', key:'MRVL', dp:2, unit:'USD', badge:'US', mk:'US', al:['마벨'] },
+  { id:'nxpi', ko:'NXP반도체', en:'NXP Semiconductors', tk:'NXPI', cat:'stk', src:'cnbc', key:'NXPI', dp:2, unit:'USD', badge:'US', mk:'US', al:['NXP'] },
+  { id:'mpwr', ko:'모노리식파워', en:'Monolithic Power', tk:'MPWR', cat:'stk', src:'cnbc', key:'MPWR', dp:2, unit:'USD', badge:'US', mk:'US', al:['모노리식'] },
+
+  { id:'jpm', ko:'JP모건체이스', en:'JPMorgan Chase', tk:'JPM', cat:'stk', src:'cnbc', key:'JPM', dp:2, unit:'USD', badge:'US', mk:'US', al:['JP모건','제이피모건'] },
+  { id:'bac', ko:'뱅크오브아메리카', en:'Bank of America', tk:'BAC', cat:'stk', src:'cnbc', key:'BAC', dp:2, unit:'USD', badge:'US', mk:'US', al:['뱅크오브아메리카','BOA'] },
+  { id:'wfc', ko:'웰스파고', en:'Wells Fargo', tk:'WFC', cat:'stk', src:'cnbc', key:'WFC', dp:2, unit:'USD', badge:'US', mk:'US' },
+  { id:'c', ko:'씨티그룹', en:'Citigroup', tk:'C', cat:'stk', src:'cnbc', key:'C', dp:2, unit:'USD', badge:'US', mk:'US', al:['씨티'] },
+  { id:'gs', ko:'골드만삭스', en:'Goldman Sachs', tk:'GS', cat:'stk', src:'cnbc', key:'GS', dp:2, unit:'USD', badge:'US', mk:'US' },
+  { id:'ms', ko:'모간스탠리', en:'Morgan Stanley', tk:'MS', cat:'stk', src:'cnbc', key:'MS', dp:2, unit:'USD', badge:'US', mk:'US' },
+  { id:'v', ko:'비자', en:'Visa', tk:'V', cat:'stk', src:'cnbc', key:'V', dp:2, unit:'USD', badge:'US', mk:'US' },
+  { id:'ma', ko:'마스터카드', en:'Mastercard', tk:'MA', cat:'stk', src:'cnbc', key:'MA', dp:2, unit:'USD', badge:'US', mk:'US' },
+  { id:'axp', ko:'아메리칸익스프레스', en:'American Express', tk:'AXP', cat:'stk', src:'cnbc', key:'AXP', dp:2, unit:'USD', badge:'US', mk:'US', al:['아멕스'] },
+  { id:'pypl', ko:'페이팔', en:'PayPal', tk:'PYPL', cat:'stk', src:'cnbc', key:'PYPL', dp:2, unit:'USD', badge:'US', mk:'US' },
+
+  { id:'lly', ko:'일라이릴리', en:'Eli Lilly', tk:'LLY', cat:'stk', src:'cnbc', key:'LLY', dp:2, unit:'USD', badge:'US', mk:'US', al:['릴리'] },
+  { id:'jnj', ko:'존슨앤존슨', en:'Johnson & Johnson', tk:'JNJ', cat:'stk', src:'cnbc', key:'JNJ', dp:2, unit:'USD', badge:'US', mk:'US', al:['존슨앤드존슨'] },
+  { id:'unh', ko:'유나이티드헬스', en:'UnitedHealth', tk:'UNH', cat:'stk', src:'cnbc', key:'UNH', dp:2, unit:'USD', badge:'US', mk:'US' },
+  { id:'pfe', ko:'화이자', en:'Pfizer', tk:'PFE', cat:'stk', src:'cnbc', key:'PFE', dp:2, unit:'USD', badge:'US', mk:'US' },
+  { id:'mrk', ko:'머크', en:'Merck', tk:'MRK', cat:'stk', src:'cnbc', key:'MRK', dp:2, unit:'USD', badge:'US', mk:'US' },
+  { id:'abbv', ko:'애브비', en:'AbbVie', tk:'ABBV', cat:'stk', src:'cnbc', key:'ABBV', dp:2, unit:'USD', badge:'US', mk:'US' },
+  { id:'tmo', ko:'써모피셔', en:'Thermo Fisher', tk:'TMO', cat:'stk', src:'cnbc', key:'TMO', dp:2, unit:'USD', badge:'US', mk:'US' },
+  { id:'amgn', ko:'암젠', en:'Amgen', tk:'AMGN', cat:'stk', src:'cnbc', key:'AMGN', dp:2, unit:'USD', badge:'US', mk:'US' },
+  { id:'gild', ko:'길리어드', en:'Gilead Sciences', tk:'GILD', cat:'stk', src:'cnbc', key:'GILD', dp:2, unit:'USD', badge:'US', mk:'US' },
+  { id:'cost', ko:'코스트코', en:'Costco', tk:'COST', cat:'stk', src:'cnbc', key:'COST', dp:2, unit:'USD', badge:'US', mk:'US' },
+  { id:'wmt', ko:'월마트', en:'Walmart', tk:'WMT', cat:'stk', src:'cnbc', key:'WMT', dp:2, unit:'USD', badge:'US', mk:'US' },
+  { id:'hd', ko:'홈디포', en:'Home Depot', tk:'HD', cat:'stk', src:'cnbc', key:'HD', dp:2, unit:'USD', badge:'US', mk:'US' },
+  { id:'mcd', ko:'맥도날드', en:'McDonald\'s', tk:'MCD', cat:'stk', src:'cnbc', key:'MCD', dp:2, unit:'USD', badge:'US', mk:'US' },
+  { id:'nke', ko:'나이키', en:'Nike', tk:'NKE', cat:'stk', src:'cnbc', key:'NKE', dp:2, unit:'USD', badge:'US', mk:'US' },
+  { id:'sbux', ko:'스타벅스', en:'Starbucks', tk:'SBUX', cat:'stk', src:'cnbc', key:'SBUX', dp:2, unit:'USD', badge:'US', mk:'US' },
+  { id:'pg', ko:'P&G', en:'Procter & Gamble', tk:'PG', cat:'stk', src:'cnbc', key:'PG', dp:2, unit:'USD', badge:'US', mk:'US', al:['피앤지'] },
+  { id:'ko', ko:'코카콜라', en:'Coca-Cola', tk:'KO', cat:'stk', src:'cnbc', key:'KO', dp:2, unit:'USD', badge:'US', mk:'US' },
+  { id:'pep', ko:'펩시코', en:'PepsiCo', tk:'PEP', cat:'stk', src:'cnbc', key:'PEP', dp:2, unit:'USD', badge:'US', mk:'US', al:['펩시'] },
+  { id:'dis', ko:'디즈니', en:'Walt Disney', tk:'DIS', cat:'stk', src:'cnbc', key:'DIS', dp:2, unit:'USD', badge:'US', mk:'US' },
+  { id:'nflx', ko:'넷플릭스', en:'Netflix', tk:'NFLX', cat:'stk', src:'cnbc', key:'NFLX', dp:2, unit:'USD', badge:'US', mk:'US' },
+
+  { id:'xom', ko:'엑슨모빌', en:'Exxon Mobil', tk:'XOM', cat:'stk', src:'cnbc', key:'XOM', dp:2, unit:'USD', badge:'US', mk:'US', al:['엑슨'] },
+  { id:'cvx', ko:'셰브론', en:'Chevron', tk:'CVX', cat:'stk', src:'cnbc', key:'CVX', dp:2, unit:'USD', badge:'US', mk:'US' },
+  { id:'cop', ko:'코노코필립스', en:'ConocoPhillips', tk:'COP', cat:'stk', src:'cnbc', key:'COP', dp:2, unit:'USD', badge:'US', mk:'US' },
+  { id:'cat', ko:'캐터필러', en:'Caterpillar', tk:'CAT', cat:'stk', src:'cnbc', key:'CAT', dp:2, unit:'USD', badge:'US', mk:'US' },
+  { id:'ba', ko:'보잉', en:'Boeing', tk:'BA', cat:'stk', src:'cnbc', key:'BA', dp:2, unit:'USD', badge:'US', mk:'US' },
+  { id:'ge', ko:'GE에어로스페이스', en:'GE Aerospace', tk:'GE', cat:'stk', src:'cnbc', key:'GE', dp:2, unit:'USD', badge:'US', mk:'US', al:['GE'] },
+  { id:'hon', ko:'허니웰', en:'Honeywell', tk:'HON', cat:'stk', src:'cnbc', key:'HON', dp:2, unit:'USD', badge:'US', mk:'US' },
+  { id:'rtx', ko:'RTX', en:'RTX', tk:'RTX', cat:'stk', src:'cnbc', key:'RTX', dp:2, unit:'USD', badge:'US', mk:'US' },
+  { id:'lmt', ko:'록히드마틴', en:'Lockheed Martin', tk:'LMT', cat:'stk', src:'cnbc', key:'LMT', dp:2, unit:'USD', badge:'US', mk:'US' },
+  { id:'ups', ko:'UPS', en:'United Parcel Service', tk:'UPS', cat:'stk', src:'cnbc', key:'UPS', dp:2, unit:'USD', badge:'US', mk:'US' },
 
   /* 원자재 — 금·은은 CNBC 현물(XAU=·XAG=, $/oz) 시세·등락·차트, 에너지·구리는 선물 탭과 같은 심볼 */
   { id:'gold',     ko:'국제 금',           en:'Gold Spot',          tk:'XAU/USD',  cat:'cmd', src:'cnbc', key:'XAU=',   dp:2, unit:'USDoz', badge:'CMD', mk:'FX', al:['금','금값','국제금','골드'] },
@@ -600,6 +664,15 @@ function cnbcQuoteUrl(symbols) {
     encodeURIComponent(symbols.join('|')) +
     '&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&events=1';
 }
+/* CNBC mktcapView 문자열('3.306T'·'799.073B'·'22.5M') → 숫자(달러) */
+function capNum(s) {
+  const m = /^([\d.]+)\s*([TBMK]?)$/i.exec(String(s == null ? '' : s).trim());
+  if (!m) return NaN;
+  const n = parseFloat(m[1]);
+  if (!Number.isFinite(n)) return NaN;
+  const u = (m[2] || '').toUpperCase();
+  return n * ({ T: 1e12, B: 1e9, M: 1e6, K: 1e3 }[u] || 1);
+}
 function applyCnbcList(j) {
   const list = j?.FormattedQuoteResult?.FormattedQuote;
   if (!Array.isArray(list) || !list.length) return 0;
@@ -635,6 +708,7 @@ function applyCnbcList(j) {
       per: pos(q.pe), divy: num(q.dividendyield),
       ts, src: 'CNBC', delayed: q.realTime === 'false',
       mst: q.curmktstatus || '',
+      mktcap: capNum(q.mktcapView), exch: String(q.exchange || ''),   /* v4.8.29 · 미국 주식 시총 정렬용 */
     };
     ok++;
   }
@@ -695,7 +769,12 @@ function cnbcNeededSymbols() {
       if (d) { set.add(d.a); set.add(d.b); }
     }
   };
-  for (const it of visibleItems()) addItem(it);
+  let stkFastN = 0;
+  for (const it of visibleItems()) {
+    /* v4.8.29 · 미장 주식 목록은 위 30종만 2초 폴링(전 종목은 배경 CNBC 폴링이 채운다) */
+    if (it && it.cat === 'stk' && it.mk === 'US') { if (stkFastN >= 30) continue; stkFastN++; }
+    addItem(it);
+  }
   if (sheetOpen && CH.item) addItem(CH.item);
   // 계산·보정에 쓰는 기초 시세(현물 금·은은 둘을 함께 묶어야 응답이 온다, 교차환율)
   ['XAU=', 'XAG=', 'CNY=', 'KRW=', 'JPY=', 'EUR=', 'GBP=', 'AUD=', 'CAD=', 'CHF=', 'HKD=', 'SGD=', 'TWD=', 'THB=', 'VND='].forEach(k => set.add(k));
@@ -881,7 +960,7 @@ function applyNaver(datas, kind) {
       id = it ? it.id : null;
     } else {
       const it = ITEMS.find(x => x.src === 'nstk' && x.key === code);
-      id = it ? it.id : (etfAll.codeId[code] || ('kx:' + code));
+      id = it ? it.id : (etfAll.codeId[code] || krAll.codeId[code] || ('kx:' + code));
     }
     if (!id) continue;
     const nx = nxtParse(d);
@@ -1482,6 +1561,391 @@ function renderEtfList(host) {
   if (etfAll.sig !== etfSigOf() || !etfAll.at || Date.now() - etfAll.at > 20000) loadEtfKr(true);
 }
 
+/* ══════════════════════════════════════════════════════════════
+   v4.8.29 · 🏢 주식 전용 뷰 — 🇰🇷 국장(/stocks/kr) + 🇺🇸 미장(ITEMS 미국 주식 71종)
+   · 국장: 워커 /stocks/kr — 네이버 시총·거래대금·상승·하락 상위를 합친 목록(20초 캐시)
+   · 미장: CNBC 실시간 시세(시총은 mktcapView 파싱) · 거래대금 = 현재가 × 거래량
+   · 1단 시장(🇰🇷 국장 | 🇺🇸 미장) → 2단 정렬 → 3단 분류 → 4단 검색
+   · 클릭 → 기존 상세 시트(openSheet) + [N] 종토방 (src nstk · cat stk → jongtoUrl 그대로)
+   ══════════════════════════════════════════════════════════════ */
+const KR_WATCH_KEY = 'ml.kr.watch.1';
+const krAll = {
+  reg: {}, codeId: {}, meta: {},     // id → item / code → id / id → {market, sector, value, cap, …}
+  items: [], counts: null, total: 0, matched: 0,
+  sig: '', at: 0, ts: 0, src: '', err: '', busy: false, seq: 0, reqSig: '', qTimer: 0,
+};
+const stkView = { market: 'KR', sort: 'cap', tab: 'all', q: '', limit: 60 };
+const STK_SORTS = [['cap', '시총순'], ['value', '거래대금'], ['up', '상승률'], ['down', '하락률']];
+const STK_KR_TABS = [['all', '전체'], ['kospi', '코스피'], ['kosdaq', '코스닥'], ['semi', '반도체·AI'],
+  ['battery', '2차전지·자동차'], ['bio', '바이오'], ['finance', '금융·지주'], ['internet', '인터넷·SW'], ['industry', '산업·에너지']];
+const STK_US_TABS = [['all', '전체'], ['big', '빅테크·AI'], ['semi', '반도체'], ['finance', '금융·결제'],
+  ['consumer', '소비·헬스케어'], ['industry', '에너지·산업']];
+const STK_SECTOR_LABEL = { semi:'반도체·AI', battery:'2차전지·자동차', bio:'바이오', finance:'금융·지주', internet:'인터넷·SW', industry:'산업·에너지' };
+const STK_US_TAB_LABEL = { all:'전체', big:'빅테크·AI', semi:'반도체', finance:'금융·결제', consumer:'소비·헬스케어', industry:'에너지·산업' };
+/* 미국 주식 섹터 — 기존 12종 + v4.8.29 추가 59종 */
+const US_STK_SECTOR = {
+  /* big — 빅테크·AI */
+  aapl:'big', msft:'big', amzn:'big', googl:'big', meta:'big', orcl:'big', crm:'big', adbe:'big', ibm:'big',
+  now:'big', pltr:'big', snow:'big', dell:'big',
+  /* semi — 반도체 */
+  nvda:'semi', avgo:'semi', amd:'semi', mu:'semi', tsm:'semi', asml:'semi', arm:'semi', intc:'semi', qcom:'semi',
+  txn:'semi', amat:'semi', lrcx:'semi', klac:'semi', adi:'semi', mrvl:'semi', nxpi:'semi', mpwr:'semi',
+  /* finance — 금융·결제 */
+  jpm:'finance', bac:'finance', wfc:'finance', c:'finance', gs:'finance', ms:'finance', v:'finance',
+  ma:'finance', axp:'finance', pypl:'finance',
+  /* consumer — 소비·헬스케어 */
+  lly:'consumer', jnj:'consumer', unh:'consumer', pfe:'consumer', mrk:'consumer', abbv:'consumer', tmo:'consumer',
+  amgn:'consumer', gild:'consumer', cost:'consumer', wmt:'consumer', hd:'consumer', mcd:'consumer', nke:'consumer',
+  sbux:'consumer', pg:'consumer', ko:'consumer', pep:'consumer', dis:'consumer', nflx:'consumer', tsla:'consumer',
+  /* industry — 에너지·산업 */
+  xom:'industry', cvx:'industry', cop:'industry', cat:'industry', ba:'industry', ge:'industry', hon:'industry',
+  rtx:'industry', lmt:'industry', ups:'industry',
+};
+let stkUsOrderSig = '';
+function krSigOf() { return stkView.sort + '|' + stkView.tab + '|' + String(stkView.q || '').trim(); }
+function krQuery() {
+  const q = String(stkView.q || '').trim();
+  return '/stocks/kr?sort=' + encodeURIComponent(stkView.sort) + '&tab=' + encodeURIComponent(stkView.tab) +
+    '&limit=' + stkView.limit + (q ? '&q=' + encodeURIComponent(q) : '');
+}
+/* 국내 종목은 기존 ITEMS(nstk)에 같은 코드가 있으면 그대로 재사용하고(⭐ 관심종목 호환),
+   나머지는 kr_<코드> 임시 항목으로 등록한다 */
+function ensureKrItem(code, name, market, sector) {
+  code = String(code || '').trim();
+  if (!code) return null;
+  const ex = ITEMS.find((x) => x.src === 'nstk' && x.key === code);
+  let it = ex || krAll.reg['kr_' + code];
+  if (!it) {
+    it = { id: 'kr_' + code, ko: name || code, en: '', tk: code, cat: 'stk', src: 'nstk', key: code,
+      dp: 0, unit: 'KRW', badge: market || 'KOSPI', mk: 'KR', krMkt: market || 'KOSPI', krSector: sector || '',
+      ysym: code + (market === 'KOSDAQ' ? '.KQ' : '.KS'), dyn: true };
+    krAll.reg[it.id] = it;
+  } else {
+    if (!ex && name) it.ko = name;
+    if (!ex && market) { it.badge = market; it.krMkt = market; }
+    if (sector) it.krSector = sector;
+    if (!ex && market) it.ysym = code + (market === 'KOSDAQ' ? '.KQ' : '.KS');
+  }
+  krAll.codeId[code] = it.id;
+  return it;
+}
+/* ⭐ 담아 둔 국내 주식 정의 복원 — 목록을 받기 전에도 itemById·관심종목 탭이 찾게 */
+function krRestoreWatch() {
+  const saved = LS.get(KR_WATCH_KEY, null);
+  if (!saved || typeof saved !== 'object') return;
+  for (const id of Object.keys(saved)) {
+    const x = saved[id];
+    if (x && x.code) ensureKrItem(String(x.code), x.name || '', x.market || 'KOSPI', x.sector || '');
+  }
+}
+function krPersistWatch() {
+  const out = {};
+  for (const id of state.watch) {
+    const it = krAll.reg[id];
+    if (it) out[id] = { code: it.key, name: it.ko, market: it.badge || 'KOSPI', sector: it.krSector || '' };
+  }
+  LS.set(KR_WATCH_KEY, out);
+}
+function applyKrList(j, sig) {
+  const arr = Array.isArray(j && j.items) ? j.items : [];
+  const items = [];
+  for (const r of arr) {
+    if (!r || !r.code) continue;
+    const it = ensureKrItem(String(r.code), r.name || '', r.market || 'KOSPI', r.sector || '');
+    if (!it) continue;
+    krAll.meta[it.id] = { market: r.market || 'KOSPI', sector: r.sector || '',
+      value: num(r.value), valueText: r.valueText || '', cap: num(r.cap), capText: r.capText || '' };
+    const p = num(r.price);
+    if (p > 0) {
+      const d = num(r.diff);
+      state.quotes[it.id] = { p, c: isNum(d) ? d : NaN, pc: num(r.pct), prev: isNum(d) ? p - d : NaN,
+        vol: num(r.volume), ts: num(j.ts) || Date.now(), src: '네이버', delayed: false, mst: '' };
+    }
+    items.push(it);
+  }
+  krAll.items = items;
+  if (j.counts) krAll.counts = j.counts;
+  krAll.total = num(j.total) || krAll.total;
+  krAll.matched = num(j.matched) || items.length;
+  krAll.ts = num(j.dataTs) || num(j.ts) || Date.now();
+  krAll.at = Date.now();
+  krAll.src = j.src || '';
+  krAll.sig = sig;
+  krAll.err = '';
+}
+async function loadStocksKr(force) {
+  const sig = krSigOf();
+  if (!force && krAll.sig === sig && krAll.at && Date.now() - krAll.at < 12000) return krAll.items;
+  if (krAll.busy && krAll.reqSig === sig) return krAll.items;
+  const my = ++krAll.seq;
+  krAll.busy = true; krAll.reqSig = sig;
+  try {
+    const j = await mlApiJSON(krQuery(), 15000);
+    if (my !== krAll.seq) return krAll.items;
+    if (!j || !j.ok) throw new Error((j && j.error) || '주식 목록 오류');
+    applyKrList(j, sig);
+  } catch (e) {
+    if (my === krAll.seq) krAll.err = String((e && e.message) || e);
+  } finally {
+    if (my === krAll.seq) krAll.busy = false;
+  }
+  if (my === krAll.seq && state.tab === 'stk') stkPaintView();
+  return krAll.items;
+}
+/* ── 미장(미국 주식) — ITEMS · state.quotes(CNBC) 기준 정렬·분류·검색 ── */
+function usStkItems() { return ITEMS.filter((it) => it.cat === 'stk' && it.mk === 'US'); }
+function usSectorOf(it) { return US_STK_SECTOR[it.id] || ''; }
+function usCap(it) { const q = state.quotes[it.id] || {}; return isNum(q.mktcap) ? q.mktcap : NaN; }
+function usVal(it) { const q = state.quotes[it.id] || {}; return (isNum(q.p) && isNum(q.vol)) ? q.p * q.vol : NaN; }
+function usPct(it) { const q = state.quotes[it.id] || {}; return isNum(q.pc) ? q.pc : NaN; }
+function usStkFiltered() {
+  const q = String(stkView.q || '').trim().toLowerCase().replace(/\s+/g, '');
+  const tab = stkView.tab;
+  return usStkItems().filter((it) => {
+    if (tab !== 'all' && usSectorOf(it) !== tab) return false;
+    if (q) {
+      const hay = [it.ko, it.en, it.tk, it.id].concat(it.al || []).filter(Boolean).join('|').toLowerCase().replace(/\s+/g, '');
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+function usStkSorted() {
+  const sort = stkView.sort;
+  const arr = usStkFiltered();
+  const N = (v, asc) => (isNaN(v) ? (asc ? Infinity : -Infinity) : v);
+  return arr.map((it) => ({ it, cap: usCap(it), value: usVal(it), pct: usPct(it) }))
+    .sort((a, b) => sort === 'value' ? (N(b.value, 0) - N(a.value, 0)) || (N(b.cap, 0) - N(a.cap, 0))
+      : sort === 'up' ? (N(b.pct, 0) - N(a.pct, 0)) || (N(b.cap, 0) - N(a.cap, 0))
+      : sort === 'down' ? (N(a.pct, 1) - N(b.pct, 1)) || (N(b.cap, 0) - N(a.cap, 0))
+      : (N(b.cap, 0) - N(a.cap, 0)) || (N(b.value, 0) - N(a.value, 0)))
+    .map((x) => x.it);
+}
+function usStkCounts() {
+  const c = { all: 0, big: 0, semi: 0, finance: 0, consumer: 0, industry: 0 };
+  for (const it of usStkItems()) { c.all++; const s = usSectorOf(it); if (s && c[s] != null) c[s]++; }
+  return c;
+}
+function fmtUsdBig(v) {
+  if (!isNum(v) || v <= 0) return '–';
+  if (v >= 1e12) return '$' + (v / 1e12).toFixed(2) + 'T';
+  if (v >= 1e9) return '$' + (v / 1e9).toFixed(1) + 'B';
+  if (v >= 1e6) return '$' + (v / 1e6).toFixed(1) + 'M';
+  return '$' + fmt(v, 0);
+}
+/* ── 행 ─────────────────────────────────────────────────── */
+function krStkRowHtml(it) {
+  const m = krAll.meta[it.id] || {};
+  const q = state.quotes[it.id] || {};
+  const ch = changePair(it, q);
+  const mk = m.market || it.krMkt || 'KOSPI';
+  const sec = m.sector || it.krSector || '';
+  const secLb = STK_SECTOR_LABEL[sec] || '';
+  return `<button class="row etfrow stkrow" data-id="${it.id}" type="button">
+    <div class="r-main">
+      <div class="r-name"><span>${escHtml(nm(it))}</span></div>
+      <div class="r-meta"><span class="badge ${mk === 'KOSDAQ' ? 'kosdaq' : 'kr'}">${mk}</span><span class="r-tk">${escHtml(it.key)}</span>${secLb ? `<span class="etf-cat">${escHtml(secLb)}</span>` : ''}</div>
+      <div class="etf-s"><span>시총 <b data-stkcap>${escHtml(m.capText || '–')}</b></span><span>거래대금 <b data-stkval>${escHtml(m.valueText || '–')}</b></span></div>
+    </div>
+    <div class="r-price">
+      <span class="px ${ch.cls}">${pricePlainHTML(it, q)}</span>
+      <span class="chg ${ch.cls}"><i>${ch.abs}</i>${ch.pct ? `<em class="pct">${ch.pct}</em>` : ''}</span>
+    </div>
+  </button>`;
+}
+function usStkRowHtml(it) {
+  const q = state.quotes[it.id] || {};
+  const ch = changePair(it, q);
+  const secLb = STK_US_TAB_LABEL[usSectorOf(it)] || '';
+  return `<button class="row etfrow stkrow" data-id="${it.id}" type="button">
+    <div class="r-main">
+      <div class="r-name"><span>${escHtml(nm(it))}</span></div>
+      <div class="r-meta"><span class="badge us">US</span><span class="r-tk">${escHtml(it.tk)}</span>${secLb ? `<span class="etf-cat">${escHtml(secLb)}</span>` : ''}</div>
+      <div class="etf-s"><span>시총 <b data-stkcap>${fmtUsdBig(usCap(it))}</b></span><span>거래대금 <b data-stkval>${fmtUsdBig(usVal(it))}</b></span></div>
+    </div>
+    <div class="r-price">
+      <span class="px ${ch.cls}">${pricePlainHTML(it, q)}</span>
+      <span class="chg ${ch.cls}"><i>${ch.abs}</i>${ch.pct ? `<em class="pct">${ch.pct}</em>` : ''}</span>
+    </div>
+  </button>`;
+}
+/* ── 상단 바: 1단 시장 · 2단 정렬 · 3단 분류 · 4단 검색 ─────── */
+function stkTabList() { return stkView.market === 'KR' ? STK_KR_TABS : STK_US_TABS; }
+function stkCountNum(k) {
+  if (stkView.market === 'KR') { const c = krAll.counts; return c ? num(c[k]) : NaN; }
+  return usStkCounts()[k] || 0;
+}
+function stkBarHtml() {
+  const q = stkView.q || '';
+  const tabs = stkTabList();
+  const cntEl = (k) => {
+    const n = stkCountNum(k);
+    return Number.isFinite(n) ? `<em>${fmt(n, 0)}</em>` : '';
+  };
+  const ph = stkView.market === 'KR'
+    ? '주식 이름·코드 검색 (예: 삼성전자, 005930, 반도체)'
+    : '미국 주식 이름·티커 검색 (예: 엔비디아, NVDA, 테슬라)';
+  return `<div class="coinbar stkbar" id="stkMktBar" role="group" aria-label="시장">
+      <button type="button" class="cchip${stkView.market === 'KR' ? ' on' : ''}" data-stkmkt="KR" aria-pressed="${stkView.market === 'KR'}">🇰🇷 국장</button>
+      <button type="button" class="cchip${stkView.market === 'US' ? ' on' : ''}" data-stkmkt="US" aria-pressed="${stkView.market === 'US'}">🇺🇸 미장</button>
+    </div>
+    <div class="coinbar etfbar" id="stkSortBar" role="group" aria-label="정렬">
+      ${STK_SORTS.map(([k, lb]) => `<button type="button" class="cchip${stkView.sort === k ? ' on' : ''}" data-stksort="${k}" aria-pressed="${stkView.sort === k}">${lb}</button>`).join('')}
+    </div>
+    <div class="coinbar etfbar" id="stkTabBar" role="group" aria-label="분류">
+      ${tabs.map(([k, lb]) => `<button type="button" class="cchip${stkView.tab === k ? ' on' : ''}" data-stktab="${k}" aria-pressed="${stkView.tab === k}">${lb}${cntEl(k)}</button>`).join('')}
+    </div>
+    <div class="etfsearch">
+      <div class="searchbox">
+        <svg class="si" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input id="stkQ" type="search" value="${escAttr(q)}" placeholder="${escAttr(ph)}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="주식 검색" />
+        <button class="clearbtn" id="stkQClear" type="button" aria-label="지우기"${q ? '' : ' hidden'}>✕</button>
+      </div>
+    </div>`;
+}
+function stkSecHtml() {
+  const sl = (STK_SORTS.find((x) => x[0] === stkView.sort) || ['', '시총순'])[1];
+  const q = stkView.q.trim();
+  const mkLb = stkView.market === 'KR' ? '국내 주식' : '해외 주식';
+  let em = '…';
+  if (stkView.market === 'KR') {
+    if (krAll.sig === krSigOf()) {
+      const shown = krAll.items.length, matched = krAll.matched || shown;
+      if (matched > shown) em = `${fmt(shown, 0)} / ${fmt(matched, 0)}`;
+      else if (stkView.tab === 'all' && !q && krAll.total > shown) em = `${fmt(shown, 0)} / ${fmt(krAll.total, 0)}`;
+      else em = fmt(shown, 0);
+    }
+  } else {
+    const shown = usStkSorted().length;
+    em = fmt(shown, 0);
+  }
+  return `<div class="sec" id="stkSec"><span>🏢 ${mkLb} · ${sl}${q ? ' · ' + escHtml(q) : ''}</span><em id="stkCount">${em}</em></div>`;
+}
+function stkRowsHtml() {
+  if (stkView.market === 'KR') {
+    if (krAll.sig !== krSigOf()) return `<div class="sloading"><span class="spinner"></span> 주식 목록을 불러오는 중…</div>`;
+    if (!krAll.items.length) {
+      if (krAll.err) return `<div class="sempty">주식 목록을 불러오지 못했어요.<br>잠시 뒤 다시 시도해 주세요.<br><button class="ghost tiny" id="stkRetry" type="button">다시 시도</button></div>`;
+      return `<div class="sempty">찾는 종목이 없어요.<br>검색어나 분류를 바꿔 보세요.</div>`;
+    }
+    return krAll.items.map(krStkRowHtml).join('');
+  }
+  const arr = usStkSorted();
+  if (!arr.length) return `<div class="sempty">찾는 종목이 없어요.<br>검색어나 분류를 바꿔 보세요.</div>`;
+  return arr.map(usStkRowHtml).join('');
+}
+function bindStkRows(host) {
+  const root = host || document;
+  root.querySelectorAll('#stkRows .stkrow').forEach((el) => { el.onclick = () => openSheet(el.dataset.id); });
+  const rt = root.querySelector('#stkRetry');
+  if (rt) rt.onclick = () => { krAll.at = 0; loadStocksKr(true); };
+}
+function bindStkView(host) {
+  host.querySelectorAll('[data-stkmkt]').forEach((b) => {
+    b.onclick = () => {
+      const mk = b.dataset.stkmkt === 'US' ? 'US' : 'KR';
+      if (stkView.market === mk) return;
+      stkView.market = mk; stkView.tab = 'all'; stkView.q = '';
+      renderList();
+    };
+  });
+  host.querySelectorAll('[data-stksort]').forEach((b) => {
+    b.onclick = () => {
+      if (stkView.sort === b.dataset.stksort) return;
+      stkView.sort = b.dataset.stksort;
+      renderList();
+    };
+  });
+  host.querySelectorAll('[data-stktab]').forEach((b) => {
+    b.onclick = () => {
+      if (stkView.tab === b.dataset.stktab) return;
+      stkView.tab = b.dataset.stktab;
+      renderList();
+    };
+  });
+  const inp = host.querySelector('#stkQ');
+  const clr = host.querySelector('#stkQClear');
+  const refilter = () => {
+    if (stkView.market === 'KR') {
+      if (krAll.at && Date.now() - krAll.at < 8000 && krAll.sig !== krSigOf()) { krAll.at = 0; }
+      loadStocksKr(true);
+    } else {
+      stkPaintView();
+    }
+  };
+  if (inp) {
+    inp.oninput = () => {
+      stkView.q = inp.value;
+      if (clr) clr.hidden = !inp.value;
+      clearTimeout(krAll.qTimer);
+      krAll.qTimer = setTimeout(refilter, 220);
+    };
+    inp.onkeydown = (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); clearTimeout(krAll.qTimer); refilter(); try { inp.blur(); } catch (_) {} }
+    };
+  }
+  if (clr) clr.onclick = () => {
+    stkView.q = '';
+    if (inp) { inp.value = ''; try { inp.focus(); } catch (_) {} }
+    clr.hidden = true;
+    clearTimeout(krAll.qTimer);
+    if (stkView.market === 'KR') { krAll.at = 0; loadStocksKr(true); }
+    else stkPaintView();
+  };
+  bindStkRows(host);
+}
+/* 응답 뒤 행·개수만 다시 그린다 — 검색 입력 중에는 칸을 다시 만들지 않는다(포커스 유지) */
+function stkPaintView() {
+  const host = $('#list');
+  if (!host || state.tab !== 'stk') return;
+  const rows = host.querySelector('#stkRows');
+  if (rows) { rows.innerHTML = stkRowsHtml(); bindStkRows(host); }
+  const sec = host.querySelector('#stkSec');
+  if (sec) sec.outerHTML = stkSecHtml();
+  host.querySelectorAll('[data-stktab]').forEach((b) => {
+    const k = b.dataset.stktab;
+    const n = stkCountNum(k);
+    let em = b.querySelector('em');
+    if (Number.isFinite(n)) { if (!em) { em = document.createElement('em'); b.appendChild(em); } em.textContent = fmt(n, 0); }
+    else if (em) em.remove();
+    const on = k === stkView.tab; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  host.querySelectorAll('[data-stksort]').forEach((b) => { const on = b.dataset.stksort === stkView.sort; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+  host.querySelectorAll('[data-stkmkt]').forEach((b) => { const on = b.dataset.stkmkt === stkView.market; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+  const inp = host.querySelector('#stkQ');
+  if (inp && inp.value !== stkView.q) inp.value = stkView.q;
+  stkUsOrderSig = stkView.market === 'US' ? usStkSorted().map((x) => x.id).join(',') : '';
+}
+function renderStkList(host) {
+  host.innerHTML = `<div class="etfview stkview">
+      ${stkBarHtml()}
+      ${stkSecHtml()}
+      <div id="stkRows">${stkRowsHtml()}</div>
+      <div class="listfoot">국내 주식은 네이버 금융, 미국 주식은 CNBC 기준이에요.<br>시세는 참고용이며 투자 판단의 책임은 본인에게 있습니다.</div>
+    </div>`;
+  bindStkView(host);
+  stkUsOrderSig = stkView.market === 'US' ? usStkSorted().map((x) => x.id).join(',') : '';
+  if (stkView.market === 'KR' && (krAll.sig !== krSigOf() || !krAll.at || Date.now() - krAll.at > 20000)) loadStocksKr(true);
+}
+/* 실시간 시세가 올 때 행의 가격·등락만 제자리에서 갱신 */
+function stkPaintQuotes() {
+  if (state.tab !== 'stk') return;
+  const host = $('#list'); if (!host) return;
+  host.querySelectorAll('.stkrow').forEach((el) => {
+    const it = itemById(el.dataset.id); if (!it) return;
+    const q = state.quotes[it.id];
+    const ch = changePair(it, q);
+    const px = el.querySelector('.px'), cg = el.querySelector('.chg');
+    if (px) { px.innerHTML = pricePlainHTML(it, q); px.classList.remove('up', 'down', 'flat'); px.classList.add(ch.cls); }
+    if (cg) { cg.className = 'chg ' + ch.cls; cg.innerHTML = `<i>${ch.abs}</i>${ch.pct ? `<em class="pct">${ch.pct}</em>` : ''}`; }
+    if (it.mk === 'US') {
+      const capEl = el.querySelector('[data-stkcap]'), valEl = el.querySelector('[data-stkval]');
+      if (capEl) capEl.textContent = fmtUsdBig(usCap(it));
+      if (valEl) valEl.textContent = fmtUsdBig(usVal(it));
+    }
+  });
+}
+
 /* ── 소스 4. 금·은 현물 폴백 (CNBC 현물 XAU=·XAG= 이전에 먼저 그릴 때만) ──
    금·은 가격·등락률·전일가·차트는 모두 CNBC 현물(XAU=·XAG=)을 쓴다.
    CNBC 현물 시세를 아직 못 받았을 때만 gold-api의 현재가로 빈칸을 채운다(등락은 계산하지 않는다). */
@@ -1745,6 +2209,7 @@ const SRC = {
   coin:    { last:0, min:0,     lock:false, fails:0, next:0 },
   coinall: { last:0, min:15000, lock:false, fails:0, next:0 },
   etf:     { last:0, min:15000, lock:false, fails:0, next:0 },   // v4.8.27 · 국내 ETF 목록(워커 캐시 20초)
+  kr:      { last:0, min:15000, lock:false, fails:0, next:0 },   // v4.8.29 · 국내 주식 목록(워커 캐시 20초)
   metals:  { last:0, min:25000, lock:false, fails:0, next:0 },
   nstk:    { last:0, min:10000, lock:false, fails:0, next:0 },
   nidx:    { last:0, min:20000, lock:false, fails:0, next:0 },
@@ -1798,18 +2263,21 @@ async function tick(force) {
   run('metals', () => loadMetals(), force);
   /* v4.8.27 · 국내 ETF 목록 — ETF 탭·⭐담은 ETF·ETF 상세 시트를 보고 있을 때만 */
   if (state.tab === 'etf' || (sheetOpen && CH.item && CH.item.cat === 'etf') || state.watch.some((id) => id.indexOf('etf_') === 0)) run('etf', () => loadEtfKr(), force);
+  /* v4.8.29 · 국내 주식 목록 — 🏢 주식(국장) 탭·⭐담은 국내주식·국내주식 상세 시트를 보고 있을 때만 */
+  if ((state.tab === 'stk' && stkView.market === 'KR') || (sheetOpen && CH.item && CH.item.id && CH.item.id.indexOf('kr_') === 0) || state.watch.some((id) => id.indexOf('kr_') === 0)) run('kr', () => loadStocksKr(), force);
 
   if (!krDetail) {
     const krCodes = allItems().filter(it => it.src === 'nstk').map(it => it.key);
     /* v4.8.27 · ⭐ 담은 ETF 코드도 네이버 폴링에 함께 넣어 관심종목 시세를 갱신한다 */
     const wEtf = state.watch.filter((id) => id.indexOf('etf_') === 0).map((id) => id.slice(4));
-    const pollKr = krCodes.concat(wEtf.filter((c) => !krCodes.includes(c))).slice(0, 24);
+    const wKr = state.watch.filter((id) => id.indexOf('kr_') === 0).map((id) => id.slice(3));
+    const pollKr = krCodes.concat(wEtf.filter((c) => !krCodes.includes(c)), wKr.filter((c) => !krCodes.includes(c) && !wEtf.includes(c))).slice(0, 24);
     if (pollKr.length) run('nstk', () => loadNaverStocks(pollKr), force);
     const krIdx = allItems().filter(it => it.src === 'nidx').map(it => it.key);
     if (krIdx.length) run('nidx', () => loadNaverIdx(krIdx), force);
     if (force || Date.now() - sparkFetched.at > SRC.spark.min) run('spark', () => loadSparks(), force);
     // 보이는 국내 종목 스파크라인 (천천히 채움)
-    const list = visibleItems();
+    const list = state.tab === 'stk' ? [] : visibleItems();   /* v4.8.29 · 주식 전용 뷰는 스파크라인 없음 */
     list.filter(it => (it.src === 'nstk' || it.src === 'nidx') && it.cat !== 'etf').slice(0, 14).forEach(it => queueKrSpark(it));
   }
   paint();
@@ -1869,7 +2337,7 @@ function allItems() {
   return ITEMS.concat(coinAll.list, Object.values(state.custom));
 }
 function itemById(id) {
-  return ITEMS.find(i => i.id === id) || state.custom[id] || coinAll.reg[id] || etfAll.reg[id] || null;
+  return ITEMS.find(i => i.id === id) || state.custom[id] || coinAll.reg[id] || etfAll.reg[id] || krAll.reg[id] || null;
 }
 function watched() {
   return state.watch.map(id => itemById(id)).filter(Boolean);
@@ -1880,6 +2348,8 @@ function visibleItems() {
   if (state.tab === 'coin' && coinRows().length) return orderedFor('coin', coinRows());
   /* v4.8.27 · 국내 ETF 탭 = 워커 /etf/kr 가 골라 준 순서 그대로 */
   if (state.tab === 'etf') return etfAll.sig === etfSigOf() ? etfAll.items.slice() : [];
+  /* v4.8.29 · 🏢 주식 탭 = 국장(/stocks/kr)·미장(ITEMS 미국주식) 전용 뷰 */
+  if (state.tab === 'stk') return stkView.market === 'KR' ? krAll.items.slice() : usStkSorted();
   const out = [];
   for (const it of allItems()) {
     if (it.cat === state.tab) { out.push(it); continue; }
@@ -1957,7 +2427,7 @@ function resetItemOrder(cat) { saveOrder(cat, null); }
 function selectTab(id) {
   if (!catOf(id)) return;
   state.tab = id;
-  if (id === 'etf' && state.reorder) state.reorder = false;   // v4.8.27 · ETF 탭은 정렬 칩으로 정렬한다
+  if ((id === 'etf' || id === 'stk') && state.reorder) state.reorder = false;   // v4.8.27/29 · ETF·주식 탭은 정렬 칩으로 정렬한다
   setNav(id === 'watch' ? 'watch' : 'market');
   buildTabs();
   renderList();
@@ -1987,6 +2457,13 @@ function renderList() {
   if (state.tab === 'etf') {
     if (state.reorder) state.reorder = false;
     renderEtfList(host);
+    syncOrderUI();
+    return;
+  }
+  /* v4.8.29 · 🏢 주식 탭 전용 뷰 — 1단 국장/미장 · 2단 정렬 · 3단 분류 · 4단 검색 */
+  if (state.tab === 'stk') {
+    if (state.reorder) state.reorder = false;
+    renderStkList(host);
     syncOrderUI();
     return;
   }
@@ -2071,7 +2548,7 @@ function renderList() {
 /* 순서 편집 바 상태 — 편집 중에만 안내·초기화 버튼을 보여준다 */
 function syncOrderUI() {
   const btn = $('#orderToggle'), hint = $('#orderHint'), rst = $('#orderReset');
-  const isEtf = state.tab === 'etf';
+  const isEtf = state.tab === 'etf' || state.tab === 'stk';
   if (btn) {
     btn.hidden = isEtf;                       // v4.8.27 · ETF 탭은 정렬 칩으로 정렬한다
     btn.classList.toggle('on', !!state.reorder && !isEtf);
@@ -2083,6 +2560,7 @@ function syncOrderUI() {
 }
 function toggleReorder() {
   if (state.tab === 'etf') { toast('국내 ETF 탭은 위쪽 정렬 칩으로 순서를 바꿔요'); return; }
+  if (state.tab === 'stk') { toast('주식 탭은 위쪽 정렬 칩으로 순서를 바꿔요'); return; }
   state.reorder = !state.reorder;
   renderList();
   if (state.reorder) toast(AI_TXT('종목 순서와 상단 탭 순서를 여기서 한 번에 바꿔보세요'));
@@ -2188,6 +2666,13 @@ function paint() {
       if (stEl) { const st = marketState(it); stEl.className = 'r-state ' + st.cls; stEl.textContent = st.label; }
     }
     if (q && isNum(q.p)) shownP[id] = q.p;
+  }
+  if (state.tab === 'stk' && state.nav === 'market') {
+    /* v4.8.29 · 주식 전용 뷰 — 미장은 정렬 순서가 바뀌면 다시 그리고(시총 도착 전), 아니면 가격만 제자리 갱신 */
+    if (stkView.market === 'US') {
+      const sig = usStkSorted().map((x) => x.id).join(',');
+      if (sig !== stkUsOrderSig) stkPaintView(); else stkPaintQuotes();
+    } else stkPaintQuotes();
   }
   if (state.nav === 'home') {
     paintHome();
@@ -2323,6 +2808,15 @@ function closeSheet() {
 const JONGTO_US = {
   MU:'MU.O', ASML:'ASML.O', NVDA:'NVDA.O', AAPL:'AAPL.O', MSFT:'MSFT.O', AMZN:'AMZN.O',
   GOOGL:'GOOGL.O', META:'META.O', TSLA:'TSLA.O', TSM:'TSM', AVGO:'AVGO.O', AMD:'AMD.O',
+
+  /* v4.8.29 · 추가 미국주식 55종 — 네이버 월드스톡 페이지에서 코드 확인된 종목만 */
+  CRM:'CRM', ADBE:'ADBE.O', IBM:'IBM', NOW:'NOW', PLTR:'PLTR.O', ARM:'ARM.O', INTC:'INTC.O', QCOM:'QCOM.O',
+  TXN:'TXN.O', AMAT:'AMAT.O', LRCX:'LRCX.O', KLAC:'KLAC.O', ADI:'ADI.O', MRVL:'MRVL.O', NXPI:'NXPI.O',
+  MPWR:'MPWR.O', JPM:'JPM', BAC:'BAC', WFC:'WFC', C:'C', GS:'GS', MS:'MS', V:'V', MA:'MA', AXP:'AXP',
+  PYPL:'PYPL.O', LLY:'LLY', JNJ:'JNJ', UNH:'UNH', PFE:'PFE', MRK:'MRK', TMO:'TMO', AMGN:'AMGN.O',
+  GILD:'GILD.O', COST:'COST.O', WMT:'WMT.O', HD:'HD', MCD:'MCD', NKE:'NKE', SBUX:'SBUX.O', PG:'PG', KO:'KO',
+  PEP:'PEP.O', DIS:'DIS', NFLX:'NFLX.O', XOM:'XOM', CVX:'CVX', COP:'COP', CAT:'CAT', BA:'BA', GE:'GE',
+  HON:'HON.O', RTX:'RTX', LMT:'LMT', UPS:'UPS',
 };
 function jongtoUrl(it) {
   if (!it) return '';
@@ -2664,6 +3158,7 @@ function toggleWatch(id) {
   else state.watch.unshift(id);
   LS.set(KEY.watch, state.watch);
   if (etfAll.reg[id]) etfPersistWatch();   // v4.8.27 · ⭐ 담은 ETF 정의 저장
+  if (krAll.reg[id]) krPersistWatch();     // v4.8.29 · ⭐ 담은 국내 주식 정의 저장
   const star = $('#starBtn');
   if (star) {
     star.classList.toggle('on', state.watch.includes(id));
@@ -3118,7 +3613,10 @@ async function naverCandles(it, range, sig) {
   if (t.kind === 'min') {
     const back = { '1m':1, '3m':1, '5m':2, '15m':3, '30m':5 }[range] ?? 7;
     const from = ymd(addDays(today, -back));
-    const txt = await jinaFetch(`https://api.stock.naver.com/chart/domestic/${kind}/${it.key}/minute?startDateTime=${from}0900&endDateTime=${ymd(today)}1530`, 4000, true);
+    /* v4.8.29 · 국내 주식·ETF(nstk)는 넥스트레이드(NXT) 프리·애프터 분봉까지 — 08:00~20:05 KST
+       (지수 nidx 는 기존 정규장 09:00~15:35 그대로) */
+    const wS = kind === 'index' ? '0900' : '0800', wE = kind === 'index' ? '1535' : '2005';
+    const txt = await jinaFetch(`https://api.stock.naver.com/chart/domestic/${kind}/${it.key}/minute?startDateTime=${from}${wS}&endDateTime=${ymd(today)}${wE}`, 4000, true);
     const bars = parseNaverMinute(parseJsonText(txt, '[{'));
     if (bars.length < 2) throw new Error('네이버 분봉 없음');
     const candles = range === '1m' ? bars : aggTo(bars, t.unit, it, 'kst');
@@ -3348,7 +3846,8 @@ async function naverLineChart(it, range) {
   const today = new Date();
   if (t.kind === 'min') {
     const from = ymd(addDays(today, -2));
-    const txt = await jinaFetch(`https://api.stock.naver.com/chart/domestic/${kind}/${it.key}/minute?startDateTime=${from}0900&endDateTime=${ymd(today)}1530`, 4000, true);
+    const wS = kind === 'index' ? '0900' : '0800', wE = kind === 'index' ? '1535' : '2005';   /* v4.8.29 · nstk는 NXT 포함 */
+    const txt = await jinaFetch(`https://api.stock.naver.com/chart/domestic/${kind}/${it.key}/minute?startDateTime=${from}${wS}&endDateTime=${ymd(today)}${wE}`, 4000, true);
     const arr = parseJsonText(txt, '[{');
     if (!Array.isArray(arr) || !arr.length) throw new Error('분봉 없음');
     let pts = arr.map(d => {
@@ -5574,9 +6073,62 @@ function openModal(text) {
 function closeModal() { $('#modal').hidden = true; $('#modalBack').hidden = true; }
 
 /* ── 설정 ─────────────────────────────────────────────── */
+/* ── v4.8.29 · 글씨 크기 설정 (ml.fontScale) ──────────────────
+   작게 0.92 · 보통 1 · 크게 1.08 · 아주 크게 1.16
+   모든 CSS 규칙의 font-size(px) 선언을 '원래 값 × 배율' 로 다시 쓴다.
+   상단 헤더(#hdr)·하단 6칸 탭바(.tabbar)·카테고리 탭(.tabs)은 제외해
+   390px 화면에서 줄바꿈·넘침이 생기지 않게 한다. */
+const FONT_SCALE_KEY = 'ml.fontScale';
+const FONT_SCALES = { sm: 0.92, md: 1, lg: 1.08, xl: 1.16 };
+const FONT_SCALE_LABEL = { sm: '작게', md: '보통', lg: '크게', xl: '아주 크게' };
+const fontScale = { cur: 'md', ready: false };
+function fsReadCur() {
+  let v = '';
+  try { v = String(localStorage.getItem(FONT_SCALE_KEY) || '').toLowerCase(); } catch (_) {}
+  return FONT_SCALES[v] ? v : 'md';
+}
+function fsSkipSelector(sel) {
+  return /\.tabbar|\.hdr\b|\.hdr-|\.brand\b|\.brand-|\.statusbar|\.tabs\b|\.tab\b|\.clock\b/.test(String(sel || ''));
+}
+function fsScaleRules(rules, scale) {
+  for (let i = 0; i < rules.length; i++) {
+    const rule = rules[i];
+    if (rule.cssRules) { try { fsScaleRules(rule.cssRules, scale); } catch (_) {} }
+    const st = rule.style;
+    if (!st) continue;
+    if (rule.selectorText && fsSkipSelector(rule.selectorText)) continue;
+    let base = rule.__fsBase;
+    if (base === undefined) {
+      const fs = st.fontSize;
+      if (fs && /px$/i.test(fs)) {
+        const n = parseFloat(fs);
+        if (Number.isFinite(n)) { base = n; rule.__fsBase = n; }
+      }
+    }
+    if (base !== undefined) st.fontSize = (Math.round(base * scale * 100) / 100) + 'px';
+  }
+}
+function applyFontScale(v) {
+  const key = FONT_SCALES[v] ? v : 'md';
+  fontScale.cur = key;
+  const scale = FONT_SCALES[key];
+  document.documentElement.dataset.fs = key;
+  try { localStorage.setItem(FONT_SCALE_KEY, key); } catch (_) {}
+  let sheets = [];
+  try { sheets = Array.from(document.styleSheets); } catch (_) {}
+  for (const sheet of sheets) {
+    let rules = null;
+    try { rules = sheet.cssRules; } catch (_) { continue; }
+    if (!rules) continue;
+    try { fsScaleRules(rules, scale); fontScale.ready = true; } catch (_) {}
+  }
+  $$('[data-seg="fontScale"] button').forEach((b) => b.classList.toggle('on', b.dataset.val === key));
+  return key;
+}
 function applySettings() {
   document.documentElement.dataset.theme = state.settings.theme;
   document.documentElement.dataset.colors = state.settings.colors;
+  applyFontScale(fsReadCur());   /* v4.8.29 · 글씨 크기 복원(ml.fontScale) */
   $('#metaTheme')?.setAttribute('content', state.settings.theme === 'light' ? '#f4f6fa' : '#0D111A');
   $$('[data-seg="colors"] button').forEach(b => b.classList.toggle('on', b.dataset.val === state.settings.colors));
   $$('[data-seg="theme"] button').forEach(b => b.classList.toggle('on', b.dataset.val === state.settings.theme));
@@ -5594,6 +6146,11 @@ function bindSettings() {
     seg.onclick = (e) => {
       const b = e.target.closest('button[data-val]');
       if (!b) return;
+      if (seg.dataset.seg === 'fontScale') {   /* v4.8.29 · 글씨 크기 — ml.fontScale 에 저장 */
+        const k = applyFontScale(b.dataset.val);
+        toast(`${AI_TXT('글씨 크기')}: ${AI_TXT(FONT_SCALE_LABEL[k])}`);
+        return;
+      }
       state.settings[seg.dataset.seg] = b.dataset.val;
       applySettings();
     };
@@ -5698,7 +6255,7 @@ function renderSentiment() {
    data/official.json 의 공식 확인 일정(한국거래소·한국은행·연준·BLS)을 병합해 커밋한 파일.
    · 화면은 이 파일 하나만 읽는다(외부 API 직접 호출 없음 → 차단·지연 없음, 오프라인은 서비스워커 캐시)
    · 공식 일정은 제목·설명이 4개 언어로 들어 있고, 지표 이름은 i18n-data.js 의 calTitles 표를 쓴다. */
-const CAL = { data:null, at:0, busy:false, err:'', filter:'all', offMore:12, base:null, invHit:0, invAdded:0 };
+const CAL = { data:null, at:0, busy:false, err:'', filter:'all', offMore:12, base:null, invHit:0, invAdded:0, cal:null };
 const CAL_RANGE = 14;          // 오늘부터 14일치를 날짜별로, 그 뒤 공식 일정은 아래 '주요 공식 일정'으로
 const CAL_FLAG = { USD:'🇺🇸', EUR:'🇪🇺', GBP:'🇬🇧', JPY:'🇯🇵', CNY:'🇨🇳', KRW:'🇰🇷', KR:'🇰🇷',
   CAD:'🇨🇦', AUD:'🇦🇺', NZD:'🇳🇿', CHF:'🇨🇭', ALL:'🌐' };
@@ -5710,23 +6267,31 @@ const CAL_L = {
     date:(m, d, w) => `${m}월 ${d}일 (${w})`, prev:'이전', fc:'예상', act:'실제', released:'발표',
     cnt:(n, h) => `일정 ${n}개 · 중요 ${h}개`, upd:(s) => `업데이트 ${s}`,
     none:'이 조건에 맞는 일정이 없어요', official:'📌 다음 주요 공식 일정', more:(n) => `공식 일정 ${n}개 더 보기`,
-    loading:'일정을 불러오는 중…', fail:'일정을 불러오지 못했어요 · 잠시 후 다시 시도해 주세요', retry:'다시 시도' },
+    loading:'일정을 불러오는 중…', fail:'일정을 불러오지 못했어요 · 잠시 후 다시 시도해 주세요', retry:'다시 시도',
+    prevM:'이전 달', nextM:'다음 달', month:(y, m) => `${y}년 ${m}월`, todayBtn:'오늘', dayNone:'예정된 주요 일정이 없어요',
+    viewUp:'전체 다가오는 일정 보기', upcoming:'다가오는 일정', holiday:'휴장', exdiv:'배당락' },
   en: { wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], today:'Today', tomorrow:'Tomorrow', allDay:'All day',
     date:(m, d, w) => `${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m - 1]} ${d} (${w})`,
     prev:'Previous', fc:'Forecast', act:'Actual', released:'Released',
     cnt:(n, h) => `${n} events · ${h} high impact`, upd:(s) => `Updated ${s}`,
     none:'No events match this filter', official:'📌 Next official events', more:(n) => `Show ${n} more official events`,
-    loading:'Loading the calendar…', fail:'Could not load the calendar. Please try again.', retry:'Retry' },
+    loading:'Loading the calendar…', fail:'Could not load the calendar. Please try again.', retry:'Retry',
+    prevM:'Previous month', nextM:'Next month', month:(y, m) => `${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m - 1]} ${y}`,
+    todayBtn:'Today', dayNone:'No major events scheduled', viewUp:'View all upcoming events', upcoming:'Upcoming events', holiday:'Closed', exdiv:'Ex-div' },
   zh: { wd:['周日','周一','周二','周三','周四','周五','周六'], today:'今天', tomorrow:'明天', allDay:'全天',
     date:(m, d, w) => `${m}月${d}日 (${w})`, prev:'前值', fc:'预期', act:'实际', released:'已公布',
     cnt:(n, h) => `日程 ${n}个 · 重要 ${h}个`, upd:(s) => `更新 ${s}`,
     none:'没有符合条件的日程', official:'📌 后续官方日程', more:(n) => `再显示${n}个官方日程`,
-    loading:'正在加载日程…', fail:'无法加载日程，请稍后重试。', retry:'重试' },
+    loading:'正在加载日程…', fail:'无法加载日程，请稍后重试。', retry:'重试',
+    prevM:'上个月', nextM:'下个月', month:(y, m) => `${y}年${m}月`, todayBtn:'今天', dayNone:'当天没有重要日程',
+    viewUp:'查看全部即将到来的日程', upcoming:'即将到来的日程', holiday:'休市', exdiv:'除息' },
   ja: { wd:['日','月','火','水','木','金','土'], today:'今日', tomorrow:'明日', allDay:'終日',
     date:(m, d, w) => `${m}月${d}日 (${w})`, prev:'前回', fc:'予想', act:'実績', released:'発表済み',
     cnt:(n, h) => `予定 ${n}件 · 重要 ${h}件`, upd:(s) => `更新 ${s}`,
     none:'条件に合う予定がありません', official:'📌 今後の公式予定', more:(n) => `公式予定をあと${n}件表示`,
-    loading:'予定を読み込み中…', fail:'予定を読み込めませんでした。しばらくして再度お試しください。', retry:'再試行' },
+    loading:'予定を読み込み中…', fail:'予定を読み込めませんでした。しばらくして再度お試しください。', retry:'再試行',
+    prevM:'前の月', nextM:'次の月', month:(y, m) => `${y}年${m}月`, todayBtn:'今日', dayNone:'予定されている主な日程はありません',
+    viewUp:'今後の日程をすべて見る', upcoming:'今後の日程', holiday:'休場', exdiv:'配当落ち' },
 };
 function calLang() { return (window.ML && ML.lang()) || 'ko'; }
 function calT() { return CAL_L[calLang()] || CAL_L.ko; }
@@ -5790,7 +6355,7 @@ function calHm(ev) { return ev.allDay ? '' : (ev.time || ''); }
 
 async function loadCalendar(force) {
   if (CAL.busy) return;
-  if (!force && CAL.data && Date.now() - CAL.at < 120000) { renderCalView(); renderCalendar(); return; }
+  if (!force && CAL.data && Date.now() - CAL.at < 120000) { renderCalView(); return; }
   CAL.busy = true; CAL.err = '';
   if (!CAL.data) renderCalView();
   try {
@@ -5816,8 +6381,7 @@ async function loadCalendar(force) {
   }
   CAL.busy = false;
   renderCalView();
-  renderCalendar();
-  if (state.nav === 'home') renderHome();
+  if (state.nav === 'home') { renderHome(); renderCalendar(); }
 }
 
 /* ═════════ v4.7.0 · 인베스팅닷컴 실시간 경제 캘린더 ═════════
@@ -5898,7 +6462,6 @@ async function loadInvCal(force) {
   }
   INV.busy = false;
   if (state.nav === 'calendar') renderCalView();
-  if (state.nav === 'extra') renderCalendar();
   if (state.nav === 'home') { renderHome(); renderCalendar(); }
 }
 
@@ -5940,6 +6503,100 @@ function calEvHtml(ev, now, idx) {
   </div>`;
 }
 
+function calPad2(n) { return (n < 10 ? '0' : '') + n; }
+function calYmdOf(y, m, d) { return y + '-' + calPad2(m) + '-' + calPad2(d); }
+/* v4.8.29 · 달력 상태 — 보고 있는 달(y·m) · 고른 날짜(sel) · mode('day'|'upcoming') */
+function calEnsure() {
+  if (CAL.cal) return CAL.cal;
+  const t = new Date();
+  CAL.cal = { y: t.getFullYear(), m: t.getMonth() + 1, sel: calYmdOf(t.getFullYear(), t.getMonth() + 1, t.getDate()), mode: 'day' };
+  return CAL.cal;
+}
+function calDayEvents(ymdStr) {
+  if (!CAL.data) return [];
+  return CAL.data.filter((e) => e.date === ymdStr && calPass(e, CAL.filter)).sort((a, b) => a.ts - b.ts || (a.official ? -1 : 1));
+}
+/* 공식 일정 제목에서 휴장·배당락 배지 뽑기 */
+function calDayBadge(evs) {
+  const L = calT();
+  for (const e of evs) {
+    if (!e.official) continue;
+    const t = e.title;
+    const s = (t && typeof t === 'object') ? ((t.ko || '') + ' ' + (t.en || '')) : String(t || '');
+    if (/휴장|폐장|holiday|closed|Market close/i.test(s)) return L.holiday;
+    if (/배당락|Ex-dividend/i.test(s)) return L.exdiv;
+  }
+  return '';
+}
+function calGridHtml() {
+  const L = calT();
+  const cal = calEnsure();
+  const nowD = new Date();
+  const todayStr = calYmdOf(nowD.getFullYear(), nowD.getMonth() + 1, nowD.getDate());
+  const y = cal.y, m = cal.m;
+  const firstDow = new Date(y, m - 1, 1).getDay();
+  const dim = new Date(y, m, 0).getDate();
+  const total = Math.ceil((firstDow + dim) / 7) * 7;
+  const byDay = new Map();
+  if (CAL.data) {
+    for (const e of CAL.data) {
+      if (!e.date || !calPass(e, CAL.filter)) continue;
+      if (!byDay.has(e.date)) byDay.set(e.date, []);
+      byDay.get(e.date).push(e);
+    }
+  }
+  let cells = '';
+  for (let i = 0; i < total; i++) {
+    const dnum = i - firstDow + 1;
+    const dt = new Date(y, m - 1, dnum);
+    const yy = dt.getFullYear(), mm = dt.getMonth() + 1, dd = dt.getDate();
+    const key = calYmdOf(yy, mm, dd);
+    const evs = byDay.get(key) || [];
+    const inM = dnum >= 1 && dnum <= dim;
+    /* 종류별 점 — 중요(금색) · 보통(파랑) · 낮음(회색) 이 있는 날에만 각각 하나씩 */
+    const hasHi = evs.some((e) => e.impact === 'High');
+    const hasMd = evs.some((e) => e.impact === 'Medium');
+    const hasLo = evs.some((e) => !e.impact || e.impact === 'Low');
+    const dots = (hasHi ? '<i class="dg hi"></i>' : '') + (hasMd ? '<i class="dg md"></i>' : '') + (hasLo ? '<i class="dg lo"></i>' : '');
+    const bg = calDayBadge(evs);
+    const selOn = cal.mode === 'day' && cal.sel === key;
+    const cls = ['calg-cell', inM ? '' : 'out', key === todayStr ? 'today' : '', selOn ? 'sel' : ''].filter(Boolean).join(' ');
+    cells += `<button type="button" class="${cls}" data-calday="${key}" aria-pressed="${selOn ? 'true' : 'false'}" aria-label="${escAttr(key)}${evs.length ? ` · ${evs.length}` : ''}">` +
+      `<b class="calg-d">${dd}</b>${bg ? `<em class="calg-b">${escHtml(bg)}</em>` : ''}<span class="calg-dots">${dots}</span></button>`;
+  }
+  const wd = L.wd.map((w, i) => `<span class="calg-wd${i === 0 ? ' sun' : i === 6 ? ' sat' : ''}">${w}</span>`).join('');
+  return `<section class="calg" id="calGrid" aria-label="${escAttr(L.month(y, m))}">
+    <div class="calg-nav">
+      <button type="button" class="calg-ar" id="calPrevM" aria-label="${escAttr(L.prevM)}">◀</button>
+      <b class="calg-title" id="calTitle">${escHtml(L.month(y, m))}</b>
+      <button type="button" class="calg-ar" id="calNextM" aria-label="${escAttr(L.nextM)}">▶</button>
+      <button type="button" class="calg-today" id="calToday">${escHtml(L.todayBtn)}</button>
+    </div>
+    <div class="calg-wds">${wd}</div>
+    <div class="calg-grid">${cells}</div>
+  </section>`;
+}
+function calMonthShift(delta) {
+  const cal = calEnsure();
+  let y = cal.y, m = cal.m + delta;
+  if (m < 1) { m = 12; y -= 1; } else if (m > 12) { m = 1; y += 1; }
+  cal.y = y; cal.m = m;
+  const ym = y + '-' + calPad2(m);
+  if (cal.sel && String(cal.sel).slice(0, 7) !== ym) { cal.sel = null; cal.mode = 'upcoming'; }
+  renderCalView();
+}
+function calPickDay(ymdStr) {
+  const mt = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ymdStr || ''));
+  if (!mt) return;
+  const cal = calEnsure();
+  cal.y = +mt[1]; cal.m = +mt[2]; cal.sel = ymdStr; cal.mode = 'day';
+  renderCalView();
+}
+function calGoToday() {
+  const t = new Date();
+  CAL.cal = { y: t.getFullYear(), m: t.getMonth() + 1, sel: calYmdOf(t.getFullYear(), t.getMonth() + 1, t.getDate()), mode: 'day' };
+  renderCalView();
+}
 function renderCalView() {
   const host = $('#calBody');
   if (!host) return;
@@ -5947,6 +6604,7 @@ function renderCalView() {
   const now = Date.now();
   const day0 = calStartOfDay(now);
   const to = day0 + CAL_RANGE * 864e5;
+  const cal = calEnsure();
 
   if (!CAL.data) {
     host.innerHTML = `<div class="calv-msg">${CAL.err ? AI_TXT(L.fail) + `<button class="ghost" id="calRetry" type="button">${AI_TXT(L.retry)}</button>` : AI_TXT(L.loading)}</div>`;
@@ -5958,7 +6616,6 @@ function renderCalView() {
 
   const inRange = CAL.data.filter((e) => calInRange(e, day0, to));
   const shown = inRange.filter((e) => calPass(e, CAL.filter));
-  const nHigh = inRange.filter((e) => e.impact === 'High').length;
 
   /* 상단 필터 칩의 개수 배지 */
   $$('#calChips [data-calf]').forEach((b) => {
@@ -5972,43 +6629,61 @@ function renderCalView() {
   });
 
   const sum = $('#calSum');
-  if (sum) sum.textContent = `${L.cnt(shown.length, shown.filter((e) => e.impact === 'High').length)}` +
-    (INV.data ? ` · ${AI_TXT('인베스팅 실시간')}` : '') +
-    (INV.data && INV.updated ? ` ${calStamp(INV.updated)}` : (CAL.meta && CAL.meta.updatedAt ? ` · ${L.upd(calStamp(CAL.meta.updatedAt))}` : ''));
-
-  let html = '';
   const evs = [];
   const evHtml = (e) => { evs.push(e); return calEvHtml(e, now, evs.length - 1); };
-  if (!shown.length) {
-    html += `<div class="calv-msg">${L.none}</div>`;
-  } else {
-    const byDay = new Map();
-    for (const e of shown) {
-      if (!byDay.has(e.date)) byDay.set(e.date, []);
-      byDay.get(e.date).push(e);
-    }
-    const days = [...byDay.keys()].sort();
-    for (const d of days) {
-      const arr = byDay.get(d);
-      const dt = new Date(d + 'T00:00:00+09:00');
-      const d0 = calStartOfDay(dt.getTime());
-      const rel = d0 === day0 ? L.today : d0 === day0 + 864e5 ? L.tomorrow : '';
-      html += `<div class="calv-day${rel ? ' now' : ''}">
-        <span>${L.date(dt.getMonth() + 1, dt.getDate(), L.wd[dt.getDay()])}</span>
-        ${rel ? `<em>${rel}</em>` : ''}
-        <b>${arr.length}</b>
-      </div>`;
+  let html = calGridHtml();
+
+  if (cal.mode === 'day' && cal.sel) {
+    /* 선택한 날짜의 상세 일정 — 달력 날짜를 누르면 바로 여기만 바뀐다 */
+    const arr = calDayEvents(cal.sel);
+    const dt = new Date(cal.sel + 'T00:00:00+09:00');
+    const dtitle = L.date(dt.getMonth() + 1, dt.getDate(), L.wd[dt.getDay()]);
+    if (sum) sum.textContent = `${dtitle} · ${L.cnt(arr.length, arr.filter((e) => e.impact === 'High').length)}` +
+      (INV.data ? ` · ${AI_TXT('인베스팅 실시간')}` : '');
+    html += `<div class="calv-dayhead"><span>${dtitle}</span>${
+      arr.length ? `<button class="ghost tiny" id="calShowUpcoming" type="button">${escHtml(L.viewUp)}</button>` : ''}</div>`;
+    if (!arr.length) {
+      html += `<div class="calv-empty"><div class="calv-msg">${escHtml(L.dayNone)}</div>` +
+        `<button class="ghost wide" id="calShowUpcoming" type="button">${escHtml(L.viewUp)}</button></div>`;
+    } else {
       html += arr.map(evHtml).join('');
     }
-  }
-
-  /* 14일 뒤 공식 일정 — 연말·연초 휴장, 금통위, FOMC 처럼 미리 알아야 하는 것들 */
-  const later = CAL.data.filter((e) => e.official && e.ts >= to && calPass(e, CAL.filter)).sort((a, b) => a.ts - b.ts);
-  if (later.length) {
-    html += `<div class="calv-day rest"><span>${L.official}</span><b>${later.length}</b></div>`;
-    html += later.slice(0, CAL.offMore).map(evHtml).join('');
-    if (later.length > CAL.offMore) {
-      html += `<button class="ghost wide" id="calOffMore" type="button">${L.more(Math.min(12, later.length - CAL.offMore))}</button>`;
+  } else {
+    /* 다가오는 일정 전체 — 예전 14일 목록 + 이후 주요 공식 일정 */
+    if (sum) sum.textContent = `${L.cnt(shown.length, shown.filter((e) => e.impact === 'High').length)}` +
+      (INV.data ? ` · ${AI_TXT('인베스팅 실시간')}` : '') +
+      (INV.data && INV.updated ? ` ${calStamp(INV.updated)}` : (CAL.meta && CAL.meta.updatedAt ? ` · ${L.upd(calStamp(CAL.meta.updatedAt))}` : ''));
+    html += `<div class="calv-dayhead"><span>${escHtml(L.upcoming)}</span><button class="ghost tiny" id="calShowDay" type="button">${escHtml(L.todayBtn)}</button></div>`;
+    if (!shown.length) {
+      html += `<div class="calv-msg">${L.none}</div>`;
+    } else {
+      const byDay = new Map();
+      for (const e of shown) {
+        if (!byDay.has(e.date)) byDay.set(e.date, []);
+        byDay.get(e.date).push(e);
+      }
+      const days = [...byDay.keys()].sort();
+      for (const d of days) {
+        const arr = byDay.get(d);
+        const dt = new Date(d + 'T00:00:00+09:00');
+        const d0 = calStartOfDay(dt.getTime());
+        const rel = d0 === day0 ? L.today : d0 === day0 + 864e5 ? L.tomorrow : '';
+        html += `<div class="calv-day${rel ? ' now' : ''}">
+          <span>${L.date(dt.getMonth() + 1, dt.getDate(), L.wd[dt.getDay()])}</span>
+          ${rel ? `<em>${rel}</em>` : ''}
+          <b>${arr.length}</b>
+        </div>`;
+        html += arr.map(evHtml).join('');
+      }
+    }
+    /* 14일 뒤 공식 일정 — 연말·연초 휴장, 금통위, FOMC 처럼 미리 알아야 하는 것들 */
+    const later = CAL.data.filter((e) => e.official && e.ts >= to && calPass(e, CAL.filter)).sort((a, b) => a.ts - b.ts);
+    if (later.length) {
+      html += `<div class="calv-day rest"><span>${L.official}</span><b>${later.length}</b></div>`;
+      html += later.slice(0, CAL.offMore).map(evHtml).join('');
+      if (later.length > CAL.offMore) {
+        html += `<button class="ghost wide" id="calOffMore" type="button">${L.more(Math.min(12, later.length - CAL.offMore))}</button>`;
+      }
     }
   }
   host.innerHTML = html;
@@ -6021,6 +6696,7 @@ function renderCalView() {
   if (foot) foot.textContent = AI_TXT('발표 시각은 한국시간(KST)이에요. 일정·수치는 자동 수집이라 바뀔 수 있어요.') +
     (CAL.meta && CAL.meta.updatedAt ? ` · ${L.upd(calStamp(CAL.meta.updatedAt))}` : '');
 }
+
 function calStamp(iso) {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return String(iso).slice(0, 16).replace('T', ' ');
@@ -6338,9 +7014,9 @@ function renderTools() {
   if (wc) wc.textContent = state.watch.length;
 }
 
-/* 🎡 개미 놀이터 (v4.8.28 · 기타 탭) — 위젯 슬롯(대나무숲·뇌동 브레이크·사주 투자운) · 경제 일정 · 공유 */
+/* 🎡 개미 놀이터 (v4.8.29 · 기타 탭 → 개미놀이터) — 위젯 슬롯(대나무숲·뇌동 브레이크·사주 투자운) · 공유
+   (v4.8.29 · 중복이던 '주요 경제 일정' 카드는 캘린더 탭이 대신하므로 제거) */
 function renderExtra() {
-  renderCalendar();
   updateInstallUI();
 }
 
@@ -9376,8 +10052,6 @@ function bind() {
   bindDocs();
   bindCapture();
   bindNewsArticle();
-  const calOpen = $('#calOpen');
-  if (calOpen) calOpen.onclick = () => setNav('calendar');
   const calRefresh = $('#calRefresh');
   if (calRefresh) calRefresh.onclick = () => { CAL.at = 0; loadCalendar(true).then(() => toast(AI_TXT(CAL.err ? '일정을 불러오지 못했어요' : '일정을 새로 불러왔어요'))); };
   const calChips = $('#calChips');
@@ -9387,7 +10061,7 @@ function bind() {
     CAL.filter = b.dataset.calf;
     renderCalView();
   };
-  /* v4.8.0 · 캘린더 지표 행 → 요약 모달 */
+  /* v4.8.0 · 캘린더 지표 행 → 요약 모달 / v4.8.29 · 달력 날짜 클릭 → 그날 일정 */
   const calBody = $('#calBody');
   if (calBody) {
     const pick = (e) => {
@@ -9396,7 +10070,17 @@ function bind() {
       openCalModal(row.__ev);
       return true;
     };
-    calBody.addEventListener('click', pick);
+    calBody.addEventListener('click', (e) => {
+      if (pick(e)) return;
+      const t = e.target && e.target.closest ? e.target : null;
+      if (!t) return;
+      const day = t.closest('[data-calday]');
+      if (day) { calPickDay(day.dataset.calday); return; }
+      if (t.closest('#calPrevM')) { calMonthShift(-1); return; }
+      if (t.closest('#calNextM')) { calMonthShift(1); return; }
+      if (t.closest('#calToday') || t.closest('#calShowDay')) { calGoToday(); return; }
+      if (t.closest('#calShowUpcoming')) { const c = calEnsure(); c.sel = null; c.mode = 'upcoming'; renderCalView(); return; }
+    });
     calBody.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { if (pick(e)) e.preventDefault(); } });
   }
   const calModalBtn = (sel, fn) => { const el = $(sel); if (el) el.onclick = fn; };
@@ -13132,6 +13816,7 @@ function init() {
   trackVisit();
   applySettings();
   etfRestoreWatch();   /* v4.8.27 · ⭐ 담은 ETF 정의 복원(목록 로드 전에도 관심종목·상세가 찾게) */
+  krRestoreWatch();    /* v4.8.29 · ⭐ 담은 국내 주식 정의 복원 */
   bindMarketSwipe();
   bindOrderUI();
   loadCache();

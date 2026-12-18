@@ -1968,6 +1968,221 @@ function etfKrShape(list, sort, tab, q, limit) {
   return { counts, matched: sorted.length, items: sorted.slice(0, limit) };
 }
 
+/* ── /stocks/kr · 국내 주식 시총·거래대금·상승·하락 (v4.8.29) ──────────
+   네이버 금융 목록 5개를 한 번에 받아 코드 기준으로 합친다(20초 KV·메모리 캐시).
+   · m.stock.naver.com/api/stocks/marketValue/{KOSPI,KOSDAQ}?page=1&pageSize=100  (시총 상위)
+     closePrice·compareToPreviousClosePrice·fluctuationsRatio
+     accumulatedTradingValue = 백만원 → 값(원) = ×1e6, marketValue = 억원 → 시총(원) = ×1e8
+   · stock.naver.com/api/domestic/market/stock/ranking?listingType=…&size=100  (상승·하락·거래대금)
+     krx.tradingValue·krx.marketCap(원), krx.currentPrice·changePrice·changeRate·tradingVolume
+   · ETF·ETN(stockEndType !== 'stock')은 뺀다. 섹터는 STK_KR_SECTORS(코드→키)로 분류한다. */
+const STK_KR_TTL_MS = 20000;
+const STK_KR_KV_KEY = 'stocks_kr_v1';
+const STK_KR_LIMIT_DEF = 60;
+const STK_KR_LIMIT_MAX = 200;
+const STK_KR_SORTS = ['cap', 'value', 'up', 'down'];
+const STK_KR_TABS = ['all', 'kospi', 'kosdaq', 'semi', 'battery', 'bio', 'finance', 'internet', 'industry'];
+const STK_KR_SECTORS = {
+  /* semi */
+  '005930':'semi', '000660':'semi', '005935':'semi', '402340':'semi', '009150':'semi', '042700':'semi',
+  '011070':'semi', '036930':'semi', '007660':'semi', '222800':'semi', '353200':'semi', '058470':'semi',
+  '039030':'semi', '240810':'semi', '403870':'semi', '031980':'semi', '319660':'semi', '095340':'semi',
+  '131290':'semi', '064760':'semi', '095610':'semi', '357780':'semi', '080220':'semi', '005290':'semi',
+  '084370':'semi', '098460':'semi', '440110':'semi', '067310':'semi', '036540':'semi', '232140':'semi',
+  '131970':'semi', '089030':'semi', '140860':'semi', '420770':'semi', '356860':'semi', '056190':'semi',
+  '089970':'semi', '295310':'semi', '183300':'semi', '166090':'semi', '092870':'semi', '170920':'semi',
+  '281740':'semi', '121600':'semi', '033240':'semi', '149950':'semi',
+  /* battery */
+  '373220':'battery', '006400':'battery', '003670':'battery', '247540':'battery', '086520':'battery',
+  '005380':'battery', '000270':'battery', '012330':'battery', '005387':'battery', '161390':'battery',
+  '078600':'battery', '437730':'battery', '204270':'battery', '212560':'battery', '082920':'battery',
+  /* bio */
+  '207940':'bio', '068270':'bio', '196170':'bio', '0126Z0':'bio', '326030':'bio', '128940':'bio', '000100':'bio',
+  '000250':'bio', '310210':'bio', '028300':'bio', '298380':'bio', '226950':'bio', '141080':'bio', '145020':'bio',
+  '214450':'bio', '087010':'bio', '140410':'bio', '347850':'bio', '068760':'bio', '237690':'bio', '214150':'bio',
+  '214370':'bio', '328130':'bio', '950260':'bio', '039200':'bio', '086450':'bio', '096530':'bio', '195940':'bio',
+  '290650':'bio', '0009K0':'bio', '491000':'bio', '476830':'bio', '456160':'bio', '115180':'bio', '468530':'bio',
+  '950160':'bio', '458870':'bio', '174900':'bio', '397030':'bio', '424870':'bio', '287840':'bio', '493280':'bio',
+  '314130':'bio', '065660':'bio', '007570':'bio', '293780':'bio', '321550':'bio', '059210':'bio', '338220':'bio',
+  '246710':'bio', '389030':'bio', '475960':'bio', '394800':'bio', '007390':'bio',
+  /* finance */
+  '032830':'finance', '105560':'finance', '028260':'finance', '034730':'finance', '055550':'finance',
+  '086790':'finance', '000810':'finance', '316140':'finance', '138040':'finance', '003550':'finance',
+  '024110':'finance', '006800':'finance', '005830':'finance', '005940':'finance', '071050':'finance',
+  '016360':'finance', '039490':'finance', '078930':'finance', '180640':'finance', '267250':'finance',
+  '006260':'finance', '323410':'finance', '085620':'finance', '00680K':'finance', '100790':'finance',
+  '036530':'finance', '003300':'finance', '001940':'finance', '060980':'finance', '003380':'finance',
+  '289080':'finance', '027360':'finance', '293580':'finance',
+  /* internet */
+  '035420':'internet', '035720':'internet', '018260':'internet', '259960':'internet', '352820':'internet',
+  '263750':'internet', '035900':'internet', '041510':'internet', '293490':'internet', '053800':'internet',
+  '064400':'internet', '307950':'internet', '017670':'internet', '030200':'internet', '032640':'internet',
+  '035760':'internet', '020120':'internet', '310200':'internet', '058400':'internet', '294570':'internet',
+  '304100':'internet', '402030':'internet', '486990':'internet', '356680':'internet', '263860':'internet',
+  '170790':'internet', '054920':'internet', '136540':'internet', '042510':'internet', '203650':'internet',
+  '053300':'internet', '041460':'internet', '049480':'internet', '053580':'internet',
+  /* industry */
+  '034020':'industry', '012450':'industry', '329180':'industry', '010120':'industry', '298040':'industry',
+  '267260':'industry', '010130':'industry', '009540':'industry', '015760':'industry', '042660':'industry',
+  '086280':'industry', '096770':'industry', '028050':'industry', '010140':'industry', '272210':'industry',
+  '005490':'industry', '011200':'industry', '051910':'industry', '010950':'industry', '003490':'industry',
+  '009830':'industry', '047040':'industry', '052690':'industry', '000720':'industry', '443060':'industry',
+  '000150':'industry', '000155':'industry', '000157':'industry', '047050':'industry', '079550':'industry',
+  '047810':'industry', '064350':'industry', '000500':'industry', '012630':'industry', '060370':'industry',
+  '099320':'industry', '017960':'industry', '005430':'industry', '104700':'industry', '008970':'industry',
+  '105840':'industry', '002810':'industry', '005720':'industry', '044490':'industry', '460930':'industry',
+  '271160':'industry', '105740':'industry', '083650':'industry', '010060':'industry', '058610':'industry',
+  '108490':'industry', '277810':'industry', '160190':'industry', '090710':'industry',
+};
+let memStkKr = null;          // { ts, list, src }
+function stkKrLimitParam(v) {
+  const n = parseInt(v, 10);
+  if (!Number.isFinite(n) || n <= 0) return STK_KR_LIMIT_DEF;
+  return Math.min(STK_KR_LIMIT_MAX, Math.max(1, n));
+}
+function stkKrTabParam(v) {
+  const t = String(v || 'all').toLowerCase();
+  return STK_KR_TABS.includes(t) ? t : 'all';
+}
+async function naverJsonGet(url, referer, timeout) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), timeout || 9000);
+  try {
+    const r = await fetch(url, {
+      signal: ctl.signal,
+      headers: { 'user-agent': RANK_UA, accept: 'application/json', 'accept-language': 'ko-KR,ko;q=0.9', referer: referer || 'https://m.stock.naver.com/' },
+    });
+    if (!r.ok) throw new Error('naver ' + r.status);
+    return await r.json();
+  } finally { clearTimeout(timer); }
+}
+async function naverStkMarketValue(mkt) {
+  const j = await naverJsonGet('https://m.stock.naver.com/api/stocks/marketValue/' + mkt + '?page=1&pageSize=100', 'https://m.stock.naver.com/');
+  const arr = j && Array.isArray(j.stocks) ? j.stocks : [];
+  if (!arr.length) throw new Error('naver marketValue empty ' + mkt);
+  return arr;
+}
+async function naverStkRanking(listingType) {
+  const qs = new URLSearchParams({ exchangeType: 'krx', index: '0', size: '100', listingType });
+  const j = await naverJsonGet('https://stock.naver.com/api/domestic/market/stock/ranking?' + qs.toString(), 'https://stock.naver.com/');
+  const arr = j && Array.isArray(j.items) ? j.items : [];
+  if (!arr.length) throw new Error('naver ranking empty ' + listingType);
+  return arr;
+}
+/* 네이버 목록 3출처(시총·랭킹)를 코드 기준 1개 목록으로 합친다 */
+function stkKrMerge(mvK, mvQ, up, down, val) {
+  const map = new Map();
+  const put = (code, name, market, f, src) => {
+    code = String(code || '').trim();
+    if (!code) return;
+    let x = map.get(code);
+    if (!x) { x = { code, name: String(name || code), market: String(market || ''), lastSrc: '' }; map.set(code, x); }
+    if (name) x.name = String(name);
+    if (market) x.market = String(market);
+    for (const k of ['price', 'diff', 'pct', 'volume', 'value', 'cap']) {
+      const v = f[k];
+      if (typeof v === 'number' && Number.isFinite(v) && (x[k] === undefined || src !== 'mv' || x.lastSrc === '')) x[k] = v;
+    }
+    x.lastSrc = src;
+  };
+  for (const s of mvK.concat(mvQ)) {
+    if (s && s.stockEndType && s.stockEndType !== 'stock') continue;      // ETF·ETN 제외
+    const vRaw = num(s.accumulatedTradingValue), cRaw = num(s.marketValue);
+    put(s.itemCode, s.stockName, s.sosok === '1' ? 'KOSDAQ' : 'KOSPI', {
+      price: num(s.closePrice), diff: num(s.compareToPreviousClosePrice), pct: num(s.fluctuationsRatio),
+      volume: num(s.accumulatedTradingVolume),
+      value: Number.isFinite(vRaw) ? Math.round(vRaw * 1e6) : NaN,
+      cap: Number.isFinite(cRaw) ? Math.round(cRaw * 1e8) : NaN,
+    }, 'mv');
+  }
+  for (const it of up.concat(down, val)) {
+    if (!it || (it.stockEndType && it.stockEndType !== 'stock')) continue;
+    const k = it.krx || {};
+    put(it.itemCode, it.itemName, it.marketType || '', {
+      price: num(k.currentPrice), diff: num(k.changePrice), pct: num(k.changeRate),
+      volume: num(k.tradingVolume), value: num(k.tradingValue), cap: num(k.marketCap),
+    }, 'rk');
+  }
+  const list = [];
+  for (const x of map.values()) {
+    if (!(x.price > 0)) continue;
+    list.push({
+      code: x.code, name: x.name, market: x.market === 'KOSDAQ' ? 'KOSDAQ' : 'KOSPI',
+      price: x.price, diff: Number.isFinite(x.diff) ? x.diff : 0, pct: Number.isFinite(x.pct) ? x.pct : 0,
+      volume: Number.isFinite(x.volume) ? x.volume : 0,
+      value: Number.isFinite(x.value) ? x.value : 0, cap: Number.isFinite(x.cap) ? x.cap : 0,
+      sector: STK_KR_SECTORS[x.code] || '',
+    });
+  }
+  return list;
+}
+async function stkKrRaw(env) {
+  const now = Date.now();
+  if (memStkKr && now - memStkKr.ts < STK_KR_TTL_MS) return memStkKr;
+  if (env.KIS_KV) {
+    try {
+      const kv = await env.KIS_KV.get(STK_KR_KV_KEY, 'json');
+      if (kv && Array.isArray(kv.list) && kv.list.length && now - num(kv.ts) < STK_KR_TTL_MS) {
+        memStkKr = { ts: num(kv.ts), list: kv.list, src: 'kv' };
+        return memStkKr;
+      }
+    } catch (_) {}
+  }
+  try {
+    const r = await Promise.all([
+      naverStkMarketValue('KOSPI'), naverStkMarketValue('KOSDAQ'),
+      naverStkRanking('changeRateDescUpAll'), naverStkRanking('changeRateDescDownAll'), naverStkRanking('tradingValueDesc'),
+    ]);
+    const list = stkKrMerge(r[0], r[1], r[2], r[3], r[4]);
+    if (!list.length) throw new Error('naver stocks empty');
+    const ts = Date.now();
+    memStkKr = { ts, list, src: 'naver' };
+    if (env.KIS_KV) { try { await env.KIS_KV.put(STK_KR_KV_KEY, JSON.stringify({ ts, list }), { expirationTtl: 6 * 3600 }); } catch (_) {} }
+    return memStkKr;
+  } catch (e) {
+    if (env.KIS_KV) {
+      try {
+        const kv = await env.KIS_KV.get(STK_KR_KV_KEY, 'json');
+        if (kv && Array.isArray(kv.list) && kv.list.length) { memStkKr = { ts: num(kv.ts), list: kv.list, src: 'stale' }; return memStkKr; }
+      } catch (_) {}
+    }
+    if (memStkKr && Array.isArray(memStkKr.list) && memStkKr.list.length) return Object.assign({}, memStkKr, { src: 'stale' });
+    throw e;
+  }
+}
+function stkKrPass(x, tab) {
+  if (tab === 'kospi') return x.market === 'KOSPI';
+  if (tab === 'kosdaq') return x.market === 'KOSDAQ';
+  if (tab === 'all') return true;
+  return x.sector === tab;
+}
+function stkKrShape(list, sort, tab, q, limit) {
+  const qq = String(q || '').trim().toLowerCase();
+  const qn = qq.replace(/\s+/g, '');
+  const counts = { all: list.length };
+  for (const t of STK_KR_TABS) if (t !== 'all') counts[t] = 0;
+  const cand = [];
+  for (const x of list) {
+    for (const t of STK_KR_TABS) if (t !== 'all' && stkKrPass(x, t)) counts[t] += 1;
+    if (!stkKrPass(x, tab)) continue;
+    if (qq) {
+      const nmL = x.name.toLowerCase();
+      const hit = nmL.includes(qq) || (qn && nmL.replace(/\s+/g, '').includes(qn)) || x.code.toLowerCase().includes(qq);
+      if (!hit) continue;
+    }
+    cand.push(x);
+  }
+  const cmp = sort === 'value' ? (a, b) => (b.value - a.value) || (b.cap - a.cap)
+    : sort === 'up' ? (a, b) => (b.pct - a.pct) || (b.cap - a.cap)
+    : sort === 'down' ? (a, b) => (a.pct - b.pct) || (b.cap - a.cap)
+    : (a, b) => (b.cap - a.cap) || (b.value - a.value);
+  const sorted = cand.slice().sort(cmp);
+  const items = sorted.slice(0, limit).map((x) => Object.assign({}, x, {
+    valueText: wonText(x.value), capText: wonText(x.cap),
+  }));
+  return { counts, matched: sorted.length, items };
+}
+
 /* ── /poll · 1일 1투표 + 한줄 의견 ────────────────────────────── */
 const POLL_Q = '내일 코스피, 오른다 vs 내린다';
 const POLL_COMMENT_MAX = 80;
@@ -2055,13 +2270,14 @@ async function pollSave(env, st) {
 /* ── v4.8.28 · 🎡 개미 놀이터 — 🔥 실시간 한줄 대나무숲 ───────────────
    GET  /plaza/posts?clientId=…                 → 최근 30개 (최신 순)
    POST /plaza/posts {text, nick, clientId}     → 새 글 (120자 · 15초 쿨타임 · HTML 거부)
-   POST /plaza/react {id, type:'like'|'lol', clientId} → 👍 공감 / 😂 ㅋ 토글
+   POST /plaza/react {id, type:'like'|'lol'|'cry'|'fire', clientId} → 👍 좋아요 / 😂 ㅋㅋ / 😭 ㅠ / 🔥 가즈아 토글 (v4.8.29)
    저장은 KIS_KV 'plaza_v1' 하나(최근 30개 유지, 30일 보존). */
 const PLAZA_KEY = 'plaza_v1';
 const PLAZA_MAX = 30;
 const PLAZA_TEXT_MAX = 120;
 const PLAZA_NICK_MAX = 14;
 const PLAZA_COOLDOWN = 15 * 1000;
+const PLAZA_RX = ['like', 'lol', 'cry', 'fire'];   // v4.8.29 · 👍 좋아요 · 😂 ㅋㅋ · 😭 ㅠ · 🔥 가즈아
 const memPlaza = new Map();      // hash → 마지막 글 시각(ms) — KV 없거나 인스턴스가 나뉠 때의 1차 방어
 async function plazaLoad(env) {
   let st = null;
@@ -2119,7 +2335,8 @@ async function plazaStamp(env, keys) {
 function plazaPostOut(p, mine) {
   return {
     id: p.id, nick: p.nick, text: p.text, ts: num(p.ts),
-    like: Math.max(0, num(p.like)), lol: Math.max(0, num(p.lol)), mine: mine || null,
+    like: Math.max(0, num(p.like)), lol: Math.max(0, num(p.lol)),
+    cry: Math.max(0, num(p.cry)), fire: Math.max(0, num(p.fire)), mine: mine || null,
   };
 }
 
@@ -4120,7 +4337,7 @@ export default {
       if (p === '/' || p === '/health') {
         return jbody({ ok: true, service: 'chartlive-proxy', v: '1.8.7', site: '4.8.28', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           kv: !!env.KIS_KV, ai: !!env.AI, aiModel: AI_OK_MODEL || '', gemini: geminiKeys(env).length,
-          feats: ['hangang', 'trend/futures', 'ranking/kr', 'etf/kr', 'poll', 'plaza/posts', 'plaza/react', 'translate', 'ai/chat', 'share', 'report/daily', 'report/cron', 'short', 'report/v484', 'report/8slot', 'report/live', 'report/list', 'fut_intraday', 'fut_night', 'cftc', 'visit'],
+          feats: ['hangang', 'trend/futures', 'ranking/kr', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'translate', 'ai/chat', 'share', 'report/daily', 'report/cron', 'short', 'report/v484', 'report/8slot', 'report/live', 'report/list', 'fut_intraday', 'fut_night', 'cftc', 'visit'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
           keyHint: String(env.KIS_APP_KEY || '').slice(-2), night: nightNow(), t: new Date().toISOString() });
       }
@@ -4560,6 +4777,26 @@ export default {
         }
       }
 
+      /* ── v4.8.29 · 국내 주식 : /stocks/kr?sort=cap|value|up|down&tab=all|kospi|kosdaq|semi|…&q=&limit=60 ── */
+      if (p === '/stocks/kr') {
+        const sortQ = String(url.searchParams.get('sort') || 'cap').toLowerCase();
+        const sort = STK_KR_SORTS.includes(sortQ) ? sortQ : 'cap';
+        const tab = stkKrTabParam(url.searchParams.get('tab'));
+        const q = String(url.searchParams.get('q') || '').trim().slice(0, 40);
+        const lim = stkKrLimitParam(url.searchParams.get('limit'));
+        try {
+          const raw = await stkKrRaw(env);
+          const shaped = stkKrShape(raw.list, sort, tab, q, lim);
+          return jbody({
+            ok: true, src: raw.src, ts: Date.now(), dataTs: raw.ts, unit: { price: '원', value: '원', cap: '원' },
+            sort, tab, q, limit: lim, total: raw.list.length, matched: shaped.matched,
+            counts: shaped.counts, items: shaped.items,
+          }, 200, { 'cache-control': 'public, max-age=15' });
+        } catch (e) {
+          return jbody({ ok: false, error: String((e && e.message) || e).slice(0, 160) }, 502);
+        }
+      }
+
       /* ── v1.6.0 · 1일 1투표 + 한줄 의견 (GET 조회 / POST 투표) ── */
       if (p === '/poll') {
         const today = kstParts().ymd;
@@ -4671,16 +4908,16 @@ export default {
             if (!text) return jbody({ ok: false, error: 'text required', message: '한 줄 내용을 적어주세요.' }, 400);
             if (pollSpammy(nick)) return jbody({ ok: false, error: 'nick blocked', message: '닉네임에 링크·광고·태그는 쓸 수 없어요.' }, 400);
             if (pollSpammy(text)) return jbody({ ok: false, error: 'text blocked', message: '링크·광고·전화번호·태그가 들어간 글은 올릴 수 없어요.' }, 400);
-            const post = { id: plazaId(), nick, text, ts: Date.now(), like: 0, lol: 0 };
+            const post = { id: plazaId(), nick, text, ts: Date.now(), like: 0, lol: 0, cry: 0, fire: 0 };
             st.posts.unshift(post);
             await plazaSave(env, st);
             await plazaStamp(env, ['ip:' + ip, cid ? 'cid:' + cid : '']);
             return jbody({ ok: true, post: plazaPostOut(post, null), count: st.posts.length }, 200, { 'cache-control': 'no-store' });
           }
-          /* /plaza/react — 공감·ㅋ 토글 */
+          /* /plaza/react — 4종 리액션 토글 (v4.8.29 · like/lol/cry/fire) */
           const id = String(body.id || '').slice(0, 40);
-          const type = body.type === 'lol' ? 'lol' : (body.type === 'like' ? 'like' : '');
-          if (!id || !type) return jbody({ ok: false, error: 'id and type(like|lol) required' }, 400);
+          const type = PLAZA_RX.includes(String(body.type || '')) ? String(body.type) : '';
+          if (!id || !type) return jbody({ ok: false, error: 'id and type(like|lol|cry|fire) required' }, 400);
           if (!who) return jbody({ ok: false, error: 'clientId required' }, 400);
           const post = st.posts.find((x) => x.id === id);
           if (!post) return jbody({ ok: false, error: 'post not found' }, 404);
@@ -4698,7 +4935,8 @@ export default {
             st.rx[id][ch] = type;
           }
           await plazaSave(env, st);
-          return jbody({ ok: true, id, like: post.like, lol: post.lol, mine }, 200, { 'cache-control': 'no-store' });
+          return jbody({ ok: true, id, like: Math.max(0, num(post.like)), lol: Math.max(0, num(post.lol)),
+            cry: Math.max(0, num(post.cry)), fire: Math.max(0, num(post.fire)), mine }, 200, { 'cache-control': 'no-store' });
         }
         /* GET /plaza/posts */
         const cid = String(url.searchParams.get('clientId') || '').slice(0, 64);

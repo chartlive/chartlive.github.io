@@ -1714,3 +1714,53 @@ main{ padding-bottom:calc(var(--nav-h) + 26px + env(safe-area-inset-bottom)); }
 .etf-s b.down{ color:var(--down); }
 .etf-s b.flat{ color:var(--tx-2); }
 .sempty .ghost.tiny{ margin-top:8px; }
+
+/* ═════════ v4.8.29 · 🏢 주식 전용 뷰 (국장·미장) ═════════ */
+.badge.kosdaq{ color:#2fa58f; border-color:rgba(47,165,143,.36); background:rgba(47,165,143,.11); }
+.stkview{ padding-bottom:4px; }
+.stkbar{ padding-top:8px; padding-bottom:0; }
+.stkbar + .etfbar{ padding-top:6px; }
+.stkview .etf-s b[data-stkcap], .stkview .etf-s b[data-stkval]{ font-variant-numeric:tabular-nums; }
+.stkview .row.stkrow .etf-cat{ max-width:92px; overflow:hidden; text-overflow:ellipsis; }
+
+/* ═════════ v4.8.29 · 📅 캘린더 월간 달력 그리드 ═════════ */
+.calg{ margin:8px 14px 4px; padding:10px 10px 12px; border-radius:14px; background:var(--card); border:1px solid var(--line); }
+.calg-nav{ display:flex; align-items:center; gap:6px; margin-bottom:6px; }
+.calg-ar{ width:30px; height:30px; border-radius:9px; display:grid; place-items:center; background:var(--card-2); border:1px solid var(--line); color:var(--tx-2); font-size:11px; line-height:1; }
+.calg-ar:active{ transform:scale(.94); }
+.calg-title{ flex:1 1 auto; text-align:center; font-size:15px; font-weight:800; letter-spacing:-.4px; font-variant-numeric:tabular-nums; }
+.calg-today{ height:28px; padding:0 10px; border-radius:999px; font-size:11px; font-weight:800; color:var(--accent); background:var(--accent-soft); border:1px solid color-mix(in srgb, var(--accent) 42%, transparent); white-space:nowrap; }
+:root[data-theme="light"] .calg-today{ color:#2b56d6; }
+.calg-today:active{ transform:scale(.95); }
+.calg-wds{ display:grid; grid-template-columns:repeat(7, 1fr); margin-bottom:4px; }
+.calg-wd{ text-align:center; font-size:10px; font-weight:800; color:var(--tx-3); padding:2px 0; letter-spacing:-.1px; }
+.calg-wd.sun{ color:color-mix(in srgb, var(--up) 72%, var(--tx-3)); }
+.calg-wd.sat{ color:color-mix(in srgb, var(--down) 72%, var(--tx-3)); }
+.calg-grid{ display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:3px; }
+.calg-cell{ position:relative; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:1px; min-width:0; min-height:46px; padding:5px 1px 4px; border-radius:10px; background:var(--card-2); border:1px solid transparent; transition:background .15s, border-color .15s, transform .1s; }
+.calg-cell:active{ transform:scale(.95); }
+.calg-cell.out{ opacity:.34; }
+.calg-cell.today{ border-color:color-mix(in srgb, var(--accent) 52%, transparent); }
+.calg-cell.today .calg-d{ color:var(--accent); }
+.calg-cell.sel{ background:var(--accent-soft); border-color:var(--accent); }
+.calg-cell.sel .calg-d{ color:color-mix(in srgb, var(--accent) 76%, #fff); }
+:root[data-theme="light"] .calg-cell.sel .calg-d{ color:#2b56d6; }
+.calg-d{ font-size:12px; font-weight:800; line-height:1.1; font-variant-numeric:tabular-nums; color:var(--tx); }
+.calg-b{ font-size:8px; font-weight:800; line-height:1.15; padding:1px 3px; border-radius:4px; color:#b45309; background:rgba(240,185,11,.18); white-space:nowrap; max-width:100%; overflow:hidden; text-overflow:ellipsis; }
+:root[data-theme="dark"] .calg-b{ color:#f6c945; }
+.calg-dots{ display:flex; align-items:center; justify-content:center; gap:2px; height:6px; margin-top:auto; flex-wrap:nowrap; }
+.calg-dots .dg{ width:5px; height:5px; border-radius:50%; display:block; flex:0 0 auto; }
+.calg-dots .dg.hi{ background:var(--gold); }
+.calg-dots .dg.md{ background:var(--accent); }
+.calg-dots .dg.lo{ background:var(--tx-3); }
+.calg-dots .dg-more{ font-size:8px; font-weight:800; color:var(--tx-3); line-height:1; }
+.calv-dayhead{ display:flex; align-items:center; justify-content:space-between; gap:8px; padding:12px 2px 4px; }
+.calv-dayhead span{ font-size:12.5px; font-weight:800; letter-spacing:-.2px; color:var(--tx-2); font-variant-numeric:tabular-nums; }
+.calv-dayhead .ghost.tiny{ height:26px; padding:0 9px; font-size:10.5px; font-weight:750; border-radius:999px; white-space:nowrap; flex:0 0 auto; }
+.calv-empty{ padding:2px 0 10px; text-align:center; }
+.calv-empty .calv-msg{ padding:14px 10px 6px; }
+.calv-empty .ghost.wide{ display:block; margin:6px auto 0; max-width:260px; }
+
+/* ═════════ v4.8.29 · ⚙️ 설정 — 글씨 크기 (4단 세그) ═════════ */
+.seg.seg-fs{ gap:1px; }
+.seg.seg-fs button{ padding:6px 7px; font-size:11px; letter-spacing:-.3px; }

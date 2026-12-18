@@ -9,17 +9,17 @@
 <meta name="description" content="마켓라이브 · 실시간 증시 — 코스피·코스닥·나스닥 선물, 야간선물(야선), 코스피 선물, 외국인·기관 수급, 반도체 램시세(D램 현물가), 경제지표 캘린더, 뉴스 속보, AI 시황 리포트를 무료로 한눈에 보는 실시간 차트 시황판" />
 
 <!-- PWA / 홈 화면 추가 -->
-<link rel="manifest" href="manifest.webmanifest?v=4.8.28" />
+<link rel="manifest" href="manifest.webmanifest?v=4.8.29" />
 <meta name="application-name" content="마켓라이브" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="마켓라이브" />
 <meta name="format-detection" content="telephone=no" />
-<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=4.8.28" />
-<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=4.8.28" />
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=4.8.28" />
-<link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png?v=4.8.28" />
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=4.8.29" />
+<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=4.8.29" />
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=4.8.29" />
+<link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png?v=4.8.29" />
 <script>
 /* v4.4.0 · 홈 화면 추가(PWA) — v4.5.0 에서도 그대로
    beforeinstallprompt 는 app.js 가 실행되기 전에 올 수도 있어 여기서 먼저 잡아 둔다.
@@ -103,10 +103,10 @@ window.addEventListener('appinstalled', function () {
 
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="styles.css?v=4.8.28" />
-<link rel="stylesheet" href="v480_widgets.css?v=4.8.28" />
-<link rel="stylesheet" href="v483_report.css?v=4.8.28" />
-<link rel="stylesheet" href="v486_news_rank.css?v=4.8.28" />
+<link rel="stylesheet" href="styles.css?v=4.8.29" />
+<link rel="stylesheet" href="v480_widgets.css?v=4.8.29" />
+<link rel="stylesheet" href="v483_report.css?v=4.8.29" />
+<link rel="stylesheet" href="v486_news_rank.css?v=4.8.29" />
 </head>
 <body>
 
@@ -299,19 +299,13 @@ window.addEventListener('appinstalled', function () {
     <p class="calv-foot" id="calFoot"></p>
   </section>
 
-  <!-- 🎡 개미 놀이터 (v4.8.28 · 기타 탭) — 대나무숲 · 뇌동 브레이크 · 사주 투자운 · 경제 일정 · 공유 -->
+  <!-- 🎡 개미 놀이터 (v4.8.29 · 기타 탭) — 대나무숲 · 뇌동 브레이크 · 사주 투자운 · 공유
+       (v4.8.29 · '주요 경제 일정' 카드는 📅 캘린더 탭과 중복이라 제거) -->
   <section class="view" id="view-extra" hidden>
     <div class="tools">
       <div class="extra-hd"><b>🎡 개미 놀이터</b><small>대나무숲 · 뇌동 브레이크 · 사주 투자운</small></div>
       <!-- v4.8.28 슬롯 · 개미 놀이터 위젯(대나무숲 + 뇌동 브레이크 + 사주 투자운) 마운트 지점 -->
       <div class="v480-slot" id="v480PlazaSlot"></div>
-
-      <section class="card">
-        <h2 class="card-h">주요 경제 일정</h2>
-        <div class="cal" id="calList"></div>
-        <button class="primary wide" id="calOpen" type="button">📅 캘린더 전체 보기</button>
-        <p class="hint">발표 시각은 한국시간(KST)이에요. 증시 캘린더에서 중요도·국가별로 골라 볼 수 있어요.</p>
-      </section>
 
       <button class="sharecard" id="copyBtn" type="button">
         <span class="sc-ico" aria-hidden="true">📋</span>
@@ -361,6 +355,15 @@ window.addEventListener('appinstalled', function () {
           <div class="seg" data-seg="theme">
             <button type="button" data-val="dark">다크</button>
             <button type="button" data-val="light">라이트</button>
+          </div>
+        </div>
+        <div class="opt">
+          <div class="opt-lb"><b>글씨 크기</b><small>화면 전체 글자를 키우거나 줄여요</small></div>
+          <div class="seg seg-fs" data-seg="fontScale" role="group" aria-label="글씨 크기">
+            <button type="button" data-val="sm">작게</button>
+            <button type="button" data-val="md" class="on">보통</button>
+            <button type="button" data-val="lg">크게</button>
+            <button type="button" data-val="xl">아주 크게</button>
           </div>
         </div>
       </section>
@@ -445,10 +448,10 @@ window.addEventListener('appinstalled', function () {
     <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="4" y="5" width="13" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M17 8h2.2a.8.8 0 01.8.8V17a2 2 0 01-2 2H6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M7.5 9h6M7.5 12h6M7.5 15h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
     <span>뉴스</span>
   </button>
-  <!-- v4.8.28 · 기타 → 🎡 개미 놀이터(대나무숲·뇌동 브레이크·사주 투자운·일정·공유) -->
+  <!-- v4.8.29 · 기타 → 🎡 개미놀이터 (하단 탭 이름도 '개미놀이터'로) -->
   <button type="button" data-nav="extra">
     <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="4.2" y="4.2" width="6.4" height="6.4" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13.4" y="4.2" width="6.4" height="6.4" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="4.2" y="13.4" width="6.4" height="6.4" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13.4" y="13.4" width="6.4" height="6.4" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
-    <span>기타</span>
+    <span>개미놀이터</span>
   </button>
   <!-- v4.8.20 · 도구 → 설정 (내부 라우트 data-nav="tools" 유지) -->
   <button type="button" data-nav="tools">
@@ -579,15 +582,15 @@ window.addEventListener('appinstalled', function () {
   <div class="art-acts"><button class="ghost" id="dramOpen" type="button">DRAMeXchange ↗</button></div>
 </div>
 
-<script src="i18n-data.js?v=4.8.28"></script>
-<script src="i18n.js?v=4.8.28"></script>
+<script src="i18n-data.js?v=4.8.29"></script>
+<script src="i18n.js?v=4.8.29"></script>
 <!-- v4.8.0 · 알림·AI 비서·한강/김프·랭킹·투표·도구 위젯 모듈 (app.js 가 mountIntoSlots 로 붙인다) -->
-<script src="v480_widgets.js?v=4.8.28"></script>
+<script src="v480_widgets.js?v=4.8.29"></script>
 <!-- v4.8.5 · 📰 마켓라이브 시황 리포트 — 국장 4타임 + 미장 4타임(8타임) · 뉴욕 시계 서머타임 자동 · 상단 지표 실시간 연동 -->
-<script src="v483_report.js?v=4.8.28"></script>
+<script src="v483_report.js?v=4.8.29"></script>
 <!-- v4.8.6 · 🔥 섹터별 핫뉴스 랭킹 — 규칙 기반 화제도·이슈 클러스터링 (AI 뉴런 0) · app.js 보다 먼저 로드 -->
-<script src="v486_news_rank.js?v=4.8.28"></script>
-<script src="app.js?v=4.8.28"></script>
+<script src="v486_news_rank.js?v=4.8.29"></script>
+<script src="app.js?v=4.8.29"></script>
 <!-- v4.8.28 슬롯 · 위젯은 #v480HomeTopSlot · #v480HomeBottomSlot · #v480PlazaSlot · #alertBtn 에만 붙고
      이 파일의 코어 스크립트를 건드리지 않는다. -->
 </body>
