@@ -145,7 +145,7 @@ def kv_restore(snap):
     return st == 200
 
 
-def kv_settle(snap, timeout_s=90):
+def kv_settle(snap, timeout_s=150):
     """KV 원복이 워커 GET 에 반영될 때까지 — 원래 글 개수(테스트 글 없음) 기준."""
     try:
         base_ids = {p.get("id") for p in (json.loads(snap).get("posts") or [])} if snap else set()
@@ -156,7 +156,7 @@ def kv_settle(snap, timeout_s=90):
         st, gx = wcurl("GET", "/plaza/posts")
         if st == 200:
             ids = {p.get("id") for p in (gx.get("posts") or [])}
-            if ids <= base_ids:
+            if ids <= base_ids and not any("검수" in str(p.get("text", "")) for p in (gx.get("posts") or [])):
                 return True, gx
         time.sleep(2)
     return False, gx
@@ -218,7 +218,7 @@ def static_checks():
 # ══════════════════════════════════════════════════════════════════════
 # B) 워커 라이브 검사
 # ══════════════════════════════════════════════════════════════════════
-def worker_live_checks():
+def worker_live_checks(snap):
     st, h = wcurl("GET", "/health")
     check("워커 /health — ok · plaza/posts · plaza/react feats",
           st == 200 and h.get("ok") is True
@@ -232,7 +232,6 @@ def worker_live_checks():
           and all(all(k in p for k in ("like", "lol", "cry", "fire")) for p in p0s),
           {"count": len(p0s), "keys": sorted(p0s[0].keys()) if p0s else []})
 
-    snap = kv_snapshot()
     print("  KV plaza_v1 snapshot:", "none" if snap is None else f"{len(snap)} bytes")
     pid = ""
     try:
@@ -281,6 +280,10 @@ def worker_live_checks():
         restored = kv_restore(snap)
         print("  KV plaza_v1 restore:", "ok" if restored else "FAILED")
         okw, gx = kv_settle(snap)
+        if not okw:
+            print("  KV plaza_v1 restore retry (전파 지연)")
+            kv_restore(snap)
+            okw, gx = kv_settle(snap, 180)
         check("KV plaza_v1 원복 완료 — 검수 테스트 글 사라짐(원래 글 상태로)",
               bool(restored) and okw, {"count": len(gx.get("posts") or []) if isinstance(gx, dict) else "?",
                                        "ids": [p.get("id") for p in (gx.get("posts") or [])][:5] if isinstance(gx, dict) else []})
@@ -537,10 +540,13 @@ async def main():
     args = ap.parse_args()
     httpd = None
     try:
+        # 시작 시점의 KV 원본 스냅샷 하나만 — 워커·브라우저 검수가 모두 끝나면 이 상태로 원복한다
+        snap0 = kv_snapshot()
+        print("  KV plaza_v1 snapshot(main):", "none" if snap0 is None else f"{len(snap0)} bytes")
         if not args.skip_static:
             static_checks()
         if not args.skip_worker:
-            worker_live_checks()
+            worker_live_checks(snap0)
 
         tag = "local" if args.local else "live"
         base = LIVE
@@ -548,18 +554,19 @@ async def main():
             httpd = serve()
             base = f"http://127.0.0.1:{PORT}/index.html"
 
-        # 브라우저 검수 전 KV 스냅샷 → 검수 글/반응이 끝나면 원복
-        snap = kv_snapshot()
-        print("  KV plaza_v1 snapshot(browser):", "none" if snap is None else f"{len(snap)} bytes")
         try:
             async with async_playwright() as p:
                 b = await p.chromium.launch(args=["--no-sandbox"])
                 await run_browser(b, base, tag, not args.local)
                 await b.close()
         finally:
-            restored = kv_restore(snap)
+            restored = kv_restore(snap0)
             print("  KV plaza_v1 restore(browser):", "ok" if restored else "FAILED")
-            okw, gx = kv_settle(snap)
+            okw, gx = kv_settle(snap0)
+            if not okw:
+                print("  KV plaza_v1 restore(browser) retry (전파 지연)")
+                kv_restore(snap0)
+                okw, gx = kv_settle(snap0, 180)
             check("KV plaza_v1 원복 — 브라우저 검수 테스트 글 제거 확인",
                   bool(restored) and okw, {"count": len(gx.get("posts") or []) if isinstance(gx, dict) else "?"})
     finally:
