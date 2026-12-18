@@ -1,0 +1,233 @@
+{
+ "base": "https://chartlive.github.io/",
+ "ver": {
+  "app": "v4.8.6",
+  "rank": "4.8.6",
+  "hasHost": true,
+  "css": true,
+  "sw": "on"
+ },
+ "rows0": [
+  {
+   "rank": "1",
+   "medal": "nrk-rk m1",
+   "title": "[속보]미국발 반도체 훈풍에 코스피 상승 전환…코스닥 1.3%↑",
+   "badge": "관련 보도 9건",
+   "sec": "💾 반도체·AI",
+   "src": "이데일리",
+   "tm": "2시간 전",
+   "link": "https://n.news.naver.com/mnews/article/018/0006427444"
+  },
+  {
+   "rank": "2",
+   "medal": "nrk-rk m2",
+   "title": "마이크론 호실적인데…‘방향 탐색’ 코스피 상승세 이어갈까",
+   "badge": "관련 보도 5건",
+   "sec": "💾 반도체·AI",
+   "src": "세계일보",
+   "tm": "49분 전",
+   "link": "https://n.news.naver.com/mnews/article/022/0004184061"
+  },
+  {
+   "rank": "3",
+   "medal": "nrk-rk m3",
+   "title": "마이크론 '주가' 말고 '공급' 보라…증권가 \"삼전닉스 우려 과해\"",
+   "badge": "관련 보도 3건",
+   "sec": "💾 반도체·AI",
+   "src": "뉴스1",
+   "tm": "9분 전",
+   "link": "https://n.news.naver.com/mnews/article/421/0009352790"
+  },
+  {
+   "rank": "4",
+   "medal": "nrk-rk",
+   "title": "美 '빅3' 점유율 역대 최저…현대차·기아, 포드 추격 '3위 가시권'",
+   "badge": "관련 보도 3건",
+   "sec": "🔋 2차전지·자동차",
+   "src": "아시아경제",
+   "tm": "45분 전",
+   "link": "https://n.news.naver.com/mnews/article/277/0005858247"
+  },
+  {
+   "rank": "5",
+   "medal": "nrk-rk",
+   "title": "현대차그룹, 새만금 AI 데이터센터 사업비 10조원으로 늘린다",
+   "badge": "관련 보도 2건",
+   "sec": "💾 반도체·AI",
+   "src": "경향신문",
+   "tm": "6분 전",
+   "link": "https://n.news.naver.com/mnews/article/032/0003489852"
+  },
+  {
+   "rank": "6",
+   "medal": "nrk-rk",
+   "title": "엔비디아 12% 폭등에도 힘 못 쓰는 코스피…삼전·닉스 동반 약세[이런...",
+   "badge": "관련 보도 2건",
+   "sec": "💾 반도체·AI",
+   "src": "서울경제",
+   "tm": "1시간 전",
+   "link": "https://n.news.naver.com/mnews/article/011/0004694196"
+  },
+  {
+   "rank": "7",
+   "medal": "nrk-rk",
+   "title": "[특징주] 삼성E&A, 계열사 수주 확대 기대감에 4%대 강세",
+   "badge": "",
+   "sec": "",
+   "src": "조선비즈",
+   "tm": "1시간 전",
+   "link": "https://n.news.naver.com/mnews/article/366/0001212511"
+  },
+  {
+   "rank": "8",
+   "medal": "nrk-rk",
+   "title": "안랩, 보안 수요 확대 기대에 급등 [애프터마켓 리뷰]",
+   "badge": "",
+   "sec": "",
+   "src": "SBS Biz",
+   "tm": "3시간 전",
+   "link": "https://n.news.naver.com/mnews/article/374/0000550102"
+  },
+  {
+   "rank": "9",
+   "medal": "nrk-rk",
+   "title": "'반도체주 덕분'... 뉴욕증시 이틀째 랠리, 나스닥 4.41%↑",
+   "badge": "",
+   "sec": "💾 반도체·AI",
+   "src": "한경비즈니스",
+   "tm": "16분 전",
+   "link": "https://n.news.naver.com/mnews/article/050/0000114675"
+  },
+  {
+   "rank": "10",
+   "medal": "nrk-rk",
+   "title": "D램 가격 꺾이자…\"中빅테크, 삼성·SK 메모리 물량 축소\"",
+   "badge": "",
+   "sec": "💾 반도체·AI",
+   "src": "이데일리",
+   "tm": "21분 전",
+   "link": "https://n.news.naver.com/mnews/article/018/0006427556"
+  }
+ ],
+ "st": {
+  "chips": [
+   "🔥 전체",
+   "💾 반도체·AI",
+   "🔋 2차전지·자동차",
+   "🧬 바이오·제약",
+   "🏦 금융·거시",
+   "🇺🇸 미장",
+   "🪙 코인·크립토"
+  ],
+  "headTxt": "🔥지금 핫한 뉴스TOP 10",
+  "afterHead": true,
+  "beforeStatus": true,
+  "listBelow": true,
+  "clock": "11:23 기준",
+  "note": "같은 이슈를 다룬 기사가 많을수록·최근일수록 위로 와요 · 관련 보도 N건은 같은 사건 기사 수"
+ },
+ "clusters": {
+  "clusters": 57,
+  "multi": 6,
+  "max": 9,
+  "items": 115
+ },
+ "sec": {
+  "반도체·AI": {
+   "tap": true,
+   "n": 10,
+   "top": "[속보]미국발 반도체 훈풍에 코스피 상승 전환…코스닥 1.3%↑",
+   "badge": "관련 보도 9건",
+   "allsec": true
+  },
+  "2차전지·자동차": {
+   "tap": true,
+   "n": 10,
+   "top": "美 '빅3' 점유율 역대 최저…현대차·기아, 포드 추격 '3위 가시권'",
+   "badge": "관련 보도 3건",
+   "allsec": true
+  },
+  "바이오·제약": {
+   "tap": true,
+   "n": 10,
+   "top": "FDA approves Novo's next-generation obesit",
+   "badge": "관련 보도 2건",
+   "allsec": true
+  },
+  "금융·거시": {
+   "tap": true,
+   "n": 10,
+   "top": "농협銀, 1주일 만에 예적금 금리 또 올린다…0.15%p 인상",
+   "badge": "",
+   "allsec": true
+  },
+  "미장": {
+   "tap": true,
+   "n": 10,
+   "top": "Japan core inflation surges to highest in ",
+   "badge": "",
+   "allsec": true
+  },
+  "코인·크립토": {
+   "tap": true,
+   "n": 10,
+   "top": "Bitcoin Price Rebounds Above $46K, but Ana",
+   "badge": "관련 보도 3건",
+   "allsec": true
+  }
+ },
+ "secTitles": {
+  "반도체·AI": "[속보]미국발 반도체 훈풍에 코스피 상승 전환…코스닥 1.3%↑",
+  "2차전지·자동차": "美 '빅3' 점유율 역대 최저…현대차·기아, 포드 추격 '3위 가시권'",
+  "바이오·제약": "FDA approves Novo's next-generation obesit",
+  "금융·거시": "농협銀, 1주일 만에 예적금 금리 또 올린다…0.15%p 인상",
+  "미장": "Japan core inflation surges to highest in ",
+  "코인·크립토": "Bitcoin Price Rebounds Above $46K, but Ana"
+ },
+ "modal": {
+  "title": "[속보]미국발 반도체 훈풍에 코스피 상승 전환…코스닥 1.3%↑",
+  "pub": "네이버 뉴스",
+  "acts": [
+   "원문 보기 ↗",
+   "🔗 링크 공유",
+   "📷 기사 카드 공유"
+  ]
+ },
+ "fold": {
+  "fold": true,
+  "rowsVisible": 0,
+  "label": "펼치기 ▾",
+  "stored": "1"
+ },
+ "reg": {
+  "chips": [
+   "전체",
+   "⚡ 속보",
+   "🇰🇷 국내",
+   "🌎 해외",
+   "🪙 코인"
+  ],
+  "list": 169,
+  "foot": "⚡속보 = 최근 핵심 속보·시장 주요 뉴스 · NEW = 최근 30분 기사. 출처: 뉴시스(경제·산업) · ",
+  "overflow": 0,
+  "boardOverflow": -12
+ },
+ "unit": {
+  "cases": {
+   "semi": "semi",
+   "batt": "batt",
+   "bio": "bio",
+   "fin": "fin",
+   "us": "us",
+   "coin": "coin",
+   "none": null
+  },
+  "multi": true,
+  "multiTitles": 2,
+  "jac": false,
+  "ms": 11
+ },
+ "pass": 44,
+ "fail": 0,
+ "failed": []
+}
