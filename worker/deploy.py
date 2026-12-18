@@ -90,9 +90,12 @@ def enable_subdomain():
     return res2.get("result") or {}
 
 
-# KST 평일 08:25 장전(UTC 23:25 SUN-THU) · 15:40 장마감(UTC 06:40 MON-FRI)
-# 주의: Cloudflare schedules API 는 일요일을 0 으로 시작하는 범위(0-4·0-6)를 거부하고 SUN-THU 만 받는다.
-CRONS = ["25 23 * * SUN-THU", "40 6 * * 1-5"]
+# v1.8.5 · 국장 4타임 + 미장 4타임(8타임) — 크론 1개(*/5)만 등록하고 워커가 KST·뉴욕 시계로 판별한다.
+#  · 국장: 평일 08:25 · 11:30 · 13:30 · 15:40 (KST)
+#  · 미장: 뉴욕 거래일 08:30 · 11:30 · 14:00 · 16:15 (ET — 서머타임 자동)
+# 무료 플랜 크론 트리거 개수 제한을 피하려고 일정은 단일 크론에 담는다. 5분마다 실행돼도
+# 발행 시각이 아니면 워커가 즉시 빠져나가고, 같은 날짜·타임 리포트가 이미 있으면 건너뛴다.
+CRONS = ["*/5 * * * *"]
 
 
 def put_schedules(crons=None):
@@ -149,7 +152,7 @@ def main():
     ok = upload(a.source, meta)
     if not ok:
         sys.exit(1)
-    # v1.8.0 · 장전 08:25 · 장마감 15:40 (KST 평일) 자동 생성 크론
+    # v1.8.5 · 8타임(국장 4·미장 4) 자동 생성 크론 — 단일 */5 크론 + 워커 내부 시각 판별
     if not a.no_schedules:
         if not put_schedules():
             print("warn: cron schedules registration failed — /report/daily 온디맨드 생성은 계속 동작")

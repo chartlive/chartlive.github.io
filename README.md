@@ -18,6 +18,30 @@
 ![캡처 — 상세 차트(1080px PNG)](screenshots/v423-cap-chart.png)
 ![캡처 공유 모달](screenshots/v423-modal-390x844.png)
 
+## v4.8.5 🇺🇸 국장 4타임 + 미장 4타임 = 8타임 리포트 · 상단 지표 실시간 연동 · 타임 전환 바
+
+![v4.8.5 리포트 모달 — 최신·국장장전·국장오전·국장오후·국장마감·미장장전·미장전반·미장후반·미장마감](screenshots/v485-report-modal.png)
+
+### 1) 워커 v1.8.5 — 8타임 체제 (`worker/index.js`)
+- **타임 정의**: `RPT_TYPES` — 국장 `pre`(평일 08:25) · `noon`(11:30) · `pm`(13:30) · `close`(15:40) / 미장 `uspre`(뉴욕 08:30) · `us1`(11:30) · `us2`(14:00) · `usclose`(16:15). 미장은 **뉴욕 현지 시계(`Intl` + `America/New_York`)**로 판별해 서머타임(한국 22:30→21:30 등)이 자동 대응된다.
+- **크론 1개**: `*/5 * * * *` 하나만 등록(`deploy.py`). 워커가 매 실행마다 KST·뉴욕 시각을 읽어 발행 시각 ±4분 창에 든 타임만 생성하고, 같은 날짜·타입이 KV 에 이미 있으면 건너뛴다 — 무료 플랜 크론 개수 제한을 피한다. 미장 리포트의 `date` 는 **미국 거래일(뉴욕 날짜)**.
+- **API**: `GET /report/daily?type=latest|pre|noon|pm|close|uspre|us1|us2|usclose|urgent&date=&refresh=&dry=` · `GET /report/list`(8타임 정의+발행 이력) · `GET /report/live`(상단 지표 실시간 스냅샷, 20초 메모 캐시).
+- **섹션·지표 타임별 분기**: 미장 타임은 `미장 마감 한눈에 보기 / 빅테크·반도체 마감 체크 / 금리·달러·원자재 마감 / 애프터마켓 & 오늘 국장 영향` 처럼 제목·지표 순서가 바뀐다(지표 31종: 4대 지수·나스닥100·SOX·VIX·NQ/ES 선물·빅테크 10종·시간외·미10년물·달러인덱스·원달러·WTI·BTC·삼성전자·SK하이닉스).
+- **수집 확장**: CNBC 심볼에 `AMZN·META·GOOGL·AMD·.NDX` 추가, usclose·pre 는 코스피200 야간선물(CM) 마감도 함께 담는다.
+- **AI 비용**: 리포트 생성은 모델 2개(scout → mistral-small)만 시도하고 `max_tokens 2800` — 무료 뉴런 하루 10,000 안에서 8타임을 돌리기 위한 상한. 무료 뉴런 소진(4006) 응답이 오면 즉시 결정형 리포트로 넘어간다.
+
+### 2) 프론트 v4.8.5 — `v483_report.js` / `v483_report.css`
+- **8타임 전환 바**: `[최신 | 🌅 국장장전 | ☀️ 국장오전 | ⚡ 국장오후 | 🌇 국장마감 | 🌙 미장장전 | 🇺🇸 미장전반 | 🔥 미장후반 | 🏁 미장마감]` 가로 스크롤 + 최근 발행 칩(날짜·타임).
+- **상단 지표 실시간 연동**: 최신 타임을 볼 때 `/report/live` 로 지표 8칸을 현재 수치로 덮어쓰고 `● 실시간 HH:MM 기준 상단 지표 · 본문은 HH:MM 발행 시점 분석` 배지를 띄운다. 지난 타임(날짜 지정)은 발행 시점 수치 그대로.
+- **배너·카드·복사**: 배너 배지가 8타임 라벨(국장=주황/보라, 미장=파랑)로 바뀌고, 카드 이미지 배지 색도 타임별로 구분. 단톡방 복사 텍스트 머리는 `📰 마켓라이브 미장 마감 리포트 | 2026.12.17 (목)` 형식 + `chartlive.github.io/?nav=report` 링크 유지. 전략 박스 자동 높이(`56 + 줄×34 + 16`) 유지.
+
+### 3) 통신 스키마 (curl 검증 완료)
+```
+GET /report/daily?latest → { ok, type:'pre', date, resolved:'latest', report:{ v:'1.8.5', typeLabel, market, metrics[31], summary[8], sections[4], strategy, shareText, generatedAt }, recent[] }
+GET /report/live         → { ok, asOfKST:'10:36', asOfET, items:[{key,label,value,pctText,dir,sub}] }
+GET /report/list         → { ok, types[9], kst, et, recent[] }
+```
+
 ## v4.8.4 📰 데일리 리포트 전면 보강 — 야간선물·미 선물·시간외·뉴스 요약·카드 전체 문단 · 📊 선물 매매동향 주간/야간 배지
 
 ![v4.8.4 리포트 모달 — 야간선물 814.70 +3.82% · 나스닥100 선물 · 마이크론 시간외 -6.84% · 지표 더 보기](screenshots/v484-report-modal.png)

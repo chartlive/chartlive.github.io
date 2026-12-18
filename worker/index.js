@@ -1969,12 +1969,57 @@ function shareHtml(o) {
      AI 실패·검증 탈락 시에도 수집 수치로 결정형 리포트를 반드시 반환한다.
    ══════════════════════════════════════════════════════════════════ */
 const RPT_TTL = 14 * 86400;                 // KV 보관 14일
-const RPT_RECENT_MAX = 7;
+const RPT_RECENT_MAX = 24;                  // 8타임 × 3일치 발행 이력
 const RPT_SITE = 'https://chartlive.github.io/?nav=report';
-const RPT_SECTION_TITLES = ['오늘 시장 한눈에 보기', '반도체·주요 섹터 체크', '환율·금리·매크로 흐름', '오늘/내일 체크 일정 & 마켓라이브 한 줄 전략'];
-const RPT_SECTION_ICONS = ['🌐', '💾', '💱', '📅'];
 const RPT_DOW = ['일', '월', '화', '수', '목', '금', '토'];
 const RPT_FLIGHT = new Map();               // isolate 내 singleflight — 같은 키 생성 1회만
+
+/* ── v1.8.5 (사이트 v4.8.5) · 국장 4타임 + 미장 4타임 = 8타임 체제 ──
+     kr: KST 분(평일) · ny: 뉴욕 현지 분(거래일 월~금).
+     서머타임은 뉴욕 시계를 직접 읽어 자동 대응한다 (겨울 22:30 → 서머 21:30 등). */
+const RPT_TYPES = {
+  pre:     { label: '국장 장전', icon: '🌅', market: 'kr', kr: 8 * 60 + 25, at: '평일 08:25' },
+  noon:    { label: '국장 오전', icon: '☀️', market: 'kr', kr: 11 * 60 + 30, at: '평일 11:30' },
+  pm:      { label: '국장 오후', icon: '⚡', market: 'kr', kr: 13 * 60 + 30, at: '평일 13:30' },
+  close:   { label: '국장 마감', icon: '🌇', market: 'kr', kr: 15 * 60 + 40, at: '평일 15:40' },
+  uspre:   { label: '미장 장전', icon: '🌙', market: 'us', ny: 8 * 60 + 30, at: '개장 1시간 전(한국 22:30·서머 21:30)' },
+  us1:     { label: '미장 전반', icon: '🇺🇸', market: 'us', ny: 11 * 60 + 30, at: '개장 2시간 후(한국 01:30·서머 00:30)' },
+  us2:     { label: '미장 후반', icon: '🔥', market: 'us', ny: 14 * 60, at: '마감 2시간 전(한국 04:00·서머 03:00)' },
+  usclose: { label: '미장 마감', icon: '🏁', market: 'us', ny: 16 * 60 + 15, at: '마감 15분 후(한국 06:15·서머 05:15)' },
+  urgent:  { label: '국장 급변', icon: '🚨', market: 'kr', kr: null, at: '요청 시', ondemand: true },
+};
+const RPT_TYPE_KEYS = ['pre', 'noon', 'pm', 'close', 'uspre', 'us1', 'us2', 'usclose'];
+const RPT_TYPE_ALL = RPT_TYPE_KEYS.concat(['urgent']);
+
+/* 타임별 4섹션 — 미장 타임은 미 지수·빅테크·금리·달러 중심으로 제목을 바꾼다 */
+const RPT_SECTIONS = {
+  pre: [['오늘 시장 한눈에 보기', '🌐'], ['반도체·주요 섹터 체크', '💾'], ['환율·금리·매크로 흐름', '💱'], ['오늘/내일 체크 일정 & 마켓라이브 한 줄 전략', '📅']],
+  close: [['오늘 시장 한눈에 보기', '🌐'], ['반도체·주요 섹터 체크', '💾'], ['환율·금리·매크로 흐름', '💱'], ['오늘/내일 체크 일정 & 마켓라이브 한 줄 전략', '📅']],
+  noon: [['오전장 한눈에 보기', '🌐'], ['주도 섹터·특징주 체크', '💾'], ['수급·환율·금리 흐름', '💱'], ['오후장 관전 포인트 & 한 줄 전략', '📅']],
+  pm: [['오후장 한눈에 보기', '🌐'], ['수급·선물 변화 체크', '💾'], ['환율·금리·매크로 흐름', '💱'], ['막판 관전 포인트 & 한 줄 전략', '📅']],
+  urgent: [['급변 흐름 한눈에 보기', '🌐'], ['급등·급락 섹터 체크', '💾'], ['수급·환율·금리 흐름', '💱'], ['남은 장 관전 포인트 & 한 줄 전략', '📅']],
+  uspre: [['미장 장전 한눈에 보기', '🌐'], ['프리마켓 빅테크·반도체 체크', '💾'], ['금리·달러·원자재 흐름', '💱'], ['오늘 밤 지표·실적 & 관전 포인트', '📅']],
+  us1: [['미장 전반 흐름 한눈에 보기', '🌐'], ['빅테크·반도체 장중 체크', '💾'], ['금리·달러·원자재 흐름', '💱'], ['후반장 관전 포인트 & 한 줄 전략', '📅']],
+  us2: [['미장 후반 추세 한눈에 보기', '🌐'], ['빅테크·반도체 장중 체크', '💾'], ['미10년물·달러·원자재 흐름', '💱'], ['마감까지 관전 포인트 & 한 줄 전략', '📅']],
+  usclose: [['미장 마감 한눈에 보기', '🌐'], ['빅테크·반도체 마감 체크', '💾'], ['금리·달러·원자재 마감', '💱'], ['애프터마켓 & 오늘 국장 영향', '📅']],
+};
+const rptSecs = (type) => RPT_SECTIONS[type] || RPT_SECTIONS.pm;
+const rptMeta = (type) => RPT_TYPES[type] || RPT_TYPES.pm;
+const rptTypeLabel = (type) => rptMeta(type).label;
+const rptIsUs = (type) => rptMeta(type).market === 'us';
+
+/* 뉴욕 현지 시계 — 서머타임 자동 */
+const NY_FMT = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit',
+  hour: '2-digit', minute: '2-digit', hourCycle: 'h23', weekday: 'short',
+});
+const NY_DOW = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+function nyParts() {
+  const o = {};
+  for (const p of NY_FMT.formatToParts(new Date())) o[p.type] = p.value;
+  const h = (+o.hour) % 24, m = +o.minute;
+  return { ymd: o.year + o.month + o.day, mins: h * 60 + m, dow: NY_DOW[o.weekday] != null ? NY_DOW[o.weekday] : 0, hm: pad2(h) + ':' + pad2(m) };
+}
 
 function rptDash(ymd) {
   const s = String(ymd || '').replace(/[^0-9]/g, '');
@@ -2036,30 +2081,80 @@ async function rptKVPut(env, key, val, ttl) {
 async function rptRecent(env) {
   const raw = await rptKVGet(env, 'daily_report:recent');
   const items = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.items) ? raw.items : []);
-  return items.filter((x) => x && x.date && (x.type === 'pre' || x.type === 'close')).slice(0, RPT_RECENT_MAX);
+  return items.filter((x) => x && x.date && RPT_TYPES[x.type]).slice(0, RPT_RECENT_MAX);
+}
+/* 가장 최근에 발행된 유효 리포트 — 발행 이력(daily_report:recent) → latest:{type} 순 */
+async function rptLatestReport(env) {
+  for (const it of (await rptRecent(env)).slice(0, 8)) {
+    const r = await rptKVGet(env, `daily_report:${it.date}:${it.type}`);
+    if (r && r.ok) return r;
+  }
+  let best = null;
+  for (const t of RPT_TYPE_ALL) {
+    const r = await rptKVGet(env, `daily_report:latest:${t}`);
+    if (r && r.ok && (!best || (r.ts || 0) > (best.ts || 0))) best = r;
+  }
+  return best;
 }
 
-/* ── auto: KST 평일 08:25~15:39 → pre · 15:40~23:59 → close · 그 외 null(최근 생성본) ── */
-function rptAutoPick() {
+/* 지금 시각에 발행 시각이 된 타임들 — 5분 크론이 부르면 ±4분 창 안에서만 실행 */
+function rptDueSlots() {
   const p = kstParts();
-  const dow = p.date.getUTCDay();
-  if (dow < 1 || dow > 5) return { type: null };
-  if (p.mins >= 8 * 60 + 25 && p.mins <= 15 * 60 + 39) return { type: 'pre' };
-  if (p.mins >= 15 * 60 + 40) return { type: 'close' };
-  return { type: null };
+  const kdow = p.date.getUTCDay();
+  const ny = nyParts();
+  const out = [];
+  for (const t of RPT_TYPE_KEYS) {
+    const d = RPT_TYPES[t];
+    if (d.market === 'kr') {
+      if (kdow >= 1 && kdow <= 5 && d.kr != null && p.mins >= d.kr && p.mins <= d.kr + 4) out.push({ type: t, ymd: p.ymd });
+    } else if (ny.dow >= 1 && ny.dow <= 5 && d.ny != null && ny.mins >= d.ny && ny.mins <= d.ny + 4) {
+      out.push({ type: t, ymd: ny.ymd });   // 미장 리포트 날짜 = 미국 거래일(뉴욕 날짜)
+    }
+  }
+  return out;
 }
-/* 가장 최근 영업일(장마감) — 생성된 리포트가 하나도 없을 때의 안전망 */
-function rptPrevTradingYmd() {
+/* 특정 타임의 '가장 최근 발행 시각' 날짜 — 오늘 차례가 아직 안 왔으면 직전 영업일 */
+function rptSlotDate(type) {
+  const d = rptMeta(type);
   const p = kstParts();
+  if (d.market === 'us') {
+    const ny = nyParts();
+    const tgt = d.ny != null ? d.ny : 16 * 60 + 15;
+    if (ny.dow >= 1 && ny.dow <= 5 && ny.mins >= tgt) return { ymd: ny.ymd, pending: false };
+    let ymd = ny.ymd;
+    for (let i = 0; i < 8; i++) {
+      ymd = rptShiftYmd(ymd, -1);
+      if (rptDow(ymd) >= 1 && rptDow(ymd) <= 5) break;
+    }
+    return { ymd, pending: true };
+  }
+  const tgt = d.kr != null ? d.kr : 15 * 60 + 40;
+  const dow = p.date.getUTCDay();
+  if (dow >= 1 && dow <= 5 && p.mins >= tgt) return { ymd: p.ymd, pending: false };
   let ymd = p.ymd;
-  let dow = p.date.getUTCDay();
-  if (dow >= 1 && dow <= 5 && p.mins >= 15 * 60 + 40) return ymd;
   for (let i = 0; i < 8; i++) {
     ymd = rptShiftYmd(ymd, -1);
-    dow = rptDow(ymd);
-    if (dow >= 1 && dow <= 5) return ymd;
+    if (rptDow(ymd) >= 1 && rptDow(ymd) <= 5) break;
   }
-  return p.ymd;
+  return { ymd, pending: true };
+}
+/* KV 가 비어 있을 때 첫 생성용 — 지금 시각 기준 가장 가까운 직전 타임 */
+function rptGuessSlot() {
+  const due = rptDueSlots();
+  if (due.length) return due[0];
+  const p = kstParts();
+  const kdow = p.date.getUTCDay();
+  if (kdow >= 1 && kdow <= 5) {
+    const kr = ['pre', 'noon', 'pm', 'close'].filter((t) => p.mins >= RPT_TYPES[t].kr);
+    if (kr.length) return { type: kr[kr.length - 1], ymd: p.ymd };
+  }
+  const ny = nyParts();
+  const us = RPT_TYPE_KEYS.filter((t) => RPT_TYPES[t].market === 'us');
+  if (ny.dow >= 1 && ny.dow <= 5) {
+    const hit = us.filter((t) => ny.mins >= RPT_TYPES[t].ny);
+    if (hit.length) return { type: hit[hit.length - 1], ymd: ny.ymd };
+  }
+  return { type: 'usclose', ymd: rptSlotDate('usclose').ymd };
 }
 
 /* ── 실시간 데이터 수집 — CNBC · 네이버 · KIS · 업비트 · Yahoo · DRAMeXchange · 인베스팅 캘린더 · RSS ── */
@@ -2349,7 +2444,8 @@ async function rptHeadlines() {
 async function rptCollect(env, type, ymd) {
   const dash = rptDash(ymd);
   const p = kstParts();
-  const syms = ['.DJI', '.SPX', '.IXIC', '.SOX', '.VIX', 'NVDA', 'MU', 'AAPL', 'MSFT', 'TSLA', 'TSM', 'AVGO', 'KRW=', 'US10Y', '@CL.1', '.DXY', '.N225'];
+  const usMkt = rptIsUs(type);
+  const syms = ['.DJI', '.SPX', '.IXIC', '.SOX', '.NDX', '.VIX', 'NVDA', 'MU', 'AAPL', 'MSFT', 'TSLA', 'AMZN', 'META', 'GOOGL', 'AMD', 'TSM', 'AVGO', 'KRW=', 'US10Y', '@CL.1', '.DXY', '.N225'];
   const [cn, nvIdx, nvStk, flK, flQ, fut, up, yh, dram, cal, heads, usFutRaw, nightFut] = await Promise.all([
     rptSafe(rptCnbcQuotes(syms), 15000),
     rptSafe(rptNaverQuotes('index', ['KOSPI', 'KOSDAQ']), 10000),
@@ -2363,14 +2459,15 @@ async function rptCollect(env, type, ymd) {
     rptSafe(investingCalendar(), 15000),
     rptSafe(rptHeadlines(), 16000),
     rptSafe(rptYahooFutures(), 12000),
-    rptSafe(type === 'pre' ? rptNightKospiFut(env) : Promise.resolve(null), 18000),
+    rptSafe((type === 'pre' || type === 'usclose') ? rptNightKospiFut(env) : Promise.resolve(null), 18000),
   ]);
 
   const usDefs = [
-    ['.DJI', '다우', 2, 'index'], ['.SPX', 'S&P500', 2, 'index'], ['.IXIC', '나스닥', 2, 'index'],
+    ['.DJI', '다우', 2, 'index'], ['.SPX', 'S&P500', 2, 'index'], ['.IXIC', '나스닥', 2, 'index'], ['.NDX', '나스닥100', 2, 'index'],
     ['.SOX', '필라델피아 반도체', 2, 'index'], ['.VIX', 'VIX', 2, 'index'], ['.N225', '닛케이225', 2, 'index'],
     ['NVDA', '엔비디아', 2, 'stock'], ['MU', '마이크론', 2, 'stock'], ['AAPL', '애플', 2, 'stock'],
     ['MSFT', '마이크로소프트', 2, 'stock'], ['TSLA', '테슬라', 2, 'stock'], ['TSM', 'TSMC', 2, 'stock'], ['AVGO', '브로드컴', 2, 'stock'],
+    ['AMZN', '아마존', 2, 'stock'], ['META', '메타', 2, 'stock'], ['GOOGL', '알파벳', 2, 'stock'], ['AMD', 'AMD', 2, 'stock'],
   ];
   const us = [];
   for (const [sym, label, dp, kind] of usDefs) {
@@ -2412,7 +2509,7 @@ async function rptCollect(env, type, ymd) {
   const futDay = fut && fut.ok ? {
     label: '코스피200 선물', v: fut.price, c: fut.change, pc: fut.changePct, night: !!fut.night,
   } : null;
-  const futRec = (type === 'pre' && nightFut && nightFut.v > 0) ? nightFut : futDay;
+  const futRec = ((type === 'pre' || type === 'usclose') && nightFut && nightFut.v > 0) ? nightFut : futDay;
   const usFut = Array.isArray(usFutRaw) ? usFutRaw.filter((x) => x && x.v > 0) : [];
 
   const btcItem = up && up.ok && Array.isArray(up.items) ? up.items.find((x) => x.m === 'BTC') : null;
@@ -2449,10 +2546,11 @@ async function rptCollect(env, type, ymd) {
   const y = +ymd.slice(0, 4), m = +ymd.slice(4, 6), d = +ymd.slice(6, 8);
   const facts = {
     date: dash, dateLabel: rptDateLabel(ymd), dow: RPT_DOW[rptDow(ymd)], type,
-    typeLabel: type === 'close' ? '장마감' : '장전',
+    typeLabel: rptTypeLabel(type), market: usMkt ? 'us' : 'kr',
     asOf: p.date.getUTCFullYear() + '-' + pad2(p.date.getUTCMonth() + 1) + '-' + pad2(p.date.getUTCDate()) + ' ' + pad2(p.date.getUTCHours()) + ':' + pad2(p.date.getUTCMinutes()) + ' KST',
+    nyNow: (() => { const n = nyParts(); return n.ymd.slice(0, 4) + '-' + n.ymd.slice(4, 6) + '-' + n.ymd.slice(6, 8) + ' ' + n.hm + ' ET'; })(),
     marketPhase: marketPhase(),
-    us, usFut, kospi, kosdaq, samsung, skhynix, fut: futRec, futDay: (type === 'pre' && futDay && futDay.night !== true) ? futDay : null,
+    us, usFut, kospi, kosdaq, samsung, skhynix, fut: futRec, futDay: ((type === 'pre' || type === 'usclose') && futDay && futDay.night !== true) ? futDay : null,
     flow, fx, us10y, wti, dxy, btc,
     dram: dramOut, events, nextEvents,
     headlines: Array.isArray(heads) ? heads : [],
@@ -2466,7 +2564,7 @@ async function rptCollect(env, type, ymd) {
   return facts;
 }
 
-/* ── 지표 칩 (UI 상단 그리드용) ── */
+/* ── 지표 칩 (UI 상단 그리드용) — v4.8.5 · 타임(시장)별 우선순위로 정렬 ── */
 function rptMetrics(f) {
   const M = [];
   const addIdx = (key, label, o, opts = {}) => {
@@ -2480,20 +2578,37 @@ function rptMetrics(f) {
     });
   };
   const stNote = (o) => (o && o.status && /PREOPEN|CLOSE/i.test(o.status)) ? '전일 종가' : '';
+  const usMap = {}; (f.us || []).forEach((x) => { usMap[x.key] = x; });
+  const usFutMap = {}; (f.usFut || []).forEach((x) => { usFutMap[x.key] = x; });
+  const usType = f.market === 'us';
+  const usSub = usType ? '美' : '美 전일';
+
+  /* 국장 */
   addIdx('kospi', '코스피', f.kospi, { sub: stNote(f.kospi) });
   addIdx('kosdaq', '코스닥', f.kosdaq, { sub: stNote(f.kosdaq) });
   if (f.fut) addIdx('kospi200f', f.fut.night ? '코스피200 야간선물' : '코스피200 선물', f.fut, { sub: f.fut.night ? '야간' : '정규' });
-  const usFutMap = {}; (f.usFut || []).forEach((x) => { usFutMap[x.key] = x; });
+  /* 미국 지수 */
+  addIdx('dji', '다우', usMap['.DJI'], { sub: usSub });
+  addIdx('spx', 'S&P500', usMap['.SPX'], { sub: usSub });
+  addIdx('ixic', '나스닥', usMap['.IXIC'], { sub: usSub });
+  addIdx('ndx', '나스닥100', usMap['.NDX'], { sub: usSub });
+  addIdx('sox', '필라델피아 반도체', usMap['.SOX'], { sub: usSub });
+  addIdx('vix', 'VIX', usMap['.VIX'], { sub: '공포지수' });
+  /* 미국 지수선물 */
   if (usFutMap['NQ=F']) addIdx('nqf', '나스닥100 선물', usFutMap['NQ=F'], { sub: '실시간' });
   if (usFutMap['ES=F']) addIdx('esf', 'S&P500 선물', usFutMap['ES=F'], { sub: '실시간' });
-  const usMap = {}; (f.us || []).forEach((x) => { usMap[x.key] = x; });
-  addIdx('dji', '다우', usMap['.DJI'], { sub: '美 전일' });
-  addIdx('spx', 'S&P500', usMap['.SPX'], { sub: '美 전일' });
-  addIdx('ixic', '나스닥', usMap['.IXIC'], { sub: '美 전일' });
-  addIdx('sox', '필라델피아 반도체', usMap['.SOX'], { sub: '美 전일' });
-  addIdx('nvda', '엔비디아', usMap['NVDA'], { sub: '美 전일', cdp: 2 });
-  addIdx('mu', '마이크론', usMap['MU'], { sub: '美 전일', cdp: 2 });
-  /* v4.8.4 · 시간외(애프터/프리마켓) 핵심 반도체주 — 정규장 마감 뒤 흐름을 지표 칩으로 */
+  /* 빅테크·반도체 */
+  addIdx('nvda', '엔비디아', usMap['NVDA'], { sub: usSub, cdp: 2 });
+  addIdx('mu', '마이크론', usMap['MU'], { sub: usSub, cdp: 2 });
+  addIdx('tsla', '테슬라', usMap['TSLA'], { sub: usSub, cdp: 2 });
+  addIdx('aapl', '애플', usMap['AAPL'], { sub: usSub, cdp: 2 });
+  addIdx('msft', '마이크로소프트', usMap['MSFT'], { sub: usSub, cdp: 2 });
+  addIdx('amzn', '아마존', usMap['AMZN'], { sub: usSub, cdp: 2 });
+  addIdx('meta', '메타', usMap['META'], { sub: usSub, cdp: 2 });
+  addIdx('googl', '알파벳', usMap['GOOGL'], { sub: usSub, cdp: 2 });
+  addIdx('amd', 'AMD', usMap['AMD'], { sub: usSub, cdp: 2 });
+  addIdx('tsm', 'TSMC', usMap['TSM'], { sub: usSub, cdp: 2 });
+  /* 시간외(애프터/프리마켓) — 정규장 밖 흐름을 지표 칩으로 */
   for (const sym of ['MU', 'NVDA', 'TSLA']) {
     const u = usMap[sym];
     if (u && u.ext && u.ext.p > 0) {
@@ -2501,22 +2616,116 @@ function rptMetrics(f) {
       addIdx(sym.toLowerCase() + '_ext', u.label + (pre ? ' 프리마켓' : ' 시간외'), { v: u.ext.p, c: u.ext.c, pc: u.ext.pc }, { sub: pre ? '프리' : '애프터', cdp: 2 });
     }
   }
+  /* 매크로 */
   if (f.fx) addIdx('usdkrw', '원/달러', f.fx, { unit: '원', cdp: 2, sub: '환율' });
-  addIdx('us10y', '미 10년물', f.us10y, { value: rptNum(f.us10y.v, 3) + '%', chgText: (f.us10y.c > 0 ? '+' : '') + rptNum(f.us10y.c, 3), pctText: '', pdp: 2, sub: '금리' });
+  if (f.us10y) addIdx('us10y', '미 10년물', f.us10y, { value: rptNum(f.us10y.v, 3) + '%', chgText: (f.us10y.c > 0 ? '+' : '') + rptNum(f.us10y.c, 3), pctText: '', pdp: 2, sub: '금리' });
+  if (f.dxy) addIdx('dxy', '달러인덱스', f.dxy, { value: rptNum(f.dxy.v, 3), chgText: (f.dxy.c > 0 ? '+' : '') + rptNum(f.dxy.c, 3), pdp: 2, sub: '달러' });
   if (f.wti) addIdx('wti', 'WTI', f.wti, { value: '$' + rptNum(f.wti.v, 2), cdp: 2, sub: '원유' });
   if (f.btc) addIdx('btc', '비트코인', { v: f.btc.krw, c: 0, pc: f.btc.pc }, { unit: '원', value: rptNum(f.btc.krw, 0) + '원', chgText: '', sub: f.btc.kimchi != null ? ('김프 ' + rptPct(f.btc.kimchi, 2)) : '원화' });
   addIdx('samsung', '삼성전자', f.samsung, { unit: '원', dp: 0, cdp: 0, sub: stNote(f.samsung) || '국내' });
   addIdx('skhynix', 'SK하이닉스', f.skhynix, { unit: '원', dp: 0, cdp: 0, sub: stNote(f.skhynix) || '국내' });
+
+  const order = usType
+    ? ['ixic', 'spx', 'dji', 'ndx', 'sox', 'nqf', 'esf', 'vix', 'nvda', 'mu', 'mu_ext', 'nvda_ext', 'tsla', 'tsla_ext', 'aapl', 'msft', 'amzn', 'meta', 'googl', 'amd', 'tsm', 'us10y', 'dxy', 'usdkrw', 'wti', 'kospi200f', 'kospi', 'kosdaq', 'samsung', 'skhynix', 'btc']
+    : ['kospi', 'kosdaq', 'kospi200f', 'nqf', 'esf', 'dji', 'spx', 'ixic', 'ndx', 'sox', 'vix', 'nvda', 'mu', 'mu_ext', 'nvda_ext', 'tsla_ext', 'usdkrw', 'us10y', 'dxy', 'wti', 'btc', 'samsung', 'skhynix', 'tsla', 'aapl', 'msft', 'amzn', 'meta', 'googl', 'amd', 'tsm'];
+  const rank = (k) => { const i = order.indexOf(k); return i < 0 ? 900 : i; };
+  M.sort((a, b) => rank(a.key) - rank(b.key));
   return M;
 }
 
 /* ── AI 프롬프트 ── */
-function rptSystemPrompt(type) {
+/* 타임별 프롬프트 가이드 — 8타임이 같은 규칙·다른 초점을 쓰도록 */
+function rptKindBrief(type) {
+  switch (type) {
+    case 'pre': return '국장 장전 리포트 — 간밤 미 증시 마감·미국 선물 실시간 흐름·코스피200 야간선물·주요주 시간외를 중심으로, 오늘 국내 장에서 볼 포인트를 정리한다.';
+    case 'noon': return '국장 오전 리포트 — 오늘 개장 뒤 오전장 현재가(코스피·코스닥·수급·주도 섹터·특징주)를 중심으로, 오후장에 이어질 흐름을 정리한다. 국내 지수·종목 수치는 전일 종가가 아니라 장중 현재가다.';
+    case 'pm': return '국장 오후 리포트 — 오후장 현재 수급 변화·코스피200 선물·환율 흐름과 막판(종가 동시호가 전) 관전 포인트를 정리한다. 국내 수치는 장중 현재가다.';
+    case 'close': return '국장 마감 리포트 — 오늘 국내 장 마감 결과(지수·수급·선물)를 중심으로, 밤사이 미 증시 일정과 시간외 흐름을 전망한다.';
+    case 'usclose': return '미장 마감 리포트 — 방금 마감한 미국 정규장(나스닥·S&P500·다우·필라델피아 반도체)과 빅테크·반도체 마감, 애프터마켓, 미 10년물·달러·원달러, 코스피200 야간선물 마감을 정리하고 오늘 국장에 미칠 영향을 짚는다.';
+    case 'uspre': return '미장 장전 리포트 — 개장을 앞둔 미국 프리마켓(빅테크·반도체 프리마켓 등락), 나스닥100·S&P500 선물, 오늘 밤 미국 경제지표·실적 일정, 한국 야간장 결과를 정리한다.';
+    case 'us1': return '미장 전반 리포트 — 미국 정규장 개장 2시간 뒤 장중 흐름(나스닥·S&P500·다우·필라델피아 반도체·빅테크 장중 변동)과 금리·달러를 정리한다. 미국 지수·종목 수치는 장중 현재가다.';
+    case 'us2': return '미장 후반 리포트 — 미국 정규장 마감 2시간 전 시점의 후반 추세(지수·반도체·빅테크), 미 10년물 국채금리·달러·원자재, 막판 관전 포인트를 정리한다. 미국 수치는 장중 현재가다.';
+    default: return '국장 급변 리포트 — 장중 급등·급락이 나온 시점의 지수·수급·주도 섹터와 남은 장 관전 포인트를 정리한다.';
+  }
+}
+function rptSummaryGuide(type) {
+  if (rptIsUs(type)) return [
+    '· summary: 정확히 8개. 순서 고정 —',
+    '  [1] 미국 4대 지수(나스닥·S&P500·다우·필라델피아 반도체) 등락률과 지수,',
+    '  [2] 미국 주가지수 선물(나스닥100 선물·S&P500 선물) 실시간 등락률,',
+    '  [3] 빅테크·반도체 대표주(엔비디아·마이크론·테슬라·애플 등)의 정규장 등락과 프리/애프터마켓 등락,',
+    '  [4] 미 10년물 국채금리·달러인덱스·원/달러,',
+    '  [5] 필라델피아 반도체지수와 DRAM 현물가 등 반도체 사이클 지표,',
+    '  [6] WTI·비트코인/김치프리미엄,',
+    '  [7] 코스피·코스닥(DATA 의 시장 상태에 맞춰 표기)과 코스피200 야간선물 — 한국 시장 영향,',
+    '  [8] 오늘 밤(또는 오늘) 미국 주요 일정·실적 또는 핵심 헤드라인 한 줄. DATA 에 없는 항목만 건너뛴다.',
+  ];
   return [
-    '너는 한국 주식·증시 앱 "마켓라이브"의 데일리 시황 리포트 에디터다.',
-    '사용자는 장 시작 전(장전 리포트) 또는 장 마감 후(장마감 리포트)에 이 리포트를 카톡 단톡방에 공유한다.',
-    '독자는 아침 3분 안에 "간밤 미국 시장·아시아 선물·오늘 국내 장에 미칠 영향"을 파악하려는 개인 투자자다.',
-    '한지영·김영환 애널리스트의 모닝노트처럼 숫자만 나열하지 말고 "왜 그랬는지 → 무엇이 이어지는지 → 오늘 국내 장에서 무엇을 볼지"를 연결해 읽을 맛 있게 쓴다.',
+    '· summary: 정확히 8개. 순서 고정 —',
+    '  [1] 간밤 미 증시 4대 지수(다우·S&P500·나스닥·필라델피아 반도체) 등락률과 지수,',
+    '  [2] 미국 주가지수 선물(나스닥100 선물·S&P500 선물) 현재 시각 실시간 등락률,',
+    '  [3] 코스피·코스닥과 코스피200 선물(장전이면 야간선물 마감, 장중이면 현재가, 장마감이면 마감가),',
+    '  [4] 수급(외국인·기관·개인, 억원),',
+    '  [5] 반도체 대표주 — 엔비디아·마이크론·TSMC·브로드컴의 정규장 등락과 시간외(애프터/프리마켓) 등락, 삼성전자·SK하이닉스,',
+    '  [6] 원/달러·미 10년물·달러인덱스,',
+    '  [7] WTI·비트코인/김치프리미엄,',
+    '  [8] DRAM 현물가 또는 핵심 헤드라인 한 줄. DATA 에 없는 항목만 건너뛴다.',
+  ];
+}
+function rptSecGuide(type) {
+  const secs = rptSecs(type);
+  const out = [
+    '· 각 섹션은 2~3개 문단, 각 문단은 2~3문장으로 쓴다. 문단마다 역할을 나눈다: (원인·배경) → (수치 비교) → (다음 타임·국장 영향 관전 포인트).',
+    '  짧은 토막 문장 1~2개로 끝내지 말고, 수치와 뉴스 배경을 엮어 입체적으로 서술한다.',
+  ];
+  if (rptIsUs(type)) {
+    out.push(
+      '· sections[0] ' + secs[0][0] + ':',
+      '  (1) 미국 4대 지수 등락과 그 배경(헤드라인에 원인이 있으면 인용),',
+      '  (2) "나스닥100 선물 -0.83% / S&P500 선물 -0.42%"처럼 미국 주가지수 선물의 실시간 흐름을 반드시 넣는다,',
+      '  (3) 빅테크·반도체 대표주 흐름(정규장·프리마켓·애프터마켓을 구분),',
+      '  (4) 미 10년물·달러인덱스·원/달러, 코스피200 야간선물을 엮어 오늘(또는 내일) 국장 출발에 미칠 영향을 한 문장으로 전망한다.',
+      '· sections[1] ' + secs[1][0] + ':',
+      '  (1) 필라델피아 반도체지수 등락,',
+      '  (2) 엔비디아·마이크론·AMD·TSMC·브로드컴의 정규장 등락 — 프리/애프터마켓 수치가 있으면 "정규장 상승 마감 후 애프터마켓 하락"처럼 방향과 수치를 둘 다 쓴다,',
+      '  (3) 마이크론 등 실적·가이던스·수출규제 헤드라인이 있으면 그 내용과 시간외 반응을 헤드라인 제목·요약 범위 안에서 설명,',
+      '  (4) 애플·마이크로소프트·테슬라·아마존·메타·알파벳 등 빅테크 흐름과 DRAMeXchange 현물가(DDR5 이름·평균가·기준일)를 넣는다.',
+      '· sections[2] ' + secs[2][0] + ':',
+      '  (1) 미 10년물 금리, (2) 달러인덱스, (3) 원/달러 환율, (4) WTI 유가, (5) 비트코인·김치프리미엄 — 달러인덱스와 김치프리미엄을 반드시 넣고, 금리·달러 흐름이 기술주 밸류에이션에 주는 방향을 한 문장으로 해석한다.',
+      '· sections[3] ' + secs[3][0] + ':',
+      '  (1) 미국 주요 일정(시각·지표·이전/예상/실제, 한국시간 병기), (2) 빅테크 실적·발표 일정,',
+      '  (3) 헤드라인 흐름 — 시장에 가장 중요한 3~5건을 골라 제목과 요약의 이유·배경을 1문장씩 풀어 쓴다. 미국 지수·반도체·실적 헤드라인과 국내 증시 헤드라인을 고르게 포함한다.',
+      '  (4) 관전 포인트와 국장 영향. strategy 필드에는 한 줄 전략(관전 포인트) 한 문장.',
+    );
+  } else {
+    out.push(
+      '· sections[0] ' + secs[0][0] + ':',
+      '  (1) 간밤 미 증시 4대 지수 등락과 그 배경(헤드라인에 원인이 있으면 인용),',
+      '  (2) "현재 시각 나스닥100 선물 -0.83% / S&P500 선물 -0.42%"처럼 미국 주가지수 선물의 실시간 흐름을 반드시 넣는다,',
+      '  (3) 코스피200 선물 — 장전이면 야간선물 마감가와 전일 정규장 종가 비교, 장중이면 현재가, 장마감이면 마감가,',
+      '  (4) 코스피·코스닥과 외국인·기관·개인 수급 숫자(예: 외국인 4,259억원 순매도). 지금 흐름을 헤드라인과 연결해 다음 타임(오후장·마감·다음 날) 전망을 한 문장으로 쓴다.',
+      '· sections[1] ' + secs[1][0] + ':',
+      '  (1) 필라델피아 반도체지수 등락,',
+      '  (2) 엔비디아·마이크론·TSMC·브로드컴의 정규장 등락과 시간외 등락 — 시간외가 있으면 "정규장 상승 마감 후 애프터마켓 하락"처럼 방향과 수치를 둘 다 쓴다,',
+      '  (3) 마이크론 등 실적·가이던스·수출규제 헤드라인이 있으면 그 내용과 시간외 반응을 헤드라인 제목·요약 범위 안에서 설명,',
+      '  (4) 삼성전자·SK하이닉스와 DRAMeXchange 현물가(DDR5 이름·평균가·기준일) — DRAM 현물가를 반드시 넣는다.',
+      '· sections[2] ' + secs[2][0] + ':',
+      '  (1) 원/달러 환율, (2) 미 10년물 금리와 달러인덱스, (3) WTI 유가, (4) 비트코인·김치프리미엄 — 달러인덱스와 김치프리미엄을 반드시 넣고, 환율·금리 흐름이 국내 증시에 주는 방향을 한 문장으로 해석한다.',
+      '· sections[3] ' + secs[3][0] + ':',
+      '  (1) 오늘 주요 일정(시각·국가·지표·이전/예상/실제), (2) 다음 영업일 주요 일정,',
+      '  (3) 헤드라인 흐름 — 12~15건 중 시장에 가장 중요한 3~5건을 골라 제목과 요약의 이유·배경을 1문장씩 풀어 쓴다. 국내 증시 시황(코스피·코스닥, 특징주) 헤드라인과 글로벌 반도체·실적·시간외 헤드라인을 반드시 고르게 포함한다.',
+      '  (4) 관전 포인트. 일정이 비어 있으면 오늘 헤드라인과 오늘 일정만으로 쓴다. strategy 필드에는 한 줄 전략(관전 포인트) 한 문장.',
+    );
+  }
+  return out;
+}
+function rptSystemPrompt(type) {
+  const secs = rptSecs(type);
+  return [
+    '너는 한국 주식·증시 앱 "마켓라이브"의 시황 리포트 에디터다.',
+    '사용자는 이 리포트를 카톡 단톡방에 공유한다. 하루에 국장 4번(장전·오전·오후·마감)과 미장 4번(장전·전반·후반·마감), 모두 8번 발행되는 짧은 타임 리포트다.',
+    '독자는 2~3분 안에 "지금 시장이 어디로 가는지, 다음 타임에 무엇을 볼지"를 파악하려는 개인 투자자다.',
+    '한지영·김영환 애널리스트의 모닝노트처럼 숫자만 나열하지 말고 "왜 그랬는지 → 무엇이 이어지는지 → 다음에 무엇을 볼지"를 연결해 읽을 맛 있게 쓴다.',
     '아래 DATA(JSON)에 들어 있는 실제 수치와 헤드라인(제목+요약)만 근거로 한국어 리포트를 쓴다.',
     '',
     '절대 규칙(위반 시 출력 폐기):',
@@ -2531,39 +2740,14 @@ function rptSystemPrompt(type) {
     '{"summary":["핵심 요약 8개(각 한 문장, 핵심 숫자 포함)"],',
     ' "sections":[{"paras":["문단1","문단2","문단3"]},{"paras":["문단1","문단2","문단3"]},{"paras":["문단1","문단2"]},{"paras":["문단1","문단2","문단3"]}],',
     ' "strategy":"마켓라이브 한 줄 전략(관전 포인트)"}',
-    'sections 는 반드시 4개, 순서는 ① 오늘 시장 한눈에 보기 ② 반도체·주요 섹터 체크 ③ 환율·금리·매크로 흐름 ④ 오늘/내일 체크 일정 & 마켓라이브 한 줄 전략.',
+    'sections 는 반드시 4개, 순서는 ① ' + secs[0][0] + ' ② ' + secs[1][0] + ' ③ ' + secs[2][0] + ' ④ ' + secs[3][0] + '.',
     '',
     '[구성 — 반드시 지킨다]',
-    '· summary: 정확히 8개. 순서 고정 —',
-    '  [1] 간밤 미 증시 4대 지수(다우·S&P500·나스닥·필라델피아 반도체) 등락률과 지수,',
-    '  [2] 미국 주가지수 선물(나스닥100 선물·S&P500 선물) 현재 시각 실시간 등락률,',
-    '  [3] 코스피·코스닥(장전이면 전일 종가)과 코스피200 야간선물(장전) 또는 코스피200 선물 마감(장마감),',
-    '  [4] 수급(외국인·기관·개인, 억원),',
-    '  [5] 반도체 대표주 — 엔비디아·마이크론·TSMC·브로드컴의 정규장 등락과 시간외(애프터/프리마켓) 등락, 삼성전자·SK하이닉스,',
-    '  [6] 원/달러·미 10년물,',
-    '  [7] WTI·비트코인/김치프리미엄,',
-    '  [8] DRAM 현물가 또는 핵심 헤드라인 한 줄. DATA 에 없는 항목만 건너뛴다.',
-    '· 각 섹션은 2~3개 문단, 각 문단은 2~3문장으로 쓴다. 문단마다 역할을 나눈다: (원인·배경) → (수치 비교) → (국내 장 영향·관전 포인트).',
-    '  짧은 토막 문장 1~2개로 끝내지 말고, 수치와 뉴스 배경을 엮어 입체적으로 서술한다.',
-    '· sections[0] 오늘 시장 한눈에 보기:',
-    '  (1) 간밤 미 증시 4대 지수 등락과 그 배경(헤드라인에 원인이 있으면 인용),',
-    '  (2) "현재 시각 나스닥100 선물 -0.83% / S&P500 선물 -0.42%"처럼 미국 주가지수 선물의 실시간 흐름을 반드시 넣는다,',
-    '  (3) 코스피200 야간선물 마감가와 등락률(장전) — 전일 정규장 선물 종가가 있으면 비교한다. 장마감이면 오늘 코스피200 선물 마감,',
-    '  (4) 코스피·코스닥(장전이면 전일 종가 기준이라고 명시)과 외국인·기관·개인 수급 숫자(예: 외국인 4,259억원 순매도). 오늘 국내 장 출발 방향을 헤드라인(마이크론 시간외 약세, 뉴욕증시 반등 등)과 연결해 한 문장으로 전망한다.',
-    '· sections[1] 반도체·주요 섹터 체크:',
-    '  (1) 필라델피아 반도체지수 등락,',
-    '  (2) 엔비디아·마이크론·TSMC·브로드컴의 정규장 등락과 시간외 등락 — 시간외가 있으면 "정규장 +7.24% 마감 후 애프터마켓 -7.54%"처럼 둘 다 쓴다,',
-    '  (3) 마이크론 등 실적·가이던스·수출규제 헤드라인이 있으면 그 내용과 시간외 반응을 헤드라인 제목·요약 범위 안에서 설명,',
-    '  (4) 삼성전자·SK하이닉스 전일 종가와 DRAMeXchange 현물가(DDR5 이름·평균가·기준일) — DRAM 현물가를 반드시 넣는다.',
-    '· sections[2] 환율·금리·매크로 흐름:',
-    '  (1) 원/달러 환율, (2) 미 10년물 금리와 달러인덱스, (3) WTI 유가, (4) 비트코인·김치프리미엄 — 달러인덱스와 김치프리미엄을 반드시 넣고, 환율·금리 흐름이 국내 증시에 주는 방향을 한 문장으로 해석한다.',
-    '· sections[3] 오늘/내일 체크 일정 & 한 줄 전략:',
-    '  (1) 오늘 주요 일정(시각·국가·지표·이전/예상/실제), (2) 내일 이후 주요 일정,',
-    '  (3) 헤드라인 흐름 — 12~15건 중 시장에 가장 중요한 3~5건을 골라 제목과 요약의 이유·배경을 1문장씩 풀어 쓴다. 국내 증시 시황(코스피·코스닥 출발, 특징주) 헤드라인과 글로벌 반도체·실적·시간외 헤드라인을 반드시 고르게 포함한다.',
-    '  (4) 관전 포인트. 내일 일정이 비어 있으면 오늘 헤드라인과 오늘 일정만으로 쓴다. strategy 필드에는 한 줄 전략(관전 포인트) 한 문장.',
+    ...rptSummaryGuide(type),
+    ...rptSecGuide(type),
     '· 국내 지수·종목의 상태가 PREOPEN 이면 "전일 종가" 기준이라고 표기하고 "거래 중"이라고 쓰지 않는다. 시장상태가 "진행 중(장중)"이면 지수·종목 수치는 현재가이므로 "전일 종가"라고 쓰지 않는다.',
     '· 시간외(애프터마켓/프리마켓) 수치는 반드시 "정규장"과 "시간외"를 구분해서 쓴다.',
-    '종류: ' + (type === 'close' ? '장마감 리포트 — 오늘 국내 장 마감 결과(지수·수급·선물)를 중심으로, 밤사이 미 증시 일정과 시간외 흐름을 전망한다.' : '장전 리포트 — 간밤 미 증시 마감·미국 선물 실시간 흐름·코스피200 야간선물·주요주 시간외를 중심으로, 오늘 국내 장에서 볼 포인트를 정리한다.'),
+    '종류: ' + rptKindBrief(type),
     '문체: 담백한 증권사 모닝노트 톤. 존댓말. 문단마다 "·" 기호로 시작하지 않는다. 각 문단은 완전한 문장으로 끝낸다.',
   ].join('\n');
 }
@@ -2694,27 +2878,34 @@ async function rptAiGenerate(env, facts, metrics) {
     { role: 'system', content: rptSystemPrompt(facts.type) },
     { role: 'user', content: 'DATA(JSON):\n' + dataStr.slice(0, 20000) + '\n\n위 DATA 만으로 JSON 리포트를 작성하라. 숫자는 DATA 표기 그대로만 인용한다.' },
   ];
-  const models = ['@cf/mistralai/mistral-small-3.1-24b-instruct', '@cf/meta/llama-3.3-70b-instruct-fp8-fast']
-    .concat(AI_MODELS.filter((m) => m !== '@cf/mistralai/mistral-small-3.1-24b-instruct' && m !== '@cf/meta/llama-3.3-70b-instruct-fp8-fast'));
+  /* v4.8.5 · 리포트는 모델 2개만 시도한다 — 무료 뉴런 하루 10,000 안에서 8타임을 돌리려면
+     실패 재시도 비용을 줄여야 한다. 한국어·JSON 안정성이 확인된 scout → mistral-small 순서. */
+  const models = ['@cf/meta/llama-4-scout-17b-16e-instruct', '@cf/mistralai/mistral-small-3.1-24b-instruct'];
   const errs = [];
   for (const model of models) {
     let text = '';
     try {
       const r = await env.AI.run(model, { messages, max_tokens: 2800, temperature: 0.25 });
       text = aiText(r);
-    } catch (e) { errs.push(model.split('/').pop() + ':' + String((e && e.message) || e).slice(0, 70)); continue; }
+    } catch (e) {
+      const msg = String((e && e.message) || e);
+      errs.push(model.split('/').pop() + ':' + msg.slice(0, 70));
+      if (/4006|neurons|allocation/i.test(msg)) break;   // 무료 뉴런 소진 — 다른 모델도 동일
+      continue;
+    }
     const j = rptParseJson(text);
     if (!j) { errs.push(model.split('/').pop() + ':json(' + text.length + ',' + text.slice(-50).replace(/\s+/g, ' ') + ')'); continue; }
     const summary = (Array.isArray(j.summary) ? j.summary : []).map((s) => String(s || '').replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 8);
     const secsIn = Array.isArray(j.sections) ? j.sections : [];
     if (summary.length < 5 || secsIn.length < 4) { errs.push(model.split('/').pop() + ':shape'); continue; }
-    const sections = RPT_SECTION_TITLES.map((title, i) => {
+    const secDefs = rptSecs(facts.type);
+    const sections = secDefs.map((def, i) => {
       const s = secsIn[i] || {};
       let paras = s.paras != null ? s.paras : s.paragraphs;
       if (typeof paras === 'string') paras = [paras];
       if (!Array.isArray(paras)) paras = [];
       paras = paras.map((x) => String(x || '').replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 4);
-      return { no: i + 1, icon: RPT_SECTION_ICONS[i], title: (i + 1) + '. ' + title, paras };
+      return { no: i + 1, icon: def[1], title: (i + 1) + '. ' + def[0], paras };
     }).filter((s) => s.paras.length > 0);
     if (sections.length < 4) { errs.push(model.split('/').pop() + ':sections'); continue; }
     /* v4.8.4 · 품질 게이트 — 섹션마다 문단 2개+ · 150자+ 이어야 '알찬 리포트'로 인정(토막 리포트는 다음 모델/결정형) */
@@ -2731,7 +2922,7 @@ async function rptAiGenerate(env, facts, metrics) {
   throw new Error('AI 리포트 실패 — ' + errs.join(' | ').slice(0, 320));
 }
 
-/* ── 결정형 리포트 (AI 실패·검증 탈락 시에도 반환 — v4.8.4 야간선물·미 선물·시간외·헤드라인 포함 3~4문단) ── */
+/* ── 결정형 리포트 (AI 실패·검증 탈락 시에도 반환 — v4.8.5 국장·미장 8타임 문구 분기) ── */
 function rptDeterministic(f, metrics) {
   const u = {}; (f.us || []).forEach((x) => { u[x.key] = x; });
   const lineUs = (sym) => { const x = u[sym]; return x ? `${x.label} ${rptNum(x.v, x.dp)} (${rptPct(x.pc, 2)})` : null; };
@@ -2748,37 +2939,73 @@ function rptDeterministic(f, metrics) {
     if (!fl) return null;
     return `${nm} 외국인 ${rptSignedEok(fl.foreign)} · 기관 ${rptSignedEok(fl.institution)} · 개인 ${rptSignedEok(fl.personal)}`;
   };
-
-  /* summary 8개 — 미 증시 / 미 선물 / 국내 지수·선물 / 수급 / 반도체(정규+시간외) / 환율·금리 / WTI·코인 / DRAM·헤드라인 */
-  const summary = [];
-  const usHead = ['.DJI', '.SPX', '.IXIC', '.SOX'].map((s) => { const x = u[s]; return x ? `${x.label} ${rptPct(x.pc, 2)}` : null; }).filter(Boolean);
-  if (usHead.length) summary.push(`간밤 미 증시: ${usHead.join(' · ')}`);
-  const usFutHead = [futSym('NQ=F'), futSym('ES=F')].filter(Boolean);
-  if (usFutHead.length) summary.push(`미 선물 실시간: ${usFutHead.join(' · ')}`);
-  const krHead = [kLabel, qLabel].filter(Boolean).join(' · ');
-  if (krHead || futLine) summary.push([krHead, futLine ? `${futLine}${f.fut.night ? ' (야간)' : ''}` : null].filter(Boolean).join(' · '));
+  const usType = f.market === 'us';
+  const intraday = (f.type === 'noon' || f.type === 'pm' || f.type === 'urgent');
+  const bigTech = ['NVDA', 'MU', 'TSLA', 'AAPL', 'MSFT', 'AMZN', 'META', 'GOOGL', 'AMD', 'TSM'].map((s) => lineUs(s)).filter(Boolean);
+  const extAll = ['MU', 'NVDA', 'TSLA', 'TSM', 'AAPL', 'AMD'].map(extLine).filter(Boolean);
   const flK = flowLine(f.flow.kospi, '코스피');
-  if (flK) summary.push(flK);
-  const semi = [lineUs('NVDA'), lineUs('MU'), extLine('MU'), f.samsung ? `삼성전자 ${rptNum(f.samsung.v, 0)}원 (${rptPct(f.samsung.pc, 2)})` : null, f.skhynix ? `SK하이닉스 ${rptNum(f.skhynix.v, 0)}원 (${rptPct(f.skhynix.pc, 2)})` : null].filter(Boolean);
-  if (semi.length) summary.push(`반도체: ${semi.join(' · ')}`);
-  const fxRate = [f.fx ? `원/달러 ${rptNum(f.fx.v, 2)}원 (${rptNum(f.fx.c, 2)})` : null, f.us10y ? `미 10년물 ${rptNum(f.us10y.v, 3)}%` : null].filter(Boolean);
-  if (fxRate.length) summary.push(fxRate.join(' · '));
-  if (f.wti) summary.push(`WTI $${rptNum(f.wti.v, 2)} (${rptPct(f.wti.pc, 2)})${f.dxy ? ` · 달러인덱스 ${rptNum(f.dxy.v, 3)}` : ''}`);
-  if (f.btc) summary.push(`비트코인 ${rptNum(f.btc.krw, 0)}원 (${rptPct(f.btc.pc, 2)})${f.btc.kimchi != null ? ` · 김치프리미엄 ${rptPct(f.btc.kimchi, 2)}` : ''}`);
-  const dramLine = (f.dram || []).map((d) => `${d.name} $${rptNum(d.avg, 3)}`).join(' · ');
-  if (dramLine) summary.push(`DRAMeXchange 현물가: ${dramLine}`);
+  const flQ = flowLine(f.flow.kosdaq, '코스닥');
+  const usFutHead = [futSym('NQ=F'), futSym('ES=F')].filter(Boolean);
+  const usHead = ['.DJI', '.SPX', '.IXIC', '.SOX'].map((s) => { const x = u[s]; return x ? `${x.label} ${rptPct(x.pc, 2)}` : null; }).filter(Boolean);
+  const evFmt = (e) => `${e.time} ${e.country ? e.country + ' ' : ''}${e.event}${e.forecast ? ' (예상 ' + e.forecast + (e.previous ? ', 이전 ' + e.previous : '') + ')' : ''}${e.actual ? ' 실제 ' + e.actual : ''}`;
 
-  /* 1. 오늘 시장 한눈에 보기 — 미 증시 → 미 선물 실시간 → 국내 지수·야간선물 → 수급 (3~4문단) */
+  /* summary 8개 — 미장 타임은 미 지수·빅테크·금리 우선 */
+  const summary = [];
+  if (usType) {
+    if (usHead.length) summary.push(`미 증시: ${usHead.join(' · ')}`);
+    if (usFutHead.length) summary.push(`미 선물 실시간: ${usFutHead.join(' · ')}`);
+    if (bigTech.length) summary.push(`빅테크·반도체: ${bigTech.slice(0, 5).join(' · ')}`);
+    if (extAll.length) summary.push(`시간외: ${extAll.slice(0, 3).join(' · ')}`);
+    const macro = [f.us10y ? `미 10년물 ${rptNum(f.us10y.v, 3)}%` : null, f.dxy ? `달러인덱스 ${rptNum(f.dxy.v, 3)}` : null, f.fx ? `원/달러 ${rptNum(f.fx.v, 2)}원 (${rptPct(f.fx.pc, 2)})` : null].filter(Boolean);
+    if (macro.length) summary.push(macro.join(' · '));
+    if (u['.SOX']) summary.push(`필라델피아 반도체 ${rptNum(u['.SOX'].v, 2)} (${rptPct(u['.SOX'].pc, 2)})`);
+    const krHead = [kLabel, qLabel].filter(Boolean).join(' · ');
+    if (krHead || futLine) summary.push([krHead, futLine ? `${futLine}${f.fut.night ? ' (야간)' : ''}` : null].filter(Boolean).join(' · '));
+    if (f.wti) summary.push(`WTI $${rptNum(f.wti.v, 2)} (${rptPct(f.wti.pc, 2)})`);
+    if (f.btc) summary.push(`비트코인 ${rptNum(f.btc.krw, 0)}원 (${rptPct(f.btc.pc, 2)})${f.btc.kimchi != null ? ` · 김치프리미엄 ${rptPct(f.btc.kimchi, 2)}` : ''}`);
+    const evLine = (f.events || []).slice(0, 2).map(evFmt).join(' · ');
+    if (evLine) summary.push(`오늘 일정: ${evLine}`);
+  } else {
+    if (usHead.length) summary.push(`간밤 미 증시: ${usHead.join(' · ')}`);
+    if (usFutHead.length) summary.push(`미 선물 실시간: ${usFutHead.join(' · ')}`);
+    const krHead = [kLabel, qLabel].filter(Boolean).join(' · ');
+    if (krHead || futLine) summary.push([krHead, futLine ? `${futLine}${f.fut.night ? ' (야간)' : ''}` : null].filter(Boolean).join(' · '));
+    if (flK) summary.push(flK);
+    const semi = [lineUs('NVDA'), lineUs('MU'), extLine('MU'), f.samsung ? `삼성전자 ${rptNum(f.samsung.v, 0)}원 (${rptPct(f.samsung.pc, 2)})` : null, f.skhynix ? `SK하이닉스 ${rptNum(f.skhynix.v, 0)}원 (${rptPct(f.skhynix.pc, 2)})` : null].filter(Boolean);
+    if (semi.length) summary.push(`반도체: ${semi.join(' · ')}`);
+    const fxRate = [f.fx ? `원/달러 ${rptNum(f.fx.v, 2)}원 (${rptNum(f.fx.c, 2)})` : null, f.us10y ? `미 10년물 ${rptNum(f.us10y.v, 3)}%` : null].filter(Boolean);
+    if (fxRate.length) summary.push(fxRate.join(' · '));
+    if (f.wti) summary.push(`WTI $${rptNum(f.wti.v, 2)} (${rptPct(f.wti.pc, 2)})${f.dxy ? ` · 달러인덱스 ${rptNum(f.dxy.v, 3)}` : ''}`);
+    if (f.btc) summary.push(`비트코인 ${rptNum(f.btc.krw, 0)}원 (${rptPct(f.btc.pc, 2)})${f.btc.kimchi != null ? ` · 김치프리미엄 ${rptPct(f.btc.kimchi, 2)}` : ''}`);
+    const dramLine = (f.dram || []).map((d) => `${d.name} $${rptNum(d.avg, 3)}`).join(' · ');
+    if (dramLine) summary.push(`DRAMeXchange 현물가: ${dramLine}`);
+  }
+
+  /* 1. 시장 한눈에 보기 */
   const s1 = [];
-  if (f.type === 'pre') {
+  if (usType) {
+    if (usHead.length) {
+      const tense = (f.type === 'usclose') ? '마감했습니다' : (f.type === 'uspre' ? '전일 정규장에서 마감했습니다' : '장중입니다');
+      s1.push(`미국 증시는 ${['.DJI', '.SPX', '.IXIC', '.SOX'].map(lineUs).filter(Boolean).join(', ')}로 ${tense}. 필라델피아 반도체지수와 나스닥의 방향이 국내 반도체 대형주 심리에 그대로 이어지는 구간입니다.`);
+    }
+    if (usFutHead.length) s1.push(`미국 주가지수 선물은 ${usFutHead.join(', ')}로 거래 중입니다. 현물 지수와 선물 방향이 엇갈리는지가 다음 타임의 첫 단서입니다.`);
+    if (futLine) s1.push(`${f.fut.label}은 ${rptNum(f.fut.v, 2)} (${rptPct(f.fut.pc, 2)})입니다.${f.futDay ? ` 전일 정규장 선물 종가는 ${rptNum(f.futDay.v, 2)} (${rptPct(f.futDay.pc, 2)})입니다.` : ''}`);
+    if (kLabel || qLabel) s1.push(`한국 증시는 ${[kLabel, qLabel].filter(Boolean).join(', ')}로, 미장 흐름이 다음 국장 출발에 어떻게 반영될지가 관건입니다.`);
+  } else if (intraday) {
+    if (kLabel || qLabel) s1.push(`지금 국내 증시는 ${[kLabel, qLabel].filter(Boolean).join(', ')}입니다.`);
+    if (flK) s1.push(`현재 코스피 수급은 ${flK}입니다.${flQ ? ' ' + flQ + '입니다.' : ''}`);
+    if (futLine) s1.push(`${f.fut.label}은 ${rptNum(f.fut.v, 2)} (${rptPct(f.fut.pc, 2)})입니다.`);
+    if (usHead.length) s1.push(`간밤 미 증시는 ${['.DJI', '.SPX', '.IXIC', '.SOX'].map(lineUs).filter(Boolean).join(', ')}로 마감했습니다.`);
+    if (usFutHead.length) s1.push(`현재 미국 주가지수 선물은 ${usFutHead.join(', ')}로 거래 중입니다.`);
+  } else if (f.type === 'pre') {
     const usAll = ['.DJI', '.SPX', '.IXIC', '.SOX'].map(lineUs).filter(Boolean);
     if (usAll.length) s1.push(`간밤 뉴욕 증시는 ${usAll.join(', ')}로 마감했습니다. 필라델피아 반도체지수가 이끄는 위험선호 흐름이 국내 반도체 대형주에 우호적인 출발 배경이 됩니다.`);
     if (usFutHead.length) s1.push(`현재 시각 미국 주가지수 선물은 ${usFutHead.join(', ')}로 거래 중입니다. 간밤 현물 지수 강세와 선물 방향이 엇갈리는지 여부가 오늘 아침 국내 장의 출발 강도를 가늠할 첫 단서입니다.`);
-    if (futLine) s1.push(`${f.fut.label}은 ${rptNum(f.fut.v, 2)} (${rptPct(f.fut.pc, 2)})에 거래를 마쳤습니다.${f.futDay ? ` ${f.marketPhase === 'pre' ? '전일 정규장 선물 종가는' : '주간 정규장 선물 현재가는'} ${rptNum(f.futDay.v, 2)} (${rptPct(f.futDay.pc, 2)})입니다.` : ''}${f.kospi ? ` 코스피는 ${rptNum(f.kospi.v, 2)} (${rptPct(f.kospi.pc, 2)})입니다.` : ''}`);
-    if (flK) s1.push(`전일 코스피 수급은 ${flK}입니다.${flowLine(f.flow.kosdaq, '코스닥') ? ' ' + flowLine(f.flow.kosdaq, '코스닥') + '입니다.' : ''}`);
+    if (futLine) s1.push(`${f.fut.label}은 ${rptNum(f.fut.v, 2)} (${rptPct(f.fut.pc, 2)})에 거래를 마쳤습니다.${f.futDay ? ` 전일 정규장 선물 종가는 ${rptNum(f.futDay.v, 2)} (${rptPct(f.futDay.pc, 2)})입니다.` : ''}${f.kospi ? ` 코스피는 ${rptNum(f.kospi.v, 2)} (${rptPct(f.kospi.pc, 2)})입니다.` : ''}`);
+    if (flK) s1.push(`전일 코스피 수급은 ${flK}입니다.${flQ ? ' ' + flQ + '입니다.' : ''}`);
   } else {
     if (kLabel || qLabel) s1.push(`오늘 국내 증시는 ${[kLabel, qLabel].filter(Boolean).join(', ')}로 마감했습니다.`);
-    if (flK) s1.push(`코스피 수급은 ${flK}입니다.${flowLine(f.flow.kosdaq, '코스닥') ? ' ' + flowLine(f.flow.kosdaq, '코스닥') + '입니다.' : ''}`);
+    if (flK) s1.push(`코스피 수급은 ${flK}입니다.${flQ ? ' ' + flQ + '입니다.' : ''}`);
     if (futLine) s1.push(`코스피200 선물은 ${rptNum(f.fut.v, 2)} (${rptPct(f.fut.pc, 2)})에 마감했습니다.`);
     const usAll = ['.DJI', '.SPX', '.IXIC'].map(lineUs).filter(Boolean);
     if (usAll.length) s1.push(`전일 미 증시는 ${usAll.join(', ')}로 마감했습니다.`);
@@ -2786,19 +3013,18 @@ function rptDeterministic(f, metrics) {
   }
   if (!s1.length) s1.push('오늘 시장 데이터를 일부만 불러왔습니다. 실시간 차트에서 최신 수치를 확인해 주세요.');
 
-  /* 2. 반도체·주요 섹터 체크 — SOX → 정규장 → 시간외 → 국내 대형주 → DRAM */
+  /* 2. 반도체·섹터 / 빅테크 */
   const s2 = [];
   if (u['.SOX']) s2.push(`필라델피아 반도체지수는 ${rptNum(u['.SOX'].v, 2)} (${rptPct(u['.SOX'].pc, 2)})를 기록했습니다.`);
-  const usSemi = [lineUs('NVDA'), lineUs('MU'), lineUs('TSM'), lineUs('AVGO')].filter(Boolean);
-  if (usSemi.length) s2.push(`주요 반도체주의 정규장 마감은 ${usSemi.join(', ')}입니다.`);
-  const usExt = ['MU', 'NVDA', 'TSM', 'AVGO', 'TSLA', 'AAPL'].map(extLine).filter(Boolean);
-  if (usExt.length) s2.push(`시간외 시장에서는 ${usExt.join(', ')}로 정규장과 다른 방향이 나타났습니다. 정규장 마감 뒤 나온 실적·가이던스·수출규제 소식이 국내 반도체 대형주의 개장 심리에 영향을 줄 수 있습니다.`);
+  const usSemi = usType ? bigTech.slice(0, 6) : [lineUs('NVDA'), lineUs('MU'), lineUs('TSM'), lineUs('AVGO')].filter(Boolean);
+  if (usSemi.length) s2.push(`${usType ? '빅테크·반도체 주요 종목은' : '주요 반도체주의 정규장 마감은'} ${usSemi.join(', ')}입니다.`);
+  if (extAll.length) s2.push(`시간외 시장에서는 ${extAll.join(', ')}로 정규장과 다른 방향이 나타났습니다. 정규장 마감 뒤 나온 실적·가이던스·수출규제 소식이 국내 반도체 대형주의 개장 심리에 영향을 줄 수 있습니다.`);
   const krSemi = [f.samsung ? `삼성전자 ${rptNum(f.samsung.v, 0)}원 (${rptPct(f.samsung.pc, 2)})` : null, f.skhynix ? `SK하이닉스 ${rptNum(f.skhynix.v, 0)}원 (${rptPct(f.skhynix.pc, 2)})` : null].filter(Boolean);
   if (krSemi.length) s2.push(`국내 반도체 대형주는 ${krSemi.join(', ')}입니다.`);
   if ((f.dram || []).length) s2.push(`DRAMeXchange 현물가 기준 ${(f.dram || []).map((d) => `${d.name} 평균가 $${rptNum(d.avg, 3)} (${d.date})`).join(', ')}입니다.`);
   if (!s2.length) s2.push('반도체 지표를 불러오지 못했습니다. 반도체 탭에서 현물가와 지수를 확인해 주세요.');
 
-  /* 3. 환율·금리·매크로 흐름 */
+  /* 3. 환율·금리·매크로 */
   const s3 = [];
   if (f.fx) s3.push(`원/달러 환율은 ${rptNum(f.fx.v, 2)}원 (${rptNum(f.fx.c, 2)}, ${rptPct(f.fx.pc, 2)})입니다.`);
   if (f.us10y) s3.push(`미국 10년물 국채금리는 ${rptNum(f.us10y.v, 3)}% (${(f.us10y.c > 0 ? '+' : '') + rptNum(f.us10y.c, 3)})입니다.${f.dxy ? ` 달러인덱스는 ${rptNum(f.dxy.v, 3)}입니다.` : ''}`);
@@ -2806,11 +3032,10 @@ function rptDeterministic(f, metrics) {
   if (f.btc) s3.push(`비트코인은 ${rptNum(f.btc.krw, 0)}원 (${rptPct(f.btc.pc, 2)})이고${f.btc.kimchi != null ? ` 김치프리미엄은 ${rptPct(f.btc.kimchi, 2)}입니다.` : '입니다.'}`);
   if (!s3.length) s3.push('환율·금리 데이터를 불러오지 못했습니다.');
 
-  /* 4. 일정 + 헤드라인 요약 + 한 줄 전략 */
+  /* 4. 일정 + 헤드라인 + 한 줄 전략 */
   const s4 = [];
-  const evFmt = (e) => `${e.time} ${e.country ? e.country + ' ' : ''}${e.event}${e.forecast ? ' (예상 ' + e.forecast + (e.previous ? ', 이전 ' + e.previous : '') + ')' : ''}${e.actual ? ' 실제 ' + e.actual : ''}`;
   if ((f.events || []).length) s4.push(`오늘 주요 일정: ${f.events.slice(0, 4).map(evFmt).join(' · ')}`);
-  if ((f.nextEvents || []).length) s4.push(`내일 주요 일정: ${f.nextEvents.slice(0, 4).map(evFmt).join(' · ')}`);
+  if ((f.nextEvents || []).length) s4.push(`${usType ? '다음' : '내일'} 주요 일정: ${f.nextEvents.slice(0, 4).map(evFmt).join(' · ')}`);
   const hs = (f.headlines || []).slice(0, 5);
   if (hs.length) s4.push('주요 헤드라인: ' + hs.map((h) => `[${h.src}] ${h.title}${h.desc ? ' — ' + h.desc : ''}`).join(' / '));
   if (!s4.length) s4.push('예정된 주요 경제지표 일정은 확인되지 않았습니다.');
@@ -2819,31 +3044,43 @@ function rptDeterministic(f, metrics) {
   if (f.usFut && f.usFut[0]) upDown.push(`${f.usFut[0].label} ${rptPct(f.usFut[0].pc, 2)}`);
   if (u['.SOX']) upDown.push(`필라델피아 반도체 ${rptPct(u['.SOX'].pc, 2)}`);
   if (f.fx) upDown.push(`원/달러 ${rptNum(f.fx.v, 2)}원`);
-  const strategy = (upDown.length ? upDown.join(', ') + ' 흐름을 기준으로 ' : '') + (f.type === 'pre'
-    ? '개장 직후 외국인·기관 수급과 반도체 대형주 방향, 시간외 약세 종목의 국내 반영 여부를 함께 확인하세요.'
-    : '다음 거래일 외국인 수급 지속 여부와 반도체·환율 흐름을 함께 확인하세요.');
+  const tail = (() => {
+    switch (f.type) {
+      case 'pre': return '개장 직후 외국인·기관 수급과 반도체 대형주 방향, 시간외 약세 종목의 국내 반영 여부를 함께 확인하세요.';
+      case 'noon': return '오후장에서 오전 강세 업종에 수급이 이어지는지, 선물·환율이 지수를 받쳐 주는지 확인하세요.';
+      case 'pm': return '종가 동시호가 전 외국인·기관 순매수 방향과 코스피200 선물, 환율 흐름을 함께 확인하세요.';
+      case 'close': return '다음 거래일 외국인 수급 지속 여부와 반도체·환율 흐름을 함께 확인하세요.';
+      case 'uspre': return '개장 직후 빅테크·반도체 방향과 미 10년물·달러 흐름, 오늘 밤 지표 발표를 함께 확인하세요.';
+      case 'us1': return '장 후반 빅테크·반도체로 수급이 이어지는지, 금리·달러가 기술주를 압박하는지 확인하세요.';
+      case 'us2': return '마감까지 지수 방향과 미 10년물·달러, 애프터마켓 실적 반응을 함께 확인하세요.';
+      case 'usclose': return '애프터마켓 반응과 코스피200 야간선물 마감을 함께 보며 오늘 국장 반도체·수출주 방향을 확인하세요.';
+      default: return '급변 원인이 수급인지 재료인지 구분하고, 남은 장에서 되돌림 여부를 확인하세요.';
+    }
+  })();
+  const strategy = (upDown.length ? upDown.join(', ') + ' 흐름을 기준으로 ' : '') + tail;
 
   return {
     summary: summary.slice(0, 8),
-    sections: RPT_SECTION_TITLES.map((t, i) => ({
-      no: i + 1, icon: RPT_SECTION_ICONS[i], title: (i + 1) + '. ' + t,
-      paras: [s1, s2, s3, s4][i],
+    sections: rptSecs(f.type).map((def, i) => ({
+      no: i + 1, icon: def[1], title: (i + 1) + '. ' + def[0],
+      paras: [s1, s2, s3, s4][i].slice(0, 4),
     })),
     strategy,
   };
 }
-
-/* ── 단톡방 복사용 텍스트 (v4.8.4 · 풍성한 문단 전체 + 2,800자 — 링크는 항상 보존) ── */
+/* ── 단톡방 복사용 텍스트 (v4.8.5 · 8타임 라벨 + 풍성한 문단 전체 + 2,800자 — 링크는 항상 보존) ── */
 function rptShareText(rep) {
   const lines = [];
-  lines.push(`📰 마켓라이브 데일리 리포트 | ${rep.date.replace(/-/g, '.')} (${rep.dow}) ${rep.typeLabel}`);
+  const meta = rptMeta(rep.type);
+  lines.push(`📰 마켓라이브 ${rep.typeLabel || meta.label} 리포트 | ${rep.date.replace(/-/g, '.')} (${rep.dow})`);
+  lines.push(`${meta.icon} ${meta.market === 'us' ? '미국 증시' : '국내 증시'} · ${rep.dateLabel || rep.date}`);
   lines.push('━━━━━━━━━━━━━━━━');
   const ms = (rep.metrics || []).slice(0, 12);
   if (ms.length) {
     lines.push('📊 핵심 지표');
     for (const m of ms) {
       const tail = m.pctText || (m.chgText ? `(${m.chgText})` : '');
-      const sub = m.sub && !/^美 전일$/.test(m.sub) && m.sub !== '국내' && m.sub !== '실시간' ? ` [${m.sub}]` : '';
+      const sub = m.sub && !/^美 전일$/.test(m.sub) && m.sub !== '국내' && m.sub !== '실시간' && m.sub !== '美' ? ` [${m.sub}]` : '';
       lines.push(`· ${m.label}${sub} ${m.value}${tail ? ' ' + tail : ''}`);
     }
     lines.push('');
@@ -2861,7 +3098,10 @@ function rptShareText(rep) {
   return text + foot;
 }
 
-function rptTitle(rep) { return `${rep.date.slice(5).replace('-', '.')} (${rep.dow}) ${rep.typeLabel} 데일리 시황 리포트`; }
+function rptTitle(rep) {
+  const meta = rptMeta(rep.type);
+  return `${rep.date.slice(5).replace('-', '.')} (${rep.dow}) ${rep.typeLabel || meta.label} 리포트`;
+}
 function rptPreviewOf(rep) {
   const first = (rep.summary && rep.summary[0]) || (rep.sections && rep.sections[0] && rep.sections[0].paras && rep.sections[0].paras[0]) || rep.strategy || '';
   return String(first).replace(/\s+/g, ' ').slice(0, 110);
@@ -2873,7 +3113,7 @@ async function rptBuild(env, type, ymd, opts = {}) {
   const facts = await rptCollect(env, type, ymd);
   const metrics = rptMetrics(facts);
   const base = {
-    ok: true, v: '1.8.4', type, typeLabel: type === 'close' ? '장마감' : '장전',
+    ok: true, v: '1.8.5', type, typeLabel: rptTypeLabel(type), market: rptMeta(type).market,
     date: dash, dow: facts.dow, dateLabel: facts.dateLabel,
     generatedAt: new Date().toISOString(), generatedAtKST: facts.asOf, ts: Date.now(),
     marketPhase: facts.marketPhase, metrics, strategy: '', summary: [], sections: [],
@@ -2906,7 +3146,8 @@ async function rptSave(env, rep) {
   await rptKVPut(env, `daily_report:latest:${type}`, rep, RPT_TTL);
   const recent = (await rptRecent(env)).filter((x) => !(x.date === dash && x.type === type));
   recent.unshift({
-    date: dash, type, typeLabel: rep.typeLabel, title: rep.title, preview: rep.preview,
+    date: dash, type, typeLabel: rep.typeLabel, market: rep.market || rptMeta(type).market,
+    icon: rptMeta(type).icon, title: rep.title, preview: rep.preview,
     summary: rep.summary.slice(0, 2), ts: rep.ts, generatedAt: rep.generatedAt, source: rep.source,
   });
   await rptKVPut(env, 'daily_report:recent', { items: recent.slice(0, RPT_RECENT_MAX) }, 0);
@@ -2916,14 +3157,24 @@ async function rptGetOrCreate(env, type, ymd, opts = {}) {
   const dash = rptDash(ymd);
   const key = `daily_report:${dash}:${type}`;
   const t0 = Date.now();
+  /* dry=1 — 생성 스키마만 확인하고 KV 에는 쓰지 않는다 (테스트·미리보기) */
+  if (opts.dry) {
+    const rep0 = await rptBuild(env, type, dash, opts);
+    return { ok: true, type, date: dash, dry: true, cached: false, tookMs: Date.now() - t0, report: rep0, shareText: rep0.shareText, recent: await rptRecent(env) };
+  }
   if (!opts.refresh) {
     const hit = await rptKVGet(env, key);
     if (hit && hit.ok) return { ok: true, type, date: dash, cached: true, tookMs: Date.now() - t0, recent: await rptRecent(env), report: hit, shareText: hit.shareText };
   }
   const fk = dash + ':' + type;
   if (RPT_FLIGHT.has(fk)) {
-    const rep = await RPT_FLIGHT.get(fk);
-    return { ok: true, type, date: dash, cached: true, singleflight: true, tookMs: Date.now() - t0, recent: await rptRecent(env), report: rep, shareText: rep.shareText };
+    /* 같은 isolate 의 진행 중 생성에 합류 — 단, 그 요청이 이미 끝나 promise 가 정착할 수 없으면 새로 만든다 */
+    try {
+      const rep = await RPT_FLIGHT.get(fk);
+      if (rep && rep.ok) return { ok: true, type, date: dash, cached: true, singleflight: true, tookMs: Date.now() - t0, recent: await rptRecent(env), report: rep, shareText: rep.shareText };
+    } catch (_) {
+      RPT_FLIGHT.delete(fk);
+    }
   }
   const task = (async () => {
     if (!opts.refresh) {
@@ -2956,53 +3207,118 @@ async function rptGetOrCreate(env, type, ymd, opts = {}) {
   } finally { RPT_FLIGHT.delete(fk); }
 }
 
-async function reportDaily(env, qType, qDate, refresh) {
+/* ── 실시간 스냅샷 (v4.8.5 · 리포트 상단 지표 실시간 연동) — 20초 메모 캐시 ── */
+let RPT_LIVE_MEM = null;
+async function rptLiveSnapshot(env) {
+  if (RPT_LIVE_MEM && Date.now() - RPT_LIVE_MEM.t < 20000) return RPT_LIVE_MEM.d;
+  const defs = [
+    ['.DJI', '다우'], ['.SPX', 'S&P500'], ['.IXIC', '나스닥'], ['.NDX', '나스닥100'], ['.SOX', '필라델피아 반도체'], ['.VIX', 'VIX'],
+    ['NVDA', '엔비디아'], ['MU', '마이크론'], ['TSLA', '테슬라'], ['AAPL', '애플'], ['MSFT', '마이크로소프트'],
+    ['AMZN', '아마존'], ['META', '메타'], ['GOOGL', '알파벳'], ['AMD', 'AMD'], ['TSM', 'TSMC'],
+  ];
+  const syms = defs.map((d) => d[0]).concat(['KRW=', 'US10Y', '.DXY', '@CL.1']);
+  const [cn, nvIdx, fut, usFutRaw, up, yh] = await Promise.all([
+    rptSafe(rptCnbcQuotes(syms), 13000),
+    rptSafe(rptNaverQuotes('index', ['KOSPI', 'KOSDAQ']), 9000),
+    rptSafe(priceOf(env, 'kospi200'), 12000),
+    rptSafe(rptYahooFutures(), 10000),
+    rptSafe(coinTickers('upbit'), 9000),
+    rptSafe(rptYahooBtc(), 8000),
+  ]);
+  const us = [];
+  for (const [sym, label] of defs) {
+    const q = cn && cn[sym];
+    if (q) us.push({ key: sym, label, v: q.p, c: q.c, pc: q.pc, dp: 2, kind: sym.charAt(0) === '.' ? 'index' : 'stock', ext: q.ext || null });
+  }
+  const idx = (code, label) => {
+    const a = nvIdx && nvIdx.find((x) => x.code === code);
+    return a ? { code, label, v: a.p, c: a.c, pc: a.pc, status: a.status } : null;
+  };
+  const fxQ = cn && cn['KRW='];
+  const u10 = cn && cn['US10Y'];
+  const dxyQ = cn && cn['.DXY'];
+  const wtiQ = cn && cn['@CL.1'];
+  const btcItem = up && up.ok && Array.isArray(up.items) ? up.items.find((x) => x.m === 'BTC') : null;
+  let btc = null;
+  if (btcItem) {
+    const kimchi = (fxQ && yh) ? ((btcItem.p / fxQ.p / yh.p - 1) * 100) : null;
+    btc = { krw: btcItem.p, pc: btcItem.pc, usd: yh ? yh.p : null, kimchi };
+  }
+  const facts = {
+    type: '', market: 'kr',
+    us,
+    usFut: Array.isArray(usFutRaw) ? usFutRaw.filter((x) => x && x.v > 0) : [],
+    kospi: idx('KOSPI', '코스피'),
+    kosdaq: idx('KOSDAQ', '코스닥'),
+    samsung: null, skhynix: null,
+    fut: (fut && fut.ok) ? { label: '코스피200 선물', v: fut.price, c: fut.change, pc: fut.changePct, night: !!fut.night } : null,
+    fx: fxQ ? { v: fxQ.p, c: fxQ.c, pc: fxQ.pc } : null,
+    us10y: u10 ? { v: u10.p, c: u10.c, pc: u10.pc } : null,
+    dxy: dxyQ ? { v: dxyQ.p, c: dxyQ.c, pc: dxyQ.pc } : null,
+    wti: wtiQ ? { v: wtiQ.p, c: wtiQ.c, pc: wtiQ.pc } : null,
+    btc,
+  };
   const p = kstParts();
-  const today = p.ymd;
-  const dow = p.date.getUTCDay();
-  const typeIn = String(qType || 'auto').toLowerCase();
+  const ny = nyParts();
+  const d = {
+    ok: true, v: '1.8.5', ts: Date.now(),
+    asOfKST: pad2(p.date.getUTCHours()) + ':' + pad2(p.date.getUTCMinutes()),
+    asOfET: ny.hm, marketPhase: marketPhase(), night: nightNow(),
+    items: rptMetrics(facts),
+  };
+  RPT_LIVE_MEM = { t: Date.now(), d };
+  return d;
+}
+
+async function reportDaily(env, qType, qDate, refresh, dry) {
+  const recent = await rptRecent(env);
+  let typeIn = String(qType || 'latest').toLowerCase();
+  if (!typeIn || typeIn === 'auto') typeIn = 'latest';
   const wantDate = rptCompact(qDate);
-  let type = typeIn, date = wantDate || today, resolved = 'explicit';
-  if (typeIn === 'auto' || !typeIn) {
-    const a = rptAutoPick();
-    if (a.type) { type = a.type; resolved = 'auto'; }
-    else {
-      const recent = await rptRecent(env);
-      if (recent.length && !refresh) {
-        const top = recent[0];
-        const r = await rptKVGet(env, `daily_report:${top.date}:${top.type}`);
-        if (r && r.ok) return { ok: true, type: top.type, date: top.date, resolved: 'latest', cached: true, tookMs: 0, recent, report: r, shareText: r.shareText };
-      }
-      const lc = await rptKVGet(env, 'daily_report:latest:close');
-      const lp = await rptKVGet(env, 'daily_report:latest:pre');
-      const latest = (lc && lc.ok) ? lc : ((lp && lp.ok) ? lp : null);
-      if (latest && !refresh) return { ok: true, type: latest.type, date: latest.date, resolved: 'latest', cached: true, tookMs: 0, recent, report: latest, shareText: latest.shareText };
-      type = 'close'; date = rptPrevTradingYmd(); resolved = 'auto-latest';
+
+  /* 1) 최신 — 지금까지 발행된 8타임 중 가장 최근 리포트 */
+  if (typeIn === 'latest') {
+    if (!refresh && !dry) {
+      const l = await rptLatestReport(env);
+      if (l) return { ok: true, type: l.type, date: l.date, resolved: 'latest', cached: true, tookMs: 0, recent, report: l, shareText: l.shareText };
+    }
+    const g = rptGuessSlot();
+    const out = await rptGetOrCreate(env, g.type, g.ymd, { refresh: true, source: 'latest', dry: !!dry });
+    out.resolved = 'latest-new';
+    return out;
+  }
+
+  const type = RPT_TYPES[typeIn] ? typeIn : rptGuessSlot().type;
+  const meta = rptMeta(type);
+  const slot = rptSlotDate(type);
+
+  /* 2) 특정 날짜 — 저장된 리포트만 (refresh=1·dry=1 이면 즉석 생성) */
+  if (wantDate) {
+    const dash = rptDash(wantDate);
+    if (!refresh && !dry) {
+      const hit = await rptKVGet(env, `daily_report:${dash}:${type}`);
+      if (hit && hit.ok) return { ok: true, type, date: dash, resolved: 'date', cached: true, tookMs: 0, recent, report: hit, shareText: hit.shareText };
+      return { ok: false, error: 'no report for date', type, date: dash, recent, report: null, status: 404 };
+    }
+    const out = await rptGetOrCreate(env, type, dash, { refresh: !!refresh, source: 'explicit', dry: !!dry });
+    out.resolved = 'date';
+    return out;
+  }
+
+  /* 3) 특정 타임의 최신 — KV 에 있으면 그대로, 없으면 그 타임의 최근 발행 시각으로 생성 */
+  if (!refresh && !dry) {
+    const latest = await rptKVGet(env, `daily_report:latest:${type}`);
+    if (latest && latest.ok) {
+      return {
+        ok: true, type, date: latest.date, resolved: 'latest-type', cached: true, pending: slot.pending, tookMs: 0, recent,
+        report: latest, shareText: latest.shareText,
+        message: slot.pending ? `${meta.label} 리포트는 ${meta.at}에 자동 발행돼요. 지금은 가장 최근 리포트를 보시는 거예요.` : '',
+      };
     }
   }
-  if (type !== 'pre' && type !== 'close') type = 'pre';
-  /* 발행 시각 전에 특정 탭을 직접 열면 새로 만들지 않는다 — 저장된 가장 최근 해당 탭 리포트 또는 발행 예정 안내 */
-  if (!wantDate && (typeIn === 'pre' || typeIn === 'close')) {
-    const avail = type === 'pre' ? (dow >= 1 && dow <= 5 && p.mins >= 8 * 60 + 25) : (dow >= 1 && dow <= 5 && p.mins >= 15 * 60 + 40);
-    if (!avail) {
-      const recent = await rptRecent(env);
-      const latest = await rptKVGet(env, `daily_report:latest:${type}`);
-      const when = type === 'pre' ? '평일 08:25' : '평일 15:40';
-      if (latest && latest.ok) {
-        return { ok: true, type, date: latest.date, resolved: 'latest-type', cached: true, stale: true, pending: true, tookMs: 0, recent, report: latest, shareText: latest.shareText, message: `${type === 'pre' ? '장전' : '장마감'} 리포트는 ${when}에 자동 발행돼요. 지금은 가장 최근 리포트를 보여드릴게요.` };
-      }
-      return { ok: false, pending: true, type, date: rptDash(today), message: `${type === 'pre' ? '장전' : '장마감'} 리포트는 ${when}에 자동 발행돼요. ${type === 'pre' ? '개장 전 시황이 정리되면 이곳에 올라와요.' : '장이 마감되면 이곳에 리포트가 올라와요.'}`, recent, report: null, status: 200 };
-    }
-  }
-  /* 과거 날짜는 생성하지 않는다 — KV 에 저장된 리포트만 반환(없으면 안내) */
-  if (date !== today && !refresh) {
-    const hit = await rptKVGet(env, `daily_report:${rptDash(date)}:${type}`);
-    if (hit && hit.ok) return { ok: true, type, date: rptDash(date), resolved, cached: true, tookMs: 0, recent: await rptRecent(env), report: hit, shareText: hit.shareText };
-    const recent = await rptRecent(env);
-    return { ok: false, error: 'no report for date', type, date: rptDash(date), recent, report: null, status: 404 };
-  }
-  const out = await rptGetOrCreate(env, type, date, { refresh: !!refresh, source: resolved });
-  out.resolved = resolved;
+  const out = await rptGetOrCreate(env, type, slot.ymd, { refresh: true, source: 'explicit', dry: !!dry });
+  out.resolved = slot.pending ? 'slot-prev' : 'slot';
+  if (slot.pending) out.message = `${meta.label} 리포트는 ${meta.at}에 자동 발행돼요. 지금은 가장 최근 리포트를 보시는 거예요.`;
   return out;
 }
 
@@ -3036,9 +3352,9 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders() });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.8.4', site: '4.8.4', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.8.5', site: '4.8.5', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           kv: !!env.KIS_KV, ai: !!env.AI, aiModel: AI_OK_MODEL || '',
-          feats: ['hangang', 'trend/futures', 'ranking/kr', 'poll', 'translate', 'ai/chat', 'share', 'report/daily', 'report/cron', 'short', 'report/v484'],
+          feats: ['hangang', 'trend/futures', 'ranking/kr', 'poll', 'translate', 'ai/chat', 'share', 'report/daily', 'report/cron', 'short', 'report/v484', 'report/8slot', 'report/live', 'report/list'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
           keyHint: String(env.KIS_APP_KEY || '').slice(-2), night: nightNow(), t: new Date().toISOString() });
       }
@@ -3542,12 +3858,32 @@ export default {
       /* ── v1.8.0 · 📰 마켓라이브 데일리 시황 리포트 (장전·장마감) ──
          GET /report/daily?type=pre|close|auto&date=YYYY-MM-DD&refresh=1 */
       if (p === '/report/daily') {
-        const qType = (url.searchParams.get('type') || 'auto').toLowerCase();
+        const qType = (url.searchParams.get('type') || 'latest').toLowerCase();
         const qDate = url.searchParams.get('date') || '';
         const refresh = url.searchParams.get('refresh') === '1';
-        const d = await reportDaily(env, qType, qDate, refresh);
+        const dry = url.searchParams.get('dry') === '1';
+        const d = await reportDaily(env, qType, qDate, refresh, dry);
         const code = d && d.ok ? 200 : (d && d.status ? d.status : 500);
         return jbody(d, code, { 'cache-control': 'no-store' });
+      }
+
+      /* ── v1.8.5 · 8타임 목록 + 최근 발행 이력 (프론트 타임 전환 바용) ── */
+      if (p === '/report/list') {
+        const recent = await rptRecent(env);
+        const p0 = kstParts();
+        const ny = nyParts();
+        return jbody({
+          ok: true, v: '1.8.5',
+          types: RPT_TYPE_ALL.map((t) => ({ type: t, label: rptMeta(t).label, icon: rptMeta(t).icon, market: rptMeta(t).market, at: rptMeta(t).at, section: rptMeta(t).kr != null ? 'kr' : (rptMeta(t).ny != null ? 'us' : 'ondemand') })),
+          kst: p0.ymd + ' ' + pad2(p0.date.getUTCHours()) + ':' + pad2(p0.date.getUTCMinutes()),
+          et: ny.ymd + ' ' + ny.hm, marketPhase: marketPhase(), recent,
+        }, 200, { 'cache-control': 'no-store' });
+      }
+
+      /* ── v1.8.5 · 실시간 지표 스냅샷 (리포트 상단 8칸 실시간 연동) ── */
+      if (p === '/report/live') {
+        const d = await rptLiveSnapshot(env);
+        return jbody(d, 200, { 'cache-control': 'public, max-age=15' });
       }
 
       /* ── v4.8.3 · 🔗 단축 링크 — POST /s {url,title,img,src} → 6자리 코드(KV short:{code} 30일) · GET /s/:code ── */
@@ -3650,21 +3986,23 @@ export default {
     }
   },
 
-  /* ── v1.8.0 · Cron Triggers — KST 평일 08:25(장전) · 15:40(장마감) 자동 생성 ──
-     deploy.py 가 PUT /accounts/{acc}/workers/scripts/{name}/schedules 로 등록한다.
-     실패해도 GET /report/daily 온디맨드 자동 생성이 안전망. */
+  /* ── v1.8.5 · Cron Triggers — 국장 4타임 + 미장 4타임 = 8타임 자동 생성 ──
+     단일 크론(*\/5 * * * *)만 등록하고, 실행될 때마다 KST·뉴욕 시계를 읽어
+     발행 시각(±4분)이 된 타임만 생성한다. 뉴욕 시계를 읽으므로 서머타임도 자동 대응.
+     · 국장: 평일 08:25 장전 · 11:30 오전 · 13:30 오후 · 15:40 마감 (KST)
+     · 미장: 뉴욕 거래일 08:30 장전 · 11:30 전반 · 14:00 후반 · 16:15 마감 (ET)
+     같은 날짜·타입이 이미 KV 에 있으면 건너뛴다. 실패해도 GET /report/daily 가 안전망. */
   async scheduled(event, env, ctx) {
-    const p = kstParts();
-    const dow = p.date.getUTCDay();
-    const cron = String((event && event.cron) || '');
-    let type = '';
-    if (cron.indexOf('25 23') >= 0) type = 'pre';
-    else if (cron.indexOf('40 6') >= 0) type = 'close';
-    else if (dow >= 1 && dow <= 5) type = p.mins < 12 * 60 ? 'pre' : 'close';
-    if (!type || dow === 0 || dow === 6) return;
+    const due = rptDueSlots();
+    if (!due.length) return;
     const job = (async () => {
-      try { await rptGetOrCreate(env, type, p.ymd, { refresh: true, source: 'cron' }); }
-      catch (_) {}
+      for (const d of due) {
+        try {
+          const have = await rptKVGet(env, `daily_report:${rptDash(d.ymd)}:${d.type}`);
+          if (have && have.ok) continue;
+          await rptGetOrCreate(env, d.type, d.ymd, { refresh: true, source: 'cron' });
+        } catch (_) {}
+      }
     })();
     if (ctx && ctx.waitUntil) ctx.waitUntil(job);
     else await job;
