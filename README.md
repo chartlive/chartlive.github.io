@@ -18,6 +18,18 @@
 ![캡처 — 상세 차트(1080px PNG)](screenshots/v423-cap-chart.png)
 ![캡처 공유 모달](screenshots/v423-modal-390x844.png)
 
+## v4.8.15 🔍 검색엔진 등록(SEO) — robots.txt · sitemap.xml · JSON-LD · 구글 서치콘솔 (2026-12-18)
+
+- `robots.txt` 신규 — `User-agent: *` · `Yeti`(네이버) · `Googlebot` 모두 `Allow: /`, `Sitemap: https://chartlive.github.io/sitemap.xml`
+- `sitemap.xml` 신규 — 메인 + 주요 진입 8개 URL(`/`, `?nav=market&cat=idx|fut|semi|coin`, `?nav=report`, `?nav=news`, `?nav=calendar`) · sitemaps.org XSD 검증 통과
+- `index.html` `<head>` — `description` SEO 문구 교체, `keywords`, JSON-LD(`WebSite`+`WebApplication`, name `마켓라이브`, alternateName `MarketLive`), `google-site-verification`
+- `i18n-data.js` 한국어 `desc`를 같은 SEO 문구로 정렬 — 런타임에 `meta[name=description]`을 되돌리지 않게
+- 버전 범프: `app.js` `v4.8.15` · `index.html` `?v=4.8.15`(10곳) · `sw.js` `ml-v4.8.15`
+- 구글 서치콘솔: URL 접두어 속성 `https://chartlive.github.io/`(계정 unframe77@gmail.com) HTML 태그 소유 확인 → `sitemap.xml` 제출 → `https://chartlive.github.io/` 색인 생성 요청
+  - 사이트맵 상태는 "가져올 수 없음" — `*.github.io`에서 GSC 사이트맵 가져오기가 실패하는 알려진 사례가 있음(URL 검사 라이브 테스트로는 200·색인 가능 확인). robots.txt `Sitemap:` 줄로도 알리고 루트 URL 색인 생성 요청으로 색인을 유도.
+- 네이버 서치어드바이저: 이 원격 브라우저에서 네이버 로그인이 차단됨("이 환경에서는 로그인할 수 없어요" — 비밀번호·QR 로그인 모두) → 사이트 등록·소유 확인(HTML 태그)·사이트맵 제출은 네이버 로그인이 되는 기기에서 진행 필요.
+- 검증: 라이브 `https://chartlive.github.io/` — `robots.txt` 200 · `sitemap.xml` 200, `keywords`·`google-site-verification`·JSON-LD 존재, `?v=4.8.15`, `sw.js` `ml-v4.8.15`, `app.js` `VERSION v4.8.15`.
+
 ## v4.8.12 ✨ 골드 심볼마크 앱 아이콘·파비콘 교체 (2026-12-18)
 
 ![v4.8.12 아이콘 5종 — 확정 심볼마크(ml_mark_7) 기반](screenshots/v4812-icons.png)
