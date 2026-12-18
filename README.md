@@ -1,7 +1,7 @@
 # 마켓라이브 · 실시간 시세
 
 인베스팅닷컴 모바일 앱 스타일의 **실시간 금융 시세 앱**입니다.
-**지수·선물 42종·국내/미국 주식·원자재·환율·채권**에 더해 **업비트 원화마켓 전체 코인(307)** 을 한 화면에서 보고, 종목을 검색해 분봉부터 년봉까지 상세 차트를 열 수 있습니다.
+**지수·선물 42종·국내/미국 주식·국내 상장 ETF 전체(약 1,200종)·원자재·환율·채권**에 더해 **업비트 원화마켓 전체 코인(307)** 을 한 화면에서 보고, 종목을 검색해 분봉부터 년봉까지 상세 차트를 열 수 있습니다.
 서버 없이 브라우저에서 공개 API를 직접 호출하며, **홈 화면에 추가하면 standalone 앱**으로 실행됩니다.
 
 - 라이브: **https://chartlive.github.io/** (조직 저장소 `chartlive/chartlive.github.io`)
@@ -17,6 +17,28 @@
 ![캡처 — 메인 목록(1080px PNG)](screenshots/v423-cap-main.png)
 ![캡처 — 상세 차트(1080px PNG)](screenshots/v423-cap-chart.png)
 ![캡처 공유 모달](screenshots/v423-modal-390x844.png)
+
+## v4.8.27 🧺 국내 ETF 탭 — 워커 `/etf/kr`(전체 1,199종 · 20초 캐시) + 정렬·분류·검색·지표 행 + 기존 상세 시트 연결 (2026-12-18)
+
+![v4.8.27 라이브 모바일 390×844 — 🧺 국내 ETF 탭 (시총순 · 전체 1,199종 중 상위 60 · KODEX 200)](screenshots/v4827-live-etf-list.png)
+![v4.8.27 라이브 모바일 — KODEX 200(069500) 행 클릭 → 상세 차트 시트 (ETF 지표 · 일봉 177봉 · AI 종합 분석)](screenshots/v4827-live-etf-detail.png)
+
+- **① 워커 `/etf/kr` 신규** (`worker/index.js`)
+  - 네이버 금융 `https://finance.naver.com/api/sise/etfItemList.nhn?etfType=0&targetColumn=market_sum&sortOrder=desc` 1회 호출로 상장 ETF 전체 **1,199종**(EUC-KR 응답 → `TextDecoder('euc-kr')`)을 받아 **20초 KV(`etf_kr_v1`)·인메모리 캐시** 후 서버에서 정렬·분류·검색·limit.
+  - 쿼리: `sort=cap`(시총순, 기본) | `value`(거래대금 `amonut` desc) | `up`(등락률 desc) | `down`(등락률 asc) · `tab=0`(전체) | `1`~`7`(`etfTabCode`: 1 국내시장지수·2 국내업종/테마·3 국내파생·4 해외주식·5 원자재·6 채권·7 기타) · `q`(이름/코드, 공백·대소문자 무시) · `limit` 1~200(기본 60).
+  - **단위 확인(네이버 원문 대조)**: `amonut` = **백만원** → `val`(원) = `amonut × 1e6` · `valEok`(억원) = `amonut / 100` · `valText` = `wonText(val)` (KODEX 200 `1,414,371` → `1조 4,144억`) / `marketSum` = **억원** → `cap` 그대로 · `capText` (예: `209,756` → `20조 9,756억`).
+  - 응답 행: `code`(itemcode)·`name`(itemname)·`tab`(etfTabCode)·`price`(nowVal)·`diff`(changeVal)·`pct`(changeRate)·`nav`·`r3m`(threeMonthEarnRate)·`vol`(quant)·`val`·`valEok`·`valText`·`cap`·`capText` + `counts`(분류별 개수)·`total`·`matched`·`sort`·`tab`·`limit`.
+  - 실패 시 직전 성공본(KV)으로 버티고 `src:'stale'`, `/health` `feats` 에 `etf/kr` 추가. **배포**: `python3 worker/deploy.py --no-secrets` (upload 200 · `*/5 * * * *` 유지).
+- **② 프론트 — 🧺 국내 ETF 탭** (`app.js` · `styles.css` · `i18n-data.js`)
+  - `CATS` 에 `{ id:'etf', label:'국내 ETF', icon:'🧺' }` 추가(`semi` 옆) → 상단 카테고리 탭·스와이프·딥링크(`?nav=market&cat=etf`)·탭 순서 저장 모두 자동 합류.
+  - 전용 뷰 `renderEtfList`: **정렬 칩** `시총순/거래대금/상승률/하락률` · **분류 칩** `전체/국내지수/업종·테마/파생·레버/해외/채권`(개수 표시) · **검색 인풋**(이름·코드, 220ms 디바운스 → `q`, 응답 뒤엔 입력칸을 다시 그리지 않아 포커스 유지).
+  - 행: 종목명 · `ETF` 배지 · 코드 · 분류 · **NAV · 3개월 수익률** · **거래대금 · 시총** · 현재가(원) · 등락폭/등락률. 머리글 `🧺 국내 ETF · 시총순 60 / 1,199`. 순서 편집 버튼은 ETF 탭에서 숨김.
+  - 클릭 시 `etf_<코드>` 임시 항목(`cat:'etf'`, `src:'nstk'`, `key:code`, `badge:'ETF'`, `mk:'KR'`, `ysym: code+'.KS'`)으로 **기존 상세 시트 `openSheet` 그대로** — 분봉·일/주/월/년봉(네이버 OHLC) · AI 종합 분석 · 차트 캡처 · ⭐ 즐겨찾기. 시트 지표에 NAV · 3개월 수익률 · 거래대금 · 시총 · 분류 추가.
+  - ⭐ ETF 는 정의를 `ml.etf.watch.1` 에 저장(`etfPersistWatch`/`etfRestoreWatch`) → 새로고침 뒤 관심목록에 유지. `applyNaver`·`itemById`·`tick`(⭐ ETF 코드 네이버 폴링 합류, ETF 탭·상세·⭐ 있을 때만 `/etf/kr` 15초 갱신) 연동.
+  - 상세 시트가 열린 첫 프레임에 시세·지표가 비던 공백 수정 — `openSheet` 에서 `sheetOpen = true` 를 `buildSheet` 전에 설정.
+  - `i18n-data.js`: `국내 ETF`(Korean ETFs)·`시총순`·`상승률`·`하락률`·`국내지수`·`업종·테마`·`파생·레버`·`3개월`·검색 placeholder·안내 문구 4개국어 추가.
+- **검증 (`tests/verify_v4827.py`)**: mock **PASS 53 · FAIL 0**, live **PASS 77 · FAIL 0**. 라이브 390×844 실측 — 시장 → 🧺 국내 ETF → 60행(시총순, KODEX 200 069500 · NAV 80,235 · 3개월 -24.41% · 거래대금 1조 4,144억 · 시총 20조 9,756억 · 80,075원 -0.18%) → 거래대금/상승률/하락률 정렬(sort=value/up/down · 내림/오름차순) → 해외(tab=4 · 392종)/채권(tab=6 · 172종) → 검색 `KODEX 200`(14건 · 포커스 유지)·`069500`(1건) → KODEX 200 클릭 → 상세 시트(일봉 177봉 → 5분 233봉 → 1분 763봉, 네이버 OHLC) → ⭐ → 관심종목 → 새로고침 유지. 워커 단위·정렬·검색·limit·폴백 실측 통과. (샌드박스 공용 IP는 업비트 WS 429만 발생 — 기존 알려진 환경 한계.)
+- **버전 범프**: `app.js` `v4.8.27` · `index.html` `?v=4.8.27`(15곳) · `manifest.webmanifest` `?v=4.8.27`(5곳) · `sw.js` `ml-v4.8.27` (`chartlive/chartlive.github.io` `main` 푸시).
 
 ## v4.8.26 🔥 랭킹 100위 더보기 · 공유 사진 우선 · 알림 가이드·배너/진동 · manifest #0D111A (2026-12-18)
 
