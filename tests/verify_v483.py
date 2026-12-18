@@ -129,7 +129,7 @@ def bot_meta(url, ua="kakaotalk-scrap/1.0", origin=None, method="GET", data=None
         m = re.search(r'<meta (?:property|name)="' + re.escape(k) + r'" content="([^"]*)"', body)
         return m.group(1) if m else ""
     return {"status": status, "location": location, "title": meta("og:title"), "image": meta("og:image"),
-            "desc": meta("og:description"), "site": meta("og:site_name"), "ogurl": meta("og:url")}
+            "desc": meta("og:description"), "site": meta("og:site_name"), "ogurl": meta("og:url").replace("&amp;", "&")}
 
 
 async def wait_banner(pg, timeout=30000):
@@ -452,7 +452,7 @@ async def main():
             }""")
             await tap(pg, "#artLink")
             await pg.wait_for_timeout(700)
-            R["artShare"] = await pg.evaluate("() => (window.__artShare || []).map(o => ({ text: o.text || '', title: o.title || '', url: o.url || '' }))")
+            R["artShare"] = await pg.evaluate("() => (window.__artShare || []).map(o => ({ text: o.text || '', hasTitle: Object.prototype.hasOwnProperty.call(o, 'title'), hasUrl: Object.prototype.hasOwnProperty.call(o, 'url') }))")
             st = (R["artShare"] or [{}])[0].get("text", "")
             R["artShareText"] = st
             lines = st.split("\n")
@@ -463,7 +463,7 @@ async def main():
             check("공유 문구 3줄 구성: '📰 제목' / '📊 마켓라이브에서 실시간 차트·시황 보기' / 링크",
                   len(lines) >= 3 and lines[0].startswith("📰 ") and lines[1] == "📊 마켓라이브에서 실시간 차트·시황 보기" and re.search(r"/s/[a-z0-9]{6}", lines[2]) is not None, lines)
             check("공유 인자에 title·url 중복 없음(text 한 덩어리)",
-                  bool(R["artShare"]) and "title" not in R["artShare"][0] and "url" not in R["artShare"][0], list((R["artShare"] or [{}])[0].keys()))
+                  bool(R["artShare"]) and R["artShare"][0].get("hasTitle") is False and R["artShare"][0].get("hasUrl") is False, R["artShare"])
             R["artShareEn"] = await pg.evaluate("""() => {
                 const row = ((window.ML_I18N_DATA && ML_I18N_DATA.ui) || []).find(r => Array.isArray(r) && r[0] === '마켓라이브에서 실시간 차트·시황 보기');
                 return row || null;

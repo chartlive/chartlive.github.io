@@ -1,0 +1,381 @@
+{
+ "pass": [
+  "앱 버전 v4.8.3",
+  "리포트 모듈 4.8.3",
+  "AI 위젯 모듈 유지(4.8.2)",
+  "홈 상단 슬롯 맨 앞에 리포트 배너 · 바로 아래 AI 증시 비서",
+  "배너 제목 '마켓라이브 데일리 리포트'",
+  "배너에 장전/장마감 배지 표시",
+  "배너에 날짜·한 줄 요약·발행시각 표시",
+  "배너 로드 성공(요약 미리보기 채워짐)",
+  "390px 가로 넘침 0px",
+  "API /report/daily?type=auto → 200 · 오늘 장전 리포트",
+  "KV 캐시 히트(이미 있으면 AI 재호출 없이 즉시 반환)",
+  "오늘 장전 리포트 생성 출처(AI 또는 결정형) · 섹션 4 · 요약 6~8 · 지표 8+",
+  "shareText 에 단톡방 번호 4단 + 딥링크 포함",
+  "POST /s → 6자리 단축 코드 · /s/<code> URL 발급",
+  "같은 URL 다시 발급 → 같은 코드 재사용(reused=true)",
+  "다른 URL → 다른 단축 코드",
+  "GET /s/<code> 카톡 봇 UA → 200 OG HTML · og:title=저장된 제목",
+  "OG: og:site_name '마켓라이브 · 실시간 증시'",
+  "OG: og:description 에 '마켓라이브(chartlive.github.io)' 브랜드 노출",
+  "OG: og:image 가 이미지 프록시(/news/img?url=) · og:url 은 ?nav=news&article= 딥링크",
+  "GET /s/<code> 사람(브라우저 UA) → 302 https://chartlive.github.io/?nav=news&article=…",
+  "기존 GET /s?u= 하위호환 유지 + og:site_name·description 브랜드 노출",
+  "POST /s — 허용되지 않은 Origin 은 403",
+  "배너 실제 클릭 → #reportModal 열림 + 지표 그리드 표시",
+  "모달 4단 섹션 제목 = 오늘 시장 한눈에 보기·반도체·주요 섹터 체크·환율·금리·매크로 흐름·오늘/내일 체크 일정",
+  "상단 요약 불릿 6~8개 + 한 줄 전략 표시",
+  "모달 하단 액션 3종(텍스트 복사·카드 이미지·링크 공유) 활성",
+  "장전 탭 활성 · 날짜 칩에 '최신' 표시",
+  "모달 가로 넘침 0px",
+  "장마감 탭 실제 클릭 → 탭 활성 전환(장마감 on/장전 off)",
+  "장마감 탭 콘텐츠 표시(리포트 또는 15:40 발행 예정 안내)",
+  "장전 탭으로 되돌리면 장전 리포트 다시 표시",
+  "📋 텍스트 복사 실제 클릭 → 클립보드에 단톡방 텍스트 기록",
+  "복사 텍스트: 헤더 '📰 마켓라이브 데일리 리포트 | YYYY.MM.DD (금) 장전' + 핵심 지표",
+  "복사 텍스트: 번호 매긴 4단 본문",
+  "복사 텍스트 하단 '👉 실시간 차트·수급: https://chartlive.github.io/?nav=report'",
+  "복사 후 토스트 안내 표시",
+  "📷 카드 이미지 실제 클릭 → #capModal 미리보기 열림",
+  "카드 캔버스 1080px 폭 · 세로 자동(높이 1000px+)",
+  "카드 PNG 파일명 market-live-daily-report-pre-YYYYMMDD.png · 용량 20KB+",
+  "카드 공유 문구 끝에 딥링크 포함",
+  "카드 모달 ✕ 실제 클릭으로 닫힘(리포트 모달은 유지)",
+  "🔗 링크 공유 실제 클릭 → navigator.share 로 ?nav=report 딥링크 전달",
+  "리포트 모달 ✕ 실제 클릭 → 닫힘",
+  "뒤로가기 → 리포트 모달만 닫힘(앱 유지)",
+  "?nav=report 딥링크 → 홈 + 리포트 모달 자동 오픈(지표 표시)",
+  "딥링크 페이지 JS 예외 0건",
+  "newsIsBreaking 샘플 전부 기대값 일치(인사·부고·칼럼·축제 제외 / 속보·실적·FOMC·CPI 포함)",
+  "⚡ 속보 목록이 필터를 전부 통과(newsIsBreaking) · 인사/부고/칼럼류 0건",
+  "⚡ 속보 시간창 12시간 이내(6시간 없으면 12시간)",
+  "홈 ⚡ 실시간 속보 Top3 도 필터 통과본 우선",
+  "뉴스 탭 ⚡ 속보 칩 실제 클릭 → 필터 통과 기사만 표시",
+  "뉴스 하단 안내문 '⚡속보 = 최근 핵심 속보·시장 주요 뉴스 · NEW = 최근 30분 기사.'",
+  "새 문구 4개국어 번역(속보 안내·앱 검사 토스트·카톡 인앱 설치 3종) 등록",
+  "기사 모달 열면 단축 링크를 미리 받아 ART.cur.shortUrl 에 저장(/s/<6자리>)",
+  "기사 🔗 링크 공유 실제 클릭 → 공유 문구에 짧은 /s/<6자리> URL (?u= 긴 쿼리 없음)",
+  "공유 문구 3줄 구성: '📰 제목' / '📊 마켓라이브에서 실시간 차트·시황 보기' / 링크",
+  "공유 인자에 title·url 중복 없음(text 한 덩어리)",
+  "공유 안내줄 4개국어 등록(영어 Live charts & market view on MarketLive)",
+  "회귀 · 💬 AI 증시 비서 질문/답변 정상",
+  "회귀 · 헤더 📷 캡처 → #capModal 정상",
+  "회귀 · 실제 클릭 뒤로가기 가드 유지(state.ml=1 · #app)",
+  "JS 예외 0건",
+  "콘솔 오류 0건",
+  "카카오톡 UA · 앱 설치 클릭 → 설치 안내 모달 열림",
+  "안내: '카카오톡 안에서는 설치가 안 돼요' + '오른쪽 아래 ⋮' + '다른 브라우저로 열기'",
+  "안내: 4단계 번호 목록(⋮ → 다른 브라우저 → 앱 설치 → '앱 검사 중…' 뒤 설치 완료)",
+  "안드로이드 인앱: '🚀 크롬 브라우저로 바로 열기' intent 링크(com.android.chrome)",
+  "안내: 안드로이드 크롬/삼성 인터넷 · 앱 검사 후 설치 완료 문구 포함",
+  "설치 수락 직후 토스트: '앱 검사가 잠시 진행된 뒤 설치가 완료돼요! …'",
+  "카카오 UA 페이지 JS 예외 0건"
+ ],
+ "fail": [],
+ "data": {
+  "base": "https://chartlive.github.io/",
+  "worker": "https://chartlive-proxy.chartlive.workers.dev",
+  "today": "2026-12-18",
+  "ver": {
+   "app": "v4.8.3",
+   "rpt": "4.8.3",
+   "w480": "4.8.2",
+   "slot": [
+    "reportBanner",
+    "w480 w480-card w480-ai"
+   ],
+   "banner": true,
+   "badge": "장전",
+   "badgeHidden": false,
+   "title": "마켓라이브 데일리 리포트",
+   "date": "2026.12.18",
+   "sum": "미국 증시 4대 지수 모두 상승 마감, 다우는 48,973.79, S&P500은 7,196.60, 나스닥은 24,420.17, 필라델피아 반도체지수는 10,180.03",
+   "at": "08:56 KST 발행 · AI 편집",
+   "hasAiBelow": true,
+   "overflow": 0
+  },
+  "api": {
+   "status": 200,
+   "ms": 29,
+   "cached": true,
+   "type": "pre",
+   "date": "2026-12-18",
+   "source": "ai",
+   "model": "@cf/mistralai/mistral-small-3.1-24b-instruct",
+   "sections": 4,
+   "summary": 8,
+   "metrics": 15,
+   "aiCheck": {
+    "ok": true,
+    "model": "@cf/mistralai/mistral-small-3.1-24b-instruct",
+    "attempts": []
+   }
+  },
+  "short": {
+   "u": "https://www.cnbc.com/2026/12/18/japan-november-inflation-boj-rates.html",
+   "a": {
+    "ok": true,
+    "code": "1mvzbd",
+    "reused": false,
+    "path": "/s/1mvzbd",
+    "shortUrl": "https://chartlive-proxy.chartlive.workers.dev/s/1mvzbd"
+   },
+   "b2": {
+    "ok": true,
+    "code": "1mvzbd",
+    "reused": true,
+    "path": "/s/1mvzbd",
+    "shortUrl": "https://chartlive-proxy.chartlive.workers.dev/s/1mvzbd"
+   },
+   "c": {
+    "ok": true,
+    "code": "1f1tiw",
+    "reused": false,
+    "path": "/s/1f1tiw",
+    "shortUrl": "https://chartlive-proxy.chartlive.workers.dev/s/1f1tiw"
+   }
+  },
+  "short_bot": {
+   "status": 200,
+   "location": "",
+   "title": "마켓라이브 단축 링크 테스트 기사",
+   "image": "https://chartlive-proxy.chartlive.workers.dev/news/img?url=https%3A%2F%2Fchartlive.github.io%2Ficons%2Ficon-512.png",
+   "desc": "📊 마켓라이브(chartlive.github.io) · 실시간 시세·수급·차트와 함께 보기",
+   "site": "마켓라이브 · 실시간 증시",
+   "ogurl": "https://chartlive.github.io/?nav=news&article=https%3A%2F%2Fwww.cnbc.com%2F2026%2F12%2F18%2Fjapan-november-inflation-boj-rates.html"
+  },
+  "short_human": {
+   "status": 302,
+   "location": "https://chartlive.github.io/?nav=news&article=https%3A%2F%2Fwww.cnbc.com%2F2026%2F12%2F18%2Fjapan-november-inflation-boj"
+  },
+  "old_s": {
+   "status": 200,
+   "site": "마켓라이브 · 실시간 증시",
+   "desc": "📊 마켓라이브(chartlive.github.io) · Headline inflation climbed to"
+  },
+  "modal": {
+   "open": true,
+   "metrics": 15,
+   "secs": [
+    "🌐 1. 오늘 시장 한눈에 보기",
+    "💾 2. 반도체·주요 섹터 체크",
+    "💱 3. 환율·금리·매크로 흐름",
+    "📅 4. 오늘/내일 체크 일정 & 마켓라이브 한 줄 전략"
+   ],
+   "sum": 8,
+   "strat": "오늘 국내 장에서는 미국 증시 반등과 반도체 주의 상승이 주목된다.",
+   "heads": 6,
+   "tabs": [
+    {
+     "t": "pre",
+     "on": true,
+     "sel": "true"
+    },
+    {
+     "t": "close",
+     "on": false,
+     "sel": "false"
+    }
+   ],
+   "dates": [
+    "최신",
+    "12.18 장전"
+   ],
+   "dateLbl": "2026년 12월 18일 (금) · 장전",
+   "acts": [
+    {
+     "t": "📋 단톡방 텍스트 복사",
+     "dis": false
+    },
+    {
+     "t": "📷 카드 이미지 저장/공유",
+     "dis": false
+    },
+    {
+     "t": "🔗 링크 공유",
+     "dis": false
+    }
+   ],
+   "overflow": 0
+  },
+  "tabClose": {
+   "tabs": [
+    "pre:off",
+    "close:on"
+   ],
+   "metrics": 0,
+   "body": "🌆 장마감 리포트\n장마감 리포트는 평일 15:40에 자동 발행돼요. 장이 마감되면 이곳에 리포트가 올라와요.\n↻ 다시 불러오기"
+  },
+  "copy": {
+   "text": "📰 마켓라이브 데일리 리포트 | 2026.12.18 (금) 장전\n━━━━━━━━━━━━━━━━\n📊 핵심 지표\n· 코스피 [전일 종가] 5,177.41 +0.46%\n· 코스닥 [전일 종가] 748.71 +0.71%\n· 코스피200 선물 [정규] 787.85 +0.40%\n· 다우 48,973.79 +2.21%\n· S&P500 7,196.60 +3.19%\n· 나스닥 24,420.17 +4.14%\n· 필라델피아 반도체 10,180.03 +8.65%\n· 엔비디아 137.77 +11.75%\n· 마이크론 859.81 +7.24%\n· 원/달러 [환율] 1,339.74원 -0.01%\n\n1. 오늘 시장 한눈에 보기\n· 미국 증시는 다우 2.21%, S&P500 3.19%, 나스닥 4.14%, 필라델피아 반도체지수 8.65% 상승 마감했다.\n· 코스피는 전일 종가 5,177.41, 코스닥은 전일 종가 748.71에 거래 중이다. 코스피200 선물은 787.85에 거래 중이다.\n· 코스피 수급(12/17): 외국인 4,259억원 순매도, 기관 8,416억원 순매수, 개인 4,455억원 순매도. 코스닥 수급(12/17): 외국인 656억원 순매수, 기관 922억원 순매수, 개인 1,449억원 순매도.\n\n2. 반도체·주요 섹터 체크\n· 필라델피아 반도체지수는 8.65% 상승 마감했다.\n· 미국 반도체주들은 엔비디아 11.75%, 마이크론 7.24%, TSMC 7.10%, 브로드컴 7.87% 상승했다.\n· 삼성전자는 전일 종가 179,000원, SK하이닉스는 전일 종가 1,224,000원이다.\n· DRAMeXchange의 DDR5 16Gb (2Gx8) 4800/5600 현물가는 $52.000이다.\n\n3. 환율·금리·매크로 흐름\n· 원/달러 환율은 1,339.74원, 달러인덱스는 106.045이다.\n· 미 10년물 금리는 4.983%로 상승했다. WTI 유가는 -0.56% 하락했다.\n· 비트코인은 $44,742, 김치프리미엄은 +1.35%이다.\n\n4. 오늘/내일 체크 일정 & 마켓라이브 한 줄 전략\n· 오늘 주요 일정으로는 미국 애틀랜타 연방준비은행의 GDPNow 1.5%, 미국 잠정주택매매 -0.6%, 미국 연준의 대차 대조표 6,750B 등이 있다.\n· 내일 주요 일정은 없다.\n· 헤드라인은 정관장의 가맹점 상생협약 강화, 롯데호텔앤리조트의 어린이 재활 지원, 홈플러스 익스프레스의 연말 홈파티 공략, 자영업계의 반도체 국민배당 지역화폐 지급 요구, 일본 코어 인플레이션 상승, 마이크론의 수익 증가에도 불구하고 주가 하락, 비트코인의 $45,000 하회, 한·페루의 방산 수주 협력 실무그룹 구성 등이 있다.\n\n🎯 한 줄 전략: 오늘 국내 장에서는 미국 증시 반등과 반도체 주의 상승이 주목된다.\n\n👉 실시간 차트·수급: https://chartlive.github.io/?nav=report",
+   "toast": "📋 단톡방에 붙여넣을 텍스트를 복사했어요!"
+  },
+  "cap": {
+   "open": true,
+   "w": 1080,
+   "h": 1422,
+   "meta": "1080×1422px · 1376KB",
+   "name": "market-live-daily-report-pre-20261218.png",
+   "size": 1409216,
+   "text": "국 증시 반등과 반도체 주의 상승이 주목된다.\n\n👉 실시간 차트·수급: https://chartlive.github.io/?nav=report"
+  },
+  "link": [
+   {
+    "text": "📰 12.18 (금) 장전 데일리 시황 리포트\nhttps://chartlive.github.io/?nav=report",
+    "url": ""
+   }
+  ],
+  "deeplink": {
+   "open": true,
+   "metrics": 15,
+   "home": true
+  },
+  "brk": {
+   "samples": [
+    {
+     "t": "[인사] 홍길동 신임 대표이사 선임",
+     "exp": false,
+     "got": false
+    },
+    {
+     "t": "[부고] 김철수씨 별세",
+     "exp": false,
+     "got": false
+    },
+    {
+     "t": "[칼럼] AI 시대의 투자",
+     "exp": false,
+     "got": false
+    },
+    {
+     "t": "지역 축제 성황리에 마무리",
+     "exp": false,
+     "got": false
+    },
+    {
+     "t": "[속보] 코스피 5,200선 돌파",
+     "exp": true,
+     "got": true
+    },
+    {
+     "t": "삼성전자, 4분기 영업이익 사상 최대…주가 급등",
+     "exp": true,
+     "got": true
+    },
+    {
+     "t": "FOMC 금리 동결 결정",
+     "exp": true,
+     "got": true
+    },
+    {
+     "t": "미국 CPI 발표 앞두고 나스닥 선물 하락",
+     "exp": true,
+     "got": true
+    }
+   ],
+   "brkN": 29,
+   "allPass": true,
+   "noExcluded": 0,
+   "maxAgeH": 5.7594658333333335,
+   "top3": [
+    {
+     "t": "닉 카터 “BTC 암호 체계 개선에도 휴면 자산 처리 문제 남아…200만 BTC 영구 취약",
+     "ok": true
+    },
+    {
+     "t": "자영업계 \"반도체 국민배당 '지역화폐'로 지급을\"",
+     "ok": true
+    },
+    {
+     "t": "BTC $45,000 하회",
+     "ok": true
+    }
+   ]
+  },
+  "news": {
+   "on": [
+    "brk"
+   ],
+   "n": 29,
+   "fn": 29,
+   "foot": "⚡속보 = 최근 핵심 속보·시장 주요 뉴스 · NEW = 최근 30분 기사. 출처: 뉴시스(경제·산업) · CNBC(Economy·World·Asia) · MarketWatch · 블록미디어 · AMBCrypto · Bitcoin.com News — 언론사 RSS/REST 직접 수신(프록시·캐시 없음) · 기사를 누르면 원문이 새 탭에서 열립니다."
+  },
+  "i18n": {
+   "⚡속보 = 최근 핵심 속보·시장 ": {
+    "n": 4,
+    "en": "⚡Breaking = key breaking news and major market stories · NEW = from the last 30 minutes.",
+    "zh": "⚡快讯 = 近期核心快讯及市场要闻 · NEW = 最近30分钟的文章。",
+    "ja": "⚡速報 = 直近の核心速報・市場の重要ニュース · NEW = 直近30分の記事。"
+   },
+   "앱 검사가 잠시 진행된 뒤 설치가": {
+    "n": 4,
+    "en": "After a quick app check, installation completes! Check your home screen or app list.",
+    "zh": "应用检查片刻后安装完成！请从主屏幕或应用列表中确认。",
+    "ja": "アプリ検査が少し進んだ後インストールが完了します！ホーム画面またはアプリ一覧で確認してください。"
+   },
+   "카카오톡 안에서는 설치가 안 돼요": {
+    "n": 4,
+    "en": "Installing does not work inside KakaoTalk",
+    "zh": "在KakaoTalk内无法安装",
+    "ja": "カカオトーク内ではインストールできません"
+   },
+   "다른 브라우저로 열기 (삼성 인터": {
+    "n": 4,
+    "en": "Choose \"Open in another browser\" (Samsung Internet or Chrome)",
+    "zh": "选择\"用其他浏览器打开\"（三星浏览器或Chrome）",
+    "ja": "「別のブラウザで開く」（Samsung Internet または Chrome）を選ぶ"
+   },
+   "크롬 브라우저로 바로 열기": {
+    "n": 4,
+    "en": "Open in Chrome now",
+    "zh": "立即用Chrome打开",
+    "ja": "Chromeブラウザですぐ開く"
+   }
+  },
+  "art": {
+   "cur": true,
+   "shortUrl": "https://chartlive-proxy.chartlive.workers.dev/s/11fqiu",
+   "code": "11fqiu",
+   "title": "닉 카터 \"BTC 암호 체계 개선에도 휴면 자산 처리 문제 남아…200만 BTC 영구 취약 가능성\" \""
+  },
+  "artShare": [
+   {
+    "text": "📰 닉 카터 \"BTC 암호 체계 개선에도 휴면 자산 처리 문제 남아…200만 BTC 영구 취약 가능성\" \"\n📊 마켓라이브에서 실시간 차트·시황 보기\nhttps://chartlive-proxy.chartlive.workers.dev/s/11fqiu",
+    "hasTitle": false,
+    "hasUrl": false
+   }
+  ],
+  "artShareText": "📰 닉 카터 \"BTC 암호 체계 개선에도 휴면 자산 처리 문제 남아…200만 BTC 영구 취약 가능성\" \"\n📊 마켓라이브에서 실시간 차트·시황 보기\nhttps://chartlive-proxy.chartlive.workers.dev/s/11fqiu",
+  "artShareEn": [
+   "마켓라이브에서 실시간 차트·시황 보기",
+   "Live charts & market view on MarketLive",
+   "在MarketLive查看实时图表与行情",
+   "マーケットライブでリアルタイムチャート・相場を見る"
+  ],
+  "ai": {
+   "ok": true,
+   "text": "PBR은 주가순자산비율(Price/Book)을 의미한다. 이는 주가가 1주당 순자산에 비해 얼마나 비싼지 나타내는 지표다. PBR이 낮을수록 주가가 저평가된 것으로 볼 수 있고, 높을수록 고평가된 것으로 볼 수 있다",
+   "n": 1
+  },
+  "guard": {
+   "state": {
+    "ml": 1,
+    "t": 1797552283647
+   },
+   "hash": "#app"
+  },
+  "kakao": {
+   "open": true,
+   "title": "앱 설치 방법",
+   "text": "🚀 크롬 브라우저로 바로 열기\n카카오톡 안에서는 설치가 안 돼요\n화면 오른쪽 아래 ⋮ 누르기\n다른 브라우저로 열기 (삼성 인터넷 또는 크롬) 선택\n열린 화면에서 파란색 앱 설치 버튼 누르기\n'앱 검사 중…' 화면이 몇 초간 진행된 뒤 설치 완료!\n\n✅ 안전한 공식 웹앱이라 안심하고 기다려 주세요.\n\n안드로이드 · 크롬 / 삼성 인터넷\n오른쪽 위 ⋮ (또는 하단 ≡) 누르기\n홈 화면에 추가 또는 앱 설치 선택\n'앱 검사' 진행 후 설치 완료\n\n이 브라우저는 설치 창을 바로 띄우지 못해요. 위 메뉴로 추가하면 주소창 없이 앱처럼 열려요.",
+   "steps": 7,
+   "chrome": {
+    "href": "intent://chartlive.github.io/#Intent;scheme=https;package=com.android.chrome;end",
+    "text": "🚀 크롬 브라우저로 바로 열기"
+   },
+   "isKakao": true
+  },
+  "toast": "앱 검사가 잠시 진행된 뒤 설치가 완료돼요! 바탕화면이나 앱 목록에서 확인해 보세요."
+ }
+}
