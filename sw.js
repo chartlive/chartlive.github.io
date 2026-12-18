@@ -9,8 +9,11 @@
  * v4.8.5: 📰 국장 4타임 + 미장 4타임(총 8타임) 리포트 — 뉴욕 시계 기반 서머타임 자동, 타임 전환 바, 상단 지표 실시간 연동(/report/live).
  * v4.8.6: 🔥 섹터별 핫뉴스 랭킹(v486_news_rank.js/css) — 규칙 기반 화제도·이슈 클러스터링(AI 뉴런 0), 섹터 칩 7개, 관련 보도 N건 배지.
  * v4.8.7: 📱 캡처 이미지 세로모드 리디자인 — W420·2.5배(1050px)·최소 4:5 세로 카드, 차트 시세 요약 2×2·1열 카드 리스트·2줄 일정·줄 수 자동 뉴스, 미리보기 60vh.
+ * v4.8.8: 📰 실시간 뉴스 브리핑 카드형 개편 + 영문 제목 한글 번역 + 비금융 기사 필터 ·
+ *         앱 핵심 파일 Network-First(HTTP 캐시도 no-cache 재검증) · skipWaiting/clients.claim 즉시 반영 ·
+ *         캡처 저장(dataURL·꾹 눌러 저장·인앱 공유 시트) 보강.
  */
-const VERSION = 'ml-v4.8.7';
+const VERSION = 'ml-v4.8.8';
 const SHELL = [
   './',
   './index.html',
@@ -33,7 +36,11 @@ const SHELL = [
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
-    caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()).catch(() => self.skipWaiting())
+    caches.open(VERSION)
+      /* v4.8.8 · 셸을 받을 때도 HTTP 캐시가 아니라 서버에서 새로 받는다 */
+      .then((c) => Promise.all(SHELL.map((u) => c.add(new Request(u, { cache: 'reload' })).catch(() => {}))))
+      .then(() => self.skipWaiting())
+      .catch(() => self.skipWaiting())
   );
 });
 
@@ -41,8 +48,16 @@ self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
+      .then(() => self.clients.claim())      /* 새 워커가 열린 창을 바로 장악 */
+      .then(() => self.clients.matchAll({ type: 'window' }).then((cs) => cs.forEach((c) => {
+        try { c.postMessage({ type: 'SW_ACTIVATED', version: VERSION }); } catch (_) {}
+      })))
   );
+});
+
+/* 앱이 새 워커를 바로 활성화하고 싶을 때 보내는 신호 */
+self.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'SKIP_WAITING') { try { self.skipWaiting(); } catch (_) {} }
 });
 
 self.addEventListener('fetch', (e) => {
@@ -55,22 +70,29 @@ self.addEventListener('fetch', (e) => {
   if (isStatic) {
     e.respondWith(
       caches.match(req).then((hit) => hit || fetch(req).then((res) => {
-        const copy = res.clone();
-        caches.open(VERSION).then((c) => c.put(req, copy)).catch(() => {});
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(VERSION).then((c) => c.put(req, copy)).catch(() => {});
+        }
         return res;
       }).catch(() => caches.match('./icons/icon-192.png')))
     );
     return;
   }
 
+  /* v4.8.8 · index.html·app.js·styles.css·위젯/리포트/랭킹 스크립트·data/calendar.json 등
+     앱 핵심 파일은 모두 Network-First — no-cache 로 서버에 재검증해 새 배포를 즉시 받는다.
+     네트워크가 실패할 때만 캐시로 떨어진다. */
   e.respondWith(
-    fetch(req, { cache: req.mode === 'navigate' ? 'no-cache' : 'default' })
+    fetch(req, { cache: 'no-cache' })
       .then((res) => {
-        const copy = res.clone();
-        caches.open(VERSION).then((c) => c.put(req, copy)).catch(() => {});
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(VERSION).then((c) => c.put(req, copy)).catch(() => {});
+        }
         return res;
       })
-      .catch(() => caches.match(req).then((hit) => hit || caches.match('./index.html')))
+      .catch(() => caches.match(req).then((hit) => hit || (req.mode === 'navigate' ? caches.match('./index.html') : undefined)))
   );
 });
 

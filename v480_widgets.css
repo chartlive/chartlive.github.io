@@ -368,6 +368,7 @@
 .w480-cap{ display:flex; flex-direction:column; gap:10px; }
 .w480-cap img{ width:100%; height:auto; border-radius:12px; border:1px solid var(--line, #1c2431); display:block; }
 .w480-cap-acts{ display:flex; gap:7px; }
+.w480-cap-hint{ margin:0; font-size:11px; line-height:1.5; color:var(--tx-3, #8b95a7); }
 .w480-cap-acts .w480-btn{ flex:1 1 0; }
 
 /* 토스트 */

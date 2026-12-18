@@ -685,12 +685,14 @@
         if (typeof window.openCapModal === 'function') {
           try { window.openCapModal(blob, name, text, cv); return; } catch (_) {}
         }
-        // 폴백: 바로 다운로드
-        var url = URL.createObjectURL(blob);
+        // 폴백: 바로 다운로드 (v4.8.8 · dataURL — blob: 다운로드가 막히는 인앱에서도 저장 가능)
+        var url = '';
+        try { url = cv.toDataURL('image/png'); } catch (_) {}
+        if (!url) url = URL.createObjectURL(blob);
         var a = document.createElement('a'); a.href = url; a.download = name; a.rel = 'noopener';
         document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
-        toast('카드 이미지를 저장했어요');
+        if (url.indexOf('data:') !== 0) setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+        toast('카드 이미지를 저장했어요 · 안 되면 이미지를 꾹 눌러 저장해 주세요');
       }, 'image/png');
     });
   }

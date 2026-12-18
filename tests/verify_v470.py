@@ -42,10 +42,10 @@ OVERFLOW = """() => {
 }"""
 
 # 필터 없이 화면별 캡처를 직접 만들어 PNG 로 저장 + 규격 픽셀 검사
-CAP_MAKE = """(kind) => {
+CAP_MAKE = """async (kind) => {
   const f = { home: capHomeImage, market: capMarketImage, cal: capCalImage, news: capNewsImage }[kind];
   if (!f) return null;
-  const o = f();
+  const o = await f();
   if (!o || !o.cv) return null;
   const c = o.cv, ctx = c.getContext('2d'), W = c.width, H = c.height;
   const isAccent = (r,g,b) => b > 140 && b > r + 40 && g < b - 20;

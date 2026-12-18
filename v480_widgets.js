@@ -2366,10 +2366,13 @@
     return cv;
   }
   function captureModal(cv) {
+    /* v4.8.8 · dataURL 을 이미지 src·다운로드 링크에 함께 쓴다 — blob: 다운로드가 막히는
+       인앱·PWA 에서도 이미지를 길게 눌러 저장할 수 있도록 안내를 붙인다. */
     const url = cv.toDataURL('image/png');
     const m = modal(`
       <div class="w480-cap">
-        <img alt="${esc(T('clSaved'))}" src="${url}">
+        <img alt="${esc(T('clSaved'))}" src="${url}" draggable="false">
+        <p class="w480-cap-hint">저장이 안 되면 위 이미지를 길게 눌러 사진첩에 저장해 주세요.</p>
         <div class="w480-cap-acts">
           <a class="w480-btn" download="marketlive-${Date.now()}.png" href="${url}">${esc(T('clDownload'))}</a>
           <button type="button" class="w480-btn ghost" data-close="1">${esc(T('close'))}</button>

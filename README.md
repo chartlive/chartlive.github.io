@@ -18,6 +18,37 @@
 ![캡처 — 상세 차트(1080px PNG)](screenshots/v423-cap-chart.png)
 ![캡처 공유 모달](screenshots/v423-modal-390x844.png)
 
+## v4.8.8 🎨 실시간 뉴스 브리핑 카드 개편 · 영문 제목 한글 번역 · 캐시 즉시 갱신 · 저장 보강
+
+![v4.8.8 실시간 뉴스 브리핑 — 카드형 세로 브리핑(1050×1718)](screenshots/v488-news.png)
+![v4.8.8 해외 뉴스 — 영문 제목 자동 한글 번역](screenshots/v488-news-global.png)
+![v4.8.8 라이트 테마 뉴스 브리핑](screenshots/v488-news-light.png)
+
+### 1) `capNewsImage()` 전면 개편 (`app.js`)
+- **카드형 레이아웃**: 가로 구분선 나열을 폐지하고 뉴스마다 **둥근 카드 박스**(`roundRect` · `T.panel` 배경 + `T.line` 테두리 · 카드 간 `10px` · 모서리 12px)로 감쌌습니다.
+- **상단 줄**: **번호 뱃지 `01`·`02`…**(파랑 그라데이션) + **카테고리 컬러 칩**(`해외` 청록 · `국내` 파랑 · `코인` 주황 · `속보` 빨강) + 오른쪽 끝 **언론사 · 시각**(`CNBC · 방금`, 최신은 빨간색).
+- **본문**: 제목 `13.5px 800` · 줄간격 `19px` · 최대 2줄(초과 시 `…`), 위아래 여백 `padY 12px` 로 글자가 절대 테두리에 닿지 않습니다.
+- **출력 규격**: `CAP.W 420` · `CAP.S 2.5` = **1050px 폭**, 6~7장이면 **1650~1900px 내외**(7장이 1900px를 넘으면 6장으로 자동 축소, 최소 660 논리px).
+- **비금융 잡기사 제외**: `농축산물 TF`·`마라탕·챗GPT 물가`·`녹조·비료·축산분뇨`·`월드컵/FIFA` 같은 일반 사회·스포츠 기사는 `CAP_NEWS_JUNK` 로 감점·배제하고 **증시·거시·금리·반도체·기업·코인 핵심 뉴스**를 우선 선별합니다(`CAP_NEWS_FIN` + `MLNewsRank` 핫뉴스 상위 가점 + 같은 사건 도배 방지).
+- **영문 제목 자동 번역**: `newsNeedKoTitle()` 이 한글 없는 영문 제목을 고르면 캡처 시점에 `capNewsTranslate()` 가 워커 `POST /translate` → 클라이언트 폴백(`translateClientFallback`) 순으로 **2초 내외**에 한글로 바꿔 그립니다. 실패·시간 초과 시 원문 그대로 그립니다.
+- `capNewsImage` 는 `async` 가 되었고 `doCapture()` 가 `await` 로 받습니다.
+- **기사 카드 `artCardImage`**: 요약 마지막 줄과 하단 구분선 여백을 12px → 22px 로 늘려 줄 끝 글자가 선에 붙지 않게 했습니다.
+
+### 2) 서비스워커·버전 즉시 반영 (`sw.js` · `app.js` · `index.html`)
+- `sw.js` 버전 `ml-v4.8.8`: `install` 에서 셸을 `cache:'reload'` 로 새로 받고 `skipWaiting()`, `activate` 에서 옛 캐시 삭제 + `clients.claim()` + `SW_ACTIVATED` 알림, `SKIP_WAITING` 메시지 처리.
+- 앱 핵심 파일(`index.html`·`app.js`·`styles.css`·`v480_widgets.js`·`v483_report.js`·`v486_news_rank.js`·`data/calendar.json` 등)은 **Network-First + `cache:'no-cache'` 재검증**, 네트워크 실패 시에만 캐시 폴백.
+- `app.js` 서비스워커 등록을 `{ updateViaCache: 'none' }` + `reg.update()`(로드·포그라운드 복귀 시)로 바꾸고, **`controllerchange` 가 오면 이전 컨트롤러가 있던 경우에만 1회 자동 새로고침**(`sessionStorage` 15초 가드로 무한 루프 방지).
+- 버전 범프: `app.js` `v4.8.8` · `index.html` `?v=4.8.8` · `sw.js` `ml-v4.8.8`.
+
+### 3) 이미지 저장 보강 (`capSave` — 제보 `[#91820] 저장눌러도 저장안되네`)
+- `openCapModal()` 이 **`CAP.dataUrl`(`cv.toDataURL('image/png')`)** 을 함께 보관하고 `#capImg.src` 에 dataURL 을 연결해, 모바일에서 **이미지를 꾹 눌러 바로 사진첩 저장**이 가능합니다. `CAP.url`(blob)은 기존대로 유지.
+- `capSave()`: 카톡·네이버·인스타·FB·웹뷰 UA 또는 PWA standalone 이면 `navigator.canShare({files})` 공유 시트를 먼저 열고, 일반 브라우저는 `<a download>` 로 저장 시도 후 **“안 되면 위 이미지를 꾹 눌러 저장해 주세요”** 토스트·안내 문구를 함께 보여줍니다.
+- `v480_widgets.js` 캡처 모달에 길게 눌러 저장 안내(`.w480-cap-hint`) 추가, `v483_report.js` 캡처 폴백도 blob 대신 dataURL 사용.
+
+### 4) 검증
+- `tests/verify_v488.py --local` **34/34 통과** (버전·SW 전략·뉴스 선별/카드·영문 번역·폴백·`CAP.dataUrl`·`#capSave` 클릭 콘솔 에러 0).
+- `tests/verify_v487.py --local` **81/81 통과** (기존 8종 캡처 회귀 — 1050px 세로 비율 유지).
+
 ## v4.8.7 📱 캡처 이미지 세로모드 리디자인 — 모든 공유 캡처가 슬림한 세로 카드
 
 ![v4.8.7 상세 차트 캡처 — 1050×1645 세로 카드 + 시세 요약 2×2](screenshots/v487-chart.png)
