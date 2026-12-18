@@ -1129,8 +1129,10 @@ function metaOf(h, key) {
   const re = new RegExp('<meta[^>]+(?:property|name|itemprop)=["\']' + key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '["\'][^>]*>', 'i');
   const m = h.match(re);
   if (!m) return '';
-  const c = m[0].match(/content=["']([^"']*)["']/i);
-  return c ? decEnt(c[1]).trim() : '';
+  /* 큰따옴표 속성 안의 작은따옴표(제목 '반도체 투심' 등)·작은따옴표 속성 안의 큰따옴표가
+     제목을 자르지 않도록 따옴표 종류별로 따로 받는다. */
+  const c = m[0].match(/content\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+  return c ? decEnt(c[1] != null ? c[1] : (c[2] || '')).trim() : '';
 }
 function ldOf(h) {
   const out = {};
@@ -2190,7 +2192,7 @@ async function shareMeta(target, ctx) {
   if (hit && Date.now() - hit.t < (hit.v.title ? 5 * 60e3 : 45e3)) return hit.v;
   /* 앱이 이미 기사를 열어 본 URL 이면 /news/article 캐시(15분)에 제목·사진이 있다 — 즉시 답한다 */
   let got = null;
-  const pr = cachedJSON('art_v2_' + target, 15 * 60e3, () => newsArticle(target)).catch(() => null);
+  const pr = cachedJSON('art_v3_' + target, 15 * 60e3, () => newsArticle(target)).catch(() => null);
   try {
     /* 카톡·텔레그램 스크랩은 5초 안에 끊는다 — 4초에 먼저 답하고 수집은 백그라운드로 넘긴다 */
     got = await Promise.race([pr, new Promise((res) => setTimeout(() => res(null), 4000))]);
@@ -4061,7 +4063,7 @@ export default {
         const target = url.searchParams.get('url') || '';
         if (!target) return jbody({ ok: false, error: 'url required' }, 400);
         if (!safeFetchUrl(target)) return jbody({ ok: false, error: 'bad url' }, 400);
-        const key = 'art_v2_' + target;
+        const key = 'art_v3_' + target;
         const d = await cachedJSON(key, 15 * 60 * 1000, () => newsArticle(target));
         return jbody(d, 200, { 'cache-control': 'public, max-age=60' });
       }
