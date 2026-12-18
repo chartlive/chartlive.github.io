@@ -8,7 +8,7 @@
    ═══════════════════════════════════════════════════════════ */
 window.ML_I18N_DATA = {
   chrome: {
-    ko: { app: '마켓라이브', title: '마켓라이브 · 실시간 시세', desc: '코스피·코스닥·S&P500·나스닥부터 선물 41종·환율·금·은·비트코인까지 한 화면에. 1분~240분 분봉과 일·주·월·년봉, 거래량·이동평균·볼린저밴드·RSI·MACD, 가로 전체화면 차트, 실시간 경제 뉴스, 공포탐욕 지수·경제 일정·내 포트폴리오까지 무료로.' },
+    ko: { app: '마켓라이브', title: '마켓라이브 · 실시간 시세', desc: '마켓라이브 · 실시간 증시 — 국장 코스피·코스닥, 미장 나스닥·S&P500, 야간선물, 외인/기관 수급, 반도체 램시세, 뉴스 속보, AI 시황 리포트를 무료로 한눈에 보는 실시간 차트 시황판' },
     en: { app: 'MarketLive', title: 'MarketLive · Live quotes & charts', desc: 'KOSPI, KOSDAQ, S&P 500, Nasdaq, 41 futures, FX, gold, silver and Bitcoin on one screen. 1m-240m and daily to yearly candles, volume, moving averages, Bollinger bands, RSI, MACD, full-screen charts, live market news, Fear & Greed, economic calendar and a portfolio tracker - free.' },
     zh: { app: 'MarketLive', title: 'MarketLive · 实时行情', desc: '韩国综合指数、科斯达克、标普500、纳斯达克到41种期货、汇率、黄金、白银、比特币一屏查看。1分钟至240分钟及日线至年线K线、成交量、均线、布林带、RSI、MACD、全屏图表、实时经济新闻、恐惧贪婪指数、经济日程与投资组合。' },
     ja: { app: 'マーケットライブ', title: 'マーケットライブ · リアルタイム相場', desc: 'KOSPI・KOSDAQ・S&P500・ナスダックから先物41銘柄・為替・金・銀・ビットコインまでを1画面に。1分足〜240分足と日足〜年足、出来高・移動平均・ボリンジャーバンド・RSI・MACD、全画面チャート、リアルタイム経済ニュース、恐怖強欲指数・経済指標カレンダー・ポートフォリオまで無料。' },
