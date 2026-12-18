@@ -179,6 +179,17 @@
     rkValueCol: ['거래대금', 'Turnover', '成交额', '売買代金'],
     rkApprox: ['서버 순위 준비 전 — 시총 상위 종목으로 근사했어요', 'Server ranking not live yet — approximated from top caps', '服务器榜单未就绪，按市值近似', 'サーバー順位準備中 — 時価総額上位で近似'],
     rkNote: ['20초 캐시 · 네이버·한투', '20 s cache · Naver/KIS', '20秒缓存 · Naver/KIS', '20秒キャッシュ · Naver/KIS'],
+    /* v4.8.26 · 100위 더보기 모달 */
+    rkMore: ['더보기 (100위까지 보기) →', 'See all 100 →', '查看全部 100 名 →', '100位まで見る →'],
+    rk100Title: ['급등·거래대금 100위', 'Top 100 movers & turnover', '涨幅·成交额 100 强', '上昇率・売買代金 100位'],
+    rk100Up: ['급등률', 'Gain %', '涨幅', '上昇率'],
+    rk100All: ['전체', 'All', '全部', '全体'],
+    rk100Kospi: ['코스피', 'KOSPI', '韩综指', 'コスピ'],
+    rk100Kosdaq: ['코스닥', 'KOSDAQ', '科斯达克', 'コスダック'],
+    rk100Ph: ['종목명·코드 검색', 'Search name or code', '搜索名称·代码', '銘柄名・コード検索'],
+    rk100Meta: ['1~100위 · 20초 캐시', 'Ranks 1–100 · 20 s cache', '1~100名 · 20秒缓存', '1〜100位 · 20秒キャッシュ'],
+    rk100No: ['검색 결과가 없어요', 'No matches', '没有搜索结果', '該当なし'],
+    rk100Vol: ['거래대금', 'Turnover', '成交额', '売買代金'],
 
     /* 🗳️ 투표 */
     plTitle: ['내일 증시 1초 투표', 'One-tap vote', '明日行情一键投票', '明日相場ワンタップ投票'],
@@ -254,12 +265,20 @@
     alTPrice: ['목표가', 'Target', '目标价', '目標価格'],
     alDel: ['삭제', 'Delete', '删除', '削除'],
     alNoTarget: ['목표가를 추가해 보세요 (예: 005930 · 200,000)', 'Add a target (e.g. 005930 · 200,000)', '请添加目标价（例：005930 · 200,000）', '目標価格を追加（例：005930 · 200,000）'],
-    alPwa: ['설치형 앱(PWA)으로 열면 백그라운드에서도 옵니다.', 'Install as an app (PWA) to get alerts in the background.', '安装为应用(PWA)可在后台接收通知。', 'PWAとしてインストールするとバックグラウンドでも届きます。'],
+    alPwa: ['설치한 앱처럼 홈 화면에서 바로 열 수 있어요.', 'Open it right from your home screen like an installed app.', '像已安装的应用一样从主屏幕直接打开。', 'インストールしたアプリのようにホーム画面からすぐ開けます。'],
     alOn: ['켜짐', 'On', '开', 'オン'],
     alOff: ['꺼짐', 'Off', '关', 'オフ'],
     alSaved: ['저장했어요', 'Saved', '已保存', '保存しました'],
     alTestSent: ['테스트 알림을 보냈어요', 'Test alert sent', '测试通知已发送', 'テスト通知を送りました'],
     alNeedPerm: ['브라우저 알림이 꺼져 있어 앱 안에서만 표시됩니다', 'Browser alerts are off — showing in-app only', '浏览器通知未开，仅在应用内显示', 'ブラウザ通知がオフのためアプリ内のみ表示'],
+    /* v4.8.26 · 알림 안내 카드·해결 3단계·인앱 배너 */
+    alGuideT: ['화면이 켜져 있는 동안 급등락·지표·목표가를 실시간으로 알려드려요.', 'While your screen is on, we alert you in real time on big moves, indicators and target prices.', '屏幕开启期间，实时提醒暴涨暴跌·指标·目标价。', '画面が点いている間、急騰急落・指標・目標価格をリアルタイムでお知らせします。'],
+    alGuideB: ['브라우저 알림이 꺼져 있어도 화면 상단 알림 배너와 진동은 바로 작동해요!', 'Even if browser alerts are off, the top alert banner and vibration work right away!', '即使浏览器通知未开，屏幕顶部的提醒横幅和震动也会立刻生效！', 'ブラウザ通知がオフでも、画面上部のアラートバナーと振動はすぐに動きます！'],
+    alFixT: ['알림 켜는 방법 (안드로이드 크롬 · 삼성 인터넷)', 'How to turn alerts on (Android Chrome · Samsung Internet)', '开启通知的方法（安卓 Chrome · 三星浏览器）', '通知をオンにする方法（Android Chrome・Samsung Internet）'],
+    alFix1: ['1) 주소창 왼쪽 아이콘(🔒 또는 ⚙)을 탭하세요', '1) Tap the icon left of the address bar (🔒 or ⚙)', '1) 点击地址栏左侧图标（🔒 或 ⚙）', '1) アドレスバー左のアイコン（🔒 または ⚙）をタップ'],
+    alFix2: ['2) 「권한」 또는 「사이트 설정」 → 「알림」을 찾아요', '2) Open “Permissions” or “Site settings” → “Notifications”', '2) 打开“权限”或“网站设置” → “通知”', '2) 「権限」または「サイト設定」→「通知」を開く'],
+    alFix3: ['3) 「알림 허용」으로 바꾸면 끝! (삼성 인터넷: ☰ → 설정 → 사이트 권한 → 알림)', '3) Set it to “Allow” — done! (Samsung Internet: ☰ → Settings → Site permissions → Notifications)', '3) 改为“允许通知”即可！（三星浏览器：☰ → 设置 → 网站权限 → 通知）', '3) 「通知を許可」に変えれば完了！（Samsung Internet: ☰ → 設定 → サイト権限 → 通知）'],
+    alFix4: ['카톡 안에서 열었다면 오른쪽 위 ⋯ → 다른 브라우저로 열기(크롬)를 눌러 주세요.', 'If you opened this inside an in-app browser, tap ⋯ → Open in browser (Chrome).', '如果在应用内浏览器中打开，请点右上角 ⋯ → 在浏览器中打开（Chrome）。', 'アプリ内ブラウザで開いた場合は、右上の ⋯ → ブラウザで開く（Chrome）をタップ。'],
     /* v4.8.23 · 알림 허용 버튼 반응 없는 문제 — 결과별 토스트·미지원 상태 */
     alUnsup: ['지원 안 됨 — 이 브라우저에서는 알림을 쓸 수 없어요', 'Not supported — alerts cannot be used in this browser', '不支持 — 此浏览器无法使用通知', '非対応 — このブラウザでは通知を使えません'],
     alOkToast: ['🔔 알림이 허용됐어요!', '🔔 Notifications allowed!', '🔔 已允许通知！', '🔔 通知が許可されました！'],
@@ -649,6 +668,17 @@
     const items = a.concat(b).filter((x) => isNum(x.value)).sort((x, y) => y.value - x.value).slice(0, 10);
     if (!items.length) throw new Error('랭킹 없음');
     return { items, src: 'naver', type: 'value', approx: true };
+  }
+  /* v4.8.26 · 100위 모달 — 워커 /ranking/kr?limit=100 (전체/코스피/코스닥 × 급등률/거래대금) */
+  async function rankingList(type, market) {
+    const want = type === 'value' ? 'value' : 'up';
+    const mk = (market === 'kospi' || market === 'kosdaq') ? market : 'all';
+    const j = await jget(wurl('/ranking/kr?type=' + want + '&market=' + mk + '&limit=100'), 14000);
+    const arr = (j && (j.items || j.list || j.rows || j.data)) || (Array.isArray(j) ? j : null);
+    if (!Array.isArray(arr) || !arr.length) throw new Error('랭킹 없음');
+    const items = arr.map(normRank).filter(Boolean).slice(0, 100);
+    if (!items.length) throw new Error('랭킹 없음');
+    return { items, src: 'worker', type: want, market: mk, approx: false };
   }
 
   /* 🗳️ 투표 */
@@ -2062,7 +2092,8 @@
         <button type="button" role="tab" data-t="value">${esc(T('rkValue'))}</button>
       </div>
       <div class="w480-rk-list"></div>
-      <p class="w480-note w480-rk-note"></p>`;
+      <p class="w480-note w480-rk-note"></p>
+      <button type="button" class="w480-rk-more" data-more="1">${esc(T('rkMore'))}</button>`;
     const list = root.querySelector('.w480-rk-list');
     const note = root.querySelector('.w480-rk-note');
     let type = 'up';
@@ -2114,6 +2145,7 @@
       });
     });
     root.querySelector('.w480-mini').addEventListener('click', () => load(true));
+    root.querySelector('.w480-rk-more').addEventListener('click', () => openRank100(type));
     load(false);
     const timer = setInterval(() => load(false), 30e3);
 
@@ -2123,6 +2155,114 @@
       refresh() { load(true); },
       destroy() { alive = false; clearInterval(timer); root.remove(); },
     };
+  }
+  /* ══════════════════════════════════════════════════════════════════
+     v4.8.26 · 🔎 급등·거래대금 100위 모달 (전체/코스피/코스닥 × 급등률/거래대금 + 검색)
+     ══════════════════════════════════════════════════════════════════ */
+  function openRank100(initType) {
+    const body = `
+      <div class="w480-rk100">
+        <div class="w480-rk100-top">
+          <div class="w480-seg sm w480-rk100-t" role="tablist">
+            <button type="button" data-rt="up" class="on">${esc(T('rk100Up'))}</button>
+            <button type="button" data-rt="value">${esc(T('rkValue'))}</button>
+          </div>
+          <div class="w480-seg sm w480-rk100-m" role="tablist">
+            <button type="button" data-rm="all" class="on">${esc(T('rk100All'))}</button>
+            <button type="button" data-rm="kospi">${esc(T('rk100Kospi'))}</button>
+            <button type="button" data-rm="kosdaq">${esc(T('rk100Kosdaq'))}</button>
+          </div>
+        </div>
+        <div class="w480-rk100-search">
+          <input type="search" autocomplete="off" enterkeyhint="search" placeholder="${esc(T('rk100Ph'))}" aria-label="${esc(T('rk100Ph'))}">
+        </div>
+        <div class="w480-rk100-cols"><span>${esc(T('rk100Meta'))}</span><span>${esc(T('rk100Vol'))}</span></div>
+        <div class="w480-rk100-list"></div>
+      </div>`;
+    const m = modal(body, { title: T('rk100Title') });
+    m.el.classList.add('w480-rk100-wrap');
+    const root = m.el.querySelector('.w480-rk100');
+    const listEl = root.querySelector('.w480-rk100-list');
+    const input = root.querySelector('.w480-rk100-search input');
+    let rType = initType === 'value' ? 'value' : 'up';
+    let rMarket = 'all';
+    let rQuery = '';
+    let data = null;
+    let seq = 0;
+    root.querySelectorAll('.w480-rk100-t [data-rt]').forEach((b) => {
+      b.classList.toggle('on', b.getAttribute('data-rt') === rType);
+      b.addEventListener('click', () => {
+        const t = b.getAttribute('data-rt');
+        if (t === rType) return;
+        rType = t;
+        root.querySelectorAll('.w480-rk100-t [data-rt]').forEach((x) => x.classList.toggle('on', x === b));
+        load();
+      });
+    });
+
+    function row100(r, rank) {
+      const pct = isNum(r.pct) ? r.pct : NaN;
+      const valTxt = LANG === 'ko'
+        ? (r.valueText || (isNum(r.value) ? fmt(r.value, 0) : '–'))
+        : (isNum(r.value) ? won(r.value) : (r.valueText || '–'));
+      const mk = /^(1|KOSDAQ)$/i.test(String(r.market)) ? 'KOSDAQ'
+        : (/^(0|KOSPI)$/i.test(String(r.market)) ? 'KOSPI' : '');
+      return `<button type="button" class="w480-rk100-row" data-code="${esc(r.code)}">
+        <em class="w480-rk100-no">${rank}</em>
+        <span class="w480-rk100-nm">${esc(r.name)}<i>${esc(r.code)}${mk ? ' · ' + mk : ''}</i></span>
+        <span class="w480-rk100-px"><b>${isNum(r.p) ? money(r.p, Math.abs(r.p) >= 1000 ? 0 : 2) : '–'}</b><span class="${dirOf(pct)}">${fmtPct(pct)}</span></span>
+        <span class="w480-rk100-val">${esc(valTxt)}</span>
+      </button>`;
+    }
+    function paint() {
+      const q = rQuery.trim().toLowerCase();
+      const all = (data && data.items) || [];
+      const shown = [];
+      all.forEach((r, i) => {
+        if (q && !(String(r.name).toLowerCase().includes(q) || String(r.code).toLowerCase().includes(q))) return;
+        shown.push(row100(r, i + 1));
+      });
+      if (!shown.length) {
+        listEl.innerHTML = `<div class="w480-empty">${esc(q ? T('rk100No') : T('rkEmpty'))}</div>`;
+        return;
+      }
+      listEl.innerHTML = shown.join('');
+      listEl.querySelectorAll('[data-code]').forEach((b) => b.addEventListener('click', () => {
+        const code = b.getAttribute('data-code');
+        m.close();
+        /* v4.8.26 · 모달을 닫고 바로 상세 차트 시트로 — 닫힘 애니메이션과 시트가 겹치지 않게 한 틱 뒤 */
+        setTimeout(() => openDetail(code), 30);
+      }));
+    }
+    async function load(force) {
+      const my = ++seq;
+      data = null;
+      listEl.innerHTML = `<div class="w480-empty">${esc(T('loading'))}</div>`;
+      try {
+        const key = 'rank100_' + rType + '_' + rMarket;
+        const d = force ? await rankingList(rType, rMarket) : await cached(key, 20e3, () => rankingList(rType, rMarket));
+        if (my !== seq || !document.body.contains(m.el)) return;
+        data = d;
+        paint();
+      } catch (_) {
+        if (my !== seq || !document.body.contains(m.el)) return;
+        listEl.innerHTML = `<div class="w480-empty">${esc(T('rkEmpty'))}<button type="button" class="w480-link" data-retry="1">${esc(T('retry'))}</button></div>`;
+        const r = listEl.querySelector('[data-retry]');
+        if (r) r.addEventListener('click', () => load(true));
+      }
+    }
+    root.querySelectorAll('.w480-rk100-m [data-rm]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const k = b.getAttribute('data-rm');
+        if (k === rMarket) return;
+        rMarket = k;
+        root.querySelectorAll('.w480-rk100-m [data-rm]').forEach((x) => x.classList.toggle('on', x === b));
+        load();
+      });
+    });
+    input.addEventListener('input', debounce(() => { rQuery = input.value || ''; paint(); }, 90));
+    load();
+    return m;
   }
   /* ══════════════════════════════════════════════════════════════════
      4. 🗳️ 내일 증시 1초 투표 + 한줄 의견
@@ -2621,6 +2761,30 @@
     try { return await Notification.requestPermission(); }
     catch (_) { return 'denied'; }
   }
+  /* v4.8.26 · 인앱 알림 배너 + 진동 — OS Notification 권한과 무관하게 모달(.w480-modal-wrap 120·.toast 220) 위 최상단(z-index 230) */
+  let AL_BANNER_TIMER = 0;
+  function vibrateAlert() {
+    try { if (navigator && typeof navigator.vibrate === 'function') navigator.vibrate([100, 50, 100]); } catch (_) {}
+  }
+  function alertBanner(title, body, opts) {
+    const o = opts || {};
+    let host = document.querySelector('.w480-albanner');
+    if (!host) {
+      host = h('div', 'w480-albanner');
+      host.setAttribute('role', 'alert');
+      document.body.appendChild(host);
+    }
+    host.innerHTML = `<button type="button" class="w480-albanner-x" aria-label="${esc(T('close'))}">✕</button>
+      <b class="w480-albanner-t">🔔 ${esc(title || T('alTitle'))}</b>
+      <span class="w480-albanner-b">${esc(body || '')}</span>`;
+    host.classList.toggle('hot', o.kind === 'hot');
+    host.classList.add('on');
+    const x = host.querySelector('.w480-albanner-x');
+    if (x) x.addEventListener('click', () => host.classList.remove('on'));
+    clearTimeout(AL_BANNER_TIMER);
+    AL_BANNER_TIMER = setTimeout(() => host.classList.remove('on'), o.ms || 6000);
+    return host;
+  }
   async function notify(title, body, opts) {
     const o = opts || {};
     let shown = false;
@@ -2643,14 +2807,10 @@
         }
       }
     } catch (_) {}
-    /* v4.8.1 · 자동 백그라운드 알림(거시 속보·경제지표 5분 전·장마감 브리핑·목표가·사이드카)은
-       시스템 알림으로만 보낸다 — 스크롤·사용 중에 앱 하단 토스트가 끼어들지 않게.
-       사용자가 직접 누른 테스트(o.inApp)만 앱 안 토스트도 같이 띄운다. */
-    if (o.inApp) {
-      const msg = String(body || '');
-      const hint = permission() === 'granted' ? '' : (' · ' + T('alNeedPerm'));
-      toast(msg + hint, { title, kind: o.kind || '', ms: o.ms || 5600 });
-    }
+    /* v4.8.26 · OS 알림 권한 여부와 무관하게 화면 상단 인앱 배너 + 진동은 항상 작동.
+       (이전의 하단 토스트는 상단 배너로 대체 — 모달 위에서도 가장 눈에 띄게) */
+    alertBanner(title, body, { kind: o.kind, ms: o.ms || 6000 });
+    vibrateAlert();
     return shown;
   }
   const inKrSession = () => !isWeekend() && kstMins() >= 535 && kstMins() <= 936;   // 08:55~15:36
@@ -2841,9 +3001,22 @@
     ];
     const body = `
       <div class="w480-alset">
+        <div class="w480-al-guide">
+          <b>🔔 ${esc(T('alGuideT'))}</b>
+          <p>${esc(T('alGuideB'))}</p>
+        </div>
         <div class="w480-al-perm">
           <div><span>${esc(T('alPerm'))}</span><b class="w480-al-pstat">—</b></div>
           <button type="button" class="w480-btn sm" data-perm="1">${esc(T('alAsk'))}</button>
+        </div>
+        <div class="w480-al-fix" hidden>
+          <b>🛠 ${esc(T('alFixT'))}</b>
+          <ol>
+            <li>${esc(T('alFix1'))}</li>
+            <li>${esc(T('alFix2'))}</li>
+            <li>${esc(T('alFix3'))}</li>
+          </ol>
+          <small>${esc(T('alFix4'))}</small>
         </div>
         ${items.map(([k, t, d]) => `
           <div class="w480-al-row">
@@ -2864,7 +3037,6 @@
           <button type="button" class="w480-btn" data-test="1">${esc(T('alTest'))}</button>
           <button type="button" class="w480-btn ghost" data-test="sidecar">${esc(T('alTestSide'))}</button>
         </div>
-        <p class="w480-note">${esc(T('alPwa'))}</p>
       </div>`;
     const m = modal(body, { title: T('alTitle') });
     m.el.classList.add('w480-alset-wrap');
@@ -2878,6 +3050,9 @@
       const btn = root.querySelector('[data-perm]');
       /* v4.8.23 · 허용된 뒤에만 버튼을 숨긴다 — 차단·미지원 상태에서도 누르면 해결 안내 토스트를 받을 수 있게 */
       btn.hidden = p === 'granted';
+      /* v4.8.26 · 차단됨·지원 안 됨일 때만 안드로이드 크롬·삼성 인터넷 3단계 해결 안내를 펼친다 */
+      const fix = root.querySelector('.w480-al-fix');
+      if (fix) fix.hidden = !(p === 'denied' || p === 'unsupported');
     }
     paintPerm();
 

@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.8.25';
+const VERSION = 'v4.8.26';
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');
@@ -5271,7 +5271,7 @@ function closeModal() { $('#modal').hidden = true; $('#modalBack').hidden = true
 function applySettings() {
   document.documentElement.dataset.theme = state.settings.theme;
   document.documentElement.dataset.colors = state.settings.colors;
-  $('#metaTheme')?.setAttribute('content', state.settings.theme === 'light' ? '#f4f6fa' : '#0a0e16');
+  $('#metaTheme')?.setAttribute('content', state.settings.theme === 'light' ? '#f4f6fa' : '#0D111A');
   $$('[data-seg="colors"] button').forEach(b => b.classList.toggle('on', b.dataset.val === state.settings.colors));
   $$('[data-seg="theme"] button').forEach(b => b.classList.toggle('on', b.dataset.val === state.settings.theme));
   $$('#refreshOpts button').forEach(b => b.classList.toggle('on', Number(b.dataset.val) === Number(state.settings.refresh)));
@@ -8288,7 +8288,7 @@ function openNewsArticle(link, seed) {
   ART.cur = {
     link: it.link, title: newsClean(it.title, 200), src: it.src || '', ts: it.ts || 0,
     cat: it.cat || '', desc: it.desc || '', image: '', publisher: '', published: '',
-    paragraphs: [], loaded: false, shortUrl: '', shortCode: '', _shortBusy: false,
+    paragraphs: [], loaded: false, shortUrl: '', shortCode: '', _shortBusy: false, _shortImg: '', _shortAgain: false,
   };
   ART.imgOk = false;
   ART.tr = null; ART.trOn = false; ART.trBusy = false; ART.note = '';
@@ -8431,6 +8431,7 @@ async function loadNewsArticleBody(A) {
     if (!A || ART.cur !== A) return;
     if (j && j.ok) {
       A.loaded = true;
+      /* v4.8.26 · 사진이 늦게 채워지면 단축링크 KV 에도 img: A.image 가 저장되도록 artWarmShort 가 다시 POST 한다 */
       A.image = j.image || '';
       A.publisher = j.publisher || A.src;
       A.published = j.published || '';
@@ -8488,19 +8489,24 @@ function closeNewsArticle() {
    같은 URL 이면 워커가 같은 6자리 코드를 재사용한다. 실패해도 기존 /s?u= 링크로 공유된다. */
 async function artWarmShort(A) {
   if (!A || !A.link) return '';
-  if (A.shortUrl && A.shortUrl.endsWith('/s/' + A.shortCode)) return A.shortUrl;
-  if (A._shortBusy) return A.shortUrl || '';
+  const img = A.image || '';
+  /* v4.8.26 · 같은 단축코드라도 대표사진이 아직 비어 있었다면(_shortImg) 한 번 더 POST 해 img 를 저장한다 */
+  if (A.shortUrl && A.shortUrl.endsWith('/s/' + A.shortCode) && (A._shortImg || '') === img) return A.shortUrl;
+  if (A._shortBusy) { A._shortAgain = true; return A.shortUrl || ''; }
   A._shortBusy = true;
   try {
     const r = await fetch(CF_PROXY + '/s', {
       method: 'POST', cache: 'no-store', mode: 'cors',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ url: A.link, title: A.title || '', img: A.image || '', src: A.src || A.publisher || '' }),
+      body: JSON.stringify({ url: A.link, title: A.title || '', img, src: A.src || A.publisher || '' }),
     });
     const j = await r.json();
-    if (j && j.ok && j.shortUrl) { A.shortUrl = j.shortUrl; A.shortCode = j.code || ''; }
+    if (j && j.ok && j.shortUrl) { A.shortUrl = j.shortUrl; A.shortCode = j.code || ''; A._shortImg = img; }
   } catch (_) {}
-  finally { A._shortBusy = false; }
+  finally {
+    A._shortBusy = false;
+    if (A._shortAgain) { A._shortAgain = false; try { return await artWarmShort(A); } catch (_) {} }
+  }
   return A.shortUrl || '';
 }
 function artDeeplink(A) {

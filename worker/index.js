@@ -1744,49 +1744,86 @@ const RANK_TYPES = { up: 'changeRateDescUpAll', value: 'tradingValueDesc' };
 const RANK_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 const RANK_MKT = { all: '', kospi: 'KOSPI', kosdaq: 'KOSDAQ' };
 
-async function naverRanking(listingType, marketType) {
-  const qs = new URLSearchParams({ exchangeType: 'krx', index: '0', size: '20', listingType });
-  if (marketType) qs.set('marketType', marketType);
-  const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), 9000);
-  try {
-    const r = await fetch(RANK_URL + '?' + qs.toString(), {
-      signal: ctl.signal,
-      headers: { 'user-agent': RANK_UA, accept: 'application/json', 'accept-language': 'ko-KR,ko;q=0.9', referer: 'https://stock.naver.com/' },
-    });
-    const txt = await r.text();
-    if (!r.ok) throw new Error('naver ranking ' + r.status + ' ' + txt.slice(0, 80));
-    const j = JSON.parse(txt);
-    const items = Array.isArray(j.items) ? j.items : [];
-    if (!items.length) throw new Error('empty ranking');
-    return items;
-  } finally { clearTimeout(timer); }
+/* v4.8.26 · limit 지원(10~100) — 100위 모달이 1~100위를 요청한다. 네이버가 1회 20~50개만 줄 때는
+   index 페이지네이션으로 이어 받아 최대 100개까지 채운다. */
+const RANK_LIMIT_MAX = 100;
+function rankLimit(v, dflt) {
+  const n = parseInt(v, 10);
+  if (!Number.isFinite(n) || n <= 0) return dflt;
+  return Math.min(RANK_LIMIT_MAX, Math.max(1, n));
+}
+async function naverRanking(listingType, marketType, limit) {
+  const want = rankLimit(limit, 20);
+  const out = [];
+  const seen = new Set();
+  let index = 0;
+  for (let page = 0; page < 8 && out.length < want; page++) {
+    const qs = new URLSearchParams({ exchangeType: 'krx', index: String(index), size: String(want), listingType });
+    if (marketType) qs.set('marketType', marketType);
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 9000);
+    let j, items;
+    try {
+      const r = await fetch(RANK_URL + '?' + qs.toString(), {
+        signal: ctl.signal,
+        headers: { 'user-agent': RANK_UA, accept: 'application/json', 'accept-language': 'ko-KR,ko;q=0.9', referer: 'https://stock.naver.com/' },
+      });
+      const txt = await r.text();
+      if (!r.ok) throw new Error('naver ranking ' + r.status + ' ' + txt.slice(0, 80));
+      j = JSON.parse(txt);
+      items = Array.isArray(j.items) ? j.items : [];
+    } finally { clearTimeout(timer); }
+    if (!items.length) break;
+    for (const it of items) {
+      const c = String(it.itemCode || '');
+      if (c && seen.has(c)) continue;
+      if (c) seen.add(c);
+      out.push(it);
+      if (out.length >= want) break;
+    }
+    if (out.length >= want || j.hasNext === false) break;
+    index += items.length;            /* 서버가 요청보다 적게(20~50개) 줬으면 다음 index 로 이어 받는다 */
+  }
+  if (!out.length) throw new Error('empty ranking');
+  return out;
 }
 
-/* 모바일 API 폴백 — 급등률만 (거래대금 순위를 주지 않는다) */
-async function naverUpFallback(marketType) {
+/* 모바일 API 폴백 — 급등률만 (거래대금 순위를 주지 않는다) · limit 지원 */
+async function naverUpFallback(marketType, limit) {
+  const want = rankLimit(limit, 20);
   const mkts = marketType ? [marketType] : ['KOSPI', 'KOSDAQ'];
   const out = [];
   for (const m of mkts) {
-    const j = await naverJSON('/api/stocks/up/' + m);
-    for (const s of (j && j.stocks) || []) {
-      out.push({
-        itemCode: s.itemCode, itemName: s.stockName, marketType: s.sosok === '1' ? 'KOSDAQ' : 'KOSPI',
-        stockEndType: s.stockEndType,
-        krx: {
-          currentPrice: String(s.closePriceRaw != null ? s.closePriceRaw : s.closePrice || '').replace(/,/g, ''),
-          changePrice: String(s.compareToPreviousClosePriceRaw != null ? s.compareToPreviousClosePriceRaw : s.compareToPreviousClosePrice || '').replace(/,/g, ''),
-          changeRate: s.fluctuationsRatio, tradingVolume: String(s.accumulatedTradingVolumeRaw || '').replace(/,/g, ''),
-          tradingValue: String(s.accumulatedTradingValueRaw || '').replace(/,/g, ''),
-        },
-      });
+    let got = 0;
+    for (let page = 1; page <= 5 && got < want; page++) {
+      const ps = Math.min(want, 100);
+      const j = await naverJSON('/api/stocks/up/' + m + '?page=' + page + '&pageSize=' + ps);
+      const arr = (j && j.stocks) || [];
+      if (!arr.length) break;
+      for (const s of arr) {
+        out.push({
+          itemCode: s.itemCode, itemName: s.stockName, marketType: s.sosok === '1' ? 'KOSDAQ' : 'KOSPI',
+          stockEndType: s.stockEndType,
+          krx: {
+            currentPrice: String(s.closePriceRaw != null ? s.closePriceRaw : s.closePrice || '').replace(/,/g, ''),
+            changePrice: String(s.compareToPreviousClosePriceRaw != null ? s.compareToPreviousClosePriceRaw : s.compareToPreviousClosePrice || '').replace(/,/g, ''),
+            changeRate: s.fluctuationsRatio, tradingVolume: String(s.accumulatedTradingVolumeRaw || '').replace(/,/g, ''),
+            tradingValue: String(s.accumulatedTradingValueRaw || '').replace(/,/g, ''),
+          },
+        });
+        got += 1;
+        if (got >= want) break;
+      }
+      const total = num(j && j.totalCount);
+      if (arr.length < ps || (Number.isFinite(total) && got >= total)) break;
     }
   }
   out.sort((a, b) => num(b.krx.changeRate) - num(a.krx.changeRate));
   return out;
 }
 
-function rankShape(list, type, market) {
+function rankShape(list, type, market, limit) {
+  const cap = rankLimit(limit, 10);
   const rows = [];
   const all = (list || []).map((it) => {
     const q = it.krx || it.nxt || {};
@@ -1809,7 +1846,7 @@ function rankShape(list, type, market) {
     rows.push(Object.assign({ rank: rows.length + 1 }, x, {
       priceText: comma(x.price), valueText: wonText(x.value), valueEok: Math.round(x.value / 1e8),
     }));
-    if (rows.length >= 10) break;
+    if (rows.length >= cap) break;
   }
   return { type, market: market || 'all', rows };
 }
@@ -2186,6 +2223,13 @@ function shareImg(url) {
   if (!safeFetchUrl(u)) return SHARE_FALLBACK_IMG;
   /* 기사 사진은 우리 이미지 프록시로 — 핫링크 차단·http 혼합 회피 */
   return 'https://chartlive-proxy.chartlive.workers.dev/news/img?url=' + encodeURIComponent(u);
+}
+/* v4.8.26 · 기사 원문 사진으로 쓸 수 있는 http(s) URL 인지 — 우리 배너(og-banner)는 기사 사진이 아니다 */
+function shareImgOk(url) {
+  const s = String(url || '').trim();
+  if (!s || !/^https?:\/\//i.test(s)) return false;
+  if (/og-banner\.png/i.test(s)) return false;
+  return !!safeFetchUrl(s);
 }
 async function shareMeta(target, ctx) {
   const hit = SHARE_CACHE.get(target);
@@ -4206,17 +4250,19 @@ export default {
         const type = (url.searchParams.get('type') || 'up').toLowerCase() === 'value' ? 'value' : 'up';
         const mkey = (url.searchParams.get('market') || 'all').toLowerCase();
         const market = RANK_MKT[mkey] != null ? RANK_MKT[mkey] : '';
-        const d = await cachedJSON('rank_kr_' + type + '_' + (mkey || 'all'), 20000, async () => {
+        /* v4.8.26 · limit: 기본 10(홈 위젯) · 100위 모달은 limit=100 */
+        const lim = rankLimit(url.searchParams.get('limit'), 10);
+        const d = await cachedJSON('rank_kr_' + type + '_' + (mkey || 'all') + '_' + lim, 20000, async () => {
           let list = null;
           let err = '';
-          try { list = await naverRanking(RANK_TYPES[type], market); } catch (e) { err = String((e && e.message) || e); }
+          try { list = await naverRanking(RANK_TYPES[type], market, lim); } catch (e) { err = String((e && e.message) || e); }
           if (!list && type === 'up') {
-            try { list = await naverUpFallback(market); } catch (e2) { err += ' | ' + String((e2 && e2.message) || e2); }
+            try { list = await naverUpFallback(market, lim); } catch (e2) { err += ' | ' + String((e2 && e2.message) || e2); }
           }
-          const shaped = rankShape(list, type, mkey);
+          const shaped = rankShape(list, type, mkey, lim);
           return Object.assign({
             ok: shaped.rows.length > 0, src: list ? 'naver' : 'none', ts: Date.now(),
-            phase: marketPhase(), today: kstParts().ymd, unit: '원',
+            phase: marketPhase(), today: kstParts().ymd, unit: '원', limit: lim,
           }, shaped, { note: err ? String(err).slice(0, 120) : '' });
         });
         return jbody(d, 200, { 'cache-control': 'public, max-age=' + (d && d.ok ? 15 : 5) });
@@ -4429,13 +4475,21 @@ export default {
         const appLink = SITE_URL + '?nav=news&article=' + encodeURIComponent(rec.u);
         /* 사람·일반 브라우저 → 앱으로 즉시 이동(봇에게는 절대 302 금지) */
         if (!isBot) return new Response(null, { status: 302, headers: { location: appLink, 'cache-control': 'no-store' } });
-        let title = rec.t || '', desc = '', image = rec.i || '', pub = rec.s || '';
+        let title = rec.t || '', desc = '', image = shareImgOk(rec.i) ? rec.i : '', pub = rec.s || '';
         try { pub = pub || (new URL(rec.u)).hostname.replace(/^www\./, ''); } catch (_) {}
-        if (!title) {
+        /* v4.8.26 · 제목이 이미 저장돼 있어도 사진이 비어 있으면 원문 메타(og:image)를 확인한다 —
+           예전엔 title 이 있으면 shareMeta 를 건너뛰어 사진 없이 저장된 단축링크가 늘 og-banner 로 떨어졌다. */
+        if (!title || !image) {
           let m = null;
           try { m = await shareMeta(rec.u, ctx); } catch (_) {}
-          if (m) { title = m.title || ''; desc = m.desc || ''; image = image || m.image || ''; pub = pub || m.publisher || ''; }
+          if (m) {
+            if (!title) title = m.title || '';
+            desc = desc || m.desc || '';
+            if (!image && shareImgOk(m.image)) image = m.image;
+            pub = pub || m.publisher || '';
+          }
         }
+        /* rec.i·원문 사진 둘 다 없을 때만 shareImg 가 SHARE_FALLBACK_IMG(og-banner)를 돌려준다 */
         return new Response(shareHtml({ title: (title || '마켓라이브 뉴스').slice(0, 120), desc: brandDesc(desc || '실시간 시세·수급·차트와 함께 보기'), image: shareImg(image), link: appLink, publisher: pub }),
           { status: 200, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300', 'x-share': 'short' } });
       }
