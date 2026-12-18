@@ -1505,6 +1505,212 @@ async function hangangTemp() {
     message: '한강 기온을 지금은 받아올 수 없어요. 잠시 뒤 다시 확인해 주세요.', ts };
 }
 
+/* ── v4.9.5 · 🌙 주말·야간 한국 주식 해외 참고가 (GET /kr/overseas-ref) ───────────
+   · 국내 정규장이 닫힌 주말·야간에도 해외 거래소에서 24시간 돌아가는 한국 주식 무기한 선물
+     (OKX · KuCoin · Gate 공개 API) 가격 × 실시간 원/달러 환율 = 원화 환산 '추정가'.
+   · KRX 공식 시세가 아니다. 국내 종가(네이버) 대비 등락률(pctVsClose)을 함께 계산해
+     주말에 갭이 얼마나 벌어졌는지 볼 수 있게 한다.
+   · KV 쓰기 0 — Edge Cache 10초 + 인메모리, 실패 시 직전 성공본(edgeGetJsonAny)으로 폴백. */
+const KR_OV = [
+  { code: '005930', name: '삼성전자', sym: 'SAMSUNG', kind: 'stock', naver: '005930' },
+  { code: '000660', name: 'SK하이닉스', sym: 'SKHYNIX', kind: 'stock', naver: '000660' },
+  { code: '005380', name: '현대차', sym: 'HYUNDAI', kind: 'stock', naver: '005380' },
+  { code: '009150', name: '삼성전기', sym: 'SAMSUNGEM', kind: 'stock', naver: '009150' },
+  { code: '035420', name: 'NAVER', sym: 'NAVER', kind: 'stock', naver: '035420' },
+  { code: '066570', name: 'LG전자', sym: 'LGELECTRONICS', kind: 'stock', naver: '066570' },
+  { code: 'KR200', name: '코스피200', sym: 'KR200', kind: 'index', naver: 'KPI200' },
+  { code: 'EWY', name: '한국 MSCI ETF', sym: 'EWY', kind: 'etf', naver: '' },
+];
+const KR_OV_KEY = 'kr_overseas_ref_v1';
+async function krOvFetchJSON(url, timeout) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), timeout || 9000);
+  try {
+    const r = await fetch(url, {
+      signal: ctl.signal,
+      headers: { 'user-agent': NAVER_UA, accept: 'application/json', 'accept-language': 'ko-KR,ko;q=0.9' },
+    });
+    if (!r.ok) throw new Error('http ' + r.status);
+    return await r.json();
+  } finally { clearTimeout(timer); }
+}
+/* OKX SWAP — instId 'SAMSUNG-USDT-SWAP' · last / open24h / sodUtc8 */
+async function krOvOkx() {
+  const j = await krOvFetchJSON('https://www.okx.com/api/v5/market/tickers?instType=SWAP', 9000);
+  const arr = (j && j.data) || [];
+  const m = new Map();
+  for (const x of arr) {
+    const id = String(x.instId || '');
+    const mm = /^([A-Z0-9]+)-USDT-SWAP$/.exec(id);
+    if (!mm) continue;
+    const last = num(x.last), open = num(x.open24h);
+    if (!(last > 0)) continue;
+    const pct = open > 0 ? (last / open - 1) * 100 : NaN;
+    m.set(mm[1], { usd: last, pct, ts: num(x.ts) || Date.now(), src: 'OKX' });
+  }
+  return m;
+}
+/* Gate USDT 무기한 — contract 'SAMSUNG_USDT' · last / change_percentage */
+async function krOvGate() {
+  const j = await krOvFetchJSON('https://api.gateio.ws/api/v4/futures/usdt/tickers', 9000);
+  const arr = Array.isArray(j) ? j : [];
+  const m = new Map();
+  for (const x of arr) {
+    const c = String(x.contract || '');
+    const mm = /^([A-Z0-9]+)_USDT$/.exec(c);
+    if (!mm) continue;
+    const last = num(x.last), pct = num(x.change_percentage);
+    if (!(last > 0)) continue;
+    m.set(mm[1], { usd: last, pct: Number.isFinite(pct) ? pct : NaN, ts: num(x.cur_time) || Date.now(), src: 'Gate' });
+  }
+  return m;
+}
+/* KuCoin 선물 — symbol 'SAMSUNGUSDTM' · lastTradePrice / priceChgPct(비율) */
+async function krOvKucoin() {
+  const j = await krOvFetchJSON('https://api-futures.kucoin.com/api/v1/contracts/active', 11000);
+  const arr = (j && j.data) || [];
+  const m = new Map();
+  for (const x of arr) {
+    const base = String(x.baseCurrency || '');
+    const sym = String(x.symbol || '');
+    if (!base || !/USDTM$/.test(sym)) continue;
+    const last = num(x.lastTradePrice) || num(x.markPrice) || num(x.indexPrice);
+    if (!(last > 0)) continue;
+    let pct = num(x.priceChgPct);
+    if (Number.isFinite(pct)) pct *= 100;
+    else {
+      const chg = num(x.priceChg);
+      pct = Number.isFinite(chg) && last - chg > 0 ? (chg / (last - chg)) * 100 : NaN;
+    }
+    m.set(base, { usd: last, pct, ts: Date.now(), src: 'KuCoin' });
+  }
+  return m;
+}
+/* 실시간 원/달러 — CNBC(KRW=) 1순위, Yahoo(KRW=X) 2순위 */
+async function krOvFx() {
+  try {
+    const q = await rptCnbcQuotes(['KRW=']);
+    const p = num(q && q['KRW='] && q['KRW='].p);
+    if (p > 0) return { value: p, src: 'CNBC', ts: Date.now() };
+  } catch (_) {}
+  const j = await krOvFetchJSON('https://query1.finance.yahoo.com/v8/finance/chart/KRW=X?range=1d&interval=5m&includePrePost=false', 9000);
+  const meta = j && j.chart && j.chart.result && j.chart.result[0] && j.chart.result[0].meta;
+  const p2 = num(meta && meta.regularMarketPrice);
+  if (!(p2 > 0)) throw new Error('fx none');
+  return { value: p2, src: 'Yahoo', ts: Date.now() };
+}
+/* 국내 종가(네이버) — 주식 6종 + 코스피200. EWY 는 야후 전일 종가(달러). */
+async function krOvCloses() {
+  const out = {};
+  const stocks = KR_OV.filter((x) => x.naver && x.kind === 'stock').map((x) => x.naver);
+  const [stk, idx] = await Promise.all([
+    rptNaverQuotes('stock', stocks).catch(() => []),
+    rptNaverQuotes('index', ['KPI200']).catch(() => []),
+  ]);
+  for (const a of stk.concat(idx)) if (a && a.code && a.p > 0) out[a.code] = { p: a.p, at: Date.now() };
+  try {
+    const j = await krOvFetchJSON('https://query1.finance.yahoo.com/v8/finance/chart/EWY?range=1d&interval=1d&includePrePost=false', 9000);
+    const meta = j && j.chart && j.chart.result && j.chart.result[0] && j.chart.result[0].meta;
+    const prev = num(meta && (meta.chartPreviousClose !== undefined ? meta.chartPreviousClose : meta.previousClose));
+    if (prev > 0) out.EWY = { p: prev, at: Date.now(), unit: 'USD' };
+  } catch (_) {}
+  return out;
+}
+function krOvAccept(sym, usd, fx, closes) {
+  const raw = KR_OV.find((x) => x.sym === sym);
+  if (!raw) return true;
+  const c = closes[raw.naver || raw.code];
+  if (!c || !(c.p > 0)) return true;                      /* 비교 기준이 없으면 그대로 쓴다 */
+  /* 지수(KR200)는 '포인트', ETF(EWY)는 '달러' — 환율을 곱하지 않고 그대로 비교한다 */
+  const usdUnit = raw.kind === 'index' || c.unit === 'USD';
+  const ratio = usdUnit ? usd / c.p : (usd * fx) / c.p;
+  if (!(ratio > 0)) return false;
+  /* 계약 단위(1/1000)·상장 착오를 거른다 — 정상은 종가 대비 0.55~1.8배 */
+  return ratio > (usdUnit ? 0.8 : 0.55) && ratio < (usdUnit ? 1.25 : 1.8);
+}
+async function krOverseasRef() {
+  const now = Date.now();
+  /* OKX 가 가끔 한 번에 막힌다 — 한 번 더 시도하고, 그래도 안 되면 Gate·KuCoin 으로 */
+  const okxTry = async () => {
+    try { return await krOvOkx(); } catch (_) {}
+    await new Promise((r) => setTimeout(r, 220));
+    try { return await krOvOkx(); } catch (_) { return null; }
+  };
+  const [okxR, gateR, fxR, closeR] = await Promise.all([
+    okxTry(),
+    krOvGate().catch(() => null),
+    krOvFx().catch(() => null),
+    krOvCloses().catch(() => ({})),
+  ]);
+  const fx = fxR && fxR.value > 0 ? fxR.value : 0;
+  const closes = closeR || {};
+  const need = KR_OV.filter((x) => !(okxR && okxR.get(x.sym)) || !(gateR && gateR.get(x.sym)));
+  const kuR = need.length ? await krOvKucoin().catch(() => null) : null;
+  const sources = [okxR, gateR, kuR].filter(Boolean);
+  const items = [];
+  const missing = [];
+  for (const def of KR_OV) {
+    let hit = null;
+    for (const m of sources) {
+      const e = m.get(def.sym);
+      if (!e || !(e.usd > 0)) continue;
+      /* Gate 의 KR200 계약은 '지수 ÷ 원달러' 단위 — 포인트로 되돌려 검증·표시한다 */
+      const usdE = def.kind === 'index' && e.src === 'Gate' && fx > 0 ? e.usd * fx : e.usd;
+      if (!krOvAccept(def.sym, usdE, fx, closes)) continue;
+      hit = Object.assign({}, e, { usd: usdE });
+      break;
+    }
+    if (!hit) { missing.push(def.sym); continue; }
+    const usd = hit.usd;
+    const isPt = def.kind === 'index';
+    const c = closes[def.naver || def.code];
+    const isUsd = isPt || (c && c.unit === 'USD');
+    const krw = fx > 0 && !isPt ? Math.round(usd * fx) : null;
+    let prevClose = c && c.p > 0 ? c.p : null;
+    let pctVsClose = null;
+    if (prevClose && usd > 0) {
+      const nowK = isUsd ? usd : (krw || usd * fx);
+      pctVsClose = (nowK / prevClose - 1) * 100;
+      if (Math.abs(pctVsClose) > 40) pctVsClose = null;   /* 기준 불일치(단위·상장 오류) 방어 */
+    }
+    items.push({
+      code: def.code, name: def.name, kind: def.kind, sym: def.sym,
+      unit: isPt ? 'PT' : 'USD',
+      usdPrice: Math.round(usd * 10000) / 10000,
+      level: isPt ? Math.round(usd * 100) / 100 : null,
+      krwPrice: krw,
+      pct24h: Number.isFinite(hit.pct) ? Math.round(hit.pct * 100) / 100 : null,
+      exchange: hit.src,
+      prevClose: prevClose, prevCloseUnit: isUsd ? (isPt ? 'PT' : 'USD') : (prevClose ? 'KRW' : ''),
+      pctVsClose: pctVsClose == null ? null : Math.round(pctVsClose * 100) / 100,
+      ts: hit.ts || now,
+    });
+  }
+  const p = kstParts();
+  const wd = p.date.getUTCDay();
+  const mins = p.date.getUTCHours() * 60 + p.date.getUTCMinutes();
+  const weekend = wd === 0 || wd === 6;
+  const krOpen = !weekend && mins >= 9 * 60 && mins < 15 * 60 + 30;
+  return {
+    ok: items.length > 0 && fx > 0, v: '4.9.5', ts: now,
+    usdkrw: fx > 0 ? { value: Math.round(fx * 100) / 100, src: fxR.src, ts: fxR.ts } : null,
+    weekend, krOpen, phase: weekend ? '주말' : (krOpen ? '정규장' : '장 마감'),
+    items, missing,
+    note: '해외 거래소 24시간 무기한 선물(OKX·KuCoin·Gate) 가격 × 원/달러 환율로 계산한 참고가입니다. KRX 공식 시세가 아닙니다.',
+  };
+}
+/* Edge Cache 10초 + 인메모리, 실패 시 직전 성공본 */
+async function krOverseasRefCached() {
+  const fresh = await edgeGetJson(KR_OV_KEY, 10000);
+  if (fresh) return fresh;
+  let d = null;
+  try { d = await krOverseasRef(); } catch (e) { d = null; }
+  if (d && d.ok) { await edgePutJson(KR_OV_KEY, d, 60); return d; }
+  const old = await edgeGetJsonAny(KR_OV_KEY);
+  if (old && old.ok) return Object.assign({}, old, { stale: true, ts: Date.now(), note: (old.note || '') + ' (직전 값을 보여줍니다)' });
+  return d || { ok: false, items: [], usdkrw: null, error: 'overseas ref unavailable' };
+}
+
 /* ── v4.8.16 · 선물 장중 실시간 꺾은선 — KV 5분 누적(fut_intraday_v1:{YYYYMMDD}, TTL 7일) ── */
 const FUT_INTRA_PREFIX = 'fut_intra_v2:';
 const FUT_INTRA_TTL = 7 * 86400;
@@ -2598,7 +2804,7 @@ const PRAYER_SEED_MAX_AGE = 24 * 3600 * 1000;   // 최근 24시간 이벤트까�
 const PRAYER_SEED_POOLS = {
   /* 00~06 · 새벽 */
   dawn: {
-    nicks: ['새벽기도성도', '새벽의촛불', '밤샘개미', '조용한기도', '첫차성도', '새벽묵상러', '은혜받은밤', '고요한아침', '잠안오는밤'],
+    nicks: ['새벽반', 'ㅇㅇ', 'asd123', '민준', '잠안와서', '새벽두시', 'qwer12', '배고프다', '현수', '날새는중'],
     texts: [
       '주여, 오늘 하루도 뇌동매매 이기게 하소서',
       '새벽에 눈 뜨니 마음이 차분해집니다 감사해요',
@@ -2618,7 +2824,7 @@ const PRAYER_SEED_POOLS = {
   },
   /* 06~11 · 아침 */
   morn: {
-    nicks: ['출근길개미', '아침형투자자', '모닝커피성도', '출근했습니다', '아침기도개미', '밝은아침', '월급쟁이성도', '첫봉성도', '아침햇살성도'],
+    nicks: ['출근길', 'k_trader99', '서연맘', '커피한잔', '아침형인간', 'a882', '재훈', '월급루팡', 'morning', '국밥한그릇'],
     texts: [
       '아침부터 급등주 보지 않게 해주세요ㅠ',
       '오늘 출근길도 무사하게 지나가게 하소서',
@@ -2638,7 +2844,7 @@ const PRAYER_SEED_POOLS = {
   },
   /* 11~16 · 낮 */
   day: {
-    nicks: ['점심시간개미', '직장인성도', '오후의기도', '구내식당개미', '낮기도지킴이', '점심묵상', '한낮의촛불', '회사개미', '점심은뭘먹지'],
+    nicks: ['점심먹고', '동탄개미', 'zzang12', 'dkssud', '수원직장인', '호빵맨77', '지영', '퇴근마렵다', 'ㅋㅋㅋ', '사무실개미'],
     texts: [
       '점심 맛있게 먹게 해주세요 감사합니다',
       '오후장에도 욕심내지 않게 하소서',
@@ -2658,7 +2864,7 @@ const PRAYER_SEED_POOLS = {
   },
   /* 16~20 · 저녁 */
   eve: {
-    nicks: ['퇴근길개미', '저녁기도성도', '마감후홀딩', '퇴근성도', '저녁밥개미', '오늘도수고했어요', '노을성도', '집가는길', '저녁산책개미'],
+    nicks: ['퇴근완료', '대구아빠', 'sjsjsj', '하늘바라기', '저녁산책', 'minji_', '판교개미', '집가고싶다', 'goodman', '주린이탈출'],
     texts: [
       '오늘 하루도 수고했습니다 주님 감사해요',
       '장 마감 후 마음이 평안하게 하소서',
@@ -2678,7 +2884,7 @@ const PRAYER_SEED_POOLS = {
   },
   /* 20~24 · 밤 */
   night: {
-    nicks: ['야간개미', '밤의성도', '자기전기도', '나스닥지킴이', '저녁기도개미', '밤샘차트', '달빛성도', '오늘의감사', '밤하늘성도'],
+    nicks: ['야간반', '코람데오', 'hyeonwoo', '달빛산책', 'ㅎㅎ', '평안', 'nasdaq77', '잠이안와', '성실', 'baechu'],
     texts: [
       '밤에 차트 보며 불안해하지 않게 하소서',
       '미장 잘 흘러가게 해주세요 주님',
@@ -2746,13 +2952,32 @@ function prayerSeedOf(ts) {
   const nick = pool.nicks[h2 % pool.nicks.length];
   return { id: 'ps' + ts.toString(36), nick, text, ts };
 }
-/* 시드 아멘 자연 성장 곡선 — 글이 올라온 뒤 경과한 분(min)에 따라 1 → 3 → 7 → 14 … 글마다 제각각 */
+/* 시드 아멘 자연 성장 곡선 — 글이 올라온 뒤 경과한 분(min)에 따라 1 → 2 → 4 … 글마다 제각각,
+   글마다 상한 4~9개(사람 셋이 눌러준 정도)에서 자연스럽게 멈춘다. */
+function prayerSeedAmenCap(seedKey) { return 4 + (prayerSeedHash('prayer-cap-' + seedKey) % 6); }
 function prayerSeedAmen(ts, now) {
   const mins = Math.max(0, (now - ts) / 60000);
   const h = prayerSeedHash('prayer-amen-' + ts);
-  const f = 0.62 + ((h % 1000) / 1000) * 0.92;      /* 글마다 다른 성장 배율 0.62 ~ 1.54 */
-  const grow = Math.floor(Math.sqrt(mins) * 0.78 * f);
-  return 1 + Math.max(0, grow);
+  const cap = prayerSeedAmenCap(ts);                /* 4 ~ 9 */
+  const f = 0.55 + ((h % 1000) / 1000) * 0.85;      /* 글마다 다른 성장 배율 0.55 ~ 1.40 */
+  const grow = Math.floor(Math.pow(mins, 0.62) * 0.34 * f);
+  return Math.max(1, Math.min(cap, 1 + Math.max(0, grow)));
+}
+/* v4.9.5 · 실제 유저 기도글 자연 아멘 — 사람이 한 명씩 누르는 것처럼 +1 씩 불규칙 간격으로,
+   글마다 4~9개까지만 붙는다(그 위는 진짜 사람 아멘이 올린다). KV 쓰기 0 · id·작성시각으로 결정적. */
+function prayerNaturalBonus(id, ts, now) {
+  const t0 = num(ts), n0 = now === undefined ? Date.now() : num(now);
+  if (!(t0 > 0) || !(n0 > t0)) return 0;
+  const mins = (n0 - t0) / 60000;
+  const cap = prayerSeedAmenCap('real-' + String(id));
+  const h = prayerSeedHash('prayer-nat-' + String(id) + '-' + t0);
+  let at = 0, got = 0;
+  for (let i = 1; i <= cap; i++) {
+    const jit = 0.62 + (((h >>> ((i * 3) % 27)) % 100) / 100) * 0.8;   /* 간격마다 ± */
+    at += (1.5 + Math.pow(i, 1.9) * 0.52) * jit;
+    if (mins >= at) got = i;
+  }
+  return got;
 }
 function prayerSeedById(id, now) {
   const m = /^ps([0-9a-z]+)$/.exec(String(id || ''));
@@ -5272,9 +5497,9 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders() });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.9.2', site: '4.9.4', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.9.2', site: '4.9.5', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           kv: !!env.KIS_KV, ai: !!env.AI, aiModel: AI_OK_MODEL || '', gemini: geminiKeys(env).length, plazaAdmin: !!env.PLAZA_ADMIN_PIN,
-          feats: ['hangang', 'trend/futures', 'ranking/kr', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'plaza/admin', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'prayer/seeds', 'translate', 'ai/chat', 'share', 'report/daily', 'report/cron', 'short', 'report/v484', 'report/8slot', 'report/live', 'report/list', 'fut_intraday', 'fut_night', 'cftc', 'visit', 'crypto/liq'],
+          feats: ['hangang', 'kr/overseas-ref', 'trend/futures', 'ranking/kr', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'plaza/admin', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'prayer/seeds', 'translate', 'ai/chat', 'share', 'report/daily', 'report/cron', 'short', 'report/v484', 'report/8slot', 'report/live', 'report/list', 'fut_intraday', 'fut_night', 'cftc', 'visit', 'crypto/liq'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
           keyHint: String(env.KIS_APP_KEY || '').slice(-2), night: nightNow(), t: new Date().toISOString() });
       }
@@ -5647,6 +5872,12 @@ export default {
         return jbody(out);
       }
 
+      /* ── v4.9.5 · 🌙 주말·야간 한국 주식 해외 참고가 (OKX·KuCoin·Gate 무기한 선물 × 원/달러) ── */
+      if (p === '/kr/overseas-ref') {
+        const d = await krOverseasRefCached();
+        return jbody(d, d && d.ok ? 200 : 502, { 'cache-control': 'public, max-age=' + (d && d.ok ? 10 : 5) });
+      }
+
       /* ── v1.6.0 · 한강 기온 (api.ivl.is · 5분 캐시) ── */
       if (p === '/hangang') {
         const d = await cachedJSON('hangang_v1', 5 * 60 * 1000, () => hangangTemp());
@@ -5943,7 +6174,15 @@ export default {
           const st0 = await prayerLoad(env);
           const now0 = Date.now();
           const items0 = st0.items.slice().sort((a, b) => num(b.ts) - num(a.ts)).slice(0, PRAYER_MAX);
-          let out0 = items0.map((x) => prayerOut(x, ch0 && st0.amens[x.id] ? st0.amens[x.id][ch0] : null));
+          let out0 = items0.map((x) => {
+            const o1 = prayerOut(x, ch0 && st0.amens[x.id] ? st0.amens[x.id][ch0] : null);
+            /* v4.9.5 · 실제 유저 글도 시간이 지나면 아멘이 1개씩 자연스럽게 붙는다(글마다 4~9 상한, 그 위는 사람 아멘) */
+            const nat = prayerNaturalBonus(x.id, x.ts, now0);
+            o1.real = Math.max(0, num(x.amen));
+            o1.bonus = nat;
+            o1.amen = o1.real + nat;
+            return o1;
+          });
           /* v4.9.4 · 최근 2시간 내 글이 없거나 목록이 5개 미만이면 15~45분 간격 시드 기도를 합쳐 썰렁하지 않게(KV 쓰기 0) */
           const recentReal = items0.filter((x) => now0 - num(x.ts) < 2 * 3600 * 1000).length;
           const seeded = items0.length < 5 || recentReal === 0;
@@ -6034,7 +6273,8 @@ export default {
         }
         if (!Object.keys(st.amens[id]).length) delete st.amens[id];
         await prayerSave(env, st);
-        return jbody({ ok: true, id, on, amen: Math.max(0, num(item.amen)), mine: on }, 200, { 'cache-control': 'no-store' });
+        const nat1 = prayerNaturalBonus(id, item.ts, Date.now());
+        return jbody({ ok: true, id, on, amen: Math.max(0, num(item.amen)) + nat1, real: Math.max(0, num(item.amen)), bonus: nat1, mine: on }, 200, { 'cache-control': 'no-store' });
       }
 
       /* ── v1.6.0 · 해외 뉴스 한글 번역 (GET ?text= / POST {texts:[]} · 1시간 캐시) ── */
