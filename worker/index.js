@@ -5112,7 +5112,12 @@ async function cryptoLiq() {
     const own = allRows.filter((r) => r.a === sym);
     let price = px && px.price > 0 ? px.price : 0;
     let priceSrc = px ? px.src : '';
-    if (!(price > 0) && own.length) { price = own[0].price; priceSrc = '최근 청산 체결가'; }
+    if (!(price > 0) && own.length) {
+      /* 최후 폴백: 최근 청산 체결가 중앙값(이상치 한 건에 흔들리지 않게) */
+      const ps = own.slice(0, 21).map((r) => r.price).sort((a, b) => a - b);
+      price = ps[Math.floor(ps.length / 2)];
+      priceSrc = '최근 청산 체결가';
+    }
     const buckets = price > 0 ? liqBuildBuckets(own, price) : { rangePct: LIQ_BUCKET.rangePct, stepPct: LIQ_BUCKET.stepPct, rows: [], top: [], recent: { count: 0, usd: 0 } };
     const oi = ois[sym], ratio = ratios[sym];
     const est = price > 0 ? liqEstimate(price, oi, ratio) : { ok: false, rows: [] };
