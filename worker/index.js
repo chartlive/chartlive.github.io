@@ -414,7 +414,8 @@ async function minuteChart(env, code, mkt, barSec, pages) {
       if (secs < 8 * 3600) break;   // 08:00 이전이면 그날 장 시작 전 → 중지
       date = dd; hour = pad2(Math.floor(secs / 3600)) + pad2(Math.floor((secs % 3600) / 60)) + '00';
     }
-    await new Promise((res) => setTimeout(res, 220));
+    /* v4.8.23 · 페이지 간 대기 축소(80ms) — kisQueue(90ms 간격)가 초당 제한을 막는다. 1분 야간 8페이지 응답 시간 단축 */
+    await new Promise((res) => setTimeout(res, 80));
   }
   const seen = new Set();
   let uniq = all.filter((b) => (seen.has(b.t) ? false : (seen.add(b.t), true)));
@@ -968,6 +969,9 @@ async function marketTrend(env, market, days, forceIntra) {
     const st = await futIntradayUpdate(env, nv).catch(() => null);
     if (st && st.pts && st.pts.length) intra = { pts: st.pts, src: 'kv' };
   }
+  /* v4.8.23 · 선물(FUT) — 야간 미결제(ΔOI) 수급 스냅샷 */
+  let night = null;
+  if (isFut) { try { night = await futNightView(env); } catch (_) {} }
   const latest = rows[0] || null;
   return {
     ok: !!latest, src: src || 'none', market: M, ts: Date.now(),
@@ -977,6 +981,7 @@ async function marketTrend(env, market, days, forceIntra) {
     unit: '억원',
     rows: rows.slice(0, Math.max(10, Math.min(160, days || 30))),
     intraday: { date: today, src: intra.src || 'none', pts: intra.pts || [] },
+    ...(isFut ? { night: night || { date: '', pts: [], latest: null, session: '', live: false } } : {}),
     note: kisErr ? String(kisErr).slice(0, 120) : '',
   };
 }
@@ -1499,6 +1504,188 @@ async function futIntradayUpdate(env, nv) {
   return st;
 }
 
+/* ═════════ v4.8.23 · 🌙 선물 야간(18:00~06:00) 미결제(ΔOI) 수급 추적 ═════════
+   KRX 야간선물은 개인·외인·기관 투자자별 매매동향이 비공개 → 5분마다 가격·미결제약정(OI)·누적거래량을
+   KV(fut_night_v1:{거래일})에 누적하고, 직전 점 대비 ΔP·ΔOI 로 4국면을 자동 판정한다.
+   · 세션 거래일 = 18:00 가 시작된 날 (새벽 00:00~06:00 은 전일 18:00 세션의 연속. 월요일 새벽·주말은 휴장)
+   · 4국면: long_in(신규 매수(롱) 유입) / short_cover(숏커버링 반등) / short_in(신규 매도(숏) 유입) / long_exit(기존 롱 청산) */
+const FUT_NIGHT_PREFIX = 'fut_night_v1:';
+const FUT_NIGHT_TTL = 14 * 86400;
+const FUT_NIGHT_MAX = 160;             // 5분 × 12시간 = 144점 (+여유)
+const FUT_NIGHT_OPEN_MIN = 18 * 60;    // 1080 = 18:00
+const FUT_NIGHT_CLOSE_MIN = 6 * 60;    // 360 = 06:00
+function futNightDow(ymd) { return new Date(Date.UTC(+ymd.slice(0, 4), +ymd.slice(4, 6) - 1, +ymd.slice(6, 8))).getUTCDay(); }
+/* 야간장 창 — 평일 18:00~24:00(오늘 세션) · 화~토 00:00~06:00(어제 세션) */
+function futNightWindow(p) {
+  const dow = p.date.getUTCDay(), mins = p.mins;
+  if (dow >= 1 && dow <= 5 && mins >= FUT_NIGHT_OPEN_MIN) return { on: true, date: p.ymd, mins };
+  if (dow >= 2 && dow <= 6 && mins < FUT_NIGHT_CLOSE_MIN) return { on: true, date: shiftYmd(p.ymd, -1), mins: 1440 + mins };
+  return { on: false, date: '', mins: 0 };
+}
+/* 지금 보여줄 야간 세션 날짜 — 야간장 밖이면 직전 평일 저녁 세션(주말·월요일 새벽은 금요일 저녁) */
+function futNightSessionOf(p) {
+  const dow = p.date.getUTCDay(), mins = p.mins;
+  if (dow >= 1 && dow <= 5 && mins >= FUT_NIGHT_OPEN_MIN) return p.ymd;
+  if (dow >= 2 && dow <= 6 && mins < FUT_NIGHT_CLOSE_MIN) return shiftYmd(p.ymd, -1);
+  let back = 1, d = shiftYmd(p.ymd, -back);
+  while ([0, 6].includes(futNightDow(d)) && back < 6) { back++; d = shiftYmd(p.ymd, -back); }
+  return d;
+}
+/* 지금 보여줄 주간(정규장) 세션 날짜 — 개장 전·주말이면 직전 평일 */
+function futDaySessionOf(p) {
+  const dow = p.date.getUTCDay(), mins = p.mins;
+  if (dow >= 1 && dow <= 5 && mins >= 8 * 60 + 45) return p.ymd;
+  let back = 1, d = shiftYmd(p.ymd, -back);
+  while ([0, 6].includes(futNightDow(d)) && back < 6) { back++; d = shiftYmd(p.ymd, -back); }
+  return d;
+}
+function ymdDash(ymd) { return ymd.slice(0, 4) + '-' + ymd.slice(4, 6) + '-' + ymd.slice(6, 8); }
+/* 가격 변화(ΔP) × 미결제 변화(ΔOI) → 4국면 */
+function futNightRegime(dp, doi) {
+  if (!dp && !doi) return 'flat';
+  if (dp >= 0 && doi >= 0) return 'long_in';        // 가격▲ & ΔOI▲ → 신규 매수(롱) 유입
+  if (dp >= 0 && doi < 0) return 'short_cover';     // 가격▲ & ΔOI▼ → 숏커버링 반등
+  if (dp < 0 && doi >= 0) return 'short_in';        // 가격▼ & ΔOI▲ → 신규 매도(숏) 유입
+  return 'long_exit';                               // 가격▼ & ΔOI▼ → 기존 롱 청산
+}
+async function futNightState(env, date) {
+  let st = null;
+  try { st = env.KIS_KV ? await env.KIS_KV.get(FUT_NIGHT_PREFIX + date, 'json') : null; } catch (_) {}
+  return st && Array.isArray(st.pts) ? st : { date, pts: [], at: 0 };
+}
+/* 야간장 중에만 5분 버킷으로 누적 — /kis/trend/market?market=FUT · /trend/futures · 매 5분 크론이 호출 */
+async function futNightUpdate(env, force) {
+  if (!env.KIS_KV) return null;
+  const p = kstParts();
+  const win = futNightWindow(p);
+  if (!win.on) return null;
+  const date = win.date;
+  const st = await futNightState(env, date);
+  const b = Math.floor(p.mins / 5) * 5;
+  /* 세션 분(18:00=1080 … 23:55=1435 → 00:00=1440 … 05:55=1795) — 자정을 넘어도 시간순 */
+  const m = (p.mins < FUT_NIGHT_CLOSE_MIN ? 1440 : 0) + b;
+  /* 시각 라벨도 5분 버킷 기준(예: 18:02 → 18:00) */
+  const hm = pad2(Math.floor(b / 60)) + ':' + pad2(b % 60);
+  const last = st.pts[st.pts.length - 1];
+  /* 같은 5분 버킷이면 55초 안 재조회는 KIS 호출·KV 쓰기 모두 생략 (무료 한도 보호) */
+  if (!force && last && num(last.m) === m && Date.now() - num(st.at) < 55000) return st;
+  let q = null;
+  try { q = await priceOf(env, 'kospi200'); } catch (_) {}
+  /* 야간선물(CM) 실제 체결가일 때만 누적 — 주간 종가·직전 캐시(stale)로 거짓 점을 만들지 않는다 */
+  if (!q || !q.ok || q.stale || !q.night || !(num(q.price) > 0)) return st;
+  const pt = { t: hm, m, p: num(q.price), oi: num(q.openInterest), vol: num(q.volume), dp: 0, doi: 0, regime: 'flat' };
+  const prev = (last && num(last.m) === m) ? st.pts[st.pts.length - 2] : last;
+  if (prev) {
+    const dp = pt.p - num(prev.p), doi = pt.oi - num(prev.oi);
+    pt.dp = Math.round(dp * 100) / 100; pt.doi = doi; pt.regime = futNightRegime(dp, doi);
+  }
+  let changed = false;
+  if (!last) { st.pts.push(pt); changed = true; }
+  else if (num(last.m) === m) {
+    if (last.p !== pt.p || last.oi !== pt.oi || last.vol !== pt.vol) { st.pts[st.pts.length - 1] = pt; changed = true; }
+  } else if (num(last.m) < m) { st.pts.push(pt); changed = true; }
+  if (st.pts.length > FUT_NIGHT_MAX) { st.pts = st.pts.slice(-FUT_NIGHT_MAX); changed = true; }
+  if (changed) {
+    st.date = date; st.at = Date.now(); st.updatedAt = Date.now();
+    try { await env.KIS_KV.put(FUT_NIGHT_PREFIX + date, JSON.stringify(st), { expirationTtl: FUT_NIGHT_TTL }); } catch (_) {}
+  }
+  return st;
+}
+function futNightShaped(st) {
+  if (!st || !Array.isArray(st.pts)) return { date: '', pts: [], latest: null };
+  const pts = st.pts.map((x) => ({ t: String(x.t || ''), m: num(x.m), p: num(x.p), oi: num(x.oi), doi: num(x.doi), dp: num(x.dp), vol: num(x.vol), regime: x.regime || 'flat' }));
+  return { date: String(st.date || ''), pts, latest: pts.length ? pts[pts.length - 1] : null };
+}
+/* 응답용 — 야간장 중이면 지금 점을 갱신하고, 밖이면 직전 야간 세션 KV 를 내려준다 */
+async function futNightView(env) {
+  const p = kstParts();
+  const win = futNightWindow(p);
+  let st = null;
+  if (win.on) { try { st = await futNightUpdate(env); } catch (_) { st = null; } }
+  const session = futNightSessionOf(p);
+  if (!st || (st.date && st.date !== session)) {
+    const cur = await futNightState(env, session).catch(() => null);
+    if (cur && cur.pts && cur.pts.length) st = cur;
+    else if (!st) st = cur;
+  }
+  const out = futNightShaped(st);
+  out.session = session;
+  out.live = win.on;
+  return out;
+}
+
+/* ═════════ v4.8.23 · 해외선물 CFTC 공식 COT 포지션 (/trend/cftc · market=CFTC) ═════════
+   CFTC 공개 보고서 API(publicreporting.cftc.gov/resource/gpe5-46if.json · Legacy COT · 무인증 무료)를
+   KV cftc_cot_v1 에 6시간 캐시. 매주 금요일 발표(화요일 기준) · 최근 12주. */
+const CFTC_KV_KEY = 'cftc_cot_v1';
+const CFTC_TTL = 6 * 3600 * 1000;
+const CFTC_API = 'https://publicreporting.cftc.gov/resource/gpe5-46if.json';
+const CFTC_WEEKS = 12;
+const CFTC_ASSETS = [
+  { id: 'NQ', ko: '나스닥100', en: 'Nasdaq 100', code: '209742' },
+  { id: 'ES', ko: 'S&P 500', en: 'S&P 500', code: '13874A' },
+  { id: 'BTC', ko: 'CME 비트코인', en: 'CME Bitcoin', code: '133741' },
+];
+async function cftcFetchOne(code) {
+  const qs = '$where=' + encodeURIComponent("cftc_contract_market_code='" + code + "'")
+    + '&$order=' + encodeURIComponent('report_date_as_yyyy_mm_dd DESC')
+    + '&$limit=' + CFTC_WEEKS;
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 12000);
+  try {
+    const r = await fetch(CFTC_API + '?' + qs, {
+      signal: ctl.signal,
+      headers: { accept: 'application/json', 'user-agent': 'MarketLive/4.8.23 (+https://chartlive.github.io)' },
+    });
+    if (!r.ok) throw new Error('cftc ' + r.status);
+    const arr = await r.json();
+    return Array.isArray(arr) ? arr : [];
+  } finally { clearTimeout(timer); }
+}
+function cftcWeekOf(o) {
+  const d = String(o.report_date_as_yyyy_mm_dd || '').slice(0, 10);
+  const amL = num(o.asset_mgr_positions_long), amS = num(o.asset_mgr_positions_short);
+  const lmL = num(o.lev_money_positions_long), lmS = num(o.lev_money_positions_short);
+  const nrL = num(o.nonrept_positions_long_all), nrS = num(o.nonrept_positions_short_all);
+  return {
+    d, oi: num(o.open_interest_all),
+    am: { l: amL, s: amS, n: amL - amS },     // 자산운용 (순포지션 Long - Short)
+    lm: { l: lmL, s: lmS, n: lmL - lmS },     // 레버리지펀드(헤지펀드)
+    nr: { l: nrL, s: nrS, n: nrL - nrS },     // 개인·소규모(비보고)
+  };
+}
+async function cftcCOT(env, force) {
+  const now = Date.now();
+  if (!force && env.KIS_KV) {
+    try {
+      const kv = await env.KIS_KV.get(CFTC_KV_KEY, 'json');
+      if (kv && kv.ok && now - num(kv.fetchedAt) < CFTC_TTL) return Object.assign({}, kv, { cached: true });
+    } catch (_) {}
+  }
+  const errs = [];
+  const got = await Promise.all(CFTC_ASSETS.map((a) => cftcFetchOne(a.code).catch((e) => {
+    errs.push(a.id + ' ' + String((e && e.message) || e)); return null;
+  })));
+  const assets = [];
+  CFTC_ASSETS.forEach((a, i) => {
+    const weeks = ((got[i] || []).map(cftcWeekOf)).filter((w) => /^\d{4}-\d{2}-\d{2}$/.test(w.d));
+    weeks.sort((x, y) => (x.d < y.d ? -1 : 1));   // 과거 → 최신
+    if (weeks.length) assets.push(Object.assign({}, a, { weeks, latest: weeks[weeks.length - 1] }));
+  });
+  if (!assets.length) {
+    /* 실패 시 직전 KV 유지(오래돼도 보여준다) */
+    try {
+      const old = env.KIS_KV ? await env.KIS_KV.get(CFTC_KV_KEY, 'json') : null;
+      if (old && old.ok) return Object.assign({}, old, { stale: true, cached: true });
+    } catch (_) {}
+    return { ok: false, src: 'cftc', ts: now, error: errs.join(' | ').slice(0, 200), assets: [] };
+  }
+  const d = { ok: true, src: 'cftc', ts: now, fetchedAt: now, unit: '계약', weeks: CFTC_WEEKS, assets,
+    note: errs.length ? errs.join(' | ').slice(0, 160) : '' };
+  if (env.KIS_KV) { try { await env.KIS_KV.put(CFTC_KV_KEY, JSON.stringify(d)); } catch (_) {} }
+  return d;
+}
+
 /* ── /trend/futures · 선물 매매동향 + KV 일별 누적 ────────────── */
 const FUT_HIST_KEY = 'fut_hist_v1';
 const FUT_HIST_MAX = 60;               // 최대 60거래일
@@ -1535,12 +1722,16 @@ async function futuresTrend(env) {
     p: x.p, f: x.f, o: x.o,
   }));
   const latest = rows[0] || null;
+  /* v4.8.23 · 야간 미결제(ΔOI) 수급 — /trend/futures 에서도 함께 내려준다 */
+  let night = null;
+  try { night = await futNightView(env); } catch (_) {}
   return {
     ok: rows.length > 0, src: nv ? 'naver' : (rows.length ? 'kv' : 'none'), market: 'FUT',
     ts, today, unit: '억원', bizdate: latest ? latest.d : '',
     personalValue: latest ? latest.p : null, foreignValue: latest ? latest.f : null, institutionalValue: latest ? latest.o : null,
     latest, rows: rows.slice(0, FUT_HIST_MAX), days: rows.length,
     intraday: { date: today, src: (intra.pts && intra.pts.length) ? 'kv' : 'none', pts: intra.pts || [] },
+    night: night || { date: '', pts: [], latest: null },
     note: err ? String(err).slice(0, 120) : '',
   };
 }
@@ -3609,9 +3800,9 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders() });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.8.5', site: '4.8.5', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.8.6', site: '4.8.23', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           kv: !!env.KIS_KV, ai: !!env.AI, aiModel: AI_OK_MODEL || '',
-          feats: ['hangang', 'trend/futures', 'ranking/kr', 'poll', 'translate', 'ai/chat', 'share', 'report/daily', 'report/cron', 'short', 'report/v484', 'report/8slot', 'report/live', 'report/list', 'fut_intraday', 'visit'],
+          feats: ['hangang', 'trend/futures', 'ranking/kr', 'poll', 'translate', 'ai/chat', 'share', 'report/daily', 'report/cron', 'short', 'report/v484', 'report/8slot', 'report/live', 'report/list', 'fut_intraday', 'fut_night', 'cftc', 'visit'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
           keyHint: String(env.KIS_APP_KEY || '').slice(-2), night: nightNow(), t: new Date().toISOString() });
       }
@@ -3718,30 +3909,68 @@ export default {
 
         const n = parseInt(iv, 10) || 1;
         const barSec = n * 60;
+        /* v4.8.23 · 선물 가격 상세 차트 세션 토글(주간 / 야간 / 전체)
+           sess=day   → 주간(08:45~15:45) F 봉만 · sess=night → 야간(18:00~06:00) CM 봉만
+           sess=all   → 직전 야간 세션 + 최근 주간 세션을 시간순으로 이어 붙인다
+           지정이 없으면 기존처럼 지금 세션을 자동 선택한다. */
+        const sessQ = String(url.searchParams.get('sess') || '').toLowerCase();
+        const sessMode = ['day', 'night', 'all'].includes(sessQ) && prod.mkt !== 'CF' ? sessQ : '';
         /* 야간에는 야간선물(CM) 봉을 우선 — 지금 체결되는 세션을 보여준다 */
         const auto = prod.mkt === 'CF' ? 'CF' : (nightNow() ? 'CM' : 'F');
         const mkt = mktParam === 'AUTO' ? auto : mktParam;
-        /* v4.8.2 · 야간장(CM) 1분봉은 06:00 마지막 봉까지 거슬러 올라가야 해서 페이지를 하나 더 쓴다 */
-        const pages = barSec <= 60 ? (mkt === 'CM' ? 3 : 2) : barSec <= 300 ? 2 : 1;
-        let m = await minuteChart(env, code, mkt, barSec, pages);
-        if (!m.bars.length) {                                   // 첫 시도가 초당 제한에 걸리면 한 번 더
-          await new Promise((r) => setTimeout(r, 400));
-          m = await minuteChart(env, code, mkt, barSec, pages);
-        }
-        const mkey = code + '|' + barSec + '|' + mkt;
-        if (m.bars.length) lastMinute[mkey] = { bars: m.bars, t: Date.now() };
-        else {
-          const c = lastMinute[mkey];
-          if (c && Date.now() - c.t < 15 * 60 * 1000) m = { bars: c.bars, err: 'stale' };   // 직전 유효 봉 유지
-        }
-        let note = '';
-        if (!m.bars.length && barSec >= 120) {            // 2·4시간봉은 1시간봉을 묶는다
-          const h = await minuteChart(env, code, mkt, 3600, 2);
-          m = { bars: h.bars, err: h.err };
-          if (h.bars.length) { note = 'agg3600'; }
-        }
-        let bars = note ? aggregate(m.bars, barSec / 3600) : m.bars;
-        return jbody({ ok: bars.length > 0, src: 'kis', id, code, expiry, interval: iv, mkt, bars: bars.slice(-500), err: m.err, note },
+        /* 한 세션을 조각내지 않고 다 담을 페이지 수 — 1분 기준 주간 5(420봉) · 야간 8(720봉) */
+        const pagesFor = (winMin) => Math.max(2, Math.ceil(winMin / ((barSec / 60) * 102)));
+        const plan = sessMode === 'night' ? [['CM', pagesFor(720)]]
+          : sessMode === 'day' ? [['F', pagesFor(420)]]
+          : sessMode === 'all' ? [['CM', pagesFor(720)], ['F', pagesFor(420)]]
+          : [[mkt, barSec <= 60 ? (mkt === 'CM' ? 3 : 2) : barSec <= 300 ? 2 : 1]];
+        const dayOnly = (b) => { const hm = String(b.t || '').slice(11, 16); return hm >= '08:45' && hm <= '15:45'; };
+        /* v4.8.23 · 세션 필터 — 페이지가 이전 세션까지 넘어가므로 ‘최근 한 세션’만 남긴다 */
+        const p0 = kstParts();
+        const nSd = futNightSessionOf(p0), dSd = futDaySessionOf(p0);
+        const nLo = ymdDash(nSd) + ' 18:00', nHi = ymdDash(shiftYmd(nSd, 1)) + ' 06:05';
+        const dLo = ymdDash(dSd) + ' 08:45', dHi = ymdDash(dSd) + ' 15:45';
+        const sessFilter = (mk, bs) => {
+          if (sessMode === 'night' || sessMode === 'all') { if (mk === 'CM') bs = bs.filter((b) => b.t >= nLo && b.t <= nHi); }
+          if (sessMode === 'day' || sessMode === 'all') { if (mk === 'F') bs = bs.filter((b) => b.t >= dLo && b.t <= dHi && dayOnly(b)); }
+          return bs;
+        };
+        const fetchPart = async (mk, pg) => {
+          let m = await minuteChart(env, code, mk, barSec, pg);
+          if (!m.bars.length) {                                   // 첫 시도가 초당 제한에 걸리면 한 번 더
+            await new Promise((r) => setTimeout(r, 400));
+            m = await minuteChart(env, code, mk, barSec, pg);
+          }
+          const mkey = code + '|' + barSec + '|' + mk;
+          if (m.bars.length) lastMinute[mkey] = { bars: m.bars, t: Date.now() };
+          else {
+            const c = lastMinute[mkey];
+            if (c && Date.now() - c.t < 15 * 60 * 1000) m = { bars: c.bars, err: 'stale' };   // 직전 유효 봉 유지
+          }
+          let agg = '';
+          if (!m.bars.length && barSec >= 120) {            // 2·4시간봉은 1시간봉을 묶는다
+            const h = await minuteChart(env, code, mk, 3600, 2);
+            m = { bars: h.bars, err: h.err };
+            if (h.bars.length) agg = 'agg3600';
+          }
+          let bs = agg ? aggregate(m.bars, barSec / 3600) : m.bars;
+          if (sessMode) bs = sessFilter(mk, bs);
+          return { mk, bs, err: m.err || '', agg };
+        };
+        /* 전체(야간 + 주간)는 두 세션을 동시에 요청 — kisQueue(90ms 간격)가 제한을 지키며 응답 지연을 겹칩니다 */
+        const gotParts = await Promise.all(plan.map(([mk, pg]) => fetchPart(mk, pg)));
+        const parts = gotParts.map((g) => g.bs);
+        const err = gotParts.map((g) => g.err).find(Boolean) || '';
+        const note = gotParts.map((g) => g.agg).find(Boolean) || '';
+        let outMkt = mkt;
+        for (const g of gotParts) if (g.bs.length) outMkt = g.mk;
+        /* 합치기(전체 = 야간 + 주간) — 같은 시각 봉은 하나만, 시간순 */
+        const seenT = new Set();
+        const bars = [].concat(...parts).filter((b) => (seenT.has(b.t) ? false : (seenT.add(b.t), true)))
+          .sort((a, b) => (a.t < b.t ? -1 : a.t > b.t ? 1 : 0));
+        return jbody({ ok: bars.length > 0, src: 'kis', id, code, expiry, interval: iv,
+          mkt: sessMode === 'all' ? 'ALL' : (sessMode === 'night' ? 'CM' : (sessMode === 'day' ? 'F' : outMkt)),
+          sess: sessMode || '', bars: bars.slice(-(sessMode ? 1300 : 500)), err, note },
           200, { 'cache-control': 'public, max-age=20' });
       }
 
@@ -3802,6 +4031,11 @@ export default {
          /kis/trend/stock?code=005930&days=120 */
       if (p === '/kis/trend/market') {
         const market = (url.searchParams.get('market') || 'KOSPI').toUpperCase();
+        /* v4.8.23 · 해외선물 CFTC COT 포지션 — market=CFTC 로도 같은 경로에서 내려준다 */
+        if (market === 'CFTC') {
+          const d = await cachedJSON('cftc_m_v1', 30 * 60 * 1000, () => cftcCOT(env));
+          return jbody(d, 200, { 'cache-control': 'public, max-age=' + (d && d.ok ? 600 : 60) });
+        }
         const days = Math.max(10, Math.min(160, parseInt(url.searchParams.get('days') || '30', 10) || 30));
         const ttl = days > 40 ? 120000 : 20000;
         const d = await cachedJSON('trend_m_' + market + '_' + days + (url.searchParams.get('intra') ? '_i' : ''), ttl, () => marketTrend(env, market, days, !!url.searchParams.get('intra')));
@@ -3951,6 +4185,12 @@ export default {
       if (p === '/trend/futures') {
         const d = await futuresTrend(env);
         return jbody(d, 200, { 'cache-control': 'public, max-age=' + (d.ok ? 30 : 10) });
+      }
+
+      /* ── v4.8.23 · 해외선물 CFTC 공식 COT 포지션 (KV 6시간 캐시) ── */
+      if (p === '/trend/cftc') {
+        const d = await cachedJSON('cftc_m_v1', 30 * 60 * 1000, () => cftcCOT(env));
+        return jbody(d, 200, { 'cache-control': 'public, max-age=' + (d && d.ok ? 600 : 60) });
       }
 
       /* ── v1.6.0 · 국내 실시간 랭킹 : /ranking/kr?type=up|value&market=all|kospi|kosdaq ── */
@@ -4274,6 +4514,10 @@ export default {
           const nvF = await naverMarketTrend('FUT');
           if (nvF) await futIntradayUpdate(env, nvF);
         }
+      } catch (_) {}
+      /* v4.8.23 · 야간선물 미결제(ΔOI) 수급 — 야간장(18:00~06:00 KST)이면 5분마다 누적 */
+      try {
+        if (futNightWindow(p).on) await futNightUpdate(env);
       } catch (_) {}
       /* v4.8.22 · 장 마감 확정 구간(평일 15:30~16:10) — 코스피·코스닥 스냅샷 15:30 확정점을 크론이 한 번 더 보강 */
       try {

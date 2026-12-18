@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.8.22';
+const VERSION = 'v4.8.23';
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');
@@ -1999,6 +1999,7 @@ function openSheet(id) {
   if (land.on) exitLandscape();
   sheetId = id;
   CH.item = it; CH.range = savedRange(); CH.candles = []; CH.prev = null; CH.view = null; CH.busy = false;
+  CH.futSess = '';                    /* v4.8.23 · 선물 세션 토글 — 기본은 지금 세션 자동 */
   drawLoad(it);                       // v4.6.0 · 종목별로 저장한 그림(ml.drawings.1) 복원
   CH.hover = null; CH.pinned = false; CH.pinIdx = null; CH.lineOnly = false; CH.reason = '';
   CH.unitMs = 0; CH.bucketMode = 'tz';
@@ -2030,6 +2031,21 @@ function syncTfUI() {
   const sel = $('#tfSel');
   if (sel) sel.value = isIntra(CH.range) ? CH.range : '';
   $$('#periods button').forEach(b => b.classList.toggle('on', b.dataset.r === CH.range));
+  syncFutSessUI();
+}
+/* v4.8.23 · 코스피200 선물 가격 차트 세션 토글(주간 08:45~15:45 / 야간 18:00~06:00 / 전체) */
+function futSessActive() {
+  if (CH.futSess) return CH.futSess;
+  return futSessionNow().s === 'night' ? 'night' : 'day';
+}
+function syncFutSessUI() {
+  const box = $('#chartSess');
+  if (!box) return;
+  const it = CH.item;
+  const show = !!(it && it.id === 'kospi200f' && isIntra(CH.range));
+  box.hidden = !show;
+  const act = futSessActive();
+  box.querySelectorAll('[data-fs]').forEach((b) => b.classList.toggle('on', b.dataset.fs === act));
 }
 function closeSheet() {
   if (land.on) exitLandscape();
@@ -2089,6 +2105,11 @@ function buildSheet(it) {
           <button type="button" id="chartLand" class="cfull" aria-label="가로 회전 전체화면" title="가로로 돌려 보기">⟳</button>
         </div>
       </div>
+      <div class="chart-sess" id="chartSess" hidden role="group" aria-label="선물 세션">
+        <button type="button" data-fs="day">주간 <em>08:45~15:45</em></button>
+        <button type="button" data-fs="night">야간 <em>18:00~06:00</em></button>
+        <button type="button" data-fs="all">전체</button>
+      </div>
       <div class="chart-ind" id="chartInd" role="group" aria-label="보조지표">
         <button type="button" data-ind="vol" class="${CH.ind.vol ? 'on' : ''}">거래량</button>
         <button type="button" data-ind="ma" class="${CH.ind.ma ? 'on' : ''}">이평선</button>
@@ -2139,6 +2160,15 @@ function buildSheet(it) {
   $('#starBtn').onclick = () => toggleWatch(it.id);
   const tfSel = $('#tfSel');
   if (tfSel) tfSel.onchange = () => { if (tfSel.value) setRange(tfSel.value); };
+  const sbox = $('#chartSess');
+  if (sbox) sbox.onclick = (e) => {
+    const b = e.target.closest('[data-fs]'); if (!b) return;
+    const want = b.dataset.fs;
+    if (CH.futSess === want) return;
+    CH.futSess = want;
+    syncFutSessUI();
+    if (CH.item) loadChart(CH.item, CH.range);
+  };
   $('#periods').onclick = (e) => {
     const b = e.target.closest('[data-r]');
     if (!b) return;
@@ -2200,6 +2230,7 @@ function buildSheet(it) {
   updateChartTypeUI();
   updateChartLegend();
   syncDrawUI();
+  syncFutSessUI();
   updateSheet();
   if (it.src === 'nstk') loadStockTrend(it);            // v4.7.1 · 개인·외국인·기관 매매동향
   else if (it.id === 'kospi200f') loadFutTrend(it);      // v4.7.1 · 코스피200 선물 오늘의 매매동향
@@ -3077,7 +3108,10 @@ function kisBarTime(b) {
 }
 async function kisCandles(it, range, sig) {
   const iv = KIS_IV[range] || 'D';
-  const j = await getJSON(CF_PROXY + '/kis/chart?id=' + encodeURIComponent(it.key) + '&interval=' + iv, 14000, sig);
+  /* v4.8.23 · 코스피200 선물 분봉은 세션 토글(주간/야간/전체)을 워커에 넘긴다 */
+  const sessOn = it.id === 'kospi200f' && isIntra(range);
+  const url = CF_PROXY + '/kis/chart?id=' + encodeURIComponent(it.key) + '&interval=' + iv + (sessOn ? '&sess=' + futSessActive() : '');
+  const j = await getJSON(url, 16000, sig);
   const arr = (j && j.bars) || [];
   if (arr.length < 2) throw new Error('KIS 차트 없음');
   const t = tfMeta(range);
@@ -3087,18 +3121,20 @@ async function kisCandles(it, range, sig) {
   })));
   if (candles.length < 2) throw new Error('KIS 차트 없음');
   const unitMs = t.kind === 'day' ? 86400000 : t.kind === 'week' ? 7 * 86400000 : t.kind === 'min' ? t.unit : 0;
-  return { candles, prev: state.quotes[it.id]?.prev ?? null, src: `한투 KIS · ${tfLabel(range)}`, unitMs, bucketMode: 'kst' };
+  const sessName = sessOn ? ({ day: '주간', night: '야간', all: '전체' })[futSessActive()] : '';
+  return { candles, prev: state.quotes[it.id]?.prev ?? null, src: `한투 KIS · ${tfLabel(range)}` + (sessName ? ` · ${window.ML ? ML.t(sessName) : sessName}` : ''), unitMs, bucketMode: 'kst' };
 }
 
 async function chartData(it, range, force) {
-  const key = `${it.id}|${range}`;
+  const sessOn = it.id === 'kospi200f' && isIntra(range);
+  const key = `${it.id}|${range}` + (sessOn ? '|' + futSessActive() : '');
   if (!force) {
     const hit = cacheGet(key);
     if (hit) return hit;
   }
   let out = null, lastErr = null;
   /* 단일 소스가 3.8초를 넘기면 연결을 끊고 곧장 다음 소스로 넘어간다 */
-  const CH_BUDGET = 9000;   // 프록시가 최소 8초는 기다리므로 그보다 길게
+  const CH_BUDGET = sessOn ? 17000 : 9000;   /* v4.8.23 · 선물 세션 차트(1분 야간 8페이지·전체 13페이지)는 더 기다린다 */
   const tryStep = async (fn, tag) => {
     const ctl = new AbortController();
     let tmr = 0;
@@ -4515,7 +4551,7 @@ async function loadChart(it, range) {
   CH.item = it; CH.range = range;
   const req = ++CH.reqId;
   CH.hover = null; CH.pinned = false; CH.pinIdx = null; CH.pointers.clear(); CH.drag = null; CH.pinch = null;
-  const key = `${it.id}|${range}`;
+  const key = `${it.id}|${range}` + (it.id === 'kospi200f' && isIntra(range) ? '|' + futSessActive() : '');
   const hit = chartCachePeek(key);
   const hasCache = !!(hit && hit.data && hit.data.candles && hit.data.candles.length > 1);
   if (hasCache) applyChart(it, range, hit.data);          // 캐시 히트 → 즉시 그린다(0ms)
@@ -6774,7 +6810,9 @@ function paintHome() {
    워커 `/kis/trend/market` — KIS 시장별 투자자매매동향(일별)을 1순위로, 실패·빈값이면 네이버.
    홈 카드에서 오늘(장중 시간대별) · 일별 · 주별 · 월별 그래프를 그리고 25초마다 갱신한다.
    장 마감 뒤에는 배지를 `장마감` 으로 바꿔 실시간으로 오해하지 않게 한다. */
-const MKT_TREND = { data: null, rows: {}, intra: {}, phase: '', at: 0, busy: false, err: false, sel: 'kospi', view: 'today' };
+const MKT_TREND = { data: null, rows: {}, intra: {}, phase: '', at: 0, busy: false, err: false, sel: 'kospi', view: 'today',
+  /* v4.8.23 · 선물 매매동향 [주간/야간/해외] + 야간 ΔOI + CFTC 포지션 */
+  futMode: 'day', night: null, cftc: null, cftcSel: 'NQ', cftcAt: 0, cftcBusy: false, cftcErr: false };
 const TR_MKTS = [['kospi', '코스피', 'KOSPI'], ['kosdaq', '코스닥', 'KOSDAQ'], ['fut', '코스피200 선물', 'FUT']];
 const TR_VIEWS = [['today', '오늘'], ['day', '일별'], ['week', '주별'], ['month', '월별']];
 const TR_DAYS = { today: 14, day: 14, week: 70, month: 160 };
@@ -6895,9 +6933,9 @@ function trCv(cv, cssH) {
 const trFont = (ctx, px, w) => { ctx.font = `${w} ${px}px Pretendard, -apple-system, "Noto Sans KR", sans-serif`; };
 /* 하단 툴팁 — 캔버스를 누르거나(터치) 마우스를 올리면 그 날짜/시각의 3주체 값을 크게 보여준다.
    v4.8.0 · 글자를 키우고(값 13px) 주체 색 점 + 3줄 배치로 바꿨다. 누른 자리에 세로 기준선도 같이 그린다. */
-function trTipBind(cv, tipEl, slots, fmtVal, unit) {
+function trTipBind(cv, tipEl, slots, fmtVal, unit, labs) {
   if (!cv || !tipEl) return;
-  cv.__trTip = { el: tipEl, slots, fmtVal, unit };
+  cv.__trTip = { el: tipEl, slots, fmtVal, unit, labs: labs || null };
   if (cv.__trTipBound) return;
   cv.__trTipBound = true;
   let hideTimer = 0;
@@ -6916,10 +6954,11 @@ function trTipBind(cv, tipEl, slots, fmtVal, unit) {
     if (!hit) return;
     clearTimeout(hideTimer);
     const T = homeT;
+    const LB = cur.labs || { p: T('개인'), f: T('외국인'), o: T('기관') };
     el.innerHTML = `<b>${hit.label}${cur.unit ? `<em>${cur.unit}</em>` : ''}</b>`
-      + `<span class="tr"><i class="p"></i>${T('개인')}<b class="p">${fmt(hit.p)}</b></span>`
-      + `<span class="tr"><i class="f"></i>${T('외국인')}<b class="f">${fmt(hit.f)}</b></span>`
-      + `<span class="tr"><i class="o"></i>${T('기관')}<b class="o">${fmt(hit.o)}</b></span>`;
+      + `<span class="tr"><i class="p"></i>${LB.p}<b class="p">${fmt(hit.p)}</b></span>`
+      + `<span class="tr"><i class="f"></i>${LB.f}<b class="f">${fmt(hit.f)}</b></span>`
+      + `<span class="tr"><i class="o"></i>${LB.o}<b class="o">${fmt(hit.o)}</b></span>`;
     el.hidden = false;
     const w = el.offsetWidth || 148;
     el.style.left = Math.max(4, Math.min(Math.max(4, r.width - w - 4), (hit.x0 + hit.x1) / 2 - w / 2)) + 'px';
@@ -7233,6 +7272,17 @@ function noteForView() {
 function bindMktChips() {
   const box = $('#hTrend'); if (!box) return;
   box.querySelectorAll('[data-trmk]').forEach((b) => { b.onclick = () => { MKT_TREND.sel = b.dataset.trmk; renderMktTrend(); }; });
+  /* v4.8.23 · 선물 [주간 / 야간 / 해외] 전환 */
+  box.querySelectorAll('[data-futm]').forEach((b) => {
+    b.onclick = async () => {
+      if (MKT_TREND.futMode === b.dataset.futm) return;
+      MKT_TREND.futMode = b.dataset.futm;
+      renderMktTrend();
+      if (MKT_TREND.futMode === 'cftc' && !(MKT_TREND.cftc && MKT_TREND.cftc.ok)) await loadCftc();
+      else if (MKT_TREND.futMode === 'night') await loadMktTrend(true);
+    };
+  });
+  box.querySelectorAll('[data-cfid]').forEach((b) => { b.onclick = () => { MKT_TREND.cftcSel = b.dataset.cfid; renderMktTrend(); }; });
   box.querySelectorAll('[data-trvw]').forEach((b) => {
     b.onclick = async () => {
       if (MKT_TREND.view === b.dataset.trvw) return;
@@ -7297,7 +7347,7 @@ async function loadMktTrendRun(days) {
     const res = await Promise.all(TR_MKTS.map(([, , m]) =>
       mlApiJSON(`/kis/trend/market?market=${m}&days=${days}`, 16000).catch(() => null)));
     const data = {}, rows = {}, intra = {};
-    let phase = '';
+    let phase = '', night = MKT_TREND.night;
     res.forEach((j, i) => {
       const [k] = TR_MKTS[i];
       const d = mktTrendParse(j);
@@ -7306,10 +7356,12 @@ async function loadMktTrendRun(days) {
       const ni = futIntraNorm(j && j.intraday);
       if (ni && ni.pts.length) intra[k] = ni;
       if (j && j.phase) phase = j.phase;
+      if (k === 'fut') { const nn = futNightNorm(j && j.night); if (nn) night = nn; }   /* v4.8.23 · 야간 ΔOI */
     });
     if (data.kospi || data.kosdaq || data.fut) {
       MKT_TREND.data = data; MKT_TREND.rows = rows; MKT_TREND.intra = intra;
       MKT_TREND.phase = phase || trPhaseLocal();
+      MKT_TREND.night = night;
       MKT_TREND.at = Date.now(); ok = true;
     }
     MKT_TREND.err = !ok;
@@ -7485,10 +7537,13 @@ function trArrow(n) {
 }
 function trSelRow() {
   const T = homeT;
-  return `<div class="trsel">${TR_MKTS.map(([k, label]) =>
-    `<button type="button" class="trtb ${MKT_TREND.sel === k ? 'on' : ''}" data-trmk="${k}">${k === 'fut' ? T('선물') : T(label)}</button>`).join('')}</div>`
-    + `<div class="trsel trsel-2">${TR_VIEWS.map(([k, label]) =>
+  const isFut = MKT_TREND.sel === 'fut';
+  const viewRow = `<div class="trsel trsel-2">${TR_VIEWS.map(([k, label]) =>
       `<button type="button" class="trtb ${MKT_TREND.view === k ? 'on' : ''}" data-trvw="${k}">${T(label)}</button>`).join('')}</div>`;
+  return `<div class="trsel">${TR_MKTS.map(([k, label]) =>
+      `<button type="button" class="trtb ${MKT_TREND.sel === k ? 'on' : ''}" data-trmk="${k}">${k === 'fut' ? T('선물') : T(label)}</button>`).join('')}</div>`
+    + (isFut ? futModeTabsHtml(MKT_TREND.futMode, 'data-futm') : '')
+    + ((!isFut || MKT_TREND.futMode === 'day') ? viewRow : '');
 }
 function renderMktTrend() {
   const box = $('#hTrend');
@@ -7496,6 +7551,7 @@ function renderMktTrend() {
   const D = MKT_TREND.data;
   const de = $('#hTrendDate');
   const be = $('#hTrendBadge');
+  const hmH = $('#hTrendSec .hm-h');
   if (!D) {
     if (de) de.textContent = '';
     if (be) { be.innerHTML = ''; be.hidden = true; }
@@ -7503,6 +7559,33 @@ function renderMktTrend() {
     return;
   }
   const key = MKT_TREND.sel;
+  const futSpecial = key === 'fut' && (MKT_TREND.futMode === 'night' || MKT_TREND.futMode === 'cftc');
+  if (hmH) hmH.hidden = futSpecial;
+  /* v4.8.23 · 선물 야간 미결제(ΔOI) 수급 */
+  if (key === 'fut' && MKT_TREND.futMode === 'night') {
+    if (de) de.textContent = '';
+    if (be) { be.innerHTML = ''; be.hidden = true; }
+    box.innerHTML = trSelRow()
+      + `<div class="ntsec" id="hNightSec"><div class="nttitle"><b>🌙 ${homeT('선물 야간 미결제(ΔOI) 수급')}</b><span>${homeT('18:00~06:00 KST · 5분 누적')}</span></div>`
+      + futNightBodyHtml(MKT_TREND.night, 'h') + `</div>`;
+    bindMktChips();
+    paintNight('h');
+    return;
+  }
+  /* v4.8.23 · 해외선물 CFTC 공식 COT 포지션 */
+  if (key === 'fut' && MKT_TREND.futMode === 'cftc') {
+    if (de) de.textContent = '';
+    if (be) { be.innerHTML = ''; be.hidden = true; }
+    const cd = MKT_TREND.cftc;
+    box.innerHTML = trSelRow()
+      + `<div class="ntsec" id="hCftcSec"><div class="nttitle"><b>🇺🇸 ${homeT('해외선물 CFTC 포지션')}</b><span>${homeT('CFTC 공식 · 주간 · 최근 12주')}</span></div>`
+      + (cd && cd.ok ? cftcBodyHtml(cd, 'h') : `<div class="hempty">${MKT_TREND.cftcErr ? homeT('CFTC 포지션을 불러오지 못했어요') : homeT('CFTC 포지션을 불러오는 중…')}</div>`)
+      + `</div>`;
+    bindMktChips();
+    paintCftc('h');
+    if (!cd && !MKT_TREND.cftcBusy && !MKT_TREND.cftcErr) loadCftc();
+    return;
+  }
   const curD = (key === 'fut' ? D.fut : key === 'kosdaq' ? D.kosdaq : D.kospi) || D.kospi || D.kosdaq || D.fut || null;
   const date = (curD && curD.d) || (D.kospi && D.kospi.d) || (D.kosdaq && D.kosdaq.d) || (D.fut && D.fut.d) || '';
   const futSess = futSessionNow().s;
@@ -7562,7 +7645,7 @@ function trQty(v) {
 }
 /* ── v4.8.16 · 코스피200 선물 — 홈 매매동향과 같은 차트 경험(오늘 꺾은선·일/주/월 막대·누적) ── */
 const FUT_AXIS = { min: 8 * 60 + 45, max: 15 * 60 + 45, ticks: [[525, '08:45', 'left'], [660, '11:00', 'center'], [780, '13:00', 'center'], [945, '15:45', 'right']] };
-const FUT_VIEW = { view: 'today', mode: 'cum' };
+const FUT_VIEW = { view: 'today', mode: 'cum', sess: 'day' };
 const FUT_DAYS = { today: 14, day: 14, week: 70, month: 160 };
 function futIntraNorm(intra) {
   if (!intra || !Array.isArray(intra.pts)) return null;
@@ -7606,7 +7689,7 @@ function futTrendHtml(d, phase, rows, intra) {
   const stamp = sess === 'day' ? trMDHM(d.ts || Date.now())
     : (sess === 'night' ? trMMDD(d.d) + ' ' + T('주간장 마감 기준') : trDate(d.d));
   const showMode = v !== 'today';
-  const tabs = `<div class="trsel">${TR_VIEWS.map(([k, label]) =>
+  const tabs = futModeTabsHtml('day', 'data-fuvs') + `<div class="trsel trsel-2">${TR_VIEWS.map(([k, label]) =>
     `<button type="button" class="trtb ${FUT_VIEW.view === k ? 'on' : ''}" data-fuv="${k}">${T(label)}</button>`).join('')}</div>`
     + (showMode ? `<div class="trsel trsel-2">${[['cum', '누적 추세'], ['bar', '일별 막대']].map(([k, label]) =>
       `<button type="button" class="trtb ${FUT_VIEW.mode === k ? 'on' : ''}" data-fum="${k}">${T(label)}</button>`).join('')}</div>` : '');
@@ -7650,19 +7733,342 @@ function paintFutTrend(d, phase, rows, intra, keepSel, tries) {
     } catch (_) {}
   });
 }
+/* ═════════ v4.8.23 · 🌙 선물 야간 미결제(ΔOI) 수급 & 해외 CFTC COT ═════════
+   ─ 야간: KRX 야간선물(18:00~06:00)은 투자자별 매매동향이 비공개 → 5분마다 누적한
+     가격·미결제약정(OI)·ΔOI 로 4국면(신규 롱 유입 / 숏커버링 / 신규 숏 유입 / 롱 청산)을 판정.
+   ─ 해외: CFTC 공식 주간 COT(최근 12주) — 자산운용·레버리지펀드·개인 순포지션(Long - Short). */
+const FUT_MODE_TABS = [['day', '주간'], ['night', '야간'], ['cftc', '해외']];
+const CFTC_ASSET_TABS = [['NQ', '나스닥100'], ['ES', 'S&P 500'], ['BTC', 'CME 비트코인']];
+const NIGHT_REGIME = {
+  long_in:     { label: '신규 매수(롱) 유입', short: '신규 롱 유입', cls: 'up',   ico: '▲' },
+  short_cover: { label: '숏커버링 반등',      short: '숏커버링',    cls: 'acc',  ico: '↗' },
+  short_in:    { label: '신규 매도(숏) 유입', short: '신규 숏 유입', cls: 'down', ico: '▼' },
+  long_exit:   { label: '기존 롱 청산',       short: '롱 청산',      cls: 'exit', ico: '↘' },
+  flat:        { label: '관망',              short: '관망',        cls: 'flat', ico: '–' },
+};
+function nightRegimeOf(code) { return NIGHT_REGIME[code] || NIGHT_REGIME.flat; }
+function futModeTabsHtml(active, attr) {
+  const T = homeT;
+  return `<div class="trsel trsel-2 futsess">${FUT_MODE_TABS.map(([k, label]) =>
+    `<button type="button" class="trtb ${active === k ? 'on' : ''}" ${attr}="${k}">${T(label)}</button>`).join('')}</div>`;
+}
+function futNightNorm(n) {
+  if (!n || !Array.isArray(n.pts)) return null;
+  const pts = n.pts.map((x) => ({
+    t: String(x.t || ''), m: num(x.m), p: num(x.p), oi: num(x.oi), doi: num(x.doi), dp: num(x.dp),
+    vol: num(x.vol), regime: String(x.regime || 'flat'),
+  })).filter((x) => isNum(x.m) && isNum(x.p) && isNum(x.oi));
+  pts.sort((a, b) => a.m - b.m);
+  return {
+    date: String(n.date || ''), session: String(n.session || n.date || ''),
+    live: !!n.live, pts, latest: pts.length ? pts[pts.length - 1] : null,
+  };
+}
+function futNightSessionLabel(n) {
+  const d = String((n && (n.session || n.date)) || '');
+  if (!/^\d{8}$/.test(d)) return '';
+  const nd = new Date(Date.UTC(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6, 8)) + 86400000);
+  const nx = String(nd.getUTCMonth() + 1).padStart(2, '0') + '.' + String(nd.getUTCDate()).padStart(2, '0');
+  return `${d.slice(4, 6)}.${d.slice(6, 8)} 18:00 ~ ${nx} 06:00`;
+}
+function futNightBigHtml(latest, prev) {
+  const T = homeT;
+  if (!latest) return '';
+  const chg = prev ? latest.p - prev.p : 0;
+  const pct = prev && prev.p ? (chg / prev.p) * 100 : 0;
+  const cls = dirOf(chg);
+  return `<div class="ntbig">`
+    + `<div class="ntb px"><span class="k">${T('야간선물 가격')}</span><b class="${cls}">${fmt(latest.p, 2)}</b><em class="${cls}">${chg ? `${chg > 0 ? '+' : ''}${chg.toFixed(2)} (${pct > 0 ? '+' : ''}${pct.toFixed(2)}%)` : T('변동 없음')}</em></div>`
+    + `<div class="ntb oi"><span class="k">${T('미결제약정 (OI)')}</span><b>${fmt(latest.oi, 0)}</b><em class="${dirOf(latest.doi)}">ΔOI ${latest.doi > 0 ? '+' : ''}${fmt(latest.doi, 0)}</em></div>`
+    + `<div class="ntb vol"><span class="k">${T('누적 거래량')}</span><b>${fmtVol(latest.vol)}</b><em>${latest.t} ${T('기준')}</em></div>`
+    + `</div>`;
+}
+function futNightBodyHtml(n, idp) {
+  const T = homeT;
+  const pts = (n && n.pts) || [];
+  const latest = pts.length ? pts[pts.length - 1] : null;
+  const prev = pts.length > 1 ? pts[pts.length - 2] : null;
+  const live = !!(n && n.live);
+  const reg = nightRegimeOf(latest ? latest.regime : 'flat');
+  const sessTxt = futNightSessionLabel(n);
+  const badge = (live && latest)
+    ? `<span class="trbadge live fut"><i></i>🌙 ${T('야간장 실시간')}</span>`
+    : (latest ? `<span class="trbadge night fut">🌙 ${T('직전 야간 세션')}</span>`
+              : `<span class="trbadge shut fut">🌙 ${T('야간장 대기')}</span>`);
+  const head = `<div class="nthead">${badge}${sessTxt ? `<span class="ntsess">${sessTxt} ${T('KST')}</span>` : ''}${latest ? `<span class="ntreg ${reg.cls}"><i>${reg.ico}</i>${T(reg.label)}</span>` : ''}</div>`;
+  if (!latest) {
+    return head + `<div class="ntempty"><b>🌙 ${T('야간장은 18:00에 시작해요')}</b><span>${T('18:00부터 5분마다 야간선물 가격·미결제약정(OI)을 누적해 ΔOI 수급 국면을 판정해요.')}</span></div>`;
+  }
+  const legend = `<div class="trlg ntlg"><span class="trlg-i"><i class="p"></i>${T('가격')}</span>`
+    + `<span class="trlg-i"><i class="o"></i>${T('미결제 (OI)')}</span>`
+    + `<span class="trlg-i"><i class="f"></i>${T('ΔOI')}</span>`
+    + `<em>${T('18:00~06:00')} · ${T('5분 누적')}</em></div>`;
+  return head + futNightBigHtml(latest, prev)
+    + `<div class="ntchart">${legend}`
+    + `<div class="trgraph ntgraph"><canvas id="${idp}NightCv" aria-label="${T('야간선물 미결제 수급 그래프')}"></canvas><div class="trtip nttip" id="${idp}NightTip" hidden></div></div>`
+    + `<div class="trleg-foot"><span>${T('가격 ▲·미결제 ▲ = 신규 롱 유입')}</span><span>${T('누르면 값')}</span></div></div>`
+    + `<p class="trnote">${T('KRX 야간 개인/외인/기관 순매수는 비공개 → 미결제 증감(ΔOI) 기반 수급 추적')}. ${T('직전 5분 대비 가격(ΔP)과 미결제(ΔOI) 방향으로 4국면을 판정해요.')}</p>`;
+}
+function cftcAsset() {
+  const d = MKT_TREND.cftc;
+  if (!d || !Array.isArray(d.assets) || !d.assets.length) return null;
+  return d.assets.find((a) => a.id === MKT_TREND.cftcSel) || d.assets[0];
+}
+function cftcDateText(s) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ''));
+  if (!m) return String(s || '');
+  const wd = ['일', '월', '화', '수', '목', '금', '토'][new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).getUTCDay()];
+  return `${m[1]}.${m[2]}.${m[3]} (${wd})`;
+}
+function trSigned(v, dp = 0) {
+  if (!isNum(v)) return '–';
+  return (v > 0 ? '+' : v < 0 ? '-' : '') + fmt(Math.abs(v), dp);
+}
+function cftcNet(w, k) { const x = w && w[k]; return (x && isNum(num(x.n))) ? num(x.n) : NaN; }
+function cftcBodyHtml(d, idp) {
+  const T = homeT;
+  if (!d || !d.ok) return `<div class="ntempty"><b>${T('CFTC 포지션을 불러오지 못했어요')}</b><span>${T('잠시 뒤 다시 확인해 주세요.')}</span></div>`;
+  const a = cftcAsset();
+  if (!a || !a.weeks || !a.weeks.length) return `<div class="ntempty"><b>${T('CFTC 포지션 데이터가 비어 있어요')}</b></div>`;
+  const w = a.weeks, last = w[w.length - 1], prev = w[w.length - 2];
+  const chg = (k) => (prev && isNum(cftcNet(last, k)) && isNum(cftcNet(prev, k))) ? cftcNet(last, k) - cftcNet(prev, k) : NaN;
+  const cells = [
+    ['nr', T('개인 (비보고)'), 'p'], ['am', T('자산운용 (기관)'), 'f'], ['lm', T('레버리지펀드'), 'o'],
+  ].map(([k, name, col]) => {
+    const c = chg(k);
+    return `<div class="cfb ${col}"><span class="k">${name}</span><b>${trSigned(cftcNet(last, k), 0)}</b><em class="${dirOf(c)}">${T('전주 대비')} ${trSigned(c, 0)}</em></div>`;
+  }).join('');
+  const chips = `<div class="trsel cftc-chips">${CFTC_ASSET_TABS.map(([id, label]) =>
+    `<button type="button" class="trtb ${a.id === id ? 'on' : ''}" data-cfid="${id}">${T(label)}</button>`).join('')}</div>`;
+  const legend = `<div class="trlg ntlg"><span class="trlg-i"><i class="p"></i>${T('개인')}</span><span class="trlg-i"><i class="f"></i>${T('자산운용')}</span><span class="trlg-i"><i class="o"></i>${T('레버리지펀드')}</span><em>${T('순포지션 (Long − Short) · 계약')}</em></div>`;
+  return chips
+    + `<div class="cfbig">${cells}</div>`
+    + `<div class="cftc-meta"><span>${T('CFTC 공식 COT (Legacy · 주간)')}</span><b>${T('발표 기준일')} ${cftcDateText(last.d)}</b><em>${T('미국 CFTC · 매주 금요일 발표(화요일 기준)')}</em></div>`
+    + legend
+    + `<div class="trgraph ntgraph"><canvas id="${idp}CftcCv" aria-label="${T('CFTC 순포지션 추세')}"></canvas><div class="trtip nttip" id="${idp}CftcTip" hidden></div></div>`
+    + `<div class="trleg-foot"><span>${T('0선 위 + (순롱) · 아래 − (순숏)')}</span><span>${T('누르면 값')}</span></div>`
+    + `<p class="trnote">${T('자산운용(기관) · 레버리지펀드(헤지펀드) · 개인(비보고)의 주간 순포지션이에요. CFTC 공식 보고서(cftc.gov · 최근 12주) 기준이고 매주 금요일 갱신돼요.')}</p>`;
+}
+
+/* ── 야간 미결제 수급 차트 — 18:00~06:00 고정 시간축 · 3단(가격 / OI / ΔOI 막대) ── */
+function trDrawNight(cv, pts, sel) {
+  const g = trCv(cv, 196); if (!g) return;
+  const { ctx, cssW, cssH } = g, P = trPalette();
+  const T = homeT;
+  const padL = 4, padR = 4, plotW = cssW - padL - padR;
+  const X0 = 18 * 60, X1 = 30 * 60;   /* 1080(18:00) ~ 1800(익일 06:00) */
+  const xOf = (m) => padL + ((Math.max(X0, Math.min(X1, m)) - X0) / (X1 - X0)) * plotW;
+  const list = (pts || []).filter((x) => isNum(x.m) && isNum(x.p) && isNum(x.oi)).slice().sort((a, b) => a.m - b.m);
+  const pTop = 12, pH = 48, oTop = 70, oH = 40, dTop = 122, dH = 46, dMid = dTop + dH / 2, xY = cssH - 8;
+  const ticks = [[1080, '18:00', 'left'], [1260, '21:00', 'center'], [1440, '00:00', 'center'], [1620, '03:00', 'center'], [1800, '06:00', 'right']];
+  trFont(ctx, 8.5, 700); ctx.fillStyle = P.tx3; ctx.textBaseline = 'alphabetic';
+  ticks.forEach(([m, lb, al]) => {
+    const x = xOf(m);
+    ctx.strokeStyle = P.line; ctx.globalAlpha = 0.75; ctx.lineWidth = 1; ctx.beginPath();
+    ctx.moveTo(Math.round(x) + 0.5, pTop - 4); ctx.lineTo(Math.round(x) + 0.5, dTop + dH); ctx.stroke(); ctx.globalAlpha = 1;
+    ctx.textAlign = al; ctx.fillText(lb, x, xY);
+  });
+  if (!list.length) {
+    trFont(ctx, 10, 700); ctx.fillStyle = P.tx3; ctx.textAlign = 'center';
+    ctx.fillText(T('야간장 18:00부터 5분마다 누적돼요'), padL + plotW / 2, (pTop + dTop + dH) / 2);
+    cv.__ntSlots = [];
+    return;
+  }
+  /* ① 가격 */
+  const pv = list.map((x) => x.p);
+  let pMin = Math.min(...pv), pMax = Math.max(...pv);
+  if (pMax - pMin < 1e-6) { pMax += 0.5; pMin -= 0.5; }
+  const pPad = (pMax - pMin) * 0.08; pMin -= pPad; pMax += pPad;
+  const yP = (v) => pTop + pH - ((v - pMin) / (pMax - pMin)) * pH;
+  ctx.strokeStyle = P.line; ctx.globalAlpha = 0.5; ctx.beginPath(); ctx.moveTo(padL, pTop + pH + 0.5); ctx.lineTo(padL + plotW, pTop + pH + 0.5); ctx.stroke(); ctx.globalAlpha = 1;
+  ctx.beginPath(); ctx.strokeStyle = P.C.p; ctx.lineWidth = 1.9; ctx.lineJoin = 'round';
+  list.forEach((x, i) => { const px = xOf(x.m), py = yP(x.p); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); });
+  ctx.stroke();
+  const last = list[list.length - 1];
+  ctx.beginPath(); ctx.fillStyle = P.C.p; ctx.arc(xOf(last.m), yP(last.p), 2.4, 0, Math.PI * 2); ctx.fill();
+  trFont(ctx, 8, 700); ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillStyle = P.tx3;
+  ctx.fillText(fmt(pMax - pPad, 2), padL + plotW - 1, pTop + 5);
+  ctx.fillText(fmt(pMin + pPad, 2), padL + plotW - 1, pTop + pH - 5);
+  /* ② 미결제 (OI) */
+  const ov = list.map((x) => x.oi);
+  let oMin = Math.min(...ov), oMax = Math.max(...ov);
+  if (oMax - oMin < 1e-6) { oMax += 1; oMin -= 1; }
+  const oPad = (oMax - oMin) * 0.08; oMin -= oPad; oMax += oPad;
+  const yO = (v) => oTop + oH - ((v - oMin) / (oMax - oMin)) * oH;
+  ctx.strokeStyle = P.line; ctx.globalAlpha = 0.5; ctx.beginPath(); ctx.moveTo(padL, oTop + oH + 0.5); ctx.lineTo(padL + plotW, oTop + oH + 0.5); ctx.stroke(); ctx.globalAlpha = 1;
+  ctx.beginPath(); ctx.strokeStyle = P.C.o; ctx.lineWidth = 1.6; ctx.lineJoin = 'round';
+  list.forEach((x, i) => { const px = xOf(x.m), py = yO(x.oi); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); });
+  ctx.stroke();
+  ctx.beginPath(); ctx.fillStyle = P.C.o; ctx.arc(xOf(last.m), yO(last.oi), 2.2, 0, Math.PI * 2); ctx.fill();
+  trFont(ctx, 8, 700); ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = P.tx3;
+  ctx.fillText('OI ' + fmt(oMax - oPad, 0), padL + 1, oTop + 5);
+  ctx.fillText(fmt(oMin + oPad, 0), padL + 1, oTop + oH - 5);
+  /* ③ ΔOI 막대 — 0선 위(+)/아래(−) */
+  const dv = list.map((x) => (isNum(x.doi) ? x.doi : 0));
+  const dMax = Math.max(1, ...dv.map(Math.abs));
+  ctx.strokeStyle = P.tx3; ctx.globalAlpha = 0.55; ctx.beginPath(); ctx.moveTo(padL, Math.round(dMid) + 0.5); ctx.lineTo(padL + plotW, Math.round(dMid) + 0.5); ctx.stroke(); ctx.globalAlpha = 1;
+  const slotW = list.length > 1 ? plotW / (list.length - 1) : plotW;
+  const bw = Math.max(1.6, Math.min(5, slotW * 0.55));
+  list.forEach((x) => {
+    const v = isNum(x.doi) ? x.doi : 0;
+    if (!v) return;
+    const h = Math.max(1.2, (Math.abs(v) / dMax) * (dH / 2 - 2));
+    ctx.fillStyle = v > 0 ? P.C.f : P.C.o;
+    roundRect(ctx, xOf(x.m) - bw / 2, v > 0 ? dMid - h : dMid, bw, h, Math.min(1.2, bw / 2));
+    ctx.fill();
+  });
+  trFont(ctx, 8, 700); ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillStyle = P.tx3;
+  ctx.fillText('ΔOI ' + (dMax >= 1000 ? (dMax / 1000).toFixed(1) + 'K' : String(Math.round(dMax))), padL + plotW - 1, dTop + 5);
+  const slots = list.map((x, i) => ({ i, x: xOf(x.m), x0: xOf(x.m) - 7, x1: xOf(x.m) + 7, label: x.t, p: x.p, oi: x.oi, doi: x.doi, regime: x.regime }));
+  cv.__ntSlots = slots;
+  const hi = sel && isNum(sel.i) ? sel.i : -1;
+  if (hi >= 0 && hi < slots.length) {
+    const s = slots[hi];
+    ctx.save(); ctx.strokeStyle = P.light ? 'rgba(15,23,42,.40)' : 'rgba(255,255,255,.42)'; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(Math.round(s.x) + 0.5, pTop - 2); ctx.lineTo(Math.round(s.x) + 0.5, dTop + dH); ctx.stroke(); ctx.restore();
+    ctx.beginPath(); ctx.fillStyle = P.C.p; ctx.strokeStyle = P.panel; ctx.lineWidth = 1.6; ctx.arc(s.x, yP(s.p), 3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.fillStyle = P.C.o; ctx.arc(s.x, yO(s.oi), 3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  }
+}
+function trNightTipBind(cv, tipEl) {
+  if (!cv || !tipEl) return;
+  cv.__ntTipEl = tipEl;
+  if (cv.__ntTipBound) return;
+  cv.__ntTipBound = true;
+  let hideTimer = 0;
+  const paint = (ev) => {
+    const list = cv.__ntSlots || [], el = cv.__ntTipEl;
+    if (!el || !list.length) return;
+    const r = cv.getBoundingClientRect();
+    const x = (ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left;
+    let hit = null, best = Infinity;
+    for (const s of list) { const d = Math.abs(s.x - x); if (d < best) { best = d; hit = s; } }
+    if (!hit) return;
+    clearTimeout(hideTimer);
+    const T = homeT, reg = nightRegimeOf(hit.regime);
+    const dcol = hit.doi > 0 ? 'up' : hit.doi < 0 ? 'down' : 'flat';
+    el.innerHTML = `<b>${hit.label}<em>${T('야간선물')}</em></b>`
+      + `<span class="tr"><i class="p"></i>${T('가격')}<b class="p">${fmt(hit.p, 2)}</b></span>`
+      + `<span class="tr"><i class="o"></i>${T('미결제 (OI)')}<b class="o">${fmt(hit.oi, 0)}</b></span>`
+      + `<span class="tr"><i class="f"></i>ΔOI<b class="${dcol}">${hit.doi > 0 ? '+' : ''}${fmt(hit.doi, 0)}</b></span>`
+      + `<span class="tr"><b class="ntreg-mini ${reg.cls}">${reg.ico} ${T(reg.label)}</b></span>`;
+    el.hidden = false;
+    const w = el.offsetWidth || 148;
+    el.style.left = Math.max(4, Math.min(Math.max(4, r.width - w - 4), hit.x - w / 2)) + 'px';
+    cv.__ntSel = hit;
+    if (cv.__ntRedraw) cv.__ntRedraw();
+  };
+  const hide = (ms) => {
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(() => { const el = cv.__ntTipEl; if (el) el.hidden = true; cv.__ntSel = null; if (cv.__ntRedraw) cv.__ntRedraw(); }, ms);
+  };
+  cv.addEventListener('pointerdown', (ev) => { cv.__ntHold = 1; paint(ev); });
+  cv.addEventListener('pointermove', (ev) => { if (ev.pointerType === 'mouse' || ev.buttons) paint(ev); });
+  cv.addEventListener('pointerup', () => { cv.__ntHold = 0; hide(2600); });
+  cv.addEventListener('pointercancel', () => { cv.__ntHold = 0; const el = cv.__ntTipEl; if (el) el.hidden = true; cv.__ntSel = null; if (cv.__ntRedraw) cv.__ntRedraw(); });
+  cv.addEventListener('pointerleave', (ev) => { if (ev.pointerType === 'mouse' && !cv.__ntHold) hide(60); });
+}
+function paintNight(idp, keepSel) {
+  const cv = $('#' + idp + 'NightCv'); if (!cv) return;
+  const n = MKT_TREND.night;
+  const pts = (n && n.pts) || [];
+  const w = (cv.parentElement && cv.parentElement.clientWidth) || cv.clientWidth || 0;
+  if (w < 200) {
+    cv.__ntTries = (cv.__ntTries || 0) + 1;
+    if (cv.__ntTries <= 8) setTimeout(() => paintNight(idp, keepSel), 150);
+    return;
+  }
+  requestAnimationFrame(() => {
+    try {
+      const keep = keepSel ? cv.__ntSel : null;
+      cv.__ntRedraw = () => paintNight(idp, true);
+      trDrawNight(cv, pts, keep);
+      const tip = $('#' + idp + 'NightTip');
+      if (tip) trNightTipBind(cv, tip);
+    } catch (_) {}
+  });
+}
+function cftcGroups(a) {
+  const g = (a.weeks || []).map((w) => ({
+    label: String(w.d || '').slice(5, 7) + '.' + String(w.d || '').slice(8, 10), d: w.d,
+    p: cftcNet(w, 'nr'), f: cftcNet(w, 'am'), o: cftcNet(w, 'lm'),
+  }));
+  g.trMode = 'day';
+  return g;
+}
+function paintCftc(idp, keepSel) {
+  const cv = $('#' + idp + 'CftcCv'); if (!cv) return;
+  const a = cftcAsset(); if (!a) return;
+  const w = (cv.parentElement && cv.parentElement.clientWidth) || cv.clientWidth || 0;
+  if (w < 200) {
+    cv.__cfTries = (cv.__cfTries || 0) + 1;
+    if (cv.__cfTries <= 8) setTimeout(() => paintCftc(idp, keepSel), 150);
+    return;
+  }
+  requestAnimationFrame(() => {
+    try {
+      const keep = keepSel ? cv.__trSel : null;
+      cv.__trRedraw = () => paintCftc(idp, true);
+      trDrawBars(cv, cftcGroups(a), 158, keep);
+      const tip = $('#' + idp + 'CftcTip');
+      if (tip) trTipBind(cv, tip, cv.__trSlots, (v) => trSigned(v, 0), homeT('계약'), { p: homeT('개인'), f: homeT('자산운용'), o: homeT('레버리지펀드') });
+    } catch (_) {}
+  });
+}
+async function loadCftc(force) {
+  if (MKT_TREND.cftcBusy) return MKT_TREND.cftc;
+  if (!force && MKT_TREND.cftc && MKT_TREND.cftc.ok && Date.now() - MKT_TREND.cftcAt < 10 * 60 * 1000) return MKT_TREND.cftc;
+  MKT_TREND.cftcBusy = true;
+  try {
+    const j = await mlApiJSON('/trend/cftc', 16000);
+    if (j && j.ok) { MKT_TREND.cftc = j; MKT_TREND.cftcAt = Date.now(); MKT_TREND.cftcErr = false; }
+    else MKT_TREND.cftcErr = true;
+  } catch (_) { MKT_TREND.cftcErr = true; }
+  MKT_TREND.cftcBusy = false;
+  if (state.nav === 'home') renderMktTrend();
+  if (sheetId === 'kospi200f' && $('#dTrend') && FUT_VIEW.sess === 'cftc') renderFutTrend(CH.item || itemById('kospi200f'), MKT_TREND.data && MKT_TREND.data.fut);
+  return MKT_TREND.cftc;
+}
 function renderFutTrend(it, d) {
   const box = $('#dTrend');
   if (!box) return;
   const rows = (MKT_TREND.rows && MKT_TREND.rows.fut) || [];
   const intra = (MKT_TREND.intra && MKT_TREND.intra.fut) || null;
-  box.innerHTML = futTrendHtml(d, MKT_TREND.phase, rows, intra);
+  const sess = FUT_VIEW.sess || 'day';
+  if (sess === 'night') {
+    box.innerHTML = `<section class="trsec" id="dTrendSec" data-futsess="night"><div class="trsec-h"><b>🌙 ${AI_TXT('선물 야간 미결제(ΔOI) 수급')}</b><span>${AI_TXT('18:00~06:00 KST · 5분 누적')}</span></div>`
+      + futModeTabsHtml('night', 'data-fuvs')
+      + futNightBodyHtml(MKT_TREND.night, 'd')
+      + `</section>`;
+  } else if (sess === 'cftc') {
+    const cd = MKT_TREND.cftc;
+    box.innerHTML = `<section class="trsec" id="dTrendSec"><div class="trsec-h"><b>🇺🇸 ${AI_TXT('해외선물 CFTC 포지션')}</b><span>${AI_TXT('CFTC 공식 · 주간 · 최근 12주')}</span></div>`
+      + futModeTabsHtml('cftc', 'data-fuvs')
+      + (cd ? cftcBodyHtml(cd, 'd') : `<div class="trfail">${AI_TXT('CFTC 포지션을 불러오는 중…')}</div>`)
+      + `</section>`;
+  } else {
+    box.innerHTML = futTrendHtml(d, MKT_TREND.phase, rows, intra);
+  }
+  box.querySelectorAll('[data-fuvs]').forEach((bt) => {
+    bt.onclick = async () => {
+      if (FUT_VIEW.sess === bt.dataset.fuvs) return;
+      FUT_VIEW.sess = bt.dataset.fuvs;
+      renderFutTrend(it, d);
+      if (FUT_VIEW.sess === 'cftc' && !(MKT_TREND.cftc && MKT_TREND.cftc.ok)) await loadCftc();
+    };
+  });
   box.querySelectorAll('[data-fuv]').forEach((bt) => {
     bt.onclick = () => { if (FUT_VIEW.view === bt.dataset.fuv) return; FUT_VIEW.view = bt.dataset.fuv; loadFutTrend(it, true); };
   });
   box.querySelectorAll('[data-fum]').forEach((bt) => {
     bt.onclick = () => { if (FUT_VIEW.mode === bt.dataset.fum) return; FUT_VIEW.mode = bt.dataset.fum; renderFutTrend(it, d); };
   });
-  paintFutTrend(d, MKT_TREND.phase, rows, intra);
+  box.querySelectorAll('[data-cfid]').forEach((bt) => {
+    bt.onclick = () => { MKT_TREND.cftcSel = bt.dataset.cfid; renderFutTrend(it, d); };
+  });
+  if (sess === 'night') paintNight('d');
+  else if (sess === 'cftc') paintCftc('d');
+  else paintFutTrend(d, MKT_TREND.phase, rows, intra);
 }
 async function loadFutTrend(it, force) {
   const box = $('#dTrend');
@@ -7681,6 +8087,8 @@ async function loadFutTrend(it, force) {
     MKT_TREND.intra = Object.assign({}, MKT_TREND.intra || {});
     const ni = futIntraNorm(j && j.intraday);
     if (ni && ni.pts.length) MKT_TREND.intra.fut = ni;
+    const nn = futNightNorm(j && j.night);
+    if (nn) MKT_TREND.night = nn;
     MKT_TREND.phase = (j && j.phase) || MKT_TREND.phase || trPhaseLocal();
     MKT_TREND.futDays = days;
     MKT_TREND.at = Date.now();
@@ -7693,10 +8101,14 @@ async function loadFutTrend(it, force) {
   }
 }
 window.addEventListener('resize', () => {
-  if (!sheetOpen || !$('#dTrendCv')) return;
+  if (!sheetOpen) return;
   if (CH.item && CH.item.id === 'kospi200f') {
-    const d = MKT_TREND.data && MKT_TREND.data.fut;
-    if (d) { try { paintFutTrend(d, MKT_TREND.phase, (MKT_TREND.rows && MKT_TREND.rows.fut) || [], (MKT_TREND.intra && MKT_TREND.intra.fut) || null); } catch (_) {} }
+    if ($('#dNightCv')) { try { paintNight('d'); } catch (_) {} return; }
+    if ($('#dCftcCv')) { try { paintCftc('d'); } catch (_) {} return; }
+    if ($('#dTrendCv')) {
+      const d = MKT_TREND.data && MKT_TREND.data.fut;
+      if (d) { try { paintFutTrend(d, MKT_TREND.phase, (MKT_TREND.rows && MKT_TREND.rows.fut) || [], (MKT_TREND.intra && MKT_TREND.intra.fut) || null); } catch (_) {} }
+    }
   }
 });
 /* ── 종목 상세 — 탭(오늘·일별·주별·월별) + 전환(누적 추세·일별 막대) ── */

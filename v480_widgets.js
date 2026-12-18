@@ -260,6 +260,13 @@
     alSaved: ['저장했어요', 'Saved', '已保存', '保存しました'],
     alTestSent: ['테스트 알림을 보냈어요', 'Test alert sent', '测试通知已发送', 'テスト通知を送りました'],
     alNeedPerm: ['브라우저 알림이 꺼져 있어 앱 안에서만 표시됩니다', 'Browser alerts are off — showing in-app only', '浏览器通知未开，仅在应用内显示', 'ブラウザ通知がオフのためアプリ内のみ表示'],
+    /* v4.8.23 · 알림 허용 버튼 반응 없는 문제 — 결과별 토스트·미지원 상태 */
+    alUnsup: ['지원 안 됨 — 이 브라우저에서는 알림을 쓸 수 없어요', 'Not supported — alerts cannot be used in this browser', '不支持 — 此浏览器无法使用通知', '非対応 — このブラウザでは通知を使えません'],
+    alOkToast: ['🔔 알림이 허용됐어요!', '🔔 Notifications allowed!', '🔔 已允许通知！', '🔔 通知が許可されました！'],
+    alDeniedToast: ['브라우저 설정(주소창 왼쪽 아이콘 → 권한 → 알림)에서 알림을 허용해 주세요.', 'Allow notifications in browser settings (icon left of the address bar → Permissions → Notifications).', '请在浏览器设置（地址栏左侧图标 → 权限 → 通知）中允许通知。', 'ブラウザ設定（アドレスバー左のアイコン → 権限 → 通知）で通知を許可してください。'],
+    alUnsupToast: ['현재 브라우저(카톡 인앱 등)에서는 알림이 지원되지 않아요. 크롬 또는 설치한 앱에서 열어주세요.', 'Notifications are not supported in this browser (e.g., in-app browsers). Open in Chrome or the installed app.', '当前浏览器（如应用内浏览器）不支持通知。请用Chrome或已安装的应用打开。', '現在のブラウザ（アプリ内ブラウザ等）では通知がサポートされていません。Chromeまたはインストールしたアプリで開いてください。'],
+    alReadyTitle: ['알림 테스트 · 마켓라이브', 'Notification test · MarketLive', '通知测试 · MarketLive', '通知テスト・マーケットライブ'],
+    alReadyBody: ['알림이 정상적으로 도착했어요!', 'Your notification arrived successfully!', '通知已正常送达！', '通知が正常に届きました！'],
 
     /* 알림 문구 */
     scSell: ['매도사이드카 발생!!!', 'Sell sidecar triggered!!!', '触发卖出熔断！！！', '売りサーキット発生！！！'],
@@ -2866,10 +2873,11 @@
 
     function paintPerm() {
       const p = permission();
-      pstat.textContent = p === 'granted' ? T('alGranted') : p === 'denied' ? T('alDenied') : T('alDefault');
-      pstat.className = 'w480-al-pstat ' + (p === 'granted' ? 'ok' : p === 'denied' ? 'no' : '');
+      pstat.textContent = p === 'granted' ? T('alGranted') : p === 'denied' ? T('alDenied') : p === 'unsupported' ? T('alUnsup') : T('alDefault');
+      pstat.className = 'w480-al-pstat ' + (p === 'granted' ? 'ok' : (p === 'denied' || p === 'unsupported') ? 'no' : '');
       const btn = root.querySelector('[data-perm]');
-      btn.hidden = p !== 'default';   /* 차단 상태에선 버튼을 눌러도 물어보지 않는다 — 브라우저 설정 안내만 */
+      /* v4.8.23 · 허용된 뒤에만 버튼을 숨긴다 — 차단·미지원 상태에서도 누르면 해결 안내 토스트를 받을 수 있게 */
+      btn.hidden = p === 'granted';
     }
     paintPerm();
 
@@ -2891,8 +2899,18 @@
     paintTargets();
 
     root.querySelector('[data-perm]').addEventListener('click', async () => {
-      await requestPermission();
+      const r = await requestPermission();
       paintPerm();
+      /* v4.8.23 · 결과가 조용히 끝나 ‘무반응’으로 느껴지지 않게 — granted 는 토스트+테스트 알림,
+         denied/unsupported 는 해결 방법을 토스트로 안내한다 */
+      if (r === 'granted') {
+        toast(T('alOkToast'));
+        try { await notify(T('alReadyTitle'), T('alReadyBody'), { tag: 'ml480-test' }); } catch (_) {}
+      } else if (r === 'denied') {
+        toast(T('alDeniedToast'), { ms: 6000 });
+      } else {
+        toast(T('alUnsupToast'), { ms: 6000 });
+      }
     });
     root.querySelectorAll('.w480-sw').forEach((sw) => sw.addEventListener('click', () => {
       const k = sw.getAttribute('data-k');
