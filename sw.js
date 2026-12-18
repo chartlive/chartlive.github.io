@@ -34,8 +34,11 @@
  * v4.8.18: 📊 시황 리포트 '투자자별 수급' 표에 코스피200 선물(FUT) 행 추가 —
  *          워커 리포트 팩트·AI 프롬프트·결정형 문단 + 4열 표 파서(선물)·공유 카드 3행까지,
  *          전 ?v= 쿼리 4.8.18 · 캐시 ml-v4.8.18.
+ * v4.8.19: ✨ 상단 헤더 로고(.brand)를 구 파란 SVG → 확정 다크&골드 심볼마크(ml_mark_7) 벡터로 교체 —
+ *          앱 아이콘·manifest·파비콘·apple-touch 링크에 ?v=4.8.19 캐시 버스터, manifest name 최신화,
+ *          OG 배너 og-banner.png를 좌우 안전 여백 확대본(ml_og_vip13_4)으로 교체 — 전 ?v= 쿼리 4.8.19 · 캐시 ml-v4.8.19.
  */
-const VERSION = 'ml-v4.8.18';
+const VERSION = 'ml-v4.8.19';
 const SHELL = [
   './',
   './index.html',
