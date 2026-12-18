@@ -4831,6 +4831,311 @@ async function visitSummary(env) {
   };
 }
 
+/* ═══════════════════════════════════════════════════════════════
+   v4.9.2 · 💥 BTC·ETH 4대 거래소 종합 청산맵 — GET /crypto/liq
+   ─ 소스1: liquidation.lol 공개 API (Binance·OKX·Bybit·Bitget 공개 스트림 종합)
+     · /api/stats           1h/4h/24h 4대 거래소 롱·숏 청산 총액·건수
+     · /api/liq/latest      최근 강제청산 내역 (거래소별 최신 100건)
+     · /api/history/treemap?window=1h|24h  코인별 롱·숏 금액
+     · /api/history/table   코인별 1h/6h/24h 금액
+     · /api/history?bucket=5m  최근 24h 5분 버킷 (롱·숏 금액 합산)
+   ─ 소스2: OKX 5분 롱숏비율(long-short-account-ratio) · Bitget 미결제약정(open-interest)
+   ─ 현재가: OKX SWAP ticker → Bitget ticker → 최근 청산 체결가 폴백
+   ─ 가격대별 버킷: 실제 최근 강제청산을 현재가 기준 ±10% · 0.5% 구간으로 집계
+   ─ 레버리지 추정: 현재가 + OKX 롱숏비율 + Bitget OI 로 10x/25x/50x/100x 롱·숏 추정
+   ─ 캐시: 전부 Edge Cache + 전역 메모리 (5~10초, KV 쓰기 0) · 실패 시 직전 성공본
+   ═══════════════════════════════════════════════════════════════ */
+const LIQ_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
+const LIQ_SYMS = ['BTC', 'ETH'];
+const LIQ_BUCKET = { rangePct: 10, stepPct: 0.5 };
+/* 유지보수(MM) 0.5% 가정 · 레버리지별 OI 분포 가중치(가정) — 추정 구간은 참고값 */
+const LIQ_EST = { mm: 0.005, weights: { 10: 0.15, 25: 0.25, 50: 0.30, 100: 0.30 } };
+
+async function liqFetch(url, ms) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), ms || 8000);
+  try {
+    const r = await fetch(url, { signal: ctl.signal, headers: { 'user-agent': LIQ_UA, accept: 'application/json' } });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return await r.json();
+  } finally { clearTimeout(timer); }
+}
+/* Edge Cache + 전역 메모리 캐시 — d.ts 기준 TTL, 실패하면 직전 성공본(stale) */
+async function liqCache(key, ttlMs, keepSec, fn) {
+  const hit = await edgeGetJson(key, ttlMs);
+  if (hit != null) return hit;
+  try {
+    const d = await fn();
+    if (d != null) {
+      const out = Object.assign({ ts: Date.now() }, d);
+      await edgePutJson(key, out, keepSec || 60);
+      return out;
+    }
+  } catch (_) {
+    const stale = await edgeGetJsonAny(key);
+    if (stale != null) return Object.assign({}, stale, { stale: true });
+  }
+  return null;
+}
+
+function liqStats() {
+  return liqCache('liq:stats:v1', 6000, 30, async () => {
+    const j = await liqFetch('https://liquidation.lol/api/stats');
+    if (!j || !j.ok || !j.data) throw new Error('stats empty');
+    const d = j.data;
+    const norm = (w) => (w ? { totalUsd: num(w.totalUsd), count: num(w.count), longs: num(w.longs), shorts: num(w.shorts), biggest: num(w.biggest) } : null);
+    return { ok: true, lastUpdate: num(d.lastUpdate), src: String(d.source || ''), w1h: norm(d['1h']), w4h: norm(d['4h']), w24h: norm(d['24h']) };
+  });
+}
+
+function liqLatest() {
+  return liqCache('liq:latest:v1', 5000, 30, async () => {
+    const j = await liqFetch('https://liquidation.lol/api/liq/latest');
+    if (!j || !j.ok || !Array.isArray(j.data)) throw new Error('latest empty');
+    const rows = [];
+    for (const x of j.data) {
+      const sym = String(x.symbol || '');
+      let a = '';
+      if (/^BTC/.test(sym) && !/^BTCDOM/i.test(sym)) a = 'BTC';
+      else if (/^ETH/.test(sym) && !/^ETHDOM/i.test(sym)) a = 'ETH';
+      if (!a) continue;
+      const price = num(x.price), usd = num(x.usd);
+      if (!(price > 0) || !(usd > 0)) continue;
+      rows.push({
+        id: String(x.id || ''), ex: String(x.exchange || ''), a, sym,
+        side: String(x.side || '').toUpperCase() === 'SHORT' ? 'SHORT' : 'LONG',
+        usd, price, qty: num(x.quantity), t: num(x.time),
+      });
+    }
+    rows.sort((a, b) => b.t - a.t);
+    return { ok: true, rows: rows.slice(0, 300) };
+  });
+}
+
+function liqTreemap(win) {
+  return liqCache('liq:treemap:' + win + ':v1', 60000, 120, async () => {
+    const j = await liqFetch('https://liquidation.lol/api/history/treemap?window=' + win);
+    if (!j || !j.ok || !Array.isArray(j.coins)) throw new Error('treemap empty');
+    const coins = {};
+    for (const c of j.coins) {
+      const s = String(c.sym || '').toUpperCase();
+      if (s === 'BTC' || s === 'ETH') coins[s] = { usd: num(c.usd), longUsd: num(c.long_usd), shortUsd: num(c.short_usd), cnt: num(c.cnt) };
+    }
+    return { ok: true, coins };
+  });
+}
+
+function liqTable() {
+  return liqCache('liq:table:v1', 120000, 300, async () => {
+    const j = await liqFetch('https://liquidation.lol/api/history/table?top=12');
+    if (!j || !j.ok || !Array.isArray(j.coins)) throw new Error('table empty');
+    const coins = {};
+    for (const c of j.coins) {
+      const s = String(c.sym || '').toUpperCase();
+      if (s === 'BTC' || s === 'ETH') coins[s] = { usd1h: num(c.usd_1h), usd6h: num(c.usd_6h), usd24h: num(c.usd_24h), usd30d: num(c.usd_30d) };
+    }
+    return { ok: true, coins };
+  });
+}
+
+function liqHist5m() {
+  return liqCache('liq:hist5m:v1', 30000, 120, async () => {
+    const from = Date.now() - 24 * 3600 * 1000;
+    const j = await liqFetch('https://liquidation.lol/api/history?bucket=5m&from=' + from);
+    if (!j || !j.ok || !Array.isArray(j.data) || !j.data.length) throw new Error('hist empty');
+    const rows = j.data.map((r) => ({ t: num(r.t), l: num(r.long_usd), s: num(r.short_usd), c: num(r.cnt) })).filter((r) => r.t > 0).sort((a, b) => a.t - b.t);
+    const lastT = rows[rows.length - 1].t;
+    const sum = (ms) => {
+      let l = 0, s = 0, c = 0;
+      for (const r of rows) if (r.t > lastT - ms) { l += r.l; s += r.s; c += r.c; }
+      return { longUsd: l, shortUsd: s, totalUsd: l + s, count: c };
+    };
+    return { ok: true, lastT, w1h: sum(3600e3), w4h: sum(4 * 3600e3), w24h: sum(24 * 3600e3) };
+  });
+}
+
+function okxRatio(sym) {
+  return liqCache('liq:okxratio:' + sym + ':v1', 30000, 120, async () => {
+    const j = await liqFetch('https://www.okx.com/api/v5/rubik/stat/contracts/long-short-account-ratio?ccy=' + sym + '&period=5m');
+    if (!j || String(j.code) !== '0' || !Array.isArray(j.data) || !j.data.length) throw new Error('okx ratio empty');
+    const a = j.data[0] || [], b = j.data[1] || [];
+    return { ok: true, v: num(a[1]), ts: num(a[0]), prev: num(b[1]), src: 'OKX', window: '5m' };
+  });
+}
+
+/* 미결제약정(OI) — 1순위 Bitget USDT 무기한 · 2순위 OKX SWAP(oiCcy=기초자산, oiUsd=달러) */
+function cryptoOI(sym) {
+  return liqCache('liq:oi:' + sym + ':v1', 8000, 60, async () => {
+    try {
+      const j = await liqFetch('https://api.bitget.com/api/v2/mix/market/open-interest?symbol=' + sym + 'USDT&productType=usdt-futures');
+      const row = j && j.data && j.data.openInterestList && j.data.openInterestList[0];
+      if (String(j && j.code) === '00000' && row && num(row.size) > 0) {
+        return { ok: true, contracts: num(row.size), usdDirect: 0, ts: num(j.data.ts) || Date.now(), src: 'Bitget' };
+      }
+    } catch (_) {}
+    try {
+      const j = await liqFetch('https://www.okx.com/api/v5/public/open-interest?instType=SWAP&instId=' + sym + '-USDT-SWAP');
+      const d = j && j.data && j.data[0];
+      if (String(j && j.code) === '0' && d && num(d.oiCcy) > 0) {
+        return { ok: true, contracts: num(d.oiCcy), usdDirect: num(d.oiUsd) || 0, ts: num(d.ts) || Date.now(), src: 'OKX' };
+      }
+    } catch (_) {}
+    throw new Error('oi empty');
+  });
+}
+
+function cryptoPrice(sym) {
+  return liqCache('liq:price:' + sym + ':v1', 5000, 30, async () => {
+    /* 1순위 OKX SWAP 종가 */
+    try {
+      const j = await liqFetch('https://www.okx.com/api/v5/market/ticker?instId=' + sym + '-USDT-SWAP');
+      const d = j && j.data && j.data[0];
+      if (String(j && j.code) === '0' && d && num(d.last) > 0) {
+        const last = num(d.last), open = num(d.open24h);
+        return { ok: true, price: last, open24h: open, chg24h: open > 0 ? (last / open - 1) * 100 : null,
+          high24h: num(d.high24h), low24h: num(d.low24h), ts: num(d.ts) || Date.now(), src: 'OKX' };
+      }
+    } catch (_) {}
+    /* 2순위 Bitget USDT 무기한 ticker */
+    try {
+      const j = await liqFetch('https://api.bitget.com/api/v2/mix/market/ticker?symbol=' + sym + 'USDT&productType=usdt-futures');
+      const d = j && j.data && j.data[0];
+      if (String(j && j.code) === '00000' && d && num(d.lastPr) > 0) {
+        const last = num(d.lastPr), open = num(d.open24h);
+        return { ok: true, price: last, open24h: open, chg24h: open > 0 ? (last / open - 1) * 100 : num(d.change24h) * 100,
+          high24h: num(d.high24h), low24h: num(d.low24h), ts: num(d.ts) || Date.now(), src: 'Bitget' };
+      }
+    } catch (_) {}
+    throw new Error('price empty');
+  });
+}
+
+/* 실제 최근 강제청산 → 현재가 기준 ±10% · 0.5% 가격 구간(버킷) 집계 */
+function liqBuildBuckets(rows, price) {
+  const rangePct = LIQ_BUCKET.rangePct, stepPct = LIQ_BUCKET.stepPct;
+  const n = Math.round((rangePct * 2) / stepPct);
+  const bins = [];
+  for (let i = 0; i < n; i++) {
+    const lo = -rangePct + i * stepPct, hi = lo + stepPct;
+    const pLo = price * (1 + lo / 100), pHi = price * (1 + hi / 100);
+    bins.push({
+      i, loPct: +lo.toFixed(2), hiPct: +hi.toFixed(2), pct: +(lo + stepPct / 2).toFixed(2),
+      from: +pLo.toFixed(2), to: +pHi.toFixed(2), mid: +((pLo + pHi) / 2).toFixed(2),
+      longUsd: 0, shortUsd: 0, longCnt: 0, shortCnt: 0, usd: 0, count: 0, side: '',
+    });
+  }
+  let used = 0, usedUsd = 0, minT = 0, maxT = 0;
+  for (const r of rows) {
+    const rel = ((r.price - price) / price) * 100;
+    if (rel < -rangePct || rel >= rangePct) continue;
+    const idx = Math.min(n - 1, Math.max(0, Math.floor((rel + rangePct) / stepPct)));
+    const b = bins[idx];
+    if (r.side === 'SHORT') { b.shortUsd += r.usd; b.shortCnt += 1; } else { b.longUsd += r.usd; b.longCnt += 1; }
+    used += 1; usedUsd += r.usd;
+    if (!minT || r.t < minT) minT = r.t;
+    if (r.t > maxT) maxT = r.t;
+  }
+  for (const b of bins) {
+    b.usd = +(b.longUsd + b.shortUsd).toFixed(2);
+    b.count = b.longCnt + b.shortCnt;
+    b.side = b.usd > 0 ? (b.shortUsd >= b.longUsd ? 'SHORT' : 'LONG') : '';
+    b.longUsd = +b.longUsd.toFixed(2); b.shortUsd = +b.shortUsd.toFixed(2);
+  }
+  const top = bins.filter((b) => b.usd > 0).sort((a, b) => b.usd - a.usd).slice(0, 5)
+    .map((b) => ({ i: b.i, loPct: b.loPct, hiPct: b.hiPct, from: b.from, to: b.to, side: b.side, usd: b.usd, count: b.count, longUsd: b.longUsd, shortUsd: b.shortUsd }));
+  return { rangePct, stepPct, rows: bins, top, recent: { count: used, usd: +usedUsd.toFixed(2), fromTs: minT, toTs: maxT } };
+}
+
+/* 현재가 + 롱숏비율 + 미결제약정 → 레버리지별 추정 청산 구간 (참고값) */
+function liqEstimate(price, oi, ratio) {
+  const r = ratio && ratio.v > 0 ? ratio.v : null;
+  const longShare = r != null ? r / (1 + r) : 0.5;
+  const shortShare = 1 - longShare;
+  const oiUsd = oi && oi.contracts > 0 ? oi.contracts * price : 0;
+  const mm = LIQ_EST.mm;
+  const rows = [100, 50, 25, 10].map((lev) => {
+    const dist = (1 / lev) - mm;
+    const w = LIQ_EST.weights[lev] || 0;
+    return {
+      lev, weight: w,
+      longPct: +(-dist * 100).toFixed(2), longPx: +(price * (1 - dist)).toFixed(2),
+      shortPct: +(dist * 100).toFixed(2), shortPx: +(price * (1 + dist)).toFixed(2),
+      longUsd: Math.round(oiUsd * longShare * w), shortUsd: Math.round(oiUsd * shortShare * w),
+    };
+  });
+  return { ok: oiUsd > 0, mm, weights: LIQ_EST.weights, ratio: r, longShare: +longShare.toFixed(4), shortShare: +shortShare.toFixed(4), oiUsd: Math.round(oiUsd), rows };
+}
+
+async function cryptoLiq() {
+  const [stats, latest, hist, table, tm1h, tm24h, pxB, pxE, ratB, ratE, oiB, oiE] = await Promise.all([
+    liqStats(), liqLatest(), liqHist5m(), liqTable(),
+    liqTreemap('1h'), liqTreemap('24h'),
+    cryptoPrice('BTC'), cryptoPrice('ETH'),
+    okxRatio('BTC'), okxRatio('ETH'),
+    cryptoOI('BTC'), cryptoOI('ETH'),
+  ]);
+  if (!stats && !latest) return { ok: false, error: 'liquidation sources unavailable', ts: Date.now() };
+  const now = Date.now();
+  const mkt = (st, hs) => {
+    const x = st || {};
+    return {
+      totalUsd: num(x.totalUsd) || (hs ? hs.totalUsd : 0),
+      count: num(x.count) || (hs ? hs.count : 0),
+      longs: num(x.longs) || null, shorts: num(x.shorts) || null,
+      biggest: num(x.biggest) || 0,
+      longUsd: hs ? +hs.longUsd.toFixed(2) : null,
+      shortUsd: hs ? +hs.shortUsd.toFixed(2) : null,
+    };
+  };
+  const market = {
+    lastUpdate: stats ? stats.lastUpdate : 0,
+    w1h: mkt(stats && stats.w1h, hist && hist.w1h),
+    w4h: mkt(stats && stats.w4h, hist && hist.w4h),
+    w24h: mkt(stats && stats.w24h, hist && hist.w24h),
+  };
+  const allRows = (latest && latest.rows) || [];
+  const prices = { BTC: pxB, ETH: pxE };
+  const ratios = { BTC: ratB, ETH: ratE };
+  const ois = { BTC: oiB, ETH: oiE };
+  const assets = {};
+  for (const sym of LIQ_SYMS) {
+    const px = prices[sym];
+    const own = allRows.filter((r) => r.a === sym);
+    let price = px && px.price > 0 ? px.price : 0;
+    let priceSrc = px ? px.src : '';
+    if (!(price > 0) && own.length) { price = own[0].price; priceSrc = '최근 청산 체결가'; }
+    const buckets = price > 0 ? liqBuildBuckets(own, price) : { rangePct: LIQ_BUCKET.rangePct, stepPct: LIQ_BUCKET.stepPct, rows: [], top: [], recent: { count: 0, usd: 0 } };
+    const oi = ois[sym], ratio = ratios[sym];
+    const est = price > 0 ? liqEstimate(price, oi, ratio) : { ok: false, rows: [] };
+    const t1 = tm1h && tm1h.coins && tm1h.coins[sym];
+    const t24 = tm24h && tm24h.coins && tm24h.coins[sym];
+    const tb = table && table.coins && table.coins[sym];
+    assets[sym] = {
+      sym, price: +Number(price).toFixed(2), priceSrc, priceStale: !!(px && px.stale),
+      chg24h: px && px.chg24h != null ? +Number(px.chg24h).toFixed(2) : null,
+      high24h: px ? px.high24h : null, low24h: px ? px.low24h : null,
+      ratio: ratio ? { v: ratio.v, prev: ratio.prev, ts: ratio.ts, window: ratio.window, src: ratio.src } : null,
+      oi: oi ? { contracts: oi.contracts, usd: Math.round(oi.usdDirect > 0 ? oi.usdDirect : oi.contracts * price), ts: oi.ts, src: oi.src } : null,
+      win: {
+        '1h': t1 ? { usd: t1.usd, longUsd: t1.longUsd, shortUsd: t1.shortUsd, cnt: t1.cnt }
+          : (tb ? { usd: tb.usd1h, longUsd: null, shortUsd: null, cnt: null } : null),
+        '6h': tb ? { usd: tb.usd6h } : null,
+        '24h': t24 ? { usd: t24.usd, longUsd: t24.longUsd, shortUsd: t24.shortUsd, cnt: t24.cnt }
+          : (tb ? { usd: tb.usd24h, longUsd: null, shortUsd: null, cnt: null } : null),
+      },
+      buckets, est,
+      feed: own.slice(0, 60),
+    };
+  }
+  return {
+    ok: true, ts: now, v: '4.9.2',
+    source: 'Binance·Bybit·OKX·Bitget 4대 거래소 공개 스트림 종합 (liquidation.lol)',
+    market, assets,
+    feed: allRows.slice(0, 80),
+    stale: { stats: !!(stats && stats.stale), latest: !!(latest && latest.stale), hist: !!(hist && hist.stale) },
+  };
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -4852,9 +5157,9 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders() });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.9.1', site: '4.9.1', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.9.2', site: '4.9.2', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           kv: !!env.KIS_KV, ai: !!env.AI, aiModel: AI_OK_MODEL || '', gemini: geminiKeys(env).length, plazaAdmin: !!env.PLAZA_ADMIN_PIN,
-          feats: ['hangang', 'trend/futures', 'ranking/kr', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'plaza/admin', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'prayer/seeds', 'translate', 'ai/chat', 'share', 'report/daily', 'report/cron', 'short', 'report/v484', 'report/8slot', 'report/live', 'report/list', 'fut_intraday', 'fut_night', 'cftc', 'visit'],
+          feats: ['hangang', 'trend/futures', 'ranking/kr', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'plaza/admin', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'prayer/seeds', 'translate', 'ai/chat', 'share', 'report/daily', 'report/cron', 'short', 'report/v484', 'report/8slot', 'report/live', 'report/list', 'fut_intraday', 'fut_night', 'cftc', 'visit', 'crypto/liq'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
           keyHint: String(env.KIS_APP_KEY || '').slice(-2), night: nightNow(), t: new Date().toISOString() });
       }
@@ -5082,6 +5387,12 @@ export default {
       if (p === '/coin/tickers') {
         const d = await coinTickers((url.searchParams.get('ex') || 'upbit').toLowerCase());
         return jbody(d, 200, { 'cache-control': 'public, max-age=' + (d.ok ? 5 : 2) });
+      }
+
+      /* ── v4.9.2 · 💥 BTC·ETH 4대 거래소 종합 청산맵 : /crypto/liq (KV 쓰기 0 · Edge Cache 5~10초) ── */
+      if (p === '/crypto/liq') {
+        const d = await cryptoLiq();
+        return jbody(d, 200, { 'cache-control': 'public, max-age=' + (d && d.ok ? 5 : 2) });
       }
 
       /* ── v1.5.0 · 한투 KIS 투자자 매매동향 (1순위) + 네이버 폴백 · 20초 캐시 ──

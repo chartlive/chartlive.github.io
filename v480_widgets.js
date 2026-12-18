@@ -45,7 +45,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '4.9.1';
+  const VERSION = '4.9.2';
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
   /* ── 전역 ctx ─────────────────────────────────────────── */
@@ -444,6 +444,43 @@
     gmReturn: ['수익률', 'Return', '收益率', 'リターン'],
     toolsTitle: ['부가 도구', 'Extra tools', '附加工具', '便利ツール'],
     toolsSub: ['물타기 계산기 · 60초 단타 챌린지', 'Averaging calculator · 60 s scalp game', '补仓计算器 · 60秒短线游戏', 'ナンピン計算・60秒スキャルプ'],
+    /* 💥 v4.9.2 · BTC·ETH 4대 거래소 종합 청산맵 */
+    liqTitle: ['BTC·ETH 4대 거래소 종합 청산맵', 'BTC·ETH 4-exchange liq map', 'BTC·ETH 四大交易所清算地图', 'BTC・ETH 4大取引所 清算マップ'],
+    liqSub: ['4대 거래소 공개 스트림 종합', '4-exchange public streams', '四大交易所公开数据', '4大取引所 公開ストリーム'],
+    liqAsOf: ['갱신', 'Updated', '更新', '更新'],
+    liqFold: ['접기', 'Fold', '收起', '折りたたむ'],
+    liqUnfold: ['펼치기', 'Open', '展开', '開く'],
+    liqWin1h: ['1시간', '1h', '1小时', '1時間'],
+    liqWin4h: ['4시간', '4h', '4小时', '4時間'],
+    liqWin24h: ['24시간', '24h', '24小时', '24時間'],
+    liqCntUnit: ['{n}건', '{n} fills', '{n}笔', '{n}件'],
+    liqLong: ['롱', 'Long', '多', 'ロング'],
+    liqShort: ['숏', 'Short', '空', 'ショート'],
+    liqGaugeAll: ['4대 거래소 전체(모든 코인) 기준 · 롱/숏 비율은 청산 금액 기준', 'All coins on the 4 exchanges · long/short share by USD liquidated', '四大交易所全部币种 · 多空比例为清算金额占比', '4大取引所の全コイン・ロング/ショート比率は清算額ベース'],
+    liqMapT: ['가격대별 청산 집중 구간', 'Liquidation clusters by price', '价格区间清算集中区', '価格帯別 清算集中ゾーン'],
+    liqMapS: ['현재가 기준 ±10% · 0.5% 구간 · 실제 최근 청산', '±10% from last · 0.5% buckets · recent actual liquidations', '现价±10% · 0.5%区间 · 近期实际清算', '現在値±10%・0.5%刻み・直近の実清算'],
+    liqLegendShort: ['숏 청산 (위)', 'Short liq (above)', '空头清算（上）', 'ショート清算（上）'],
+    liqLegendLong: ['롱 청산 (아래)', 'Long liq (below)', '多头清算（下）', 'ロング清算（下）'],
+    liqLegendEst: ['레버리지 추정', 'Leverage estimate', '杠杆估算', 'レバレッジ推定'],
+    liqCur: ['현재가', 'Last', '现价', '現在値'],
+    liqTapHint: ['막대를 누르면 구간 상세가 표시돼요', 'Tap a bar for bucket details', '点击柱条查看区间明细', 'バーをタップで詳細表示'],
+    liqNone: ['최근 청산 없음', 'no recent liquidations', '近期无清算', '直近の清算なし'],
+    liqEstT: ['레버리지 추정 청산 구간', 'Estimated liquidation zones by leverage', '杠杆估算清算区', 'レバレッジ別 推定清算ゾーン'],
+    liqEstS: ['OI · OKX 롱숏비율 기반 추정 (참고값)', 'Estimated from OI · OKX long/short ratio (reference)', '基于 OI · OKX 多空比估算（参考）', 'OI・OKX ロングショート比から推定（参考値）'],
+    liqLev: ['레버리지', 'Leverage', '杠杆', 'レバレッジ'],
+    liqEstLong: ['롱 청산 추정', 'Est. long liq', '多头估算', 'ロング推定'],
+    liqEstShort: ['숏 청산 추정', 'Est. short liq', '空头估算', 'ショート推定'],
+    liqEstNa: ['추정 데이터 없음', 'No estimate', '无估算数据', '推定データなし'],
+    liqFeedT: ['실시간 4대 거래소 강제청산', 'Live forced liquidations', '实时四大交易所强制清算', 'リアルタイム強制清算'],
+    liqFeedS: ['{n}건 · {m}', '{n} fills · {m}', '{n}笔 · {m}', '{n}件・{m}'],
+    liqMin: ['분', 'min', '分钟', '分'],
+    liqFeedEmpty: ['최근 청산 내역이 없어요', 'No recent liquidations', '暂无近期清算', '直近の清算はありません'],
+    liqRatio: ['OKX 롱숏비율', 'OKX L/S ratio', 'OKX 多空比', 'OKX L/S比'],
+    liqOi: ['미결제약정 OI', 'Open interest', '未平仓合约 OI', '建玉 OI'],
+    liqWin1: ['1h 청산', '1h liq', '1h清算', '1h清算'],
+    liqWin24: ['24h 청산', '24h liq', '24h清算', '24h清算'],
+    liqFail: ['청산 데이터를 못 불러왔어요', 'Could not load liquidation data', '无法加载清算数据', '清算データを取得できません'],
+    liqSrc: ['출처: Binance·Bybit·OKX·Bitget 4대 거래소 공개 스트림 종합 (liquidation.lol) · OKX 5분 롱숏비율 · Bitget/OKX 미결제약정 · 레버리지 추정 구간은 OI·롱숏비율·유지보수 0.5% 가정으로 계산한 참고값입니다.', 'Source: Binance·Bybit·OKX·Bitget public streams (liquidation.lol) · OKX 5m long/short ratio · Bitget/OKX open interest. Leverage zones are estimates from OI, ratio and a 0.5% maintenance-margin assumption.', '来源：Binance·Bybit·OKX·Bitget 公开数据 (liquidation.lol) · OKX 5分钟多空比 · Bitget/OKX 未平仓合约。杠杆区为基于 OI、多空比与0.5%维持保证金的估算参考。', '出典: Binance・Bybit・OKX・Bitget 公開ストリーム (liquidation.lol)・OKX 5分ロングショート比・Bitget/OKX 建玉。レバレッジ推定はOI・比率・維持証拠金0.5%前提の参考値です。'],
     dDay: ['일', 'Sun', '日', '日'], dMon: ['월', 'Mon', '一', '月'], dTue: ['화', 'Tue', '二', '火'],
     dWed: ['수', 'Wed', '三', '水'], dThu: ['목', 'Thu', '四', '木'], dFri: ['금', 'Fri', '五', '金'], dSat: ['토', 'Sat', '六', '土'],
   };
@@ -5732,6 +5769,503 @@
   }
 
   /* ══════════════════════════════════════════════════════════════════
+     v4.9.2 · 💥 BTC·ETH 4대 거래소 종합 청산맵 (시장 > 암호화폐 탭)
+     ─ 워커 GET /crypto/liq : Binance·Bybit·OKX·Bitget 공개 스트림 종합
+       + OKX 5분 롱숏비율 + Bitget 미결제약정 + 현재가
+     ─ app.js / index.html / styles.css 를 건드리지 않는다.
+       #view-market 안(#list 바로 위)에 호스트를 꽂고, #tabs 의 .tab.on 이
+       coin 일 때만 보여준다(MutationObserver). 코인 탭을 벗어나면 숨김.
+     ══════════════════════════════════════════════════════════════════ */
+  let LIQ = null;
+  const LIQ_FONT = "'Pretendard', -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif";
+  const LIQ_COL = { short: '#22c55e', long: '#ef4444', amber: '#f59e0b' };
+  const LIQ_WIN_KEYS = [['w1h', 'liqWin1h'], ['w4h', 'liqWin4h'], ['w24h', 'liqWin24h']];
+
+  function usdShort(v) {
+    if (!isNum(v)) return '–';
+    const a = Math.abs(v);
+    if (a >= 1e9) return '$' + (v / 1e9).toFixed(2) + 'B';
+    if (a >= 1e6) return '$' + (v / 1e6).toFixed(1) + 'M';
+    if (a >= 1e3) return '$' + fmt(v / 1e3, 1) + 'K';
+    return '$' + fmt(v, a < 100 ? 1 : 0);
+  }
+  function pxTxt(v) {
+    if (!isNum(v) || !(v > 0)) return '–';
+    const d = v >= 10000 ? 0 : v >= 100 ? 1 : 2;
+    return '$' + fmt(v, d);
+  }
+  function kstHMS(t) {
+    const d = kst(t);
+    return String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0') + ':' + String(d.getUTCSeconds()).padStart(2, '0');
+  }
+  function isCoinTabActive() {
+    const view = document.getElementById('view-market');
+    if (!view || view.hidden) return false;
+    const on = document.querySelector('#tabs .tab.on');
+    if (on) return on.getAttribute('data-tab') === 'coin';
+    const sec = document.querySelector('#list .sec span');
+    return !!(sec && /암호화폐|crypto/i.test(sec.textContent || ''));
+  }
+  async function fetchLiq(force) {
+    if (force) mem.delete('liq');
+    return cached('liq', 7000, async () => {
+      const j = await jget(wurl('/crypto/liq'), 9000);
+      if (!j || !j.ok) throw new Error((j && j.error) || 'liq fail');
+      return j;
+    });
+  }
+  function liqRoundRect(g, x, y, w, h, r) {
+    const rr = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2);
+    g.beginPath();
+    g.moveTo(x + rr, y);
+    g.arcTo(x + w, y, x + w, y + h, rr);
+    g.arcTo(x + w, y + h, x, y + h, rr);
+    g.arcTo(x, y + h, x, y, rr);
+    g.arcTo(x, y, x + w, y, rr);
+    g.closePath();
+  }
+
+  function mountLiqMap(container, ctx) {
+    if (ctx) setCtx(ctx);
+    if (LIQ) return LIQ;
+    const view = document.getElementById('view-market');
+    const list = document.getElementById('list');
+    if (!view || !list) return null;
+    syncLang();
+
+    const host = document.createElement('div');
+    host.className = 'w480-liq-host';
+    host.id = 'w480LiqHost';
+    const root = h('section', 'w480 w480-liq');
+    root.innerHTML = `
+      <div class="w480-card w480-liq-card">
+        <div class="w480-hd">
+          <span class="w480-ic">💥</span>
+          <div class="w480-hd-t">
+            <b>${esc(T('liqTitle'))}</b>
+            <small>${esc(T('liqSub'))} · <span class="w480-liq-asof">—</span></small>
+          </div>
+          <span class="w480-live"><i></i>LIVE</span>
+          <button type="button" class="w480-mini" data-liq-refresh aria-label="${esc(T('refresh'))}">↻</button>
+        </div>
+        <div class="w480-liq-tools">
+          <div class="w480-seg w480-liq-seg" role="tablist">
+            <button type="button" role="tab" data-sym="BTC" class="on">🟠 BTC</button>
+            <button type="button" role="tab" data-sym="ETH">🔷 ETH</button>
+          </div>
+          <button type="button" class="w480-liq-fold" data-liq-fold>${esc(T('liqFold'))} ▴</button>
+        </div>
+        <div class="w480-liq-body">
+          <div class="w480-liq-col w480-liq-left">
+            <div class="w480-liq-top">
+              <div class="w480-liq-pxline">
+                <b class="w480-liq-price">—</b>
+                <span class="w480-liq-chg flat">—</span>
+                <em class="w480-liq-pxsrc"></em>
+              </div>
+              <div class="w480-liq-meta">
+                <span class="w480-liq-m1">—</span>
+                <span class="w480-liq-m2">—</span>
+              </div>
+            </div>
+            <div class="w480-liq-awin"></div>
+            <div class="w480-liq-wins"></div>
+            <p class="w480-liq-cap">${esc(T('liqGaugeAll'))}</p>
+            <div class="w480-liq-sub"><b>${esc(T('liqMapT'))}</b><span>${esc(T('liqMapS'))}</span></div>
+            <div class="w480-liq-mapwrap"><canvas class="w480-liq-cv" role="img" aria-label="${esc(T('liqTitle'))} ${esc(T('liqMapT'))}"></canvas></div>
+            <div class="w480-liq-legend">
+              <span class="short"><i></i>${esc(T('liqLegendShort'))}</span>
+              <span class="long"><i></i>${esc(T('liqLegendLong'))}</span>
+              <span class="est"><i></i>${esc(T('liqLegendEst'))}</span>
+            </div>
+            <p class="w480-liq-tip">${esc(T('liqTapHint'))}</p>
+          </div>
+          <div class="w480-liq-col w480-liq-right">
+            <div class="w480-liq-sub"><b>${esc(T('liqEstT'))}</b><span>${esc(T('liqEstS'))}</span></div>
+            <table class="w480-liq-est">
+              <thead><tr><th>${esc(T('liqLev'))}</th><th class="long">${esc(T('liqEstLong'))}</th><th class="short">${esc(T('liqEstShort'))}</th></tr></thead>
+              <tbody class="w480-liq-est-rows"></tbody>
+            </table>
+            <div class="w480-liq-sub"><b>${esc(T('liqFeedT'))}</b><span class="w480-liq-feedmeta"></span></div>
+            <div class="w480-liq-feed"></div>
+          </div>
+          <p class="w480-note w480-liq-src">${esc(T('liqSrc'))}</p>
+        </div>
+      </div>`;
+    host.appendChild(root);
+    list.parentNode.insertBefore(host, list);
+
+    const q = (sel) => root.querySelector(sel);
+    const asOfEl = q('.w480-liq-asof');
+    const priceEl = q('.w480-liq-price');
+    const chgEl = q('.w480-liq-chg');
+    const pxSrcEl = q('.w480-liq-pxsrc');
+    const meta1El = q('.w480-liq-m1');
+    const meta2El = q('.w480-liq-m2');
+    const awinEl = q('.w480-liq-awin');
+    const winsEl = q('.w480-liq-wins');
+    const estRowsEl = q('.w480-liq-est-rows');
+    const feedEl = q('.w480-liq-feed');
+    const feedMetaEl = q('.w480-liq-feedmeta');
+    const tipEl = q('.w480-liq-tip');
+    const foldBtn = q('[data-liq-fold]');
+    const segBtns = Array.prototype.slice.call(root.querySelectorAll('.w480-liq-seg [data-sym]'));
+    const cvEl = q('.w480-liq-cv');
+
+    let sym = store('liq.sym') === 'ETH' ? 'ETH' : 'BTC';
+    let fold = store('liq.fold') === true;
+    let data = null, fetchedAt = 0, loading = false, alive = true, selected = -1;
+
+    function applyFold() {
+      root.classList.toggle('fold', fold);
+      foldBtn.textContent = fold ? (T('liqUnfold') + ' ▾') : (T('liqFold') + ' ▴');
+      foldBtn.setAttribute('aria-expanded', fold ? 'false' : 'true');
+    }
+
+    function gaugeOf(w) {
+      if (w && isNum(w.longUsd) && isNum(w.shortUsd) && (w.longUsd + w.shortUsd) > 0) return w.longUsd / (w.longUsd + w.shortUsd) * 100;
+      if (w && isNum(w.longs) && isNum(w.shorts) && (w.longs + w.shorts) > 0) return w.longs / (w.longs + w.shorts) * 100;
+      return null;
+    }
+
+    function paintWins() {
+      const m = (data && data.market) || {};
+      winsEl.innerHTML = LIQ_WIN_KEYS.map(([k, tk]) => {
+        const w = m[k] || {};
+        const lp = gaugeOf(w);
+        const pct = lp == null ? 50 : lp;
+        const lpR = Math.round(pct), spR = 100 - lpR;
+        return `<div class="w480-liq-win">
+          <em>${esc(T(tk))}</em>
+          <b class="w480-liq-wusd">${usdShort(w.totalUsd)}</b>
+          <span class="w480-liq-wcnt">${esc(T('liqCntUnit', { n: fmt(num(w.count) || 0, 0) }))}</span>
+          <div class="w480-liq-gauge" role="img" aria-label="long ${lpR}% short ${spR}%"><i class="long" style="width:${pct.toFixed(1)}%"></i><i class="short" style="width:${(100 - pct).toFixed(1)}%"></i></div>
+          <small><span class="long">${esc(T('liqLong'))} ${lpR}%</span> · <span class="short">${esc(T('liqShort'))} ${spR}%</span></small>
+        </div>`;
+      }).join('');
+    }
+
+    function paintEst(a) {
+      const est = a && a.est;
+      if (!est || !est.ok || !Array.isArray(est.rows) || !est.rows.length) {
+        estRowsEl.innerHTML = `<tr><td colspan="3" class="w480-liq-estna">${esc(T('liqEstNa'))}</td></tr>`;
+        return;
+      }
+      estRowsEl.innerHTML = est.rows.map((r) => `<tr>
+        <th>${r.lev}x</th>
+        <td class="long"><b>${esc(pxTxt(r.longPx))}</b><small>${fmtSigned(r.longPct, 1)}% · ${usdShort(r.longUsd)}</small></td>
+        <td class="short"><b>${esc(pxTxt(r.shortPx))}</b><small>${fmtSigned(r.shortPct, 1)}% · ${usdShort(r.shortUsd)}</small></td>
+      </tr>`).join('');
+    }
+
+    function paintFeed(a) {
+      const rows = (a && a.feed ? a.feed : []).slice(0, 60);
+      if (!rows.length) {
+        feedEl.innerHTML = `<div class="w480-empty">${esc(T('liqFeedEmpty'))}</div>`;
+        feedMetaEl.textContent = '';
+        return;
+      }
+      const spanMs = Math.max(0, rows[0].t - rows[rows.length - 1].t);
+      const mins = Math.max(1, Math.round(spanMs / 60000));
+      feedMetaEl.textContent = T('liqFeedS', { n: rows.length, m: mins + T('liqMin') });
+      feedEl.innerHTML = rows.map((r) => {
+        const short = r.side === 'SHORT';
+        return `<div class="w480-liq-fr">
+          <span class="w480-liq-ex ex-${esc(String(r.ex || '').toLowerCase())}">${esc(r.ex || '')}</span>
+          <span class="w480-liq-side ${short ? 'short' : 'long'}">${esc(short ? T('liqShort') : T('liqLong'))}</span>
+          <b class="w480-liq-fpx">${esc(pxTxt(r.price))}</b>
+          <b class="w480-liq-fusd ${short ? 'short' : 'long'}">${usdShort(r.usd)}</b>
+          <em class="w480-liq-ftime">${kstHMS(r.t)}</em>
+        </div>`;
+      }).join('');
+    }
+
+    function paintAll() {
+      if (!data || !data.assets) return;
+      const a = data.assets[sym];
+      if (!a) return;
+      asOfEl.textContent = T('liqAsOf') + ' ' + kstHMS(data.ts || Date.now());
+      segBtns.forEach((b) => {
+        const on = b.getAttribute('data-sym') === sym;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      priceEl.textContent = pxTxt(a.price);
+      chgEl.textContent = isNum(a.chg24h) ? fmtPct(a.chg24h) : '—';
+      chgEl.className = 'w480-liq-chg ' + (isNum(a.chg24h) ? (a.chg24h > 0 ? 'up' : a.chg24h < 0 ? 'down' : 'flat') : 'flat');
+      pxSrcEl.textContent = a.priceSrc || '';
+      meta1El.innerHTML = `${esc(T('liqRatio'))} <b>${a.ratio ? fmt(a.ratio.v, 2) : '–'}</b>`;
+      meta2El.innerHTML = `${esc((a.oi && a.oi.src ? a.oi.src : 'Bitget') + ' OI')} <b>${a.oi ? usdShort(a.oi.usd) : '–'}</b>`;
+      const w1 = a.win && a.win['1h'], w24 = a.win && a.win['24h'];
+      let aw = '';
+      if (w1 && isNum(w1.usd)) aw += `<span>${esc(sym)} ${esc(T('liqWin1'))} <b>${usdShort(w1.usd)}</b></span>`;
+      if (w24 && isNum(w24.usd)) {
+        let mix = '';
+        if (isNum(w24.longUsd) && isNum(w24.shortUsd) && (w24.longUsd + w24.shortUsd) > 0) {
+          const lp = Math.round(w24.longUsd / (w24.longUsd + w24.shortUsd) * 100);
+          mix = ` <small>${esc(T('liqLong'))} ${lp}% · ${esc(T('liqShort'))} ${100 - lp}%</small>`;
+        }
+        aw += `<span>${esc(sym)} ${esc(T('liqWin24'))} <b>${usdShort(w24.usd)}</b>${mix}</span>`;
+      }
+      awinEl.innerHTML = aw;
+      paintWins();
+      paintEst(a);
+      paintFeed(a);
+      tipEl.textContent = T('liqTapHint');
+      selected = -1;
+      requestAnimationFrame(drawMap);
+    }
+
+    function drawMap() {
+      if (!cvEl) return;
+      const a = data && data.assets && data.assets[sym];
+      if (!a || !(a.price > 0) || !a.buckets || !Array.isArray(a.buckets.rows) || !a.buckets.rows.length) return;
+      const wrap = cvEl.parentNode;
+      const w = Math.max(240, Math.floor((wrap && wrap.clientWidth ? wrap.clientWidth : 340) - 16));
+      const h = Math.max(200, Math.floor(cvEl.clientHeight || 280));
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      if (cvEl.width !== Math.round(w * dpr) || cvEl.height !== Math.round(h * dpr)) {
+        cvEl.width = Math.round(w * dpr);
+        cvEl.height = Math.round(h * dpr);
+      }
+      const g = cvEl.getContext('2d');
+      if (!g) return;
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.clearRect(0, 0, w, h);
+
+      let cs = null;
+      try { cs = getComputedStyle(root); } catch (_) {}
+      const cssv = (n, d) => { let v = ''; try { v = cs ? cs.getPropertyValue(n) : ''; } catch (_) {} v = String(v || '').trim(); return v || d; };
+      const tx = cssv('--w480-tx', '#eef2f9');
+      const tx2 = cssv('--w480-tx2', '#98a3b6');
+      const tx3 = cssv('--w480-tx3', '#66717f');
+      const line = cssv('--w480-line', '#1c2431');
+      const SHORT = LIQ_COL.short, LONG = LIQ_COL.long, AMBER = LIQ_COL.amber;
+
+      const range = a.buckets.rangePct || 10;
+      const padL = 62, padR = 38, padT = 18, padB = 18;
+      const x0 = padL, x1 = w - padR, y0 = padT, y1 = h - padB;
+      const plotW = Math.max(60, x1 - x0), plotH = Math.max(80, y1 - y0);
+      const yOf = (p) => y0 + (range - p) / (range * 2) * plotH;
+
+      const gridP = [range, range / 2, 0, -range / 2, -range];
+      g.textBaseline = 'middle';
+      for (const p of gridP) {
+        const y = Math.round(yOf(p)) + 0.5;
+        g.beginPath();
+        if (p === 0) { g.setLineDash([4, 3]); g.strokeStyle = AMBER; g.globalAlpha = 0.85; }
+        else { g.setLineDash([]); g.strokeStyle = line; g.globalAlpha = 0.9; }
+        g.lineWidth = 1;
+        g.moveTo(x0, y); g.lineTo(x1, y); g.stroke();
+        g.setLineDash([]); g.globalAlpha = 1;
+        g.textAlign = 'right';
+        const ptxt = pxTxt(a.price * (1 + p / 100)).replace('$', '');
+        if (p === 0) {
+          g.fillStyle = AMBER; g.font = '800 9.5px ' + LIQ_FONT;
+          g.fillText(ptxt, x0 - 5, y - 1);
+          g.fillStyle = tx3; g.font = '700 7.5px ' + LIQ_FONT;
+          g.fillText(T('liqCur'), x0 - 5, y + 10);
+        } else {
+          g.fillStyle = tx2; g.font = '700 9px ' + LIQ_FONT;
+          g.fillText(ptxt, x0 - 5, y - 4);
+          g.fillStyle = tx3; g.font = '600 7.5px ' + LIQ_FONT;
+          g.fillText((p > 0 ? '+' : '') + fmt(p, 0) + '%', x0 - 5, y + 8);
+        }
+      }
+
+      const rows = a.buckets.rows;
+      let maxUsd = 0, topIdx = -1;
+      for (const b of rows) if (b.usd > maxUsd) { maxUsd = b.usd; topIdx = b.i; }
+      if (maxUsd > 0) {
+        const sx = plotW / maxUsd;
+        for (const b of rows) {
+          if (!(b.usd > 0)) continue;
+          const yT = yOf(b.hiPct), yB = yOf(b.loPct);
+          const bh = Math.max(2, yB - yT - 1.4);
+          const yy = yT + 0.7;
+          let bx = x0;
+          const totalW = Math.max(2, b.usd * sx);
+          if (b.shortUsd > 0) {
+            const wS = totalW * (b.shortUsd / b.usd);
+            g.fillStyle = SHORT; g.globalAlpha = b.i === selected ? 1 : 0.86;
+            liqRoundRect(g, bx, yy, wS, bh, 2); g.fill();
+            bx += wS;
+          }
+          if (b.longUsd > 0) {
+            const wL = totalW * (b.longUsd / b.usd);
+            g.fillStyle = LONG; g.globalAlpha = b.i === selected ? 1 : 0.86;
+            liqRoundRect(g, bx, yy, wL, bh, 2); g.fill();
+          }
+          g.globalAlpha = 1;
+          if (b.i === selected) {
+            g.strokeStyle = '#ffffff'; g.globalAlpha = 0.9; g.lineWidth = 1.2;
+            liqRoundRect(g, x0 - 1, yy - 1, totalW + 2, bh + 2, 3); g.stroke();
+            g.globalAlpha = 1;
+          }
+          if (b.i === topIdx && totalW > 12) {
+            const lab = usdShort(b.usd);
+            g.font = '800 9px ' + LIQ_FONT;
+            const tw = g.measureText(lab).width;
+            const lx = x0 + totalW + 5;
+            if (lx + tw < x1) { g.fillStyle = tx; g.textAlign = 'left'; g.fillText(lab, lx, yy + bh / 2); }
+            else { g.fillStyle = '#ffffff'; g.textAlign = 'right'; g.fillText(lab, x0 + totalW - 5, yy + bh / 2); }
+          }
+        }
+      } else {
+        g.fillStyle = tx3; g.font = '700 10px ' + LIQ_FONT; g.textAlign = 'center';
+        g.fillText(T('liqFeedEmpty'), x0 + plotW / 2, yOf(0) - 14);
+      }
+
+      const est = a.est;
+      if (est && est.ok && Array.isArray(est.rows)) {
+        for (const r of est.rows) {
+          for (const [pp, col] of [[r.shortPct, SHORT], [r.longPct, LONG]]) {
+            if (Math.abs(pp) > range) continue;
+            const y = Math.round(yOf(pp)) + 0.5;
+            g.save();
+            g.setLineDash([2, 3]); g.strokeStyle = col; g.globalAlpha = 0.4; g.lineWidth = 1;
+            g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y); g.stroke();
+            g.restore();
+            g.save();
+            g.font = '800 8px ' + LIQ_FONT;
+            g.fillStyle = col; g.textAlign = 'left'; g.textBaseline = 'middle'; g.globalAlpha = 0.9;
+            g.fillText(r.lev + 'x', x1 + 4, y);
+            g.restore();
+          }
+        }
+      }
+    }
+
+    function bucketAt(ev) {
+      const a = data && data.assets && data.assets[sym];
+      if (!cvEl || !a || !a.price) return null;
+      const rect = cvEl.getBoundingClientRect();
+      const h = rect.height;
+      const padT = 18, padB = 18;
+      const plotH = Math.max(40, h - padT - padB);
+      const range = a.buckets.rangePct || 10;
+      const p = range - ((ev.clientY - rect.top - padT) / plotH) * (range * 2);
+      if (p < -range || p > range) return null;
+      const step = a.buckets.stepPct || 0.5;
+      const idx = clamp(Math.floor((p + range) / step), 0, a.buckets.rows.length - 1);
+      return a.buckets.rows[idx];
+    }
+    function showTip(ev) {
+      const b = bucketAt(ev);
+      if (!b) return;
+      selected = b.i;
+      const rangeTxt = `<b>${esc(pxTxt(b.from))} ~ ${esc(pxTxt(b.to))}</b> (${fmtSigned(b.loPct, 1)}% ~ ${fmtSigned(b.hiPct, 1)}%)`;
+      const cntS = LANG === 'ko' ? '건' : '';
+      if (b.usd > 0) {
+        let s = rangeTxt + ' · ';
+        if (b.shortUsd > 0) s += `<span class="short">${esc(T('liqShort'))} ${usdShort(b.shortUsd)} ${b.shortCnt}${cntS}</span> `;
+        if (b.longUsd > 0) s += `<span class="long">${esc(T('liqLong'))} ${usdShort(b.longUsd)} ${b.longCnt}${cntS}</span>`;
+        tipEl.innerHTML = s;
+      } else {
+        tipEl.innerHTML = rangeTxt + ' · ' + esc(T('liqNone'));
+      }
+      drawMap();
+    }
+
+    async function load(force) {
+      if (loading || !alive) return;
+      loading = true;
+      try {
+        const j = await fetchLiq(force);
+        if (!alive) return;
+        if (!j || !j.ok) throw new Error('liq fail');
+        data = j;
+        fetchedAt = Date.now();
+        root.classList.remove('err');
+        paintAll();
+      } catch (_) {
+        if (!alive) return;
+        if (!data) {
+          root.classList.add('err');
+          asOfEl.textContent = T('liqFail');
+          feedEl.innerHTML = `<div class="w480-empty">${esc(T('liqFail'))}<button type="button" class="w480-link" data-liq-retry="1">${esc(T('retry'))}</button></div>`;
+          const rb = feedEl.querySelector('[data-liq-retry]');
+          if (rb) rb.addEventListener('click', () => load(true));
+        }
+      } finally { loading = false; }
+    }
+
+    function syncVisible() {
+      const on = isCoinTabActive();
+      const was = host.classList.contains('on');
+      host.classList.toggle('on', on);
+      if (!on) return;
+      if (!data) load(false);
+      else {
+        if (Date.now() - fetchedAt > 7000) load(false);
+        if (!was) requestAnimationFrame(drawMap);
+      }
+    }
+
+    segBtns.forEach((b) => b.addEventListener('click', () => {
+      const s = b.getAttribute('data-sym') === 'ETH' ? 'ETH' : 'BTC';
+      if (s === sym) return;
+      sym = s;
+      store('liq.sym', sym);
+      if (data) paintAll();
+      else load(false);
+    }));
+    foldBtn.addEventListener('click', () => {
+      fold = !fold;
+      store('liq.fold', fold);
+      applyFold();
+      if (!fold && data) requestAnimationFrame(drawMap);
+    });
+    q('[data-liq-refresh]').addEventListener('click', () => load(true));
+    cvEl.addEventListener('click', showTip);
+    cvEl.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') showTip(e); });
+
+    let mo = null;
+    if (window.MutationObserver) {
+      mo = new MutationObserver(debounce(syncVisible, 50));
+      const tabs = document.getElementById('tabs');
+      if (tabs) mo.observe(tabs, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+      mo.observe(view, { attributes: true, attributeFilter: ['hidden', 'class'] });
+      mo.observe(list, { childList: true });
+    }
+    let ro = null;
+    if (window.ResizeObserver) {
+      ro = new ResizeObserver(debounce(() => { if (host.classList.contains('on')) drawMap(); }, 100));
+      try { ro.observe(q('.w480-liq-mapwrap')); } catch (_) {}
+    }
+    const onResize = debounce(() => { if (host.classList.contains('on')) drawMap(); }, 150);
+    window.addEventListener('resize', onResize);
+    const timer = setInterval(() => {
+      if (!alive || document.visibilityState === 'hidden') return;
+      if (host.classList.contains('on')) load(false);
+    }, 10000);
+    const offVis = onVisible(() => { if (host.classList.contains('on')) load(false); });
+
+    applyFold();
+    syncVisible();
+    setTimeout(syncVisible, 600);
+
+    LIQ = {
+      el: root, host,
+      refresh() { return load(true); },
+      sync: syncVisible,
+      sym: () => sym,
+      data: () => data,
+      destroy() {
+        alive = false;
+        if (mo) { try { mo.disconnect(); } catch (_) {} }
+        if (ro) { try { ro.disconnect(); } catch (_) {} }
+        clearInterval(timer);
+        offVis();
+        window.removeEventListener('resize', onResize);
+        host.remove();
+        LIQ = null;
+      },
+    };
+    return LIQ;
+  }
+
+  /* ══════════════════════════════════════════════════════════════════
      index.html 슬롯 연결 (선택) — 통합 담당이 개별 mount 를 써도 되고 이걸 불러도 된다.
      ══════════════════════════════════════════════════════════════════ */
   function bindAlertButton(ctx) {
@@ -5776,6 +6310,8 @@
     /* v4.8.28 · 🎡 개미 놀이터 (기타 탭) — 대나무숲 · 뇌동 브레이크 · 사주 투자운 */
     const plaza = document.getElementById('v480PlazaSlot');
     if (plaza && !plaza.dataset.w480) { plaza.dataset.w480 = '1'; out.plaza = mountPlaza(plaza, ctx); }
+    /* v4.9.2 · 💥 BTC·ETH 4대 거래소 종합 청산맵 — 시장 > 암호화폐 탭 (호스트를 #list 바로 위에 꽂는다) */
+    if (!LIQ) { try { out.liq = mountLiqMap(null, ctx); } catch (_) {} }
     out.alertBtn = bindAlertButton(ctx);
     out.alerts = initAlerts(ctx);
     return out;
@@ -5785,6 +6321,8 @@
   function autoBind() {
     try { bindAlertButton(); } catch (_) {}
     try { if (document.getElementById('alertBtn')) initAlerts(); } catch (_) {}
+    /* v4.9.2 · 청산맵 호스트 — app.js 가 mountV480 을 부르기 전에도 #view-market 에 미리 꽂아 둔다 */
+    setTimeout(() => { try { if (!LIQ) mountLiqMap(null); } catch (_) {} }, 500);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', autoBind, { once: true });
   else setTimeout(autoBind, 0);
@@ -5804,6 +6342,7 @@
     mountPrayer,
     mountBrake,
     mountSaju,
+    mountLiqMap,
     mountIntoSlots,
     bindAlertButton,
     initAlerts,
@@ -5811,7 +6350,7 @@
     notify,
     toast,
     /* 데이터 (앱에서 미리 받아 쓰거나 테스트할 때) */
-    data: { hangang, kimchi, ranking, pollGet, pollPost, calendarList, trendMarket, futuresQuote, newsList, naverStockQuote, naverIndexQuote },
+    data: { hangang, kimchi, ranking, pollGet, pollPost, calendarList, trendMarket, futuresQuote, newsList, naverStockQuote, naverIndexQuote, cryptoLiq: () => fetchLiq(false) },
     lang: () => LANG,
     /* 자체 단위 테스트용 */
     _test: {
