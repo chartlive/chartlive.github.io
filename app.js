@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.8.2';
+const VERSION = 'v4.8.3';
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');
@@ -6253,7 +6253,10 @@ async function doInstall() {
       const res = await bip.userChoice;
       window.__bip = null;
       updateInstallUI();
-      if (res && res.outcome === 'accepted') installDoneToast();
+      if (res && res.outcome === 'accepted') {
+        /* v4.8.3 · 안드로이드 앱 검사(Play Protect)·WebAPK 설치가 몇 초간 진행된다 */
+        toast(AI_TXT('앱 검사가 잠시 진행된 뒤 설치가 완료돼요! 바탕화면이나 앱 목록에서 확인해 보세요.'), 4200);
+      }
       return;
     } catch (_) {}
   }
@@ -6264,12 +6267,30 @@ function openInstallHelp() {
   const ua = String(navigator.userAgent || '');
   const ios = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1);
   const inapp = /KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\/|DaumApps|everytime|Whale/i.test(ua);
+  const kakao = /KAKAOTALK/i.test(ua);
+  const steps = (arr) => `<ol class="ih-steps">${arr.map((s) => `<li>${s}</li>`).join('')}</ol>`;
+  let head = '';
+  if (inapp && !ios) {
+    /* v4.8.3 · 카톡 인앱이면 크롬으로 바로 넘기는 intent 버튼 (iOS 는 scheme 미지원이라 숨김) */
+    head += `<a class="ih-chrome" id="installChromeBtn" href="intent://chartlive.github.io/#Intent;scheme=https;package=com.android.chrome;end">🚀 ${T('크롬 브라우저로 바로 열기')}</a>`;
+  }
   const rows = [];
-  if (inapp) rows.push([T('앱 안의 브라우저예요'), T('우측 상단 ⋮ → 크롬·삼성인터넷으로 열기')]);
-  if (ios) rows.push([T('아이폰 · 사파리'), T('아래 공유(□↑) → 홈 화면에 추가')]);
-  rows.push([T('안드로이드 · 크롬'), T('오른쪽 위 ⋮ → 홈 화면에 추가')]);
+  if (inapp) {
+    rows.push([T(kakao ? '카카오톡 안에서는 설치가 안 돼요' : '앱 안의 브라우저예요'), steps([
+      T('화면 오른쪽 아래 ⋮ 누르기'),
+      T('다른 브라우저로 열기 (삼성 인터넷 또는 크롬) 선택'),
+      T('열린 화면에서 파란색 앱 설치 버튼 누르기'),
+      T("'앱 검사 중…' 화면이 몇 초간 진행된 뒤 설치 완료!"),
+    ]) + `<p class="ih-safe">✅ ${T('안전한 공식 웹앱이라 안심하고 기다려 주세요.')}</p>`]);
+  }
+  if (ios) rows.push([T('아이폰 · 사파리'), steps([T('아래 공유(□↑) 누르기'), T('홈 화면에 추가 선택')])]);
+  rows.push([T('안드로이드 · 크롬 / 삼성 인터넷'), steps([
+    T('오른쪽 위 ⋮ (또는 하단 ≡) 누르기'),
+    T('홈 화면에 추가 또는 앱 설치 선택'),
+    T("'앱 검사' 진행 후 설치 완료"),
+  ])]);
   $('#docTitle').textContent = T('앱 설치 방법');
-  $('#docBody').innerHTML = `<ul>` + rows.map(([t, d]) => `<li><b>${t}</b><br>${d}</li>`).join('') +
+  $('#docBody').innerHTML = head + `<ul class="ih-list">` + rows.map(([t, d]) => `<li><b>${t}</b>${d}</li>`).join('') +
     `</ul><p class="dim">${T('이 브라우저는 설치 창을 바로 띄우지 못해요. 위 메뉴로 추가하면 주소창 없이 앱처럼 열려요.')}</p>`;
   $('#docBack').hidden = false;
   $('#docModal').hidden = false;
@@ -6337,7 +6358,30 @@ const NEWS_KEY = 'ml.news.2';
 const NEWS_TTL = 45000;                 // 탭 전환 쿨타임 45초
 const NEWS_AUTO = 60000;                // 뉴스 탭을 보는 동안 자동 갱신 60초
 const NEWS_FRESH = 30 * 60000;          // NEW 강조 기준 30분
-const NEWS_BRK_SPAN = 60 * 60000;       // 속보 탭 = 최근 60분 기사
+const NEWS_BRK_SPAN = 60 * 60000;       // v4.8.3 이전 속보 기준(최근 60분) — 아래 필터와 함께 사용
+/* v4.8.3 · ⚡ 속보는 '최근 들어온 모든 기사'가 아니라 진짜 속보·시장 핵심 기사만 보여준다
+   ─ 제외(블랙리스트): [인사]·[부고]·[동정]·[포토]·[화보]·[칼럼]·[사설]·[기고] 등 보도자료·행사·칼럼
+   ─ 포함(화이트리스트): [속보]·[단독]·[특징주]·긴급·BREAKING·ALERT 또는 시장 핵심 키워드
+   ─ 시간창: 최근 6시간(없으면 12시간) */
+const NEWS_BRK_6H = 6 * 3600 * 1000;
+const NEWS_BRK_12H = 12 * 3600 * 1000;
+const NEWS_BRK_EXCL = /(?:\[|【)?\s*(?:인사|부고|동정|포토|화보|칼럼|사설|기고|특집|기획|만화|사진)\s*(?:\]|】)|인터뷰|기부|봉사|캠페인|공모전|공모|전시(?:회)?|할인|프로모션|이벤트|모집|선정(?:되|돼|됐|되었|자)|수상|체결식|업무협약|MOU|위촉|간담회|세미나|컨퍼런스|박람회|페스티벌|축제|특강|설명회|나눔|후원|기탁|성금|품앗이/i;
+const NEWS_BRK_INCL = /(?:\[|【)?\s*속보\s*(?:\]|】)?|\[\s*단독\s*\]|\[\s*특징주\s*\]|특징주|긴급|BREAKING|ALERT/i;
+const NEWS_BRK_KEY = /(금리|기준금리|FOMC|연준|연방준비|한은|한국은행|CPI|PCE|고용|비농업|실업|GDP|물가|인플레이션|관세|제재|수출규제|사이드카|서킷브레이커|상한가|하한가|폭등|폭락|급등|급락|어닝|실적|영업이익|공시|유상증자|무상증자|자사주|인수|합병|파산|상장폐지|상장|ETF|환율|원\/달러|유가|WTI|반도체|엔비디아|삼성전자|SK하이닉스|마이크론|TSMC|HBM|비트코인|이더리움|코인|가상자산|디폴트|부도|회생|파업|정전|전쟁|미사일|\b(?:Fed|FOMC|Powell|Trump|Tariff|Rates?|Surge|Plunge|Crash|Sell-?off|Rally|SEC|CPI|Nvidia|Bitcoin)\b)/i;
+function newsIsBreaking(it) {
+  if (!it || !it.title) return false;
+  const title = String(it.title);
+  const joined = title + ' ' + String(it.desc || '');
+  if (NEWS_BRK_EXCL.test(title)) return false;      // 인사·칼럼·행사·홍보성 보도자료는 속보가 아니다
+  if (NEWS_BRK_INCL.test(title)) return true;
+  return NEWS_BRK_KEY.test(joined);
+}
+function newsBreakingList(now) {
+  const t0 = now || Date.now();
+  const arr = (NEWS.items || []).filter(it => it && it.ts && (t0 - it.ts) <= NEWS_BRK_12H && newsIsBreaking(it));
+  const h6 = arr.filter(it => (t0 - it.ts) <= NEWS_BRK_6H);
+  return (h6.length ? h6 : arr).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+}
 const NEWS = {
   items: [], at: 0, busy: false, filter: 'all', lastOk: 0, lastTotal: 0, failed: [], rev: 0,
   cats: [
@@ -6437,10 +6481,9 @@ function newsLoadCache() {
   }
 }
 function newsByCat(id) {
-  const now = Date.now();
   if (id === 'all') return NEWS.items;
-  // 속보 = 최근 60분 안에 들어온 기사(분류 불문, 시간순)
-  if (id === 'brk') return NEWS.items.filter(it => now - (it.ts || 0) <= NEWS_BRK_SPAN);
+  // v4.8.3 · 속보 = 최근 6시간(없으면 12시간) 안의 핵심 속보·시장 주요 뉴스만 (newsIsBreaking 통과분)
+  if (id === 'brk') return newsBreakingList();
   return NEWS.items.filter(it => it.cat === id);
 }
 function newsIsFresh(ts) { return isNum(ts) && ts > 0 && Date.now() - ts <= NEWS_FRESH; }
@@ -6557,7 +6600,7 @@ function renderNews(silent) {
   const anchor = silent ? newsAnchor() : null;
   chipsEl.innerHTML = NEWS.cats.map(c => {
     const n = newsByCat(c.id).length;
-    const tip = c.id === 'brk' ? '최근 60분 안에 들어온 기사' : c.id === 'all' ? '전체 기사' : '';
+    const tip = c.id === 'brk' ? '최근 핵심 속보·시장 주요 뉴스' : c.id === 'all' ? '전체 기사' : '';
     return `<button type="button" data-ncat="${c.id}" class="${NEWS.filter === c.id ? 'on' : ''}" aria-pressed="${NEWS.filter === c.id}"${tip ? ` title="${tip}"` : ''}>${c.label}<b class="cnt">${n}</b></button>`;
   }).join('');
   chipsEl.onclick = (e) => {
@@ -6573,7 +6616,7 @@ function renderNews(silent) {
     listEl.innerHTML = NEWS.busy
       ? '<div class="sloading"><span class="spinner"></span> 뉴스를 불러오는 중…</div>'
       : (NEWS.filter === 'brk'
-        ? '<div class="sempty">최근 60분 안에 들어온 새 기사가 없어요.<br>60초마다 자동으로 다시 확인합니다.</div>'
+        ? '<div class="sempty">최근 6시간 안에 핵심 속보가 없어요.<br>60초마다 자동으로 다시 확인합니다.</div>'
         : '<div class="sempty">불러온 뉴스가 없어요.<br><b>새로고침</b>을 눌러 다시 시도해 주세요.</div>');
   } else {
     const frag = document.createDocumentFragment();
@@ -6601,7 +6644,7 @@ function renderNews(silent) {
   if (foot) {
     let txt = '';
     if (NEWS.at) {
-      txt = `⚡속보 = 최근 60분 안에 들어온 기사 · NEW = 최근 30분 기사.`;
+      txt = `⚡속보 = 최근 핵심 속보·시장 주요 뉴스 · NEW = 최근 30분 기사.`;
       txt += ` 출처: 뉴시스(경제·산업) · CNBC(Economy·World·Asia) · MarketWatch · 블록미디어 · AMBCrypto · Bitcoin.com News — 언론사 RSS/REST 직접 수신(프록시·캐시 없음)`;
       if (NEWS.failed && NEWS.failed.length) txt += ` · 일부 출처 일시 오류(${NEWS.failed.join(', ')})`;
       txt += ' · 기사를 누르면 원문이 새 탭에서 열립니다.';
@@ -6687,12 +6730,11 @@ function homeCalHtml() {
   }).join('');
 }
 let HOME_CAL_ROWS = [];
-/* 실시간 속보 — 최근 60분 기사가 있으면 그것부터, 없으면 최신 3건 */
+/* 실시간 속보 — v4.8.3 · 진짜 속보 필터(newsByCat('brk')) 통과본 우선, 없으면 최신 3건 */
 function homeNewsTop() {
   const arr = (NEWS.items || []);
   if (!arr.length) return [];
-  const now = Date.now();
-  const brk = arr.filter((x) => x.ts && now - x.ts <= NEWS_BRK_SPAN);
+  const brk = newsByCat('brk');
   return (brk.length ? brk : arr).slice(0, 3);
 }
 function homeNewsHtml() {
@@ -8251,7 +8293,7 @@ function setNav(nav) {
    window.scrollY > 240 일 때만 나타나고, 모달·시트가 열려 있으면 숨긴다. */
 function overlayOpen() {
   if (document.querySelector('.w480-modal-wrap')) return true;
-  for (const sel of ['#sheet', '#modal', '#docModal', '#capModal', '#artModal', '#calModal', '#dramModal', '#landOv']) {
+  for (const sel of ['#sheet', '#modal', '#docModal', '#capModal', '#artModal', '#calModal', '#dramModal', '#reportModal', '#landOv']) {
     const el = $(sel);
     if (el && !el.hidden) return true;
   }
@@ -11418,6 +11460,8 @@ function closeTopOverlay() {
   const wm = document.querySelector('.w480-modal-wrap');
   if (wm) { const x = wm.querySelector('[data-close]'); if (x) x.click(); else wm.remove(); return true; }
   if (vis($('#capModal'))) { closeCapModal(); return true; }
+  /* v4.8.3 · 📰 데일리 리포트 모달 — 뒤로가기하면 먼저 닫는다 */
+  if (window.ML_V483 && ML_V483.isOpen && ML_V483.isOpen()) { try { ML_V483.close(); } catch (_) {} return true; }
   if (vis($('#calModal'))) { closeCalModal(); return true; }
   if (vis($('#dramModal'))) { closeDramChart(); return true; }
   if (vis($('#artModal'))) { closeNewsArticle(); return true; }
@@ -11568,6 +11612,11 @@ function init() {
         openNewsArticle(artParam, { link: artParam, title: p.get('title') || '', src: p.get('src') || '', ts: 0, cat: 'kr', desc: '' });
       });
     }, 260);
+  }
+
+  /* v4.8.3 · 📰 데일리 리포트 딥링크 — https://chartlive.github.io/?nav=report → 홈에서 리포트 모달 자동 오픈 */
+  if (p.get('nav') === 'report') {
+    setTimeout(() => { try { if (window.ML_V483 && ML_V483.openFromDeepLink) ML_V483.openFromDeepLink(); } catch (_) {} }, 320);
   }
 
   window.__ml = state;

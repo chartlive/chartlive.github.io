@@ -15,6 +15,22 @@ window.ML_I18N_DATA = {
   },
 
   ui: [
+    /* ── v4.8.3 · 📰 데일리 시황 리포트 안내 · ⚡ 속보 필터 문구 · 📲 앱 설치(카톡 인앱·앱 검사) ── */
+    ['카카오톡 안에서는 설치가 안 돼요', 'Installing does not work inside KakaoTalk', '在KakaoTalk内无法安装', 'カカオトーク内ではインストールできません'],
+    ['크롬 브라우저로 바로 열기', 'Open in Chrome now', '立即用Chrome打开', 'Chromeブラウザですぐ開く'],
+    ['화면 오른쪽 아래 ⋮ 누르기', 'Tap ⋮ at the bottom right of the screen', '点击画面右下角的 ⋮', '画面右下の ⋮ を押す'],
+    ['다른 브라우저로 열기 (삼성 인터넷 또는 크롬) 선택', 'Choose "Open in another browser" (Samsung Internet or Chrome)', '选择"用其他浏览器打开"（三星浏览器或Chrome）', '「別のブラウザで開く」（Samsung Internet または Chrome）を選ぶ'],
+    ['열린 화면에서 파란색 앱 설치 버튼 누르기', 'On the opened page, tap the blue Install the app button', '在打开的页面点击蓝色"安装应用"按钮', '開いた画面で青色の「アプリをインストール」を押す'],
+    ["'앱 검사 중…' 화면이 몇 초간 진행된 뒤 설치 완료!", "'Checking app…' runs for a few seconds, then installation completes!", '"正在检查应用…"画面持续数秒后安装完成！', '「アプリを検査中…」画面が数秒進んでインストール完了！'],
+    ['안전한 공식 웹앱이라 안심하고 기다려 주세요.', 'It is a safe official web app — please wait a moment.', '这是安全的官方网页应用，请安心等待。', '安全な公式ウェブアプリなので、安心してお待ちください。'],
+    ['아래 공유(□↑) 누르기', 'Tap Share (□↑) at the bottom', '点击下方分享（□↑）', '下の共有（□↑）を押す'],
+    ['홈 화면에 추가 선택', 'Choose Add to Home Screen', '选择"添加到主屏幕"', '「ホーム画面に追加」を選ぶ'],
+    ['안드로이드 · 크롬 / 삼성 인터넷', 'Android · Chrome / Samsung Internet', '安卓 · Chrome / 三星浏览器', 'Android · Chrome / Samsung Internet'],
+    ['오른쪽 위 ⋮ (또는 하단 ≡) 누르기', 'Tap ⋮ at the top right (or ≡ at the bottom)', '点击右上角 ⋮（或底部 ≡）', '右上の ⋮（または下部の ≡）を押す'],
+    ['홈 화면에 추가 또는 앱 설치 선택', 'Choose Add to Home screen or Install app', '选择"添加到主屏幕"或"安装应用"', '「ホーム画面に追加」または「アプリをインストール」を選ぶ'],
+    ["'앱 검사' 진행 후 설치 완료", "'App check' runs, then installation completes", '"应用检查"后安装完成', '「アプリ検査」の後インストール完了'],
+    ['앱 검사가 잠시 진행된 뒤 설치가 완료돼요! 바탕화면이나 앱 목록에서 확인해 보세요.', "After a quick app check, installation completes! Check your home screen or app list.", '应用检查片刻后安装完成！请从主屏幕或应用列表中确认。', 'アプリ検査が少し進んだ後インストールが完了します！ホーム画面またはアプリ一覧で確認してください。'],
+    ['마켓라이브 데일리 리포트', 'MarketLive Daily Report', 'MarketLive 每日行情报告', 'マーケットライブ デイリー相場レポート'],
     /* ── v4.8.2 · D램·낸드 현물가 기준일(실시간 아님) 표기 ── */
     ['기준', 'as of', '基准', '基準日'],
     ['일간 발표 · 실시간 아님', 'daily release · not real-time', '每日发布 · 非实时', '日次発表 · リアルタイムではない'],
@@ -463,7 +479,7 @@ window.ML_I18N_DATA = {
     ['뉴스를 불러오지 못했어요 · 잠시 후 다시 시도', 'Could not load news · please try again shortly', '无法加载新闻 · 请稍后重试', 'ニュースを読み込めません · しばらくして再度お試しください'],
     ['제목 없음', 'Untitled', '无标题', 'タイトルなし'],
     ['방금', 'just now', '刚刚', 'たった今'],
-    ['⚡속보 = 최근 60분 안에 들어온 기사 · NEW = 최근 30분 기사.', '⚡Breaking = articles from the last 60 minutes · NEW = from the last 30 minutes.', '⚡快讯 = 最近60分钟内的文章 · NEW = 最近30分钟的文章。', '⚡速報 = 直近60分の記事 · NEW = 直近30分の記事。'],
+    ['⚡속보 = 최근 핵심 속보·시장 주요 뉴스 · NEW = 최근 30분 기사.', '⚡Breaking = key breaking news and major market stories · NEW = from the last 30 minutes.', '⚡快讯 = 近期核心快讯及市场要闻 · NEW = 最近30分钟的文章。', '⚡速報 = 直近の核心速報・市場の重要ニュース · NEW = 直近30分の記事。'],
     ['출처: 뉴시스(경제·산업) · CNBC(Economy·World·Asia) · MarketWatch · 블록미디어 · AMBCrypto · Bitcoin.com News — 언론사 RSS/REST 직접 수신(프록시·캐시 없음)', 'Sources: Newsis (economy, industry) · CNBC (Economy, World, Asia) · MarketWatch · BlockMedia · AMBCrypto · Bitcoin.com News — fetched directly from publisher RSS/REST (no proxy, no cache)', '来源：Newsis（经济·产业）· CNBC（Economy·World·Asia）· MarketWatch · BlockMedia · AMBCrypto · Bitcoin.com News — 直接接收媒体RSS/REST（无代理·无缓存）', '出所：Newsis（経済・産業）· CNBC（Economy・World・Asia）· MarketWatch · BlockMedia · AMBCrypto · Bitcoin.com News — 各社のRSS/RESTを直接取得（プロキシ・キャッシュなし）'],
     [' · 기사를 누르면 원문이 새 탭에서 열립니다.', ' · Tap an article to open the original in a new tab.', ' · 点击文章将在新标签页打开原文。', ' · 記事を押すと原文が新しいタブで開きます。'],
     ['일부 출처 일시 오류', 'some sources temporarily failing', '部分来源暂时错误', '一部の提供元で一時エラー'],

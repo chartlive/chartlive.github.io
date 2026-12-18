@@ -90,6 +90,22 @@ def enable_subdomain():
     return res2.get("result") or {}
 
 
+# KST 평일 08:25 장전(UTC 23:25 SUN-THU) · 15:40 장마감(UTC 06:40 MON-FRI)
+# 주의: Cloudflare schedules API 는 일요일을 0 으로 시작하는 범위(0-4·0-6)를 거부하고 SUN-THU 만 받는다.
+CRONS = ["25 23 * * SUN-THU", "40 6 * * 1-5"]
+
+
+def put_schedules(crons=None):
+    """v1.8.0 · Cloudflare Workers Cron Triggers 등록 (목록 전체를 덮어쓴다)."""
+    body = [{"cron": c} for c in (crons or CRONS)]
+    st, res = api("PUT", f"/accounts/{ACCOUNT}/workers/scripts/{SCRIPT}/schedules", body)
+    print("schedules put:", st, "success=", res.get("success"), "errors=", res.get("errors"), str(res.get("result"))[:200])
+    st2, res2 = api("GET", f"/accounts/{ACCOUNT}/workers/scripts/{SCRIPT}/schedules")
+    got = [s.get("cron") for s in ((res2.get("result") or {}).get("schedules") or [])] if isinstance(res2.get("result"), dict) else res2.get("result")
+    print("schedules now:", st2, got)
+    return st == 200 and res.get("success")
+
+
 def ensure_kv_namespace(title="chartlive-kis-token"):
     st, res = api("GET", f"/accounts/{ACCOUNT}/storage/kv/namespaces?per_page=100")
     if st == 200 and res.get("success"):
@@ -112,6 +128,7 @@ def main():
     ap.add_argument("--source", default=os.path.join(HERE, "index.js"))
     ap.add_argument("--no-secrets", action="store_true")
     ap.add_argument("--no-ai", action="store_true")
+    ap.add_argument("--no-schedules", action="store_true")
     ap.add_argument("--compat", default="2024-12-01")
     a = ap.parse_args()
 
@@ -132,7 +149,12 @@ def main():
     ok = upload(a.source, meta)
     if not ok:
         sys.exit(1)
+    # v1.8.0 · 장전 08:25 · 장마감 15:40 (KST 평일) 자동 생성 크론
+    if not a.no_schedules:
+        if not put_schedules():
+            print("warn: cron schedules registration failed — /report/daily 온디맨드 생성은 계속 동작")
     if not a.no_secrets:
+        # 기존 Worker Secret 을 유지하려면 --no-secrets 로 실행한다 (KIS 토큰 재발급 방지)
         key = app_key(a.plan)
         sec = os.environ.get("KIS_APP_SECRET")
         if not sec:

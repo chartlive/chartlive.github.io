@@ -4,8 +4,9 @@
  * v4.8.0: v480_widgets.js/css 를 셸에 포함, 알림 클릭(notificationclick) 시 앱 포커스.
  * v4.8.1: 자동 알림은 시스템 알림만(앱 토스트 제거) · 우측하단 맨 위로 버튼.
  * v4.8.2: AI 증시 비서 전면 개편(전종목 동적검색·Workers AI) · 기사 공유 미리보기(/s) · 뒤로가기 2회 가드 수정.
+ * v4.8.3: 📰 마켓라이브 데일리 시황 리포트(장전·장마감) — v483_report.js/css 셸 포함 · 속보 필터 · 설치 안내 개선.
  */
-const VERSION = 'ml-v4.8.2';
+const VERSION = 'ml-v4.8.3';
 const SHELL = [
   './',
   './index.html',
@@ -13,6 +14,8 @@ const SHELL = [
   './app.js',
   './v480_widgets.js',
   './v480_widgets.css',
+  './v483_report.js',
+  './v483_report.css',
   './data/calendar.json',
   './i18n.js',
   './i18n-data.js',
