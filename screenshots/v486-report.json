@@ -11,6 +11,26 @@
   {
    "rank": "1",
    "medal": "nrk-rk m1",
+   "title": "[속보]미국발 반도체 훈풍에 코스피 상승 전환…코스닥 1.3%↑",
+   "badge": "관련 보도 9건",
+   "sec": "💾 반도체·AI",
+   "src": "이데일리",
+   "tm": "2시간 전",
+   "link": "https://n.news.naver.com/mnews/article/018/0006427444"
+  },
+  {
+   "rank": "2",
+   "medal": "nrk-rk m2",
+   "title": "마이크론 호실적인데…‘방향 탐색’ 코스피 상승세 이어갈까",
+   "badge": "관련 보도 5건",
+   "sec": "💾 반도체·AI",
+   "src": "세계일보",
+   "tm": "47분 전",
+   "link": "https://n.news.naver.com/mnews/article/022/0004184061"
+  },
+  {
+   "rank": "3",
+   "medal": "nrk-rk m3",
    "title": "[속보] 엔씨, 김택진 단독대표제로 전환",
    "badge": "관련 보도 2건",
    "sec": "",
@@ -19,27 +39,67 @@
    "link": "https://www.newsis.com/view/NISX20261218_0003914598"
   },
   {
-   "rank": "2",
-   "medal": "nrk-rk m2",
+   "rank": "4",
+   "medal": "nrk-rk",
+   "title": "마이크론 '주가' 말고 '공급' 보라…증권가 \"삼전닉스 우려 과해\"",
+   "badge": "관련 보도 3건",
+   "sec": "💾 반도체·AI",
+   "src": "뉴스1",
+   "tm": "7분 전",
+   "link": "https://n.news.naver.com/mnews/article/421/0009352790"
+  },
+  {
+   "rank": "5",
+   "medal": "nrk-rk",
+   "title": "현대차그룹, 새만금 AI 데이터센터 사업비 10조원으로 늘린다",
+   "badge": "관련 보도 3건",
+   "sec": "💾 반도체·AI",
+   "src": "경향신문",
+   "tm": "4분 전",
+   "link": "https://n.news.naver.com/mnews/article/032/0003489852"
+  },
+  {
+   "rank": "6",
+   "medal": "nrk-rk",
    "title": "Micron beats on earnings as revenue more than quadruples. Stock still drops",
    "badge": "관련 보도 3건",
    "sec": "💾 반도체·AI",
    "src": "CNBC",
-   "tm": "2시간 전",
+   "tm": "3시간 전",
    "link": "https://www.cnbc.com/2026/12/17/micron-mu-q1-earnings-report-2027.html"
   },
   {
-   "rank": "3",
-   "medal": "nrk-rk m3",
+   "rank": "7",
+   "medal": "nrk-rk",
+   "title": "美 '빅3' 점유율 역대 최저…현대차·기아, 포드 추격 '3위 가시권'",
+   "badge": "관련 보도 3건",
+   "sec": "🔋 2차전지·자동차",
+   "src": "아시아경제",
+   "tm": "43분 전",
+   "link": "https://n.news.naver.com/mnews/article/277/0005858247"
+  },
+  {
+   "rank": "8",
+   "medal": "nrk-rk",
+   "title": "[속보]뉴욕증시, 반도체주 주도 반등…나스닥 4.1% 급등",
+   "badge": "관련 보도 2건",
+   "sec": "💾 반도체·AI",
+   "src": "뉴시스",
+   "tm": "5시간 전",
+   "link": "https://www.newsis.com/view/NISX20261218_0003914158"
+  },
+  {
+   "rank": "9",
+   "medal": "nrk-rk",
    "title": "Nvidia options did something interesting during Lutnick's testimony",
    "badge": "관련 보도 4건",
    "sec": "💾 반도체·AI",
    "src": "CNBC",
-   "tm": "6시간 전",
+   "tm": "7시간 전",
    "link": "https://www.cnbc.com/2026/12/17/nvidia-options-did-something-interesting-during-lutnicks-testimony-.html"
   },
   {
-   "rank": "4",
+   "rank": "10",
    "medal": "nrk-rk",
    "title": "Bitcoin Price Rebounds Above $46K, but Analysts Warn of Another Potential Sell-Off",
    "badge": "관련 보도 3건",
@@ -47,66 +107,6 @@
    "src": "Bitcoin.com",
    "tm": "9시간 전",
    "link": "https://news.bitcoin.com/market-updates/bitcoin-price-rebounds-above-46k-analysts-warns-another-sell-off/"
-  },
-  {
-   "rank": "5",
-   "medal": "nrk-rk",
-   "title": "[속보] 정부, 대미투자 1호 프로젝트에 76억弗 추가송금 의결",
-   "badge": "",
-   "sec": "",
-   "src": "뉴시스",
-   "tm": "15분 전",
-   "link": "https://www.newsis.com/view/NISX20261218_0003914769"
-  },
-  {
-   "rank": "6",
-   "medal": "nrk-rk",
-   "title": "[속보]개인정보위 \"양자내성암호 적용시 과징금 감경…중대 사고 판단에도 고려\"",
-   "badge": "",
-   "sec": "",
-   "src": "뉴시스",
-   "tm": "55분 전",
-   "link": "https://www.newsis.com/view/NISX20261218_0003914630"
-  },
-  {
-   "rank": "7",
-   "medal": "nrk-rk",
-   "title": "[속보]뉴욕증시, 반도체주 주도 반등…나스닥 4.1% 급등",
-   "badge": "",
-   "sec": "💾 반도체·AI",
-   "src": "뉴시스",
-   "tm": "5시간 전",
-   "link": "https://www.newsis.com/view/NISX20261218_0003914158"
-  },
-  {
-   "rank": "8",
-   "medal": "nrk-rk",
-   "title": "BIT 연관 주소, 바이낸스서 $2.2억 BTC 출금",
-   "badge": "관련 보도 2건",
-   "sec": "🪙 코인·크립토",
-   "src": "블록미디어",
-   "tm": "44분 전",
-   "link": "https://www.blockmedia.co.kr/archives/1180941"
-  },
-  {
-   "rank": "9",
-   "medal": "nrk-rk",
-   "title": "FDA approves Novo's next-generation obesity injection, Glemway",
-   "badge": "관련 보도 2건",
-   "sec": "🧬 바이오·제약",
-   "src": "CNBC",
-   "tm": "3시간 전",
-   "link": "https://www.cnbc.com/2026/12/17/fda-approves-novos-next-generation-obesity-injection-glemway.html"
-  },
-  {
-   "rank": "10",
-   "medal": "nrk-rk",
-   "title": "There’s a $278M Bitcoin buy wall between $38K and $41K – The largest in 4 months",
-   "badge": "관련 보도 2건",
-   "sec": "🪙 코인·크립토",
-   "src": "AMBCrypto",
-   "tm": "3시간 전",
-   "link": "https://ambcrypto.com/theres-a-278m-bitcoin-buy-wall-between-38k-and-41k-the-largest-in-4-months/"
   }
  ],
  "st": {
@@ -123,21 +123,21 @@
   "afterHead": true,
   "beforeStatus": true,
   "listBelow": true,
-  "clock": "11:19 기준",
+  "clock": "11:21 기준",
   "note": "같은 이슈를 다룬 기사가 많을수록·최근일수록 위로 와요 · 관련 보도 N건은 같은 사건 기사 수"
  },
  "clusters": {
-  "clusters": 167,
-  "multi": 17,
-  "max": 8,
-  "items": 98
+  "clusters": 174,
+  "multi": 18,
+  "max": 9,
+  "items": 115
  },
  "sec": {
   "반도체·AI": {
    "tap": true,
    "n": 10,
    "top": "[속보]미국발 반도체 훈풍에 코스피 상승 전환…코스닥 1.3%↑",
-   "badge": "관련 보도 8건",
+   "badge": "관련 보도 9건",
    "allsec": true
   },
   "2차전지·자동차": {
@@ -207,7 +207,7 @@
    "🌎 해외",
    "🪙 코인"
   ],
-  "list": 168,
+  "list": 169,
   "foot": "⚡속보 = 최근 핵심 속보·시장 주요 뉴스 · NEW = 최근 30분 기사. 출처: 뉴시스(경제·산업) · ",
   "overflow": 0,
   "boardOverflow": -12
@@ -225,7 +225,7 @@
   "multi": true,
   "multiTitles": 2,
   "jac": false,
-  "ms": 10
+  "ms": 16
  },
  "pass": 44,
  "fail": 0,
