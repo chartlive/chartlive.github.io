@@ -172,8 +172,8 @@ async def main():
         await pg.evaluate("() => { const b=document.querySelector('#reportBody'); const s=document.querySelectorAll('#reportBody .w483-sec')[0]; b.scrollTop = s.offsetTop - 6; }")
         await pg.wait_for_timeout(200)
         await pg.screenshot(path=shot("sec1"))
-        # 섹션 2(시간외 표)
-        await pg.evaluate("() => { const b=document.querySelector('#reportBody'); const s=document.querySelectorAll('#reportBody .w483-sec')[1]; b.scrollTop = s.offsetTop + 380; }")
+        # 섹션 2(시간외 표) — 표 머리글이 보이도록 시간외 표 자체를 기준으로 스크롤
+        await pg.evaluate("""() => { const b=document.querySelector('#reportBody'); const t=[...document.querySelectorAll('#reportBody table.w483-tbl')].find(x=>x.innerText.includes('정규장')&&x.innerText.includes('종목')); if (t){ const r=t.getBoundingClientRect(), br=b.getBoundingClientRect(); b.scrollTop += (r.top - br.top) - 54; } }""")
         await pg.wait_for_timeout(200)
         await pg.screenshot(path=shot("ext"))
         # 섹션 4(일정·헤드라인)
