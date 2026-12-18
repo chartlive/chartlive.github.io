@@ -43,6 +43,13 @@
 *,*::before,*::after{ box-sizing:border-box; }
 html,body{ margin:0; padding:0; }
 html{ -webkit-text-size-adjust:100%; }
+/* ───────── v4.8.33 · 내부 스크롤 컨테이너(#main) 방식 ─────────
+   삼성 인터넷 브라우저가 하단 가운데에 자동으로 띄우는 '맨 위로 가기(⌅)' 버튼은
+   바깥(window) 스크롤이 있을 때만 나타난다.
+   그래서 html·body 바깥 스크롤을 잠그고(overflow:hidden), 본문 #main 만 스크롤되게 한다.
+   · body = 헤더(.hdr) · 본문(#main) · 하단 탭바(.tabbar, fixed) 를 세로 flex 로 쌓는다.
+   · #main 이 flex:1 · min-height:0 · overflow-y:auto 로 남은 높이를 모두 스크롤한다. */
+html,body{ height:100%; overflow:hidden; overscroll-behavior-y:none; }
 body{
   background:var(--bg);
   color:var(--tx);
@@ -56,7 +63,10 @@ body{
   overscroll-behavior-y:none;
   max-width:560px;
   margin:0 auto;
-  min-height:100dvh;
+  height:100%; height:100dvh;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
 }
 button{ font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; -webkit-tap-highlight-color:transparent; }
 h1,h2,h3,p,ul{ margin:0; }
@@ -70,6 +80,7 @@ em{ font-style:normal; }
 /* ───────── 헤더 ───────── */
 .hdr{
   position:sticky; top:0; z-index:40;
+  flex:0 0 auto;   /* v4.8.33 · 내부 스크롤 컨테이너 위에 고정 */
   background:color-mix(in srgb, var(--bg) 88%, transparent);
   backdrop-filter:saturate(180%) blur(14px);
   -webkit-backdrop-filter:saturate(180%) blur(14px);
@@ -133,7 +144,14 @@ em{ font-style:normal; }
 .scd{ flex:0 0 auto; font-variant-numeric:tabular-nums; }
 
 /* ───────── 본문 ───────── */
-main{ padding-bottom:calc(var(--nav-h) + 26px + env(safe-area-inset-bottom)); }
+/* v4.8.33 · 본문이 스크롤 컨테이너 — 헤더(.hdr)는 flex 고정, 하단 탭바(.tabbar)는 fixed */
+main{
+  flex:1 1 auto; min-height:0;
+  overflow-y:auto; overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-y:contain;
+  padding-bottom:calc(var(--nav-h) + 26px + env(safe-area-inset-bottom));
+}
 .view{ animation:fade .18s ease; }
 @keyframes fade{ from{opacity:.4} to{opacity:1} }
 
@@ -145,7 +163,7 @@ main{ padding-bottom:calc(var(--nav-h) + 26px + env(safe-area-inset-bottom)); }
 
 /* 섹션 헤더 */
 .sec{
-  position:sticky; top:var(--hdr-h); z-index:20;
+  position:sticky; top:0; z-index:20;   /* v4.8.33 · #main 내부 스크롤 기준(헤더는 컨테이너 밖) */
   display:flex; align-items:center; gap:6px;
   padding:7px 14px 6px; background:color-mix(in srgb, var(--bg) 92%, transparent);
   backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
@@ -290,7 +308,7 @@ main{ padding-bottom:calc(var(--nav-h) + 26px + env(safe-area-inset-bottom)); }
 
 /* ───────── 검색 ───────── */
 .searchwrap{
-  position:sticky; top:var(--hdr-h); z-index:25;
+  position:sticky; top:0; z-index:25;   /* v4.8.33 · #main 내부 스크롤 기준 */
   padding:10px 12px 8px; background:color-mix(in srgb, var(--bg) 94%, transparent);
   backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
   border-bottom:1px solid var(--line);
@@ -651,7 +669,7 @@ main{ padding-bottom:calc(var(--nav-h) + 26px + env(safe-area-inset-bottom)); }
 
 /* ───────── 실시간 경제 뉴스 (v4.2) ───────── */
 .news-head{
-  position:sticky; top:var(--hdr-h); z-index:25;
+  position:sticky; top:0; z-index:25;   /* v4.8.33 · #main 내부 스크롤 기준 */
   display:flex; align-items:center; justify-content:space-between; gap:8px;
   padding:10px 14px 6px; background:color-mix(in srgb, var(--bg) 94%, transparent);
   backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);

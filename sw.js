@@ -79,8 +79,14 @@
  * v4.8.32: ↩️ v4.8.31a 에서 잘못 지운 우측 하단 ↑ 맨 위로 플로팅 버튼(#scrollTopBtn · .scrolltop · @keyframes scrolltopIn ·
  *          bindScrollTop/updateScrollTop/overlayOpen) 원상복구(스크롤 y>240 · 모달 열림 시 숨김 · 클릭 시 smooth 맨 위로).
  *          v4.8.31a 뒤로가기 가드 재작성은 그대로 유지 — 전 ?v= 쿼리 4.8.32 · 캐시 ml-v4.8.32.
+ * v4.8.33: 📜 내부 스크롤 컨테이너 방식 — 삼성 인터넷이 하단 가운데에 띄우는 '맨 위로 가기(⌅)' 버튼 방지.
+ *          html·body 바깥 스크롤 잠금(height:100% · overflow:hidden · overscroll-behavior-y:none) · body 세로 flex ·
+ *          #main 만 flex:1·min-height:0·overflow-y:auto 로 스크롤 · 헤더(.hdr) 고정 · 탭바(.tabbar) fixed ·
+ *          .sec/.searchwrap/.news-head sticky top:0 · window.scrollY/scrollTo/scrollBy → #main 컨테이너 기준
+ *          (appScrollTop/appScrollTo/appScrollBy · 탭 전환 시 scrollTop=0 · #scrollTopBtn 표시·클릭도 컨테이너 기준)
+ *          — 전 ?v= 쿼리 4.8.33 · 캐시 ml-v4.8.33.
  */
-const VERSION = 'ml-v4.8.32';
+const VERSION = 'ml-v4.8.33';
 const SHELL = [
   './',
   './index.html',

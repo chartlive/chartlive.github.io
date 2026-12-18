@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.8.32';
+const VERSION = 'v4.8.33';
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');
@@ -7466,7 +7466,7 @@ function newsAutoTick() {
   if (!NEWS.busy && now - NEWS.at >= NEWS_AUTO) loadNews(false, true);            // 60초 자동 갱신
 }
 function newsAnchor() {
-  if (window.scrollY < 140) return null;
+  if (appScrollTop() < 140) return null;   /* v4.8.33 · #main 내부 스크롤 기준 */
   for (const el of $$('#newsList .nitem')) {
     const r = el.getBoundingClientRect();
     if (r.bottom > 90) return { link: el.getAttribute('href'), top: r.top };
@@ -7478,7 +7478,7 @@ function newsRestore(anchor) {
   const el = $$('#newsList .nitem').find(a => a.getAttribute('href') === anchor.link);
   if (!el) return;
   const d = el.getBoundingClientRect().top - anchor.top;
-  if (Math.abs(d) > 4) window.scrollBy(0, d);
+  if (Math.abs(d) > 4) appScrollBy(d);   /* v4.8.33 · #main 내부 스크롤 기준 */
 }
 function renderNews(silent) {
   const chipsEl = $('#newsChips'), listEl = $('#newsList'), foot = $('#newsFoot');
@@ -7494,7 +7494,7 @@ function renderNews(silent) {
     if (NEWS.filter === b.dataset.ncat) return;
     NEWS.filter = b.dataset.ncat;
     renderNews();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    appScrollTo(0, true);   /* v4.8.33 · #main 내부 스크롤 기준 */
   };
   const items = newsByCat(NEWS.filter);
   listEl.textContent = '';
@@ -9910,13 +9910,38 @@ function setNav(nav) {
   }
   mountV480();       /* v4.8.0 · 슬롯에 위젯을 붙이고(첫 1회) 시세·뉴스 ctx 를 새로 넘긴다 */
   headerHeight();
-  window.scrollTo(0, 0);
-  updateScrollTop();  /* v4.8.1 · 탭 전환 직후 맨 위로 버튼 상태를 scrollY 에 맞춰 즉시 갱신 */
+  appScrollTo(0, false);   /* v4.8.33 · 탭 전환 시 내부 스크롤 컨테이너(#main)를 맨 위로 초기화 */
+  updateScrollTop();  /* v4.8.1 · 탭 전환 직후 맨 위로 버튼 상태를 scrollTop 에 맞춰 즉시 갱신 */
   saveView();
 }
 
+/* ── v4.8.33 · 내부 스크롤 컨테이너(#main) ──────────────────────────────
+   삼성 인터넷 브라우저가 하단 가운데에 자동으로 띄우는 '맨 위로 가기(⌅)' 버튼은
+   바깥(window) 스크롤이 있을 때만 나타난다. html·body 스크롤을 잠그고(styles.css)
+   본문 #main 만 스크롤되게 해서 그 버튼이 뜨지 않게 한다.
+   window.scrollY / window.scrollTo / window.scrollBy 를 쓰던 곳은 전부 이 컨테이너 기준으로 바꾼다. */
+function appScroller() { return document.getElementById('main'); }
+function appScrollTop() {
+  const el = appScroller();
+  return el ? el.scrollTop : (window.scrollY || 0);
+}
+function appScrollTo(top, smooth) {
+  const el = appScroller();
+  if (el) {
+    if (smooth && typeof el.scrollTo === 'function') el.scrollTo({ top, behavior: 'smooth' });
+    else el.scrollTop = top;
+    return;
+  }
+  if (smooth) window.scrollTo({ top, behavior: 'smooth' }); else window.scrollTo(0, top);
+}
+function appScrollBy(d) {
+  const el = appScroller();
+  if (el) el.scrollBy(0, d); else window.scrollBy(0, d);
+}
+
 /* ── v4.8.1 · 맨 위로 버튼 (하단 목록바 바로 위 · 오른쪽 구석) ──────────
-   window.scrollY > 240 일 때만 나타나고, 모달·시트가 열려 있으면 숨긴다. */
+   v4.8.33 · 내부 스크롤 컨테이너(#main)의 scrollTop > 240 일 때만 나타나고,
+   모달·시트가 열려 있으면 숨긴다. */
 function overlayOpen() {
   if (document.querySelector('.w480-modal-wrap')) return true;
   for (const sel of ['#sheet', '#modal', '#docModal', '#capModal', '#artModal', '#calModal', '#dramModal', '#reportModal', '#landOv']) {
@@ -9929,17 +9954,19 @@ let SCROLLTOP_RAF = 0;
 function updateScrollTop() {
   const btn = $('#scrollTopBtn');
   if (!btn) return;
-  const show = window.scrollY > 240 && !overlayOpen();
+  const show = appScrollTop() > 240 && !overlayOpen();
   if (btn.hidden !== !show) btn.hidden = !show;
 }
 function bindScrollTop() {
   const btn = $('#scrollTopBtn');
   if (!btn) return;
-  btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  btn.addEventListener('click', () => appScrollTo(0, true));
   const queue = () => {
     if (SCROLLTOP_RAF) return;
     SCROLLTOP_RAF = requestAnimationFrame(() => { SCROLLTOP_RAF = 0; updateScrollTop(); });
   };
+  const sc = appScroller();
+  if (sc) sc.addEventListener('scroll', queue, { passive: true });   /* v4.8.33 · 내부 스크롤 컨테이너 */
   window.addEventListener('scroll', queue, { passive: true });
   window.addEventListener('resize', queue, { passive: true });
   /* 시트·모달은 hidden/클래스가 바뀌어 열리고 닫힌다 — DOM 변화를 엿봐 바로 반영 */
