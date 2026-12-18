@@ -1897,6 +1897,40 @@ async function shareMeta(target, ctx) {
   if (SHARE_CACHE.size > 300) SHARE_CACHE.delete(SHARE_CACHE.keys().next().value);
   return v;
 }
+/* v4.8.3 · 카톡 미리보기 하단에 우리 사이트 이름이 확실히 보이도록 설명 앞에 브랜드 접두사를 붙인다 */
+const SHARE_BRAND = '📊 마켓라이브(chartlive.github.io) · ';
+function brandDesc(s) {
+  const t = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+  if (t.indexOf('마켓라이브') >= 0) return t.slice(0, 200);
+  return (SHARE_BRAND + (t || '실시간 시세·수급·차트와 함께 보기')).slice(0, 200);
+}
+const SHORT_TTL = 30 * 86400;               // 단축 링크 보관 30일
+const SHORT_BASE = 'https://chartlive-proxy.chartlive.workers.dev';
+function shortCodeFor(u, salt) {
+  return (hash32(String(u) + (salt ? '|' + salt : '')) + hash32('ml|' + String(u) + '|' + (salt || 0))).slice(0, 6).toLowerCase();
+}
+async function shortSave(env, body) {
+  const tu = safeFetchUrl(String((body && body.url) || ''));
+  if (!tu) return { ok: false, error: 'bad url' };
+  if (!env.KIS_KV) return { ok: false, error: 'kv unavailable' };
+  const u = tu.toString();
+  const title = String((body && body.title) || '').replace(/\s+/g, ' ').trim().slice(0, 140);
+  const src = String((body && body.src) || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+  const imgU = safeFetchUrl(String((body && body.img) || ''));
+  const img = imgU ? imgU.toString() : '';
+  let code = '', reused = false, rec = null;
+  for (let salt = 0; salt < 6; salt++) {
+    const c = shortCodeFor(u, salt ? salt : 0);
+    let cur = null;
+    try { cur = await env.KIS_KV.get('short:' + c, 'json'); } catch (_) {}
+    if (!cur) { code = c; break; }
+    if (cur.u === u) { code = c; reused = true; rec = cur; break; }
+  }
+  if (!code) return { ok: false, error: 'code collision' };
+  const out = { u, t: title || (rec && rec.t) || '', i: img || (rec && rec.i) || '', s: src || (rec && rec.s) || '', ts: Date.now() };
+  try { await env.KIS_KV.put('short:' + code, JSON.stringify(out), { expirationTtl: SHORT_TTL }); } catch (_) { return { ok: false, error: 'kv put fail' }; }
+  return { ok: true, code, reused, path: '/s/' + code, shortUrl: SHORT_BASE + '/s/' + code };
+}
 function shareHtml(o) {
   const title = escHtmlShare(o.title);
   const desc = escHtmlShare(o.desc);
@@ -1906,7 +1940,7 @@ function shareHtml(o) {
     '<title>' + title + '</title>' +
     '<meta name="viewport" content="width=device-width,initial-scale=1">' +
     '<meta property="og:type" content="article">' +
-    '<meta property="og:site_name" content="마켓라이브">' +
+    '<meta property="og:site_name" content="마켓라이브 · 실시간 증시">' +
     '<meta property="og:title" content="' + title + '">' +
     '<meta property="og:description" content="' + desc + '">' +
     '<meta property="og:image" content="' + img + '">' +
@@ -2715,9 +2749,9 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders() });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.8.0', site: '4.8.3', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.8.1', site: '4.8.3', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           kv: !!env.KIS_KV, ai: !!env.AI, aiModel: AI_OK_MODEL || '',
-          feats: ['hangang', 'trend/futures', 'ranking/kr', 'poll', 'translate', 'ai/chat', 'share', 'report/daily', 'report/cron'],
+          feats: ['hangang', 'trend/futures', 'ranking/kr', 'poll', 'translate', 'ai/chat', 'share', 'report/daily', 'report/cron', 'short'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
           keyHint: String(env.KIS_APP_KEY || '').slice(-2), night: nightNow(), t: new Date().toISOString() });
       }
@@ -3229,6 +3263,40 @@ export default {
         return jbody(d, code, { 'cache-control': 'no-store' });
       }
 
+      /* ── v4.8.3 · 🔗 단축 링크 — POST /s {url,title,img,src} → 6자리 코드(KV short:{code} 30일) · GET /s/:code ── */
+      if (p === '/s' && request.method === 'POST') {
+        let body = null;
+        try { const raw = await request.text(); if (raw.length > 8192) return jbody({ ok: false, error: 'payload too large' }, 413); body = raw ? JSON.parse(raw) : null; } catch (_) { body = null; }
+        if (!body || typeof body !== 'object') return jbody({ ok: false, error: 'invalid json' }, 400);
+        const d = await shortSave(env, body);
+        return jbody(d, d.ok ? 200 : (d.error === 'bad url' ? 400 : 503), { 'cache-control': 'no-store' });
+      }
+      const shortMatch = p.match(/^\/s\/([A-Za-z0-9]{4,12})$/);
+      if (shortMatch && (request.method === 'GET' || request.method === 'HEAD')) {
+        const code = shortMatch[1].toLowerCase();
+        let rec = null;
+        try { rec = env.KIS_KV ? await env.KIS_KV.get('short:' + code, 'json') : null; } catch (_) {}
+        const ua = request.headers.get('user-agent') || '';
+        const isBot = BOT_UA.test(ua);
+        if (!rec || !rec.u) {
+          if (!isBot) return new Response(null, { status: 302, headers: { location: SITE_URL, 'cache-control': 'no-store' } });
+          return new Response(shareHtml({ title: '마켓라이브 · 실시간 증시', desc: brandDesc('실시간 시세·수급·차트와 함께 보기'), image: SHARE_FALLBACK_IMG, link: SITE_URL, publisher: 'chartlive.github.io' }),
+            { status: 404, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
+        }
+        const appLink = SITE_URL + '?nav=news&article=' + encodeURIComponent(rec.u);
+        /* 사람·일반 브라우저 → 앱으로 즉시 이동(봇에게는 절대 302 금지) */
+        if (!isBot) return new Response(null, { status: 302, headers: { location: appLink, 'cache-control': 'no-store' } });
+        let title = rec.t || '', desc = '', image = rec.i || '', pub = rec.s || '';
+        try { pub = pub || (new URL(rec.u)).hostname.replace(/^www\./, ''); } catch (_) {}
+        if (!title) {
+          let m = null;
+          try { m = await shareMeta(rec.u, ctx); } catch (_) {}
+          if (m) { title = m.title || ''; desc = m.desc || ''; image = image || m.image || ''; pub = pub || m.publisher || ''; }
+        }
+        return new Response(shareHtml({ title: (title || '마켓라이브 뉴스').slice(0, 120), desc: brandDesc(desc || '실시간 시세·수급·차트와 함께 보기'), image: shareImg(image), link: appLink, publisher: pub }),
+          { status: 200, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300', 'x-share': 'short' } });
+      }
+
       /* ── v1.7.0 · 🔗 공유 미리보기 — 봇은 OG HTML, 사람은 앱 딥링크로 302 ── */
       if (p === '/s' || p === '/share') {
         const rawTarget = url.searchParams.get('u') || url.searchParams.get('url') || '';
@@ -3237,14 +3305,14 @@ export default {
         const isBot = BOT_UA.test(ua);
         const tu = safeFetchUrl(rawTarget);
         if (!tu) {
-          return new Response(shareHtml({ title: '마켓라이브 · 실시간 시세', desc: '국장·미장·선물·환율·코인·금리 한 화면에.', image: SHARE_FALLBACK_IMG, link: SITE_URL, publisher: 'chartlive.github.io' }),
+          return new Response(shareHtml({ title: '마켓라이브 · 실시간 증시', desc: brandDesc('국장·미장·선물·환율·코인·금리 한 화면에. 실시간 시세·수급·차트와 함께 보기'), image: SHARE_FALLBACK_IMG, link: SITE_URL, publisher: 'chartlive.github.io' }),
             { status: 200, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300' } });
         }
         /* 사람·일반 브라우저 → 앱으로 즉시 이동(봇에게는 절대 302 금지) */
         if (!isBot) return new Response(null, { status: 302, headers: { location: appLink, 'cache-control': 'no-store' } });
         const m = await shareMeta(tu.toString(), ctx);
         const title = (m.title || (m.publisher ? m.publisher + ' 뉴스' : '마켓라이브 뉴스')).slice(0, 120);
-        const desc = (m.desc || (m.title ? m.title : '기사 원문을 마켓라이브에서 바로 보세요.')).slice(0, 200);
+        const desc = brandDesc(m.desc || (m.title ? m.title : '실시간 시세·수급·차트와 함께 보기'));
         const html = shareHtml({
           title, desc, image: shareImg(m.image), link: appLink,
           publisher: m.publisher || tu.hostname.replace(/^www\./, ''),

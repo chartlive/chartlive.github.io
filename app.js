@@ -7684,7 +7684,7 @@ function openNewsArticle(link, seed) {
   ART.cur = {
     link: it.link, title: newsClean(it.title, 200), src: it.src || '', ts: it.ts || 0,
     cat: it.cat || '', desc: it.desc || '', image: '', publisher: '', published: '',
-    paragraphs: [], loaded: false,
+    paragraphs: [], loaded: false, shortUrl: '', shortCode: '', _shortBusy: false,
   };
   ART.imgOk = false;
   ART.tr = null; ART.trOn = false; ART.trBusy = false; ART.note = '';
@@ -7697,6 +7697,8 @@ function openNewsArticle(link, seed) {
   m.hidden = false;
   const back = $('#artBack'); if (back) back.hidden = false;
   loadNewsArticleBody(ART.cur);
+  /* v4.8.3 · 단축 링크를 미리 받아둔다 — 공유 버튼 클릭 순간에는 즉시 navigator.share (제스처 타이밍 유지) */
+  artWarmShort(ART.cur);
 }
 function escHtml(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -7808,6 +7810,7 @@ async function loadNewsArticleBody(A) {
       /* 본문(제목)이 새로 왔으면 이전 번역은 버린다 — 화면과 다른 제목이 남지 않게 */
       ART.tr = null; ART.trOn = false;
       artPaint();
+      artWarmShort(A);      /* v4.8.3 · 제목·대표사진이 확정된 뒤 단축 링크 메타 갱신 */
     } else {
       A.note = '원문이 열리지 않아 요약으로 보여드려요. 아래 `원문 보기`를 눌러주세요.';
       artPaint();
@@ -7838,18 +7841,46 @@ function closeNewsArticle() {
    v4.8.2 · 카톡·단톡방 미리보기에 기사 사진·제목이 뜨도록 워커의 /s(공유 미리보기)를 거친다.
    봇(카카오톡 스크랩 등)에게는 OG 메타가 담긴 HTML, 사람에게는 302 로 ?nav=news&article= 딥링크.
    제목·언론사를 쿼리에 넣지 않는다 — 한글이 %EB… 로 붙어 링크가 외계어처럼 길어지던 원인. */
+/* v4.8.3 · 단축 링크(POST /s) — 기사 모달이 열릴 때 미리 받아 ART.cur.shortUrl 에 둔다.
+   같은 URL 이면 워커가 같은 6자리 코드를 재사용한다. 실패해도 기존 /s?u= 링크로 공유된다. */
+async function artWarmShort(A) {
+  if (!A || !A.link) return '';
+  if (A.shortUrl && A.shortUrl.endsWith('/s/' + A.shortCode)) return A.shortUrl;
+  if (A._shortBusy) return A.shortUrl || '';
+  A._shortBusy = true;
+  try {
+    const r = await fetch(CF_PROXY + '/s', {
+      method: 'POST', cache: 'no-store', mode: 'cors',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ url: A.link, title: A.title || '', img: A.image || '', src: A.src || A.publisher || '' }),
+    });
+    const j = await r.json();
+    if (j && j.ok && j.shortUrl) { A.shortUrl = j.shortUrl; A.shortCode = j.code || ''; }
+  } catch (_) {}
+  finally { A._shortBusy = false; }
+  return A.shortUrl || '';
+}
 function artDeeplink(A) {
   try {
     if (!A || !A.link) return 'https://' + CAP_SITE + '/';
+    if (A.shortUrl) return A.shortUrl;                       // v4.8.3 · /s/<6자리> 단축 링크
     return CF_PROXY + '/s?u=' + encodeURIComponent(A.link);
   } catch (_) { return 'https://' + CAP_SITE + '/'; }
 }
 async function artShareLink() {
   const A = ART.cur; if (!A) return;
-  const url = artDeeplink(A);
+  /* 모바일 navigator.share 는 클릭 직후 바로 호출해야 한다 — 모달을 열 때 미리 받아 둔 단축 링크를 쓴다 */
+  let url = A.shortUrl || '';
+  if (!url) {
+    try {
+      url = await Promise.race([artWarmShort(A), new Promise((res) => setTimeout(() => res(''), 450))]);
+    } catch (_) {}
+  }
+  if (!url) url = artDeeplink(A);
+  /* v4.8.3 · 공유 문구 — 제목 + 우리 사이트 안내 한 줄 + 짧은 링크(사이트 노출 강화) */
+  const text = `📰 ${A.title}\n📊 ${AI_TXT('마켓라이브에서 실시간 차트·시황 보기')}\n${url}`;
   /* v4.8.2 · 안드로이드 navigator.share 는 title·text·url 을 스스로 이어 붙여
      제목·URL 이 두 번씩 찍혔다 — text 한 덩어리만 넘긴다. */
-  const text = `📰 ${A.title}\n${url}`;
   try {
     if (navigator.share) { await navigator.share({ text }); toast(homeT('링크를 공유했어요')); return; }
   } catch (e) {

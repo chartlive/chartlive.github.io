@@ -31,6 +31,7 @@ window.ML_I18N_DATA = {
     ["'앱 검사' 진행 후 설치 완료", "'App check' runs, then installation completes", '"应用检查"后安装完成', '「アプリ検査」の後インストール完了'],
     ['앱 검사가 잠시 진행된 뒤 설치가 완료돼요! 바탕화면이나 앱 목록에서 확인해 보세요.', "After a quick app check, installation completes! Check your home screen or app list.", '应用检查片刻后安装完成！请从主屏幕或应用列表中确认。', 'アプリ検査が少し進んだ後インストールが完了します！ホーム画面またはアプリ一覧で確認してください。'],
     ['마켓라이브 데일리 리포트', 'MarketLive Daily Report', 'MarketLive 每日行情报告', 'マーケットライブ デイリー相場レポート'],
+    ['마켓라이브에서 실시간 차트·시황 보기', 'Live charts & market view on MarketLive', '在MarketLive查看实时图表与行情', 'マーケットライブでリアルタイムチャート・相場を見る'],
     /* ── v4.8.2 · D램·낸드 현물가 기준일(실시간 아님) 표기 ── */
     ['기준', 'as of', '基准', '基準日'],
     ['일간 발표 · 실시간 아님', 'daily release · not real-time', '每日发布 · 非实时', '日次発表 · リアルタイムではない'],

@@ -6,7 +6,7 @@
   LD_LIBRARY_PATH=/workspace/.chromeruntime/lib python3 tests/verify_v483.py --local
 """
 import argparse, asyncio, functools, http.server, json, os, re, socketserver, sys, threading, time
-import urllib.request
+import urllib.parse, urllib.request
 from playwright.async_api import async_playwright
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
@@ -104,6 +104,34 @@ async def new_page(b, base, port=None, ua=UA):
     return ctx, pg, errs, con
 
 
+def bot_meta(url, ua="kakaotalk-scrap/1.0", origin=None, method="GET", data=None):
+    """공유 링크를 봇/사람 UA 로 직접 받아 상태·og 메타·리다이렉트를 뽑는다"""
+    class NoRedir(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, *a, **k):
+            return None
+    hdrs = {"User-Agent": ua}
+    if origin:
+        hdrs["Origin"] = origin
+    if data is not None:
+        hdrs["Content-Type"] = "application/json"
+    req = urllib.request.Request(url, headers=hdrs, method=method, data=(json.dumps(data).encode() if data is not None else None))
+    opener = urllib.request.build_opener(NoRedir)
+    try:
+        with opener.open(req, timeout=25) as r:
+            body = r.read().decode("utf-8", "replace")
+            status, location = r.status, r.headers.get("location", "")
+    except urllib.error.HTTPError as e:
+        body = e.read().decode("utf-8", "replace")
+        status, location = e.code, e.headers.get("location", "")
+    except Exception as e:
+        return {"status": 0, "err": str(e)[:80]}
+    def meta(k):
+        m = re.search(r'<meta (?:property|name)="' + re.escape(k) + r'" content="([^"]*)"', body)
+        return m.group(1) if m else ""
+    return {"status": status, "location": location, "title": meta("og:title"), "image": meta("og:image"),
+            "desc": meta("og:description"), "site": meta("og:site_name"), "ogurl": meta("og:url")}
+
+
 async def wait_banner(pg, timeout=30000):
     await wait_until(pg, "() => !!document.querySelector('#reportBanner')", timeout)
     return await wait_until(
@@ -189,6 +217,46 @@ async def main():
             check("shareText 에 단톡방 번호 4단 + 딥링크 포함",
                   all(k in (j.get("shareText") or "") for k in ("1. 오늘 시장 한눈에 보기", "2. 반도체·주요 섹터 체크", "3. 환율·금리·매크로 흐름", "4. 오늘/내일 체크 일정", "👉 실시간 차트·수급: https://chartlive.github.io/?nav=report")),
                   (j.get("shareText") or "")[:80])
+
+        # ═══════════ 1b) 🔗 단축 링크 POST /s · GET /s/:code · 브랜드 OG ═══════════
+        if not a.local:
+            R["short"] = await pg.evaluate("""async (w) => {
+                const it = (NEWS.items || []).find(x => /newsis|cnbc/.test(x.link || ''));
+                const u = it ? it.link : 'https://www.newsis.com/view/NISX20261218_0003330001';
+                const post = async (b) => (await fetch(w + '/s', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) })).json();
+                const a = await post({ url: u, title: '마켓라이브 단축 링크 테스트 기사', img: 'https://chartlive.github.io/icons/icon-512.png', src: '테스트' });
+                const b2 = await post({ url: u, title: '마켓라이브 단축 링크 테스트 기사', img: 'https://chartlive.github.io/icons/icon-512.png', src: '테스트' });
+                const c = await post({ url: u + '#other', title: '다른 기사', img: '', src: '테스트' });
+                return { u, a, b2, c };
+            }""", WORKER)
+            sh = R["short"]
+            a1, b2, c1 = sh["a"], sh["b2"], sh["c"]
+            check("POST /s → 6자리 단축 코드 · /s/<code> URL 발급",
+                  a1.get("ok") and re.fullmatch(r"[a-z0-9]{6}", a1.get("code") or "") and a1.get("shortUrl") == WORKER + "/s/" + a1.get("code"), a1)
+            check("같은 URL 다시 발급 → 같은 코드 재사용(reused=true)", b2.get("ok") and b2.get("code") == a1.get("code") and b2.get("reused") is True, b2)
+            check("다른 URL → 다른 단축 코드", c1.get("ok") and c1.get("code") != a1.get("code"), (a1.get("code"), c1.get("code")))
+            short_url = WORKER + "/s/" + a1.get("code")
+            bot = bot_meta(short_url, ua="kakaotalk-scrap/1.0")
+            R["short_bot"] = bot
+            check("GET /s/<code> 카톡 봇 UA → 200 OG HTML · og:title=저장된 제목",
+                  bot.get("status") == 200 and bot.get("title") == "마켓라이브 단축 링크 테스트 기사", bot.get("title"))
+            check("OG: og:site_name '마켓라이브 · 실시간 증시'", bot.get("site") == "마켓라이브 · 실시간 증시", bot.get("site"))
+            check("OG: og:description 에 '마켓라이브(chartlive.github.io)' 브랜드 노출",
+                  "마켓라이브" in (bot.get("desc") or "") and "chartlive.github.io" in (bot.get("desc") or ""), (bot.get("desc") or "")[:80])
+            check("OG: og:image 가 이미지 프록시(/news/img?url=) · og:url 은 ?nav=news&article= 딥링크",
+                  "/news/img?url=" in (bot.get("image") or "") and "nav=news&article=" in (bot.get("ogurl") or ""), (bot.get("image") or "")[:60])
+            hum = bot_meta(short_url, ua=UA)
+            R["short_human"] = {"status": hum.get("status"), "location": (hum.get("location") or "")[:120]}
+            check("GET /s/<code> 사람(브라우저 UA) → 302 https://chartlive.github.io/?nav=news&article=…",
+                  hum.get("status") == 302 and hum.get("location", "").startswith("https://chartlive.github.io/?nav=news&article="), R["short_human"])
+            # 기존 /s?u= 하위호환 + 브랜드 OG
+            oldu = bote = bot_meta(WORKER + "/s?u=" + urllib.parse.quote(sh["u"], safe=""), ua="kakaotalk-scrap/1.0")
+            R["old_s"] = {"status": bote.get("status"), "site": bote.get("site"), "desc": (bote.get("desc") or "")[:60]}
+            check("기존 GET /s?u= 하위호환 유지 + og:site_name·description 브랜드 노출",
+                  bote.get("status") == 200 and bote.get("site") == "마켓라이브 · 실시간 증시" and "마켓라이브" in (bote.get("desc") or ""), R["old_s"])
+            # 허용되지 않은 Origin 의 POST /s 는 403
+            evil = bot_meta(WORKER + "/s", ua=UA, origin="https://evil.example", method="POST", data={"url": sh["u"]})
+            check("POST /s — 허용되지 않은 Origin 은 403", evil.get("status") == 403, evil.get("status"))
 
         # ═══════════ 2) 배너 실제 클릭 → 리포트 모달 ═══════════
         await tap(pg, "#reportBanner")
@@ -370,6 +438,42 @@ async def main():
         ci = R["i18n"]
         check("새 문구 4개국어 번역(속보 안내·앱 검사 토스트·카톡 인앱 설치 3종) 등록",
               all(v and v["n"] == 4 and v["en"] and v["zh"] and v["ja"] and v["en"] != v["zh"] for v in ci.values()), {k: (v or {}).get("en", "")[:30] for k, v in ci.items()})
+
+        # ═══════════ 9b) 기사 공유 — 단축 링크 · 브랜드 문구 (실제 클릭) ═══════════
+        if await pg.query_selector_all("#newsList .nitem"):
+            await tap(pg, "#newsList .nitem")
+            await wait_until(pg, "() => { const m=document.querySelector('#artModal'); return m && !m.hidden; }", 8000)
+            await wait_until(pg, "() => !!(window.ART && ART.cur && ART.cur.shortUrl)", 15000)
+            R["art"] = await pg.evaluate("""async () => {
+                const calls = [];
+                try { Object.defineProperty(navigator, 'share', { value: async (o) => { calls.push(o); }, configurable: true }); } catch (e) {}
+                window.__artShare = calls;
+                return { cur: !!ART.cur, shortUrl: (ART.cur && ART.cur.shortUrl) || '', code: (ART.cur && ART.cur.shortCode) || '', title: (ART.cur && ART.cur.title) || '' };
+            }""")
+            await tap(pg, "#artLink")
+            await pg.wait_for_timeout(700)
+            R["artShare"] = await pg.evaluate("() => (window.__artShare || []).map(o => ({ text: o.text || '', title: o.title || '', url: o.url || '' }))")
+            st = (R["artShare"] or [{}])[0].get("text", "")
+            R["artShareText"] = st
+            lines = st.split("\n")
+            check("기사 모달 열면 단축 링크를 미리 받아 ART.cur.shortUrl 에 저장(/s/<6자리>)",
+                  bool(R["art"]["shortUrl"]) and re.search(r"/s/[a-z0-9]{6}$", R["art"]["shortUrl"]) is not None, R["art"].get("shortUrl"))
+            check("기사 🔗 링크 공유 실제 클릭 → 공유 문구에 짧은 /s/<6자리> URL (?u= 긴 쿼리 없음)",
+                  bool(st) and re.search(r"https://chartlive-proxy\.chartlive\.workers\.dev/s/[a-z0-9]{6}", st) is not None and "/s?u=" not in st, st.replace("\n", " | ")[:160])
+            check("공유 문구 3줄 구성: '📰 제목' / '📊 마켓라이브에서 실시간 차트·시황 보기' / 링크",
+                  len(lines) >= 3 and lines[0].startswith("📰 ") and lines[1] == "📊 마켓라이브에서 실시간 차트·시황 보기" and re.search(r"/s/[a-z0-9]{6}", lines[2]) is not None, lines)
+            check("공유 인자에 title·url 중복 없음(text 한 덩어리)",
+                  bool(R["artShare"]) and "title" not in R["artShare"][0] and "url" not in R["artShare"][0], list((R["artShare"] or [{}])[0].keys()))
+            R["artShareEn"] = await pg.evaluate("""() => {
+                const row = ((window.ML_I18N_DATA && ML_I18N_DATA.ui) || []).find(r => Array.isArray(r) && r[0] === '마켓라이브에서 실시간 차트·시황 보기');
+                return row || null;
+            }""")
+            check("공유 안내줄 4개국어 등록(영어 Live charts & market view on MarketLive)",
+                  bool(R["artShareEn"]) and R["artShareEn"][1] == "Live charts & market view on MarketLive", R["artShareEn"])
+            await tap(pg, "#artClose")
+            await pg.wait_for_timeout(300)
+        else:
+            check("뉴스 목록에 기사가 있어야 공유 단축 링크 검증 가능", False, "no .nitem")
 
         # ═══════════ 10) 회귀 — AI 비서 · 캡처 · 뒤로가기 가드 ═══════════
         await tap(pg, '#tabbar [data-nav="home"]')
