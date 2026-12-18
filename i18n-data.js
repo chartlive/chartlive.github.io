@@ -193,7 +193,7 @@ window.ML_I18N_DATA = {
     ['📈 선물', '📈 Futures', '📈 期货', '📈 先物'],
     ['아직 관심종목이 없어요.', 'No watchlist items yet.', '自选列表还是空的。', 'ウォッチリストはまだ空です。'],
     ['에서 종목을 찾아 ⭐를 눌러 담아보세요.', 'Find a symbol in Search and tap ⭐ to add it.', '在搜索中找到标的并按⭐添加。', '検索で銘柄を探して⭐を押すと追加できます。'],
-    ['국내는 네이버 금융(한국거래소), 해외는 CNBC, 코인은 업비트·빗썸 기준이에요.', 'Korean quotes from Naver Finance (KRX), global from CNBC, crypto from Upbit/Bithumb.', '韩国行情来自Naver金融（韩国交易所），海外来自CNBC，加密货币来自Upbit·Bithumb。', '韓国はNaverファイナンス（韓国取引所）、海外はCNBC、暗号資産はUpbit·Bithumbが基準です。'],
+    ['국내는 네이버 금융(한국거래소), 해외는 CNBC, 코인은 업비트 기준이에요.', 'Korean quotes from Naver Finance (KRX), global from CNBC, crypto from Upbit.', '韩国行情来自Naver金融（韩国交易所），海外来自CNBC，加密货币来自Upbit。', '韓国はNaverファイナンス（韓国取引所）、海外はCNBC、暗号資産はUpbitが基準です。'],
     ['시세는 참고용이며 투자 판단의 책임은 본인에게 있습니다.', 'Quotes are for reference only; investment decisions are your own responsibility.', '行情仅供参考，投资判断的责任在于本人。', '相場は参考情報であり、投資判断の責任はご本人にあります。'],
 
     /* ── 상세 시트 ── */
@@ -226,7 +226,7 @@ window.ML_I18N_DATA = {
     ['달러 환산', 'In USD', '折合美元', 'ドル換算'],
     ['시세 없음', 'No quote', '无行情', '相場なし'],
     ['<b>금·은은 국제 현물(XAU/USD·XAG/USD, $/oz) 기준</b>이고 등락률·전일가·차트까지 모두 같은 현물 시세로 보여줘요.', '<b>Gold and silver follow the international spot price (XAU/USD, XAG/USD, $/oz).</b> Changes, previous close and the chart use the same spot series.', '<b>黄金·白银以国际现货（XAU/USD·XAG/USD，美元/盎司）为基准</b>，涨跌幅、前一日价格与图表均采用同一现货行情。', '<b>金・銀は国際現物（XAU/USD・XAG/USD、$/oz）基準</b>で、騰落率・前日値・チャートも同じ現物相場で表示します。'],
-    ['코인 원화 시세는 업비트(막히면 빗썸) 기준, 김치프리미엄은 코인베이스 달러 × 원/달러로 계산해요.', 'KRW crypto quotes use Upbit (Bithumb as a fallback); the Kimchi premium is Coinbase USD times USD/KRW.', '加密货币韩元行情以Upbit（被限制时用Bithumb）为基准，泡菜溢价按Coinbase美元×韩元/美元计算。', '暗号資産のウォン相場はUpbit（不可時はBithumb）基準、キムチプレミアムはCoinbaseのドル価格×ドル/ウォンで計算します。'],
+    ['코인 원화 시세는 업비트 기준(전일 종가 09:00 KST), 김치프리미엄은 코인베이스 달러 × 원/달러로 계산해요.', 'KRW crypto quotes use Upbit (previous close at 09:00 KST); the Kimchi premium is Coinbase USD times USD/KRW.', '加密货币韩元行情以Upbit为基准（前收盘价09:00 KST），泡菜溢价按Coinbase美元×韩元/美元计算。', '暗号資産のウォン相場はUpbit基準（前日終値09:00 KST）、キムチプレミアムはCoinbaseのドル価格×ドル/ウォンで計算します。'],
     ['프리·애프터 시세는 <b>넥스트레이드(NXT)</b> 기준이고, 정규장 종가는 <b>한국거래소(KRX)</b> 기준이에요.', 'Pre/after-hours quotes come from <b>Nextrade (NXT)</b>; the regular close is the <b>KRX</b> close.', '盘前·盘后行情以<b>Nextrade（NXT）</b>为基准，正规市场收盘价以<b>韩国交易所（KRX）</b>为基准。', 'プレ・アフターは<b>Nextrade（NXT）</b>基準、通常取引の終値は<b>韓国取引所（KRX）</b>基準です。'],
     ['국내 시세는 네이버 금융(한국거래소 기준)에서 받아와요.', 'Korean quotes come from Naver Finance (KRX data).', '韩国行情来自Naver金融（韩国交易所数据）。', '韓国の相場はNaverファイナンス（韓国取引所基準）から取得します。'],
     ['해외 시세는 CNBC Quote 기준이며, 장 마감 뒤에는 마지막 거래가가 표시돼요.', 'Global quotes come from CNBC Quote; after the close the last traded price is shown.', '海外行情以CNBC Quote为基准，收盘后显示最后成交价。', '海外の相場はCNBC Quote基準で、取引終了後は直近の約定価格を表示します。'],
@@ -414,13 +414,13 @@ window.ML_I18N_DATA = {
     ['해외 지수·선물·환율·금리·미국 주식', 'Global indices, futures, FX, rates & US stocks', '海外指数·期货·汇率·利率·美国股票', '海外指数・先物・為替・金利・米国株'],
     ['CNBC Quote · 2초 폴링', 'CNBC Quote · 2s polling', 'CNBC Quote · 2秒轮询', 'CNBC Quote · 2秒ポーリング'],
     ['코인 원화', 'Crypto (KRW)', '加密货币（韩元）', '暗号資産（ウォン）'],
-    ['업비트 WebSocket 실시간 · 빗썸 폴백', 'Upbit WebSocket · Bithumb fallback', 'Upbit WebSocket实时 · Bithumb备用', 'Upbit WebSocket・Bithumbフォールバック'],
+    ['업비트 WebSocket 실시간', 'Upbit WebSocket live', 'Upbit WebSocket实时', 'Upbit WebSocketリアルタイム'],
     ['코인 달러', 'Crypto (USD)', '加密货币（美元）', '暗号資産（ドル）'],
     ['코인베이스', 'Coinbase', 'Coinbase', 'Coinbase'],
     ['금·은 현물', 'Gold & silver spot', '黄金·白银现货', '金・銀 現物'],
     ['CNBC 현물(XAU/USD·XAG/USD) 가격·등락·차트 (폴백 gold-api)', 'CNBC spot (XAU/USD, XAG/USD) price, change and chart (gold-api fallback)', 'CNBC现货（XAU/USD·XAG/USD）价格、涨跌与图表（备用gold-api）', 'CNBC現物（XAU/USD・XAG/USD）価格・騰落・チャート（gold-apiフォールバック）'],
     ['차트 OHLC 캔들', 'Chart OHLC candles', '图表OHLC K线', 'チャートOHLC足'],
-    ['업비트·빗썸·네이버·CNBC bars·Yahoo', 'Upbit, Bithumb, Naver, CNBC bars, Yahoo', 'Upbit·Bithumb·Naver·CNBC bars·Yahoo', 'Upbit・Bithumb・Naver・CNBC bars・Yahoo'],
+    ['업비트·네이버·CNBC bars·Yahoo', 'Upbit, Naver, CNBC bars, Yahoo', 'Upbit·Naver·CNBC bars·Yahoo', 'Upbit・Naver・CNBC bars・Yahoo'],
     ['시장 심리·경제 일정', 'Sentiment & calendar', '市场情绪·经济日程', '市場心理・経済指標'],
     ['alternative.me · CBOE · 연준·BLS·한국은행', 'alternative.me · CBOE · Fed · BLS · BOK', 'alternative.me · CBOE · 美联储·BLS·韩国银行', 'alternative.me · CBOE · FRB・BLS・韓国銀行'],
     ['실시간 경제 뉴스', 'Live economic news', '实时经济新闻', 'リアルタイム経済ニュース'],
@@ -463,7 +463,7 @@ window.ML_I18N_DATA = {
     ['상위', 'Top', '前', '上位'],
     ['종목', 'symbols', '个标的', '銘柄'],
     ['시세 기준', 'Quotes as of', '行情基准', '相場基準'],
-    ['네이버 금융 · CNBC · 업비트/빗썸 · Yahoo 기준', 'Naver Finance · CNBC · Upbit/Bithumb · Yahoo', 'Naver金融 · CNBC · Upbit/Bithumb · Yahoo', 'Naverファイナンス · CNBC · Upbit/Bithumb · Yahoo'],
+    ['네이버 금융 · CNBC · 업비트 · Yahoo 기준', 'Naver Finance · CNBC · Upbit · Yahoo', 'Naver金融 · CNBC · Upbit · Yahoo', 'Naverファイナンス · CNBC · Upbit · Yahoo'],
     ['미리보기', 'preview', '预览', 'プレビュー'],
     ['배포', 'release', '发布', 'リリース'],
 
@@ -509,14 +509,11 @@ window.ML_I18N_DATA = {
 
     /* ── 차트 데이터 출처 · 오류 ── */
     ['업비트 캔들', 'Upbit candles', 'Upbit K线', 'Upbit足'],
-    ['빗썸 캔들', 'Bithumb candles', 'Bithumb K线', 'Bithumb足'],
     ['네이버 분봉', 'Naver minute bars', 'Naver分钟K线', 'Naver分足'],
     ['네이버 일봉', 'Naver daily bars', 'Naver日线', 'Naver日足'],
     ['계산', 'Calculated', '计算', '計算'],
     ['업비트', 'Upbit', 'Upbit', 'Upbit'],
-    ['빗썸', 'Bithumb', 'Bithumb', 'Bithumb'],
     ['업비트 실시간', 'Upbit live', 'Upbit实时', 'Upbit リアルタイム'],
-    ['빗썸 실시간', 'Bithumb live', 'Bithumb实时', 'Bithumb リアルタイム'],
     ['COMEX 선물', 'COMEX futures', 'COMEX期货', 'COMEX先物'],
     ['금 현물', 'Gold spot', '黄金现货', '金現物'],
     ['은 현물', 'Silver spot', '白银现货', '銀現物'],
@@ -524,8 +521,6 @@ window.ML_I18N_DATA = {
     ['파생 차트 미지원', 'Derived chart unavailable', '派生的图表不可用', '派生チャート非対応'],
     ['업비트 캔들 없음', 'No Upbit candles', '无Upbit K线', 'Upbit足なし'],
     ['업비트 캔들 형식 오류', 'Bad Upbit candle format', 'Upbit K线格式错误', 'Upbit足の形式エラー'],
-    ['빗썸 캔들 없음', 'No Bithumb candles', '无Bithumb K线', 'Bithumb足なし'],
-    ['빗썸 캔들 부족', 'Not enough Bithumb candles', 'Bithumb K线不足', 'Bithumb足が不足'],
     ['네이버 분봉 없음', 'No Naver minute bars', '无Naver分钟K线', 'Naver分足なし'],
     ['네이버 일봉 없음', 'No Naver daily bars', '无Naver日线', 'Naver日足なし'],
     ['네이버 캔들 부족', 'Not enough Naver candles', 'Naver K线不足', 'Naver足が不足'],
@@ -641,7 +636,7 @@ window.ML_I18N_DATA = {
     ['전송되는 것: 종목 시세를 받기 위한 심볼(예: 005930, NVDA)만 시세 제공처에 요청돼요. 사용자를 식별하는 값은 보내지 않습니다', 'What is sent: only the symbol needed for a quote (e.g. 005930, NVDA) goes to the data provider. No value identifying you is sent.', '发送内容：仅向行情提供方请求获取行情所需的代码（例：005930, NVDA），不发送识别用户的值', '送信するもの：相場取得に必要なシンボル（例：005930、NVDA）のみを提供元へ要求します。ユーザーを識別する値は送信しません'],
     ['광고·분석 도구: 없음 (추적 스크립트·광고 SDK를 넣지 않았습니다)', 'Ads or analytics: none (no tracking scripts or ad SDKs)', '广告·分析工具：无（未加入跟踪脚本或广告SDK）', '広告・解析ツール：なし（トラッキングスクリプト・広告SDKは入れていません）'],
     ['보관·삭제: 앱 데이터 삭제 또는 브라우저 저장소 초기화로 언제든 전부 지워집니다', 'Retention: deleting the app data or clearing browser storage removes everything at any time', '保存·删除：删除应用数据或清除浏览器存储即可随时全部清除', '保管・削除：アプリデータの削除やブラウザ保存領域の初期化でいつでもすべて消去されます'],
-    ['시세 제공처: 네이버 금융, CNBC, 업비트, 빗썸, 코인베이스, gold-api, Yahoo Finance, alternative.me', 'Data providers: Naver Finance, CNBC, Upbit, Bithumb, Coinbase, gold-api, Yahoo Finance, alternative.me', '行情提供方：Naver金融、CNBC、Upbit、Bithumb、Coinbase、gold-api、Yahoo Finance、alternative.me', '相場提供元：Naverファイナンス、CNBC、Upbit、Bithumb、Coinbase、gold-api、Yahoo Finance、alternative.me'],
+    ['시세 제공처: 네이버 금융, CNBC, 업비트, 코인베이스, gold-api, Yahoo Finance, alternative.me', 'Data providers: Naver Finance, CNBC, Upbit, Coinbase, gold-api, Yahoo Finance, alternative.me', '行情提供方：Naver金融、CNBC、Upbit、Coinbase、gold-api、Yahoo Finance、alternative.me', '相場提供元：Naverファイナンス、CNBC、Upbit、Coinbase、gold-api、Yahoo Finance、alternative.me'],
     ['문의: 앱을 설치한 사용자 본인이 직접 관리합니다.', 'Contact: the app is self-managed by the person who installed it.', '咨询：由安装应用的用户本人自行管理。', 'お問い合わせ：アプリをインストールした本人が管理します。'],
     ['이 앱은 정보 제공용이며 투자 권유가 아닙니다.', 'This app is for information only and is not investment advice.', '本应用仅供信息参考，并非投资建议。', 'このアプリは情報提供用であり、投資勧誘ではありません。'],
     ['표시되는 시세는 각 제공처의 공개 데이터로, 지연·오류·누락이 있을 수 있어요.', 'Quotes come from each provider public data and may be delayed, wrong or missing.', '显示的行情来自各提供方的公开数据，可能存在延迟、错误或缺失。', '表示される相場は各提供元の公開データで、遅延・誤り・欠落があり得ます。'],
@@ -729,11 +724,9 @@ window.ML_I18N_DATA = {
     ['오른쪽으로 옮기기', 'Move right', '向右移动', '右へ移動'],
     ['종목 순서와 상단 탭 순서를 여기서 한 번에 바꿔보세요', 'Reorder symbols and top tabs here in one place.', '在此一处调整标的顺序与顶部标签顺序。', '銘柄順と上部タブ順をここでまとめて変更できます。'],
 
-    /* ── v4.5.5 · 업비트·빗썸 전체 코인 필터 · 인베스팅 기준 선물 ── */
+    /* ── v4.5.5 · 업비트 전체 코인 · 인베스팅 기준 선물 (v4.8.21 불필요한 거래소 필터 문구 제거) ── */
     ['거래대금 순', 'by trade value', '按成交额', '売買代金順'],
     ['거래대금', 'Trade value', '成交额', '売買代金'],
-    ['업비트·빗썸', 'Upbit·Bithumb', 'Upbit·Bithumb', 'Upbit・Bithumb'],
-    ['업비트·빗썸 원화마켓 전체 코인을 거래대금 순으로 보여줘요.', 'Every KRW-market coin on Upbit and Bithumb, sorted by 24h trade value.', '按成交额排序显示Upbit与Bithumb的全部韩元市场币种。', 'Upbit・Bithumbのウォン市場の全銘柄を売買代金順に表示します。'],
     ['이 코인의 차트는 해당 거래소 원본 캔들로 그려요.', 'The chart uses the candles of the exchange this coin trades on.', '该币种的图表使用其所在交易所的原始K线。', 'この銘柄のチャートは取引所のオリジナル足で描画します。'],
     /* ── v4.7.0 · 🏠 홈 · 화면별 캡처 ── */
     ['홈', 'Home', '首页', 'ホーム'],

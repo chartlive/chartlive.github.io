@@ -2,7 +2,7 @@
    마켓라이브 · 실시간 시세  v4.1
    ─ 국내 주식·지수 : 네이버 금융 (한국거래소 기준)
    ─ 해외 지수·선물·환율·금리·미국 주식 : CNBC Quote (2초 폴링)
-   ─ 코인 원화 : 업비트 WebSocket 실시간 → 빗썸 폴백
+   ─ 코인 원화 : 업비트 단독 (WebSocket 실시간 · 09:00 KST 전일 종가 기준)
    ─ 금·은 현물 : CNBC XAU=·XAG= (폴백 gold-api) / 차트 : 업비트·CNBC·네이버·Yahoo OHLC 캔들
    ─ 차트 주기 : 분봉 1·3·5·15·30·60·120·240 + 일·주·월·년 (전부 실제 OHLC)
    ─ 보조지표 : 거래량 · 이동평균(5/20/60) · 볼린저밴드(20,2)
@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.8.20';
+const VERSION = 'v4.8.21';
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');
@@ -248,7 +248,7 @@ const state = {
   catSel: 'watch',     // v4.5.0 · 순서 편집 바에서 고른 상단 탭(◀ ▶ 로 옮긴다)
 };
 
-const CHANGE_SRC = { cnbc:'CNBC', nidx:'네이버', nstk:'네이버', coin:'업비트', coinall:'업비트·빗썸', gold:'gold-api', ysym:'Yahoo', derive:'계산', inv:'인베스팅' };
+const CHANGE_SRC = { cnbc:'CNBC', nidx:'네이버', nstk:'네이버', coin:'업비트', coinall:'업비트', gold:'gold-api', ysym:'Yahoo', derive:'계산', inv:'인베스팅' };
 
 /* ── 유틸 ─────────────────────────────────────────────── */
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
@@ -466,7 +466,7 @@ async function getText(url, ms = 20000, signal) {
 const CF_PROXY = 'https://chartlive-proxy.chartlive.workers.dev';
 const CF_HOSTS = new Set(['m.stock.naver.com', 'api.stock.naver.com', 'polling.finance.naver.com', 'ac.stock.naver.com',
   'query1.finance.yahoo.com', 'query2.finance.yahoo.com', 'quote.cnbc.com', 'webapi.cnbc.com',
-  'ts-api.cnbc.com', 'news.google.com', 'api.upbit.com', 'api.bithumb.com']);
+  'ts-api.cnbc.com', 'news.google.com', 'api.upbit.com']);
 let cfDown = 0;
 function cfEligible(url) { try { return CF_HOSTS.has(new URL(url, location.href).hostname); } catch (_) { return false; } }
 /* 고속 프록시 — 8초 이상 기다리고(원 서버가 느린 경우 대비) 실패하면 0.3초 뒤 한 번 더 시도한다 */
@@ -937,69 +937,70 @@ function krIdxFromCnbc() {
   }
 }
 
-/* ── 소스 3. 코인 ─────────────────────────────────────── */
-const coinState = { mode:'upbit', bithumbUntil:0, usdUntil:0 };
-let upDeadUntil = Math.max(0, Number(LS.get('ml.updead', 0)) || 0); // 업비트 429 기간엔 업비트 요청을 건너뛰고 빗썸으로 바로 우회 (재방문에도 유지)
-function markUpDead(ms) {
-  upDeadUntil = Math.max(upDeadUntil, Date.now() + ms);
-  LS.set('ml.updead', upDeadUntil);
+/* ── 소스 3. 코인 — 업비트 단독 (v4.8.21 · 빗썸 폴백 제거) ─────────────
+   · 원화 시세 기준은 업비트 하나(전일 종가 09:00 KST)만 쓴다.
+   · 실시간 WebSocket이 살아 있으면(wsHealthy) REST 시세로 state.quotes 를 덮어쓰지 않는다
+     — 기준가·등락률이 교차로 덮이는 널뛰기 원천 차단. REST는 state.usd 만 갱신.
+   · 업비트가 429·오류를 주면 3→6→12→24→48→96→120초 지수 백오프로 다시 시도하고,
+     그동안은 기존 캐시 시세를 그대로 유지한다. */
+const coinState = { usdUntil: 0 };
+const upLimit = { fails: 0, until: 0 };   // Date.now() < until 이면 업비트 REST 재요청을 건너뛴다
+function upBackoff(ms) {
+  upLimit.fails = Math.min(upLimit.fails + 1, 8);
+  const wait = ms || Math.min(120000, 3000 * Math.pow(2, upLimit.fails - 1));
+  upLimit.until = Date.now() + wait;
+  return wait;
 }
-function clearUpDead() {
-  if (upDeadUntil) { upDeadUntil = 0; LS.set('ml.updead', 0); }
+function upBackoffReset() { upLimit.fails = 0; upLimit.until = 0; }
+
+/* 업비트 공개 API JSON — 직접 호출이 429·차단이면 같은 업비트 API를 Cloudflare Worker 릴레이로 한 번 더 시도 */
+async function upbitJSON(url, ms = 6000) {
+  let firstErr = null;
+  try {
+    const j = await getJSON(url, ms);
+    if (j != null) return j;
+  } catch (e) { firstErr = e; }
+  try {
+    const txt = await cfFetch(url, 8000);
+    return JSON.parse(txt);
+  } catch (e2) {
+    throw firstErr || e2;
+  }
 }
 
 async function loadCoins() {
   const markets = Object.values(COIN_KRW).map(c => 'KRW-' + c);
   let done = false;
-  if (coinState.mode === 'bithumb' && coinState.bithumbUntil && Date.now() > coinState.bithumbUntil) { coinState.mode = 'upbit'; clearUpDead(); }
-  if (coinState.mode === 'upbit' && Date.now() < upDeadUntil) { coinState.mode = 'bithumb'; coinState.bithumbUntil = Math.max(coinState.bithumbUntil || 0, upDeadUntil); }
-  if (coinState.mode === 'upbit') {
+  if (!wsHealthy() && Date.now() >= upLimit.until) {
     try {
-      const j = await getJSON('https://api.upbit.com/v1/ticker?markets=' + markets.join(','), 6000);
+      const j = await upbitJSON('https://api.upbit.com/v1/ticker?markets=' + markets.join(','), 6000);
       if (Array.isArray(j) && j.length) {
-        for (const t of j) {
-          const code = String(t.market || '').replace('KRW-', '');
-          const id = Object.keys(COIN_KRW).find(k => COIN_KRW[k] === code);
-          if (!id) continue;
-          state.quotes[id] = {
-            p: num(t.trade_price), c: num(t.signed_change_price), pc: num(t.signed_change_rate) * 100,
-            prev: num(t.prev_closing_price), open: num(t.opening_price), high: num(t.high_price), low: num(t.low_price),
-            vol: num(t.acc_trade_volume_24h), ts: num(t.trade_timestamp) || Date.now(),
-            w52h: num(t.highest_52_week_price), w52l: num(t.lowest_52_week_price),
-            src:'업비트', delayed:false, mst:'24H',
-          };
+        // 응답을 기다리는 사이 WebSocket이 살아났다면 그 실시간 값을 존중해 덮지 않는다
+        if (!wsHealthy()) {
+          for (const t of j) {
+            const code = String(t.market || '').replace('KRW-', '');
+            const id = Object.keys(COIN_KRW).find(k => COIN_KRW[k] === code);
+            if (!id) continue;
+            const p = num(t.trade_price), prev = num(t.prev_closing_price);
+            if (!(p > 0) || !(prev > 0)) continue;   // 기준가 없는 비정상 응답은 무시 — 기존 시세 유지
+            state.quotes[id] = {
+              p, c: num(t.signed_change_price), pc: num(t.signed_change_rate) * 100,
+              prev, open: num(t.opening_price), high: num(t.high_price), low: num(t.low_price),
+              vol: num(t.acc_trade_volume_24h), ts: num(t.trade_timestamp) || Date.now(),
+              w52h: num(t.highest_52_week_price), w52l: num(t.lowest_52_week_price),
+              src:'업비트', delayed:false, mst:'24H',
+            };
+          }
         }
         done = true;
-        clearUpDead();
-        if (!upWS.ws) connectUpbitWS('upbit');
+        upBackoffReset();
+      } else {
+        upBackoff();
       }
     } catch (e) {
-      coinState.mode = 'bithumb';
-      coinState.bithumbUntil = Date.now() + 180000;
-      markUpDead(180000);
-      if (!upWS.ws) connectUpbitWS('bithumb');
+      upBackoff();
     }
-  }
-  if (!done) {
-    // 빗썸 개별 시세 (ALL_KRW는 170KB라 개별 호출)
-    const jobs = Object.entries(COIN_KRW).map(async ([id, sym]) => {
-      const j = await getJSON(`https://api.bithumb.com/public/ticker/${sym}_KRW`, 6000);
-      const d = j && j.data;
-      const p = num(d?.closing_price);
-      if (!(p > 0)) return false;
-      const prev = num(d.prev_closing_price);
-      state.quotes[id] = {
-        p, c: isNum(prev) ? p - prev : NaN,
-        pc: isNum(prev) && prev ? (p / prev - 1) * 100 : NaN,
-        prev, open: num(d.opening_price), high: num(d.max_price), low: num(d.min_price),
-        vol: num(d.units_traded_24H), ts: num(d.date) || Date.now(),
-        src:'빗썸', delayed:false, mst:'24H',
-      };
-      return true;
-    });
-    const r = await Promise.allSettled(jobs);
-    done = r.some(x => x.status === 'fulfilled' && x.value);
-    if (done && !upWS.ws) connectUpbitWS(Date.now() < upDeadUntil ? 'bithumb' : 'upbit');
+    if (!upWS.ws && !upWS.timer) connectUpbitWS();
   }
   // 달러 시세 (김치프리미엄·USD 병기)
   if (Date.now() > coinState.usdUntil) {
@@ -1011,17 +1012,17 @@ async function loadCoins() {
     });
     await Promise.allSettled(jobs);
   }
-  if (!done && !Object.keys(state.quotes).some(k => COIN_KRW[k])) throw new Error('코인 시세 실패');
+  if (!done && !wsHealthy() && !Object.keys(state.quotes).some(k => COIN_KRW[k] && state.quotes[k] && state.quotes[k].p > 0)) throw new Error('코인 시세 실패');
 }
 
-/* ── 코인 실시간 WebSocket (업비트 1순위 → 빗썸 자동 폴백) ──
-   두 거래소 모두 공개 WebSocket(v1)에서 같은 형식의 ticker JSON을 준다.
-   업비트가 연결 제한(429)을 주면 잠시 빗썸 WebSocket으로 붙는다. */
+/* ── 코인 실시간 WebSocket — 업비트 단독 (v4.8.21)
+   업비트 공개 WebSocket(v1) ticker. 연결이 끊기거나 429·오류가 나면
+   1.2→…→30초 지수 백오프로 같은 업비트에 다시 붙는다(거래소 전환 없음). */
 const COIN_ID = {};
 Object.entries(COIN_KRW).forEach(([id, sym]) => { COIN_ID['KRW-' + sym] = id; });
-const WS_URL = { upbit: 'wss://api.upbit.com/websocket/v1', bithumb: 'wss://ws-api.bithumb.com/websocket/v1' };
-const WS_SRC = { upbit: '업비트 실시간', bithumb: '빗썸 실시간' };
-const upWS = { ws: null, venue: null, state: 'idle', lastMsg: 0, retry: 0, timer: null, openedAt: 0, gotMsg: false, lastFailAt: 0 };
+const WS_URL = 'wss://api.upbit.com/websocket/v1';
+const WS_SRC = '업비트 실시간';
+const upWS = { ws: null, venue: 'upbit', state: 'idle', lastMsg: 0, retry: 0, timer: null, openedAt: 0, gotMsg: false, lastFailAt: 0 };
 function wsHealthy() { return upWS.state === 'open' && Date.now() - upWS.lastMsg < 25000; }
 function applyWsTicker(m, venue) {
   if (!m || m.type !== 'ticker') return;
@@ -1029,24 +1030,30 @@ function applyWsTicker(m, venue) {
   if (!id) return;
   const p = num(m.trade_price);
   if (!(p > 0)) return;
-  const prevClose = num(m.prev_closing_price);
+  const old = state.quotes[id];
+  const prevRaw = num(m.prev_closing_price);
+  const hasPrev = prevRaw > 0;
+  /* prev_closing_price 가 누락되거나 0인 비정상 ticker — 기존 기준가를 보존하고,
+     기존 기준가도 없으면 이 메시지는 무시한다(등락률이 튀지 않게) */
+  const oldPrev = old && num(old.prev);
+  if (!hasPrev && !(oldPrev > 0)) return;
+  const prevClose = hasPrev ? prevRaw : oldPrev;
   const c = num(m.signed_change_price);
   const rate = num(m.signed_change_rate);
   state.quotes[id] = {
     p,
-    c: isNum(c) ? c : (isNum(prevClose) ? p - prevClose : NaN),
-    pc: isNum(rate) ? rate * 100 : (isNum(prevClose) && prevClose ? (p / prevClose - 1) * 100 : NaN),
+    c: isNum(c) ? c : p - prevClose,
+    pc: isNum(rate) ? rate * 100 : (prevClose ? (p / prevClose - 1) * 100 : NaN),
     prev: prevClose, open: num(m.opening_price), high: num(m.high_price), low: num(m.low_price),
     vol: num(m.acc_trade_volume_24h), ts: num(m.trade_timestamp) || num(m.timestamp) || Date.now(),
-    src: WS_SRC[venue] || '업비트 실시간', delayed: false, mst: '24H', ws: true,
+    src: WS_SRC, delayed: false, mst: '24H', ws: true,
   };
   upWS.lastMsg = Date.now();
   state.lastOk = new Date();
   queuePaint();
   saveCache();
 }
-function onWsFail(v) {
-  if (v === 'upbit') markUpDead(180000); // 업비트 제한 → 잠시 빗썸 WS로
+function onWsFail() {
   clearTimeout(upWS.timer);
   const rapid = upWS.lastFailAt && Date.now() - upWS.lastFailAt < 8000;
   const delay = rapid ? Math.min(30000, 1200 * Math.pow(1.7, Math.min(upWS.retry++, 6))) : 300;
@@ -1054,20 +1061,18 @@ function onWsFail(v) {
   upWS.timer = setTimeout(() => {
     upWS.timer = null;
     if (upWS.ws) return;
-    if (v === 'upbit') connectUpbitWS(Date.now() < upDeadUntil ? 'bithumb' : 'upbit');
-    else connectUpbitWS(Date.now() < upDeadUntil ? 'bithumb' : 'upbit');
+    connectUpbitWS();
   }, delay);
 }
-function connectUpbitWS(venue) {
+function connectUpbitWS() {
   if (document.visibilityState !== 'visible' || navigator.onLine === false) return;
   if (upWS.ws && (upWS.ws.readyState === 0 || upWS.ws.readyState === 1)) return;
   if (typeof WebSocket === 'undefined') return;
-  const v = (venue === 'upbit' || venue === 'bithumb') ? venue : (Date.now() < upDeadUntil ? 'bithumb' : 'upbit');
   clearTimeout(upWS.timer); upWS.timer = null;
   let ws;
-  try { ws = new WebSocket(WS_URL[v]); } catch (_) { onWsFail(v); return; }
+  try { ws = new WebSocket(WS_URL); } catch (_) { onWsFail(); return; }
   ws.binaryType = 'arraybuffer';
-  upWS.ws = ws; upWS.venue = v; upWS.state = 'connecting'; upWS.gotMsg = false;
+  upWS.ws = ws; upWS.venue = 'upbit'; upWS.state = 'connecting'; upWS.gotMsg = false;
   ws.onopen = () => {
     if (upWS.ws !== ws) return;
     upWS.state = 'open'; upWS.openedAt = Date.now();
@@ -1088,9 +1093,9 @@ function connectUpbitWS(venue) {
   ws.onerror = () => {};
   ws.onclose = () => {
     if (upWS.ws !== ws) return;
-    const failedVenue = upWS.venue, got = upWS.gotMsg;
+    const got = upWS.gotMsg;
     upWS.ws = null; upWS.state = 'closed';
-    if (!got) onWsFail(failedVenue);
+    if (!got) onWsFail();
     else scheduleWSReconnect();
   };
 }
@@ -1102,7 +1107,7 @@ function scheduleWSReconnect() {
 }
 function closeUpbitWS(forBackground) {
   clearTimeout(upWS.timer); upWS.timer = null;
-  const ws = upWS.ws; upWS.ws = null; upWS.venue = null; upWS.state = 'closed';
+  const ws = upWS.ws; upWS.ws = null; upWS.venue = 'upbit'; upWS.state = 'closed';
   if (ws) {
     try { ws.onopen = null; ws.onmessage = null; ws.onerror = null; ws.onclose = null; ws.close(); } catch (_) {}
   }
@@ -1117,39 +1122,33 @@ function kickCoinRealtime(delay) {
 }
 
 /* ══════════════════════════════════════════════════════════════
-   소스 3b. 업비트·빗썸 원화마켓 전체 코인 (업비트 307 · 빗썸 489)
-   · 워커 /coin/tickers 가 두 거래소 공식 무료 API(시장 목록 + ticker 100개 청크)를
+   소스 3b. 업비트 원화마켓 전체 코인 (307종 · v4.8.21 빗썸 제거)
+   · 워커 /coin/tickers?ex=upbit 가 업비트 공식 무료 API(시장 목록 + ticker 100개 청크)를
      서버에서 합쳐 거래대금 순으로 내려준다. 워커가 막히면 브라우저가 직접 같은 API를 부른다.
    · 수동 6종(btc·eth·xrp·sol·doge·usdt)은 카탈로그 id 를 그대로 써 중복이 생기지 않고,
-     나머지는 cu:SIM(업비트) · cb:SIM(빗썸) 으로 붙는다.
+     나머지는 cu:SIM 으로 붙는다. (빗썸 cb: 종목은 더 이상 만들지 않는다)
    ══════════════════════════════════════════════════════════════ */
-const COIN_EXS = ['all', 'upbit', 'bithumb'];
 const coinAll = {
-  ex: (() => { const v = LS.get(KEY.coinex, 'all'); return COIN_EXS.includes(v) ? v : 'all'; })(),
-  upbit:   { items: [], at: 0, ok: false },
-  bithumb: { items: [], at: 0, ok: false },
+  upbit: { items: [], at: 0, ok: false },
   reg: {},        // id → 동적 코인 아이템(검색·관심목록·상세에서 쓴다)
   list: [],       // Object.values(reg) 캐시
-  rows: { all: [], upbit: [], bithumb: [] },
+  rows: [],       // 업비트 원화마켓 전체 행(거래대금 순)
   man: {},        // 수동 6종 심볼 → 카탈로그 id
-  sig: '',        // 행 구성 서명(같으면 다시 그리지 않는다)
+  drawn: '',      // 현재 그려진 행 서명
 };
 ITEMS.forEach(it => { if (it.cat === 'coin') coinAll.man[it.key] = it.id; });
-function coinIdOf(sym, ex) { return coinAll.man[sym] || (ex === 'bithumb' ? 'cb:' : 'cu:') + sym; }
-function coinVenueName(ex) { return ex === 'bithumb' ? '빗썸' : '업비트'; }
+function coinIdOf(sym) { return coinAll.man[sym] || 'cu:' + sym; }
 /* 행 아이템 얻기 — 수동 6종은 카탈로그 객체를 그대로 재사용(중복 없음) */
-function dynCoin(c, ex) {
+function dynCoin(c) {
   const man = coinAll.man[c.m];
   if (man) {
     const it = ITEMS.find(x => x.id === man);
     if (it) {
       it.cvol = Math.max(it.cvol || 0, num(c.vol) || 0);
-      it.cex = it.cex || {};
-      it.cex[ex] = true;
       return it;
     }
   }
-  const id = coinIdOf(c.m, ex);
+  const id = coinIdOf(c.m);
   let it = coinAll.reg[id];
   if (!it) {
     it = { id, ko: c.ko || c.m, en: c.en || c.m, tk: c.m, cat:'coin', src:'coin', key: c.m,
@@ -1157,74 +1156,42 @@ function dynCoin(c, ex) {
     coinAll.reg[id] = it;
   }
   it.cvol = Math.max(it.cvol || 0, num(c.vol) || 0);
-  it.ex = ex;
   return it;
 }
 function rebuildCoinRows() {
-  const up = coinAll.upbit.items, bt = coinAll.bithumb.items;
   const byVol = (a, b) => (b.cvol || 0) - (a.cvol || 0);
-  coinAll.rows.upbit = up.map(c => dynCoin(c, 'upbit')).sort(byVol);
-  coinAll.rows.bithumb = bt.map(c => dynCoin(c, 'bithumb')).sort(byVol);
-  /* 전체 = 두 거래소 합집합(심볼 중복 제거) — 거래대금이 큰 쪽 시세를 쓴다 */
-  const map = new Map();
-  const put = (c, ex) => {
-    const it = dynCoin(c, ex), vol = num(c.vol) || 0;
-    const cur = map.get(c.m);
-    if (!cur) { map.set(c.m, { it, vol, exs: [ex] }); return; }
-    cur.exs.push(ex);
-    if (vol > cur.vol) { cur.it = it; cur.vol = vol; }
-  };
-  for (const c of up) put(c, 'upbit');
-  for (const c of bt) put(c, 'bithumb');
-  const all = [];
-  for (const x of map.values()) {
-    x.it.vn = x.exs.length > 1 ? '업비트·빗썸' : coinVenueName(x.exs[0]);
-    all.push(x.it);
-  }
-  coinAll.rows.all = all.sort(byVol);
+  coinAll.rows = coinAll.upbit.items.map(c => dynCoin(c)).sort(byVol);
   coinAll.list = Object.values(coinAll.reg);
 }
-function coinRows() {
-  const f = coinAll.ex === 'upbit' || coinAll.ex === 'bithumb' ? coinAll.ex : 'all';
-  return coinAll.rows[f] || [];
-}
-function coinCount(ex) {
-  if (ex === 'all') return coinAll.rows.all.length;
-  return coinAll.rows[ex] ? coinAll.rows[ex].length : 0;
-}
-function setCoinEx(ex) {
-  if (!COIN_EXS.includes(ex)) return;
-  coinAll.ex = ex;
-  LS.set(KEY.coinex, ex);
-  rebuildCoinRows();
-  renderList();
-}
-function applyCoinList(ex, j) {
+function coinRows() { return coinAll.rows; }
+function applyCoinList(j) {
   const arr = (j && j.ok && Array.isArray(j.items)) ? j.items : [];
   if (!arr.length) return 0;
   for (const c of arr) {
     if (coinAll.man[c.m]) continue;      // 수동 6종은 loadCoins·WS 값을 그대로 둔다
-    const id = coinIdOf(c.m, ex);
+    const id = coinIdOf(c.m);
+    const prev = num(c.prev);
+    if (!(num(c.p) > 0) || !(prev > 0)) continue;   // 기준가 없는 비정상 행은 건너뛴다
     state.quotes[id] = {
-      p: num(c.p), c: num(c.c), pc: num(c.pc), prev: num(c.prev),
+      p: num(c.p), c: num(c.c), pc: num(c.pc), prev,
       open: num(c.op), high: num(c.hi), low: num(c.lo),
       vol: num(c.vq), ts: num(c.t) || Date.now(),
       w52h: num(c.h52), w52l: num(c.l52),
-      src: coinVenueName(ex), delayed: false, mst: '24H',
+      src:'업비트', delayed: false, mst: '24H',
     };
   }
-  coinAll[ex] = { items: arr, at: Date.now(), ok: true };
+  coinAll.upbit = { items: arr, at: Date.now(), ok: true };
   rebuildCoinRows();
   const sig = coinRows().map(it => it.id).join(',');
   if (state.tab === 'coin' && sig !== coinAll.drawn) renderList();
   return arr.length;
 }
-/* 워커가 막혔을 때 — 브라우저가 거래소 공식 API를 직접 100개 단위로 청크 호출 */
-async function coinDirectFetch(ex) {
-  const base = ex === 'bithumb' ? 'https://api.bithumb.com' : 'https://api.upbit.com';
-  const mk = await getJSON(base + '/v1/market/all?isDetails=false', 9000);
+/* 워커가 막혔을 때 — 브라우저가 업비트 공식 API를 직접 100개 단위로 청크 호출 */
+async function coinDirectFetch() {
+  const base = 'https://api.upbit.com';
+  const mk = await upbitJSON(base + '/v1/market/all?isDetails=false', 9000);
   const list = (Array.isArray(mk) ? mk : []).filter(x => x && String(x.market || '').startsWith('KRW-'));
-  if (!list.length) throw new Error(ex + ' 목록 없음');
+  if (!list.length) throw new Error('업비트 목록 없음');
   const nameOf = {};
   for (const x of list) nameOf[x.market] = { ko: x.korean_name || '', en: x.english_name || '' };
   const markets = list.map(x => x.market);
@@ -1232,7 +1199,7 @@ async function coinDirectFetch(ex) {
   for (let i = 0; i < markets.length; i += 100) chunks.push(markets.slice(i, i + 100));
   const out = [];
   for (const ck of chunks) {
-    const j = await getJSON(base + '/v1/ticker?markets=' + ck.join(','), 9000);
+    const j = await upbitJSON(base + '/v1/ticker?markets=' + ck.join(','), 9000);
     for (const t of (Array.isArray(j) ? j : [])) {
       const p = num(t.trade_price);
       if (!(p > 0)) continue;
@@ -1247,22 +1214,18 @@ async function coinDirectFetch(ex) {
       });
     }
   }
-  if (!out.length) throw new Error(ex + ' 시세 없음');
+  if (!out.length) throw new Error('업비트 시세 없음');
   out.sort((a, b) => (b.vol || 0) - (a.vol || 0));
-  return { ok: true, ex, items: out };
+  return { ok: true, ex: 'upbit', items: out };
 }
 async function loadCoinAll() {
-  let ok = 0, lastErr = null;
-  for (const ex of ['upbit', 'bithumb']) {
-    let j = null;
-    try { j = await getJSON(CF_PROXY + '/coin/tickers?ex=' + ex, 12000); } catch (e) { lastErr = e; }
-    if (!j || !j.ok) {
-      try { j = await coinDirectFetch(ex); } catch (e) { lastErr = e; }
-    }
-    const n = applyCoinList(ex, j);
-    if (n) ok += n;
+  let j = null, lastErr = null;
+  try { j = await getJSON(CF_PROXY + '/coin/tickers?ex=upbit', 12000); } catch (e) { lastErr = e; }
+  if (!j || !j.ok) {
+    try { j = await coinDirectFetch(); } catch (e) { lastErr = e; }
   }
-  if (!ok) throw (lastErr || new Error('코인 전체 목록 실패'));
+  const n = applyCoinList(j);
+  if (!n) throw (lastErr || new Error('코인 전체 목록 실패'));
   state.lastOk = new Date();
   paint();
   saveCache();
@@ -1498,10 +1461,10 @@ function deriveFx() {
 /* ── 마지막 시세 캐시 (즉시 그리기) ───────────────────── */
 let __cacheAt = 0;
 function cacheQuotes() {
-  /* 동적 코인(업비트·빗썸 전체)은 800여 종이라 캐시에 담지 않는다 — 다시 1초면 받는다 */
+  /* 동적 코인(업비트 전체)은 300여 종이라 캐시에 담지 않는다 — 다시 1초면 받는다 */
   const out = {};
   for (const id in state.quotes) {
-    if (id.startsWith('cu:') || id.startsWith('cb:')) continue;
+    if (id.startsWith('cu:')) continue;  // 동적 코인은 캐시하지 않는다
     out[id] = state.quotes[id];
   }
   return out;
@@ -1656,7 +1619,7 @@ function watched() {
 }
 function visibleItems() {
   if (state.tab === 'watch') return orderedFor('watch', watched());
-  /* 암호화폐 탭 = 업비트·빗썸 원화마켓 전체(거래대금 순). 아직 못 받았으면 수동 6종만 */
+  /* 암호화폐 탭 = 업비트 원화마켓 전체(거래대금 순). 아직 못 받았으면 수동 6종만 */
   if (state.tab === 'coin' && coinRows().length) return orderedFor('coin', coinRows());
   const out = [];
   for (const it of allItems()) {
@@ -1783,8 +1746,7 @@ function renderList() {
     if (rest.length) groups.push({ title:'📈 선물', items: rest });
   } else if (state.tab === 'coin') {
     const cat = catOf('coin') || { icon:'🪙', label:'암호화폐' };
-    const exName = coinAll.ex === 'all' ? AI_TXT('전체') : (coinAll.ex === 'bithumb' ? '빗썸' : '업비트');
-    groups.push({ title:`${cat.icon} ${cat.label} · ${exName} · ${AI_TXT('거래대금 순')}`, items });
+    groups.push({ title:`${cat.icon} ${cat.label} · 업비트 · ${AI_TXT('거래대금 순')}`, items });
   } else {
     const cat = catOf(state.tab) || { icon:'📊', label:'시장' };
     groups.push({ title:`${cat.icon} ${cat.label}`, items });
@@ -1794,25 +1756,16 @@ function renderList() {
   let html = '';
   /* v4.5.0 · 시장 화면에서 바로 상단 탭 순서까지 바꾼다 */
   if (reorder) html += catBarHtml();
-  /* v4.5.5 · 업비트·빗썸 원화마켓 전체 필터 */
-  if (state.tab === 'coin') html += coinBarHtml();
   if (state.tab === 'semi') html += dramPanelHtml();
   for (const g of groups) {
     html += `<div class="sec"><span>${g.title}</span><em>${g.items.length}</em></div>`;
     html += g.items.map(it => rowHtml(it, reorder)).join('');
   }
-  html += `<div class="listfoot">국내는 네이버 금융(한국거래소), 해외는 CNBC, 코인은 업비트·빗썸 기준이에요.<br>시세는 참고용이며 투자 판단의 책임은 본인에게 있습니다.</div>`;
+  html += `<div class="listfoot">국내는 네이버 금융(한국거래소), 해외는 CNBC, 코인은 업비트 기준이에요.<br>시세는 참고용이며 투자 판단의 책임은 본인에게 있습니다.</div>`;
   host.innerHTML = html;
   if (state.tab === 'semi') { bindDramRows(); loadDramSpot(); }
 
   /* 순서 편집 바 — 칩을 고르고 ◀ ▶ 로 옮기면 상단 탭·스와이프 순서가 같이 바뀐다 */
-  const cbar = $('#coinBar', host);
-  if (cbar) cbar.addEventListener('click', (e) => {
-    const b = e.target && e.target.closest ? e.target.closest('[data-ex]') : null;
-    if (!b) return;
-    e.preventDefault();
-    setCoinEx(b.dataset.ex);
-  });
   const cb = $('#catBar', host);
   if (cb) cb.addEventListener('click', (e) => {
     const t = e.target && e.target.closest ? e.target.closest('[data-csel],[data-cstep],[data-creset]') : null;
@@ -1887,13 +1840,6 @@ function catBarHtml() {
   </div>`;
 }
 
-function coinBarHtml() {
-  const n = { all: coinCount('all'), upbit: coinCount('upbit'), bithumb: coinCount('bithumb') };
-  const label = { all: AI_TXT('전체'), upbit: '업비트', bithumb: '빗썸' };
-  return `<div class="coinbar" id="coinBar">${COIN_EXS.map(ex =>
-    `<button type="button" class="cchip${coinAll.ex === ex ? ' on' : ''}" data-ex="${ex}">${label[ex]}${n[ex] ? `<em>${n[ex]}</em>` : ''}</button>`).join('')}</div>`;
-}
-
 function rowHtml(it, reorder) {
   const q = state.quotes[it.id];
   const ch = changePair(it, q);
@@ -1904,11 +1850,7 @@ function rowHtml(it, reorder) {
   const cm = cmOf(it);
   const cmHtml = (it.cat === 'fut' || badge === 'FUT')
     ? `<span class="r-cm" title="${cm ? cm.title : ''}">${cm ? cm.label : ''}</span>` : '';
-  /* 암호화폐 '전체' 탭에서는 어느 거래소 시세인지 표시(업비트·빗썸은 두 곳 모두)
-     — 좁은 행에서 거래소 배지와 '24시간'이 겹쳐 줄바꿈되지 않도록 배지가 있으면 상태 표시는 생략한다 */
-  const vnHtml = (it.cat === 'coin' && coinAll.ex === 'all' && it.vn)
-    ? `<span class="r-vn">${it.vn}</span>` : '';
-  const stHtml = vnHtml ? '' : `<span class="r-state ${marketState(it).cls}">${marketState(it).label}</span>`;
+  const stHtml = `<span class="r-state ${marketState(it).cls}">${marketState(it).label}</span>`;
   /* 긴 이름(예: 나스닥 100 (US TECH 100))은 괄호 앞에서 두 줄로 나뉘게 — 인베스팅 코드가 잘리지 않는다 */
   const nmTxt = nm(it);
   const longName = nmTxt.length > 15;
@@ -1919,7 +1861,6 @@ function rowHtml(it, reorder) {
       <div class="r-meta">
         <span class="badge ${badgeCls}">${badge}</span>
         <span class="r-tk">${it.tk}</span>
-        ${vnHtml}
         ${cmHtml}
         ${stHtml}
       </div>
@@ -2352,7 +2293,7 @@ function updateSheet() {
   if (note) {
     const parts = [];
     if (it.id === 'gold' || it.id === 'silver') parts.push('<b>금·은은 국제 현물(XAU/USD·XAG/USD, $/oz) 기준</b>이고 등락률·전일가·차트까지 모두 같은 현물 시세로 보여줘요.');
-    if (it.cat === 'coin') parts.push('코인 원화 시세는 업비트(막히면 빗썸) 기준, 김치프리미엄은 코인베이스 달러 × 원/달러로 계산해요.');
+    if (it.cat === 'coin') parts.push('코인 원화 시세는 업비트 기준(전일 종가 09:00 KST), 김치프리미엄은 코인베이스 달러 × 원/달러로 계산해요.');
     if (nxtLive(it)) parts.push('프리·애프터 시세는 <b>넥스트레이드(NXT)</b> 기준이고, 정규장 종가는 <b>한국거래소(KRX)</b> 기준이에요.');
     if (it.src === 'nstk' || it.src === 'nidx') parts.push('국내 시세는 네이버 금융(한국거래소 기준)에서 받아와요.');
     if (it.src === 'cnbc' && it.cat !== 'fut') parts.push('해외 시세는 CNBC Quote 기준이며, 장 마감 뒤에는 마지막 거래가가 표시돼요.');
@@ -2639,7 +2580,7 @@ function bucketStart(ts, unitMs, it, mode) {
     return Math.floor(ts / unitMs) * unitMs;
   }
   if (m === 'kst') {
-    // 빗썸·네이버: 일봉 00:00 KST, 주봉 월요일 00:00 KST, 4시간봉 등 KST 정렬
+    // 업비트·네이버: 일봉 09:00 KST, 그 밖의 분봉·4시간봉은 UTC 정렬
     if (unitMs === 7 * 86400e3) {
       const p = tzParts(ts, 'Asia/Seoul');
       const dayStart = msKst(p.y, p.m, p.d);
@@ -2774,12 +2715,12 @@ function mkCandles(arr) {
 }
 
 const UP_MIN = { '1m':1, '3m':3, '5m':5, '15m':15, '30m':30, '60m':60, '240m':240 };
-/* 동적 코인(업비트·빗썸 전체)도 같은 함수를 쓴다 — 심볼은 it.key(KRW 마켓 코드) */
+/* 동적 코인(업비트 전체)도 같은 함수를 쓴다 — 심볼은 it.key(KRW 마켓 코드) */
 function coinSym(it) { return (it && it.key) ? it.key : (COIN_KRW[it && it.id] || 'BTC'); }
 async function upbitCandles(it, range, sig) {
   const sym = 'KRW-' + coinSym(it);
   const grab = async (kind, count) => {
-    const j = await getJSON(`https://api.upbit.com/v1/candles/${kind}?market=${sym}&count=${count}`, 9000);
+    const j = await upbitJSON(`https://api.upbit.com/v1/candles/${kind}?market=${sym}&count=${count}`, 9000);
     if (!Array.isArray(j) || j.length < 2) throw new Error('업비트 캔들 없음');
     return j.slice().reverse().map(d => ({
       t: Date.parse(String(d.candle_date_time_utc || '').replace(' ', 'T') + 'Z'),
@@ -2799,31 +2740,6 @@ async function upbitCandles(it, range, sig) {
   const candles = mkCandles(raw);
   if (candles.length < 2) throw new Error('업비트 캔들 형식 오류');
   return { candles, prev: state.quotes[it.id]?.prev ?? null, src: `업비트 캔들 · ${t.label}`, unitMs, bucketMode: 'upbit' };
-}
-
-const BT_UNIT = { '1m':['1m',1], '3m':['3m',1], '5m':['5m',1], '15m':['5m',3], '30m':['30m',1], '60m':['1h',1], '120m':['1h',2], '240m':['4h',1] };
-async function bithumbCandles(it, range, sig) {
-  const sym = coinSym(it);
-  const grab = async (unit) => {
-    const j = await getJSON(`https://api.bithumb.com/public/candlestick/${sym}_KRW/${unit}`, 9000);
-    const arr = j && j.data;
-    if (!Array.isArray(arr)) throw new Error('빗썸 캔들 없음');
-    // 빗썸 캔들 형식: [시각, 시가, 종가, 고가, 저가, 거래량]
-    return arr.map(d => ({ t: +d[0], o: num(d[1]), c: num(d[2]), h: num(d[3]), l: num(d[4]), v: num(d[5]) }));
-  };
-  const t = tfMeta(range);
-  let raw, unitMs = t.unit;
-  if (t.kind === 'min') {
-    const [u, merge] = BT_UNIT[range] || BT_UNIT['1m'];
-    raw = await grab(u);
-    if (merge > 1) raw = aggTo(raw, t.unit, it, 'kst');
-  } else if (t.kind === 'day') raw = await grab('24h');
-  else if (t.kind === 'week') raw = aggTo(await grab('24h'), t.unit, it, 'kst');
-  else if (t.kind === 'month') { raw = aggTo(await grab('24h'), 'MO', it, 'kst'); unitMs = 0; }
-  else { raw = aggTo(await grab('24h'), 'Y', it, 'kst'); unitMs = 0; }
-  const candles = mkCandles(raw);
-  if (candles.length < 2) throw new Error('빗썸 캔들 부족');
-  return { candles, prev: state.quotes[it.id]?.prev ?? null, src: `빗썸 캔들 · ${t.label}`, unitMs, bucketMode: 'kst' };
 }
 
 /* 네이버 분봉의 누적 거래량을 '그 봉의 거래량'으로 바꿔준다 */
@@ -3041,7 +2957,7 @@ const YF_RANGE = {
   'D':['1y','1d',1], 'W':['10y','1wk',1], 'MO':['10y','1mo',1], 'Y':['10y','1mo',1],
 };
 async function yahooCandles(it, range, sig) {
-  const sym = YSYM[it.id] || it.key;
+  const sym = YSYM[it.id] || (it.cat === 'coin' ? (it.key + '-USD') : it.key);
   if (!sym) throw new Error('차트 미지원');
   const t = tfMeta(range);
   const [rng, itv, merge] = YF_RANGE[range] || YF_RANGE.D;
@@ -3105,23 +3021,8 @@ async function naverLineChart(it, range) {
   }).filter(p => isNum(p.v));
   return { pts: t.kind === 'day' ? pts : downsample(pts, 200), prev: null, src:'네이버 일봉' };
 }
-async function bithumbLineChart(it, range) {
-  const t = tfMeta(range);
-  const unit = t.kind === 'min' ? '1h' : '24h';
-  const sym = coinSym(it);
-  const j = await getJSON(`https://api.bithumb.com/public/candlestick/${sym}_KRW/${unit}`, 8000);
-  const arr = j?.data;
-  if (!Array.isArray(arr) || !arr.length) throw new Error('캔들 없음');
-  let pts = arr.map(d => ({ t: +d[0], v: num(d[2]) })).filter(p => isNum(p.v)).sort((a,b) => a.t - b.t);
-  const span = t.kind === 'min' ? 2 * 86400e3 : t.kind === 'day' ? 200 * 86400e3 : t.kind === 'week' ? 1500 * 86400e3 : 4000 * 86400e3;
-  const cut = Date.now() - span;
-  const sub = pts.filter(p => p.t >= cut);
-  pts = sub.length > 2 ? sub : pts;
-  if (t.kind !== 'min') pts = downsample(pts, 200);
-  return { pts, prev: state.quotes[it.id]?.prev ?? null, src:'빗썸 캔들' };
-}
 async function yahooLineChart(it, range) {
-  const sym = YSYM[it.id] || it.key;
+  const sym = YSYM[it.id] || (it.cat === 'coin' ? (it.key + '-USD') : it.key);
   if (!sym) throw new Error('차트 미지원');
   const t = tfMeta(range);
   const [rng, itv] = YF_RANGE[range] || YF_RANGE.D;
@@ -3141,12 +3042,11 @@ async function lineFallback(it, range, s) {
   let data = null;
   try {
     if (it.src === 'nidx' || it.src === 'nstk') data = await naverLineChart(it, range);
-    else if (it.cat === 'coin') data = await bithumbLineChart(it, range);
     else data = await yahooLineChart(it, range);
   } catch (_) {
     try {
       if (it.src === 'nidx' || it.src === 'nstk') data = await yahooLineChart(it, range);
-      else if (it.cat === 'coin') data = await bithumbLineChart(it, range);
+      else data = await yahooLineChart(it, range);
     } catch (__) { data = null; }
   }
   if (!data || !data.pts || data.pts.length < 2) return null;
@@ -3209,13 +3109,11 @@ async function chartData(it, range, force) {
   if (it.src === 'cf_kis') {
     out = await tryStep((s) => kisCandles(it, range, s), '한투 KIS');
   } else if (it.src === 'coin') {
-    const upFirst = it.ex !== 'bithumb';
-    if (upFirst && Date.now() >= upDeadUntil) {
+    // 업비트 단독(v4.8.21) — 캔들도 업비트만. 429·실패 시 지수 백오프 후 Yahoo 장기봉 보충
+    if (Date.now() >= upLimit.until) {
       out = await tryStep((s) => upbitCandles(it, range, s), '업비트');
-      if (!out && /429/.test(String((lastErr && lastErr.message) || ''))) markUpDead(60000);
+      if (!out && /429/.test(String((lastErr && lastErr.message) || ''))) upBackoff();
     }
-    if (!out) out = await tryStep((s) => bithumbCandles(it, range, s), '빗썸');
-    if (!out && !upFirst) out = await tryStep((s) => upbitCandles(it, range, s), '업비트');
     // 장기 봉(월·년)은 거래소 분봉 한도가 짧아 Yahoo 장기 데이터로 보충한다
     if (!out) out = await tryStep((s) => yahooCandles(it, range, s), 'Yahoo');
   } else if (it.src === 'nidx') {
@@ -4932,7 +4830,7 @@ function searchCatalog(q) {
     if (s) scored.push({ it, s });
   }
   scored.sort((a, b) => b.s - a.s);
-  /* v4.5.5 · 같은 코인이 업비트·빗썸 양쪽에 있으면 검색 결과에 한 번만 — 점수가 높은 쪽을 남긴다 */
+  /* 같은 코인이 검색 결과에 한 번만 나오게 — 점수가 높은 쪽을 남긴다 */
   const out = [], seenCoin = new Set();
   for (const x of scored) {
     const it = x.it;
@@ -6186,7 +6084,7 @@ const DOCS = {
 <li>전송되는 것: 종목 시세를 받기 위한 심볼(예: 005930, NVDA)만 시세 제공처에 요청돼요. 사용자를 식별하는 값은 보내지 않습니다</li>
 <li>광고·분석 도구: 없음 (추적 스크립트·광고 SDK를 넣지 않았습니다)</li>
 <li>보관·삭제: 앱 데이터 삭제 또는 브라우저 저장소 초기화로 언제든 전부 지워집니다</li>
-<li>시세 제공처: 네이버 금융, CNBC, 업비트, 빗썸, 코인베이스, gold-api, Yahoo Finance, alternative.me</li>
+<li>시세 제공처: 네이버 금융, CNBC, 업비트, 코인베이스, gold-api, Yahoo Finance, alternative.me</li>
 </ul>
 <p class="dim">문의: 앱을 설치한 사용자 본인이 직접 관리합니다.</p>`,
   },
@@ -11190,7 +11088,7 @@ function capMainImage() {
   const fy = Math.max(y + gridH + 26, H - 44);
 
   capF(ctx, 10, 700); ctx.fillStyle = T.tx3; ctx.textAlign = 'left';
-  ctx.fillText(window.ML ? ML.t('네이버 금융 · CNBC · 업비트/빗썸 · Yahoo 기준') : '네이버 금융 · CNBC · 업비트/빗썸 · Yahoo 기준', pad, fy);
+  ctx.fillText(window.ML ? ML.t('네이버 금융 · CNBC · 업비트 · Yahoo 기준') : '네이버 금융 · CNBC · 업비트 · Yahoo 기준', pad, fy);
   capDivider(ctx, T, pad, W - pad, fy + 8);
   capWatermark(ctx, T, pad, W - pad, fy + 22);
 

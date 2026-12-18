@@ -41,8 +41,12 @@
  *          '도구' 탭 이름을 '설정'으로 바꾸고 언어·알림·표시·갱신·관심종목·탭순서·설치·출처·안내 순으로 재정렬,
  *          잡다한 부가 기능(계산기·60초 단타 챌린지·경제 일정·포트폴리오·공유 문구)은 새 '기타' 탭으로 분리,
  *          og:image·twitter:image·워커 SHARE_FALLBACK_IMG 에 ?v=4820 캐시 버스터 — 전 ?v= 쿼리 4.8.20 · 캐시 ml-v4.8.20.
+ * v4.8.21: 🪙 코인 업비트 단독 통일(빗썸 폴백·cb: 종목·거래소 필터 제거) · 기준가/등락률 널뛰기 수정 —
+ *          WS가 살아 있으면(wsHealthy) REST는 state.quotes 를 덮어쓰지 않고 USD만 갱신, applyWsTicker는
+ *          prev_closing_price 누락·0 메시지를 무시(기존 기준가 보존), 업비트 429는 지수 백오프로 재시도하며
+ *          기존 캐시 시세 유지 — 전 ?v= 쿼리 4.8.21 · 캐시 ml-v4.8.21.
  */
-const VERSION = 'ml-v4.8.20';
+const VERSION = 'ml-v4.8.21';
 const SHELL = [
   './',
   './index.html',
