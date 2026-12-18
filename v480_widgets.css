@@ -878,12 +878,12 @@ canvas.w480-pr-fx{ position:fixed; inset:0; width:100vw; height:100vh; pointer-e
 }
 .w480-pr-capbtn:active{ transform:scale(.94); }
 .w480-pr-ctl{
-  display:flex; align-items:center; gap:6px; padding:7px 9px 8px;
+  display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:6px; padding:7px 9px 8px;
   border-top:1px solid rgba(241,196,90,.2);
   background:linear-gradient(180deg, rgba(34,24,12,.72), rgba(14,10,6,.72));
 }
 .w480-actbtn{
-  flex:1 1 0; min-width:0; height:32px; padding:0 4px; border-radius:9px;
+  min-width:0; height:32px; padding:0 4px; border-radius:9px;
   display:inline-flex; align-items:center; justify-content:center; gap:3px;
   font-size:10.5px; font-weight:800; letter-spacing:-.3px; font-family:inherit; white-space:nowrap;
   color:#e8d8b4; background:rgba(255,255,255,.045); border:1px solid rgba(241,196,90,.26);
@@ -896,8 +896,19 @@ canvas.w480-pr-fx{ position:fixed; inset:0; width:100vw; height:100vh; pointer-e
   border-color:rgba(255,220,140,.82);
   box-shadow:0 0 12px rgba(255,196,92,.28), inset 0 0 8px rgba(255,214,130,.14);
 }
+.w480-actbtn.w480-act-holy.on{ background:linear-gradient(120deg, rgba(255,248,220,.42), rgba(255,214,130,.24)); border-color:#fff6dd; box-shadow:0 0 16px rgba(255,240,190,.55); }
+.w480-actbtn.w480-act-bell.on{ background:linear-gradient(120deg, rgba(255,214,130,.32), rgba(230,160,60,.18)); border-color:rgba(255,226,160,.9); }
 .w480-pr-church.fs .w480-pr-ctl{ flex:0 0 auto; padding-bottom:calc(9px + env(safe-area-inset-bottom, 0px)); }
 .w480-pr-church.fs .w480-actbtn{ height:38px; font-size:11.5px; }
+.w480-pr-mutebtn{
+  flex:0 0 auto; width:30px; height:28px; border-radius:9px; display:grid; place-items:center;
+  font-size:13px; line-height:1; padding:0;
+  border:1px solid rgba(241,196,90,.42); background:rgba(255,205,110,.10); color:#f7d98f;
+  box-shadow:inset 0 1px 0 rgba(255,232,170,.10);
+}
+.w480-pr-mutebtn:active{ transform:scale(.94); }
+.w480-pr-mutebtn[aria-pressed="true"]{ background:rgba(255,255,255,.04); border-color:rgba(241,196,90,.2); color:#8a7a57; }
+.w480-pr-bub-sing{ background:linear-gradient(180deg, rgba(64,44,16,.97), rgba(30,20,8,.97)); border-color:rgba(255,220,140,.85); color:#fff1c8; box-shadow:0 6px 16px rgba(0,0,0,.45), 0 0 16px rgba(255,200,90,.35); }
 /* 전체화면 기도예배당(z-index 145) 위에서도 캡처 공유 모달이 보이게 */
 html.w480-pr-fslock #capBack{ z-index:255 !important; }
 html.w480-pr-fslock #capModal{ z-index:260 !important; }
@@ -1012,3 +1023,63 @@ body:has(.w480-rk100-wrap) #capModal{ z-index:260 !important; }
   .w480-liq-cv{ height:340px; }
   .w480-liq-feed{ max-height:350px; }
 }
+
+/* v4.9.4 · 청산맵 세로 막대 범례 (누적 곡선) */
+.w480-liq-legend .cum i{ width:12px; height:0; border-top:2px solid #ffd68a; border-radius:0; }
+
+/* ══════════════════════════════════════════════════════════════════════
+   v4.9.4 · 📜 오늘의 말씀 뽑기 · ⏳ 뇌동매매 브레이크 4상황 + 방어 배지
+   ══════════════════════════════════════════════════════════════════════ */
+.w480-vs{ position:relative; overflow:hidden; border-color:rgba(241,196,90,.34); background:linear-gradient(180deg, #151108 0%, var(--w480-card) 70%); }
+.w480-vs-glow{ position:absolute; right:-60px; top:-70px; width:200px; height:200px; border-radius:50%; pointer-events:none; background:radial-gradient(circle, rgba(245,196,81,.22), rgba(245,196,81,0) 70%); }
+.w480-vs-ic{ filter:drop-shadow(0 0 6px rgba(255,200,90,.5)); }
+.w480-vs-badge{ color:#f7d98f; border-color:rgba(241,196,90,.42); background:rgba(255,205,110,.10); }
+.w480-vs-empty{ margin-top:10px; display:flex; flex-direction:column; align-items:center; gap:7px; }
+.w480-vs-empty[hidden]{ display:none !important; }
+.w480-vs-empty p{ margin:0; font-size:10.5px; font-weight:650; color:var(--w480-tx3); text-align:center; }
+.w480-vs-draw{ width:100%; height:46px; border-radius:13px; border:1px solid rgba(241,196,90,.55); font-size:13.5px; font-weight:850; letter-spacing:-.3px; color:#231a06; background:linear-gradient(135deg, #ffe7a8, #f2c45c 55%, #d99a2b); box-shadow:0 4px 16px rgba(245,196,81,.22), inset 0 1px 0 rgba(255,255,255,.45); }
+.w480-vs-draw:active{ transform:scale(.985); }
+.w480-vs-card{ margin-top:11px; padding:13px 13px 12px; border-radius:14px; border:1px solid rgba(241,196,90,.42); background:radial-gradient(120% 90% at 50% 0%, rgba(245,196,81,.14), rgba(20,15,6,.6) 60%), linear-gradient(180deg, #1d1608, #110d06); box-shadow:0 8px 24px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,232,170,.12); position:relative; overflow:hidden; }
+.w480-vs-card[hidden]{ display:none !important; }
+.w480-vs-card::before{ content:'“'; position:absolute; left:6px; top:-10px; font-size:74px; font-weight:900; line-height:1; color:rgba(245,196,81,.20); pointer-events:none; }
+.w480-vs-card.show{ animation:w480-vs-in .42s cubic-bezier(.2,.9,.3,1); }
+@keyframes w480-vs-in{ 0%{ opacity:0; transform:translateY(8px) scale(.985); } 100%{ opacity:1; transform:none; } }
+.w480-vs-ref{ display:inline-block; font-size:12px; font-weight:850; color:#f7d98f; letter-spacing:-.2px; padding:2px 9px; border-radius:999px; background:rgba(255,205,110,.12); border:1px solid rgba(241,196,90,.4); }
+.w480-vs-text{ margin:9px 0 0; font-size:15.5px; line-height:1.62; font-weight:800; letter-spacing:-.3px; color:#fbf3df; word-break:keep-all; overflow-wrap:anywhere; text-shadow:0 1px 0 rgba(0,0,0,.4); }
+.w480-vs-med{ margin:10px 0 0; padding:8px 10px 8px 11px; border-left:3px solid #f0c35a; border-radius:0 9px 9px 0; background:rgba(245,196,81,.07); font-size:11.5px; line-height:1.5; font-weight:700; color:#e8d8b4; word-break:keep-all; overflow-wrap:anywhere; }
+.w480-vs-acts{ margin-top:11px; display:grid; grid-template-columns:minmax(0,0.82fr) minmax(0,1.18fr); gap:6px; }
+.w480-vs-again{ height:38px; border-radius:11px; background:var(--w480-card2); border:1px solid var(--w480-line); color:var(--w480-tx2); font-size:11.5px; font-weight:800; white-space:nowrap; padding:0 6px; }
+.w480-vs-again:active{ transform:scale(.97); }
+.w480-vs-cap{ height:38px; border-radius:11px; font-size:11.5px; font-weight:850; color:#231a06; background:linear-gradient(135deg, #f7d170, #d99a2b); border:1px solid #f0c35a; padding:0 6px; white-space:nowrap; box-shadow:0 4px 12px rgba(245,196,81,.18); }
+.w480-vs-cap:active{ transform:scale(.97); }
+
+/* ⏳ 뇌동매매 브레이크 v4.9.4 */
+.w480-br-def{ margin-top:9px; display:flex; align-items:center; gap:9px; padding:8px 10px; border-radius:12px; border:1px solid rgba(241,196,90,.26); background:linear-gradient(120deg, rgba(245,196,81,.10), rgba(245,196,81,.02)); }
+.w480-br-defem{ flex:0 0 auto; width:34px; height:34px; border-radius:50%; display:grid; place-items:center; font-size:19px; line-height:1; background:rgba(255,255,255,.05); border:1px solid rgba(241,196,90,.32); }
+.w480-br-deftx{ display:flex; flex-direction:column; gap:1px; min-width:0; flex:1 1 auto; }
+.w480-br-deftx b{ font-size:11.5px; font-weight:850; color:var(--w480-tx); letter-spacing:-.2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.w480-br-deftx small{ font-size:9.5px; font-weight:700; color:var(--w480-tx3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.w480-br-pick{ margin:11px 0 6px; font-size:10.5px; font-weight:800; color:var(--w480-tx2); }
+.w480-br-pick[hidden], .w480-br-sits[hidden]{ display:none !important; }
+.w480-br-sits{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:6px; }
+.w480-br-sit{ min-width:0; height:40px; padding:0 6px; border-radius:11px; display:inline-flex; align-items:center; justify-content:center; gap:4px; font-size:11.5px; font-weight:800; letter-spacing:-.2px; color:var(--w480-tx); background:var(--w480-card2); border:1px solid var(--w480-line); white-space:nowrap; overflow:hidden; }
+.w480-br-sit i{ font-style:normal; font-size:14px; line-height:1; flex:0 0 auto; }
+.w480-br-sit span{ overflow:hidden; text-overflow:ellipsis; }
+.w480-br-sit:active{ transform:scale(.97); border-color:var(--w480-accent); }
+.w480-br-sit[data-sit="rush"]{ border-color:rgba(255,93,108,.32); }
+.w480-br-sit[data-sit="panic"]{ border-color:rgba(91,157,255,.32); }
+.w480-br-sit[data-sit="avg"]{ border-color:rgba(255,160,84,.32); }
+.w480-br-sit[data-sit="revenge"]{ border-color:rgba(245,196,81,.36); }
+.w480-br-sitbadge{ display:inline-flex; align-items:center; gap:4px; font-size:11px; font-weight:800; color:#f7d98f; padding:3px 10px; border-radius:999px; background:rgba(255,205,110,.10); border:1px solid rgba(241,196,90,.36); }
+.w480-br-sitbadge i{ font-style:normal; }
+.w480-br-sitbadge b{ font-weight:850; }
+.w480-br-sitbadge:empty{ display:none; }
+.w480-br-badgebtn{ height:36px; padding:0 12px; border-radius:10px; font-size:11.5px; font-weight:850; color:#231a06; background:linear-gradient(135deg, #f7d170, #d99a2b); border:1px solid #f0c35a; white-space:nowrap; }
+.w480-br-badgebtn:active{ transform:scale(.96); }
+@media (max-width:359px){
+  .w480-br-sit{ font-size:10.5px; }
+  .w480-vs-text{ font-size:14.5px; }
+}
+.w480-br-acts{ flex-wrap:wrap; }
+.w480-br-pickbtn{ height:34px; padding:0 10px; border-radius:10px; background:var(--w480-card2); border:1px solid var(--w480-line); color:var(--w480-tx2); font-size:11px; font-weight:800; white-space:nowrap; }
+.w480-br-pickbtn:active{ transform:scale(.96); }

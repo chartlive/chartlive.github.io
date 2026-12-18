@@ -2539,12 +2539,14 @@ async function prayerSave(env, st) {
   st.at = Date.now();
   st.items = st.items.slice(0, PRAYER_MAX);
   const ids = new Set(st.items.map((p) => p.id));
-  const curSeedSlot = prayerSeedSlot(st.at);
   for (const k of Object.keys(st.amens)) {
     if (ids.has(k)) continue;
-    /* v4.9.1 · 시드 기도 아멘은 최근 슬롯 것만 남긴다 */
+    /* v4.9.4 · 시드 기도 아멘은 최근 24시간 이벤트 것만 남긴다 */
     const sm = /^ps([0-9a-z]+)$/.exec(k);
-    if (sm && curSeedSlot - parseInt(sm[1], 36) <= PRAYER_SEED_MAX_AGE + 1) continue;
+    if (sm) {
+      const ts = parseInt(sm[1], 36);
+      if (Number.isFinite(ts) && st.at - ts <= PRAYER_SEED_MAX_AGE + 3600 * 1000) continue;
+    }
     delete st.amens[k];
   }
   if (st.cd && typeof st.cd === 'object') {
@@ -2584,57 +2586,117 @@ function prayerStamp(keys, st) {
   }
 }
 
-/* ── v4.9.1 · 🤝 기도 목록 자연 참여(시간대별 시드 기도) — KV 쓰기 0으로 전광판이 썰렁하지 않게 ──
-   · 3시간 슬롯마다 1건, 슬롯 번호로 결정적으로 고르는 기도·닉네임(같은 시간대엔 누가 봐도 같은 목록).
-   · KV 에 저장하지 않는다(읽을 때 합성) → KV 쓰기 한도에 부담 0. /prayer/list 가 최근 기도가 뜸할 때만 합쳐 보여준다.
-   · 시드 id 는 'ps' + 슬롯(36진수). 아멘은 기존 st.amens 에 기록하고 기본 아멘 수(1~12)에 더한다. */
-const PRAYER_SEED_SLOT = 3 * 3600 * 1000;
-const PRAYER_SEED_MAX_AGE = 8;      // 최근 8슬롯(24시간)까지만 노출
-const PRAYER_SEEDS = [
-  '주여, 오늘 뇌동매매 이기게 하소서',
-  '나스닥 양전 감사드립니다',
-  '물린 계좌 지혜롭게 풀게 하소서',
-  '손절할 용기와 홀딩할 인내를 주소서',
-  '오늘도 분산투자로 평안하게 하소서',
-  '월급날마다 적립식으로 모으게 하소서',
-  '코스피 회복을 기도합니다',
-  '욕심내지 않고 계획대로 매수하게 하소서',
-  '배당금 들어오는 기쁨 감사합니다',
-  '가족 모두 건강하게 지켜주소서',
-  '급등주에 혹하지 않게 하소서',
-  '매수 타이밍을 기다리는 절제를 주소서',
-  '비트코인 변동성 속에서도 평안을 주소서',
-  '하는 일마다 잘 되게 하소서',
-  '이번 한 주도 지혜로운 투자 되게 하소서',
-  '손실 만회에 조급해하지 않게 하소서',
-  '장 마감 후 마음이 평안하게 하소서',
-  '저축하는 손가락 귀하게 하소서',
-  '아이에게 좋은 본을 보이게 하소서',
-  '추격매수 충동을 이기는 힘을 주소서',
-  '오늘의 일용할 양식 감사합니다',
-  '힘든 계좌지만 소망 잃지 않게 하소서',
-  '미국장 상승 감사드립니다',
-  '환율 변동에도 마음 흔들리지 않게 하소서',
-  '실적 기대하며 인내하게 하소서',
-  '생활비와 투자금 균형 지키게 하소서',
-  '내 계획보다 주의 뜻이 이루어지게 하소서',
-  '잃은 것보다 가진 것 감사하게 하소서',
-  '오늘 하루도 감사한 마음으로 시작합니다',
-  '가정에 평화와 기쁨이 가득하길',
-  '새벽 묵상으로 마음 다스리게 하소서',
-  '작은 수익에도 감사하게 하소서',
-  '장기투자의 열매를 기대하며 기다립니다',
-  '동료와 이웃의 평안을 빌어봅니다',
-  '월급 들어온 것을 감사드립니다',
-  '하루를 마치며 마음의 쉼을 주소서',
-];
-const PRAYER_SEED_NICKS = [
-  '새벽기도성도', '은혜받은개미', '장기투자자', '적립식성도', '평안한하루', '마음놓고홀딩',
-  '손절은짧게', '찬양하는직장인', '기도하는가정', '느긋한투자자', '감사한개미', '소망의씨앗',
-  '절제하는손', '초심지킴이', '주말에도출근', '묵묵한적립러', '빛과소금개미', '마음밭농부',
-  '한결같은사람', '기다림의미학', '담담한계좌', '월급쟁이성도', '새벽의촛불', '조용한개미',
-  '작은씨앗', '믿음으로한걸음', '평범한직장인', '은퇴준비생', '오래가는사람', '건강한습관',
-];
+/* ── v4.9.4 · 🤝 기도 목록 자연 참여 — 15~45분 불규칙 간격(결정적 해시) 시드 기도 + 시간대별 구어체 풀 60종+ + 아멘 자연 성장 ──
+   · KV 에 저장하지 않는다(읽을 때 합성) → KV 쓰기 0. /prayer/list 가 최근 기도가 뜸할 때만 합쳐 보여준다.
+   · 하루(KST) 안에서 15~45분 간격의 이벤트 시각을 결정적 해시로 정해 두고, 그 시각이 지난 기도만 보여준다
+     → 3시간 일괄 교체 없이 '한 개씩' 자연스럽게 새 기도가 올라온다.
+   · 시드 id 는 'ps' + 이벤트 시각(ms, 36진수). 아멘은 기존 st.amens 에 기록하고(사람 아멘은 그대로 유지)
+     기본 아멘 수는 글이 올라온 경과 시간에 따라 1 → 3 → 7 → 14 … 로 자라는 결정 곡선을 더한다. */
+const PRAYER_SEED_MIN_GAP = 15 * 60 * 1000;
+const PRAYER_SEED_MAX_GAP = 45 * 60 * 1000;
+const PRAYER_SEED_MAX_AGE = 24 * 3600 * 1000;   // 최근 24시간 이벤트까지만 노출
+const PRAYER_SEED_POOLS = {
+  /* 00~06 · 새벽 */
+  dawn: {
+    nicks: ['새벽기도성도', '새벽의촛불', '밤샘개미', '조용한기도', '첫차성도', '새벽묵상러', '은혜받은밤', '고요한아침', '잠안오는밤'],
+    texts: [
+      '주여, 오늘 하루도 뇌동매매 이기게 하소서',
+      '새벽에 눈 뜨니 마음이 차분해집니다 감사해요',
+      '아직 어둡네요 주님 오늘도 지켜주세요',
+      '잠이 안 와서 기도합니다 마음에 평안 주소서',
+      '오늘 시장은 어떤 마음으로 임해야 할까요 주여 알려주세요',
+      '새벽 묵상으로 마음 다스리게 하소서',
+      '울컥하는 마음도 주님 앞에 다 내려놓습니다',
+      '가족 모두 오늘도 건강하게 해주세요',
+      '새벽 기도로 하루를 시작하게 하소서',
+      '불안한 생각이 많아요 주님 생각을 붙드세요',
+      '오늘의 일용할 양식 감사합니다',
+      '잠 못 드는 밤 주님 품에서 쉬게 하소서',
+      '새벽 공기가 참 고맙네요 감사합니다',
+      '오늘도 주님 뜻대로 살아가게 하소서',
+    ],
+  },
+  /* 06~11 · 아침 */
+  morn: {
+    nicks: ['출근길개미', '아침형투자자', '모닝커피성도', '출근했습니다', '아침기도개미', '밝은아침', '월급쟁이성도', '첫봉성도', '아침햇살성도'],
+    texts: [
+      '아침부터 급등주 보지 않게 해주세요ㅠ',
+      '오늘 출근길도 무사하게 지나가게 하소서',
+      '장 열기 전에 마음 차분히 하게 해주세요',
+      '오늘은 계획대로만 매매하게 하소서',
+      '아침 커피 한 잔의 여유 감사합니다',
+      '오늘 하루도 지혜롭게 보내게 하소서',
+      '출근길에 마음이 조급해지지 않게 해주세요',
+      '어제 손실은 내려놓고 오늘을 시작합니다',
+      '가족 아침 잘 챙겨 먹게 해주세요',
+      '오늘 중요한 일정 잘 풀리게 하소서',
+      '첫 매매는 신중하게 하게 하소서',
+      '아침 묵상 한 줄이 오늘을 붙들어 주시길',
+      '오늘도 무사히 출근하게 해주셔서 감사해요',
+      '출근길 음악처럼 마음도 평안하게 해주세요',
+    ],
+  },
+  /* 11~16 · 낮 */
+  day: {
+    nicks: ['점심시간개미', '직장인성도', '오후의기도', '구내식당개미', '낮기도지킴이', '점심묵상', '한낮의촛불', '회사개미', '점심은뭘먹지'],
+    texts: [
+      '점심 맛있게 먹게 해주세요 감사합니다',
+      '오후장에도 욕심내지 않게 하소서',
+      '점심시간에 계좌 보지 않게 해주세요ㅋㅋ',
+      '거래량에 혹하지 않게 지혜를 주소서',
+      '오후에는 물타기 충동 조심하게 하소서',
+      '카톡 수익 인증 보고 흔들리지 않게 하소서',
+      '점심 먹고 마음이 나태해지지 않게 하소서',
+      '오늘 매수한 종목 지혜롭게 지키게 하소서',
+      '낮에도 주님과 동행하는 마음 주소서',
+      '회사 일 손에 잘 잡히게 해주세요',
+      '잠깐 쉬어가는 점심시간 평안을 주소서',
+      '체결 기다리며 마음 조리지 않게 하소서',
+      '동료들과 사이좋게 지내게 해주세요',
+      '오후에도 지치지 않는 힘을 주소서',
+    ],
+  },
+  /* 16~20 · 저녁 */
+  eve: {
+    nicks: ['퇴근길개미', '저녁기도성도', '마감후홀딩', '퇴근성도', '저녁밥개미', '오늘도수고했어요', '노을성도', '집가는길', '저녁산책개미'],
+    texts: [
+      '오늘 하루도 수고했습니다 주님 감사해요',
+      '장 마감 후 마음이 평안하게 하소서',
+      '퇴근길 안전하게 집에 도착하게 하소서',
+      '오늘 매매 돌아보며 지혜를 얻게 하소서',
+      '저녁 식사 감사하게 먹게 하소서',
+      '오늘 손실도 주님께 맡깁니다',
+      '집에 가서 가족 얼굴 보며 감사하게 하소서',
+      '내일 장은 오늘보다 차분하게 맞이하게 하소서',
+      '퇴근길에 음악 들으며 마음 쉬게 해주세요',
+      '오늘 수익에 우쭐하지 않게 하소서',
+      '오늘 하루도 무사히 지나감에 감사합니다',
+      '저녁에는 계좌 잊고 쉬게 하소서',
+      '저녁 밥상에 감사가 넘치게 해주세요',
+      '오늘 만난 사람들 축복해 주세요',
+    ],
+  },
+  /* 20~24 · 밤 */
+  night: {
+    nicks: ['야간개미', '밤의성도', '자기전기도', '나스닥지킴이', '저녁기도개미', '밤샘차트', '달빛성도', '오늘의감사', '밤하늘성도'],
+    texts: [
+      '밤에 차트 보며 불안해하지 않게 하소서',
+      '미장 잘 흘러가게 해주세요 주님',
+      '자기 전에 감사한 일 세 가지 떠올리게 하소서',
+      '밤새 편안히 잘 수 있게 해주세요',
+      '비트코인 변동성 속에서도 평안을 주소서',
+      '오늘 하루 마음의 쉼을 주소서',
+      '내일도 좋은 마음으로 시작하게 하소서',
+      '밤기도로 마음을 정리하게 하소서',
+      '잃은 것보다 가진 것을 세게 하소서',
+      '가정에 평화와 기쁨이 가득하길',
+      '복수매매 충동이 밤에 사라지게 하소서',
+      '오늘도 지켜주셔서 감사합니다',
+      '내일 아침도 감사로 시작하게 해주세요',
+      '오늘의 걱정은 오늘로 끝내게 하소서',
+    ],
+  },
+};
 function prayerSeedHash(s) {
   let h = 0x9e3779b1 >>> 0;
   const str = String(s);
@@ -2646,34 +2708,73 @@ function prayerSeedHash(s) {
   }
   return h >>> 0;
 }
-function prayerSeedSlot(now) { return Math.floor((now + 9 * 3600 * 1000) / PRAYER_SEED_SLOT); }
-function prayerSeedOf(slot) {
-  const h1 = prayerSeedHash('prayer-seed-text-' + slot);
-  const h2 = prayerSeedHash('prayer-seed-nick-' + slot);
-  const text = PRAYER_SEEDS[h1 % PRAYER_SEEDS.length];
-  const nick = PRAYER_SEED_NICKS[h2 % PRAYER_SEED_NICKS.length];
-  /* 슬롯 시작 + 4분 ~ (슬롯 길이 - 12분) 사이의 어느 시각 — 슬롯이 지날수록 자연스럽게 올라온 것처럼 보인다 */
-  const off = 4 * 60 * 1000 + (h1 >>> 5) % (PRAYER_SEED_SLOT - 16 * 60 * 1000);
-  const ts = slot * PRAYER_SEED_SLOT - 9 * 3600 * 1000 + off;
-  const amen = 1 + ((h2 >>> 7) % 12);
-  return { id: 'ps' + slot.toString(36), nick, text, ts, amen };
+function prayerSeedDayStart(now) {
+  return Math.floor((now + 9 * 3600 * 1000) / 86400000) * 86400000 - 9 * 3600 * 1000;
+}
+/* [fromMs, toMs) 사이의 결정적 스케줄 이벤트 시각 — 하루마다 15~45분 간격(해시)으로 정해진다 */
+function prayerSeedEvents(fromMs, toMs) {
+  const out = [];
+  let day = prayerSeedDayStart(fromMs);
+  let guard = 0;
+  while (day <= toMs && guard < 5) {
+    let t = day, i = 0;
+    while (i < 120) {
+      const h = prayerSeedHash('prayer-sched-' + day + '-' + i);
+      const gap = PRAYER_SEED_MIN_GAP + (h % (PRAYER_SEED_MAX_GAP - PRAYER_SEED_MIN_GAP + 1));
+      t += gap;
+      if (t >= day + 86400000) break;
+      if (t >= fromMs && t < toMs) out.push(t);
+      i++;
+    }
+    day += 86400000; guard++;
+  }
+  return out;
+}
+function prayerSeedBucket(ts) {
+  const h = ((ts + 9 * 3600 * 1000) % 86400000) / 3600000;
+  if (h < 6) return 'dawn';
+  if (h < 11) return 'morn';
+  if (h < 16) return 'day';
+  if (h < 20) return 'eve';
+  return 'night';
+}
+function prayerSeedOf(ts) {
+  const pool = PRAYER_SEED_POOLS[prayerSeedBucket(ts)] || PRAYER_SEED_POOLS.day;
+  const h1 = prayerSeedHash('prayer-seed-text-' + ts);
+  const h2 = prayerSeedHash('prayer-seed-nick-' + ts);
+  const text = pool.texts[h1 % pool.texts.length];
+  const nick = pool.nicks[h2 % pool.nicks.length];
+  return { id: 'ps' + ts.toString(36), nick, text, ts };
+}
+/* 시드 아멘 자연 성장 곡선 — 글이 올라온 뒤 경과한 분(min)에 따라 1 → 3 → 7 → 14 … 글마다 제각각 */
+function prayerSeedAmen(ts, now) {
+  const mins = Math.max(0, (now - ts) / 60000);
+  const h = prayerSeedHash('prayer-amen-' + ts);
+  const f = 0.62 + ((h % 1000) / 1000) * 0.92;      /* 글마다 다른 성장 배율 0.62 ~ 1.54 */
+  const grow = Math.floor(Math.sqrt(mins) * 0.78 * f);
+  return 1 + Math.max(0, grow);
 }
 function prayerSeedById(id, now) {
   const m = /^ps([0-9a-z]+)$/.exec(String(id || ''));
   if (!m) return null;
-  const slot = parseInt(m[1], 36);
-  if (!Number.isFinite(slot)) return null;
-  const cur = prayerSeedSlot(now);
-  if (slot > cur || cur - slot > PRAYER_SEED_MAX_AGE) return null;
-  return prayerSeedOf(slot);
+  const ts = parseInt(m[1], 36);
+  if (!Number.isFinite(ts) || ts <= 0) return null;
+  if (ts > now || now - ts > PRAYER_SEED_MAX_AGE) return null;
+  /* 이 시각이 실제로 15~45분 간격 스케줄의 이벤트인지 확인 */
+  if (!prayerSeedEvents(ts, ts + 1).length) return null;
+  const s = prayerSeedOf(ts);
+  s.amen = prayerSeedAmen(ts, now);
+  return s;
 }
-function prayerSeedsNow(now, maxAge) {
+function prayerSeedsNow(now) {
+  const evs = prayerSeedEvents(now - PRAYER_SEED_MAX_AGE, now + 1);
   const out = [];
-  const cur = prayerSeedSlot(now);
-  const n = Math.max(1, Math.min(PRAYER_SEED_MAX_AGE, maxAge === undefined ? 6 : maxAge));
-  for (let k = 0; k < n; k++) {
-    const s = prayerSeedOf(cur - k);
-    if (s.ts <= now) out.push(s);   /* 슬롯 안에서도 시각이 지난 시드만 보여 준다 */
+  for (let i = 0; i < evs.length; i++) {
+    const ts = evs[i];
+    if (ts > now) continue;
+    const s = prayerSeedOf(ts);
+    s.amen = prayerSeedAmen(ts, now);
+    out.push(s);
   }
   return out;
 }
@@ -5171,7 +5272,7 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders() });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.9.2', site: '4.9.2', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.9.2', site: '4.9.4', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           kv: !!env.KIS_KV, ai: !!env.AI, aiModel: AI_OK_MODEL || '', gemini: geminiKeys(env).length, plazaAdmin: !!env.PLAZA_ADMIN_PIN,
           feats: ['hangang', 'trend/futures', 'ranking/kr', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'plaza/admin', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'prayer/seeds', 'translate', 'ai/chat', 'share', 'report/daily', 'report/cron', 'short', 'report/v484', 'report/8slot', 'report/live', 'report/list', 'fut_intraday', 'fut_night', 'cftc', 'visit', 'crypto/liq'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
@@ -5843,12 +5944,15 @@ export default {
           const now0 = Date.now();
           const items0 = st0.items.slice().sort((a, b) => num(b.ts) - num(a.ts)).slice(0, PRAYER_MAX);
           let out0 = items0.map((x) => prayerOut(x, ch0 && st0.amens[x.id] ? st0.amens[x.id][ch0] : null));
-          /* v4.9.1 · 최근 2시간 내 글이 없거나 목록이 5개 미만이면 시간대별 시드 기도를 합쳐 썰렁하지 않게(KV 쓰기 0) */
+          /* v4.9.4 · 최근 2시간 내 글이 없거나 목록이 5개 미만이면 15~45분 간격 시드 기도를 합쳐 썰렁하지 않게(KV 쓰기 0) */
           const recentReal = items0.filter((x) => now0 - num(x.ts) < 2 * 3600 * 1000).length;
           const seeded = items0.length < 5 || recentReal === 0;
           if (seeded) {
-            for (const sd of prayerSeedsNow(now0)) {
-              if (items0.some((r) => Math.abs(num(r.ts) - sd.ts) < 2 * 60 * 1000)) continue;
+            const seeds0 = prayerSeedsNow(now0);
+            for (let si = seeds0.length - 1; si >= 0; si--) {
+              const sd = seeds0[si];
+              if (now0 - sd.ts > PRAYER_SEED_MAX_AGE) continue;
+              if (items0.some((r) => Math.abs(num(r.ts) - sd.ts) < 60 * 1000)) continue;
               const am = st0.amens[sd.id] && typeof st0.amens[sd.id] === 'object' ? st0.amens[sd.id] : null;
               const extra = am ? Object.keys(am).length : 0;
               out0.push({ id: sd.id, nick: sd.nick, text: sd.text, ts: sd.ts, amen: sd.amen + extra, mine: !!(am && ch0 && am[ch0]) });
@@ -5907,7 +6011,7 @@ export default {
         if (!who) return jbody({ ok: false, error: 'clientId required' }, 400);
         const item = st.items.find((x) => x.id === id);
         if (!item) {
-          /* v4.9.1 · 시드 기도에도 아멘 가능 — 기본 아멘 수에 st.amens 합계를 더한다 */
+          /* v4.9.4 · 시드 기도에도 아멘 가능 — 경과 시간 성장 곡선(prayerSeedAmen) + st.amens 합계 */
           const sd = prayerSeedById(id, Date.now());
           if (!sd) return jbody({ ok: false, error: 'prayer not found' }, 404);
           if (!st.amens[id] || typeof st.amens[id] !== 'object') st.amens[id] = {};

@@ -45,7 +45,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '4.9.3';
+  const VERSION = '4.9.4';
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
   /* ── 전역 ctx ─────────────────────────────────────────── */
@@ -291,6 +291,50 @@
     chSit: ['의자에 앉기', 'Sit on pew', '坐在长椅', '椅子に座る'],
     chKneel: ['무릎 꿇기', 'Kneel & pray', '跪下祈祷', 'ひざまずく'],
     chPraise: ['할렐루야', 'Hallelujah', '哈利路亚', 'ハレルヤ'],
+    /* v4.9.4 · 🎵 찬양 · 🕊️ 성령강림 · 🔔 아멘 종 · 🔊 음소거 */
+    chSing: ['찬양', 'Sing', '赞美', '賛美'],
+    chHoly: ['성령강림', 'Holy Spirit', '圣灵降临', '聖霊降臨'],
+    chBell: ['아멘 종', 'Amen bell', '阿们钟', 'アーメン鐘'],
+    chSingBub: ['♪ 찬양해요', '♪ Singing praise', '♪ 赞美主', '♪ 賛美します'],
+    chMute: ['예배당 소리 끄기', 'Mute chapel sound', '关闭礼拜堂声音', '礼拝堂の音を消す'],
+    chUnmute: ['예배당 소리 켜기', 'Unmute chapel sound', '开启礼拜堂声音', '礼拝堂の音を出す'],
+    /* v4.9.4 · 📜 오늘의 말씀 뽑기 */
+    vsTitle: ['오늘의 말씀 뽑기', "Today's verse draw", '抽取今日经文', '今日のみことば引き'],
+    vsSub: ['버튼을 누르면 마음에 힘이 될 말씀이 뽑혀요', 'Tap to draw a verse for today', '点击抽取给你力量的经文', '押すと今日の力をくれるみことばを引きます'],
+    vsBadge: ['말씀', 'VERSE', '经文', 'みことば'],
+    vsDraw: ['오늘의 말씀 뽑기', 'Draw a verse', '抽取今日经文', '今日のみことばを引く'],
+    vsAgain: ['다시 뽑기', 'Draw again', '再抽一次', 'もう一度引く'],
+    vsCap: ['말씀 카드 저장/공유', 'Save / share card', '保存/分享经文卡', 'カード保存/共有'],
+    vsEmpty: ['버튼을 눌러 오늘의 말씀을 뽑아보세요', "Press the button to draw today's verse", '点击按钮抽取今日经文', 'ボタンを押して今日のみことばを引きましょう'],
+    vsMed: ['묵상', 'Reflect', '默想', '黙想'],
+    vsCapTitle: ['오늘의 말씀', "Today's verse", '今日经文', '今日のみことば'],
+    /* v4.9.4 · ⏳ 뇌동매매 브레이크 4상황 + 방어 배지 */
+    brPick: ['지금 내 상황을 골라요', 'Pick your situation', '选择你现在的处境', '今の状況を選ぼう'],
+    brSitRush: ['급등 추격매수', 'Chasing a surge', '追涨买入', '急騰の追い買い'],
+    brSitPanic: ['패닉 손절', 'Panic selling', '恐慌割肉', 'パニック損切り'],
+    brSitAvg: ['본전 물타기', 'Averaging down', '补仓摊平', 'ナンピン'],
+    brSitRevenge: ['복수매매', 'Revenge trade', '报复交易', 'リベンジトレード'],
+    brDefTitle: ['오늘의 뇌동 방어', "Today's defense", '今日防冲动', '今日の衝動防止'],
+    brDefNone: ['아직 방어 기록 없음 — 오늘 첫 방어에 도전해봐요', 'No defense yet — try your first today', '还没有防守记录 — 挑战今天第一次', 'まだ防衛記録なし — 今日の1回目に挑戦'],
+    brDefCount: ['오늘 {n}회 방어', '{n} defended today', '今日防守 {n} 次', '今日 {n} 回防衛'],
+    brDefTotal: ['누적 {n}회', '{n} total', '累计 {n} 次', '累計 {n} 回'],
+    brGradeLbl: ['멘탈 등급', 'Mental grade', '心态等级', 'メンタル等級'],
+    brDone: ['방어 성공!', 'Defense complete!', '防守成功！', '防衛成功！'],
+    brDoneSub: ['10초 참았어요 — 오늘 뇌동 방어 +1', 'You held 10s — defense +1 today', '撑过10秒 — 今日防守 +1', '10秒耐えました — 今日の防衛 +1'],
+    brBadgeCap: ['배지 카드 공유', 'Share badge card', '分享徽章卡', 'バッジカード共有'],
+    brOther: ['다른 상황 고르기', 'Pick another', '选择其他处境', '別の状況を選ぶ'],
+    brGrade0: ['아직 시작 전', 'Not started', '尚未开始', 'まだこれから'],
+    brGrade1: ['냉정 입문', 'Calm starter', '冷静入门', '冷静入門'],
+    brGrade2: ['참을 줄 아는 개미', 'Patient ant', '懂得忍耐的蚂蚁', '我慢できるアリ'],
+    brGrade3: ['멘탈 강철개미', 'Iron-mind ant', '钢铁心态蚂蚁', '鋼のメンタルアリ'],
+    brGrade4: ['흔들림 없는 현자', 'Unshaken sage', '不动如山的智者', '揺るがぬ賢者'],
+    brGrade5: ['뇌동 브레이크 마스터', 'Brake master', '刹车大师', 'ブレーキマスター'],
+    brNext: ['다음 등급까지 {n}회', '{n} more to next grade', '距下一级还差 {n} 次', '次の等級まであと {n} 回'],
+    brMaxGrade: ['최고 등급 달성!', 'Top grade reached!', '已达最高等级！', '最高等級に到達！'],
+    brBadgeT: ['오늘의 뇌동 방어 배지', 'Defense badge', '今日防冲动徽章', '今日の衝動防止バッジ'],
+    brBadgeSit: ['이 상황을 10초 참았어요', 'Held 10s through this moment', '在这个处境撑过了10秒', 'この場面を10秒耐えました'],
+    brBadgeQuote: ['충동이 지나간 자리에 이성이 남습니다.', 'Where impulse passes, reason remains.', '冲动过去，理性留下。', '衝動が過ぎた後に理性が残ります。'],
+    brBadgeBest: ['오늘 최고 {n}회 · 누적 {t}회', 'Best {n} today · {t} total', '今日最高 {n} 次 · 累计 {t} 次', '今日最高 {n} 回・累計 {t} 回'],
     chCapMyPray: ['나의 기도', 'My prayer', '我的祈祷', '私の祈り'],
     chCapNoPray: ['오늘도 평안한 마음으로 🙏', 'In peace today 🙏', '今天也怀着平安的心 🙏', '今日も平安な心で 🙏'],
     chCapBadge: ['교회 예배당', 'Church chapel', '教会礼拜堂', '教会礼拝堂'],
@@ -469,9 +513,13 @@
     liqShort: ['숏', 'Short', '空', 'ショート'],
     liqGaugeAll: ['4대 거래소 전체(모든 코인) 기준 · 롱/숏 비율은 청산 금액 기준', 'All coins on the 4 exchanges · long/short share by USD liquidated', '四大交易所全部币种 · 多空比例为清算金额占比', '4大取引所の全コイン・ロング/ショート比率は清算額ベース'],
     liqMapT: ['가격대별 청산 집중 구간', 'Liquidation clusters by price', '价格区间清算集中区', '価格帯別 清算集中ゾーン'],
-    liqMapS: ['현재가 기준 ±10% · 0.5% 구간 · 실제 최근 청산', '±10% from last · 0.5% buckets · recent actual liquidations', '现价±10% · 0.5%区间 · 近期实际清算', '現在値±10%・0.5%刻み・直近の実清算'],
-    liqLegendShort: ['숏 청산 (위)', 'Short liq (above)', '空头清算（上）', 'ショート清算（上）'],
-    liqLegendLong: ['롱 청산 (아래)', 'Long liq (below)', '多头清算（下）', 'ロング清算（下）'],
+    liqMapS: ['현재가 기준 ±10% · 세로=청산 물량($) · 0.5% 구간', '±10% from last · vertical = liq USD · 0.5% buckets', '现价±10% · 纵轴=清算金额 · 0.5%区间', '現在値±10%・縦=清算額($)・0.5%刻み'],
+    liqLegendShort: ['숏 청산 (현재가 위 · 초록)', 'Short liq (above price · green)', '空头清算（现价上方·绿）', 'ショート清算（現在値の上・緑）'],
+    liqLegendLong: ['롱 청산 (현재가 아래 · 빨강)', 'Long liq (below price · red)', '多头清算（现价下方·红）', 'ロング清算（現在値の下・赤）'],
+    liqLegendCum: ['누적 청산 곡선', 'Cumulative liq curve', '累计清算曲线', '累積清算カーブ'],
+    liqCardLegLong: ['롱 청산 (아래)', 'Long (below)', '多（下方）', 'ロング（下）'],
+    liqCardLegShort: ['숏 청산 (위)', 'Short (above)', '空（上方）', 'ショート（上）'],
+    liqCum: ['누적', 'cum.', '累计', '累積'],
     liqLegendEst: ['레버리지 추정', 'Leverage estimate', '杠杆估算', 'レバレッジ推定'],
     liqCur: ['현재가', 'Last', '现价', '現在値'],
     liqTapHint: ['막대를 누르면 구간 상세가 표시돼요', 'Tap a bar for bucket details', '点击柱条查看区间明细', 'バーをタップで詳細表示'],
@@ -2966,11 +3014,11 @@
     }
     /* 범례 */
     let lx = PAD;
-    [['#22c55e', T('liqLegendShort')], ['#ef4444', T('liqLegendLong')], ['#94a3b8', T('liqLegendEst')]].forEach(([col, label]) => {
+    [['#ef4444', T('liqCardLegLong')], ['#22c55e', T('liqCardLegShort')], ['#ffd68a', T('liqLegendCum')]].forEach(([col, label]) => {
       g.fillStyle = col; capRound(g, lx, legendY - 7, 8, 8, 2); g.fill();
       g.fillStyle = '#b9a982'; g.font = '700 9px ' + FONT; g.textAlign = 'left';
       g.fillText(label, lx + 12, legendY);
-      lx += 12 + g.measureText(label).width + 14;
+      lx += 12 + g.measureText(label).width + 12;
     });
     capFooter(g, W, PAD, H - 24);
     return { cv, name: 'market-live-liq-' + sym.toLowerCase() + '-' + kstYmdCompact() + '-' + kstHM().replace(':', '') + '.png' };
@@ -3003,7 +3051,7 @@
     const boxTop = imgTop + imgH + 14;
     const boxH = 34 + pLines.length * 18 + 8;
     const footBase = boxTop + boxH + 34;
-    const H = Math.round(footBase + 20);
+    const H = Math.round(footBase + 44);
     const { cv, g } = capBase(W, H);
     capBrandRow(g, W, PAD, 38, kstYmd() + ' ' + kstHM() + ' KST');
     /* ⛪ 기도예배당 배지 */
@@ -3604,6 +3652,88 @@
      + 가상 조이스틱(터치·마우스 드래그 · PC WASD/방향키) + 전체화면
      + 🤖 AI 동료 개미 신도 NPC (자연스러운 산책·기도·말풍선)
      ══════════════════════════════════════════════════════════════════ */
+  /* ── v4.9.4 · 예배당 Web Audio (0원 · 사용자 클릭 뒤에만 AudioContext 생성) ──
+     🕊️ 성령강림 = 부드러운 파이프오르간 화음 / 🔔 아멘 종 = 은은한 종소리. 음소거는 store('churchMuted'). */
+  let CH_AC = null, CH_MASTER = null;
+  function chAudio() {
+    try {
+      const C = window.AudioContext || window.webkitAudioContext;
+      if (!C) return null;
+      if (!CH_AC) CH_AC = new C();
+      if (CH_AC.state === 'suspended') { try { CH_AC.resume(); } catch (_) {} }
+      return CH_AC;
+    } catch (_) { return null; }
+  }
+  function chMuted() { return store('churchMuted') === true; }
+  function chStopAudio() {
+    try {
+      if (CH_AC && CH_MASTER) {
+        CH_MASTER.gain.cancelScheduledValues(CH_AC.currentTime);
+        CH_MASTER.gain.setTargetAtTime(0.0001, CH_AC.currentTime, 0.04);
+      }
+    } catch (_) {}
+    CH_MASTER = null;
+  }
+  /* 🕊️ 성령강림 — 따뜻한 C 메이저 파이프오르간 화음(사인·트라이앵글 + 느린 비브라토, ~5초 여운) */
+  function chPlayOrgan() {
+    if (chMuted()) return false;
+    const ac = chAudio(); if (!ac) return false;
+    try {
+      const t0 = ac.currentTime + 0.03;
+      const master = ac.createGain();
+      master.gain.setValueAtTime(0.0001, t0);
+      master.gain.exponentialRampToValueAtTime(0.20, t0 + 0.75);
+      master.gain.setValueAtTime(0.20, t0 + 2.6);
+      master.gain.exponentialRampToValueAtTime(0.0001, t0 + 5.2);
+      const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2400; lp.Q.value = 0.6;
+      master.connect(lp); lp.connect(ac.destination);
+      CH_MASTER = master;
+      /* C3 G3 C4 E4 G4 C5 — 성도의 노래 같은 열린 화음 */
+      const freqs = [130.81, 196.00, 261.63, 329.63, 392.00, 523.25];
+      freqs.forEach((f, i) => {
+        [['sine', 1, 0.36], ['triangle', 2, 0.16]].forEach(([type, mult, amp]) => {
+          const o = ac.createOscillator(); o.type = type; o.frequency.value = f * mult;
+          const g = ac.createGain(); g.gain.value = amp / (1 + i * 0.42);
+          const lfo = ac.createOscillator(); lfo.frequency.value = 4.2 + i * 0.33;
+          const lg = ac.createGain(); lg.gain.value = mult === 1 ? 1.2 : 2.4;
+          lfo.connect(lg); lg.connect(o.frequency);
+          o.connect(g); g.connect(master);
+          o.start(t0 + i * 0.04); lfo.start(t0);
+          o.stop(t0 + 5.3); lfo.stop(t0 + 5.3);
+        });
+      });
+      return true;
+    } catch (_) { return false; }
+  }
+  /* 🔔 아멘 종 — 비화성 배음(2.0·2.76·4.07·5.4배)의 은은한 종소리 */
+  function chPlayBell() {
+    if (chMuted()) return false;
+    const ac = chAudio(); if (!ac) return false;
+    try {
+      const t0 = ac.currentTime + 0.01;
+      const out = ac.createGain(); out.gain.value = 0.8; out.connect(ac.destination);
+      const base = 523.25;
+      [[1, 0.34, 3.2], [2.0, 0.20, 2.6], [2.76, 0.14, 2.0], [4.07, 0.08, 1.5], [5.4, 0.05, 1.1]].forEach(([r, a, d]) => {
+        const o = ac.createOscillator(); o.type = 'sine'; o.frequency.value = base * r;
+        const g = ac.createGain();
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(a, t0 + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+        o.connect(g); g.connect(out);
+        o.start(t0); o.stop(t0 + d + 0.05);
+      });
+      return true;
+    } catch (_) { return false; }
+  }
+  /* v4.9.4 · NPC 말풍선 — 진짜 사람처럼 짧고 담백한 한 마디 (예배당 전체에서 한 번에 한 명만) */
+  const CH_SHORT_SAY = [
+    '아멘 🙏', '평안한 하루 되세요', '조급함 내려놓기', '오늘도 감사', '차분히 지켜보자',
+    '주님과 함께', '마음이 편안해지네요', '은혜입니다', '감사합니다 🙏', '오늘도 무탈하게',
+    '기다려보자', '서두르지 말자', '호흡 한 번 고르고', '다 잘 될 거예요', '가족이 최고예요',
+    '주여 평안을 주소서', '잠깐 쉬어가요', '말씀 묵상 중', '조용한 기도', '힘내세요',
+    '함께 기도해요 🙏', '주님 안에서 평안', '오늘도 지켜주셔서 감사', '마음 다스리기', '욕심은 잠시 내려놓고',
+    '차분한 하루', '감사한 마음으로', '돌아보는 시간', '천천히 가도 괜찮아요', '오늘도 평안',
+  ];
   let THREE_PROMISE = null;
   function loadThreeOnce() {
     if (typeof window === 'undefined') return Promise.resolve(null);
@@ -3746,16 +3876,17 @@
       const k = Math.max(0, Math.min(1, c.pray || 0)), kk = k * k * (3 - 2 * k);
       const s = Math.max(0, Math.min(1, c.sit || 0)), ss = s * s * (3 - 2 * s);
       const pr = Math.max(0, Math.min(1, c.praise || 0)), pp = pr * pr * (3 - 2 * pr);
+      const sg0 = Math.max(0, Math.min(1, c.sing || 0)), sg = sg0 * sg0 * (3 - 2 * sg0);
       const t = W.time, ph = c.ph || 0;
       const base = P(c.x, 0, c.z), u = (D.w / 16) * base.s;
-      const moving = !!c.moving && kk < 0.1 && ss < 0.1 && pp < 0.1;
+      const moving = !!c.moving && kk < 0.1 && ss < 0.1 && pp < 0.1 && sg < 0.1;
       const sw = moving ? Math.sin(c.walk) * 0.55 : 0;
       /* v4.9.3b · 가만히 서 있는 캐릭터도 숨쉬는 느낌 */
-      const idleAmt = 1 - Math.min(1, kk + pp * 0.7 + ss * 0.5 + (moving ? 1 : 0));
+      const idleAmt = 1 - Math.min(1, kk + pp * 0.7 + ss * 0.5 + sg * 0.7 + (moving ? 1 : 0));
       const breath = Math.sin(t * 1.6 + ph) * 0.014 * u * idleAmt;
       const bob = (moving ? Math.abs(Math.sin(c.walk)) * 0.05 * u : 0) + breath;
       const hgt = (1.72 - 0.55 * kk - 0.38 * ss) * u;
-      const bx = base.x, by = base.y - bob - ss * u * 0.22;
+      const bx = base.x + Math.sin(t * 2.6 + ph) * u * 0.09 * sg, by = base.y - bob - Math.abs(Math.sin(t * 4.2 + ph)) * u * 0.05 * sg - ss * u * 0.22;
       if (isMe) {
         ctx.save(); ctx.strokeStyle = 'rgba(255,214,130,.85)'; ctx.lineWidth = Math.max(1.5, u * 0.06);
         ctx.shadowColor = 'rgba(255,200,90,.9)'; ctx.shadowBlur = 10;
@@ -3791,7 +3922,13 @@
       ctx.fill();
       /* 팔 */
       ctx.strokeStyle = '#' + ('000000' + outfit.toString(16)).slice(-6); ctx.lineWidth = Math.max(1.6, u * 0.13);
-      if (pp > 0.4) {
+      const singWave = Math.sin(t * 4.2 + ph);
+      if (sg > 0.4) {
+        /* v4.9.4 · 🎵 찬양 — 리듬 타며 양팔 번갈아 흔들기 */
+        const shY = bodyTop + u * 0.16;
+        ctx.beginPath(); ctx.moveTo(bx - u * 0.3, shY); ctx.lineTo(bx - u * 0.52, bodyTop - u * (0.26 + 0.34 * singWave) * sg); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(bx + u * 0.3, shY); ctx.lineTo(bx + u * 0.52, bodyTop - u * (0.26 - 0.34 * singWave) * sg); ctx.stroke();
+      } else if (pp > 0.4) {
         /* 🙌 할렐루야 — 양팔 높이 들어 좌우로 살짝 흔들기 */
         const sway = Math.sin(t * 3.2 + ph) * u * 0.10 * pp;
         const shY = bodyTop + u * 0.16;
@@ -3811,7 +3948,7 @@
       }
       /* 머리 */
       const hr = u * 0.3;
-      const hy = bodyTop - hr * 0.8 + kk * u * 0.12 - pp * u * 0.05;
+      const hy = bodyTop - hr * 0.8 + kk * u * 0.12 - pp * u * 0.05 + singWave * u * 0.035 * sg;
       ctx.fillStyle = '#ffd7ae'; ctx.beginPath(); ctx.arc(bx, hy, hr, 0, Math.PI * 2); ctx.fill();
       /* 눈 — 기도/찬양에선 감은 듯한 표정 */
       ctx.fillStyle = '#2a1c12';
@@ -3827,6 +3964,20 @@
       ctx.strokeStyle = '#2a1c12'; ctx.lineWidth = Math.max(1, u * 0.06);
       ctx.beginPath(); ctx.moveTo(bx - hr * 0.3, hy - hr * 0.8); ctx.lineTo(bx - hr * 0.7, hy - hr * 1.5); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(bx + hr * 0.3, hy - hr * 0.8); ctx.lineTo(bx + hr * 0.7, hy - hr * 1.5); ctx.stroke();
+      /* v4.9.4 · 🕊️ 성령강림 — 머리 위 따뜻한 금빛 불꽃(성령의 불꽃) */
+      if (W.holy > 0.05) {
+        const fx = bx, fy = hy - hr * 1.9;
+        const fr = hr * (0.62 + 0.12 * Math.sin(t * 12 + ph));
+        ctx.save(); ctx.globalAlpha = Math.min(1, W.holy); ctx.globalCompositeOperation = 'lighter';
+        const fg = ctx.createRadialGradient(fx, fy + fr * 0.1, 0, fx, fy + fr * 0.1, fr * 2.3);
+        fg.addColorStop(0, 'rgba(255,246,200,.95)'); fg.addColorStop(0.45, 'rgba(255,178,60,.62)'); fg.addColorStop(1, 'rgba(255,140,30,0)');
+        ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(fx, fy + fr * 0.1, fr * 2.3, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(255,168,46,.96)';
+        ctx.beginPath(); ctx.moveTo(fx - fr * 0.5, fy + fr * 0.45); ctx.quadraticCurveTo(fx - fr * 0.22, fy + fr * 0.05, fx + Math.sin(t * 9 + ph) * fr * 0.12, fy - fr * 1.25); ctx.quadraticCurveTo(fx + fr * 0.22, fy + fr * 0.05, fx + fr * 0.5, fy + fr * 0.45); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = 'rgba(255,249,214,.96)';
+        ctx.beginPath(); ctx.moveTo(fx - fr * 0.24, fy + fr * 0.38); ctx.quadraticCurveTo(fx - fr * 0.08, fy + fr * 0.08, fx, fy - fr * 0.68); ctx.quadraticCurveTo(fx + fr * 0.08, fy + fr * 0.08, fx + fr * 0.24, fy + fr * 0.38); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      }
       if (hgt < 0) return;
     }
     const api = {
@@ -3948,12 +4099,68 @@
         ctx.save(); ctx.strokeStyle = 'rgba(255,214,130,' + (0.4 + 0.35 * boost).toFixed(2) + ')'; ctx.lineWidth = 2;
         ctx.shadowColor = 'rgba(255,200,90,.85)'; ctx.shadowBlur = 10 + 8 * boost;
         ctx.beginPath(); ctx.ellipse(zp.x, zp.y, zr, zr * 0.28, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+        /* v4.9.4 · 🕊️ 성령강림 — 천장→강단·성도 위로 쏟아지는 환한 금빛·백색 빛기둥 + 바닥 빛무리 */
+        if (W.holy > 0.01) {
+          ctx.save(); ctx.globalCompositeOperation = 'lighter';
+          const hTop = P(0, 10.6, -6.2), hTopW = Math.abs(P(2.4, 10.6, -6.2).x - hTop.x);
+          const hBot = P(0, 0, -3.9), hBotW = Math.abs(P(4.1, 0, -3.9).x - hBot.x);
+          const hg = ctx.createLinearGradient(0, hTop.y, 0, hBot.y);
+          hg.addColorStop(0, 'rgba(255,248,222,' + (0.48 * W.holy).toFixed(3) + ')');
+          hg.addColorStop(0.5, 'rgba(255,238,196,' + (0.26 * W.holy).toFixed(3) + ')');
+          hg.addColorStop(1, 'rgba(255,226,160,' + (0.06 * W.holy).toFixed(3) + ')');
+          ctx.fillStyle = hg;
+          ctx.beginPath(); ctx.moveTo(hTop.x - hTopW, hTop.y); ctx.lineTo(hTop.x + hTopW, hTop.y); ctx.lineTo(hBot.x + hBotW, hBot.y); ctx.lineTo(hBot.x - hBotW, hBot.y); ctx.closePath(); ctx.fill();
+          const cg = ctx.createLinearGradient(0, hTop.y, 0, hBot.y);
+          cg.addColorStop(0, 'rgba(255,255,255,' + (0.32 * W.holy).toFixed(3) + ')'); cg.addColorStop(1, 'rgba(255,248,220,0.02)');
+          ctx.fillStyle = cg;
+          ctx.beginPath(); ctx.moveTo(hTop.x - hTopW * 0.34, hTop.y); ctx.lineTo(hTop.x + hTopW * 0.34, hTop.y); ctx.lineTo(hBot.x + hBotW * 0.34, hBot.y); ctx.lineTo(hBot.x - hBotW * 0.34, hBot.y); ctx.closePath(); ctx.fill();
+          const gc2 = P(0, 0.02, -4.4), gr2 = Math.abs(P(4.2, 0.02, -4.4).x - gc2.x);
+          const ggr = ctx.createRadialGradient(gc2.x, gc2.y, 1, gc2.x, gc2.y, gr2);
+          ggr.addColorStop(0, 'rgba(255,240,190,' + (0.42 * W.holy).toFixed(3) + ')'); ggr.addColorStop(1, 'rgba(255,200,90,0)');
+          ctx.fillStyle = ggr; ctx.beginPath(); ctx.ellipse(gc2.x, gc2.y, gr2, gr2 * 0.3, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
         /* 캐릭터 — 먼 것부터 */
         const chars = [];
         W.npcs.forEach((n) => chars.push({ c: n, outfit: n.outfit, me: false }));
         chars.push({ c: W.player, outfit: 0x2f6fd8, me: true });
         chars.sort((a, b) => b.c.z - a.c.z);
         chars.forEach((ch) => drawChar(ch.c, ch.outfit, ch.me));
+        /* v4.9.4 · 🕊️ 하얀 비둘기(빛을 타고 내려와 머묾) · 🔔 아멘 종 바닥 금빛 파동 */
+        if (W.holy > 0.02) {
+          const prog = Math.min(1, (W.holyT || 0) / 4.8);
+          const ease = 1 - Math.pow(1 - prog, 3);
+          const dvY = 10.3 - 6.8 * ease + Math.sin(t * 2.2) * 0.12 + (1 - W.holy) * 2.2;
+          const dp = P(Math.sin(t * 0.7) * 0.55, dvY, 1.1 + Math.sin(t * 0.8) * 0.45);
+          const du = Math.max(7, (D.w / 16) * dp.s * 1.15);
+          const flap = Math.sin(t * 9) * 0.55;
+          ctx.save(); ctx.globalAlpha = Math.min(1, W.holy);
+          const dg = ctx.createRadialGradient(dp.x, dp.y, 1, dp.x, dp.y, du * 1.9);
+          dg.addColorStop(0, 'rgba(255,250,230,.9)'); dg.addColorStop(0.5, 'rgba(255,224,150,.32)'); dg.addColorStop(1, 'rgba(255,224,150,0)');
+          ctx.fillStyle = dg; ctx.beginPath(); ctx.arc(dp.x, dp.y, du * 1.9, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.moveTo(dp.x - du * 0.08, dp.y - du * 0.04); ctx.quadraticCurveTo(dp.x - du * 0.62, dp.y - du * (0.55 + flap), dp.x - du * 1.12, dp.y - du * (0.28 + flap * 0.8)); ctx.quadraticCurveTo(dp.x - du * 0.55, dp.y + du * 0.08, dp.x - du * 0.12, dp.y + du * 0.14); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(dp.x + du * 0.08, dp.y - du * 0.04); ctx.quadraticCurveTo(dp.x + du * 0.62, dp.y - du * (0.55 + flap), dp.x + du * 1.12, dp.y - du * (0.28 + flap * 0.8)); ctx.quadraticCurveTo(dp.x + du * 0.55, dp.y + du * 0.08, dp.x + du * 0.12, dp.y + du * 0.14); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(dp.x, dp.y, du * 0.30, du * 0.19, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(dp.x, dp.y - du * 0.20, du * 0.135, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(dp.x - du * 0.26, dp.y + du * 0.02); ctx.lineTo(dp.x - du * 0.62, dp.y + du * 0.2); ctx.lineTo(dp.x - du * 0.24, dp.y + du * 0.14); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#f2a93b'; ctx.beginPath(); ctx.moveTo(dp.x + du * 0.09, dp.y - du * 0.23); ctx.lineTo(dp.x + du * 0.27, dp.y - du * 0.18); ctx.lineTo(dp.x + du * 0.09, dp.y - du * 0.13); ctx.closePath(); ctx.fill();
+          ctx.restore();
+        }
+        if (W.bellT >= 0) {
+          const bAge = t - W.bellT;
+          if (bAge >= 0 && bAge < 2.0) {
+            ctx.save(); ctx.globalCompositeOperation = 'lighter';
+            for (let ri = 0; ri < 2; ri++) {
+              const ag = bAge - ri * 0.28; if (ag < 0) continue;
+              const rr = 0.5 + ag * 3.4, al = Math.max(0, 1 - ag / 1.7);
+              const bc = P(0, 0.02, -4.5), br = Math.abs(P(rr, 0.02, -4.5).x - bc.x);
+              ctx.strokeStyle = 'rgba(255,214,120,' + (0.8 * al).toFixed(3) + ')'; ctx.lineWidth = Math.max(1.4, 3.2 * al);
+              ctx.beginPath(); ctx.ellipse(bc.x, bc.y, br, br * 0.3, 0, 0, Math.PI * 2); ctx.stroke();
+            }
+            ctx.restore();
+          }
+        }
         /* 금빛 파티클 */
         ctx.save(); ctx.globalCompositeOperation = 'lighter';
         for (let i = 0; i < W.particles.length; i++) {
@@ -4179,6 +4386,37 @@
     const pulpitSpot = new THREE.SpotLight(0xffe6b8, 60, 34, 0.62, 0.7, 1.3);
     pulpitSpot.position.set(0, 12, -4.5); pulpitSpot.target.position.set(0, 1.6, -8.7); scene.add(pulpitSpot); scene.add(pulpitSpot.target);
 
+    /* v4.9.4 · 🕊️ 성령강림 — 천장에서 강단·성도 위로 쏟아지는 환한 금빛·백색 빛기둥 + 하얀 비둘기 + 🔔 아멘 종 바닥 파동 */
+    const holyPillarMat = new THREE.MeshBasicMaterial({ map: beamTexture, color: 0xffe2a0, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+    const holyPillar = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 5.0, 11.4, 28, 1, true), holyPillarMat);
+    holyPillar.position.set(0, 5.4, -3.0); scene.add(holyPillar);
+    const holyCoreMat = new THREE.MeshBasicMaterial({ color: 0xfff2cc, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+    const holyCore = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 1.3, 11.4, 20, 1, true), holyCoreMat);
+    holyCore.position.set(0, 5.4, -3.0); scene.add(holyCore);
+    const holyFloorMat = new THREE.MeshBasicMaterial({ map: glowTex(), color: 0xffe6a8, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+    const holyFloor = new THREE.Mesh(new THREE.CircleGeometry(4.6, 48), holyFloorMat);
+    holyFloor.rotation.x = -Math.PI / 2; holyFloor.position.set(0, 0.045, -4.2); scene.add(holyFloor);
+    const holyLight = new THREE.PointLight(0xfff2cc, 0, 30, 2); holyLight.position.set(0, 5.2, -4.0); scene.add(holyLight);
+    /* 하얀 비둘기 — 빛을 타고 하늘에서 내려와 머문다 */
+    const dove = new THREE.Group(); dove.visible = false; scene.add(dove);
+    const doveWhite = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff4d6, emissiveIntensity: 0.85, roughness: 0.4, transparent: true, opacity: 1 });
+    const doveBody = new THREE.Mesh(SP(0.28, 16, 12), doveWhite); doveBody.scale.set(1, 0.85, 1.5); dove.add(doveBody);
+    const doveHead = new THREE.Mesh(SP(0.15, 12, 10), doveWhite); doveHead.position.set(0, 0.17, 0.32); dove.add(doveHead);
+    const doveBeak = new THREE.Mesh(CN(0.045, 0.16, 6), new THREE.MeshStandardMaterial({ color: 0xf2a93b, emissive: 0xd98a1c, emissiveIntensity: 0.6 }));
+    doveBeak.rotation.x = Math.PI / 2; doveBeak.position.set(0, 0.15, 0.5); dove.add(doveBeak);
+    const doveTail = new THREE.Mesh(CN(0.17, 0.32, 5), doveWhite); doveTail.rotation.x = -Math.PI / 2; doveTail.position.set(0, 0.02, -0.42); dove.add(doveTail);
+    const doveWingMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 1, side: THREE.DoubleSide });
+    const doveWingL = new THREE.Mesh(new THREE.PlaneGeometry(0.88, 0.42), doveWingMat); doveWingL.position.set(-0.43, 0.06, 0); dove.add(doveWingL);
+    const doveWingR = new THREE.Mesh(new THREE.PlaneGeometry(0.88, 0.42), doveWingMat); doveWingR.position.set(0.43, 0.06, 0); dove.add(doveWingR);
+    const doveGlowMat = new THREE.SpriteMaterial({ map: glowTex(), color: 0xfff0c4, transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending });
+    const doveGlow = new THREE.Sprite(doveGlowMat); doveGlow.scale.set(3.0, 3.0, 1); dove.add(doveGlow);
+    /* 🔔 아멘 종 바닥 금빛 파동 링 2겹 */
+    const bellRings = [];
+    for (let bi = 0; bi < 2; bi++) {
+      const br = new THREE.Mesh(new THREE.RingGeometry(0.94, 1.0, 56), new THREE.MeshBasicMaterial({ color: 0xffd66e, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }));
+      br.rotation.x = -Math.PI / 2; br.position.set(0, 0.06, -4.5); br.visible = false; scene.add(br); bellRings.push(br);
+    }
+
     /* ── 캐릭터 리그 (머리·몸통·팔·다리 + 더듬이 + 눈) ── */
     const rigs = [];
     function buildRig(outfit, isMe) {
@@ -4215,9 +4453,18 @@
         const ring = new THREE.Mesh(new THREE.RingGeometry(0.46, 0.6, 28), new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.7, side: THREE.DoubleSide }));
         ring.rotation.x = -Math.PI / 2; ring.position.y = 0.04; g.add(ring);
       }
+      /* v4.9.4 · 🕊️ 성령의 불꽃 — 머리 위 금빛 불꽃 (성령강림 때 점등) */
+      const flame = new THREE.Group(); flame.position.set(0, 1.99, 0.02); flame.visible = false;
+      const flOuterMat = new THREE.MeshBasicMaterial({ color: 0xff9d2e, transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending });
+      const flOuter = new THREE.Mesh(CN(0.10, 0.30, 8), flOuterMat); flOuter.position.y = 0.13; flame.add(flOuter);
+      const flInnerMat = new THREE.MeshBasicMaterial({ color: 0xfff3b0, transparent: true, opacity: 0.95, depthWrite: false, blending: THREE.AdditiveBlending });
+      const flInner = new THREE.Mesh(CN(0.05, 0.19, 8), flInnerMat); flInner.position.y = 0.09; flame.add(flInner);
+      const flGlowMat = new THREE.SpriteMaterial({ map: glowTex(), color: 0xffc46a, transparent: true, opacity: 0.7, depthWrite: false, blending: THREE.AdditiveBlending });
+      const flGlow = new THREE.Sprite(flGlowMat); flGlow.scale.set(0.8, 0.8, 1); flGlow.position.y = 0.1; flame.add(flGlow);
+      g.add(flame);
       g.scale.setScalar(isMe ? 1.08 : 1.0);
       scene.add(g);
-      return { g, torso, head, armL, armR, legL, legR };
+      return { g, torso, head, armL, armR, legL, legR, flame, flOuterMat, flInnerMat, flGlowMat };
     }
     rigs.push(buildRig(0x2f6fd8, true));
     W.npcs.forEach((n) => rigs.push(buildRig(n.outfit, false)));
@@ -4240,28 +4487,32 @@
       const ss = s * s * (3 - 2 * s);
       const pr = Math.max(0, Math.min(1, c.praise || 0));
       const pp = pr * pr * (3 - 2 * pr);
+      const sg0 = Math.max(0, Math.min(1, c.sing || 0));
+      const sg = sg0 * sg0 * (3 - 2 * sg0);
       const t = W.time, ph = c.ph || 0;
-      const moving = !!c.moving && kk < 0.08 && ss < 0.1 && pp < 0.1;
+      const singWave = Math.sin(t * 4.2 + ph);
+      const moving = !!c.moving && kk < 0.08 && ss < 0.1 && pp < 0.1 && sg < 0.1;
       const sw = moving ? Math.sin(c.walk) * 0.55 : 0;
       /* v4.9.3b · 가만히 서 있는 캐릭터 — 숨쉬기 + 고개 살짝 움직이기 */
-      const idleAmt = 1 - Math.min(1, kk + pp * 0.7 + ss * 0.5 + (moving ? 1 : 0));
+      const idleAmt = 1 - Math.min(1, kk + pp * 0.7 + ss * 0.5 + sg * 0.7 + (moving ? 1 : 0));
       const breath = Math.sin(t * 1.6 + ph) * 0.018 * idleAmt;
       const bob = (moving ? Math.abs(Math.sin(c.walk)) * 0.05 : 0) + breath;
-      rig.g.position.set(c.x, -0.3 * kk + bob + 0.22 * ss, c.z);
+      rig.g.position.set(c.x, -0.3 * kk + bob + 0.22 * ss + Math.abs(singWave) * 0.06 * sg, c.z);
       rig.g.rotation.y = c.dir;
-      rig.g.rotation.z = Math.sin(t * 2.3 + ph) * 0.045 * pp;
-      const legSwing = sw * (1 - kk) * (1 - ss) * (1 - pp);
+      rig.g.rotation.z = Math.sin(t * 2.3 + ph) * 0.045 * pp + Math.sin(t * 2.6 + ph) * 0.12 * sg;
+      const legSwing = sw * (1 - kk) * (1 - ss) * (1 - pp) * (1 - sg);
       rig.legL.rotation.x = legSwing + 1.3 * kk - (Math.PI / 2) * ss;
       rig.legR.rotation.x = -legSwing + 1.3 * kk - (Math.PI / 2) * ss;
-      /* 🙏 무릎 꿇기(-1.4) · 🪑 앉기(무릎 위 -0.55) · 🙌 할렐루야(양팔 높이 -π + 좌우 흔들) */
+      /* 🙏 무릎 꿇기(-1.4) · 🪑 앉기(무릎 위 -0.55) · 🙌 할렐루야(양팔 높이 -π + 좌우 흔들) · 🎵 찬양(리듬 타며 번갈아 흔들기) */
       const praiseWave = Math.sin(t * 3.2 + ph) * 0.26 * pp;
-      const armBase = -sw * 0.85 * (1 - kk) * (1 - ss) * (1 - pp) - 1.4 * kk - 0.55 * ss - (Math.PI * 0.96) * pp + praiseWave;
-      rig.armL.rotation.x = armBase;
-      rig.armR.rotation.x = armBase - praiseWave * 0.5;
-      rig.armL.rotation.z = (0.1 + 0.72 * kk) * (1 - pp) + (-0.18 + Math.sin(t * 3.2 + ph) * 0.22) * pp;
-      rig.armR.rotation.z = (-0.1 - 0.72 * kk) * (1 - pp) + (0.18 + Math.sin(t * 3.2 + ph) * 0.22) * pp;
-      rig.head.rotation.x = 0.34 * kk + 0.06 * ss - 0.28 * pp + Math.sin(t * 1.25 + ph) * 0.045 * idleAmt;
-      rig.head.rotation.y = Math.sin(t * 0.62 + ph) * 0.24 * idleAmt;
+      const armBase = -sw * 0.85 * (1 - kk) * (1 - ss) * (1 - pp) * (1 - sg) - 1.4 * kk - 0.55 * ss - (Math.PI * 0.96) * pp + praiseWave;
+      const singL = (0.7 + 0.42 * singWave) * sg, singR = (0.7 - 0.42 * singWave) * sg;
+      rig.armL.rotation.x = armBase - singL;
+      rig.armR.rotation.x = armBase - praiseWave * 0.5 - singR;
+      rig.armL.rotation.z = ((0.1 + 0.72 * kk) * (1 - pp) + (-0.18 + Math.sin(t * 3.2 + ph) * 0.22) * pp) * (1 - sg) - 0.5 * sg;
+      rig.armR.rotation.z = ((-0.1 - 0.72 * kk) * (1 - pp) + (0.18 + Math.sin(t * 3.2 + ph) * 0.22) * pp) * (1 - sg) + 0.5 * sg;
+      rig.head.rotation.x = 0.34 * kk + 0.06 * ss - 0.28 * pp + Math.sin(t * 1.25 + ph) * 0.045 * idleAmt + singWave * 0.085 * sg;
+      rig.head.rotation.y = Math.sin(t * 0.62 + ph) * 0.24 * idleAmt + Math.sin(t * 2.6 + ph) * 0.1 * sg;
       rig.torso.scale.y = 1 - 0.08 * kk - 0.03 * ss + breath * 1.2;
     }
 
@@ -4310,6 +4561,60 @@
           b.mat.opacity = 0.24 + 0.06 * Math.sin(t * 0.7 + b.ph) + 0.12 * boost;
           b.mesh.rotation.z = b.rz + Math.sin(t * 0.25 + b.ph) * 0.02;
         }
+        /* v4.9.4 · 🕊️ 성령강림 — 금빛·백색 빛기둥 + 하얀 비둘기 + 성령의 불꽃 · 🔔 아멘 종 바닥 금빛 파동 */
+        const holy = Math.max(0, Math.min(1, W.holy || 0));
+        const hb = holy * (0.92 + 0.08 * Math.sin(t * 5.1));
+        holyPillarMat.opacity = 0.19 * hb;
+        holyPillar.rotation.y = t * 0.25;
+        holyPillar.scale.set(1 + 0.04 * Math.sin(t * 2.2), 1, 1 + 0.04 * Math.sin(t * 2.2));
+        holyCoreMat.opacity = 0.24 * hb;
+        holyCore.scale.set(1, 1, 1 + 0.06 * Math.sin(t * 3.1));
+        holyFloorMat.opacity = 0.4 * hb;
+        holyFloor.scale.setScalar(1 + 0.05 * Math.sin(t * 2.4));
+        holyLight.intensity = 40 * hb;
+        const doveShow = holy > 0.02;
+        dove.visible = doveShow;
+        if (doveShow) {
+          const hprog = Math.min(1, (W.holyT || 0) / 4.8);
+          const hease = 1 - Math.pow(1 - hprog, 3);
+          const dvy = 10.3 - 6.8 * hease + Math.sin(t * 2.2) * 0.12 + (1 - holy) * 2.2;
+          dove.position.set(Math.sin(t * 0.7) * 0.55, dvy, 1.1 + Math.sin(t * 0.8) * 0.45);
+          dove.rotation.y = Math.sin(t * 1.3) * 0.35;
+          dove.rotation.x = 0.16 + Math.sin(t * 2.4) * 0.05;
+          const dflap = Math.sin(t * 9) * 0.72;
+          doveWingL.rotation.z = 0.22 + dflap;
+          doveWingR.rotation.z = -0.22 - dflap;
+          doveWingMat.opacity = Math.min(1, holy * 1.1);
+          doveWhite.opacity = Math.min(1, holy * 1.1);
+          doveGlowMat.opacity = 0.8 * Math.min(1, holy * 1.1);
+          dove.scale.setScalar(1.12 + 0.34 * Math.min(1, holy * 1.2));
+        }
+        for (let i = 0; i < rigs.length; i++) {
+          const rg = rigs[i];
+          if (!rg.flame) continue;
+          rg.flame.visible = holy > 0.05;
+          if (!rg.flame.visible) continue;
+          const fk = 0.86 + 0.16 * Math.sin(t * 12 + i * 1.8);
+          rg.flame.scale.set(0.9 + 0.1 * Math.sin(t * 9 + i), fk, 0.9);
+          rg.flame.rotation.y = t * 2.4 + i;
+          rg.flOuterMat.opacity = 0.92 * holy;
+          rg.flInnerMat.opacity = 0.96 * holy;
+          rg.flGlowMat.opacity = 0.72 * holy;
+        }
+        if (W.bellT >= 0) {
+          const bAge = t - W.bellT;
+          for (let bi = 0; bi < bellRings.length; bi++) {
+            const br = bellRings[bi];
+            const ag = bAge - bi * 0.28;
+            if (ag < 0 || ag > 1.75) { br.visible = false; continue; }
+            br.visible = true;
+            const rr = 0.55 + ag * 3.6;
+            br.scale.set(rr, rr, 1);
+            br.material.opacity = Math.max(0, 0.85 * (1 - ag / 1.75));
+          }
+        } else {
+          for (let bi = 0; bi < bellRings.length; bi++) bellRings[bi].visible = false;
+        }
         /* 파티클 */
         const n = Math.min(P_MAX, W.particles.length);
         for (let i = 0; i < P_MAX; i++) {
@@ -4332,6 +4637,7 @@
       <div class="w480-pr-churchbar">
         <b class="w480-pr-churchttl">⛪ ${esc(T('chTitle'))}</b>
         <span class="w480-pr-churchsub">${esc(T('chSub'))}</span>
+        <button type="button" class="w480-pr-mutebtn" aria-label="${esc(T('chMute'))}" title="${esc(T('chMute'))}" aria-pressed="false">🔊</button>
         <button type="button" class="w480-pr-capbtn" aria-label="${esc(T('capAria'))}" title="${esc(T('capAria'))}">📷</button>
         <button type="button" class="w480-pr-fsbtn" aria-pressed="false">⛶ ${esc(T('chFull'))}</button>
       </div>
@@ -4346,6 +4652,9 @@
         <button type="button" class="w480-actbtn" data-act="sit" aria-pressed="false">🪑 <span>${esc(T('chSit'))}</span></button>
         <button type="button" class="w480-actbtn" data-act="kneel" aria-pressed="false">🙏 <span>${esc(T('chKneel'))}</span></button>
         <button type="button" class="w480-actbtn" data-act="praise" aria-pressed="false">🙌 <span>${esc(T('chPraise'))}</span></button>
+        <button type="button" class="w480-actbtn" data-act="sing" aria-pressed="false">🎵 <span>${esc(T('chSing'))}</span></button>
+        <button type="button" class="w480-actbtn w480-act-holy" data-act="holy" aria-pressed="false">🕊️ <span>${esc(T('chHoly'))}</span></button>
+        <button type="button" class="w480-actbtn w480-act-bell" data-act="bell" aria-pressed="false">🔔 <span>${esc(T('chBell'))}</span></button>
       </div>`;
     const stageEl = host.querySelector('.w480-pr-3d');
     const cv = host.querySelector('.w480-pr-cv');
@@ -4355,6 +4664,7 @@
     const loadEl = host.querySelector('.w480-pr-3dload');
     const fsBtn = host.querySelector('.w480-pr-fsbtn');
     const capBtn = host.querySelector('.w480-pr-capbtn');
+    const muteBtn = host.querySelector('.w480-pr-mutebtn');
     const ttlEl = host.querySelector('.w480-pr-churchttl');
     const subEl = host.querySelector('.w480-pr-churchsub');
     const hintEl = host.querySelector('.w480-pr-3dhint');
@@ -4368,8 +4678,12 @@
       joy: { dx: 0, dy: 0, on: false },
       keys: { up: false, down: false, left: false, right: false },
       particles: [],
-      /* v4.9.3b · player.act: '' | 'sit' | 'kneel' | 'praise' — pos blend(0..1)으로 3D/2D 자세 전환 */
-      player: { x: 0, z: 7.4, dir: Math.PI, moving: false, walk: 0, pray: 0, praise: 0, sit: 0, act: '', seat: null, ph: 0.7 },
+      /* v4.9.4 · 🕊️ 성령강림(빛기둥·비둘기·불꽃) · 🔔 아멘 종 파동 · NPC 말풍선은 한 번에 한 명만 */
+      holy: 0, holyOn: false, holyT: 0, holyDur: 9.5, holyUntil: 0, holyAcc: 0,
+      bellT: -1,
+      bubbleNext: 1.8, bubbleShownAt: -99,
+      /* v4.9.3b · player.act: '' | 'sit' | 'kneel' | 'praise' | 'sing' — pos blend(0..1)으로 3D/2D 자세 전환 */
+      player: { x: 0, z: 7.4, dir: Math.PI, moving: false, walk: 0, pray: 0, praise: 0, sing: 0, sit: 0, act: '', seat: null, ph: 0.7 },
       npcs: CH_NPC_DEFS.map((d, i) => {
         const n = {
           nick: d.nick, outfit: d.outfit, x: d.x0, z: d.z0, dir: d.dir === undefined ? 0 : d.dir, state: d.state || 'walk', path: [],
@@ -4411,8 +4725,34 @@
       const src = cands.length ? cands : CH_FALLBACK_PRAYERS;
       return String(src[Math.floor(Math.random() * src.length)]).slice(0, 48);
     }
-    /* 첫 화면부터 기도하는 신도 한 명의 말풍선이 보이게 */
-    if (W.npcs[0]) { W.npcs[0].bubble = pickBubbleText(''); W.npcs[0].bubbleOn = true; W.npcs[0].bubbleUntil = 3.8; }
+    /* v4.9.4 · NPC 말풍선 — 예배당 전체에서 한 번에 최대 1명 · 12~25초에 한 번만 · 진짜 사람처럼 짧고 담백하게 */
+    let lastSay = '';
+    function sayOne(n) {
+      let pick = CH_SHORT_SAY[Math.floor(Math.random() * CH_SHORT_SAY.length)];
+      if (pick === lastSay && CH_SHORT_SAY.length > 1) pick = CH_SHORT_SAY[(CH_SHORT_SAY.indexOf(pick) + 1 + Math.floor(Math.random() * (CH_SHORT_SAY.length - 1))) % CH_SHORT_SAY.length];
+      lastSay = pick;
+      n.bubble = pick; n.bubbleOn = true;
+      n.bubbleUntil = W.time + 2.6 + Math.random() * 1.4;
+      W.bubbleShownAt = W.time;
+      W.bubbleNext = n.bubbleUntil + 9.4 + Math.random() * 11.2;   /* 시작 간격 약 12~25초 */
+    }
+    function maybeNpcBubble() {
+      for (let i = 0; i < W.npcs.length; i++) {
+        const n = W.npcs[i];
+        if (n.bubbleOn && W.time >= n.bubbleUntil) n.bubbleOn = false;
+        if (n.bubbleOn) return;               /* 한 번에 한 명만 */
+      }
+      if (W.time < W.bubbleNext) return;
+      const cands = [];
+      for (let i = 0; i < W.npcs.length; i++) {
+        const st = W.npcs[i].state;
+        if (st === 'pray' || st === 'praise' || st === 'idle' || st === 'sit') cands.push(i);
+      }
+      const who = cands.length ? cands[Math.floor(Math.random() * cands.length)] : Math.floor(Math.random() * W.npcs.length);
+      if (W.npcs[who]) sayOne(W.npcs[who]);
+    }
+    const singBub = document.createElement('div');
+    singBub.className = 'w480-pr-bub w480-pr-bub-sing'; tagsEl.appendChild(singBub);
     function spawnParticles(n, x, z, big) {
       for (let i = 0; i < n; i++) {
         if (W.particles.length >= 168) break;
@@ -4437,11 +4777,15 @@
       }
     }
 
-    /* ── v4.9.3b · 내 캐릭터 동작 3종(앉기·무릎 꿇기·할렐루야) + NPC 자연스러운 행동 ── */
+    /* ── v4.9.3b · 내 캐릭터 동작 3종(앉기·무릎 꿇기·할렐루야) → v4.9.4 · 🎵 찬양 · 🕊️ 성령강림 · 🔔 아멘 종 ── */
     const actBtns = Array.prototype.slice.call(host.querySelectorAll('.w480-actbtn'));
     function syncActBtns() {
       actBtns.forEach((b) => {
-        const on = player.act === b.getAttribute('data-act');
+        const k = b.getAttribute('data-act');
+        let on = false;
+        if (k === 'holy') on = !!W.holyOn;
+        else if (k === 'bell') on = W.bellT >= 0 && (W.time - W.bellT) < 1.6;
+        else on = player.act === k;
         b.classList.toggle('on', on);
         b.setAttribute('aria-pressed', on ? 'true' : 'false');
       });
@@ -4486,10 +4830,41 @@
           if (p.act === 'sit') standUpFromSit();
           W.praying = false; p.act = 'praise'; p.seat = null;
         }
+      } else if (kind === 'sing') {
+        /* v4.9.4 · 🎵 찬양 — 리듬 타며 몸·팔을 흔들고 머리 위 '♪ 찬양해요' 말풍선 */
+        if (p.act === 'sing') p.act = '';
+        else {
+          if (p.act === 'sit') standUpFromSit();
+          W.praying = false; p.act = 'sing'; p.seat = null;
+        }
       }
       syncActBtns();
     }
-    actBtns.forEach((b) => b.addEventListener('click', () => toggleAct(b.getAttribute('data-act'))));
+    /* v4.9.4 · 🕊️ 성령강림 — 천장의 금빛·백색 빛기둥, 하얀 비둘기, 머리 위 성령의 불꽃, 금빛 입자, 파이프오르간 화음 */
+    function startPentecost() {
+      if (!alive) return;
+      W.holyOn = true; W.holyT = 0; W.holyUntil = W.time + W.holyDur;
+      W.praying = false;
+      spawnBurst(70);
+      chPlayOrgan();
+      syncActBtns();
+      setTimeout(() => { if (alive) syncActBtns(); }, 300);
+    }
+    /* v4.9.4 · 🔔 아멘 종 — 은은한 종소리 + 예배당 바닥 금빛 파동 */
+    function ringBell() {
+      if (!alive) return;
+      W.bellT = W.time;
+      chPlayBell();
+      spawnParticles(20, 0, -4.5, true);
+      syncActBtns();
+      setTimeout(() => { if (alive) syncActBtns(); }, 1700);
+    }
+    actBtns.forEach((b) => b.addEventListener('click', () => {
+      const k = b.getAttribute('data-act');
+      if (k === 'holy') { startPentecost(); return; }
+      if (k === 'bell') { ringBell(); return; }
+      toggleAct(k);
+    }));
 
     function startPray(dur, src) {
       if (player.act === 'sit') standUpFromSit();
@@ -4554,7 +4929,27 @@
       }
       p.praise += ((p.act === 'praise' ? 1 : 0) - p.praise) * Math.min(1, dt * 6);
       p.sit += ((p.act === 'sit' ? 1 : 0) - p.sit) * Math.min(1, dt * 6);
-      const target = (W.praying || p.act === 'kneel' || p.act === 'praise' || p.act === 'sit') ? 1 : 0;
+      p.sing += ((p.act === 'sing' ? 1 : 0) - p.sing) * Math.min(1, dt * 6);
+      /* v4.9.4 · 🕊️ 성령강림 지속·페이드 + 하늘에서 내리는 금빛 입자 */
+      if (W.holyOn) {
+        W.holyT += dt;
+        W.holy += (1 - W.holy) * Math.min(1, dt * 2.4);
+        if (W.time >= W.holyUntil) { W.holyOn = false; syncActBtns(); }
+        W.holyAcc += dt * 22;
+        while (W.holyAcc >= 1 && W.particles.length < 168) {
+          W.holyAcc -= 1;
+          const life = 2.0 + Math.random() * 1.6;
+          W.particles.push({
+            x: (Math.random() * 2 - 1) * 3.4, y: 7.6 + Math.random() * 2.4, z: -6.8 + Math.random() * 8.6,
+            vx: (Math.random() - 0.5) * 0.5, vy: -1.6 - Math.random() * 1.4, vz: (Math.random() - 0.5) * 0.4,
+            g: 0.0, life: life, max: life, ph: Math.random() * 6.28,
+          });
+        }
+        if (W.holyAcc > 60) W.holyAcc = 0;
+      } else {
+        W.holy += (0 - W.holy) * Math.min(1, dt * 1.5);
+      }
+      const target = (W.praying || p.act === 'kneel' || p.act === 'praise' || p.act === 'sing' || p.act === 'sit' || W.holy > 0.25) ? 1 : 0;
       W.candleBoost += (target - W.candleBoost) * Math.min(1, dt * 2.8);
       for (let i = W.particles.length - 1; i >= 0; i--) {
         const q = W.particles[i];
@@ -4565,21 +4960,18 @@
       }
       if (W.particles.length > 168) W.particles.splice(0, W.particles.length - 168);
     }
-    /* ── v4.9.3b · NPC 행동 — 앉아 쉬기 · 가만히 서 있기 · 무릎 꿇고 기도 · 할렐루야 찬양 · 천천히 걷다 오래 멈추기 ── */
-    function npcSay(n) {
-      n.bubble = pickBubbleText(n.bubble);
-      n.bubbleOn = true; n.bubbleUntil = W.time + 2.4 + Math.random() * 2.0;
-    }
+    /* ── v4.9.3b · NPC 행동 — 앉아 쉬기 · 가만히 서 있기 · 무릎 꿇고 기도 · 할렐루야 찬양 · 천천히 걷다 오래 멈추기 ──
+       v4.9.4 · 말풍선은 상태가 바뀔 때마다 띄우지 않는다 — maybeNpcBubble() 이 12~25초에 한 번, 한 명만. */
     function npcGoIdle(n, min, max) {
       const a = min === undefined ? 4 : min, b = max === undefined ? 10 : max;
       n.state = 'idle'; n.moving = false; n.waitT = a + Math.random() * Math.max(0, b - a);
     }
     function npcStartPray(n, dur) {
-      n.state = 'pray'; n.prayT = dur || (5 + Math.random() * 6); n.dir = Math.PI; npcSay(n);
+      n.state = 'pray'; n.prayT = dur || (5 + Math.random() * 6); n.dir = Math.PI;
       spawnParticles(14, n.x, n.z, false);
     }
     function npcStartPraise(n, dur) {
-      n.state = 'praise'; n.praiseT = dur || (5 + Math.random() * 6); n.dir = Math.PI; npcSay(n);
+      n.state = 'praise'; n.praiseT = dur || (5 + Math.random() * 6); n.dir = Math.PI;
     }
     function npcGoSeat(n) {
       const st = freeSeatFor(n.x, n.z, n);
@@ -4713,6 +5105,15 @@
           if (!b.classList.contains('on')) b.classList.add('on');
         } else if (b.classList.contains('on')) b.classList.remove('on');
       }
+      /* v4.9.4 · 🎵 찬양 중 내 캐릭터 머리 위 '♪ 찬양해요' 말풍선 */
+      const showSing = player.act === 'sing' && !W.praying;
+      if (showSing) {
+        const sbTxt = T('chSingBub');
+        if (singBub.textContent !== sbTxt) singBub.textContent = sbTxt;
+        const sp = view.project(player.x, 2.42, player.z);
+        singBub.style.transform = 'translate3d(' + sp.x.toFixed(1) + 'px,' + sp.y.toFixed(1) + 'px,0) translate(-50%,-100%)';
+        if (!singBub.classList.contains('on')) singBub.classList.add('on');
+      } else if (singBub.classList.contains('on')) singBub.classList.remove('on');
     }
 
     /* ── 조이스틱 (터치·마우스 포인터 드래그) ── */
@@ -4816,6 +5217,7 @@
       W.time += dt;
       stepPlayer(dt);
       for (let i = 0; i < W.npcs.length; i++) stepNpc(W.npcs[i], dt);
+      maybeNpcBubble();
       if (view) { try { view.render(dt); } catch (_) {} }
       updateLabels();
     }
@@ -4860,6 +5262,22 @@
       return { cv: out.cv, name: out.name, text: out.text };
     }
     if (capBtn) capBtn.addEventListener('click', () => { captureChurch(); });
+    /* v4.9.4 · 🔊/🔇 예배당 소리 토글 (store('churchMuted') 저장) */
+    function syncMuteBtn() {
+      if (!muteBtn) return;
+      const m = chMuted();
+      muteBtn.textContent = m ? '🔇' : '🔊';
+      muteBtn.setAttribute('aria-pressed', m ? 'true' : 'false');
+      muteBtn.setAttribute('aria-label', T(m ? 'chUnmute' : 'chMute'));
+      muteBtn.title = T(m ? 'chUnmute' : 'chMute');
+    }
+    if (muteBtn) muteBtn.addEventListener('click', () => {
+      const next = !chMuted();
+      store('churchMuted', next);
+      if (next) chStopAudio();
+      syncMuteBtn();
+    });
+    syncMuteBtn();
 
     const api = {
       getState() {
@@ -4867,9 +5285,13 @@
           ready: !!view, mode: view ? view.mode : 'none', three: !!(view && view.mode === 'webgl'),
           isFull, praying: W.praying, candleBoost: Math.round(W.candleBoost * 100) / 100, prayT: Math.round(W.prayT * 100) / 100,
           time: Math.round(W.time * 10) / 10, particles: W.particles.length, joyOn: W.joy.on,
+          holy: Math.round(W.holy * 100) / 100, holyOn: !!W.holyOn, holyT: Math.round(W.holyT * 10) / 10,
+          bellAge: W.bellT >= 0 ? Math.round((W.time - W.bellT) * 10) / 10 : -1,
+          muted: chMuted(), sing: Math.round(W.player.sing * 100) / 100,
+          bubbleNext: Math.round(W.bubbleNext * 10) / 10, bubbleShownAt: Math.round(W.bubbleShownAt * 10) / 10,
           player: {
             x: Math.round(W.player.x * 100) / 100, z: Math.round(W.player.z * 100) / 100, pray: Math.round(W.player.pray * 100) / 100,
-            praise: Math.round(W.player.praise * 100) / 100, sit: Math.round(W.player.sit * 100) / 100, act: W.player.act || '',
+            praise: Math.round(W.player.praise * 100) / 100, sing: Math.round(W.player.sing * 100) / 100, sit: Math.round(W.player.sit * 100) / 100, act: W.player.act || '',
             dir: Math.round(W.player.dir * 100) / 100, seat: W.player.seat ? W.player.seat.id : '',
           },
           npcs: W.npcs.map((n) => ({
@@ -4886,13 +5308,16 @@
       setFull,
       ceremony,
       toggleAct,
+      startPentecost,
+      ringBell,
       capture: captureChurch,
       refresh() {
         try {
           ttlEl.textContent = '⛪ ' + T('chTitle'); subEl.textContent = T('chSub'); hintEl.textContent = T('chHint');
           fsBtn.innerHTML = isFull ? '✕ ' + esc(T('chClose')) : '⛶ ' + esc(T('chFull'));
           if (capBtn) { capBtn.setAttribute('aria-label', T('capAria')); capBtn.title = T('capAria'); }
-          actBtns.forEach((b) => { const k = b.getAttribute('data-act'); const sp = b.querySelector('span'); if (sp) sp.textContent = T(k === 'sit' ? 'chSit' : k === 'kneel' ? 'chKneel' : 'chPraise'); });
+          actBtns.forEach((b) => { const k = b.getAttribute('data-act'); const sp = b.querySelector('span'); if (sp) sp.textContent = T(k === 'sit' ? 'chSit' : k === 'kneel' ? 'chKneel' : k === 'praise' ? 'chPraise' : k === 'sing' ? 'chSing' : k === 'holy' ? 'chHoly' : 'chBell'); });
+          syncMuteBtn();
         } catch (_) {}
       },
       destroy() {
@@ -4913,6 +5338,7 @@
           }
         } catch (_) {}
         try { if (view && view.dispose) view.dispose(); } catch (_) {}
+        try { chStopAudio(); } catch (_) {}
         try { host.innerHTML = ''; } catch (_) {}
         if (window.__ML_PRAYER3D === api) { try { delete window.__ML_PRAYER3D; } catch (_) { window.__ML_PRAYER3D = null; } }
       },
@@ -5232,6 +5658,184 @@
     };
   }
 
+  /* ══════════════════════════════════════════════════════════════════
+     v4.9.4 · 📜 오늘의 말씀 뽑기 — 정통 개신교 성경 구절 30선+ · 금빛 말씀 카드 · 1080px PNG 저장/공유
+     ══════════════════════════════════════════════════════════════════ */
+  const VERSES = [
+    { ref: '시편 23:1', text: '여호와는 나의 목자시니 내게 부족함이 없으리로다', med: '부족함이 없다는 고백이 계좌보다 먼저입니다.' },
+    { ref: '빌립보서 4:6-7', text: '아무것도 염려하지 말고 다만 모든 일에 기도와 간구로, 너희 구할 것을 감사함으로 하나님께 아뢰라. 그리하면 모든 지각에 뛰어난 하나님의 평강이 그리스도 예수 안에서 너희 마음과 생각을 지키시리라', med: '염려 대신 기도로 마음을 채우면, 평강이 생각을 지켜줍니다.' },
+    { ref: '마태복음 6:33', text: '너희는 먼저 그의 나라와 그의 의를 구하라 그리하면 이 모든 것을 너희에게 더하시리라', med: '순서를 바꾸면 불안이 줄어듭니다. 먼저 구할 것을 먼저 구하세요.' },
+    { ref: '잠언 3:5-6', text: '너는 마음을 다하여 여호와를 의뢰하고 네 명철을 의지하지 말라. 너는 범사에 그를 인정하라 그리하면 네 길을 지도하시리라', med: '차트보다 먼저 마음을 맡기면, 판단이 차분해집니다.' },
+    { ref: '잠언 13:11', text: '망령되이 얻은 재물은 줄어가고 손으로 모은 것은 늘어가느니라', med: '빠른 수익보다 꾸준히 모은 돈이 오래갑니다.' },
+    { ref: '잠언 21:5', text: '부지런한 자의 경영은 풍부함에 이를 것이나 조급한 자는 궁핍함에 이를 따름이니라', med: '조급함은 비용입니다. 오늘은 속도보다 꾸준함을 고르세요.' },
+    { ref: '전도서 5:10', text: '은을 사랑하는 자는 은으로 만족하지 못하고 풍부를 사랑하는 자는 소득으로 만족하지 못하느니라', med: '수익의 크기보다 만족할 줄 아는 마음이 먼저입니다.' },
+    { ref: '마태복음 6:24', text: '너희가 두 주인을 섬기지 못할 것이니 하나님과 재물을 겸하여 섬기지 못하느니라', med: '돈이 내 삶의 주인이 되지 않게 마음을 살피세요.' },
+    { ref: '디모데전서 6:6', text: '그러나 자족하는 마음이 있으면 경건은 큰 이익이 되느니라', med: '지금 있는 것으로 만족하는 마음도 큰 자산입니다.' },
+    { ref: '디모데전서 6:10', text: '돈을 사랑함이 일만 악의 뿌리가 되나니 이것을 사모하는 자들이 미혹을 받아 믿음에서 떠나 많은 근심으로써 자기를 찔렀도다', med: '돈을 사랑하는 마음이 흔들릴 때가 가장 위험한 매매 순간입니다.' },
+    { ref: '히브리서 13:5', text: '너희 돈을 사랑함이 없이 하고 현재 있는 데로 만족하라 이는 그가 친히 말씀하시기를 내가 결코 너희를 버리지 아니하고 너희를 떠나지 아니하리라 하셨느니라', med: '가진 것으로 만족할 때 마음이 흔들리지 않습니다.' },
+    { ref: '이사야 41:10', text: '두려워하지 말라 내가 너와 함께 함이라 놀라지 말라 나는 네 하나님이 됨이라 내가 너를 굳세게 하리라 참으로 너를 도와 주리라', med: '장이 흔들려도 마음의 중심을 잡으세요.' },
+    { ref: '여호수아 1:9', text: '내가 네게 명령한 것이 아니냐 강하고 담대하라 두려워하지 말며 놀라지 말라 네가 어디로 가든지 네 하나님 여호와가 너와 함께 하느니라', med: '흔들리는 날일수록 담대함은 마음의 태도입니다.' },
+    { ref: '시편 46:1', text: '하나님은 우리의 피난처시요 힘이시니 환난 중에 만날 큰 도움이시라', med: '내려가는 날에도 기댈 곳이 있다는 것, 그것이 평안입니다.' },
+    { ref: '시편 37:5', text: '너의 길을 여호와께 맡기라 그를 의지하면 그가 이루시고', med: '계획을 맡기고 결과는 기다리세요.' },
+    { ref: '잠언 16:3', text: '너의 행사를 여호와께 맡기라 그리하면 너의 경영하는 것이 이루리라', med: '매매 전 계획을 세우고, 그 계획을 맡기세요.' },
+    { ref: '잠언 16:9', text: '사람이 마음으로 자기의 길을 계획할지라도 그의 걸음을 인도하시는 이는 여호와시니라', med: '계획은 내가, 방향은 주님이 인도하십니다.' },
+    { ref: '잠언 11:24-25', text: '흩어 구제하여도 더욱 부하게 되는 일이 있나니 과도히 아껴도 가난하게 될 뿐이니라. 구제를 좋아하는 자는 풍족하여질 것이요 남을 윤택하게 하는 자는 자기도 윤택하여지리라', med: '나눌 줄 아는 손이 오히려 복을 담습니다.' },
+    { ref: '갈라디아서 6:9', text: '우리가 선을 행하되 낙심하지 말지니 포기하지 아니하면 때가 이르매 거두리라', med: '적립식처럼, 꾸준함은 때가 되면 결실을 냅니다.' },
+    { ref: '로마서 8:28', text: '우리가 알거니와 하나님을 사랑하는 자 곧 그의 뜻대로 부르심을 입은 자들에게는 모든 것이 합력하여 선을 이루느니라', med: '지금의 손실까지도 유익으로 바꾸시는 분을 신뢰합니다.' },
+    { ref: '로마서 12:12', text: '소망 중에 즐거워하며 환난 중에 참으며 기도에 항상 힘쓰며', med: '기쁨, 인내, 기도 — 오늘의 마음 자세입니다.' },
+    { ref: '로마서 15:13', text: '소망의 하나님이 모든 기쁨과 평강을 믿음 안에서 너희에게 충만하게 하사 성령의 능력으로 소망이 넘치게 하시기를 원하노라', med: '소망이 넘치는 하루를 빕니다.' },
+    { ref: '마태복음 11:28', text: '수고하고 무거운 짐 진 자들아 다 내게로 오라 내가 너희를 쉬게 하리라', med: '손실의 짐도 주님 앞에 내려놓고 쉬어가세요.' },
+    { ref: '베드로전서 5:7', text: '너희 염려를 다 주께 맡기라 이는 그가 너희를 돌보심이라', med: '계좌 걱정을 잠시 내려놓고 마음을 쉬게 하세요.' },
+    { ref: '예레미야 29:11', text: '여호와의 말씀이니라 너희를 향한 나의 생각을 내가 알지니 평안이요 재앙이 아니니라 너희에게 미래와 희망을 주는 것이니라', med: '미래는 내 계획보다 큰 분의 손에 있습니다.' },
+    { ref: '신명기 8:18', text: '네 하나님 여호와를 기억하라 그가 네게 재물 얻을 능력을 주셨음이라', med: '수익이 나도 감사로 돌아가는 마음, 잊지 마세요.' },
+    { ref: '역대상 29:11', text: '여호와여 위대하심과 권능과 영광과 승리와 위엄이 다 주께 속하였사오니 천지에 있는 것이 다 주의 것이로소이다', med: '내 손에 쥔 것도 다 잠시 맡은 것임을 기억하세요.' },
+    { ref: '시편 1:3', text: '그는 시냇가에 심은 나무가 철을 따라 열매를 맺으며 그 잎사귀가 마르지 아니함 같으니 그가 하는 모든 일이 다 형통하리로다', med: '시냇가에 심은 나무처럼, 서두르지 않고 철을 기다리세요.' },
+    { ref: '잠언 22:7', text: '부자는 가난한 자를 주관하고 빚진 자는 채주의 종이 되느니라', med: '빚과 레버리지의 무게를 가볍게 여기지 마세요.' },
+    { ref: '누가복음 16:10', text: '지극히 작은 것에 충성된 자는 큰 것에도 충성되고 지극히 작은 것에 불의한 자는 큰 것에도 불의하니라', med: '작은 금액도 원칙대로 매매하는 습관이 큰 계좌를 지킵니다.' },
+    { ref: '고린도후서 9:7', text: '각각 그 마음에 정한 대로 할 것이요 인색함으로나 억지로 하지 말지니 하나님은 즐겨 내는 자를 사랑하시느니라', med: '기쁘게 내는 마음으로 나누세요.' },
+    { ref: '잠언 27:1', text: '너는 내일 일을 자랑하지 말라 하루 동안에 무슨 일이 일어날는지 네가 알 수 없음이니라', med: '예측보다 대비가 먼저입니다.' },
+    { ref: '시편 118:24', text: '이 날은 여호와께서 정하신 것이라 이 날에 우리가 즐거워하고 기뻐하리로다', med: '계좌와 무관하게 오늘 하루도 감사로 시작해요.' },
+    { ref: '데살로니가전서 5:16-18', text: '항상 기뻐하라 쉬지 말고 기도하라 범사에 감사하라 이는 그리스도 예수 안에서 너희를 향하신 하나님의 뜻이니라', med: '수익이든 손실이든 범사에 감사하는 연습.' },
+    { ref: '잠언 4:23', text: '모든 지킬 만한 것 중에 더욱 네 마음을 지키라 생명의 근원이 이에서 남이니라', med: '차트보다 머니보다 먼저 지켜야 할 건 마음입니다.' },
+    { ref: '마태복음 7:7', text: '구하라 그리하면 너희에게 주실 것이요 찾으라 그리하면 찾아낼 것이요 문을 두드리라 그리하면 너희에게 열릴 것이니', med: '지혜와 분별력을 구하세요. 답이 열립니다.' },
+    { ref: '이사야 26:3', text: '심지가 견고한 자를 평강하고 평강하도록 지키시리니 이는 그가 주를 신뢰함이니이다', med: '마음이 주를 신뢰할 때 흔들리지 않는 평안이 옵니다.' },
+  ];
+
+  /* 📜 말씀 카드 — 1080px 다크&골드 PNG (capBase 432×2.5) */
+  function verseCardCanvas(v) {
+    const W = 432, PAD = 28, inner = W - PAD * 2;
+    const mcv = document.createElement('canvas').getContext('2d');
+    mcv.font = '800 17px ' + FONT;
+    const tlines = sjWrap(mcv, v.text, inner - 8).slice(0, 11);
+    mcv.font = '700 12px ' + FONT;
+    const mlines = sjWrap(mcv, '💡 ' + T('vsMed') + ' · ' + v.med, inner - 30).slice(0, 4);
+    const textTop = 172, textH = tlines.length * 27;
+    const refY = textTop + textH + 16;
+    const medTop = refY + 18;
+    const medH = 30 + mlines.length * 19;
+    const footBase = medTop + medH + 40;
+    const H = Math.round(footBase + 44);
+    const { cv, g } = capBase(W, H);
+    capBrandRow(g, W, PAD, 38, kstYmd() + ' ' + kstHM() + ' KST');
+    /* 📜 오늘의 말씀 배지 */
+    g.font = '850 13px ' + FONT;
+    const badge = '📜 ' + T('vsCapTitle');
+    const bw = g.measureText(badge).width + 28;
+    capRound(g, (W - bw) / 2, 54, bw, 30, 15);
+    g.fillStyle = 'rgba(245,196,81,0.14)'; g.fill();
+    g.strokeStyle = 'rgba(245,196,81,0.6)'; g.lineWidth = 1.1; g.stroke();
+    g.fillStyle = '#ffe7b0'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(badge, W / 2, 70);
+    g.textBaseline = 'alphabetic';
+    /* 큰 따옴표 장식 */
+    g.fillStyle = 'rgba(245,196,81,0.30)'; g.font = '900 96px ' + FONT; g.textAlign = 'left';
+    g.fillText('“', PAD - 6, 164);
+    g.textAlign = 'right'; g.fillText('”', W - PAD + 4, textTop + textH - 4);
+    /* 본문 */
+    g.fillStyle = '#f7efdd'; g.font = '800 17px ' + FONT; g.textAlign = 'left';
+    tlines.forEach((ln, i) => g.fillText(ln, PAD + 4, textTop + i * 27));
+    /* 장절 */
+    g.fillStyle = '#f5c451'; g.font = '850 14px ' + FONT; g.textAlign = 'right';
+    g.fillText('— ' + v.ref, W - PAD, refY);
+    /* 묵상 박스 */
+    capRound(g, PAD, medTop, inner, medH, 12);
+    g.fillStyle = 'rgba(245,196,81,0.07)'; g.fill();
+    g.strokeStyle = 'rgba(245,196,81,0.26)'; g.lineWidth = 1; g.stroke();
+    capRound(g, PAD, medTop, 4, medH, 2); g.fillStyle = '#f0c35a'; g.fill();
+    g.fillStyle = '#ffe7b0'; g.font = '700 12px ' + FONT; g.textAlign = 'left';
+    mlines.forEach((ln, i) => g.fillText(ln, PAD + 16, medTop + 24 + i * 19));
+    capFooter(g, W, PAD, footBase);
+    const name = 'market-live-verse-' + kstYmdCompact() + '-' + kstHM().replace(':', '') + '.png';
+    const text = ['📜 ' + T('vsCapTitle') + ' · ' + T('brand'), '“' + v.text + '” — ' + v.ref, '💡 ' + T('vsMed') + ' · ' + v.med, '— https://chartlive.github.io/'].join('\n');
+    return { cv, name, text };
+  }
+
+  function mountVerse(container, ctx) {
+    if (ctx) setCtx(ctx);
+    syncLang();
+    const root = h('section', 'w480 w480-card w480-vs');
+    root.innerHTML = `
+      <div class="w480-vs-glow" aria-hidden="true"></div>
+      <div class="w480-hd">
+        <span class="w480-ic w480-vs-ic">📜</span>
+        <div class="w480-hd-t"><b>${esc(T('vsTitle'))}</b><small>${esc(T('vsSub'))}</small></div>
+        <span class="w480-badge w480-vs-badge">✦ ${esc(T('vsBadge'))}</span>
+      </div>
+      <div class="w480-vs-empty">
+        <button type="button" class="w480-vs-draw">📜 ${esc(T('vsDraw'))}</button>
+        <p>${esc(T('vsEmpty'))}</p>
+      </div>
+      <div class="w480-vs-card" hidden>
+        <div class="w480-vs-ref"></div>
+        <p class="w480-vs-text"></p>
+        <p class="w480-vs-med"></p>
+        <div class="w480-vs-acts">
+          <button type="button" class="w480-vs-again">🎲 ${esc(T('vsAgain'))}</button>
+          <button type="button" class="w480-vs-cap">📷 ${esc(T('vsCap'))}</button>
+        </div>
+      </div>`;
+    const emptyEl = root.querySelector('.w480-vs-empty');
+    const cardEl = root.querySelector('.w480-vs-card');
+    const refEl = root.querySelector('.w480-vs-ref');
+    const textEl = root.querySelector('.w480-vs-text');
+    const medEl = root.querySelector('.w480-vs-med');
+    const drawBtn = root.querySelector('.w480-vs-draw');
+    const againBtn = root.querySelector('.w480-vs-again');
+    const capBtn = root.querySelector('.w480-vs-cap');
+    let cur = -1;
+
+    function show(i, reveal) {
+      const v = VERSES[i]; if (!v) return;
+      cur = i;
+      refEl.textContent = v.ref;
+      textEl.textContent = '“' + v.text + '”';
+      medEl.textContent = '💡 ' + T('vsMed') + ' · ' + v.med;
+      emptyEl.hidden = true;
+      cardEl.hidden = false;
+      if (reveal) { cardEl.classList.remove('show'); void cardEl.offsetWidth; cardEl.classList.add('show'); }
+      try { store('verse.last', { day: kstYmd(), i }); } catch (_) {}
+    }
+    function draw() {
+      let i = Math.floor(Math.random() * VERSES.length);
+      if (VERSES.length > 1 && i === cur) i = (i + 1 + Math.floor(Math.random() * (VERSES.length - 1))) % VERSES.length;
+      show(i, true);
+      return VERSES[i];
+    }
+    function capture() {
+      if (cur < 0) draw();
+      const v = VERSES[cur] || VERSES[0];
+      let out = null;
+      try { out = verseCardCanvas(v); } catch (_) { out = null; }
+      if (!out) { toast(T('capFail')); return; }
+      openWidgetCap(out.cv, out.name, out.text);
+    }
+    drawBtn.addEventListener('click', draw);
+    againBtn.addEventListener('click', draw);
+    capBtn.addEventListener('click', capture);
+    try {
+      const last = store('verse.last');
+      if (last && last.day === kstYmd() && VERSES[last.i]) show(last.i, false);
+    } catch (_) {}
+    box(container).appendChild(root);
+    return {
+      el: root, draw, capture,
+      get current() { return cur >= 0 ? Object.assign({ i: cur }, VERSES[cur]) : null; },
+      refresh() {
+        syncLang();
+        try {
+          const tb = root.querySelector('.w480-hd-t b'); if (tb) tb.textContent = T('vsTitle');
+          const sm = root.querySelector('.w480-hd-t small'); if (sm) sm.textContent = T('vsSub');
+          const bg = root.querySelector('.w480-vs-badge'); if (bg) bg.textContent = '✦ ' + T('vsBadge');
+          drawBtn.innerHTML = '📜 ' + esc(T('vsDraw'));
+          againBtn.innerHTML = '🎲 ' + esc(T('vsAgain'));
+          capBtn.innerHTML = '📷 ' + esc(T('vsCap'));
+          if (cur >= 0) show(cur, false);
+        } catch (_) {}
+      },
+      destroy() { root.remove(); },
+    };
+  }
+
   /* 🧘 뇌동매매 브레이크 — "지금 추격매수 마렵다" → 10초 카운트다운 + 냉정 멘트 */
   const BRAKE_MSGS = [
     ['남의 수익 인증은 남의 계좌예요. 지금 설레는 마음은 내 계좌가 아닙니다.', "Someone else's profit screenshot is their account — not yours.", '别人的收益截图是别人的账户，不是你的。', '他人の利益スクショは他人の口座。今の高ぶりは自分のものではありません。'],
@@ -5248,36 +5852,188 @@
     ['시장은 열기가 식은 뒤에도 계속 문을 엽니다. 오늘 못 사도 내일 기회는 있어요.', 'The market stays open after the heat fades. There is another chance tomorrow.', '热度退去后市场依然开门，今天买不到明天还有机会。', '熱が冷めた後も市場は開いています。今日買えなくても明日もあります。'],
     ['오늘 가장 비싼 것은 주식이 아니라 후회입니다. 10초만 더 버텨요.', 'The most expensive thing today is not the stock — it is regret. Hold on 10 more seconds.', '今天最贵的不是股票，而是后悔。再撑10秒。', '今日いちばん高いのは株ではなく後悔です。あと10秒だけ耐えましょう。'],
   ];
+  /* v4.9.4 · ⏳ 뇌동매매 브레이크 업그레이드 — 4가지 상황별 촌철살인 팩트 폭격 + 10초 심호흡 + 오늘의 방어 배지 */
+  const BRAKE_SITS = [
+    { key: 'rush', ic: '🚀', lbl: 'brSitRush', msgs: [
+      ['급등 +20%는 남이 이미 먹은 수익이에요. 지금 사면 그분의 익절 상대가 됩니다.', 'A +20% surge is profit someone else already made. Buying now makes you their exit.', '暴涨20%是别人已经赚到的钱，现在买你就是他们的接盘方。', '急騰+20%は誰かがもう稼いだ利益。今買えばその人の利確の相手になります。'],
+      ['거래량 터진 급등주는 뉴스가 늦게 온 개미를 위한 함정이에요. 오늘 못 사도 내일 종목은 넘칩니다.', 'A volume spike after the news is a trap for late ants. Skip it today; tomorrow has plenty.', '新闻晚到、成交量爆出的暴涨股，是给后知后觉者的陷阱。今天不买，明天股票多得是。', 'ニュースが遅れて届いた急騰株は、遅れたアリのための罠です。今日逃しても明日も銘柄はいくらでもあります。'],
+      ['누르기 전에 손절가를 말해보세요. 못 말하면 그건 매수가 아니라 도박이에요.', 'Name your stop-loss before tapping. If you cannot, that is gambling, not investing.', '按买入前先说止损价。说不出来，那不是投资而是赌博。', '押す前に損切り価格を言ってみてください。言えなければ投資ではなく賭けです。'],
+      ['지금 설렘은 수익 기대가 아니라 조바심이에요. 10초 버티면 절반은 사라집니다.', 'That thrill is impatience, not expected return. Hold 10 seconds and half of it fades.', '现在的兴奋不是收益期待，而是焦躁。撑过10秒，一半就消失了。', '今の高ぶりは期待リターンではなく焦りです。10秒耐えれば半分は消えます。'],
+      ['급등 뒤엔 긴 횡보가 옵니다. 오늘 안 사도 계좌는 멀쩡합니다.', 'After a surge come long sideways days. Not buying today keeps your account intact.', '暴涨之后是漫长的横盘。今天不买，账户安然无恙。', '急騰の後には長い横ばいが来ます。今日買わなくても口座は無事です。'],
+    ] },
+    { key: 'panic', ic: '😭', lbl: 'brSitPanic', msgs: [
+      ['지금 파는 가격은 공포 가격이지 가치 가격이 아니에요. -7%에서 던진 사람은 대개 +3%에서 후회합니다.', 'This sell price is a fear price, not a value price. Most who dump at -7% regret it at +3%.', '现在卖出的价格是恐惧价，不是价值价。在-7%割掉的人常在+3%时后悔。', '今の売り値は恐怖値であり、価値ではありません。-7%で投げた人は+3%で後悔します。'],
+      ['손절은 "미리 정한" 가격에서 하는 거예요. 지금 마음이 정하는 건 손절이 아니라 패닉이에요.', 'A stop-loss is taken at a price set in advance. What your heart decides now is panic.', '止损是提前定好的价格。现在心情决定的不是止损而是恐慌。', '損切りは「あらかじめ決めた」価格でするものです。今の気持ちが決めるのは損切りではなくパニックです。'],
+      ['빨간 화면에서 누르는 매도는 대부분 바닥 근처예요. 10초만 숨 쉬고 지수부터 보세요.', 'Most sells pressed on a red screen land near the bottom. Breathe 10 seconds and look at the index.', '在满屏红色时按下卖出，大多在底部附近。先深呼吸10秒，看一眼指数。', '真っ赤な画面で押す売りは、たいてい底値付近です。10秒呼吸して指数から見てみましょう。'],
+      ['하락장에도 거래소는 문을 닫지 않아요. 오늘 다 팔지 않아도 내일 결정할 수 있습니다.', 'The exchange does not close in a falling market. You can decide tomorrow without selling everything today.', '下跌时交易所也不会关门。今天不必全卖，明天还可以决定。', '下落相場でも取引所は閉まりません。今日全部売らなくても明日決められます。'],
+      ['패닉에 팔면 그 돈은 누군가의 저가 매수가 됩니다. 그 사람이 나일 수도 있어요.', 'When you sell in panic, someone gets a bargain. That someone could be you.', '恐慌卖出，那笔钱就成了别人的低价买入。那个人也可能是你。', 'パニックで売ると、そのお金は誰かの安値拾いになります。その誰かがあなたかもしれません。'],
+    ] },
+    { key: 'avg', ic: '🔥', lbl: 'brSitAvg', msgs: [
+      ['본전이 그리워서 물타기하면 물타기가 아니라 평단 자책이 돼요. 왜 떨어졌는지부터 답하세요.', 'Averaging down just to get back to even becomes self-punishment. Answer why it fell first.', '只想回本就补仓，不是补仓而是自责。先回答它为什么跌。', '元本を取り戻したくてナンピンすると、ナンピンではなく自責になります。なぜ下がったのか先に答えましょう。'],
+      ['떨어지는 칼날에 알몸으로 손대지 마세요. 분할 매수는 5%·10% 간격, 계획된 금액만.', 'Do not grab a falling knife barehanded. Scale in at 5% and 10% steps, only with planned money.', '别徒手去接下跌的刀。分批买入按5%·10%间隔，只用计划内的钱。', '落ちる刃に素手で触らないでください。分割買いは5%・10%刻み、計画した金額だけ。'],
+      ['물타기 후 총 투자금이 늘면 다시 떨어질 때 손실도 커져요. 총 손실 한도를 먼저 정하세요.', 'After averaging down, a further drop costs more. Set your total loss limit first.', '补仓后总投入变大，再跌时亏损也更大。先定好总亏损上限。', 'ナンピンで総投資額が増えると、また下がったときの損失も大きくなります。先に総損失の上限を決めましょう。'],
+      ['본전은 시장이 정해주는 게 아니에요. 그 주식이 오를 이유가 아직 있나요?', 'The market does not owe you break-even. Does this stock still have a reason to rise?', '回本不是市场欠你的。这只股票还有上涨的理由吗？', '元本は市場が決めてくれるものではありません。その株にまだ上がる理由がありますか？'],
+      ['지금 넣는 돈은 본전 깎기가 아니라 새로운 투자예요. 처음 사는 마음으로 다시 판단하세요.', 'Money added now is a new investment, not a break-even fix. Judge it as if buying for the first time.', '现在投进去的钱不是摊平成本，而是一笔新的投资。用第一次买的心态重新判断。', '今入れるお金は元本を下げるためではなく新しい投資です。初めて買う気持ちで判断し直しましょう。'],
+    ] },
+    { key: 'revenge', ic: '⚡', lbl: 'brSitRevenge', msgs: [
+      ['방금 손실을 만회하려는 매매는 시장에 대한 복수가 아니라 내 계좌에 대한 복수예요.', 'Trading to win back a fresh loss is not revenge on the market — it is revenge on your account.', '为了挽回刚才的亏损而交易，不是向市场复仇，而是向自己的账户复仇。', 'さっきの損失を取り返すための取引は、市場への復讐ではなく自分の口座への復讐です。'],
+      ['손절한 뒤 10분 만에 다시 들어가면 같은 종목에 두 번 물릴 확률이 높아요.', 'Jumping back in 10 minutes after a stop-loss often means getting caught twice by the same stock.', '止损后10分钟又进场，很可能被同一只股票套两次。', '損切りして10分でまた入ると、同じ銘柄に二度捕まる確率が高いです。'],
+      ['오늘 두 번 틀렸다면 세 번째는 더 커집니다. 화면을 끄고 산책이 제일 좋은 매매예요.', 'If you were wrong twice today, the third size grows. Turning off the screen and walking is the best trade.', '今天错两次，第三次会更大。关掉屏幕去散步才是最好的交易。', '今日二度間違えたなら三度目はもっと大きくなります。画面を消して散歩が一番の取引です。'],
+      ['복수매매는 이익을 노리는 게 아니라 수치심을 지우려는 거예요. 오늘은 장을 닫으세요.', 'Revenge trading is not about profit — it is about erasing shame. Close the market for today.', '报复交易不是为了盈利，而是为了抹掉羞耻感。今天就收盘吧。', 'リベンジトレードは利益を狙うのではなく、恥ずかしさを消すためのものです。今日はもう閉めましょう。'],
+      ['한 번의 손실로 멘탈이 흔들릴 때는 24시간 휴식이 최고의 수익률이에요.', 'When one loss shakes your mind, a 24-hour rest is the best return.', '一次亏损动摇了心态时，24小时休息是最好的收益率。', '一度の損失でメンタルが揺れたときは、24時間の休憩が最高のリターンです。'],
+    ] },
+  ];
+  const BRAKE_GRADES = [
+    { min: 0, key: 'brGrade0', ic: '🌱', col: '#94a3b8' },
+    { min: 1, key: 'brGrade1', ic: '🥉', col: '#c98c54' },
+    { min: 3, key: 'brGrade2', ic: '🥈', col: '#cbd5e1' },
+    { min: 5, key: 'brGrade3', ic: '🥇', col: '#f5c451' },
+    { min: 8, key: 'brGrade4', ic: '💎', col: '#6ee7f9' },
+    { min: 12, key: 'brGrade5', ic: '👑', col: '#ffe7b0' },
+  ];
+  function brakeSitOf(key) {
+    for (let i = 0; i < BRAKE_SITS.length; i++) if (BRAKE_SITS[i].key === key) return BRAKE_SITS[i];
+    return null;
+  }
+  function brakeGradeOf(count) {
+    let idx = 0;
+    for (let i = 0; i < BRAKE_GRADES.length; i++) if (count >= BRAKE_GRADES[i].min) idx = i;
+    const gr = BRAKE_GRADES[idx];
+    return { idx: idx, key: gr.key, ic: gr.ic, col: gr.col, next: idx < BRAKE_GRADES.length - 1 ? BRAKE_GRADES[idx + 1] : null };
+  }
+  function brakeStats() {
+    const today = kstYmd();
+    const s = store('brake.stats');
+    const o = s && typeof s === 'object' ? s : {};
+    const same = o.day === today;
+    return {
+      day: today,
+      count: same ? Math.max(0, Math.floor(num(o.count) || 0)) : 0,
+      total: Math.max(0, Math.floor(num(o.total) || 0)),
+      best: same ? Math.max(0, Math.floor(num(o.best) || 0)) : 0,
+    };
+  }
+  /* 📷 방어 배지 카드 — 1080px 다크&골드 PNG */
+  function brakeBadgeCanvas(info) {
+    const W = 432, PAD = 24, inner = W - PAD * 2, H = 620;
+    const { cv, g } = capBase(W, H);
+    capBrandRow(g, W, PAD, 38, kstYmd() + ' ' + kstHM() + ' KST');
+    const head = '🛡️ ' + T('brBadgeT');
+    g.font = '850 13px ' + FONT;
+    const hw = g.measureText(head).width + 28;
+    capRound(g, (W - hw) / 2, 54, hw, 30, 15);
+    g.fillStyle = 'rgba(245,196,81,0.14)'; g.fill();
+    g.strokeStyle = 'rgba(245,196,81,0.6)'; g.lineWidth = 1.1; g.stroke();
+    g.fillStyle = '#ffe7b0'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(head, W / 2, 70);
+    g.textBaseline = 'alphabetic';
+    /* 메달 */
+    const cx = W / 2, cy = 188, r = 78;
+    const mg = g.createRadialGradient(cx - 20, cy - 30, 8, cx, cy, r);
+    mg.addColorStop(0, 'rgba(255,246,205,0.30)'); mg.addColorStop(1, 'rgba(245,196,81,0.06)');
+    g.fillStyle = mg; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = info.col || '#f5c451'; g.lineWidth = 3.5; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke();
+    g.setLineDash([3, 4]); g.strokeStyle = 'rgba(245,196,81,0.5)'; g.lineWidth = 1.2; g.beginPath(); g.arc(cx, cy, r - 9, 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
+    g.font = '900 78px ' + FONT; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff4d6';
+    g.fillText('🛡️', cx, cy + 6);
+    g.textBaseline = 'alphabetic';
+    /* 등급 */
+    const gf = sjFit(g, (info.ic || '') + ' ' + T(info.gradeKey || 'brGrade0'), inner - 16, 25, 900, 15);
+    g.fillStyle = '#ffe7b0'; g.font = '900 ' + gf.size + 'px ' + FONT; g.textAlign = 'center';
+    g.fillText(gf.text, cx, 314);
+    g.fillStyle = '#b9a982'; g.font = '800 10.5px ' + FONT;
+    g.fillText(T('brGradeLbl'), cx, 334);
+    /* 오늘 방어 횟수 */
+    g.fillStyle = '#fff4d6'; g.font = '900 44px ' + FONT;
+    g.fillText(String(info.count || 0) + (LANG === 'ko' ? '회' : ''), cx, 398);
+    g.fillStyle = '#f5c451'; g.font = '800 13px ' + FONT;
+    g.fillText(T('brDefCount', { n: info.count || 0 }), cx, 420);
+    /* 이번에 참은 상황 */
+    const sit = brakeSitOf(info.sitKey || '');
+    if (sit) {
+      const sf = sjFit(g, sit.ic + ' ' + T(sit.lbl) + ' — ' + T('brBadgeSit'), inner - 20, 12.5, 800, 8.5);
+      capRound(g, PAD, 442, inner, 44, 12);
+      g.fillStyle = 'rgba(245,196,81,0.07)'; g.fill();
+      g.strokeStyle = 'rgba(245,196,81,0.26)'; g.lineWidth = 1; g.stroke();
+      g.fillStyle = '#ffe7b0'; g.font = '800 ' + sf.size + 'px ' + FONT; g.textAlign = 'center';
+      g.fillText(sf.text, cx, 470);
+    }
+    g.fillStyle = '#b9a982'; g.font = '700 11.5px ' + FONT; g.textAlign = 'center';
+    g.fillText(T('brBadgeQuote'), cx, 514);
+    g.fillStyle = '#8a7a57'; g.font = '700 9.5px' + ' ' + FONT;
+    g.fillText(T('brBadgeBest', { n: info.best || 0, t: info.total || 0 }), cx, 536);
+    capFooter(g, W, PAD, H - 46);
+    const name = 'market-live-brake-badge-' + kstYmdCompact() + '-' + kstHM().replace(':', '') + '.png';
+    const lines = [
+      '🛡️ ' + T('brBadgeT') + ' · ' + T('brand'),
+      (info.ic || '') + ' ' + T(info.gradeKey || 'brGrade0') + ' · ' + T('brDefCount', { n: info.count || 0 }),
+      sit ? (sit.ic + ' ' + T(sit.lbl) + ' — ' + T('brBadgeSit')) : '',
+      '“' + T('brBadgeQuote') + '”',
+      '— https://chartlive.github.io/',
+    ].filter(Boolean);
+    return { cv, name, text: lines.join('\n') };
+  }
   function mountBrake(container, ctx) {
     if (ctx) setCtx(ctx);
     syncLang();
     const root = h('section', 'w480 w480-card w480-brake');
     root.innerHTML = `
       <div class="w480-hd">
-        <span class="w480-ic">🧘</span>
+        <span class="w480-ic">⏳</span>
         <div class="w480-hd-t"><b>${esc(T('brTitle'))}</b><small>${esc(T('brSub'))}</small></div>
         <span class="w480-badge">10s</span>
       </div>
       <p class="w480-br-lede">${esc(T('brLede'))}</p>
-      <button type="button" class="w480-br-go">🧘 ${esc(T('brGo'))}</button>
+      <div class="w480-br-def"></div>
+      <p class="w480-br-pick">${esc(T('brPick'))}</p>
+      <div class="w480-br-sits">
+        ${BRAKE_SITS.map((s) => `<button type="button" class="w480-br-sit" data-sit="${s.key}"><i aria-hidden="true">${s.ic}</i> <span>${esc(T(s.lbl))}</span></button>`).join('')}
+      </div>
       <div class="w480-br-stage" hidden>
+        <div class="w480-br-sitbadge"></div>
         <div class="w480-br-ring" style="--p:100"><b>10</b><span>s</span></div>
         <p class="w480-br-msg"></p>
         <div class="w480-br-acts"></div>
       </div>`;
-    const goBtn = root.querySelector('.w480-br-go');
+    const defEl = root.querySelector('.w480-br-def');
+    const pickEl = root.querySelector('.w480-br-pick');
+    const sitsEl = root.querySelector('.w480-br-sits');
     const stage = root.querySelector('.w480-br-stage');
+    const sitBadgeEl = root.querySelector('.w480-br-sitbadge');
     const ring = root.querySelector('.w480-br-ring');
     const ringN = ring.querySelector('b');
     const msgEl = root.querySelector('.w480-br-msg');
     const acts = root.querySelector('.w480-br-acts');
-    let timer = 0, alive = true, state = 'idle', left = 0, used = [];
+    let timer = 0, alive = true, state = 'idle', left = 0, curSit = null, used = [], lastInfo = null;
+
+    function paintDef() {
+      const st = brakeStats();
+      const gr = brakeGradeOf(st.count);
+      const nextTxt = gr.next ? T('brNext', { n: Math.max(0, gr.next.min - st.count) }) : T('brMaxGrade');
+      if (st.count > 0) {
+        defEl.innerHTML = `<span class="w480-br-defem" style="color:${gr.col}">${gr.ic}</span>
+          <div class="w480-br-deftx"><b>🛡️ ${esc(T('brDefTitle'))} · ${esc(T('brDefCount', { n: st.count }))}</b>
+          <small>${esc(T('brGradeLbl'))} ${esc(T(gr.key))} · ${esc(nextTxt)} · ${esc(T('brDefTotal', { n: st.total }))}</small></div>`;
+      } else {
+        defEl.innerHTML = `<span class="w480-br-defem">🌱</span><div class="w480-br-deftx"><b>🛡️ ${esc(T('brDefTitle'))}</b><small>${esc(T('brDefNone'))}</small></div>`;
+      }
+      defEl.dataset.count = String(st.count);
+      defEl.dataset.grade = String(gr.idx);
+    }
+    function recordDefense() {
+      const st = brakeStats();
+      st.count += 1; st.total += 1; st.best = Math.max(st.best, st.count);
+      try { store('brake.stats', { day: st.day, count: st.count, total: st.total, best: st.best }); } catch (_) {}
+      return st;
+    }
     function pickMsg() {
-      if (used.length >= BRAKE_MSGS.length - 1) used = [];
+      const msgs = curSit ? curSit.msgs : BRAKE_MSGS;
+      if (used.length >= msgs.length - 1) used = [];
       let i = 0;
-      do { i = Math.floor(Math.random() * BRAKE_MSGS.length); } while (used.indexOf(i) >= 0);
+      do { i = Math.floor(Math.random() * msgs.length); } while (used.indexOf(i) >= 0);
       used.push(i);
-      return BRAKE_MSGS[i][LI()] || BRAKE_MSGS[i][0];
+      const row = msgs[i];
+      return row[LI()] || row[0];
     }
     function draw() {
       const p = Math.max(0, Math.min(100, Math.round((left / 10) * 100)));
@@ -5286,20 +6042,36 @@
     }
     function stop() {
       clearInterval(timer); timer = 0; state = 'idle';
-      stage.hidden = true; goBtn.hidden = false; acts.innerHTML = '';
+      stage.hidden = true; pickEl.hidden = false; sitsEl.hidden = false;
+      acts.innerHTML = ''; sitBadgeEl.innerHTML = '';
+    }
+    function backToPick() {
+      clearInterval(timer); timer = 0; state = 'idle';
+      stage.hidden = true; pickEl.hidden = false; sitsEl.hidden = false;
+      acts.innerHTML = ''; sitBadgeEl.innerHTML = ''; msgEl.textContent = '';
+      ring.classList.remove('done');
     }
     function finish() {
       clearInterval(timer); timer = 0; state = 'done'; left = 0;
       ring.classList.add('done');
       draw();
+      const st = recordDefense();
+      const gr = brakeGradeOf(st.count);
+      lastInfo = { count: st.count, total: st.total, best: st.best, sitKey: curSit ? curSit.key : '', gradeKey: gr.key, ic: gr.ic, col: gr.col };
+      paintDef();
+      sitBadgeEl.innerHTML = `<b>🛡️ ${esc(T('brDone'))}</b> <span>${esc(T('brDoneSub'))} · ${esc(T('brDefCount', { n: st.count }))}</span>`;
       msgEl.textContent = T('brVerdict');
-      acts.innerHTML = `<button type="button" class="w480-btn sm" data-a="again">${esc(T('brAgain'))}</button>`;
+      acts.innerHTML = `<button type="button" class="w480-br-badgebtn" data-a="badge">📷 ${esc(T('brBadgeCap'))}</button><button type="button" class="w480-btn sm" data-a="again">${esc(T('brAgain'))}</button><button type="button" class="w480-br-pickbtn" data-a="pick">${esc(T('brOther'))}</button>`;
     }
-    function start() {
+    function start(sitKey) {
       clearInterval(timer);
+      const sk = typeof sitKey === 'string' ? sitKey : (curSit ? curSit.key : 'rush');
+      curSit = brakeSitOf(sk) || BRAKE_SITS[0];
+      used = [];
       state = 'run'; left = 10;
       ring.classList.remove('done');
-      goBtn.hidden = true; stage.hidden = false;
+      pickEl.hidden = true; sitsEl.hidden = true; stage.hidden = false;
+      sitBadgeEl.innerHTML = `<i aria-hidden="true">${curSit.ic}</i> <b>${esc(T(curSit.lbl))}</b>`;
       msgEl.textContent = pickMsg();
       acts.innerHTML = `<button type="button" class="w480-br-stop">${esc(T('brStop'))}</button>`;
       draw();
@@ -5311,17 +6083,50 @@
         draw();
       }, 1000);
     }
-    goBtn.addEventListener('click', start);
+    function captureBadge() {
+      let info = lastInfo;
+      if (!info) {
+        const st = brakeStats(); const gr = brakeGradeOf(st.count);
+        info = { count: st.count, total: st.total, best: st.best, sitKey: curSit ? curSit.key : '', gradeKey: gr.key, ic: gr.ic, col: gr.col };
+      }
+      let out = null;
+      try { out = brakeBadgeCanvas(info); } catch (_) { out = null; }
+      if (!out) { toast(T('capFail')); return; }
+      openWidgetCap(out.cv, out.name, out.text);
+    }
+    sitsEl.addEventListener('click', (e) => {
+      const b = e.target && e.target.closest ? e.target.closest('[data-sit]') : null; if (!b) return;
+      start(b.getAttribute('data-sit'));
+    });
     acts.addEventListener('click', (e) => {
       const b = e.target && e.target.closest ? e.target.closest('button') : null; if (!b) return;
       if (b.classList.contains('w480-br-stop')) { stop(); toast(T('brIdle')); }
-      else if (b.getAttribute('data-a') === 'again') start();
+      else if (b.getAttribute('data-a') === 'again') start(curSit ? curSit.key : 'rush');
+      else if (b.getAttribute('data-a') === 'pick') backToPick();
+      else if (b.getAttribute('data-a') === 'badge') captureBadge();
     });
+    paintDef();
     box(container).appendChild(root);
     return {
-      el: root, start, stop,
+      el: root, start, stop, captureBadge,
       get state() { return state; },
-      refresh() { syncLang(); },
+      get sit() { return curSit ? curSit.key : ''; },
+      get stats() { return brakeStats(); },
+      refresh() {
+        syncLang();
+        try {
+          const b = root.querySelector('.w480-hd-t b'); if (b) b.textContent = T('brTitle');
+          const sm = root.querySelector('.w480-hd-t small'); if (sm) sm.textContent = T('brSub');
+          const ld = root.querySelector('.w480-br-lede'); if (ld) ld.textContent = T('brLede');
+          pickEl.textContent = T('brPick');
+          Array.prototype.forEach.call(sitsEl.querySelectorAll('[data-sit]'), (btn) => {
+            const s = brakeSitOf(btn.getAttribute('data-sit')); const sp = btn.querySelector('span');
+            if (s && sp) sp.textContent = T(s.lbl);
+          });
+          paintDef();
+          if (state === 'run' && curSit) { const sb = sitBadgeEl.querySelector('b'); if (sb) sb.textContent = T(curSit.lbl); }
+        } catch (_) {}
+      },
       destroy() { alive = false; clearInterval(timer); root.remove(); },
     };
   }
@@ -5969,7 +6774,7 @@
       if (eh && /대나무숲|bamboo/i.test(eh.textContent || '')) eh.textContent = '기도예배당 · 뇌동 브레이크 · 사주 투자운';
     } catch (_) {}
     const root = h('div', 'w480 w480-plaza');
-    const kids = [mountPrayer(root, ctx), mountBrake(root, ctx), mountSaju(root, ctx)];
+    const kids = [mountPrayer(root, ctx), mountVerse(root, ctx), mountBrake(root, ctx), mountSaju(root, ctx)];
     box(container).appendChild(root);
     return {
       el: root, children: kids,
@@ -6496,8 +7301,9 @@
             <div class="w480-liq-sub"><b>${esc(T('liqMapT'))}</b><span>${esc(T('liqMapS'))}</span></div>
             <div class="w480-liq-mapwrap"><canvas class="w480-liq-cv" role="img" aria-label="${esc(T('liqTitle'))} ${esc(T('liqMapT'))}"></canvas></div>
             <div class="w480-liq-legend">
-              <span class="short"><i></i>${esc(T('liqLegendShort'))}</span>
               <span class="long"><i></i>${esc(T('liqLegendLong'))}</span>
+              <span class="short"><i></i>${esc(T('liqLegendShort'))}</span>
+              <span class="cum"><i></i>${esc(T('liqLegendCum'))}</span>
               <span class="est"><i></i>${esc(T('liqLegendEst'))}</span>
             </div>
             <p class="w480-liq-tip">${esc(T('liqTapHint'))}</p>
@@ -6535,8 +7341,9 @@
     const cvEl = q('.w480-liq-cv');
 
     let sym = store('liq.sym') === 'ETH' ? 'ETH' : 'BTC';
-    let fold = store('liq.fold') === true;
-    let data = null, fetchedAt = 0, loading = false, alive = true, selected = -1;
+    /* v4.9.4 · 기본 접힘 — 사용자가 명시적으로 펼침(false) 선택한 경우만 기억 */
+    let fold = store('liq.fold') !== false;
+    let data = null, fetchedAt = 0, loading = false, alive = true, selected = -1, geo = null;
 
     function applyFold() {
       root.classList.toggle('fold', fold);
@@ -6644,7 +7451,7 @@
       if (!a || !(a.price > 0) || !a.buckets || !Array.isArray(a.buckets.rows) || !a.buckets.rows.length) return;
       const wrap = cvEl.parentNode;
       const w = Math.max(240, Math.floor((wrap && wrap.clientWidth ? wrap.clientWidth : 340) - 16));
-      const h = Math.max(200, Math.floor(cvEl.clientHeight || 280));
+      const h = Math.max(220, Math.floor(cvEl.clientHeight || 300));
       const dpr = Math.min(2, window.devicePixelRatio || 1);
       if (cvEl.width !== Math.round(w * dpr) || cvEl.height !== Math.round(h * dpr)) {
         cvEl.width = Math.round(w * dpr);
@@ -6664,109 +7471,171 @@
       const line = cssv('--w480-line', '#1c2431');
       const SHORT = LIQ_COL.short, LONG = LIQ_COL.long, AMBER = LIQ_COL.amber;
 
+      /* v4.9.4 · 코인글래스 스타일 세로 막대 — X=가격(왼쪽 저가 → 가운데 현재가 → 오른쪽 고가), Y=청산 물량($) */
       const range = a.buckets.rangePct || 10;
-      const padL = 62, padR = 38, padT = 18, padB = 18;
+      const padL = 48, padR = 10, padT = 24, padB = 40;
       const x0 = padL, x1 = w - padR, y0 = padT, y1 = h - padB;
       const plotW = Math.max(60, x1 - x0), plotH = Math.max(80, y1 - y0);
-      const yOf = (p) => y0 + (range - p) / (range * 2) * plotH;
+      geo = { x0: x0, x1: x1, y0: y0, y1: y1, pw: plotW, ph: plotH, range: range };
+      const xOf = (p) => x0 + (p + range) / (range * 2) * plotW;
+      const rows = a.buckets.rows;
+      /* 현재가 왼쪽(현재가 아래)은 롱 청산=빨강, 오른쪽(현재가 위)은 숏 청산=초록 — 코인글래스 스타일 */
+      const sideOf = (b) => {
+        const mid = (b.loPct + b.hiPct) / 2;
+        const l = Math.max(0, isNum(b.longUsd) ? b.longUsd : 0);
+        const s = Math.max(0, isNum(b.shortUsd) ? b.shortUsd : 0);
+        return { mid: mid, below: mid < 0, v: mid < 0 ? l : s };
+      };
+      let maxUsd = 0, topIdx = -1, cumTotal = 0;
+      for (const b of rows) {
+        const sd = sideOf(b);
+        if (sd.v > maxUsd) { maxUsd = sd.v; topIdx = b.i; }
+        cumTotal += sd.v;
+      }
+      /* Y축 최대값 — 보기 좋은 라운드 수 */
+      let niceMax = 1;
+      if (maxUsd > 0) {
+        const pw = Math.pow(10, Math.floor(Math.log10(maxUsd)));
+        const m = maxUsd / pw;
+        const k = m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10;
+        niceMax = k * pw;
+      }
+      const yOf = (v) => y1 - (Math.max(0, v) / niceMax) * plotH;
 
-      const gridP = [range, range / 2, 0, -range / 2, -range];
+      /* Y축 눈금 (청산 물량 $) */
       g.textBaseline = 'middle';
-      for (const p of gridP) {
-        const y = Math.round(yOf(p)) + 0.5;
-        g.beginPath();
-        if (p === 0) { g.setLineDash([4, 3]); g.strokeStyle = AMBER; g.globalAlpha = 0.85; }
-        else { g.setLineDash([]); g.strokeStyle = line; g.globalAlpha = 0.9; }
-        g.lineWidth = 1;
+      for (let k = 0; k <= 4; k++) {
+        const v = niceMax * k / 4;
+        const y = Math.round(yOf(v)) + 0.5;
+        g.beginPath(); g.setLineDash([]); g.strokeStyle = line; g.globalAlpha = k === 0 ? 0.95 : 0.55; g.lineWidth = 1;
         g.moveTo(x0, y); g.lineTo(x1, y); g.stroke();
-        g.setLineDash([]); g.globalAlpha = 1;
-        g.textAlign = 'right';
-        const ptxt = pxTxt(a.price * (1 + p / 100)).replace('$', '');
-        if (p === 0) {
-          g.fillStyle = AMBER; g.font = '800 9.5px ' + LIQ_FONT;
-          g.fillText(ptxt, x0 - 5, y - 1);
-          g.fillStyle = tx3; g.font = '700 7.5px ' + LIQ_FONT;
-          g.fillText(T('liqCur'), x0 - 5, y + 10);
-        } else {
-          g.fillStyle = tx2; g.font = '700 9px ' + LIQ_FONT;
-          g.fillText(ptxt, x0 - 5, y - 4);
-          g.fillStyle = tx3; g.font = '600 7.5px ' + LIQ_FONT;
-          g.fillText((p > 0 ? '+' : '') + fmt(p, 0) + '%', x0 - 5, y + 8);
+        g.globalAlpha = 1;
+        if (k > 0) {
+          g.fillStyle = tx3; g.font = '700 7.6px ' + LIQ_FONT; g.textAlign = 'right';
+          g.fillText(usdShort(v), x0 - 4, y);
         }
       }
+      g.fillStyle = tx3; g.font = '800 7.4px ' + LIQ_FONT; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+      g.fillText('$', 5, y0 - 12);
 
-      const rows = a.buckets.rows;
-      let maxUsd = 0, topIdx = -1;
-      for (const b of rows) if (b.usd > maxUsd) { maxUsd = b.usd; topIdx = b.i; }
+      /* X축 눈금 — 왼쪽 저가 → 현재가 → 오른쪽 고가 */
+      g.textBaseline = 'top';
+      [-range, -range / 2, 0, range / 2, range].forEach((p) => {
+        const raw = xOf(p);
+        const xx = clamp(raw, x0 + 15, x1 - 15);
+        g.strokeStyle = line; g.globalAlpha = 0.9; g.lineWidth = 1;
+        g.beginPath(); g.moveTo(Math.round(raw) + 0.5, y1); g.lineTo(Math.round(raw) + 0.5, y1 + 4); g.stroke();
+        g.globalAlpha = 1;
+        g.textAlign = 'center';
+        g.fillStyle = p === 0 ? AMBER : tx2; g.font = (p === 0 ? '800' : '700') + ' 8.2px ' + LIQ_FONT;
+        g.fillText((p > 0 ? '+' : '') + fmt(p, 0) + '%', xx, y1 + 6);
+        g.fillStyle = p === 0 ? '#ffd68a' : tx3; g.font = '600 7.4px ' + LIQ_FONT;
+        g.fillText(pxTxt(a.price * (1 + p / 100)), xx, y1 + 17);
+      });
+
+      /* 세로 막대 — 현재가 왼쪽(아래)은 롱 청산=빨강, 오른쪽(위)은 숏 청산=초록 */
       if (maxUsd > 0) {
-        const sx = plotW / maxUsd;
+        const n = rows.length;
+        const bw = Math.max(2.5, plotW / n - 1.1);
         for (const b of rows) {
-          if (!(b.usd > 0)) continue;
-          const yT = yOf(b.hiPct), yB = yOf(b.loPct);
-          const bh = Math.max(2, yB - yT - 1.4);
-          const yy = yT + 0.7;
-          let bx = x0;
-          const totalW = Math.max(2, b.usd * sx);
-          if (b.shortUsd > 0) {
-            const wS = totalW * (b.shortUsd / b.usd);
-            g.fillStyle = SHORT; g.globalAlpha = b.i === selected ? 1 : 0.86;
-            liqRoundRect(g, bx, yy, wS, bh, 2); g.fill();
-            bx += wS;
-          }
-          if (b.longUsd > 0) {
-            const wL = totalW * (b.longUsd / b.usd);
-            g.fillStyle = LONG; g.globalAlpha = b.i === selected ? 1 : 0.86;
-            liqRoundRect(g, bx, yy, wL, bh, 2); g.fill();
-          }
+          const sd = sideOf(b);
+          const usd = sd.v;
+          if (!(usd > 0)) continue;
+          const cx = xOf(sd.mid);
+          const bx = cx - bw / 2;
+          const totalH = Math.max(1.5, (usd / niceMax) * plotH);
+          g.fillStyle = sd.below ? LONG : SHORT; g.globalAlpha = b.i === selected ? 1 : 0.9;
+          liqRoundRect(g, bx, y1 - totalH, bw, totalH, Math.min(2.5, bw / 2)); g.fill();
           g.globalAlpha = 1;
           if (b.i === selected) {
-            g.strokeStyle = '#ffffff'; g.globalAlpha = 0.9; g.lineWidth = 1.2;
-            liqRoundRect(g, x0 - 1, yy - 1, totalW + 2, bh + 2, 3); g.stroke();
+            g.strokeStyle = '#ffffff'; g.globalAlpha = 0.9; g.lineWidth = 1;
+            liqRoundRect(g, bx - 0.5, y1 - totalH - 1.2, bw + 1, totalH + 1.2, 3); g.stroke();
             g.globalAlpha = 1;
           }
-          if (b.i === topIdx && totalW > 12) {
-            const lab = usdShort(b.usd);
-            g.font = '800 9px ' + LIQ_FONT;
-            const tw = g.measureText(lab).width;
-            const lx = x0 + totalW + 5;
-            if (lx + tw < x1) { g.fillStyle = tx; g.textAlign = 'left'; g.fillText(lab, lx, yy + bh / 2); }
-            else { g.fillStyle = '#ffffff'; g.textAlign = 'right'; g.fillText(lab, x0 + totalW - 5, yy + bh / 2); }
+          if (b.i === topIdx) {
+            const lab = usdShort(usd);
+            g.font = '800 8px ' + LIQ_FONT; g.textBaseline = 'alphabetic'; g.textAlign = 'center'; g.fillStyle = tx;
+            g.fillText(lab, clamp(cx, x0 + 18, x1 - 18), Math.max(y0 + 6, y1 - totalH - 4));
           }
         }
       } else {
-        g.fillStyle = tx3; g.font = '700 10px ' + LIQ_FONT; g.textAlign = 'center';
-        g.fillText(T('liqFeedEmpty'), x0 + plotW / 2, yOf(0) - 14);
+        g.fillStyle = tx3; g.font = '700 10px ' + LIQ_FONT; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText(T('liqFeedEmpty'), x0 + plotW / 2, y1 - plotH / 2);
       }
 
+      /* 누적 청산 곡선 — 저가(왼쪽)부터 가격을 올라가며 쌓인 청산 물량 */
+      if (cumTotal > 0) {
+        g.save();
+        g.beginPath();
+        let accC = 0;
+        rows.forEach((b, i) => {
+          accC += sideOf(b).v;
+          const cx = xOf((b.loPct + b.hiPct) / 2);
+          const yy = y1 - (accC / cumTotal) * plotH * 0.86;
+          if (i === 0) g.moveTo(cx, yy); else g.lineTo(cx, yy);
+        });
+        g.strokeStyle = 'rgba(255,214,130,0.95)'; g.lineWidth = 1.8; g.lineJoin = 'round';
+        g.shadowColor = 'rgba(255,190,90,0.85)'; g.shadowBlur = 5;
+        g.stroke();
+        g.restore();
+      }
+
+      /* 레버리지 추정 구간 — 세로 점선 (라벨은 겹치지 않게 건너뜀) */
       const est = a.est;
+      const cxMid = xOf(0);
       if (est && est.ok && Array.isArray(est.rows)) {
+        const labs = [];
         for (const r of est.rows) {
           for (const [pp, col] of [[r.shortPct, SHORT], [r.longPct, LONG]]) {
-            if (Math.abs(pp) > range) continue;
-            const y = Math.round(yOf(pp)) + 0.5;
+            if (!isNum(pp) || Math.abs(pp) > range) continue;
+            const xx = Math.round(xOf(pp)) + 0.5;
             g.save();
-            g.setLineDash([2, 3]); g.strokeStyle = col; g.globalAlpha = 0.4; g.lineWidth = 1;
-            g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y); g.stroke();
+            g.setLineDash([2, 3]); g.strokeStyle = col; g.globalAlpha = 0.42; g.lineWidth = 1;
+            g.beginPath(); g.moveTo(xx, y0); g.lineTo(xx, y1); g.stroke();
             g.restore();
-            g.save();
-            g.font = '800 8px ' + LIQ_FONT;
-            g.fillStyle = col; g.textAlign = 'left'; g.textBaseline = 'middle'; g.globalAlpha = 0.9;
-            g.fillText(r.lev + 'x', x1 + 4, y);
-            g.restore();
+            labs.push({ x: xx, col: col, t: r.lev + 'x' });
           }
         }
+        labs.sort((p, q) => p.x - q.x);
+        let lastX = -999;
+        g.save(); g.font = '800 7.4px ' + LIQ_FONT; g.globalAlpha = 0.95; g.textBaseline = 'alphabetic';
+        for (const lb of labs) {
+          if (lb.x - lastX < 18) continue;
+          lastX = lb.x;
+          g.fillStyle = lb.col;
+          if (lb.x < cxMid) { g.textAlign = 'right'; g.fillText(lb.t, lb.x - 2, y0 + 8); }
+          else { g.textAlign = 'left'; g.fillText(lb.t, lb.x + 2, y0 + 8); }
+        }
+        g.restore();
       }
+
+      /* 가운데 현재가 점선 + 가격 라벨 */
+      const cx0 = Math.round(cxMid) + 0.5;
+      g.save();
+      g.setLineDash([4, 3]); g.strokeStyle = AMBER; g.globalAlpha = 0.92; g.lineWidth = 1.2;
+      g.beginPath(); g.moveTo(cx0, y0); g.lineTo(cx0, y1); g.stroke();
+      g.restore();
+      const curLabel = pxTxt(a.price);
+      g.font = '800 8.6px ' + LIQ_FONT;
+      const cw2 = g.measureText(curLabel).width + 10;
+      const lx = clamp(cx0 - cw2 / 2, x0, x1 - cw2);
+      liqRoundRect(g, lx, y0 - 17, cw2, 13, 4);
+      g.fillStyle = 'rgba(245,158,11,0.22)'; g.fill();
+      g.strokeStyle = AMBER; g.lineWidth = 1; g.stroke();
+      g.fillStyle = '#ffd68a'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(curLabel, lx + cw2 / 2, y0 - 10.5);
+      g.textBaseline = 'alphabetic';
     }
 
     function bucketAt(ev) {
       const a = data && data.assets && data.assets[sym];
-      if (!cvEl || !a || !a.price) return null;
+      if (!cvEl || !a || !a.price || !a.buckets) return null;
       const rect = cvEl.getBoundingClientRect();
-      const h = rect.height;
-      const padT = 18, padB = 18;
-      const plotH = Math.max(40, h - padT - padB);
-      const range = a.buckets.rangePct || 10;
-      const p = range - ((ev.clientY - rect.top - padT) / plotH) * (range * 2);
+      const G = geo;
+      if (!G) return null;
+      const px = ev.clientX - rect.left;
+      const range = G.range || a.buckets.rangePct || 10;
+      const p = ((px - G.x0) / G.pw) * 2 * range - range;
       if (p < -range || p > range) return null;
       const step = a.buckets.stepPct || 0.5;
       const idx = clamp(Math.floor((p + range) / step), 0, a.buckets.rows.length - 1);
@@ -6776,15 +7645,19 @@
       const b = bucketAt(ev);
       if (!b) return;
       selected = b.i;
+      const a2 = data && data.assets && data.assets[sym];
       const rangeTxt = `<b>${esc(pxTxt(b.from))} ~ ${esc(pxTxt(b.to))}</b> (${fmtSigned(b.loPct, 1)}% ~ ${fmtSigned(b.hiPct, 1)}%)`;
-      const cntS = LANG === 'ko' ? '건' : '';
+      let cum = 0;
+      const rws = (a2 && a2.buckets && a2.buckets.rows) || [];
+      for (let i = 0; i <= b.i && i < rws.length; i++) cum += Math.max(0, rws[i].usd || 0);
+      const cumTxt = ' · ' + esc(T('liqCum')) + ' ' + usdShort(cum);
       if (b.usd > 0) {
         let s = rangeTxt + ' · ';
-        if (b.shortUsd > 0) s += `<span class="short">${esc(T('liqShort'))} ${usdShort(b.shortUsd)} ${b.shortCnt}${cntS}</span> `;
-        if (b.longUsd > 0) s += `<span class="long">${esc(T('liqLong'))} ${usdShort(b.longUsd)} ${b.longCnt}${cntS}</span>`;
-        tipEl.innerHTML = s;
+        if (b.shortUsd > 0) s += `<span class="short">${esc(T('liqShort'))} ${usdShort(b.shortUsd)}</span> `;
+        if (b.longUsd > 0) s += `<span class="long">${esc(T('liqLong'))} ${usdShort(b.longUsd)}</span>`;
+        tipEl.innerHTML = s + cumTxt;
       } else {
-        tipEl.innerHTML = rangeTxt + ' · ' + esc(T('liqNone'));
+        tipEl.innerHTML = rangeTxt + ' · ' + esc(T('liqNone')) + cumTxt;
       }
       drawMap();
     }
@@ -6973,6 +7846,7 @@
     mountPlaza,
     mountBamboo,
     mountPrayer,
+    mountVerse,
     mountBrake,
     mountSaju,
     mountLiqMap,
@@ -6988,7 +7862,7 @@
     /* 자체 단위 테스트용 */
     _test: {
       L, T: (k, v) => T(k, v), rsi, sma, statsOf, normRank, normPoll, normPollJson: normPoll,
-      sajuPillars, sajuToday, sajuFortune, sajuShareText, jdnOf, SUPPORTED_SECTORS, BRAKE_MSGS,
+      sajuPillars, sajuToday, sajuFortune, sajuShareText, jdnOf, SUPPORTED_SECTORS, BRAKE_MSGS, BRAKE_SITS, BRAKE_GRADES, brakeGradeOf, VERSES, verseCardCanvas, brakeBadgeCanvas,
       signedBy, fmt, fmtPct, fmtSigned, trimNum, num, dirOf, matchTarget, macroRe: MACRO_RE,
       kstYmd, kstMins, kstHM, dayName, highImpact, todayEvents, upcomingEvents, calNorm,
       won, esc, detectLang, setLang: (l) => { if (LANGS.includes(l)) LANG = l; return LANG; },
