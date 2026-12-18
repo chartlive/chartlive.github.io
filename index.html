@@ -9,17 +9,17 @@
 <meta name="description" content="마켓라이브 · 실시간 증시 — 코스피·코스닥·나스닥 선물, 야간선물(야선), 코스피 선물, 외국인·기관 수급, 반도체 램시세(D램 현물가), 경제지표 캘린더, 뉴스 속보, AI 시황 리포트를 무료로 한눈에 보는 실시간 차트 시황판" />
 
 <!-- PWA / 홈 화면 추가 -->
-<link rel="manifest" href="manifest.webmanifest?v=4.8.33" />
+<link rel="manifest" href="manifest.webmanifest?v=4.9.0" />
 <meta name="application-name" content="마켓라이브" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="마켓라이브" />
 <meta name="format-detection" content="telephone=no" />
-<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=4.8.33" />
-<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=4.8.33" />
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=4.8.33" />
-<link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png?v=4.8.33" />
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=4.9.0" />
+<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=4.9.0" />
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=4.9.0" />
+<link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png?v=4.9.0" />
 <script>
 /* v4.4.0 · 홈 화면 추가(PWA) — v4.5.0 에서도 그대로
    beforeinstallprompt 는 app.js 가 실행되기 전에 올 수도 있어 여기서 먼저 잡아 둔다.
@@ -103,10 +103,10 @@ window.addEventListener('appinstalled', function () {
 
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="styles.css?v=4.8.33" />
-<link rel="stylesheet" href="v480_widgets.css?v=4.8.33" />
-<link rel="stylesheet" href="v483_report.css?v=4.8.33" />
-<link rel="stylesheet" href="v486_news_rank.css?v=4.8.33" />
+<link rel="stylesheet" href="styles.css?v=4.9.0" />
+<link rel="stylesheet" href="v480_widgets.css?v=4.9.0" />
+<link rel="stylesheet" href="v483_report.css?v=4.9.0" />
+<link rel="stylesheet" href="v486_news_rank.css?v=4.9.0" />
 </head>
 <body>
 
@@ -144,6 +144,33 @@ window.addEventListener('appinstalled', function () {
         <h1 class="brand-name">마켓라이브</h1>
         <span class="live" id="liveChip"><i></i>LIVE</span>
       </div>
+      <!-- v4.9.0 · PC(>=1024px) 전용 상단 가로 내비게이션 — 모바일에서는 CSS로 숨김(.pcnav) -->
+      <nav class="pcnav" id="pcNav" aria-label="주요 메뉴">
+        <button type="button" data-nav="home" class="on">
+          <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4.2 11.2L12 4.6l7.8 6.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.4 10.4v8.2a1 1 0 001 1h3.1v-4.4h3v4.4h3.1a1 1 0 001-1v-8.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>홈</span>
+        </button>
+        <button type="button" data-nav="market">
+          <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 18h16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><rect x="5.5" y="10" width="3.2" height="5" rx="1.1" fill="currentColor"/><rect x="10.4" y="6.5" width="3.2" height="8.5" rx="1.1" fill="currentColor"/><rect x="15.3" y="12" width="3.2" height="3" rx="1.1" fill="currentColor"/></svg>
+          <span>시장</span>
+        </button>
+        <button type="button" data-nav="calendar">
+          <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><rect x="3.8" y="5.4" width="16.4" height="15" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M3.8 9.6h16.4M8 3.4v3.6M16 3.4v3.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M7.4 13h2M11 13h2M14.6 13h2M7.4 16.6h2M11 16.6h2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+          <span>캘린더</span>
+        </button>
+        <button type="button" data-nav="news">
+          <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><rect x="4" y="5" width="13" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M17 8h2.2a.8.8 0 01.8.8V17a2 2 0 01-2 2H6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M7.5 9h6M7.5 12h6M7.5 15h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          <span>뉴스</span>
+        </button>
+        <button type="button" data-nav="extra">
+          <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><rect x="4.2" y="4.2" width="6.4" height="6.4" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13.4" y="4.2" width="6.4" height="6.4" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="4.2" y="13.4" width="6.4" height="6.4" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13.4" y="13.4" width="6.4" height="6.4" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+          <span>개미놀이터</span>
+        </button>
+        <button type="button" data-nav="tools">
+          <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="12" cy="12" r="3.1" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M19.4 15a1.7 1.7 0 00.33 1.87l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.7 1.7 0 00-1.87-.33 1.7 1.7 0 00-1.03 1.56V21a2 2 0 11-4 0v-.1A1.7 1.7 0 006.8 19.3a1.7 1.7 0 00-1.87.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.7 1.7 0 002.4 15a1.7 1.7 0 00-1.56-1.03H.8a2 2 0 110-4h.1A1.7 1.7 0 002.4 8.9a1.7 1.7 0 00-.33-1.87l-.06-.06a2 2 0 112.83-2.83l.06.06A1.7 1.7 0 006.8 4.5h.1a1.7 1.7 0 001.03-1.56V2.8a2 2 0 114 0v.1a1.7 1.7 0 001.03 1.56 1.7 1.7 0 001.87-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.7 1.7 0 00-.33 1.87v.1a1.7 1.7 0 001.56 1.03h.1a2 2 0 110 4h-.1a1.7 1.7 0 00-1.56 1.03z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+          <span>설정</span>
+        </button>
+      </nav>
       <div class="hdr-tools">
         <div class="langwrap">
           <button class="langbtn" id="langBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="언어 변경">
@@ -185,6 +212,10 @@ window.addEventListener('appinstalled', function () {
   </div>
 </header>
 
+<!-- ───────── v4.9.0 · 📱 모바일 당겨서 새로고침(Pull-to-Refresh) 인디케이터 ─────────
+     #main 이 내부 스크롤 컨테이너여도 헤더 바로 아래에서 내려온다 (app.js bindPullToRefresh) -->
+<div class="ptr" id="ptr" aria-hidden="true"><span class="ptr-ic">↓</span><span class="ptr-tx">당겨서 새로고침</span></div>
+
 <!-- ───────── 본문 ───────── -->
 <main id="main">
 
@@ -196,7 +227,7 @@ window.addEventListener('appinstalled', function () {
       <div class="tk-track" id="hTkTrack"></div>
     </div>
     <div class="home">
-      <div class="hm-sec">
+      <div class="hm-sec" id="hMktSec">
         <div class="hm-h"><b>🌐 글로벌 마켓</b><button class="hm-more" id="hMktMore" type="button">전체 ›</button><button class="capbtn" id="capHome" type="button" aria-label="이 화면 캡처">📷 캡처</button></div>
         <div class="qgrid" id="hQuick"></div>
       </div>
@@ -214,15 +245,15 @@ window.addEventListener('appinstalled', function () {
         <div class="hm-h"><b>📊 실시간 투자자 매매동향</b><span class="hm-unit">(억원)</span><span class="hm-date" id="hTrendDate"></span><span class="trbadge" id="hTrendBadge" hidden></span></div>
         <div class="trcard" id="hTrend"><div class="hempty">매매동향을 불러오는 중…</div></div>
       </div>
-      <div class="hm-sec">
+      <div class="hm-sec" id="hWatchSec">
         <div class="hm-h"><b>⭐ 내 관심종목</b><button class="hm-more" id="hWatchMore" type="button">더보기 ›</button></div>
         <div class="hlist" id="hWatch"></div>
       </div>
-      <div class="hm-sec">
+      <div class="hm-sec" id="hCalSec">
         <div class="hm-h"><b>📅 오늘 주요 일정</b><button class="hm-more" id="hCalMore" type="button">캘린더 ›</button></div>
         <div class="hlist" id="hCal"></div>
       </div>
-      <div class="hm-sec">
+      <div class="hm-sec" id="hNewsSec">
         <div class="hm-h"><b>⚡ 실시간 속보</b><button class="hm-more" id="hNewsMore" type="button">더보기 ›</button></div>
         <div class="hlist" id="hNews"></div>
       </div>
@@ -583,15 +614,15 @@ window.addEventListener('appinstalled', function () {
   <div class="art-acts"><button class="ghost" id="dramOpen" type="button">DRAMeXchange ↗</button></div>
 </div>
 
-<script src="i18n-data.js?v=4.8.33"></script>
-<script src="i18n.js?v=4.8.33"></script>
+<script src="i18n-data.js?v=4.9.0"></script>
+<script src="i18n.js?v=4.9.0"></script>
 <!-- v4.8.0 · 알림·AI 비서·한강/김프·랭킹·투표·도구 위젯 모듈 (app.js 가 mountIntoSlots 로 붙인다) -->
-<script src="v480_widgets.js?v=4.8.33"></script>
+<script src="v480_widgets.js?v=4.9.0"></script>
 <!-- v4.8.5 · 📰 마켓라이브 시황 리포트 — 국장 4타임 + 미장 4타임(8타임) · 뉴욕 시계 서머타임 자동 · 상단 지표 실시간 연동 -->
-<script src="v483_report.js?v=4.8.33"></script>
+<script src="v483_report.js?v=4.9.0"></script>
 <!-- v4.8.6 · 🔥 섹터별 핫뉴스 랭킹 — 규칙 기반 화제도·이슈 클러스터링 (AI 뉴런 0) · app.js 보다 먼저 로드 -->
-<script src="v486_news_rank.js?v=4.8.33"></script>
-<script src="app.js?v=4.8.33"></script>
+<script src="v486_news_rank.js?v=4.9.0"></script>
+<script src="app.js?v=4.9.0"></script>
 <!-- v4.8.28 슬롯 · 위젯은 #v480HomeTopSlot · #v480HomeBottomSlot · #v480PlazaSlot · #alertBtn 에만 붙고
      이 파일의 코어 스크립트를 건드리지 않는다. -->
 </body>

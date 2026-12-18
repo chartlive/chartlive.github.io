@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.8.33';
+const VERSION = 'v4.9.0';   /* v4.9.0 · 💻 PC 와이드 대시보드(>=1024px) + 매매동향 Y축 눈금·툴팁 헤더 정렬 */
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');
@@ -2774,6 +2774,7 @@ function openSheet(id) {
     $('#sheet').classList.add('open');
   });
   document.body.style.overflow = 'hidden';
+  syncPcDetail();   /* v4.9.0 · PC 넓은 화면에서 시장 목록에서 열면 오른쪽 도킹(마스터-디테일) */
   loadChart(it, CH.range);
 }
 /* 마지막으로 고른 차트 주기 (기본: 일봉) */
@@ -2814,9 +2815,20 @@ function closeSheet() {
   $('#sheet').classList.remove('open');
   $('#backdrop').classList.remove('on');
   document.body.style.overflow = '';
+  document.body.classList.remove('pc-detail');   /* v4.9.0 · PC 도킹 상세 해제 */
   setTimeout(() => {
     if (!sheetOpen) { $('#sheet').hidden = true; $('#backdrop').hidden = true; }
   }, 320);
+}
+/* ── v4.9.0 · PC 마스터-디테일 도킹 ──────────────────────────────
+   넓은 PC 화면(>=1280px)에서 시장 목록·관심목록에서 종목을 열면 모달 대신
+   오른쪽에 상세 패널(차트·수급)을 도킹하고, 왼쪽에는 종목 목록을 그대로 남긴다.
+   (홈 등 다른 화면에서 열면 styles.css 의 1080px 중앙 대형 패널로 뜬다) */
+const PC_SPLIT_MQ = '(min-width:1280px)';
+function syncPcDetail() {
+  const split = !!(sheetOpen && window.matchMedia && window.matchMedia(PC_SPLIT_MQ).matches
+    && (state.nav === 'market' || state.nav === 'watch'));
+  document.body.classList.toggle('pc-detail', split);
 }
 
 /* ── v4.8.28 · 네이버 종토방 바로가기 ─────────────────────
@@ -2887,7 +2899,9 @@ function buildSheet(it) {
         </button>
       </div>
     </div>
-
+    <!-- v4.9.0 · 모바일에서는 display:contents(기존과 100% 동일) · PC에서는 좌(차트)/우(지표·AI·수급) 2단 -->
+    <div class="d-cols">
+    <div class="d-col d-col-l">
     <div class="d-price" id="dPrice"></div>
     <div class="dayrange" id="dRange"></div>
 
@@ -2945,6 +2959,8 @@ function buildSheet(it) {
       </div>
       <div class="chart-foot"><span id="chartSrc">불러오는 중…</span><span id="chartRange"></span></div>
     </div>
+    </div><!-- /d-col-l -->
+    <div class="d-col d-col-r">
 
     <div class="aicard" id="aiCard">
       <button class="aibtn" id="aiRun" type="button">
@@ -2960,6 +2976,8 @@ function buildSheet(it) {
     <div class="stats" id="dStats"></div>
     <div id="dExtra"></div>
     <p class="d-note" id="dNote"></p>
+    </div><!-- /d-col-r -->
+    </div><!-- /d-cols -->
   `;
 
   $('#sheetClose').onclick = closeSheet;
@@ -4093,7 +4111,9 @@ function chartSubCount() {
 }
 function syncChartHeight() {
   const wrap = $('#chartWrap'); if (!wrap) return;
-  wrap.style.height = (204 + chartSubCount() * 58) + 'px';
+  /* v4.9.0 · PC(>=1024px)에서는 차트를 더 크게 — 340px + 보조지표 패널 72px */
+  const wide = window.matchMedia && window.matchMedia('(min-width:1024px)').matches;
+  wrap.style.height = ((wide ? 340 : 204) + chartSubCount() * (wide ? 74 : 58)) + 'px';
 }
 
 /* ── 차트 전체화면 모드 (v4.2.1) ──
@@ -7868,7 +7888,8 @@ function trTipBind(cv, tipEl, slots, fmtVal, unit, labs) {
     clearTimeout(hideTimer);
     const T = homeT;
     const LB = cur.labs || { p: T('개인'), f: T('외국인'), o: T('기관') };
-    el.innerHTML = `<b>${hit.label}${cur.unit ? `<em>${cur.unit}</em>` : ''}</b>`
+    /* v4.9.0 · 툴팁 헤더 — 날짜(왼쪽) · `단위: 억원`(오른쪽 끝) 좌우 정렬 */
+    el.innerHTML = `<b class="trtip-h"><span class="trtip-d">${hit.label}</span>${cur.unit ? `<em class="trtip-u">${T('단위')}: ${cur.unit}</em>` : ''}</b>`
       + `<span class="tr"><i class="p"></i>${LB.p}<b class="p">${fmt(hit.p)}</b></span>`
       + `<span class="tr"><i class="f"></i>${LB.f}<b class="f">${fmt(hit.f)}</b></span>`
       + `<span class="tr"><i class="o"></i>${LB.o}<b class="o">${fmt(hit.o)}</b></span>`;
@@ -7901,15 +7922,72 @@ function trFocusLine(ctx, x, top, bottom, P) {
   ctx.restore();
 }
 
+/* ═════════ v4.9.0 · Y축 금액 눈금 + 가로 점선 가이드 ─────────────
+   증권사 HTS/MTS처럼 0을 가운데 두고 위·아래 대칭 눈금(±step, ±top)을 그린다.
+   데이터 최대값을 1·1.5·2·2.5·3·4·5·6·8·10 × 10^n 중 딱 떨어지는 눈금으로 올려
+   눈금은 항상 5줄(+top · +step · 0 · -step · -top)이 된다. */
+function trNiceAxis(maxVal) {
+  const m = Math.max(1e-9, Math.abs(maxVal) || 0);
+  const raw = m / 2;                                   // 위·아래 각각 2칸
+  const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const cand = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10];
+  let step = 10 * mag;
+  for (const c of cand) { if (c * mag >= raw - 1e-9) { step = c * mag; break; } }
+  const top = Math.max(step, Math.ceil(m / step - 1e-9) * step);
+  return { step, top };
+}
+function trAxisLabel(v, step, fmtFn) {
+  if (fmtFn) return v === 0 ? '0' : fmtFn(v);
+  const a = Math.abs(v);
+  const s = step < 0.05 ? a.toFixed(2) : step < 0.5 ? a.toFixed(1) : fmt(Math.round(a), 0);
+  return (v > 0 ? '+' : v < 0 ? '-' : '') + s;
+}
+/* 왼쪽 여백 폭 — 가장 긴 눈금 글자(+top)에 맞춰 계산 */
+function trYPadL(ctx, axis, fmtFn) {
+  trFont(ctx, 8.5, 700);
+  const w = Math.max(ctx.measureText(trAxisLabel(axis.top, axis.step, fmtFn)).width,
+                     ctx.measureText(trAxisLabel(axis.step, axis.step, fmtFn)).width);
+  return Math.max(30, Math.ceil(w) + 7);
+}
+/* 눈금 글자 + 점선 가이드라인 — 0선은 호출부에서 실선으로 그리므로 건너뛴다 */
+function trYAxis(ctx, axis, geo, P, fmtFn) {
+  const ticks = [axis.top, axis.step, 0, -axis.step, -axis.top];
+  trFont(ctx, 8.5, 700);
+  ticks.forEach((v) => {
+    const y = Math.round(geo.yOf(v)) + 0.5;
+    if (v !== 0) {
+      ctx.save();
+      ctx.strokeStyle = P.line; ctx.globalAlpha = 0.9; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(geo.padL, y); ctx.lineTo(geo.padL + geo.plotW, y); ctx.stroke();
+      ctx.restore();
+    }
+    ctx.fillStyle = P.tx3; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    const ly = Math.max(geo.top + 5, Math.min(geo.top + geo.plotH - 4, y));
+    ctx.fillText(trAxisLabel(v, axis.step, fmtFn), geo.padL - 4, ly);
+  });
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+}
+
 /* ── 오늘 장중 — X축 09:00~15:30 고정, 지금까지 채운다 ── */
 function trDrawIntraday(cv, pts, phase, sel, opt) {
   const g = trCv(cv, 116); if (!g) return;
   const { ctx, cssW, cssH } = g, P = trPalette();
-  const padL = 4, padR = 4, top = 12, bottom = 18;
-  const plotW = cssW - padL - padR, plotH = cssH - top - bottom;
   /* v4.8.16 · opt 로 시간축을 바꿀 수 있다 — 코스피·코스닥 09:00~15:30 / 선물 08:45~15:45 */
   const minOfDay = (opt && opt.min) || 9 * 60, maxOfDay = (opt && opt.max) || 15 * 60 + 30;
   const ticks = (opt && opt.ticks) || [[540, '09:00', 'left'], [660, '11:00', 'center'], [780, '13:00', 'center'], [930, '15:30', 'right']];
+  const hmOf = (x) => String(x.hm || String(x.t || '').replace(':', '')).padStart(4, '0');
+  const list = (pts || []).map((x) => {
+    const hm = hmOf(x);
+    return { m: (+hm.slice(0, 2)) * 60 + (+hm.slice(2, 4)), p: x.p, f: x.f, o: x.o };
+  }).filter((x) => x.m >= minOfDay && x.m <= maxOfDay);
+  const all = list.flatMap((x) => [x.p, x.f, x.o]).filter(isNum);
+  /* v4.9.0 · Y축 — 0 가운데 대칭 눈금(±step, ±top) + 가로 점선 가이드 */
+  const axis = trNiceAxis(all.length ? Math.max(...all.map(Math.abs)) : 2000);
+  const top = 12, bottom = 18;
+  const padL = trYPadL(ctx, axis, null), padR = 4;
+  const plotW = cssW - padL - padR, plotH = cssH - top - bottom;
+  const zero = top + plotH / 2;
+  const yOf = (v) => zero - (v / axis.top) * (plotH / 2 - 3);
   const xOf = (m) => padL + ((Math.max(minOfDay, Math.min(maxOfDay, m)) - minOfDay) / (maxOfDay - minOfDay)) * plotW;
   /* 세로 눈금 09:00 · 11:00 · 13:00 · 15:30 (선물은 08:45 · 11:00 · 13:00 · 15:45) */
   trFont(ctx, 8.5, 700); ctx.fillStyle = P.tx3; ctx.textBaseline = 'alphabetic';
@@ -7919,16 +7997,9 @@ function trDrawIntraday(cv, pts, phase, sel, opt) {
     ctx.moveTo(Math.round(x) + 0.5, top - 4); ctx.lineTo(Math.round(x) + 0.5, top + plotH); ctx.stroke(); ctx.globalAlpha = 1;
     ctx.textAlign = al; ctx.fillText(lb, x, cssH - 4);
   });
-  const hmOf = (x) => String(x.hm || String(x.t || '').replace(':', '')).padStart(4, '0');
-  const list = (pts || []).map((x) => {
-    const hm = hmOf(x);
-    return { m: (+hm.slice(0, 2)) * 60 + (+hm.slice(2, 4)), p: x.p, f: x.f, o: x.o };
-  }).filter((x) => x.m >= minOfDay && x.m <= maxOfDay);
-  const all = list.flatMap((x) => [x.p, x.f, x.o]).filter(isNum);
-  const max = Math.max(1, ...all.map(Math.abs));
-  const zero = top + plotH / 2;
+  /* 0선(실선) + Y축 눈금·점선 */
   ctx.strokeStyle = P.line; ctx.beginPath(); ctx.moveTo(padL, Math.round(zero) + 0.5); ctx.lineTo(padL + plotW, Math.round(zero) + 0.5); ctx.stroke();
-  const yOf = (v) => zero - (v / max) * (plotH / 2 - 3);
+  trYAxis(ctx, axis, { padL, plotW, top, plotH, yOf }, P, null);
   if (!list.length) {
     trFont(ctx, 10, 700); ctx.fillStyle = P.tx3; ctx.textAlign = 'center';
     ctx.fillText(homeT('장중 시간대별 데이터가 아직 없어요'), padL + plotW / 2, zero - 6);
@@ -7992,15 +8063,19 @@ function trFitFont(ctx, labels, maxW) {
 }
 /* ── 기간별 막대 — 날짜 칸마다 교차 배경띠 + 선명한 경계선 + 3색 막대 ──
    v4.8.1 · 칸 경계를 확실히, 막대 그룹은 칸의 65~70% 이하(좌우 여백), X축은 12칸 이하면 전부 라벨. */
-function trDrawBars(cv, groups, cssH = 128, sel) {
+function trDrawBars(cv, groups, cssH = 128, sel, axisFmt) {
   const g = trCv(cv, cssH); if (!g) return;
   const { ctx, cssW, cssH: H } = g, P = trPalette();
-  const padL = 4, padR = 4, top = 8, bottom = 18;
+  const top = 8, bottom = 18;
+  const list = groups || [];
+  if (!list.length) { trFont(ctx, 10, 700); ctx.fillStyle = P.tx3; ctx.textAlign = 'center'; ctx.fillText(homeT('표시할 데이터가 없어요'), cssW / 2, top + (H - top - bottom) / 2); cv.__trSlots = []; return; }
+  const maxV = Math.max(1e-9, ...list.flatMap((r) => [r.p, r.f, r.o]).filter(isNum).map(Math.abs));
+  /* v4.9.0 · Y축 — 0 가운데 대칭 눈금 + 가로 점선 가이드 */
+  const axis = trNiceAxis(maxV);
+  const padL = trYPadL(ctx, axis, axisFmt || null), padR = 4;
   const plotW = cssW - padL - padR, plotH = H - top - bottom;
   const zero = top + plotH / 2;
-  const list = groups || [];
-  if (!list.length) { trFont(ctx, 10, 700); ctx.fillStyle = P.tx3; ctx.textAlign = 'center'; ctx.fillText(homeT('표시할 데이터가 없어요'), cssW / 2, zero); cv.__trSlots = []; return; }
-  const max = Math.max(1, ...list.flatMap((r) => [r.p, r.f, r.o]).filter(isNum).map(Math.abs));
+  const yOf = (v) => zero - (v / axis.top) * (plotH / 2 - 2);
   const slot = plotW / list.length;
   /* ① 날짜 칸 — 짝수 칸 또렷한 배경띠 + 칸마다 선명한 세로 경계선 */
   list.forEach((_, i) => {
@@ -8017,10 +8092,11 @@ function trDrawBars(cv, groups, cssH = 128, sel) {
   ctx.moveTo(padL + 0.5, top - 2); ctx.lineTo(padL + 0.5, top + plotH + 2);
   ctx.moveTo(Math.round(padL + plotW) - 0.5, top - 2); ctx.lineTo(Math.round(padL + plotW) - 0.5, top + plotH + 2);
   ctx.stroke(); ctx.globalAlpha = 1;
-  /* ② 0선 */
+  /* ② 0선 + Y축 눈금·점선 가이드 */
   ctx.strokeStyle = P.tx3; ctx.globalAlpha = 0.6; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(padL, Math.round(zero) + 0.5); ctx.lineTo(padL + plotW, Math.round(zero) + 0.5); ctx.stroke(); ctx.globalAlpha = 1;
-  /* ③ 막대 — 그룹 전체 폭이 칸의 68% 이하(이웃 칸 막대와 붙지 않게 좌우 여백) */
-  const groupW = Math.min(slot * 0.68, 54);
+  trYAxis(ctx, axis, { padL, plotW, top, plotH, yOf }, P, axisFmt || null);
+  /* ③ 막대 — 그룹 전체 폭이 칸의 68% 이하(이웃 칸 막대와 붙지 않게 좌우 여백) · 넓은 차트(오늘 1칸 등)는 막대를 조금 더 두껍게 */
+  const groupW = Math.min(slot * 0.68, slot > 160 ? 110 : 54);
   const gap = Math.max(1, groupW * 0.08);
   const bw = Math.max(2.2, (groupW - gap * 2) / 3);
   const hi = sel && isNum(sel.i) ? sel.i : -1;
@@ -8030,7 +8106,7 @@ function trDrawBars(cv, groups, cssH = 128, sel) {
     [['p', P.C.p], ['f', P.C.f], ['o', P.C.o]].forEach(([k, col], si) => {
       const v = r[k];
       if (!isNum(v) || v === 0) return;
-      const h = Math.max(1.4, (Math.abs(v) / max) * (plotH / 2 - 2));
+      const h = Math.max(1.4, (Math.abs(v) / axis.top) * (plotH / 2 - 2));
       const x = gx + si * (bw + gap);
       ctx.fillStyle = col; ctx.globalAlpha = hi < 0 || hi === i ? 1 : 0.42;
       roundRect(ctx, x, v > 0 ? zero - h : zero, bw, h, Math.min(1.8, bw / 2));
@@ -8070,13 +8146,15 @@ function trDrawCum(cv, groups, cssH = 124, sel, fmt) {
     cum.push({ label: r.label, p: sp, f: sf, o: so });
   }
   const all = cum.flatMap((r) => [r.p, r.f, r.o]);
-  const max = Math.max(1, ...all.map((v) => Math.abs(v)));
-  const padL = 3, top = 12, bottom = 17;
+  /* v4.9.0 · Y축 — 0 가운데 대칭 눈금 + 가로 점선 가이드 (fmt 가 있으면 같은 축약 표기) */
+  const axis = trNiceAxis(Math.max(1e-9, ...all.map((v) => Math.abs(v))));
+  const top = 12, bottom = 17;
+  const padL = trYPadL(ctx, axis, fmt || null);
   const padR = trCumPadR(ctx, f, cum);
   const plotW = cssW - padL - padR, plotH = H - top - bottom;
   const zero = top + plotH / 2;
   const xOf = (i) => padL + (cum.length === 1 ? plotW / 2 : (plotW / (cum.length - 1)) * i);
-  const yOf = (v) => zero - (v / (max * 1.12)) * (plotH / 2);
+  const yOf = (v) => zero - (v / axis.top) * (plotH / 2 - 2);
   /* ① 날짜 칸 — 짝수 칸 교차 배경띠 + 지점마다 옅은 세로 구분선 (v4.8.1) */
   const step = cum.length > 1 ? plotW / (cum.length - 1) : plotW;
   cum.forEach((_, i) => {
@@ -8091,6 +8169,7 @@ function trDrawCum(cv, groups, cssH = 124, sel, fmt) {
     }
   });
   ctx.strokeStyle = P.line; ctx.beginPath(); ctx.moveTo(padL, Math.round(zero) + 0.5); ctx.lineTo(padL + plotW, Math.round(zero) + 0.5); ctx.stroke();
+  trYAxis(ctx, axis, { padL, plotW, top, plotH, yOf }, P, fmt || null);
   /* 끝점 라벨 — 겹치지 않게 위아래로 밀어 놓는다 */
   const labs = [];
   [['p', P.C.p], ['f', P.C.f], ['o', P.C.o]].forEach(([k, col]) => {
@@ -9113,9 +9192,9 @@ function paintStockTrend(rows, tries, keepSel) {
       const groups = stkGroups(rows);
       const keep = keepSel ? cv.__trSel : null;
       cv.__trRedraw = () => paintStockTrend(rows, 0, true);
-      if (STK_VIEW.view === 'today') trDrawBars(cv, groups, 108, keep);
+      if (STK_VIEW.view === 'today') trDrawBars(cv, groups, 108, keep, (v) => trQty(v));
       else if (STK_VIEW.mode === 'cum') trDrawCum(cv, groups, 124, keep, (v) => trQty(v));
-      else trDrawBars(cv, groups, 116, keep);
+      else trDrawBars(cv, groups, 116, keep, (v) => trQty(v));
       const tip = $('#dTrendTip');
       if (tip) trTipBind(cv, tip, cv.__trSlots, (v) => trQty(v), AI_TXT('주'));
     } catch (_) {}
@@ -9875,7 +9954,10 @@ function setNav(nav) {
   $('#view-tools').hidden = nav !== 'tools';
   const hdr = $('#hdr');
   if (hdr) hdr.classList.toggle('no-tabs', !isMarket);
-  $$('#tabbar button').forEach(b => b.classList.toggle('on', b.dataset.nav === nav));
+  /* v4.9.0 · PC 상단 가로 내비게이션(#pcNav)도 하단 탭바와 같은 활성 표시를 쓴다 */
+  $$('#tabbar button, #pcNav button').forEach(b => b.classList.toggle('on', b.dataset.nav === nav));
+  if (sheetOpen && !isMarket) closeSheet();   /* v4.9.0 · PC 도킹 상세를 연 채 다른 화면으로 가면 상세를 닫는다 */
+  syncPcDetail();
   if (nav === 'home') {
     renderHome();
     /* v4.8.0 · 첫 화면(전광판·지수 카드)을 먼저 그리고, 무거운 후속 데이터(매동·캘린더·뉴스)는
@@ -9975,6 +10057,89 @@ function bindScrollTop() {
     mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] });
   }
   updateScrollTop();
+}
+
+/* ── v4.9.0 · 📱 모바일 당겨서 새로고침(Pull-to-Refresh) ─────────────────────
+   v4.8.33 부터 html·body 바깥 스크롤을 잠그고 #main 만 내부 스크롤을 쏜다(삼성 인터넷 ⌅ 방지).
+   그 대신 없어진 브라우저 기본 당겨서 새로고침을 여기서 직접 만든다.
+   · #main 이 맨 위(scrollTop <= 0) · 모달·시트·차트·가로 스와이프 조작 중 아님 ·
+     세로로 내려 당길 때(dy > |dx| * 1.5) 에만 동작한다.
+   · 당긴 거리만큼 인디케이터(#ptr)가 내려오고, 62px 이상 당긴 채 놓으면 location.reload(). */
+const PTR = { ok: false, axis: null, x0: 0, y0: 0, dist: 0, busy: false };
+const PTR_MAX = 96, PTR_TRIG = 62;
+function ptrBlocked(t) {
+  if (!t || !t.closest) return false;
+  if (document.querySelector('.w480-modal-wrap')) return true;
+  return !!t.closest('.chart, canvas, .chartcard, .land-ov, .tabs, .cb-chips, .coinbar, .trsel, .news-chips, .calv-chips, input, textarea, select');
+}
+function ptrReset(animate) {
+  const el = $('#ptr');
+  PTR.ok = false; PTR.axis = null; PTR.dist = 0;
+  if (!el) return;
+  el.classList.remove('on', 'ready');
+  el.style.transition = animate ? 'transform .18s ease, opacity .14s' : '';
+  el.style.transform = 'translate(-50%, -100%)';
+  if (animate) setTimeout(() => { if (el && PTR.dist === 0 && !PTR.busy) el.style.transition = ''; }, 230);
+}
+function bindPullToRefresh() {
+  const sc = appScroller();
+  const el = $('#ptr');
+  if (!sc || !el) return;
+  const setDist = (d) => {
+    PTR.dist = d;
+    const ic = el.querySelector('.ptr-ic'), tx = el.querySelector('.ptr-tx');
+    const ready = d >= PTR_TRIG;
+    el.classList.add('on');
+    el.classList.toggle('ready', ready);
+    if (ic) ic.textContent = ready ? '🔄' : '↓';
+    if (tx) tx.textContent = ready ? homeT('놓으면 새로고침') : homeT('당겨서 새로고침');
+    el.style.transition = 'opacity .14s';
+    el.style.transform = `translate(-50%, ${Math.round(-34 + d)}px)`;
+  };
+  sc.addEventListener('touchstart', (e) => {
+    PTR.ok = false; PTR.axis = null; PTR.dist = 0;
+    if (e.touches.length !== 1 || PTR.busy) return;
+    if (appScrollTop() > 0) return;
+    if (overlayOpen() || sheetOpen || land.on) return;
+    if (ptrBlocked(e.target)) return;
+    const t = e.touches[0];
+    PTR.x0 = t.clientX; PTR.y0 = t.clientY; PTR.ok = true;
+  }, { passive: true });
+  sc.addEventListener('touchmove', (e) => {
+    if (!PTR.ok) return;
+    if (e.touches.length !== 1) { ptrReset(false); return; }
+    const t = e.touches[0];
+    const dx = t.clientX - PTR.x0, dy = t.clientY - PTR.y0;
+    if (PTR.axis === null) {
+      if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+      if (dy <= 0 || Math.abs(dx) * 1.5 >= dy) { ptrReset(false); return; }   /* 위로/좌우로 → 가로 스와이프 등에 양보 */
+      if (appScrollTop() > 0) { ptrReset(false); return; }
+      PTR.axis = 'y';
+    }
+    if (PTR.axis !== 'y') return;
+    if (e.cancelable) e.preventDefault();
+    setDist(Math.min(PTR_MAX, Math.max(0, (dy - 6) * 0.52)));
+  }, { passive: false });
+  const finish = (cancelled) => {
+    if (!PTR.ok) return;
+    const trig = !cancelled && PTR.axis === 'y' && PTR.dist >= PTR_TRIG;
+    PTR.ok = false; PTR.axis = null;
+    if (trig) {
+      PTR.busy = true;
+      const tx = el.querySelector('.ptr-tx'), ic = el.querySelector('.ptr-ic');
+      if (ic) ic.textContent = '🔄';
+      if (tx) tx.textContent = homeT('새로고침 중…');
+      el.classList.add('on', 'ready');
+      el.style.transition = 'transform .18s ease, opacity .14s';
+      el.style.transform = 'translate(-50%, 10px)';
+      setTimeout(() => { try { location.reload(); } catch (_) {} }, 140);
+      setTimeout(() => { PTR.busy = false; ptrReset(true); }, 5000);   /* reload 가 막힌 환경 대비 */
+      return;
+    }
+    ptrReset(true);
+  };
+  sc.addEventListener('touchend', () => finish(false), { passive: true });
+  sc.addEventListener('touchcancel', () => finish(true), { passive: true });
 }
 
 /* ── 초기화 ───────────────────────────────────────────── */
@@ -10121,7 +10286,7 @@ function bindMarketSwipe() {
   }, true);
 }
 function bind() {
-  $$('#tabbar button').forEach(b => b.onclick = () => setNav(b.dataset.nav));
+  $$('#tabbar button, #pcNav button').forEach(b => b.onclick = () => setNav(b.dataset.nav));
   /* v4.7.0 · 🏠 홈 화면 — 전광판·퀵보드·관심종목 행은 누르면 상세, 섹션 '더보기'는 해당 탭으로 */
   const hMore = (sel, fn) => { const el = $(sel); if (el) el.onclick = fn; };
   const btnCap = (sel, kind) => { const el = $(sel); if (el) el.onclick = (e) => { e.stopPropagation(); doCapture(kind); }; };
@@ -10260,7 +10425,7 @@ function bind() {
     kickCoinRealtime(1500);
   });
   window.addEventListener('offline', () => { state.online = false; closeUpbitWS(true); updateStatus(); });
-  window.addEventListener('resize', () => { headerHeight(); if (sheetOpen) drawChart(); });
+  window.addEventListener('resize', () => { headerHeight(); if (sheetOpen) { syncPcDetail(); syncChartHeight(); drawChart(); } });
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     window.__bip = e;
@@ -13842,6 +14007,50 @@ function v480Ctx() {
     current: () => (sheetOpen && sheetId ? sheetId : ''),
   };
 }
+/* ── v4.9.0 · 💬 AI 비서 입력칸 안내 문구 · 10초 쿨타임 안내 ────────────
+   위젯 본체(v480_widgets.js)는 병렬 작업 파일이라 건드리지 않고, 마운트 직후 DOM 으로 덮어쓴다.
+   · placeholder: 특정 종목·지표 예시만 나열하던 문구를 '증시 질문·저녁 추천… 뭐든' 느낌으로 교체
+   · 10초 쿨타임: 워커 AI_COOLDOWN(10초)와 같은 간격 — 연타하면 조용히 실패하는 대신
+     몇 초 뒤에 다시 물을 수 있는지 토스트로 알려준다. */
+const AI_PH_COPY = {
+  ko: '증시 질문, 저녁 추천 뭐든 물어보세요',
+  en: 'Stock questions, dinner ideas — ask me anything',
+  zh: '股市提问、晚餐推荐，什么都可以问',
+  ja: '相場の質問も夕食のおすすめも、何でも聞いてください',
+};
+function applyAiCopy() {
+  const inp = document.querySelector('#v480HomeTopSlot .w480-ai .w480-form input');
+  if (!inp) return;
+  const lang = (window.ML && typeof ML.lang === 'function' && ML.lang()) || 'ko';
+  const copy = AI_PH_COPY[lang] || AI_PH_COPY.ko;
+  if (inp.getAttribute('placeholder') !== copy) inp.setAttribute('placeholder', copy);
+}
+const AI_COOL_MS = 10000;
+let aiAskAt = 0;
+function bindAiCooldown() {
+  const wrap = document.querySelector('#v480HomeTopSlot .w480-ai');
+  if (!wrap || wrap.dataset.coolBound) return;
+  const form = wrap.querySelector('.w480-form');
+  const input = form && form.querySelector('input');
+  if (!form || !input) return;
+  wrap.dataset.coolBound = '1';
+  const check = (e, force) => {
+    if (!force && !String(input.value || '').trim()) return;
+    const left = Math.ceil((AI_COOL_MS - (Date.now() - aiAskAt)) / 1000);
+    if (left > 0) {
+      if (e && e.preventDefault) e.preventDefault();
+      if (e && e.stopPropagation) e.stopPropagation();
+      if (e && e.stopImmediatePropagation) e.stopImmediatePropagation();
+      toast(homeT('잠시만요! ') + left + homeT('초 뒤에 다시 물어보세요.'));
+      return;
+    }
+    aiAskAt = Date.now();
+  };
+  form.addEventListener('submit', (e) => check(e, false), true);
+  form.addEventListener('click', (e) => { if (e.target && e.target.closest && e.target.closest('button')) check(e, false); }, true);
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') check(e, false); }, true);
+  wrap.addEventListener('click', (e) => { if (e.target && e.target.closest && e.target.closest('.w480-chip')) check(e, true); }, true);
+}
 function mountV480() {
   const M = window.ML_V480;
   if (!M || typeof M.mountIntoSlots !== 'function') return;
@@ -13855,6 +14064,7 @@ function mountV480() {
   } catch (e) {
     console.warn('v480 mount fail', e);   // 위젯이 죽어도 앱 본체는 계속 돈다
   }
+  try { applyAiCopy(); bindAiCooldown(); } catch (_) {}
 }
 
 /* v4.8.16 · 조용한 방문자 집계 — 화면에는 아무것도 표시하지 않고 1회만 알린다 */
@@ -13887,6 +14097,7 @@ function init() {
   buildTabs();
   bind();
   bindScrollTop();   /* v4.8.1 · 맨 위로 버튼 */
+  bindPullToRefresh();   /* v4.9.0 · 📱 당겨서 새로고침(#main 내부 스크롤 유지) */
   bindSettings();
   startClock();
   headerHeight();

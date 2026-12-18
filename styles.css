@@ -1782,3 +1782,333 @@ main{
 /* ═════════ v4.8.29 · ⚙️ 설정 — 글씨 크기 (4단 세그) ═════════ */
 .seg.seg-fs{ gap:1px; }
 .seg.seg-fs button{ padding:6px 7px; font-size:11px; letter-spacing:-.3px; }
+
+/* ═════════ v4.9.0 · 📊 매매동향 툴팁 헤더 — 날짜(왼) · `단위: 억원`(오른쪽 끝) ═════════ */
+.trtip b.trtip-h{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
+.trtip b.trtip-h .trtip-d{ font-weight:850; }
+.trtip b.trtip-h .trtip-u{
+  flex:0 0 auto; margin-left:auto; font-style:normal; font-size:9px; font-weight:700;
+  color:var(--tx-3); letter-spacing:0; white-space:nowrap;
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   v4.9.0 · 💻 PC 와이드 대시보드 (min-width:1024px)
+   ─ 여기부터 아래는 전부 PC(>=1024px) 전용. 모바일(<=1023px)은 위 스타일을 100% 그대로 쓴다.
+   ─ 1) 상단 가로 내비게이션(.pcnav) · 하단 탭바(.tabbar) 숨김
+   ─ 2) 최대 1440px 중앙 정렬 와이드 컨테이너 (좁은 480~560px 기둥 탈치)
+   ─ 3) 홈: 시황 리포트 | AI 비서 2단 → 글로벌 마켓 | 시장 심리 → 매매동향 | 관심종목
+        → 오늘 일정 | 실시간 속보 → 하단 위젯 3열
+   ─ 4) 시장: 2열 고밀도 그리드 + 종목 클릭 시 우측 도킹 마스터-디테일(body.pc-detail)
+        (홈 등 다른 화면에서 연 상세는 1080px 중앙 대형 패널 · 좌 차트 / 우 지표·AI·수급 2단)
+   ─ 5) 캘린더: 좌 월간 달력(고정) + 우 일정 목록 / 뉴스: 좌 핫뉴스 TOP + 우 2열 카드
+   ─ 6) 개미놀이터 · 설정: 2단 그리드
+   ════════════════════════════════════════════════════════════════════════ */
+.pcnav{ display:none; }
+/* 상세 시트 2단 래퍼 — 모바일에서는 display:contents 라 기존 DOM 구조와 100% 똑같이 보인다 */
+.d-cols, .d-col{ display:contents; }
+
+/* ═════════ v4.9.0 · 📱 당겨서 새로고침(Pull-to-Refresh) 인디케이터 ═════════
+   #main 내부 스크롤에서도 손끝을 따라 헤더 바로 아래로 내려온다.
+   헤더(z40)보다 낮은 z35 → 위로 밀어 넣으면 헤더 뒤로 숨는다 (app.js bindPullToRefresh) */
+.ptr{
+  position:fixed; left:50%; top:var(--hdr-h, 112px); z-index:35;
+  display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 13px;
+  border-radius:999px; background:color-mix(in srgb, var(--bg-elev) 92%, transparent);
+  border:1px solid var(--line-2); box-shadow:0 6px 18px rgba(0,0,0,.3);
+  color:var(--tx-2); font-size:11.5px; font-weight:800; letter-spacing:-.2px; white-space:nowrap;
+  pointer-events:none; opacity:0; transform:translate(-50%, -100%);
+  transition:opacity .14s, color .15s, border-color .15s;
+  backdrop-filter:saturate(160%) blur(12px); -webkit-backdrop-filter:saturate(160%) blur(12px);
+  will-change:transform;
+}
+:root[data-theme="light"] .ptr{ box-shadow:0 6px 18px rgba(15,23,42,.14); }
+.ptr.on{ opacity:1; }
+.ptr.ready{
+  color:var(--accent); border-color:color-mix(in srgb, var(--accent) 55%, transparent);
+  background:color-mix(in srgb, var(--bg-elev) 88%, var(--accent) 12%);
+}
+.ptr-ic{ display:inline-block; font-size:13px; line-height:1; }
+.ptr-tx{ line-height:1; }
+
+@media (min-width:1024px){
+  html{ background:var(--bg); }
+  body{ max-width:1440px; }
+
+  /* ── 상단 헤더 · 가로 내비게이션 ── */
+  .hdr-in{ padding:0 24px; }
+  .hdr-row{ height:58px; gap:16px; }
+  .brand{ flex:0 0 auto; gap:8px; }
+  .brand-mark{ width:32px; height:32px; }
+  .brand-name{ font-size:19px; letter-spacing:-.6px; overflow:visible; }
+  .brand .live{ font-size:10px; padding:3px 7px 3px 6px; }
+  .pcnav{ display:flex; align-items:center; gap:4px; flex:1 1 auto; justify-content:center; min-width:0; }
+  .pcnav button{
+    display:inline-flex; align-items:center; gap:6px; height:38px; padding:0 15px;
+    border-radius:11px; font-size:13.5px; font-weight:750; letter-spacing:-.3px;
+    color:var(--tx-2); white-space:nowrap; transition:background .15s, color .15s;
+  }
+  .pcnav button svg{ width:17px; height:17px; flex:0 0 auto; }
+  .pcnav button:hover{ background:var(--card); color:var(--tx); }
+  .pcnav button.on{
+    background:var(--accent-soft); color:color-mix(in srgb, var(--accent) 72%, #fff);
+    box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+  :root[data-theme="light"] .pcnav button.on{ color:#2b56d6; }
+  .hdr-tools{ gap:4px; }
+  .clock b{ font-size:13.5px; }
+  .icon-btn{ width:38px; height:38px; border-radius:11px; }
+  .icon-btn:hover{ background:var(--card); color:var(--tx); }
+
+  /* 시장 카테고리 탭(지수·환율·코인…) — 상단 내비 아래 한 줄 가운데 정렬 */
+  .tabs{ margin:0; padding:4px 0 9px; gap:8px; justify-content:center; }
+  .tab{ height:34px; padding:0 14px; font-size:13px; }
+  .tab:hover{ border-color:var(--line-2); color:var(--tx); }
+  .statusbar{ height:24px; padding-bottom:0; font-size:11px; }
+
+  /* 모바일 하단 탭바는 PC에서 숨긴다 */
+  .tabbar{ display:none; }
+  .ptr{ display:none; }   /* PC(마우스)에서는 당겨서 새로고침 없음 */
+  #main{ padding-bottom:20px; }
+  .scrolltop{ right:26px; bottom:22px; width:44px; height:44px; }
+  .toast{ bottom:28px; }
+  .w480-albanner{ max-width:640px; left:50%; transform:translateX(-50%); }
+
+  /* 모달류도 PC에서는 조금 더 여유있게 */
+  .artmodal{ width:min(92vw, 640px); }
+  .calmodal{ width:min(92vw, 620px); }
+  .capmodal{ width:min(94vw, 520px); }
+  #dramModal{ width:min(92vw, 560px); }
+  .modal{ width:min(94vw, 560px); }
+  .w483-modal{ width:min(92vw, 700px); }
+
+  /* ══════ 1) 홈 — 와이드 대시보드 ══════ */
+  #view-home{ padding:0 0 24px; }
+  #v480HomeTopSlot{
+    display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.12fr); gap:14px;
+    align-items:stretch; padding:16px 24px 0;
+  }
+  #v480HomeTopSlot > :only-child{ grid-column:1 / -1; }
+  #v480HomeTopSlot > .w483-banner{
+    margin:0; display:flex; flex-direction:column; padding:18px 20px 15px; border-radius:var(--radius);
+  }
+  #v480HomeTopSlot > .w483-banner .w483-bn-t{ font-size:16px; }
+  #v480HomeTopSlot > .w483-banner .w483-bn-date{ font-size:11px; }
+  #v480HomeTopSlot > .w483-banner .w483-bn-sum{
+    font-size:14px; line-height:1.55; -webkit-line-clamp:4; margin:auto 0; padding:10px 0 12px;
+  }
+  #v480HomeTopSlot > .w483-banner .w483-bn-foot{ font-size:11px; }
+  #v480HomeTopSlot > .w483-banner .w483-bn-go{ font-size:12px; }
+  #v480HomeTopSlot > .w480-ai{ border-radius:var(--radius); }
+  #v480HomeTopSlot .w480-ai .w480-chips{ flex-wrap:wrap; overflow:visible; }
+  #v480HomeTopSlot .w480-ai .w480-chip{ height:30px; font-size:12px; }
+  #v480HomeTopSlot .w480-ai .w480-form input{ height:40px; }
+  #v480HomeTopSlot .w480-ai .w480-form button{ height:40px; }
+
+  #homeTicker{ margin-top:14px; }
+  .tk-i{ height:40px; font-size:12.5px; }
+
+  .home{
+    display:grid; grid-template-columns:repeat(12, minmax(0,1fr)); gap:16px 18px;
+    padding:18px 24px 4px; align-items:stretch;
+  }
+  .home > .hm-sec{ display:flex; flex-direction:column; margin:0; min-width:0; }
+  .home > .hm-sec > .hlist, .home > .hm-sec > .qgrid,
+  .home > .hm-sec > .trcard, .home > .hm-sec > .sg{ flex:1 1 auto; }
+  .home > #hMktSec{ grid-column:1 / span 8; grid-row:1; }
+  .home > #hSentSec{ grid-column:9 / span 4; grid-row:1; }
+  .home > #hTrendSec{ grid-column:1 / span 8; grid-row:2; }
+  .home > #hWatchSec{ grid-column:9 / span 4; grid-row:2; }
+  .home > #hCalSec{ grid-column:1 / span 6; grid-row:3; }
+  .home > #hNewsSec{ grid-column:7 / span 6; grid-row:3; }
+  .home > .hfine{ grid-column:1 / -1; grid-row:4; margin:0; }
+  .home > #v480HomeBottomSlot{
+    grid-column:1 / -1; grid-row:5; display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,1.05fr); gap:16px 18px; align-items:start;
+  }
+  #v480HomeBottomSlot > .nrk-card{ margin:0; }
+  #v480HomeBottomSlot .w480-funs{
+    display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px; align-items:start;
+  }
+
+  #hMktSec .qgrid{ grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; align-content:stretch; }
+  #hMktSec .qc{ padding:13px 14px 12px; border-radius:14px; }
+  #hMktSec .qc:hover{ background:var(--card-2); border-color:var(--line-2); }
+  #hMktSec .qc .q-nm{ font-size:12.5px; }
+  #hMktSec .qc .q-p{ font-size:clamp(15px, 1.35vw, 19px); }
+  #hMktSec .qc .q-c{ font-size:12px; }
+  #hMktSec .qc .q-sp{ width:56px; height:24px; }
+  #hMktSec .hm-h b, #hSentSec .hm-h b, #hTrendSec .hm-h b,
+  #hWatchSec .hm-h b, #hCalSec .hm-h b, #hNewsSec .hm-h b{ font-size:14.5px; }
+  #hSentSec .sg.hm-sg{ gap:10px; }
+  #hSentSec .sg-item{ padding:12px 14px 10px; }
+  #hTrendSec .trcard{ gap:10px; }
+  #hTrendSec .trm{ padding:12px 14px; }
+  #hTrendSec .trgraph canvas{ height:140px; }
+  #hTrendSec .trbig b{ font-size:17px; }
+  .home .hrow{ padding:13px 14px; }
+  .home .hrow:hover{ background:var(--card-2); }
+  .home .hrow .h-nm{ font-size:13.5px; }
+  .home .hlist{ border-radius:14px; }
+
+  /* ══════ 2) 시장 — 2열 고밀도 그리드 + 우측 도킹 마스터-디테일 ══════ */
+  #view-market{ padding:0 24px 16px; }
+  #view-market .notice{ margin:12px 0 0; }
+  #view-market .installbar{ margin:12px 0 0; }
+  #view-market .listbar{ padding:10px 0 8px; }
+  #list{
+    display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px 18px;
+    align-items:stretch; align-content:start;
+  }
+  #list > :not(.row){ grid-column:1 / -1; }
+  #list > .sec{ margin-top:4px; border-radius:10px; }
+  #list > .row{
+    grid-template-columns:minmax(0,1fr) 92px 150px;
+    border:1px solid var(--line); border-radius:12px;
+    background:color-mix(in srgb, var(--card) 66%, transparent);
+    padding:11px 14px; min-height:68px;
+  }
+  #list > .row:hover{ background:var(--card-2); border-color:var(--line-2); }
+  #list > .row .r-spark{ width:92px; height:34px; }
+  #list > .row .r-name{ font-size:15px; }
+  #list > .row .px{ font-size:16.5px; }
+  #list > .row.reordering{ grid-template-columns:52px minmax(0,1fr) 150px; }
+  #list > .row.reordering .r-spark{ display:none; }
+  /* ETF · 주식 전용 뷰 */
+  #list > .etfview{ grid-column:1 / -1; }
+  #etfRows, #stkRows{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px 18px; align-items:stretch; }
+  .etfview .coinbar{ padding-left:0; padding-right:0; }
+  .etfview .etfsearch{ padding-left:0; padding-right:0; }
+  .etfview .sec{ margin-top:4px; }
+  #etfRows .row.etfrow, #stkRows .row.etfrow{
+    border:1px solid var(--line); border-radius:12px;
+    background:color-mix(in srgb, var(--card) 66%, transparent); padding:12px 14px;
+  }
+  #etfRows .row.etfrow:hover, #stkRows .row.etfrow:hover{ background:var(--card-2); border-color:var(--line-2); }
+
+  /* ── 상세 시트 — PC 기본은 1080px 중앙 대형 패널 (좌 차트 / 우 지표·AI·수급 2단) ── */
+  :root{ --detail-w:clamp(720px, 61vw, 960px); }
+  .sheet{
+    left:50%; top:50%; bottom:auto;
+    width:min(1080px, calc(100vw - 64px)); max-width:none; height:min(92dvh, 1000px); max-height:92dvh;
+    border-radius:22px; border:1px solid var(--line-2);
+    transform:translate(-50%, -46%) scale(.985); opacity:0; pointer-events:none;
+    transition:transform .24s cubic-bezier(.2,.9,.25,1), opacity .2s ease;
+  }
+  .sheet.open{ transform:translate(-50%, -50%) scale(1); opacity:1; pointer-events:auto; }
+  .sheet .grab{ display:none; }
+  .sheet-scroll{ padding:8px 22px 26px; }
+  .d-cols{ display:grid; grid-template-columns:minmax(0,1.42fr) minmax(0,1fr); gap:0 22px; align-items:start; }
+  .d-col{ min-width:0; }
+  .d-head{ position:sticky; top:0; z-index:4; padding:10px 0 10px; background:var(--bg-elev); margin-bottom:2px; }
+  .d-name{ font-size:20px; }
+  .d-sub{ font-size:12.5px; }
+  .d-px{ font-size:34px; }
+  .d-chip{ font-size:14px; }
+  .chartcard{ padding:12px 14px 8px; }
+  .chart-ind{ flex-wrap:wrap; overflow:visible; }
+  .stats{ margin-top:12px; }
+  .d-note{ font-size:11px; }
+  .d-col-r .aicard{ margin-top:0; }
+  .d-col-r .trsec{ margin-top:12px; }
+
+  /* PC 마스터-디테일 — 넓은 화면(>=1280px)에서 시장 목록에서 종목을 열면 오른쪽에 도킹 */
+  @media (min-width:1280px){
+    body.pc-detail #backdrop{ display:none !important; }
+    body.pc-detail #main{ margin-right:var(--detail-w); }
+    body.pc-detail #list{ grid-template-columns:minmax(0,1fr); }
+    body.pc-detail .sheet{
+      left:auto; right:max(0px, calc((100vw - 1440px) / 2)); top:var(--hdr-h); bottom:0;
+      width:var(--detail-w); max-width:none; height:auto; max-height:none;
+      border-radius:0; border:0; border-left:1px solid var(--line-2);
+      box-shadow:-18px 0 44px rgba(0,0,0,.36);
+      transform:translateX(102%); opacity:1; pointer-events:auto;
+      transition:transform .26s cubic-bezier(.2,.9,.25,1);
+    }
+    body.pc-detail .sheet.open{ transform:translateX(0); }
+    body.pc-detail .sheet-scroll{ padding:8px 20px 26px; }
+    :root[data-theme="light"] body.pc-detail .sheet{ box-shadow:-18px 0 44px rgba(15,23,42,.14); }
+  }
+
+  /* ══════ 3) 캘린더 — 좌 월간 달력(고정) + 우 일정 목록 2단 ══════ */
+  #view-calendar{ padding-bottom:10px; }
+  .calv-head{ padding:16px 24px 4px; }
+  .calv-t{ font-size:17px; }
+  .calv-chips{ padding:10px 24px 6px; }
+  .calv-sum{ padding:0 24px 6px; }
+  .calv-foot{ padding:12px 24px 4px; }
+  #calBody{
+    display:grid; grid-template-columns:400px minmax(0,1fr); column-gap:24px; row-gap:8px;
+    align-items:start; padding:0 24px;
+  }
+  #calBody > #calGrid{ grid-column:1; grid-row:1 / span 300; position:sticky; top:8px; margin:6px 0 0; }
+  #calBody > :not(#calGrid){ grid-column:2; }
+  #calBody .calg{ padding:14px 14px 16px; }
+  #calBody .calg-title{ font-size:17px; }
+  #calBody .calg-wd{ font-size:11.5px; padding:4px 0; }
+  #calBody .calg-cell{ min-height:64px; }
+  #calBody .calg-d{ font-size:14px; }
+  #calBody .calg-b{ font-size:9px; }
+  #calBody .calv-dayhead{ padding:4px 2px 6px; }
+  #calBody .calv-dayhead span{ font-size:14px; }
+  #calBody .cev{ padding:12px 14px; }
+  #calBody .cev:hover{ background:var(--card-2); }
+  #calBody .cev-t{ flex-basis:56px; }
+  #calBody .cev-t b{ font-size:14px; }
+  #calBody .cev-ti{ font-size:14px; }
+  #calBody .cev-n span{ padding:7px 9px; }
+  #calBody .cev-n b{ font-size:13px; }
+
+  /* ══════ 4) 뉴스 — 좌 핫뉴스 TOP(고정) + 우 2열 카드 피드 ══════ */
+  #view-news{
+    display:grid; grid-template-columns:392px minmax(0,1fr); column-gap:22px;
+    align-items:start; padding:0 24px 10px;
+  }
+  #view-news > .news-head{
+    grid-column:1 / -1; position:static; padding:16px 0 10px;
+    background:none; backdrop-filter:none; -webkit-backdrop-filter:none;
+  }
+  #view-news > #newsRank{
+    grid-column:1; grid-row:2 / span 200; position:sticky; top:8px; align-self:start;
+    max-height:calc(100dvh - 110px); overflow-y:auto; scrollbar-width:thin; padding-right:2px;
+  }
+  #view-news > .news-status,
+  #view-news > #newsChips,
+  #view-news > #newsList,
+  #view-news > #newsFoot{ grid-column:2; }
+  #view-news .news-status{ padding:6px 0 0; }
+  #view-news .news-chips{ grid-template-columns:repeat(6, minmax(0,1fr)); gap:6px; padding:8px 0; }
+  #view-news .news-chips button{ height:32px; font-size:12.5px; }
+  #view-news .news-list{
+    display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px;
+    align-content:start; padding:8px 0;
+  }
+  #view-news .nitem{
+    border:1px solid var(--line); border-radius:12px; background:var(--card); padding:12px 14px;
+  }
+  #view-news .nitem:hover{ background:var(--card-2); border-color:var(--line-2); }
+  #view-news .nitem:active{ background:var(--card-2); }
+  #view-news .nitem.brk.fresh{ border-radius:12px; }
+  #view-news .news-list > .sempty, #view-news .news-list > .sloading{ grid-column:1 / -1; }
+  #view-news .news-foot{ padding:12px 0 16px; }
+
+  /* ══════ 5) 개미놀이터 — 대나무숲·기도·뇌동브레이크·사주 2단 그리드 ══════ */
+  #view-extra .tools{ padding:16px 24px 10px; gap:12px; }
+  #view-extra .extra-hd b{ font-size:16px; }
+  #view-extra .extra-hd small{ font-size:11.5px; }
+  #v480PlazaSlot .w480-plaza{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:14px 16px; align-items:start; }
+  #view-extra .sharecard{ max-width:520px; }
+  #v480PlazaSlot .w480-bm-list{ max-height:400px; }
+
+  /* ══════ 6) 설정 — 2단 카드 그리드 ══════ */
+  #view-tools .tools{
+    display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px 16px;
+    align-items:start; padding:16px 24px 14px;
+  }
+  #view-tools .extra-hd{ grid-column:1 / -1; }
+  #view-tools .extra-hd b{ font-size:16px; }
+
+  /* 검색 화면 — 넉넉한 가운데 폭 */
+  #view-search .searchwrap{ padding:16px 24px 10px; }
+  #view-search .searchbox{ max-width:760px; margin:0 auto; height:46px; }
+  #view-search .searchbody{ max-width:900px; margin:0 auto; padding-left:24px; padding-right:24px; }
+}

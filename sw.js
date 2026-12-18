@@ -85,8 +85,14 @@
  *          .sec/.searchwrap/.news-head sticky top:0 · window.scrollY/scrollTo/scrollBy → #main 컨테이너 기준
  *          (appScrollTop/appScrollTo/appScrollBy · 탭 전환 시 scrollTop=0 · #scrollTopBtn 표시·클릭도 컨테이너 기준)
  *          — 전 ?v= 쿼리 4.8.33 · 캐시 ml-v4.8.33.
+ * v4.9.0: 💻 PC(>=1024px) 와이드 대시보드 — 상단 가로 내비게이션(#pcNav·하단 탭바 숨김) · 최대 1440px 중앙 정렬 ·
+ *          홈 2~3단 대시보드(시황 리포트|AI 비서 → 글로벌 마켓|시장 심리 → 매매동향|관심종목 → 일정|속보 → 하단 위젯 3열) ·
+ *          시장 2열 고밀도 그리드 + 종목 클릭 시 우측 도킹 마스터-디테일(>=1280px · 좌 목록/우 차트·수급) · 상세 시트 2단 ·
+ *          캘린더 좌 월간달력+우 일정 · 뉴스 좌 핫뉴스 TOP+우 2열 카드 · 개미놀이터·설정 2단 ·
+ *          📊 매매동향 툴팁 헤더 `단위: 억원` 우측 정렬 · Y축 금액 눈금 + 가로 점선 가이드라인(봉·꺾은선·누적 공용)
+ *          — 전 ?v= 쿼리 4.9.0 · 캐시 ml-v4.9.0.
  */
-const VERSION = 'ml-v4.8.33';
+const VERSION = 'ml-v4.9.0';
 const SHELL = [
   './',
   './index.html',
