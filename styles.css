@@ -788,7 +788,8 @@ main{ padding-bottom:calc(var(--nav-h) + 26px + env(safe-area-inset-bottom)); }
   margin-top:10px; padding:6px; border-radius:14px; border:1px solid var(--line);
   background:var(--card-2); display:grid; place-items:center;
 }
-.cap-prev img{ display:block; width:100%; max-height:46vh; object-fit:contain; border-radius:10px; }
+/* v4.8.7 · 세로형 캡처(420×~660)가 미리보기에서 시원하게 보이도록 60vh까지 허용 */
+.cap-prev img{ display:block; width:auto; max-width:100%; max-height:60vh; object-fit:contain; border-radius:10px; }
 .cap-meta{ margin:7px 2px 0; font-size:10.5px; font-weight:600; color:var(--tx-3); font-variant-numeric:tabular-nums; }
 .cap-hint{ margin:3px 2px 0; font-size:11px; line-height:1.55; color:var(--tx-3); }
 .cap-acts{ margin-top:11px; }
@@ -1460,6 +1461,15 @@ main{ padding-bottom:calc(var(--nav-h) + 26px + env(safe-area-inset-bottom)); }
 #artModal, #dramModal{ z-index:74; }
 #capBack{ z-index:88; }
 #capModal{ z-index:90; }
+/* v4.8.7 · 세로 캡처 미리보기 — 모달이 화면보다 길어지면 모달 안에서 스크롤되고,
+   하단 공유·복사·저장 버튼은 어떤 높이의 폰에서도 화면 밖으로 밀리지 않는다 */
+#capModal{
+  max-height:calc(100dvh - 16px); overflow-y:auto; overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch; padding:14px 16px;
+}
+#capModal .cap-top{ position:sticky; top:-14px; z-index:1; background:var(--bg-elev); padding:4px 0 2px; margin:-4px 0 0; }
+#capModal .cap-prev{ margin-top:8px; padding:5px; }
+#capModal .cap-acts{ position:sticky; bottom:-14px; background:var(--bg-elev); padding:8px 0 4px; margin-top:6px; }
 
 /* ═════════════════════════════════════════════════════════════
    v4.8.0 · 매매동향 직관성(고정 범례·큰 숫자·보기 안내) · 지표 모달 · 첫 화면 스켈레톤
