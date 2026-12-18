@@ -3108,9 +3108,11 @@ function kisBarTime(b) {
 }
 async function kisCandles(it, range, sig) {
   const iv = KIS_IV[range] || 'D';
-  /* v4.8.23 · 코스피200 선물 분봉은 세션 토글(주간/야간/전체)을 워커에 넘긴다 */
+  /* v4.8.23 · 코스피200 선물 분봉은 세션 토글(주간/야간/전체)을 워커에 넘긴다.
+     응답이 늦게 와도 라벨이 바뀌지 않도록 세션을 요청 시점에 고정한다 */
   const sessOn = it.id === 'kospi200f' && isIntra(range);
-  const url = CF_PROXY + '/kis/chart?id=' + encodeURIComponent(it.key) + '&interval=' + iv + (sessOn ? '&sess=' + futSessActive() : '');
+  const sessAt = sessOn ? futSessActive() : '';
+  const url = CF_PROXY + '/kis/chart?id=' + encodeURIComponent(it.key) + '&interval=' + iv + (sessOn ? '&sess=' + sessAt : '');
   const j = await getJSON(url, 16000, sig);
   const arr = (j && j.bars) || [];
   if (arr.length < 2) throw new Error('KIS 차트 없음');
@@ -3121,7 +3123,7 @@ async function kisCandles(it, range, sig) {
   })));
   if (candles.length < 2) throw new Error('KIS 차트 없음');
   const unitMs = t.kind === 'day' ? 86400000 : t.kind === 'week' ? 7 * 86400000 : t.kind === 'min' ? t.unit : 0;
-  const sessName = sessOn ? ({ day: '주간', night: '야간', all: '전체' })[futSessActive()] : '';
+  const sessName = sessAt ? ({ day: '주간', night: '야간', all: '전체' })[sessAt] : '';
   return { candles, prev: state.quotes[it.id]?.prev ?? null, src: `한투 KIS · ${tfLabel(range)}` + (sessName ? ` · ${window.ML ? ML.t(sessName) : sessName}` : ''), unitMs, bucketMode: 'kst' };
 }
 
