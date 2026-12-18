@@ -6382,7 +6382,7 @@
     g.fillStyle = lg; g.fillRect(0, h * 0.05, w, Math.max(2, u * 0.03));
     /* 모니터 6대 — 3열 × 2행 */
     const cols = 3, rows = 2;
-    const gx = w * 0.035, gy = h * 0.055, gw = w * 0.93, gh = h * 0.50;
+    const gx = w * 0.035, gy = h * 0.05, gw = w * 0.93, gh = h * 0.46;
     const gapX = w * 0.012, gapY = h * 0.018;
     const mw = (gw - gapX * (cols - 1)) / cols;
     const mh = (gh - gapY * (rows - 1)) / rows;
@@ -6524,7 +6524,7 @@
 
     /* 손절/풀매수 자막 */
     if (st.actT > 0 && st.bub && t < st.bubUntil) {
-      spBubble(g, w * 0.5, h * 0.525, st.bub, { size: Math.max(9, u * 0.17), maxW: w * 0.42, w });
+      spBubble(g, w * 0.5, h * 0.545, st.bub, { size: Math.max(9, u * 0.15), maxW: w * 0.34, w });
     }
     spVignette(g, w, h, 0.5);
     /* 상단 칩 */
@@ -6757,7 +6757,7 @@
       g.beginPath(); g.arc(lx, dy + h * 0.018, Math.max(0.8, u * 0.014), 0, Math.PI * 2); g.fill();
     }
     /* 전광판 — 실시간 한강 수온 */
-    const bw = w * 0.56, bh = h * 0.145, bx = w * 0.5 - bw / 2, by = dy - h * 0.205;
+    const bw = w * 0.50, bh = h * 0.135, bx = w * 0.5 - bw / 2, by = dy - h * 0.195;
     g.fillStyle = '#0a0d14'; spRound(g, bx, by, bw, bh, u * 0.025); g.fill();
     g.strokeStyle = 'rgba(255,214,120,.55)'; g.lineWidth = Math.max(1, u * 0.02); g.stroke();
     const pulse = st.tempPulseT > 0 ? Math.min(1, st.tempPulseT) : 0;
@@ -6800,12 +6800,13 @@
       g.fillRect(xx - ww2 / 2, yy, ww2, Math.max(0.8, u * 0.012));
     }
     /* 다리 조명 반사 */
-    for (let i = 0; i < 16; i++) {
-      const lx = w * (0.03 + i * 0.06);
-      const len = h * (0.10 + (i % 3) * 0.02);
+    for (let i = 0; i < 9; i++) {
+      const lx = w * (0.05 + i * 0.105) + Math.sin(t * 0.6 + i) * u * 0.05;
+      const len = h * (0.12 + (i % 3) * 0.03);
       const rg2 = g.createLinearGradient(lx, wy, lx, wy + len);
-      rg2.addColorStop(0, 'rgba(255,214,140,.16)'); rg2.addColorStop(1, 'rgba(255,214,140,0)');
-      g.fillStyle = rg2; g.fillRect(lx - u * 0.02, wy, u * 0.04, len);
+      rg2.addColorStop(0, 'rgba(255,214,140,.13)'); rg2.addColorStop(0.5, 'rgba(255,214,140,.05)'); rg2.addColorStop(1, 'rgba(255,214,140,0)');
+      g.fillStyle = rg2;
+      g.beginPath(); g.ellipse(lx, wy + len * 0.4, u * 0.09, len * 0.55, 0, 0, Math.PI * 2); g.fill();
     }
     g.restore();
     /* 강변 길 */
