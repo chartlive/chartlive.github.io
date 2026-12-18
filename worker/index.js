@@ -2507,12 +2507,14 @@ async function rptCollect(env, type, ymd) {
   const p = kstParts();
   const usMkt = rptIsUs(type);
   const syms = ['.DJI', '.SPX', '.IXIC', '.SOX', '.NDX', '.VIX', 'NVDA', 'MU', 'AAPL', 'MSFT', 'TSLA', 'AMZN', 'META', 'GOOGL', 'AMD', 'TSM', 'AVGO', 'KRW=', 'US10Y', '@CL.1', '.DXY', '.N225'];
-  const [cn, nvIdx, nvStk, flK, flQ, fut, up, yh, dram, cal, heads, usFutRaw, nightFut] = await Promise.all([
+  const [cn, nvIdx, nvStk, flK, flQ, flFraw, fut, up, yh, dram, cal, heads, usFutRaw, nightFut] = await Promise.all([
     rptSafe(rptCnbcQuotes(syms), 15000),
     rptSafe(rptNaverQuotes('index', ['KOSPI', 'KOSDAQ']), 10000),
     rptSafe(rptNaverQuotes('stock', ['005930', '000660']), 10000),
     rptSafe(cachedJSON('trend_m_KOSPI_5', 60000, () => marketTrend(env, 'KOSPI', 5)), 18000),
     rptSafe(cachedJSON('trend_m_KOSDAQ_5', 60000, () => marketTrend(env, 'KOSDAQ', 5)), 18000),
+    /* v4.8.18 · 코스피200 선물(FUT) 투자자별 매매동향 — 국내 수급 표에 코스피·코스닥과 함께 선물 행 */
+    rptSafe(naverMarketTrend('FUT'), 12000),
     rptSafe(priceOf(env, 'kospi200'), 15000),
     rptSafe(coinTickers('upbit'), 12000),
     rptSafe(rptYahooBtc(), 10000),
@@ -2565,7 +2567,20 @@ async function rptCollect(env, type, ymd) {
     if (!r) return null;
     return { date: r.d || fl.bizdate || '', personal: num(r.p), foreign: num(r.f), institution: num(r.o), unit: '억원' };
   };
-  const flow = { kospi: flowOf(flK), kosdaq: flowOf(flQ) };
+  /* 선물 수급 — 네이버 FUT 최신값, 비면 KV fut_hist_v1 의 최신 일별로 폴백 */
+  let flF = (flFraw && /^\d{8}$/.test(String(flFraw.d || ''))) ? flFraw : null;
+  if (!flF) {
+    try {
+      const raw = env.KIS_KV ? await env.KIS_KV.get(FUT_HIST_KEY, 'json') : null;
+      const it = (raw && Array.isArray(raw.items) && raw.items.length)
+        ? raw.items.slice().sort((a, b) => (a.d < b.d ? 1 : -1))[0] : null;
+      if (it && /^\d{8}$/.test(String(it.d || ''))) flF = { d: it.d, p: it.p, f: it.f, o: it.o };
+    } catch (_) {}
+  }
+  const flow = {
+    kospi: flowOf(flK), kosdaq: flowOf(flQ),
+    futures: flowOf(flF ? { ok: true, bizdate: flF.d, rows: [{ d: flF.d, p: flF.p, f: flF.f, o: flF.o }] } : null),
+  };
 
   const futDay = fut && fut.ok ? {
     label: '코스피200 선물', v: fut.price, c: fut.change, pc: fut.changePct, night: !!fut.night,
@@ -2617,7 +2632,7 @@ async function rptCollect(env, type, ymd) {
     headlines: Array.isArray(heads) ? heads : [],
     coverage: {
       cnbc: !!cn, naverIdx: !!(nvIdx && nvIdx.length), naverStk: !!(nvStk && nvStk.length),
-      flowK: !!(flK && flK.ok), flowQ: !!(flQ && flQ.ok), fut: !!futRec, futNight: !!(futRec && futRec.night), usFut: usFut.length > 0,
+      flowK: !!(flK && flK.ok), flowQ: !!(flQ && flQ.ok), flowF: !!flow.futures, fut: !!futRec, futNight: !!(futRec && futRec.night), usFut: usFut.length > 0,
       ext: us.some((x) => !!x.ext), coin: !!btc,
       dram: dramOut.length > 0, cal: !!(cal && cal.ok), news: !!(heads && heads.length),
     },
@@ -2726,7 +2741,7 @@ function rptSummaryGuide(type) {
     '  [1] 간밤 미 증시 4대 지수(다우·S&P500·나스닥·필라델피아 반도체) 등락률과 지수,',
     '  [2] 미국 주가지수 선물(나스닥100 선물·S&P500 선물) 현재 시각 실시간 등락률,',
     '  [3] 코스피·코스닥과 코스피200 선물(장전이면 야간선물 마감, 장중이면 현재가, 장마감이면 마감가),',
-    '  [4] 수급(외국인·기관·개인, 억원),',
+    '  [4] 수급(코스피·코스닥·선물의 외국인·기관·개인, 억원),',
     '  [5] 반도체 대표주 — 엔비디아·마이크론·TSMC·브로드컴의 정규장 등락과 시간외(애프터/프리마켓) 등락, 삼성전자·SK하이닉스,',
     '  [6] 원/달러·미 10년물·달러인덱스,',
     '  [7] WTI·비트코인/김치프리미엄,',
@@ -2764,7 +2779,7 @@ function rptSecGuide(type) {
       '  (1) 간밤 미 증시 4대 지수 등락과 그 배경(헤드라인에 원인이 있으면 인용),',
       '  (2) "현재 시각 나스닥100 선물 -0.83% / S&P500 선물 -0.42%"처럼 미국 주가지수 선물의 실시간 흐름을 반드시 넣는다,',
       '  (3) 코스피200 선물 — 장전이면 야간선물 마감가와 전일 정규장 종가 비교, 장중이면 현재가, 장마감이면 마감가,',
-      '  (4) 코스피·코스닥과 외국인·기관·개인 수급 숫자(예: 외국인 4,259억원 순매도). 지금 흐름을 헤드라인과 연결해 다음 타임(오후장·마감·다음 날) 전망을 한 문장으로 쓴다.',
+      '  (4) 코스피·코스닥·선물(코스피200 선물)의 외국인·기관·개인 수급 숫자(예: 외국인 4,259억원 순매도). 지금 흐름을 헤드라인과 연결해 다음 타임(오후장·마감·다음 날) 전망을 한 문장으로 쓴다.',
       '· sections[1] ' + secs[1][0] + ':',
       '  (1) 필라델피아 반도체지수 등락,',
       '  (2) 엔비디아·마이크론·TSMC·브로드컴의 정규장 등락과 시간외 등락 — 시간외가 있으면 "정규장 상승 마감 후 애프터마켓 하락"처럼 방향과 수치를 둘 다 쓴다,',
@@ -2813,7 +2828,7 @@ function rptSystemPrompt(type) {
     '· 수치 목록은 첫 줄에 짧은 제목을 쓰고, 다음 줄부터 항목마다 "• " 로 한 줄씩 나눈다. 줄바꿈은 JSON 문자열 안의 \\n 이스케이프로 표기한다.',
     '  예) "주요 반도체주 정규장 마감\\n• 엔비디아 137.77 (+11.75%)\\n• 마이크론 859.81 (+7.24%)"',
     '· 시간외 흐름은 종목당 한 줄로 "• 마이크론: 정규장 859.81 (+7.24%) → 프리마켓 799.30 (-7.04%)" 형식으로 쓴다.',
-    '· 수급은 "• 코스피: 외국인 2,582억원 순매도 · 기관 2,238억원 순매수 · 개인 37억원 순매수" 형식으로 한 줄에 정리한다.',
+    '· 수급은 "• 코스피: 외국인 2,582억원 순매도 · 기관 2,238억원 순매수 · 개인 37억원 순매수" 형식으로 한 줄에 정리한다. 코스피·코스닥에 이어 선물 수급도 "• 선물: 외국인 ... · 기관 ... · 개인 ..." 한 줄로 넣는다.',
     '· 일정은 "• 12:00 Japan 일본 금리결정 (예상 1.50%, 이전 1.25%)" 형식으로 나라 이름은 DATA 표기 그대로 두고 한 줄에 쓴다.',
     '· 헤드라인은 "• [언론사] 제목 — 요약" 형식으로 항목마다 한 줄씩 쓴다.',
     '종류: ' + rptKindBrief(type),
@@ -2890,7 +2905,8 @@ function rptEnsureSections(rep, f) {
   const btcS = f.btc ? `비트코인 ${rptNum(f.btc.krw, 0)}원 (${rptPct(f.btc.pc, 2)})${f.btc.kimchi != null ? `, 김치프리미엄 ${rptPct(f.btc.kimchi, 2)}` : ''}.` : '';
   const evS = (f.events || []).length ? `오늘 일정: ${f.events.slice(0, 4).map((e) => `${e.time} ${e.country} ${e.event}${e.forecast ? ' (예상 ' + e.forecast + ')' : ''}${e.actual ? ' (실제 ' + e.actual + ')' : ''}`).join(' · ')}.` : '';
   const s0 = rep.sections[0], s1 = rep.sections[1], s2 = rep.sections[2], s3 = rep.sections[3];
-  if (s0 && !/외국인|기관|개인/.test(textOf(s0))) { const add = [flowS(f.flow.kospi, '코스피'), flowS(f.flow.kosdaq, '코스닥')].filter(Boolean); if (add.length) s0.paras.push(add.join(' ')); }
+  if (s0 && !/외국인|기관|개인/.test(textOf(s0))) { const add = [flowS(f.flow.kospi, '코스피'), flowS(f.flow.kosdaq, '코스닥'), flowS(f.flow.futures, '선물')].filter(Boolean); if (add.length) s0.paras.push(add.join(' ')); }
+  if (s0 && f.flow.futures && !/선물[^\n]{0,30}(외국인|기관|개인)/.test(textOf(s0)) && !/(외국인|기관|개인)[^\n]{0,30}선물/.test(textOf(s0))) { const ff = flowS(f.flow.futures, '선물'); if (ff) s0.paras.push(ff); }
   if (s0 && !/선물/.test(textOf(s0)) && futS) s0.paras.push(futS);
   if (s0 && f.fut && f.fut.night && !/야간/.test(textOf(s0)) && futS) s0.paras.push(futS);
   if (s0 && usFutS && !/나스닥100|S&P500 선물|미국 선물|미 선물/.test(textOf(s0))) s0.paras.push(usFutS);
@@ -2930,6 +2946,7 @@ async function rptAiGenerate(env, facts, metrics) {
     수급_억원: {
       코스피: facts.flow.kospi ? { 기준일: facts.flow.kospi.date, 외국인: rptSignedEok(facts.flow.kospi.foreign), 기관: rptSignedEok(facts.flow.kospi.institution), 개인: rptSignedEok(facts.flow.kospi.personal) } : null,
       코스닥: facts.flow.kosdaq ? { 기준일: facts.flow.kosdaq.date, 외국인: rptSignedEok(facts.flow.kosdaq.foreign), 기관: rptSignedEok(facts.flow.kosdaq.institution), 개인: rptSignedEok(facts.flow.kosdaq.personal) } : null,
+      선물: facts.flow.futures ? { 기준일: facts.flow.futures.date, 외국인: rptSignedEok(facts.flow.futures.foreign), 기관: rptSignedEok(facts.flow.futures.institution), 개인: rptSignedEok(facts.flow.futures.personal) } : null,
     },
     환율_원달러: facts.fx ? { 값: rptNum(facts.fx.v, 2) + '원', 등락: rptNum(facts.fx.c, 2), 등락률: rptPct(facts.fx.pc, 2) } : null,
     미10년물: facts.us10y ? { 값: rptNum(facts.us10y.v, 3) + '%', 등락: (facts.us10y.c > 0 ? '+' : '') + rptNum(facts.us10y.c, 3) } : null,
@@ -3015,6 +3032,7 @@ function rptDeterministic(f, metrics) {
   const extAll = ['MU', 'NVDA', 'TSLA', 'TSM', 'AAPL', 'AMD'].map(extLine).filter(Boolean);
   const flK = flowLine(f.flow.kospi, '코스피');
   const flQ = flowLine(f.flow.kosdaq, '코스닥');
+  const flF = flowLine(f.flow.futures, '선물');
   const usFutHead = [futSym('NQ=F'), futSym('ES=F')].filter(Boolean);
   const usHead = ['.DJI', '.SPX', '.IXIC', '.SOX'].map((s) => { const x = u[s]; return x ? `${x.label} ${rptPct(x.pc, 2)}` : null; }).filter(Boolean);
   const evFmt = (e) => `${e.time} ${e.country ? e.country + ' ' : ''}${e.event}${e.forecast ? ' (예상 ' + e.forecast + (e.previous ? ', 이전 ' + e.previous : '') + ')' : ''}${e.actual ? ' 실제 ' + e.actual : ''}`;
@@ -3070,17 +3088,17 @@ function rptDeterministic(f, metrics) {
       if (futLine) p += `\n${f.fut.label}은 ${rptNum(f.fut.v, 2)} (${rptPct(f.fut.pc, 2)})입니다.`;
       s1.push(p);
     } else if (futLine) s1.push(`${f.fut.label}은 ${rptNum(f.fut.v, 2)} (${rptPct(f.fut.pc, 2)})입니다.`);
-    if (flK) s1.push(bullet('투자자별 수급', [flK, flQ].filter(Boolean)));
+    if (flK || flQ || flF) s1.push(bullet('투자자별 수급', [flK, flQ, flF].filter(Boolean)));
     if (usIdxItems.length) s1.push(bullet('간밤 미 증시', usIdxItems) + '\n간밤 미 증시는 위 수치로 마감했습니다.');
     if (usFutHead.length) s1.push(bullet('미국 주가지수 선물', usFutHead) + '\n현재 미국 주가지수 선물은 위 수치로 거래 중입니다.');
   } else if (f.type === 'pre') {
     if (usIdxItems.length) s1.push(bullet('간밤 뉴욕 증시', usIdxItems) + '\n간밤 뉴욕 증시는 위 흐름으로 마감했습니다. 필라델피아 반도체지수가 이끄는 위험선호 흐름이 국내 반도체 대형주에 우호적인 출발 배경이 됩니다.');
     if (usFutHead.length) s1.push(bullet('미국 주가지수 선물', usFutHead) + '\n간밤 현물 지수 강세와 선물 방향이 엇갈리는지 여부가 오늘 아침 국내 장의 출발 강도를 가늠할 첫 단서입니다.');
     if (futLine) s1.push(`${f.fut.label}은 ${rptNum(f.fut.v, 2)} (${rptPct(f.fut.pc, 2)})에 거래를 마쳤습니다.${f.futDay ? ` 전일 정규장 선물 종가는 ${rptNum(f.futDay.v, 2)} (${rptPct(f.futDay.pc, 2)})입니다.` : ''}${f.kospi ? ` 코스피는 ${rptNum(f.kospi.v, 2)} (${rptPct(f.kospi.pc, 2)})입니다.` : ''}`);
-    if (flK) s1.push(bullet('전일 투자자별 수급', [flK, flQ].filter(Boolean)));
+    if (flK || flQ || flF) s1.push(bullet('전일 투자자별 수급', [flK, flQ, flF].filter(Boolean)));
   } else {
     if (kLabel || qLabel) s1.push(bullet('오늘 국내 증시 마감', [kLabel, qLabel].filter(Boolean)));
-    if (flK) s1.push(bullet('투자자별 수급', [flK, flQ].filter(Boolean)));
+    if (flK || flQ || flF) s1.push(bullet('투자자별 수급', [flK, flQ, flF].filter(Boolean)));
     const p3 = [];
     if (futLine) p3.push(`${f.fut.label}은 ${rptNum(f.fut.v, 2)} (${rptPct(f.fut.pc, 2)})에 마감했습니다.`);
     if (usIdxShort.length) p3.push(bullet('전일 미 증시', usIdxShort));

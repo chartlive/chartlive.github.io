@@ -407,12 +407,13 @@
     if (before && before.length < 4) before = '';
     return { block: { type: 'ext', rows: rows, extLabel: label, caption: '' }, before: before, after: after };
   }
-  /* 수급: “코스피: 외국인 2,582억원 순매도 · 기관 2,238억원 순매수 · 개인 37억원 순매수” */
+  /* 수급: “코스피: 외국인 2,582억원 순매도 · 기관 2,238억원 순매수 · 개인 37억원 순매수” · v4.8.18 선물 행 “선물 외국인 … · 기관 … · 개인 …” */
   function parseFlowLine(line) {
-    var re = /(?:^|[\s•])(코스피|코스닥)?\s*[:：]?\s*(?:수급은\s*)?(?:코스피|코스닥)?\s*외국인(?:은)?\s+([\d,]+)\s*억원\s*(순매수|순매도)\s*[·,]\s*기관(?:은)?\s+([\d,]+)\s*억원\s*(순매수|순매도)\s*[·,]\s*개인(?:은)?\s+([\d,]+)\s*억원\s*(순매수|순매도)/;
+    var re = /(?:^|[\s•])\s*(코스피200\s*선물|코스피|코스닥|선물)?\s*(?:수급(?:은)?\s*)?[:：]?\s*(?:코스피200\s*선물|코스피|코스닥|선물)?\s*외국인(?:은)?\s+([\d,]+)\s*억원\s*(순매수|순매도)\s*[·,]\s*기관(?:은)?\s+([\d,]+)\s*억원\s*(순매수|순매도)\s*[·,]\s*개인(?:은)?\s+([\d,]+)\s*억원\s*(순매수|순매도)/;
     var m = line.match(re);
     if (!m) return null;
-    var mk = m[1] || (line.match(/코스피|코스닥/) || [''])[0];
+    var mk = m[1] || (line.match(/코스피200\s*선물|코스피|코스닥|선물/) || [''])[0];
+    if (/선물/.test(mk)) mk = '선물';
     var row = { market: mk || '수급', foreign: { v: m[2], dir: m[3] }, inst: { v: m[4], dir: m[5] }, per: { v: m[6], dir: m[7] } };
     var after = line.slice(m.index + m[0].length).replace(/^[\s,]*/, '').replace(/^(?:(?:거래\s*)?중)?(?:입니다|이다)[.!]?$/, '').trim();
     return { block: { type: 'flow', rows: [row], caption: '' }, after: after };
@@ -998,7 +999,7 @@
         flowRows.push({ market: mk, foreign: r.foreign, inst: r.inst, per: r.per });
       });
     });
-    flowRows = flowRows.slice(0, 2);
+    flowRows = flowRows.slice(0, 3);
 
     var extRows = [], extLabel = '';
     blocks.forEach(function (b) {
