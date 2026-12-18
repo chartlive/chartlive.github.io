@@ -2164,7 +2164,8 @@ function buildSheet(it) {
   if (sbox) sbox.onclick = (e) => {
     const b = e.target.closest('[data-fs]'); if (!b) return;
     const want = b.dataset.fs;
-    if (CH.futSess === want) return;
+    /* 이미 표시 중인 세션(자동 선택 포함)를 다시 누르면 그대로 둔다 */
+    if (futSessActive() === want) return;
     CH.futSess = want;
     syncFutSessUI();
     if (CH.item) loadChart(CH.item, CH.range);

@@ -3936,12 +3936,18 @@ export default {
           return bs;
         };
         const fetchPart = async (mk, pg) => {
+          const mkey = code + '|' + barSec + '|' + mk + '|' + pg;
+          /* v4.8.23 · 15초 워밍 캐시 — 세션 토글을 빠르게 오가도 같은 KIS 페이지를 다시 받지 않는다 */
+          const warm = lastMinute[mkey];
+          if (warm && Date.now() - warm.t < 15000) {
+            const bs0 = sessMode ? sessFilter(mk, warm.bars) : warm.bars;
+            return { mk, bs: bs0, err: '', agg: '' };
+          }
           let m = await minuteChart(env, code, mk, barSec, pg);
           if (!m.bars.length) {                                   // 첫 시도가 초당 제한에 걸리면 한 번 더
             await new Promise((r) => setTimeout(r, 400));
             m = await minuteChart(env, code, mk, barSec, pg);
           }
-          const mkey = code + '|' + barSec + '|' + mk;
           if (m.bars.length) lastMinute[mkey] = { bars: m.bars, t: Date.now() };
           else {
             const c = lastMinute[mkey];

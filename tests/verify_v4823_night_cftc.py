@@ -493,6 +493,13 @@ async def front_mock_checks(browser):
         await pg.wait_for_timeout(700)
         check("[mock] 로컬 앱 v4.8.23 로드", await pg.evaluate("() => VERSION") == "v4.8.23", "")
 
+        # ── 코스피 선택 시에는 선물 모드 탭이 보이지 않음(기존 유지) ──
+        await pg.evaluate("() => { MKT_TREND.sel = 'kospi'; renderMktTrend(); }")
+        await pg.wait_for_timeout(200)
+        k0 = await pg.evaluate("() => ({ futm: document.querySelectorAll('#hTrend [data-futm]').length, views: [...document.querySelectorAll('#hTrend [data-trvw]')].map(b => b.innerText.trim()), hmH: (document.querySelector('#hTrendSec .hm-h') || {}).hidden })")
+        check("[mock] 코스피·코스닥 선택 시 — 선물 모드 탭 없음 · 오늘/일별/주별/월별 유지 · 헤더 표시",
+              k0["futm"] == 0 and k0["views"] == ["오늘", "일별", "주별", "월별"] and k0["hmH"] is False, k0)
+
         # ── 홈: 선물 선택 → [주간/야간/해외] 탭 ──
         await pg.evaluate("() => { MKT_TREND.sel = 'fut'; renderMktTrend(); }")
         await pg.wait_for_timeout(250)
@@ -590,9 +597,9 @@ async def front_mock_checks(browser):
         await pg.click('#dTrend [data-fuvs="day"]')
         await pg.wait_for_timeout(500)
 
-        # 가격 차트 세션 토글 — 일봉에서는 숨김, 1분봉에서 표시
+        # 가격 차트 세션 토글 — 일봉에서는 숨김, 1분봉에서 표시 (시간대와 무관하게 주간을 강제해 결정형으로 검증)
         h0 = await pg.evaluate("() => $('#chartSess').hidden")
-        await pg.evaluate("() => setRange('1m')")
+        await pg.evaluate("() => { CH.futSess = 'day'; setRange('1m'); }")
         await pg.wait_for_timeout(1200)
         h1 = await pg.evaluate("() => $('#chartSess').hidden")
         sbtns = await pg.evaluate("() => [...document.querySelectorAll('#chartSess button')].map(b => b.innerText.replace(/\\s+/g,' ').trim() + (b.classList.contains('on') ? '*' : ''))")
@@ -728,6 +735,9 @@ async def live_one(browser, tag, viewport, mobile):
     await pg.wait_for_timeout(1500)
     ver = await pg.evaluate("() => VERSION")
     check(f"[live:{tag}] 라이브 VERSION v4.8.23", ver == "v4.8.23", ver)
+    swst = await pg.evaluate("""async () => { const reg = await navigator.serviceWorker.getRegistration(); return { has: !!reg, active: !!(reg && reg.active), state: reg && reg.active ? reg.active.state : '', controller: !!navigator.serviceWorker.controller }; }""")
+    check(f"[live:{tag}] 서비스워커 등록·활성(activated) — v4.8.22 sw.js 주석 문법오류 수정 후 정상",
+          swst["has"] and swst["active"] and swst["state"] == "activated", swst)
     await pg.evaluate("async () => { setNav('home'); await loadMktTrend(true); }")
     await pg.wait_for_timeout(1200)
     out = {"version": ver}
@@ -780,32 +790,57 @@ async def live_one(browser, tag, viewport, mobile):
     await pg.wait_for_timeout(500)
 
     await pg.evaluate("() => setRange('1m')")
-    await pg.wait_for_timeout(1500)
+    try:
+        await pg.wait_for_function("() => !CH.busy && (CH.candles || []).length > 1", timeout=22000)
+    except Exception:
+        pass
+    await pg.wait_for_timeout(300)
     vis = await pg.evaluate("""() => ({ hidden: $('#chartSess').hidden,
-      btns: [...document.querySelectorAll('#chartSess button')].map(b => b.innerText.replace(/\\s+/g,' ').trim() + (b.classList.contains('on') ? '*' : '')) })""")
-    check(f"[live:{tag}] 가격 차트 1분봉 — 세션 토글 표시 {vis['btns']}", vis["hidden"] is False and len(vis["btns"]) == 3, vis)
+      btns: [...document.querySelectorAll('#chartSess button')].map(b => b.innerText.replace(/\\s+/g,' ').trim() + (b.classList.contains('on') ? '*' : '')),
+      src: $('#chartSrc') ? $('#chartSrc').innerText : '', n: (CH.candles || []).length, auto: futSessActive() })""")
+    check(f"[live:{tag}] 가격 차트 1분봉 — 세션 토글 표시 {vis['btns']} (자동={vis['auto']})",
+          vis["hidden"] is False and len(vis["btns"]) == 3 and vis["n"] > 1, vis)
+    chart_reqs.clear()
+    # 주간 선택 → sess=day 요청·주간 라벨
+    if vis["auto"] != "day":
+        await pg.click('#chartSess [data-fs="day"]')
+    try:
+        await pg.wait_for_function("() => !CH.busy && (CH.candles || []).length > 100", timeout=22000)
+    except Exception:
+        pass
+    await pg.wait_for_timeout(400)
+    src2 = await pg.evaluate("() => ({ src: $('#chartSrc').innerText, n: (CH.candles || []).length, on: [...document.querySelectorAll('#chartSess button.on')].map(b => b.innerText.trim()) })")
+    day_reqs = [u for u in chart_reqs if "sess=day" in u]
+    check(f"[live:{tag}] 세션 토글 '주간' → sess=day 요청 {len(day_reqs)} · 차트 {src2['n']}봉 · 출처 '{src2['src']}'",
+          src2["n"] > 100 and "주간" in src2["src"] and "야간" not in src2["src"] and (len(day_reqs) >= 1 or vis["auto"] == "day"),
+          {"reqs": len(day_reqs), "n": src2["n"], "src": src2["src"], "on": src2["on"]})
+    await pg.screenshot(path=os.path.join(OUT, f"v4823-live-{tag}-sheet-day1m.png"))
+    # 야간 선택 → sess=night 요청·야간 라벨(노장 시작 직후라 봉 수는 적을 수 있음)
     chart_reqs.clear()
     await pg.click('#chartSess [data-fs="night"]')
-    await pg.wait_for_timeout(8500)
+    try:
+        await pg.wait_for_function("() => !CH.busy && (CH.candles || []).length > 1 && $('#chartSrc').innerText.includes('야간')", timeout=22000)
+    except Exception:
+        pass
+    await pg.wait_for_timeout(400)
     night_reqs = [u for u in chart_reqs if "sess=night" in u]
-    src1 = await pg.evaluate("() => ({ src: $('#chartSrc').innerText, n: (CH.candles || []).length, bars: (CH.candles || []).slice(-1)[0] || null })")
-    check(f"[live:{tag}] 세션 토글 '야간' 클릭 → sess=night 요청 · 차트 {src1['n']}봉 · 출처 '{src1['src']}'",
-          len(night_reqs) >= 1 and src1["n"] > 100 and "야간" in src1["src"], {"reqs": len(night_reqs), "n": src1["n"], "src": src1["src"]})
+    src1 = await pg.evaluate("() => ({ src: $('#chartSrc').innerText, n: (CH.candles || []).length })")
+    check(f"[live:{tag}] 세션 토글 '야간' → sess=night 요청 {len(night_reqs)} · 차트 {src1['n']}봉 · 출처 '{src1['src']}'",
+          len(night_reqs) >= 1 and src1["n"] >= 1 and "야간" in src1["src"], {"reqs": len(night_reqs), "n": src1["n"], "src": src1["src"]})
     await pg.screenshot(path=os.path.join(OUT, f"v4823-live-{tag}-sheet-night1m.png"))
-    chart_reqs.clear()
-    await pg.click('#chartSess [data-fs="day"]')
-    await pg.wait_for_timeout(7000)
-    day_reqs = [u for u in chart_reqs if "sess=day" in u]
-    src2 = await pg.evaluate("() => ({ src: $('#chartSrc').innerText, n: (CH.candles || []).length })")
-    check(f"[live:{tag}] 세션 토글 '주간' 클릭 → sess=day 요청 · 차트 {src2['n']}봉 · 출처 '{src2['src']}'",
-          len(day_reqs) >= 1 and src2["n"] > 100 and "주간" in src2["src"], {"reqs": len(day_reqs), "n": src2["n"], "src": src2["src"]})
+    # 전체 선택 → sess=all 요청 · 주간+야간 합산 봉 수
     chart_reqs.clear()
     await pg.click('#chartSess [data-fs="all"]')
-    await pg.wait_for_timeout(13000)
+    try:
+        await pg.wait_for_function("() => !CH.busy && (CH.candles || []).length > 100 && $('#chartSrc').innerText.includes('전체')", timeout=26000)
+    except Exception:
+        pass
+    await pg.wait_for_timeout(400)
     all_reqs = [u for u in chart_reqs if "sess=all" in u]
     src3 = await pg.evaluate("() => ({ src: $('#chartSrc').innerText, n: (CH.candles || []).length })")
-    check(f"[live:{tag}] 세션 토글 '전체' 클릭 → sess=all 요청 · 차트 {src3['n']}봉 · 출처 '{src3['src']}'",
-          len(all_reqs) >= 1 and src3["n"] > 500 and "전체" in src3["src"], {"reqs": len(all_reqs), "n": src3["n"], "src": src3["src"]})
+    check(f"[live:{tag}] 세션 토글 '전체' → sess=all 요청 {len(all_reqs)} · 차트 {src3['n']}봉(주간 {src2['n']} + 야간 {src1['n']}) · 출처 '{src3['src']}'",
+          len(all_reqs) >= 1 and src3["n"] >= src2["n"] + src1["n"] - 5 and "전체" in src3["src"],
+          {"reqs": len(all_reqs), "n": src3["n"], "day": src2["n"], "night": src1["n"], "src": src3["src"]})
     await pg.screenshot(path=os.path.join(OUT, f"v4823-live-{tag}-sheet-all1m.png"))
     await pg.evaluate("() => closeSheet()")
 
