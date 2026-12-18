@@ -18,6 +18,37 @@
 ![캡처 — 상세 차트(1080px PNG)](screenshots/v423-cap-chart.png)
 ![캡처 공유 모달](screenshots/v423-modal-390x844.png)
 
+## v4.8.20 🧩 시장 심리 홈 이동 · 하단 탭 6칸(기타·설정) 개편 · 카톡 OG 배너 캐시 버스터 (2026-12-18)
+
+![v4.8.20 라이브 모바일 390×844 — 홈 시장 심리(공포·탐욕·VIX)](screenshots/v4820-live-m-home-sent.png)
+![v4.8.20 라이브 모바일 — 하단 6칸 탭바 · 설정 탭(중요 설정 우선)](screenshots/v4820-live-m-settings.png)
+![v4.8.20 라이브 모바일 — 기타 탭(부가 도구·경제 일정·포트폴리오·공유)](screenshots/v4820-live-m-extra.png)
+![v4.8.20 라이브 데스크톱 1440×900 — 홈 시장 심리](screenshots/v4820-live-d-home-sent.png)
+
+- **시장 심리 → 홈 이동** — 설정(옛 도구) 탭에 있던 `시장 심리` 카드(크립토 공포·탐욕 게이지 · VIX)를 홈 `#view-home` 의 **글로벌 마켓 바로 아래 · 실시간 투자자 매매동향 위**(`#hSentSec`)로 이동, 설정 탭에서는 제거
+  - `app.js`: `loadFng()` 를 홈 진입(`afterPaint`)에서 호출, `paint()` 가 홈에서 2초마다 공포·탐욕 게이지·VIX 시세를 다시 그림(`state.nav === 'home'`) — 기존 `state.nav === 'tools'` 조건을 홈으로 이동
+  - 한강 수온·김치프리미엄(`fun` 위젯) · 급등·거래대금 TOP · 1초 투표는 기존처럼 홈 하단 슬롯(`#v480HomeBottomSlot`)
+- **하단 탭바 6칸 — 홈 · 시장 · 캘린더 · 뉴스 · 기타 · 설정**
+  - `index.html` `#tabbar`: `data-nav="extra"`(기타, 2×2 그리드 아이콘) 추가 + `data-nav="tools"` 라벨 `도구` → `설정`(기어 아이콘 유지). 내부 라우트·딥링크(`?nav=tools` · `data-nav="tools"`) 호환 유지, `?nav=extra` 신규
+  - `styles.css`: `.tabbar{grid-template-columns:repeat(6,1fr)}` · 라벨 `9.5px`·`white-space:nowrap`·`min-width:0` — 390×844 에서 6칸 균등 65px, `ko/en/zh/ja` 모두 `scrollWidth ≤ clientWidth`(잘림 0·한 줄)
+  - `i18n-data.js`: `['설정','Settings','设置','設定']`(기존 '도구' 행 교체) · `['기타','Others','其他','その他']` 재사용, 새 설정 문구(알림 설정 등) 4개국어 추가, 언어 안내 문구 '도구 화면' → '설정 화면'
+- **기타 탭(`#view-extra`) — 잡다한 부가 기능 분리**
+  - 부가 도구 위젯(`#v480ToolsSlot` — 물타기·평단가 계산기 + 60초 1억 단타 챌린지, `v480_widgets.js` `toolsTitle` '부가 도구') · 주요 경제 일정 · 내 포트폴리오(물타기 계산기 포함) · 단톡방 공유 문구 복사
+  - `app.js`: `renderExtra()` 신설, `setNav('extra')` 분기 · `paint()` 의 포트폴리오 갱신을 기타 탭에서만
+- **설정 탭(`#view-tools`) — 순수 앱 설정만 중요도 순**
+  - `언어 → 알림 설정 → 표시 설정(등락 색상·화면 테마) → 자동 갱신 → 관심종목 → 탭 순서 → 앱으로 설치 → 데이터 출처(+버전) → 안내`
+  - 알림 설정 카드 신설 — `알림 설정 열기`(`#alertSetBtn`) → `ML_V480.openAlertSettings()` 모달(항목 5개)
+  - `renderTools()` 는 탭 순서·설치 UI·관심종목 수만 갱신(시장 심리·일정·포트폴리오 제거)
+- **카톡 공유 OG 배너 캐시 버스터** — 이전 `og-banner.png` 캐시가 계속 뜨는 문제 대응
+  - `index.html` `og:image` · `twitter:image` · JSON-LD `image` → `https://chartlive.github.io/og-banner.png?v=4820`
+  - `worker/index.js` `SHARE_FALLBACK_IMG` → 같은 URL, 워커 재배포(`python3 worker/deploy.py --no-secrets` → upload 200 · schedules 200) → `/s` 미리보기 HTML 에 `?v=4820` 확인
+- **버전 범프**: `app.js` `v4.8.20` · `index.html` `?v=4.8.20`(15곳) · `manifest.webmanifest` 아이콘 `?v=4.8.20` · `sw.js` `ml-v4.8.20` · 커밋 `adb8b42` → `chartlive/chartlive.github.io` `main` 푸시
+- **검수(`tests/verify_v4820_layout.py` — 로컬 54/54 · 라이브 PASS 60 · FAIL 0)**
+  - 모바일 390×844 · 데스크톱 1440×900: 하단 탭 6칸 균등 폭·라벨 한 줄·잘림 0(4개국어 라벨 포함), 홈 시장 심리 게이지 SVG·VIX 숫자 렌더 및 섹션 순서(글로벌 마켓 → 시장 심리 → 매매동향), 설정·기타 탭 실제 클릭 전환, 알림 설정 모달(항목 5개) 열림
+  - `og:image`·`twitter:image`·JSON-LD·워커 `SHARE_FALLBACK_IMG` 모두 `og-banner.png?v=4820` 확인, SW 캐시 `ml-v4.8.20` 활성
+  - JS 예외 0 · 콘솔 오류 0(사이트) · 동일출처 실패·4xx 0 (외부 API 오류 x1 은 샌드박스 공유 IP 노이즈로 분리 기록)
+- 스크린샷: `screenshots/v4820-live-m-home-top.png` · `v4820-live-m-home-sent.png` · `v4820-live-m-settings.png` · `v4820-live-m-extra.png` · `v4820-live-d-home-sent.png` · `v4820-live-d-settings.png` · `v4820-live-d-extra.png` · 리포트 `v4820-layout-report.json`
+
 ## v4.8.19 ✨ 상단 헤더 로고 다크&골드 심볼 교체 · OG 배너 안전 여백본 · 아이콘 캐시 버스터 (2026-12-18)
 
 ![v4.8.19 라이브 모바일 390×844 헤더 — 다크&골드 심볼마크](screenshots/v4819-live-m-brand.png)

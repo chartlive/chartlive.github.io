@@ -316,20 +316,25 @@ async def run_browser(url, tag, live):
         await br.close()
 
 
+def _get(url):
+    import urllib.request
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Cache-Control": "no-cache"})
+    return urllib.request.urlopen(req, timeout=20).read().decode("utf-8", "ignore")
+
+
 def live_static():
     try:
-        import urllib.request
         cb = str(int(time.time()))
-        idx = urllib.request.urlopen(LIVE + "?cb=" + cb, timeout=20).read().decode("utf-8", "ignore")
+        idx = _get(LIVE + "?cb=" + cb)
         check("라이브 index.html ?v=4.8.20 · 탭 6칸(기타·설정) · og-banner.png?v=4820",
               "?v=4.8.20" in idx and 'data-nav="extra"' in idx and "<span>설정</span>" in idx
               and "og-banner.png?v=4820" in idx and "?v=4.8.19" not in idx, "")
-        swt = urllib.request.urlopen(LIVE + "sw.js?cb=" + cb, timeout=20).read().decode("utf-8", "ignore")
+        swt = _get(LIVE + "sw.js?cb=" + cb)
         check("라이브 sw.js ml-v4.8.20", "const VERSION = 'ml-v4.8.20';" in swt, "")
-        man = json.loads(urllib.request.urlopen(LIVE + "manifest.webmanifest?cb=" + cb, timeout=20).read().decode("utf-8"))
+        man = json.loads(_get(LIVE + "manifest.webmanifest?cb=" + cb))
         check("라이브 manifest icons ?v=4.8.20",
               all(i["src"].endswith("?v=4.8.20") for i in man.get("icons", [])), man.get("name"))
-        wk = urllib.request.urlopen("https://chartlive-proxy.chartlive.workers.dev/s?cb=" + cb, timeout=20).read().decode("utf-8", "ignore")
+        wk = _get("https://chartlive-proxy.chartlive.workers.dev/s?cb=" + cb)
         check("라이브 워커 /s 미리보기 og:image = og-banner.png?v=4820",
               "https://chartlive.github.io/og-banner.png?v=4820" in wk, "")
     except Exception as e:
