@@ -14,12 +14,12 @@
   "theme_color": "#0a0e16",
   "categories": ["finance", "business", "news"],
   "icons": [
-    { "src": "icons/icon-192.png?v=4.8.24", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-512.png?v=4.8.24", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-maskable-512.png?v=4.8.24", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "icons/icon-192.png?v=4.8.25", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png?v=4.8.25", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png?v=4.8.25", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "관심목록", "short_name": "관심", "url": "./?tab=watch", "icons": [{ "src": "icons/icon-192.png?v=4.8.24", "sizes": "192x192" }] },
-    { "name": "종목 검색", "short_name": "검색", "url": "./?nav=search", "icons": [{ "src": "icons/icon-192.png?v=4.8.24", "sizes": "192x192" }] }
+    { "name": "관심목록", "short_name": "관심", "url": "./?tab=watch", "icons": [{ "src": "icons/icon-192.png?v=4.8.25", "sizes": "192x192" }] },
+    { "name": "종목 검색", "short_name": "검색", "url": "./?nav=search", "icons": [{ "src": "icons/icon-192.png?v=4.8.25", "sizes": "192x192" }] }
   ]
 }

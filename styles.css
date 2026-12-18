@@ -523,7 +523,7 @@ main{ padding-bottom:calc(var(--nav-h) + 26px + env(safe-area-inset-bottom)); }
 .modal-actions .ghost{ height:44px; padding:0 16px; }
 .toast{
   position:fixed; left:50%; bottom:calc(var(--nav-h) + 22px + env(safe-area-inset-bottom));
-  transform:translate(-50%,14px); z-index:80;
+  transform:translate(-50%,14px); z-index:220; /* v4.8.25 · 모든 모달(.w480-modal-wrap 120·#capModal 90·.modal 70) 위 최상단 */
   background:color-mix(in srgb, var(--tx) 92%, transparent); color:var(--bg);
   padding:10px 15px; border-radius:12px; font-size:12.5px; font-weight:700;
   opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; max-width:86vw; text-align:center;
