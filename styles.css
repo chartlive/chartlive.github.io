@@ -2236,3 +2236,23 @@ main{
   .ht-sh{ font-size:12px; }
   .ht-tile{ border-radius:4px; }
 }
+
+/* ═════════ v4.9.3 · 📷 새창·모달 헤더 캡처 버튼 ═════════
+   기사(#artModal)·경제지표(#calModal)·현물가(#dramModal) 헤더의 ✕ 왼쪽에 나란히,
+   히트맵(#heatModal)은 색상 토글과 ✕ 사이에 둔다. 누르면 지금 내용을 카드 PNG 로. */
+.cap-cam{
+  position:absolute; right:42px; top:7px;
+  width:30px; height:30px; flex:0 0 auto; border-radius:9px; display:grid; place-items:center;
+  font-size:14px; line-height:1; color:var(--tx-2); background:var(--card-2);
+  border:1px solid var(--line); box-sizing:border-box;
+}
+.cap-cam:active{ background:var(--card); color:var(--accent); transform:scale(.95); }
+.art-top.has-cap, .calm-top.has-cap{ padding-right:80px; }
+.calm-top .cap-cam{ top:6px; }
+.art-top .cap-cam{ top:7px; }
+.heat-x.heat-cap{ font-size:14px; color:var(--tx-2); }
+.heat-x.heat-cap:active{ background:var(--card-2); color:var(--accent); }
+@media (min-width:1024px){
+  .cap-cam:hover{ background:var(--card); color:var(--accent); }
+  .heat-x.heat-cap:hover{ background:var(--card-2); color:var(--accent); }
+}

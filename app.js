@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.9.2';   /* v4.9.2 · 🗺️ 미장 시총별 섹터 히트맵(Squarified Treemap) + v4.9.1 3D 기도성전 · v4.9.0 PC 와이드 대시보드 */
+const VERSION = 'v4.9.3';   /* v4.9.3 · 📷 새창·모달 캡처(히트맵·D램 현물가·경제지표·기사) + v4.9.2 히트맵 · v4.9.1 3D 기도성전 · v4.9.0 PC 와이드 대시보드 */
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');
@@ -10580,6 +10580,7 @@ function bind() {
   bindCapture();
   bindNewsArticle();
   bindHeat();   /* v4.9.2 · 🗺️ 미장 히트맵 모달 · 홈/주식 버튼 연결 */
+  bindModalCaps();   /* v4.9.3 · 📷 히트맵·D램 현물가·경제지표·기사 모달 캡처 버튼 연결 */
   const calRefresh = $('#calRefresh');
   if (calRefresh) calRefresh.onclick = () => { CAL.at = 0; loadCalendar(true).then(() => toast(AI_TXT(CAL.err ? '일정을 불러오지 못했어요' : '일정을 새로 불러왔어요'))); };
   const calChips = $('#calChips');
@@ -13728,6 +13729,498 @@ async function capNewsImage() {
     text: `${window.ML ? ML.brand() : '마켓라이브'} · ${title}\nhttps://${CAP_SITE}/`,
   };
 }
+/* ══════════════════════════════════════════════════════════════
+   v4.9.3 · 📷 새창·모달 캡처 — 🗺️ 미장 히트맵 · 💾 D램 현물가 · 📅 경제지표 · 📰 기사
+   · 각 모달 헤더의 📷 를 누르면 지금 보고 있는 내용을 캔버스 카드 PNG 로 다시 그려
+     기존 openCapModal() 뷰어(공유·복사·저장)로 연다.
+   · 히트맵은 1440×1020 가로형(1.5배 = 2160×1530 출력) — 6섹터 44종 · 색상 테마 그대로.
+   ══════════════════════════════════════════════════════════════ */
+const HEAT_CAP = { W: 1440, H: 1020, S: 1.5 };
+function heatCapPalette(col) {
+  return col === 'kr'
+    ? { up1: '#DC2626', up2: '#B91C1C', dn1: '#2563EB', dn2: '#1D4ED8', flat: '#475569' }
+    : { up1: '#16A34A', up2: '#15803D', dn1: '#DC2626', dn2: '#B91C1C', flat: '#475569' };
+}
+function heatCapMix(hex, base, a) {
+  const p = (h) => { const n = parseInt(String(h).replace('#', ''), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+  const A = p(hex), B = p(base);
+  return `rgb(${Math.round(A[0] * a + B[0] * (1 - a))},${Math.round(A[1] * a + B[1] * (1 - a))},${Math.round(A[2] * a + B[2] * (1 - a))})`;
+}
+function heatCapFill(cls, P) {
+  if (cls === 'flat') return P.flat;
+  const dir = cls.slice(0, 2), lv = +cls.slice(2);
+  if (lv === 2) return dir === 'up' ? P.up2 : P.dn2;
+  if (lv === 1) return dir === 'up' ? P.up1 : P.dn1;
+  return heatCapMix(dir === 'up' ? P.up1 : P.dn1, '#0b1120', 0.6);
+}
+function heatCapTile(ctx, t, P) {
+  const m = t.m || {}, it = m.it || {}, w = t.w, h = t.h;
+  roundRect(ctx, t.x + 0.75, t.y + 0.75, Math.max(1, w - 1.5), Math.max(1, h - 1.5), 4);
+  ctx.fillStyle = heatCapFill(heatDirCls(m.pc), P); ctx.fill();
+  ctx.strokeStyle = 'rgba(0,0,0,.34)'; ctx.lineWidth = 1; ctx.stroke();
+  if (w < 26 || h < 22) return;
+  const iw = w - 8, ih = h - 8;
+  const tk = String(it.tk || it.key || it.id || '').toUpperCase();
+  const name = nm(it) || it.ko || '';
+  const pc = m.pc;
+  const pctTxt = isNum(pc) ? (pc > 0 ? '+' : '') + pc.toFixed(2) + '%' : '–';
+  let fs = Math.min(Math.sqrt(w * h) * 0.16, 42, ih / 1.16);
+  capF(ctx, 100, 900);
+  fs = Math.min(fs, iw / Math.max(0.5, ctx.measureText(tk).width / 100));
+  if (fs < 8) return;                       /* 아주 작은 타일은 깔끔한 색 타일만 */
+  let pf = Math.max(8.5, Math.min(22, fs * 0.58));
+  capF(ctx, 100, 800);
+  pf = Math.min(pf, (iw - 2) / Math.max(0.5, ctx.measureText(pctTxt).width / 100));
+  const showPct = pf >= 7.8 && ih >= fs + 3 + pf * 1.12;
+  let nf = Math.max(8, Math.min(15, fs * 0.44));
+  capF(ctx, 100, 700);
+  nf = Math.min(nf, iw / Math.max(0.5, ctx.measureText(name).width / 100));
+  const showName = showPct && nf >= 8 && ih >= fs + 3 + nf * 1.18 + 2 + pf * 1.12;
+  const blockH = fs + (showName ? 2 + nf * 1.18 : 3) + (showPct ? pf * 1.12 : 0);
+  const cx = t.x + w / 2;
+  let cy = t.y + h / 2 - blockH / 2;
+  ctx.save();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 2; ctx.shadowOffsetY = 1;
+  ctx.fillStyle = '#fff';
+  capF(ctx, fs, 900); ctx.fillText(tk, cx, cy + fs / 2); cy += fs + 3;
+  if (showName) { ctx.globalAlpha = 0.94; capF(ctx, nf, 700); ctx.fillText(name, cx, cy + nf * 0.59); ctx.globalAlpha = 1; cy += nf * 1.18 + 2; }
+  if (showPct) { capF(ctx, pf, 850); ctx.fillText(pctTxt, cx, cy + pf * 0.56); }
+  ctx.restore();
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+}
+function capHeatImage() {
+  if (typeof HEAT_SECTORS === 'undefined' || !HEAT_SECTORS.length) return null;
+  const T = capTheme(), { W, H, S } = HEAT_CAP, pad = 36;
+  const kr = heatState.col === 'kr';
+  const P = heatCapPalette(heatState.col);
+  const cv = document.createElement('canvas');
+  cv.width = Math.round(W * S); cv.height = Math.round(H * S);
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(S, 0, 0, S, 0, 0);
+  ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, T.card); bg.addColorStop(1, T.bg);
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+  /* 상단 — 브랜드 · 기준 시각 */
+  capBrand(ctx, T, pad, W - pad, pad);
+  capDivider(ctx, T, pad, W - pad, pad + 26);
+
+  /* 제목 + 부제 · 오른쪽에 색상 범례/현재 색상 테마/갱신 시각 */
+  const tBase = pad + 26 + 40;                    /* 102 */
+  const titleTxt = '🗺️ 미장 히트맵';
+  capF(ctx, 34, 850); ctx.fillStyle = T.tx; ctx.textAlign = 'left';
+  ctx.fillText(titleTxt, pad, tBase);
+  const subTxt = 'S&P500·나스닥 대표 44종 · 6개 섹터 · 시총 크기별 · 면적 = 시가총액';
+  const timeTxt = (() => { const el = $('#heatTime'); return (el && el.textContent) ? el.textContent : ('CNBC · ' + clockFmt.format(new Date()) + ' 갱신'); })();
+  capF(ctx, 12, 700);
+  const timeW = ctx.measureText(timeTxt).width + 4;
+  const sf = capFit(ctx, subTxt, W - pad * 2 - timeW - 20, 13.5, 700, 9.5);
+  capF(ctx, sf.size, 700); ctx.fillStyle = T.tx3; ctx.textAlign = 'left';
+  ctx.fillText(sf.text, pad, tBase + 24);
+  capF(ctx, 12, 700); ctx.fillStyle = T.tx3; ctx.textAlign = 'right';
+  ctx.fillText(timeTxt, W - pad, tBase + 24);
+  ctx.textAlign = 'left';
+
+  /* 색 범례 + 현재 색상 테마 칩 */
+  const legend = [['상승', P.up1], ['보합', P.flat], ['하락', P.dn1]];
+  capF(ctx, 12.5, 800);
+  let lgW = 0;
+  for (const [lb] of legend) lgW += 16 + ctx.measureText(lb).width + (lgW ? 16 : 0);
+  const modeTxt = kr ? '🔴🔵 한국식' : '🟢🔴 미국식';
+  capF(ctx, 10.5, 800);
+  const chipW = ctx.measureText(modeTxt).width + 16;
+  let lx = W - pad - chipW - 18 - lgW;
+  for (const [lb, col] of legend) {
+    roundRect(ctx, lx, tBase - 10, 11, 11, 3); ctx.fillStyle = col; ctx.fill();
+    capF(ctx, 12.5, 800); ctx.fillStyle = T.tx2; ctx.textAlign = 'left';
+    ctx.fillText(lb, lx + 16, tBase);
+    lx += 16 + ctx.measureText(lb).width + 16;
+  }
+  capChip(ctx, T, W - pad - chipW, tBase - 19, modeTxt, 'accent');
+
+  /* 트리맵 보드 — 화면과 같은 heatSquarify 로 6섹터 44종 */
+  const boardX = pad, boardY = tBase + 46, boardW = W - pad * 2, boardH = H - 64 - boardY;
+  const secs = HEAT_SECTORS.map((s) => {
+    const members = s.items.map((id) => {
+      const it = itemById(id) || { id, tk: id.toUpperCase(), ko: id };
+      const q = state.quotes[id] || {};
+      return { id, it, q, cap: heatCapOf(id), pc: heatPctOf(id) };
+    });
+    let capSum = 0, wp = 0, wn = 0;
+    for (const m of members) { capSum += m.cap; if (isNum(m.pc)) { wp += m.pc * m.cap; wn += m.cap; } }
+    return Object.assign({}, s, { members, value: capSum, avg: wn > 0 ? wp / wn : NaN });
+  });
+  const boxes = heatSquarify(secs.map((s) => ({ key: s.id, value: s.value })), boardX, boardY, boardW, boardH);
+  const byKey = {}; for (const b of boxes) byKey[b.key] = b;
+  const SH = 26, SP = 5;
+  for (const s of secs) {
+    const b = byKey[s.id]; if (!b) continue;
+    roundRect(ctx, b.x + 1, b.y + 1, Math.max(1, b.w - 2), Math.max(1, b.h - 2), 10);
+    ctx.fillStyle = withAlpha(T.card, 0.55); ctx.fill();
+    ctx.strokeStyle = T.line; ctx.lineWidth = 1; ctx.stroke();
+    /* 섹터 헤더 — 이름 + 시총가중 평균 등락률 */
+    const hL = b.x + SP + 4, hR = b.x + b.w - SP - 4;
+    const avgTxt = isNum(s.avg) ? (s.avg > 0 ? '+' : '') + s.avg.toFixed(2) + '%' : '–';
+    const avgCol = !isNum(s.avg) || Math.abs(s.avg) < 0.03 ? P.flat : s.avg > 0 ? P.up1 : P.dn1;
+    capF(ctx, 13, 850); const avgW = ctx.measureText(avgTxt).width;
+    const hf = capFit(ctx, s.label, Math.max(40, hR - hL - avgW - 12), 14, 800, 8.5);
+    ctx.font = `800 ${hf.size}px ${CAP_FONT}`; ctx.fillStyle = T.tx; ctx.textAlign = 'left';
+    ctx.fillText(hf.text, hL, b.y + 18);
+    capF(ctx, 13, 850); ctx.fillStyle = avgCol; ctx.textAlign = 'right';
+    ctx.fillText(avgTxt, hR, b.y + 18);
+    ctx.textAlign = 'left';
+    /* 타일 */
+    const ix = b.x + SP, iy = b.y + SH, iw = b.w - SP * 2, ih = b.h - SH - SP;
+    if (iw < 10 || ih < 10) continue;
+    const tb = heatSquarify(s.members.map((m) => ({ key: m.id, value: m.cap, m })), ix, iy, iw, ih);
+    for (const t of tb) heatCapTile(ctx, t, P);
+  }
+
+  /* 하단 안내 + 출처 푸터 */
+  capF(ctx, 11, 700); ctx.fillStyle = T.tx3; ctx.textAlign = 'left';
+  ctx.fillText('타일을 누르면 해당 종목의 상세 차트가 열려요 · 시세 CNBC 기준(지연될 수 있음)', pad, H - 50);
+  capFoot(ctx, T, W, pad, H - 24);
+  return {
+    cv,
+    name: `market-live-us-heatmap-${capFileStamp()}.png`,
+    text: `${window.ML ? ML.brand() : '마켓라이브'} · 미장 시총별 섹터 히트맵 (${kr ? '한국식 색상' : '미국식 색상'})\nhttps://${CAP_SITE}/`,
+  };
+}
+
+/* ── 💾 D램 현물가 모달 캡처 — 품목명 · 최근가 · 등락 · 추이 차트 · 같은 섹션 시세 ── */
+function capDramImage() {
+  const A = DRAM.cur; if (!A) return null;
+  const T = capTheme(), W = CAP.W, S = CAP.S, pad = CAP.pad, inner = W - pad * 2;
+  const pts = (A.pts || []).filter((p) => p && isNum(p[1])).slice();
+  const secs = (DRAM.data && DRAM.data.sections) || [];
+  const secObj = secs.find((x) => x.sec === A.sec) || {};
+  const rows = (secObj.rows || []).filter(Boolean);
+  const mine = rows.find((r) => r.k === A.key) || null;
+  const name = (mine && mine.n) || A.name || A.key || 'D램 현물가';
+  const dateTxt = secObj.date || (($('#dramNow') || {}).textContent || '');
+  const last = pts.length ? pts[pts.length - 1][1] : (mine ? mine.avg : NaN);
+  const first = pts.length ? pts[0][1] : NaN;
+  let chg = NaN, chgLabel = '';
+  if (pts.length > 1 && first > 0) { chg = ((last - first) / first) * 100; chgLabel = `${DRAM.days || 90}일`; }
+  else if (mine && isNum(mine.chg)) { chg = mine.chg; chgLabel = '전일 대비'; }
+  const chgCls = !isNum(chg) || Math.abs(chg) < 0.005 ? 'flat' : chg > 0 ? 'up' : 'down';
+  const chgCol = chgCls === 'up' ? T.up : chgCls === 'down' ? T.down : T.tx3;
+  const chgTxt = isNum(chg) ? `${chg > 0 ? '▲' : chg < 0 ? '▼' : '–'} ${chg > 0 ? '+' : ''}${chg.toFixed(2)}%` : '–';
+  const priceTxt = isNum(last) ? '$' + fmt(last, last >= 100 ? 2 : last >= 10 ? 3 : 4) : '–';
+  const vals = pts.map((p) => p[1]);
+  const hiP = (mine && isNum(mine.h)) ? mine.h : (vals.length ? Math.max(...vals) : NaN);
+  const loP = (mine && isNum(mine.l)) ? mine.l : (vals.length ? Math.min(...vals) : NaN);
+  const dailyChg = (mine && isNum(mine.chg)) ? mine.chg : NaN;
+  const tbl = rows.slice(0, 6);
+
+  /* 높이 계산 */
+  const chartH = 150;
+  const y0 = pad + 46;                        // 브랜드(30)+구분선(16) 아래
+  const titleY = y0 + 18;
+  const subY = titleY + 17;
+  const priceBase = subY + 42;
+  const statsTop = priceBase + 12, statsH = 44;
+  const chartTop = statsTop + statsH + 16;
+  const tblTop = chartTop + chartH + 16;
+  const tblH = tbl.length ? 18 + tbl.length * 22 : 0;
+  const noteY = tblTop + tblH + (tbl.length ? 12 : 0) + 12;
+  const footBase = Math.max(noteY + 26, CAP_MIN_H - 22);   /* 푸터 구분선(base-16)이 안내 문구를 지나지 않게 */
+  const H = Math.round(footBase + 22);
+
+  const cv = document.createElement('canvas');
+  cv.width = Math.round(W * S); cv.height = Math.round(H * S);
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(S, 0, 0, S, 0, 0);
+  ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, T.card); bg.addColorStop(1, T.bg);
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+  capBrand(ctx, T, pad, W - pad, pad);
+  capDivider(ctx, T, pad, W - pad, pad + 24);
+
+  /* 제목 · 기준 */
+  const tf = capFit(ctx, `💾 ${name}`, inner, 21, 800, 12.5);
+  capF(ctx, tf.size, 800); ctx.fillStyle = T.tx;
+  ctx.fillText(tf.text, pad, titleY);
+  const subTxt = `${dateTxt ? dateTxt + ' 기준 · ' : ''}DRAMeXchange · Session Average(달러)`;
+  const sf = capFit(ctx, subTxt, inner, 10.5, 700, 8.5);
+  capF(ctx, sf.size, 700); ctx.fillStyle = T.tx3;
+  ctx.fillText(sf.text, pad, subY);
+
+  /* 최근가 + 기간 등락 */
+  let ps = 38;
+  capF(ctx, ps, 800);
+  while (ps > 22 && ctx.measureText(priceTxt).width > inner - 150) { ps -= 1; ctx.font = `800 ${ps}px ${CAP_FONT}`; }
+  ctx.fillStyle = isNum(last) ? T.tx : T.tx3;
+  ctx.fillText(priceTxt, pad, priceBase);
+  const pw = ctx.measureText(priceTxt).width;
+  const cf = capFit(ctx, `${chgTxt}  ${chgLabel}`, inner - pw - 14, 15.5, 800, 9.5);
+  capF(ctx, cf.size, 800); ctx.fillStyle = chgCol; ctx.textAlign = 'right';
+  ctx.fillText(cf.text, W - pad, priceBase - 3);
+  ctx.textAlign = 'left';
+
+  /* 3칸 요약 — 고가 / 저가 / 전일 변동 */
+  const gap = 8, cw = (inner - gap * 2) / 3;
+  const stats = [
+    ['고가(달러)', isNum(hiP) ? fmt(hiP, hiP >= 100 ? 1 : hiP >= 10 ? 2 : 3) : '–', T.tx],
+    ['저가(달러)', isNum(loP) ? fmt(loP, loP >= 100 ? 1 : loP >= 10 ? 2 : 3) : '–', T.tx],
+    ['전일 변동', isNum(dailyChg) ? `${dailyChg > 0 ? '▲' : dailyChg < 0 ? '▼' : '–'} ${Math.abs(dailyChg).toFixed(2)}%` : '–', dailyChg > 0 ? T.up : dailyChg < 0 ? T.down : T.tx3],
+  ];
+  stats.forEach(([lb, val, col], i) => {
+    const sx = pad + i * (cw + gap);
+    roundRect(ctx, sx, statsTop, cw, statsH, 9);
+    ctx.fillStyle = T.panel; ctx.fill();
+    ctx.strokeStyle = T.line; ctx.lineWidth = 1; ctx.stroke();
+    capF(ctx, 9.5, 700); ctx.fillStyle = T.tx3; ctx.textAlign = 'left';
+    ctx.fillText(lb, sx + 9, statsTop + 16);
+    const vf = capFit(ctx, String(val), cw - 14, 12.5, 800, 8.5);
+    capF(ctx, vf.size, 800); ctx.fillStyle = col;
+    ctx.fillText(vf.text, sx + 9, statsTop + 34);
+  });
+
+  /* 추이 차트 */
+  const cx0 = pad + 40, cx1 = W - pad - 4, cy0 = chartTop, cy1 = chartTop + chartH - 18;
+  const plotW = cx1 - cx0, plotH = cy1 - cy0;
+  if (pts.length >= 2) {
+    let lo = Math.min(...vals), hi = Math.max(...vals);
+    if (hi === lo) { hi = lo * 1.05 + 0.01; lo = lo * 0.95 - 0.01; }
+    const pd = (hi - lo) * 0.1; lo -= pd; hi += pd;
+    const xOf = (i) => cx0 + (pts.length === 1 ? plotW / 2 : (plotW / (pts.length - 1)) * i);
+    const yOf = (v) => cy1 - ((v - lo) / (hi - lo)) * plotH;
+    /* 가로 눈금 3개 */
+    capF(ctx, 8.5, 700); ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    [hi, (hi + lo) / 2, lo].forEach((v, i) => {
+      const yy = yOf(v);
+      ctx.strokeStyle = T.line; ctx.globalAlpha = (i === 0 || i === 2) ? 0.95 : 0.5;
+      ctx.beginPath(); ctx.moveTo(cx0, Math.round(yy) + 0.5); ctx.lineTo(cx1, Math.round(yy) + 0.5); ctx.stroke();
+      ctx.globalAlpha = 1; ctx.fillStyle = T.tx3;
+      ctx.fillText(v >= 100 ? v.toFixed(0) : v >= 10 ? v.toFixed(2) : v.toFixed(3), cx0 - 6, yy);
+    });
+    ctx.textBaseline = 'alphabetic';
+    /* 면 + 선 */
+    ctx.beginPath();
+    pts.forEach(([d, v], i) => { const xx = xOf(i), yy = yOf(v); i ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); });
+    ctx.strokeStyle = '#60A5FA'; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke();
+    ctx.lineTo(xOf(pts.length - 1), cy1); ctx.lineTo(xOf(0), cy1); ctx.closePath();
+    const gr = ctx.createLinearGradient(0, cy0, 0, cy1);
+    gr.addColorStop(0, 'rgba(96,165,250,.30)'); gr.addColorStop(1, 'rgba(96,165,250,0)');
+    ctx.fillStyle = gr; ctx.fill();
+    /* 최근 값 점 · 라벨 */
+    const lv = pts[pts.length - 1][1];
+    ctx.beginPath(); ctx.fillStyle = '#60A5FA'; ctx.arc(xOf(pts.length - 1), yOf(lv), 3, 0, Math.PI * 2); ctx.fill();
+    capF(ctx, 10, 800); ctx.fillStyle = '#60A5FA'; ctx.textAlign = 'right';
+    ctx.fillText('$' + (lv >= 100 ? lv.toFixed(2) : lv.toFixed(3)), xOf(pts.length - 1), Math.max(cy0 + 10, yOf(lv) - 8));
+    /* 날짜 라벨 */
+    capF(ctx, 8.5, 700); ctx.fillStyle = T.tx3;
+    const idx = [0, Math.floor((pts.length - 1) / 2), pts.length - 1];
+    idx.forEach((k, j) => {
+      ctx.textAlign = j === 0 ? 'left' : j === idx.length - 1 ? 'right' : 'center';
+      const xx = j === 0 ? cx0 : j === idx.length - 1 ? cx1 : xOf(k);
+      ctx.fillText(String(pts[k][0]).slice(2).replace(/-/g, '.'), xx, chartTop + chartH - 2);
+    });
+    ctx.textAlign = 'left';
+  } else {
+    capF(ctx, 10.5, 700); ctx.fillStyle = T.tx3; ctx.textAlign = 'center';
+    ctx.fillText('과거 시계열이 아직 없어요 · 오늘 값부터 하루 1회 쌓여요', (cx0 + cx1) / 2, chartTop + chartH / 2);
+    ctx.textAlign = 'left';
+  }
+
+  /* 같은 섹션 현물가 비교 표 */
+  if (tbl.length) {
+    capF(ctx, 11.5, 800); ctx.fillStyle = T.tx2; ctx.textAlign = 'left';
+    ctx.fillText('같은 섹션 현물가', pad, tblTop + 12);
+    capF(ctx, 9.5, 700); ctx.fillStyle = T.tx3; ctx.textAlign = 'right';
+    ctx.fillText('달러 · 등락률', W - pad, tblTop + 12); ctx.textAlign = 'left';
+    tbl.forEach((r, i) => {
+      const ry = tblTop + 18 + i * 22;
+      const cur = r.k === A.key;
+      if (cur) { roundRect(ctx, pad - 4, ry + 1, inner + 8, 20, 6); ctx.fillStyle = withAlpha(T.accent, 0.12); ctx.fill(); }
+      const nf = capFit(ctx, String(r.n || r.k || ''), inner - 150, 10.5, cur ? 800 : 700, 8);
+      capF(ctx, nf.size, cur ? 800 : 700); ctx.fillStyle = cur ? T.tx : T.tx2; ctx.textAlign = 'left';
+      ctx.fillText(nf.text, pad, ry + 15);
+      capF(ctx, 10.5, 800); ctx.fillStyle = T.tx; ctx.textAlign = 'right';
+      ctx.fillText('$' + fmt(r.avg, r.avg >= 100 ? 1 : r.avg >= 10 ? 2 : 3), W - pad - 58, ry + 15);
+      capF(ctx, 10, 800);
+      ctx.fillStyle = r.chg > 0 ? T.up : r.chg < 0 ? T.down : T.tx3;
+      ctx.fillText(`${r.chg > 0 ? '▲' : r.chg < 0 ? '▼' : '–'} ${Math.abs(r.chg || 0).toFixed(2)}%`, W - pad, ry + 15);
+      ctx.textAlign = 'left';
+    });
+  }
+
+  /* 안내 + 푸터 */
+  const note = '출처 DRAMeXchange · Session Average(달러) 기준 · 일간/주간 발표 현물가(실시간 아님)';
+  const nf2 = capFit(ctx, note, inner, 9.5, 700, 7.5);
+  capF(ctx, nf2.size, 700); ctx.fillStyle = T.tx3; ctx.textAlign = 'left';
+  ctx.fillText(nf2.text, pad, noteY);
+  capFoot(ctx, T, W, pad, footBase);
+  return {
+    cv,
+    name: `market-live-dram-${A.key || 'spot'}-${capFileStamp()}.png`,
+    text: `${window.ML ? ML.brand() : '마켓라이브'} · ${name} D램 현물가\nhttps://${CAP_SITE}/`,
+  };
+}
+
+/* ── 📅 경제지표 상세 모달 캡처 — 지금 모달에 그려진 내용 그대로 카드로 ── */
+function capCalModalImage() {
+  const body = $('#calModalBody'), titleEl = $('#calModalTitle');
+  if (!body || !titleEl) return null;
+  const T = capTheme(), W = CAP.W, S = CAP.S, pad = CAP.pad, inner = W - pad * 2;
+  const txt = (el) => (el && el.textContent ? el.textContent.trim() : '');
+  const verdictEl = body.querySelector('.calm-head .calm-verdict');
+  const title = txt(titleEl) || '경제지표';
+  const sub = txt(body.querySelector('.calm-sub'));
+  const badge = txt(body.querySelector('.calm-head .badge'));
+  const stars = txt(body.querySelector('.calm-head .cev-st'));
+  const cat = txt(body.querySelector('.calm-head .calm-cat'));
+  const verdict = txt(verdictEl);
+  const vcls = verdictEl ? (verdictEl.classList.contains('up') ? 'up' : verdictEl.classList.contains('down') ? 'down' : 'flat') : 'flat';
+  const nums = Array.from(body.querySelectorAll('.calm-nums > div')).map((d) => ({
+    l: txt(d.querySelector('i')), v: txt(d.querySelector('b')), on: d.classList.contains('on'),
+  }));
+  const secs = Array.from(body.querySelectorAll('.calm-sec')).map((s) => ({
+    h: txt(s.querySelector('h3')),
+    ps: Array.from(s.querySelectorAll('p')).map((p) => txt(p)).filter(Boolean),
+  }));
+  const when = txt($('#calModalWhen'));
+  const GOLD = cssVar('--gold') || '#f0b90b';
+
+  /* 측정 — 제목/부제/본문 줄바꿈 */
+  const meas = document.createElement('canvas').getContext('2d');
+  const TITLE_FS = 21, TITLE_LH = 27;
+  capF(meas, TITLE_FS, 800);
+  let titleLines = capWrap(meas, title, inner);
+  if (titleLines.length > 3) {
+    titleLines = titleLines.slice(0, 3);
+    let t = titleLines[2];
+    while (t.length > 1 && meas.measureText(t + '…').width > inner) t = t.slice(0, -1);
+    titleLines[2] = t + '…';
+  }
+  capF(meas, 12, 700);
+  const subLines = sub ? capWrap(meas, sub, inner).slice(0, 2) : [];
+  const secLines = secs.map((s) => {
+    const lines = [];
+    capF(meas, 12, 700);
+    for (const p of s.ps) lines.push(...capWrap(meas, p, inner));
+    return { h: s.h, lines };
+  });
+
+  const y0 = pad + 46;                    // 브랜드 + 구분선 아래 (66)
+  const headY = y0;                      // 배지 줄
+  let y = y0 + 26;
+  const titleTop = y; y += titleLines.length * TITLE_LH;
+  const subTop = y; if (subLines.length) y += subLines.length * 16 + 4;
+  const numsTop = y + 4; if (nums.length) y += 4 + 56;
+  const secsTop = y + 8; y = secsTop;
+  for (const s of secLines) y += 18 + s.lines.length * 18.5 + 8;
+  const footBase = Math.max(y + 10, CAP_MIN_H - 22);
+  const H = Math.round(footBase + 22);
+
+  const cv = document.createElement('canvas');
+  cv.width = Math.round(W * S); cv.height = Math.round(H * S);
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(S, 0, 0, S, 0, 0);
+  ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, T.card); bg.addColorStop(1, T.bg);
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+  capBrand(ctx, T, pad, W - pad, pad);
+  capDivider(ctx, T, pad, W - pad, pad + 24);
+
+  /* 배지 줄 — 국가/통화 배지 · 중요도 ★ · 분류 · 판정 */
+  let hx = pad;
+  if (badge) hx += capChip(ctx, T, hx, headY - 2, badge, 'accent') + 6;
+  if (stars) { capF(ctx, 11, 800); ctx.fillStyle = GOLD; ctx.fillText(stars, hx + 2, headY + 12); hx += ctx.measureText(stars).width + 10; }
+  if (verdict) {
+    const vcol = vcls === 'up' ? T.up : vcls === 'down' ? T.down : T.tx3;
+    capF(ctx, 10.5, 800);
+    const vw = ctx.measureText(verdict).width + 14;
+    const vx = W - pad - vw;
+    if (vx > hx + 4) {
+      roundRect(ctx, vx, headY - 2, vw, 20, 6);
+      ctx.fillStyle = withAlpha(vcol, 0.16); ctx.fill();
+      ctx.strokeStyle = withAlpha(vcol, 0.5); ctx.lineWidth = 1; ctx.stroke();
+      ctx.fillStyle = vcol; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(verdict, vx + vw / 2, headY + 8.5);
+      ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    }
+  }
+  if (cat || when) {
+    const catTxt = [cat, when].filter(Boolean).join(' · ');
+    const catRoom = W - pad - hx - (verdict ? 84 : 0);
+    const cf = capFit(ctx, catTxt, Math.max(20, catRoom), 11, 700, 8);
+    capF(ctx, cf.size, 700); ctx.fillStyle = T.tx3;
+    ctx.fillText(cf.text, hx + 2, headY + 12);
+  }
+
+  /* 제목 */
+  capF(ctx, TITLE_FS, 800); ctx.fillStyle = T.tx;
+  titleLines.forEach((ln, i) => ctx.fillText(ln, pad, titleTop + 21 + i * TITLE_LH));
+  /* 부제 */
+  if (subLines.length) {
+    capF(ctx, 12, 700); ctx.fillStyle = T.tx2;
+    subLines.forEach((ln, i) => ctx.fillText(ln, pad, subTop + 13 + i * 16));
+  }
+
+  /* 이전 / 예상 / 실제 3칸 */
+  if (nums.length) {
+    const gap = 6, bw = (inner - gap * (nums.length - 1)) / nums.length;
+    nums.forEach((n, i) => {
+      const bx = pad + i * (bw + gap);
+      roundRect(ctx, bx, numsTop, bw, 52, 10);
+      ctx.fillStyle = n.on ? withAlpha(T.accent, 0.16) : T.panel; ctx.fill();
+      ctx.strokeStyle = n.on ? withAlpha(T.accent, 0.55) : T.line; ctx.lineWidth = 1; ctx.stroke();
+      ctx.textAlign = 'center';
+      capF(ctx, 10, 700); ctx.fillStyle = T.tx3; ctx.fillText(n.l, bx + bw / 2, numsTop + 19);
+      const vf = capFit(ctx, n.v || '–', bw - 14, 15.5, 800, 9);
+      capF(ctx, vf.size, 800); ctx.fillStyle = n.on ? T.accent : T.tx;
+      ctx.fillText(vf.text, bx + bw / 2, numsTop + 40);
+    });
+    ctx.textAlign = 'left';
+  }
+
+  /* 섹션 — 무엇을 보는 지표 / 예상·실제 비교 / 시장 영향 */
+  let sy = secsTop;
+  for (const s of secLines) {
+    if (s.h) {
+      capF(ctx, 11.5, 800); ctx.fillStyle = T.tx2; ctx.textAlign = 'left';
+      ctx.fillText(s.h, pad, sy + 12);
+    }
+    sy += 18;
+    capF(ctx, 12, 700); ctx.fillStyle = T.tx2;
+    for (const ln of s.lines) { ctx.fillText(ln, pad, sy + 13); sy += 18.5; }
+    sy += 8;
+  }
+
+  capFoot(ctx, T, W, pad, footBase);
+  return {
+    cv,
+    name: `market-live-cal-event-${capFileStamp()}.png`,
+    text: `${window.ML ? ML.brand() : '마켓라이브'} · ${title}${when ? ' (' + when + ')' : ''}\nhttps://${CAP_SITE}/`,
+  };
+}
+
+/* v4.9.3 · 모달 헤더 📷 공통 처리 — 그린 카드의 blob 을 openCapModal() 로 열기 */
+async function modalCapOpen(fn, failMsg) {
+  try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (_) {}
+  let out = null;
+  try { out = fn(); } catch (e) { console.warn('modal capture failed', e); }
+  if (!out) { toast(failMsg || '캡처할 내용이 없어요'); return; }
+  const blob = await new Promise((res) => { try { out.cv.toBlob(res, 'image/png'); } catch (_) { res(null); } });
+  if (!blob) { toast('이미지를 만들지 못했어요 · 다시 시도해 주세요'); return; }
+  openCapModal(blob, out.name, out.text, out.cv);
+}
+function bindModalCaps() {
+  const on = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
+  on('#heatCap', () => modalCapOpen(capHeatImage, '히트맵을 캡처하지 못했어요 · 다시 시도해 주세요'));
+  on('#dramCap', () => modalCapOpen(capDramImage, '현물가 캡처할 내용이 없어요'));
+  on('#calModalCap', () => modalCapOpen(capCalModalImage, '지표를 캡처할 내용이 없어요'));
+  on('#artCap', artShareCard);
+}
+
 async function doCapture(kind) {
   if (kind === 'auto' || kind === 'main') kind = capKindForNav();
   if (kind === 'chart') {
