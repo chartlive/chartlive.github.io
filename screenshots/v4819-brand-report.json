@@ -1,0 +1,116 @@
+{
+  "og_sha": "7795d9b5c7fc3ca276d0f1263c437d6a2d0c27f25318634ec729f65ccf9bf0b2",
+  "live_m": {
+    "hasSvg": true,
+    "rects": 6,
+    "polyline": "6.35,18.43 11.35,13.39 18.25,16.39 26.47,9.43",
+    "fillBg": "#0b1120",
+    "w": 28,
+    "h": 28,
+    "x": 12,
+    "y": 10,
+    "svgW": 28,
+    "svgH": 28,
+    "radius": "8px",
+    "overflow": "hidden",
+    "nameX": 44,
+    "gap": 4,
+    "hdrH": 112,
+    "ver": "v4.8.19",
+    "title": "마켓라이브 · 실시간 증시 | 코스피 선물·야간선물·나스닥 선물·외인/기관 수급·램시세",
+    "lang": "ko",
+    "nameText": "마켓라이브",
+    "nameCW": 68,
+    "nameSW": 68
+  },
+  "live_m_ico": {
+    "links": [
+      "icons/apple-touch-icon.png?v=4.8.19",
+      "icons/favicon-64.png?v=4.8.19",
+      "icons/icon-192.png?v=4.8.19",
+      "icons/icon-512.png?v=4.8.19"
+    ],
+    "manifest": {
+      "name": "마켓라이브 · 실시간 증시",
+      "icons": [
+        "icons/icon-192.png?v=4.8.19",
+        "icons/icon-512.png?v=4.8.19",
+        "icons/icon-maskable-512.png?v=4.8.19"
+      ]
+    },
+    "icons": [
+      {
+        "src": "icons/icon-192.png?v=4.8.19",
+        "w": 192
+      },
+      {
+        "src": "icons/icon-512.png?v=4.8.19",
+        "w": 512
+      },
+      {
+        "src": "icons/icon-maskable-512.png?v=4.8.19",
+        "w": 512
+      }
+    ],
+    "manifestStatus": 200,
+    "sw": "ml-v4.8.19"
+  },
+  "live_m_sw": "ml-v4.8.19",
+  "live_d": {
+    "hasSvg": true,
+    "rects": 6,
+    "polyline": "6.35,18.43 11.35,13.39 18.25,16.39 26.47,9.43",
+    "fillBg": "#0b1120",
+    "w": 28,
+    "h": 28,
+    "x": 456,
+    "y": 10,
+    "svgW": 28,
+    "svgH": 28,
+    "radius": "8px",
+    "overflow": "hidden",
+    "nameX": 488,
+    "gap": 4,
+    "hdrH": 112,
+    "ver": "v4.8.19",
+    "title": "마켓라이브 · 실시간 증시 | 코스피 선물·야간선물·나스닥 선물·외인/기관 수급·램시세",
+    "lang": "ko",
+    "nameText": "마켓라이브",
+    "nameCW": 68,
+    "nameSW": 68
+  },
+  "live_d_ico": {
+    "links": [
+      "icons/apple-touch-icon.png?v=4.8.19",
+      "icons/favicon-64.png?v=4.8.19",
+      "icons/icon-192.png?v=4.8.19",
+      "icons/icon-512.png?v=4.8.19"
+    ],
+    "manifest": {
+      "name": "마켓라이브 · 실시간 증시",
+      "icons": [
+        "icons/icon-192.png?v=4.8.19",
+        "icons/icon-512.png?v=4.8.19",
+        "icons/icon-maskable-512.png?v=4.8.19"
+      ]
+    },
+    "icons": [
+      {
+        "src": "icons/icon-192.png?v=4.8.19",
+        "w": 192
+      },
+      {
+        "src": "icons/icon-512.png?v=4.8.19",
+        "w": 512
+      },
+      {
+        "src": "icons/icon-maskable-512.png?v=4.8.19",
+        "w": 512
+      }
+    ],
+    "manifestStatus": 200,
+    "sw": "ml-v4.8.19"
+  },
+  "live_d_sw": "ml-v4.8.19",
+  "live_og_sha": "7795d9b5c7fc3ca276d0f1263c437d6a2d0c27f25318634ec729f65ccf9bf0b2"
+}

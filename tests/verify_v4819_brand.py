@@ -110,10 +110,11 @@ async def run_browser(url, tag, live):
             if ua: kw["user_agent"] = ua
             ctx = await br.new_context(**kw)
             pg = await ctx.new_page()
-            errs, perr, failed = [], [], []
-            pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
+            errs, perr, failed, bad = [], [], [], []
+            pg.on("console", lambda m: errs.append((m.text, (m.location or {}).get("url", ""))) if m.type == "error" else None)
             pg.on("pageerror", lambda e: perr.append(str(e)))
             pg.on("requestfailed", lambda r: failed.append(f"{r.url} :: {r.failure}"))
+            pg.on("response", lambda r: bad.append((r.status, r.url)) if r.status >= 400 else None)
             await pg.goto(url, wait_until="domcontentloaded", timeout=45000)
             await pg.wait_for_timeout(3500)
             try:
@@ -186,9 +187,14 @@ async def run_browser(url, tag, live):
             check(f"[{tag}·{mode}] 파비콘·apple-touch 링크 ?v=4.8.19 (4개)",
                   len(ico["links"]) == 4 and all(s.endswith("?v=4.8.19") for s in ico["links"]), ico["links"])
 
-            check(f"[{tag}·{mode}] JS 예외 0 · 콘솔 오류 0 · 실패 요청 0",
-                  len(perr) == 0 and len(errs) == 0 and len(failed) == 0,
-                  f"pageerror={perr[:3]} console={errs[:3]} failed={failed[:3]}")
+            # 외부 api.upbit.com 429(샌드박스 공유 IP 레이트리밋)는 사이트 오류와 분리해 기록
+            ext429 = [e for e in errs if "upbit.com" in e[0] or "upbit.com" in e[1]]
+            site_errs = [e for e in errs if e not in ext429]
+            same_bad = [b for b in bad if b[1].startswith(url.split("/index.html")[0].split("?")[0].rsplit("/", 0)[0] if live else "http://127.0.0.1")]
+            same_bad = [b for b in bad if b[1].startswith(LIVE) or b[1].startswith("http://127.0.0.1")]
+            check(f"[{tag}·{mode}] JS 예외 0 · 콘솔 오류 0(사이트) · 실패 요청 0 · 동일출처 4xx 0",
+                  len(perr) == 0 and len(site_errs) == 0 and len(failed) == 0 and len(same_bad) == 0,
+                  f"pageerror={perr[:3]} console={site_errs[:3]} failed={failed[:3]} same_origin_4xx={same_bad[:3]} · 외부 upbit 429 x{len(ext429)}")
 
             if live:
                 await pg.wait_for_timeout(1500)

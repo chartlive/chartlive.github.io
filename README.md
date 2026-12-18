@@ -18,6 +18,28 @@
 ![캡처 — 상세 차트(1080px PNG)](screenshots/v423-cap-chart.png)
 ![캡처 공유 모달](screenshots/v423-modal-390x844.png)
 
+## v4.8.19 ✨ 상단 헤더 로고 다크&골드 심볼 교체 · OG 배너 안전 여백본 · 아이콘 캐시 버스터 (2026-12-18)
+
+![v4.8.19 라이브 모바일 390×844 헤더 — 다크&골드 심볼마크](screenshots/v4819-live-m-brand.png)
+![v4.8.19 라이브 데스크톱 1440×900 헤더](screenshots/v4819-live-d-brand.png)
+
+- **헤더 로고(`.brand-mark`) 교체** — 구 파란 그라데이션(`#2547c9→#4f7cff`) SVG 마크 → 확정 다크&골드 1번 심볼(`downloads/ml_mark_7.png` = `icons/icon-192.png`)을 같은 디자인 언어로 옮긴 인라인 벡터
+  - 다크 네이비 라운드 스퀘어(`#0b1120`) + 골드 이중 테두리(`#f59e0b` 바깥 1.5 · 안쪽 헤어라인 0.6/opacity .55) + 골드 캔들 4개 + 크림 지그재그 상승선(`#fef3c7`) + 빨강 LIVE 점(`#ef4444`) — 원본 ml_mark_7의 캔들 좌표·높이·상승선 꼭짓점·점 위치를 실측해 32 viewBox로 비례 축소
+  - 크기 `28×28px` 정사각 · `border-radius:8px` · `overflow:hidden` · 골드 틴트 테두리 섀도. 글자 없는 심볼 전용이라 28px에서도 또렷(앱 아이콘 텍스트는 헤더 옆 `마켓라이브`가 담당)
+  - `.brand` gap `7px → 4px` — 390px 한국어 헤더에서 `마켓라이브`가 말줄임 없이 한 줄에 들어오도록(라이브 v4.8.18: cw 68 = sw 68 유지)
+- **아이콘 캐시 버스터** — 어플 아이콘은 이미 골드 세트(v4.8.12)지만 브라우저·PWA가 구 아이콘을 계속 보지 않도록
+  - `manifest.webmanifest`: `icons[].src` 3종(192·512·maskable-512)·`shortcuts[].icons`에 `?v=4.8.19`, `name`을 `마켓라이브 · 실시간 증시`로 최신화(`short_name` 유지)
+  - `index.html`: `manifest.webmanifest` · `apple-touch-icon` · `favicon-64` · `icon-192` · `icon-512` 링크에 `?v=4.8.19`
+- **OG 배너 교체** — 카톡 공유 미리보기 좌우 테두리 잘림(둥근 모서리 클립) 해결을 위해 좌우 안전 여백 안쪽(`x=145~2255`)으로 다시 만든 `downloads/ml_og_vip13_4.png`(1200×630)로 `og-banner.png` 덮어쓰기 — sha256 `7795d9b5c7fc3ca2…` 바이트 동일(로컬·라이브)
+- **버전 범프**: `app.js` `v4.8.19` · `index.html` `?v=4.8.19`(10개 쿼리 + 링크) · `sw.js` `ml-v4.8.19` · 커밋 `595126a` → `chartlive/chartlive.github.io` `main` 푸시
+- **라이브 실측 검수(`tests/verify_v4819_brand.py` — 로컬 26/26 · 라이브 PASS 32 · FAIL 0)**
+  - 모바일 `390×844`(ko-KR): 헤더 좌상단 다크&골드 벡터 28×28 · radius 8px · `y=10`(48px 행 정중앙) · 로고→브랜드명 gap 4px · `마켓라이브` 말줄임 없음(cw 68 = sw 68)
+  - 데스크톱 `1440×900`: 로고 28×28·radius 8px·정렬 동일, LIVE 칩과 한 줄
+  - manifest 200 · name `마켓라이브 · 실시간 증시` · 아이콘 3종(`?v=4.8.19`) 실제 로드(192·512·512) · 파비콘·apple-touch 링크 4종 `?v=4.8.19`
+  - JS 예외 0 · 동일출처 4xx 0 · 실패 요청 0 · 콘솔 오류 0(사이트) — 외부 `api.upbit.com` 429 x1은 샌드박스 공유 IP 레이트리밋으로 분리 기록
+  - SW 캐시 `ml-v4.8.19` 활성 · 라이브 `og-banner.png` 해시 = 로컬 해시 · 라이브 `index.html`/`sw.js`에 `?v=4.8.19`·`ml-v4.8.19` 확인
+- 스크린샷: `screenshots/v4819-live-m-brand.png` · `v4819-live-d-brand.png` · `v4819-live-m-home.png` · `v4819-live-d-home.png` · 리포트 `v4819-brand-report.json`
+
 ## v4.8.18 📊 시황 리포트 '투자자별 수급' 표에 코스피200 선물 행 추가 (2026-12-18)
 
 ![v4.8.18 모달 — 투자자별 수급 3행(코스피·코스닥·선물)](screenshots/v4818-rpt-flow-table.png)
