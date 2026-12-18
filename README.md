@@ -18,6 +18,29 @@
 ![캡처 — 상세 차트(1080px PNG)](screenshots/v423-cap-chart.png)
 ![캡처 공유 모달](screenshots/v423-modal-390x844.png)
 
+## v4.8.18 📊 시황 리포트 '투자자별 수급' 표에 코스피200 선물 행 추가 (2026-12-18)
+
+![v4.8.18 모달 — 투자자별 수급 3행(코스피·코스닥·선물)](screenshots/v4818-rpt-flow-table.png)
+![v4.8.18 공유 카드 — 수급 표 3행](screenshots/v4818-rpt-card.png)
+
+- **원인**: 워커 리포트 팩트(`rptCollect`)의 `투자자별 수급` / `전일 투자자별 수급`이 코스피·코스닥(`flK`·`flQ`)만 담고 코스피200 선물(FUT)을 빠뜨림 → 표가 2행뿐이었음
+- **워커 `worker/index.js`**
+  - `rptCollect` 병렬 수집에 `naverMarketTrend('FUT')` 추가 → `facts.flow.futures`(`{date, personal, foreign, institution, unit}`), 비면 KV `fut_hist_v1` 최신 일별로 폴백 · `coverage.flowF`
+  - 결정형 리포트 `flowLine(..., '선물')` → `투자자별 수급` · `전일 투자자별 수급` 줄을 `[flK, flQ, flF].filter(Boolean)` 3행으로 (국장 마감·장전·오전·오후 공통)
+  - AI 프롬프트 DATA `수급_억원.선물` + 요약·섹션 가이드·수급 형식 예시에 선물 한 줄 추가, `rptEnsureSections`도 선물 수급 누락 시 보충
+- **프론트 `v483_report.js`**
+  - `parseFlowLine` 시장 접두 확장 — `코스피200 선물` / `선물` 인식(표시명 `선물`), `buildCardCanvases` 수급 행 상한 2 → 3
+  - 모달 4열 표 · 단톡방 복사 텍스트 · 공유 대시보드 카드(1440×1900 이하 1장) 모두 3행(코스피·코스닥·선물)으로 렌더
+- **배포·재생성**: 워커 `deploy.py --no-secrets` → 16:07 KST 배포 · `GET /report/daily?type=close&date=2026-12-18&refresh=1`로 오늘 국장 마감 리포트 재생성(`generatedAt 2026-12-18T07:11:36.655Z`, deterministic — 무료 AI 뉴런 10,000 소진으로 AI 실패 → 결정형 폴백, KV `daily_report:2026-12-18:close`·`latest:close` 갱신)
+  - `facts.flow.futures = {date:'20261218', personal:2646, foreign:6222, institution:-8996}` → `선물 외국인 6,222억원 순매수 · 기관 8,996억원 순매도 · 개인 2,646억원 순매수`
+- **버전 범프**: `app.js` `v4.8.18` · `index.html` `?v=4.8.18` · `sw.js` `ml-v4.8.18` · 커밋 `11993b7` → `chartlive/chartlive.github.io` `main` 푸시
+- **검수(`tests/verify_v4818_report_flow.py`, 라이브 실클릭 — PASS 23 · FAIL 0)**
+  - 오늘 국장 마감 모달: 4열 표 헤더 `시장/외국인/기관/개인` · 3행 `코스피 → 코스닥 → 선물` · 선물 값 `6,222억원 순매수 / 8,996억원 순매도 / 2,646억원 순매수` · 표 가로 넘침 0
+  - 복사 텍스트: `• 선물 수급: 외국인 6,222억원 순매수 · 기관 8,996억원 순매도 · 개인 2,646억원 순매수`
+  - 공유 카드: 1장 1440×1896px(≤1900) · 글자 잘림 0 · 겹침 0 · 카드 선물 행 3값 표시 · 미리보기 모달 `1440×1896px · 1장 고화질`
+  - 다른 타임(pre) 회귀: 1440×1760px · 잘림/겹침 0 · JS 예외·콘솔 오류 0
+- 스크린샷: `screenshots/v4818-rpt-flow-table.png` · `v4818-rpt-modal-flow.png` · `v4818-rpt-card.png` · `v4818-rpt-card-modal.png` · 복사본 `v4818-rpt-copy.txt`
+
 ## v4.8.16 📈 선물 장중 실시간 꺾은선 · 조용한 방문자 집계 · 고검색 SEO (2026-12-18)
 
 ![v4.8.16 홈 선물 매매동향 — 장중 실시간 꺾은선](screenshots/v4816-live-home-fut.png)
