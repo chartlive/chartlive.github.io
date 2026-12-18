@@ -45,7 +45,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '4.8.31b';
+  const VERSION = '4.9.1';
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
   /* ── 전역 ctx ─────────────────────────────────────────── */
@@ -273,6 +273,16 @@
     prAmen: ['아멘 · 함께 기도', 'Amen · Pray together', '阿们 · 一起祈祷', 'アーメン・共に祈る'],
     prAmenFail: ['아멘을 누르지 못했어요', 'Could not save your Amen', '阿们保存失败', 'アーメンを保存できませんでした'],
     prNote: ['링크·광고·전화번호·HTML 태그는 올릴 수 없어요 · 15초에 한 번 · 최근 30개', 'No links, ads, phone numbers or HTML · once per 15s · latest 30', '不能发链接、广告、电话或HTML标签 · 每15秒一次 · 最近30条', 'リンク・広告・電話番号・HTMLタグ禁止・15秒に1回・最新30件'],
+    /* v4.9.1 · ⛪ 3D 기도성전 + 조이스틱 + AI 동료 개미 */
+    chTitle: ['3D 기도성전', '3D Prayer Chapel', '3D 祈祷圣殿', '3D 祈りの聖堂'],
+    chSub: ['조이스틱으로 성전을 거닐고 제단 앞에서 기도해요', 'Walk the chapel with the joystick and pray at the altar', '用摇杆在圣殿中漫步，在祭坛前祈祷', 'スティックで聖堂を歩き、祭壇の前で祈ろう'],
+    chFull: ['전체화면', 'Fullscreen', '全屏', '全画面'],
+    chClose: ['닫기', 'Close', '关闭', '閉じる'],
+    chHint: ['🕹 조이스틱 · WASD/방향키', '🕹 Joystick · WASD/Arrows', '🕹 摇杆 · WASD/方向键', '🕹 スティック・WASD/矢印'],
+    chJoy: ['이동 조이스틱', 'Move joystick', '移动摇杆', '移動スティック'],
+    chLoading: ['성전을 준비하는 중…', 'Preparing the chapel…', '正在准备圣殿…', '聖堂を準備中…'],
+    chFail: ['3D 성전을 불러오지 못했어요', 'Could not load the chapel', '无法加载圣殿', '聖堂を読み込めませんでした'],
+    chMe: ['나', 'Me', '我', '私'],
     brTitle: ['뇌동매매 브레이크', 'Anti-FOMO brake', '防冲动交易刹车', '衝動売買ブレーキ'],
     brSub: ['추격매수 충동이 올 때 10초만 숨 고르기', 'Ten seconds to breathe before chasing a stock', '想追高时先深呼吸10秒', '追い買いの衝動が来たら10秒だけ深呼吸'],
     brLede: ['"지금 추격매수 마렵다" 싶으면 눌러요. 10초 동안 냉정한 한마디를 보며 정말 살지 다시 생각해요.', 'Tap it when the urge to chase hits. Read one cold truth for 10 seconds, then decide again.', '“现在好想追高”时按一下，10秒内看一句冷静的话再想想。', '「今すぐ追い買いしたい」と思ったら押す。10秒間シビアな一言を読んで、もう一度考えよう。'],
@@ -3220,6 +3230,1050 @@
     setTimeout(() => { if (raf) { try { cancelAnimationFrame(raf); } catch (_) {} } try { canvas.remove(); } catch (_) {} }, DUR + 450);
   }
 
+  /* ══════════════════════════════════════════════════════════════════
+     v4.9.1 · ⛪ 3D 기도성전 — Three.js 3D 예배당(실패 시 2D 캔버스 폴백)
+     + 가상 조이스틱(터치·마우스 드래그 · PC WASD/방향키) + 전체화면
+     + 🤖 AI 동료 개미 신도 NPC (자연스러운 산책·기도·말풍선)
+     ══════════════════════════════════════════════════════════════════ */
+  let THREE_PROMISE = null;
+  function loadThreeOnce() {
+    if (typeof window === 'undefined') return Promise.resolve(null);
+    if (window.THREE && window.THREE.WebGLRenderer) return Promise.resolve(window.THREE);
+    if (THREE_PROMISE) return THREE_PROMISE;
+    THREE_PROMISE = new Promise((resolve) => {
+      let done = false;
+      const finish = (v) => { if (done) return; done = true; resolve(v || null); };
+      try {
+        const s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js';
+        s.async = true;
+        s.onload = () => finish(window.THREE && window.THREE.WebGLRenderer ? window.THREE : null);
+        s.onerror = () => finish(null);
+        document.head.appendChild(s);
+        setTimeout(() => finish(window.THREE && window.THREE.WebGLRenderer ? window.THREE : null), 9000);
+      } catch (_) { finish(null); }
+    });
+    return THREE_PROMISE;
+  }
+  function webglOk() {
+    try {
+      const c = document.createElement('canvas');
+      return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl') || c.getContext('experimental-webgl')));
+    } catch (_) { return false; }
+  }
+
+  /* 성전 월드 좌표 — x 좌우(-6..6) · z 앞뒤(제단 -6.35 .. 입구 10.4) · y 높이 */
+  const CH_BOUNDS = { xMin: -6.0, xMax: 6.0, zMin: -6.35, zMax: 10.4 };
+  const CH_PRAY_ZONE = { x: 0, z: -5.55, r: 1.75 };
+  const CH_PRAY_SPOT = { x: 0, z: -5.95 };
+  const CH_PEW_ROWS = [-3.2, -1.0, 1.2, 3.4, 5.6];
+  const CH_PEWS = [];
+  CH_PEW_ROWS.forEach((z) => {
+    CH_PEWS.push({ x0: -4.95, x1: -1.25, z0: z - 0.42, z1: z + 0.42 });
+    CH_PEWS.push({ x0: 1.25, x1: 4.95, z0: z - 0.42, z1: z + 0.42 });
+  });
+  const CH_PEW_CX = 3.1, CH_PEW_W = 3.6;
+  const CH_NPC_SPOTS = [{ x: -1.55, z: -5.85 }, { x: 0, z: -5.5 }, { x: 1.55, z: -5.85 }];
+  const CH_NPC_DEFS = [
+    { nick: '새벽의촛불', outfit: 0x3f6fd8, x0: -1.6, z0: -4.3, goPrayAt: 0 },
+    { nick: '은혜받은개미', outfit: 0x2f9e6e, x0: 0, z0: 1.6, goPrayAt: 5 },
+    { nick: '적립식성도', outfit: 0xc2662e, x0: -2.8, z0: 7.9, goPrayAt: 10 },
+    { nick: '마음놓고홀딩', outfit: 0x8a58cf, x0: 1.5, z0: -4.3, goPrayAt: 2.4 },
+    { nick: '찬양하는직장인', outfit: 0xb83f60, x0: 0, z0: 5.8, goPrayAt: 15 },
+  ];
+  /* NPC 말풍선 폴백 — 기도 목록이 비었을 때 쓰는 기독교+개미 감성 기도 */
+  const CH_FALLBACK_PRAYERS = [
+    '주여 오늘 뇌동매매 이기게 하소서',
+    '나스닥 양전 감사드립니다',
+    '물린 계좌 지혜롭게 풀게 하소서',
+    '손절할 용기와 홀딩할 인내를 주소서',
+    '오늘도 분산투자로 평안하게 하소서',
+    '월급날마다 적립식으로 모으게 하소서',
+    '급등주에 혹하지 않게 하소서',
+    '가족 모두 건강하게 지켜주소서',
+    '매수 타이밍을 기다리는 절제를 주소서',
+    '이번 한 주도 지혜로운 투자 되게 하소서',
+    '손실 만회에 조급해하지 않게 하소서',
+    '장 마감 후 마음이 평안하게 하소서',
+    '추격매수 충동을 이기는 힘을 주소서',
+    '오늘의 일용할 양식 감사합니다',
+    '잃은 것보다 가진 것 감사하게 하소서',
+  ];
+
+  function chAngleDelta(to, from) {
+    let d = (to - from) % (Math.PI * 2);
+    if (d > Math.PI) d -= Math.PI * 2;
+    if (d < -Math.PI) d += Math.PI * 2;
+    return d;
+  }
+  /* 성전 경계·장의자 충돌 검사 */
+  function chCollides(x, z) {
+    if (x < CH_BOUNDS.xMin || x > CH_BOUNDS.xMax || z < CH_BOUNDS.zMin || z > CH_BOUNDS.zMax) return true;
+    const r = 0.3;
+    for (let i = 0; i < CH_PEWS.length; i++) {
+      const p = CH_PEWS[i];
+      if (x > p.x0 - r && x < p.x1 + r && z > p.z0 - r && z < p.z1 + r) return true;
+    }
+    return false;
+  }
+  /* 중앙 통로를 거쳐 가는 2구간 경로 — NPC 가 장의자를 뚫고 지나가지 않게 */
+  function chPath(from, to) {
+    const pts = [];
+    const fromAisle = Math.abs(from.x) < 0.95;
+    const toAisle = Math.abs(to.x) < 0.95;
+    if (!fromAisle) pts.push({ x: 0, z: from.z });
+    if (!toAisle) pts.push({ x: 0, z: to.z });
+    else if (!fromAisle) pts.push({ x: 0, z: to.z });
+    pts.push({ x: to.x, z: to.z });
+    return pts;
+  }
+
+  /* ── 2D 폴백용 간이 투영(Three.js 로드 실패 시) ─────────────────── */
+  function chProj2D(x, y, z, w, h) {
+    const depth = Math.max(0, Math.min(1.35, (z + 13) / 24));
+    const scale = 0.55 + depth * 0.62;
+    const px = w / 2 + x * (w / 16) * scale * 1.2;
+    const floorY = h * 0.33 + depth * h * 0.55;
+    const py = floorY - y * (h / 16) * scale;
+    return { x: px, y: py, s: scale, visible: true };
+  }
+  function create2DView(canvas, W) {
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+    const D = { w: 320, h: 240 };
+    let dpr = 1;
+    const GLASS = ['#ffb347', '#e0455a', '#4a7bff', '#39c98a', '#9b6bff', '#ffe08a', '#45d0d0', '#ff7a59'];
+    function P(x, y, z) { return chProj2D(x, y, z, D.w, D.h); }
+    function quad(a, b, c, d, fill) {
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineTo(c.x, c.y); ctx.lineTo(d.x, d.y); ctx.closePath();
+      ctx.fillStyle = fill; ctx.fill();
+    }
+    function rectProj(x0, y0, z0, x1, y1, z1, fill) {
+      const a = P(x0, y0, z0), b = P(x1, y0, z0), c = P(x1, y1, z1), d = P(x0, y1, z1);
+      quad(a, b, c, d, fill);
+    }
+    function box2(x0, x1, y0, y1, zf, zb, cFront, cTop) {
+      /* zf = 가까운 면, zb = 먼 면 */
+      quad(P(x0, y0, zf), P(x1, y0, zf), P(x1, y1, zf), P(x0, y1, zf), cFront);
+      quad(P(x0, y1, zf), P(x1, y1, zf), P(x1, y1, zb), P(x0, y1, zb), cTop);
+    }
+    function drawChar(c, outfit, isMe) {
+      const k = Math.max(0, Math.min(1, c.pray || 0)), kk = k * k * (3 - 2 * k);
+      const base = P(c.x, 0, c.z), u = (D.w / 16) * base.s;
+      const sw = c.moving && kk < 0.1 ? Math.sin(c.walk) * 0.55 : 0;
+      const bob = c.moving && kk < 0.1 ? Math.abs(Math.sin(c.walk)) * 0.05 * u : 0;
+      const hgt = (1.72 - 0.55 * kk) * u;
+      const bx = base.x, by = base.y - bob;
+      if (isMe) {
+        ctx.save(); ctx.strokeStyle = 'rgba(255,214,130,.85)'; ctx.lineWidth = Math.max(1.5, u * 0.06);
+        ctx.shadowColor = 'rgba(255,200,90,.9)'; ctx.shadowBlur = 10;
+        ctx.beginPath(); ctx.ellipse(bx, by, u * 0.62, u * 0.2, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+      }
+      /* 다리 */
+      ctx.strokeStyle = '#3a2616'; ctx.lineWidth = Math.max(1.6, u * 0.12); ctx.lineCap = 'round';
+      const legLen = u * (0.38 - 0.2 * kk);
+      const lx = Math.sin(sw) * u * 0.22 * (1 - kk), rx2 = -lx;
+      const legY = by - legLen * 0.15;
+      ctx.beginPath(); ctx.moveTo(bx - u * 0.15, legY); ctx.lineTo(bx - u * 0.15 + (kk > 0.5 ? -u * 0.26 : lx), by); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(bx + u * 0.15, legY); ctx.lineTo(bx + u * 0.15 + (kk > 0.5 ? u * 0.26 : rx2), by); ctx.stroke();
+      /* 몸통 */
+      const bodyH = u * 0.62 * (1 - 0.18 * kk);
+      const bodyW = u * 0.62;
+      const bodyTop = by - bodyH - u * 0.34;
+      ctx.fillStyle = '#' + ('000000' + outfit.toString(16)).slice(-6);
+      ctx.beginPath();
+      const r = bodyW * 0.36;
+      ctx.moveTo(bx - bodyW / 2 + r, bodyTop);
+      ctx.lineTo(bx + bodyW / 2 - r, bodyTop);
+      ctx.quadraticCurveTo(bx + bodyW / 2, bodyTop, bx + bodyW / 2, bodyTop + r);
+      ctx.lineTo(bx + bodyW / 2, by - legLen * 0.15 - 0);
+      ctx.lineTo(bx - bodyW / 2, by - legLen * 0.15);
+      ctx.lineTo(bx - bodyW / 2, bodyTop + r);
+      ctx.quadraticCurveTo(bx - bodyW / 2, bodyTop, bx - bodyW / 2 + r, bodyTop);
+      ctx.fill();
+      /* 팔 */
+      ctx.strokeStyle = '#' + ('000000' + outfit.toString(16)).slice(-6); ctx.lineWidth = Math.max(1.6, u * 0.13);
+      if (kk > 0.4) {
+        /* 두 손 모으기 */
+        ctx.beginPath(); ctx.moveTo(bx - u * 0.3, bodyTop + u * 0.16); ctx.lineTo(bx, bodyTop + u * 0.34); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(bx + u * 0.3, bodyTop + u * 0.16); ctx.lineTo(bx, bodyTop + u * 0.34); ctx.stroke();
+      } else {
+        ctx.beginPath(); ctx.moveTo(bx - u * 0.3, bodyTop + u * 0.14); ctx.lineTo(bx - u * 0.42 - sw * u * 0.2, bodyTop + u * 0.5); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(bx + u * 0.3, bodyTop + u * 0.14); ctx.lineTo(bx + u * 0.42 + sw * u * 0.2, bodyTop + u * 0.5); ctx.stroke();
+      }
+      /* 머리 */
+      const hr = u * 0.3;
+      const hy = bodyTop - hr * 0.8 + kk * u * 0.12;
+      ctx.fillStyle = '#ffd7ae'; ctx.beginPath(); ctx.arc(bx, hy, hr, 0, Math.PI * 2); ctx.fill();
+      /* 더듬이 */
+      ctx.strokeStyle = '#2a1c12'; ctx.lineWidth = Math.max(1, u * 0.06);
+      ctx.beginPath(); ctx.moveTo(bx - hr * 0.3, hy - hr * 0.8); ctx.lineTo(bx - hr * 0.7, hy - hr * 1.5); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(bx + hr * 0.3, hy - hr * 0.8); ctx.lineTo(bx + hr * 0.7, hy - hr * 1.5); ctx.stroke();
+      /* 눈 */
+      ctx.fillStyle = '#2a1c12';
+      ctx.beginPath(); ctx.arc(bx - hr * 0.34, hy + hr * 0.05, Math.max(1, u * 0.045), 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(bx + hr * 0.34, hy + hr * 0.05, Math.max(1, u * 0.045), 0, Math.PI * 2); ctx.fill();
+      if (hgt < 0) return;
+    }
+    const api = {
+      mode: '2d',
+      dispose() {},
+      resize(w, h) {
+        D.w = w; D.h = h;
+        dpr = Math.min(2, window.devicePixelRatio || 1);
+        canvas.width = Math.max(1, Math.round(w * dpr)); canvas.height = Math.max(1, Math.round(h * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      },
+      project(x, y, z) {
+        const p = chProj2D(x, y, z, D.w, D.h);
+        return { x: p.x, y: p.y, visible: p.x > -60 && p.x < D.w + 60 };
+      },
+      render() {
+        const w = D.w, h = D.h, t = W.time, boost = W.candleBoost;
+        const g = ctx.createLinearGradient(0, 0, 0, h);
+        g.addColorStop(0, '#1c1338'); g.addColorStop(0.5, '#130d26'); g.addColorStop(1, '#090612');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+        /* 은은한 금빛 빛줄기 */
+        ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        for (let i = 0; i < 5; i++) {
+          const bx = -2.9 + i * 1.45;
+          const a = P(bx * 0.55, 10.5, -9.5), b = P(bx * 0.55 + 0.7, 10.5, -9.5), c = P(bx + 0.9, 1.2, -8.6), d = P(bx - 0.9, 1.2, -8.6);
+          const bg = ctx.createLinearGradient(a.x, a.y, (c.x + d.x) / 2, (c.y + d.y) / 2);
+          const al = 0.16 + 0.05 * Math.sin(t * 0.7 + i) + 0.08 * boost;
+          bg.addColorStop(0, 'rgba(255,226,150,' + al.toFixed(3) + ')'); bg.addColorStop(1, 'rgba(255,200,90,0)');
+          ctx.fillStyle = bg; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineTo(c.x, c.y); ctx.lineTo(d.x, d.y); ctx.closePath(); ctx.fill();
+        }
+        ctx.restore();
+        /* 뒤벽 · 옆벽 · 바닥 */
+        quad(P(-7.4, 0, -12.7), P(7.4, 0, -12.7), P(7.4, 10.5, -12.7), P(-7.4, 10.5, -12.7), '#1e1738');
+        quad(P(-7.4, 0, 11.5), P(-7.4, 0, -12.7), P(-7.4, 10.5, -12.7), P(-7.4, 10.5, 11.5), '#191230');
+        quad(P(7.4, 0, 11.5), P(7.4, 0, -12.7), P(7.4, 10.5, -12.7), P(7.4, 10.5, 11.5), '#191230');
+        quad(P(-7.4, 0, 11.5), P(7.4, 0, 11.5), P(7.4, 0, -12.7), P(-7.4, 0, -12.7), '#141026');
+        quad(P(-0.9, 0.01, 11.4), P(0.9, 0.01, 11.4), P(0.9, 0.01, -7.0), P(-0.9, 0.01, -7.0), '#57162a');
+        /* 스테인드글라스 창문 (양옆) */
+        const WZ = [-8.6, -4.2, 0.2, 4.6, 8.6];
+        for (let si = 0; si < 2; si++) {
+          const sx = si ? 7.32 : -7.32;
+          WZ.forEach((z, zi) => {
+            for (let gy = 0; gy < 4; gy++) {
+              for (let gx = 0; gx < 2; gx++) {
+                const y0 = 2.0 + gy * 0.95, y1 = y0 + 0.95;
+                const z0 = z - 0.9 + gx * 0.9, z1 = z0 + 0.9;
+                ctx.globalAlpha = 0.86;
+                quad(P(sx, y0, z0), P(sx, y0, z1), P(sx, y1, z1), P(sx, y1, z0), GLASS[(si * 3 + zi * 2 + gy * 2 + gx * 3) % GLASS.length]);
+              }
+            }
+          });
+        }
+        ctx.globalAlpha = 1;
+        /* 장미창 */
+        const rc = P(0, 8.6, -12.66), rr = Math.abs(P(1.35, 8.6, -12.66).x - rc.x);
+        for (let i = 0; i < 12; i++) {
+          ctx.beginPath(); ctx.moveTo(rc.x, rc.y);
+          ctx.arc(rc.x, rc.y, rr, i * Math.PI / 6, (i + 1) * Math.PI / 6);
+          ctx.closePath(); ctx.fillStyle = GLASS[i % GLASS.length]; ctx.globalAlpha = 0.88; ctx.fill();
+        }
+        ctx.globalAlpha = 1; ctx.fillStyle = '#fff2c4'; ctx.beginPath(); ctx.arc(rc.x, rc.y, rr * 0.24, 0, Math.PI * 2); ctx.fill();
+        /* 큰 금빛 십자가 */
+        ctx.save();
+        ctx.shadowColor = 'rgba(255,206,110,' + (0.85 + 0.25 * boost).toFixed(2) + ')'; ctx.shadowBlur = 26;
+        const cg = ctx.createLinearGradient(0, P(0, 7.0, -12.4).y, 0, P(0, 2.6, -12.4).y);
+        cg.addColorStop(0, '#fff0b8'); cg.addColorStop(0.5, '#ffd070'); cg.addColorStop(1, '#d99a36');
+        ctx.fillStyle = cg;
+        rectProj(-0.27, 2.6, -12.32, 0.27, 7.0, -12.32, cg);
+        rectProj(-1.3, 5.4, -12.34, 1.3, 5.95, -12.34, cg);
+        ctx.restore();
+        /* 강단(단상) · 제단 · 촛불 */
+        box2(-3.8, 3.8, 0, 0.5, -7.1, -10.7, '#221a3c', '#2d2352');
+        box2(-1.6, 1.6, 0.5, 1.5, -8.85, -9.95, '#e9d9b8', '#f5e9cc');
+        rectProj(-1.1, 0.62, -8.83, 1.1, 1.24, -8.83, '#7a1f43');
+        const cands = [-1.25, -0.75, -0.25, 0.25, 0.75, 1.25];
+        cands.forEach((cx, i) => {
+          const base = P(cx, 1.5, -9.15), top = P(cx, 2.4, -9.15);
+          ctx.fillStyle = '#f6e9c8'; ctx.fillRect(base.x - Math.max(1.5, top.s * 1.6), top.y, Math.max(3, top.s * 3.2), Math.max(3, base.y - top.y));
+          const fl = 0.86 + 0.14 * Math.sin(t * 9 + i * 1.7) + 0.06 * Math.sin(t * 21 + i);
+          const fr = Math.max(2.2, top.s * (3.6 + 3.2 * boost) * fl);
+          ctx.save(); ctx.shadowColor = 'rgba(255,190,80,.95)'; ctx.shadowBlur = 14 + 10 * boost;
+          ctx.fillStyle = 'rgba(255,214,112,' + (0.85 + 0.15 * boost).toFixed(2) + ')';
+          ctx.beginPath(); ctx.ellipse(top.x, top.y - fr * 0.8, fr * 0.62, fr * 1.25, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        });
+        /* 장의자 2열 × 5줄 (뒤 → 앞) */
+        for (let ri = CH_PEW_ROWS.length - 1; ri >= 0; ri--) {
+          const z = CH_PEW_ROWS[ri];
+          for (let si = 0; si < 2; si++) {
+            const cx = si ? CH_PEW_CX : -CH_PEW_CX;
+            const x0 = cx - CH_PEW_W / 2, x1 = cx + CH_PEW_W / 2;
+            box2(x0, x1, 0, 0.62, z + 0.33, z - 0.33, '#6b4527', '#7c5330');
+            box2(x0, x1, 0.62, 1.46, z - 0.34, z - 0.46, '#70492a', '#c99a48');
+          }
+        }
+        /* 제단 앞 빛나는 기도 존 */
+        const zp = P(CH_PRAY_ZONE.x, 0.02, CH_PRAY_ZONE.z), zr = Math.abs(P(CH_PRAY_ZONE.r, 0.02, CH_PRAY_ZONE.z).x - zp.x);
+        ctx.save(); ctx.strokeStyle = 'rgba(255,214,130,' + (0.4 + 0.35 * boost).toFixed(2) + ')'; ctx.lineWidth = 2;
+        ctx.shadowColor = 'rgba(255,200,90,.85)'; ctx.shadowBlur = 10 + 8 * boost;
+        ctx.beginPath(); ctx.ellipse(zp.x, zp.y, zr, zr * 0.28, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+        /* 캐릭터 — 먼 것부터 */
+        const chars = [];
+        W.npcs.forEach((n) => chars.push({ c: n, outfit: n.outfit, me: false }));
+        chars.push({ c: W.player, outfit: 0x2f6fd8, me: true });
+        chars.sort((a, b) => b.c.z - a.c.z);
+        chars.forEach((ch) => drawChar(ch.c, ch.outfit, ch.me));
+        /* 금빛 파티클 */
+        ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        for (let i = 0; i < W.particles.length; i++) {
+          const q = W.particles[i], p = P(q.x, q.y, q.z);
+          const al = Math.max(0, Math.min(1, q.life / q.max));
+          ctx.fillStyle = 'rgba(255,220,140,' + (0.85 * al).toFixed(3) + ')';
+          ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(1, 2.6 * p.s * (0.6 + 0.4 * al)), 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+        api._ctx = ctx;
+      },
+    };
+    return api;
+  }
+
+  /* ── Three.js 3D 예배당 ─────────────────────────────────────────── */
+  function createThreeView(THREE, canvas, W) {
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, preserveDrawingBuffer: true });
+    renderer.setClearColor(0x080614, 1);
+    try { if (THREE.SRGBColorSpace) renderer.outputColorSpace = THREE.SRGBColorSpace; } catch (_) {}
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.32;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x080614);
+    scene.fog = new THREE.FogExp2(0x0a0718, 0.013);
+    const camera = new THREE.PerspectiveCamera(50, 1.3, 0.1, 160);
+    const D = { w: 320, h: 240 };
+
+    const M = {
+      wall: new THREE.MeshStandardMaterial({ color: 0x241b46, roughness: 0.9, metalness: 0.05 }),
+      wall2: new THREE.MeshStandardMaterial({ color: 0x362b60, roughness: 0.82, metalness: 0.08 }),
+      floor: new THREE.MeshStandardMaterial({ color: 0x1e1838, roughness: 0.9 }),
+      carpet: new THREE.MeshStandardMaterial({ color: 0x5e1626, roughness: 0.95 }),
+      marble: new THREE.MeshStandardMaterial({ color: 0xe6d6b4, roughness: 0.55 }),
+      marbleDark: new THREE.MeshStandardMaterial({ color: 0x3c2f64, roughness: 0.7 }),
+      wood: new THREE.MeshStandardMaterial({ color: 0x83572f, roughness: 0.68 }),
+      woodDark: new THREE.MeshStandardMaterial({ color: 0x5d3b22, roughness: 0.8 }),
+      gold: new THREE.MeshStandardMaterial({ color: 0xffe08c, emissive: 0xffbf52, emissiveIntensity: 1.1, metalness: 0.6, roughness: 0.26 }),
+      goldDim: new THREE.MeshStandardMaterial({ color: 0xd9a84e, emissive: 0x8a5c1c, emissiveIntensity: 0.35, metalness: 0.6, roughness: 0.36 }),
+      cloth: new THREE.MeshStandardMaterial({ color: 0x7a1f43, roughness: 0.8 }),
+      candle: new THREE.MeshStandardMaterial({ color: 0xf6e9c8, emissive: 0xffd98a, emissiveIntensity: 0.3, roughness: 0.5 }),
+      flame: new THREE.MeshBasicMaterial({ color: 0xffd070 }),
+      skin: new THREE.MeshStandardMaterial({ color: 0xffd7ae, roughness: 0.62 }),
+      dark: new THREE.MeshStandardMaterial({ color: 0x2a1c12, roughness: 0.7 }),
+    };
+
+    const add = (geo, mat, x, y, z, rx, ry, rz) => {
+      const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z);
+      if (rx) m.rotation.x = rx; if (ry) m.rotation.y = ry; if (rz) m.rotation.z = rz;
+      scene.add(m); return m;
+    };
+    const B = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+    const C = (rt, rb, h, seg) => new THREE.CylinderGeometry(rt, rb, h, seg || 12);
+    const SP = (r, a, b) => new THREE.SphereGeometry(r, a || 16, b || 12);
+    const CN = (r, h, seg) => new THREE.ConeGeometry(r, h, seg || 8);
+
+    const texCanvas = (w, h, draw) => {
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      draw(c.getContext('2d'), w, h);
+      const t = new THREE.CanvasTexture(c);
+      try { if (THREE.SRGBColorSpace) t.colorSpace = THREE.SRGBColorSpace; } catch (_) {}
+      return t;
+    };
+    const GLASS_COLS = ['#ffb347', '#e0455a', '#4a7bff', '#39c98a', '#9b6bff', '#ffe08a', '#45d0d0', '#ff7a59', '#6aa9ff'];
+    function stainedTex(seed) {
+      return texCanvas(128, 256, (x) => {
+        x.fillStyle = '#120c08'; x.fillRect(0, 0, 128, 256);
+        let i = 0;
+        for (let gy = 0; gy < 8; gy++) {
+          for (let gx = 0; gx < 4; gx++) {
+            i++;
+            const h = ((seed * 131 + i * 71 + gx * 17 + gy * 29) % 997) / 997;
+            x.fillStyle = GLASS_COLS[Math.floor(h * GLASS_COLS.length) % GLASS_COLS.length];
+            x.globalAlpha = 0.84 + 0.16 * ((h * 7) % 1);
+            x.fillRect(6 + gx * 30 + 1.5, 6 + gy * 30 + 1.5, 27, 27);
+            x.globalAlpha = 0.35; x.fillStyle = '#fff6d8';
+            x.beginPath(); x.arc(6 + gx * 30 + 15, 6 + gy * 30 + 15, 4 + h * 4, 0, Math.PI * 2); x.fill();
+          }
+        }
+        x.globalAlpha = 1;
+        x.fillStyle = '#ffe9a8';
+        x.fillRect(56, 32, 16, 80); x.fillRect(38, 54, 52, 16);
+        x.strokeStyle = '#1a1208'; x.lineWidth = 4; x.strokeRect(2, 2, 124, 252);
+      });
+    }
+    function roseTex() {
+      return texCanvas(256, 256, (x) => {
+        x.fillStyle = '#0d0812'; x.fillRect(0, 0, 256, 256);
+        const cx = 128, cy = 128, R = 118;
+        for (let i = 0; i < 16; i++) {
+          x.beginPath(); x.moveTo(cx, cy); x.arc(cx, cy, R, i * Math.PI / 8, (i + 1) * Math.PI / 8); x.closePath();
+          x.fillStyle = GLASS_COLS[i % GLASS_COLS.length]; x.globalAlpha = 0.92; x.fill();
+        }
+        x.globalAlpha = 1; x.fillStyle = '#fff2c4'; x.beginPath(); x.arc(cx, cy, 30, 0, Math.PI * 2); x.fill();
+        x.strokeStyle = '#1a1208'; x.lineWidth = 6;
+        for (let i = 0; i < 16; i++) { x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + Math.cos(i * Math.PI / 8) * R, cy + Math.sin(i * Math.PI / 8) * R); x.stroke(); }
+        x.beginPath(); x.arc(cx, cy, R, 0, Math.PI * 2); x.stroke();
+        x.beginPath(); x.arc(cx, cy, 30, 0, Math.PI * 2); x.stroke();
+      });
+    }
+    function beamTex() {
+      return texCanvas(64, 256, (x) => {
+        const g = x.createLinearGradient(0, 0, 0, 256);
+        g.addColorStop(0, 'rgba(255,228,150,.95)'); g.addColorStop(0.55, 'rgba(255,205,110,.36)'); g.addColorStop(1, 'rgba(255,190,90,0)');
+        x.fillStyle = g; x.fillRect(0, 0, 64, 256);
+        const e = x.createLinearGradient(0, 0, 64, 0);
+        e.addColorStop(0, 'rgba(0,0,0,1)'); e.addColorStop(0.5, 'rgba(0,0,0,0)'); e.addColorStop(1, 'rgba(0,0,0,1)');
+        x.globalCompositeOperation = 'destination-out'; x.fillStyle = e; x.fillRect(0, 0, 64, 256);
+      });
+    }
+    function glowTex() {
+      return texCanvas(128, 128, (x) => {
+        const g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+        g.addColorStop(0, 'rgba(255,236,180,.95)'); g.addColorStop(0.35, 'rgba(255,208,120,.45)'); g.addColorStop(1, 'rgba(255,190,90,0)');
+        x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+      });
+    }
+
+    /* 바닥 · 복도 카펫 */
+    add(B(15.2, 0.3, 26), M.floor, 0, -0.15, -0.2);
+    add(B(1.8, 0.04, 18.4), M.carpet, 0, 0.02, 2.3);
+    add(B(0.07, 0.05, 18.4), M.goldDim, -0.9, 0.022, 2.3);
+    add(B(0.07, 0.05, 18.4), M.goldDim, 0.9, 0.022, 2.3);
+    /* 벽 */
+    add(B(15.2, 10.5, 0.4), M.wall, 0, 5.25, -12.7);
+    add(B(0.4, 10.5, 25.6), M.wall, -7.4, 5.25, -0.1);
+    add(B(0.4, 10.5, 25.6), M.wall, 7.4, 5.25, -0.1);
+    [-10, -5, 0, 5, 10].forEach((z) => {
+      add(B(0.55, 8.2, 0.55), M.wall2, -7.05, 4.1, z);
+      add(B(0.55, 8.2, 0.55), M.wall2, 7.05, 4.1, z);
+    });
+    /* 강단(단상) · 제단 · 제단보 */
+    add(B(7.6, 0.5, 3.6), M.marbleDark, 0, 0.25, -8.9);
+    add(B(7.6, 0.07, 0.12), M.goldDim, 0, 0.5, -7.08);
+    add(B(4.2, 0.24, 0.8), M.marbleDark, 0, 0.12, -6.95);
+    add(B(3.2, 1.02, 1.1), M.marble, 0, 1.01, -9.42);
+    add(B(3.5, 0.12, 1.3), M.goldDim, 0, 1.57, -9.42);
+    add(B(2.2, 0.62, 0.06), M.cloth, 0, 1.06, -8.83);
+    add(B(2.24, 0.07, 0.08), M.gold, 0, 0.77, -8.83);
+    /* 빛나는 금빛 대형 십자가 */
+    add(B(0.58, 4.8, 0.32), M.gold, 0, 4.9, -12.25);
+    add(B(2.95, 0.58, 0.32), M.gold, 0, 5.95, -12.25);
+    const halo = add(new THREE.PlaneGeometry(6.6, 6.6), new THREE.MeshBasicMaterial({ map: glowTex(), transparent: true, opacity: 0.62, depthWrite: false, blending: THREE.AdditiveBlending }), 0, 5.2, -12.46);
+    /* 장미창 */
+    add(new THREE.CircleGeometry(1.35, 36), new THREE.MeshBasicMaterial({ map: roseTex() }), 0, 8.65, -12.48);
+    /* 양쪽 스테인드글라스 창문 */
+    const glassTex = [stainedTex(1), stainedTex(2), stainedTex(3)];
+    const glassMat = glassTex.map((t) => new THREE.MeshBasicMaterial({ map: t }));
+    const WZ = [-8.6, -4.2, 0.2, 4.6, 8.6];
+    WZ.forEach((z, zi) => {
+      [-1, 1].forEach((side) => {
+        const mat = glassMat[(zi + (side > 0 ? 1 : 0)) % glassMat.length];
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 3.9), mat);
+        m.position.set(side * 7.16, 3.9, z);
+        m.rotation.y = side > 0 ? -Math.PI / 2 : Math.PI / 2;
+        scene.add(m);
+        add(B(0.12, 4.1, 0.12), M.goldDim, side * 7.08, 3.9, z - 0.93);
+        add(B(0.12, 4.1, 0.12), M.goldDim, side * 7.08, 3.9, z + 0.93);
+        add(B(0.12, 0.12, 2.0), M.goldDim, side * 7.08, 5.86, z);
+        add(B(0.12, 0.12, 2.0), M.goldDim, side * 7.08, 1.94, z);
+      });
+    });
+    /* 촛불 제단 — 제단 위 6개 + 단상 양옆 촛대 2개 */
+    const flames = [];
+    const candX = [-1.25, -0.75, -0.25, 0.25, 0.75, 1.25];
+    candX.forEach((cx, i) => {
+      add(C(0.03, 0.04, 0.22, 10), M.goldDim, cx, 1.74, -9.15);
+      add(C(0.055, 0.062, 0.42, 10), M.candle, cx, 2.06, -9.15);
+      const f = add(CN(0.07, 0.2, 8), M.flame, cx, 2.4, -9.15);
+      f.userData = { baseY: 2.4, ph: i * 1.3 };
+      flames.push(f);
+    });
+    [-1, 1].forEach((side, i) => {
+      add(C(0.05, 0.1, 1.7, 10), M.goldDim, side * 3.0, 1.35, -8.3);
+      add(C(0.07, 0.08, 0.46, 10), M.candle, side * 3.0, 2.46, -8.3);
+      const f = add(CN(0.085, 0.24, 8), M.flame, side * 3.0, 2.86, -8.3);
+      f.userData = { baseY: 2.86, ph: 9 + i * 1.9 };
+      flames.push(f);
+    });
+    /* 나무 장의자 2열 × 5줄 */
+    CH_PEW_ROWS.forEach((z) => {
+      [-1, 1].forEach((side) => {
+        const cx = side * CH_PEW_CX;
+        add(B(CH_PEW_W, 0.18, 0.66), M.wood, cx, 0.62, z);
+        add(B(CH_PEW_W, 0.92, 0.14), M.wood, cx, 1.02, z - 0.34);
+        add(B(CH_PEW_W, 0.06, 0.17), M.goldDim, cx, 1.5, z - 0.34);
+        add(B(0.14, 0.62, 0.56), M.woodDark, cx - 1.6, 0.31, z);
+        add(B(0.14, 0.62, 0.56), M.woodDark, cx + 1.6, 0.31, z);
+        add(B(CH_PEW_W, 0.1, 0.1), M.woodDark, cx, 0.36, z + 0.42);
+      });
+    });
+    /* 하늘에서 내려오는 은은한 금빛 빛줄기 */
+    const beamTexture = beamTex();
+    const beams = [];
+    for (let i = 0; i < 5; i++) {
+      const bm = new THREE.MeshBasicMaterial({ map: beamTexture, transparent: true, opacity: 0.27, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 13.5), bm);
+      mesh.position.set(-2.9 + i * 1.45, 5.3, -6.6);
+      mesh.rotation.x = -0.16; mesh.rotation.z = (i - 2) * 0.035; mesh.rotation.y = (i - 2) * 0.08;
+      scene.add(mesh);
+      beams.push({ mesh, mat: bm, ph: i * 1.1, rz: mesh.rotation.z });
+    }
+    /* 제단 앞 빛나는 기도 존 — 금빛 링 + 은은한 빛무리 */
+    const zoneMat = new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending });
+    const zoneRing = new THREE.Mesh(new THREE.RingGeometry(1.6, 1.78, 48), zoneMat);
+    zoneRing.rotation.x = -Math.PI / 2; zoneRing.position.set(CH_PRAY_ZONE.x, 0.04, CH_PRAY_ZONE.z); scene.add(zoneRing);
+    const zoneDisc = new THREE.Mesh(new THREE.CircleGeometry(1.6, 48), new THREE.MeshBasicMaterial({ map: glowTex(), transparent: true, opacity: 0.2, depthWrite: false, blending: THREE.AdditiveBlending }));
+    zoneDisc.rotation.x = -Math.PI / 2; zoneDisc.position.set(CH_PRAY_ZONE.x, 0.035, CH_PRAY_ZONE.z); scene.add(zoneDisc);
+    /* 조명 */
+    scene.add(new THREE.AmbientLight(0x7a68b0, 1.55));
+    scene.add(new THREE.HemisphereLight(0xa793e6, 0x1a1228, 1.3));
+    const sun = new THREE.DirectionalLight(0xffe4b4, 3.0); sun.position.set(2, 14, 8); scene.add(sun);
+    const altarLight = new THREE.PointLight(0xffc870, 46, 26, 2); altarLight.position.set(0, 2.7, -8.2); scene.add(altarLight);
+    const crossLight = new THREE.PointLight(0xffd27a, 34, 22, 2); crossLight.position.set(0, 5.4, -10.8); scene.add(crossLight);
+
+    /* ── 캐릭터 리그 (머리·몸통·팔·다리 + 더듬이 + 눈) ── */
+    const rigs = [];
+    function buildRig(outfit, isMe) {
+      const g = new THREE.Group();
+      const cloth = new THREE.MeshStandardMaterial({ color: outfit, roughness: 0.58 });
+      const gold = new THREE.MeshStandardMaterial({ color: 0xffd27a, emissive: 0xffb845, emissiveIntensity: isMe ? 1.0 : 0.35, metalness: 0.6, roughness: 0.3 });
+      const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.3, 0.34, 4, 10), cloth); torso.position.y = 0.78; g.add(torso);
+      const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.305, 0.305, 0.08, 12), gold); belt.position.y = 0.62; g.add(belt);
+      const head = new THREE.Mesh(SP(0.31, 20, 16), M.skin); head.position.y = 1.36; g.add(head);
+      /* 더듬이 — 개미 감성 */
+      [-1, 1].forEach((s) => {
+        const a = new THREE.Mesh(C(0.022, 0.022, 0.3, 6), M.dark);
+        a.position.set(s * 0.13, 1.72, 0.02); a.rotation.z = s * 0.32; g.add(a);
+        const tip = new THREE.Mesh(SP(0.055, 8, 6), gold); tip.position.set(s * 0.2, 1.87, 0.02); g.add(tip);
+      });
+      /* 눈 */
+      [-1, 1].forEach((s) => {
+        const e = new THREE.Mesh(SP(0.045, 8, 6), M.dark);
+        e.position.set(s * 0.11, 1.4, 0.275); g.add(e);
+      });
+      /* 팔 — 어깨 피벗 */
+      const armL = new THREE.Group(); armL.position.set(-0.36, 1.04, 0);
+      const armLm = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.26, 4, 8), cloth); armLm.position.y = -0.2; armL.add(armLm);
+      const handL = new THREE.Mesh(SP(0.09, 8, 6), M.skin); handL.position.y = -0.4; armL.add(handL); g.add(armL);
+      const armR = new THREE.Group(); armR.position.set(0.36, 1.04, 0);
+      const armRm = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.26, 4, 8), cloth); armRm.position.y = -0.2; armR.add(armRm);
+      const handR = new THREE.Mesh(SP(0.09, 8, 6), M.skin); handR.position.y = -0.4; armR.add(handR); g.add(armR);
+      /* 다리 — 엉덩이 피벗 */
+      const legL = new THREE.Group(); legL.position.set(-0.16, 0.5, 0);
+      const legLm = new THREE.Mesh(new THREE.CapsuleGeometry(0.1, 0.24, 4, 8), M.dark); legLm.position.y = -0.22; legL.add(legLm); g.add(legL);
+      const legR = new THREE.Group(); legR.position.set(0.16, 0.5, 0);
+      const legRm = new THREE.Mesh(new THREE.CapsuleGeometry(0.1, 0.24, 4, 8), M.dark); legRm.position.y = -0.22; legR.add(legRm); g.add(legR);
+      if (isMe) {
+        const ring = new THREE.Mesh(new THREE.RingGeometry(0.46, 0.6, 28), new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.7, side: THREE.DoubleSide }));
+        ring.rotation.x = -Math.PI / 2; ring.position.y = 0.04; g.add(ring);
+      }
+      g.scale.setScalar(isMe ? 1.08 : 1.0);
+      scene.add(g);
+      return { g, torso, head, armL, armR, legL, legR };
+    }
+    rigs.push(buildRig(0x2f6fd8, true));
+    W.npcs.forEach((n) => rigs.push(buildRig(n.outfit, false)));
+
+    /* 금빛 파티클 (하늘로 솟구침) */
+    const P_MAX = 170;
+    const pPos = new Float32Array(P_MAX * 3);
+    for (let i = 0; i < P_MAX; i++) pPos[i * 3 + 1] = -100;
+    const pGeo = new THREE.BufferGeometry();
+    pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+    const pMat = new THREE.PointsMaterial({ color: 0xffd98a, size: 0.2, transparent: true, opacity: 0.95, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true });
+    const points = new THREE.Points(pGeo, pMat);
+    points.frustumCulled = false;
+    scene.add(points);
+
+    function poseRig(rig, c) {
+      const k = Math.max(0, Math.min(1, c.pray || 0));
+      const kk = k * k * (3 - 2 * k);
+      const moving = !!c.moving && kk < 0.08;
+      const sw = moving ? Math.sin(c.walk) * 0.55 : 0;
+      const bob = moving ? Math.abs(Math.sin(c.walk)) * 0.05 : 0;
+      rig.g.position.set(c.x, -0.3 * kk + bob, c.z);
+      rig.g.rotation.y = c.dir;
+      rig.legL.rotation.x = sw * (1 - kk) + 1.3 * kk;
+      rig.legR.rotation.x = -sw * (1 - kk) + 1.3 * kk;
+      rig.armL.rotation.x = -sw * 0.85 * (1 - kk) - 1.4 * kk;
+      rig.armR.rotation.x = sw * 0.85 * (1 - kk) - 1.4 * kk;
+      rig.armL.rotation.z = 0.1 + 0.72 * kk;
+      rig.armR.rotation.z = -0.1 - 0.72 * kk;
+      rig.head.rotation.x = 0.34 * kk;
+      rig.torso.scale.y = 1 - 0.08 * kk;
+    }
+
+    function project(x, y, z) {
+      const v = new THREE.Vector3(x, y, z).project(camera);
+      return { x: (v.x * 0.5 + 0.5) * D.w, y: (-v.y * 0.5 + 0.5) * D.h, visible: v.z > -1 && v.z < 1 };
+    }
+
+    function fit() {
+      const a = D.w / Math.max(1, D.h);
+      camera.aspect = a;
+      if (a >= 1.25) { camera.fov = 46; camera.position.set(0, 8.2, 19.5); camera.lookAt(0, 2.6, -4.5); }
+      else if (a >= 0.85) { camera.fov = 50; camera.position.set(0, 10.2, 23.5); camera.lookAt(0, 2.2, -4.3); }
+      else { camera.fov = 54; camera.position.set(0, 12.6, 27.5); camera.lookAt(0, 1.8, -4.0); }
+      camera.updateProjectionMatrix();
+    }
+
+    const api = {
+      mode: 'webgl', gl: renderer.getContext(),
+      resize(w, h) {
+        D.w = Math.max(1, w); D.h = Math.max(1, h);
+        renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+        renderer.setSize(D.w, D.h, false);
+        fit();
+      },
+      project,
+      get camera() { return camera; },
+      dispose() { try { renderer.dispose(); } catch (_) {} },
+      render() {
+        const t = W.time, boost = W.candleBoost;
+        /* 캐릭터 포즈 */
+        poseRig(rigs[0], W.player);
+        for (let i = 0; i < W.npcs.length; i++) if (rigs[i + 1]) poseRig(rigs[i + 1], W.npcs[i]);
+        /* 촛불 일렁임 + 기도 시 점화(불꽃 커짐) */
+        for (let i = 0; i < flames.length; i++) {
+          const f = flames[i], ph = f.userData.ph;
+          const fl = 0.86 + 0.14 * Math.sin(t * 9 + ph) + 0.06 * Math.sin(t * 21 + ph * 2);
+          const s = (0.48 + 0.78 * boost) * fl;
+          f.scale.set(0.78 + 0.36 * boost, s, 0.78 + 0.36 * boost);
+          f.position.y = f.userData.baseY + (s - 0.48) * 0.12;
+        }
+        zoneMat.opacity = 0.28 + 0.14 * Math.sin(t * 2.2) + 0.34 * boost;
+        zoneDisc.material.opacity = 0.16 + 0.08 * Math.sin(t * 2.2) + 0.26 * boost;
+        altarLight.intensity = 26 + 64 * boost + 4 * Math.sin(t * 8);
+        crossLight.intensity = 30 + 8 * Math.sin(t * 1.8) + 14 * boost;
+        M.gold.emissiveIntensity = 1.0 + 0.2 * Math.sin(t * 2.2) + 0.35 * boost;
+        halo.material.opacity = 0.7 + 0.1 * Math.sin(t * 1.6) + 0.26 * boost;
+        for (let i = 0; i < beams.length; i++) {
+          const b = beams[i];
+          b.mat.opacity = 0.24 + 0.06 * Math.sin(t * 0.7 + b.ph) + 0.12 * boost;
+          b.mesh.rotation.z = b.rz + Math.sin(t * 0.25 + b.ph) * 0.02;
+        }
+        /* 파티클 */
+        const n = Math.min(P_MAX, W.particles.length);
+        for (let i = 0; i < P_MAX; i++) {
+          if (i < n) { const q = W.particles[i]; pPos[i * 3] = q.x; pPos[i * 3 + 1] = q.y; pPos[i * 3 + 2] = q.z; }
+          else pPos[i * 3 + 1] = -100;
+        }
+        pGeo.attributes.position.needsUpdate = true;
+        pMat.size = 0.17 + 0.05 * Math.sin(t * 7) + 0.06 * boost;
+        renderer.render(scene, camera);
+      },
+    };
+    return api;
+  }
+
+  /* ── ⛪ 3D 기도성전 컨트롤러 — DOM 오버레이(라벨·말풍선·조이스틱·전체화면) + 월드 스텝 ── */
+  function mountPrayerChurch(host, opts) {
+    const o = opts || {};
+    host.classList.add('w480-pr-church');
+    host.innerHTML = `
+      <div class="w480-pr-churchbar">
+        <b class="w480-pr-churchttl">⛪ ${esc(T('chTitle'))}</b>
+        <span class="w480-pr-churchsub">${esc(T('chSub'))}</span>
+        <button type="button" class="w480-pr-fsbtn" aria-pressed="false">⛶ ${esc(T('chFull'))}</button>
+      </div>
+      <div class="w480-pr-3d">
+        <canvas class="w480-pr-cv" aria-label="${esc(T('chTitle'))}"></canvas>
+        <div class="w480-pr-tags"></div>
+        <div class="w480-pr-joy" role="application" aria-label="${esc(T('chJoy'))}"><span class="w480-pr-joy-base" aria-hidden="true"></span><div class="w480-pr-joy-knob"></div></div>
+        <div class="w480-pr-3dhint">${esc(T('chHint'))}</div>
+        <div class="w480-pr-3dload">${esc(T('chLoading'))}</div>
+      </div>`;
+    const stageEl = host.querySelector('.w480-pr-3d');
+    const cv = host.querySelector('.w480-pr-cv');
+    const tagsEl = host.querySelector('.w480-pr-tags');
+    const joyEl = host.querySelector('.w480-pr-joy');
+    const knobEl = host.querySelector('.w480-pr-joy-knob');
+    const loadEl = host.querySelector('.w480-pr-3dload');
+    const fsBtn = host.querySelector('.w480-pr-fsbtn');
+    const ttlEl = host.querySelector('.w480-pr-churchttl');
+    const subEl = host.querySelector('.w480-pr-churchsub');
+    const hintEl = host.querySelector('.w480-pr-3dhint');
+
+    let alive = true, isFull = false, view = null, raf = 0, lastNow = 0, visible = true, ro = null, io = null;
+    let fsParent = null, fsNext = null;
+    const dims = { w: 320, h: 240 };
+
+    const W = {
+      time: 0, praying: false, prayT: 0, prayDur: 0, candleBoost: 0, zoneCool: 0, wasInZone: false, prayAcc: 0,
+      joy: { dx: 0, dy: 0, on: false },
+      keys: { up: false, down: false, left: false, right: false },
+      particles: [],
+      player: { x: 0, z: 7.4, dir: Math.PI, moving: false, walk: 0, pray: 0 },
+      npcs: CH_NPC_DEFS.map((d) => ({
+        nick: d.nick, outfit: d.outfit, x: d.x0, z: d.z0, dir: 0, state: 'walk', path: [], walk: Math.random() * 6,
+        pray: 0, prayT: 0, moving: false, waitT: 0, bubble: '', bubbleOn: false, bubbleUntil: 0, goPrayAt: d.goPrayAt,
+      })),
+    };
+    const player = W.player;
+
+    /* 🏷️ 라벨·말풍선 DOM */
+    const mkTag = (cls, html) => { const d = document.createElement('div'); d.className = 'w480-pr-tag' + (cls ? ' ' + cls : ''); d.innerHTML = html; tagsEl.appendChild(d); return d; };
+    const playerTag = mkTag('w480-pr-tag-me', '<span></span>');
+    const playerTagTxt = playerTag.querySelector('span');
+    playerTagTxt.textContent = (o.getNick && o.getNick()) || T('chMe');
+    const npcTags = [], npcBubs = [];
+    W.npcs.forEach((n) => {
+      npcTags.push(mkTag('', '<span>' + esc(n.nick) + '</span>'));
+      const b = document.createElement('div'); b.className = 'w480-pr-bub'; tagsEl.appendChild(b);
+      npcBubs.push(b);
+    });
+
+    function pickBubbleText(exclude) {
+      const pool = (o.getPool && o.getPool()) || [];
+      const cands = [];
+      for (let i = 0; i < pool.length && i < 16; i++) {
+        const tx = String(pool[i].text || '').trim();
+        if (tx && tx !== exclude) cands.push(tx);
+      }
+      const src = cands.length ? cands : CH_FALLBACK_PRAYERS;
+      return String(src[Math.floor(Math.random() * src.length)]).slice(0, 48);
+    }
+    function spawnParticles(n, x, z, big) {
+      for (let i = 0; i < n; i++) {
+        if (W.particles.length >= 168) break;
+        const a = Math.random() * Math.PI * 2, r = Math.random() * (big ? 1.5 : 0.5);
+        const life = 1.3 + Math.random() * 1.5;
+        W.particles.push({
+          x: x + Math.cos(a) * r, y: (big ? 1.55 : 1.05) + Math.random() * 0.9, z: z + Math.sin(a) * r * 0.6,
+          vx: (Math.random() - 0.5) * 0.9, vy: 1.2 + Math.random() * 1.9, vz: (Math.random() - 0.5) * 0.5,
+          g: 0.32, life: life, max: life, ph: Math.random() * 6.28,
+        });
+      }
+    }
+    function spawnBurst(n) {
+      for (let i = 0; i < n; i++) {
+        if (W.particles.length >= 168) break;
+        const life = 1.5 + Math.random() * 1.5;
+        W.particles.push({
+          x: (Math.random() * 2 - 1) * 1.5, y: 1.7 + Math.random() * 0.7, z: -9.1 + (Math.random() - 0.5) * 0.7,
+          vx: (Math.random() - 0.5) * 0.8, vy: 1.4 + Math.random() * 1.9, vz: (Math.random() - 0.5) * 0.6,
+          g: 0.22, life: life, max: life, ph: Math.random() * 6.28,
+        });
+      }
+    }
+
+    function startPray(dur, src) {
+      W.praying = true; W.prayT = dur; W.prayDur = dur; W.praySrc = src || 'btn';
+      W.wasInZone = true;
+      spawnBurst(64);
+    }
+    function ceremony() { if (alive) startPray(4.8, 'btn'); }
+
+    /* ── 월드 스텝 ── */
+    function movePlayer(dx, dz) {
+      if (dx) { const nx = player.x + dx; if (!chCollides(nx, player.z)) player.x = nx; }
+      if (dz) { const nz = player.z + dz; if (!chCollides(player.x, nz)) player.z = nz; }
+    }
+    function stepPlayer(dt) {
+      const p = player;
+      if (W.praying) {
+        W.prayT -= dt;
+        p.x += (CH_PRAY_SPOT.x - p.x) * Math.min(1, dt * 7);
+        p.z += (CH_PRAY_SPOT.z - p.z) * Math.min(1, dt * 7);
+        p.dir += chAngleDelta(Math.PI, p.dir) * Math.min(1, dt * 9);
+        p.moving = false; p.pray += (1 - p.pray) * Math.min(1, dt * 8);
+        W.prayAcc += dt * 26;
+        while (W.prayAcc >= 1 && W.particles.length < 168) {
+          W.prayAcc -= 1;
+          const life = 1.4 + Math.random() * 1.4;
+          W.particles.push({
+            x: (Math.random() * 2 - 1) * 1.5, y: 1.6 + Math.random() * 0.8, z: -9.1 + (Math.random() - 0.5) * 0.7,
+            vx: (Math.random() - 0.5) * 0.7, vy: 1.3 + Math.random() * 1.8, vz: (Math.random() - 0.5) * 0.4,
+            g: 0.2, life: life, max: life, ph: Math.random() * 6.28,
+          });
+        }
+        if (W.prayAcc > 40) W.prayAcc = 0;
+        if (W.prayT <= 0) { W.praying = false; W.zoneCool = W.time + 3.0; }
+      } else {
+        p.pray += (0 - p.pray) * Math.min(1, dt * 8);
+        let ix = (W.joy.on ? W.joy.dx : 0) + (W.keys.right ? 1 : 0) - (W.keys.left ? 1 : 0);
+        let iz = (W.joy.on ? W.joy.dy : 0) + (W.keys.down ? 1 : 0) - (W.keys.up ? 1 : 0);
+        const m = Math.hypot(ix, iz);
+        if (m > 0.1) {
+          const k = Math.min(1, m) / m;
+          ix *= k; iz *= k;
+          movePlayer(ix * 3.3 * dt, iz * 3.3 * dt);
+          p.dir += chAngleDelta(Math.atan2(ix, iz), p.dir) * Math.min(1, dt * 11);
+          p.moving = true; p.walk += dt * 9.5 * Math.max(0.45, Math.min(1, m));
+        } else { p.moving = false; }
+        const inZone = Math.hypot(p.x - CH_PRAY_ZONE.x, p.z - CH_PRAY_ZONE.z) < CH_PRAY_ZONE.r;
+        if (inZone && !W.wasInZone && W.time >= W.zoneCool) startPray(4.4, 'zone');
+        W.wasInZone = inZone;
+      }
+      const target = W.praying ? 1 : 0;
+      W.candleBoost += (target - W.candleBoost) * Math.min(1, dt * 2.8);
+      for (let i = W.particles.length - 1; i >= 0; i--) {
+        const q = W.particles[i];
+        q.life -= dt;
+        if (q.life <= 0) { W.particles.splice(i, 1); continue; }
+        q.x += q.vx * dt + Math.sin(W.time * 3 + q.ph) * 0.18 * dt;
+        q.y += q.vy * dt; q.z += q.vz * dt; q.vy -= q.g * dt;
+      }
+      if (W.particles.length > 168) W.particles.splice(0, W.particles.length - 168);
+    }
+    function npcChooseNext(n) {
+      if (W.time >= n.goPrayAt) {
+        const spot = CH_NPC_SPOTS[Math.floor(Math.random() * CH_NPC_SPOTS.length)];
+        n.state = 'toAltar'; n.path = chPath(n, spot); n.goPrayAt = W.time + 13 + Math.random() * 13;
+        return;
+      }
+      const r = Math.random(); let t;
+      if (r < 0.35) t = { x: 0, z: -4.4 + Math.random() * 4.6 };
+      else if (r < 0.58) t = { x: (Math.random() * 2 - 1) * 3.9, z: -5.3 + Math.random() * 1.2 };
+      else if (r < 0.78) t = { x: 0, z: 4.4 + Math.random() * 4.0 };
+      else t = { x: (Math.random() * 2 - 1) * 4.0, z: 7.2 + Math.random() * 1.6 };
+      n.state = 'walk'; n.path = chPath(n, t);
+    }
+    function stepNpc(n, dt) {
+      const prayTarget = n.state === 'pray' ? 1 : 0;
+      n.pray += (prayTarget - n.pray) * Math.min(1, dt * 7);
+      if (n.bubbleOn && W.time >= n.bubbleUntil) n.bubbleOn = false;
+      if (n.state === 'pray') {
+        n.ts -= 0; n.prayT -= dt; n.moving = false;
+        if (n.prayT <= 0) { n.state = 'idle'; n.waitT = 0.4 + Math.random() * 1.3; }
+        return;
+      }
+      if (n.state === 'idle') {
+        n.waitT -= dt; n.moving = false;
+        if (n.waitT <= 0) npcChooseNext(n);
+        return;
+      }
+      n.moving = true;
+      let step = 1.55 * dt;
+      while (step > 0 && n.path.length) {
+        const t = n.path[0];
+        const dx = t.x - n.x, dz = t.z - n.z, d = Math.hypot(dx, dz);
+        if (d < 0.03) { n.path.shift(); continue; }
+        const use = Math.min(step, d);
+        n.x += (dx / d) * use; n.z += (dz / d) * use;
+        n.dir += chAngleDelta(Math.atan2(dx, dz), n.dir) * Math.min(1, dt * 10);
+        step -= use;
+        if (use >= d - 1e-6) n.path.shift(); else break;
+      }
+      n.walk += dt * 8.5;
+      if (!n.path.length) {
+        if (n.state === 'toAltar') {
+          n.state = 'pray'; n.prayT = 4.6 + Math.random() * 3.0; n.dir = Math.PI;
+          n.bubble = pickBubbleText(n.bubble); n.bubbleOn = true; n.bubbleUntil = W.time + 2.2 + Math.random() * 1.8;
+          spawnParticles(20, n.x, n.z, false);
+        } else {
+          n.state = 'idle'; n.waitT = 0.5 + Math.random() * 2.2;
+        }
+      }
+    }
+
+    /* ── 라벨·말풍선 위치 갱신 ── */
+    function placeEl(el, p, vis) {
+      if (!vis || p.x < -40 || p.x > dims.w + 40 || p.y < -20 || p.y > dims.h + 60) {
+        if (el.style.visibility !== 'hidden') el.style.visibility = 'hidden';
+        return;
+      }
+      if (el.style.visibility === 'hidden') el.style.visibility = 'visible';
+      el.style.transform = 'translate3d(' + p.x.toFixed(1) + 'px,' + p.y.toFixed(1) + 'px,0) translate(-50%,-100%)';
+    }
+    function updateLabels() {
+      if (!view || !view.project) return;
+      placeEl(playerTag, view.project(player.x, 2.06, player.z), true);
+      for (let i = 0; i < W.npcs.length; i++) {
+        const n = W.npcs[i];
+        const tp = view.project(n.x, 2.02, n.z);
+        placeEl(npcTags[i], tp, true);
+        const b = npcBubs[i];
+        const show = n.bubbleOn && n.bubble && W.time < n.bubbleUntil;
+        if (show) {
+          if (b.textContent !== n.bubble) b.textContent = n.bubble;
+          const bp = view.project(n.x, 2.36, n.z);
+          b.style.transform = 'translate3d(' + bp.x.toFixed(1) + 'px,' + bp.y.toFixed(1) + 'px,0) translate(-50%,-100%)';
+          if (!b.classList.contains('on')) b.classList.add('on');
+        } else if (b.classList.contains('on')) b.classList.remove('on');
+      }
+    }
+
+    /* ── 조이스틱 (터치·마우스 포인터 드래그) ── */
+    let joyPid = null;
+    function joyMove(e) {
+      const r = joyEl.getBoundingClientRect();
+      const cx0 = r.left + r.width / 2, cy0 = r.top + r.height / 2;
+      let dx = (e.clientX - cx0) / (r.width * 0.5), dy = (e.clientY - cy0) / (r.height * 0.5);
+      const m = Math.hypot(dx, dy); if (m > 1) { dx /= m; dy /= m; }
+      W.joy.dx = dx; W.joy.dy = dy; W.joy.on = true;
+      const maxR = r.width * 0.3;
+      knobEl.style.transform = 'translate(' + (dx * maxR).toFixed(1) + 'px,' + (dy * maxR).toFixed(1) + 'px)';
+    }
+    function joyDown(e) {
+      if (joyPid !== null) return;
+      joyPid = e.pointerId;
+      try { joyEl.setPointerCapture(joyPid); } catch (_) {}
+      joyEl.classList.add('on');
+      try { joyMove(e); } catch (_) {}
+      try { e.preventDefault(); } catch (_) {}
+    }
+    function joyMoveEv(e) { if (joyPid === e.pointerId) { try { joyMove(e); } catch (_) {} try { e.preventDefault(); } catch (_) {} } }
+    function joyEnd(e) {
+      if (joyPid === null || (e && e.pointerId !== undefined && e.pointerId !== joyPid)) return;
+      joyPid = null; W.joy.on = false; W.joy.dx = 0; W.joy.dy = 0;
+      joyEl.classList.remove('on'); knobEl.style.transform = '';
+    }
+    joyEl.addEventListener('pointerdown', joyDown);
+    joyEl.addEventListener('pointermove', joyMoveEv);
+    joyEl.addEventListener('pointerup', joyEnd);
+    joyEl.addEventListener('pointercancel', joyEnd);
+    joyEl.addEventListener('lostpointercapture', joyEnd);
+
+    /* ── 키보드 WASD/방향키 (입력칸 타이핑 중·화면 밖에선 무시) ── */
+    const KEY_CODE = { KeyW: 'up', KeyS: 'down', KeyA: 'left', KeyD: 'right', ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
+    function isTyping(e) {
+      const t = e && e.target; if (!t || !t.tagName) return false;
+      const tag = t.tagName.toLowerCase();
+      return tag === 'input' || tag === 'textarea' || tag === 'select' || t.isContentEditable;
+    }
+    function nearViewport() {
+      try { const r = stageEl.getBoundingClientRect(); return r.bottom > 70 && r.top < window.innerHeight - 70; } catch (_) { return false; }
+    }
+    function onKeyDown(e) {
+      if (!alive) return;
+      if (e.key === 'Escape' && isFull) { setFull(false); return; }
+      if (isTyping(e)) return;
+      const k = KEY_CODE[e.code]; if (!k) return;
+      if (!isFull && !nearViewport()) return;
+      W.keys[k] = true;
+      if (e.code.indexOf('Arrow') === 0) { try { e.preventDefault(); } catch (_) {} }
+    }
+    function onKeyUp(e) { const k = KEY_CODE[e.code]; if (k) W.keys[k] = false; }
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+
+    /* ── ⛶ 전체화면 토글 (CSS 고정 오버레이 + body로 잠깐 옮겨 어떤 컨테이너에도 안 갇히게) ── */
+    function setFull(on) {
+      on = !!on;
+      if (on === isFull) return;
+      isFull = on;
+      try {
+        if (isFull) {
+          fsParent = host.parentNode; fsNext = host.nextSibling;
+          document.body.appendChild(host);
+          host.classList.add('fs');
+          document.documentElement.classList.add('w480-pr-fslock');
+        } else {
+          host.classList.remove('fs');
+          document.documentElement.classList.remove('w480-pr-fslock');
+          if (fsParent) { try { fsParent.insertBefore(host, fsNext); } catch (_) { try { fsParent.appendChild(host); } catch (_) {} } }
+          fsParent = null; fsNext = null;
+        }
+      } catch (_) {}
+      fsBtn.innerHTML = isFull ? '✕ ' + esc(T('chClose')) : '⛶ ' + esc(T('chFull'));
+      fsBtn.setAttribute('aria-pressed', isFull ? 'true' : 'false');
+      joyEnd();
+      requestAnimationFrame(() => resize());
+      setTimeout(resize, 160);
+      setTimeout(resize, 420);
+    }
+    fsBtn.addEventListener('click', () => setFull(!isFull));
+
+    /* ── 크기·가시성 ── */
+    function resize() {
+      if (!alive) return;
+      const r = stageEl.getBoundingClientRect();
+      const w = Math.max(120, Math.round(r.width)), h = Math.max(120, Math.round(r.height));
+      dims.w = w; dims.h = h;
+      if (view && view.resize) { try { view.resize(w, h); } catch (_) {} }
+    }
+
+    /* ── 프레임 루프 ── */
+    function loop(now) {
+      if (!alive) return;
+      raf = requestAnimationFrame(loop);
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastNow) / 1000));
+      lastNow = now;
+      if (document.visibilityState === 'hidden') return;
+      if (!visible && !isFull) return;
+      W.time += dt;
+      stepPlayer(dt);
+      for (let i = 0; i < W.npcs.length; i++) stepNpc(W.npcs[i], dt);
+      if (view) { try { view.render(dt); } catch (_) {} }
+      updateLabels();
+    }
+
+    /* ── 초기화 — Three.js 로드 → 실패/WebGL 불가 시 2D 캔버스 폴백 ── */
+    loadThreeOnce().then((T3) => {
+      if (!alive) return;
+      if (T3 && webglOk()) {
+        try { view = createThreeView(T3, cv, W); } catch (_) { view = null; }
+      }
+      if (!view) { try { view = create2DView(cv, W); } catch (_) { view = null; } }
+      if (!view) { if (loadEl) { loadEl.textContent = T('chFail'); loadEl.classList.remove('off'); } return; }
+      if (loadEl) loadEl.classList.add('off');
+      resize();
+      try { if (typeof ResizeObserver !== 'undefined') { ro = new ResizeObserver(() => resize()); ro.observe(stageEl); } } catch (_) {}
+      try {
+        if (typeof IntersectionObserver !== 'undefined') {
+          io = new IntersectionObserver((es) => { visible = !!(es[0] && es[0].isIntersecting); if (visible) resize(); }, { threshold: 0.02 });
+          io.observe(stageEl);
+        }
+      } catch (_) {}
+      window.addEventListener('resize', resize);
+      window.addEventListener('orientationchange', resize);
+      lastNow = performance.now();
+      raf = requestAnimationFrame(loop);
+    });
+
+    const api = {
+      getState() {
+        return {
+          ready: !!view, mode: view ? view.mode : 'none', three: !!(view && view.mode === 'webgl'),
+          isFull, praying: W.praying, candleBoost: Math.round(W.candleBoost * 100) / 100, prayT: Math.round(W.prayT * 100) / 100,
+          time: Math.round(W.time * 10) / 10, particles: W.particles.length, joyOn: W.joy.on,
+          player: { x: Math.round(W.player.x * 100) / 100, z: Math.round(W.player.z * 100) / 100, pray: Math.round(W.player.pray * 100) / 100, dir: Math.round(W.player.dir * 100) / 100 },
+          npcs: W.npcs.map((n) => ({ nick: n.nick, x: Math.round(n.x * 100) / 100, z: Math.round(n.z * 100) / 100, state: n.state, pray: Math.round(n.pray * 100) / 100, bubble: n.bubble, bubbleOn: !!(n.bubbleOn && W.time < n.bubbleUntil) })),
+          bubblesOn: W.npcs.filter((n) => n.bubbleOn && W.time < n.bubbleUntil).length,
+          zone: CH_PRAY_ZONE, spot: CH_PRAY_SPOT,
+        };
+      },
+      project(x, y, z) { return view && view.project ? view.project(x, y, z) : null; },
+      setNick(nick) { try { playerTagTxt.textContent = String(nick || '').trim() || T('chMe'); } catch (_) {} },
+      setFull,
+      ceremony,
+      refresh() {
+        try {
+          ttlEl.textContent = '⛪ ' + T('chTitle'); subEl.textContent = T('chSub'); hintEl.textContent = T('chHint');
+          fsBtn.innerHTML = isFull ? '✕ ' + esc(T('chClose')) : '⛶ ' + esc(T('chFull'));
+        } catch (_) {}
+      },
+      destroy() {
+        alive = false;
+        try { cancelAnimationFrame(raf); } catch (_) {}
+        try { if (ro) ro.disconnect(); } catch (_) {}
+        try { if (io) io.disconnect(); } catch (_) {}
+        window.removeEventListener('keydown', onKeyDown);
+        window.removeEventListener('keyup', onKeyUp);
+        window.removeEventListener('resize', resize);
+        window.removeEventListener('orientationchange', resize);
+        try { joyEl.removeEventListener('pointerdown', joyDown); joyEl.removeEventListener('pointermove', joyMoveEv); joyEl.removeEventListener('pointerup', joyEnd); joyEl.removeEventListener('pointercancel', joyEnd); joyEl.removeEventListener('lostpointercapture', joyEnd); } catch (_) {}
+        try {
+          if (isFull) {
+            host.classList.remove('fs');
+            document.documentElement.classList.remove('w480-pr-fslock');
+            if (fsParent) { try { fsParent.insertBefore(host, fsNext); } catch (_) {} }
+          }
+        } catch (_) {}
+        try { if (view && view.dispose) view.dispose(); } catch (_) {}
+        try { host.innerHTML = ''; } catch (_) {}
+        if (window.__ML_PRAYER3D === api) { try { delete window.__ML_PRAYER3D; } catch (_) { window.__ML_PRAYER3D = null; } }
+      },
+    };
+    try { window.__ML_PRAYER3D = api; } catch (_) {}
+    return api;
+  }
+
   function mountPrayer(container, ctx) {
     if (ctx) setCtx(ctx);
     syncLang();
@@ -3237,6 +4291,7 @@
         <span class="w480-pr-adminon">🛡️ ${esc(T('bmAdminOn'))}</span>
         <button type="button" class="w480-pr-adminout">${esc(T('bmAdminOut'))}</button>
       </div>
+      <div class="w480-pr-church"></div>
       <div class="w480-pr-ticker">
         <span class="w480-pr-cross" aria-hidden="true">✝</span>
         <div class="w480-pr-vp"><div class="w480-pr-track"></div></div>
@@ -3279,12 +4334,15 @@
     let freshId = '';
     const amBusy = {};
 
+    let church = null;
     let nick = store('prayerNick');
     if (!nick || typeof nick !== 'string') { nick = prayerNick(); store('prayerNick', nick); }
     nickEl.value = nick;
+    church = mountPrayerChurch(root.querySelector('.w480-pr-church'), { getPool: () => items, getNick: () => nick });
     function saveNick() {
       const v = String(nickEl.value || '').replace(/[<>&]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14) || prayerNick();
       nickEl.value = v; nick = v; store('prayerNick', v);
+      if (church) church.setNick(v);
     }
 
     /* 🛡️ 관리자 토큰 — 대나무숲과 공유(adminTokenHub) */
@@ -3403,6 +4461,7 @@
           textEl.value = ''; cntEl.textContent = '0/120';
           coolUntil = Date.now() + 15000;
           prayerBurst(sendBtn);
+          if (church) church.ceremony();
           if (tickerEl) {
             tickerEl.classList.remove('flash'); void tickerEl.offsetWidth; tickerEl.classList.add('flash');
             setTimeout(() => { try { tickerEl.classList.remove('flash'); } catch (_) {} }, 1800);
@@ -3520,8 +4579,9 @@
     box(container).appendChild(root);
     return {
       el: root,
-      refresh() { syncLang(); load(); },
-      destroy() { alive = false; clearInterval(timer); clearInterval(coolTimer); offVis(); offAdminSub(); root.remove(); },
+      get church() { return church; },
+      refresh() { syncLang(); load(); if (church) church.refresh(); },
+      destroy() { alive = false; clearInterval(timer); clearInterval(coolTimer); offVis(); offAdminSub(); if (church) church.destroy(); root.remove(); },
     };
   }
 

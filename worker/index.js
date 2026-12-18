@@ -2539,7 +2539,14 @@ async function prayerSave(env, st) {
   st.at = Date.now();
   st.items = st.items.slice(0, PRAYER_MAX);
   const ids = new Set(st.items.map((p) => p.id));
-  for (const k of Object.keys(st.amens)) if (!ids.has(k)) delete st.amens[k];
+  const curSeedSlot = prayerSeedSlot(st.at);
+  for (const k of Object.keys(st.amens)) {
+    if (ids.has(k)) continue;
+    /* v4.9.1 · 시드 기도 아멘은 최근 슬롯 것만 남긴다 */
+    const sm = /^ps([0-9a-z]+)$/.exec(k);
+    if (sm && curSeedSlot - parseInt(sm[1], 36) <= PRAYER_SEED_MAX_AGE + 1) continue;
+    delete st.amens[k];
+  }
   if (st.cd && typeof st.cd === 'object') {
     for (const h of Object.keys(st.cd)) if (st.at - num(st.cd[h]) > 3600 * 1000) delete st.cd[h];
   }
@@ -2575,6 +2582,100 @@ function prayerStamp(keys, st) {
     memPrayer.set(k, now);
     if (st) { if (!st.cd || typeof st.cd !== 'object') st.cd = {}; st.cd[hash32(k)] = now; }
   }
+}
+
+/* ── v4.9.1 · 🤝 기도 목록 자연 참여(시간대별 시드 기도) — KV 쓰기 0으로 전광판이 썰렁하지 않게 ──
+   · 3시간 슬롯마다 1건, 슬롯 번호로 결정적으로 고르는 기도·닉네임(같은 시간대엔 누가 봐도 같은 목록).
+   · KV 에 저장하지 않는다(읽을 때 합성) → KV 쓰기 한도에 부담 0. /prayer/list 가 최근 기도가 뜸할 때만 합쳐 보여준다.
+   · 시드 id 는 'ps' + 슬롯(36진수). 아멘은 기존 st.amens 에 기록하고 기본 아멘 수(1~12)에 더한다. */
+const PRAYER_SEED_SLOT = 3 * 3600 * 1000;
+const PRAYER_SEED_MAX_AGE = 8;      // 최근 8슬롯(24시간)까지만 노출
+const PRAYER_SEEDS = [
+  '주여, 오늘 뇌동매매 이기게 하소서',
+  '나스닥 양전 감사드립니다',
+  '물린 계좌 지혜롭게 풀게 하소서',
+  '손절할 용기와 홀딩할 인내를 주소서',
+  '오늘도 분산투자로 평안하게 하소서',
+  '월급날마다 적립식으로 모으게 하소서',
+  '코스피 회복을 기도합니다',
+  '욕심내지 않고 계획대로 매수하게 하소서',
+  '배당금 들어오는 기쁨 감사합니다',
+  '가족 모두 건강하게 지켜주소서',
+  '급등주에 혹하지 않게 하소서',
+  '매수 타이밍을 기다리는 절제를 주소서',
+  '비트코인 변동성 속에서도 평안을 주소서',
+  '하는 일마다 잘 되게 하소서',
+  '이번 한 주도 지혜로운 투자 되게 하소서',
+  '손실 만회에 조급해하지 않게 하소서',
+  '장 마감 후 마음이 평안하게 하소서',
+  '저축하는 손가락 귀하게 하소서',
+  '아이에게 좋은 본을 보이게 하소서',
+  '추격매수 충동을 이기는 힘을 주소서',
+  '오늘의 일용할 양식 감사합니다',
+  '힘든 계좌지만 소망 잃지 않게 하소서',
+  '미국장 상승 감사드립니다',
+  '환율 변동에도 마음 흔들리지 않게 하소서',
+  '실적 기대하며 인내하게 하소서',
+  '생활비와 투자금 균형 지키게 하소서',
+  '내 계획보다 주의 뜻이 이루어지게 하소서',
+  '잃은 것보다 가진 것 감사하게 하소서',
+  '오늘 하루도 감사한 마음으로 시작합니다',
+  '가정에 평화와 기쁨이 가득하길',
+  '새벽 묵상으로 마음 다스리게 하소서',
+  '작은 수익에도 감사하게 하소서',
+  '장기투자의 열매를 기대하며 기다립니다',
+  '동료와 이웃의 평안을 빌어봅니다',
+  '월급 들어온 것을 감사드립니다',
+  '하루를 마치며 마음의 쉼을 주소서',
+];
+const PRAYER_SEED_NICKS = [
+  '새벽기도성도', '은혜받은개미', '장기투자자', '적립식성도', '평안한하루', '마음놓고홀딩',
+  '손절은짧게', '찬양하는직장인', '기도하는가정', '느긋한투자자', '감사한개미', '소망의씨앗',
+  '절제하는손', '초심지킴이', '주말에도출근', '묵묵한적립러', '빛과소금개미', '마음밭농부',
+  '한결같은사람', '기다림의미학', '담담한계좌', '월급쟁이성도', '새벽의촛불', '조용한개미',
+  '작은씨앗', '믿음으로한걸음', '평범한직장인', '은퇴준비생', '오래가는사람', '건강한습관',
+];
+function prayerSeedHash(s) {
+  let h = 0x9e3779b1 >>> 0;
+  const str = String(s);
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d) >>> 0;
+    h = (h + (h << 7)) >>> 0;
+    h = (h ^ (h >>> 11)) >>> 0;
+  }
+  return h >>> 0;
+}
+function prayerSeedSlot(now) { return Math.floor((now + 9 * 3600 * 1000) / PRAYER_SEED_SLOT); }
+function prayerSeedOf(slot) {
+  const h1 = prayerSeedHash('prayer-seed-text-' + slot);
+  const h2 = prayerSeedHash('prayer-seed-nick-' + slot);
+  const text = PRAYER_SEEDS[h1 % PRAYER_SEEDS.length];
+  const nick = PRAYER_SEED_NICKS[h2 % PRAYER_SEED_NICKS.length];
+  /* 슬롯 시작 + 4분 ~ (슬롯 길이 - 12분) 사이의 어느 시각 — 슬롯이 지날수록 자연스럽게 올라온 것처럼 보인다 */
+  const off = 4 * 60 * 1000 + (h1 >>> 5) % (PRAYER_SEED_SLOT - 16 * 60 * 1000);
+  const ts = slot * PRAYER_SEED_SLOT - 9 * 3600 * 1000 + off;
+  const amen = 1 + ((h2 >>> 7) % 12);
+  return { id: 'ps' + slot.toString(36), nick, text, ts, amen };
+}
+function prayerSeedById(id, now) {
+  const m = /^ps([0-9a-z]+)$/.exec(String(id || ''));
+  if (!m) return null;
+  const slot = parseInt(m[1], 36);
+  if (!Number.isFinite(slot)) return null;
+  const cur = prayerSeedSlot(now);
+  if (slot > cur || cur - slot > PRAYER_SEED_MAX_AGE) return null;
+  return prayerSeedOf(slot);
+}
+function prayerSeedsNow(now, maxAge) {
+  const out = [];
+  const cur = prayerSeedSlot(now);
+  const n = Math.max(1, Math.min(PRAYER_SEED_MAX_AGE, maxAge === undefined ? 6 : maxAge));
+  for (let k = 0; k < n; k++) {
+    const s = prayerSeedOf(cur - k);
+    if (s.ts <= now) out.push(s);   /* 슬롯 안에서도 시각이 지난 시드만 보여 준다 */
+  }
+  return out;
 }
 
 /* ── /translate · 해외 뉴스 한글 번역 ─────────────────────────── */
@@ -4751,9 +4852,9 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders() });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.8.9', site: '4.8.31b', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.9.1', site: '4.9.1', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           kv: !!env.KIS_KV, ai: !!env.AI, aiModel: AI_OK_MODEL || '', gemini: geminiKeys(env).length, plazaAdmin: !!env.PLAZA_ADMIN_PIN,
-          feats: ['hangang', 'trend/futures', 'ranking/kr', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'plaza/admin', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'translate', 'ai/chat', 'share', 'report/daily', 'report/cron', 'short', 'report/v484', 'report/8slot', 'report/live', 'report/list', 'fut_intraday', 'fut_night', 'cftc', 'visit'],
+          feats: ['hangang', 'trend/futures', 'ranking/kr', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'plaza/admin', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'prayer/seeds', 'translate', 'ai/chat', 'share', 'report/daily', 'report/cron', 'short', 'report/v484', 'report/8slot', 'report/live', 'report/list', 'fut_intraday', 'fut_night', 'cftc', 'visit'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
           keyHint: String(env.KIS_APP_KEY || '').slice(-2), night: nightNow(), t: new Date().toISOString() });
       }
@@ -5414,10 +5515,24 @@ export default {
           const who0 = cid0 ? 'cid:' + cid0 : (ip ? 'ip:' + ip : '');
           const ch0 = who0 ? hash32(who0) : '';
           const st0 = await prayerLoad(env);
+          const now0 = Date.now();
           const items0 = st0.items.slice().sort((a, b) => num(b.ts) - num(a.ts)).slice(0, PRAYER_MAX);
+          let out0 = items0.map((x) => prayerOut(x, ch0 && st0.amens[x.id] ? st0.amens[x.id][ch0] : null));
+          /* v4.9.1 · 최근 2시간 내 글이 없거나 목록이 5개 미만이면 시간대별 시드 기도를 합쳐 썰렁하지 않게(KV 쓰기 0) */
+          const recentReal = items0.filter((x) => now0 - num(x.ts) < 2 * 3600 * 1000).length;
+          const seeded = items0.length < 5 || recentReal === 0;
+          if (seeded) {
+            for (const sd of prayerSeedsNow(now0)) {
+              if (items0.some((r) => Math.abs(num(r.ts) - sd.ts) < 2 * 60 * 1000)) continue;
+              const am = st0.amens[sd.id] && typeof st0.amens[sd.id] === 'object' ? st0.amens[sd.id] : null;
+              const extra = am ? Object.keys(am).length : 0;
+              out0.push({ id: sd.id, nick: sd.nick, text: sd.text, ts: sd.ts, amen: sd.amen + extra, mine: !!(am && ch0 && am[ch0]) });
+            }
+            out0 = out0.sort((a, b) => num(b.ts) - num(a.ts)).slice(0, PRAYER_MAX);
+          }
           return jbody({
-            ok: true, ts: Date.now(), count: st0.items.length,
-            items: items0.map((x) => prayerOut(x, ch0 && st0.amens[x.id] ? st0.amens[x.id][ch0] : null)),
+            ok: true, ts: now0, count: st0.items.length, seeded,
+            items: out0,
           }, 200, { 'cache-control': 'no-store' });
         }
         if (request.method !== 'POST') return jbody({ ok: false, error: 'POST only' }, 405);
@@ -5466,7 +5581,18 @@ export default {
         if (!id) return jbody({ ok: false, error: 'id required' }, 400);
         if (!who) return jbody({ ok: false, error: 'clientId required' }, 400);
         const item = st.items.find((x) => x.id === id);
-        if (!item) return jbody({ ok: false, error: 'prayer not found' }, 404);
+        if (!item) {
+          /* v4.9.1 · 시드 기도에도 아멘 가능 — 기본 아멘 수에 st.amens 합계를 더한다 */
+          const sd = prayerSeedById(id, Date.now());
+          if (!sd) return jbody({ ok: false, error: 'prayer not found' }, 404);
+          if (!st.amens[id] || typeof st.amens[id] !== 'object') st.amens[id] = {};
+          const bucket = st.amens[id];
+          let onSeed = false;
+          if (bucket[ch]) { delete bucket[ch]; onSeed = false; } else { bucket[ch] = 1; onSeed = true; }
+          const nSeed = sd.amen + Object.keys(bucket).length;
+          await prayerSave(env, st);
+          return jbody({ ok: true, id, on: onSeed, amen: nSeed, mine: onSeed }, 200, { 'cache-control': 'no-store' });
+        }
         if (!st.amens[id] || typeof st.amens[id] !== 'object') st.amens[id] = {};
         let on = false;
         if (st.amens[id][ch]) {

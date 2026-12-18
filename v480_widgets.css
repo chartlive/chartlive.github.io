@@ -756,3 +756,109 @@ canvas.w480-pr-fx{ position:fixed; inset:0; width:100vw; height:100vh; pointer-e
   .w480-pr-send{ padding:0 8px; font-size:11px; }
   .w480-pr-cnt{ min-width:30px; }
 }
+
+/* ══════════════════════════════════════════════════════════════════════
+   v4.9.1 · ⛪ 3D 기도성전 — Three.js(2D 폴백) · 조이스틱 · 전체화면 · AI 동료 개미
+   ══════════════════════════════════════════════════════════════════════ */
+.w480-pr-church{
+  margin-top:11px; border-radius:16px; overflow:hidden;
+  border:1px solid rgba(241,196,90,.36);
+  background:linear-gradient(180deg, #130e24 0%, #0b0814 100%);
+  box-shadow:inset 0 1px 0 rgba(255,232,170,.09), 0 8px 20px rgba(0,0,0,.32), 0 0 18px rgba(255,190,80,.06);
+}
+.w480-pr-churchbar{ display:flex; align-items:center; gap:8px; padding:8px 10px 7px; min-width:0; }
+.w480-pr-churchttl{ flex:0 0 auto; font-size:12px; font-weight:900; color:#f7d98f; letter-spacing:-.2px; text-shadow:0 0 12px rgba(255,200,90,.35); white-space:nowrap; }
+.w480-pr-churchsub{ flex:1 1 auto; min-width:0; font-size:10px; font-weight:700; color:rgba(244,231,200,.52); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.w480-pr-fsbtn{
+  flex:0 0 auto; height:28px; padding:0 10px; border-radius:9px; white-space:nowrap;
+  border:1px solid rgba(241,196,90,.42); background:rgba(255,205,110,.10); color:#f7d98f;
+  font-size:11px; font-weight:850; letter-spacing:-.2px;
+  box-shadow:inset 0 1px 0 rgba(255,232,170,.10);
+}
+.w480-pr-fsbtn:active{ transform:scale(.96); }
+.w480-pr-fsbtn[aria-pressed="true"]{ background:rgba(255,205,110,.2); border-color:rgba(255,226,160,.8); color:#fff1c8; }
+
+.w480-pr-3d{
+  position:relative; width:100%; aspect-ratio:4 / 3; min-height:220px; max-height:560px;
+  overflow:hidden; background:radial-gradient(90% 80% at 50% 18%, #1c1438 0%, #0a0715 78%);
+  border-top:1px solid rgba(241,196,90,.22);
+  touch-action:pan-y;
+}
+.w480-pr-cv{ position:absolute; inset:0; width:100%; height:100%; display:block; }
+.w480-pr-tags{ position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:2; }
+.w480-pr-tag{
+  position:absolute; left:0; top:0; will-change:transform; white-space:nowrap;
+  display:inline-flex; align-items:center; gap:3px; padding:1px 6px; border-radius:999px;
+  background:rgba(8,6,16,.62); border:1px solid rgba(241,196,90,.26);
+  color:#efe2c2; font-size:9px; font-weight:800; letter-spacing:-.1px;
+  text-shadow:0 1px 2px rgba(0,0,0,.6);
+}
+.w480-pr-tag-me{ border-color:rgba(255,220,140,.85); color:#fff1c8; background:rgba(24,16,6,.72); box-shadow:0 0 10px rgba(255,200,90,.35); }
+.w480-pr-bub{
+  position:absolute; left:0; top:0; max-width:158px; padding:5px 9px 6px; border-radius:12px;
+  background:linear-gradient(180deg, rgba(50,38,78,.97), rgba(24,18,42,.97));
+  border:1px solid rgba(255,214,130,.6); color:#fbe9bf;
+  font-size:10px; line-height:1.42; font-weight:750; letter-spacing:-.1px; word-break:keep-all;
+  box-shadow:0 6px 16px rgba(0,0,0,.45), 0 0 14px rgba(255,200,90,.2);
+  opacity:0; transition:opacity .22s ease; pointer-events:none; will-change:transform, opacity;
+}
+.w480-pr-bub.on{ opacity:1; }
+.w480-pr-bub::after{
+  content:''; position:absolute; left:50%; bottom:-5px; width:9px; height:9px; margin-left:-5px;
+  transform:rotate(45deg); background:rgba(24,18,42,.97);
+  border-right:1px solid rgba(255,214,130,.6); border-bottom:1px solid rgba(255,214,130,.6);
+}
+
+/* 🕹 작은 반투명 가상 조이스틱 (3D 캔버스 왼쪽 아래) */
+.w480-pr-joy{
+  position:absolute; left:12px; bottom:12px; width:78px; height:78px; border-radius:50%; z-index:4;
+  background:radial-gradient(closest-side, rgba(255,220,140,.16), rgba(12,9,24,.52));
+  border:1px solid rgba(241,196,90,.5);
+  box-shadow:inset 0 0 14px rgba(255,200,90,.18), 0 4px 12px rgba(0,0,0,.38);
+  touch-action:none; user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent; cursor:grab;
+}
+.w480-pr-joy.on{ cursor:grabbing; border-color:rgba(255,226,160,.9); box-shadow:inset 0 0 18px rgba(255,214,130,.3), 0 0 16px rgba(255,200,90,.35); }
+.w480-pr-joy-base{
+  position:absolute; inset:0; border-radius:50%; pointer-events:none;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255,232,170,.0) 0 46%, rgba(255,232,170,.22) 47% 49%, transparent 50%),
+    conic-gradient(from 0deg, rgba(255,226,160,.0) 0 79deg, rgba(255,226,160,.28) 80deg 82deg, rgba(255,226,160,.0) 83deg 169deg, rgba(255,226,160,.28) 170deg 172deg, rgba(255,226,160,.0) 173deg 259deg, rgba(255,226,160,.28) 260deg 262deg, rgba(255,226,160,.0) 263deg 349deg, rgba(255,226,160,.28) 350deg 352deg, rgba(255,226,160,.0) 353deg 360deg);
+  opacity:.85;
+}
+.w480-pr-joy-knob{
+  position:absolute; left:50%; top:50%; width:34px; height:34px; margin:-17px 0 0 -17px; border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, #ffe9b0, #d79a36 70%, #8a5a1c);
+  box-shadow:0 2px 8px rgba(0,0,0,.5), 0 0 12px rgba(255,200,90,.5);
+  will-change:transform; pointer-events:none;
+}
+.w480-pr-3dhint{
+  position:absolute; right:8px; bottom:8px; z-index:3; pointer-events:none; white-space:nowrap;
+  font-size:8.5px; font-weight:750; color:rgba(244,231,200,.6);
+  background:rgba(8,6,16,.48); border:1px solid rgba(241,196,90,.16); padding:2px 6px; border-radius:6px;
+}
+.w480-pr-3dload{
+  position:absolute; inset:0; z-index:5; display:grid; place-items:center; padding:12px; text-align:center;
+  font-size:11px; font-weight:800; color:#f0d491; background:rgba(8,6,16,.55); transition:opacity .3s ease;
+}
+.w480-pr-3dload.off{ opacity:0; pointer-events:none; }
+
+/* ⛶ 전체화면 — 화면 전체를 덮는 고정 오버레이 (모달·토스트 아래, 탭바 위) */
+.w480-pr-fslock, .w480-pr-fslock body{ overflow:hidden !important; }
+.w480-pr-church.fs{
+  position:fixed; inset:0; z-index:145; margin:0; border-radius:0; border:0;
+  display:flex; flex-direction:column; background:#080611;
+  box-shadow:none;
+}
+.w480-pr-church.fs .w480-pr-churchbar{ flex:0 0 auto; padding-top:calc(9px + env(safe-area-inset-top, 0px)); padding-left:14px; padding-right:12px; border-bottom:1px solid rgba(241,196,90,.18); }
+.w480-pr-church.fs .w480-pr-3d{ flex:1 1 auto; aspect-ratio:auto; min-height:0; max-height:none; height:auto; border-top:0; touch-action:none; }
+.w480-pr-church.fs .w480-pr-joy{ width:106px; height:106px; left:18px; bottom:calc(20px + env(safe-area-inset-bottom, 0px)); }
+.w480-pr-church.fs .w480-pr-joy-knob{ width:46px; height:46px; margin:-23px 0 0 -23px; }
+.w480-pr-church.fs .w480-pr-tag{ font-size:10px; padding:2px 7px; }
+.w480-pr-church.fs .w480-pr-bub{ font-size:11.5px; max-width:190px; padding:6px 11px 7px; }
+.w480-pr-church.fs .w480-pr-3dhint{ font-size:9.5px; right:12px; bottom:calc(12px + env(safe-area-inset-bottom, 0px)); }
+
+@media (max-width:359px){
+  .w480-pr-churchsub{ display:none; }
+  .w480-pr-joy{ width:68px; height:68px; left:8px; bottom:8px; }
+  .w480-pr-joy-knob{ width:30px; height:30px; margin:-15px 0 0 -15px; }
+}
