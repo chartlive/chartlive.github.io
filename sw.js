@@ -76,8 +76,11 @@
  * v4.8.31: ↩️ 뒤로가기 가드 재작성 — 크로미움 History Manipulation Intervention 대응(pushState 는 실제 사용자 제스처 핸들러 안에서만 · popstate 뒤 재장착 금지 —
  *          한 번에 앱 종료되던 원인 제거) · popstate 시 최상단 모달만 닫기 / 다른 탭이면 홈으로 / 홈이면 2회 안내 토스트 ·
  *          스크롤 시 뜨던 ↑ 맨 위로 플로팅 버튼(#scrollTopBtn) 제거 — 전 ?v= 쿼리 4.8.31 · 캐시 ml-v4.8.31.
+ * v4.8.32: ↩️ v4.8.31a 에서 잘못 지운 우측 하단 ↑ 맨 위로 플로팅 버튼(#scrollTopBtn · .scrolltop · @keyframes scrolltopIn ·
+ *          bindScrollTop/updateScrollTop/overlayOpen) 원상복구(스크롤 y>240 · 모달 열림 시 숨김 · 클릭 시 smooth 맨 위로).
+ *          v4.8.31a 뒤로가기 가드 재작성은 그대로 유지 — 전 ?v= 쿼리 4.8.32 · 캐시 ml-v4.8.32.
  */
-const VERSION = 'ml-v4.8.31';
+const VERSION = 'ml-v4.8.32';
 const SHELL = [
   './',
   './index.html',

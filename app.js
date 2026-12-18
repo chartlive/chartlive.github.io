@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.8.31';
+const VERSION = 'v4.8.32';
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');
@@ -9911,7 +9911,43 @@ function setNav(nav) {
   mountV480();       /* v4.8.0 · 슬롯에 위젯을 붙이고(첫 1회) 시세·뉴스 ctx 를 새로 넘긴다 */
   headerHeight();
   window.scrollTo(0, 0);
+  updateScrollTop();  /* v4.8.1 · 탭 전환 직후 맨 위로 버튼 상태를 scrollY 에 맞춰 즉시 갱신 */
   saveView();
+}
+
+/* ── v4.8.1 · 맨 위로 버튼 (하단 목록바 바로 위 · 오른쪽 구석) ──────────
+   window.scrollY > 240 일 때만 나타나고, 모달·시트가 열려 있으면 숨긴다. */
+function overlayOpen() {
+  if (document.querySelector('.w480-modal-wrap')) return true;
+  for (const sel of ['#sheet', '#modal', '#docModal', '#capModal', '#artModal', '#calModal', '#dramModal', '#reportModal', '#landOv']) {
+    const el = $(sel);
+    if (el && !el.hidden) return true;
+  }
+  return false;
+}
+let SCROLLTOP_RAF = 0;
+function updateScrollTop() {
+  const btn = $('#scrollTopBtn');
+  if (!btn) return;
+  const show = window.scrollY > 240 && !overlayOpen();
+  if (btn.hidden !== !show) btn.hidden = !show;
+}
+function bindScrollTop() {
+  const btn = $('#scrollTopBtn');
+  if (!btn) return;
+  btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  const queue = () => {
+    if (SCROLLTOP_RAF) return;
+    SCROLLTOP_RAF = requestAnimationFrame(() => { SCROLLTOP_RAF = 0; updateScrollTop(); });
+  };
+  window.addEventListener('scroll', queue, { passive: true });
+  window.addEventListener('resize', queue, { passive: true });
+  /* 시트·모달은 hidden/클래스가 바뀌어 열리고 닫힌다 — DOM 변화를 엿봐 바로 반영 */
+  if (typeof MutationObserver !== 'undefined') {
+    const mo = new MutationObserver(queue);
+    mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] });
+  }
+  updateScrollTop();
 }
 
 /* ── 초기화 ───────────────────────────────────────────── */
@@ -13823,6 +13859,7 @@ function init() {
   newsLoadCache();
   buildTabs();
   bind();
+  bindScrollTop();   /* v4.8.1 · 맨 위로 버튼 */
   bindSettings();
   startClock();
   headerHeight();
