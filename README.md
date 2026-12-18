@@ -18,6 +18,20 @@
 ![캡처 — 상세 차트(1080px PNG)](screenshots/v423-cap-chart.png)
 ![캡처 공유 모달](screenshots/v423-modal-390x844.png)
 
+## v4.9.2b 🗺️ 미장 시총별 섹터 히트맵 — Finviz 스타일 Squarified Treemap (2026-12-19)
+
+![v4.9.2b 라이브 — PC 1440×900: 미장 히트맵 와이드 모달(44종·6섹터 · 시총 비례 타일 · 큰 글씨 자동 스케일 · 미국식 초록↑/빨강↓)](screenshots/v492b-live-heatmap-pc.png)
+![v4.9.2b 라이브 — 모바일 390×844: 화면 꽉 찬 히트맵(빅테크·반도체·금융·헬스케어·소비재·에너지)](screenshots/v492b-live-heatmap-m.png)
+
+- **🗺️ 미장 히트맵 모달** (`app.js` · `styles.css` · `index.html` · `sw.js` 만 — 새 워커 엔드포인트 없음): `홈 > 🌐 글로벌 마켓` 헤더의 **`🗺️ 미장 히트맵`** 버튼과 `시장 > 🏢 주식` 상단 칩(`#stkHeatBtn`)으로 연다. PC(≥1024px)에서는 **1380px 와이드 모달**(1440×900에서 1380×792), 모바일(390×844)에서는 **화면 꽉 찬 전체 화면**(390×844)으로 뜬다. Esc·뒤로가기 가드로 닫힌다.
+- **종목 구성 — 6섹터 44종**: 빅테크·소프트웨어(AAPL·MSFT·GOOGL·META·AMZN·ORCL·CRM·ADBE·NFLX·PLTR 10) · 반도체·AI(NVDA·AVGO·AMD·MU·TSM·QCOM·TXN·INTC·ASML·ARM 10) · 금융(BRK.B·JPM·V·MA·BAC·GS 6) · 헬스케어(LLY·UNH·JNJ·ABBV·MRK 5) · 소비재·자동차(TSLA·WMT·COST·HD·MCD·KO·PEP·NKE 8) · 에너지·산업(XOM·CVX·CAT·GE·BA 5). **BRK.B(버크셔해서웨이, CNBC `BRK.B`·Yahoo `BRK-B`)를 ITEMS·미장 목록에 추가**(미장 72종).
+- **Squarified Treemap (면적 = 시가총액)**: `heatSquarify()` — 최악 가로세로비(Bruls et al.) 비교로 짧은 변 기준 스트립을 배치한다. 바깥 트리맵 = 6섹터(헤더에 섹터명 + 시총가중 평균 등락률), 안쪽 트리맵 = 종목 타일. 면적은 **CNBC 실시간 `mktcap`**(없으면 2026-12 기준 시가총액 가중치)에 정비례한다(섹터 내 면적 점유율 vs 시총 점유율 최대 오차 0.6%).
+- **색 — 등락률 등급**: 보합(`|등락| < 0.03%`) 회색 `#475569` · 상승 `#16A34A`/`#15803D` · 하락 `#DC2626`/`#B91C1C`(±0.8%·±2.5% 경계로 3단 농도) — **기본 미국식(초록↑/빨강↓)**. 상단 **`🟢🔴 미국식 / 🔴🔵 한국식`** 토글을 누르면 상승 빨강 `#DC2626`/`#B91C1C` · 하락 파랑 `#2563EB`/`#1D4ED8`로 즉시 바뀌고 `localStorage ml.heat.col` 에 저장된다.
+- **시총 크기별 큰 글씨 자동 스케일**: 타일 면적(`sqrt(w×h)`)에 비례해 **티커 → 한글명 → 등락률** 글씨 크기를 계산하되, 실제 글자폭(티커 0.70em · 등락률 0.74em · 한글명 0.96em)으로 "타일 밖으로 반쯤 잘리지 않는" 크기까지 줄이고, 들어가지 않는 줄은 생략한다(PC 최대 44px · 모바일 최대 28.6px · 글자 잘림 0 · 7.4px 미만이면 색 타일만).
+- **클릭 연동 · 실시간**: 타일을 클릭/탭하면 해당 종목의 **기존 상세 차트 시트(`openSheet`)**가 열린다. 히트맵이 열려 있는 동안 기존 `fastTick` CNBC 빠른 폴링에 대표 44종을 함께 넣어 시세·시총이 갱신되면 타일 색·크기를 다시 그리고(700ms 스로틀 · 누르는 중에는 재렌더 금지), `state.quotes` 캐시·`overlayOpen`·`closeTopOverlay`·숨김 스크롤 버튼도 연결했다.
+- **버전**: `app.js v4.9.2` · `index.html ?v=4.9.2`(styles·v480_widgets.js/css·v483_report·v486_news_rank·i18n·app 포함) · `sw.js ml-v4.9.2`(v4.9.2 셸 갱신).
+- **검수** (`tests/verify_v492b.py`): 정적 16 · PC 1440×900 18 · 모바일 390×844 13 = **PASS 47 · FAIL 0** (로컬 동일 47/0) — 스크린샷 `screenshots/v492b-live-heatmap-pc.png` · `v492b-live-heatmap-m.png` · 한국식 토글 `v492b-live-heatmap-pc-kr.png` · `v492b-live-heatmap-m-kr.png` · 리포트 `v492b-live-report.json`.
+
 ## v4.9.1 ⛪ 3D 기도성전(Three.js) · 🕹 가상 조이스틱 · ⛶ 전체화면 · 🤖 AI 동료 개미 NPC · 시간대별 시드 기도 (2026-12-18)
 
 ![v4.9.1 라이브 — 개미놀이터 기도매매 전광판 위 Three.js 3D 기도성전(스테인드글라스·십자가·촛불·장의자) + 동료 개미 말풍선](screenshots/v491-live-3d-church.png)
