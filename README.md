@@ -46,8 +46,10 @@
 - `v480_widgets.js` 캡처 모달에 길게 눌러 저장 안내(`.w480-cap-hint`) 추가, `v483_report.js` 캡처 폴백도 blob 대신 dataURL 사용.
 
 ### 4) 검증
-- `tests/verify_v488.py --local` **34/34 통과** (버전·SW 전략·뉴스 선별/카드·영문 번역·폴백·`CAP.dataUrl`·`#capSave` 클릭 콘솔 에러 0).
-- `tests/verify_v487.py --local` **81/81 통과** (기존 8종 캡처 회귀 — 1050px 세로 비율 유지).
+- `tests/verify_v488.py --local` **34/34 통과** · 라이브(`chartlive.github.io`) **34/34 통과** (버전·SW 전략·뉴스 선별/카드·영문 번역·폴백·`CAP.dataUrl`·`#capSave` 클릭 콘솔 에러 0, 검수 환경 공용 IP의 외부 업비트 WS 429만 제외).
+- `tests/verify_v487.py --local` **81/81 통과** · 라이브 **80/81** (외부 업비트 WS 429 1건만 실패, 기존과 동일 — 8종 캡처 1050px 세로 비율 유지).
+- 라이브 서비스워커: `ready`·`controller` 활성, 캐시는 `ml-v4.8.8` 하나만 남음, 재방문 후에도 `v4.8.8`.
+- 라이브 캡처: `screenshots/v488-live-news.png`(1050×1718) · `screenshots/v488-live-news-global.png`(1050×1765, 영문→한글 번역).
 
 ## v4.8.7 📱 캡처 이미지 세로모드 리디자인 — 모든 공유 캡처가 슬림한 세로 카드
 

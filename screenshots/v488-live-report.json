@@ -1,0 +1,309 @@
+{
+ "checks": [
+  {
+   "name": "index.html ?v=4.8.8 버전 범프 · 옛 ?v=4.8.7 없음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "sw.js VERSION = ml-v4.8.8",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "sw.js skipWaiting · clients.claim 즉시 활성화",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "sw.js 앱 핵심 파일 Network-First — no-cache 재검증 · 캐시 폴백",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "sw.js SKIP_WAITING 메시지 처리 · SW_ACTIVATED 알림",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "app.js controllerchange 1회 자동 새로고침 + 무한루프 가드 · updateViaCache none",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "app.js capSave — 인앱/standalone 공유 시트 · 꾹 눌러 저장 안내",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "app.js openCapModal — CAP.dataUrl 보관 · #capImg src 에 dataURL",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "v480 위젯 캡처 — dataURL 이미지 + 길게 눌러 저장 안내",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "v483 리포트 캡처 폴백 — dataURL 저장",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "앱 버전 v4.8.8",
+   "ok": true,
+   "detail": "v4.8.8"
+  },
+  {
+   "name": "CAP 규격 W=420 · S=2.5 · pad=20 · dataUrl 필드",
+   "ok": true,
+   "detail": "{'W': 420, 'S': 2.5, 'pad': 20, 'dataUrl': True}"
+  },
+  {
+   "name": "뉴스 목록 로드",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "name": "뉴스 브리핑 선별 6~7건",
+   "ok": true,
+   "detail": "7건"
+  },
+  {
+   "name": "비금융 잡기사(농축산물·녹조·마라탕·비료 등) 0건",
+   "ok": true,
+   "detail": "['러트닉 \"엔비디아 특혜 없었다\"…안도한 월가, 주가 1', '마이크론, AI 특수에 분기 매출 4배 넘어…호실적에도', 'Micron beats on earnings as re', 'Japan raises rates to fresh 31', '[속보] 엔씨, 김택진 단독대표제로 전환', '[속보] 정부, 대미투자 1호 프로젝트에 76억弗 추가', '日 증시, AI·반도체주 강세에 상승 출발…닛케이 6만']"
+  },
+  {
+   "name": "증시·거시·기업·코인 핵심 뉴스 우선(금융 키워드 5건 이상)",
+   "ok": true,
+   "detail": "7"
+  },
+  {
+   "name": "뉴스 캡처 모달 열림",
+   "ok": true,
+   "detail": "1050×1718px · 308KB"
+  },
+  {
+   "name": "뉴스 캡처 1050px 폭 · 1650~1900px 내외 세로",
+   "ok": true,
+   "detail": "1050×1718"
+  },
+  {
+   "name": "뉴스 캡처 메타 표기",
+   "ok": true,
+   "detail": "1050×1718px · 308KB"
+  },
+  {
+   "name": "뉴스 파일명 market-live-news",
+   "ok": true,
+   "detail": "market-live-news-all-20261218-1238.png"
+  },
+  {
+   "name": "CAP.dataUrl 유효(data:image/png;base64) · PNG 시그니처",
+   "ok": true,
+   "detail": "data:image/png;base64,iVBORw0KGgoAAAANSU / 420754자 / sig=True"
+  },
+  {
+   "name": "#capImg src = dataURL (길게 눌러 저장 가능)",
+   "ok": true,
+   "detail": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABBoAAAa2CAYAAAAUnd"
+  },
+  {
+   "name": "안내 문구에 '꾹 눌러 저장' 포함",
+   "ok": true,
+   "detail": "써주세요. 저장이 안 되면 위 이미지를 꾹 눌러 사진첩에 저장해 주세요."
+  },
+  {
+   "name": "#capSave 클릭 — 저장 시도 후 안내 토스트",
+   "ok": true,
+   "detail": "이미지를 저장했어요 · 안 되면 위 이미지를 꾹 눌러 저장해 주세요"
+  },
+  {
+   "name": "#capSave 클릭 후 콘솔 에러 0 (지금까지)",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "해외 필터에 영문 제목 포함(번역 대상)",
+   "ok": true,
+   "detail": "['Japan raises rates to fresh 31-year high as core inflation surges again', 'Micron beats on earnings as revenue more than quadruples. Stock still drops']"
+  },
+  {
+   "name": "해외 뉴스 캡처 모달 열림",
+   "ok": true,
+   "detail": "1050×1765px · 336KB"
+  },
+  {
+   "name": "영문 제목 → 한글 번역(_capKo) 채워짐",
+   "ok": true,
+   "detail": "[{'orig': 'Japan raises rates to fresh 31-year high as ', 'ko': '일본, 핵심 인플레이션이 다시 급등함에 따라 금리를 31년 만에 최고치로 인상'}, {'orig': 'Micron beats on earnings as revenue more tha', 'ko': '마이크론은 수익이 4배 이상 증가하면서 수익을 앞질렀습니다. 주가는 여전히 하락'}, {'orig': \"Chip stocks rally ahead of Lutnick's Nvidia \", 'ko': 'Lutnick의 Nvi"
+  },
+  {
+   "name": "해외 뉴스 캡처 1050px · 세로",
+   "ok": true,
+   "detail": "1050×1765"
+  },
+  {
+   "name": "번역 실패 시에도 2~3초 내 캡처 완료(원문 폴백)",
+   "ok": true,
+   "detail": "1.5s · 1050×1813px · 344KB"
+  },
+  {
+   "name": "폴백 페이지 JS/콘솔 에러 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "v480 위젯 모듈 로드",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "name": "JS pageerror 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "콘솔 error 0 (외부 업비트 429 제외)",
+   "ok": true,
+   "detail": "[]"
+  }
+ ],
+ "captures": {
+  "news": {
+   "w": 1050,
+   "h": 1718,
+   "meta": "1050×1718px · 308KB",
+   "name": "market-live-news-all-20261218-1238.png",
+   "text": "마켓라이브 · 전체 실시간 뉴스\nhttps://chartlive.github.io/",
+   "file": "/workspace/projects/chartlive-site/screenshots/v488-live-news.png",
+   "imgSrc": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABBoAAAa2CAYAAAAUnd",
+   "dataUrlLen": 420754,
+   "pngSig": true
+  },
+  "news-global": {
+   "w": 1050,
+   "h": 1765,
+   "meta": "1050×1765px · 336KB",
+   "name": "market-live-news-global-20261218-1238.png",
+   "text": "마켓라이브 · 해외 실시간 뉴스\nhttps://chartlive.github.io/",
+   "file": "/workspace/projects/chartlive-site/screenshots/v488-live-news-global.png",
+   "imgSrc": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABBoAAAblCAYAAACeh6",
+   "dataUrlLen": 458258,
+   "pngSig": true
+  },
+  "news-fallback": {
+   "w": 1050,
+   "h": 1813,
+   "meta": "1050×1813px · 344KB",
+   "name": "market-live-news-global-20261218-1239.png",
+   "text": "마켓라이브 · 해외 실시간 뉴스\nhttps://chartlive.github.io/",
+   "file": null,
+   "imgSrc": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABBoAAAcVCAYAAAAtYr",
+   "dataUrlLen": 469866,
+   "pngSig": true
+  }
+ },
+ "base": "https://chartlive.github.io/",
+ "ver": {
+  "app": "v4.8.8",
+  "cap": {
+   "W": 420,
+   "S": 2.5,
+   "pad": 20,
+   "dataUrl": true
+  },
+  "minH": 525,
+  "fn": {
+   "pick": "function",
+   "tr": "function",
+   "news": "function"
+  }
+ },
+ "picks": [
+  {
+   "t": "러트닉 \"엔비디아 특혜 없었다\"…안도한 월가, 주가 12% 급등",
+   "fin": 4,
+   "junk": false,
+   "cat": "kr",
+   "src": "뉴시스"
+  },
+  {
+   "t": "마이크론, AI 특수에 분기 매출 4배 넘어…호실적에도 시간외 7%↓",
+   "fin": 4,
+   "junk": false,
+   "cat": "kr",
+   "src": "뉴시스"
+  },
+  {
+   "t": "Micron beats on earnings as revenue more than quadruples. Stock still drops",
+   "fin": 2,
+   "junk": false,
+   "cat": "global",
+   "src": "CNBC"
+  },
+  {
+   "t": "Japan raises rates to fresh 31-year high as core inflation surges to highest in a year",
+   "fin": 2,
+   "junk": false,
+   "cat": "global",
+   "src": "CNBC"
+  },
+  {
+   "t": "[속보] 엔씨, 김택진 단독대표제로 전환",
+   "fin": 1,
+   "junk": false,
+   "cat": "kr",
+   "src": "뉴시스"
+  },
+  {
+   "t": "[속보] 정부, 대미투자 1호 프로젝트에 76억弗 추가송금 의결",
+   "fin": 1,
+   "junk": false,
+   "cat": "kr",
+   "src": "뉴시스"
+  },
+  {
+   "t": "日 증시, AI·반도체주 강세에 상승 출발…닛케이 6만 회복",
+   "fin": 3,
+   "junk": false,
+   "cat": "kr",
+   "src": "뉴시스"
+  }
+ ],
+ "ko": [
+  {
+   "orig": "Japan raises rates to fresh 31-year high as ",
+   "ko": "일본, 핵심 인플레이션이 다시 급등함에 따라 금리를 31년 만에 최고치로 인상"
+  },
+  {
+   "orig": "Micron beats on earnings as revenue more tha",
+   "ko": "마이크론은 수익이 4배 이상 증가하면서 수익을 앞질렀습니다. 주가는 여전히 하락"
+  },
+  {
+   "orig": "Chip stocks rally ahead of Lutnick's Nvidia ",
+   "ko": "Lutnick의 Nvidia 굽기를 앞두고 칩 주식 랠리"
+  },
+  {
+   "orig": "Chip stocks just entered a new bull market. ",
+   "ko": "칩 주식은 이제 막 새로운 강세장에 진입했습니다. 역사가 다음에 일어날 수 있다"
+  },
+  {
+   "orig": "European Central Bank follows Fed with rate ",
+   "ko": "유럽중앙은행(ECB)은 영국의 깜짝 금리 동결 이후 연준의 금리 인상을 따랐다."
+  },
+  {
+   "orig": "FDA approves Novo's next-generation obesity ",
+   "ko": "FDA, 노보의 차세대 비만주사제 글렘웨이(Glemway) 승인"
+  },
+  {
+   "orig": "Jim Cramer: Steer clear of these two ridesha",
+   "ko": "Jim Cramer: 로봇택시 경쟁이 치열해짐에 따라 이 두 가지 차량 공유 주"
+  }
+ ],
+ "pass": 34,
+ "fail": 0,
+ "failed": []
+}
