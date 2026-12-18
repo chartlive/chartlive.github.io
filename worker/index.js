@@ -3317,9 +3317,16 @@ async function reportDaily(env, qType, qDate, refresh, dry) {
       };
     }
   }
+  /* v4.8.5 · 저장된 리포트가 없으면 지어내지 않는다 — Cron 이 만든 그 타임 리포트만 보여 주고,
+     그 외에는 발행 예정 안내. (예외: refresh=1 은 운영·백필용 강제 생성) */
+  if (!refresh && !dry) {
+    return {
+      ok: false, pending: true, type, date: rptDash(slot.ymd), recent, report: null, status: 200,
+      message: `${meta.label} 리포트는 ${meta.at}에 자동 발행돼요. 아직 이 타임 리포트가 없어요.`,
+    };
+  }
   const out = await rptGetOrCreate(env, type, slot.ymd, { refresh: true, source: 'explicit', dry: !!dry });
-  out.resolved = slot.pending ? 'slot-prev' : 'slot';
-  if (slot.pending) out.message = `${meta.label} 리포트는 ${meta.at}에 자동 발행돼요. 지금은 가장 최근 리포트를 보시는 거예요.`;
+  out.resolved = 'slot';
   return out;
 }
 
