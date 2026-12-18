@@ -7486,10 +7486,10 @@
         const s = Math.max(0, isNum(b.shortUsd) ? b.shortUsd : 0);
         return { mid: mid, below: mid < 0, v: mid < 0 ? l : s };
       };
-      let maxUsd = 0, topIdx = -1, cumTotal = 0;
+      let maxUsd = 0, topIdx = -1, cumTotal = 0, topMid = 0;
       for (const b of rows) {
         const sd = sideOf(b);
-        if (sd.v > maxUsd) { maxUsd = sd.v; topIdx = b.i; }
+        if (sd.v > maxUsd) { maxUsd = sd.v; topIdx = b.i; topMid = sd.mid; }
         cumTotal += sd.v;
       }
       /* Y축 최대값 — 보기 좋은 라운드 수 */
@@ -7598,9 +7598,11 @@
         }
         labs.sort((p, q) => p.x - q.x);
         let lastX = -999;
+        const topX = xOf(topMid);
         g.save(); g.font = '800 7.4px ' + LIQ_FONT; g.globalAlpha = 0.95; g.textBaseline = 'alphabetic';
         for (const lb of labs) {
           if (lb.x - lastX < 18) continue;
+          if (maxUsd > 0 && Math.abs(lb.x - topX) < 30) continue;   /* 최대 막대 금액 라벨과 겹치지 않게 */
           lastX = lb.x;
           g.fillStyle = lb.col;
           if (lb.x < cxMid) { g.textAlign = 'right'; g.fillText(lb.t, lb.x - 2, y0 + 8); }
