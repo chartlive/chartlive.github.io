@@ -1,0 +1,441 @@
+{
+ "pass": [
+  "app.js VERSION v4.8.23",
+  "index.html ?v=4.8.23 · 옛 ?v=4.8.22 없음",
+  "sw.js VERSION ml-v4.8.23 · v4.8.23 주석",
+  "manifest icons[].src ?v=4.8.23",
+  "worker: futNightWindow · futNightSessionOf · futNightRegime · futNightUpdate · futNightView · cftcCOT",
+  "worker: KV 키 fut_night_v1: · cftc_cot_v1 · TTL 6시간 · CFTC 3종목 코드",
+  "worker 라우트: /trend/cftc · /kis/trend/market?market=CFTC · FUT 응답 night 필드",
+  "worker scheduled: 야간장일 때 futNightUpdate 누적",
+  "worker /kis/chart: sess(day/night/all) 파라미터 · 세션 필터 · 1300봉 상한",
+  "app.js: 주간/야간/해외 탭 · 야간 차트 · CFTC · 세션 토글 함수",
+  "v480_widgets: 알림 허용 결과 3분기 토스트 + 4개국어 키",
+  "i18n-data: v4.8.23 새 문구 키(4개국어)",
+  "styles.css: .chart-sess · .ntsec · .cfbig 스타일",
+  "아이콘 5종 크기(512/192/180/512/64) · 모서리 #0D111A 풀블리드",
+  "아이콘: 바깥 금색 테두리 링·여백 완전 제거(가장자리 3% 띠에 배경 외 픽셀 0)",
+  "아이콘: 콘텐츠가 중앙 68~72% 폭에 꽉 참",
+  "[worker] 18:00 금요일 야간장 창 on · 세션 날짜=20261218 · 주간 세션=20261218",
+  "[worker] 17:59(개장 전) 창 off · 직전 야간 세션=20261217 · 주간 세션=20261218",
+  "[worker] 토 05:59 야간장 창 on(금요일 밤 세션) · 세션 날짜=20261218",
+  "[worker] 토 06:00 창 off · 직전 야간 세션=20261218",
+  "[worker] 월 03:00 새벽은 야간장 없음(창 off) · 직전 세션=금요일 20261218",
+  "[worker] 월 10:00 주간 세션=월요일 20261221 · 야간 세션=금요일 20261218",
+  "[worker] 월 18:30 야간장 창 on · 세션 날짜=20261221",
+  "[worker] 국면 판정 — (▲,▲)=long_in · (▲,▼)=short_cover · (▼,▲)=short_in · (▼,▼)=long_exit · (0,0)=flat",
+  "[worker] 18:02 첫 점 — t 18:00 · m 1080 · p 782.5 · oi 151216 · doi 0 · regime flat · puts 1",
+  "[worker] 같은 5분 버킷 재호출 → 55초 스로틀(KIS 호출·KV 쓰기 0)",
+  "[worker] 18:07 가격▲(+0.6) ΔOI▲(+784) → 18:05 점 · regime long_in · puts 2",
+  "[worker] 18:12 가격▼(-0.3) ΔOI▼(-500) → regime long_exit",
+  "[worker] 18:17 가격▲ ΔOI▲ → regime long_in",
+  "[worker] 18:22 가격▲(+0.5) ΔOI▼(-500) → regime short_cover",
+  "[worker] 18:27 가격▼(-0.2) ΔOI▲(+500) → regime short_in · 점 6개",
+  "[worker] 18:28 같은 버킷 55초 후 값 변경 → 같은 점 교체(점 6 유지) · Δ는 직전 점(pt5 784.0/151400) 기준 short_in",
+  "[worker] 같은 버킷 55초 안 재변경 → 스로틀(puts 유지 · 값 783.9 유지)",
+  "[worker] 가격 0(체결 없음) → 점 추가 안 함(puts 유지)",
+  "[worker] 토 00:05 자정 연속 — 같은 KV(20261218) · t 00:05 · m 1445 · 직전 783.9/151950 기준 long_in",
+  "[worker] 야간장 밖(토 06:01·금 17:00) → null · KV 쓰기 0",
+  "[worker] futNightView 토 10:00 — 직전 세션 20261218 · live=false · 점 7개",
+  "[worker] futNightView 토 00:10 야간장 중 live=true · 새 점 갱신(t 00:10 · 가격 784.5 · 점 8개)",
+  "[worker] cftcCOT — 3종목(NQ·ES·BTC) × 12주 · 순포지션 = Long − Short · KV cftc_cot_v1 저장",
+  "[worker] cftcCOT 6시간 안 재호출 → KV 캐시(cached:true · fetch 0)",
+  "[worker] cftcCOT 6시간 뒤 재조회(fetch 3회 추가)",
+  "[worker] cftcCOT 실패 — 직전 KV 있으면 stale 로 유지",
+  "[worker] cftcCOT 실패 — KV 도 없으면 ok:false",
+  "[mock] 로컬 앱 v4.8.23 로드",
+  "[mock] 코스피·코스닥 선택 시 — 선물 모드 탭 없음 · 오늘/일별/주별/월별 유지 · 헤더 표시",
+  "[mock] 홈 선물 선택 → [주간/야간/해외] 탭 표시 · 주간에서는 오늘/일별/주별/월별 유지",
+  "[mock] 야간 탭 — 야간 섹션·캔버스(196px)·점 6개 렌더 · 주간 보기 버튼 숨김 · 헤더 숨김",
+  "[mock] 야간 최신 국면 배지 = ▼ 신규 매도(숏) 유입 (마지막 점 short_in)",
+  "[mock] 야간 큰 숫자 3칸 = 783.80 · 151,900 · 누적거래량 1.4만",
+  "[mock] 야간 안내문 — KRX 야간 순매수 비공개 → ΔOI 기반 수급 추적 문구",
+  "[mock] 야간 점이 없으면 — '야간장은 18:00에 시작해요' 안내 배지",
+  "[mock] 야간장 밖 — 직전 야간 세션 데이터 + '직전 야간 세션' 배지 · 12.17 18:00~12.18 06:00",
+  "[mock] 해외 탭 — CFTC 섹션 · 3종목 칩(나스닥100*·S&P 500·CME 비트코인) · 12주 막대",
+  "[mock] CFTC 큰 숫자 — 개인 +1,000 · 자산운용 +7,000 · 레버리지펀드 -2,000",
+  "[mock] CFTC 발표 기준일 = 2026.12.14 (월) · 공식 주간 안내",
+  "[mock] CFTC 칩 S&P 500 전환 → 큰 숫자 변경(+2,000/+14,000/-4,000)",
+  "[mock] 선물 상세 시트 매매동향 — [주간/야간/해외] 탭",
+  "[mock] 시트 야간 탭 — 야간 차트·점 6개·국면 배지",
+  "[mock] 시트 해외 탭 — CFTC 차트·12주·칩 3개",
+  "[mock] 가격 차트 세션 토글 — 일봉에서는 숨김 · 1분봉에서 [주간 08:45~15:45* / 야간 18:00~06:00 / 전체]",
+  "[mock] 세션 버튼 클릭 → /kis/chart 에 sess=night · sess=all · sess=day 요청",
+  "[mock] 세션 전환 후 차트 출처에 세션 표기(주간)",
+  "[perm] granted — 토스트 '🔔 알림이 허용됐어요!' 표시 + 테스트 알림 1건 + 버튼 숨김",
+  "[perm] denied — '브라우저 설정(주소창 왼쪽 아이콘 → 권한 → 알림)에서 알림을 허용해 주세요.' 토스트 · 버튼 유지",
+  "[perm] unsupported — '현재 브라우저(카톡 인앱 등)에서는 알림이 지원되지 않아요...' 토스트 · 상태 '지원 안 됨'",
+  "[mock] JS 예외 0 · 사이트 콘솔 오류 0"
+ ],
+ "fail": [],
+ "R": {
+  "icon_widths": {
+   "icon-512.png": 70.7,
+   "icon-192.png": 70.8,
+   "apple-touch-icon.png": 71.1,
+   "icon-maskable-512.png": 70.7,
+   "favicon-64.png": 71.9
+  },
+  "w_pure": {
+   "fri1800": {
+    "on": true,
+    "date": "20261218",
+    "session": "20261218",
+    "day": "20261218",
+    "ymd": "20261218"
+   },
+   "fri1759": {
+    "on": false,
+    "date": "",
+    "session": "20261217",
+    "day": "20261218",
+    "ymd": "20261218"
+   },
+   "sat0559": {
+    "on": true,
+    "date": "20261218",
+    "session": "20261218",
+    "day": "20261218",
+    "ymd": "20261219"
+   },
+   "sat0600": {
+    "on": false,
+    "date": "",
+    "session": "20261218",
+    "day": "20261218",
+    "ymd": "20261219"
+   },
+   "mon0300": {
+    "on": false,
+    "date": "",
+    "session": "20261218",
+    "day": "20261218",
+    "ymd": "20261221"
+   },
+   "mon1000": {
+    "on": false,
+    "date": "",
+    "session": "20261218",
+    "day": "20261221",
+    "ymd": "20261221"
+   },
+   "mon1830": {
+    "on": true,
+    "date": "20261221",
+    "session": "20261221",
+    "day": "20261221",
+    "ymd": "20261221"
+   },
+   "sat1000": {
+    "on": false,
+    "date": "",
+    "session": "20261218",
+    "day": "20261218",
+    "ymd": "20261219"
+   },
+   "reg": {
+    "li": "long_in",
+    "sc": "short_cover",
+    "si": "short_in",
+    "le": "long_exit",
+    "flat": "flat"
+   }
+  },
+  "w_night": {
+   "p1": {
+    "last": {
+     "t": "18:00",
+     "m": 1080,
+     "p": 782.5,
+     "oi": 151216,
+     "vol": 1200,
+     "dp": 0,
+     "doi": 0,
+     "regime": "flat"
+    },
+    "n": 1,
+    "puts": 1,
+    "calls": 1
+   },
+   "thr": {
+    "puts": 1,
+    "calls": 1
+   },
+   "p2": {
+    "last": {
+     "t": "18:05",
+     "m": 1085,
+     "p": 783.1,
+     "oi": 152000,
+     "vol": 5200,
+     "dp": 0.6,
+     "doi": 784,
+     "regime": "long_in"
+    },
+    "n": 2,
+    "puts": 2
+   },
+   "p3": {
+    "last": {
+     "t": "18:10",
+     "m": 1090,
+     "p": 782.8,
+     "oi": 151500,
+     "vol": 8100,
+     "dp": -0.3,
+     "doi": -500,
+     "regime": "long_exit"
+    },
+    "puts": 3
+   },
+   "p4": {
+    "last": {
+     "t": "18:15",
+     "m": 1095,
+     "p": 783.5,
+     "oi": 151900,
+     "vol": 9900,
+     "dp": 0.7,
+     "doi": 400,
+     "regime": "long_in"
+    },
+    "puts": 4
+   },
+   "p5": {
+    "last": {
+     "t": "18:20",
+     "m": 1100,
+     "p": 784,
+     "oi": 151400,
+     "vol": 12000,
+     "dp": 0.5,
+     "doi": -500,
+     "regime": "short_cover"
+    },
+    "puts": 5
+   },
+   "p6": {
+    "last": {
+     "t": "18:25",
+     "m": 1105,
+     "p": 783.8,
+     "oi": 151900,
+     "vol": 14000,
+     "dp": -0.2,
+     "doi": 500,
+     "regime": "short_in"
+    },
+    "puts": 6,
+    "n": 6
+   },
+   "replace": {
+    "last": {
+     "t": "18:25",
+     "m": 1105,
+     "p": 783.9,
+     "oi": 151950,
+     "vol": 14500,
+     "dp": -0.1,
+     "doi": 550,
+     "regime": "short_in"
+    },
+    "puts": 7,
+    "n": 6
+   },
+   "thr2": {
+    "puts": 7,
+    "lastP": 783.9
+   },
+   "zero": {
+    "n": 6,
+    "puts": 7
+   },
+   "midnight": {
+    "last": {
+     "t": "00:05",
+     "m": 1445,
+     "p": 784.2,
+     "oi": 152100,
+     "vol": 20000,
+     "dp": 0.3,
+     "doi": 150,
+     "regime": "long_in"
+    },
+    "puts": 8,
+    "date": "20261218",
+    "n": 7,
+    "keys": [
+     "kis_token_v1",
+     "fut_night_v1:20261218"
+    ]
+   },
+   "outside": {
+    "ret": true,
+    "puts": 8
+   },
+   "pre": {
+    "ret": true,
+    "puts": 8
+   },
+   "viewOff": {
+    "live": false,
+    "session": "20261218",
+    "date": "20261218",
+    "n": 7,
+    "last": {
+     "t": "00:05",
+     "m": 1445,
+     "p": 784.2,
+     "oi": 152100,
+     "doi": 150,
+     "dp": 0.3,
+     "vol": 20000,
+     "regime": "long_in"
+    }
+   },
+   "viewOn": {
+    "live": true,
+    "session": "20261218",
+    "n": 8,
+    "last": {
+     "t": "00:10",
+     "m": 1450,
+     "p": 784.5,
+     "oi": 152300,
+     "doi": 200,
+     "dp": 0.3,
+     "vol": 21000,
+     "regime": "long_in"
+    }
+   }
+  },
+  "w_cftc": {
+   "r1": {
+    "ok": true,
+    "n": 3,
+    "ids": [
+     "NQ",
+     "ES",
+     "BTC"
+    ],
+    "weeks": 12,
+    "first": "2026-09-28",
+    "last": "2026-12-14",
+    "nq": {
+     "d": "2026-12-14",
+     "oi": 300000,
+     "am": {
+      "l": 30000,
+      "s": 9000,
+      "n": 21000
+     },
+     "lm": {
+      "l": 12000,
+      "s": 18000,
+      "n": -6000
+     },
+     "nr": {
+      "l": 6000,
+      "s": 3000,
+      "n": 3000
+     }
+    },
+    "calls": 3,
+    "puts": 1,
+    "hasKv": true,
+    "cached": false
+   },
+   "r2": {
+    "cached": true,
+    "calls": 3
+   },
+   "r3": {
+    "calls": 6,
+    "ok": true,
+    "cached": false
+   },
+   "r4": {
+    "ok": true,
+    "stale": true,
+    "n": 3
+   },
+   "r5": {
+    "ok": false,
+    "error": "NQ cftc 500 | ES cftc 500 | BTC cftc 500"
+   }
+  },
+  "mock_night": {
+   "sec": true,
+   "txt": "🌙 선물 야간 미결제(ΔOI) 수급\n18:00~06:00 KST · 5분 누적\n🌙 야간장 실시간\n12.18 18:00 ~ 12.19 06:00 KST\n▼\n신규 매도(숏) 유입\n야간선물 가격\n783.80\n-0.20 (-0.03%)\n미결제약정 (OI)\n151,900\nΔOI +500\n누적 거래량\n1.4만\n18:25 기준\n가격\n미결제 (OI)\nΔOI\n18:00~06:00 · 5분 누적\n가격 ▲·미결제 ▲ = 신규 롱 유입\n누르면 값\n\nKRX 야간 개인/외인/기관 순매수는 비공개 → 미결제 증감(ΔOI) 기반 수급 추적. 직전 5분 대비 가격(ΔP)과 미결제(ΔOI) 방향으로 4국면을 판정해요.",
+   "slots": 6,
+   "reg": "▼\n신규 매도(숏) 유입",
+   "big": [
+    "783.80",
+    "151,900",
+    "1.4만"
+   ],
+   "hmH": true,
+   "views": 0,
+   "cvH": "196px"
+  },
+  "mock_cftc": {
+   "sec": true,
+   "txt": "🇺🇸 해외선물 CFTC 포지션\nCFTC 공식 · 주간 · 최근 12주\n나스닥100\nS&P 500\nCME 비트코인\n개인 (비보고)\n+1,000\n전주 대비 0\n자산운용 (기관)\n+7,000\n전주 대비 0\n레버리지펀드\n-2,000\n전주 대비 0\nCFTC 공식 COT (Legacy · 주간)\n발표 기준일 2026.12.14 (월)\n미국 CFTC · 매주 금요일 발표(화요일 기준)\n개인\n자산운용\n레버리지펀드\n순포지션 (Long − Short) · 계약\n0선 위 + (순롱) · 아래 − (순숏)\n누르면 값\n\n자산운용(기관) · 레버리지펀드(헤지펀드) · 개인(비보고)의 주간 순포지션이에요. CFTC 공식 보고서(cftc.gov · 최근 12주) 기준이고 매주 금요일 갱신돼요.",
+   "slots": 12,
+   "chips": [
+    "나스닥100*",
+    "S&P 500",
+    "CME 비트코인"
+   ],
+   "big": [
+    "+1,000",
+    "+7,000",
+    "-2,000"
+   ],
+   "meta": "CFTC 공식 COT (Legacy · 주간)\n발표 기준일 2026.12.14 (월)\n미국 CFTC · 매주 금요일 발표(화요일 기준)"
+  },
+  "mock_perm": {
+   "granted": {
+    "pre": {
+     "btn": true,
+     "hidden": false,
+     "pstat": "아직 허용 안 됨"
+    },
+    "after": {
+     "toast": "🔔 알림이 허용됐어요!",
+     "on": true,
+     "notified": [
+      "알림 테스트 · 마켓라이브"
+     ],
+     "hidden": true
+    }
+   },
+   "denied": {
+    "pre": {
+     "btn": true,
+     "hidden": false,
+     "pstat": "아직 허용 안 됨"
+    },
+    "after": {
+     "toast": "브라우저 설정(주소창 왼쪽 아이콘 → 권한 → 알림)에서 알림을 허용해 주세요.",
+     "on": true,
+     "notified": [],
+     "hidden": false
+    }
+   },
+   "unsupported": {
+    "pre": {
+     "btn": true,
+     "hidden": false,
+     "pstat": "지원 안 됨 — 이 브라우저에서는 알림을 쓸 수 없어요"
+    },
+    "after": {
+     "toast": "현재 브라우저(카톡 인앱 등)에서는 알림이 지원되지 않아요. 크롬 또는 설치한 앱에서 열어주세요.",
+     "on": true,
+     "notified": [],
+     "hidden": false
+    }
+   }
+  }
+ }
+}

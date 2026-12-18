@@ -18,6 +18,44 @@
 ![캡처 — 상세 차트(1080px PNG)](screenshots/v423-cap-chart.png)
 ![캡처 공유 모달](screenshots/v423-modal-390x844.png)
 
+## v4.8.23 🌙 선물 주간·야간·해외 탭 — 야간 미결제(ΔOI) 수급 · 해외선물 CFTC COT · 가격 차트 세션 토글 · 알림 허용 토스트 · 아이콘 (2026-12-18)
+
+![v4.8.23 라이브 모바일 390×844 — 선물 야간 미결제(ΔOI) 수급(18:10 신규 매수(롱) 유입)](screenshots/v4823-live-m-night-sec.png)
+![v4.8.23 라이브 모바일 — 해외선물 CFTC 포지션(S&P 500)](screenshots/v4823-live-m-cftc-sec.png)
+![v4.8.23 라이브 모바일 — 코스피200 선물 1분봉 야간 세션 차트](screenshots/v4823-live-m-sheet-night1m.png)
+![v4.8.23 라이브 데스크톱 1440×900 — 선물 야간 미결제 수급](screenshots/v4823-live-d-night.png)
+
+- **선물 매매동향 [주간 / 야간 / 해외] 탭** (홈 매매동향 '선물' 선택 시 + 코스피200 선물 상세 시트)
+  - **주간**: 기존 코스피200 선물 주간장(08:45~15:45) 개인·외인·기관 실시간 꺾은선 & 일별/주별/월별 그대로(선물 선택 시에만 모드 탭, 코스피·코스닥은 기존 유지).
+  - **야간**: 야간선물(18:00~06:00 KST) 5분 누적 **가격 · 미결제약정(OI) · ΔOI** 3단 차트 + 현재 수급 국면 배지(`신규 매수(롱) 유입` / `숏커버링 반등` / `신규 매도(숏) 유입` / `기존 롱 청산`) + 안내 `KRX 야간 개인/외인/기관 순매수는 비공개 → 미결제 증감(ΔOI) 기반 수급 추적`. 야간장 전에는 `야간장은 18:00에 시작해요` 대기 안내, 밖에는 직전 야간 세션(예: 12.17 18:00~12.18 06:00)을 그대로 보여준다.
+  - **해외**: 나스닥100 · S&P 500 · CME 비트코인 전환 칩 + CFTC 공식 주간 COT 최근 12주 — 자산운용(기관) · 레버리지펀드 · 개인(비보고) 순포지션(Long−Short) 막대 · 전주 대비 · 발표 기준일(`2026.12.14 (월)`).
+- **워커 (`worker/index.js`)**
+  - `futNightWindow` · `futNightSessionOf` · `futDaySessionOf` · `futNightRegime` · `futNightUpdate` · `futNightView`: 야간장(평일 18:00~익일 06:00, 금요일 밤→토요일 새벽 포함 · 월요일 새벽 휴장) 동안 KIS `CM` 야간선물 현재가(`futs_prpr`) · 미결제약정(`hts_otst_stpl_qty`) · 누적거래량(`acml_vol`)을 KV `fut_night_v1:{거래일}` 에 5분 버킷으로 누적(같은 버킷 55초 스로틀 · 자정을 넘으면 m 1440+ 연속 · 최대 160점 · TTL 14일).
+  - `futNightRegime`: ΔP·ΔOI 로 4국면 자동 판정 — 가격▲ ΔOI▲ `long_in` · 가격▲ ΔOI▼ `short_cover` · 가격▼ ΔOI▲ `short_in` · 가격▼ ΔOI▼ `long_exit` · 변화 없음 `flat`.
+  - `/kis/trend/market?market=FUT` · `/trend/futures` 응답에 `night: { date, session, live, pts:[{t,m,p,oi,doi,dp,vol,regime}], latest }` 포함 · `scheduled`(`*/5 * * * *`) 크론도 야간장이면 `futNightUpdate` 실행 · 18:00 첫 점부터 실측 누적 확인(18:00 787.05/151,207 → 18:05 786.80/151,221 ΔOI +14 `short_in` → 18:10 ΔOI +38 `long_in`, 가격 787.25→787.70 갱신).
+  - `cftcCOT(env)`: 무인증 CFTC 공식 API(`publicreporting.cftc.gov/resource/gpe5-46if.json` · Legacy COT)에서 `209742` E-mini 나스닥100 · `13874A` E-mini S&P500 · `133741` CME 비트코인 최근 12주를 받아 `asset_mgr_positions_long/short` · `lev_money_positions_long/short` · `nonrept_positions_long_all/short_all` · `open_interest_all` 의 순포지션(Long−Short)을 정리. KV `cftc_cot_v1` 6시간 캐시, 실패 시 직전 KV 유지. 라우트 `/trend/cftc` + `/kis/trend/market?market=CFTC`.
+  - `/kis/chart?…&sess=day|night|all`: 선물 분봉 세션 필터 — 주간(08:45~15:45) F봉 · 야간(18:00~06:00) CM봉 · 전체(직전 야간+최근 주간 시간순) · 페이지 확충(1분 야간 8페이지 → 세션 필터 710봉 · 주간 411봉 · 전체 1121봉) · 15초 워밍 캐시로 빠른 세션 토글 대응.
+  - **배포**: `python3 worker/deploy.py --no-secrets`(17:07 → 17:29 → 18:09 KST) · upload 200 · `*/5 * * * *` 유지.
+- **프론트 (`app.js` · `styles.css` · `i18n-data.js`)**
+  - `FUT_MODE_TABS` [주간/야간/해외] · `trSelRow()` · `renderMktTrend()` · `bindMktChips()`(홈) / `renderFutTrend()` · `futTrendHtml()`(상세 시트) — 홈·시트 모두 같은 탭. 야간·해외 탭에서는 보기(오늘/일별/주별/월별) 버튼을 숨기고 정적 `hm-h` 헤더 대신 전용 헤더.
+  - `futNightNorm()` · `futNightBodyHtml()` · `trDrawNight()`(18:00~06:00 고정 x축 3단 캔버스 196px) · `trNightTipBind()`(가격·OI·ΔOI·국면 툴팁) · 대기/직전 세션/실시간 배지.
+  - `cftcBodyHtml()` · `cftcGroups()` · `paintCftc()` · `loadCftc()`(10분 캐시) — 자산 칩(나스닥100/S&P 500/CME 비트코인) · 큰 숫자 3칸(전주 대비) · CFTC 공식/발표 기준일 띠 · 12주 막대(개인·자산운용·레버리지펀드).
+  - 가격 차트 세션 토글: `#chartSess`([주간 08:45~15:45] [야간 18:00~06:00] [전체]) — 코스피200 선물 **분봉**에서만 표시 · `futSessActive()`(미선택이면 지금 세션 자동 — 야간이면 야간) · `syncFutSessUI()` · `kisCandles()` `&sess=` + 차트 캐시 키에 세션 포함 · 세션 차트 `CH_BUDGET` 17초 · 응답이 늦게 와도 라벨은 요청 시점 세션 고정 · 이미 표시 중인 세션을 다시 누르면 무시.
+  - i18n-data: v4.8.23 새 문구 40여 개 4개국어 추가.
+- **알림 허용 버튼 (`v480_widgets.js`)**
+  - 제보: "알림 허용 버튼을 눌러도 아무 반응이 없다" — `Notification.requestPermission()` 결과가 조용히 끝나던 문제.
+  - `[data-perm]` 클릭 → `granted` `toast('🔔 알림이 허용됐어요!')` + 테스트 알림 1건 · `denied` `toast('브라우저 설정(주소창 왼쪽 아이콘 → 권한 → 알림)에서 알림을 허용해 주세요.')` · `unsupported`(카톡 인앱 등) `toast('현재 브라우저(카톡 인앱 등)에서는 알림이 지원되지 않아요. 크롬 또는 설치한 앱에서 열어주세요.')`.
+  - `paintPerm()`: `지원 안 됨` 상태 추가 · 버튼은 허용된 뒤에만 숨김(차단·미지원도 눌러서 안내를 받을 수 있게) · 4개국어 DICT 키 6개 추가.
+- **아이콘 5종 (`tools/make_icons_v4823.py`)**
+  - 요청: "마켓라이브 아이콘 너무 작아 테두리 없애고 키우는게 좋을듯" — 바깥 금색 테두리 링·안쪽 여백 완전 제거, `#0D111A` 풀블리드 배경, 골드 M 차트 심볼(`ml_mark_7` 실측 기하) + '마켓라이브' 한글 텍스트(IBM Plex Sans KR Bold · 영문 서브 생략).
+  - 콘텐츠 폭 **70.5%**(중앙 68~72% 안), 가장자리 3% 띠에 배경 외 픽셀 0 — `icon-512.png` · `icon-192.png` · `apple-touch-icon.png`(180) · `icon-maskable-512.png` · `favicon-64.png` 모두 같은 마스터에서 생성.
+- **버전 범프**: `app.js` `v4.8.23` · `index.html` `?v=4.8.23`(15곳) · `manifest.webmanifest` 아이콘 `?v=4.8.23` · `sw.js` `ml-v4.8.23` · 커밋 `9b463ff` → `b8f3dfb` → `0c0e112` (`chartlive/chartlive.github.io` `main` 푸시 → Pages build `built`).
+- **부수 수정**: v4.8.22 `sw.js` 주석에 있던 `*/5` 가 블록 주석을 닫아 **서비스워커 스크립트 문법 오류**가 있었음(등록 실패) → `매 5분 크론도`로 고침. 라이브에서 `navigator.serviceWorker.getRegistration()` 활성(activated) 확인.
+- **검수(`tests/verify_v4823_night_cftc.py`)**
+  - **결정형 PASS 66 · FAIL 0** — 정적 16(버전·라우트·i18n·CSS·아이콘 5종 기준) · 워커 27(창/세션 날짜·4국면·5분 버킷 누적·55초 스로틀·같은 버킷 교체·자정 연속 m=1445·가격 0 무시·창 밖 null·futNightView live/직전 세션·cftcCOT 12주/순포지션/KV 6시간 캐시/실패 stale) · 프론트 mock 23(홈 [주간/야간/해외]·코스피 기존 유지·야간 4국면 배지·대기·직전 세션·CFTC 칩/기준일/전환·시트 야간/해외·세션 토글 sess 3종·`[data-perm]` granted/denied/unsupported 토스트).
+  - **라이브 PASS 46 · FAIL 0** — 390×844 모바일 + 1440×900 데스크톱: v4.8.23 · SW activated · 야간 탭 점 3개(= API) `live:true`(18:10 787.25 / 151,259 ΔOI +38 `long_in`) · CFTC 3종목 12주 · 발표 기준일 2026.12.14 (월) · 자산운용 순포지션 78,860 · S&P 500 전환 +899,875 · 시트 야간/해외 · 1분봉 세션 토글(주간 411봉 · 야간 12봉 · 전체 423봉 = 411+12) · JS 예외 0 · 사이트 콘솔 오류 0(외부 업비트 429 7~8건은 분리 기록).
+  - 스크린샷: `screenshots/v4823-live-m-night-sec.png` · `v4823-live-m-cftc-sec.png` · `v4823-live-m-sheet-night1m.png` · `v4823-live-d-night.png` · `v4823-live-*-sheet-*.png` · `v4823-mock-*.png` · 리포트 `v4823-mock-report.json` · `v4823-live-report.json`.
+
 ## v4.8.22 📈 매매동향·선물 장 마감 확정치(15:30/15:45) 끝까지 반영 (2026-12-18)
 
 ![v4.8.22 라이브 모바일 390×844 — 코스피 매매동향 `15:30 장마감` 확정치(상단 3칸·꺾은선 끝점·하단 장마감 카드 일치)](screenshots/v4822-live-m-trend-kospi.png)

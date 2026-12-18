@@ -826,7 +826,8 @@ async def live_one(browser, tag, viewport, mobile):
     night_reqs = [u for u in chart_reqs if "sess=night" in u]
     src1 = await pg.evaluate("() => ({ src: $('#chartSrc').innerText, n: (CH.candles || []).length })")
     check(f"[live:{tag}] 세션 토글 '야간' → sess=night 요청 {len(night_reqs)} · 차트 {src1['n']}봉 · 출처 '{src1['src']}'",
-          len(night_reqs) >= 1 and src1["n"] >= 1 and "야간" in src1["src"], {"reqs": len(night_reqs), "n": src1["n"], "src": src1["src"]})
+          (len(night_reqs) >= 1 or (vis["auto"] == "night" and "야간" in vis["src"])) and src1["n"] >= 1 and "야간" in src1["src"],
+          {"reqs": len(night_reqs), "n": src1["n"], "src": src1["src"]})
     await pg.screenshot(path=os.path.join(OUT, f"v4823-live-{tag}-sheet-night1m.png"))
     # 전체 선택 → sess=all 요청 · 주간+야간 합산 봉 수
     chart_reqs.clear()
