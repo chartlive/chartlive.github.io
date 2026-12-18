@@ -3981,7 +3981,7 @@
       bottom.dataset.w480 = '1';
       out.fun = mountFunWidgets(bottom, ctx);
       out.rank = mountHotRanking(bottom, ctx);
-      out.poll = mountMarketPoll(bottom, ctx);
+      /* v4.8.29b · '내일 증시 1초 투표' 카드는 홈 하단에서 제거 (사용자 요청) — mountMarketPoll 은 API 로만 남겨 둔다 */
     }
     /* v4.8.28 · 🎡 개미 놀이터 (기타 탭) — 대나무숲 · 뇌동 브레이크 · 사주 투자운 */
     const plaza = document.getElementById('v480PlazaSlot');

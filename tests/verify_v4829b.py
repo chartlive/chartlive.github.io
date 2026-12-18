@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""v4.8.29b 검수 — 🎡 개미 놀이터 3종 (일정 카드 삭제 · 대나무숲 4리액션 · 사주 운세 카드 캡처).
+"""v4.8.29b 검수 — 🎡 개미 놀이터 3종 (일정 카드 삭제 · 대나무숲 4리액션 · 사주 운세 카드 캡처) + 홈 '내일 증시 1초 투표' 제거.
 
   LD_LIBRARY_PATH=/workspace/.chromeruntime/lib python3 tests/verify_v4829b.py --local   # 로컬 서버 + 실워커
   LD_LIBRARY_PATH=/workspace/.chromeruntime/lib python3 tests/verify_v4829b.py           # 라이브 실측
@@ -187,6 +187,10 @@ def static_checks():
     check("v480_widgets.js — 개미 놀이터 일정 카드 제거(dropExtraCalCard) · mountIntoSlots/mountPlaza 호출",
           "function dropExtraCalCard()" in wjs and "c.querySelector('#calList, #calOpen')" in wjs
           and wjs.count("dropExtraCalCard();") >= 2)
+    check("v480_widgets.js — 홈 하단 '내일 증시 1초 투표' 카드 마운트 제거(한강·김프·랭킹 유지)",
+          "out.poll = mountMarketPoll" not in wjs
+          and "out.fun = mountFunWidgets(bottom, ctx);" in wjs
+          and "out.rank = mountHotRanking(bottom, ctx);" in wjs)
     check("v480_widgets.js — 사주 '🖼️ 운세 카드 캡처' 버튼 · T('sjCap') · click 연결",
           "w480-sj-cap" in wjs and "🖼️ ${esc(T('sjCap'))}" in wjs
           and "sjCap: ['운세 카드 캡처'" in wjs and "capb.addEventListener('click', openCard)" in wjs)
@@ -356,6 +360,27 @@ async def run_browser(browser, base_url, tag, live):
     check(f"[{tag}] 대나무숲 — 390px에서 4버튼 한 줄(같은 y·같은 폭·박스 안·가로 넘침 0)",
           bool(rb0 and rb0["singleRow"] and rb0["inBox"] and rb0["sameW"] and not rb0["overflowX"]),
           rb0 and {k: rb0[k] for k in ("ys", "btnW", "actsW", "overflowX")})
+
+    # ── 2b) 홈 하단: '내일 증시 1초 투표' 카드 제거 · 한강 수온/김치프리미엄 유지 ──
+    await pg.evaluate("() => setNav('home')")
+    await wait_until(pg, "() => !!document.querySelector('#v480HomeBottomSlot .w480-card')", 12000)
+    await pg.wait_for_timeout(900)
+    hm = await pg.evaluate("""() => { const t = (document.querySelector('#v480HomeBottomSlot') || {}).innerText || '';
+      return { cards: [...document.querySelectorAll('#v480HomeBottomSlot .w480-card')].map(e => e.className),
+        pollCard: !!document.querySelector('#v480HomeBottomSlot .w480-poll'),
+        pollWord: t.includes('내일 증시 1초 투표'),
+        hangang: t.includes('한강 수온'), kimchi: t.includes('김치프리미엄'),
+        txt: t.replace(/\\s+/g, ' ').slice(0, 240) }; }""")
+    check(f"[{tag}] 홈 하단 — '내일 증시 1초 투표' 카드 제거(.w480-poll 없음 · 문구 없음) · 🌊 한강 수온·🪙 김치프리미엄·랭킹 유지",
+          not hm["pollCard"] and not hm["pollWord"] and hm["hangang"] and hm["kimchi"]
+          and len(hm["cards"]) >= 2, hm)
+    await pg.evaluate("() => { const el = document.querySelector('#v480HomeBottomSlot'); if (el) el.scrollIntoView({ block: 'start' }); }")
+    await pg.wait_for_timeout(400)
+    shot_home = os.path.join(OUT, f"v4829b-{tag}-home-bottom.png")
+    await pg.screenshot(path=shot_home)
+    print("SHOT=" + shot_home)
+    await pg.evaluate("() => setNav('extra')")
+    await pg.wait_for_timeout(500)
 
     # ── 3) 사주 결과: 🖼️ 운세 카드 캡처 버튼 + 카드 모달 ──────────────────
     await pg.fill('.w480-sj-form input[name="date"]', "1990-05-15")
