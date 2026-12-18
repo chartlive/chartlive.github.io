@@ -1,0 +1,73 @@
+{
+ "pass": [
+  "app.js VERSION v4.8.14",
+  "index.html ?v=4.8.14 10곳 · 옛 4.8.13 없음",
+  "sw.js VERSION ml-v4.8.14 · v4.8.14 주석",
+  "sw.js SHELL 에 og-banner.png 포함",
+  "index.html og:image = https://chartlive.github.io/og-banner.png",
+  "index.html og:image:width = 1200",
+  "index.html og:image:height = 630",
+  "index.html twitter:card = summary_large_image",
+  "index.html twitter:image = https://chartlive.github.io/og-banner.png",
+  "worker SHARE_FALLBACK_IMG = og-banner.png",
+  "og-banner.png 1200×630 PNG",
+  "og-banner.png = downloads/ml_og_vip13_4.png 최종본과 바이트 동일",
+  "[v4814-banner-live] 런타임 app v4.8.14 · 탭 9개",
+  "[v4814-banner-live] og-banner.png 실제 로드 200 · 1200×630 · 99775B",
+  "[v4814-banner-live] DOM 메타 og:image·twitter:image = og-banner.png · width/height 1200/630 · summary_large_image",
+  "[v4814-banner-live] 하단 '시장' 탭 → 상단 카테고리 탭 실제 클릭 전환 정상",
+  "[v4814-banner-live] 검색 버튼 실제 클릭 → 검색 화면 열림",
+  "[v4814-banner-live] JS 예외 0",
+  "[v4814-banner-live] 콘솔 오류 0 (외부 429 제외)",
+  "[v4814-banner-live] SW 캐시 ml-v4.8.14 활성",
+  "[v4814-banner-live] SW 캐시 ml-v4.8.14 셸에 새 og-banner.png 저장(99775B)"
+ ],
+ "fail": [],
+ "R": {
+  "base": "https://chartlive.github.io/",
+  "v4814-banner-live_version": {
+   "app": "v4.8.14",
+   "tabs": 9,
+   "title": "마켓라이브 · 실시간 시세",
+   "verLine": "v4.8.14 · 2026.12 배포"
+  },
+  "v4814-banner-live_banner": {
+   "status": 200,
+   "type": "image/png",
+   "bytes": 99775,
+   "w": 1200,
+   "h": 630,
+   "meta": {
+    "og:image": "https://chartlive.github.io/og-banner.png",
+    "og:image:width": "1200",
+    "og:image:height": "630",
+    "og:image:alt": "마켓라이브 · 실시간 증시 — 차트·외인/기관 수급 · AI 시황 리포트. 실시간 증시 한눈에 보기",
+    "twitter:card": "summary_large_image",
+    "twitter:image": "https://chartlive.github.io/og-banner.png"
+   }
+  },
+  "v4814-banner-live_tabs": [
+   "⭐ 관심종목",
+   "📊 지수",
+   "📈 선물",
+   "🏢 주식",
+   "💾 반도체",
+   "🛢️ 원자재",
+   "💱 환율",
+   "🪙 암호화폐",
+   "🏦 채권"
+  ],
+  "v4814-banner-live_tab": "idx -> watch",
+  "v4814-banner-live_errs": {
+   "pageerror": [],
+   "console": [
+    "WebSocket connection to 'wss://api.upbit.com/websocket/v1' failed: Error during WebSocket handshake: Unexpected response code: 429"
+   ],
+   "window.__errs": []
+  },
+  "v4814-banner-live_sw": [
+   "ml-v4.8.14"
+  ],
+  "v4814-banner-live_sw_banner": 99775
+ }
+}
