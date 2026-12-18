@@ -618,11 +618,159 @@ async () => {
 """
 
 
+def num_of(s):
+    """'+1,159' / '▼-9,434' / '▲+713' 같은 표시 문자열 → 숫자"""
+    t = re.sub(r"[^0-9.\-+]", "", str(s or ""))
+    if t.startswith("+"):
+        t = t[1:]
+    try:
+        return float(t) if "." in t else int(t)
+    except Exception:
+        return None
+
+
+LIVE_CLICK_READ_JS = r"""
+(key) => {
+  const btn = document.querySelector('#hTrend [data-trmk="' + key + '"]');
+  if (btn) btn.click(); else { MKT_TREND.sel = key; renderMktTrend(); }
+  const cv = document.querySelector('#hTrCv');
+  const s = (cv && cv.__trSlots) || [];
+  const last = s.length ? s[s.length - 1] : null;
+  const card = document.querySelector('#hTrend .trm[data-trm="' + key.toUpperCase() + '"]');
+  const rows = (MKT_TREND.rows[key] || []).slice().sort((a, b) => (a.d < b.d ? -1 : 1));
+  const today = kstToday();
+  const todayRow = rows.filter(r => String(r.d) === today).slice(-1)[0] || null;
+  return {
+    sel: MKT_TREND.sel,
+    big: [...document.querySelectorAll('#hTrend .trbig .trbg b')].map(e => e.innerText.trim()),
+    cap: (document.querySelector('#hTrend .trbig-d') || {}).innerText || '',
+    banner: (document.querySelector('#hTrend .trvb') || {}).innerText || '',
+    last: last ? { label: last.label, p: last.p, f: last.f, o: last.o } : null,
+    nSlots: s.length,
+    cardVals: card ? [...card.querySelectorAll('.trm-v')].map(e => e.innerText.trim()) : [],
+    cardBadge: card ? (card.querySelector('.trbadge') || {}).innerText || '' : '',
+    topBadge: (document.querySelector('#hTrendBadge') || {}).innerText || '',
+    phase: MKT_TREND.phase,
+    today,
+    todayRow: todayRow ? { d: todayRow.d, p: todayRow.p, f: todayRow.f, o: todayRow.o } : null,
+    dataTop: MKT_TREND.data && MKT_TREND.data[key] ? { d: MKT_TREND.data[key].d, p: MKT_TREND.data[key].p, f: MKT_TREND.data[key].f, o: MKT_TREND.data[key].o } : null,
+    rawLast: (MKT_TREND.intra[key] && MKT_TREND.intra[key].pts || []).slice(-1)[0] || null,
+  };
+}
+"""
+
+LIVE_API_JS = r"""
+async () => {
+  const out = {};
+  for (const m of ['KOSPI', 'KOSDAQ', 'FUT']) {
+    const j = await mlApiJSON('/kis/trend/market?market=' + m + '&days=14', 16000).catch(() => null);
+    const p = (j && j.intraday && j.intraday.pts) || [];
+    out[m] = j ? { p: j.personalValue, f: j.foreignValue, o: j.institutionalValue, bizdate: j.bizdate, phase: j.phase,
+                   src: j.intraday && j.intraday.src, last: p.length ? p[p.length - 1] : null, n: p.length } : null;
+  }
+  return out;
+}
+"""
+
+
+async def live_one(browser, tag, viewport, mobile):
+    ctx = await browser.new_context(viewport=viewport, device_scale_factor=2 if mobile else 1,
+                                    has_touch=mobile, is_mobile=mobile, locale="ko-KR",
+                                    user_agent=UA if mobile else None)
+    pg = await ctx.new_page()
+    errs, perr, reqfail = [], [], []
+    pg.on("console", lambda m: errs.append((m.text, (m.location or {}).get("url", ""))) if m.type == "error" else None)
+    pg.on("pageerror", lambda e: perr.append(str(e)))
+    pg.on("requestfailed", lambda r: reqfail.append(r.url[:120]))
+    await pg.goto(LIVE, wait_until="domcontentloaded")
+    await pg.wait_for_function("typeof VERSION !== 'undefined'", timeout=30000)
+    await pg.wait_for_timeout(1500)
+    ver = await pg.evaluate("() => VERSION")
+    check(f"[live:{tag}] 라이브 VERSION v4.8.22", ver == "v4.8.22", ver)
+    await pg.evaluate("async () => { setNav('home'); await loadMktTrend(true); }")
+    for _ in range(60):
+        await pg.wait_for_timeout(500)
+        ok = await pg.evaluate("() => !!(MKT_TREND.data && MKT_TREND.data.kospi && MKT_TREND.data.kosdaq && MKT_TREND.data.fut && MKT_TREND.intra && MKT_TREND.intra.kospi && MKT_TREND.intra.kospi.pts && MKT_TREND.intra.kospi.pts.length)")
+        if ok:
+            break
+    await pg.wait_for_timeout(500)
+    out = {"version": ver}
+    exp_fin = {"kospi": "15:30 장마감", "kosdaq": "15:30 장마감", "fut": "15:45 장마감"}
+    for key, mk in (("kospi", "KOSPI"), ("kosdaq", "KOSDAQ"), ("fut", "FUT")):
+        d = await pg.evaluate(LIVE_CLICK_READ_JS, key)
+        await pg.wait_for_timeout(250)
+        out[key] = d
+        big = [num_of(x) for x in d["big"]]
+        card = [num_of(x) for x in d["cardVals"]]
+        last = d["last"]
+        check(f"[live:{tag}] {mk} 상단 3칸 = 하단 장마감 카드 = 꺾은선 끝점 수치",
+              d["todayRow"] is not None and big == [d["todayRow"]["p"], d["todayRow"]["f"], d["todayRow"]["o"]]
+              and card == big and last is not None and [last["p"], last["f"], last["o"]] == big,
+              {"big": big, "card": card, "last": last, "todayRow": d["todayRow"]})
+        check(f"[live:{tag}] {mk} 라벨 `{exp_fin[key]}` · 꺾은선 마지막 점 {exp_fin[key][:5]}",
+              d["cap"] == exp_fin[key] and last is not None and last["label"] == exp_fin[key][:5],
+              {"cap": d["cap"], "lastLabel": last and last["label"], "phase": d["phase"]})
+        check(f"[live:{tag}] {mk} 상단 = API 상위값(dataTop) 일치",
+              d["dataTop"] is not None and [d["dataTop"]["p"], d["dataTop"]["f"], d["dataTop"]["o"]] == big,
+              {"dataTop": d["dataTop"], "big": big})
+        el = await pg.query_selector("#hTrendSec")
+        if el:
+            await el.screenshot(path=os.path.join(OUT, f"v4822-live-{tag}-trend-{key}.png"))
+    await pg.screenshot(path=os.path.join(OUT, f"v4822-live-{tag}-home.png"))
+    # API 원문 — 확정점이 마지막 점이고 상위값과 같은지
+    api = await pg.evaluate(LIVE_API_JS)
+    out["api"] = api
+    for mk, hm in (("KOSPI", "1530"), ("KOSDAQ", "1530"), ("FUT", "1545")):
+        j = api.get(mk)
+        ok = bool(j and j["last"] and str(j["last"].get("hm") or str(j["last"].get("t", "")).replace(":", "")) == hm
+                  and [j["last"]["p"], j["last"]["f"], j["last"]["o"]] == [j["p"], j["f"], j["o"]])
+        check(f"[live:{tag}] API {mk} 마지막 점이 {hm} 확정점 · 값 = 상위값({j and j['p']}, {j and j['f']}, {j and j['o']})", ok, j and j["last"])
+    # FUT 상세 시트
+    await pg.evaluate("() => openSheet('kospi200f')")
+    for _ in range(40):
+        await pg.wait_for_timeout(400)
+        if await pg.evaluate("() => !!document.querySelector('#dTrendSec .trbig-d')"):
+            break
+    await pg.wait_for_timeout(600)
+    sh = await pg.evaluate("""() => {
+      const sec = document.querySelector('#dTrendSec'); if (!sec) return null;
+      const cv = document.querySelector('#dTrendCv'); const s = (cv && cv.__trSlots) || [];
+      const last = s.length ? s[s.length - 1] : null;
+      return { big: [...sec.querySelectorAll('.trbig .trbg b')].map(e => e.innerText.trim()),
+               cap: (sec.querySelector('.trbig-d') || {}).innerText || '',
+               last: last ? { label: last.label, p: last.p, f: last.f, o: last.o } : null };
+    }""")
+    out["futSheet"] = sh
+    fbig = [num_of(x) for x in (sh or {}).get("big", [])]
+    flast = (sh or {}).get("last")
+    f_api = api.get("FUT") or {}
+    check(f"[live:{tag}] FUT 상세 시트 — 상단 3칸 = 확정치 · 라벨 `15:45 장마감` · 끝점 15:45 확정치",
+          bool(sh and sh["cap"] == "15:45 장마감" and flast and flast["label"] == "15:45"
+               and fbig == [f_api.get("p"), f_api.get("f"), f_api.get("o")]
+               and [flast["p"], flast["f"], flast["o"]] == fbig),
+          {"cap": sh and sh["cap"], "big": fbig, "last": flast, "api": [f_api.get("p"), f_api.get("f"), f_api.get("o")]})
+    await pg.screenshot(path=os.path.join(OUT, f"v4822-live-{tag}-fut-sheet.png"))
+    await pg.evaluate("""() => { const s = document.querySelector('#dTrendSec'); if (s) s.scrollIntoView({ block: 'start' }); }""")
+    await pg.wait_for_timeout(350)
+    await pg.screenshot(path=os.path.join(OUT, f"v4822-live-{tag}-fut-sheet-trend.png"))
+    await pg.evaluate("() => closeSheet()")
+    # 외부 업스트림 429(샌드박스 공용 IP — 업비트 직접 호출/WS)는 사이트 오류와 분리한다(v4.8.21 검수와 같은 기준)
+    ext_429 = [e for e in errs if "api.upbit.com" in e[0] or "api.upbit.com" in e[1]]
+    site_errs = [e for e in errs if e not in ext_429 and ("chartlive" in e[1] or "workers.dev" in e[1])]
+    check(f"[live:{tag}] JS 예외 0 · 사이트 콘솔 오류 0 (외부 업비트 429 {len(ext_429)}건은 분리 기록)",
+          len(perr) == 0 and len(site_errs) == 0,
+          {"pageerror": perr[:3], "site_console": site_errs[:3], "ext_429": len(ext_429)})
+    out["ext_429"] = len(ext_429)
+    out["errs"] = errs[:10]
+    out["pageerrors"] = perr[:5]
+    out["reqfail"] = reqfail[:8]
+    await ctx.close()
+    return out
+
+
 async def live_checks(browser):
-    ymd = datetime.now(KST).strftime("%Y%m%d")
-    async with browser:
-        pass
-    return None
+    R["live_m"] = await live_one(browser, "m", {"width": 390, "height": 844}, True)
+    R["live_d"] = await live_one(browser, "d", {"width": 1440, "height": 900}, False)
 
 
 async def main():
@@ -644,11 +792,17 @@ async def main():
             await pg.close()
             await front_mock_checks(br)
             await br.close()
+    if a.live:
+        async with async_playwright() as p:
+            br = await p.chromium.launch(args=["--no-sandbox", "--disable-dev-shm-usage"])
+            await live_checks(br)
+            await br.close()
     print()
     print(f"PASS {len(PASS)} · FAIL {len(FAIL)}")
     if FAIL:
         print("FAILED:", FAIL)
-    with open(os.path.join(OUT, "v4822-mock-report.json"), "w", encoding="utf-8") as f:
+    name = "v4822-live-report.json" if a.live and not a.mock else "v4822-mock-report.json"
+    with open(os.path.join(OUT, name), "w", encoding="utf-8") as f:
         json.dump({"pass": PASS, "fail": FAIL, "R": R}, f, ensure_ascii=False, indent=1)
     if FAIL:
         raise SystemExit(1)
