@@ -55,7 +55,7 @@
    "badge": "",
    "sec": "",
    "src": "뉴시스",
-   "tm": "12분 전",
+   "tm": "15분 전",
    "link": "https://www.newsis.com/view/NISX20261218_0003914769"
   },
   {
@@ -65,7 +65,7 @@
    "badge": "",
    "sec": "",
    "src": "뉴시스",
-   "tm": "52분 전",
+   "tm": "55분 전",
    "link": "https://www.newsis.com/view/NISX20261218_0003914630"
   },
   {
@@ -85,7 +85,7 @@
    "badge": "관련 보도 2건",
    "sec": "🪙 코인·크립토",
    "src": "블록미디어",
-   "tm": "41분 전",
+   "tm": "44분 전",
    "link": "https://www.blockmedia.co.kr/archives/1180941"
   },
   {
@@ -123,14 +123,14 @@
   "afterHead": true,
   "beforeStatus": true,
   "listBelow": true,
-  "clock": "11:16 기준",
+  "clock": "11:19 기준",
   "note": "같은 이슈를 다룬 기사가 많을수록·최근일수록 위로 와요 · 관련 보도 N건은 같은 사건 기사 수"
  },
  "clusters": {
-  "clusters": 165,
-  "multi": 18,
+  "clusters": 167,
+  "multi": 17,
   "max": 8,
-  "items": 96
+  "items": 98
  },
  "sec": {
   "반도체·AI": {
@@ -144,7 +144,7 @@
    "tap": true,
    "n": 10,
    "top": "美 '빅3' 점유율 역대 최저…현대차·기아, 포드 추격 '3위 가시권'",
-   "badge": "관련 보도 4건",
+   "badge": "관련 보도 3건",
    "allsec": true
   },
   "바이오·제약": {
