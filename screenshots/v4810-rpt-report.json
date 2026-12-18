@@ -1,0 +1,324 @@
+{
+ "pass": [
+  "app.js VERSION v4.8.10",
+  "index.html ?v=4.8.10 · 옛 ?v=4.8.9 없음",
+  "sw.js VERSION ml-v4.8.10 · 변경 주석",
+  "v483_report.js VERSION 4.8.10 · buildCardCanvases 포함",
+  "index.html 다중 미리보기 컨테이너 #capMulti",
+  "styles.css 분할 카드 스타일(.cap-multi/.cap-page/.cap-pnum)",
+  "app.js openCapModal 다중 배열·extraCanvases·navigator.share 다중 파일 지원",
+  "런타임 — app v4.8.10 · ML_V483 4.8.10 · buildCardCanvases 공개",
+  "SW 캐시 ml-v4.8.10 활성",
+  "홈 배너 실제 클릭 → 리포트 모달 열림",
+  "buildCardCanvases → 2장 이상 자동 분할",
+  "모든 카드 가로 1080px",
+  "모든 카드 세로 2,160px 이하",
+  "모든 카드 세로 1,920px 이하(권장 목표)",
+  "카드 높이 = 계산 높이 · 캔버스 잘림 없음",
+  "1/N 요약 카드 — 핵심 지표 4×2 + 📌 한눈에 보기 + 🎯 한 줄 전략 + 딥링크",
+  "2/N~ 상세 카드 — 미니 헤더(📰 마켓라이브 시황 리포트 · N/N) + 하단 푸터",
+  "모든 페이지에 페이지 뱃지(1/N · 2/N · …)",
+  "글자 화면 밖 잘림 0 (가로 여백·세로 경계)",
+  "글자 겹침 0",
+  "블록·표 박스 페이지 경계 잘림 0",
+  "섹션 1~4 제목 모두 카드에 포함(중복·누락 0)",
+  "📷 카드 이미지 실제 클릭 → 다중 미리보기 모달 · 모든 장 표시",
+  "장 수 표시 — 총 4장 · 1080×1816px 이하 · 고화질",
+  "미리보기 모든 장 이미지 1080px 폭 · 세로 2160px 이하",
+  "페이지 뱃지 1/N ~ N/N 미리보기 표시",
+  "미리보기 세로 스크롤(모든 장 스크롤 가능)",
+  "#capImg 호환 — 첫 장(1/N) 유지(1080px)",
+  "다중 모달 — 가로 넘침 0 · 공유/저장 버튼 화면 안",
+  "다중 버튼 라벨 — 공유하기(N장) · 이미지 저장(N장) · 개별 저장 버튼 N개",
+  "다중 공유 지원 시 공유 버튼 활성",
+  "📤 공유하기 실제 클릭 → 모든 장을 한 번에 공유(files N개)",
+  "공유 파일 이름 — -1.png … -N.png 순번",
+  "다중 공유 완료 토스트",
+  "다중 공유 미지원 브라우저 — 1장(요약) 폴백 공유 + 안내 문구",
+  "💾 이미지 저장 실제 클릭 → 4장 모두 순차 저장",
+  "순차 저장 완료 토스트",
+  "개별 '이 장 저장' 버튼 → 해당 장 1장 저장",
+  "닫기 → 모달 닫힘 · multi 상태 해제",
+  "단일 캡처 호환 — openCapModal(blob,name,text,cv) · multi 아님 · 1050×1312 메타",
+  "4번째 인자 extraCanvases 호환 — 2장 다중 미리보기 · 이름 -1/-2.png",
+  "회귀·홈 캡처 — 단일 모달 · 1050px 폭 · 세로 비율 ≥1.25",
+  "회귀·뉴스 캡처 — 단일 모달 · 1050px 폭 · 세로 카드",
+  "회귀·차트 캡처 — 단일 모달 · 1050px 폭 · 세로 카드",
+  "JS 예외 0건",
+  "콘솔 오류 0건(외부 429 제외)"
+ ],
+ "fail": [],
+ "data": {
+  "base": "https://chartlive.github.io/",
+  "version": {
+   "app": "v4.8.10",
+   "rv": "4.8.10",
+   "fns": [
+    "buildCardCanvas",
+    "buildCardCanvases",
+    "pickCardMetrics",
+    "wrapLines",
+    "esc",
+    "DEEPLINK",
+    "typeMeta",
+    "parseSectionBlocks",
+    "parseSummaryItem",
+    "buildShareText",
+    "splitSentences"
+   ]
+  },
+  "sw_cache_keys": [
+   "ml-v4.8.10"
+  ],
+  "card_count": 4,
+  "card_pages": [
+   {
+    "i": 1,
+    "kind": "summary",
+    "w": 1080,
+    "h": 1244,
+    "hasPN": true,
+    "foot": true,
+    "summary": true,
+    "deep": true,
+    "miniHead": false
+   },
+   {
+    "i": 2,
+    "kind": "detail",
+    "w": 1080,
+    "h": 1554,
+    "hasPN": true,
+    "foot": true,
+    "summary": false,
+    "deep": true,
+    "miniHead": true
+   },
+   {
+    "i": 3,
+    "kind": "detail",
+    "w": 1080,
+    "h": 1816,
+    "hasPN": true,
+    "foot": true,
+    "summary": false,
+    "deep": true,
+    "miniHead": true
+   },
+   {
+    "i": 4,
+    "kind": "detail",
+    "w": 1080,
+    "h": 862,
+    "hasPN": true,
+    "foot": true,
+    "summary": false,
+    "deep": true,
+    "miniHead": true
+   }
+  ],
+  "modal": {
+   "open": true,
+   "cls": "modal capmodal multi",
+   "multi": true,
+   "meta": "총 4장 · 1080×1816px 이하 · 고화질 · 5087KB",
+   "hint": "이 브라우저는 공유 창을 지원하지 않아요. 각 장을 저장해서 올려주세요. 저장이 안 되면 각 이미지를 꾹 눌러 사진첩에 저장해 주세요.",
+   "pages": [
+    {
+     "pnum": "1/4",
+     "save": "💾 이 장 저장 · 1080×1244"
+    },
+    {
+     "pnum": "2/4",
+     "save": "💾 이 장 저장 · 1080×1554"
+    },
+    {
+     "pnum": "3/4",
+     "save": "💾 이 장 저장 · 1080×1816"
+    },
+    {
+     "pnum": "4/4",
+     "save": "💾 이 장 저장 · 1080×862"
+    }
+   ],
+   "imgs": [
+    {
+     "w": 1080,
+     "h": 1244
+    },
+    {
+     "w": 1080,
+     "h": 1554
+    },
+    {
+     "w": 1080,
+     "h": 1816
+    },
+    {
+     "w": 1080,
+     "h": 862
+    }
+   ],
+   "multiHidden": false,
+   "multiScroll": {
+    "sh": 1740,
+    "ch": 506
+   },
+   "img": {
+    "w": 1080,
+    "h": 1244,
+    "disp": "none"
+   },
+   "btns": [
+    {
+     "sel": "#capShare",
+     "text": "📤 공유하기 (4장)",
+     "disabled": true,
+     "hit": true,
+     "top": 688,
+     "bottom": 734
+    },
+    {
+     "sel": "#capCopy",
+     "text": "이미지 복사",
+     "disabled": false,
+     "hit": true,
+     "top": 742,
+     "bottom": 784
+    },
+    {
+     "sel": "#capSave",
+     "text": "💾 이미지 저장 (4장)",
+     "disabled": false,
+     "hit": true,
+     "top": 742,
+     "bottom": 784
+    }
+   ],
+   "toast": "",
+   "modalOverflowX": 0,
+   "vh": 844,
+   "vw": 390
+  },
+  "share_all": {
+   "calls": [
+    {
+     "n": 4,
+     "names": [
+      "market-live-report-pm-20261218-1.png",
+      "market-live-report-pm-20261218-2.png",
+      "market-live-report-pm-20261218-3.png",
+      "market-live-report-pm-20261218-4.png"
+     ],
+     "types": [
+      "image/png",
+      "image/png",
+      "image/png",
+      "image/png"
+     ],
+     "sizes": [
+      1314329,
+      1385019,
+      1556534,
+      953593
+     ],
+     "title": "마켓라이브 · 실시간 시세",
+     "text": "📰 마켓라이브 국장 오후 리포트 | 2026.12.18 (금)\n⚡ 국내 증시 · 2026년 12월 18일 (금)\n━━━━━━━━━━━━━━━━\n📊 핵심 지표\n• 코스피 5,165.11 +0.22%\n• 코스닥 750.24 +0.91%\n• 코스피200 선물 [정규] 785.80 +0.1"
+    }
+   ],
+   "toast": "카드 4장을 한 번에 공유했어요! 단톡방에 올라갔는지 확인해 주세요"
+  },
+  "share_single_fallback": {
+   "calls": [
+    {
+     "n": 1,
+     "names": [
+      "market-live-report-pm-20261218-1.png"
+     ],
+     "types": [
+      "image/png"
+     ],
+     "sizes": [
+      1314329
+     ],
+     "title": "마켓라이브 · 실시간 시세",
+     "text": "📰 마켓라이브 국장 오후 리포트 | 2026.12.18 (금)\n⚡ 국내 증시 · 2026년 12월 18일 (금)\n━━━━━━━━━━━━━━━━\n📊 핵심 지표\n• 코스피 5,165.11 +0.22%\n• 코스닥 750.24 +0.91%\n• 코스피200 선물 [정규] 785.80 +0.1"
+    }
+   ],
+   "toast": "이 브라우저는 여러 장 동시 공유가 안 돼요 · 1/4 요약 카드만 공유했어요"
+  },
+  "save_all": {
+   "n": 4,
+   "names": [
+    "market-live-report-pm-20261218-1.png",
+    "market-live-report-pm-20261218-2.png",
+    "market-live-report-pm-20261218-3.png",
+    "market-live-report-pm-20261218-4.png"
+   ],
+   "lens": [
+    1752462,
+    1846714,
+    2075402,
+    1271482
+   ],
+   "toast": "총 4장을 순서대로 저장했어요 · 안 되면 각 이미지를 꾹 눌러 저장해 주세요"
+  },
+  "compat_single": {
+   "open": true,
+   "cls": "modal capmodal",
+   "multiHidden": true,
+   "imgW": 1050,
+   "imgH": 1312,
+   "imgDisp": "block",
+   "meta": "1050×1312px · 31KB",
+   "share": "공유하기",
+   "save": "이미지 저장",
+   "copy": "이미지 복사",
+   "items": 1
+  },
+  "compat_extra": {
+   "open": true,
+   "cls": "modal capmodal multi",
+   "pages": 2,
+   "meta": "총 2장 · 1050×1400px 이하 · 고화질 · 65KB",
+   "names": [
+    "extra-test-1.png",
+    "extra-test-2.png"
+   ],
+   "blobs": [
+    true,
+    true
+   ]
+  },
+  "reg_home": {
+   "open": true,
+   "img": {
+    "w": 1050,
+    "h": 1878,
+    "disp": "block"
+   },
+   "meta": "1050×1878px · 474KB",
+   "multi": false
+  },
+  "reg_news": {
+   "open": true,
+   "img": {
+    "w": 1050,
+    "h": 1955,
+    "disp": "block"
+   },
+   "meta": "1050×1955px · 759KB",
+   "multi": false
+  },
+  "reg_chart": {
+   "open": true,
+   "img": {
+    "w": 1050,
+    "h": 1645,
+    "disp": "block"
+   },
+   "meta": "1050×1645px · 253KB",
+   "multi": false
+  }
+ }
+}
