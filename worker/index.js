@@ -1424,7 +1424,8 @@ async function futIntradayUpdate(env, nv) {
   let changed = false;
   if (!last) { st.pts.push(pt); changed = true; }
   else if (last.t === t) {
-    if (last.p !== pt.p || last.f !== pt.f || last.o !== pt.o) { st.pts[st.pts.length - 1] = pt; changed = true; }
+    /* 같은 5분 버킷 안에서는 값이 바뀌어도 55초에 한 번만 교체 — KV 쓰기 한도 보호 */
+    if ((last.p !== pt.p || last.f !== pt.f || last.o !== pt.o) && Date.now() - num(st.at) > 55000) { st.pts[st.pts.length - 1] = pt; changed = true; }
   } else if (String(last.t) < t) { st.pts.push(pt); changed = true; }
   if (st.pts.length > FUT_INTRA_MAX) { st.pts = st.pts.slice(-FUT_INTRA_MAX); changed = true; }
   if (changed) {
