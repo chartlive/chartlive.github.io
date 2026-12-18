@@ -908,6 +908,12 @@ window.ML_I18N_DATA = {
     ['ETF 시세·NAV·수익률은 네이버 금융 기준이에요.', 'ETF quotes, NAV and returns are from Naver Finance.', 'ETF行情、NAV与收益率来自Naver金融。', 'ETF相場・NAV・利回りはNaverファイナンス基準です。'],
     ['ETF 시세·NAV·3개월 수익률·거래대금·시총은 네이버 금융 기준이고, 차트는 ETF 실제 거래 OHLC 봉이에요.', 'ETF quotes, NAV, 3-month return, trading value and market cap are from Naver Finance; the chart uses the ETF\'s actual traded OHLC bars.', 'ETF行情、NAV、3个月收益率、成交额与市值来自Naver金融，图表为ETF实际成交OHLC柱。', 'ETF相場・NAV・3か月リターン・売買代金・時価総額はNaverファイナンス基準で、チャートはETFの実際の約定OHLC足です。'],
     ['국내 ETF 탭은 위쪽 정렬 칩으로 순서를 바꿔요', 'Use the sort chips above to reorder the Korean ETF list', '国内ETF标签请用上方排序按钮切换顺序', '韓国ETFタブは上部の並び替えチップで順序を変えます'],
+    /* ── v4.8.28 · [N] 종토방 · 🎡 개미 놀이터 ── */
+    ['종토방', 'Forum', '讨论区', '掲示板'],
+    ['네이버 종토방 열기', 'Open Naver forum', '打开Naver论坛', 'Naver掲示板を開く'],
+    ['🎡 개미 놀이터', '🎡 Retail playground', '🎡 散户游乐场', '🎡 個人投資家の広場'],
+    ['대나무숲 · 뇌동 브레이크 · 사주 투자운', 'Bamboo grove · Anti-FOMO brake · Saju fortune', '匿名树洞 · 防冲动刹车 · 四柱财运', '匿名広場・冷静ブレーキ・四柱占い'],
+    ['대나무숲 · 뇌동 브레이크 · 사주 투자운 · 경제 일정', 'Bamboo grove · Anti-FOMO brake · Saju fortune · Calendar', '匿名树洞 · 防冲动刹车 · 四柱财运 · 经济日程', '匿名広場・冷静ブレーキ・四柱占い・経済日程'],
   ],
 
   /* 지표 이름 — [ForexFactory 영문, 한국어, 中文, 日本語]. 표에 없으면 영문 그대로 보여준다 */

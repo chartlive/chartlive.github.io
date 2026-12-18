@@ -257,7 +257,9 @@
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) closeMenu(); });
     }
     document.addEventListener('click', (e) => {
-      const b = e.target && e.target.closest ? e.target.closest('[data-lang]') : null;
+      /* v4.8.28 · <html data-lang> 까지 closest 로 잡혀 모든 클릭의 기본 동작(폼 제출 등)을 막던 문제 수정 —
+         실제 언어 버튼(button[data-lang])만 처리한다 */
+      const b = e.target && e.target.closest ? e.target.closest('button[data-lang]') : null;
       if (!b) return;
       e.preventDefault();
       setLang(b.getAttribute('data-lang'));

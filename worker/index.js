@@ -2052,6 +2052,77 @@ async function pollSave(env, st) {
   if (env.KIS_KV) { try { await env.KIS_KV.put(pollKeyOf(st.d), JSON.stringify(st), { expirationTtl: 7 * 86400 }); } catch (_) {} }
 }
 
+/* ── v4.8.28 · 🎡 개미 놀이터 — 🔥 실시간 한줄 대나무숲 ───────────────
+   GET  /plaza/posts?clientId=…                 → 최근 30개 (최신 순)
+   POST /plaza/posts {text, nick, clientId}     → 새 글 (120자 · 15초 쿨타임 · HTML 거부)
+   POST /plaza/react {id, type:'like'|'lol', clientId} → 👍 공감 / 😂 ㅋ 토글
+   저장은 KIS_KV 'plaza_v1' 하나(최근 30개 유지, 30일 보존). */
+const PLAZA_KEY = 'plaza_v1';
+const PLAZA_MAX = 30;
+const PLAZA_TEXT_MAX = 120;
+const PLAZA_NICK_MAX = 14;
+const PLAZA_COOLDOWN = 15 * 1000;
+const memPlaza = new Map();      // hash → 마지막 글 시각(ms) — KV 없거나 인스턴스가 나뉠 때의 1차 방어
+async function plazaLoad(env) {
+  let st = null;
+  try { st = env.KIS_KV ? await env.KIS_KV.get(PLAZA_KEY, 'json') : null; } catch (_) {}
+  if (!st || typeof st !== 'object') st = {};
+  return {
+    v: 1,
+    posts: Array.isArray(st.posts) ? st.posts.filter((p) => p && typeof p === 'object').slice(0, PLAZA_MAX) : [],
+    rx: st.rx && typeof st.rx === 'object' ? st.rx : {},
+    at: num(st.at),
+  };
+}
+async function plazaSave(env, st) {
+  st.at = Date.now();
+  /* 최근 30개만 남기고, 잘린 글의 리액션 기록도 함께 정리 */
+  st.posts = st.posts.slice(0, PLAZA_MAX);
+  const ids = new Set(st.posts.map((p) => p.id));
+  for (const k of Object.keys(st.rx)) if (!ids.has(k)) delete st.rx[k];
+  if (env.KIS_KV) { try { await env.KIS_KV.put(PLAZA_KEY, JSON.stringify(st), { expirationTtl: 30 * 86400 }); } catch (_) {} }
+}
+function plazaSanitize(v, max) {
+  return String(v == null ? '' : v)
+    .replace(/[\u0000-\u001f\u007f]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, max);
+}
+function plazaId() {
+  return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+}
+/* 15초 쿨타임 — IP 와 브라우저(clientId) 둘 다 검사한다. 남은 초를 돌려준다(0 = 통과). */
+async function plazaCooldown(env, keys) {
+  const now = Date.now();
+  let wait = 0;
+  for (const k of keys) {
+    if (!k) continue;
+    const m = memPlaza.get(k);
+    if (m && now - m < PLAZA_COOLDOWN) wait = Math.max(wait, Math.ceil((PLAZA_COOLDOWN - (now - m)) / 1000));
+    if (env.KIS_KV) {
+      let t = 0;
+      try { t = num(await env.KIS_KV.get('plz_cd_' + hash32(k))); } catch (_) {}
+      if (t && now - t < PLAZA_COOLDOWN) wait = Math.max(wait, Math.ceil((PLAZA_COOLDOWN - (now - t)) / 1000));
+    }
+  }
+  return wait;
+}
+async function plazaStamp(env, keys) {
+  const now = Date.now();
+  for (const k of keys) {
+    if (!k) continue;
+    memPlaza.set(k, now);
+    if (env.KIS_KV) { try { await env.KIS_KV.put('plz_cd_' + hash32(k), String(now), { expirationTtl: 60 }); } catch (_) {} }
+  }
+}
+function plazaPostOut(p, mine) {
+  return {
+    id: p.id, nick: p.nick, text: p.text, ts: num(p.ts),
+    like: Math.max(0, num(p.like)), lol: Math.max(0, num(p.lol)), mine: mine || null,
+  };
+}
+
 /* ── /translate · 해외 뉴스 한글 번역 ─────────────────────────── */
 const TR_MAX_ITEMS = 15;
 const TR_MAX_CHARS = 3500;      // 요청 1회에 묶는 원문 길이 (URL 길이·구글 한도 보호)
@@ -2249,6 +2320,74 @@ const AI_WINDOW = 60 * 1000;          // 1분
 const AI_PER_IP = 12;                 // 1분에 12회까지(연타 방지 · 정상 대화는 여유)
 const AI_PER_MIN = 40;                // isolate 전체 안전판
 let AI_MIN = { t: 0, n: 0 };
+/* v4.8.28 · 무료 Gemini API 백업 — Cloudflare Workers AI 하루치 뉴런(10,000 · 4006) 소진 시 자동 폴백.
+   키는 Worker 시크릿 GEMINI_KEY(한 개 또는 쉼표로 구분한 여러 개)에만 있다 — 코드에 절대 하드코딩하지 않는다.
+   · 2026-12-18 기준 gemini-2.5-flash · 2.0-flash 는 신규 사용자에게 닫혀(404) 있어, 실제 동작하는
+     gemini-3.1-flash-lite 를 1순위로 두고 구 모델·최신 별칭을 뒤에 둔다. 모델마다 시간 제한을 둔다. */
+const GEMINI_MODELS = ['gemini-3.1-flash-lite', 'gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-3.5-flash', 'gemini-flash-latest'];
+const GEMINI_DEAD = new Set();        // 이 isolate 에서 404(모델 없음)로 확인된 모델
+let GEMINI_OK = '';                   // 이 isolate 에서 마지막으로 성공한 '모델|키순번'
+let AI_DOWN_UNTIL = 0;                // Workers AI 4006(하루 한도 소진) 확인 시 잠시 건너뛴다
+function geminiKeys(env) {
+  return String((env && env.GEMINI_KEY) || '').split(/[\s,;]+/).map((s) => s.trim()).filter(Boolean).slice(0, 4);
+}
+async function geminiCall(key, model, sys, user, maxTokens) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 14000);
+  try {
+    const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
+      method: 'POST', signal: ctl.signal,
+      headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: sys }] },
+        contents: [{ role: 'user', parts: [{ text: user }] }],
+        generationConfig: { maxOutputTokens: maxTokens || 640, temperature: 0.25 },
+      }),
+    });
+    const txt = await r.text();
+    let j = null; try { j = JSON.parse(txt); } catch (_) {}
+    if (!r.ok) {
+      const em = (j && j.error && j.error.message) || txt.slice(0, 140);
+      const e = new Error('http ' + r.status + ' ' + String(em).replace(/\s+/g, ' ').slice(0, 120));
+      e.status = r.status; throw e;
+    }
+    const c = j && j.candidates && j.candidates[0];
+    const t = ((c && c.content && c.content.parts) || []).map((p) => (p && p.text) || '').join('').trim();
+    if (!t) throw new Error('empty');
+    return t;
+  } finally { clearTimeout(timer); }
+}
+async function geminiChat(env, sys, user, maxTokens) {
+  const keys = geminiKeys(env);
+  if (!keys.length) throw new Error('no gemini key');
+  const alive = GEMINI_MODELS.filter((m) => !GEMINI_DEAD.has(m));
+  if (!alive.length) throw new Error('no gemini model');
+  let okModel = GEMINI_OK ? GEMINI_OK.split('|')[0] : '';
+  let okKi = GEMINI_OK ? parseInt(GEMINI_OK.split('|')[1] || '0', 10) || 0 : 0;
+  if (alive.includes(okModel)) { alive.splice(alive.indexOf(okModel), 1); alive.unshift(okModel); }
+  const keyOrder = (first) => keys.map((k, i) => i).sort((a, b) => (a === first ? -1 : b === first ? 1 : a - b));
+  const errs = [];
+  const deadline = Date.now() + 24000;
+  for (const model of alive) {
+    for (const ki of keyOrder(okKi)) {
+      if (Date.now() > deadline) break;
+      try {
+        const t = await geminiCall(keys[ki], model, sys, user, maxTokens);
+        GEMINI_OK = model + '|' + ki;
+        return { text: t, model: 'gemini:' + model };
+      } catch (e) {
+        const st = e && e.status;
+        errs.push('gemini:' + model + ':' + String((e && e.message) || e).slice(0, 50));
+        if (st === 404 || st === 400) { GEMINI_DEAD.add(model); break; }   // 모델 자체가 없음 → 다음 모델
+        if (st === 429 || st === 403) continue;                          // 이 키는 한도/권한 → 다음 키
+        if (!st) { break; }                                               // 시간 초과·네트워크 → 다음 모델
+        break;                                                            // 5xx → 다음 모델
+      }
+    }
+    if (Date.now() > deadline) break;
+  }
+  throw new Error(errs.join(' | ').slice(0, 400));
+}
 
 function aiLangTag(lang) {
   return ({ ko: '한국어', en: 'English', zh: '中文', ja: '日本語' })[lang] || '한국어';
@@ -2305,14 +2444,30 @@ async function aiChat(env, query, lang, contextData) {
   ];
   const rank = AI_OK_MODEL ? [AI_OK_MODEL].concat(AI_MODELS.filter((m) => m !== AI_OK_MODEL)) : AI_MODELS.slice();
   const errs = [];
-  for (const model of rank) {
+  /* v4.8.28 · Workers AI 가 하루 한도(4006)로 막히면 잠시 건너뛰고 곧장 Gemini 백업으로 간다 */
+  if (env.AI && Date.now() >= AI_DOWN_UNTIL) {
+    for (const model of rank) {
+      try {
+        const r = await env.AI.run(model, { messages, max_tokens: 640, temperature: 0.25 });
+        const text = aiText(r);
+        if (text) { AI_OK_MODEL = model; return { text, model }; }
+        errs.push(model.split('/').pop() + ':empty');
+      } catch (e) {
+        const em = String((e && e.message) || e);
+        errs.push(model.split('/').pop() + ':' + em.slice(0, 60));
+        if (/4006|daily free allocation|used up/i.test(em)) { AI_DOWN_UNTIL = Date.now() + 10 * 60 * 1000; break; }
+      }
+    }
+  } else if (env.AI) {
+    errs.push('cf-ai:quota-skip');
+  }
+  /* v4.8.28 · 무료 Gemini API 백업 (GEMINI_KEY 시크릿) */
+  if (geminiKeys(env).length) {
     try {
-      const r = await env.AI.run(model, { messages, max_tokens: 640, temperature: 0.25 });
-      const text = aiText(r);
-      if (text) { AI_OK_MODEL = model; return { text, model }; }
-      errs.push(model.split('/').pop() + ':empty');
+      const g = await geminiChat(env, aiSystemPrompt(lang), 'CONTEXT:\n' + ctxStr + '\n\nQUESTION: ' + q, 640);
+      return { text: g.text, model: g.model };
     } catch (e) {
-      errs.push(model.split('/').pop() + ':' + String((e && e.message) || e).slice(0, 60));
+      errs.push(String((e && e.message) || e).slice(0, 160));
     }
   }
   throw new Error('models failed — ' + errs.join(' | ').slice(0, 400));
@@ -3963,9 +4118,9 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders() });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.8.6', site: '4.8.23', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
-          kv: !!env.KIS_KV, ai: !!env.AI, aiModel: AI_OK_MODEL || '',
-          feats: ['hangang', 'trend/futures', 'ranking/kr', 'etf/kr', 'poll', 'translate', 'ai/chat', 'share', 'report/daily', 'report/cron', 'short', 'report/v484', 'report/8slot', 'report/live', 'report/list', 'fut_intraday', 'fut_night', 'cftc', 'visit'],
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.8.7', site: '4.8.28', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+          kv: !!env.KIS_KV, ai: !!env.AI, aiModel: AI_OK_MODEL || '', gemini: geminiKeys(env).length,
+          feats: ['hangang', 'trend/futures', 'ranking/kr', 'etf/kr', 'poll', 'plaza/posts', 'plaza/react', 'translate', 'ai/chat', 'share', 'report/daily', 'report/cron', 'short', 'report/v484', 'report/8slot', 'report/live', 'report/list', 'fut_intraday', 'fut_night', 'cftc', 'visit'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
           keyHint: String(env.KIS_APP_KEY || '').slice(-2), night: nightNow(), t: new Date().toISOString() });
       }
@@ -4490,6 +4645,72 @@ export default {
         return jbody(pollShape(st, today, qcid), 200, { 'cache-control': 'no-store' });
       }
 
+      /* ── v4.8.28 · 🎡 개미 놀이터 : 실시간 한줄 대나무숲 (GET 목록 / POST 글 / POST 리액션) ── */
+      if (p === '/plaza/posts' || p === '/plaza/react') {
+        const ip = request.headers.get('cf-connecting-ip') || request.headers.get('x-forwarded-for') || '';
+        if (request.method === 'POST') {
+          const clen = parseInt(request.headers.get('content-length') || '0', 10) || 0;
+          if (clen > 4096) return jbody({ ok: false, error: 'payload too large' }, 413);
+          let body = null;
+          try {
+            const raw = await request.text();
+            if (raw.length > 4096) return jbody({ ok: false, error: 'payload too large' }, 413);
+            body = raw ? JSON.parse(raw) : {};
+          } catch (_) { body = null; }
+          if (!body || typeof body !== 'object') return jbody({ ok: false, error: 'invalid json' }, 400);
+          const cid = String(body.clientId || url.searchParams.get('clientId') || '').slice(0, 64);
+          const who = cid ? 'cid:' + cid : (ip ? 'ip:' + ip : '');
+          const st = await plazaLoad(env);
+          if (p === '/plaza/posts') {
+            const wait = await plazaCooldown(env, ['ip:' + ip, cid ? 'cid:' + cid : '']);
+            if (wait > 0) {
+              return jbody({ ok: false, error: 'cooldown', retry: wait, message: '너무 빨라요! ' + wait + '초 뒤에 다시 남겨주세요.' }, 429);
+            }
+            const nick = plazaSanitize(body.nick, PLAZA_NICK_MAX) || '익명';
+            let text = plazaSanitize(body.text, PLAZA_TEXT_MAX);
+            if (!text) return jbody({ ok: false, error: 'text required', message: '한 줄 내용을 적어주세요.' }, 400);
+            if (pollSpammy(nick)) return jbody({ ok: false, error: 'nick blocked', message: '닉네임에 링크·광고·태그는 쓸 수 없어요.' }, 400);
+            if (pollSpammy(text)) return jbody({ ok: false, error: 'text blocked', message: '링크·광고·전화번호·태그가 들어간 글은 올릴 수 없어요.' }, 400);
+            const post = { id: plazaId(), nick, text, ts: Date.now(), like: 0, lol: 0 };
+            st.posts.unshift(post);
+            await plazaSave(env, st);
+            await plazaStamp(env, ['ip:' + ip, cid ? 'cid:' + cid : '']);
+            return jbody({ ok: true, post: plazaPostOut(post, null), count: st.posts.length }, 200, { 'cache-control': 'no-store' });
+          }
+          /* /plaza/react — 공감·ㅋ 토글 */
+          const id = String(body.id || '').slice(0, 40);
+          const type = body.type === 'lol' ? 'lol' : (body.type === 'like' ? 'like' : '');
+          if (!id || !type) return jbody({ ok: false, error: 'id and type(like|lol) required' }, 400);
+          if (!who) return jbody({ ok: false, error: 'clientId required' }, 400);
+          const post = st.posts.find((x) => x.id === id);
+          if (!post) return jbody({ ok: false, error: 'post not found' }, 404);
+          const ch = hash32(who);
+          if (!st.rx[id] || typeof st.rx[id] !== 'object') st.rx[id] = {};
+          const prev = st.rx[id][ch] || null;
+          let mine = type;
+          if (prev === type) {
+            st.rx[id][ch] = undefined; delete st.rx[id][ch];
+            post[type] = Math.max(0, num(post[type]) - 1);
+            mine = null;
+          } else {
+            if (prev) post[prev] = Math.max(0, num(post[prev]) - 1);
+            post[type] = num(post[type]) + 1;
+            st.rx[id][ch] = type;
+          }
+          await plazaSave(env, st);
+          return jbody({ ok: true, id, like: post.like, lol: post.lol, mine }, 200, { 'cache-control': 'no-store' });
+        }
+        /* GET /plaza/posts */
+        const cid = String(url.searchParams.get('clientId') || '').slice(0, 64);
+        const who = cid ? 'cid:' + cid : (ip ? 'ip:' + ip : '');
+        const ch = who ? hash32(who) : '';
+        const st = await plazaLoad(env);
+        return jbody({
+          ok: true, ts: Date.now(), count: st.posts.length,
+          posts: st.posts.map((x) => plazaPostOut(x, ch && st.rx[x.id] ? st.rx[x.id][ch] : null)),
+        }, 200, { 'cache-control': 'no-store' });
+      }
+
       /* ── v1.6.0 · 해외 뉴스 한글 번역 (GET ?text= / POST {texts:[]} · 1시간 캐시) ── */
       if (p === '/translate') {
         const target = (url.searchParams.get('target') || 'ko').toLowerCase() === 'ko' ? 'ko' : 'ko';
@@ -4532,7 +4753,7 @@ export default {
       /* ── v1.7.0 · 💬 AI 증시 비서 (POST {query, lang, contextData}) ── */
       if (p === '/ai/chat') {
         if (request.method !== 'POST') return jbody({ ok: false, error: 'POST only' }, 405);
-        if (!env.AI) return jbody({ ok: false, fallback: true, error: 'AI binding 없음' });
+        if (!env.AI && !geminiKeys(env).length) return jbody({ ok: false, fallback: true, error: 'AI binding 없음' });
         const ip = request.headers.get('cf-connecting-ip') || request.headers.get('x-real-ip') || 'anon';
         const wait = aiRateGate(ip);
         if (wait) return jbody({ ok: false, fallback: true, rate: true, retry: wait, error: 'rate limit (1분)' }, 429);

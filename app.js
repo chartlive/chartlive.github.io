@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.8.27';
+const VERSION = 'v4.8.28';
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');
@@ -2189,9 +2189,6 @@ function paint() {
     }
     if (q && isNum(q.p)) shownP[id] = q.p;
   }
-  if (state.nav === 'extra') {
-    if (Date.now() - (PF.at || 0) > 1500) renderPortfolio();
-  }
   if (state.nav === 'home') {
     paintHome();
     /* v4.8.20 · 시장 심리(공포·탐욕·VIX)를 홈으로 옮기면서 VIX 시세 갱신을 여기서 다시 그린다 */
@@ -2319,6 +2316,42 @@ function closeSheet() {
   }, 320);
 }
 
+/* ── v4.8.28 · 네이버 종토방 바로가기 ─────────────────────
+   · 국내 주식·국내 ETF(src nstk · 6자리 종목코드) → 모바일 네이버 국내주식 토론방
+   · 미국 주요 종목 → 네이버 해외주식 토론방(티커 교환 코드가 확인된 종목만)
+   · 지수·환율·코인·원자재·채권·선물 등은 매핑이 확실치 않으니 버튼을 아예 띄우지 않는다 */
+const JONGTO_US = {
+  MU:'MU.O', ASML:'ASML.O', NVDA:'NVDA.O', AAPL:'AAPL.O', MSFT:'MSFT.O', AMZN:'AMZN.O',
+  GOOGL:'GOOGL.O', META:'META.O', TSLA:'TSLA.O', TSM:'TSM', AVGO:'AVGO.O', AMD:'AMD.O',
+};
+function jongtoUrl(it) {
+  if (!it) return '';
+  const code = String(it.tk || it.key || '').trim();
+  const key = String(it.key || it.tk || '').trim();
+  if (it.src === 'nstk') {
+    const c = /^[0-9A-Z]{6}$/i.test(code) ? code : key;
+    if (/^[0-9A-Z]{6}$/i.test(c)) return 'https://m.stock.naver.com/domestic/stock/' + c + '/discussion';
+  }
+  if (it.mk === 'US' && it.cat === 'stk') {
+    const tk = code.toUpperCase();
+    if (JONGTO_US[tk]) return 'https://m.stock.naver.com/worldstock/stock/' + JONGTO_US[tk] + '/discussion';
+    /* 검색으로 추가한 미국 주식 — 거래소 배지가 나스닥/NYSE 계열로 확인될 때만 */
+    if (it.src === 'ysym' && it.custom) {
+      const ex = String(it.badge || '').toUpperCase();
+      if (/^(NMS|NGM|NCM|NAS|NASDAQ)$/.test(ex)) return 'https://m.stock.naver.com/worldstock/stock/' + tk + '.O/discussion';
+      if (/^(NYQ|NYS|NYSE)$/.test(ex)) return 'https://m.stock.naver.com/worldstock/stock/' + tk + '.N/discussion';
+    }
+  }
+  return '';
+}
+function jongtoBtnHtml(it) {
+  const url = jongtoUrl(it);
+  if (!url) return '';
+  const label = (window.ML && ML.t) ? ML.t('종토방') : '종토방';
+  return `<button class="jongtobtn" id="jongtoBtn" type="button" data-url="${url}" aria-label="네이버 ${label} 열기" title="네이버 ${label}">` +
+    `<span class="jongto-n" aria-hidden="true">N</span><span class="jongto-tx">${label}</span></button>`;
+}
+
 function buildSheet(it) {
   const q = state.quotes[it.id] || {};
   const inWatch = state.watch.includes(it.id);
@@ -2333,6 +2366,7 @@ function buildSheet(it) {
         ${nmDesc(it) ? `<p class="d-desc">${nmDesc(it)}</p>` : ''}
       </div>
       <div class="d-acts">
+        ${jongtoBtnHtml(it)}
         <button class="starbtn ${inWatch ? 'on' : ''}" id="starBtn" type="button" aria-label="관심종목 ${inWatch ? '빼기' : '담기'}">
           <svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 4.6l2.3 4.7 5.2.75-3.75 3.65.9 5.15L12 16.4l-4.65 2.45.9-5.15L4.5 10.05l5.2-.75z" fill="${inWatch ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
         </button>
@@ -2356,11 +2390,11 @@ function buildSheet(it) {
         <div class="bigtf" id="periods" role="group" aria-label="봉 주기">
           ${TF_BIG.map(k => `<button type="button" data-r="${k}" class="${CH.range === k ? 'on' : ''}">${window.ML ? ML.tfShort(k) : TF[k].label.replace('봉', '')}</button>`).join('')}
         </div>
+        <button type="button" id="chartCap" class="chartcap-first" data-cap="chart" aria-label="차트 캡처" title="차트 캡처">📷</button>
         <div class="ctype" id="chartType" role="group" aria-label="차트 형식">
           <button type="button" data-ct="candle">봉</button>
           <button type="button" data-ct="line">선</button>
           <button type="button" id="drawBtn" class="cfull cdraw" aria-label="차트에 그리기" aria-pressed="false" title="차트에 그리기">✏️</button>
-          <button type="button" id="chartCap" class="cfull ccap" data-cap="chart" aria-label="차트 캡처" title="차트 캡처">📷</button>
           <button type="button" id="chartPort" class="cfull" aria-label="세로 전체화면" title="세로로 크게 보기">⛶</button>
           <button type="button" id="chartLand" class="cfull" aria-label="가로 회전 전체화면" title="가로로 돌려 보기">⟳</button>
         </div>
@@ -2418,6 +2452,8 @@ function buildSheet(it) {
 
   $('#sheetClose').onclick = closeSheet;
   $('#starBtn').onclick = () => toggleWatch(it.id);
+  const jb = $('#jongtoBtn');
+  if (jb) jb.onclick = () => { const u = jb.dataset.url; if (u) window.open(u, '_blank', 'noopener'); };
   const tfSel = $('#tfSel');
   if (tfSel) tfSel.onchange = () => { if (tfSel.value) setRange(tfSel.value); };
   const sbox = $('#chartSess');
@@ -6250,149 +6286,6 @@ function closeCalModal() {
   if (b) b.hidden = true;
 }
 
-/* ── 3. 내 포트폴리오 (기기 저장) ─────────────────────── */
-const PF = { key:'ml.pf.1', items:[], at:0, pick:null };
-const PF_UNITS = ['KRW','USD','USDoz','USDbbl','USDlb','USDmmbtu','USDbu','USDgal','USDt','USDxbu','USDxlb'];
-function pfLoad() { const v = LS.get(PF.key, []); PF.items = Array.isArray(v) ? v : []; }
-function pfSave() { LS.set(PF.key, PF.items); }
-function pfFx() { return state.quotes.usdkrw?.p || NaN; }
-/* 원화 환산 배수 — 센트(¢) 단위 종목은 100으로 나눠 달러로 바꾼 뒤 원/달러 환율을 곱한다 */
-function pfMult(it) { return it.unit === 'KRW' ? 1 : isCentUnit(it.unit) ? pfFx() / 100 : pfFx(); }
-function pfRow(it, q, mult) {
-  const p = q && isNum(q.p) ? q.p : NaN;
-  const val = isNum(p) ? it.qty * p * mult : NaN;
-  const cost = it.qty * it.avg * mult;
-  const pl = isNum(val) ? val - cost : NaN;
-  const pct = cost > 0 && isNum(pl) ? (pl / cost) * 100 : NaN;
-  const cls = pl > 0 ? 'up' : pl < 0 ? 'down' : 'flat';
-  return { val, cost, pl, pct, cls };
-}
-function pfQtyUnit(it) {
-  if (it.cat === 'coin') return '개';
-  if (it.cat === 'fut') return '계약';
-  return ({ USDoz:'oz', USDbbl:'배럴', USDgal:'갤런', USDmmbtu:'MMBtu', USDbu:'부셸', USDxbu:'부셸', USDlb:'파운드', USDxlb:'파운드', USDt:'톤' })[it.unit] || '주';
-}
-function renderPortfolio() {
-  const sumEl = $('#pfSum');
-  const listEl = $('#pfList');
-  if (!sumEl || !listEl) return;
-  PF.at = Date.now();
-  const mult = pfFx();
-  let total = 0, cost = 0, any = false;
-  const rows = PF.items.map(p => {
-    const it = itemById(p.id);
-    if (!it) return null;
-    const q = state.quotes[p.id];
-    const r = pfRow(Object.assign({ qty:p.qty, avg:p.avg }, it), q, pfMult(it));
-    if (isNum(r.val)) { total += r.val; cost += r.cost; any = true; }
-    return { p, it, q, r };
-  }).filter(Boolean);
-  const pl = any ? total - cost : NaN;
-  const pct = cost > 0 ? (pl / cost) * 100 : NaN;
-  const cls = pl > 0 ? 'up' : pl < 0 ? 'down' : 'flat';
-  sumEl.innerHTML = PF.items.length
-    ? `<div class="pf-total"><div class="k">평가금액</div><div class="v">${any ? fmt(total, 0) + '원' : '–'}</div></div>
-       <div class="pf-pl ${cls}"><div class="k">평가손익</div><div class="v">${any && isNum(pl) ? (pl > 0 ? '+' : '') + fmt(pl, 0) + '원' : '–'}
-         <em>${isNum(pct) ? (pct > 0 ? '+' : '') + pct.toFixed(2) + '%' : ''}</em></div></div>`
-    : `<div class="sg-empty">종목을 추가하면 실시간 시세로 평가금액·수익률을 계산해 드려요.</div>`;
-  listEl.innerHTML = rows.map(({ p, it, q, r }) => {
-    const qtyTxt = fmt(p.qty, p.qty % 1 ? 4 : 0) + pfQtyUnit(it);
-    const avgTxt = pricePlain(it, p.avg);
-    return `<div class="pf-row">
-      <div class="pf-nm"><b>${nm(it)}</b><em>${qtyTxt} · 평단 ${avgTxt}</em></div>
-      <div class="pf-v"><b>${isNum(r.val) ? fmt(r.val, 0) + '원' : '–'}</b>
-        <em class="${r.cls}">${isNum(r.pl) ? (r.pl > 0 ? '+' : '') + fmt(r.pl, 0) + '원 (' + (r.pct > 0 ? '+' : '') + r.pct.toFixed(2) + '%)' : '시세 없음'}</em></div>
-      <button class="pf-del" data-del="${p.id}" type="button" aria-label="삭제">✕</button>
-    </div>`;
-  }).join('');
-}
-function pfPickerCandidates(q) {
-  const q0 = String(q || '').trim();
-  const all = allItems().filter(it => PF_UNITS.includes(it.unit));
-  if (!q0) return all.filter(it => ['kospi','samsung','hynix','nvda','aapl','tsla','btc','eth','usdkrw','gold'].includes(it.id)).slice(0, 10);
-  return searchCatalog(q0).filter(it => PF_UNITS.includes(it.unit)).slice(0, 12);
-}
-function renderPfPicker() {
-  const box = $('#pfResults'); if (!box) return;
-  const q = $('#pfSearch') ? $('#pfSearch').value : '';
-  const list = pfPickerCandidates(q);
-  box.innerHTML = list.length ? list.map(it => {
-    const qq = state.quotes[it.id];
-    return `<button class="pf-pick" type="button" data-pick="${it.id}">
-      <span class="pf-pick-n">${nm(it)}</span>
-      <span class="pf-pick-p">${qq && isNum(qq.p) ? pricePlain(it, qq.p) : '–'}</span>
-    </button>`;
-  }).join('') : `<div class="sg-empty">검색 결과가 없어요</div>`;
-}
-function pfOpenForm(id) {
-  const it = itemById(id); if (!it) return;
-  PF.pick = id;
-  const form = $('#pfForm');
-  if (!form) return;
-  form.hidden = false;
-  $('#pfFName').textContent = nm(it) + (it.unit === 'KRW' ? ' · 원' : isCentUnit(it.unit) ? ' · 센트(¢)' : ' · 달러' + (SUF[it.unit] || ''));
-  const q = state.quotes[id];
-  $('#pfQty').value = '';
-  $('#pfAvg').value = q && isNum(q.p) ? String(Number(q.p.toFixed(dpOf(it, q.p)))) : '';
-  $('#pfQty').focus();
-}
-function bindPortfolio() {
-  const add = $('#pfAdd');
-  if (add) add.onclick = () => {
-    const pk = $('#pfPicker');
-    pk.hidden = !pk.hidden;
-    if (!pk.hidden) { $('#pfSearch').value = ''; renderPfPicker(); }
-  };
-  const s = $('#pfSearch');
-  if (s) s.oninput = () => renderPfPicker();
-  const res = $('#pfResults');
-  if (res) res.onclick = (e) => {
-    const b = e.target.closest('[data-pick]');
-    if (b) pfOpenForm(b.dataset.pick);
-  };
-  const save = $('#pfSave');
-  if (save) save.onclick = () => {
-    if (!PF.pick) return;
-    const qty = Number($('#pfQty').value);
-    const avg = Number($('#pfAvg').value);
-    if (!(qty > 0) || !(avg > 0)) { toast('수량과 평단가를 넣어주세요'); return; }
-    const ex = PF.items.find(x => x.id === PF.pick);
-    if (ex) { ex.qty = qty; ex.avg = avg; } else PF.items.unshift({ id: PF.pick, qty, avg });
-    pfSave();
-    $('#pfForm').hidden = true;
-    $('#pfPicker').hidden = true;
-    PF.pick = null;
-    renderPortfolio();
-    toast('포트폴리오에 담았어요');
-  };
-  const cancel = $('#pfCancel');
-  if (cancel) cancel.onclick = () => { $('#pfForm').hidden = true; PF.pick = null; };
-  const list = $('#pfList');
-  if (list) list.onclick = (e) => {
-    const b = e.target.closest('[data-del]');
-    if (!b) return;
-    PF.items = PF.items.filter(x => x.id !== b.dataset.del);
-    pfSave(); renderPortfolio(); toast('뺐어요');
-  };
-  /* 물타기 계산기 */
-  const calc = $('#pfCalc');
-  if (calc) {
-    const upd = () => {
-      const q1 = Number($('#wdQty').value), a1 = Number($('#wdAvg').value);
-      const q2 = Number($('#wdAddQty').value), p2 = Number($('#wdAddPrice').value);
-      const out = $('#wdOut');
-      if (!out) return;
-      if (!(q1 > 0 && a1 > 0 && q2 > 0 && p2 > 0)) { out.innerHTML = '<span class="dim">값을 모두 넣으면 새 평단가를 계산해요.</span>'; return; }
-      const tq = q1 + q2;
-      const avg = (q1 * a1 + q2 * p2) / tq;
-      const before = q1 * a1, after = tq * avg;
-      out.innerHTML = `<b>새 평단가 ${fmt(avg, avg < 1000 ? 2 : 0)}</b><br>총 ${fmt(tq, tq % 1 ? 2 : 0)}주 · 총매수 ${fmt(after, 0)} <span class="dim">(기존 ${fmt(before, 0)} + 추가 ${fmt(q2 * p2, 0)})</span>`;
-    };
-    calc.querySelectorAll('input').forEach(i => { i.oninput = upd; });
-    upd();
-  }
-}
-
 /* ── 4. 개인정보처리방침 · 투자 유의 ─────────────────── */
 const DOCS = {
   privacy: {
@@ -6400,7 +6293,7 @@ const DOCS = {
     body: `<p><b>마켓라이브는 회원가입도, 서버도 없습니다.</b> 관심종목·차트 설정·포트폴리오는 모두 이 기기(브라우저 localStorage)에만 저장되고 외부 서버로 보내지 않아요.</p>
 <ul>
 <li>수집하는 개인정보: 없음 (이름·전화번호·이메일·위치·연락처를 요구하지 않습니다)</li>
-<li>기기 저장 항목: 관심종목, 탭·종목 순서, 표시 설정(테마·등락색·갱신주기), 차트 주기·보조지표, 포트폴리오 입력값, 최근 검색어, 설치 배너 닫기 여부, 시세 캐시</li>
+<li>기기 저장 항목: 관심종목, 탭·종목 순서, 표시 설정(테마·등락색·갱신주기), 차트 주기·보조지표, 최근 검색어, 설치 배너 닫기 여부, 시세 캐시, 개미 놀이터 닉네임·사주 입력값(생년월일·시간·성별·양력 기준)</li>
 <li>전송되는 것: 종목 시세를 받기 위한 심볼(예: 005930, NVDA)만 시세 제공처에 요청돼요. 사용자를 식별하는 값은 보내지 않습니다</li>
 <li>광고·분석 도구: 없음 (추적 스크립트·광고 SDK를 넣지 않았습니다)</li>
 <li>보관·삭제: 앱 데이터 삭제 또는 브라우저 저장소 초기화로 언제든 전부 지워집니다</li>
@@ -6415,7 +6308,7 @@ const DOCS = {
 <li>표시되는 시세는 각 제공처의 공개 데이터로, 지연·오류·누락이 있을 수 있어요.</li>
 <li>해외 지수·선물·환율은 약 2초 폴링, 국내 주식은 약 10초, 코인은 WebSocket 기준이며 제공처 사정에 따라 지연될 수 있습니다.</li>
 <li>선물 가격은 최근월물 기준이고, 계약월·만기일은 종목 상세에서 확인할 수 있어요.</li>
-<li>포트폴리오 평가금액·수익률은 입력한 평단가와 현재 시세·환율로 계산한 참고값입니다. 세금·수수료·환전 수수료는 반영하지 않았어요.</li>
+<li>대나무숲 글·반응과 투표는 익명 닉네임과 함께 공개 저장소(KV)에 보관되며, 사주 풀이는 재미용 참고 정보입니다.</li>
 <li>이 앱의 정보로 인한 투자 판단과 결과의 책임은 사용자 본인에게 있습니다.</li>
 </ul>
 <p class="dim">© 마켓라이브 · 무료 공개 시세 기반</p>`,
@@ -6445,10 +6338,9 @@ function renderTools() {
   if (wc) wc.textContent = state.watch.length;
 }
 
-/* 🧩 기타 탭 (v4.8.20) — 계산기·단타 챌린지(위젯 슬롯) · 경제 일정 · 포트폴리오 · 공유 */
+/* 🎡 개미 놀이터 (v4.8.28 · 기타 탭) — 위젯 슬롯(대나무숲·뇌동 브레이크·사주 투자운) · 경제 일정 · 공유 */
 function renderExtra() {
   renderCalendar();
-  renderPortfolio();
   updateInstallUI();
 }
 
@@ -9481,7 +9373,6 @@ function bind() {
       if (row && row.dataset.hid) openSheet(row.dataset.hid);
     });
   }
-  bindPortfolio();
   bindDocs();
   bindCapture();
   bindNewsArticle();
@@ -13245,7 +13136,6 @@ function init() {
   bindOrderUI();
   loadCache();
   newsLoadCache();
-  pfLoad();
   buildTabs();
   bind();
   bindScrollTop();   /* v4.8.1 · 맨 위로 버튼 */

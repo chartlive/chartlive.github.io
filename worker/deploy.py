@@ -132,6 +132,12 @@ def main():
     ap.add_argument("--no-secrets", action="store_true")
     ap.add_argument("--no-ai", action="store_true")
     ap.add_argument("--no-schedules", action="store_true")
+    # v4.8.28 · 무료 Gemini 백업 시크릿(GEMINI_KEY) — 키 파일에서 읽어 워커에만 넣고 절대 출력하지 않는다.
+    #   GEMINI_KEY 환경변수가 있으면 그것을 우선한다. 파일/환경변수가 없으면 기존 시크릿을 그대로 둔다.
+    ap.add_argument("--gemini-file", default=os.path.expanduser("~/.config/gemini_tts_keys4"),
+                    help="GEMINI_KEY 시크릿에 넣을 무료 Gemini 키 파일(한 줄에 하나) · --no-gemini 면 건너뜀")
+    ap.add_argument("--gemini-max", type=int, default=2, help="키 파일에서 앞에서 몇 개까지 쓸지(기본 2)")
+    ap.add_argument("--no-gemini", action="store_true")
     ap.add_argument("--compat", default="2024-12-01")
     a = ap.parse_args()
 
@@ -164,6 +170,19 @@ def main():
             sys.exit("KIS_APP_SECRET missing")
         put_secret("KIS_APP_KEY", key)
         put_secret("KIS_APP_SECRET", sec)
+    # v4.8.28 · GEMINI_KEY 시크릿 — --no-secrets 와 무관하게 키 파일이 있으면 등록(값은 출력하지 않는다)
+    if not a.no_gemini:
+        gk = os.environ.get("GEMINI_KEY", "").strip()
+        if not gk and a.gemini_file and os.path.isfile(os.path.expanduser(a.gemini_file)):
+            rows = [l.strip() for l in open(os.path.expanduser(a.gemini_file), encoding="utf-8")
+                    if l.strip() and not l.strip().startswith("#")]
+            gk = ",".join(rows[:max(1, a.gemini_max)])
+        if gk:
+            n = len([x for x in gk.replace(";", ",").split(",") if x.strip()])
+            print("gemini keys:", n)
+            put_secret("GEMINI_KEY", gk)
+        else:
+            print("gemini keys: none (GEMINI_KEY secret unchanged)")
     sub = enable_subdomain()
     name = sub.get("subdomain") or "chartlive"
     print("URL: https://%s.%s.workers.dev" % (SCRIPT, name))

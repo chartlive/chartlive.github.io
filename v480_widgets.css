@@ -461,3 +461,124 @@
 @media (prefers-reduced-motion: reduce){
   .w480 *{ animation-duration:.001ms !important; transition-duration:.001ms !important; }
 }
+
+/* ══════════════════════════════════════════════════════════════════════
+   v4.8.28 · 🎡 개미 놀이터 (기타 탭) — 대나무숲 · 뇌동 브레이크 · 사주 투자운
+   ══════════════════════════════════════════════════════════════════════ */
+.w480-plaza{ gap:10px; }
+/* 🔥 실시간 한줄 대나무숲 */
+.w480-bm-write{ margin-top:10px; display:flex; flex-direction:column; gap:6px; }
+.w480-bm-nickrow{ display:flex; align-items:center; gap:6px; min-width:0; }
+.w480-bm-nicklb{ flex:0 0 auto; font-size:10px; font-weight:800; color:var(--w480-tx3); }
+.w480-bm-nick{ flex:1 1 auto; min-width:0; height:30px; padding:0 9px; border-radius:9px; border:1px solid var(--w480-line); background:var(--w480-card2); color:var(--w480-tx); font-size:11.5px; font-weight:750; font-family:inherit; }
+.w480-bm-nick::placeholder{ color:var(--w480-tx3); }
+.w480-bm-nick:focus{ outline:none; border-color:var(--w480-accent); }
+.w480-bm-dice{ flex:0 0 auto; width:30px; height:30px; border-radius:9px; display:grid; place-items:center; font-size:14px; background:var(--w480-card2); border:1px solid var(--w480-line); }
+.w480-bm-dice:active{ transform:scale(.94); }
+.w480-bm-form{ display:flex; align-items:center; gap:5px; min-width:0; }
+.w480-bm-text{ flex:1 1 auto; min-width:0; height:36px; padding:0 10px; border-radius:10px; border:1px solid var(--w480-line); background:var(--w480-card2); color:var(--w480-tx); font-size:12px; font-weight:650; font-family:inherit; }
+.w480-bm-text::placeholder{ color:var(--w480-tx3); }
+.w480-bm-text:focus{ outline:none; border-color:var(--w480-accent); }
+.w480-bm-cnt{ flex:0 0 auto; font-size:9.5px; font-weight:700; color:var(--w480-tx3); font-variant-numeric:tabular-nums; min-width:34px; text-align:right; }
+.w480-bm-send{ flex:0 0 auto; height:36px; padding:0 12px; border-radius:10px; background:var(--w480-accent); color:#fff; font-size:12px; font-weight:800; }
+.w480-bm-send:disabled{ opacity:.45; }
+.w480-bm-list{ list-style:none; margin:10px 0 0; padding:0; display:flex; flex-direction:column; gap:7px; max-height:340px; overflow-y:auto; scrollbar-width:none; }
+.w480-bm-list::-webkit-scrollbar{ display:none; }
+.w480-bm-post{ padding:8px 10px; border-radius:11px; background:var(--w480-card2); border:1px solid var(--w480-line); min-width:0; }
+.w480-bm-meta{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.w480-bm-meta b{ font-size:10.5px; font-weight:800; color:var(--w480-accent); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.w480-bm-meta i{ flex:0 0 auto; font-style:normal; font-size:9px; font-weight:700; color:var(--w480-tx3); }
+.w480-bm-msg{ margin:4px 0 6px; font-size:12.5px; line-height:1.5; font-weight:650; color:var(--w480-tx); word-break:keep-all; overflow-wrap:anywhere; }
+.w480-bm-acts{ display:flex; gap:5px; }
+.w480-bm-react{ display:inline-flex; align-items:center; gap:3px; height:26px; padding:0 8px; border-radius:8px; background:var(--w480-card); border:1px solid var(--w480-line); font-size:10.5px; font-weight:750; color:var(--w480-tx2); }
+.w480-bm-react em{ font-style:normal; font-variant-numeric:tabular-nums; color:var(--w480-tx3); }
+.w480-bm-react.on{ border-color:color-mix(in srgb, var(--w480-accent) 55%, transparent); background:color-mix(in srgb, var(--w480-accent) 16%, transparent); color:var(--w480-tx); }
+.w480-bm-react.on em{ color:var(--w480-accent); }
+
+/* 🧘 뇌동매매 브레이크 */
+.w480-br-lede{ margin:9px 0; font-size:11.5px; line-height:1.55; color:var(--w480-tx2); font-weight:650; }
+.w480-br-go{ width:100%; height:46px; border-radius:12px; background:linear-gradient(120deg, color-mix(in srgb, var(--w480-accent) 26%, var(--w480-card2)), var(--w480-card2)); border:1px solid color-mix(in srgb, var(--w480-accent) 46%, var(--w480-line)); font-size:13.5px; font-weight:850; color:var(--w480-tx); letter-spacing:-.3px; }
+.w480-br-go:active{ transform:scale(.985); }
+.w480-br-go[hidden]{ display:none !important; }
+.w480-br-stage{ margin-top:10px; display:flex; flex-direction:column; align-items:center; gap:8px; }
+.w480-br-stage[hidden]{ display:none !important; }
+.w480-br-ring{ --p:100; position:relative; width:92px; height:92px; border-radius:50%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0; background:conic-gradient(var(--w480-accent) calc(var(--p) * 1%), color-mix(in srgb, var(--w480-line2) 80%, transparent) 0); transition:background .4s linear; }
+.w480-br-ring::before{ content:''; position:absolute; inset:6px; border-radius:50%; background:var(--w480-card); }
+.w480-br-ring b{ position:relative; font-size:29px; font-weight:850; letter-spacing:-1px; font-variant-numeric:tabular-nums; line-height:1; }
+.w480-br-ring span{ position:relative; font-size:9px; font-weight:800; color:var(--w480-tx3); line-height:1; }
+.w480-br-ring.done::before{ background:color-mix(in srgb, var(--w480-accent) 16%, var(--w480-card)); }
+.w480-br-msg{ margin:0; min-height:42px; font-size:12.5px; line-height:1.55; font-weight:700; color:var(--w480-tx); text-align:center; word-break:keep-all; overflow-wrap:anywhere; }
+.w480-br-acts{ display:flex; gap:6px; width:100%; justify-content:center; }
+.w480-br-acts .w480-btn{ min-width:128px; }
+.w480-br-stop{ height:34px; padding:0 12px; border-radius:10px; background:var(--w480-card2); border:1px solid var(--w480-line); color:var(--w480-tx2); font-size:11.5px; font-weight:800; }
+
+/* 🔮 오늘의 주식 운세 · 사주 재물운 */
+.w480-sj-form{ margin-top:10px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:7px; }
+.w480-sj-lab{ display:flex; flex-direction:column; gap:3px; min-width:0; }
+.w480-sj-lab > span{ font-size:10px; font-weight:800; color:var(--w480-tx3); }
+.w480-sj-birth{ grid-column:1 / -1; }
+.w480-sj-lab input[type="date"], .w480-sj-lab select{ width:100%; min-width:0; height:34px; padding:0 8px; border-radius:10px; border:1px solid var(--w480-line); background:var(--w480-card2); color:var(--w480-tx); font-size:12px; font-weight:700; font-family:inherit; -webkit-appearance:none; appearance:none; }
+.w480-sj-lab input[type="date"]:focus, .w480-sj-lab select:focus{ outline:none; border-color:var(--w480-accent); }
+.w480-sj-sex{ display:flex; gap:4px; height:34px; }
+.w480-sj-sex button{ flex:1 1 0; border-radius:10px; border:1px solid var(--w480-line); background:var(--w480-card2); color:var(--w480-tx2); font-size:12px; font-weight:800; }
+.w480-sj-sex button.on{ background:color-mix(in srgb, var(--w480-accent) 18%, transparent); border-color:color-mix(in srgb, var(--w480-accent) 55%, transparent); color:var(--w480-tx); }
+.w480-sj-go{ grid-column:1 / -1; height:40px; border-radius:11px; }
+.w480-sj-out{ margin-top:11px; display:flex; flex-direction:column; gap:9px; }
+.w480-sj-out[hidden]{ display:none !important; }
+.w480-sj-hero{ padding:10px 11px; border-radius:12px; background:var(--w480-card2); border:1px solid var(--w480-line); }
+.w480-sj-score{ display:flex; align-items:baseline; gap:6px; }
+.w480-sj-score span{ font-size:11px; font-weight:800; color:var(--w480-tx2); }
+.w480-sj-score b{ margin-left:auto; font-size:30px; font-weight:850; letter-spacing:-1.2px; line-height:1; font-variant-numeric:tabular-nums; }
+.w480-sj-score b.up{ color:var(--w480-up); }
+.w480-sj-score b.down{ color:var(--w480-down); }
+.w480-sj-score em{ font-style:normal; font-size:11px; font-weight:800; color:var(--w480-tx3); }
+.w480-sj-gauge{ margin-top:7px; height:7px; border-radius:5px; background:var(--w480-line); overflow:hidden; }
+.w480-sj-gauge i{ display:block; height:100%; border-radius:5px; background:var(--w480-accent); }
+.w480-sj-gauge i.up{ background:var(--w480-up); }
+.w480-sj-gauge i.down{ background:var(--w480-down); }
+.w480-sj-grade{ margin:6px 0 0; font-size:11.5px; font-weight:750; color:var(--w480-tx2); }
+.w480-sj-pils{ display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:5px; }
+.w480-sj-pil{ display:flex; flex-direction:column; align-items:center; gap:2px; padding:7px 2px; border-radius:10px; background:var(--w480-card2); border:1px solid var(--w480-line); min-width:0; }
+.w480-sj-pil > span{ font-size:9px; font-weight:800; color:var(--w480-tx3); }
+.w480-sj-pil b{ display:flex; gap:2px; font-size:19px; font-weight:850; line-height:1.05; }
+.w480-sj-pil b i{ font-style:normal; }
+.w480-sj-pil em{ display:flex; align-items:center; gap:1px; font-style:normal; font-size:8.5px; font-weight:700; color:var(--w480-tx3); white-space:nowrap; }
+.w480-sj-pil em i{ font-style:normal; }
+.w480-sj-pil.off b{ color:var(--w480-tx3); }
+.w480-sj-pil.off em{ font-size:8px; }
+.w480 .el0{ color:#35c26a; }
+.w480 .el1{ color:#ff6b5e; }
+.w480 .el2{ color:#d4a73c; }
+.w480 .el3{ color:#b9c6dd; }
+.w480 .el4{ color:#4f8cff; }
+.w480-sj-elems h4, .w480-sj-block h4{ margin:0 0 5px; font-size:10px; font-weight:800; color:var(--w480-tx3); letter-spacing:-.1px; }
+.w480-sj-el{ display:grid; grid-template-columns:74px minmax(0,1fr) 16px; align-items:center; gap:6px; margin-top:3px; font-size:10.5px; font-weight:750; }
+.w480-sj-el span{ white-space:nowrap; }
+.w480-sj-el > i{ display:block; height:6px; border-radius:4px; background:color-mix(in srgb, var(--w480-line2) 70%, transparent); overflow:hidden; }
+.w480-sj-el > i > b{ display:block; height:100%; border-radius:4px; background:var(--w480-accent); }
+.w480-sj-el > i > b.bg0{ background:#35c26a; }
+.w480-sj-el > i > b.bg1{ background:#ff6b5e; }
+.w480-sj-el > i > b.bg2{ background:#d4a73c; }
+.w480-sj-el > i > b.bg3{ background:#b9c6dd; }
+.w480-sj-el > i > b.bg4{ background:#4f8cff; }
+.w480-sj-el em{ font-style:normal; text-align:right; color:var(--w480-tx2); font-variant-numeric:tabular-nums; }
+.w480-sj-today{ display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border-radius:11px; background:var(--w480-card2); border:1px solid var(--w480-line); }
+.w480-sj-today-l{ display:flex; flex-direction:column; gap:1px; min-width:0; }
+.w480-sj-today-l span{ font-size:9.5px; font-weight:800; color:var(--w480-tx3); }
+.w480-sj-today-l b{ display:flex; align-items:baseline; gap:1px; font-size:17px; font-weight:850; line-height:1.1; }
+.w480-sj-today-l b i{ font-style:normal; }
+.w480-sj-today-l em{ font-style:normal; font-size:9.5px; font-weight:700; color:var(--w480-tx3); }
+.w480-sj-tag{ flex:0 0 auto; max-width:60%; text-align:right; font-size:10px; font-weight:800; color:var(--w480-tx2); background:var(--w480-card); border:1px solid var(--w480-line); border-radius:7px; padding:3px 6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.w480-sj-tag.good{ color:#35c26a; border-color:color-mix(in srgb, #35c26a 40%, transparent); }
+.w480-sj-tag.bad{ color:#ff6b5e; border-color:color-mix(in srgb, #ff6b5e 40%, transparent); }
+.w480-sj-chips{ display:flex; flex-wrap:wrap; gap:5px; }
+.w480-sj-chips span{ font-size:10.5px; font-weight:800; color:var(--w480-tx); background:var(--w480-card2); border:1px solid var(--w480-line); border-radius:999px; padding:4px 9px; }
+.w480-sj-habit{ margin:0; font-size:12px; font-weight:750; color:var(--w480-tx); line-height:1.45; }
+.w480-sj-copy{ width:100%; height:38px; border-radius:11px; }
+.w480-sj-note{ margin-top:8px; }
+@media (max-width:359px){
+  .w480-sj-form{ grid-template-columns:minmax(0,1fr); }
+  .w480-sj-birth{ grid-column:auto; }
+  .w480-sj-go{ grid-column:auto; }
+  .w480-sj-pils{ grid-template-columns:repeat(2, minmax(0,1fr)); }
+}

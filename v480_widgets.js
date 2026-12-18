@@ -1,8 +1,8 @@
 /* ══════════════════════════════════════════════════════════════════════
-   마켓라이브 v4.8.1 · 알림·비서·투표 위젯 모듈
+   마켓라이브 v4.8.28 · 알림·비서·투표·개미 놀이터 위젯 모듈
    ─ 독립 모듈: app.js / index.html / styles.css / sw.js / worker 를 건드리지 않는다.
    ─ 이 파일 하나로 7종 위젯을 만들고, 앱에서는 window.ML_V480 의 mount 함수만 부르면 된다.
-   ─ index.html 에 이미 있는 #v480HomeTopSlot · #v480HomeBottomSlot · #v480ToolsSlot · #alertBtn
+   ─ index.html 에 이미 있는 #v480HomeTopSlot · #v480HomeBottomSlot · #v480PlazaSlot · #alertBtn
      슬롯에는 mountIntoSlots(ctx) 한 번이면 전부 붙는다(개별 mount 도 그대로 쓸 수 있다).
 
    [공개 API · window.ML_V480]
@@ -10,9 +10,10 @@
      mountFunWidgets(container, ctx)   → handle   🌊 한강 수온 + 🪙 김치프리미엄
      mountHotRanking(container, ctx)   → handle   🔥 급등·거래대금 TOP 10
      mountMarketPoll(container, ctx)   → handle   🗳️ 내일 증시 1초 투표
-     mountAvgCalc(container, ctx)      → handle   🧮 물타기·평단가 계산기
-     mountScalpingGame(container, ctx) → handle   ⏱️ 60초 1억 단타 챌린지
-     mountTools(container, ctx)        → handle   도구 탭 묶음(계산기 + 단타 게임)
+     mountPlaza(container, ctx)        → handle   🎡 개미 놀이터 묶음 (대나무숲 + 뇌동 브레이크 + 사주 투자운)
+     mountBamboo(container, ctx)       → handle   🔥 실시간 한줄 대나무숲 (익명)
+     mountBrake(container, ctx)        → handle   🧘 뇌동매매 브레이크 (10초 숨 고르기)
+     mountSaju(container, ctx)         → handle   🔮 오늘의 주식 운세 · 사주 재물운
      mountIntoSlots(ctx)               → handles  index.html 의 v480 슬롯에 알아서 붙이기(선택)
      bindAlertButton(ctx)              → element  헤더 #alertBtn 을 깨우고 알림 설정 연결
      initAlerts(ctx)                   → handle   🔔 푸시 알림 5종 엔진
@@ -44,7 +45,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '4.8.2';
+  const VERSION = '4.8.28';
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
   /* ── 전역 ctx ─────────────────────────────────────────── */
@@ -210,6 +211,71 @@
     plPending: ['의견을 기기에 담아뒀어요 · 서버가 받으면 자동으로 올라갑니다', 'Comment saved on this device — it will post once the server accepts it', '意见已暂存在本机，服务器接受后自动发布', '意見を端末に保存しました。サーバーが受ければ自動で投稿します'],
     plWaiting: ['전송 대기', 'pending', '待发送', '送信待ち'],
 
+    /* 🎡 개미 놀이터 (v4.8.28) */
+    pzTitle: ['개미 놀이터', 'Retail playground', '散户游乐场', '個人投資家の広場'],
+    bmTitle: ['실시간 한줄 대나무숲', 'Live one-line bamboo grove', '实时一句话树洞', 'リアルタイム一行広場'],
+    bmSub: ['회원가입 없이 한 줄 수다 · 머리 식히는 익명 광장', 'One-line chat, no sign-up — an anonymous place to cool off', '无需注册的一句话闲聊 · 冷却头脑的匿名广场', '登録不要のひとこと雑談・頭を冷やす匿名広場'],
+    bmNick: ['닉네임', 'Nickname', '昵称', 'ニックネーム'],
+    bmNickPh: ['닉네임 (수정 가능)', 'Nickname (editable)', '昵称（可修改）', 'ニックネーム（変更可）'],
+    bmDice: ['랜덤 닉네임', 'Random nickname', '随机昵称', 'ランダム名'],
+    bmPh: ['한 줄로 수다 떨어보세요 (최대 120자)', 'Leave a one-line thought (max 120)', '来一句闲聊吧（最多120字）', 'ひとこと書いてみよう（120字まで）'],
+    bmSend: ['올리기', 'Post', '发布', '投稿'],
+    bmCoolBtn: ['{s}초 뒤', '{s}s', '{s}秒后', '{s}秒後'],
+    bmEmpty: ['아직 글이 없어요. 첫 한 줄 남겨보세요!', 'No posts yet — write the first line!', '还没有内容，来写第一条吧！', 'まだ投稿なし。最初のひとことを！'],
+    bmLoadFail: ['대나무숲을 불러오지 못했어요', 'Could not load the grove', '无法加载树洞', '広場を読み込めません'],
+    bmNeed: ['한 줄 내용을 적어주세요', 'Write something first', '请写一句话', 'ひとこと入力してください'],
+    bmCool: ['{s}초 뒤에 다시 남길 수 있어요', 'You can post again in {s}s', '{s}秒后可再次发布', '{s}秒後に再投稿できます'],
+    bmSent: ['대나무숲에 올렸어요', 'Posted to the grove', '已发布到树洞', '広場に投稿しました'],
+    bmFail: ['등록에 실패했어요. 잠시 뒤 다시 시도해 주세요', 'Could not post. Try again shortly', '提交失败，请稍后再试', '投稿に失敗しました。後で再試行してください'],
+    bmLike: ['공감', 'Like', '赞', 'いいね'],
+    bmLol: ['ㅋ', 'LOL', '哈哈', 'ｗ'],
+    bmNote: ['링크·광고·전화번호·HTML 태그는 올릴 수 없어요 · 15초에 한 번 · 최근 30개', 'No links, ads, phone numbers or HTML · once per 15s · latest 30', '不能发链接、广告、电话或HTML标签 · 每15秒一次 · 最近30条', 'リンク・広告・電話番号・HTMLタグ禁止・15秒に1回・最新30件'],
+    bmNow: ['방금 전', 'just now', '刚刚', 'たった今'],
+    bmMin: ['{n}분 전', '{n}m ago', '{n}分钟前', '{n}分前'],
+    bmHour: ['{n}시간 전', '{n}h ago', '{n}小时前', '{n}時間前'],
+    brTitle: ['뇌동매매 브레이크', 'Anti-FOMO brake', '防冲动交易刹车', '衝動売買ブレーキ'],
+    brSub: ['추격매수 충동이 올 때 10초만 숨 고르기', 'Ten seconds to breathe before chasing a stock', '想追高时先深呼吸10秒', '追い買いの衝動が来たら10秒だけ深呼吸'],
+    brLede: ['"지금 추격매수 마렵다" 싶으면 눌러요. 10초 동안 냉정한 한마디를 보며 정말 살지 다시 생각해요.', 'Tap it when the urge to chase hits. Read one cold truth for 10 seconds, then decide again.', '“现在好想追高”时按一下，10秒内看一句冷静的话再想想。', '「今すぐ追い買いしたい」と思ったら押す。10秒間シビアな一言を読んで、もう一度考えよう。'],
+    brGo: ['지금 추격매수 마렵다', 'I want to chase a buy right now', '现在好想追高', '今すぐ追い買いしたい'],
+    brStop: ['그래도 참을게요 (멈추기)', 'I will hold back (stop)', '还是忍一忍（停止）', 'やっぱり我慢する（停止）'],
+    brAgain: ['다시 10초', 'Another 10 seconds', '再来10秒', 'もう10秒'],
+    brIdle: ['10초를 다 버텼어요. 충동이 지나갔다면 성공이에요.', 'You held on for 10 seconds. If the impulse passed, it worked.', '撑过了10秒，冲动过去了就是成功。', '10秒耐えました。衝動が去ったなら成功です。'],
+    brVerdict: ['10초 버텼어요! 지금 사기 전에 딱 하나만 적어보세요 — "내가 사는 이유"와 "틀렸을 때 팔 가격". 못 적겠으면, 오늘은 안 사는 게 맞아요.', 'You held 10 seconds! Before buying, write just two things: why you are buying, and the price where you would sell if wrong. If you cannot, do not buy today.', '撑过10秒了！买之前只写两件事：“买入理由”和“如果错了在哪卖”。写不出来，今天就先别买。', '10秒耐えました！買う前に「買う理由」と「間違ったら売る価格」だけ書いてみて。書けなければ今日は見送りで正解です。'],
+    sjTitle: ['오늘의 주식 운세 · 사주 재물운', "Today's stock fortune · Saju wealth luck", '今日股票运势 · 四柱财运', '今日の株運勢・四柱財運'],
+    sjSub: ['무료 만세력 · 양력 생년월일로 보는 오늘의 투자운', "Free Saju chart · today's investing luck from your birth date", '免费万年历 · 用阳历生日看今日投资运', '無料暦・陽暦の生年月日で見る今日の投資運'],
+    sjBirth: ['생년월일', 'Birth date', '出生日期', '生年月日'],
+    sjTime: ['태어난 시간', 'Birth time', '出生时间', '生まれた時間'],
+    sjUnknown: ['시간 모름', 'Time unknown', '时间不详', '時間不明'],
+    sjSex: ['성별', 'Gender', '性别', '性別'],
+    sjMale: ['남', 'Male', '男', '男性'],
+    sjFemale: ['여', 'Female', '女', '女性'],
+    sjGo: ['오늘의 운세 보기', "See today's fortune", '查看今日运势', '今日の運勢を見る'],
+    sjPillars: ['사주 팔자', 'Saju pillars', '四柱八字', '四柱八字'],
+    sjYear: ['년주', 'Year', '年柱', '年柱'],
+    sjMonth: ['월주', 'Month', '月柱', '月柱'],
+    sjDay: ['일주', 'Day', '日柱', '日柱'],
+    sjHour: ['시주', 'Hour', '时柱', '時柱'],
+    sjHourUnknown: ['시 모름', 'hour unknown', '时辰未知', '时辰不明'],
+    sjElemTitle: ['오행 분포', 'Five elements', '五行分布', '五行バランス'],
+    sjToday: ['오늘 일진', "Today's day pillar", '今日干支', '今日の干支'],
+    sjScore: ['오늘의 투자운', "Today's investing luck", '今日投资运', '今日の投資運'],
+    sjScoreUnit: ['점', 'pts', '分', '点'],
+    sjSectors: ['잘 맞는 섹터', 'Lucky sectors', '合拍板块', '相性の良いセクター'],
+    sjHabit: ['조심할 습관', 'Habit to watch', '要当心的习惯', '気をつけたい癖'],
+    sjCopy: ['단톡방 공유 복사', 'Copy for group chat', '复制到群聊', 'グループ共有用コピー'],
+    sjCopied: ['단톡방 공유 문구를 복사했어요', 'Copied for your group chat', '已复制群聊分享文', 'グループ共有文をコピーしました'],
+    sjCopyFail: ['복사가 안 되면 화면의 글을 길게 눌러 복사해 주세요', 'If copying fails, long-press the text to copy', '复制失败时请长按文字复制', 'コピーできない場合は文章を長押ししてコピーしてください'],
+    sjNeed: ['생년월일을 먼저 넣어주세요', 'Enter your birth date first', '请先输入出生日期', 'まず生年月日を入れてください'],
+    sjNote: ['재미로 보는 참고용이에요 — 투자 판단의 책임은 본인에게 있습니다.', 'Just for fun — investing decisions are your own responsibility.', '仅供娱乐参考 — 投资判断由自己负责。', '娯楽用の参考です — 投資判断は自己責任でお願いします。'],
+    sjShareTitle: ['오늘의 사주 투자운', "Today's Saju investing luck", '今日四柱投资运', '今日の四柱投資運'],
+    sjGHigh: ['강한 상승 기운 — 기회가 보여요', 'Strong bullish energy — opportunity is visible', '上升气势强 — 机会显现', '強い上昇気 — チャンスが見えます'],
+    sjGGood: ['무난한 흐름 — 분할 매매가 유리해요', 'Solid flow — scaled entries work better', '走势平稳 — 分批买卖更有利', 'まずまずの流れ — 分割売買が有利'],
+    sjGMid: ['중립 — 관망하며 기다려요', 'Neutral — watch and wait', '中性 — 观望等待', '中立 — 様子を見て待つ'],
+    sjGLow: ['변동 주의 — 현금 비중을 높여요', 'Watch volatility — raise your cash share', '注意波动 — 提高现金比重', '変動注意 — 現金比率を高めに'],
+    sjChung: ['일지 충(沖) — 급한 매매 금지', 'Day clash — avoid rushed trades', '日支相冲 — 忌急躁交易', '日支の衝 — 慌てた売買は禁物'],
+    sjHapGood: ['일지 합(合) — 흐름이 순해요', 'Day harmony — smooth flow', '日支相合 — 走势顺畅', '日支の合 — 流れが穏やか'],
+    sjSame: ['같은 기운 — 익숙한 종목이 잘 맞아요', 'Same energy — familiar names feel right', '同气相求 — 熟悉的股票更合拍', '同じ気 — 馴染みの銘柄が合います'],
+    sjNeutral: ['무난한 하루 — 기준 지키며 매매해요', 'An ordinary day — stick to your rules', '平稳一天 — 按标准操作', '普通の一日 — ルールを守って売買'],
     /* 🧮 계산기 */
     clTitle: ['물타기 · 평단가 계산기', 'Averaging-down calculator', '补仓・均价计算器', 'ナンピン・平均単価計算'],
     clMode: ['추가 방식', 'Add by', '加仓方式', '追加方法'],
@@ -402,6 +468,29 @@
   function moneySigned(v, dp) {
     if (!isNum(v)) return '–';
     return (v > 0 ? '+' : v < 0 ? '-' : '') + money(Math.abs(v), dp);
+  }
+  function won(v) {
+    if (!isNum(v)) return '–';
+    const a = Math.abs(v);
+    if (LANG === 'ko') {
+      if (a >= 1e8) return (v / 1e8).toFixed(2) + '억';
+      if (a >= 1e4) return fmt(v / 1e4, 0) + '만';
+      return fmt(v, 0);
+    }
+    if (LANG === 'zh') {
+      if (a >= 1e8) return (v / 1e8).toFixed(2) + '亿';
+      if (a >= 1e4) return fmt(v / 1e4, 0) + '万';
+      return fmt(v, 0);
+    }
+    if (LANG === 'ja') {
+      if (a >= 1e8) return (v / 1e8).toFixed(2) + '億';
+      if (a >= 1e4) return fmt(v / 1e4, 0) + '万';
+      return fmt(v, 0);
+    }
+    if (a >= 1e9) return (v / 1e9).toFixed(2) + 'B';
+    if (a >= 1e6) return (v / 1e6).toFixed(1) + 'M';
+    if (a >= 1e3) return fmt(v / 1e3, 0) + 'K';
+    return fmt(v, 0);
   }
   function fmtPct(v) {
     if (!isNum(v)) return '–';
@@ -2569,154 +2658,569 @@
   }
 
   /* ══════════════════════════════════════════════════════════════════
-     5. 🧮 물타기 · 평단가 & 목표수익률 계산기
+     v4.8.28 · 🎡 개미 놀이터 (기타 탭) — 대나무숲 · 뇌동 브레이크 · 사주 투자운
      ══════════════════════════════════════════════════════════════════ */
-  const CALC_LS = 'calc';
-  function computeAvgCalc(inp) {
-    const avg = num(inp.avg), qty = num(inp.qty), addP = num(inp.addP);
-    const mode = inp.mode === 'qty' ? 'qty' : 'amount';
-    const addQty = mode === 'qty' ? num(inp.addQty) : (isNum(addP) && addP > 0 ? num(inp.addAmount) / addP : NaN);
-    const cur = num(inp.cur), target = num(inp.target);
-    if (!isNum(avg) || !isNum(qty) || !isNum(addP) || !isNum(addQty) || addQty < 0 || qty < 0) return null;
-    const newQty = qty + addQty;
-    if (!(newQty > 0)) return null;
-    const invested = avg * qty + addP * addQty;
-    const newAvg = invested / newQty;
-    return {
-      avg, qty, addP, addQty, newQty, invested, newAvg,
-      avgChange: avg > 0 ? (newAvg / avg - 1) * 100 : NaN,
-      breakeven: isNum(cur) && cur > 0 ? (newAvg / cur - 1) * 100 : NaN,
-      targetPct: isNum(target) && target > 0 ? (target / newAvg - 1) * 100 : NaN,
-      profit: isNum(target) && target > 0 ? (target - newAvg) * newQty : NaN,
-    };
+
+  /* 🔥 실시간 한줄 대나무숲 — 워커 /plaza/posts(/react) + 로컬 닉네임·반응 기억 */
+  const PLAZA_NICKS = {
+    ko: ['물린 흑우', '익절 여우', '존버 거북이', '단타 토끼', '풀매수 판다', '손절 늑대', '배당 곰돌이', '장투 고양이', '떡상 기린', '반등 다람쥐', '장마감 올빼미', '물타기 수달', '고점 매수 사슴', '저점 매수 부엉이', '눈물 너구리', '희망회로 햄스터', '현금 부자 두더지', '삼천피 기원 까치'],
+    en: ['Diamond Hands Fox', 'Profit-Taking Fox', 'Long-Term Turtle', 'Day-Trade Rabbit', 'All-In Panda', 'Stop-Loss Wolf', 'Dividend Bear', 'Hold Cat', 'Moon Giraffe', 'Rebound Squirrel', 'Closing Owl', 'Averaging Otter', 'Top Buyer Deer', 'Dip Buyer Owl', 'Teary Raccoon', 'Hopeful Hamster', 'Cash-Rich Mole', '3000 Magpie'],
+    zh: ['被套的牛', '止盈狐狸', '长期龟', '短线兔', '满仓熊猫', '止损狼', '分红熊', '长线猫', '涨停长颈鹿', '反弹松鼠', '收盘猫头鹰', '补仓水獭', '高点买鹿', '低点买猫头鹰', '流泪浣熊', '幻想仓鼠', '现金鼹鼠', '三千点喜鹊'],
+    ja: ['塩漬け牛', '利確狐', '長期亀', 'デイトレ兎', '全力買いパンダ', '損切り狼', '配当熊', '長期猫', '爆上げキリン', 'リバウンドリス', '大引けフクロウ', 'ナンピンカワウソ', '高値掴み鹿', '底値買いフクロウ', '涙アライグマ', '希望回路ハムスター', '現金モグラ', '三千ピカサギ'],
+  };
+  function plazaNick() {
+    const pool = PLAZA_NICKS[LANG] || PLAZA_NICKS.ko;
+    return pool[Math.floor(Math.random() * pool.length)];
   }
-  function mountAvgCalc(container, ctx) {
+  function plazaCid() {
+    let cid = store('cid');
+    if (!cid || typeof cid !== 'string') { cid = uid(); store('cid', cid); }
+    return cid;
+  }
+  async function plazaReq(method, path, body, ms) {
+    const ctl = new AbortController();
+    const to = setTimeout(() => ctl.abort(), ms || 12000);
+    try {
+      const r = await fetch(wurl(path), {
+        method, signal: ctl.signal, cache: 'no-store',
+        headers: body ? { 'content-type': 'application/json' } : undefined,
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      let j = null; try { j = await r.json(); } catch (_) {}
+      return { ok: r.ok, status: r.status, j: j || {} };
+    } finally { clearTimeout(to); }
+  }
+  function pzWhen(ts) {
+    const s = Math.max(0, Math.floor((Date.now() - (isNum(ts) ? ts : Date.now())) / 1000));
+    if (s < 60) return T('bmNow');
+    if (s < 3600) return T('bmMin', { n: Math.floor(s / 60) });
+    if (s < 86400) return T('bmHour', { n: Math.floor(s / 3600) });
+    return kstYmd(ts).slice(5).replace('-', '.') + ' ' + kstHM(ts);
+  }
+
+  function mountBamboo(container, ctx) {
     if (ctx) setCtx(ctx);
     syncLang();
-    const saved = store(CALC_LS) || {};
-    const root = h('section', 'w480 w480-card w480-calc');
+    const root = h('section', 'w480 w480-card w480-bamboo');
     root.innerHTML = `
       <div class="w480-hd">
-        <span class="w480-ic">🧮</span>
-        <div class="w480-hd-t"><b>${esc(T('clTitle'))}</b><small>${esc(T('clNote'))}</small></div>
-        <button type="button" class="w480-mini" aria-label="${esc(T('clReset'))}">↺</button>
+        <span class="w480-ic">🔥</span>
+        <div class="w480-hd-t"><b>${esc(T('bmTitle'))}</b><small>${esc(T('bmSub'))}</small></div>
+        <span class="w480-live"><i></i>LIVE</span>
+        <button type="button" class="w480-mini w480-bm-refresh" aria-label="${esc(T('refresh'))}">↻</button>
       </div>
-      <div class="w480-cgrid">
-        <label><span>${esc(T('clAvg'))}</span><input data-f="avg" inputmode="decimal" value="${esc(saved.avg || '')}" placeholder="0"></label>
-        <label><span>${esc(T('clQty'))}</span><input data-f="qty" inputmode="decimal" value="${esc(saved.qty || '')}" placeholder="0"></label>
-        <label><span>${esc(T('clAddP'))}</span><input data-f="addP" inputmode="decimal" value="${esc(saved.addP || '')}" placeholder="0"></label>
-        <label class="w480-cmode"><span>${esc(T('clMode'))}</span>
-          <span class="w480-seg sm">
-            <button type="button" data-m="amount" class="on">${esc(T('clModeA'))}</button>
-            <button type="button" data-m="qty">${esc(T('clModeQ'))}</button>
-          </span>
-        </label>
-        <label data-add="amount"><span>${esc(T('clAddA'))}</span><input data-f="addAmount" inputmode="decimal" value="${esc(saved.addAmount || '')}" placeholder="0"></label>
-        <label data-add="qty" hidden><span>${esc(T('clAddQ'))}</span><input data-f="addQty" inputmode="decimal" value="${esc(saved.addQty || '')}" placeholder="0"></label>
-        <label><span>${esc(T('clCur'))}</span><input data-f="cur" inputmode="decimal" value="${esc(saved.cur || '')}" placeholder="0"></label>
-        <label><span>${esc(T('clTarget'))}</span><input data-f="target" inputmode="decimal" value="${esc(saved.target || '')}" placeholder="0"></label>
+      <div class="w480-bm-write">
+        <div class="w480-bm-nickrow">
+          <span class="w480-bm-nicklb">${esc(T('bmNick'))}</span>
+          <input class="w480-bm-nick" type="text" maxlength="14" autocomplete="off" placeholder="${esc(T('bmNickPh'))}" aria-label="${esc(T('bmNick'))}">
+          <button type="button" class="w480-bm-dice" aria-label="${esc(T('bmDice'))}" title="${esc(T('bmDice'))}">🎲</button>
+        </div>
+        <form class="w480-bm-form">
+          <input class="w480-bm-text" type="text" maxlength="120" autocomplete="off" enterkeyhint="send" placeholder="${esc(T('bmPh'))}" aria-label="${esc(T('bmPh'))}">
+          <span class="w480-bm-cnt">0/120</span>
+          <button type="submit" class="w480-bm-send">${esc(T('bmSend'))}</button>
+        </form>
       </div>
-      <div class="w480-cres">
-        <p class="w480-empty w480-cres-empty">${esc(T('clEmpty'))}</p>
-        <div class="w480-cres-rows" hidden></div>
-      </div>
-      <div class="w480-cact">
-        <button type="button" class="w480-btn" data-cap="1">📷 ${esc(T('clCap'))}</button>
-      </div>`;
+      <ul class="w480-bm-list"></ul>
+      <p class="w480-note w480-bm-note"></p>`;
+    const nickEl = root.querySelector('.w480-bm-nick');
+    const textEl = root.querySelector('.w480-bm-text');
+    const cntEl = root.querySelector('.w480-bm-cnt');
+    const form = root.querySelector('.w480-bm-form');
+    const sendBtn = root.querySelector('.w480-bm-send');
+    const listEl = root.querySelector('.w480-bm-list');
+    const noteEl = root.querySelector('.w480-bm-note');
+    const refreshBtn = root.querySelector('.w480-bm-refresh');
+    const diceBtn = root.querySelector('.w480-bm-dice');
 
-    const inputs = {};
-    root.querySelectorAll('[data-f]').forEach((n) => { inputs[n.getAttribute('data-f')] = n; });
-    let mode = saved.mode === 'qty' ? 'qty' : 'amount';
-    const resBox = root.querySelector('.w480-cres-rows');
-    const empty = root.querySelector('.w480-cres-empty');
-    const seg = root.querySelector('.w480-seg.sm');
-    function applyMode() {
-      root.querySelectorAll('[data-add]').forEach((n) => { n.hidden = n.getAttribute('data-add') !== mode; });
-      seg.querySelectorAll('[data-m]').forEach((b) => b.classList.toggle('on', b.getAttribute('data-m') === mode));
-    }
-    seg.querySelectorAll('[data-m]').forEach((b) => b.addEventListener('click', () => {
-      mode = b.getAttribute('data-m');
-      applyMode(); calc(true);
-    }));
-    applyMode();
+    let nick = store('plazaNick');
+    if (!nick || typeof nick !== 'string') { nick = plazaNick(); store('plazaNick', nick); }
+    nickEl.value = nick;
+    let mineMap = store('plazaMine');
+    if (!mineMap || typeof mineMap !== 'object') mineMap = {};
+    let posts = [];
+    let loaded = false;
+    let alive = true;
+    let busy = false;
+    let coolUntil = 0;
+    let coolTimer = 0;
 
-    let last = null;
-    function values() {
-      const v = { mode };
-      Object.keys(inputs).forEach((k) => { v[k] = inputs[k].value; });
-      return v;
+    function saveNick() {
+      const v = String(nickEl.value || '').replace(/[<>&]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14) || plazaNick();
+      nickEl.value = v; nick = v; store('plazaNick', v);
     }
-    function calc(persist) {
-      const v = values();
-      const r = computeAvgCalc(v);
-      last = r;
-      if (persist) store(CALC_LS, v);
-      if (!r) { empty.hidden = false; resBox.hidden = true; return r; }
-      empty.hidden = true; resBox.hidden = false;
-      const rows = [
-        ['clNewAvg', money(r.newAvg, r.newAvg >= 1000 ? 0 : 2), 'accent', true],
-        ['clDown', fmtPct(r.avgChange), r.avgChange < 0 ? 'down' : r.avgChange > 0 ? 'up' : ''],
-        ['clTotalQty', trimNum(r.newQty, 4), ''],
-        ['clInvested', money(r.invested, 0), ''],
-      ];
-      if (isNum(r.breakeven)) rows.push(['clBreak', r.breakeven <= 0 ? T('clBreakOk') : fmtPct(r.breakeven), r.breakeven <= 0 ? 'down' : 'up']);
-      if (isNum(r.targetPct)) rows.push(['clTargetPct', fmtPct(r.targetPct), dirOf(r.targetPct)]);
-      if (isNum(r.profit)) rows.push(['clProfit', moneySigned(r.profit, 0), dirOf(r.profit)]);
-      resBox.innerHTML = rows.map(([k, val, cls, big]) =>
-        `<div class="w480-crow${big ? ' big' : ''}"><span>${esc(T(k))}</span><b class="${cls || ''}">${esc(val)}</b></div>`).join('');
-      return r;
-    }
-    const deb = debounce(() => calc(true), 180);
-    /* 입력칸은 읽기 쉽게 3자리 콤마로 보여주고, 계산할 때는 콤마를 걷어낸다 */
-    const tidy = (n) => {
-      const raw = String(n.value || '').trim();
-      if (!raw) return;
-      const v = num(raw);
-      if (!isNum(v)) return;
-      if (String(raw).includes('.') && v % 1 !== 0) n.value = fmt(v, 2).replace(/\.00$/, '');
-      else n.value = fmt(v, 0);
-    };
-    Object.keys(inputs).forEach((k) => {
-      inputs[k].addEventListener('input', deb);
-      inputs[k].addEventListener('change', () => calc(true));
-      inputs[k].addEventListener('blur', () => { tidy(inputs[k]); calc(true); });
-    });
-    root.querySelector('.w480-mini').addEventListener('click', () => {
-      Object.keys(inputs).forEach((k) => { inputs[k].value = ''; });
-      store(CALC_LS, null);
-      calc(false);
-    });
-    root.querySelector('[data-cap]').addEventListener('click', async () => {
-      const r = last || calc(false);
-      if (!r) { toast(T('clNeed')); return; }
-      const rows = [
-        [T('clAvg'), money(r.avg, r.avg >= 1000 ? 0 : 2)],
-        [T('clNewAvg'), money(r.newAvg, r.newAvg >= 1000 ? 0 : 2), 'accent', true],
-        [T('clDown'), fmtPct(r.avgChange), r.avgChange < 0 ? 'down' : 'up'],
-        [T('clTotalQty'), trimNum(r.newQty, 4)],
-        [T('clInvested'), money(r.invested, 0)],
-      ];
-      if (isNum(r.breakeven)) rows.push([T('clBreak'), r.breakeven <= 0 ? T('clBreakOk') : fmtPct(r.breakeven), r.breakeven <= 0 ? 'down' : 'up']);
-      if (isNum(r.profit)) rows.push([T('clProfit'), moneySigned(r.profit, 0), dirOf(r.profit)]);
-      const f = cval('captureElement', null);
-      if (typeof f === 'function') {
-        try {
-          const out = await f(resBox, 'marketlive-avg-' + kstYmdCompact());
-          if (out) { toast(T('clSaved')); return; }
-        } catch (_) {}
+    function syncCool() {
+      const left = Math.max(0, Math.ceil((coolUntil - Date.now()) / 1000));
+      sendBtn.disabled = busy || left > 0;
+      sendBtn.textContent = left > 0 ? T('bmCoolBtn', { s: left }) : T('bmSend');
+      if (left > 0 && !coolTimer) {
+        coolTimer = setInterval(() => {
+          if (!alive || Date.now() >= coolUntil) { clearInterval(coolTimer); coolTimer = 0; }
+          if (alive) syncCool();
+        }, 500);
       }
-      captureModal(drawCard({ title: T('clTitle'), sub: T('clNote'), rows, foot: kstYmd() + ' ' + kstHM() }));
+    }
+    function paint() {
+      if (!posts.length) {
+        listEl.innerHTML = loaded
+          ? `<li class="w480-empty">${esc(T('bmEmpty'))}</li>`
+          : `<li class="w480-empty">${esc(T('loading'))}</li>`;
+        return;
+      }
+      listEl.innerHTML = posts.map((p) => {
+        const mine = mineMap[p.id] || p.mine || null;
+        return `<li class="w480-bm-post" data-id="${esc(p.id)}">
+          <div class="w480-bm-meta"><b>${esc(p.nick)}</b><i>${esc(pzWhen(p.ts))}</i></div>
+          <p class="w480-bm-msg">${esc(p.text)}</p>
+          <div class="w480-bm-acts">
+            <button type="button" class="w480-bm-react${mine === 'like' ? ' on' : ''}" data-rx="like">👍 ${esc(T('bmLike'))} <em>${fmt(num(p.like) || 0, 0)}</em></button>
+            <button type="button" class="w480-bm-react${mine === 'lol' ? ' on' : ''}" data-rx="lol">😂 ${esc(T('bmLol'))} <em>${fmt(num(p.lol) || 0, 0)}</em></button>
+          </div>
+        </li>`;
+      }).join('');
+    }
+    async function load() {
+      try {
+        const r = await plazaReq('GET', '/plaza/posts?clientId=' + encodeURIComponent(plazaCid()));
+        if (!alive) return;
+        if (!r.ok || !r.j.ok) throw new Error('bad');
+        posts = Array.isArray(r.j.posts) ? r.j.posts : [];
+        posts.forEach((p) => { if (p.mine) mineMap[p.id] = p.mine; });
+        store('plazaMine', mineMap);
+        loaded = true;
+        noteEl.textContent = T('bmNote');
+        paint();
+      } catch (_) {
+        if (!alive) return;
+        if (!posts.length) {
+          listEl.innerHTML = `<li class="w480-empty">${esc(T('bmLoadFail'))}<button type="button" class="w480-link" data-retry="1">${esc(T('retry'))}</button></li>`;
+        }
+      }
+    }
+    async function react(id, type) {
+      const p = posts.find((x) => x.id === id);
+      if (!p) return;
+      const cur = mineMap[id] || null;
+      const next = cur === type ? null : type;    /* 같은 버튼을 한 번 더 누르면 취소 */
+      const before = { like: num(p.like) || 0, lol: num(p.lol) || 0, mine: cur };
+      if (cur) p[cur] = Math.max(0, (num(p[cur]) || 0) - 1);
+      if (next) p[next] = (num(p[next]) || 0) + 1;
+      if (next) mineMap[id] = next; else delete mineMap[id];
+      store('plazaMine', mineMap);
+      paint();
+      try {
+        const r = await plazaReq('POST', '/plaza/react', { id, type, clientId: plazaCid() });
+        if (!alive) return;
+        if (r.ok && r.j.ok) {
+          p.like = num(r.j.like) || 0; p.lol = num(r.j.lol) || 0;
+          if (r.j.mine) mineMap[id] = r.j.mine; else delete mineMap[id];
+        } else {
+          p.like = before.like; p.lol = before.lol;
+          if (before.mine) mineMap[id] = before.mine; else delete mineMap[id];
+          toast(T('bmFail'));
+        }
+      } catch (_) {
+        p.like = before.like; p.lol = before.lol;
+        if (before.mine) mineMap[id] = before.mine; else delete mineMap[id];
+        toast(T('bmFail'));
+      }
+      store('plazaMine', mineMap);
+      if (alive) paint();
+    }
+    async function send() {
+      if (busy) return;
+      const left = Math.ceil((coolUntil - Date.now()) / 1000);
+      if (left > 0) { toast(T('bmCool', { s: left })); return; }
+      const text = String(textEl.value || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+      if (!text) { toast(T('bmNeed')); return; }
+      saveNick();
+      busy = true; syncCool();
+      try {
+        const r = await plazaReq('POST', '/plaza/posts', { text, nick, clientId: plazaCid() });
+        if (!alive) return;
+        if (r.ok && r.j.ok && r.j.post) {
+          posts.unshift(r.j.post); posts = posts.slice(0, 30);
+          textEl.value = ''; cntEl.textContent = '0/120';
+          coolUntil = Date.now() + 15000;
+          toast(T('bmSent'));
+          paint();
+        } else if (r.status === 429) {
+          const retry = num(r.j.retry) || 15;
+          coolUntil = Date.now() + retry * 1000;
+          toast(LANG === 'ko' && r.j.message ? r.j.message : T('bmCool', { s: retry }));
+        } else {
+          toast(LANG === 'ko' && r.j.message ? r.j.message : T('bmFail'));
+        }
+      } catch (_) {
+        if (alive) toast(T('bmFail'));
+      } finally {
+        busy = false; if (alive) syncCool();
+      }
+    }
+    nickEl.addEventListener('change', saveNick);
+    nickEl.addEventListener('blur', saveNick);
+    diceBtn.addEventListener('click', () => { nickEl.value = plazaNick(); saveNick(); });
+    textEl.addEventListener('input', () => { cntEl.textContent = textEl.value.length + '/120'; });
+    form.addEventListener('submit', (e) => { e.preventDefault(); send(); });
+    listEl.addEventListener('click', (e) => {
+      const t = e.target && e.target.closest ? e.target : null; if (!t) return;
+      const rb = t.closest('[data-rx]');
+      if (rb) { const li = rb.closest('[data-id]'); if (li) react(li.getAttribute('data-id'), rb.getAttribute('data-rx')); return; }
+      if (t.closest('[data-retry]')) load();
     });
-    calc(false);
+    refreshBtn.addEventListener('click', () => load());
+    load();
+    const timer = setInterval(() => { if (document.visibilityState !== 'hidden') load(); }, 25000);
+    const offVis = onVisible(() => load());
 
     box(container).appendChild(root);
     return {
       el: root,
-      get value() { return last; },
-      refresh() { syncLang(); calc(false); },
+      refresh() { syncLang(); load(); },
+      destroy() { alive = false; clearInterval(timer); clearInterval(coolTimer); offVis(); root.remove(); },
+    };
+  }
+
+  /* 🧘 뇌동매매 브레이크 — "지금 추격매수 마렵다" → 10초 카운트다운 + 냉정 멘트 */
+  const BRAKE_MSGS = [
+    ['남의 수익 인증은 남의 계좌예요. 지금 설레는 마음은 내 계좌가 아닙니다.', "Someone else's profit screenshot is their account — not yours.", '别人的收益截图是别人的账户，不是你的。', '他人の利益スクショは他人の口座。今の高ぶりは自分のものではありません。'],
+    ['지금 누르고 싶은 이유가 "오를 것 같아서"라면, 대개 이미 다 올라 있습니다.', 'If the reason to tap buy is "it looks like it will rise", it usually already has.', '想按买入的理由若是“感觉要涨”，那通常已经涨完了。', '「上がりそう」が買いたい理由なら、たいていもう上がり切っています。'],
+    ['급등 뒤에는 긴 횡보·조정이 옵니다. 오늘 못 산 종목은 내일도 세상에 넘칩니다.', 'After a surge come long sideway moves and corrections. There will be plenty of stocks tomorrow too.', '暴涨之后是漫长的横盘与调整，今天没买的股票明天也遍地都是。', '急騰の後には長い横ばい・調整が来ます。買えなかった銘柄は明日もいくらでもあります。'],
+    ['뉴스가 유튜브·커뮤니티까지 돌았다면, 그 재료는 이미 모두가 알고 있습니다.', 'If the news reached YouTube and forums, everyone already knows it.', '新闻都传到视频网站和论坛了，说明所有人都已经知道了。', 'ニュースが YouTube や掲示板まで回っているなら、その材料はすでに周知です。'],
+    ['손절 가격을 지금 못 정하겠다면, 그건 매수가 아니라 도박입니다.', "If you cannot name your stop-loss price now, that's not an entry — it's gambling.", '现在说不出止损价的话，那不是买入而是赌博。', '今すぐ損切り価格を決められないなら、それは投資ではなく賭けです。'],
+    ['FOMO는 기대수익률이 아니라 조바심의 다른 이름이에요.', 'FOMO is not expected return — it is just impatience.', 'FOMO 不是预期收益率，而是焦躁的另一个名字。', 'FOMO は期待リターンではなく、焦りの別名です。'],
+    ['몰빵해서 맞으면 교만, 틀리면 원망뿐입니다. 오늘은 10주만.', 'All-in wins bring arrogance; losses bring only blame. Ten shares is enough today.', '梭哈赢了只剩骄傲，输了只剩埋怨。今天先买10股吧。', '全力投資は当たれば傲慢、外せば恨みだけ。今日は10株だけにしましょう。'],
+    ['지금 사면 물릴 확률이 조금 더 높습니다. 10초 뒤에도 같은 생각인지 확인해 보세요.', 'Buying now has a slightly higher chance of getting stuck. Check in 10 seconds if you still feel the same.', '现在买入被套的概率略高，10秒后再确认是否还这么想。', '今買うと含み損になる確率が少し高い。10秒後に同じ考えか確かめましょう。'],
+    ['남들 수익률 화면을 끄면, 갑자기 사고 싶은 마음의 절반이 사라집니다.', 'Close the profit screenshots — half the urge disappears at once.', '关掉别人的收益截图，想买的心就少了一半。', '他人の利益画面を閉じると、買いたい気持ちの半分は消えます。'],
+    ['차트 너머의 뉴스·실적·수급을 확인하셨나요? 확인 전엔 사지 않습니다.', 'Did you check the news, earnings and flows behind the chart? Not before that.', '看过图表背后的新闻、业绩和资金流了吗？没看就不买。', 'チャートの裏のニュース・業績・需給は確認しましたか？確認前は買いません。'],
+    ['추격매수는 그럴듯한데 손절은 늘 뒤늦습니다. 기준이 없으면 안 사는 게 기술이에요.', 'Chasing always sounds smart, but stop-losses come late. Not buying without a rule is a skill.', '追高总显得有理，止损却总是晚一步。没有标准就不买，也是本事。', '追い買いはもっともらしいのに損切りはいつも遅い。基準がないなら買わないのも技術です。'],
+    ['시장은 열기가 식은 뒤에도 계속 문을 엽니다. 오늘 못 사도 내일 기회는 있어요.', 'The market stays open after the heat fades. There is another chance tomorrow.', '热度退去后市场依然开门，今天买不到明天还有机会。', '熱が冷めた後も市場は開いています。今日買えなくても明日もあります。'],
+    ['오늘 가장 비싼 것은 주식이 아니라 후회입니다. 10초만 더 버텨요.', 'The most expensive thing today is not the stock — it is regret. Hold on 10 more seconds.', '今天最贵的不是股票，而是后悔。再撑10秒。', '今日いちばん高いのは株ではなく後悔です。あと10秒だけ耐えましょう。'],
+  ];
+  function mountBrake(container, ctx) {
+    if (ctx) setCtx(ctx);
+    syncLang();
+    const root = h('section', 'w480 w480-card w480-brake');
+    root.innerHTML = `
+      <div class="w480-hd">
+        <span class="w480-ic">🧘</span>
+        <div class="w480-hd-t"><b>${esc(T('brTitle'))}</b><small>${esc(T('brSub'))}</small></div>
+        <span class="w480-badge">10s</span>
+      </div>
+      <p class="w480-br-lede">${esc(T('brLede'))}</p>
+      <button type="button" class="w480-br-go">🧘 ${esc(T('brGo'))}</button>
+      <div class="w480-br-stage" hidden>
+        <div class="w480-br-ring" style="--p:100"><b>10</b><span>s</span></div>
+        <p class="w480-br-msg"></p>
+        <div class="w480-br-acts"></div>
+      </div>`;
+    const goBtn = root.querySelector('.w480-br-go');
+    const stage = root.querySelector('.w480-br-stage');
+    const ring = root.querySelector('.w480-br-ring');
+    const ringN = ring.querySelector('b');
+    const msgEl = root.querySelector('.w480-br-msg');
+    const acts = root.querySelector('.w480-br-acts');
+    let timer = 0, alive = true, state = 'idle', left = 0, used = [];
+    function pickMsg() {
+      if (used.length >= BRAKE_MSGS.length - 1) used = [];
+      let i = 0;
+      do { i = Math.floor(Math.random() * BRAKE_MSGS.length); } while (used.indexOf(i) >= 0);
+      used.push(i);
+      return BRAKE_MSGS[i][LI()] || BRAKE_MSGS[i][0];
+    }
+    function draw() {
+      const p = Math.max(0, Math.min(100, Math.round((left / 10) * 100)));
+      ring.style.setProperty('--p', String(p));
+      ringN.textContent = state === 'done' ? '✓' : String(left);
+    }
+    function stop() {
+      clearInterval(timer); timer = 0; state = 'idle';
+      stage.hidden = true; goBtn.hidden = false; acts.innerHTML = '';
+    }
+    function finish() {
+      clearInterval(timer); timer = 0; state = 'done'; left = 0;
+      ring.classList.add('done');
+      draw();
+      msgEl.textContent = T('brVerdict');
+      acts.innerHTML = `<button type="button" class="w480-btn sm" data-a="again">${esc(T('brAgain'))}</button>`;
+    }
+    function start() {
+      clearInterval(timer);
+      state = 'run'; left = 10;
+      ring.classList.remove('done');
+      goBtn.hidden = true; stage.hidden = false;
+      msgEl.textContent = pickMsg();
+      acts.innerHTML = `<button type="button" class="w480-br-stop">${esc(T('brStop'))}</button>`;
+      draw();
+      timer = setInterval(() => {
+        if (!alive) return;
+        left -= 1;
+        if (left <= 0) { finish(); return; }
+        if (left === 5) msgEl.textContent = pickMsg();
+        draw();
+      }, 1000);
+    }
+    goBtn.addEventListener('click', start);
+    acts.addEventListener('click', (e) => {
+      const b = e.target && e.target.closest ? e.target.closest('button') : null; if (!b) return;
+      if (b.classList.contains('w480-br-stop')) { stop(); toast(T('brIdle')); }
+      else if (b.getAttribute('data-a') === 'again') start();
+    });
+    box(container).appendChild(root);
+    return {
+      el: root, start, stop,
+      get state() { return state; },
+      refresh() { syncLang(); },
+      destroy() { alive = false; clearInterval(timer); root.remove(); },
+    };
+  }
+
+  /* ── 🔮 사주 만세력 (무료 · 클라이언트 계산 · 양력 기준) ───────── */
+  const STEMS = ['갑', '을', '병', '정', '무', '기', '경', '신', '임', '계'];
+  const STEMS_H = ['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸'];
+  const BRANCHES = ['자', '축', '인', '묘', '진', '사', '오', '미', '신', '유', '술', '해'];
+  const BRANCHES_H = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'];
+  const STEM_EL = [0, 0, 1, 1, 2, 2, 3, 3, 4, 4];      /* 0 목 1 화 2 토 3 금 4 수 */
+  const BRANCH_EL = [4, 2, 0, 0, 2, 1, 1, 2, 3, 3, 2, 4];
+  const ELEM_H = ['木', '火', '土', '金', '水'];
+  const ELEM_NAMES = [['목', 'Wood', '木', '木'], ['화', 'Fire', '火', '火'], ['토', 'Earth', '土', '土'], ['금', 'Metal', '金', '金'], ['수', 'Water', '水', '水']];
+  function elemName(i) { return (ELEM_NAMES[i] || ELEM_NAMES[0])[LI()] || ELEM_NAMES[i][0]; }
+  const SUPPORTED_SECTORS = [
+    [['바이오·제약', '2차전지 소재', '화학', '교육·엔터'], ['Bio · Pharma', 'Battery materials', 'Chemicals', 'Education · Ent.'], ['生物·制药', '二次电池材料', '化工', '教育·娱乐'], ['バイオ・製薬', '二次電池材料', '化学', '教育・エンタメ']],
+    [['반도체·AI', '전기전자', '통신', '방산'], ['Semis · AI', 'Electronics', 'Telecom', 'Defense'], ['半导体·AI', '电子电气', '通信', '国防'], ['半導体・AI', '電機・電子', '通信', '防衛']],
+    [['건설·시멘트', '리츠·부동산', '식품·농업', '보험'], ['Construction', 'REITs · Real estate', 'Food · Agri', 'Insurance'], ['建设·水泥', 'REITs·房地产', '食品·农业', '保险'], ['建設・セメント', 'リート・不動産', '食品・農業', '保険']],
+    [['은행·증권', '철강·금속', '자동차', '기계·조선'], ['Banks · Brokers', 'Steel · Metals', 'Autos', 'Machinery · Shipbuilding'], ['银行·证券', '钢铁·金属', '汽车', '机械·造船'], ['銀行・証券', '鉄鋼・金属', '自動車', '機械・造船']],
+    [['해운·항공', '물류·유통', '정유·가스', '게임·미디어'], ['Shipping · Airlines', 'Logistics · Retail', 'Oil · Gas', 'Games · Media'], ['海运·航空', '物流·流通', '炼油·燃气', '游戏·媒体'], ['海運・航空', '物流・流通', '精油・ガス', 'ゲーム・メディア']],
+  ];
+  const SAJU_HABITS = [
+    ['장 시작 직후 추격매수', 'Chasing right after the open', '开盘后立刻追高', '寄り付き直後の追い買い'],
+    ['SNS 수익 인증 보고 따라 사기', 'Buying after seeing profit screenshots', '看到晒收益就跟买', 'SNSの利益報告を見て飛びつく'],
+    ['손절선 없이 물타기', 'Averaging down with no stop-loss', '没有止损线就补仓', '損切り線なしのナンピン'],
+    ['급등 뉴스 보고 늦게 진입하기', 'Entering late after the surge news', '看到暴涨新闻才追进', '急騰ニュースを見てから遅れて参入'],
+    ['커뮤니티 루머에 흔들려 매매하기', 'Trading on community rumors', '被论坛传闻牵着走', '掲示板の噂に揺れて売買'],
+    ['장 마감 직전 충동 청산', 'Impulsive selling just before the close', '收盘前冲动清仓', '大引け直前の衝動的な手仕舞い'],
+    ['한 종목 몰빵', 'All-in on one stock', '单吊一只股票', '1銘柄に全力投入'],
+    ['수익 조금 났을 때 조급한 익절', 'Rushing to take a small profit', '刚赚一点就着急止盈', '少し利益が出ただけで慌てて利確'],
+    ['체결가 확인 없이 시장가 연타', 'Mashing market orders without checking the price', '不看成交价就连敲市价单', '価格を確認せず成行を連打'],
+    ['남의 목표가를 내 목표가로 착각하기', "Mistaking someone else's target for yours", '把别人的目标价当成自己的', '他人の目標株価を自分のものと勘違い'],
+  ];
+  function pzHash(s) {
+    let h = 2166136261;
+    const t = String(s);
+    for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  function jdnOf(y, m, d) {
+    const a = Math.floor((14 - m) / 12), yy = y + 4800 - a, mm = m + 12 * a - 3;
+    return d + Math.floor((153 * mm + 2) / 5) + 365 * yy + Math.floor(yy / 4) - Math.floor(yy / 100) + Math.floor(yy / 400) - 32045;
+  }
+  /* 절기(월 경계) 양력 근사 — [월, 일, 지지idx, 월순번(1=인월)] */
+  const SAJU_TERMS = [[1, 6, 1, 12], [2, 4, 2, 1], [3, 6, 3, 2], [4, 5, 4, 3], [5, 6, 5, 4], [6, 6, 6, 5], [7, 7, 7, 6], [8, 8, 8, 7], [9, 8, 9, 8], [10, 8, 10, 9], [11, 7, 11, 10], [12, 7, 0, 11]];
+  function sajuPillars(y, m, d, hour) {
+    /* 연주 — 입춘(2/4) 전이면 전년 */
+    const sy = (m < 2 || (m === 2 && d < 4)) ? y - 1 : y;
+    const yS = ((sy - 4) % 10 + 10) % 10, yB = ((sy - 4) % 12 + 12) % 12;
+    /* 월주 — 마지막으로 지난 절기의 지지·월순번 */
+    let mB = 0, mo = 11;
+    for (const t of SAJU_TERMS) if (m > t[0] || (m === t[0] && d >= t[1])) { mB = t[2]; mo = t[3]; }
+    const mS = ((yS % 5) * 2 + 2 + (mo - 1)) % 10;
+    /* 일주 — JDN 기준(2000-01-01 = 무오 戊午 · 60갑자 54번 위치) */
+    const dIdx = (jdnOf(y, m, d) + 49) % 60;
+    const dS = dIdx % 10, dB = dIdx % 12;
+    /* 시주 — 시간을 모르면 null */
+    let hourP = null;
+    if (isNum(hour) && hour >= 0 && hour <= 23) {
+      const hB = Math.floor(((hour + 1) % 24) / 2);
+      const hS = (dS * 2 + hB) % 10;
+      hourP = { s: hS, b: hB };
+    }
+    const cols = [{ s: yS, b: yB }, { s: mS, b: mB }, { s: dS, b: dB }].concat(hourP ? [hourP] : []);
+    const elems = [0, 0, 0, 0, 0];
+    cols.forEach((c) => { elems[STEM_EL[c.s]] += 1; elems[BRANCH_EL[c.b]] += 1; });
+    return { year: { s: yS, b: yB }, month: { s: mS, b: mB }, day: { s: dS, b: dB }, hour: hourP, elems, dayIdx: dIdx, sy };
+  }
+  function sajuToday(now) {
+    const t = kst(now === undefined ? Date.now() : now);
+    const y = t.getUTCFullYear(), m = t.getUTCMonth() + 1, d = t.getUTCDate();
+    const idx = (jdnOf(y, m, d) + 49) % 60;
+    return { y, m, d, idx, s: idx % 10, b: idx % 12, ymd: y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0') };
+  }
+  function sajuFortune(pil, today, sex) {
+    const el = pil.elems;
+    let dom = 0, weak = 0;
+    for (let i = 1; i < 5; i++) { if (el[i] > el[dom]) dom = i; if (el[i] < el[weak]) weak = i; }
+    const ts = STEM_EL[today.s], tb = BRANCH_EL[today.b];
+    let score = 52;
+    if (ts === weak || tb === weak) score += 14;        /* 부족한 오행을 오늘 일진이 채워준다 */
+    if (ts === dom) score -= 10;                        /* 이미 넘치는 기운 — 욕심·과열 주의 */
+    if (today.s === pil.day.s) score += 2;
+    const db = pil.day.b;
+    const diff = Math.min((today.b - db + 12) % 12, (db - today.b + 12) % 12);
+    let rel = 'neutral';
+    if (diff === 6) { score -= 12; rel = 'chung'; }
+    else if (diff === 0) { score += 4; rel = 'same'; }
+    else if ((db === 0 && today.b === 1) || (db === 1 && today.b === 0) ||
+             (db === 2 && today.b === 11) || (db === 11 && today.b === 2) ||
+             (db === 3 && today.b === 10) || (db === 10 && today.b === 3) ||
+             (db === 4 && today.b === 9) || (db === 9 && today.b === 4) ||
+             (db === 5 && today.b === 8) || (db === 8 && today.b === 5) ||
+             (db === 6 && today.b === 7) || (db === 7 && today.b === 6)) { score += 10; rel = 'hap'; }
+    const seed = pzHash(today.ymd + '|' + pil.dayIdx + '|' + String(sex || '') + '|' + today.idx);
+    score += (seed % 13) - 6;
+    score = Math.max(12, Math.min(98, Math.round(score)));
+    /* 잘 맞는 섹터 — 부족한 오행(보완)에서 2개 + 오늘 일진 오행에서 1개 */
+    const sec = SUPPORTED_SECTORS[weak][LI()] || SUPPORTED_SECTORS[weak][0];
+    const secT = SUPPORTED_SECTORS[ts][LI()] || SUPPORTED_SECTORS[ts][0];
+    const sectors = [];
+    const k1 = seed % sec.length;
+    sectors.push(sec[k1], sec[(k1 + 1) % sec.length]);
+    const extra = secT[(seed >>> 3) % secT.length];
+    if (sectors.indexOf(extra) < 0) sectors.push(extra);
+    const habit = SAJU_HABITS[(seed >>> 4) % SAJU_HABITS.length][LI()] || SAJU_HABITS[(seed >>> 4) % SAJU_HABITS.length][0];
+    return { score, dom, weak, todayStemEl: ts, todayBranchEl: tb, lucky: weak, sectors, habit, seed, rel };
+  }
+  function sajuShareText(pil, today, f, opt) {
+    const o = opt || {};
+    const jar = (c) => STEMS_H[c.s] + BRANCHES_H[c.b];
+    const pTxt = [jar(pil.year), jar(pil.month), jar(pil.day)].join(' ') + ' ' + (pil.hour ? jar(pil.hour) : T('sjHourUnknown'));
+    const elTxt = ELEM_H.map((e, i) => e + pil.elems[i]).join(' ');
+    const tTxt = STEMS_H[today.s] + BRANCHES_H[today.b] + (LANG === 'ko' ? '일' : '');
+    const hourTxt = (o.hour === undefined || o.hour === null || o.hour < 0) ? T('sjUnknown') : String(o.hour).padStart(2, '0') + ':00';
+    return [
+      '🔮 ' + T('sjShareTitle') + ' · ' + today.ymd.replace(/-/g, '.'),
+      T('sjBirth') + ' ' + (o.date || '') + ' (' + hourTxt + ')' + (o.sexLabel ? ' · ' + o.sexLabel : ''),
+      T('sjPillars') + ' ' + pTxt,
+      T('sjElemTitle') + ' ' + elTxt,
+      T('sjToday') + ' ' + tTxt + ' (' + ELEM_H[f.todayStemEl] + ') · ' + T('sjScore') + ' ' + f.score + T('sjScoreUnit'),
+      T('sjSectors') + ': ' + f.sectors.join(', '),
+      T('sjHabit') + ': ' + f.habit,
+      '— ' + T('brand') + ' · ' + T('pzTitle'),
+    ].join('\n');
+  }
+  function mountSaju(container, ctx) {
+    if (ctx) setCtx(ctx);
+    syncLang();
+    const root = h('section', 'w480 w480-card w480-saju');
+    const tk = sajuToday();
+    const maxYmd = tk.ymd;
+    let hourOpts = '';
+    for (let h = 0; h < 24; h++) hourOpts += `<option value="${h}">${String(h).padStart(2, '0')}:00 (${BRANCHES[Math.floor(((h + 1) % 24) / 2)]})</option>`;
+    root.innerHTML = `
+      <div class="w480-hd">
+        <span class="w480-ic">🔮</span>
+        <div class="w480-hd-t"><b>${esc(T('sjTitle'))}</b><small>${esc(T('sjSub'))}</small></div>
+        <span class="w480-badge">FREE</span>
+      </div>
+      <form class="w480-sj-form" novalidate>
+        <label class="w480-sj-lab w480-sj-birth"><span>${esc(T('sjBirth'))}</span><input type="date" name="date" min="1920-01-01" max="${esc(maxYmd)}"></label>
+        <label class="w480-sj-lab"><span>${esc(T('sjTime'))}</span><select name="hour"><option value="-1">${esc(T('sjUnknown'))}</option>${hourOpts}</select></label>
+        <div class="w480-sj-lab"><span>${esc(T('sjSex'))}</span><div class="w480-sj-sex" role="group" aria-label="${esc(T('sjSex'))}"><button type="button" data-sex="M">${esc(T('sjMale'))}</button><button type="button" data-sex="F">${esc(T('sjFemale'))}</button></div></div>
+        <button type="submit" class="w480-btn w480-sj-go">${esc(T('sjGo'))}</button>
+      </form>
+      <div class="w480-sj-out" hidden></div>
+      <p class="w480-note w480-sj-note">${esc(T('sjNote'))}</p>`;
+    const form = root.querySelector('form');
+    const dateEl = form.querySelector('input[name="date"]');
+    const hourEl = form.querySelector('select[name="hour"]');
+    const sexBtns = Array.prototype.slice.call(form.querySelectorAll('[data-sex]'));
+    const outEl = root.querySelector('.w480-sj-out');
+    const saved = store('saju') || {};
+    let sex = saved.sex === 'F' ? 'F' : 'M';
+    if (saved.date) dateEl.value = saved.date;
+    if (saved.hour !== undefined && saved.hour !== null) hourEl.value = String(saved.hour);
+    function paintSex() { sexBtns.forEach((b) => b.classList.toggle('on', b.getAttribute('data-sex') === sex)); }
+    paintSex();
+    sexBtns.forEach((b) => b.addEventListener('click', () => { sex = b.getAttribute('data-sex') === 'F' ? 'F' : 'M'; paintSex(); }));
+    let last = null;
+    function pillarHtml(label, c) {
+      if (!c) return `<div class="w480-sj-pil off"><span>${esc(label)}</span><b>–</b><em>${esc(T('sjHourUnknown'))}</em></div>`;
+      const se = STEM_EL[c.s], be = BRANCH_EL[c.b];
+      return `<div class="w480-sj-pil"><span>${esc(label)}</span><b><i class="el${se}">${STEMS_H[c.s]}</i><i class="el${be}">${BRANCHES_H[c.b]}</i></b><em><i class="el${se}">${esc(elemName(se))}</i>·<i class="el${be}">${esc(elemName(be))}</i></em></div>`;
+    }
+    function renderOut() {
+      if (!last) { outEl.hidden = true; return; }
+      const pil = last.pil, f = last.f, td = last.today;
+      const max = Math.max.apply(null, pil.elems.concat([1]));
+      const grade = f.score >= 80 ? T('sjGHigh') : f.score >= 65 ? T('sjGGood') : f.score >= 50 ? T('sjGMid') : T('sjGLow');
+      const gcls = f.score >= 65 ? 'up' : f.score < 50 ? 'down' : '';
+      const elemRows = pil.elems.map((n, i) => `<div class="w480-sj-el"><span class="el${i}">${ELEM_H[i]} ${esc(elemName(i))}</span><i><b class="bg${i}" style="width:${Math.round((n / max) * 100)}%"></b></i><em>${n}</em></div>`).join('');
+      const relTxt = f.rel === 'chung' ? T('sjChung') : f.rel === 'hap' ? T('sjHapGood') : f.rel === 'same' ? T('sjSame') : T('sjNeutral');
+      outEl.innerHTML = `
+        <div class="w480-sj-hero">
+          <div class="w480-sj-score"><span>${esc(T('sjScore'))}</span><b class="${gcls}">${f.score}</b><em>${esc(T('sjScoreUnit'))}</em></div>
+          <div class="w480-sj-gauge"><i class="${gcls}" style="width:${f.score}%"></i></div>
+          <p class="w480-sj-grade">${esc(grade)}</p>
+        </div>
+        <div class="w480-sj-pils">${pillarHtml(T('sjYear'), pil.year)}${pillarHtml(T('sjMonth'), pil.month)}${pillarHtml(T('sjDay'), pil.day)}${pillarHtml(T('sjHour'), pil.hour)}</div>
+        <div class="w480-sj-elems"><h4>${esc(T('sjElemTitle'))}</h4>${elemRows}</div>
+        <div class="w480-sj-today">
+          <div class="w480-sj-today-l"><span>${esc(T('sjToday'))}</span><b><i class="el${STEM_EL[td.s]}">${STEMS_H[td.s]}</i><i class="el${BRANCH_EL[td.b]}">${BRANCHES_H[td.b]}</i>${LANG === 'ko' ? '일' : ''}</b><em>${ELEM_H[STEM_EL[td.s]]} · ${td.m}.${td.d}</em></div>
+          <span class="w480-sj-tag ${f.rel === 'chung' ? 'bad' : f.rel === 'hap' ? 'good' : ''}">${esc(relTxt)}</span>
+        </div>
+        <div class="w480-sj-block"><h4>${esc(T('sjSectors'))}</h4><div class="w480-sj-chips">${f.sectors.map((s) => `<span>${esc(s)}</span>`).join('')}</div></div>
+        <div class="w480-sj-block"><h4>${esc(T('sjHabit'))}</h4><p class="w480-sj-habit">⚠️ ${esc(f.habit)}</p></div>
+        <button type="button" class="w480-btn w480-sj-copy">📋 ${esc(T('sjCopy'))}</button>`;
+      outEl.hidden = false;
+      const cb = outEl.querySelector('.w480-sj-copy');
+      if (cb) cb.addEventListener('click', copyShare);
+    }
+    async function copyShare() {
+      if (!last) return;
+      const txt = sajuShareText(last.pil, last.today, last.f, { date: last.dv, hour: last.hour, sexLabel: last.sexLabel });
+      let ok = false;
+      try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(txt); ok = true; } } catch (_) {}
+      if (!ok) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = txt; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+          document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); ta.remove();
+        } catch (_) { ok = false; }
+      }
+      toast(ok ? T('sjCopied') : T('sjCopyFail'), ok ? undefined : { ms: 4200 });
+      return txt;
+    }
+    function calc(showToast) {
+      const dv = String(dateEl.value || '').trim();
+      const mt = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dv);
+      if (!mt) { if (showToast) toast(T('sjNeed')); return null; }
+      const y = +mt[1], m = +mt[2], d = +mt[3];
+      if (y < 1900 || y > 2100 || m < 1 || m > 12 || d < 1 || d > 31) { if (showToast) toast(T('sjNeed')); return null; }
+      const hour = parseInt(hourEl.value, 10);
+      const pil = sajuPillars(y, m, d, hour);
+      const today = sajuToday();
+      const f = sajuFortune(pil, today, sex);
+      const sexLabel = sex === 'F' ? T('sjFemale') : T('sjMale');
+      last = { y, m, d, dv, hour, sex, sexLabel, pil, today, f };
+      store('saju', { date: dv, hour, sex });
+      renderOut();
+      return last;
+    }
+    form.addEventListener('submit', (e) => { e.preventDefault(); calc(true); });
+    /* 일부 웹뷰·전역 클릭 처리와 무관하게 버튼 클릭을 직접 받는다 */
+    const sjGo = form.querySelector('.w480-sj-go');
+    if (sjGo) sjGo.addEventListener('click', (e) => { e.preventDefault(); calc(true); });
+    if (saved.date) calc(false);
+    box(container).appendChild(root);
+    return {
+      el: root, calc, copyShare, get last() { return last; },
+      refresh() { syncLang(); },
       destroy() { root.remove(); },
     };
   }
+
+  /* 🎡 개미 놀이터 묶음 — 대나무숲 + 뇌동 브레이크 + 사주 투자운 */
+  function mountPlaza(container, ctx) {
+    if (ctx) setCtx(ctx);
+    const root = h('div', 'w480 w480-plaza');
+    const kids = [mountBamboo(root, ctx), mountBrake(root, ctx), mountSaju(root, ctx)];
+    box(container).appendChild(root);
+    return {
+      el: root, children: kids,
+      refresh() { kids.forEach((k) => k.refresh && k.refresh()); },
+      destroy() { kids.forEach((k) => k.destroy && k.destroy()); root.remove(); },
+    };
+  }
+
   /* ══════════════════════════════════════════════════════════════════
      6. 🔔 푸시 알림 5종 엔진
      ══════════════════════════════════════════════════════════════════ */
@@ -3123,307 +3627,6 @@
   }
 
   /* ══════════════════════════════════════════════════════════════════
-     7. ⏱️ 60초 1억 단타 챌린지 (미니게임)
-     ══════════════════════════════════════════════════════════════════ */
-  const GAME = { CAP: 1e8, LEV: 10, SEC: 60 };
-  function won(v) {
-    if (!isNum(v)) return '–';
-    const a = Math.abs(v);
-    if (LANG === 'ko') {
-      if (a >= 1e8) return (v / 1e8).toFixed(2) + '억';
-      if (a >= 1e4) return fmt(v / 1e4, 0) + '만';
-      return fmt(v, 0);
-    }
-    if (LANG === 'zh') {
-      if (a >= 1e8) return (v / 1e8).toFixed(2) + '亿';
-      if (a >= 1e4) return fmt(v / 1e4, 0) + '万';
-      return fmt(v, 0);
-    }
-    if (LANG === 'ja') {
-      if (a >= 1e8) return (v / 1e8).toFixed(2) + '億';
-      if (a >= 1e4) return fmt(v / 1e4, 0) + '万';
-      return fmt(v, 0);
-    }
-    if (a >= 1e9) return (v / 1e9).toFixed(2) + 'B';
-    if (a >= 1e6) return (v / 1e6).toFixed(1) + 'M';
-    if (a >= 1e3) return fmt(v / 1e3, 0) + 'K';
-    return fmt(v, 0);
-  }
-  function mountScalpingGame(container, ctx) {
-    if (ctx) setCtx(ctx);
-    syncLang();
-    const best = store('gameBest') || null;
-    const root = h('section', 'w480 w480-card w480-game');
-    root.innerHTML = `
-      <div class="w480-hd">
-        <span class="w480-ic">⏱️</span>
-        <div class="w480-hd-t"><b>${esc(T('gmTitle'))}</b><small>${esc(T('gmSub'))}</small></div>
-        <span class="w480-badge w480-g-best"${best ? '' : ' hidden'}>${best ? '👑 ' + won(best.equity) : ''}</span>
-      </div>
-      <div class="w480-g-stage">
-        <canvas class="w480-g-canvas" height="132"></canvas>
-        <div class="w480-g-hud">
-          <div><span>${esc(T('gmEquity'))}</span><b class="w480-g-eq">1.00억</b></div>
-          <div><span>${esc(T('gmPnl'))}</span><b class="w480-g-pnl flat">0.00%</b></div>
-          <div><span>${esc(T('gmLeft'))}</span><b class="w480-g-left">60s</b></div>
-        </div>
-        <div class="w480-g-bar"><i style="width:100%"></i></div>
-      </div>
-      <div class="w480-g-btns">
-        <button type="button" class="w480-g-long" data-a="long" disabled><b>🔥</b><span>${esc(T('gmLong'))}</span></button>
-        <button type="button" class="w480-g-short" data-a="short" disabled><b>📉</b><span>${esc(T('gmShort'))}</span></button>
-        <button type="button" class="w480-g-close" data-a="close" disabled><b>💰</b><span>${esc(T('gmClose'))}</span></button>
-      </div>
-      <button type="button" class="w480-btn w480-g-start" data-a="start">${esc(T('gmStart'))}</button>
-      <div class="w480-g-over" hidden></div>
-      <p class="w480-note">${esc(T('gmNote'))}</p>`;
-
-    const cv = root.querySelector('.w480-g-canvas');
-    const eqEl = root.querySelector('.w480-g-eq');
-    const pnlEl = root.querySelector('.w480-g-pnl');
-    const leftEl = root.querySelector('.w480-g-left');
-    const barEl = root.querySelector('.w480-g-bar i');
-    const overEl = root.querySelector('.w480-g-over');
-    const startBtn = root.querySelector('[data-a="start"]');
-    const bLong = root.querySelector('[data-a="long"]');
-    const bShort = root.querySelector('[data-a="short"]');
-    const bClose = root.querySelector('[data-a="close"]');
-    const bestEl = root.querySelector('.w480-g-best');
-
-    const G = {
-      state: 'idle', prices: [100], t0: 0, left: GAME.SEC, equity: GAME.CAP,
-      pos: null, ev: null, timer: 0, peak: GAME.CAP, alive: true, forced: false,
-    };
-    function lastP() { return G.prices[G.prices.length - 1]; }
-    function equityAt(p) {
-      if (!G.pos) return G.equity;
-      const move = (p / G.pos.entry - 1) * (G.pos.side === 'long' ? 1 : -1) * GAME.LEV;
-      return Math.max(0, G.pos.margin * (1 + move));
-    }
-    function cssVar(name, fb) {
-      try { const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim(); return v || fb; } catch (_) { return fb; }
-    }
-    function paint() {
-      const w = cv.clientWidth || 320, hgt = 132;
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
-      if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(hgt * dpr)) {
-        cv.width = Math.round(w * dpr); cv.height = Math.round(hgt * dpr);
-      }
-      cv.style.height = hgt + 'px';
-      const g = cv.getContext('2d');
-      g.setTransform(dpr, 0, 0, dpr, 0, 0);
-      g.clearRect(0, 0, w, hgt);
-      const pts = G.prices.slice(-90);
-      if (pts.length < 2) {
-        g.strokeStyle = 'rgba(128,140,160,.28)'; g.setLineDash([5, 5]); g.lineWidth = 1;
-        g.beginPath(); g.moveTo(8, hgt / 2); g.lineTo(w - 8, hgt / 2); g.stroke();
-        g.setLineDash([]);
-        if (G.state !== 'run') {
-          g.fillStyle = 'rgba(152,163,182,.6)';
-          g.font = '600 12px ' + FONT;
-          g.textAlign = 'center';
-          g.fillText(T('gmReady'), w / 2, hgt / 2 - 12);
-          g.textAlign = 'left';
-        }
-        return;
-      }
-      const hi = Math.max(...pts), lo = Math.min(...pts);
-      const span = Math.max(1e-6, hi - lo);
-      const PAD = 8;
-      const X = (i) => PAD + (i / Math.max(1, pts.length - 1)) * (w - PAD * 2);
-      const Y = (v) => PAD + (1 - (v - lo) / span) * (hgt - PAD * 2);
-      g.strokeStyle = 'rgba(128,140,160,.18)'; g.lineWidth = 1;
-      for (let i = 1; i <= 3; i++) {
-        const y = (hgt / 4) * i;
-        g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke();
-      }
-      const rising = pts[pts.length - 1] >= pts[0];
-      const col = rising ? cssVar('--up', '#f6465d') : cssVar('--down', '#2f7cf6');
-      const grad = g.createLinearGradient(0, 0, 0, hgt);
-      grad.addColorStop(0, rising ? 'rgba(246,70,93,.30)' : 'rgba(47,124,246,.30)');
-      grad.addColorStop(1, 'rgba(0,0,0,0)');
-      g.beginPath();
-      pts.forEach((p, i) => { if (i === 0) g.moveTo(X(i), Y(p)); else g.lineTo(X(i), Y(p)); });
-      g.strokeStyle = col; g.lineWidth = 2.2; g.lineJoin = 'round'; g.stroke();
-      g.lineTo(X(pts.length - 1), hgt); g.lineTo(X(0), hgt); g.closePath();
-      g.fillStyle = grad; g.fill();
-      if (G.pos) {
-        g.beginPath(); g.setLineDash([4, 4]);
-        g.moveTo(0, Y(G.pos.entry)); g.lineTo(w, Y(G.pos.entry));
-        g.strokeStyle = 'rgba(240,185,11,.85)'; g.lineWidth = 1.4; g.stroke();
-        g.setLineDash([]);
-      }
-      const lx = X(pts.length - 1), ly = Y(pts[pts.length - 1]);
-      g.beginPath(); g.arc(lx, ly, 3.2, 0, Math.PI * 2); g.fillStyle = col; g.fill();
-    }
-    function hud() {
-      const p = lastP();
-      const eq = equityAt(p);
-      eqEl.textContent = won(eq);
-      const ret = (eq / GAME.CAP - 1) * 100;
-      pnlEl.textContent = fmtPct(ret);
-      pnlEl.className = 'w480-g-pnl ' + dirOf(ret);
-      const sec = Math.max(0, Math.ceil(G.left));
-      leftEl.textContent = sec + 's';
-      barEl.style.width = (G.left / GAME.SEC * 100).toFixed(1) + '%';
-      barEl.className = G.left <= 10 ? 'hot' : '';
-      const running = G.state === 'run';
-      bLong.disabled = !running || !!G.pos;
-      bShort.disabled = !running || !!G.pos;
-      bClose.disabled = !running || !G.pos;
-      startBtn.hidden = running;
-      bLong.classList.toggle('on', !!G.pos && G.pos.side === 'long');
-      bShort.classList.toggle('on', !!G.pos && G.pos.side === 'short');
-    }
-    function step() {
-      if (!G.alive || G.state !== 'run') return;
-      const now = Date.now();
-      const el = (now - G.t0) / 1000;
-      if (el >= GAME.SEC) { finish(false); return; }
-      if (!G.ev && Math.random() < 0.055) {
-        const r = Math.random();
-        G.ev = r < 0.36 ? { left: 3 + Math.floor(Math.random() * 4), drift: 0.008, vol: 0.0045 }
-          : r < 0.72 ? { left: 3 + Math.floor(Math.random() * 4), drift: -0.008, vol: 0.0045 }
-            : { left: 4, drift: 0, vol: 0.0012 };
-      }
-      const drift = G.ev ? G.ev.drift : 0;
-      const vol = G.ev ? G.ev.vol : 0.0032;
-      const prev = lastP();
-      let p = prev * (1 + drift + (Math.random() - 0.5) * vol * 2);
-      p = Math.max(1, p);
-      G.prices.push(p);
-      if (G.prices.length > 600) G.prices.shift();
-      if (G.ev) { G.ev.left--; if (G.ev.left <= 0) G.ev = null; }
-      G.left = Math.max(0, GAME.SEC - el);
-      if (G.pos) {
-        const eq = equityAt(p);
-        G.peak = Math.max(G.peak, eq);
-        if (eq <= 1) {
-          G.equity = 0;
-          G.pos = null;
-          G.forced = true;
-          paint(); hud();
-          flash();
-          finish(true);
-          return;
-        }
-      }
-      paint(); hud();
-      G.timer = setTimeout(step, 340 + Math.random() * 160);
-    }
-    function flash() {
-      const f = h('div', 'w480-g-flash', T('gmBoom'));
-      root.appendChild(f);
-      setTimeout(() => f.classList.add('on'), 16);
-      setTimeout(() => { f.classList.remove('on'); setTimeout(() => f.remove(), 320); }, 1500);
-    }
-    function finish(forced) {
-      G.state = 'over';
-      clearTimeout(G.timer);
-      if (G.pos) { G.equity = equityAt(lastP()); G.pos = null; }
-      const eq = forced ? 0 : Math.max(0, G.equity);
-      const ret = (eq / GAME.CAP - 1) * 100;
-      const b = store('gameBest') || null;
-      if (!b || eq > num(b.equity)) {
-        store('gameBest', { equity: eq, ret, at: Date.now() });
-        bestEl.textContent = '👑 ' + won(eq);
-        bestEl.hidden = false;
-      }
-      const bestNow = store('gameBest') || { equity: eq, ret };
-      overEl.hidden = false;
-      overEl.innerHTML = `
-        <div class="w480-g-res">
-          ${forced ? `<p class="w480-g-boom">${esc(T('gmBoom'))}</p>` : ''}
-          <p class="w480-g-rt">${esc(forced ? T('gmLiquidated') : T('gmDone'))}</p>
-          <b class="w480-g-final ${dirOf(ret)}">${won(eq)}</b>
-          <span class="w480-g-ret ${dirOf(ret)}">${fmtPct(ret)}</span>
-          <div class="w480-g-rows">
-            <div><span>${esc(T('gmBest'))}</span><b>${won(num(bestNow.equity))}</b></div>
-            <div><span>${esc(T('gmStartCap'))}</span><b>${won(GAME.CAP)}</b></div>
-          </div>
-          <div class="w480-g-acts">
-            <button type="button" class="w480-btn" data-a="share">${esc(T('gmShare'))}</button>
-            <button type="button" class="w480-btn ghost" data-a="again">${esc(T('gmAgain'))}</button>
-          </div>
-        </div>`;
-      overEl.querySelector('[data-a="again"]').addEventListener('click', start);
-      overEl.querySelector('[data-a="share"]').addEventListener('click', async () => {
-        const rows = [
-          [T('gmFinal'), won(eq), dirOf(ret), true],
-          [T('gmReturn'), fmtPct(ret), dirOf(ret)],
-          [T('gmBest'), won(num(bestNow.equity))],
-        ];
-        const f = cval('captureElement', null);
-        if (typeof f === 'function') {
-          try { const out = await f(overEl, 'marketlive-scalp-' + kstYmdCompact()); if (out) return; } catch (_) {}
-        }
-        captureModal(drawCard({ title: T('gmTitle'), sub: T('gmSub'), rows, foot: kstYmd() + ' ' + kstHM() }));
-      });
-      hud();
-    }
-    function start() {
-      clearTimeout(G.timer);
-      G.state = 'run';
-      G.prices = [100];
-      G.t0 = Date.now();
-      G.left = GAME.SEC;
-      G.equity = GAME.CAP;
-      G.pos = null; G.ev = null; G.peak = GAME.CAP; G.forced = false;
-      overEl.hidden = true;
-      paint(); hud();
-      G.timer = setTimeout(step, 260);
-    }
-    function open(side) {
-      if (G.state !== 'run' || G.pos) return;
-      const p = lastP();
-      G.pos = { side, entry: p, margin: equityAt(p) };
-      hud();
-    }
-    function closePos(kind) {
-      if (!G.pos) return;
-      G.equity = equityAt(lastP());
-      G.pos = null;
-      hud();
-      if (typeof kind === 'string' && G.equity <= 1) finish(true);
-    }
-    bLong.addEventListener('click', () => open('long'));
-    bShort.addEventListener('click', () => open('short'));
-    bClose.addEventListener('click', () => closePos());
-    startBtn.addEventListener('click', start);
-    window.addEventListener('resize', () => { if (G.alive) paint(); });
-    paint(); hud();
-
-    box(container).appendChild(root);
-    return {
-      el: root,
-      start,
-      get state() { return G.state; },
-      refresh() { syncLang(); paint(); hud(); },
-      destroy() { G.alive = false; clearTimeout(G.timer); root.remove(); },
-    };
-  }
-
-  /* ══════════════════════════════════════════════════════════════════
-     도구 탭 묶음 — 계산기 + 단타 챌린지
-     ══════════════════════════════════════════════════════════════════ */
-  function mountTools(container, ctx) {
-    if (ctx) setCtx(ctx);
-    syncLang();
-    const root = h('div', 'w480 w480-tools');
-    const hd = h('div', 'w480-tools-hd');
-    hd.innerHTML = `<b>${esc(T('toolsTitle'))}</b><small>${esc(T('toolsSub'))}</small>`;
-    root.appendChild(hd);
-    const a = mountAvgCalc(root, ctx);
-    const g = mountScalpingGame(root, ctx);
-    box(container).appendChild(root);
-    return {
-      el: root, calc: a, game: g,
-      refresh() { a.refresh(); g.refresh(); },
-      destroy() { a.destroy(); g.destroy(); root.remove(); },
-    };
-  }
-
-  /* ══════════════════════════════════════════════════════════════════
      index.html 슬롯 연결 (선택) — 통합 담당이 개별 mount 를 써도 되고 이걸 불러도 된다.
      ══════════════════════════════════════════════════════════════════ */
   function bindAlertButton(ctx) {
@@ -3444,7 +3647,6 @@
     const out = {};
     const top = document.getElementById('v480HomeTopSlot');
     const bottom = document.getElementById('v480HomeBottomSlot');
-    const tools = document.getElementById('v480ToolsSlot');
     if (top && !top.dataset.w480) { top.dataset.w480 = '1'; out.ai = mountAiAssistant(top, ctx); }
     if (bottom && !bottom.dataset.w480) {
       bottom.dataset.w480 = '1';
@@ -3452,7 +3654,9 @@
       out.rank = mountHotRanking(bottom, ctx);
       out.poll = mountMarketPoll(bottom, ctx);
     }
-    if (tools && !tools.dataset.w480) { tools.dataset.w480 = '1'; out.tools = mountTools(tools, ctx); }
+    /* v4.8.28 · 🎡 개미 놀이터 (기타 탭) — 대나무숲 · 뇌동 브레이크 · 사주 투자운 */
+    const plaza = document.getElementById('v480PlazaSlot');
+    if (plaza && !plaza.dataset.w480) { plaza.dataset.w480 = '1'; out.plaza = mountPlaza(plaza, ctx); }
     out.alertBtn = bindAlertButton(ctx);
     out.alerts = initAlerts(ctx);
     return out;
@@ -3476,9 +3680,10 @@
     mountFunWidgets,
     mountHotRanking,
     mountMarketPoll,
-    mountAvgCalc,
-    mountScalpingGame,
-    mountTools,
+    mountPlaza,
+    mountBamboo,
+    mountBrake,
+    mountSaju,
     mountIntoSlots,
     bindAlertButton,
     initAlerts,
@@ -3490,7 +3695,8 @@
     lang: () => LANG,
     /* 자체 단위 테스트용 */
     _test: {
-      L, T: (k, v) => T(k, v), rsi, sma, statsOf, computeAvgCalc, normRank, normPoll, normPollJson: normPoll,
+      L, T: (k, v) => T(k, v), rsi, sma, statsOf, normRank, normPoll, normPollJson: normPoll,
+      sajuPillars, sajuToday, sajuFortune, sajuShareText, jdnOf, SUPPORTED_SECTORS, BRAKE_MSGS,
       signedBy, fmt, fmtPct, fmtSigned, trimNum, num, dirOf, matchTarget, macroRe: MACRO_RE,
       kstYmd, kstMins, kstHM, dayName, highImpact, todayEvents, upcomingEvents, calNorm,
       won, esc, detectLang, setLang: (l) => { if (LANGS.includes(l)) LANG = l; return LANG; },
