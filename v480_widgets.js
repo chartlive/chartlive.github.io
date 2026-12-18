@@ -227,8 +227,10 @@
     bmCool: ['{s}초 뒤에 다시 남길 수 있어요', 'You can post again in {s}s', '{s}秒后可再次发布', '{s}秒後に再投稿できます'],
     bmSent: ['대나무숲에 올렸어요', 'Posted to the grove', '已发布到树洞', '広場に投稿しました'],
     bmFail: ['등록에 실패했어요. 잠시 뒤 다시 시도해 주세요', 'Could not post. Try again shortly', '提交失败，请稍后再试', '投稿に失敗しました。後で再試行してください'],
-    bmLike: ['공감', 'Like', '赞', 'いいね'],
-    bmLol: ['ㅋ', 'LOL', '哈哈', 'ｗ'],
+    bmLike: ['좋아요', 'Like', '赞', 'いいね'],
+    bmLol: ['ㅋㅋ', 'LOL', '哈哈', 'ｗｗ'],
+    bmCry: ['ㅠ', 'T_T', '呜呜', '涙'],
+    bmFire: ['가즈아', "Let's go", '冲', '行くぞ'],
     bmNote: ['링크·광고·전화번호·HTML 태그는 올릴 수 없어요 · 15초에 한 번 · 최근 30개', 'No links, ads, phone numbers or HTML · once per 15s · latest 30', '不能发链接、广告、电话或HTML标签 · 每15秒一次 · 最近30条', 'リンク・広告・電話番号・HTMLタグ禁止・15秒に1回・最新30件'],
     bmNow: ['방금 전', 'just now', '刚刚', 'たった今'],
     bmMin: ['{n}분 전', '{n}m ago', '{n}分钟前', '{n}分前'],
@@ -268,6 +270,8 @@
     sjNeed: ['생년월일을 먼저 넣어주세요', 'Enter your birth date first', '请先输入出生日期', 'まず生年月日を入れてください'],
     sjNote: ['재미로 보는 참고용이에요 — 투자 판단의 책임은 본인에게 있습니다.', 'Just for fun — investing decisions are your own responsibility.', '仅供娱乐参考 — 投资判断由自己负责。', '娯楽用の参考です — 投資判断は自己責任でお願いします。'],
     sjShareTitle: ['오늘의 사주 투자운', "Today's Saju investing luck", '今日四柱投资运', '今日の四柱投資運'],
+    sjCap: ['운세 카드 캡처', 'Save fortune card', '保存运势卡', '運勢カード保存'],
+    sjCapTitle: ['운세 카드 저장', 'Fortune card', '运势卡保存', '運勢カード'],
     sjGHigh: ['강한 상승 기운 — 기회가 보여요', 'Strong bullish energy — opportunity is visible', '上升气势强 — 机会显现', '強い上昇気 — チャンスが見えます'],
     sjGGood: ['무난한 흐름 — 분할 매매가 유리해요', 'Solid flow — scaled entries work better', '走势平稳 — 分批买卖更有利', 'まずまずの流れ — 分割売買が有利'],
     sjGMid: ['중립 — 관망하며 기다려요', 'Neutral — watch and wait', '中性 — 观望等待', '中立 — 様子を見て待つ'],
@@ -2668,6 +2672,10 @@
     zh: ['被套的牛', '止盈狐狸', '长期龟', '短线兔', '满仓熊猫', '止损狼', '分红熊', '长线猫', '涨停长颈鹿', '反弹松鼠', '收盘猫头鹰', '补仓水獭', '高点买鹿', '低点买猫头鹰', '流泪浣熊', '幻想仓鼠', '现金鼹鼠', '三千点喜鹊'],
     ja: ['塩漬け牛', '利確狐', '長期亀', 'デイトレ兎', '全力買いパンダ', '損切り狼', '配当熊', '長期猫', '爆上げキリン', 'リバウンドリス', '大引けフクロウ', 'ナンピンカワウソ', '高値掴み鹿', '底値買いフクロウ', '涙アライグマ', '希望回路ハムスター', '現金モグラ', '三千ピカサギ'],
   };
+  /* v4.8.29 · 대나무숲 리액션 4종 — 👍 좋아요 · 😂 ㅋㅋ · 😭 ㅠ · 🔥 가즈아 (워커 /plaza/react 와 같은 키) */
+  const PLAZA_RX = ['like', 'lol', 'cry', 'fire'];
+  const PLAZA_RX_EMO = { like: '👍', lol: '😂', cry: '😭', fire: '🔥' };
+  const PLAZA_RX_TXT = { like: 'bmLike', lol: 'bmLol', cry: 'bmCry', fire: 'bmFire' };
   function plazaNick() {
     const pool = PLAZA_NICKS[LANG] || PLAZA_NICKS.ko;
     return pool[Math.floor(Math.random() * pool.length)];
@@ -2773,8 +2781,7 @@
           <div class="w480-bm-meta"><b>${esc(p.nick)}</b><i>${esc(pzWhen(p.ts))}</i></div>
           <p class="w480-bm-msg">${esc(p.text)}</p>
           <div class="w480-bm-acts">
-            <button type="button" class="w480-bm-react${mine === 'like' ? ' on' : ''}" data-rx="like">👍 ${esc(T('bmLike'))} <em>${fmt(num(p.like) || 0, 0)}</em></button>
-            <button type="button" class="w480-bm-react${mine === 'lol' ? ' on' : ''}" data-rx="lol">😂 ${esc(T('bmLol'))} <em>${fmt(num(p.lol) || 0, 0)}</em></button>
+            ${PLAZA_RX.map((k) => `<button type="button" class="w480-bm-react${mine === k ? ' on' : ''}" data-rx="${k}" aria-pressed="${mine === k ? 'true' : 'false'}">${PLAZA_RX_EMO[k]} <span>${esc(T(PLAZA_RX_TXT[k]))}</span> <em>${fmt(num(p[k]) || 0, 0)}</em></button>`).join('')}
           </div>
         </li>`;
       }).join('');
@@ -2797,31 +2804,40 @@
         }
       }
     }
+    const rxBusy = {};
     async function react(id, type) {
+      if (rxBusy[id]) return;            /* 응답 오기 전 연타 — 요청이 엇갈려 카운트가 꼬이지 않게 */
+      rxBusy[id] = true;
+      try { await reactOnce(id, type); } finally { delete rxBusy[id]; }
+    }
+    async function reactOnce(id, type) {
       const p = posts.find((x) => x.id === id);
-      if (!p) return;
+      if (!p || !PLAZA_RX.includes(type)) return;
       const cur = mineMap[id] || null;
       const next = cur === type ? null : type;    /* 같은 버튼을 한 번 더 누르면 취소 */
-      const before = { like: num(p.like) || 0, lol: num(p.lol) || 0, mine: cur };
+      const before = { mine: cur };
+      PLAZA_RX.forEach((k) => { before[k] = num(p[k]) || 0; });
       if (cur) p[cur] = Math.max(0, (num(p[cur]) || 0) - 1);
       if (next) p[next] = (num(p[next]) || 0) + 1;
       if (next) mineMap[id] = next; else delete mineMap[id];
       store('plazaMine', mineMap);
       paint();
+      const rollback = () => {
+        PLAZA_RX.forEach((k) => { p[k] = before[k]; });
+        if (before.mine) mineMap[id] = before.mine; else delete mineMap[id];
+      };
       try {
         const r = await plazaReq('POST', '/plaza/react', { id, type, clientId: plazaCid() });
         if (!alive) return;
         if (r.ok && r.j.ok) {
-          p.like = num(r.j.like) || 0; p.lol = num(r.j.lol) || 0;
+          PLAZA_RX.forEach((k) => { p[k] = num(r.j[k]) || 0; });
           if (r.j.mine) mineMap[id] = r.j.mine; else delete mineMap[id];
         } else {
-          p.like = before.like; p.lol = before.lol;
-          if (before.mine) mineMap[id] = before.mine; else delete mineMap[id];
+          rollback();
           toast(T('bmFail'));
         }
       } catch (_) {
-        p.like = before.like; p.lol = before.lol;
-        if (before.mine) mineMap[id] = before.mine; else delete mineMap[id];
+        rollback();
         toast(T('bmFail'));
       }
       store('plazaMine', mineMap);
@@ -3097,6 +3113,292 @@
       '— ' + T('brand') + ' · ' + T('pzTitle'),
     ].join('\n');
   }
+
+  /* ── v4.8.29 · 🖼️ 사주 '오늘의 투자 운세' 카드 — 다크&골드 1050px 세로 PNG ── */
+  const SJ_CARD_EL = ['#4ecb7a', '#ff6b5e', '#e0b84a', '#d7dbe4', '#5a94ff'];
+  function sjRound(g, x, y, w, h, r) {
+    const rr = Math.max(0, Math.min(r, w / 2, h / 2));
+    g.beginPath();
+    g.moveTo(x + rr, y);
+    g.arcTo(x + w, y, x + w, y + h, rr);
+    g.arcTo(x + w, y + h, x, y + h, rr);
+    g.arcTo(x, y + h, x, y, rr);
+    g.arcTo(x, y, x + w, y, rr);
+    g.closePath();
+  }
+  function sjWrap(g, text, maxW) {
+    const out = [];
+    const words = String(text == null ? '' : text).split(/\s+/).filter(Boolean);
+    let cur = '';
+    const byChar = (w) => {
+      for (const ch of Array.from(w)) {
+        if (cur && g.measureText(cur + ch).width > maxW) { out.push(cur); cur = ''; }
+        cur += ch;
+      }
+    };
+    for (const w of words) {
+      const cand = cur ? cur + ' ' + w : w;
+      if (g.measureText(cand).width <= maxW) { cur = cand; continue; }
+      if (cur) { out.push(cur); cur = ''; }
+      if (g.measureText(w).width <= maxW) cur = w; else byChar(w);
+    }
+    if (cur) out.push(cur);
+    return out;
+  }
+  function sjFit(g, text, maxW, size, weight, min) {
+    let s = size;
+    const str = String(text == null ? '' : text);
+    while (s > (min || 8)) {
+      g.font = weight + ' ' + s + 'px ' + FONT;
+      if (g.measureText(str).width <= maxW) break;
+      s -= 0.5;
+    }
+    g.font = weight + ' ' + s + 'px ' + FONT;
+    return { text: str, size: s };
+  }
+  function sajuCardText(last) {
+    const pil = last.pil, td = last.today, f = last.f;
+    const jar = (c) => STEMS_H[c.s] + BRANCHES_H[c.b];
+    const pTxt = [jar(pil.year), jar(pil.month), jar(pil.day)].join(' ') + ' ' + (pil.hour ? jar(pil.hour) : T('sjHourUnknown'));
+    const elTxt = ELEM_H.map((e, i) => e + pil.elems[i]).join(' ');
+    return [
+      '🔮 ' + T('sjShareTitle') + ' · ' + td.ymd.replace(/-/g, '.'),
+      T('sjToday') + ' ' + STEMS_H[td.s] + BRANCHES_H[td.b] + (LANG === 'ko' ? '일' : '') + ' (' + ELEM_H[STEM_EL[td.s]] + ') · ' + T('sjScore') + ' ' + f.score + T('sjScoreUnit'),
+      T('sjPillars') + ' ' + pTxt,
+      T('sjElemTitle') + ' ' + elTxt,
+      T('sjSectors') + ': ' + f.sectors.join(', '),
+      T('sjHabit') + ': ' + f.habit,
+      '— ' + T('brand') + ' · https://chartlive.github.io/',
+    ].join('\n');
+  }
+  function sajuCardCanvas(last) {
+    const S = 2.5, W = 420, PAD = 24, inner = W - PAD * 2;
+    const pil = last.pil, td = last.today, f = last.f;
+    const grade = f.score >= 80 ? T('sjGHigh') : f.score >= 65 ? T('sjGGood') : f.score >= 50 ? T('sjGMid') : T('sjGLow');
+    const relTxt = f.rel === 'chung' ? T('sjChung') : f.rel === 'hap' ? T('sjHapGood') : f.rel === 'same' ? T('sjSame') : T('sjNeutral');
+    const wd = T(DAYKEY[new Date(Date.UTC(td.y, td.m - 1, td.d)).getUTCDay()]);
+    const dateTxt = td.ymd.replace(/-/g, '.') + ' (' + wd + ')';
+    const dayTxt = STEMS_H[td.s] + BRANCHES_H[td.b] + (LANG === 'ko' ? '일' : '');
+    const dayElTxt = ELEM_H[STEM_EL[td.s]] + (LANG === 'ko' ? ' ' + elemName(STEM_EL[td.s]) : '');
+
+    /* 측정용 — 줄 수를 먼저 잡아 카드 높이를 정한다 */
+    const mcv = document.createElement('canvas').getContext('2d');
+    const mf = (sz, wt) => { mcv.font = wt + ' ' + sz + 'px ' + FONT; };
+    mf(12.5, 850);
+    const gradeLines = sjWrap(mcv, grade, inner - 168).slice(0, 2);
+    mf(12.2, 750);
+    const habitLines = sjWrap(mcv, '⚠️ ' + f.habit, inner - 32).slice(0, 2);
+    mf(8.8, 600);
+    const noteLines = sjWrap(mcv, T('sjNote'), inner).slice(0, 2);
+    mf(11.5, 800);
+    const chipRows = [];
+    let row = [], rowW = 0;
+    f.sectors.forEach((s) => {
+      const w = mcv.measureText(s).width + 22;
+      if (row.length && rowW + 6 + w > inner) { chipRows.push(row); row = []; rowW = 0; }
+      row.push({ t: s, w });
+      rowW += (row.length > 1 ? 6 : 0) + w;
+    });
+    if (row.length) chipRows.push(row);
+    if (!chipRows.length) chipRows.push([]);
+
+    /* 레이아웃 (논리 px · 420×S) */
+    const brandBase = 42, titleBase = 86, pillTop = 100;
+    const scoreTop = 140, scoreH = 96;
+    const pillarsHead = scoreTop + scoreH + 22, pillarsTop = pillarsHead + 10, pillarsH = 90;
+    const elemsHead = pillarsTop + pillarsH + 22, elemsTop = elemsHead + 10, elemsH = 5 * 20;
+    const sectorsHead = elemsTop + elemsH + 20, chipsTop = sectorsHead + 10;
+    const chipH = 26, chipRowH = 32;
+    const chipsBottom = chipsTop + chipRows.length * chipRowH - 6;
+    const habitHead = chipsBottom + 24, habitTop = habitHead + 10;
+    const habitH = habitLines.length <= 1 ? 36 : 54;
+    const habitBottom = habitTop + habitH;
+    const divY = habitBottom + 16, brandBase2 = divY + 26, noteBase = brandBase2 + 17;
+    const H = Math.round(noteBase + (noteLines.length - 1) * 12 + 20);
+
+    const cv = document.createElement('canvas');
+    cv.width = Math.round(W * S);
+    cv.height = Math.round(H * S);
+    const g = cv.getContext('2d');
+    g.scale(S, S);
+    g.textBaseline = 'alphabetic';
+
+    /* 배경 — 다크 + 골드 글로우 */
+    const bg = g.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#0c0906'); bg.addColorStop(0.5, '#151006'); bg.addColorStop(1, '#0a0806');
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    const gl = g.createRadialGradient(W - 20, 10, 8, W - 20, 10, 250);
+    gl.addColorStop(0, 'rgba(245,196,81,0.22)'); gl.addColorStop(1, 'rgba(245,196,81,0)');
+    g.fillStyle = gl; g.fillRect(0, 0, W, H);
+    const gl2 = g.createRadialGradient(10, H - 10, 8, 10, H - 10, 230);
+    gl2.addColorStop(0, 'rgba(245,196,81,0.12)'); gl2.addColorStop(1, 'rgba(245,196,81,0)');
+    g.fillStyle = gl2; g.fillRect(0, 0, W, H);
+    sjRound(g, 9, 9, W - 18, H - 18, 22); g.strokeStyle = 'rgba(245,196,81,0.42)'; g.lineWidth = 1.2; g.stroke();
+    sjRound(g, 15, 15, W - 30, H - 30, 17); g.strokeStyle = 'rgba(245,196,81,0.13)'; g.lineWidth = 0.8; g.stroke();
+
+    /* 헤더 — 브랜드 · 날짜 */
+    g.beginPath(); g.arc(PAD + 5, brandBase - 4.5, 4, 0, Math.PI * 2); g.fillStyle = '#f2c45c'; g.fill();
+    g.textAlign = 'left'; g.fillStyle = '#f2c45c'; g.font = '850 12.5px ' + FONT;
+    g.fillText(T('brand'), PAD + 14, brandBase);
+    g.fillStyle = '#b9a982'; g.font = '700 11.5px ' + FONT; g.textAlign = 'right';
+    g.fillText(dateTxt, W - PAD, brandBase);
+    const tf = sjFit(g, T('sjShareTitle'), inner - 34, 30, 900, 18);
+    const tg = g.createLinearGradient(PAD, titleBase - 26, PAD + 240, titleBase + 4);
+    tg.addColorStop(0, '#fff4d6'); tg.addColorStop(0.55, '#f5c451'); tg.addColorStop(1, '#d99a2b');
+    g.fillStyle = tg; g.font = '900 ' + tf.size + 'px ' + FONT; g.textAlign = 'left';
+    g.fillText(tf.text, PAD, titleBase);
+    g.fillStyle = 'rgba(245,196,81,0.8)'; g.font = '800 15px ' + FONT;
+    g.fillText('✦', W - PAD - 12, titleBase - 20);
+
+    /* 날짜 · 일진 필 */
+    const pillTxt = T('sjToday') + ' ' + dayTxt + ' · ' + dayElTxt;
+    let pfs = 11.5;
+    while (pfs > 8.5) { g.font = '800 ' + pfs + 'px ' + FONT; if (g.measureText(pillTxt).width + 24 <= inner) break; pfs -= 0.5; }
+    const pw = Math.min(inner, g.measureText(pillTxt).width + 24);
+    sjRound(g, PAD, pillTop, pw, 26, 13);
+    g.fillStyle = 'rgba(245,196,81,0.10)'; g.fill();
+    g.strokeStyle = 'rgba(245,196,81,0.40)'; g.lineWidth = 1; g.stroke();
+    g.fillStyle = '#ffe4a8'; g.font = '800 ' + pfs + 'px ' + FONT; g.textAlign = 'left';
+    g.fillText(pillTxt, PAD + 12, pillTop + 17.5);
+
+    /* 투자운 점수 */
+    sjRound(g, PAD, scoreTop, inner, scoreH, 16);
+    const sg = g.createLinearGradient(PAD, scoreTop, W - PAD, scoreTop + scoreH);
+    sg.addColorStop(0, 'rgba(245,196,81,0.14)'); sg.addColorStop(1, 'rgba(245,196,81,0.04)');
+    g.fillStyle = sg; g.fill();
+    g.strokeStyle = 'rgba(245,196,81,0.30)'; g.lineWidth = 1; g.stroke();
+    g.textAlign = 'left'; g.fillStyle = '#c7b384'; g.font = '800 11.5px ' + FONT;
+    g.fillText(T('sjScore'), PAD + 16, scoreTop + 25);
+    const numTxt = String(f.score);
+    g.font = '900 46px ' + FONT;
+    const nw = g.measureText(numTxt).width;
+    const ng = g.createLinearGradient(PAD + 16, scoreTop + 38, PAD + 16 + nw, scoreTop + 76);
+    ng.addColorStop(0, '#fff1c9'); ng.addColorStop(1, '#f0b93e');
+    g.fillStyle = ng; g.fillText(numTxt, PAD + 16, scoreTop + 76);
+    g.fillStyle = '#b9a982'; g.font = '800 13px ' + FONT;
+    g.fillText(T('sjScoreUnit'), PAD + 16 + nw + 6, scoreTop + 76);
+    g.textAlign = 'right'; g.fillStyle = '#f6eedc'; g.font = '800 12.5px ' + FONT;
+    gradeLines.forEach((ln, i) => g.fillText(ln, W - PAD - 16, scoreTop + 36 + i * 17));
+    g.fillStyle = '#c7b384'; g.font = '700 10.5px ' + FONT;
+    g.fillText(relTxt, W - PAD - 16, scoreTop + 70);
+    const gx = PAD + 16, gw = inner - 32, gy = scoreTop + 82, gh = 6;
+    sjRound(g, gx, gy, gw, gh, 3); g.fillStyle = 'rgba(245,196,81,0.14)'; g.fill();
+    const fw = Math.max(8, gw * Math.max(0, Math.min(100, f.score)) / 100);
+    const gg = g.createLinearGradient(gx, 0, gx + gw, 0);
+    gg.addColorStop(0, '#ffe59a'); gg.addColorStop(1, '#e0a233');
+    sjRound(g, gx, gy, fw, gh, 3); g.fillStyle = gg; g.fill();
+
+    const head = (txt, baseY) => {
+      g.textAlign = 'left'; g.fillStyle = '#f0c35a'; g.font = '850 12px ' + FONT;
+      g.fillText(txt, PAD, baseY);
+      const tw = g.measureText(txt).width;
+      g.strokeStyle = 'rgba(245,196,81,0.18)'; g.lineWidth = 1;
+      g.beginPath(); g.moveTo(PAD + tw + 10, baseY - 4); g.lineTo(W - PAD, baseY - 4); g.stroke();
+    };
+
+    /* 4주 팔자 */
+    head(T('sjPillars'), pillarsHead);
+    const pgap = 7, cw = (inner - pgap * 3) / 4;
+    const pilDefs = [[T('sjYear'), pil.year], [T('sjMonth'), pil.month], [T('sjDay'), pil.day], [T('sjHour'), pil.hour]];
+    pilDefs.forEach((d, i) => {
+      const x = PAD + i * (cw + pgap), cx = x + cw / 2, top = pillarsTop;
+      sjRound(g, x, top, cw, pillarsH, 12);
+      g.fillStyle = 'rgba(245,196,81,0.055)'; g.fill();
+      g.strokeStyle = 'rgba(245,196,81,0.24)'; g.lineWidth = 1; g.stroke();
+      g.textAlign = 'center'; g.fillStyle = '#b9a982'; g.font = '800 9.5px ' + FONT;
+      g.fillText(d[0], cx, top + 18);
+      const c = d[1];
+      if (c) {
+        const se = STEM_EL[c.s], be = BRANCH_EL[c.b];
+        const ch1 = STEMS_H[c.s], ch2 = BRANCHES_H[c.b];
+        g.font = '850 25px ' + FONT;
+        const w1 = g.measureText(ch1).width, w2 = g.measureText(ch2).width;
+        const sx = cx - (w1 + 2 + w2) / 2;
+        g.textAlign = 'left';
+        g.fillStyle = SJ_CARD_EL[se]; g.fillText(ch1, sx, top + 54);
+        g.fillStyle = SJ_CARD_EL[be]; g.fillText(ch2, sx + w1 + 2, top + 54);
+        g.font = '700 8.6px ' + FONT;
+        const e1 = elemName(se), e2 = elemName(be), dot = '·';
+        const ew1 = g.measureText(e1).width, ew2 = g.measureText(e2).width, dw = g.measureText(dot).width;
+        const ex = cx - (ew1 + dw + ew2 + 4) / 2;
+        g.fillStyle = SJ_CARD_EL[se]; g.fillText(e1, ex, top + 76);
+        g.fillStyle = '#8a7a57'; g.fillText(dot, ex + ew1 + 2, top + 76);
+        g.fillStyle = SJ_CARD_EL[be]; g.fillText(e2, ex + ew1 + 2 + dw + 2, top + 76);
+      } else {
+        g.textAlign = 'center'; g.fillStyle = '#6f5f42'; g.font = '800 25px ' + FONT;
+        g.fillText('–', cx, top + 54);
+        g.fillStyle = '#8a7a57'; g.font = '700 8.6px ' + FONT;
+        g.fillText(T('sjHourUnknown'), cx, top + 76);
+      }
+      g.textAlign = 'left';
+    });
+
+    /* 오행 막대 */
+    head(T('sjElemTitle'), elemsHead);
+    const emax = Math.max.apply(null, pil.elems.concat([1]));
+    pil.elems.forEach((n, i) => {
+      const ry = elemsTop + i * 20;
+      g.textAlign = 'left'; g.fillStyle = SJ_CARD_EL[i]; g.font = '800 11.5px ' + FONT;
+      g.fillText(ELEM_H[i] + ' ' + elemName(i), PAD, ry + 12);
+      const bx = PAD + 70, bw = inner - 70 - 26, bh = 7, by = ry + 5;
+      sjRound(g, bx, by, bw, bh, 3.5); g.fillStyle = 'rgba(245,196,81,0.10)'; g.fill();
+      const wv = Math.max(n > 0 ? 8 : 0, bw * n / emax);
+      if (wv > 0) { sjRound(g, bx, by, wv, bh, 3.5); g.fillStyle = SJ_CARD_EL[i]; g.fill(); }
+      g.textAlign = 'right'; g.fillStyle = '#f6eedc'; g.font = '800 11.5px ' + FONT;
+      g.fillText(String(n), W - PAD, ry + 12);
+      g.textAlign = 'left';
+    });
+
+    /* 잘 맞는 섹터 */
+    head(T('sjSectors'), sectorsHead);
+    chipRows.forEach((r, ri) => {
+      let cx = PAD;
+      const cy = chipsTop + ri * chipRowH;
+      r.forEach((c) => {
+        sjRound(g, cx, cy, c.w, chipH, chipH / 2);
+        g.fillStyle = 'rgba(245,196,81,0.09)'; g.fill();
+        g.strokeStyle = 'rgba(245,196,81,0.34)'; g.lineWidth = 1; g.stroke();
+        g.fillStyle = '#ffe7b0'; g.font = '800 11.5px ' + FONT; g.textAlign = 'left';
+        g.fillText(c.t, cx + 11, cy + 17.5);
+        cx += c.w + 6;
+      });
+    });
+
+    /* 조심할 습관 */
+    head(T('sjHabit'), habitHead);
+    sjRound(g, PAD, habitTop, inner, habitH, 12);
+    g.fillStyle = 'rgba(245,196,81,0.06)'; g.fill();
+    g.strokeStyle = 'rgba(245,196,81,0.26)'; g.lineWidth = 1; g.stroke();
+    sjRound(g, PAD, habitTop, 4, habitH, 2); g.fillStyle = '#f0c35a'; g.fill();
+    g.fillStyle = '#f6eedc'; g.font = '750 12.2px ' + FONT; g.textAlign = 'left';
+    habitLines.forEach((ln, i) => g.fillText(ln, PAD + 16, habitTop + 23 + i * 18));
+
+    /* 푸터 — 마켓라이브 · https://chartlive.github.io */
+    g.strokeStyle = 'rgba(245,196,81,0.18)'; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(PAD, divY); g.lineTo(W - PAD, divY); g.stroke();
+    g.textAlign = 'center';
+    const bf = sjFit(g, T('brand') + ' · https://chartlive.github.io', inner, 13, 850, 9.5);
+    g.fillStyle = '#f0c35a'; g.font = '850 ' + bf.size + 'px ' + FONT;
+    g.fillText(bf.text, W / 2, brandBase2);
+    g.fillStyle = '#8a7a57'; g.font = '600 8.8px ' + FONT;
+    noteLines.forEach((ln, i) => g.fillText(ln, W / 2, noteBase + i * 12));
+    g.textAlign = 'left';
+
+    return { cv, name: 'market-live-saju-' + td.ymd.replace(/-/g, '') + '-' + kstHM().replace(':', '') + '.png', text: sajuCardText(last) };
+  }
+  function openSajuCapModal(cv, name, text) {
+    const open = (typeof window.openCapModal === 'function' ? window.openCapModal : null)
+      || (typeof openCapModal === 'function' ? openCapModal : null);
+    const fb = () => { try { captureModal(cv); } catch (_) {} };
+    if (!open || !document.getElementById('capModal')) { fb(); return; }
+    try {
+      if (typeof cv.toBlob !== 'function') { fb(); return; }
+      cv.toBlob((blob) => {
+        if (!blob) { fb(); return; }
+        try { open(blob, name, text, cv); } catch (_) { fb(); }
+      }, 'image/png');
+    } catch (_) { fb(); }
+  }
   function mountSaju(container, ctx) {
     if (ctx) setCtx(ctx);
     syncLang();
@@ -3159,10 +3461,15 @@
         </div>
         <div class="w480-sj-block"><h4>${esc(T('sjSectors'))}</h4><div class="w480-sj-chips">${f.sectors.map((s) => `<span>${esc(s)}</span>`).join('')}</div></div>
         <div class="w480-sj-block"><h4>${esc(T('sjHabit'))}</h4><p class="w480-sj-habit">⚠️ ${esc(f.habit)}</p></div>
-        <button type="button" class="w480-btn w480-sj-copy">📋 ${esc(T('sjCopy'))}</button>`;
+        <div class="w480-sj-acts">
+          <button type="button" class="w480-btn ghost w480-sj-copy">📋 ${esc(T('sjCopy'))}</button>
+          <button type="button" class="w480-btn w480-sj-cap">🖼️ ${esc(T('sjCap'))}</button>
+        </div>`;
       outEl.hidden = false;
       const cb = outEl.querySelector('.w480-sj-copy');
       if (cb) cb.addEventListener('click', copyShare);
+      const capb = outEl.querySelector('.w480-sj-cap');
+      if (capb) capb.addEventListener('click', openCard);
     }
     async function copyShare() {
       if (!last) return;
@@ -3178,6 +3485,13 @@
       }
       toast(ok ? T('sjCopied') : T('sjCopyFail'), ok ? undefined : { ms: 4200 });
       return txt;
+    }
+    async function openCard() {
+      if (!last) return;
+      let out = null;
+      try { out = sajuCardCanvas(last); } catch (_) { out = null; }
+      if (!out || !out.cv) { toast(T('bmFail')); return; }
+      openSajuCapModal(out.cv, out.name, out.text);
     }
     function calc(showToast) {
       const dv = String(dateEl.value || '').trim();
@@ -3211,6 +3525,7 @@
   /* 🎡 개미 놀이터 묶음 — 대나무숲 + 뇌동 브레이크 + 사주 투자운 */
   function mountPlaza(container, ctx) {
     if (ctx) setCtx(ctx);
+    dropExtraCalCard();
     const root = h('div', 'w480 w480-plaza');
     const kids = [mountBamboo(root, ctx), mountBrake(root, ctx), mountSaju(root, ctx)];
     box(container).appendChild(root);
@@ -3642,8 +3957,22 @@
     return btn;
   }
 
+  /* v4.8.29 · 개미 놀이터(기타 탭)의 '주요 경제 일정 / 오늘 주요 일정' 카드 제거 — 📅 캘린더 탭과 중복 */
+  function dropExtraCalCard() {
+    const view = document.getElementById('view-extra');
+    if (!view) return;
+    Array.prototype.slice.call(view.querySelectorAll('section.card, .w480-card')).forEach((c) => {
+      if (c.closest('#v480PlazaSlot') || c.closest('.w480-plaza')) return;
+      const cal = c.querySelector('#calList, #calOpen');
+      const hd = c.querySelector('.card-h, .w480-hd-t b, h2, h3');
+      const txt = hd ? String(hd.textContent || '') : '';
+      if (cal || /주요\s*경제\s*일정|오늘\s*주요\s*일정|key\s*events|主要经济|主要経済|主な予定/i.test(txt)) c.remove();
+    });
+  }
+
   function mountIntoSlots(ctx) {
     if (ctx) setCtx(ctx);
+    dropExtraCalCard();
     const out = {};
     const top = document.getElementById('v480HomeTopSlot');
     const bottom = document.getElementById('v480HomeBottomSlot');
