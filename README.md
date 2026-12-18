@@ -20,6 +20,8 @@
 
 ## v4.8.25 🔔 알림 설정 모달 위에 토스트가 가려지던 z-index 수정 (2026-12-18)
 
+![v4.8.25 라이브 모바일 390×844 — 알림 설정 모달 위에 뜬 토스트](screenshots/v4825-live-alert-toast.png)
+
 - **원인**: 앱 공용 토스트 `.toast`(`styles.css`)의 `z-index: 80` 이 알림 설정 등 위젯 모달 `.w480-modal-wrap`(`v480_widgets.css`)의 `z-index: 120` 보다 낮아, 모달이 열린 상태에서 `알림 허용`·`테스트`·`목표가 추가/삭제` 를 눌러도 토스트가 모달 백드롭 뒤에 완전히 가려져 무반응처럼 보였다.
 - **수정**: `.toast` 의 `z-index` 를 `80` → **`220`** 으로 상향 — `.w480-modal-wrap`(120) · `.w480-toasts`(150) · `#capModal`(90) · `.w483-modal`(84) · `.modal`(70) 등 모든 모달·레이어 위 최상단에 표시된다.
 - **버전 범프**: `app.js` `v4.8.25` · `index.html` `?v=4.8.25`(15곳) · `manifest.webmanifest` `?v=4.8.25`(5곳) · `sw.js` `ml-v4.8.25` (`chartlive/chartlive.github.io` `main` 푸시).
