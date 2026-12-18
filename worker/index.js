@@ -4840,7 +4840,7 @@ async function visitSummary(env) {
      · /api/history/table   코인별 1h/6h/24h 금액
      · /api/history?bucket=5m  최근 24h 5분 버킷 (롱·숏 금액 합산)
    ─ 소스2: OKX 5분 롱숏비율(long-short-account-ratio) · Bitget 미결제약정(open-interest)
-   ─ 현재가: OKX SWAP ticker → Bitget ticker → 최근 청산 체결가 폴백
+   ─ 현재가: OKX SWAP ticker → Bitget ticker → Coinbase 현물 → 최근 청산 체결가 폴백
    ─ 가격대별 버킷: 실제 최근 강제청산을 현재가 기준 ±10% · 0.5% 구간으로 집계
    ─ 레버리지 추정: 현재가 + OKX 롱숏비율 + Bitget OI 로 10x/25x/50x/100x 롱·숏 추정
    ─ 캐시: 전부 Edge Cache + 전역 메모리 (5~10초, KV 쓰기 0) · 실패 시 직전 성공본
@@ -5004,6 +5004,15 @@ function cryptoPrice(sym) {
         const last = num(d.lastPr), open = num(d.open24h);
         return { ok: true, price: last, open24h: open, chg24h: open > 0 ? (last / open - 1) * 100 : num(d.change24h) * 100,
           high24h: num(d.high24h), low24h: num(d.low24h), ts: num(d.ts) || Date.now(), src: 'Bitget' };
+      }
+    } catch (_) {}
+    /* 3순위 Coinbase 현물 USD 통계 */
+    try {
+      const j = await liqFetch('https://api.exchange.coinbase.com/products/' + sym + '-USD/stats');
+      if (j && num(j.last) > 0) {
+        const last = num(j.last), open = num(j.open);
+        return { ok: true, price: last, open24h: open, chg24h: open > 0 ? (last / open - 1) * 100 : null,
+          high24h: num(j.high), low24h: num(j.low), ts: Date.now(), src: 'Coinbase' };
       }
     } catch (_) {}
     throw new Error('price empty');
