@@ -251,7 +251,7 @@ main{ padding-bottom:calc(var(--nav-h) + 26px + env(safe-area-inset-bottom)); }
 .tabbar{
   position:fixed; left:50%; transform:translateX(-50%); bottom:0; z-index:50;
   width:100%; max-width:560px;
-  display:grid; grid-template-columns:repeat(5,1fr);
+  display:grid; grid-template-columns:repeat(6,1fr);
   height:calc(var(--nav-h) + env(safe-area-inset-bottom));
   padding-bottom:env(safe-area-inset-bottom);
   background:color-mix(in srgb, var(--bg-elev) 92%, transparent);
@@ -260,9 +260,13 @@ main{ padding-bottom:calc(var(--nav-h) + 26px + env(safe-area-inset-bottom)); }
 }
 .tabbar button{
   display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
-  color:var(--tx-3); font-size:10px; font-weight:700; letter-spacing:-.2px;
+  min-width:0; padding:0 1px;
+  color:var(--tx-3); font-size:9.5px; font-weight:700; letter-spacing:-.3px;
   transition:color .15s;
 }
+/* v4.8.20 · 하단 6칸 탭 — 라벨이 줄바꿈·잘림 없이 한 줄에 들어오게 */
+.tabbar button span{ display:block; max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.tabbar button svg{ flex:0 0 auto; }
 .tabbar button.on{ color:var(--accent); }
 .tabbar button:active{ transform:scale(.96); }
 
@@ -324,8 +328,13 @@ main{ padding-bottom:calc(var(--nav-h) + 26px + env(safe-area-inset-bottom)); }
 .addstar.on{ color:var(--gold); }
 .row.sel{ background:var(--card); }
 
-/* ───────── 도구 ───────── */
+/* ───────── 도구 · 설정 · 기타 (v4.8.20) ───────── */
 .tools{ padding:12px 12px 8px; display:flex; flex-direction:column; gap:10px; }
+.extra-hd{ display:flex; align-items:baseline; justify-content:space-between; gap:8px; padding:2px 2px 0; }
+.extra-hd b{ font-size:14px; font-weight:800; letter-spacing:-.3px; }
+.extra-hd small{ font-size:10.5px; font-weight:700; color:var(--tx-3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.hm-sg .sg-item{ background:var(--card); border-radius:13px; }
+.hm-hint{ margin:8px 2px 0; }
 .sharecard{
   display:flex; align-items:center; gap:12px; width:100%;
   padding:14px 15px; border-radius:var(--radius);

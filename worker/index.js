@@ -1914,7 +1914,8 @@ async function aiChat(env, query, lang, contextData) {
    ══════════════════════════════════════════════════════════════════ */
 const SITE_URL = 'https://chartlive.github.io/';
 /* v4.8.14 · 기본 미리보기 이미지 = 최종 확정 4번 VIP OG 배너(1200×630 · 골드 버튼 "실시간 증시 한눈에 보기"). 기사 자체 og:image 가 있으면 그 사진이 우선한다. */
-const SHARE_FALLBACK_IMG = 'https://chartlive.github.io/og-banner.png';
+/* v4.8.20 · 카톡 공유 스크랩 캐시 무효화 — og-banner.png 에 ?v=4820 캐시 버스터 */
+const SHARE_FALLBACK_IMG = 'https://chartlive.github.io/og-banner.png?v=4820';
 const BOT_UA = /(kakaotalk[-\s_]?scrap|kakao|telegram|facebookexternalhit|facebot|twitterbot|slackbot|slack-imgproxy|discordbot|yeti|naver|daum|googlebot|bingbot|yandex|linkedinbot|pinterest|whatsapp|line-poker|embedly|quora|outbrain|vkshare|w3c_validator|bot\b|crawler|spider|preview|scrap)/i;
 const SHARE_CACHE = new Map();
 function escHtmlShare(s) {

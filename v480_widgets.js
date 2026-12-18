@@ -295,7 +295,7 @@
     gmAgain: ['다시 하기', 'Play again', '再来一次', 'もう一度'],
     gmFinal: ['최종 자산', 'Final equity', '最终资产', '最終資産'],
     gmReturn: ['수익률', 'Return', '收益率', 'リターン'],
-    toolsTitle: ['도구', 'Tools', '工具', 'ツール'],
+    toolsTitle: ['부가 도구', 'Extra tools', '附加工具', '便利ツール'],
     toolsSub: ['물타기 계산기 · 60초 단타 챌린지', 'Averaging calculator · 60 s scalp game', '补仓计算器 · 60秒短线游戏', 'ナンピン計算・60秒スキャルプ'],
     dDay: ['일', 'Sun', '日', '日'], dMon: ['월', 'Mon', '一', '月'], dTue: ['화', 'Tue', '二', '火'],
     dWed: ['수', 'Wed', '三', '水'], dThu: ['목', 'Thu', '四', '木'], dFri: ['금', 'Fri', '五', '金'], dSat: ['토', 'Sat', '六', '土'],

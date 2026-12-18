@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.8.19';
+const VERSION = 'v4.8.20';
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');
@@ -1978,11 +1978,14 @@ function paint() {
     }
     if (q && isNum(q.p)) shownP[id] = q.p;
   }
-  if (state.nav === 'tools') {
+  if (state.nav === 'extra') {
     if (Date.now() - (PF.at || 0) > 1500) renderPortfolio();
+  }
+  if (state.nav === 'home') {
+    paintHome();
+    /* v4.8.20 · 시장 심리(공포·탐욕·VIX)를 홈으로 옮기면서 VIX 시세 갱신을 여기서 다시 그린다 */
     if (Date.now() - (SENT.renderAt || 0) > 2000) { SENT.renderAt = Date.now(); renderSentiment(); }
   }
-  if (state.nav === 'home') paintHome();
   updateStatus();
   if (sheetOpen) { updateSheet(); maybeLiveTick(); }
 }
@@ -5356,6 +5359,14 @@ function bindSettings() {
     renderList(); paint();
     toast('관심종목을 기본값으로 되돌렸어요');
   };
+  /* v4.8.20 · 설정 탭 '알림 설정 열기' — v480_widgets.js 의 알림 설정 모달을 그대로 연다 */
+  const ab = $('#alertSetBtn');
+  if (ab) ab.onclick = () => {
+    try {
+      const M = window.ML_V480;
+      if (M && typeof M.openAlertSettings === 'function') M.openAlertSettings();
+    } catch (_) {}
+  };
   $('#watchCount') && ($('#watchCount').textContent = state.watch.length);
 }
 
@@ -5633,8 +5644,8 @@ async function loadInvCal(force) {
   }
   INV.busy = false;
   if (state.nav === 'calendar') renderCalView();
-  if (state.nav === 'tools') renderCalendar();
-  if (state.nav === 'home') renderHome();
+  if (state.nav === 'extra') renderCalendar();
+  if (state.nav === 'home') { renderHome(); renderCalendar(); }
 }
 
 function calInRange(ev, from, to) { return ev.ts >= from && ev.ts < to; }
@@ -6208,11 +6219,18 @@ function bindDocs() {
   if (bk) bk.onclick = closeDoc;
 }
 
+/* ⚙️ 설정 탭 (v4.8.20 · 예전 도구 탭) — 순수 앱 설정. 시장 심리는 홈, 부가 도구는 기타 탭으로 옮겼다 */
 function renderTools() {
-  renderSentiment();
+  renderCatOrder();
+  updateInstallUI();
+  const wc = $('#watchCount');
+  if (wc) wc.textContent = state.watch.length;
+}
+
+/* 🧩 기타 탭 (v4.8.20) — 계산기·단타 챌린지(위젯 슬롯) · 경제 일정 · 포트폴리오 · 공유 */
+function renderExtra() {
   renderCalendar();
   renderPortfolio();
-  renderCatOrder();
   updateInstallUI();
 }
 
@@ -8543,6 +8561,7 @@ function setNav(nav) {
   $('#view-search').hidden = nav !== 'search';
   $('#view-calendar').hidden = nav !== 'calendar';
   $('#view-news').hidden = nav !== 'news';
+  $('#view-extra').hidden = nav !== 'extra';
   $('#view-tools').hidden = nav !== 'tools';
   const hdr = $('#hdr');
   if (hdr) hdr.classList.toggle('no-tabs', !isMarket);
@@ -8552,6 +8571,7 @@ function setNav(nav) {
     /* v4.8.0 · 첫 화면(전광판·지수 카드)을 먼저 그리고, 무거운 후속 데이터(매동·캘린더·뉴스)는
        두 번의 rAF 뒤(첫 페인트 뒤)에 병렬로 채운다 — 진입 체감 대기를 줄인다. */
     afterPaint(() => {
+      loadFng();         /* v4.8.20 · 시장 심리(공포·탐욕) — 홈으로 이동 */
       loadCalendar();
       loadInvCal();
       loadMktTrend();               // v4.7.1 · 매매동향은 홈에서 25초마다 갱신
@@ -8574,8 +8594,9 @@ function setNav(nav) {
     loadNews();
   } else if (nav === 'tools') {
     $('#watchCount') && ($('#watchCount').textContent = state.watch.length);
-    loadFng();
     renderTools();
+  } else if (nav === 'extra') {
+    renderExtra();
   }
   mountV480();       /* v4.8.0 · 슬롯에 위젯을 붙이고(첫 1회) 시세·뉴스 ctx 를 새로 넘긴다 */
   headerHeight();
@@ -12575,7 +12596,7 @@ function init() {
   const sv = savedView() || {};
   const pnav = p.get('nav') || sv.nav || '';
   const pcat = p.get('cat') || sv.cat || '';
-  if (pnav === 'search' || pnav === 'calendar' || pnav === 'news' || pnav === 'tools' || pnav === 'home') setNav(pnav);
+  if (pnav === 'search' || pnav === 'calendar' || pnav === 'news' || pnav === 'tools' || pnav === 'extra' || pnav === 'home') setNav(pnav);
   else if (pnav === 'watch' || pcat === 'watch') { state.tab = 'watch'; buildTabs(); setNav('watch'); }
   else if (pnav === 'market') {
     if (pcat && catOf(pcat)) state.tab = pcat;
