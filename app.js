@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.9.5';   /* v4.9.5 · 🌙 주말·야간 해외 추정가격(추정) 카드 + 📷 캡처 · 🏢 4대 성지 메타버스 · 리얼 아멘 */
+const VERSION = 'v4.9.5';   /* v4.9.5 · 🌙 주말·야간 해외 추정가(추정) 카드 + 📷 캡처 · 🏢 4대 성지 메타버스 · 리얼 아멘 */
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');
@@ -1949,7 +1949,7 @@ function renderStkList(host) {
       <div class="listfoot">국내 주식은 네이버 금융, 미국 주식은 CNBC 기준이에요.<br>시세는 참고용이며 투자 판단의 책임은 본인에게 있습니다.</div>
     </div>`;
   bindStkView(host);
-  /* v4.9.5 · 🌙 국장 상단에도 주말·야간 해외 추정가격 — 정규장에는 접힌 보조 카드 */
+  /* v4.9.5 · 🌙 국장 상단에도 주말·야간 해외 추정가 — 정규장에는 접힌 보조 카드 */
   const ovh = host.querySelector('#stkOvWrap');
   if (ovh) {
     ovh.innerHTML = ovCardHtml();
@@ -1978,7 +1978,7 @@ function stkPaintQuotes() {
 }
 
 /* ══════════════════════════════════════════════════════════════
-   v4.9.5 · 🌙 주말·야간 해외 추정가격 (추정)
+   v4.9.5 · 🌙 주말·야간 해외 추정가 (추정)
    ─ 요청: "코스피랩처럼 주말에도 주요 주식 시세 나오게 하되, 잘 구분해서
      주말·야간 참고가라고 알 수 있게"
    ─ 데이터: 워커 GET /kr/overseas-ref — Gate·OKX·KuCoin 24시간 무기한 선물가 × 원/달러.
@@ -2001,22 +2001,22 @@ const OV_META = [
 ];
 const OV_SAY = {
   ko: {
-    title: '주말·야간 해외 추정가격', badge: '추정치 · KRX 공식 시세 아님',
-    note: '해외 거래소 24시간 무기한 선물(OKX·KuCoin·Gate) 가격 × 원/달러 환율로 계산한 추정가격입니다. 정규장 공식 시세가 아닙니다.',
+    title: '주말·야간 해외 추정가', badge: '추정치 · KRX 공식 시세 아님',
+    note: '해외 거래소 24시간 무기한 선물(OKX·KuCoin·Gate) 가격 × 원/달러 환율로 계산한 추정가입니다. 정규장 공식 시세가 아닙니다.',
     basisWeekend: '금요일 종가 대비', basisPrev: '전일 종가 대비',
     asof: '{t} 기준', fx: 'USD/KRW {v}', cnt: '{n}종',
     weekend: '주말', night: '야간', open: '정규장', after: '시간외',
     cap: '캡처', expand: '펼치기', collapse: '접기',
-    emptyT: '해외 추정가격을 불러오지 못했어요',
+    emptyT: '해외 추정가를 불러오지 못했어요',
     emptyB: '24시간 해외 선물 시세와 환율이 연결되면 주말·야간에도 여기에 표시돼요.',
     retry: '다시 시도',
-    capNone: '추정가격을 아직 불러오지 못했어요 · 잠시 뒤 다시 눌러주세요',
+    capNone: '추정가를 아직 불러오지 못했어요 · 잠시 뒤 다시 눌러주세요',
     capFail: '이미지를 만들지 못했어요 · 다시 시도해 주세요',
     cardHeadL: '종목 · 거래소', cardHeadR: '원화 추정가 · USD · {b}',
     cardNote1: '해외 거래소 24시간 무기한 선물(OKX·KuCoin·Gate) 가격 ×',
-    cardNote2: '원/달러 환율로 계산한 추정가격입니다. 정규장 공식 시세가 아닙니다.',
-    cardFoot: '{t} KST · 추정가격',
-    shareTitle: '🌙 주말·야간 해외 추정가격 (추정치 · KRX 공식 시세 아님)',
+    cardNote2: '원/달러 환율로 계산한 추정가입니다. 정규장 공식 시세가 아닙니다.',
+    cardFoot: '{t} KST · 추정가',
+    shareTitle: '🌙 주말·야간 해외 추정가 (KRX 공식 시세 아님)',
     shareBasis: '기준 {b} · 해외 선물 × 원/달러 환율',
   },
   en: {
@@ -2703,7 +2703,7 @@ const SRC = {
   nstk:    { last:0, min:10000, lock:false, fails:0, next:0 },
   nidx:    { last:0, min:20000, lock:false, fails:0, next:0 },
   spark:   { last:0, min:120000,lock:false, fails:0, next:0 },
-  ov:      { last:0, min:30000, lock:false, fails:0, next:0 },   // v4.9.5 · 주말·야간 해외 추정가격(워커 캐시 10초)
+  ov:      { last:0, min:30000, lock:false, fails:0, next:0 },   // v4.9.5 · 주말·야간 해외 추정가(워커 캐시 10초)
 };
 let tickCount = 0;
 
@@ -2753,7 +2753,7 @@ async function tick(force) {
   run('metals', () => loadMetals(), force);
   /* v4.8.27 · 국내 ETF 목록 — ETF 탭·⭐담은 ETF·ETF 상세 시트를 보고 있을 때만 */
   if (state.tab === 'etf' || (sheetOpen && CH.item && CH.item.cat === 'etf') || state.watch.some((id) => id.indexOf('etf_') === 0)) run('etf', () => loadEtfKr(), force);
-  /* v4.9.5 · 🌙 주말·야간 해외 추정가격 — 홈·국장을 보는 동안 30초마다 */
+  /* v4.9.5 · 🌙 주말·야간 해외 추정가 — 홈·국장을 보는 동안 30초마다 */
   if (state.nav === 'home' || (state.tab === 'stk' && stkView.market === 'KR' && state.nav === 'market')) run('ov', () => loadOvRef(), force);
   /* v4.8.29 · 국내 주식 목록 — 🏢 주식(국장) 탭·⭐담은 국내주식·국내주식 상세 시트를 보고 있을 때만 */
   if ((state.tab === 'stk' && stkView.market === 'KR') || (sheetOpen && CH.item && CH.item.id && CH.item.id.indexOf('kr_') === 0) || state.watch.some((id) => id.indexOf('kr_') === 0)) run('kr', () => loadStocksKr(), force);
@@ -8409,7 +8409,7 @@ function renderHome() {
   const tk = $('#hTkTrack');
   if (!tk) return;
   tk.innerHTML = `<div class="tk-g">${homeTickerGroup(false)}</div><div class="tk-g">${homeTickerGroup(true)}</div>`;
-  /* v4.9.5 · 🌙 주말·야간 해외 추정가격 — 글로벌 마켓 위. 첫 진입이면 데이터도 여기서 당긴다 */
+  /* v4.9.5 · 🌙 주말·야간 해외 추정가 — 글로벌 마켓 위. 첫 진입이면 데이터도 여기서 당긴다 */
   const ovh = $('#hOvWrap');
   if (ovh) {
     ovh.innerHTML = ovCardHtml();
@@ -15327,7 +15327,7 @@ function init() {
   krRestoreWatch();    /* v4.8.29 · ⭐ 담은 국내 주식 정의 복원 */
   bindMarketSwipe();
   bindOrderUI();
-  bindOv();          /* v4.9.5 · 🌙 주말·야간 해외 추정가격 — 캡처·접기·다시 시도·종목 열기 */
+  bindOv();          /* v4.9.5 · 🌙 주말·야간 해외 추정가 — 캡처·접기·다시 시도·종목 열기 */
   ovLoadCache();     /* v4.9.5 · 지난 성공본이 있으면 먼저 그리고 새로 받는다 */
   loadCache();
   newsLoadCache();

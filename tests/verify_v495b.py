@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""v4.9.5b 검수 — 🌙 주말·야간 해외 추정가격(추정) 카드
+"""v4.9.5b 검수 — 🌙 주말·야간 해외 추정가(추정) 카드
   · 홈(글로벌 마켓 위) + 🏢 주식 > 🇰🇷 국장 상단
-  · 제목 '🌙 주말·야간 해외 추정가격' + 배지 '추정치 · KRX 공식 시세 아님' + 안내문
+  · 제목 '🌙 주말·야간 해외 추정가' + 배지 '추정치 · KRX 공식 시세 아님' + 안내문
   · 8종(삼성전자·SK하이닉스·현대차·삼성전기·NAVER·LG전자·코스피200·EWY) 원화/달러/등락/거래소
   · 주말·야간 = 펼침 강조 / 정규장 = 접힘 보조
   · 📷 캡처 → 1080px 다크&골드 카드 + openCapModal
@@ -156,7 +156,7 @@ async def run(browser, base, tag, mock=True, shots=True):
     ok = await wait_until(pg, "() => { const c = document.querySelector('#hOvWrap .ovcard'); return !!c && c.querySelectorAll('.ov-t').length === 8; }", 15000)
     st = await card_state(pg, "#hOvWrap")
     check(f"[{tag}] 홈 — 🌙 카드 8종 렌더", ok and st.get("n") == 8, st.get("n"))
-    check(f"[{tag}] 홈 — 제목 '🌙 주말·야간 해외 추정가격'", "주말·야간 해외 추정가격" in (st.get("title") or ""), st.get("title"))
+    check(f"[{tag}] 홈 — 제목 '🌙 주말·야간 해외 추정가'", "주말·야간 해외 추정가" in (st.get("title") or ""), st.get("title"))
     check(f"[{tag}] 홈 — 배지 '추정치 · KRX 공식 시세 아님'", "추정치" in (st.get("badge") or "") and "KRX 공식 시세 아님" in (st.get("badge") or ""), st.get("badge"))
     note = st.get("note") or ""
     check(f"[{tag}] 홈 — 안내문(OKX·KuCoin·Gate × 원/달러 · 공식 시세 아님)",
@@ -213,7 +213,7 @@ async def run(browser, base, tag, mock=True, shots=True):
                name: (typeof CAP !== 'undefined' && CAP && CAP.name) || '' };
     }""")
     check(f"[{tag}] 📷 캡처 — 공유 모달 오픈 · 1080px PNG", okc and meta["w"] == 1080, {"w": meta["w"], "h": meta["h"], "meta": meta["meta"]})
-    check(f"[{tag}] 캡처 카드 문구 — KRX 공식 시세 아님 포함", "KRX 공식 시세 아님" in (meta["text"] or "") and "주말·야간 해외 추정가격" in (meta["text"] or ""), (meta["text"] or "")[:160])
+    check(f"[{tag}] 캡처 카드 문구 — KRX 공식 시세 아님 포함", "KRX 공식 시세 아님" in (meta["text"] or "") and "주말·야간 해외 추정가" in (meta["text"] or ""), (meta["text"] or "")[:160])
     if shots and tag == "local":
         await pg.screenshot(path=os.path.join(OUT, "v495b-local-m-cap.png"))
         data = await pg.evaluate("() => (document.querySelector('#capImg') || {}).src || ''")
@@ -335,7 +335,7 @@ async def run_phase_and_fallback(browser, base, shots=False):
                title: w && w.querySelector('.ov-ti') ? w.querySelector('.ov-ti').textContent : '' };
     }""")
     check("[phase] API 실패 — 카드 유지 + 폴백 안내 + 다시 시도 버튼 (콘솔 예외 0)",
-          fb["has"] and fb["retry"] and "KRX 공식 시세 아님" in (fb["badge"] or "") and "주말·야간 해외 추정가격" in (fb["title"] or "") and not perr,
+          fb["has"] and fb["retry"] and "KRX 공식 시세 아님" in (fb["badge"] or "") and "주말·야간 해외 추정가" in (fb["title"] or "") and not perr,
           {**fb, "perr": perr[:2]})
     if shots:
         await pg.evaluate("() => { const c = document.querySelector('#hOvWrap .ovcard'); if (c) c.scrollIntoView({block:'center'}); }")
@@ -404,7 +404,7 @@ async def run_live_real(browser, base):
     check("[live-real] 부제에 USD/KRW 실환율·8종·기준시각", "USD/KRW" in sub and "8종" in sub and "기준" in sub and
           (not isinstance(fxv, (int, float)) or format(float(fxv), ",.1f") in sub), sub)
     check("[live-real] 배지·제목·안내문 유지", "추정치" in (st.get("badge") or "") and "KRX 공식 시세 아님" in (st.get("badge") or "") and
-          "주말·야간 해외 추정가격" in (st.get("title") or "") and "정규장 공식 시세가 아닙니다" in (st.get("note") or ""), st.get("badge"))
+          "주말·야간 해외 추정가" in (st.get("title") or "") and "정규장 공식 시세가 아닙니다" in (st.get("note") or ""), st.get("badge"))
     ph = (st.get("phase") or "")
     check("[live-real] 지금 시각 위상 표시(주말/야간/정규장 중 하나)", any(k in ph for k in ("주말", "야간", "정규장", "시간외")), ph)
     # 스크린샷 — 홈 최상단(카드 위치) + 카드 단독
