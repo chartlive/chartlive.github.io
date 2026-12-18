@@ -194,9 +194,9 @@ async def main():
     v480_js = fetch_text("v480_widgets.js")
     v483_js = fetch_text("v483_report.js")
 
-    check("index.html ?v=4.8.8 버전 범프 · 옛 ?v=4.8.7 없음",
-          "app.js?v=4.8.8" in index_html and "?v=4.8.7" not in index_html)
-    check("sw.js VERSION = ml-v4.8.8", "const VERSION = 'ml-v4.8.8'" in sw_js)
+    check("index.html ?v=4.8.8~4.8.9 버전 범프 · 옛 ?v=4.8.7 없음",
+          any(f"app.js?v={x}" in index_html for x in ("4.8.8", "4.8.9")) and "?v=4.8.7" not in index_html)
+    check("sw.js VERSION = ml-v4.8.8~4.8.9", any(f"const VERSION = 'ml-v{x}'" in sw_js for x in ("4.8.8", "4.8.9")))
     check("sw.js skipWaiting · clients.claim 즉시 활성화", "self.skipWaiting()" in sw_js and "self.clients.claim()" in sw_js)
     check("sw.js 앱 핵심 파일 Network-First — no-cache 재검증 · 캐시 폴백",
           "fetch(req, { cache: 'no-cache' })" in sw_js and "caches.match(req)" in sw_js and "cache: 'reload'" in sw_js)
@@ -224,7 +224,7 @@ async def main():
             fn: { pick: typeof capNewsPick, tr: typeof capNewsTranslate, news: typeof capNewsImage },
         })""")
         REPORT["ver"] = v
-        check("앱 버전 v4.8.8", v["app"] == "v4.8.8", v["app"])
+        check("앱 버전 v4.8.8~v4.8.9", v["app"] in ("v4.8.8", "v4.8.9"), v["app"])
         check("CAP 규격 W=420 · S=2.5 · pad=20 · dataUrl 필드", v["cap"] == {"W": 420, "S": 2.5, "pad": 20, "dataUrl": True}, v["cap"])
 
         # 데이터 준비 + 뉴스 탭
@@ -251,7 +251,7 @@ async def main():
         check("뉴스 캡처 모달 열림", inf.get("open"), inf.get("meta"))
         if inf.get("open"):
             w, h = inf["w"], inf["h"]
-            check("뉴스 캡처 1050px 폭 · 1650~1900px 내외 세로", w == 1050 and 1600 <= h <= 1950, f"{w}×{h}")
+            check("뉴스 캡처 1050px 폭 · 1850~2100px 세로(v4.8.9 TOP 카드)", w == 1050 and 1850 <= h <= 2100, f"{w}×{h}")
             check("뉴스 캡처 메타 표기", f"{w}×{h}px" in inf["meta"], inf["meta"])
             check("뉴스 파일명 market-live-news", "market-live-news" in inf["name"], inf["name"])
             check("CAP.dataUrl 유효(data:image/png;base64) · PNG 시그니처",
@@ -290,7 +290,7 @@ async def main():
         check("영문 제목 → 한글 번역(_capKo) 채워짐",
               any((re.search(r"[가-힣]", x["ko"] or "") is not None) for x in ko) and len(ko) > 0, ko[:3])
         if inf2.get("open"):
-            check("해외 뉴스 캡처 1050px · 세로", inf2["w"] == 1050 and 1600 <= inf2["h"] <= 1950, f"{inf2['w']}×{inf2['h']}")
+            check("해외 뉴스 캡처 1050px · 1850~2100px 세로", inf2["w"] == 1050 and 1850 <= inf2["h"] <= 2100, f"{inf2['w']}×{inf2['h']}")
         await tap(pg, "#capClose")
         await wait_until(pg, "() => document.querySelector('#capModal').hidden", 6000)
 

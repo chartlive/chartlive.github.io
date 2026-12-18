@@ -214,7 +214,7 @@ async def main():
             sw: (navigator.serviceWorker && navigator.serviceWorker.controller) ? 'on' : 'off',
         })""")
         REPORT["ver"] = v
-        check("앱 버전 v4.8.7~v4.8.8", v["app"] in ("v4.8.7", "v4.8.8"), v["app"])
+        check("앱 버전 v4.8.7~v4.8.9", v["app"] in ("v4.8.7", "v4.8.8", "v4.8.9"), v["app"])
         check("CAP 규격 W=420 · S=2.5(1050px) · pad=20", v["cap"] == {"W": 420, "S": 2.5, "pad": 20}, v["cap"])
         check("최소 세로 높이 CAP_MIN_H = 525 (W×1.25)", v["minH"] == 525, v["minH"])
 

@@ -12,8 +12,10 @@
  * v4.8.8: 📰 실시간 뉴스 브리핑 카드형 개편 + 영문 제목 한글 번역 + 비금융 기사 필터 ·
  *         앱 핵심 파일 Network-First(HTTP 캐시도 no-cache 재검증) · skipWaiting/clients.claim 즉시 반영 ·
  *         캡처 저장(dataURL·꾹 눌러 저장·인앱 공유 시트) 보강.
+ * v4.8.9: 🔥 뉴스 캡처 TOP 랭킹 카드 — 필터별 제목(증시 핫뉴스 TOP 7 등)·선별 기준 부제·요약 칩 바,
+ *         1~3위 위계 뱃지(1위 핫 오렌지·2·3위 시안블루)·🔥 N건 보도/⚡ 속보 이슈 배지, 번역 표기 정리.
  */
-const VERSION = 'ml-v4.8.8';
+const VERSION = 'ml-v4.8.9';
 const SHELL = [
   './',
   './index.html',

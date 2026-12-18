@@ -1,0 +1,486 @@
+{
+ "checks": [
+  {
+   "name": "index.html ?v=4.8.9 버전 범프 · 옛 ?v=4.8.8 없음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "sw.js VERSION = ml-v4.8.9 · v4.8.9 변경 주석",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "sw.js 즉시 반영(Network-First·skipWaiting·clients.claim) 유지",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "app.js VERSION = v4.8.9",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "CAP_NEWS_TOPIC — 필터별 TOP 제목 5종(핫뉴스·국내·해외·코인·속보)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "선별 기준 부제 — '핵심도·다중 보도 엄선' + KST + N건 중 (기준 문구 강조)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "요약 칩 바 — 시장핵심 위주 · 해외기사 한글번역 · 국내/해외/코인 · 다중 보도",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "1~3위 위계 팔레트 — 1위 핫 오렌지 · 2·3위 시안블루 · 4위↓ 슬레이트",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "이슈 배지 — ⚡ 속보 / 🔥 N건 보도",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "번역 표기 보정 capNewsKoFix(CAP_NEWS_KO_FIX)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "여백·비율 — 7건 1850~2090px 목표(minH 740 · listTop = 칩 바 아래)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "앱 버전 v4.8.9",
+   "ok": true,
+   "detail": "v4.8.9"
+  },
+  {
+   "name": "CAP 규격 W=420 · S=2.5 · pad=20",
+   "ok": true,
+   "detail": "{'W': 420, 'S': 2.5, 'pad': 20}"
+  },
+  {
+   "name": "CAP_NEWS_TOPIC 5개 필터 모두 정의",
+   "ok": true,
+   "detail": "{'all': {'icon': '🔥', 'label': '증시 핫뉴스'}, 'kr': {'icon': '🇰🇷', 'label': '국내 증시 핫뉴스'}, 'global': {'icon': '🌍', 'label': '해외 증시 핫뉴스'}, 'coin': {'icon': '🪙', 'label': '코인 핫뉴스'}, 'brk': {'icon': '⚡', 'label': '실시간 속보'}}"
+  },
+  {
+   "name": "순위 팔레트 — 1위 오렌지 · 2·3위 블루 · 4위 슬레이트로 서로 다름",
+   "ok": true,
+   "detail": "[['#ff9a2e', '#ff3d3d', '#ff7a2f', 30], ['#38bdf8', '#2563eb', '#38bdf8', 25], ['#22d3ee', '#1d4ed8', '#22d3ee', 25], ['#3c485c', '#566379', '#1f2937', 25]]"
+  },
+  {
+   "name": "캡처 함수/번역 보정 함수 로드",
+   "ok": true,
+   "detail": "{'pick': 'function', 'tr': 'function', 'news': 'function', 'fix': 'function'}"
+  },
+  {
+   "name": "뉴스 목록 로드",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "name": "뉴스 브리핑 선별 7건(TOP 7)",
+   "ok": true,
+   "detail": "7건"
+  },
+  {
+   "name": "선별 항목에 cnt(다중 보도 수)·brk(속보) 메타 존재",
+   "ok": true,
+   "detail": "[(1, False), (1, False), (1, False), (3, False), (1, False), (3, True), (1, True)]"
+  },
+  {
+   "name": "비금융 잡기사(농축산물·녹조·마라탕·비료 등) 0건",
+   "ok": true,
+   "detail": "['러트닉 \"엔비디아 특혜 없었다\"…안도한 월가, 주가 1', '코인베이스·바이낸스, ‘AI 금융 기업’으로 진화…거래', '마이크론, AI 특수에 분기 매출 4배 넘어…호실적에도', 'Micron beats on earnings as re', 'Japan raises rates to fresh 31', '[속보] 엔씨, 김택진 단독대표제로 전환', '[속보] 정부, 대미투자 1호 프로젝트에 76억弗 추가']"
+  },
+  {
+   "name": "증시·거시·기업·코인 핵심 뉴스 우선(금융 키워드 5건 이상)",
+   "ok": true,
+   "detail": "7"
+  },
+  {
+   "name": "뉴스 캡처 모달 열림",
+   "ok": true,
+   "detail": "1050×1955px · 784KB"
+  },
+  {
+   "name": "뉴스 캡처 1050px 폭 · 1850~2100px 세로",
+   "ok": true,
+   "detail": "1050×1955"
+  },
+  {
+   "name": "뉴스 캡처 메타 표기",
+   "ok": true,
+   "detail": "1050×1955px · 784KB"
+  },
+  {
+   "name": "뉴스 파일명 market-live-news",
+   "ok": true,
+   "detail": "market-live-news-all-20261218-1250.png"
+  },
+  {
+   "name": "공유 문구에 제목 '🔥 증시 핫뉴스 TOP 7' 포함",
+   "ok": true,
+   "detail": "마켓라이브 · 🔥 증시 핫뉴스 TOP 7\nhttps://chartlive.github.io/"
+  },
+  {
+   "name": "CAP.dataUrl 유효(data:image/png;base64) · PNG 시그니처",
+   "ok": true,
+   "detail": "data:image/png;base64,iVBORw0KGgoAAAANSU / 1070414자 / sig=True"
+  },
+  {
+   "name": "#capImg src = dataURL",
+   "ok": true,
+   "detail": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABBoAAAejCAYAAADh8U"
+  },
+  {
+   "name": "1위 핫 오렌지 뱃지 1개 · 카드 맨 위",
+   "ok": true,
+   "detail": "{'w': 1050, 'h': 1955, 'orange': [421], 'blue': [574, 804], 'slate': [1034, 1264, 1494, 1678]}"
+  },
+  {
+   "name": "2·3위 시안블루 뱃지 2개(오렌지 아래)",
+   "ok": true,
+   "detail": "{'w': 1050, 'h': 1955, 'orange': [421], 'blue': [574, 804], 'slate': [1034, 1264, 1494, 1678]}"
+  },
+  {
+   "name": "4위↓ 슬레이트 뱃지 4개(블루 아래)",
+   "ok": true,
+   "detail": "{'w': 1050, 'h': 1955, 'orange': [421], 'blue': [574, 804], 'slate': [1034, 1264, 1494, 1678]}"
+  },
+  {
+   "name": "해외 필터에 영문 제목 포함(번역 대상)",
+   "ok": true,
+   "detail": "['Japan raises rates to fresh 31-year high as core inflation surges again', 'Micron beats on earnings as revenue more than quadruples. Stock still drops']"
+  },
+  {
+   "name": "해외 뉴스 캡처 모달 열림",
+   "ok": true,
+   "detail": "1050×2000px · 822KB"
+  },
+  {
+   "name": "영문 제목 → 한글 번역(_capKo) 채워짐",
+   "ok": true,
+   "detail": "[{'orig': 'Japan raises rates to fresh 31-year high as ', 'ko': '일본, 핵심 인플레이션이 다시 급등함에 따라 금리를 31년 만에 최고치로 인상'}, {'orig': 'Micron beats on earnings as revenue more tha', 'ko': '마이크론은 매출이 4배 이상 늘면서 예상치를 웃돌았습니다. 주가는 여전히 하락'}, {'orig': \"Chip stocks rally ahead of Lutnick's Nvidia \", 'ko': '러트닉의 엔비디아 굽기를"
+  },
+  {
+   "name": "공유 문구에 해외 제목 '🌍 해외 증시 핫뉴스 TOP N' 포함",
+   "ok": true,
+   "detail": "마켓라이브 · 🌍 해외 증시 핫뉴스 TOP 7\nhttps://chartlive.github.io/"
+  },
+  {
+   "name": "해외 뉴스 캡처 1050px · 1850~2100px 세로",
+   "ok": true,
+   "detail": "1050×2000"
+  },
+  {
+   "name": "라이트 테마 뉴스 캡처 모달 열림",
+   "ok": true,
+   "detail": "1050×1955px · 733KB"
+  },
+  {
+   "name": "라이트 테마 뉴스 캡처 1050px · 1850~2100px 세로",
+   "ok": true,
+   "detail": "1050×1955"
+  },
+  {
+   "name": "라이트 테마 제목 '🔥 증시 핫뉴스 TOP 7'",
+   "ok": true,
+   "detail": "마켓라이브 · 🔥 증시 핫뉴스 TOP 7\nhttps://chartlive.github.io/"
+  },
+  {
+   "name": "라이트 테마 배경 밝음(밝기 200 이상)",
+   "ok": true,
+   "detail": "{'r': 254, 'g': 254, 'b': 255}"
+  },
+  {
+   "name": "필터별 제목 — 국내 '🇰🇷 국내 증시 핫뉴스 TOP N'",
+   "ok": true,
+   "detail": "마켓라이브 · 🇰🇷 국내 증시 핫뉴스 TOP 7"
+  },
+  {
+   "name": "필터별 제목 — 코인 '🪙 코인 핫뉴스 TOP N'",
+   "ok": true,
+   "detail": "마켓라이브 · 🪙 코인 핫뉴스 TOP 7"
+  },
+  {
+   "name": "필터별 제목 — 속보 '⚡ 실시간 속보 TOP N'",
+   "ok": true,
+   "detail": "마켓라이브 · ⚡ 실시간 속보 TOP 7"
+  },
+  {
+   "name": "필터별 제목 — 전체 '🔥 증시 핫뉴스 TOP 7'",
+   "ok": true,
+   "detail": "마켓라이브 · 🔥 증시 핫뉴스 TOP 7"
+  },
+  {
+   "name": "번역 실패 시에도 2~3초 내 캡처 완료(원문 폴백)",
+   "ok": true,
+   "detail": "1.5s · 1050×2048px · 836KB"
+  },
+  {
+   "name": "폴백 페이지 JS/콘솔 에러 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "JS pageerror 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "콘솔 error 0 (외부 업비트 429 제외)",
+   "ok": true,
+   "detail": "[]"
+  }
+ ],
+ "captures": {
+  "news": {
+   "w": 1050,
+   "h": 1955,
+   "meta": "1050×1955px · 784KB",
+   "name": "market-live-news-all-20261218-1250.png",
+   "text": "마켓라이브 · 🔥 증시 핫뉴스 TOP 7\nhttps://chartlive.github.io/",
+   "file": "/workspace/projects/chartlive-site/screenshots/v489-news.png",
+   "imgSrc": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABBoAAAejCAYAAADh8U",
+   "dataUrlLen": 1070414,
+   "pngSig": true
+  },
+  "news-global": {
+   "w": 1050,
+   "h": 2000,
+   "meta": "1050×2000px · 822KB",
+   "name": "market-live-news-global-20261218-1250.png",
+   "text": "마켓라이브 · 🌍 해외 증시 핫뉴스 TOP 7\nhttps://chartlive.github.io/",
+   "file": "/workspace/projects/chartlive-site/screenshots/v489-news-global.png",
+   "imgSrc": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABBoAAAfQCAYAAABsRz",
+   "dataUrlLen": 1121950,
+   "pngSig": true
+  },
+  "news-light": {
+   "w": 1050,
+   "h": 1955,
+   "meta": "1050×1955px · 733KB",
+   "name": "market-live-news-all-20261218-1250.png",
+   "text": "마켓라이브 · 🔥 증시 핫뉴스 TOP 7\nhttps://chartlive.github.io/",
+   "file": "/workspace/projects/chartlive-site/screenshots/v489-news-light.png",
+   "imgSrc": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABBoAAAejCAYAAADh8U",
+   "dataUrlLen": 1000638,
+   "pngSig": true
+  },
+  "news-fallback": {
+   "w": 1050,
+   "h": 2048,
+   "meta": "1050×2048px · 836KB",
+   "name": "market-live-news-global-20261218-1250.png",
+   "text": "마켓라이브 · 🌍 해외 증시 핫뉴스 TOP 7\nhttps://chartlive.github.io/",
+   "file": null,
+   "imgSrc": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABBoAAAgACAYAAACIMV",
+   "dataUrlLen": 1141022,
+   "pngSig": true
+  }
+ },
+ "base": "http://127.0.0.1:8962/",
+ "ver": {
+  "app": "v4.8.9",
+  "cap": {
+   "W": 420,
+   "S": 2.5,
+   "pad": 20
+  },
+  "topic": {
+   "all": {
+    "icon": "🔥",
+    "label": "증시 핫뉴스"
+   },
+   "kr": {
+    "icon": "🇰🇷",
+    "label": "국내 증시 핫뉴스"
+   },
+   "global": {
+    "icon": "🌍",
+    "label": "해외 증시 핫뉴스"
+   },
+   "coin": {
+    "icon": "🪙",
+    "label": "코인 핫뉴스"
+   },
+   "brk": {
+    "icon": "⚡",
+    "label": "실시간 속보"
+   }
+  },
+  "look": [
+   [
+    "#ff9a2e",
+    "#ff3d3d",
+    "#ff7a2f",
+    30
+   ],
+   [
+    "#38bdf8",
+    "#2563eb",
+    "#38bdf8",
+    25
+   ],
+   [
+    "#22d3ee",
+    "#1d4ed8",
+    "#22d3ee",
+    25
+   ],
+   [
+    "#3c485c",
+    "#566379",
+    "#1f2937",
+    25
+   ]
+  ],
+  "fn": {
+   "pick": "function",
+   "tr": "function",
+   "news": "function",
+   "fix": "function"
+  }
+ },
+ "picks": [
+  {
+   "t": "러트닉 \"엔비디아 특혜 없었다\"…안도한 월가, 주가 12% 급등",
+   "fin": 4,
+   "junk": false,
+   "cat": "kr",
+   "src": "뉴시스",
+   "cnt": 1,
+   "brk": false,
+   "hotRank": 11
+  },
+  {
+   "t": "코인베이스·바이낸스, ‘AI 금융 기업’으로 진화…거래소 넘어 금융 인프라 경쟁",
+   "fin": 4,
+   "junk": false,
+   "cat": "coin",
+   "src": "블록미디어",
+   "cnt": 1,
+   "brk": false,
+   "hotRank": 16
+  },
+  {
+   "t": "마이크론, AI 특수에 분기 매출 4배 넘어…호실적에도 시간외 7%↓",
+   "fin": 4,
+   "junk": false,
+   "cat": "kr",
+   "src": "뉴시스",
+   "cnt": 1,
+   "brk": false,
+   "hotRank": 49
+  },
+  {
+   "t": "Micron beats on earnings as revenue more than quadruples. Stock still drops",
+   "fin": 2,
+   "junk": false,
+   "cat": "global",
+   "src": "CNBC",
+   "cnt": 3,
+   "brk": false,
+   "hotRank": 2
+  },
+  {
+   "t": "Japan raises rates to fresh 31-year high as core inflation surges to highest in a year",
+   "fin": 2,
+   "junk": false,
+   "cat": "global",
+   "src": "CNBC",
+   "cnt": 1,
+   "brk": false,
+   "hotRank": 9
+  },
+  {
+   "t": "[속보] 엔씨, 김택진 단독대표제로 전환",
+   "fin": 1,
+   "junk": false,
+   "cat": "kr",
+   "src": "뉴시스",
+   "cnt": 3,
+   "brk": true,
+   "hotRank": 1
+  },
+  {
+   "t": "[속보] 정부, 대미투자 1호 프로젝트에 76억弗 추가송금 의결",
+   "fin": 1,
+   "junk": false,
+   "cat": "kr",
+   "src": "뉴시스",
+   "cnt": 1,
+   "brk": true,
+   "hotRank": 3
+  }
+ ],
+ "hierarchy": {
+  "w": 1050,
+  "h": 1955,
+  "orange": [
+   421
+  ],
+  "blue": [
+   574,
+   804
+  ],
+  "slate": [
+   1034,
+   1264,
+   1494,
+   1678
+  ]
+ },
+ "ko": [
+  {
+   "orig": "Japan raises rates to fresh 31-year high as ",
+   "ko": "일본, 핵심 인플레이션이 다시 급등함에 따라 금리를 31년 만에 최고치로 인상"
+  },
+  {
+   "orig": "Micron beats on earnings as revenue more tha",
+   "ko": "마이크론은 매출이 4배 이상 늘면서 예상치를 웃돌았습니다. 주가는 여전히 하락"
+  },
+  {
+   "orig": "Chip stocks rally ahead of Lutnick's Nvidia ",
+   "ko": "러트닉의 엔비디아 굽기를 앞두고 반도체주 랠리"
+  },
+  {
+   "orig": "Chip stocks just entered a new bull market. ",
+   "ko": "반도체주은 이제 막 새로운 강세장에 진입했습니다. 역사가 다음에 일어날 수 있다"
+  },
+  {
+   "orig": "European Central Bank follows Fed with rate ",
+   "ko": "유럽중앙은행(ECB)은 영국의 깜짝 금리 동결 이후 연준의 금리 인상을 따랐다."
+  },
+  {
+   "orig": "FDA approves Novo's next-generation obesity ",
+   "ko": "FDA, 노보의 차세대 비만주사제 글렘웨이(Glemway) 승인"
+  },
+  {
+   "orig": "Jim Cramer: Steer clear of these two ridesha",
+   "ko": "짐 크레이머: 로봇택시 경쟁이 치열해짐에 따라 이 두 가지 차량 공유 주식을 피"
+  }
+ ],
+ "lightBg": {
+  "r": 254,
+  "g": 254,
+  "b": 255
+ },
+ "titles": {
+  "kr": "마켓라이브 · 🇰🇷 국내 증시 핫뉴스 TOP 7",
+  "coin": "마켓라이브 · 🪙 코인 핫뉴스 TOP 7",
+  "brk": "마켓라이브 · ⚡ 실시간 속보 TOP 7",
+  "all": "마켓라이브 · 🔥 증시 핫뉴스 TOP 7"
+ },
+ "pass": 48,
+ "fail": 0,
+ "failed": []
+}

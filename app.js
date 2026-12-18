@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.8.8';
+const VERSION = 'v4.8.9';
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');
@@ -11471,11 +11471,13 @@ function capCalImage() {
   };
 }
 
-/* ── 📰 뉴스 — 지금 고른 분류의 증시 핵심 헤드라인 Top 6~7 (v4.8.8 · 카드형 브리핑) ──
+/* ── 📰 뉴스 — 지금 고른 분류의 증시 핵심 헤드라인 TOP 7 (v4.8.9 · TOP 랭킹 브리핑 카드) ──
    · 비금융 일반 사회 기사(농축산물 TF·마라탕·녹조·비료·축산분뇨 등)는 거르고
      증시·거시·금리·반도체·기업·코인 핵심 뉴스를 위주로 고른다(핫뉴스 랭킹 가점).
    · 영문 제목은 캡처 시점에 한글로 자동 번역한다(워커 /translate → 클라이언트 폴백, 2초 내외).
-   · 각 뉴스는 둥근 카드 박스(번호 뱃지 + 카테고리 컬러 칩 + 언론사·시각 + 2줄 제목). */
+   · 상단: 필터에 맞는 제목(🔥 증시 핫뉴스 TOP 7 등) + 선별 기준 부제 + 요약 칩 바 1줄.
+   · 카드: 01~03위 시각적 위계(1위 핫 오렌지 · 2·3위 시안블루 · 4위↓ 슬레이트)
+     + 🔥 N건 보도 / ⚡ 속보 이슈 배지 + 카테고리 컬러 칩 + 언론사·시각 + 2줄 제목. */
 const CAP_NEWS_CHIP = {
   brk:    { col: '#f6465d', d: '#ff9aa5', l: '#c81e3a' },
   kr:     { col: '#4f7cff', d: '#9db6ff', l: '#2b56d6' },
@@ -11496,6 +11498,50 @@ function newsNeedKoTitle(t) {
   const lat = (s.match(/[A-Za-z]/g) || []).length;
   return han === 0 && lat >= 12;      // 한글 없이 영문만 — 해외 기사 제목
 }
+/* v4.8.9 · 캡처 제목 — 지금 고른 뉴스 필터(전체/국내/해외/코인/속보)에 맞는 TOP 랭킹 제목 */
+const CAP_NEWS_TOPIC = {
+  all:    { icon: '🔥', label: '증시 핫뉴스' },
+  kr:     { icon: '🇰🇷', label: '국내 증시 핫뉴스' },
+  global: { icon: '🌍', label: '해외 증시 핫뉴스' },
+  coin:   { icon: '🪙', label: '코인 핫뉴스' },
+  brk:    { icon: '⚡', label: '실시간 속보' },
+};
+/* v4.8.9 · 기계 번역이 어색하게 옮기는 대표 금융 고유명사·표기를 가볍게 다듬는다(동기 치환 · 속도 영향 없음) */
+const CAP_NEWS_KO_FIX = [
+  [/\bLutnick\b/g, '러트닉'], [/\bNvidia\b/g, '엔비디아'], [/\bMicron\b/g, '마이크론'], [/\bJim Cramer\b/g, '짐 크레이머'],
+  [/\bCramer\b/g, '크레이머'], [/\bPowell\b/g, '파월'], [/\bBessent\b/g, '베센트'], [/\bTrump\b/g, '트럼프'],
+  [/\bMusk\b/g, '머스크'], [/\bWall Street\b/g, '월스트리트'], [/\bFed\b/g, '연준'], [/\bTSMC\b/g, 'TSMC'],
+  [/SK\s*하이닉스/g, 'SK하이닉스'], [/삼성\s*전자/g, '삼성전자'], [/LG\s*에너지\s*솔루션/g, 'LG에너지솔루션'],
+  [/마이크로\s*소프트/g, '마이크로소프트'], [/인공\s*지능/g, '인공지능'], [/기준\s*금리/g, '기준금리'],
+  [/연방\s*준비\s*제도/g, '연방준비제도'], [/연방\s*준비\s*은행/g, '연방준비은행'], [/월\s*스트리트/g, '월스트리트'],
+  [/주식\s*시장/g, '증시'], [/칩\s*주식/g, '반도체주'], [/수익을\s*앞질렀/g, '예상치를 웃돌았'],
+  [/수익이\s*(\d+)\s*배\s*이상\s*증가하면서/g, '매출이 $1배 이상 늘면서'],
+];
+function capNewsKoFix(s) {
+  let t = String(s || '');
+  for (const [re, r] of CAP_NEWS_KO_FIX) t = t.replace(re, r);
+  return t.replace(/\s+/g, ' ').trim();
+}
+/* v4.8.9 · 순위별 뱃지·테두리·틴트 — 1위 핫 오렌지 · 2·3위 시안블루 · 4위 아래 슬레이트 */
+function capNewsRankLook(i, T) {
+  const dark = !T.light;
+  if (i === 0) return {
+    bg1: '#ff9a2e', bg2: '#ff3d3d', bd: '#ff7a2f', bdA: 0.92, bw: 1.7,
+    tint: '#ff6a2a', tintA: dark ? 0.13 : 0.10, rw: 30, fs: 10.5,
+  };
+  if (i === 1) return {
+    bg1: '#38bdf8', bg2: '#2563eb', bd: '#38bdf8', bdA: dark ? 0.58 : 0.55, bw: 1.25,
+    tint: '#38bdf8', tintA: dark ? 0.07 : 0.06, rw: 25, fs: 9.5,
+  };
+  if (i === 2) return {
+    bg1: '#22d3ee', bg2: '#1d4ed8', bd: '#22d3ee', bdA: dark ? 0.42 : 0.5, bw: 1.1,
+    tint: '#22d3ee', tintA: dark ? 0.05 : 0.05, rw: 25, fs: 9.5,
+  };
+  return {
+    bg1: dark ? '#3c485c' : '#7d8aa0', bg2: dark ? '#566379' : '#64748b',
+    bd: T.line, bdA: 1, bw: 1, tint: '#000', tintA: 0, rw: 25, fs: 9.5,
+  };
+}
 /* 캡처용 뉴스 선별 — 필터(전체/속보/국내/해외/코인) 안에서 금융 핵심 위주로 6~7건 */
 function capNewsPick() {
   const base = NEWS.filter === 'all'
@@ -11505,13 +11551,27 @@ function capNewsPick() {
   if (!list.length) return [];
   /* 핫뉴스 랭킹 상위 링크는 가점 — 규칙 기반 화제도(MLNewsRank)를 그대로 빌린다 */
   const hot = new Map();
+  const clMeta = new Map();     /* v4.8.9 · 같은 이슈 다중 보도 수(size) — 카드의 `🔥 N건 보도` 배지 */
   try {
     const R = window.MLNewsRank;
     if (R && typeof R.buildRanking === 'function' && typeof R.topFor === 'function') {
       const pool = (NEWS.pool && NEWS.pool.length ? NEWS.pool : list);
       const cl = R.buildRanking(pool, Date.now());
+      const keyOf = (u) => String(u || '').split('#')[0];
+      (cl || []).forEach((c, i) => {
+        const sz = Math.max(1, c.size || (c.items && c.items.length) || 1);
+        const sc = c.score || 0;
+        const keys = new Set();
+        if (c.rep && c.rep.link) keys.add(keyOf(c.rep.link));
+        (c.items || []).forEach((it) => { if (it && it.link) keys.add(keyOf(it.link)); });
+        keys.forEach((k) => {
+          if (!k) return;
+          const prev = clMeta.get(k);
+          if (!prev || sc > prev.score) clMeta.set(k, { size: sz, score: sc, rank: i + 1 });
+        });
+      });
       R.topFor(cl, 'all', 16).forEach((c, i) => {
-        const k = String((c.rep && c.rep.link) || '').split('#')[0];
+        const k = keyOf(c.rep && c.rep.link);
         if (k && !hot.has(k)) hot.set(k, Math.max(0, 18 - i));
       });
     }
@@ -11540,7 +11600,10 @@ function capNewsPick() {
   for (const row of scored) {
     const tk = tok(row.title);
     if (tk && tk.length && seen.some((s0) => same(tk, s0))) continue;   // 같은 사건 도배 방지
-    out.push(row);
+    const key = String(row.x.link || '').split('#')[0];
+    const cm = clMeta.get(key) || null;
+    const brk = row.x.cat === 'brk' || /(?:\[|【)?\s*(?:속보|긴급|breaking)/i.test(row.title);
+    out.push({ ...row, cnt: cm ? cm.size : 1, hotRank: cm ? cm.rank : 0, brk });
     if (tk && tk.length) seen.push(tk);
     if (out.length >= 7) break;
   }
@@ -11568,7 +11631,7 @@ async function capNewsTranslate(rows) {
     } catch (_) { out = []; }
   }
   need.forEach((r, i) => {
-    const k = String(out[i] || '').replace(/\s+/g, ' ').trim();
+    const k = capNewsKoFix(String(out[i] || ''));
     if (k && /[\uac00-\ud7af]/.test(k)) r.x._capKo = k.slice(0, 140);
   });
 }
@@ -11576,12 +11639,14 @@ async function capNewsImage() {
   let rows = capNewsPick();
   if (!rows.length) return null;
   try { await capNewsTranslate(rows); } catch (_) {}
-  rows = rows.map((r) => ({ ...r, show: r.x._capKo || r.title }));
+  rows = rows.map((r) => ({ ...r, show: r.x._capKo ? capNewsKoFix(r.x._capKo) : r.title }));
   const T = capTheme(), W = CAP.W, pad = CAP.pad, innerW = W - pad * 2;
   const meas = document.createElement('canvas').getContext('2d');
-  const PADX = 12, PADY = 12, TOPH = 17, GAP_TOP = 8, LH = 19, CARD_GAP = 10, AR = 12;
-  const lay = rows.map((r) => {
-    capF(meas, 13.5, 800);
+  /* v4.8.9 · 카드 여백·간격 — 7건이 1050×1850~2090px 안에 시원하게 들어간다 */
+  const PADX = 13, PADY = 11, TOPH = 18, GAP_TOP = 7, LH = 18.5, CARD_GAP = 8, AR = 13;
+  const lay = rows.map((r, i) => {
+    const tsz = i === 0 ? 14 : 13.5;              /* 1위 제목만 살짝 크게 */
+    capF(meas, tsz, 800);
     const all = capWrap(meas, r.show, innerW - PADX * 2);
     let lines = all.slice(0, 2);
     if (all.length > 2) {
@@ -11591,35 +11656,107 @@ async function capNewsImage() {
     }
     if (!lines.length) lines = ['제목 없음'];
     const h = PADY + TOPH + GAP_TOP + lines.length * LH + PADY;
-    return { ...r, lines, h };
+    return { ...r, lines, h, tsz };
   });
-  const listTop = CAP.pad + 30 + 16 + 26 + 18 + 8;   /* capShell.y(110) + 8 = 118 */
+  const use = lay.slice(0, 7);
   const calcH = (arr) => arr.reduce((a, r) => a + r.h, 0) + Math.max(0, arr.length - 1) * CARD_GAP;
-  let use = lay;
-  /* 1050 × 1650~1900px 안팎 — 7장이 1900px(760 논리px)를 넘으면 6장으로 줄인다 */
-  if (use.length > 6 && listTop + calcH(use.slice(0, 7)) + 24 + 30 > 760) use = use.slice(0, 6);
   const listH = calcH(use);
   const at = NEWS.at || Date.now();
   const nCnt = newsByCat(NEWS.filter).length;
-  const sub = `${tv('뉴스 기준')} ${clockFmt.format(new Date(at))} KST · ` + (ML.lang() === 'ko' ? `${nCnt}건` : `${nCnt} ${tv('건')}`);
-  const H = Math.max(CAP_MIN_H, 660, listTop + listH + 24 + 30);
-  const sh = capShell(H, tv('실시간 뉴스 브리핑'), sub);
+  const hhmm = clockFmt.format(new Date(at)).slice(0, 5);
+  const topic = CAP_NEWS_TOPIC[NEWS.filter] || CAP_NEWS_TOPIC.all;
+  const nTop = use.length;
+  const title = `${topic.icon} ${tv(topic.label)} TOP ${nTop}`;
+  /* v4.8.9 · 부제 = 선별 기준(무엇을 몇 건 중 몇 개 뽑았는지) */
+  const critLabel = NEWS.filter === 'all' ? tv('전체') : tv(NEWS_CAT_LABEL[NEWS.filter] || '전체');
+  const subA = `${hhmm} KST · ${critLabel} ${nCnt}${tv('건')} ${tv('중')} `;
+  const subB = `${tv('핵심도·다중 보도 엄선')} `;
+  const subC = `TOP ${nTop}`;
+  /* v4.8.9 · 요약 칩 바 1줄 — 필터 성격 · 번역 여부 · 국내/해외/코인 구성 · 다중 보도 */
+  const krN = use.filter((r) => !r.x._capKo && r.x.cat !== 'global' && r.x.cat !== 'coin').length;
+  const glN = use.filter((r) => r.x.cat === 'global' || newsNeedKoTitle(r.title)).length;
+  const coinN = use.filter((r) => r.x.cat === 'coin').length;
+  const trN = use.filter((r) => !!r.x._capKo).length;
+  const multiN = use.filter((r) => r.cnt >= 2).length;
+  const modeChip = NEWS.filter === 'global' ? '🌍 해외 위주' : NEWS.filter === 'coin' ? '🪙 코인 위주'
+    : NEWS.filter === 'brk' ? '⚡ 속보 위주' : '📊 시장핵심 위주';
+  const chips = [{ t: tv(modeChip), accent: true }];
+  if (trN) chips.push({ t: `🌐 ${tv('해외기사 한글번역')} ${trN}` });
+  chips.push({ t: coinN ? `${tv('국내')} ${krN} · ${tv('해외')} ${glN} · ${tv('코인')} ${coinN}`
+    : `${tv('국내')} ${krN} · ${tv('해외')} ${glN}` });
+  if (multiN) chips.push({ t: `🔥 ${tv('다중 보도')} ${multiN}` });
+  const CH_H = 21, CH_GAP = 5, CH_PAD = 8;
+  const chipsW = (arr, fs2) => {
+    capF(meas, fs2, 800);
+    return arr.reduce((a, c) => a + meas.measureText(c.t).width + CH_PAD * 2, 0) + Math.max(0, arr.length - 1) * CH_GAP;
+  };
+  const chipsUse = chips.slice();
+  let chFs = 8.5;
+  while (chipsUse.length > 2 && chipsW(chipsUse, chFs) > innerW) chipsUse.pop();
+  while (chFs > 7 && chipsW(chipsUse, chFs) > innerW) chFs -= 0.5;
+  /* capShell.y(110) → 칩 바(112~133) → 카드 시작 145 */
+  const chipsTop = CAP.pad + 30 + 16 + 26 + 18 + 2;
+  const listTop = chipsTop + CH_H + 12;
+  /* 7건이면 1850px 이상 세로 카드 — 최대 7건 2줄일 때 약 2090px */
+  const minH = use.length >= 7 ? 740 : 660;
+  const H = Math.max(CAP_MIN_H, minH, listTop + listH + 22 + 34);
+  const sh = capShell(H, title, '');
   const { ctx } = sh;
+  /* v4.8.9 · 선별 기준 부제 — 흐린 회색 대신 기준 문구를 밝게 강조해 한눈에 읽히게 */
+  {
+    const subY = CAP.pad + 30 + 16 + 26 + 10;      /* 제목 바로 아래 기준선(102) */
+    const subW = (fs2) => {
+      capF(ctx, fs2, 700); const a = ctx.measureText(subA).width;
+      capF(ctx, fs2, 800); return a + ctx.measureText(subB).width + ctx.measureText(subC).width;
+    };
+    let sfs = 10.5;
+    while (sfs > 8.5 && subW(sfs) > innerW) sfs -= 0.5;
+    let sx = pad;
+    capF(ctx, sfs, 700); ctx.fillStyle = T.tx2; ctx.textAlign = 'left';
+    ctx.fillText(subA, sx, subY); sx += ctx.measureText(subA).width;
+    capF(ctx, sfs, 800); ctx.fillStyle = T.light ? '#2b56d6' : '#9db6ff';
+    ctx.fillText(subB, sx, subY); sx += ctx.measureText(subB).width;
+    ctx.fillStyle = T.tx; ctx.fillText(subC, sx, subY);
+  }
+  /* 요약 칩 바 */
+  let chx = pad;
+  chipsUse.forEach((c) => {
+    capF(ctx, chFs, 800);
+    const cw = ctx.measureText(c.t).width + CH_PAD * 2;
+    roundRect(ctx, chx, chipsTop + 0.5, cw, CH_H - 1, 7);
+    if (c.accent) { ctx.fillStyle = withAlpha(T.accent, 0.16); ctx.fill(); ctx.strokeStyle = withAlpha(T.accent, 0.46); }
+    else { ctx.fillStyle = T.panel; ctx.fill(); ctx.strokeStyle = T.line; }
+    ctx.lineWidth = 1; ctx.stroke();
+    capF(ctx, chFs, 800); ctx.fillStyle = c.accent ? (T.light ? '#2b56d6' : '#9db6ff') : T.tx2;
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(c.t, chx + CH_PAD, chipsTop + CH_H / 2 + 0.5);
+    ctx.textBaseline = 'alphabetic';
+    chx += cw + CH_GAP;
+  });
   let y = listTop;
   use.forEach((r, i) => {
-    /* 카드 박스 — 둥근 모서리 + 얇은 테두리 */
+    const look = capNewsRankLook(i, T);
+    /* 카드 바탕 + 1~3위 미세 틴트 */
     roundRect(ctx, pad, y, innerW, r.h, AR);
     ctx.fillStyle = T.panel; ctx.fill();
-    ctx.strokeStyle = T.line; ctx.lineWidth = 1;
-    roundRect(ctx, pad + 0.5, y + 0.5, innerW - 1, r.h - 1, AR); ctx.stroke();
-    /* 번호 뱃지 01·02… */
+    if (look.tintA > 0) {
+      const tg = ctx.createLinearGradient(pad, y, pad + innerW, y + r.h);
+      tg.addColorStop(0, withAlpha(look.tint, look.tintA));
+      tg.addColorStop(0.62, withAlpha(look.tint, look.tintA * 0.28));
+      tg.addColorStop(1, withAlpha(look.tint, 0));
+      roundRect(ctx, pad, y, innerW, r.h, AR);
+      ctx.fillStyle = tg; ctx.fill();
+    }
+    roundRect(ctx, pad + 0.5, y + 0.5, innerW - 1, r.h - 1, AR);
+    ctx.strokeStyle = withAlpha(look.bd, look.bdA); ctx.lineWidth = look.bw; ctx.stroke();
+    /* 순위 뱃지 01·02… — 1위 핫 오렌지 · 2·3위 시안블루 · 4위↓ 슬레이트 */
     const bx = pad + PADX, by = y + PADY;
-    const bg = ctx.createLinearGradient(bx, by, bx + 24, by + TOPH);
-    bg.addColorStop(0, '#2547c9'); bg.addColorStop(1, '#4f7cff');
-    roundRect(ctx, bx, by, 24, TOPH, 5);
+    const bg = ctx.createLinearGradient(bx, by, bx + look.rw, by + TOPH);
+    bg.addColorStop(0, look.bg1); bg.addColorStop(1, look.bg2);
+    roundRect(ctx, bx, by, look.rw, TOPH, 6);
     ctx.fillStyle = bg; ctx.fill();
-    capF(ctx, 9.5, 800); ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
-    ctx.fillText(String(i + 1).padStart(2, '0'), bx + 12, by + 12);
+    capF(ctx, look.fs, 800); ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
+    ctx.fillText(String(i + 1).padStart(2, '0'), bx + look.rw / 2, by + TOPH / 2 + 3.4);
     ctx.textAlign = 'left';
     /* 카테고리 컬러 칩 */
     const ckey = r.x.cat === 'brk' ? 'brk' : (CAP_NEWS_CHIP[r.x.cat] ? r.x.cat : 'kr');
@@ -11627,13 +11764,30 @@ async function capNewsImage() {
     const tag = tv(NEWS_CAT_LABEL[ckey] || r.x.tag || '뉴스');
     capF(ctx, 8.5, 800);
     const tw = ctx.measureText(tag).width + 12;
-    const cx = bx + 24 + 6;
+    const cx = bx + look.rw + 5;
     roundRect(ctx, cx, by + 0.5, tw, TOPH - 1, 5);
     ctx.fillStyle = withAlpha(chip.col, 0.16); ctx.fill();
     ctx.strokeStyle = withAlpha(chip.col, 0.42); ctx.lineWidth = 1;
     roundRect(ctx, cx + 0.5, by + 1, tw - 1, TOPH - 2, 5); ctx.stroke();
     capF(ctx, 8.5, 800); ctx.fillStyle = T.light ? chip.l : chip.d;
-    ctx.fillText(tag, cx + 6, by + 11.8);
+    ctx.fillText(tag, cx + 6, by + 12.2);
+    /* v4.8.9 · 이슈 배지 — ⚡ 속보 / 🔥 N건 보도 (왜 이 기사가 상위인지 한눈에) */
+    let lx = cx + tw + 5;
+    const drawMini = (txt, col, colT, fillA) => {
+      capF(ctx, 8, 800);
+      const w = ctx.measureText(txt).width + 10;
+      roundRect(ctx, lx, by + 1, w, TOPH - 2, 5);
+      ctx.fillStyle = withAlpha(col, 0.15); ctx.fill();
+      ctx.strokeStyle = withAlpha(col, 0.46); ctx.lineWidth = 1;
+      roundRect(ctx, lx + 0.5, by + 1.5, w - 1, TOPH - 3, 5); ctx.stroke();
+      capF(ctx, 8, 800); ctx.fillStyle = colT;
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillText(txt, lx + 5, by + TOPH / 2 + 0.4);
+      ctx.textBaseline = 'alphabetic';
+      lx += w + 4;
+    };
+    if (r.brk) drawMini('⚡ 속보', '#f6465d', T.light ? '#c81e3a' : '#ff9aa5');
+    if (r.cnt >= 2) drawMini(`🔥 ${r.cnt}건 보도`, '#f59e0b', T.light ? '#b45309' : '#fcd34d');
     /* 언론사 · 시각 (오른쪽 끝) */
     const agoTxt = newsAgo(r.x.ts);
     const fresh = newsIsFresh(r.x.ts);
@@ -11641,30 +11795,29 @@ async function capNewsImage() {
     capF(ctx, 8.5, 700);
     const agw = agoTxt ? ctx.measureText(agoTxt).width : 0;
     ctx.textAlign = 'right';
-    if (agoTxt) { ctx.fillStyle = fresh ? T.up : T.tx3; ctx.fillText(agoTxt, rx, by + 12); }
+    if (agoTxt) { ctx.fillStyle = fresh ? T.up : T.tx3; ctx.fillText(agoTxt, rx, by + 12.2); }
     const srcTxt = r.x.src || '';
     if (srcTxt) {
-      const room = Math.max(24, rx - (agoTxt ? agw + 8 : 0) - (cx + tw + 6));
+      const room = Math.max(24, rx - (agoTxt ? agw + 6 : 0) - lx - 2);
       const sf = capFit(ctx, srcTxt + (agoTxt ? ' ·' : ''), room, 8.5, 700, 7);
       ctx.font = `700 ${sf.size}px ${CAP_FONT}`;
       ctx.fillStyle = T.tx3;
-      ctx.fillText(sf.text, rx - (agoTxt ? agw + 4 : 0), by + 12);
+      ctx.fillText(sf.text, rx - (agoTxt ? agw + 4 : 0), by + 12.2);
     }
     ctx.textAlign = 'left';
-    /* 제목 — 13.5px 800 · 줄간격 19px · 최대 2줄 */
-    capF(ctx, 13.5, 800); ctx.fillStyle = T.tx;
+    /* 제목 — 1위 14px · 나머지 13.5px 800 · 줄간격 18.5px · 최대 2줄 */
+    capF(ctx, r.tsz, 800); ctx.fillStyle = T.tx;
     const tx = pad + PADX;
-    const ty0 = y + PADY + TOPH + GAP_TOP + 14;
+    const ty0 = y + PADY + TOPH + GAP_TOP + r.tsz - 0.5;
     r.lines.forEach((ln, k) => ctx.fillText(ln, tx, ty0 + k * LH));
     y += r.h + CARD_GAP;
   });
-  const footBase = Math.max(listTop + listH + 24, H - 22);
+  const footBase = Math.max(listTop + listH + 22, H - 22);
   capFoot(ctx, T, W, pad, footBase);
-  const catLabel = tv(NEWS_CAT_LABEL[NEWS.filter] || '전체');
   return {
     cv: sh.cv,
     name: `market-live-news-${NEWS.filter}-${capFileStamp()}.png`,
-    text: `${window.ML ? ML.brand() : '마켓라이브'} · ${catLabel} ${tv('실시간 뉴스')}\nhttps://${CAP_SITE}/`,
+    text: `${window.ML ? ML.brand() : '마켓라이브'} · ${title}\nhttps://${CAP_SITE}/`,
   };
 }
 async function doCapture(kind) {
