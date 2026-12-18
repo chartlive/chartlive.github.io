@@ -384,6 +384,9 @@
   function applyLive() {
     if (!state.live || !state.cur || !state.cur.report || state.date) return;
     var rep = state.cur.report;
+    /* 발행 3시간이 지난 리포트는 실시간으로 덮지 않는다 — 그 시점 스냅샷을 그대로 보여 준다 */
+    var gen = Date.parse(rep.generatedAt || '');
+    if (isFinite(gen) && Date.now() - gen > 3 * 3600e3) return;
     var map = {};
     (state.live.items || []).forEach(function (it) { map[it.key] = it; });
     var n = 0;
