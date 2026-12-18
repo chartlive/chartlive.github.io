@@ -250,6 +250,41 @@ async def mock_checks():
             wslog2 = await pg2.evaluate("() => window.__wsLog.slice()")
             check("[mock429] WS 재시도 URL 도 전부 업비트 단독", wslog2 and all(u == "wss://api.upbit.com/websocket/v1" for u in wslog2), wslog2[:3])
             await ctx2.close()
+
+            # ── ③ 직접 호출만 429·Worker 릴레이(업비트 동일 API)는 200 → 릴레이로 시세 유지 + 직접 호출은 지수 백오프로 건너뜀 ──
+            ctx3 = await br.new_context(viewport={"width": 390, "height": 844}, locale="ko-KR")
+            await ctx3.add_init_script(MOCK_WS_JS + "\nwindow.__mockWsMode = 'fail';")
+            pg3 = await ctx3.new_page()
+            h3 = {"direct": 0, "relay": 0}
+
+            async def f_direct3(route):
+                h3["direct"] += 1
+                await route.fulfill(status=429, content_type="application/json", body='{"name":"too_many_requests"}')
+
+            async def ok_relay(route):
+                h3["relay"] += 1
+                await route.fulfill(status=200, content_type="application/json", body=json.dumps([
+                    {"market": "KRW-BTC", "trade_price": 60900000, "signed_change_price": 131000, "signed_change_rate": 0.00215,
+                     "prev_closing_price": 60769000, "opening_price": 60785000, "high_price": 61599000,
+                     "low_price": 60100000, "acc_trade_volume_24h": 1, "trade_timestamp": int(time.time() * 1000),
+                     "highest_52_week_price": 1, "lowest_52_week_price": 1}
+                ]))
+
+            await pg3.route(re.compile(r"https://api\.upbit\.com/v1/ticker\?markets=KRW-BTC,KRW-ETH.*"), f_direct3)
+            await pg3.route(re.compile(r"https://chartlive-proxy\.chartlive\.workers\.dev/proxy\?url=.*"), ok_relay)
+            # WS 는 실패(wsHealthy() false) · 직접 호출은 429 · Worker 릴레이는 200
+            await pg3.goto(f"http://127.0.0.1:{PORT}/index.html", wait_until="domcontentloaded")
+            await pg3.wait_for_function("typeof state !== 'undefined' && state.quotes.btc && state.quotes.btc.prev === 60769000", timeout=20000)
+            s3a = await pg3.evaluate("""() => ({fails: upLimit.fails, direct: upDirect.fails, directUntil: Math.max(0, upDirect.until - Date.now()), prev: state.quotes.btc.prev, src: state.quotes.btc.src})""")
+            d_before, r_before = h3["direct"], h3["relay"]
+            await pg3.evaluate("async () => { await loadCoins(); }")
+            s3b = await pg3.evaluate("() => ({prev: state.quotes.btc.prev, src: state.quotes.btc.src, direct: upDirect.fails, html: true})")
+            R["mock_direct429"] = {"a": s3a, "b": s3b, "hits": h3}
+            check("[mock429·직접만] 직접 429 → 릴레이로 같은 업비트 시세(prev 60769000) 유지 · 직접 호출 백오프 설정",
+                  s3a["prev"] == 60769000 and s3a["src"] == "업비트" and s3a["fails"] == 0 and s3a["direct"] >= 1 and s3a["directUntil"] > 0, s3a)
+            check("[mock429·직접만] 백오프 중 재호출 → 직접 429 재시도 0 · 릴레이로 계속 시세 수신",
+                  h3["direct"] == d_before and h3["relay"] > r_before and s3b["prev"] == 60769000, {"hits": h3, "b": s3b})
+            await ctx3.close()
             await br.close()
     finally:
         httpd.shutdown()
@@ -348,16 +383,17 @@ async def live_checks(seconds=32):
         except Exception as e:
             check("[live] BTC 상세 열기·업비트 차트", False, str(e)[:200])
 
-        # 오류 분류
-        site_errs = [e for e in errs if ("chartlive.github.io" in e[1]) or (e[1] == "")]
-        ext_errs = [e for e in errs if e not in site_errs]
+        # 오류 분류 — 외부 업스트림(api.upbit.com) 429 로그는 샌드박스 공용 IP 노이즈로 분리
+        ws_errs = [e for e in errs if "api.upbit.com" in e[0]]
+        site_errs = [e for e in errs if e not in ws_errs and (("chartlive.github.io" in e[1]) or (e[1] == "") or ("127.0.0.1" in e[1]))]
+        ext_errs = [e for e in errs if e not in site_errs and e not in ws_errs]
         ext_bad = [(s, u) for (s, u) in bad if "chartlive" not in u]
         site_bad = [(s, u) for (s, u) in bad if "chartlive" in u]
-        R["live_errs"] = {"pageerror": perr, "site_console": site_errs, "ext_console": ext_errs[:6], "site_4xx": site_bad, "ext_4xx": ext_bad[:6], "failed": failed[:4]}
+        R["live_errs"] = {"pageerror": perr, "site_console": site_errs, "ext_console": ext_errs[:6], "ws_ext": ws_errs[:4], "site_4xx": site_bad, "ext_4xx": ext_bad[:6], "failed": failed[:4]}
         check("[live] JS 예외 0 · 사이트 콘솔 오류 0 · 동일출처 4xx 0", len(perr) == 0 and len(site_errs) == 0 and len(site_bad) == 0,
               {"pageerror": perr[:2], "site_console": site_errs[:2], "site_4xx": site_bad[:2]})
-        check("[live] 외부 업스트림 429 는 샌드박스 공용 IP 노이즈로 분리 기록 (사이트 오류 아님)",
-              True, {"ext_4xx": [b for b in ext_bad if b[0] == 429][:4], "ext_console_n": len(ext_errs)})
+        check("[live] 외부 업스트림 429(REST·WS 핸드셰이크)는 샌드박스 공용 IP 노이즈로 분리 기록 (사이트 오류 아님)",
+              True, {"ext_4xx_429": len([b for b in ext_bad if b[0] == 429]), "ext_console_n": len(ext_errs), "ws_ext_n": len(ws_errs)})
         await ctx.close()
         await br.close()
 

@@ -953,13 +953,23 @@ function upBackoff(ms) {
 }
 function upBackoffReset() { upLimit.fails = 0; upLimit.until = 0; }
 
-/* 업비트 공개 API JSON — 직접 호출이 429·차단이면 같은 업비트 API를 Cloudflare Worker 릴레이로 한 번 더 시도 */
+/* 업비트 공개 API JSON — 직접 호출이 429·차단이면 같은 업비트 API를 Cloudflare Worker 릴레이로 한 번 더 시도한다.
+   직접 호출이 429를 주면 3→6→12→24→48→60초 지수 백오프 동안은 릴레이로 바로 간다(같은 업비트 데이터·09:00 KST 기준). */
+const upDirect = { fails: 0, until: 0 };
 async function upbitJSON(url, ms = 6000) {
   let firstErr = null;
-  try {
-    const j = await getJSON(url, ms);
-    if (j != null) return j;
-  } catch (e) { firstErr = e; }
+  if (Date.now() >= upDirect.until) {
+    try {
+      const j = await getJSON(url, ms);
+      if (j != null) { upDirect.fails = 0; upDirect.until = 0; return j; }
+    } catch (e) {
+      firstErr = e;
+      if (/429/.test(String((e && e.message) || ''))) {
+        upDirect.fails = Math.min(upDirect.fails + 1, 6);
+        upDirect.until = Date.now() + Math.min(60000, 3000 * Math.pow(2, upDirect.fails - 1));
+      }
+    }
+  }
   try {
     const txt = await cfFetch(url, 8000);
     return JSON.parse(txt);
