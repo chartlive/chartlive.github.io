@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.8.9';
+const VERSION = 'v4.8.10';
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');
@@ -10628,7 +10628,7 @@ async function doAiShare() {
    state.sparks)와 차트 Canvas를 같은 코드(drawChart)로 다시 그려 공유용 PNG 한 장을
    합성하므로 DOM 캡처에서 생기는 CORS·폰트·잘림 오류가 생길 자리가 없다.
    v4.8.7 · 모바일 세로모드 표준 — 논리 폭 420px, 2.5배(1050px) 고화질, 최소 세로 비율 H≥W×1.25(525px). */
-const CAP = { W:420, S:2.5, pad:20, blob:null, url:'', dataUrl:'', name:'', text:'' };
+const CAP = { W:420, S:2.5, pad:20, blob:null, url:'', dataUrl:'', name:'', text:'', items:[] };
 const CAP_MIN_H = Math.ceil(CAP.W * 1.25);   /* v4.8.7 · 어떤 캡처든 가로보다 세로가 긴 세로 카드 보장 */
 const CAP_FONT = 'Pretendard, "Pretendard Variable", -apple-system, "Noto Sans KR", sans-serif';
 const CAP_SITE = 'chartlive.github.io';
@@ -11854,40 +11854,181 @@ async function doCapture(kind) {
   openCapModal(blob, out.name, out.text, out.cv);
 }
 
-function openCapModal(blob, name, text, cv) {
-  CAP.blob = blob; CAP.name = name;
-  CAP.text = text || `${window.ML ? ML.brand() : '마켓라이브'} · ${window.ML ? ML.t('실시간 시세') : '실시간 시세'}\nhttps://${CAP_SITE}/`;
-  /* v4.8.8 · dataURL 을 함께 보관 — 카톡·인앱·PWA 에서 blob: 다운로드가 막혀도
-     미리보기 이미지를 꾹 눌러 사진첩에 저장할 수 있고, 저장 버튼도 dataURL 로 다시 시도한다. */
-  let durl = '';
-  if (cv) { try { durl = cv.toDataURL('image/png'); } catch (_) { durl = ''; } }
-  CAP.dataUrl = durl || '';
-  if (CAP.url) { URL.revokeObjectURL(CAP.url); CAP.url = ''; }
-  CAP.url = URL.createObjectURL(blob);
-  const img = $('#capImg');
-  if (img) { img.src = CAP.dataUrl || CAP.url; img.alt = `${name} 미리보기`; img.setAttribute('draggable', 'false'); }
-
-  let file = null;
-  try { file = new File([blob], name, { type:'image/png' }); } catch (_) {}
-  const canShare = !!(file && navigator.canShare && navigator.canShare({ files:[file] }));
+function capDataUrlOf(cv) {
+  let d = '';
+  if (cv) { try { d = cv.toDataURL('image/png'); } catch (_) { d = ''; } }
+  return d;
+}
+function capSuffixName(name, i, len) {
+  if (len <= 1) return name || 'market-live.png';
+  const s = String(name || 'market-live.png');
+  const ext = (s.match(/\.[a-z0-9]+$/i) || ['.png'])[0];
+  const base = s.replace(/\.[a-z0-9]+$/i, '');
+  return `${base}-${i + 1}${ext}`;
+}
+function capReleaseItems() {
+  (CAP.items || []).forEach((it) => {
+    if (it && it.url) { try { URL.revokeObjectURL(it.url); } catch (_) {} it.url = ''; }
+  });
+}
+function capEnsureItemBlob(it) {
+  return new Promise((res) => {
+    if (!it) return res(null);
+    if (it.blob) return res(it.blob);
+    if (it.canvas) {
+      try { it.canvas.toBlob((b) => { if (b) it.blob = b; res(it.blob || null); }, 'image/png'); return; } catch (_) {}
+    }
+    if (it.dataUrl) {
+      try { fetch(it.dataUrl).then((r) => r.blob()).then((b) => { it.blob = b; res(b); }).catch(() => res(null)); return; } catch (_) {}
+    }
+    res(null);
+  });
+}
+function capShareFiles(items) {
+  const out = [];
+  (items || []).forEach((it, i) => {
+    if (!it || !it.blob) return;
+    try { out.push(new File([it.blob], it.name || `market-live-${i + 1}.png`, { type: it.blob.type || 'image/png' })); } catch (_) {}
+  });
+  return out;
+}
+function capCanShareFiles(files) {
+  try { return !!(files && files.length && navigator.canShare && navigator.canShare({ files })); } catch (_) { return false; }
+}
+function capUpdateControls() {
+  const items = CAP.items || [];
+  const files = capShareFiles(items);
+  const shareBtn = $('#capShare'), copyBtn = $('#capCopy'), saveBtn = $('#capSave');
+  const canOne = capCanShareFiles(files.slice(0, 1));
+  const canAll = files.length > 1 && capCanShareFiles(files);
+  const canShare = canAll || canOne;
   const canCopy = !!(navigator.clipboard && window.ClipboardItem);
-  const shareBtn = $('#capShare'), copyBtn = $('#capCopy');
-  if (shareBtn) shareBtn.disabled = !canShare;
+  if (shareBtn) {
+    shareBtn.disabled = !canShare;
+    shareBtn.textContent = items.length > 1 ? `📤 공유하기 (${items.length}장)` : '공유하기';
+  }
   if (copyBtn) copyBtn.disabled = !canCopy;
+  if (saveBtn) {
+    saveBtn.disabled = !items.length;
+    saveBtn.textContent = items.length > 1 ? `💾 이미지 저장 (${items.length}장)` : '이미지 저장';
+  }
   const hint = $('#capHint');
   if (hint) {
-    hint.textContent = (canShare
-      ? '공유하기를 누르면 카카오톡을 바로 고를 수 있어요. 붙여넣기용으로 복사만 해도 돼요.'
-      : '이 브라우저는 공유 창을 지원하지 않아요. 이미지 복사나 저장을 써주세요.')
-      + ' 저장이 안 되면 위 이미지를 꾹 눌러 사진첩에 저장해 주세요.';
+    const multi = items.length > 1;
+    let txt;
+    if (multi) {
+      txt = canAll ? `총 ${items.length}장을 한 번에 공유할 수 있어요. 카카오톡을 고르면 모든 장이 전송돼요.`
+        : canOne ? `이 브라우저는 여러 장 동시 공유가 안 돼요 · 1/${items.length} 요약 카드 1장만 공유되고 나머지는 저장해서 올려주세요.`
+        : '이 브라우저는 공유 창을 지원하지 않아요. 각 장을 저장해서 올려주세요.';
+      txt += ' 저장이 안 되면 각 이미지를 꾹 눌러 사진첩에 저장해 주세요.';
+    } else {
+      txt = (canShare
+        ? '공유하기를 누르면 카카오톡을 바로 고를 수 있어요. 붙여넣기용으로 복사만 해도 돼요.'
+        : '이 브라우저는 공유 창을 지원하지 않아요. 이미지 복사나 저장을 써주세요.')
+        + ' 저장이 안 되면 위 이미지를 꾹 눌러 사진첩에 저장해 주세요.';
+    }
+    hint.textContent = txt;
+  }
+}
+function capRenderPreview() {
+  const items = CAP.items || [];
+  const multi = items.length > 1;
+  const modal = $('#capModal');
+  if (modal) modal.classList.toggle('multi', multi);
+  const img = $('#capImg');
+  if (img && items[0]) {
+    const src = items[0].dataUrl || items[0].url || '';
+    if (src) img.src = src;
+    img.alt = `${items[0].name} 미리보기`;
+    img.setAttribute('draggable', 'false');
+  }
+  const box = $('#capMulti');
+  if (box) {
+    box.hidden = !multi;
+    if (multi) {
+      const escA = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      box.innerHTML = items.map((it, i) => {
+        const src = it.dataUrl || it.url || '';
+        const dim = it.canvas ? ` · ${it.canvas.width}×${it.canvas.height}` : '';
+        return `<div class="cap-page" data-i="${i}">`
+          + `<div class="cap-ptop"><span class="cap-pnum">${i + 1}/${items.length}</span>`
+          + `<button type="button" class="cap-pg-save" data-i="${i}">💾 이 장 저장${dim}</button></div>`
+          + (src ? `<img src="${src}" alt="${escA(it.name)} ${i + 1}번째 장" draggable="false" />` : '')
+          + '</div>';
+      }).join('');
+      box.querySelectorAll('.cap-pg-save').forEach((b) => { b.onclick = () => capSaveItem(+b.dataset.i); });
+    } else {
+      box.innerHTML = '';
+    }
   }
   const meta = $('#capMeta');
-  if (meta && cv) {
-    const kb = Math.max(1, Math.round(blob.size / 1024));
-    meta.textContent = `${cv.width}×${cv.height}px · ${kb}KB`;
+  if (meta && items.length) {
+    let bytes = 0, maxW = 0, maxH = 0;
+    items.forEach((it) => {
+      if (it.blob) bytes += it.blob.size;
+      else if (it.dataUrl) bytes += Math.round(it.dataUrl.length * 3 / 4);
+      if (it.canvas) { maxW = Math.max(maxW, it.canvas.width); maxH = Math.max(maxH, it.canvas.height); }
+    });
+    const kb = Math.max(1, Math.round(bytes / 1024));
+    if (multi) {
+      meta.textContent = `총 ${items.length}장 · ${maxW || 1080}×${maxH}px 이하 · 고화질 · ${kb}KB`;
+    } else {
+      const c = items[0].canvas;
+      const wh = c ? `${c.width}×${c.height}px` : (maxW ? `${maxW}×${maxH}px` : '');
+      meta.textContent = wh ? `${wh} · ${kb}KB` : `${kb}KB`;
+    }
   }
+  capUpdateControls();
+}
+function openCapModal(blobOrItems, name, text, cv, extraCanvases) {
+  const defText = text || `${window.ML ? ML.brand() : '마켓라이브'} · ${window.ML ? ML.t('실시간 시세') : '실시간 시세'}\nhttps://${CAP_SITE}/`;
+  let raw = [];
+  if (Array.isArray(blobOrItems)) raw = blobOrItems.slice();
+  else if (Array.isArray(extraCanvases) && extraCanvases.length) {
+    /* v4.8.10 · 4번째 인자 extraCanvases — 캔버스 여러 장을 이어 붙여 다중 카드로 */
+    const nAll = 1 + extraCanvases.length;
+    raw = [{ blob: blobOrItems, canvas: cv || null, name: capSuffixName(name || 'market-live.png', 0, nAll) }];
+    extraCanvases.forEach((c, k) => raw.push({ canvas: c, name: capSuffixName(name || 'market-live.png', k + 1, nAll) }));
+  } else {
+    raw = [{ blob: blobOrItems, canvas: cv || null, name: name }];
+  }
+  capReleaseItems();
+  if (CAP.url) { URL.revokeObjectURL(CAP.url); CAP.url = ''; }
+  const baseName = name || 'market-live.png';
+  const items = [];
+  raw.forEach((r, i) => {
+    let it = null;
+    if (r && r.blob) it = { blob: r.blob, canvas: r.canvas || null, dataUrl: r.dataUrl || capDataUrlOf(r.canvas), name: r.name || capSuffixName(baseName, i, raw.length) };
+    else if (r && typeof Blob !== 'undefined' && r instanceof Blob) it = { blob: r, canvas: null, dataUrl: '', name: capSuffixName(baseName, i, raw.length) };
+    else if (r && r.canvas && typeof r.canvas.toDataURL === 'function') it = { blob: null, canvas: r.canvas, dataUrl: capDataUrlOf(r.canvas), name: r.name || capSuffixName(baseName, i, raw.length) };
+    else if (r && typeof r.toDataURL === 'function') it = { blob: null, canvas: r, dataUrl: capDataUrlOf(r), name: capSuffixName(baseName, i, raw.length) };
+    if (it) items.push(it);
+  });
+  CAP.items = items;
+  CAP.text = defText;
+  const first = items[0] || { blob: null, canvas: null, dataUrl: '', name: baseName };
+  CAP.blob = first.blob; CAP.name = first.name; CAP.dataUrl = first.dataUrl || '';
+  CAP.url = first.blob ? URL.createObjectURL(first.blob) : '';
+  items.forEach((it) => {
+    if (!it.url && it.blob) { try { it.url = URL.createObjectURL(it.blob); } catch (_) {} }
+    if (!it.dataUrl && it.blob) {
+      try {
+        const fr = new FileReader();
+        fr.onload = () => { it.dataUrl = String(fr.result || ''); capRenderPreview(); };
+        fr.readAsDataURL(it.blob);
+      } catch (_) {}
+    }
+  });
+  capRenderPreview();
   $('#capBack').hidden = false;
   $('#capModal').hidden = false;
+  /* 4번째 인자 extraCanvases 등 blob 이 없는 항목은 toBlob 으로 채운 뒤 상태를 갱신 */
+  if (items.some((it) => !it.blob)) {
+    Promise.all(items.map(capEnsureItemBlob)).then(() => {
+      items.forEach((it) => { if (!it.url && it.blob) { try { it.url = URL.createObjectURL(it.blob); } catch (_) {} } });
+      capRenderPreview();
+    });
+  }
 }
 function closeCapModal() {
   $('#capModal').hidden = true;
@@ -11895,39 +12036,70 @@ function closeCapModal() {
   const url = CAP.url;
   CAP.url = '';
   CAP.dataUrl = '';
+  const items = CAP.items || [];
+  CAP.items = [];
+  CAP.blob = null;
   if (url) setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 400);
+  items.forEach((it) => {
+    if (it && it.url) {
+      const u = it.url; it.url = '';
+      setTimeout(() => { try { URL.revokeObjectURL(u); } catch (_) {} }, 400);
+    }
+  });
+  const modal = $('#capModal'); if (modal) modal.classList.remove('multi');
+  const box = $('#capMulti'); if (box) { box.hidden = true; box.innerHTML = ''; }
 }
 
 async function capShare() {
-  if (!CAP.blob) return;
-  let file = null;
-  try { file = new File([CAP.blob], CAP.name || 'market-live.png', { type:'image/png' }); } catch (_) {}
-  if (!file || !navigator.canShare || !navigator.canShare({ files:[file] })) {
+  const items = CAP.items || [];
+  if (!items.length) return;
+  await Promise.all(items.map(capEnsureItemBlob));
+  capUpdateControls();
+  const files = capShareFiles(items);
+  if (!files.length) { toast('공유할 이미지를 준비하지 못했어요 · 저장을 눌러주세요'); return; }
+  let shareFiles = files;
+  let multiNote = '';
+  if (files.length > 1 && !capCanShareFiles(files)) {
+    if (capCanShareFiles([files[0]])) {
+      shareFiles = [files[0]];
+      multiNote = `이 브라우저는 여러 장 동시 공유가 안 돼요 · 1/${files.length} 요약 카드만 공유했어요`;
+    } else {
+      toast('이 브라우저는 공유를 지원하지 않아요 · 저장해서 카톡에 올려주세요');
+      return;
+    }
+  } else if (!capCanShareFiles(files)) {
     toast('이 브라우저는 공유를 지원하지 않아요 · 저장해서 카톡에 올려주세요');
     return;
   }
   try {
-    await navigator.share({ files:[file], title: (window.ML ? ML.t('마켓라이브 · 실시간 시세') : '마켓라이브 · 실시간 시세'), text: CAP.text });
-    toast('공유 완료! 단톡방에 올라갔는지 확인해 주세요');
+    await navigator.share({ files: shareFiles, title: (window.ML ? ML.t('마켓라이브 · 실시간 시세') : '마켓라이브 · 실시간 시세'), text: CAP.text });
+    toast(multiNote || (files.length > 1
+      ? `카드 ${files.length}장을 한 번에 공유했어요! 단톡방에 올라갔는지 확인해 주세요`
+      : '공유 완료! 단톡방에 올라갔는지 확인해 주세요'));
   } catch (e) {
     if (e && e.name === 'AbortError') return;   // 사용자가 공유 창을 닫음
     toast('공유를 열지 못했어요 · 이미지 복사나 저장을 써주세요');
   }
 }
 async function capCopy() {
-  if (!CAP.blob) return;
+  const items = CAP.items || [];
+  if (!items.length) return;
   if (!navigator.clipboard || !window.ClipboardItem) {
     toast('이 브라우저는 이미지 복사를 지원하지 않아요 · 저장을 눌러주세요');
     return;
   }
+  await capEnsureItemBlob(items[0]);
+  const blob = items[0].blob;
+  if (!blob) { toast('복사할 이미지를 준비하지 못했어요 · 이미지 저장을 눌러주세요'); return; }
+  const multi = items.length > 1;
   try {
-    await navigator.clipboard.write([new ClipboardItem({ 'image/png': CAP.blob })]);
-    toast('이미지가 복사되었어요! 카톡에 붙여넣기 하세요');
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+    toast(multi ? `1/${items.length} 요약 카드를 복사했어요! 카톡에 붙여넣기 하세요` : '이미지가 복사되었어요! 카톡에 붙여넣기 하세요');
     return;
   } catch (_) {}
   try {
-    await navigator.clipboard.write([new ClipboardItem({ 'image/png': Promise.resolve(CAP.blob) })]);
-    toast('이미지가 복사되었어요! 카톡에 붙여넣기 하세요');
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': Promise.resolve(blob) })]);
+    toast(multi ? `1/${items.length} 요약 카드를 복사했어요! 카톡에 붙여넣기 하세요` : '이미지가 복사되었어요! 카톡에 붙여넣기 하세요');
   } catch (_) {
     toast('복사가 안 됐어요 · 이미지 저장을 눌러주세요');
   }
@@ -11946,8 +12118,35 @@ function capDownload() {
     return true;
   } catch (_) { return false; }
 }
-function capSave() {
-  if (!CAP.blob && !CAP.dataUrl) return;
+function capDownloadItem(i) {
+  const it = (CAP.items || [])[i];
+  if (!it) return false;
+  const href = it.dataUrl || it.url || '';
+  if (!href) return false;
+  try {
+    const a = document.createElement('a');
+    a.href = href;
+    a.download = it.name || 'market-live.png';
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    return true;
+  } catch (_) { return false; }
+}
+function capSaveItem(i) {
+  const it = (CAP.items || [])[i];
+  if (!it) return;
+  const go = () => {
+    if (capDownloadItem(i)) toast(`${i + 1}번째 장을 저장했어요`, 2200);
+    else toast('저장하지 못했어요 · 이미지를 꾹 눌러 저장해 주세요', 2600);
+  };
+  if (it.dataUrl || it.url) { go(); return; }
+  capEnsureItemBlob(it).then(() => { if (it.blob && !it.url) { try { it.url = URL.createObjectURL(it.blob); } catch (_) {} } go(); });
+}
+async function capSave() {
+  const items = CAP.items || [];
+  if (!items.length) return;
   /* v4.8.8 · 안드로이드 PWA·카카오톡/인앱 브라우저는 blob: URL 에 <a download> 를 걸어도
      저장이 무시되는 경우가 많다 — 인앱이면 공유 시트(사진 저장)를 먼저 열고,
      일반 브라우저는 다운로드를 시도한 뒤 "꾹 눌러 저장" 안내를 함께 보여준다. */
@@ -11955,6 +12154,29 @@ function capSave() {
   const inApp = /KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\/|; wv\)/i.test(ua);
   let standalone = false;
   try { standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true; } catch (_) {}
+  if (items.length > 1) {
+    /* v4.8.10 · 분할 카드 — 모든 장을 순차 저장(인앱은 공유 시트로 전체 저장 시도) */
+    await Promise.all(items.map(capEnsureItemBlob));
+    items.forEach((it) => { if (!it.url && it.blob) { try { it.url = URL.createObjectURL(it.blob); } catch (_) {} } });
+    const files = capShareFiles(items);
+    if ((inApp || standalone) && capCanShareFiles(files) && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ files, title: '마켓라이브 이미지', text: CAP.text || '' });
+        toast('저장 창에서 사진 저장을 골라주세요 · 안 뜨면 각 이미지를 꾹 눌러 저장해 주세요', 3600);
+        return;
+      } catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    let saved = 0;
+    for (let i = 0; i < items.length; i++) {
+      if (capDownloadItem(i)) saved++;
+      await new Promise((res) => setTimeout(res, 320));
+    }
+    toast(saved
+      ? `총 ${items.length}장을 순서대로 저장했어요 · 안 되면 각 이미지를 꾹 눌러 저장해 주세요`
+      : '저장하지 못했어요 · 각 이미지를 꾹 눌러 저장해 주세요', 3600);
+    return;
+  }
+  if (!CAP.blob && !CAP.dataUrl) return;
   let file = null;
   try { if (CAP.blob) file = new File([CAP.blob], CAP.name || 'market-live.png', { type: 'image/png' }); } catch (_) {}
   const canShare = !!(file && navigator.canShare && navigator.canShare({ files: [file] }));

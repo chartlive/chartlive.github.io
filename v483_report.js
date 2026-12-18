@@ -9,7 +9,7 @@
    ══════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '4.8.9';
+  var VERSION = '4.8.10';
   var WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
   var DEEPLINK = 'https://chartlive.github.io/?nav=report';
   var CACHE_KEY = 'ml.v485.latest';
@@ -944,216 +944,267 @@
     out.sort(function (a, b) { return rank(a.key) - rank(b.key); });
     return out.slice(0, 8);
   }
-  /* v4.8.9 · 카드 이미지 — 모달과 같은 구조화 블록(표·리스트·불릿)을 그린다 */
-  function buildCardCanvas(rep) {
+  /* v4.8.10 · 카드 이미지 — 고화질 분할(1/N 요약·전략 + 2/N~ 상세 표·일정).
+     한 장 1080px 폭 · 세로 1,920px 이내(최대 2,160px)로 자동 분할한다.
+     · 1/N : 헤더(1/N 뱃지) + 핵심 지표 4×2 + 📌 한눈에 보기 + 🎯 한 줄 전략 + 딥링크
+     · 2/N~ : 섹션 1~4 블록(지수·수급·시간외·일정·헤드라인)을 블록 단위로 끊어 배치 */
+  function buildCardCanvases(rep) {
     var W = 1080, PAD = 56, INNER = W - PAD * 2;
+    var MAX_H = 1920, HARD_H = 2160, FOOTER_RESERVE = 126, DETAIL_TOP = 112;
     var meta = typeMeta(rep.type);
-    var cv = document.createElement('canvas');
-    cv.width = W; cv.height = 10;
-    var ctx = cv.getContext('2d');
+
+    var mcv = document.createElement('canvas'); mcv.width = W; mcv.height = 10;
+    var mctx = mcv.getContext('2d');
 
     var TX = '#eef3ff', TX2 = '#a8b6d4', TX3 = '#7d8db0', UP = '#f87171', DOWN = '#60a5fa', BLUE = '#9db6ff', GOLD = '#f6b73c';
     var FILL = 'rgba(255,255,255,0.055)', STROKE = 'rgba(255,255,255,0.11)', LINES = 'rgba(255,255,255,0.08)';
     var F = function (w, s) { return w + ' ' + s + 'px ' + CARD_FONT; };
     function dirColor(p) { var d = dirOf(p); return d === 'up' ? UP : d === 'down' ? DOWN : TX2; }
-    function wrap(text, font, maxW, maxLines) { ctx.font = font; return wrapLines(ctx, String(text || ''), maxW, maxLines); }
-    function fit(text, font, maxW) { ctx.font = font; return fitText(ctx, String(text == null ? '' : text), maxW); }
+    function wrap(text, font, maxW, maxLines) { mctx.font = font; return wrapLines(mctx, String(text || ''), maxW, maxLines); }
+    function fit(text, font, maxW) { mctx.font = font; return fitText(mctx, String(text == null ? '' : text), maxW); }
 
-    var plan = [];
-    function rect(x, y, w, h, r, fill, stroke) { plan.push({ k: 'rect', x: x, y: y, w: w, h: h, r: r, fill: fill || null, stroke: stroke || null }); }
-    function hline(x, y, w, c) { plan.push({ k: 'line', x: x, y: y, w: w, c: c || LINES }); }
-    function text(x, y, t, font, color, align) { plan.push({ k: 't', x: x, y: y, t: String(t == null ? '' : t), f: font, c: color, a: align || 'left' }); }
-    function rich(x, y, t, font, color) { plan.push({ k: 'r', x: x, y: y, t: String(t == null ? '' : t), f: font, c: color }); }
+    function opsOn(ops) {
+      return {
+        ops: ops,
+        rect: function (x, y, w, h, r, fill, stroke) { ops.push({ k: 'rect', x: x, y: y, w: w, h: h, r: r, fill: fill || null, stroke: stroke || null }); },
+        hline: function (x, y, w, c) { ops.push({ k: 'line', x: x, y: y, w: w, c: c || LINES }); },
+        text: function (x, y, t, font, color, align) { ops.push({ k: 't', x: x, y: y, t: String(t == null ? '' : t), f: font, c: color, a: align || 'left' }); },
+        rich: function (x, y, t, font, color) { ops.push({ k: 'r', x: x, y: y, t: String(t == null ? '' : t), f: font, c: color }); },
+      };
+    }
+    function newOps() { return opsOn([]); }
 
-    /* ── 헤더 ── */
-    var cy = PAD + 8;
-    text(PAD, cy + 22, '📰 마켓라이브 시황 리포트', F(850, 24), BLUE);
-    var badgeTxt = meta.icon + ' ' + meta.label;
-    ctx.font = F(850, 22);
-    var bw = ctx.measureText(badgeTxt).width + 34;
-    rect(W - PAD - bw, cy - 2, bw, 36, 10, meta.color || '#6d5efc', null);
-    text(W - PAD - bw / 2, cy + 23, badgeTxt, F(850, 22), '#ffffff', 'center');
-    cy += 58;
-    var titleLs = wrap(rep.title || '마켓라이브 시황 리포트', F(850, 46), INNER, 2);
-    titleLs.forEach(function (ln) { text(PAD, cy + 42, ln, F(850, 46), TX); cy += 56; });
-    cy += 6;
-    text(PAD, cy + 26, (rep.dateLabel || rep.date || '') + ' · ' + (rep.source === 'ai' ? 'AI 편집 시황 리포트' : '수집 수치 시황 리포트'), F(700, 24), TX2);
-    cy += 40 + 22;
-
-    /* ── 핵심 지표 4×2 ── */
-    var mm = pickCardMetrics(rep.metrics, rep.type);
-    if (mm.length) {
-      var cols = 4, gap = 14, cw = (INNER - gap * (cols - 1)) / cols, ch = 94;
-      mm.forEach(function (m, i) {
-        var cx = PAD + (i % cols) * (cw + gap), yy = cy + Math.floor(i / cols) * (ch + 14);
-        rect(cx, yy, cw, ch, 16, FILL, STROKE);
-        text(cx + 14, yy + 28, fit(m.label, F(750, 19), cw - 26), F(750, 19), TX3);
-        text(cx + 14, yy + 60, fit(m.value, F(850, 27), cw - 26), F(850, 27), TX);
-        var tail = m.pctText || (m.chgText ? '(' + m.chgText + ')' : '');
-        text(cx + 14, yy + 84, fit(tail, F(800, 20), cw - 26), F(800, 20), dirColor(tail));
-      });
-      cy += Math.ceil(mm.length / cols) * (ch + 14) + 10;
+    /* ── 블록 1개를 [cy → end] 로 계획한다(그리지 않고 op만 쌓는다) ── */
+    function planBlock(b, cy) {
+      var p = newOps();
+      if (b.type === 'prose') {
+        var ls = wrap(b.text, F(550, 24), INNER, 12);
+        ls.forEach(function (ln) { p.rich(PAD, cy + 24, ln, F(550, 24), TX2); cy += 35; });
+        cy += 6;
+      } else if (b.type === 'quotes') {
+        var qr = b.rows || [];
+        if (!qr.length) return { ops: [], end: cy };
+        if (b.caption) { p.text(PAD, cy + 22, b.caption, F(800, 22), BLUE); cy += 32; }
+        var rh = 46, h = qr.length * rh + 10;
+        p.rect(PAD, cy, INNER, h, 16, FILL, STROKE);
+        var vRight = PAD + INNER - 132, pRight = PAD + INNER - 18;
+        qr.forEach(function (r, i) {
+          var ry = cy + 5 + i * rh;
+          if (i > 0) p.hline(PAD + 14, ry, INNER - 28, LINES);
+          p.text(PAD + 16, ry + 30, fit(r.name, F(750, 23), INNER - 300), F(750, 23), TX);
+          if (r.val) p.text(vRight, ry + 30, r.val, F(850, 23), TX, 'right');
+          if (r.pct) p.text(pRight, ry + 30, r.pct, F(800, 22), dirColor(r.pct), 'right');
+        });
+        cy += h + 12;
+      } else if (b.type === 'ext') {
+        var er = b.rows || [];
+        if (!er.length) return { ops: [], end: cy };
+        var lbl = b.extLabel === '애프터마켓' ? '애프터마켓' : (b.extLabel || '시간외');
+        var capMain = String(b.caption || '시간외 시장').replace(/\s*\([^)]*\)\s*$/, '').trim() || '시간외 시장';
+        p.text(PAD, cy + 22, capMain, F(800, 22), BLUE);
+        p.text(PAD + INNER, cy + 22, '정규장 → ' + lbl, F(700, 20), TX3, 'right');
+        cy += 32;
+        var headH = 36, erh = 62, eh = headH + er.length * erh + 10;
+        p.rect(PAD, cy, INNER, eh, 16, FILL, STROKE);
+        var c2 = PAD + INNER * 0.60, c3 = PAD + INNER - 16;
+        p.text(PAD + 16, cy + 24, '종목', F(750, 20), TX3);
+        p.text(c2, cy + 24, '정규장', F(750, 20), TX3, 'right');
+        p.text(c3, cy + 24, lbl, F(750, 20), TX3, 'right');
+        er.forEach(function (r, i) {
+          var ry = cy + headH + i * erh;
+          if (i > 0) p.hline(PAD + 14, ry, INNER - 28, LINES);
+          p.text(PAD + 16, ry + 38, fit(r.name, F(800, 24), INNER * 0.30), F(800, 24), TX);
+          p.text(c2, ry + 27, r.regV, F(850, 24), TX, 'right');
+          p.text(c2, ry + 52, r.regP, F(800, 20), dirColor(r.regP), 'right');
+          p.text(c3, ry + 27, r.extV, F(850, 24), TX, 'right');
+          p.text(c3, ry + 52, r.extP, F(800, 20), dirColor(r.extP), 'right');
+        });
+        cy += eh + 12;
+      } else if (b.type === 'flow') {
+        var fr = b.rows || [];
+        if (!fr.length) return { ops: [], end: cy };
+        if (b.caption) { p.text(PAD, cy + 22, b.caption, F(800, 22), BLUE); cy += 32; }
+        var fhH = 36, frh = 62, fh = fhH + fr.length * frh + 10;
+        p.rect(PAD, cy, INNER, fh, 16, FILL, STROKE);
+        var f2 = PAD + INNER * 0.44, f3 = PAD + INNER * 0.70, f4 = PAD + INNER - 16;
+        p.text(PAD + 16, cy + 24, '시장', F(750, 20), TX3);
+        p.text(f2, cy + 24, '외국인', F(750, 20), TX3, 'right');
+        p.text(f3, cy + 24, '기관', F(750, 20), TX3, 'right');
+        p.text(f4, cy + 24, '개인', F(750, 20), TX3, 'right');
+        fr.forEach(function (r, i) {
+          var ry = cy + fhH + i * frh;
+          if (i > 0) p.hline(PAD + 14, ry, INNER - 28, LINES);
+          p.text(PAD + 16, ry + 38, r.market, F(800, 24), TX);
+          [{ x: f2, d: r.foreign }, { x: f3, d: r.inst }, { x: f4, d: r.per }].forEach(function (o) {
+            var col = o.d.dir === '순매수' ? UP : o.d.dir === '순매도' ? DOWN : TX2;
+            p.text(o.x, ry + 27, o.d.v + '억원', F(850, 22), col, 'right');
+            p.text(o.x, ry + 50, o.d.dir, F(750, 19), col, 'right');
+          });
+        });
+        cy += fh + 12;
+      } else if (b.type === 'events') {
+        var evr = b.rows || [];
+        if (!evr.length) return { ops: [], end: cy };
+        if (b.caption) { p.text(PAD, cy + 22, b.caption, F(800, 22), BLUE); cy += 32; }
+        var evh = evr.length * 50 + 12;
+        p.rect(PAD, cy, INNER, evh, 16, FILL, STROKE);
+        evr.forEach(function (e, i) {
+          var ry = cy + 6 + i * 50;
+          if (i > 0) p.hline(PAD + 14, ry, INNER - 28, LINES);
+          p.rect(PAD + 14, ry + 10, 84, 30, 9, 'rgba(79,124,255,0.24)', null);
+          p.text(PAD + 14 + 42, ry + 31, e.time, F(800, 19), BLUE, 'center');
+          p.text(PAD + 108, ry + 32, fit(e.country || '', F(750, 20), 96), F(750, 20), TX2);
+          var bodyTxt = e.event + (e.meta ? '  (' + e.meta + ')' : '');
+          p.text(PAD + 220, ry + 32, fit(bodyTxt, F(700, 22), INNER - 238), F(700, 22), TX);
+        });
+        cy += evh + 12;
+      } else if (b.type === 'heads') {
+        var hr = b.rows || [];
+        if (!hr.length) return { ops: [], end: cy };
+        if (b.caption) { p.text(PAD, cy + 22, b.caption, F(800, 22), BLUE); cy += 32; }
+        var hh = hr.length * 48 + 12;
+        p.rect(PAD, cy, INNER, hh, 16, FILL, STROKE);
+        hr.forEach(function (r, i) {
+          var ry = cy + 6 + i * 48;
+          if (i > 0) p.hline(PAD + 14, ry, INNER - 28, LINES);
+          p.text(PAD + 16, ry + 31, fit(r.src, F(750, 19), 118), F(750, 19), BLUE);
+          p.text(PAD + 146, ry + 31, fit(r.title, F(700, 22), INNER - 164), F(700, 22), TX);
+        });
+        cy += hh + 12;
+      }
+      return { ops: p.ops, end: cy };
     }
 
-    /* ── 한눈에 보기 — 항목별 칩 텍스트(색상 수치) ── */
-    var sums = (rep.summary || []).slice(0, 8);
-    if (sums.length) {
-      text(PAD, cy + 26, '📌 한눈에 보기', F(850, 26), BLUE); cy += 40;
-      sums.forEach(function (s) {
-        var it = parseSummaryItem(s);
-        var composed = (it.label ? it.label + ': ' : '') + it.chips.map(chipText).join(' · ');
-        var ls = wrap(composed, F(600, 22), INNER - 30, 3);
-        rect(PAD + 2, cy + 10, 8, 8, 4, '#6b8cff', null);
-        ls.forEach(function (ln) { rich(PAD + 24, cy + 24, ln, F(600, 22), TX); cy += 31; });
-        cy += 5;
-      });
+    function appendFooter(p, cy) {
       cy += 12;
+      p.hline(PAD, cy, INNER, 'rgba(255,255,255,0.12)');
+      cy += 40;
+      p.text(PAD, cy, '실시간 차트·수급 →', F(850, 24), BLUE);
+      p.text(W - PAD, cy, 'chartlive.github.io/?nav=report', F(800, 24), TX, 'right');
+      cy += 28;
+      p.text(PAD, cy, '마켓라이브 · 무료 공개 시세 기반 · 투자 판단의 책임은 본인에게 있습니다', F(650, 19), TX3);
+      p.text(W - PAD, cy, '{PN}', F(700, 19), TX3, 'right');
+      cy += PAD - 10;
+      return cy;
     }
 
-    /* ── 섹션 — 구조화 블록 ── */
-    function planBlocks(blocks) {
-      blocks.forEach(function (b) {
-        if (b.type === 'prose') {
-          var ls = wrap(b.text, F(550, 23), INNER, 12);
-          ls.forEach(function (ln) { rich(PAD, cy + 22, ln, F(550, 23), TX2); cy += 34; });
+    /* ── 1/N 페이지 : 요약·전략 ── */
+    function planSummaryPage() {
+      var p = newOps();
+      var cy = PAD + 14;
+      p.text(PAD, cy + 24, '📰 마켓라이브 시황 리포트', F(850, 26), BLUE);
+      var pillW = 94, pillX = W - PAD - pillW;
+      p.rect(pillX, cy - 4, pillW, 40, 12, '#4f7cff', null);
+      p.text(pillX + pillW / 2, cy + 23, '{PN}', F(850, 23), '#ffffff', 'center');
+      var badgeTxt = meta.icon + ' ' + meta.label;
+      mctx.font = F(850, 22);
+      var bw = mctx.measureText(badgeTxt).width + 36;
+      p.rect(pillX - 12 - bw, cy - 4, bw, 40, 12, meta.color || '#6d5efc', null);
+      p.text(pillX - 12 - bw / 2, cy + 23, badgeTxt, F(850, 22), '#ffffff', 'center');
+      cy += 60;
+      var titleLs = wrap(rep.title || '마켓라이브 시황 리포트', F(850, 48), INNER, 2);
+      titleLs.forEach(function (ln) { p.text(PAD, cy + 44, ln, F(850, 48), TX); cy += 60; });
+      cy += 4;
+      p.text(PAD, cy + 26, (rep.dateLabel || rep.date || '') + ' · ' + (rep.source === 'ai' ? 'AI 편집 시황 리포트' : '수집 수치 시황 리포트'), F(700, 24), TX2);
+      cy += 62;
+
+      /* 핵심 지표 4×2 */
+      var mm = pickCardMetrics(rep.metrics, rep.type);
+      if (mm.length) {
+        var cols = 4, gap = 14, cw = (INNER - gap * (cols - 1)) / cols, ch = 102;
+        mm.forEach(function (m, i) {
+          var cx = PAD + (i % cols) * (cw + gap), yy = cy + Math.floor(i / cols) * (ch + 14);
+          p.rect(cx, yy, cw, ch, 16, FILL, STROKE);
+          p.text(cx + 14, yy + 30, fit(m.label, F(750, 21), cw - 26), F(750, 21), TX3);
+          p.text(cx + 14, yy + 64, fit(m.value, F(850, 29), cw - 26), F(850, 29), TX);
+          var tail = m.pctText || (m.chgText ? '(' + m.chgText + ')' : '');
+          p.text(cx + 14, yy + 91, fit(tail, F(800, 22), cw - 26), F(800, 22), dirColor(tail));
+        });
+        cy += Math.ceil(mm.length / cols) * (ch + 14) + 12;
+      }
+
+      /* 📌 한눈에 보기 */
+      var sums = (rep.summary || []).slice(0, 8);
+      if (sums.length) {
+        p.text(PAD, cy + 28, '📌 한눈에 보기', F(850, 28), BLUE); cy += 44;
+        sums.forEach(function (s) {
+          var it = parseSummaryItem(s);
+          var composed = (it.label ? it.label + ': ' : '') + it.chips.map(chipText).join(' · ');
+          var ls = wrap(composed, F(600, 24), INNER - 30, 3);
+          p.rect(PAD + 2, cy + 12, 9, 9, 4.5, '#6b8cff', null);
+          ls.forEach(function (ln) { p.rich(PAD + 26, cy + 26, ln, F(600, 24), TX); cy += 34; });
           cy += 6;
-        } else if (b.type === 'quotes') {
-          var qr = b.rows || [];
-          if (!qr.length) return;
-          if (b.caption) { text(PAD, cy + 20, b.caption, F(800, 21), BLUE); cy += 30; }
-          var rh = 42, h = qr.length * rh + 8;
-          rect(PAD, cy, INNER, h, 16, FILL, STROKE);
-          var vRight = PAD + INNER - 118, pRight = PAD + INNER - 18;
-          qr.forEach(function (r, i) {
-            var ry = cy + 4 + i * rh;
-            if (i > 0) hline(PAD + 14, ry, INNER - 28, LINES);
-            text(PAD + 16, ry + 28, fit(r.name, F(750, 21), INNER - 290), F(750, 21), TX);
-            if (r.val) text(vRight, ry + 28, r.val, F(850, 21), TX, 'right');
-            if (r.pct) text(pRight, ry + 28, r.pct, F(800, 20), dirColor(r.pct), 'right');
-          });
-          cy += h + 10;
-        } else if (b.type === 'ext') {
-          var er = b.rows || [];
-          if (!er.length) return;
-          var lbl = b.extLabel || '시간외';
-          var capMain = String(b.caption || '시간외 시장').replace(/\s*\([^)]*\)\s*$/, '').trim() || '시간외 시장';
-          text(PAD, cy + 20, capMain, F(800, 21), BLUE);
-          text(PAD + INNER, cy + 20, '정규장 → ' + lbl, F(700, 17), TX3, 'right');
-          cy += 30;
-          var headH = 32, erh = 58, eh = headH + er.length * erh + 8;
-          rect(PAD, cy, INNER, eh, 16, FILL, STROKE);
-          var c2 = PAD + INNER * 0.62, c3 = PAD + INNER - 16;
-          text(PAD + 16, cy + 22, '종목', F(750, 17), TX3);
-          text(c2, cy + 22, '정규장', F(750, 17), TX3, 'right');
-          text(c3, cy + 22, lbl, F(750, 17), TX3, 'right');
-          er.forEach(function (r, i) {
-            var ry = cy + headH + i * erh;
-            if (i > 0) hline(PAD + 14, ry, INNER - 28, LINES);
-            text(PAD + 16, ry + 35, fit(r.name, F(800, 22), INNER * 0.30), F(800, 22), TX);
-            text(c2, ry + 25, r.regV, F(850, 22), TX, 'right');
-            text(c2, ry + 48, r.regP, F(800, 18), dirColor(r.regP), 'right');
-            text(c3, ry + 25, r.extV, F(850, 22), TX, 'right');
-            text(c3, ry + 48, r.extP, F(800, 18), dirColor(r.extP), 'right');
-          });
-          cy += eh + 12;
-        } else if (b.type === 'flow') {
-          var fr = b.rows || [];
-          if (!fr.length) return;
-          if (b.caption) { text(PAD, cy + 20, b.caption, F(800, 21), BLUE); cy += 30; }
-          var fhH = 30, frh = 56, fh = fhH + fr.length * frh + 8;
-          rect(PAD, cy, INNER, fh, 16, FILL, STROKE);
-          var f2 = PAD + INNER * 0.46, f3 = PAD + INNER * 0.72, f4 = PAD + INNER - 16;
-          text(PAD + 16, cy + 21, '시장', F(750, 17), TX3);
-          text(f2, cy + 21, '외국인', F(750, 17), TX3, 'right');
-          text(f3, cy + 21, '기관', F(750, 17), TX3, 'right');
-          text(f4, cy + 21, '개인', F(750, 17), TX3, 'right');
-          fr.forEach(function (r, i) {
-            var ry = cy + fhH + i * frh;
-            if (i > 0) hline(PAD + 14, ry, INNER - 28, LINES);
-            text(PAD + 16, ry + 34, r.market, F(800, 21), TX);
-            [{ x: f2, d: r.foreign }, { x: f3, d: r.inst }, { x: f4, d: r.per }].forEach(function (o) {
-              var col = o.d.dir === '순매수' ? UP : o.d.dir === '순매도' ? DOWN : TX2;
-              text(o.x, ry + 25, o.d.v + '억원', F(850, 20), col, 'right');
-              text(o.x, ry + 46, o.d.dir, F(750, 16), col, 'right');
-            });
-          });
-          cy += fh + 10;
-        } else if (b.type === 'events') {
-          var evr = b.rows || [];
-          if (!evr.length) return;
-          if (b.caption) { text(PAD, cy + 20, b.caption, F(800, 21), BLUE); cy += 30; }
-          var evh = evr.length * 44 + 10;
-          rect(PAD, cy, INNER, evh, 16, FILL, STROKE);
-          evr.forEach(function (e, i) {
-            var ry = cy + 5 + i * 44;
-            if (i > 0) hline(PAD + 14, ry, INNER - 28, LINES);
-            rect(PAD + 14, ry + 9, 74, 26, 8, 'rgba(79,124,255,0.24)', null);
-            text(PAD + 14 + 37, ry + 28, e.time, F(800, 16), BLUE, 'center');
-            text(PAD + 100, ry + 28, e.country || '', F(750, 17), TX2);
-            var bodyTxt = e.event + (e.meta ? '  (' + e.meta + ')' : '');
-            text(PAD + 196, ry + 28, fit(bodyTxt, F(700, 20), INNER - 212), F(700, 20), TX);
-          });
-          cy += evh + 10;
-        } else if (b.type === 'heads') {
-          var hr = b.rows || [];
-          if (!hr.length) return;
-          if (b.caption) { text(PAD, cy + 20, b.caption, F(800, 21), BLUE); cy += 30; }
-          var hh = hr.length * 40 + 10;
-          rect(PAD, cy, INNER, hh, 16, FILL, STROKE);
-          hr.forEach(function (r, i) {
-            var ry = cy + 5 + i * 40;
-            if (i > 0) hline(PAD + 14, ry, INNER - 28, LINES);
-            text(PAD + 16, ry + 26, fit(r.src, F(750, 16), 104), F(750, 16), BLUE);
-            text(PAD + 130, ry + 26, fit(r.title, F(700, 20), INNER - 148), F(700, 20), TX);
-          });
-          cy += hh + 10;
-        }
-      });
+        });
+        cy += 14;
+      }
+
+      /* 🎯 한 줄 전략 */
+      if (rep.strategy) {
+        var stL = wrap(rep.strategy, F(700, 25), INNER - 44, 6);
+        var bh = 62 + stL.length * 36 + 16;
+        p.rect(PAD, cy, INNER, bh, 18, 'rgba(246,183,60,0.14)', 'rgba(246,183,60,0.45)');
+        p.text(PAD + 20, cy + 34, '🎯 한 줄 전략', F(850, 24), GOLD);
+        stL.forEach(function (ln, i) { p.rich(PAD + 20, cy + 72 + i * 36, ln, F(700, 25), TX); });
+        cy += bh + 20;
+      }
+      var endY = appendFooter(p, cy);
+      return { kind: 'summary', ops: p.ops, h: Math.min(HARD_H, Math.ceil(endY)) };
     }
-    (rep.sections || []).forEach(function (s) {
-      hline(PAD, cy - 8, INNER, 'rgba(255,255,255,0.12)');
-      cy += 14;
-      text(PAD, cy + 26, fit(((s.icon ? s.icon + ' ' : '') + (s.title || '')), F(850, 26), INNER), F(850, 26), TX);
+
+    /* ── 2/N~ 페이지 : 상세 ── */
+    function newDetailPage() {
+      var p = newOps();
+      p.text(PAD, 64, '📰 마켓라이브 시황 리포트 · {PN}', F(850, 25), BLUE);
+      p.text(W - PAD, 64, rep.dateLabel || rep.date || '', F(700, 20), TX2, 'right');
+      p.hline(PAD, 88, INNER, 'rgba(255,255,255,0.12)');
+      return { kind: 'detail', ops: p.ops, cy: DETAIL_TOP, hasContent: false, h: 0 };
+    }
+    function planSectionHead(title, cy, cont) {
+      var p = newOps();
+      p.hline(PAD, cy, INNER, 'rgba(255,255,255,0.14)');
+      cy += 16;
+      p.text(PAD, cy + 28, fit(title + (cont ? ' (계속)' : ''), F(850, 28), INNER), F(850, 28), TX);
       cy += 42;
-      planBlocks(safeParseBlocks(s, rep));
-      cy += 12;
-    });
-
-    /* ── 한 줄 전략 ── */
-    if (rep.strategy) {
-      var stL = wrap(rep.strategy, F(700, 24), INNER - 40, 6);
-      var bh = 56 + stL.length * 34 + 16;
-      rect(PAD, cy, INNER, bh, 18, 'rgba(246,183,60,0.14)', 'rgba(246,183,60,0.45)');
-      text(PAD + 20, cy + 32, '🎯 한 줄 전략', F(850, 22), GOLD);
-      stL.forEach(function (ln, i) { rich(PAD + 20, cy + 68 + i * 34, ln, F(700, 24), TX); });
-      cy += bh + 20;
+      return { ops: p.ops, end: cy + 8 };
+    }
+    function finishDetail(pg) {
+      if (pg._done) return;
+      pg._done = true;
+      var p = opsOn(pg.ops);
+      var endY = appendFooter(p, pg.cy + 6);
+      pg.h = Math.min(HARD_H, Math.ceil(endY));
     }
 
-    /* ── 푸터 ── */
-    cy += 10;
-    hline(PAD, cy, INNER, 'rgba(255,255,255,0.12)');
-    cy += 38;
-    text(PAD, cy, '실시간 차트·수급 →', F(850, 24), BLUE);
-    text(W - PAD, cy, 'chartlive.github.io/?nav=report', F(800, 24), TX, 'right');
-    cy += 30;
-    text(PAD, cy, '마켓라이브 · 무료 공개 시세 기반 · 투자 판단의 책임은 본인에게 있습니다', F(650, 19), TX3);
-    cy += PAD - 8;
-    cv.height = Math.ceil(cy);
-    ctx = cv.getContext('2d');
+    var pages = [planSummaryPage()];
+    var pg = newDetailPage();
+    pages.push(pg);
+    (rep.sections || []).forEach(function (s) {
+      var blocks = safeParseBlocks(s, rep);
+      if (!blocks.length) return;
+      var title = ((s.icon ? s.icon + ' ' : '') + (s.title || '')).trim() || '시황 상세';
+      var headOnPage = false, renderedAny = false;
+      blocks.forEach(function (b) {
+        var hPlan = null;
+        var ty = pg.cy;
+        if (!headOnPage) { hPlan = planSectionHead(title, ty, renderedAny); ty = hPlan.end; }
+        var bPlan = planBlock(b, ty);
+        if (bPlan.end + FOOTER_RESERVE > MAX_H && pg.hasContent) {
+          finishDetail(pg);
+          pg = newDetailPage();
+          pages.push(pg);
+          headOnPage = false;
+          hPlan = planSectionHead(title, pg.cy, renderedAny);
+          ty = hPlan.end;
+          bPlan = planBlock(b, ty);
+        }
+        if (hPlan) { for (var i = 0; i < hPlan.ops.length; i++) pg.ops.push(hPlan.ops[i]); pg.cy = hPlan.end; headOnPage = true; }
+        for (var j = 0; j < bPlan.ops.length; j++) pg.ops.push(bPlan.ops[j]);
+        pg.cy = bPlan.end; pg.hasContent = true; renderedAny = true;
+      });
+    });
+    finishDetail(pg);
 
-    /* ── 배경 ── */
-    var g = ctx.createLinearGradient(0, 0, W, cv.height * 0.6);
-    g.addColorStop(0, '#0b1226'); g.addColorStop(0.55, '#0d1830'); g.addColorStop(1, '#0b1226');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, cv.height);
-    var rg = ctx.createRadialGradient(W - 60, 20, 10, W - 60, 20, 460);
-    rg.addColorStop(0, 'rgba(79,124,255,0.34)'); rg.addColorStop(1, 'rgba(79,124,255,0)');
-    ctx.fillStyle = rg; ctx.fillRect(0, 0, W, 520);
-    var ag = ctx.createLinearGradient(0, 0, W, 0);
-    ag.addColorStop(0, '#4f7cff'); ag.addColorStop(0.6, '#22d3ee'); ag.addColorStop(1, meta.color || '#a855f7');
-    ctx.fillStyle = ag; ctx.fillRect(0, 0, W, 8);
-
-    /* ── 그리기 ── */
-    function drawRich(x, y, str, baseColor) {
+    function drawRichOn(ctx, x, y, str, baseColor) {
       var tokens = String(str).split(/([+-]?\d[\d,]*(?:\.\d+)?%|순매수|순매도)/g);
       var cx = x;
       ctx.textAlign = 'left';
@@ -1166,22 +1217,49 @@
         cx += ctx.measureText(tok).width;
       });
     }
-    ctx.textBaseline = 'alphabetic';
-    plan.forEach(function (op) {
-      if (op.k === 'rect') {
-        roundRect(ctx, op.x, op.y, op.w, op.h, op.r);
-        if (op.fill) { ctx.fillStyle = op.fill; ctx.fill(); }
-        if (op.stroke) { ctx.strokeStyle = op.stroke; ctx.lineWidth = 1.5; ctx.stroke(); }
-      } else if (op.k === 'line') {
-        ctx.fillStyle = op.c; ctx.fillRect(op.x, op.y, op.w, 1.5);
-      } else if (op.k === 't') {
-        ctx.font = op.f; ctx.fillStyle = op.c; ctx.textAlign = op.a; ctx.fillText(op.t, op.x, op.y); ctx.textAlign = 'left';
-      } else if (op.k === 'r') {
-        ctx.font = op.f; drawRich(op.x, op.y, op.t, op.c);
-      }
-    });
-    return cv;
+    function renderPage(page, idx, total) {
+      var PN = (idx + 1) + '/' + total;
+      var H = Math.max(200, Math.min(HARD_H, Math.ceil(page.h)));
+      var cv = document.createElement('canvas');
+      cv.width = W; cv.height = H;
+      var ctx = cv.getContext('2d');
+      var g = ctx.createLinearGradient(0, 0, W, H * 0.6);
+      g.addColorStop(0, '#0b1226'); g.addColorStop(0.55, '#0d1830'); g.addColorStop(1, '#0b1226');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      var rg = ctx.createRadialGradient(W - 60, 20, 10, W - 60, 20, 460);
+      rg.addColorStop(0, 'rgba(79,124,255,0.34)'); rg.addColorStop(1, 'rgba(79,124,255,0)');
+      ctx.fillStyle = rg; ctx.fillRect(0, 0, W, 520);
+      var ag = ctx.createLinearGradient(0, 0, W, 0);
+      ag.addColorStop(0, '#4f7cff'); ag.addColorStop(0.6, '#22d3ee'); ag.addColorStop(1, meta.color || '#a855f7');
+      ctx.fillStyle = ag; ctx.fillRect(0, 0, W, 8);
+
+      ctx.textBaseline = 'alphabetic';
+      page.ops.forEach(function (op) {
+        if (op.k === 'rect') {
+          roundRect(ctx, op.x, op.y, op.w, op.h, op.r);
+          if (op.fill) { ctx.fillStyle = op.fill; ctx.fill(); }
+          if (op.stroke) { ctx.strokeStyle = op.stroke; ctx.lineWidth = 1.5; ctx.stroke(); }
+        } else if (op.k === 'line') {
+          ctx.fillStyle = op.c; ctx.fillRect(op.x, op.y, op.w, 1.5);
+        } else if (op.k === 't') {
+          ctx.font = op.f; ctx.fillStyle = op.c; ctx.textAlign = op.a;
+          ctx.fillText(String(op.t).replace(/\{PN\}/g, PN), op.x, op.y);
+          ctx.textAlign = 'left';
+        } else if (op.k === 'r') {
+          ctx.font = op.f;
+          drawRichOn(ctx, op.x, op.y, String(op.t).replace(/\{PN\}/g, PN), op.c);
+        }
+      });
+      return cv;
+    }
+
+    var total = pages.length;
+    var out = pages.map(function (pgp, i) { return renderPage(pgp, i, total); });
+    out._pages = pages;
+    return out;
   }
+  /* 이전 API 호환 — 첫 장(1/N 요약)을 돌려준다 */
+  function buildCardCanvas(rep) { return buildCardCanvases(rep)[0]; }
   function fitText(ctx, text, maxW) {
     var t = String(text == null ? '' : text);
     if (ctx.measureText(t).width <= maxW) return t;
@@ -1204,24 +1282,31 @@
     if (!j || !j.report) { toast('캡처할 리포트가 없어요'); return; }
     var rep = j.report;
     Promise.resolve(document.fonts && document.fonts.ready ? document.fonts.ready : null).catch(function () {}).then(function () {
-      var cv;
-      try { cv = buildCardCanvas(rep); } catch (e) { toast('카드 이미지를 만들지 못했어요'); return; }
-      cv.toBlob(function (blob) {
-        if (!blob) { toast('이미지를 만들지 못했어요 · 다시 시도해 주세요'); return; }
-        var name = 'market-live-report-' + rep.type + '-' + String(rep.date || '').replace(/-/g, '') + '.png';
+      var cvs;
+      try { cvs = buildCardCanvases(rep); } catch (e) { toast('카드 이미지를 만들지 못했어요'); return; }
+      if (!cvs || !cvs.length) { toast('카드 이미지를 만들지 못했어요'); return; }
+      var base = 'market-live-report-' + rep.type + '-' + String(rep.date || '').replace(/-/g, '');
+      var names = cvs.map(function (c, i) { return cvs.length > 1 ? base + '-' + (i + 1) + '.png' : base + '.png'; });
+      Promise.all(cvs.map(function (cv) {
+        return new Promise(function (res) { try { cv.toBlob(res, 'image/png'); } catch (_) { res(null); } });
+      })).then(function (blobs) {
+        if (blobs.some(function (b) { return !b; })) { toast('이미지를 만들지 못했어요 · 다시 시도해 주세요'); return; }
         var text = j.shareText || rep.shareText || '';
+        var items = cvs.map(function (cv, i) { return { canvas: cv, blob: blobs[i], name: names[i], dataUrl: (function () { try { return cv.toDataURL('image/png'); } catch (_) { return ''; } })() }; });
         if (typeof window.openCapModal === 'function') {
-          try { window.openCapModal(blob, name, text, cv); return; } catch (_) {}
+          try { window.openCapModal(items, names[0], text); return; } catch (_) {}
         }
         // 폴백: 바로 다운로드 (v4.8.8 · dataURL — blob: 다운로드가 막히는 인앱에서도 저장 가능)
-        var url = '';
-        try { url = cv.toDataURL('image/png'); } catch (_) {}
-        if (!url) url = URL.createObjectURL(blob);
-        var a = document.createElement('a'); a.href = url; a.download = name; a.rel = 'noopener';
-        document.body.appendChild(a); a.click(); a.remove();
-        if (url.indexOf('data:') !== 0) setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
-        toast('카드 이미지를 저장했어요 · 안 되면 이미지를 꾹 눌러 저장해 주세요');
-      }, 'image/png');
+        items.forEach(function (it) {
+          var url = it.dataUrl;
+          if (!url) { try { url = URL.createObjectURL(it.blob); } catch (_) {} }
+          if (!url) return;
+          var a = document.createElement('a'); a.href = url; a.download = it.name; a.rel = 'noopener';
+          document.body.appendChild(a); a.click(); a.remove();
+          if (url.indexOf('data:') !== 0) setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+        });
+        toast(items.length > 1 ? ('카드 이미지 ' + items.length + '장을 저장했어요 · 안 되면 이미지를 꾹 눌러 저장해 주세요') : '카드 이미지를 저장했어요 · 안 되면 이미지를 꾹 눌러 저장해 주세요');
+      });
     });
   }
 
@@ -1276,11 +1361,12 @@
     TYPES: TYPES,
     TYPE_ORDER: TYPE_ORDER,
     _test: {
-      buildCardCanvas: buildCardCanvas, pickCardMetrics: pickCardMetrics, wrapLines: wrapLines, esc: esc, DEEPLINK: DEEPLINK, typeMeta: typeMeta,
+      buildCardCanvas: buildCardCanvas, buildCardCanvases: buildCardCanvases, pickCardMetrics: pickCardMetrics, wrapLines: wrapLines, esc: esc, DEEPLINK: DEEPLINK, typeMeta: typeMeta,
       parseSectionBlocks: parseSectionBlocks, parseSummaryItem: parseSummaryItem, buildShareText: buildShareText, splitSentences: splitSentences,
     },
   };
   window.ML_V484 = window.ML_V483;
   window.ML_V485 = window.ML_V483;
   window.ML_V489 = window.ML_V483;
+  window.ML_V4810 = window.ML_V483;
 })();
