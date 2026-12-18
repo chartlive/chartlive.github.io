@@ -2265,6 +2265,7 @@ function openSheet(id) {
   CH.unitMs = 0; CH.bucketMode = 'tz';
   sheetShown.id = id; sheetShown.p = NaN;
   AI.res = null; AI.itemId = id; AI.at = 0;
+  sheetOpen = true;   /* v4.8.27 · buildSheet 끝의 updateSheet 가 시세·지표를 바로 채우도록 먼저 켜 둔다 */
   buildSheet(it);
   $('#backdrop').hidden = false;
   $('#sheet').hidden = false;
@@ -2273,7 +2274,6 @@ function openSheet(id) {
     $('#sheet').classList.add('open');
   });
   document.body.style.overflow = 'hidden';
-  sheetOpen = true;
   loadChart(it, CH.range);
 }
 /* 마지막으로 고른 차트 주기 (기본: 일봉) */

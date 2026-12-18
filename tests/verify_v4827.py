@@ -280,7 +280,6 @@ def worker_live_checks():
         except UnicodeDecodeError:
             rj = json.loads(raw.decode("euc-kr"))
         rl = rj["result"]["etfItemList"]
-        src = next(x for x in rl if x["itemcode"] == "202300")  # 202300 → 아무 ETF; 아래서 069500 탐색
         src = next(x for x in rl if x["itemcode"] == "069500")
         _, j = http_get_json(WORKER + "/etf/kr?q=069500")
         x = j["items"][0]
@@ -556,6 +555,7 @@ async def run_browser(browser, base_url, tag, live=False):
         await pg.wait_for_timeout(150)
         await tap(pg, row_sel)
         opened = await wait_until(pg, "() => { const s = document.querySelector('#sheet'); return s && !s.hidden && s.classList.contains('open'); }", 8000)
+        await wait_until(pg, "() => { const e = document.querySelector('#dStats'); return !!(e && e.innerText.trim().length); }", 8000)
         sh = await pg.evaluate("""() => ({
           id: CH.item && CH.item.id, src: CH.item && CH.item.src, cat: CH.item && CH.item.cat,
           badge: CH.item && CH.item.badge, key: CH.item && CH.item.key,
@@ -607,8 +607,8 @@ async def run_browser(browser, base_url, tag, live=False):
         check(f"[{tag}] ⭐ 클릭 → 관심종목 등록 · ml.etf.watch.1 저장",
               fav["inWatch"] and fav["saved"], fav)
         await pg.evaluate("() => { const b = document.querySelector('#sheetClose'); if (b) b.click(); }")
-        await pg.wait_for_timeout(500)
-        await tap(pg, '#tabbar [data-nav="watch"]')
+        await pg.wait_for_timeout(600)
+        await pg.evaluate("() => selectTab('watch')")
         w_ok = await wait_until(pg, "() => !!document.querySelector('#list .row[data-id=\"etf_069500\"]:not(.etfrow)')", 8000)
         wrow = await pg.evaluate("() => { const r = document.querySelector('#list .row[data-id=\"etf_069500\"]:not(.etfrow)'); return r ? r.innerText.replace(/\\s+/g, ' ').trim() : ''; }")
         check(f"[{tag}] 관심종목 탭에 etf_069500 행 표시(KODEX 200 · ETF 배지)",
