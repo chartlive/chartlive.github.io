@@ -18,6 +18,20 @@
 ![캡처 — 상세 차트(1080px PNG)](screenshots/v423-cap-chart.png)
 ![캡처 공유 모달](screenshots/v423-modal-390x844.png)
 
+## v4.9.3a 📷 새창·모달 캡처 버튼 — 히트맵 · D램 현물가 · 경제지표 · 기사 (2026-12-19)
+
+![v4.9.3a 라이브 — 🗺️ 미장 히트맵 📷 → 이미지 공유 모달 (2160×1530 가로형 카드 · 6섹터 44종 · 미국식 초록↑/빨강↓)](screenshots/v493a-live-heat-cap.png)
+![v4.9.3a 라이브 — 히트맵 캡처 카드 원본 (2160×1530 · 브랜딩/기준시각 헤더 · 색상 범례 · 하단 출처 푸터)](screenshots/v493a-live-heat-card.png)
+![v4.9.3a 라이브 — 모바일 390×844 히트맵 헤더 📷 버튼(색상 토글과 ✕ 사이) → 공유 모달](screenshots/v493a-live-heat-cap-m.png)
+
+- **📷 새창·모달 헤더 캡처 버튼** (`app.js` · `styles.css` · `index.html` · `sw.js` 만): 캡처 버튼이 없던 모달 4곳에 기존 `openCapModal()` 뷰어(공유·복사·저장)로 연결되는 📷 버튼을 추가했다. 누르면 지금 보고 있는 내용을 마켓라이브 캡처 카드 PNG 로 다시 그려 연다.
+  - **🗺️ 미장 히트맵 (`#heatModal`, `#heatCap`)**: 헤더의 `미국식/한국식` 토글과 `✕` 사이. 현재 6섹터·44종을 같은 `heatSquarify()` 로 다시 배치하고, **현재 색상 테마 그대로**(미국식 초록↑/빨강↓ ↔ 한국식 빨강↑/파랑↓) + 상단 마켓라이브 브랜딩/기준시각 + 색 범례/색상 모드 칩 + 하단 출처 푸터를 **1440×1020 가로형 · 1.5배 = 2160×1530px** 고화질 PNG로 그린다. 타일 글씨는 화면과 같이 면적 비례 자동 스케일(티커→한글명→등락률), 들어가지 않으면 생략해 **글자 잘림/겹침 0**.
+  - **💾 D램 현물가 (`#dramModal`, `#dramCap`)**: 헤더 `✕` 왼쪽. 품목명·기준일·최근가($)·기간 등락률 + 고가/저가/전일 변동 3칸 + 추이 차트(기간 선택 반영) + **같은 섹션 현물가 비교 표** + 출처 안내. 1050px 폭 세로 카드.
+  - **📅 경제지표 상세 (`#calModal`, `#calModalCap`)**: 헤더 `✕` 왼쪽. 모달에 그려진 내용 그대로 — 국가/통화 배지·중요도 ★·분류·판정 배지 + 지표명/부제 + **이전/예상/실제** 3칸 + 무엇을 보는 지표/숫자 비교/시장 영향 문단.
+  - **📰 기사 읽기 (`#artModal`, `#artCap`)**: 헤더 `✕` 왼쪽 📷 → 기존 `artShareCard()`(대표 이미지 + 제목 + 핵심 요약 + 언론사/시각 + 하단 링크) 카드를 `openCapModal()` 로 연다. `#sheet`·`#landOv` 의 기존 📷 는 그대로 유지.
+- **버전**: `app.js v4.9.3` · `index.html ?v=4.9.3`(styles·v480_widgets.js/css·v483_report·v486_news_rank·i18n·app 포함) · `sw.js ml-v4.9.3`.
+- **검수** (`tests/verify_v493a.py`): 정적 9 · PC 1440×900 16 · 모바일 390×844 16 = **PASS 41 · FAIL 0** (로컬 동일 41/0 · JS 예외 0 · 콘솔 오류 0) — 스크린샷 `v493a-live-heat-cap.png` · `v493a-live-heat-card.png` · `v493a-live-heat-card-kr.png` · `v493a-live-dram-cap.png` · `v493a-live-cal-cap.png` · `v493a-live-art-cap.png` · `v493a-live-heat-cap-m.png` · 리포트 `v493a-live-report.json`.
+
 ## v4.9.2b 🗺️ 미장 시총별 섹터 히트맵 — Finviz 스타일 Squarified Treemap (2026-12-19)
 
 ![v4.9.2b 라이브 — PC 1440×900: 미장 히트맵 와이드 모달(44종·6섹터 · 시총 비례 타일 · 큰 글씨 자동 스케일 · 미국식 초록↑/빨강↓)](screenshots/v492b-live-heatmap-pc.png)
