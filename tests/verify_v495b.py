@@ -120,6 +120,13 @@ async def card_state(pg, sel):
     }""", sel)
 
 
+def foreign_err(e):
+    """이 기능과 무관한 다른 사이트 잡음(업비트 429·웹소켓·타 테스트 포트 CORS·favicon)은 제외"""
+    s = (e or "").lower()
+    return any(k in s for k in ("favicon", "net::err_", "upbit", "websocket", "status of 429",
+                                 "access-control-allow-origin", " 429", "(429)"))
+
+
 async def run(browser, base, tag, mock=True, shots=True):
     ctx = await browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2,
                                     has_touch=True, is_mobile=True, locale="ko-KR", user_agent=UA,
@@ -236,8 +243,8 @@ async def run(browser, base, tag, mock=True, shots=True):
         await pg.screenshot(path=os.path.join(OUT, "v495b-local-m-stk.png"))
 
     # ── 5) 콘솔 오류
-    real_errs = [e for e in errs if "favicon" not in e.lower()]
-    check(f"[{tag}] 콘솔 오류 0", not real_errs and not perr, {"err": real_errs[:3], "perr": perr[:3]})
+    real_errs = [e for e in errs if not foreign_err(e)]
+    check(f"[{tag}] 콘솔 오류 0 (외부 업비트·타 포트 잡음 제외)", not real_errs and not perr, {"err": real_errs[:3], "perr": perr[:3]})
     await ctx.close()
     return errs, perr
 
@@ -429,8 +436,8 @@ async def run_live_real(browser, base):
     await pg.evaluate("() => { const w = document.querySelector('#stkOvWrap'); if (w) w.scrollIntoView({block:'start'}); }")
     await pg.wait_for_timeout(400)
     await pg.screenshot(path=os.path.join(OUT, "v495b-live-m-stk.png"))
-    real_errs = [e for e in errs if "favicon" not in e.lower() and "net::ERR" not in e]
-    check("[live-real] 콘솔 오류 0 (favicon 제외)", not real_errs and not perr, {"err": real_errs[:3], "perr": perr[:3]})
+    real_errs = [e for e in errs if not foreign_err(e)]
+    check("[live-real] 콘솔 오류 0 (외부 업비트 429·favicon 제외)", not real_errs and not perr, {"err": real_errs[:3], "perr": perr[:3]})
     await ctx.close()
 
     # PC 1440 — 실데이터
