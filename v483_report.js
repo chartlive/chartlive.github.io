@@ -306,6 +306,7 @@
     if (!body) return;
     var meta = typeMeta(state.tab === 'latest' ? defaultTab() : state.tab);
     var msg = (j && j.message) || (meta.label + ' 리포트는 ' + meta.at + '에 자동 발행돼요.');
+    if (msg.indexOf(meta.label) === 0) msg = msg.slice(meta.label.length).replace(/^\s+/, '');   // 제목과 겹치는 라벨은 한 번만
     body.innerHTML = '<div class="w483-empty">' + meta.icon + ' <b>' + esc(meta.label) + ' 리포트</b><br>' + esc(msg)
       + '<br><button type="button" class="w483-retry" id="reportRetry">↻ 다시 불러오기</button></div>';
     var rb = $('#reportRetry');
