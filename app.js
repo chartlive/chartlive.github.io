@@ -6088,7 +6088,7 @@ function fsReadCur() {
   return FONT_SCALES[v] ? v : 'md';
 }
 function fsSkipSelector(sel) {
-  return /\.tabbar|\.hdr\b|\.hdr-|\.brand\b|\.brand-|\.statusbar|\.tabs\b|\.tab\b|\.clock\b/.test(String(sel || ''));
+  return /\.tabbar|\.hdr\b|#hdr\b|\.hdr-|\.brand\b|\.brand-|\.langwrap|\.langbtn|\.langmenu|\.statusbar|\.tabs\b|\.tab\b|\.clock\b|\.live\b|\.icon-btn|\.alertbtn|\.alertdot/.test(String(sel || ''));
 }
 function fsScaleRules(rules, scale) {
   for (let i = 0; i < rules.length; i++) {

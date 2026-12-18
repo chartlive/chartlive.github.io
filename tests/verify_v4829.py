@@ -559,15 +559,17 @@ async def run_browser(browser, base_url, tag, live):
       small: getComputedStyle(document.querySelector('.opt-lb small')).fontSize,
       tab: getComputedStyle(document.querySelector('#tabbar button span')).fontSize,
       sw: document.documentElement.scrollWidth, iw: innerWidth,
+      brand: {cw: document.querySelector('.brand-name').clientWidth, sw: document.querySelector('.brand-name').scrollWidth},
       tb: [...document.querySelectorAll('#tabbar button span')].map(s => ({t: s.textContent.trim(), cw: s.clientWidth, sw: s.scrollWidth, h: s.clientHeight})),
     })""")
     r_xl = round(float(fx["opt"].replace("px", "")) / float(f0["opt"].replace("px", "")), 2)
     check(f"[{tag}] '아주 크게' 클릭 → ml.fontScale=xl · data-fs=xl · 글자 1.16배 · 헤더/탭바 글자는 그대로",
           fx["fs"] == "xl" and fx["ls"] == "xl" and abs(r_xl - 1.16) < 0.02 and fx["tab"] == f0["tab"],
           {"ratio": r_xl, "opt": fx["opt"], "tab": fx["tab"]})
-    check(f"[{tag}] '아주 크게' 에서 가로 넘침 0 · 탭바 6칸 1줄(개미놀이터 포함)",
-          fx["sw"] <= fx["iw"] and len(fx["tb"]) == 6 and all(s["sw"] <= s["cw"] + 1 and s["h"] <= 18 for s in fx["tb"])
-          and fx["tb"][4]["t"] == "개미놀이터", {"sw": fx["sw"], "tb": fx["tb"]})
+    check(f"[{tag}] '아주 크게' 에서 가로 넘침 0 · 헤더 브랜드 잘림 없음 · 탭바 6칸 1줄(개미놀이터 포함)",
+          fx["sw"] <= fx["iw"] and fx["brand"]["sw"] <= fx["brand"]["cw"] and len(fx["tb"]) == 6
+          and all(s["sw"] <= s["cw"] + 1 and s["h"] <= 18 for s in fx["tb"]) and fx["tb"][4]["t"] == "개미놀이터",
+          {"sw": fx["sw"], "brand": fx["brand"], "tb": fx["tb"]})
     shot3 = os.path.join(OUT, f"v4829-{tag}-settings-font.png")
     await pg.screenshot(path=shot3)
     print("SHOT=" + shot3)
