@@ -463,8 +463,8 @@
     });
     if (rep.strategy) {
       ctx.font = '700 24px ' + CARD_FONT;
-      var stL = wrapLines(ctx, '🎯 한 줄 전략  ' + rep.strategy, INNER - 36, 2);
-      y += 26 + stL.length * 34 + 20;
+      var stL0 = wrapLines(ctx, rep.strategy, INNER - 40, 6);
+      y += 56 + stL0.length * 34 + 16 + 20;
     }
     y += 74;                        // footer
     y += PAD - 8;
@@ -558,15 +558,16 @@
 
     // strategy box
     if (rep.strategy) {
-      var stL = wrapLines(ctx, rep.strategy, INNER - 40, 2);
-      var bh = 28 + stL.length * 34;
+      ctx.font = '700 24px ' + CARD_FONT;
+      var stL = wrapLines(ctx, rep.strategy, INNER - 40, 6);
+      var bh = 56 + stL.length * 34 + 16;
       roundRect(ctx, PAD, cy, INNER, bh, 18);
       ctx.fillStyle = 'rgba(246,183,60,0.14)'; ctx.fill();
       ctx.strokeStyle = 'rgba(246,183,60,0.45)'; ctx.lineWidth = 1.5; ctx.stroke();
       ctx.fillStyle = GOLD; ctx.font = '850 22px ' + CARD_FONT;
-      ctx.fillText('🎯 한 줄 전략', PAD + 20, cy + 30);
+      ctx.fillText('🎯 한 줄 전략', PAD + 20, cy + 32);
       ctx.fillStyle = TX; ctx.font = '700 24px ' + CARD_FONT;
-      stL.forEach(function (ln, i) { ctx.fillText(ln, PAD + 20, cy + 62 + i * 34); });
+      stL.forEach(function (ln, i) { ctx.fillText(ln, PAD + 20, cy + 68 + i * 34); });
       cy += bh + 20;
     }
 
