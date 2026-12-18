@@ -2386,6 +2386,7 @@ async function plazaLoad(env) {
     v: 1,
     posts: Array.isArray(st.posts) ? st.posts.filter((p) => p && typeof p === 'object').slice(0, PLAZA_MAX) : [],
     rx: st.rx && typeof st.rx === 'object' ? st.rx : {},
+    cd: st.cd && typeof st.cd === 'object' ? st.cd : {},
     at: num(st.at),
   };
 }
@@ -2395,6 +2396,10 @@ async function plazaSave(env, st) {
   st.posts = st.posts.slice(0, PLAZA_MAX);
   const ids = new Set(st.posts.map((p) => p.id));
   for (const k of Object.keys(st.rx)) if (!ids.has(k)) delete st.rx[k];
+  /* v4.8.31b · 15초 쿨타임 시각을 상태에 함께 보관(다른 isolate·Edge 백업에서도 공유) — 1시간 지난 기록은 청소 */
+  if (st.cd && typeof st.cd === 'object') {
+    for (const h of Object.keys(st.cd)) if (st.at - num(st.cd[h]) > 3600 * 1000) delete st.cd[h];
+  }
   await kvSaveShared(env, PLAZA_KEY, st, { expirationTtl: 30 * 86400 });
 }
 function plazaSanitize(v, max) {
@@ -2408,22 +2413,25 @@ function plazaId() {
   return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 }
 /* 15초 쿨타임 — IP 와 브라우저(clientId) 둘 다 검사한다. 남은 초를 돌려준다(0 = 통과).
-   v4.8.31b · KV 다이어트 — 쿨타임 표시를 KV 에 쓰지 않고 인메모리(memPlaza)로만 방어한다. */
-async function plazaCooldown(env, keys) {
+   v4.8.31b · KV 다이어트 — 별도 KV 키를 쓰지 않고 상태(st.cd) + 인메모리(memPlaza)로 공유한다. */
+async function plazaCooldown(env, keys, st) {
   const now = Date.now();
   let wait = 0;
   for (const k of keys) {
     if (!k) continue;
     const m = memPlaza.get(k);
     if (m && now - m < PLAZA_COOLDOWN) wait = Math.max(wait, Math.ceil((PLAZA_COOLDOWN - (now - m)) / 1000));
+    const s = st && st.cd ? num(st.cd[hash32(k)]) : 0;
+    if (s && now - s < PLAZA_COOLDOWN) wait = Math.max(wait, Math.ceil((PLAZA_COOLDOWN - (now - s)) / 1000));
   }
   return wait;
 }
-async function plazaStamp(env, keys) {
+async function plazaStamp(env, keys, st) {
   const now = Date.now();
   for (const k of keys) {
     if (!k) continue;
     memPlaza.set(k, now);
+    if (st) { if (!st.cd || typeof st.cd !== 'object') st.cd = {}; st.cd[hash32(k)] = now; }
   }
 }
 /* v4.8.30 · 내가 누른 감정 — 문자열(v4.8.29 이전 단일 선택) · 배열 · 맵 모두 허용 */
@@ -2523,6 +2531,7 @@ async function prayerLoad(env) {
     v: 1,
     items: Array.isArray(st.items) ? st.items.filter((p) => p && typeof p === 'object' && p.id).slice(0, PRAYER_MAX) : [],
     amens: st.amens && typeof st.amens === 'object' ? st.amens : {},
+    cd: st.cd && typeof st.cd === 'object' ? st.cd : {},
     at: num(st.at),
   };
 }
@@ -2531,6 +2540,9 @@ async function prayerSave(env, st) {
   st.items = st.items.slice(0, PRAYER_MAX);
   const ids = new Set(st.items.map((p) => p.id));
   for (const k of Object.keys(st.amens)) if (!ids.has(k)) delete st.amens[k];
+  if (st.cd && typeof st.cd === 'object') {
+    for (const h of Object.keys(st.cd)) if (st.at - num(st.cd[h]) > 3600 * 1000) delete st.cd[h];
+  }
   await kvSaveShared(env, PRAYER_KEY, st, { expirationTtl: 30 * 86400 });
 }
 function prayerId() {
@@ -2543,19 +2555,26 @@ function prayerOut(p, mine) {
     amen: Math.max(0, num(p.amen)), mine: prayerMine(mine),
   };
 }
-function prayerCooldown(keys) {
+function prayerCooldown(keys, st) {
   const now = Date.now();
   let wait = 0;
   for (const k of keys) {
     if (!k) continue;
     const m = memPrayer.get(k);
     if (m && now - m < PRAYER_COOLDOWN) wait = Math.max(wait, Math.ceil((PRAYER_COOLDOWN - (now - m)) / 1000));
+    /* v4.8.31b · 상태(st.cd)에도 기록해 다른 isolate·Edge 백업에서도 15초 쿨타임이 유지되게 */
+    const s = st && st.cd ? num(st.cd[hash32(k)]) : 0;
+    if (s && now - s < PRAYER_COOLDOWN) wait = Math.max(wait, Math.ceil((PRAYER_COOLDOWN - (now - s)) / 1000));
   }
   return wait;
 }
-function prayerStamp(keys) {
+function prayerStamp(keys, st) {
   const now = Date.now();
-  for (const k of keys) if (k) memPrayer.set(k, now);
+  for (const k of keys) {
+    if (!k) continue;
+    memPrayer.set(k, now);
+    if (st) { if (!st.cd || typeof st.cd !== 'object') st.cd = {}; st.cd[hash32(k)] = now; }
+  }
 }
 
 /* ── /translate · 해외 뉴스 한글 번역 ─────────────────────────── */
@@ -5276,7 +5295,7 @@ export default {
             return jbody({ ok: true, id, pin: !!post.pin, count: st.posts.length }, 200, { 'cache-control': 'no-store' });
           }
           if (p === '/plaza/posts') {
-            const wait = await plazaCooldown(env, ['ip:' + ip, cid ? 'cid:' + cid : '']);
+            const wait = await plazaCooldown(env, ['ip:' + ip, cid ? 'cid:' + cid : ''], st);
             if (wait > 0) {
               return jbody({ ok: false, error: 'cooldown', retry: wait, message: '너무 빨라요! ' + wait + '초 뒤에 다시 남겨주세요.' }, 429);
             }
@@ -5287,8 +5306,8 @@ export default {
             if (pollSpammy(text)) return jbody({ ok: false, error: 'text blocked', message: '링크·광고·전화번호·태그가 들어간 글은 올릴 수 없어요.' }, 400);
             const post = { id: plazaId(), nick, text, ts: Date.now(), like: 0, lol: 0, cry: 0, fire: 0 };
             st.posts.unshift(post);
+            await plazaStamp(env, ['ip:' + ip, cid ? 'cid:' + cid : ''], st);
             await plazaSave(env, st);
-            await plazaStamp(env, ['ip:' + ip, cid ? 'cid:' + cid : '']);
             return jbody({ ok: true, post: plazaPostOut(post, null), count: st.posts.length }, 200, { 'cache-control': 'no-store' });
           }
           /* /plaza/react — 4감정 독립 복수 토글 (v4.8.30 · like/lol/cry/fire 각각 따로 켜고 끈다) */
@@ -5373,7 +5392,7 @@ export default {
         if (p === '/prayer/add') {
           /* 15초 쿨타임 — IP(있을 때만)와 브라우저(clientId) 둘 다 검사 */
           const cdKeys = (ip ? ['ip:' + ip] : []).concat(cid ? ['cid:' + cid] : []);
-          const wait = prayerCooldown(cdKeys);
+          const wait = prayerCooldown(cdKeys, st);
           if (wait > 0) return jbody({ ok: false, error: 'cooldown', retry: wait, message: '너무 빨라요! ' + wait + '초 뒤에 다시 기도를 올려주세요.' }, 429);
           const nick = plazaSanitize(body.nick, PRAYER_NICK_MAX) || '익명의 개미';
           const text = plazaSanitize(body.text, PRAYER_TEXT_MAX);
@@ -5382,8 +5401,8 @@ export default {
           if (pollSpammy(text)) return jbody({ ok: false, error: 'text blocked', message: '링크·광고·전화번호·태그가 들어간 기도는 올릴 수 없어요.' }, 400);
           const item = { id: prayerId(), nick, text, ts: Date.now(), amen: 0 };
           st.items.unshift(item);
+          prayerStamp(cdKeys, st);
           await prayerSave(env, st);
-          prayerStamp(cdKeys);
           return jbody({ ok: true, item: prayerOut(item, null), count: st.items.length }, 200, { 'cache-control': 'no-store' });
         }
         /* /prayer/amen — 🙏 아멘 토글 (사람마다 한 번, 다시 누르면 해제) */
