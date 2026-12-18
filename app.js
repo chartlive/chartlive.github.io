@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.9.0';   /* v4.9.0 · 💻 PC 와이드 대시보드(>=1024px) + 매매동향 Y축 눈금·툴팁 헤더 정렬 */
+const VERSION = 'v4.9.2';   /* v4.9.2 · 🗺️ 미장 시총별 섹터 히트맵(Squarified Treemap) + v4.9.1 3D 기도성전 · v4.9.0 PC 와이드 대시보드 */
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');
@@ -178,6 +178,7 @@ const ITEMS = [
   { id:'wfc', ko:'웰스파고', en:'Wells Fargo', tk:'WFC', cat:'stk', src:'cnbc', key:'WFC', dp:2, unit:'USD', badge:'US', mk:'US' },
   { id:'c', ko:'씨티그룹', en:'Citigroup', tk:'C', cat:'stk', src:'cnbc', key:'C', dp:2, unit:'USD', badge:'US', mk:'US', al:['씨티'] },
   { id:'gs', ko:'골드만삭스', en:'Goldman Sachs', tk:'GS', cat:'stk', src:'cnbc', key:'GS', dp:2, unit:'USD', badge:'US', mk:'US' },
+  { id:'brkb', ko:'버크셔해서웨이', en:'Berkshire Hathaway', tk:'BRK.B', cat:'stk', src:'cnbc', key:'BRK.B', dp:2, unit:'USD', badge:'US', mk:'US', ysym:'BRK-B', al:['버크셔','버크셔 해서웨이','BRK-B'] },
   { id:'ms', ko:'모간스탠리', en:'Morgan Stanley', tk:'MS', cat:'stk', src:'cnbc', key:'MS', dp:2, unit:'USD', badge:'US', mk:'US' },
   { id:'v', ko:'비자', en:'Visa', tk:'V', cat:'stk', src:'cnbc', key:'V', dp:2, unit:'USD', badge:'US', mk:'US' },
   { id:'ma', ko:'마스터카드', en:'Mastercard', tk:'MA', cat:'stk', src:'cnbc', key:'MA', dp:2, unit:'USD', badge:'US', mk:'US' },
@@ -269,7 +270,7 @@ const YSYM = {
   samsung:'005930.KS', hynix:'000660.KS', hyundai:'005380.KS', kia:'000270.KS',
   naver:'035420.KS', kakao:'035720.KS', celltrion:'068270.KS', ecopro:'086520.KQ',
   nvda:'NVDA', aapl:'AAPL', msft:'MSFT', amzn:'AMZN', googl:'GOOGL', meta:'META',
-  tsla:'TSLA', tsm:'TSM', avgo:'AVGO', amd:'AMD',
+  tsla:'TSLA', tsm:'TSM', avgo:'AVGO', amd:'AMD', brkb:'BRK-B',
   gold:'GC=F', silver:'SI=F', copper:'HG=F', wti:'CL=F', brent:'BZ=F', ng:'NG=F',
   usdkrw:'KRW=X', jpy100:'JPYKRW=X', eurkrw:'EURKRW=X', cnykrw:'CNYKRW=X',
   gbpkrw:'GBPKRW=X', audkrw:'AUDKRW=X', cadkrw:'CADKRW=X', chfkrw:'CHFKRW=X',
@@ -791,6 +792,8 @@ function cnbcNeededSymbols() {
     addItem(it);
   }
   if (sheetOpen && CH.item) addItem(CH.item);
+  /* v4.9.2 · 🗺️ 미장 히트맵이 열려 있으면 대표 44종 시세·시총을 빠른 폴링에 함께 넣는다 */
+  if (heatState.open) for (const id of HEAT_IDS) { const it = itemById(id); if (it && it.src === 'cnbc') set.add(it.key); }
   // 계산·보정에 쓰는 기초 시세(현물 금·은은 둘을 함께 묶어야 응답이 온다, 교차환율)
   ['XAU=', 'XAG=', 'CNY=', 'KRW=', 'JPY=', 'EUR=', 'GBP=', 'AUD=', 'CAD=', 'CHF=', 'HKD=', 'SGD=', 'TWD=', 'THB=', 'VND='].forEach(k => set.add(k));
   return Array.from(set).filter(k => CNBC_MAP[k]);
@@ -1609,7 +1612,7 @@ const US_STK_SECTOR = {
   nvda:'semi', avgo:'semi', amd:'semi', mu:'semi', tsm:'semi', asml:'semi', arm:'semi', intc:'semi', qcom:'semi',
   txn:'semi', amat:'semi', lrcx:'semi', klac:'semi', adi:'semi', mrvl:'semi', nxpi:'semi', mpwr:'semi',
   /* finance — 금융·결제 */
-  jpm:'finance', bac:'finance', wfc:'finance', c:'finance', gs:'finance', ms:'finance', v:'finance',
+  jpm:'finance', bac:'finance', wfc:'finance', c:'finance', gs:'finance', ms:'finance', v:'finance', brkb:'finance',
   ma:'finance', axp:'finance', pypl:'finance',
   /* consumer — 소비·헬스케어 */
   lly:'consumer', jnj:'consumer', unh:'consumer', pfe:'consumer', mrk:'consumer', abbv:'consumer', tmo:'consumer',
@@ -1806,6 +1809,7 @@ function stkBarHtml() {
   return `<div class="coinbar stkbar" id="stkMktBar" role="group" aria-label="시장">
       <button type="button" class="cchip${stkView.market === 'KR' ? ' on' : ''}" data-stkmkt="KR" aria-pressed="${stkView.market === 'KR'}">🇰🇷 국장</button>
       <button type="button" class="cchip${stkView.market === 'US' ? ' on' : ''}" data-stkmkt="US" aria-pressed="${stkView.market === 'US'}">🇺🇸 미장</button>
+      <button type="button" class="cchip heat-chip" id="stkHeatBtn" aria-label="미장 히트맵 열기">🗺️ 미장 히트맵</button>
     </div>
     <div class="coinbar etfbar" id="stkSortBar" role="group" aria-label="정렬">
       ${STK_SORTS.map(([k, lb]) => `<button type="button" class="cchip${stkView.sort === k ? ' on' : ''}" data-stksort="${k}" aria-pressed="${stkView.sort === k}">${lb}</button>`).join('')}
@@ -1867,6 +1871,8 @@ function bindStkView(host) {
       renderList();
     };
   });
+  const stkHeatBtn = host.querySelector('#stkHeatBtn');
+  if (stkHeatBtn) stkHeatBtn.onclick = () => openHeat();
   host.querySelectorAll('[data-stksort]').forEach((b) => {
     b.onclick = () => {
       if (stkView.sort === b.dataset.stksort) return;
@@ -2698,6 +2704,7 @@ function paint() {
     if (Date.now() - (SENT.renderAt || 0) > 2000) { SENT.renderAt = Date.now(); renderSentiment(); }
   }
   updateStatus();
+  if (heatState.open) heatTick();   /* v4.9.2 · 🗺️ 미장 히트맵 — 시세·시총이 갱신되면 타일 색·크기 다시 그리기(스로틀) */
   if (sheetOpen) { updateSheet(); maybeLiveTick(); }
 }
 
@@ -2820,6 +2827,263 @@ function closeSheet() {
     if (!sheetOpen) { $('#sheet').hidden = true; $('#backdrop').hidden = true; }
   }, 320);
 }
+
+/* ══════════════════════════════════════════════════════════════
+   v4.9.2 · 🗺️ 미장 시총별 섹터 히트맵 (Finviz 스타일 Squarified Treemap)
+   · app.js · styles.css · index.html · sw.js 만으로 동작 — 새 워커 엔드포인트 없음
+   · 타일 면적 = 시가총액(state.quotes[id].mktcap 실시간, 아직 없으면 기준 시총)
+   · 색 = 등락률 — 미국식(상승 초록·하락 빨강) ↔ 한국식(상승 빨강·하락 파랑) 토글
+   · 글씨(티커·한글명·등락률)는 타일 면적에 비례해 자동 스케일 · 작은 타일은 깔끔히 클리핑
+   · 타일 클릭/탭 → 기존 상세 차트 시트(openSheet)
+   ══════════════════════════════════════════════════════════════ */
+const HEAT_SECTORS = [
+  { id:'big',      label:'빅테크·소프트웨어', items:['aapl','msft','googl','meta','amzn','orcl','crm','adbe','nflx','pltr'] },
+  { id:'semi',     label:'반도체·AI',         items:['nvda','avgo','amd','mu','tsm','qcom','txn','intc','asml','arm'] },
+  { id:'finance',  label:'금융',              items:['brkb','jpm','v','ma','bac','gs'] },
+  { id:'health',   label:'헬스케어',          items:['lly','unh','jnj','abbv','mrk'] },
+  { id:'consumer', label:'소비재·자동차',     items:['tsla','wmt','cost','hd','mcd','ko','pep','nke'] },
+  { id:'energy',   label:'에너지·산업',       items:['xom','cvx','cat','ge','ba'] },
+];
+/* 기준 시가총액(달러) — CNBC 실시간 mktcap 도착 전 타일 면적 비율용(2026-12 기준) */
+const HEAT_BASE_CAP = {
+  aapl:4.826e12, msft:3.319e12, googl:3.333e12, meta:1.855e12, amzn:2.844e12, orcl:375.258e9, crm:126.723e9, adbe:79.177e9, nflx:250.691e9, pltr:490.333e9,
+  nvda:3.24e12, avgo:1.834e12, amd:812.86e9, mu:988.10e9, tsm:1.81e12, qcom:176.229e9, txn:262.435e9, intc:298.587e9, asml:538.57e9, arm:201.518e9,
+  brkb:1.234e12, jpm:805.553e9, v:795.166e9, ma:571.16e9, bac:320.308e9, gs:236.92e9,
+  lly:1.222e12, unh:314.45e9, jnj:609.049e9, abbv:503.755e9, mrk:336.457e9,
+  tsla:1.536e12, wmt:962.965e9, cost:457.375e9, hd:331.478e9, mcd:198.389e9, ko:400.765e9, pep:189.292e9, nke:48.005e9,
+  xom:621.551e9, cvx:390.647e9, cat:260.49e9, ge:344.669e9, ba:122.354e9,
+};
+const HEAT_IDS = HEAT_SECTORS.reduce((a, s) => a.concat(s.items), []);
+const HEAT_KEY = 'ml.heat.col';
+const heatState = { open:false, col:(LS.get(HEAT_KEY, 'us') === 'kr' ? 'kr' : 'us'), sig:'', lastPaint:0, resizeT:0, pressAt:0 };
+
+function heatCapOf(id) {
+  const q = state.quotes[id] || {};
+  return (isNum(q.mktcap) && q.mktcap > 0) ? q.mktcap : (HEAT_BASE_CAP[id] || 1e9);
+}
+function heatPctOf(id) { const q = state.quotes[id] || {}; return isNum(q.pc) ? q.pc : NaN; }
+/* 등락률 → 타일 색 등급: flat / up0·up1·up2 / dn0·dn1·dn2 */
+function heatDirCls(p) {
+  if (!isNum(p) || Math.abs(p) < 0.03) return 'flat';
+  const a = Math.abs(p);
+  const lv = a >= 2.5 ? 2 : a >= 0.8 ? 1 : 0;
+  return (p > 0 ? 'up' : 'dn') + lv;
+}
+/* Squarified Treemap (Bruls et al.) — items:[{key,value,...}] → [{…,x,y,w,h}] */
+function heatSquarify(items, x, y, w, h) {
+  const out = [];
+  const arr = items.filter((d) => d.value > 0).sort((a, b) => b.value - a.value);
+  if (!arr.length || w <= 0 || h <= 0) return out;
+  const totalV = arr.reduce((s, d) => s + d.value, 0);
+  const scale = (w * h) / totalV;
+  const worstOf = (sum, maxV, minV, side) => {
+    const t = (sum * scale) / side;
+    return (t * t) / (maxV * scale) > (minV * scale) / (t * t) ? (t * t) / (maxV * scale) : (minV * scale) / (t * t);
+  };
+  let px = x, py = y, pw = w, ph = h, i = 0;
+  while (i < arr.length) {
+    const side = Math.min(pw, ph);
+    let row = [], rowSum = 0;
+    while (i < arr.length) {
+      const v = arr[i].value, nsum = rowSum + v;
+      const cur = row.length ? worstOf(rowSum, row[0].value, row[row.length - 1].value, side) : Infinity;
+      const nxt = worstOf(nsum, row[0] ? row[0].value : v, v, side);
+      if (!row.length || nxt <= cur) { row.push(arr[i]); rowSum = nsum; i++; } else break;
+    }
+    const rowArea = rowSum * scale;
+    if (pw >= ph) {
+      const stripW = ph > 0 ? rowArea / ph : 0;
+      let cy = py;
+      for (const d of row) {
+        const dh = ph * (d.value / rowSum);
+        out.push(Object.assign({ key: d.key, m: d.m }, { x: px, y: cy, w: stripW, h: dh }));
+        cy += dh;
+      }
+      px += stripW; pw -= stripW;
+    } else {
+      const stripH = pw > 0 ? rowArea / pw : 0;
+      let cx = px;
+      for (const d of row) {
+        const dw = pw * (d.value / rowSum);
+        out.push(Object.assign({ key: d.key, m: d.m }, { x: cx, y: py, w: dw, h: stripH }));
+        cx += dw;
+      }
+      py += stripH; ph -= stripH;
+    }
+  }
+  return out;
+}
+function heatTileHtml(m, x, y, w, h, narrow) {
+  const it = m.it || itemById(m.id) || {};
+  const q = m.q || {};
+  const pc = m.pc;
+  const cls = heatDirCls(pc);
+  const tk = String(it.tk || it.key || it.id || '').toUpperCase();
+  const name = nm(it) || it.ko || '';
+  const pctTxt = isNum(pc) ? (pc > 0 ? '+' : '') + pc.toFixed(2) + '%' : '–';
+  const pad = (w < 46 || h < 30) ? 1 : (narrow ? 2 : 3);
+  const iw = Math.max(2, w - pad * 2), ih = Math.max(2, h - pad * 2);
+  /* 시총 크기(=타일 면적) 비례 글씨 — 티커 > 한글명 > 등락률
+     · 글자가 타일 밖으로 반쯤 잘리지 않도록 실제 글자폭(0.70em)으로 맞춘다
+     · 너무 작아 7.4px 미만이면 티커도 생략하고 깔끔한 색 타일만 남긴다 */
+  let fs = Math.sqrt(w * h) * (narrow ? 0.165 : 0.16);
+  const fitW = iw / (0.70 * Math.max(2, tk.length));
+  const fitH = ih / 1.16;
+  fs = Math.min(fs, 44, fitW, fitH);
+  fs = Math.max(fs, 7.5);
+  fs = Math.min(fs, fitW, fitH);
+  const showTk = fs >= 7.4;
+  let nf = Math.max(8, Math.min(15, fs * 0.44));
+  let pf = Math.max(8.5, Math.min(22, fs * 0.58));
+  /* 등락률은 글자폭(0.74em)에 맞춰 줄이고, 7.5px 미만이면 생략 */
+  const pctW = pctTxt.length * 0.74;
+  if (pf > (iw - 2) / pctW) pf = (iw - 2) / pctW;
+  const showPct = showTk && pf >= 7.5 && ih >= fs + pf + 1;
+  const showName = showPct && ih >= fs + nf + pf + 6 && iw >= name.length * nf * 0.96 + 2;
+  const priceTxt = isNum(q.p) ? '$' + fmt(q.p, 2) : '–';
+  const tip = `${name} ${tk} · ${priceTxt} · ${pctTxt} · 시총 ${fmtUsdBig(m.cap)}`;
+  return `<button type="button" class="ht-tile ${cls}" data-id="${escAttr(m.id)}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;width:${Math.max(1, w).toFixed(1)}px;height:${Math.max(1, h).toFixed(1)}px;padding:${pad}px" title="${escAttr(tip)}" aria-label="${escAttr(tip)}">`
+    + (showTk ? `<span class="ht-tk" style="font-size:${fs.toFixed(1)}px">${escHtml(tk)}</span>` : '')
+    + (showName ? `<span class="ht-nm" style="font-size:${nf.toFixed(1)}px">${escHtml(name)}</span>` : '')
+    + (showPct ? `<span class="ht-pc" style="font-size:${pf.toFixed(1)}px">${pctTxt}</span>` : '')
+    + `</button>`;
+}
+function heatSig() {
+  let s = '';
+  for (const id of HEAT_IDS) {
+    const q = state.quotes[id];
+    if (!q) { s += id + ':-;'; continue; }
+    s += id + ':' + (isNum(q.pc) ? q.pc.toFixed(2) : '-') + ':' + (isNum(q.mktcap) ? Math.round(q.mktcap / 1e9) : '-') + ';';
+  }
+  return s;
+}
+function heatRender() {
+  const board = $('#heatBoard');
+  if (!board) return;
+  const W = board.clientWidth, H = board.clientHeight;
+  if (W < 60 || H < 60) return;
+  const narrow = W < 720;
+  const SH = narrow ? 17 : 23;    // 섹터 헤더 높이
+  const SP = narrow ? 2 : 3;      // 섹터 상자 안쪽 여백
+  const secs = HEAT_SECTORS.map((s) => {
+    const members = s.items.map((id) => {
+      const it = itemById(id) || { id, tk: id.toUpperCase(), ko: id };
+      const q = state.quotes[id] || {};
+      return { id, it, q, cap: heatCapOf(id), pc: heatPctOf(id) };
+    });
+    let capSum = 0, wp = 0, wn = 0;
+    for (const m of members) { capSum += m.cap; if (isNum(m.pc)) { wp += m.pc * m.cap; wn += m.cap; } }
+    return Object.assign({}, s, { members, value: capSum, avg: wn > 0 ? wp / wn : NaN });
+  });
+  const boxes = heatSquarify(secs.map((s) => ({ key: s.id, value: s.value })), 0, 0, W, H);
+  const byKey = {};
+  for (const b of boxes) byKey[b.key] = b;
+  let html = '';
+  for (const s of secs) {
+    const b = byKey[s.id];
+    if (!b) continue;
+    const innerW = Math.max(0, b.w - SP * 2);
+    const innerH = Math.max(0, b.h - SH - SP * 2);
+    const avgCls = heatDirCls(s.avg);
+    const avgTxt = isNum(s.avg) ? (s.avg > 0 ? '+' : '') + s.avg.toFixed(2) + '%' : '–';
+    let tiles = '';
+    if (innerW > 8 && innerH > 8) {
+      const tb = heatSquarify(s.members.map((m) => ({ key: m.id, value: m.cap, m })), 0, 0, innerW, innerH);
+      for (const t of tb) tiles += heatTileHtml(t.m, t.x, t.y, t.w, t.h, narrow);
+    }
+    const showAvg = b.w >= (narrow ? 100 : 132) && innerH > 12;
+    html += `<div class="ht-sector${narrow ? ' sm' : ''}" data-sec="${escAttr(s.id)}" style="left:${b.x.toFixed(1)}px;top:${b.y.toFixed(1)}px;width:${b.w.toFixed(1)}px;height:${b.h.toFixed(1)}px">`
+      + `<div class="ht-sh" style="height:${SH}px;padding:0 ${SP + 2}px"><b>${escHtml(s.label)}</b>${showAvg ? `<em class="${avgCls}">${avgTxt}</em>` : ''}</div>`
+      + `<div class="ht-tiles" style="left:${SP}px;top:${SH}px;right:${SP}px;bottom:${SP}px">${tiles}</div>`
+      + `</div>`;
+  }
+  board.innerHTML = html;
+  const tm = $('#heatTime');
+  if (tm) tm.textContent = 'CNBC · ' + clockFmt.format(new Date()) + ' 갱신';
+  heatState.sig = heatSig();
+  heatState.lastPaint = Date.now();
+}
+function heatTick() {
+  if (!heatState.open) return;
+  const now = Date.now();
+  if (now - heatState.lastPaint < 700) return;
+  if (now - (heatState.pressAt || 0) < 700) return;   /* 손가락/마우스로 타일을 누는 중에는 다시 그리지 않는다(탭 유실 방지) */
+  if (heatSig() === heatState.sig) return;
+  heatRender();
+}
+function syncHeatSeg() {
+  $$('#heatColorSeg [data-heatcol]').forEach((b) => {
+    const on = b.dataset.heatcol === heatState.col;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+}
+function setHeatCol(col) {
+  heatState.col = col === 'kr' ? 'kr' : 'us';
+  LS.set(HEAT_KEY, heatState.col);
+  const m = $('#heatModal');
+  if (m) m.dataset.heatcol = heatState.col;
+  syncHeatSeg();
+}
+function openHeat() {
+  const m = $('#heatModal'), back = $('#heatBack');
+  if (!m || !back) return;
+  if (land.on) exitLandscape();
+  heatState.open = true;
+  m.dataset.heatcol = heatState.col;
+  syncHeatSeg();
+  back.hidden = false; m.hidden = false;
+  requestAnimationFrame(() => {
+    back.classList.add('on');
+    heatRender();
+    requestAnimationFrame(() => { if (heatState.open) heatRender(); });
+  });
+  document.body.style.overflow = 'hidden';
+  updateScrollTop();
+  try { loadCnbc().catch(() => {}); } catch (_) {}   /* 대표 44종 시세·시총 즉시 요청 */
+}
+function closeHeat() {
+  if (!heatState.open) return;
+  heatState.open = false;
+  const m = $('#heatModal'), back = $('#heatBack');
+  if (m) m.hidden = true;
+  if (back) { back.classList.remove('on'); back.hidden = true; }
+  document.body.style.overflow = '';
+  updateScrollTop();
+}
+function bindHeat() {
+  const m = $('#heatModal');
+  if (!m) return;
+  const x = $('#heatClose'); if (x) x.onclick = closeHeat;
+  const back = $('#heatBack'); if (back) back.onclick = closeHeat;
+  const seg = $('#heatColorSeg');
+  if (seg) seg.onclick = (e) => {
+    const b = e.target && e.target.closest ? e.target.closest('[data-heatcol]') : null;
+    if (b) setHeatCol(b.dataset.heatcol);
+  };
+  const homeBtn = $('#homeHeatBtn');
+  if (homeBtn) homeBtn.onclick = (e) => { if (e && e.stopPropagation) e.stopPropagation(); openHeat(); };
+  const board = $('#heatBoard');
+  if (board) {
+    board.addEventListener('pointerdown', () => { heatState.pressAt = Date.now(); }, true);
+    board.addEventListener('click', (e) => {
+      const t = e.target && e.target.closest ? e.target.closest('.ht-tile') : null;
+      if (!t) return;
+      const id = t.dataset.id;
+      closeHeat();
+      if (id) openSheet(id);
+    });
+  }
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && heatState.open) closeHeat(); });
+  const relayout = () => {
+    if (!heatState.open) return;
+    clearTimeout(heatState.resizeT);
+    heatState.resizeT = setTimeout(() => { if (heatState.open) heatRender(); }, 90);
+  };
+  window.addEventListener('resize', relayout);
+  window.addEventListener('orientationchange', relayout);
+}
+
 /* ── v4.9.0 · PC 마스터-디테일 도킹 ──────────────────────────────
    넓은 PC 화면(>=1280px)에서 시장 목록·관심목록에서 종목을 열면 모달 대신
    오른쪽에 상세 패널(차트·수급)을 도킹하고, 왼쪽에는 종목 목록을 그대로 남긴다.
@@ -10026,7 +10290,7 @@ function appScrollBy(d) {
    모달·시트가 열려 있으면 숨긴다. */
 function overlayOpen() {
   if (document.querySelector('.w480-modal-wrap')) return true;
-  for (const sel of ['#sheet', '#modal', '#docModal', '#capModal', '#artModal', '#calModal', '#dramModal', '#reportModal', '#landOv']) {
+  for (const sel of ['#sheet', '#modal', '#docModal', '#capModal', '#artModal', '#calModal', '#dramModal', '#reportModal', '#landOv', '#heatModal']) {
     const el = $(sel);
     if (el && !el.hidden) return true;
   }
@@ -10315,6 +10579,7 @@ function bind() {
   bindDocs();
   bindCapture();
   bindNewsArticle();
+  bindHeat();   /* v4.9.2 · 🗺️ 미장 히트맵 모달 · 홈/주식 버튼 연결 */
   const calRefresh = $('#calRefresh');
   if (calRefresh) calRefresh.onclick = () => { CAL.at = 0; loadCalendar(true).then(() => toast(AI_TXT(CAL.err ? '일정을 불러오지 못했어요' : '일정을 새로 불러왔어요'))); };
   const calChips = $('#calChips');
@@ -13922,6 +14187,8 @@ function closeTopOverlay() {
   /* v4.8.1 · 위젯(v480) 모달 — 알림 설정·계산기·100위 랭킹·AI 비서 카드 등 (z-index 120 으로 가장 위) */
   const wm = document.querySelector('.w480-modal-wrap');
   if (wm) { const x = wm.querySelector('[data-close]'); if (x) x.click(); else wm.remove(); return true; }
+  /* v4.9.2 · 🗺️ 미장 히트맵 모달 — 뒤로가기하면 먼저 닫는다 */
+  if (heatState.open) { closeHeat(); return true; }
   if (vis($('#capModal'))) { closeCapModal(); return true; }
   /* v4.8.3 · 📰 데일리 리포트 모달 — 뒤로가기하면 먼저 닫는다 */
   if (window.ML_V483 && ML_V483.isOpen && ML_V483.isOpen()) { try { ML_V483.close(); } catch (_) {} return true; }
