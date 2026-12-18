@@ -1,0 +1,146 @@
+{
+ "pass": [
+  "app.js VERSION v4.8.12",
+  "index.html ?v=4.8.12 · 옛 ?v=4.8.11 없음",
+  "sw.js VERSION ml-v4.8.12 · 변경 주석",
+  "sw.js SHELL — favicon-64 · icon-maskable 추가",
+  "index.html 아이콘 링크 4종 — favicon-64 · 192 · 512 · apple-touch",
+  "og:image 는 아직 icon-512 (배너는 후보 선택 후 연결 — 보류)",
+  "아이콘 5종 크기 — 512·192·180·512(maskable)·64",
+  "apple-touch-icon 불투명 RGB(180) — iOS 모서리 검정 방지",
+  "icon-512 = 확정 마크(ml_mark_7.png) 리사이즈와 픽셀 일치",
+  "icon-192 = 확정 마크 리사이즈와 픽셀 일치",
+  "icon-maskable — 모서리 배경 #0b1120 풀배경 · 마크 66% 축소",
+  "favicon-64 = 64×64 PNG",
+  "manifest.webmanifest 아이콘 3종",
+  "manifest 아이콘 파일 실제 존재",
+  "[v4812-icons-local] 런타임 app v4.8.12 · 탭 9개",
+  "[v4812-icons-local] 아이콘 5종 실제 로드 200 + 이미지 디코드",
+  "[v4812-icons-local] 아이콘 크기 — favicon 64 · 192 · 512 · apple 180 · maskable 512",
+  "[v4812-icons-local] <link> 아이콘 4종 + og:image(icon-512 보류 유지)",
+  "[v4812-icons-local] manifest 링크 존재",
+  "[v4812-icons-local] 하단 '시장' 탭 → 상단 카테고리 탭 실제 클릭 전환 정상",
+  "[v4812-icons-local] 검색 버튼 실제 클릭 → 검색 화면 열림",
+  "[v4812-icons-local] JS 예외 0",
+  "[v4812-icons-local] 콘솔 오류 0 (외부 429 제외)"
+ ],
+ "fail": [],
+ "R": {
+  "base": "http://127.0.0.1:8978/",
+  "v4812-icons-local_version": {
+   "app": "v4.8.12",
+   "tabs": 9,
+   "title": "마켓라이브 · 실시간 시세"
+  },
+  "v4812-icons-local_icons": {
+   "out": [
+    {
+     "f": "icons/favicon-64.png",
+     "status": 200,
+     "type": "image/png",
+     "bytes": 4432,
+     "w": 64,
+     "h": 64
+    },
+    {
+     "f": "icons/icon-192.png",
+     "status": 200,
+     "type": "image/png",
+     "bytes": 17213,
+     "w": 192,
+     "h": 192
+    },
+    {
+     "f": "icons/icon-512.png",
+     "status": 200,
+     "type": "image/png",
+     "bytes": 52191,
+     "w": 512,
+     "h": 512
+    },
+    {
+     "f": "icons/apple-touch-icon.png",
+     "status": 200,
+     "type": "image/png",
+     "bytes": 13418,
+     "w": 180,
+     "h": 180
+    },
+    {
+     "f": "icons/icon-maskable-512.png",
+     "status": 200,
+     "type": "image/png",
+     "bytes": 32612,
+     "w": 512,
+     "h": 512
+    }
+   ],
+   "links": [
+    {
+     "rel": "apple-touch-icon",
+     "sizes": "180x180",
+     "href": "icons/apple-touch-icon.png"
+    },
+    {
+     "rel": "icon",
+     "sizes": "64x64",
+     "href": "icons/favicon-64.png"
+    },
+    {
+     "rel": "icon",
+     "sizes": "192x192",
+     "href": "icons/icon-192.png"
+    },
+    {
+     "rel": "icon",
+     "sizes": "512x512",
+     "href": "icons/icon-512.png"
+    }
+   ],
+   "og": "https://chartlive.github.io/icons/icon-512.png",
+   "tw": "",
+   "man": [
+    "manifest.webmanifest"
+   ]
+  },
+  "v4812-icons-local_links": [
+   {
+    "rel": "apple-touch-icon",
+    "sizes": "180x180",
+    "href": "icons/apple-touch-icon.png"
+   },
+   {
+    "rel": "icon",
+    "sizes": "64x64",
+    "href": "icons/favicon-64.png"
+   },
+   {
+    "rel": "icon",
+    "sizes": "192x192",
+    "href": "icons/icon-192.png"
+   },
+   {
+    "rel": "icon",
+    "sizes": "512x512",
+    "href": "icons/icon-512.png"
+   }
+  ],
+  "v4812-icons-local_tabs": [
+   "⭐ 관심종목",
+   "📊 지수",
+   "📈 선물",
+   "🏢 주식",
+   "💾 반도체",
+   "🛢️ 원자재",
+   "💱 환율",
+   "🪙 암호화폐",
+   "🏦 채권"
+  ],
+  "v4812-icons-local_tab": "idx -> watch",
+  "v4812-icons-local_errs": {
+   "pageerror": [],
+   "console": [],
+   "window.__errs": []
+  }
+ }
+}

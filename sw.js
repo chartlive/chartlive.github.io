@@ -19,8 +19,10 @@
  * v4.8.11: 🖼️ 시황 리포트 카드 단 1장 고화질 2단 대시보드(1440×1900px 이하) — 헤더·핵심 지표 4×2·
  *          좌우 2단(요약/국내 증시·수급/미 증시·선물 · 반도체·시간외/환율·금리·코인/일정·헤드라인)·전략·푸터,
  *          단일 PNG 모달(1440×… · 1장 고화질) · 1장 바로 공유.
+ * v4.8.12: ✨ 확정 골드 심볼마크를 앱 아이콘·파비콘으로 교체(512·192·180 apple-touch·maskable·64 파비콘) —
+ *          정적 셸 목록에 파비콘·마스커블 추가, 캐시 ml-v4.8.12 로 즉시 갱신.
  */
-const VERSION = 'ml-v4.8.11';
+const VERSION = 'ml-v4.8.12';
 const SHELL = [
   './',
   './index.html',
@@ -39,6 +41,8 @@ const SHELL = [
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/apple-touch-icon.png',
+  './icons/favicon-64.png',
+  './icons/icon-maskable-512.png',
 ];
 
 self.addEventListener('install', (e) => {

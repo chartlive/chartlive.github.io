@@ -18,6 +18,20 @@
 ![캡처 — 상세 차트(1080px PNG)](screenshots/v423-cap-chart.png)
 ![캡처 공유 모달](screenshots/v423-modal-390x844.png)
 
+## v4.8.12 ✨ 골드 심볼마크 앱 아이콘·파비콘 교체 (2026-12-18)
+
+![v4.8.12 아이콘 5종 — 확정 심볼마크(ml_mark_7) 기반](screenshots/v4812-icons.png)
+
+- 확정 심볼마크(`downloads/ml_mark_7.png` — 다크 네이비 + 골드 이중 테두리 + 골드 캔들·상승선 + 빨강 LIVE 점)를 앱 아이콘·파비콘으로 교체 — `tools/make_icons_v4812.py`
+  - `icons/icon-512.png`·`icons/icon-192.png`: 마크 그대로(투명 모서리 유지)
+  - `icons/apple-touch-icon.png`(180): iOS 홈 화면용 — `#0b1120` 불투명 배경
+  - `icons/icon-maskable-512.png`: Android 마스크 세이프존용 — 마크 66% 축소 + `#0b1120` 풀배경
+  - `icons/favicon-64.png`: 64×64 파비콘 신규 + `index.html` `<link rel="icon" sizes="64x64">`
+- 버전 범프: `app.js` `v4.8.12` · `index.html` `?v=4.8.12` · `sw.js` `ml-v4.8.12`(정적 셸에 `favicon-64.png`·`icon-maskable-512.png` 추가)
+- **OG 공유 배너(1200×630)는 보류** — 후보 8종(`downloads/og-banner-candidates/og-banner-1~8.png`, `contact-sheet.png`) 중 사용자 선택 후 확정·적용 예정. 그때까지 `og:image`는 `icons/icon-512.png` 유지, 워커(`worker/index.js`) 기본 배너 연결도 보류.
+- 검증: `tests/verify_v4812_icons.py --local` **23/23 통과** · 라이브 **24/24 통과** — 아이콘 5종 200·디코드·크기 확인, 확정 마크 리사이즈와 픽셀 diff 0.00, 실행 중 앱 v4.8.12·하단 '시장'→상단 카테고리 탭 클릭 전환·검색 열림, JS 예외 0·콘솔 오류 0, SW 캐시 `ml-v4.8.12` 활성 및 새 아이콘 5종 캐시 저장 확인.
+- 스크린샷: `screenshots/v4812-icons.png` · `v4812-icons-local-home.png` · `v4812-icons-live-home.png`
+
 ## v4.8.11 🖼️ 시황 리포트 카드 '단 1장 고화질 2단 대시보드' — 카톡 공유용 한 장 정리
 
 ![v4.8.11 단 1장 고화질 2단 대시보드(1440×1896)](screenshots/v4811-rpt-card.png)
