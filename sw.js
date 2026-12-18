@@ -7,8 +7,9 @@
  * v4.8.3: 📰 마켓라이브 데일리 시황 리포트(장전·장마감) — v483_report.js/css 셸 포함 · 속보 필터 · 설치 안내 개선.
  * v4.8.4: 📰 데일리 리포트 전면 보강 — 야간선물(CM)·미국 선물(NQ=F·ES=F·YM=F)·주요주 시간외·뉴스 요약 12~15건·AI 2~3문단·카드 전체 문단 렌더링.
  * v4.8.5: 📰 국장 4타임 + 미장 4타임(총 8타임) 리포트 — 뉴욕 시계 기반 서머타임 자동, 타임 전환 바, 상단 지표 실시간 연동(/report/live).
+ * v4.8.6: 🔥 섹터별 핫뉴스 랭킹(v486_news_rank.js/css) — 규칙 기반 화제도·이슈 클러스터링(AI 뉴런 0), 섹터 칩 7개, 관련 보도 N건 배지.
  */
-const VERSION = 'ml-v4.8.5';
+const VERSION = 'ml-v4.8.6';
 const SHELL = [
   './',
   './index.html',
@@ -18,6 +19,8 @@ const SHELL = [
   './v480_widgets.css',
   './v483_report.js',
   './v483_report.css',
+  './v486_news_rank.js',
+  './v486_news_rank.css',
   './data/calendar.json',
   './i18n.js',
   './i18n-data.js',

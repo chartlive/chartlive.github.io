@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.8.4';
+const VERSION = 'v4.8.6';
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');
@@ -6383,7 +6383,7 @@ function newsBreakingList(now) {
   return (h6.length ? h6 : arr).sort((a, b) => (b.ts || 0) - (a.ts || 0));
 }
 const NEWS = {
-  items: [], at: 0, busy: false, filter: 'all', lastOk: 0, lastTotal: 0, failed: [], rev: 0,
+  items: [], pool: [], at: 0, busy: false, filter: 'all', lastOk: 0, lastTotal: 0, failed: [], rev: 0,
   cats: [
     { id: 'all', label: '전체' },
     { id: 'brk', label: '⚡ 속보' },
@@ -6393,12 +6393,20 @@ const NEWS = {
   ],
   prio: { kr: 1, global: 2, coin: 3, brk: 4 },   // 같은 기사가 여러 피드에 있으면 내용 분류(국내·해외·코인)를 남긴다
   sources: [
-    { id:'ns-eco',    cat:'kr',     name:'뉴시스',      tag:'경제',  kind:'xml', max:30, url:'https://www.newsis.com/RSS/economy.xml' },
-    { id:'ns-ind',    cat:'kr',     name:'뉴시스',      tag:'산업',  kind:'xml', max:16, url:'https://www.newsis.com/RSS/industry.xml' },
+    { id:'ns-eco',    cat:'kr',     name:'뉴시스',      tag:'경제',  kind:'xml', max:45, url:'https://www.newsis.com/RSS/economy.xml' },
+    { id:'ns-ind',    cat:'kr',     name:'뉴시스',      tag:'산업',  kind:'xml', max:30, url:'https://www.newsis.com/RSS/industry.xml' },
+    /* v4.8.6 · IT·바이오 섹션 — 섹터별 핫뉴스 랭킹(반도체·AI / 바이오·제약)의 국내 기사 밀도를 채운다 */
+    { id:'ns-itbio',  cat:'kr',     name:'뉴시스',      tag:'IT·바이오', kind:'xml', max:24, url:'https://www.newsis.com/RSS/health.xml' },
     { id:'cnbc-eco',  cat:'global', name:'CNBC',        tag:'경제',  kind:'xml', max:12, url:'https://www.cnbc.com/id/20910258/device/rss/rss.html' },
     { id:'cnbc-wld',  cat:'global', name:'CNBC',        tag:'증시',  kind:'xml', max:12, url:'https://www.cnbc.com/id/100727362/device/rss/rss.html' },
     { id:'cnbc-asia', cat:'global', name:'CNBC',        tag:'아시아', kind:'xml', max:12, url:'https://www.cnbc.com/id/19832390/device/rss/rss.html' },
+    /* v4.8.6 · 섹터 보강 피드 — 기술(반도체·AI)·제약·헬스사이언스(바이오)·투자(미장) */
+    { id:'cnbc-tech', cat:'global', name:'CNBC',        tag:'기술',  kind:'xml', max:20, url:'https://www.cnbc.com/id/19854910/device/rss/rss.html' },
+    { id:'cnbc-phar', cat:'global', name:'CNBC',        tag:'제약',  kind:'xml', max:14, url:'https://www.cnbc.com/id/10000112/device/rss/rss.html' },
+    { id:'cnbc-hsci', cat:'global', name:'CNBC',        tag:'바이오', kind:'xml', max:14, url:'https://www.cnbc.com/id/10000108/device/rss/rss.html' },
+    { id:'cnbc-inv',  cat:'global', name:'CNBC',        tag:'투자',  kind:'xml', max:12, url:'https://www.cnbc.com/id/15839069/device/rss/rss.html' },
     { id:'mw-top',    cat:'global', name:'MarketWatch', tag:'증시',  kind:'xml', max:8,  url:'https://feeds.content.dowjones.io/public/rss/mw_topstories' },
+    { id:'mw-pulse',  cat:'global', name:'MarketWatch', tag:'시황',  kind:'xml', max:16, url:'https://feeds.content.dowjones.io/public/rss/mw_marketpulse' },
     { id:'bm',        cat:'coin',   name:'블록미디어',  tag:'코인',  kind:'wp',  max:14, url:'https://www.blockmedia.co.kr/wp-json/wp/v2/posts?per_page=20&_fields=date_gmt,link,title,excerpt' },
     { id:'amb',       cat:'coin',   name:'AMBCrypto',   tag:'코인',  kind:'wp',  max:12, url:'https://ambcrypto.com/wp-json/wp/v2/posts?per_page=20&_fields=date_gmt,link,title,excerpt' },
     { id:'btcnews',   cat:'coin',   name:'Bitcoin.com', tag:'코인',  kind:'xml', max:8,  url:'https://news.bitcoin.com/feed/' },
@@ -6477,6 +6485,7 @@ function newsLoadCache() {
   const c = LS.get(NEWS_KEY, null);
   if (c && Array.isArray(c.items)) {
     NEWS.items = c.items.filter(x => x && x.title && /^https?:\/\//.test(x.link || '') && NEWS.prio[x.cat] != null);
+    NEWS.pool = NEWS.items;                 /* v4.8.6 · 캐시로 시작할 때는 목록 = 풀 */
     NEWS.at = c.at || 0;
   }
 }
@@ -6532,8 +6541,9 @@ async function loadNews(force, silent) {
       if (tk) byTitle.set(tk, i);
       uniq.push(x);
     }
-    // 일주일 전 기사까지 끌고 오는 피드가 있어 48시간 안의 기사만 남긴다
+    // 일주일 전 기사까지 끌고 오는 피드가 있어 48시간 안의 기사만 목록에 남긴다
     const cut = Date.now() - 48 * 3600000;
+    NEWS.pool = uniq.slice(0, 400);            /* v4.8.6 · 랭킹은 넓은 풀(최근 기사 전체)에서 고른다 */
     NEWS.items = uniq.filter(x => !x.ts || x.ts >= cut).slice(0, 200);
     NEWS.at = Date.now();
     NEWS.rev++;
@@ -6570,6 +6580,7 @@ function newsTickLabels() {
     a.classList.toggle('fresh', fresh);
     const nb = a.querySelector('.n-new'); if (nb) nb.hidden = !(fresh && a.dataset.cat !== 'brk');
   });
+  if (window.MLNewsRank) window.MLNewsRank.tick();   /* v4.8.6 · 랭킹 보드의 경과 시간만 갱신 */
   newsStatus();
 }
 /* 자동 갱신 — 뉴스 탭을 보는 동안 60초마다 */
@@ -6655,7 +6666,25 @@ function renderNews(silent) {
   }
   newsStatus();
   if (anchor) newsRestore(anchor);
+  rankNews();        /* v4.8.6 · 🔥 섹터별 핫뉴스 랭킹 보드 */
   mountV480();       /* v4.8.0 · 속보 목록이 갱신되면 위젯(거시 속보 알림)의 news ctx 도 따라간다 */
+}
+
+/* v4.8.6 · 🔥 섹터별 핫뉴스 랭킹 (v486_news_rank.js)
+   뉴스 탭 상단 보드를 NEWS.items 로 그리고, 기사 클릭은 기존 상세 모달(#artModal)로 연결한다. */
+function rankNews() {
+  const M = window.MLNewsRank;
+  if (!M) return;
+  M.init({
+    host: $('#newsRank'),
+    getItems: () => (NEWS.pool && NEWS.pool.length ? NEWS.pool : NEWS.items),
+    getRev: () => NEWS.rev,
+    getAt: () => NEWS.at,
+    onOpen: (it) => openNewsArticle(it.link, it),
+    ago: newsAgo,
+    onUpdate: () => M.render(true),
+  });
+  M.render();
 }
 
 /* ═════════ v4.7.0 · 🏠 홈 화면 ═════════
@@ -7730,6 +7759,7 @@ function newsByLink(link) {
 function artCatLabel(cat) { return NEWS_CAT_LABEL[cat] || ''; }
 function openNewsArticle(link, seed) {
   const it = seed || newsByLink(link) || { link, title: '', src: '', ts: 0, cat: '', desc: '' };
+  if (window.MLNewsRank) window.MLNewsRank.markView(it.link);   /* v4.8.6 · 사이트 내 반응(경량) */
   ART.cur = {
     link: it.link, title: newsClean(it.title, 200), src: it.src || '', ts: it.ts || 0,
     cat: it.cat || '', desc: it.desc || '', image: '', publisher: '', published: '',
@@ -7928,16 +7958,18 @@ async function artShareLink() {
   if (!url) url = artDeeplink(A);
   /* v4.8.3 · 공유 문구 — 제목 + 우리 사이트 안내 한 줄 + 짧은 링크(사이트 노출 강화) */
   const text = `📰 ${A.title}\n📊 ${AI_TXT('마켓라이브에서 실시간 차트·시황 보기')}\n${url}`;
+  const noted = () => { if (window.MLNewsRank) window.MLNewsRank.markShare(A.link); };   /* v4.8.6 */
   /* v4.8.2 · 안드로이드 navigator.share 는 title·text·url 을 스스로 이어 붙여
      제목·URL 이 두 번씩 찍혔다 — text 한 덩어리만 넘긴다. */
   try {
-    if (navigator.share) { await navigator.share({ text }); toast(homeT('링크를 공유했어요')); return; }
+    if (navigator.share) { await navigator.share({ text }); noted(); toast(homeT('링크를 공유했어요')); return; }
   } catch (e) {
     if (e && e.name === 'AbortError') return;
     /* 공유 시트가 열리지 않는 브라우저는 아래 복사로 */
   }
   try {
     await navigator.clipboard.writeText(text);
+    noted();
     toast(homeT('링크를 복사했어요 · 단톡방에 붙여넣기 하세요'));
   } catch (_) { toast(homeT('링크를 복사하지 못했어요')); }
 }
