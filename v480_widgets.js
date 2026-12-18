@@ -45,7 +45,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '4.8.30';
+  const VERSION = '4.8.31b';
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
   /* ── 전역 ctx ─────────────────────────────────────────── */
@@ -254,6 +254,25 @@
     bmPinDone: ['공지로 고정했어요', 'Pinned', '已置顶', '固定しました'],
     bmUnpinDone: ['공지 고정을 해제했어요', 'Unpinned', '已取消置顶', '固定を解除しました'],
     bmPinned: ['공지', 'NOTICE', '公告', 'お知らせ'],
+    /* v4.8.31b · 🕯️ 기도매매 전광판 */
+    prTitle: ['기도매매 전광판', 'Prayer Trading Board', '祈祷交易灯牌', '祈りトレード掲示板'],
+    prSub: ['개미들의 간절한 기도를 촛불 삼아 하늘로', 'Lift your prayer like a candle to the sky', '把诚挚的祈祷化作烛光升向天空', '切実な祈りを灯火にして空へ'],
+    prTickerEmpty: ['첫 기도를 올리면 이 전광판으로 흐릅니다', 'Your first prayer will flow across this board', '第一个祈祷会在这里滚动', '最初の祈りがここを流れます'],
+    prNick: ['닉네임', 'Nickname', '昵称', 'ニックネーム'],
+    prNickPh: ['닉네임 (수정 가능)', 'Nickname (editable)', '昵称（可修改）', 'ニックネーム（変更可）'],
+    prDice: ['랜덤 닉네임', 'Random nickname', '随机昵称', 'ランダム名'],
+    prPh: ['기도 제목을 적어주세요 (최대 120자)', 'Write your prayer (max 120)', '写下你的祈祷（最多120字）', '祈りを書いてください（120字まで）'],
+    prSend: ['기도 올리기', 'Light a prayer', '点亮祈祷', '祈りを灯す'],
+    prCoolBtn: ['{s}초 뒤', '{s}s', '{s}秒后', '{s}秒後'],
+    prEmpty: ['아직 올라온 기도가 없어요. 첫 촛불을 밝혀보세요 🕯️', 'No prayers yet — light the first candle 🕯️', '还没有祈祷，点亮第一支蜡烛吧 🕯️', 'まだ祈りはありません。最初の灯火を灯しましょう 🕯️'],
+    prLoadFail: ['기도 전광판을 불러오지 못했어요', 'Could not load the prayer board', '无法加载祈祷灯牌', '祈り掲示板を読み込めません'],
+    prNeed: ['기도 내용을 적어주세요', 'Write your prayer first', '请写下祈祷内容', '祈りの内容を入力してください'],
+    prCool: ['{s}초 뒤에 다시 기도를 올릴 수 있어요', 'You can lift another prayer in {s}s', '{s}秒后可再次祈祷', '{s}秒後にまた祈れます'],
+    prSent: ['🕯️ 기도가 하늘로 올라갔어요', '🕯️ Your prayer rose to the sky', '🕯️ 祈祷已升向天空', '🕯️ 祈りが空へ昇りました'],
+    prFail: ['기도를 올리지 못했어요. 잠시 뒤 다시 시도해 주세요', 'Could not post your prayer. Try again shortly', '祈祷发布失败，请稍后再试', '祈りを投稿できませんでした。後で再試行してください'],
+    prAmen: ['아멘 · 함께 기도', 'Amen · Pray together', '阿们 · 一起祈祷', 'アーメン・共に祈る'],
+    prAmenFail: ['아멘을 누르지 못했어요', 'Could not save your Amen', '阿们保存失败', 'アーメンを保存できませんでした'],
+    prNote: ['링크·광고·전화번호·HTML 태그는 올릴 수 없어요 · 15초에 한 번 · 최근 30개', 'No links, ads, phone numbers or HTML · once per 15s · latest 30', '不能发链接、广告、电话或HTML标签 · 每15秒一次 · 最近30条', 'リンク・広告・電話番号・HTMLタグ禁止・15秒に1回・最新30件'],
     brTitle: ['뇌동매매 브레이크', 'Anti-FOMO brake', '防冲动交易刹车', '衝動売買ブレーキ'],
     brSub: ['추격매수 충동이 올 때 10초만 숨 고르기', 'Ten seconds to breathe before chasing a stock', '想追高时先深呼吸10秒', '追い買いの衝動が来たら10秒だけ深呼吸'],
     brLede: ['"지금 추격매수 마렵다" 싶으면 눌러요. 10초 동안 냉정한 한마디를 보며 정말 살지 다시 생각해요.', 'Tap it when the urge to chase hits. Read one cold truth for 10 seconds, then decide again.', '“现在好想追高”时按一下，10秒内看一句冷静的话再想想。', '「今すぐ追い買いしたい」と思ったら押す。10秒間シビアな一言を読んで、もう一度考えよう。'],
@@ -2728,6 +2747,29 @@
     return kstYmd(ts).slice(5).replace('-', '.') + ' ' + kstHM(ts);
   }
 
+  /* v4.8.31b · 🛡️ 관리자 토큰 공유 허브 — 대나무숲·기도매매가 같은 localStorage('ml.plazaAdminToken') 를 쓰고
+     한쪽에서 로그인/로그아웃하면 다른 쪽도 즉시 따라간다. PIN 은 서버(PLAZA_ADMIN_PIN)에서만 검증. */
+  const adminTokenSubs = new Set();
+  function adminTokenGet() { try { return localStorage.getItem('ml.plazaAdminToken') || ''; } catch (_) { return ''; } }
+  function adminTokenSet(tk) {
+    const v = tk || '';
+    try { if (v) localStorage.setItem('ml.plazaAdminToken', v); else localStorage.removeItem('ml.plazaAdminToken'); } catch (_) {}
+    adminTokenSubs.forEach((fn) => { try { fn(v); } catch (_) {} });
+  }
+  function adminTokenSub(fn) { adminTokenSubs.add(fn); return () => adminTokenSubs.delete(fn); }
+
+  /* 🕯️ 기도매매 랜덤 닉네임 */
+  const PRAYER_NICKS = {
+    ko: ['기도하는 흑우', '촛불 지킴이', '아멘 여우', '십자가 개미', '새벽 기도 곰', '손모은 토끼', '은혜 받은 판다', '찬양하는 고양이', '빛의 자녀 기린', '소망 다람쥐', '평안한 올빼미', '믿음 수달', '감사 부엉이', '기도 요정 햄스터'],
+    en: ['Praying Bull', 'Candle Keeper', 'Amen Fox', 'Cross Ant', 'Dawn Prayer Bear', 'Folded-Hands Rabbit', 'Graceful Panda', 'Singing Cat', 'Child of Light Giraffe', 'Hopeful Squirrel', 'Peaceful Owl', 'Faith Otter', 'Thankful Owl', 'Prayer Hamster'],
+    zh: ['祈祷的牛', '烛火守护者', '阿们狐狸', '十字架蚂蚁', '凌晨祈祷熊', '合手兔', '蒙恩熊猫', '赞美猫', '光明之子长颈鹿', '盼望松鼠', '平安猫头鹰', '信心水獭', '感恩猫头鹰', '祈祷仓鼠'],
+    ja: ['祈る牛', '灯火の守り手', 'アーメン狐', '十字架蟻', '早朝祈祷の熊', '合掌うさぎ', '恵みのパンダ', '讃美する猫', '光の子キリン', '希望リス', '平安フクロウ', '信仰カワウソ', '感謝フクロウ', '祈りハムスター'],
+  };
+  function prayerNick() {
+    const pool = PRAYER_NICKS[LANG] || PRAYER_NICKS.ko;
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
   function mountBamboo(container, ctx) {
     if (ctx) setCtx(ctx);
     syncLang();
@@ -2770,9 +2812,9 @@
     const adminBtn = root.querySelector('.w480-bm-adminbtn');
     const adminBar = root.querySelector('.w480-bm-adminbar');
     const adminOut = root.querySelector('.w480-bm-adminout');
-    /* v4.8.30 · 🛡️ 관리자 토큰 — PIN 은 서버(PLAZA_ADMIN_PIN)에서만 검증하고 여기엔 서명 토큰만 둔다 */
-    let adminToken = '';
-    try { adminToken = localStorage.getItem('ml.plazaAdminToken') || ''; } catch (_) {}
+    /* v4.8.30 · 🛡️ 관리자 토큰 — PIN 은 서버(PLAZA_ADMIN_PIN)에서만 검증하고 여기엔 서명 토큰만 둔다
+       v4.8.31b · 공유 허브(adminTokenGet/Set/Sub)로 기도매매 전광판과 즉시 동기화 */
+    let adminToken = adminTokenGet();
     function syncAdmin() {
       const on = !!adminToken;
       if (adminBtn) adminBtn.classList.toggle('on', on);
@@ -2780,9 +2822,10 @@
     }
     function setAdmin(tk) {
       adminToken = tk || '';
-      try { if (adminToken) localStorage.setItem('ml.plazaAdminToken', adminToken); else localStorage.removeItem('ml.plazaAdminToken'); } catch (_) {}
+      adminTokenSet(adminToken);
       syncAdmin();
     }
+    const offAdminSub = adminTokenSub((tk) => { adminToken = tk || ''; syncAdmin(); if (alive) paint(); });
     /* v4.8.30 · 내가 누른 감정 — 배열 · 문자열(구버전) · 맵 모두 배열로 */
     function mineArrOf(v) {
       if (!v) return [];
@@ -3045,7 +3088,440 @@
     return {
       el: root,
       refresh() { syncLang(); load(); },
-      destroy() { alive = false; clearInterval(timer); clearInterval(coolTimer); offVis(); root.remove(); },
+      destroy() { alive = false; clearInterval(timer); clearInterval(coolTimer); offVis(); offAdminSub(); root.remove(); },
+    };
+  }
+
+  /* ══════════════════════════════════════════════════════════════════
+     v4.8.31b · 🕯️ 기도매매 전광판 — 십자가·촛불·스테인드글라스 다크 골드 톤
+     워커 /prayer/list · /prayer/add · /prayer/amen · /prayer/admin/delete
+     ══════════════════════════════════════════════════════════════════ */
+  /* ✨ 기도 올리기 이펙트 — 촛불·별빛·십자가가 화면 위로 피어오르는 Canvas (약 1.9초) */
+  function prayerBurst(originEl) {
+    if (typeof document === 'undefined' || !document.body) return;
+    let reduced = false;
+    try { reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (_) {}
+    const W = Math.max(1, window.innerWidth), H = Math.max(1, window.innerHeight);
+    const canvas = document.createElement('canvas');
+    canvas.className = 'w480-pr-fx';
+    canvas.setAttribute('aria-hidden', 'true');
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+    document.body.appendChild(canvas);
+    const ctx = canvas.getContext('2d');
+    if (!ctx) { try { canvas.remove(); } catch (_) {} return; }
+    ctx.scale(dpr, dpr);
+    let rect = null;
+    try { rect = originEl && originEl.getBoundingClientRect ? originEl.getBoundingClientRect() : null; } catch (_) {}
+    const ox = rect && rect.width ? Math.min(W - 24, Math.max(24, rect.left + rect.width / 2)) : W / 2;
+    const oy = rect && rect.height ? Math.min(H - 24, Math.max(24, rect.top + rect.height / 2)) : H * 0.72;
+    const DUR = reduced ? 650 : 1950;
+    const t0 = performance.now();
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    const parts = [];
+    const N = reduced ? 20 : 96;
+    for (let i = 0; i < N; i++) {
+      const k = Math.random();
+      const kind = k < 0.5 ? 'flame' : (k < 0.84 ? 'star' : 'cross');
+      parts.push({
+        kind, x: ox + rnd(-26, 26), y: oy + rnd(-8, 8),
+        vx: rnd(-70, 70), vy: -rnd(150, 430),
+        r: kind === 'flame' ? rnd(2.4, 5.6) : rnd(1.2, 2.8),
+        ph: rnd(0, Math.PI * 2), sw: rnd(1.2, 2.8), amp: rnd(6, 22),
+        delay: rnd(0, 0.18), len: rnd(0.62, 1),
+      });
+    }
+    let raf = 0;
+    function frame(now) {
+      const el = Math.max(0, now - t0);
+      const t = Math.min(1, el / DUR);
+      ctx.clearRect(0, 0, W, H);
+      const fade = Math.max(0, 1 - t);
+      const ease = 1 - Math.pow(1 - t, 2.4);
+      /* 1) 경건한 빛무리 — 폼 자리에서 사방으로 퍼지는 따뜻한 금빛 */
+      const hr = 26 + ease * Math.max(W, H) * 0.62;
+      const hg = ctx.createRadialGradient(ox, oy, 0, ox, oy, hr);
+      hg.addColorStop(0, 'rgba(255,228,160,' + (0.46 * fade) + ')');
+      hg.addColorStop(0.42, 'rgba(255,196,92,' + (0.2 * fade) + ')');
+      hg.addColorStop(1, 'rgba(255,196,92,0)');
+      ctx.fillStyle = hg;
+      ctx.beginPath(); ctx.arc(ox, oy, hr, 0, Math.PI * 2); ctx.fill();
+      /* 2) 하늘로 솟는 빛기둥 (촛불 불빛) */
+      const bh = H * (0.28 + ease * 0.85);
+      const bw = 20 + ease * 34;
+      const bg = ctx.createLinearGradient(0, oy, 0, oy - bh);
+      bg.addColorStop(0, 'rgba(255,230,170,' + (0.42 * fade) + ')');
+      bg.addColorStop(0.55, 'rgba(255,200,100,' + (0.16 * fade) + ')');
+      bg.addColorStop(1, 'rgba(255,200,100,0)');
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.moveTo(ox - bw * 0.5, oy);
+      ctx.quadraticCurveTo(ox - bw * 0.16, oy - bh * 0.5, ox, oy - bh);
+      ctx.quadraticCurveTo(ox + bw * 0.16, oy - bh * 0.5, ox + bw * 0.5, oy);
+      ctx.closePath(); ctx.fill();
+      /* 3) 십자가 — 위로 천천히 피어오르며 빛남 */
+      const cy = oy - ease * H * 0.34;
+      const ca = Math.sin(Math.PI * Math.min(1, t * 1.12)) * (reduced ? 0.5 : 0.92);
+      if (ca > 0.01) {
+        const cw = 6.5 + ease * 3, ch = 56 + ease * 16, bar = 32 + ease * 8;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, ca);
+        ctx.shadowColor = 'rgba(255,214,120,.95)'; ctx.shadowBlur = 22;
+        ctx.fillStyle = 'rgba(255,236,186,.92)';
+        ctx.fillRect(ox - cw / 2, cy - ch, cw, ch);
+        ctx.fillRect(ox - bar / 2, cy - ch * 0.72, bar, cw);
+        ctx.restore();
+      }
+      /* 4) 촛불 불꽃 · 별빛 · 작은 십자가 파티클 */
+      const sec = el / 1000;
+      for (const p of parts) {
+        const lp = Math.max(0, Math.min(1, (t - p.delay) / p.len));
+        if (lp <= 0) continue;
+        const x = p.x + p.vx * sec + Math.sin(p.ph + sec * p.sw * 3) * p.amp * lp;
+        const y = p.y + p.vy * sec;
+        const a = (1 - lp) * Math.max(0, 1 - t * 0.35);
+        if (a <= 0.01) continue;
+        if (p.kind === 'flame') {
+          const r = p.r * (1 - lp * 0.35);
+          const fg = ctx.createRadialGradient(x, y, 0, x, y, r * 3.2);
+          fg.addColorStop(0, 'rgba(255,248,214,' + (0.95 * a) + ')');
+          fg.addColorStop(0.35, 'rgba(255,205,110,' + (0.62 * a) + ')');
+          fg.addColorStop(1, 'rgba(255,150,60,0)');
+          ctx.fillStyle = fg;
+          ctx.beginPath(); ctx.arc(x, y, r * 3.2, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(255,216,128,' + (0.5 * a) + ')';
+          ctx.beginPath();
+          ctx.moveTo(x - r * 0.7, y);
+          ctx.quadraticCurveTo(x, y - r * 3.1, x + r * 0.7, y);
+          ctx.closePath(); ctx.fill();
+        } else if (p.kind === 'star') {
+          const r = p.r * (0.8 + 0.4 * Math.sin(p.ph + sec * 6));
+          ctx.fillStyle = 'rgba(255,240,196,' + (0.9 * a) + ')';
+          ctx.shadowColor = 'rgba(255,220,140,.9)'; ctx.shadowBlur = 8;
+          ctx.beginPath();
+          ctx.moveTo(x, y - r * 3); ctx.quadraticCurveTo(x, y, x + r * 3, y);
+          ctx.quadraticCurveTo(x, y, x, y + r * 3);
+          ctx.quadraticCurveTo(x, y, x - r * 3, y);
+          ctx.quadraticCurveTo(x, y, x, y - r * 3);
+          ctx.fill();
+          ctx.shadowBlur = 0;
+        } else {
+          const s = p.r * 1.9;
+          ctx.fillStyle = 'rgba(255,232,172,' + (0.85 * a) + ')';
+          ctx.fillRect(x - s * 0.16, y - s * 1.3, s * 0.32, s * 2.6);
+          ctx.fillRect(x - s * 0.8, y - s * 0.5, s * 1.6, s * 0.32);
+        }
+      }
+      if (t < 1) raf = requestAnimationFrame(frame);
+      else { try { canvas.remove(); } catch (_) {} }
+    }
+    raf = requestAnimationFrame(frame);
+    setTimeout(() => { if (raf) { try { cancelAnimationFrame(raf); } catch (_) {} } try { canvas.remove(); } catch (_) {} }, DUR + 450);
+  }
+
+  function mountPrayer(container, ctx) {
+    if (ctx) setCtx(ctx);
+    syncLang();
+    const root = h('section', 'w480 w480-card w480-pr');
+    root.innerHTML = `
+      <div class="w480-pr-glow" aria-hidden="true"></div>
+      <div class="w480-hd">
+        <span class="w480-ic w480-pr-ic">🕯️</span>
+        <div class="w480-hd-t"><b>${esc(T('prTitle'))}</b><small>${esc(T('prSub'))}</small></div>
+        <span class="w480-badge w480-pr-badge">✝ AMEN</span>
+        <button type="button" class="w480-mini w480-pr-refresh" aria-label="${esc(T('refresh'))}">↻</button>
+        <button type="button" class="w480-mini w480-pr-adminbtn" aria-label="${esc(T('bmAdmin'))}" title="${esc(T('bmAdmin'))}">🛡️</button>
+      </div>
+      <div class="w480-pr-adminbar" hidden>
+        <span class="w480-pr-adminon">🛡️ ${esc(T('bmAdminOn'))}</span>
+        <button type="button" class="w480-pr-adminout">${esc(T('bmAdminOut'))}</button>
+      </div>
+      <div class="w480-pr-ticker">
+        <span class="w480-pr-cross" aria-hidden="true">✝</span>
+        <div class="w480-pr-vp"><div class="w480-pr-track"></div></div>
+      </div>
+      <div class="w480-pr-write">
+        <div class="w480-pr-nickrow">
+          <span class="w480-pr-nicklb">${esc(T('prNick'))}</span>
+          <input class="w480-pr-nick" type="text" maxlength="14" autocomplete="off" placeholder="${esc(T('prNickPh'))}" aria-label="${esc(T('prNick'))}">
+          <button type="button" class="w480-pr-dice" aria-label="${esc(T('prDice'))}" title="${esc(T('prDice'))}">🎲</button>
+        </div>
+        <form class="w480-pr-form">
+          <input class="w480-pr-text" type="text" maxlength="120" autocomplete="off" enterkeyhint="send" placeholder="${esc(T('prPh'))}" aria-label="${esc(T('prPh'))}">
+          <span class="w480-pr-cnt">0/120</span>
+          <button type="submit" class="w480-pr-send">🕯️ ${esc(T('prSend'))}</button>
+        </form>
+      </div>
+      <ul class="w480-pr-list"></ul>
+      <p class="w480-note w480-pr-note"></p>`;
+    const nickEl = root.querySelector('.w480-pr-nick');
+    const textEl = root.querySelector('.w480-pr-text');
+    const cntEl = root.querySelector('.w480-pr-cnt');
+    const form = root.querySelector('.w480-pr-form');
+    const sendBtn = root.querySelector('.w480-pr-send');
+    const listEl = root.querySelector('.w480-pr-list');
+    const noteEl = root.querySelector('.w480-pr-note');
+    const refreshBtn = root.querySelector('.w480-pr-refresh');
+    const diceBtn = root.querySelector('.w480-pr-dice');
+    const adminBtn = root.querySelector('.w480-pr-adminbtn');
+    const adminBar = root.querySelector('.w480-pr-adminbar');
+    const adminOut = root.querySelector('.w480-pr-adminout');
+    const tickerEl = root.querySelector('.w480-pr-ticker');
+    const trackEl = root.querySelector('.w480-pr-track');
+
+    let items = [];
+    let loaded = false;
+    let alive = true;
+    let busy = false;
+    let coolUntil = 0;
+    let coolTimer = 0;
+    let freshId = '';
+    const amBusy = {};
+
+    let nick = store('prayerNick');
+    if (!nick || typeof nick !== 'string') { nick = prayerNick(); store('prayerNick', nick); }
+    nickEl.value = nick;
+    function saveNick() {
+      const v = String(nickEl.value || '').replace(/[<>&]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14) || prayerNick();
+      nickEl.value = v; nick = v; store('prayerNick', v);
+    }
+
+    /* 🛡️ 관리자 토큰 — 대나무숲과 공유(adminTokenHub) */
+    let adminToken = adminTokenGet();
+    function syncAdmin() {
+      const on = !!adminToken;
+      if (adminBtn) adminBtn.classList.toggle('on', on);
+      if (adminBar) adminBar.hidden = !on;
+    }
+    function setAdmin(tk) { adminToken = tk || ''; adminTokenSet(adminToken); syncAdmin(); }
+    const offAdminSub = adminTokenSub((tk) => { adminToken = tk || ''; syncAdmin(); if (alive) paint(); });
+
+    function syncCool() {
+      const left = Math.max(0, Math.ceil((coolUntil - Date.now()) / 1000));
+      sendBtn.disabled = busy || left > 0;
+      sendBtn.textContent = left > 0 ? T('prCoolBtn', { s: left }) : '🕯️ ' + T('prSend');
+      if (left > 0 && !coolTimer) {
+        coolTimer = setInterval(() => {
+          if (!alive || Date.now() >= coolUntil) { clearInterval(coolTimer); coolTimer = 0; }
+          if (alive) syncCool();
+        }, 500);
+      }
+    }
+
+    function paintTicker() {
+      if (!trackEl) return;
+      if (!items.length) {
+        trackEl.classList.remove('run');
+        trackEl.style.animationDuration = '';
+        trackEl.innerHTML = `<span class="w480-pr-tk empty">${esc(T('prTickerEmpty'))}</span>`;
+        return;
+      }
+      const cells = items.slice(0, 15).map((p) => {
+        const msg = String(p.text || '').slice(0, 60);
+        return `<span class="w480-pr-tk"><i aria-hidden="true">✝</i> <b>${esc(p.nick)}</b> <em>·</em> ${esc(msg)}${num(p.amen) > 0 ? ` <u>🙏 ${fmt(num(p.amen), 0)}</u>` : ''}</span>`;
+      }).join('');
+      trackEl.innerHTML = `<span class="w480-pr-half">${cells}</span><span class="w480-pr-half" aria-hidden="true">${cells}</span>`;
+      const len = items.reduce((a, p) => a + String(p.text || '').length + String(p.nick || '').length + 10, 0);
+      trackEl.style.animationDuration = Math.max(18, Math.min(70, Math.round(len * 0.42))) + 's';
+      trackEl.classList.add('run');
+    }
+
+    function paint() {
+      paintTicker();
+      if (!items.length) {
+        listEl.innerHTML = loaded
+          ? `<li class="w480-empty">${esc(T('prEmpty'))}</li>`
+          : `<li class="w480-empty">${esc(T('loading'))}</li>`;
+        return;
+      }
+      const admOn = !!adminToken;
+      listEl.innerHTML = items.map((p) => {
+        const on = !!p.mine;
+        const adm = admOn ? `<button type="button" class="w480-pr-del" data-admin="del" data-id="${esc(p.id)}" aria-label="${esc(T('bmDelete'))}">🗑️ ${esc(T('bmDelete'))}</button>` : '';
+        return `<li class="w480-pr-item${p.id === freshId ? ' new' : ''}" data-id="${esc(p.id)}">
+          <div class="w480-pr-meta"><b><span class="w480-pr-mc" aria-hidden="true">✝</span> ${esc(p.nick)}</b><span class="w480-pr-metar"><i>${esc(pzWhen(p.ts))}</i>${adm}</span></div>
+          <p class="w480-pr-msg">${esc(p.text)}</p>
+          <div class="w480-pr-acts"><button type="button" class="w480-pr-amen${on ? ' on' : ''}" data-amen="${esc(p.id)}" aria-pressed="${on ? 'true' : 'false'}">🙏 <span>${esc(T('prAmen'))}</span> <em>${fmt(num(p.amen) || 0, 0)}</em></button></div>
+        </li>`;
+      }).join('');
+      freshId = '';
+    }
+
+    async function load() {
+      try {
+        const r = await plazaReq('GET', '/prayer/list?clientId=' + encodeURIComponent(plazaCid()));
+        if (!alive) return;
+        if (!r.ok || !r.j || !r.j.ok) throw new Error('bad');
+        items = Array.isArray(r.j.items) ? r.j.items : [];
+        loaded = true;
+        noteEl.textContent = T('prNote');
+        paint();
+      } catch (_) {
+        if (!alive) return;
+        if (!items.length) {
+          listEl.innerHTML = `<li class="w480-empty">${esc(T('prLoadFail'))}<button type="button" class="w480-link" data-retry="1">${esc(T('retry'))}</button></li>`;
+        }
+      }
+    }
+
+    async function amen(id) {
+      if (amBusy[id]) return;
+      const p = items.find((x) => x.id === id);
+      if (!p) return;
+      amBusy[id] = true;
+      const was = !!p.mine, before = num(p.amen) || 0;
+      p.mine = !was;
+      p.amen = Math.max(0, before + (was ? -1 : 1));
+      paint();
+      const rollback = () => { p.mine = was; p.amen = before; };
+      try {
+        const r = await plazaReq('POST', '/prayer/amen', { id, clientId: plazaCid() });
+        if (!alive) return;
+        if (r.ok && r.j && r.j.ok) {
+          p.amen = num(r.j.amen) || 0;
+          p.mine = !!r.j.on;
+        } else { rollback(); toast(T('prAmenFail')); }
+      } catch (_) { rollback(); toast(T('prAmenFail')); }
+      finally { delete amBusy[id]; if (alive) paint(); }
+    }
+
+    async function send() {
+      if (busy) return;
+      const left = Math.ceil((coolUntil - Date.now()) / 1000);
+      if (left > 0) { toast(T('prCool', { s: left })); return; }
+      const text = String(textEl.value || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+      if (!text) { toast(T('prNeed')); return; }
+      saveNick();
+      busy = true; syncCool();
+      try {
+        const r = await plazaReq('POST', '/prayer/add', { text, nick, clientId: plazaCid() });
+        if (!alive) return;
+        if (r.ok && r.j && r.j.ok && r.j.item) {
+          items.unshift(r.j.item); items = items.slice(0, 30);
+          freshId = r.j.item.id;
+          textEl.value = ''; cntEl.textContent = '0/120';
+          coolUntil = Date.now() + 15000;
+          prayerBurst(sendBtn);
+          if (tickerEl) {
+            tickerEl.classList.remove('flash'); void tickerEl.offsetWidth; tickerEl.classList.add('flash');
+            setTimeout(() => { try { tickerEl.classList.remove('flash'); } catch (_) {} }, 1800);
+          }
+          toast(T('prSent'));
+          paint();
+        } else if (r.status === 429) {
+          const retry = num(r.j.retry) || 15;
+          coolUntil = Date.now() + retry * 1000;
+          toast(LANG === 'ko' && r.j.message ? r.j.message : T('prCool', { s: retry }));
+        } else {
+          toast(LANG === 'ko' && r.j.message ? r.j.message : T('prFail'));
+        }
+      } catch (_) {
+        if (alive) toast(T('prFail'));
+      } finally {
+        busy = false; if (alive) syncCool();
+      }
+    }
+
+    /* 🛡️ 관리자 로그인(PIN → 서명 토큰) · 삭제 — 대나무숲과 같은 서버 시크릿 PLAZA_ADMIN_PIN */
+    function openAdminLogin() {
+      if (typeof modal !== 'function') { toast(T('bmAdmin')); return; }
+      const m = modal(`
+        <div class="w480-adm">
+          <p class="w480-adm-t">${esc(T('bmAdminAsk'))}</p>
+          <input class="w480-adm-pin" type="password" inputmode="numeric" autocomplete="off" maxlength="16" placeholder="${esc(T('bmAdminPh'))}" aria-label="${esc(T('bmAdminPh'))}">
+          <p class="w480-adm-err" hidden></p>
+          <div class="w480-adm-acts">
+            <button type="button" class="w480-btn ghost" data-close="1">${esc(T('close'))}</button>
+            <button type="button" class="w480-btn w480-adm-ok">${esc(T('bmAdminLogin'))}</button>
+          </div>
+        </div>`, { title: '🛡️ ' + T('bmAdmin') });
+      const wrap = m.el;
+      const inp = wrap.querySelector('.w480-adm-pin');
+      const errEl = wrap.querySelector('.w480-adm-err');
+      const okBtn = wrap.querySelector('.w480-adm-ok');
+      let trying = false;
+      const fail = (msg) => { errEl.textContent = msg; errEl.hidden = false; };
+      const submit = async () => {
+        if (trying) return;
+        const pin = String(inp.value || '').trim();
+        if (!pin) { fail(T('bmAdminWrong')); try { inp.focus(); } catch (_) {} return; }
+        trying = true; okBtn.disabled = true;
+        try {
+          const r = await plazaReq('POST', '/plaza/admin/verify', { pin });
+          if (r.ok && r.j && r.j.ok && r.j.token) {
+            setAdmin(r.j.token);
+            m.close();
+            toast(T('bmAdminWelcome'));
+            if (alive) paint();
+          } else if (r.status === 503) {
+            fail(T('bmAdminNoCfg'));
+          } else {
+            fail(LANG === 'ko' && r.j && r.j.message ? r.j.message : T('bmAdminWrong'));
+            inp.value = ''; try { inp.focus(); } catch (_) {}
+          }
+        } catch (_) { fail(T('bmFail')); }
+        finally { trying = false; okBtn.disabled = false; }
+      };
+      okBtn.addEventListener('click', submit);
+      inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
+      setTimeout(() => { try { inp.focus(); } catch (_) {} }, 60);
+    }
+    async function adminPost(path, body) {
+      const r = await plazaReq('POST', path, Object.assign({ token: adminToken }, body));
+      if (r.status === 401) {
+        setAdmin('');
+        toast(T('bmAdminExpired'), { ms: 4200 });
+        if (alive) paint();
+        return null;
+      }
+      return r;
+    }
+    async function adminDelete(id) {
+      if (!id) return;
+      let okGo = true;
+      try { okGo = window.confirm(T('bmDeleteConfirm')); } catch (_) {}
+      if (!okGo) return;
+      try {
+        const r = await adminPost('/prayer/admin/delete', { id });
+        if (!r) return;
+        if (r.ok && r.j && r.j.ok) {
+          items = items.filter((x) => x.id !== id);
+          toast(T('bmDeleted'));
+          if (alive) paint();
+        } else { toast(LANG === 'ko' && r.j && r.j.message ? r.j.message : T('prFail')); }
+      } catch (_) { toast(T('prFail')); }
+    }
+
+    if (adminBtn) adminBtn.addEventListener('click', () => {
+      if (adminToken) { setAdmin(''); toast(T('bmAdminOut')); if (alive) paint(); }
+      else openAdminLogin();
+    });
+    if (adminOut) adminOut.addEventListener('click', () => { setAdmin(''); toast(T('bmAdminOut')); if (alive) paint(); });
+    syncAdmin();
+    nickEl.addEventListener('change', saveNick);
+    nickEl.addEventListener('blur', saveNick);
+    diceBtn.addEventListener('click', () => { nickEl.value = prayerNick(); saveNick(); });
+    textEl.addEventListener('input', () => { cntEl.textContent = textEl.value.length + '/120'; });
+    form.addEventListener('submit', (e) => { e.preventDefault(); send(); });
+    listEl.addEventListener('click', (e) => {
+      const t = e.target && e.target.closest ? e.target : null; if (!t) return;
+      const ab = t.closest('[data-admin]');
+      if (ab) { adminDelete(ab.getAttribute('data-id')); return; }
+      const am = t.closest('[data-amen]');
+      if (am) { amen(am.getAttribute('data-amen')); return; }
+      if (t.closest('[data-retry]')) load();
+    });
+    refreshBtn.addEventListener('click', () => load());
+    load();
+    const timer = setInterval(() => { if (document.visibilityState !== 'hidden') load(); }, 25000);
+    const offVis = onVisible(() => load());
+
+    box(container).appendChild(root);
+    return {
+      el: root,
+      refresh() { syncLang(); load(); },
+      destroy() { alive = false; clearInterval(timer); clearInterval(coolTimer); offVis(); offAdminSub(); root.remove(); },
     };
   }
 
@@ -3776,12 +4252,12 @@
     };
   }
 
-  /* 🎡 개미 놀이터 묶음 — 대나무숲 + 뇌동 브레이크 + 사주 투자운 */
+  /* 🎡 개미 놀이터 묶음 — 대나무숲 + 🕯️ 기도매매 전광판 + 뇌동 브레이크 + 사주 투자운 */
   function mountPlaza(container, ctx) {
     if (ctx) setCtx(ctx);
     dropExtraCalCard();
     const root = h('div', 'w480 w480-plaza');
-    const kids = [mountBamboo(root, ctx), mountBrake(root, ctx), mountSaju(root, ctx)];
+    const kids = [mountBamboo(root, ctx), mountPrayer(root, ctx), mountBrake(root, ctx), mountSaju(root, ctx)];
     box(container).appendChild(root);
     return {
       el: root, children: kids,
@@ -4265,6 +4741,7 @@
     mountMarketPoll,
     mountPlaza,
     mountBamboo,
+    mountPrayer,
     mountBrake,
     mountSaju,
     mountIntoSlots,

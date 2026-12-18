@@ -617,3 +617,142 @@
 .w480-sj-reset{ height:40px; border-radius:11px; font-size:12px; font-weight:800; }
 .w480-sj-read h4{ color:#f0c35a; }
 .w480-sj-readp{ margin:0; padding:9px 10px 9px 12px; border-radius:11px; background:var(--w480-card2); border:1px solid var(--w480-line); border-left:3px solid #f0c35a; font-size:12px; line-height:1.62; font-weight:650; color:var(--w480-tx); word-break:keep-all; overflow-wrap:anywhere; }
+
+/* ══════════════════════════════════════════════════════════════════════
+   v4.8.31b · 🕯️ 기도매매 전광판 — 스테인드글라스 다크 골드 · 촛불/십자가/별빛
+   ══════════════════════════════════════════════════════════════════════ */
+.w480-pr{
+  position:relative;
+  color:#f4e7c8;
+  background:
+    radial-gradient(120% 85% at 50% -8%, rgba(255,205,110,.16), rgba(255,205,110,0) 58%),
+    radial-gradient(90% 70% at 106% 108%, rgba(126,86,214,.20), rgba(126,86,214,0) 60%),
+    radial-gradient(80% 65% at -8% 104%, rgba(58,104,196,.16), rgba(58,104,196,0) 58%),
+    linear-gradient(180deg, #161029 0%, #100c1c 52%, #130e20 100%);
+  border:1px solid rgba(241,196,90,.36);
+  box-shadow:
+    inset 0 1px 0 rgba(255,232,170,.10),
+    inset 0 0 36px rgba(255,190,80,.05),
+    0 12px 28px rgba(0,0,0,.32),
+    0 0 22px rgba(255,190,80,.07);
+}
+.w480-pr::before{
+  content:''; position:absolute; inset:0; pointer-events:none; z-index:0; opacity:.55;
+  background:
+    repeating-linear-gradient(60deg, rgba(255,214,130,.055) 0 1px, transparent 1px 24px),
+    repeating-linear-gradient(-60deg, rgba(160,130,255,.06) 0 1px, transparent 1px 24px),
+    radial-gradient(46% 34% at 50% 0%, rgba(255,222,140,.34), transparent 72%);
+  -webkit-mask-image:linear-gradient(180deg, #000 0%, rgba(0,0,0,.35) 38%, transparent 62%);
+  mask-image:linear-gradient(180deg, #000 0%, rgba(0,0,0,.35) 38%, transparent 62%);
+}
+.w480-pr > *:not(.w480-pr-glow){ position:relative; z-index:1; }
+.w480-pr-glow{
+  position:absolute; left:50%; top:-42px; width:220px; height:120px; transform:translateX(-50%);
+  pointer-events:none; z-index:0; border-radius:50%;
+  background:radial-gradient(closest-side, rgba(255,220,140,.28), rgba(255,220,140,0));
+  animation:w480-pr-breathe 4.8s ease-in-out infinite;
+}
+@keyframes w480-pr-breathe{ 0%,100%{ opacity:.55; transform:translateX(-50%) scale(.94) } 50%{ opacity:1; transform:translateX(-50%) scale(1.06) } }
+.w480-pr .w480-hd-t b{
+  color:#f7d98f;
+  text-shadow:0 0 14px rgba(255,200,90,.30);
+  letter-spacing:-.3px;
+}
+.w480-pr .w480-hd-t small{ color:rgba(244,231,200,.62); }
+.w480-pr-ic{ filter:drop-shadow(0 0 7px rgba(255,200,90,.75)); }
+.w480-pr-badge{ color:#f5cf79; background:rgba(255,205,110,.10); border-color:rgba(241,196,90,.36); letter-spacing:.4px; }
+.w480-pr .w480-mini{ background:rgba(255,255,255,.04); border-color:rgba(241,196,90,.26); color:#f0d491; }
+.w480-pr-adminbtn.on{ border-color:rgba(255,214,130,.7); background:rgba(255,205,110,.16); }
+.w480-pr-adminbar{ margin-top:8px; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 9px; border-radius:10px; background:rgba(255,205,110,.10); border:1px solid rgba(241,196,90,.4); }
+.w480-pr-adminbar[hidden]{ display:none !important; }
+.w480-pr-adminon{ font-size:11px; font-weight:850; color:#fbe6b0; }
+.w480-pr-adminout{ flex:0 0 auto; height:26px; padding:0 10px; border-radius:8px; background:rgba(0,0,0,.28); border:1px solid rgba(241,196,90,.3); color:#f0d491; font-size:10.5px; font-weight:800; }
+
+/* ✨ 흐르는 기도 전광판 */
+.w480-pr-ticker{
+  position:relative; margin-top:11px; display:flex; align-items:center; gap:8px;
+  height:40px; padding:0 10px 0 11px; border-radius:12px; overflow:hidden;
+  background:linear-gradient(90deg, rgba(255,205,110,.16), rgba(18,14,32,.94) 22%, rgba(18,14,32,.94) 78%, rgba(255,205,110,.16));
+  border:1px solid rgba(241,196,90,.42);
+  box-shadow:inset 0 0 20px rgba(255,190,80,.14), 0 0 14px rgba(255,190,80,.08);
+  transition:box-shadow .5s ease, border-color .5s ease;
+}
+.w480-pr-ticker.flash{ border-color:rgba(255,226,160,.95); box-shadow:inset 0 0 26px rgba(255,205,110,.4), 0 0 26px rgba(255,200,90,.45); }
+.w480-pr-cross{ flex:0 0 auto; font-size:15px; font-weight:900; color:#ffd98a; text-shadow:0 0 10px rgba(255,205,110,.9); }
+.w480-pr-vp{ flex:1 1 auto; min-width:0; overflow:hidden; height:100%; display:flex; align-items:center; }
+.w480-pr-track{ display:flex; white-space:nowrap; width:max-content; }
+.w480-pr-track.run{ animation:w480-pr-marquee 30s linear infinite; }
+@keyframes w480-pr-marquee{ from{ transform:translateX(0) } to{ transform:translateX(-50%) } }
+.w480-pr-half{ display:inline-flex; align-items:center; gap:26px; padding-right:26px; }
+.w480-pr-tk{ display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:750; color:#f8e4b0; text-shadow:0 0 10px rgba(255,200,90,.35); }
+.w480-pr-tk i{ font-style:normal; color:#ffd98a; font-size:10.5px; }
+.w480-pr-tk b{ font-weight:850; color:#ffe9b8; }
+.w480-pr-tk em{ font-style:normal; color:rgba(248,228,176,.5); }
+.w480-pr-tk u{ text-decoration:none; color:#ffcfa0; font-weight:800; }
+.w480-pr-tk.empty{ color:rgba(244,231,200,.55); font-weight:650; }
+
+/* 🕯️ 기도 쓰기 */
+.w480-pr-write{ margin-top:10px; display:flex; flex-direction:column; gap:6px; }
+.w480-pr-nickrow{ display:flex; align-items:center; gap:6px; min-width:0; }
+.w480-pr-nicklb{ flex:0 0 auto; font-size:10px; font-weight:800; color:rgba(244,231,200,.58); }
+.w480-pr-nick{ flex:1 1 auto; min-width:0; height:30px; padding:0 9px; border-radius:9px; border:1px solid rgba(241,196,90,.24); background:rgba(8,6,16,.55); color:#f7e9c8; font-size:11.5px; font-weight:750; font-family:inherit; }
+.w480-pr-nick::placeholder{ color:rgba(244,231,200,.35); }
+.w480-pr-nick:focus{ outline:none; border-color:rgba(255,214,130,.75); }
+.w480-pr-dice{ flex:0 0 auto; width:30px; height:30px; border-radius:9px; display:grid; place-items:center; font-size:14px; background:rgba(255,255,255,.04); border:1px solid rgba(241,196,90,.24); }
+.w480-pr-dice:active{ transform:scale(.94); }
+.w480-pr-form{ display:flex; align-items:center; gap:5px; min-width:0; }
+.w480-pr-text{ flex:1 1 auto; min-width:0; height:36px; padding:0 10px; border-radius:10px; border:1px solid rgba(241,196,90,.24); background:rgba(8,6,16,.55); color:#f7e9c8; font-size:12px; font-weight:650; font-family:inherit; }
+.w480-pr-text::placeholder{ color:rgba(244,231,200,.35); }
+.w480-pr-text:focus{ outline:none; border-color:rgba(255,214,130,.75); box-shadow:0 0 0 3px rgba(255,205,110,.10); }
+.w480-pr-cnt{ flex:0 0 auto; font-size:9.5px; font-weight:700; color:rgba(244,231,200,.5); font-variant-numeric:tabular-nums; min-width:34px; text-align:right; }
+.w480-pr-send{ flex:0 0 auto; height:36px; padding:0 11px; border-radius:10px; background:linear-gradient(120deg, #f8d272, #dd9b34); color:#221605; font-size:11.5px; font-weight:900; letter-spacing:-.3px; white-space:nowrap; box-shadow:0 4px 14px rgba(245,190,80,.26); }
+.w480-pr-send:active{ transform:scale(.97); }
+.w480-pr-send:disabled{ opacity:.5; box-shadow:none; }
+
+/* 기도 카드 목록 */
+.w480-pr-list{ list-style:none; margin:10px 0 0; padding:0; display:flex; flex-direction:column; gap:7px; max-height:360px; overflow-y:auto; scrollbar-width:none; }
+.w480-pr-list::-webkit-scrollbar{ display:none; }
+.w480-pr-item{
+  position:relative; padding:9px 10px 9px 14px; border-radius:12px; min-width:0;
+  background:linear-gradient(180deg, rgba(38,29,58,.9), rgba(22,17,34,.92));
+  border:1px solid rgba(241,196,90,.22);
+  box-shadow:inset 0 1px 0 rgba(255,232,170,.05);
+}
+.w480-pr-item::before{
+  content:''; position:absolute; left:0; top:8px; bottom:8px; width:3px; border-radius:3px;
+  background:linear-gradient(180deg, #ffe6a8, #d9a441);
+  box-shadow:0 0 10px rgba(255,204,110,.65);
+}
+.w480-pr-item.new{ animation:w480-pr-in .6s ease; }
+@keyframes w480-pr-in{ from{ opacity:0; transform:translateY(-8px) } to{ opacity:1; transform:none } }
+.w480-pr-meta{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.w480-pr-meta b{ font-size:11px; font-weight:850; color:#f7d98f; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.w480-pr-mc{ color:#ffd98a; text-shadow:0 0 8px rgba(255,205,110,.8); }
+.w480-pr-metar{ display:flex; align-items:center; gap:5px; min-width:0; flex:0 0 auto; }
+.w480-pr-metar i{ font-style:normal; font-size:9px; font-weight:700; color:rgba(244,231,200,.45); }
+.w480-pr-del{ height:22px; padding:0 6px; border-radius:7px; border:1px solid rgba(255,107,107,.45); background:rgba(255,107,107,.1); color:#ff8a8a; font-size:9.5px; font-weight:800; white-space:nowrap; }
+.w480-pr-msg{ margin:4px 0 7px; font-size:12.5px; line-height:1.55; font-weight:650; color:#f7ecd0; word-break:keep-all; overflow-wrap:anywhere; }
+.w480-pr-acts{ display:flex; }
+.w480-pr-amen{
+  display:inline-flex; align-items:center; gap:5px; height:29px; padding:0 12px; border-radius:999px;
+  background:rgba(255,205,110,.07); border:1px solid rgba(241,196,90,.30);
+  color:#f0d491; font-size:11px; font-weight:800; white-space:nowrap;
+  transition:background .2s, border-color .2s, box-shadow .2s, transform .1s;
+}
+.w480-pr-amen:active{ transform:scale(.96); }
+.w480-pr-amen em{ font-style:normal; font-variant-numeric:tabular-nums; color:#ffd98a; font-weight:850; }
+.w480-pr-amen.on{
+  background:linear-gradient(120deg, rgba(255,210,116,.28), rgba(255,160,84,.16));
+  border-color:rgba(255,220,140,.78); color:#fff3d4;
+  box-shadow:0 0 14px rgba(255,196,92,.30), inset 0 0 10px rgba(255,214,130,.14);
+}
+.w480-pr-note{ color:rgba(244,231,200,.45); }
+
+/* ✨ 기도 올리기 Canvas 이펙트 (전체 화면 위) */
+canvas.w480-pr-fx{ position:fixed; inset:0; width:100vw; height:100vh; pointer-events:none; z-index:240; }
+
+@media (max-width:359px){
+  .w480-pr-form{ gap:4px; }
+  .w480-pr-send{ padding:0 8px; font-size:11px; }
+  .w480-pr-cnt{ min-width:30px; }
+}

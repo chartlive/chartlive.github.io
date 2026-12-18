@@ -70,6 +70,68 @@ function kstParts() {
 /* 야간선물(18:00~05:00) 여부 */
 function nightNow() { const m = kstParts().mins; return m >= 1080 || m < 510; }
 
+/* ═══════════════════════════════════════════════════════════════
+   v4.8.31b · KV 다이어트 — 단기 캐시는 무료 Edge Cache(caches.default) + 인메모리(globalThis)
+   KIS_KV 무료 한도(읽기 10만/일 · 쓰기 1천/일 · 삭제 1천/일)를 아끼기 위해
+   수십 초 ~ 수시간짜리 캐시(ETF·국내주식·장중 스냅샷·선물 장중/야간 꺾은선·CFTC)는
+   KIS_KV 를 쓰지 않고 전역 메모리 + Cache API 에만 둔다(둘 다 무제한 무료).
+   KIS_KV 는 영구 보존 · 사용자 데이터(단축링크 · 대나무숲 · 기도 · 투표 · 리포트 · 방문 누적 · KIS 토큰)만. */
+const GMEM = globalThis.__mlGMem || (globalThis.__mlGMem = new Map());
+function gmemGet(key, ttlMs) {
+  const m = GMEM.get(key);
+  if (!m) return null;
+  if (ttlMs != null && Date.now() - m.t >= ttlMs) return null;
+  return m.d;
+}
+function gmemPeek(key) { const m = GMEM.get(key); return m ? m.d : null; }
+function gmemSet(key, d) {
+  GMEM.set(key, { t: Date.now(), d });
+  if (GMEM.size > 300) { try { GMEM.delete(GMEM.keys().next().value); } catch (_) {} }
+  return d;
+}
+function edgeStore() { try { return (typeof caches !== 'undefined' && caches && caches.default) ? caches.default : null; } catch (_) { return null; } }
+function edgeReq(key) { return new Request('https://ml-edge.internal/' + encodeURIComponent(key)); }
+/* 신선한 값만 — 메모리 → Cache API 순. d.ts 가 있으면 그 시각 기준으로 ttlMs 를 검사한다. */
+async function edgeGetJson(key, ttlMs) {
+  const m = gmemGet(key, ttlMs);
+  if (m != null) return m;
+  const cache = edgeStore();
+  if (!cache) return null;
+  try {
+    const hit = await cache.match(edgeReq(key));
+    if (hit) {
+      const d = await hit.json();
+      if (d && (d.ts == null || Date.now() - num(d.ts) < ttlMs)) return gmemSet(key, d);
+    }
+  } catch (_) {}
+  return null;
+}
+/* 신선도 무관 — 실패 시 직전 성공값 폴백용(메모리 → Cache API) */
+async function edgeGetJsonAny(key) {
+  const m = gmemPeek(key);
+  if (m != null) return m;
+  const cache = edgeStore();
+  if (!cache) return null;
+  try {
+    const hit = await cache.match(edgeReq(key));
+    if (hit) {
+      const d = await hit.json();
+      if (d) return gmemSet(key, d);
+    }
+  } catch (_) {}
+  return null;
+}
+async function edgePutJson(key, d, keepSec) {
+  gmemSet(key, d);
+  const cache = edgeStore();
+  if (!cache) return;
+  try {
+    await cache.put(edgeReq(key), new Response(JSON.stringify(d), {
+      headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=' + Math.max(60, Math.round(keepSec || 600)) },
+    }));
+  } catch (_) {}
+}
+
 /* ── KIS access token ─ 메모리 → Cloudflare KV(전역 영구 공유) → Cache API → 발급(singleflight) ── */
 let memTok = null;
 let tokPromise = null;
@@ -999,12 +1061,12 @@ async function trendFinalToday(market, finalRow, today) {
 /* 장중 스냅샷 — KIS 시간대별 TR 이 없을 때 09:00~15:30 축을 채울 실데이터
    v4.8.22 · 장 마감 확정 구간(평일 15:30~18:10)에는 15:30 확정점을 마지막 점으로 추가·갱신 */
 async function intradaySnapshot(env, market, finalRow) {
-  if (!env.KIS_KV) return null;
   const p = kstParts();
   const today = p.ymd;
-  const key = 'tr_in_' + market + '_' + today;
+  /* v4.8.31b · KV 다이어트 — 장중 5분 스냅샷은 Edge Cache + 메모리(v2 키)에만 누적 */
+  const key = 'tr_in_v2_' + market + '_' + today;
   let cur = null;
-  try { cur = await env.KIS_KV.get(key, 'json'); } catch (_) {}
+  try { cur = await edgeGetJsonAny(key); } catch (_) {}
   const st = { pts: [], at: 0, finAt: 0 };
   if (cur && Array.isArray(cur.pts)) { st.pts = cur.pts; st.at = num(cur.at); st.finAt = num(cur.finAt); }
   const phase = marketPhase();
@@ -1017,7 +1079,7 @@ async function intradaySnapshot(env, market, finalRow) {
         if (!last || last.hm !== hm) st.pts.push({ hm, p: nv.p, f: nv.f, o: nv.o });
         st.at = Date.now();
         st.pts = st.pts.slice(-100);
-        await env.KIS_KV.put(key, JSON.stringify(st), { expirationTtl: 3 * 86400 });
+        await edgePutJson(key, st, 3 * 86400);
       }
     } catch (_) {}
   } else if (phase !== 'weekend' && closeFinalWindow(p)) {
@@ -1036,7 +1098,7 @@ async function intradaySnapshot(env, market, finalRow) {
           if (last.hm === '1530') st.pts[st.pts.length - 1] = pt; else st.pts.push(pt);
           st.at = Date.now(); st.finAt = Date.now();
           st.pts = st.pts.slice(-100);
-          try { await env.KIS_KV.put(key, JSON.stringify(st), { expirationTtl: 3 * 86400 }); } catch (_) {}
+          try { await edgePutJson(key, st, 3 * 86400); } catch (_) {}
         }
       }
     }
@@ -1331,11 +1393,14 @@ async function dramSpot() {
   }
   return { ok: sections.length > 0, src: 'dramexchange', url: DRAM_HOME, status, ts: now, sections };
 }
-/* KV 누적: 하루 1회, 마지막 점과 날짜가 다를 때만 append */
+/* KV 누적: 하루 1회, 마지막 점과 날짜가 다를 때만 append — v4.8.31b: 읽기는 메모리 5분 캐시로 KV 읽기도 절약 */
 async function dramHistory(env, sections) {
   if (!env.KIS_KV || !sections || !sections.length) return false;
-  let hist = null;
-  try { hist = await env.KIS_KV.get('dram_hist_v1', 'json'); } catch (_) {}
+  let hist = gmemGet('dram_hist_v1', 5 * 60 * 1000);
+  if (!hist) {
+    try { hist = await env.KIS_KV.get('dram_hist_v1', 'json'); } catch (_) {}
+    if (hist) gmemSet('dram_hist_v1', hist);
+  }
   const H = hist && hist.items ? hist : { v: 1, items: {} };
   let changed = false;
   for (const s of sections) {
@@ -1349,7 +1414,7 @@ async function dramHistory(env, sections) {
     }
   }
   if (changed) {
-    try { await env.KIS_KV.put('dram_hist_v1', JSON.stringify(H)); } catch (_) { return false; }
+    try { await env.KIS_KV.put('dram_hist_v1', JSON.stringify(H)); gmemSet('dram_hist_v1', H); } catch (_) { return false; }
   }
   return changed;
 }
@@ -1441,7 +1506,7 @@ async function hangangTemp() {
 }
 
 /* ── v4.8.16 · 선물 장중 실시간 꺾은선 — KV 5분 누적(fut_intraday_v1:{YYYYMMDD}, TTL 7일) ── */
-const FUT_INTRA_PREFIX = 'fut_intraday_v1:';
+const FUT_INTRA_PREFIX = 'fut_intra_v2:';
 const FUT_INTRA_TTL = 7 * 86400;
 const FUT_INTRA_MAX = 100;
 function futIntraWindow(p) {
@@ -1457,9 +1522,10 @@ function futFinalWindow(p) {
   const mins = p.date.getUTCHours() * 60 + p.date.getUTCMinutes();
   return mins > 15 * 60 + 45 && mins <= 17 * 60 + 30;
 }
+/* v4.8.31b · KV 다이어트 — 장중 5분 꺾은선은 Edge Cache + 메모리(fut_intra_v2:{YYYYMMDD}) 에만 누적 */
 async function futIntradayState(env, ymd) {
   let st = null;
-  try { st = env.KIS_KV ? await env.KIS_KV.get(FUT_INTRA_PREFIX + ymd, 'json') : null; } catch (_) {}
+  try { st = await edgeGetJsonAny(FUT_INTRA_PREFIX + ymd); } catch (_) {}
   return st && Array.isArray(st.pts) ? st : { date: ymd, pts: [], at: 0 };
 }
 /* 장중일 때만 오늘 점을 누적 — 5분 버킷 단위, 같은 버킷은 값이 바뀔 때만 교체.
@@ -1468,7 +1534,7 @@ async function futIntradayUpdate(env, nv) {
   const p = kstParts();
   const today = p.ymd;
   const st = await futIntradayState(env, today);
-  if (!env.KIS_KV || !nv || nv.d !== today) return st;
+  if (!nv || nv.d !== today) return st;
   const mins = p.date.getUTCHours() * 60 + p.date.getUTCMinutes();
   if (futIntraWindow(p)) {
     const b = Math.floor(mins / 5) * 5;
@@ -1484,7 +1550,7 @@ async function futIntradayUpdate(env, nv) {
     if (st.pts.length > FUT_INTRA_MAX) { st.pts = st.pts.slice(-FUT_INTRA_MAX); changed = true; }
     if (changed) {
       st.date = today; st.at = Date.now();
-      try { await env.KIS_KV.put(FUT_INTRA_PREFIX + today, JSON.stringify(st), { expirationTtl: FUT_INTRA_TTL }); } catch (_) {}
+      try { await edgePutJson(FUT_INTRA_PREFIX + today, st, FUT_INTRA_TTL); } catch (_) {}
     }
     return st;
   }
@@ -1500,7 +1566,7 @@ async function futIntradayUpdate(env, nv) {
     if (!same && (trimmed || Date.now() - num(st.finAt) > 60000)) {
       if (last && last.t === '15:45') st.pts[st.pts.length - 1] = pt; else st.pts.push(pt);
       st.date = today; st.at = Date.now(); st.finAt = Date.now();
-      try { await env.KIS_KV.put(FUT_INTRA_PREFIX + today, JSON.stringify(st), { expirationTtl: FUT_INTRA_TTL }); } catch (_) {}
+      try { await edgePutJson(FUT_INTRA_PREFIX + today, st, FUT_INTRA_TTL); } catch (_) {}
     }
   }
   return st;
@@ -1511,7 +1577,7 @@ async function futIntradayUpdate(env, nv) {
    KV(fut_night_v1:{거래일})에 누적하고, 직전 점 대비 ΔP·ΔOI 로 4국면을 자동 판정한다.
    · 세션 거래일 = 18:00 가 시작된 날 (새벽 00:00~06:00 은 전일 18:00 세션의 연속. 월요일 새벽·주말은 휴장)
    · 4국면: long_in(신규 매수(롱) 유입) / short_cover(숏커버링 반등) / short_in(신규 매도(숏) 유입) / long_exit(기존 롱 청산) */
-const FUT_NIGHT_PREFIX = 'fut_night_v1:';
+const FUT_NIGHT_PREFIX = 'fut_night_v2:';
 const FUT_NIGHT_TTL = 14 * 86400;
 const FUT_NIGHT_MAX = 160;             // 5분 × 12시간 = 144점 (+여유)
 const FUT_NIGHT_OPEN_MIN = 18 * 60;    // 1080 = 18:00
@@ -1552,12 +1618,11 @@ function futNightRegime(dp, doi) {
 }
 async function futNightState(env, date) {
   let st = null;
-  try { st = env.KIS_KV ? await env.KIS_KV.get(FUT_NIGHT_PREFIX + date, 'json') : null; } catch (_) {}
+  try { st = await edgeGetJsonAny(FUT_NIGHT_PREFIX + date); } catch (_) {}
   return st && Array.isArray(st.pts) ? st : { date, pts: [], at: 0 };
 }
 /* 야간장 중에만 5분 버킷으로 누적 — /kis/trend/market?market=FUT · /trend/futures · 매 5분 크론이 호출 */
 async function futNightUpdate(env, force) {
-  if (!env.KIS_KV) return null;
   const p = kstParts();
   const win = futNightWindow(p);
   if (!win.on) return null;
@@ -1589,7 +1654,7 @@ async function futNightUpdate(env, force) {
   if (st.pts.length > FUT_NIGHT_MAX) { st.pts = st.pts.slice(-FUT_NIGHT_MAX); changed = true; }
   if (changed) {
     st.date = date; st.at = Date.now(); st.updatedAt = Date.now();
-    try { await env.KIS_KV.put(FUT_NIGHT_PREFIX + date, JSON.stringify(st), { expirationTtl: FUT_NIGHT_TTL }); } catch (_) {}
+    try { await edgePutJson(FUT_NIGHT_PREFIX + date, st, FUT_NIGHT_TTL); } catch (_) {}
   }
   return st;
 }
@@ -1619,7 +1684,7 @@ async function futNightView(env) {
 /* ═════════ v4.8.23 · 해외선물 CFTC 공식 COT 포지션 (/trend/cftc · market=CFTC) ═════════
    CFTC 공개 보고서 API(publicreporting.cftc.gov/resource/gpe5-46if.json · Legacy COT · 무인증 무료)를
    KV cftc_cot_v1 에 6시간 캐시. 매주 금요일 발표(화요일 기준) · 최근 12주. */
-const CFTC_KV_KEY = 'cftc_cot_v1';
+const CFTC_KV_KEY = 'cftc_v2';
 const CFTC_TTL = 6 * 3600 * 1000;
 const CFTC_API = 'https://publicreporting.cftc.gov/resource/gpe5-46if.json';
 const CFTC_WEEKS = 12;
@@ -1658,10 +1723,11 @@ function cftcWeekOf(o) {
 }
 async function cftcCOT(env, force) {
   const now = Date.now();
-  if (!force && env.KIS_KV) {
+  /* v4.8.31b · KV 다이어트 — CFTC COT(6시간 캐시)는 Edge Cache + 메모리만 쓴다 */
+  if (!force) {
     try {
-      const kv = await env.KIS_KV.get(CFTC_KV_KEY, 'json');
-      if (kv && kv.ok && now - num(kv.fetchedAt) < CFTC_TTL) return Object.assign({}, kv, { cached: true });
+      const kv = await edgeGetJson(CFTC_KV_KEY, CFTC_TTL);
+      if (kv && kv.ok) return Object.assign({}, kv, { cached: true });
     } catch (_) {}
   }
   const errs = [];
@@ -1675,23 +1741,23 @@ async function cftcCOT(env, force) {
     if (weeks.length) assets.push(Object.assign({}, a, { weeks, latest: weeks[weeks.length - 1] }));
   });
   if (!assets.length) {
-    /* 실패 시 직전 KV 유지(오래돼도 보여준다) */
+    /* 실패 시 직전 값 유지(오래돼도 보여준다) */
     try {
-      const old = env.KIS_KV ? await env.KIS_KV.get(CFTC_KV_KEY, 'json') : null;
+      const old = await edgeGetJsonAny(CFTC_KV_KEY);
       if (old && old.ok) return Object.assign({}, old, { stale: true, cached: true });
     } catch (_) {}
     return { ok: false, src: 'cftc', ts: now, error: errs.join(' | ').slice(0, 200), assets: [] };
   }
   const d = { ok: true, src: 'cftc', ts: now, fetchedAt: now, unit: '계약', weeks: CFTC_WEEKS, assets,
     note: errs.length ? errs.join(' | ').slice(0, 160) : '' };
-  if (env.KIS_KV) { try { await env.KIS_KV.put(CFTC_KV_KEY, JSON.stringify(d)); } catch (_) {} }
+  await edgePutJson(CFTC_KV_KEY, d, 7 * 86400);
   return d;
 }
 
 /* ── /trend/futures · 선물 매매동향 + KV 일별 누적 ────────────── */
 const FUT_HIST_KEY = 'fut_hist_v1';
 const FUT_HIST_MAX = 60;               // 최대 60거래일
-const FUT_WRITE_GAP = 4 * 60 * 1000;   // KV 쓰기는 4분에 한 번까지(무료 쓰기 한도 보호)
+const FUT_WRITE_GAP = 30 * 60 * 1000;   // v4.8.31b · KV 쓰기는 30분에 한 번까지(무료 쓰기 한도 보호 — 하루 ~13회)
 async function futuresTrend(env) {
   const ts = Date.now();
   const today = kstParts().ymd;
@@ -1859,7 +1925,7 @@ function rankShape(list, type, market, limit) {
                           nav = 원, threeMonthEarnRate = %, changeRate = % */
 const ETF_URL = 'https://finance.naver.com/api/sise/etfItemList.nhn?etfType=0&targetColumn=market_sum&sortOrder=desc';
 const ETF_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
-const ETF_KV_KEY = 'etf_kr_v1';
+const ETF_KV_KEY = 'etf_kr_v2';
 const ETF_TTL_MS = 20000;
 const ETF_LIMIT_DEF = 60;
 const ETF_LIMIT_MAX = 200;
@@ -1913,33 +1979,30 @@ function etfShape(raw) {
     cap: capEok, capText: wonText(capEok * 1e8),
   };
 }
+/* v4.8.31b · KV 다이어트 — 20초 캐시 ETF 목록은 KIS_KV 대신 Edge Cache + 메모리(etf_kr_v2)만 쓴다 */
 async function etfKrRaw(env) {
   const now = Date.now();
   if (memEtf && now - memEtf.ts < ETF_TTL_MS) return memEtf;
-  if (env.KIS_KV) {
-    try {
-      const kv = await env.KIS_KV.get(ETF_KV_KEY, 'json');
-      if (kv && Array.isArray(kv.list) && kv.list.length && now - num(kv.ts) < ETF_TTL_MS) {
-        memEtf = { ts: num(kv.ts), list: kv.list, src: 'kv' };
-        return memEtf;
-      }
-    } catch (_) {}
-  }
+  try {
+    const hit = await edgeGetJson(ETF_KV_KEY, ETF_TTL_MS);
+    if (hit && Array.isArray(hit.list) && hit.list.length) {
+      memEtf = { ts: num(hit.ts), list: hit.list, src: 'edge' };
+      return memEtf;
+    }
+  } catch (_) {}
   try {
     const raw = await naverEtfList();
     const list = raw.map(etfShape).filter((x) => x.code && x.name);
     const ts = Date.now();
     memEtf = { ts, list, src: 'naver' };
-    if (env.KIS_KV) { try { await env.KIS_KV.put(ETF_KV_KEY, JSON.stringify({ ts, list }), { expirationTtl: 6 * 3600 }); } catch (_) {} }
+    await edgePutJson(ETF_KV_KEY, { ts, list }, 6 * 3600);
     return memEtf;
   } catch (e) {
-    /* 네이버가 잠시 막혀도 직전 성공본(KV)은 버리지 않는다 */
-    if (env.KIS_KV) {
-      try {
-        const kv = await env.KIS_KV.get(ETF_KV_KEY, 'json');
-        if (kv && Array.isArray(kv.list) && kv.list.length) { memEtf = { ts: num(kv.ts), list: kv.list, src: 'stale' }; return memEtf; }
-      } catch (_) {}
-    }
+    /* 네이버가 잠시 막혀도 직전 성공본(Edge Cache)은 버리지 않는다 */
+    try {
+      const stale = await edgeGetJsonAny(ETF_KV_KEY);
+      if (stale && Array.isArray(stale.list) && stale.list.length) { memEtf = { ts: num(stale.ts), list: stale.list, src: 'stale' }; return memEtf; }
+    } catch (_) {}
     if (memEtf && Array.isArray(memEtf.list) && memEtf.list.length) return Object.assign({}, memEtf, { src: 'stale' });
     throw e;
   }
@@ -1977,7 +2040,7 @@ function etfKrShape(list, sort, tab, q, limit) {
      krx.tradingValue·krx.marketCap(원), krx.currentPrice·changePrice·changeRate·tradingVolume
    · ETF·ETN(stockEndType !== 'stock')은 뺀다. 섹터는 STK_KR_SECTORS(코드→키)로 분류한다. */
 const STK_KR_TTL_MS = 20000;
-const STK_KR_KV_KEY = 'stocks_kr_v1';
+const STK_KR_KV_KEY = 'stocks_kr_v2';
 const STK_KR_LIMIT_DEF = 60;
 const STK_KR_LIMIT_MAX = 200;
 const STK_KR_SORTS = ['cap', 'value', 'up', 'down'];
@@ -2116,18 +2179,17 @@ function stkKrMerge(mvK, mvQ, up, down, val) {
   }
   return list;
 }
+/* v4.8.31b · KV 다이어트 — 20초 캐시 국내주식 목록은 KIS_KV 대신 Edge Cache + 메모리(stocks_kr_v2)만 쓴다 */
 async function stkKrRaw(env) {
   const now = Date.now();
   if (memStkKr && now - memStkKr.ts < STK_KR_TTL_MS) return memStkKr;
-  if (env.KIS_KV) {
-    try {
-      const kv = await env.KIS_KV.get(STK_KR_KV_KEY, 'json');
-      if (kv && Array.isArray(kv.list) && kv.list.length && now - num(kv.ts) < STK_KR_TTL_MS) {
-        memStkKr = { ts: num(kv.ts), list: kv.list, src: 'kv' };
-        return memStkKr;
-      }
-    } catch (_) {}
-  }
+  try {
+    const hit = await edgeGetJson(STK_KR_KV_KEY, STK_KR_TTL_MS);
+    if (hit && Array.isArray(hit.list) && hit.list.length) {
+      memStkKr = { ts: num(hit.ts), list: hit.list, src: 'edge' };
+      return memStkKr;
+    }
+  } catch (_) {}
   try {
     const r = await Promise.all([
       naverStkMarketValue('KOSPI'), naverStkMarketValue('KOSDAQ'),
@@ -2137,15 +2199,13 @@ async function stkKrRaw(env) {
     if (!list.length) throw new Error('naver stocks empty');
     const ts = Date.now();
     memStkKr = { ts, list, src: 'naver' };
-    if (env.KIS_KV) { try { await env.KIS_KV.put(STK_KR_KV_KEY, JSON.stringify({ ts, list }), { expirationTtl: 6 * 3600 }); } catch (_) {} }
+    await edgePutJson(STK_KR_KV_KEY, { ts, list }, 6 * 3600);
     return memStkKr;
   } catch (e) {
-    if (env.KIS_KV) {
-      try {
-        const kv = await env.KIS_KV.get(STK_KR_KV_KEY, 'json');
-        if (kv && Array.isArray(kv.list) && kv.list.length) { memStkKr = { ts: num(kv.ts), list: kv.list, src: 'stale' }; return memStkKr; }
-      } catch (_) {}
-    }
+    try {
+      const stale = await edgeGetJsonAny(STK_KR_KV_KEY);
+      if (stale && Array.isArray(stale.list) && stale.list.length) { memStkKr = { ts: num(stale.ts), list: stale.list, src: 'stale' }; return memStkKr; }
+    } catch (_) {}
     if (memStkKr && Array.isArray(memStkKr.list) && memStkKr.list.length) return Object.assign({}, memStkKr, { src: 'stale' });
     throw e;
   }
@@ -2213,15 +2273,20 @@ function pollRateOk(ip) {
 }
 /* KV 쪽 카운터 — 요청이 여러 워커 인스턴스로 흩어져도 1분 5회 제한이 유지된다.
    한도 초과 뒤에는 KV 쓰기를 멈춰 무료 쓰기 한도를 태우지 않는다. */
+/* v4.8.31b · KV 다이어트 — 분당 요청 제한 카운터를 KV 에 쓰지 않고 인메모리(globalThis)로만 센다. */
+const memPollRate = globalThis.__mlPollRate || (globalThis.__mlPollRate = new Map());
 async function pollRateOkKV(env, ip) {
-  if (!env.KIS_KV) return true;
-  const bucket = Math.floor(Date.now() / 60000);
-  const key = 'rl_' + hash32('ip:' + String(ip || 'anon')) + '_' + bucket;
-  let n = 0;
-  try { n = num(await env.KIS_KV.get(key)); } catch (_) {}
-  n += 1;
-  if (n <= POLL_POST_MAX + 3) { try { await env.KIS_KV.put(key, String(n), { expirationTtl: 180 }); } catch (_) {} }
-  return n <= POLL_POST_MAX;
+  try {
+    const bucket = Math.floor(Date.now() / 60000);
+    const key = hash32('ip:' + String(ip || 'anon')) + '_' + bucket;
+    const n = (memPollRate.get(key) || 0) + 1;
+    memPollRate.set(key, n);
+    if (memPollRate.size > 2000) {
+      const cut = bucket - 2;
+      for (const k of Array.from(memPollRate.keys())) { if (num(k.slice(k.lastIndexOf('_') + 1)) < cut) memPollRate.delete(k); }
+    }
+    return n <= POLL_POST_MAX;
+  } catch (_) { return true; }
 }
 const pollKeyOf = (d) => 'poll_' + d;
 function pollSanitize(v, max) {
@@ -2283,9 +2348,39 @@ const PLAZA_NICK_MAX = 14;
 const PLAZA_COOLDOWN = 15 * 1000;
 const PLAZA_RX = ['like', 'lol', 'cry', 'fire'];   // v4.8.29 · 👍 좋아요 · 😂 ㅋㅋ · 😭 ㅠ · 🔥 가즈아
 const memPlaza = new Map();      // hash → 마지막 글 시각(ms) — KV 없거나 인스턴스가 나뉠 때의 1차 방어
+/* ── v4.8.31b · KV 쓰기 한도 소진(HTTP 429 · 10048) 대비 — KV + Edge Cache 백업 동시 저장 ──
+   KV 무료 일일 쓰기 한도를 다 쓰면 KV.put 이 실패한다. 그때도 사용자 글이 사라지지 않도록
+   같은 데이터를 Edge Cache(kvbackup:{key})에도 함께 저장하고, 읽을 때는 at(저장시각)이 더 새로운 쪽을 쓴다.
+   (평소에는 KIS_KV 가 정본 — 한도가 풀리면 다음 저장부터 자동으로 KV 에도 다시 기록된다.) */
+async function kvLoadShared(env, key) {
+  let kv = null;
+  try { kv = env.KIS_KV ? await env.KIS_KV.get(key, 'json') : null; } catch (_) {}
+  /* 백업은 인메모리(gmem)보다 Cache API 사본을 우선 읽는다 — 다른 isolate 가 쓴 최신본을 보기 위해 */
+  let bak = null;
+  const cache = edgeStore();
+  if (cache) {
+    try {
+      const hit = await cache.match(edgeReq('kvbackup:' + key));
+      if (hit) { const d = await hit.json(); if (d && typeof d === 'object') bak = d; }
+    } catch (_) {}
+  }
+  const gm = gmemPeek('kvbackup:' + key);
+  const cands = [kv, bak && bak.data, gm && gm.data].filter((x) => x && typeof x === 'object');
+  if (!cands.length) return null;
+  let best = cands[0];
+  for (const c of cands) if (num(c.at) > num(best.at)) best = c;
+  return best;
+}
+async function kvSaveShared(env, key, st, opts) {
+  const str = JSON.stringify(st);
+  let ok = false;
+  if (env.KIS_KV) { try { await env.KIS_KV.put(key, str, opts); ok = true; } catch (_) { ok = false; } }
+  try { await edgePutJson('kvbackup:' + key, { at: num(st.at) || Date.now(), data: st }, 10 * 86400); } catch (_) {}
+  return ok;
+}
 async function plazaLoad(env) {
   let st = null;
-  try { st = env.KIS_KV ? await env.KIS_KV.get(PLAZA_KEY, 'json') : null; } catch (_) {}
+  try { st = await kvLoadShared(env, PLAZA_KEY); } catch (_) {}
   if (!st || typeof st !== 'object') st = {};
   return {
     v: 1,
@@ -2300,7 +2395,7 @@ async function plazaSave(env, st) {
   st.posts = st.posts.slice(0, PLAZA_MAX);
   const ids = new Set(st.posts.map((p) => p.id));
   for (const k of Object.keys(st.rx)) if (!ids.has(k)) delete st.rx[k];
-  if (env.KIS_KV) { try { await env.KIS_KV.put(PLAZA_KEY, JSON.stringify(st), { expirationTtl: 30 * 86400 }); } catch (_) {} }
+  await kvSaveShared(env, PLAZA_KEY, st, { expirationTtl: 30 * 86400 });
 }
 function plazaSanitize(v, max) {
   return String(v == null ? '' : v)
@@ -2312,7 +2407,8 @@ function plazaSanitize(v, max) {
 function plazaId() {
   return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 }
-/* 15초 쿨타임 — IP 와 브라우저(clientId) 둘 다 검사한다. 남은 초를 돌려준다(0 = 통과). */
+/* 15초 쿨타임 — IP 와 브라우저(clientId) 둘 다 검사한다. 남은 초를 돌려준다(0 = 통과).
+   v4.8.31b · KV 다이어트 — 쿨타임 표시를 KV 에 쓰지 않고 인메모리(memPlaza)로만 방어한다. */
 async function plazaCooldown(env, keys) {
   const now = Date.now();
   let wait = 0;
@@ -2320,11 +2416,6 @@ async function plazaCooldown(env, keys) {
     if (!k) continue;
     const m = memPlaza.get(k);
     if (m && now - m < PLAZA_COOLDOWN) wait = Math.max(wait, Math.ceil((PLAZA_COOLDOWN - (now - m)) / 1000));
-    if (env.KIS_KV) {
-      let t = 0;
-      try { t = num(await env.KIS_KV.get('plz_cd_' + hash32(k))); } catch (_) {}
-      if (t && now - t < PLAZA_COOLDOWN) wait = Math.max(wait, Math.ceil((PLAZA_COOLDOWN - (now - t)) / 1000));
-    }
   }
   return wait;
 }
@@ -2333,7 +2424,6 @@ async function plazaStamp(env, keys) {
   for (const k of keys) {
     if (!k) continue;
     memPlaza.set(k, now);
-    if (env.KIS_KV) { try { await env.KIS_KV.put('plz_cd_' + hash32(k), String(now), { expirationTtl: 60 }); } catch (_) {} }
   }
 }
 /* v4.8.30 · 내가 누른 감정 — 문자열(v4.8.29 이전 단일 선택) · 배열 · 맵 모두 허용 */
@@ -2394,18 +2484,78 @@ function plazaPinEq(a, b) {
   for (let i = 0; i < x.length; i++) d |= x.charCodeAt(i) ^ y.charCodeAt(i);
   return d === 0;
 }
+/* v4.8.31b · KV 다이어트 — 관리자 PIN 실패 카운터도 인메모리(globalThis)로 10분간 막는다 */
+const memAdminFail = globalThis.__mlAdminFail || (globalThis.__mlAdminFail = new Map());
 async function plazaAdminFail(env, ip, add) {
-  const k = 'plz_af_' + hash32('ip:' + (ip || ''));
-  if (!env.KIS_KV) return 0;
+  const k = hash32('ip:' + (ip || ''));
+  const now = Date.now();
   try {
+    const cur = memAdminFail.get(k);
+    const alive = cur && now - cur.t < 600 * 1000;
     if (add) {
-      const n = num(await env.KIS_KV.get(k)) + 1;
-      await env.KIS_KV.put(k, String(n), { expirationTtl: 600 });
+      const n = (alive ? cur.n : 0) + 1;
+      memAdminFail.set(k, { n, t: alive ? cur.t : now });
+      if (memAdminFail.size > 2000) memAdminFail.clear();
       return n;
     }
-    if (add === false) { await env.KIS_KV.delete(k); return 0; }
-    return num(await env.KIS_KV.get(k));
+    if (add === false) { memAdminFail.delete(k); return 0; }
+    return alive ? cur.n : 0;
   } catch (_) { return 0; }
+}
+
+/* ── v4.8.31b · 🕯️ 개미놀이터 '기도매매 전광판' — 주식·코인 개미들의 기도 제목 광장 ────────
+   GET  /prayer/list?clientId=…              → 최신 30개 (각 항목에 amen 수 · 내가 아멘 눌렀는지 mine)
+   POST /prayer/add {text, nick, clientId}   → 새 기도 (120자 · 15초 쿨타임 · HTML/링크 차단)
+   POST /prayer/amen {id, clientId}          → 🙏 아멘 토글 (누른 사람 hash 기록 · 중복 불가)
+   POST /prayer/admin/delete {id, token}     → 관리자 삭제 (대나무숲과 같은 PLAZA_ADMIN_PIN 서명 토큰)
+   저장은 KIS_KV 'prayer_v1' 하나(최근 30개 유지, 30일 보존) — 영구 보존 대상이라 KV 유지. */
+const PRAYER_KEY = 'prayer_v1';
+const PRAYER_MAX = 30;
+const PRAYER_TEXT_MAX = 120;
+const PRAYER_NICK_MAX = 14;
+const PRAYER_COOLDOWN = 15 * 1000;
+const memPrayer = new Map();      // hash → 마지막 기도 시각(ms) — 15초 쿨타임
+async function prayerLoad(env) {
+  let st = null;
+  try { st = await kvLoadShared(env, PRAYER_KEY); } catch (_) {}
+  if (!st || typeof st !== 'object') st = {};
+  return {
+    v: 1,
+    items: Array.isArray(st.items) ? st.items.filter((p) => p && typeof p === 'object' && p.id).slice(0, PRAYER_MAX) : [],
+    amens: st.amens && typeof st.amens === 'object' ? st.amens : {},
+    at: num(st.at),
+  };
+}
+async function prayerSave(env, st) {
+  st.at = Date.now();
+  st.items = st.items.slice(0, PRAYER_MAX);
+  const ids = new Set(st.items.map((p) => p.id));
+  for (const k of Object.keys(st.amens)) if (!ids.has(k)) delete st.amens[k];
+  await kvSaveShared(env, PRAYER_KEY, st, { expirationTtl: 30 * 86400 });
+}
+function prayerId() {
+  return 'pr' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+}
+function prayerMine(v) { return !!v; }
+function prayerOut(p, mine) {
+  return {
+    id: p.id, nick: p.nick, text: p.text, ts: num(p.ts),
+    amen: Math.max(0, num(p.amen)), mine: prayerMine(mine),
+  };
+}
+function prayerCooldown(keys) {
+  const now = Date.now();
+  let wait = 0;
+  for (const k of keys) {
+    if (!k) continue;
+    const m = memPrayer.get(k);
+    if (m && now - m < PRAYER_COOLDOWN) wait = Math.max(wait, Math.ceil((PRAYER_COOLDOWN - (now - m)) / 1000));
+  }
+  return wait;
+}
+function prayerStamp(keys) {
+  const now = Date.now();
+  for (const k of keys) if (k) memPrayer.set(k, now);
 }
 
 /* ── /translate · 해외 뉴스 한글 번역 ─────────────────────────── */
@@ -4309,24 +4459,134 @@ const ALLOW = new Set([
 
 /* ═══════════════════════════════════════════════════════════════
    v4.8.16 · 조용한 방문자 집계 (화면 비노출 · POST /visit · GET /visit)
-   ─ visit_stats_v1:{YYYYMMDD} = { date, uv, pv, seen:[hash...] }
-   ─ visit_total_v1          = { uv, pv, seen:[hash...] }
+   v4.8.31b · KV 다이어트 — 방문마다 KV 2키를 넣던 것을 인메모리 버퍼에 모아
+     VISIT_FLUSH_GAP(45분)마다 단일 키 visit_v2 에 한 번만 병합 · 저장한다.
+     (하루 최대 ~32회 1키 쓰기 → 무료 한도 1,000건의 3% 대)
+   ─ visit_v2 = { v:2, days:{ YYYYMMDD:{date,uv,pv,seen[]} }, total:{uv,pv,seen[]}, at } (최근 14일)
+   ─ 구버전 키(visit_total_v1 · visit_stats_v1:{YYYYMMDD})가 있으면 읽기 시 자동으로 옮겨 읽는다.
    ─ clientId 원문은 저장하지 않는다(해시만). 봇 UA 제외. 같은 clientId 30분 내 재방문은
-     isolate 메모리로 걸러 KV 쓰기를 줄인다. ═══════════════════════════════════════════════════════════════ */
+     isolate 메모리로 걸러 UV 중복을 막는다. ═══════════════════════════════════════════════ */
 const VISIT_DAY_PREFIX = 'visit_stats_v1:';
 const VISIT_TOTAL_KEY = 'visit_total_v1';
+const VISIT_BUNDLE_KEY = 'visit_v2';
+const VISIT_BUNDLE_DAYS = 14;
 const VISIT_SEEN_MAX = 800;
 const VISIT_TOTAL_SEEN_MAX = 4000;
 const VISIT_DEDUP_MS = 30 * 60 * 1000;
+const VISIT_FLUSH_GAP = 45 * 60 * 1000;
 const visitMem = new Map();
+/* 인메모리 버퍼(globalThis — warm isolate 요청 사이에 공유) */
+const visitBuf = globalThis.__mlVisitBuf || (globalThis.__mlVisitBuf = {
+  days: new Map(),        // ymd → { pv, uvSet:Set }
+  total: null,            // { pv, uvSet:Set }
+  seenDay: new Map(),     // hash → ymd (같은 isolate 안에서 하루 UV 중복 방지)
+  lastFlush: 0,
+  flushing: false,
+  kvCache: null,          // { t, b } — KV 번들 30초 메모리 캐시
+});
 const VBOT_UA = /(bot|crawler|spider|crawl|slurp|googlebot|bingbot|yandex|baiduspider|duckduckbot|facebookexternalhit|kakaotalk-scrap|telegrambot|slackbot|discordbot|embedly|pinterest|whatsapp|preview|headless|curl\/|wget\/|python-requests|axios|node-fetch|go-http-client|okhttp|monitor|uptime|bytespider|gptbot|claudebot|ccbot|applebot)/i;
 function visitHash(cid) {
   return hash32('a:' + cid) + hash32('b:' + cid);
 }
-async function visitDay(env, ymd) {
-  let st = null;
-  try { st = env.KIS_KV ? await env.KIS_KV.get(VISIT_DAY_PREFIX + ymd, 'json') : null; } catch (_) {}
-  return { date: ymd, uv: num(st && st.uv), pv: num(st && st.pv) };
+function visitBufDay(ymd) {
+  let d = visitBuf.days.get(ymd);
+  if (!d) { d = { pv: 0, uvSet: new Set() }; visitBuf.days.set(ymd, d); }
+  return d;
+}
+function visitBufTotal() {
+  if (!visitBuf.total) visitBuf.total = { pv: 0, uvSet: new Set() };
+  return visitBuf.total;
+}
+/* KV(visit_v2 번들) 읽기 — 없으면 구버전 키에서 오늘·어제·누적을 옮겨 읽는다 */
+async function visitBundle(env) {
+  let b = null;
+  try { b = env.KIS_KV ? await env.KIS_KV.get(VISIT_BUNDLE_KEY, 'json') : null; } catch (_) {}
+  if (b && typeof b === 'object' && b.days && typeof b.days === 'object') {
+    return { v: 2, days: b.days, total: b.total && typeof b.total === 'object' ? b.total : { uv: 0, pv: 0, seen: [] }, at: num(b.at) };
+  }
+  const days = {};
+  if (env.KIS_KV) {
+    const today = kstParts().ymd;
+    for (const ymd of [shiftYmd(today, -1), today]) {
+      let st = null;
+      try { st = await env.KIS_KV.get(VISIT_DAY_PREFIX + ymd, 'json'); } catch (_) {}
+      if (st && typeof st === 'object') days[ymd] = { date: ymd, uv: num(st.uv), pv: num(st.pv), seen: Array.isArray(st.seen) ? st.seen.slice() : [] };
+    }
+  }
+  let tot = null;
+  try { tot = env.KIS_KV ? await env.KIS_KV.get(VISIT_TOTAL_KEY, 'json') : null; } catch (_) {}
+  return { v: 2, days, total: { uv: num(tot && tot.uv), pv: num(tot && tot.pv), seen: Array.isArray(tot && tot.seen) ? tot.seen.slice() : [] }, at: 0 };
+}
+async function visitBundleCached(env) {
+  const now = Date.now();
+  if (visitBuf.kvCache && now - visitBuf.kvCache.t < 30000) return visitBuf.kvCache.b;
+  const b = await visitBundle(env);
+  visitBuf.kvCache = { t: now, b };
+  return b;
+}
+/* 버퍼 → KV 단일 키 병합·저장 (45분 간격, 동시 1회만) */
+async function visitFlush(env, force) {
+  if (!env.KIS_KV) return false;
+  const buf = visitBuf;
+  const now = Date.now();
+  if (buf.flushing) return false;
+  if (!force && now - buf.lastFlush < VISIT_FLUSH_GAP) return false;
+  const pendDays = buf.days;
+  const pendTotSrc = buf.total;
+  if (!pendDays.size && !(pendTotSrc && pendTotSrc.pv > 0)) return false;
+  buf.flushing = true;
+  /* 지금 쌓인 것은 즉시 떼어놓고(flush 중 새로 들어온 방문은 새 버퍼로) */
+  buf.days = new Map();
+  buf.total = { pv: 0, uvSet: new Set() };
+  const pendTot = pendTotSrc ? { pv: num(pendTotSrc.pv), uvSet: new Set(pendTotSrc.uvSet) } : null;
+  try {
+    const b = await visitBundle(env);
+    for (const [ymd, d] of pendDays) {
+      const D = b.days[ymd] && typeof b.days[ymd] === 'object' ? b.days[ymd] : { date: ymd, uv: 0, pv: 0, seen: [] };
+      if (!Array.isArray(D.seen)) D.seen = [];
+      D.date = ymd;
+      D.pv = num(D.pv) + num(d.pv);
+      for (const h of d.uvSet) {
+        if (D.seen.indexOf(h) < 0) { D.uv = num(D.uv) + 1; D.seen.push(h); }
+      }
+      if (D.seen.length > VISIT_SEEN_MAX) D.seen = D.seen.slice(-VISIT_SEEN_MAX);
+      D.at = now;
+      b.days[ymd] = D;
+    }
+    const T = b.total && typeof b.total === 'object' ? b.total : { uv: 0, pv: 0, seen: [] };
+    if (!Array.isArray(T.seen)) T.seen = [];
+    if (pendTot) {
+      T.pv = num(T.pv) + pendTot.pv;
+      for (const h of pendTot.uvSet) {
+        if (T.seen.indexOf(h) < 0) { T.uv = num(T.uv) + 1; T.seen.push(h); }
+      }
+      if (T.seen.length > VISIT_TOTAL_SEEN_MAX) T.seen = T.seen.slice(-VISIT_TOTAL_SEEN_MAX);
+      T.at = now;
+    }
+    b.total = T;
+    const keys = Object.keys(b.days).sort();
+    while (keys.length > VISIT_BUNDLE_DAYS) delete b.days[keys.shift()];
+    b.v = 2; b.at = now;
+    await env.KIS_KV.put(VISIT_BUNDLE_KEY, JSON.stringify(b));
+    buf.lastFlush = now;
+    buf.kvCache = null;
+    return true;
+  } catch (_) {
+    /* 실패하면 버퍼로 되돌린다(다음 flush 때 다시 시도) */
+    for (const [ymd, d] of pendDays) {
+      const cur = visitBufDay(ymd);
+      cur.pv += num(d.pv);
+      for (const h of d.uvSet) cur.uvSet.add(h);
+    }
+    if (pendTot) {
+      const curT = visitBufTotal();
+      curT.pv += pendTot.pv;
+      for (const h of pendTot.uvSet) curT.uvSet.add(h);
+    }
+    return false;
+  } finally {
+    buf.flushing = false;
+  }
 }
 async function visitRecord(env, body, ua) {
   if (VBOT_UA.test(ua || '')) return { ok: true, counted: false, bot: true };
@@ -4344,40 +4604,53 @@ async function visitRecord(env, body, ua) {
     for (const [k, t] of visitMem) { if (now - t > VISIT_DEDUP_MS) visitMem.delete(k); }
     if (visitMem.size > 4000) visitMem.clear();
   }
-  let ds = null, tot = null;
-  try { ds = await env.KIS_KV.get(VISIT_DAY_PREFIX + today, 'json'); } catch (_) {}
-  try { tot = await env.KIS_KV.get(VISIT_TOTAL_KEY, 'json'); } catch (_) {}
-  const D = ds && typeof ds === 'object' ? ds : { date: today, uv: 0, pv: 0, seen: [] };
-  if (!Array.isArray(D.seen)) D.seen = [];
-  D.date = today; D.pv = num(D.pv) + 1;
-  if (D.seen.indexOf(h) < 0) { D.uv = num(D.uv) + 1; D.seen.push(h); if (D.seen.length > VISIT_SEEN_MAX) D.seen = D.seen.slice(-VISIT_SEEN_MAX); }
-  const T = tot && typeof tot === 'object' ? tot : { uv: 0, pv: 0, seen: [] };
-  if (!Array.isArray(T.seen)) T.seen = [];
-  T.pv = num(T.pv) + 1;
-  if (T.seen.indexOf(h) < 0) { T.uv = num(T.uv) + 1; T.seen.push(h); if (T.seen.length > VISIT_TOTAL_SEEN_MAX) T.seen = T.seen.slice(-VISIT_TOTAL_SEEN_MAX); }
-  D.at = now; T.at = now;
   visitMem.set(mk, now);
-  try { await env.KIS_KV.put(VISIT_DAY_PREFIX + today, JSON.stringify(D), { expirationTtl: 90 * 86400 }); } catch (_) {}
-  try { await env.KIS_KV.put(VISIT_TOTAL_KEY, JSON.stringify(T)); } catch (_) {}
-  return { ok: true, counted: true, today: { date: today, uv: num(D.uv), pv: num(D.pv) } };
+  const D = visitBufDay(today);
+  D.pv += 1;
+  const firstToday = visitBuf.seenDay.get(h) !== today;
+  if (firstToday) { visitBuf.seenDay.set(h, today); D.uvSet.add(h); }
+  const T = visitBufTotal();
+  T.pv += 1;
+  if (firstToday) T.uvSet.add(h);
+  if (visitBuf.seenDay.size > 20000) visitBuf.seenDay.clear();
+  /* 45분마다 한 번만 KV 쓰기 — 그 사이 방문은 메모리 버퍼에만 쌓인다 */
+  let flushed = false;
+  if (now - visitBuf.lastFlush >= VISIT_FLUSH_GAP) flushed = await visitFlush(env, false).catch(() => false);
+  return { ok: true, counted: true, flushed, today: { date: today, pv: num(D.pv), uv: D.uvSet.size } };
 }
 async function visitSummary(env) {
   const today = kstParts().ymd;
   const yday = shiftYmd(today, -1);
   const days = [];
   for (let i = 6; i >= 0; i--) days.push(shiftYmd(today, -i));
-  const got = await Promise.all(days.map((d) => visitDay(env, d)));
+  let b = { days: {}, total: { uv: 0, pv: 0, seen: [] } };
+  try { if (env.KIS_KV) b = await visitBundleCached(env); } catch (_) {}
+  const dayOut = (ymd) => {
+    const D = b.days && b.days[ymd] ? b.days[ymd] : null;
+    const pend = visitBuf.days.get(ymd);
+    let uv = num(D && D.uv), pv = num(D && D.pv);
+    if (pend) {
+      pv += num(pend.pv);
+      const seen = Array.isArray(D && D.seen) ? D.seen : [];
+      for (const h of pend.uvSet) if (seen.indexOf(h) < 0) uv += 1;
+    }
+    return { date: ymd, uv, pv };
+  };
+  const got = days.map(dayOut);
   const todaySt = got[got.length - 1];
-  const ySt = { date: yday };
-  const yv = await visitDay(env, yday);
-  Object.assign(ySt, yv);
-  let tot = null;
-  try { tot = env.KIS_KV ? await env.KIS_KV.get(VISIT_TOTAL_KEY, 'json') : null; } catch (_) {}
+  const ySt = dayOut(yday);
+  const T = b.total && typeof b.total === 'object' ? b.total : { uv: 0, pv: 0, seen: [] };
+  let tuv = num(T.uv), tpv = num(T.pv);
+  if (visitBuf.total) {
+    tpv += num(visitBuf.total.pv);
+    const seen = Array.isArray(T.seen) ? T.seen : [];
+    for (const h of visitBuf.total.uvSet) if (seen.indexOf(h) < 0) tuv += 1;
+  }
   return {
     ok: true, ts: Date.now(),
     today: todaySt,
     yesterday: ySt,
-    total: { uv: num(tot && tot.uv), pv: num(tot && tot.pv) },
+    total: { uv: tuv, pv: tpv },
     recent7d: got,
   };
 }
@@ -4403,9 +4676,9 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders() });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.8.8', site: '4.8.30', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.8.9', site: '4.8.31b', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           kv: !!env.KIS_KV, ai: !!env.AI, aiModel: AI_OK_MODEL || '', gemini: geminiKeys(env).length, plazaAdmin: !!env.PLAZA_ADMIN_PIN,
-          feats: ['hangang', 'trend/futures', 'ranking/kr', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'plaza/admin', 'translate', 'ai/chat', 'share', 'report/daily', 'report/cron', 'short', 'report/v484', 'report/8slot', 'report/live', 'report/list', 'fut_intraday', 'fut_night', 'cftc', 'visit'],
+          feats: ['hangang', 'trend/futures', 'ranking/kr', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'plaza/admin', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'translate', 'ai/chat', 'share', 'report/daily', 'report/cron', 'short', 'report/v484', 'report/8slot', 'report/live', 'report/list', 'fut_intraday', 'fut_night', 'cftc', 'visit'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
           keyHint: String(env.KIS_APP_KEY || '').slice(-2), night: nightNow(), t: new Date().toISOString() });
       }
@@ -4706,8 +4979,11 @@ export default {
       if (p === '/dram/chart') {
         const key = url.searchParams.get('item') || '';
         const days = Math.max(7, Math.min(500, parseInt(url.searchParams.get('days') || '30', 10) || 30));
-        let hist = null;
-        try { hist = env.KIS_KV ? await env.KIS_KV.get('dram_hist_v1', 'json') : null; } catch (_) {}
+        let hist = gmemGet('dram_hist_v1', 5 * 60 * 1000);
+        if (!hist) {
+          try { hist = env.KIS_KV ? await env.KIS_KV.get('dram_hist_v1', 'json') : null; } catch (_) {}
+          if (hist) gmemSet('dram_hist_v1', hist);
+        }
         const H = (hist && hist.items) || {};
         const it = key ? H[key] : null;
         if (!it) return jbody({ ok: false, item: key, days, error: 'no history yet', ts: Date.now() });
@@ -5051,6 +5327,84 @@ export default {
           ok: true, ts: Date.now(), count: st.posts.length,
           posts: sorted.map((x) => plazaPostOut(x, ch && st.rx[x.id] ? st.rx[x.id][ch] : null)),
         }, 200, { 'cache-control': 'no-store' });
+      }
+
+      /* ── v4.8.31b · 🕯️ 기도매매 전광판 — GET /prayer/list · POST /prayer/add · /prayer/amen · /prayer/admin/delete ── */
+      if (p === '/prayer/list' || p === '/prayer/add' || p === '/prayer/amen' || p === '/prayer/admin/delete') {
+        const ip = request.headers.get('cf-connecting-ip') || request.headers.get('x-forwarded-for') || '';
+        if (p === '/prayer/admin/delete' && request.method !== 'POST') return jbody({ ok: false, error: 'POST only' }, 405);
+        if (p === '/prayer/list') {
+          if (request.method !== 'GET') return jbody({ ok: false, error: 'GET only' }, 405);
+          const cid0 = String(url.searchParams.get('clientId') || '').slice(0, 64);
+          const who0 = cid0 ? 'cid:' + cid0 : (ip ? 'ip:' + ip : '');
+          const ch0 = who0 ? hash32(who0) : '';
+          const st0 = await prayerLoad(env);
+          const items0 = st0.items.slice().sort((a, b) => num(b.ts) - num(a.ts)).slice(0, PRAYER_MAX);
+          return jbody({
+            ok: true, ts: Date.now(), count: st0.items.length,
+            items: items0.map((x) => prayerOut(x, ch0 && st0.amens[x.id] ? st0.amens[x.id][ch0] : null)),
+          }, 200, { 'cache-control': 'no-store' });
+        }
+        if (request.method !== 'POST') return jbody({ ok: false, error: 'POST only' }, 405);
+        const clen = parseInt(request.headers.get('content-length') || '0', 10) || 0;
+        if (clen > 4096) return jbody({ ok: false, error: 'payload too large' }, 413);
+        let body = null;
+        try {
+          const raw = await request.text();
+          if (raw.length > 4096) return jbody({ ok: false, error: 'payload too large' }, 413);
+          body = raw ? JSON.parse(raw) : {};
+        } catch (_) { body = null; }
+        if (!body || typeof body !== 'object') return jbody({ ok: false, error: 'invalid json' }, 400);
+        const cid = String(body.clientId || url.searchParams.get('clientId') || '').slice(0, 64);
+        const who = cid ? 'cid:' + cid : (ip ? 'ip:' + ip : '');
+        const ch = who ? hash32(who) : '';
+        const st = await prayerLoad(env);
+        if (p === '/prayer/admin/delete') {
+          const token = String(body.token || request.headers.get('x-admin-token') || '');
+          if (!(await plazaAdminCheck(env, token))) return jbody({ ok: false, error: 'invalid token' }, 401);
+          const id = String(body.id || '').slice(0, 40);
+          const idx = st.items.findIndex((x) => x.id === id);
+          if (idx < 0) return jbody({ ok: false, error: 'prayer not found' }, 404);
+          st.items.splice(idx, 1);
+          if (st.amens[id]) delete st.amens[id];
+          await prayerSave(env, st);
+          return jbody({ ok: true, id, deleted: true, count: st.items.length }, 200, { 'cache-control': 'no-store' });
+        }
+        if (p === '/prayer/add') {
+          /* 15초 쿨타임 — IP(있을 때만)와 브라우저(clientId) 둘 다 검사 */
+          const cdKeys = (ip ? ['ip:' + ip] : []).concat(cid ? ['cid:' + cid] : []);
+          const wait = prayerCooldown(cdKeys);
+          if (wait > 0) return jbody({ ok: false, error: 'cooldown', retry: wait, message: '너무 빨라요! ' + wait + '초 뒤에 다시 기도를 올려주세요.' }, 429);
+          const nick = plazaSanitize(body.nick, PRAYER_NICK_MAX) || '익명의 개미';
+          const text = plazaSanitize(body.text, PRAYER_TEXT_MAX);
+          if (!text) return jbody({ ok: false, error: 'text required', message: '기도 내용을 적어주세요.' }, 400);
+          if (pollSpammy(nick)) return jbody({ ok: false, error: 'nick blocked', message: '닉네임에 링크·광고·태그는 쓸 수 없어요.' }, 400);
+          if (pollSpammy(text)) return jbody({ ok: false, error: 'text blocked', message: '링크·광고·전화번호·태그가 들어간 기도는 올릴 수 없어요.' }, 400);
+          const item = { id: prayerId(), nick, text, ts: Date.now(), amen: 0 };
+          st.items.unshift(item);
+          await prayerSave(env, st);
+          prayerStamp(cdKeys);
+          return jbody({ ok: true, item: prayerOut(item, null), count: st.items.length }, 200, { 'cache-control': 'no-store' });
+        }
+        /* /prayer/amen — 🙏 아멘 토글 (사람마다 한 번, 다시 누르면 해제) */
+        const id = String(body.id || '').slice(0, 40);
+        if (!id) return jbody({ ok: false, error: 'id required' }, 400);
+        if (!who) return jbody({ ok: false, error: 'clientId required' }, 400);
+        const item = st.items.find((x) => x.id === id);
+        if (!item) return jbody({ ok: false, error: 'prayer not found' }, 404);
+        if (!st.amens[id] || typeof st.amens[id] !== 'object') st.amens[id] = {};
+        let on = false;
+        if (st.amens[id][ch]) {
+          delete st.amens[id][ch];
+          item.amen = Math.max(0, num(item.amen) - 1);
+        } else {
+          st.amens[id][ch] = 1;
+          item.amen = num(item.amen) + 1;
+          on = true;
+        }
+        if (!Object.keys(st.amens[id]).length) delete st.amens[id];
+        await prayerSave(env, st);
+        return jbody({ ok: true, id, on, amen: Math.max(0, num(item.amen)), mine: on }, 200, { 'cache-control': 'no-store' });
       }
 
       /* ── v1.6.0 · 해외 뉴스 한글 번역 (GET ?text= / POST {texts:[]} · 1시간 캐시) ── */
