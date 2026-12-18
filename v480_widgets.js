@@ -7079,7 +7079,7 @@
         <div class="w480-sp-tabs" role="tablist" aria-label="${esc(T('spTabs'))}">${tabsHtml}</div>
       </div>
       <div class="w480-sp-panes">
-        <div class="w480-sp-pane" data-pane="church"><div class="w480-pr-church w480-pr-church-flat"></div></div>
+        <div class="w480-sp-pane" data-pane="church"><div class="w480-pr-church w480-pr-church-flat"></div><div class="w480-sp-vs-slot"></div></div>
         <div class="w480-sp-pane" data-pane="temple"></div>
         <div class="w480-sp-pane" data-pane="trading"></div>
         <div class="w480-sp-pane" data-pane="hangang"></div>
@@ -7093,6 +7093,11 @@
     const paneEls = Array.prototype.slice.call(host.querySelectorAll('.w480-sp-pane'));
     const acts = {};
     acts.church = mountPrayerChurch(host.querySelector('[data-pane="church"] .w480-pr-church'), Object.assign({}, o, { flat: true }));
+    /* v4.9.5c · 📜 오늘의 말씀 뽑기 — 독립 카드에서 ⛪ 예배당 공간 안으로 이동.
+       예배당 pane 안에 두므로 법당·트레이딩룸·한강으로 바꾸면 pane 과 함께 자연스럽게 숨는다.
+       (37구절·금빛 말씀 카드 📷 캡처·공유·다시 뽑기·'verse.last' 저장은 mountVerse 그대로 보존) */
+    let verse = null;
+    try { verse = mountVerse(host.querySelector('[data-pane="church"] .w480-sp-vs-slot')); } catch (_) { verse = null; }
     acts.temple = mountTemple(host.querySelector('[data-pane="temple"]'), o);
     acts.trading = mountTrading(host.querySelector('[data-pane="trading"]'), o);
     acts.hangang = mountHangang(host.querySelector('[data-pane="hangang"]'), o);
@@ -7177,6 +7182,7 @@
       get full() { return W.full; },
       switchTo, setFull,
       get church() { return acts.church; },
+      get verse() { return verse; },
       setNick(nick) { try { acts.church.setNick(nick); } catch (_) {} },
       ceremony() { switchTo('church'); setTimeout(() => { try { acts.church.ceremony(); } catch (_) {} }, 60); },
       capture() { return acts[W.cur].capture(); },
@@ -7184,6 +7190,7 @@
       refresh() {
         paintBar();
         Object.keys(acts).forEach((k) => { try { acts[k].refresh && acts[k].refresh(); } catch (_) {} });
+        try { if (verse) verse.refresh(); } catch (_) {}
         setTimeout(relayout, 80);
       },
       getState() {
@@ -7202,6 +7209,7 @@
         W.alive = false;
         try { window.removeEventListener('keydown', onKey); } catch (_) {}
         Object.keys(acts).forEach((k) => { try { acts[k].destroy && acts[k].destroy(); } catch (_) {} });
+        try { if (verse) verse.destroy(); } catch (_) {}
         try { host.innerHTML = ''; } catch (_) {}
       },
     };
@@ -8637,7 +8645,8 @@
     };
   }
 
-  /* 🎡 개미 놀이터 묶음 — v4.9.3b: 대나무숲 UI 제거 · ⛪ 기도예배당(기도공간)을 맨 위 메인으로 → 뇌동 브레이크 → 사주 투자운 */
+  /* 🎡 개미 놀이터 묶음 — v4.9.3b: 대나무숲 UI 제거 · ⛪ 기도예배당(기도공간)을 맨 위 메인으로 → 뇌동 브레이크 → 사주 투자운
+     v4.9.5c · 📜 오늘의 말씀 뽑기는 독립 카드에서 ⛪ 예배당 공간 안으로 이동(mountWorld 안에서 마운트) */
   function mountPlaza(container, ctx) {
     if (ctx) setCtx(ctx);
     dropExtraCalCard();
@@ -8647,7 +8656,7 @@
       if (eh && /대나무숲|bamboo/i.test(eh.textContent || '')) eh.textContent = '기도예배당 · 뇌동 브레이크 · 사주 투자운';
     } catch (_) {}
     const root = h('div', 'w480 w480-plaza');
-    const kids = [mountPrayer(root, ctx), mountVerse(root, ctx), mountBrake(root, ctx), mountSaju(root, ctx)];
+    const kids = [mountPrayer(root, ctx), mountBrake(root, ctx), mountSaju(root, ctx)];
     box(container).appendChild(root);
     return {
       el: root, children: kids,

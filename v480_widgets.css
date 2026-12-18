@@ -1029,6 +1029,7 @@ body:has(.w480-rk100-wrap) #capModal{ z-index:260 !important; }
 
 /* ══════════════════════════════════════════════════════════════════════
    v4.9.4 · 📜 오늘의 말씀 뽑기 · ⏳ 뇌동매매 브레이크 4상황 + 방어 배지
+   (v4.9.5c · 말씀 뽑기는 개미놀이터 독립 카드 → ⛪ 예배당 공간 안으로 이동)
    ══════════════════════════════════════════════════════════════════════ */
 .w480-vs{ position:relative; overflow:hidden; border-color:rgba(241,196,90,.34); background:linear-gradient(180deg, #151108 0%, var(--w480-card) 70%); }
 .w480-vs-glow{ position:absolute; right:-60px; top:-70px; width:200px; height:200px; border-radius:50%; pointer-events:none; background:radial-gradient(circle, rgba(245,196,81,.22), rgba(245,196,81,0) 70%); }
@@ -1118,6 +1119,16 @@ body:has(.w480-rk100-wrap) #capModal{ z-index:260 !important; }
 .w480-sp-panes{ min-width:0; }
 .w480-sp-pane{ display:none; }
 .w480-sp-pane.on{ display:block; }
+/* v4.9.5c · 📜 오늘의 말씀 뽑기 — ⛪ 예배당 공간 안(예배당을 고를 때만 보이고, 법당·트레이딩룸·한강에선 pane 과 함께 숨는다) */
+.w480-sp-vs-slot{ min-width:0; }
+.w480-sp-vs-slot:empty{ display:none; }
+.w480-sp-vs-slot .w480-vs{
+  margin:8px 9px 10px; width:auto; min-width:0; border-radius:14px; padding:12px 12px 13px;
+  border-color:rgba(241,196,90,.34);
+  background:linear-gradient(180deg, #151108 0%, rgba(11,8,20,.92) 70%);
+  box-shadow:0 6px 18px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,232,170,.08);
+}
+.w480-sp-world.fs .w480-sp-vs-slot{ display:none; }   /* 전체화면은 3D 예배당에 집중 */
 .w480-sp-scene{ min-width:0; }
 .w480-sp-scene .w480-pr-3d{ aspect-ratio:4 / 3; }
 .w480-sp-ctl{

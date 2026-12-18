@@ -107,8 +107,9 @@ def static_checks():
     check("📜 말씀 카드 — 1080px 다크&골드 PNG(verseCardCanvas · capBase 432×2.5) · openWidgetCap 공유",
           "function verseCardCanvas(v)" in wjs and "capBase(W, H)" in wjs and "openWidgetCap(out.cv, out.name, out.text);" in wjs
           and "'market-live-verse-' + kstYmdCompact()" in wjs and "function mountVerse(container, ctx)" in wjs)
-    check("개미놀이터 순서 — 기도예배당 바로 아래 📜 오늘의 말씀 뽑기 → 뇌동 브레이크 → 사주",
-          "const kids = [mountPrayer(root, ctx), mountVerse(root, ctx), mountBrake(root, ctx), mountSaju(root, ctx)];" in wjs)
+    check("v4.9.5c — 📜 오늘의 말씀 뽑기는 ⛪ 예배당 공간 안(.w480-sp-vs-slot), 개미놀이터는 기도예배당 → 뇌동 브레이크 → 사주",
+          '<div class="w480-pr-church w480-pr-church-flat"></div><div class="w480-sp-vs-slot"></div>' in wjs
+          and "const kids = [mountPrayer(root, ctx), mountBrake(root, ctx), mountSaju(root, ctx)];" in wjs)
     check("말씀 카드 버튼 — 📷 말씀 카드 저장/공유 · 다시 뽑기 · 금빛 카드 UI",
           "w480-vs-cap" in wjs and "w480-vs-again" in wjs and ".w480-vs-card{" in wcss)
 
@@ -289,11 +290,13 @@ async def run_browser(browser, base_url, tag):
       return {
         order: kids.map(cls),
         pr: !!pz.querySelector('.w480-pr'), vs: !!pz.querySelector('.w480-vs'), br: !!pz.querySelector('.w480-brake'), sj: !!pz.querySelector('.w480-saju'),
+        vsPane: (pz.querySelector('.w480-vs') && pz.querySelector('.w480-vs').closest('[data-pane]')) ? pz.querySelector('.w480-vs').closest('[data-pane]').getAttribute('data-pane') : '',
         vsMedText: (pz.querySelector('.w480-vs-empty p') || {}).textContent || '',
       };
     }""")
-    check(f"[{tag}] 개미놀이터 — 기도(예배당) → 📜 말씀 뽑기 → ⏳ 뇌동 브레이크 → 🔮 사주 순서(4카드)",
-          ok and org["order"] == ["w480-pr", "w480-vs", "w480-brake", "w480-saju"] and all([org["pr"], org["vs"], org["br"], org["sj"]]), org)
+    check(f"[{tag}] 개미놀이터 — 기도(예배당) → ⏳ 뇌동 브레이크 → 🔮 사주(3카드) · 📜 말씀 뽑기는 예배당 안",
+          ok and org["order"] == ["w480-pr", "w480-brake", "w480-saju"] and all([org["pr"], org["vs"], org["br"], org["sj"]])
+          and org["vsPane"] == "church", org)
 
     okr = await wait_until(pg, "() => !!(window.__ML_PRAYER3D && window.__ML_PRAYER3D.getState().ready)", 30000)
     st0 = await get_state(pg) if okr else {}

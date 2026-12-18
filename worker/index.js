@@ -1696,7 +1696,7 @@ async function krOverseasRef() {
     usdkrw: fx > 0 ? { value: Math.round(fx * 100) / 100, src: fxR.src, ts: fxR.ts } : null,
     weekend, krOpen, phase: weekend ? '주말' : (krOpen ? '정규장' : '장 마감'),
     items, missing,
-    note: '해외 거래소 24시간 무기한 선물(OKX·KuCoin·Gate) 가격 × 원/달러 환율로 계산한 참고가입니다. KRX 공식 시세가 아닙니다.',
+    note: '해외 거래소 24시간 무기한 선물(OKX·KuCoin·Gate) 가격 × 원/달러 환율로 계산한 추정가입니다. KRX 공식 시세가 아닙니다.',
   };
 }
 /* Edge Cache 10초 + 인메모리, 실패 시 직전 성공본 */

@@ -275,11 +275,11 @@ async def desktop_checks(b, base, tag, port):
 
     # ── 개미놀이터 2×2 ──
     await pg.evaluate("() => setNav('extra')")
-    await wait_until(pg, "() => document.querySelectorAll('#v480PlazaSlot .w480-plaza > .w480-card').length >= 4", 15000)
+    await wait_until(pg, "() => document.querySelectorAll('#v480PlazaSlot .w480-plaza > .w480-card').length >= 3", 15000)
     await pg.wait_for_timeout(500)
     ex = await pg.evaluate("""() => [...document.querySelectorAll('#v480PlazaSlot .w480-plaza > .w480-card')].map(e => { const r=e.getBoundingClientRect(); return {c:e.className.split(' ').pop(), x:Math.round(r.left), y:Math.round(r.top)}; })""")
-    check(f"{tag} 개미놀이터 2×2 그리드(대나무숲·기도·브레이크·사주)",
-          len(ex) >= 4 and abs(ex[0]["y"] - ex[1]["y"]) <= 2 and abs(ex[2]["y"] - ex[3]["y"]) <= 2 and ex[1]["x"] > ex[0]["x"] + 300 and ex[2]["y"] > ex[0]["y"] + 50,
+    check(f"{tag} 개미놀이터 2열 그리드(기도·브레이크·사주 — 말씀 뽑기는 v4.9.5c부터 예배당 안)",
+          len(ex) >= 3 and abs(ex[0]["y"] - ex[1]["y"]) <= 2 and ex[1]["x"] > ex[0]["x"] + 300 and ex[2]["y"] > ex[0]["y"] + 50,
           ex)
     await shot(pg, f"v490-{tag}-pc-extra.png")
 
