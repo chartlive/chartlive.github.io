@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.8.30';
+const VERSION = 'v4.8.31';
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');
@@ -9911,43 +9911,7 @@ function setNav(nav) {
   mountV480();       /* v4.8.0 · 슬롯에 위젯을 붙이고(첫 1회) 시세·뉴스 ctx 를 새로 넘긴다 */
   headerHeight();
   window.scrollTo(0, 0);
-  updateScrollTop();  /* v4.8.1 · 탭 전환 직후 맨 위로 버튼 상태를 scrollY 에 맞춰 즉시 갱신 */
   saveView();
-}
-
-/* ── v4.8.1 · 맨 위로 버튼 (하단 목록바 바로 위 · 오른쪽 구석) ──────────
-   window.scrollY > 240 일 때만 나타나고, 모달·시트가 열려 있으면 숨긴다. */
-function overlayOpen() {
-  if (document.querySelector('.w480-modal-wrap')) return true;
-  for (const sel of ['#sheet', '#modal', '#docModal', '#capModal', '#artModal', '#calModal', '#dramModal', '#reportModal', '#landOv']) {
-    const el = $(sel);
-    if (el && !el.hidden) return true;
-  }
-  return false;
-}
-let SCROLLTOP_RAF = 0;
-function updateScrollTop() {
-  const btn = $('#scrollTopBtn');
-  if (!btn) return;
-  const show = window.scrollY > 240 && !overlayOpen();
-  if (btn.hidden !== !show) btn.hidden = !show;
-}
-function bindScrollTop() {
-  const btn = $('#scrollTopBtn');
-  if (!btn) return;
-  btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
-  const queue = () => {
-    if (SCROLLTOP_RAF) return;
-    SCROLLTOP_RAF = requestAnimationFrame(() => { SCROLLTOP_RAF = 0; updateScrollTop(); });
-  };
-  window.addEventListener('scroll', queue, { passive: true });
-  window.addEventListener('resize', queue, { passive: true });
-  /* 시트·모달은 hidden/클래스가 바뀌어 열리고 닫힌다 — DOM 변화를 엿봐 바로 반영 */
-  if (typeof MutationObserver !== 'undefined') {
-    const mo = new MutationObserver(queue);
-    mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] });
-  }
-  updateScrollTop();
 }
 
 /* ── 초기화 ───────────────────────────────────────────── */
@@ -13683,26 +13647,24 @@ function startClock() {
   setInterval(tickFn, 1000);
 }
 
-/* ═════════ v4.5.5 · 뒤로가기 가드 (업비트식 2회 뒤로가기 종료) ═════════
-   · 상세 시트·AI 분석·검색·캘린더·뉴스·도구·캐처·문서 모달이 열려 있으면 뒤로가기는 그 화면만 닫는다.
-   · 메인 화면에서 첫 뒤로가기 → 토스트 "'뒤로' 버튼을 한 번 더 누르시면 종료됩니다." (2초)
-     2초 안에 다시 누르면 그대로 앱을 빠져나가고, 2초가 지나면 가드 state 를 다시 얹는다.
-   v4.8.0 · 안드로이드 실폰에서 "한 번 누르면 바로 꺼지는" 제보 대응:
-     크로미움의 History Manipulation Intervention 은 **사용자 제스처 없이 만든** pushState 항목을
-     '건너뛸 수 있는 항목'으로 표시해 첫 뒤로가기에서 그 항목까지 지나쳐 앱을 종료시킨다.
-     그래서 가드 항목의 URL 을 `#app` 해시로 달리해 실제 기록으로 남긴다.
-   v4.8.1 · 부팅 시(제스처 없음) pushState 를 아예 하지 않는다 — 그 항목은 skippable 이라
-     첫 뒤로가기에서 건너뛰어져 앱이 바로 종료됐다. 가드 항목은 첫 실제 사용자 제스처
-     (e.isTrusted 인 pointerdown·touchstart·click·keydown)가 일어난 순간에만 만든다. */
-const BACK_GUARD = { timer: 0, gestureOn: false };
-/* v4.8.2 · 크롬의 User Activation 판정 — 활성화 전에 만든 pushState 항목은 skippable 이 된다. */
-function gestureActivated() {
-  try {
-    const ua = navigator.userActivation;
-    if (ua && typeof ua.hasBeenActive === 'boolean') return ua.hasBeenActive;
-  } catch (_) {}
-  return true;   // userActivation 미지원 브라우저 — 이벤트 신뢰도(e.isTrusted)로 판단
-}
+/* ═════════ v4.8.31 · 뒤로가기 가드 (안드로이드 크롬/PWA — 뒤로가기 한 번에 종료되지 않게) ═════════
+   · 뒤로가기 1회 → ① 열린 모달·시트(최상단 하나)만 닫기 ② 홈이 아닌 탭이면 홈 탭으로
+     ③ 홈이면 "'뒤로' 버튼을 한 번 더 누르시면 종료됩니다." 안내만 띄우고 앱 유지.
+   · 홈에서 안내 뒤 진짜 뒤로가기를 한 번 더 누르면 = 히스토리의 첫 항목 → 안드로이드가 앱을 닫는다.
+   ■ 왜 v4.8.0~4.8.30 은 실폰에서 '또 한 번에 종료'가 됐나 —
+     크롬(크로미움)의 History Manipulation Intervention:
+       ㉠ 사용자 활성화 없이 history.pushState 로 만든 항목을 '건너뛸 항목'으로 표시하고,
+       ㉡ 그 순간 '이 문서의 모든 같은 문서 히스토리 항목'을 건너뛸 항목으로 바꾼다
+          → CanGoBack() 이 false → 다음 뒤로가기 한 번에 탭/앱이 닫힌다.
+       ㉢ 같은 문서 뒤로가기(하드웨어 뒤로가기) 뒤에는 새 사용자 제스처가 있을 때까지
+          이전 활성화를 인정하지 않는다(crbug.com/1248529).
+     이전 버전은 popstate 직후·2초 타이머·제스처 뒤 setTimeout 에서 pushState 를 해서
+     그 항목이 skippable 이 되고 히스토리 전체가 독이 됐다 → 다음 뒤로가기 한 번에 종료.
+   ■ v4.8.31 규칙 — pushState 는 오직 '진짜 사용자 제스처' 핸들러 안에서 동기로만 한다.
+     (탭 pointerup · click · keydown · 마우스 pointerdown = 브라우저가 사용자 활성화를 준 순간)
+     popstate·타이머 안에서는 절대 pushState 하지 않는다. 가드 항목이 소비되면(뒤로가기)
+     다음 탭/클릭 순간 onActivate 가 다시 쌓는다. */
+const BACK_GUARD = { tap: null };
 function backGuardState() {
   try { return !!(history.state && history.state.ml === 1); } catch (_) { return false; }
 }
@@ -13714,55 +13676,22 @@ function backGuardHref() {
     return u.pathname + u.search + u.hash;
   } catch (_) { return '#app'; }
 }
-/* 이미 가드 항목이 최상단이면 pushState 를 다시 하지 않는다 — 뒤로가기 기록이 쌓이는 것을 막는다.
-   force=true 는 뒤로가기(popstate)로 항목이 벗겨진 뒤 바로 재장작할 때만 쓴다. */
-function backGuardArm(force) {
-  if (!force && backGuardState()) return false;
+/* 사용자 활성화가 살아 있는 제스처 핸들러 안에서만 호출한다 (동기) */
+function backGuardArm() {
+  if (backGuardState()) return true;
   try { history.pushState({ ml: 1, t: Date.now() }, '', backGuardHref()); return backGuardState(); } catch (_) { return false; }
 }
-/* 앱을 열 때(또는 bfcache 로 돌아올 때) — 이미 #app 해시로 열렸다면(새로고침·공유 링크)
-   기준 항목을 해시 없는 주소로 되돌리기만 한다. 여기서 pushState 로 가드를 얹지 않는다.
-   제스처 없이 만든 항목은 크로미움이 '건너뛸 항목'으로 표시하기 때문이다(v4.8.1). */
+/* 앱을 열거나 되돌아올 때 — #app 해시만 남고 state 가 없으면 기준 주소로 되돌린다.
+   여기서는 pushState 를 하지 않는다(replaceState 는 '건너뛸 항목' 표시 대상이 아니다). */
 function backGuardBoot() {
   try {
-    if (location.hash === '#app') history.replaceState(null, '', location.pathname + location.search);
+    if (location.hash === '#app' && !backGuardState()) history.replaceState(null, '', location.pathname + location.search);
   } catch (_) {}
-  return backGuardState();
-}
-/* 실제 사용자 제스처(e.isTrusted)에서만 가드 항목을 실제로 1회 만든다.
-   신로된 제스처 뒤의 pushState 는 skippable 이 되지 않아 첫 뒤로가기에서 지나쳐지지 않는다. */
-function armOnGesture(e) {
-  if (!e || e.isTrusted !== true) return;        // 합성 이벤트는 무시
-  if (BACK_GUARD.timer) return;                 // '한 번 더' 안내 2초 동안은 얹지 않는다
-  if (backGuardState()) { backGestureOff(); return; }
-  if (!gestureActivated()) return;              // v4.8.2 · 활성화 전 — 해제하지 않고 다음 제스처를 기다린다
-  setTimeout(() => {                            // click 처리 뒤 한 틱 — 활성화가 확정된 뒤에
-    if (BACK_GUARD.timer) return;
-    if (backGuardState()) { backGestureOff(); return; }
-    if (!gestureActivated()) return;
-    if (backGuardArm()) backGestureOff();
-  }, 0);
-}
-function backGestureOn() {
-  if (BACK_GUARD.gestureOn) return;
-  BACK_GUARD.gestureOn = true;
-  /* v4.8.2 · pointerdown·touchstart 는 뗐다 — 그 순간엔 아직 User Activation 이 false 라
-     skippable 항목만 쌓였던 것이 실폰 재제보의 원인이었다. */
-  window.addEventListener('touchend', armOnGesture, { passive: true, capture: true });
-  window.addEventListener('click', armOnGesture, true);
-  window.addEventListener('keydown', armOnGesture, true);
-}
-function backGestureOff() {
-  if (!BACK_GUARD.gestureOn) return;
-  BACK_GUARD.gestureOn = false;
-  window.removeEventListener('touchend', armOnGesture, { passive: true, capture: true });
-  window.removeEventListener('click', armOnGesture, true);
-  window.removeEventListener('keydown', armOnGesture, true);
 }
 /* 열려 있는 가장 위 오버레이 하나만 닫는다 — 닫았으면 true */
 function closeTopOverlay() {
   const vis = (el) => !!el && !el.hidden;
-  /* v4.8.1 · 위젯(v480) 모달 — 알림 설정·계산기 카드 등 (z-index 120 으로 가장 위) */
+  /* v4.8.1 · 위젯(v480) 모달 — 알림 설정·계산기·100위 랭킹·AI 비서 카드 등 (z-index 120 으로 가장 위) */
   const wm = document.querySelector('.w480-modal-wrap');
   if (wm) { const x = wm.querySelector('[data-close]'); if (x) x.click(); else wm.remove(); return true; }
   if (vis($('#capModal'))) { closeCapModal(); return true; }
@@ -13774,46 +13703,46 @@ function closeTopOverlay() {
   if (vis($('#docModal'))) { closeDoc(); return true; }
   if (vis($('#modal'))) { closeModal(); return true; }
   if (sheetOpen) { closeSheet(); return true; }
-  if (state.nav !== 'market' && state.nav !== 'watch' && state.nav !== 'home') { setNav('home'); return true; }
   return false;
 }
 function bindBackGuard() {
   if (!window.history || !history.pushState) return;
   backGuardBoot();
-  /* 부팅 때는 pushState 하지 않고, 첫 실제 사용자 제스처를 기다렸다가 가드 항목을 만든다 */
-  backGestureOn();
-  /* 앱을 다시 열거나(설치 앱·탭 복귀) bfcache 에서 돌아오면 — 해시만 되돌리고 제스처 대기를 다시 켠다 */
-  const rearmOnReturn = () => {
-    if (BACK_GUARD.timer || backGuardState()) return;
-    backGuardBoot();
-    backGestureOn();
+  /* ① 진짜 사용자 활성화가 들어오는 순간 — 그 핸들러 안에서 동기로 가드 항목을 쌓는다.
+     이미 가드 항목이 최상단이면 아무 일도 하지 않는다. */
+  const onActivate = (e) => {
+    if (!e || e.isTrusted !== true) return;
+    if (backGuardState()) return;
+    backGuardArm();
   };
-  window.addEventListener('pageshow', rearmOnReturn);
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') rearmOnReturn(); });
+  /* 클릭·탭(click)과 키보드 — 어느 기기에서나 항상 사용자 활성화를 동반한다 */
+  window.addEventListener('click', onActivate, true);
+  window.addEventListener('keydown', onActivate, true);
+  /* 터치: 크롬은 '스크롤이 아닌 손가락을 뗄 때(pointerup)' 활성화를 준다.
+     pointerdown 은 터치에서 아직 활성화 전이라 거기서 pushState 하면 skippable 이 된다 — 쓰지 않는다.
+     스크롤·스와이프(이동 > 10px)와 길게 누르기(> 900ms)는 제외한다. */
+  window.addEventListener('pointerdown', (e) => {
+    if (!e.isTrusted) return;
+    if (e.pointerType === 'mouse') { onActivate(e); return; }   /* 마우스는 누르는 순간 활성화(HandleMousePressEvent) */
+    BACK_GUARD.tap = { x: e.clientX, y: e.clientY, t: Date.now() };
+  }, { capture: true, passive: true });
+  window.addEventListener('pointerup', (e) => {
+    const tap = BACK_GUARD.tap; BACK_GUARD.tap = null;
+    if (!e.isTrusted || !tap || e.pointerType === 'mouse') return;
+    if (Date.now() - tap.t > 900) return;
+    if (Math.abs(e.clientX - tap.x) > 10 || Math.abs(e.clientY - tap.y) > 10) return;
+    onActivate(e);
+  }, { capture: true, passive: true });
+  window.addEventListener('pointercancel', () => { BACK_GUARD.tap = null; }, { capture: true, passive: true });
+  /* 앱을 다시 열거나(설치 앱·탭 복귀) bfcache 에서 돌아오면 — 해시만 정리한다(pushState 금지) */
+  window.addEventListener('pageshow', backGuardBoot);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') backGuardBoot(); });
+  /* ② 뒤로가기 — 여기서는 절대 pushState 하지 않는다 (㉢ 활성화가 인정되지 않아 히스토리가 독이 된다).
+     가드 항목이 소비됐으니 다음 탭/클릭(사용자 활성화) 순간 ①이 다시 쌓는다. */
   window.addEventListener('popstate', () => {
-    /* 1) 오버레이가 있으면 먼저 닫고, 바로 가드를 다시 얹는다 */
-    if (closeTopOverlay()) {
-      clearTimeout(BACK_GUARD.timer); BACK_GUARD.timer = 0;
-      setTimeout(() => {
-        if (!BACK_GUARD.timer && !backGuardState()) backGuardArm(true);
-        backGestureOn();
-      }, 0);
-      return;
-    }
-    /* 2) 2초 안의 두 번째 뒤로가기 → 가드를 얹지 않고 그대로 빠져나간다.
-          남은 기록이 없을 수 있으므로 history.back() 으로 한 번 더 밀어 확실히 이탈시킨다 */
-    if (BACK_GUARD.timer) {
-      clearTimeout(BACK_GUARD.timer); BACK_GUARD.timer = 0;
-      try { history.back(); } catch (_) {}
-      return;
-    }
-    /* 3) 첫 뒤로가기 → 안내만 하고 2초 뒤 가드를 복원(제스처 대기도 함께 켜 둔다) */
+    if (closeTopOverlay()) return;
+    if (state.nav !== 'home') { setNav('home'); return; }
     toast(AI_TXT("'뒤로' 버튼을 한 번 더 누르시면 종료됩니다."), 2000);
-    BACK_GUARD.timer = setTimeout(() => {
-      BACK_GUARD.timer = 0;
-      if (!backGuardState()) backGuardArm(true);
-      backGestureOn();
-    }, 2000);
   });
 }
 
@@ -13894,7 +13823,6 @@ function init() {
   newsLoadCache();
   buildTabs();
   bind();
-  bindScrollTop();   /* v4.8.1 · 맨 위로 버튼 */
   bindSettings();
   startClock();
   headerHeight();
