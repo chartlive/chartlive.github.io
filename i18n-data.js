@@ -15,6 +15,14 @@ window.ML_I18N_DATA = {
   },
 
   ui: [
+    /* ── v4.8.4 · 코스피200 선물 매매동향 주간/야간 구분 · 실시간 기준 시각 ── */
+    ['주간장', 'Day session', '日间交易', 'デイセッション'],
+    ['주간장 마감', 'Day session closed', '日间交易收盘', 'デイセッション終了'],
+    ['주간장 마감 기준', 'as of day-session close', '以日间收盘为基准', 'デイセッション終値基準'],
+    ['야간장 (주간 마감 기준)', 'Night session (day-session close)', '夜盘（日间收盘为基准）', 'ナイトセッション（デイセッション終値基準）'],
+    ['야간선물은 실시간 투자자별 매매동향이 제공되지 않아 직전 주간 정규장 마감 수치예요.', 'Night futures do not provide real-time investor flows, so these are the latest day-session closing figures.', '夜盘期货不提供实时投资者买卖动向，此处为上一交易日日间收盘数据。', 'ナイト先物は投資家別売買動向のリアルタイム値が提供されないため、直前のデイセッション終値時点の数値です。'],
+    ['주간 정규장(08:45~15:45) 실시간 투자자별 순매수 금액이에요(억원, 네이버 금융).', 'Real-time investor net buying during the regular day session (08:45~15:45), in KRW 100 million (Naver Finance).', '日间正常交易时段（08:45~15:45）投资者实时净买入金额（亿韩元，Naver金融）。', 'デイセッション（08:45~15:45）の投資家別リアルタイム純買い金額です（億ウォン、Naver金融）。'],
+    ['주간 정규장 마감 기준 투자자별 순매수 금액이에요(억원, 네이버 금융).', 'Investor net buying as of the regular day-session close, in KRW 100 million (Naver Finance).', '以日间正常交易时段收盘为基准的投资者净买入金额（亿韩元，Naver金融）。', 'デイセッション終値時点の投資家別純買い金額です（億ウォン、Naver金融）。'],
     /* ── v4.8.3 · 📰 데일리 시황 리포트 안내 · ⚡ 속보 필터 문구 · 📲 앱 설치(카톡 인앱·앱 검사) ── */
     ['카카오톡 안에서는 설치가 안 돼요', 'Installing does not work inside KakaoTalk', '在KakaoTalk内无法安装', 'カカオトーク内ではインストールできません'],
     ['크롬 브라우저로 바로 열기', 'Open in Chrome now', '立即用Chrome打开', 'Chromeブラウザですぐ開く'],

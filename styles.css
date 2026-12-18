@@ -1247,7 +1247,7 @@ main{ padding-bottom:calc(var(--nav-h) + 26px + env(safe-area-inset-bottom)); }
   background:var(--card); border:1px solid var(--line); border-radius:13px;
   padding:9px 11px 8px;
 }
-.trm-h{ display:flex; align-items:baseline; gap:5px; margin-bottom:4px; }
+.trm-h{ display:flex; align-items:baseline; flex-wrap:wrap; gap:2px 5px; margin-bottom:4px; }
 .trm-h b{ font-size:12.5px; font-weight:800; letter-spacing:-.3px; }
 .trm-h span{ font-size:9.5px; font-weight:700; color:var(--tx-3); letter-spacing:.2px; }
 .trm-r{ display:flex; align-items:center; gap:7px; height:22px; }
@@ -1264,7 +1264,7 @@ main{ padding-bottom:calc(var(--nav-h) + 26px + env(safe-area-inset-bottom)); }
 
 /* 📊 v4.7.1 · 상세 시트 — 투자자별 매매동향 표 */
 .trsec{ margin-top:12px; background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:11px 12px 10px; }
-.trsec-h{ display:flex; align-items:baseline; gap:6px; margin-bottom:8px; }
+.trsec-h{ display:flex; align-items:baseline; flex-wrap:wrap; gap:2px 6px; margin-bottom:8px; }
 .trsec-h b{ font-size:13px; font-weight:800; letter-spacing:-.3px; }
 .trsec-h span{ margin-left:auto; font-size:10px; font-weight:700; color:var(--tx-3); }
 .trsum{ display:flex; flex-wrap:wrap; gap:5px; margin-bottom:9px; }
@@ -1371,6 +1371,12 @@ main{ padding-bottom:calc(var(--nav-h) + 26px + env(safe-area-inset-bottom)); }
 .trbadge.live{ color:#fff; background:var(--live); }
 .trbadge.live i{ width:3.5px; height:3.5px; border-radius:50%; background:#fff; }
 .trbadge.shut{ color:var(--tx-3); background:color-mix(in srgb, var(--tx-3) 16%, transparent); border:1px solid color-mix(in srgb, var(--tx-3) 28%, transparent); }
+/* v4.8.4 · 코스피200 선물 매매동향 — 주간/야간 배지 · 기준 시각 */
+.trbadge.night{ color:#d8ccff; background:color-mix(in srgb,#7c3aed 30%, transparent); border:1px solid color-mix(in srgb,#8b5cf6 48%, transparent); }
+.trbadge.fut{ font-size:9px !important; letter-spacing:-.2px; }
+.trm-h .trm-d{ margin-left:auto; flex:0 0 auto; font-size:9.5px; font-weight:750; color:var(--tx-3); letter-spacing:-.1px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.trm-note{ margin:5px 0 0; font-size:9.5px; font-weight:650; line-height:1.45; color:var(--tx-3); letter-spacing:-.15px; }
+.trsec-h .trm-d{ margin-left:auto; font-size:10px; font-weight:700; color:var(--tx-3); font-variant-numeric:tabular-nums; white-space:nowrap; }
 .hm-h .trbadge{ margin-left:auto; }
 .trsel{ display:flex; gap:4px; margin:0 0 6px; overflow-x:auto; scrollbar-width:none; }
 .trsel::-webkit-scrollbar{ display:none; }

@@ -99,6 +99,9 @@
 .w483-mc-c{ display:block; margin-top:1px; font-size:10px; font-weight:800; font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .w483-mc-sub{ font-size:9px; font-weight:650; color:var(--w483-tx3); margin-left:3px; }
 
+/* v4.8.4 · 지표 그리드 12개 + 더 보기 토글 */
+.w483-more{ display:block; width:100%; height:30px; margin:-2px 0 10px; border-radius:10px; border:1px dashed var(--w483-line2); background:var(--w483-card); color:var(--w483-tx2); font-size:11px; font-weight:800; letter-spacing:-.2px; }
+.w483-more:active{ transform:scale(.99); }
 .w483-sum{ background:color-mix(in srgb, var(--w483-accent) 9%, var(--w483-card)); border:1px solid color-mix(in srgb, var(--w483-accent) 26%, var(--w483-line)); border-radius:14px; padding:10px 12px 9px; margin-bottom:10px; }
 .w483-sum h3, .w483-sec h3{ margin:0 0 5px; font-size:12px; font-weight:850; letter-spacing:-.3px; color:var(--w483-tx); }
 .w483-sum ul{ margin:0; padding:0 0 0 14px; display:flex; flex-direction:column; gap:4px; }
@@ -115,7 +118,9 @@
 .w483-heads a{ display:flex; gap:6px; align-items:baseline; padding:4px 0; border-top:1px dashed color-mix(in srgb, var(--w483-line) 80%, transparent); color:var(--w483-tx); text-decoration:none; font-size:11.5px; font-weight:600; line-height:1.4; }
 .w483-heads a:first-of-type{ border-top:0; }
 .w483-heads a em{ flex:0 0 auto; font-style:normal; font-size:9.5px; font-weight:800; color:var(--w483-accent); }
-.w483-heads a span{ min-width:0; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+.w483-heads a span{ min-width:0; overflow:hidden; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; }
+.w483-heads a span i{ display:block; margin-top:2px; font-style:normal; font-size:10.6px; font-weight:550; line-height:1.45; color:var(--w483-tx2); }
+.w483-heads a em{ max-width:74px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .w483-note{ margin:2px 0 0; font-size:10px; font-weight:600; line-height:1.55; color:var(--w483-tx3); }
 .w483-empty{ padding:30px 10px; text-align:center; font-size:12.5px; font-weight:650; color:var(--w483-tx2); line-height:1.7; }
 .w483-empty b{ color:var(--w483-tx); }

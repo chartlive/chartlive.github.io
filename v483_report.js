@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════════════════════════════════
-   마켓라이브 v4.8.3 · 📰 마켓라이브 데일리 시황 리포트 (장전·장마감)
+   마켓라이브 v4.8.4 · 📰 마켓라이브 데일리 시황 리포트 (장전·장마감)
    ─ 홈 상단(AI 증시 비서 위) 배너 + #reportModal + 3종 공유(텍스트 복사/카드 이미지/링크)
    ─ 데이터: 워커 GET /report/daily?type=pre|close|auto&date=&refresh=  (KV 14일 캐시)
    ─ 딥링크: https://chartlive.github.io/?nav=report → 리포트 모달 자동 오픈
@@ -8,7 +8,7 @@
    ══════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '4.8.3';
+  var VERSION = '4.8.4';
   var WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
   var DEEPLINK = 'https://chartlive.github.io/?nav=report';
   var CACHE_KEY = 'ml.v483.auto';
@@ -21,6 +21,7 @@
     recent: [],
     cache: {},        // 'type|date' → response
     seq: 0,
+    metricsAll: false, // v4.8.4 · 지표 그리드 12개 먼저 → '지표 더 보기' 로 전체
   };
 
   function $(sel) { return document.querySelector(sel); }
@@ -236,6 +237,7 @@
     state.tab = tab || 'pre';
     state.date = date || '';
     state.err = '';
+    state.metricsAll = false;
     renderTabs();
     var key = state.tab + '|' + (state.date || '');
     var hit = state.cache[key];
@@ -302,7 +304,12 @@
     var body = $('#reportBody');
     if (!body) return;
     var html = '';
-    html += '<div class="w483-metrics" id="reportMetrics">' + (r.metrics || []).map(metricHtml).join('') + '</div>';
+    var allM = r.metrics || [];
+    var firstM = state.metricsAll ? allM : allM.slice(0, 12);
+    html += '<div class="w483-metrics" id="reportMetrics">' + firstM.map(metricHtml).join('') + '</div>';
+    if (allM.length > 12) {
+      html += '<button type="button" class="w483-more" id="reportMetricsMore">' + (state.metricsAll ? '지표 접기 ▴' : '지표 더 보기 (' + allM.length + ') ▾') + '</button>';
+    }
     if (r.summary && r.summary.length) {
       html += '<div class="w483-sum"><h3>📌 한눈에 보기</h3><ul>' + r.summary.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul></div>';
     }
@@ -312,16 +319,22 @@
     });
     if (r.strategy) html += '<div class="w483-strat"><b>🎯 한 줄 전략</b><span>' + esc(r.strategy) + '</span></div>';
     if (r.headlines && r.headlines.length) {
-      html += '<div class="w483-heads"><h3>📰 오늘의 헤드라인</h3>' + r.headlines.slice(0, 6).map(function (h) {
+      html += '<div class="w483-heads"><h3>📰 오늘의 헤드라인</h3>' + r.headlines.slice(0, 8).map(function (h) {
         var t = esc(h.title || '');
-        return h.link ? '<a href="' + esc(h.link) + '" target="_blank" rel="noopener noreferrer"><em>' + esc(h.src || '') + '</em><span>' + t + '</span></a>'
-          : '<a><em>' + esc(h.src || '') + '</em><span>' + t + '</span></a>';
+        var d = h.desc ? '<i>' + esc(h.desc) + '</i>' : '';
+        return h.link ? '<a href="' + esc(h.link) + '" target="_blank" rel="noopener noreferrer"><em>' + esc(h.src || '') + '</em><span>' + t + d + '</span></a>'
+          : '<a><em>' + esc(h.src || '') + '</em><span>' + t + d + '</span></a>';
       }).join('') + '</div>';
     }
     html += '<p class="w483-note">' + (r.source === 'ai' ? '🤖 Workers AI 편집 · ' : '⚙️ 수집 수치 자동 정리 · ')
       + esc((hmOfIso(r.generatedAt) || '') + ' KST 기준') + ' · 수치는 실시간 수집 시점 기준이며 투자 판단의 책임은 본인에게 있습니다.</p>';
     body.innerHTML = html;
     body.scrollTop = 0;
+    var moreBtn = $('#reportMetricsMore');
+    if (moreBtn) moreBtn.addEventListener('click', function () {
+      state.metricsAll = !state.metricsAll;
+      renderReport(state.cur);
+    });
     setActionsEnabled(true);
   }
 
@@ -369,32 +382,32 @@
   /* ── 액션 2 · 📷 카드 이미지 (1080px 다크 네이비 세로 자동) ── */
   var CARD_FONT = '"Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif';
   function wrapLines(ctx, text, maxW, maxLines) {
-    var words = String(text || '').replace(/\s+/g, ' ').trim().split(' ');
-    var lines = [], cur = '';
+    var words = String(text || '').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+    var lines = [], cur = '', cut = false;
     for (var i = 0; i < words.length; i++) {
       var test = cur ? cur + ' ' + words[i] : words[i];
       if (ctx.measureText(test).width <= maxW || !cur) { cur = test; }
-      else { lines.push(cur); cur = words[i]; }
-      if (maxLines && lines.length >= maxLines) break;
-    }
-    if (cur && (!maxLines || lines.length < maxLines)) lines.push(cur);
-    if (maxLines && lines.length > maxLines) lines = lines.slice(0, maxLines);
-    if (lines.length) {
-      var last = lines[lines.length - 1];
-      if (ctx.measureText(last).width > maxW) {
-        var t = last;
-        while (t.length > 1 && ctx.measureText(t + '…').width > maxW) t = t.slice(0, -1);
-        lines[lines.length - 1] = t + '…';
+      else {
+        lines.push(cur); cur = words[i];
+        if (maxLines && lines.length >= maxLines) { cut = true; break; }
       }
+    }
+    if (cur && !cut) lines.push(cur);
+    if (lines.length && (cut || ctx.measureText(lines[lines.length - 1]).width > maxW)) {
+      var t = lines[lines.length - 1];
+      if (cut) { /* 남은 단어가 잘렸다 — 말줄임표 표시 */ }
+      while (t.length > 1 && ctx.measureText(t + '…').width > maxW) t = t.slice(0, -1);
+      lines[lines.length - 1] = t + '…';
     }
     return lines;
   }
   function pickCardMetrics(metrics) {
-    var pref = ['kospi', 'kosdaq', 'kospi200f', 'sox', 'nvda', 'usdkrw', 'us10y', 'btc'];
+    var pref = ['kospi', 'kospi200f', 'nqf', 'esf', 'sox', 'mu', 'mu_ext', 'nvda', 'nvda_ext', 'usdkrw', 'us10y', 'btc'];
+    var rank = function (k) { var i = pref.indexOf(k); return i < 0 ? 999 : i; };
     var out = [], used = {};
-    (metrics || []).forEach(function (m) { if (pref.indexOf(m.key) >= 0) { out.push(m); used[m.key] = 1; } });
+    (metrics || []).forEach(function (m) { if (rank(m.key) < 999) { out.push(m); used[m.key] = 1; } });
     (metrics || []).forEach(function (m) { if (out.length < 8 && !used[m.key]) { out.push(m); used[m.key] = 1; } });
-    out.sort(function (a, b) { return pref.indexOf(a.key) - pref.indexOf(b.key); });
+    out.sort(function (a, b) { return rank(a.key) - rank(b.key); });
     return out.slice(0, 8);
   }
   function buildCardCanvas(rep) {
@@ -417,14 +430,18 @@
       ctx.font = '600 25px ' + CARD_FONT;
       rep.summary.slice(0, 5).forEach(function (s) { sumLines.push(wrapLines(ctx, s, INNER - 26, 2)); });
     }
+    /* v4.8.4 · 각 섹션의 모든 문단(최대 3문단)을 카드에 그린다 */
     var secs = [];
     (rep.sections || []).forEach(function (s) {
       ctx.font = '850 26px ' + CARD_FONT;
-      var tl = [s.icon ? s.icon + ' ' + s.title : s.title];
+      var tl = (s.icon ? s.icon + ' ' : '') + s.title;
       ctx.font = '550 23px ' + CARD_FONT;
-      var first = (s.paras && s.paras[0]) || '';
-      var pl = first ? wrapLines(ctx, first, INNER - 20, 3) : [];
-      secs.push({ title: tl[0], paras: pl });
+      var blocks = [];
+      (s.paras || []).slice(0, 3).forEach(function (p) {
+        var ls = wrapLines(ctx, p, INNER - 4, 8);
+        if (ls.length) blocks.push(ls);
+      });
+      secs.push({ title: tl, blocks: blocks });
     });
 
     // 2) 높이 계산
@@ -439,12 +456,15 @@
       sumLines.forEach(function (ls) { y += ls.length * 35 + 8; });
       y += 16;
     }
-    secs.forEach(function (s) { y += 42 + s.paras.length * 34 + 18; });
+    secs.forEach(function (s) {
+      y += 14 + 42;
+      s.blocks.forEach(function (ls) { y += ls.length * 34 + 6; });
+      y += 14;
+    });
     if (rep.strategy) {
       ctx.font = '700 24px ' + CARD_FONT;
       var stL = wrapLines(ctx, '🎯 한 줄 전략  ' + rep.strategy, INNER - 36, 2);
       y += 26 + stL.length * 34 + 20;
-      secs.push({ strategyLines: stL });
     }
     y += 74;                        // footer
     y += PAD - 8;
@@ -522,18 +542,18 @@
       cy += 16;
     }
 
-    // sections
-    (rep.sections || []).forEach(function (s) {
-      roundRect(ctx, PAD, cy, INNER, 1, 0); // no-op spacing anchor
+    // sections — v4.8.4: 모든 문단(최대 3문단)을 그린다
+    secs.forEach(function (s) {
       ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fillRect(PAD, cy - 8, INNER, 1.5);
       cy += 14;
       ctx.fillStyle = '#eef3ff'; ctx.font = '850 26px ' + CARD_FONT;
-      ctx.fillText(fitText(ctx, (s.icon ? s.icon + ' ' : '') + s.title, INNER), PAD, cy + 26); cy += 42;
+      ctx.fillText(fitText(ctx, s.title, INNER), PAD, cy + 26); cy += 42;
       ctx.fillStyle = TX2; ctx.font = '550 23px ' + CARD_FONT;
-      var first = (s.paras && s.paras[0]) || '';
-      var pl = first ? wrapLines(ctx, first, INNER - 4, 3) : [];
-      pl.forEach(function (ln) { ctx.fillText(ln, PAD, cy + 22); cy += 34; });
-      cy += 18;
+      s.blocks.forEach(function (ls) {
+        ls.forEach(function (ln) { ctx.fillText(ln, PAD, cy + 22); cy += 34; });
+        cy += 6;
+      });
+      cy += 14;
     });
 
     // strategy box
@@ -655,4 +675,5 @@
     state: state,
     _test: { buildCardCanvas: buildCardCanvas, pickCardMetrics: pickCardMetrics, wrapLines: wrapLines, esc: esc, DEEPLINK: DEEPLINK },
   };
+  window.ML_V484 = window.ML_V483;
 })();

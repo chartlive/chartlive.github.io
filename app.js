@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.8.3';
+const VERSION = 'v4.8.4';
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');
@@ -6832,17 +6832,51 @@ function trPhaseLocal() {
   if (mins <= 15 * 60 + 35) return 'open';
   return 'closed';
 }
-/* 배지 — 당일 데이터에만 붙는다. 장중이면 빨강 `● 실시간`, 그 밖엔 회색 `장마감` */
-function trBadge(phase, isToday) {
+/* 배지 — 당일 데이터에만 붙는다. 장중이면 빨강 `● 실시간 (HH:MM 기준)`, 그 밖엔 회색 `장마감` */
+function trBadge(phase, isToday, hm) {
   const T = homeT;
+  const stamp = hm ? ` (${hm} ${T('기준')})` : '';
   if (isToday) {
     return phase === 'open'
-      ? `<span class="trbadge live"><i></i>${T('실시간')}</span>`
+      ? `<span class="trbadge live"><i></i>${T('실시간')}${stamp}</span>`
       : `<span class="trbadge shut">${T('장마감')}</span>`;
   }
   /* 오늘 확정치가 아직 없는데 장중이면(개장 직후) 날짜만 보여주고 배지는 붙이지 않는다 */
   if (phase === 'open') return '';
   return `<span class="trbadge shut">${T('장마감')}</span>`;
+}
+/* ═════════ v4.8.4 · 코스피200 선물 매매동향 — 주간장 / 야간장 구분 ═════════
+   야간선물(18:00~06:00)은 KRX·네이버가 장중 투자자별 매매동향을 주지 않아
+   직전 주간 정규장 마감 수치가 그대로 온다 — 배지·기준 시각으로 구분해 보여 준다. */
+function futSessionNow() {
+  const d = new Date(Date.now() + 9 * 3600 * 1000);
+  const dow = d.getUTCDay(), mins = d.getUTCHours() * 60 + d.getUTCMinutes();
+  const hm = String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0');
+  const weekday = dow >= 1 && dow <= 5;
+  if (weekday && mins >= 8 * 60 + 45 && mins <= 15 * 60 + 45) return { s: 'day', hm };
+  if (weekday && (mins >= 18 * 60 || mins < 6 * 60)) return { s: 'night', hm };
+  return { s: 'closed', hm };
+}
+function trKstHM(ts) {
+  const t = (isNum(ts) && ts > 0) ? ts : Date.now();
+  const d = new Date(t + 9 * 3600 * 1000);
+  return String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0');
+}
+function trMDHM(ts) {
+  const t = (isNum(ts) && ts > 0) ? ts : Date.now();
+  const d = new Date(t + 9 * 3600 * 1000);
+  return String(d.getUTCMonth() + 1).padStart(2, '0') + '.' + String(d.getUTCDate()).padStart(2, '0') + ' ' + trKstHM(t) + ' 기준';
+}
+function futBadgeHtml(sess) {
+  const T = homeT;
+  if (sess === 'day') return `<span class="trbadge live fut"><i></i>☀️ ${T('주간장')} · ● ${T('실시간')}</span>`;
+  if (sess === 'night') return `<span class="trbadge night fut">🌙 ${T('야간장 (주간 마감 기준)')}</span>`;
+  return `<span class="trbadge shut fut">${T('주간장 마감')}</span>`;
+}
+function futNoteText(sess) {
+  if (sess === 'night') return '야간선물은 실시간 투자자별 매매동향이 제공되지 않아 직전 주간 정규장 마감 수치예요.';
+  if (sess === 'day') return '주간 정규장(08:45~15:45) 실시간 투자자별 순매수 금액이에요(억원, 네이버 금융).';
+  return '주간 정규장 마감 기준 투자자별 순매수 금액이에요(억원, 네이버 금융).';
 }
 function mktNum(v) {
   const n = parseFloat(String(v == null ? '' : v).replace(/[+,%\s]/g, ''));
@@ -6853,7 +6887,7 @@ function mktTrendParse(j) {
   return {
     d: String(j.bizdate || '').slice(0, 8),
     p: mktNum(j.personalValue), f: mktNum(j.foreignValue), o: mktNum(j.institutionalValue),
-    src: j.src || '',
+    src: j.src || '', ts: isNum(j.ts) ? j.ts : 0,
   };
 }
 function trAmt(v, dp = 0) {
@@ -7247,7 +7281,7 @@ function bindMktChips() {
       renderMktTrend();          // 기간별 자료가 다 도착했으면 마지막으로 한 번 더
     };
   });
-  $$('#hTrend .trm').forEach((el) => { el.onclick = () => openItemById(String(el.dataset.trm).toLowerCase() === 'fut' ? 'kospi200f' : String(el.dataset.trm).toLowerCase()); });
+  $$('#hTrend .trm').forEach((el) => { el.onclick = () => openSheet(String(el.dataset.trm).toLowerCase() === 'fut' ? 'kospi200f' : String(el.dataset.trm).toLowerCase()); });
 }
 function paintHomeTrend(keepSel) {
   const cv = $('#hTrCv'); if (!cv) return;
@@ -7400,13 +7434,19 @@ function trMarketHtml(name, code, d, phase) {
   const T = homeT;
   if (!d) return '';
   const v = d || {};
+  const isFut = String(code).toUpperCase() === 'FUT';
+  const sess = futSessionNow();
   const max = Math.max(...[v.p, v.f, v.o].filter(isNum).map(Math.abs), 0);
   const today = kstToday();
-  const bad = trBadge(phase || MKT_TREND.phase, v.d === today);
+  const bad = isFut ? futBadgeHtml(sess.s) : trBadge(phase || MKT_TREND.phase, v.d === today, v.ts ? trKstHM(v.ts) : '');
+  const stamp = isFut
+    ? (sess.s === 'day' ? `<span class="trm-d">${trMDHM(v.ts || Date.now())}</span>` : `<span class="trm-d">${sess.s === 'night' ? trMMDD(v.d) + ' ' + T('주간장 마감 기준') : trDate(v.d)}</span>`)
+    : (v.ts && (phase || MKT_TREND.phase) === 'open' ? `<span class="trm-d">${trMDHM(v.ts)}</span>` : '');
   const sel = String(code).toLowerCase() === MKT_TREND.sel ? ' on' : '';
   const rows = [['p', T('개인'), v.p], ['f', T('외국인'), v.f], ['o', T('기관'), v.o]].map(([k, label, n]) =>
     `<div class="trm-r"><span class="trm-k"><i class="td ${k}"></i>${label}</span>${trGauge(n, max, k)}<span class="trm-v ${k}">${trArrow(n)}${trAmt(n)}</span></div>`).join('');
-  return `<div class="trm${sel}" data-trm="${code}"><div class="trm-h"><b>${T(name)}</b>${bad}</div>${rows}</div>`;
+  const note = isFut ? `<p class="trm-note">${T(futNoteText(sess.s))}</p>` : '';
+  return `<div class="trm${sel}" data-trm="${code}" data-futsess="${isFut ? sess.s : ''}"><div class="trm-h"><b>${T(name)}</b>${bad}${stamp}</div>${rows}${note}</div>`;
 }
 /* 방향 표시 — 주체 색은 유지하고 부호·화살표만 바꿔 순매수/순매도를 알린다 */
 function trArrow(n) {
@@ -7432,10 +7472,16 @@ function renderMktTrend() {
     box.innerHTML = `<div class="trm"><div class="hempty">${MKT_TREND.err ? homeT('매매동향을 불러오지 못했어요.') : homeT('매매동향을 불러오는 중…')}</div></div>`;
     return;
   }
-  const date = (D.kospi && D.kospi.d) || (D.kosdaq && D.kosdaq.d) || (D.fut && D.fut.d) || '';
-  if (de) de.textContent = trDate(date);
-  if (be) { be.innerHTML = trBadge(MKT_TREND.phase, date === kstToday()); be.hidden = !be.innerHTML; }
   const key = MKT_TREND.sel;
+  const curD = (key === 'fut' ? D.fut : key === 'kosdaq' ? D.kosdaq : D.kospi) || D.kospi || D.kosdaq || D.fut || null;
+  const date = (curD && curD.d) || (D.kospi && D.kospi.d) || (D.kosdaq && D.kosdaq.d) || (D.fut && D.fut.d) || '';
+  const futSess = futSessionNow().s;
+  if (de) de.textContent = trDate(date);
+  if (be) {
+    be.innerHTML = key === 'fut' ? futBadgeHtml(futSess)
+      : trBadge(MKT_TREND.phase, date === kstToday(), (curD && curD.ts) ? trKstHM(curD.ts) : '');
+    be.hidden = !be.innerHTML;
+  }
   const intraOk = !!(MKT_TREND.view === 'today' && MKT_TREND.intra[key] && MKT_TREND.intra[key].pts && MKT_TREND.intra[key].pts.length);
   const g = trLatest(key);
   const range = MKT_TREND.view === 'today' ? (intraOk ? homeT('오늘 장중') : homeT('오늘'))
@@ -7479,14 +7525,17 @@ function trQty(v) {
 /* ── 코스피200 선물 — 오늘의 투자자별 매매동향(억원, 게이지) ── */
 function futTrendHtml(d, phase) {
   const T = AI_TXT;
+  const sess = futSessionNow().s;
   const max = Math.max(...[d.p, d.f, d.o].filter(isNum).map(Math.abs), 0);
   const rows = [['p', '개인', d.p], ['f', '외국인', d.f], ['o', '기관', d.o]].map(([k, label, n]) =>
     `<div class="trm-r"><span class="trm-k"><i class="td ${k}"></i>${T(label)}</span>${trGauge(n, max, k)}<span class="trm-v ${k}">${trArrow(n)}${trAmt(n)}</span></div>`).join('');
-  return `<section class="trsec" id="dTrendSec">
-      <div class="trsec-h"><b>📊 ${T('오늘의 투자자 매매동향')}</b>${trBadge(phase || MKT_TREND.phase, d.d === kstToday())}<span>${trDate(d.d)} · ${T('억원')}</span></div>
+  const stamp = sess === 'day' ? trMDHM(d.ts || Date.now())
+    : (sess === 'night' ? trMMDD(d.d) + ' ' + T('주간장 마감 기준') : trDate(d.d));
+  return `<section class="trsec" id="dTrendSec" data-futsess="${sess}">
+      <div class="trsec-h"><b>📊 ${T('오늘의 투자자 매매동향')}</b>${futBadgeHtml(sess)}<span>${stamp} · ${T('억원')}</span></div>
       ${trLegendHtml(T('억원'))}
       <div class="trmrow">${rows}</div>
-      <p class="trnote">${T('코스피200 선물 투자자별 순매수 금액이에요(억원, 네이버 금융).')}</p>
+      <p class="trnote">${T(futNoteText(sess))}</p>
     </section>`;
 }
 async function loadFutTrend(it) {
