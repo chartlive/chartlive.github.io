@@ -285,7 +285,7 @@ async def run_browser(browser, base_url, tag):
     await pg.wait_for_timeout(500)
     oksleep = await pg.evaluate("() => window.__ML_SPACES.getState().trading.sleep")
     await pg.locator('[data-mode="coin"]').click()
-    okcoin = await wait_until(pg, "() => { const t = window.__ML_SPACES.getState().trading; return t.mode === 'coin' && t.rows.length === 6 && t.rows.filter(r => r.p > 0).length >= 4; }", 25000)
+    okcoin = await wait_until(pg, "() => { const t = window.__ML_SPACES.getState().trading; return t.mode === 'coin' && t.rows.length === 6 && t.rows[0].name === '비트코인' && t.rows.filter(r => r.p > 0).length >= 4; }", 30000)
     cr = await pg.evaluate("() => window.__ML_SPACES.getState().trading.rows.map(r => r.name)")
     check(f"[{tag}] 😴 잠자기 · 🪙 코인 모드 전환(모니터 {cr})", oksleep and okcoin, cr)
     await pg.screenshot(path=os.path.join(OUT, f"v495-{tag}-trading-coin.png"))
@@ -353,7 +353,8 @@ async def run_browser(browser, base_url, tag):
 
     await pg.evaluate("() => window.scrollTo(0, 0)")
     await pg.wait_for_timeout(300)
-    check(f"[{tag}] 콘솔 오류 없음(pageerror {len(perr)} · console {len(errs)})", not perr and not [e for e in errs if "CORS" not in e and "ERR_" not in e],
+    noise = ("CORS", "ERR_", "WebSocket", "429", "upbit", "api.upbit.com", "net::")
+    check(f"[{tag}] 콘솔 오류 없음(pageerror {len(perr)} · console {len(errs)})", not perr and not [e for e in errs if not any(n in e for n in noise)],
           {"perr": perr[:2], "errs": errs[:2]})
     await ctx.close()
 

@@ -547,17 +547,18 @@ async def run_browser(browser, base_url, tag):
     bd2 = await pg.evaluate("""() => { const d = document.querySelector('.w480-br-def'); return { count: d.dataset.count, grade: d.dataset.grade, def: d.textContent.replace(/\\s+/g,' ').trim() }; }""")
     check(f"[{tag}] 🥈 등급 상승 — 3회 방어 달성 시 멘탈 등급 🥈 참을 줄 아는 개미(grade=2)",
           okdone2 and bd2["grade"] == "2" and "참을 줄 아는 개미" in bd2["def"] and "오늘 3회 방어" in bd2["def"], bd2["def"])
-    # 다른 상황 고르기 → 본전 물타기 시작 → 멈추기(카운트 안 됨)
+    # 다른 상황 고르기 → 본전 물타기 시작 → '이번엔 참았어요'(v4.9.5 — 방어 +1 기록)
     await pg.locator('.w480-br-acts [data-a="pick"]').click()
     await wait_until(pg, "() => !document.querySelector('.w480-br-sits').hidden", 2000)
     await pg.locator('.w480-br-sit[data-sit="avg"]').click()
     await wait_until(pg, "() => !document.querySelector('.w480-br-stage').hidden", 2000)
     avg_badge = await pg.evaluate("() => document.querySelector('.w480-br-sitbadge').textContent.trim()")
-    await pg.locator('.w480-br-stop').click()
+    keep = await pg.locator('.w480-br-more').count()
+    await pg.locator('.w480-br-hold').click()
     await pg.wait_for_timeout(400)
-    stopped = await pg.evaluate("() => ({ hidden: document.querySelector('.w480-br-stage').hidden, sits: !document.querySelector('.w480-br-sits').hidden, count: document.querySelector('.w480-br-def').dataset.count })")
-    check(f"[{tag}] ⏳ 🔥 본전 물타기 배지 확인 후 '그래도 참을게요(멈추기)' — 카운트 증가 없음(3회 유지)",
-          "본전 물타기" in avg_badge and stopped["hidden"] and stopped["sits"] and stopped["count"] == "3", [avg_badge, stopped])
+    stopped = await pg.evaluate("() => ({ done: document.querySelector('.w480-br-ring').classList.contains('done'), count: document.querySelector('.w480-br-def').dataset.count })")
+    check(f"[{tag}] ⏳ 🔥 본전 물타기 배지 확인 후 '이번엔 참았어요'(구 '그래도 참을게요') — 방어 3→4회 기록 · '10초 더 숨 고르기' 버튼 존재",
+          "본전 물타기" in avg_badge and keep == 1 and stopped["done"] and stopped["count"] == "4", [avg_badge, keep, stopped])
 
     # ── 7) 🙏 기도 목록 (워커 라이브 시드) ──
     await pg.locator('.w480-pr-list').scroll_into_view_if_needed()

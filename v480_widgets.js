@@ -6569,10 +6569,12 @@
     };
     let alive = true, tmr = 0;
     async function load(mode, force) {
+      if (st.mode !== mode || force) { st.rows = []; }
       st.mode = mode;
       st.loading = true;
+      try { rig.resize(); } catch (_) {}
       const rows = await spTradeRows(mode).catch(() => []);
-      if (!alive) return;
+      if (!alive || st.mode !== mode) return;
       st.rows = rows; st.loaded = true; st.loading = false;
       try { rig.resize(); } catch (_) {}
     }
