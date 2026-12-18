@@ -18,6 +18,28 @@
 ![캡처 — 상세 차트(1080px PNG)](screenshots/v423-cap-chart.png)
 ![캡처 공유 모달](screenshots/v423-modal-390x844.png)
 
+## v4.8.16 📈 선물 장중 실시간 꺾은선 · 조용한 방문자 집계 · 고검색 SEO (2026-12-18)
+
+![v4.8.16 홈 선물 매매동향 — 장중 실시간 꺾은선](screenshots/v4816-live-home-fut.png)
+![v4.8.16 선물 상세 — 오늘 꺾은선](screenshots/v4816-live-detail-fut-line.png)
+
+- **워커 `fut_intraday_v1:{YYYYMMDD}`** — 평일 정규장(08:45~15:45 KST)에 네이버 선물 수급(`naverMarketTrend('FUT')`)이 오늘 값이면 5분 버킷 `{ t:'HH:MM', p, f, o }`를 KV에 누적(TTL 7일) · 같은 버킷은 값이 바뀔 때 교체 · `*/5` 크론과 `/kis/trend/market?market=FUT`·`/trend/futures` 요청에서 갱신 · 마감·야간엔 누적 유지
+- `/kis/trend/market?market=FUT` 응답에 `intraday: { date, src: pts.length ? 'kv' : 'none', pts }` 추가(기존 `fut_hist_v1` 일별 60거래일 유지)
+- **프론트** — 선물도 코스피·코스닥과 같은 차트 경험: `intraday.pts` 2점 이상이면 08:45~15:45 축 실시간 꺾은선(개인·외인·기관), 1점 이하면 막대 1세트 + `자동 누적 대기` 배지·"장중 5분 단위로 실시간 꺾은선이 자동 누적됩니다" 안내
+  - 홈 `renderMktTrend`: 선물 보기 배너·안내 문구·큰 숫자 카드(15:40 장중) 연결
+  - 선물 상세 `futTrendHtml`: 오늘/일별/주별/월별 탭 + 누적 추세·일별 막대 전환(코스피200 선물 카드 → 상세 시트), `futIntraNorm`으로 `{t:'HH:MM'}`→`hm` 정규화
+- **조용한 방문자 집계** — 워커 `POST /visit { clientId, path }` · `GET /visit` → `{ ok, today:{date,uv,pv}, yesterday, total, recent7d }`
+  - `visit_stats_v1:{YYYYMMDD}`·`visit_total_v1`에 해시 UV·PV 저장(clientId 원문 미저장), 봇 UA 제외, 같은 clientId 30분 내 재방문은 메모리 캐시로 KV 쓰기 절약, 봇/중복은 counted:false
+  - 앱은 초기 로드 시 1회 조용히 POST(`localStorage` `ml.cid.v1` UUID) — 화면 UI 비노출
+- **고검색 SEO** — `index.html` `title`·`description`·`keywords`·JSON-LD(`WebSite`/`WebApplication` featureList)에 `실시간 증시·코스피 선물·야간선물·야선·나스닥 선물·외국인 기관 수급·램시세·D램 현물가·경제지표 캘린더·뉴스 속보·AI 시황 리포트` 반영, `.sr-only` 시맨틱 요약 + `<noscript>` 블록 추가, `i18n-data.js` 한국어 `title`·`desc` 동일 정렬 + 새 문구 4개국어
+- 버전 범프: `app.js` `v4.8.16` · `index.html` `?v=4.8.16` · `sw.js` `ml-v4.8.16`
+- **배포·실측 검수(라이브)**
+  - 워커: `deploy.py --no-secrets` 15:36 KST 배포(15:45 마감 전) → 15:30·15:35·15:40 5분 점 3개 누적 확인(같은 버킷 값 갱신 포함), `/trend/futures`에도 `intraday` 반환
+  - `/visit`: 테스트 POST 1회 → uv 1·pv 1, 같은 clientId 재전송 pv만 증가, 봇 UA counted:false, 브라우저 실방문 후 오늘 uv 2·pv 3·최근 7일 배열 정상
+  - 원격 크롬 실클릭(데스크톱 뷰포트): 홈 선물 탭 → 꺾은선 3점(15:30·15:35·15:40), 선물 상세 카드 → 오늘 꺾은선, 일별(누적/막대)·주별·월별 탭 전환, 1점 이하 폴백(막대+자동 누적 배지·안내) 강제 재현 확인, 코스피 탭 기존 동작(37점) 유지, `window.__errs` 빈 배열
+  - 검증 한계: 샌드박스 Chromium은 `libnspr4.so` 누락으로 로컬 Playwright 미실행(기존 조사된 환경 제약) · 390×844 모바일 실측은 공통 컴포넌트(trDrawIntraday·trDrawBars·trDrawCum·trBigHtml) 재사용으로 갈음
+  - 스크린샷: `screenshots/v4816-live-home-fut.png` · `v4816-live-detail-fut-line.png` · `v4816-live-detail-fut-bars.png` · `v4816-live-detail-fut-onepoint.png` · `v4816-live-detail-fut-day.png`
+
 ## v4.8.15 🔍 검색엔진 등록(SEO) — robots.txt · sitemap.xml · JSON-LD · 구글 서치콘솔 (2026-12-18)
 
 - `robots.txt` 신규 — `User-agent: *` · `Yeti`(네이버) · `Googlebot` 모두 `Allow: /`, `Sitemap: https://chartlive.github.io/sitemap.xml`
