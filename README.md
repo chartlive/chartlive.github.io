@@ -18,6 +18,31 @@
 ![캡처 — 상세 차트(1080px PNG)](screenshots/v423-cap-chart.png)
 ![캡처 공유 모달](screenshots/v423-modal-390x844.png)
 
+## v4.8.26 🔥 랭킹 100위 더보기 · 공유 사진 우선 · 알림 가이드·배너/진동 · manifest #0D111A (2026-12-18)
+
+![v4.8.26 라이브 모바일 390×844 — 급등·거래대금 100위 모달 (1위 다비오 +176.50%)](screenshots/v4826-live-rank100.png)
+![v4.8.26 라이브 모바일 — 알림 설정 안내 카드 + 차단 시 3단계 해결 안내](screenshots/v4826-live-alert-guide.png)
+![v4.8.26 라이브 모바일 — 테스트 알림 인앱 배너(모달 위 최상단 z-index 230)](screenshots/v4826-live-alert-banner.png)
+![v4.8.26 라이브 모바일 — 100위 목록에서 종목 클릭 → 상세 차트 시트](screenshots/v4826-live-detail.png)
+
+- **① 급등·거래대금 `더보기 (100위까지 보기) →` → 100위 모달**
+  - 워커 `/ranking/kr`: `limit`(10~100, 기본 10) 지원 — `naverRanking(listingType, marketType, limit)` 은 `size=limit` 으로 요청하고, 네이버가 1회에 20~50개만 주면 `index` 페이지네이션으로 이어 받아 최대 100개까지 수집. `naverUpFallback` 도 `page/pageSize` 로 limit 지원, `rankShape(list, type, market, limit)` 로 행 수 제한.
+  - `v480_widgets.js` `mountHotRanking`: TOP 10 카드 아래 버튼 추가 → 전체 화면(390×844에서 390×844)에 가까운 큰 모달. **전체/코스피/코스닥** × **급등률/거래대금** 전환, **종목명·코드 검색**(원 순위 유지), 1~100위 리스트(순위·종목명·코드·시장·현재가·등락률·거래대금). 종목 클릭 시 모달이 닫히고 `CTX.openDetail` 로 상세 차트 시트가 바로 열린다.
+  - 실측: `limit=100` → 100행(1위 다비오 0012G0 +176.50% 1조 7,029억 ~ 100위 프리티), 코스피 필터 → 100행 전부 KOSPI, 거래대금 전환 → SK하이닉스 3조 7,260억 1위, 'SK' 검색 5행(원 순위 1·5·19), '000660' 검색 1행 → 클릭 → SK하이닉스 상세 시트 열림.
+- **② 어플 뜰 때 흰 테두리 방지**
+  - `manifest.webmanifest` `background_color`·`theme_color` → **`#0D111A`**(아이콘 풀블리드 배경색과 동일), `index.html` `theme-color`·`app.js` 다크 `metaTheme` 도 `#0D111A`.
+  - `icons`: `icon-192.png`(any) · `icon-512.png`(any) · `icon-maskable-512.png`(maskable) 분리 유지 + `?v=4.8.26`. 세 아이콘 가장자리 2,048/768/2,048픽셀 전부 여백·흰색 0(모두 `rgb(13,17,26)` = `#0D111A`).
+- **③ 기사 공유 `og:image` — 원문 사진 우선, 없을 때만 배너**
+  - 원인: `app.js` `artWarmShort` 가 기사 모달을 열자마자(사진이 아직 빈 상태로) `POST /s` 를 보내 단축링크에 `img:''` 가 저장되고, 사진이 늦게 도착해 다시 호출해도 `shortUrl` 이 이미 있어 조기 반환 → 워커 `/s/:code` 는 `title` 이 있으면 `shareMeta` 를 건너뛰어 `og-banner.png` 로 떨어졌다.
+  - 수정: ① 워커 `/s/:code` — `shareImgOk()` 로 `rec.i` 가 기사 사진인지 판별, 제목이 있어도 사진이 비면 원문 메타(`shareMeta`)를 조회해 원문 `og:image` 를 사용(둘 다 없을 때만 `SHARE_FALLBACK_IMG`). ② `artWarmShort` — 대표사진이 늦게 채워지면(`_shortImg !== A.image`) 같은 단축코드로 `POST /s` 를 한 번 더 보내 KV 에 `img` 저장.
+  - 실측(`kakaotalk-scrap/1.0`): `/s/vw3nc4`·`/s?u=https://n.news.naver.com/mnews/article/009/0005779960` 모두 `og:image`·`twitter:image` = `…/news/img?url=https%3A%2F%2Fimgnews.pstatic.net%2Fimage%2F009%2F2026%2F12%2F18%2F0005779960_001_20261218174506557.jpg%3Ftype%3Dw800` (프록시 200 · image/jpeg 800×270).
+- **④ 알림 기능 사용법·설명 개선 & 인앱 배너/진동**
+  - 옛 `설치형 앱(PWA)으로 열면 백그라운드에서도 옵니다` 문구 삭제. 모달 상단 안내 카드: `화면이 켜져 있는 동안 급등락·지표·목표가를 실시간으로 알려드려요.` / `브라우저 알림이 꺼져 있어도 화면 상단 알림 배너와 진동은 바로 작동해요!`
+  - `차단됨`·`지원 안 됨`일 때만 안드로이드 크롬·삼성 인터넷 3단계 해결 안내 박스 표시(허용 시 숨김).
+  - `notify()` → OS `Notification` 권한과 무관하게 상단 인앱 배너 `.w480-albanner`(z-index 230 — 모달 120·토스트 220 위) + `navigator.vibrate([100,50,100])`. `testAlert()` 도 `notify()` 를 거쳐 같은 배너·진동을 낸다.
+- **검증 (`tests/verify_v4826.py`)**: mock **PASS 42 · FAIL 0**, live **PASS 50 · FAIL 0**. 라이브 390×844 실측 — 100위 모달 100행·필터·검색·상세 시트, 알림 안내 카드·3단계 안내·테스트 배너(상단 y=8·z 230)·진동 `[100,50,100]`, JS 예외 0. (샌드박스 공용 IP는 업비트 WS 429만 발생 — 기존 알려진 환경 한계, 앱 로직 오류 아님.)
+- **버전 범프**: `app.js` `v4.8.26` · `index.html` `?v=4.8.26`(15곳) · `manifest.webmanifest` `?v=4.8.26`(5곳) · `sw.js` `ml-v4.8.26` (`chartlive/chartlive.github.io` `main` 푸시). 워커 `python3 worker/deploy.py --no-secrets` 배포 완료.
+
 ## v4.8.25 🔔 알림 설정 모달 위에 토스트가 가려지던 z-index 수정 (2026-12-18)
 
 ![v4.8.25 라이브 모바일 390×844 — 알림 설정 모달 위에 뜬 토스트](screenshots/v4825-live-alert-toast.png)
