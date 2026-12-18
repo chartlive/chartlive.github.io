@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.8.21';
+const VERSION = 'v4.8.22';
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');
@@ -7256,10 +7256,13 @@ function paintHomeTrend(keepSel) {
   cv.__trRedraw = () => paintHomeTrend(true);
   if (MKT_TREND.view === 'today') {
     const intra = MKT_TREND.intra[key];
+    const rawPts = (intra && intra.pts) || [];
+    /* v4.8.22 · 장 마감 확정 — 마지막 점이 오늘 확정치(15:30/15:45)와 어긋나면 확정점으로 맞춰 그린다 */
+    const pts = rawPts.length ? trEffPts(key, rows, intra) : rawPts;
     /* v4.8.16 · 선물은 장중 점이 2개 이상 모여야 꺾은선, 1점 이하는 막대 1세트 + 자동 누적 안내 */
-    const useLine = !!(intra && intra.pts && intra.pts.length && (key !== 'fut' || intra.pts.length >= 2));
+    const useLine = !!(pts.length && (key !== 'fut' || pts.length >= 2));
     if (useLine) {
-      trDrawIntraday(cv, intra.pts, MKT_TREND.phase, keep, key === 'fut' ? FUT_AXIS : null);
+      trDrawIntraday(cv, pts, MKT_TREND.phase, keep, key === 'fut' ? FUT_AXIS : null);
     } else {
       /* 장중 시계열이 없으면 오늘 하루 3주체만 — 일별(10거래일) 막대와 모양부터 다르게 보여 준다 */
       const last = rows[rows.length - 1];
@@ -7340,7 +7343,57 @@ function trBigHtml(v, fmt, unitLabel, caption) {
     `<div class="trbg ${k}"><span class="k"><i></i>${name}</span><b class="${k}">${fmt(n)}</b><em>${unitLabel}</em></div>`).join('');
   return `<div class="trbig">${cells}</div>` + (caption ? `<p class="trbig-d">${caption}</p>` : '');
 }
-/* 선택 시장·기간의 최신(마지막) 값 3개 — 오늘 보기는 장중 마지막 점, 일/주/월 보기는 마지막 묶음 */
+/* ═════════ v4.8.22 · 장 마감 확정 정렬 — 상단 3칸 수치·꺾은선 마지막 점·요약 카드가 모두 오늘 확정치와 같게 ═════════
+   장 마감(15:30 코스피·코스닥 / 15:45 선물) 뒤에는 오늘 행(확정치)이 있으면
+   '오늘' 보기의 마지막 점을 확정점으로 맞추고 라벨도 `15:30 장마감` / `15:45 장마감` 으로 표기한다. */
+const TR_FINAL_HM = { kospi: '1530', kosdaq: '1530', fut: '1545' };
+function trMinsNow() {
+  const d = new Date(Date.now() + 9 * 3600 * 1000);
+  return d.getUTCHours() * 60 + d.getUTCMinutes();
+}
+function trHMText(hm) {
+  const s = String(hm || '').padStart(4, '0');
+  return `${s.slice(0, 2)}:${s.slice(2, 4)}`;
+}
+function trTodayRow(rows, today) {
+  const list = (rows || []).filter((r) => r && String(r.d || '').slice(0, 8) === today);
+  return list.length ? list[list.length - 1] : null;
+}
+/* 장 마감 확정 시점인가 — 확정점(1530/1545)이 이미 들어왔거나, 장이 끝나고 마감 시각을 지났으면 참 */
+function trFinalized(key, phase, intra) {
+  const hm = TR_FINAL_HM[key] || '1530';
+  const finMin = (+hm.slice(0, 2)) * 60 + (+hm.slice(2, 4));
+  const pts = (intra && intra.pts) || [];
+  const last = pts[pts.length - 1];
+  const lastHm = last ? String(last.hm || String(last.t || '').replace(':', '')).padStart(4, '0') : '';
+  if (lastHm >= hm) return true;
+  return phase !== 'open' && trMinsNow() >= finMin;
+}
+/* '오늘' 보기의 꺾은선 점 목록 — 장 마감 확정 뒤에는 마지막 점을 15:30/15:45 확정치로 덮어쓰거나 이어 붙인다 */
+function trFinalIntra(key, pts, rows) {
+  const hm = TR_FINAL_HM[key] || '1530';
+  const fr = trTodayRow(rows, kstToday());
+  const list = (pts || []).map((x) => Object.assign({}, x)).map((x) => {
+    const h = String(x.hm || String(x.t || '').replace(':', '')).padStart(4, '0');
+    return Object.assign(x, { hm: h });
+  }).filter((x) => /^\d{4}$/.test(x.hm) && x.hm <= hm);
+  if (!fr) return list;
+  const fin = { hm, p: fr.p, f: fr.f, o: fr.o };
+  if (key === 'fut') fin.t = trHMText(hm);
+  const last = list[list.length - 1];
+  if (last && last.hm === hm) list[list.length - 1] = Object.assign({}, last, fin);   /* 확정값으로 덮어쓰기 */
+  else list.push(fin);                                                               /* 마지막 5분 점 뒤에 15:30/15:45 확정점 추가 */
+  return list;
+}
+/* 이번 렌더에 실제로 그릴 '오늘' 꺾은선 점 — 점이 없으면 그대로(막대 폴백) */
+function trEffPts(key, rows, intra) {
+  const raw = (intra && intra.pts) || [];
+  if (!raw.length) return raw;
+  if (MKT_TREND.view !== 'today') return raw;
+  if (!trFinalized(key, MKT_TREND.phase, intra)) return raw;
+  return trFinalIntra(key, raw, rows);
+}
+/* 선택 시장·기간의 최신(마지막) 값 3개 — 오늘 보기는 장중 마지막 점(장 마감 뒤엔 15:30/15:45 확정치), 일/주/월 보기는 마지막 묶음 */
 function trLatest(key) {
   const D = MKT_TREND.data && MKT_TREND.data[key];
   const rows = (MKT_TREND.rows[key] || (D ? [D] : [])).slice().sort((a, b) => (a.d < b.d ? -1 : 1));
@@ -7348,6 +7401,13 @@ function trLatest(key) {
   const last = rows[rows.length - 1];
   if (MKT_TREND.view === 'today') {
     const intra = MKT_TREND.intra[key];
+    const fr = trTodayRow(rows, kstToday());
+    if (fr && trFinalized(key, MKT_TREND.phase, intra)) {
+      /* v4.8.22 · 장 마감 확정 — 상단 3칸은 항상 오늘 확정치(15:30 장마감 / 15:45 장마감) */
+      const list = trFinalIntra(key, intra && intra.pts, rows);
+      const p = list.length ? list[list.length - 1] : fr;
+      return { intra: list.length ? 1 : 0, final: 1, label: trHMText(TR_FINAL_HM[key] || '1530'), d: fr.d, p: p.p, f: p.f, o: p.o };
+    }
     if (intra && intra.pts && intra.pts.length) {
       const p = intra.pts[intra.pts.length - 1];
       const hm = String(p.hm || '').padStart(4, '0');
@@ -7365,6 +7425,7 @@ function trBigCaption(key) {
   if (!v) return '';
   const wd = v.d ? trWd(v.d) : '';
   if (MKT_TREND.view === 'today') {
+    if (v.final) return `${v.label} ${T('장마감')}`;
     return v.intra ? `${v.label} ${T('장중')}` : `${T('오늘')} ${T('확정치')}`;
   }
   if (MKT_TREND.view === 'day') return `${trMMDD(v.d)}${wd ? `(${wd})` : ''} ${T('종가')}`;
@@ -7376,8 +7437,8 @@ function trViewBanner(o) {
   const T = homeT, v = o.view;
   let b = '', s = '';
   if (v === 'today') {
-    if (o.fut && !o.intra) { b = T('오늘'); s = T('장중 5분 단위로 실시간 꺾은선이 자동 누적됩니다'); }
-    else if (o.intra) { b = `${T('오늘')}(${T('장중 흐름')})`; s = (o.fut ? '08:45~15:45 ' : '09:00~15:30 ') + T('시간대별 누적 순매수'); }
+    if (o.fut && !o.intra) { b = T('오늘'); s = T(o.final ? '장마감 확정' : '장중 5분 단위로 실시간 꺾은선이 자동 누적됩니다'); }
+    else if (o.intra) { b = `${T('오늘')}(${T(o.final ? '장마감 확정' : '장중 흐름')})`; s = (o.fut ? '08:45~15:45 ' : '09:00~15:30 ') + T('시간대별 누적 순매수'); }
     else if (o.stock) { b = T('오늘'); s = T('오늘 하루 순매수') + ' · ' + T('아래 10거래일 막대와 달라요'); }
     else { b = `${T('오늘')}(${T('장중 흐름')})`; s = T('장중 시계열이 없어 오늘 하루 3주체 막대로 보여줘요'); }
   } else if (v === 'day') { b = T('일별'); s = T('최근 10거래일') + ' · ' + T('날짜별 순매수'); }
@@ -7386,8 +7447,8 @@ function trViewBanner(o) {
   /* 지금 그리는 모양(누적 선·막대)도 같이 적어 두면 보기 버튼과 그래프가 어긋나 보이지 않는다 */
   if (o.mode === 'cum') s += ' · ' + T('누적 추세');
   else if (o.mode === 'bar') s += ' · ' + T('일별 막대');
-  else if (o.mode === 'line') s += ' · ' + T('장중 실시간 꺾은선');
-  const live = (v === 'today' && o.intra && MKT_TREND.phase === 'open') ? `<i class="trvb-live">${T('실시간')}</i>` : '';
+  else if (o.mode === 'line') { if (!o.final) s += ' · ' + T('장중 실시간 꺾은선'); }
+  const live = (v === 'today' && o.intra && !o.final && MKT_TREND.phase === 'open') ? `<i class="trvb-live">${T('실시간')}</i>` : '';
   const wait = (o.fut && v === 'today' && !o.intra) ? `<i class="trvb-live wait">${T('자동 누적 대기')}</i>` : '';
   return `<div class="trvb"><b>${b}</b>${live}${wait}<span>${s}</span></div>`;
 }
@@ -7453,8 +7514,13 @@ function renderMktTrend() {
   }
   const rawIntra = MKT_TREND.intra[key];
   const rawN = rawIntra && rawIntra.pts ? rawIntra.pts.length : 0;
+  /* v4.8.22 · 장 마감 확정점(15:30/15:45)까지 반영한 뒤의 점 개수로 꺾은선 여부를 판단 */
+  const rowsFor = MKT_TREND.rows[key] || (curD ? [curD] : []);
+  const effPts = rawN ? trEffPts(key, rowsFor, rawIntra) : rawIntra && rawIntra.pts || [];
+  const effN = effPts.length;
   /* v4.8.16 · 선물은 장중 점이 2개 이상 모여야 꺾은선으로 그린다(1점 이하는 막대 1세트 + 자동 누적 안내) */
-  const intraOk = !!(MKT_TREND.view === 'today' && rawN && (key !== 'fut' || rawN >= 2));
+  const intraOk = !!(MKT_TREND.view === 'today' && effN && (key !== 'fut' || effN >= 2));
+  const todayFinal = !!(MKT_TREND.view === 'today' && rawN && trFinalized(key, MKT_TREND.phase, rawIntra));
   const g = trLatest(key);
   const range = MKT_TREND.view === 'today' ? (intraOk ? homeT('오늘 장중') : homeT('오늘'))
     : MKT_TREND.view === 'day' ? homeT('최근 10거래일')
@@ -7463,7 +7529,7 @@ function renderMktTrend() {
     + trBigHtml(g, (v) => trAmt(v, Number.isInteger(v) ? 0 : 1), homeT('억원'), trBigCaption(key))
     + `<div class="trchart-wrap">`
     + trLegendHtml(`${range} · ${homeT('억원')}${MKT_TREND.loading ? ' · ' + homeT('불러오는 중…') : ''}`)
-    + trViewBanner({ view: MKT_TREND.view, intra: intraOk, fut: key === 'fut', mode: (key === 'fut' && MKT_TREND.view === 'today') ? (intraOk ? 'line' : 'bar') : '' })
+    + trViewBanner({ view: MKT_TREND.view, intra: intraOk, fut: key === 'fut', final: todayFinal, mode: (key === 'fut' && MKT_TREND.view === 'today') ? (intraOk ? 'line' : 'bar') : '' })
     + `<div class="trgraph"><canvas id="hTrCv" aria-label="${homeT('투자자 매매동향 그래프')}"></canvas><div class="trtip" id="hTrTip" hidden></div></div>`
     + `<div class="trleg-foot"><span>${homeT('0선 위 + · 아래 −')}</span><span>${homeT('누르면 값')}</span></div>`
     + `</div>`
@@ -7517,8 +7583,11 @@ function futTrendHtml(d, phase, rows, intra) {
   const T = AI_TXT;
   const sess = futSessionNow().s;
   rows = (rows || []).filter((r) => r && r.d);
-  const pts = (intra && Array.isArray(intra.pts)) ? intra.pts : [];
   const v = FUT_VIEW.view;
+  /* v4.8.22 · 장 마감(15:45) 확정 — 마지막 점과 상단 3칸을 오늘 확정치로 맞춘다 */
+  const fin = v === 'today' && trFinalized('fut', phase, intra) && !!trTodayRow(rows, kstToday());
+  const rawPts = (intra && Array.isArray(intra.pts)) ? intra.pts : [];
+  const pts = (fin && rawPts.length) ? trFinalIntra('fut', rawPts, rows) : rawPts;
   const lineOk = v === 'today' && pts.length >= 2;
   const groups = futGroups(rows);
   const lastG = groups.length ? groups[groups.length - 1] : (rows[0] ? { label: T('오늘'), d: rows[0].d, p: rows[0].p, f: rows[0].f, o: rows[0].o } : null);
@@ -7527,8 +7596,8 @@ function futTrendHtml(d, phase, rows, intra) {
     const lp = pts[pts.length - 1];
     const hm = String(lp.hm).padStart(4, '0');
     big = { p: lp.p, f: lp.f, o: lp.o };
-    caption = `${hm.slice(0, 2)}:${hm.slice(2, 4)} ${T('장중')}`;
-  } else if (v === 'today') caption = `${T('오늘')} ${T('확정치')}`;
+    caption = `${hm.slice(0, 2)}:${hm.slice(2, 4)} ${fin ? T('장마감') : T('장중')}`;
+  } else if (v === 'today') caption = fin ? `15:45 ${T('장마감')}` : `${T('오늘')} ${T('확정치')}`;
   else if (lastG) {
     const wd = lastG.d ? trWd(lastG.d) : '';
     caption = v === 'day' ? `${trMMDD(lastG.d)}${wd ? `(${wd})` : ''} ${T('종가')}`
@@ -7550,7 +7619,7 @@ function futTrendHtml(d, phase, rows, intra) {
       ${trBigHtml(big, fmt, T('억원'), caption)}
       <div class="trchart">
         ${trLegendHtml(`${T('억원')} · ${range}`)}
-        ${trViewBanner({ view: v, intra: lineOk ? 1 : 0, fut: 1, mode })}
+        ${trViewBanner({ view: v, intra: lineOk ? 1 : 0, fut: 1, final: fin ? 1 : 0, mode })}
         <canvas id="dTrendCv" aria-label="${T('투자자별 순매수 그래프')}"></canvas>
         <div class="trtip" id="dTrendTip" hidden></div>
         <div class="trleg-foot"><span>${T('0선 위 + · 아래 −')}</span><span>${T('누르면 값')}</span></div>
@@ -7565,7 +7634,9 @@ function paintFutTrend(d, phase, rows, intra, keepSel, tries) {
   if (w < 200 && (tries || 0) < 8) { setTimeout(() => { if ($('#dTrendCv')) paintFutTrend(d, phase, rows, intra, keepSel, (tries || 0) + 1); }, 150); return; }
   requestAnimationFrame(() => {
     try {
-      const pts = (intra && Array.isArray(intra.pts)) ? intra.pts : [];
+      const rawPts = (intra && Array.isArray(intra.pts)) ? intra.pts : [];
+      /* v4.8.22 · 장 마감 확정 — 마지막 점을 15:45 확정치로 맞춰 그린다 */
+      const pts = (FUT_VIEW.view === 'today' && rawPts.length && trFinalized('fut', phase, intra)) ? trFinalIntra('fut', rawPts, rows) : rawPts;
       const keep = keepSel ? cv.__trSel : null;
       const fmt = (x) => trAmt(x, Number.isInteger(x) ? 0 : 1);
       cv.__trRedraw = () => paintFutTrend(d, phase, rows, intra, true);

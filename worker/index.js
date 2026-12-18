@@ -808,6 +808,12 @@ function marketPhase() {
   if (p.mins <= 15 * 60 + 35) return 'open';
   return 'closed';
 }
+/* v4.8.22 · 장 마감 확정 구간 — 평일 15:30~18:10 KST (코스피·코스닥 스냅샷 15:30 확정점) */
+function closeFinalWindow(p) {
+  const dow = p.date.getUTCDay();
+  if (dow === 0 || dow === 6) return false;
+  return p.mins >= 15 * 60 + 30 && p.mins <= 18 * 60 + 10;
+}
 
 /* ═══════════════════════════════════════════════════════════════
    v1.5.0 · 한투 KIS 투자자 매매동향 1순위 + 네이버 폴백
@@ -950,9 +956,11 @@ async function marketTrend(env, market, days, forceIntra) {
       if (nv.d >= rows[0].d) { rows.unshift({ d: nv.d, p: nv.p, f: nv.f, o: nv.o, nv: 1 }); src = 'kis+naver'; }
     }
   }
-  /* KV 스냅샷 — 시간대별 TR 이 비는 경우를 대비해 장중 값을 5분 간격으로 쌓는다 */
+  /* KV 스냅샷 — 시간대별 TR 이 비는 경우를 대비해 장중 값을 5분 간격으로 쌓는다
+     v4.8.22 · 장 마감 확정 구간에는 오늘 당일 행(rows[0])을 15:30 확정치로 넘겨 마지막 점을 마감 값으로 맞춘다 */
   if (!isFut && !intra.pts.length) {
-    const snap = await intradaySnapshot(env, M).catch(() => null);
+    const finRow = rows[0] && rows[0].d === today ? rows[0] : null;
+    const snap = await intradaySnapshot(env, M, finRow).catch(() => null);
     if (snap && snap.pts && snap.pts.length) intra = { pts: snap.pts, src: 'snapshot' };
   }
   /* v4.8.16 · 선물(FUT)도 장중 5분 꺾은선을 KV 에 누적해 내려준다 */
@@ -973,18 +981,29 @@ async function marketTrend(env, market, days, forceIntra) {
   };
 }
 
-/* 장중 스냅샷 — KIS 시간대별 TR 이 없을 때 09:00~15:30 축을 채울 실데이터 */
-async function intradaySnapshot(env, market) {
+/* v4.8.22 · 장 마감 확정치(오늘) — 넘겨받은 당일 행(rows[0])이 없으면 네이버 당일 값으로 */
+async function trendFinalToday(market, finalRow, today) {
+  if (finalRow && String(finalRow.d) === today) return { p: num(finalRow.p), f: num(finalRow.f), o: num(finalRow.o) };
+  try {
+    const nv = await naverMarketTrend(market);
+    if (nv && nv.d === today) return { p: nv.p, f: nv.f, o: nv.o };
+  } catch (_) {}
+  return null;
+}
+
+/* 장중 스냅샷 — KIS 시간대별 TR 이 없을 때 09:00~15:30 축을 채울 실데이터
+   v4.8.22 · 장 마감 확정 구간(평일 15:30~18:10)에는 15:30 확정점을 마지막 점으로 추가·갱신 */
+async function intradaySnapshot(env, market, finalRow) {
   if (!env.KIS_KV) return null;
   const p = kstParts();
   const today = p.ymd;
   const key = 'tr_in_' + market + '_' + today;
   let cur = null;
   try { cur = await env.KIS_KV.get(key, 'json'); } catch (_) {}
-  const st = { pts: [], at: 0 };
-  if (cur && Array.isArray(cur.pts)) { st.pts = cur.pts; st.at = num(cur.at); }
+  const st = { pts: [], at: 0, finAt: 0 };
+  if (cur && Array.isArray(cur.pts)) { st.pts = cur.pts; st.at = num(cur.at); st.finAt = num(cur.finAt); }
   const phase = marketPhase();
-  if (phase === 'open' && Date.now() - st.at > 5 * 60 * 1000) {
+  if (phase === 'open' && p.mins < 15 * 60 + 30 && Date.now() - st.at > 5 * 60 * 1000) {
     try {
       const nv = await naverMarketTrend(market);
       if (nv && nv.d === today) {
@@ -996,6 +1015,26 @@ async function intradaySnapshot(env, market) {
         await env.KIS_KV.put(key, JSON.stringify(st), { expirationTtl: 3 * 86400 });
       }
     } catch (_) {}
+  } else if (phase !== 'weekend' && closeFinalWindow(p)) {
+    /* v4.8.22 · 장 마감 확정(15:30) — 15:30 확정점(hm '1530')을 마지막 점으로.
+       이미 있는 점과 같으면 쓰지 않고, 값이 바뀐 경우에도 60초에 한 번만 KV 쓰기(무료 쓰기 한도 보호) */
+    const fin = await trendFinalToday(market, finalRow, today);
+    if (fin) {
+      const kept = st.pts.filter((x) => /^\d{4}$/.test(String(x.hm)) && String(x.hm) <= '1530');
+      const trimmed = kept.length !== st.pts.length;
+      st.pts = kept;
+      if (st.pts.length) {
+        const last = st.pts[st.pts.length - 1];
+        const same = last.hm === '1530' && last.p === fin.p && last.f === fin.f && last.o === fin.o;
+        if (!same && (trimmed || Date.now() - num(st.finAt) > 60000)) {
+          const pt = { hm: '1530', p: fin.p, f: fin.f, o: fin.o };
+          if (last.hm === '1530') st.pts[st.pts.length - 1] = pt; else st.pts.push(pt);
+          st.at = Date.now(); st.finAt = Date.now();
+          st.pts = st.pts.slice(-100);
+          try { await env.KIS_KV.put(key, JSON.stringify(st), { expirationTtl: 3 * 86400 }); } catch (_) {}
+        }
+      }
+    }
   }
   return st;
 }
@@ -1404,33 +1443,58 @@ function futIntraWindow(p) {
   const mins = p.date.getUTCHours() * 60 + p.date.getUTCMinutes();
   return mins >= 8 * 60 + 45 && mins <= 15 * 60 + 45;   /* 평일 08:45~15:45 KST */
 }
+/* v4.8.22 · 선물 장 마감 확정 구간 — 평일 15:45~17:30 KST (15:45 최종 확정점 갱신) */
+function futFinalWindow(p) {
+  const dow = p.date.getUTCDay();
+  if (dow === 0 || dow === 6) return false;
+  const mins = p.date.getUTCHours() * 60 + p.date.getUTCMinutes();
+  return mins > 15 * 60 + 45 && mins <= 17 * 60 + 30;
+}
 async function futIntradayState(env, ymd) {
   let st = null;
   try { st = env.KIS_KV ? await env.KIS_KV.get(FUT_INTRA_PREFIX + ymd, 'json') : null; } catch (_) {}
   return st && Array.isArray(st.pts) ? st : { date: ymd, pts: [], at: 0 };
 }
-/* 장중일 때만 오늘 점을 누적 — 5분 버킷 단위, 같은 버킷은 값이 바뀔 때만 교체. 마감 후엔 그대로 유지 */
+/* 장중일 때만 오늘 점을 누적 — 5분 버킷 단위, 같은 버킷은 값이 바뀔 때만 교체.
+   v4.8.22 · 장 마감 확정 구간(평일 15:45~17:30)에는 15:45 최종 확정점을 갱신하고, 그 밖에는 그대로 유지 */
 async function futIntradayUpdate(env, nv) {
   const p = kstParts();
   const today = p.ymd;
   const st = await futIntradayState(env, today);
   if (!env.KIS_KV || !nv || nv.d !== today) return st;
-  if (!futIntraWindow(p)) return st;
   const mins = p.date.getUTCHours() * 60 + p.date.getUTCMinutes();
-  const b = Math.floor(mins / 5) * 5;
-  const t = pad2(Math.floor(b / 60)) + ':' + pad2(b % 60);
-  const pt = { t, p: nv.p, f: nv.f, o: nv.o };
-  const last = st.pts[st.pts.length - 1];
-  let changed = false;
-  if (!last) { st.pts.push(pt); changed = true; }
-  else if (last.t === t) {
-    /* 같은 5분 버킷 안에서는 값이 바뀌어도 55초에 한 번만 교체 — KV 쓰기 한도 보호 */
-    if ((last.p !== pt.p || last.f !== pt.f || last.o !== pt.o) && Date.now() - num(st.at) > 55000) { st.pts[st.pts.length - 1] = pt; changed = true; }
-  } else if (String(last.t) < t) { st.pts.push(pt); changed = true; }
-  if (st.pts.length > FUT_INTRA_MAX) { st.pts = st.pts.slice(-FUT_INTRA_MAX); changed = true; }
-  if (changed) {
-    st.date = today; st.at = Date.now();
-    try { await env.KIS_KV.put(FUT_INTRA_PREFIX + today, JSON.stringify(st), { expirationTtl: FUT_INTRA_TTL }); } catch (_) {}
+  if (futIntraWindow(p)) {
+    const b = Math.floor(mins / 5) * 5;
+    const t = pad2(Math.floor(b / 60)) + ':' + pad2(b % 60);
+    const pt = { t, p: nv.p, f: nv.f, o: nv.o };
+    const last = st.pts[st.pts.length - 1];
+    let changed = false;
+    if (!last) { st.pts.push(pt); changed = true; }
+    else if (last.t === t) {
+      /* 같은 5분 버킷 안에서는 값이 바뀌어도 55초에 한 번만 교체 — KV 쓰기 한도 보호 */
+      if ((last.p !== pt.p || last.f !== pt.f || last.o !== pt.o) && Date.now() - num(st.at) > 55000) { st.pts[st.pts.length - 1] = pt; changed = true; }
+    } else if (String(last.t) < t) { st.pts.push(pt); changed = true; }
+    if (st.pts.length > FUT_INTRA_MAX) { st.pts = st.pts.slice(-FUT_INTRA_MAX); changed = true; }
+    if (changed) {
+      st.date = today; st.at = Date.now();
+      try { await env.KIS_KV.put(FUT_INTRA_PREFIX + today, JSON.stringify(st), { expirationTtl: FUT_INTRA_TTL }); } catch (_) {}
+    }
+    return st;
+  }
+  if (futFinalWindow(p)) {
+    /* v4.8.22 · 15:45 동시호가·장후 최종 확정치 — 15:45 점(t '15:45')을 최종 값으로 갱신.
+       이미 있는 점과 같으면 쓰지 않고, 바뀐 경우에도 60초에 한 번만 KV 쓰기(무료 쓰기 한도 보호) */
+    const kept = st.pts.filter((x) => /^\d{2}:\d{2}$/.test(String(x.t)) && String(x.t) <= '15:45');
+    const trimmed = kept.length !== st.pts.length;
+    st.pts = kept;
+    const pt = { t: '15:45', p: nv.p, f: nv.f, o: nv.o };
+    const last = st.pts[st.pts.length - 1];
+    const same = !!(last && last.t === '15:45' && last.p === pt.p && last.f === pt.f && last.o === pt.o);
+    if (!same && (trimmed || Date.now() - num(st.finAt) > 60000)) {
+      if (last && last.t === '15:45') st.pts[st.pts.length - 1] = pt; else st.pts.push(pt);
+      st.date = today; st.at = Date.now(); st.finAt = Date.now();
+      try { await env.KIS_KV.put(FUT_INTRA_PREFIX + today, JSON.stringify(st), { expirationTtl: FUT_INTRA_TTL }); } catch (_) {}
+    }
   }
   return st;
 }
@@ -4203,11 +4267,20 @@ export default {
   async scheduled(event, env, ctx) {
     const due = rptDueSlots();
     const job = (async () => {
+      const p = kstParts();
       /* v4.8.16 · 선물 장중 5분 꺾은선 누적 — 크론마다 조용히 갱신(장중일 때만) */
       try {
-        if (futIntraWindow(kstParts())) {
+        if (futIntraWindow(p) || futFinalWindow(p)) {
           const nvF = await naverMarketTrend('FUT');
           if (nvF) await futIntradayUpdate(env, nvF);
+        }
+      } catch (_) {}
+      /* v4.8.22 · 장 마감 확정 구간(평일 15:30~16:10) — 코스피·코스닥 스냅샷 15:30 확정점을 크론이 한 번 더 보강 */
+      try {
+        if (closeFinalWindow(p) && p.mins <= 16 * 60 + 10) {
+          for (const mk of ['KOSPI', 'KOSDAQ']) {
+            try { await marketTrend(env, mk, 14, false); } catch (_) {}
+          }
         }
       } catch (_) {}
       for (const d of due) {
