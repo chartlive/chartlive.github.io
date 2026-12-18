@@ -45,7 +45,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '4.8.28';
+  const VERSION = '4.8.30';
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
   /* ── 전역 ctx ─────────────────────────────────────────── */
@@ -235,6 +235,25 @@
     bmNow: ['방금 전', 'just now', '刚刚', 'たった今'],
     bmMin: ['{n}분 전', '{n}m ago', '{n}分钟前', '{n}分前'],
     bmHour: ['{n}시간 전', '{n}h ago', '{n}小时前', '{n}時間前'],
+    /* v4.8.30 · 🛡️ 대나무숲 관리자 모드 */
+    bmAdmin: ['관리자', 'Admin', '管理员', '管理者'],
+    bmAdminOn: ['관리자 ON', 'Admin ON', '管理员 ON', '管理者 ON'],
+    bmAdminOut: ['로그아웃', 'Sign out', '退出登录', 'ログアウト'],
+    bmAdminAsk: ['관리자 비밀번호를 입력해 주세요', 'Enter the admin passcode', '请输入管理员密码', '管理者パスワードを入力してください'],
+    bmAdminPh: ['비밀번호', 'Passcode', '密码', 'パスワード'],
+    bmAdminLogin: ['로그인', 'Sign in', '登录', 'ログイン'],
+    bmAdminWrong: ['비밀번호가 맞지 않아요', 'Wrong passcode', '密码不正确', 'パスワードが違います'],
+    bmAdminNoCfg: ['관리자 비밀번호가 아직 설정되지 않았어요', 'Admin passcode is not configured yet', '管理员密码尚未设置', '管理者パスワードが未設定です'],
+    bmAdminWelcome: ['🛡️ 관리자 모드 ON — 글마다 삭제 버튼이 생겼어요', '🛡️ Admin mode ON — delete buttons are shown', '🛡️ 管理员模式 ON — 每条都有删除按钮', '🛡️ 管理者モード ON — 各投稿に削除ボタンが出ます'],
+    bmAdminExpired: ['관리자 인증이 만료됐어요. 다시 로그인해 주세요', 'Admin session expired — sign in again', '管理员登录已过期，请重新登录', '管理者の認証が切れました。再度ログインしてください'],
+    bmDelete: ['삭제', 'Delete', '删除', '削除'],
+    bmDeleteConfirm: ['이 글을 삭제할까요? 되돌릴 수 없어요.', 'Delete this post? This cannot be undone.', '要删除这条吗？无法恢复。', 'この投稿を削除しますか？元に戻せません。'],
+    bmDeleted: ['글을 삭제했어요', 'Post deleted', '已删除', '投稿を削除しました'],
+    bmPin: ['공지 고정', 'Pin', '置顶', '固定'],
+    bmUnpin: ['고정 해제', 'Unpin', '取消置顶', '固定解除'],
+    bmPinDone: ['공지로 고정했어요', 'Pinned', '已置顶', '固定しました'],
+    bmUnpinDone: ['공지 고정을 해제했어요', 'Unpinned', '已取消置顶', '固定を解除しました'],
+    bmPinned: ['공지', 'NOTICE', '公告', 'お知らせ'],
     brTitle: ['뇌동매매 브레이크', 'Anti-FOMO brake', '防冲动交易刹车', '衝動売買ブレーキ'],
     brSub: ['추격매수 충동이 올 때 10초만 숨 고르기', 'Ten seconds to breathe before chasing a stock', '想追高时先深呼吸10秒', '追い買いの衝動が来たら10秒だけ深呼吸'],
     brLede: ['"지금 추격매수 마렵다" 싶으면 눌러요. 10초 동안 냉정한 한마디를 보며 정말 살지 다시 생각해요.', 'Tap it when the urge to chase hits. Read one cold truth for 10 seconds, then decide again.', '“现在好想追高”时按一下，10秒内看一句冷静的话再想想。', '「今すぐ追い買いしたい」と思ったら押す。10秒間シビアな一言を読んで、もう一度考えよう。'],
@@ -272,6 +291,9 @@
     sjShareTitle: ['오늘의 사주 투자운', "Today's Saju investing luck", '今日四柱投资运', '今日の四柱投資運'],
     sjCap: ['운세 카드 캡처', 'Save fortune card', '保存运势卡', '運勢カード保存'],
     sjCapTitle: ['운세 카드 저장', 'Fortune card', '运势卡保存', '運勢カード'],
+    sjRead: ['오늘의 사주 풀이', "Today's Saju reading", '今日四柱解读', '今日の四柱読み解き'],
+    sjReset: ['초기화', 'Reset', '重置', 'リセット'],
+    sjResetDone: ['사주 입력과 결과를 초기화했어요', 'Saju input and result cleared', '已重置四柱输入和结果', '四柱の入力と結果をリセットしました'],
     sjGHigh: ['강한 상승 기운 — 기회가 보여요', 'Strong bullish energy — opportunity is visible', '上升气势强 — 机会显现', '強い上昇気 — チャンスが見えます'],
     sjGGood: ['무난한 흐름 — 분할 매매가 유리해요', 'Solid flow — scaled entries work better', '走势平稳 — 分批买卖更有利', 'まずまずの流れ — 分割売買が有利'],
     sjGMid: ['중립 — 관망하며 기다려요', 'Neutral — watch and wait', '中性 — 观望等待', '中立 — 様子を見て待つ'],
@@ -2716,6 +2738,11 @@
         <div class="w480-hd-t"><b>${esc(T('bmTitle'))}</b><small>${esc(T('bmSub'))}</small></div>
         <span class="w480-live"><i></i>LIVE</span>
         <button type="button" class="w480-mini w480-bm-refresh" aria-label="${esc(T('refresh'))}">↻</button>
+        <button type="button" class="w480-mini w480-bm-adminbtn" aria-label="${esc(T('bmAdmin'))}" title="${esc(T('bmAdmin'))}">🛡️</button>
+      </div>
+      <div class="w480-bm-adminbar" hidden>
+        <span class="w480-bm-adminon">🛡️ ${esc(T('bmAdminOn'))}</span>
+        <button type="button" class="w480-bm-adminout">${esc(T('bmAdminOut'))}</button>
       </div>
       <div class="w480-bm-write">
         <div class="w480-bm-nickrow">
@@ -2740,6 +2767,30 @@
     const noteEl = root.querySelector('.w480-bm-note');
     const refreshBtn = root.querySelector('.w480-bm-refresh');
     const diceBtn = root.querySelector('.w480-bm-dice');
+    const adminBtn = root.querySelector('.w480-bm-adminbtn');
+    const adminBar = root.querySelector('.w480-bm-adminbar');
+    const adminOut = root.querySelector('.w480-bm-adminout');
+    /* v4.8.30 · 🛡️ 관리자 토큰 — PIN 은 서버(PLAZA_ADMIN_PIN)에서만 검증하고 여기엔 서명 토큰만 둔다 */
+    let adminToken = '';
+    try { adminToken = localStorage.getItem('ml.plazaAdminToken') || ''; } catch (_) {}
+    function syncAdmin() {
+      const on = !!adminToken;
+      if (adminBtn) adminBtn.classList.toggle('on', on);
+      if (adminBar) adminBar.hidden = !on;
+    }
+    function setAdmin(tk) {
+      adminToken = tk || '';
+      try { if (adminToken) localStorage.setItem('ml.plazaAdminToken', adminToken); else localStorage.removeItem('ml.plazaAdminToken'); } catch (_) {}
+      syncAdmin();
+    }
+    /* v4.8.30 · 내가 누른 감정 — 배열 · 문자열(구버전) · 맵 모두 배열로 */
+    function mineArrOf(v) {
+      if (!v) return [];
+      if (Array.isArray(v)) return PLAZA_RX.filter((k) => v.indexOf(k) >= 0);
+      if (typeof v === 'string') return PLAZA_RX.indexOf(v) >= 0 ? [v] : [];
+      if (typeof v === 'object') return PLAZA_RX.filter((k) => !!v[k]);
+      return [];
+    }
 
     let nick = store('plazaNick');
     if (!nick || typeof nick !== 'string') { nick = plazaNick(); store('plazaNick', nick); }
@@ -2775,13 +2826,15 @@
           : `<li class="w480-empty">${esc(T('loading'))}</li>`;
         return;
       }
+      const admOn = !!adminToken;
       listEl.innerHTML = posts.map((p) => {
-        const mine = mineMap[p.id] || p.mine || null;
-        return `<li class="w480-bm-post" data-id="${esc(p.id)}">
-          <div class="w480-bm-meta"><b>${esc(p.nick)}</b><i>${esc(pzWhen(p.ts))}</i></div>
+        const mine = mineArrOf(mineMap[p.id] != null ? mineMap[p.id] : p.mine);
+        const adm = admOn ? `<span class="w480-bm-adminacts"><button type="button" class="w480-bm-pinbtn${p.pin ? ' on' : ''}" data-admin="pin" data-id="${esc(p.id)}" aria-label="${esc(T(p.pin ? 'bmUnpin' : 'bmPin'))}">📌 ${esc(T(p.pin ? 'bmUnpin' : 'bmPin'))}</button><button type="button" class="w480-bm-delbtn" data-admin="del" data-id="${esc(p.id)}" aria-label="${esc(T('bmDelete'))}">🗑️ ${esc(T('bmDelete'))}</button></span>` : '';
+        return `<li class="w480-bm-post${p.pin ? ' pinned' : ''}" data-id="${esc(p.id)}">
+          <div class="w480-bm-meta"><b>${p.pin ? `<span class="w480-bm-pinbadge">📌 ${esc(T('bmPinned'))}</span> ` : ''}${esc(p.nick)}</b><span class="w480-bm-metar"><i>${esc(pzWhen(p.ts))}</i>${adm}</span></div>
           <p class="w480-bm-msg">${esc(p.text)}</p>
           <div class="w480-bm-acts">
-            ${PLAZA_RX.map((k) => `<button type="button" class="w480-bm-react${mine === k ? ' on' : ''}" data-rx="${k}" aria-pressed="${mine === k ? 'true' : 'false'}">${PLAZA_RX_EMO[k]} <span>${esc(T(PLAZA_RX_TXT[k]))}</span> <em>${fmt(num(p[k]) || 0, 0)}</em></button>`).join('')}
+            ${PLAZA_RX.map((k) => { const on = mine.indexOf(k) >= 0; return `<button type="button" class="w480-bm-react${on ? ' on' : ''}" data-rx="${k}" aria-pressed="${on ? 'true' : 'false'}">${PLAZA_RX_EMO[k]} <span>${esc(T(PLAZA_RX_TXT[k]))}</span> <em>${fmt(num(p[k]) || 0, 0)}</em></button>`; }).join('')}
           </div>
         </li>`;
       }).join('');
@@ -2792,7 +2845,7 @@
         if (!alive) return;
         if (!r.ok || !r.j.ok) throw new Error('bad');
         posts = Array.isArray(r.j.posts) ? r.j.posts : [];
-        posts.forEach((p) => { if (p.mine) mineMap[p.id] = p.mine; });
+        posts.forEach((p) => { const mm = mineArrOf(p.mine); if (mm.length) mineMap[p.id] = mm; else delete mineMap[p.id]; });
         store('plazaMine', mineMap);
         loaded = true;
         noteEl.textContent = T('bmNote');
@@ -2813,25 +2866,27 @@
     async function reactOnce(id, type) {
       const p = posts.find((x) => x.id === id);
       if (!p || !PLAZA_RX.includes(type)) return;
-      const cur = mineMap[id] || null;
-      const next = cur === type ? null : type;    /* 같은 버튼을 한 번 더 누르면 취소 */
-      const before = { mine: cur };
+      const cur = mineArrOf(mineMap[id] != null ? mineMap[id] : p.mine);
+      const was = cur.indexOf(type) >= 0;
+      const next = was ? cur.filter((k) => k !== type) : cur.concat([type]);   /* 4감정 각각 독립 토글 (v4.8.30) */
+      const before = { mine: cur.slice() };
       PLAZA_RX.forEach((k) => { before[k] = num(p[k]) || 0; });
-      if (cur) p[cur] = Math.max(0, (num(p[cur]) || 0) - 1);
-      if (next) p[next] = (num(p[next]) || 0) + 1;
-      if (next) mineMap[id] = next; else delete mineMap[id];
+      if (was) p[type] = Math.max(0, (num(p[type]) || 0) - 1);
+      else p[type] = (num(p[type]) || 0) + 1;
+      if (next.length) mineMap[id] = next; else delete mineMap[id];
       store('plazaMine', mineMap);
       paint();
       const rollback = () => {
         PLAZA_RX.forEach((k) => { p[k] = before[k]; });
-        if (before.mine) mineMap[id] = before.mine; else delete mineMap[id];
+        if (before.mine.length) mineMap[id] = before.mine; else delete mineMap[id];
       };
       try {
         const r = await plazaReq('POST', '/plaza/react', { id, type, clientId: plazaCid() });
         if (!alive) return;
         if (r.ok && r.j.ok) {
           PLAZA_RX.forEach((k) => { p[k] = num(r.j[k]) || 0; });
-          if (r.j.mine) mineMap[id] = r.j.mine; else delete mineMap[id];
+          const mm = mineArrOf(r.j.mine);
+          if (mm.length) mineMap[id] = mm; else delete mineMap[id];
         } else {
           rollback();
           toast(T('bmFail'));
@@ -2873,6 +2928,97 @@
         busy = false; if (alive) syncCool();
       }
     }
+    /* v4.8.30 · 🛡️ 관리자 로그인(PIN → 서명 토큰) · 글 삭제 · 공지 고정 */
+    function openAdminLogin() {
+      if (typeof modal !== 'function') { toast(T('bmAdmin')); return; }
+      const m = modal(`
+        <div class="w480-adm">
+          <p class="w480-adm-t">${esc(T('bmAdminAsk'))}</p>
+          <input class="w480-adm-pin" type="password" inputmode="numeric" autocomplete="off" maxlength="16" placeholder="${esc(T('bmAdminPh'))}" aria-label="${esc(T('bmAdminPh'))}">
+          <p class="w480-adm-err" hidden></p>
+          <div class="w480-adm-acts">
+            <button type="button" class="w480-btn ghost" data-close="1">${esc(T('close'))}</button>
+            <button type="button" class="w480-btn w480-adm-ok">${esc(T('bmAdminLogin'))}</button>
+          </div>
+        </div>`, { title: '🛡️ ' + T('bmAdmin') });
+      const wrap = m.el;
+      const inp = wrap.querySelector('.w480-adm-pin');
+      const errEl = wrap.querySelector('.w480-adm-err');
+      const okBtn = wrap.querySelector('.w480-adm-ok');
+      let trying = false;
+      const fail = (msg) => { errEl.textContent = msg; errEl.hidden = false; };
+      const submit = async () => {
+        if (trying) return;
+        const pin = String(inp.value || '').trim();
+        if (!pin) { fail(T('bmAdminWrong')); try { inp.focus(); } catch (_) {} return; }
+        trying = true; okBtn.disabled = true;
+        try {
+          const r = await plazaReq('POST', '/plaza/admin/verify', { pin });
+          if (r.ok && r.j && r.j.ok && r.j.token) {
+            setAdmin(r.j.token);
+            m.close();
+            toast(T('bmAdminWelcome'));
+            if (alive) paint();
+          } else if (r.status === 503) {
+            fail(T('bmAdminNoCfg'));
+          } else {
+            fail(LANG === 'ko' && r.j && r.j.message ? r.j.message : T('bmAdminWrong'));
+            inp.value = ''; try { inp.focus(); } catch (_) {}
+          }
+        } catch (_) { fail(T('bmFail')); }
+        finally { trying = false; okBtn.disabled = false; }
+      };
+      okBtn.addEventListener('click', submit);
+      inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
+      setTimeout(() => { try { inp.focus(); } catch (_) {} }, 60);
+    }
+    async function adminPost(path, body) {
+      const r = await plazaReq('POST', path, Object.assign({ token: adminToken }, body));
+      if (r.status === 401) {
+        setAdmin('');
+        toast(T('bmAdminExpired'), { ms: 4200 });
+        if (alive) paint();
+        return null;
+      }
+      return r;
+    }
+    async function adminDelete(id) {
+      if (!id) return;
+      let okGo = true;
+      try { okGo = window.confirm(T('bmDeleteConfirm')); } catch (_) {}
+      if (!okGo) return;
+      try {
+        const r = await adminPost('/plaza/admin/delete', { id });
+        if (!r) return;
+        if (r.ok && r.j && r.j.ok) {
+          posts = posts.filter((x) => x.id !== id);
+          delete mineMap[id]; store('plazaMine', mineMap);
+          toast(T('bmDeleted'));
+          if (alive) paint();
+        } else { toast(LANG === 'ko' && r.j && r.j.message ? r.j.message : T('bmFail')); }
+      } catch (_) { toast(T('bmFail')); }
+    }
+    async function adminPin(id) {
+      const p = posts.find((x) => x.id === id);
+      if (!p) return;
+      const want = !p.pin;
+      try {
+        const r = await adminPost('/plaza/admin/pin', { id, pinned: want });
+        if (!r) return;
+        if (r.ok && r.j && r.j.ok) {
+          p.pin = !!r.j.pin;
+          posts.sort((a, b) => ((b.pin ? 1 : 0) - (a.pin ? 1 : 0)) || (num(b.ts) - num(a.ts)));
+          toast(T(p.pin ? 'bmPinDone' : 'bmUnpinDone'));
+          if (alive) paint();
+        } else { toast(T('bmFail')); }
+      } catch (_) { toast(T('bmFail')); }
+    }
+    if (adminBtn) adminBtn.addEventListener('click', () => {
+      if (adminToken) { setAdmin(''); toast(T('bmAdminOut')); if (alive) paint(); }
+      else openAdminLogin();
+    });
+    if (adminOut) adminOut.addEventListener('click', () => { setAdmin(''); toast(T('bmAdminOut')); if (alive) paint(); });
+    syncAdmin();
     nickEl.addEventListener('change', saveNick);
     nickEl.addEventListener('blur', saveNick);
     diceBtn.addEventListener('click', () => { nickEl.value = plazaNick(); saveNick(); });
@@ -2880,6 +3026,12 @@
     form.addEventListener('submit', (e) => { e.preventDefault(); send(); });
     listEl.addEventListener('click', (e) => {
       const t = e.target && e.target.closest ? e.target : null; if (!t) return;
+      const ab = t.closest('[data-admin]');
+      if (ab) {
+        const id = ab.getAttribute('data-id');
+        if (ab.getAttribute('data-admin') === 'del') adminDelete(id); else adminPin(id);
+        return;
+      }
       const rb = t.closest('[data-rx]');
       if (rb) { const li = rb.closest('[data-id]'); if (li) react(li.getAttribute('data-id'), rb.getAttribute('data-rx')); return; }
       if (t.closest('[data-retry]')) load();
@@ -3095,6 +3247,74 @@
     const habit = SAJU_HABITS[(seed >>> 4) % SAJU_HABITS.length][LI()] || SAJU_HABITS[(seed >>> 4) % SAJU_HABITS.length][0];
     return { score, dom, weak, todayStemEl: ts, todayBranchEl: tb, lucky: weak, sectors, habit, seed, rel };
   }
+  /* ── v4.8.30 · 사주 풀이 — 일간(천간) 기본 투자 기질 + 오늘 일진 십신(비겁·식상·재성·관성·인성) + 매매 전략·주의 ── */
+  const SAJU_DAY_MASTER = [
+    '일간이 갑(甲)목인 당신은 큰 나무처럼 곧고 성장 지향형이라, 실적이 받쳐주는 우량주를 골라 길게 들고 가는 정공법이 잘 맞아요 — 다만 내 고집이 과신으로 번지면 손절이 늦어질 수 있어요.',
+    '일간이 을(乙)목인 당신은 풀·덩굴처럼 유연하게 흐름에 적응하는 타입이라, 추세 추종과 눌림목 매매에 강해요 — 다만 남의 말에 휩쓸리면 매매가 잦아지니 기준 가격을 메모해 두세요.',
+    '일간이 병(丙)화인 당신은 태양처럼 밝고 과감해 주도주를 먼저 알아보는 눈이 있어요 — 다만 기대감이 커진 테마에서 흥분해 추격매수하는 순간이 가장 위험해요.',
+    '일간이 정(丁)화인 당신은 촛불처럼 섬세하고 통찰력이 좋아 뉴스·수급의 작은 변화를 잘 읽어요 — 다만 불안에 흔들려 잦은 매매를 반복하지 않게 오늘의 매매 횟수를 정해 두세요.',
+    '일간이 무(戊)토인 당신은 산처럼 듬직하고 안정 지향형이라, 배당주·우량주를 묵묵히 모으는 데 강해요 — 다만 기회비용을 놓치지 않도록 분할 매수 기준을 미리 정해 두세요.',
+    '일간이 기(己)토인 당신은 밭처럼 묵묵히 일궈 쌓는 저축형이라, 적립식 분할매수에 강하고 변동성이 큰 종목보다 꾸준한 현금 흐름이 있는 종목이 잘 맞아요 — 조급한 일시 매수만 피하세요.',
+    '일간이 경(庚)금인 당신은 칼처럼 결단이 빠르고 승부 기질이 있어요 — 다만 레버리지·단타에 과열되면 손실도 커지니 손절선을 산 날에 바로 정해 두세요.',
+    '일간이 신(辛)금인 당신은 보석처럼 정밀하고 기준이 까다로워 저평가 가치주를 잘 골라내요 — 다만 완벽한 자리만 기다리다 타이밍을 놓치지 않게 분할 진입을 아껴 두세요.',
+    '일간이 임(壬)수인 당신은 바다처럼 유동적이고 스케일이 커서 수급과 유동성을 읽는 감각이 좋아요 — 다만 손익 변동이 커질 수 있으니 투자 비중을 일정하게 유지하세요.',
+    '일간이 계(癸)수인 당신은 이슬·비처럼 섬세하고 감지력이 뛰어나 정보 수집과 심리 읽기에 강해요 — 다만 소문·루머에 민감하니 확인되지 않은 재료로는 매매하지 마세요.',
+  ];
+  /* 일간(나) → 오늘 천간(일진)의 십신: 0 비겁 · 1 식상 · 2 재성 · 3 관성 · 4 인성 */
+  function sajuTenGod(dayStem, otherStem) {
+    const me = STEM_EL[dayStem], you = STEM_EL[otherStem];
+    const samePol = (dayStem % 2) === (otherStem % 2);
+    const off = (you - me + 5) % 5;
+    const grp = ['비겁', '식상', '재성', '관성', '인성'][off];
+    const name = [
+      samePol ? '비견' : '겁재',
+      samePol ? '식신' : '상관',
+      samePol ? '편재' : '정재',
+      samePol ? '편관' : '정관',
+      samePol ? '편인' : '정인',
+    ][off];
+    return { grp, name, off };
+  }
+  const SAJU_TENGOD = {
+    비겁: [
+      '오늘은 나와 같은 기운인 {name}(비겁)이 들어와 자기 확신이 커지는 날이니, 분산과 소액 테스트로만 접근하고 한 종목 몰빵은 피하세요.',
+      '오늘은 나와 같은 기운인 {name}(비겁)이 들어와 자신감이 오르는 대신 남의 수익 인증에 자극받기 쉬우니, 이미 오른 종목을 따라 사지 말고 내 기준 가격만 지키세요.',
+    ],
+    식상: [
+      '오늘은 내 기운이 밖으로 뻗는 {name}(식상)의 날이라 아이디어와 정보로 새 기회를 찾기 좋지만, 말과 매매가 함께 과해지지 않게 즉흥 추격매수는 줄이세요.',
+      '오늘은 표현과 실행의 기운인 {name}(식상)이 활발한 날이라 준비해 둔 시나리오대로 움직이면 좋은 결과를 얻기 쉬우니, 화제가 된 뒤 뒤따라 들어가는 매수만 조심하세요.',
+    ],
+    재성: [
+      '오늘은 내가 재물을 잡는 {name}(재성)의 날이라 실적·배당·현금 흐름에 눈이 가고 수익 기회가 보일 수 있으니, 익절 가격을 미리 정해 두고 분할로만 접근하세요.',
+      '오늘은 재물과 결과를 뜻하는 {name}(재성)이 들어온 날이라 봐 둔 종목의 가치가 확인될 수 있으니, 계획했던 수량만큼만 분할로 사고 과한 레버리지는 피하세요.',
+    ],
+    관성: [
+      '오늘은 나를 누르는 {name}(관성)의 날이라 리스크·규제·뉴스가 매매를 제약하니, 신규 매수보다 보유 종목의 손절선을 다시 확인하는 방어가 우선이에요.',
+      '오늘은 규율과 책임을 뜻하는 {name}(관성)이 강한 날이라 시장이 보수적으로 흐르기 쉬우니, 현금 비중을 지키고 계획에 없던 종목은 참는 게 상책이에요.',
+    ],
+    인성: [
+      '오늘은 나를 채워주는 {name}(인성)의 날이라 리서치·공부·조언이 잘 통해 차분히 기준을 세우기 좋지만, 생각만 길어지지 않게 기준 가격에 오면 소액 분할로 들어가세요.',
+      '오늘은 배움과 도움의 기운인 {name}(인성)이 들어온 날이라 공시와 전문가 의견을 꼼꼼히 읽어 보기 좋으니, 고민만 하다 타이밍을 놓치지 않게 체크 포인트를 정해 두세요.',
+    ],
+  };
+  /* 풀이 문단 — [일간 기질, 오늘 십신, 점수·관계·전략, 조심할 습관] 4문장 */
+  function sajuReading(pil, today, f) {
+    const tg = sajuTenGod(pil.day.s, today.s);
+    const dm = SAJU_DAY_MASTER[pil.day.s] || SAJU_DAY_MASTER[0];
+    const pool = SAJU_TENGOD[tg.grp] || SAJU_TENGOD.비겁;
+    const tgLine = pool[(f.seed >>> 2) % pool.length].replace('{name}', tg.name);
+    const band = f.score >= 80 ? '기운이 우호적이니 준비해 둔 계획대로 단계적으로 실행해 볼 만해요'
+      : f.score >= 65 ? '무난한 흐름이니 욕심보다 원칙을 지키는 쪽이 남는 장사예요'
+      : f.score >= 50 ? '오르내림이 번갈아 올 수 있으니 관망하거나 소액으로만 테스트해 보세요'
+      : '기운이 약한 날이니 현금 비중을 지키고 지켜보는 게 최선이에요';
+    let relC = '.';
+    if (f.rel === 'chung') relC = ' — 일지와 일진이 충(冲)이라 급변동에 대비해 손절선을 꼭 챙기세요.';
+    else if (f.rel === 'hap') relC = ' — 일지와 일진이 합(合)을 이뤄 거래가 순조로울 수 있어요.';
+    else if (f.rel === 'same') relC = ' — 일지와 같은 기운이라 과신만 피하면 무난해요.';
+    const s3 = '오늘 투자운은 ' + f.score + '점으로 ' + band + relC;
+    const s4 = '가장 조심할 습관은 "' + f.habit + '"이에요 — 이 버릇만 참아도 오늘 손실을 크게 줄일 수 있어요.';
+    return [dm, tgLine, s3, s4];
+  }
   function sajuShareText(pil, today, f, opt) {
     const o = opt || {};
     const jar = (c) => STEMS_H[c.s] + BRANCHES_H[c.b];
@@ -3110,6 +3330,7 @@
       T('sjToday') + ' ' + tTxt + ' (' + ELEM_H[f.todayStemEl] + ') · ' + T('sjScore') + ' ' + f.score + T('sjScoreUnit'),
       T('sjSectors') + ': ' + f.sectors.join(', '),
       T('sjHabit') + ': ' + f.habit,
+      T('sjRead') + ': ' + sajuReading(pil, today, f).join(' '),
       '— ' + T('brand') + ' · ' + T('pzTitle'),
     ].join('\n');
   }
@@ -3168,6 +3389,7 @@
       T('sjElemTitle') + ' ' + elTxt,
       T('sjSectors') + ': ' + f.sectors.join(', '),
       T('sjHabit') + ': ' + f.habit,
+      T('sjRead') + ': ' + sajuReading(pil, td, f).join(' '),
       '— ' + T('brand') + ' · https://chartlive.github.io/',
     ].join('\n');
   }
@@ -3188,6 +3410,10 @@
     const gradeLines = sjWrap(mcv, grade, inner - 168).slice(0, 2);
     mf(12.2, 750);
     const habitLines = sjWrap(mcv, '⚠️ ' + f.habit, inner - 32).slice(0, 2);
+    /* v4.8.30 · 사주 풀이 — 일간 기질·오늘 십신·전략 문단 */
+    const reading = sajuReading(pil, td, f).join(' ');
+    mf(11, 700);
+    const readLines = sjWrap(mcv, reading, inner - 34).slice(0, 12);
     mf(8.8, 600);
     const noteLines = sjWrap(mcv, T('sjNote'), inner).slice(0, 2);
     mf(11.5, 800);
@@ -3207,7 +3433,9 @@
     const scoreTop = 140, scoreH = 96;
     const pillarsHead = scoreTop + scoreH + 22, pillarsTop = pillarsHead + 10, pillarsH = 90;
     const elemsHead = pillarsTop + pillarsH + 22, elemsTop = elemsHead + 10, elemsH = 5 * 20;
-    const sectorsHead = elemsTop + elemsH + 20, chipsTop = sectorsHead + 10;
+    const readHead = elemsTop + elemsH + 20, readTop = readHead + 10;
+    const readLH = 15.5, readH = Math.max(46, readLines.length * readLH + 22);
+    const sectorsHead = readTop + readH + 20, chipsTop = sectorsHead + 10;
     const chipH = 26, chipRowH = 32;
     const chipsBottom = chipsTop + chipRows.length * chipRowH - 6;
     const habitHead = chipsBottom + 24, habitTop = habitHead + 10;
@@ -3349,6 +3577,15 @@
       g.textAlign = 'left';
     });
 
+    /* 사주 풀이 (v4.8.30) */
+    head(T('sjRead'), readHead);
+    sjRound(g, PAD, readTop, inner, readH, 12);
+    g.fillStyle = 'rgba(245,196,81,0.055)'; g.fill();
+    g.strokeStyle = 'rgba(245,196,81,0.26)'; g.lineWidth = 1; g.stroke();
+    sjRound(g, PAD, readTop, 4, readH, 2); g.fillStyle = '#f0c35a'; g.fill();
+    g.fillStyle = '#f4ecd9'; g.font = '700 11px ' + FONT; g.textAlign = 'left';
+    readLines.forEach((ln, i) => g.fillText(ln, PAD + 16, readTop + 21 + i * readLH));
+
     /* 잘 맞는 섹터 */
     head(T('sjSectors'), sectorsHead);
     chipRows.forEach((r, ri) => {
@@ -3417,7 +3654,10 @@
         <label class="w480-sj-lab w480-sj-birth"><span>${esc(T('sjBirth'))}</span><input type="date" name="date" min="1920-01-01" max="${esc(maxYmd)}"></label>
         <label class="w480-sj-lab"><span>${esc(T('sjTime'))}</span><select name="hour"><option value="-1">${esc(T('sjUnknown'))}</option>${hourOpts}</select></label>
         <div class="w480-sj-lab"><span>${esc(T('sjSex'))}</span><div class="w480-sj-sex" role="group" aria-label="${esc(T('sjSex'))}"><button type="button" data-sex="M">${esc(T('sjMale'))}</button><button type="button" data-sex="F">${esc(T('sjFemale'))}</button></div></div>
-        <button type="submit" class="w480-btn w480-sj-go">${esc(T('sjGo'))}</button>
+        <div class="w480-sj-btns">
+          <button type="button" class="w480-btn ghost w480-sj-reset">🔄 ${esc(T('sjReset'))}</button>
+          <button type="submit" class="w480-btn w480-sj-go">${esc(T('sjGo'))}</button>
+        </div>
       </form>
       <div class="w480-sj-out" hidden></div>
       <p class="w480-note w480-sj-note">${esc(T('sjNote'))}</p>`;
@@ -3447,6 +3687,7 @@
       const gcls = f.score >= 65 ? 'up' : f.score < 50 ? 'down' : '';
       const elemRows = pil.elems.map((n, i) => `<div class="w480-sj-el"><span class="el${i}">${ELEM_H[i]} ${esc(elemName(i))}</span><i><b class="bg${i}" style="width:${Math.round((n / max) * 100)}%"></b></i><em>${n}</em></div>`).join('');
       const relTxt = f.rel === 'chung' ? T('sjChung') : f.rel === 'hap' ? T('sjHapGood') : f.rel === 'same' ? T('sjSame') : T('sjNeutral');
+      const reading = sajuReading(pil, td, f).join(' ');
       outEl.innerHTML = `
         <div class="w480-sj-hero">
           <div class="w480-sj-score"><span>${esc(T('sjScore'))}</span><b class="${gcls}">${f.score}</b><em>${esc(T('sjScoreUnit'))}</em></div>
@@ -3459,6 +3700,7 @@
           <div class="w480-sj-today-l"><span>${esc(T('sjToday'))}</span><b><i class="el${STEM_EL[td.s]}">${STEMS_H[td.s]}</i><i class="el${BRANCH_EL[td.b]}">${BRANCHES_H[td.b]}</i>${LANG === 'ko' ? '일' : ''}</b><em>${ELEM_H[STEM_EL[td.s]]} · ${td.m}.${td.d}</em></div>
           <span class="w480-sj-tag ${f.rel === 'chung' ? 'bad' : f.rel === 'hap' ? 'good' : ''}">${esc(relTxt)}</span>
         </div>
+        <div class="w480-sj-block w480-sj-read"><h4>🔮 ${esc(T('sjRead'))}</h4><p class="w480-sj-readp">${esc(reading)}</p></div>
         <div class="w480-sj-block"><h4>${esc(T('sjSectors'))}</h4><div class="w480-sj-chips">${f.sectors.map((s) => `<span>${esc(s)}</span>`).join('')}</div></div>
         <div class="w480-sj-block"><h4>${esc(T('sjHabit'))}</h4><p class="w480-sj-habit">⚠️ ${esc(f.habit)}</p></div>
         <div class="w480-sj-acts">
@@ -3513,10 +3755,22 @@
     /* 일부 웹뷰·전역 클릭 처리와 무관하게 버튼 클릭을 직접 받는다 */
     const sjGo = form.querySelector('.w480-sj-go');
     if (sjGo) sjGo.addEventListener('click', (e) => { e.preventDefault(); calc(true); });
+    /* v4.8.30 · 🔄 초기화 — 저장된 사주 입력 삭제 · 폼 초기값 · 결과 즉시 숨김 */
+    function resetAll(quiet) {
+      last = null;
+      try { localStorage.removeItem('ml.v480.saju'); } catch (_) {}
+      dateEl.value = '';
+      hourEl.value = '-1';
+      sex = 'M'; paintSex();
+      outEl.hidden = true; outEl.innerHTML = '';
+      if (!quiet) toast(T('sjResetDone'));
+    }
+    const sjReset = form.querySelector('.w480-sj-reset');
+    if (sjReset) sjReset.addEventListener('click', (e) => { e.preventDefault(); resetAll(false); });
     if (saved.date) calc(false);
     box(container).appendChild(root);
     return {
-      el: root, calc, copyShare, get last() { return last; },
+      el: root, calc, copyShare, reset: resetAll, get last() { return last; },
       refresh() { syncLang(); },
       destroy() { root.remove(); },
     };

@@ -588,3 +588,32 @@
   .w480-bm-acts{ gap:3px; }
   .w480-bm-react{ font-size:9.5px; padding:0 2px; }
 }
+
+/* ══════════════════════════════════════════════════════════════════════
+   v4.8.30 · 🛡️ 대나무숲 관리자 모드 · 🔮 사주 풀이 문단 · 🔄 초기화
+   ══════════════════════════════════════════════════════════════════════ */
+.w480-bm-adminbtn.on{ border-color:color-mix(in srgb, var(--w480-accent) 60%, transparent); background:color-mix(in srgb, var(--w480-accent) 18%, transparent); }
+.w480-bm-adminbar{ margin-top:8px; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 9px; border-radius:10px; background:color-mix(in srgb, var(--w480-accent) 12%, transparent); border:1px solid color-mix(in srgb, var(--w480-accent) 38%, transparent); }
+.w480-bm-adminbar[hidden]{ display:none !important; }
+.w480-bm-adminon{ font-size:11px; font-weight:850; color:var(--w480-tx); }
+.w480-bm-adminout{ flex:0 0 auto; height:26px; padding:0 10px; border-radius:8px; background:var(--w480-card2); border:1px solid var(--w480-line); color:var(--w480-tx2); font-size:10.5px; font-weight:800; }
+.w480-bm-metar{ display:flex; align-items:center; gap:5px; min-width:0; flex:0 0 auto; }
+.w480-bm-adminacts{ display:flex; align-items:center; gap:3px; }
+.w480-bm-delbtn, .w480-bm-pinbtn{ height:22px; padding:0 6px; border-radius:7px; border:1px solid var(--w480-line); background:var(--w480-card); color:var(--w480-tx2); font-size:9.5px; font-weight:800; white-space:nowrap; }
+.w480-bm-delbtn{ color:#ff6b6b; border-color:rgba(255,107,107,.45); background:rgba(255,107,107,.1); }
+.w480-bm-pinbtn.on{ color:#f2c45c; border-color:rgba(242,196,92,.5); }
+.w480-bm-pinbadge{ display:inline-block; font-size:9px; font-weight:850; color:#f2c45c; background:rgba(242,196,92,.14); border:1px solid rgba(242,196,92,.4); border-radius:5px; padding:1px 4px; margin-right:3px; }
+.w480-bm-post.pinned{ border-color:rgba(242,196,92,.42); }
+.w480-adm{ display:flex; flex-direction:column; gap:8px; }
+.w480-adm-t{ margin:0; font-size:12px; font-weight:750; color:var(--w480-tx2); }
+.w480-adm-pin{ width:100%; height:42px; padding:0 12px; border-radius:11px; border:1px solid var(--w480-line); background:var(--w480-card2); color:var(--w480-tx); font-size:20px; font-weight:800; letter-spacing:6px; text-align:center; font-family:inherit; }
+.w480-adm-pin:focus{ outline:none; border-color:var(--w480-accent); }
+.w480-adm-err{ margin:0; font-size:11px; font-weight:800; color:#ff6b6b; }
+.w480-adm-err[hidden]{ display:none !important; }
+.w480-adm-acts{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); gap:6px; }
+.w480-adm-acts .w480-btn{ width:100%; height:40px; border-radius:11px; }
+.w480-sj-btns{ grid-column:1 / -1; display:grid; grid-template-columns:minmax(0,.62fr) minmax(0,1fr); gap:6px; }
+.w480-sj-btns .w480-sj-go{ grid-column:auto; }
+.w480-sj-reset{ height:40px; border-radius:11px; font-size:12px; font-weight:800; }
+.w480-sj-read h4{ color:#f0c35a; }
+.w480-sj-readp{ margin:0; padding:9px 10px 9px 12px; border-radius:11px; background:var(--w480-card2); border:1px solid var(--w480-line); border-left:3px solid #f0c35a; font-size:12px; line-height:1.62; font-weight:650; color:var(--w480-tx); word-break:keep-all; overflow-wrap:anywhere; }

@@ -2268,10 +2268,14 @@ async function pollSave(env, st) {
 }
 
 /* ── v4.8.28 · 🎡 개미 놀이터 — 🔥 실시간 한줄 대나무숲 ───────────────
-   GET  /plaza/posts?clientId=…                 → 최근 30개 (최신 순)
+   GET  /plaza/posts?clientId=…                 → 최근 30개 (공지 고정 먼저 · 최신 순)
    POST /plaza/posts {text, nick, clientId}     → 새 글 (120자 · 15초 쿨타임 · HTML 거부)
-   POST /plaza/react {id, type:'like'|'lol'|'cry'|'fire', clientId} → 👍 좋아요 / 😂 ㅋㅋ / 😭 ㅠ / 🔥 가즈아 토글 (v4.8.29)
-   저장은 KIS_KV 'plaza_v1' 하나(최근 30개 유지, 30일 보존). */
+   POST /plaza/react {id, type:'like'|'lol'|'cry'|'fire', clientId} → 4감정 독립 복수 토글 (v4.8.30)
+   POST /plaza/admin/verify {pin}               → PIN 검증(시크릿 PLAZA_ADMIN_PIN) → { ok, token } (v4.8.30)
+   POST /plaza/admin/delete {id, token}         → 관리자 글 영구 삭제 (v4.8.30)
+   POST /plaza/admin/pin {id, token, pinned}    → 관리자 공지 고정/해제 (v4.8.30)
+   저장은 KIS_KV 'plaza_v1' 하나(최근 30개 유지, 30일 보존).
+   ⚠️ 관리자 PIN 은 공개 코드에 절대 적지 않는다 — Worker Secret PLAZA_ADMIN_PIN 만 읽는다. */
 const PLAZA_KEY = 'plaza_v1';
 const PLAZA_MAX = 30;
 const PLAZA_TEXT_MAX = 120;
@@ -2332,12 +2336,76 @@ async function plazaStamp(env, keys) {
     if (env.KIS_KV) { try { await env.KIS_KV.put('plz_cd_' + hash32(k), String(now), { expirationTtl: 60 }); } catch (_) {} }
   }
 }
+/* v4.8.30 · 내가 누른 감정 — 문자열(v4.8.29 이전 단일 선택) · 배열 · 맵 모두 허용 */
+function plazaMineOf(v) {
+  if (!v) return [];
+  if (typeof v === 'string') return PLAZA_RX.includes(v) ? [v] : [];
+  if (Array.isArray(v)) return PLAZA_RX.filter((k) => v.indexOf(k) >= 0);
+  if (typeof v === 'object') return PLAZA_RX.filter((k) => !!v[k]);
+  return [];
+}
 function plazaPostOut(p, mine) {
   return {
-    id: p.id, nick: p.nick, text: p.text, ts: num(p.ts),
+    id: p.id, nick: p.nick, text: p.text, ts: num(p.ts), pin: !!p.pin,
     like: Math.max(0, num(p.like)), lol: Math.max(0, num(p.lol)),
-    cry: Math.max(0, num(p.cry)), fire: Math.max(0, num(p.fire)), mine: mine || null,
+    cry: Math.max(0, num(p.cry)), fire: Math.max(0, num(p.fire)), mine: plazaMineOf(mine),
   };
+}
+
+/* ── v4.8.30 · 🛡️ 대나무숲 관리자 — PIN 은 Worker Secret PLAZA_ADMIN_PIN 에만 있다 ──
+   토큰 = 'pa1.<만료 ms>' + '.' + HMAC-SHA256(PIN 파생 키, 서명). PIN 이 바뀌면 이전 토큰은 모두 무효. */
+const PLAZA_ADMIN_TTL = 12 * 3600 * 1000;
+const PLAZA_ADMIN_FAIL_MAX = 8;          /* 10분에 8회 틀리면 잠시 차단 */
+function plazaB64u(buf) {
+  const u = new Uint8Array(buf);
+  let s = '';
+  for (let i = 0; i < u.length; i++) s += String.fromCharCode(u[i]);
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+async function plazaAdminKey(env) {
+  const pin = String(env.PLAZA_ADMIN_PIN || '');
+  if (!pin) return null;
+  return crypto.subtle.importKey('raw', new TextEncoder().encode('ml-plaza-admin:' + pin),
+    { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+}
+async function plazaAdminSign(env) {
+  const key = await plazaAdminKey(env);
+  if (!key) return null;
+  const exp = Date.now() + PLAZA_ADMIN_TTL;
+  const payload = 'pa1.' + exp;
+  const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(payload));
+  return { token: payload + '.' + plazaB64u(sig), exp };
+}
+async function plazaAdminCheck(env, token) {
+  if (!token || !env.PLAZA_ADMIN_PIN) return false;
+  const parts = String(token).split('.');
+  if (parts.length !== 3 || parts[0] !== 'pa1') return false;
+  const exp = num(parts[1]);
+  if (!(exp > Date.now())) return false;
+  const key = await plazaAdminKey(env);
+  if (!key) return false;
+  const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(parts[0] + '.' + parts[1]));
+  return plazaB64u(sig) === parts[2];
+}
+function plazaPinEq(a, b) {
+  const x = String(a == null ? '' : a), y = String(b == null ? '' : b);
+  if (!x || !y || x.length !== y.length) return false;
+  let d = 0;
+  for (let i = 0; i < x.length; i++) d |= x.charCodeAt(i) ^ y.charCodeAt(i);
+  return d === 0;
+}
+async function plazaAdminFail(env, ip, add) {
+  const k = 'plz_af_' + hash32('ip:' + (ip || ''));
+  if (!env.KIS_KV) return 0;
+  try {
+    if (add) {
+      const n = num(await env.KIS_KV.get(k)) + 1;
+      await env.KIS_KV.put(k, String(n), { expirationTtl: 600 });
+      return n;
+    }
+    if (add === false) { await env.KIS_KV.delete(k); return 0; }
+    return num(await env.KIS_KV.get(k));
+  } catch (_) { return 0; }
 }
 
 /* ── /translate · 해외 뉴스 한글 번역 ─────────────────────────── */
@@ -4335,9 +4403,9 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders() });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.8.7', site: '4.8.28', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
-          kv: !!env.KIS_KV, ai: !!env.AI, aiModel: AI_OK_MODEL || '', gemini: geminiKeys(env).length,
-          feats: ['hangang', 'trend/futures', 'ranking/kr', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'translate', 'ai/chat', 'share', 'report/daily', 'report/cron', 'short', 'report/v484', 'report/8slot', 'report/live', 'report/list', 'fut_intraday', 'fut_night', 'cftc', 'visit'],
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.8.8', site: '4.8.30', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+          kv: !!env.KIS_KV, ai: !!env.AI, aiModel: AI_OK_MODEL || '', gemini: geminiKeys(env).length, plazaAdmin: !!env.PLAZA_ADMIN_PIN,
+          feats: ['hangang', 'trend/futures', 'ranking/kr', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'plaza/admin', 'translate', 'ai/chat', 'share', 'report/daily', 'report/cron', 'short', 'report/v484', 'report/8slot', 'report/live', 'report/list', 'fut_intraday', 'fut_night', 'cftc', 'visit'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
           keyHint: String(env.KIS_APP_KEY || '').slice(-2), night: nightNow(), t: new Date().toISOString() });
       }
@@ -4883,8 +4951,9 @@ export default {
       }
 
       /* ── v4.8.28 · 🎡 개미 놀이터 : 실시간 한줄 대나무숲 (GET 목록 / POST 글 / POST 리액션) ── */
-      if (p === '/plaza/posts' || p === '/plaza/react') {
+      if (p === '/plaza/posts' || p === '/plaza/react' || p === '/plaza/admin/verify' || p === '/plaza/admin/delete' || p === '/plaza/admin/pin') {
         const ip = request.headers.get('cf-connecting-ip') || request.headers.get('x-forwarded-for') || '';
+        if (p.indexOf('/plaza/admin/') === 0 && request.method !== 'POST') return jbody({ ok: false, error: 'POST only' }, 405);
         if (request.method === 'POST') {
           const clen = parseInt(request.headers.get('content-length') || '0', 10) || 0;
           if (clen > 4096) return jbody({ ok: false, error: 'payload too large' }, 413);
@@ -4897,7 +4966,39 @@ export default {
           if (!body || typeof body !== 'object') return jbody({ ok: false, error: 'invalid json' }, 400);
           const cid = String(body.clientId || url.searchParams.get('clientId') || '').slice(0, 64);
           const who = cid ? 'cid:' + cid : (ip ? 'ip:' + ip : '');
+          /* ── v4.8.30 · 🛡️ 관리자 PIN 검증 → 서명 토큰 ── */
+          if (p === '/plaza/admin/verify') {
+            if (!env.PLAZA_ADMIN_PIN) return jbody({ ok: false, error: 'admin not configured', message: '관리자 비밀번호가 아직 설정되지 않았어요.' }, 503);
+            const fails = await plazaAdminFail(env, ip, null);
+            if (fails >= PLAZA_ADMIN_FAIL_MAX) return jbody({ ok: false, error: 'too many attempts', message: '잠시 뒤에 다시 시도해 주세요.' }, 429);
+            if (!plazaPinEq(body.pin, env.PLAZA_ADMIN_PIN)) {
+              await plazaAdminFail(env, ip, true);
+              return jbody({ ok: false, error: 'invalid pin', message: '비밀번호가 맞지 않아요.' }, 401);
+            }
+            await plazaAdminFail(env, ip, false);
+            const tk = await plazaAdminSign(env);
+            if (!tk) return jbody({ ok: false, error: 'sign failed' }, 500);
+            return jbody({ ok: true, token: tk.token, exp: tk.exp }, 200, { 'cache-control': 'no-store' });
+          }
           const st = await plazaLoad(env);
+          /* ── v4.8.30 · 🛡️ 관리자 글 삭제 / 공지 고정 ── */
+          if (p === '/plaza/admin/delete' || p === '/plaza/admin/pin') {
+            const token = String(body.token || request.headers.get('x-admin-token') || '');
+            if (!(await plazaAdminCheck(env, token))) return jbody({ ok: false, error: 'invalid token' }, 401);
+            const id = String(body.id || '').slice(0, 40);
+            const idx = st.posts.findIndex((x) => x.id === id);
+            if (idx < 0) return jbody({ ok: false, error: 'post not found' }, 404);
+            if (p === '/plaza/admin/delete') {
+              st.posts.splice(idx, 1);
+              if (st.rx[id]) delete st.rx[id];
+              await plazaSave(env, st);
+              return jbody({ ok: true, id, deleted: true, count: st.posts.length }, 200, { 'cache-control': 'no-store' });
+            }
+            const post = st.posts[idx];
+            post.pin = body.pinned === undefined ? !post.pin : !!body.pinned;
+            await plazaSave(env, st);
+            return jbody({ ok: true, id, pin: !!post.pin, count: st.posts.length }, 200, { 'cache-control': 'no-store' });
+          }
           if (p === '/plaza/posts') {
             const wait = await plazaCooldown(env, ['ip:' + ip, cid ? 'cid:' + cid : '']);
             if (wait > 0) {
@@ -4914,7 +5015,7 @@ export default {
             await plazaStamp(env, ['ip:' + ip, cid ? 'cid:' + cid : '']);
             return jbody({ ok: true, post: plazaPostOut(post, null), count: st.posts.length }, 200, { 'cache-control': 'no-store' });
           }
-          /* /plaza/react — 4종 리액션 토글 (v4.8.29 · like/lol/cry/fire) */
+          /* /plaza/react — 4감정 독립 복수 토글 (v4.8.30 · like/lol/cry/fire 각각 따로 켜고 끈다) */
           const id = String(body.id || '').slice(0, 40);
           const type = PLAZA_RX.includes(String(body.type || '')) ? String(body.type) : '';
           if (!id || !type) return jbody({ ok: false, error: 'id and type(like|lol|cry|fire) required' }, 400);
@@ -4923,19 +5024,21 @@ export default {
           if (!post) return jbody({ ok: false, error: 'post not found' }, 404);
           const ch = hash32(who);
           if (!st.rx[id] || typeof st.rx[id] !== 'object') st.rx[id] = {};
-          const prev = st.rx[id][ch] || null;
-          let mine = type;
-          if (prev === type) {
-            st.rx[id][ch] = undefined; delete st.rx[id][ch];
+          const prevSet = {};
+          for (const k of plazaMineOf(st.rx[id][ch])) prevSet[k] = true;
+          let on = false;
+          if (prevSet[type]) {
+            delete prevSet[type];
             post[type] = Math.max(0, num(post[type]) - 1);
-            mine = null;
           } else {
-            if (prev) post[prev] = Math.max(0, num(post[prev]) - 1);
+            prevSet[type] = true;
             post[type] = num(post[type]) + 1;
-            st.rx[id][ch] = type;
+            on = true;
           }
+          const mine = PLAZA_RX.filter((k) => prevSet[k]);
+          if (mine.length) st.rx[id][ch] = prevSet; else delete st.rx[id][ch];
           await plazaSave(env, st);
-          return jbody({ ok: true, id, like: Math.max(0, num(post.like)), lol: Math.max(0, num(post.lol)),
+          return jbody({ ok: true, id, type, on, like: Math.max(0, num(post.like)), lol: Math.max(0, num(post.lol)),
             cry: Math.max(0, num(post.cry)), fire: Math.max(0, num(post.fire)), mine }, 200, { 'cache-control': 'no-store' });
         }
         /* GET /plaza/posts */
@@ -4943,9 +5046,10 @@ export default {
         const who = cid ? 'cid:' + cid : (ip ? 'ip:' + ip : '');
         const ch = who ? hash32(who) : '';
         const st = await plazaLoad(env);
+        const sorted = st.posts.slice().sort((a, b) => ((b.pin ? 1 : 0) - (a.pin ? 1 : 0)) || (num(b.ts) - num(a.ts)));
         return jbody({
           ok: true, ts: Date.now(), count: st.posts.length,
-          posts: st.posts.map((x) => plazaPostOut(x, ch && st.rx[x.id] ? st.rx[x.id][ch] : null)),
+          posts: sorted.map((x) => plazaPostOut(x, ch && st.rx[x.id] ? st.rx[x.id][ch] : null)),
         }, 200, { 'cache-control': 'no-store' });
       }
 

@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.8.29';
+const VERSION = 'v4.8.30';
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');
@@ -418,6 +418,21 @@ function nxtLive(it) {
   return win ? nx : null;
 }
 function nxtLabel(nx) { return nx && nx.sess === 'pre' ? 'NXT 프리' : 'NXT 애프터'; }
+/* v4.8.30 · NXT 차트 마지막 봉 가격 — 프리·애프터 장중이면 NXT 현재가, 그날 NXT 마감(20:00) 후에는
+   NXT 마감 확정가(overPrice), 그 밖(정규장 등)에는 일반 현재가(state.quotes.p)를 쓴다. */
+function nxtLastPrice(it, refMs) {
+  const q = state.quotes[it.id];
+  if (!q) return NaN;
+  const nx = q.nx;
+  if (nx && nx.p > 0) {
+    if (nx.status === 'OPEN') return nx.p;
+    const np = tzParts(nx.ts || 0, TZ.KR);
+    const rc = tzParts(isNum(refMs) ? refMs : Date.now(), TZ.KR);
+    const same = np.y === rc.y && np.m === rc.m && np.d === rc.d;
+    if (same && np.hh * 60 + np.mi >= 1200) return nx.p;
+  }
+  return q.p;
+}
 function marketState(it) {
   const q = state.quotes[it.id];
   const mk = it.mk;
@@ -978,12 +993,15 @@ function applyNaver(datas, kind) {
     const lt = d.localTradedAt ? new Date(d.localTradedAt).getTime() : Date.now();
     state.quotes[id] = {
       p, c, pc: nxOn ? nx.pc : pcReg,
-      prev, nx: nxOn ? nx : null,
+      prev, nx: nxOn ? nx : null,   /* v4.8.30 · v4.8.29: 마감 후엔 null */
       open: num(d.openPriceRaw ?? d.openPrice), high: num(d.highPriceRaw ?? d.highPrice), low: num(d.lowPriceRaw ?? d.lowPrice),
       vol: num(d.accumulatedTradingVolumeRaw ?? d.accumulatedTradingVolume),
       ts: isNaN(lt) ? Date.now() : lt, src: '네이버', delayed: false,
       mst: d.marketStatus || '',
     };
+    /* v4.8.30 · NXT 마감 후에도 overMarketPriceInfo(overPrice·CLOSE·20:00)를 쥐고 있어
+       차트 마지막 20:00 봉의 종가를 실제 NXT 마감 확정가로 맞춘다. nxtLive() 는 status==='OPEN' 만 본다. */
+    if (nx) state.quotes[id].nx = nx;
     ok++;
   }
   return ok;
@@ -3456,8 +3474,10 @@ function maybeLiveTick() {
   if (q && q.stale) return;          // 직전 값 유지 중(일시 실패)이면 봉을 건드리지 않는다
   const last = CH.candles[CH.candles.length - 1];
   if (CH.lineOnly) {
-    if (last.c === p) return;
-    last.c = p;
+    const pl = (it.src === 'nstk' && isIntra(CH.range)) ? nxtLastPrice(it, last.t) : p;
+    const pv = (it.src === 'nstk' && isIntra(CH.range) && isNum(pl) && pl > 0) ? pl : p;
+    if (last.c === pv) return;
+    last.c = pv;
     updateChartLegend(); scheduleDraw();
     return;
   }
@@ -3480,6 +3500,11 @@ function maybeLiveTick() {
   const is24 = it.cat === 'coin' || is24hItem(it) || it.id === 'gold' || it.id === 'silver';
   // 24시간 자산(선물·환율·금리·귀금속)은 CNBC last_time이 늦게 찍히는 경우가 있어 폴링 시각을 쓴다
   const tsEff = is24 ? Math.max(ts, Date.now()) : ts;
+  /* v4.8.30 · NXT(nstk) 분봉은 마지막 봉 종가가 NXT 마감 확정가(장중엔 현재가)를 따라간다 */
+  if (it.src === 'nstk' && isIntra(CH.range)) {
+    const np = nxtLastPrice(it, last.t);
+    if (isNum(np) && np > 0) p = np;
+  }
   const unit = CH.unitMs;
   const b = bucketStart(tsEff, unit, it, CH.bucketMode);
   let changed = false;
@@ -3606,6 +3631,36 @@ function parseNaverMinute(arr) {
 function aggregateCandles(candles, ms) {
   return aggTo(candles, ms, null, 'kst');
 }
+/* v4.8.30 · NXT 마지막 봉 보정 — 네이버 1분봉의 마지막 봉(19:59 등)은 19:59:00~19:59:59 체결이라
+   라벨이 19:59 로 온다. 20:00 에 끝나는 마지막 봉(1m은 19:59, 5m는 19:55, 15m는 19:45, 30m는 19:30)을
+   20:00 마감 시각으로 옮기고 종가를 실제 NXT 마감 확정가(state.quotes.nx.p = overPrice)로 맞춘다.
+   (장중 실시간이면 현재가 반영, h/l 범위도 깨지지 않게 함께 보정) */
+function fixNxtLastBar(candles, it, unitMs) {
+  if (!candles || candles.length < 2 || it.src !== 'nstk' || !unitMs) return;
+  const q = state.quotes[it.id];
+  if (!q) return;
+  const last = candles[candles.length - 1];
+  const lp = tzParts(last.t, TZ.KR);
+  const endMs = last.t + unitMs;
+  const ep = tzParts(endMs, TZ.KR);
+  const ends2000 = ep.y === lp.y && ep.m === lp.m && ep.d === lp.d && ep.hh === 20 && ep.mi === 0;
+  const nx = q.nx && q.nx.p > 0 ? q.nx : null;
+  let p = NaN, move = false;
+  if (nx) {
+    const np = tzParts(nx.ts || 0, TZ.KR);
+    const nxSame = np.y === lp.y && np.m === lp.m && np.d === lp.d;
+    const nxMins = np.hh * 60 + np.mi;
+    if (nx.status === 'OPEN' && nxSame) p = nx.p;                         // 장중 — NXT 현재가
+    else if (nxSame && nxMins >= 1200 && ends2000) { p = nx.p; move = true; }   // 마감 후 — NXT 마감 확정가
+  }
+  if (!(p > 0) && q.p > 0) {
+    /* NXT 정보가 없을 때 — 현재가가 마지막 봉과 같은 날이면 그 값으로 */
+    const qp = tzParts(q.ts || 0, TZ.KR);
+    if (qp.y === lp.y && qp.m === lp.m && qp.d === lp.d) p = q.p;
+  }
+  if (move) last.t = endMs;      // 20:00 마감 봉으로 이동
+  if (p > 0) { last.c = p; last.h = Math.max(last.h, p); last.l = Math.min(last.l, p); }
+}
 async function naverCandles(it, range, sig) {
   const kind = it.src === 'nidx' ? 'index' : 'item';
   const t = tfMeta(range);
@@ -3620,6 +3675,7 @@ async function naverCandles(it, range, sig) {
     const bars = parseNaverMinute(parseJsonText(txt, '[{'));
     if (bars.length < 2) throw new Error('네이버 분봉 없음');
     const candles = range === '1m' ? bars : aggTo(bars, t.unit, it, 'kst');
+    if (it.src === 'nstk') fixNxtLastBar(candles, it, t.unit);   /* v4.8.30 · NXT 마지막 봉 20:00 · 마감 확정가 */
     if (candles.length < 2) throw new Error('네이버 분봉 없음');
     return { candles, prev: state.quotes[it.id]?.prev ?? null, src: `네이버 · ${t.label}`, unitMs: t.unit, bucketMode: 'kst' };
   }
@@ -3855,6 +3911,21 @@ async function naverLineChart(it, range) {
       return { t: msKst(+s.slice(0,4), +s.slice(4,6), +s.slice(6,8), +s.slice(8,10), +s.slice(10,12)), v: num(d.currentPrice) };
     }).filter(p => isNum(p.v));
     if (pts.length < 2) throw new Error('분봉 없음');
+    if (it.src === 'nstk') {
+      /* v4.8.30 · 선차트도 마지막 점을 20:00 마감 시각 · NXT 마감 확정가로 */
+      const last = pts[pts.length - 1];
+      const lp = tzParts(last.t, TZ.KR);
+      const q = state.quotes[it.id];
+      const nx = q && q.nx && q.nx.p > 0 ? q.nx : null;
+      if (nx) {
+        const np = tzParts(nx.ts || 0, TZ.KR);
+        const same = np.y === lp.y && np.m === lp.m && np.d === lp.d;
+        const nxMins = np.hh * 60 + np.mi;
+        if (same && nx.status !== 'OPEN' && nxMins >= 1200 && lp.hh === 19 && lp.mi === 59) {
+          last.t = msKst(lp.y, lp.m, lp.d, 20, 0); last.v = nx.p;
+        } else if (same && nx.status === 'OPEN') { last.v = nx.p; }
+      }
+    }
     return { pts: downsample(pts, 160), prev: state.quotes[it.id]?.prev ?? null, src:'네이버 분봉' };
   }
   const days = t.kind === 'day' ? 260 : t.kind === 'week' ? 1825 : 3650;

@@ -138,6 +138,9 @@ def main():
                     help="GEMINI_KEY 시크릿에 넣을 무료 Gemini 키 파일(한 줄에 하나) · --no-gemini 면 건너뜀")
     ap.add_argument("--gemini-max", type=int, default=2, help="키 파일에서 앞에서 몇 개까지 쓸지(기본 2)")
     ap.add_argument("--no-gemini", action="store_true")
+    # v4.8.30 · 대나무숲 관리자 PIN 시크릿 — 환경변수 PLAZA_ADMIN_PIN 으로만 받고 값은 출력하지 않는다
+    ap.add_argument("--plaza-pin", default=os.environ.get("PLAZA_ADMIN_PIN", ""),
+                    help="PLAZA_ADMIN_PIN 시크릿 등록(환경변수 PLAZA_ADMIN_PIN) — 비어 있으면 기존 시크릿 유지")
     ap.add_argument("--compat", default="2024-12-01")
     a = ap.parse_args()
 
@@ -158,6 +161,8 @@ def main():
     ok = upload(a.source, meta)
     if not ok:
         sys.exit(1)
+    if a.plaza_pin:
+        put_secret("PLAZA_ADMIN_PIN", a.plaza_pin)
     # v1.8.5 · 8타임(국장 4·미장 4) 자동 생성 크론 — 단일 */5 크론 + 워커 내부 시각 판별
     if not a.no_schedules:
         if not put_schedules():
