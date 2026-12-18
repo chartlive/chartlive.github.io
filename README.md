@@ -29,7 +29,7 @@
   - `icons/favicon-64.png`: 64×64 파비콘 신규 + `index.html` `<link rel="icon" sizes="64x64">`
 - 버전 범프: `app.js` `v4.8.12` · `index.html` `?v=4.8.12` · `sw.js` `ml-v4.8.12`(정적 셸에 `favicon-64.png`·`icon-maskable-512.png` 추가)
 - **OG 공유 배너(1200×630)는 보류** — 후보 8종(`downloads/og-banner-candidates/og-banner-1~8.png`, `contact-sheet.png`) 중 사용자 선택 후 확정·적용 예정. 그때까지 `og:image`는 `icons/icon-512.png` 유지, 워커(`worker/index.js`) 기본 배너 연결도 보류.
-- 검증: `tests/verify_v4812_icons.py --local` **23/23 통과** · 라이브 **24/24 통과** — 아이콘 5종 200·디코드·크기 확인, 확정 마크 리사이즈와 픽셀 diff 0.00, 실행 중 앱 v4.8.12·하단 '시장'→상단 카테고리 탭 클릭 전환·검색 열림, JS 예외 0·콘솔 오류 0, SW 캐시 `ml-v4.8.12` 활성 및 새 아이콘 5종 캐시 저장 확인.
+- 검증: `tests/verify_v4812_icons.py --local` **23/23 통과** · 라이브 **25/25 통과** — 아이콘 5종 200·디코드·크기 확인, 확정 마크 리사이즈와 픽셀 diff 0.00, 실행 중 앱 v4.8.12·하단 '시장'→상단 카테고리 탭 클릭 전환·검색 열림, JS 예외 0·콘솔 오류 0, SW 캐시 `ml-v4.8.12` 활성 및 새 아이콘 5종 캐시 저장 확인.
 - 스크린샷: `screenshots/v4812-icons.png` · `v4812-icons-local-home.png` · `v4812-icons-live-home.png`
 
 ## v4.8.11 🖼️ 시황 리포트 카드 '단 1장 고화질 2단 대시보드' — 카톡 공유용 한 장 정리
