@@ -1851,6 +1851,123 @@ function rankShape(list, type, market, limit) {
   return { type, market: market || 'all', rows };
 }
 
+/* ── /etf/kr · 국내 상장 ETF 전체 목록 (v4.8.27) ────────────────────
+   네이버 금융 etfItemList.nhn(etfType=0) 한 번 호출로 상장 ETF 전체(~1,200종)를 받아
+   20초 KV·인메모리 캐시 후 서버에서 정렬·분류·검색·limit 한다.
+   실측 단위(2026-12-18): amonut = 백만원(069500 KODEX 200: 1,414,371 → 1조 4,144억원)
+                          marketSum = 억원(209,756 → 20조 9,756억원)
+                          nav = 원, threeMonthEarnRate = %, changeRate = % */
+const ETF_URL = 'https://finance.naver.com/api/sise/etfItemList.nhn?etfType=0&targetColumn=market_sum&sortOrder=desc';
+const ETF_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+const ETF_KV_KEY = 'etf_kr_v1';
+const ETF_TTL_MS = 20000;
+const ETF_LIMIT_DEF = 60;
+const ETF_LIMIT_MAX = 200;
+const ETF_SORTS = ['cap', 'value', 'up', 'down'];
+let memEtf = null;          // { ts, list, src }
+function etfLimitParam(v) {
+  const n = parseInt(v, 10);
+  if (!Number.isFinite(n) || n <= 0) return ETF_LIMIT_DEF;
+  return Math.min(ETF_LIMIT_MAX, Math.max(1, n));
+}
+function etfTabParam(v) {
+  const n = parseInt(v, 10);
+  return Number.isFinite(n) && n >= 1 && n <= 7 ? n : 0;
+}
+async function naverEtfList() {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 12000);
+  try {
+    const r = await fetch(ETF_URL, {
+      signal: ctl.signal,
+      headers: { 'user-agent': ETF_UA, accept: 'application/json, text/plain, */*', 'accept-language': 'ko-KR,ko;q=0.9', referer: 'https://finance.naver.com/' },
+    });
+    if (!r.ok) throw new Error('naver etf ' + r.status);
+    const buf = await r.arrayBuffer();
+    let txt = '';
+    try { txt = new TextDecoder('euc-kr').decode(buf); }
+    catch (_) { txt = new TextDecoder('utf-8').decode(buf); }
+    let j = null;
+    try { j = JSON.parse(txt); } catch (_) { throw new Error('naver etf parse fail'); }
+    const arr = j && j.result && Array.isArray(j.result.etfItemList) ? j.result.etfItemList : null;
+    if (!arr || !arr.length) throw new Error('naver etf empty');
+    return arr;
+  } finally { clearTimeout(timer); }
+}
+/* 원본 etfItemList → 앱이 쓰는 필드로 정리(단위 변환 포함) */
+function etfShape(raw) {
+  const price = num(raw.nowVal);
+  const diff = num(raw.changeVal);
+  const pct = num(raw.changeRate);
+  const tab = parseInt(raw.etfTabCode, 10) || 0;
+  const nav = raw.nav == null ? null : num(raw.nav);
+  const r3m = raw.threeMonthEarnRate == null ? null : num(raw.threeMonthEarnRate);
+  const vol = num(raw.quant);
+  const amonutM = num(raw.amonut);             // 백만원
+  const val = Math.round(amonutM * 1e6);       // 원
+  const capEok = num(raw.marketSum);           // 억원
+  return {
+    code: String(raw.itemcode || ''), name: String(raw.itemname || ''), tab,
+    price, diff, pct, nav, r3m, vol,
+    val, valEok: Math.round(amonutM) / 100, valText: wonText(val),
+    cap: capEok, capText: wonText(capEok * 1e8),
+  };
+}
+async function etfKrRaw(env) {
+  const now = Date.now();
+  if (memEtf && now - memEtf.ts < ETF_TTL_MS) return memEtf;
+  if (env.KIS_KV) {
+    try {
+      const kv = await env.KIS_KV.get(ETF_KV_KEY, 'json');
+      if (kv && Array.isArray(kv.list) && kv.list.length && now - num(kv.ts) < ETF_TTL_MS) {
+        memEtf = { ts: num(kv.ts), list: kv.list, src: 'kv' };
+        return memEtf;
+      }
+    } catch (_) {}
+  }
+  try {
+    const raw = await naverEtfList();
+    const list = raw.map(etfShape).filter((x) => x.code && x.name);
+    const ts = Date.now();
+    memEtf = { ts, list, src: 'naver' };
+    if (env.KIS_KV) { try { await env.KIS_KV.put(ETF_KV_KEY, JSON.stringify({ ts, list }), { expirationTtl: 6 * 3600 }); } catch (_) {} }
+    return memEtf;
+  } catch (e) {
+    /* 네이버가 잠시 막혀도 직전 성공본(KV)은 버리지 않는다 */
+    if (env.KIS_KV) {
+      try {
+        const kv = await env.KIS_KV.get(ETF_KV_KEY, 'json');
+        if (kv && Array.isArray(kv.list) && kv.list.length) { memEtf = { ts: num(kv.ts), list: kv.list, src: 'stale' }; return memEtf; }
+      } catch (_) {}
+    }
+    if (memEtf && Array.isArray(memEtf.list) && memEtf.list.length) return Object.assign({}, memEtf, { src: 'stale' });
+    throw e;
+  }
+}
+function etfKrShape(list, sort, tab, q, limit) {
+  const qq = String(q || '').trim().toLowerCase();
+  const qn = qq.replace(/\s+/g, '');
+  const counts = { all: list.length };
+  for (let t = 1; t <= 7; t++) counts[t] = 0;
+  const byTab = [];
+  for (const x of list) {
+    if (counts[x.tab] != null) counts[x.tab] += 1;
+    if (tab && x.tab !== tab) continue;
+    if (qq) {
+      const nmL = x.name.toLowerCase();
+      const hit = nmL.includes(qq) || (qn && nmL.replace(/\s+/g, '').includes(qn)) || x.code.includes(qq);
+      if (!hit) continue;
+    }
+    byTab.push(x);
+  }
+  const cmp = sort === 'value' ? (a, b) => (b.val - a.val) || (b.cap - a.cap)
+    : sort === 'up' ? (a, b) => (b.pct - a.pct) || (b.cap - a.cap)
+    : sort === 'down' ? (a, b) => (a.pct - b.pct) || (b.cap - a.cap)
+    : (a, b) => (b.cap - a.cap) || (b.val - a.val);
+  const sorted = byTab.slice().sort(cmp);
+  return { counts, matched: sorted.length, items: sorted.slice(0, limit) };
+}
+
 /* ── /poll · 1일 1투표 + 한줄 의견 ────────────────────────────── */
 const POLL_Q = '내일 코스피, 오른다 vs 내린다';
 const POLL_COMMENT_MAX = 80;
@@ -3848,7 +3965,7 @@ export default {
       if (p === '/' || p === '/health') {
         return jbody({ ok: true, service: 'chartlive-proxy', v: '1.8.6', site: '4.8.23', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           kv: !!env.KIS_KV, ai: !!env.AI, aiModel: AI_OK_MODEL || '',
-          feats: ['hangang', 'trend/futures', 'ranking/kr', 'poll', 'translate', 'ai/chat', 'share', 'report/daily', 'report/cron', 'short', 'report/v484', 'report/8slot', 'report/live', 'report/list', 'fut_intraday', 'fut_night', 'cftc', 'visit'],
+          feats: ['hangang', 'trend/futures', 'ranking/kr', 'etf/kr', 'poll', 'translate', 'ai/chat', 'share', 'report/daily', 'report/cron', 'short', 'report/v484', 'report/8slot', 'report/live', 'report/list', 'fut_intraday', 'fut_night', 'cftc', 'visit'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
           keyHint: String(env.KIS_APP_KEY || '').slice(-2), night: nightNow(), t: new Date().toISOString() });
       }
@@ -4266,6 +4383,26 @@ export default {
           }, shaped, { note: err ? String(err).slice(0, 120) : '' });
         });
         return jbody(d, 200, { 'cache-control': 'public, max-age=' + (d && d.ok ? 15 : 5) });
+      }
+
+      /* ── v4.8.27 · 국내 상장 ETF : /etf/kr?sort=cap|value|up|down&tab=0~7&q=&limit=60 ── */
+      if (p === '/etf/kr') {
+        const sortQ = String(url.searchParams.get('sort') || 'cap').toLowerCase();
+        const sort = ETF_SORTS.includes(sortQ) ? sortQ : 'cap';
+        const tab = etfTabParam(url.searchParams.get('tab'));
+        const q = String(url.searchParams.get('q') || '').trim().slice(0, 40);
+        const lim = etfLimitParam(url.searchParams.get('limit'));
+        try {
+          const raw = await etfKrRaw(env);
+          const shaped = etfKrShape(raw.list, sort, tab, q, lim);
+          return jbody({
+            ok: true, src: raw.src, ts: Date.now(), dataTs: raw.ts, unit: { val: '원', cap: '억원' },
+            sort, tab, q, limit: lim, total: raw.list.length, matched: shaped.matched,
+            counts: shaped.counts, items: shaped.items,
+          }, 200, { 'cache-control': 'public, max-age=15' });
+        } catch (e) {
+          return jbody({ ok: false, error: String((e && e.message) || e).slice(0, 160) }, 502);
+        }
       }
 
       /* ── v1.6.0 · 1일 1투표 + 한줄 의견 (GET 조회 / POST 투표) ── */

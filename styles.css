@@ -1683,3 +1683,26 @@ main{ padding-bottom:calc(var(--nav-h) + 26px + env(safe-area-inset-bottom)); }
 .chart-sess button em{ font-style:normal; font-size:9px; font-weight:700; color:var(--tx-3); margin-left:2px; }
 .chart-sess button.on{ background:var(--accent-soft); border-color:color-mix(in srgb, var(--accent) 45%, transparent); color:var(--accent); }
 .chart-sess button.on em{ color:color-mix(in srgb, var(--accent) 75%, var(--tx-3)); }
+
+/* ═════════ v4.8.27 · 🧺 국내 ETF 전용 뷰 ═════════ */
+.badge.etf{ color:#e07b39; border-color:rgba(224,123,57,.34); background:rgba(224,123,57,.11); }
+:root[data-theme="light"] .badge.etf{ color:#b45309; }
+.etfview{ padding-bottom:4px; }
+.etfbar{ padding-top:8px; padding-bottom:0; }
+.etfbar + .etfbar{ padding-top:6px; }
+.etfsearch{ padding:8px 14px 4px; }
+.etfsearch .searchbox{ height:38px; border-radius:11px; }
+.etfsearch .searchbox input{ font-size:13.5px; }
+.etfsearch .clearbtn{ font-size:11px; font-weight:800; }
+.etfview .sec{ margin-top:6px; }
+.etfview .sec span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.row.etfrow{ grid-template-columns:minmax(0,1fr) max-content; min-height:76px; padding-top:10px; padding-bottom:10px; }
+.row.etfrow .r-price{ padding-left:6px; }
+.row.etfrow .px{ font-size:15.5px; }
+.etf-cat{ padding:1px 4px; border-radius:4px; font-size:9px; font-weight:800; line-height:1.2; color:var(--tx-2); background:color-mix(in srgb, var(--tx-3) 13%, transparent); white-space:nowrap; }
+.etf-s{ display:flex; flex-wrap:wrap; gap:2px 8px; margin-top:3px; font-size:10px; font-weight:600; color:var(--tx-3); letter-spacing:-.1px; }
+.etf-s b{ font-weight:800; color:var(--tx-2); font-variant-numeric:tabular-nums; }
+.etf-s b.up{ color:var(--up); }
+.etf-s b.down{ color:var(--down); }
+.etf-s b.flat{ color:var(--tx-2); }
+.sempty .ghost.tiny{ margin-top:8px; }

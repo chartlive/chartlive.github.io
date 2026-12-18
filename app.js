@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.8.26';
+const VERSION = 'v4.8.27';
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');
@@ -42,6 +42,7 @@ const CATS = [
   { id: 'fut',   label: '선물',     icon: '📈' },
   { id: 'stk',   label: '주식',     icon: '🏢' },
   { id: 'semi',  label: '반도체',   icon: '💾' },
+  { id: 'etf',   label: '국내 ETF', icon: '🧺' },
   { id: 'cmd',   label: '원자재',   icon: '🛢️' },
   { id: 'fx',    label: '환율',     icon: '💱' },
   { id: 'coin',  label: '암호화폐', icon: '🪙' },
@@ -880,7 +881,7 @@ function applyNaver(datas, kind) {
       id = it ? it.id : null;
     } else {
       const it = ITEMS.find(x => x.src === 'nstk' && x.key === code);
-      id = it ? it.id : ('kx:' + code);
+      id = it ? it.id : (etfAll.codeId[code] || ('kx:' + code));
     }
     if (!id) continue;
     const nx = nxtParse(d);
@@ -1241,6 +1242,246 @@ async function loadCoinAll() {
   saveCache();
 }
 
+/* ══════════════════════════════════════════════════════════════
+   소스 3c. 🧺 국내 상장 ETF 전체 (약 1,200종 · v4.8.27)
+   · 워커 /etf/kr 가 네이버 금융 etfItemList 전체를 20초 캐시하고
+     sort(cap|value|up|down) · tab(0~7) · q(이름/코드) · limit(1~200) 로 골라 준다.
+   · 항목은 etf_<코드> 로 등록 — 기존 상세 시트(openSheet)의 분봉·일봉·주봉·월봉·년봉·
+     AI 종합 분석·차트 캡처·⭐ 즐겨찾기가 그대로 동작한다.
+   · ⭐ 담은 ETF 정의는 ml.etf.watch.1 에 남겨 새로고침 뒤에도 관심목록에 보인다. */
+const ETF_WATCH_KEY = 'ml.etf.watch.1';
+const etfAll = {
+  reg: {}, codeId: {}, meta: {},     // id → item / code → id / id → {nav,r3m,val,cap,valText,capText,tab}
+  items: [], counts: null, total: 0, matched: 0,
+  sig: '', at: 0, ts: 0, src: '', err: '', busy: false, seq: 0, reqSig: '', qTimer: 0,
+};
+const etfView = { sort: 'cap', tab: '0', q: '', limit: 60 };
+const ETF_SORTS = [['cap', '시총순'], ['value', '거래대금'], ['up', '상승률'], ['down', '하락률']];
+const ETF_TABS = [['0', '전체'], ['1', '국내지수'], ['2', '업종·테마'], ['3', '파생·레버'], ['4', '해외'], ['6', '채권']];
+const ETF_TAB_NAME = { 1: '국내지수', 2: '업종·테마', 3: '파생·레버', 4: '해외', 5: '원자재', 6: '채권', 7: '기타' };
+function etfSigOf() { return etfView.sort + '|' + etfView.tab + '|' + String(etfView.q || '').trim(); }
+function etfQuery() {
+  const q = String(etfView.q || '').trim();
+  return '/etf/kr?sort=' + encodeURIComponent(etfView.sort) + '&tab=' + encodeURIComponent(etfView.tab) +
+    '&limit=' + etfView.limit + (q ? '&q=' + encodeURIComponent(q) : '');
+}
+function ensureEtfItem(code, name, tab) {
+  const id = 'etf_' + code;
+  let it = etfAll.reg[id];
+  if (!it) {
+    it = { id, ko: name || code, en: '', tk: code, cat: 'etf', src: 'nstk', key: code,
+      dp: 0, unit: 'KRW', badge: 'ETF', mk: 'KR', etfTab: num(tab) || 0, ysym: code + '.KS', dyn: true };
+    etfAll.reg[id] = it;
+  } else {
+    if (name) it.ko = name;
+    if (num(tab)) it.etfTab = num(tab);
+  }
+  etfAll.codeId[code] = id;
+  return it;
+}
+/* ⭐ 담아 둔 ETF 정의 복원 — 목록을 받기 전에도 itemById·관심종목 탭이 찾을 수 있게 */
+function etfRestoreWatch() {
+  const saved = LS.get(ETF_WATCH_KEY, null);
+  if (!saved || typeof saved !== 'object') return;
+  for (const id of Object.keys(saved)) {
+    const x = saved[id];
+    if (x && x.code) ensureEtfItem(String(x.code), x.name || '', x.tab);
+  }
+}
+function etfPersistWatch() {
+  const out = {};
+  for (const id of state.watch) {
+    const it = etfAll.reg[id];
+    if (it) out[id] = { code: it.key, name: it.ko, tab: it.etfTab || 0 };
+  }
+  LS.set(ETF_WATCH_KEY, out);
+}
+function applyEtfList(j, sig) {
+  const arr = Array.isArray(j && j.items) ? j.items : [];
+  const items = [];
+  for (const r of arr) {
+    if (!r || !r.code) continue;
+    const it = ensureEtfItem(String(r.code), r.name || '', r.tab);
+    etfAll.meta[it.id] = {
+      tab: num(r.tab), nav: isNum(r.nav) ? r.nav : NaN, r3m: isNum(r.r3m) ? r.r3m : NaN,
+      vol: num(r.vol), val: num(r.val), valText: r.valText || '', cap: num(r.cap), capText: r.capText || '',
+    };
+    const p = num(r.price);
+    if (p > 0) {
+      const d = num(r.diff);
+      state.quotes[it.id] = {
+        p, c: isNum(d) ? d : NaN, pc: num(r.pct), prev: isNum(d) ? p - d : NaN, vol: num(r.vol),
+        ts: num(j.ts) || Date.now(), src: '네이버', delayed: false, mst: '',
+      };
+    }
+    items.push(it);
+  }
+  etfAll.items = items;
+  if (j.counts) etfAll.counts = j.counts;
+  etfAll.total = num(j.total) || etfAll.total;
+  etfAll.matched = num(j.matched) || items.length;
+  etfAll.ts = num(j.dataTs) || num(j.ts) || Date.now();
+  etfAll.at = Date.now();
+  etfAll.src = j.src || '';
+  etfAll.sig = sig;
+  etfAll.err = '';
+}
+async function loadEtfKr(force) {
+  const sig = etfSigOf();
+  if (!force && etfAll.sig === sig && etfAll.at && Date.now() - etfAll.at < 12000) return etfAll.items;
+  if (etfAll.busy && etfAll.reqSig === sig) return etfAll.items;
+  const my = ++etfAll.seq;
+  etfAll.busy = true; etfAll.reqSig = sig;
+  try {
+    const j = await mlApiJSON(etfQuery(), 15000);
+    if (my !== etfAll.seq) return etfAll.items;
+    if (!j || !j.ok) throw new Error((j && j.error) || 'ETF 목록 오류');
+    applyEtfList(j, sig);
+  } catch (e) {
+    if (my === etfAll.seq) etfAll.err = String((e && e.message) || e);
+  } finally {
+    if (my === etfAll.seq) etfAll.busy = false;
+  }
+  if (my === etfAll.seq && state.tab === 'etf') etfPaintView();
+  return etfAll.items;
+}
+
+/* ── 🧺 국내 ETF 전용 뷰 ───────────────────────────────── */
+function etfRowHtml(it) {
+  const m = etfAll.meta[it.id] || {};
+  const q = state.quotes[it.id] || {};
+  const ch = changePair(it, q);
+  const r3m = isNum(m.r3m) ? m.r3m : NaN;
+  const r3mTxt = isNum(r3m) ? (r3m > 0 ? '+' : '') + r3m.toFixed(2) + '%' : '–';
+  const navTxt = isNum(m.nav) ? fmt(m.nav, m.nav >= 100 ? 0 : 2) : '–';
+  return `<button class="row etfrow" data-id="${it.id}" type="button">
+    <div class="r-main">
+      <div class="r-name"><span>${escHtml(nm(it))}</span></div>
+      <div class="r-meta"><span class="badge etf">ETF</span><span class="r-tk">${escHtml(it.key)}</span><span class="etf-cat">${escHtml(ETF_TAB_NAME[m.tab] || '')}</span></div>
+      <div class="etf-s"><span>NAV <b>${navTxt}</b></span><span>3개월 <b class="${dirOf(r3m)}">${r3mTxt}</b></span></div>
+      <div class="etf-s"><span>거래대금 <b>${escHtml(m.valText || '–')}</b></span><span>시총 <b>${escHtml(m.capText || '–')}</b></span></div>
+    </div>
+    <div class="r-price">
+      <span class="px ${ch.cls}">${pricePlainHTML(it, q)}</span>
+      <span class="chg ${ch.cls}"><i>${ch.abs}</i>${ch.pct ? `<em class="pct">${ch.pct}</em>` : ''}</span>
+    </div>
+  </button>`;
+}
+function etfBarHtml() {
+  const q = etfView.q || '';
+  const c = etfAll.counts || null;
+  const cntEl = (k) => {
+    if (!c) return '';
+    const n = k === '0' ? num(c.all) : num(c[k]);
+    return `<em>${isNum(n) ? fmt(n, 0) : '0'}</em>`;
+  };
+  return `<div class="coinbar etfbar" id="etfSortBar" role="group" aria-label="정렬">
+      ${ETF_SORTS.map(([k, lb]) => `<button type="button" class="cchip${etfView.sort === k ? ' on' : ''}" data-etfsort="${k}" aria-pressed="${etfView.sort === k}">${lb}</button>`).join('')}
+    </div>
+    <div class="coinbar etfbar" id="etfTabBar" role="group" aria-label="분류">
+      ${ETF_TABS.map(([k, lb]) => `<button type="button" class="cchip${etfView.tab === k ? ' on' : ''}" data-etftab="${k}" aria-pressed="${etfView.tab === k}">${lb}${cntEl(k)}</button>`).join('')}
+    </div>
+    <div class="etfsearch">
+      <div class="searchbox">
+        <svg class="si" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input id="etfQ" type="search" value="${escAttr(q)}" placeholder="ETF 이름·코드 검색 (예: KODEX, TIGER, S&P, 반도체, 배당)" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="ETF 검색" />
+        <button class="clearbtn" id="etfQClear" type="button" aria-label="지우기"${q ? '' : ' hidden'}>✕</button>
+      </div>
+    </div>`;
+}
+function etfSecHtml() {
+  const sl = (ETF_SORTS.find((x) => x[0] === etfView.sort) || ['', '시총순'])[1];
+  const q = etfView.q.trim();
+  let em = '…';
+  if (etfAll.sig === etfSigOf()) {
+    const shown = etfAll.items.length, matched = etfAll.matched || shown;
+    if (matched > shown) em = `${fmt(shown, 0)} / ${fmt(matched, 0)}`;
+    else if (etfView.tab === '0' && !q && etfAll.total > shown) em = `${fmt(shown, 0)} / ${fmt(etfAll.total, 0)}`;
+    else em = fmt(shown, 0);
+  }
+  return `<div class="sec" id="etfSec"><span>🧺 국내 ETF · ${sl}${q ? ' · ' + escHtml(q) : ''}</span><em id="etfCount">${em}</em></div>`;
+}
+function etfRowsHtml() {
+  if (etfAll.sig !== etfSigOf()) return `<div class="sloading"><span class="spinner"></span> ETF 목록을 불러오는 중…</div>`;
+  if (!etfAll.items.length) {
+    if (etfAll.err) return `<div class="sempty">ETF 목록을 불러오지 못했어요.<br>잠시 뒤 다시 시도해 주세요.<br><button class="ghost tiny" id="etfRetry" type="button">다시 시도</button></div>`;
+    return `<div class="sempty">찾는 ETF가 없어요.<br>검색어나 분류를 바꿔 보세요.</div>`;
+  }
+  return etfAll.items.map(etfRowHtml).join('');
+}
+function bindEtfRows(host) {
+  const root = host || document;
+  root.querySelectorAll('#etfRows .etfrow').forEach((el) => { el.onclick = () => openSheet(el.dataset.id); });
+  const rt = root.querySelector('#etfRetry');
+  if (rt) rt.onclick = () => { etfAll.at = 0; loadEtfKr(true); };
+}
+function bindEtfView(host) {
+  host.querySelectorAll('[data-etfsort]').forEach((b) => {
+    b.onclick = () => {
+      if (etfView.sort === b.dataset.etfsort) return;
+      etfView.sort = b.dataset.etfsort;
+      renderList();
+    };
+  });
+  host.querySelectorAll('[data-etftab]').forEach((b) => {
+    b.onclick = () => {
+      if (etfView.tab === b.dataset.etftab) return;
+      etfView.tab = b.dataset.etftab;
+      renderList();
+    };
+  });
+  const inp = host.querySelector('#etfQ');
+  const clr = host.querySelector('#etfQClear');
+  if (inp) {
+    inp.oninput = () => {
+      etfView.q = inp.value;
+      if (clr) clr.hidden = !inp.value;
+      clearTimeout(etfAll.qTimer);
+      etfAll.qTimer = setTimeout(() => { loadEtfKr(true); }, 220);
+    };
+    inp.onkeydown = (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); clearTimeout(etfAll.qTimer); loadEtfKr(true); try { inp.blur(); } catch (_) {} }
+    };
+  }
+  if (clr) clr.onclick = () => {
+    etfView.q = '';
+    if (inp) { inp.value = ''; try { inp.focus(); } catch (_) {} }
+    clr.hidden = true;
+    clearTimeout(etfAll.qTimer);
+    loadEtfKr(true);
+  };
+  bindEtfRows(host);
+}
+/* 응답 뒤 행·개수만 다시 그린다 — 검색 입력 중에는 칸을 다시 만들지 않는다(포커스 유지) */
+function etfPaintView() {
+  const host = $('#list');
+  if (!host || state.tab !== 'etf') return;
+  const rows = host.querySelector('#etfRows');
+  if (rows) { rows.innerHTML = etfRowsHtml(); bindEtfRows(host); }
+  const sec = host.querySelector('#etfSec');
+  if (sec) sec.outerHTML = etfSecHtml();
+  const c = etfAll.counts;
+  if (c) host.querySelectorAll('[data-etftab]').forEach((b) => {
+    const k = b.dataset.etftab;
+    let em = b.querySelector('em');
+    if (!em) { em = document.createElement('em'); b.appendChild(em); }
+    const n = k === '0' ? num(c.all) : num(c[k]);
+    em.textContent = isNum(n) ? fmt(n, 0) : '0';
+  });
+  host.querySelectorAll('[data-etftab]').forEach((b) => { const on = b.dataset.etftab === etfView.tab; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+  host.querySelectorAll('[data-etfsort]').forEach((b) => { const on = b.dataset.etfsort === etfView.sort; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+}
+function renderEtfList(host) {
+  host.innerHTML = `<div class="etfview">
+      ${etfBarHtml()}
+      ${etfSecHtml()}
+      <div id="etfRows">${etfRowsHtml()}</div>
+      <div class="listfoot">ETF 시세·NAV·수익률은 네이버 금융 기준이에요.<br>시세는 참고용이며 투자 판단의 책임은 본인에게 있습니다.</div>
+    </div>`;
+  bindEtfView(host);
+  if (etfAll.sig !== etfSigOf() || !etfAll.at || Date.now() - etfAll.at > 20000) loadEtfKr(true);
+}
+
 /* ── 소스 4. 금·은 현물 폴백 (CNBC 현물 XAU=·XAG= 이전에 먼저 그릴 때만) ──
    금·은 가격·등락률·전일가·차트는 모두 CNBC 현물(XAU=·XAG=)을 쓴다.
    CNBC 현물 시세를 아직 못 받았을 때만 gold-api의 현재가로 빈칸을 채운다(등락은 계산하지 않는다). */
@@ -1503,6 +1744,7 @@ const SRC = {
   kis:     { last:0, min:0,     lock:false, fails:0, next:0 },
   coin:    { last:0, min:0,     lock:false, fails:0, next:0 },
   coinall: { last:0, min:15000, lock:false, fails:0, next:0 },
+  etf:     { last:0, min:15000, lock:false, fails:0, next:0 },   // v4.8.27 · 국내 ETF 목록(워커 캐시 20초)
   metals:  { last:0, min:25000, lock:false, fails:0, next:0 },
   nstk:    { last:0, min:10000, lock:false, fails:0, next:0 },
   nidx:    { last:0, min:20000, lock:false, fails:0, next:0 },
@@ -1554,16 +1796,21 @@ async function tick(force) {
   run('coin', () => loadCoins(), force);
   run('coinall', () => loadCoinAll(), force);
   run('metals', () => loadMetals(), force);
+  /* v4.8.27 · 국내 ETF 목록 — ETF 탭·⭐담은 ETF·ETF 상세 시트를 보고 있을 때만 */
+  if (state.tab === 'etf' || (sheetOpen && CH.item && CH.item.cat === 'etf') || state.watch.some((id) => id.indexOf('etf_') === 0)) run('etf', () => loadEtfKr(), force);
 
   if (!krDetail) {
     const krCodes = allItems().filter(it => it.src === 'nstk').map(it => it.key);
-    if (krCodes.length) run('nstk', () => loadNaverStocks(krCodes.slice(0, 24)), force);
+    /* v4.8.27 · ⭐ 담은 ETF 코드도 네이버 폴링에 함께 넣어 관심종목 시세를 갱신한다 */
+    const wEtf = state.watch.filter((id) => id.indexOf('etf_') === 0).map((id) => id.slice(4));
+    const pollKr = krCodes.concat(wEtf.filter((c) => !krCodes.includes(c))).slice(0, 24);
+    if (pollKr.length) run('nstk', () => loadNaverStocks(pollKr), force);
     const krIdx = allItems().filter(it => it.src === 'nidx').map(it => it.key);
     if (krIdx.length) run('nidx', () => loadNaverIdx(krIdx), force);
     if (force || Date.now() - sparkFetched.at > SRC.spark.min) run('spark', () => loadSparks(), force);
     // 보이는 국내 종목 스파크라인 (천천히 채움)
     const list = visibleItems();
-    list.filter(it => it.src === 'nstk' || it.src === 'nidx').slice(0, 14).forEach(it => queueKrSpark(it));
+    list.filter(it => (it.src === 'nstk' || it.src === 'nidx') && it.cat !== 'etf').slice(0, 14).forEach(it => queueKrSpark(it));
   }
   paint();
   saveCache();
@@ -1622,7 +1869,7 @@ function allItems() {
   return ITEMS.concat(coinAll.list, Object.values(state.custom));
 }
 function itemById(id) {
-  return ITEMS.find(i => i.id === id) || state.custom[id] || coinAll.reg[id] || null;
+  return ITEMS.find(i => i.id === id) || state.custom[id] || coinAll.reg[id] || etfAll.reg[id] || null;
 }
 function watched() {
   return state.watch.map(id => itemById(id)).filter(Boolean);
@@ -1631,6 +1878,8 @@ function visibleItems() {
   if (state.tab === 'watch') return orderedFor('watch', watched());
   /* 암호화폐 탭 = 업비트 원화마켓 전체(거래대금 순). 아직 못 받았으면 수동 6종만 */
   if (state.tab === 'coin' && coinRows().length) return orderedFor('coin', coinRows());
+  /* v4.8.27 · 국내 ETF 탭 = 워커 /etf/kr 가 골라 준 순서 그대로 */
+  if (state.tab === 'etf') return etfAll.sig === etfSigOf() ? etfAll.items.slice() : [];
   const out = [];
   for (const it of allItems()) {
     if (it.cat === state.tab) { out.push(it); continue; }
@@ -1708,6 +1957,7 @@ function resetItemOrder(cat) { saveOrder(cat, null); }
 function selectTab(id) {
   if (!catOf(id)) return;
   state.tab = id;
+  if (id === 'etf' && state.reorder) state.reorder = false;   // v4.8.27 · ETF 탭은 정렬 칩으로 정렬한다
   setNav(id === 'watch' ? 'watch' : 'market');
   buildTabs();
   renderList();
@@ -1733,6 +1983,13 @@ const rowsById = {};   // id → [row 요소 …]
 function renderList() {
   const host = $('#list');
   for (const k of Object.keys(rowsById)) delete rowsById[k];
+  /* v4.8.27 · 국내 ETF 탭 전용 뷰 — 정렬·분류 칩 + 검색 + 지표(NAV·3개월·거래대금·시총) 행 */
+  if (state.tab === 'etf') {
+    if (state.reorder) state.reorder = false;
+    renderEtfList(host);
+    syncOrderUI();
+    return;
+  }
   const items = visibleItems();
   if (state.tab === 'coin') coinAll.drawn = items.map(it => it.id).join(',');
 
@@ -1814,15 +2071,18 @@ function renderList() {
 /* 순서 편집 바 상태 — 편집 중에만 안내·초기화 버튼을 보여준다 */
 function syncOrderUI() {
   const btn = $('#orderToggle'), hint = $('#orderHint'), rst = $('#orderReset');
+  const isEtf = state.tab === 'etf';
   if (btn) {
-    btn.classList.toggle('on', !!state.reorder);
-    btn.setAttribute('aria-pressed', state.reorder ? 'true' : 'false');
+    btn.hidden = isEtf;                       // v4.8.27 · ETF 탭은 정렬 칩으로 정렬한다
+    btn.classList.toggle('on', !!state.reorder && !isEtf);
+    btn.setAttribute('aria-pressed', state.reorder && !isEtf ? 'true' : 'false');
     btn.innerHTML = state.reorder ? '✓ <b>완료</b>' : '⇅ <b>순서 편집</b>';
   }
-  if (hint) hint.hidden = !state.reorder;
-  if (rst) rst.hidden = !state.reorder || !orderOf(state.tab).length;
+  if (hint) hint.hidden = !state.reorder || isEtf;
+  if (rst) rst.hidden = !state.reorder || isEtf || !orderOf(state.tab).length;
 }
 function toggleReorder() {
+  if (state.tab === 'etf') { toast('국내 ETF 탭은 위쪽 정렬 칩으로 순서를 바꿔요'); return; }
   state.reorder = !state.reorder;
   renderList();
   if (state.reorder) toast(AI_TXT('종목 순서와 상단 탭 순서를 여기서 한 번에 바꿔보세요'));
@@ -1854,7 +2114,7 @@ function rowHtml(it, reorder) {
   const q = state.quotes[it.id];
   const ch = changePair(it, q);
   const badge = it.badge || 'ETC';
-  const badgeCls = { KRX:'kr', US:'us', FUT:'fut', COIN:'coin', BOND:'bond', CMD:'cmd', FX:'kr', JP:'us', HK:'us', CN:'us', EU:'us', ETC:'' }[badge] || '';
+  const badgeCls = { KRX:'kr', US:'us', FUT:'fut', COIN:'coin', BOND:'bond', CMD:'cmd', FX:'kr', JP:'us', HK:'us', CN:'us', EU:'us', ETF:'etf', ETC:'' }[badge] || '';
   const isKrWon = it.mk === 'KR';
   const stateTag = isKrWon ? '' : '';
   const cm = cmOf(it);
@@ -2064,7 +2324,7 @@ function buildSheet(it) {
   const inWatch = state.watch.includes(it.id);
   const st = marketState(it);
   const badge = it.badge || 'ETC';
-  const badgeCls = { KRX:'kr', US:'us', FUT:'fut', COIN:'coin', BOND:'bond', CMD:'cmd', FX:'kr' }[badge] || '';
+  const badgeCls = { KRX:'kr', US:'us', FUT:'fut', COIN:'coin', BOND:'bond', CMD:'cmd', FX:'kr', ETF:'etf' }[badge] || '';
   $('#sheetScroll').innerHTML = `
     <div class="d-head">
       <div class="d-title">
@@ -2300,6 +2560,14 @@ function updateSheet() {
     add('고가', isNum(q.high) ? pricePlain(it, q.high) : '–');
     add('저가', isNum(q.low) ? pricePlain(it, q.low) : '–');
     if (isNum(q.vol)) add('거래량', fmtVol(q.vol));
+    if (it.cat === 'etf' && etfAll.meta[it.id]) {
+      const m = etfAll.meta[it.id];
+      if (isNum(m.nav)) add('NAV', fmt(m.nav, m.nav >= 100 ? 0 : 2));
+      if (isNum(m.r3m)) add('3개월 수익률', (m.r3m > 0 ? '+' : '') + m.r3m.toFixed(2) + '%');
+      if (m.valText) add('거래대금', m.valText);
+      if (m.capText) add('시총', m.capText);
+      if (ETF_TAB_NAME[m.tab]) add('분류', ETF_TAB_NAME[m.tab]);
+    }
     if (q.contract && (it.cat === 'fut' || it.badge === 'FUT')) add('계약', q.contract);
     if (it.id === 'gold' || it.id === 'silver') add('기준', '현물 ' + it.tk);
     if (q.expiry) add('만기', String(q.expiry).replace(/-/g, '.'));
@@ -2338,6 +2606,7 @@ function updateSheet() {
     if (it.cat === 'coin') parts.push('코인 원화 시세는 업비트 기준(전일 종가 09:00 KST), 김치프리미엄은 코인베이스 달러 × 원/달러로 계산해요.');
     if (nxtLive(it)) parts.push('프리·애프터 시세는 <b>넥스트레이드(NXT)</b> 기준이고, 정규장 종가는 <b>한국거래소(KRX)</b> 기준이에요.');
     if (it.src === 'nstk' || it.src === 'nidx') parts.push('국내 시세는 네이버 금융(한국거래소 기준)에서 받아와요.');
+    if (it.cat === 'etf') parts.push('ETF 시세·NAV·3개월 수익률·거래대금·시총은 네이버 금융 기준이고, 차트는 ETF 실제 거래 OHLC 봉이에요.');
     if (it.src === 'cnbc' && it.cat !== 'fut') parts.push('해외 시세는 CNBC Quote 기준이며, 장 마감 뒤에는 마지막 거래가가 표시돼요.');
     if (it.src === 'cf_kis') parts.push('국내선물 시세는 <b>한국투자증권 KIS OpenAPI</b>를 Cloudflare Worker로 중계해 받아와요. 만기가 지난 월물은 건너뛰고 최근월물을 스스로 골라요.' + (q && q.night ? ' 지금은 <b>야간선물</b> 시간대라 야간 체결가를 보여줘요(주간장은 08:45~15:45).' : ''));
     if (it.src === 'cf_kis_os') parts.push('항셍 선물은 <b>한국투자증권 KIS 해외선물 시세</b> 기준이에요. 이 종목은 KIS가 OHLC 차트를 제공하지 않아 시세만 보여줘요.');
@@ -2358,6 +2627,7 @@ function toggleWatch(id) {
   if (i >= 0) state.watch.splice(i, 1);
   else state.watch.unshift(id);
   LS.set(KEY.watch, state.watch);
+  if (etfAll.reg[id]) etfPersistWatch();   // v4.8.27 · ⭐ 담은 ETF 정의 저장
   const star = $('#starBtn');
   if (star) {
     star.classList.toggle('on', state.watch.includes(id));
@@ -2999,7 +3269,7 @@ const YF_RANGE = {
   'D':['1y','1d',1], 'W':['10y','1wk',1], 'MO':['10y','1mo',1], 'Y':['10y','1mo',1],
 };
 async function yahooCandles(it, range, sig) {
-  const sym = YSYM[it.id] || (it.cat === 'coin' ? (it.key + '-USD') : it.key);
+  const sym = it.ysym || YSYM[it.id] || (it.cat === 'coin' ? (it.key + '-USD') : it.key);
   if (!sym) throw new Error('차트 미지원');
   const t = tfMeta(range);
   const [rng, itv, merge] = YF_RANGE[range] || YF_RANGE.D;
@@ -3064,7 +3334,7 @@ async function naverLineChart(it, range) {
   return { pts: t.kind === 'day' ? pts : downsample(pts, 200), prev: null, src:'네이버 일봉' };
 }
 async function yahooLineChart(it, range) {
-  const sym = YSYM[it.id] || (it.cat === 'coin' ? (it.key + '-USD') : it.key);
+  const sym = it.ysym || YSYM[it.id] || (it.cat === 'coin' ? (it.key + '-USD') : it.key);
   if (!sym) throw new Error('차트 미지원');
   const t = tfMeta(range);
   const [rng, itv] = YF_RANGE[range] || YF_RANGE.D;
@@ -5048,7 +5318,7 @@ function searchRowCatalog(it) {
   const q = state.quotes[it.id];
   const ch = changePair(it, q);
   const badge = it.badge || 'ETC';
-  const badgeCls = { KRX:'kr', US:'us', FUT:'fut', COIN:'coin', BOND:'bond', CMD:'cmd', FX:'kr' }[badge] || '';
+  const badgeCls = { KRX:'kr', US:'us', FUT:'fut', COIN:'coin', BOND:'bond', CMD:'cmd', FX:'kr', ETF:'etf' }[badge] || '';
   return `<button class="row plain" data-id="${it.id}" type="button">
     <div class="r-main">
       <div class="r-name"><span>${nm(it)}</span></div>
@@ -5303,6 +5573,7 @@ function bindSettings() {
   $('#resetWatch').onclick = () => {
     state.watch = DEFAULT_WATCH.slice();
     LS.set(KEY.watch, state.watch);
+    etfPersistWatch();
     renderList(); paint();
     toast('관심종목을 기본값으로 되돌렸어요');
   };
@@ -12969,6 +13240,7 @@ function init() {
   perfMark('init-start');
   trackVisit();
   applySettings();
+  etfRestoreWatch();   /* v4.8.27 · ⭐ 담은 ETF 정의 복원(목록 로드 전에도 관심종목·상세가 찾게) */
   bindMarketSwipe();
   bindOrderUI();
   loadCache();
