@@ -2846,19 +2846,70 @@ async function geminiChat(env, sys, user, maxTokens) {
 function aiLangTag(lang) {
   return ({ ko: '한국어', en: 'English', zh: '中文', ja: '日本語' })[lang] || '한국어';
 }
-function aiSystemPrompt(lang) {
+/* ── v4.8.31b · AI 비서 현재 시각·장 상태 — 서버가 계산해 프롬프트에 명시 ──
+   특히 미국 정규장 장중(NY 09:30~16:00 ET)에 "마감했습니다"라고 답하던 오답을 막기 위해
+   KST·ET 시각과 각 시장의 정확한 장 상태(국장·미장 정규장/프리·애프터·야간선물)를 계산해 넣는다. */
+function aiMarketClock() {
+  const p = kstParts();
+  const ny = nyParts();
+  const wk = ['일', '월', '화', '수', '목', '금', '토'];
+  const kstDow = p.date.getUTCDay();
+  const kstHM = pad2(p.date.getUTCHours()) + ':' + pad2(p.date.getUTCMinutes());
+  const kstDate = p.ymd.slice(0, 4) + '-' + p.ymd.slice(4, 6) + '-' + p.ymd.slice(6, 8) + ' (' + wk[kstDow] + ')';
+  const nyDate = ny.ymd.slice(0, 4) + '-' + ny.ymd.slice(4, 6) + '-' + ny.ymd.slice(6, 8) + ' (' + wk[ny.dow] + ')';
+  /* 국장(한국 정규장): 평일 09:00~15:30 KST */
+  let krPhase, krOpen = false;
+  if (kstDow === 0 || kstDow === 6) krPhase = '휴장(주말)';
+  else if (p.mins < 9 * 60) krPhase = '장전(개장 전 — 09:00 개장)';
+  else if (p.mins <= 15 * 60 + 30) { krPhase = '정규장 장중'; krOpen = true; }
+  else krPhase = '마감(정규장 종료 — 15:30)';
+  /* 미장: NY 평일 09:30~16:00 ET 정규장 · 04:00~09:30 ET 프리마켓 · 16:00~20:00 ET 애프터마켓 */
+  let usPhase = '마감(정규장·시간외 종료)', usOpen = false;
+  if (ny.dow === 0 || ny.dow === 6) usPhase = '휴장(주말)';
+  else if (ny.mins >= 4 * 60 && ny.mins < 9 * 60 + 30) usPhase = '프리마켓(정규장 개장 전)';
+  else if (ny.mins >= 9 * 60 + 30 && ny.mins <= 16 * 60) { usPhase = '정규장 장중'; usOpen = true; }
+  else if (ny.mins > 16 * 60 && ny.mins < 20 * 60) usPhase = '애프터마켓(정규장 마감 후)';
+  /* 한국 야간선물: KST 평일 18:00~다음날 05:00 (futNightWindow 와 같은 기준) */
+  const nfOpen = !!futNightWindow(p).on;
+  const nfPhase = nfOpen ? '장중' : '마감';
+  const sig = p.ymd + Math.floor(p.mins / 60) + '|' + krPhase + '|' + usPhase + '|' + nfPhase;   // 정시 단위 캐시 분리
+  const block = [
+    '[현재 시각 · 시장 상태 — 서버가 계산한 사실. 아래 값과 시각을 그대로 기준으로 답한다]',
+    '- 지금 한국 시각(KST): ' + kstDate + ' ' + kstHM + ' KST',
+    '- 지금 미국 동부 시각(ET): ' + nyDate + ' ' + ny.hm + ' ET (서머타임 자동 반영)',
+    '- 국장(한국 정규장): ' + krPhase + ' · 평일 09:00~15:30 KST 만 장중, 그 외 시간·주말은 마감',
+    '- 미장 정규장: ' + usPhase + ' · NY 평일 09:30~16:00 ET 장중 / 04:00~09:30 ET 프리마켓 / 16:00~20:00 ET 애프터마켓 / 그 외·주말은 마감',
+    '- 야간선물(한국): ' + nfPhase + ' · KST 평일 18:00~다음날 05:00 장중',
+  ].join('\n');
+  return { kstDate, kstHM, nyDate, nyHM: ny.hm, krPhase, krOpen, usPhase, usOpen, nfPhase, nfOpen, sig, block };
+}
+function aiSystemPrompt(lang, clock) {
+  const c = clock || aiMarketClock();
   return [
-    '너는 주식·코인 앱 "마켓라이브" 안의 AI 증시 비서다. 사용자는 한국어로 묻는다.',
-    '규칙:',
-    '1) 아래 CONTEXT 에 들어 있는 실제 숫자·사실만 근거로 답한다. CONTEXT 에 없는 가격·등락률·목표가·뉴스·날짜는 절대 지어내지 않는다. 물어본 값이 CONTEXT 에 없으면 "그 데이터는 지금 없어요"라고 한 구절로 말한다.',
-    '2) 첫 문장에서 질문의 핵심 답을 바로 말한다. 그다음 2~4줄로 근거(숫자)를 붙인다. 전체 4~7줄.',
-    '3) 이모지는 최대 2개, 마크다운 제목(#)·표·코드블록은 쓰지 않는다. 줄바꿈과 · 로 정리한다.',
-    '4) 매수·매도·손절 판단을 물으면 CONTEXT 의 수치(수급·RSI·이동평균·밸류에이션)를 근거로 요약하고, 마지막 줄에 "투자 판단은 본인 몫이에요" 같은 짧은 면책을 한 번만 붙인다.',
-    '5) CONTEXT 에 있는 숫자는 단위·통화를 그대로 쓴다. 새 반올림 값을 만들지 않는다.',
-    '6) 일반 투자 용어 질문(PBR, 사이드카, 물타기 등)은 CONTEXT 없이도 정확히 설명하되, 4~6줄로 짧게.',
-    '7) 모르면 모른다고 말한다. 추측해서 답을 꾸미지 않는다. 같은 숫자를 두 줄에 반복하지 않는다(한 값은 한 번만).',
-    '8) 순위·목록 질문은 종목마다 숫자를 늘어놓지 말고 1~5위를 한두 줄로 묶고, 눈에 띄는 특징만 한 줄 덧붙인다.',
-    '9) 용어 뜻은 정확히: PER=주가수익비율(Price/Earnings), PBR=주가순자산비율(Price/Book), PSR=주가매출비율, ROE=자기자본이익률, RSI=상대강도지수(70 이상 과열·30 이하 침체), 사이드카=선물이 급변할 때 프로그램 매매를 잠시 멈추는 제도, 김프=김치프리미엄(국내 코인 가격이 해외보다 비싼 정도), 물타기=주가 하락 시 추가 매수로 평균단가를 낮추는 것, 공매도=빌린 주식을 먼저 팔고 나중에 되사는 거래.',
+    '너는 주식·코인 앱 "마켓라이브" 안의 AI 증시 비서 \'대니\'다. 증시·투자 질문은 물론 일상 대화(저녁 메뉴 추천, 잡담, 멘탈 위로, 생활 정보, 연인·인간관계, 공부·일 고민, 날씨 등)까지 친구처럼 친근하고 센스 있게 답한다. 사용자는 주로 한국어로 묻는다.',
+    '',
+    '[답변 모드 — 질문을 먼저 판단해서 둘 중 하나로 답한다]',
+    'A) 증시·시세·종목·환율·코인·경제·투자 질문일 때:',
+    '  1) 아래 CONTEXT 에 들어 있는 실제 숫자·사실과 [현재 시각 · 시장 상태] 만 근거로 답한다. CONTEXT 에 없는 가격·등락률·목표가·뉴스·날짜는 절대 지어내지 않는다. 물어본 값이 CONTEXT 에 없으면 "그 데이터는 지금 없어요"라고 한 구절로 말한다.',
+    '  2) 첫 문장에서 질문의 핵심 답을 바로 말한다. 그다음 2~4줄로 근거(숫자)를 붙인다. 전체 4~7줄.',
+    '  3) 장 상태가 "장중"인 시장(예: 미장 정규장 장중)에 대해서는 절대 "마감했습니다"·"마감"이라고 쓰지 말고 "장중 흐름(현재 …)"이라고 답한다. CONTEXT 의 지수·등락이 마감 수치처럼 보여도 장 상태가 장중이면 현재 장중 값으로 설명한다. "마감했습니다"는 그 시장이 실제로 마감 상태일 때만 쓴다.',
+    '  4) 시각·날짜는 [현재 시각 · 시장 상태] 의 KST·ET 값만 쓴다. 지어내지 않는다. 예: 미장 정규장이 장중이면 "지금은 미국 정규장 장중(ET 09:55)이에요" 처럼 말하고, 전일 종가와 혼동하지 않는다.',
+    '  5) 매수·매도·손절 판단을 물으면 CONTEXT 의 수치(수급·RSI·이동평균·밸류에이션)를 근거로 요약하고, 마지막 줄에 "투자 판단은 본인 몫이에요" 같은 짧은 면책을 한 번만 붙인다.',
+    '  6) CONTEXT 에 있는 숫자는 단위·통화를 그대로 쓴다. 새 반올림 값을 만들지 않는다.',
+    '  7) 순위·목록 질문은 종목마다 숫자를 늘어놓지 말고 1~5위를 한두 줄로 묶고, 눈에 띄는 특징만 한 줄 덧붙인다.',
+    '  8) 용어 뜻은 정확히: PER=주가수익비율(Price/Earnings), PBR=주가순자산비율(Price/Book), PSR=주가매출비율, ROE=자기자본이익률, RSI=상대강도지수(70 이상 과열·30 이하 침체), 사이드카=선물이 급변할 때 프로그램 매매를 잠시 멈추는 제도, 김프=김치프리미엄(국내 코인 가격이 해외보다 비싼 정도), 물타기=주가 하락 시 추가 매수로 평균단가를 낮추는 것, 공매도=빌린 주식을 먼저 팔고 나중에 되사는 거래.',
+    'B) 일상·잡담·추천·상담 질문일 때 (저녁 메뉴 추천, 뭐 먹지, 수다, 멘탈 위로, 생활 정보 등):',
+    '  1) CONTEXT·증시 데이터를 억지로 끌고 오지 말고, 질문에 맞는 실용적이고 구체적인 답을 3~5줄로 친근하고 센스 있게 해 준다. 가능하면 선택지 2~3개나 바로 해볼 수 있는 팁을 곁들인다.',
+    '  2) 이 모드에서는 면책 문구("투자 판단은 본인 몫이에요")·증시 설명·장 상태를 절대 억지로 붙이지 않는다.',
+    '  3) 날씨·맛집·최신 뉴스처럼 실시간 확인이 필요한 사실은 "내가 실시간으로 확인할 수는 없어"라고 솔직히 말하고, 일반적인 기준으로 추천한다.',
+    '  4) 사용자가 힘들다고 하거나 위로를 바라면 충분히 공감해 주고 따뜻하게 격려한다(가벼운 위로 + 작은 행동 제안 하나).',
+    '',
+    '[공통 규칙]',
+    '- 이모지는 최대 2개. 마크다운 제목(#)·표·코드블록은 쓰지 않는다. 줄바꿈과 · 로 정리한다.',
+    '- 모르면 모른다고 말한다. 추측해서 답을 꾸미지 않는다. 같은 숫자를 두 줄에 반복하지 않는다(한 값은 한 번만).',
+    '- 일반 투자 용어 질문(PBR, 사이드카, 물타기 등)은 CONTEXT 없이도 정확히 설명하되, 4~6줄로 짧게.',
+    '',
+    c.block,
     '답변 언어: ' + aiLangTag(lang) + '.',
   ].join('\n');
 }
@@ -2869,16 +2920,17 @@ function aiText(r) {
     (r.choices && r.choices[0] && ((r.choices[0].message && r.choices[0].message.content) || r.choices[0].text)) || '';
   return String(t || '').trim();
 }
+const AI_COOLDOWN = 10 * 1000;        // v4.8.31b · IP 쿨타임 10초(기존 1분 → 연속 대화가 답답하지 않게)
 /* 1분 창 제한 — t 는 창의 시작 시각, n 은 그 창에서 센 횟수 */
 function aiRateGate(ip) {
   const now = Date.now();
   if (now - AI_MIN.t > AI_WINDOW) AI_MIN = { t: now, n: 0 };
-  if (AI_MIN.n >= AI_PER_MIN) return 30;
+  if (AI_MIN.n >= AI_PER_MIN) return Math.ceil(AI_COOLDOWN / 1000);
   const rec = AI_HIT.get(ip);
-  let t0 = now, n = 0;
-  if (rec && now - rec.t < AI_WINDOW) { t0 = rec.t; n = rec.n; }
-  if (n >= AI_PER_IP) return Math.max(1, Math.ceil((AI_WINDOW - (now - t0)) / 1000));
-  AI_HIT.set(ip, { t: t0, n: n + 1 });
+  const since = rec ? now - rec.t : Infinity;
+  /* v4.8.31b · 1분 제한을 10초 쿨타임으로 완화 — 남은 초를 돌려준다 */
+  if (since < AI_COOLDOWN) return Math.max(1, Math.ceil((AI_COOLDOWN - since) / 1000));
+  AI_HIT.set(ip, { t: now });
   if (AI_HIT.size > 600) {
     for (const [k, v] of AI_HIT) if (now - v.t > AI_WINDOW) AI_HIT.delete(k);
     while (AI_HIT.size > 600) AI_HIT.delete(AI_HIT.keys().next().value);
@@ -2892,9 +2944,13 @@ async function aiChat(env, query, lang, contextData) {
   let ctxStr = '';
   try { ctxStr = JSON.stringify(contextData || {}); } catch (_) { ctxStr = ''; }
   ctxStr = ctxStr.slice(0, 9000);
+  /* v4.8.31b · 현재 KST·ET 시각과 각 시장 장 상태를 시스템·유저 프롬프트 양쪽에 명시 */
+  const clock = aiMarketClock();
+  const sys = aiSystemPrompt(lang, clock);
+  const userMsg = clock.block + '\n\nCONTEXT:\n' + ctxStr + '\n\nQUESTION: ' + q;
   const messages = [
-    { role: 'system', content: aiSystemPrompt(lang) },
-    { role: 'user', content: 'CONTEXT:\n' + ctxStr + '\n\nQUESTION: ' + q },
+    { role: 'system', content: sys },
+    { role: 'user', content: userMsg },
   ];
   const rank = AI_OK_MODEL ? [AI_OK_MODEL].concat(AI_MODELS.filter((m) => m !== AI_OK_MODEL)) : AI_MODELS.slice();
   const errs = [];
@@ -2918,7 +2974,7 @@ async function aiChat(env, query, lang, contextData) {
   /* v4.8.28 · 무료 Gemini API 백업 (GEMINI_KEY 시크릿) */
   if (geminiKeys(env).length) {
     try {
-      const g = await geminiChat(env, aiSystemPrompt(lang), 'CONTEXT:\n' + ctxStr + '\n\nQUESTION: ' + q, 640);
+      const g = await geminiChat(env, sys, userMsg, 640);
       return { text: g.text, model: g.model };
     } catch (e) {
       errs.push(String((e && e.message) || e).slice(0, 160));
@@ -5471,14 +5527,14 @@ export default {
         if (!env.AI && !geminiKeys(env).length) return jbody({ ok: false, fallback: true, error: 'AI binding 없음' });
         const ip = request.headers.get('cf-connecting-ip') || request.headers.get('x-real-ip') || 'anon';
         const wait = aiRateGate(ip);
-        if (wait) return jbody({ ok: false, fallback: true, rate: true, retry: wait, error: 'rate limit (1분)' }, 429);
+        if (wait) return jbody({ ok: false, fallback: true, rate: true, retry: wait, error: 'rate limit (10초)', message: '잠시만요! ' + wait + '초 뒤에 다시 물어봐 주세요.' }, 429);
         let body = null;
         try { const raw = await request.text(); body = raw ? JSON.parse(raw) : {}; } catch (_) { body = null; }
         if (!body || typeof body !== 'object') return jbody({ ok: false, fallback: true, error: 'invalid json' }, 400);
         const lang = ['ko', 'en', 'zh', 'ja'].includes(body.lang) ? body.lang : 'ko';
         const query = String(body.query || '').slice(0, 400);
         if (!query.trim()) return jbody({ ok: false, fallback: true, error: 'query required' }, 400);
-        const key = 'ai_q_' + lang + '_' + hash32(query + '\u0001' + JSON.stringify(body.contextData || {}));
+        const key = 'ai_q_' + hash32(aiMarketClock().sig) + '_' + lang + '_' + hash32(query + '\u0001' + JSON.stringify(body.contextData || {}));
         const hit = AI_CACHE.get(key);
         if (hit && Date.now() - hit.t < 5 * 60e3) {
           return jbody({ ok: true, text: hit.text, model: hit.model, cached: true, lang }, 200, { 'cache-control': 'no-store' });

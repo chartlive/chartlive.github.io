@@ -174,6 +174,20 @@ def static_checks():
     check("worker/index.js — /health 에 prayer 4종 · v1.8.9 · site 4.8.31b",
           "'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete'" in worker
           and "v: '1.8.9'" in worker and "site: '4.8.31b'" in worker)
+    # v4.8.31b 후속 · AI 비서 — 현재 시각·장 상태 프롬프트 + 모든 주제 오픈 + 10초 쿨타임
+    check("worker/index.js — AI 비서 현재 시각·장 상태(aiMarketClock · KST·ET · 국장/미장 정규장·프리·애프터·야간선물) + '장중이면 마감했습니다 금지' 규칙",
+          "function aiMarketClock()" in worker and "- 지금 한국 시각(KST): " in worker
+          and "- 지금 미국 동부 시각(ET): " in worker and "정규장 장중" in worker
+          and "프리마켓(정규장 개장 전)" in worker and "애프터마켓(정규장 마감 후)" in worker
+          and "야간선물(한국): " in worker
+          and "절대 \"마감했습니다\"·\"마감\"이라고 쓰지 말고" in worker)
+    check("worker/index.js — AI 비서 모든 주제 오픈(일상·저녁 메뉴 추천·멘탈 위로) + 일상 질문엔 면책 금지",
+          "일상 대화(저녁 메뉴 추천, 잡담, 멘탈 위로, 생활 정보" in worker
+          and "일상·잡담·추천·상담 질문일 때" in worker
+          and "면책 문구(\"투자 판단은 본인 몫이에요\")·증시 설명·장 상태를 절대 억지로 붙이지 않는다" in worker)
+    check("worker/index.js — AI 비서 10초 쿨타임(AI_COOLDOWN = 10 * 1000 · rate limit (10초) 메시지)",
+          "const AI_COOLDOWN = 10 * 1000;" in worker and "if (since < AI_COOLDOWN)" in worker
+          and "error: 'rate limit (10초)'" in worker and "'rate limit (1분)'" not in worker)
 
     # 워커 — KV 다이어트
     check("worker/index.js — Edge Cache + globalThis 메모리 헬퍼(edgeGetJson/edgePutJson/gmem)",
