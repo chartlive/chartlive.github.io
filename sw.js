@@ -23,8 +23,10 @@
  *          정적 셸 목록에 파비콘·마스커블 추가, 캐시 ml-v4.8.12 로 즉시 갱신.
  * v4.8.13: 🖼️ 확정 2번 큰 글씨 OG 배너(1200×630) — 공유 미리보기를 아이콘에서 배너로 교체
  *          (og:image·twitter:image summary_large_image), 정적 셸 목록에 og-banner.png 추가, 캐시 ml-v4.8.13.
+ * v4.8.14: ✨ 최종 확정 4번 VIP 배너(1200×630 · 골드 버튼 "실시간 증시 한눈에 보기")로 og-banner.png 교체,
+ *          전 ?v= 쿼리 4.8.14 · 캐시 ml-v4.8.14 즉시 갱신(워커 SHARE_FALLBACK_IMG 도 같은 배너).
  */
-const VERSION = 'ml-v4.8.13';
+const VERSION = 'ml-v4.8.14';
 const SHELL = [
   './',
   './index.html',

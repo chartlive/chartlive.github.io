@@ -1863,7 +1863,7 @@ async function aiChat(env, query, lang, contextData) {
    ─ 사람 브라우저에는 302 로 우리 앱 딥링크(?nav=news&article=)를 준다.
    ══════════════════════════════════════════════════════════════════ */
 const SITE_URL = 'https://chartlive.github.io/';
-/* v4.8.13 · 기본 미리보기 이미지 = 확정 2번 큰 글씨 OG 배너(1200×630). 기사 자체 og:image 가 있으면 그 사진이 우선한다. */
+/* v4.8.14 · 기본 미리보기 이미지 = 최종 확정 4번 VIP OG 배너(1200×630 · 골드 버튼 "실시간 증시 한눈에 보기"). 기사 자체 og:image 가 있으면 그 사진이 우선한다. */
 const SHARE_FALLBACK_IMG = 'https://chartlive.github.io/og-banner.png';
 const BOT_UA = /(kakaotalk[-\s_]?scrap|kakao|telegram|facebookexternalhit|facebot|twitterbot|slackbot|slack-imgproxy|discordbot|yeti|naver|daum|googlebot|bingbot|yandex|linkedinbot|pinterest|whatsapp|line-poker|embedly|quora|outbrain|vkshare|w3c_validator|bot\b|crawler|spider|preview|scrap)/i;
 const SHARE_CACHE = new Map();
