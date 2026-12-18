@@ -110,7 +110,7 @@
   color:var(--w483-accent);
 }
 .w483-live[hidden]{ display:none !important; }
-.w483-mc.live{ border-color:color-mix(in srgb, var(--w483-accent) 38%, var(--w483-line)); }
+.w483-mc-live{ border-color:color-mix(in srgb, var(--w483-accent) 38%, var(--w483-line)); }
 .w483-metrics{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:6px; margin-bottom:10px; }
 .w483-mc{ min-width:0; background:var(--w483-card); border:1px solid var(--w483-line); border-radius:11px; padding:7px 8px 6px; }
 .w483-mc-l{ font-size:9.5px; font-weight:750; color:var(--w483-tx3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }

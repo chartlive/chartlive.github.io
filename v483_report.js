@@ -317,7 +317,7 @@
     var cls = m.dir === 'up' ? 'up' : m.dir === 'down' ? 'down' : 'flat';
     var tail = m.pctText || (m.chgText ? '(' + m.chgText + ')' : '');
     var sub = m.sub && m.sub !== '美 전일' && m.sub !== '美' && m.sub !== '국내' ? '<span class="w483-mc-sub">' + esc(m.sub) + '</span>' : '';
-    return '<div class="w483-mc' + (m.live ? ' live' : '') + '">'
+    return '<div class="w483-mc' + (m.live ? ' w483-mc-live' : '') + '">'
       + '<span class="w483-mc-l">' + esc(m.label) + '</span>'
       + '<b class="w483-mc-v">' + esc(m.value) + '</b>'
       + '<span class="w483-mc-c ' + cls + '">' + esc(tail) + sub + '</span>'
