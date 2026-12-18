@@ -18,6 +18,39 @@
 ![캡처 — 상세 차트(1080px PNG)](screenshots/v423-cap-chart.png)
 ![캡처 공유 모달](screenshots/v423-modal-390x844.png)
 
+## v4.8.28 🎡 종토방 · 개미 놀이터 · AI 24시간 Gemini 백업 · 📷 캡처 버튼 첫 줄 이동 (2026-12-18)
+
+![v4.8.28 라이브 모바일 — 상세 시트 상단 ☆ 왼쪽 [N] 종토방 버튼 (SK하이닉스 · 긴 이름 ETF 나란히)](screenshots/v4828-live-jongto.png)
+![v4.8.28 라이브 모바일 — 기타 탭 🎡 개미 놀이터 (대나무숲 · 뇌동매매 브레이크 · 사주 투자운)](screenshots/v4828-live-playground.png)
+![v4.8.28 라이브 — AI 비서 '코스피 지금 어때?' → Workers AI 한도 소진 후 무료 Gemini 백업 답변](screenshots/v4828-live-ai-gemini.png)
+
+- **① 상세 시트 `[N] 종토방` 버튼** (`app.js` · `styles.css` · `i18n-data.js`)
+  - 상세 헤더 오른쪽 액션 그룹(`☆`, `✕`) 바로 왼쪽에 **`[N] 종토방`** 버튼 — `☆`·`✕` 와 같은 **36px 높이 · 11px 라운딩 · `var(--card)` 배경 · 1px `var(--line)` 테두리 · 4px gap**, `flex:0 0 auto; white-space:nowrap`이라 긴 ETF 이름(`TIGER 미국나스닥100타겟데일리커버드콜`)에서도 안 찌그러진다. 네이버 초록 **`#03C75A`** 둥근 사각 `N` 배지(22×22·radius 6).
+  - 국내 주식·국내 ETF(`src==='nstk'`·6자리 코드) → `https://m.stock.naver.com/domestic/stock/{code}/discussion` 새 창(`window.open(url,'_blank','noopener')`).
+  - 미국 주식 — 네이버 해외주식 코드가 확인된 종목만 매핑(`NVDA/AAPL/MSFT/AMZN/GOOGL/META/TSLA/AVGO/AMD/MU/ASML → .O`, `TSM → TSM`), 검색으로 추가한 미국 주식은 거래소 배지(NASDAQ/NYSE 계열) 확인 시 `.O`/`.N`. 지수·환율·코인·원자재·채권·선물은 버튼을 아예 표시하지 않는다.
+  - i18n: `종토방`(Forum/讨论区/掲示板) · `네이버 종토방 열기` 4개국어.
+- **② 📷 차트 캡처 버튼 첫 줄 이동** (`app.js` · `styles.css`)
+  - 둘째 줄(`봉 선 ✏️ ⛶ ⟳`)에 있던 `#chartCap` 을 **첫 줄(`분봉 ▾ | 일 주 월 년`) 맨 오른쪽 끝**으로 이동 — `.chartcap-first{ margin-left:auto; width:34px; height:34px; border-radius:10px; }`, 둘째 줄 `.ctype` 에서는 제거(중복 0). 클릭은 기존 `data-cap="chart"` 위임 그대로 캡처 모달 오픈.
+  - 실측(390×844): `분봉`(x27·h30) · `일주월년`(x98~212·h34) · `📷`(x329~363·34×34, 차트카드 오른쪽 안쪽 여백과 일치) / 둘째 줄 `.ctype`(x27·y331·폭142) — 가로 넘침 0.
+- **③ 기타 탭 → 🎡 개미 놀이터** (`index.html` · `app.js` · `v480_widgets.js` · `v480_widgets.css`)
+  - **삭제 3종**: 물타기·평단가 계산기(`mountAvgCalc`·`computeAvgCalc`) · 내 포트폴리오(`renderPortfolio`·`bindPortfolio`·`pfLoad`·`#pfSum/#pfList/#pfCalc`) · 60초 1억 단타 챌린지(`mountScalpingGame`·`GAME`). 기타 탭 헤더·카피·개인정보 안내에서도 포트폴리오 문구 제거. 홈 하단의 **🌊 한강 수온 · 🪙 김치프리미엄 · 🗳️ 내일 증시 1초 투표**는 그대로 유지.
+  - **🔥 실시간 한줄 대나무숲**: 자동 랜덤 닉네임(예: `물린 흑우`·`익절 여우`·`존버 거북이` … 🎲 재추첨·직접 수정 가능, `ml.v480.plazaNick`), 최대 120자, HTML 이스케이프(서버도 `<`·태그·링크·전화번호·스팸 차단), IP·브라우저 15초 쿨타임(버튼에 남은 초 표시), `👍 공감` / `😂 ㅋ` 토글(서버 집계), 25초 자동 새로고침.
+  - **🧘 뇌동매매 브레이크**: `🧘 지금 추격매수 마렵다` → 10초 원형 카운트다운 + 냉정 멘트 13종(4개국어) 랜덤 · 5초 때 한 번 더 교체 → 종료 시 “사는 이유·틀렸을 때 팔 가격” 판정 멘트 + `다시 10초`, 진행 중 `그래도 참을게요(멈추기)`.
+  - **🔮 오늘의 주식 운세 · 사주 재물운**(무료 클라이언트 만세력): 양력 생년월일 + 태어난 시간(24시간·모름) + 성별 → `localStorage(ml.v480.saju)` 저장. 사주 년·월·일·시주 천간·지지(한자·오행 색), 오행 분포 5줄, 오늘 일진(60갑자 · KST), 투자운 점수 0~100(부족 오행 보충·과다 오행 경계·일지 충/합/같음 반영, 같은 날 같은 결과), 잘 맞는 섹터(오행 매칭 3개), 조심할 습관, `📋 단톡방 공유 복사`, 하단 “재미로 보는 참고용” 1줄. 검증: 1990-05-15 = **庚辰(경진)일**, 2000-01-01 = 戊午일, 2003-02-09 = 癸丑일, 2026-12-18 일진 = **丙寅(병인)일**.
+  - **워커 `/plaza/posts` · `/plaza/react`** (`worker/index.js`): `KIS_KV 'plaza_v1'` 최근 30개(30일 보존) · `POST /plaza/posts {text≤120, nick≤14, clientId}`(IP+clientId 15초 쿨타임 429 · HTML/링크/광고 400) · `POST /plaza/react {id, type:'like'|'lol', clientId}`(토글 · 글당 브라우저별 1표).
+- **④ AI 비서 24시간 무중단 — 무료 Gemini 백업** (`worker/index.js` · `worker/deploy.py`)
+  - Workers AI 무료 일일 뉴런(10,000) 소진 **`4006`** 확인 시 `AI_DOWN_UNTIL`(10분)로 건너뛰고 **무료 Gemini API** 로 자동 폴백. 키는 **Worker 시크릿 `GEMINI_KEY`**(쉼표 구분 다중 키, 최대 4)에만 있고 코드·저장소에 하드코딩 0.
+  - 모델 순서: `gemini-3.1-flash-lite`(2026-12-18 기준 0.4~0.8초 실제 동작) → `gemini-2.5-flash` · `gemini-2.0-flash`(둘 다 신규 사용자 404 확인) → `gemini-3.5-flash` · `gemini-flash-latest`. 404 모델은 isolate 내에서 재시도하지 않고, 429/403 키는 다음 키로, 요청당 14초 제한·전체 24초 예산.
+  - `deploy.py`: `--gemini-file ~/.config/gemini_tts_keys4 --gemini-max 2`(기본) — 파일에서 읽어 `GEMINI_KEY` 시크릿으로 등록하고 값은 출력하지 않는다(`--no-secrets` 와 별개 · `--no-gemini` 로 건너뜀). 이번 배포: `gemini keys: 2`, `secret GEMINI_KEY: 201 True`.
+  - `/health` → `{ v:'1.8.7', site:'4.8.28', gemini:2, feats:[… 'plaza/posts','plaza/react' …] }` · `POST /ai/chat {"query":"코스피 지금 어때?"}` → `ok:true, model:'gemini:gemini-3.1-flash-lite'`, 0.04~0.9초.
+- **⑤ 부수 수정** — `i18n.js` 클릭 핸들러가 `<html data-lang="ko">` 까지 `closest('[data-lang]')` 로 잡아 **모든 클릭의 기본 동작(폼 제출)을 막던 버그**를 `closest('button[data-lang]')` 로 한정(사주 폼 제출이 이 때문에 막혔음 — `mountSaju` 도 제출 버튼 클릭을 직접 받도록 이중 안전).
+- **검증 (`tests/verify_v4828.py`)**: 라이브 **PASS 64 · FAIL 0** (정적 13 + 워커 12 + 라이브 390×844 브라우저 39) · JS 페이지 예외 0. 콘솔 오류는 샌드박스 공용 IP의 업비트 WebSocket 429(기존 환경 한계)뿐.
+  - 종토방: `N 종토방` 72×36 · `☆`·`✕` 와 같은 y·같은 radius(11px)·같은 배경 `rgb(17,24,35)`·같은 테두리 `rgb(28,36,49)`·gap 4px · N 배지 `rgb(3,199,90)` · 클릭 `['https://m.stock.naver.com/domestic/stock/000660/discussion','_blank','noopener']` · ETF `486290`(TIGER 미국나스닥100타겟데일리커버드콜) 72×36 한 줄 유지 · NVDA→NVDA.O, TSM→TSM, 지수/환율/코인/금선물 숨김.
+  - 캡처: 첫 줄 직계 · `#chartType [data-cap]` 없음 · 클릭 → 캡처 모달(1050×1645 PNG) 오픈 스크린샷 `v4828-live-chartcap.png`.
+  - 개미 놀이터: 3카드 · 삭제 3종 요소 0·문구 0 · 홈 위젯 4장 유지 · 대나무숲 글 작성→서버 저장→목록 첫 줄 · 쿨타임 15초 → 14…0 · 👍 공감 1→0 토글 · 브레이크 10→✓ 판정·중단 · 사주 庚午·辛巳·庚辰·시 모름 → 점수 62 · 섹터 3 · 복사문 클립보드 확인 · 새로고침 유지 · AI 비서 Gemini 답변(‘쉬는 중’ 아님).
+  - 워커: `/plaza/posts` HTML·링크 400 · 정상 200 · 최근 30개 · 쿨타임 429(retry 15) · `/plaza/react` like/lol 토글 · 없는 글 404. 검수 글은 끝나고 `KIS_KV plaza_v1` 원상 복구(최종 count 0 확인).
+- **버전 범프**: `app.js` `v4.8.28` · `index.html` `?v=4.8.28`(15곳) · `manifest.webmanifest` `?v=4.8.28`(5곳) · `sw.js` `ml-v4.8.28` · 워커 `v1.8.7`(`worker/deploy.py --no-secrets`). 커밋 `70b85f2` → `chartlive/chartlive.github.io` `main` 푸시.
+
 ## v4.8.27 🧺 국내 ETF 탭 — 워커 `/etf/kr`(전체 1,199종 · 20초 캐시) + 정렬·분류·검색·지표 행 + 기존 상세 시트 연결 (2026-12-18)
 
 ![v4.8.27 라이브 모바일 390×844 — 🧺 국내 ETF 탭 (시총순 · 전체 1,199종 중 상위 60 · KODEX 200)](screenshots/v4827-live-etf-list.png)
