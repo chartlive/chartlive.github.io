@@ -18,6 +18,30 @@
 ![캡처 — 상세 차트(1080px PNG)](screenshots/v423-cap-chart.png)
 ![캡처 공유 모달](screenshots/v423-modal-390x844.png)
 
+## v4.8.30 🎡 대나무숲 4감정 복수 토글 · 🛡️ 관리자 모드 · NXT 20:00 마감 봉/확정가 · 🔮 사주 풀이·초기화 (2026-12-18)
+
+![v4.8.30 라이브 — 대나무숲 4감정 동시 활성(😂·🔥) + 🛡️ 관리자 ON 배지·🗑️ 삭제 버튼](screenshots/v4830-live-admin-plaza.png)
+![v4.8.30 라이브 — 삼성전자 1분봉 마지막 봉 12/18 20:00 · 종가 177,700(실제 NXT 마감 확정가)](screenshots/v4830-live-nxt-2000.png)
+![v4.8.30 라이브 — 사주 운세 카드 캡처에 일간 기질·오늘 십신·매매 전략 풀이 문단 포함(1050×2178)](screenshots/v4830-live-saju-cap2.png)
+
+- **① 대나무숲 4감정 독립 복수 토글** (`worker/index.js` · `v480_widgets.js`)
+  - `POST /plaza/react` 가 글별 `clientId`당 `{ like:true, lol:true }` 맵으로 기록 → `👍 좋아요 · 😂 ㅋㅋ · 😭 ㅠ · 🔥 가즈아` 를 **원하는 만큼 동시에** 켜고 끈다(기존 단일 문자열 기록은 하위 호환).
+  - 응답·`GET /plaza/posts` 의 `mine` 은 배열. 프론트는 `mine` 에 든 모든 버튼을 `on` 으로 표시하고, 클릭은 해당 감정만 ±1(낙관적 반영 후 서버 값으로 교체).
+- **② 🛡️ 대나무숲 관리자 모드** (`worker/index.js` · `v480_widgets.js/css`)
+  - PIN 은 **공개 코드에 없다** — Cloudflare Worker 시크릿 `PLAZA_ADMIN_PIN` 만 사용(`git grep` 0건).
+  - `POST /plaza/admin/verify {pin}` → HMAC-SHA256 서명 토큰(`pa1.<만료ms>.<sig>` · 12시간) · 틀린 PIN 401 · 10분 8회 실패 시 429.
+  - `POST /plaza/admin/delete` · `POST /plaza/admin/pin` → `token` 또는 `X-Admin-Token` 검증 후 KV `plaza_v1` 글 영구 삭제 / 공지 고정(고정 글은 목록 맨 위).
+  - 대나무숲 헤더 오른쪽 **🛡️ 버튼** → PIN 모달 → 로그인 시 `localStorage ml.plazaAdminToken` 저장 + **`🛡️ 관리자 ON`** 배지·로그아웃 + 글마다 **`🗑️ 삭제` · `📌 공지 고정`** 버튼.
+- **③ 🔮 사주 풀이 문단 + 🔄 초기화** (`v480_widgets.js/css`)
+  - 일간(甲木~癸水) 기본 투자 기질 10종 + 오늘 일진 천간과의 십신(비겁·식상·재성·관성·인성) + 투자운 점수·일지 관계(합·충)·조심할 습관을 묶은 **한국어 풀이 문단(4문장)** — 결과 영역(`.w480-sj-readp`)과 **운세 카드 캡처 PNG**(1050×2178) 둘 다에 반영, 공유 문구에도 포함.
+  - **`🔄 초기화`** 버튼(운세 보기 왼쪽) → `localStorage ml.v480.saju` 삭제 · 날짜/시간/성별 기본값 · 결과 영역 즉시 비움(새로고침 후에도 안 뜸).
+- **④ 📈 NXT(넥스트레이드) 분봉 마지막 봉 20:00 · 실제 마감 확정가** (`app.js`)
+  - 네이버 1분봉은 19:59:00~19:59:59 체결분이 `19:59` 라벨로 오고 종가도 19:59 체결가(177,800)였다 → `fixNxtLastBar()` 가 20:00 에 끝나는 마지막 봉(1m 19:59 · 5m 19:55 · 15m 19:45 · 30m 19:30 · 60m 19:00)을 **20:00 마감 시각**으로 옮기고 종가를 **NXT 마감 확정가**(네이버 `overMarketPriceInfo.overPrice` 177,700 · 20:00)로 맞춘다(`h = max(h,c)`, `l = min(l,c)`). 장중에는 NXT 현재가, 그 밖은 일반 현재가.
+  - `applyNaver` 가 마감 후에도 `nx` 정보를 보관하고, `naverLineChart`·실시간 마지막 봉 갱신(`maybeLiveTick`)도 같은 값(`nxtLastPrice`)을 쓴다.
+- **버그 수정**: v4.8.29 커밋이 `sw.js` 머리 주석의 `*/` 위치를 깨뜨려 서비스워커 스크립트가 문법 오류로 파싱 불가였던 것 수정.
+- **버전**: `app.js v4.8.30` · `index.html ?v=4.8.30` · `manifest ?v=4.8.30` · `sw.js ml-v4.8.30` · 워커 `v1.8.8`(`site 4.8.30` · `plazaAdmin` · feats `plaza/admin`).
+- **검수** (`tests/verify_v4830.py`, 라이브 390×844): **PASS 51 · FAIL 0** — 정적 11 · 워커 20 · 브라우저 20. 스크린샷: `v4830-live-admin-plaza.png` · `v4830-live-nxt-2000.png` · `v4830-live-saju-cap2.png` · `v4830-live-saju-read.png` · `v4830-live-saju-card2.png`
+
 ## v4.8.29 🏢 주식 탭 국장·미장 개편 · 📅 캘린더 달력형 뷰 · 🕘 넥스트레이드(08:00~20:05) 분봉 · ⚙️ 글씨 크기 · 하단 탭 `개미놀이터` (2026-12-18)
 
 ![v4.8.29 라이브 — 🏢 주식 · 🇰🇷 국장 (시총순 · 분류 칩 · 검색 · 시총/거래대금/등락률)](screenshots/v4829-live-stocks.png)

@@ -289,7 +289,8 @@ def worker_live_checks(snap):
             st2, g3 = wcurl("GET", "/plaza/posts?clientId=v4830-u1")
             gone = not any(p.get("id") == pid for p in (g3.get("posts") or []))
             check("관리자 delete 유효 토큰 → 200 · 글 영구 삭제(GET 에서 사라짐)",
-                  st == 200 and dl.get("deleted") is True and dl.get("count") == 0 and st2 == 200 and gone, dl)
+                  st == 200 and dl.get("deleted") is True and dl.get("count") == len(g3.get("posts") or [])
+                  and st2 == 200 and gone, dl)
             st, dl2 = wcurl("POST", "/plaza/admin/delete", {"id": pid, "token": token})
             check("이미 삭제한 글 다시 delete → 404", st == 404, str(dl2)[:120])
             st, hd = wcurl("POST", "/plaza/admin/delete", {"id": pid}, headers={"X-Admin-Token": token})
@@ -438,7 +439,7 @@ async def run_browser(browser, base_url, tag, live):
               and adm["btnOn"] and adm["dels"] == adm["posts"] and adm["dels"] >= 1 and adm["pins"] == adm["posts"]
               and not adm["overflowX"], adm)
         # 스크린샷 — 관리자 ON + 복수 감정 활성 상태의 테스트 글
-        await pg.evaluate("""() => { const li = document.querySelector('.w480-bm-post'); if (li) li.scrollIntoView({ block: 'start' }); window.scrollBy(0, -90); }""")
+        await pg.evaluate("""() => { const hd = document.querySelector('.w480-bamboo .w480-hd'); if (hd) hd.scrollIntoView({ block: 'start' }); window.scrollBy(0, -78); }""")
         await pg.wait_for_timeout(400)
         shot = os.path.join(OUT, f"v4830-{tag}-admin-plaza.png")
         await pg.screenshot(path=shot)
