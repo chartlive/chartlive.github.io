@@ -45,7 +45,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '4.9.2';
+  const VERSION = '4.9.3';
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
   /* ── 전역 ctx ─────────────────────────────────────────── */
@@ -273,16 +273,27 @@
     prAmen: ['아멘 · 함께 기도', 'Amen · Pray together', '阿们 · 一起祈祷', 'アーメン・共に祈る'],
     prAmenFail: ['아멘을 누르지 못했어요', 'Could not save your Amen', '阿们保存失败', 'アーメンを保存できませんでした'],
     prNote: ['링크·광고·전화번호·HTML 태그는 올릴 수 없어요 · 15초에 한 번 · 최근 30개', 'No links, ads, phone numbers or HTML · once per 15s · latest 30', '不能发链接、广告、电话或HTML标签 · 每15秒一次 · 最近30条', 'リンク・広告・電話番号・HTMLタグ禁止・15秒に1回・最新30件'],
-    /* v4.9.1 · ⛪ 3D 기도성전 + 조이스틱 + AI 동료 개미 */
-    chTitle: ['3D 기도성전', '3D Prayer Chapel', '3D 祈祷圣殿', '3D 祈りの聖堂'],
-    chSub: ['조이스틱으로 성전을 거닐고 제단 앞에서 기도해요', 'Walk the chapel with the joystick and pray at the altar', '用摇杆在圣殿中漫步，在祭坛前祈祷', 'スティックで聖堂を歩き、祭壇の前で祈ろう'],
+    /* v4.9.1 · ⛪ 기도성전 + 조이스틱 + AI 동료 개미 → v4.9.3b · 개신교 교회 예배당(기도예배당) */
+    chTitle: ['기도예배당', 'Prayer Chapel', '祈祷礼拜堂', '祈り礼拝堂'],
+    chSub: ['조이스틱으로 예배당을 거닐고 강단 앞에서 기도해요', 'Walk the chapel with the joystick and pray at the pulpit', '用摇杆在礼拜堂中漫步，在讲台前祈祷', 'スティックで礼拝堂を歩き、講壇の前で祈ろう'],
     chFull: ['전체화면', 'Fullscreen', '全屏', '全画面'],
     chClose: ['닫기', 'Close', '关闭', '閉じる'],
     chHint: ['🕹 조이스틱 · WASD/방향키', '🕹 Joystick · WASD/Arrows', '🕹 摇杆 · WASD/方向键', '🕹 スティック・WASD/矢印'],
     chJoy: ['이동 조이스틱', 'Move joystick', '移动摇杆', '移動スティック'],
-    chLoading: ['성전을 준비하는 중…', 'Preparing the chapel…', '正在准备圣殿…', '聖堂を準備中…'],
-    chFail: ['3D 성전을 불러오지 못했어요', 'Could not load the chapel', '无法加载圣殿', '聖堂を読み込めませんでした'],
+    chLoading: ['예배당을 준비하는 중…', 'Preparing the chapel…', '正在准备礼拜堂…', '礼拝堂を準備中…'],
+    chFail: ['3D 예배당을 불러오지 못했어요', 'Could not load the chapel', '无法加载礼拜堂', '礼拝堂を読み込めませんでした'],
     chMe: ['나', 'Me', '我', '私'],
+    /* v4.9.3b · 내 캐릭터 동작 3종 + 캡처/공유 + 교회 예배당 캡처 카드 */
+    capBtn: ['캡처', 'Capture', '截图', 'キャプチャ'],
+    capAria: ['캡처해서 공유', 'Capture & share', '截图分享', 'キャプチャして共有'],
+    capFail: ['캡처 이미지를 만들지 못했어요', 'Could not create the capture', '无法生成截图', 'キャプチャ画像を作れませんでした'],
+    chCtl: ['캐릭터 동작', 'Character actions', '角色动作', 'キャラクター動作'],
+    chSit: ['의자에 앉기', 'Sit on pew', '坐在长椅', '椅子に座る'],
+    chKneel: ['무릎 꿇기', 'Kneel & pray', '跪下祈祷', 'ひざまずく'],
+    chPraise: ['할렐루야', 'Hallelujah', '哈利路亚', 'ハレルヤ'],
+    chCapMyPray: ['나의 기도', 'My prayer', '我的祈祷', '私の祈り'],
+    chCapNoPray: ['오늘도 평안한 마음으로 🙏', 'In peace today 🙏', '今天也怀着平安的心 🙏', '今日も平安な心で 🙏'],
+    chCapBadge: ['교회 예배당', 'Church chapel', '教会礼拜堂', '教会礼拝堂'],
     brTitle: ['뇌동매매 브레이크', 'Anti-FOMO brake', '防冲动交易刹车', '衝動売買ブレーキ'],
     brSub: ['추격매수 충동이 올 때 10초만 숨 고르기', 'Ten seconds to breathe before chasing a stock', '想追高时先深呼吸10秒', '追い買いの衝動が来たら10秒だけ深呼吸'],
     brLede: ['"지금 추격매수 마렵다" 싶으면 눌러요. 10초 동안 냉정한 한마디를 보며 정말 살지 다시 생각해요.', 'Tap it when the urge to chase hits. Read one cold truth for 10 seconds, then decide again.', '“现在好想追高”时按一下，10秒内看一句冷静的话再想想。', '「今すぐ追い買いしたい」と思ったら押す。10秒間シビアな一言を読んで、もう一度考えよう。'],
@@ -2365,6 +2376,37 @@
     const root = m.el.querySelector('.w480-rk100');
     const listEl = root.querySelector('.w480-rk100-list');
     const input = root.querySelector('.w480-rk100-search input');
+    /* v4.9.3b · 📷 캡처 버튼 — 모달 헤더 ✕ 왼쪽 (현재 보는 랭킹 상위 25종목을 1080px 카드로) */
+    const rkHd = m.el.querySelector('.w480-modal-hd');
+    if (rkHd) {
+      const capBtn = document.createElement('button');
+      capBtn.type = 'button'; capBtn.className = 'w480-capbtn w480-rk100-cap';
+      capBtn.innerHTML = '📷 ' + esc(T('capBtn'));
+      capBtn.setAttribute('aria-label', T('capAria'));
+      capBtn.title = T('capAria');
+      rkHd.insertBefore(capBtn, rkHd.querySelector('.w480-modal-x'));
+      capBtn.addEventListener('click', () => {
+        const q = rQuery.trim().toLowerCase();
+        const all = (data && data.items) || [];
+        const rows = [];
+        all.forEach((r, i) => {
+          if (q && !(String(r.name).toLowerCase().includes(q) || String(r.code).toLowerCase().includes(q))) return;
+          rows.push({ rank: i + 1, name: r.name, code: r.code, market: r.market, p: r.p, pct: r.pct, value: r.value, valueText: r.valueText });
+        });
+        if (!rows.length) { toast(T('rkEmpty')); return; }
+        const top = rows.slice(0, 25);
+        const out = rk100CardCanvas({ rows: top, type: rType, market: rMarket });
+        const typeLabel = rType === 'value' ? T('rkValue') : T('rk100Up');
+        const mktLabel = rMarket === 'kospi' ? T('rk100Kospi') : rMarket === 'kosdaq' ? T('rk100Kosdaq') : T('rk100All');
+        const lines = ['📊 ' + T('rk100Title') + ' · ' + typeLabel + ' TOP ' + top.length + ' (' + mktLabel + ')'];
+        top.slice(0, 10).forEach((r, i) => {
+          const valTxt = LANG === 'ko' ? (r.valueText || (isNum(r.value) ? fmt(r.value, 0) : '–')) : (isNum(r.value) ? won(r.value) : (r.valueText || '–'));
+          lines.push((i + 1) + '. ' + r.name + ' ' + (isNum(r.p) ? money(r.p, Math.abs(r.p) >= 1000 ? 0 : 2) : '–') + ' ' + fmtPct(r.pct) + ' · ' + valTxt);
+        });
+        lines.push('— ' + T('brand') + ' · https://chartlive.github.io/');
+        openWidgetCap(out.cv, out.name, lines.join('\n'));
+      });
+    }
     let rType = initType === 'value' ? 'value' : 'up';
     let rMarket = 'all';
     let rQuery = '';
@@ -2707,6 +2749,296 @@
         </div>
       </div>`, { title: T('clSaved') });
     return m;
+  }
+  /* ══════════════════════════════════════════════════════════════════
+     v4.9.3b · 📷 캡처·공유 공용 도구 (랭킹100 · 기도예배당 · 청산맵)
+     ─ 앱의 캡처/공유 모달(#capModal : 공유하기·저장·복사)이 있으면 그것을 쓰고,
+       없으면 내장 captureModal 로 연다.
+     ══════════════════════════════════════════════════════════════════ */
+  function openWidgetCap(cv, name, text) {
+    const open = (typeof window.openCapModal === 'function' ? window.openCapModal : null)
+      || (typeof openCapModal === 'function' ? openCapModal : null);
+    const fb = () => { try { captureModal(cv); } catch (_) {} };
+    if (!open || !document.getElementById('capModal')) { fb(); return; }
+    try {
+      if (typeof cv.toBlob !== 'function') { fb(); return; }
+      cv.toBlob((blob) => {
+        if (!blob) { fb(); return; }
+        try { open(blob, name, text, cv); } catch (_) { fb(); }
+      }, 'image/png');
+    } catch (_) { fb(); }
+  }
+  const CAP_UP = '#ff5d6c', CAP_DOWN = '#5b9dff';
+  function capRound(g, x, y, w, h, r) { liqRoundRect(g, x, y, w, h, r); }
+  function capBase(W, H) {
+    const S = 2.5;
+    const cv = document.createElement('canvas');
+    cv.width = Math.round(W * S); cv.height = Math.round(H * S);
+    const g = cv.getContext('2d');
+    g.scale(S, S);
+    g.textBaseline = 'alphabetic';
+    const bg = g.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#0c0906'); bg.addColorStop(0.5, '#151006'); bg.addColorStop(1, '#0a0806');
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    const gl = g.createRadialGradient(W - 24, 8, 8, W - 24, 8, 300);
+    gl.addColorStop(0, 'rgba(245,196,81,0.20)'); gl.addColorStop(1, 'rgba(245,196,81,0)');
+    g.fillStyle = gl; g.fillRect(0, 0, W, H);
+    const gl2 = g.createRadialGradient(10, H - 10, 8, 10, H - 10, 260);
+    gl2.addColorStop(0, 'rgba(245,196,81,0.10)'); gl2.addColorStop(1, 'rgba(245,196,81,0)');
+    g.fillStyle = gl2; g.fillRect(0, 0, W, H);
+    capRound(g, 9, 9, W - 18, H - 18, 22); g.strokeStyle = 'rgba(245,196,81,0.42)'; g.lineWidth = 1.2; g.stroke();
+    capRound(g, 15, 15, W - 30, H - 30, 17); g.strokeStyle = 'rgba(245,196,81,0.13)'; g.lineWidth = 0.8; g.stroke();
+    return { cv, g, S };
+  }
+  function capBrandRow(g, W, PAD, y, rightTxt) {
+    g.beginPath(); g.arc(PAD + 5, y - 4.5, 4, 0, Math.PI * 2); g.fillStyle = '#f2c45c'; g.fill();
+    g.textAlign = 'left'; g.fillStyle = '#f2c45c'; g.font = '850 12.5px ' + FONT;
+    g.fillText(T('brand'), PAD + 14, y);
+    g.fillStyle = '#b9a982'; g.font = '700 11px ' + FONT; g.textAlign = 'right';
+    g.fillText(String(rightTxt || ''), W - PAD, y);
+    g.textAlign = 'left';
+  }
+  function capGoldTitle(g, text, x, y, size, maxW) {
+    const tf = sjFit(g, text, maxW, size, 900, 14);
+    const tg = g.createLinearGradient(x, y - tf.size, x + 260, y + 4);
+    tg.addColorStop(0, '#fff4d6'); tg.addColorStop(0.55, '#f5c451'); tg.addColorStop(1, '#d99a2b');
+    g.fillStyle = tg; g.font = '900 ' + tf.size + 'px ' + FONT; g.textAlign = 'left';
+    g.fillText(tf.text, x, y);
+    return tf.size;
+  }
+  function capFooter(g, W, PAD, baseY) {
+    g.strokeStyle = 'rgba(245,196,81,0.18)'; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(PAD, baseY - 20); g.lineTo(W - PAD, baseY - 20); g.stroke();
+    g.textAlign = 'center';
+    const bf = sjFit(g, T('brand') + ' · https://chartlive.github.io', W - PAD * 2, 13, 850, 9.5);
+    g.fillStyle = '#f0c35a'; g.font = '850 ' + bf.size + 'px ' + FONT;
+    g.fillText(bf.text, W / 2, baseY);
+    g.fillStyle = '#8a7a57'; g.font = '600 8.8px ' + FONT;
+    g.fillText(kstYmd() + ' ' + kstHM() + ' KST', W / 2, baseY + 14);
+    g.textAlign = 'left';
+  }
+
+  /* 📊 랭킹 100위 캡처 카드 — 1080px 폭 · 다크&골드 · 상위 25종목 */
+  function rk100CardCanvas(o) {
+    const rows = (o.rows || []).slice(0, 25);
+    const W = 432, PAD = 22, inner = W - PAD * 2, ROW = 40;
+    const topH = 132, H = topH + rows.length * ROW + 62;
+    const { cv, g } = capBase(W, H);
+    const typeLabel = o.type === 'value' ? T('rkValue') : T('rk100Up');
+    const mktLabel = o.market === 'kospi' ? T('rk100Kospi') : o.market === 'kosdaq' ? T('rk100Kosdaq') : T('rk100All');
+    const at = o.at || Date.now();
+    capBrandRow(g, W, PAD, 38, kstYmd(at) + ' ' + kstHM(at) + ' KST');
+    capGoldTitle(g, '📊 ' + typeLabel + ' TOP ' + rows.length, PAD, 76, 24, inner - 20);
+    g.fillStyle = '#b9a982'; g.font = '700 10.5px ' + FONT; g.textAlign = 'left';
+    g.fillText(mktLabel + ' · ' + T('rk100Title') + ' · ' + T('asof') + ' ' + kstHM(at), PAD, 96);
+    /* 컬럼 헤더 */
+    g.strokeStyle = 'rgba(245,196,81,0.22)'; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(PAD, 110); g.lineTo(W - PAD, 110); g.stroke();
+    g.fillStyle = '#8a7a57'; g.font = '800 8.8px ' + FONT; g.textAlign = 'left';
+    g.fillText(T('rk100Title'), PAD + 26, 124);
+    g.textAlign = 'right';
+    g.fillText(T('qPrice') + ' · ' + typeLabel, 320, 124);
+    g.fillText(T('rk100Vol'), W - PAD, 124);
+    g.textAlign = 'left';
+    const y0 = topH;
+    rows.forEach((r, i) => {
+      const yT = y0 + i * ROW;
+      const pct = isNum(r.pct) ? r.pct : NaN;
+      const dir = dirOf(pct);
+      const valTxt = LANG === 'ko'
+        ? (r.valueText || (isNum(r.value) ? fmt(r.value, 0) : '–'))
+        : (isNum(r.value) ? won(r.value) : (r.valueText || '–'));
+      const mk = /^(1|KOSDAQ)$/i.test(String(r.market)) ? 'KOSDAQ' : (/^(0|KOSPI)$/i.test(String(r.market)) ? 'KOSPI' : '');
+      if (i % 2 === 0) { capRound(g, PAD - 7, yT + 1, inner + 14, ROW - 2, 8); g.fillStyle = 'rgba(245,196,81,0.035)'; g.fill(); }
+      /* 순위 */
+      if (i < 3) {
+        g.beginPath(); g.arc(PAD + 9, yT + 20, 10, 0, Math.PI * 2);
+        g.fillStyle = i === 0 ? 'rgba(245,196,81,0.95)' : i === 1 ? 'rgba(211,214,222,0.9)' : 'rgba(201,140,84,0.9)'; g.fill();
+        g.fillStyle = '#1a1206'; g.font = '900 11px ' + FONT; g.textAlign = 'center';
+        g.fillText(String(i + 1), PAD + 9, yT + 24);
+      } else {
+        g.fillStyle = '#8a7a57'; g.font = '800 11px ' + FONT; g.textAlign = 'center';
+        g.fillText(String(i + 1), PAD + 9, yT + 24);
+      }
+      /* 종목명 · 코드 */
+      g.textAlign = 'left'; g.fillStyle = '#f6eedc'; g.font = '750 13px ' + FONT;
+      const nm = sjFit(g, String(r.name || ''), 142, 13, 750, 9);
+      g.fillText(nm.text, PAD + 26, yT + 18);
+      g.fillStyle = '#8a7a57'; g.font = '700 8.6px ' + FONT;
+      g.fillText(String(r.code || '') + (mk ? ' · ' + mk : ''), PAD + 26, yT + 32);
+      /* 현재가 · 등락률 (우측 2줄 — 화면 목록과 같은 배열) */
+      g.textAlign = 'right'; g.fillStyle = '#e9dec2'; g.font = '750 11px ' + FONT;
+      g.fillText(isNum(r.p) ? money(r.p, Math.abs(r.p) >= 1000 ? 0 : 2) : '–', 320, yT + 16);
+      g.fillStyle = dir === 'up' ? CAP_UP : dir === 'down' ? CAP_DOWN : '#98a3b6'; g.font = '800 11px ' + FONT;
+      g.fillText(fmtPct(pct), 320, yT + 31);
+      /* 거래대금 */
+      const vf = sjFit(g, valTxt, 86, o.type === 'value' ? 11.5 : 10, o.type === 'value' ? 800 : 700, 7.5);
+      g.fillStyle = o.type === 'value' ? '#ffe7b0' : '#b9a982'; g.font = (o.type === 'value' ? '800 ' : '700 ') + vf.size + 'px ' + FONT;
+      g.fillText(vf.text, W - PAD, yT + 24);
+    });
+    capFooter(g, W, PAD, H - 24);
+    return { cv, name: 'market-live-rank100-' + (o.type === 'value' ? 'value' : 'up') + '-' + kstYmdCompact() + '-' + kstHM().replace(':', '') + '.png' };
+  }
+
+  /* 💥 BTC·ETH 종합 청산맵 캡처 카드 — 1080px 폭 · 다크&골드 */
+  function liqCardCanvas(d, sym, mapCv) {
+    const W = 432, PAD = 20, inner = W - PAD * 2;
+    const a = (d && d.assets && d.assets[sym]) || {};
+    const m = (d && d.market) || {};
+    const ts = (d && d.ts) || Date.now();
+    const mapAspect = (mapCv && mapCv.width && mapCv.height) ? (mapCv.height / mapCv.width) : (290 / 340);
+    const mapH = Math.round((inner - 12) * mapAspect);
+    const wTop = 160, wH = 84;
+    const mapHeadTop = wTop + wH + 16;
+    const mapTop = mapHeadTop + 20;
+    const panelH = mapH + 12;
+    const legendY = mapTop + panelH + 14;
+    const H = Math.round(legendY + 58);
+    const { cv, g } = capBase(W, H);
+    capBrandRow(g, W, PAD, 38, T('liqAsOf') + ' ' + kstHMS(ts));
+    capGoldTitle(g, '💥 ' + T('liqTitle'), PAD, 76, 22, inner - 12);
+    g.fillStyle = '#b9a982'; g.font = '700 10.5px ' + FONT; g.textAlign = 'left';
+    g.fillText(T('liqSub'), PAD, 96);
+    /* 현재가 · 등락률 · 출처 */
+    g.fillStyle = '#fff4d6'; g.font = '900 30px ' + FONT; g.textAlign = 'left';
+    const pxStr = pxTxt(a.price);
+    g.fillText(pxStr, PAD, 130);
+    const pxW = g.measureText(pxStr).width;
+    const chg = isNum(a.chg24h) ? a.chg24h : NaN;
+    g.fillStyle = !isNum(chg) ? '#98a3b6' : chg > 0 ? CAP_UP : chg < 0 ? CAP_DOWN : '#98a3b6';
+    g.font = '800 13px ' + FONT;
+    g.fillText(fmtPct(chg), PAD + pxW + 8, 129);
+    const cw = g.measureText(fmtPct(chg)).width;
+    if (a.priceSrc) {
+      g.fillStyle = '#8a7a57'; g.font = '800 8.6px ' + FONT;
+      capRound(g, PAD + pxW + cw + 16, 115, g.measureText(String(a.priceSrc)).width + 10, 16, 5);
+      g.fillStyle = 'rgba(245,196,81,0.12)'; g.fill();
+      g.fillStyle = '#c9b382'; g.fillText(String(a.priceSrc), PAD + pxW + cw + 21, 126);
+    }
+    /* 우측 메타 — OKX 롱숏비율 · OI (두 줄로 겹침 없이) */
+    const ratioTxt = T('liqRatio') + ' ' + (a.ratio && isNum(a.ratio.v) ? fmt(a.ratio.v, 2) : '–');
+    const oiSrc = (a.oi && a.oi.src) || 'Bitget';
+    const oiTxt = oiSrc + ' OI ' + (a.oi && isNum(a.oi.usd) ? usdShort(a.oi.usd) : '–');
+    g.textAlign = 'right';
+    g.fillStyle = '#b9a982'; g.font = '700 9.8px ' + FONT;
+    g.fillText(ratioTxt, W - PAD, 114);
+    g.fillStyle = '#f6eedc'; g.font = '800 10.5px ' + FONT;
+    g.fillText(oiTxt, W - PAD, 130);
+    g.textAlign = 'left';
+    /* 1h / 4h / 24h 청산 카드 */
+    const wGap = 6, wW = (inner - wGap * 2) / 3;
+    LIQ_WIN_KEYS.forEach(([k, tk], i) => {
+      const w = m[k] || {};
+      const x = PAD + i * (wW + wGap);
+      capRound(g, x, wTop, wW, wH, 10);
+      g.fillStyle = 'rgba(245,196,81,0.055)'; g.fill();
+      g.strokeStyle = 'rgba(245,196,81,0.22)'; g.lineWidth = 1; g.stroke();
+      g.fillStyle = '#b9a982'; g.font = '800 9.5px ' + FONT; g.textAlign = 'left';
+      g.fillText(T(tk), x + 9, wTop + 16);
+      g.fillStyle = '#fff4d6'; g.font = '850 15px ' + FONT;
+      g.fillText(usdShort(w.totalUsd), x + 9, wTop + 36);
+      g.fillStyle = '#8a7a57'; g.font = '700 8.6px ' + FONT;
+      g.fillText(T('liqCntUnit', { n: fmt(num(w.count) || 0, 0) }), x + 9, wTop + 50);
+      const lp = liqGaugeOf(w);
+      const pct = lp == null ? 50 : clamp(lp, 0, 100);
+      const bx = x + 9, bw = wW - 18, by = wTop + 56;
+      capRound(g, bx, by, bw, 5, 2.5); g.fillStyle = '#2a2114'; g.fill();
+      if (pct > 0) { capRound(g, bx, by, Math.max(2, bw * pct / 100), 5, 2.5); g.fillStyle = '#ef4444'; g.fill(); }
+      if (pct < 100) { capRound(g, bx + bw * pct / 100, by, Math.max(2, bw * (100 - pct) / 100), 5, 2.5); g.fillStyle = '#22c55e'; g.fill(); }
+      g.fillStyle = '#b9a982'; g.font = '700 8px ' + FONT;
+      g.fillText(T('liqLong') + ' ' + Math.round(pct) + '% · ' + T('liqShort') + ' ' + (100 - Math.round(pct)) + '%', x + 9, wTop + 75);
+    });
+    /* 청산맵 제목 */
+    g.textAlign = 'left'; g.fillStyle = '#f5c451'; g.font = '850 12px ' + FONT;
+    g.fillText(sym + ' · ' + T('liqMapT'), PAD, mapHeadTop + 12);
+    const ms = sjFit(g, T('liqMapS'), inner * 0.62, 8.6, 700, 6.5);
+    g.fillStyle = '#8a7a57'; g.font = '700 ' + ms.size + 'px ' + FONT; g.textAlign = 'right';
+    g.fillText(ms.text, W - PAD, mapHeadTop + 12);
+    g.textAlign = 'left';
+    /* 청산맵 캔버스 이미지 */
+    capRound(g, PAD, mapTop, inner, panelH, 12);
+    g.fillStyle = 'rgba(245,196,81,0.035)'; g.fill();
+    g.strokeStyle = 'rgba(245,196,81,0.22)'; g.lineWidth = 1; g.stroke();
+    if (mapCv && mapCv.width && mapCv.height) {
+      g.save(); capRound(g, PAD + 6, mapTop + 6, inner - 12, mapH, 8); g.clip();
+      g.drawImage(mapCv, 0, 0, mapCv.width, mapCv.height, PAD + 6, mapTop + 6, inner - 12, mapH);
+      g.restore();
+    }
+    /* 범례 */
+    let lx = PAD;
+    [['#22c55e', T('liqLegendShort')], ['#ef4444', T('liqLegendLong')], ['#94a3b8', T('liqLegendEst')]].forEach(([col, label]) => {
+      g.fillStyle = col; capRound(g, lx, legendY - 7, 8, 8, 2); g.fill();
+      g.fillStyle = '#b9a982'; g.font = '700 9px ' + FONT; g.textAlign = 'left';
+      g.fillText(label, lx + 12, legendY);
+      lx += 12 + g.measureText(label).width + 14;
+    });
+    capFooter(g, W, PAD, H - 24);
+    return { cv, name: 'market-live-liq-' + sym.toLowerCase() + '-' + kstYmdCompact() + '-' + kstHM().replace(':', '') + '.png' };
+  }
+  function liqShareText(d, sym) {
+    const a = (d && d.assets && d.assets[sym]) || {};
+    const m = (d && d.market) || {};
+    const lines = ['💥 ' + T('liqTitle') + ' · ' + sym, pxTxt(a.price) + ' (' + fmtPct(isNum(a.chg24h) ? a.chg24h : NaN) + ')']; 
+    lines.push(T('liqRatio') + ' ' + (a.ratio && isNum(a.ratio.v) ? fmt(a.ratio.v, 2) : '–') + ' · ' + T('liqOi') + ' ' + (a.oi && isNum(a.oi.usd) ? usdShort(a.oi.usd) : '–'));
+    LIQ_WIN_KEYS.forEach(([k, tk]) => {
+      const w = m[k] || {};
+      const lp = liqGaugeOf(w);
+      const pct = lp == null ? 50 : Math.round(clamp(lp, 0, 100));
+      lines.push(T(tk) + ' ' + usdShort(w.totalUsd) + ' (' + T('liqLong') + ' ' + pct + '% · ' + T('liqShort') + ' ' + (100 - pct) + '%)');
+    });
+    lines.push('— ' + T('brand') + ' · https://chartlive.github.io/');
+    return lines.join('\n');
+  }
+
+  /* ⛪ 기도예배당 캡처 카드 — 3D/2D 예배당 화면 + 배지 + 닉네임/기도문 + 푸터 */
+  function churchCardCanvas(snap, info) {
+    const W = 432, PAD = 20, inner = W - PAD * 2;
+    const sw = Math.max(1, snap.width || 1), sh = Math.max(1, snap.height || 1);
+    const imgTop = 92;
+    const imgH = Math.round(inner * sh / sw);
+    const mcv = document.createElement('canvas').getContext('2d');
+    mcv.font = '700 12.5px ' + FONT;
+    const prayTxt = String(info.prayer || '').trim() || T('chCapNoPray');
+    const pLines = sjWrap(mcv, prayTxt, inner - 30).slice(0, 3);
+    const boxTop = imgTop + imgH + 14;
+    const boxH = 34 + pLines.length * 18 + 8;
+    const footBase = boxTop + boxH + 34;
+    const H = Math.round(footBase + 20);
+    const { cv, g } = capBase(W, H);
+    capBrandRow(g, W, PAD, 38, kstYmd() + ' ' + kstHM() + ' KST');
+    /* ⛪ 기도예배당 배지 */
+    const badge = '⛪ ' + T('chTitle');
+    g.font = '850 13px ' + FONT;
+    const bw = g.measureText(badge).width + 26;
+    capRound(g, PAD, 52, bw, 28, 14);
+    g.fillStyle = 'rgba(245,196,81,0.14)'; g.fill();
+    g.strokeStyle = 'rgba(245,196,81,0.55)'; g.lineWidth = 1.1; g.stroke();
+    g.fillStyle = '#ffe7b0'; g.font = '850 13px ' + FONT; g.textAlign = 'center';
+    g.fillText(badge, PAD + bw / 2, 71);
+    g.textAlign = 'left';
+    g.fillStyle = '#b9a982'; g.font = '700 10px ' + FONT; g.textAlign = 'right';
+    const subF = sjFit(g, T('chSub'), inner - bw - 14, 10, 700, 7.5);
+    g.fillText(subF.text, W - PAD, 70);
+    g.textAlign = 'left';
+    /* 3D/2D 화면 */
+    g.save(); capRound(g, PAD, imgTop, inner, imgH, 14); g.clip();
+    try { g.drawImage(snap, 0, 0, sw, sh, PAD, imgTop, inner, imgH); } catch (_) {}
+    g.restore();
+    capRound(g, PAD, imgTop, inner, imgH, 14); g.strokeStyle = 'rgba(245,196,81,0.5)'; g.lineWidth = 1.2; g.stroke();
+    /* 기도문 박스 */
+    capRound(g, PAD, boxTop, inner, boxH, 12);
+    g.fillStyle = 'rgba(245,196,81,0.06)'; g.fill();
+    g.strokeStyle = 'rgba(245,196,81,0.26)'; g.lineWidth = 1; g.stroke();
+    capRound(g, PAD, boxTop, 4, boxH, 2); g.fillStyle = '#f0c35a'; g.fill();
+    g.fillStyle = '#ffe7b0'; g.font = '800 12px ' + FONT; g.textAlign = 'left';
+    const nick = String(info.nick || T('chMe')).slice(0, 18);
+    g.fillText('🙏 ' + nick + ' · ' + T('chCapMyPray'), PAD + 14, boxTop + 22);
+    g.fillStyle = '#f4ecd9'; g.font = '700 12.2px ' + FONT;
+    pLines.forEach((ln, i) => g.fillText(ln, PAD + 14, boxTop + 42 + i * 18));
+    capFooter(g, W, PAD, footBase);
+    const name = 'market-live-chapel-' + kstYmdCompact() + '-' + kstHM().replace(':', '') + '.png';
+    const text = ['⛪ ' + T('chTitle') + ' · ' + T('brand'), '🙏 ' + nick + ' · ' + T('chCapMyPray') + ' — ' + prayTxt, '— https://chartlive.github.io/'].join('\n');
+    return { cv, name, text };
   }
   function modal(innerHTML, opts) {
     const opt = opts || {};
@@ -3268,7 +3600,7 @@
   }
 
   /* ══════════════════════════════════════════════════════════════════
-     v4.9.1 · ⛪ 3D 기도성전 — Three.js 3D 예배당(실패 시 2D 캔버스 폴백)
+     v4.9.1 · ⛪ 3D 예배당 — Three.js 3D 예배당(실패 시 2D 캔버스 폴백) → v4.9.3b · 개신교 교회 예배당
      + 가상 조이스틱(터치·마우스 드래그 · PC WASD/방향키) + 전체화면
      + 🤖 AI 동료 개미 신도 NPC (자연스러운 산책·기도·말풍선)
      ══════════════════════════════════════════════════════════════════ */
@@ -3299,7 +3631,7 @@
     } catch (_) { return false; }
   }
 
-  /* 성전 월드 좌표 — x 좌우(-6..6) · z 앞뒤(제단 -6.35 .. 입구 10.4) · y 높이 */
+  /* 예배당 월드 좌표 — x 좌우(-6..6) · z 앞뒤(강단 -6.35 .. 입구 10.4) · y 높이 */
   const CH_BOUNDS = { xMin: -6.0, xMax: 6.0, zMin: -6.35, zMax: 10.4 };
   const CH_PRAY_ZONE = { x: 0, z: -5.55, r: 1.75 };
   const CH_PRAY_SPOT = { x: 0, z: -5.95 };
@@ -3311,12 +3643,27 @@
   });
   const CH_PEW_CX = 3.1, CH_PEW_W = 3.6;
   const CH_NPC_SPOTS = [{ x: -1.55, z: -5.85 }, { x: 0, z: -5.5 }, { x: 1.55, z: -5.85 }];
+  /* v4.9.3b · 장의자 자리 — 2열 × 5줄 × 3좌석 = 30석 (내 캐릭터 앉기 + NPC 착석용) */
+  const CH_SEATS = [];
+  CH_PEW_ROWS.forEach((z, ri) => {
+    [-1, 1].forEach((side) => {
+      const cx = side * CH_PEW_CX;
+      [-1.15, 0, 1.15].forEach((dx, k) => {
+        CH_SEATS.push({
+          id: ri + '-' + side + '-' + k, x: cx + dx, z: z - 0.06, zh: z,
+          aisleX: side * 0.72, standZ: z, dir: 0,
+        });
+      });
+    });
+  });
+  /* v4.9.3b · AI 동료 개미 5명 — 역할별 자연스러운 행동
+     (강단 앞에 오래 머물기 · 장의자에 앉아 쉬기 · 천천히 걷다 오래 멈추기 · 할렐루야 찬양) */
   const CH_NPC_DEFS = [
-    { nick: '새벽의촛불', outfit: 0x3f6fd8, x0: -1.6, z0: -4.3, goPrayAt: 0 },
-    { nick: '은혜받은개미', outfit: 0x2f9e6e, x0: 0, z0: 1.6, goPrayAt: 5 },
-    { nick: '적립식성도', outfit: 0xc2662e, x0: -2.8, z0: 7.9, goPrayAt: 10 },
-    { nick: '마음놓고홀딩', outfit: 0x8a58cf, x0: 1.5, z0: -4.3, goPrayAt: 2.4 },
-    { nick: '찬양하는직장인', outfit: 0xb83f60, x0: 0, z0: 5.8, goPrayAt: 15 },
+    { nick: '새벽의촛불', outfit: 0x3f6fd8, x0: -1.6, z0: -4.3, role: 'altar', state: 'pray', dir: Math.PI },
+    { nick: '은혜받은개미', outfit: 0x2f9e6e, x0: 3.1, z0: 1.14, role: 'pew', state: 'sit', seat: '2-1-1' },
+    { nick: '적립식성도', outfit: 0xc2662e, x0: 0, z0: 7.2, role: 'walker', state: 'walk', walkTo: { x: 0, z: 3.1 }, dir: Math.PI },
+    { nick: '마음놓고홀딩', outfit: 0x8a58cf, x0: 1.5, z0: -4.3, role: 'prayer', state: 'idle', dir: Math.PI },
+    { nick: '찬양하는직장인', outfit: 0xb83f60, x0: 0, z0: 5.4, role: 'praiser', state: 'praise', dir: Math.PI },
   ];
   /* NPC 말풍선 폴백 — 기도 목록이 비었을 때 쓰는 기독교+개미 감성 기도 */
   const CH_FALLBACK_PRAYERS = [
@@ -3343,7 +3690,7 @@
     if (d < -Math.PI) d += Math.PI * 2;
     return d;
   }
-  /* 성전 경계·장의자 충돌 검사 */
+  /* 예배당 경계·장의자 충돌 검사 */
   function chCollides(x, z) {
     if (x < CH_BOUNDS.xMin || x > CH_BOUNDS.xMax || z < CH_BOUNDS.zMin || z > CH_BOUNDS.zMax) return true;
     const r = 0.3;
@@ -3379,7 +3726,8 @@
     if (!ctx) return null;
     const D = { w: 320, h: 240 };
     let dpr = 1;
-    const GLASS = ['#ffb347', '#e0455a', '#4a7bff', '#39c98a', '#9b6bff', '#ffe08a', '#45d0d0', '#ff7a59'];
+    /* v4.9.3b · 따뜻한 개신교 예배당 팔레트 (원색 스테인드글라스/장미창 제거) */
+    const WARM = ['#fff3d4', '#ffe6ae', '#f7d288', '#ffdda0', '#fff7e6'];
     function P(x, y, z) { return chProj2D(x, y, z, D.w, D.h); }
     function quad(a, b, c, d, fill) {
       ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineTo(c.x, c.y); ctx.lineTo(d.x, d.y); ctx.closePath();
@@ -3396,25 +3744,38 @@
     }
     function drawChar(c, outfit, isMe) {
       const k = Math.max(0, Math.min(1, c.pray || 0)), kk = k * k * (3 - 2 * k);
+      const s = Math.max(0, Math.min(1, c.sit || 0)), ss = s * s * (3 - 2 * s);
+      const pr = Math.max(0, Math.min(1, c.praise || 0)), pp = pr * pr * (3 - 2 * pr);
+      const t = W.time, ph = c.ph || 0;
       const base = P(c.x, 0, c.z), u = (D.w / 16) * base.s;
-      const sw = c.moving && kk < 0.1 ? Math.sin(c.walk) * 0.55 : 0;
-      const bob = c.moving && kk < 0.1 ? Math.abs(Math.sin(c.walk)) * 0.05 * u : 0;
-      const hgt = (1.72 - 0.55 * kk) * u;
-      const bx = base.x, by = base.y - bob;
+      const moving = !!c.moving && kk < 0.1 && ss < 0.1 && pp < 0.1;
+      const sw = moving ? Math.sin(c.walk) * 0.55 : 0;
+      /* v4.9.3b · 가만히 서 있는 캐릭터도 숨쉬는 느낌 */
+      const idleAmt = 1 - Math.min(1, kk + pp * 0.7 + ss * 0.5 + (moving ? 1 : 0));
+      const breath = Math.sin(t * 1.6 + ph) * 0.014 * u * idleAmt;
+      const bob = (moving ? Math.abs(Math.sin(c.walk)) * 0.05 * u : 0) + breath;
+      const hgt = (1.72 - 0.55 * kk - 0.38 * ss) * u;
+      const bx = base.x, by = base.y - bob - ss * u * 0.22;
       if (isMe) {
         ctx.save(); ctx.strokeStyle = 'rgba(255,214,130,.85)'; ctx.lineWidth = Math.max(1.5, u * 0.06);
         ctx.shadowColor = 'rgba(255,200,90,.9)'; ctx.shadowBlur = 10;
-        ctx.beginPath(); ctx.ellipse(bx, by, u * 0.62, u * 0.2, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+        ctx.beginPath(); ctx.ellipse(base.x, base.y, u * 0.62 * (1 - ss * 0.25), u * 0.2, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
       }
       /* 다리 */
       ctx.strokeStyle = '#3a2616'; ctx.lineWidth = Math.max(1.6, u * 0.12); ctx.lineCap = 'round';
       const legLen = u * (0.38 - 0.2 * kk);
       const lx = Math.sin(sw) * u * 0.22 * (1 - kk), rx2 = -lx;
       const legY = by - legLen * 0.15;
-      ctx.beginPath(); ctx.moveTo(bx - u * 0.15, legY); ctx.lineTo(bx - u * 0.15 + (kk > 0.5 ? -u * 0.26 : lx), by); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(bx + u * 0.15, legY); ctx.lineTo(bx + u * 0.15 + (kk > 0.5 ? u * 0.26 : rx2), by); ctx.stroke();
+      if (ss > 0.5) {
+        /* 앉은 자세 — 무릎 굽혀 앞으로 */
+        ctx.beginPath(); ctx.moveTo(bx - u * 0.15, legY); ctx.lineTo(bx - u * 0.15, legY + u * 0.04); ctx.lineTo(bx - u * 0.15 + u * 0.32, legY + u * 0.04); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(bx + u * 0.15, legY); ctx.lineTo(bx + u * 0.15, legY + u * 0.04); ctx.lineTo(bx + u * 0.15 + u * 0.32, legY + u * 0.04); ctx.stroke();
+      } else {
+        ctx.beginPath(); ctx.moveTo(bx - u * 0.15, legY); ctx.lineTo(bx - u * 0.15 + (kk > 0.5 ? -u * 0.26 : lx), by); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(bx + u * 0.15, legY); ctx.lineTo(bx + u * 0.15 + (kk > 0.5 ? u * 0.26 : rx2), by); ctx.stroke();
+      }
       /* 몸통 */
-      const bodyH = u * 0.62 * (1 - 0.18 * kk);
+      const bodyH = u * 0.62 * (1 - 0.18 * kk) * (1 - 0.10 * ss);
       const bodyW = u * 0.62;
       const bodyTop = by - bodyH - u * 0.34;
       ctx.fillStyle = '#' + ('000000' + outfit.toString(16)).slice(-6);
@@ -3430,26 +3791,42 @@
       ctx.fill();
       /* 팔 */
       ctx.strokeStyle = '#' + ('000000' + outfit.toString(16)).slice(-6); ctx.lineWidth = Math.max(1.6, u * 0.13);
-      if (kk > 0.4) {
-        /* 두 손 모으기 */
+      if (pp > 0.4) {
+        /* 🙌 할렐루야 — 양팔 높이 들어 좌우로 살짝 흔들기 */
+        const sway = Math.sin(t * 3.2 + ph) * u * 0.10 * pp;
+        const shY = bodyTop + u * 0.16;
+        ctx.beginPath(); ctx.moveTo(bx - u * 0.3, shY); ctx.lineTo(bx - u * 0.5 + sway, bodyTop - u * 0.55); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(bx + u * 0.3, shY); ctx.lineTo(bx + u * 0.5 + sway, bodyTop - u * 0.55); ctx.stroke();
+      } else if (kk > 0.4) {
+        /* 🙏 무릎 꿇고 두 손 모으기 */
         ctx.beginPath(); ctx.moveTo(bx - u * 0.3, bodyTop + u * 0.16); ctx.lineTo(bx, bodyTop + u * 0.34); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(bx + u * 0.3, bodyTop + u * 0.16); ctx.lineTo(bx, bodyTop + u * 0.34); ctx.stroke();
+      } else if (ss > 0.4) {
+        /* 🪑 앉아서 무릎 위에 손 */
+        ctx.beginPath(); ctx.moveTo(bx - u * 0.3, bodyTop + u * 0.16); ctx.lineTo(bx - u * 0.24, bodyTop + u * 0.5); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(bx + u * 0.3, bodyTop + u * 0.16); ctx.lineTo(bx + u * 0.24, bodyTop + u * 0.5); ctx.stroke();
       } else {
         ctx.beginPath(); ctx.moveTo(bx - u * 0.3, bodyTop + u * 0.14); ctx.lineTo(bx - u * 0.42 - sw * u * 0.2, bodyTop + u * 0.5); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(bx + u * 0.3, bodyTop + u * 0.14); ctx.lineTo(bx + u * 0.42 + sw * u * 0.2, bodyTop + u * 0.5); ctx.stroke();
       }
       /* 머리 */
       const hr = u * 0.3;
-      const hy = bodyTop - hr * 0.8 + kk * u * 0.12;
+      const hy = bodyTop - hr * 0.8 + kk * u * 0.12 - pp * u * 0.05;
       ctx.fillStyle = '#ffd7ae'; ctx.beginPath(); ctx.arc(bx, hy, hr, 0, Math.PI * 2); ctx.fill();
+      /* 눈 — 기도/찬양에선 감은 듯한 표정 */
+      ctx.fillStyle = '#2a1c12';
+      if (kk > 0.5) {
+        ctx.lineWidth = Math.max(1, u * 0.05); ctx.strokeStyle = '#2a1c12';
+        ctx.beginPath(); ctx.moveTo(bx - hr * 0.5, hy + hr * 0.05); ctx.lineTo(bx - hr * 0.18, hy + hr * 0.05); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(bx + hr * 0.18, hy + hr * 0.05); ctx.lineTo(bx + hr * 0.5, hy + hr * 0.05); ctx.stroke();
+      } else {
+        ctx.beginPath(); ctx.arc(bx - hr * 0.34, hy + hr * 0.05, Math.max(1, u * 0.045), 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(bx + hr * 0.34, hy + hr * 0.05, Math.max(1, u * 0.045), 0, Math.PI * 2); ctx.fill();
+      }
       /* 더듬이 */
       ctx.strokeStyle = '#2a1c12'; ctx.lineWidth = Math.max(1, u * 0.06);
       ctx.beginPath(); ctx.moveTo(bx - hr * 0.3, hy - hr * 0.8); ctx.lineTo(bx - hr * 0.7, hy - hr * 1.5); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(bx + hr * 0.3, hy - hr * 0.8); ctx.lineTo(bx + hr * 0.7, hy - hr * 1.5); ctx.stroke();
-      /* 눈 */
-      ctx.fillStyle = '#2a1c12';
-      ctx.beginPath(); ctx.arc(bx - hr * 0.34, hy + hr * 0.05, Math.max(1, u * 0.045), 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(bx + hr * 0.34, hy + hr * 0.05, Math.max(1, u * 0.045), 0, Math.PI * 2); ctx.fill();
       if (hgt < 0) return;
     }
     const api = {
@@ -3465,10 +3842,11 @@
         const p = chProj2D(x, y, z, D.w, D.h);
         return { x: p.x, y: p.y, visible: p.x > -60 && p.x < D.w + 60 };
       },
+      snap() { try { api.render(); } catch (_) {} return canvas; },
       render() {
         const w = D.w, h = D.h, t = W.time, boost = W.candleBoost;
         const g = ctx.createLinearGradient(0, 0, 0, h);
-        g.addColorStop(0, '#1c1338'); g.addColorStop(0.5, '#130d26'); g.addColorStop(1, '#090612');
+        g.addColorStop(0, '#2a1e12'); g.addColorStop(0.5, '#1a1209'); g.addColorStop(1, '#0c0805');
         ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
         /* 은은한 금빛 빛줄기 */
         ctx.save(); ctx.globalCompositeOperation = 'lighter';
@@ -3481,36 +3859,51 @@
           ctx.fillStyle = bg; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineTo(c.x, c.y); ctx.lineTo(d.x, d.y); ctx.closePath(); ctx.fill();
         }
         ctx.restore();
-        /* 뒤벽 · 옆벽 · 바닥 */
-        quad(P(-7.4, 0, -12.7), P(7.4, 0, -12.7), P(7.4, 10.5, -12.7), P(-7.4, 10.5, -12.7), '#1e1738');
-        quad(P(-7.4, 0, 11.5), P(-7.4, 0, -12.7), P(-7.4, 10.5, -12.7), P(-7.4, 10.5, 11.5), '#191230');
-        quad(P(7.4, 0, 11.5), P(7.4, 0, -12.7), P(7.4, 10.5, -12.7), P(7.4, 10.5, 11.5), '#191230');
-        quad(P(-7.4, 0, 11.5), P(7.4, 0, 11.5), P(7.4, 0, -12.7), P(-7.4, 0, -12.7), '#141026');
-        quad(P(-0.9, 0.01, 11.4), P(0.9, 0.01, 11.4), P(0.9, 0.01, -7.0), P(-0.9, 0.01, -7.0), '#57162a');
-        /* 스테인드글라스 창문 (양옆) */
+        /* 뒤벽 · 옆벽 · 바닥 — 따뜻한 원목 톤 */
+        quad(P(-7.4, 0, -12.7), P(7.4, 0, -12.7), P(7.4, 10.5, -12.7), P(-7.4, 10.5, -12.7), '#30241a');
+        quad(P(-7.4, 0, 11.5), P(-7.4, 0, -12.7), P(-7.4, 10.5, -12.7), P(-7.4, 10.5, 11.5), '#2a1e15');
+        quad(P(7.4, 0, 11.5), P(7.4, 0, -12.7), P(7.4, 10.5, -12.7), P(7.4, 10.5, 11.5), '#2a1e15');
+        quad(P(-7.4, 0, 11.5), P(7.4, 0, 11.5), P(7.4, 0, -12.7), P(-7.4, 0, -12.7), '#1c140d');
+        quad(P(-0.9, 0.01, 11.4), P(0.9, 0.01, 11.4), P(0.9, 0.01, -7.0), P(-0.9, 0.01, -7.0), '#5e1626');
+        /* v4.9.3b · 따뜻한 우드 프레임 교회 창문 (양옆) — 원색 스테인드글라스 제거, 은은한 아이보리/골드 빛 */
         const WZ = [-8.6, -4.2, 0.2, 4.6, 8.6];
         for (let si = 0; si < 2; si++) {
-          const sx = si ? 7.32 : -7.32;
-          WZ.forEach((z, zi) => {
-            for (let gy = 0; gy < 4; gy++) {
-              for (let gx = 0; gx < 2; gx++) {
-                const y0 = 2.0 + gy * 0.95, y1 = y0 + 0.95;
-                const z0 = z - 0.9 + gx * 0.9, z1 = z0 + 0.9;
-                ctx.globalAlpha = 0.86;
-                quad(P(sx, y0, z0), P(sx, y0, z1), P(sx, y1, z1), P(sx, y1, z0), GLASS[(si * 3 + zi * 2 + gy * 2 + gx * 3) % GLASS.length]);
-              }
+          const sx = si ? 7.30 : -7.30;
+          WZ.forEach((z) => {
+            const y0 = 1.95, y1 = 5.9, z0 = z - 0.9, z1 = z + 0.9;
+            /* 우드 프레임 */
+            quad(P(sx, y0 - 0.12, z0 - 0.1), P(sx, y0 - 0.12, z1 + 0.1), P(sx, y1 + 0.12, z1 + 0.1), P(sx, y1 + 0.12, z0 - 0.1), '#6b4526');
+            /* 아이보리/골드 빛 유리 */
+            const wa = P(sx, y0, z0), wb = P(sx, y0, z1), wc = P(sx, y1, z1), wd = P(sx, y1, z0);
+            const wg = ctx.createLinearGradient(0, wc.y, 0, wa.y);
+            wg.addColorStop(0, 'rgba(255,247,225,0.96)'); wg.addColorStop(0.55, 'rgba(255,232,178,0.9)'); wg.addColorStop(1, 'rgba(240,196,116,0.84)');
+            quad(wa, wb, wc, wd, wg);
+            /* 창살 — 세로 1줄 · 가로 3줄 */
+            ctx.strokeStyle = 'rgba(93,59,34,0.95)'; ctx.lineWidth = Math.max(1, Math.abs(wb.x - wa.x) * 0.07);
+            const wm0 = P(sx, y0, z), wm1 = P(sx, y1, z);
+            ctx.beginPath(); ctx.moveTo(wm0.x, wm0.y); ctx.lineTo(wm1.x, wm1.y); ctx.stroke();
+            for (let r = 1; r <= 3; r++) {
+              const yy = y0 + (y1 - y0) * r / 4;
+              const l = P(sx, yy, z0), rr = P(sx, yy, z1);
+              ctx.beginPath(); ctx.moveTo(l.x, l.y); ctx.lineTo(rr.x, rr.y); ctx.stroke();
             }
           });
         }
         ctx.globalAlpha = 1;
-        /* 장미창 */
-        const rc = P(0, 8.6, -12.66), rr = Math.abs(P(1.35, 8.6, -12.66).x - rc.x);
-        for (let i = 0; i < 12; i++) {
-          ctx.beginPath(); ctx.moveTo(rc.x, rc.y);
-          ctx.arc(rc.x, rc.y, rr, i * Math.PI / 6, (i + 1) * Math.PI / 6);
-          ctx.closePath(); ctx.fillStyle = GLASS[i % GLASS.length]; ctx.globalAlpha = 0.88; ctx.fill();
-        }
-        ctx.globalAlpha = 1; ctx.fillStyle = '#fff2c4'; ctx.beginPath(); ctx.arc(rc.x, rc.y, rr * 0.24, 0, Math.PI * 2); ctx.fill();
+        /* v4.9.3b · 십자가 뒤 은은한 금빛 후광 (아치형) — 원형 장미창 제거 */
+        const hc = P(0, 5.4, -12.55), hr = Math.abs(P(3.7, 5.4, -12.55).x - hc.x);
+        ctx.save();
+        const hg = ctx.createRadialGradient(hc.x, hc.y, hr * 0.05, hc.x, hc.y, hr);
+        hg.addColorStop(0, 'rgba(255,236,180,' + (0.82 + 0.12 * boost).toFixed(2) + ')');
+        hg.addColorStop(0.45, 'rgba(255,208,120,' + (0.32 + 0.1 * boost).toFixed(2) + ')');
+        hg.addColorStop(1, 'rgba(255,190,90,0)');
+        ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(hc.x, hc.y, hr, 0, Math.PI * 2); ctx.fill();
+        const ahT = P(0, 8.5, -12.5), ahB = P(0, 2.2, -12.5);
+        const aw = Math.abs(P(1.75, 5.2, -12.5).x - P(0, 5.2, -12.5).x);
+        ctx.strokeStyle = 'rgba(255,226,160,' + (0.38 + 0.2 * boost).toFixed(2) + ')'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(ahT.x - aw, ahB.y); ctx.lineTo(ahT.x - aw, ahT.y + aw * 0.95);
+        ctx.arc(ahT.x, ahT.y + aw * 0.95, aw, Math.PI, 0); ctx.lineTo(ahT.x + aw, ahB.y); ctx.stroke();
+        ctx.restore();
         /* 큰 금빛 십자가 */
         ctx.save();
         ctx.shadowColor = 'rgba(255,206,110,' + (0.85 + 0.25 * boost).toFixed(2) + ')'; ctx.shadowBlur = 26;
@@ -3520,21 +3913,26 @@
         rectProj(-0.27, 2.6, -12.32, 0.27, 7.0, -12.32, cg);
         rectProj(-1.3, 5.4, -12.34, 1.3, 5.95, -12.34, cg);
         ctx.restore();
-        /* 강단(단상) · 제단 · 촛불 */
-        box2(-3.8, 3.8, 0, 0.5, -7.1, -10.7, '#221a3c', '#2d2352');
-        box2(-1.6, 1.6, 0.5, 1.5, -8.85, -9.95, '#e9d9b8', '#f5e9cc');
-        rectProj(-1.1, 0.62, -8.83, 1.1, 1.24, -8.83, '#7a1f43');
-        const cands = [-1.25, -0.75, -0.25, 0.25, 0.75, 1.25];
-        cands.forEach((cx, i) => {
-          const base = P(cx, 1.5, -9.15), top = P(cx, 2.4, -9.15);
-          ctx.fillStyle = '#f6e9c8'; ctx.fillRect(base.x - Math.max(1.5, top.s * 1.6), top.y, Math.max(3, top.s * 3.2), Math.max(3, base.y - top.y));
-          const fl = 0.86 + 0.14 * Math.sin(t * 9 + i * 1.7) + 0.06 * Math.sin(t * 21 + i);
-          const fr = Math.max(2.2, top.s * (3.6 + 3.2 * boost) * fl);
-          ctx.save(); ctx.shadowColor = 'rgba(255,190,80,.95)'; ctx.shadowBlur = 14 + 10 * boost;
-          ctx.fillStyle = 'rgba(255,214,112,' + (0.85 + 0.15 * boost).toFixed(2) + ')';
-          ctx.beginPath(); ctx.ellipse(top.x, top.y - fr * 0.8, fr * 0.62, fr * 1.25, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.restore();
-        });
+        /* v4.9.3b · 강단 단상 + 원목 강대상(설교대) + 펼친 성경책 + 따뜻한 스포트라이트 (제단·촛불 제거) */
+        box2(-3.8, 3.8, 0, 0.5, -7.1, -10.7, '#4a3320', '#5d4028');
+        box2(-2.1, 2.1, 0.04, 0.58, -6.55, -7.05, '#3a2817', '#4a3320');
+        const pc = P(0, 2.0, -8.9), pr = Math.abs(P(2.5, 2.0, -8.9).x - pc.x);
+        ctx.save();
+        const pgl = ctx.createRadialGradient(pc.x, pc.y, 2, pc.x, pc.y, pr);
+        pgl.addColorStop(0, 'rgba(255,226,166,' + (0.34 + 0.26 * boost).toFixed(2) + ')'); pgl.addColorStop(1, 'rgba(255,200,110,0)');
+        ctx.fillStyle = pgl; ctx.beginPath(); ctx.ellipse(pc.x, pc.y, pr, pr * 0.55, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        box2(-0.62, 0.62, 0.5, 0.66, -8.55, -9.2, '#6b4526', '#7c5330');
+        box2(-0.52, 0.52, 0.66, 1.42, -8.7, -9.25, '#8a5a2e', '#a06a36');
+        quad(P(-0.8, 1.5, -8.5), P(0.8, 1.5, -8.5), P(0.8, 1.72, -8.95), P(-0.8, 1.72, -8.95), '#9b6534');
+        quad(P(-0.8, 1.44, -8.48), P(0.8, 1.44, -8.48), P(0.8, 1.5, -8.5), P(-0.8, 1.5, -8.5), '#d9a84e');
+        /* 펼친 성경책 — 양쪽 페이지 */
+        box2(-0.44, 0.44, 1.56, 1.62, -8.62, -8.9, '#5a1a1a', '#6b221f');
+        quad(P(-0.42, 1.62, -8.56), P(-0.02, 1.62, -8.56), P(-0.02, 1.7, -8.9), P(-0.42, 1.7, -8.9), '#fff4dc');
+        quad(P(0.02, 1.62, -8.56), P(0.42, 1.62, -8.56), P(0.42, 1.7, -8.9), P(0.02, 1.7, -8.9), '#fff4dc');
+        ctx.strokeStyle = 'rgba(120,84,42,0.75)'; ctx.lineWidth = 1;
+        const bk0 = P(0, 1.61, -8.56), bk1 = P(0, 1.69, -8.9);
+        ctx.beginPath(); ctx.moveTo(bk0.x, bk0.y); ctx.lineTo(bk1.x, bk1.y); ctx.stroke();
         /* 장의자 2열 × 5줄 (뒤 → 앞) */
         for (let ri = CH_PEW_ROWS.length - 1; ri >= 0; ri--) {
           const z = CH_PEW_ROWS[ri];
@@ -3574,31 +3972,32 @@
   /* ── Three.js 3D 예배당 ─────────────────────────────────────────── */
   function createThreeView(THREE, canvas, W) {
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, preserveDrawingBuffer: true });
-    renderer.setClearColor(0x080614, 1);
+    renderer.setClearColor(0x0a0705, 1);
     try { if (THREE.SRGBColorSpace) renderer.outputColorSpace = THREE.SRGBColorSpace; } catch (_) {}
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.32;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x080614);
-    scene.fog = new THREE.FogExp2(0x0a0718, 0.013);
+    scene.background = new THREE.Color(0x0a0705);
+    scene.fog = new THREE.FogExp2(0x0c0906, 0.013);
     const camera = new THREE.PerspectiveCamera(50, 1.3, 0.1, 160);
     const D = { w: 320, h: 240 };
 
+    /* v4.9.3b · 따뜻하고 깔끔한 개신교 교회 예배당 팔레트 */
     const M = {
-      wall: new THREE.MeshStandardMaterial({ color: 0x241b46, roughness: 0.9, metalness: 0.05 }),
-      wall2: new THREE.MeshStandardMaterial({ color: 0x362b60, roughness: 0.82, metalness: 0.08 }),
-      floor: new THREE.MeshStandardMaterial({ color: 0x1e1838, roughness: 0.9 }),
-      carpet: new THREE.MeshStandardMaterial({ color: 0x5e1626, roughness: 0.95 }),
-      marble: new THREE.MeshStandardMaterial({ color: 0xe6d6b4, roughness: 0.55 }),
-      marbleDark: new THREE.MeshStandardMaterial({ color: 0x3c2f64, roughness: 0.7 }),
-      wood: new THREE.MeshStandardMaterial({ color: 0x83572f, roughness: 0.68 }),
+      wall: new THREE.MeshStandardMaterial({ color: 0x3a2a1e, roughness: 0.9, metalness: 0.04 }),
+      wall2: new THREE.MeshStandardMaterial({ color: 0x4c3725, roughness: 0.82, metalness: 0.06 }),
+      floor: new THREE.MeshStandardMaterial({ color: 0x2a1e14, roughness: 0.9 }),
+      carpet: new THREE.MeshStandardMaterial({ color: 0x6b1d28, roughness: 0.95 }),
+      marble: new THREE.MeshStandardMaterial({ color: 0xf0e2c4, roughness: 0.55 }),
+      marbleDark: new THREE.MeshStandardMaterial({ color: 0x5a4530, roughness: 0.7 }),
+      wood: new THREE.MeshStandardMaterial({ color: 0x8a5a2e, roughness: 0.68 }),
       woodDark: new THREE.MeshStandardMaterial({ color: 0x5d3b22, roughness: 0.8 }),
       gold: new THREE.MeshStandardMaterial({ color: 0xffe08c, emissive: 0xffbf52, emissiveIntensity: 1.1, metalness: 0.6, roughness: 0.26 }),
       goldDim: new THREE.MeshStandardMaterial({ color: 0xd9a84e, emissive: 0x8a5c1c, emissiveIntensity: 0.35, metalness: 0.6, roughness: 0.36 }),
       cloth: new THREE.MeshStandardMaterial({ color: 0x7a1f43, roughness: 0.8 }),
-      candle: new THREE.MeshStandardMaterial({ color: 0xf6e9c8, emissive: 0xffd98a, emissiveIntensity: 0.3, roughness: 0.5 }),
-      flame: new THREE.MeshBasicMaterial({ color: 0xffd070 }),
+      paper: new THREE.MeshStandardMaterial({ color: 0xfff6e2, emissive: 0xffe6b8, emissiveIntensity: 0.35, roughness: 0.85 }),
+      ink: new THREE.MeshStandardMaterial({ color: 0x5a3d22, roughness: 0.9 }),
       skin: new THREE.MeshStandardMaterial({ color: 0xffd7ae, roughness: 0.62 }),
       dark: new THREE.MeshStandardMaterial({ color: 0x2a1c12, roughness: 0.7 }),
     };
@@ -3620,41 +4019,52 @@
       try { if (THREE.SRGBColorSpace) t.colorSpace = THREE.SRGBColorSpace; } catch (_) {}
       return t;
     };
-    const GLASS_COLS = ['#ffb347', '#e0455a', '#4a7bff', '#39c98a', '#9b6bff', '#ffe08a', '#45d0d0', '#ff7a59', '#6aa9ff'];
-    function stainedTex(seed) {
+    /* v4.9.3b · 개신교 교회 창문 — 우드 프레임 아치 + 은은한 아이보리/골드 빛 (원색 스테인드글라스 제거) */
+    function archShape(x, x0, y0, w, h) {
+      const r = w / 2;
+      x.beginPath();
+      x.moveTo(x0, y0 + h);
+      x.lineTo(x0, y0 + r);
+      x.arc(x0 + r, y0 + r, r, Math.PI, 0);
+      x.lineTo(x0 + w, y0 + h);
+      x.closePath();
+    }
+    function churchWinTex(seed) {
       return texCanvas(128, 256, (x) => {
-        x.fillStyle = '#120c08'; x.fillRect(0, 0, 128, 256);
-        let i = 0;
-        for (let gy = 0; gy < 8; gy++) {
-          for (let gx = 0; gx < 4; gx++) {
-            i++;
-            const h = ((seed * 131 + i * 71 + gx * 17 + gy * 29) % 997) / 997;
-            x.fillStyle = GLASS_COLS[Math.floor(h * GLASS_COLS.length) % GLASS_COLS.length];
-            x.globalAlpha = 0.84 + 0.16 * ((h * 7) % 1);
-            x.fillRect(6 + gx * 30 + 1.5, 6 + gy * 30 + 1.5, 27, 27);
-            x.globalAlpha = 0.35; x.fillStyle = '#fff6d8';
-            x.beginPath(); x.arc(6 + gx * 30 + 15, 6 + gy * 30 + 15, 4 + h * 4, 0, Math.PI * 2); x.fill();
-          }
-        }
-        x.globalAlpha = 1;
-        x.fillStyle = '#ffe9a8';
-        x.fillRect(56, 32, 16, 80); x.fillRect(38, 54, 52, 16);
-        x.strokeStyle = '#1a1208'; x.lineWidth = 4; x.strokeRect(2, 2, 124, 252);
+        x.clearRect(0, 0, 128, 256);
+        /* 우드 프레임 아치 */
+        archShape(x, 8, 6, 112, 244); x.fillStyle = '#6b4526'; x.fill();
+        archShape(x, 10, 8, 108, 244); x.lineWidth = 4; x.strokeStyle = '#3f2814'; x.stroke();
+        /* 은은한 아이보리·골드 빛 유리 */
+        archShape(x, 21, 19, 86, 222);
+        const g = x.createLinearGradient(0, 19, 0, 241);
+        g.addColorStop(0, '#fffaf0'); g.addColorStop(0.45, '#ffefc6'); g.addColorStop(1, '#f2c777');
+        x.fillStyle = g; x.fill();
+        /* 은은한 빛줄기 */
+        x.save(); archShape(x, 21, 19, 86, 222); x.clip();
+        x.globalAlpha = 0.32; x.fillStyle = '#ffffff';
+        const sh = 12 + ((seed * 37) % 28);
+        x.beginPath(); x.moveTo(20 + sh, 0); x.lineTo(66 + sh, 0); x.lineTo(42 + sh, 256); x.lineTo(0 + sh, 256); x.closePath(); x.fill();
+        x.restore();
+        /* 창살 — 세로 1줄 · 가로 3줄 (따뜻한 나무) */
+        x.strokeStyle = '#6b4526'; x.lineWidth = 6; x.lineCap = 'butt';
+        x.beginPath(); x.moveTo(64, 19); x.lineTo(64, 241); x.stroke();
+        for (let i = 1; i <= 3; i++) { const yy = 19 + (222 * i) / 4; x.beginPath(); x.moveTo(21, yy); x.lineTo(107, yy); x.stroke(); }
+        x.lineWidth = 4; x.beginPath(); x.moveTo(31, 56); x.lineTo(64, 78); x.lineTo(97, 56); x.stroke();
+        x.lineWidth = 5; archShape(x, 21, 19, 86, 222); x.stroke();
       });
     }
-    function roseTex() {
-      return texCanvas(256, 256, (x) => {
-        x.fillStyle = '#0d0812'; x.fillRect(0, 0, 256, 256);
-        const cx = 128, cy = 128, R = 118;
-        for (let i = 0; i < 16; i++) {
-          x.beginPath(); x.moveTo(cx, cy); x.arc(cx, cy, R, i * Math.PI / 8, (i + 1) * Math.PI / 8); x.closePath();
-          x.fillStyle = GLASS_COLS[i % GLASS_COLS.length]; x.globalAlpha = 0.92; x.fill();
-        }
-        x.globalAlpha = 1; x.fillStyle = '#fff2c4'; x.beginPath(); x.arc(cx, cy, 30, 0, Math.PI * 2); x.fill();
-        x.strokeStyle = '#1a1208'; x.lineWidth = 6;
-        for (let i = 0; i < 16; i++) { x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + Math.cos(i * Math.PI / 8) * R, cy + Math.sin(i * Math.PI / 8) * R); x.stroke(); }
-        x.beginPath(); x.arc(cx, cy, R, 0, Math.PI * 2); x.stroke();
-        x.beginPath(); x.arc(cx, cy, 30, 0, Math.PI * 2); x.stroke();
+    /* 십자가 뒤 은은한 금빛 후광 — 아치형 간접조명 (원형 장미창 완전 제거) */
+    function archHaloTex() {
+      return texCanvas(256, 384, (x) => {
+        x.clearRect(0, 0, 256, 384);
+        const g = x.createRadialGradient(128, 220, 6, 128, 220, 190);
+        g.addColorStop(0, 'rgba(255,238,190,0.95)');
+        g.addColorStop(0.42, 'rgba(255,212,128,0.42)');
+        g.addColorStop(1, 'rgba(255,190,90,0)');
+        x.fillStyle = g; x.fillRect(0, 0, 256, 384);
+        x.lineWidth = 7; x.strokeStyle = 'rgba(255,228,164,0.5)'; archShape(x, 46, 34, 164, 320); x.stroke();
+        x.lineWidth = 2; x.strokeStyle = 'rgba(255,228,164,0.22)'; archShape(x, 60, 50, 136, 296); x.stroke();
       });
     }
     function beamTex() {
@@ -3688,53 +4098,48 @@
       add(B(0.55, 8.2, 0.55), M.wall2, -7.05, 4.1, z);
       add(B(0.55, 8.2, 0.55), M.wall2, 7.05, 4.1, z);
     });
-    /* 강단(단상) · 제단 · 제단보 */
-    add(B(7.6, 0.5, 3.6), M.marbleDark, 0, 0.25, -8.9);
+    /* 강단(단상) — 따뜻한 원목 단상 + 금빛 라인 */
+    add(B(7.6, 0.5, 3.6), M.woodDark, 0, 0.25, -8.9);
     add(B(7.6, 0.07, 0.12), M.goldDim, 0, 0.5, -7.08);
-    add(B(4.2, 0.24, 0.8), M.marbleDark, 0, 0.12, -6.95);
-    add(B(3.2, 1.02, 1.1), M.marble, 0, 1.01, -9.42);
-    add(B(3.5, 0.12, 1.3), M.goldDim, 0, 1.57, -9.42);
-    add(B(2.2, 0.62, 0.06), M.cloth, 0, 1.06, -8.83);
-    add(B(2.24, 0.07, 0.08), M.gold, 0, 0.77, -8.83);
+    add(B(4.2, 0.24, 0.8), M.woodDark, 0, 0.12, -6.95);
+    /* v4.9.3b · 원목 강대상(설교대) + 펼쳐진 성경책 — 제단·촛불 제거 */
+    add(B(1.5, 0.14, 1.0), M.woodDark, 0, 0.57, -8.9);
+    add(B(1.12, 0.84, 0.68), M.wood, 0, 1.06, -8.9);
+    add(B(1.2, 0.07, 0.74), M.goldDim, 0, 1.5, -8.9);
+    add(B(0.9, 0.5, 0.05), M.woodDark, 0, 1.06, -8.55);
+    add(B(1.74, 0.09, 0.9), M.wood, 0, 1.62, -8.78, 0.3);
+    const bible = new THREE.Group();
+    bible.position.set(0, 1.72, -8.76); bible.rotation.x = 0.3; scene.add(bible);
+    const bCover = new THREE.Mesh(B(1.0, 0.05, 0.5), M.cloth); bible.add(bCover);
+    [-1, 1].forEach((s) => {
+      const pg = new THREE.Mesh(B(0.46, 0.035, 0.44), M.paper);
+      pg.position.set(s * 0.235, 0.045, 0); pg.rotation.z = -s * 0.08; bible.add(pg);
+      for (let l = 0; l < 3; l++) {
+        const ln = new THREE.Mesh(B(0.32, 0.008, 0.022), M.ink);
+        ln.position.set(s * 0.235, 0.068, -0.12 + l * 0.1); ln.rotation.z = -s * 0.08; bible.add(ln);
+      }
+    });
     /* 빛나는 금빛 대형 십자가 */
     add(B(0.58, 4.8, 0.32), M.gold, 0, 4.9, -12.25);
     add(B(2.95, 0.58, 0.32), M.gold, 0, 5.95, -12.25);
-    const halo = add(new THREE.PlaneGeometry(6.6, 6.6), new THREE.MeshBasicMaterial({ map: glowTex(), transparent: true, opacity: 0.62, depthWrite: false, blending: THREE.AdditiveBlending }), 0, 5.2, -12.46);
-    /* 장미창 */
-    add(new THREE.CircleGeometry(1.35, 36), new THREE.MeshBasicMaterial({ map: roseTex() }), 0, 8.65, -12.48);
-    /* 양쪽 스테인드글라스 창문 */
-    const glassTex = [stainedTex(1), stainedTex(2), stainedTex(3)];
-    const glassMat = glassTex.map((t) => new THREE.MeshBasicMaterial({ map: t }));
+    /* 십자가 뒤 은은한 금빛 후광 (아치형) — 원형 장미창 완전 제거 */
+    const halo = add(new THREE.PlaneGeometry(5.6, 8.0), new THREE.MeshBasicMaterial({ map: archHaloTex(), transparent: true, opacity: 0.66, depthWrite: false, blending: THREE.AdditiveBlending }), 0, 5.1, -12.46);
+    /* 양쪽 따뜻한 우드 프레임 교회 창문 (은은한 아이보리/골드 빛) */
+    const winTex = [churchWinTex(1), churchWinTex(2), churchWinTex(3)];
+    const winMat = winTex.map((t) => new THREE.MeshBasicMaterial({ map: t, transparent: true, alphaTest: 0.05 }));
     const WZ = [-8.6, -4.2, 0.2, 4.6, 8.6];
     WZ.forEach((z, zi) => {
       [-1, 1].forEach((side) => {
-        const mat = glassMat[(zi + (side > 0 ? 1 : 0)) % glassMat.length];
-        const m = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 3.9), mat);
-        m.position.set(side * 7.16, 3.9, z);
+        const mat = winMat[(zi + (side > 0 ? 1 : 0)) % winMat.length];
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 3.9), mat);
+        m.position.set(side * 7.16, 3.92, z);
         m.rotation.y = side > 0 ? -Math.PI / 2 : Math.PI / 2;
         scene.add(m);
-        add(B(0.12, 4.1, 0.12), M.goldDim, side * 7.08, 3.9, z - 0.93);
-        add(B(0.12, 4.1, 0.12), M.goldDim, side * 7.08, 3.9, z + 0.93);
-        add(B(0.12, 0.12, 2.0), M.goldDim, side * 7.08, 5.86, z);
-        add(B(0.12, 0.12, 2.0), M.goldDim, side * 7.08, 1.94, z);
+        add(B(0.16, 4.16, 0.16), M.woodDark, side * 7.06, 3.92, z - 0.96);
+        add(B(0.16, 4.16, 0.16), M.woodDark, side * 7.06, 3.92, z + 0.96);
+        add(B(0.16, 0.16, 2.08), M.woodDark, side * 7.06, 5.92, z);
+        add(B(0.16, 0.16, 2.08), M.woodDark, side * 7.06, 1.92, z);
       });
-    });
-    /* 촛불 제단 — 제단 위 6개 + 단상 양옆 촛대 2개 */
-    const flames = [];
-    const candX = [-1.25, -0.75, -0.25, 0.25, 0.75, 1.25];
-    candX.forEach((cx, i) => {
-      add(C(0.03, 0.04, 0.22, 10), M.goldDim, cx, 1.74, -9.15);
-      add(C(0.055, 0.062, 0.42, 10), M.candle, cx, 2.06, -9.15);
-      const f = add(CN(0.07, 0.2, 8), M.flame, cx, 2.4, -9.15);
-      f.userData = { baseY: 2.4, ph: i * 1.3 };
-      flames.push(f);
-    });
-    [-1, 1].forEach((side, i) => {
-      add(C(0.05, 0.1, 1.7, 10), M.goldDim, side * 3.0, 1.35, -8.3);
-      add(C(0.07, 0.08, 0.46, 10), M.candle, side * 3.0, 2.46, -8.3);
-      const f = add(CN(0.085, 0.24, 8), M.flame, side * 3.0, 2.86, -8.3);
-      f.userData = { baseY: 2.86, ph: 9 + i * 1.9 };
-      flames.push(f);
     });
     /* 나무 장의자 2열 × 5줄 */
     CH_PEW_ROWS.forEach((z) => {
@@ -3765,12 +4170,14 @@
     zoneRing.rotation.x = -Math.PI / 2; zoneRing.position.set(CH_PRAY_ZONE.x, 0.04, CH_PRAY_ZONE.z); scene.add(zoneRing);
     const zoneDisc = new THREE.Mesh(new THREE.CircleGeometry(1.6, 48), new THREE.MeshBasicMaterial({ map: glowTex(), transparent: true, opacity: 0.2, depthWrite: false, blending: THREE.AdditiveBlending }));
     zoneDisc.rotation.x = -Math.PI / 2; zoneDisc.position.set(CH_PRAY_ZONE.x, 0.035, CH_PRAY_ZONE.z); scene.add(zoneDisc);
-    /* 조명 */
-    scene.add(new THREE.AmbientLight(0x7a68b0, 1.55));
-    scene.add(new THREE.HemisphereLight(0xa793e6, 0x1a1228, 1.3));
-    const sun = new THREE.DirectionalLight(0xffe4b4, 3.0); sun.position.set(2, 14, 8); scene.add(sun);
-    const altarLight = new THREE.PointLight(0xffc870, 46, 26, 2); altarLight.position.set(0, 2.7, -8.2); scene.add(altarLight);
+    /* 조명 — 따뜻한 교회 조명 + 강단 스포트라이트 */
+    scene.add(new THREE.AmbientLight(0xb09a80, 1.5));
+    scene.add(new THREE.HemisphereLight(0xffe9c4, 0x2a1c12, 1.25));
+    const sun = new THREE.DirectionalLight(0xffe8cc, 2.8); sun.position.set(2, 14, 8); scene.add(sun);
+    const altarLight = new THREE.PointLight(0xffd9a0, 34, 26, 2); altarLight.position.set(0, 3.4, -8.2); scene.add(altarLight);
     const crossLight = new THREE.PointLight(0xffd27a, 34, 22, 2); crossLight.position.set(0, 5.4, -10.8); scene.add(crossLight);
+    const pulpitSpot = new THREE.SpotLight(0xffe6b8, 60, 34, 0.62, 0.7, 1.3);
+    pulpitSpot.position.set(0, 12, -4.5); pulpitSpot.target.position.set(0, 1.6, -8.7); scene.add(pulpitSpot); scene.add(pulpitSpot.target);
 
     /* ── 캐릭터 리그 (머리·몸통·팔·다리 + 더듬이 + 눈) ── */
     const rigs = [];
@@ -3829,19 +4236,33 @@
     function poseRig(rig, c) {
       const k = Math.max(0, Math.min(1, c.pray || 0));
       const kk = k * k * (3 - 2 * k);
-      const moving = !!c.moving && kk < 0.08;
+      const s = Math.max(0, Math.min(1, c.sit || 0));
+      const ss = s * s * (3 - 2 * s);
+      const pr = Math.max(0, Math.min(1, c.praise || 0));
+      const pp = pr * pr * (3 - 2 * pr);
+      const t = W.time, ph = c.ph || 0;
+      const moving = !!c.moving && kk < 0.08 && ss < 0.1 && pp < 0.1;
       const sw = moving ? Math.sin(c.walk) * 0.55 : 0;
-      const bob = moving ? Math.abs(Math.sin(c.walk)) * 0.05 : 0;
-      rig.g.position.set(c.x, -0.3 * kk + bob, c.z);
+      /* v4.9.3b · 가만히 서 있는 캐릭터 — 숨쉬기 + 고개 살짝 움직이기 */
+      const idleAmt = 1 - Math.min(1, kk + pp * 0.7 + ss * 0.5 + (moving ? 1 : 0));
+      const breath = Math.sin(t * 1.6 + ph) * 0.018 * idleAmt;
+      const bob = (moving ? Math.abs(Math.sin(c.walk)) * 0.05 : 0) + breath;
+      rig.g.position.set(c.x, -0.3 * kk + bob + 0.22 * ss, c.z);
       rig.g.rotation.y = c.dir;
-      rig.legL.rotation.x = sw * (1 - kk) + 1.3 * kk;
-      rig.legR.rotation.x = -sw * (1 - kk) + 1.3 * kk;
-      rig.armL.rotation.x = -sw * 0.85 * (1 - kk) - 1.4 * kk;
-      rig.armR.rotation.x = sw * 0.85 * (1 - kk) - 1.4 * kk;
-      rig.armL.rotation.z = 0.1 + 0.72 * kk;
-      rig.armR.rotation.z = -0.1 - 0.72 * kk;
-      rig.head.rotation.x = 0.34 * kk;
-      rig.torso.scale.y = 1 - 0.08 * kk;
+      rig.g.rotation.z = Math.sin(t * 2.3 + ph) * 0.045 * pp;
+      const legSwing = sw * (1 - kk) * (1 - ss) * (1 - pp);
+      rig.legL.rotation.x = legSwing + 1.3 * kk - (Math.PI / 2) * ss;
+      rig.legR.rotation.x = -legSwing + 1.3 * kk - (Math.PI / 2) * ss;
+      /* 🙏 무릎 꿇기(-1.4) · 🪑 앉기(무릎 위 -0.55) · 🙌 할렐루야(양팔 높이 -π + 좌우 흔들) */
+      const praiseWave = Math.sin(t * 3.2 + ph) * 0.26 * pp;
+      const armBase = -sw * 0.85 * (1 - kk) * (1 - ss) * (1 - pp) - 1.4 * kk - 0.55 * ss - (Math.PI * 0.96) * pp + praiseWave;
+      rig.armL.rotation.x = armBase;
+      rig.armR.rotation.x = armBase - praiseWave * 0.5;
+      rig.armL.rotation.z = (0.1 + 0.72 * kk) * (1 - pp) + (-0.18 + Math.sin(t * 3.2 + ph) * 0.22) * pp;
+      rig.armR.rotation.z = (-0.1 - 0.72 * kk) * (1 - pp) + (0.18 + Math.sin(t * 3.2 + ph) * 0.22) * pp;
+      rig.head.rotation.x = 0.34 * kk + 0.06 * ss - 0.28 * pp + Math.sin(t * 1.25 + ph) * 0.045 * idleAmt;
+      rig.head.rotation.y = Math.sin(t * 0.62 + ph) * 0.24 * idleAmt;
+      rig.torso.scale.y = 1 - 0.08 * kk - 0.03 * ss + breath * 1.2;
     }
 
     function project(x, y, z) {
@@ -3869,25 +4290,21 @@
       project,
       get camera() { return camera; },
       dispose() { try { renderer.dispose(); } catch (_) {} },
+      /* v4.9.3b · 캡처 직전 같은 프레임에서 renderer.render 재호출 — WebGL 버퍼가 검게 나오지 않게 */
+      snap() { try { api.render(); } catch (_) {} return canvas; },
       render() {
         const t = W.time, boost = W.candleBoost;
         /* 캐릭터 포즈 */
         poseRig(rigs[0], W.player);
         for (let i = 0; i < W.npcs.length; i++) if (rigs[i + 1]) poseRig(rigs[i + 1], W.npcs[i]);
-        /* 촛불 일렁임 + 기도 시 점화(불꽃 커짐) */
-        for (let i = 0; i < flames.length; i++) {
-          const f = flames[i], ph = f.userData.ph;
-          const fl = 0.86 + 0.14 * Math.sin(t * 9 + ph) + 0.06 * Math.sin(t * 21 + ph * 2);
-          const s = (0.48 + 0.78 * boost) * fl;
-          f.scale.set(0.78 + 0.36 * boost, s, 0.78 + 0.36 * boost);
-          f.position.y = f.userData.baseY + (s - 0.48) * 0.12;
-        }
+        /* v4.9.3b · 강단 스포트라이트 일렁임 + 기도/찬양 시 밝아짐 (촛불 제거) */
         zoneMat.opacity = 0.28 + 0.14 * Math.sin(t * 2.2) + 0.34 * boost;
         zoneDisc.material.opacity = 0.16 + 0.08 * Math.sin(t * 2.2) + 0.26 * boost;
-        altarLight.intensity = 26 + 64 * boost + 4 * Math.sin(t * 8);
+        altarLight.intensity = 24 + 56 * boost + 4 * Math.sin(t * 2.1);
+        pulpitSpot.intensity = 52 + 46 * boost + 4 * Math.sin(t * 1.7);
         crossLight.intensity = 30 + 8 * Math.sin(t * 1.8) + 14 * boost;
         M.gold.emissiveIntensity = 1.0 + 0.2 * Math.sin(t * 2.2) + 0.35 * boost;
-        halo.material.opacity = 0.7 + 0.1 * Math.sin(t * 1.6) + 0.26 * boost;
+        halo.material.opacity = 0.72 + 0.1 * Math.sin(t * 1.6) + 0.24 * boost;
         for (let i = 0; i < beams.length; i++) {
           const b = beams[i];
           b.mat.opacity = 0.24 + 0.06 * Math.sin(t * 0.7 + b.ph) + 0.12 * boost;
@@ -3907,7 +4324,7 @@
     return api;
   }
 
-  /* ── ⛪ 3D 기도성전 컨트롤러 — DOM 오버레이(라벨·말풍선·조이스틱·전체화면) + 월드 스텝 ── */
+  /* ── ⛪ 기도예배당 컨트롤러 — DOM 오버레이(라벨·말풍선·조이스틱·전체화면) + 월드 스텝 ── */
   function mountPrayerChurch(host, opts) {
     const o = opts || {};
     host.classList.add('w480-pr-church');
@@ -3915,6 +4332,7 @@
       <div class="w480-pr-churchbar">
         <b class="w480-pr-churchttl">⛪ ${esc(T('chTitle'))}</b>
         <span class="w480-pr-churchsub">${esc(T('chSub'))}</span>
+        <button type="button" class="w480-pr-capbtn" aria-label="${esc(T('capAria'))}" title="${esc(T('capAria'))}">📷</button>
         <button type="button" class="w480-pr-fsbtn" aria-pressed="false">⛶ ${esc(T('chFull'))}</button>
       </div>
       <div class="w480-pr-3d">
@@ -3923,6 +4341,11 @@
         <div class="w480-pr-joy" role="application" aria-label="${esc(T('chJoy'))}"><span class="w480-pr-joy-base" aria-hidden="true"></span><div class="w480-pr-joy-knob"></div></div>
         <div class="w480-pr-3dhint">${esc(T('chHint'))}</div>
         <div class="w480-pr-3dload">${esc(T('chLoading'))}</div>
+      </div>
+      <div class="w480-pr-ctl" role="group" aria-label="${esc(T('chCtl'))}">
+        <button type="button" class="w480-actbtn" data-act="sit" aria-pressed="false">🪑 <span>${esc(T('chSit'))}</span></button>
+        <button type="button" class="w480-actbtn" data-act="kneel" aria-pressed="false">🙏 <span>${esc(T('chKneel'))}</span></button>
+        <button type="button" class="w480-actbtn" data-act="praise" aria-pressed="false">🙌 <span>${esc(T('chPraise'))}</span></button>
       </div>`;
     const stageEl = host.querySelector('.w480-pr-3d');
     const cv = host.querySelector('.w480-pr-cv');
@@ -3931,6 +4354,7 @@
     const knobEl = host.querySelector('.w480-pr-joy-knob');
     const loadEl = host.querySelector('.w480-pr-3dload');
     const fsBtn = host.querySelector('.w480-pr-fsbtn');
+    const capBtn = host.querySelector('.w480-pr-capbtn');
     const ttlEl = host.querySelector('.w480-pr-churchttl');
     const subEl = host.querySelector('.w480-pr-churchsub');
     const hintEl = host.querySelector('.w480-pr-3dhint');
@@ -3944,11 +4368,24 @@
       joy: { dx: 0, dy: 0, on: false },
       keys: { up: false, down: false, left: false, right: false },
       particles: [],
-      player: { x: 0, z: 7.4, dir: Math.PI, moving: false, walk: 0, pray: 0 },
-      npcs: CH_NPC_DEFS.map((d) => ({
-        nick: d.nick, outfit: d.outfit, x: d.x0, z: d.z0, dir: 0, state: 'walk', path: [], walk: Math.random() * 6,
-        pray: 0, prayT: 0, moving: false, waitT: 0, bubble: '', bubbleOn: false, bubbleUntil: 0, goPrayAt: d.goPrayAt,
-      })),
+      /* v4.9.3b · player.act: '' | 'sit' | 'kneel' | 'praise' — pos blend(0..1)으로 3D/2D 자세 전환 */
+      player: { x: 0, z: 7.4, dir: Math.PI, moving: false, walk: 0, pray: 0, praise: 0, sit: 0, act: '', seat: null, ph: 0.7 },
+      npcs: CH_NPC_DEFS.map((d, i) => {
+        const n = {
+          nick: d.nick, outfit: d.outfit, x: d.x0, z: d.z0, dir: d.dir === undefined ? 0 : d.dir, state: d.state || 'walk', path: [],
+          walk: Math.random() * 6, ph: i * 1.37 + 0.45, role: d.role || 'walker',
+          pray: 0, praise: 0, sit: 0, prayT: 0, praiseT: 0, sitT: 0, moving: false, waitT: 2.5 + Math.random() * 4,
+          bubble: '', bubbleOn: false, bubbleUntil: 0, seat: null, lastSeat: '',
+        };
+        if (n.state === 'sit' && d.seat) {
+          const st = CH_SEATS.find((s) => s.id === d.seat);
+          if (st) { n.seat = st; n.x = st.x; n.z = st.z; n.dir = st.dir; n.sit = 1; n.sitT = 12 + Math.random() * 10; }
+        }
+        if (n.state === 'pray') { n.pray = 1; n.prayT = 5 + Math.random() * 4; n.dir = Math.PI; }
+        if (n.state === 'praise') { n.praise = 1; n.praiseT = 6 + Math.random() * 4; n.dir = Math.PI; }
+        if (n.state === 'walk') { n.path = chPath({ x: n.x, z: n.z }, d.walkTo || { x: 0, z: 3.1 }); n.dir = Math.PI; }
+        return n;
+      }),
     };
     const player = W.player;
 
@@ -3974,6 +4411,8 @@
       const src = cands.length ? cands : CH_FALLBACK_PRAYERS;
       return String(src[Math.floor(Math.random() * src.length)]).slice(0, 48);
     }
+    /* 첫 화면부터 기도하는 신도 한 명의 말풍선이 보이게 */
+    if (W.npcs[0]) { W.npcs[0].bubble = pickBubbleText(''); W.npcs[0].bubbleOn = true; W.npcs[0].bubbleUntil = 3.8; }
     function spawnParticles(n, x, z, big) {
       for (let i = 0; i < n; i++) {
         if (W.particles.length >= 168) break;
@@ -3998,7 +4437,63 @@
       }
     }
 
+    /* ── v4.9.3b · 내 캐릭터 동작 3종(앉기·무릎 꿇기·할렐루야) + NPC 자연스러운 행동 ── */
+    const actBtns = Array.prototype.slice.call(host.querySelectorAll('.w480-actbtn'));
+    function syncActBtns() {
+      actBtns.forEach((b) => {
+        const on = player.act === b.getAttribute('data-act');
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
+    function freeSeatFor(x, z, forNpc) {
+      const used = {};
+      W.npcs.forEach((m) => { if (m && (m.state === 'sit' || m.state === 'toSeat') && m.seat) used[m.seat.id] = 1; });
+      if (player.act === 'sit' && player.seat) used[player.seat.id] = 1;
+      let best = null, bd = 1e9;
+      CH_SEATS.forEach((s) => {
+        if (used[s.id]) return;
+        if (forNpc && forNpc.lastSeat === s.id) return;
+        const d = Math.hypot(s.x - x, s.z - z);
+        if (d < bd) { bd = d; best = s; }
+      });
+      return best;
+    }
+    function standUpFromSit() {
+      const st = player.seat;
+      if (st) { player.x = st.aisleX; player.z = st.standZ; }
+      player.seat = null;
+    }
+    function toggleAct(kind) {
+      if (!alive) return;
+      const p = player;
+      if (kind === 'sit') {
+        if (p.act === 'sit') { standUpFromSit(); p.act = ''; }
+        else {
+          const st = freeSeatFor(p.x, p.z, null);
+          if (!st) return;
+          W.praying = false; p.act = 'sit'; p.seat = st;
+        }
+      } else if (kind === 'kneel') {
+        if (p.act === 'kneel') p.act = '';
+        else {
+          if (p.act === 'sit') standUpFromSit();
+          W.praying = false; p.act = 'kneel'; p.seat = null;
+        }
+      } else if (kind === 'praise') {
+        if (p.act === 'praise') p.act = '';
+        else {
+          if (p.act === 'sit') standUpFromSit();
+          W.praying = false; p.act = 'praise'; p.seat = null;
+        }
+      }
+      syncActBtns();
+    }
+    actBtns.forEach((b) => b.addEventListener('click', () => toggleAct(b.getAttribute('data-act'))));
+
     function startPray(dur, src) {
+      if (player.act === 'sit') standUpFromSit();
+      player.act = ''; syncActBtns();
       W.praying = true; W.prayT = dur; W.prayDur = dur; W.praySrc = src || 'btn';
       W.wasInZone = true;
       spawnBurst(64);
@@ -4031,22 +4526,35 @@
         if (W.prayAcc > 40) W.prayAcc = 0;
         if (W.prayT <= 0) { W.praying = false; W.zoneCool = W.time + 3.0; }
       } else {
-        p.pray += (0 - p.pray) * Math.min(1, dt * 8);
+        p.pray += ((p.act === 'kneel' ? 1 : 0) - p.pray) * Math.min(1, dt * 8);
         let ix = (W.joy.on ? W.joy.dx : 0) + (W.keys.right ? 1 : 0) - (W.keys.left ? 1 : 0);
         let iz = (W.joy.on ? W.joy.dy : 0) + (W.keys.down ? 1 : 0) - (W.keys.up ? 1 : 0);
         const m = Math.hypot(ix, iz);
         if (m > 0.1) {
+          /* 조이스틱/WASD 로 움직이면 앉기·무릎 꿇기·할렐루야 자동 해제하고 일어서서 걷기 */
+          if (p.act) { if (p.act === 'sit') standUpFromSit(); p.act = ''; p.seat = null; syncActBtns(); }
           const k = Math.min(1, m) / m;
           ix *= k; iz *= k;
           movePlayer(ix * 3.3 * dt, iz * 3.3 * dt);
           p.dir += chAngleDelta(Math.atan2(ix, iz), p.dir) * Math.min(1, dt * 11);
           p.moving = true; p.walk += dt * 9.5 * Math.max(0.45, Math.min(1, m));
+        } else if (p.act === 'sit') {
+          /* 가장 가까운 장의자 자리로 자연스럽게 이동해 착석 */
+          const st = p.seat;
+          if (st) {
+            p.x += (st.x - p.x) * Math.min(1, dt * 4.5);
+            p.z += (st.z - p.z) * Math.min(1, dt * 4.5);
+            p.dir += chAngleDelta(st.dir, p.dir) * Math.min(1, dt * 8);
+          }
+          p.moving = false;
         } else { p.moving = false; }
         const inZone = Math.hypot(p.x - CH_PRAY_ZONE.x, p.z - CH_PRAY_ZONE.z) < CH_PRAY_ZONE.r;
-        if (inZone && !W.wasInZone && W.time >= W.zoneCool) startPray(4.4, 'zone');
+        if (inZone && !W.wasInZone && W.time >= W.zoneCool && !p.act) startPray(4.4, 'zone');
         W.wasInZone = inZone;
       }
-      const target = W.praying ? 1 : 0;
+      p.praise += ((p.act === 'praise' ? 1 : 0) - p.praise) * Math.min(1, dt * 6);
+      p.sit += ((p.act === 'sit' ? 1 : 0) - p.sit) * Math.min(1, dt * 6);
+      const target = (W.praying || p.act === 'kneel' || p.act === 'praise' || p.act === 'sit') ? 1 : 0;
       W.candleBoost += (target - W.candleBoost) * Math.min(1, dt * 2.8);
       for (let i = W.particles.length - 1; i >= 0; i--) {
         const q = W.particles[i];
@@ -4057,26 +4565,98 @@
       }
       if (W.particles.length > 168) W.particles.splice(0, W.particles.length - 168);
     }
+    /* ── v4.9.3b · NPC 행동 — 앉아 쉬기 · 가만히 서 있기 · 무릎 꿇고 기도 · 할렐루야 찬양 · 천천히 걷다 오래 멈추기 ── */
+    function npcSay(n) {
+      n.bubble = pickBubbleText(n.bubble);
+      n.bubbleOn = true; n.bubbleUntil = W.time + 2.4 + Math.random() * 2.0;
+    }
+    function npcGoIdle(n, min, max) {
+      const a = min === undefined ? 4 : min, b = max === undefined ? 10 : max;
+      n.state = 'idle'; n.moving = false; n.waitT = a + Math.random() * Math.max(0, b - a);
+    }
+    function npcStartPray(n, dur) {
+      n.state = 'pray'; n.prayT = dur || (5 + Math.random() * 6); n.dir = Math.PI; npcSay(n);
+      spawnParticles(14, n.x, n.z, false);
+    }
+    function npcStartPraise(n, dur) {
+      n.state = 'praise'; n.praiseT = dur || (5 + Math.random() * 6); n.dir = Math.PI; npcSay(n);
+    }
+    function npcGoSeat(n) {
+      const st = freeSeatFor(n.x, n.z, n);
+      if (!st) return false;
+      n.seat = st; n.lastSeat = st.id;
+      n.state = 'toSeat'; n.path = chPath(n, { x: st.x, z: st.z });
+      return true;
+    }
+    function npcWalkTo(n, t) { n.state = 'walk'; n.path = chPath(n, t); }
+    function npcWanderTarget(n) {
+      const r = Math.random();
+      if (n.role === 'altar' || n.role === 'prayer') return { x: (Math.random() * 2 - 1) * 1.9, z: -4.95 + Math.random() * 1.3 };
+      if (r < 0.4) return { x: 0, z: -4.6 + Math.random() * 4.6 };
+      if (r < 0.65) return { x: (Math.random() * 2 - 1) * 2.0, z: -5.0 + Math.random() * 1.1 };
+      if (r < 0.86) return { x: 0, z: 4.2 + Math.random() * 3.4 };
+      return { x: (Math.random() * 2 - 1) * 1.2, z: 7.2 + Math.random() * 1.6 };
+    }
     function npcChooseNext(n) {
-      if (W.time >= n.goPrayAt) {
-        const spot = CH_NPC_SPOTS[Math.floor(Math.random() * CH_NPC_SPOTS.length)];
-        n.state = 'toAltar'; n.path = chPath(n, spot); n.goPrayAt = W.time + 13 + Math.random() * 13;
-        return;
+      const r = Math.random();
+      if (n.role === 'altar') {
+        /* 강단 앞에 오래 머무는 신도 — 무릎 꿇고 기도 · 가만히 서 있기 · 가끔 할렐루야 */
+        if (r < 0.42) { npcStartPray(n, 7 + Math.random() * 7); return; }
+        if (r < 0.70) { npcGoIdle(n, 6, 14); return; }
+        if (r < 0.84) { npcStartPraise(n, 5 + Math.random() * 4); return; }
+        npcWalkTo(n, npcWanderTarget(n)); return;
       }
-      const r = Math.random(); let t;
-      if (r < 0.35) t = { x: 0, z: -4.4 + Math.random() * 4.6 };
-      else if (r < 0.58) t = { x: (Math.random() * 2 - 1) * 3.9, z: -5.3 + Math.random() * 1.2 };
-      else if (r < 0.78) t = { x: 0, z: 4.4 + Math.random() * 4.0 };
-      else t = { x: (Math.random() * 2 - 1) * 4.0, z: 7.2 + Math.random() * 1.6 };
-      n.state = 'walk'; n.path = chPath(n, t);
+      if (n.role === 'prayer') {
+        if (r < 0.48) { npcStartPray(n, 6 + Math.random() * 6); return; }
+        if (r < 0.72) { npcGoIdle(n, 5, 12); return; }
+        if (r < 0.85) { npcStartPraise(n, 5 + Math.random() * 5); return; }
+        npcWalkTo(n, npcWanderTarget(n)); return;
+      }
+      if (n.role === 'pew') {
+        /* 장의자에 앉아 쉬는 신도 — 빈 자리를 찾아 가서 길게 앉아 있기 */
+        if (r < 0.72 && npcGoSeat(n)) return;
+        if (r < 0.86) { npcGoIdle(n, 4, 8); return; }
+        npcWalkTo(n, npcWanderTarget(n)); return;
+      }
+      if (n.role === 'praiser') {
+        /* 할렐루야 찬양을 자주 하는 신도 */
+        if (r < 0.42) { npcStartPraise(n, 6 + Math.random() * 6); return; }
+        if (r < 0.64) { npcGoIdle(n, 5, 10); return; }
+        if (r < 0.80) { npcWalkTo(n, npcWanderTarget(n)); return; }
+        npcStartPray(n, 5 + Math.random() * 4); return;
+      }
+      /* walker — 천천히 걷다가 4~10초 멈춰 서 있고, 가끔 앉거나 찬양 */
+      if (r < 0.56) { npcWalkTo(n, npcWanderTarget(n)); return; }
+      if (r < 0.76) { npcGoIdle(n, 4, 10); return; }
+      if (r < 0.88 && npcGoSeat(n)) return;
+      if (r < 0.95) { npcStartPraise(n, 5 + Math.random() * 4); return; }
+      npcStartPray(n, 5 + Math.random() * 4); return;
     }
     function stepNpc(n, dt) {
       const prayTarget = n.state === 'pray' ? 1 : 0;
+      const praiseTarget = n.state === 'praise' ? 1 : 0;
+      const sitTarget = n.state === 'sit' ? 1 : 0;
       n.pray += (prayTarget - n.pray) * Math.min(1, dt * 7);
+      n.praise += (praiseTarget - n.praise) * Math.min(1, dt * 6);
+      n.sit += (sitTarget - n.sit) * Math.min(1, dt * 6);
       if (n.bubbleOn && W.time >= n.bubbleUntil) n.bubbleOn = false;
       if (n.state === 'pray') {
-        n.ts -= 0; n.prayT -= dt; n.moving = false;
-        if (n.prayT <= 0) { n.state = 'idle'; n.waitT = 0.4 + Math.random() * 1.3; }
+        n.prayT -= dt; n.moving = false;
+        if (n.prayT <= 0) npcGoIdle(n, 3, 8);
+        return;
+      }
+      if (n.state === 'praise') {
+        n.praiseT -= dt; n.moving = false;
+        if (n.praiseT <= 0) npcGoIdle(n, 3, 8);
+        return;
+      }
+      if (n.state === 'sit') {
+        n.sitT -= dt; n.moving = false;
+        if (n.sitT <= 0) {
+          const st = n.seat; n.seat = null;
+          if (st) { n.x = st.aisleX; n.z = st.standZ; }
+          npcGoIdle(n, 2.5, 5);
+        }
         return;
       }
       if (n.state === 'idle') {
@@ -4085,7 +4665,7 @@
         return;
       }
       n.moving = true;
-      let step = 1.55 * dt;
+      let step = (n.role === 'walker' ? 1.12 : 1.28) * dt;
       while (step > 0 && n.path.length) {
         const t = n.path[0];
         const dx = t.x - n.x, dz = t.z - n.z, d = Math.hypot(dx, dz);
@@ -4096,14 +4676,14 @@
         step -= use;
         if (use >= d - 1e-6) n.path.shift(); else break;
       }
-      n.walk += dt * 8.5;
+      n.walk += dt * 7.6;
       if (!n.path.length) {
-        if (n.state === 'toAltar') {
-          n.state = 'pray'; n.prayT = 4.6 + Math.random() * 3.0; n.dir = Math.PI;
-          n.bubble = pickBubbleText(n.bubble); n.bubbleOn = true; n.bubbleUntil = W.time + 2.2 + Math.random() * 1.8;
-          spawnParticles(20, n.x, n.z, false);
+        if (n.state === 'toAltar') { npcStartPray(n, 5 + Math.random() * 4); }
+        else if (n.state === 'toSeat') {
+          n.state = 'sit'; n.sitT = 12 + Math.random() * 14; n.moving = false;
+          if (n.seat) { n.x = n.seat.x; n.z = n.seat.z; n.dir = n.seat.dir; }
         } else {
-          n.state = 'idle'; n.waitT = 0.5 + Math.random() * 2.2;
+          npcGoIdle(n, 4, 10);
         }
       }
     }
@@ -4263,26 +4843,56 @@
       raf = requestAnimationFrame(loop);
     });
 
+    /* v4.9.3b · 📷 기도예배당 캡처 — 같은 프레임 render 재호출 뒤 3D/2D 화면 + 배지 + 내 닉네임/기도문 카드 */
+    function captureChurch() {
+      if (!view) { toast(T('chFail')); return null; }
+      let snap = null;
+      try { snap = view.snap ? view.snap() : null; } catch (_) { snap = null; }
+      if (!snap || !snap.width || !snap.height) { toast(T('capFail')); return null; }
+      const pool = (o.getPool && o.getPool()) || [];
+      const nick = String((o.getNick && o.getNick()) || T('chMe')).trim() || T('chMe');
+      let prayer = '';
+      for (let i = 0; i < pool.length; i++) if (String(pool[i].nick) === nick) { prayer = String(pool[i].text || ''); break; }
+      let out = null;
+      try { out = churchCardCanvas(snap, { nick, prayer }); } catch (_) { out = null; }
+      if (!out) { toast(T('capFail')); return null; }
+      openWidgetCap(out.cv, out.name, out.text);
+      return { cv: out.cv, name: out.name, text: out.text };
+    }
+    if (capBtn) capBtn.addEventListener('click', () => { captureChurch(); });
+
     const api = {
       getState() {
         return {
           ready: !!view, mode: view ? view.mode : 'none', three: !!(view && view.mode === 'webgl'),
           isFull, praying: W.praying, candleBoost: Math.round(W.candleBoost * 100) / 100, prayT: Math.round(W.prayT * 100) / 100,
           time: Math.round(W.time * 10) / 10, particles: W.particles.length, joyOn: W.joy.on,
-          player: { x: Math.round(W.player.x * 100) / 100, z: Math.round(W.player.z * 100) / 100, pray: Math.round(W.player.pray * 100) / 100, dir: Math.round(W.player.dir * 100) / 100 },
-          npcs: W.npcs.map((n) => ({ nick: n.nick, x: Math.round(n.x * 100) / 100, z: Math.round(n.z * 100) / 100, state: n.state, pray: Math.round(n.pray * 100) / 100, bubble: n.bubble, bubbleOn: !!(n.bubbleOn && W.time < n.bubbleUntil) })),
+          player: {
+            x: Math.round(W.player.x * 100) / 100, z: Math.round(W.player.z * 100) / 100, pray: Math.round(W.player.pray * 100) / 100,
+            praise: Math.round(W.player.praise * 100) / 100, sit: Math.round(W.player.sit * 100) / 100, act: W.player.act || '',
+            dir: Math.round(W.player.dir * 100) / 100, seat: W.player.seat ? W.player.seat.id : '',
+          },
+          npcs: W.npcs.map((n) => ({
+            nick: n.nick, role: n.role, x: Math.round(n.x * 100) / 100, z: Math.round(n.z * 100) / 100, state: n.state,
+            pray: Math.round(n.pray * 100) / 100, praise: Math.round(n.praise * 100) / 100, sit: Math.round(n.sit * 100) / 100,
+            waitT: Math.round((n.waitT || 0) * 10) / 10, seat: n.seat ? n.seat.id : '', bubble: n.bubble, bubbleOn: !!(n.bubbleOn && W.time < n.bubbleUntil),
+          })),
           bubblesOn: W.npcs.filter((n) => n.bubbleOn && W.time < n.bubbleUntil).length,
-          zone: CH_PRAY_ZONE, spot: CH_PRAY_SPOT,
+          zone: CH_PRAY_ZONE, spot: CH_PRAY_SPOT, seats: CH_SEATS.length,
         };
       },
       project(x, y, z) { return view && view.project ? view.project(x, y, z) : null; },
       setNick(nick) { try { playerTagTxt.textContent = String(nick || '').trim() || T('chMe'); } catch (_) {} },
       setFull,
       ceremony,
+      toggleAct,
+      capture: captureChurch,
       refresh() {
         try {
           ttlEl.textContent = '⛪ ' + T('chTitle'); subEl.textContent = T('chSub'); hintEl.textContent = T('chHint');
           fsBtn.innerHTML = isFull ? '✕ ' + esc(T('chClose')) : '⛶ ' + esc(T('chFull'));
+          if (capBtn) { capBtn.setAttribute('aria-label', T('capAria')); capBtn.title = T('capAria'); }
+          actBtns.forEach((b) => { const k = b.getAttribute('data-act'); const sp = b.querySelector('span'); if (sp) sp.textContent = T(k === 'sit' ? 'chSit' : k === 'kneel' ? 'chKneel' : 'chPraise'); });
         } catch (_) {}
       },
       destroy() {
@@ -5349,12 +5959,17 @@
     };
   }
 
-  /* 🎡 개미 놀이터 묶음 — 대나무숲 + 🕯️ 기도매매 전광판 + 뇌동 브레이크 + 사주 투자운 */
+  /* 🎡 개미 놀이터 묶음 — v4.9.3b: 대나무숲 UI 제거 · ⛪ 기도예배당(기도공간)을 맨 위 메인으로 → 뇌동 브레이크 → 사주 투자운 */
   function mountPlaza(container, ctx) {
     if (ctx) setCtx(ctx);
     dropExtraCalCard();
+    /* v4.9.3b · 개미놀이터 머리말 안내문에서 '대나무숲' 문구를 기도예배당으로 교체 (index.html 은 건드리지 않는다) */
+    try {
+      const eh = document.querySelector('#view-extra .extra-hd small');
+      if (eh && /대나무숲|bamboo/i.test(eh.textContent || '')) eh.textContent = '기도예배당 · 뇌동 브레이크 · 사주 투자운';
+    } catch (_) {}
     const root = h('div', 'w480 w480-plaza');
-    const kids = [mountBamboo(root, ctx), mountPrayer(root, ctx), mountBrake(root, ctx), mountSaju(root, ctx)];
+    const kids = [mountPrayer(root, ctx), mountBrake(root, ctx), mountSaju(root, ctx)];
     box(container).appendChild(root);
     return {
       el: root, children: kids,
@@ -5824,6 +6439,12 @@
     g.arcTo(x, y, x + w, y, rr);
     g.closePath();
   }
+  /* v4.9.3b · 청산 롱 비율(%) — 캡처 카드·공유문에서도 쓴다 */
+  function liqGaugeOf(w) {
+    if (w && isNum(w.longUsd) && isNum(w.shortUsd) && (w.longUsd + w.shortUsd) > 0) return w.longUsd / (w.longUsd + w.shortUsd) * 100;
+    if (w && isNum(w.longs) && isNum(w.shorts) && (w.longs + w.shorts) > 0) return w.longs / (w.longs + w.shorts) * 100;
+    return null;
+  }
 
   function mountLiqMap(container, ctx) {
     if (ctx) setCtx(ctx);
@@ -5846,6 +6467,7 @@
             <small>${esc(T('liqSub'))} · <span class="w480-liq-asof">—</span></small>
           </div>
           <span class="w480-live"><i></i>LIVE</span>
+          <button type="button" class="w480-mini w480-liq-capbtn" data-liq-cap aria-label="${esc(T('capAria'))}" title="${esc(T('capAria'))}">📷</button>
           <button type="button" class="w480-mini" data-liq-refresh aria-label="${esc(T('refresh'))}">↻</button>
         </div>
         <div class="w480-liq-tools">
@@ -6217,6 +6839,17 @@
       if (!fold && data) requestAnimationFrame(drawMap);
     });
     q('[data-liq-refresh]').addEventListener('click', () => load(true));
+    /* v4.9.3b · 📷 청산맵 캡처 — 현재 선택 코인 + 롱숏비율·OI·1h/4h/24h + 실제 청산맵 캔버스를 다크&골드 카드로 */
+    const liqCapBtn = q('[data-liq-cap]');
+    if (liqCapBtn) liqCapBtn.addEventListener('click', () => {
+      const a = data && data.assets && data.assets[sym];
+      if (!a) { toast(T('liqFail')); return; }
+      try { drawMap(); } catch (_) {}
+      let out = null;
+      try { out = liqCardCanvas(data, sym, cvEl); } catch (_) { out = null; }
+      if (!out) { toast(T('capFail')); return; }
+      openWidgetCap(out.cv, out.name, liqShareText(data, sym));
+    });
     cvEl.addEventListener('click', showTip);
     cvEl.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') showTip(e); });
 
