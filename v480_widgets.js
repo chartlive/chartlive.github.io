@@ -775,7 +775,7 @@
     /* v4.10.2 · 버튼 라벨 중복 이모지 제거 — 아이콘은 버튼 마크업이 그린다 */
     tpRhythm: ['목탁 리듬', 'Moktak rhythm', '木鱼节奏', '木魚リズム'],
     tpRhythmTtl: ['🥁 목탁 리듬 챌린지', '🥁 Moktak rhythm challenge', '🥁 木鱼节奏挑战', '🥁 木魚リズム挑戦'],
-    tpRhythmSub: ['내려오는 연꽃이 가운데 연꽃 타깃과 겹치는 순간 터치! 콤보 10·30·108에서 연등이 밝아져요', 'Tap as the falling lotus overlaps the center lotus target! Combos at 10·30·108 light the lanterns', '落下的莲花与中央莲花目标重叠的瞬间点击！10·30·108连击点亮灯笼', '落ちてくる蓮が中央の蓮ターゲットに重なる瞬間にタップ！10・30・108コンボで提灯が灯る'],
+    tpRhythmSub: ['내려오는 연꽃이 가운데 연꽃 타깃과 겹치는 순간 터치! 5콤보 달성 시 ★ 획득', 'Tap as the falling lotus overlaps the center lotus target! Reach 5 combo to earn ★', '落下的莲花与中央莲花目标重叠的瞬间点击！达成5连击获得★', '落ちてくる蓮が中央の蓮ターゲットに重なる瞬間にタップ！5コンボで★獲得'],
     tpRhythmHit: ['🥁 치기', '🥁 Hit', '🥁 敲', '🥁 叩く'],
     tpRhythmStart: ['시작!', 'Start!', '开始！', 'スタート！'],
     tpRhythmAgain: ['다시 도전', 'Again', '再来一次', 'もう一度'],
@@ -929,6 +929,7 @@
     mgScore: ['{n}점', '{n} pts', '{n}分', '{n}点'],
     mgAgain: ['다시', 'Again', '再来', 'もう一度'],
     tpRhythmDone: ['🥁 목탁 리듬 완주!', '🥁 Moktak rhythm complete!', '🥁 木鱼节奏完成！', '🥁 木魚リズム完走！'],
+    tpRhythmStar: ['★ 5콤보 달성! 황금 별 획득', '★ 5 combo! Golden star earned', '★ 5连击达成！获得金星', '★ 5コンボ達成！金の星を獲得'],
   };
 
   /* ── 언어 ─────────────────────────────────────────────── */
@@ -3463,7 +3464,7 @@
     { ver: 'v4.10.4', date: '2026.12.20', t: ['🪙 OKX USDT 시세 · [KRW | USDT] 차트 · 🪷 연꽃 겹침 리듬 · ★ 이름표 위 별 1~5개', '🪙 OKX USDT quotes · [KRW | USDT] chart · 🪷 lotus overlap rhythm · ★ stars above name tag', '🪙 OKX USDT行情 · [KRW | USDT]图表 · 🪷 莲花重叠节奏 · ★ 名牌上方1~5颗星', '🪙 OKX USDT相場・[KRW | USDT]チャート・🪷 蓮の重なりリズム・★ 名札の上に星1〜5個'], it: [
       ['코인 목록·홈 카드 아래 작은 보조 줄에 OKX 현물 USDT 시세·등락률 · 상세 시트 [KRW | USDT] 전환 탭으로 차트·현재가를 테더 기준으로', 'A small OKX spot USDT line under each coin card — and [KRW | USDT] tabs in the detail sheet switch chart and price to Tether terms', '币种卡片下方小字显示OKX现货USDT行情·涨跌率 — 详情弹窗[KRW | USDT]标签可把图表·现价切到泰达计价', 'コインカード下の小さな行にOKX現物USDT相場・騰落率 — 詳細の[KRW | USDT]タブでチャート・現在値をテザー建てに切替'],
       ['🚀🍜🥁📈📜 미니게임 버튼을 크게 확대 · 🪷 목탁 리듬은 중앙 연꽃 타깃에 다가오는 연꽃이 겹칠 때 터치(Perfect/Good/Miss 이빅트)', '🚀🍜🥁📈📜 Minigame buttons enlarged · 🪷 Moktak rhythm now taps when the falling lotus overlaps the center lotus target (Perfect/Good/Miss effects)', '🚀🍜🥁📈📜 小游戏按钮放大 · 🪷 木鱼节奏改为落下的莲花与中央莲花目标重叠时点击（Perfect/Good/Miss特效）', '🚀🍜🥁📈📜 ミニゲームボタンを大きく・🪷 木魚リズムは中央の蓮ターゲットに落ちる蓮が重なった瞬間にタップ（Perfect/Good/Miss演出）'],
-      ['🏅 텍스트 칭묘 → 내 3D 아바타 이름표 위 황금 별 ★ 1~5개 — 미니게임 5종을 성공한 개수만큼', '🏅 Text titles → golden stars ★ 1–5 above my 3D avatar name tag, one per cleared minigame', '🏅 文字称号 → 3D角色名牌上方1~5颗金星 ★，已通关的小游戏数量', '🏅 テキスト称号 → 3Dアバター名札の上に金色の星 ★ 1〜5個（クリアしたミニゲームの数）'],
+      ['🏅 텍스트 칭호 → 내 3D 아바타 이름표 위 황금 별 ★ 1~5개 — 미니게임 5종 성공 개수만큼 (법당은 🥁 목탁 리듬 5콤보 달성)', '🏅 Text titles → golden stars ★ 1–5 above my 3D avatar name tag, one per cleared minigame (Temple: 5 combo in Moktak rhythm)', '🏅 文字称号 → 3D角色名牌上方1~5颗金星 ★（按通关的小游戏数量 · 佛堂：木鱼节奏5连击）', '🏅 テキスト称号 → 3Dアバター名札の上に金色の星 ★ 1〜5個（クリアしたミニゲーム数・仏堂は木魚リズム5コンボ）'],
       ['◀ 안드로이드 뒤로가기 가드 원복 — 사용자 제스처에서만 히스토리를 쌓아 뒤로가기 1번 종료 방지', '◀ Android back-guard restored — history is pushed only inside real user gestures so one back press no longer exits', '◀ Android返回键守卫复原 — 仅在真实用户手势中写入历史，防止一次返回就退出', '◀ Android の戻るガードを元に戻す — 本当のユーザー操作内でのみ履歴を積み、1回の戻るで終了させない'],
     ] },
     { ver: 'v4.10.3', date: '2026.12.20', t: ['🎮 미니게임 결과가 3D 장면을 가리지 않게 · 공간 탭 순서', '🎮 Minigame results no longer cover the 3D scene · space tab order', '🎮 小游戏结果不再遮挡3D画面 · 空间顺序', '🎮 ミニゲームの結果が3D画面を隠さない・空間順'], it: [
@@ -8343,6 +8344,8 @@
     function rhHits(add) {
       RHY.hits += 1; RHY.combo += 1;
       if (RHY.combo > RHY.best) RHY.best = RHY.combo;
+      /* v4.10.4(확정) · 법당 황금 별(★) 획득 조건 = 목탁 리듬 5콤보 달성 (108배 아님 · 5~10초면 충분) */
+      if (RHY.combo === 5) { try { clearSet('rhythm'); } catch (_) {} try { toast(T('tpRhythmStar'), { ms: 2600 }); } catch (_) {} }
       RHY.score += add + Math.min(20, Math.floor(RHY.combo / 10) * 2);
       if (RHY.combo === 10) { W.lit = Math.max(W.lit, 2); toast(T('tpRhythmM10')); spLanternChime(); syncActBtns(); }
       else if (RHY.combo === 30) { W.lit = Math.max(W.lit, 4); toast(T('tpRhythmM30')); spFxSingingBowl(); syncActBtns(); }
@@ -8394,7 +8397,6 @@
       if (rhEl) { rhEl.classList.add('is-result'); rhEl.setAttribute('data-result', String(RHY.score)); }
       if (rhScore) rhScore.textContent = line;
       toast(T('tpRhythmDone'), { ms: 2600 });
-      try { clearSet('rhythm'); } catch (_) {}
       syncActBtns();
     }
     function stepRhythm(dt) {

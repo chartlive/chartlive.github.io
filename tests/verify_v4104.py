@@ -132,6 +132,21 @@ def static_checks():
     check("타깃 링 CSS: 중앙(50%/50%) 고정 · Perfect/Good/Miss 키프레임",
           "left:50%; top:50%; width:72px; height:72px" in css and "w480RhythmPerfect" in css and "w480RhythmGood" in css and "w480RhythmMiss" in css)
 
+    # ── ④(개정) 법당 별 획득 = 목탁 리듬 5콤보 달성 (108배 아님) ──
+    rh_hits = re.search(r"function rhHits\(add\)\s*\{.*?\n    \}", wid, re.S)
+    rh_fin = re.search(r"function rhFinish\(\)\s*\{.*?\n    \}", wid, re.S)
+    check("법당 별 조건 = 목탁 리듬 5콤보 (rhHits RHY.combo === 5 → clearSet('rhythm'))",
+          bool(rh_hits) and "RHY.combo === 5" in rh_hits.group(0) and "clearSet('rhythm')" in rh_hits.group(0),
+          (bool(rh_hits), rh_hits.group(0)[:160] if rh_hits else ""))
+    check("리듬 완주(rhFinish)만으로는 별 지급 안 함 (clearSet 0건)", bool(rh_fin) and "clearSet(" not in rh_fin.group(0))
+    cd = re.search(r"const CLEAR_DEFS = \[(.*?)\];", wid, re.S)
+    check("별 클리어 5종에 108배(bows108) 없음 — 108배 버튼은 재미용", bool(cd) and "bows108" not in cd.group(1) and cd.group(1).count("{ k: '") == 5,
+          cd.group(1)[:120] if cd else "")
+    check("5콤보 안내 문구 일관 (게임 안내·토스트·도움말·공지)",
+          "tpRhythmSub: ['내려오는 연꽃이 가운데 연꽃 타깃과 겹치는 순간 터치! 5콤보 달성 시 ★ 획득'" in wid and
+          "tpRhythmStar: ['★ 5콤보 달성! 황금 별 획득'" in wid and
+          "법당은 🥁 목탁 리듬 5콤보 달성" in app and "법당은 🥁 목탁 리듬 5콤보 달성" in wid)
+
     # ── ⑤ 별 1~5개 ──
     for k in ["CLEAR_DEFS", "{ k: 'verse'", "{ k: 'rhythm'", "{ k: 'guess'", "{ k: 'ramen'", "{ k: 'rocket'",
               "ACH_COMPAT = { ramenSSS: 'ramen', marsOrbit: 'rocket', streak3: 'guess' }",
@@ -419,13 +434,33 @@ async def run_browser(browser, base, tag):
     check("타깃과 안 겹칠 때 타격(0.2) → MISS · 콤보 0 · fx-miss", ms1.get("judge") == "MISS" and ms1.get("combo") == 0 and ms1.get("misses", 0) >= 1 and "fx-miss" in miss.get("fx", ""), (ms1.get("judge"), ms1.get("combo"), miss.get("fx")))
 
     # 결과 판정 + v4.10.3 컴팩트 결과 배지 유지
+    # ★ 법당 별 조건은 '5콤보 달성' — 지금은 콤보 0(미스 후)이므로 완주해도 별을 주지 않는다
     await pg.wait_for_timeout(200)
     await pg.evaluate("() => window.__ML_TEMPLE3D.rhythmFinishNow()")
     await pg.wait_for_timeout(300)
     rm = await measure(pg, '[data-pane="temple"] .w480-rhythm', '[data-pane="temple"] .w480-rhythm-res')
     game_result_checks("🥁 목탁 리듬 결과", rm)
-    cl1 = await pg.evaluate("() => window.__ML_SPACES.getState().clears")
-    check("목탁 리듬 완주 → 클리어 'rhythm' 저장 · 별 1개", bool(cl1.get("rhythm")) and await pg.evaluate("() => window.__ML_SPACES.getState().starStr") == "★", list(cl1.keys()))
+    cl0 = await pg.evaluate("() => window.__ML_SPACES.getState()")
+    check("법당 별은 5콤보 달성 시에만 — 5콤보 미달(완주만)은 별 0개 (108배 아님)", (not cl0["clears"].get("rhythm")) and cl0["stars"] == 0 and cl0["starStr"] == "", (cl0["stars"], list(cl0["clears"].keys())))
+    # 다시 도전 → 4콤보까지는 그대로, 5번째 연속 PERFECT 순간 ★ 획득
+    await pg.evaluate("() => window.__ML_TEMPLE3D.openRhythm()")
+    await focus_stage(pg)
+    await pg.wait_for_timeout(250)
+    c4 = await pg.evaluate("""() => { const api = window.__ML_TEMPLE3D; const out = [];
+      for (let i = 0; i < 4; i++) { api.rhythmClearNotes(); api.rhythmSpawnAt(0.5); api.rhythmHit();
+        const s = api.getState(); const sp = window.__ML_SPACES.getState();
+        out.push({ combo: s.rhythm.combo, cleared: !!sp.clears.rhythm, stars: sp.stars }); }
+      return out; }""")
+    check("목탁 리듬 1~4콤보까지는 아직 별 없음", [c["combo"] for c in c4] == [1, 2, 3, 4] and all((not c["cleared"]) and c["stars"] == 0 for c in c4), c4)
+    fifth = await pg.evaluate("""() => { const api = window.__ML_TEMPLE3D; api.rhythmClearNotes(); api.rhythmSpawnAt(0.5); api.rhythmHit();
+      const s = api.getState(); const sp = window.__ML_SPACES.getState(); const el = document.querySelector('.w480-sp-pane.on .w480-pr-tag-me .w480-pr-stars');
+      return { combo: s.rhythm.combo, clears: Object.keys(sp.clears), stars: sp.stars, starStr: sp.starStr, tagStar: el ? el.textContent : '',
+        toast: (document.body.textContent || '').indexOf('황금 별 획득') >= 0,
+        sub: ((document.querySelector('.w480-sp-pane.on .w480-rhythm-sub') || {}).textContent || '') }; }""")
+    check("🎯 목탁 리듬 5콤보 달성 → 클리어 'rhythm' · 별 1개(★) · 토스트·이름표 별 ★",
+          fifth["combo"] == 5 and "rhythm" in fifth["clears"] and fifth["stars"] == 1 and fifth["starStr"] == "★" and fifth["tagStar"] == "★" and fifth["toast"] and "5콤보" in fifth["sub"], fifth)
+    await pg.evaluate("() => window.__ML_TEMPLE3D.rhythmFinishNow()")
+    await pg.wait_for_timeout(250)
     await pg.click('.w480-rhythm-close')
     await pg.wait_for_timeout(250)
 
