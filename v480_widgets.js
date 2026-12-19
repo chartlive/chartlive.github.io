@@ -5533,6 +5533,7 @@
         if (show) {
           if (b.textContent !== n.bubble) b.textContent = n.bubble;
           const bp = view.project(n.x, 2.36, n.z);
+          const lim = Math.min(86, dims.w / 2); bp.x = Math.max(lim, Math.min(dims.w - lim, bp.x));
           b.style.transform = 'translate3d(' + bp.x.toFixed(1) + 'px,' + bp.y.toFixed(1) + 'px,0) translate(-50%,-100%)';
           if (!b.classList.contains('on')) b.classList.add('on');
         } else if (b.classList.contains('on')) b.classList.remove('on');
@@ -7110,6 +7111,7 @@
         if (show) {
           if (nb.textContent !== n.bubble) nb.textContent = n.bubble;
           const np = view.project(n.x, 2.42 - 0.2 * n.sit, n.z);
+          const lim = Math.min(86, dims.w / 2); np.x = Math.max(lim, Math.min(dims.w - lim, np.x));
           nb.style.transform = 'translate3d(' + np.x.toFixed(1) + 'px,' + np.y.toFixed(1) + 'px,0) translate(-50%,-100%)';
           if (!nb.classList.contains('on')) nb.classList.add('on');
         } else if (nb.classList.contains('on')) nb.classList.remove('on');
@@ -8769,6 +8771,7 @@
         if (show) {
           if (nb.textContent !== n.bubble) nb.textContent = n.bubble;
           const np = view.project(n.x, 2.44 - 0.2 * n.sit, n.z);
+          const lim = Math.min(86, dims.w / 2); np.x = Math.max(lim, Math.min(dims.w - lim, np.x));
           nb.style.transform = 'translate3d(' + np.x.toFixed(1) + 'px,' + np.y.toFixed(1) + 'px,0) translate(-50%,-100%)';
           if (!nb.classList.contains('on')) nb.classList.add('on');
         } else if (nb.classList.contains('on')) nb.classList.remove('on');
