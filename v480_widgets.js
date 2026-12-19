@@ -9192,7 +9192,7 @@
       <div class="w480-hd">
         <span class="w480-ic w480-pr-ic">🕯️</span>
         <div class="w480-hd-t"><b>${esc(T('prTitle'))}</b><small>${esc(T('prSub'))}</small></div>
-        <span class="w480-badge w480-pr-badge">✝ AMEN</span>
+        <span class="w480-badge w480-pr-badge">🕯️ PRAY</span>
         <button type="button" class="w480-mini w480-pr-refresh" aria-label="${esc(T('refresh'))}">↻</button>
         <button type="button" class="w480-mini w480-pr-adminbtn" aria-label="${esc(T('bmAdmin'))}" title="${esc(T('bmAdmin'))}">🛡️</button>
       </div>
@@ -9202,7 +9202,7 @@
       </div>
       <div class="w480-sp-world"></div>
       <div class="w480-pr-ticker">
-        <span class="w480-pr-cross" aria-hidden="true">✝</span>
+        <span class="w480-pr-cross" aria-hidden="true">🕯️</span>
         <div class="w480-pr-vp"><div class="w480-pr-track"></div></div>
       </div>
       <div class="w480-pr-write">
@@ -9287,7 +9287,7 @@
       }
       const cells = items.slice(0, 15).map((p) => {
         const msg = String(p.text || '').slice(0, 60);
-        return `<span class="w480-pr-tk"><i aria-hidden="true">✝</i> <b>${esc(p.nick)}</b> <em>·</em> ${esc(msg)}${num(p.amen) > 0 ? ` <u>🙏 ${fmt(num(p.amen), 0)}</u>` : ''}</span>`;
+        return `<span class="w480-pr-tk"><i aria-hidden="true">🕯️</i> <b>${esc(p.nick)}</b> <em>·</em> ${esc(msg)}${num(p.amen) > 0 ? ` <u>🙏 ${fmt(num(p.amen), 0)}</u>` : ''}</span>`;
       }).join('');
       trackEl.innerHTML = `<span class="w480-pr-half">${cells}</span><span class="w480-pr-half" aria-hidden="true">${cells}</span>`;
       const len = items.reduce((a, p) => a + String(p.text || '').length + String(p.nick || '').length + 10, 0);
@@ -9308,7 +9308,7 @@
         const on = !!p.mine;
         const adm = admOn ? `<button type="button" class="w480-pr-del" data-admin="del" data-id="${esc(p.id)}" aria-label="${esc(T('bmDelete'))}">🗑️ ${esc(T('bmDelete'))}</button>` : '';
         return `<li class="w480-pr-item${p.id === freshId ? ' new' : ''}" data-id="${esc(p.id)}">
-          <div class="w480-pr-meta"><b><span class="w480-pr-mc" aria-hidden="true">✝</span> ${esc(p.nick)}</b><span class="w480-pr-metar"><i>${esc(pzWhen(p.ts))}</i>${adm}</span></div>
+          <div class="w480-pr-meta"><b><span class="w480-pr-mc" aria-hidden="true">🕯️</span> ${esc(p.nick)}</b><span class="w480-pr-metar"><i>${esc(pzWhen(p.ts))}</i>${adm}</span></div>
           <p class="w480-pr-msg">${esc(p.text)}</p>
           <div class="w480-pr-acts"><button type="button" class="w480-pr-amen${on ? ' on' : ''}" data-amen="${esc(p.id)}" aria-pressed="${on ? 'true' : 'false'}">🙏 <span>${esc(T('prAmen'))}</span> <em>${fmt(num(p.amen) || 0, 0)}</em></button></div>
         </li>`;
