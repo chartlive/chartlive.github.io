@@ -186,6 +186,12 @@ async def wait_until(pg, expr, ms=20000):
         return False
 
 
+def foreign_err(e):
+    """외부 서비스(업비트 공개 API 429·소켓 등) 제한 — 앱 자체 예외와 구분한다."""
+    s = (e or "").lower()
+    return any(k in s for k in ("favicon", "net::err_", "upbit", "websocket", "failed to load resource"))
+
+
 async def bust_routes(pg):
     async def bust(route):
         await route.continue_(url=route.request.url.split("?")[0] + f"?v=499a&t={int(time.time())}")
@@ -481,11 +487,12 @@ async def run_mobile(browser, base, tag):
           bst.get("hidden") is True, {"hidden": bst.get("hidden")})
     await ctx3.close()
 
-    # 오류 집계
-    ferr = [e for e in errs if not any(k in e.lower() for k in ("favicon", "net::err_", "429", "failed to load resource"))]
-    check(f"[{tag}] JS 페이지 예외 0 · 콘솔 에러 0 (모바일)",
-          len(perr) == 0 and len(errs2) == 0 and len(perr2) == 0 and len(ferr) == 0,
-          {"pageerror": perr[:3], "console": errs[:5], "p2": perr2[:2]})
+    # 오류 집계 (업비트 공개 API 429·웹소켓 같은 외부 제한은 제외 — 앱 JS 예외/콘솔 에러만)
+    ferr = [e for e in errs if not foreign_err(e)]
+    ferr2 = [e for e in errs2 if not foreign_err(e)]
+    check(f"[{tag}] JS 페이지 예외 0 · 콘솔 에러 0 (모바일 · 외부 업비트 429 제외)",
+          len(perr) == 0 and len(perr2) == 0 and len(ferr) == 0 and len(ferr2) == 0,
+          {"pageerror": perr[:3], "console": ferr[:5], "p2": perr2[:2], "c2": ferr2[:3]})
     await ctx.close()
 
 
@@ -524,9 +531,9 @@ async def run_pc(browser, base, tag):
           {"exch": st.get("exch"), "source": st.get("source"), "n": st.get("n")})
     await pg.screenshot(path=os.path.join(OUT, f"v499a-{tag}-ovref-okx-chart-pc.png"))
     await close_sheet(pg)
-    ferr = [e for e in errs if not any(k in e.lower() for k in ("favicon", "net::err_", "429", "failed to load resource"))]
-    check(f"[{tag}] PC JS 페이지 예외 0 · 콘솔 에러 0", len(perr) == 0 and len(ferr) == 0,
-          {"pageerror": perr[:3], "console": errs[:5]})
+    ferr = [e for e in errs if not foreign_err(e)]
+    check(f"[{tag}] PC JS 페이지 예외 0 · 콘솔 에러 0 (외부 업비트 429 제외)", len(perr) == 0 and len(ferr) == 0,
+          {"pageerror": perr[:3], "console": ferr[:5]})
     await ctx.close()
 
 
