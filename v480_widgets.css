@@ -954,6 +954,11 @@ body:has(.w480-rk100-wrap) #capModal{ z-index:260 !important; }
 .w480-liq-help p.hl-now{ margin-top:4px; }
 .w480-liq-help em{ font-style:normal; font-size:9.5px; font-weight:750; color:#d8c8f5; }
 .w480-liq-help .w480-liq-help-warn{ display:block; margin:6px 0 0; padding-top:5px; border-top:1px solid rgba(190,150,255,.2); font-size:9.5px; line-height:1.45; font-weight:750; color:#fde68a; }
+/* v4.9.9m · ❓ 보는 법 — 📊 데이터 출처 (모델 OKX·Gate·Bitget / 실청산 Binance·Bybit·OKX·Bitget — 줄마다 깔끔히) */
+.w480-liq-help .w480-liq-help-src{ display:block; margin:7px 0 0; padding:6px 8px 7px; border-radius:8px; background:rgba(12,4,28,.42); border:1px solid rgba(190,150,255,.24); font-size:9.5px; line-height:1.5; font-weight:750; color:var(--w480-tx2); word-break:keep-all; overflow-wrap:anywhere; }
+.w480-liq-help .w480-liq-help-src b.k{ display:block; margin:0 0 2px; font-size:10px; line-height:1.4; font-weight:850; color:#fde68a; }
+.w480-liq-help .w480-liq-help-src .w480-liq-hsrc{ display:block; color:#ece2ff; font-weight:800; font-variant-numeric:tabular-nums; }
+.w480-liq-help .w480-liq-help-src .w480-liq-hsrc-w{ color:var(--w480-tx3); font-weight:700; }
 .w480-liq-body{ min-width:0; }
 .w480-liq-col{ min-width:0; }
 .w480-liq-top{ display:flex; align-items:flex-end; justify-content:space-between; gap:8px; flex-wrap:wrap; min-width:0; }

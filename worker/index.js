@@ -6064,7 +6064,10 @@ async function cryptoLiq() {
 
 /* ═══════════════════════════════════════════════════════════════
    v4.9.8 · 💥 코인글래스 스타일 청산 히트맵 — GET /crypto/liq-heatmap?sym=BTC|ETH&tf=24h|3d|7d|1d|1w|1m
-   ─ 캔들: OKX 무기한 캔들(15m×96 / 30m×144 / 1H×168 / 1D×90 / 1W×52 / 1M×36) → Gate → Bitget → Coinbase Exchange 폴백
+   ─ v4.9.9m · 거래소 종합 청산맵: OKX · Gate · Bitget 3대 거래소 무기한 선물 캔들을 '병렬'로 받아(각 5초 타임아웃 · 실패한 거래소는 건너뜀)
+       각 거래소 캔들 거래대금(USD)을 같은 시간 버킷에 합산한 '종합 거래대금'으로 160구간 매트릭스를 계산한다.
+       기준 캔들(OHLC·차트 봉)은 OKX → Gate → Bitget 우선순위 · 셋 다 실패하면 Coinbase 폴백 · 응답 exchanges 에 실제 합산된 거래소 목록
+   ─ 캔들: OKX 무기한 캔들(15m×96 / 30m×144 / 1H×168 / 1D×90 / 1W×52 / 1M×36) + Gate + Bitget → 합산(종합)
    ─ 히트맵: 시간 × 가격(160구간) 매트릭스. 과거→현재 캔들 순회
        1) sweep — 현재 캔들의 [저가, 고가] 안을 지나간 기존 청산 띠는 강하게 감쇠(×0.08)
        2) 현재 캔들 거래대금(volCcyQuote, USD) × 레버리지 가중치로 롱/숏 신규 포지션 추정 →
@@ -6106,10 +6109,11 @@ const LH_REAL_K = [[-1, 0.25], [0, 0.5], [1, 0.25]];
 function lhSym(q) { return String(q || 'BTC').trim().toUpperCase() === 'ETH' ? 'ETH' : 'BTC'; }
 function lhTf(q) { const s = String(q || '24h').trim().toLowerCase(); return LH_TF[s] ? s : '24h'; }
 
-/* OKX 무기한 선물 캔들 — 최신이 먼저 오므로 시간순 정렬. [ts,o,h,l,c,vol,volCcy,volCcyQuote,confirm] */
-async function lhOkxCandles(sym, tf) {
+/* OKX 무기한 선물 캔들 — 최신이 먼저 오므로 시간순 정렬. [ts,o,h,l,c,vol,volCcy,volCcyQuote,confirm]
+   v4.9.9m · host 인자(기본 www.okx.com) — Cloudflare 공유 IP 429 를 피해 openapi/us 호스트로도 시도 */
+async function lhOkxCandles(sym, tf, host) {
   const d = LH_TF[tf];
-  const j = await krOvFetchJSON('https://www.okx.com/api/v5/market/candles?instId=' + sym + '-USDT-SWAP&bar=' + d.bar + '&limit=' + d.limit, 9000);
+  const j = await krOvFetchJSON((host || 'https://www.okx.com') + '/api/v5/market/candles?instId=' + sym + '-USDT-SWAP&bar=' + d.bar + '&limit=' + d.limit, 9000);
   if (!j || String(j.code) !== '0' || !Array.isArray(j.data)) throw new Error('okx ' + (j && j.code || 'empty'));
   const out = [];
   for (const r of j.data) {
@@ -6204,6 +6208,133 @@ async function lhCoinbaseCandles(sym, tf) {
 /* 거래소 공용 API 는 Cloudflare 공유 IP 때문에 429·403 이 잦다 — 여러 거래소를 차례로 재시도하고
    한번 막힌 거래소는 45초 동안 건너뛴다 (성공본은 liqCache Edge Cache 에 최대 15~20분 보관) */
 const LH_SRC_COOLDOWN = 45000;
+/* v4.9.9m · 거래소 종합 청산맵 — OKX·Gate·Bitget 병렬 조회(각 5초 타임아웃) + 실제 강제청산 4대 거래소(liquidation.lol) */
+const LH_ALL_TIMEOUT = 5000;
+const LH_REAL_EX_ORDER = ['Binance', 'Bybit', 'OKX', 'Bitget'];
+function lhRaceTimeout(p, ms, label) {
+  let tm = 0;
+  const guard = new Promise((_, rej) => { tm = setTimeout(() => rej(new Error(label + ' timeout')), ms); });
+  return Promise.race([p, guard]).finally(() => clearTimeout(tm));
+}
+/* 거래소 하나를 5초 안에 — HTTP 429·403 처럼 빨리 돌아온 실패는 250ms 뒤 한 번 더 시도하고,
+   그래도 안 되면 45초 쿨다운(기존 lhCandles 와 같은 규칙 · 'too few'/'n/a'/timeout 은 재시도 없음) */
+async function lhOneEx(label, ck, fn) {
+  if (Date.now() < num(gmemGet(ck, LH_SRC_COOLDOWN))) throw new Error(label + ' cooldown');
+  let lastErr = null;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const c = await lhRaceTimeout(fn(), LH_ALL_TIMEOUT, label);
+      if (!c || !c.length) throw new Error(label + ' too few');
+      return c;
+    } catch (e) {
+      lastErr = e;
+      const m = String((e && e.message) || e);
+      if (/too few|n\/a|timeout/i.test(m)) break;
+      if (attempt === 0) await lhSleep(250);
+    }
+  }
+  const m = String((lastErr && lastErr.message) || lastErr);
+  if (!/too few|n\/a/i.test(m)) { try { gmemSet(ck, Date.now() + LH_SRC_COOLDOWN); } catch (_) {} }
+  throw lastErr || new Error(label + ' fail');
+}
+/* OKX — www.okx.com 1순위 → openapi.okx.com · us.okx.com (같은 시세·다른 엣지 · Cloudflare 공유 IP 429 우회) */
+async function lhOkxAny(sym, tf) {
+  const hosts = [['lh_cd_okx', 'https://www.okx.com'], ['lh_cd_okx_open', 'https://openapi.okx.com'], ['lh_cd_okx_us', 'https://us.okx.com'], ['lh_cd_okx_eea', 'https://eea.okx.com']];
+  const minN = Math.min(24, LH_TF[tf].limit);
+  let lastErr = null;
+  for (let round = 0; round < 2; round++) {
+    for (const [ck, host] of hosts) {
+      if (round === 0 && Date.now() < num(gmemGet(ck, LH_SRC_COOLDOWN))) { lastErr = new Error('okx cooldown'); continue; }
+      try {
+        const c = await lhRaceTimeout(lhOkxCandles(sym, tf, host), LH_ALL_TIMEOUT, 'okx');
+        if (c && c.length >= minN) return c;
+        lastErr = new Error('okx too few');
+      } catch (e) {
+        lastErr = e;
+        const m = String((e && e.message) || e);
+        if (!/too few/i.test(m)) { try { gmemSet(ck, Date.now() + LH_SRC_COOLDOWN); } catch (_) {} }
+      }
+    }
+    if (round === 0) await lhSleep(250);
+  }
+  throw lastErr || new Error('okx fail');
+}
+/* Gate — api.gateio.ws 1순위, 실패하면 fx-api.gateio.ws (각 5초 · 호스트별 쿨다운) · 빨리 실패하면 250ms·500ms 뒤 최대 3번째 시도까지 */
+async function lhGateAny(sym, tf) {
+  const errs = [];
+  const hosts = [['lh_cd_gate', 'https://api.gateio.ws'], ['lh_cd_gatefx', 'https://fx-api.gateio.ws']];
+  for (let round = 0; round < 3; round++) {
+    for (const [ck, host] of hosts) {
+      if (round === 0 && Date.now() < num(gmemGet(ck, LH_SRC_COOLDOWN))) { errs.push('gate cooldown'); continue; }
+      try {
+        const c = await lhRaceTimeout(lhGateCandles(sym, tf, host), LH_ALL_TIMEOUT, 'gate');
+        if (c && c.length) return c;
+        errs.push('gate too few');
+      } catch (e) {
+        const m = String((e && e.message) || e);
+        errs.push('gate ' + m);
+        if (/n\/a/i.test(m)) throw new Error(errs.join(' | '));   /* 월봉(1m)은 Gate 미지원 — 다른 호스트·재시도 없음 */
+        if (!/too few/i.test(m)) { try { gmemSet(ck, Date.now() + LH_SRC_COOLDOWN); } catch (_) {} }
+      }
+    }
+    if (round < 2) await lhSleep(round === 0 ? 250 : 500);
+  }
+  throw new Error(errs.join(' | ') || 'gate fail');
+}
+/* 다른 거래소 캔들 거래대금(USD)을 기준 캔들(ref)의 시간 버킷에 합산한다.
+   거래소마다 봉 시작 시각이 다르면(Gate 일봉 00:00 UTC vs OKX/Bitget 16:00 UTC · Gate 주봉 목요일 시작 등)
+   시간 겹침 비율만큼 나눠 담아 왜곡을 막는다. 타임스탬프가 같은 15m·30m·1H·OKX/Bitget 일·주·월봉은 그대로 100% 합산. */
+function lhSumVolumes(ref, others, stepMs, now) {
+  const T = ref.length;
+  const vol = new Array(T).fill(0);
+  if (!T) return vol;
+  for (let i = 0; i < T; i++) vol[i] = num(ref[i].v) || 0;
+  if (!others || !others.length) return vol;
+  const starts = ref.map((c) => c.t);
+  const ends = ref.map((c, i) => (ref[i + 1] ? ref[i + 1].t : Math.min(c.t + stepMs, Math.max(now, c.t + 1))));
+  for (const o of others) {
+    for (const c of (o.candles || [])) {
+      const v = num(c.v) || 0;
+      if (!(v > 0)) continue;
+      const a = c.t, b = Math.min(c.t + stepMs, now);   /* 진행 중인 봉은 지금까지 흐른 시간만큼 */
+      if (!(b > a)) continue;
+      let lo = 0, hi = T - 1, i0 = T;
+      while (lo <= hi) { const m = (lo + hi) >> 1; if (ends[m] > a) { i0 = m; hi = m - 1; } else lo = m + 1; }
+      for (let j = i0; j < T && starts[j] < b; j++) {
+        const ov = Math.min(b, ends[j]) - Math.max(a, starts[j]);
+        if (ov > 0) vol[j] += v * (ov / (b - a));
+      }
+    }
+  }
+  return vol;
+}
+/* v4.9.9m · 거래소 종합 캔들 — OKX·Gate·Bitget 병렬 조회, 기준 캔들(OHLC)은 OKX → Gate → Bitget 순.
+   최소 1곳 이상 성공하면 동작하고, 셋 다 실패하면 기존 Coinbase 폴백. */
+async function lhCandlesAll(sym, tf) {
+  const d = LH_TF[tf];
+  const minN = Math.min(24, d.limit);
+  const [rOkx, rGate, rBit] = await Promise.allSettled([
+    lhOkxAny(sym, tf),
+    d.gate ? lhGateAny(sym, tf) : Promise.reject(new Error('gate n/a')),
+    lhOneEx('bitget', 'lh_cd_bitget', () => lhBitgetCandles(sym, tf)),
+  ]);
+  const ok = [];
+  if (rOkx.status === 'fulfilled' && rOkx.value.length >= minN) ok.push({ ex: 'OKX', candles: rOkx.value });
+  if (rGate.status === 'fulfilled' && rGate.value.length >= minN) ok.push({ ex: 'Gate', candles: rGate.value });
+  if (rBit.status === 'fulfilled' && rBit.value.length >= minN) ok.push({ ex: 'Bitget', candles: rBit.value });
+  if (!ok.length && d.cb) {
+    try { const c = await lhCoinbaseCandles(sym, tf); if (c && c.length >= minN) ok.push({ ex: 'Coinbase', candles: c }); } catch (_) {}
+  }
+  if (!ok.length) {
+    const errs = [['OKX', rOkx], ['Gate', rGate], ['Bitget', rBit]].map(([n, r]) => n + ' ' + (r.status === 'fulfilled' ? 'too few' : String((r.reason && r.reason.message) || r.reason)));
+    throw new Error(errs.join(' | ') || 'no candles');
+  }
+  const ref = ok[0];   /* OKX → Gate → Bitget 순으로 push 했으므로 ok[0] 이 기준 캔들 */
+  const volumes = lhSumVolumes(ref.candles, ok.slice(1), d.stepMs, Date.now());
+  const exchanges = ok.map((x) => x.ex);
+  const src = '종합 (' + exchanges.join('·') + ')';
+  return { exchanges: exchanges, ref: ref.ex, candles: ref.candles, volumes: volumes, src: src };
+}
 const lhSleep = (ms) => new Promise((res) => setTimeout(res, ms));
 async function lhCandles(sym, tf) {
   const d = LH_TF[tf];
@@ -6309,7 +6440,7 @@ function lhBuild(candles, tf, realRows, src) {
   for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
   const matrix = btoa(bin);
   return {
-    ok: true, v: '4.9.9f', sym: '', tf, src: src || 'OKX',
+    ok: true, v: '4.9.9m', sym: '', tf, src: src || 'OKX',
     bar: LH_TF[tf].bar, stepMs, limit: T, bins,
     t0, t1,
     pMin: +pMin.toFixed(2), pMax: +pMax.toFixed(2),
@@ -6324,11 +6455,22 @@ function lhBuild(candles, tf, realRows, src) {
 
 async function cryptoLiqHeat(symq, tfq) {
   const sym = lhSym(symq), tf = lhTf(tfq), d = LH_TF[tf];
-  return liqCache('liq:heatmap:' + sym + ':' + tf + ':v3', d.ttl, d.keep, async () => {
-    const got = await lhCandles(sym, tf);
-    let realRows = [];
-    try { const lj = await liqLatest(); if (lj && Array.isArray(lj.rows)) realRows = lj.rows.filter((r) => r.a === sym); } catch (_) {}
-    const out = lhBuild(got.candles, tf, realRows, got.src);
+  return liqCache('liq:heatmap:' + sym + ':' + tf + ':v4', d.ttl, d.keep, async () => {
+    const got = await lhCandlesAll(sym, tf);
+    const candles = got.candles.map((c, i) => ({ t: c.t, o: c.o, h: c.h, l: c.l, c: c.c, v: got.volumes[i] }));
+    let realRows = [], realExchanges = [];
+    try {
+      const lj = await liqLatest();
+      if (lj && Array.isArray(lj.rows)) {
+        realRows = lj.rows.filter((r) => r.a === sym);
+        const seen = new Set(lj.rows.map((r) => r.ex).filter(Boolean));
+        realExchanges = LH_REAL_EX_ORDER.filter((e) => seen.has(e)).concat(Array.from(seen).filter((e) => LH_REAL_EX_ORDER.indexOf(e) < 0).sort());
+      }
+    } catch (_) {}
+    const out = lhBuild(candles, tf, realRows, got.src);
+    out.exchanges = got.exchanges;
+    out.realExchanges = realExchanges;
+    out.ref = got.ref;
     out.sym = sym; out.tf = tf;
     return out;
   });
@@ -6383,7 +6525,7 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders() });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.9.9', site: '4.9.9l', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.9.10', site: '4.9.9m', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           kv: !!env.KIS_KV, ai: !!env.AI, aiModel: AI_OK_MODEL || '', gemini: geminiKeys(env).length, plazaAdmin: !!env.PLAZA_ADMIN_PIN,
           feats: ['hangang', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'plaza/admin', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'prayer/seeds', 'translate', 'ai/chat', 'share', 'report/daily', 'report/cron', 'short', 'report/v484', 'report/8slot', 'report/live', 'report/list', 'fut_intraday', 'fut_night', 'fut_night_close', 'cftc', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'hk_spark'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
@@ -6642,18 +6784,16 @@ export default {
         const tf = lhTf(url.searchParams.get('tf'));
         const sym = lhSym(url.searchParams.get('sym'));
         const d = await cryptoLiqHeat(sym, tf);
-        if (!d || !d.ok) {
-          let detail = '';
-          if (url.searchParams.get('debug') === '1') {
-            const errs = [];
-            const dbg = [['OKX', () => lhOkxCandles(sym, tf)], ['Gate', () => lhGateCandles(sym, tf, 'https://api.gateio.ws')], ['GateFx', () => lhGateCandles(sym, tf, 'https://fx-api.gateio.ws')], ['Bitget', () => lhBitgetCandles(sym, tf)], ['Coinbase', () => lhCoinbaseCandles(sym, tf)]].filter((x) => (x[0] !== 'Coinbase' || LH_TF[tf].cb) && (!/^Gate/.test(x[0]) || LH_TF[tf].gate));
-            for (const [src, fn] of dbg) {
-              try { const c = await fn(); errs.push(src + ' ok ' + c.length); } catch (e) { errs.push(src + ' ERR ' + String((e && e.message) || e)); }
-            }
-            detail = errs.join(' | ');
+        if (url.searchParams.get('debug') === '1') {
+          const errs = [];
+          const dbg = [['OKX', () => lhOkxCandles(sym, tf)], ['OKXopen', () => lhOkxCandles(sym, tf, 'https://openapi.okx.com')], ['OKXus', () => lhOkxCandles(sym, tf, 'https://us.okx.com')], ['OKXeea', () => lhOkxCandles(sym, tf, 'https://eea.okx.com')], ['Gate', () => lhGateCandles(sym, tf, 'https://api.gateio.ws')], ['GateFx', () => lhGateCandles(sym, tf, 'https://fx-api.gateio.ws')], ['Bitget', () => lhBitgetCandles(sym, tf)], ['Coinbase', () => lhCoinbaseCandles(sym, tf)]].filter((x) => (x[0] !== 'Coinbase' || LH_TF[tf].cb) && (!/^Gate/.test(x[0]) || LH_TF[tf].gate));
+          for (const [src, fn] of dbg) {
+            try { const c = await fn(); errs.push(src + ' ok ' + c.length); } catch (e) { errs.push(src + ' ERR ' + String((e && e.message) || e)); }
           }
-          return jbody({ ok: false, error: 'heatmap unavailable', detail }, 502, { 'cache-control': 'no-store' });
+          if (d && d.ok) d.debug = errs.join(' | ');
+          else return jbody({ ok: false, error: 'heatmap unavailable', detail: errs.join(' | ') }, 502, { 'cache-control': 'no-store' });
         }
+        if (!d || !d.ok) return jbody({ ok: false, error: 'heatmap unavailable', detail: '' }, 502, { 'cache-control': 'no-store' });
         return jbody(d, 200, { 'cache-control': 'public, max-age=' + Math.round(LH_TF[tf].ttl / 1000) });
       }
 

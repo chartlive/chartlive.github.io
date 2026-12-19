@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.9.9k';   /* v4.9.9k · 🏷️ 해외 추정가 종목별 변동 기준 표기 — 타일·캡처·상세 시트에 종가 / 09시 / 24h 배지 + 카드 부제 범례 */
+const VERSION = 'v4.9.9m';   /* v4.9.9m · 💥 거래소 종합 청산맵 — OKX·Gate·Bitget 캔들 거래대금 합산 + 4대 실청산 보정 · 거래소 이름은 ❓ 보는 법 안 데이터 출처 한 줄 */
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');

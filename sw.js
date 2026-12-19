@@ -156,8 +156,12 @@
  *          카드 부제 기준 범례(종가=직전 종가 · 09시=오늘 09시 · 24h=24시간 전) · 상세 시트 정확한 기준 문구 ·
  *          OKX 직결 갱신 때 basis(close/utc0/24h) 정확히 유지(2X ETF 등 국내 종가 없는 종목은 utc0/24h) · 4개국어 —
  *          전 ?v= 쿼리 4.9.9k · 캐시 ml-v4.9.9k.
+ * v4.9.9m: 💥 '거래소 종합 청산맵' — OKX·Gate·Bitget 무기한 선물 캔들 거래대금을 시간 버킷별로 합산한 종합 모델
+ *          + Binance·Bybit·OKX·Bitget 실강제청산(liquidation.lol) 보정 · 카드/캡처 제목 '거래소 종합 청산맵' ·
+ *          거래소 이름은 ❓ 보는 법 안 '📊 데이터 출처' 한 줄에만(모델·실청산) · 4개국어 —
+ *          전 ?v= 쿼리 4.9.9m · 캐시 ml-v4.9.9m.
  */
-const VERSION = 'ml-v4.9.9k';
+const VERSION = 'ml-v4.9.9m';
 const SHELL = [
   './',
   './index.html',

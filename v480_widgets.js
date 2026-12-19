@@ -45,7 +45,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '4.9.9k';
+  const VERSION = '4.9.9m';
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
   /* ── 전역 ctx ─────────────────────────────────────────── */
@@ -596,9 +596,10 @@
     gmReturn: ['수익률', 'Return', '收益率', 'リターン'],
     toolsTitle: ['부가 도구', 'Extra tools', '附加工具', '便利ツール'],
     toolsSub: ['물타기 계산기 · 60초 단타 챌린지', 'Averaging calculator · 60 s scalp game', '补仓计算器 · 60秒短线游戏', 'ナンピン計算・60秒スキャルプ'],
-    /* 💥 v4.9.2 · BTC·ETH 4대 거래소 종합 청산맵 → v4.9.8 코인글래스 스타일 청산 히트맵 */
-    liqTitle: ['청산 히트맵', 'Liquidation Heatmap', '清算热力图', '清算ヒートマップ'],
-    liqSub: ['선물 캔들 · 청산 추정', 'Perp candles · liq estimate', '永续K线 · 清算估算', '先物足 · 清算推定'],
+    /* 💥 v4.9.2 · BTC·ETH 4대 거래소 종합 청산맵 → v4.9.8 청산 히트맵 → v4.9.9m 거래소 종합 청산맵(OKX·Gate·Bitget 캔들 합산 + Binance·Bybit·OKX·Bitget 실청산 보정) */
+    liqTitle: ['거래소 종합 청산맵', 'All-exchange liq map', '交易所综合清算图', '取引所総合清算マップ'],
+    liqSub: ['청산 추정', 'Liq estimate', '清算估算', '清算推定'],
+    liqExAll: ['거래소 종합', 'All exchanges', '交易所综合', '取引所総合'],
     liqAsOf: ['갱신', 'Updated', '更新', '更新'],
     liqFold: ['접기', 'Fold', '收起', '折りたたむ'],
     liqUnfold: ['펼치기', 'Open', '展开', '開く'],
@@ -610,7 +611,11 @@
     liqTf1w: ['주봉', '1W', '周线', '週足'],
     liqTf1m: ['월봉', '1M', '月线', '月足'],
     liqHelpBtn: ['보는 법', 'How to read', '怎么看', '見方'],
-    liqHelpTitle: ['청산 히트맵 보는 법', 'How to read the heatmap', '清算热力图怎么看', '清算ヒートマップの見方'],
+    liqHelpTitle: ['거래소 종합 청산맵 보는 법', 'How to read the all-exchange map', '交易所综合清算图怎么看', '取引所総合清算マップの見方'],
+    /* v4.9.9m · 📊 데이터 출처 — 모델(캔들 거래대금 합산) 거래소 · 실청산(liquidation.lol) 거래소 */
+    liqSrcT: ['데이터 출처', 'Data source', '数据来源', 'データ出典'],
+    liqSrcModel: ['모델 {ex}', 'Model {ex}', '模型 {ex}', 'モデル {ex}'],
+    liqSrcReal: ['실청산 {ex}', 'Real liqs {ex}', '实清算 {ex}', '実清算 {ex}'],
     /* v4.9.9j · ❓ 보는 법 — 2동그라미 심플판: 배지 라벨 2개 + 2줄 설명 */
     liqExN1: ['① 옛날 물량(청산됨)', '① Old volume (closed)', '① 以前的量(已清算)', '① 昔の量(清算済み)'],
     liqExN2: ['② 지금 남은 물량', '② Volume left now', '② 现在剩下的量', '② 今残っている量'],
@@ -668,7 +673,7 @@
     liqWin1: ['1h 청산', '1h liq', '1h清算', '1h清算'],
     liqWin24: ['24h 청산', '24h liq', '24h清算', '24h清算'],
     liqFail: ['청산 데이터를 못 불러왔어요', 'Could not load liquidation data', '无法加载清算数据', '清算データを取得できません'],
-    liqSrc: ['출처: Binance·Bybit·OKX·Bitget 4대 거래소 공개 스트림 종합 (liquidation.lol) · OKX 5분 롱숏비율 · Bitget/OKX 미결제약정. 청산 히트맵은 OKX·Gate·Bitget·Coinbase 캔들 거래대금에 레버리지 가중치(3~100x)·유지증거금 0.5% 가정을 적용해 계산한 추정치(참고용)이며 실제 청산 규모와 다를 수 있습니다.', 'Source: Binance·Bybit·OKX·Bitget public streams (liquidation.lol) · OKX 5m long/short ratio · Bitget/OKX open interest. The heatmap is an estimate from OKX·Gate·Bitget·Coinbase candle turnover with leverage weights (3–100x) and a 0.5% maintenance-margin assumption; it is for reference only.', '来源：Binance·Bybit·OKX·Bitget 公开数据 (liquidation.lol) · OKX 5分钟多空比 · Bitget/OKX 未平仓合约。清算热力图基于 OKX·Gate·Bitget·Coinbase K线成交额，按杠杆权重(3–100x)与0.5%维持保证金估算，仅供参考。', '出典: Binance・Bybit・OKX・Bitget 公開ストリーム (liquidation.lol)・OKX 5分ロングショート比・Bitget/OKX 建玉。清算ヒートマップは OKX・Gate・Bitget・Coinbase のローソク足売買代金にレバレッジ比重(3〜100x)・維持証拠金0.5%前提を適用した推定値（参考用）です。'],
+    liqSrc: ['출처: 실시간 청산·롱숏비율·미결제약정은 Binance·Bybit·OKX·Bitget 4대 거래소 공개 스트림(liquidation.lol) · OKX 5분 롱숏비율 · Bitget/OKX 미결제약정. 청산 히트맵은 {m} 무기한 선물 캔들 거래대금을 시간대별로 합산한 종합 거래대금에 레버리지 가중치(3~100x)·유지증거금 0.5% 가정을 적용하고 {r} 실제 강제청산으로 보정한 추정치(참고용)이며 실제 청산 규모와 다를 수 있습니다.', 'Sources: live liquidations, long/short ratio and open interest from the Binance·Bybit·OKX·Bitget public streams (liquidation.lol) · OKX 5m long/short ratio · Bitget/OKX open interest. The heatmap is an estimate built from aggregated {m} perpetual candle turnover by time bucket, with leverage weights (3–100x) and a 0.5% maintenance-margin assumption, corrected with real forced liquidations from {r}; for reference only.', '来源：实时清算、多空比与未平仓合约来自 Binance·Bybit·OKX·Bitget 四大交易所公开数据 (liquidation.lol) · OKX 5分钟多空比 · Bitget/OKX 未平仓合约。清算热力图按时间区段汇总 {m} 永续K线成交额，再按杠杆权重(3–100x)与0.5%维持保证金估算，并用 {r} 实际强制清算进行修正，仅供参考。', '出典: リアルタイム清算・ロングショート比・建玉は Binance・Bybit・OKX・Bitget 4大取引所の公開ストリーム (liquidation.lol)・OKX 5分ロングショート比・Bitget/OKX 建玉。清算ヒートマップは {m} 無期限先物のローソク足売買代金を時間帯ごとに合算した総合売買代金に、レバレッジ比重(3〜100x)・維持証拠金0.5%前提を適用し、{r} の実際の強制清算で補正した推定値（参考用）です。'],
     dDay: ['일', 'Sun', '日', '日'], dMon: ['월', 'Mon', '一', '月'], dTue: ['화', 'Tue', '二', '火'],
     dWed: ['수', 'Wed', '三', '水'], dThu: ['목', 'Thu', '四', '木'], dFri: ['금', 'Fri', '五', '金'], dSat: ['토', 'Sat', '六', '土'],
   };
@@ -3159,7 +3164,7 @@
     g.fillStyle = '#ef4444'; capRound(g, lx + 5, legendY - 6, 4, 7, 1); g.fill();
     lx += 13;
     g.fillStyle = '#b9a982'; g.font = '700 9px ' + FONT;
-    g.fillText(T('liqLegendCandle', { src: inf.src || 'OKX' }), lx, legendY);
+    g.fillText(T('liqLegendCandle', { src: inf.src || T('liqExAll') }), lx, legendY);
     capFooter(g, W, PAD, H - 24);
     return { cv, name: 'market-live-liq-' + sym.toLowerCase() + '-' + (inf.tfKey || '24h') + '-' + kstYmdCompact() + '-' + kstHM().replace(':', '') + '.png' };
   }
@@ -11360,6 +11365,7 @@
             </div>
             <p class="hl-old"><b class="k">${esc(T('liqHelpL1K'))}</b><span>${esc(T('liqHelpL1'))} <em>${esc(T('liqHelpL1P'))}</em></span></p>
             <p class="hl-now"><b class="k">${esc(T('liqHelpL2K'))}</b><span>${esc(T('liqHelpL2'))} <em>${esc(T('liqHelpL2P'))}</em></span></p>
+            <p class="w480-liq-help-src"><b class="k">📊 ${esc(T('liqSrcT'))}</b><span class="w480-liq-hsrc"><span class="w480-liq-hsrc-m"></span></span><span class="w480-liq-hsrc"><span class="w480-liq-hsrc-r"></span> <span class="w480-liq-hsrc-w">(liquidation.lol)</span></span></p>
             <p class="w480-liq-help-warn">${esc(T('liqExWarn'))}</p>
           </div>
           <div class="w480-liq-col w480-liq-left">
@@ -11389,7 +11395,7 @@
             </div>
             <div class="w480-liq-legend">
               <span class="heat"><i class="w480-liq-grad"></i>${esc(T('liqLegendHeat'))}</span>
-              <span class="candle"><i></i><em class="w480-liq-candleTxt">${esc(T('liqLegendCandle', { src: 'OKX' }))}</em></span>
+              <span class="candle"><i></i><em class="w480-liq-candleTxt">${esc(T('liqLegendCandle', { src: T('liqExAll') }))}</em></span>
               <span class="note">${esc(T('liqLegendNote'))}</span>
             </div>
             <p class="w480-liq-tip">${esc(T('liqTapHint'))}</p>
@@ -11432,6 +11438,9 @@
     const helpBtn = q('[data-liq-help]');
     const helpEl = q('#w480LiqHelp');
     const mapDescEl = q('.w480-liq-mapdesc');
+    const hsrcMEl = q('.w480-liq-hsrc-m');
+    const hsrcREl = q('.w480-liq-hsrc-r');
+    const srcNoteEl = q('.w480-liq-src');
 
     const TF_KEYS = ['24h', '3d', '7d', '1d', '1w', '1m'];
     const TF_T = { '24h': 'liqTf24', '3d': 'liqTf3d', '7d': 'liqTf7d', '1d': 'liqTf1d', '1w': 'liqTf1w', '1m': 'liqTf1m' };
@@ -11449,6 +11458,21 @@
 
     function curKey() { return sym + '|' + tf; }
     function curHeat() { const r = heatByKey[curKey()]; return r ? r.j : null; }
+    /* v4.9.9m · 거래소 종합 청산맵 — 거래소 이름은 ❓ 보는 법 안 데이터 출처 한 줄에만. 차트 범례는 '거래소 종합'(1곳만 성공하면 그 거래소명) */
+    const DEF_MODEL_EX = ['OKX', 'Gate', 'Bitget'];
+    const DEF_REAL_EX = ['Binance', 'Bybit', 'OKX', 'Bitget'];
+    function exNameOf(h) {
+      const ex = (h && Array.isArray(h.exchanges)) ? h.exchanges : [];
+      return ex.length > 1 ? T('liqExAll') : (ex[0] || T('liqExAll'));
+    }
+    function paintSrc() {
+      const h = curHeat();
+      const m = (h && Array.isArray(h.exchanges) && h.exchanges.length) ? h.exchanges : DEF_MODEL_EX;
+      const r = (h && Array.isArray(h.realExchanges) && h.realExchanges.length) ? h.realExchanges : DEF_REAL_EX;
+      if (hsrcMEl) hsrcMEl.textContent = T('liqSrcModel', { ex: m.join(' · ') });
+      if (hsrcREl) hsrcREl.textContent = T('liqSrcReal', { ex: r.join(' · ') });
+      if (srcNoteEl) srcNoteEl.textContent = T('liqSrc', { m: m.join('·'), r: r.join('·') });
+    }
     function scheduleDraw() {
       if (rafDraw) return;
       rafDraw = requestAnimationFrame(() => { rafDraw = 0; drawMap(); });
@@ -11538,7 +11562,7 @@
       const a = data.assets[sym];
       if (!a) return;
       if (pairEl) pairEl.textContent = sym + '/USDT';
-      asOfEl.textContent = T('liqAsOf') + ' ' + kstHMS(data.ts || Date.now());
+      asOfEl.textContent = kstHMS(data.ts || Date.now());   /* v4.9.9m · 헤더는 시간만 — 부제 한 줄에 4개국어 모두 들어오게(캡처 카드는 liqAsOf 그대로) */
       segBtns.forEach((b) => {
         const on = b.getAttribute('data-sym') === sym;
         b.classList.toggle('on', on);
@@ -11573,6 +11597,7 @@
     /* ── v4.9.8 · 코인글래스 스타일 청산 히트맵 캔버스 ─────────────────── */
     function drawMap() {
       if (!cvEl) return;
+      paintSrc();
       const wrap = wrapEl || cvEl.parentNode;
       const cw = wrap && wrap.clientWidth ? wrap.clientWidth : 0;
       if (cw < 80) return;   /* 접힘·숨김 상태 */
@@ -11623,7 +11648,7 @@
       const colW = pw / NT;
       const yCur = yOf(curP);
       const byBadge = clamp(yCur - bh2 / 2, y0, y1 - bh2);
-      if (candleTxtEl) candleTxtEl.textContent = T('liqLegendCandle', { src: hdat.src || 'OKX' });
+      if (candleTxtEl) candleTxtEl.textContent = T('liqLegendCandle', { src: exNameOf(hdat) });
 
       /* 1) 히트맵 픽셀 (시간×가격) — 딥 퍼플 배경 위 보라→청록→라임→옐로우 */
       g.imageSmoothingEnabled = false;
@@ -11929,7 +11954,7 @@
       const tfLabel = T(TF_T[tf]);
       const hdat = curHeat();
       let out = null;
-      try { out = liqCardCanvas(data, sym, cvEl, { tfKey: tf, tfLabel: tfLabel, maxUsd: hdat ? hdat.maxUsd : 0, src: hdat ? hdat.src : '' }); } catch (_) { out = null; }
+      try { out = liqCardCanvas(data, sym, cvEl, { tfKey: tf, tfLabel: tfLabel, maxUsd: hdat ? hdat.maxUsd : 0, src: hdat ? exNameOf(hdat) : T('liqExAll') }); } catch (_) { out = null; }
       if (!out) { toast(T('capFail')); return; }
       openWidgetCap(out.cv, out.name, liqShareText(data, sym, tfLabel));
     });
