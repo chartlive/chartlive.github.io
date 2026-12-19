@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.9.9b';   /* v4.9.9b · 📲 설치 배너 상시노출(standalone 포함) · 설치 안내 미니 플레이어(폰 목업·진행바·일시정지·단계이동) */
+const VERSION = 'v4.9.9c';   /* v4.9.9c · 💬 설치 안내 모달에 카톡 전용 탭(3단계 미니 장면) · 상단 ✕ 배지 겹침 수정 */
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');
@@ -8919,6 +8919,8 @@ const INST_SAY = {
     gIphone: '아이폰 · 사파리', gIphone1: '하단 가운데 공유(↗) 버튼 누르기', gIphone2: '메뉴 내려서 [홈 화면에 추가] 선택', gIphone3: '오른쪽 위 [추가] 누르면 끝!',
     gSamsung: '삼성 인터넷', gSamsung1: '하단 오른쪽 메뉴(≡) 누르기', gSamsung2: '[현재 페이지 추가] → [홈 화면] 선택', gSamsung3: '[추가] 누르면 끝!',
     gChrome: '크롬', gChrome1: '오른쪽 위 메뉴(⋮) 누르기', gChrome2: '[홈 화면에 추가] 또는 [앱 설치] 선택', gChrome3: '[설치] 누르면 끝!',
+    gKakao: '카톡', gKakao1: '오른쪽 아래/위 더보기(⋮) 누르기', gKakao2: '[다른 브라우저로 열기] 누르기', gKakao3: '열린 브라우저에서 [홈 화면에 추가 / 앱 설치]',
+    scOpenOther: '다른 브라우저로 열기', scLinkCopy: '링크 복사',
     gFoot: '▶ 자동 재생 — 단계 1·2·3을 눌러 바로 볼 수 있어요', gOk: '확인', gPause: '⏸ 일시정지', gPlay: '▶ 재생',
     scAdd: '추가', scInstall: '설치', scCancel: '취소', scCurPage: '현재 페이지 추가', scHome: '홈 화면',
     scAddHome: '홈 화면에 추가', scInstallApp: '앱 설치', scBookmark: '북마크', scShare: '공유', scNewTab: '새 탭', scTabs: '탭',
@@ -8932,6 +8934,8 @@ const INST_SAY = {
     gIphone: 'iPhone · Safari', gIphone1: 'Tap Share (↗) at the bottom center', gIphone2: 'Scroll down and select [Add to Home Screen]', gIphone3: 'Tap [Add] at the top right — done!',
     gSamsung: 'Samsung Internet', gSamsung1: 'Tap the menu (≡) at the bottom right', gSamsung2: 'Select [Add current page] → [Home screen]', gSamsung3: 'Tap [Add] — done!',
     gChrome: 'Chrome', gChrome1: 'Tap the menu (⋮) at the top right', gChrome2: 'Select [Add to Home screen] or [Install app]', gChrome3: 'Tap [Install] — done!',
+    gKakao: 'KakaoTalk', gKakao1: 'Tap ⋮ (more) at the bottom/top right', gKakao2: 'Tap [Open in another browser]', gKakao3: 'In the opened browser, tap [Add to Home screen / Install app]',
+    scOpenOther: 'Open in another browser', scLinkCopy: 'Copy link',
     gFoot: '▶ Autoplay — tap step 1·2·3 to jump', gOk: 'OK', gPause: '⏸ Pause', gPlay: '▶ Play',
     scAdd: 'Add', scInstall: 'Install', scCancel: 'Cancel', scCurPage: 'Add current page', scHome: 'Home screen',
     scAddHome: 'Add to Home screen', scInstallApp: 'Install app', scBookmark: 'Bookmarks', scShare: 'Share', scNewTab: 'New tab', scTabs: 'Tabs',
@@ -8945,6 +8949,8 @@ const INST_SAY = {
     gIphone: 'iPhone · Safari', gIphone1: '点击底部中间的分享(↗)按钮', gIphone2: '下滑菜单选择[添加到主屏幕]', gIphone3: '点击右上角[添加]即可！',
     gSamsung: 'Samsung Internet', gSamsung1: '点击右下角菜单(≡)', gSamsung2: '选择[添加当前页面] → [主屏幕]', gSamsung3: '点击[添加]即可！',
     gChrome: 'Chrome', gChrome1: '点击右上角菜单(⋮)', gChrome2: '选择[添加到主屏幕]或[安装应用]', gChrome3: '点击[安装]即可！',
+    gKakao: 'KakaoTalk', gKakao1: '点击右下/右上 更多(⋮)', gKakao2: '点击[在浏览器中打开]', gKakao3: '在打开的浏览器中点击[添加到主屏幕 / 安装应用]',
+    scOpenOther: '在浏览器中打开', scLinkCopy: '复制链接',
     gFoot: '▶ 自动播放 — 点击步骤1·2·3可跳转', gOk: '确定', gPause: '⏸ 暂停', gPlay: '▶ 播放',
     scAdd: '添加', scInstall: '安装', scCancel: '取消', scCurPage: '添加当前页面', scHome: '主屏幕',
     scAddHome: '添加到主屏幕', scInstallApp: '安装应用', scBookmark: '书签', scShare: '分享', scNewTab: '新标签页', scTabs: '标签页',
@@ -8958,6 +8964,8 @@ const INST_SAY = {
     gIphone: 'iPhone · Safari', gIphone1: '下部中央の共有(↗)ボタンをタップ', gIphone2: 'メニューを下げて[ホーム画面に追加]を選択', gIphone3: '右上の[追加]をタップで完了！',
     gSamsung: 'Samsung Internet', gSamsung1: '右下のメニュー(≡)をタップ', gSamsung2: '[現在のページを追加] → [ホーム画面]を選択', gSamsung3: '[追加]をタップで完了！',
     gChrome: 'Chrome', gChrome1: '右上のメニュー(⋮)をタップ', gChrome2: '[ホーム画面に追加]または[アプリをインストール]を選択', gChrome3: '[インストール]をタップで完了！',
+    gKakao: 'カカオトーク', gKakao1: '右下/右上のその他(⋮)をタップ', gKakao2: '[別のブラウザで開く]をタップ', gKakao3: '開いたブラウザで[ホーム画面に追加 / アプリをインストール]',
+    scOpenOther: '別のブラウザで開く', scLinkCopy: 'リンクをコピー',
     gFoot: '▶ 自動再生 — ステップ1·2·3をタップで移動', gOk: 'OK', gPause: '⏸ 一時停止', gPlay: '▶ 再生',
     scAdd: '追加', scInstall: 'インストール', scCancel: 'キャンセル', scCurPage: '現在のページを追加', scHome: 'ホーム画面',
     scAddHome: 'ホーム画面に追加', scInstallApp: 'アプリをインストール', scBookmark: 'ブックマーク', scShare: '共有', scNewTab: '新しいタブ', scTabs: 'タブ',
@@ -8969,29 +8977,69 @@ function instS() { return INST_SAY[(window.ML && ML.lang && ML.lang()) || 'ko'] 
 function instCooling() { const u = num(LS.get(INST_KEY.cd, 0)); return u > Date.now(); }
 let instGuideTimer = 0, instGuideTick = 0, instGuideLeft = 0;
 const INST_IG_MS = 2200;   /* v4.9.9b · 설치 안내 미니 플레이어 — 단계당 재생 시간(2.2초) */
+/* v4.9.9c · 📲 홈 상단 설치 배너 — 앱을 열어 홈 화면이 보이면 5초 동안 보였다가 부드럽게 접혀 사라진다.
+   · 5초 안에 ✕ → 즉시 숨김 + 7일 쿨다운 · 5초 안에 [📲 앱 설치] → 타이머 취소(설치 중 사라지지 않게)
+   · 한 번 사라지면(5초 종료·✕·설치 버튼 처리) 이번 페이지 로드 동안은 절대 다시 나타나지 않는다 — instBannerDismissedThisSession */
+const INST_BANNER_MS = 5000;
+let instBannerTimer = 0, instBannerArmed = false, instBannerArmedAt = 0, instBannerDismissedThisSession = false, instBannerHold = false, instBannerSig = '';
+function installBannerCancel() { clearTimeout(instBannerTimer); instBannerTimer = 0; }
+function installBannerArm() {
+  if (instBannerArmed || instBannerDismissedThisSession || instBannerHold) return;
+  const host = $('#hInstWrap');
+  const hv = $('#view-home');
+  if (!host || host.hidden || (hv && hv.hidden)) return;   /* 홈 화면이 보일 때부터 5초를 센다 */
+  instBannerArmed = true;
+  instBannerArmedAt = Date.now();
+  installBannerCancel();
+  instBannerTimer = setTimeout(() => {
+    instBannerTimer = 0;
+    if (instBannerHold || instBannerDismissedThisSession) return;
+    const h = $('#hInstWrap');
+    if (!h || h.hidden) return;
+    h.style.maxHeight = h.scrollHeight + 'px';
+    h.offsetHeight;
+    h.classList.add('instb-out');
+    setTimeout(() => {
+      if (!h.classList.contains('instb-out')) return;
+      h.hidden = true; h.innerHTML = ''; h.classList.remove('instb-out');
+      h.style.maxHeight = ''; instBannerSig = ''; instBannerDismissedThisSession = true;
+    }, 560);
+  }, INST_BANNER_MS);
+}
 
 function installBannerPaint() {
   const host = $('#hInstWrap');
   if (!host) return;
-  /* v4.9.9b · 이미 설치된 PWA(standalone)에서도 always 노출 — ✕ 7일 쿨다운일 때만 숨긴다 */
-  if (instCooling()) { host.hidden = true; host.innerHTML = ''; return; }
+  /* v4.9.9c · 7일 쿨다운이거나 이번 세션에 이미 사라진 배너면 무조건 숨김 — 탭 이동·이벤트·언어 변경으로 다시 불려도 재등장 없음 */
+  if (instCooling() || instBannerDismissedThisSession) { host.hidden = true; host.innerHTML = ''; host.classList.remove('instb-out'); host.style.maxHeight = ''; return; }
+  if (host.classList.contains('instb-out')) return;   /* 접혀 나가는 중에는 다시 그리지 않는다 */
   const S = instS();
+  const sig = (window.ML && ML.lang && ML.lang()) || 'ko';
   host.hidden = false;
-  host.innerHTML = `<div class="instb-in">
+  host.classList.toggle('instb-paused', instBannerHold);
+  /* 같은 문구면 다시 그리지 않는다 — 5초 진행 바 애니메이션이 끊기지 않게 */
+  if (instBannerSig !== sig || !host.querySelector('.instb-in')) {
+    instBannerSig = sig;
+    host.innerHTML = `<div class="instb-in">
       <span class="instb-ico" aria-hidden="true">📲</span>
       <span class="instb-tx"><b>${escHtml(S.title)}</b><small>${escHtml(S.sub)}</small></span>
       <button class="instb-go" type="button" data-instgo="1">${escHtml(S.btn)}</button>
       <button class="instb-x" type="button" data-instx="1" aria-label="${escAttr(S.close)}">✕</button>
+      <i class="instb-bar" aria-hidden="true"></i>
     </div>`;
+  }
+  installBannerArm();
 }
 function closeInstallGuide() {
   clearTimeout(instGuideTimer); clearInterval(instGuideTick);
   instGuideTimer = 0; instGuideTick = 0;
   const el = $('#instGuide');
   if (el) el.remove();
+  /* v4.9.9c · 설치 안내 모달을 닫으면(📲 앱 설치로 열었던) 배너를 이번 세션 동안 숨김 고정 */
+  try { if (instBannerDismissedThisSession) installBannerPaint(); } catch (_) {}
 }
-/* v4.9.9b · 설치 안내 미니 플레이어 화면 — 실제 브라우저 UI를 흉내 낸 폰 목업(외부 미디어 없음)
-   tab: iphone | samsung | chrome · step: 0·1·2 · 눌러야 할 버튼에 반짝이는 링(.ig-hit) + 탭 포인터(.ig-tap) */
+/* v4.9.9c · 설치 안내 미니 플레이어 화면 — 실제 브라우저 UI를 흉내 낸 폰 목업(외부 미디어 없음)
+   tab: kakao | iphone | samsung | chrome · step: 0·1·2 · 눌러야 할 버튼에 반짝이는 링(.ig-hit) + 탭 포인터(.ig-tap) */
 function instPhoneHTML(tab, step, S) {
   const tap = '<i class="ig-tap" aria-hidden="true">👆</i>';
   const hit = (inner) => `<span class="ig-hit">${inner}${tap}</span>`;
@@ -9045,6 +9093,28 @@ function instPhoneHTML(tab, step, S) {
     }
     return top + page + bot + ov;
   }
+  if (tab === 'kakao') {
+    /* v4.9.9c · 카톡 인앱 브라우저 — 1단계 하단 바 우측 ⋮ → 2단계 [다른 브라우저로 열기] 시트 → 3단계 열린 브라우저 메뉴 [홈 화면에 추가 / 앱 설치] */
+    if (step === 2) {
+      return `<div class="ig-top">${url}<span class="ig-btn ig-menu">⋮</span></div>${page}
+        <div class="ig-drop ig-kdrop">${hit(`<span class="ig-kcol"><span class="ig-srow ig-hot">${escHtml(S.scAddHome)}</span><span class="ig-srow ig-hot">${escHtml(S.scInstallApp)}</span></span>`)}</div>`;
+    }
+    const more = '<span class="ig-nav ig-menu ig-kmore">⋮</span>';
+    const top = `<div class="ig-top"><span class="ig-kdot" aria-hidden="true">💬</span>${url}</div>`;
+    const bot = `<div class="ig-bot ig-kbot">
+        <span class="ig-nav">‹</span><span class="ig-nav">›</span><span class="ig-nav">⌂</span><span class="ig-nav">↻</span>
+        ${step === 0 ? hit(more) : more}
+      </div>`;
+    let ov = '';
+    if (step === 1) {
+      ov = `<div class="ig-sheet ig-ksheet">
+        ${hit(`<span class="ig-srow ig-hot">${escHtml(S.scOpenOther)}</span>`)}
+        <span class="ig-srow">${escHtml(S.scLinkCopy)}</span>
+        <span class="ig-srow">${escHtml(S.scShare)}</span>
+      </div>`;
+    }
+    return top + page + bot + ov;
+  }
   /* chrome (기본) */
   const dots = '<span class="ig-btn ig-menu">⋮</span>';
   const top = `<div class="ig-top">${url}${step === 0 ? hit(dots) : dots}</div>`;
@@ -9069,14 +9139,16 @@ function openInstallGuide() {
   const ios = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1);
   const samsung = /SamsungBrowser/i.test(ua);
   const inapp = /KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\/|; wv\)/i.test(ua);
+  const kakao = /KAKAOTALK/i.test(ua);
   const standalone = isStandalone();
   const tabs = [
+    { k: 'kakao', icon: '💬', label: S.gKakao, steps: [S.gKakao1, S.gKakao2, S.gKakao3] },
     { k: 'iphone', icon: '🍎', label: S.gIphone, steps: [S.gIphone1, S.gIphone2, S.gIphone3] },
     { k: 'samsung', icon: '🌐', label: S.gSamsung, steps: [S.gSamsung1, S.gSamsung2, S.gSamsung3] },
     { k: 'chrome', icon: '🧭', label: S.gChrome, steps: [S.gChrome1, S.gChrome2, S.gChrome3] },
   ];
-  /* UA 로 지금 쓰는 브라우저 탭을 기본 선택 — 아이폰·사파리 / 삼성 인터넷 / 그 외 크롬 */
-  let cur = ios ? 'iphone' : samsung ? 'samsung' : 'chrome';
+  /* UA 로 지금 쓰는 브라우저 탭을 기본 선택 — 카톡 인앱 / 아이폰·사파리 / 삼성 인터넷 / 그 외 크롬 */
+  let cur = kakao ? 'kakao' : ios ? 'iphone' : samsung ? 'samsung' : 'chrome';
   let step = 0, playing = true, elapsed = 0;
   const el = document.createElement('div');
   el.id = 'instGuide';
@@ -9142,14 +9214,20 @@ function openInstallGuide() {
   }, 60);
 }
 async function installBannerClick() {
+  /* v4.9.9c · [📲 앱 설치]를 누르면 5초 자동 숨김 타이머를 취소 — 설치 창·안내 모달을 보는 도중 배너가 사라지지 않게
+     하고, 처리가 끝나면 instBannerDismissedThisSession 으로 잠가 이번 페이지 로드 동안은 다시 나타나지 않게 한다 */
+  instBannerHold = true;
+  installBannerCancel();
+  const hb = $('#hInstWrap'); if (hb) hb.classList.add('instb-paused');
   /* v4.9.9b · 이미 설치된 앱(standalone)에서도 배너가 보이므로 — 누르면 설치 안내 모달('설치되어 실행 중' 배지)을 연다 */
-  if (isStandalone()) { openInstallGuide(); return; }
+  if (isStandalone()) { openInstallGuide(); instBannerDismissedThisSession = true; return; }
   const bip = window.__bip;
   if (bip && bip.prompt) {
     try {
       bip.prompt();
       const res = await bip.userChoice;
       window.__bip = null;
+      instBannerDismissedThisSession = true;
       updateInstallUI(); installBannerPaint();
       if (res && res.outcome === 'accepted') {
         toast(AI_TXT('앱 검사가 잠시 진행된 뒤 설치가 완료돼요! 바탕화면이나 앱 목록에서 확인해 보세요.'), 4200);
@@ -9158,6 +9236,7 @@ async function installBannerClick() {
     } catch (_) {}
   }
   openInstallGuide();
+  instBannerDismissedThisSession = true;   /* 안내 모달을 닫으면 installBannerPaint 가 배너를 숨긴다 */
 }
 function bindInstallBanner() {
   const host = $('#hInstWrap');
@@ -9169,6 +9248,8 @@ function bindInstallBanner() {
       if (t.hasAttribute('data-instx')) {
         e.preventDefault();
         LS.set(INST_KEY.cd, Date.now() + 7 * 24 * 3600 * 1000);
+        instBannerDismissedThisSession = true; instBannerHold = false;
+        installBannerCancel();
         installBannerPaint();
         return;
       }
@@ -11890,6 +11971,7 @@ function setNav(nav) {
   state.nav = nav;
   const isMarket = nav === 'market' || nav === 'watch';
   $('#view-home').hidden = nav !== 'home';
+  if (nav === 'home') { try { installBannerArm(); } catch (_) {} }   /* v4.9.9c · 홈이 보이면 설치 배너 5초 카운트 시작 */
   $('#view-market').hidden = !isMarket;
   $('#view-search').hidden = nav !== 'search';
   $('#view-calendar').hidden = nav !== 'calendar';

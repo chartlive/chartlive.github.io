@@ -966,7 +966,9 @@ main{
 .ib-x{ flex:0 0 auto; width:24px; height:24px; border-radius:7px; color:var(--tx-3); font-size:11px; font-weight:800; }
 
 /* ═════════ v4.9.9a · 📲 홈 상단 앱 설치 배너 (다크&골드) ═════════ */
-.instb{ margin:10px 12px 0; }
+/* v4.9.9c · 첫 진입 후 5초 뒤 부드럽게 접혀 사라짐(instb-out) · 하단 5초 카운트다운 진행 바(instb-bar) */
+.instb{ margin:10px 12px 0; max-height:140px; opacity:1; transition:opacity .5s ease, max-height .5s ease, margin-top .5s ease; }
+.instb.instb-out{ opacity:0; max-height:0 !important; margin-top:0 !important; overflow:hidden; pointer-events:none; }
 .instb-in{
   position:relative; display:flex; align-items:center; gap:10px;
   padding:11px 10px 11px 12px; border-radius:14px; overflow:hidden;
@@ -1000,6 +1002,10 @@ main{
 .instb-go:active{ transform:scale(.97); }
 .instb-x{ flex:0 0 auto; width:26px; height:26px; border-radius:8px; color:var(--tx-3); font-size:11px; font-weight:800; }
 .instb-x:active{ background:rgba(255,255,255,.06); color:var(--tx); }
+.instb-bar{ position:absolute; left:0; right:0; bottom:0; height:2.5px; transform-origin:left center; pointer-events:none;
+  background:linear-gradient(90deg,#f7cf5c,#e0a32c); animation:instbCount 5s linear forwards; opacity:.92; }
+@keyframes instbCount{ from{ transform:scaleX(1); } to{ transform:scaleX(0); } }
+.instb-paused .instb-bar{ animation-play-state:paused; }
 :root[data-theme="light"] .instb-in{
   background:
     radial-gradient(120% 160% at 100% 0%, rgba(240,185,11,.22), transparent 55%),
@@ -1020,13 +1026,15 @@ main{
   color:var(--tx);
 }
 .instg-x{ position:absolute; right:10px; top:10px; width:30px; height:30px; border-radius:9px; color:var(--tx-2); font-size:13px; font-weight:800; background:rgba(255,255,255,.05); }
-.instg-badge{ margin:0 0 8px; padding:7px 36px 7px 10px; border-radius:10px; font-size:11px; font-weight:800; line-height:1.4; color:#8af5b9; background:rgba(46,204,113,.12); border:1px solid rgba(46,204,113,.42); }
-.instg-warn{ margin:0 0 8px; padding:8px 12px; border-radius:10px; font-size:10.5px; font-weight:750; line-height:1.45; color:#ffd7a1; background:rgba(255,145,40,.13); border:1px solid rgba(255,145,40,.45); }
-.instg-hd{ display:flex; align-items:center; gap:8px; margin-bottom:3px; padding-right:32px; }
+/* v4.9.9c · 상단 ✕ 버튼과 배지가 절대 겹치지 않게 — 배지/경고는 ✕ 폭(40px)만큼 비켜 앉힌다 */
+.instg-badge{ margin:0 40px 8px 0; padding:7px 10px; border-radius:10px; font-size:11px; font-weight:800; line-height:1.4; color:#8af5b9; background:rgba(46,204,113,.12); border:1px solid rgba(46,204,113,.42); }
+.instg-warn{ margin:0 40px 8px 0; padding:8px 10px; border-radius:10px; font-size:10.5px; font-weight:750; line-height:1.45; color:#ffd7a1; background:rgba(255,145,40,.13); border:1px solid rgba(255,145,40,.45); }
+.instg-hd{ display:flex; align-items:center; gap:8px; margin:0 36px 3px 0; }
 .instg-hd b{ font-size:15px; font-weight:850; color:#ffe6a8; letter-spacing:-.4px; line-height:1.3; }
 .instg-sub{ font-size:11px; color:var(--tx-2); margin-bottom:9px; line-height:1.45; }
-.instg-tabs{ display:flex; gap:5px; margin-bottom:8px; }
-.instg-tab{ flex:1 1 0; min-width:0; height:30px; border-radius:9px; font-size:10.5px; font-weight:750; color:var(--tx-2); background:rgba(255,255,255,.04); border:1px solid var(--line); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding:0 4px; }
+/* v4.9.9c · 탭 4종(카톡·아이폰·삼성·크롬) — 390px 에서 4개국어 모두 잘리지 않게 2×2 그리드 */
+.instg-tabs{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:5px; margin-bottom:8px; }
+.instg-tab{ min-width:0; height:30px; border-radius:9px; font-size:11px; font-weight:750; color:var(--tx-2); background:rgba(255,255,255,.04); border:1px solid var(--line); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding:0 4px; }
 .instg-tab.on{ color:#1a1305; background:linear-gradient(135deg,#f7cf5c,#e0a32c); border-color:transparent; }
 
 /* 미니 플레이어 — 폰 프레임 목업 */
@@ -1054,6 +1062,14 @@ main{
 .ig-nav{ display:inline-flex; align-items:center; justify-content:center; min-width:18px; height:17px; border-radius:5px; font-size:10px; color:#93a5be; font-weight:800; }
 .ig-share{ color:#ffd778; font-size:12px; }
 .ig-menu{ background:rgba(255,255,255,.08); color:#ffd778; }
+/* v4.9.9c · 💬 카톡 인앱 브라우저 장면 — 하단 바 우측 ⋮ · [다른 브라우저로 열기] 시트 · 열린 브라우저 메뉴 */
+.ig-kdot{ flex:0 0 auto; font-size:8px; line-height:1; }
+.ig-kbot{ padding:0 9px 0 6px; gap:2px; justify-content:space-between; }
+.ig-kbot .ig-hit{ margin:0 15px 10px 0; }
+.ig-ksheet .ig-tap{ right:-2px; bottom:-9px; }
+.ig-kdrop{ width:112px; }
+.ig-kcol{ display:flex; flex-direction:column; gap:3px; flex:1 1 auto; min-width:0; }
+.ig-kcol .ig-srow{ justify-content:center; }
 /* 팝업 시트·드롭다운·다이얼로그 */
 .ig-sheet{ position:absolute; left:4px; right:4px; bottom:4px; border-radius:10px; background:#1a2436; border:1px solid rgba(240,185,11,.38); padding:5px; box-shadow:0 -6px 18px rgba(0,0,0,.55); display:flex; flex-direction:column; gap:3px; z-index:3; }
 .ig-drop{ position:absolute; right:4px; top:24px; width:104px; border-radius:9px; background:#1a2436; border:1px solid rgba(240,185,11,.38); padding:4px; display:flex; flex-direction:column; gap:3px; box-shadow:0 8px 18px rgba(0,0,0,.55); z-index:3; }
