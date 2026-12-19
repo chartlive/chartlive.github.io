@@ -2692,3 +2692,92 @@ main{
   .ovs-price .d-px{ font-size:32px; }
   .ovs-meta{ font-size:11px; }
 }
+
+/* ══════════════════════════════════════════════════════════════
+   v4.9.9n · ❓ 초보자용 도움말 — 작은 동그라미 ? 버튼(.ml-help-btn) + 공용 팝오버(#mlHelpPop)
+   ══════════════════════════════════════════════════════════════ */
+.ml-help-btn{
+  display:inline-flex; align-items:center; justify-content:center;
+  width:18px; height:18px; min-width:18px; padding:0; margin:0 0 0 4px;
+  border-radius:50%;
+  border:1px solid color-mix(in srgb, var(--tx-3) 50%, transparent);
+  background:color-mix(in srgb, var(--tx-3) 12%, transparent);
+  color:var(--tx-3); font-family:inherit; font-size:11px; font-weight:850; line-height:1; letter-spacing:0;
+  flex:0 0 auto; vertical-align:middle; cursor:pointer; position:relative;
+  -webkit-tap-highlight-color:transparent;
+  transition:background .15s, color .15s, border-color .15s, transform .12s;
+}
+.ml-help-btn::after{ content:''; position:absolute; inset:-9px; }   /* 손가락 터치 영역 확장 */
+.ml-help-btn:active{ transform:scale(.93); background:color-mix(in srgb, var(--accent) 22%, transparent); border-color:var(--accent); color:var(--accent); }
+.ml-help-btn:focus-visible{ outline:2px solid var(--accent); outline-offset:1px; }
+
+/* 헤더·제목 옆 배치별 미세 조정 */
+.hm-h .ml-help-btn{ margin-left:-4px; }
+.sg-h .ml-help-btn{ width:16px; height:16px; min-width:16px; margin-left:4px; font-size:10px; vertical-align:-1px; }
+.sec .ml-help-btn{ margin-left:3px; width:16px; height:16px; min-width:16px; font-size:10px; }
+.dram-sh b .ml-help-btn{ width:15px; height:15px; min-width:15px; margin-left:3px; font-size:9.5px; }
+.w480-hd-b{ display:flex; align-items:center; gap:5px; min-width:0; }
+.w480-hd-b b{ min-width:0; }
+.w480-hd-b .ml-help-btn{ margin-left:0; }
+.w480-liq-meta .ml-help-btn{ width:15px; height:15px; min-width:15px; margin-left:3px; font-size:9.5px; vertical-align:-2px; }
+.ov-h .ov-ti{ flex:0 1 auto; }
+.ov-h .ov-ph{ margin-left:auto; }
+.ov-h .ml-help-btn{ margin-left:1px; }
+.heat-ttl-row{ display:flex; align-items:center; gap:5px; min-width:0; }
+.heat-ttl-row .ml-help-btn{ margin-left:0; }
+
+/* 공용 팝오버 — 모바일 바텀시트 / PC 하단 중앙 카드 */
+.mlhelp-back{ position:fixed; inset:0; z-index:150; background:rgba(0,0,0,.56); opacity:0; transition:opacity .18s ease; touch-action:none; }
+.mlhelp{
+  position:fixed; z-index:151; left:50%; bottom:0; transform:translate(-50%, 22px);
+  width:min(100%, 460px); max-height:84dvh; display:flex; flex-direction:column;
+  background:var(--bg-elev); color:var(--tx);
+  border:1px solid var(--line-2); border-bottom:0; border-radius:18px 18px 0 0;
+  box-shadow:0 -12px 44px rgba(0,0,0,.55);
+  padding:0 0 calc(12px + env(safe-area-inset-bottom));
+  opacity:0; transition:opacity .18s ease, transform .22s cubic-bezier(.2,.8,.25,1);
+}
+#mlHelpWrap.on .mlhelp-back{ opacity:1; }
+#mlHelpWrap.on .mlhelp{ opacity:1; transform:translate(-50%, 0); }
+.mlhelp-grab{ height:14px; display:grid; place-items:center; flex:0 0 auto; }
+.mlhelp-grab span{ width:36px; height:4px; border-radius:2px; background:var(--line-2); }
+.mlhelp-hd{ display:flex; align-items:center; gap:8px; padding:2px 16px 10px; flex:0 0 auto; }
+.mlhelp-q{
+  width:26px; height:26px; border-radius:50%; display:grid; place-items:center; flex:0 0 auto;
+  font-size:15px; font-weight:900; color:var(--accent);
+  background:var(--accent-soft); border:1px solid color-mix(in srgb, var(--accent) 42%, transparent);
+}
+.mlhelp-hd b{ flex:1 1 auto; min-width:0; font-size:15.5px; font-weight:850; letter-spacing:-.4px; line-height:1.25; }
+.mlhelp-x{
+  width:30px; height:30px; border-radius:9px; display:grid; place-items:center; flex:0 0 auto;
+  font-size:14px; font-weight:800; color:var(--tx-2); background:var(--card); border:1px solid var(--line);
+}
+.mlhelp-x:active{ background:var(--card-2); }
+.mlhelp-body{
+  padding:0 16px 4px; overflow:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain;
+  display:flex; flex-direction:column; gap:8px;
+}
+.mlhelp-sec{ background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 12px; flex:0 0 auto; }
+.mlhelp-sec .mlhelp-k{ display:block; font-size:10.5px; font-weight:850; letter-spacing:-.2px; color:var(--accent); margin-bottom:4px; }
+.mlhelp-sec p{ margin:0; font-size:13px; line-height:1.55; color:var(--tx); word-break:keep-all; overflow-wrap:anywhere; }
+.mlhelp-sec.mlhelp-tip{ border-color:color-mix(in srgb, var(--accent) 32%, var(--line)); }
+.mlhelp-src{
+  flex:0 0 auto; background:var(--card-2); border:1px solid var(--line); border-radius:12px; padding:10px 12px;
+  display:flex; flex-direction:column; gap:3px;
+}
+.mlhelp-src .mlhelp-sk{ display:block; font-size:10.5px; font-weight:850; letter-spacing:-.2px; color:var(--accent); margin-bottom:2px; }
+.mlhelp-src .mlhelp-srcl{ font-size:12px; font-weight:700; line-height:1.45; color:var(--tx-2); word-break:keep-all; overflow-wrap:anywhere; }
+.mlhelp-src .mlhelp-srcl b{ color:var(--tx); font-weight:800; }
+.mlhelp-src .mlhelp-srck{ display:inline-block; min-width:38px; font-size:10.5px; font-weight:850; color:var(--tx-3); margin-right:4px; }
+.mlhelp-src .mlhelp-srcn{ font-size:11px; font-weight:700; color:var(--tx-3); line-height:1.45; word-break:keep-all; }
+.mlhelp-src .mlhelp-srcw{ font-size:11px; font-weight:700; color:var(--tx-3); }
+.mlhelp-ok{
+  margin:10px 16px 0; height:42px; border-radius:12px; flex:0 0 auto;
+  font-size:13px; font-weight:800; color:#fff; background:var(--accent); border:0;
+}
+.mlhelp-ok:active{ filter:brightness(.92); }
+@media (min-width:720px){
+  .mlhelp{ bottom:24px; border-radius:18px; border-bottom:1px solid var(--line-2); padding:0 0 12px; }
+  .mlhelp-grab{ display:none; }
+  .mlhelp-hd{ padding-top:14px; }
+}

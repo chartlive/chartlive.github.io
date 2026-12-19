@@ -45,7 +45,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '4.9.9m';
+  const VERSION = '4.9.9n';
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
   /* ── 전역 ctx ─────────────────────────────────────────── */
@@ -611,6 +611,7 @@
     liqTf1w: ['주봉', '1W', '周线', '週足'],
     liqTf1m: ['월봉', '1M', '月线', '月足'],
     liqHelpBtn: ['보는 법', 'How to read', '怎么看', '見方'],
+    helpAria: ['도움말', 'Help', '帮助', 'ヘルプ'],
     liqHelpTitle: ['거래소 종합 청산맵 보는 법', 'How to read the all-exchange map', '交易所综合清算图怎么看', '取引所総合清算マップの見方'],
     /* v4.9.9m · 📊 데이터 출처 — 모델(캔들 거래대금 합산) 거래소 · 실청산(liquidation.lol) 거래소 */
     liqSrcT: ['데이터 출처', 'Data source', '数据来源', 'データ出典'],
@@ -2366,7 +2367,7 @@
     kc.innerHTML = `
       <div class="w480-hd">
         <span class="w480-ic">🪙</span>
-        <div class="w480-hd-t"><b>${esc(T('kcTitle'))}</b><small>${esc(T('kcNote'))}</small></div>
+        <div class="w480-hd-t"><div class="w480-hd-b"><b>${esc(T('kcTitle'))}</b><button type="button" class="ml-help-btn" data-help="kimchi" aria-label="${esc(T('helpAria'))}">?</button></div><small>${esc(T('kcNote'))}</small></div>
         <span class="w480-badge w480-kc-badge">—</span>
       </div>
       <div class="w480-kc-body">
@@ -11308,7 +11309,7 @@
         <div class="w480-hd">
           <span class="w480-ic">💥</span>
           <div class="w480-hd-t">
-            <b>${esc(T('liqTitle'))}</b>
+            <div class="w480-hd-b"><b>${esc(T('liqTitle'))}</b><button type="button" class="ml-help-btn" data-help="liqmap" aria-label="${esc(T('helpAria'))}">?</button></div>
             <small><span class="w480-liq-pair">BTC/USDT</span> · ${esc(T('liqSub'))} · <span class="w480-liq-asof">—</span></small>
           </div>
           <span class="w480-live"><i></i>LIVE</span>
@@ -11320,7 +11321,7 @@
             <button type="button" role="tab" data-sym="BTC" class="on">🟠 BTC</button>
             <button type="button" role="tab" data-sym="ETH">🔷 ETH</button>
           </div>
-          <button type="button" class="w480-liq-helpbtn" data-liq-help aria-expanded="false" aria-controls="w480LiqHelp">❓ ${esc(T('liqHelpBtn'))} ▾</button>
+          <button type="button" class="w480-liq-helpbtn" data-liq-help aria-expanded="false" aria-controls="w480LiqHelp">${esc(T('liqHelpBtn'))} ▾</button>
           <button type="button" class="w480-liq-fold" data-liq-fold>${esc(T('liqFold'))} ▴</button>
           <div class="w480-seg w480-liq-tfseg" role="tablist">
             <button type="button" role="tab" data-tf="24h" class="on">${esc(T('liqTf24'))}</button>
@@ -11333,7 +11334,7 @@
         </div>
         <div class="w480-liq-body">
           <div class="w480-liq-help" id="w480LiqHelp" hidden>
-            <b>❓ ${esc(T('liqHelpTitle'))}</b>
+            <b>${esc(T('liqHelpTitle'))}</b>
             <div class="w480-liq-help-ex">
               <svg class="w480-liq-help-svg" viewBox="0 0 320 140" role="img" aria-label="${esc(T('liqHelpTitle'))}">
                 <defs>
@@ -11365,7 +11366,6 @@
             </div>
             <p class="hl-old"><b class="k">${esc(T('liqHelpL1K'))}</b><span>${esc(T('liqHelpL1'))} <em>${esc(T('liqHelpL1P'))}</em></span></p>
             <p class="hl-now"><b class="k">${esc(T('liqHelpL2K'))}</b><span>${esc(T('liqHelpL2'))} <em>${esc(T('liqHelpL2P'))}</em></span></p>
-            <p class="w480-liq-help-src"><b class="k">📊 ${esc(T('liqSrcT'))}</b><span class="w480-liq-hsrc"><span class="w480-liq-hsrc-m"></span></span><span class="w480-liq-hsrc"><span class="w480-liq-hsrc-r"></span> <span class="w480-liq-hsrc-w">(liquidation.lol)</span></span></p>
             <p class="w480-liq-help-warn">${esc(T('liqExWarn'))}</p>
           </div>
           <div class="w480-liq-col w480-liq-left">
@@ -11461,6 +11461,7 @@
     /* v4.9.9m · 거래소 종합 청산맵 — 거래소 이름은 ❓ 보는 법 안 데이터 출처 한 줄에만. 차트 범례는 '거래소 종합'(1곳만 성공하면 그 거래소명) */
     const DEF_MODEL_EX = ['OKX', 'Gate', 'Bitget'];
     const DEF_REAL_EX = ['Binance', 'Bybit', 'OKX', 'Bitget'];
+    try { window.ML_LIQ_SRC = { model: DEF_MODEL_EX.slice(), real: DEF_REAL_EX.slice() }; } catch (_) {}
     function exNameOf(h) {
       const ex = (h && Array.isArray(h.exchanges)) ? h.exchanges : [];
       return ex.length > 1 ? T('liqExAll') : (ex[0] || T('liqExAll'));
@@ -11469,6 +11470,8 @@
       const h = curHeat();
       const m = (h && Array.isArray(h.exchanges) && h.exchanges.length) ? h.exchanges : DEF_MODEL_EX;
       const r = (h && Array.isArray(h.realExchanges) && h.realExchanges.length) ? h.realExchanges : DEF_REAL_EX;
+      /* v4.9.9n · 제목 옆 ? 팝오버(#mlHelpPop)가 읽는 실제 데이터 출처 — 응답의 exchanges/realExchanges 동적 반영 */
+      try { window.ML_LIQ_SRC = { model: m.slice(), real: r.slice() }; } catch (_) {}
       if (hsrcMEl) hsrcMEl.textContent = T('liqSrcModel', { ex: m.join(' · ') });
       if (hsrcREl) hsrcREl.textContent = T('liqSrcReal', { ex: r.join(' · ') });
       if (srcNoteEl) srcNoteEl.textContent = T('liqSrc', { m: m.join('·'), r: r.join('·') });
@@ -11489,7 +11492,7 @@
       helpEl.hidden = !helpOpen;
       helpBtn.classList.toggle('on', helpOpen);
       helpBtn.setAttribute('aria-expanded', helpOpen ? 'true' : 'false');
-      helpBtn.innerHTML = '❓ ' + esc(T('liqHelpBtn')) + (helpOpen ? ' ▴' : ' ▾');
+      helpBtn.innerHTML = esc(T('liqHelpBtn')) + (helpOpen ? ' ▴' : ' ▾');
     }
     function paintTfBtns() {
       tfBtns.forEach((b) => {
@@ -11574,7 +11577,7 @@
       chgEl.className = 'w480-liq-chg ' + (isNum(a.chg24h) ? (a.chg24h > 0 ? 'up' : a.chg24h < 0 ? 'down' : 'flat') : 'flat');
       pxSrcEl.textContent = a.priceSrc || '';
       meta1El.innerHTML = `${esc(T('liqRatio'))} <b>${a.ratio ? fmt(a.ratio.v, 2) : '–'}</b>`;
-      meta2El.innerHTML = `${esc((a.oi && a.oi.src ? a.oi.src : 'Bitget') + ' OI')} <b>${a.oi ? usdShort(a.oi.usd) : '–'}</b>`;
+      meta2El.innerHTML = `${esc((a.oi && a.oi.src ? a.oi.src : 'Bitget') + ' OI')} <b>${a.oi ? usdShort(a.oi.usd) : '–'}</b><button type="button" class="ml-help-btn" data-help="liqoi" aria-label="${esc(T('helpAria'))}">?</button>`;
       const w1 = a.win && a.win['1h'], w24 = a.win && a.win['24h'];
       let aw = '';
       if (w1 && isNum(w1.usd)) aw += `<span>${esc(sym)} ${esc(T('liqWin1'))} <b>${usdShort(w1.usd)}</b></span>`;

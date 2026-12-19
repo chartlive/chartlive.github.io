@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.9.9m';   /* v4.9.9m · 💥 거래소 종합 청산맵 — OKX·Gate·Bitget 캔들 거래대금 합산 + 4대 실청산 보정 · 거래소 이름은 ❓ 보는 법 안 데이터 출처 한 줄 */
+const VERSION = 'v4.9.9n';   /* v4.9.9n · ❓ 초보자용 도움말 팝오버 — 주요 지표·기능 제목 옆 작은 ? 버튼 + 공용 바텀시트 3단 카드(① 한 줄 뜻 ② 오르면/내리면? ③ 실전 팁) · 4개국어 */
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');
@@ -2673,6 +2673,7 @@ function ovCardHtml() {
       <div class="ov-h">
         <span class="ov-ic" aria-hidden="true">🌙</span>
         <b class="ov-ti">${escHtml(ovS('title'))}</b>
+        ${mlHelpBtn('ovref')}
         <span class="ov-ph ${ph.key}">${escHtml(ovS(ph.key))}</span>
         <button class="ov-tg" type="button" data-ovtg="1" aria-expanded="${open ? 'true' : 'false'}">${escHtml(ovS(open ? 'collapse' : 'expand'))}</button>
         <button class="capbtn ov-cap" type="button" data-ovcap="1" aria-label="${escAttr(ovS('cap'))}">📷 ${escHtml(ovS('cap'))}</button>
@@ -4227,8 +4228,13 @@ function renderList() {
   /* v4.5.0 · 시장 화면에서 바로 상단 탭 순서까지 바꾼다 */
   if (reorder) html += catBarHtml();
   if (state.tab === 'semi') html += dramPanelHtml();
+  const helpOfSec = (t) => {
+    if (state.tab === 'fut' && String(t).indexOf('지수 선물') >= 0) return mlHelpBtn('futclose');
+    if (state.tab === 'bond') return mlHelpBtn('bond');
+    return '';
+  };
   for (const g of groups) {
-    html += `<div class="sec"><span>${g.title}</span><em>${g.items.length}</em></div>`;
+    html += `<div class="sec"><span>${g.title}${helpOfSec(g.title)}</span><em>${g.items.length}</em></div>`;
     html += g.items.map(it => rowHtml(it, reorder)).join('');
   }
   html += `<div class="listfoot">국내는 네이버 금융(한국거래소), 해외는 CNBC, 코인은 업비트 기준이에요.<br>시세는 참고용이며 투자 판단의 책임은 본인에게 있습니다.</div>`;
@@ -8337,17 +8343,17 @@ function renderSentiment() {
   const fb = $('#fngBox');
   if (fb) {
     if (SENT.fng) {
-      fb.innerHTML = `<div class="sg-h">크립토 공포·탐욕</div>` + gaugeHtml(SENT.fng.v, FNG_KO[SENT.fng.cls] || SENT.fng.cls, FNG_COL(SENT.fng.v)) +
+      fb.innerHTML = `<div class="sg-h">크립토 공포·탐욕${mlHelpBtn('fng')}</div>` + gaugeHtml(SENT.fng.v, FNG_KO[SENT.fng.cls] || SENT.fng.cls, FNG_COL(SENT.fng.v)) +
         `<div class="sg-f">${mdhm(SENT.fng.ts)} 기준 · alternative.me</div>`;
     } else {
-      fb.innerHTML = `<div class="sg-h">크립토 공포·탐욕</div><div class="sg-empty">${SENT.busy ? '불러오는 중…' : (SENT.err ? '지금은 불러올 수 없어요' : '불러오는 중…')}</div>`;
+      fb.innerHTML = `<div class="sg-h">크립토 공포·탐욕${mlHelpBtn('fng')}</div><div class="sg-empty">${SENT.busy ? '불러오는 중…' : (SENT.err ? '지금은 불러올 수 없어요' : '불러오는 중…')}</div>`;
     }
   }
   const vb = $('#vixBox');
   if (vb) {
     const q = state.quotes.vix;
     const z = vixZone(q && q.p);
-    vb.innerHTML = `<div class="sg-h">증시 변동성 (VIX)</div>` +
+    vb.innerHTML = `<div class="sg-h">증시 변동성 (VIX)${mlHelpBtn('vix')}</div>` +
       `<div class="vix-val"><b class="${z.cls}">${q && isNum(q.p) ? fmt(q.p, 2) : '–'}</b><em class="${z.cls}">${q && isNum(q.p) ? z.txt : '시세 없음'}</em></div>` +
       `<div class="vix-bar"><span style="left:${q && isNum(q.p) ? Math.max(0, Math.min(100, (q.p / 40) * 100)).toFixed(0) : 0}%"></span></div>` +
       `<div class="sg-f">${q && isNum(q.pc) ? pctText(q.pc) + ' · ' : ''}CBOE · 0~40 구간</div>`;
@@ -12144,7 +12150,7 @@ function dramPanelHtml() {
   const cadence = (sec) => T(['dram', 'flash'].includes(sec) ? '일간 발표 · 실시간 아님' : '주간 발표 · 실시간 아님');
   const body = secs.map((s) => `
     <div class="dram-sec">
-      <div class="dram-sh"><b>${T(DRAM_LABEL[s.sec] || s.title)}</b><span>${escHtml(s.date || date || '')} ${T('기준')} · ${escHtml(cadence(s.sec))}</span></div>
+      <div class="dram-sh"><b>${T(DRAM_LABEL[s.sec] || s.title)}${s.sec === 'dram' ? mlHelpBtn('dram') : ''}</b><span>${escHtml(s.date || date || '')} ${T('기준')} · ${escHtml(cadence(s.sec))}</span></div>
       ${s.rows.map((r) => `<button type="button" class="dram-r" data-dram="${escAttr(r.k)}" data-dramname="${escAttr(r.n)}" data-dramsec="${s.sec}">
         <span class="dram-n">${escHtml(r.n)}</span>
         <span class="dram-v">${fmt(r.avg, r.avg >= 100 ? 1 : r.avg >= 10 ? 2 : 3)}<i>${T('달러')}</i></span>
@@ -17078,6 +17084,465 @@ function trackVisit() {
     }).catch(() => {});
   } catch (_) {}
 }
+
+/* ══════════════════════════════════════════════════════════════
+   v4.9.9n · ❓ 초보자용 도움말 팝오버 — 공용 부품
+   ─ 제목 옆 작은 동그라미 ?(.ml-help-btn)를 누르면 화면 아래에서
+     3초 이해 카드(#mlHelpPop)가 열린다(① 한 줄 뜻 · ② 오르면/내리면? · ③ 실전 팁).
+   ─ 문구는 이 모듈이 4개국어(ko/en/zh/ja)를 직접 골라 그린다.
+   ─ 버튼 클릭은 document 캡처 단계에서 받아 카드 접기·행 열기·탭 이동 등 기존 클릭과 겹치지 않는다.
+   ══════════════════════════════════════════════════════════════ */
+const ML_HELP_UI = {
+  "ko": {
+    "one": "① 한 줄 뜻",
+    "dir": "② 오르면 / 내리면?",
+    "tip": "③ 실전 팁",
+    "src": "📊 데이터 출처",
+    "modelLbl": "모델",
+    "realLbl": "실청산",
+    "bitgetNote": "Bitget은 응답이 오면 자동으로 합쳐져요",
+    "close": "닫기",
+    "help": "도움말"
+  },
+  "en": {
+    "one": "① In one line",
+    "dir": "② If it rises / falls?",
+    "tip": "③ Quick tip",
+    "src": "📊 Data source",
+    "modelLbl": "Model",
+    "realLbl": "Real liqs",
+    "bitgetNote": "Bitget joins automatically when its data arrives",
+    "close": "Close",
+    "help": "Help"
+  },
+  "zh": {
+    "one": "① 一句话意思",
+    "dir": "② 上涨 / 下跌时?",
+    "tip": "③ 实战提示",
+    "src": "📊 数据来源",
+    "modelLbl": "模型",
+    "realLbl": "实清算",
+    "bitgetNote": "Bitget 有响应时会自动合并",
+    "close": "关闭",
+    "help": "帮助"
+  },
+  "ja": {
+    "one": "① ひとことで",
+    "dir": "② 上がる / 下がると?",
+    "tip": "③ 実践ヒント",
+    "src": "📊 データ出典",
+    "modelLbl": "モデル",
+    "realLbl": "実清算",
+    "bitgetNote": "Bitget は応答があれば自動で合算",
+    "close": "閉じる",
+    "help": "ヘルプ"
+  }
+};
+const ML_HELP_ITEMS = {
+  "fng": {
+    "ko": {
+      "t": "크립토 공포·탐욕 지수",
+      "one": "0~100 숫자로, 코인 시장이 지금 얼마나 무서워하는지(또는 들떠 있는지)를 보여줘요.",
+      "dir": "25 이하면 다들 무서워서 파는 중 — 저점 매수를 노리는 사람도 많아요. 75 이상이면 너무 들뜬 상태라 조정에 주의해요.",
+      "tip": "예: 12(극단적 공포)면 바닥 근처일 수 있지만, 공포는 한동안 계속될 수 있어요. 한 번에 다 사지 말고 나눠서 사는 게 안전해요."
+    },
+    "en": {
+      "t": "Crypto Fear & Greed Index",
+      "one": "A 0–100 number showing how scared (or greedy) the crypto market is right now.",
+      "dir": "Under 25 = everyone is scared and selling (many also look to buy the dip). Over 75 = everyone is too excited, so watch for a pullback.",
+      "tip": "E.g. 12 (Extreme Fear) can be near a bottom, but fear can last a while. Buying in small steps is safer than buying all at once."
+    },
+    "zh": {
+      "t": "加密恐惧与贪婪指数",
+      "one": "用0~100的数字显示加密货币市场现在有多恐慌（或有多狂热）。",
+      "dir": "25以下说明大家都在害怕抛售（也有很多人想抄底）。75以上说明太兴奋了，要注意回调。",
+      "tip": "例如12（极度恐慌）可能接近底部，但恐慌可能持续一段时间。不要一次全买，分批买入更安全。"
+    },
+    "ja": {
+      "t": "暗号資産の恐怖・強欲指数",
+      "one": "0〜100の数字で、暗号資産市場が今どれくらい怖がっているか（または浮かれているか）を表します。",
+      "dir": "25以下ならみんな怖がって売っている状態（底値買いを狙う人も多い）。75以上なら浮かれすぎなので調整に注意。",
+      "tip": "例：12（極度の恐怖）は底値近くのこともありますが、恐怖はしばらく続くことも。一度に買わず分割買いが安心です。"
+    }
+  },
+  "vix": {
+    "ko": {
+      "t": "증시 변동성 (VIX)",
+      "one": "일명 공포 지수. 미국 주식 시장이 앞으로 얼마나 출렁일지 보여줘요.",
+      "dir": "20 이하면 차분한 장세, 30 이상이면 폭락·급등이 잦은 출렁임 주의예요.",
+      "tip": "VIX가 갑자기 뛰면 시장이 불안해하고 있다는 신호예요. 주식을 사기 전에 한 번쯤 확인해 보세요."
+    },
+    "en": {
+      "t": "Market Volatility (VIX)",
+      "one": "Nicknamed the fear gauge. It shows how much US stocks are expected to swing.",
+      "dir": "Below 20 = calm market. Above 30 = expect violent drops and spikes.",
+      "tip": "When the VIX jumps suddenly, the market is nervous. It is worth a glance before you buy."
+    },
+    "zh": {
+      "t": "股市波动率 (VIX)",
+      "one": "别称“恐慌指数”。显示美国股市接下来会有多剧烈波动。",
+      "dir": "20以下市场平静，30以上要小心暴跌、暴涨的剧烈震荡。",
+      "tip": "VIX突然飙升说明市场不安。买入股票前不妨先看一眼。"
+    },
+    "ja": {
+      "t": "市場の変動性（VIX）",
+      "one": "通称「恐怖指数」。米国株式市場が今後どれくらい荒れそうかを表します。",
+      "dir": "20以下なら落ち着いた相場、30以上なら急落・急騰の荒れに注意。",
+      "tip": "VIXが急に跳ねたら市場が不安がっているサイン。買う前に一度チェックしましょう。"
+    }
+  },
+  "trend": {
+    "ko": {
+      "t": "투자자 매매동향",
+      "one": "오늘 누가 샀고 누가 팔았는지(개인·외국인·기관)를 한눈에 보여줘요. 숫자는 순매수 금액(산 금액 − 판 금액)이에요.",
+      "dir": "보통 외국인·기관이 같이 사면 상승 탄력이 좋고, 개인만 사면 무거울 수 있어요.",
+      "tip": "예: 외국인 +8,154 · 기관 −9,434면 외국인이 사고 기관이 판 날이에요. 한쪽만 보고 단정하지 말고 최근 며칠 흐름을 같이 보세요."
+    },
+    "en": {
+      "t": "Investor trading activity",
+      "one": "See who bought and who sold today (retail, foreign, institutional). The numbers are net buying (buys minus sells).",
+      "dir": "When foreign and institutional investors buy together, the rally usually has more strength; if only retail buys, the market can be heavy.",
+      "tip": "E.g. Foreign +8,154 · Institutions −9,434 means foreigners bought and institutions sold. Do not judge by one day; check the last few days too."
+    },
+    "zh": {
+      "t": "投资者买卖动向",
+      "one": "一眼看今天是谁在买、谁在卖（个人·外国人·机构）。数字是净买入金额（买入 − 卖出）。",
+      "dir": "通常外国人和机构一起买时上涨动力更足；只有个人在买时可能涨得吃力。",
+      "tip": "例如外国人 +8,154 · 机构 −9,434，说明外国人买、机构卖。不要只看一天，要结合最近几天的趋势。"
+    },
+    "ja": {
+      "t": "投資家の売買動向",
+      "one": "今日誰が買って誰が売ったか（個人・外国人・機関）をひと目で表示。数字は純買い（買い − 売り）の金額です。",
+      "dir": "ふつう外国人と機関が一緒に買うと上昇の勢いが強く、個人だけが買うと重くなりがちです。",
+      "tip": "例：外国人 +8,154・機関 −9,434 なら外国人買い・機関売り。一日だけで決めず直近数日の流れも見ましょう。"
+    }
+  },
+  "futclose": {
+    "ko": {
+      "t": "선물 야간/주간 마감",
+      "one": "정규장(주간)이 끝난 뒤 밤에도 거래되는 게 야간선물이에요. 주말·새벽엔 가장 마지막 거래인 야간 마감 가격이 최신 기준이 돼요.",
+      "dir": "야간 마감 옆의 등락률은 직전 주간 마감 가격과 비교한 거예요. 야간에 오르면 다음 날 주간장이 강하게 출발할 가능성이 있어요(항상 그런 건 아님).",
+      "tip": "주말·새벽에 선물 가격이 크게 움직이면 월요일 개장 분위기를 미리 가늠할 수 있어요. 다만 참고용으로만 보세요."
+    },
+    "en": {
+      "t": "Futures night / day close",
+      "one": "After the regular (day) session ends, futures keep trading at night — that is \"night futures\". On weekends and pre-dawn, the last trade, the \"night close\", is the freshest reference price.",
+      "dir": "The change next to \"Night close\" is compared with the previous \"Day close\". If night futures rise, the next day session may start stronger (not always).",
+      "tip": "Big futures moves on weekends or at dawn hint at Monday opening mood, but treat it as a reference only."
+    },
+    "zh": {
+      "t": "期货夜盘/日盘收盘",
+      "one": "正规（日盘）结束后，夜间也能交易的就是“夜盘期货”。周末、凌晨时，最后成交的“夜盘收盘价”就是最新基准。",
+      "dir": "“夜盘收盘”旁的涨跌幅是与前一“日盘收盘价”比较的。夜盘上涨，次日日盘可能强势开盘（并非总是如此）。",
+      "tip": "周末、凌晨期货大幅波动，可以提前感受周一开盘气氛，但仅供参考。"
+    },
+    "ja": {
+      "t": "先物のナイト／デイ終値",
+      "one": "通常取引（デイ）が終わった後、夜も取引できるのが「ナイト先物」。週末や明け方は、最後の取引である「ナイト終値」が最新の基準になります。",
+      "dir": "「ナイト終値」の横の騰落率は直前の「デイ終値」との比較。夜に上がると翌日のデイが強く始まる可能性があります（必ずではありません）。",
+      "tip": "週末や明け方の先物の大きな動きは月曜の始まりの雰囲気を先読みするヒントになりますが、参考程度に。"
+    }
+  },
+  "ovref": {
+    "ko": {
+      "t": "주말·야간 해외 추정가",
+      "one": "주말·밤에 한국 장이 닫혀 있을 때, 24시간 도는 해외 거래소 가격 × 환율로 계산한 추정치예요.",
+      "dir": "정규장 공식 시세가 아니에요! 실제 다음 거래일 시가와 다를 수 있으니 참고용으로만 보세요. 등락률 기준은 종가(직전 종가) / 09시(오늘 09시) / 24h(24시간 전) 배지를 확인하세요.",
+      "tip": "예: 주말에 삼성전자 추정가가 +2%면 월요일 시초가가 오를 분위기라는 힌트 정도로만 받아들이세요."
+    },
+    "en": {
+      "t": "Weekend / night overseas estimate",
+      "one": "When the Korean market is closed on weekends or at night, this is an estimate calculated from 24h overseas exchange prices × the FX rate.",
+      "dir": "It is not an official regular-session quote! It can differ from the actual next session open — use it as a reference only. Check the basis badge: Close (previous close) / 09:00 (today 09:00 KST) / 24h (24h ago).",
+      "tip": "E.g. if the Samsung Electronics estimate is +2% over the weekend, take it only as a hint that Monday may open higher."
+    },
+    "zh": {
+      "t": "周末·夜间海外推算价",
+      "one": "周末或夜间韩国市场休市时，用24小时交易的海外交易所价格×汇率算出的推算价。",
+      "dir": "不是正规市场的官方行情！可能与下一个交易日的实际开盘价不同，仅供参考。请注意涨跌幅基准徽章：收盘（前收盘）/ 09点（今日09:00）/ 24h（24小时前）。",
+      "tip": "例如周末三星电子推算价+2%，只能当作周一可能高开的参考线索。"
+    },
+    "ja": {
+      "t": "週末・夜間の海外推定価格",
+      "one": "週末や夜に韓国市場が閉まっている間、24時間動く海外取引所の価格×為替で計算した推定値です。",
+      "dir": "通常取引の公式価格ではありません！次の取引日の実際の始値とは違うこともあるので参考程度に。騰落率の基準バッジ（終値／09時／24h）も確認しましょう。",
+      "tip": "例：週末にサムスン電子の推定値が+2%なら、月曜が高く始まるかもしれないというヒント程度に。"
+    }
+  },
+  "heat": {
+    "ko": {
+      "t": "미장 시총별 섹터 히트맵",
+      "one": "미국 주식 대표 종목을 업종별로 모아, 네모 크기(시가총액)와 색(등락률)으로 한눈에 보여줘요.",
+      "dir": "네모가 클수록 큰 회사, 빨강은 오름·파랑은 내림(한국식 색)이에요. 무엇이 오르고 내리는지 1초 만에 파악해요.",
+      "tip": "오늘 어느 업종(섹터)에 돈이 몰렸는지 볼 수 있어요. 예: 반도체가 온통 빨갛다면 오늘 시장의 관심이 반도체에 쏠렸다는 뜻이에요. 타일을 누르면 상세 차트가 열려요."
+    },
+    "en": {
+      "t": "US market-cap sector heatmap",
+      "one": "Major US stocks grouped by sector, sized by market cap and colored by change — at a glance.",
+      "dir": "Bigger square = bigger company. Red = up, blue = down (Korean convention). You can tell what is rising and falling in a second.",
+      "tip": "See which sector money is flowing into today. E.g. if semiconductors are all red, that is where today focus is. Tap a tile for the chart."
+    },
+    "zh": {
+      "t": "美股按市值板块热力图",
+      "one": "把美国代表性股票按行业归类，用方块大小（市值）和颜色（涨跌幅）一眼看清。",
+      "dir": "方块越大公司越大；红涨蓝跌（韩国式配色）。一秒就能看出什么在涨、什么在跌。",
+      "tip": "可以看出今天资金涌向哪个板块。例如半导体一片红，说明今天市场焦点就在半导体。点方块会打开详细图表。"
+    },
+    "ja": {
+      "t": "米国株の時価総額・セクターヒートマップ",
+      "one": "米国の代表的な銘柄を業種ごとにまとめ、四角の大きさ（時価総額）と色（騰落率）で一目で表示します。",
+      "dir": "四角が大きいほど大きな会社。赤は上昇、青は下落（韓国式の色）。何が上がって何が下がっているかを一瞬で把握できます。",
+      "tip": "今日どの業種に資金が集まっているかが分かります。例：半導体が真っ赤なら今日の注目は半導体。タイルを押すと詳細チャートが開きます。"
+    }
+  },
+  "dram": {
+    "ko": {
+      "t": "D램 현물가 (DXI)",
+      "one": "반도체 메모리(D램·낸드)의 현물 가격을 보여주는 반도체 가격 온도계예요. 기준일(보통 전날) 값이라 실시간이 아니에요.",
+      "dir": "D램 가격이 오르면 삼성전자·SK하이닉스의 실적 기대감이 커져요. 반대로 계속 내리면 메모리 경기가 꺾인다는 신호로 볼 수 있어요.",
+      "tip": "예: DDR5 16Gb가 ▲2%면 메모리 가격이 오르는 중 — 반도체 주식을 볼 때 같이 확인하면 좋아요. 항목을 누르면 1년 차트가 열려요."
+    },
+    "en": {
+      "t": "DRAM spot price (DXI)",
+      "one": "A thermometer for memory chip (DRAM/NAND) spot prices. It is the value for the date shown (usually the previous day), not real-time.",
+      "dir": "When DRAM prices rise, expectations for Samsung Electronics and SK hynix earnings grow. If they keep falling, it can signal a cooling memory cycle.",
+      "tip": "E.g. DDR5 16Gb ▲2% means memory prices are climbing — useful to check alongside chip stocks. Tap an item for the 1-year chart."
+    },
+    "zh": {
+      "t": "DRAM现货价 (DXI)",
+      "one": "显示半导体存储器（DRAM·NAND）现货价格的“半导体价格温度计”。是基准日（通常为前一天）的值，不是实时价。",
+      "dir": "DRAM价格上涨，对三星电子、SK海力士的业绩期待就会变大；持续下跌则可能是存储器景气转弱的信号。",
+      "tip": "例如DDR5 16Gb ▲2%说明存储器在涨价——看半导体股票时不妨一起看。点项目可打开1年走势图。"
+    },
+    "ja": {
+      "t": "DRAM現物価格 (DXI)",
+      "one": "半導体メモリ（DRAM・NAND）の現物価格を表す「半導体価格の温度計」。基準日（ふつうは前日）の値で、リアルタイムではありません。",
+      "dir": "DRAM価格が上がると、サムスン電子・SKハイニックスの業績期待が高まります。下がり続けるとメモリ景気の減速サインかも。",
+      "tip": "例：DDR5 16Gbが▲2%ならメモリ価格は上昇中。半導体株を見るときに一緒に確認すると便利。項目を押すと1年チャートが開きます。"
+    }
+  },
+  "kimchi": {
+    "ko": {
+      "t": "김치프리미엄 (김프)",
+      "one": "해외보다 한국 코인 가격이 몇 % 비싼지(또는 싼지) 보여줘요. 업비트 원화가 ÷ 환율 ÷ 해외 달러가로 계산해요.",
+      "dir": "+면 한국이 더 비싸고 과열 기미, −면 역프리미엄(해외보다 싸게 거래)이에요.",
+      "tip": "예: 김프가 +5%면 같은 비트코인이 해외보다 5% 비싸다는 뜻 — 막 따라 사기보다 과열 신호로 봐요."
+    },
+    "en": {
+      "t": "Kimchi premium (KIMP)",
+      "one": "How much more (or less) Korean crypto prices are compared with overseas. Calculated as Upbit KRW price ÷ FX rate ÷ global USD price − 1.",
+      "dir": "+ means Korea is more expensive (overheated); − is a reverse premium (cheaper than overseas).",
+      "tip": "E.g. a +5% premium means the same Bitcoin costs 5% more in Korea — treat it as a sign of overheating rather than chasing it."
+    },
+    "zh": {
+      "t": "泡菜溢价 (KIMP)",
+      "one": "显示韩国加密货币价格比海外贵（或便宜）多少%。按 Upbit 韩元价 ÷ 汇率 ÷ 海外美元价 − 1 计算。",
+      "dir": "+ 表示韩国更贵，有过热苗头；− 就是“逆溢价”（比海外便宜）。",
+      "tip": "例如溢价 +5% 意味着同一枚比特币在韩国贵5%——与其追买，不如当作过热信号。"
+    },
+    "ja": {
+      "t": "キムチプレミアム（キンプ）",
+      "one": "韓国の暗号資産価格が海外より何%高い（または安い）かを表します。Upbitウォン価格 ÷ 為替 ÷ 海外ドル価格 − 1 で計算。",
+      "dir": "+なら韓国の方が高く過熱気味、−なら「逆プレミアム」（海外より安く取引）です。",
+      "tip": "例：プレミアム+5%なら同じビットコインが韓国で5%高いということ。追いかけて買うより過熱サインとして見ましょう。"
+    }
+  },
+  "liqoi": {
+    "ko": {
+      "t": "OKX 롱숏비율 · OI (미결제약정)",
+      "one": "롱숏비율은 상승 베팅(롱)과 하락 베팅(숏)의 비율, OI는 아직 정리되지 않은 총 계약 금액이에요.",
+      "dir": "롱숏비율이 높을수록 상승에 베팅한 사람이 많아요. OI가 클수록(늘수록) 터질 때 가격이 크게 움직여요.",
+      "tip": "예: 롱숏비율 2.03이면 롱이 숏의 두 배 — 한쪽으로 쏠렸으니 반대 방향 급변에 주의하세요."
+    },
+    "en": {
+      "t": "OKX long/short ratio · OI",
+      "one": "\"Long/short ratio\" is up-bets (longs) vs down-bets (shorts). \"OI\" (open interest) is the total value of contracts still open.",
+      "dir": "A higher ratio means more people are betting on a rise. Bigger (or growing) OI means prices can move violently when positions unwind.",
+      "tip": "E.g. a ratio of 2.03 means longs are twice shorts — when everyone leans one way, watch for sharp moves the other way."
+    },
+    "zh": {
+      "t": "OKX 多空比 · OI（未平仓合约）",
+      "one": "“多空比”是做多（看涨）与做空（看跌）的比例；“OI”是尚未平仓的合约总金额。",
+      "dir": "多空比越高，看涨的人越多；OI越大（越增加），平仓时价格波动越剧烈。",
+      "tip": "例如多空比2.03，做多是做空的两倍——一边倒时要小心反方向的急变。"
+    },
+    "ja": {
+      "t": "OKX ロングショート比・OI（建玉）",
+      "one": "「ロングショート比」は上昇ベット（ロング）と下落ベット（ショート）の比率、「OI」はまだ決済されていない契約の総額です。",
+      "dir": "比率が高いほど上昇に賭ける人が多い状態。OIが大きい（増える）ほど、崩れるとき価格が大きく動きます。",
+      "tip": "例：ロングショート比2.03ならロングがショートの2倍。偏りが大きいときは逆方向の急変に注意しましょう。"
+    }
+  },
+  "bond": {
+    "ko": {
+      "t": "채권 · 국채 금리",
+      "one": "채권은 돈을 빌려주고 이자를 받는 상품이에요. 여기 나오는 %가 그 금리(수익률)예요.",
+      "dir": "국채 금리가 오르면 돈 빌리는 비용이 비싸져 주식(특히 기술주)엔 부담이 될 수 있어요. 금리가 내리면 보통 주식에 우호적이에요.",
+      "tip": "예: 미국채 10년 금리가 4.98%로 오르면 시장이 금리 부담을 느낀다는 신호로 볼 수 있어요. ▲1.4bp는 어제보다 0.014%포인트 오른 거예요."
+    },
+    "en": {
+      "t": "Bonds · government bond yields",
+      "one": "A bond is lending money in exchange for interest. The % shown here is the yield (interest rate).",
+      "dir": "When yields rise, borrowing gets more expensive and that can weigh on stocks (especially tech). Falling yields are usually friendly to stocks.",
+      "tip": "E.g. the US 10-year at 4.98% can signal the market feels rate pressure. ▲1.4bp means it rose 0.014 percentage points from yesterday."
+    },
+    "zh": {
+      "t": "债券 · 国债收益率",
+      "one": "债券是把钱借出去收取利息的产品。这里显示的%就是“利率”（收益率）。",
+      "dir": "国债利率上升会让借钱成本变贵，对股票（尤其科技股）可能是负担；利率下降通常对股票友好。",
+      "tip": "例如美国10年期利率升到4.98%，可以看作市场感到利率压力的信号。▲1.4bp表示比昨天上升了0.014个百分点。"
+    },
+    "ja": {
+      "t": "債券・国債金利",
+      "one": "債券はお金を貸してお金を受け取る商品。ここに出る%がその「金利」（利回り）です。",
+      "dir": "国債金利が上がると借りるコストが高くなり、株式（特にテクノロジー株）の重荷になることがあります。下がると通常は株式に追い風です。",
+      "tip": "例：米国債10年の金利が4.98%に上がると、市場が金利負担を感じているサインかも。▲1.4bpは昨日より0.014%ポイント上昇という意味です。"
+    }
+  },
+  "liqmap": {
+    "ko": {
+      "t": "거래소 종합 청산맵",
+      "k1": "① 한 줄 뜻",
+      "k2": "② 어떻게 읽어요?",
+      "k3": "③ 실전 팁",
+      "one": "여러 거래소의 무기한 선물 거래대금을 합쳐서 \"청산이 몰릴 자리\"를 추정한 지도예요.",
+      "dir": "가격이 밝은 띠(청산 대기 물량)에 닿으면 청산이 터지며 급하게 움직일 수 있어요. 왼쪽은 옛날 물량(지나갔으면 청산됨), 맨 오른쪽은 지금 남은 물량이에요.",
+      "tip": "청산이 많이 쌓인 쪽으로 가격이 끌려가는 경우가 많아요. 자세한 그림 설명은 카드의 \"보는 법\"을 눌러 보세요."
+    },
+    "en": {
+      "t": "All-exchange liquidation map",
+      "k1": "① In one line",
+      "k2": "② How to read it?",
+      "k3": "③ Quick tip",
+      "one": "A map estimating where liquidations may pile up, built by combining perpetual futures turnover from several exchanges.",
+      "dir": "When price touches a bright band (pending liquidation volume), liquidations can fire and price may move sharply. The left band is old volume (already closed if price passed it); the far right band is what is still open now.",
+      "tip": "Price often gets pulled toward where liquidations are stacked. For the picture guide, tap \"How to read\" on the card."
+    },
+    "zh": {
+      "t": "交易所综合清算图",
+      "k1": "① 一句话意思",
+      "k2": "② 怎么看？",
+      "k3": "③ 实战提示",
+      "one": "把多家交易所的永续合约成交额合并起来，估算“清算会集中在哪里”的地图。",
+      "dir": "价格触及亮带（待清算量）时，清算会被触发、价格可能急动。左边的亮带是以前的量（被突破就已清算），最右侧是现在仍剩下的量。",
+      "tip": "价格常会被清算堆得多的方向吸引。更详细的图示说明请点卡片上的“怎么看”。"
+    },
+    "ja": {
+      "t": "取引所総合清算マップ",
+      "k1": "① ひとことで",
+      "k2": "② どう読む？",
+      "k3": "③ 実践ヒント",
+      "one": "複数取引所の無期限先物の売買代金を合算し、「清算が溜まりそうな場所」を推定したマップです。",
+      "dir": "価格が明るい帯（清算待ちの量）に届くと清算が発生し、急に動くことがあります。左の帯は昔の量（抜けていれば清算済み）、一番右の帯が今残っている量です。",
+      "tip": "清算が多く積まれた方へ価格が引っ張られることがよくあります。詳しい図の説明はカードの「見方」を押してみてください。"
+    }
+  }
+};
+const ML_HELP = { open: '', lastFocus: null, built: false };
+
+function mlHelpLang() {
+  try { if (window.ML && typeof ML.lang === 'function') return ML.lang(); } catch (_) {}
+  return 'ko';
+}
+function mlHelpDict() {
+  const l = mlHelpLang();
+  return { l, ui: ML_HELP_UI[l] || ML_HELP_UI.ko };
+}
+/* 작은 ? 버튼 마크업 — data-help 로 팝오버 항목을 고른다 */
+function mlHelpBtn(id) {
+  const { ui } = mlHelpDict();
+  return `<button type="button" class="ml-help-btn" data-help="${escAttr(id)}" aria-label="${escAttr(ui.help)}">?</button>`;
+}
+function mlHelpBuild() {
+  if (ML_HELP.built) return;
+  ML_HELP.built = true;
+  const wrap = document.createElement('div');
+  wrap.id = 'mlHelpWrap';
+  wrap.hidden = true;
+  wrap.innerHTML = `
+    <div class="mlhelp-back" id="mlHelpBack"></div>
+    <section class="mlhelp" id="mlHelpPop" role="dialog" aria-modal="true" aria-labelledby="mlHelpTitle" tabindex="-1">
+      <div class="mlhelp-grab" aria-hidden="true"><span></span></div>
+      <div class="mlhelp-hd">
+        <span class="mlhelp-q" aria-hidden="true">?</span>
+        <b id="mlHelpTitle"></b>
+        <button type="button" class="mlhelp-x" id="mlHelpClose" aria-label="닫기">✕</button>
+      </div>
+      <div class="mlhelp-body" id="mlHelpBody"></div>
+      <button type="button" class="mlhelp-ok" id="mlHelpOk"></button>
+    </section>`;
+  document.body.appendChild(wrap);
+  wrap.querySelector('#mlHelpBack').addEventListener('click', () => mlHelpClose());
+  wrap.querySelector('#mlHelpClose').addEventListener('click', () => mlHelpClose());
+  wrap.querySelector('#mlHelpOk').addEventListener('click', () => mlHelpClose());
+  /* ESC — 팝오버가 열려 있을 때만 닫고, 뒤 모달에는 전달하지 않는다 */
+  document.addEventListener('keydown', (e) => {
+    if (!ML_HELP.open) return;
+    if (e.key === 'Escape' || e.key === 'Esc') { e.preventDefault(); e.stopPropagation(); mlHelpClose(); }
+  }, true);
+  /* 캡처 단계 — 행 클릭(상세 열기)·카드 접기/펼치기·탭 전환과 겹치지 않게 */
+  document.addEventListener('click', (e) => {
+    const b = e.target && e.target.closest ? e.target.closest('.ml-help-btn') : null;
+    if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    mlHelpOpen(b.getAttribute('data-help'), b);
+  }, true);
+}
+function mlHelpInit() {
+  mlHelpBuild();
+  /* 정적 HTML 에 박힌 버튼들의 aria-label 을 현재 언어로 맞춘다 */
+  const { ui } = mlHelpDict();
+  try { $$('.ml-help-btn[data-help]').forEach((b) => b.setAttribute('aria-label', ui.help)); } catch (_) {}
+}
+function mlHelpOpen(id, from) {
+  mlHelpBuild();
+  const it = ML_HELP_ITEMS[id];
+  if (!it) return;
+  const { l, ui } = mlHelpDict();
+  const d = it[l] || it.ko || {};
+  const wrap = $('#mlHelpWrap');
+  if (!wrap) return;
+  const ttl = $('#mlHelpTitle'), body = $('#mlHelpBody');
+  const ok = $('#mlHelpOk'), x = $('#mlHelpClose');
+  if (!ttl || !body) return;
+  ttl.textContent = d.t || ui.help;
+  let srcHtml = '';
+  if (id === 'liqmap') {
+    const s = window.ML_LIQ_SRC && Array.isArray(window.ML_LIQ_SRC.model) && window.ML_LIQ_SRC.model.length ? window.ML_LIQ_SRC : null;
+    const m = s ? s.model.slice() : ['OKX', 'Gate'];
+    const r = (s && Array.isArray(s.real) && s.real.length) ? s.real.slice() : ['Binance', 'Bybit', 'OKX', 'Bitget'];
+    const bitgetNote = m.indexOf('Bitget') < 0 ? ui.bitgetNote : '';
+    srcHtml = `<div class="mlhelp-src">
+        <span class="mlhelp-sk">${escHtml(ui.src)}</span>
+        <p class="mlhelp-srcl"><span class="mlhelp-srck">${escHtml(ui.modelLbl)}</span><b>${escHtml(m.join(' · '))}</b></p>
+        ${bitgetNote ? `<p class="mlhelp-srcn">${escHtml(bitgetNote)}</p>` : ''}
+        <p class="mlhelp-srcl"><span class="mlhelp-srck">${escHtml(ui.realLbl)}</span><b>${escHtml(r.join(' · '))}</b> <span class="mlhelp-srcw">(liquidation.lol)</span></p>
+      </div>`;
+  }
+  body.innerHTML = `
+      <div class="mlhelp-sec mlhelp-one"><span class="mlhelp-k">${escHtml(d.k1 || ui.one)}</span><p>${escHtml(d.one || '')}</p></div>
+      <div class="mlhelp-sec mlhelp-dir"><span class="mlhelp-k">${escHtml(d.k2 || ui.dir)}</span><p>${escHtml(d.dir || '')}</p></div>
+      <div class="mlhelp-sec mlhelp-tip"><span class="mlhelp-k">${escHtml(d.k3 || ui.tip)}</span><p>${escHtml(d.tip || '')}</p></div>
+      ${srcHtml}`;
+  if (ok) ok.textContent = ui.close;
+  if (x) x.setAttribute('aria-label', ui.close);
+  ML_HELP.lastFocus = from || document.activeElement;
+  ML_HELP.open = id;
+  wrap.hidden = false;
+  requestAnimationFrame(() => { requestAnimationFrame(() => wrap.classList.add('on')); });
+  setTimeout(() => { if (ok) { try { ok.focus({ preventScroll: true }); } catch (_) {} } }, 80);
+}
+function mlHelpClose() {
+  const wrap = $('#mlHelpWrap');
+  if (!wrap || wrap.hidden) return;
+  wrap.classList.remove('on');
+  ML_HELP.open = '';
+  setTimeout(() => { if (!ML_HELP.open) wrap.hidden = true; }, 200);
+  const f = ML_HELP.lastFocus;
+  ML_HELP.lastFocus = null;
+  if (f && f.focus) { try { f.focus({ preventScroll: true }); } catch (_) {} }
+}
+
 function init() {
   perfMark('init-start');
   trackVisit();
@@ -17087,6 +17552,7 @@ function init() {
   bindMarketSwipe();
   bindOrderUI();
   bindOv();          /* v4.9.5 · 🌙 주말·야간 해외 추정가 — 캡처·접기·다시 시도·종목 열기 */
+  mlHelpInit();      /* v4.9.9n · ❓ 초보자용 도움말 팝오버 — 공용 바텀시트 + ? 버튼(위임) */
   ovLoadCache();     /* v4.9.5 · 지난 성공본이 있으면 먼저 그리고 새로 받는다 */
   loadCache();
   newsLoadCache();
