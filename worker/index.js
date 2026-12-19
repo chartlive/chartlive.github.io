@@ -2175,7 +2175,7 @@ function futSessionState(p) {
   if (dow >= 1 && dow <= 5 && mins >= 945 && mins < 1080) return 'day_close';
   return 'night_close';
 }
-const FUT_SPARK_PREFIX = 'fut_spark_v1:';   // 세션 5분봉 + 스파크 (Edge Cache · KV 쓰기 0)
+const FUT_SPARK_PREFIX = 'fut_spark_v2:';   // 세션 5분봉 + 스파크 (Edge Cache · KV 쓰기 0)
 const FUT_DAYQ_PREFIX = 'fut_dayq_v1:';     // 주간장 마감 시세(야간장 마감가의 등락 기준)
 function futSparkDown(vals, n) {
   if (!vals || vals.length <= n) return (vals || []).slice();
@@ -2193,6 +2193,7 @@ async function futNightBarsOf(env, code, sd, p0) {
   let date = sd, hour = '300000';
   if (sd === pp.ymd && pp.mins >= 1080) hour = hhmm(pp.mins);
   else if (sd === shiftYmd(pp.ymd, -1) && pp.mins < 360) hour = hhmm(1440 + pp.mins);
+  let failed = false;
   for (let i = 0; i < 3; i++) {
     let r = null;
     for (let a = 0; a < 2; a++) {
@@ -2204,7 +2205,7 @@ async function futNightBarsOf(env, code, sd, p0) {
       }, 'FHKIF03020200', 12000);
       if (r.status === 200 && r.json) break;
     }
-    if (!r || r.status !== 200 || !r.json) break;
+    if (!r || r.status !== 200 || !r.json) { failed = true; break; }
     const bars = mapMinuteBars(r.json.output2).filter(nightBarOnly);
     if (!bars.length) break;
     all.unshift(...bars);
@@ -2216,21 +2217,28 @@ async function futNightBarsOf(env, code, sd, p0) {
   }
   const lo = ymdDash(sd) + ' 18:00', hi = ymdDash(shiftYmd(sd, 1)) + ' 06:05';
   const seen = new Set();
-  return all.filter((b) => (seen.has(b.t) ? false : (seen.add(b.t), true))).filter((b) => b.t >= lo && b.t <= hi);
+  const out = all.filter((b) => (seen.has(b.t) ? false : (seen.add(b.t), true))).filter((b) => b.t >= lo && b.t <= hi);
+  out.incomplete = failed;
+  return out;
 }
 /* 세션 5분봉 집계 — mode 'CM'(야간) | 'F'(지수 주간) | 'CF'(국채·통화 주간) · sd = 거래일 ymd */
 async function futSessBars(env, key, code, mode, sd, live) {
   const ck = FUT_SPARK_PREFIX + key + ':' + mode + ':' + sd + (live ? ':live' : ':closed');
   const neg = gmemGet('futneg:' + ck, 15000);            /* 실패 직후 15초 재시도 금지(KIS 호출 보호) */
   if (neg) return neg;
+  const short = gmemGet('futneg:' + ck + ':short', 20000); /* 부분 수신 데이터는 20초만 보여주고 다시 받는다 */
+  if (short) return short;
   try {
     const hit = await edgeGetJson(ck, live ? 45000 : 600000);
     if (hit && hit.ok && Array.isArray(hit.spark) && hit.spark.length >= 2) return hit;
   } catch (_) {}
   const isN = mode === 'CM';
-  let bars = [];
+  let bars = [], incomplete = false;
   if (isN) {
-    try { bars = await futNightBarsOf(env, code, sd, kstParts()); } catch (_) { bars = []; }
+    try {
+      const nb = await futNightBarsOf(env, code, sd, kstParts());
+      bars = nb; incomplete = !!nb.incomplete;
+    } catch (_) { bars = []; incomplete = true; }
   } else {
     const lo = ymdDash(sd) + ' 08:45', hi = ymdDash(sd) + ' 15:45';
     let m = null;
@@ -2240,6 +2248,20 @@ async function futSessBars(env, key, code, mode, sd, live) {
       if (m && (m.bars || []).length) break;
     }
     bars = ((m && m.bars) || []).filter((b) => b.t >= lo && b.t <= hi);
+  }
+  /* 끝난 세션인데 페이지가 덜 받아졌으면(통신 실패·야간 페이지 일부만 수신) 한 번 더 시도한다 — 부분 데이터를 10분 캐시하지 않는다 */
+  const completeOf = (bs, bad) => isN ? (!bad && bs.length >= 100) : (!bad && bs.length >= 2);
+  if (!live && !completeOf(bars, incomplete)) {
+    await new Promise((res) => setTimeout(res, 250));
+    if (isN) {
+      try { const nb = await futNightBarsOf(env, code, sd, kstParts()); bars = nb; incomplete = !!nb.incomplete; } catch (_) { incomplete = true; }
+    } else {
+      try {
+        const m2 = await minuteChart(env, code, mode, 300, 1);
+        const b2 = ((m2 && m2.bars) || []).filter((b) => b.t >= ymdDash(sd) + ' 08:45' && b.t <= ymdDash(sd) + ' 15:45');
+        if (b2.length > bars.length) { bars = b2; incomplete = false; }
+      } catch (_) {}
+    }
   }
   if (bars.length < 2) {
     try { const old = await edgeGetJsonAny(ck); if (old && old.ok) return old; } catch (_) {}
@@ -2254,6 +2276,8 @@ async function futSessBars(env, key, code, mode, sd, live) {
     vol: bars.reduce((s, b) => s + (num(b.v) || 0), 0),
     spark: futSparkDown(closes, 32),
   };
+  /* 완성된 세션만 길게 캐시 — 부분 수신은 20초 메모리 캐시만(곧 재시도) */
+  if (!live && !completeOf(bars, incomplete)) { gmemSet('futneg:' + ck + ':short', d); return d; }
   try { await edgePutJson(ck, d, live ? 60 : 900); } catch (_) { gmemSet(ck, d); }
   return d;
 }

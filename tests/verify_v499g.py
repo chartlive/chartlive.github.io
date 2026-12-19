@@ -92,10 +92,11 @@ def static_checks():
     check("워커 — 야간장 마감가 = 직전 야간장 마지막 봉 종가 · 등락 기준 = 직전 주간장 종가(dayClose)",
           "const chg = Math.round((num(nb.last) - dayClose) * 100) / 100" in w
           and "prevClose: dayClose, dayClose" in w and "futDayCloseQuote(env, key, quote.code, quote.expiry)" in w)
-    check("워커 — 5분봉 32점 스파크(futSessBars · futSparkDown · Edge Cache 45초/10분 · KV 쓰기 0) · CF(국채·통화)는 day_close 유지",
-          "function futSparkDown(vals, n)" in w and "FUT_SPARK_PREFIX = 'fut_spark_v1:'" in w
+    check("워커 — 5분봉 32점 스파크(futSessBars · futSparkDown · Edge Cache 45초/10분 · KV 쓰기 0) · CF(국채·통화)는 day_close 유지 · 부분 수신은 캐시 안 함(재시도)",
+          "function futSparkDown(vals, n)" in w and "FUT_SPARK_PREFIX = 'fut_spark_v2:'" in w
           and "const hasNight = prod.mkt !== 'CF';" in w and "live ? 45000 : 600000" in w
-          and "const ses = st === 'day_live' ? 'day_live' : 'day_close';" in w)
+          and "const ses = st === 'day_live' ? 'day_live' : 'day_close';" in w
+          and "const completeOf = (bs, bad) => isN ? (!bad && bs.length >= 100) : (!bad && bs.length >= 2);" in w)
     check("워커 — /health v 1.9.7 · site 4.9.9g · feats fut_night_close",
           "v: '1.9.7', site: '4.9.9g'" in w and "'fut_night_close'" in w)
 
@@ -159,12 +160,12 @@ def worker_checks():
         items = {x.get("id"): x for x in (j.get("items") or [])}
         k = items.get("kospi200") or {}
         sp = k.get("spark") or []
-        check("워커 /kis/futures kospi200 — 791.60 · +9.05 · +1.16% · night_close · 전일 기준 주간장 마감 782.55 · 마지막 거래 12/19 06:00",
+        check("워커 /kis/futures kospi200 — 791.60 · +9.05 · +1.16% · night_close · 전일 기준 주간장 마감 782.55 · 마지막 거래 12/19 06:00 · 야간 집계 시가 784.35 / 고 799.80 / 저 781.50 / 거래량 21559",
               k.get("price") == 791.6 and k.get("change") == 9.05 and k.get("changePct") == 1.16
               and k.get("sess") == "night_close" and k.get("nightClosed") is True and k.get("night") is True
               and k.get("prevClose") == 782.55 and k.get("dayClose") == 782.55
               and k.get("lastTradeAt") == "2026-12-19 06:00"
-              and all(isinstance(k.get(x), (int, float)) for x in ("open", "high", "low", "volume")),
+              and k.get("open") == 784.35 and k.get("high") == 799.8 and k.get("low") == 781.5 and k.get("volume") == 21559,
               {x: k.get(x) for x in ("price", "change", "changePct", "sess", "nightClosed", "prevClose", "dayClose", "lastTradeAt", "open", "high", "low", "volume")})
         check("워커 kospi200 spark — 20~40점(33) · 시작 782.55(주간 마감) → 끝 791.60(야간 마감)",
               len(sp) == 33 and sp[0] == 782.55 and sp[-1] == 791.6, {"n": len(sp), "head": sp[:3], "tail": sp[-2:]})
