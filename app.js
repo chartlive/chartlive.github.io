@@ -1333,17 +1333,26 @@ function wsResyncTick() {
 }
 /* 탭·관심종목·상세가 바뀌어 구독 목록이 달라지면 잠시 뒤 새 코드로 다시 붙는다 */
 function upbitResync() {
+  /* v4.10.5 · 탭·관심종목·상세로 새 코인이 보이면 끊었다 붙지 않고 같은 연결에 추가 구독 프레임을 보낸다
+     (업비트 WS 는 한 커넥션에서 구독 추가 요청 가능 · 재연결 429 연결 제한 회피) */
   if (state.settings.refresh === 0 || document.visibilityState !== 'visible' || navigator.onLine === false) return;
-  const want = upbitSubCodes().join(',');
-  if (!upWS.ws || upWS.state !== 'open' || upWS.codes === want) return;
-  clearTimeout(upWS.subT);
+  if (!upWS.ws || upWS.state !== 'open') return;
+  const cur = upWS.codes ? upWS.codes.split(',') : [];
+  const added = upbitSubCodes().filter(c => cur.indexOf(c) < 0);
+  if (!added.length || upWS.subT) return;
   upWS.subT = setTimeout(() => {
     upWS.subT = null;
-    if (state.settings.refresh === 0 || upWS.state !== 'open' || upWS.codes === upbitSubCodes().join(',')) return;
-    /* 재구독 재연결이 잦으면 업비트가 연결 제한(429)을 걸 수 있어 20초에 한 번만 다시 붙는다 */
-    if (Date.now() - upWS.connAt < 20000) { setTimeout(() => { try { upbitResync(); } catch (_) {} }, 2000); return; }
-    closeUpbitWS(true);
-    setTimeout(() => { if (state.settings.refresh !== 0) connectUpbitWS(); }, 200);
+    if (state.settings.refresh === 0 || upWS.state !== 'open' || !upWS.ws) return;
+    const c2 = upWS.codes ? upWS.codes.split(',') : [];
+    const add2 = upbitSubCodes().filter(c => c2.indexOf(c) < 0);
+    if (!add2.length) return;
+    try {
+      upWS.ws.send(JSON.stringify([{ ticket: 'marketlive-v4-' + Date.now() }, { type: 'ticker', codes: add2 }]));
+      upWS.codes = c2.concat(add2).join(',');
+    } catch (_) {
+      closeUpbitWS(true);
+      setTimeout(() => { if (state.settings.refresh !== 0) connectUpbitWS(); }, 200);
+    }
   }, 600);
 }
 
@@ -1518,17 +1527,25 @@ function kickOkxRealtime(delay) {
 }
 /* 탭·관심종목이 바뀌면 OKX 구독 목록도 다시 맞춘다 */
 function okxResync() {
+  /* v4.10.5 · OKX WS 도 열린 연결에 {op:'subscribe', args} 를 추가로 보내 SWAP(해외 추정가)·새 코인을 바로 구독 */
   if (state.settings.refresh === 0 || document.visibilityState !== 'visible' || navigator.onLine === false) return;
   if (!okxWS.ws || okxWS.state !== 'open') return;
-  const want = okxSubArgs().map(a => a.instId).join(',');
-  if (okxWS.subs === want) return;
-  clearTimeout(okxWS.subT);
+  const cur = okxWS.subs ? okxWS.subs.split(',') : [];
+  const added = okxSubArgs().filter(a => cur.indexOf(a.instId) < 0);
+  if (!added.length || okxWS.subT) return;
   okxWS.subT = setTimeout(() => {
     okxWS.subT = null;
-    if (state.settings.refresh === 0 || okxWS.state !== 'open') return;
-    if (okxWS.subs === okxSubArgs().map(a => a.instId).join(',')) return;
-    closeOkxWS(true);
-    setTimeout(() => { if (state.settings.refresh !== 0) connectOkxWS(); }, 200);
+    if (state.settings.refresh === 0 || okxWS.state !== 'open' || !okxWS.ws) return;
+    const c2 = okxWS.subs ? okxWS.subs.split(',') : [];
+    const add2 = okxSubArgs().filter(a => c2.indexOf(a.instId) < 0);
+    if (!add2.length) return;
+    try {
+      for (let i = 0; i < add2.length; i += 40) okxWS.ws.send(JSON.stringify({ op: 'subscribe', args: add2.slice(i, i + 40) }));
+      okxWS.subs = c2.concat(add2.map(a => a.instId)).join(',');
+    } catch (_) {
+      closeOkxWS(true);
+      setTimeout(() => { if (state.settings.refresh !== 0) connectOkxWS(); }, 200);
+    }
   }, 600);
 }
 
