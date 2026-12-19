@@ -2370,6 +2370,45 @@ main{
 .ov-note{
   margin:0; padding:0 11px 11px; font-size:9px; line-height:1.55; color:var(--tx-3); letter-spacing:-.2px;
 }
+/* v4.9.9 · 카테고리 필터 칩(전체·국내·지수·ETF·원자재·미장·환율) · 더보기 · 그룹 머리글 */
+.ov-cats{
+  display:flex; flex-wrap:wrap; gap:5px; padding:0 1px 8px; margin:0 -1px;
+}
+.ov-cat{
+  flex:0 0 auto; display:inline-flex; align-items:center; gap:3px;
+  height:26px; padding:0 9px; border-radius:999px;
+  font-size:10.5px; font-weight:800; letter-spacing:-.25px; white-space:nowrap;
+  color:var(--tx-2); background:color-mix(in srgb, var(--card-2) 78%, transparent);
+  border:1px solid color-mix(in srgb, var(--gold) 16%, var(--line));
+  transition:background .15s, color .15s, border-color .15s;
+}
+.ov-cat .ov-ci{ font-style:normal; font-size:11px; line-height:1; }
+.ov-cat.on{
+  color:#1a1302; background:linear-gradient(180deg,#f7d068,#e8b23a);
+  border-color:color-mix(in srgb, var(--gold) 70%, #fff);
+  box-shadow:0 2px 8px rgba(240,185,11,.22);
+}
+:root[data-theme="light"] .ov-cat.on{ color:#2a1f00; }
+.ov-cat:active{ transform:translateY(1px); }
+.ov-list{ display:flex; flex-direction:column; gap:6px; }
+.ov-sec{
+  display:flex; align-items:center; gap:5px; margin:5px 2px 0;
+  font-size:10px; font-weight:800; letter-spacing:-.2px; color:#c9b382;
+}
+.ov-sec:first-child{ margin-top:0; }
+.ov-sec::after{ content:''; flex:1 1 auto; height:1px; background:color-mix(in srgb, var(--gold) 16%, transparent); }
+.ov-sec em{ font-style:normal; font-size:9px; font-weight:800; color:var(--tx-3); }
+.ov-more{
+  display:flex; align-items:center; justify-content:center; gap:5px; width:100%;
+  margin-top:7px; height:34px; border-radius:10px;
+  font-size:11px; font-weight:800; letter-spacing:-.25px;
+  color:#ffd98a; background:color-mix(in srgb, var(--gold) 9%, transparent);
+  border:1px solid color-mix(in srgb, var(--gold) 30%, var(--line));
+}
+.ov-more i{ font-style:normal; font-size:8px; opacity:.8; }
+.ov-more:active{ background:color-mix(in srgb, var(--gold) 16%, transparent); }
+.ov-d .ov-p{ margin-left:auto; }
+:root[data-theme="light"] .ov-sec, :root[data-theme="light"] .ov-more{ color:#8a6a12; }
 @media (min-width:1024px){
   .ovwrap{ padding:16px 24px 0; }
   .ovwrap-stk{ padding:10px 0 0; }
@@ -2388,8 +2427,16 @@ main{
   .ov-k{ font-size:18px; }
   .ov-d{ font-size:11px; }
   .ov-note{ padding:0 16px 13px; font-size:10px; }
+  .ov-cats{ gap:6px; padding-bottom:10px; }
+  .ov-cat{ height:30px; padding:0 12px; font-size:11.5px; }
+  .ov-cat .ov-ci{ font-size:12px; }
+  .ov-more{ height:38px; font-size:12px; }
+  .ov-sec{ font-size:11px; }
   .ov-t[data-ovopen]:hover{ background:var(--card-2); border-color:color-mix(in srgb, var(--gold) 34%, var(--line)); }
   .ov-tg:hover{ background:var(--card); color:var(--tx); }
+  .ov-cat:hover{ background:var(--card-2); color:var(--tx); }
+  .ov-cat.on:hover{ color:#1a1302; }
+  .ov-more:hover{ background:color-mix(in srgb, var(--gold) 16%, transparent); }
 }
 
 /* ═════════ v4.9.6 · 🌙 주말·야간 해외 추정가 상세 차트 시트 (cat:'ovref') ═════════

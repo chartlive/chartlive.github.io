@@ -117,8 +117,11 @@
  *          v480_widgets.js·app.js·i18n-data.js ?v= 4.9.8a · 캐시 ml-v4.9.8a.
  * v4.9.8b: 🕯️ 기도 목록 십자가 중립화 — 카드 상단 배지 '✝ AMEN' → '🕯️ PRAY' · 전광판·닉네임 앞 '✝' → '🕯️',
  *          v480_widgets.js ?v= 4.9.8b · 캐시 ml-v4.9.8b.
+ * v4.9.9: 🌙 주말·야간 해외 추정가 40종 대확장 — 카테고리 칩(전체·국내·지수·ETF·원자재·미장·환율) ·
+ *          워커 /kr/overseas-ref · /kr/overseas-candles 전 종목(지수·원자재·환율·미국 인기주) · 캡처 카드 카테고리 —
+ *          전 ?v= 쿼리 4.9.9 · 캐시 ml-v4.9.9.
  */
-const VERSION = 'ml-v4.9.8b';
+const VERSION = 'ml-v4.9.9';
 const SHELL = [
   './',
   './index.html',

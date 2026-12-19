@@ -1510,16 +1510,57 @@ async function hangangTemp() {
      (OKX · KuCoin · Gate 공개 API) 가격 × 실시간 원/달러 환율 = 원화 환산 '추정가'.
    · KRX 공식 시세가 아니다. 국내 종가(네이버) 대비 등락률(pctVsClose)을 함께 계산해
      주말에 갭이 얼마나 벌어졌는지 볼 수 있게 한다.
+   · v4.9.9 · 8종 → 40종 대확장: 국내(10) · 지수/ETF(7) · 원자재(4) · 미국 인기주(17) · 환율(2).
+     group('kr'|'idx'|'cmd'|'us'|'fx') · unit('krw'|'pt'|'usd'|'fx') · digits 를 항목마다 내려준다.
+     해외 시세는 OKX SWAP 1방 + Gate USDT 무기한 1방(총 2회 호출)으로 전 종목을 한꺼번에 받는다.
+     해외 종목 등락률은 OKX sodUtc0(UTC 0시 = 한국 09:00) 우선, 없으면 Gate 24시간 변동 기준(basis).
    · KV 쓰기 0 — Edge Cache 10초 + 인메모리, 실패 시 직전 성공본(edgeGetJsonAny)으로 폴백. */
 const KR_OV = [
-  { code: '005930', name: '삼성전자', sym: 'SAMSUNG', kind: 'stock', naver: '005930' },
-  { code: '000660', name: 'SK하이닉스', sym: 'SKHYNIX', kind: 'stock', naver: '000660' },
-  { code: '005380', name: '현대차', sym: 'HYUNDAI', kind: 'stock', naver: '005380' },
-  { code: '009150', name: '삼성전기', sym: 'SAMSUNGEM', kind: 'stock', naver: '009150' },
-  { code: '035420', name: 'NAVER', sym: 'NAVER', kind: 'stock', naver: '035420' },
-  { code: '066570', name: 'LG전자', sym: 'LGELECTRONICS', kind: 'stock', naver: '066570' },
-  { code: 'KR200', name: '코스피200', sym: 'KR200', kind: 'index', naver: 'KPI200' },
-  { code: 'EWY', name: '한국 MSCI ETF', sym: 'EWY', kind: 'etf', naver: '' },
+  /* 🇰🇷 국내 — 원화 환산(코스피200은 포인트). 기존 국내 종가·환율 로직 그대로 */
+  { code: '005930', name: '삼성전자', nameEn: 'Samsung Electronics', sym: 'SAMSUNG', kind: 'stock', naver: '005930', group: 'kr', unit: 'krw', digits: 0 },
+  { code: '000660', name: 'SK하이닉스', nameEn: 'SK hynix', sym: 'SKHYNIX', kind: 'stock', naver: '000660', group: 'kr', unit: 'krw', digits: 0 },
+  { code: '005380', name: '현대차', nameEn: 'Hyundai Motor', sym: 'HYUNDAI', kind: 'stock', naver: '005380', group: 'kr', unit: 'krw', digits: 0 },
+  { code: '009150', name: '삼성전기', nameEn: 'Samsung Electro-Mechanics', sym: 'SAMSUNGEM', kind: 'stock', naver: '009150', group: 'kr', unit: 'krw', digits: 0, gateOnly: true },
+  { code: '035420', name: 'NAVER', nameEn: 'NAVER', sym: 'NAVER', kind: 'stock', naver: '035420', group: 'kr', unit: 'krw', digits: 0 },
+  { code: '066570', name: 'LG전자', nameEn: 'LG Electronics', sym: 'LGELECTRONICS', kind: 'stock', naver: '066570', group: 'kr', unit: 'krw', digits: 0 },
+  { code: 'KR200', name: '코스피200', nameEn: 'KOSPI 200', sym: 'KR200', kind: 'index', naver: 'KPI200', group: 'kr', unit: 'pt', digits: 2 },
+  { code: 'EWY', name: '한국 ETF(EWY)', nameEn: 'Korea ETF (EWY)', sym: 'EWY', kind: 'etf', naver: '', group: 'kr', unit: 'krw', digits: 0 },
+  { code: 'CSOPSAMSUNG2L', name: '삼성전자 2X', nameEn: 'CSOP Samsung 2x', sym: 'CSOPSAMSUNG2L', kind: 'etf', naver: '', group: 'kr', unit: 'krw', digits: 0 },
+  { code: 'CSOPSKHYNIX2L', name: 'SK하이닉스 2X', nameEn: 'CSOP SK hynix 2x', sym: 'CSOPSKHYNIX2L', kind: 'etf', naver: '', group: 'kr', unit: 'krw', digits: 0 },
+  /* 📊 지수·ETF — 포인트(pt)·달러(usd) 그대로 표시 */
+  { code: 'NAS100', name: '나스닥100', nameEn: 'Nasdaq 100', sym: 'NAS100', kind: 'index', naver: '', group: 'idx', unit: 'pt', digits: 1, gateOnly: true },
+  { code: 'SPX500', name: 'S&P500', nameEn: 'S&P 500', sym: 'SPX500', kind: 'index', naver: '', group: 'idx', unit: 'pt', digits: 1, gateOnly: true },
+  { code: 'QQQ', name: '나스닥 ETF(QQQ)', nameEn: 'Nasdaq 100 ETF (QQQ)', sym: 'QQQ', kind: 'etf', naver: '', group: 'idx', unit: 'usd', digits: 2 },
+  { code: 'SPY', name: 'S&P500 ETF(SPY)', nameEn: 'S&P 500 ETF (SPY)', sym: 'SPY', kind: 'etf', naver: '', group: 'idx', unit: 'usd', digits: 2 },
+  { code: 'TQQQ', name: '나스닥 3배 롱(TQQQ)', nameEn: 'Nasdaq 3x Long (TQQQ)', sym: 'TQQQ', kind: 'etf', naver: '', group: 'idx', unit: 'usd', digits: 2, okxOnly: true },
+  { code: 'SQQQ', name: '나스닥 3배 인버스(SQQQ)', nameEn: 'Nasdaq 3x Inverse (SQQQ)', sym: 'SQQQ', kind: 'etf', naver: '', group: 'idx', unit: 'usd', digits: 2 },
+  { code: 'TLT', name: '미국 20년 국채(TLT)', nameEn: 'US 20Y Treasury (TLT)', sym: 'TLT', kind: 'etf', naver: '', group: 'idx', unit: 'usd', digits: 2 },
+  /* 🛢️ 원자재 — 달러(usd) 그대로 표시 */
+  { code: 'XAU', name: '금', nameEn: 'Gold', sym: 'XAU', kind: 'cmd', naver: '', group: 'cmd', unit: 'usd', digits: 2 },
+  { code: 'XAG', name: '은', nameEn: 'Silver', sym: 'XAG', kind: 'cmd', naver: '', group: 'cmd', unit: 'usd', digits: 2 },
+  { code: 'CL', name: 'WTI 원유', nameEn: 'WTI Crude', sym: 'CL', kind: 'cmd', naver: '', group: 'cmd', unit: 'usd', digits: 2 },
+  { code: 'NG', name: '천연가스', nameEn: 'Natural Gas', sym: 'NG', kind: 'cmd', naver: '', group: 'cmd', unit: 'usd', digits: 2 },
+  /* 🇺🇸 미국 인기주 — 달러(usd) 그대로 표시 */
+  { code: 'NVDA', name: '엔비디아', nameEn: 'NVIDIA', sym: 'NVDA', kind: 'us', naver: '', group: 'us', unit: 'usd', digits: 2 },
+  { code: 'TSLA', name: '테슬라', nameEn: 'Tesla', sym: 'TSLA', kind: 'us', naver: '', group: 'us', unit: 'usd', digits: 2 },
+  { code: 'AAPL', name: '애플', nameEn: 'Apple', sym: 'AAPL', kind: 'us', naver: '', group: 'us', unit: 'usd', digits: 2 },
+  { code: 'MSFT', name: '마이크로소프트', nameEn: 'Microsoft', sym: 'MSFT', kind: 'us', naver: '', group: 'us', unit: 'usd', digits: 2 },
+  { code: 'AMZN', name: '아마존', nameEn: 'Amazon', sym: 'AMZN', kind: 'us', naver: '', group: 'us', unit: 'usd', digits: 2 },
+  { code: 'GOOGL', name: '구글(알파벳)', nameEn: 'Alphabet (Google)', sym: 'GOOGL', kind: 'us', naver: '', group: 'us', unit: 'usd', digits: 2 },
+  { code: 'META', name: '메타', nameEn: 'Meta', sym: 'META', kind: 'us', naver: '', group: 'us', unit: 'usd', digits: 2 },
+  { code: 'AMD', name: 'AMD', nameEn: 'AMD', sym: 'AMD', kind: 'us', naver: '', group: 'us', unit: 'usd', digits: 2 },
+  { code: 'AVGO', name: '브로드컴', nameEn: 'Broadcom', sym: 'AVGO', kind: 'us', naver: '', group: 'us', unit: 'usd', digits: 2 },
+  { code: 'MU', name: '마이크론', nameEn: 'Micron', sym: 'MU', kind: 'us', naver: '', group: 'us', unit: 'usd', digits: 2 },
+  { code: 'TSM', name: 'TSMC', nameEn: 'TSMC', sym: 'TSM', kind: 'us', naver: '', group: 'us', unit: 'usd', digits: 2 },
+  { code: 'PLTR', name: '팔란티어', nameEn: 'Palantir', sym: 'PLTR', kind: 'us', naver: '', group: 'us', unit: 'usd', digits: 2 },
+  { code: 'COIN', name: '코인베이스', nameEn: 'Coinbase', sym: 'COIN', kind: 'us', naver: '', group: 'us', unit: 'usd', digits: 2 },
+  { code: 'MSTR', name: '스트래티지(MSTR)', nameEn: 'Strategy (MSTR)', sym: 'MSTR', kind: 'us', naver: '', group: 'us', unit: 'usd', digits: 2 },
+  { code: 'IONQ', name: '아이온큐', nameEn: 'IonQ', sym: 'IONQ', kind: 'us', naver: '', group: 'us', unit: 'usd', digits: 2 },
+  { code: 'ORCL', name: '오라클', nameEn: 'Oracle', sym: 'ORCL', kind: 'us', naver: '', group: 'us', unit: 'usd', digits: 2 },
+  { code: 'CPNG', name: '쿠팡', nameEn: 'Coupang', sym: 'CPNG', kind: 'us', naver: '', group: 'us', unit: 'usd', digits: 2, gateOnly: true },
+  /* 💱 환율 — 소수점 4자리 */
+  { code: 'EURUSD', name: '유로/달러', nameEn: 'EUR/USD', sym: 'EURUSD', kind: 'fx', naver: '', group: 'fx', unit: 'fx', digits: 4, gateOnly: true },
+  { code: 'GBPUSD', name: '파운드/달러', nameEn: 'GBP/USD', sym: 'GBPUSD', kind: 'fx', naver: '', group: 'fx', unit: 'fx', digits: 4, gateOnly: true },
 ];
 const KR_OV_KEY = 'kr_overseas_ref_v1';
 async function krOvFetchJSON(url, timeout) {
@@ -1534,7 +1575,7 @@ async function krOvFetchJSON(url, timeout) {
     return await r.json();
   } finally { clearTimeout(timer); }
 }
-/* OKX SWAP — instId 'SAMSUNG-USDT-SWAP' · last / open24h / sodUtc8 */
+/* OKX SWAP — instId 'SAMSUNG-USDT-SWAP' · last / open24h / sodUtc0(UTC 0시 = 한국 09:00 시가) */
 async function krOvOkx() {
   const j = await krOvFetchJSON('https://www.okx.com/api/v5/market/tickers?instType=SWAP', 9000);
   const arr = (j && j.data) || [];
@@ -1543,10 +1584,10 @@ async function krOvOkx() {
     const id = String(x.instId || '');
     const mm = /^([A-Z0-9]+)-USDT-SWAP$/.exec(id);
     if (!mm) continue;
-    const last = num(x.last), open = num(x.open24h);
+    const last = num(x.last), open = num(x.open24h), sod = num(x.sodUtc0);
     if (!(last > 0)) continue;
     const pct = open > 0 ? (last / open - 1) * 100 : NaN;
-    m.set(mm[1], { usd: last, pct, ts: num(x.ts) || Date.now(), src: 'OKX' });
+    m.set(mm[1], { usd: last, pct, sod: sod > 0 ? sod : NaN, ts: num(x.ts) || Date.now(), src: 'OKX' });
   }
   return m;
 }
@@ -1644,45 +1685,77 @@ async function krOverseasRef() {
   ]);
   const fx = fxR && fxR.value > 0 ? fxR.value : 0;
   const closes = closeR || {};
-  const need = KR_OV.filter((x) => !(okxR && okxR.get(x.sym)) || !(gateR && gateR.get(x.sym)));
+  /* v4.9.9 · KuCoin 은 OKX·Gate 어느 쪽에도 없는 종목이 있을 때만 부른다 — 평소 OKX 1방 + Gate 1방(총 2회) */
+  const need = KR_OV.filter((x) => !(okxR && okxR.get(x.sym)) && !(gateR && gateR.get(x.sym)));
   const kuR = need.length ? await krOvKucoin().catch(() => null) : null;
   const sources = [okxR, gateR, kuR].filter(Boolean);
   const items = [];
   const missing = [];
+  /* 직전 종가의 단위 표기 — 국내 주식 원화↔USD, 해외는 각 unit 그대로 */
+  const prevUnitOf = (def) => (def.unit === 'pt' ? 'PT' : def.unit === 'usd' ? 'USD' : def.unit === 'fx' ? 'FX' : 'KRW');
+  const rnd = (v, d) => { const m = Math.pow(10, d == null ? 2 : d); return Math.round(v * m) / m; };
   for (const def of KR_OV) {
     let hit = null;
     for (const m of sources) {
       const e = m.get(def.sym);
       if (!e || !(e.usd > 0)) continue;
-      /* Gate 의 KR200 계약은 '지수 ÷ 원달러' 단위 — 포인트로 되돌려 검증·표시한다 */
-      const usdE = def.kind === 'index' && e.src === 'Gate' && fx > 0 ? e.usd * fx : e.usd;
+      /* Gate 의 KR200 계약만 '지수 ÷ 원달러' 단위 — 포인트로 되돌려 검증·표시한다(NAS100·SPX500 은 이미 포인트) */
+      const usdE = def.sym === 'KR200' && e.src === 'Gate' && fx > 0 ? e.usd * fx : e.usd;
       if (!krOvAccept(def.sym, usdE, fx, closes)) continue;
       hit = Object.assign({}, e, { usd: usdE });
       break;
     }
     if (!hit) { missing.push(def.sym); continue; }
     const usd = hit.usd;
-    const isPt = def.kind === 'index';
+    const group = def.group || 'kr';
+    const unit = def.unit || (def.kind === 'index' ? 'pt' : 'krw');
+    const digits = Number.isFinite(def.digits) ? def.digits : (unit === 'fx' ? 4 : unit === 'krw' ? 0 : 2);
+    const isPt = unit === 'pt';
+    const isKr = group === 'kr';
     const c = closes[def.naver || def.code];
-    const isUsd = isPt || (c && c.unit === 'USD');
-    const krw = fx > 0 && !isPt ? Math.round(usd * fx) : null;
-    let prevClose = c && c.p > 0 ? c.p : null;
-    let pctVsClose = null;
-    if (prevClose && usd > 0) {
-      const nowK = isUsd ? usd : (krw || usd * fx);
-      pctVsClose = (nowK / prevClose - 1) * 100;
-      if (Math.abs(pctVsClose) > 40) pctVsClose = null;   /* 기준 불일치(단위·상장 오류) 방어 */
+    const krw = (isKr && !isPt && fx > 0) ? Math.round(usd * fx) : null;
+    const level = isPt ? rnd(usd, 2) : null;
+    let basis = 'close';                      /* 'close'(국내 종가) · 'utc0'(OKX UTC 0시) · '24h'(Gate 24시간) */
+    let prevClose = null, prevCloseUnit = '', pctVsClose = null;
+    if (isKr && c && c.p > 0) {
+      /* 기존 국내 로직 그대로 — 국내 종가(네이버) 또는 EWY 야후 전일 종가 대비 */
+      prevClose = c.p;
+      prevCloseUnit = isPt ? 'PT' : (c.unit === 'USD' ? 'USD' : 'KRW');
+      const nowK = (isPt || c.unit === 'USD') ? usd : (krw || usd * fx);
+      if (usd > 0) {
+        pctVsClose = (nowK / prevClose - 1) * 100;
+        if (Math.abs(pctVsClose) > 40) pctVsClose = null;   /* 기준 불일치(단위·상장 오류) 방어 */
+      }
+    } else if (usd > 0) {
+      /* 해외 종목(지수·원자재·미국 주식·환율)과 국내 종가 기준이 없는 2X ETF — OKX sodUtc0 우선, 없으면 Gate 24시간 변동 */
+      const sod = num(hit.sod);
+      if (sod > 0) {
+        basis = 'utc0';
+        prevClose = sod;
+        prevCloseUnit = (isKr && !isPt) ? 'USD' : prevUnitOf(def);
+        pctVsClose = (usd / sod - 1) * 100;
+      } else if (Number.isFinite(hit.pct)) {
+        basis = '24h';
+        pctVsClose = hit.pct;
+        prevClose = usd / (1 + hit.pct / 100);
+        prevCloseUnit = (isKr && !isPt) ? 'USD' : prevUnitOf(def);
+      }
+      if (pctVsClose != null && Math.abs(pctVsClose) > 60) pctVsClose = null;   /* 기준 불일치 방어 */
     }
+    const price = isKr ? (isPt ? level : krw) : rnd(usd, digits);
     items.push({
-      code: def.code, name: def.name, kind: def.kind, sym: def.sym,
-      unit: isPt ? 'PT' : 'USD',
-      usdPrice: Math.round(usd * 10000) / 10000,
-      level: isPt ? Math.round(usd * 100) / 100 : null,
+      code: def.code, name: def.name, nameEn: def.nameEn || def.name, kind: def.kind, sym: def.sym,
+      group, unit, digits,
+      price,
+      usdPrice: rnd(usd, 4),
+      level,
       krwPrice: krw,
       pct24h: Number.isFinite(hit.pct) ? Math.round(hit.pct * 100) / 100 : null,
       exchange: hit.src,
-      prevClose: prevClose, prevCloseUnit: isUsd ? (isPt ? 'PT' : 'USD') : (prevClose ? 'KRW' : ''),
+      prevClose: prevClose > 0 ? rnd(prevClose, unit === 'krw' ? 2 : 4) : null,
+      prevCloseUnit: prevClose > 0 ? prevCloseUnit : '',
       pctVsClose: pctVsClose == null ? null : Math.round(pctVsClose * 100) / 100,
+      basis,
       ts: hit.ts || now,
     });
   }
@@ -1692,11 +1765,12 @@ async function krOverseasRef() {
   const weekend = wd === 0 || wd === 6;
   const krOpen = !weekend && mins >= 9 * 60 && mins < 15 * 60 + 30;
   return {
-    ok: items.length > 0 && fx > 0, v: '4.9.5', ts: now,
+    ok: items.length > 0 && fx > 0, v: '4.9.9', ts: now,
     usdkrw: fx > 0 ? { value: Math.round(fx * 100) / 100, src: fxR.src, ts: fxR.ts } : null,
     weekend, krOpen, phase: weekend ? '주말' : (krOpen ? '정규장' : '장 마감'),
     items, missing,
-    note: '해외 거래소 24시간 무기한 선물(OKX·KuCoin·Gate) 가격 × 원/달러 환율로 계산한 추정가입니다. KRX 공식 시세가 아닙니다.',
+    groups: ['kr', 'idx', 'cmd', 'us', 'fx'],
+    note: '해외 거래소 24시간 무기한 선물(OKX·Gate) 시세 기준 추정가입니다. 국내 종목은 국내 종가 대비, 해외 종목(지수·원자재·미국 주식·환율)은 OKX UTC 0시(한국시간 09:00) 기준 또는 Gate 24시간 변동 기준입니다. KRX 공식 시세가 아닙니다.',
   };
 }
 /* Edge Cache 10초 + 인메모리, 실패 시 직전 성공본 */
@@ -1713,7 +1787,8 @@ async function krOverseasRefCached() {
 
 /* ═════════ v4.9.6 · 🌙 주말·야간 해외 추정가 24시간 캔들 (GET /kr/overseas-candles) ═════════
    · "주말 시세는 주말 전용 시세 차트로 안 되나? 코인 거래소 차트 있을 거 아니에요"
-   · id(또는 code) = 005930 · 000660 · 005380 · 009150 · 035420 · 066570 · KR200 · EWY
+   · v4.9.9 · KR_OV 40종 공용 매핑 — id(또는 code·sym) = 005930 … KR200 … NAS100 · XAU · NVDA · EURUSD 등 전 종목
+   · 국내(kr)는 원화 환산(× usdkrw · KR200 은 포인트), 해외(idx·cmd·us·fx)는 거래소 가격 그대로(pt·usd·fx)
    · tf = 1m | 5m | 15m | 1H | 4H | 1D  (60m·240m·D 같은 별칭도 받는다)
    · OKX 무기한 선물 캔들 우선 → Gate → KuCoin 폴백. OKX 에 없는 SAMSUNGEM(009150)은 Gate 우선.
    · 봉 값은 원화 환산(× usdkrw). KR200 은 포인트(pt) 그대로 — Gate KR200 계약은 '지수÷원달러'
@@ -1735,7 +1810,7 @@ const KR_OV_TF_ALIAS = {
 /* 주기별로 받아올 봉 수 — OKX 는 한 번에 300봉, 1m 만 history-candles 로 앞 구간을 이어 600봉 */
 const KR_OV_BARS = { '1m': 600, '5m': 300, '15m': 300, '1H': 300, '4H': 300, '1D': 300 };
 const KR_OV_GATE_LIM = { '1m': 1000, '5m': 600, '15m': 600, '1H': 500, '4H': 500, '1D': 300 };
-const KR_OVC_PREFIX = 'kr_ovc_v2:';
+const KR_OVC_PREFIX = 'kr_ovc_v3:';
 const krOvcKey = (code, tf) => KR_OVC_PREFIX + code + ':' + tf;
 const KR_OV_OKX_COOLDOWN = 45000;      /* OKX 가 재시도까지 막히면 45초 동안은 건너뛰어 응답 지연을 막는다 */
 
@@ -1821,18 +1896,25 @@ async function krOvRetry(fns, gaps) {
 }
 async function krOverseasCandles(idq, tfq) {
   const def = krOvCodeOf(idq);
-  if (!def) return { ok: false, error: 'unknown id', message: 'id 는 005930·000660·005380·009150·035420·066570·KR200·EWY 중 하나여야 해요', status: 400 };
+  if (!def) return { ok: false, error: 'unknown id', message: 'id 는 /kr/overseas-ref 의 종목 코드(005930·KR200·NAS100·XAU·NVDA 등) 중 하나여야 해요', status: 400 };
   const tfk = KR_OV_TF_ALIAS[String(tfq || '15m').trim().toLowerCase()];
   if (!tfk) return { ok: false, error: 'unknown tf', message: 'tf 는 1m·5m·15m·1H·4H·1D 중 하나여야 해요', status: 400 };
   const tf = KR_OV_TF[tfk];
-  const isPt = def.kind === 'index';
+  /* v4.9.9 · 확장 40종 공용 매핑 — group·unit·digits 로 국내(원화 환산) / 해외(포인트·달러·환율 그대로)를 가른다 */
+  const group = def.group || 'kr';
+  const unitL = def.unit || (def.kind === 'index' ? 'pt' : 'krw');
+  const digits = Number.isFinite(def.digits) ? def.digits : (unitL === 'fx' ? 4 : unitL === 'krw' ? 0 : 2);
+  const isKr = group === 'kr';
+  const isPt = unitL === 'pt';
   const okxInst = def.sym + '-USDT-SWAP', gateContract = def.sym + '_USDT', kuSym = def.sym + 'USDTM';
   const okxDown = Date.now() < num(gmemGet('kr_ovc_okx_down', 10 * 60000));
   const pFx = krOvFx().catch(() => null);                    /* 환율은 캔들 조회와 동시에 받는다 */
   const trace = [];
   let got = null;
-  /* SAMSUNGEM 은 OKX 미상장, KR200 은 Gate 계약이 실제 코스피200 지수(포인트)에 맞춰 움직여서 Gate 우선 */
-  const gateFirst = def.sym === 'SAMSUNGEM' || isPt;
+  /* SAMSUNGEM·Gate 전용(NAS100·SPX500·EURUSD·GBPUSD·CPNG)·KR200 은 Gate 우선 → 나머지는 OKX 우선.
+     Gate 전용 종목은 OKX 를 건드리지 않는다(OKX 에 없어 실패 → 공용 OKX 쿨다운만 걸리던 것을 방지) */
+  const gateFirst = def.sym === 'SAMSUNGEM' || def.sym === 'KR200' || !!def.gateOnly || (isKr && isPt);
+  const gateOnly = !!def.gateOnly || def.sym === 'SAMSUNGEM' || def.sym === 'KR200' || (isKr && isPt);
   const tryOKX = async (force) => {
     if ((gateFirst && !force) || okxDown) { trace.push('OKX skip'); return null; }
     try {
@@ -1871,27 +1953,31 @@ async function krOverseasCandles(idq, tfq) {
   };
   if (gateFirst) {
     got = await tryGate();
-    if (!got) got = await tryOKX(true);
+    if (!got && !gateOnly) got = await tryOKX(true);
   } else {
     got = await tryOKX();
-    if (!got) got = await tryGate();
+    if (!got && !def.okxOnly) got = await tryGate();
   }
-  if (!got) got = await tryKu();
+  if (!got && !gateOnly) got = await tryKu();
   const fxR = await pFx;
   if (!got) return { ok: false, error: 'overseas candles unavailable', message: '해외 캔들을 불러오지 못했어요 (OKX·Gate·KuCoin 요청 과다)', trace };
   const fx = fxR && fxR.value > 0 ? fxR.value : 0;
-  if (!(fx > 0)) return { ok: false, error: 'fx unavailable', message: '원/달러 환율을 불러오지 못했어요', trace };
+  if (isKr && !(fx > 0)) return { ok: false, error: 'fx unavailable', message: '원/달러 환율을 불러오지 못했어요', trace };
   const ex = got.exchange;
   const raw = got.candles;
-  /* 원화 환산 — 주식·ETF 는 × usdkrw(원), KR200 은 포인트 그대로. Gate KR200 계약은 '지수÷원달러' 단위라 × usdkrw */
-  const mul = isPt ? ((ex === 'OKX') ? 1 : fx) : fx;
-  const rnd = (v) => (isPt ? Math.round(v * 100) / 100 : Math.round(v));
+  /* 국내: 주식·ETF 는 × usdkrw(원), KR200 은 포인트 그대로(Gate KR200 계약만 '지수÷원달러' 단위라 × usdkrw).
+     해외(지수·원자재·미국 주식·환율): 거래소 가격을 그대로(pt/usd/fx) 쓴다 — 환율을 곱하지 않는다 */
+  const mul = isKr ? (isPt ? ((ex === 'OKX') ? 1 : fx) : fx) : 1;
+  const rnd = isKr
+    ? (v) => (isPt ? Math.round(v * 100) / 100 : Math.round(v))
+    : (v) => { const m = Math.pow(10, digits); return Math.round(v * m) / m; };
   const candles = raw.map((c) => ({
     t: c.t, o: rnd(c.o * mul), h: rnd(c.h * mul), l: rnd(c.l * mul), c: rnd(c.c * mul), v: c.v,
   }));
   const lastRaw = raw[raw.length - 1], last = candles[candles.length - 1];
   const usdLast = Math.round(lastRaw.c * 10000) / 10000;
-  /* 직전(금요일) 종가 — /kr/overseas-ref 와 같은 기준(네이버 국내 종가 · EWY 는 야후 전일 종가) */
+  /* 직전(금요일) 종가 — /kr/overseas-ref 와 같은 기준(국내는 네이버 국내 종가·EWY 는 야후 전일 종가,
+     해외는 OKX UTC 0시 또는 24시간 변동 기준) */
   let ref = null;
   try {
     const oldRef = await edgeGetJsonAny(KR_OV_KEY);
@@ -1899,21 +1985,26 @@ async function krOverseasCandles(idq, tfq) {
   } catch (_) {}
   let prevClose = ref ? num(ref.prevClose) : 0;
   let prevCloseUnit = ref ? String(ref.prevCloseUnit || '') : '';
-  if (!(prevClose > 0)) {
+  if (!(prevClose > 0) && isKr) {
     const cl = await krOvCloses().catch(() => ({}));
     const c = cl[def.naver || def.code];
     if (c && c.p > 0) { prevClose = c.p; prevCloseUnit = isPt ? 'PT' : (c.unit === 'USD' ? 'USD' : 'KRW'); }
   }
-  /* 차트 눈금과 같은 단위의 직전 종가 — EWY(달러)는 × 환율로 원화로 맞춘다 */
+  /* 차트 눈금과 같은 단위의 직전 종가 — 국내는 원화(또는 포인트)로 맞추고, 해외는 그대로 */
   let prevChart = null;
   if (prevClose > 0) {
-    if (isPt) prevChart = prevCloseUnit === 'PT' ? prevClose : (prevClose * fx);
-    else if (prevCloseUnit === 'USD') prevChart = prevClose * fx;
-    else prevChart = prevClose;
-    prevChart = isPt ? Math.round(prevChart * 100) / 100 : Math.round(prevChart);
+    if (isKr) {
+      if (isPt) prevChart = prevCloseUnit === 'PT' ? prevClose : (prevClose * fx);
+      else if (prevCloseUnit === 'USD') prevChart = prevClose * fx;
+      else prevChart = prevClose;
+      prevChart = isPt ? Math.round(prevChart * 100) / 100 : Math.round(prevChart);
+    } else {
+      const m = Math.pow(10, digits);
+      prevChart = Math.round(prevClose * m) / m;
+    }
   }
   let pctVsClose = (prevChart > 0 && last && last.c > 0) ? (last.c / prevChart - 1) * 100 : null;
-  if (pctVsClose != null && Math.abs(pctVsClose) > 40) pctVsClose = null;
+  if (pctVsClose != null && Math.abs(pctVsClose) > (isKr ? 40 : 60)) pctVsClose = null;
   /* 24시간 변동 — 봉 시계열에서 약 24시간 전 봉의 종가와 비교(같은 소스·같은 계산) */
   let pct24h = null;
   if (last && last.c > 0) {
@@ -1929,21 +2020,24 @@ async function krOverseasCandles(idq, tfq) {
   const wd = p.date.getUTCDay();
   const weekend = wd === 0 || wd === 6;
   return {
-    ok: true, v: '4.9.6', ts: Date.now(),
-    code: def.code, name: def.name, sym: def.sym, kind: def.kind, naver: def.naver || '',
-    unit: isPt ? 'PT' : 'KRW',
+    ok: true, v: '4.9.9', ts: Date.now(),
+    code: def.code, name: def.name, nameEn: def.nameEn || def.name, sym: def.sym, kind: def.kind, naver: def.naver || '',
+    group, digits,
+    unit: isKr ? (isPt ? 'PT' : 'KRW') : (unitL === 'pt' ? 'PT' : unitL === 'fx' ? 'FX' : 'USD'),
     exchange: ex, tf: tfk, bar: ex === 'OKX' ? tf.okx : ex === 'Gate' ? tf.gate : String(tf.ku),
-    usdkrw: { value: Math.round(fx * 100) / 100, src: fxR.src, ts: fxR.ts },
+    usdkrw: fx > 0 ? { value: Math.round(fx * 100) / 100, src: fxR.src, ts: fxR.ts } : null,
     candles, count: candles.length,
     last: { t: last.t, o: last.o, h: last.h, l: last.l, c: last.c, v: last.v },
-    lastUsd: isPt ? null : usdLast,
+    lastUsd: (unitL === 'krw' || unitL === 'usd') ? usdLast : null,
     prevClose: prevClose > 0 ? Math.round(prevClose * 100) / 100 : null,
     prevCloseUnit: prevClose > 0 ? prevCloseUnit : '',
     prevChart,
     pctVsClose: pctVsClose == null ? null : Math.round(pctVsClose * 100) / 100,
     pct24h,
     weekend, phase: weekend ? '주말' : '장외', trace,
-    note: '해외 거래소 24시간 무기한 선물(' + ex + ') 캔들을 원/달러 환율로 환산한 추정가입니다. KRX 공식 시세가 아닙니다.',
+    note: isKr
+      ? '해외 거래소 24시간 무기한 선물(' + ex + ') 캔들을 원/달러 환율로 환산한 추정가입니다. KRX 공식 시세가 아닙니다.'
+      : '해외 거래소 24시간 무기한 선물(' + ex + ') 캔들 그대로의 ' + (unitL === 'pt' ? '포인트' : unitL === 'fx' ? '환율' : '달러') + ' 시세입니다. KRX 공식 시세가 아닙니다.',
   };
 }
 /* Edge Cache 10초 + 인메모리, 실패 시 직전 성공본 — KV 쓰기 0 */
@@ -6026,7 +6120,7 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders() });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.9.4', site: '4.9.8', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.9.5', site: '4.9.9', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           kv: !!env.KIS_KV, ai: !!env.AI, aiModel: AI_OK_MODEL || '', gemini: geminiKeys(env).length, plazaAdmin: !!env.PLAZA_ADMIN_PIN,
           feats: ['hangang', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'plaza/admin', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'prayer/seeds', 'translate', 'ai/chat', 'share', 'report/daily', 'report/cron', 'short', 'report/v484', 'report/8slot', 'report/live', 'report/list', 'fut_intraday', 'fut_night', 'cftc', 'visit', 'crypto/liq', 'crypto/liq-heatmap'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
