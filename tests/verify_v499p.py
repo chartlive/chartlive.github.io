@@ -522,7 +522,9 @@ async def desktop_run(browser, base, tag):
     check(f"[{tag}] PC ＋ 버튼 → 1.5× ({sw3['zval']} · vis {sw3['zoomvis']})", abs(float(sw3["zoom"]) - 1.5) < 0.02 and sw3["zoomvis"] == "64", sw3["zoomvis"])
     await pg.evaluate("() => { document.querySelector('[data-liq-zact=\"reset\"]').click(); }")
     await pg.wait_for_timeout(200)
-    check(f"[{tag}] PC JS 예외 0 · 콘솔 오류 0", len(perr) == 0 and len([e for e in errs if "failed to load resource" not in e.lower() and "cors" not in e.lower()]) == 0, (perr[:2], errs[:2]))
+    dserrs = [e for e in errs if "429" not in e and "upbit" not in e.lower() and "cors" not in e.lower()
+              and "failed to load resource" not in e.lower() and "err_network" not in e.lower()]
+    check(f"[{tag}] PC JS 예외 0 · 콘솔 오류 0(외부 429·CORS·네트워크 제외)", len(perr) == 0 and len(dserrs) == 0, (perr[:2], dserrs[:2]))
     await ctx.close()
 
 
