@@ -348,6 +348,7 @@ async def mobile_run(browser, base_url, tag):
     # ── 🌙 홈 해외 추정가 — 타일 12종 기준 배지 ──
     await pg.evaluate("() => setNav('home')")
     okov = await wait_until(pg, "() => (OV.items || []).length === 40 && document.querySelectorAll('#hOvWrap .ov-t').length >= 12", 30000)
+    await wait_until(pg, "() => { const s = [...document.querySelectorAll('#hOvWrap .ov-t .ov-sp')]; return s.length >= 12 && s.filter(x => x.querySelector('svg')).length >= 12; }", 40000)
     await pg.wait_for_timeout(800)
     ov = await pg.evaluate(TILES_JS) if okov else None
     if ov:
@@ -630,6 +631,7 @@ async def pc_run(browser, base_url, tag):
     await pg.wait_for_timeout(800)
     await pg.evaluate("() => setNav('home')")
     okov = await wait_until(pg, "() => (OV.items || []).length === 40 && document.querySelectorAll('#hOvWrap .ov-t').length >= 12 && document.querySelectorAll('#hOvWrap .ov-t .ov-basis').length >= 12", 30000)
+    await wait_until(pg, "() => { const s = [...document.querySelectorAll('#hOvWrap .ov-t .ov-sp')]; return s.length >= 12 && s.filter(x => x.querySelector('svg')).length >= 12; }", 40000)
     await pg.wait_for_timeout(600)
     ov = await pg.evaluate(TILES_JS) if okov else None
     if ov:
