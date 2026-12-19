@@ -1,0 +1,10 @@
+{
+ "version": "v4.9.9a",
+ "tag": "local",
+ "pass": 35,
+ "fail": 1,
+ "failed": [
+  "알림 권한 — 문구 alDefault '허용 전 (버튼을 눌러 켜세요)' 4개국어 · alDefaultToast · alAsking 4개국어"
+ ],
+ "ts": "2026-12-19 13:58:32"
+}

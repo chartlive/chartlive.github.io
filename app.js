@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.9.9';   /* v4.9.9 · 🌙 주말·야간 해외 추정가 40종 대확장 — 카테고리 칩(전체·국내·지수·ETF·원자재·미장·환율) */
+const VERSION = 'v4.9.9a';   /* v4.9.9a · OKX 브라우저 직결 · 홈 상단 앱 설치 배너 · 알림 권한 요청 먹통/문구 수정 */
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');
@@ -2069,7 +2069,7 @@ const OV_SAY = {
     cardHeadL: '종목 · 거래소', cardHeadR: '추정가 · {b}',
     cardNote1: '해외 거래소 24시간 무기한 선물(OKX·Gate) 기준 추정가 · 국내는 원/달러 환율 환산.',
     cardNote2: '해외 종목은 UTC 0시(한국 09:00) 또는 24시간 변동 기준. 정규장 공식 시세가 아닙니다.',
-    cardFoot: '{t} KST · 추정가',
+    cardFoot: '{t} KST · 추정가', srcLbl: '출처 {s}',
     shareTitle: '🌙 주말·야간 해외 추정가 (KRX 공식 시세 아님)',
     shareBasis: '기준 {b} · 해외 선물 추정가',
     sheetEst: '추정가', statKrw: '원화 추정가', statPt: '코스피200 포인트', usdEst: '달러 환산', unitPt: '포인트',
@@ -2102,7 +2102,7 @@ const OV_SAY = {
     cardHeadL: 'Symbol · Venue', cardHeadR: 'Est. · {b}',
     cardNote1: '24h perpetual futures (OKX·Gate) · KR items converted at USD/KRW.',
     cardNote2: 'Global items: 00:00 UTC (09:00 KST) or 24h change. Not an official regular-session quote.',
-    cardFoot: '{t} KST · estimated price',
+    cardFoot: '{t} KST · estimated price', srcLbl: 'source {s}',
     shareTitle: '🌙 Weekend / after-hours overseas estimated price (estimate · not an official KRX quote)',
     shareBasis: 'basis {b} · futures estimate',
     sheetEst: 'est.', statKrw: 'KRW estimate', statPt: 'KOSPI 200 points', usdEst: 'USD eq.', unitPt: 'points',
@@ -2135,7 +2135,7 @@ const OV_SAY = {
     cardHeadL: '标的 · 交易所', cardHeadR: '推算价 · {b}',
     cardNote1: '海外交易所24小时永续合约(OKX·Gate)基准推算价 · 韩国标的按韩元/美元汇率换算。',
     cardNote2: '海外标的：UTC 0点（韩国09:00）或24小时变动基准。并非正规市场官方报价。',
-    cardFoot: '{t} KST · 推算价格',
+    cardFoot: '{t} KST · 推算价格', srcLbl: '来源 {s}',
     shareTitle: '🌙 周末·夜间海外推算价 (推算值 · 非 KRX 官方行情)',
     shareBasis: '基准 {b} · 期货推算',
     sheetEst: '推算价', statKrw: '韩元推算价', statPt: 'KOSPI 200 点位', usdEst: '美元折算', unitPt: '点',
@@ -2168,7 +2168,7 @@ const OV_SAY = {
     cardHeadL: '銘柄 · 取引所', cardHeadR: '推定価格 · {b}',
     cardNote1: '海外取引所の24時間無期限先物(OKX·Gate)基準の推定価格・韓国銘柄はウォン/ドル為替で換算。',
     cardNote2: '海外銘柄はUTC 0時（韓国09:00）または24時間変動基準。通常取引の公式価格ではありません。',
-    cardFoot: '{t} KST · 推定価格',
+    cardFoot: '{t} KST · 推定価格', srcLbl: '出典 {s}',
     shareTitle: '🌙 週末・夜間の海外推定価格 (推定値 · KRX 公式価格ではありません)',
     shareBasis: '基準 {b} · 先物推定',
     sheetEst: '推定価格', statKrw: 'ウォン推定価格', statPt: 'KOSPI 200 ポイント', usdEst: 'ドル換算', unitPt: 'ポイント',
@@ -2287,6 +2287,112 @@ function ovStamp(ms) {
   return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}`;
 }
 
+/* ══════════════════════════════════════════════════════════════
+   v4.9.9a · 🔌 OKX 브라우저 직결 (1순위)
+   ─ 워커의 클라우드플레어 공유 IP 는 OKX 에 429 로 자주 막혀 Gate 로 떨어진다.
+     사용자 브라우저(한국 IP)에서 OKX 공개 API 를 직접 불러 OKX 시세·캔들을 우선 쓰고,
+     실패·타임아웃(3.5초)이면 워커 응답(Gate 폴백)을 조용히 유지한다(에러 토스트 금지).
+   ══════════════════════════════════════════════════════════════ */
+const OV_SYM = {
+  '005930': 'SAMSUNG', '000660': 'SKHYNIX', '005380': 'HYUNDAI', '009150': 'SAMSUNGEM',
+  '035420': 'NAVER', '066570': 'LGELECTRONICS',
+};
+/* OKX 에 상장이 없어 Gate 로만 받는 6종 — 직결 시도도 하지 않는다 */
+const OV_GATE_ONLY = ['009150', 'NAS100', 'SPX500', 'CPNG', 'EURUSD', 'GBPUSD'];
+function ovSymOf(code) { return OV_SYM[code] || code; }
+function ovOkxBarOf(apiTf) {
+  const t = String(apiTf || '').toUpperCase();
+  if (t === '1H' || t === '4H' || t === '1D') return t;
+  return String(apiTf || '15m').toLowerCase();
+}
+async function ovDirectJSON(url, ms) {
+  const ctl = new AbortController();
+  const tmr = setTimeout(() => { try { ctl.abort(); } catch (_) {} }, ms || 3500);
+  try {
+    const r = await fetch(url, { signal: ctl.signal, headers: { accept: 'application/json' }, cache: 'no-store' });
+    if (!r.ok) throw new Error('http ' + r.status);
+    const j = await r.json();
+    if (j && j.code != null && String(j.code) !== '0') throw new Error('okx ' + j.code);
+    return j;
+  } finally { clearTimeout(tmr); }
+}
+async function ovOkxTickers() {
+  const j = await ovDirectJSON('https://www.okx.com/api/v5/market/tickers?instType=SWAP', 3500);
+  const arr = (j && Array.isArray(j.data)) ? j.data : [];
+  const m = new Map();
+  for (const x of arr) {
+    const mm = /^([A-Z0-9]+)-USDT-SWAP$/.exec(String((x && x.instId) || ''));
+    if (!mm) continue;
+    const last = num(x.last), sod = num(x.sodUtc0), open = num(x.open24h);
+    if (!(last > 0)) continue;
+    m.set(mm[1], { last, sod: sod > 0 ? sod : NaN, open: open > 0 ? open : NaN });
+  }
+  if (!m.size) throw new Error('OKX tickers empty');
+  return m;
+}
+/* OKX 응답으로 OV.items 를 덮어쓴다 — 국내는 원화 환산(×usdkrw) 후 국내 종가 기준 등락 유지,
+   해외는 OKX sodUtc0(UTC 0시 = 한국 09:00) 기준 등락, 없으면 24시간(open24h) 변동 */
+function applyOvOkx(m) {
+  if (!m || !m.size) return 0;
+  const fx = OV.usdkrw;
+  const rnd = (v, d) => { const p = Math.pow(10, d == null ? 2 : d); return Math.round(v * p) / p; };
+  let n = 0;
+  OV.items.forEach((row) => {
+    const code = String(row.code || '').toUpperCase();
+    if (OV_GATE_ONLY.includes(code)) return;
+    const e = m.get(ovSymOf(code));
+    if (!e || !(e.last > 0)) return;
+    const unit = String(row.unit || 'krw').toLowerCase();
+    const digits = ovDigitsOf(row);
+    const isKr = row.group === 'kr';
+    const isPt = unit === 'pt';
+    let price;
+    if (unit === 'krw') {
+      if (!(isNum(fx) && fx > 0)) return;               /* 환율이 없으면 워커 값을 그대로 둔다 */
+      price = Math.round(e.last * fx);
+    } else {
+      price = rnd(e.last, digits);
+    }
+    const prevRaw = num(row.prevClose);
+    const prevUnit = String(row.prevCloseUnit || '').toUpperCase();
+    const prevUnitOfRow = isPt ? 'PT' : unit === 'usd' ? 'USD' : unit === 'fx' ? 'FX' : 'KRW';
+    row.price = price; row.usd = e.last;
+    if (unit === 'krw') row.krw = price;
+    if (isPt) row.pt = price;
+    if (isKr && prevRaw > 0) {
+      /* 국내 — 국내 종가(또는 EWY 달러 전일 종가) 기준 등락 유지 */
+      const base = (prevUnit === 'USD' && isNum(fx) && fx > 0) ? prevRaw * fx : prevRaw;
+      if (base > 0) row.pct = rnd((price / base - 1) * 100, 2);
+      row.basis = 'close';
+    } else if (e.sod > 0) {
+      row.basis = 'utc0';
+      row.prevClose = rnd(e.sod, unit === 'krw' ? 2 : 4);
+      row.prevCloseUnit = (isKr && !isPt) ? 'USD' : prevUnitOfRow;
+      row.pct = rnd((e.last / e.sod - 1) * 100, 2);
+    } else if (e.open > 0) {
+      row.basis = '24h';
+      row.pct = rnd((e.last / e.open - 1) * 100, 2);
+      row.prevClose = rnd(e.last / (1 + row.pct / 100), unit === 'krw' ? 2 : 4);
+      row.prevCloseUnit = (isKr && !isPt) ? 'USD' : prevUnitOfRow;
+    }
+    if (e.open > 0) row.p24 = rnd((e.last / e.open - 1) * 100, 2);
+    row.ex = 'OKX';
+    n++;
+  });
+  return n;
+}
+/* 지금 목록에 실제로 반영된 출처 — 'OKX', 'Gate', 섞이면 'OKX · Gate' */
+function ovSrcSummary() {
+  const s = new Set();
+  (OV.items || []).forEach((x) => { if (x && x.ex) s.add(String(x.ex)); });
+  const order = ['OKX', 'Gate', 'KuCoin'];
+  const arr = order.filter((k) => s.has(k)).concat([...s].filter((k) => !order.includes(k)));
+  return arr.join(' · ');
+}
+function ovSaveCache() {
+  try { LS.set(OV_KEY.cache, { t: OV.at, ts: OV.ts, usdkrw: OV.usdkrw, items: OV.items }); } catch (_) {}
+}
+
 /* ── 응답 정규화 — 워커 필드 이름이 조금 달라도(code/sym, usdPrice/usd …) 받아낸다 ── */
 function ovKeyOf(v) { return String(v == null ? '' : v).toUpperCase().replace(/[^0-9A-Z]/g, ''); }
 function ovFind(arr, m) {
@@ -2369,9 +2475,20 @@ async function loadOvRef() {
   OV.busy = true;
   const my = ++OV.seq;
   try {
-    const j = await mlApiJSON('/kr/overseas-ref', 15000);
+    /* v4.9.9a · 워커 40종 뼈대 + OKX 브라우저 직결을 동시에 — OKX 가 오면 워커 값 위에 덮어쓴다 */
+    const [jw, okx] = await Promise.all([
+      mlApiJSON('/kr/overseas-ref', 15000).catch((e) => ({ __err: e })),
+      ovOkxTickers().catch(() => null),
+    ]);
     if (my !== OV.seq) return OV.items;
-    applyOvRef(j);
+    let ok = false;
+    if (jw && !jw.__err) ok = applyOvRef(jw);
+    else if (!OV.items.length) OV.err = String((jw && jw.__err && jw.__err.message) || 'overseas-ref');
+    /* OKX 직결 성공 — 실패하면 조용히 워커 응답(기존 폴백) 유지, 에러 토스트 없음 */
+    if (okx) {
+      const n = applyOvOkx(okx);
+      if (n) { OV.okx = n; OV.at = Date.now(); ovSaveCache(); }
+    }
   } catch (e) {
     if (my === OV.seq && !OV.items.length) OV.err = String((e && e.message) || e);
   } finally {
@@ -2441,7 +2558,9 @@ function ovCardHtml() {
   const open = ovIsOpen();
   const n = OV.items.length;
   const basis = ovSubBasis(ph);
+  const srcSum = ovSrcSummary();
   const sub = [n ? ovS('cnt', { n }) : '', basis,
+    srcSum ? ovS('srcLbl', { s: srcSum }) : '',
     OV.ts ? ovS('asof', { t: ovHM(OV.ts) }) : '',
     isNum(OV.usdkrw) && OV.usdkrw > 0 ? ovS('fx', { v: fmt(OV.usdkrw, 1) }) : ''].filter(Boolean).join(' · ');
   const mini = (!open && n)
@@ -2568,7 +2687,9 @@ function ovCapCanvas() {
   const cntTxt = (OV.cat === 'all' && !OV.more && OV.items.length > ci.total)
     ? ovS('capOf', { v: ci.total, n: OV.items.length })
     : ovS('cnt', { n: ci.total });
+  const srcSum = ovSrcSummary();
   const sub = [cntTxt, basis,
+    srcSum ? ovS('srcLbl', { s: srcSum }) : '',
     isNum(OV.usdkrw) && OV.usdkrw > 0 ? ovS('fx', { v: fmt(OV.usdkrw, 1) }) : ''].filter(Boolean).join(' · ');
   g.fillStyle = '#b9a982';
   const sf = capFit(g, sub, inner, 10, 700, 7);
@@ -2810,10 +2931,89 @@ function ovSheetOnRef() {
   /* 캔들 자체는 20초 넘게 오래됐으면 조용히 다시 받아온다(새 봉·실시간 종가) */
   if (OVSH.at && Date.now() - OVSH.at > 20000) scheduleQuietRefresh();
 }
-/* 해외 추정가 캔들 — 워커 /kr/overseas-candles (이미 원화 환산·KR200 은 포인트) */
+/* v4.9.9a · OKX 캔들 브라우저 직결 — 워커 응답과 같은 모양(j)으로 돌려준다. 실패 시 throw → 워커 폴백 */
+async function ovOkxCandles(it, range, apiTf) {
+  const code = String(it.key || '').toUpperCase();
+  const meta = OV_META.find((m) => m.code === code) || {};
+  const row = ovRowOf(code) || {};
+  const unit = String(row.unit || meta.unit || 'krw').toLowerCase();
+  const digits = isNum(row.digits) ? row.digits : ovDigitsOf({ unit, digits: meta.digits });
+  const group = String(row.group || meta.group || 'kr');
+  const isKr = group === 'kr';
+  const isPt = unit === 'pt';
+  const fx = OV.usdkrw;
+  if (unit === 'krw' && !(isNum(fx) && fx > 0)) throw new Error('환율 없음');
+  const bar = ovOkxBarOf(apiTf);
+  const j = await ovDirectJSON('https://www.okx.com/api/v5/market/candles?instId=' + encodeURIComponent(ovSymOf(code) + '-USDT-SWAP') + '&bar=' + encodeURIComponent(bar) + '&limit=300', 3500);
+  const rows = (j && Array.isArray(j.data)) ? j.data : [];
+  const raw = [];
+  for (const r of rows) {
+    const t = num(r[0]), o = num(r[1]), h = num(r[2]), l = num(r[3]), c = num(r[4]);
+    if (!(t > 0) || !(o > 0) || !(h > 0) || !(l > 0) || !(c > 0)) continue;
+    const v = num(r[7]) > 0 ? num(r[7]) : num(r[6]);
+    raw.push({ t, o, h, l, c, v: isNum(v) ? v : 0 });
+  }
+  raw.sort((a, b) => a.t - b.t);
+  if (raw.length < 2) throw new Error('OKX 캔들 없음');
+  /* 국내 주식·ETF(원화)만 × usdkrw. KR200·지수·달러·환율은 OKX 계약값 그대로(pt·usd·fx) — Gate KR200 과 달리 환율을 곱하지 않는다 */
+  const mul = unit === 'krw' ? fx : 1;
+  const rnd = unit === 'krw' ? (v) => Math.round(v) : (v) => { const p = Math.pow(10, digits); return Math.round(v * p) / p; };
+  const candles = raw.map((c) => ({ t: c.t, o: rnd(c.o * mul), h: rnd(c.h * mul), l: rnd(c.l * mul), c: rnd(c.c * mul), v: c.v }));
+  const lastRaw = raw[raw.length - 1], last = candles[candles.length - 1];
+  const usdLast = Math.round(lastRaw.c * 10000) / 10000;
+  const prevClose = num(row.prevClose) > 0 ? num(row.prevClose) : null;
+  const prevCloseUnit = prevClose ? String(row.prevCloseUnit || '') : '';
+  let prevChart = null;
+  if (prevClose) {
+    if (isKr) {
+      if (isPt) prevChart = prevCloseUnit.toUpperCase() === 'PT' ? prevClose : prevClose * fx;
+      else if (prevCloseUnit.toUpperCase() === 'USD') prevChart = prevClose * fx;
+      else prevChart = prevClose;
+      prevChart = isPt ? Math.round(prevChart * 100) / 100 : Math.round(prevChart);
+    } else {
+      const p = Math.pow(10, digits);
+      prevChart = Math.round(prevClose * p) / p;
+    }
+  }
+  let pctVsClose = (prevChart > 0 && last.c > 0) ? (last.c / prevChart - 1) * 100 : null;
+  if (pctVsClose != null && Math.abs(pctVsClose) > (isKr ? 40 : 60)) pctVsClose = null;
+  let pct24h = null;
+  if (last && last.c > 0) {
+    const cut = last.t - 24 * 3600 * 1000;
+    let base = null;
+    for (const c of candles) { if (c.t <= cut) base = c; else if (!base) { base = c; break; } }
+    if (base && base.c > 0 && base.t < last.t) {
+      const p = (last.c / base.c - 1) * 100;
+      if (Math.abs(p) < 60) pct24h = Math.round(p * 100) / 100;
+    }
+  }
+  const unitOut = isKr ? (isPt ? 'PT' : 'KRW') : (unit === 'pt' ? 'PT' : unit === 'fx' ? 'FX' : 'USD');
+  return {
+    ok: true, v: '4.9.9a', ts: Date.now(), code, name: meta.ko || it.ko, nameEn: meta.en || it.en,
+    sym: ovSymOf(code), group, digits, unit: unitOut,
+    exchange: 'OKX', source: 'direct', tf: apiTf, bar,
+    usdkrw: isNum(fx) && fx > 0 ? { value: Math.round(fx * 100) / 100, src: '', ts: Date.now() } : null,
+    candles, count: candles.length,
+    last: { t: last.t, o: last.o, h: last.h, l: last.l, c: last.c, v: last.v },
+    lastUsd: (unit === 'krw' || unit === 'usd') ? usdLast : null,
+    prevClose: prevClose ? Math.round(prevClose * 100) / 100 : null,
+    prevCloseUnit: prevClose ? prevCloseUnit : '',
+    prevChart,
+    pctVsClose: pctVsClose == null ? null : Math.round(pctVsClose * 100) / 100,
+    pct24h,
+  };
+}
+/* 해외 추정가 캔들 — OKX 브라우저 직결 1순위 → 실패 시 워커 /kr/overseas-candles 폴백 (이미 원화 환산·KR200 은 포인트) */
 async function ovCandles(it, range) {
   const apiTf = OV_TF_API[range] || '1D';
-  const j = await mlApiJSON('/kr/overseas-candles?id=' + encodeURIComponent(it.key) + '&tf=' + apiTf, 15000);
+  let j = null;
+  /* v4.9.9a · Gate 전용(OKX 미상장) 6종을 빼고는 브라우저에서 OKX 를 먼저 직접 호출 */
+  if (!OV_GATE_ONLY.includes(String(it.key || '').toUpperCase())) {
+    try { j = await ovOkxCandles(it, range, apiTf); } catch (_) { j = null; }
+  }
+  if (!j || !j.ok || !(j.candles && j.candles.length)) {
+    j = await mlApiJSON('/kr/overseas-candles?id=' + encodeURIComponent(it.key) + '&tf=' + apiTf, 15000);
+  }
   if (!j || !j.ok) throw new Error((j && (j.message || j.error)) || '해외 추정가 캔들 없음');
   const candles = mkCandles((j.candles || []).map((x) => ({ t: num(x.t), o: num(x.o), h: num(x.h), l: num(x.l), c: num(x.c), v: num(x.v) })));
   if (candles.length < 2) throw new Error('해외 추정가 캔들 없음');
@@ -8694,12 +8894,163 @@ function bindOrderUI() {
   if (ibb) ibb.onclick = doInstall;
   const ibx = $('#installBarX');
   if (ibx) ibx.onclick = () => { LS.set(KEY.install, true); updateInstallUI(); };
-  window.addEventListener('ml:bip', updateInstallUI);
-  window.addEventListener('appinstalled', () => { updateInstallUI(); installDoneToast(); });
+  window.addEventListener('ml:bip', () => { updateInstallUI(); installBannerPaint(); });
+  window.addEventListener('appinstalled', () => { updateInstallUI(); installBannerPaint(); installDoneToast(); });
   try {
     const mq = window.matchMedia('(display-mode: standalone)');
-    if (mq && mq.addEventListener) mq.addEventListener('change', updateInstallUI);
+    if (mq && mq.addEventListener) mq.addEventListener('change', () => { updateInstallUI(); installBannerPaint(); });
   } catch (_) {}
+  bindInstallBanner();
+}
+
+/* ═════════ v4.9.9a · 📲 홈 상단 앱 설치 배너 — 홈 첫 화면에서 앱 설치 유도 ═════════
+   · 위치: #view-home 맨 위(#hInstWrap) — 시황 리포트·AI 비서 위
+   · 숨김: 이미 설치된 PWA(display-mode: standalone · iOS navigator.standalone)
+   · ✕ 닫기: localStorage 7일 쿨다운
+   · 동작: beforeinstallprompt 가 있으면 네이티브 설치 창 즉시 호출,
+           없으면(아이폰 사파리·삼성 인터넷 등) 10초 설치 가이드 모달 */
+const INST_SAY = {
+  ko: {
+    title: '마켓라이브 앱 설치', sub: '홈 화면에 추가하면 한 번에 열려요', btn: '📲 앱 설치', close: '닫기',
+    gTitle: '📲 마켓라이브 앱 설치', gSub: '10초면 끝나요 — 아래 방법으로 홈 화면에 추가해요',
+    gIphone: '아이폰 · 사파리', gIphone1: '공유(↗) 버튼 누르기', gIphone2: '홈 화면에 추가 선택',
+    gSamsung: '삼성 인터넷', gSamsung1: '하단 메뉴(≡) 누르기', gSamsung2: '현재 페이지 추가 → 홈 화면',
+    gChrome: '크롬', gChrome1: '우측 상단 ⋮ 누르기', gChrome2: '홈 화면에 추가 · 앱 설치 선택',
+    gFoot: '10초 뒤 자동으로 닫혀요', gOk: '확인',
+  },
+  en: {
+    title: 'Install the MarketLive app', sub: 'Open it in one tap from your home screen', btn: '📲 Install app', close: 'Close',
+    gTitle: '📲 Install the MarketLive app', gSub: 'Takes 10 seconds — add it to your home screen',
+    gIphone: 'iPhone · Safari', gIphone1: 'Tap Share (↗)', gIphone2: 'Choose Add to Home Screen',
+    gSamsung: 'Samsung Internet', gSamsung1: 'Tap the menu (≡) at the bottom', gSamsung2: 'Add current page → Home screen',
+    gChrome: 'Chrome', gChrome1: 'Tap ⋮ at the top right', gChrome2: 'Choose Add to Home screen / Install app',
+    gFoot: 'Closes automatically in 10 seconds', gOk: 'OK',
+  },
+  zh: {
+    title: '安装 MarketLive 应用', sub: '添加到主屏幕，一点即开', btn: '📲 安装应用', close: '关闭',
+    gTitle: '📲 安装 MarketLive 应用', gSub: '只需10秒 — 按下面的方法添加到主屏幕',
+    gIphone: 'iPhone · Safari', gIphone1: '点击分享(↗)按钮', gIphone2: '选择“添加到主屏幕”',
+    gSamsung: 'Samsung Internet', gSamsung1: '点击底部菜单(≡)', gSamsung2: '添加当前页面 → 主屏幕',
+    gChrome: 'Chrome', gChrome1: '点击右上角 ⋮', gChrome2: '选择“添加到主屏幕 · 安装应用”',
+    gFoot: '10秒后自动关闭', gOk: '确定',
+  },
+  ja: {
+    title: 'マーケットライブ アプリをインストール', sub: 'ホーム画面に追加して1タップで開けます', btn: '📲 アプリをインストール', close: '閉じる',
+    gTitle: '📲 マーケットライブ アプリをインストール', gSub: '10秒で完了 — 下の方法でホーム画面に追加',
+    gIphone: 'iPhone · Safari', gIphone1: '共有(↗)ボタンをタップ', gIphone2: '「ホーム画面に追加」を選択',
+    gSamsung: 'Samsung Internet', gSamsung1: '下部メニュー(≡)をタップ', gSamsung2: '現在のページを追加 → ホーム画面',
+    gChrome: 'Chrome', gChrome1: '右上の ⋮ をタップ', gChrome2: '「ホーム画面に追加・アプリをインストール」を選択',
+    gFoot: '10秒後に自動で閉じます', gOk: 'OK',
+  },
+};
+const INST_KEY = { cd: 'ml.install.banner.cd.1' };
+function instS() { return INST_SAY[(window.ML && ML.lang && ML.lang()) || 'ko'] || INST_SAY.ko; }
+function instCooling() { const u = num(LS.get(INST_KEY.cd, 0)); return u > Date.now(); }
+let instGuideTimer = 0, instGuideTick = 0, instGuideLeft = 0;
+
+function installBannerPaint() {
+  const host = $('#hInstWrap');
+  if (!host) return;
+  if (isStandalone() || instCooling()) { host.hidden = true; host.innerHTML = ''; return; }
+  const S = instS();
+  host.hidden = false;
+  host.innerHTML = `<div class="instb-in">
+      <span class="instb-ico" aria-hidden="true">📲</span>
+      <span class="instb-tx"><b>${escHtml(S.title)}</b><small>${escHtml(S.sub)}</small></span>
+      <button class="instb-go" type="button" data-instgo="1">${escHtml(S.btn)}</button>
+      <button class="instb-x" type="button" data-instx="1" aria-label="${escAttr(S.close)}">✕</button>
+    </div>`;
+}
+function closeInstallGuide() {
+  clearTimeout(instGuideTimer); clearInterval(instGuideTick);
+  const el = $('#instGuide');
+  if (el) el.remove();
+}
+function openInstallGuide() {
+  closeInstallGuide();
+  const S = instS();
+  const ua = String(navigator.userAgent || '');
+  const ios = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1);
+  const samsung = /SamsungBrowser/i.test(ua);
+  const tabs = [
+    { k: 'iphone', icon: '🍎', label: S.gIphone, a: S.gIphone1, b: S.gIphone2 },
+    { k: 'samsung', icon: '🌐', label: S.gSamsung, a: S.gSamsung1, b: S.gSamsung2 },
+    { k: 'chrome', icon: '🧭', label: S.gChrome, a: S.gChrome1, b: S.gChrome2 },
+  ];
+  let cur = ios ? 'iphone' : samsung ? 'samsung' : 'chrome';
+  const el = document.createElement('div');
+  el.id = 'instGuide';
+  el.className = 'instg-back';
+  el.setAttribute('role', 'dialog');
+  el.setAttribute('aria-modal', 'true');
+  el.setAttribute('aria-label', S.gTitle);
+  el.innerHTML = `<div class="instg-modal">
+      <button class="instg-x" type="button" data-igx="1" aria-label="${escAttr(S.close)}">✕</button>
+      <div class="instg-hd"><b>${escHtml(S.gTitle)}</b></div>
+      <p class="instg-sub">${escHtml(S.gSub)}</p>
+      <div class="instg-tabs" role="tablist">${tabs.map((t) => `<button type="button" class="instg-tab${t.k === cur ? ' on' : ''}" data-igt="${t.k}" role="tab" aria-selected="${t.k === cur ? 'true' : 'false'}">${t.icon} ${escHtml(t.label)}</button>`).join('')}</div>
+      <div class="instg-steps"></div>
+      <div class="instg-foot"><small id="instgLeft">${escHtml(S.gFoot)}</small><button type="button" class="instg-ok" data-igx="1">${escHtml(S.gOk)}</button></div>
+    </div>`;
+  const paintSteps = () => {
+    const t = tabs.find((x) => x.k === cur) || tabs[0];
+    el.querySelector('.instg-steps').innerHTML =
+      `<div class="instg-step"><i>1</i><span>${escHtml(t.a)}</span></div>` +
+      `<div class="instg-step"><i>2</i><span>${escHtml(t.b)}</span></div>`;
+    el.querySelectorAll('.instg-tab').forEach((b) => { const on = b.getAttribute('data-igt') === cur; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+  };
+  paintSteps();
+  el.addEventListener('click', (e) => {
+    const t = e.target && e.target.closest ? e.target.closest('[data-igt],[data-igx]') : null;
+    if (!t) { if (e.target === el) closeInstallGuide(); return; }
+    if (t.hasAttribute('data-igt')) { cur = t.getAttribute('data-igt'); paintSteps(); return; }
+    closeInstallGuide();
+  });
+  document.body.appendChild(el);
+  /* 10초 설치 가이드 — 남은 초 표시 후 자동 닫힘 */
+  instGuideLeft = 10;
+  instGuideTick = setInterval(() => {
+    instGuideLeft = Math.max(0, instGuideLeft - 1);
+    const l = el.querySelector('#instgLeft');
+    if (l) l.textContent = instS().gFoot.replace('10', String(instGuideLeft));
+  }, 1000);
+  instGuideTimer = setTimeout(closeInstallGuide, 10000);
+}
+async function installBannerClick() {
+  if (isStandalone()) return;
+  const bip = window.__bip;
+  if (bip && bip.prompt) {
+    try {
+      bip.prompt();
+      const res = await bip.userChoice;
+      window.__bip = null;
+      updateInstallUI(); installBannerPaint();
+      if (res && res.outcome === 'accepted') {
+        toast(AI_TXT('앱 검사가 잠시 진행된 뒤 설치가 완료돼요! 바탕화면이나 앱 목록에서 확인해 보세요.'), 4200);
+      }
+      return;
+    } catch (_) {}
+  }
+  openInstallGuide();
+}
+function bindInstallBanner() {
+  const host = $('#hInstWrap');
+  if (host && !host.dataset.bound) {
+    host.dataset.bound = '1';
+    host.addEventListener('click', (e) => {
+      const t = e.target && e.target.closest ? e.target.closest('[data-instgo],[data-instx]') : null;
+      if (!t) return;
+      if (t.hasAttribute('data-instx')) {
+        e.preventDefault();
+        LS.set(INST_KEY.cd, Date.now() + 7 * 24 * 3600 * 1000);
+        installBannerPaint();
+        return;
+      }
+      e.preventDefault();
+      installBannerClick();
+    });
+  }
+  installBannerPaint();
 }
 
 /* ── 실시간 경제 뉴스 피드 (v4.2.4) ─────────────────────
@@ -11898,7 +12249,7 @@ function bind() {
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     window.__bip = e;
-    updateInstallUI();
+    updateInstallUI(); installBannerPaint();
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (!$('#capModal').hidden) { closeCapModal(); return; } if ($('#calModal') && !$('#calModal').hidden) { closeCalModal(); return; } if ($('#artModal') && !$('#artModal').hidden) { closeNewsArticle(); return; } if ($('#dramModal') && !$('#dramModal').hidden) { closeDramChart(); return; } if (land.on) { exitLandscape(); return; } if (sheetOpen) closeSheet(); if (!$('#modal').hidden) closeModal(); } });
 }

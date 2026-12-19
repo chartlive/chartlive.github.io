@@ -45,7 +45,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '4.9.9';
+  const VERSION = '4.9.9a';
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
   /* ── 전역 ctx ─────────────────────────────────────────── */
@@ -515,7 +515,10 @@
     alPerm: ['브라우저 알림 권한', 'Notification permission', '浏览器通知权限', 'ブラウザ通知の権限'],
     alGranted: ['허용됨', 'Granted', '已允许', '許可済み'],
     alDenied: ['차단됨 — 브라우저 설정에서 허용해 주세요', 'Blocked — allow it in browser settings', '已阻止 — 请在浏览器设置中允许', 'ブロック中 — ブラウザ設定で許可してください'],
-    alDefault: ['아직 허용 안 됨', 'Not granted yet', '尚未允许', '未許可'],
+    /* v4.9.9a · '아직 허용 안 됨' → '허용 전 (버튼을 눌러 켜세요)' — 미지원/차단과 헷갈리지 않게 */
+    alDefault: ['허용 전 (버튼을 눌러 켜세요)', 'Not enabled yet (tap to allow)', '尚未开启（点击允许）', '未設定（タップして許可）'],
+    alAsking: ['요청 중…', 'Asking…', '请求中…', '確認中…'],
+    alDefaultToast: ['브라우저가 알림 창을 열지 않았어요. 아래 3단계 안내대로 사이트 알림을 켜 주세요.', 'The browser did not open the permission prompt. Follow the 3 steps below to turn on site notifications.', '浏览器没有弹出通知授权窗口。请按下方3步开启网站通知。', 'ブラウザが通知の許可ダイアログを開きませんでした。下の3ステップでサイト通知をオンにしてください。'],
     alAsk: ['알림 허용', 'Allow alerts', '允许通知', '通知を許可'],
     alTest: ['테스트 알림', 'Send test', '发送测试', 'テスト通知'],
     alTestSide: ['사이드카 드립 테스트', 'Sidecar drip test', '熔断梗测试', 'サーキットブレイク梗テスト'],
@@ -10669,10 +10672,32 @@
     try { return typeof Notification === 'undefined' ? 'unsupported' : Notification.permission; }
     catch (_) { return 'unsupported'; }
   }
+  /* v4.9.9a · 삼성 인터넷·구형 안드로이드 웹뷰는 Notification.requestPermission() 이
+     Promise 를 안 돌려주거나 응답 없이 멈춘다 — 콜백·Promise 동시 호환 + 3초 타임아웃.
+     반환: 'granted' | 'denied' | 'default'(무시·창 안 열림) | 'unsupported' */
   async function requestPermission() {
     if (permission() === 'unsupported') return 'unsupported';
-    try { return await Notification.requestPermission(); }
-    catch (_) { return 'denied'; }
+    let N = null;
+    try { N = (typeof Notification !== 'undefined') ? Notification : null; } catch (_) { N = null; }
+    if (!N || typeof N.requestPermission !== 'function') return 'unsupported';
+    return await new Promise((resolve) => {
+      let done = false;
+      let tmr = 0;
+      const finish = (v) => {
+        if (done) return;
+        done = true;
+        clearTimeout(tmr);
+        resolve(v === 'granted' ? 'granted' : v === 'denied' ? 'denied' : 'default');
+      };
+      tmr = setTimeout(() => finish('default'), 3000);
+      try {
+        let ret = null;
+        try { ret = N.requestPermission((v) => finish(v)); }
+        catch (_) { ret = N.requestPermission(); }
+        if (ret && typeof ret.then === 'function') ret.then((v) => finish(v), () => finish('denied'));
+        else if (typeof ret === 'string') finish(ret);
+      } catch (_) { finish('denied'); }
+    });
   }
   /* v4.8.26 · 인앱 알림 배너 + 진동 — OS Notification 권한과 무관하게 모달(.w480-modal-wrap 120·.toast 220) 위 최상단(z-index 230) */
   let AL_BANNER_TIMER = 0;
@@ -10987,17 +11012,26 @@
     paintTargets();
 
     root.querySelector('[data-perm]').addEventListener('click', async () => {
-      const r = await requestPermission();
+      const pbtn = root.querySelector('[data-perm]');
+      if (pbtn && pbtn.dataset.busy === '1') return;
+      /* v4.9.9a · 누름감 — 요청 중 잠시 비활성화 + '요청 중…' */
+      if (pbtn) { pbtn.dataset.busy = '1'; pbtn.disabled = true; pbtn.textContent = T('alAsking'); }
+      let r = 'default';
+      try { r = await requestPermission(); } catch (_) { r = 'default'; }
+      if (pbtn) { pbtn.dataset.busy = ''; pbtn.disabled = false; pbtn.textContent = T('alAsk'); }
       paintPerm();
-      /* v4.8.23 · 결과가 조용히 끝나 ‘무반응’으로 느껴지지 않게 — granted 는 토스트+테스트 알림,
-         denied/unsupported 는 해결 방법을 토스트로 안내한다 */
+      /* v4.9.9a · 결과별 분기 — granted / denied / default(무시·창 안 열림→3단계 안내 펼침+토스트) / unsupported */
       if (r === 'granted') {
         toast(T('alOkToast'));
         try { await notify(T('alReadyTitle'), T('alReadyBody'), { tag: 'ml480-test' }); } catch (_) {}
       } else if (r === 'denied') {
         toast(T('alDeniedToast'), { ms: 6000 });
-      } else {
+      } else if (r === 'unsupported') {
         toast(T('alUnsupToast'), { ms: 6000 });
+      } else {
+        const fix = root.querySelector('.w480-al-fix');
+        if (fix) fix.hidden = false;
+        toast(T('alDefaultToast'), { ms: 6000 });
       }
     });
     root.querySelectorAll('.w480-sw').forEach((sw) => sw.addEventListener('click', () => {
