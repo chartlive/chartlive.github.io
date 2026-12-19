@@ -36,16 +36,18 @@ const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');
 
 /* ── 카테고리 ─────────────────────────────────────────── */
+/* v4.9.9d · 기본 탭 순서(사용자 지정) — 지수 · 선물 · 주식 · 암호화폐 · 환율 · 국내 ETF · 반도체 · 원자재 · 채권
+   (관심종목 ⭐은 맨 앞 고정) */
 const CATS = [
   { id: 'watch', label: '관심종목', icon: '⭐' },
   { id: 'idx',   label: '지수',     icon: '📊' },
   { id: 'fut',   label: '선물',     icon: '📈' },
   { id: 'stk',   label: '주식',     icon: '🏢' },
-  { id: 'semi',  label: '반도체',   icon: '💾' },
-  { id: 'etf',   label: '국내 ETF', icon: '🧺' },
-  { id: 'cmd',   label: '원자재',   icon: '🛢️' },
-  { id: 'fx',    label: '환율',     icon: '💱' },
   { id: 'coin',  label: '암호화폐', icon: '🪙' },
+  { id: 'fx',    label: '환율',     icon: '💱' },
+  { id: 'etf',   label: '국내 ETF', icon: '🧺' },
+  { id: 'semi',  label: '반도체',   icon: '💾' },
+  { id: 'cmd',   label: '원자재',   icon: '🛢️' },
   { id: 'bond',  label: '채권',     icon: '🏦' },
 ];
 
@@ -290,7 +292,7 @@ const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (_) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
 };
-const KEY = { set: 'ml.settings.3', watch: 'ml.watch.3', custom: 'ml.custom.3', recent: 'ml.recent.3', cache: 'ml.cache.3', order: 'ml.order.1', catorder: 'ml.catorder.1', install: 'ml.install.dismiss', coinex: 'ml.coinex.1' };
+const KEY = { set: 'ml.settings.3', watch: 'ml.watch.3', custom: 'ml.custom.3', recent: 'ml.recent.3', cache: 'ml.cache.3', order: 'ml.order.1', catorder: 'ml.catorder.2', install: 'ml.install.dismiss', coinex: 'ml.coinex.1' };   /* v4.9.9d · catorder.2 — 새 기본 탭 순서를 기존 기기에도 바로 적용 */
 
 /* ── 상태 ─────────────────────────────────────────────── */
 const state = {
@@ -1943,16 +1945,19 @@ function stkPaintView() {
 function renderStkList(host) {
   host.innerHTML = `<div class="etfview stkview">
       ${stkBarHtml()}
-      ${stkView.market === 'KR' ? '<div class="ovwrap ovwrap-stk" id="stkOvWrap"></div>' : ''}
+      <div class="ovwrap ovwrap-stk" id="stkOvWrap"></div>
       ${stkSecHtml()}
       <div id="stkRows">${stkRowsHtml()}</div>
       <div class="listfoot">국내 주식은 네이버 금융, 미국 주식은 CNBC 기준이에요.<br>시세는 참고용이며 투자 판단의 책임은 본인에게 있습니다.</div>
     </div>`;
   bindStkView(host);
-  /* v4.9.5 · 🌙 국장 상단에도 주말·야간 해외 추정가 — 정규장에는 접힌 보조 카드 */
+  /* v4.9.5 · 🌙 국장 상단에도 주말·야간 해외 추정가 — 정규장에는 접힌 보조 카드
+     v4.9.9d · 🏦 주식 > 🇺🇸 미장 탭에도 같은 카드(기본 필터 '미장 17종') */
   const ovh = host.querySelector('#stkOvWrap');
   if (ovh) {
+    OV.scope = (stkView.market === 'US') ? 'us' : '';
     ovh.innerHTML = ovCardHtml();
+    OV.scope = '';
     if (!OV.at && !OV.busy) loadOvRef();
   }
   stkUsOrderSig = stkView.market === 'US' ? usStkSorted().map((x) => x.id).join(',') : '';
@@ -2195,13 +2200,25 @@ function ovName(x) {
   if (lang === 'ko') return x.ko || x.en;
   return x.en || x.ko;
 }
-const OV_KEY = { open: 'ml.ov.open.1', cache: 'ml.ov.cache.2', cat: 'ml.ov.cat.1' };
+const OV_KEY = { open: 'ml.ov.open.1', cache: 'ml.ov.cache.2', cat: 'ml.ov.cat.1', uscat: 'ml.ov.uscat.1' };
 const OV = { at: 0, ts: 0, usdkrw: NaN, items: [], err: '', busy: false, seq: 0,
   userOpen: LS.get(OV_KEY.open, null) === true ? true : (LS.get(OV_KEY.open, null) === false ? false : null),
   cat: (() => { const c = LS.get(OV_KEY.cat, 'all'); return OV_CAT_KEYS.includes(c) ? c : 'all'; })(),
+  /* v4.9.9d · 🏦 주식 > 🇺🇸 미장 탭 카드의 기본 필터 — 미장 17종 바로 보이게 'us' 에서 시작 · 칩으로 바꾸면 그 선택을 따른다 */
+  usCat: (() => { const c = LS.get(OV_KEY.uscat, 'us'); return OV_CAT_KEYS.includes(c) ? c : 'us'; })(),
+  scope: '',   /* 카드를 그리는 동안만 — 'us' 면 미장 탭 카드(usCat)를 쓴다 */
   more: false };
+function ovCur() { return OV.scope === 'us' ? OV.usCat : OV.cat; }
 function ovSetCat(k) {
-  if (!OV_CAT_KEYS.includes(k) || OV.cat === k) return;
+  if (!OV_CAT_KEYS.includes(k)) return;
+  if (OV.scope === 'us') {
+    if (OV.usCat === k) return;
+    OV.usCat = k; OV.more = false;
+    LS.set(OV_KEY.uscat, k);
+    ovPaintAll();
+    return;
+  }
+  if (OV.cat === k) return;
   OV.cat = k; OV.more = false;
   LS.set(OV_KEY.cat, k);
   ovPaintAll();
@@ -2269,8 +2286,9 @@ function ovRowBasisLabel(row, ph) {
   return ovBasis(ph || ovPhase());
 }
 function ovSubBasis(ph) {
-  if (OV.cat === 'kr') return ovBasis(ph);
-  if (OV.cat === 'all') return ovS('basisMixed');
+  const c = ovCur();
+  if (c === 'kr') return ovBasis(ph);
+  if (c === 'all') return ovS('basisMixed');
   return ovS('basisIntl');
 }
 function ovCategoryLabel(cat) {
@@ -2505,11 +2523,12 @@ function ovItemsInCat(cat) {
 }
 /* 지금 보일 목록 — '전체' 기본은 대표 12종, 더보기 또는 카테고리 선택 시 해당 그룹 전부 */
 function ovVisibleItems() {
-  if (OV.cat === 'all' && !OV.more) {
+  const cat = ovCur();
+  if (cat === 'all' && !OV.more) {
     const pick = OV_PICK.map((c) => OV.items.find((x) => x.code === c)).filter(Boolean);
     return pick.length ? pick : OV.items.slice(0, 12);
   }
-  return ovItemsInCat(OV.cat);
+  return ovItemsInCat(cat);
 }
 function ovTileHtml(x) {
   const cls = dirOf(x.pct);
@@ -2523,7 +2542,7 @@ function ovTileHtml(x) {
 }
 function ovCatBarHtml() {
   return `<div class="ov-cats" role="group" aria-label="${escAttr(ovS('catsAria'))}">` +
-    OV_CAT_CHIPS.map((c) => `<button type="button" class="ov-cat${OV.cat === c.key ? ' on' : ''}" data-ovcat="${c.key}" aria-pressed="${OV.cat === c.key ? 'true' : 'false'}">${c.icon ? `<i class="ov-ci" aria-hidden="true">${c.icon}</i>` : ''}${escHtml(ovS(c.say))}</button>`).join('') +
+    OV_CAT_CHIPS.map((c) => `<button type="button" class="ov-cat${ovCur() === c.key ? ' on' : ''}" data-ovcat="${c.key}" aria-pressed="${ovCur() === c.key ? 'true' : 'false'}">${c.icon ? `<i class="ov-ci" aria-hidden="true">${c.icon}</i>` : ''}${escHtml(ovS(c.say))}</button>`).join('') +
     '</div>';
 }
 function ovGridHtml(list, withSections) {
@@ -2538,8 +2557,8 @@ function ovGridHtml(list, withSections) {
 function ovStateHtml() {
   if (OV.items.length) {
     const vis = ovVisibleItems();
-    const withSections = OV.cat === 'all' && OV.more;
-    const more = OV.cat === 'all'
+    const withSections = ovCur() === 'all' && OV.more;
+    const more = ovCur() === 'all'
       ? `<button type="button" class="ov-more" data-ovmore="1" aria-expanded="${OV.more ? 'true' : 'false'}">${escHtml(ovS(OV.more ? 'less' : 'more', { n: OV.items.length }))}<i aria-hidden="true">${OV.more ? '▲' : '▼'}</i></button>`
       : '';
     const body = vis.length ? ovGridHtml(vis, withSections)
@@ -2580,11 +2599,16 @@ function ovCardHtml() {
       <p class="ov-note">${escHtml(ovS('note'))}</p>
     </div>`;
 }
+/* v4.9.9d · 이 카드가 어느 그릇에 있는지 — 🏦 주식 > 🇺🇸 미장 탭 카드면 'us'(기본 필터 미장) */
+function ovScopeOfEl(el) {
+  const w = el && el.closest ? el.closest('#stkOvWrap') : null;
+  return (w && state.tab === 'stk' && stkView.market === 'US') ? 'us' : '';
+}
 function ovPaintAll() {
   const h = $('#hOvWrap');
-  if (h) { h.innerHTML = ovCardHtml(); h.hidden = false; }
+  if (h) { OV.scope = ''; h.innerHTML = ovCardHtml(); h.hidden = false; }
   const s = $('#stkOvWrap');
-  if (s) s.innerHTML = ovCardHtml();
+  if (s) { OV.scope = (state.tab === 'stk' && stkView.market === 'US') ? 'us' : ''; s.innerHTML = ovCardHtml(); OV.scope = ''; }
   if (typeof ovSheetOnRef === 'function') ovSheetOnRef();
 }
 /* v4.9.6 · 카드 → 국내장 openSheet 가 아니라 해외 추정가 전용 상세 차트(openOvSheet) */
@@ -2595,9 +2619,9 @@ function bindOv() {
   document.addEventListener('click', (e) => {
     const t = e.target && e.target.closest ? e.target.closest('[data-ovcap],[data-ovtg],[data-ovretry],[data-ovopen],[data-ovcat],[data-ovmore]') : null;
     if (!t) return;
-    if (t.hasAttribute('data-ovcap')) { e.preventDefault(); ovCapture(); return; }
+    if (t.hasAttribute('data-ovcap')) { e.preventDefault(); ovCapture(ovScopeOfEl(t)); return; }
     if (t.hasAttribute('data-ovtg')) { e.preventDefault(); ovSetOpen(!ovIsOpen()); return; }
-    if (t.hasAttribute('data-ovcat')) { e.preventDefault(); ovSetCat(t.getAttribute('data-ovcat')); return; }
+    if (t.hasAttribute('data-ovcat')) { e.preventDefault(); OV.scope = ovScopeOfEl(t); ovSetCat(t.getAttribute('data-ovcat')); OV.scope = ''; return; }
     if (t.hasAttribute('data-ovmore')) { e.preventDefault(); ovSetMore(!OV.more); return; }
     if (t.hasAttribute('data-ovretry')) {
       e.preventDefault();
@@ -2621,7 +2645,7 @@ function ovCapCanvas() {
   if (!OV.items.length) return null;
   const ph = ovPhase();
   const basis = ovSubBasis(ph);
-  const catName = ovCategoryLabel(OV.cat);
+  const catName = ovCategoryLabel(ovCur());
   const ci = ovCapItems();
   const list = ci.list;
   const W = 432, PAD = 22, S = 2.5, ROW = 40, inner = W - PAD * 2;
@@ -2684,7 +2708,7 @@ function ovCapCanvas() {
   }
 
   /* 기준 줄 — 지금 보이는 묶음 · 기준 · 환율 */
-  const cntTxt = (OV.cat === 'all' && !OV.more && OV.items.length > ci.total)
+  const cntTxt = (ovCur() === 'all' && !OV.more && OV.items.length > ci.total)
     ? ovS('capOf', { v: ci.total, n: OV.items.length })
     : ovS('cnt', { n: ci.total });
   const srcSum = ovSrcSummary();
@@ -2766,17 +2790,19 @@ function ovCapCanvas() {
   if (ci.extra > 0) shareLines.push(ovS('capMore', { n: ci.extra }));
   return {
     cv,
-    name: 'market-live-overseas-ref-' + OV.cat + '-' + capFileStamp() + '.png',
+    name: 'market-live-overseas-ref-' + ovCur() + '-' + capFileStamp() + '.png',
     text: [ovS('shareTitle') + ' · ' + catName + ' · ' + cntTxt,
       ...shareLines,
       ovS('shareBasis', { b: basis }),
       'https://chartlive.github.io/'].filter(Boolean).join('\n'),
   };
 }
-async function ovCapture() {
+async function ovCapture(scope) {
   if (!OV.items.length) { toast(ovS('capNone')); return; }
   try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (_) {}
-  const out = ovCapCanvas();
+  const prevScope = OV.scope; OV.scope = (scope === 'us') ? 'us' : '';   /* v4.9.9d · 미장 탭 카드 캡처는 그 카드의 필터로 */
+  let out = null;
+  try { out = ovCapCanvas(); } finally { OV.scope = prevScope; }
   if (!out) { toast(ovS('capNone')); return; }
   const blob = await new Promise((res) => { try { out.cv.toBlob(res, 'image/png'); } catch (_) { res(null); } });
   if (!blob) { toast(ovS('capFail')); return; }

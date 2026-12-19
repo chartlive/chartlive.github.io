@@ -229,6 +229,20 @@ def static_checks():
     check("Yahoo 스파크 — 같은 심볼 여러 종목(gold/goldf·silver/silverf) 모두 받음",
           "const ids = Object.keys(YSYM).filter(k => YSYM[k] === row.symbol);" in app
           and "ids.forEach((k) => { state.sparks[k] = closes; })" in app)
+    # v4.9.9d 추가 — 기본 탭 순서 · 미장 탭 해외 추정가 카드
+    mcat = re.search(r"const CATS = \[(.*?)\n\];", app, re.S)
+    cat_ids = re.findall(r"id:\s*'(\w+)'", mcat.group(1)) if mcat else []
+    check("기본 탭 순서 — ⭐관심종목 뒤 지수·선물·주식·암호화폐·환율·국내ETF·반도체·원자재·채권",
+          cat_ids == ["watch", "idx", "fut", "stk", "coin", "fx", "etf", "semi", "cmd", "bond"], cat_ids)
+    check("탭 순서 저장 키 v2(ml.catorder.2) — 기존 기기에도 새 기본 순서 적용",
+          "catorder: 'ml.catorder.2'" in app)
+    check("주식 탭 — 국장·미장 모두 #stkOvWrap 렌더 · 미장은 기본 필터 'us'(17종) · 국장은 기존(OV.cat)",
+          "if (stkView.market === 'KR' ? '<div class=\"ovwrap ovwrap-stk\" id=\"stkOvWrap\"></div>' : '')" not in app
+          and '<div class="ovwrap ovwrap-stk" id="stkOvWrap"></div>' in app
+          and "usCat: (() => { const c = LS.get(OV_KEY.uscat, 'us'); return OV_CAT_KEYS.includes(c) ? c : 'us'; })()" in app
+          and "function ovCur() { return OV.scope === 'us' ? OV.usCat : OV.cat; }" in app
+          and "OV.scope = (state.tab === 'stk' && stkView.market === 'US') ? 'us' : '';" in app
+          and "OV.scope = (stkView.market === 'US') ? 'us' : '';" in app)
 
 
 # ══════════════════════════════════════════════════════════════════════
@@ -301,6 +315,49 @@ async def run_mobile(b, base, tag, port):
               ta["n"] >= 2 and len(ta["texts"]) == len(exp) and not ta["overlaps"] and not ta["out_of"] and td["styleH"] == "142px",
               {"got": ta["texts"], "exp": exp, "ov": ta["overlaps"]})
 
+    # ── v4.9.9d · 기본 탭 순서(지수·선물·주식·암호화폐·환율·국내ETF·반도체·원자재·채권) ──
+    await pg.evaluate("() => selectTab('idx')")
+    await wait_until(pg, "() => state.nav === 'market' && state.tab === 'idx'", 8000)
+    await pg.wait_for_timeout(1200)
+    tabs = await pg.evaluate("() => [...document.querySelectorAll('#tabs .tab')].map(b => b.innerText.replace(/\\s+/g, ' ').trim())")
+    want = ["관심종목", "지수", "선물", "주식", "암호화폐", "환율", "국내 ETF", "반도체", "원자재", "채권"]
+    got = [re.sub(r"^[^\w가-힣]+\s*", "", t).strip() for t in tabs]
+    check(f"{tag} 기본 탭 순서 — 관심종목 뒤 지수·선물·주식·암호화폐·환율·국내ETF·반도체·원자재·채권",
+          got == want, got)
+    await pg.evaluate("() => { const m = document.getElementById('main'); if (m) m.scrollTop = 0; }")
+    await pg.wait_for_timeout(400)
+    await shot(pg, f"v499d-{tag}-market-order.png")
+
+    # ── v4.9.9d · 🏦 주식 > 🇺🇸 미장 탭 해외 추정가 카드(기본 필터 미장 17종) ──
+    await pg.evaluate("() => selectTab('stk')")
+    await wait_until(pg, "() => document.querySelectorAll('#stkOvWrap .ov-t').length > 0", 18000)
+    await pg.wait_for_timeout(900)
+    ovjs = """() => ({ n: document.querySelectorAll('#stkOvWrap .ov-t').length,
+        on: (document.querySelector('#stkOvWrap .ov-cat.on') || {}).innerText || '',
+        names: [...document.querySelectorAll('#stkOvWrap .ov-t .ov-n b')].map(e => e.innerText) })"""
+    kr_t = await pg.evaluate(ovjs)
+    check(f"{tag} 주식 > 국장 — 해외 추정가 카드는 기존 그대로(전체 대표 12종)",
+          kr_t["n"] == 12 and "전체" in kr_t["on"], {"n": kr_t["n"], "on": kr_t["on"], "names": kr_t["names"][:4]})
+    await pg.click("#list [data-stkmkt='US']")
+    await wait_until(pg, "() => stkView.market === 'US' && document.querySelectorAll('#stkOvWrap .ov-t').length > 0", 15000)
+    await pg.wait_for_timeout(1200)
+    us_t = await pg.evaluate(ovjs)
+    check(f"{tag} 주식 > 미장 — 해외 추정가 카드 표시 · 기본 필터 🇺🇸 미장(17종) · 엔비디아·테슬라·애플 포함",
+          us_t["n"] == 17 and "미장" in us_t["on"] and all(x in us_t["names"] for x in ("엔비디아", "테슬라", "애플")),
+          {"n": us_t["n"], "on": us_t["on"], "names": us_t["names"][:5]})
+    await pg.click("#stkOvWrap [data-ovcat='kr']")
+    await pg.wait_for_timeout(700)
+    kr2 = await pg.evaluate(ovjs)
+    check(f"{tag} 주식 > 미장 — 칩을 누르면 다른 그룹(🇰🇷 국내 10종)도 선택 가능",
+          kr2["n"] == 10 and "국내" in kr2["on"], {"n": kr2["n"], "on": kr2["on"]})
+    await pg.click("#stkOvWrap [data-ovcat='us']")
+    await pg.wait_for_timeout(700)
+    us_t2 = await pg.evaluate(ovjs)
+    check(f"{tag} 주식 > 미장 — 🇺🇸 칩으로 돌아오면 다시 17종", us_t2["n"] == 17 and "미장" in us_t2["on"], {"n": us_t2["n"], "on": us_t2["on"]})
+    await pg.evaluate("() => { const m = document.getElementById('main'); if (m) m.scrollTop = 0; }")
+    await pg.wait_for_timeout(400)
+    await shot(pg, f"v499d-{tag}-us-ovref.png")
+
     # ── 코스피200 선물 상세 시트 · 일별 막대 ──
     await pg.evaluate("() => openSheet('kospi200f')")
     await wait_until(pg, "() => document.getElementById('sheet').classList.contains('open') && !!document.querySelector('#dTrendCv')", 15000)
@@ -328,7 +385,9 @@ async def run_mobile(b, base, tag, port):
     await pg.wait_for_timeout(500)
     await shot(pg, f"v499d-{tag}-trend-fut-m.png")
 
-    check(f"{tag} 모바일 pageerror 0 · 콘솔 error 0", len(errs) == 0 and len(cerrs) == 0, {"err": errs[:2], "con": cerrs[:2]})
+    real = [c for c in cerrs if "429" not in c]   # 429 = 업비트 직접 호출 레이트리밋(앱이 워커 폴백, WS 포함) · 기존 ticker 호출도 동일
+    check(f"{tag} 모바일 pageerror 0 · 콘솔 error 0 (429 레이트리밋 제외)", len(errs) == 0 and len(real) == 0,
+          {"err": errs[:2], "con": real[:2], "rate429": len(cerrs) - len(real)})
     await ctx.close()
 
 
@@ -445,7 +504,9 @@ async def run_desktop(b, base, tag, port):
               len(cap4["sp"]) >= 8 and sls.get("btc", 0) > 2 and sls.get("gold", 0) > 2 and min(s["w"] for s in cap4["sp"]) >= 44,
               {"n": len(cap4["sp"]), "sl": cap4["sl"], "w": [s["w"] for s in cap4["sp"]]})
 
-    check(f"{tag} PC pageerror 0 · 콘솔 error 0", len(errs) == 0 and len(cerrs) == 0, {"err": errs[:2], "con": cerrs[:2]})
+    real = [c for c in cerrs if "429" not in c]   # 429 = 업비트 직접 호출 레이트리밋(앱이 워커 폴백)
+    check(f"{tag} PC pageerror 0 · 콘솔 error 0 (429 레이트리밋 제외)", len(errs) == 0 and len(real) == 0,
+          {"err": errs[:2], "con": real[:2], "rate429": len(cerrs) - len(real)})
     await ctx.close()
 
 
