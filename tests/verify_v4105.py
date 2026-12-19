@@ -221,8 +221,8 @@ async def run_browser(browser, base, tag):
     # ═══ ① WebSocket 연결 + 실시간 수신 (외부 차단 시 REST 폴백 정상 확인) ═══
     await pg.evaluate("() => setNav('home')")
     wait_until(pg, "() => (upWS.state === 'open' && upWS.gotMsg) && (okxWS.state === 'open' && okxWS.gotMsg && okxWS.subs.split(',').length >= 30)", 25000, 250)
-    # OKX 는 SPOT 6종으로 먼저 붙은 뒤 SWAP(해외 추정가) 구독이 추가된다 — 최대 15초 더 기다린다
-    await wait_until(pg, "() => okxWS.state === 'open' && okxWS.gotMsg && okxWS.subs.split(',').length >= 30", 15000, 300)
+    # OKX 는 SPOT 6종으로 먼저 붙은 뒤 SWAP(해외 추정가 OV 로드 후) 구독이 추가된다 — 최대 25초 더 기다린다
+    await wait_until(pg, "() => okxWS.state === 'open' && okxWS.gotMsg && okxWS.subs.split(',').length >= 30", 25000, 300)
     await pg.wait_for_timeout(1000)
     w0 = await pg.evaluate("""() => ({ up: { state: upWS.state, got: upWS.gotMsg, codes: upWS.codes.split(',').length, url: WS_URL, retry: upWS.retry },
         okx: { state: okxWS.state, got: okxWS.gotMsg, subs: okxWS.subs.split(',').length, url: OKX_WS_URLS.join(' '), retry: okxWS.retry },

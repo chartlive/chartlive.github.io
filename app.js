@@ -1527,7 +1527,6 @@ function okxResync() {
     okxWS.subT = null;
     if (state.settings.refresh === 0 || okxWS.state !== 'open') return;
     if (okxWS.subs === okxSubArgs().map(a => a.instId).join(',')) return;
-    if (Date.now() - okxWS.connAt < 20000) { setTimeout(() => { try { okxResync(); } catch (_) {} }, 2000); return; }
     closeOkxWS(true);
     setTimeout(() => { if (state.settings.refresh !== 0) connectOkxWS(); }, 200);
   }, 600);
