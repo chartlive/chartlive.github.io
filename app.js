@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.9.9d';   /* v4.9.9d · 📊 매매동향 막대 그래프에 K 단위 수치 라벨(1.5K · 0.5K · -1.2K) */
+const VERSION = 'v4.9.9e';   /* v4.9.9e · 🧹 시장 탭 구버전 설치줄(파란 앱 설치 줄) 제거(홈 상단 5초 배너·설정 탭 installCard 유지) */
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');
@@ -292,7 +292,7 @@ const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (_) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} },
 };
-const KEY = { set: 'ml.settings.3', watch: 'ml.watch.3', custom: 'ml.custom.3', recent: 'ml.recent.3', cache: 'ml.cache.3', order: 'ml.order.1', catorder: 'ml.catorder.2', install: 'ml.install.dismiss', coinex: 'ml.coinex.1' };   /* v4.9.9d · catorder.2 — 새 기본 탭 순서를 기존 기기에도 바로 적용 */
+const KEY = { set: 'ml.settings.3', watch: 'ml.watch.3', custom: 'ml.custom.3', recent: 'ml.recent.3', cache: 'ml.cache.3', order: 'ml.order.1', catorder: 'ml.catorder.2', coinex: 'ml.coinex.1' };   /* v4.9.9d · catorder.2 — 새 기본 탭 순서를 기존 기기에도 바로 적용 */
 
 /* ── 상태 ─────────────────────────────────────────────── */
 const state = {
@@ -8849,8 +8849,6 @@ function updateInstallUI() {
   }
   const card = $('#installCard');
   if (card) card.hidden = standalone;
-  const bar = $('#installBar');
-  if (bar) bar.hidden = standalone || !!LS.get(KEY.install, false);
 }
 /* 설치 완료 안내 — 안드로이드는 WebAPK 라 '앱 목록'에도 들어간다(홈 화면 바로가기와 다르다) */
 let installDoneAt = 0;
@@ -8950,10 +8948,6 @@ function bindOrderUI() {
   };
   const ib = $('#installBtn');
   if (ib) ib.onclick = doInstall;
-  const ibb = $('#installBarBtn');
-  if (ibb) ibb.onclick = doInstall;
-  const ibx = $('#installBarX');
-  if (ibx) ibx.onclick = () => { LS.set(KEY.install, true); updateInstallUI(); };
   window.addEventListener('ml:bip', () => { updateInstallUI(); installBannerPaint(); });
   window.addEventListener('appinstalled', () => { updateInstallUI(); installBannerPaint(); installDoneToast(); });
   try {

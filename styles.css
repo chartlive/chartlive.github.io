@@ -950,21 +950,6 @@ main{
 
 /* ═════════ v4.4.0 · AI 종합 분석 · 홈 화면 추가 · 자유 순서 배치 ═════════ */
 
-/* ── 📲 홈 화면에 추가 배너(시장 화면 상단) ── */
-.installbar{
-  display:flex; align-items:center; gap:8px;
-  margin:9px 12px 0; padding:8px 10px; border-radius:12px;
-  background:linear-gradient(120deg, rgba(79,124,255,.16), rgba(79,124,255,.05));
-  border:1px solid rgba(79,124,255,.3);
-}
-.ib-ico{ font-size:15px; flex:0 0 auto; }
-.ib-tx{ flex:1 1 auto; min-width:0; font-size:11.5px; font-weight:650; color:var(--tx-2); line-height:1.4; }
-.ib-btn{
-  flex:0 0 auto; height:28px; padding:0 11px; border-radius:9px;
-  background:var(--accent); color:#fff; font-size:11.5px; font-weight:800;
-}
-.ib-x{ flex:0 0 auto; width:24px; height:24px; border-radius:7px; color:var(--tx-3); font-size:11px; font-weight:800; }
-
 /* ═════════ v4.9.9a · 📲 홈 상단 앱 설치 배너 (다크&골드) ═════════ */
 /* v4.9.9c · 첫 진입 후 5초 뒤 부드럽게 접혀 사라짐(instb-out) · 하단 5초 카운트다운 진행 바(instb-bar) */
 .instb{ margin:10px 12px 0; max-height:140px; opacity:1; transition:opacity .5s ease, max-height .5s ease, margin-top .5s ease; }
@@ -2111,7 +2096,6 @@ main{
   /* ══════ 2) 시장 — 2열 고밀도 그리드 + 우측 도킹 마스터-디테일 ══════ */
   #view-market{ padding:0 24px 16px; }
   #view-market .notice{ margin:12px 0 0; }
-  #view-market .installbar{ margin:12px 0 0; }
   #view-market .listbar{ padding:10px 0 8px; }
   #list{
     display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px 18px;

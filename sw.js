@@ -134,8 +134,11 @@
  * v4.9.9d: 📊 매매동향 막대 그래프 수치 라벨 — 1,000 = 1K(1.5K · 0.5K · -1.2K), |v|<50 생략 ·
  *          막대 위(양수)/아래(음수) 4px · 주체 색 · 좁은 칸은 큰 값부터 겹침 회피(자동 건너뜀) · 억원 막대만(꺾은선·종목·CFTC 제외) —
  *          전 ?v= 쿼리 4.9.9d · 캐시 ml-v4.9.9d.
+ * v4.9.9e: 🧹 시장 탭 구버전 #installBar(파란 앱 설치 줄) 제거 — index.html·app.js·styles.css 참조 정리 ·
+ *          홈 상단 5초 설치 배너(#hInstWrap)와 설정 탭 설치 카드(#installCard/#installBtn)는 그대로 —
+ *          전 ?v= 쿼리 4.9.9e · 캐시 ml-v4.9.9e.
  */
-const VERSION = 'ml-v4.9.9d';
+const VERSION = 'ml-v4.9.9e';
 const SHELL = [
   './',
   './index.html',
