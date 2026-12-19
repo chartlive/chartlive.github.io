@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.9.9a';   /* v4.9.9a · OKX 브라우저 직결 · 홈 상단 앱 설치 배너 · 알림 권한 요청 먹통/문구 수정 */
+const VERSION = 'v4.9.9b';   /* v4.9.9b · 📲 설치 배너 상시노출(standalone 포함) · 설치 안내 미니 플레이어(폰 목업·진행바·일시정지·단계이동) */
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');
@@ -8903,55 +8903,78 @@ function bindOrderUI() {
   bindInstallBanner();
 }
 
-/* ═════════ v4.9.9a · 📲 홈 상단 앱 설치 배너 — 홈 첫 화면에서 앱 설치 유도 ═════════
+/* ═════════ v4.9.9b · 📲 홈 상단 앱 설치 배너 — 홈 첫 화면에서 앱 설치 유도 ═════════
    · 위치: #view-home 맨 위(#hInstWrap) — 시황 리포트·AI 비서 위
-   · 숨김: 이미 설치된 PWA(display-mode: standalone · iOS navigator.standalone)
-   · ✕ 닫기: localStorage 7일 쿨다운
+   · 노출: 이미 설치된 PWA(display-mode: standalone · iOS navigator.standalone)에서도 항상 노출
+           (v4.9.9b · 사용자 요청 — 설치된 앱에서도 배너가 보여야 확인할 수 있다)
+   · 숨김: ✕ 닫기 → localStorage 7일 쿨다운일 때만 숨김
    · 동작: beforeinstallprompt 가 있으면 네이티브 설치 창 즉시 호출,
-           없으면(아이폰 사파리·삼성 인터넷 등) 10초 설치 가이드 모달 */
+           없으면(아이폰 사파리·삼성 인터넷 등) 설치 안내 모달(미니 애니메이션 플레이어) */
 const INST_SAY = {
   ko: {
     title: '마켓라이브 앱 설치', sub: '홈 화면에 추가하면 한 번에 열려요', btn: '📲 앱 설치', close: '닫기',
-    gTitle: '📲 마켓라이브 앱 설치', gSub: '10초면 끝나요 — 아래 방법으로 홈 화면에 추가해요',
-    gIphone: '아이폰 · 사파리', gIphone1: '공유(↗) 버튼 누르기', gIphone2: '홈 화면에 추가 선택',
-    gSamsung: '삼성 인터넷', gSamsung1: '하단 메뉴(≡) 누르기', gSamsung2: '현재 페이지 추가 → 홈 화면',
-    gChrome: '크롬', gChrome1: '우측 상단 ⋮ 누르기', gChrome2: '홈 화면에 추가 · 앱 설치 선택',
-    gFoot: '10초 뒤 자동으로 닫혀요', gOk: '확인',
+    gTitle: '📲 마켓라이브 앱 설치', gSub: '아래 안내 영상을 보고 그대로 따라 하면 10초면 끝나요',
+    gInstalled: '✅ 이미 앱으로 설치되어 실행 중이에요',
+    gWarn: '⚠️ 카톡 등 앱 안에서는 설치가 안 돼요 → 오른쪽 위/아래 ⋮ → [다른 브라우저로 열기]를 먼저 눌러 주세요',
+    gIphone: '아이폰 · 사파리', gIphone1: '하단 가운데 공유(↗) 버튼 누르기', gIphone2: '메뉴 내려서 [홈 화면에 추가] 선택', gIphone3: '오른쪽 위 [추가] 누르면 끝!',
+    gSamsung: '삼성 인터넷', gSamsung1: '하단 오른쪽 메뉴(≡) 누르기', gSamsung2: '[현재 페이지 추가] → [홈 화면] 선택', gSamsung3: '[추가] 누르면 끝!',
+    gChrome: '크롬', gChrome1: '오른쪽 위 메뉴(⋮) 누르기', gChrome2: '[홈 화면에 추가] 또는 [앱 설치] 선택', gChrome3: '[설치] 누르면 끝!',
+    gFoot: '▶ 자동 재생 — 단계 1·2·3을 눌러 바로 볼 수 있어요', gOk: '확인', gPause: '⏸ 일시정지', gPlay: '▶ 재생',
+    scAdd: '추가', scInstall: '설치', scCancel: '취소', scCurPage: '현재 페이지 추가', scHome: '홈 화면',
+    scAddHome: '홈 화면에 추가', scInstallApp: '앱 설치', scBookmark: '북마크', scShare: '공유', scNewTab: '새 탭', scTabs: '탭',
+    scTitle: '홈 화면에 추가', scInstallTitle: '앱 설치',
   },
   en: {
     title: 'Install the MarketLive app', sub: 'Open it in one tap from your home screen', btn: '📲 Install app', close: 'Close',
-    gTitle: '📲 Install the MarketLive app', gSub: 'Takes 10 seconds — add it to your home screen',
-    gIphone: 'iPhone · Safari', gIphone1: 'Tap Share (↗)', gIphone2: 'Choose Add to Home Screen',
-    gSamsung: 'Samsung Internet', gSamsung1: 'Tap the menu (≡) at the bottom', gSamsung2: 'Add current page → Home screen',
-    gChrome: 'Chrome', gChrome1: 'Tap ⋮ at the top right', gChrome2: 'Choose Add to Home screen / Install app',
-    gFoot: 'Closes automatically in 10 seconds', gOk: 'OK',
+    gTitle: '📲 Install the MarketLive app', gSub: 'Watch the guide below and follow along — takes 10 seconds',
+    gInstalled: '✅ Already installed and running as an app',
+    gWarn: '⚠️ Can’t install inside KakaoTalk or other apps → tap ⋮ (top/bottom right) → [Open in browser] first',
+    gIphone: 'iPhone · Safari', gIphone1: 'Tap Share (↗) at the bottom center', gIphone2: 'Scroll down and select [Add to Home Screen]', gIphone3: 'Tap [Add] at the top right — done!',
+    gSamsung: 'Samsung Internet', gSamsung1: 'Tap the menu (≡) at the bottom right', gSamsung2: 'Select [Add current page] → [Home screen]', gSamsung3: 'Tap [Add] — done!',
+    gChrome: 'Chrome', gChrome1: 'Tap the menu (⋮) at the top right', gChrome2: 'Select [Add to Home screen] or [Install app]', gChrome3: 'Tap [Install] — done!',
+    gFoot: '▶ Autoplay — tap step 1·2·3 to jump', gOk: 'OK', gPause: '⏸ Pause', gPlay: '▶ Play',
+    scAdd: 'Add', scInstall: 'Install', scCancel: 'Cancel', scCurPage: 'Add current page', scHome: 'Home screen',
+    scAddHome: 'Add to Home screen', scInstallApp: 'Install app', scBookmark: 'Bookmarks', scShare: 'Share', scNewTab: 'New tab', scTabs: 'Tabs',
+    scTitle: 'Add to Home Screen', scInstallTitle: 'Install app',
   },
   zh: {
     title: '安装 MarketLive 应用', sub: '添加到主屏幕，一点即开', btn: '📲 安装应用', close: '关闭',
-    gTitle: '📲 安装 MarketLive 应用', gSub: '只需10秒 — 按下面的方法添加到主屏幕',
-    gIphone: 'iPhone · Safari', gIphone1: '点击分享(↗)按钮', gIphone2: '选择“添加到主屏幕”',
-    gSamsung: 'Samsung Internet', gSamsung1: '点击底部菜单(≡)', gSamsung2: '添加当前页面 → 主屏幕',
-    gChrome: 'Chrome', gChrome1: '点击右上角 ⋮', gChrome2: '选择“添加到主屏幕 · 安装应用”',
-    gFoot: '10秒后自动关闭', gOk: '确定',
+    gTitle: '📲 安装 MarketLive 应用', gSub: '观看下方指引，照着做只需10秒',
+    gInstalled: '✅ 已作为应用安装并正在运行',
+    gWarn: '⚠️ 在KakaoTalk等应用内无法安装 → 请先点右上/下方 ⋮ → [在浏览器中打开]',
+    gIphone: 'iPhone · Safari', gIphone1: '点击底部中间的分享(↗)按钮', gIphone2: '下滑菜单选择[添加到主屏幕]', gIphone3: '点击右上角[添加]即可！',
+    gSamsung: 'Samsung Internet', gSamsung1: '点击右下角菜单(≡)', gSamsung2: '选择[添加当前页面] → [主屏幕]', gSamsung3: '点击[添加]即可！',
+    gChrome: 'Chrome', gChrome1: '点击右上角菜单(⋮)', gChrome2: '选择[添加到主屏幕]或[安装应用]', gChrome3: '点击[安装]即可！',
+    gFoot: '▶ 自动播放 — 点击步骤1·2·3可跳转', gOk: '确定', gPause: '⏸ 暂停', gPlay: '▶ 播放',
+    scAdd: '添加', scInstall: '安装', scCancel: '取消', scCurPage: '添加当前页面', scHome: '主屏幕',
+    scAddHome: '添加到主屏幕', scInstallApp: '安装应用', scBookmark: '书签', scShare: '分享', scNewTab: '新标签页', scTabs: '标签页',
+    scTitle: '添加到主屏幕', scInstallTitle: '安装应用',
   },
   ja: {
     title: 'マーケットライブ アプリをインストール', sub: 'ホーム画面に追加して1タップで開けます', btn: '📲 アプリをインストール', close: '閉じる',
-    gTitle: '📲 マーケットライブ アプリをインストール', gSub: '10秒で完了 — 下の方法でホーム画面に追加',
-    gIphone: 'iPhone · Safari', gIphone1: '共有(↗)ボタンをタップ', gIphone2: '「ホーム画面に追加」を選択',
-    gSamsung: 'Samsung Internet', gSamsung1: '下部メニュー(≡)をタップ', gSamsung2: '現在のページを追加 → ホーム画面',
-    gChrome: 'Chrome', gChrome1: '右上の ⋮ をタップ', gChrome2: '「ホーム画面に追加・アプリをインストール」を選択',
-    gFoot: '10秒後に自動で閉じます', gOk: 'OK',
+    gTitle: '📲 マーケットライブ アプリをインストール', gSub: '下のガイド動画を見てそのまま進めれば10秒で完了',
+    gInstalled: '✅ すでにアプリとしてインストール済み・実行中です',
+    gWarn: '⚠️ カカオトークなどのアプリ内ではインストールできません → 右上/下部の ⋮ → [ブラウザで開く]を先に押してください',
+    gIphone: 'iPhone · Safari', gIphone1: '下部中央の共有(↗)ボタンをタップ', gIphone2: 'メニューを下げて[ホーム画面に追加]を選択', gIphone3: '右上の[追加]をタップで完了！',
+    gSamsung: 'Samsung Internet', gSamsung1: '右下のメニュー(≡)をタップ', gSamsung2: '[現在のページを追加] → [ホーム画面]を選択', gSamsung3: '[追加]をタップで完了！',
+    gChrome: 'Chrome', gChrome1: '右上のメニュー(⋮)をタップ', gChrome2: '[ホーム画面に追加]または[アプリをインストール]を選択', gChrome3: '[インストール]をタップで完了！',
+    gFoot: '▶ 自動再生 — ステップ1·2·3をタップで移動', gOk: 'OK', gPause: '⏸ 一時停止', gPlay: '▶ 再生',
+    scAdd: '追加', scInstall: 'インストール', scCancel: 'キャンセル', scCurPage: '現在のページを追加', scHome: 'ホーム画面',
+    scAddHome: 'ホーム画面に追加', scInstallApp: 'アプリをインストール', scBookmark: 'ブックマーク', scShare: '共有', scNewTab: '新しいタブ', scTabs: 'タブ',
+    scTitle: 'ホーム画面に追加', scInstallTitle: 'アプリをインストール',
   },
 };
 const INST_KEY = { cd: 'ml.install.banner.cd.1' };
 function instS() { return INST_SAY[(window.ML && ML.lang && ML.lang()) || 'ko'] || INST_SAY.ko; }
 function instCooling() { const u = num(LS.get(INST_KEY.cd, 0)); return u > Date.now(); }
 let instGuideTimer = 0, instGuideTick = 0, instGuideLeft = 0;
+const INST_IG_MS = 2200;   /* v4.9.9b · 설치 안내 미니 플레이어 — 단계당 재생 시간(2.2초) */
 
 function installBannerPaint() {
   const host = $('#hInstWrap');
   if (!host) return;
-  if (isStandalone() || instCooling()) { host.hidden = true; host.innerHTML = ''; return; }
+  /* v4.9.9b · 이미 설치된 PWA(standalone)에서도 always 노출 — ✕ 7일 쿨다운일 때만 숨긴다 */
+  if (instCooling()) { host.hidden = true; host.innerHTML = ''; return; }
   const S = instS();
   host.hidden = false;
   host.innerHTML = `<div class="instb-in">
@@ -8963,8 +8986,81 @@ function installBannerPaint() {
 }
 function closeInstallGuide() {
   clearTimeout(instGuideTimer); clearInterval(instGuideTick);
+  instGuideTimer = 0; instGuideTick = 0;
   const el = $('#instGuide');
   if (el) el.remove();
+}
+/* v4.9.9b · 설치 안내 미니 플레이어 화면 — 실제 브라우저 UI를 흉내 낸 폰 목업(외부 미디어 없음)
+   tab: iphone | samsung | chrome · step: 0·1·2 · 눌러야 할 버튼에 반짝이는 링(.ig-hit) + 탭 포인터(.ig-tap) */
+function instPhoneHTML(tab, step, S) {
+  const tap = '<i class="ig-tap" aria-hidden="true">👆</i>';
+  const hit = (inner) => `<span class="ig-hit">${inner}${tap}</span>`;
+  const bars = [34, 48, 40, 62, 54, 70, 60, 82, 74].map((h) => `<i style="height:${h}%"></i>`).join('');
+  const url = '<span class="ig-url">chartlive.github.io</span>';
+  const page = `<div class="ig-page">
+      <div class="ig-logo"><span>📈</span><b>MarketLive</b></div>
+      <div class="ig-chart">${bars}</div>
+      <div class="ig-tiles"><span><b>KOSPI</b><em>▲ 0.8%</em></span><span><b>BTC</b><em>▲ 1.2%</em></span></div>
+    </div>`;
+  if (tab === 'samsung') {
+    const menu = '<span class="ig-nav ig-menu">≡</span>';
+    const top = `<div class="ig-top">${url}</div>`;
+    const bot = `<div class="ig-bot">
+        <span class="ig-nav">‹</span><span class="ig-nav">›</span><span class="ig-nav">⌂</span><span class="ig-nav">▢</span>
+        ${step === 0 ? hit(menu) : menu}
+      </div>`;
+    let ov = '';
+    if (step === 1) {
+      ov = `<div class="ig-sheet">
+        <span class="ig-srow">${escHtml(S.scBookmark)}</span>
+        ${hit(`<span class="ig-srow ig-hot">${escHtml(S.scCurPage)} → ${escHtml(S.scHome)}</span>`)}
+        <span class="ig-srow">${escHtml(S.scShare)}</span>
+      </div>`;
+    } else if (step === 2) {
+      ov = `<div class="ig-dlg"><b class="ig-dtitle">${escHtml(S.scTitle)}</b>
+        <div class="ig-dbtns"><span class="ig-bt">${escHtml(S.scCancel)}</span>${hit(`<span class="ig-bt ig-pri">${escHtml(S.scAdd)}</span>`)}</div></div>`;
+    }
+    return top + page + bot + ov;
+  }
+  if (tab === 'iphone') {
+    if (step === 2) {
+      return `<div class="ig-top ig-cn"><span class="ig-xic">✕</span><b class="ig-ttl">${escHtml(S.scTitle)}</b>${hit(`<span class="ig-addtx">${escHtml(S.scAdd)}</span>`)}</div>
+        <div class="ig-page"><div class="ig-prev"><span class="ig-appicon">📈</span><span class="ig-previnfo"><b>MarketLive</b><em>chartlive.github.io</em></span></div></div>`;
+    }
+    const share = '<span class="ig-nav ig-share">↗</span>';
+    const top = `<div class="ig-top">${url}</div>`;
+    const bot = `<div class="ig-bot">
+        <span class="ig-nav">‹</span><span class="ig-nav">›</span>
+        ${step === 0 ? hit(share) : share}
+        <span class="ig-nav">▤</span><span class="ig-nav">▢</span>
+      </div>`;
+    let ov = '';
+    if (step === 1) {
+      ov = `<div class="ig-sheet">
+        <span class="ig-srow">${escHtml(S.scBookmark)}</span>
+        <span class="ig-srow">${escHtml(S.scTabs)}</span>
+        ${hit(`<span class="ig-srow ig-hot">${escHtml(S.scAddHome)}</span>`)}
+        <span class="ig-srow">${escHtml(S.scShare)}</span>
+      </div>`;
+    }
+    return top + page + bot + ov;
+  }
+  /* chrome (기본) */
+  const dots = '<span class="ig-btn ig-menu">⋮</span>';
+  const top = `<div class="ig-top">${url}${step === 0 ? hit(dots) : dots}</div>`;
+  let ov = '';
+  if (step === 1) {
+    ov = `<div class="ig-drop">
+        <span class="ig-srow">${escHtml(S.scNewTab)}</span>
+        <span class="ig-srow">${escHtml(S.scBookmark)}</span>
+        ${hit(`<span class="ig-srow ig-hot">${escHtml(S.scAddHome)}</span>`)}
+        ${hit(`<span class="ig-srow ig-hot">${escHtml(S.scInstallApp)}</span>`)}
+      </div>`;
+  } else if (step === 2) {
+    ov = `<div class="ig-dlg"><b class="ig-dtitle">${escHtml(S.scInstallTitle)}</b>
+        <div class="ig-dbtns"><span class="ig-bt">${escHtml(S.scCancel)}</span>${hit(`<span class="ig-bt ig-pri">${escHtml(S.scInstall)}</span>`)}</div></div>`;
+  }
+  return top + page + ov;
 }
 function openInstallGuide() {
   closeInstallGuide();
@@ -8972,12 +9068,16 @@ function openInstallGuide() {
   const ua = String(navigator.userAgent || '');
   const ios = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1);
   const samsung = /SamsungBrowser/i.test(ua);
+  const inapp = /KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\/|; wv\)/i.test(ua);
+  const standalone = isStandalone();
   const tabs = [
-    { k: 'iphone', icon: '🍎', label: S.gIphone, a: S.gIphone1, b: S.gIphone2 },
-    { k: 'samsung', icon: '🌐', label: S.gSamsung, a: S.gSamsung1, b: S.gSamsung2 },
-    { k: 'chrome', icon: '🧭', label: S.gChrome, a: S.gChrome1, b: S.gChrome2 },
+    { k: 'iphone', icon: '🍎', label: S.gIphone, steps: [S.gIphone1, S.gIphone2, S.gIphone3] },
+    { k: 'samsung', icon: '🌐', label: S.gSamsung, steps: [S.gSamsung1, S.gSamsung2, S.gSamsung3] },
+    { k: 'chrome', icon: '🧭', label: S.gChrome, steps: [S.gChrome1, S.gChrome2, S.gChrome3] },
   ];
+  /* UA 로 지금 쓰는 브라우저 탭을 기본 선택 — 아이폰·사파리 / 삼성 인터넷 / 그 외 크롬 */
   let cur = ios ? 'iphone' : samsung ? 'samsung' : 'chrome';
+  let step = 0, playing = true, elapsed = 0;
   const el = document.createElement('div');
   el.id = 'instGuide';
   el.className = 'instg-back';
@@ -8986,38 +9086,64 @@ function openInstallGuide() {
   el.setAttribute('aria-label', S.gTitle);
   el.innerHTML = `<div class="instg-modal">
       <button class="instg-x" type="button" data-igx="1" aria-label="${escAttr(S.close)}">✕</button>
+      ${standalone ? `<div class="instg-badge" id="instgInstalled">${escHtml(S.gInstalled)}</div>` : ''}
+      ${inapp ? `<div class="instg-warn" id="instgWarn">${escHtml(S.gWarn)}</div>` : ''}
       <div class="instg-hd"><b>${escHtml(S.gTitle)}</b></div>
       <p class="instg-sub">${escHtml(S.gSub)}</p>
       <div class="instg-tabs" role="tablist">${tabs.map((t) => `<button type="button" class="instg-tab${t.k === cur ? ' on' : ''}" data-igt="${t.k}" role="tab" aria-selected="${t.k === cur ? 'true' : 'false'}">${t.icon} ${escHtml(t.label)}</button>`).join('')}</div>
-      <div class="instg-steps"></div>
-      <div class="instg-foot"><small id="instgLeft">${escHtml(S.gFoot)}</small><button type="button" class="instg-ok" data-igx="1">${escHtml(S.gOk)}</button></div>
+      <div class="instg-cinema"><div class="instg-phone"><div class="instg-screen" id="instgScreen"></div></div></div>
+      <div class="instg-steps" id="instgSteps"></div>
+      <div class="instg-prog" id="instgProgBar" role="progressbar" aria-label="${escAttr(S.gTitle)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="instgProg"></i></div>
+      <div class="instg-ctrl">
+        <div class="instg-nums">${[1, 2, 3].map((n) => `<button type="button" class="instg-num" data-ign="${n}" aria-label="${n}" aria-pressed="false">${n}</button>`).join('')}</div>
+        <button type="button" class="instg-play" data-igp="1">${escHtml(S.gPause)}</button>
+        <button type="button" class="instg-ok" data-igx="1">${escHtml(S.gOk)}</button>
+      </div>
+      <div class="instg-foot"><small>${escHtml(S.gFoot)}</small></div>
     </div>`;
-  const paintSteps = () => {
-    const t = tabs.find((x) => x.k === cur) || tabs[0];
-    el.querySelector('.instg-steps').innerHTML =
-      `<div class="instg-step"><i>1</i><span>${escHtml(t.a)}</span></div>` +
-      `<div class="instg-step"><i>2</i><span>${escHtml(t.b)}</span></div>`;
-    el.querySelectorAll('.instg-tab').forEach((b) => { const on = b.getAttribute('data-igt') === cur; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+  const qs = (s) => el.querySelector(s);
+  const paintProg = () => {
+    const p = Math.min(100, ((step * INST_IG_MS + elapsed) / (3 * INST_IG_MS)) * 100);
+    const bar = qs('#instgProg');
+    if (bar) bar.style.width = p.toFixed(1) + '%';
+    const pb = qs('#instgProgBar');
+    if (pb) pb.setAttribute('aria-valuenow', String(Math.round(p)));
   };
-  paintSteps();
+  const paintScene = () => {
+    const t = tabs.find((x) => x.k === cur) || tabs[0];
+    el.querySelectorAll('.instg-tab').forEach((b) => { const on = b.getAttribute('data-igt') === cur; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+    qs('#instgScreen').innerHTML = instPhoneHTML(cur, step, S);
+    qs('#instgSteps').innerHTML = t.steps.map((s, i) => `<div class="instg-step${i === step ? ' on' : ''}"><i>${i + 1}</i><span>${escHtml(s)}</span></div>`).join('');
+    el.querySelectorAll('.instg-num').forEach((b) => { const on = (+b.getAttribute('data-ign') - 1) === step; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    paintProg();
+  };
+  const paintPlay = () => {
+    const b = qs('[data-igp]');
+    if (b) b.textContent = playing ? S.gPause : S.gPlay;
+    el.classList.toggle('ig-paused', !playing);
+  };
   el.addEventListener('click', (e) => {
-    const t = e.target && e.target.closest ? e.target.closest('[data-igt],[data-igx]') : null;
+    const t = e.target && e.target.closest ? e.target.closest('[data-igt],[data-igx],[data-ign],[data-igp]') : null;
     if (!t) { if (e.target === el) closeInstallGuide(); return; }
-    if (t.hasAttribute('data-igt')) { cur = t.getAttribute('data-igt'); paintSteps(); return; }
+    if (t.hasAttribute('data-igt')) { cur = t.getAttribute('data-igt'); step = 0; elapsed = 0; paintScene(); return; }
+    if (t.hasAttribute('data-ign')) { step = Math.max(0, Math.min(2, (+t.getAttribute('data-ign')) - 1)); elapsed = 0; paintScene(); return; }
+    if (t.hasAttribute('data-igp')) { playing = !playing; paintPlay(); return; }
     closeInstallGuide();
   });
   document.body.appendChild(el);
-  /* 10초 설치 가이드 — 남은 초 표시 후 자동 닫힘 */
-  instGuideLeft = 10;
+  paintScene(); paintPlay();
+  /* 자동 닫힘 없음(v4.9.9b) — 영상을 보는 동안엔 닫히지 않고 확인/✕ 로 직접 닫는다.
+     미니 플레이어: 2.2초마다 다음 단계로 자동 전환·반복, ⏸ 로 일시정지, 1·2·3 으로 바로 이동 */
   instGuideTick = setInterval(() => {
-    instGuideLeft = Math.max(0, instGuideLeft - 1);
-    const l = el.querySelector('#instgLeft');
-    if (l) l.textContent = instS().gFoot.replace('10', String(instGuideLeft));
-  }, 1000);
-  instGuideTimer = setTimeout(closeInstallGuide, 10000);
+    if (!playing) return;
+    elapsed += 60;
+    if (elapsed >= INST_IG_MS) { elapsed = 0; step = (step + 1) % 3; paintScene(); return; }
+    paintProg();
+  }, 60);
 }
 async function installBannerClick() {
-  if (isStandalone()) return;
+  /* v4.9.9b · 이미 설치된 앱(standalone)에서도 배너가 보이므로 — 누르면 설치 안내 모달('설치되어 실행 중' 배지)을 연다 */
+  if (isStandalone()) { openInstallGuide(); return; }
   const bip = window.__bip;
   if (bip && bip.prompt) {
     try {

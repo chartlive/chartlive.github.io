@@ -1008,30 +1008,98 @@ main{
 }
 :root[data-theme="light"] .instb-tx b{ color:#7a4f00; }
 
-/* 📲 10초 설치 가이드 모달 */
+/* 📲 설치 안내 모달 + 미니 애니메이션 플레이어 (v4.9.9b) */
 .instg-back{
   position:fixed; inset:0; z-index:210; display:flex; align-items:center; justify-content:center; padding:18px;
   background:rgba(5,8,14,.72); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px);
 }
 .instg-modal{
-  width:min(92vw, 360px); border-radius:18px; padding:18px 16px 14px; position:relative;
+  width:min(92vw, 360px); max-height:92vh; overflow-y:auto; border-radius:18px; padding:16px 15px 12px; position:relative;
   background:linear-gradient(160deg, #1b1608 0%, #111823 42%, #0d121b 100%);
   border:1px solid rgba(240,185,11,.45); box-shadow:0 22px 60px rgba(0,0,0,.6);
   color:var(--tx);
 }
 .instg-x{ position:absolute; right:10px; top:10px; width:30px; height:30px; border-radius:9px; color:var(--tx-2); font-size:13px; font-weight:800; background:rgba(255,255,255,.05); }
+.instg-badge{ margin:0 0 8px; padding:7px 36px 7px 10px; border-radius:10px; font-size:11px; font-weight:800; line-height:1.4; color:#8af5b9; background:rgba(46,204,113,.12); border:1px solid rgba(46,204,113,.42); }
+.instg-warn{ margin:0 0 8px; padding:8px 12px; border-radius:10px; font-size:10.5px; font-weight:750; line-height:1.45; color:#ffd7a1; background:rgba(255,145,40,.13); border:1px solid rgba(255,145,40,.45); }
 .instg-hd{ display:flex; align-items:center; gap:8px; margin-bottom:3px; padding-right:32px; }
-.instg-hd b{ font-size:15.5px; font-weight:850; color:#ffe6a8; letter-spacing:-.4px; line-height:1.3; }
-.instg-sub{ font-size:11.5px; color:var(--tx-2); margin-bottom:12px; line-height:1.45; }
-.instg-tabs{ display:flex; gap:5px; margin-bottom:10px; }
+.instg-hd b{ font-size:15px; font-weight:850; color:#ffe6a8; letter-spacing:-.4px; line-height:1.3; }
+.instg-sub{ font-size:11px; color:var(--tx-2); margin-bottom:9px; line-height:1.45; }
+.instg-tabs{ display:flex; gap:5px; margin-bottom:8px; }
 .instg-tab{ flex:1 1 0; min-width:0; height:30px; border-radius:9px; font-size:10.5px; font-weight:750; color:var(--tx-2); background:rgba(255,255,255,.04); border:1px solid var(--line); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding:0 4px; }
 .instg-tab.on{ color:#1a1305; background:linear-gradient(135deg,#f7cf5c,#e0a32c); border-color:transparent; }
-.instg-step{ display:flex; align-items:center; gap:8px; padding:10px 11px; border-radius:11px; background:rgba(240,185,11,.07); border:1px solid rgba(240,185,11,.22); font-size:13px; font-weight:700; line-height:1.45; }
-.instg-step + .instg-step{ margin-top:6px; }
-.instg-step i{ flex:0 0 auto; width:20px; height:20px; border-radius:50%; display:grid; place-items:center; font-style:normal; font-size:10.5px; font-weight:850; background:#f0b90b; color:#1a1305; }
-.instg-foot{ margin-top:11px; display:flex; align-items:center; justify-content:space-between; gap:8px; }
-.instg-foot small{ font-size:10.5px; color:var(--tx-3); }
-.instg-ok{ height:30px; padding:0 14px; border-radius:9px; background:rgba(240,185,11,.16); border:1px solid rgba(240,185,11,.4); color:#ffd98a; font-size:11.5px; font-weight:800; }
+
+/* 미니 플레이어 — 폰 프레임 목업 */
+.instg-cinema{ display:flex; justify-content:center; margin:0 0 9px; }
+.instg-phone{
+  width:178px; height:224px; padding:5px; border-radius:24px; position:relative;
+  background:linear-gradient(160deg,#3b4250,#141922 60%);
+  border:1px solid #4b5362; box-shadow:0 12px 26px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.12);
+}
+.instg-phone::before{ content:''; position:absolute; left:50%; top:9px; width:34px; height:4px; margin-left:-17px; border-radius:2px; background:#0a0e16; z-index:5; }
+.instg-screen{ position:relative; width:100%; height:100%; border-radius:19px; overflow:hidden; background:#0a101c; color:#d7dce8; font-size:8px; line-height:1.25; }
+.ig-top{ position:absolute; left:0; right:0; top:0; height:24px; display:flex; align-items:center; gap:4px; padding:9px 8px 0; background:rgba(20,28,43,.96); border-bottom:1px solid rgba(255,255,255,.07); z-index:2; }
+.ig-url{ flex:1 1 auto; min-width:0; height:13px; border-radius:7px; background:rgba(255,255,255,.08); padding:0 6px; display:flex; align-items:center; font-size:6.5px; color:#9fb0c8; white-space:nowrap; overflow:hidden; }
+.ig-btn{ flex:0 0 auto; min-width:17px; height:17px; border-radius:5px; display:inline-flex; align-items:center; justify-content:center; padding:0 3px; background:rgba(255,255,255,.07); color:#ffd778; font-size:11px; font-weight:850; }
+.ig-page{ position:absolute; left:0; right:0; top:24px; bottom:0; padding:7px 8px 26px; display:flex; flex-direction:column; gap:6px; }
+.ig-logo{ display:flex; align-items:center; gap:3px; font-size:8.5px; font-weight:850; color:#ffe6a8; }
+.ig-chart{ flex:1 1 auto; min-height:42px; display:flex; align-items:flex-end; gap:2px; padding:4px; border-radius:7px; background:rgba(240,185,11,.06); border:1px solid rgba(240,185,11,.14); }
+.ig-chart i{ flex:1 1 0; border-radius:1.5px; background:linear-gradient(180deg,#f5c84c,#c98a12); opacity:.88; }
+.ig-chart i:nth-child(odd){ background:linear-gradient(180deg,#3ddc97,#1c8f5c); }
+.ig-tiles{ display:flex; gap:4px; }
+.ig-tiles span{ flex:1 1 0; padding:3px 4px; border-radius:6px; background:rgba(255,255,255,.05); display:flex; justify-content:space-between; align-items:center; font-size:6px; }
+.ig-tiles b{ color:#b9c5d8; font-weight:750; }
+.ig-tiles em{ font-style:normal; color:#3ddc97; font-weight:800; }
+.ig-bot{ position:absolute; left:0; right:0; bottom:0; height:24px; display:flex; align-items:center; justify-content:space-around; padding:0 6px; background:rgba(20,28,43,.96); border-top:1px solid rgba(255,255,255,.07); z-index:2; }
+.ig-nav{ display:inline-flex; align-items:center; justify-content:center; min-width:18px; height:17px; border-radius:5px; font-size:10px; color:#93a5be; font-weight:800; }
+.ig-share{ color:#ffd778; font-size:12px; }
+.ig-menu{ background:rgba(255,255,255,.08); color:#ffd778; }
+/* 팝업 시트·드롭다운·다이얼로그 */
+.ig-sheet{ position:absolute; left:4px; right:4px; bottom:4px; border-radius:10px; background:#1a2436; border:1px solid rgba(240,185,11,.38); padding:5px; box-shadow:0 -6px 18px rgba(0,0,0,.55); display:flex; flex-direction:column; gap:3px; z-index:3; }
+.ig-drop{ position:absolute; right:4px; top:24px; width:104px; border-radius:9px; background:#1a2436; border:1px solid rgba(240,185,11,.38); padding:4px; display:flex; flex-direction:column; gap:3px; box-shadow:0 8px 18px rgba(0,0,0,.55); z-index:3; }
+.ig-srow{ display:flex; align-items:center; gap:4px; padding:4px 6px; border-radius:6px; background:rgba(255,255,255,.04); font-size:7.2px; font-weight:700; color:#c8d2e3; white-space:nowrap; overflow:hidden; }
+.ig-srow.ig-hot{ background:rgba(240,185,11,.18); border:1px solid rgba(240,185,11,.55); color:#ffe6a8; flex:1 1 auto; }
+.ig-sheet .ig-hit, .ig-drop .ig-hit{ display:flex; }
+.ig-dlg{ position:absolute; left:10px; right:10px; bottom:10px; border-radius:10px; background:#1a2436; border:1px solid rgba(240,185,11,.42); padding:7px 7px 6px; box-shadow:0 -6px 20px rgba(0,0,0,.6); z-index:3; }
+.ig-dtitle{ display:block; font-size:8px; font-weight:850; color:#ffe6a8; margin-bottom:5px; }
+.ig-dbtns{ display:flex; justify-content:flex-end; align-items:center; gap:5px; }
+.ig-bt{ padding:3px 9px; border-radius:6px; background:rgba(255,255,255,.07); font-size:7.5px; font-weight:800; color:#aab4c6; }
+.ig-bt.ig-pri{ background:linear-gradient(135deg,#f7cf5c,#e0a32c); color:#1a1305; }
+/* 아이폰 3단계 — '홈 화면에 추가' 확인 화면 */
+.ig-top.ig-cn{ justify-content:space-between; }
+.ig-top .ig-hit{ margin-right:4px; }
+.ig-xic{ font-size:8px; color:#8fa0b8; }
+.ig-ttl{ flex:1 1 auto; text-align:center; font-size:7.5px; font-weight:850; color:#fff; }
+.ig-addtx{ font-size:8px; font-weight:850; color:#ffd778; padding:0 2px; }
+.ig-prev{ display:flex; align-items:center; gap:6px; margin-top:10px; padding:8px; border-radius:9px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.08); }
+.ig-appicon{ width:28px; height:28px; border-radius:8px; display:grid; place-items:center; font-size:14px; background:linear-gradient(145deg,#f7cf5c,#d99a2b); }
+.ig-previnfo{ display:flex; flex-direction:column; gap:1px; font-size:7px; }
+.ig-previnfo b{ font-size:8.5px; color:#ffe6a8; }
+.ig-previnfo em{ font-style:normal; color:#8fa0b8; font-size:6.5px; }
+/* 반짝이는 펄스 링 + 탭 포인터 */
+.ig-hit{ position:relative; display:inline-flex; align-items:center; justify-content:center; border-radius:6px; }
+.ig-hit::after{ content:''; position:absolute; inset:-3px; border-radius:9px; border:2px solid #ffd45e; box-shadow:0 0 8px rgba(255,212,94,.95), inset 0 0 6px rgba(255,212,94,.35); animation:igRing 1.1s ease-out infinite; pointer-events:none; }
+@keyframes igRing{ 0%{ transform:scale(.86); opacity:.95; } 75%{ transform:scale(1.32); opacity:0; } 100%{ transform:scale(1.32); opacity:0; } }
+.ig-tap{ position:absolute; right:-9px; bottom:-11px; font-size:15px; line-height:1; font-style:normal; pointer-events:none; filter:drop-shadow(0 2px 3px rgba(0,0,0,.7)); animation:igTap 1.1s ease-in-out infinite; z-index:4; }
+@keyframes igTap{ 0%,100%{ transform:translate(0,0) rotate(-18deg); } 45%{ transform:translate(-4px,-5px) rotate(-18deg); } 62%{ transform:translate(0,0) scale(.88) rotate(-18deg); } }
+.ig-paused .ig-hit::after, .ig-paused .ig-tap{ animation-play-state:paused; }
+
+/* 단계 안내 · 진행바 · 컨트롤 */
+.instg-step{ display:flex; align-items:center; gap:8px; padding:7px 10px; border-radius:10px; background:rgba(255,255,255,.03); border:1px solid var(--line); font-size:12px; font-weight:700; line-height:1.4; color:var(--tx-2); transition:background .2s, border-color .2s, color .2s; }
+.instg-step + .instg-step{ margin-top:5px; }
+.instg-step i{ flex:0 0 auto; width:19px; height:19px; border-radius:50%; display:grid; place-items:center; font-style:normal; font-size:10px; font-weight:850; background:rgba(255,255,255,.09); color:var(--tx-2); }
+.instg-step.on{ background:rgba(240,185,11,.12); border-color:rgba(240,185,11,.5); color:#ffe6a8; }
+.instg-step.on i{ background:#f0b90b; color:#1a1305; }
+.instg-prog{ height:5px; border-radius:3px; background:rgba(255,255,255,.08); overflow:hidden; margin:10px 0 9px; }
+.instg-prog i{ display:block; height:100%; width:0; border-radius:3px; background:linear-gradient(90deg,#f7cf5c,#e0a32c); transition:width .08s linear; }
+.instg-ctrl{ display:flex; align-items:center; gap:6px; }
+.instg-nums{ display:flex; gap:4px; }
+.instg-num{ width:24px; height:26px; border-radius:8px; font-size:11px; font-weight:850; color:var(--tx-2); background:rgba(255,255,255,.05); border:1px solid var(--line); }
+.instg-num.on{ color:#1a1305; background:linear-gradient(135deg,#f7cf5c,#e0a32c); border-color:transparent; }
+.instg-play{ height:26px; padding:0 9px; border-radius:8px; font-size:10.5px; font-weight:800; color:#ffd98a; background:rgba(240,185,11,.10); border:1px solid rgba(240,185,11,.32); white-space:nowrap; }
+.instg-ok{ margin-left:auto; height:28px; padding:0 14px; border-radius:9px; background:rgba(240,185,11,.16); border:1px solid rgba(240,185,11,.4); color:#ffd98a; font-size:11.5px; font-weight:800; }
+.instg-foot{ margin-top:8px; }
+.instg-foot small{ font-size:10px; color:var(--tx-3); }
 
 /* ── 순서 편집 바 ── */
 .listbar{ display:flex; align-items:center; justify-content:flex-end; gap:6px; padding:6px 12px 2px; }
