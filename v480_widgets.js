@@ -45,7 +45,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '4.9.9f';
+  const VERSION = '4.9.9g';
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
   /* ── 전역 ctx ─────────────────────────────────────────── */

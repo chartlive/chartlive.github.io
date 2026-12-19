@@ -137,8 +137,12 @@
  * v4.9.9e: 🧹 시장 탭 구버전 #installBar(파란 앱 설치 줄) 제거 — index.html·app.js·styles.css 참조 정리 ·
  *          홈 상단 5초 설치 배너(#hInstWrap)와 설정 탭 설치 카드(#installCard/#installBtn)는 그대로 —
  *          전 ?v= 쿼리 4.9.9e · 캐시 ml-v4.9.9e.
+ * v4.9.9g: 🌙 코스피200·코스닥150 선물 야간장 마감가 반영 — 주말·장외(06:00~08:45)엔 직전 야간장 마감가(791.60,
+ *          등락 기준 직전 주간장 마감 782.55) · 국채·달러선물은 주간장 마감 유지 · 세션 배지(야간 마감/주간 마감),
+ *          /kis/futures 스파크라인(5분봉 32점) · 해외 추정가 캡처 카드 스파크라인 —
+ *          전 ?v= 쿼리 4.9.9g · 캐시 ml-v4.9.9g.
  */
-const VERSION = 'ml-v4.9.9e';
+const VERSION = 'ml-v4.9.9g';
 const SHELL = [
   './',
   './index.html',

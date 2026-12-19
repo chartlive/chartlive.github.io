@@ -2159,6 +2159,180 @@ function futDaySessionOf(p) {
   return d;
 }
 function ymdDash(ymd) { return ymd.slice(0, 4) + '-' + ymd.slice(4, 6) + '-' + ymd.slice(6, 8); }
+/* ═══════════════════════════════════════════════════════════════
+   v4.9.9g · 선물 '마지막 거래 세션' 판정 + 야간장 마감가 + 스파크라인
+   ─ 사용자 지적: "야간장이 마지막이었으니 야간장 마감으로 값을 해야지"
+   · day_live    평일 08:45~15:45                   — 주간 정규장 진행
+   · night_live  월~금 18:00~24:00 · 화~토 00:00~06:00 — 야간장 진행
+   · day_close   평일 15:45~18:00                   — 방금 끝난 주간장 마감이 마지막 거래
+   · night_close 평일 06:00~08:45 · 토(06:00~) · 일  — 야간장 마감이 마지막 거래
+   ═══════════════════════════════════════════════════════════════ */
+function futSessionState(p) {
+  const q = p || kstParts();
+  const dow = q.date.getUTCDay(), mins = q.mins;
+  if (dow >= 1 && dow <= 5 && mins >= 525 && mins < 945) return 'day_live';
+  if ((dow >= 1 && dow <= 5 && mins >= 1080) || (dow >= 2 && dow <= 6 && mins < 360)) return 'night_live';
+  if (dow >= 1 && dow <= 5 && mins >= 945 && mins < 1080) return 'day_close';
+  return 'night_close';
+}
+const FUT_SPARK_PREFIX = 'fut_spark_v1:';   // 세션 5분봉 + 스파크 (Edge Cache · KV 쓰기 0)
+const FUT_DAYQ_PREFIX = 'fut_dayq_v1:';     // 주간장 마감 시세(야간장 마감가의 등락 기준)
+function futSparkDown(vals, n) {
+  if (!vals || vals.length <= n) return (vals || []).slice();
+  const out = [];
+  const step = (vals.length - 1) / (n - 1);
+  for (let i = 0; i < n; i++) out.push(vals[Math.round(i * step)]);
+  return out;
+}
+/* 야간장(CM) 5분봉을 '세션 날짜(sd)' 기준 커서로 직접 받는다 — 주말·월요일 새벽에도 직전 야간 세션을 찾는다 */
+async function futNightBarsOf(env, code, sd, p0) {
+  const all = [];
+  const pp = p0 || kstParts();
+  const hhmm = (x) => pad2(Math.floor(x / 60)) + pad2(x % 60) + '00';
+  /* 진행 중인 야간장이면 지금 커서부터, 끝난 세션이면 세션 끝(다음 날 06:00=30:00)부터 거꾸로 */
+  let date = sd, hour = '300000';
+  if (sd === pp.ymd && pp.mins >= 1080) hour = hhmm(pp.mins);
+  else if (sd === shiftYmd(pp.ymd, -1) && pp.mins < 360) hour = hhmm(1440 + pp.mins);
+  for (let i = 0; i < 3; i++) {
+    let r = null;
+    for (let a = 0; a < 2; a++) {
+      if (a) await new Promise((res) => setTimeout(res, 250));
+      r = await kisGet(env, '/uapi/domestic-futureoption/v1/quotations/inquire-time-fuopchartprice', {
+        FID_COND_MRKT_DIV_CODE: 'CM', FID_INPUT_ISCD: code,
+        FID_HOUR_CLS_CODE: '300', FID_PW_DATA_INCU_YN: 'Y', FID_FAKE_TICK_INCU_YN: 'N',
+        FID_INPUT_DATE_1: date, FID_INPUT_HOUR_1: hour,
+      }, 'FHKIF03020200', 12000);
+      if (r.status === 200 && r.json) break;
+    }
+    if (!r || r.status !== 200 || !r.json) break;
+    const bars = mapMinuteBars(r.json.output2).filter(nightBarOnly);
+    if (!bars.length) break;
+    all.unshift(...bars);
+    const nx = cmPrevCursor(bars[0].t, 300);
+    if (!nx) break;
+    date = nx.date; hour = nx.hour;
+    if (nx.mins < 18 * 60) break;
+    await new Promise((res) => setTimeout(res, 80));
+  }
+  const lo = ymdDash(sd) + ' 18:00', hi = ymdDash(shiftYmd(sd, 1)) + ' 06:05';
+  const seen = new Set();
+  return all.filter((b) => (seen.has(b.t) ? false : (seen.add(b.t), true))).filter((b) => b.t >= lo && b.t <= hi);
+}
+/* 세션 5분봉 집계 — mode 'CM'(야간) | 'F'(지수 주간) | 'CF'(국채·통화 주간) · sd = 거래일 ymd */
+async function futSessBars(env, key, code, mode, sd, live) {
+  const ck = FUT_SPARK_PREFIX + key + ':' + mode + ':' + sd;
+  try {
+    const hit = await edgeGetJson(ck, live ? 45000 : 600000);
+    if (hit && hit.ok && Array.isArray(hit.spark) && hit.spark.length >= 2) return hit;
+  } catch (_) {}
+  const isN = mode === 'CM';
+  let bars = [];
+  if (isN) {
+    try { bars = await futNightBarsOf(env, code, sd, kstParts()); } catch (_) { bars = []; }
+  } else {
+    const lo = ymdDash(sd) + ' 08:45', hi = ymdDash(sd) + ' 15:45';
+    let m = null;
+    for (let a = 0; a < 2; a++) {
+      if (a) await new Promise((res) => setTimeout(res, 300));
+      try { m = await minuteChart(env, code, mode, 300, 1); } catch (_) { m = null; }
+      if (m && (m.bars || []).length) break;
+    }
+    bars = ((m && m.bars) || []).filter((b) => b.t >= lo && b.t <= hi);
+  }
+  if (bars.length < 2) {
+    try { const old = await edgeGetJsonAny(ck); if (old && old.ok) return old; } catch (_) {}
+    return { ok: false, ts: Date.now(), spark: [] };
+  }
+  const closes = bars.map((b) => b.c).filter((v) => v > 0);
+  const d = {
+    ok: true, ts: Date.now(), sd, mode, n: bars.length,
+    last: bars[bars.length - 1].c, lastT: bars[bars.length - 1].t,
+    open: bars[0].o, high: Math.max(...bars.map((b) => b.h)), low: Math.min(...bars.map((b) => b.l)),
+    vol: bars.reduce((s, b) => s + (num(b.v) || 0), 0),
+    spark: futSparkDown(closes, 32),
+  };
+  try { await edgePutJson(ck, d, live ? 60 : 900); } catch (_) { gmemSet(ck, d); }
+  return d;
+}
+/* 주간 정규장 마감 시세 — 야간장 마감가의 등락 기준(직전 주간장 종가) */
+async function futDayCloseQuote(env, key, code, expiry) {
+  const p0 = kstParts();
+  const sd = futDaySessionOf(p0);
+  const live = futSessionState(p0) === 'day_live';
+  const ck = FUT_DAYQ_PREFIX + key + ':' + sd;
+  try {
+    const hit = await edgeGetJson(ck, live ? 30000 : 600000);
+    if (hit && hit.ok && num(hit.price) > 0) return hit;
+  } catch (_) {}
+  const prod = PRODUCTS[key];
+  if (!prod) return null;
+  let r = null;
+  try { r = await quoteOnce(env, prod, code, prod.mkt === 'CF' ? 'CF' : 'F'); } catch (_) { r = null; }
+  const o = (r && r.status === 200 && r.json && r.json.output1) || null;
+  if (!o || !(num(o.futs_prpr) > 0)) return null;
+  const q = mapPrice(prod, key, code, o, { expiry, night: false });
+  q.ts = Date.now();
+  try { await edgePutJson(ck, q, live ? 60 : 900); } catch (_) { gmemSet(ck, q); }
+  return q;
+}
+/* /kis/futures 한 줄에 마지막 거래 세션(sess)·야간장 마감가·스파크라인(spark)을 붙인다.
+   지수선물(kospi200·kosdaq150, mkt 'F')만 야간장이 있고 국채·통화(CF)는 주간장 마감 그대로다. */
+async function futDecorate(env, key, quote) {
+  const prod = PRODUCTS[key];
+  if (!prod || !quote || !quote.ok) return quote;
+  const p0 = kstParts();
+  const st = futSessionState(p0);
+  const hasNight = prod.mkt !== 'CF';
+  const out = Object.assign({}, quote);
+  if (hasNight && st === 'night_close') {
+    /* 야간장 마감 — 직전 야간장 마지막 봉 종가, 등락 기준은 직전 주간장 마감가 */
+    const dq = await futDayCloseQuote(env, key, quote.code, quote.expiry).catch(() => null);
+    const dayClose = (dq && dq.ok && num(dq.price) > 0) ? num(dq.price) : (num(quote.dayClose) > 0 ? num(quote.dayClose) : (quote.night ? 0 : num(quote.price)));
+    const nb = await futSessBars(env, key, quote.code, 'CM', futNightSessionOf(p0), false).catch(() => null);
+    if (nb && nb.ok && num(nb.last) > 0 && dayClose > 0) {
+      const chg = Math.round((num(nb.last) - dayClose) * 100) / 100;
+      const pct = Math.round((chg / dayClose) * 10000) / 100;
+      Object.assign(out, {
+        price: num(nb.last), prevClose: dayClose, dayClose,
+        change: chg, changePct: pct,
+        open: num(nb.open) || undefined, high: num(nb.high) || undefined,
+        low: num(nb.low) || undefined, volume: num(nb.vol) || undefined,
+        sess: 'night_close', night: true, nightClosed: true,
+        lastTradeAt: nb.lastT || '',
+        lastTradeMs: Date.parse(String(nb.lastT || '').replace(' ', 'T') + ':00+09:00') || 0,
+      });
+      if (nb.spark && nb.spark.length > 2) out.spark = [dayClose].concat(nb.spark);
+      return out;
+    }
+    /* 폴백 — 야간 봉을 못 받으면 기존 주간 마감값을 그대로 둔다 */
+    out.sess = quote.night ? 'night_close' : 'day_close';
+    if (quote.night) out.nightClosed = true;
+    if (!quote.night) out.dayClose = num(quote.price) || undefined;
+    return out;
+  }
+  if (hasNight && st === 'night_live') {
+    out.sess = 'night_live'; out.night = true;
+    const nb = await futSessBars(env, key, quote.code, 'CM', futNightSessionOf(p0), true).catch(() => null);
+    if (nb && nb.ok) {
+      const base = num(quote.prevClose) > 0 ? num(quote.prevClose) : 0;
+      if (nb.spark && nb.spark.length > 2) out.spark = (base > 0 ? [base] : []).concat(nb.spark);
+      if (nb.lastT) out.lastTradeAt = nb.lastT;
+    }
+    if (num(quote.prevClose) > 0) out.dayClose = num(quote.prevClose);
+    return out;
+  }
+  /* 주간 정규장(day_live) 또는 주간장 마감(day_close) — 국채·통화 선물은 야간장이 없어 늘 여기 */
+  const ses = st === 'day_live' ? 'day_live' : 'day_close';
+  out.sess = ses;
+  if (ses === 'day_close' && num(quote.price) > 0) out.dayClose = num(quote.price);
+  const db = await futSessBars(env, key, quote.code, prod.mkt === 'CF' ? 'CF' : 'F', futDaySessionOf(p0), ses === 'day_live').catch(() => null);
+  if (db && db.ok) {
+    if (db.lastT) out.lastTradeAt = db.lastT;
+    const base = num(quote.prevClose) > 0 ? num(quote.prevClose) : 0;
+    if (db.spark && db.spark.length > 2) out.spark = (base > 0 ? [base] : []).concat(db.spark);
+  }
+  return out;
+}
 /* 가격 변화(ΔP) × 미결제 변화(ΔOI) → 4국면 */
 function futNightRegime(dp, doi) {
   if (!dp && !doi) return 'flat';
@@ -6152,9 +6326,9 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders() });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.9.6', site: '4.9.9f', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.9.7', site: '4.9.9g', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           kv: !!env.KIS_KV, ai: !!env.AI, aiModel: AI_OK_MODEL || '', gemini: geminiKeys(env).length, plazaAdmin: !!env.PLAZA_ADMIN_PIN,
-          feats: ['hangang', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'plaza/admin', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'prayer/seeds', 'translate', 'ai/chat', 'share', 'report/daily', 'report/cron', 'short', 'report/v484', 'report/8slot', 'report/live', 'report/list', 'fut_intraday', 'fut_night', 'cftc', 'visit', 'crypto/liq', 'crypto/liq-heatmap'],
+          feats: ['hangang', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'plaza/admin', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'prayer/seeds', 'translate', 'ai/chat', 'share', 'report/daily', 'report/cron', 'short', 'report/v484', 'report/8slot', 'report/live', 'report/list', 'fut_intraday', 'fut_night', 'fut_night_close', 'cftc', 'visit', 'crypto/liq', 'crypto/liq-heatmap'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
           keyHint: String(env.KIS_APP_KEY || '').slice(-2), night: nightNow(), t: new Date().toISOString() });
       }
@@ -6184,6 +6358,11 @@ export default {
           }
         };
         await Promise.all([worker(), worker()]);
+        /* v4.9.9g · 마지막 거래 세션(야간장 마감가·주간장 마감)과 스파크라인을 붙인다 — Edge Cache(진행중 45초·마감 10분) */
+        await Promise.all(out.map(async (r, i) => {
+          if (!r || !r.ok) return;
+          try { out[i] = await futDecorate(env, keys[i], r); } catch (_) { /* 실패해도 기존 시세 그대로 */ }
+        }));
         const d = { ok: true, ts: now, night: nightNow(), items: out };
         memFut = { k: ids, t: now, d };
         return jbody(d, 200, { 'cache-control': 'public, max-age=2' });

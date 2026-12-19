@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.9.9e';   /* v4.9.9e · 🧹 시장 탭 구버전 설치줄(파란 앱 설치 줄) 제거(홈 상단 5초 배너·설정 탭 installCard 유지) */
+const VERSION = 'v4.9.9g';   /* v4.9.9g · 🌙 코스피200·코스닥150 선물 야간장 마감가 반영 · 세션 배지(야간 마감/주간 마감) · 선물 스파크라인 · 해외 추정가 캡처 스파크라인 */
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');
@@ -436,6 +436,38 @@ function nxtLastPrice(it, refMs) {
   }
   return q.p;
 }
+/* v4.9.9g · 국내선물(KIS) 마지막 거래 세션 — 워커 /kis/futures 의 sess 값 기준
+   night_close = 야간장 마감(06:00) 후 · day_close = 평일 15:45 주간장 마감 직후(야간 개장 전) */
+function futSessOf(q) {
+  const s = q && q.sess;
+  return (s === 'night_close' || s === 'night_live' || s === 'day_close' || s === 'day_live') ? s : '';
+}
+function futSessBadge(it, q) {
+  if (!it || it.src !== 'cf_kis') return null;
+  const s = futSessOf(q);
+  if (s === 'night_close') return { key: s, label: '야간 마감', cls: 'nightc' };
+  if (s === 'day_close') return { key: s, label: '주간 마감', cls: 'closed' };
+  if (s === 'night_live') return { key: s, label: '야간', cls: 'open' };
+  if (s === 'day_live') return { key: s, label: '장중', cls: 'open' };
+  return null;
+}
+/* '2026-12-19 06:00' → '12/19 06:00' */
+function futTmTxt(t) {
+  const s = String(t || '');
+  if (s.length < 16) return '';
+  return s.slice(5, 7) + '/' + s.slice(8, 10) + ' ' + s.slice(11, 16);
+}
+/* 툴팁용 — '12/19 06:00 야간 마감 · 기준 782.55 (주간 마감)' */
+function futSessTip(it, q) {
+  const b = futSessBadge(it, q);
+  if (!b) return '';
+  const bits = [];
+  const tm = futTmTxt(q && q.lastTradeAt);
+  if (tm) bits.push(tm);
+  bits.push(b.label);
+  if (futSessOf(q) === 'night_close' && isNum(q.dayClose)) bits.push('기준 ' + pricePlain(it, q.dayClose) + ' (주간 마감)');
+  return bits.join(' · ');
+}
 function marketState(it) {
   const q = state.quotes[it.id];
   const mk = it.mk;
@@ -445,7 +477,12 @@ function marketState(it) {
     if (t.weekend) return { on:false, label:'주말 휴장', cls:'closed' };
     return { on:true, label:'24시간', cls:'open' };
   }
-  if (mk === 'KRX') {                       // 국내 선물: 주간 08:45~15:45 · 야간 18:00~05:00 (KST)
+  if (mk === 'KRX') {                       // 국내 선물: 주간 08:45~15:45 · 야간 18:00~06:00 (KST)
+    const fs = futSessOf(q);                // v4.9.9g · 워커가 알려준 실제 마지막 거래 세션 우선
+    if (fs === 'night_close') return { on:false, label:'야간 마감', cls:'nightc' };
+    if (fs === 'day_close') return { on:false, label:'주간 마감', cls:'closed' };
+    if (fs === 'night_live') return { on:true, label:'야간', cls:'open' };
+    if (fs === 'day_live') return { on:true, label:'장중', cls:'open' };
     const t = tzClock(TZ.KR);
     if (t.weekend) return { on:false, label:'주말 휴장', cls:'closed' };
     if (t.mins >= 525 && t.mins < 945) return { on:true, label:'장중', cls:'open' };
@@ -2200,12 +2237,12 @@ function ovName(x) {
   if (lang === 'ko') return x.ko || x.en;
   return x.en || x.ko;
 }
-const OV_KEY = { open: 'ml.ov.open.1', cache: 'ml.ov.cache.2', cat: 'ml.ov.cat.1', uscat: 'ml.ov.uscat.1' };
+const OV_KEY = { open: 'ml.ov.open.1', cache: 'ml.ov.cache.2', cat: 'ml.ov.cat.1', uscat: 'ml.ov.uscat.2' };
 const OV = { at: 0, ts: 0, usdkrw: NaN, items: [], err: '', busy: false, seq: 0,
   userOpen: LS.get(OV_KEY.open, null) === true ? true : (LS.get(OV_KEY.open, null) === false ? false : null),
   cat: (() => { const c = LS.get(OV_KEY.cat, 'all'); return OV_CAT_KEYS.includes(c) ? c : 'all'; })(),
-  /* v4.9.9d · 🏦 주식 > 🇺🇸 미장 탭 카드의 기본 필터 — 미장 17종 바로 보이게 'us' 에서 시작 · 칩으로 바꾸면 그 선택을 따른다 */
-  usCat: (() => { const c = LS.get(OV_KEY.uscat, 'us'); return OV_CAT_KEYS.includes(c) ? c : 'us'; })(),
+  /* v4.9.9g · 🏦 주식 > 🇺🇸 미장 탭 카드도 국장과 동일하게 '전체'(40종 중 대표 12종) 기본 — 키를 uscat.2 로 올려 기존 'us' 저장값도 새 기본값으로 정리 */
+  usCat: (() => { const c = LS.get(OV_KEY.uscat, 'all'); return OV_CAT_KEYS.includes(c) ? c : 'all'; })(),
   scope: '',   /* 카드를 그리는 동안만 — 'us' 면 미장 탭 카드(usCat)를 쓴다 */
   more: false };
 function ovCur() { return OV.scope === 'us' ? OV.usCat : OV.cat; }
@@ -2635,6 +2672,51 @@ function bindOv() {
 }
 
 /* ── 📷 캡처 — 432×2.5(1080px) 다크&골드 카드 ─────────────── */
+/* ══════════════════════════════════════════════════════════════
+   v4.9.9g · 🌙 해외 추정가 캡처 카드 미니 선 그래프(스파크라인)
+   ─ OKX 브라우저 직결 15분봉(최근 96봉=24시간) → 실패·Gate 전용 6종은 워커 /kr/overseas-candles 폴백
+   ─ 동시 4개 · 짧은 타임아웃 · 메모리 캐시 5분(이미 받은 종목은 캡처가 즉시 열린다)
+   ══════════════════════════════════════════════════════════════ */
+const OV_SPK = { map: {} };
+function ovSparkOf(code) {
+  const e = OV_SPK.map[String(code || '').toUpperCase()];
+  return (e && e.vals && e.vals.length > 2) ? e.vals : null;
+}
+async function ovSparkFetch(code) {
+  const up = String(code || '').toUpperCase();
+  const hit = OV_SPK.map[up];
+  if (hit && Date.now() - hit.t < 5 * 60 * 1000) return hit.vals;
+  let closes = [];
+  if (!OV_GATE_ONLY.includes(up)) {
+    try {
+      const j = await ovDirectJSON('https://www.okx.com/api/v5/market/candles?instId=' + encodeURIComponent(ovSymOf(up) + '-USDT-SWAP') + '&bar=15m&limit=96', 3200);
+      const rows = (j && Array.isArray(j.data)) ? j.data : [];
+      closes = rows.slice().reverse().map((r) => num(r[4])).filter((v) => v > 0);
+    } catch (_) { closes = []; }
+  }
+  if (closes.length < 3) {
+    try {
+      const j = await mlApiJSON('/kr/overseas-candles?id=' + encodeURIComponent(up) + '&tf=15m', 6000);
+      const cs = (j && Array.isArray(j.candles)) ? j.candles : [];
+      closes = cs.slice(-96).map((x) => num(x.c)).filter((v) => v > 0);
+    } catch (_) { closes = []; }
+  }
+  const vals = closes.length > 2 ? downsample(closes, 32) : [];
+  OV_SPK.map[up] = { t: Date.now(), vals };
+  return vals;
+}
+async function ovEnsureSparks(codes) {
+  const need = [];
+  for (const c of codes || []) {
+    const up = String(c || '').toUpperCase();
+    const e = OV_SPK.map[up];
+    if (!(e && Date.now() - e.t < 5 * 60 * 1000)) need.push(c);
+  }
+  if (!need.length) return;
+  let i = 0;
+  const work = async () => { while (i < need.length) { const c = need[i++]; try { await ovSparkFetch(c); } catch (_) {} } };
+  await Promise.all([work(), work(), work(), work()]);
+}
 /* v4.9.9 · 지금 선택된 카테고리의 보이는 목록을 담는다 — 최대 20행, 나머지는 '외 N종 더' */
 function ovCapItems() {
   const vis = ovVisibleItems();
@@ -2731,17 +2813,28 @@ function ovCapCanvas() {
 
   /* 종목 행 */
   const exW = 58, priceRight = W - PAD - exW - 10;
+  const OVT = { up: '#ff5d6c', down: '#5b9dff', flat: '#98a3b6' };
   list.forEach((r, i) => {
     const yT = topH + i * ROW;
     if (i % 2 === 0) { roundRect(g, PAD - 8, yT + 1, inner + 16, ROW - 2, 8); g.fillStyle = 'rgba(245,196,81,0.045)'; g.fill(); }
-    const nf = capFit(g, ovName(r), priceRight - PAD - 6, 13, 750, 9);
+    /* v4.9.9g · 종목명 ↔ 가격 사이 빈 공간에 15분봉 24시간 미니 선 그래프 */
+    const ptxt = ovMainTxt(r);
+    g.font = '800 13px ' + CAP_FONT;
+    const pw = g.measureText(ptxt).width;
+    const spVals = ovSparkOf(r.code);
+    const hasSp = !!(spVals && spVals.length > 2);
+    const nf = capFit(g, ovName(r), priceRight - pw - PAD - (hasSp ? 72 : 10), 13, 750, 9);
     g.font = '750 ' + nf.size + 'px ' + CAP_FONT; g.fillStyle = '#f6eedc'; g.textAlign = 'left';
     g.fillText(nf.text, PAD, yT + 17);
+    if (hasSp) {
+      const sx = PAD + g.measureText(nf.text).width + 10, ex = priceRight - pw - 10;
+      if (ex - sx >= 24) capSpark(g, spVals, dirOf(r.pct), OVT, sx, yT + 8, ex - sx, 24, { lw: 1.8, r: 2.6 });
+    }
     g.fillStyle = '#8a7a57'; g.font = '700 8.6px ' + CAP_FONT;
     g.fillText(r.code, PAD, yT + 31);
     g.textAlign = 'right';
     g.fillStyle = '#fff4d6'; g.font = '800 13px ' + CAP_FONT;
-    g.fillText(ovMainTxt(r), priceRight, yT + 17);
+    g.fillText(ptxt, priceRight, yT + 17);
     const cls = dirOf(r.pct);
     g.fillStyle = cls === 'up' ? '#ff5d6c' : cls === 'down' ? '#5b9dff' : '#98a3b6';
     g.font = '750 9.6px ' + CAP_FONT;
@@ -2802,7 +2895,11 @@ async function ovCapture(scope) {
   try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (_) {}
   const prevScope = OV.scope; OV.scope = (scope === 'us') ? 'us' : '';   /* v4.9.9d · 미장 탭 카드 캡처는 그 카드의 필터로 */
   let out = null;
-  try { out = ovCapCanvas(); } finally { OV.scope = prevScope; }
+  try {
+    /* v4.9.9g · 캡처할 종목들의 미니 선 그래프를 먼저 채운다 — 캐시 있으면 즉시, 없으면 최대 4.5초까지만 기다린다 */
+    try { await Promise.race([ovEnsureSparks(ovCapItems().list.map((r) => r.code)), new Promise((res) => setTimeout(res, 4500))]); } catch (_) {}
+    out = ovCapCanvas();
+  } finally { OV.scope = prevScope; }
   if (!out) { toast(ovS('capNone')); return; }
   const blob = await new Promise((res) => { try { out.cv.toBlob(res, 'image/png'); } catch (_) { res(null); } });
   if (!blob) { toast(ovS('capFail')); return; }
@@ -3402,7 +3499,19 @@ async function loadKisFutures(keys) {
       vol: num(d.volume) > 0 ? num(d.volume) : NaN,
       contract: d.code || '', expiry: String(d.expiry || '').replace(/-/g, '.'), cm: cmLabelOf(d.expiry), cmT: '',
       ts: d.ts || Date.now(), src: '한투 KIS', delayed: false, mst: '', stale: !!d.stale, night: !!d.night,
+      nightClosed: !!d.nightClosed, sess: d.sess || '',
+      dayClose: num(d.dayClose) > 0 ? num(d.dayClose) : NaN,
+      lastTradeAt: d.lastTradeAt || '', lastTradeMs: num(d.lastTradeMs) > 0 ? num(d.lastTradeMs) : NaN,
     };
+    /* v4.9.9g · 선물 스파크라인 — 워커가 /kis/futures 응답에 실어 준 5분봉 종가(32점)를 그대로 쓴다 */
+    if (Array.isArray(d.spark) && d.spark.length > 2) {
+      const sv = d.spark.map(num).filter(isNum);
+      if (sv.length > 2) {
+        state.sparks[it.id] = downsample(sv, 40);
+        state.sparkAt = state.sparkAt || {};
+        state.sparkAt[it.id] = Date.now();
+      }
+    }
     ok++;
   }
   if (!ok) throw new Error('KIS 선물 시세 없음');
@@ -4769,7 +4878,7 @@ function updateSheet() {
       </div>
       <div class="d-chg">
         ${chip}
-        <span class="d-state ${st.cls}"><i></i>${st.label}</span>
+        <span class="d-state ${st.cls}" title="${escAttr(futSessTip(it, q))}"><i></i>${st.label}${(futSessOf(q) === 'night_close' && q.lastTradeAt) ? ' · ' + futTmTxt(q.lastTradeAt) : ''}</span>
       </div>`;
     const dpEl = priceEl.querySelector('.d-px');
     if (dpEl && isNum(q.p)) {
@@ -4796,8 +4905,9 @@ function updateSheet() {
       add('전일 종가', isNum(q.prev) ? fmt(q.prev, 3) + '%' : '–');
       add('전일 대비', isNum(q.c) ? `${q.c > 0 ? '+' : ''}${(q.c * 100).toFixed(1)}bp` : '–');
     } else {
-      add('전일 종가', isNum(q.prev) ? pricePlain(it, q.prev) : '–');
+      add(futSessOf(q) === 'night_close' ? '주간장 마감 (기준)' : '전일 종가', isNum(q.prev) ? pricePlain(it, q.prev) : '–');
       add('전일 대비', isNum(q.c) ? signedPrice(it, q.c) : '–');
+      if (futSessOf(q) === 'night_close') add('야간장 마감', q.lastTradeAt ? futTmTxt(q.lastTradeAt) : '–');
     }
     const nxl = nxtLive(it);
     if (nxl) {
@@ -4862,7 +4972,10 @@ function updateSheet() {
     if (it.src === 'nstk' || it.src === 'nidx') parts.push('국내 시세는 네이버 금융(한국거래소 기준)에서 받아와요.');
     if (it.cat === 'etf') parts.push('ETF 시세·NAV·3개월 수익률·거래대금·시총은 네이버 금융 기준이고, 차트는 ETF 실제 거래 OHLC 봉이에요.');
     if (it.src === 'cnbc' && it.cat !== 'fut') parts.push('해외 시세는 CNBC Quote 기준이며, 장 마감 뒤에는 마지막 거래가가 표시돼요.');
-    if (it.src === 'cf_kis') parts.push('국내선물 시세는 <b>한국투자증권 KIS OpenAPI</b>를 Cloudflare Worker로 중계해 받아와요. 만기가 지난 월물은 건너뛰고 최근월물을 스스로 골라요.' + (q && q.night ? ' 지금은 <b>야간선물</b> 시간대라 야간 체결가를 보여줘요(주간장은 08:45~15:45).' : ''));
+    if (it.src === 'cf_kis') parts.push('국내선물 시세는 <b>한국투자증권 KIS OpenAPI</b>를 Cloudflare Worker로 중계해 받아와요. 만기가 지난 월물은 건너뛰고 최근월물을 스스로 골라요.'
+      + (futSessOf(q) === 'night_close' ? ' 지금은 <b>야간장 마감</b> 후라 직전 야간장 마지막 거래(06:00) 종가를 보여주고, 등락률은 직전 <b>주간장 마감가</b> 대비예요.'
+        : futSessOf(q) === 'day_close' ? ' 지금은 주간 정규장이 끝나 <b>주간장 마감가</b>를 보여줘요(야간장 18:00~06:00).'
+        : (q && q.night ? ' 지금은 <b>야간선물</b> 시간대라 야간 체결가를 보여줘요(주간장은 08:45~15:45).' : '')));
     if (it.src === 'cf_kis_os') parts.push('항셍 선물은 <b>한국투자증권 KIS 해외선물 시세</b> 기준이에요. 이 종목은 KIS가 OHLC 차트를 제공하지 않아 시세만 보여줘요.');
     if (it.cat === 'fut' && it.src !== 'cf_kis' && it.src !== 'cf_kis_os') parts.push('선물은 CNBC·Yahoo 최근월물 기준이고, 차트는 같은 심볼의 실제 OHLC 봉이에요. 목록의 1월물·3월물 배지는 실제 계약월이에요.');
     if (isCentUnit(it.unit)) parts.push(`농산물 선물은 달러가 아닌 센트(¢) 호가예요. 이 종목은 ${SUF[it.unit]}(${it.unit === 'USDxbu' ? '부셸당 센트' : '파운드당 센트'}) 기준이에요.`);
@@ -9669,7 +9782,7 @@ function homeTickerGroup(dup) {
     if (!it) return '';
     const has = isNum(state.quotes[id] && state.quotes[id].p);
     return `<button class="tk-i" data-hid="${id}" type="button"${dup ? ' tabindex="-1" aria-hidden="true"' : ''}>
-      <span class="n">${nm(it)}</span><span class="p${has ? '' : ' skel'}">–</span><span class="c${has ? ' flat' : ' skel'}">–</span>
+      <span class="n">${nm(it)}</span><span class="s" data-hsess="${id}" hidden></span><span class="p${has ? '' : ' skel'}">–</span><span class="c${has ? ' flat' : ' skel'}">–</span>
     </button>`;
   }).join('');
 }
@@ -9788,6 +9901,13 @@ function paintHome() {
       c.className = 'c ' + (isNum(q && q.p) ? ch.cls : 'skel');
       c.textContent = isNum(q && q.p) ? (ch.pct ? `${ch.abs} ${ch.pct}` : ch.abs) : '–';
     }
+    /* v4.9.9g · 전광판에도 국내선물 마지막 거래 세션 배지(야간 마감 / 주간 마감) */
+    const sb = el.querySelector('[data-hsess]');
+    if (sb) {
+      const fb = futSessBadge(it, q);
+      if (fb) { sb.textContent = fb.label; sb.className = 's ' + fb.cls; sb.hidden = false; sb.title = futSessTip(it, q); }
+      else { sb.hidden = true; }
+    }
   });
   $$('#hQuick .qc').forEach((el) => {
     const id = el.dataset.hid, it = itemById(id);
@@ -9796,8 +9916,11 @@ function paintHome() {
     const p = el.querySelector('[data-hp]'), c = el.querySelector('[data-hc]'), sp = el.querySelector('[data-hspark]');
     if (p) { p.innerHTML = pricePlain(it, q && q.p); p.className = 'q-p ' + (isNum(q && q.p) ? ch.cls : 'skel'); }
     if (c) {
+      const fb = futSessBadge(it, q);
       c.className = 'q-c ' + (isNum(q && q.p) ? ch.cls : 'skel');
-      c.innerHTML = isNum(q && q.p) ? `<i>${ch.abs}</i>${ch.pct ? `<span class="pc">${ch.pct}</span>` : ''}` : '–';
+      c.innerHTML = isNum(q && q.p)
+        ? `<i>${ch.abs}</i>${ch.pct ? `<span class="pc">${ch.pct}</span>` : ''}${fb ? `<span class="q-sess ${fb.cls}" title="${escAttr(futSessTip(it, q))}">${fb.label}</span>` : ''}`
+        : '–';
     }
     if (sp) {
       const vals = state.sparks[id];
@@ -14579,6 +14702,30 @@ function capSpark(ctx, vals, cls, T, x, y, w, h, opt) {
   ctx.beginPath(); ctx.fillStyle = col; ctx.arc(last[0], last[1], Math.max(1.5, lw * 0.78), 0, Math.PI * 2); ctx.fill();
   ctx.restore();
 }
+/* v4.9.9g · 캡처 카드 세션 배지(야간 마감 / 주간 마감) — 왼쪽 x 에서 그린 뒤 오른쪽 끝 좌표를 돌려준다 */
+function capSessBadge(ctx, T, text, x, yTop, h, tone) {
+  if (!text) return x;
+  const hh = h || 13;
+  const fsz = Math.round(hh * 0.64 * 10) / 10;
+  ctx.save();
+  ctx.font = `800 ${fsz}px ${CAP_FONT}`;
+  const w = Math.ceil(ctx.measureText(text).width) + 8;
+  roundRect(ctx, x, yTop, w, hh, 4);
+  const col = tone === 'gold' ? '#f2c45c' : T.tx3;
+  ctx.fillStyle = withAlpha(col, 0.16); ctx.fill();
+  ctx.strokeStyle = withAlpha(col, 0.5); ctx.lineWidth = 0.8; ctx.stroke();
+  ctx.fillStyle = col; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(text, x + w / 2, yTop + hh / 2 + 0.4);
+  ctx.restore();
+  return x + w;
+}
+function capSessW(ctx, text, h) {
+  if (!text) return 0;
+  const fsz = Math.round((h || 13) * 0.64 * 10) / 10;
+  ctx.save(); ctx.font = `800 ${fsz}px ${CAP_FONT}`;
+  const w = Math.ceil(ctx.measureText(text).width) + 8; ctx.restore();
+  return w;
+}
 
 /* 상세 차트 캡처 — 종목·가격·주기·차트·생성 시각을 한 장으로 */
 function capChartImage() {
@@ -14616,7 +14763,7 @@ function capChartImage() {
 
   // 종목명 · 심볼 · NXT/세션 배지
   const nameBase = y + 24;
-  const tagTxt = nx ? nxtLabel(nx) : st.label;
+  const tagTxt = nx ? nxtLabel(nx) : (st.label + ((futSessOf(q) === 'night_close' && q.lastTradeAt) ? ' · ' + futTmTxt(q.lastTradeAt) : ''));
   capF(ctx, 10, 800); const tagW = ctx.measureText(tagTxt).width + 12;
   capF(ctx, 10.5, 700); const tkW = ctx.measureText(it.tk).width;
   const nf = capFit(ctx, nm(it), inner - tkW - tagW - 22, 25, 800, 12.5);
@@ -14781,13 +14928,22 @@ function capCell(ctx, T, it, x, y, w, h) {
   ctx.font = `800 ${pf.size}px ${CAP_FONT}`;
   ctx.fillStyle = isNum(q && q.p) ? capColor(ch.cls, T) : T.tx3;
   ctx.fillText(pf.text, x + 10, y + 46);
+  const priceW2 = ctx.measureText(pf.text).width;
 
   const cht = ch.pct || ch.abs || '–';
-  const cf = capFit(ctx, cht, 66, 11, 800, 8.5);
+  /* v4.9.9g · 국내선물은 둘째 줄 오른쪽에 야간 마감 / 주간 마감 배지, 그 왼쪽에 등락률 */
+  const fb = futSessBadge(it, q);
+  let fbW = 0;
+  if (fb) {
+    fbW = capSessW(ctx, fb.label, 13);
+    capSessBadge(ctx, T, fb.label, x + w - 10 - fbW, y + 35, 13, fb.cls === 'nightc' ? 'gold' : '');
+  }
+  const chMaxW = Math.max(30, (x + w - 10 - (fbW ? fbW + 4 : 0)) - (x + 10 + priceW2) - 6);
+  const cf = capFit(ctx, cht, chMaxW, 11, 800, 8.5);
   ctx.font = `800 ${cf.size}px ${CAP_FONT}`;
   ctx.fillStyle = capColor(ch.cls, T);
   ctx.textAlign = 'right';
-  ctx.fillText(cf.text, x + w - 10, y + 46);
+  ctx.fillText(cf.text, x + w - 10 - (fbW ? fbW + 4 : 0), y + 46);
   ctx.textAlign = 'left';
 }
 function capMainImage() {
@@ -15089,9 +15245,16 @@ function capMarketImage() {
     ctx.font = `800 ${pf.size}px ${CAP_FONT}`;
     ctx.fillStyle = isNum(q && q.p) ? capColor(ch.cls, T) : T.tx3;
     ctx.textAlign = 'right'; ctx.fillText(pf.text, rightX, ty + 22);
-    const cf = capFit(ctx, ch.pct || ch.abs || '–', priceW, 10.5, 800, 8);
+    /* v4.9.9g · 국내선물은 둘째 줄 오른쪽에 야간 마감 / 주간 마감 배지, 그 왼쪽에 등락률 */
+    const fb = futSessBadge(it, q);
+    let fbW = 0;
+    if (fb) {
+      fbW = capSessW(ctx, fb.label, 13);
+      capSessBadge(ctx, T, fb.label, rightX - fbW, ty + 29, 13, fb.cls === 'nightc' ? 'gold' : '');
+    }
+    const cf = capFit(ctx, ch.pct || ch.abs || '–', Math.max(26, priceW - (fbW ? fbW + 4 : 0)), 10.5, 800, 8);
     ctx.font = `800 ${cf.size}px ${CAP_FONT}`; ctx.fillStyle = capColor(ch.cls, T);
-    ctx.fillText(cf.text, rightX, ty + 39);
+    ctx.fillText(cf.text, rightX - (fbW ? fbW + 4 : 0), ty + 39);
     ctx.textAlign = 'left';
   });
   const footBase = Math.max(listTop + listH + 24, H - 22);

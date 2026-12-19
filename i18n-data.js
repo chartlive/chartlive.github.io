@@ -76,6 +76,13 @@ window.ML_I18N_DATA = {
     /* ── v4.8.4 · 코스피200 선물 매매동향 주간/야간 구분 · 실시간 기준 시각 ── */
     ['주간장', 'Day session', '日间交易', 'デイセッション'],
     ['주간장 마감', 'Day session closed', '日间交易收盘', 'デイセッション終了'],
+    /* ── v4.9.9g · 국내선물 마지막 거래 세션(야간장 마감 / 주간장 마감) ── */
+    ['야간 마감', 'Night close', '夜盘收盘', 'ナイト終了'],
+    ['주간 마감', 'Day close', '日间收盘', 'デイ終了'],
+    ['야간장 마감', 'Night session closed', '夜盘收盘', 'ナイトセッション終了'],
+    ['주간장 마감 (기준)', 'Day-session close (basis)', '日间收盘（基准）', 'デイセッション終値（基準）'],
+    ['지금은 야간장 마감 후라 직전 야간장 마지막 거래(06:00) 종가를 보여주고, 등락률은 직전 주간장 마감가 대비예요.', 'The night session is closed, so this is the last night trade (06:00) close and the change is versus the previous day-session close.', '夜盘已收盘，显示上一夜盘最后成交（06:00）收盘价，涨跌幅以之前的日间收盘价为基准。', 'ナイトセッション終了後のため、直前のナイト最終約定（06:00）終値と、直前のデイセッション終値比の騰落率を表示します。'],
+    ['지금은 주간 정규장이 끝나 주간장 마감가를 보여줘요(야간장 18:00~06:00).', 'The day session has closed, so the day-session close is shown (night session 18:00~06:00).', '日间正规交易已结束，显示日间收盘价（夜盘18:00~06:00）。', 'デイセッションが終了したためデイ終値を表示します（ナイトセッション18:00〜06:00）。'],
     ['주간장 마감 기준', 'as of day-session close', '以日间收盘为基准', 'デイセッション終値基準'],
     ['야간장 (주간 마감 기준)', 'Night session (day-session close)', '夜盘（日间收盘为基准）', 'ナイトセッション（デイセッション終値基準）'],
     ['야간선물은 실시간 투자자별 매매동향이 제공되지 않아 직전 주간 정규장 마감 수치예요.', 'Night futures do not provide real-time investor flows, so these are the latest day-session closing figures.', '夜盘期货不提供实时投资者买卖动向，此处为上一交易日日间收盘数据。', 'ナイト先物は投資家別売買動向のリアルタイム値が提供されないため、直前のデイセッション終値時点の数値です。'],
