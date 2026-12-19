@@ -325,11 +325,10 @@ SHEET_STATE = """() => {
 async def dismiss_banner(pg):
     try:
         for _ in range(3):
-            el = await pg.query_selector('.w480-albanner .w480-albanner-x')
-            if not el or not (await el.is_visible()):
+            ok = await pg.evaluate("""() => { const b = document.querySelector('.w480-albanner'); const x = b && b.querySelector('.w480-albanner-x'); if (!b || !x) return false; const r = b.getBoundingClientRect(); if (r.height < 4) return false; x.click(); return true; }""")
+            if not ok:
                 break
-            await el.click()
-            await pg.wait_for_timeout(250)
+            await pg.wait_for_timeout(200)
     except Exception:
         pass
 
@@ -382,7 +381,7 @@ async def run_mobile(browser, base, tag):
                                     timezone_id="Asia/Seoul")
     pg = await ctx.new_page()
     errs, perr = [], []
-    pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
+    pg.on("console", lambda m: errs.append(m.text + " @ " + (((m.location or {}).get("url") or ""))) if m.type == "error" else None)
     pg.on("pageerror", lambda e: perr.append(str(e)[:300]))
     await bust_routes(pg)
     await pg.goto(base, wait_until="domcontentloaded")
@@ -638,7 +637,7 @@ async def run_pc(browser, base, tag):
     ctx = await browser.new_context(viewport={"width": 1440, "height": 900}, locale="ko-KR", timezone_id="Asia/Seoul")
     pg = await ctx.new_page()
     errs, perr = [], []
-    pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
+    pg.on("console", lambda m: errs.append(m.text + " @ " + (((m.location or {}).get("url") or ""))) if m.type == "error" else None)
     pg.on("pageerror", lambda e: perr.append(str(e)[:300]))
     await bust_routes(pg)
     await pg.goto(base, wait_until="domcontentloaded")
