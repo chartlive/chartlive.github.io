@@ -1387,18 +1387,31 @@ body:has(.w480-rk100-wrap) #capModal{ z-index:260 !important; }
 .w480-game-hd b{ font-size:12px; font-weight:900; color:#ffe2a0; letter-spacing:-.2px; }
 .w480-game-x{ flex:0 0 auto; width:26px; height:26px; border-radius:9px; border:1px solid rgba(255,214,130,.4); background:rgba(255,255,255,.06); color:#ffe2a0; font-size:12px; font-weight:900; line-height:1; }
 .w480-game-sub{ margin:4px 0 7px; font-size:10px; line-height:1.4; color:rgba(244,234,210,.78); font-weight:650; word-break:keep-all; }
-.w480-rhythm-track{ position:relative; height:132px; border-radius:10px; overflow:hidden; background:radial-gradient(90% 80% at 50% 100%, rgba(255,190,90,.18), rgba(10,8,24,.6) 70%); border:1px solid rgba(255,214,130,.28); touch-action:manipulation; }
-.w480-rhythm-line{ position:absolute; left:6px; right:6px; top:84%; height:2px; background:linear-gradient(90deg, transparent, #ffd27a 20% 80%, transparent); box-shadow:0 0 10px rgba(255,200,90,.8); }
-.w480-rhythm-notes{ position:absolute; inset:0; }
-.w480-rnote{ position:absolute; left:50%; top:0; transform:translate(-50%,-50%); font-size:22px; line-height:1; filter:drop-shadow(0 0 8px rgba(255,190,80,.85)); will-change:top; }
-.w480-rhythm-judge{ position:absolute; left:50%; top:42%; transform:translate(-50%,-50%) scale(.9); font-size:18px; font-weight:900; letter-spacing:-.3px; opacity:0; transition:opacity .12s ease, transform .12s ease; pointer-events:none; }
-.w480-rhythm-judge.show{ opacity:1; transform:translate(-50%,-50%) scale(1.08); }
-.w480-rhythm-judge.perfect{ color:#ffe27a; text-shadow:0 0 12px rgba(255,200,90,.9); }
-.w480-rhythm-judge.good{ color:#9dffc6; }
+.w480-rhythm-track{ position:relative; height:178px; border-radius:12px; overflow:hidden; background:radial-gradient(80% 70% at 50% 50%, rgba(255,190,90,.22), rgba(10,8,24,.68) 72%); border:1px solid rgba(255,214,130,.32); touch-action:manipulation; }
+/* v4.10.4 · 중앙 고정 연꽃(🪷) 타깃 링 — 내려오는 연꽃이 이 링과 겹치는 순간이 판정선 (가로줄 제거) */
+.w480-rhythm-target{ position:absolute; left:50%; top:50%; width:72px; height:72px; transform:translate(-50%,-50%); display:grid; place-items:center; pointer-events:none; z-index:1; }
+.w480-rhythm-ring{ position:absolute; inset:0; border-radius:50%; border:3px solid rgba(255,220,140,.95); box-shadow:0 0 18px rgba(255,200,90,.65), inset 0 0 14px rgba(255,200,90,.35); animation:w480RhythmPulse 1.6s ease-in-out infinite; }
+.w480-rhythm-ring::before{ content:''; position:absolute; inset:9px; border-radius:50%; border:1.5px dashed rgba(255,226,160,.55); }
+.w480-rhythm-core{ position:relative; font-size:34px; line-height:1; font-weight:400; filter:drop-shadow(0 0 10px rgba(255,200,90,.9)); opacity:.96; }
+@keyframes w480RhythmPulse{ 0%,100%{ transform:scale(1); opacity:.92; } 50%{ transform:scale(1.06); opacity:1; } }
+.w480-rhythm-notes{ position:absolute; inset:0; z-index:2; }
+.w480-rnote{ position:absolute; left:50%; top:0; transform:translate(-50%,-50%); font-size:30px; line-height:1; filter:drop-shadow(0 0 10px rgba(255,190,80,.95)); will-change:top; }
+.w480-rnote.hit{ opacity:.35; filter:drop-shadow(0 0 16px #ffe27a) brightness(1.5); }
+.w480-rhythm-judge{ position:absolute; left:50%; top:15%; transform:translate(-50%,-50%) scale(.9); font-size:21px; font-weight:900; letter-spacing:-.3px; opacity:0; transition:opacity .12s ease, transform .12s ease; pointer-events:none; z-index:3; }
+.w480-rhythm-judge.show{ opacity:1; transform:translate(-50%,-50%) scale(1.1); }
+.w480-rhythm-judge.perfect{ color:#ffe27a; text-shadow:0 0 14px rgba(255,200,90,.95); }
+.w480-rhythm-judge.good{ color:#9dffc6; text-shadow:0 0 10px rgba(125,255,176,.6); }
 .w480-rhythm-judge.miss{ color:#ff8a8a; }
-.w480-rhythm-foot{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:8px; }
-.w480-rhythm-score{ font-size:10.5px; font-weight:850; color:#ffe2a0; }
-.w480-rhythm-hit{ height:38px; padding:0 18px; border-radius:11px; border:1px solid rgba(255,226,160,.85); background:linear-gradient(180deg, #f8d272, #d8992f); color:#221605; font-size:12.5px; font-weight:900; }
+/* Perfect / Good / Miss 이펙트 — 타깃 링이 번쩍·팽창 (Miss 는 붉게 흔들림) */
+.w480-rhythm-track.fx-perfect .w480-rhythm-ring{ animation:w480RhythmPerfect .42s ease-out; border-color:#ffe27a; box-shadow:0 0 30px rgba(255,220,130,.95), 0 0 60px rgba(255,190,80,.55); }
+.w480-rhythm-track.fx-good .w480-rhythm-ring{ animation:w480RhythmGood .42s ease-out; border-color:#9dffc6; box-shadow:0 0 22px rgba(125,255,176,.85); }
+.w480-rhythm-track.fx-miss .w480-rhythm-ring{ animation:w480RhythmMiss .36s ease-out; border-color:#ff8a8a; box-shadow:0 0 14px rgba(255,120,120,.7); }
+@keyframes w480RhythmPerfect{ 0%{ transform:scale(.86); opacity:1; } 45%{ transform:scale(1.38); opacity:1; } 100%{ transform:scale(1); opacity:.92; } }
+@keyframes w480RhythmGood{ 0%{ transform:scale(.92); opacity:1; } 50%{ transform:scale(1.18); opacity:1; } 100%{ transform:scale(1); opacity:.92; } }
+@keyframes w480RhythmMiss{ 0%,100%{ transform:translateX(0); } 25%{ transform:translateX(-5px); } 50%{ transform:translateX(5px); } 75%{ transform:translateX(-3px); } }
+.w480-rhythm-foot{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:10px; }
+.w480-rhythm-score{ font-size:11px; font-weight:850; color:#ffe2a0; }
+.w480-rhythm-hit{ flex:1 1 auto; height:56px; min-width:150px; padding:0 26px; border-radius:15px; border:1px solid rgba(255,226,160,.9); background:linear-gradient(180deg, #f8d272, #d8992f); color:#221605; font-size:17px; font-weight:900; letter-spacing:-.2px; box-shadow:0 4px 14px rgba(0,0,0,.35), 0 0 14px rgba(255,196,92,.28); }
 .w480-rhythm-hit:active{ transform:scale(.96); }
 .w480-ramen-gauge{ position:relative; height:22px; border-radius:999px; background:linear-gradient(90deg, #4f8de0 0 40%, #f2c14e 46% 100%); border:1px solid rgba(255,255,255,.18); margin:14px 4px 4px; }
 .w480-ramen-zone{ position:absolute; left:78%; width:14%; top:-3px; bottom:-3px; border-radius:8px; background:rgba(120,255,170,.35); border:2px solid #7dffb0; box-shadow:0 0 12px rgba(110,255,180,.8); }
@@ -1539,11 +1552,10 @@ body:has(.w480-rk100-wrap) #capModal{ z-index:260 !important; }
 .w480-pr-3d.w480-shake{ animation:w480Shake .45s linear; }
 @keyframes w480Shake{ 0%,100%{ transform:translate(0,0) } 12%{ transform:translate(-2.4px,1.5px) } 26%{ transform:translate(2.2px,-1.4px) } 40%{ transform:translate(-1.8px,1px) } 56%{ transform:translate(1.6px,-.8px) } 72%{ transform:translate(-1px,.6px) } 86%{ transform:translate(.6px,-.4px) } }
 
-/* 🏅 미니게임 칭호 배지 */
-.w480-title-tag{ display:inline-flex; align-items:center; flex-wrap:wrap; justify-content:center; gap:2px; margin-left:3px; max-width:236px; }
-.w480-title-tag[hidden]{ display:none; }
-.w480-title-tag b{ display:inline-flex; align-items:center; gap:1px; padding:1px 5px; border-radius:999px; font-size:8.5px; font-weight:900; letter-spacing:-.1px; color:#fff6da; background:linear-gradient(120deg, rgba(255,210,116,.34), rgba(255,160,84,.18)); border:1px solid rgba(255,226,160,.85); box-shadow:0 0 8px rgba(255,200,90,.45); animation:w480TitleShine 2.2s ease-in-out infinite; white-space:nowrap; }
-@keyframes w480TitleShine{ 0%,100%{ filter:brightness(1); box-shadow:0 0 6px rgba(255,200,90,.35); } 50%{ filter:brightness(1.25); box-shadow:0 0 12px rgba(255,220,130,.8); } }
+/* ★ v4.10.4 · 내 3D 아바타 이름표 위 황금 별 1~5개 (텍스트 칭호 배지 제거) */
+.w480-pr-stars{ position:absolute; left:50%; bottom:calc(100% + 2px); transform:translateX(-50%); display:inline-flex; align-items:center; justify-content:center; gap:1px; font-size:12.5px; line-height:1; letter-spacing:-.5px; color:#ffd54a; text-shadow:0 0 7px rgba(255,200,90,.95), 0 1px 2px rgba(0,0,0,.75); pointer-events:none; white-space:nowrap; z-index:2; animation:w480StarTwinkle 1.9s ease-in-out infinite; }
+.w480-pr-stars[hidden]{ display:none !important; }
+@keyframes w480StarTwinkle{ 0%,100%{ filter:brightness(1); opacity:.92; transform:translateX(-50%) scale(1); } 50%{ filter:brightness(1.35); opacity:1; transform:translateX(-50%) scale(1.12); } }
 
 /* 🎮 미니게임 별도 구역 카드 */
 .w480-minigame-card{ margin:7px 9px 9px; padding:7px 8px 8px; border-radius:12px; border:1px solid rgba(255,214,130,.6); background:linear-gradient(180deg, rgba(66,46,16,.88), rgba(24,16,8,.92)); box-shadow:0 0 16px rgba(245,196,81,.18), inset 0 1px 0 rgba(255,232,170,.14); display:grid; grid-template-columns:1fr; gap:6px; }
@@ -1561,3 +1573,18 @@ body:has(.w480-rk100-wrap) #capModal{ z-index:260 !important; }
 .w480-minigame-hd{ display:flex; align-items:center; gap:5px; }
 .w480-minigame-hd .ml-help-btn{ margin-left:0; width:17px; height:17px; min-width:17px; font-size:10px; }
 .w480-sp-help{ flex:0 0 auto; margin:0 !important; height:26px; width:26px; min-width:26px; font-size:13px; color:#f7d98f; border-color:rgba(241,196,90,.45); background:rgba(255,205,110,.10); }
+
+/* ══════════════════════════════════════════════════════════════════
+   v4.10.4 · 🎮 5종 미니게임 조작 버튼 크게 확대 (엄지로 편하게)
+   로켓 점화 · 황금 라면 타이밍 · 목탁 리듬 두드리기 · 5초 급등/급락 상승/하락 · 말씀 뽑기
+   결과 시 .is-result 하단 컴팩트 배지(v4.10.3)는 그대로 유지된다.
+   ══════════════════════════════════════════════════════════════════ */
+.w480-minigame-card .w480-actbtn{ height:50px; padding:0 14px; font-size:14.5px; border-radius:13px; }
+.w480-ramen-tap{ width:100%; max-width:300px; height:58px; padding:0 30px; border-radius:15px; font-size:17px; letter-spacing:-.2px; box-shadow:0 4px 14px rgba(0,0,0,.35), 0 0 14px rgba(255,150,80,.25); }
+.w480-guess-acts button{ height:58px; border-radius:15px; font-size:17px; letter-spacing:-.2px; }
+.w480-rocket-tap{ width:100%; max-width:300px; height:58px; padding:0 30px; border-radius:15px; font-size:17px; letter-spacing:-.2px; box-shadow:0 4px 14px rgba(0,0,0,.35), 0 0 14px rgba(255,150,80,.25); }
+.w480-rhythm-hit{ height:56px; font-size:17px; }
+@media (max-width:359px){
+  .w480-minigame-card .w480-actbtn{ font-size:13px; }
+  .w480-ramen-tap, .w480-rocket-tap, .w480-guess-acts button, .w480-rhythm-hit{ font-size:15.5px; }
+}

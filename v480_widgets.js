@@ -45,7 +45,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '4.10.3';
+  const VERSION = '4.10.4';
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
   /* ── 전역 ctx ─────────────────────────────────────────── */
@@ -775,7 +775,7 @@
     /* v4.10.2 · 버튼 라벨 중복 이모지 제거 — 아이콘은 버튼 마크업이 그린다 */
     tpRhythm: ['목탁 리듬', 'Moktak rhythm', '木鱼节奏', '木魚リズム'],
     tpRhythmTtl: ['🥁 목탁 리듬 챌린지', '🥁 Moktak rhythm challenge', '🥁 木鱼节奏挑战', '🥁 木魚リズム挑戦'],
-    tpRhythmSub: ['낙하하는 황금 연꽃에 맞춰 터치! 콤보 10·30·108에서 연등이 밝아져요', 'Tap as golden lotus flowers fall! Combos at 10·30·108 light the lanterns', '金色莲花落下时点击！10·30·108连击点亮灯笼', '落ちる金の蓮に合わせてタップ！10・30・108コンボで提灯が灯る'],
+    tpRhythmSub: ['내려오는 연꽃이 가운데 연꽃 타깃과 겹치는 순간 터치! 콤보 10·30·108에서 연등이 밝아져요', 'Tap as the falling lotus overlaps the center lotus target! Combos at 10·30·108 light the lanterns', '落下的莲花与中央莲花目标重叠的瞬间点击！10·30·108连击点亮灯笼', '落ちてくる蓮が中央の蓮ターゲットに重なる瞬間にタップ！10・30・108コンボで提灯が灯る'],
     tpRhythmHit: ['🥁 치기', '🥁 Hit', '🥁 敲', '🥁 叩く'],
     tpRhythmStart: ['시작!', 'Start!', '开始！', 'スタート！'],
     tpRhythmAgain: ['다시 도전', 'Again', '再来一次', 'もう一度'],
@@ -3457,9 +3457,15 @@
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.10.3';
+  const NOTICE_LATEST = '4.10.4';
   const NOTICE_LS = 'ml.noticeReadVer';
   const NOTICES = [
+    { ver: 'v4.10.4', date: '2026.12.20', t: ['🪙 OKX USDT 시세 · [KRW | USDT] 차트 · 🪷 연꽃 겹침 리듬 · ★ 이름표 위 별 1~5개', '🪙 OKX USDT quotes · [KRW | USDT] chart · 🪷 lotus overlap rhythm · ★ stars above name tag', '🪙 OKX USDT行情 · [KRW | USDT]图表 · 🪷 莲花重叠节奏 · ★ 名牌上方1~5颗星', '🪙 OKX USDT相場・[KRW | USDT]チャート・🪷 蓮の重なりリズム・★ 名札の上に星1〜5個'], it: [
+      ['코인 목록·홈 카드 아래 작은 보조 줄에 OKX 현물 USDT 시세·등락률 · 상세 시트 [KRW | USDT] 전환 탭으로 차트·현재가를 테더 기준으로', 'A small OKX spot USDT line under each coin card — and [KRW | USDT] tabs in the detail sheet switch chart and price to Tether terms', '币种卡片下方小字显示OKX现货USDT行情·涨跌率 — 详情弹窗[KRW | USDT]标签可把图表·现价切到泰达计价', 'コインカード下の小さな行にOKX現物USDT相場・騰落率 — 詳細の[KRW | USDT]タブでチャート・現在値をテザー建てに切替'],
+      ['🚀🍜🥁📈📜 미니게임 버튼을 크게 확대 · 🪷 목탁 리듬은 중앙 연꽃 타깃에 다가오는 연꽃이 겹칠 때 터치(Perfect/Good/Miss 이빅트)', '🚀🍜🥁📈📜 Minigame buttons enlarged · 🪷 Moktak rhythm now taps when the falling lotus overlaps the center lotus target (Perfect/Good/Miss effects)', '🚀🍜🥁📈📜 小游戏按钮放大 · 🪷 木鱼节奏改为落下的莲花与中央莲花目标重叠时点击（Perfect/Good/Miss特效）', '🚀🍜🥁📈📜 ミニゲームボタンを大きく・🪷 木魚リズムは中央の蓮ターゲットに落ちる蓮が重なった瞬間にタップ（Perfect/Good/Miss演出）'],
+      ['🏅 텍스트 칭묘 → 내 3D 아바타 이름표 위 황금 별 ★ 1~5개 — 미니게임 5종을 성공한 개수만큼', '🏅 Text titles → golden stars ★ 1–5 above my 3D avatar name tag, one per cleared minigame', '🏅 文字称号 → 3D角色名牌上方1~5颗金星 ★，已通关的小游戏数量', '🏅 テキスト称号 → 3Dアバター名札の上に金色の星 ★ 1〜5個（クリアしたミニゲームの数）'],
+      ['◀ 안드로이드 뒤로가기 가드 원복 — 사용자 제스처에서만 히스토리를 쌓아 뒤로가기 1번 종료 방지', '◀ Android back-guard restored — history is pushed only inside real user gestures so one back press no longer exits', '◀ Android返回键守卫复原 — 仅在真实用户手势中写入历史，防止一次返回就退出', '◀ Android の戻るガードを元に戻す — 本当のユーザー操作内でのみ履歴を積み、1回の戻るで終了させない'],
+    ] },
     { ver: 'v4.10.3', date: '2026.12.20', t: ['🎮 미니게임 결과가 3D 장면을 가리지 않게 · 공간 탭 순서', '🎮 Minigame results no longer cover the 3D scene · space tab order', '🎮 小游戏结果不再遮挡3D画面 · 空间顺序', '🎮 ミニゲームの結果が3D画面を隠さない・空間順'], it: [
       ['🚀 로켓 발사 등 5종 미니게임 — 결과 확정 즉시 게임 패널을 숨기고 하단 컴팩트 결과 배지로 전환', '🚀 Rocket launch and all 5 minigames — the game panel clears at once on result, leaving a compact bottom result badge', '🚀 火箭发射等5种小游戏 — 结果确定后立即隐藏游戏面板，改为底部紧凑结果条', '🚀 ロケット発射など5種ミニゲーム — 結果確定と同時にパネルを消し、下部のコンパクト結果バッジに切替'],
       ['📜 황금 말씀 함 — 3D 제단을 가리지 않는 반투명 하단 말씀 카드', '📜 Golden Word box — translucent bottom verse card that leaves the 3D altar visible', '📜 黄金圣言盒 — 不遮挡3D祭坛的半透明底部圣言卡', '📜 黄金みことば箱 — 3D祭壇を隠さない半透明の下部カード'],
@@ -3590,6 +3596,21 @@
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 🏅 미니게임 칭호 — localStorage 누적 달성 기록
      ══════════════════════════════════════════════════════════════════ */
+  /* v4.10.4 · ★ 미니게임 클리어 별 — 텍스트 칭호 제거, 이름표 위 황금 별 1~5개
+     · 5종 미니게임(말씀 함 · 목탁 리듬 · 5초 급등/급락 · 황금 라면 · 로켓 발사) 중
+       성공(클리어)한 개수만큼 내 3D 아바타 이름표 위 중앙에 ★ 을 표시한다.
+       (1개=★ · 3개=★★★ · 5개 전부=★★★★★)
+     · 저장: localStorage ml.v480.clear { verse, rhythm, guess, ramen, rocket }
+       기존 ml.v480.ach(ramenSSS·marsOrbit·streak3)가 있으면 클리어로 안전하게 병합한다. */
+  const CLEAR_DEFS = [
+    { k: 'verse',  ic: '📜', key: 'cgVerse' },
+    { k: 'rhythm', ic: '🥁', key: 'cgRhythm' },
+    { k: 'guess',  ic: '📈', key: 'cgGuess' },
+    { k: 'ramen',  ic: '🍜', key: 'cgRamen' },
+    { k: 'rocket', ic: '🚀', key: 'cgRocket' },
+  ];
+  /* v4.10.2 ach(기존) → v4.10.4 클리어 키 호환 매핑 (108배는 미니게임 5종이 아니다) */
+  const ACH_COMPAT = { ramenSSS: 'ramen', marsOrbit: 'rocket', streak3: 'guess' };
   const ACH_DEFS = [
     { k: 'ramenSSS', ic: '🍜', key: 'achRamen' },
     { k: 'marsOrbit', ic: '🚀', key: 'achOrbit' },
@@ -3605,10 +3626,31 @@
     try { window.dispatchEvent(new CustomEvent('ml-ach')); } catch (_) {}
     return a;
   }
-  function achHtml() {
+  function clearLoad() {
+    const c = store('clear');
+    const out = (c && typeof c === 'object' && !Array.isArray(c)) ? Object.assign({}, c) : {};
+    let changed = false;
     const a = achLoad();
-    return ACH_DEFS.filter((d) => a[d.k]).map((d) => '<b>' + d.ic + ' ' + esc(T(d.key)) + '</b>').join('');
+    Object.keys(ACH_COMPAT).forEach((ak) => {
+      const ck = ACH_COMPAT[ak];
+      if (a[ak] && !out[ck]) { out[ck] = a[ak]; changed = true; }
+    });
+    if (changed) { try { store('clear', out); } catch (_) {} }
+    return out;
   }
+  function clearSet(k) {
+    if (!CLEAR_DEFS.some((d) => d.k === k)) return clearLoad();
+    const c = clearLoad();
+    if (c[k]) return c;
+    c[k] = Date.now();
+    store('clear', c);
+    try { window.dispatchEvent(new CustomEvent('ml-clear')); } catch (_) {}
+    return c;
+  }
+  function clearCount() { const c = clearLoad(); return CLEAR_DEFS.filter((d) => c[d.k]).length; }
+  function starStr(n) { const k = n === undefined ? clearCount() : Math.max(0, Math.min(5, n)); return '★'.repeat(k); }
+  /* v4.10.2 텍스트 칭호는 더 이상 표시하지 않는다(별로 대체) */
+  function achHtml() { return ''; }
 
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 👣 손맛 디테일 — 카메라 셰이크 / 바닥 리플 / 발자국 먼지
@@ -6310,6 +6352,7 @@
       vboxCard.hidden = false;
       vboxCard.classList.remove('show'); void vboxCard.offsetWidth; vboxCard.classList.add('show');
       try { store('verse.last', { day: kstYmd(), i: W.vbox.i }); } catch (_) {}
+      try { clearSet('verse'); } catch (_) {}
     }
     function triggerVboxOpen() {
       W.vbox.redrawT = 0; W.vbox.goal = 1; W.vbox.t = W.time; W.vbox.drawT = W.time + 0.55; W.vbox.snd = false;
@@ -8164,7 +8207,7 @@
         <div class="w480-game w480-rhythm" hidden>
           <div class="w480-game-hd"><b>🥁 <span class="w480-rhythm-ttl"></span></b><button type="button" class="w480-game-x w480-rhythm-x" aria-label="${esc(T('tpRhythmClose'))}">✕</button></div>
           <p class="w480-game-sub w480-rhythm-sub"></p>
-          <div class="w480-rhythm-track"><div class="w480-rhythm-line"></div><div class="w480-rhythm-notes"></div><div class="w480-rhythm-judge"></div></div>
+          <div class="w480-rhythm-track"><div class="w480-rhythm-target" aria-hidden="true"><i class="w480-rhythm-ring"></i><b class="w480-rhythm-core">🪷</b></div><div class="w480-rhythm-notes"></div><div class="w480-rhythm-judge"></div></div>
           <div class="w480-rhythm-foot"><span class="w480-rhythm-score"></span><button type="button" class="w480-rhythm-hit">${esc(T('tpRhythmHit'))}</button></div>
           <div class="w480-rhythm-res" hidden><b></b><p></p><span class="w480-res-score w480-rhythm-res-score"></span><div class="w480-rhythm-res-act"><button type="button" class="w480-rhythm-again">${esc(T('mgAgain'))}</button><button type="button" class="w480-rhythm-close">${esc(T('tpRhythmClose'))}</button></div></div>
         </div>
@@ -8270,18 +8313,32 @@
     const rhResTtl = host.querySelector('.w480-rhythm-res b');
     const rhResSub = host.querySelector('.w480-rhythm-res p');
     const rhResScore = host.querySelector('.w480-rhythm-res-score');
-    const RHY = { on: false, running: false, ended: false, duration: 20, tEnd: 0, notes: [], score: 0, combo: 0, best: 0, hits: 0, misses: 0, spawnT: 0, judgeT: -9, judgeTxt: '' };
-    const RH_HIT = 0.84, RH_SPD = 1 / 1.75;
+    /* ══ v4.10.4 · 🥁 목탁 리듬 리뉴얼 — 중앙 고정 연꽃(🪷) 타깃 링에 다가오는 연꽃이 겹칠 때 터치 ══
+       기존의 밋밋한 가로줄 타이밍 바는 없앴다. 타깃 중심 = 트랙 높이의 50%(RH_HIT),
+       낙하 연꽃 중심이 타깃 중심과 겹치는 순간이 판정선이다. */
+    const RHY = { on: false, running: false, ended: false, duration: 20, tEnd: 0, notes: [], score: 0, combo: 0, best: 0, hits: 0, misses: 0, spawnT: 0, judgeT: -9, judgeTxt: '', judgeCls: '', fxT: -9 };
+    const RH_HIT = 0.5, RH_SPD = 1 / 1.9, RH_PERFECT = 0.065, RH_GOOD = 0.12;
     function rhJudgeWord(txt, cls) {
-      RHY.judgeTxt = txt; RHY.judgeT = W.time;
+      RHY.judgeTxt = txt; RHY.judgeCls = cls || ''; RHY.judgeT = W.time;
       if (rhJudge) { rhJudge.textContent = txt; rhJudge.className = 'w480-rhythm-judge' + (cls ? ' ' + cls : '') + (txt ? ' show' : ''); }
     }
+    function rhFlash(cls) {
+      RHY.fxT = W.time;
+      if (!rhTrack) return;
+      rhTrack.classList.remove('fx-perfect', 'fx-good', 'fx-miss');
+      void rhTrack.offsetWidth;
+      if (cls) rhTrack.classList.add('fx-' + cls);
+    }
+    function rhClearFx() { RHY.fxT = -9; if (rhTrack) rhTrack.classList.remove('fx-perfect', 'fx-good', 'fx-miss'); }
     function rhPaintScore() { if (rhScore) rhScore.textContent = T('tpRhythmScore', { n: RHY.score, c: RHY.combo, b: RHY.best }); }
     function rhClearNotes() { RHY.notes.forEach((n) => { try { n.el.remove(); } catch (_) {} }); RHY.notes = []; }
-    function rhSpawn() {
+    function rhSpawn(y0) {
       const el = document.createElement('div'); el.className = 'w480-rnote'; el.textContent = '🪷';
+      const y = isNum(num(y0)) ? Math.max(0, Math.min(1, num(y0))) : 0;
+      el.style.top = (y * 100).toFixed(1) + '%';
       if (rhNotes) rhNotes.appendChild(el);
-      RHY.notes.push({ el: el, y: 0, hit: false });
+      RHY.notes.push({ el: el, y: y, hit: false });
+      return y;
     }
     function rhHits(add) {
       RHY.hits += 1; RHY.combo += 1;
@@ -8300,9 +8357,9 @@
       }
       W.mokAge = 0; spMoktakSound();
       if (view) { try { view.burst(TP_MOKTAK.x, 0.5, TP_MOKTAK.z, 10); } catch (_) {} }
-      if (bestN && bd <= 0.075) { bestN.hit = true; rhHits(10); rhJudgeWord(T('tpRhythmPerfect'), 'perfect'); }
-      else if (bestN && bd <= 0.16) { bestN.hit = true; rhHits(5); rhJudgeWord(T('tpRhythmGood'), 'good'); }
-      else { RHY.combo = 0; RHY.misses += 1; rhJudgeWord(T('tpRhythmMiss'), 'miss'); }
+      if (bestN && bd <= RH_PERFECT) { bestN.hit = true; if (bestN.el) bestN.el.classList.add('hit'); rhHits(10); rhJudgeWord(T('tpRhythmPerfect'), 'perfect'); rhFlash('perfect'); }
+      else if (bestN && bd <= RH_GOOD) { bestN.hit = true; if (bestN.el) bestN.el.classList.add('hit'); rhHits(5); rhJudgeWord(T('tpRhythmGood'), 'good'); rhFlash('good'); }
+      else { RHY.combo = 0; RHY.misses += 1; rhJudgeWord(T('tpRhythmMiss'), 'miss'); rhFlash('miss'); }
       rhPaintScore();
     }
     function rhStart() {
@@ -8311,6 +8368,7 @@
       rhClearNotes();
       if (rhRes) rhRes.hidden = true;
       if (rhEl) { rhEl.hidden = false; rhEl.classList.remove('is-result'); rhEl.removeAttribute('data-result'); }
+      rhClearFx();
       const rt1 = host.querySelector('.w480-rhythm-ttl'); if (rt1) rt1.textContent = T('tpRhythmTtl');
       const rt2 = host.querySelector('.w480-rhythm-sub'); if (rt2) rt2.textContent = T('tpRhythmSub');
       if (rhHitBtn) rhHitBtn.textContent = T('tpRhythmHit');
@@ -8318,7 +8376,7 @@
       syncActBtns();
     }
     function rhClose() {
-      RHY.running = false; RHY.on = false; RHY.ended = false; rhClearNotes();
+      RHY.running = false; RHY.on = false; RHY.ended = false; rhClearNotes(); rhClearFx();
       if (rhRes) rhRes.hidden = true;
       if (rhEl) { rhEl.hidden = true; rhEl.classList.remove('is-result'); rhEl.removeAttribute('data-result'); }
       if (rhJudge) rhJudge.className = 'w480-rhythm-judge';
@@ -8336,6 +8394,7 @@
       if (rhEl) { rhEl.classList.add('is-result'); rhEl.setAttribute('data-result', String(RHY.score)); }
       if (rhScore) rhScore.textContent = line;
       toast(T('tpRhythmDone'), { ms: 2600 });
+      try { clearSet('rhythm'); } catch (_) {}
       syncActBtns();
     }
     function stepRhythm(dt) {
@@ -8346,9 +8405,10 @@
         const n = RHY.notes[i];
         if (n.hit) { n.y += dt * RH_SPD * 1.6; if (n.y > 1.15) { try { n.el.remove(); } catch (_) {} RHY.notes.splice(i, 1); } else n.el.style.top = (n.y * 100).toFixed(1) + '%'; continue; }
         n.y += dt * RH_SPD;
-        if (n.y > 1.06) { try { n.el.remove(); } catch (_) {} RHY.notes.splice(i, 1); RHY.combo = 0; RHY.misses += 1; rhJudgeWord(T('tpRhythmMiss'), 'miss'); rhPaintScore(); continue; }
+        if (n.y > 1.06) { try { n.el.remove(); } catch (_) {} RHY.notes.splice(i, 1); RHY.combo = 0; RHY.misses += 1; rhJudgeWord(T('tpRhythmMiss'), 'miss'); rhFlash('miss'); rhPaintScore(); continue; }
         n.el.style.top = (n.y * 100).toFixed(1) + '%';
       }
+      if (RHY.fxT > -9 && W.time - RHY.fxT > 0.42) rhClearFx();
       if (RHY.judgeTxt && W.time - RHY.judgeT > 0.6) { rhJudgeWord('', ''); RHY.judgeTxt = ''; }
     }
     if (rhHitBtn) rhHitBtn.addEventListener('click', rhHit);
@@ -8656,7 +8716,7 @@
           bowT: Math.round(W.bowT * 100) / 100, bowP: Math.round(W.player.bow * 100) / 100,
           mokAge: Math.round(W.mokAge * 100) / 100, palms: Math.round(W.player.palms * 100) / 100,
           incenseAge: W.time - W.incenseT, bowlAge: W.time - W.bowlT, floatAge: W.time - W.floatT,
-          rhythm: { on: !!RHY.running, ended: !!RHY.ended, endIn: Math.max(0, Math.round((RHY.tEnd - W.time) * 10) / 10), score: RHY.score, combo: RHY.combo, best: RHY.best, hits: RHY.hits, misses: RHY.misses, notes: RHY.notes.length, judge: RHY.judgeTxt, near: RHY.notes.some((n) => !n.hit && Math.abs(n.y - RH_HIT) < 0.075) },
+          rhythm: { on: !!RHY.running, ended: !!RHY.ended, endIn: Math.max(0, Math.round((RHY.tEnd - W.time) * 10) / 10), score: RHY.score, combo: RHY.combo, best: RHY.best, hits: RHY.hits, misses: RHY.misses, notes: RHY.notes.length, judge: RHY.judgeTxt, judgeCls: RHY.judgeCls, targetY: RH_HIT, ys: RHY.notes.map((n) => Math.round(n.y * 1000) / 1000), near: RHY.notes.some((n) => !n.hit && Math.abs(n.y - RH_HIT) < RH_PERFECT) },
           player: { x: Math.round(W.player.x * 100) / 100, z: Math.round(W.player.z * 100) / 100, dir: Math.round(W.player.dir * 100) / 100, bow: Math.round(W.player.bow * 100) / 100, sit: Math.round(W.player.sit * 100) / 100, moving: !!W.player.moving, seat: W.medSeat ? W.medSeat.id : '' },
           npcs: W.npcs.map((n) => ({ nick: n.nick, sex: n.sex, state: n.state, x: Math.round(n.x * 100) / 100, z: Math.round(n.z * 100) / 100, sit: Math.round(n.sit * 100) / 100, bubble: n.bubble, bubbleOn: !!(n.bubbleOn && W.time < n.bubbleUntil) })),
           bubblesOn: W.npcs.filter((n) => n.bubbleOn && W.time < n.bubbleUntil).length,
@@ -8679,6 +8739,8 @@
       getPoi() { return poi.active; },
       openRhythm() { rhStart(); },
       rhythmHit() { rhHit(); },
+      rhythmSpawnAt(y) { if (!RHY.running) return false; rhSpawn(y); return true; },
+      rhythmClearNotes() { rhClearNotes(); },
       rhythmFinishNow() { rhFinish(); },
       closeRhythm() { rhClose(); },
       refresh() {
@@ -11148,7 +11210,7 @@
       const pct = GS.startP ? ((GS.curP / GS.startP - 1) * 100) : 0;
       const ok = GS.dir === GS.pick;
       GS.result = ok ? 'win' : 'lose';
-      if (ok) { GS.streak += 1; spFxBuy(); } else { GS.streak = 0; spFxSell(); }
+      if (ok) { GS.streak += 1; spFxBuy(); try { clearSet('guess'); } catch (_) {} } else { GS.streak = 0; spFxSell(); }
       if (GS.streak >= 3) {
         st.trophy = 1; S.trophy = 1; spFxTrophy(); try { achSet('streak3'); } catch (_) {} toast(T('tr3TrophyBub'), { ms: 3000 }); say(T('tr3TrophyBub'), 4);
       }
@@ -12601,6 +12663,7 @@
       if (key === 'hgRamenSSS' || key === 'hgRamenGood') {
         st.ramenT = 9; st.act = 'eat'; st.actT = 8; st.railOn = false;
         say(T(key), 3.6); spFxRamen();
+        try { clearSet('ramen'); } catch (_) {}
         if (key === 'hgRamenSSS') { spFxFanfare(); if (view) { try { view.burst(HG_TABLE.x, 1.1, HG_TABLE.z, 30); } catch (_) {} } try { achSet('ramenSSS'); } catch (_) {} }
       } else if (key === 'hgRamenBurn') { spFxSell(); say(T(key), 3.2); }
       else { spFxSoftThud(120, 0.1); say(T(key), 3.2); }
@@ -13519,7 +13582,7 @@
       RK.ptr = p2;
       if (p2 >= 0.68 && p2 <= 0.86) {
         RK.resultKey = 'marsOrbit'; RK.score = 100;
-        S.launchT = S.time; S.crashT = -1; spFxRocketGo(); spShake(stageEl); try { achSet('marsOrbit'); } catch (_) {} toast(T('marsOrbit'), { ms: 3200 }); say(T('marsOrbitSub'));
+        S.launchT = S.time; S.crashT = -1; spFxRocketGo(); spShake(stageEl); try { achSet('marsOrbit'); } catch (_) {} try { clearSet('rocket'); } catch (_) {} toast(T('marsOrbit'), { ms: 3200 }); say(T('marsOrbitSub'));
         if (rkRes) { rkRes.querySelector('b').textContent = T('marsOrbit'); rkRes.querySelector('p').textContent = T('marsOrbitSub'); if (rkResScore) rkResScore.textContent = T('mgScore', { n: RK.score }); rkRes.hidden = false; }
       } else {
         RK.resultKey = 'marsCrash'; RK.score = 0;
@@ -13969,7 +14032,7 @@
       });
       syncMute();
       try { paintSayBars(); } catch (_) {}
-      try { paintTitles(); } catch (_) {}
+      try { paintStars(); } catch (_) {}
     }
     function switchTo(k) {
       if (!acts[k] || k === W.cur) { if (acts[k]) { try { if (acts[k].activate) acts[k].activate(); } catch (_) {} } return; }
@@ -14105,15 +14168,19 @@
       });
       miniLabels.forEach((lb) => { lb.textContent = '🎮 ' + T('miniGame'); });
     }
-    /* ══ v4.10.2 · 🏅 칭호 배지 — 내 닉네임 옆 반짝이는 태그 ══ */
-    function paintTitles() {
-      const html = achHtml();
+    /* ══ v4.10.4 · ★ 내 3D 아바타 이름표 위 황금 별 1~5개 (텍스트 칭호 제거) ══ */
+    function paintStars() {
+      const txt = starStr();
+      const newTxt = txt;
       Array.prototype.forEach.call(host.querySelectorAll('.w480-pr-tag-me'), (tg) => {
-        let el = tg.querySelector('.w480-title-tag');
-        if (!el) { el = document.createElement('span'); el.className = 'w480-title-tag'; tg.appendChild(el); }
-        if (el.innerHTML !== html) el.innerHTML = html;
-        el.hidden = !html;
+        let el = tg.querySelector('.w480-pr-stars');
+        if (!el) { el = document.createElement('span'); el.className = 'w480-pr-stars'; el.setAttribute('aria-hidden', 'true'); tg.appendChild(el); }
+        if (el.textContent !== newTxt) el.textContent = newTxt;
+        el.hidden = !newTxt;
+        el.setAttribute('data-stars', String(newTxt.length));
       });
+      /* 구버전 텍스트 칭호 태그가 남아 있으면 제거 */
+      Array.prototype.forEach.call(host.querySelectorAll('.w480-title-tag'), (old) => { try { old.remove(); } catch (_) {} });
     }
     /* ══ v4.10.2 · 👣 손맛 디테일 — 바닥 리플 · 발자국 먼지 · 셰이크 카운터 ══ */
     const FX = { ripple: 0, dust: 0, shake: 0 };
@@ -14168,8 +14235,8 @@
     /* ══ v4.10.2 · 📸 포토모드 스탬프용 실시간 KOSPI/BTC ══ */
     try { spLoadStampQuotes(true); } catch (_) {}
     const stampTmr = setInterval(() => { if (W.alive && !document.hidden) { try { spLoadStampQuotes(false); } catch (_) {} } }, 30000);
-    window.addEventListener('ml-ach', paintTitles);
-    paintTitles();
+    window.addEventListener('ml-clear', paintStars);
+    paintStars();
     /* 처음엔 예배당 — 나머지 공간은 숨긴 채 멈춰 둔다 */
     paneEls.forEach((p) => p.classList.toggle('on', p.getAttribute('data-pane') === 'church'));
     Object.keys(acts).forEach((k) => { if (k !== 'church') { try { acts[k].deactivate(); } catch (_) {} } });
@@ -14224,7 +14291,7 @@
           space: W.cur, full: W.full,
           speech: { txt: SPEECH.txt, at: SPEECH.at, space: SPEECH.space },
           fx: { ripple: FX.ripple, dust: FX.dust, shake: FX.shake },
-          ach: achLoad(), titles: achHtml(), photoStamp: SP_STAMP.last,
+          ach: achLoad(), clears: clearLoad(), stars: clearCount(), starStr: starStr(), photoStamp: SP_STAMP.last,
           notice: { latest: NOTICE_LATEST, read: noticeReadVer(), unread: noticeUnread(), count: NOTICES.length },
           minigames: Array.prototype.map.call(host.querySelectorAll('.w480-sp-pane [data-minigame]'), (b) => ({ space: b.getAttribute('data-minigame'), label: ((b.querySelector('.w480-minigame-lb') || {}).textContent || '').trim(), btn: ((b.querySelector('.w480-actbtn, .w480-guess-open') || {}).textContent || '').trim() })),
           saybars: sayBars.length,
@@ -14243,7 +14310,7 @@
         try { clearInterval(wxTmr); } catch (_) {}
         try { clearInterval(dustTmr); } catch (_) {}
         try { clearInterval(stampTmr); } catch (_) {}
-        try { window.removeEventListener('ml-ach', paintTitles); } catch (_) {}
+        try { window.removeEventListener('ml-clear', paintStars); } catch (_) {}
         try { spRainAmbience(false); } catch (_) {}
         try { window.removeEventListener('keydown', onKey); } catch (_) {}
         Object.keys(acts).forEach((k) => { try { acts[k].destroy && acts[k].destroy(); } catch (_) {} });

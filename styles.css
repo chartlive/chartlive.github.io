@@ -2804,3 +2804,24 @@ main{
   .brand-name{ font-size:15px; letter-spacing:-.6px; }
   .hdr-tools{ gap:0; }
 }
+
+/* ══════════════════════════════════════════════════════════════════
+   v4.10.4 · 🪙 OKX USDT 테더 시세 보조 줄 · 상세 [KRW | USDT] 전환 탭
+   — 업비트 원화 가격은 그대로 크게 두고, 코인 카드/목록 아래 작은 보조 줄에
+     `$47,191.2 · +3.4% OKX` 를 나란히 표시한다.
+   ══════════════════════════════════════════════════════════════════ */
+.r-usdt{ display:flex; align-items:center; justify-content:flex-end; gap:3px; margin-top:2px; font-size:9px; font-weight:750; line-height:1.15; color:var(--tx-3); white-space:nowrap; letter-spacing:-.25px; font-variant-numeric:tabular-nums; max-width:100%; }
+.r-usdt .u-p{ color:var(--tx-2); font-weight:750; }
+.r-usdt .u-c{ font-weight:800; }
+.r-usdt .u-dot{ opacity:.5; }
+.r-usdt .u-src{ font-style:normal; font-size:7.5px; font-weight:800; letter-spacing:.2px; color:#e8a33d; opacity:.92; }
+.qc .q-usdt{ display:flex; align-items:center; gap:3px; margin-top:1px; font-size:9px; font-weight:750; line-height:1.15; color:var(--tx-3); white-space:nowrap; letter-spacing:-.25px; font-variant-numeric:tabular-nums; overflow:hidden; }
+.qc .q-usdt .u-p{ color:var(--tx-2); }
+.qc .q-usdt .u-c{ font-weight:800; }
+.qc .q-usdt .u-dot{ opacity:.5; }
+.qc .q-usdt .u-src{ font-style:normal; font-size:7.5px; font-weight:800; color:#e8a33d; opacity:.92; }
+.curtabs{ display:inline-flex; align-items:center; align-self:flex-start; width:max-content; margin:0 0 9px; padding:3px; border-radius:11px; background:var(--card); border:1px solid var(--line-2); }
+.curtabs button{ height:32px; min-width:62px; padding:0 14px; border:0; border-radius:8px; background:transparent; font-family:inherit; font-size:11.5px; font-weight:850; letter-spacing:-.1px; color:var(--tx-2); }
+.curtabs button.on{ color:#1a1206; background:linear-gradient(180deg, #ffe08a, #f0b94a); box-shadow:0 0 10px rgba(245,196,81,.35); }
+.curtabs button:active{ transform:scale(.96); }
+.r-usdt[hidden], .q-usdt[hidden]{ display:none !important; }

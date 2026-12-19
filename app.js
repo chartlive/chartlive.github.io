@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.10.3';   /* v4.10.3 · 🎮 미니게임 결과가 3D 장면을 가리지 않게 · 공간 탭 순서(화성 → 한강) */
+const VERSION = 'v4.10.4';   /* v4.10.4 · OKX USDT 시세·[KRW | USDT] 차트 전환 · 뒤로가기 가드 원복 · 미니게임 버튼 확대 · 연꽃 겹침 리듬 · 이름표 위 별 1~5개 */
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');
@@ -2487,6 +2487,145 @@ function ovSaveCache() {
   try { LS.set(OV_KEY.cache, { t: OV.at, ts: OV.ts, usdkrw: OV.usdkrw, items: OV.items }); } catch (_) {}
 }
 
+/* ══════════════════════════════════════════════════════════════
+   v4.10.4 · 🪙 OKX USDT 테더 시세 — OKX 현물(SPOT) 기준
+   · 코인 목록·홈 카드의 작은 보조 줄: `$47,191.2 · +3.4% OKX` (업비트 원화 가격은 그대로 크게)
+   · 코인 상세 [KRW | USDT] 전환 탭: USDT 선택 시 OKX 현물 캔들·현재가·등락률
+   · OKX 공개 API 는 chartlive.github.io(한국 IP) 브라우저에서 CORS 직결 HTTP 200 확인 완료
+   ══════════════════════════════════════════════════════════════ */
+const OKX = { spot: {}, at: 0, busy: null };
+const OKX_SPOT_URL = 'https://www.okx.com/api/v5/market/tickers?instType=SPOT';
+const OKX_TICKER_URL = 'https://www.okx.com/api/v5/market/ticker?instId=';
+const OKX_CANDLE_URL = 'https://www.okx.com/api/v5/market/candles?instId=';
+/* OKX bar 표기: 소문자 m=분, 대문자 M=월 (1M=월봉, 1m=1분봉) */
+const OKX_BAR = { '1m': '1m', '3m': '3m', '5m': '5m', '15m': '15m', '30m': '30m', '60m': '1H', '120m': '2H', '240m': '4H', 'D': '1D', 'W': '1W', 'MO': '1M', 'Y': '1M' };
+function okxSymOf(it) { return String(coinSym(it) || '').toUpperCase(); }
+function okxNorm(x) {
+  if (!x) return null;
+  const id = String(x.instId || '');
+  if (!/-USDT$/.test(id)) return null;
+  const last = num(x.last); if (!(last > 0)) return null;
+  const sod = num(x.sodUtc0), open = num(x.open24h);
+  const base = sod > 0 ? sod : open;          /* 09:00 KST(UTC 0시) 기준가 — 업비트 '전일 종가' 와 같은 시각 */
+  return {
+    sym: id.slice(0, -5), last, open24h: open, sodUtc0: sod,
+    high24h: num(x.high24h), low24h: num(x.low24h), vol24h: num(x.vol24h), volCcy24h: num(x.volCcy24h),
+    ts: num(x.ts) || Date.now(),
+    prev: base > 0 ? base : NaN, c: base > 0 ? last - base : NaN, pc: base > 0 ? (last / base - 1) * 100 : NaN,
+  };
+}
+function okxQuoteOf(it) {
+  const e = it ? OKX.spot[okxSymOf(it)] : null;
+  if (!e) return null;
+  return { p: e.last, prev: e.prev, c: e.c, pc: e.pc, open: e.open24h, high: e.high24h, low: e.low24h,
+    vol: e.vol24h, volCcy: e.volCcy24h, ts: e.ts, src: 'OKX 현물', mst: '24H' };
+}
+/* 지금 상세 시트가 이 코인의 USDT 모드인가 */
+function coinUsdtOn(it) { return !!(it && it.cat === 'coin' && CH.item && CH.item.id === it.id && CH.coinCur === 'USDT'); }
+function usdtDp(v) {
+  if (!isNum(v)) return 2;
+  const a = Math.abs(v);
+  return a >= 1000 ? 1 : a >= 100 ? 2 : a >= 1 ? 3 : a >= 0.01 ? 4 : a >= 0.0001 ? 6 : 8;
+}
+function usdtTxt(v) { return isNum(v) ? '$' + fmt(v, usdtDp(v)) : '–'; }
+function okxRowInner(it) {
+  const q = okxQuoteOf(it);
+  if (!q || !isNum(q.p)) return '<span class="u-p">USDT –</span><i class="u-src">OKX</i>';
+  const cls = dirOf(q.c);
+  return `<span class="u-p">${usdtTxt(q.p)}</span><span class="u-dot">·</span><b class="u-c ${cls}">${isNum(q.pc) ? pctText(q.pc) : '–'}</b><i class="u-src">OKX</i>`;
+}
+function okxPaintRows() {
+  try {
+    $$('[data-usdt]').forEach((el) => {
+      const it = itemById(el.getAttribute('data-usdt'));
+      if (!it) return;
+      const q = okxQuoteOf(it);
+      el.hidden = !q;
+      el.innerHTML = okxRowInner(it);
+      el.setAttribute('data-ok', '');
+    });
+    $$('[data-hqu]').forEach((el) => {
+      const it = itemById(el.getAttribute('data-hqu'));
+      if (!it) return;
+      const q = okxQuoteOf(it);
+      el.hidden = !q;
+      el.innerHTML = okxRowInner(it);
+      el.setAttribute('data-ok', '');
+    });
+  } catch (_) {}
+}
+async function loadOkxSpot() {
+  if (OKX.busy) return OKX.busy;
+  OKX.busy = (async () => {
+    try {
+      const j = await ovDirectJSON(OKX_SPOT_URL, 6000);
+      const arr = (j && Array.isArray(j.data)) ? j.data : [];
+      const m = {};
+      for (const x of arr) { const e = okxNorm(x); if (e) m[e.sym] = e; }
+      if (!Object.keys(m).length) throw new Error('OKX SPOT 비어 있음');
+      OKX.spot = m; OKX.at = Date.now();
+      okxPaintRows();
+      if (sheetOpen && CH.item && CH.item.cat === 'coin' && CH.coinCur === 'USDT') { updateSheet(); maybeLiveTick(); }
+      return Object.keys(m).length;
+    } finally { OKX.busy = null; }
+  })();
+  return OKX.busy;
+}
+async function ensureOkxQuote(sym) {
+  const s = String(sym || '').toUpperCase();
+  if (OKX.spot[s]) return OKX.spot[s];
+  try {
+    const j = await ovDirectJSON(OKX_TICKER_URL + encodeURIComponent(s + '-USDT'), 4500);
+    const x = (j && Array.isArray(j.data)) ? j.data[0] : null;
+    const e = okxNorm(x);
+    if (e) {
+      OKX.spot[s] = e;
+      okxPaintRows();
+      if (sheetOpen && CH.item && CH.item.cat === 'coin' && CH.coinCur === 'USDT' && okxSymOf(CH.item) === s) { updateSheet(); maybeLiveTick(); }
+      return e;
+    }
+  } catch (_) {}
+  return null;
+}
+/* OKX 현물 캔들 — 상세 USDT 차트 전용 (브라우저 직결) */
+async function okxSpotCandles(it, range, sig) {
+  const sym = okxSymOf(it);
+  if (!sym) throw new Error('OKX 심볼 없음');
+  const bar = OKX_BAR[range] || '1D';
+  const j = await ovDirectJSON(OKX_CANDLE_URL + encodeURIComponent(sym + '-USDT') + '&bar=' + bar + '&limit=300', 5000);
+  const arr = (j && Array.isArray(j.data)) ? j.data : [];
+  const raw = arr.map((c) => ({ t: num(c[0]), o: num(c[1]), h: num(c[2]), l: num(c[3]), c: num(c[4]), v: num(c[5]) }))
+    .filter((x) => isNum(x.t) && isNum(x.o) && isNum(x.c));
+  if (raw.length < 2) throw new Error('OKX 캔들 없음');
+  raw.sort((a, b) => a.t - b.t);
+  const t = tfMeta(range);
+  let candles = mkCandles(raw), unitMs = t.unit;
+  if (range === 'Y') { candles = aggTo(candles, 'Y', it, 'upbit'); unitMs = 0; }
+  else if (range === 'MO') unitMs = 0;
+  if (candles.length < 2) throw new Error('OKX 캔들 부족');
+  const oq = okxQuoteOf(it);
+  return { candles, prev: (oq && isNum(oq.prev)) ? oq.prev : null, src: `OKX 현물 · ${t.label}`, unitMs, bucketMode: 'upbit' };
+}
+function syncCoinCurUI() {
+  const box = $('#curTabs'); if (!box) return;
+  const cur = CH.coinCur === 'USDT' ? 'USDT' : 'KRW';
+  box.querySelectorAll('[data-cur]').forEach((b) => {
+    const on = b.dataset.cur === cur;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+}
+function setCoinCur(cur) {
+  const c = cur === 'USDT' ? 'USDT' : 'KRW';
+  if (CH.coinCur === c) return;
+  CH.coinCur = c;
+  if (!sheetOpen || !CH.item || CH.item.cat !== 'coin') return;
+  if (c === 'USDT') ensureOkxQuote(okxSymOf(CH.item));
+  syncCoinCurUI();
+  updateSheet();
+  loadChart(CH.item, CH.range);
+}
+
 /* ── 응답 정규화 — 워커 필드 이름이 조금 달라도(code/sym, usdPrice/usd …) 받아낸다 ── */
 function ovKeyOf(v) { return String(v == null ? '' : v).toUpperCase().replace(/[^0-9A-Z]/g, ''); }
 function ovFind(arr, m) {
@@ -3931,6 +4070,7 @@ const SRC = {
   nidx:    { last:0, min:20000, lock:false, fails:0, next:0 },
   spark:   { last:0, min:120000,lock:false, fails:0, next:0 },
   ov:      { last:0, min:30000, lock:false, fails:0, next:0 },   // v4.9.5 · 주말·야간 해외 추정가(워커 캐시 10초)
+  okx:     { last:0, min:30000, lock:false, fails:0, next:0 },   // v4.10.4 · OKX 현물 USDT 보조 시세(SPOT 티커 전체 · 30초)
 };
 let tickCount = 0;
 
@@ -3977,6 +4117,8 @@ async function tick(force) {
   run('kis', () => loadKisAll(), force);
   run('coin', () => loadCoins(), force);
   run('coinall', () => loadCoinAll(), force);
+  /* v4.10.4 · 🪙 OKX 현물 USDT 보조 시세 — 코인 탭·홈 카드·코인 상세를 보고 있을 때만 */
+  if (state.tab === 'coin' || state.nav === 'home' || (sheetOpen && CH.item && CH.item.cat === 'coin') || state.watch.some((id) => { const w = itemById(id); return !!(w && w.cat === 'coin'); })) run('okx', () => loadOkxSpot(), force);
   run('metals', () => loadMetals(), force);
   /* v4.8.27 · 국내 ETF 목록 — ETF 탭·⭐담은 ETF·ETF 상세 시트를 보고 있을 때만 */
   if (state.tab === 'etf' || (sheetOpen && CH.item && CH.item.cat === 'etf') || state.watch.some((id) => id.indexOf('etf_') === 0)) run('etf', () => loadEtfKr(), force);
@@ -4342,6 +4484,8 @@ function rowHtml(it, reorder) {
   const nmTxt = nm(it);
   const longName = nmTxt.length > 15;
   const nmHtml = longName ? nmTxt.replace(/\(/, '\u200b(') : nmTxt;
+  const usdtRow = (it.cat === 'coin' && it.key !== 'USDT')
+    ? `<span class="r-usdt" data-usdt="${escAttr(it.id)}"${okxQuoteOf(it) ? '' : ' hidden'}>${okxRowInner(it)}</span>` : '';
   const inner = `
     <div class="r-main">
       <div class="r-name${longName ? ' wrap' : ''}"><span>${nmHtml}</span></div>
@@ -4356,6 +4500,7 @@ function rowHtml(it, reorder) {
     <div class="r-price">
       <span class="px ${ch.cls}">${pricePlainHTML(it, q)}</span>
       <span class="chg ${ch.cls}"><i>${ch.abs}</i>${ch.pct ? `<em class="pct">${ch.pct}</em>` : ''}</span>
+      ${usdtRow}
     </div>`;
   /* v4.4.0 · 순서 편집 모드에서는 <button> 안에 버튼을 넣을 수 없어(중첩 불가) 행을 div 로 그린다 */
   if (reorder) {
@@ -4403,6 +4548,14 @@ function paint() {
       if (cmEl) { const cm = cmOf(it); cmEl.textContent = cm ? cm.label : ''; cmEl.title = cm ? cm.title : ''; }
       const stEl = el.querySelector('.r-state');
       if (stEl) { const st = marketState(it); stEl.className = 'r-state ' + st.cls; stEl.textContent = st.label; }
+      /* v4.10.4 · OKX USDT 보조 줄 — OKX 현물에 있는 코인만 표시 */
+      const usEl = el.querySelector('.r-usdt');
+      if (usEl) {
+        const oq = okxQuoteOf(it);
+        usEl.hidden = !oq;
+        const sig = oq ? (oq.p + '|' + oq.pc) : '';
+        if (usEl.getAttribute('data-ok') !== sig) { usEl.setAttribute('data-ok', sig); usEl.innerHTML = okxRowInner(it); }
+      }
     }
     if (q && isNum(q.p)) shownP[id] = q.p;
   }
@@ -4481,6 +4634,7 @@ function openSheet(id) {
   if (land.on) exitLandscape();
   sheetId = id;
   CH.item = it; CH.range = savedRange(); CH.candles = []; CH.prev = null; CH.view = null; CH.busy = false;
+  CH.coinCur = 'KRW';                 /* v4.10.4 · 코인 상세는 항상 KRW → USDT 탭으로 전환 */
   CH.futSess = '';                    /* v4.8.23 · 선물 세션 토글 — 기본은 지금 세션 자동 */
   drawLoad(it);                       // v4.6.0 · 종목별로 저장한 그림(ml.drawings.1) 복원
   CH.hover = null; CH.pinned = false; CH.pinIdx = null; CH.lineOnly = false; CH.reason = '';
@@ -4883,6 +5037,10 @@ function buildSheet(it) {
     <!-- v4.9.0 · 모바일에서는 display:contents(기존과 100% 동일) · PC에서는 좌(차트)/우(지표·AI·수급) 2단 -->
     <div class="d-cols">
     <div class="d-col d-col-l">
+    ${it.cat === 'coin' ? `<div class="curtabs" id="curTabs" role="group" aria-label="통화 전환">
+      <button type="button" data-cur="KRW" class="on" aria-pressed="true">KRW</button>
+      <button type="button" data-cur="USDT" aria-pressed="false">USDT</button>
+    </div>` : ''}
     <div class="d-price" id="dPrice"></div>
     <div class="dayrange" id="dRange"></div>
 
@@ -4963,6 +5121,12 @@ function buildSheet(it) {
 
   $('#sheetClose').onclick = closeSheet;
   $('#starBtn').onclick = () => toggleWatch(it.id);
+  /* v4.10.4 · [KRW | USDT] 통화 전환 탭 */
+  const curBox = $('#curTabs');
+  if (curBox) curBox.onclick = (e) => {
+    const b = e.target && e.target.closest ? e.target.closest('[data-cur]') : null;
+    if (b) setCoinCur(b.dataset.cur);
+  };
   const jb = $('#jongtoBtn');
   if (jb) jb.onclick = () => { const u = jb.dataset.url; if (u) window.open(u, '_blank', 'noopener'); };
   /* v4.9.6 · 차트카드 공통 바인딩은 bindChartCard() 로 추출 — 해외 추정가 시트(ovref)와 같은 코드를 쓴다 */
@@ -5057,7 +5221,9 @@ function updateSheet() {
   if (!it || !sheetOpen) return;
   /* v4.9.6 · 해외 추정가 시트(ovref)는 국내 시트 대신 자기 헤더를 그린다 */
   if (it.cat === 'ovref') { ovSheetPaintHeader(); return; }
-  const q = state.quotes[it.id] || {};
+  /* v4.10.4 · 코인 상세 [KRW | USDT] — USDT 선택 시 OKX 현물 시세·등락률로 그린다 */
+  const usdtOn = coinUsdtOn(it);
+  const q = usdtOn ? (okxQuoteOf(it) || {}) : (state.quotes[it.id] || {});
   const st = marketState(it);
   const ch = changePair(it, q);
 
@@ -5065,7 +5231,15 @@ function updateSheet() {
   if (priceEl) {
     const cur = it.unit === 'KRW' ? '원' : it.unit === 'PCT' ? '%' : isCentUnit(it.unit) ? SUF[it.unit] : it.unit.startsWith('USD') ? '달러' : '';
     const chip = `<span class="d-chip ${ch.cls}">${ch.abs}${ch.pct ? `<em style="font-weight:750;opacity:.8">${ch.pct}</em>` : ''}</span>`;
-    priceEl.innerHTML = `
+    priceEl.innerHTML = usdtOn ? `
+      <div class="d-px-row">
+        <b class="d-px ${ch.cls}">${isNum(q.p) ? '$' + fmt(q.p, usdtDp(q.p)) : '–'}</b>
+        <span class="d-cur">USDT</span>
+      </div>
+      <div class="d-chg">
+        ${chip}
+        <span class="d-state open"><i></i>OKX 현물</span>
+      </div>` : `
       <div class="d-px-row">
         <b class="d-px ${ch.cls}">${isNum(q.p) ? (PRE[it.unit] || '') + fmt(q.p, dpOf(it, q.p)) : '–'}</b>
         <span class="d-cur">${cur}</span>
@@ -5086,7 +5260,7 @@ function updateSheet() {
     if (isNum(hi) && isNum(lo) && hi > lo && isNum(q.p)) {
       const p = Math.min(100, Math.max(0, ((q.p - lo) / (hi - lo)) * 100));
       rangeEl.innerHTML = `
-        <div class="dr-top"><span>저가 ${pricePlain(it, lo)}</span><span>고가 ${pricePlain(it, hi)}</span></div>
+        <div class="dr-top"><span>저가 ${usdtOn ? usdtTxt(lo) : pricePlain(it, lo)}</span><span>고가 ${usdtOn ? usdtTxt(hi) : pricePlain(it, hi)}</span></div>
         <div class="dr-bar"><span class="dr-dot" style="left:${p.toFixed(1)}%"></span></div>`;
     } else rangeEl.innerHTML = '';
   }
@@ -5095,6 +5269,16 @@ function updateSheet() {
   if (stEl) {
     const cells = [];
     const add = (k, v) => cells.push(`<div class="stat"><div class="k">${k}</div><div class="v">${v}</div></div>`);
+    if (usdtOn) {
+      add('전일 종가 (09:00)', isNum(q.prev) ? usdtTxt(q.prev) : '–');
+      add('전일 대비', isNum(q.c) ? (q.c > 0 ? '+' : q.c < 0 ? '-' : '') + '$' + fmt(Math.abs(q.c), usdtDp(q.c)) : '–');
+      add('고가 (24h)', isNum(q.high) ? usdtTxt(q.high) : '–');
+      add('저가 (24h)', isNum(q.low) ? usdtTxt(q.low) : '–');
+      if (isNum(q.vol)) add('거래량 (24h)', fmtVol(q.vol) + ' ' + okxSymOf(it));
+      if (isNum(q.volCcy)) add('거래대금 (24h)', fmtVol(q.volCcy) + ' USDT');
+      add('출처', 'OKX 현물');
+      add('갱신', q.ts ? mdhm(q.ts) : '–');
+    } else {
     if (it.unit === 'PCT') {
       add('전일 종가', isNum(q.prev) ? fmt(q.prev, 3) + '%' : '–');
       add('전일 대비', isNum(q.c) ? `${q.c > 0 ? '+' : ''}${(q.c * 100).toFixed(1)}bp` : '–');
@@ -5133,6 +5317,7 @@ function updateSheet() {
     if (isNum(q.w52l)) add('52주 최저', pricePlain(it, q.w52l));
     add('출처', q.src ? AI_TXT(q.src) : '–');
     add('갱신', q.ts ? mdhm(q.ts) : (state.lastOk ? mdhm(state.lastOk.getTime()) : '–'));
+    }
     stEl.innerHTML = cells.join('');
   }
 
@@ -5147,11 +5332,16 @@ function updateSheet() {
       }
     }
     if (it.cat === 'coin') {
-      const usd = state.usd[it.id];
-      const fx = state.quotes.usdkrw?.p;
-      if (usd && isNum(usd.p) && fx && isNum(q.p)) {
-        const kimp = (q.p / (usd.p * fx) - 1) * 100;
-        bits.push(`<div class="kimp"><span class="k">김치프리미엄 <b class="${dirOf(kimp)}">${pctText(kimp)}</b></span><span class="k">달러 환산 <b>$${fmt(usd.p, 2)}</b></span></div>`);
+      if (usdtOn) {
+        const krwQ = state.quotes[it.id];
+        if (krwQ && isNum(krwQ.p)) bits.push(`<div class="kimp"><span class="k">업비트 원화 <b>${pricePlain(it, krwQ.p)}</b></span><span class="k">OKX USDT <b>${usdtTxt(q.p)}</b></span></div>`);
+      } else {
+        const usd = state.usd[it.id];
+        const fx = state.quotes.usdkrw?.p;
+        if (usd && isNum(usd.p) && fx && isNum(q.p)) {
+          const kimp = (q.p / (usd.p * fx) - 1) * 100;
+          bits.push(`<div class="kimp"><span class="k">김치프리미엄 <b class="${dirOf(kimp)}">${pctText(kimp)}</b></span><span class="k">달러 환산 <b>$${fmt(usd.p, 2)}</b></span></div>`);
+        }
       }
     }
     extra.innerHTML = bits.join('');
@@ -5161,7 +5351,10 @@ function updateSheet() {
   if (note) {
     const parts = [];
     if (it.id === 'gold' || it.id === 'silver') parts.push('<b>금·은은 국제 현물(XAU/USD·XAG/USD, $/oz) 기준</b>이고 등락률·전일가·차트까지 모두 같은 현물 시세로 보여줘요.');
-    if (it.cat === 'coin') parts.push('코인 원화 시세는 업비트 기준(전일 종가 09:00 KST), 김치프리미엄은 코인베이스 달러 × 원/달러로 계산해요.');
+    if (it.cat === 'coin') {
+      if (usdtOn) parts.push(`USDT 시세·차트는 <b>OKX 현물(${okxSymOf(it)}-USDT)</b> 기준이고 등락률은 09:00 KST(UTC 0시) 시세 대비예요.`);
+      else parts.push('코인 원화 시세는 업비트 기준(전일 종가 09:00 KST), 김치프리미엄은 코인베이스 달러 × 원/달러로 계산해요.');
+    }
     if (nxtLive(it)) parts.push('프리·애프터 시세는 <b>넥스트레이드(NXT)</b> 기준이고, 정규장 종가는 <b>한국거래소(KRX)</b> 기준이에요.');
     if (it.src === 'nstk' || it.src === 'nidx') parts.push('국내 시세는 네이버 금융(한국거래소 기준)에서 받아와요.');
     if (it.cat === 'etf') parts.push('ETF 시세·NAV·3개월 수익률·거래대금·시총은 네이버 금융 기준이고, 차트는 ETF 실제 거래 OHLC 봉이에요.');
@@ -5174,7 +5367,10 @@ function updateSheet() {
     if (it.cat === 'fut' && it.src !== 'cf_kis' && it.src !== 'cf_kis_os') parts.push('선물은 CNBC·Yahoo 최근월물 기준이고, 차트는 같은 심볼의 실제 OHLC 봉이에요. 목록의 1월물·3월물 배지는 실제 계약월이에요.');
     if (isCentUnit(it.unit)) parts.push(`농산물 선물은 달러가 아닌 센트(¢) 호가예요. 이 종목은 ${SUF[it.unit]}(${it.unit === 'USDxbu' ? '부셸당 센트' : '파운드당 센트'}) 기준이에요.`);
     if (it.unit === 'PCT') parts.push('금리는 %로 표시하고, 등락은 bp(1bp=0.01%p)로 보여줘요.');
-    if (it.cat === 'coin') parts.push('코인 시세·차트 마지막 봉은 업비트 WebSocket 체결가로 실시간 갱신돼요.');
+    if (it.cat === 'coin') {
+      if (usdtOn) parts.push('위쪽 <b>[KRW | USDT]</b> 탭으로 업비트 원화 시세와 전환할 수 있어요.');
+      else parts.push('코인 시세·차트 마지막 봉은 업비트 WebSocket 체결가로 실시간 갱신돼요.');
+    }
     if (CH.item && CH.item.id === it.id && CH.src) parts.push(`차트는 ${CH.src} OHLC 기준이에요.`);
     parts.push('시세는 참고용이며 투자 판단의 책임은 본인에게 있어요.');
     /* 문장마다 따로 그린다 — 다국어 번역이 문장 단위로 정확히 걸리게(이어 붙이면 일부만 번역된다) */
@@ -5238,6 +5434,8 @@ const CH = {
   drawing: false, drawPtr: 0, drawStart: null, drawItemId: '',
   /* v4.7.0 · 그린 도형 선택·이동 — drawSel(선택 인덱스)·drawDrag(끌고 있는 핸들/몸통) */
   drawSel: null, drawDrag: null, drawHadP1: false,
+  /* v4.10.4 · 코인 상세 통화 전환 — 'KRW'(업비트 원화) | 'USDT'(OKX 현물 테더) */
+  coinCur: 'KRW',
 };
 
 /* 월·년 경계 (거래소 시간대 기준) */
@@ -5405,10 +5603,15 @@ function cachePut(k, data, ttl) {
 
 function chartDp(it, v) {
   if (!it) return 2;
-  if (it.cat === 'coin') return dpOf(it, v);
+  if (it.cat === 'coin') {
+    /* v4.10.4 · USDT 차트 — $47,191.2 처럼 테더 기준 소수 자리 */
+    if (coinUsdtOn(it) && isNum(v)) return usdtDp(v);
+    return dpOf(it, v);
+  }
   return it.dp;
 }
-function chartPrice(it, v) { return isNum(v) ? fmt(v, chartDp(it, v)) + centMark(it) : '–'; }
+function chartPrefix(it) { return coinUsdtOn(it) ? '$' : ''; }
+function chartPrice(it, v) { return isNum(v) ? chartPrefix(it) + fmt(v, chartDp(it, v)) + centMark(it) : '–'; }
 function vnum(v) { return num(v); }
 function effectiveType() {
   if (CH.lineOnly) return 'line';
@@ -5483,7 +5686,8 @@ function bucketStart(ts, unitMs, it, mode) {
 function maybeLiveTick() {
   if (!sheetOpen || !CH.item || !CH.candles || CH.candles.length < 2 || CH.busy) return;
   const it = CH.item;
-  let q = state.quotes[it.id];
+  /* v4.10.4 · USDT 차트의 실시간 마지막 봉은 OKX 현물 시세로 맞춘다 */
+  let q = coinUsdtOn(it) ? (okxQuoteOf(it) || {}) : state.quotes[it.id];
   let p = q && q.p, ts = q && q.ts;
   if (!isNum(p) || p <= 0) return;
   if (q && q.stale) return;          // 직전 값 유지 중(일시 실패)이면 봉을 건드리지 않는다
@@ -6025,7 +6229,7 @@ async function kisCandles(it, range, sig) {
 
 async function chartData(it, range, force) {
   const sessOn = it.id === 'kospi200f' && isIntra(range);
-  const key = `${it.id}|${range}` + (sessOn ? '|' + futSessActive() : '');
+  const key = `${it.id}|${range}` + (it.cat === 'coin' && CH.coinCur === 'USDT' ? '|USDT' : '') + (sessOn ? '|' + futSessActive() : '');
   if (!force) {
     const hit = cacheGet(key);
     if (hit) return hit;
@@ -6061,6 +6265,11 @@ async function chartData(it, range, force) {
   } else if (it.src === 'cf_kis') {
     out = await tryStep((s) => kisCandles(it, range, s), '한투 KIS');
   } else if (it.src === 'coin') {
+    /* v4.10.4 · 상세 [KRW | USDT] — USDT 선택 시 OKX 현물 캔들 직결(실패 시 Yahoo USD 폴백) */
+    if (it.cat === 'coin' && CH.coinCur === 'USDT') {
+      out = await tryStep((s) => okxSpotCandles(it, range, s), 'OKX 현물');
+      if (!out) out = await tryStep((s) => yahooCandles(it, range, s), 'Yahoo');
+    } else {
     // 업비트 단독(v4.8.21) — 캔들도 업비트만. 429·실패 시 지수 백오프 후 Yahoo 장기봉 보충
     if (Date.now() >= upLimit.until) {
       out = await tryStep((s) => upbitCandles(it, range, s), '업비트');
@@ -6068,6 +6277,7 @@ async function chartData(it, range, force) {
     }
     // 장기 봉(월·년)은 거래소 분봉 한도가 짧아 Yahoo 장기 데이터로 보충한다
     if (!out) out = await tryStep((s) => yahooCandles(it, range, s), 'Yahoo');
+    }
   } else if (it.src === 'nidx') {
     out = await tryStep((s) => cnbcCandles(it, range, { sym: KR_IDX_SYM[it.id] }, s), 'CNBC');
     if (!out) out = await tryStep((s) => naverCandles(it, range, s), '네이버');
@@ -6211,10 +6421,11 @@ function updateFsHead() {
     for (const sel of ['#fsHeadRot', '#fsHeadPort']) { const el = $(sel); if (el) el.innerHTML = html; }
     return;
   }
-  const q = state.quotes[it.id] || {};
+  const usdtFs = coinUsdtOn(it);
+  const q = usdtFs ? (okxQuoteOf(it) || {}) : (state.quotes[it.id] || {});
   const ch = changePair(it, q);
-  const st = marketState(it);
-  const px = isNum(q.p) ? (PRE[it.unit] || '') + fmt(q.p, dpOf(it, q.p)) : '–';
+  const st = usdtFs ? { cls: 'open', label: 'OKX 현물' } : marketState(it);
+  const px = isNum(q.p) ? (usdtFs ? '$' + fmt(q.p, usdtDp(q.p)) : (PRE[it.unit] || '') + fmt(q.p, dpOf(it, q.p))) : '–';
   const html = `<span class="fs-name">${nm(it)}</span>` +
     `<b class="fs-px ${ch.cls}">${px}</b>` +
     `<em class="fs-chg ${ch.cls}">${ch.txt || ''}</em>` +
@@ -6681,7 +6892,7 @@ function renderDrawings(ctx, E) {
       ctx.strokeStyle = col; ctx.lineWidth = 1.3; ctx.globalAlpha = aw; ctx.setLineDash([5, 4]);
       ctx.beginPath(); ctx.moveTo(g.padL, Math.round(y) + 0.5); ctx.lineTo(g.padL + g.plotW, Math.round(y) + 0.5); ctx.stroke();
       ctx.restore();
-      pill(fmt(d.v, E.dp) + E.cmk, y, col, 'right');
+      pill((E.pfx || '') + fmt(d.v, E.dp) + E.cmk, y, col, 'right');
       return;
     }
     if (d.k === 'vline') {
@@ -6746,7 +6957,7 @@ function renderDrawings(ctx, E) {
       const rows = rs.map(r => ({ y: E.yOf(top + (bot - top) * r / 100), r, p: top + (bot - top) * r / 100 }))
         .filter(o => inY(o.y)).sort((a, b) => a.y - b.y);
       for (let i = 1; i < rows.length; i++) if (rows[i].y - rows[i - 1].y < 12) rows[i].y = rows[i - 1].y + 12;
-      for (const o of rows) pill(`${o.r}%  ${fmt(o.p, E.dp)}${E.cmk}`, o.y, col, 'right');
+      for (const o of rows) pill(`${o.r}%  ${E.pfx || ''}${fmt(o.p, E.dp)}${E.cmk}`, o.y, col, 'right');
     }
   };
   for (const d of list) drawOne(d);
@@ -6840,7 +7051,7 @@ function volumeProfile(cs, i0, i1, lo, hi, bins) {
   if (!(max > 0)) return null;
   return { acc, max, step, lo, hi, B, poc, hasVol };
 }
-function paintProfile(ctx, g, yOf, prof, dp, cmk, C) {
+function paintProfile(ctx, g, yOf, prof, dp, cmk, C, pfx) {
   if (!prof) return;
   /* v4.7.0 · 매물대는 차트 왼쪽 벽에서 오른쪽으로 뷴는다 — 오른쪽 가격 축·최근 봉과 겹치지 않게 폭 26% */
   const maxW = Math.max(26, g.plotW * 0.26);
@@ -6872,7 +7083,7 @@ function paintProfile(ctx, g, yOf, prof, dp, cmk, C) {
   ctx.restore();
   ctx.save();
   ctx.font = '700 8.5px Pretendard, -apple-system, sans-serif';
-  const txt = `POC ${fmt(pocP, dp)}${cmk}`;
+  const txt = `POC ${pfx || ''}${fmt(pocP, dp)}${cmk}`;
   const tw = ctx.measureText(txt).width;
   const lx = g.padL + g.plotW - tw - 6;
   ctx.fillStyle = withAlpha(C.card || '#111823', 0.9);
@@ -6951,10 +7162,11 @@ function drawChart(t) {
   // 오른쪽 가격 라벨 폭에 맞춰 padR 조정
   const dp = chartDp(it, hi);
   const cmk = centMark(it);
+  const pfx = chartPrefix(it);
   ctx.font = '600 9.5px Pretendard, -apple-system, sans-serif';
   const ticks = niceTicks(lo, hi, 4);
   let maxTw = 0;
-  for (const tv of ticks) maxTw = Math.max(maxTw, ctx.measureText(fmt(tv, dp) + cmk).width);
+  for (const tv of ticks) maxTw = Math.max(maxTw, ctx.measureText(pfx + fmt(tv, dp) + cmk).width);
   g.padR = Math.max(44, Math.min(84, Math.ceil(maxTw) + 10));
   g.plotW = g.W - g.padL - g.padR;
   g.plotH = g.H - g.padT - g.padB;
@@ -6994,12 +7206,12 @@ function drawChart(t) {
     ctx.strokeStyle = C.grid; ctx.globalAlpha = 0.5;
     ctx.beginPath(); ctx.moveTo(g.padL, y); ctx.lineTo(g.padL + g.plotW, y); ctx.stroke();
     ctx.globalAlpha = 1; ctx.fillStyle = C.tx3; ctx.textAlign = 'left';
-    ctx.fillText(fmt(tv, dp) + cmk, g.padL + g.plotW + 5, y);
+    ctx.fillText(pfx + fmt(tv, dp) + cmk, g.padL + g.plotW + 5, y);
   }
 
   /* v4.6.0 · 매물대 — 봉 뒤쪽에 반투명 가로 히스토그램 (POC 강조) */
   const prof = CH.ind.profile ? volumeProfile(cs, vi0, vi1, lo, hi, 22) : null;
-  if (prof) paintProfile(ctx, Object.assign({}, g, { priceH }), yOf, prof, dp, cmk, C);
+  if (prof) paintProfile(ctx, Object.assign({}, g, { priceH }), yOf, prof, dp, cmk, C, pfx);
 
   // 볼린저밴드 (봉 뒤쪽)
   if (ind.bb) {
@@ -7127,7 +7339,8 @@ function drawChart(t) {
   // 현재가 수평 점선 + Y축 현재가 배지 (v4.2.2) — 키움·트레이딩뷰처럼 마지막 가격을 한눈에
   // 크로스헤어가 떠 있을 땀에는 겹치지 않게 숨기고 기존 태그에 맡긴다
   if (!(CH.hover && isNum(CH.hover.idx))) {
-    const lq = state.quotes[it.id];
+    /* v4.10.4 · USDT 차트는 OKX 현물 현재가로 점선·배지 */
+    const lq = coinUsdtOn(it) ? (okxQuoteOf(it) || {}) : state.quotes[it.id];
     let liveP = (lq && isNum(lq.p) && lq.p >= lo && lq.p <= hi) ? { v: lq.p, c: lq.c } : null;
     if (!liveP) {
       const lc = cs[vi1];
@@ -7140,7 +7353,7 @@ function drawChart(t) {
       ctx.setLineDash([4, 3]); ctx.strokeStyle = withAlpha(col, 0.8); ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(g.padL, y); ctx.lineTo(g.padL + g.plotW, y); ctx.stroke();
       ctx.setLineDash([]);
-      const lbl = fmt(liveP.v, dp) + cmk;
+      const lbl = pfx + fmt(liveP.v, dp) + cmk;
       ctx.font = '800 10px Pretendard, -apple-system, sans-serif';
       const tw3 = ctx.measureText(lbl).width + 10;
       ctx.fillStyle = col;
@@ -7288,7 +7501,7 @@ function drawChart(t) {
   }
 
   /* v4.6.0 · 사용자가 그린 그림(추세선·수평선·수직선·4등분선·피보나치) — 십자가보다 아래 */
-  renderDrawings(ctx, { g, priceH, xOf, yOf, C, dp, cmk });
+  renderDrawings(ctx, { g, priceH, xOf, yOf, C, dp, cmk, pfx });
 
   // 크로스헤어 + 가격/시간 태그
   if (CH.hover && isNum(CH.hover.idx)) {
@@ -7306,7 +7519,7 @@ function drawChart(t) {
       ctx.beginPath(); ctx.moveTo(g.padL, y); ctx.lineTo(g.padL + g.plotW, y); ctx.stroke();
       ctx.setLineDash([]);
       const yv = lo + (1 - (y - g.padT) / priceH) * (hi - lo);
-      const ptag = fmt(yv, dp) + cmk;
+      const ptag = pfx + fmt(yv, dp) + cmk;
       ctx.font = '700 9.5px Pretendard, -apple-system, sans-serif';
       const pw = ctx.measureText(ptag).width + 8;
       const upC = isLine ? (c.c >= cs[Math.max(0, vi0)].c) : (c.c >= c.o);
@@ -7477,7 +7690,7 @@ async function loadChart(it, range) {
   CH.item = it; CH.range = range;
   const req = ++CH.reqId;
   CH.hover = null; CH.pinned = false; CH.pinIdx = null; CH.pointers.clear(); CH.drag = null; CH.pinch = null;
-  const key = `${it.id}|${range}` + (it.id === 'kospi200f' && isIntra(range) ? '|' + futSessActive() : '');
+  const key = `${it.id}|${range}` + (it.cat === 'coin' && CH.coinCur === 'USDT' ? '|USDT' : '') + (it.id === 'kospi200f' && isIntra(range) ? '|' + futSessActive() : '');
   const hit = chartCachePeek(key);
   const hasCache = !!(hit && hit.data && hit.data.candles && hit.data.candles.length > 1);
   if (hasCache) applyChart(it, range, hit.data);          // 캐시 히트 → 즉시 그린다(0ms)
@@ -9996,10 +10209,13 @@ function homeQuickHtml() {
     const it = itemById(id);
     if (!it) return '';
     const has = isNum(state.quotes[id] && state.quotes[id].p);
+    const usdtQ = (it.cat === 'coin' && it.key !== 'USDT')
+      ? `<span class="q-usdt" data-hqu="${escAttr(id)}"${okxQuoteOf(it) ? '' : ' hidden'}>${okxRowInner(it)}</span>` : '';
     return `<button class="qc" data-hid="${id}" type="button">
       <span class="q-top"><span class="q-nm">${nm(it)}</span><span class="q-sp" data-hspark="${id}"></span></span>
       <span class="q-p${has ? '' : ' skel'}" data-hp="${id}">–</span>
       <span class="q-c${has ? ' flat' : ' skel'}" data-hc="${id}">–</span>
+      ${usdtQ}
     </button>`;
   }).join('');
 }
@@ -10131,6 +10347,14 @@ function paintHome() {
     if (sp) {
       const vals = state.sparks[id];
       sp.innerHTML = (vals && vals.length > 2) ? sparkSvg(vals, ch.cls, 44, 20) : '';
+    }
+    /* v4.10.4 · 홈 코인 카드 OKX USDT 보조 줄 */
+    const uq = el.querySelector('.q-usdt');
+    if (uq) {
+      const oq = okxQuoteOf(it);
+      uq.hidden = !oq;
+      const sig = oq ? (oq.p + '|' + oq.pc) : '';
+      if (uq.getAttribute('data-ok') !== sig) { uq.setAttribute('data-ok', sig); uq.innerHTML = okxRowInner(it); }
     }
   });
   $$('#hWatch .hrow').forEach((el) => {
@@ -16908,19 +17132,13 @@ function startClock() {
      (탭 pointerup · click · keydown · 마우스 pointerdown = 브라우저가 사용자 활성화를 준 순간)
      popstate·타이머 안에서는 절대 pushState 하지 않는다. 가드 항목이 소비되면(뒤로가기)
      다음 탭/클릭 순간 onActivate 가 다시 쌓는다. */
-const BACK_GUARD = { tap: null, lastBackAt: 0, rearmT: 0, armedAt: 0 };
+/* v4.10.4 · v4.10.2 가 넣었던 '센티넬 재장전'(로드·타이머·visibilitychange·popstate 에서 pushState)을 완전히 제거했다.
+   사용자 활성화 없는 pushState 는 Chrome History Manipulation Intervention 으로 전체 히스토리가
+   '건너뛸 항목'이 돼 뒤로가기 1번에 앱이 종료된다 → v4.8.31 규칙(진짜 사용자 제스처 핸들러 안에서 동기로만
+   backGuardArm)으로 원복. popstate·타이머에서는 pushState 하지 않는다. */
+const BACK_GUARD = { tap: null, lastBackAt: 0 };
 function backGuardState() {
   try { return !!(history.state && history.state.ml === 1); } catch (_) { return false; }
-}
-/* v4.10.2 · 센티넬 재장전 — 로드·popstate 처리 후·첫 사용자 인터랙션 때 비어 있으면 1칸만 다시 쌓는다.
-   이미 센티넬이면 아무것도 하지 않아 중복으로 쌓이지 않는다(항상 기준 항목 + 센티넬 1칸). */
-function backGuardRearm(delay) {
-  try { clearTimeout(BACK_GUARD.rearmT); } catch (_) {}
-  BACK_GUARD.rearmT = setTimeout(() => {
-    if (!window.history || !history.pushState) return;
-    if (backGuardState()) return;
-    try { history.pushState({ ml: 1, t: Date.now() }, '', backGuardHref()); BACK_GUARD.armedAt = Date.now(); } catch (_) {}
-  }, delay === undefined ? 0 : delay);
 }
 /* 가드 항목의 주소 — 지금 주소에 #app 해시만 다르게 붙인다(쿼리·화면 복원 파라미터는 그대로) */
 function backGuardHref() {
@@ -17003,19 +17221,18 @@ function bindBackGuard() {
   window.addEventListener('pointercancel', () => { BACK_GUARD.tap = null; }, { capture: true, passive: true });
   /* 앱을 다시 열거나(설치 앱·탭 복귀) bfcache 에서 돌아오면 — 해시만 정리한다(pushState 금지) */
   window.addEventListener('pageshow', backGuardBoot);
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { backGuardBoot(); backGuardRearm(0); } });
-  /* v4.10.2 · 앱 로드 직후에도 센티넬 1칸을 유지해 첫 뒤로가기 한 번에 닫히지 않게 한다 */
-  backGuardRearm(0);
-  /* ② 뒤로가기 — ① 열린 모달·시트·공지·코디·미니게임·전체화면 닫기 → ② 홈이 아니면 홈으로
-     → ③ 홈이면 2초 안에 한 번 더 눌러야 종료(첫 번째는 안내 + 센티넬 재-push). */
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') backGuardBoot(); });
+  /* ② 뒤로가기 — 여기서는 절대 pushState 하지 않는다 (㉢ 활성화가 인정되지 않아 히스토리가 독이 된다).
+     가드 항목이 소비됐으니 다음 탭/클릭(사용자 활성화) 순간 ①이 다시 쌓는다.
+     ① 열린 모달·시트·공지·코디·미니게임·전체화면 닫기 → ② 홈이 아니면 홈으로
+     → ③ 홈이면 2초 안에 한 번 더 눌러야 종료. */
   window.addEventListener('popstate', () => {
-    if (closeTopOverlay()) { backGuardRearm(0); return; }
-    if (state.nav !== 'home') { setNav('home'); backGuardRearm(0); return; }
+    if (closeTopOverlay()) return;
+    if (state.nav !== 'home') { setNav('home'); return; }
     const now = Date.now();
     if (now - BACK_GUARD.lastBackAt <= 2000) { BACK_GUARD.lastBackAt = 0; return; }
     BACK_GUARD.lastBackAt = now;
     toast(AI_TXT('한 번 더 누르면 종료돼요'), 2000);
-    backGuardRearm(0);
   });
 }
 
@@ -17566,8 +17783,8 @@ const ML_HELP_ITEMS_V4102 = {
   tabCoin: helpItem(
     ['암호화폐', 'Crypto', '加密货币', '暗号資産'],
     ['코인을 업비트 기준으로 한눈에 보고, 선물에서 청산이 몰릴 자리까지 챙기시라고 만들었어요.', 'So you can see coins based on Upbit and also spot where futures liquidations may pile up.', '让你按Upbit基准看币，还能看到合约清算可能集中的位置。', 'コインをUpbit基準でひと目で見て、先物で清算が溜まりそうな場所も確認してもらうために作りました。'],
-    ['목록은 거래대금 순이에요. 위쪽 청산맵은 레버리지 추정 청산 구간과 1h·4h·24h 실청산 요약을 보여줘요. 종목을 누르면 차트와 상세 정보가 열려요.', 'The list is sorted by turnover. The liquidation map above shows estimated leverage liquidation bands and 1h/4h/24h real-liquidation summaries. Tap a coin for chart and details.', '列表按成交额排序。上方清算图显示杠杆估算清算区间和1h·4h·24h实清算摘要。点币种可看图表和详情。', '一覧は売買代金順。上の清算マップはレバレッジ推定清算帯と1h・4h・24hの実清算要約を表示。銘柄をタップするとチャートと詳細が開きます。'],
-    ['청산 구간은 추정 모델이에요. 원화 가격은 업비트 기준이에요.', 'Liquidation bands are model estimates. KRW prices are from Upbit.', '清算区间为估算模型。韩元价格以Upbit为准。', '清算帯は推定モデルです。ウォン価格はUpbit基準です。']),
+    ['목록은 거래대금 순이에요. 위쪽 청산맵은 레버리지 추정 청산 구간과 1h·4h·24h 실청산 요약을 보여줘요. 종목을 누르면 차트와 상세 정보가 열려요. 카드 아래 작은 줄은 OKX 현물 USDT 시세이고, 상세의 [KRW | USDT] 탭으로 차트를 테더 기준으로 바꿀 수 있어요.', 'The list is sorted by turnover. The liquidation map above shows estimated leverage liquidation bands and 1h/4h/24h real-liquidation summaries. Tap a coin for chart and details. The small line under each card is the OKX spot USDT price, and the [KRW | USDT] tabs in the detail switch the chart to Tether terms.', '列表按成交额排序。上方清算图显示杠杆估算清算区间和1h·4h·24h实清算摘要。点币种可看图表和详情。卡片下方的小字是OKX现货USDT行情，详情里的[KRW | USDT]标签可将图表切到泰达计价。', '一覧は売買代金順。上の清算マップはレバレッジ推定清算帯と1h・4h・24hの実清算要約を表示。銘柄をタップするとチャートと詳細が開きます。カード下の小さな行はOKX現物USDT相場で、詳細の[KRW | USDT]タブでチャートをテザー建てに切替できます。'],
+    ['청산 구간은 추정 모델이에요. 원화 가격은 업비트, USDT 가격은 OKX 현물 기준이에요.', 'Liquidation bands are model estimates. KRW prices are from Upbit; USDT prices are from OKX spot.', '清算区间为估算模型。韩元价格以Upbit为准，USDT价格以OKX现货为准。', '清算帯は推定モデルです。ウォン価格はUpbit、USDT価格はOKX現物基準です。']),
   tabFx: helpItem(
     ['환율', 'Exchange rates', '汇率', '為替'],
     ['해외여행·달러 투자·수출 기업까지 환율이 왜 중요할까를 쉽게 보시라고 만들었어요.', 'So you can easily see why FX matters — travel, dollar investing, exporters.', '让你轻松理解汇率为何重要——旅行、美元投资、出口企业。', '海外旅行・ドル投資・輸出企業まで為替がなぜ大事かをかんたんに見てもらうために作りました。'],
