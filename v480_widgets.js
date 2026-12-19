@@ -45,7 +45,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '4.9.9q';
+  const VERSION = '4.10.0';
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
   /* ── 전역 ctx ─────────────────────────────────────────── */
@@ -397,6 +397,45 @@
     trModeCoin: ['코인', 'Coins', '币', 'コイン'],
     trNote: ['실시간 시세 · 참고용', 'Live quotes · reference', '实时行情 · 仅供参考', 'リアルタイム · 参考'],
     trCapFoot: ['모니터 6대 · 실시간 시세 참고용', 'Six monitors · quotes for reference', '六块屏幕 · 行情仅供参考', '6台のモニター · 相場は参考'],
+    /* v4.10.0 · 🏰 3D 초호화 펜트하우스 트레이딩룸 */
+    tr3Desk: ['책상 앉기', 'Desk', '坐书桌', 'デスクに座る'],
+    tr3Bed: ['침대 눕기', 'Bed', '躺床', 'ベッドに寝る'],
+    tr3Sofa: ['소파·TV', 'Sofa·TV', '沙发·TV', 'ソファ・TV'],
+    tr3Bar: ['미니바', 'Mini bar', '迷你吧', 'ミニバー'],
+    tr3Window: ['창가 뷰', 'Window view', '窗边风景', '窓辺ビュー'],
+    tr3Day: ['낮', 'Day', '白天', '昼'],
+    tr3Night: ['밤', 'Night', '夜晚', '夜'],
+    tr3Buy: ['풀매수!', 'ALL IN!', '满仓！', '全力買い！'],
+    tr3Sell: ['손절!', 'Cut loss!', '止损！', '損切り！'],
+    tr3Ramen: ['라면먹기', 'Ramen', '吃泡面', 'ラーメン'],
+    tr3Coffee: ['커피', 'Coffee', '咖啡', 'コーヒー'],
+    tr3Stand: ['일어나기', 'Stand up', '起身', '立ち上がる'],
+    tr3TvOn: ['TV 켜기', 'TV On', '打开TV', 'TVオン'],
+    tr3TvOff: ['TV 끄기', 'TV Off', '关闭TV', 'TVオフ'],
+    tr3BarRamen: ['컵라면', 'Cup ramen', '杯面', 'カップ麺'],
+    tr3BarEsp: ['에스프레소', 'Espresso', '浓缩咖啡', 'エスプレッソ'],
+    tr3BarBeer: ['맥주 한잔', 'Beer', '一杯啤酒', 'ビール一杯'],
+    tr3Hint: ['바닥을 누르면 걸어가요 · 좌우로 드래그해 시점 회전', 'Tap the floor to walk · drag to rotate view', '点地板走过去 · 左右拖动旋转视角', '床をタップで歩く・左右ドラッグで視点回転'],
+    tr3Loading: ['3D 펜트하우스를 준비하는 중…', 'Preparing the 3D penthouse…', '正在准备3D顶层豪宅…', '3Dペントハウスを準備中…'],
+    tr3Fail: ['3D 트레이딩룸을 불러오지 못했어요', 'Could not load the 3D trading room', '无法加载3D交易室', '3Dトレードルームを読み込めませんでした'],
+    tr3ChipStock: ['주식 · 실시간 시세', 'Stocks · live quotes', '股票 · 实时行情', '株式 · リアルタイム'],
+    tr3ChipCoin: ['코인 · 실시간 시세', 'Coins · live quotes', '币圈 · 实时行情', 'コイン · リアルタイム'],
+    tr3BuyBub: ['아 몰라 풀매수!!! 🔥', 'Screw it, ALL IN!!! 🔥', '不管了满仓！！！🔥', 'もう知らん全力買い！！！🔥'],
+    tr3SellBub: ['손절… 눈물난다 ㅠ', 'Cut loss… tears fall ㅠ', '止损…眼泪掉下来ㅠ', '損切り…涙が出るㅠ'],
+    tr3RamenBub: ['후루룩! 라면 최고 🍜', 'Slurp! Ramen is the best 🍜', '吸溜！泡面最棒🍜', 'すすれ！ラーメン最高🍜'],
+    tr3CoffeeBub: ['커피 한 모금… ☕', 'One sip of coffee… ☕', '喝一口咖啡…☕', 'コーヒーひと口…☕'],
+    tr3SleepBub: ['Zzz… 꿈에서 대박', 'Zzz… jackpot in my dreams', 'Zzz…梦里暴富', 'Zzz…夢で大当たり'],
+    tr3SofaBub: ['소파가 천국이네 🛋️', 'The sofa is heaven 🛋️', '沙发是天堂🛋️', 'ソファは天国🛋️'],
+    tr3TvOnBub: ['TV 켜짐 📺', 'TV on 📺', '电视已开📺', 'TVオン📺'],
+    tr3TvOffBub: ['TV 끔 — 편히 쉬자', 'TV off — rest easy', '电视关闭——休息吧', 'TVオフ——ゆっくり休もう'],
+    tr3BarBub: ['한강 뷰에 한 그릇~ 🍜', 'A bowl with the Han River view~ 🍜', '汉江风景配一碗面~🍜', '漢江ビューで一杯〜🍜'],
+    tr3WindowBub: ['한강 뷰 진짜 좋다… ✨', 'The Han River view is amazing… ✨', '汉江风景真好…✨', '漢江ビュー最高…✨'],
+    tr3DayBub: ['☀️ 화이트&골드 노을 스위트', '☀️ White & gold sunset suite', '☀️ 白金落日套房', '☀️ ホワイト&ゴールドの夕焼け'],
+    tr3NightBub: ['🌙 한강 야경 네온 나이트', '🌙 Han River neon night', '🌙 汉江夜景霓虹之夜', '🌙 漢江夜景ネオン'],
+    tr3TvCoinBub: ['📺 TV — 코인 채널', '📺 TV — coin channel', '📺 电视——币圈频道', '📺 TV——コインチャンネル'],
+    tr3TvStockBub: ['📺 TV — 주식 채널', '📺 TV — stock channel', '📺 电视——股票频道', '📺 TV——株式チャンネル'],
+    tr3EspBub: ['에스프레소 한 잔 ☕ 발그레', 'A shot of espresso ☕ blush', '一杯浓缩咖啡☕脸颊红红', 'エスプレッソ一杯☕ほんのり赤面'],
+    tr3BeerBub: ['짠! 한강 야경에 한 잔 🍺', 'Cheers! A beer with the view 🍺', '干杯！配夜景一杯🍺', '乾杯！夜景にビール一杯🍺'],
     /* 🌉 한강 */
     hgLoading: ['한강을 준비하는 중…', 'Preparing the Han River…', '正在准备汉江…', '漢江を準備中…'],
     hgFail: ['3D 한강을 불러오지 못했어요', 'Could not load the Han River', '无法加载汉江', '漢江を読み込めませんでした'],
@@ -5812,7 +5851,7 @@
     const api = {
       getState() {
         return {
-          ready: !!view, mode: view ? view.mode : 'none', three: !!(view && view.mode === 'webgl'),
+          ready: !!view, mode: view ? view.mode : 'none', market: st.mode, three: !!(view && view.mode === 'webgl'),
           isFull, praying: W.praying, candleBoost: Math.round(W.candleBoost * 100) / 100, prayT: Math.round(W.prayT * 100) / 100,
           time: Math.round(W.time * 10) / 10, particles: W.particles.length, joyOn: W.joy.on,
           holy: Math.round(W.holy * 100) / 100, holyOn: !!W.holyOn, holyT: Math.round(W.holyT * 10) / 10,
@@ -7342,7 +7381,7 @@
       el: host, st,
       getState() {
         return {
-          ready: !!view, mode: view ? view.mode : 'none', three: !!(view && view.mode === 'webgl'),
+          ready: !!view, mode: view ? view.mode : 'none', market: st.mode, three: !!(view && view.mode === 'webgl'),
           bows: W.bows, lit: W.lit, med: W.med, bub: W.bub, bubOn: !!(W.bub && W.time < W.bubUntil),
           bowT: Math.round(W.bowT * 100) / 100, bowP: Math.round(W.player.bow * 100) / 100,
           mokAge: Math.round(W.mokAge * 100) / 100,
@@ -7811,172 +7850,1908 @@
       g.fillText(liveTxt, rx + u * 0.08, h * 0.015 + u * 0.135);
     }
   }
+  /* ══════════════════════════════════════════════════════════════════
+     v4.10.0 · 🏰 3D 초호화 펜트하우스 트레이딩룸
+     낮/밤 전환(한강 야경 ↔ 화이트&골드 노을) · 6모니터 실시간 시세 CanvasTexture
+     남/녀 치비 3D 아바타 · 바닥 탭 이동(A* 경로) · 구역 액션(책상·침대·소파·미니바·창가)
+     ══════════════════════════════════════════════════════════════════ */
+  const TR3_ZONE = {
+    free:   { x: 0.2, z: 4.62, dir: Math.PI },
+    desk:   { x: 0.2, z: 3.7, dir: Math.PI },
+    bed:    { x: -3.38, z: -0.82, dir: 0 },
+    sofa:   { x: 3.15, z: 2.05, dir: Math.PI },
+    bar:    { x: 0.55, z: -2.5, dir: Math.PI },
+    window: { x: -2.9, z: -5.15, dir: Math.PI },
+  };
+  const TR3_WALK = {
+    free:   { x: 0.2, z: 4.62 },
+    desk:   { x: 0.2, z: 4.2 },
+    bed:    { x: -2.45, z: -0.82 },
+    sofa:   { x: 3.15, z: 3.6 },
+    bar:    { x: 0.55, z: -1.95 },
+    window: { x: -2.9, z: -5.15 },
+  };
+  const TR3_CAM = {
+    overview: { tx: 0.15, ty: 1.15, tz: 0.35, az: 0.66, el: 0.60, dist: 24.6, fov: 30 },
+    desk:     { tx: 0.26, ty: 1.98, tz: 2.9, az: 0.16, el: 0.50, dist: 5.1, fov: 42 },
+    bed:      { tx: -4.1, ty: 0.85, tz: -0.9, az: 0.56, el: 0.59, dist: 4.75, fov: 44 },
+    sofa:     { tx: 3.35, ty: 1.42, tz: -0.7, az: 0.74, el: 0.50, dist: 12.4, fov: 32 },
+    bar:      { tx: 0.55, ty: 1.28, tz: -3.3, az: 0.40, el: 0.46, dist: 9.4, fov: 34 },
+    window:   { tx: -2.5, ty: 1.90, tz: -3.85, az: 0.55, el: 0.42, dist: 11.2, fov: 34 },
+  };
+  const TR3_BLOCKERS = [
+    { x0: -5.9, x1: -3.0, z0: -2.2, z1: 0.55 },     /* 킹사이즈 침대 */
+    { x0: -2.25, x1: 3.15, z0: 1.95, z1: 3.28 },    /* L자 트레이딩 데스크 */
+    { x0: 1.85, x1: 5.15, z0: 1.55, z1: 3.1 },      /* L자 소파 */
+    { x0: 2.6, x1: 4.6, z0: 0.45, z1: 1.45 },       /* 거실 테이블 */
+    { x0: -0.85, x1: 1.95, z0: -4.5, z1: -3.1 },    /* 미니바 아일랜드 */
+    { x0: 1.75, x1: 5.7, z0: -6.0, z1: -5.3 },      /* TV 콘솔 */
+    { x0: 1.95, x1: 2.75, z0: -4.35, z1: -3.55 },   /* 미니 냉장고 */
+  ];
+  function tr3Blocked(x, z, pad) {
+    const p = pad === undefined ? 0.2 : pad;
+    if (x < -5.45 || x > 5.45 || z < -5.45 || z > 5.45) return true;
+    for (let i = 0; i < TR3_BLOCKERS.length; i++) {
+      const b = TR3_BLOCKERS[i];
+      if (x > b.x0 - p && x < b.x1 + p && z > b.z0 - p && z < b.z1 + p) return true;
+    }
+    return false;
+  }
+  /* A* (격자 BFS) — 가구를 피해 걸어가는 경로. 격자 0.5칸 */
+  function tr3FindPath(x0, z0, x1, z1) {
+    const N = 22, OX = -5.5, OZ = -5.5, ST = 0.5;
+    const ci = (x) => Math.max(0, Math.min(N - 1, Math.floor((x - OX) / ST)));
+    const cc = (i) => OX + (i + 0.5) * ST;
+    const blockedGrid = (i, j) => tr3Blocked(cc(i), cc(j), 0.16);
+    const si = ci(x0), sj = ci(z0), gi = ci(x1), gj = ci(z1);
+    let start = [si, sj], goal = [gi, gj];
+    if (blockedGrid(si, sj)) {   /* 시작 칸이 막혀 있으면 주변 빈 칸으로 */
+      let found = null;
+      for (let r = 1; r <= 3 && !found; r++) for (let di = -r; di <= r && !found; di++) for (let dj = -r; dj <= r && !found; dj++) {
+        const a = si + di, b = sj + dj;
+        if (a < 0 || a >= N || b < 0 || b >= N) continue;
+        if (!blockedGrid(a, b)) found = [a, b];
+      }
+      if (found) start = found;
+    }
+    if (blockedGrid(goal[0], goal[1])) {
+      let found = null;
+      for (let r = 1; r <= 2 && !found; r++) for (let di = -r; di <= r && !found; di++) for (let dj = -r; dj <= r && !found; dj++) {
+        const a = gi + di, b = gj + dj;
+        if (a < 0 || a >= N || b < 0 || b >= N) continue;
+        if (!blockedGrid(a, b) && !(di && dj && blockedGrid(a, gj) && blockedGrid(gi, b))) found = [a, b];
+      }
+      if (found) goal = found;
+    }
+    const key = (i, j) => i * N + j;
+    const prev = new Map(); const q = [start]; prev.set(key(start[0], start[1]), -1);
+    let hit = false;
+    for (let qi = 0; qi < q.length && !hit; qi++) {
+      const [i, j] = q[qi];
+      if (i === goal[0] && j === goal[1]) { hit = true; break; }
+      const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+      for (let k = 0; k < 4; k++) {
+        const a = i + nb[k][0], b = j + nb[k][1];
+        if (a < 0 || a >= N || b < 0 || b >= N) continue;
+        if (blockedGrid(a, b)) continue;
+        if (nb[k][0] && nb[k][1]) continue;
+        const kk = key(a, b);
+        if (prev.has(kk)) continue;
+        prev.set(kk, key(i, j)); q.push([a, b]);
+      }
+    }
+    const pts = [];
+    if (prev.has(key(goal[0], goal[1]))) {
+      let cur = key(goal[0], goal[1]);
+      while (cur !== -1) { const i = Math.floor(cur / N), j = cur % N; pts.unshift({ x: cc(i), z: cc(j) }); cur = prev.get(cur); }
+      pts.shift();
+    }
+    pts.push({ x: x1, z: z1 });
+    /* 중간 점 간소화 — 같은 방향으로 이어지는 점은 합친다 */
+    const out = []; let lastDx = 99, lastDz = 99;
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i]; const n = pts[i + 1];
+      if (!n) { out.push(p); break; }
+      const dx = Math.round((n.x - p.x) * 2), dz = Math.round((n.z - p.z) * 2);
+      if (i === 0 || dx !== lastDx || dz !== lastDz) out.push(p);
+      lastDx = dx; lastDz = dz;
+    }
+    return out.length ? out : [{ x: x1, z: z1 }];
+  }
+
+  /* ── v4.10.0 · 트레이딩룸 3D 텍스처 — 헤링본 우드 · 슬랫 월 · 패널 · 러그 ── */
+  function tr3WoodTex(THREE, day) {
+    const pal = day ? ['#d9ac72', '#d2a367', '#dfb57d', '#cb9b5d', '#d6a76c'] : ['#4b3626', '#41301f', '#553e2b', '#38281b', '#4f3927'];
+    const t = sp3Tex(THREE, 512, 512, (x, w, h) => {
+      x.fillStyle = pal[0]; x.fillRect(0, 0, w, h);
+      x.save(); x.translate(w / 2, h / 2); x.rotate(Math.PI / 4);
+      const bw = 96, bh = 48;
+      for (let gy = -12; gy <= 12; gy++) {
+        for (let gx = -10; gx <= 10; gx++) {
+          const ox = (gy & 1) ? bw / 2 : 0;
+          const px = gx * bw + ox, py = gy * bh;
+          const ci = Math.abs(gx * 7 + gy * 13 + (gy & 1) * 3) % pal.length;
+          x.fillStyle = pal[ci];
+          x.fillRect(px + 1, py + 1, bw - 2, bh - 2);
+          x.strokeStyle = 'rgba(0,0,0,.18)'; x.lineWidth = 1.5;
+          x.strokeRect(px + 1, py + 1, bw - 2, bh - 2);
+          x.strokeStyle = day ? 'rgba(255,255,255,.10)' : 'rgba(255,210,150,.06)';
+          x.beginPath(); x.moveTo(px + 8, py + bh * 0.35); x.lineTo(px + bw - 8, py + bh * 0.35); x.stroke();
+        }
+      }
+      x.restore();
+    });
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(2.4, 2.4);
+    return t;
+  }
+  function tr3SlatTex(THREE, day) {
+    const t = sp3Tex(THREE, 256, 256, (x, w, h) => {
+      for (let i = 0; i < 16; i++) {
+        x.fillStyle = day ? (i % 2 ? '#c3935f' : '#d3a674') : (i % 2 ? '#2b1f17' : '#221811');
+        x.fillRect(i * 16, 0, 16, h);
+        x.fillStyle = 'rgba(0,0,0,.32)'; x.fillRect(i * 16, 0, 2, h);
+        x.fillStyle = day ? 'rgba(255,240,210,.22)' : 'rgba(255,200,140,.08)'; x.fillRect(i * 16 + 3, 0, 1.5, h);
+      }
+    });
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    return t;
+  }
+  function tr3PanelTex(THREE, day) {
+    const t = sp3Tex(THREE, 256, 256, (x, w, h) => {
+      x.fillStyle = day ? '#efe4d2' : '#2a2a3c'; x.fillRect(0, 0, w, h);
+      for (let i = 0; i < 8; i++) {
+        x.fillStyle = day ? 'rgba(150,120,86,.16)' : 'rgba(120,120,180,.14)'; x.fillRect(i * 32, 0, 2, h);
+        x.fillStyle = day ? 'rgba(255,255,255,.20)' : 'rgba(180,180,255,.06)'; x.fillRect(i * 32 + 2, 0, 1.2, h);
+      }
+    });
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    return t;
+  }
+  function tr3RugTex(THREE, day) {
+    return sp3Tex(THREE, 256, 256, (x, w, h) => {
+      x.fillStyle = day ? '#e7dcc8' : '#3a3550'; x.fillRect(0, 0, w, h);
+      x.strokeStyle = day ? 'rgba(160,130,90,.38)' : 'rgba(160,150,220,.26)'; x.lineWidth = 6; x.strokeRect(10, 10, w - 20, h - 20);
+      x.strokeStyle = day ? 'rgba(160,130,90,.2)' : 'rgba(160,150,220,.13)'; x.lineWidth = 2;
+      for (let i = 0; i < 8; i++) { x.beginPath(); x.moveTo(26, 34 + i * 27); x.lineTo(w - 26, 34 + i * 27); x.stroke(); }
+    });
+  }
+  /* 한강 · 남산타워 · 스카이라인 배경 — 밤(네온 야경) / 낮(골든아워 노을) */
+  function tr3SkyTex(THREE, day, variant) {
+    return sp3Tex(THREE, 1024, 512, (x, w, h) => {
+      const hor = h * 0.56;
+      let seed = variant === 'left' ? 91237 : 42193;
+      const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+      const sky = x.createLinearGradient(0, 0, 0, hor);
+      if (!day) { sky.addColorStop(0, '#04050f'); sky.addColorStop(0.45, '#10123a'); sky.addColorStop(0.8, '#2e2560'); sky.addColorStop(1, '#7a3d7c'); }
+      else { sky.addColorStop(0, '#ffcf94'); sky.addColorStop(0.32, '#ffb070'); sky.addColorStop(0.7, '#ff8a5e'); sky.addColorStop(1, '#ffc98e'); }
+      x.fillStyle = sky; x.fillRect(0, 0, w, hor + 4);
+      if (!day) {
+        for (let i = 0; i < 110; i++) { x.fillStyle = 'rgba(220,232,255,' + (0.22 + rnd() * 0.55).toFixed(2) + ')'; x.fillRect(rnd() * w, rnd() * hor * 0.7, 1.5, 1.5); }
+        const mx = variant === 'left' ? w * 0.8 : w * 0.2, my = hor * 0.2;
+        const mg = x.createRadialGradient(mx, my, 2, mx, my, 64); mg.addColorStop(0, 'rgba(255,246,214,.55)'); mg.addColorStop(1, 'rgba(255,240,190,0)');
+        x.fillStyle = mg; x.beginPath(); x.arc(mx, my, 64, 0, 7); x.fill();
+        x.fillStyle = '#fff6d8'; x.beginPath(); x.arc(mx, my, 13, 0, 7); x.fill();
+      } else {
+        const sx2 = variant === 'left' ? w * 0.62 : w * 0.74, sy2 = hor * 0.8;
+        const sg = x.createRadialGradient(sx2, sy2, 4, sx2, sy2, 190); sg.addColorStop(0, 'rgba(255,250,225,.95)'); sg.addColorStop(0.25, 'rgba(255,214,150,.55)'); sg.addColorStop(1, 'rgba(255,180,110,0)');
+        x.fillStyle = sg; x.beginPath(); x.arc(sx2, sy2, 190, 0, 7); x.fill();
+        x.fillStyle = '#fff7e0'; x.beginPath(); x.arc(sx2, sy2, 21, 0, 7); x.fill();
+        /* 노을 구름 */
+        x.fillStyle = 'rgba(255,236,210,.35)';
+        for (let i = 0; i < 5; i++) { x.beginPath(); x.ellipse(w * (0.12 + i * 0.2), hor * (0.3 + (i % 2) * 0.16), 70, 9, 0, 0, 7); x.fill(); }
+      }
+      /* 남산 + N서울타워 */
+      const tx = variant === 'left' ? w * 0.28 : w * 0.63;
+      x.fillStyle = day ? 'rgba(72,44,46,.92)' : 'rgba(13,15,42,.96)';
+      x.beginPath(); x.moveTo(tx - 220, hor + 2); x.quadraticCurveTo(tx - 70, hor - 30, tx, hor - 34); x.quadraticCurveTo(tx + 80, hor - 30, tx + 230, hor + 2); x.closePath(); x.fill();
+      x.fillStyle = day ? 'rgba(246,234,220,.94)' : '#d3daf6';
+      x.beginPath(); x.moveTo(tx - 3.2, hor - 32); x.lineTo(tx - 1.6, hor - 52); x.lineTo(tx + 1.6, hor - 52); x.lineTo(tx + 3.2, hor - 32); x.closePath(); x.fill();
+      x.fillStyle = day ? '#fbf1e2' : '#eef1ff'; x.fillRect(tx - 6, hor - 57, 12, 6);
+      x.fillStyle = day ? '#e6d3ba' : '#c2cbf0'; x.fillRect(tx - 3, hor - 63, 6, 6);
+      x.fillStyle = day ? '#dcc6aa' : '#aeb8e6'; x.fillRect(tx - 1, hor - 76, 2, 13);
+      x.fillStyle = day ? 'rgba(255,255,255,.9)' : 'rgba(255,92,92,.96)'; x.beginPath(); x.arc(tx, hor - 77, 2.4, 0, 7); x.fill();
+      if (!day) { x.fillStyle = 'rgba(255,120,120,.55)'; x.beginPath(); x.arc(tx, hor - 60, 5, 0, 7); x.fill(); }
+      /* 도시 스카이라인 2겹 */
+      const layers = day ? [
+        { n: 44, hmin: 12, hmax: 40, col: 'rgba(150,96,86,.72)', win: 'rgba(255,242,224,.4)' },
+        { n: 34, hmin: 16, hmax: 58, col: 'rgba(84,52,58,.93)', win: 'rgba(255,236,206,.62)' },
+      ] : [
+        { n: 44, hmin: 12, hmax: 42, col: 'rgba(22,24,62,.92)', win: 'rgba(140,170,255,.45)' },
+        { n: 34, hmin: 16, hmax: 60, col: 'rgba(10,12,34,.98)', win: 'rgba(255,214,140,.92)' },
+      ];
+      layers.forEach((ly) => {
+        let px = -20;
+        while (px < w + 20) {
+          const bw = 18 + rnd() * 34, bh = ly.hmin + rnd() * (ly.hmax - ly.hmin);
+          const near = Math.abs(px + bw / 2 - tx) < 130 ? 0.5 : 1;
+          const bh2 = bh * near;
+          x.fillStyle = ly.col; x.fillRect(px, hor - bh2, bw, bh2 + 2);
+          if (rnd() > 0.72) x.fillRect(px + bw * 0.3, hor - bh2 - 5 - rnd() * 7, bw * 0.32, 10);
+          const cols = Math.max(2, Math.floor(bw / 7)), rows = Math.max(2, Math.floor(bh2 / 8));
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              if (rnd() > (day ? 0.44 : 0.4)) continue;
+              x.fillStyle = day ? ly.win : (rnd() > 0.3 ? ly.win : 'rgba(150,200,255,.62)');
+              x.fillRect(px + 3 + c * 6, hor - bh2 + 3 + r * 8, 3.4, 4);
+            }
+          }
+          px += bw + 3 + rnd() * 8;
+        }
+      });
+      /* 한강 */
+      const wy = hor + 5;
+      const wg = x.createLinearGradient(0, wy, 0, h);
+      if (!day) { wg.addColorStop(0, '#1a2550'); wg.addColorStop(0.4, '#0e1738'); wg.addColorStop(1, '#050816'); }
+      else { wg.addColorStop(0, '#ffd7a2'); wg.addColorStop(0.45, '#f2a877'); wg.addColorStop(1, '#b97862'); }
+      x.fillStyle = wg; x.fillRect(0, wy, w, h - wy);
+      x.fillStyle = day ? 'rgba(255,230,180,.35)' : 'rgba(255,196,120,.22)'; x.fillRect(0, wy, w, 6);
+      /* 다리 */
+      const by = wy + 24;
+      x.strokeStyle = day ? 'rgba(120,80,70,.9)' : 'rgba(130,150,230,.85)'; x.lineWidth = 4.5;
+      x.beginPath(); x.moveTo(w * 0.02, by + 12); x.quadraticCurveTo(w * 0.2, by - 24, w * 0.38, by + 12); x.stroke();
+      x.beginPath(); x.moveTo(w * 0.38, by + 12); x.quadraticCurveTo(w * 0.56, by - 24, w * 0.74, by + 12); x.stroke();
+      x.beginPath(); x.moveTo(w * 0.74, by + 12); x.quadraticCurveTo(w * 0.86, by - 18, w * 0.98, by + 12); x.stroke();
+      x.fillStyle = day ? 'rgba(110,74,64,.95)' : 'rgba(20,26,60,.98)'; x.fillRect(0, by + 11, w, 6);
+      for (let i = 0; i < 22; i++) {
+        const lx = w * (0.02 + i * 0.045);
+        x.fillStyle = day ? 'rgba(255,244,214,.9)' : 'rgba(255,224,150,' + (0.65 + 0.35 * rnd()).toFixed(2) + ')';
+        x.beginPath(); x.arc(lx, by + 8, 2.4, 0, 7); x.fill();
+      }
+      /* 물 반짝임 */
+      for (let i = 0; i < 76; i++) {
+        const rx = rnd() * w, ry = wy + 9 + rnd() * (h - wy - 12);
+        const len = 8 + rnd() * 46, dep = (ry - wy) / (h - wy);
+        if (!day) {
+          const cc = i % 4 === 0 ? '255,210,140' : (i % 5 === 0 ? '255,120,180' : (i % 3 === 0 ? '120,220,255' : '200,220,255'));
+          x.fillStyle = 'rgba(' + cc + ',' + (0.10 + (1 - dep) * 0.24 + rnd() * 0.1).toFixed(2) + ')';
+        } else {
+          x.fillStyle = i % 3 === 0 ? 'rgba(255,248,220,' + (0.18 + rnd() * 0.3).toFixed(2) + ')' : 'rgba(255,236,200,' + (0.10 + rnd() * 0.2).toFixed(2) + ')';
+        }
+        x.fillRect(rx, ry, len * (0.4 + dep), 2.2);
+      }
+      const cx2 = day ? (variant === 'left' ? w * 0.62 : w * 0.74) : (variant === 'left' ? w * 0.8 : w * 0.2);
+      for (let i = 0; i < 26; i++) {
+        const ry = wy + 8 + i * ((h - wy) / 26), ww = 14 + i * 3.2;
+        x.fillStyle = day ? 'rgba(255,246,214,.16)' : 'rgba(220,232,255,.14)';
+        x.fillRect(cx2 - ww / 2 + Math.sin(i * 1.7) * 10, ry, ww, 3);
+      }
+    });
+  }
+
+  /* ── v4.10.0 · 6모니터 · 대형 TV 실시간 시세 화면 (CanvasTexture) ── */
+  function tr3FitFont(g, text, maxW, size, weight) {
+    let s = size;
+    g.font = weight + ' ' + s + 'px ' + FONT;
+    while (s > 11 && g.measureText(text).width > maxW) { s -= 2; g.font = weight + ' ' + s + 'px ' + FONT; }
+    return s;
+  }
+  function tr3DrawMonitor(m, row, i, mode) {
+    const g = m.g, w = m.cv.width, h = m.cv.height, k = w / 512;
+    const sig = [row ? row.key : '', row ? row.p : '', row ? row.pc : '', row && row.series ? row.series.length + ':' + (row.series[row.series.length - 1] || '') : '', LANG, mode].join('|');
+    if (sig === m.sig) return false;
+    m.sig = sig;
+    g.clearRect(0, 0, w, h);
+    const bg = g.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, '#081226'); bg.addColorStop(0.55, '#060d1a'); bg.addColorStop(1, '#040811');
+    g.fillStyle = bg; g.fillRect(0, 0, w, h);
+    /* 은은한 격자 */
+    g.strokeStyle = 'rgba(90,140,210,.08)'; g.lineWidth = 1 * k;
+    for (let gy = 1; gy < 8; gy++) { g.beginPath(); g.moveTo(0, h * gy / 8); g.lineTo(w, h * gy / 8); g.stroke(); }
+    for (let gx = 1; gx < 10; gx++) { g.beginPath(); g.moveTo(w * gx / 10, 0); g.lineTo(w * gx / 10, h); g.stroke(); }
+    if (!row) {
+      g.fillStyle = 'rgba(150,175,205,.7)'; g.font = '800 ' + Math.round(46 * k) + 'px ' + FONT;
+      g.fillText('···', w * 0.44, h * 0.58);
+      m.tex.needsUpdate = true; return true;
+    }
+    const has = isNum(row.p);
+    const up = isNum(row.pc) ? row.pc > 0 : null;
+    const col = row.kind === 'pct' ? (row.p >= 0 ? '#ff6b78' : '#5b9dff') : (up === null ? '#8fa0bf' : up ? '#ff5d6c' : '#5b9dff');
+    /* 상단 바 */
+    g.fillStyle = 'rgba(80,130,210,.16)'; g.fillRect(0, 0, w, h * 0.155);
+    g.fillStyle = col; g.fillRect(0, 0, 5 * k, h * 0.155);
+    g.fillStyle = '#9fd0ff'; g.font = '900 ' + Math.round(19 * k) + 'px ' + FONT;
+    g.fillText('M' + (i + 1), 14 * k, h * 0.108);
+    const nm = String(row.name || '');
+    tr3FitFont(g, nm, w * 0.56, Math.round(37 * k), '900');
+    g.fillStyle = '#e8f1ff'; g.fillText(nm, 52 * k, h * 0.115);
+    g.font = '800 ' + Math.round(20 * k) + 'px ' + FONT; g.fillStyle = '#6f95c4'; g.textAlign = 'right';
+    g.fillText(String(row.sub || (mode === 'coin' ? 'UPBIT' : 'LIVE')), w - 14 * k, h * 0.108); g.textAlign = 'left';
+    /* 가격 */
+    const ptxt = spPriceText(row);
+    tr3FitFont(g, ptxt, w * 0.9, Math.round(74 * k), '900');
+    g.fillStyle = has ? '#f4f8ff' : '#5f708a';
+    g.fillText(ptxt, 16 * k, h * 0.46);
+    /* 등락률 */
+    if (isNum(row.pc)) {
+      g.font = '900 ' + Math.round(34 * k) + 'px ' + FONT; g.fillStyle = col;
+      g.fillText((row.pc > 0 ? '▲ ' : row.pc < 0 ? '▼ ' : '· ') + (row.pc > 0 ? '+' : '') + fmt(row.pc, 2) + '%', 18 * k, h * 0.60);
+    }
+    /* 스파크라인 */
+    const sx = 16 * k, sy = h * 0.645, sw = w - 32 * k, sh = h * 0.32;
+    const ser = (row.series || []).filter((v) => isNum(v));
+    if (ser.length >= 2) {
+      let mn = Infinity, mx = -Infinity;
+      for (let j = 0; j < ser.length; j++) { const v = ser[j]; if (v < mn) mn = v; if (v > mx) mx = v; }
+      const rng = (mx - mn) || 1;
+      const px = (j) => sx + (j / (ser.length - 1)) * sw;
+      const py = (v) => sy + sh - ((v - mn) / rng) * sh;
+      const gr = g.createLinearGradient(0, sy, 0, sy + sh);
+      gr.addColorStop(0, col + '66'); gr.addColorStop(1, col + '00');
+      g.beginPath(); g.moveTo(sx, sy + sh);
+      for (let j = 0; j < ser.length; j++) g.lineTo(px(j), py(ser[j]));
+      g.lineTo(sx + sw, sy + sh); g.closePath(); g.fillStyle = gr; g.fill();
+      g.beginPath();
+      for (let j = 0; j < ser.length; j++) { if (j) g.lineTo(px(j), py(ser[j])); else g.moveTo(px(j), py(ser[j])); }
+      g.strokeStyle = col; g.lineWidth = Math.max(2, 3.4 * k); g.lineJoin = 'round'; g.stroke();
+      const lx = px(ser.length - 1), ly = py(ser[ser.length - 1]);
+      g.fillStyle = col; g.beginPath(); g.arc(lx, ly, 5 * k, 0, 7); g.fill();
+      g.fillStyle = '#ffffff'; g.beginPath(); g.arc(lx, ly, 2.2 * k, 0, 7); g.fill();
+    } else {
+      g.strokeStyle = 'rgba(120,150,190,.3)'; g.lineWidth = 1.5 * k; g.setLineDash([5 * k, 5 * k]);
+      g.beginPath(); g.moveTo(sx, sy + sh * 0.6); g.lineTo(sx + sw, sy + sh * 0.6); g.stroke(); g.setLineDash([]);
+    }
+    /* LIVE 점 */
+    g.fillStyle = '#5bff9d'; g.beginPath(); g.arc(w - 26 * k, h * 0.60, 5.5 * k, 0, 7); g.fill();
+    g.font = '900 ' + Math.round(16 * k) + 'px ' + FONT; g.fillStyle = '#7dffb0'; g.textAlign = 'right';
+    g.fillText('LIVE', w - 38 * k, h * 0.612); g.textAlign = 'left';
+    m.tex.needsUpdate = true;
+    return true;
+  }
+  function tr3DrawTV(m, rows, mode, tvOn, liveAt, lang) {
+    const g = m.g, w = m.cv.width, h = m.cv.height, k = w / 768;
+    const sig = [tvOn ? 'on' : 'off', mode, lang, tvOn ? rows.map((r) => r.key + ':' + r.p + ':' + r.pc + ':' + (r.series ? r.series.length : 0)).join(',') + ':' + Math.floor((liveAt || 0) / 1000) : ''].join('|');
+    if (sig === m.sig) return false;
+    m.sig = sig;
+    g.clearRect(0, 0, w, h);
+    if (!tvOn) {
+      const og = g.createLinearGradient(0, 0, w, h);
+      og.addColorStop(0, '#06070c'); og.addColorStop(1, '#0d0e16');
+      g.fillStyle = og; g.fillRect(0, 0, w, h);
+      g.fillStyle = 'rgba(140,150,190,.16)'; g.font = '900 ' + Math.round(40 * k) + 'px ' + FONT; g.textAlign = 'center';
+      g.fillText('TV OFF', w / 2, h / 2 + 10 * k); g.textAlign = 'left';
+      m.tex.needsUpdate = true; return true;
+    }
+    const bg = g.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, '#0a1430'); bg.addColorStop(1, '#050912');
+    g.fillStyle = bg; g.fillRect(0, 0, w, h);
+    /* 헤더 */
+    g.fillStyle = 'rgba(90,140,230,.2)'; g.fillRect(0, 0, w, h * 0.115);
+    g.fillStyle = '#ffd27a'; g.font = '900 ' + Math.round(28 * k) + 'px ' + FONT;
+    g.fillText((mode === 'coin' ? '🪙 ' : '📈 ') + T(mode === 'coin' ? 'trModeCoin' : 'trModeStock') + ' · ' + T('spTradingTtl').replace('🖥️ ', ''), 20 * k, h * 0.08);
+    g.fillStyle = '#7dffb0'; g.font = '900 ' + Math.round(24 * k) + 'px ' + FONT; g.textAlign = 'right';
+    g.fillText('● LIVE ' + (liveAt ? kstHMS(liveAt) : '--:--:--'), w - 20 * k, h * 0.08); g.textAlign = 'left';
+    /* 왼쪽 — 1번 종목 큰 차트 */
+    const r0 = rows[0];
+    const cx0 = 20 * k, cy0 = h * 0.15, cw = w * 0.58, ch = h * 0.70;
+    g.fillStyle = 'rgba(8,16,32,.85)'; g.fillRect(cx0, cy0, cw, ch);
+    g.strokeStyle = 'rgba(90,140,210,.35)'; g.lineWidth = 1.5 * k; g.strokeRect(cx0, cy0, cw, ch);
+    if (r0) {
+      const up = isNum(r0.pc) ? r0.pc > 0 : true;
+      const col = up ? '#ff5d6c' : '#5b9dff';
+      g.fillStyle = '#cfe0ff'; g.font = '900 ' + Math.round(30 * k) + 'px ' + FONT; g.fillText(String(r0.name || ''), cx0 + 14 * k, cy0 + 36 * k);
+      tr3FitFont(g, spPriceText(r0), cw * 0.52, Math.round(44 * k), '900'); g.fillStyle = '#ffffff'; g.fillText(spPriceText(r0), cx0 + 14 * k, cy0 + 86 * k);
+      if (isNum(r0.pc)) { g.font = '900 ' + Math.round(26 * k) + 'px ' + FONT; g.fillStyle = col; g.fillText((r0.pc > 0 ? '+' : '') + fmt(r0.pc, 2) + '%', cx0 + 14 * k, cy0 + 122 * k); }
+      const ser = (r0.series || []).filter((v) => isNum(v));
+      if (ser.length >= 2) {
+        let mn = Infinity, mx = -Infinity;
+        for (let j = 0; j < ser.length; j++) { const v = ser[j]; if (v < mn) mn = v; if (v > mx) mx = v; }
+        const rng = (mx - mn) || 1; const gx = cx0 + 12 * k, gy = cy0 + 132 * k, gw = cw - 24 * k, gh = ch - 144 * k;
+        g.strokeStyle = 'rgba(100,150,220,.14)'; g.lineWidth = 1 * k;
+        for (let i = 1; i < 5; i++) { g.beginPath(); g.moveTo(gx, gy + gh * i / 5); g.lineTo(gx + gw, gy + gh * i / 5); g.stroke(); }
+        const gr = g.createLinearGradient(0, gy, 0, gy + gh); gr.addColorStop(0, col + '55'); gr.addColorStop(1, col + '00');
+        g.beginPath(); g.moveTo(gx, gy + gh);
+        for (let j = 0; j < ser.length; j++) g.lineTo(gx + (j / (ser.length - 1)) * gw, gy + gh - ((ser[j] - mn) / rng) * gh);
+        g.lineTo(gx + gw, gy + gh); g.closePath(); g.fillStyle = gr; g.fill();
+        g.beginPath();
+        for (let j = 0; j < ser.length; j++) { const xx = gx + (j / (ser.length - 1)) * gw, yy = gy + gh - ((ser[j] - mn) / rng) * gh; if (j) g.lineTo(xx, yy); else g.moveTo(xx, yy); }
+        g.strokeStyle = col; g.lineWidth = 3.4 * k; g.lineJoin = 'round'; g.stroke();
+      }
+    }
+    /* 오른쪽 — 6종목 리스트 */
+    const lx0 = cx0 + cw + 14 * k, lw = w - lx0 - 20 * k;
+    for (let i = 0; i < 6; i++) {
+      const r = rows[i]; const ry = cy0 + i * (ch / 6);
+      g.fillStyle = i % 2 ? 'rgba(20,34,64,.55)' : 'rgba(14,26,50,.55)'; g.fillRect(lx0, ry + 2 * k, lw, ch / 6 - 4 * k);
+      if (!r) continue;
+      const up = isNum(r.pc) ? r.pc > 0 : null;
+      const col = up === null ? '#9fb3d6' : up ? '#ff5d6c' : '#5b9dff';
+      g.fillStyle = '#cfe0ff'; g.font = '800 ' + Math.round(21 * k) + 'px ' + FONT; g.fillText(String(r.name || ''), lx0 + 10 * k, ry + ch / 6 * 0.42);
+      g.fillStyle = col; g.font = '900 ' + Math.round(21 * k) + 'px ' + FONT; g.textAlign = 'right';
+      g.fillText((isNum(r.pc) ? (r.pc > 0 ? '+' : '') + fmt(r.pc, 2) + '%' : ''), lx0 + lw - 10 * k, ry + ch / 6 * 0.42);
+      g.fillStyle = '#f2f7ff'; g.font = '900 ' + Math.round(23 * k) + 'px ' + FONT;
+      g.fillText(spPriceText(r), lx0 + lw - 10 * k, ry + ch / 6 * 0.86); g.textAlign = 'left';
+    }
+    /* 하단 티커 */
+    g.fillStyle = 'rgba(90,140,230,.14)'; g.fillRect(0, h * 0.88, w, h * 0.12);
+    const tk = rows.map((r) => r.name + ' ' + spPriceText(r) + (isNum(r.pc) ? ' ' + (r.pc > 0 ? '+' : '') + fmt(r.pc, 2) + '%' : '')).join('   ·   ');
+    g.fillStyle = '#9fc4f4'; g.font = '800 ' + Math.round(20 * k) + 'px ' + FONT;
+    g.fillText(tk.slice(0, 120), 20 * k, h * 0.955);
+    m.tex.needsUpdate = true;
+    return true;
+  }
+
+  /* ── v4.10.0 · 고퀄리티 치비 3D 아바타 (남/여) ─────────────────────────
+     승인 컨셉: 2.5등신 · 큰 반짝이는 눈(깜빡임) · 웨이브 다크브라운 헤어 ·
+     목에 건 헤드셋 · 흰 스니커즈 · 남=차콜 후드+골드 지퍼+블랙 조거 / 여=크림 니트 카디건+다크 플리츠 스커트 */
+  function tr3BuildAvatar(THREE, parent, opt) {
+    const o2 = opt || {};
+    const isMe = !!o2.isMe;
+    const SP = (r, a, b) => new THREE.SphereGeometry(r, a || 18, b || 12);
+    const C = (rt, rb, h, seg) => new THREE.CylinderGeometry(rt, rb, h, seg || 16);
+    const B = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+    const g = new THREE.Group();
+    const body = new THREE.Group(); body.position.y = 0.56; g.add(body);
+    const M = {
+      skin: new THREE.MeshStandardMaterial({ color: 0xffd8b8, roughness: 0.62, emissive: 0x3a2010, emissiveIntensity: 0.55 }),
+      skinD: new THREE.MeshStandardMaterial({ color: 0xf2bb96, roughness: 0.7, emissive: 0x2a160a, emissiveIntensity: 0.45 }),
+      hair: new THREE.MeshStandardMaterial({ color: 0x47301f, roughness: 0.5 }),
+      hairHi: new THREE.MeshStandardMaterial({ color: 0x5e3f2b, roughness: 0.45 }),
+      charcoal: new THREE.MeshStandardMaterial({ color: 0x464650, roughness: 0.78 }),
+      charcoalD: new THREE.MeshStandardMaterial({ color: 0x2c2c34, roughness: 0.82 }),
+      gold: new THREE.MeshStandardMaterial({ color: 0xe9c169, metalness: 0.7, roughness: 0.3, emissive: 0x5a3e10, emissiveIntensity: 0.45 }),
+      cream: new THREE.MeshStandardMaterial({ color: 0xf1e4c9, roughness: 0.88 }),
+      creamD: new THREE.MeshStandardMaterial({ color: 0xdccbab, roughness: 0.88 }),
+      navy: new THREE.MeshStandardMaterial({ color: 0x2c3044, roughness: 0.8 }),
+      navyL: new THREE.MeshStandardMaterial({ color: 0x3b4059, roughness: 0.8 }),
+      white: new THREE.MeshStandardMaterial({ color: 0xf7f5f0, roughness: 0.55 }),
+      sock: new THREE.MeshStandardMaterial({ color: 0xf4f2ec, roughness: 0.85 }),
+      headset: new THREE.MeshStandardMaterial({ color: 0x3c3d47, roughness: 0.45, metalness: 0.4 }),
+      eyeW: new THREE.MeshBasicMaterial({ color: 0xffffff }),
+      iris: new THREE.MeshBasicMaterial({ color: 0x6b3d1c }),
+      irisD: new THREE.MeshBasicMaterial({ color: 0x2e1a0c }),
+      pupil: new THREE.MeshBasicMaterial({ color: 0x140a05 }),
+      brow: new THREE.MeshBasicMaterial({ color: 0x4a2f1e }),
+      mouth: new THREE.MeshBasicMaterial({ color: 0x94493d }),
+      blush: new THREE.MeshBasicMaterial({ color: 0xff9a9a, transparent: true, opacity: 0.45, depthWrite: false }),
+      lash: new THREE.MeshBasicMaterial({ color: 0x24140c }),
+    };
+    const maleOnly = [], femaleOnly = [];
+    const mk = (geo, mat, x, y, z, rx, ry, rz, par) => {
+      const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z);
+      if (rx) m.rotation.x = rx; if (ry) m.rotation.y = ry; if (rz) m.rotation.z = rz;
+      (par || body).add(m); return m;
+    };
+
+    /* ── 다리 (엉덩이 피벗 y=0.56) ── */
+    function buildLeg(side) {
+      const leg = new THREE.Group(); leg.position.set(side * 0.145, 0.56, 0); g.add(leg);
+      /* 남 — 블랙 조거 */
+      const mTh = new THREE.Mesh(new THREE.CapsuleGeometry(0.115, 0.26, 4, 10), M.charcoalD); mTh.position.y = -0.2; leg.add(mTh);
+      const mCuff = new THREE.Mesh(C(0.088, 0.088, 0.07, 12), M.charcoalD); mCuff.position.y = -0.4; leg.add(mCuff);
+      maleOnly.push(mTh, mCuff);
+      /* 여 — 맨다리 + 흰 양말 */
+      const fTh = new THREE.Mesh(new THREE.CapsuleGeometry(0.092, 0.25, 4, 10), M.skin); fTh.position.y = -0.2; leg.add(fTh);
+      const fSock = new THREE.Mesh(C(0.098, 0.102, 0.13, 12), M.sock); fSock.position.y = -0.4; leg.add(fSock);
+      femaleOnly.push(fTh, fSock);
+      /* 흰 스니커즈 (공용) */
+      const shoe = new THREE.Mesh(new THREE.CapsuleGeometry(0.1, 0.14, 4, 10), M.white); shoe.rotation.x = Math.PI / 2; shoe.position.set(0, -0.5, 0.07); shoe.scale.set(1.0, 1.0, 0.85); leg.add(shoe);
+      const sole = new THREE.Mesh(B(0.21, 0.055, 0.34), M.white); sole.position.set(0, -0.545, 0.07); leg.add(sole);
+      const stripe = new THREE.Mesh(B(0.215, 0.02, 0.1), M.creamD); stripe.position.set(0, -0.5, 0.1); leg.add(stripe);
+      return leg;
+    }
+    const legL = buildLeg(-1), legR = buildLeg(1);
+
+    /* ── 몸통: 남 후드 / 여 니트 카디건 ── */
+    /* 남 — 차콜 오버핏 후드 + 골드 지퍼 */
+    const hoodie = new THREE.Group(); body.add(hoodie); maleOnly.push(hoodie);
+    const hMain = new THREE.Mesh(new THREE.CapsuleGeometry(0.285, 0.2, 4, 14), M.charcoal); hMain.position.set(0, 0.20, 0); hMain.scale.set(1.08, 1, 0.86); hoodie.add(hMain);
+    const hHem = new THREE.Mesh(C(0.305, 0.3, 0.12, 16), M.charcoalD); hHem.position.set(0, 0.02, 0); hHem.scale.set(1.05, 1, 0.85); hoodie.add(hHem);
+    const hHood = new THREE.Mesh(SP(0.19, 14, 10), M.charcoalD); hHood.position.set(0, 0.38, -0.17); hHood.scale.set(1.35, 0.62, 0.9); hoodie.add(hHood);
+    const hPocket = new THREE.Mesh(B(0.32, 0.13, 0.06), M.charcoalD); hPocket.position.set(0, 0.11, 0.225); hoodie.add(hPocket);
+    const hZip = new THREE.Mesh(B(0.026, 0.3, 0.02), M.gold); hZip.position.set(0, 0.21, 0.248); hoodie.add(hZip);
+    const hCollar = new THREE.Mesh(SP(0.1, 12, 8), M.white); hCollar.position.set(0, 0.36, 0.1); hCollar.scale.set(1.5, 0.4, 0.8); hoodie.add(hCollar);
+    [-1, 1].forEach((s) => {
+      const ds = new THREE.Mesh(C(0.012, 0.012, 0.14, 6), M.white); ds.position.set(s * 0.055, 0.32, 0.235); ds.rotation.z = s * 0.12; hoodie.add(ds);
+      const dt = new THREE.Mesh(SP(0.016, 6, 6), M.gold); dt.position.set(s * 0.062, 0.26, 0.24); hoodie.add(dt);
+    });
+    /* 여 — 크림 니트 크롭 카디건 + 다크 플리츠 스커트 */
+    const cardigan = new THREE.Group(); body.add(cardigan); femaleOnly.push(cardigan);
+    const cMain = new THREE.Mesh(new THREE.CapsuleGeometry(0.262, 0.16, 4, 14), M.cream); cMain.position.set(0, 0.22, 0); cMain.scale.set(1.02, 1, 0.84); cardigan.add(cMain);
+    const cHem = new THREE.Mesh(C(0.272, 0.278, 0.075, 16), M.creamD); cHem.position.set(0, 0.07, 0); cHem.scale.set(1.02, 1, 0.84); cardigan.add(cHem);
+    const cInner = new THREE.Mesh(SP(0.12, 12, 8), M.white); cInner.position.set(0, 0.36, 0.1); cInner.scale.set(1.1, 0.5, 0.7); cardigan.add(cInner);
+    [-1, 1].forEach((s) => {
+      const col = new THREE.Mesh(B(0.07, 0.26, 0.03), M.creamD); col.position.set(s * 0.085, 0.31, 0.205); col.rotation.z = s * 0.34; cardigan.add(col);
+    });
+    for (let i = 0; i < 3; i++) { const bt = new THREE.Mesh(C(0.022, 0.022, 0.02, 10), M.gold); bt.rotation.x = Math.PI / 2; bt.position.set(0, 0.27 - i * 0.08, 0.229); cardigan.add(bt); }
+    /* 플리츠 스커트 */
+    const skirt = new THREE.Group(); body.add(skirt); femaleOnly.push(skirt);
+    const sk1 = new THREE.Mesh(C(0.235, 0.4, 0.31, 24), M.navyL); sk1.position.set(0, -0.07, 0); skirt.add(sk1);
+    const sk2 = new THREE.Mesh(C(0.402, 0.41, 0.045, 24), M.navy); sk2.position.set(0, -0.235, 0); skirt.add(sk2);
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2;
+      const pl = new THREE.Mesh(B(0.018, 0.33, 0.02), M.navy); pl.position.set(Math.sin(a) * 0.33, -0.075, Math.cos(a) * 0.33);
+      pl.rotation.y = a; pl.rotation.x = 0.16; skirt.add(pl);
+    }
+
+    /* ── 목에 건 헤드셋 (몸통 공용) ── */
+    const hsBand = new THREE.Mesh(new THREE.TorusGeometry(0.21, 0.032, 8, 22), M.headset); hsBand.rotation.x = Math.PI / 2; hsBand.position.set(0, 0.44, 0.0); hsBand.scale.set(1, 1, 0.86); body.add(hsBand);
+    [-1, 1].forEach((s) => {
+      const cup = new THREE.Mesh(C(0.1, 0.1, 0.06, 16), M.headset); cup.position.set(s * 0.17, 0.37, 0.2); cup.rotation.x = 1.2; cup.rotation.z = s * 0.3; body.add(cup);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.046, 0.011, 6, 18), M.gold); ring.position.set(s * 0.177, 0.375, 0.232); ring.rotation.x = 0.28; body.add(ring);
+    });
+
+    /* ── 팔 (어깨 피벗 y=0.98 → body 기준 0.42) ── */
+    function buildArm(side) {
+      const arm = new THREE.Group(); arm.position.set(side * 0.33, 0.42, 0); body.add(arm);
+      const mSl = new THREE.Mesh(new THREE.CapsuleGeometry(0.112, 0.2, 4, 10), M.charcoal); mSl.position.y = -0.17; arm.add(mSl);
+      const mCu = new THREE.Mesh(C(0.085, 0.085, 0.055, 12), M.charcoalD); mCu.position.y = -0.33; arm.add(mCu);
+      maleOnly.push(mSl, mCu);
+      const fSl = new THREE.Mesh(new THREE.CapsuleGeometry(0.1, 0.2, 4, 10), M.cream); fSl.position.y = -0.17; arm.add(fSl);
+      const fCu = new THREE.Mesh(C(0.078, 0.078, 0.055, 12), M.creamD); fCu.position.y = -0.33; arm.add(fCu);
+      femaleOnly.push(fSl, fCu);
+      const hand = new THREE.Mesh(SP(0.085, 12, 10), M.skin); hand.position.y = -0.4; arm.add(hand);
+      const grip = new THREE.Group(); grip.position.y = -0.43; arm.add(grip);
+      return { arm, grip, hand };
+    }
+    const AL = buildArm(-1), AR = buildArm(1);
+
+    /* ── 머리 (목 피벗 y=0.5 → world 1.06) ── */
+    const head = new THREE.Group(); head.position.set(0, 0.5, 0); body.add(head);
+    const skull = new THREE.Mesh(SP(0.345, 26, 20), M.skin); skull.position.set(0, 0.27, 0); skull.scale.set(1.02, 0.98, 0.96); head.add(skull);
+    [-1, 1].forEach((s) => { const ear = new THREE.Mesh(SP(0.068, 10, 8), M.skinD); ear.position.set(s * 0.335, 0.26, 0.0); ear.scale.set(0.5, 1, 0.85); head.add(ear); });
+    /* 큰 반짝이는 눈 — 흰자·갈색 홍채·동공·하이라이트 2개 */
+    const eyes = [];
+    [-1, 1].forEach((s) => {
+      const eg = new THREE.Group(); eg.position.set(s * 0.138, 0.295, 0.305); eg.rotation.y = s * 0.3; head.add(eg);
+      const W = new THREE.Mesh(new THREE.CircleGeometry(0.092, 24), M.eyeW); W.scale.set(1, 1.14, 1); eg.add(W);
+      const ir2 = new THREE.Mesh(new THREE.CircleGeometry(0.07, 22), M.iris); ir2.position.z = 0.005; ir2.scale.set(1, 1.12, 1); eg.add(ir2);
+      const irD = new THREE.Mesh(new THREE.CircleGeometry(0.042, 18), M.irisD); irD.position.set(0, -0.008, 0.009); eg.add(irD);
+      const pu = new THREE.Mesh(new THREE.CircleGeometry(0.026, 16), M.pupil); pu.position.set(0, -0.008, 0.012); eg.add(pu);
+      const sh1 = new THREE.Mesh(new THREE.CircleGeometry(0.022, 12), M.eyeW); sh1.position.set(0.026, 0.036, 0.016); eg.add(sh1);
+      const sh2 = new THREE.Mesh(new THREE.CircleGeometry(0.011, 10), M.eyeW); sh2.position.set(-0.022, -0.026, 0.016); eg.add(sh2);
+      eyes.push(eg);
+      /* 속눈썹 라인(여) · 눈썹 */
+      const lash = new THREE.Mesh(B(0.17, 0.026, 0.02), M.lash); lash.position.set(s * 0.142, 0.405, 0.297); lash.rotation.y = s * 0.3; lash.rotation.z = -s * 0.1; head.add(lash); femaleOnly.push(lash);
+      const brow = new THREE.Mesh(B(0.066, 0.013, 0.014), M.brow); brow.position.set(s * 0.142, 0.418, 0.292); brow.rotation.y = s * 0.3; brow.rotation.z = -s * 0.12; head.add(brow);
+    });
+    /* 코 · 입(웃는 미소) · 볼터치 */
+    const nose = new THREE.Mesh(SP(0.026, 8, 8), M.skinD); nose.position.set(0, 0.205, 0.335); head.add(nose);
+    const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.046, 0.013, 6, 16, Math.PI * 0.82), M.mouth);
+    mouth.position.set(0, 0.165, 0.322); mouth.rotation.z = Math.PI * 1.09; head.add(mouth);
+    const blushes = [];
+    [-1, 1].forEach((s) => { const bl = new THREE.Mesh(new THREE.CircleGeometry(0.052, 16), M.blush); bl.position.set(s * 0.238, 0.185, 0.243); bl.rotation.y = s * 0.62; head.add(bl); blushes.push(bl); });
+
+    /* ── 머리카락: 남 (웨이브 짧은 머리) / 여 (긴 웨이브 다크브라운) ── */
+    const hairM = new THREE.Group(); head.add(hairM); maleOnly.push(hairM);
+    const hmCap = new THREE.Mesh(SP(0.368, 20, 14), M.hair); hmCap.position.set(0, 0.35, -0.075); hmCap.scale.set(1.03, 0.9, 0.98); hairM.add(hmCap);
+    const hmBack = new THREE.Mesh(SP(0.31, 16, 12), M.hair); hmBack.position.set(0, 0.25, -0.15); hmBack.scale.set(1.05, 0.9, 0.8); hairM.add(hmBack);
+    const hmTopCap = new THREE.Mesh(SP(0.332, 18, 12), M.hair); hmTopCap.position.set(0, 0.49, -0.02); hmTopCap.scale.set(1.05, 0.64, 1.02); hairM.add(hmTopCap);
+    [[-0.2, 0.52, 0.17, -0.35, 0.11], [-0.07, 0.55, 0.2, -0.12, 0.12], [0.08, 0.55, 0.2, 0.18, 0.12], [0.21, 0.525, 0.17, 0.42, 0.11]].forEach((a, i) => {
+      const b = new THREE.Mesh(SP(a[4], 12, 10), i % 2 ? M.hairHi : M.hair); b.position.set(a[0], a[1], a[2]); b.scale.set(1.05, 0.7, 0.58); b.rotation.z = a[3]; hairM.add(b);
+    });
+    const hmTop = new THREE.Mesh(SP(0.17, 14, 10), M.hairHi); hmTop.position.set(0.04, 0.62, 0.03); hmTop.scale.set(1.5, 0.62, 1.05); hmTop.rotation.z = -0.18; hairM.add(hmTop);
+    const hmTop2 = new THREE.Mesh(SP(0.12, 12, 8), M.hair); hmTop2.position.set(-0.14, 0.6, 0.05); hmTop2.scale.set(1.1, 0.55, 0.9); hmTop2.rotation.z = 0.32; hairM.add(hmTop2);
+    [-1, 1].forEach((s) => { const t = new THREE.Mesh(SP(0.105, 10, 8), M.hair); t.position.set(s * 0.325, 0.42, 0.07); t.scale.set(0.62, 1.0, 0.9); hairM.add(t); });
+
+    const hairF = new THREE.Group(); head.add(hairF); femaleOnly.push(hairF);
+    const hfCap = new THREE.Mesh(SP(0.378, 20, 14), M.hair); hfCap.position.set(0, 0.345, -0.08); hfCap.scale.set(1.05, 0.94, 0.96); hairF.add(hfCap);
+    const hfBack = new THREE.Mesh(SP(0.33, 18, 14), M.hair); hfBack.position.set(0, 0.02, -0.19); hfBack.scale.set(1.2, 1.64, 0.7); hairF.add(hfBack);
+    const hfTopCap = new THREE.Mesh(SP(0.348, 18, 12), M.hair); hfTopCap.position.set(0, 0.5, -0.03); hfTopCap.scale.set(1.08, 0.64, 1.04); hairF.add(hfTopCap);
+    /* 앞머리 — 가운데 갈라진 웨이브 뱅 */
+    [[-0.12, 0.535, 0.185, 0.28, 0.13], [0.12, 0.535, 0.185, -0.28, 0.13], [-0.24, 0.49, 0.115, 0.5, 0.115], [0.24, 0.49, 0.115, -0.5, 0.115], [0, 0.565, 0.165, 0, 0.12]].forEach((a, i) => {
+      const b = new THREE.Mesh(SP(a[4], 12, 10), i % 2 ? M.hairHi : M.hair); b.position.set(a[0], a[1], a[2]); b.scale.set(1.05, 0.78, 0.6); b.rotation.z = a[3]; hairF.add(b);
+    });
+    /* 옆머리 — 볼 옆으로 살짝 흐르는 웨이브 (얼굴을 가리지 않게 뒤쪽으로) */
+    [-1, 1].forEach((s) => {
+      const sw = new THREE.Mesh(SP(0.11, 12, 10), M.hairHi); sw.position.set(s * 0.31, 0.42, 0.02); sw.scale.set(0.6, 1.1, 0.85); sw.rotation.z = s * 0.1; hairF.add(sw);
+    });
+    /* 긴 웨이브 옆·뒷머리 */
+    [-1, 1].forEach((s) => {
+      const l1 = new THREE.Mesh(new THREE.CapsuleGeometry(0.098, 0.42, 4, 10), M.hair); l1.position.set(s * 0.335, -0.02, 0.0); l1.rotation.z = s * 0.08; hairF.add(l1);
+      const l2 = new THREE.Mesh(new THREE.CapsuleGeometry(0.088, 0.32, 4, 10), M.hairHi); l2.position.set(s * 0.355, -0.33, -0.02); l2.rotation.z = -s * 0.1; hairF.add(l2);
+      const l3 = new THREE.Mesh(SP(0.085, 10, 8), M.hair); l3.position.set(s * 0.32, -0.5, -0.02); l3.scale.set(1, 1.1, 0.9); hairF.add(l3);
+      const wv = new THREE.Mesh(SP(0.13, 12, 10), M.hair); wv.position.set(s * 0.22, -0.2, -0.12); wv.scale.set(1.0, 1.15, 0.8); hairF.add(wv);
+    });
+    const hfTip = new THREE.Mesh(SP(0.17, 14, 10), M.hairHi); hfTip.position.set(0, -0.42, -0.16); hfTip.scale.set(1.55, 0.8, 0.7); hairF.add(hfTip);
+
+    /* ── 그림자 · 내 캐릭터 링 ── */
+    const shadowTex = sp3Tex(THREE, 64, 64, (x) => {
+      const gr = x.createRadialGradient(32, 32, 2, 32, 32, 32);
+      gr.addColorStop(0, 'rgba(0,0,0,.55)'); gr.addColorStop(0.6, 'rgba(0,0,0,.28)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      x.fillStyle = gr; x.fillRect(0, 0, 64, 64);
+    });
+    const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.0), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }));
+    shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.015; g.add(shadow);
+    let ring = null;
+    if (isMe) {
+      ring = new THREE.Mesh(new THREE.RingGeometry(0.44, 0.54, 32), new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.6, side: THREE.DoubleSide, depthWrite: false }));
+      ring.rotation.x = -Math.PI / 2; ring.position.y = 0.02; g.add(ring);
+    }
+    parent.add(g);
+    const rig = {
+      g, body, head, eyes, mouth, blushes, blushMat: M.blush,
+      armL: AL.arm, armR: AR.arm, gripL: AL.grip, gripR: AR.grip,
+      legL, legR, hairM, hairF, hoodie, cardigan, skirt, shadow, ring,
+      maleOnly, femaleOnly, isMe, sex: 'male',
+      _a: { lean: 0, headX: 0, headY: 0, aLx: 0, aLz: 0, aRx: 0, aRz: 0, lLx: 0, lLz: 0, lRx: 0, lRz: 0, rotZ: 0, y: 0, eye: 1, blush: 0, bodyY: 0, bob: 0 },
+    };
+    tr3SetSex(rig, o2.sex || 'male');
+    return rig;
+  }
+  function tr3SetSex(rig, sex) {
+    if (!rig) return;
+    const fem = sex === 'female';
+    rig.sex = fem ? 'female' : 'male';
+    for (let i = 0; i < rig.maleOnly.length; i++) rig.maleOnly[i].visible = !fem;
+    for (let i = 0; i < rig.femaleOnly.length; i++) rig.femaleOnly[i].visible = fem;
+  }
+
+  /* ── v4.10.0 · 3D 펜트하우스 트레이딩룸 — Three.js 뷰 (장면·카메라·아바타·파티클) ── */
+  function createTrading3DView(THREE, canvas, S) {
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, preserveDrawingBuffer: true });
+    renderer.setClearColor(0x0c0a1c, 1);
+    try { if (THREE.SRGBColorSpace) renderer.outputColorSpace = THREE.SRGBColorSpace; } catch (_) {}
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.1;
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0c0a1c);
+    scene.fog = new THREE.Fog(0x0c0a1c, 38, 82);
+    const camera = new THREE.PerspectiveCamera(30, 1.33, 0.1, 220);
+    const D = { w: 320, h: 240 };
+
+    const Bg = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+    const Cg = (rt, rb, h, seg) => new THREE.CylinderGeometry(rt, rb, h, seg || 14);
+    const Sg = (r, a, b) => new THREE.SphereGeometry(r, a || 16, b || 12);
+    const addM = (geo, mat, x, y, z, rx, ry, rz, parent) => {
+      const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z);
+      if (rx) m.rotation.x = rx; if (ry) m.rotation.y = ry; if (rz) m.rotation.z = rz;
+      (parent || scene).add(m); return m;
+    };
+    const box = (w, h, d, mat, x, y, z, parent) => addM(Bg(w, h, d), mat, x, y, z, 0, 0, 0, parent);
+    const cyl = (rt, rb, h, mat, x, y, z, seg, parent) => addM(Cg(rt, rb, h, seg), mat, x, y, z, 0, 0, 0, parent);
+    const sph = (r, mat, x, y, z, sx, sy, sz, parent) => { const m = addM(Sg(r), mat, x, y, z, 0, 0, 0, parent); if (sx) m.scale.set(sx, sy, sz); return m; };
+
+    /* ── 재질 · 테마 등록 (밤 0 ↔ 낮 1 색 보간) ── */
+    const TM = [];
+    const regC = (mat, prop, nHex, dHex, dim) => { TM.push({ mat, prop, n: new THREE.Color(nHex), d: new THREE.Color(dHex), c: true, dim: !!dim }); return mat; };
+    const regN = (mat, prop, n, d, dim) => { TM.push({ mat, prop, n, d, c: false, dim: !!dim }); return mat; };
+    const std = (o) => new THREE.MeshStandardMaterial(o);
+    const bas = (o) => new THREE.MeshBasicMaterial(o);
+    const texWood = [tr3WoodTex(THREE, false), tr3WoodTex(THREE, true)];
+    const texSlat = [tr3SlatTex(THREE, false), tr3SlatTex(THREE, true)];
+    const texPanel = [tr3PanelTex(THREE, false), tr3PanelTex(THREE, true)];
+    const texRug = [tr3RugTex(THREE, false), tr3RugTex(THREE, true)];
+
+    const M = {
+      wall:   regC(std({ color: 0x2a2b3e, roughness: 0.92 }), 'color', 0x2a2b3e, 0xefe6d7),
+      frame:  regC(std({ color: 0x171826, roughness: 0.5, metalness: 0.25 }), 'color', 0x171826, 0x8d7a62),
+      floor:  std({ map: texWood[0], roughness: 0.62, metalness: 0.05 }),
+      slat:   std({ map: texSlat[0], roughness: 0.78 }),
+      panel:  std({ map: texPanel[0], roughness: 0.9 }),
+      slab:   regC(std({ color: 0x12111f, roughness: 0.85 }), 'color', 0x12111f, 0xd9c7ab),
+      wood:   regC(std({ color: 0x4a3626, roughness: 0.7 }), 'color', 0x4a3626, 0xc59560),
+      woodD:  regC(std({ color: 0x2a1e15, roughness: 0.8 }), 'color', 0x2a1e15, 0x9d7550),
+      marble: regC(std({ color: 0xcfd3e2, roughness: 0.34, metalness: 0.08 }), 'color', 0xcfd3e2, 0xf7f2e8),
+      desk:   regC(std({ color: 0x20283a, roughness: 0.42, metalness: 0.2 }), 'color', 0x20283a, 0xf1eadc),
+      deskD:  regC(std({ color: 0x121826, roughness: 0.6 }), 'color', 0x121826, 0xbfb29c),
+      chair:  regC(std({ color: 0x1a1c28, roughness: 0.55, metalness: 0.15 }), 'color', 0x1a1c28, 0xece6da),
+      chairD: regC(std({ color: 0x2b2e40, roughness: 0.5, metalness: 0.25 }), 'color', 0x2b2e40, 0xcfc6b6),
+      sofa:   regC(std({ color: 0x30324c, roughness: 0.84 }), 'color', 0x30324c, 0xebe1d2),
+      sofaD:  regC(std({ color: 0x232438, roughness: 0.84 }), 'color', 0x232438, 0xd9ccb8),
+      mattr:  regC(std({ color: 0xd2cbc0, roughness: 0.9 }), 'color', 0xd2cbc0, 0xf8f1e4),
+      duvet:  regC(std({ color: 0x605c7a, roughness: 0.92 }), 'color', 0x605c7a, 0xdfcbab),
+      pillow: regC(std({ color: 0xe0dad0, roughness: 0.9 }), 'color', 0xe0dad0, 0xfbf6ec),
+      headb:  regC(std({ color: 0x2f2c42, roughness: 0.85 }), 'color', 0x2f2c42, 0xe8dac3),
+      bedF:   regC(std({ color: 0x2a2532, roughness: 0.7 }), 'color', 0x2a2532, 0xcbb895),
+      curtain:regC(std({ color: 0x3b3752, roughness: 0.95 }), 'color', 0x3b3752, 0xede1cc),
+      plant:  regC(std({ color: 0x2f7a4f, roughness: 0.8 }), 'color', 0x2f7a4f, 0x4f9e62),
+      plantD: regC(std({ color: 0x245f3e, roughness: 0.8 }), 'color', 0x245f3e, 0x3d8a52),
+      pot:    regC(std({ color: 0xd8d2c8, roughness: 0.6 }), 'color', 0xd8d2c8, 0xf1ebe0),
+      metal:  regC(std({ color: 0x8b90a2, roughness: 0.3, metalness: 0.75 }), 'color', 0x8b90a2, 0xe8e2d6),
+      gold:   regC(std({ color: 0xe8c06a, roughness: 0.3, metalness: 0.7, emissive: 0x4a3208, emissiveIntensity: 0.4 }), 'color', 0xe8c06a, 0xf0cd82),
+      glass:  regC(bas({ color: 0x8fc8ff, transparent: true, opacity: 0.09, depthWrite: false, side: THREE.FrontSide }), 'color', 0x8fc8ff, 0xfff0d0),
+      ledA:   regC(bas({ color: 0xffc56e }), 'color', 0xffc56e, 0xfff0c8, true),   /* 골드 트림 */
+      ledB:   regC(bas({ color: 0x9a63ff }), 'color', 0x9a63ff, 0xffc27a, true),   /* 보라 → 골드 */
+      ledC:   regC(bas({ color: 0x4ed9ff }), 'color', 0x4ed9ff, 0xffd28a, true),   /* 시안 → 웜 */
+      lamp:   regC(bas({ color: 0xffd9a0 }), 'color', 0xffd9a0, 0xfff1d6, true),
+      lampS:  regC(std({ color: 0xfff0d0, emissive: 0xffc27a, emissiveIntensity: 1.6, roughness: 0.6 }), 'color', 0xfff0d0, 0xfffaf0),
+      screenB:std({ color: 0x0b0d14, roughness: 0.4, metalness: 0.4 }),
+      cup:    std({ color: 0xf0e8d8, roughness: 0.6 }),
+      cupR:   std({ color: 0xc8452f, roughness: 0.6 }),
+      mugs:   std({ color: 0xf2ece0, roughness: 0.5 }),
+      beer:   new THREE.MeshStandardMaterial({ color: 0xf0a936, roughness: 0.25, transparent: true, opacity: 0.88, emissive: 0x4a2a04, emissiveIntensity: 0.5 }),
+      foam:   std({ color: 0xfffbf0, roughness: 0.8 }),
+      fridge: regC(bas({ color: 0x2b6cff, transparent: true, opacity: 0.72 }), 'color', 0x2b6cff, 0xbfe4ff, true),
+    };
+    regN(M.lampS, 'emissiveIntensity', 1.9, 0.75, true);
+
+    /* ── 조명 ── */
+    const amb = new THREE.AmbientLight(0x4a4f80, 1.05); scene.add(amb);
+    const hemi = new THREE.HemisphereLight(0x8d86ff, 0x1a1328, 0.75); scene.add(hemi);
+    const sun = new THREE.DirectionalLight(0x9db4ff, 1.3); sun.position.set(9, 14, 10); scene.add(sun);
+    const pDesk = new THREE.PointLight(0x63d8ff, 11, 9, 2); pDesk.position.set(0.3, 2.1, 2.7); scene.add(pDesk);
+    const pTv = new THREE.PointLight(0xa066ff, 9, 10, 2); pTv.position.set(3.65, 2.2, -4.5); scene.add(pTv);
+    const pBed = new THREE.PointLight(0xffc879, 7, 8, 2); pBed.position.set(-5.25, 1.25, -2.5); scene.add(pBed);
+    const pBar = new THREE.PointLight(0xffd18a, 8, 8, 2); pBar.position.set(0.55, 2.4, -3.7); scene.add(pBar);
+    const pChar = new THREE.PointLight(0xffe0c2, 4.2, 5.0, 2); scene.add(pChar);   /* 캐릭터 웜 키라이트 — 밤에도 피부·의상 색이 살게 */
+    const COL = {
+      bgN: new THREE.Color(0x0c0a1c), bgD: new THREE.Color(0xf1e2cc),
+      fogN: new THREE.Color(0x0c0a1c), fogD: new THREE.Color(0xf1e2cc),
+      ambN: new THREE.Color(0x565b90), ambD: new THREE.Color(0xfff2de),
+      hemiSN: new THREE.Color(0x8d86ff), hemiSD: new THREE.Color(0xfff4dc),
+      hemiGN: new THREE.Color(0x1a1328), hemiGD: new THREE.Color(0xd8b88a),
+      sunN: new THREE.Color(0x9db4ff), sunD: new THREE.Color(0xffd6a6),
+      pDeskN: new THREE.Color(0x63d8ff), pDeskD: new THREE.Color(0xffe2b8),
+      pTvN: new THREE.Color(0xa066ff), pTvD: new THREE.Color(0xffc27a),
+      pBedN: new THREE.Color(0xffc879), pBedD: new THREE.Color(0xffe4b8),
+      pBarN: new THREE.Color(0xffd18a), pBarD: new THREE.Color(0xffe8c2),
+      flashUp: new THREE.Color(0xff6b5a), flashDown: new THREE.Color(0x5aa0ff),
+    };
+    let texSwap = -1;
+    function applyTheme(k, dim) {
+      const dm = 1 - 0.6 * dim;
+      for (let i = 0; i < TM.length; i++) {
+        const r = TM[i];
+        if (r.c) {
+          if (r.prop === 'color') {
+            r.mat.color.copy(r.n).lerp(r.d, k);
+            if (r.dim) r.mat.color.multiplyScalar(0.35 + 0.65 * (1 - dim * 0.75));
+          } else r.mat[r.prop].copy(r.n).lerp(r.d, k);
+        } else {
+          let v = r.n + (r.d - r.n) * k;
+          if (r.dim) v *= dm;
+          r.mat[r.prop] = v;
+        }
+      }
+      scene.background.copy(COL.bgN).lerp(COL.bgD, k).multiplyScalar(1 - 0.35 * dim);
+      scene.fog.color.copy(COL.fogN).lerp(COL.fogD, k).multiplyScalar(1 - 0.35 * dim);
+      amb.color.copy(COL.ambN).lerp(COL.ambD, k); amb.intensity = (1.02 + 0.2 * k) * dm;
+      hemi.color.copy(COL.hemiSN).lerp(COL.hemiSD, k); hemi.groundColor.copy(COL.hemiGN).lerp(COL.hemiGD, k); hemi.intensity = (0.9 + 0.18 * k) * dm;
+      sun.color.copy(COL.sunN).lerp(COL.sunD, k); sun.intensity = (1.5 + 1.15 * k) * dm;
+      pDesk.color.copy(COL.pDeskN).lerp(COL.pDeskD, k);
+      if (S.flash > 0.02 && S.flashDir) pDesk.color.lerp(S.flashDir > 0 ? COL.flashUp : COL.flashDown, Math.min(1, S.flash));
+      pDesk.intensity = (13 - 4 * k) * dm;
+      pTv.color.copy(COL.pTvN).lerp(COL.pTvD, k); pTv.intensity = (S.tvOn ? (11 - 4 * k) : 0.5) * dm;
+      pBed.color.copy(COL.pBedN).lerp(COL.pBedD, k); pBed.intensity = (8 - 2 * k) * dm;
+      pBar.color.copy(COL.pBarN).lerp(COL.pBarD, k); pBar.intensity = (10 - 3.5 * k) * dm;
+      const th = k > 0.5 ? 1 : 0;
+      if (th !== texSwap) {
+        texSwap = th;
+        M.floor.map = texWood[th]; M.slat.map = texSlat[th]; M.panel.map = texPanel[th];
+        M.floor.needsUpdate = true; M.slat.needsUpdate = true; M.panel.needsUpdate = true;
+        bedRugMat.map = texRug[th]; bedRugMat.needsUpdate = true;
+      }
+      M.glass.opacity = 0.07 + 0.05 * k;
+      skyNMat.opacity = 1 - k; skyDMat.opacity = k; skyLNMat.opacity = 1 - k; skyLDMat.opacity = k;
+      skyNMat.visible = k < 0.99; skyDMat.visible = k > 0.01; skyLNMat.visible = k < 0.99; skyLDMat.visible = k > 0.01;
+      tvBackMat.color.setHex(0).copy(COL.pTvN).lerp(COL.pTvD, k);
+      tvBackMat.opacity = S.tvOn ? (0.62 + 0.2 * k) : 0.08;
+      if (rugNMat) { rugNMat.opacity = 1 - k; rugDMat.opacity = k; }
+      bedRugMat.opacity = Math.max(0.001, 1);
+      // glints color
+      glintMatN.color.copy(COL.pBarN); glintMatD.color.copy(COL.pDeskD);
+    }
+
+    let rugNMat = null, rugDMat = null;
+    const bedRugMat = bas({ map: texRug[0], transparent: true, opacity: 1, depthWrite: false });
+    /* ══════════ 바닥 · 디오라마 베이스 ══════════ */
+    const floor = addM(new THREE.PlaneGeometry(12, 12), M.floor, 0, 0, 0, -Math.PI / 2);
+    box(12.6, 0.46, 12.6, M.slab, 0, -0.24, 0);
+    /* 앞쪽 컷 단면 LED 트림 */
+    box(12.6, 0.055, 0.07, M.ledA, 0, -0.03, 6.31);
+    box(0.07, 0.055, 12.6, M.ledB, 6.31, -0.03, 0);
+    box(12.2, 0.03, 0.03, M.ledC, 0, -0.46, 6.28);
+
+    /* ══════════ 벽 · 통유리 · 스카이라인 ══════════ */
+    /* 왼쪽 벽(x=-6): z -2.2..6 패널 벽 · z -6..-2.2 통유리 */
+    const wlSolid = addM(new THREE.PlaneGeometry(8.2, 4.4), M.panel, -6, 2.2, 1.9, 0, Math.PI / 2);
+    texPanel[0].repeat.set(3, 2); texPanel[1].repeat.set(3, 2);
+    /* 뒤쪽 벽(z=-6): x -6..1.3 통유리 · x 1.3..6 TV 슬랫 월 */
+    const wbTv = addM(new THREE.PlaneGeometry(4.7, 4.4), M.slat, 3.65, 2.2, -6, 0, 0);
+    texSlat[0].repeat.set(2, 1); texSlat[1].repeat.set(2, 1);
+    /* 벽 상단 두께 캡 */
+    box(0.22, 0.14, 8.2, M.frame, -6.05, 4.4, 1.9);
+    box(4.7, 0.14, 0.22, M.frame, 3.65, 4.4, -6.05);
+    box(0.3, 4.4, 0.3, M.frame, -6.0, 2.2, -2.2);   /* 패널-유리 경계 기둥 */
+    box(0.3, 4.4, 0.3, M.frame, 1.3, 2.2, -6.0);    /* 유리-TW벽 경계 기둥 */
+    box(0.3, 4.4, 0.3, M.frame, 6.0, 2.2, -6.0);
+    box(0.3, 4.4, 0.3, M.frame, -6.0, 2.2, 6.0);
+    /* 통유리 */
+    addM(new THREE.PlaneGeometry(7.3, 4.4), M.glass, -2.35, 2.2, -5.98, 0, 0);
+    addM(new THREE.PlaneGeometry(3.8, 4.4), M.glass, -5.98, 2.2, -4.1, 0, Math.PI / 2);
+    /* 창틀 머리언 (층고 가득) */
+    [-6.0, -4.55, -3.1, -1.65, -0.2, 1.3].forEach((x) => box(0.1, 4.4, 0.16, M.frame, x, 2.2, -6.0));
+    [-6.0, -4.1, -2.2].forEach((z) => box(0.16, 4.4, 0.1, M.frame, -6.0, 2.2, z));
+    box(7.3, 0.1, 0.16, M.frame, -2.35, 4.34, -6.0);
+    box(7.3, 0.12, 0.2, M.frame, -2.35, 0.06, -6.0);
+    box(0.16, 0.1, 3.8, M.frame, -6.0, 4.34, -4.1);
+    box(0.2, 0.12, 3.8, M.frame, -6.0, 0.06, -4.1);
+    /* 벽 상단 · 바닥 간접 LED 트림 (천장 프레임 포함) */
+    box(12, 0.05, 0.06, M.ledA, 0, 4.33, -5.93);
+    box(0.06, 0.05, 12, M.ledA, -5.93, 4.33, 0);
+    box(0.05, 0.045, 8.2, M.ledB, -5.94, 0.07, 1.9);
+    box(7.3, 0.045, 0.05, M.ledC, -2.35, 0.07, -5.94);
+    box(0.05, 0.045, 3.8, M.ledC, -5.94, 0.07, -4.1);
+    /* 커튼 (유리·TV벽 경계) */
+    [0.78, 0.98, 1.17].forEach((x, i) => cyl(0.115, 0.13, 4.25, M.curtain, x, 2.13, -5.82, 10));
+
+    /* 스카이라인 백드롭 — 밤/낮 2장씩 교차 페이드 */
+    const skyNB = tr3SkyTex(THREE, false, 'back'), skyDB = tr3SkyTex(THREE, true, 'back');
+    const skyNL = tr3SkyTex(THREE, false, 'left'), skyDL = tr3SkyTex(THREE, true, 'left');
+    const skyNMat = bas({ map: skyNB, transparent: true, opacity: 1, depthWrite: false }); skyNMat.fog = false;
+    const skyDMat = bas({ map: skyDB, transparent: true, opacity: 0, depthWrite: false }); skyDMat.fog = false;
+    const skyLNMat = bas({ map: skyNL, transparent: true, opacity: 1, depthWrite: false }); skyLNMat.fog = false;
+    const skyLDMat = bas({ map: skyDL, transparent: true, opacity: 0, depthWrite: false }); skyLDMat.fog = false;
+    addM(new THREE.PlaneGeometry(26, 13), skyNMat, -1.5, 3.2, -10.6, 0, 0);
+    addM(new THREE.PlaneGeometry(26, 13), skyDMat, -1.5, 3.2, -10.5, 0, 0);
+    addM(new THREE.PlaneGeometry(26, 13), skyLNMat, -10.6, 3.2, 0.5, 0, Math.PI / 2);
+    addM(new THREE.PlaneGeometry(26, 13), skyLDMat, -10.5, 3.2, 0.5, 0, Math.PI / 2);
+    /* 한강 물빛 반짝임 (애니메이션 글린트) */
+    const glintMatN = bas({ color: 0xffd18a, transparent: true, opacity: 0.7, blending: THREE.AdditiveBlending, depthWrite: false });
+    const glintMatD = bas({ color: 0xffe2b8, transparent: true, opacity: 0.7, blending: THREE.AdditiveBlending, depthWrite: false });
+    const glints = [];
+    let gseed = 777;
+    const grnd = () => { gseed = (gseed * 1103515245 + 12345) & 0x7fffffff; return gseed / 0x7fffffff; };
+    for (let i = 0; i < 12; i++) {
+      const gx = -5.6 + grnd() * 6.6, gy = 0.75 + grnd() * 1.6;
+      const gm1 = glintMatN.clone(), gm2 = glintMatD.clone();
+      const m1 = addM(new THREE.PlaneGeometry(0.55 + grnd() * 0.5, 0.08), gm1, gx, gy, -8.7);
+      const m2 = addM(new THREE.PlaneGeometry(0.55 + grnd() * 0.5, 0.08), gm2, gx, gy, -8.65);
+      glints.push({ a: m1, b: m2, ma: gm1, mb: gm2, x: gx, y: gy, ph: grnd() * 6.3, sp: 1.2 + grnd() * 2.2, base: 0.5 + grnd() * 0.5 });
+    }
+    for (let i = 0; i < 10; i++) {
+      const gz = -5.8 + grnd() * 5.4, gy = 0.75 + grnd() * 1.6;
+      const gm1 = glintMatN.clone(), gm2 = glintMatD.clone();
+      const m1 = addM(new THREE.PlaneGeometry(0.55 + grnd() * 0.5, 0.08), gm1, -8.7, gy, gz, 0, Math.PI / 2);
+      const m2 = addM(new THREE.PlaneGeometry(0.55 + grnd() * 0.5, 0.08), gm2, -8.65, gy, gz, 0, Math.PI / 2);
+      glints.push({ a: m1, b: m2, ma: gm1, mb: gm2, x: gz, y: gy, ph: grnd() * 6.3, sp: 1.2 + grnd() * 2.2, base: 0.5 + grnd() * 0.5, left: true });
+    }
+
+    /* ══════════ 킹사이즈 침대 (왼쪽) ══════════ */
+    (function buildBed() {
+      const bx = -4.38, bz = -0.82;
+      box(2.62, 0.24, 2.5, M.bedF, bx, 0.3, bz);                       /* 프레임 */
+      box(2.7, 0.07, 2.56, M.chairD, bx, 0.17, bz);
+      box(2.42, 0.26, 2.32, M.mattr, bx, 0.55, bz);                    /* 매트리스 top 0.68 */
+      box(1.38, 0.12, 2.38, M.duvet, bx + 0.58, 0.72, bz);             /* 이불 */
+      box(0.5, 0.1, 2.34, M.duvet, bx + 0.2, 0.79, bz);                /* 이불 접은 단 */
+      /* 베개 3개 */
+      const pf = (x, z, rz, w) => { const m = box(w, 0.16, 0.78, M.pillow, x, 0.78, z); m.rotation.z = rz || 0; };
+      pf(-5.22, -1.42, 0.05, 0.72); pf(-5.22, -0.22, -0.05, 0.72); pf(-5.08, -0.82, 0.02, 0.56);
+      box(0.14, 1.34, 2.64, M.headb, -5.68, 0.98, bz);                 /* 헤드보드 */
+      box(0.16, 0.06, 2.66, M.gold, -5.66, 1.66, bz);
+      /* 침대 하단 간접 LED 언더글로우 */
+      box(2.56, 0.05, 0.05, M.ledB, bx, 0.06, bz + 1.29);
+      box(2.56, 0.05, 0.05, M.ledB, bx, 0.06, bz - 1.29);
+      box(0.05, 0.05, 2.56, M.ledB, bx + 1.31, 0.06, bz);
+      /* 협탁 2개 + 무드등 */
+      [[-5.45, -2.5], [-5.45, 0.9]].forEach(([nx, nz]) => {
+        box(0.62, 0.46, 0.62, M.woodD, nx, 0.33, nz);
+        box(0.66, 0.04, 0.66, M.marble, nx, 0.58, nz);
+        cyl(0.05, 0.07, 0.16, M.gold, nx, 0.68, nz, 10);
+        cyl(0.13, 0.17, 0.2, M.lampS, nx, 0.86, nz, 14);
+        box(0.3, 0.05, 0.02, M.gold, nx, 0.36, nz + 0.32);
+      });
+      /* 침대 러그 */
+      addM(new THREE.PlaneGeometry(3.4, 3.3), bedRugMat, -4.0, 0.012, -0.82, -Math.PI / 2);
+    })();
+
+    /* ══════════ 6모니터 L자 트레이딩 데스크 ══════════ */
+    const monCv = [], monTex = [];
+    (function buildDesk() {
+      /* 상판 */
+      box(4.5, 0.08, 1.15, M.desk, 0.1, 0.96, 2.625);                  /* 메인 */
+      box(0.8, 0.08, 2.3, M.desk, 2.75, 0.96, 2.05);                   /* L 리턴 */
+      box(4.5, 0.02, 1.15, M.deskD, 0.1, 0.91, 2.625);
+      /* 다리·모디스티 패널 */
+      box(0.1, 0.92, 1.05, M.deskD, -2.05, 0.46, 2.625);
+      box(0.1, 0.92, 2.2, M.deskD, 3.08, 0.46, 2.05);
+      box(4.4, 0.42, 0.06, M.deskD, 0.1, 0.7, 2.1);
+      box(0.06, 0.42, 2.2, M.deskD, 2.78, 0.7, 2.05);
+      /* 엣지 LED */
+      box(4.5, 0.035, 0.035, M.ledC, 0.1, 0.925, 3.21);
+      box(0.035, 0.035, 2.3, M.ledC, 3.16, 0.925, 2.05);
+      /* 키보드 · 마우스 · 패드 */
+      box(0.52, 0.035, 0.18, M.screenB, 0.2, 1.02, 3.03);
+      for (let i = 0; i < 11; i++) box(0.03, 0.012, 0.03, M.ledC, 0.2 - 0.225 + i * 0.045, 1.042, 3.0);
+      box(0.2, 0.01, 0.22, M.chairD, 0.63, 1.005, 3.02);
+      const mouse = sph(0.07, M.chair, 0.63, 1.03, 3.02, 0.8, 0.5, 1.2); mouse.rotation.y = 0.15;
+      /* 데스크 위 컵라면 · 커피 머그 · 스탠드 조명 · 메모 */
+      cyl(0.115, 0.09, 0.22, M.cup, -1.5, 1.11, 2.98, 14);
+      cyl(0.118, 0.112, 0.07, M.cupR, -1.5, 1.15, 2.98, 14);
+      cyl(0.12, 0.12, 0.015, M.cup, -1.5, 1.228, 2.98, 14);
+      cyl(0.085, 0.08, 0.14, M.mugs, 1.72, 1.07, 2.95, 14);
+      const mh = addM(new THREE.TorusGeometry(0.05, 0.014, 6, 12), M.mugs, 1.81, 1.07, 2.95, 0, 0, 0); mh.rotation.y = 0.2;
+      box(0.3, 0.02, 0.2, M.pan || M.slat, -0.63, 1.01, 2.98);
+      /* 작은 스탠드 조명 */
+      cyl(0.1, 0.12, 0.03, M.chairD, 2.55, 1.015, 2.8, 14);
+      const apole = cyl(0.018, 0.018, 0.42, M.metal, 2.55, 1.23, 2.82, 8); apole.rotation.x = 0.2;
+      const shade = addM(new THREE.ConeGeometry(0.1, 0.16, 14, 1, true), M.lampS, 2.55, 1.44, 2.74, 0.5);
+      box(0.03, 0.02, 0.03, M.lampS, 2.55, 1.40, 2.76);
+      /* 인체공학 게이밍 체어 */
+      box(0.74, 0.12, 0.7, M.chair, 0.2, 0.54, 3.74);
+      box(0.7, 0.1, 0.64, M.chairD, 0.2, 0.62, 3.74);
+      const back = box(0.74, 0.7, 0.13, M.chair, 0.2, 0.93, 4.14); back.rotation.x = -0.1;
+      box(0.5, 0.05, 0.14, M.gold, 0.2, 1.04, 4.19);
+      const hrest = box(0.36, 0.16, 0.1, M.chairD, 0.2, 1.34, 4.2); hrest.rotation.x = -0.1;
+      [-1, 1].forEach((s) => {
+        box(0.07, 0.2, 0.07, M.chairD, 0.2 + s * 0.42, 0.72, 3.86);
+        box(0.09, 0.06, 0.5, M.chair, 0.2 + s * 0.42, 0.84, 3.84);
+      });
+      cyl(0.05, 0.06, 0.4, M.metal, 0.2, 0.3, 3.76, 10);
+      cyl(0.34, 0.38, 0.05, M.chairD, 0.2, 0.06, 3.76, 14);
+      /* 6모니터 — 실제 실시간 시세 CanvasTexture */
+      for (let i = 0; i < 6; i++) {
+        const cv = document.createElement('canvas'); cv.width = 512; cv.height = 320;
+        const g2 = cv.getContext('2d');
+        const tex = new THREE.CanvasTexture(cv);
+        try { if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace; } catch (_) {}
+        tex.minFilter = THREE.LinearFilter; tex.generateMipmaps = false;
+        monCv.push(cv); monTex.push({ cv, g: g2, tex, sig: '' });
+      }
+      const MDEF = [
+        /* top row: left, center, right */
+        { x: -0.94, y: 2.72, z: 2.32, ry: 0.46, rx: -0.12, i: 0 },
+        { x: 0.2, y: 2.72, z: 2.16, ry: 0, rx: -0.14, i: 1 },
+        { x: 1.34, y: 2.72, z: 2.32, ry: -0.46, rx: -0.12, i: 2 },
+        { x: -0.94, y: 1.95, z: 2.44, ry: 0.46, rx: 0, i: 3 },
+        { x: 0.2, y: 1.95, z: 2.28, ry: 0, rx: 0, i: 4 },
+        { x: 1.34, y: 1.95, z: 2.44, ry: -0.46, rx: 0, i: 5 },
+      ];
+      const monMat = monTex.map((m) => bas({ map: m.tex }));
+      MDEF.forEach((d) => {
+        const grp = new THREE.Group(); grp.position.set(d.x, d.y, d.z); grp.rotation.set(d.rx, d.ry, 0); scene.add(grp);
+        box(1.14, 0.77, 0.06, M.screenB, 0, 0, 0, grp);
+        box(1.15, 0.025, 0.065, M.ledC, 0, -0.39, 0.001, grp);
+        const sc = addM(new THREE.PlaneGeometry(1.05, 0.68), monMat[d.i], 0, 0, 0.036, 0, 0, 0, grp);
+        sc.userData.mon = d.i;
+        /* 스탠드 기둥 */
+        const poleH = d.y > 2.4 ? 2.3 : 0.62;
+        cyl(0.035, 0.045, poleH, M.chairD, d.x, d.y - 0.4 - poleH / 2 + 0.02, d.z - 0.08, 8);
+      });
+    })();
+
+    /* ══════════ 소파 · 거실 테이블 · 벽걸이 TV ══════════ */
+    const tvCv = document.createElement('canvas'); tvCv.width = 768; tvCv.height = 432;
+    const tvTex = new THREE.CanvasTexture(tvCv);
+    try { if (THREE.SRGBColorSpace) tvTex.colorSpace = THREE.SRGBColorSpace; } catch (_) {}
+    tvTex.minFilter = THREE.LinearFilter; tvTex.generateMipmaps = false;
+    const tvM = { cv: tvCv, g: tvCv.getContext('2d'), tex: tvTex, sig: '' };
+    const tvScreenMat = bas({ map: tvTex });
+    const tvBackMat = bas({ map: sp3GlowTex(THREE), transparent: true, opacity: 0.75, blending: THREE.AdditiveBlending, depthWrite: false, color: 0xa066ff });
+    (function buildLiving() {
+      /* 소파 (L자) */
+      box(2.95, 0.2, 1.25, M.sofaD, 3.47, 0.3, 2.32);
+      [2.5, 3.47, 4.44].forEach((sx) => box(0.94, 0.15, 1.12, M.sofa, sx, 0.46, 2.3));
+      box(2.95, 0.78, 0.28, M.sofaD, 3.47, 0.78, 2.96);
+      [2.5, 3.47, 4.44].forEach((sx) => box(0.92, 0.5, 0.16, M.sofa, sx, 0.84, 2.78));
+      box(0.24, 0.54, 1.3, M.sofaD, 1.98, 0.5, 2.3);
+      /* 챠이즈 (오른쪽, TV 쪽으로 길게) */
+      box(1.0, 0.2, 1.3, M.sofaD, 4.45, 0.3, 1.05);
+      box(0.94, 0.15, 1.22, M.sofa, 4.45, 0.46, 1.05);
+      box(0.24, 0.54, 2.6, M.sofaD, 5.03, 0.5, 1.65);
+      /* 쿠션 */
+      const c1 = box(0.42, 0.42, 0.14, M.pillow, 2.55, 0.74, 2.62); c1.rotation.z = 0.2;
+      const c2 = box(0.42, 0.42, 0.14, M.sofa, 4.15, 0.74, 2.62); c2.rotation.z = -0.18;
+      const c3 = box(0.42, 0.42, 0.14, M.pillow, 4.78, 0.72, 1.3); c3.rotation.y = 1.4; c3.rotation.z = 0.2;
+      /* 러그 (밤/낮 교차 페이드) */
+      rugNMat = bas({ map: texRug[0], transparent: true, opacity: 1, depthWrite: false });
+      rugDMat = bas({ map: texRug[1], transparent: true, opacity: 0, depthWrite: false });
+      addM(new THREE.PlaneGeometry(4.9, 3.7), rugNMat, 3.55, 0.013, 1.55, -Math.PI / 2);
+      addM(new THREE.PlaneGeometry(4.9, 3.7), rugDMat, 3.55, 0.016, 1.55, -Math.PI / 2);
+      /* 거실 테이블 */
+      box(1.3, 0.05, 0.8, M.marble, 3.6, 0.4, 0.95);
+      box(1.1, 0.03, 0.62, M.chairD, 3.6, 0.36, 0.95);
+      [[-0.55, -0.3], [0.55, -0.3], [-0.55, 0.3], [0.55, 0.3]].forEach(([dx, dz]) => cyl(0.025, 0.025, 0.36, M.gold, 3.6 + dx, 0.18, 0.95 + dz, 8));
+      box(0.5, 0.025, 0.34, M.gold, 3.4, 0.435, 0.95);
+      cyl(0.06, 0.05, 0.09, M.mugs, 3.85, 0.47, 0.9, 12);
+      box(0.16, 0.03, 0.06, M.screenB, 3.45, 0.46, 1.02);
+      /* 벽걸이 TV + 보라/골드 백라이트 */
+      addM(new THREE.PlaneGeometry(4.6, 3.0), tvBackMat, 3.65, 2.36, -5.96, 0, 0);
+      box(3.64, 2.1, 0.09, M.screenB, 3.65, 2.36, -5.9);
+      addM(new THREE.PlaneGeometry(3.42, 1.92), tvScreenMat, 3.65, 2.36, -5.85, 0, 0);
+      /* TV 콘솔 */
+      box(3.8, 0.46, 0.55, M.woodD, 3.65, 0.3, -5.66);
+      box(3.84, 0.04, 0.58, M.marble, 3.65, 0.55, -5.66);
+      box(1.7, 0.1, 0.16, M.screenB, 3.65, 0.62, -5.62);
+      cyl(0.07, 0.1, 0.24, M.pot, 2.05, 0.7, -5.66, 12);
+      sph(0.12, M.plant, 2.05, 0.9, -5.66, 1, 0.9, 1);
+      box(0.22, 0.3, 0.18, M.chairD, 5.2, 0.73, -5.66);
+    })();
+
+    /* ══════════ 미니바 아일랜드 (중앙 안쪽) ══════════ */
+    (function buildBar() {
+      box(2.3, 1.0, 1.1, M.wood, 0.55, 0.5, -3.8);
+      box(2.46, 0.08, 1.26, M.marble, 0.55, 1.04, -3.8);
+      box(2.34, 0.04, 0.04, M.ledB, 0.55, 0.12, -3.23);
+      box(2.34, 0.035, 0.035, M.ledC, 0.55, 0.985, -3.24);
+      /* 바 스툴 2개 */
+      [[0.55, -2.52], [1.38, -2.52]].forEach(([sx, sz]) => {
+        cyl(0.22, 0.22, 0.09, M.chair, sx, 0.68, sz, 16);
+        cyl(0.03, 0.03, 0.62, M.gold, sx, 0.33, sz, 8);
+        cyl(0.2, 0.24, 0.05, M.chairD, sx, 0.03, sz, 14);
+      });
+      /* 에스프레소 머신 */
+      box(0.44, 0.36, 0.36, M.metal, 1.38, 1.27, -3.96);
+      box(0.48, 0.06, 0.4, M.chairD, 1.38, 1.47, -3.96);
+      box(0.2, 0.06, 0.18, M.gold, 1.38, 1.08, -3.74);
+      cyl(0.05, 0.045, 0.08, M.cup, 1.38, 1.13, -3.74, 10);
+      /* 컵라면 진열 선반 (2단 × 3개) */
+      box(0.04, 0.62, 0.3, M.woodD, -0.42, 1.39, -4.04); box(0.04, 0.62, 0.3, M.woodD, 0.36, 1.39, -4.04);
+      box(0.86, 0.03, 0.3, M.woodD, -0.03, 1.3, -4.04); box(0.86, 0.03, 0.3, M.woodD, -0.03, 1.62, -4.04);
+      const cc = [M.cupR, M.cup, M.cupR, M.gold, M.cupR, M.cup];
+      for (let i = 0; i < 6; i++) {
+        const cx = -0.3 + (i % 3) * 0.27, cy = i < 3 ? 1.39 : 1.71;
+        cyl(0.075, 0.06, 0.15, cc[i], cx, cy, -4.02, 12);
+        cyl(0.078, 0.074, 0.045, i % 2 ? M.cupR : M.gold, cx, cy + 0.025, -4.02, 12);
+      }
+      /* 미니 냉장고 (LED 유리문) */
+      box(0.72, 1.25, 0.72, M.chairD, 2.35, 0.62, -3.95);
+      addM(new THREE.PlaneGeometry(0.56, 0.95), M.fridge, 2.35, 0.66, -3.58, 0, 0);
+      box(0.04, 0.4, 0.04, M.gold, 2.62, 0.66, -3.55);
+      /* 펜던트 조명 3개 */
+      [-0.15, 0.55, 1.25].forEach((px) => {
+        cyl(0.012, 0.012, 1.6, M.frame, px, 3.5, -3.8, 6);
+        cyl(0.06, 0.17, 0.2, M.lampS, px, 2.75, -3.8, 14);
+        sph(0.055, M.lamp, px, 2.64, -3.8);
+      });
+    })();
+
+    /* ══════════ 화분 · 소품 ══════════ */
+    (function buildDecor() {
+      const plant = (px, pz, s) => {
+        const gg = new THREE.Group(); gg.position.set(px, 0, pz); gg.scale.setScalar(s || 1); scene.add(gg);
+        cyl(0.2, 0.15, 0.34, M.pot, 0, 0.17, 0, 14, gg);
+        for (let i = 0; i < 7; i++) {
+          const a = (i / 7) * Math.PI * 2;
+          const leaf = addM(new THREE.SphereGeometry(0.14, 8, 6), i % 2 ? M.plant : M.plantD, Math.sin(a) * 0.2, 0.62 + (i % 3) * 0.12, Math.cos(a) * 0.2, 0, 0, 0, gg);
+          leaf.scale.set(0.55, 1.7, 0.16); leaf.rotation.y = a; leaf.rotation.z = 0.42 * Math.sin(a);
+        }
+        const trunk = cyl(0.035, 0.05, 0.5, M.woodD, 0, 0.55, 0, 8, gg);
+      };
+      plant(-2.15, -5.25, 1.15); plant(1.5, -5.05, 0.82); plant(5.45, 4.72, 1.05); plant(-5.35, 4.95, 0.95); plant(-5.5, -2.32, 0.72);
+      /* 바닥 조명 (소파 옆) */
+      cyl(0.18, 0.22, 0.04, M.chairD, 5.35, 0.03, 3.9, 14);
+      cyl(0.025, 0.025, 1.5, M.gold, 5.35, 0.8, 3.9, 8);
+      const sh = addM(new THREE.ConeGeometry(0.22, 0.3, 16, 1, true), M.lampS, 5.35, 1.66, 3.9, 0);
+      /* 벽 아트 (TV 반대쪽 패널 벽) */
+      box(0.03, 0.9, 1.3, M.gold, -5.93, 2.6, 2.4);
+      box(0.045, 0.78, 1.18, M.slat, -5.92, 2.6, 2.4);
+    })();
+
+    /* ══════════ 아바타 (내 캐릭터 — 남/여 공유) ══════════ */
+    const avatar = tr3BuildAvatar(THREE, scene, { isMe: true, sex: 'male' });
+    /* 손에 드는 소품 4종 (컵라면 · 커피 머그 · 에스프레소 · 맥주) */
+    const cupG = new THREE.Group(); scene.add(cupG);
+    const cupRamen = new THREE.Group(); cupRamen.visible = false; cupG.add(cupRamen);
+    cyl(0.115, 0.09, 0.2, M.cup, 0, 0.1, 0, 14, cupRamen);
+    cyl(0.119, 0.112, 0.065, M.cupR, 0, 0.13, 0, 14, cupRamen);
+    cyl(0.115, 0.115, 0.02, M.gold, 0, 0.205, 0, 14, cupRamen);
+    sph(0.095, M.gold, 0, 0.2, 0, 1, 0.22, 1, cupRamen);
+    const cupMug = new THREE.Group(); cupMug.visible = false; cupG.add(cupMug);
+    cyl(0.08, 0.075, 0.13, M.mugs, 0, 0.065, 0, 14, cupMug);
+    addM(new THREE.TorusGeometry(0.045, 0.013, 6, 12), M.mugs, 0.085, 0.065, 0, 0, 0, 0, cupMug);
+    cyl(0.07, 0.07, 0.012, M.woodD, 0, 0.125, 0, 12, cupMug);
+    const cupEsp = new THREE.Group(); cupEsp.visible = false; cupG.add(cupEsp);
+    cyl(0.06, 0.045, 0.08, M.mugs, 0, 0.04, 0, 12, cupEsp);
+    cyl(0.062, 0.062, 0.012, M.woodD, 0, 0.075, 0, 12, cupEsp);
+    addM(new THREE.TorusGeometry(0.03, 0.01, 6, 10), M.mugs, 0.066, 0.045, 0, 0, 0, 0, cupEsp);
+    const cupBeer = new THREE.Group(); cupBeer.visible = false; cupG.add(cupBeer);
+    cyl(0.075, 0.065, 0.2, M.beer, 0, 0.1, 0, 14, cupBeer);
+    sph(0.078, M.foam, 0, 0.21, 0, 1, 0.42, 1, cupBeer);
+    addM(new THREE.TorusGeometry(0.06, 0.012, 6, 12), M.mugs, 0.085, 0.1, 0, 0, 0, 0, cupBeer);
+    /* 젓가락 2개 */
+    const chopG = new THREE.Group(); chopG.visible = false; scene.add(chopG);
+    [-0.02, 0.02].forEach((dx) => { const c = cyl(0.008, 0.006, 0.3, M.woodD, dx, 0, 0, 6, chopG); c.rotation.x = Math.PI / 2 - 0.3; });
+    /* 이불 덮개 (잘 때 몸 위로) */
+    const blanket = box(1.08, 0.11, 2.36, M.duvet, -3.62, 0.87, -0.82); blanket.visible = false;
+    /* Zzz */
+    const zzTex = sp3Tex(THREE, 128, 128, (x) => {
+      x.clearRect(0, 0, 128, 128);
+      x.font = '900 96px ' + FONT; x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.lineWidth = 10; x.strokeStyle = 'rgba(20,24,60,.85)'; x.strokeText('Z', 64, 66);
+      x.fillStyle = '#eaf2ff'; x.fillText('Z', 64, 66);
+    });
+    const zzMat = bas({ map: zzTex, transparent: true, opacity: 0.9, depthWrite: false });
+    const zzz = [];
+    for (let i = 0; i < 4; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: zzTex, transparent: true, depthWrite: false })); s.visible = false; s.scale.set(0.32, 0.32, 1); scene.add(s); zzz.push(s); }
+
+    /* ══════════ 파티클 — 풀매수 상승 화살표·불꽃 / 손절 눈물 / 김 모락모락 ══════════ */
+    const arrMat = bas({ color: 0xff6a5a }), arrMatG = bas({ color: 0x5bffa0 });
+    const arrows = [];
+    for (let i = 0; i < 10; i++) {
+      const ag = new THREE.Group();
+      const cone = addM(new THREE.ConeGeometry(0.09, 0.2, 4), i % 3 ? arrMat : arrMatG, 0, 0.1, 0, 0, 0, 0, ag);
+      addM(Bg(0.055, 0.2, 0.055), i % 3 ? arrMat : arrMatG, 0, -0.1, 0, 0, 0, 0, ag);
+      ag.visible = false; scene.add(ag); arrows.push(ag);
+    }
+    const flameMat = bas({ map: sp3GlowTex(THREE), color: 0xff9a3c, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false });
+    const flames = [];
+    for (let i = 0; i < 12; i++) { const f = addM(new THREE.PlaneGeometry(0.34, 0.34), flameMat, 0, 0, 0); f.visible = false; flames.push(f); }
+    const tearMat = bas({ color: 0x7fc8ff, transparent: true, opacity: 0.9 });
+    const tears = [];
+    for (let i = 0; i < 7; i++) { const t2 = sph(0.05, tearMat, 0, -10, 0, 0.8, 1.3, 0.8); t2.visible = false; tears.push(t2); }
+    const steamMat = bas({ map: sp3GlowTex(THREE), color: 0xffffff, transparent: true, opacity: 0.4, blending: THREE.AdditiveBlending, depthWrite: false });
+    const steam = [];
+    for (let i = 0; i < 10; i++) { const s = addM(new THREE.PlaneGeometry(0.32, 0.32), steamMat, 0, -10, 0); s.visible = false; steam.push(s); }
+
+    /* ══════════ 카메라 ══════════ */
+    const cam = Object.assign({}, TR3_CAM.overview);
+    const orbit = { az: 0, el: 0, tAz: 0, tEl: 0 };
+    let lastGoal = '';
+    let qaCam = null;
+    function fitCam() {
+      const c = TR3_CAM[lastGoal] || TR3_CAM.overview;
+      const a = D.w / Math.max(1, D.h);
+      const base = 1.333;
+      let dist = c.dist;
+      if (a < base) dist *= Math.min(2.3, base / a);
+      return { tx: c.tx, ty: c.ty, tz: c.tz, az: c.az + orbit.az, el: clamp(c.el + orbit.el, 0.1, 1.3), dist, fov: c.fov };
+    }
+    function applyCam() {
+      const d = { x: Math.sin(cam.az) * Math.cos(cam.el), y: Math.sin(cam.el), z: Math.cos(cam.az) * Math.cos(cam.el) };
+      camera.position.set(cam.tx + d.x * cam.dist, cam.ty + d.y * cam.dist, cam.tz + d.z * cam.dist);
+      camera.lookAt(cam.tx, cam.ty, cam.tz);
+      if (camera.fov !== cam.fov) camera.fov = cam.fov;
+      camera.aspect = D.w / Math.max(1, D.h);
+      camera.updateProjectionMatrix();
+    }
+    /* 드래그 오빗 + 바닥 탭 이동 */
+    let drag = null;
+    const ray = new THREE.Raycaster(); const ndc = new THREE.Vector2();
+    canvas.addEventListener('pointerdown', (e) => {
+      drag = { x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, moved: 0, t: performance.now(), pid: e.pointerId };
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!drag || e.pointerId !== drag.pid) return;
+      const dx = e.clientX - drag.lx, dy = e.clientY - drag.ly;
+      drag.lx = e.clientX; drag.ly = e.clientY; drag.moved += Math.abs(dx) + Math.abs(dy);
+      if (drag.moved > 7) {
+        orbit.tAz = clamp(orbit.tAz - dx * 0.0045, -0.62, 0.62);
+        orbit.tEl = clamp(orbit.tEl + dy * 0.003, -0.3, 0.32);
+      }
+    });
+    const endDrag = (e) => {
+      if (!drag || (e && e.pointerId !== undefined && e.pointerId !== drag.pid)) return;
+      const moved = drag.moved, dur = performance.now() - drag.t; drag = null;
+      if (moved < 9 && dur < 600 && e) {
+        try {
+          const r = canvas.getBoundingClientRect();
+          ndc.x = ((e.clientX - r.left) / r.width) * 2 - 1; ndc.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+          ray.setFromCamera(ndc, camera);
+          const o = ray.ray.origin, dir = ray.ray.direction;
+          if (dir.y < -0.001) {
+            const tt = -o.y / dir.y; const wx = o.x + dir.x * tt, wz = o.z + dir.z * tt;
+            if (wx > -5.4 && wx < 5.4 && wz > -5.4 && wz < 5.4 && typeof S.onFloorTap === 'function') S.onFloorTap(wx, wz);
+          }
+        } catch (_) {}
+      }
+    };
+    canvas.addEventListener('pointerup', endDrag);
+    canvas.addEventListener('pointercancel', () => { drag = null; });
+
+    /* ══════════ 아바타 포즈 ══════════ */
+    function poseAvatar(dt) {
+      const t = S.time, pl = S.player, pose = pl.pose;
+      const a = avatar._a;
+      const blinkPh = (t * 0.71 + 1.3) % 3.9;
+      const blink = blinkPh < 0.11 ? 0.08 : 1;
+      const T2 = { lean: 0, headX: 0, headY: Math.sin(t * 0.55) * 0.16, aLx: Math.sin(t * 1.2) * 0.05, aLz: 0.1, aRx: -Math.sin(t * 1.2) * 0.05, aRz: -0.1, lLx: 0, lLz: 0.02, lRx: 0, lRz: -0.02, rotZ: 0, y: 0, eye: blink, blush: 0, bob: 0 };
+      let lying = false;
+      if (pose === 'walk') {
+        const sw = Math.sin(pl.walk);
+        T2.lLx = sw * 0.62; T2.lRx = -sw * 0.62; T2.aLx = -sw * 0.5; T2.aRx = sw * 0.5;
+        T2.bob = Math.abs(Math.sin(pl.walk)) * 0.055; T2.lean = 0.07; T2.headY = 0;
+      } else if (pose === 'sit' || pose === 'buy' || pose === 'sell' || pose === 'ramen' || pose === 'coffee') {
+        T2.y = 0.02; T2.lLx = -1.52; T2.lRx = -1.52; T2.lLz = 0.1; T2.lRz = -0.1;
+        if (pose === 'sit') {
+          T2.lean = 0.06 + Math.sin(t * 1.4) * 0.012;
+          T2.aLx = -1.12 + Math.sin(t * 9.5) * 0.08; T2.aRx = -1.12 + Math.sin(t * 9.5 + 1.4) * 0.08;
+          T2.aLz = 0.3; T2.aRz = -0.3; T2.headX = 0.05 + Math.sin(t * 0.8) * 0.025; T2.headY = Math.sin(t * 0.42) * 0.16;
+        } else if (pose === 'buy') {
+          T2.lean = 0.15; T2.aLx = -1.28 + Math.sin(t * 27) * 0.26; T2.aRx = -1.28 + Math.sin(t * 27 + 2.1) * 0.26;
+          T2.aLz = 0.28; T2.aRz = -0.28; T2.headX = 0.08 + Math.sin(t * 13.5) * 0.05; T2.headY = Math.sin(t * 7) * 0.1; T2.eye = 1;
+        } else if (pose === 'sell') {
+          T2.lean = 0.66 + Math.sin(t * 12) * 0.025; T2.headX = 0.48 + Math.sin(t * 12) * 0.04; T2.headY = Math.sin(t * 6) * 0.08;
+          T2.aLx = -1.38; T2.aRx = -1.38; T2.aLz = 0.44; T2.aRz = -0.44; T2.eye = 0;
+        } else if (pose === 'ramen') {
+          T2.lean = 0.05; T2.headX = 0.1 + 0.05 * Math.sin(t * 4.2); T2.aLx = -1.12; T2.aLz = 0.3;
+          T2.aRx = -1.62 + 0.24 * Math.sin(t * 4.2); T2.aRz = -0.24; T2.eye = 0.55 + 0.2 * Math.abs(Math.sin(t * 2.1));
+        } else if (pose === 'coffee') {
+          const c = (t % 3.4) / 3.4;
+          const up2 = c < 0.12 ? 0 : (c < 0.34 ? (c - 0.12) / 0.22 : (c < 0.56 ? 1 : (c < 0.78 ? 1 - (c - 0.56) / 0.22 : 0)));
+          T2.aRx = -1.1 - 0.85 * up2; T2.aRz = -0.22 - 0.12 * up2; T2.aLx = -1.05; T2.aLz = 0.3;
+          T2.headX = -0.14 * up2 + 0.04; T2.lean = 0.05;
+        }
+      } else if (pose === 'sofa') {
+        T2.y = -0.05; T2.lLx = -1.42; T2.lRx = -1.42; T2.lLz = 0.14; T2.lRz = -0.14;
+        T2.lean = -0.1; T2.aLx = -0.52; T2.aRx = -0.52; T2.aLz = 0.16; T2.aRz = -0.16;
+        T2.headY = Math.sin(t * 0.36) * 0.28; T2.headX = 0.02;
+        if (!S.tvOn) { T2.eye = blink; T2.headX = 0.16; T2.lean = -0.16; }
+      } else if (pose === 'bar') {
+        T2.y = 0.12; T2.lLx = -1.3; T2.lRx = -1.3; T2.lLz = 0.26; T2.lRz = -0.26;
+        T2.lean = 0.05 + Math.sin(t * 1.5) * 0.02; T2.headX = 0.08 + Math.sin(t * 0.9) * 0.03; T2.headY = Math.sin(t * 0.5) * 0.26;
+        T2.blush = 1; T2.aLx = -1.06; T2.aLz = 0.3;
+        if (pl.cup === 'ramen') { T2.aRx = -1.58 + 0.22 * Math.sin(t * 4.2); T2.aRz = -0.24; T2.headX += 0.04; T2.eye = 0.6 + 0.2 * Math.abs(Math.sin(t * 2.1)); }
+        else if (pl.cup === 'espresso') {
+          const c2 = (t % 3.8) / 3.8;
+          const up = c2 < 0.15 ? 0 : (c2 < 0.36 ? (c2 - 0.15) / 0.21 : (c2 < 0.56 ? 1 : (c2 < 0.77 ? 1 - (c2 - 0.56) / 0.21 : 0)));
+          T2.aRx = -1.05 - 0.82 * up; T2.aRz = -0.22 - 0.1 * up; T2.headX += -0.12 * up;
+        } else { T2.aRx = -1.2 + 0.1 * Math.sin(t * 3.2); T2.aRz = -0.26; T2.headX -= 0.05; }
+      } else if (pose === 'bed') {
+        lying = true; T2.rotZ = Math.PI / 2; T2.eye = 0; T2.lean = 0.02 + Math.sin(t * 1.25) * 0.025; T2.aLx = -0.3; T2.aRx = -0.3; T2.aLz = 0.22; T2.aRz = -0.22;
+        T2.headX = 0.06; T2.headY = 0.04; T2.lLx = 0.04; T2.lRx = -0.04;
+      } else if (pose === 'window') {
+        T2.aLx = 0.34; T2.aRx = 0.34; T2.aLz = 0.12; T2.aRz = -0.12; T2.headX = -0.14 + Math.sin(t * 0.7) * 0.03; T2.headY = Math.sin(t * 0.34) * 0.42; T2.lean = -0.04 + Math.sin(t * 0.9) * 0.015;
+      }
+      const k = Math.min(1, dt * 10);
+      for (const key in T2) a[key] += (T2[key] - a[key]) * (key === 'rotZ' ? Math.min(1, dt * 7) : k);
+      const g = avatar.g;
+      g.position.set(pl.x, (lying ? 0.86 : 0) + a.y + a.bob, pl.z);
+      pChar.position.set(pl.x + Math.sin(pl.dir) * 1.15 + Math.cos(pl.dir) * 0.55, (lying ? 0.86 : 0) + 2.15 + a.y, pl.z + Math.cos(pl.dir) * 1.15 - Math.sin(pl.dir) * 0.55);
+      pChar.intensity = 4.2 * (1 - 0.45 * S.dimK);
+      g.rotation.y = pl.dir;
+      g.rotation.z = a.rotZ;
+      avatar.body.rotation.x = a.lean;
+      avatar.body.position.y = 0.56;
+      avatar.head.rotation.x = a.headX; avatar.head.rotation.y = a.headY;
+      avatar.armL.rotation.x = a.aLx; avatar.armL.rotation.z = a.aLz;
+      avatar.armR.rotation.x = a.aRx; avatar.armR.rotation.z = a.aRz;
+      avatar.legL.rotation.x = a.lLx; avatar.legL.rotation.z = a.lLz;
+      avatar.legR.rotation.x = a.lRx; avatar.legR.rotation.z = a.lRz;
+      for (let i = 0; i < avatar.eyes.length; i++) avatar.eyes[i].scale.y = Math.max(0.07, a.eye);
+      avatar.blushMat.opacity = 0.13 + 0.6 * a.blush;
+      avatar.shadow.visible = !lying;
+      if (avatar.ring) { avatar.ring.visible = !lying; avatar.ring.material.opacity = 0.35 + 0.25 * Math.abs(Math.sin(t * 2.2)); }
+      blanket.visible = lying;
+      if (lying) blanket.position.y = 0.86 + Math.sin(t * 1.25) * 0.012;
+    }
+    function localPt(lx, ly, lz) {
+      const pl = S.player, d = pl.dir, c = Math.cos(d), s = Math.sin(d);
+      return { x: pl.x + lx * c + lz * s, y: ly, z: pl.z - lx * s + lz * c };
+    }
+
+    /* ══════════ 화면(모니터·TV) 갱신 ══════════ */
+    let scrRows = [], scrMode = 'stock', scrLive = 0;
+    function updateScreens(rows, mode, liveAt) {
+      scrRows = rows || []; scrMode = mode || 'stock'; scrLive = liveAt || 0;
+      for (let i = 0; i < 6; i++) tr3DrawMonitor(monTex[i], scrRows[i], i, scrMode);
+      tr3DrawTV(tvM, scrRows, scrMode, S.tvOn, scrLive, LANG);
+    }
+    function refreshTV() { tr3DrawTV(tvM, scrRows, scrMode, S.tvOn, scrLive, LANG); }
+
+    /* ══════════ 렌더 ══════════ */
+    function render(dt) {
+      const t = S.time;
+      S.themeK += (S.themeGoal - S.themeK) * Math.min(1, dt * 3.0);
+      S.dimK += (S.dimGoal - S.dimK) * Math.min(1, dt * 2.4);
+      applyTheme(S.themeK, S.dimK);
+      /* 카메라 — 목표로 부드럽게 */
+      if (lastGoal !== S.camGoal) { lastGoal = S.camGoal; orbit.az = orbit.el = orbit.tAz = orbit.tEl = 0; }
+      orbit.az += (orbit.tAz - orbit.az) * Math.min(1, dt * 7); orbit.el += (orbit.tEl - orbit.el) * Math.min(1, dt * 7);
+      const tg = qaCam ? { tx: qaCam.tx, ty: qaCam.ty, tz: qaCam.tz, az: qaCam.az, el: qaCam.el, dist: qaCam.dist, fov: qaCam.fov || 30 } : fitCam(), kc = 1 - Math.exp(-dt * 3.2);
+      cam.tx += (tg.tx - cam.tx) * kc; cam.ty += (tg.ty - cam.ty) * kc; cam.tz += (tg.tz - cam.tz) * kc;
+      cam.az += (tg.az - cam.az) * kc; cam.el += (tg.el - cam.el) * kc; cam.dist += (tg.dist - cam.dist) * kc; cam.fov += (tg.fov - cam.fov) * kc;
+      applyCam();
+      poseAvatar(dt);
+      /* 소품 — 손에 든 컵/젓가락 */
+      const pl = S.player, pose = pl.pose;
+      const showCup = (pose === 'ramen' || pose === 'coffee' || pose === 'bar');
+      cupG.visible = showCup;
+      cupRamen.visible = showCup && ((pose === 'ramen') || (pose === 'bar' && pl.cup === 'ramen'));
+      cupMug.visible = showCup && pose === 'coffee';
+      cupEsp.visible = showCup && pose === 'bar' && pl.cup === 'espresso';
+      cupBeer.visible = showCup && pose === 'bar' && pl.cup === 'beer';
+      chopG.visible = showCup && ((pose === 'ramen') || (pose === 'bar' && pl.cup === 'ramen'));
+      let cupPt = null;
+      if (showCup) {
+        if (pose === 'ramen' || pose === 'bar') cupPt = localPt(pose === 'bar' ? -0.36 : -0.44, (pose === 'bar' ? 1.52 : 1.5) + Math.sin(t * 4.2) * 0.02, 0.2);
+        else {
+          const c3 = (t % 3.4) / 3.4;
+          const up3 = c3 < 0.12 ? 0 : (c3 < 0.34 ? (c3 - 0.12) / 0.22 : (c3 < 0.56 ? 1 : (c3 < 0.78 ? 1 - (c3 - 0.56) / 0.22 : 0)));
+          cupPt = localPt(0.44, 1.32 + up3 * 0.5, 0.22 - up3 * 0.06);
+        }
+        cupG.position.set(cupPt.x, cupPt.y - 0.2, cupPt.z);
+        cupG.rotation.y = pl.dir;
+        const cp = localPt(0.42, 1.6 + Math.sin(t * 4.2) * 0.07, 0.24);
+        chopG.position.set(cp.x, cp.y, cp.z); chopG.rotation.y = pl.dir;
+      }
+      /* Zzz (침대) */
+      const sleepOn = pose === 'bed';
+      for (let i = 0; i < zzz.length; i++) {
+        const s = zzz[i];
+        if (!sleepOn) { s.visible = false; continue; }
+        const k = ((t * 0.42 + i * 0.25) % 1);
+        s.visible = true;
+        const hx = pl.x - 1.05 + k * 0.75, hy = 1.22 + k * 1.05, hz = pl.z + 0.32 + Math.sin(k * 5 + i) * 0.14;
+        s.position.set(hx, hy, hz);
+        const sc = 0.3 + k * 0.5; s.scale.set(sc, sc, 1);
+        s.material.opacity = Math.max(0, (1 - k * 0.92)) * 0.95;
+      }
+      /* 🔥 풀매수 / 📉 손절 파티클 */
+      const buyOn = pose === 'buy', sellOn = pose === 'sell';
+      S.flash += ((buyOn ? 1 : sellOn ? 1 : 0) - S.flash) * Math.min(1, dt * 6);
+      if (buyOn) S.flashDir = 1; else if (sellOn) S.flashDir = -1;
+      for (let i = 0; i < arrows.length; i++) {
+        const ag = arrows[i];
+        if (!buyOn) { ag.visible = false; continue; }
+        const k = ((t * 0.9 + i * 0.13) % 1);
+        ag.visible = true;
+        const ax = pl.x + (i - 4.5) * 0.26 + Math.sin(t * 3 + i) * 0.06;
+        ag.position.set(ax, 1.25 + k * 1.55, 2.25 + (i % 3) * 0.14);
+        const sc = Math.max(0.05, 1.15 - k * 0.9); ag.scale.setScalar(sc * 1.1);
+        ag.rotation.y = Math.sin(t * 2 + i) * 0.5;
+      }
+      for (let i = 0; i < flames.length; i++) {
+        const f = flames[i];
+        if (!buyOn) { f.visible = false; continue; }
+        const k = ((t * 1.1 + i * 0.09) % 1);
+        f.visible = true;
+        f.position.set(pl.x + Math.sin(i * 2.4) * 1.35, 1.9 + k * 0.9, 2.2 + Math.cos(i * 1.7) * 0.25);
+        const sc = 0.5 + k * 0.9; f.scale.set(sc, sc, 1); f.material.opacity = 0.9;
+        f.lookAt(camera.position);
+      }
+      for (let i = 0; i < tears.length; i++) {
+        const tr2 = tears[i];
+        if (!sellOn) { tr2.visible = false; continue; }
+        const k = ((t * 1.15 + i * 0.14) % 1);
+        tr2.visible = true;
+        const tp = localPt((i % 2 ? 0.13 : -0.13), 1.66 - k * 0.75, 0.5 + k * 0.15);
+        tr2.position.set(tp.x, tp.y, tp.z);
+        tr2.scale.set(0.8, 1.4, 0.8);
+      }
+      /* 💨 김 모락모락 (라면·커피·에스프레소) */
+      const steamOn = showCup && (pose === 'ramen' || pose === 'coffee' || (pose === 'bar' && pl.cup !== 'beer'));
+      for (let i = 0; i < steam.length; i++) {
+        const s = steam[i];
+        if (!steamOn || !cupPt) { s.visible = false; continue; }
+        const k = ((t * 0.55 + i * 0.12) % 1);
+        s.visible = true;
+        s.position.set(cupPt.x + Math.sin(t * 1.8 + i * 1.3) * 0.07 * (0.3 + k), cupPt.y + 0.12 + k * 0.7, cupPt.z + Math.cos(t * 1.4 + i) * 0.05);
+        const sc = 0.26 + k * 0.46; s.scale.set(sc, sc, 1); s.material.opacity = (1 - k) * 0.55;
+        s.lookAt(camera.position);
+      }
+      /* 글린트 반짝임 */
+      for (let i = 0; i < glints.length; i++) {
+        const g2 = glints[i];
+        const a2 = 0.25 + 0.65 * Math.abs(Math.sin(t * g2.sp + g2.ph));
+        const sc = 0.7 + 0.5 * a2;
+        if (g2.left) { g2.a.scale.set(sc, 1, 1); g2.b.scale.set(sc, 1, 1); }
+        else { g2.a.scale.set(sc, 1, 1); g2.b.scale.set(sc, 1, 1); }
+        g2.ma.opacity = Math.min(1, a2 * g2.base); g2.mb.opacity = Math.min(1, a2 * g2.base);
+        g2.ma.color.copy(glintMatN.color); g2.mb.color.copy(glintMatD.color);
+        g2.a.visible = S.themeK < 0.98; g2.b.visible = S.themeK > 0.02;
+      }
+      /* TV 화면 — 행 갱신/켜짐 상태가 바뀌면 다시 */
+      tr3DrawTV(tvM, scrRows, scrMode, S.tvOn, scrLive, LANG);
+      tvScreenMat.color.setScalar(S.tvOn ? 1 : 0.55);
+      renderer.render(scene, camera);
+    }
+
+    const api = {
+      mode: 'webgl', gl: renderer.getContext(),
+      resize(w, h) {
+        D.w = Math.max(1, w); D.h = Math.max(1, h);
+        renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+        renderer.setSize(D.w, D.h, false);
+      },
+      project(x, y, z) { const v = new THREE.Vector3(x, y, z).project(camera); return { x: (v.x * 0.5 + 0.5) * D.w, y: (-v.y * 0.5 + 0.5) * D.h, visible: v.z > -1 && v.z < 1 }; },
+      setSex(sex) { tr3SetSex(avatar, sex); },
+      updateScreens, refreshTV,
+      onZone() {},
+      dispose() { try { renderer.dispose(); } catch (_) {} },
+      snap() { try { api.render(0.016); } catch (_) {} return canvas; },
+      render,
+      camInfo() { return { goal: S.camGoal, dist: cam.dist, fov: cam.fov, pos: camera.position.toArray() }; },
+      qa(o) { qaCam = o ? Object.assign({}, o) : null; },
+      monSig() { return { mons: monTex.map((m) => m.sig), tv: tvM.sig, tvOn: !!S.tvOn }; },
+      dbg() { const v = new THREE.Vector3(); avatar.head.getWorldPosition(v); return { g: avatar.g.position.toArray().map((x) => Math.round(x * 100) / 100), rot: [avatar.g.rotation.x, avatar.g.rotation.y, avatar.g.rotation.z].map((x) => Math.round(x * 100) / 100), head: v.toArray().map((x) => Math.round(x * 100) / 100), a: Object.fromEntries(Object.keys(avatar._a).map((k) => [k, Math.round(avatar._a[k] * 100) / 100])) }; },
+    };
+    return api;
+  }
+
+  /* ── 🖥️ 트레이딩룸 2D 폴백 (Three.js 로드 실패 · WebGL 불가 시 기존 drawTrading 유지) ── */
+  function createTrading2DView(canvas, S) {
+    const g = canvas.getContext('2d'); if (!g) return null;
+    const D = { w: 320, h: 240, dpr: 1 };
+    const st2 = { mode: 'stock', rows: [], loaded: false, loading: false, sit: true, act: '', actT: 0, bub: '', bubUntil: -1, flash: '', flashT: 0, ramenT: 0, coffeeT: 0, sleepOn: false, drink: null, t: 0, liveAt: 0, liveN: 0, liveErr: 0 };
+    return {
+      mode: '2d',
+      resize(w, h) { D.w = w; D.h = h; D.dpr = Math.min(2, window.devicePixelRatio || 1); canvas.width = Math.round(w * D.dpr); canvas.height = Math.round(h * D.dpr); },
+      project() { return null; },
+      setSex() {},
+      updateScreens(rows, mode, liveAt) { st2.rows = rows || []; st2.mode = mode || 'stock'; st2.liveAt = liveAt || 0; st2.loaded = true; },
+      refreshTV() {},
+      onZone() {},
+      render(dt) {
+        st2.t = (S.time || 0); st2.sit = S.zone === 'desk'; st2.sleepOn = S.zone === 'bed';
+        st2.act = S.player.pose === 'buy' ? 'cheer' : S.player.pose === 'sell' ? 'slump' : S.player.pose === 'ramen' ? 'eat' : S.player.pose === 'coffee' ? 'drink' : '';
+        g.setTransform(D.dpr, 0, 0, D.dpr, 0, 0);
+        drawTrading(g, { w: D.w, h: D.h, t: S.time || 0 }, st2);
+      },
+      snap() { try { this.render(0.016); } catch (_) {} return canvas; },
+      dispose() {},
+      camInfo() { return { goal: S.camGoal, mode: '2d' }; },
+    };
+  }
+
   function mountTrading(host, opts) {
     const o = opts || {};
-    host.classList.add('w480-sp-scene');
+    host.classList.add('w480-sp-scene', 'w480-tr3-host');
+    host.dataset.tr3zone = 'free';
+    let savedTheme = 'night';
+    try { const th = store('tr3Theme'); if (th === 'day' || th === 'night') savedTheme = th; } catch (_) {}
     host.innerHTML = `
-      <div class="w480-pr-3d w480-sp-stage">
+      <div class="w480-pr-3d w480-sp-stage w480-tr3-stage">
         <canvas class="w480-pr-cv" aria-label="${esc(T('spTradingTtl'))}"></canvas>
+        <div class="w480-pr-tags">
+          <div class="w480-pr-tag w480-pr-tag-me w480-tr3-tag"><span></span></div>
+          <div class="w480-pr-bub w480-tr3-bub"></div>
+        </div>
+        <div class="w480-tr3-chip"><span></span></div>
+        <div class="w480-tr3-live"><i></i><span>● LIVE · --:--:--</span></div>
+        <div class="w480-pr-3dhint">${esc(T('tr3Hint'))}</div>
+        <div class="w480-pr-3dload">${esc(T('tr3Loading'))}</div>
       </div>
-      <div class="w480-sp-modes">
+      <div class="w480-sp-modes w480-tr3-modes">
         <button type="button" class="w480-sp-mode on" data-mode="stock">${esc(T('trStock'))}</button>
         <button type="button" class="w480-sp-mode" data-mode="coin">${esc(T('trCoin'))}</button>
+        <span class="w480-tr3-gap"></span>
+        <button type="button" class="w480-sp-mode w480-tr3-theme on" data-tr3theme="night" aria-pressed="true">🌙 <span>${esc(T('tr3Night'))}</span></button>
+        <button type="button" class="w480-sp-mode w480-tr3-theme" data-tr3theme="day" aria-pressed="false">☀️ <span>${esc(T('tr3Day'))}</span></button>
       </div>
-      <div class="w480-sp-ctl">
-        <button type="button" class="w480-actbtn" data-tr="sit">🪑 <span>${esc(T('trSit'))}</span></button>
-        <button type="button" class="w480-actbtn" data-tr="buy">📈 <span>${esc(T('trBuy'))}</span></button>
-        <button type="button" class="w480-actbtn" data-tr="sell">📉 <span>${esc(T('trSell'))}</span></button>
-        <button type="button" class="w480-actbtn" data-tr="ramen">🍜 <span>${esc(T('trRamen'))}</span></button>
-        <button type="button" class="w480-actbtn" data-tr="coffee">☕ <span>${esc(T('trCoffee'))}</span></button>
-        <button type="button" class="w480-actbtn" data-tr="sleep">😴 <span>${esc(T('trSleep'))}</span></button>
-        <button type="button" class="w480-actbtn" data-tr="drink">🍻 <span>${esc(T('trDrink'))}</span></button>
+      <div class="w480-sp-ctl w480-tr3-zones">
+        <button type="button" class="w480-actbtn w480-tr3-zone" data-zone="desk" data-tr="sit">🖥️ <span>${esc(T('tr3Desk'))}</span></button>
+        <button type="button" class="w480-actbtn w480-tr3-zone" data-zone="bed" data-tr="sleep">🛏️ <span>${esc(T('tr3Bed'))}</span></button>
+        <button type="button" class="w480-actbtn w480-tr3-zone" data-zone="sofa">🛋️ <span>${esc(T('tr3Sofa'))}</span></button>
+        <button type="button" class="w480-actbtn w480-tr3-zone" data-zone="bar">🍜 <span>${esc(T('tr3Bar'))}</span></button>
+        <button type="button" class="w480-actbtn w480-tr3-zone" data-zone="window">🪟 <span>${esc(T('tr3Window'))}</span></button>
+      </div>
+      <div class="w480-sp-ctl w480-tr3-ctx" hidden>
+        <button type="button" class="w480-actbtn" data-act="buy" data-tr="buy" data-for="desk">📈 <span>${esc(T('tr3Buy'))}</span></button>
+        <button type="button" class="w480-actbtn" data-act="sell" data-tr="sell" data-for="desk">📉 <span>${esc(T('tr3Sell'))}</span></button>
+        <button type="button" class="w480-actbtn" data-act="ramen" data-tr="ramen" data-for="desk">🍜 <span>${esc(T('tr3Ramen'))}</span></button>
+        <button type="button" class="w480-actbtn" data-act="coffee" data-tr="coffee" data-for="desk">☕ <span>${esc(T('tr3Coffee'))}</span></button>
+        <button type="button" class="w480-actbtn" data-act="tvpow" data-for="sofa">📺 <span>${esc(T('tr3TvOff'))}</span></button>
+        <button type="button" class="w480-actbtn" data-act="tvstock" data-for="sofa">📈 <span>${esc(T('trModeStock'))}</span></button>
+        <button type="button" class="w480-actbtn" data-act="tvcoin" data-for="sofa">🪙 <span>${esc(T('trModeCoin'))}</span></button>
+        <button type="button" class="w480-actbtn" data-act="bramen" data-for="bar">🍜 <span>${esc(T('tr3BarRamen'))}</span></button>
+        <button type="button" class="w480-actbtn" data-act="besp" data-for="bar">☕ <span>${esc(T('tr3BarEsp'))}</span></button>
+        <button type="button" class="w480-actbtn" data-act="bbeer" data-tr="drink" data-for="bar">🍺 <span>${esc(T('tr3BarBeer'))}</span></button>
+        <button type="button" class="w480-actbtn w480-tr3-stand" data-act="stand" data-for="desk bed sofa bar window">🚶 <span>${esc(T('tr3Stand'))}</span></button>
       </div>`;
-    const stage = host.querySelector('.w480-sp-stage');
+    const stageEl = host.querySelector('.w480-tr3-stage');
     const cv = host.querySelector('canvas');
-    const drink = mountDrinkPop(stage, (d) => {
-      st.drink = d; st.act = 'drink'; st.actT = 3.4; st.bub = d.ic + ' ' + T(d.k) + ' · ' + T('trDrinkBub'); st.bubUntil = st.t + 3.4;
-      spFxClink();
-    });
+    const tagsEl = host.querySelector('.w480-pr-tags');
+    const tagEl = host.querySelector('.w480-tr3-tag');
+    const tagTxt = tagEl.querySelector('span');
+    const bubEl = host.querySelector('.w480-tr3-bub');
+    const chipEl = host.querySelector('.w480-tr3-chip span');
+    const liveTxtEl = host.querySelector('.w480-tr3-live span');
+    const loadEl = host.querySelector('.w480-pr-3dload');
+    const hintEl = host.querySelector('.w480-pr-3dhint');
+    const modeBtns = Array.prototype.slice.call(host.querySelectorAll('[data-mode]'));
+    const themeBtns = Array.prototype.slice.call(host.querySelectorAll('[data-tr3theme]'));
+    const zoneBtns = Array.prototype.slice.call(host.querySelectorAll('.w480-tr3-zone[data-zone]'));
+    const ctxWrap = host.querySelector('.w480-tr3-ctx');
+    const ctxBtns = Array.prototype.slice.call(host.querySelectorAll('.w480-tr3-ctx [data-act]'));
+    tagTxt.textContent = (o.getNick && o.getNick()) || T('chMe');
+    let alive = true, view = null, raf = 0, lastNow = 0, visible = true, active = false, paused = true, ro = null, io = null, tmr = 0, lastSec = -1;
+    const dims = { w: 320, h: 240 };
+
     const st = {
-      mode: 'stock', rows: [], loaded: false, loading: false, sit: true,
-      act: '', actT: 0, bub: '', bubUntil: -1, flash: '', flashT: 0,
-      ramenT: 0, coffeeT: 0, sleepOn: false, drink: null, t: 0,
-      liveAt: 0, liveN: 0, liveErr: 0,   /* v4.9.9q · 마지막 시세 갱신 시각(ms) · 성공 횟수 */
+      mode: 'stock', rows: [], cache: { stock: [], coin: [] }, loaded: false, loading: false,
+      sit: false, sleepOn: false, act: '', ramenT: 0, coffeeT: 0,
+      liveAt: 0, liveN: 0, liveErr: 0, t: 0,
+      bub: '', bubUntil: -1, theme: savedTheme, zone: 'free', tvOn: true, actKey: '',
     };
-    let alive = true, tmr = 0;
-    /* v4.9.9q · 실시간 시세 — 모드가 바뀔 때만 전체(시세+미니 차트 일봉)를 다시 받고,
-       4초마다 refreshQuotes() 가 시세만 가볍게 다시 받아 숫자·등락률·차트 꼬리를 갱신한다 */
+    const S = {
+      time: 0, dt: 0.016,
+      themeK: savedTheme === 'day' ? 1 : 0, themeGoal: savedTheme === 'day' ? 1 : 0, dimK: 0, dimGoal: 0,
+      zone: 'free', camGoal: 'overview', tvOn: true, tvCh: 'stock', mode: 'stock',
+      player: { x: TR3_ZONE.free.x, z: TR3_ZONE.free.z, dir: TR3_ZONE.free.dir, pose: 'idle', moving: false, walk: 0, path: null, nextZone: '', actKey: '', actT: 0, cup: '' },
+      rows: [], liveAt: 0, flash: 0, flashDir: 0, onFloorTap: null,
+    };
+    /* v4.9.5 getState 호환 — 구역과 무관한 표시 상태 갱신 */
+    function syncCompat() {
+      const p = S.player;
+      st.sit = S.zone === 'desk' && p.pose !== 'walk';
+      st.sleepOn = S.zone === 'bed' && p.pose === 'bed';
+      st.act = p.pose === 'buy' ? 'cheer' : p.pose === 'sell' ? 'slump' : (p.pose === 'ramen' || (p.pose === 'bar' && p.cup === 'ramen')) ? 'eat' : (p.pose === 'coffee' || (p.pose === 'bar' && p.cup === 'beer')) ? 'drink' : '';
+      if (p.pose === 'ramen') st.ramenT = Math.max(st.ramenT, 0.5);
+      if (S.zone === 'bar' && p.pose === 'bar' && p.cup === 'ramen') st.ramenT = Math.max(st.ramenT, 0.5);
+      if (p.pose === 'coffee') st.coffeeT = Math.max(st.coffeeT, 0.5);
+      if (S.zone === 'bar' && p.pose === 'bar' && p.cup === 'espresso') st.coffeeT = Math.max(st.coffeeT, 0.5);
+    }
+    function say(txt, sec) { st.bub = txt; st.bubUntil = S.time + (sec || 3.2); }
+
+    /* ── 실시간 시세 (v4.9.9q 그대로 — 4초 갱신) ── */
+    function syncChip() {
+      if (chipEl) chipEl.textContent = (st.mode === 'coin' ? '🪙 ' : '📈 ') + T(st.mode === 'coin' ? 'tr3ChipCoin' : 'tr3ChipStock');
+    }
+    function pushRows() {
+      S.rows = st.rows; S.liveAt = st.liveAt;
+      try { if (view && view.updateScreens) view.updateScreens(st.rows, st.mode, st.liveAt); } catch (_) {}
+      syncChip();
+    }
     async function load(mode) {
-      if (st.mode !== mode) { st.mode = mode; st.rows = []; st.loaded = false; st.liveAt = 0; }
       if (st.loading) return false;
       st.loading = true;
-      try { rig.resize(); } catch (_) {}
       const rows = await spTradeRows(mode).catch(() => []);
-      if (!alive || st.mode !== mode) { st.loading = false; return false; }
+      if (!alive) { st.loading = false; return false; }
       st.loading = false;
       if (rows && rows.length) {
-        st.rows = rows.map((nr) => {
-          const old = (st.rows || []).find((x) => x.key === nr.key);
-          if (old && old.series && old.series.length) nr.series = old.series;   /* 같은 모드면 차트 꼬리 보존 */
+        const prev = st.cache[mode] || [];
+        st.cache[mode] = rows.map((nr) => {
+          const old = prev.find((x) => x.key === nr.key);
+          if (old && old.series && old.series.length) nr.series = old.series;
           return nr;
         });
-        st.loaded = true;
-        st.liveAt = Date.now();
-        st.liveN++;
+        if (st.mode === mode) {
+          st.rows = st.cache[mode]; st.loaded = true; st.liveAt = Date.now(); st.liveN++;
+          pushRows();
+        }
+        return true;
       }
-      try { rig.resize(); } catch (_) {}
-      return !!(rows && rows.length);
+      return false;
     }
     async function refreshQuotes() {
       const mode = st.mode;
       const qm = await spTradeQuotes(mode).catch(() => null);
       if (!alive || st.mode !== mode || !qm) return false;
+      const rows = st.cache[mode] || st.rows;
       let any = false;
-      for (let i = 0; i < st.rows.length; i++) {
-        const r = st.rows[i];
-        const q = qm[r.key];
+      for (let i = 0; i < rows.length; i++) {
+        const r = rows[i]; const q = qm[r.key];
         if (!q || !isNum(num(q.p))) continue;
-        any = true;
-        r.p = num(q.p);
+        any = true; r.p = num(q.p);
         if (isNum(num(q.pc))) r.pc = num(q.pc);
-        r.series = (r.series || []).concat(r.p).slice(-40);   /* 라이브 꼬리 — 미니 차트 선이 살아 움직인다 */
+        r.series = (r.series || []).concat(r.p).slice(-40);
       }
-      if (any) { st.liveAt = Date.now(); st.liveN++; st.liveErr = 0; } else st.liveErr++;
+      if (any) { st.liveAt = Date.now(); st.liveN++; st.liveErr = 0; pushRows(); } else st.liveErr++;
       return any;
     }
-    const rig = spCanvasRig(cv, (g, S, dt) => {
-      st.t = S.t;
-      if (dt) {
-        if (st.actT > 0) st.actT = Math.max(0, st.actT - dt);
-        if (st.flashT > 0) st.flashT = Math.max(0, st.flashT - dt * 1.2);
-        if (st.ramenT > 0) st.ramenT = Math.max(0, st.ramenT - dt);
-        if (st.coffeeT > 0) st.coffeeT = Math.max(0, st.coffeeT - dt);
-      }
-      drawTrading(g, S, st);
-    });
-    rig.pause(true);
+    function setMode(m) {
+      if (m !== 'stock' && m !== 'coin') m = 'stock';
+      st.mode = m; S.mode = m; S.tvCh = m;
+      modeBtns.forEach((b) => b.classList.toggle('on', b.getAttribute('data-mode') === m));
+      st.rows = st.cache[m] || []; st.loaded = st.rows.length > 0;
+      pushRows();
+      if (!st.loaded && !st.loading) load(m);
+      try { if (view && view.refreshTV) view.refreshTV(); } catch (_) {}
+    }
+
+    /* ── 구역 · 액션 상태 ── */
+    function clearAct() { const p = S.player; p.actKey = ''; p.actT = 0; p.cup = ''; st.ramenT = 0; st.coffeeT = 0; }
+    function syncCtx() {
+      host.dataset.tr3zone = S.zone;
+      const p = S.player;
+      const on = (p.pose !== 'walk') && S.zone !== 'free';
+      ctxWrap.hidden = !on;
+      ctxBtns.forEach((b) => {
+        const forz = (b.getAttribute('data-for') || '').split(' ');
+        b.hidden = !(on && forz.indexOf(S.zone) >= 0);
+        if (b.getAttribute('data-act') === 'tvpow') { const sp = b.querySelector('span'); if (sp) sp.textContent = T(S.tvOn ? 'tr3TvOff' : 'tr3TvOn'); }
+        const act = b.getAttribute('data-act');
+        b.classList.toggle('on', (act === 'tvpow' && !S.tvOn) || (act === 'tvstock' && S.tvOn && st.mode === 'stock') || (act === 'tvcoin' && S.tvOn && st.mode === 'coin') || ((act === 'buy') && p.pose === 'buy') || ((act === 'sell') && p.pose === 'sell'));
+      });
+      try {
+        const keys = ['tr3Desk', 'tr3Bed', 'tr3Sofa', 'tr3Bar', 'tr3Window'];
+        zoneBtns.forEach((b, i) => {
+          const z = b.getAttribute('data-zone');
+          const onz = S.zone === z && p.pose !== 'walk';
+          b.classList.toggle('on', onz); b.setAttribute('aria-pressed', onz ? 'true' : 'false');
+          const sp = b.querySelector('span'); if (sp && keys[i]) sp.textContent = T(keys[i]);
+        });
+      } catch (_) {}
+    }
+    function applyZone(zone) {
+      const z = TR3_ZONE[zone] || TR3_ZONE.free, p = S.player;
+      p.x = z.x; p.z = z.z; p.dir = z.dir; p.path = null; p.nextZone = ''; p.moving = false; p.pose = 'idle';
+      S.zone = st.zone = (TR3_ZONE[zone] ? zone : 'free');
+      S.camGoal = S.zone === 'free' ? 'overview' : S.zone;
+      S.dimGoal = S.zone === 'bed' ? 1 : 0;
+      clearAct();
+      if (S.zone === 'desk') { p.pose = 'sit'; spFxSoftThud(120, 0.06); }
+      else if (S.zone === 'bed') { p.pose = 'bed'; spFxSleep(); say(T('tr3SleepBub'), 4.5); }
+      else if (S.zone === 'sofa') { p.pose = 'sofa'; spFxSoftThud(130, 0.06); say(S.tvOn ? T('tr3SofaBub') : T('tr3TvOffBub'), 3.2); }
+      else if (S.zone === 'bar') { p.pose = 'bar'; p.cup = 'ramen'; st.ramenT = 9; spFxRamen(); say(T('tr3BarBub'), 3.4); }
+      else if (S.zone === 'window') { p.pose = 'window'; say(T('tr3WindowBub'), 3.6); }
+      syncCtx(); syncCompat();
+      try { if (view) view.onZone(); } catch (_) {}
+    }
+    function goZone(zone) {
+      const p = S.player;
+      if (!TR3_ZONE[zone]) zone = 'free';
+      if (S.zone === zone && zone !== 'free' && p.pose !== 'walk') { applyZone(zone); return; }
+      if (p.pose !== 'walk' && S.zone !== 'free' && S.zone !== zone) { const wa = TR3_WALK[S.zone]; if (wa) { p.x = wa.x; p.z = wa.z; } }
+      const wk = TR3_WALK[zone] || TR3_WALK.free;
+      p.path = tr3FindPath(p.x, p.z, wk.x, wk.z); p.nextZone = zone;
+      S.zone = st.zone = zone;
+      S.camGoal = zone === 'free' ? 'overview' : zone;
+      S.dimGoal = zone === 'bed' ? 1 : 0;
+      clearAct();
+      p.pose = 'walk'; p.moving = true; p.walk = p.walk || 0;
+      syncCtx(); syncCompat();
+    }
+    S.onFloorTap = (wx, wz) => {
+      if (!alive || paused) return;
+      if (S.player.pose === 'walk') return;
+      const p = S.player;
+      if (S.zone !== 'free') { const wa = TR3_WALK[S.zone]; if (wa) { p.x = wa.x; p.z = wa.z; } }
+      if (tr3Blocked(wx, wz, 0.3)) return;
+      p.path = tr3FindPath(p.x, p.z, wx, wz); p.nextZone = 'freeTap';
+      S.zone = st.zone = 'free'; S.camGoal = 'overview'; S.dimGoal = 0;
+      clearAct(); p.pose = 'walk'; p.moving = true;
+      syncCtx(); syncCompat();
+    };
+
     host.addEventListener('click', (e) => {
-      const mb = e.target && e.target.closest ? e.target.closest('[data-mode]') : null;
+      if (!alive) return;
+      const el = e.target && e.target.closest ? e.target : null; if (!el) return;
+      const mb = el.closest('[data-mode]');
       if (mb) {
         const m = mb.getAttribute('data-mode');
-        if (m === st.mode && st.loaded) return;
-        Array.prototype.forEach.call(host.querySelectorAll('[data-mode]'), (n) => n.classList.toggle('on', n === mb));
-        load(m);
-        spClack(0.08);
+        if (m !== st.mode) { setMode(m); spClack(0.08); }
         return;
       }
-      const b = e.target && e.target.closest ? e.target.closest('[data-tr]') : null;
-      if (!b) return;
-      const k = b.getAttribute('data-tr');
-      b.classList.add('tap'); setTimeout(() => b.classList.remove('tap'), 180);
-      if (k === 'sit') { st.sit = !st.sit; st.sleepOn = false; b.classList.toggle('on', st.sit); spFxSoftThud(st.sit ? 120 : 150, 0.07); }
-      else if (k === 'buy') {
-        st.act = 'cheer'; st.actT = 2.6; st.flash = 'up'; st.flashT = 1.6; st.sleepOn = false;
-        st.bub = T('trBuyBub'); st.bubUntil = st.t + 2.6;
-        spFxBuy();
-      } else if (k === 'sell') {
-        st.act = 'slump'; st.actT = 3.0; st.flash = 'down'; st.flashT = 1.6; st.sleepOn = false;
-        st.bub = T('trSellBub'); st.bubUntil = st.t + 3.0;
-        spFxSell();
-      } else if (k === 'ramen') {
-        st.ramenT = 7.5; st.act = 'eat'; st.actT = 7.5; st.sleepOn = false;
-        st.bub = T('trRamenBub'); st.bubUntil = st.t + 4;
-        toast('🍜 ' + T('trRamenBub'));
-        spFxRamen();
-      } else if (k === 'coffee') {
-        st.coffeeT = 5; st.act = 'drink'; st.actT = 4; st.sleepOn = false;
-        st.bub = T('trCoffeeBub'); st.bubUntil = st.t + 3.4;
-        spFxCoffee();
-      } else if (k === 'sleep') {
-        st.sleepOn = !st.sleepOn;
-        if (st.sleepOn) { st.act = ''; st.actT = 0; st.bub = T('trSleepBub'); st.bubUntil = st.t + 6; spFxSleep(); }
-        b.classList.toggle('on', st.sleepOn);
-      } else if (k === 'drink') {
-        drink.open();
+      const tb = el.closest('[data-tr3theme]');
+      if (tb) {
+        const th = tb.getAttribute('data-tr3theme') === 'day' ? 'day' : 'night';
+        st.theme = th; S.themeGoal = th === 'day' ? 1 : 0;
+        try { store('tr3Theme', th); } catch (_) {}
+        themeBtns.forEach((b) => { const on = b.getAttribute('data-tr3theme') === th; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+        tb.classList.add('tap'); setTimeout(() => tb.classList.remove('tap'), 180);
+        spClack(0.07);
+        say(T(th === 'day' ? 'tr3DayBub' : 'tr3NightBub'), 2.6);
+        return;
       }
-      try { rig.resize(); } catch (_) {}
+      const zb = el.closest('.w480-tr3-zone[data-zone]');
+      if (zb) {
+        zb.classList.add('tap'); setTimeout(() => zb.classList.remove('tap'), 180);
+        goZone(zb.getAttribute('data-zone'));
+        return;
+      }
+      const ab = el.closest('.w480-tr3-ctx [data-act]');
+      if (ab) {
+        ab.classList.add('tap'); setTimeout(() => ab.classList.remove('tap'), 180);
+        doAct(ab.getAttribute('data-act'));
+      }
     });
-    return {
-      el: host, st, rig,
-      activate() {
-        rig.pause(false);
-        if (!st.loaded && !st.loading) load(st.mode);
-        try { rig.resize(); } catch (_) {}
-        try {
-          if (!tmr) tmr = setInterval(() => {
-            if (!alive || document.hidden || rig.S.paused) return;
-            if (!st.loaded) { if (!st.loading) load(st.mode); return; }
-            refreshQuotes();
-          }, SP_LIVE_MS);
-        } catch (_) {}
-      },
-      deactivate() { rig.pause(true); },
-      refresh() {
-        drink.refresh();
-        Array.prototype.forEach.call(host.querySelectorAll('[data-tr] span'), (n, i) => {
-          const keys = ['trSit', 'trBuy', 'trSell', 'trRamen', 'trCoffee', 'trSleep', 'trDrink'];
-          if (keys[i]) n.textContent = T(keys[i]);
-        });
-        Array.prototype.forEach.call(host.querySelectorAll('[data-mode]'), (n) => {
-          n.textContent = T(n.getAttribute('data-mode') === 'coin' ? 'trCoin' : 'trStock');
-        });
-        try { rig.resize(); } catch (_) {}
-      },
-      capture() {
-        const snap = rig.snap();
-        const top = st.rows.slice(0, 3).map((r) => r.name + ' ' + spPriceText(r) + (isNum(r.pc) ? ' ' + (r.pc > 0 ? '+' : '') + fmt(r.pc, 2) + '%' : '')).join(' · ');
-        const out = spaceCardCanvas(snap, {
+
+    function doAct(k) {
+      const p = S.player;
+      if (p.pose === 'walk') return;
+      if (k === 'stand') { goZone('free'); spFxSoftThud(150, 0.06); return; }
+      if (k === 'tvpow') {
+        S.tvOn = st.tvOn = !S.tvOn;
+        try { if (view) view.refreshTV(); } catch (_) {}
+        spClack(0.1); say(T(S.tvOn ? 'tr3TvOnBub' : 'tr3TvOffBub'), 2.8); syncCtx();
+        return;
+      }
+      if (k === 'tvstock' || k === 'tvcoin') {
+        const m = k === 'tvcoin' ? 'coin' : 'stock';
+        S.tvOn = st.tvOn = true;
+        if (st.mode !== m) setMode(m);
+        try { if (view) view.refreshTV(); } catch (_) {}
+        spClack(0.09); say(T(m === 'coin' ? 'tr3TvCoinBub' : 'tr3TvStockBub'), 2.8); syncCtx();
+        return;
+      }
+      if (S.zone === 'desk') {
+        if (k === 'buy') {
+          p.pose = 'buy'; p.actKey = 'buy'; p.actT = 3.4; S.flashDir = 1; st.actKey = 'buy';
+          spFxBuy(); say(T('tr3BuyBub'), 3.2); syncCompat(); return;
+        }
+        if (k === 'sell') {
+          p.pose = 'sell'; p.actKey = 'sell'; p.actT = 3.8; S.flashDir = -1; st.actKey = 'sell';
+          spFxSell(); say(T('tr3SellBub'), 3.4); syncCompat(); return;
+        }
+        if (k === 'ramen') {
+          p.pose = 'ramen'; p.actKey = 'ramen'; p.actT = 8.5; st.ramenT = 8.5;
+          spFxRamen(); say(T('tr3RamenBub'), 3.4); toast('🍜 ' + T('tr3RamenBub')); syncCompat(); return;
+        }
+        if (k === 'coffee') {
+          p.pose = 'coffee'; p.actKey = 'coffee'; p.actT = 6.2; st.coffeeT = 6.2;
+          spFxCoffee(); say(T('tr3CoffeeBub'), 3.2); syncCompat(); return;
+        }
+      }
+      if (S.zone === 'bar') {
+        if (k === 'bramen') { p.cup = 'ramen'; p.pose = 'bar'; st.ramenT = 9; spFxRamen(); say(T('tr3BarBub'), 3.2); syncCompat(); return; }
+        if (k === 'besp') { p.cup = 'espresso'; p.pose = 'bar'; st.coffeeT = 7; spFxCoffee(); say(T('tr3EspBub'), 3.0); syncCompat(); return; }
+        if (k === 'bbeer') { p.cup = 'beer'; p.pose = 'bar'; spFxClink(); say(T('tr3BeerBub'), 3.2); syncCompat(); return; }
+      }
+      syncCtx();
+    }
+
+    function step(dt) {
+      const p = S.player;
+      if (p.path && p.path.length) {
+        const tgt = p.path[0];
+        const dx = tgt.x - p.x, dz = tgt.z - p.z, d = Math.hypot(dx, dz);
+        if (d < 0.08) {
+          p.x = tgt.x; p.z = tgt.z; p.path.shift();
+          if (!p.path.length) {
+            const nz = p.nextZone || 'free'; p.nextZone = ''; p.moving = false;
+            if (nz === 'freeTap') { p.pose = 'idle'; S.zone = st.zone = 'free'; clearAct(); syncCtx(); syncCompat(); }
+            else applyZone(nz);
+          }
+        } else {
+          const sp = 3.4 * dt, k = Math.min(1, sp / d);
+          const nx = p.x + dx * k, nz2 = p.z + dz * k;
+          if (!tr3Blocked(nx, p.z, 0.02)) p.x = nx;
+          if (!tr3Blocked(p.x, nz2, 0.02)) p.z = nz2;
+          p.dir += chAngleDelta(Math.atan2(dx, dz), p.dir) * Math.min(1, dt * 11);
+          p.walk += dt * 10; p.moving = true;
+        }
+      }
+      if (p.actKey && p.actT > 0) {
+        p.actT = Math.max(0, p.actT - dt);
+        if (p.actT === 0) {
+          p.actKey = ''; st.actKey = '';
+          if (S.zone === 'desk') { p.pose = 'sit'; st.ramenT = 0; st.coffeeT = 0; }
+          syncCompat();
+        }
+      }
+      if (st.ramenT > 0) st.ramenT = Math.max(0, st.ramenT - dt);
+      if (st.coffeeT > 0) st.coffeeT = Math.max(0, st.coffeeT - dt);
+      syncCompat();
+    }
+
+    function resize() {
+      if (!alive) return;
+      const r = stageEl.getBoundingClientRect();
+      const w = Math.max(120, Math.round(r.width)), h = Math.max(120, Math.round(r.height));
+      dims.w = w; dims.h = h;
+      if (view && view.resize) { try { view.resize(w, h); } catch (_) {} }
+    }
+    function updateLabels() {
+      if (!view || !view.project) { return; }
+      const p = S.player;
+      const headX = p.pose === 'bed' ? p.x - 1.05 : p.x;
+      const headY = p.pose === 'bed' ? 1.52 : (p.pose === 'sofa' ? 1.72 : (p.pose === 'bar' ? 1.95 : 2.02));
+      const tp = view.project(headX, headY, p.z);
+      if (tp) {
+        tagEl.style.visibility = 'visible';
+        tagEl.style.transform = 'translate3d(' + tp.x.toFixed(1) + 'px,' + tp.y.toFixed(1) + 'px,0) translate(-50%,-100%)';
+        const show = st.bub && S.time < st.bubUntil;
+        if (show) {
+          if (bubEl.textContent !== st.bub) bubEl.textContent = st.bub;
+          const bp = view.project(headX, headY + (p.pose === 'bed' ? 0.62 : 0.34), p.z);
+          const lim = Math.min(92, dims.w / 2);
+          const bx = Math.max(lim, Math.min(dims.w - lim, bp ? bp.x : tp.x));
+          bubEl.style.transform = 'translate3d(' + bx.toFixed(1) + 'px,' + ((bp ? bp.y : tp.y - 30)).toFixed(1) + 'px,0) translate(-50%,-100%)';
+          if (!bubEl.classList.contains('on')) bubEl.classList.add('on');
+        } else if (bubEl.classList.contains('on')) bubEl.classList.remove('on');
+      }
+    }
+
+    function loop(now) {
+      if (!alive) return;
+      raf = requestAnimationFrame(loop);
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastNow) / 1000));
+      lastNow = now;
+      if (document.visibilityState === 'hidden') return;
+      if (!active || !visible || paused) return;
+      S.time += dt; S.dt = dt; st.t = S.time;
+      step(dt);
+      if (view) { try { view.render(dt); } catch (_) {} }
+      updateLabels();
+      const sec = Math.floor(st.liveAt / 1000);
+      if (sec !== lastSec) {
+        lastSec = sec;
+        if (liveTxtEl) liveTxtEl.textContent = '● LIVE · ' + (st.liveAt ? kstHMS(st.liveAt) : '--:--:--');
+        if (st.bub && S.time >= st.bubUntil) st.bub = '';
+      }
+    }
+
+    loadThreeOnce().then((T3) => {
+      if (!alive) return;
+      if (T3 && webglOk()) { try { view = createTrading3DView(T3, cv, S); } catch (err) { view = null; } }
+      if (!view) { try { view = createTrading2DView(cv, S); } catch (_) { view = null; } }
+      if (!view) { if (loadEl) { loadEl.textContent = T('tr3Fail'); loadEl.classList.remove('off'); } return; }
+      if (loadEl) loadEl.classList.add('off');
+      resize();
+      try { if (typeof ResizeObserver !== 'undefined') { ro = new ResizeObserver(() => resize()); ro.observe(stageEl); } } catch (_) {}
+      try {
+        if (typeof IntersectionObserver !== 'undefined') {
+          io = new IntersectionObserver((es) => { visible = !!(es[0] && es[0].isIntersecting); if (visible) resize(); }, { threshold: 0.02 });
+          io.observe(stageEl);
+        }
+      } catch (_) {}
+      window.addEventListener('resize', resize);
+      window.addEventListener('orientationchange', resize);
+      pushRows();
+      try { if (view.setSex) view.setSex(spSex()); } catch (_) {}
+      lastNow = performance.now();
+      raf = requestAnimationFrame(loop);
+    });
+
+    /* 📷 캡처 — renderer.render 동기 호출로 검은 화면 없이 1080px 다크&골드 카드 */
+    function capture() {
+      if (!view) { toast(T('tr3Fail')); return null; }
+      let snap = null;
+      try { snap = view.snap ? view.snap() : null; } catch (_) { snap = null; }
+      if (!snap || !snap.width || !snap.height) { toast(T('capFail')); return null; }
+      const top = st.rows.slice(0, 3).map((r) => r.name + ' ' + spPriceText(r) + (isNum(r.pc) ? ' ' + (r.pc > 0 ? '+' : '') + fmt(r.pc, 2) + '%' : '')).join(' · ');
+      let out = null;
+      try {
+        out = spaceCardCanvas(snap, {
           title: '🖥️ ' + T('spTradingTtl'), badge: T('spCapBadge'),
           lines: [T(st.mode === 'coin' ? 'trCoin' : 'trStock') + ' · ' + T('trNote'), top],
           foot: T('trCapFoot'),
           name: 'market-live-trading-' + kstYmdCompact() + '-' + kstHM().replace(':', '') + '.png',
           text: '🖥️ ' + T('spTradingTtl') + '\n' + top + '\n— https://chartlive.github.io/',
         });
-        openWidgetCap(out.cv, out.name, out.text);
-        return out;
-      },
-      destroy() { alive = false; clearInterval(tmr); rig.destroy(); drink.close(); host.innerHTML = ''; },
+      } catch (_) { out = null; }
+      if (!out) { toast(T('capFail')); return null; }
+      openWidgetCap(out.cv, out.name, out.text);
+      return out;
+    }
+
+    const rig = {
+      resize() { try { resize(); } catch (_) {} },
+      pause(p2) { paused = !!p2; if (!paused) { lastNow = performance.now(); try { resize(); } catch (_) {} } },
+      S: { get paused() { return paused; } },
+      snap() { return view ? view.snap() : null; },
+      destroy() { try { if (view && view.dispose) view.dispose(); } catch (_) {} },
     };
+
+    const api = {
+      el: host, st, rig,
+      getState() {
+        const p = S.player;
+        return {
+          ready: !!view, mode: view ? view.mode : 'none', market: st.mode, three: !!(view && view.mode === 'webgl'),
+          loaded: st.loaded, loading: st.loading, liveAt: st.liveAt, liveN: st.liveN,
+          rows: st.rows.map((r) => ({ key: r.key, name: r.name, p: r.p, pc: r.pc, n: (r.series || []).length, last: (r.series || []).length ? r.series[r.series.length - 1] : null })),
+          zone: S.zone, camGoal: S.camGoal, pose: p.pose, act: st.act, theme: st.theme, themeK: Math.round(S.themeK * 100) / 100,
+          tvOn: S.tvOn, tvCh: S.tvCh, tvPower: st.tvOn, sleep: st.sleepOn, sit: st.sit,
+          bub: st.bub, bubOn: !!(st.bub && S.time < st.bubUntil),
+          player: { x: Math.round(p.x * 100) / 100, z: Math.round(p.z * 100) / 100, dir: Math.round(p.dir * 100) / 100, pose: p.pose, cup: p.cup, moving: !!p.moving, walking: !!(p.path && p.path.length) },
+          dim: Math.round(S.dimK * 100) / 100, flash: Math.round(S.flash * 100) / 100,
+          sex: spSex(), cam: view && view.camInfo ? view.camInfo() : null,
+          buf: view ? view.mode : 'none', dbg: view && view.dbg ? view.dbg() : null, mon: view && view.monSig ? view.monSig() : null,
+        };
+      },
+      resize() { try { resize(); } catch (_) {} },
+      activate() {
+        active = true; paused = false;
+        if (!st.loaded && !st.loading) load(st.mode);
+        try { resize(); } catch (_) {}
+        try {
+          if (!tmr) tmr = setInterval(() => {
+            if (!alive || document.hidden || paused) return;
+            if (!st.loaded) { if (!st.loading) load(st.mode); return; }
+            refreshQuotes();
+          }, SP_LIVE_MS);
+        } catch (_) {}
+      },
+      deactivate() { active = false; paused = true; },
+      setSex(sex) { try { if (view && view.setSex) view.setSex(sex); } catch (_) {} },
+      qa(o) { try { if (view && view.qa) view.qa(o); } catch (_) {} },
+      refresh() {
+        syncChip();
+        modeBtns.forEach((b) => { b.textContent = T(b.getAttribute('data-mode') === 'coin' ? 'trCoin' : 'trStock'); });
+        themeBtns.forEach((b) => { const on = b.getAttribute('data-tr3theme') === st.theme; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); const sp = b.querySelector('span'); if (sp) sp.textContent = T(b.getAttribute('data-tr3theme') === 'day' ? 'tr3Day' : 'tr3Night'); });
+        const ctxKeys = { buy: 'tr3Buy', sell: 'tr3Sell', ramen: 'tr3Ramen', coffee: 'tr3Coffee', tvstock: 'trModeStock', tvcoin: 'trModeCoin', bramen: 'tr3BarRamen', besp: 'tr3BarEsp', bbeer: 'tr3BarBeer', stand: 'tr3Stand' };
+        ctxBtns.forEach((b) => {
+          const k = b.getAttribute('data-act'); const sp = b.querySelector('span'); if (!sp) return;
+          if (k === 'tvpow') sp.textContent = T(S.tvOn ? 'tr3TvOff' : 'tr3TvOn');
+          else if (ctxKeys[k]) sp.textContent = T(ctxKeys[k]);
+        });
+        if (hintEl) hintEl.textContent = T('tr3Hint');
+        if (loadEl) loadEl.textContent = T('tr3Loading');
+        tagTxt.textContent = (o.getNick && o.getNick()) || T('chMe');
+        if (st.bub) st.bub = '';
+        syncCtx();
+        try { resize(); } catch (_) {}
+      },
+      capture,
+      destroy() {
+        alive = false;
+        try { cancelAnimationFrame(raf); } catch (_) {}
+        try { if (ro) ro.disconnect(); } catch (_) {}
+        try { if (io) io.disconnect(); } catch (_) {}
+        try { clearInterval(tmr); } catch (_) {}
+        window.removeEventListener('resize', resize);
+        window.removeEventListener('orientationchange', resize);
+        try { if (view && view.dispose) view.dispose(); } catch (_) {}
+        try { host.innerHTML = ''; } catch (_) {}
+      },
+    };
+    try { window.__ML_TRADING3D = api; } catch (_) {}
+    return api;
   }
 
   /* ══════════════════════════════════════════════════════════════════
@@ -9162,7 +10937,7 @@
       el: host, st,
       getState() {
         return {
-          ready: !!view, mode: view ? view.mode : 'none', three: !!(view && view.mode === 'webgl'),
+          ready: !!view, mode: view ? view.mode : 'none', market: st.mode, three: !!(view && view.mode === 'webgl'),
           temp: st.temp, where: st.tempWhere, stale: !!st.tempStale, tempPulseT: Math.round(W.tempPulseT * 100) / 100,
           rail: !!st.railOn, railAge: st.railOn ? Math.round((W.time - st.railT) * 10) / 10 : -1,
           act: st.act, bub: st.bub, ramen: st.ramenT > 0, ramenT: Math.round(W.ramenT * 10) / 10, drink: st.drink ? st.drink.key : '',

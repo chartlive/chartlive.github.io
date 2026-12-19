@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.9.9q';   /* v4.9.9q · 🤪 날것 닉네임·일상 잡담 기도 시드(워커 v499q) · ↻ 새로고침 회전+토스트 · 🖥️ 트레이딩룸 4초 실시간 시세 + LIVE 시각 */
+const VERSION = 'v4.10.0';   /* v4.10.0 · 🏰 3D 초호화 펜트하우스 트레이딩룸 — 낮/밤 · 6모니터 실시간 · 남/녀 3D 아바타 · 바닥 탭 이동 · 구역 액션 */   /* v4.9.9q · 🤪 날것 닉네임·일상 잡담 기도 시드(워커 v499q) · ↻ 새로고침 회전+토스트 · 🖥️ 트레이딩룸 4초 실시간 시세 + LIVE 시각 */
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');

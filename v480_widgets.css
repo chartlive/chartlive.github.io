@@ -1290,3 +1290,50 @@ body:has(.w480-rk100-wrap) #capModal{ z-index:260 !important; }
   .w480-sp-sex button{ padding:0 4px; font-size:9px; }
   .w480-sp-sex button span{ font-size:9px; }
 }
+
+/* ══════════════════════════════════════════════════════════════════════
+   v4.10.0 · 🏰 3D 초호화 펜트하우스 트레이딩룸 — 낮/밤 · 6모니터 · 구역 액션
+   ══════════════════════════════════════════════════════════════════════ */
+.w480-tr3-host{ min-width:0; }
+.w480-tr3-stage{ background:radial-gradient(90% 80% at 50% 20%, #1a1636 0%, #0a0817 80%); }
+.w480-tr3-stage canvas{ touch-action:pan-y; }
+.w480-tr3-chip{
+  position:absolute; left:8px; top:8px; z-index:3; pointer-events:none;
+  font-size:9px; font-weight:850; letter-spacing:-.1px; color:#dfeaff;
+  background:rgba(8,10,22,.72); border:1px solid rgba(140,180,240,.38);
+  padding:3px 8px; border-radius:999px; white-space:nowrap;
+  box-shadow:0 2px 8px rgba(0,0,0,.3);
+}
+.w480-tr3-live{
+  position:absolute; right:8px; top:8px; z-index:3; pointer-events:none;
+  display:inline-flex; align-items:center; gap:4px;
+  font-size:9px; font-weight:850; letter-spacing:-.1px; color:#9dffc6;
+  background:rgba(6,16,12,.78); border:1px solid rgba(90,230,150,.45);
+  padding:3px 8px; border-radius:999px; white-space:nowrap;
+  box-shadow:0 2px 8px rgba(0,0,0,.3);
+}
+.w480-tr3-live i{ width:6px; height:6px; border-radius:50%; background:#5bff9d; box-shadow:0 0 8px #5bff9d; animation:w480-tr3-blink 1.1s ease-in-out infinite; }
+@keyframes w480-tr3-blink{ 0%,100%{ opacity:1; } 50%{ opacity:.25; } }
+.w480-tr3-modes{ flex-wrap:nowrap; align-items:center; }
+.w480-tr3-modes .w480-sp-mode{ flex:1 1 0; min-width:0; padding:0 4px; }
+.w480-tr3-modes .w480-tr3-theme{ flex:0 0 auto; padding:0 9px; display:inline-flex; align-items:center; justify-content:center; gap:3px; }
+.w480-tr3-modes .w480-tr3-theme span{ font-size:10.5px; }
+.w480-tr3-gap{ flex:0.4 1 0; }
+.w480-tr3-zones{ grid-template-columns:repeat(5, minmax(0,1fr)); gap:5px; padding:6px 9px 6px; }
+.w480-tr3-zones .w480-actbtn{ height:34px; font-size:10px; padding:0 2px; gap:2px; }
+.w480-tr3-zones .w480-actbtn span{ letter-spacing:-.4px; }
+.w480-tr3-ctx{ grid-template-columns:repeat(3, minmax(0,1fr)); gap:5px; padding:0 9px 8px; border-top:0; }
+.w480-tr3-ctx[hidden]{ display:none; }
+.w480-tr3-ctx .w480-actbtn[hidden]{ display:none; }
+.w480-tr3-ctx .w480-actbtn{ height:32px; font-size:10.5px; }
+.w480-tr3-host .w480-pr-3dload{ background:rgba(10,8,24,.62); }
+.w480-tr3-bub{ max-width:170px; }
+.w480-sp-world.fs .w480-tr3-zones .w480-actbtn{ height:38px; font-size:11.5px; }
+.w480-sp-world.fs .w480-tr3-ctx .w480-actbtn{ height:38px; font-size:11.5px; }
+.w480-sp-world.fs .w480-tr3-chip, .w480-sp-world.fs .w480-tr3-live{ font-size:10px; padding:4px 9px; }
+@media (max-width:359px){
+  .w480-tr3-zones{ gap:4px; padding:5px 6px; }
+  .w480-tr3-zones .w480-actbtn{ font-size:9px; }
+}
+/* v4.10.0 · ⛶ 전체화면 — 4대 성지 중 '현재 공간(on)'만 전체 화면에 표시 (w480-sp-scene 의 fs display:flex 가 숨은 pane 까지 펴지 않게) */
+.w480-sp-world.fs .w480-sp-pane:not(.on){ display:none !important; }
