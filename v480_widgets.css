@@ -932,12 +932,31 @@ body:has(.w480-rk100-wrap) #capModal{ z-index:260 !important; }
 .w480-liq.fold .w480-liq-body{ display:none; }
 .w480-liq.fold .w480-liq-tools{ margin-bottom:0; }
 .w480-liq-pair{ color:var(--w480-tx); font-weight:800; }
-.w480-liq-tools{ display:flex; align-items:center; gap:6px; margin:10px 0 8px; }
+.w480-liq-tools{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:10px 0 8px; }
 .w480-liq-seg{ flex:1 1 auto; margin:0; }
 .w480-liq-seg button{ font-size:11.5px; }
-.w480-liq-tfseg{ flex:0 1 auto; margin:0; }
-.w480-liq-tfseg button{ flex:0 0 auto; padding:0 8px; font-size:10.5px; white-space:nowrap; }
+/* v4.9.9f · 타임프레임 6종(24시간·3일·1주·일봉·주봉·월봉) — 모바일에서는 둘째 줄에 6칩 균등 배치 */
+.w480-liq-tfseg{ order:3; flex:1 1 100%; margin:0; }
+.w480-liq-tfseg button{ flex:1 1 0; padding:0 3px; font-size:10.5px; white-space:nowrap; }
 .w480-liq-fold{ flex:0 0 auto; height:30px; padding:0 9px; border-radius:9px; background:var(--w480-card2); border:1px solid var(--w480-line); color:var(--w480-tx2); font-size:10.5px; font-weight:800; white-space:nowrap; }
+/* v4.9.9f · ❓ 보는 법 토글 + 가이드 박스(기본 접힘) */
+.w480-liq-helpbtn{ flex:0 0 auto; height:30px; padding:0 9px; border-radius:9px; background:rgba(124,58,237,.16); border:1px solid rgba(190,150,255,.36); color:var(--w480-tx); font-size:10.5px; font-weight:800; white-space:nowrap; }
+.w480-liq-helpbtn.on{ background:rgba(124,58,237,.34); border-color:rgba(190,150,255,.62); }
+.w480-liq-help{ margin:0 0 10px; padding:9px 11px 9px; border-radius:11px; background:rgba(124,58,237,.14); border:1px solid rgba(190,150,255,.34); color:var(--w480-tx2); font-size:10px; line-height:1.55; font-weight:700; }
+.w480-liq-help[hidden]{ display:none; }
+.w480-liq-help b{ display:block; margin-bottom:3px; font-size:11px; font-weight:850; color:var(--w480-tx); }
+.w480-liq-help p{ margin:3px 0 0; display:flex; align-items:flex-start; gap:6px; word-break:keep-all; overflow-wrap:anywhere; }
+.w480-liq-help .w480-liq-help-grad{ flex:0 0 auto; display:inline-block; width:30px; height:8px; margin-top:4px; border-radius:2px; background:linear-gradient(90deg,#280946 0%,#3d2173 18%,#28608e 38%,#219e8c 58%,#67d15f 80%,#fde725 100%); box-shadow:0 0 0 1px rgba(190,150,255,.25) inset; }
+.w480-liq-help .hl-tip{ margin-top:6px; padding-top:6px; border-top:1px solid rgba(190,150,255,.22); color:#fde68a; }
+/* v4.9.9f · ❓ 보는 법 미니 예시 그림(SVG) + 3포인트 라벨 + 주의문 */
+.w480-liq-help-ex{ margin:7px 0 2px; padding:7px; border-radius:9px; background:rgba(12,4,28,.45); border:1px solid rgba(190,150,255,.22); }
+.w480-liq-help-svg{ display:block; width:100%; height:auto; border-radius:8px; }
+.w480-liq-help-ex-legend{ list-style:none; margin:6px 0 0; padding:0; display:flex; flex-direction:column; gap:3px; }
+.w480-liq-help-ex-legend li{ display:flex; align-items:flex-start; gap:5px; font-size:10px; line-height:1.45; font-weight:750; color:var(--w480-tx2); word-break:keep-all; overflow-wrap:anywhere; }
+.w480-liq-help-ex-legend li.l1 span{ color:#fde68a; }
+.w480-liq-help-ex-legend li.l2 span{ color:#d8c8f5; }
+.w480-liq-help-ex-legend em{ font-style:normal; color:#fde68a; }
+.w480-liq-help .w480-liq-help-warn{ display:block; margin:6px 0 0; padding-top:5px; border-top:1px solid rgba(190,150,255,.2); font-size:9.5px; line-height:1.45; font-weight:750; color:#fde68a; }
 .w480-liq-body{ min-width:0; }
 .w480-liq-col{ min-width:0; }
 .w480-liq-top{ display:flex; align-items:flex-end; justify-content:space-between; gap:8px; flex-wrap:wrap; min-width:0; }
@@ -1034,6 +1053,9 @@ body:has(.w480-rk100-wrap) #capModal{ z-index:260 !important; }
   .w480-liq-body > .w480-liq-src{ grid-column:1 / -1; }
   .w480-liq-cv{ height:380px; }
   .w480-liq-feed{ max-height:350px; }
+  .w480-liq-tfseg{ order:0; flex:0 1 auto; }
+  .w480-liq-tfseg button{ flex:0 0 auto; padding:0 8px; }
+  .w480-liq-help{ grid-column:1 / -1; }
 }
 
 /* v4.9.8 · 청산 히트맵 — 호버 크로스헤어 툴팁·컬러 범례 */

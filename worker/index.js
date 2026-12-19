@@ -5860,32 +5860,48 @@ async function cryptoLiq() {
 }
 
 /* ═══════════════════════════════════════════════════════════════
-   v4.9.8 · 💥 코인글래스 스타일 청산 히트맵 — GET /crypto/liq-heatmap?sym=BTC|ETH&tf=24h|3d|7d
-   ─ 캔들: OKX 무기한 캔들(15m×96 / 30m×144 / 1H×168) → Bitget → Coinbase Exchange 폴백
-   ─ 히트맵: 시간 × 가격(96구간) 매트릭스. 과거→현재 캔들 순회
+   v4.9.8 · 💥 코인글래스 스타일 청산 히트맵 — GET /crypto/liq-heatmap?sym=BTC|ETH&tf=24h|3d|7d|1d|1w|1m
+   ─ 캔들: OKX 무기한 캔들(15m×96 / 30m×144 / 1H×168 / 1D×90 / 1W×52 / 1M×36) → Gate → Bitget → Coinbase Exchange 폴백
+   ─ 히트맵: 시간 × 가격(160구간) 매트릭스. 과거→현재 캔들 순회
        1) sweep — 현재 캔들의 [저가, 고가] 안을 지나간 기존 청산 띠는 강하게 감쇠(×0.08)
        2) 현재 캔들 거래대금(volCcyQuote, USD) × 레버리지 가중치로 롱/숏 신규 포지션 추정 →
           청산가 long = p·(1 − 1/lev + mm), short = p·(1 + 1/lev − mm) 버킷에 가우시안(±2칸) 누적
        3) 실제 최근 강제청산(liqLatest)이 있으면 해당 시점·가격 버킷에 보정
        4) 0~255 루트 스케일(base64) 압축 — 프론트: 색=(byte/255), USD=maxUsd·(byte/255)²
-   ─ 캐시: liqCache(Edge Cache + 전역 메모리 · KV 쓰기 0) — 24h 30초 / 3d 60초 / 7d 120초
+   ─ v4.9.9f · 일봉(1d)·주봉(1w)·월봉(1m) 추가 + 세로 가격 구간 96 → 160버킷(약 1.7배 세분화)
+       · 1d OKX bar=1D × 90봉(약 3개월) · Edge Cache 120초
+       · 1w OKX bar=1W × 52봉(약 1년)   · Edge Cache 300초
+       · 1m OKX bar=1M × 36봉(약 3년)   · Edge Cache 600초
+       · 긴 봉은 반감기도 봉 길이에 맞춰 늘리고(1d 30일 · 1w 26주 · 1m 18개월),
+         레버리지 티어를 100x/50x/25x/15x/10x/5x/3x 로 분산 — 1w·1m 은 낮은 레버리지(5x~25x)에 더 넓게
+   ─ 캐시: liqCache(Edge Cache + 전역 메모리 · KV 쓰기 0) — 24h 30초 / 3d 60초 / 7d·1d 120초 / 1w 300초 / 1m 600초
    ═══════════════════════════════════════════════════════════════ */
 const LH_TF = {
-  '24h': { bar: '15m', bg: '15m', gate: '15m', cb: 900,  limit: 96,  stepMs: 15 * 60 * 1000, ttl: 30000,  keep: 900  },
-  '3d':  { bar: '30m', bg: '30m', gate: '30m', cb: 900,  limit: 144, stepMs: 30 * 60 * 1000, ttl: 60000,  keep: 900  },
-  '7d':  { bar: '1H',  bg: '1H',  gate: '1h',  cb: 3600, limit: 168, stepMs: 60 * 60 * 1000, ttl: 120000, keep: 1200 },
+  '24h': { bar: '15m', bg: '15m', gate: '15m', cb: 900,   limit: 96,  stepMs: 15 * 60 * 1000,        ttl: 30000,  keep: 900  },
+  '3d':  { bar: '30m', bg: '30m', gate: '30m', cb: 900,   limit: 144, stepMs: 30 * 60 * 1000,        ttl: 60000,  keep: 900  },
+  '7d':  { bar: '1H',  bg: '1H',  gate: '1h',  cb: 3600,  limit: 168, stepMs: 60 * 60 * 1000,        ttl: 120000, keep: 1200 },
+  '1d':  { bar: '1D',  bg: '1D',  gate: '1d',  cb: 86400, limit: 90,  stepMs: 24 * 3600 * 1000,      ttl: 120000, keep: 1200, half: 30 * 24 * 3600 * 1000,     lev: 'day'   },
+  '1w':  { bar: '1W',  bg: '1W',  gate: '7d',  cb: 86400, limit: 52,  stepMs: 7 * 24 * 3600 * 1000,  ttl: 300000, keep: 1800, half: 26 * 7 * 24 * 3600 * 1000,  lev: 'week'  },
+  '1m':  { bar: '1M',  bg: '1M',  gate: 0,     cb: 0,     limit: 36,  stepMs: 30 * 24 * 3600 * 1000, ttl: 600000, keep: 3600, half: 18 * 30 * 24 * 3600 * 1000, lev: 'month' },
 };
-const LH_BINS = 96;
+const LH_BINS = 160;                 /* v4.9.9f · 96 → 160구간 (세로 가격 해상도 약 1.7배 — 가늘고 선명한 청산 밴드) */
 const LH_MM = 0.005;                 /* 유지증거금 가정 */
-const LH_LEV = [[100, 0.14], [50, 0.24], [25, 0.28], [10, 0.22], [5, 0.12]];   /* [레버리지, 가중치] */
+const LH_LEV = [[100, 0.14], [50, 0.24], [25, 0.28], [10, 0.22], [5, 0.12]];   /* [레버리지, 가중치] — 24h/3d/7d 기존 유지 */
+const LH_LEV_DAY   = [[100, 0.06], [50, 0.12], [25, 0.22], [15, 0.18], [10, 0.20], [5, 0.15], [3, 0.07]];  /* 일봉 — 7티어 분산 */
+const LH_LEV_WEEK  = [[50, 0.05], [25, 0.17], [15, 0.21], [10, 0.24], [5, 0.24], [3, 0.09]];                /* 주봉 — 5x~25x 넓게 */
+const LH_LEV_MONTH = [[25, 0.12], [15, 0.18], [10, 0.28], [5, 0.30], [3, 0.12]];                            /* 월봉 — 저배율 중심 */
+function lhLev(tf) {
+  const k = LH_TF[tf] && LH_TF[tf].lev;
+  return k === 'day' ? LH_LEV_DAY : k === 'week' ? LH_LEV_WEEK : k === 'month' ? LH_LEV_MONTH : LH_LEV;
+}
 const LH_SWEEP = 0.08;               /* 캔들이 쓸고 지나간 청산 띠에 남는 잔존 비율 */
 const LH_OPEN_FRAC = 0.08;           /* 캔들 거래대금 중 신규 포지션 개설로 보는 비율(가정) */
-const LH_HALF_MS = 24 * 3600 * 1000; /* 시간 경과에 따른 포지션 이탈(청산 띠 감쇠) 반감기 24시간 */
+const LH_HALF_MS = 24 * 3600 * 1000; /* 시간 경과에 따른 포지션 이탈(청산 띠 감쇠) 반감기 24시간(단타 봉) */
 const LH_KERNEL = [[-2, 0.0545], [-1, 0.2442], [0, 0.4026], [1, 0.2442], [2, 0.0545]];   /* σ≈1칸 가우시안 */
 const LH_REAL_K = [[-1, 0.25], [0, 0.5], [1, 0.25]];
 
 function lhSym(q) { return String(q || 'BTC').trim().toUpperCase() === 'ETH' ? 'ETH' : 'BTC'; }
-function lhTf(q) { const s = String(q || '24h').trim(); return LH_TF[s] ? s : '24h'; }
+function lhTf(q) { const s = String(q || '24h').trim().toLowerCase(); return LH_TF[s] ? s : '24h'; }
 
 /* OKX 무기한 선물 캔들 — 최신이 먼저 오므로 시간순 정렬. [ts,o,h,l,c,vol,volCcy,volCcyQuote,confirm] */
 async function lhOkxCandles(sym, tf) {
@@ -5907,16 +5923,26 @@ async function lhOkxCandles(sym, tf) {
 /* Bitget USDT 무기한 캔들 — [ts,o,h,l,c,baseVol,quoteVol] (오래된 순) */
 async function lhBitgetCandles(sym, tf) {
   const d = LH_TF[tf];
-  const j = await krOvFetchJSON('https://api.bitget.com/api/v2/mix/market/candles?symbol=' + sym + 'USDT&productType=usdt-futures&granularity=' + d.bg + '&limit=' + d.limit, 9000);
-  const rows = (j && String(j.code) === '00000' && Array.isArray(j.data)) ? j.data : [];
-  const out = [];
+  let rows = [];
+  try {
+    const j = await krOvFetchJSON('https://api.bitget.com/api/v2/mix/market/candles?symbol=' + sym + 'USDT&productType=usdt-futures&granularity=' + d.bg + '&limit=' + d.limit, 9000);
+    if (j && String(j.code) === '00000' && Array.isArray(j.data)) rows = rows.concat(j.data);
+  } catch (e) { if (tf !== '1m') throw e; }
+  /* v4.9.9f · 월봉(1M)은 /candles 가 최근 4개월만 준다 — /history-candles(지난달까지)와 합쳐 36봉을 채운다 */
+  if (tf === '1m') {
+    try {
+      const h = await krOvFetchJSON('https://api.bitget.com/api/v2/mix/market/history-candles?symbol=' + sym + 'USDT&productType=usdt-futures&granularity=' + d.bg + '&limit=' + d.limit, 9000);
+      if (h && String(h.code) === '00000' && Array.isArray(h.data)) rows = rows.concat(h.data);
+    } catch (_) {}
+  }
+  const seen = new Map();
   for (const r of rows) {
     const t = num(r[0]), o = num(r[1]), h = num(r[2]), l = num(r[3]), c = num(r[4]);
     if (!(t > 0) || !(o > 0) || !(h > 0) || !(l > 0) || !(c > 0)) continue;
     const vq = num(r[6]) > 0 ? num(r[6]) : num(r[5]) * c;
-    out.push({ t, o, h, l, c, v: vq > 0 ? vq : 0 });
+    seen.set(t, { t, o, h, l, c, v: vq > 0 ? vq : 0 });
   }
-  out.sort((a, b) => a.t - b.t);
+  const out = Array.from(seen.values()).sort((a, b) => a.t - b.t);
   if (out.length < Math.min(24, d.limit)) throw new Error('bitget too few');
   return out.slice(-d.limit);
 }
@@ -5924,6 +5950,7 @@ async function lhBitgetCandles(sym, tf) {
 /* Gate USDT 무기한 캔들 — [{t(초),o,h,l,c,v(계약),sum(USDT 거래대금)}] (오래된 순) */
 async function lhGateCandles(sym, tf, host) {
   const d = LH_TF[tf];
+  if (!d.gate) throw new Error('gate n/a');   /* v4.9.9f · Gate 30d(월봉)는 거래대금 0·평가 가격만 오는 깨진 데이터라 건너뛴다 */
   const j = await krOvFetchJSON((host || 'https://api.gateio.ws') + '/api/v4/futures/usdt/candlesticks?contract=' + sym + '_USDT&interval=' + d.gate + '&limit=' + d.limit, 9000);
   const arr = Array.isArray(j) ? j : [];
   const out = [];
@@ -5954,6 +5981,7 @@ function lhResample(cands, stepMs, limit) {
 async function lhCoinbaseCandles(sym, tf) {
   const d = LH_TF[tf];
   const gran = d.cb;
+  if (!gran) throw new Error('coinbase n/a');   /* v4.9.9f · 월봉(1m)은 300일 한도로 부족해 Coinbase 폴백 생략 */
   const need = Math.min(300, Math.ceil((d.limit * d.stepMs) / (gran * 1000)) + 2);
   const end = Date.now(), start = end - need * gran * 1000;
   const j = await krOvFetchJSON('https://api.exchange.coinbase.com/products/' + sym + '-USD/candles?granularity=' + gran + '&start=' + encodeURIComponent(new Date(start).toISOString()) + '&end=' + encodeURIComponent(new Date(end).toISOString()), 9000);
@@ -5984,7 +6012,7 @@ async function lhCandles(sym, tf) {
     ['Gate', 'lh_cd_gatefx', () => lhGateCandles(sym, tf, 'https://fx-api.gateio.ws')],
     ['Bitget', 'lh_cd_bitget', () => lhBitgetCandles(sym, tf)],
     ['Coinbase', 'lh_cd_cb', () => lhCoinbaseCandles(sym, tf)],
-  ];
+  ].filter((x) => (x[0] !== 'Coinbase' || d.cb) && (x[0] !== 'Gate' || d.gate));
   const errs = [];
   for (let round = 0; round < 2; round++) {
     for (const [label, ck, fn] of defs) {
@@ -6016,6 +6044,7 @@ function lhAddGauss(arr, base, b0, amt, bins) {
 /* 청산 히트맵 매트릭스 계산 — 반환: { pMin, pMax, t0, t1, bins, matrix(base64), maxUsd, ... } */
 function lhBuild(candles, tf, realRows, src) {
   const T = candles.length, bins = LH_BINS, stepMs = LH_TF[tf].stepMs;
+  const levs = lhLev(tf);
   const t0 = candles[0].t;
   let lo = Infinity, hi = -Infinity;
   for (const c of candles) { if (c.l < lo) lo = c.l; if (c.h > hi) hi = c.h; }
@@ -6024,7 +6053,8 @@ function lhBuild(candles, tf, realRows, src) {
 
   const out = new Float64Array(T * bins);
   const cur = new Float64Array(bins);
-  const decay = Math.pow(0.5, stepMs / LH_HALF_MS);
+  /* v4.9.9f · 봉이 길수록(일/주/월) 반감기도 늘려 과거 대기 물량이 차트 왼쪽까지 남도록 */
+  const decay = Math.pow(0.5, stepMs / (LH_TF[tf].half || LH_HALF_MS));
   for (let i = 0; i < T; i++) {
     const c = candles[i];
     /* 0) 시간 경과 감쇠 — 오래된 포지션은 서서히 청산된다 */
@@ -6039,7 +6069,7 @@ function lhBuild(candles, tf, realRows, src) {
       const dir = Math.max(-1, Math.min(1, (c.c - c.o) / rng));
       const longShare = 0.5 + 0.10 * dir;
       const p = (c.h + c.l + c.c) / 3;
-      for (const [lev, w] of LH_LEV) {
+      for (const [lev, w] of levs) {
         const d = 1 / lev - LH_MM;
         const amtL = openUsd * w * longShare, amtS = openUsd * w * (1 - longShare);
         const pxL = p * (1 - d), pxS = p * (1 + d);
@@ -6049,13 +6079,14 @@ function lhBuild(candles, tf, realRows, src) {
     }
     for (let b = 0; b < bins; b++) out[i * bins + b] = cur[b];
   }
-  /* 3) 실제 최근 강제청산 보정 */
+  /* 3) 실제 최근 강제청산 보정 — 봉마다 길이가 다른 월봉도 맞도록 캔들 시각 기준 이분 탐색 */
   let realN = 0, realUsd = 0;
-  const t1 = t0 + T * stepMs;
+  const t1 = Math.max(t0 + T * stepMs, candles[T - 1].t + stepMs);
   for (const r of realRows || []) {
     if (!(r.price > 0) || !(r.usd > 0) || !(r.t > 0)) continue;
     if (r.t < t0 || r.t > t1 || r.price < pMin || r.price > pMax) continue;
-    const i = Math.max(0, Math.min(T - 1, Math.floor((r.t - t0) / stepMs)));
+    let lo2 = 0, hi2 = T - 1, i = 0;
+    while (lo2 <= hi2) { const m = (lo2 + hi2) >> 1; if (candles[m].t <= r.t) { i = m; lo2 = m + 1; } else hi2 = m - 1; }
     const b0 = binOf(r.price), amt = r.usd * 1.5;
     for (const [k, w] of LH_REAL_K) {
       const b = b0 + k;
@@ -6075,7 +6106,7 @@ function lhBuild(candles, tf, realRows, src) {
   for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
   const matrix = btoa(bin);
   return {
-    ok: true, v: '4.9.8', sym: '', tf, src: src || 'OKX',
+    ok: true, v: '4.9.9f', sym: '', tf, src: src || 'OKX',
     bar: LH_TF[tf].bar, stepMs, limit: T, bins,
     t0, t1,
     pMin: +pMin.toFixed(2), pMax: +pMax.toFixed(2),
@@ -6083,13 +6114,14 @@ function lhBuild(candles, tf, realRows, src) {
     candles: candles.map((c) => [c.t, +c.o.toFixed(2), +c.h.toFixed(2), +c.l.toFixed(2), +c.c.toFixed(2), Math.round(c.v)]),
     matrix, scale: 'sqrt', maxUsd: Math.round(maxUsd),
     real: { n: realN, usd: Math.round(realUsd) },
+    levs: levs.map((x) => x[0]),
     note: '캔들 거래대금·레버리지 가중치 기반 추정치(참고용)',
   };
 }
 
 async function cryptoLiqHeat(symq, tfq) {
   const sym = lhSym(symq), tf = lhTf(tfq), d = LH_TF[tf];
-  return liqCache('liq:heatmap:' + sym + ':' + tf + ':v1', d.ttl, d.keep, async () => {
+  return liqCache('liq:heatmap:' + sym + ':' + tf + ':v3', d.ttl, d.keep, async () => {
     const got = await lhCandles(sym, tf);
     let realRows = [];
     try { const lj = await liqLatest(); if (lj && Array.isArray(lj.rows)) realRows = lj.rows.filter((r) => r.a === sym); } catch (_) {}
@@ -6120,7 +6152,7 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders() });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.9.5', site: '4.9.9', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.9.6', site: '4.9.9f', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           kv: !!env.KIS_KV, ai: !!env.AI, aiModel: AI_OK_MODEL || '', gemini: geminiKeys(env).length, plazaAdmin: !!env.PLAZA_ADMIN_PIN,
           feats: ['hangang', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'plaza/admin', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'prayer/seeds', 'translate', 'ai/chat', 'share', 'report/daily', 'report/cron', 'short', 'report/v484', 'report/8slot', 'report/live', 'report/list', 'fut_intraday', 'fut_night', 'cftc', 'visit', 'crypto/liq', 'crypto/liq-heatmap'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
@@ -6358,7 +6390,7 @@ export default {
         return jbody(d, 200, { 'cache-control': 'public, max-age=' + (d && d.ok ? 5 : 2) });
       }
 
-      /* ── v4.9.8 · 💥 코인글래스 스타일 청산 히트맵 : /crypto/liq-heatmap?sym=BTC|ETH&tf=24h|3d|7d (KV 쓰기 0) ── */
+      /* ── v4.9.8 · 💥 코인글래스 스타일 청산 히트맵 : /crypto/liq-heatmap?sym=BTC|ETH&tf=24h|3d|7d|1d|1w|1m (KV 쓰기 0) ── */
       if (p === '/crypto/liq-heatmap') {
         const tf = lhTf(url.searchParams.get('tf'));
         const sym = lhSym(url.searchParams.get('sym'));
@@ -6367,7 +6399,8 @@ export default {
           let detail = '';
           if (url.searchParams.get('debug') === '1') {
             const errs = [];
-            for (const [src, fn] of [['OKX', () => lhOkxCandles(sym, tf)], ['Gate', () => lhGateCandles(sym, tf, 'https://api.gateio.ws')], ['GateFx', () => lhGateCandles(sym, tf, 'https://fx-api.gateio.ws')], ['Bitget', () => lhBitgetCandles(sym, tf)], ['Coinbase', () => lhCoinbaseCandles(sym, tf)]]) {
+            const dbg = [['OKX', () => lhOkxCandles(sym, tf)], ['Gate', () => lhGateCandles(sym, tf, 'https://api.gateio.ws')], ['GateFx', () => lhGateCandles(sym, tf, 'https://fx-api.gateio.ws')], ['Bitget', () => lhBitgetCandles(sym, tf)], ['Coinbase', () => lhCoinbaseCandles(sym, tf)]].filter((x) => (x[0] !== 'Coinbase' || LH_TF[tf].cb) && (!/^Gate/.test(x[0]) || LH_TF[tf].gate));
+            for (const [src, fn] of dbg) {
               try { const c = await fn(); errs.push(src + ' ok ' + c.length); } catch (e) { errs.push(src + ' ERR ' + String((e && e.message) || e)); }
             }
             detail = errs.join(' | ');
