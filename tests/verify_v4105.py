@@ -221,7 +221,9 @@ async def run_browser(browser, base, tag):
     # ═══ ① WebSocket 연결 + 실시간 수신 (외부 차단 시 REST 폴백 정상 확인) ═══
     await pg.evaluate("() => setNav('home')")
     wait_until(pg, "() => (upWS.state === 'open' && upWS.gotMsg) && (okxWS.state === 'open' && okxWS.gotMsg && okxWS.subs.split(',').length >= 30)", 25000, 250)
-    await pg.wait_for_timeout(1500)
+    # OKX 는 SPOT 6종으로 먼저 붙은 뒤 SWAP(해외 추정가) 구독이 추가된다 — 최대 15초 더 기다린다
+    await wait_until(pg, "() => okxWS.state === 'open' && okxWS.gotMsg && okxWS.subs.split(',').length >= 30", 15000, 300)
+    await pg.wait_for_timeout(1000)
     w0 = await pg.evaluate("""() => ({ up: { state: upWS.state, got: upWS.gotMsg, codes: upWS.codes.split(',').length, url: WS_URL, retry: upWS.retry },
         okx: { state: okxWS.state, got: okxWS.gotMsg, subs: okxWS.subs.split(',').length, url: OKX_WS_URLS.join(' '), retry: okxWS.retry },
         wsH: wsHealthy(), okxH: okxWsHealthy(), chip: document.querySelector('#liveChip').className,
@@ -248,7 +250,7 @@ async def run_browser(browser, base, tag):
         check("OKX WebSocket 외부 차단 → REST 폴백 정상 (SPOT·추정가 유지)", ok_fb, w0["okx"])
     else:
         check("OKX WebSocket 연결·수신 (SPOT+SWAP 40채널)", False, w0["okx"])
-    check("헤더 ● LIVE 칩 상태(초록 ws / 금색 폴백)", ("live ws" in w0["chip"]) if (up_live or okx_live) else ("live gold" in w0["chip"]), w0["chip"])
+    check("헤더 ● LIVE 칩 상태(초록 ws / 금색 폴백)", ("live ws" in w0["chip"]) if (w0["wsH"] or w0["okxH"]) else ("live gold" in w0["chip"]), w0["chip"])
     # 실시간 틱 관찰 (3.5초)
     snap_js = "() => ({ upLast: upWS.lastMsg || 0, coins: Object.keys(state.quotes).filter(k => state.quotes[k] && state.quotes[k].src === '업비트 실시간').map(k => [k, state.quotes[k].p, state.quotes[k].ts]), btcTs: (state.quotes.btc || {}).ts || 0, btcP: (state.quotes.btc || {}).p, btcSrc: (state.quotes.btc || {}).src, btcWs: !!(state.quotes.btc || {}).ws, okxTs: ((OKX.spot.BTC || {}).wsAt || 0), okxP: (OKX.spot.BTC || {}).last, okxWs: !!(OKX.spot.BTC || {}).ws, okxAt: OKX.at, ovAt: OV.at })"
     r0 = await pg.evaluate(snap_js)
