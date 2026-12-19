@@ -947,18 +947,12 @@ body:has(.w480-rk100-wrap) #capModal{ z-index:260 !important; }
 .w480-liq-help b{ display:block; margin-bottom:3px; font-size:11px; font-weight:850; color:var(--w480-tx); }
 .w480-liq-help p{ margin:3px 0 0; display:block; word-break:keep-all; overflow-wrap:anywhere; }
 .w480-liq-help .k{ display:inline; margin:0 4px 0 0; font-size:10px; font-weight:850; color:#fde68a; }
-.w480-liq-help .hl-color{ margin-top:6px; }
-.w480-liq-help .hl-axis{ margin-top:4px; }
-.w480-liq-help .w480-liq-help-grad{ display:inline-block; width:30px; height:8px; margin:0 5px 0 0; vertical-align:middle; border-radius:2px; background:linear-gradient(90deg,#280946 0%,#3d2173 18%,#28608e 38%,#219e8c 58%,#67d15f 80%,#fde725 100%); box-shadow:0 0 0 1px rgba(190,150,255,.25) inset; }
-.w480-liq-help .hl-tip{ margin-top:6px; padding-top:6px; border-top:1px solid rgba(190,150,255,.22); }
-/* v4.9.9f · ❓ 보는 법 미니 예시 그림(SVG) + 3포인트 라벨 + 주의문 */
+/* v4.9.9j · ❓ 보는 법 2동그라미 심플판 — 예시 그림 + 2줄 설명 + 주의문 */
 .w480-liq-help-ex{ margin:7px 0 2px; padding:7px; border-radius:9px; background:rgba(12,4,28,.45); border:1px solid rgba(190,150,255,.22); }
 .w480-liq-help-svg{ display:block; width:100%; height:auto; border-radius:8px; }
-.w480-liq-help-ex-legend{ list-style:none; margin:6px 0 0; padding:0; display:flex; flex-direction:column; gap:3px; }
-.w480-liq-help-ex-legend li{ display:flex; align-items:flex-start; gap:5px; font-size:10px; line-height:1.45; font-weight:750; color:var(--w480-tx2); word-break:keep-all; overflow-wrap:anywhere; }
-.w480-liq-help-ex-legend li.l1 span{ color:#fde68a; }
-.w480-liq-help-ex-legend li.l2 span{ color:#d8c8f5; }
-.w480-liq-help-ex-legend em{ font-style:normal; color:#fde68a; }
+.w480-liq-help p.hl-old{ margin-top:7px; }
+.w480-liq-help p.hl-now{ margin-top:4px; }
+.w480-liq-help em{ font-style:normal; font-size:9.5px; font-weight:750; color:#d8c8f5; }
 .w480-liq-help .w480-liq-help-warn{ display:block; margin:6px 0 0; padding-top:5px; border-top:1px solid rgba(190,150,255,.2); font-size:9.5px; line-height:1.45; font-weight:750; color:#fde68a; }
 .w480-liq-body{ min-width:0; }
 .w480-liq-col{ min-width:0; }
