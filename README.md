@@ -18,6 +18,22 @@
 ![캡처 — 상세 차트(1080px PNG)](screenshots/v423-cap-chart.png)
 ![캡처 공유 모달](screenshots/v423-modal-390x844.png)
 
+## v4.10.4 🪙 OKX USDT 시세·[KRW | USDT] 차트 · ◀ 뒤로가기 원복 · 🎮 버튼 확대 · 🪷 연꽃 겹침 리듬 · ★ 이름표 위 별 1~5개 (2026-12-20)
+
+![v4.10.4 라이브 — 코인 목록 OKX USDT 보조 줄 (업비트 원화 가격은 그대로 크게)](screenshots/v4104-live-coin-usdt.png)
+![v4.10.4 라이브 — BTC 상세 [KRW | USDT] 전환 · OKX 현물 $ 테더 차트](screenshots/v4104-live-coin-sheet-usdt.png)
+![v4.10.4 라이브 — 🪷 목탁 리듬 중앙 연꽃 타깃 링 겹침 판정 PERFECT!](screenshots/v4104-live-lotus-rhythm.png)
+![v4.10.4 라이브 — 3D 아바타 이름표 위 황금 별 ★★★★★](screenshots/v4104-live-avatar-stars.png)
+
+- **① 🪙 OKX USDT 테더 시세 + 상세 `[KRW | USDT]` 차트 전환**: OKX 현물 공개 API(`market/tickers?instType=SPOT` 503종 · `market/candles?instId={SYM}-USDT`)를 브라우저에서 직결 호출. 코인 목록·홈 글로벌 마켓 카드(BTC·ETH)의 **업비트 원화 가격은 그대로 크게** 두고, 카드 아래 작은 보조 줄에 **`$47,153.1 · +3.09% OKX`**(OKX 현물 USDT 시세 + 09:00 KST 기준 등락률)를 표시(OKX 현물 미지원 코인·테더 자체는 표시하지 않음). 코인 상세 시트에 **`[KRW | USDT]` 전환 탭** — USDT 선택 시 OKX 현물 캔들(분봉~년봉 300봉)·현재가·등락률·통계·차트 축 `$`를 테더 기준으로 보여줌.
+- **② ◀ 안드로이드 뒤로가기 버그 원복**: v4.10.2의 `backGuardRearm`(로드·타이머·`visibilitychange`·`popstate`에서 `pushState`)을 **완전 삭제**. Chrome History Manipulation Intervention으로 히스토리 전체가 건너뛸 항목이 되어 뒤로가기 1번에 앱이 종료되던 문제를 v4.8.31 규칙으로 원복 — `pushState`는 오직 진짜 사용자 제스처(`click`·`keydown`·터치 `pointerup`·마우스 `pointerdown`) 핸들러 안에서 동기로만 `backGuardArm()` 호출. 우선순위(닫기 → 홈 탭 → 홈 2초 내 재클릭 종료 토스트) 유지.
+- **③ 🎮 미니게임 5종 조작 버튼 확대**: 미니게임 카드 뽑기 버튼 50px, `🪷 목탁 리듬` 치기 56px(가로 꽉 채움), `🍜 황금 라면` 타이밍·`🚀 로켓 발사` 점화 58px, `📈 5초 급등/급락` 상승/하락 58px. 결과 시 `.is-result` 하단 44px 컴팩트 배지(v4.10.3)는 유지.
+- **④ 🪷 법당 목탁 리듬 연꽃 겹침 판정**: 밋밋한 가로줄을 없애고 **중앙 고정 연꽃(🪷) 타깃 링**(트랙 정중앙 50%)과 내려오는 연꽃이 **겹치는 순간**이 판정선 — 겹침(±0.065)=PERFECT · 살짝 어긋남(±0.12)=GOOD · 그 밖은 MISS(타깃 링 번쩍·팽창/붉게 흔들림 이펙트).
+- **⑤ ★ 이름표 위 황금 별 1~5개**: 닉네임 옆 텍스트 칭호(`🍜 라면장인`·`🚀 궤도정복`·`🙏 108배`·`📈 예언가`) 제거 → 5종 미니게임 성공 개수만큼 이름표 위 중앙에 반짝이는 황금 별 ★. **법당은 🥁 목탁 리듬 5콤보 달성**이 별 조건(108배 버튼은 재미용이며 절대 별 조건이 아님 · 5번째 콤보에서 즉시 ★ + '5콤보 달성' 토스트). 나머지는 황금 말씀 함 뽑기 · 5초 급등/급락 정답 · 황금 라면 SSS/꼬들꼬들 · 로켓 궤도 성공. `localStorage ml.v480.clear`에 저장하고 기존 `ml.v480.ach`(ramenSSS·marsOrbit·streak3)는 자동 병합(108배 제외).
+- **⑥ 공지·캐시 갱신**: 공지 타임라인 최신 `v4.10.4`, `index.html ?v=4.10.4` · `sw.js ml-v4.10.4`.
+- **버전**: `app.js v4.10.4` · `index.html ?v=4.10.4` · `sw.js ml-v4.10.4` · `v480_widgets.js 4.10.4`.
+- **검수** (`tests/verify_v4104.py`, 390×844): 정적 + 로컬/라이브 각 **PASS 127 · FAIL 0** · JS 예외 0 · 사이트 리소스 오류 0 · 가로 넘침 0. `app.js` `backGuardRearm` 0건 · `popstate`/타이머 내 `pushState` 0건. 연꽃-타깃 중심 오차 0px · 겹침률 100% → PERFECT/GOOD/MISS · 1~4콤보는 별 0개, 5콤보에서 ★. 결과 배지 중앙 50% 가림 0% · 높이 44px 유지.
+
 ## v4.10.3 🎮 미니게임 결과가 3D 장면을 가리지 않게 · 🧭 공간 탭 순서 화성 → 한강 (2026-12-20)
 
 ![v4.10.3 라이브 — 🚀 로켓 발사 결과: 하단 44px 컴팩트 배지 뒤로 이륙 장면 풀뷰](screenshots/v4103-live-rocket-result.png)
