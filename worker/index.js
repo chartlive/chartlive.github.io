@@ -2220,7 +2220,9 @@ async function futNightBarsOf(env, code, sd, p0) {
 }
 /* 세션 5분봉 집계 — mode 'CM'(야간) | 'F'(지수 주간) | 'CF'(국채·통화 주간) · sd = 거래일 ymd */
 async function futSessBars(env, key, code, mode, sd, live) {
-  const ck = FUT_SPARK_PREFIX + key + ':' + mode + ':' + sd;
+  const ck = FUT_SPARK_PREFIX + key + ':' + mode + ':' + sd + (live ? ':live' : ':closed');
+  const neg = gmemGet('futneg:' + ck, 15000);            /* 실패 직후 15초 재시도 금지(KIS 호출 보호) */
+  if (neg) return neg;
   try {
     const hit = await edgeGetJson(ck, live ? 45000 : 600000);
     if (hit && hit.ok && Array.isArray(hit.spark) && hit.spark.length >= 2) return hit;
@@ -2241,6 +2243,7 @@ async function futSessBars(env, key, code, mode, sd, live) {
   }
   if (bars.length < 2) {
     try { const old = await edgeGetJsonAny(ck); if (old && old.ok) return old; } catch (_) {}
+    gmemSet('futneg:' + ck, { ok: false, ts: Date.now() });
     return { ok: false, ts: Date.now(), spark: [] };
   }
   const closes = bars.map((b) => b.c).filter((v) => v > 0);
