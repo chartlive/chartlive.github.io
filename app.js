@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.10.2';   /* v4.10.2 · 📢 공지사항·패치노트 타임라인 · 💬 3D 말풍선 · 🏅 칭호 · 📸 포토모드 스탬프 */
+const VERSION = 'v4.10.3';   /* v4.10.3 · 🎮 미니게임 결과가 3D 장면을 가리지 않게 · 공간 탭 순서(화성 → 한강) */
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');
@@ -17636,12 +17636,12 @@ const ML_HELP_ITEMS_V4102 = {
   metaverse: helpItem(
     ['5대 3D 메타버스', 'Five 3D worlds', '五大3D世界', '5大3Dワールド'],
     ['시세만 보다 지루하실 때 직접 걸어 다니며 구경하시라고 5대 성지를 3D로 만들었어요!', 'When quotes get boring, walk around yourself — five sanctuaries in 3D!', '看行情看腻了的时候，可以亲自走一走看看——五大圣地都是3D的！', '相場を見るのに飽きたら自分で歩いて回れるよう、5大聖地を3Dで作りました！'],
-    ['⛪ 예배당 · ☸️ 법당 · 🖥️ 트레이딩룸 · 🌉 한강 · 🚀 화성 중 골라요. 왼쪽 아래 조이스틱(또는 바닥 탭·WASD)으로 걷고, 화면을 드래그하면 360° 회전, ＋/－·핀치로 확대해요. 물건 가까이 가면 👆 근접 배지가 떠요.', 'Pick ⛪ Chapel, ☸️ Temple, 🖥️ Trading room, 🌉 Han River or 🚀 Mars. Walk with the joystick (or tap the floor / WASD), drag to orbit 360°, zoom with ＋/－ or pinch. Near objects a 👆 badge pops up.', '选择⛪礼拜堂、☸️佛堂、🖥️交易室、🌉汉江、🚀火星。用左下摇杆(或点地板/WASD)走动，拖动画面可360°旋转，＋/－或双指缩放。靠近物体会出现👆提示。', '⛪礼拝堂・☸️仏堂・🖥️トレードルーム・🌉漢江・🚀火星から選択。左下のジョイスティック（または床タップ・WASD）で歩き、ドラッグで360°回転、＋/－やピンチでズーム。物に近づくと👆バッジが出ます。'],
+    ['⛪ 예배당 · ☸️ 법당 · 🖥️ 트레이딩룸 · 🚀 화성 · 🌉 한강 중 골라요. 왼쪽 아래 조이스틱(또는 바닥 탭·WASD)으로 걷고, 화면을 드래그하면 360° 회전, ＋/－·핀치로 확대해요. 물건 가까이 가면 👆 근접 배지가 떠요.', 'Pick ⛪ Chapel, ☸️ Temple, 🖥️ Trading room, 🚀 Mars or 🌉 Han River. Walk with the joystick (or tap the floor / WASD), drag to orbit 360°, zoom with ＋/－ or pinch. Near objects a 👆 badge pops up.', '选择⛪礼拜堂、☸️佛堂、🖥️交易室、🚀火星、🌉汉江。用左下摇杆(或点地板/WASD)走动，拖动画面可360°旋转，＋/－或双指缩放。靠近物体会出现👆提示。', '⛪礼拝堂・☸️仏堂・🖥️トレードルーム・🚀火星・🌉漢江から選択。左下のジョイスティック（または床タップ・WASD）で歩き、ドラッグで360°回転、＋/－やピンチでズーム。物に近づくと👆バッジが出ます。'],
     ['👕 코디로 의상·머리색·액세서리를 바꾸고, 실제 KOSPI/BTC 등락(±2%)에 따라 날씨(맑음·비·축제)가 바뀌어요. 수동 전환도 돼요.', 'Change outfit, hair and accessories with 👕. Weather (clear, rain, festival) follows real KOSPI/BTC moves (±2%), and can be switched manually.', '👕换装可改服装、发色、饰品，天气(晴·雨·庆典)会随实际KOSPI/BTC涨跌(±2%)变化，也可手动切换。', '👕コーデで衣装・髪色・アクセサリーを変えられ、実際のKOSPI/BTCの変動(±2%)で天気（晴れ・雨・祭り）が変わります。手動切替も可能です。']),
   minigame: helpItem(
     ['🎮 미니게임', '🎮 Minigame', '🎮 小游戏', '🎮 ミニゲーム'],
     ['잠깐 쉬어 가며 웃으시라고 공간마다 작은 미니게임을 하나씩 넣어 뒀어요!', 'A small minigame in each world so you can take a laugh break!', '每个空间都放了一个小游戏，休息时乐一乐！', 'ひと休みして笑ってもらえるよう、場所ごとに小さなミニゲームを1つずつ入れました！'],
-    ['예배당 📜 황금 말씀 함 · 법당 🥁 목탁 리듬 · 트레이딩룸 📈 5초 급등/급락 · 한강 🍜 황금 라면 · 화성 🚀 로켓 발사예요. 미니게임은 일반 행동 버튼과 구분해 아래 카드에 모아 뒀어요.', 'Chapel 📜 Golden Word box · Temple 🥁 Moktak rhythm · Trading room 📈 5s up/down · Han River 🍜 Golden ramen · Mars 🚀 Rocket launch. They sit in the card below, apart from normal actions.', '礼拜堂📜黄金圣言盒·佛堂🥁木鱼节奏·交易室📈5秒涨跌·汉江🍜黄金拉面·火星🚀火箭发射。小游戏集中在下方卡片，与普通动作按钮分开。', '礼拝堂📜黄金みことば箱・仏堂🥁木魚リズム・トレードルーム📈5秒騰落・漢江🍜黄金ラーメン・火星🚀ロケット発射。通常の行動ボタンと分けて下のカードにまとめました。'],
+    ['예배당 📜 황금 말씀 함 · 법당 🥁 목탁 리듬 · 트레이딩룸 📈 5초 급등/급락 · 화성 🚀 로켓 발사 · 한강 🍜 황금 라면이에요. 미니게임은 일반 행동 버튼과 구분해 아래 카드에 모아 뒀어요.', 'Chapel 📜 Golden Word box · Temple 🥁 Moktak rhythm · Trading room 📈 5s up/down · Mars 🚀 Rocket launch · Han River 🍜 Golden ramen. They sit in the card below, apart from normal actions.', '礼拜堂📜黄金圣言盒·佛堂🥁木鱼节奏·交易室📈5秒涨跌·火星🚀火箭发射·汉江🍜黄金拉面。小游戏集中在下方卡片，与普通动作按钮分开。', '礼拝堂📜黄金みことば箱・仏堂🥁木魚リズム・トレードルーム📈5秒騰落・🚀火星ロケット発射・🌉漢江🍜黄金ラーメン。通常の行動ボタンと分けて下のカードにまとめました。'],
     ['잘하면 칭호 배지가 붙어요 — 🍜 라면장인(SSS) · 🚀 궤도정복(궤도 성공) · 🙏 108배 · 📈 예언가(3연승). 배지는 이 기기에 누적 저장돼요.', 'Do well and titles stick — 🍜 Ramen master (SSS) · 🚀 Orbit conqueror · 🙏 108 bows · 📈 Prophet (3 wins in a row). Titles accumulate on this device.', '玩得好会获得称号——🍜拉面大师(SSS)·🚀征服轨道·🙏108拜·📈预言家(3连胜)。称号累计保存在本设备。', 'うまくいくと称号が付きます — 🍜ラーメン職人(SSS)・🚀軌道制覇・🙏108拝・📈預言者(3連勝)。称号はこの端末に累積保存されます。']),
   brake: helpItem(
     ['뇌동매매 브레이크', 'Impulse-trade brake', '冲动交易刹车', '衝動売買ブレーキ'],

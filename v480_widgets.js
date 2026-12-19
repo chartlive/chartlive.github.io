@@ -45,7 +45,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '4.10.2';
+  const VERSION = '4.10.3';
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
   /* ── 전역 ctx ─────────────────────────────────────────── */
@@ -925,6 +925,10 @@
     spNameTrading: ['트레이딩룸', 'Trading room', '交易室', 'トレードルーム'],
     spNameHangang: ['한강', 'Han River', '汉江', '漢江'],
     spNameMars: ['화성 가즈아 기지', 'Mars Gazua Base', '火星加油基地', '火星ガズア基地'],
+    /* ═══ v4.10.3 · 미니게임 결과 배지 — 3D 장면을 가리지 않는 하단 컴팩트 카드 ═══ */
+    mgScore: ['{n}점', '{n} pts', '{n}分', '{n}点'],
+    mgAgain: ['다시', 'Again', '再来', 'もう一度'],
+    tpRhythmDone: ['🥁 목탁 리듬 완주!', '🥁 Moktak rhythm complete!', '🥁 木鱼节奏完成！', '🥁 木魚リズム完走！'],
   };
 
   /* ── 언어 ─────────────────────────────────────────────── */
@@ -3453,9 +3457,14 @@
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.10.2';
+  const NOTICE_LATEST = '4.10.3';
   const NOTICE_LS = 'ml.noticeReadVer';
   const NOTICES = [
+    { ver: 'v4.10.3', date: '2026.12.20', t: ['🎮 미니게임 결과가 3D 장면을 가리지 않게 · 공간 탭 순서', '🎮 Minigame results no longer cover the 3D scene · space tab order', '🎮 小游戏结果不再遮挡3D画面 · 空间顺序', '🎮 ミニゲームの結果が3D画面を隠さない・空間順'], it: [
+      ['🚀 로켓 발사 등 5종 미니게임 — 결과 확정 즉시 게임 패널을 숨기고 하단 컴팩트 결과 배지로 전환', '🚀 Rocket launch and all 5 minigames — the game panel clears at once on result, leaving a compact bottom result badge', '🚀 火箭发射等5种小游戏 — 结果确定后立即隐藏游戏面板，改为底部紧凑结果条', '🚀 ロケット発射など5種ミニゲーム — 結果確定と同時にパネルを消し、下部のコンパクト結果バッジに切替'],
+      ['📜 황금 말씀 함 — 3D 제단을 가리지 않는 반투명 하단 말씀 카드', '📜 Golden Word box — translucent bottom verse card that leaves the 3D altar visible', '📜 黄金圣言盒 — 不遮挡3D祭坛的半透明底部圣言卡', '📜 黄金みことば箱 — 3D祭壇を隠さない半透明の下部カード'],
+      ['🧭 공간 탭 순서 — 예배당 · 법당 · 트레이딩룸 · 화성 · 한강', '🧭 Space tab order — Chapel · Temple · Trading room · Mars · Han River', '🧭 空间顺序 — 礼拜堂 · 佛堂 · 交易室 · 火星 · 汉江', '🧭 空間順 — 礼拝堂・仏堂・トレードルーム・火星・漢江'],
+    ] },
     { ver: 'v4.10.2', date: '2026.12.19', t: ['📢 공지사항·패치노트 · 말풍선 · 칭호 · 포토모드', 'Notice · bubbles · titles · photo mode', '公告·气泡·称号·拍照模式', 'お知らせ・吹き出し・称号・フォトモード'], it: [
       ['📢 공지사항·패치노트 모달 — 실제 버전 히스토리 타임라인 + 안 읽은 NEW 점', '📢 Notice / patch-notes modal — real version timeline + unread NEW dot', '📢 公告·更新日志弹窗 — 真实版本时间线 + 未读 NEW 点', '📢 お知らせ・パッチノートモーダル — 実際のバージョン履歴＋未読 NEW ドット'],
       ['💬 3D 아바타 머리 위 말풍선 — 한 줄 입력 · 1초 리액션(🚀 가즈아! 😭 살려줘 🍜 라면각 🙏 아멘)', '💬 Speech bubble over my 3D avatar — one-line input · 1-tap reactions', '💬 3D角色头顶气泡 — 一行输入 · 一键快捷反应', '💬 3Dキャラ頭上に吹き出し — ひとこと入力・1タップリアクション'],
@@ -6030,15 +6039,17 @@
         <canvas class="w480-pr-cv" aria-label="${esc(T('chTitle'))}"></canvas>
         <div class="w480-pr-tags"></div>
         <div class="w480-vbox-card" hidden>
-          <div class="w480-vbox-hd"><b>📜 <span class="w480-vbox-ttl"></span></b><button type="button" class="w480-vbox-x" aria-label="${esc(T('vboxClose'))}">✕</button></div>
-          <div class="w480-vbox-ref"></div>
+          <div class="w480-vbox-top">
+            <div class="w480-vbox-hd"><b>📜 <span class="w480-vbox-ttl"></span></b><span class="w480-vbox-ref"></span></div>
+            <div class="w480-vbox-acts">
+              <button type="button" class="w480-vbox-copy">${esc(T('vboxCopy'))}</button>
+              <button type="button" class="w480-vbox-again">${esc(T('vboxAgain'))}</button>
+              <button type="button" class="w480-vbox-save">${esc(T('vboxSave'))}</button>
+            </div>
+            <button type="button" class="w480-vbox-x" aria-label="${esc(T('vboxClose'))}">✕</button>
+          </div>
           <p class="w480-vbox-text"></p>
           <p class="w480-vbox-med"></p>
-          <div class="w480-vbox-acts">
-            <button type="button" class="w480-vbox-copy">${esc(T('vboxCopy'))}</button>
-            <button type="button" class="w480-vbox-again">${esc(T('vboxAgain'))}</button>
-            <button type="button" class="w480-vbox-save">${esc(T('vboxSave'))}</button>
-          </div>
         </div>
         <div class="w480-pr-joy" role="application" aria-label="${esc(T('chJoy'))}"><span class="w480-pr-joy-base" aria-hidden="true"></span><div class="w480-pr-joy-knob"></div></div>
         <div class="w480-pr-3dhint">${esc(T('chHint'))}</div>
@@ -6287,7 +6298,7 @@
       if (VERSES.length > 1 && (i === exclude || i === W.vbox.i)) i = (i + 1 + Math.floor(Math.random() * (VERSES.length - 1))) % VERSES.length;
       return i;
     }
-    function hideVboxCard() { if (vboxCard) { vboxCard.hidden = true; vboxCard.classList.remove('show'); } }
+    function hideVboxCard() { if (vboxCard) { vboxCard.hidden = true; vboxCard.classList.remove('show', 'is-long'); } }
     function showVboxCard() {
       const v = VERSES[W.vbox.i] || VERSES[0];
       if (!vboxCard || !v) return;
@@ -6295,6 +6306,7 @@
       if (vboxRefEl) vboxRefEl.textContent = v.ref;
       if (vboxTextEl) vboxTextEl.textContent = '“' + v.text + '”';
       if (vboxMedEl) vboxMedEl.textContent = '💡 ' + T('vboxMed') + ' · ' + v.med;
+      vboxCard.classList.toggle('is-long', String(v.text || '').length > 64);
       vboxCard.hidden = false;
       vboxCard.classList.remove('show'); void vboxCard.offsetWidth; vboxCard.classList.add('show');
       try { store('verse.last', { day: kstYmd(), i: W.vbox.i }); } catch (_) {}
@@ -6886,6 +6898,11 @@
       getCam() { return (view && view.camState) ? view.camState() : null; },
       getPoi() { return poi.active; },
       capture: captureChurch,
+      verseNow() {
+        const vb = W.vbox; if (!vb || vb.card) return;
+        vb.walk = false; player.x = CH_VBOX.spotX; player.z = CH_VBOX.spotZ; player.path = [];
+        if (vb.goal < 0.5) triggerVboxOpen();
+      },
       refresh() {
         try {
           if (ttlEl) ttlEl.textContent = '⛪ ' + T('chTitle');
@@ -6940,8 +6957,8 @@
     { key: 'church', ic: '⛪', ttl: 'spChurch', ttlLong: 'chTitle' },
     { key: 'temple', ic: '☸️', ttl: 'spTemple', ttlLong: 'spTempleTtl' },
     { key: 'trading', ic: '🖥️', ttl: 'spTrading', ttlLong: 'spTradingTtl' },
+    { key: 'mars', ic: '🚀', ttl: 'spMars', ttlLong: 'spMarsTtl' },     /* v4.10.3 · 화성 다음 한강 순서 */
     { key: 'hangang', ic: '🌉', ttl: 'spHangang', ttlLong: 'spHangangTtl' },
-    { key: 'mars', ic: '🚀', ttl: 'spMars', ttlLong: 'spMarsTtl' },   /* v4.10.1 · 5번째 공간 */
   ];
   function spShade(hex, k) {
     const h = String(hex || '#2f6fd8').replace('#', '');
@@ -8149,7 +8166,7 @@
           <p class="w480-game-sub w480-rhythm-sub"></p>
           <div class="w480-rhythm-track"><div class="w480-rhythm-line"></div><div class="w480-rhythm-notes"></div><div class="w480-rhythm-judge"></div></div>
           <div class="w480-rhythm-foot"><span class="w480-rhythm-score"></span><button type="button" class="w480-rhythm-hit">${esc(T('tpRhythmHit'))}</button></div>
-          <div class="w480-rhythm-res" hidden><b></b><p></p><div class="w480-rhythm-res-act"><button type="button" class="w480-rhythm-again">${esc(T('tpRhythmAgain'))}</button><button type="button" class="w480-rhythm-close">${esc(T('tpRhythmClose'))}</button></div></div>
+          <div class="w480-rhythm-res" hidden><b></b><p></p><span class="w480-res-score w480-rhythm-res-score"></span><div class="w480-rhythm-res-act"><button type="button" class="w480-rhythm-again">${esc(T('mgAgain'))}</button><button type="button" class="w480-rhythm-close">${esc(T('tpRhythmClose'))}</button></div></div>
         </div>
         <div class="w480-pr-joy" role="application" aria-label="${esc(T('chJoy'))}"><span class="w480-pr-joy-base" aria-hidden="true"></span><div class="w480-pr-joy-knob"></div></div>
         <div class="w480-pr-3dhint">${esc(T('chHint'))}</div>
@@ -8249,7 +8266,11 @@
     const rhJudge = host.querySelector('.w480-rhythm-judge');
     const rhScore = host.querySelector('.w480-rhythm-score');
     const rhHitBtn = host.querySelector('.w480-rhythm-hit');
-    const RHY = { on: false, running: false, notes: [], score: 0, combo: 0, best: 0, hits: 0, misses: 0, spawnT: 0, judgeT: -9, judgeTxt: '' };
+    const rhRes = host.querySelector('.w480-rhythm-res');
+    const rhResTtl = host.querySelector('.w480-rhythm-res b');
+    const rhResSub = host.querySelector('.w480-rhythm-res p');
+    const rhResScore = host.querySelector('.w480-rhythm-res-score');
+    const RHY = { on: false, running: false, ended: false, duration: 20, tEnd: 0, notes: [], score: 0, combo: 0, best: 0, hits: 0, misses: 0, spawnT: 0, judgeT: -9, judgeTxt: '' };
     const RH_HIT = 0.84, RH_SPD = 1 / 1.75;
     function rhJudgeWord(txt, cls) {
       RHY.judgeTxt = txt; RHY.judgeT = W.time;
@@ -8286,9 +8307,10 @@
     }
     function rhStart() {
       if (RHY.running) return;
-      RHY.running = true; RHY.on = true; RHY.score = 0; RHY.combo = 0; RHY.hits = 0; RHY.misses = 0; RHY.spawnT = W.time + 0.35;
+      RHY.running = true; RHY.on = true; RHY.ended = false; RHY.score = 0; RHY.combo = 0; RHY.hits = 0; RHY.misses = 0; RHY.spawnT = W.time + 0.35; RHY.tEnd = W.time + RHY.duration;
       rhClearNotes();
-      if (rhEl) rhEl.hidden = false;
+      if (rhRes) rhRes.hidden = true;
+      if (rhEl) { rhEl.hidden = false; rhEl.classList.remove('is-result'); rhEl.removeAttribute('data-result'); }
       const rt1 = host.querySelector('.w480-rhythm-ttl'); if (rt1) rt1.textContent = T('tpRhythmTtl');
       const rt2 = host.querySelector('.w480-rhythm-sub'); if (rt2) rt2.textContent = T('tpRhythmSub');
       if (rhHitBtn) rhHitBtn.textContent = T('tpRhythmHit');
@@ -8296,13 +8318,29 @@
       syncActBtns();
     }
     function rhClose() {
-      RHY.running = false; RHY.on = false; rhClearNotes();
-      if (rhEl) rhEl.hidden = true;
+      RHY.running = false; RHY.on = false; RHY.ended = false; rhClearNotes();
+      if (rhRes) rhRes.hidden = true;
+      if (rhEl) { rhEl.hidden = true; rhEl.classList.remove('is-result'); rhEl.removeAttribute('data-result'); }
       if (rhJudge) rhJudge.className = 'w480-rhythm-judge';
+      syncActBtns();
+    }
+    function rhFinish() {
+      if (!RHY.running) return;
+      RHY.running = false; RHY.on = false; RHY.ended = true;
+      rhClearNotes(); rhJudgeWord('', '');
+      const line = T('tpRhythmScore', { n: RHY.score, c: RHY.combo, b: RHY.best });
+      if (rhResTtl) rhResTtl.textContent = T('tpRhythmDone');
+      if (rhResSub) rhResSub.textContent = line;
+      if (rhResScore) rhResScore.textContent = T('mgScore', { n: RHY.score });
+      if (rhRes) rhRes.hidden = false;
+      if (rhEl) { rhEl.classList.add('is-result'); rhEl.setAttribute('data-result', String(RHY.score)); }
+      if (rhScore) rhScore.textContent = line;
+      toast(T('tpRhythmDone'), { ms: 2600 });
       syncActBtns();
     }
     function stepRhythm(dt) {
       if (!RHY.running) return;
+      if (W.time >= RHY.tEnd) { rhFinish(); return; }
       if (W.time >= RHY.spawnT) { rhSpawn(); RHY.spawnT = W.time + 0.78; }
       for (let i = RHY.notes.length - 1; i >= 0; i--) {
         const n = RHY.notes[i];
@@ -8618,7 +8656,7 @@
           bowT: Math.round(W.bowT * 100) / 100, bowP: Math.round(W.player.bow * 100) / 100,
           mokAge: Math.round(W.mokAge * 100) / 100, palms: Math.round(W.player.palms * 100) / 100,
           incenseAge: W.time - W.incenseT, bowlAge: W.time - W.bowlT, floatAge: W.time - W.floatT,
-          rhythm: { on: !!RHY.running, score: RHY.score, combo: RHY.combo, best: RHY.best, hits: RHY.hits, misses: RHY.misses, notes: RHY.notes.length, judge: RHY.judgeTxt, near: RHY.notes.some((n) => !n.hit && Math.abs(n.y - RH_HIT) < 0.075) },
+          rhythm: { on: !!RHY.running, ended: !!RHY.ended, endIn: Math.max(0, Math.round((RHY.tEnd - W.time) * 10) / 10), score: RHY.score, combo: RHY.combo, best: RHY.best, hits: RHY.hits, misses: RHY.misses, notes: RHY.notes.length, judge: RHY.judgeTxt, near: RHY.notes.some((n) => !n.hit && Math.abs(n.y - RH_HIT) < 0.075) },
           player: { x: Math.round(W.player.x * 100) / 100, z: Math.round(W.player.z * 100) / 100, dir: Math.round(W.player.dir * 100) / 100, bow: Math.round(W.player.bow * 100) / 100, sit: Math.round(W.player.sit * 100) / 100, moving: !!W.player.moving, seat: W.medSeat ? W.medSeat.id : '' },
           npcs: W.npcs.map((n) => ({ nick: n.nick, sex: n.sex, state: n.state, x: Math.round(n.x * 100) / 100, z: Math.round(n.z * 100) / 100, sit: Math.round(n.sit * 100) / 100, bubble: n.bubble, bubbleOn: !!(n.bubbleOn && W.time < n.bubbleUntil) })),
           bubblesOn: W.npcs.filter((n) => n.bubbleOn && W.time < n.bubbleUntil).length,
@@ -8641,6 +8679,7 @@
       getPoi() { return poi.active; },
       openRhythm() { rhStart(); },
       rhythmHit() { rhHit(); },
+      rhythmFinishNow() { rhFinish(); },
       closeRhythm() { rhClose(); },
       refresh() {
         const tKeys = { bow: 'tpBow', moktak: 'tpMoktak', med: 'tpMeditate', lantern: 'tpLantern', incense: 'tpIncense', bowl: 'tpBowl', float: 'tpFloat', palms: 'tpPalms', rhythm: 'tpRhythm' };
@@ -10813,7 +10852,14 @@
             <button type="button" class="w480-guess-up" data-guess="1">${esc(T('tr3GuessUp'))}</button>
             <button type="button" class="w480-guess-down" data-guess="-1">${esc(T('tr3GuessDown'))}</button>
           </div>
-          <div class="w480-guess-foot"><button type="button" class="w480-guess-again" hidden>${esc(T('tr3GuessAgain'))}</button></div>
+          <div class="w480-guess-res" hidden>
+            <b class="w480-guess-res-ttl"></b>
+            <span class="w480-res-score w480-guess-res-score"></span>
+            <div class="w480-guess-res-act">
+              <button type="button" class="w480-guess-again">${esc(T('mgAgain'))}</button>
+              <button type="button" class="w480-guess-close">${esc(T('tr3GuessClose'))}</button>
+            </div>
+          </div>
         </div>
       </div>
       <div class="w480-sp-modes w480-tr3-modes">
@@ -10876,6 +10922,10 @@
     const gsUp = host.querySelector('.w480-guess-up');
     const gsDown = host.querySelector('.w480-guess-down');
     const gsAgain = host.querySelector('.w480-guess-again');
+    const gsRes = host.querySelector('.w480-guess-res');
+    const gsResTtl = host.querySelector('.w480-guess-res-ttl');
+    const gsResScore = host.querySelector('.w480-guess-res-score');
+    const gsCloseBtn = host.querySelector('.w480-guess-close');
     const gsOpenBtn = host.querySelector('.w480-guess-open');
     tagTxt.textContent = (o.getNick && o.getNick()) || T('chMe');
     let alive = true, view = null, raf = 0, lastNow = 0, visible = true, active = false, paused = true, ro = null, io = null, tmr = 0, lastSec = -1;
@@ -11065,6 +11115,12 @@
       if (gsUp) { gsUp.hidden = GS.phase !== 'pick'; gsUp.classList.toggle('on', GS.phase === 'run' && GS.pick === 1); }
       if (gsDown) { gsDown.hidden = GS.phase !== 'pick'; gsDown.classList.toggle('on', GS.phase === 'run' && GS.pick === -1); }
       if (gsAgain) gsAgain.hidden = GS.phase !== 'result';
+      if (gsRes) gsRes.hidden = GS.phase !== 'result';
+      if (gsEl) {
+        gsEl.classList.toggle('is-result', GS.phase === 'result');
+        if (GS.phase === 'result') gsEl.setAttribute('data-result', GS.result || 'result');
+        else gsEl.removeAttribute('data-result');
+      }
     }
     function gsStart() {
       const row = gsRow();
@@ -11072,6 +11128,7 @@
       if (!(p0 > 0)) p0 = 100 + Math.random() * 50;
       GS.phase = 'pick'; GS.pick = 0; GS.dir = 0; GS.startP = p0; GS.curP = p0; GS.hist = [p0]; GS.result = ''; GS.acc = 0; GS.t0 = S.time;
       if (gsMsg) gsMsg.textContent = T('tr3GuessPick');
+      if (gsRes) gsRes.hidden = true;
       if (gsEl) {
         const t1 = gsEl.querySelector('.w480-guess-ttl'), t2 = gsEl.querySelector('.w480-guess-sub');
         if (t1) t1.textContent = T('tr3GuessTtl'); if (t2) t2.textContent = T('tr3GuessSub');
@@ -11079,7 +11136,7 @@
       gsPaint(); gsDraw();
     }
     function gsOpen() { GS.on = true; if (gsEl) gsEl.hidden = false; gsStart(); }
-    function gsClose() { GS.on = false; GS.phase = 'idle'; if (gsEl) gsEl.hidden = true; }
+    function gsClose() { GS.on = false; GS.phase = 'idle'; if (gsRes) gsRes.hidden = true; if (gsEl) { gsEl.hidden = true; gsEl.classList.remove('is-result'); gsEl.removeAttribute('data-result'); } }
     function gsPick(d) {
       if (GS.phase !== 'pick') return;
       GS.pick = d > 0 ? 1 : -1; GS.phase = 'run'; GS.t0 = S.time; GS.acc = 0;
@@ -11096,8 +11153,12 @@
         st.trophy = 1; S.trophy = 1; spFxTrophy(); try { achSet('streak3'); } catch (_) {} toast(T('tr3TrophyBub'), { ms: 3000 }); say(T('tr3TrophyBub'), 4);
       }
       const arrow = GS.dir > 0 ? '🔴▲' : '🔵▼';
-      if (gsMsg) gsMsg.textContent = T(ok ? 'tr3GuessWin' : 'tr3GuessLose', { d: arrow, pct: (pct > 0 ? '+' : '') + pct.toFixed(3) + '%' });
+      const line = T(ok ? 'tr3GuessWin' : 'tr3GuessLose', { d: arrow, pct: (pct > 0 ? '+' : '') + pct.toFixed(3) + '%' });
+      if (gsMsg) gsMsg.textContent = line;
       GS.phase = 'result';
+      if (gsResTtl) gsResTtl.textContent = line;
+      if (gsResScore) gsResScore.textContent = GS.streak > 0 ? T('tr3GuessStreak', { n: GS.streak }) : '';
+      if (gsRes) gsRes.hidden = false;
       gsPaint(); gsDraw();
     }
     function gsStep(dt) {
@@ -11122,6 +11183,7 @@
     if (gsUp) gsUp.addEventListener('click', function () { gsPick(1); });
     if (gsDown) gsDown.addEventListener('click', function () { gsPick(-1); });
     if (gsAgain) gsAgain.addEventListener('click', function () { gsStart(); });
+    if (gsCloseBtn) gsCloseBtn.addEventListener('click', function () { gsClose(); });
     if (gsEl) { const gx = gsEl.querySelector('.w480-guess-x'); if (gx) gx.addEventListener('click', gsClose); }
     if (gsOpenBtn) gsOpenBtn.addEventListener('click', function () { if (GS.on) gsClose(); else gsOpen(); });
 
@@ -11428,7 +11490,8 @@
         if (gsOpenBtn) { const sp3 = gsOpenBtn.querySelector('span'); if (sp3) sp3.textContent = T('tr3Guess'); }
         if (gsUp) gsUp.textContent = T('tr3GuessUp');
         if (gsDown) gsDown.textContent = T('tr3GuessDown');
-        if (gsAgain) gsAgain.textContent = T('tr3GuessAgain');
+        if (gsAgain) gsAgain.textContent = T('mgAgain');
+        if (gsCloseBtn) gsCloseBtn.textContent = T('tr3GuessClose');
         if (gsEl) { const t1 = gsEl.querySelector('.w480-guess-ttl'), t2 = gsEl.querySelector('.w480-guess-sub'); if (t1) t1.textContent = T('tr3GuessTtl'); if (t2) t2.textContent = T('tr3GuessSub'); }
         tagTxt.textContent = (o.getNick && o.getNick()) || T('chMe');
         if (st.bub) st.bub = '';
@@ -12397,7 +12460,7 @@
           <p class="w480-game-sub w480-ramen-sub"></p>
           <div class="w480-ramen-gauge"><div class="w480-ramen-zone"></div><div class="w480-ramen-ptr"></div><span class="w480-ramen-glabel">${esc(T('hgRamenPot'))}</span></div>
           <div class="w480-ramen-foot"><button type="button" class="w480-ramen-tap">${esc(T('hgRamenTap'))}</button></div>
-          <div class="w480-ramen-res" hidden><b></b><p></p><div class="w480-ramen-res-act"><button type="button" class="w480-ramen-again">${esc(T('hgRamenAgain'))}</button><button type="button" class="w480-ramen-close">${esc(T('hgRamenClose'))}</button></div></div>
+          <div class="w480-ramen-res" hidden><b></b><p></p><span class="w480-res-score w480-ramen-res-score"></span><div class="w480-ramen-res-act"><button type="button" class="w480-ramen-again">${esc(T('mgAgain'))}</button><button type="button" class="w480-ramen-close">${esc(T('hgRamenClose'))}</button></div></div>
         </div>
         <div class="w480-pr-joy" role="application" aria-label="${esc(T('chJoy'))}"><span class="w480-pr-joy-base" aria-hidden="true"></span><div class="w480-pr-joy-knob"></div></div>
         <div class="w480-pr-3dhint">${esc(T('chHint'))}</div>
@@ -12511,6 +12574,7 @@
     const ramEl = host.querySelector('.w480-ramen');
     const ramPtr = host.querySelector('.w480-ramen-ptr');
     const ramRes = host.querySelector('.w480-ramen-res');
+    const ramResScore = host.querySelector('.w480-ramen-res-score');
     const ramTtl = host.querySelector('.w480-ramen-ttl');
     const ramSub = host.querySelector('.w480-ramen-sub');
     const ramTapBtn = host.querySelector('.w480-ramen-tap');
@@ -12529,8 +12593,10 @@
         const b = ramRes.querySelector('b'), p2 = ramRes.querySelector('p');
         if (b) b.textContent = T(key);
         if (p2) p2.textContent = T(subKey);
+        if (ramResScore) ramResScore.textContent = T('mgScore', { n: RAME.score });
         ramRes.hidden = false;
       }
+      if (ramEl) { ramEl.classList.add('is-result'); ramEl.setAttribute('data-result', key); }
       toast(T(key), { ms: 3000 });
       if (key === 'hgRamenSSS' || key === 'hgRamenGood') {
         st.ramenT = 9; st.act = 'eat'; st.actT = 8; st.railOn = false;
@@ -12554,10 +12620,11 @@
       RAME.running = true; RAME.on = true; RAME.done = false; RAME.t0 = W.time; RAME.ptr = 0; RAME.resultKey = ''; RAME.score = 0;
       if (ramEl) {
         ramEl.hidden = false;
+        ramEl.classList.remove('is-result'); ramEl.removeAttribute('data-result');
         if (ramTtl) ramTtl.textContent = T('hgRamenGameTtl');
         if (ramSub) ramSub.textContent = T('hgRamenGameSub');
         if (ramTapBtn) ramTapBtn.textContent = T('hgRamenTap');
-        const rg1 = ramEl.querySelector('.w480-ramen-again'); if (rg1) rg1.textContent = T('hgRamenAgain');
+        const rg1 = ramEl.querySelector('.w480-ramen-again'); if (rg1) rg1.textContent = T('mgAgain');
         const rg2 = ramEl.querySelector('.w480-ramen-close'); if (rg2) rg2.textContent = T('hgRamenClose');
       }
       if (ramRes) ramRes.hidden = true;
@@ -12566,7 +12633,8 @@
     }
     function ramClose() {
       RAME.running = false; RAME.on = false;
-      if (ramEl) ramEl.hidden = true;
+      if (ramEl) { ramEl.hidden = true; ramEl.classList.remove('is-result'); ramEl.removeAttribute('data-result'); }
+      if (ramRes) ramRes.hidden = true;
       syncHangBtns();
     }
     function stepRam(dt) {
@@ -13370,7 +13438,7 @@
           <div class="w480-rocket-count">T-3</div>
           <div class="w480-rocket-gauge"><div class="w480-rocket-zone"></div><div class="w480-rocket-ptr"></div><span class="w480-rocket-lbl">${esc(T('marsFuel'))}</span></div>
           <div class="w480-rocket-foot"><button type="button" class="w480-rocket-tap">${esc(T('marsGameTap'))}</button></div>
-          <div class="w480-rocket-res" hidden><b></b><p></p><div class="w480-rocket-res-act"><button type="button" class="w480-rocket-again">${esc(T('marsGameAgain'))}</button><button type="button" class="w480-rocket-close">${esc(T('marsGameClose'))}</button></div></div>
+          <div class="w480-rocket-res" hidden><b></b><p></p><span class="w480-res-score w480-rocket-res-score"></span><div class="w480-rocket-res-act"><button type="button" class="w480-rocket-again">${esc(T('mgAgain'))}</button><button type="button" class="w480-rocket-close">${esc(T('marsGameClose'))}</button></div></div>
         </div>
       </div>
       <div class="w480-sp-ctl w480-mars-ctl">
@@ -13420,6 +13488,7 @@
     const rkCountEl = host.querySelector('.w480-rocket-count');
     const rkPtrEl = host.querySelector('.w480-rocket-ptr');
     const rkRes = host.querySelector('.w480-rocket-res');
+    const rkResScore = host.querySelector('.w480-rocket-res-score');
     const rkTtl = host.querySelector('.w480-rocket-ttl');
     const rkSub = host.querySelector('.w480-rocket-sub');
     const rkTapBtn = host.querySelector('.w480-rocket-tap');
@@ -13431,10 +13500,11 @@
       S.camGoal = 'pad';
       if (rkEl) {
         rkEl.hidden = false;
+        rkEl.classList.remove('is-result'); rkEl.removeAttribute('data-result');
         if (rkTtl) rkTtl.textContent = T('marsGameTtl');
         if (rkSub) rkSub.textContent = T('marsGameSub');
         if (rkTapBtn) rkTapBtn.textContent = T('marsGameTap');
-        const r1 = rkEl.querySelector('.w480-rocket-again'); if (r1) r1.textContent = T('marsGameAgain');
+        const r1 = rkEl.querySelector('.w480-rocket-again'); if (r1) r1.textContent = T('mgAgain');
         const r2 = rkEl.querySelector('.w480-rocket-close'); if (r2) r2.textContent = T('marsGameClose');
       }
       if (rkRes) rkRes.hidden = true;
@@ -13442,7 +13512,7 @@
       say(T('marsRocketBub'));
       mSyncBtns();
     }
-    function rkClose() { RK.on = false; RK.phase = 'idle'; if (rkEl) rkEl.hidden = true; S.camGoal = 'overview'; mSyncBtns(); }
+    function rkClose() { RK.on = false; RK.phase = 'idle'; if (rkEl) { rkEl.hidden = true; rkEl.classList.remove('is-result'); rkEl.removeAttribute('data-result'); } if (rkRes) rkRes.hidden = true; S.camGoal = 'overview'; mSyncBtns(); }
     function rkJudge(v) {
       if (RK.phase !== 'gauge') return;
       const p2 = v === undefined ? rkPtrAt() : clamp(num(v), 0, 1);
@@ -13450,13 +13520,14 @@
       if (p2 >= 0.68 && p2 <= 0.86) {
         RK.resultKey = 'marsOrbit'; RK.score = 100;
         S.launchT = S.time; S.crashT = -1; spFxRocketGo(); spShake(stageEl); try { achSet('marsOrbit'); } catch (_) {} toast(T('marsOrbit'), { ms: 3200 }); say(T('marsOrbitSub'));
-        if (rkRes) { rkRes.querySelector('b').textContent = T('marsOrbit'); rkRes.querySelector('p').textContent = T('marsOrbitSub'); rkRes.hidden = false; }
+        if (rkRes) { rkRes.querySelector('b').textContent = T('marsOrbit'); rkRes.querySelector('p').textContent = T('marsOrbitSub'); if (rkResScore) rkResScore.textContent = T('mgScore', { n: RK.score }); rkRes.hidden = false; }
       } else {
         RK.resultKey = 'marsCrash'; RK.score = 0;
         S.crashT = S.time; S.launchT = -1; spFxCrash(); toast(T('marsCrash'), { ms: 3000 }); say(T('marsCrashSub'));
-        if (rkRes) { rkRes.querySelector('b').textContent = T('marsCrash'); rkRes.querySelector('p').textContent = T('marsCrashSub'); rkRes.hidden = false; }
+        if (rkRes) { rkRes.querySelector('b').textContent = T('marsCrash'); rkRes.querySelector('p').textContent = T('marsCrashSub'); if (rkResScore) rkResScore.textContent = T('mgScore', { n: RK.score }); rkRes.hidden = false; }
       }
       RK.phase = 'result';
+      if (rkEl) { rkEl.classList.add('is-result'); rkEl.setAttribute('data-result', RK.resultKey || 'result'); }
       if (rkCountEl) rkCountEl.hidden = true;
       mSyncBtns();
     }
@@ -13744,8 +13815,8 @@
         <div class="w480-sp-pane" data-pane="church"><div class="w480-pr-church w480-pr-church-flat"></div></div>
         <div class="w480-sp-pane" data-pane="temple"></div>
         <div class="w480-sp-pane" data-pane="trading"></div>
-        <div class="w480-sp-pane" data-pane="hangang"></div>
         <div class="w480-sp-pane" data-pane="mars"></div>
+        <div class="w480-sp-pane" data-pane="hangang"></div>
       </div>`;
     const ttlEl = host.querySelector('.w480-pr-churchttl');
     const subEl = host.querySelector('.w480-pr-churchsub');
@@ -13765,8 +13836,8 @@
     /* v4.10.1 · 📜 오늘의 말씀은 예배당 아래 독립 박스에서 메타버스 안 3D 황금 말씀 함으로 통합 (mountPrayerChurch 내부) */
     acts.temple = mountTemple(host.querySelector('[data-pane="temple"]'), o);
     acts.trading = mountTrading(host.querySelector('[data-pane="trading"]'), o);
-    acts.hangang = mountHangang(host.querySelector('[data-pane="hangang"]'), o);
     acts.mars = mountMars(host.querySelector('[data-pane="mars"]'), o);
+    acts.hangang = mountHangang(host.querySelector('[data-pane="hangang"]'), o);
     const W = { cur: 'church', full: false, alive: true };
     const SP_SUB = { church: 'chSub', temple: 'spTempleSub', trading: 'spTradingSub', hangang: 'spHangangSub', mars: 'spMarsSub' };
     const SP_TTL = { church: 'chTitle', temple: 'spTempleTtl', trading: 'spTradingTtl', hangang: 'spHangangTtl', mars: 'spMarsTtl' };
@@ -13990,7 +14061,7 @@
       Array.prototype.forEach.call(bar.querySelectorAll('[data-sayq]'), (b) => b.addEventListener('click', () => { sendSpeech(T(b.getAttribute('data-sayq'))); }));
     });
     /* ══ v4.10.2 · 🎮 미니게임 버튼 별도 구역 분리 — 일반 행동 버튼과 섞지 않고 강조 카드로 ══ */
-    const MINI_SEL = { church: '[data-act="verse"]', temple: '[data-tp="rhythm"]', trading: '.w480-guess-open', hangang: '[data-hg="ramegame"]', mars: '.w480-mars-launchbtn' };
+    const MINI_SEL = { church: '[data-act="verse"]', temple: '[data-tp="rhythm"]', trading: '.w480-guess-open', mars: '.w480-mars-launchbtn', hangang: '[data-hg="ramegame"]' };
     const miniLabels = [];
     function buildMiniGames() {
       Object.keys(MINI_SEL).forEach((k) => {

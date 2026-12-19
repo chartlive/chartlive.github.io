@@ -1360,16 +1360,26 @@ body:has(.w480-rk100-wrap) #capModal{ z-index:260 !important; }
 .w480-av-row button{ height:26px; padding:0 7px; border-radius:8px; border:1px solid rgba(255,214,130,.3); background:rgba(255,255,255,.05); color:#efe2c2; font-family:inherit; font-size:9.5px; font-weight:800; white-space:nowrap; }
 .w480-av-row button.on{ background:rgba(255,205,110,.26); border-color:rgba(255,226,160,.9); color:#fff1c8; }
 .w480-av-sw{ display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:3px; vertical-align:-1px; border:1px solid rgba(255,255,255,.4); }
-.w480-vbox-card{ position:absolute; left:7%; width:86%; top:9%; z-index:7; padding:11px 12px 11px; border-radius:16px; background:linear-gradient(180deg, rgba(40,28,8,.96), rgba(16,10,2,.97)); border:1.5px solid rgba(255,214,120,.85); box-shadow:0 12px 30px rgba(0,0,0,.55), 0 0 22px rgba(255,190,80,.35); color:#fff1c8; }
+/* v4.10.3 · 📜 황금 말씀 함 — 3D 제단을 가리지 않는 반투명 하단 말씀 카드 */
+.w480-vbox-card{ position:absolute; left:4%; right:4%; width:auto; top:auto; bottom:6px; z-index:7; padding:6px 8px 7px; border-radius:12px; background:linear-gradient(180deg, rgba(30,22,8,.84), rgba(12,8,3,.91)); border:1px solid rgba(255,214,120,.65); box-shadow:0 6px 20px rgba(0,0,0,.4), 0 0 14px rgba(255,190,80,.16); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); color:#fff1c8; }
 .w480-vbox-card[hidden]{ display:none !important; }
-.w480-vbox-hd{ display:flex; align-items:center; justify-content:space-between; gap:6px; font-size:11.5px; font-weight:900; color:#ffe2a0; }
-.w480-vbox-x{ width:24px; height:24px; border-radius:8px; border:1px solid rgba(255,214,130,.4); background:rgba(255,255,255,.06); color:#ffe2a0; font-size:11px; font-weight:900; }
-.w480-vbox-ref{ margin-top:5px; font-size:10px; font-weight:850; color:#ffd27a; letter-spacing:.1px; }
-.w480-vbox-text{ margin:4px 0 5px; font-size:12.5px; line-height:1.5; font-weight:800; word-break:keep-all; color:#fff6dc; }
-.w480-vbox-med{ font-size:9.5px; color:rgba(244,234,210,.65); font-weight:650; }
-.w480-vbox-acts{ display:flex; gap:6px; margin-top:9px; flex-wrap:wrap; }
-.w480-vbox-acts button{ flex:1 1 auto; height:32px; padding:0 8px; border-radius:9px; border:1px solid rgba(255,214,130,.55); background:rgba(255,255,255,.06); color:#ffe2a0; font-family:inherit; font-size:10.5px; font-weight:850; white-space:nowrap; }
+.w480-vbox-top{ display:flex; align-items:center; gap:4px; min-width:0; }
+.w480-vbox-hd{ flex:1 1 auto; min-width:0; display:flex; align-items:center; gap:4px; font-size:9.5px; font-weight:900; color:#ffe2a0; white-space:nowrap; overflow:hidden; }
+.w480-vbox-hd b{ display:inline-flex; align-items:center; gap:2px; flex:0 0 auto; }
+.w480-vbox-hd .w480-vbox-ttl{ display:none; }
+.w480-vbox-x{ flex:0 0 auto; width:23px; height:23px; border-radius:7px; border:1px solid rgba(255,214,130,.4); background:rgba(255,255,255,.06); color:#ffe2a0; font-size:10px; font-weight:900; line-height:1; }
+.w480-vbox-ref{ margin:0; font-size:9px; font-weight:850; color:#ffd27a; letter-spacing:.1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.w480-vbox-text{ margin:3px 0 0; font-size:11.5px; line-height:1.36; font-weight:800; word-break:keep-all; letter-spacing:-.15px; color:#fff6dc; }
+.w480-vbox-med{ margin:2px 0 0; font-size:8.5px; line-height:1.3; color:rgba(244,234,210,.68); font-weight:650; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.w480-vbox-card.is-long .w480-vbox-text{ font-size:11px; line-height:1.32; }
+.w480-vbox-card.is-long .w480-vbox-med{ display:none; }
+.w480-vbox-acts{ display:flex; gap:3px; margin:0; flex-wrap:nowrap; flex:0 0 auto; }
+.w480-vbox-acts button{ flex:0 0 auto; height:23px; padding:0 5px; border-radius:7px; border:1px solid rgba(255,214,130,.5); background:rgba(255,255,255,.06); color:#ffe2a0; font-family:inherit; font-size:8.5px; font-weight:850; white-space:nowrap; }
 .w480-vbox-acts button:active{ transform:scale(.96); }
+@media (max-width:359px){
+  .w480-vbox-hd b{ display:none; }
+  .w480-vbox-acts button{ font-size:8px; padding:0 4px; }
+}
 .w480-game{ position:absolute; left:8px; right:8px; bottom:8px; z-index:6; padding:10px 12px 11px; border-radius:14px; background:linear-gradient(180deg, rgba(14,12,32,.94), rgba(8,7,20,.96)); border:1px solid rgba(255,214,130,.55); box-shadow:0 10px 26px rgba(0,0,0,.5), 0 0 18px rgba(255,200,90,.14); color:#f4ead2; }
 .w480-game[hidden]{ display:none !important; }
 .w480-game button{ font-family:inherit; cursor:pointer; }
@@ -1422,6 +1432,39 @@ body:has(.w480-rk100-wrap) #capModal{ z-index:260 !important; }
 .w480-rocket-lbl{ position:absolute; right:6px; top:-19px; font-size:9px; font-weight:800; color:rgba(255,255,255,.65); }
 .w480-rocket-foot{ margin-top:12px; display:flex; justify-content:center; }
 .w480-rocket-tap{ height:40px; padding:0 26px; border-radius:12px; border:1px solid rgba(255,226,160,.9); background:linear-gradient(180deg, #ff9a4c, #d4441c); color:#fff7e6; font-size:13px; font-weight:900; }
+/* ══════════════════════════════════════════════════════════════════
+   v4.10.3 · 🎮 미니게임 결과 — 결과 확정 즉시 패널을 비우고 하단 컴팩트 배지만
+   3D 뷰포트 중앙(로켓 이륙·연기·불꽃·카메라 셰이크)을 가리지 않는다.
+   ══════════════════════════════════════════════════════════════════ */
+.w480-game.is-result{ left:8px; right:8px; bottom:6px; z-index:7; padding:0; border:0; border-radius:0; background:transparent; box-shadow:none; pointer-events:none; }
+.w480-game.is-result > *{ display:none !important; }
+.w480-game.is-result > .w480-rocket-res,
+.w480-game.is-result > .w480-ramen-res,
+.w480-game.is-result > .w480-rhythm-res,
+.w480-game.is-result > .w480-guess-res{ display:flex !important; align-items:center; gap:5px; width:100%; max-width:100%; min-width:0; height:44px; box-sizing:border-box; margin:0; padding:6px 7px 6px 10px; text-align:left; border-radius:12px; background:linear-gradient(180deg, rgba(24,18,8,.84), rgba(10,7,3,.91)); border:1px solid rgba(255,214,130,.65); box-shadow:0 4px 16px rgba(0,0,0,.38), 0 0 12px rgba(255,200,90,.15); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); pointer-events:auto; }
+.w480-game.is-result > .w480-rocket-res[hidden],
+.w480-game.is-result > .w480-ramen-res[hidden],
+.w480-game.is-result > .w480-rhythm-res[hidden],
+.w480-game.is-result > .w480-guess-res[hidden]{ display:none !important; }
+.w480-game.is-result .w480-rocket-res b,
+.w480-game.is-result .w480-ramen-res b,
+.w480-game.is-result .w480-rhythm-res b,
+.w480-game.is-result .w480-guess-res b{ display:-webkit-box; flex:1 1 auto; min-width:0; margin:0; font-size:11.5px; line-height:1.16; max-height:27px; font-weight:900; letter-spacing:-.25px; color:#ffe27a; white-space:normal; word-break:keep-all; overflow:hidden; -webkit-line-clamp:2; -webkit-box-orient:vertical; text-align:left; }
+.w480-game.is-result .w480-rocket-res p,
+.w480-game.is-result .w480-ramen-res p,
+.w480-game.is-result .w480-rhythm-res p{ display:none !important; }
+.w480-game.is-result .w480-res-score{ flex:0 0 auto; padding:2px 5px; border-radius:999px; background:rgba(125,255,176,.12); border:1px solid rgba(125,255,176,.32); font-size:9px; font-weight:900; line-height:1.2; color:#9dffc6; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.w480-game.is-result .w480-res-score:empty{ display:none; }
+.w480-game.is-result .w480-rocket-res-act,
+.w480-game.is-result .w480-ramen-res-act,
+.w480-game.is-result .w480-rhythm-res-act,
+.w480-game.is-result .w480-guess-res-act{ flex:0 0 auto; display:flex; gap:4px; margin:0; justify-content:flex-end; }
+.w480-game.is-result .w480-rocket-res-act button,
+.w480-game.is-result .w480-ramen-res-act button,
+.w480-game.is-result .w480-rhythm-res-act button,
+.w480-game.is-result .w480-guess-res-act button{ flex:0 0 auto; height:30px; padding:0 8px; border-radius:8px; font-size:10.5px; font-weight:850; white-space:nowrap; border:1px solid rgba(255,214,130,.52); background:rgba(255,255,255,.07); color:#ffe2a0; }
+.w480-guess-res{ display:none; margin-top:8px; }
+.w480-guess-res[hidden]{ display:none !important; }
 .w480-mars-host{ min-width:0; }
 .w480-mars-stage{ background:radial-gradient(90% 80% at 50% 20%, #241018 0%, #07040c 80%); }
 .w480-mars-chip{ position:absolute; left:8px; top:8px; z-index:3; pointer-events:none; font-size:9px; font-weight:850; letter-spacing:-.1px; color:#9dffc6; background:rgba(4,16,10,.75); border:1px solid rgba(90,230,150,.45); padding:3px 8px; border-radius:999px; white-space:nowrap; }
