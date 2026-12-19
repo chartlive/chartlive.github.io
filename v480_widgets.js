@@ -45,7 +45,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '4.9.6';
+  const VERSION = '4.9.7';
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
   /* ── 전역 ctx ─────────────────────────────────────────── */
@@ -384,12 +384,12 @@
     trCoffee: ['커피', 'Coffee', '咖啡', 'コーヒー'],
     trSleep: ['잠자기', 'Sleep', '睡觉', '寝る'],
     trDrink: ['한잔하기', 'Have a drink', '喝一杯', '一杯やる'],
-    trBuyBub: ['풀매수!!', 'ALL IN!!', '满仓！！', '全力買い！！'],
-    trSellBub: ['손절…', 'Cut loss…', '止损…', '損切り…'],
-    trRamenBub: ['역시 라면이 최고야', 'Ramen is the best', '还是泡面最香', 'やっぱりラーメン'],
-    trCoffeeBub: ['한 모금이면 버틴다', 'One sip and I am fine', '一口就能撑住', '一口で頑張れる'],
-    trSleepBub: ['Zzz...', 'Zzz...', 'Zzz...', 'Zzz...'],
-    trDrinkBub: ['한 잔 하자', 'Just one drink', '来一杯吧', '一杯やろう'],
+    trBuyBub: ['아 몰라 풀매수!!', 'Screw it, ALL IN!!', '不管了满仓！！', 'もう知らん全力買い！！'],
+    trSellBub: ['손절… 내일 다시 산다 ㅠ', 'Cut loss… back in tomorrow', '止损…明天再买', '損切り…明日また買う'],
+    trRamenBub: ['라면 먹고 정신 차려야지 ㅠ', 'Ramen first, then I think straight', '吃完泡面清醒一下', 'ラーメン食って正気に戻る'],
+    trCoffeeBub: ['커피 없으면 계좌 못 봄', 'No coffee, no account', '没咖啡看不了账户', 'コーヒーなしじゃ口座見られない'],
+    trSleepBub: ['Zzz... 내일은 오른다', 'Zzz... green tomorrow', 'Zzz... 明天会涨', 'Zzz... 明日は上がる'],
+    trDrinkBub: ['한 잔 걸치고 본전 뽑자', 'One drink, then break even', '喝一杯再把本捞回来', '一杯やって元本取り戻そう'],
     trModeStock: ['주식', 'Stocks', '股票', '株式'],
     trModeCoin: ['코인', 'Coins', '币', 'コイン'],
     trNote: ['실시간 시세 · 참고용', 'Live quotes · reference', '实时行情 · 仅供参考', 'リアルタイム · 参考'],
@@ -3229,10 +3229,10 @@
 
   /* 🔥 실시간 한줄 대나무숲 — 워커 /plaza/posts(/react) + 로컬 닉네임·반응 기억 */
   const PLAZA_NICKS = {
-    ko: ['물린 흑우', '익절 여우', '존버 거북이', '단타 토끼', '풀매수 판다', '손절 늑대', '배당 곰돌이', '장투 고양이', '떡상 기린', '반등 다람쥐', '장마감 올빼미', '물타기 수달', '고점 매수 사슴', '저점 매수 부엉이', '눈물 너구리', '희망회로 햄스터', '현금 부자 두더지', '삼천피 기원 까치'],
-    en: ['Diamond Hands Fox', 'Profit-Taking Fox', 'Long-Term Turtle', 'Day-Trade Rabbit', 'All-In Panda', 'Stop-Loss Wolf', 'Dividend Bear', 'Hold Cat', 'Moon Giraffe', 'Rebound Squirrel', 'Closing Owl', 'Averaging Otter', 'Top Buyer Deer', 'Dip Buyer Owl', 'Teary Raccoon', 'Hopeful Hamster', 'Cash-Rich Mole', '3000 Magpie'],
-    zh: ['被套的牛', '止盈狐狸', '长期龟', '短线兔', '满仓熊猫', '止损狼', '分红熊', '长线猫', '涨停长颈鹿', '反弹松鼠', '收盘猫头鹰', '补仓水獭', '高点买鹿', '低点买猫头鹰', '流泪浣熊', '幻想仓鼠', '现金鼹鼠', '三千点喜鹊'],
-    ja: ['塩漬け牛', '利確狐', '長期亀', 'デイトレ兎', '全力買いパンダ', '損切り狼', '配当熊', '長期猫', '爆上げキリン', 'リバウンドリス', '大引けフクロウ', 'ナンピンカワウソ', '高値掴み鹿', '底値買いフクロウ', '涙アライグマ', '希望回路ハムスター', '現金モグラ', '三千ピカサギ'],
+    ko: ['손절못하는병걸림', '한강물온도체크중', '제육볶음전문가', '99층주민', '치킨값날림', '세력다나와', '매수버튼고장남', 'ㅇㅇ(118.235)', '전세금올인함', 'xX존버맨Xx', '물타기장인', '내계좌파란불', '내일은양전이지', '떡상가즈아', '고점판독기', '공매도저격수', '오늘도라면각', '월급루팡개미', '적금깨고옴', '삼성전자노예', '계좌가결혼함', '모니터끄는남자', '모니터끄는여자', '장마감이두렵다', '고점수납기', '물타기무한반복', '손절타이밍놓침', '오늘도뇌동매매', '하락방어회장', '상투의신', '떡락전문가', '내계좌개미지옥', '비트코인노예', '한강물안들어감', '월급날이좋아', '존버는승리한다', '전업투자꿈나무', '진짜마지막매수', '계속이러다망함', '팔수없는몸이야'],
+    en: ['CantCutLossDisease', 'HanRiverTempChecker', 'SpicyPorkExpert', 'Floor99Resident', 'ChickenMoneyGone', 'WhaleComeOut', 'BuyButtonBroken', 'Anonymous(118.235)', 'AllInJeonse', 'xXHodlManXx', 'AveragingDownMaster', 'MyAccountIsBlue', 'GreenTomorrowMaybe', 'ToTheMoonGaza', 'TopPicker', 'ShortSellerHunter', 'RamenAgainToday', 'SalarySlackerAnt', 'BrokeTheSavings', 'SamsungSlave', 'AccountGotMarried', 'TopCollector'],
+    zh: ['不会止损病', '汉江水温度中', '辣炒猪肉专家', '99层住户', '炸鸡钱飞了', '庄家出来', '买入键坏了', 'ㅇㅇ(118.235)', '全租押上了', 'xX死扛哥Xx', '补仓大师', '我账户是绿的', '明天一定红', '涨停冲啊', '高点探测器', '空头狙击手', '今天又吃面', '摸鱼小散', '存款取出来了', '三星电子奴', '账户结婚了', '高点收纳器'],
+    ja: ['損切りできない病', '漢江水温チェック中', '豚肉炒め専門家', '99階住民', 'チキン代消えた', '仕手よ出てこい', '買いボタン故障中', 'ㅇㅇ(118.235)', '全財産オルイン', 'xX塩漬けマンXx', 'ナンピンの達人', '私の口座は青信号', '明日は上がる', 'ストップ高行け', '高値探知機', '空売り狙撃手', '今日もラーメン', '給料泥棒アリ', '貯金崩しました', 'サムスン電子奴隷', '口座が結婚した', '高値回収器'],
   };
   /* v4.8.29 · 대나무숲 리액션 4종 — 👍 좋아요 · 😂 ㅋㅋ · 😭 ㅠ · 🔥 가즈아 (워커 /plaza/react 와 같은 키) */
   const PLAZA_RX = ['like', 'lol', 'cry', 'fire'];
@@ -3281,10 +3281,10 @@
 
   /* 🕯️ 기도매매 랜덤 닉네임 */
   const PRAYER_NICKS = {
-    ko: ['기도하는 흑우', '촛불 지킴이', '아멘 여우', '십자가 개미', '새벽 기도 곰', '손모은 토끼', '은혜 받은 판다', '찬양하는 고양이', '빛의 자녀 기린', '소망 다람쥐', '평안한 올빼미', '믿음 수달', '감사 부엉이', '기도 요정 햄스터', '커피한잔', '하늘바라기', '퇴근마렵다', '동탄개미', 'asd123', 'ㅇㅇ', '민준', '서연맘'],
-    en: ['Praying Bull', 'Candle Keeper', 'Amen Fox', 'Cross Ant', 'Dawn Prayer Bear', 'Folded-Hands Rabbit', 'Graceful Panda', 'Singing Cat', 'Child of Light Giraffe', 'Hopeful Squirrel', 'Peaceful Owl', 'Faith Otter', 'Thankful Owl', 'Prayer Hamster'],
-    zh: ['祈祷的牛', '烛火守护者', '阿们狐狸', '十字架蚂蚁', '凌晨祈祷熊', '合手兔', '蒙恩熊猫', '赞美猫', '光明之子长颈鹿', '盼望松鼠', '平安猫头鹰', '信心水獭', '感恩猫头鹰', '祈祷仓鼠'],
-    ja: ['祈る牛', '灯火の守り手', 'アーメン狐', '十字架蟻', '早朝祈祷の熊', '合掌うさぎ', '恵みのパンダ', '讃美する猫', '光の子キリン', '希望リス', '平安フクロウ', '信仰カワウソ', '感謝フクロウ', '祈りハムスター'],
+    ko: ['촛불대신계좌', '기도중손절', '아멘대신풀매수', '손절못하는병걸림', '한강물온도체크중', '제육볶음전문가', '99층주민', '치킨값날림', '세력다나와', '매수버튼고장남', 'ㅇㅇ(118.235)', '전세금올인함', 'xX존버맨Xx', '물타기장인', '내계좌파란불', '내일은양전이지', '떡상가즈아', '고점판독기', '공매도저격수', '오늘도라면각', '월급루팡개미', '적금깨고옴', '삼성전자노예', '계좌가결혼함', '모니터끄는남자', '모니터끄는여자', '장마감이두렵다', '고점수납기', '물타기무한반복', '손절타이밍놓침', '오늘도뇌동매매', '하락방어회장', '상투의신', '떡락전문가', '내계좌개미지옥', '비트코인노예', '한강물안들어감', '월급날이좋아', '존버는승리한다', '전업투자꿈나무', '진짜마지막매수', '계속이러다망함', '팔수없는몸이야', '주님손절은어려워', '아멘하고물렸다', '기도보다매수', '천국보다본전', '계좌에촛불켬', '손절은다음생에', '매도버튼없음', '올인원계좌', '계좌지켜주세요'],
+    en: ['CandleIsMyAccount', 'CutLossWhilePraying', 'AmenThenAllIn', 'CantCutLossDisease', 'HanRiverTempChecker', 'SpicyPorkExpert', 'Floor99Resident', 'ChickenMoneyGone', 'WhaleComeOut', 'BuyButtonBroken', 'Anonymous(118.235)', 'AllInJeonse', 'xXHodlManXx', 'AveragingDownMaster', 'MyAccountIsBlue', 'GreenTomorrowMaybe', 'ToTheMoonGaza', 'TopPicker', 'ShortSellerHunter', 'RamenAgainToday', 'SalarySlackerAnt', 'BrokeTheSavings', 'LordCutLossIsHard', 'AmenAndUnderwater', 'PrayLessBuyMore', 'RevengeBeforeHeaven', 'CandleOnMyAccount'],
+    zh: ['蜡烛不如账户', '祈祷中割肉', '阿们后满仓', '不会止损病', '汉江水温度中', '辣炒猪肉专家', '99层住户', '炸鸡钱飞了', '庄家出来', '买入键坏了', 'ㅇㅇ(118.235)', '全租押上了', 'xX死扛哥Xx', '补仓大师', '我账户是绿的', '明天一定红', '涨停冲啊', '高点探测器', '空头狙击手', '今天又吃面', '摸鱼小散', '存款取出来了', '主啊止损好难', '阿们完就被套', '祈祷不如买入', '本钱比天堂重要', '账户点蜡烛了'],
+    ja: ['ロウソクより口座', '祈りながら損切り', 'アーメンで全力買い', '損切りできない病', '漢江水温チェック中', '豚肉炒め専門家', '99階住民', 'チキン代消えた', '仕手よ出てこい', '買いボタン故障中', 'ㅇㅇ(118.235)', '全財産オルイン', 'xX塩漬けマンXx', 'ナンピンの達人', '私の口座は青信号', '明日は上がる', 'ストップ高行け', '高値探知機', '空売り狙撃手', '今日もラーメン', '給料泥棒アリ', '貯金崩しました', '神様損切りは辛い', 'アーメンで塩漬け', '祈りより買い', '天国より元本', '口座にロウソク'],
   };
   function prayerNick() {
     const pool = PRAYER_NICKS[LANG] || PRAYER_NICKS.ko;
@@ -4068,13 +4068,17 @@
     return true;
   }
   /* v4.9.4 · NPC 말풍선 — 진짜 사람처럼 짧고 담백한 한 마디 (예배당 전체에서 한 번에 한 명만) */
+  /* v4.9.7 · 찐 개미 NPC 말풍선 — 점잖은 인사말 다 버리고 종토방 날것 톤 (한 번에 한 명만 · 12~25초) */
   const CH_SHORT_SAY = [
-    '아멘 🙏', '평안한 하루 되세요', '조급함 내려놓기', '오늘도 감사', '차분히 지켜보자',
-    '주님과 함께', '마음이 편안해지네요', '은혜입니다', '감사합니다 🙏', '오늘도 무탈하게',
-    '기다려보자', '서두르지 말자', '호흡 한 번 고르고', '다 잘 될 거예요', '가족이 최고예요',
-    '주여 평안을 주소서', '잠깐 쉬어가요', '말씀 묵상 중', '조용한 기도', '힘내세요',
-    '함께 기도해요 🙏', '주님 안에서 평안', '오늘도 지켜주셔서 감사', '마음 다스리기', '욕심은 잠시 내려놓고',
-    '차분한 하루', '감사한 마음으로', '돌아보는 시간', '천천히 가도 괜찮아요', '오늘도 평안',
+    '아 본전 오면 진짜 판다', '모니터 끄면 수익임', '세력 뭐하냐 일 안하고', '점심 제육 땡기네',
+    '물 한번 더 타?', '아 손가락 묶어놔야지', '라면이나 먹자 ㅠ', '내일 상한가 꿈꿨다',
+    '아멘인데 계좌는 파란불', '주님 이거 맞나요', '기관들 도망갔냐', '오늘도 손절 참았습니다',
+    '이거 왜 들고 있지', '본전만 오면 성실히 살겠습니다', '치킨값 아깝다 진짜', '아까 팔걸',
+    '외인들 밥 먹었어?', '상한가 한 번만', '손이 자꾸 매수 버튼으로', '누가 물량 던졌냐',
+    '저 분 옆자리 앉고 싶다', '집중력 3초', '계좌가 내 일기장이야', '오늘도 멘탈 지켰다',
+    '물타기 각인가', '주말이 제일 무서워', '매도 버튼 어디 있냐', '숨 고르고 다시 본다',
+    '고점에서 샀지만 아멘', '내 손가락을 누가 잡아줘', '저놈들 또 파냐', '작두 탈 준비 됐다',
+    '적금 깨야 하나', '아 몰라 존버한다', '기뻐하고 감사하자', '오늘 밥은 라면이다',
   ];
   let THREE_PROMISE = null;
   function loadThreeOnce() {
@@ -4131,29 +4135,18 @@
   /* v4.9.3b · AI 동료 개미 5명 — 역할별 자연스러운 행동
      (강단 앞에 오래 머물기 · 장의자에 앉아 쉬기 · 천천히 걷다 오래 멈추기 · 할렐루야 찬양) */
   const CH_NPC_DEFS = [
-    { nick: '민준', outfit: 0x3f6fd8, sex: 'male', x0: -1.6, z0: -4.3, role: 'altar', state: 'pray', dir: Math.PI },
-    { nick: '서연맘', outfit: 0x2f9e6e, sex: 'female', x0: 3.1, z0: 1.14, role: 'pew', state: 'sit', seat: '2-1-1' },
-    { nick: '동탄개미', outfit: 0xc2662e, sex: 'male', x0: 0, z0: 7.2, role: 'walker', state: 'walk', walkTo: { x: 0, z: 3.1 }, dir: Math.PI },
-    { nick: 'k_trader99', outfit: 0x8a58cf, sex: 'male', x0: 1.5, z0: -4.3, role: 'prayer', state: 'idle', dir: Math.PI },
-    { nick: '커피한잔', outfit: 0xb83f60, sex: 'female', x0: 0, z0: 5.4, role: 'praiser', state: 'praise', dir: Math.PI },
+    { nick: '손절못하는병걸림', outfit: 0x3f6fd8, sex: 'male', x0: -1.6, z0: -4.3, role: 'altar', state: 'pray', dir: Math.PI },
+    { nick: '제육볶음전문가', outfit: 0x2f9e6e, sex: 'female', x0: 3.1, z0: 1.14, role: 'pew', state: 'sit', seat: '2-1-1' },
+    { nick: '한강물온도체크중', outfit: 0xc2662e, sex: 'male', x0: 0, z0: 7.2, role: 'walker', state: 'walk', walkTo: { x: 0, z: 3.1 }, dir: Math.PI },
+    { nick: 'xX존버맨Xx', outfit: 0x8a58cf, sex: 'male', x0: 1.5, z0: -4.3, role: 'prayer', state: 'idle', dir: Math.PI },
+    { nick: '적금깨고옴', outfit: 0xb83f60, sex: 'female', x0: 0, z0: 5.4, role: 'praiser', state: 'praise', dir: Math.PI },
   ];
   /* NPC 말풍선 폴백 — 기도 목록이 비었을 때 쓰는 기독교+개미 감성 기도 */
   const CH_FALLBACK_PRAYERS = [
-    '주여 오늘 뇌동매매 이기게 하소서',
-    '나스닥 양전 감사드립니다',
-    '물린 계좌 지혜롭게 풀게 하소서',
-    '손절할 용기와 홀딩할 인내를 주소서',
-    '오늘도 분산투자로 평안하게 하소서',
-    '월급날마다 적립식으로 모으게 하소서',
-    '급등주에 혹하지 않게 하소서',
-    '가족 모두 건강하게 지켜주소서',
-    '매수 타이밍을 기다리는 절제를 주소서',
-    '이번 한 주도 지혜로운 투자 되게 하소서',
-    '손실 만회에 조급해하지 않게 하소서',
-    '장 마감 후 마음이 평안하게 하소서',
-    '추격매수 충동을 이기는 힘을 주소서',
-    '오늘의 일용할 양식 감사합니다',
-    '잃은 것보다 가진 것 감사하게 하소서',
+    '아 본전 오면 진짜 판다', '모니터 끄면 수익임', '세력 뭐하냐 일 안하고',
+    '라면이나 먹자 ㅠ', '내일 상한가 꿈꿨다', '주님 이거 맞나요',
+    '기관들 도망갔냐', '오늘도 멘탈 지켰다', '아까 팔걸',
+    '손이 자꾸 매수 버튼으로', '적금 깨야 하나', '계좌가 내 일기장이야',
   ];
 
   function chAngleDelta(to, from) {
@@ -6500,11 +6493,22 @@
   const TP_LANTERNS = [
     { x: -3.9, z: -3.5 }, { x: -2.35, z: -3.5 }, { x: -0.8, z: -3.5 }, { x: 0.8, z: -3.5 }, { x: 2.35, z: -3.5 }, { x: 3.9, z: -3.5 },
   ];
+  /* v4.9.7 · 법당 NPC — 뻔한 법명 대신 종토방 이상한 닉네임 + 날것 말풍선 */
   const TP_NPC_DEFS = [
-    { nick: '보리수', outfit: 0x2f9e6e, sex: 'female', x: -2.8, z: 1.6, dir: Math.PI, state: 'sit' },
-    { nick: '연꽃향', outfit: 0xb83f60, sex: 'female', x: 2.8, z: 1.6, dir: Math.PI, state: 'sit' },
-    { nick: '정진', outfit: 0x8a58cf, sex: 'male', x: 2.5, z: -2.9, dir: Math.PI, state: 'stand' },
-    { nick: '목탁소리', outfit: 0xc2662e, sex: 'male', x: -1.4, z: 4.3, dir: Math.PI / 2, state: 'walk' },
+    { nick: '99층주민', outfit: 0x2f9e6e, sex: 'female', x: -2.8, z: 1.6, dir: Math.PI, state: 'sit' },
+    { nick: '물타기장인', outfit: 0xb83f60, sex: 'female', x: 2.8, z: 1.6, dir: Math.PI, state: 'sit' },
+    { nick: '공매도저격수', outfit: 0x8a58cf, sex: 'male', x: 2.5, z: -2.9, dir: Math.PI, state: 'stand' },
+    { nick: '오늘도라면각', outfit: 0xc2662e, sex: 'male', x: -1.4, z: 4.3, dir: Math.PI / 2, state: 'walk' },
+  ];
+  /* v4.9.7 · 법당 NPC 말풍선 — 108배·목탁·연등 사이로 튀어나오는 찐 개미 한 마디 (한 번에 한 명만) */
+  const TP_SHORT_SAY = [
+    '아 본전 오면 진짜 판다', '연등 밝히는 돈으로 주식 샀다', '108배 해도 손실은 안 사라짐', '목탁 소리에 계좌가 흔들린다',
+    '세력 뭐하냐 일 안하고', '부처님 이거 맞나요', '마음이 비면 계좌도 비네', '라면이나 먹자 ㅠ',
+    '아 손가락 묶어놔야지', '물 한번 더 타?', '오늘 상한가 각인가요', '108배 하니까 배가 고프다',
+    '손절은 마음의 평화다', '고점에서 샀습니다 저도 절합니다', '내일 상한가 꿈꿨다', '아까 팔걸',
+    '저놈들 또 파냐', '기관들 도망갔냐', '숨만 쉬어도 계좌가 조여온다', '연등 끄러 갑니다',
+    '주식이 수행이다', '매도 버튼 어디 있냐', '내 계좌 좀 보시면 안 될까요', '떡상 가즈아',
+    '한강물 온도 궁금하네', '오늘도 멘탈 지켰다', '집중력 3초', '적금 깨야 하나',
   ];
   function tpCollides(x, z) {
     if (x < TP_BOUNDS.xMin || x > TP_BOUNDS.xMax || z < TP_BOUNDS.zMin || z > TP_BOUNDS.zMax) return true;
@@ -6929,7 +6933,9 @@
         nick: d.nick, outfit: d.outfit, sex: d.sex, x: d.x, z: d.z, dir: d.dir, state: d.state,
         walk: Math.random() * 6, ph: i * 1.37 + 0.4, moving: false, bow: 0, sit: d.state === 'sit' ? 1 : 0, mok: 0,
         waitT: 1 + Math.random() * 3, stepDir: i % 2 ? 1 : -1,
+        bubble: '', bubbleOn: false, bubbleUntil: 0,
       })),
+      bubbleNext: 2.2, bubbleShownAt: -99,
       bows: 0, bowT: -1, bowDur: 0.95,
       med: false, medSeat: null,
       lit: 0,
@@ -6945,7 +6951,29 @@
     const playerTagTxt = playerTag.querySelector('span');
     playerTagTxt.textContent = (o.getNick && o.getNick()) || T('chMe');
     const npcTags = W.npcs.map((n) => mkTag('', '<span>' + esc(n.nick) + '</span>'));
+    const npcBubs = W.npcs.map(() => { const d = document.createElement('div'); d.className = 'w480-pr-bub'; tagsEl.appendChild(d); return d; });
     const playerBub = document.createElement('div'); playerBub.className = 'w480-pr-bub'; tagsEl.appendChild(playerBub);
+    /* v4.9.7 · 법당 NPC 말풍선 — 예배당과 같은 규칙(한 번에 한 명만 · 12~25초 간격) */
+    let lastNpcSay = '';
+    function sayNpc(n) {
+      let pick = TP_SHORT_SAY[Math.floor(Math.random() * TP_SHORT_SAY.length)];
+      if (pick === lastNpcSay && TP_SHORT_SAY.length > 1) pick = TP_SHORT_SAY[(TP_SHORT_SAY.indexOf(pick) + 1 + Math.floor(Math.random() * (TP_SHORT_SAY.length - 1))) % TP_SHORT_SAY.length];
+      lastNpcSay = pick;
+      n.bubble = pick; n.bubbleOn = true;
+      n.bubbleUntil = W.time + 2.6 + Math.random() * 1.4;
+      W.bubbleShownAt = W.time;
+      W.bubbleNext = n.bubbleUntil + 9.4 + Math.random() * 11.2;
+    }
+    function maybeNpcBubble() {
+      for (let i = 0; i < W.npcs.length; i++) {
+        const n = W.npcs[i];
+        if (n.bubbleOn && W.time >= n.bubbleUntil) n.bubbleOn = false;
+        if (n.bubbleOn) return;
+      }
+      if (W.time < W.bubbleNext) return;
+      const who = Math.floor(Math.random() * W.npcs.length);
+      if (W.npcs[who]) sayNpc(W.npcs[who]);
+    }
 
     function syncActBtns() {
       actBtns.forEach((b) => {
@@ -7077,6 +7105,14 @@
       for (let i = 0; i < W.npcs.length; i++) {
         const n = W.npcs[i];
         placeEl(npcTags[i], view.project(n.x, 2.02 - 0.2 * n.sit, n.z), true);
+        const nb = npcBubs[i];
+        const show = n.bubbleOn && n.bubble && W.time < n.bubbleUntil;
+        if (show) {
+          if (nb.textContent !== n.bubble) nb.textContent = n.bubble;
+          const np = view.project(n.x, 2.42 - 0.2 * n.sit, n.z);
+          nb.style.transform = 'translate3d(' + np.x.toFixed(1) + 'px,' + np.y.toFixed(1) + 'px,0) translate(-50%,-100%)';
+          if (!nb.classList.contains('on')) nb.classList.add('on');
+        } else if (nb.classList.contains('on')) nb.classList.remove('on');
       }
       const showBub = W.bub && W.time < W.bubUntil;
       if (showBub && view.mode === 'webgl') {
@@ -7159,6 +7195,7 @@
       stepPlayer(dt);
       for (let i = 0; i < W.npcs.length; i++) stepNpc(W.npcs[i], dt);
       if (view) { try { view.render(dt); } catch (_) {} }
+      maybeNpcBubble();
       updateLabels();
     }
 
@@ -7212,7 +7249,8 @@
           bowT: Math.round(W.bowT * 100) / 100, bowP: Math.round(W.player.bow * 100) / 100,
           mokAge: Math.round(W.mokAge * 100) / 100,
           player: { x: Math.round(W.player.x * 100) / 100, z: Math.round(W.player.z * 100) / 100, dir: Math.round(W.player.dir * 100) / 100, bow: Math.round(W.player.bow * 100) / 100, sit: Math.round(W.player.sit * 100) / 100, moving: !!W.player.moving, seat: W.medSeat ? W.medSeat.id : '' },
-          npcs: W.npcs.map((n) => ({ nick: n.nick, sex: n.sex, state: n.state, x: Math.round(n.x * 100) / 100, z: Math.round(n.z * 100) / 100, sit: Math.round(n.sit * 100) / 100 })),
+          npcs: W.npcs.map((n) => ({ nick: n.nick, sex: n.sex, state: n.state, x: Math.round(n.x * 100) / 100, z: Math.round(n.z * 100) / 100, sit: Math.round(n.sit * 100) / 100, bubble: n.bubble, bubbleOn: !!(n.bubbleOn && W.time < n.bubbleUntil) })),
+          bubblesOn: W.npcs.filter((n) => n.bubbleOn && W.time < n.bubbleUntil).length,
           seats: TP_CUSHIONS.length, lanterns: TP_LANTERNS.length, sex: spSex(),
         };
       },
@@ -7985,10 +8023,21 @@
   const HG_RAIL_Z = -0.5;
   const HG_BENCH = { x: 4.4, z: 2.6 };
   const HG_TABLE = { x: -4.4, z: 2.5 };
+  /* v4.9.7 · 한강 NPC — 이상한 닉네임 + 날것 말풍선 */
   const HG_NPC_DEFS = [
-    { nick: '야경러버', outfit: 0x3f8f6e, sex: 'female', x: -3.4, z: -0.45, dir: Math.PI, state: 'rail' },
-    { nick: '치맥중', outfit: 0xb85a2e, sex: 'male', x: 4.4, z: 2.62, dir: Math.PI, state: 'bench' },
-    { nick: '산책개미', outfit: 0x8a58cf, sex: 'female', x: -1.5, z: 1.3, dir: Math.PI / 2, state: 'walk' },
+    { nick: '월급루팡개미', outfit: 0x3f8f6e, sex: 'female', x: -3.4, z: -0.45, dir: Math.PI, state: 'rail' },
+    { nick: '치킨값날림', outfit: 0xb85a2e, sex: 'male', x: 4.4, z: 2.62, dir: Math.PI, state: 'bench' },
+    { nick: '내계좌파란불', outfit: 0x8a58cf, sex: 'female', x: -1.5, z: 1.3, dir: Math.PI / 2, state: 'walk' },
+  ];
+  /* v4.9.7 · 한강 NPC 말풍선 — 라면·수온·야경 사이로 튀어나오는 찐 개미 한 마디 (한 번에 한 명만) */
+  const HG_SHORT_SAY = [
+    '아 본전 오면 진짜 판다', '한강 바람 맞으면 손실 잊힌다', '물 한번 더 타?', '모니터 끄면 수익임',
+    '내일 상한가 꿈꿨다', '라면이나 먹자 ㅠ', '세력 뭐하냐 일 안하고', '물온도보다 내 계좌가 차갑다',
+    '여기 들어가면 안 되는데', '아 손가락 묶어놔야지', '점심 제육 땡기네', '다리 전광판에 내 수익률 띄워줘',
+    '고점에서 샀습니다', '치킨값 아깝다 진짜', '아까 팔걸', '외인들 밥 먹었어?',
+    '적금 깨야 하나', '오늘도 멘탈 지켰다', '아 몰라 존버한다', '물온도 재러 왔습니다',
+    '라면 사리 하나만 더', '기관들 도망갔냐', '내 계좌 좀 보시면 안 될까요', '여기 물 진짜 차갑네',
+    '상한가 한 번만', '저놈들 또 파냐', '집중력 3초', '떡상 가즈아',
   ];
   function hgCollides(x, z) {
     if (x < HG_BOUNDS.xMin || x > HG_BOUNDS.xMax || z < HG_BOUNDS.zMin || z > HG_BOUNDS.zMax) return true;
@@ -8540,7 +8589,9 @@
         nick: d.nick, outfit: d.outfit, sex: d.sex, x: d.x, z: d.z, dir: d.dir, state: d.state, bench: d.state === 'bench',
         walk: Math.random() * 6, ph: i * 1.3 + 0.3, moving: false, sit: d.state === 'bench' ? 1 : 0, cheer: 0, eat: 0, drink: 0,
         waitT: 1 + Math.random() * 2, stepDir: i % 2 ? 1 : -1,
+        bubble: '', bubbleOn: false, bubbleUntil: 0,
       })),
+      bubbleNext: 2.4, bubbleShownAt: -99,
       temp: NaN, tempWhere: '', tempStale: false, tempPulseT: 0,
       act: '', actT: 0, bub: '', bubUntil: -1, ramenT: 0, drink: null,
       railOn: false, railT: 0,
@@ -8554,7 +8605,29 @@
     const playerTagTxt = playerTag.querySelector('span');
     playerTagTxt.textContent = (o.getNick && o.getNick()) || T('chMe');
     const npcTags = W.npcs.map((n) => mkTag('', '<span>' + esc(n.nick) + '</span>'));
+    const npcBubs = W.npcs.map(() => { const d = document.createElement('div'); d.className = 'w480-pr-bub'; tagsEl.appendChild(d); return d; });
     const playerBub = document.createElement('div'); playerBub.className = 'w480-pr-bub'; tagsEl.appendChild(playerBub);
+    /* v4.9.7 · 한강 NPC 말풍선 — 예배당과 같은 규칙(한 번에 한 명만 · 12~25초 간격) */
+    let lastNpcSay = '';
+    function sayNpc(n) {
+      let pick = HG_SHORT_SAY[Math.floor(Math.random() * HG_SHORT_SAY.length)];
+      if (pick === lastNpcSay && HG_SHORT_SAY.length > 1) pick = HG_SHORT_SAY[(HG_SHORT_SAY.indexOf(pick) + 1 + Math.floor(Math.random() * (HG_SHORT_SAY.length - 1))) % HG_SHORT_SAY.length];
+      lastNpcSay = pick;
+      n.bubble = pick; n.bubbleOn = true;
+      n.bubbleUntil = W.time + 2.6 + Math.random() * 1.4;
+      W.bubbleShownAt = W.time;
+      W.bubbleNext = n.bubbleUntil + 9.4 + Math.random() * 11.2;
+    }
+    function maybeNpcBubble() {
+      for (let i = 0; i < W.npcs.length; i++) {
+        const n = W.npcs[i];
+        if (n.bubbleOn && W.time >= n.bubbleUntil) n.bubbleOn = false;
+        if (n.bubbleOn) return;
+      }
+      if (W.time < W.bubbleNext) return;
+      const who = Math.floor(Math.random() * W.npcs.length);
+      if (W.npcs[who]) sayNpc(W.npcs[who]);
+    }
     const railChip = document.createElement('div'); railChip.className = 'w480-pr-tag w480-pr-railchip'; tagsEl.appendChild(railChip);
     railChip.style.display = 'none';
 
@@ -8691,6 +8764,14 @@
       for (let i = 0; i < W.npcs.length; i++) {
         const n = W.npcs[i];
         placeEl(npcTags[i], view.project(n.x, 2.02 - 0.2 * n.sit, n.z), true);
+        const nb = npcBubs[i];
+        const show = n.bubbleOn && n.bubble && W.time < n.bubbleUntil;
+        if (show) {
+          if (nb.textContent !== n.bubble) nb.textContent = n.bubble;
+          const np = view.project(n.x, 2.44 - 0.2 * n.sit, n.z);
+          nb.style.transform = 'translate3d(' + np.x.toFixed(1) + 'px,' + np.y.toFixed(1) + 'px,0) translate(-50%,-100%)';
+          if (!nb.classList.contains('on')) nb.classList.add('on');
+        } else if (nb.classList.contains('on')) nb.classList.remove('on');
       }
       const webgl = view.mode === 'webgl';
       /* 말풍선 — 난간 서보기 중에는 rgSay, 평소에는 st.bub */
@@ -8786,6 +8867,7 @@
       stepPlayer(dt);
       for (let i = 0; i < W.npcs.length; i++) stepNpc(W.npcs[i], dt);
       if (view) { try { view.render(dt); } catch (_) {} }
+      maybeNpcBubble();
       updateLabels();
       /* 수온 자동 갱신 — 3분마다(전광판 실시간) */
       tempAcc += dt;
@@ -8846,7 +8928,8 @@
           rail: !!st.railOn, railAge: st.railOn ? Math.round((W.time - st.railT) * 10) / 10 : -1,
           act: st.act, bub: st.bub, ramen: st.ramenT > 0, ramenT: Math.round(W.ramenT * 10) / 10, drink: st.drink ? st.drink.key : '',
           player: { x: Math.round(W.player.x * 100) / 100, z: Math.round(W.player.z * 100) / 100, dir: Math.round(W.player.dir * 100) / 100, sit: Math.round(W.player.sit * 100) / 100, moving: !!W.player.moving },
-          npcs: W.npcs.map((n) => ({ nick: n.nick, sex: n.sex, state: n.state, x: Math.round(n.x * 100) / 100, z: Math.round(n.z * 100) / 100 })),
+          npcs: W.npcs.map((n) => ({ nick: n.nick, sex: n.sex, state: n.state, x: Math.round(n.x * 100) / 100, z: Math.round(n.z * 100) / 100, bubble: n.bubble, bubbleOn: !!(n.bubbleOn && W.time < n.bubbleUntil) })),
+          bubblesOn: W.npcs.filter((n) => n.bubbleOn && W.time < n.bubbleUntil).length,
           billboard: isNum(st.temp) ? st.temp.toFixed(1) + '℃' : '—', sex: spSex(),
         };
       },
