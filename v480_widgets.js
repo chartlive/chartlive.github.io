@@ -45,7 +45,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '4.9.9n';
+  const VERSION = '4.9.9o';
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
   /* ── 전역 ctx ─────────────────────────────────────────── */
@@ -11961,19 +11961,45 @@
       if (!out) { toast(T('capFail')); return; }
       openWidgetCap(out.cv, out.name, liqShareText(data, sym, tfLabel));
     });
-    /* 호버/드래그 — 마우스는 이동만으로, 터치는 누르거나 가로로 끌어서 상세 표시 */
+    /* 호버/드래그 — 마우스는 이동만으로, 터치는 누르거나 끌어서 상세 표시
+       v4.9.9o · 십자가 드래그 중 페이지 스크롤 잠금 — 캔버스에 touch-action:none(CSS) +
+       포인터/터치 이벤트에서 preventDefault·stopPropagation 으로 스크롤·Pull-to-Refresh·탭 스와이프 차단 */
+    let activePtr = null;
     cvEl.addEventListener('pointerdown', (e) => {
+      if (activePtr !== null && activePtr !== e.pointerId) return;   /* 두 번째 손가락은 무시 */
+      activePtr = e.pointerId;
       dragging = true;
       try { cvEl.setPointerCapture(e.pointerId); } catch (_) {}
+      if (e.cancelable) e.preventDefault();
+      e.stopPropagation();
       setHoverFromEvent(e);
     });
     cvEl.addEventListener('pointermove', (e) => {
-      if (e.pointerType === 'mouse' || dragging) setHoverFromEvent(e);
+      if (e.cancelable) e.preventDefault();
+      e.stopPropagation();
+      if (e.pointerType === 'mouse' || (dragging && (activePtr === null || activePtr === e.pointerId))) setHoverFromEvent(e);
     });
-    const endDrag = () => { dragging = false; };
+    const endDrag = (e) => {
+      if (e && e.pointerId !== undefined && activePtr !== null && e.pointerId !== activePtr) return;
+      dragging = false;
+      activePtr = null;
+      if (e && e.pointerId !== undefined) {
+        try { if (cvEl.hasPointerCapture && cvEl.hasPointerCapture(e.pointerId)) cvEl.releasePointerCapture(e.pointerId); } catch (_) {}
+      }
+    };
     cvEl.addEventListener('pointerup', endDrag);
     cvEl.addEventListener('pointercancel', endDrag);
+    cvEl.addEventListener('lostpointercapture', endDrag);
     cvEl.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !dragging) clearHover(); });
+    /* 터치 기본 동작(세로 스크롤·당겨서 새로고침·시장 탭 가로 스와이프)을 캔버스 안에서 차단 */
+    const blockTouch = (e) => {
+      if (e.cancelable) e.preventDefault();
+      e.stopPropagation();
+    };
+    cvEl.addEventListener('touchstart', blockTouch, { passive: false });
+    cvEl.addEventListener('touchmove', blockTouch, { passive: false });
+    cvEl.addEventListener('touchend', (e) => { e.stopPropagation(); }, { passive: true });
+    cvEl.addEventListener('touchcancel', (e) => { e.stopPropagation(); }, { passive: true });
 
     let mo = null;
     if (window.MutationObserver) {

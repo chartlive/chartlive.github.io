@@ -988,7 +988,8 @@ body:has(.w480-rk100-wrap) #capModal{ z-index:260 !important; }
 .w480-liq-sub b{ font-size:12px; font-weight:800; color:var(--w480-tx); letter-spacing:-.2px; white-space:nowrap; }
 .w480-liq-sub span{ font-size:9px; font-weight:600; color:var(--w480-tx3); text-align:right; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .w480-liq-mapwrap{ position:relative; margin-top:6px; width:100%; min-width:0; background:#23073f; border:1px solid rgba(160,110,255,.30); border-radius:12px; padding:6px 6px 4px; overflow:hidden; }
-.w480-liq-cv{ display:block; width:100%; height:320px; touch-action:pan-y; cursor:crosshair; border-radius:8px; }
+/* v4.9.9o · 십자가 드래그 중 페이지 스크롤·Pull-to-Refresh·탭 스와이프 잠금 — touch-action:none + 선택 방지 */
+.w480-liq-cv{ display:block; width:100%; height:320px; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; cursor:crosshair; border-radius:8px; }
 .w480-liq-hov{ position:absolute; z-index:3; min-width:136px; max-width:200px; padding:6px 8px 6px; border-radius:9px; background:rgba(24,8,46,.95); border:1px solid rgba(190,150,255,.5); box-shadow:0 8px 22px rgba(0,0,0,.5); color:#f1e8ff; font-size:9.5px; line-height:1.55; font-weight:700; pointer-events:none; }
 .w480-liq-hov[hidden]{ display:none; }
 .w480-liq-hov .h-time{ font-size:10px; font-weight:850; color:#fde68a; letter-spacing:-.1px; font-variant-numeric:tabular-nums; }

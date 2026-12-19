@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.9.9n';   /* v4.9.9n · ❓ 초보자용 도움말 팝오버 — 주요 지표·기능 제목 옆 작은 ? 버튼 + 공용 바텀시트 3단 카드(① 한 줄 뜻 ② 오르면/내리면? ③ 실전 팁) · 4개국어 */
+const VERSION = 'v4.9.9o';   /* v4.9.9o · ✋ 청산 히트맵 십자가 드래그 중 페이지 스크롤 잠금(touch-action:none + 터치/포인터 preventDefault) */
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');

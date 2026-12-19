@@ -166,8 +166,12 @@
  *          김치프리미엄 · OKX 롱숏비율·OI · 거래소 종합 청산맵(모델/실청산 데이터 출처 동적) · 채권(국채 금리) —
  *          청산맵 '보는 법' 버튼 ❓ 제거(데이터 출처는 제목 옆 ? 팝오버로 이동) ·
  *          전 ?v= 쿼리 4.9.9n · 캐시 ml-v4.9.9n.
+ * v4.9.9o: ✋ 청산 히트맵 십자가 드래그 중 페이지 스크롤 잠금 — 캔버스 touch-action:none +
+ *          pointerdown/pointermove·touchstart/touchmove preventDefault·stopPropagation(스크롤·Pull-to-Refresh·탭 좌우 스와이프 차단) ·
+ *          setPointerCapture/releasePointerCapture 안전 해제 · 히트맵 바깥 영역은 기존처럼 위아래 스크롤 —
+ *          전 ?v= 쿼리 4.9.9o · 캐시 ml-v4.9.9o.
  */
-const VERSION = 'ml-v4.9.9n';
+const VERSION = 'ml-v4.9.9o';
 const SHELL = [
   './',
   './index.html',
