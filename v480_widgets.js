@@ -45,7 +45,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '4.10.5';
+  const VERSION = '4.10.6';
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
   /* ── 전역 ctx ─────────────────────────────────────────── */
@@ -875,6 +875,12 @@
     avAcc2: ['선글라스', 'Sunglasses', '墨镜', 'サングラス'],
     avAcc3: ['황금 왕관', 'Gold crown', '黄金王冠', '黄金の王冠'],
     avAcc4: ['없음', 'None', '无', 'なし'],
+    avPet: ['펫', 'Pet', '宠物', 'ペット'],
+    petNone: ['없음', 'None', '无', 'なし'],
+    petBull: ['황소', 'Bull', '公牛', '牛'],
+    petBear: ['곰', 'Bear', '熊', 'クマ'],
+    petShiba: ['시바견', 'Shiba', '柴犬', '柴犬'],
+    petRobot: ['로봇', 'Robot', '机器人', 'ロボット'],
     avSaved: ['코디 저장됨', 'Style saved', '穿搭已保存', 'コーデを保存'],
     camIn: ['확대', 'Zoom in', '放大', '拡大'],
     camOut: ['축소', 'Zoom out', '缩小', '縮小'],
@@ -928,6 +934,8 @@
     /* ═══ v4.10.3 · 미니게임 결과 배지 — 3D 장면을 가리지 않는 하단 컴팩트 카드 ═══ */
     mgScore: ['{n}점', '{n} pts', '{n}分', '{n}点'],
     mgAgain: ['다시', 'Again', '再来', 'もう一度'],
+    gameQuit: ['그만하기', 'Quit', '退出', 'やめる'],
+    streakDay: ['🔥 {n}일', '🔥 {n}d', '🔥 {n}天', '🔥 {n}日'],
     /* ═══ v4.10.5 · 🖥️ 트레이딩룸 모니터 설정 ═══ */
     tr3MonSet: ['모니터 설정', 'Monitors', '显示器设置', 'モニター設定'],
     tr3MonSub: ['모니터 1~6번에 띄울 종목을 고르세요. 저장하면 3D 모니터에 바로 반영돼요.', 'Pick the symbol for each of the six monitors — saved changes show on the 3D monitors right away.', '选择1~6号显示器要显示的标的，保存后立刻反映到3D显示器。', 'モニター1〜6番に表示する銘柄を選びましょう。保存すると3Dモニターにすぐ反映されます。'],
@@ -3478,9 +3486,16 @@
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.10.5';
+  const NOTICE_LATEST = '4.10.6';
   const NOTICE_LS = 'ml.noticeReadVer';
   const NOTICES = [
+    { ver: 'v4.10.6', date: '2026.12.20', t: ['🐾 미니 펫 4종 · 📣 NPC 떼창 · ✨ 별 오라 · 🔥 출석 불꽃 · ★ NPC 별 · 🚪 그만하기', '🐾 Four mini pets · 📣 NPC chorus · ✨ star aura · 🔥 attendance streak · ★ NPC stars · 🚪 Quit button', '🐾 四种迷你宠物 · 📣 NPC齐声反应 · ✨ 星之光环 · 🔥 连续签到 · ★ NPC星星 · 🚪 退出按钮', '🐾 ミニペット4種・📣 NPC大合唱・✨ 星オーラ・🔥 連続出席・★ NPCの星・🚪 やめるボタン'], it: [
+      ['🐾 코디 패널에 펫 선택 추가 — 없음 · 🐂 황소 · 🐻 곰 · 🐕 시바견 · 🤖 미니 로봇. 5대 3D 공간 모두에서 내 아바타 뒤를 부드럽게 따라다니고, 실시간 장(KOSPI/BTC)이 오르면 방방 뛰고 내리면 풀 죽어 웅크려요 (ml.v480.avatarStyle.pet)', '🐾 Pet picker in the Style panel — None · 🐂 Bull · 🐻 Bear · 🐕 Shiba · 🤖 Mini robot. A low-poly 3D pet trails behind your avatar in all five 3D worlds and reacts to the live market: hops when KOSPI/BTC is up, crouches when down (ml.v480.avatarStyle.pet)', '🐾 穿搭面板新增宠物选择 — 无 · 🐂 公牛 · 🐻 熊 · 🐕 柴犬 · 🤖 迷你机器人。在五大3D空间中跟随角色身后，实时行情(KOSPI/BTC)上涨时蹦蹦跳，下跌时垂头丧气 (ml.v480.avatarStyle.pet)', '🐾 コーデパネルにペット選択を追加 — なし・🐂 牛・🐻 クマ・🐕 柴犬・🤖 ミニロボット。5大3D空間すべてでアバターの後ろを追いかけ、リアルタイム相場(KOSPI/BTC)が上昇でピョンピョン、下落でしょんぼり (ml.v480.avatarStyle.pet)'],
+      ['📣 1초 리액션(🚀 가즈아! · 😭 살려줘 · 🍜 라면각 · 🙏 아멘)을 누르면 주변 NPC 전원이 0.1~0.6초 시차로 떼창 — 가즈아!는 다 같이 점프·환호·폭죽, 살려줘는 웅크림, 라면각은 라면 드립(김치도 챙겨·물 올려), 아멘은 합장 모션. KOSPI/BTC ±2% 급등락 연출 때도 자연스럽게 반응', '📣 Tap a 1-second reaction (🚀 To the moon! · 😭 Save me · 🍜 Ramen time · 🙏 Amen) and every nearby NPC reacts with a 0.1–0.6s stagger — moon: group jump, cheers and fireworks; save me: crouch; ramen: ramen one-liners; amen: palms together. They also react to ±2% KOSPI/BTC swings', '📣 点击一键快捷反应(🚀 冲啊！· 😭 救命 · 🍜 该吃面了 · 🙏 阿门)，周围NPC全部以0.1~0.6秒时差齐声反应 — 冲啊：一起跳跃欢呼烟花；救命：抱头蹲下；吃面：拉面梗；阿门：合十。KOSPI/BTC ±2%剧烈波动时也会自然反应', '📣 1タップリアクション(🚀 いけー！・😭 助けて・🍜 ラーメン時・🙏 アーメン)を押すと周囲のNPC全員が0.1~0.6秒の時差で大合唱 — いけー！は一緒にジャンプ・歓声・花火、助けてはうずくまり、ラーメン時はラーメンネタ、アーメンは合掌。KOSPI/BTC ±2%の急変動演出でも自然に反応'],
+      ['✨ 내 미니게임 클리어 별(ml.v480.clear) 개수에 따라 발밑 오라 — 1~2개 은은한 금색 링 · 3~4개 회전하는 반짝이 링 · 5개 올클리어 화려한 전설 황금 오라 + 위로 떠오르는 별 파티클 · 🔥 일일 출석 불꽃(ml.v480.streak)으로 하루 1회 방문 연속 일수 자동 누적, 헤더에 `🔥 N일` 배지', '✨ A glowing aura under your feet follows your cleared minigame stars (ml.v480.clear) — 1–2: soft gold ring · 3–4: rotating sparkle ring · 5 (all clear): legendary golden aura and rising star particles · 🔥 Daily attendance streak (ml.v480.streak) counts once a day and shows a `🔥 N days` badge in the header', '✨ 根据小游戏通关星数(ml.v480.clear)在脚下显示光环 — 1~2颗：淡金色圆环 · 3~4颗：旋转闪光环 · 5颗全通：传说金色光环 + 向上飘散的星星粒子 · 🔥 每日连续签到(ml.v480.streak)每天一次自动累计，顶部显示`🔥 N天`徽章', '✨ ミニゲームクリアの星数(ml.v480.clear)に応じて足元にオーラ — 1~2個：淡い金色リング・3~4個：回転するきらめきリング・5個全クリア：伝説の黄金オーラ＋上昇する星パーティクル・🔥 連続出席(ml.v480.streak)は1日1回自動加算し、ヘッダーに`🔥 N日`バッジ'],
+      ['★ NPC 이름표 위에도 고정 시드 랜덤 황금 별 0~5개 — 뉴비(0개)부터 고인물(★★★★★)까지 골고루 섞여 자연스럽게', '★ NPC name tags now show seeded random golden stars 0–5 — from rookies (none) to veterans (★★★★★)', '★ NPC名牌上方也显示固定种子的随机金星0~5颗 — 从新手(0颗)到老手(★★★★★)自然混搭', '★ NPC名札の上にも固定シードのランダムな金星0~5個 — 初心者(0個)から古参(★★★★★)まで自然に混在'],
+      ['🚪 미니게임 5종 패널에 선명한 `그만하기` 버튼 — 🥁 목탁 리듬(20초)을 비롯해 진행 중 언제든 즉시 종료, 타이머·판정·사운드 정리 뒤 패널을 닫고 별·점수는 오지급하지 않아요', '🚪 A clear `Quit` button on all five minigame panels — including 🥁 Moktak rhythm (20s); ends at once, clears the timer and effects, and never awards a star or score you did not earn', '🚪 5种小游戏面板新增醒目的`退出`按钮 — 🥁 木鱼节奏(20秒)等进行中随时立即结束，清理计时·判定·音效后关闭面板，不会误发星星和分数', '🚪 ミニゲーム5種のパネルに目立つ`やめる`ボタン — 🥁 木魚リズム(20秒)など進行中いつでも即終了。タイマー・判定・音を片付けて閉じ、星やスコアは誤付与しません'],
+    ] },
     { ver: 'v4.10.5', date: '2026.12.20', t: ['⚡ 업비트·OKX WebSocket 실시간 · [자동 | 수동] 2버튼 · 🖥️ 모니터 설정 · 🚀 화성 NPC', '⚡ Upbit·OKX live WebSocket · [Auto | Manual] · 🖥️ monitor settings · 🚀 Mars NPCs', '⚡ Upbit·OKX WebSocket实时 · [自动 | 手动] · 🖥️ 显示器设置 · 🚀 火星NPC', '⚡ Upbit・OKX WebSocketリアルタイム・[自動｜手動]・🖥️ モニター設定・🚀 火星NPC'], it: [
       ['🔌 업비트·OKX WebSocket 0.1초 초실시간 — 코인 KRW는 업비트, 코인 USDT 보조 줄은 OKX SPOT, 주말·야간 해외 추정가는 OKX SWAP 틱을 워커 요청 0건으로 바로 반영 (끊기면 REST 폴백)', '🔌 Upbit·OKX WebSocket 0.1s live — KRW coins from Upbit, the USDT sub-line from OKX SPOT, weekend/overnight estimates from OKX SWAP with zero worker requests (falls back to REST if dropped)', '🔌 Upbit·OKX WebSocket 0.1秒实时 — 韩元币价来自Upbit，USDT副行来自OKX SPOT，周末·夜间海外估值来自OKX SWAP，零Worker请求（断开时回退REST）', '🔌 Upbit・OKX WebSocket 0.1秒リアルタイム — ウォン建てコインはUpbit、USDT補助行はOKX SPOT、週末・夜間の海外推定値はOKX SWAPのティックをWorkerリクエスト0件で反映（切断時はRESTへフォールバック）'],
       ['⚙️ 설정 → 자동 갱신이 [자동 | 수동] 2버튼으로 — 자동은 주식·선물·지수 5초 주기, 화면을 벗어나거나 휴장이면 절전 · 수동은 ↻ 버튼을 누를 때만(폴링·WebSocket 모두 정지)', '⚙️ Settings → Auto refresh is now just [Auto | Manual] — Auto refreshes stocks, futures and indices every 5s and pauses when hidden or the market is closed; Manual updates only on ↻ (polling and WebSocket both stop)', '⚙️ 设置 → 自动刷新只剩[自动 | 手动]两个按钮 — 自动每5秒更新股票·期货·指数，离开画面或休市时省电；手动只在按↻时更新（轮询·WebSocket都停止）', '⚙️ 設定 → 自動更新は[自動｜手動]の2ボタンに — 自動は株式・先物・指数を5秒ごと、画面を離れたり休場のときは節電。手動は↻を押したときだけ（ポーリング・WebSocketとも停止）'],
@@ -3672,6 +3687,7 @@
     if (c[k]) return c;
     c[k] = Date.now();
     store('clear', c);
+    try { SP_STARS_CACHE = null; } catch (_) {}
     try { window.dispatchEvent(new CustomEvent('ml-clear')); } catch (_) {}
     return c;
   }
@@ -5889,6 +5905,9 @@
     }
     rigs.push(buildRig(0x2f6fd8, true));
     W.npcs.forEach((n, i) => rigs.push(buildRig(n.outfit, false, n.sex, avRandNpcStyle(i + 1))));
+    /* v4.10.6 · 🐾 미니 펫 · ✨ 별 오라 */
+    const pet = spBuildPet(THREE, scene);
+    const aura = spBuildAura(THREE, scene); aura.setCount(spStarCount());
 
     /* 금빛 파티클 (하늘로 솟구침) */
     const P_MAX = 170;
@@ -5935,6 +5954,8 @@
       rig.head.rotation.x = 0.34 * kk + 0.06 * ss - 0.28 * pp + Math.sin(t * 1.25 + ph) * 0.045 * idleAmt + singWave * 0.085 * sg;
       rig.head.rotation.y = Math.sin(t * 0.62 + ph) * 0.24 * idleAmt + Math.sin(t * 2.6 + ph) * 0.1 * sg;
       rig.torso.scale.y = 1 - 0.08 * kk - 0.03 * ss + breath * 1.2;
+      rig.body.rotation.x = 0;
+      chorusPoseRig(rig, c, t, ph);
     }
 
     function project(x, y, z) {
@@ -5965,7 +5986,12 @@
       },
       project,
       setSex(sex) { spApplySex(rigs[0], sex); },
-      setStyle(st) { try { avApplyStyleSp(rigs[0], st || avLoadStyle()); } catch (_) {} },
+      setStyle(st) { st = st || avLoadStyle(); try { avApplyStyleSp(rigs[0], st); } catch (_) {} try { spPetSet(pet, st); } catch (_) {} },
+      setPet(k) { return pet.setKind(k); },
+      petInfo() { return spPetInfo(pet); },
+      setStars(n) { return aura.setCount(n === undefined ? spStarCount() : n); },
+      auraInfo() { return aura.info(); },
+      fireworks() { try { wRig.burst(0, 8.5, 2, 60); wRig.burst(-3.2, 9.0, -2, 55); wRig.burst(3.2, 9.2, 1, 55); } catch (_) {} },
       avatarInfo() { const r = rigs[0]; return { cloth: r.cloth.color.getHexString(), hair: r.hairMat ? r.hairMat.color.getHexString() : '', acc: r.acc ? { headset: r.acc.headset.visible, glasses: r.acc.glasses.visible, sun: r.acc.sun.visible, crown: r.acc.crown.visible } : null }; },
       camZoom(f) { fcCam.zoomBy(f); },
       camReset() { fcCam.reset(); },
@@ -5980,6 +6006,9 @@
         /* 캐릭터 포즈 */
         poseRig(rigs[0], W.player);
         for (let i = 0; i < W.npcs.length; i++) if (rigs[i + 1]) poseRig(rigs[i + 1], W.npcs[i]);
+        /* v4.10.6 · 🐾 내 뒤를 따라다니는 미니 펫 · ✨ 별 오라 */
+        spUpdatePet(pet, wdt, t, W.player.x, W.player.z, W.player.dir, SP_MOOD.dir, {});
+        aura.update(t, wdt, W.player.x, W.player.z, 0);
         /* v4.9.3b · 강단 스포트라이트 일렁임 + 기도/찬양 시 밝아짐 (촛불 제거) */
         zoneMat.opacity = 0.28 + 0.14 * Math.sin(t * 2.2) + 0.34 * boost;
         zoneDisc.material.opacity = 0.16 + 0.08 * Math.sin(t * 2.2) + 0.26 * boost;
@@ -6116,6 +6145,7 @@
               <button type="button" class="w480-vbox-again">${esc(T('vboxAgain'))}</button>
               <button type="button" class="w480-vbox-save">${esc(T('vboxSave'))}</button>
             </div>
+            <button type="button" class="w480-game-quit w480-vbox-quit">${esc(T('gameQuit'))}</button>
             <button type="button" class="w480-vbox-x" aria-label="${esc(T('vboxClose'))}">✕</button>
           </div>
           <p class="w480-vbox-text"></p>
@@ -6159,6 +6189,7 @@
     const vboxAgainBtn = host.querySelector('.w480-vbox-again');
     const vboxSaveBtn = host.querySelector('.w480-vbox-save');
     const vboxXBtn = host.querySelector('.w480-vbox-x');
+    const vboxQuitBtn = host.querySelector('.w480-vbox-quit');
 
     let alive = true, isFull = false, view = null, raf = 0, lastNow = 0, visible = true, ro = null, io = null;
     let fsParent = null, fsNext = null;
@@ -6203,8 +6234,10 @@
     const playerTagTxt = playerTag.querySelector('span');
     playerTagTxt.textContent = (o.getNick && o.getNick()) || T('chMe');
     const npcTags = [], npcBubs = [];
-    W.npcs.forEach((n) => {
-      npcTags.push(mkTag('', '<span>' + esc(n.nick) + '</span>'));
+    W.npcs.forEach((n, i) => {
+      /* v4.10.6 · ★ NPC 이름표 위 랜덤 황금 별 0~5개 (고정 시드) */
+      const ns = npcStarCount(i + 1); n.stars = ns;
+      npcTags.push(mkTag('', '<span>' + esc(n.nick) + '</span>' + npcStarsHtml(ns)));
       const b = document.createElement('div'); b.className = 'w480-pr-bub'; tagsEl.appendChild(b);
       npcBubs.push(b);
     });
@@ -6442,6 +6475,7 @@
     if (vboxAgainBtn) vboxAgainBtn.addEventListener('click', redrawVerse);
     if (vboxSaveBtn) vboxSaveBtn.addEventListener('click', saveVerse);
     if (vboxXBtn) vboxXBtn.addEventListener('click', closeVerseBox);
+    if (vboxQuitBtn) vboxQuitBtn.addEventListener('click', () => { try { spClack(0.06); } catch (_) {} closeVerseBox(); });
 
     actBtns.forEach((b) => b.addEventListener('click', () => {
       const k = b.getAttribute('data-act');
@@ -6651,6 +6685,7 @@
       npcStartPray(n, 5 + Math.random() * 4); return;
     }
     function stepNpc(n, dt) {
+      if (chorusStepNpc(n, W.time, dt)) return;
       const prayTarget = n.state === 'pray' ? 1 : 0;
       const praiseTarget = n.state === 'praise' ? 1 : 0;
       const sitTarget = n.state === 'sit' ? 1 : 0;
@@ -6942,13 +6977,16 @@
             nick: n.nick, role: n.role, x: Math.round(n.x * 100) / 100, z: Math.round(n.z * 100) / 100, state: n.state,
             pray: Math.round(n.pray * 100) / 100, praise: Math.round(n.praise * 100) / 100, sit: Math.round(n.sit * 100) / 100,
             waitT: Math.round((n.waitT || 0) * 10) / 10, seat: n.seat ? n.seat.id : '', bubble: n.bubble, bubbleOn: !!(n.bubbleOn && W.time < n.bubbleUntil),
+            stars: n.stars || 0, jump: Math.round((n.jump || 0) * 100) / 100, crouch: Math.round((n.crouch || 0) * 100) / 100, amen: Math.round((n.amen || 0) * 100) / 100, chorus: n.ch ? n.ch.kind : '',
           })),
           bubblesOn: W.npcs.filter((n) => n.bubbleOn && W.time < n.bubbleUntil).length,
           zone: CH_PRAY_ZONE, spot: CH_PRAY_SPOT, seats: CH_SEATS.length,
           cam: (view && view.camState) ? view.camState() : null, poi: poi.active,
-          style: avLoadStyle(),
+          style: avLoadStyle(), pet: view && view.petInfo ? view.petInfo() : null, aura: view && view.auraInfo ? view.auraInfo() : null, chorus: chorusInfo(W),
         };
       },
+      chorus(kind) { return chorusRun(W, kind, view); },
+      refreshAura() { try { if (view && view.setStars) view.setStars(spStarCount()); } catch (_) {} },
       project(x, y, z) { return view && view.project ? view.project(x, y, z) : null; },
       setNick(nick) { try { playerTagTxt.textContent = String(nick || '').trim() || T('chMe'); } catch (_) {} },
       /* v4.10.2 · 💬 내 머리 위 한 줄 말풍선 */
@@ -6987,6 +7025,7 @@
           if (vboxCopyBtn) vboxCopyBtn.textContent = T('vboxCopy');
           if (vboxAgainBtn) vboxAgainBtn.textContent = T('vboxAgain');
           if (vboxSaveBtn) vboxSaveBtn.textContent = T('vboxSave');
+          if (vboxQuitBtn) vboxQuitBtn.textContent = T('gameQuit');
           syncMuteBtn();
         } catch (_) {}
       },
@@ -8039,6 +8078,9 @@
     const rigs = [];
     rigs.push(spBuildAntRig(THREE, scene, { outfit: 0x7b5cc4, isMe: true, maleCol: 0x3f66c8, femaleCol: 0xd478b8, skin: M.skin, dark: M.dark }));
     W.npcs.forEach((n, i) => rigs.push(spBuildAntRig(THREE, scene, { outfit: n.outfit, isMe: false, sex: n.sex, skin: M.skin, dark: M.dark, style: avRandNpcStyle(i + 21) })));
+    /* v4.10.6 · 🐾 미니 펫 · ✨ 별 오라 */
+    const pet = spBuildPet(THREE, scene);
+    const aura = spBuildAura(THREE, scene); aura.setCount(spStarCount());
 
     function poseRig(rig, c) {
       const t = W.time, ph = c.ph || 0;
@@ -8080,6 +8122,7 @@
         rig.armL.rotation.z = rig.armL.rotation.z * (1 - pp2) + 0.5 * pp2;
         rig.armR.rotation.z = rig.armR.rotation.z * (1 - pp2) - 0.5 * pp2;
       }
+      chorusPoseRig(rig, c, t, ph);
     }
 
     /* v4.10.1 · 자유 카메라 */
@@ -8106,7 +8149,12 @@
       project(x, y, z) { const v = new THREE.Vector3(x, y, z).project(camera); return { x: (v.x * 0.5 + 0.5) * D.w, y: (-v.y * 0.5 + 0.5) * D.h, visible: v.z > -1 && v.z < 1 }; },
       burst,
       setSex(sex) { spApplySex(rigs[0], sex); },
-      setStyle(st) { try { avApplyStyleSp(rigs[0], st || avLoadStyle()); } catch (_) {} },
+      setStyle(st) { st = st || avLoadStyle(); try { avApplyStyleSp(rigs[0], st); } catch (_) {} try { spPetSet(pet, st); } catch (_) {} },
+      setPet(k) { return pet.setKind(k); },
+      petInfo() { return spPetInfo(pet); },
+      setStars(n) { return aura.setCount(n === undefined ? spStarCount() : n); },
+      auraInfo() { return aura.info(); },
+      fireworks() { try { wRig.burst(0, 8.5, 2, 60); wRig.burst(-3.2, 9.0, -2, 55); wRig.burst(3.2, 9.2, 1, 55); } catch (_) {} },
       camZoom(f) { fcCam.zoomBy(f); },
       camReset() { fcCam.reset(); },
       camState() { return { yaw: Math.round(fcCam.yaw * 100) / 100, pitch: Math.round(fcCam.pitch * 100) / 100, zoom: Math.round(fcCam.zoom * 100) / 100 }; },
@@ -8117,6 +8165,9 @@
         const t = W.time, d = dt || 0.016;
         poseRig(rigs[0], W.player);
         for (let i = 0; i < W.npcs.length; i++) if (rigs[i + 1]) poseRig(rigs[i + 1], W.npcs[i]);
+        /* v4.10.6 · 🐾 미니 펫 · ✨ 별 오라 */
+        spUpdatePet(pet, d, t, W.player.x, W.player.z, W.player.dir, SP_MOOD.dir, {});
+        aura.update(t, d, W.player.x, W.player.z, 0);
         /* 연등 — lit 개수만큼 하나씩 밝아짐 */
         for (let i = 0; i < lanterns.length; i++) {
           const L = lanterns[i];
@@ -8236,7 +8287,7 @@
           <div class="w480-game-hd"><b>🥁 <span class="w480-rhythm-ttl"></span></b><button type="button" class="w480-game-x w480-rhythm-x" aria-label="${esc(T('tpRhythmClose'))}">✕</button></div>
           <p class="w480-game-sub w480-rhythm-sub"></p>
           <div class="w480-rhythm-track"><div class="w480-rhythm-target" aria-hidden="true"><i class="w480-rhythm-ring"></i><b class="w480-rhythm-core">🪷</b></div><div class="w480-rhythm-notes"></div><div class="w480-rhythm-judge"></div></div>
-          <div class="w480-rhythm-foot"><span class="w480-rhythm-score"></span><button type="button" class="w480-rhythm-hit">${esc(T('tpRhythmHit'))}</button></div>
+          <div class="w480-rhythm-foot"><span class="w480-rhythm-score"></span><button type="button" class="w480-game-quit w480-rhythm-quit" data-quit="1">${esc(T('gameQuit'))}</button><button type="button" class="w480-rhythm-hit">${esc(T('tpRhythmHit'))}</button></div>
           <div class="w480-rhythm-res" hidden><b></b><p></p><span class="w480-res-score w480-rhythm-res-score"></span><div class="w480-rhythm-res-act"><button type="button" class="w480-rhythm-again">${esc(T('mgAgain'))}</button><button type="button" class="w480-rhythm-close">${esc(T('tpRhythmClose'))}</button></div></div>
         </div>
         <div class="w480-pr-joy" role="application" aria-label="${esc(T('chJoy'))}"><span class="w480-pr-joy-base" aria-hidden="true"></span><div class="w480-pr-joy-knob"></div></div>
@@ -8294,7 +8345,7 @@
     const playerTag = mkTag('w480-pr-tag-me', '<span></span>');
     const playerTagTxt = playerTag.querySelector('span');
     playerTagTxt.textContent = (o.getNick && o.getNick()) || T('chMe');
-    const npcTags = W.npcs.map((n) => mkTag('', '<span>' + esc(n.nick) + '</span>'));
+    const npcTags = W.npcs.map((n, i) => { const ns = npcStarCount(i + 19); n.stars = ns; return mkTag('', '<span>' + esc(n.nick) + '</span>' + npcStarsHtml(ns)); });
     const npcBubs = W.npcs.map(() => { const d = document.createElement('div'); d.className = 'w480-pr-bub'; tagsEl.appendChild(d); return d; });
     const playerBub = document.createElement('div'); playerBub.className = 'w480-pr-bub'; tagsEl.appendChild(playerBub);
     /* v4.9.7 · 법당 NPC 말풍선 — 예배당과 같은 규칙(한 번에 한 명만 · 12~25초 간격) */
@@ -8402,6 +8453,7 @@
       const rt1 = host.querySelector('.w480-rhythm-ttl'); if (rt1) rt1.textContent = T('tpRhythmTtl');
       const rt2 = host.querySelector('.w480-rhythm-sub'); if (rt2) rt2.textContent = T('tpRhythmSub');
       if (rhHitBtn) rhHitBtn.textContent = T('tpRhythmHit');
+      if (rhQuitBtn) rhQuitBtn.textContent = T('gameQuit');
       rhPaintScore(); rhJudgeWord('', '');
       syncActBtns();
     }
@@ -8411,6 +8463,18 @@
       if (rhEl) { rhEl.hidden = true; rhEl.classList.remove('is-result'); rhEl.removeAttribute('data-result'); }
       if (rhJudge) rhJudge.className = 'w480-rhythm-judge';
       syncActBtns();
+    }
+    /* v4.10.6 · 🚪 그만하기 — 진행 중인 목탁 리듬을 즉시 종료 (타이머·판정·사운드 정리 · 별/점수 오지급 0) */
+    function rhQuit() {
+      if (!RHY.running) { rhClose(); return; }
+      RHY.running = false; RHY.on = false; RHY.ended = false;
+      RHY.score = 0; RHY.combo = 0; RHY.hits = 0; RHY.misses = 0; RHY.spawnT = 0; RHY.tEnd = 0;
+      rhClearNotes(); rhClearFx(); rhJudgeWord('', '');
+      if (rhRes) rhRes.hidden = true;
+      if (rhEl) { rhEl.hidden = true; rhEl.classList.remove('is-result'); rhEl.removeAttribute('data-result'); }
+      if (rhJudge) rhJudge.className = 'w480-rhythm-judge';
+      syncActBtns();
+      try { spClack(0.06); } catch (_) {}
     }
     function rhFinish() {
       if (!RHY.running) return;
@@ -8442,6 +8506,8 @@
     }
     if (rhHitBtn) rhHitBtn.addEventListener('click', rhHit);
     if (rhTrack) rhTrack.addEventListener('pointerdown', function (e) { try { e.preventDefault(); } catch (_) {} rhHit(); });
+    const rhQuitBtn = rhEl ? rhEl.querySelector('.w480-rhythm-quit') : null;
+    if (rhQuitBtn) rhQuitBtn.addEventListener('click', function (e) { try { e.stopPropagation(); } catch (_) {} rhQuit(); });
     if (rhEl) {
       const rx1 = rhEl.querySelector('.w480-rhythm-x'); if (rx1) rx1.addEventListener('click', rhClose);
       const rx2 = rhEl.querySelector('.w480-rhythm-close'); if (rx2) rx2.addEventListener('click', rhClose);
@@ -8556,6 +8622,7 @@
       if (W.bub && W.time > W.bubUntil) W.bub = '';
     }
     function stepNpc(n, dt) {
+      if (chorusStepNpc(n, W.time, dt)) return;
       if (n.state === 'sit') { n.sit += (1 - n.sit) * Math.min(1, dt * 5); n.moving = false; return; }
       if (n.state === 'stand') {
         n.moving = false; n.sit += (0 - n.sit) * Math.min(1, dt * 5);
@@ -8747,10 +8814,11 @@
           incenseAge: W.time - W.incenseT, bowlAge: W.time - W.bowlT, floatAge: W.time - W.floatT,
           rhythm: { on: !!RHY.running, ended: !!RHY.ended, endIn: Math.max(0, Math.round((RHY.tEnd - W.time) * 10) / 10), score: RHY.score, combo: RHY.combo, best: RHY.best, hits: RHY.hits, misses: RHY.misses, notes: RHY.notes.length, judge: RHY.judgeTxt, judgeCls: RHY.judgeCls, targetY: RH_HIT, ys: RHY.notes.map((n) => Math.round(n.y * 1000) / 1000), near: RHY.notes.some((n) => !n.hit && Math.abs(n.y - RH_HIT) < RH_PERFECT) },
           player: { x: Math.round(W.player.x * 100) / 100, z: Math.round(W.player.z * 100) / 100, dir: Math.round(W.player.dir * 100) / 100, bow: Math.round(W.player.bow * 100) / 100, sit: Math.round(W.player.sit * 100) / 100, moving: !!W.player.moving, seat: W.medSeat ? W.medSeat.id : '' },
-          npcs: W.npcs.map((n) => ({ nick: n.nick, sex: n.sex, state: n.state, x: Math.round(n.x * 100) / 100, z: Math.round(n.z * 100) / 100, sit: Math.round(n.sit * 100) / 100, bubble: n.bubble, bubbleOn: !!(n.bubbleOn && W.time < n.bubbleUntil) })),
+          npcs: W.npcs.map((n) => ({ nick: n.nick, sex: n.sex, state: n.state, x: Math.round(n.x * 100) / 100, z: Math.round(n.z * 100) / 100, sit: Math.round(n.sit * 100) / 100, bubble: n.bubble, bubbleOn: !!(n.bubbleOn && W.time < n.bubbleUntil), stars: n.stars || 0, jump: Math.round((n.jump || 0) * 100) / 100, crouch: Math.round((n.crouch || 0) * 100) / 100, amen: Math.round((n.amen || 0) * 100) / 100, chorus: n.ch ? n.ch.kind : '' })),
           bubblesOn: W.npcs.filter((n) => n.bubbleOn && W.time < n.bubbleUntil).length,
           seats: TP_CUSHIONS.length, lanterns: TP_LANTERNS.length, sex: spSex(),
           cam: (view && view.camState) ? view.camState() : null, poi: poi.active, style: avLoadStyle(),
+          pet: view && view.petInfo ? view.petInfo() : null, aura: view && view.auraInfo ? view.auraInfo() : null, chorus: chorusInfo(W),
         };
       },
       project(x, y, z) { return view && view.project ? view.project(x, y, z) : null; },
@@ -8766,7 +8834,10 @@
       camReset() { try { if (view && view.camReset) view.camReset(); } catch (_) {} },
       getCam() { return (view && view.camState) ? view.camState() : null; },
       getPoi() { return poi.active; },
+      chorus(kind) { return chorusRun(W, kind, view); },
+      refreshAura() { try { if (view && view.setStars) view.setStars(spStarCount()); } catch (_) {} },
       openRhythm() { rhStart(); },
+      quitRhythm() { rhQuit(); },
       rhythmHit() { rhHit(); },
       rhythmSpawnAt(y) { if (!RHY.running) return false; rhSpawn(y); return true; },
       rhythmClearNotes() { rhClearNotes(); },
@@ -8778,6 +8849,7 @@
         if (host.querySelector('.w480-rhythm-ttl')) host.querySelector('.w480-rhythm-ttl').textContent = T('tpRhythmTtl');
         if (host.querySelector('.w480-rhythm-sub')) host.querySelector('.w480-rhythm-sub').textContent = T('tpRhythmSub');
         if (rhHitBtn) rhHitBtn.textContent = T('tpRhythmHit');
+        if (rhQuitBtn) rhQuitBtn.textContent = T('gameQuit');
         rhPaintScore();
         if (hintEl) hintEl.textContent = T('chHint');
         if (loadEl) loadEl.textContent = T('tpLoading');
@@ -9679,7 +9751,7 @@
     if (AV_STYLE) return AV_STYLE;
     let s = null; try { s = store('avatarStyle'); } catch (_) {}
     s = (s && typeof s === 'object') ? s : {};
-    AV_STYLE = { outfit: avInt(s.outfit, 0, AV_OUTFITS.length - 1), hair: avInt(s.hair, 0, AV_HAIRS.length - 1), acc: avInt(s.acc, 0, AV_ACCS.length - 1) };
+    AV_STYLE = { outfit: avInt(s.outfit, 0, AV_OUTFITS.length - 1), hair: avInt(s.hair, 0, AV_HAIRS.length - 1), acc: avInt(s.acc, 0, AV_ACCS.length - 1), pet: petNorm(s.pet) };
     return AV_STYLE;
   }
   function avSaveStyle() { try { store('avatarStyle', AV_STYLE); } catch (_) {} }
@@ -9688,6 +9760,7 @@
     if (patch && patch.outfit !== undefined) s.outfit = avInt(patch.outfit, s.outfit, AV_OUTFITS.length - 1);
     if (patch && patch.hair !== undefined) s.hair = avInt(patch.hair, s.hair, AV_HAIRS.length - 1);
     if (patch && patch.acc !== undefined) s.acc = avInt(patch.acc, s.acc, AV_ACCS.length - 1);
+    if (patch && patch.pet !== undefined) s.pet = petNorm(patch.pet);
     avSaveStyle();
     try { if (window.__ML_SPACES && window.__ML_SPACES.applyStyle) window.__ML_SPACES.applyStyle(s); } catch (_) {}
     return s;
@@ -9717,6 +9790,407 @@
     if (rig.accCrown) rig.accCrown.visible = acc === 3;
     rig._style = { outfit: st.outfit, hair: st.hair, acc: acc };
   }
+
+  /* ══════════════════════════════════════════════════════════════════
+     v4.10.6 · 🐾 미니 펫 4종 · ✨ 별 오라 · 📣 NPC 떼창 · 🔥 출석 불꽃 · ★ NPC 별
+     ══════════════════════════════════════════════════════════════════ */
+  /* ── 🐾 펫 종류 — localStorage ml.v480.avatarStyle.pet ── */
+  const PET_KINDS = ['none', 'bull', 'bear', 'shiba', 'robot'];
+  const PET_LABEL_KEY = { none: 'petNone', bull: 'petBull', bear: 'petBear', shiba: 'petShiba', robot: 'petRobot' };
+  const PET_EMOJI = { none: '', bull: '🐂 ', bear: '🐻 ', shiba: '🐕 ', robot: '🤖 ' };
+  function petNorm(v) { v = String(v == null ? '' : v).toLowerCase(); return PET_KINDS.indexOf(v) >= 0 ? v : 'none'; }
+
+  /* ── 실시간 장 기분 — KOSPI/BTC 등락률: 1 상승 · -1 하락 · 0 보합/미수신 ── */
+  var SP_MOOD = { dir: 0, pct: null, src: '' };
+  function spMoodSet(pct, src) {
+    if (SP_MOOD.manual) return SP_MOOD.dir;
+    SP_MOOD.pct = isNum(pct) ? pct : null;
+    SP_MOOD.dir = SP_MOOD.pct === null ? 0 : SP_MOOD.pct > 0 ? 1 : SP_MOOD.pct < 0 ? -1 : 0;
+    SP_MOOD.src = src || '';
+    return SP_MOOD.dir;
+  }
+
+  /* ── 📣 NPC 떼창 — 가즈아·살려줘·라면각·아멘 ── */
+  const CHORUS_SAY = {
+    gaja: ['가즈아! 🚀', '가즈아!!', '떡상 가즈아!', '100배 가즈아!', '와아 가즈아!', '가즈아! 가즈아!'],
+    help: ['나도 물렸다…', '같이 버티자', '살려줘 ㅠㅠ', '내 계좌 살려줘', '으악 물렸어', '손절할까…'],
+    ramen: ['라면각 🍜', '물 올려', '김치도 챙겨', '계란 하나 넣자', '라면 먹자', '사리 추가!'],
+    amen: ['아멘! 🙏', '성불하자', '아멘 🙏', '천국 가즈아', '주님 아멘', '부처님 아멘'],
+  };
+  function chorusNorm(kind) {
+    const k = String(kind == null ? '' : kind).toLowerCase();
+    if (k.indexOf('help') >= 0 || k.indexOf('살려') >= 0) return 'help';
+    if (k.indexOf('ramen') >= 0 || k.indexOf('라면') >= 0) return 'ramen';
+    if (k.indexOf('amen') >= 0 || k.indexOf('아멘') >= 0) return 'amen';
+    return 'gaja';
+  }
+  function chorusDelay(i, n) { const nn = Math.max(1, n); return 0.1 + (Math.min(i, nn - 1) / Math.max(1, nn - 1)) * 0.5; }
+  function chorusRun(W, kind, view) {
+    kind = chorusNorm(kind);
+    const lines = CHORUS_SAY[kind] || CHORUS_SAY.gaja;
+    const n = (W.npcs || []).length;
+    const dur = kind === 'ramen' ? 2.8 : 3.0;
+    const off = Math.floor(Math.random() * lines.length);
+    const delays = [];
+    for (let i = 0; i < n; i++) {
+      const d = chorusDelay(i, n); delays.push(Math.round(d * 100) / 100);
+      const npc = W.npcs[i];
+      npc.ch = { kind: kind, at: W.time + d, until: W.time + d + dur, started: false, line: lines[(off + i) % lines.length] };
+    }
+    W.chorus = { kind: kind, at: W.time, until: Math.round((W.time + 0.6 + dur) * 100) / 100, delays: delays };
+    if (kind === 'gaja' && view && view.fireworks) { try { view.fireworks(); } catch (_) {} }
+    return { kind: kind, n: n, delays: delays, at: Math.round(W.time * 100) / 100 };
+  }
+  function chorusInfo(W) {
+    const c = W && W.chorus;
+    if (!c || W.time > c.until) return { kind: '', at: -1, until: -1, delays: [], active: false };
+    return { kind: c.kind, at: Math.round(c.at * 100) / 100, until: c.until, delays: c.delays, active: true };
+  }
+  /* NPC 떼창 채널(jump·crouch·amen) 진행 — 떼창 중이면 true(행동 일시정지) */
+  function chorusStepNpc(n, now, dt) {
+    const ck = n.ch || null;
+    const k = Math.min(1, dt * 14);
+    let tJ = 0, tC = 0, tA = 0, inCh = false;
+    if (ck) {
+      if (now >= ck.until) { n.ch = null; }
+      else {
+        inCh = true;
+        if (now >= ck.at) {
+          if (!ck.started) { ck.started = true; n.bubble = ck.line; n.bubbleOn = true; n.bubbleUntil = ck.until; }
+          if (ck.kind === 'gaja') tJ = 1; else if (ck.kind === 'help') tC = 1; else if (ck.kind === 'amen') tA = 1;
+          n.chorusKind = ck.kind;
+        }
+      }
+    }
+    n.jump = (n.jump || 0) + (tJ - (n.jump || 0)) * k;
+    n.crouch = (n.crouch || 0) + (tC - (n.crouch || 0)) * k;
+    n.amen = (n.amen || 0) + (tA - (n.amen || 0)) * k;
+    if (inCh) { n.moving = false; return true; }
+    if (!n.ch && (n.jump || 0) < 0.01 && (n.crouch || 0) < 0.01 && (n.amen || 0) < 0.01) { n.jump = 0; n.crouch = 0; n.amen = 0; n.chorusKind = ''; }
+    return false;
+  }
+  /* 떼창 모션을 poseRig 리그에 적용 — church·temple·hangang 공용 */
+  function chorusPoseRig(rig, c, t, ph) {
+    const j = Math.max(0, Math.min(1, Number(c.jump) || 0));
+    const cr = Math.max(0, Math.min(1, Number(c.crouch) || 0));
+    const am = Math.max(0, Math.min(1, Number(c.amen) || 0));
+    if (j > 0.001) {
+      rig.g.position.y += Math.abs(Math.sin(t * 8.6 + ph)) * 0.44 * j;
+      rig.armL.rotation.x = rig.armL.rotation.x * (1 - j) + (-Math.PI * 0.95 + Math.sin(t * 8.6 + ph) * 0.25) * j;
+      rig.armR.rotation.x = rig.armR.rotation.x * (1 - j) + (-Math.PI * 0.95 - Math.sin(t * 8.6 + ph) * 0.25) * j;
+      rig.armL.rotation.z = rig.armL.rotation.z * (1 - j) + 0.45 * j;
+      rig.armR.rotation.z = rig.armR.rotation.z * (1 - j) - 0.45 * j;
+      rig.head.rotation.x = rig.head.rotation.x * (1 - j) - 0.18 * j;
+    }
+    if (cr > 0.001) {
+      rig.g.position.y -= 0.17 * cr;
+      rig.body.rotation.x = (rig.body.rotation.x || 0) + 0.34 * cr;
+      rig.torso.scale.y *= (1 - 0.12 * cr);
+      rig.armL.rotation.x = rig.armL.rotation.x * (1 - cr) + (-1.02) * cr;
+      rig.armR.rotation.x = rig.armR.rotation.x * (1 - cr) + (-1.02) * cr;
+      rig.armL.rotation.z = rig.armL.rotation.z * (1 - cr) + 0.55 * cr;
+      rig.armR.rotation.z = rig.armR.rotation.z * (1 - cr) - 0.55 * cr;
+      rig.head.rotation.x = rig.head.rotation.x * (1 - cr) + 0.5 * cr;
+    }
+    if (am > 0.001) {
+      rig.armL.rotation.x = rig.armL.rotation.x * (1 - am) + (-1.2) * am;
+      rig.armR.rotation.x = rig.armR.rotation.x * (1 - am) + (-1.2) * am;
+      rig.armL.rotation.z = rig.armL.rotation.z * (1 - am) + 0.52 * am;
+      rig.armR.rotation.z = rig.armR.rotation.z * (1 - am) - 0.52 * am;
+      rig.head.rotation.x = rig.head.rotation.x * (1 - am) + 0.3 * am;
+      rig.body.rotation.x = (rig.body.rotation.x || 0) + 0.1 * am;
+    }
+  }
+
+  /* ── ★ NPC 랜덤 별 0~5개 (고정 시드) ── */
+  function npcStarCount(seed) {
+    let x = (Math.imul((seed | 0) + 18, 2654435761) >>> 0) || 1;
+    x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0;
+    return x % 6;
+  }
+  function npcStarsHtml(k) { return k > 0 ? '<span class="w480-pr-stars w480-npc-stars" aria-hidden="true">' + '★'.repeat(k) + '</span>' : ''; }
+
+  /* ── ✨ 내 별 개수 캐시 (ml-clear 이벤트 때 무효화) ── */
+  var SP_STARS_CACHE = null;
+  function spStarsInvalidate() { SP_STARS_CACHE = null; }
+  function spStarCount() { if (SP_STARS_CACHE === null) { try { SP_STARS_CACHE = clearCount(); } catch (_) { SP_STARS_CACHE = 0; } } return SP_STARS_CACHE; }
+  function auraLevelOf(n) { return n >= 5 ? 3 : n >= 3 ? 2 : n >= 1 ? 1 : 0; }
+
+  /* ── 🔥 일일 출석 불꽃 (ml.v480.streak) ── */
+  function streakLoad() {
+    let s = null; try { s = store('streak'); } catch (_) {}
+    s = (s && typeof s === 'object' && !Array.isArray(s)) ? s : {};
+    let n = Math.max(0, Math.round(Number(s.n) || 0));
+    const today = kstYmd(), yest = kstYmd(Date.now() - 86400e3);
+    const last = String(s.last || '');
+    if (last === today) { n = Math.max(1, n); }
+    else if (last === yest) { n = Math.max(1, n) + 1; }
+    else { n = 1; }
+    const out = { last: today, n: n };
+    if (out.last !== last || out.n !== (Number(s.n) || 0)) { try { store('streak', out); } catch (_) {} }
+    return out;
+  }
+
+  /* ── 🐾 3D 저폴리 미니 펫 빌더 ── */
+  function spBuildPet(THREE, scene) {
+    const petG = new THREE.Group(); petG.visible = false; scene.add(petG);
+    const kinds = {};
+    const mat = (c, o) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.72, flatShading: true }, o || {}));
+    const MS = (r, a, b) => new THREE.SphereGeometry(r, a || 8, b || 6);
+    const MC = (rt, rb, h, seg) => new THREE.CylinderGeometry(rt, rb, h, seg || 7);
+    const MB = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+    function mkK(geo, m, x, y, z, par, sx, sy, sz) {
+      const o = new THREE.Mesh(geo, m); o.position.set(x, y, z);
+      if (sx !== undefined) o.scale.set(sx, sy === undefined ? sx : sy, sz === undefined ? sx : sz);
+      (par || petG).add(o); return o;
+    }
+    function newKind() { const root = new THREE.Group(); petG.add(root); root.visible = false; return root; }
+    function makeQuad(kindRoot, colLeg, legY, legZs, legXs) {
+      const legs = [];
+      legZs.forEach((z) => legXs.forEach((x) => {
+        const lg = new THREE.Mesh(MC(0.05, 0.06, 0.18), colLeg); lg.position.set(x, legY, z); kindRoot.add(lg); legs.push(lg);
+      }));
+      return legs;
+    }
+
+    /* 🐂 황소 */
+    (function () {
+      const root = newKind();
+      const brown = mat(0x8a5a3c), darker = mat(0x6b4530), horn = mat(0xfff2d6), pink = mat(0xe8a79a);
+      mkK(MS(0.24, 10, 8), brown, 0, 0.34, 0, root, 1, 0.94, 1.16);
+      mkK(MS(0.17, 8, 6), mat(0xe8c9a6), 0, 0.31, 0.07, root, 1, 0.85, 0.9);
+      const head = new THREE.Group(); head.position.set(0, 0.56, 0.24); root.add(head);
+      mkK(MS(0.175, 10, 8), brown, 0, 0, 0, head);
+      mkK(MS(0.105, 8, 6), pink, 0, -0.05, 0.13, head, 1.1, 0.8, 0.8);
+      mkK(MS(0.02, 6, 5), darker, -0.035, -0.04, 0.225, head); mkK(MS(0.02, 6, 5), darker, 0.035, -0.04, 0.225, head);
+      const hl = mkK(MC(0.005, 0.05, 0.17, 6), horn, -0.16, 0.12, -0.02, head); hl.rotation.z = 0.75;
+      const hr = mkK(MC(0.005, 0.05, 0.17, 6), horn, 0.16, 0.12, -0.02, head); hr.rotation.z = -0.75;
+      mkK(MS(0.055, 7, 5), darker, -0.19, 0.05, -0.04, head, 1.2, 0.65, 0.55);
+      mkK(MS(0.055, 7, 5), darker, 0.19, 0.05, -0.04, head, 1.2, 0.65, 0.55);
+      mkK(MS(0.028, 6, 5), mat(0x120c08), -0.075, 0.03, 0.155, head); mkK(MS(0.028, 6, 5), mat(0x120c08), 0.075, 0.03, 0.155, head);
+      const legs = makeQuad(root, darker, 0.09, [-0.15, 0.14], [-0.115, 0.115]);
+      const tail = new THREE.Group(); tail.position.set(0, 0.38, -0.26); root.add(tail);
+      mkK(MC(0.015, 0.02, 0.18, 5), darker, 0, -0.07, 0, tail);
+      mkK(MS(0.045, 6, 5), mat(0x2a1a10), 0, -0.17, 0, tail);
+      kinds.bull = { root: root, head: head, tail: tail, legs: legs, headY0: 0.56, ph: 0.3 };
+    })();
+
+    /* 🐻 곰 */
+    (function () {
+      const root = newKind();
+      const brown = mat(0x7a4d2c), darker = mat(0x643f22), light = mat(0xe3b98c);
+      mkK(MS(0.25, 10, 8), brown, 0, 0.35, 0, root, 1, 0.98, 1.1);
+      mkK(MS(0.16, 8, 6), light, 0, 0.33, 0.13, root, 1, 0.92, 0.72);
+      const head = new THREE.Group(); head.position.set(0, 0.58, 0.2); root.add(head);
+      mkK(MS(0.185, 10, 8), brown, 0, 0, 0, head);
+      mkK(MS(0.075, 8, 6), brown, -0.145, 0.155, -0.03, head); mkK(MS(0.075, 8, 6), brown, 0.145, 0.155, -0.03, head);
+      mkK(MS(0.05, 7, 5), light, -0.145, 0.155, 0.005, head, 1, 1, 0.5); mkK(MS(0.05, 7, 5), light, 0.145, 0.155, 0.005, head, 1, 1, 0.5);
+      mkK(MS(0.085, 8, 6), light, 0, -0.04, 0.15, head, 1.15, 0.85, 0.8);
+      mkK(MS(0.03, 6, 5), mat(0x140d08), 0, -0.01, 0.225, head);
+      mkK(MS(0.026, 6, 5), mat(0x120c08), -0.075, 0.045, 0.155, head); mkK(MS(0.026, 6, 5), mat(0x120c08), 0.075, 0.045, 0.155, head);
+      const legs = makeQuad(root, darker, 0.085, [-0.14, 0.14], [-0.13, 0.13]);
+      const tail = new THREE.Group(); tail.position.set(0, 0.4, -0.27); root.add(tail);
+      mkK(MS(0.06, 7, 5), darker, 0, 0, 0, tail);
+      kinds.bear = { root: root, head: head, tail: tail, legs: legs, headY0: 0.58, ph: 1.1 };
+    })();
+
+    /* 🐕 시바견 */
+    (function () {
+      const root = newKind();
+      const tan = mat(0xd98a3c), cream = mat(0xf6ead6), dark = mat(0x2a1a10);
+      mkK(MS(0.22, 10, 8), tan, 0, 0.34, 0, root, 1, 0.95, 1.14);
+      mkK(MS(0.15, 8, 6), cream, 0, 0.32, 0.1, root, 0.95, 1, 0.8);
+      const head = new THREE.Group(); head.position.set(0, 0.57, 0.22); root.add(head);
+      mkK(MS(0.18, 10, 8), tan, 0, 0, 0, head);
+      mkK(MS(0.135, 8, 6), cream, 0, -0.035, 0.085, head, 1.05, 0.85, 0.85);
+      const earL = mkK(new THREE.ConeGeometry(0.07, 0.16, 5), tan, -0.115, 0.185, -0.02, head); earL.rotation.z = 0.16;
+      const earR = mkK(new THREE.ConeGeometry(0.07, 0.16, 5), tan, 0.115, 0.185, -0.02, head); earR.rotation.z = -0.16;
+      mkK(new THREE.ConeGeometry(0.04, 0.1, 5), cream, -0.115, 0.17, 0.005, head); mkK(new THREE.ConeGeometry(0.04, 0.1, 5), cream, 0.115, 0.17, 0.005, head);
+      mkK(MS(0.03, 6, 5), dark, 0, -0.015, 0.225, head);
+      mkK(MS(0.026, 6, 5), mat(0x120c08), -0.07, 0.045, 0.155, head); mkK(MS(0.026, 6, 5), mat(0x120c08), 0.07, 0.045, 0.155, head);
+      const legs = makeQuad(root, tan, 0.09, [-0.13, 0.13], [-0.1, 0.1]);
+      const legsCream = makeQuad(root, cream, 0.03, [-0.13, 0.13], [-0.1, 0.1]);
+      const tail = new THREE.Group(); tail.position.set(0, 0.5, -0.25); root.add(tail);
+      const curl = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.028, 5, 8), tan); curl.position.y = 0.02; tail.add(curl);
+      kinds.shiba = { root: root, head: head, tail: tail, legs: legs.concat(legsCream), headY0: 0.57, ph: 2.0 };
+    })();
+
+    /* 🤖 미니 로봇 */
+    (function () {
+      const root = newKind();
+      const silver = mat(0xb9c4d6, { metalness: 0.55, roughness: 0.35, flatShading: false });
+      const dark = mat(0x3a4356, { metalness: 0.4, roughness: 0.4 });
+      const cyan = new THREE.MeshBasicMaterial({ color: 0x6ff3ff });
+      mkK(MB(0.32, 0.28, 0.24), silver, 0, 0.42, 0, root);
+      mkK(MB(0.18, 0.05, 0.02), cyan, 0, 0.43, 0.125, root);
+      const head = new THREE.Group(); head.position.set(0, 0.72, 0); root.add(head);
+      mkK(MB(0.25, 0.19, 0.21), silver, 0, 0, 0, head);
+      mkK(MB(0.19, 0.075, 0.02), mat(0x0a1220), 0, 0.01, 0.11, head);
+      mkK(MB(0.04, 0.04, 0.02), cyan, -0.05, 0.01, 0.122, head); mkK(MB(0.04, 0.04, 0.02), cyan, 0.05, 0.01, 0.122, head);
+      mkK(MC(0.012, 0.012, 0.12, 5), dark, 0, 0.15, 0, head);
+      mkK(MS(0.035, 6, 5), new THREE.MeshBasicMaterial({ color: 0xff7a6a }), 0, 0.22, 0, head);
+      const armL = mkK(MC(0.035, 0.035, 0.16, 5), dark, -0.2, 0.42, 0, root); armL.rotation.z = 0.35;
+      const armR = mkK(MC(0.035, 0.035, 0.16, 5), dark, 0.2, 0.42, 0, root); armR.rotation.z = -0.35;
+      const glowMat = new THREE.MeshBasicMaterial({ color: 0x7fe9ff, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending });
+      const glow = mkK(new THREE.ConeGeometry(0.11, 0.2, 8), glowMat, 0, 0.15, 0, root); glow.rotation.x = Math.PI;
+      kinds.robot = { root: root, head: head, tail: null, legs: [], headY0: 0.72, hover: true, glow: glow, eyeMat: cyan, ph: 3.1 };
+    })();
+
+    const pet = { g: petG, kinds: kinds, kind: 'none', hasPos: false, sx: 0, sz: 0, yaw: 0, hop: 0, behind: 0, dist: 0 };
+    pet.setKind = function (k) {
+      pet.kind = petNorm(k);
+      PET_KINDS.forEach(function (kk) { if (kinds[kk]) kinds[kk].root.visible = (kk === pet.kind); });
+      petG.visible = pet.kind !== 'none';
+      pet.hasPos = false;
+      return pet.kind;
+    };
+    let k0 = 'none'; try { k0 = (avLoadStyle() || {}).pet || 'none'; } catch (_) {}
+    pet.setKind(k0);
+    return pet;
+  }
+  function spPetSet(pet, st) {
+    if (!pet || !pet.setKind) return 'none';
+    let k = st && st.pet !== undefined ? st.pet : null;
+    if (k === null) { try { k = (avLoadStyle() || {}).pet; } catch (_) { k = 'none'; } }
+    return pet.setKind(k);
+  }
+  function spPetInfo(pet) {
+    if (!pet) return null;
+    return {
+      kind: pet.kind, visible: !!pet.g.visible,
+      x: Math.round(pet.g.position.x * 100) / 100, y: Math.round(pet.g.position.y * 100) / 100, z: Math.round(pet.g.position.z * 100) / 100,
+      mood: SP_MOOD.dir, posture: SP_MOOD.dir === 1 ? 'hop' : SP_MOOD.dir === -1 ? 'crouch' : 'idle', hop: Math.round((pet.hop || 0) * 100) / 100,
+      squash: Math.round((((pet.kinds[pet.kind] || {}).root || {}).scale ? pet.kinds[pet.kind].root.scale.y : 1) * 100) / 100,
+      dist: Math.round((pet.dist || 0) * 100) / 100, behind: Math.round((pet.behind || 0) * 100) / 100,
+    };
+  }
+  /* 한 프레임 — 플레이어 뒤를 부드럽게 따라다니며 장 기분에 따라 방방 뛰거나 풀 죽는다 */
+  function spUpdatePet(pet, dt, t, px, pz, pdir, mood, opt) {
+    if (!pet || !pet.g.visible) return;
+    const p = pet.kinds[pet.kind]; if (!p) return;
+    opt = opt || {};
+    const d = dt || 0.016;
+    const gy = opt.groundY || 0;
+    const behind = opt.behind === undefined ? 0.95 : opt.behind;
+    const side = opt.side === undefined ? 0.42 : opt.side;
+    /* 바라보는 방향의 뒤·옆으로 — 앞을 가리지 않는다 */
+    const sn = Math.sin(pdir || 0), cs = Math.cos(pdir || 0);
+    const tx = px - sn * behind + cs * side;
+    const tz = pz - cs * behind - sn * side;
+    if (!pet.hasPos || Math.hypot(tx - pet.g.position.x, tz - pet.g.position.z) > 5) {
+      pet.g.position.x = tx; pet.g.position.z = tz; pet.hasPos = true;
+    } else {
+      const k = 1 - Math.exp(-d * 5.2);
+      pet.g.position.x += (tx - pet.g.position.x) * k;
+      pet.g.position.z += (tz - pet.g.position.z) * k;
+    }
+    pet.behind = Math.hypot(pet.g.position.x - px, pet.g.position.z - pz);
+    pet.dist = Math.hypot(pet.g.position.x - tx, pet.g.position.z - tz);
+    pet.g.rotation.y = pdir || 0;
+    const m = mood === 1 ? 1 : mood === -1 ? -1 : 0;
+    const up = m === 1, dn = m === -1;
+    const ph = p.ph || 0;
+    const hopA = up ? Math.abs(Math.sin(t * 8.4 + ph)) : 0;
+    const idleB = Math.sin(t * 2.6 + ph) * 0.018;
+    const crouchS = dn ? 0.74 + 0.02 * Math.sin(t * 2.2 + ph) : 1;
+    pet.hop = hopA * 0.3;
+    if (p.hover) {
+      /* 🤖 로봇 — 공중 부양 */
+      const hy = dn ? 0.03 : up ? 0.08 + Math.abs(Math.sin(t * 6.2 + ph)) * 0.2 : 0.07 + Math.sin(t * 2.8 + ph) * 0.035;
+      p.root.position.y = hy;
+      p.root.scale.set(1 + (1 - crouchS) * 0.4, crouchS * (up ? 1 + 0.06 * Math.sin(t * 8.4 + ph) : 1), 1 + (1 - crouchS) * 0.4);
+      if (p.glow) p.glow.material.opacity = dn ? 0.14 : up ? 0.85 : 0.45;
+      if (p.eyeMat) p.eyeMat.color.setHex(dn ? 0x4a7f8a : up ? 0x7dffd2 : 0x6ff3ff);
+    } else {
+      p.root.position.y = hopA * 0.28 + (up ? 0 : idleB);
+      p.root.scale.set(1 + (1 - crouchS) * 0.5, crouchS * (up ? 1.04 + 0.05 * Math.sin(t * 8.4 + ph) : 1), 1 + (1 - crouchS) * 0.5);
+    }
+    /* 머리 */
+    if (p.head) {
+      p.head.rotation.x = dn ? 0.42 : (up ? -0.14 + Math.sin(t * 8.4 + ph) * 0.08 : Math.sin(t * 1.7 + ph) * 0.06);
+      p.head.rotation.z = up ? Math.sin(t * 4.2 + ph) * 0.1 : 0;
+      p.head.position.y = p.headY0 - (dn ? 0.05 : 0) + (up ? 0.02 : 0);
+    }
+    /* 꼬리 */
+    if (p.tail) {
+      p.tail.rotation.z = up ? Math.sin(t * 14 + ph) * 0.6 : (dn ? 0 : Math.sin(t * 5 + ph) * 0.32);
+      p.tail.rotation.x = dn ? 0.85 : 0;
+    }
+    /* 다리 — 신나면 살짝 들썩, 풀 죽으면 접힘 */
+    for (let i = 0; i < p.legs.length; i++) {
+      const lg = p.legs[i];
+      lg.rotation.x = up ? Math.sin(t * 8.4 + ph + i * 1.6) * 0.35 : 0;
+      lg.scale.y = dn ? 0.72 : 1;
+    }
+    pet.g.position.y = gy;
+  }
+
+  /* ── ✨ 황금 별 오라 — 발밑 금색 링(1~2) · 회전 반짝이(3~4) · 전설 황금 오라+떠오르는 별(5) ── */
+  function spBuildAura(THREE, scene) {
+    const g = new THREE.Group(); g.visible = false; scene.add(g);
+    const starTex = sp3Tex(THREE, 64, 64, function (x) {
+      x.clearRect(0, 0, 64, 64);
+      const rg = x.createRadialGradient(32, 32, 0, 32, 32, 30);
+      rg.addColorStop(0, 'rgba(255,250,220,.95)'); rg.addColorStop(0.35, 'rgba(255,220,130,.55)'); rg.addColorStop(1, 'rgba(255,200,90,0)');
+      x.fillStyle = rg; x.fillRect(0, 0, 64, 64);
+      x.fillStyle = '#fff8dc';
+      x.beginPath();
+      x.moveTo(32, 4); x.quadraticCurveTo(35, 28, 60, 32); x.quadraticCurveTo(35, 36, 32, 60);
+      x.quadraticCurveTo(29, 36, 4, 32); x.quadraticCurveTo(29, 28, 32, 4); x.closePath(); x.fill();
+    });
+    const ringMat = new THREE.MeshBasicMaterial({ color: 0xffd76a, transparent: true, opacity: 0.4, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending });
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.54, 0.72, 40), ringMat); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.045; g.add(ring);
+    const ring2Mat = new THREE.MeshBasicMaterial({ color: 0xfff0b0, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending });
+    const ring2 = new THREE.Mesh(new THREE.RingGeometry(0.74, 0.82, 40), ring2Mat); ring2.rotation.x = -Math.PI / 2; ring2.position.y = 0.05; g.add(ring2);
+    const glowMat = new THREE.SpriteMaterial({ map: starTex, color: 0xffe08a, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+    const glow = new THREE.Sprite(glowMat); glow.scale.set(2.6, 2.6, 1); glow.position.y = 0.12; g.add(glow);
+    const sparks = [];
+    for (let i = 0; i < 8; i++) {
+      const sm = new THREE.SpriteMaterial({ map: starTex, color: 0xffe27a, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+      const sp = new THREE.Sprite(sm); sp.scale.set(0.24, 0.24, 1); g.add(sp); sparks.push(sp);
+    }
+    const risers = [];
+    for (let i = 0; i < 12; i++) {
+      const rm = new THREE.SpriteMaterial({ map: starTex, color: i % 3 ? 0xffe27a : 0xfff7c8, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+      const rs = new THREE.Sprite(rm); rs.scale.set(0.2, 0.2, 1); g.add(rs); risers.push(rs);
+    }
+    let count = 0;
+    function setCount(n) { count = Math.max(0, Math.min(5, Math.round(Number(n) || 0))); g.visible = count > 0; return count; }
+    function update(t, dt, px, pz, py) {
+      if (!g.visible) return;
+      g.position.set(px, py || 0, pz);
+      const lv = auraLevelOf(count);
+      ring.rotation.z = t * (lv === 1 ? 0.35 : 1.7);
+      ringMat.opacity = lv === 1 ? 0.34 + 0.1 * Math.sin(t * 2.2) : lv === 2 ? 0.64 + 0.14 * Math.sin(t * 3) : 0.92 + 0.08 * Math.sin(t * 6);
+      ring.scale.setScalar(lv === 1 ? 1 : lv === 2 ? 1.08 + 0.04 * Math.sin(t * 3) : 1.18 + 0.06 * Math.sin(t * 5));
+      ring2.visible = lv >= 2; ring2Mat.opacity = lv === 2 ? 0.36 + 0.14 * Math.sin(t * 4) : lv === 3 ? 0.82 + 0.12 * Math.sin(t * 5) : 0;
+      ring2.rotation.z = -t * 2.5;
+      glowMat.opacity = lv === 1 ? 0.1 : lv === 2 ? 0.24 : 0.58 + 0.16 * Math.sin(t * 4.4);
+      for (let i = 0; i < sparks.length; i++) {
+        const sp = sparks[i];
+        if (lv === 1) { sp.material.opacity = 0; continue; }
+        const a = t * (lv === 2 ? 1.7 : 2.6) + i * (Math.PI * 2 / sparks.length);
+        const rr = lv === 2 ? 0.63 : 0.8 + 0.08 * Math.sin(t * 3 + i);
+        sp.position.set(Math.cos(a) * rr, 0.1 + (lv === 3 ? Math.abs(Math.sin(t * 2.6 + i)) * 0.36 : Math.sin(t * 3 + i) * 0.05), Math.sin(a) * rr);
+        const tw = 0.55 + 0.45 * Math.abs(Math.sin(t * 4.2 + i * 1.3));
+        sp.material.opacity = (lv === 2 ? 0.72 : 0.96) * tw;
+        const sc = (lv === 2 ? 0.22 : 0.3) * (0.8 + 0.5 * tw); sp.scale.set(sc, sc, 1);
+      }
+      for (let i = 0; i < risers.length; i++) {
+        const r = risers[i];
+        if (lv !== 3) { r.material.opacity = 0; continue; }
+        const ph = ((t * 0.42 + i / risers.length) % 1 + 1) % 1;
+        const a = i * 2.399 + ph * 1.5;
+        const rr = 0.34 + 0.42 * Math.abs(Math.sin(i * 1.7));
+        r.position.set(Math.cos(a) * rr, 0.28 + ph * 1.95, Math.sin(a) * rr);
+        const sc = 0.15 + 0.14 * Math.sin(ph * Math.PI); r.scale.set(sc, sc, 1);
+        r.material.opacity = Math.sin(ph * Math.PI) * 0.95;
+        r.material.rotation = ph * 3 + i;
+      }
+    }
+    return { g: g, setCount: setCount, update: update, get count() { return count; }, info: function () { return { count: count, visible: !!g.visible, level: auraLevelOf(count), x: Math.round(g.position.x * 100) / 100, z: Math.round(g.position.z * 100) / 100 }; } };
+  }
+
   /* spBuildAntRig 리그(예배당·법당·한강)에 코디 적용 — 내 캐릭터만 의상 색 변경, NPC는 머리색·액세서리만 */
   function avApplyStyleSp(rig, st) {
     if (!rig) return;
@@ -10538,6 +11012,9 @@
 
     /* ══════════ 아바타 (내 캐릭터 — 남/여 공유) ══════════ */
     const avatar = tr3BuildAvatar(THREE, scene, { isMe: true, sex: 'male' });
+    /* v4.10.6 · 🐾 미니 펫 · ✨ 별 오라 */
+    const pet = spBuildPet(THREE, scene);
+    const aura = spBuildAura(THREE, scene); aura.setCount(spStarCount());
     /* 손에 드는 소품 4종 (컵라면 · 커피 머그 · 에스프레소 · 맥주) */
     const cupG = new THREE.Group(); scene.add(cupG);
     const cupRamen = new THREE.Group(); cupRamen.visible = false; cupG.add(cupRamen);
@@ -10762,6 +11239,9 @@
       cam.az += (tg.az - cam.az) * kc; cam.el += (tg.el - cam.el) * kc; cam.dist += (tg.dist - cam.dist) * kc; cam.fov += (tg.fov - cam.fov) * kc;
       applyCam();
       poseAvatar(dt);
+      /* v4.10.6 · 🐾 미니 펫 · ✨ 별 오라 */
+      spUpdatePet(pet, dt || 0.016, t, S.player.x, S.player.z, S.player.dir, SP_MOOD.dir, {});
+      aura.update(t, dt || 0.016, S.player.x, S.player.z, 0);
       /* 소품 — 손에 든 컵/젓가락 */
       const pl = S.player, pose = pl.pose;
       const showCup = (pose === 'ramen' || pose === 'coffee' || pose === 'bar');
@@ -10869,7 +11349,12 @@
       },
       project(x, y, z) { const v = new THREE.Vector3(x, y, z).project(camera); return { x: (v.x * 0.5 + 0.5) * D.w, y: (-v.y * 0.5 + 0.5) * D.h, visible: v.z > -1 && v.z < 1 }; },
       setSex(sex) { tr3SetSex(avatar, sex); },
-      setStyle(st) { try { avApplyStyle3(avatar, st || avLoadStyle()); } catch (_) {} },
+      setStyle(st) { st = st || avLoadStyle(); try { avApplyStyle3(avatar, st); } catch (_) {} try { spPetSet(pet, st); } catch (_) {} },
+      setPet(k) { return pet.setKind(k); },
+      petInfo() { return spPetInfo(pet); },
+      setStars(n) { return aura.setCount(n === undefined ? spStarCount() : n); },
+      auraInfo() { return aura.info(); },
+      fireworks() { try { if (typeof wRig !== 'undefined' && wRig && wRig.burst) { wRig.burst(0, 5.2, 1.5, 60); wRig.burst(-3, 5.6, -1, 55); wRig.burst(3, 5.8, 0, 55); } } catch (_) {} },
       avatarInfo() { const m = avatar._mats; return { cloth: m.charcoal.color.getHexString(), cream: m.cream.color.getHexString(), hair: m.hair.color.getHexString(), gold: m.gold.color.getHexString(), acc: { headset: avatar.accHeadset.visible, glasses: avatar.accGlasses.visible, sun: avatar.accSun.visible, crown: avatar.accCrown.visible } }; },
       camZoom(f) { fcCam.zoomBy(f); },
       camReset() { fcCam.reset(); },
@@ -10945,9 +11430,9 @@
         <div class="w480-pr-3dhint">${esc(T('tr3Hint'))}</div>
         <div class="w480-pr-3dload">${esc(T('tr3Loading'))}</div>
         <div class="w480-game w480-guess" hidden>
-          <div class="w480-game-hd"><b>📈 <span class="w480-guess-ttl"></span></b><button type="button" class="w480-game-x w480-guess-x" aria-label="${esc(T('tr3GuessClose'))}">✕</button></div>
+          <div class="w480-game-hd"><b>📈 <span class="w480-guess-ttl"></span></b><button type="button" class="w480-game-quit w480-guess-quit">${esc(T('gameQuit'))}</button><button type="button" class="w480-game-x w480-guess-x" aria-label="${esc(T('tr3GuessClose'))}">✕</button></div>
           <p class="w480-game-sub w480-guess-sub"></p>
-          <canvas class="w480-guess-cv" width="320" height="110"></canvas>
+          <canvas class="w480-guess-cv" width="320" height="78"></canvas>
           <div class="w480-guess-status"><span class="w480-guess-msg"></span><span class="w480-guess-streak"></span></div>
           <div class="w480-guess-acts">
             <button type="button" class="w480-guess-up" data-guess="1">${esc(T('tr3GuessUp'))}</button>
@@ -11051,6 +11536,7 @@
     const gsResScore = host.querySelector('.w480-guess-res-score');
     const gsCloseBtn = host.querySelector('.w480-guess-close');
     const gsOpenBtn = host.querySelector('.w480-guess-open');
+    const gsQuitBtn = host.querySelector('.w480-guess-quit');
     tagTxt.textContent = (o.getNick && o.getNick()) || T('chMe');
     let alive = true, view = null, raf = 0, lastNow = 0, visible = true, active = false, paused = true, ro = null, io = null, tmr = 0, lastSec = -1, lastMonSec = -1;
     const dims = { w: 320, h: 240 };
@@ -11472,6 +11958,8 @@
     }
     function gsOpen() { GS.on = true; if (gsEl) gsEl.hidden = false; gsStart(); }
     function gsClose() { GS.on = false; GS.phase = 'idle'; if (gsRes) gsRes.hidden = true; if (gsEl) { gsEl.hidden = true; gsEl.classList.remove('is-result'); gsEl.removeAttribute('data-result'); } }
+    /* v4.10.6 · 🚪 그만하기 — 진행 중인 5초 급등/급락 게임 즉시 종료 (연승·별 오지급 없음) */
+    function gsQuit() { if (gsEl) gsEl.setAttribute('data-quit', '1'); gsClose(); if (gsMsg) gsMsg.textContent = ''; try { spClack(0.06); } catch (_) {} }
     function gsPick(d) {
       if (GS.phase !== 'pick') return;
       GS.pick = d > 0 ? 1 : -1; GS.phase = 'run'; GS.t0 = S.time; GS.acc = 0;
@@ -11519,6 +12007,7 @@
     if (gsDown) gsDown.addEventListener('click', function () { gsPick(-1); });
     if (gsAgain) gsAgain.addEventListener('click', function () { gsStart(); });
     if (gsCloseBtn) gsCloseBtn.addEventListener('click', function () { gsClose(); });
+    if (gsQuitBtn) gsQuitBtn.addEventListener('click', function (e) { try { e.stopPropagation(); } catch (_) {} gsQuit(); });
     if (gsEl) { const gx = gsEl.querySelector('.w480-guess-x'); if (gx) gx.addEventListener('click', gsClose); }
     if (gsOpenBtn) gsOpenBtn.addEventListener('click', function () { if (GS.on) gsClose(); else gsOpen(); });
 
@@ -11781,10 +12270,13 @@
           trophy: S.trophy || 0,
           guess: { on: !!GS.on, phase: GS.phase, pick: GS.pick, dir: GS.dir, streak: GS.streak, result: GS.result, startP: GS.startP, curP: GS.curP, n: GS.hist.length, msg: gsMsg ? gsMsg.textContent : '' },
           cam: (view && view.camState) ? view.camState() : null, poi: poi.active, style: avLoadStyle(),
+          pet: view && view.petInfo ? view.petInfo() : null, aura: view && view.auraInfo ? view.auraInfo() : null, chorus: null,
         };
       },
       openGuess() { gsOpen(); },
       closeGuess() { gsClose(); },
+      quitGuess() { gsQuit(); },
+      refreshAura() { try { if (view && view.setStars) view.setStars(spStarCount()); } catch (_) {} },
       /* v4.10.5 · 🖥️ 모니터 설정 */
       openMonitors() { monOpen(); },
       closeMonitors() { monClose(); },
@@ -11838,6 +12330,7 @@
         if (gsDown) gsDown.textContent = T('tr3GuessDown');
         if (gsAgain) gsAgain.textContent = T('mgAgain');
         if (gsCloseBtn) gsCloseBtn.textContent = T('tr3GuessClose');
+        if (gsQuitBtn) gsQuitBtn.textContent = T('gameQuit');
         if (gsEl) { const t1 = gsEl.querySelector('.w480-guess-ttl'), t2 = gsEl.querySelector('.w480-guess-sub'); if (t1) t1.textContent = T('tr3GuessTtl'); if (t2) t2.textContent = T('tr3GuessSub'); }
         tagTxt.textContent = (o.getNick && o.getNick()) || T('chMe');
         if (st.bub) st.bub = '';
@@ -12558,6 +13051,9 @@
     const rigs = [];
     rigs.push(spBuildAntRig(THREE, scene, { outfit: 0x3b6fd8, isMe: true, maleCol: 0x3b6fd8, femaleCol: 0xc77ad6, skin: M.skin, dark: M.dark }));
     W.npcs.forEach((n, i) => rigs.push(spBuildAntRig(THREE, scene, { outfit: n.outfit, isMe: false, sex: n.sex, skin: M.skin, dark: M.dark, style: avRandNpcStyle(i + 41) })));
+    /* v4.10.6 · 🐾 미니 펫 · ✨ 별 오라 */
+    const pet = spBuildPet(THREE, scene);
+    const aura = spBuildAura(THREE, scene); aura.setCount(spStarCount());
 
     function playerLocal(lx, ly, lz) {
       const d = W.player.dir, c = Math.cos(d), s = Math.sin(d);
@@ -12608,6 +13104,7 @@
         rig.head.rotation.x = -0.12 * rk;
         rig.head.rotation.y = Math.sin(t * 0.7) * 0.16 * rk;
       }
+      chorusPoseRig(rig, c, t, ph);
     }
 
     /* v4.10.1 · 자유 카메라 */
@@ -12633,7 +13130,12 @@
       },
       project(x, y, z) { const v = new THREE.Vector3(x, y, z).project(camera); return { x: (v.x * 0.5 + 0.5) * D.w, y: (-v.y * 0.5 + 0.5) * D.h, visible: v.z > -1 && v.z < 1 }; },
       setSex(sex) { spApplySex(rigs[0], sex); },
-      setStyle(st) { try { avApplyStyleSp(rigs[0], st || avLoadStyle()); } catch (_) {} },
+      setStyle(st) { st = st || avLoadStyle(); try { avApplyStyleSp(rigs[0], st); } catch (_) {} try { spPetSet(pet, st); } catch (_) {} },
+      setPet(k) { return pet.setKind(k); },
+      petInfo() { return spPetInfo(pet); },
+      setStars(n) { return aura.setCount(n === undefined ? spStarCount() : n); },
+      auraInfo() { return aura.info(); },
+      fireworks() { try { wRig.burst(0, 8.5, 2, 60); wRig.burst(-3.2, 9.0, -2, 55); wRig.burst(3.2, 9.2, 1, 55); } catch (_) {} },
       avatarInfo() { const r = rigs[0]; return { cloth: r.cloth.color.getHexString(), hair: r.hairMat ? r.hairMat.color.getHexString() : '', acc: r.acc ? { headset: r.acc.headset.visible, glasses: r.acc.glasses.visible, sun: r.acc.sun.visible, crown: r.acc.crown.visible } : null }; },
       camZoom(f) { fcCam.zoomBy(f); },
       camReset() { fcCam.reset(); },
@@ -12648,6 +13150,9 @@
         /* 캐릭터 포즈 */
         poseRig(rigs[0], W.player, true);
         for (let i = 0; i < W.npcs.length; i++) if (rigs[i + 1]) poseRig(rigs[i + 1], W.npcs[i], false);
+        /* v4.10.6 · 🐾 미니 펫 · ✨ 별 오라 */
+        spUpdatePet(pet, dt || 0.016, t, W.player.x, W.player.z, W.player.dir, SP_MOOD.dir, {});
+        aura.update(t, dt || 0.016, W.player.x, W.player.z, 0);
         /* 물결 — 정점 파도 + 스크롤 텍스처 + 반짝이는 물빛 */
         const pa = wGeo.attributes.position.array;
         for (let i = 0; i < pa.length; i += 3) {
@@ -12802,7 +13307,7 @@
         <canvas class="w480-pr-cv" aria-label="${esc(T('spHangangTtl'))}"></canvas>
         <div class="w480-pr-tags"></div>
         <div class="w480-game w480-ramen" hidden>
-          <div class="w480-game-hd"><b>🍜 <span class="w480-ramen-ttl"></span></b><button type="button" class="w480-game-x w480-ramen-x" aria-label="${esc(T('hgRamenClose'))}">✕</button></div>
+          <div class="w480-game-hd"><b>🍜 <span class="w480-ramen-ttl"></span></b><button type="button" class="w480-game-quit w480-ramen-quit">${esc(T('gameQuit'))}</button><button type="button" class="w480-game-x w480-ramen-x" aria-label="${esc(T('hgRamenClose'))}">✕</button></div>
           <p class="w480-game-sub w480-ramen-sub"></p>
           <div class="w480-ramen-gauge"><div class="w480-ramen-zone"></div><div class="w480-ramen-ptr"></div><span class="w480-ramen-glabel">${esc(T('hgRamenPot'))}</span></div>
           <div class="w480-ramen-foot"><button type="button" class="w480-ramen-tap">${esc(T('hgRamenTap'))}</button></div>
@@ -12862,7 +13367,7 @@
     const playerTag = mkTag('w480-pr-tag-me', '<span></span>');
     const playerTagTxt = playerTag.querySelector('span');
     playerTagTxt.textContent = (o.getNick && o.getNick()) || T('chMe');
-    const npcTags = W.npcs.map((n) => mkTag('', '<span>' + esc(n.nick) + '</span>'));
+    const npcTags = W.npcs.map((n, i) => { const ns = npcStarCount(i + 34); n.stars = ns; return mkTag('', '<span>' + esc(n.nick) + '</span>' + npcStarsHtml(ns)); });
     const npcBubs = W.npcs.map(() => { const d = document.createElement('div'); d.className = 'w480-pr-bub'; tagsEl.appendChild(d); return d; });
     const playerBub = document.createElement('div'); playerBub.className = 'w480-pr-bub'; tagsEl.appendChild(playerBub);
     /* v4.9.7 · 한강 NPC 말풍선 — 예배당과 같은 규칙(한 번에 한 명만 · 12~25초 간격) */
@@ -12971,6 +13476,7 @@
         if (ramTtl) ramTtl.textContent = T('hgRamenGameTtl');
         if (ramSub) ramSub.textContent = T('hgRamenGameSub');
         if (ramTapBtn) ramTapBtn.textContent = T('hgRamenTap');
+        { const rq = ramEl.querySelector('.w480-ramen-quit'); if (rq) rq.textContent = T('gameQuit'); }
         const rg1 = ramEl.querySelector('.w480-ramen-again'); if (rg1) rg1.textContent = T('mgAgain');
         const rg2 = ramEl.querySelector('.w480-ramen-close'); if (rg2) rg2.textContent = T('hgRamenClose');
       }
@@ -12984,6 +13490,14 @@
       if (ramRes) ramRes.hidden = true;
       syncHangBtns();
     }
+    /* v4.10.6 · 🚪 그만하기 — 진행 중인 황금 라면 게임 즉시 종료 (점수·별 오지급 없음) */
+    function ramQuit() {
+      RAME.running = false; RAME.on = false; RAME.done = false; RAME.score = 0; RAME.resultKey = '';
+      if (ramEl) { ramEl.hidden = true; ramEl.classList.remove('is-result'); ramEl.removeAttribute('data-result'); }
+      if (ramRes) ramRes.hidden = true;
+      syncHangBtns();
+      try { spClack(0.06); } catch (_) {}
+    }
     function stepRam(dt) {
       if (!RAME.running) return;
       if (!RAME.done) ramPaint();
@@ -12992,6 +13506,7 @@
     if (ramEl) {
       const rx = ramEl.querySelector('.w480-ramen-x'); if (rx) rx.addEventListener('click', ramClose);
       const rc = ramEl.querySelector('.w480-ramen-close'); if (rc) rc.addEventListener('click', ramClose);
+      const rq = ramEl.querySelector('.w480-ramen-quit'); if (rq) rq.addEventListener('click', function (e) { try { e.stopPropagation(); } catch (_) {} ramQuit(); });
       const ra = ramEl.querySelector('.w480-ramen-again'); if (ra) ra.addEventListener('click', function () { RAME.running = false; ramOpen(); });
     }
 
@@ -13087,6 +13602,7 @@
       p.drink += ((W.act === 'drink' ? 1 : 0) - p.drink) * Math.min(1, dt * 7);
     }
     function stepNpc(n, dt) {
+      if (chorusStepNpc(n, W.time, dt)) return;
       if (n.state === 'rail') { n.moving = false; n.dir += chAngleDelta(Math.PI, n.dir) * Math.min(1, dt * 3); return; }
       if (n.state === 'bench') { n.sit += (1 - n.sit) * Math.min(1, dt * 5); n.moving = false; return; }
       n.sit += (0 - n.sit) * Math.min(1, dt * 5);
@@ -13294,10 +13810,11 @@
           ramenGame: { on: !!RAME.running, running: !!RAME.running, done: RAME.done, ptr: Math.round(RAME.ptr * 1000) / 1000, result: RAME.resultKey, score: RAME.score },
           weatherMode: (view && view.weatherMode) || 'clear',
           player: { x: Math.round(W.player.x * 100) / 100, z: Math.round(W.player.z * 100) / 100, dir: Math.round(W.player.dir * 100) / 100, sit: Math.round(W.player.sit * 100) / 100, moving: !!W.player.moving },
-          npcs: W.npcs.map((n) => ({ nick: n.nick, sex: n.sex, state: n.state, x: Math.round(n.x * 100) / 100, z: Math.round(n.z * 100) / 100, bubble: n.bubble, bubbleOn: !!(n.bubbleOn && W.time < n.bubbleUntil) })),
+          npcs: W.npcs.map((n) => ({ nick: n.nick, sex: n.sex, state: n.state, x: Math.round(n.x * 100) / 100, z: Math.round(n.z * 100) / 100, bubble: n.bubble, bubbleOn: !!(n.bubbleOn && W.time < n.bubbleUntil), stars: n.stars || 0, jump: Math.round((n.jump || 0) * 100) / 100, crouch: Math.round((n.crouch || 0) * 100) / 100, amen: Math.round((n.amen || 0) * 100) / 100, chorus: n.ch ? n.ch.kind : '' })),
           bubblesOn: W.npcs.filter((n) => n.bubbleOn && W.time < n.bubbleUntil).length,
           billboard: isNum(st.temp) ? st.temp.toFixed(1) + '℃' : '—', sex: spSex(),
           cam: (view && view.camState) ? view.camState() : null, poi: poi.active, style: avLoadStyle(),
+          pet: view && view.petInfo ? view.petInfo() : null, aura: view && view.auraInfo ? view.auraInfo() : null, chorus: chorusInfo(W),
         };
       },
       project(x, y, z) { return view && view.project ? view.project(x, y, z) : null; },
@@ -13317,7 +13834,10 @@
       camReset() { try { if (view && view.camReset) view.camReset(); } catch (_) {} },
       getCam() { return (view && view.camState) ? view.camState() : null; },
       getPoi() { return poi.active; },
+      chorus(kind) { return chorusRun(W, kind, view); },
+      refreshAura() { try { if (view && view.setStars) view.setStars(spStarCount()); } catch (_) {} },
       openRamenGame() { ramOpen(); },
+      quitRamenGame() { ramQuit(); },
       ramenTap() { ramJudge(); },
       ramenTapAt(v) { if (RAME.running && !RAME.done) ramJudge(clamp(num(v), 0, 1)); },
       closeRamenGame() { ramClose(); },
@@ -13328,6 +13848,7 @@
         if (ramTtl) ramTtl.textContent = T('hgRamenGameTtl');
         if (ramSub) ramSub.textContent = T('hgRamenGameSub');
         if (ramTapBtn) ramTapBtn.textContent = T('hgRamenTap');
+        { const rq = ramEl && ramEl.querySelector('.w480-ramen-quit'); if (rq) rq.textContent = T('gameQuit'); }
         if (hintEl) hintEl.textContent = T('chHint');
         if (loadEl) loadEl.textContent = T('hgLoading');
         try { resize(); } catch (_) {}
@@ -13607,6 +14128,9 @@
       return { rig: r, ph: i * 1.7 + 0.4 };
     });
     const marsNpcs = marsNpcRigs;
+    /* v4.10.6 · 🐾 미니 펫 · ✨ 별 오라 */
+    const pet = spBuildPet(THREE, scene);
+    const aura = spBuildAura(THREE, scene); aura.setCount(spStarCount());
     /* 낙하산 덮개 (캐릭터용) */
     const meChute = new THREE.Group(); meChute.visible = false; scene.add(meChute);
     const meChuteCanopy = addM(new THREE.SphereGeometry(0.95, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), std({ color: 0xffd06a, roughness: 0.7, emissive: 0x6a4a10, emissiveIntensity: 0.4, side: THREE.DoubleSide }), 0, 0.9, 0, 0, 0, 0, meChute);
@@ -13708,7 +14232,12 @@
       resize(w, h) { D.w = Math.max(1, w); D.h = Math.max(1, h); renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); renderer.setSize(D.w, D.h, false); },
       project(x, y, z) { const v = new THREE.Vector3(x, y, z).project(camera); return { x: (v.x * 0.5 + 0.5) * D.w, y: (-v.y * 0.5 + 0.5) * D.h, visible: v.z > -1 && v.z < 1 }; },
       setSex(sex) { tr3SetSex(avatar, sex); },
-      setStyle(st) { try { avApplyStyle3(avatar, st || avLoadStyle()); } catch (_) {} },
+      setStyle(st) { st = st || avLoadStyle(); try { avApplyStyle3(avatar, st); } catch (_) {} try { spPetSet(pet, st); } catch (_) {} },
+      setPet(k) { return pet.setKind(k); },
+      petInfo() { return spPetInfo(pet); },
+      setStars(n) { return aura.setCount(n === undefined ? spStarCount() : n); },
+      auraInfo() { return aura.info(); },
+      fireworks() { try { if (typeof wRig !== 'undefined' && wRig && wRig.burst) { wRig.burst(0, 5.2, 1.5, 60); wRig.burst(-3, 5.6, -1, 55); wRig.burst(3, 5.8, 0, 55); } } catch (_) {} },
       avatarInfo() { const m = avatar._mats; return { cloth: m.charcoal.color.getHexString(), cream: m.cream.color.getHexString(), hair: m.hair.color.getHexString(), gold: m.gold.color.getHexString(), acc: { headset: avatar.accHeadset.visible, glasses: avatar.accGlasses.visible, sun: avatar.accSun.visible, crown: avatar.accCrown.visible } }; },
       camZoom(f) { fcCam.zoomBy(f); },
       camReset() { fcCam.reset(); },
@@ -13728,6 +14257,8 @@
         applyCam();
         fcCam.update(d);
         poseAvatar(d);
+        spUpdatePet(pet, d, t, S.player.x, S.player.z, S.player.dir, SP_MOOD.dir, {});
+        aura.update(t, d, S.player.x, S.player.z, 0);
         /* 화성 NPC들 — 기지 주변을 살랑살랑 산책 · 로켓이 뜨면 환호 */
         const npcCheer = (S.launchT !== undefined && S.launchT >= 0 && (t - S.launchT) >= 0 && (t - S.launchT) < 7);
         for (let i = 0; i < marsNpcRigs.length; i++) {
@@ -13736,17 +14267,33 @@
           const sw = moving ? Math.sin(n.walk) * 0.55 : 0;
           const bob = (moving ? Math.abs(Math.sin(n.walk)) * 0.05 : 0) + Math.sin(t * 1.6 + np.ph) * 0.02;
           const hop = npcCheer ? Math.abs(Math.sin(t * 6.2 + np.ph)) * 0.14 : 0;
-          if (n) { rr.g.position.set(n.x, bob + hop, n.z); rr.g.rotation.y = n.dir; }
+          /* v4.10.6 · 📣 NPC 떼창 모션 — 점프·웅크림·합장 */
+          const cJ = n ? Math.max(0, Math.min(1, Number(n.jump) || 0)) : 0;
+          const cCr = n ? Math.max(0, Math.min(1, Number(n.crouch) || 0)) : 0;
+          const cAm = n ? Math.max(0, Math.min(1, Number(n.amen) || 0)) : 0;
+          const cHop = cJ > 0 ? Math.abs(Math.sin(t * 8.6 + np.ph)) * 0.44 * cJ : 0;
+          if (n) { rr.g.position.set(n.x, bob + hop + cHop - 0.17 * cCr, n.z); rr.g.rotation.y = n.dir; }
           rr.legL.rotation.x = sw; rr.legR.rotation.x = -sw;
-          if (npcCheer) {
+          if (npcCheer || cJ > 0.01) {
             rr.armL.rotation.x = -2.35 + Math.sin(t * 8.5 + np.ph) * 0.3;
             rr.armR.rotation.x = -2.35 - Math.sin(t * 8.5 + np.ph) * 0.3;
+            rr.armL.rotation.z = 0.45 * Math.max(cJ, 0.5); rr.armR.rotation.z = -0.45 * Math.max(cJ, 0.5);
+          } else if (cCr > 0.01) {
+            rr.armL.rotation.x = -sw * 0.8 * (1 - cCr) - 1.02 * cCr;
+            rr.armR.rotation.x = sw * 0.8 * (1 - cCr) - 1.02 * cCr;
+            rr.armL.rotation.z = 0.55 * cCr; rr.armR.rotation.z = -0.55 * cCr;
+          } else if (cAm > 0.01) {
+            rr.armL.rotation.x = -sw * 0.8 * (1 - cAm) - 1.2 * cAm;
+            rr.armR.rotation.x = sw * 0.8 * (1 - cAm) - 1.2 * cAm;
+            rr.armL.rotation.z = 0.52 * cAm; rr.armR.rotation.z = -0.52 * cAm;
           } else {
             rr.armL.rotation.x = -sw * 0.8 + Math.sin(t * 1.05 + np.ph) * 0.12;
             rr.armR.rotation.x = sw * 0.8 - Math.sin(t * 1.05 + np.ph) * 0.12;
+            rr.armL.rotation.z = 0; rr.armR.rotation.z = 0;
           }
           rr.head.rotation.y = moving ? Math.sin(t * 1.2 + np.ph) * 0.14 : Math.sin(t * 0.55 + np.ph) * 0.38;
-          rr.head.rotation.x = 0.04 * Math.sin(t * 0.9 + np.ph);
+          rr.head.rotation.x = 0.04 * Math.sin(t * 0.9 + np.ph) + 0.45 * cCr + 0.3 * cAm - 0.15 * cJ;
+          rr.body.rotation.x = 0.3 * cCr + 0.1 * cAm;
           for (let e = 0; e < rr.eyes.length; e++) rr.eyes[e].scale.y = Math.max(0.07, ((t * 0.71 + np.ph) % 3.9) < 0.11 ? 0.08 : 1);
         }
         earth.rotation.y = t * 0.04; earthGlowMat.opacity = 0.55 + 0.08 * Math.sin(t * 1.1);
@@ -13810,7 +14357,7 @@
         <div class="w480-pr-3dhint">${esc(T('marsHint'))}</div>
         <div class="w480-pr-3dload">${esc(T('marsLoading'))}</div>
         <div class="w480-game w480-rocket" hidden>
-          <div class="w480-game-hd"><b>🚀 <span class="w480-rocket-ttl"></span></b><button type="button" class="w480-game-x w480-rocket-x" aria-label="${esc(T('marsGameClose'))}">✕</button></div>
+          <div class="w480-game-hd"><b>🚀 <span class="w480-rocket-ttl"></span></b><button type="button" class="w480-game-quit w480-rocket-quit">${esc(T('gameQuit'))}</button><button type="button" class="w480-game-x w480-rocket-x" aria-label="${esc(T('marsGameClose'))}">✕</button></div>
           <p class="w480-game-sub w480-rocket-sub"></p>
           <div class="w480-rocket-count">T-3</div>
           <div class="w480-rocket-gauge"><div class="w480-rocket-zone"></div><div class="w480-rocket-ptr"></div><span class="w480-rocket-lbl">${esc(T('marsFuel'))}</span></div>
@@ -13857,9 +14404,10 @@
     function say(t) { S.bub = t; S.bubUntil = S.time + 3.4; }
     /* v4.10.5 · 화성 NPC 닉네임표 · 말풍선 (한 번에 한 명만 · 9~19초 간격 · 찐 개미 한 마디) */
     const npcTagHost = stageEl.querySelector('.w480-pr-tags');
-    const npcTags = S.npcs.map((n) => {
+    const npcTags = S.npcs.map((n, i) => {
+      const ns = npcStarCount(i + 23); n.stars = ns;
       const d = document.createElement('div'); d.className = 'w480-pr-tag w480-mars-npc-tag';
-      d.innerHTML = '<span>' + esc(n.nick) + '</span>'; npcTagHost.appendChild(d); return d;
+      d.innerHTML = '<span>' + esc(n.nick) + '</span>' + npcStarsHtml(ns); npcTagHost.appendChild(d); return d;
     });
     const npcBubs = S.npcs.map(() => {
       const d = document.createElement('div'); d.className = 'w480-pr-bub w480-mars-npc-bub'; npcTagHost.appendChild(d); return d;
@@ -13898,6 +14446,7 @@
     function stepMarsNpcs(dt) {
       for (let i = 0; i < S.npcs.length; i++) {
         const n = S.npcs[i];
+        if (chorusStepNpc(n, S.time, dt)) continue;
         if (n.bubbleOn && S.time >= n.bubbleUntil) n.bubbleOn = false;
         if (n.waitT > 0) { n.waitT -= dt; n.moving = false; continue; }
         if (!n.target) {
@@ -13948,6 +14497,7 @@
         if (rkTtl) rkTtl.textContent = T('marsGameTtl');
         if (rkSub) rkSub.textContent = T('marsGameSub');
         if (rkTapBtn) rkTapBtn.textContent = T('marsGameTap');
+        { const rq = rkEl.querySelector('.w480-rocket-quit'); if (rq) rq.textContent = T('gameQuit'); }
         const r1 = rkEl.querySelector('.w480-rocket-again'); if (r1) r1.textContent = T('mgAgain');
         const r2 = rkEl.querySelector('.w480-rocket-close'); if (r2) r2.textContent = T('marsGameClose');
       }
@@ -13957,6 +14507,8 @@
       mSyncBtns();
     }
     function rkClose() { RK.on = false; RK.phase = 'idle'; if (rkEl) { rkEl.hidden = true; rkEl.classList.remove('is-result'); rkEl.removeAttribute('data-result'); } if (rkRes) rkRes.hidden = true; S.camGoal = 'overview'; mSyncBtns(); }
+    /* v4.10.6 · 🚪 그만하기 — 진행 중인 로켓 발사 게임 즉시 종료 (카운트다운·판정 정리 · 점수 오르지 않음) */
+    function rkQuit() { if (RK.phase === 'result') { rkClose(); return; } RK.on = false; RK.phase = 'idle'; RK.score = 0; RK.resultKey = ''; RK.ptr = 0; RK.t0 = 0; rkClose(); try { spClack(0.06); } catch (_) {} }
     function rkJudge(v) {
       if (RK.phase !== 'gauge') return;
       const p2 = v === undefined ? rkPtrAt() : clamp(num(v), 0, 1);
@@ -13992,6 +14544,7 @@
     if (rkEl) {
       const rx = rkEl.querySelector('.w480-rocket-x'); if (rx) rx.addEventListener('click', rkClose);
       const rc = rkEl.querySelector('.w480-rocket-close'); if (rc) rc.addEventListener('click', rkClose);
+      const rq = rkEl.querySelector('.w480-rocket-quit'); if (rq) rq.addEventListener('click', function (e) { try { e.stopPropagation(); } catch (_) {} rkQuit(); });
       const ra = rkEl.querySelector('.w480-rocket-again'); if (ra) ra.addEventListener('click', function () { RK.on = false; rkOpen(); });
     }
     /* ── 액션 버튼 ── */
@@ -14195,10 +14748,11 @@
           chuteAge: S.chuteT >= 0 ? Math.round((S.time - S.chuteT) * 10) / 10 : -1,
           roverAge: S.roverT >= 0 ? Math.round((S.time - S.roverT) * 10) / 10 : -1,
           rocket: { on: !!RK.on, phase: RK.phase, ptr: Math.round(RK.ptr * 1000) / 1000, result: RK.resultKey, score: RK.score },
-          npcs: S.npcs.map((n) => ({ nick: n.nick, sex: n.sex, x: Math.round(n.x * 100) / 100, z: Math.round(n.z * 100) / 100, dir: Math.round(n.dir * 100) / 100, moving: !!n.moving, bubble: n.bubble, bubbleOn: !!(n.bubbleOn && S.time < n.bubbleUntil) })),
+          npcs: S.npcs.map((n) => ({ nick: n.nick, sex: n.sex, x: Math.round(n.x * 100) / 100, z: Math.round(n.z * 100) / 100, dir: Math.round(n.dir * 100) / 100, moving: !!n.moving, bubble: n.bubble, bubbleOn: !!(n.bubbleOn && S.time < n.bubbleUntil), stars: n.stars || 0, jump: Math.round((n.jump || 0) * 100) / 100, crouch: Math.round((n.crouch || 0) * 100) / 100, amen: Math.round((n.amen || 0) * 100) / 100, chorus: n.ch ? n.ch.kind : '' })),
           bubblesOn: S.npcs.filter((n) => n.bubbleOn && S.time < n.bubbleUntil).length,
           dbg: view && view.dbg ? view.dbg() : null, weatherMode: (view && view.weatherMode) || 'clear', sex: spSex(),
           cam: (view && view.camState) ? view.camState() : null, poi: poi.active, style: avLoadStyle(),
+          pet: view && view.petInfo ? view.petInfo() : null, aura: view && view.auraInfo ? view.auraInfo() : null, chorus: chorusInfo(S),
         };
       },
       project(x, y, z) { return view && view.project ? view.project(x, y, z) : null; },
@@ -14216,7 +14770,9 @@
       getCam() { return (view && view.camState) ? view.camState() : null; },
       getPoi() { return poi.active; },
       setCam(g) { S.camGoal = g || 'overview'; try { if (view && view.setCam) view.setCam(S.camGoal); } catch (_) {} },
-      openRocket() { rkOpen(); }, closeRocket() { rkClose(); }, rocketTap(v) { rkJudge(v); },
+      chorus(kind) { return chorusRun(S, kind, view); },
+      refreshAura() { try { if (view && view.setStars) view.setStars(spStarCount()); } catch (_) {} },
+      openRocket() { rkOpen(); }, closeRocket() { rkClose(); }, quitRocket() { rkQuit(); }, rocketTap(v) { rkJudge(v); },
       refresh() {
         const mKeys = { jump: 'marsJump', rover: 'marsRover', chute: 'marsChute', rest: 'marsRest', launch: 'marsLaunch' };
         mBtns.forEach((b) => { const sp2 = b.querySelector('span'); const k = b.getAttribute('data-mars'); if (sp2 && mKeys[k]) sp2.textContent = T(mKeys[k]); });
@@ -14225,6 +14781,7 @@
         const csp = host.querySelector('.w480-mars-chip span'); if (csp) csp.textContent = T('marsChip');
         if (rkTtl) rkTtl.textContent = T('marsGameTtl'); if (rkSub) rkSub.textContent = T('marsGameSub');
         if (rkTapBtn) rkTapBtn.textContent = T('marsGameTap');
+        { const rq = rkEl && rkEl.querySelector('.w480-rocket-quit'); if (rq) rq.textContent = T('gameQuit'); }
         tagTxt.textContent = (o.getNick && o.getNick()) || T('chMe');
         try { resize(); } catch (_) {}
       },
@@ -14256,6 +14813,7 @@
       <div class="w480-pr-churchbar w480-sp-bar">
         <b class="w480-pr-churchttl"></b>
         <span class="w480-pr-churchsub"></span>
+        <span class="w480-streak"></span>
         <button type="button" class="ml-help-btn w480-sp-help" data-help="metaverse" aria-label="${esc(T('helpAria'))}">?</button>
         <button type="button" class="w480-pr-fsbtn" aria-pressed="false"></button>
         <button type="button" class="w480-pr-mutebtn" aria-label="${esc(T('chMute'))}" title="${esc(T('chMute'))}" aria-pressed="false">🔊</button>
@@ -14289,6 +14847,7 @@
       </div>`;
     const ttlEl = host.querySelector('.w480-pr-churchttl');
     const subEl = host.querySelector('.w480-pr-churchsub');
+    const streakEl = host.querySelector('.w480-streak');
     const muteBtn = host.querySelector('.w480-pr-mutebtn');
     const capBtn = host.querySelector('.w480-pr-capbtn');
     const fsBtn = host.querySelector('.w480-pr-fsbtn');
@@ -14308,6 +14867,8 @@
     acts.mars = mountMars(host.querySelector('[data-pane="mars"]'), o);
     acts.hangang = mountHangang(host.querySelector('[data-pane="hangang"]'), o);
     const W = { cur: 'church', full: false, alive: true };
+    /* v4.10.6 · 🔥 일일 출석 불꽃 — ml.v480.streak (하루 1회 방문 시 연속 일수 자동 누적) */
+    const STREAK = streakLoad();
     const SP_SUB = { church: 'chSub', temple: 'spTempleSub', trading: 'spTradingSub', hangang: 'spHangangSub', mars: 'spMarsSub' };
     const SP_TTL = { church: 'chTitle', temple: 'spTempleTtl', trading: 'spTradingTtl', hangang: 'spHangangTtl', mars: 'spMarsTtl' };
     /* ══ v4.10.1 · 🌤️ 실시간 장중 날씨 — KOSPI/BTC ±2% → 축제 / 비 / 맑음 · [자동|맑음|비|축제] 토글 ══ */
@@ -14315,12 +14876,17 @@
     let wPref = 'auto';
     try { const p0 = store('weatherPref'); if (WXPREF.indexOf(p0) >= 0) wPref = p0; } catch (_) {}
     const WX = { pref: wPref, eff: 'clear', kospi: null, btc: null, src: '', pct: null, busy: false, at: 0 };
-    let wxTmr = 0;
+    let wxTmr = 0, wxChorusArmed = false;
     function computeWx() {
+      const prevEff = WX.eff;
       let eff = 'clear';
       if (WX.pref !== 'auto') eff = WX.pref;
       else if (WX.pct !== null) eff = WX.pct >= 2 ? 'festival' : WX.pct <= -2 ? 'rain' : 'clear';
       WX.eff = eff;
+      /* v4.10.6 · 🐾 실시간 장 기분 (KOSPI/BTC 등락률) + 큰 급등락 연출 때 NPC 자연 반응 */
+      try { spMoodSet(WX.pct, WX.src); } catch (_) {}
+      if (wxChorusArmed && eff !== prevEff && (eff === 'festival' || eff === 'rain')) { try { triggerChorus(eff === 'festival' ? 'gaja' : 'help'); } catch (_) {} }
+      wxChorusArmed = true;
       host.dataset.weather = eff;
       Object.keys(acts).forEach((k) => { try { if (acts[k] && acts[k].setWeather) acts[k].setWeather(eff); } catch (_) {} });
       wxEls.forEach((b) => { const on = b.getAttribute('data-wx') === WX.pref; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
@@ -14379,6 +14945,7 @@
       Array.prototype.forEach.call(avPanel.querySelectorAll('[data-avof]'), (b) => { const on = Number(b.getAttribute('data-avof')) === s2.outfit; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
       Array.prototype.forEach.call(avPanel.querySelectorAll('[data-avhair]'), (b) => { const on = Number(b.getAttribute('data-avhair')) === s2.hair; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
       Array.prototype.forEach.call(avPanel.querySelectorAll('[data-avacc]'), (b) => { const on = Number(b.getAttribute('data-avacc')) === s2.acc; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+      Array.prototype.forEach.call(avPanel.querySelectorAll('[data-avpet]'), (b) => { const on = b.getAttribute('data-avpet') === s2.pet; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
     }
     function avBuildPanel() {
       if (!avPanel) return;
@@ -14387,11 +14954,14 @@
       avPanel.innerHTML = '<div class="w480-av-hd"><span>👕 ' + esc(T('avCody')) + '</span><button type="button" class="w480-av-close">' + esc(T('avClose')) + '</button></div>' +
         '<div class="w480-av-row"><span class="w480-av-lbl">' + esc(T('avOutfit')) + '</span>' + AV_OUTFITS.map((of, i) => '<button type="button" data-avof="' + i + '"><span class="w480-av-sw" style="background:' + swc[i] + '"></span>' + esc(T(of.k)) + '</button>').join('') + '</div>' +
         '<div class="w480-av-row"><span class="w480-av-lbl">' + esc(T('avHair')) + '</span>' + AV_HAIRS.map((h, i) => '<button type="button" data-avhair="' + i + '"><span class="w480-av-sw" style="background:' + hsc[i] + '"></span>' + esc(T(h.k)) + '</button>').join('') + '</div>' +
-        '<div class="w480-av-row"><span class="w480-av-lbl">' + esc(T('avAcc')) + '</span>' + AV_ACCS.map((a, i) => '<button type="button" data-avacc="' + i + '">' + esc(T(a)) + '</button>').join('') + '</div>';
+        '<div class="w480-av-row"><span class="w480-av-lbl">' + esc(T('avAcc')) + '</span>' + AV_ACCS.map((a, i) => '<button type="button" data-avacc="' + i + '">' + esc(T(a)) + '</button>').join('') + '</div>' +
+        /* v4.10.6 · 🐾 나 따라다니는 미니 펫 4종 (없음 / 황소 / 곰 / 시바견 / 로봇) */
+        '<div class="w480-av-row w480-av-petrow"><span class="w480-av-lbl">' + esc(T('avPet')) + '</span>' + PET_KINDS.map((k) => '<button type="button" data-avpet="' + k + '">' + esc(PET_EMOJI[k] + T(PET_LABEL_KEY[k])) + '</button>').join('') + '</div>';
       const cl = avPanel.querySelector('.w480-av-close'); if (cl) cl.addEventListener('click', () => { avPanel.hidden = true; if (codyBtn) codyBtn.setAttribute('aria-expanded', 'false'); });
       Array.prototype.forEach.call(avPanel.querySelectorAll('[data-avof]'), (b) => b.addEventListener('click', () => { avSetStyle({ outfit: Number(b.getAttribute('data-avof')) }); spClack(0.06); }));
       Array.prototype.forEach.call(avPanel.querySelectorAll('[data-avhair]'), (b) => b.addEventListener('click', () => { avSetStyle({ hair: Number(b.getAttribute('data-avhair')) }); spClack(0.06); }));
       Array.prototype.forEach.call(avPanel.querySelectorAll('[data-avacc]'), (b) => b.addEventListener('click', () => { avSetStyle({ acc: Number(b.getAttribute('data-avacc')) }); spClack(0.06); }));
+      Array.prototype.forEach.call(avPanel.querySelectorAll('[data-avpet]'), (b) => b.addEventListener('click', () => { avSetStyle({ pet: b.getAttribute('data-avpet') }); spClack(0.06); }));
       avPaintPanel();
     }
     function applyStyle(st) {
@@ -14424,6 +14994,7 @@
         if (sp && meta) sp.textContent = T(meta.ttl);
       });
       if (codyBtn) { const cs = codyBtn.querySelector('span'); if (cs) cs.textContent = T('avCody'); }
+      if (streakEl) { const sl = T('streakDay', { n: STREAK.n }); if (streakEl.textContent !== sl) streakEl.textContent = sl; streakEl.setAttribute('data-n', String(STREAK.n)); streakEl.setAttribute('data-last', STREAK.last); }
       fsBtn.innerHTML = W.full ? '✕' : '⛶';
       fsBtn.setAttribute('aria-label', W.full ? T('chClose') : T('chFull'));
       fsBtn.title = W.full ? T('chClose') : T('chFull');
@@ -14443,6 +15014,7 @@
     function switchTo(k) {
       if (!acts[k] || k === W.cur) { if (acts[k]) { try { if (acts[k].activate) acts[k].activate(); } catch (_) {} } return; }
       W.cur = k;
+      if (avPanel) { avPanel.hidden = true; if (codyBtn) codyBtn.setAttribute('aria-expanded', 'false'); }
       paneEls.forEach((p) => p.classList.toggle('on', p.getAttribute('data-pane') === k));
       Object.keys(acts).forEach((kk) => { try { if (kk !== k && acts[kk].deactivate) acts[kk].deactivate(); } catch (_) {} });
       try { if (acts[k].activate) acts[k].activate(); } catch (_) {}
@@ -14498,6 +15070,21 @@
     const SAY_QUICK = ['sayGaja', 'sayHelp', 'sayRamen', 'sayAmen'];
     const sayBars = [];
     const SPEECH = { txt: '', at: 0, space: '' };
+    /* v4.10.6 · 📣 NPC 떼창 — 1초 리액션(가즈아·살려줘·라면각·아멘)을 누르면 주변 NPC 전원이 0.1~0.6초 시차로 반응 */
+    const SAY_CHORUS = { sayGaja: 'gaja', sayHelp: 'help', sayRamen: 'ramen', sayAmen: 'amen' };
+    function triggerChorus(kind) {
+      const a = acts[W.cur];
+      if (!a || !a.chorus) return null;
+      try { return a.chorus(kind); } catch (_) { return null; }
+    }
+    function chorusFromText(txt) {
+      const s = String(txt || '');
+      if (/가즈아|가자|to the moon|冲啊|いけー/i.test(s)) return 'gaja';
+      if (/살려|save me|救命|助けて/i.test(s)) return 'help';
+      if (/라면|ramen|吃面|ラーメン/i.test(s)) return 'ramen';
+      if (/아멘|amen|阿门|アーメン/i.test(s)) return 'amen';
+      return '';
+    }
     function sayBarHtml() {
       return '<div class="w480-saybar">' +
         '<form class="w480-sayform" autocomplete="off">' +
@@ -14526,8 +15113,12 @@
       sayBars.push(bar);
       const form = bar.querySelector('.w480-sayform');
       const inp = bar.querySelector('.w480-sayinp');
-      form.addEventListener('submit', (e) => { e.preventDefault(); if (sendSpeech(inp.value)) inp.value = ''; });
-      Array.prototype.forEach.call(bar.querySelectorAll('[data-sayq]'), (b) => b.addEventListener('click', () => { sendSpeech(T(b.getAttribute('data-sayq'))); }));
+      form.addEventListener('submit', (e) => { e.preventDefault(); const tx = sendSpeech(inp.value); if (tx) { inp.value = ''; const ck = chorusFromText(tx); if (ck) triggerChorus(ck); } });
+      Array.prototype.forEach.call(bar.querySelectorAll('[data-sayq]'), (b) => b.addEventListener('click', () => {
+        const k = b.getAttribute('data-sayq');
+        sendSpeech(T(k));
+        triggerChorus(SAY_CHORUS[k] || 'gaja');
+      }));
     });
     /* ══ v4.10.2 · 🎮 미니게임 버튼 별도 구역 분리 — 일반 행동 버튼과 섞지 않고 강조 카드로 ══ */
     const MINI_SEL = { church: '[data-act="verse"]', temple: '[data-tp="rhythm"]', trading: '.w480-guess-open', mars: '.w480-mars-launchbtn', hangang: '[data-hg="ramegame"]' };
@@ -14576,6 +15167,7 @@
     }
     /* ══ v4.10.4 · ★ 내 3D 아바타 이름표 위 황금 별 1~5개 (텍스트 칭호 제거) ══ */
     function paintStars() {
+      try { spStarsInvalidate(); } catch (_) {}
       const txt = starStr();
       const newTxt = txt;
       Array.prototype.forEach.call(host.querySelectorAll('.w480-pr-tag-me'), (tg) => {
@@ -14585,6 +15177,8 @@
         el.hidden = !newTxt;
         el.setAttribute('data-stars', String(newTxt.length));
       });
+      /* v4.10.6 · ✨ 별 개수 변경 → 모든 공간 발밑 오라 갱신 */
+      Object.keys(acts).forEach((k) => { try { if (acts[k] && acts[k].refreshAura) acts[k].refreshAura(); } catch (_) {} });
       /* 구버전 텍스트 칭호 태그가 남아 있으면 제거 */
       Array.prototype.forEach.call(host.querySelectorAll('.w480-title-tag'), (old) => { try { old.remove(); } catch (_) {} });
     }
@@ -14691,6 +15285,10 @@
       get photoStamp() { return SP_STAMP.last; },
       openStyle(on) { if (avPanel) { avPanel.hidden = !on; if (codyBtn) codyBtn.setAttribute('aria-expanded', on ? 'true' : 'false'); } },
       get style() { return avLoadStyle(); },
+      get streak() { return { n: STREAK.n, last: STREAK.last, label: T('streakDay', { n: STREAK.n }) }; },
+      setMarket(dir) { const d = Number(dir) > 0 ? 1 : Number(dir) < 0 ? -1 : 0; SP_MOOD.manual = true; SP_MOOD.dir = d; SP_MOOD.pct = d === 0 ? 0 : d; return d; },
+      clearMarket() { SP_MOOD.manual = false; return SP_MOOD.dir; },
+      chorus(kind) { return triggerChorus(kind); },
       getState() {
         const church = (() => { try { return acts.church.getState(); } catch (_) { return null; } })();
         return {
@@ -14702,6 +15300,8 @@
           minigames: Array.prototype.map.call(host.querySelectorAll('.w480-sp-pane [data-minigame]'), (b) => ({ space: b.getAttribute('data-minigame'), label: ((b.querySelector('.w480-minigame-lb') || {}).textContent || '').trim(), btn: ((b.querySelector('.w480-actbtn, .w480-guess-open') || {}).textContent || '').trim() })),
           saybars: sayBars.length,
           weather: { pref: WX.pref, eff: WX.eff, kospi: WX.kospi, btc: WX.btc, pct: WX.pct, src: WX.src, host: host.dataset.weather || '' },
+          streak: { n: STREAK.n, last: STREAK.last, label: T('streakDay', { n: STREAK.n }) },
+          market: { dir: SP_MOOD.dir, pct: SP_MOOD.pct, src: SP_MOOD.src },
           spaces: SP_SPACES.map((s) => s.key),
           tabs: tabEls.map((b) => ({ key: b.getAttribute('data-space'), on: b.classList.contains('on'), txt: b.textContent.trim() })),
           church,

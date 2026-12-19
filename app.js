@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.10.5';   /* v4.10.5 · 업비트·OKX WebSocket 실시간 직결(0.1초) · 설정 [자동|수동] 2버튼 · 5초 주기·절전 · 미세 플래시 · 트레이딩룸 모니터 설정 */
+const VERSION = 'v4.10.6';   /* v4.10.6 · 🐾 미니 펫 4종(장 등락 반응) · 📣 NPC 떼창 · ✨ 별 오라 · 🔥 출석 불꽃 · ★ NPC 별 · 🚪 미니게임 그만하기 */
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');

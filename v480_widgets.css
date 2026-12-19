@@ -1425,8 +1425,8 @@ body:has(.w480-rk100-wrap) #capModal{ z-index:260 !important; }
 .w480-ramen-res p, .w480-rocket-res p{ margin:3px 0 8px; font-size:10.5px; color:rgba(244,234,210,.8); }
 .w480-ramen-res-act, .w480-rocket-res-act{ display:flex; gap:8px; justify-content:center; }
 .w480-ramen-res-act button, .w480-rocket-res-act button{ height:34px; padding:0 14px; border-radius:10px; font-size:11.5px; font-weight:850; border:1px solid rgba(255,214,130,.5); background:rgba(255,255,255,.07); color:#ffe2a0; }
-.w480-guess-cv{ display:block; width:100%; height:110px; border-radius:10px; border:1px solid rgba(120,160,240,.3); background:#080a16; }
-.w480-guess-status{ display:flex; justify-content:space-between; align-items:center; gap:8px; margin:7px 0; font-size:10.5px; font-weight:850; }
+.w480-guess-cv{ display:block; width:100%; height:78px; border-radius:10px; border:1px solid rgba(120,160,240,.3); background:#080a16; }
+.w480-guess-status{ display:flex; justify-content:space-between; align-items:center; gap:8px; margin:4px 0; font-size:10.5px; font-weight:850; }
 .w480-guess-msg{ color:#ffe2a0; }
 .w480-guess-streak{ color:#9dffc6; }
 .w480-guess-acts{ display:flex; gap:8px; }
@@ -1639,3 +1639,29 @@ body:has(.w480-rk100-wrap) #capModal{ z-index:260 !important; }
 .w480-mon-clear{ width:100%; height:36px; margin-top:6px; border-radius:10px; background:rgba(255,255,255,.04); border:1px dashed rgba(241,196,90,.28); color:#cfc2a4; font-size:11.5px; font-weight:800; }
 .w480-sp-world.fs .w480-mon-sheet{ align-items:center; }
 .w480-sp-world.fs .w480-mon-panel, .w480-sp-world.fs .w480-mon-picker{ max-width:480px; border-radius:16px; border-bottom:1px solid rgba(255,214,130,.5); margin:0 auto; max-height:84vh; }
+
+/* ══════════════════════════════════════════════════════════════════
+   v4.10.6 · 🔥 출석 불꽃 배지 · 🚪 미니게임 그만하기 · 🐾 펫 선택 · ★ NPC 랜덤 별
+   ══════════════════════════════════════════════════════════════════ */
+.w480-streak{ flex:0 0 auto; display:inline-flex; align-items:center; gap:2px; height:20px; padding:0 7px; border-radius:999px; font-size:9.5px; font-weight:900; letter-spacing:-.1px; color:#ffe2a0; background:linear-gradient(180deg, rgba(255,150,60,.28), rgba(120,40,10,.34)); border:1px solid rgba(255,170,90,.62); box-shadow:0 0 10px rgba(255,140,60,.28); white-space:nowrap; }
+.w480-streak:empty{ display:none; }
+.w480-game-hd b{ flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+/* v4.10.6 · 🚪 그만하기 — 진행 중인 미니게임을 언제든 즉시 빠져나오는 선명한 빨강 버튼 */
+.w480-game-quit{ flex:0 0 auto; height:26px; padding:0 9px; border-radius:9px; border:1px solid rgba(255,150,130,.78); background:linear-gradient(180deg, rgba(255,120,100,.32), rgba(120,30,30,.42)); color:#ffe4df; font-family:inherit; font-size:10.5px; font-weight:900; letter-spacing:-.2px; white-space:nowrap; cursor:pointer; touch-action:manipulation; }
+.w480-game-quit:active{ transform:scale(.95); filter:brightness(1.15); }
+.w480-vbox-quit{ height:23px; padding:0 5px; border-radius:7px; font-size:8.5px; }
+/* 목탁 리듬은 390px 에서 패널 상단(제목·✕)이 스테이지 위로 잘리므로 — 그만하기는 항상 보이는 하단 줄에 둔다 */
+.w480-rhythm-foot{ flex-wrap:wrap; row-gap:6px; }
+.w480-rhythm-foot .w480-rhythm-quit{ order:2; height:34px; padding:0 12px; border-radius:11px; font-size:11.5px; }
+.w480-rhythm-foot .w480-rhythm-score{ order:1; flex:1 1 auto; }
+.w480-rhythm-foot .w480-rhythm-hit{ order:3; flex:1 1 100%; }
+.w480-vbox-top .w480-game-quit{ flex:0 0 auto; }
+/* v4.10.6 · ★ NPC 이름표 위 랜덤 별 (내 별보다 조금 작게) */
+.w480-npc-stars{ font-size:10.5px; bottom:calc(100% + 1px); opacity:.9; }
+/* v4.10.6 · 🐾 코디 패널 펫 선택 줄 */
+.w480-av-petrow button{ padding:0 6px; }
+@media (max-width:359px){
+  .w480-game-quit{ font-size:9.5px; padding:0 6px; height:24px; }
+  .w480-vbox-quit{ font-size:8px; padding:0 4px; }
+  .w480-streak{ font-size:9px; padding:0 6px; }
+}
