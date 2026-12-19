@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.9.9c';   /* v4.9.9c · 💬 설치 안내 모달에 카톡 전용 탭(3단계 미니 장면) · 상단 ✕ 배지 겹침 수정 */
+const VERSION = 'v4.9.9d';   /* v4.9.9d · 📊 매매동향 막대 그래프에 K 단위 수치 라벨(1.5K · 0.5K · -1.2K) */
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');
@@ -3436,9 +3436,11 @@ async function loadSparks() {
         if (!meta) continue;
         const closes = (resp.indicators?.quote?.[0]?.close || []).filter(v => isNum(v));
         const ts = resp.timestamp || [];
-        const id = Object.keys(YSYM).find(k => YSYM[k] === row.symbol);
+        /* v4.9.9d · 같은 Yahoo 심볼을 쓰는 종목이 둘 이상(금·은: gold/goldf 등)이면 모두 받는다 — watch·캡처에 빠지지 않게 */
+        const ids = Object.keys(YSYM).filter(k => YSYM[k] === row.symbol);
+        const id = ids[0];
         if (!id) continue;
-        if (closes.length > 2) state.sparks[id] = closes;
+        if (closes.length > 2) ids.forEach((k) => { state.sparks[k] = closes; });
         // 폴백 시세: 네이버·CNBC가 아직 못 채운 경우 + Yahoo 전용 종목은 갱신
         const ysymItem = itemById(id);
         const needQ = !state.quotes[id] || (ysymItem && ysymItem.src === 'ysym');
@@ -3499,6 +3501,34 @@ async function pumpSpark() {
   }
   finally { sparkReq.busy = false; setTimeout(pumpSpark, 2500); }
 }
+/* v4.9.9d · 코인 스파크라인 — 업비트 15분봉 24시간(96개)을 천천히 채워 코인 목록·홈·캡처에도 일일 흐름 선을 그린다 */
+async function pumpCoinSpark() {
+  if (coinSparkReq.busy || !coinSparkReq.q.length) return;
+  coinSparkReq.busy = true;
+  const job = coinSparkReq.q.shift();
+  try {
+    const j = await upbitJSON(`https://api.upbit.com/v1/candles/minutes/15?market=KRW-${coinSym(job.item)}&count=96`, 8000);
+    const vals = Array.isArray(j) ? j.slice().reverse().map(d => num(d.trade_price)).filter(isNum) : [];
+    state.sparkAt = state.sparkAt || {};
+    if (vals.length > 2) {
+      state.sparks[job.id] = downsample(vals, 40);
+      state.sparkAt[job.id] = Date.now();
+      queuePaint();
+    } else state.sparkAt[job.id] = Date.now();
+  } catch (_) {
+    state.sparkAt = state.sparkAt || {};
+    state.sparkAt[job.id] = Date.now();
+  }
+  finally { coinSparkReq.busy = false; setTimeout(pumpCoinSpark, 350); }
+}
+function queueCoinSpark(item) {
+  const s = state.sparks[item.id];
+  if (s && s.length > 2 && Date.now() - (state.sparkAt?.[item.id] || 0) < 600000) return;
+  if (coinSparkReq.q.some(x => x.id === item.id)) return;
+  coinSparkReq.q.push({ id: item.id, item });
+  pumpCoinSpark();
+}
+const coinSparkReq = { q: [], busy: false };
 function downsample(arr, n) {
   if (arr.length <= n) return arr.slice();
   const out = [];
@@ -3655,6 +3685,10 @@ async function tick(force) {
     // 보이는 국내 종목 스파크라인 (천천히 채움)
     const list = state.tab === 'stk' ? [] : visibleItems();   /* v4.8.29 · 주식 전용 뷰는 스파크라인 없음 */
     list.filter(it => (it.src === 'nstk' || it.src === 'nidx') && it.cat !== 'etf').slice(0, 14).forEach(it => queueKrSpark(it));
+    /* v4.9.9d · 코인 스파크라인 — 보이는 코인 + 홈 보드 코인(비트코인·이더리움) */
+    const coinList = visibleItems().filter(it => it.cat === 'coin');
+    if (state.nav === 'home') HOME_BOARD.map(itemById).filter(Boolean).forEach(it => { if (it.cat === 'coin' && !coinList.includes(it)) coinList.push(it); });
+    coinList.slice(0, 12).forEach(it => queueCoinSpark(it));
   }
   paint();
   saveCache();
@@ -9846,6 +9880,13 @@ function trAmt(v, dp = 0) {
   const body = fmt(Math.abs(v), dp);
   return v > 0 ? '+' + body : v < 0 ? '-' + body : '0';
 }
+/* v4.9.9d · 막대 위 수치 라벨 — 1,000 = 1K (억원 단위 매매동향 막대 전용).
+   예: 1500 → 1.5K · 500 → 0.5K · -1230 → -1.2K · 10000 → 10.0K.
+   0에 가까운 막대(|v| < 50)는 0.0K 로 지저분해지지 않게 생략한다. */
+function trBarK(v) {
+  if (!isNum(v) || Math.abs(v) < 50) return '';
+  return (v < 0 ? '-' : '') + (Math.abs(v) / 1000).toFixed(1) + 'K';
+}
 function trDate(d) {
   const s = String(d || '');
   return s.length >= 8 ? `${s.slice(0, 4)}.${s.slice(4, 6)}.${s.slice(6, 8)}` : '';
@@ -10088,10 +10129,13 @@ function trFitFont(ctx, labels, maxW) {
 }
 /* ── 기간별 막대 — 날짜 칸마다 교차 배경띠 + 선명한 경계선 + 3색 막대 ──
    v4.8.1 · 칸 경계를 확실히, 막대 그룹은 칸의 65~70% 이하(좌우 여백), X축은 12칸 이하면 전부 라벨. */
-function trDrawBars(cv, groups, cssH = 128, sel, axisFmt) {
-  const g = trCv(cv, cssH); if (!g) return;
+function trDrawBars(cv, groups, cssH = 128, sel, axisFmt, barFmt) {
+  /* v4.9.9d · barFmt 를 주면 막대 끝에 수치 라벨을 그린다 — 라벨 자리를 위해 위·아래 여백을
+     늘리고(총 26px) 그만큼 차트 높이도 키워 막대 영역(plotH)은 예전 그대로 둔다. */
+  const hasLab = typeof barFmt === 'function';
+  const g = trCv(cv, cssH + (hasLab ? 26 : 0)); if (!g) return;
   const { ctx, cssW, cssH: H } = g, P = trPalette();
-  const top = 8, bottom = 18;
+  const top = hasLab ? 22 : 8, bottom = hasLab ? 30 : 18;
   const list = groups || [];
   if (!list.length) { trFont(ctx, 10, 700); ctx.fillStyle = P.tx3; ctx.textAlign = 'center'; ctx.fillText(homeT('표시할 데이터가 없어요'), cssW / 2, top + (H - top - bottom) / 2); cv.__trSlots = []; return; }
   const maxV = Math.max(1e-9, ...list.flatMap((r) => [r.p, r.f, r.o]).filter(isNum).map(Math.abs));
@@ -10125,6 +10169,7 @@ function trDrawBars(cv, groups, cssH = 128, sel, axisFmt) {
   const gap = Math.max(1, groupW * 0.08);
   const bw = Math.max(2.2, (groupW - gap * 2) / 3);
   const hi = sel && isNum(sel.i) ? sel.i : -1;
+  const barRects = [];
   list.forEach((r, i) => {
     const cx = padL + slot * (i + 0.5);
     const gx = cx - (bw * 3 + gap * 2) / 2;
@@ -10136,8 +10181,47 @@ function trDrawBars(cv, groups, cssH = 128, sel, axisFmt) {
       ctx.fillStyle = col; ctx.globalAlpha = hi < 0 || hi === i ? 1 : 0.42;
       roundRect(ctx, x, v > 0 ? zero - h : zero, bw, h, Math.min(1.8, bw / 2));
       ctx.fill(); ctx.globalAlpha = 1;
+      if (hasLab) barRects.push({ x0: x, x1: x + bw, y0: v > 0 ? zero - h : zero, y1: v > 0 ? zero : zero + h });
     });
   });
+  /* ③-b v4.9.9d · 막대 수치 라벨(K) — 양수는 막대 위 4px, 음수는 막대 아래 4px · 글자색은 막대와 같은 주체 색.
+     모바일 10거래일처럼 칸이 좁으면 큰 값부터 자리를 잡고, 이미 놓은 라벨과 겹치는 라벨은 건너뛴다. */
+  if (hasLab) {
+    const fs = bw >= 15 ? 10 : bw >= 9 ? 9.5 : 9;
+    trFont(ctx, fs, 800);
+    const cands = [];
+    list.forEach((r, i) => {
+      const cx = padL + slot * (i + 0.5);
+      const gx = cx - (bw * 3 + gap * 2) / 2;
+      [['p', P.C.p], ['f', P.C.f], ['o', P.C.o]].forEach(([k, col], si) => {
+        const v = r[k];
+        if (!isNum(v) || v === 0) return;
+        const txt = barFmt(v);
+        if (!txt) return;
+        const h = Math.max(1.4, (Math.abs(v) / axis.top) * (plotH / 2 - 2));
+        const tx = gx + si * (bw + gap) + bw / 2;
+        const w = ctx.measureText(txt).width;
+        const y = v > 0 ? zero - h - 4 : zero + h + 4;     // 양수: 글자 아래끝(alphabetic) · 음수: 글자 위끝(top)
+        const rect = v > 0 ? { x0: tx - w / 2 - 1.2, x1: tx + w / 2 + 1.2, y0: y - fs, y1: y + 1 }
+                           : { x0: tx - w / 2 - 1.2, x1: tx + w / 2 + 1.2, y0: y - 1, y1: y + fs };
+        cands.push({ txt, col, tx, y, v, i, rect, mag: Math.abs(v) });
+      });
+    });
+    cands.sort((a, b) => b.mag - a.mag);
+    const placed = [];
+    cands.forEach((c) => {
+      const R = c.rect;
+      if (R.y0 < 1 || R.y1 > H - 13) return;               // 위끝 잘림 · 아래 X축 날짜 라벨과 겹침 방지
+      if (barRects.some((b) => R.x0 < b.x1 + 1 && R.x1 > b.x0 - 1 && R.y0 < b.y1 + 1 && R.y1 > b.y0 - 1)) return;   // 다른 막대 위에 덮어쓰지 않게
+      if (placed.some((p) => R.x0 < p.x1 && R.x1 > p.x0 && R.y0 < p.y1 && R.y1 > p.y0)) return;
+      placed.push(R);
+      ctx.globalAlpha = hi < 0 || hi === c.i ? 1 : 0.42;
+      ctx.fillStyle = c.col; ctx.textAlign = 'center';
+      ctx.textBaseline = c.v > 0 ? 'alphabetic' : 'top';
+      ctx.fillText(c.txt, c.tx, c.y);
+    });
+    ctx.globalAlpha = 1; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  }
   /* ④ X축 라벨 — 12칸 이하면 모든 칸에 빠짐없이, 넘으면 3개만 */
   ctx.textBaseline = 'alphabetic';
   if (list.length <= 12) {
@@ -10334,10 +10418,10 @@ function paintHomeTrend(keepSel) {
       /* 장중 시계열이 없으면 오늘 하루 3주체만 — 일별(10거래일) 막대와 모양부터 다르게 보여 준다 */
       const last = rows[rows.length - 1];
       const groups = last ? [{ label: homeT('오늘'), d: last.d, p: last.p, f: last.f, o: last.o }] : [];
-      trDrawBars(cv, groups, 116, keep);
+      trDrawBars(cv, groups, 116, keep, null, trBarK);
     }
   } else {
-    trDrawBars(cv, trAgg(rows, MKT_TREND.view), 116, keep);
+    trDrawBars(cv, trAgg(rows, MKT_TREND.view), 116, keep, null, trBarK);
   }
   if (tip) trTipBind(cv, tip, cv.__trSlots, (v) => trAmt(v), homeT('억원'));
 }
@@ -10742,9 +10826,9 @@ function paintFutTrend(d, phase, rows, intra, keepSel, tries) {
       cv.__trRedraw = () => paintFutTrend(d, phase, rows, intra, true);
       if (FUT_VIEW.view === 'today') {
         if (pts.length >= 2) trDrawIntraday(cv, pts, phase, keep, FUT_AXIS);
-        else trDrawBars(cv, futGroups(rows), 116, keep);
+        else trDrawBars(cv, futGroups(rows), 116, keep, null, trBarK);
       } else if (FUT_VIEW.mode === 'cum') trDrawCum(cv, futGroups(rows), 124, keep, fmt);
-      else trDrawBars(cv, futGroups(rows), 116, keep);
+      else trDrawBars(cv, futGroups(rows), 116, keep, null, trBarK);
       const tip = $('#dTrendTip');
       if (tip) trTipBind(cv, tip, cv.__trSlots, fmt, AI_TXT('억원'));
     } catch (_) {}
@@ -14448,24 +14532,31 @@ function capWatermark(ctx, T, x1, x2, base) {
   ctx.moveTo(x2 - uw, Math.round(base + 3) + 0.5); ctx.lineTo(x2, Math.round(base + 3) + 0.5); ctx.stroke();
   ctx.textAlign = 'left';
 }
-function capSpark(ctx, vals, cls, T, x, y, w, h) {
-  if (!vals || vals.length < 3) return;
+/* v4.9.9d · 캡처 카드 미니 선 그래프 — 상승=빨강 · 하락=파랑 선 + 옅은 그라데이션 채움 + 마지막 점 도트.
+   opt: { lw 선 두께(기본 2) · r 상하 여백(점 반지름, 기본 3) } */
+function capSpark(ctx, vals, cls, T, x, y, w, h, opt) {
+  if (!vals || vals.length < 3 || !(w > 8)) return;
   const min0 = Math.min(...vals), max0 = Math.max(...vals);
   const pad = (max0 - min0) * 0.14 || Math.abs(max0) * 0.002 || 1;
   const min = min0 - pad, max = max0 + pad, span = (max - min) || 1;
   const col = capColor(cls, T);
+  const lw = (opt && opt.lw) || 2;
+  const m = Math.max((opt && opt.r) || 3, lw);
   const step = w / (vals.length - 1);
-  const pts = vals.map((v, i) => [x + i * step, y + h - 3 - ((v - min) / span) * (h - 6)]);
+  const pts = vals.map((v, i) => [x + i * step, y + h - m - ((v - min) / span) * Math.max(2, h - m * 2)]);
   ctx.save();
   const g = ctx.createLinearGradient(0, y, 0, y + h);
-  g.addColorStop(0, withAlpha(col, 0.22)); g.addColorStop(1, withAlpha(col, 0));
+  g.addColorStop(0, withAlpha(col, 0.26)); g.addColorStop(1, withAlpha(col, 0));
   ctx.beginPath(); ctx.moveTo(pts[0][0], y + h);
   pts.forEach(p => ctx.lineTo(p[0], p[1]));
   ctx.lineTo(pts[pts.length - 1][0], y + h); ctx.closePath();
   ctx.fillStyle = g; ctx.fill();
   ctx.beginPath();
   pts.forEach((p, i) => { if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); });
-  ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke();
+  ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke();
+  /* v4.9.9d · 마지막 점 도트 — 지금 값이 어디서 끝나는지 한눈에 */
+  const last = pts[pts.length - 1];
+  ctx.beginPath(); ctx.fillStyle = col; ctx.arc(last[0], last[1], Math.max(1.5, lw * 0.78), 0, Math.PI * 2); ctx.fill();
   ctx.restore();
 }
 
@@ -14646,10 +14737,10 @@ function capCell(ctx, T, it, x, y, w, h) {
   ctx.fillStyle = T.panel; ctx.fill();
   ctx.strokeStyle = T.line; ctx.lineWidth = 1; ctx.stroke();
 
-  /* v4.8.7 · 420px 폭 2열(셀 186px) — 스파크 40px·여백 10px, 긴 이름은 괄호 표기를 줄여 온전히 보여준다 */
+  /* v4.9.9d · 종목명과 오른쪽 가격 사이 빈 공간에 일일 흐름 스파크라인을 길게 채운다(긴 이름은 괄호 표기를 줄여 온전히) */
   const spark = state.sparks[it.id];
-  const sparkW = spark && spark.length > 2 ? Math.min(40, Math.round(w * 0.22)) : 0;
-  const maxNW = w - 20 - (sparkW ? sparkW + 6 : 0);
+  const hasSp = !!(spark && spark.length > 2);
+  const maxNW = w - 20 - (hasSp ? 60 : 0);            // 스파크라인 최소 44px 자리는 남긴다
   const fullName = nm(it);
   let nf = capFit(ctx, fullName, maxNW, 12.5, 800, 10);
   if (nf.text.endsWith('…') && /\([^)]*\)\s*$/.test(fullName)) {
@@ -14660,7 +14751,10 @@ function capCell(ctx, T, it, x, y, w, h) {
   ctx.font = `800 ${nf.size}px ${CAP_FONT}`;
   ctx.fillStyle = T.tx; ctx.textAlign = 'left';
   ctx.fillText(nf.text, x + 10, y + 22);
-  if (sparkW) capSpark(ctx, spark, ch.cls, T, x + w - 10 - sparkW, y + 10, sparkW, 18);
+  if (hasSp) {
+    const sx = x + 10 + ctx.measureText(nf.text).width + 10, ex = x + w - 10;
+    if (ex - sx >= 24) capSpark(ctx, spark, ch.cls, T, sx, y + 8, ex - sx, 20);
+  }
 
   const priceTxt = isNum(q && q.p) ? (PRE[it.unit] || '') + fmt(q.p, dpOf(it, q.p)) + (SUF[it.unit] || '') : '–';
   const pf = capFit(ctx, priceTxt, w - 20 - 70, 14.5, 800, 10);
@@ -14957,15 +15051,19 @@ function capMarketImage() {
     capF(ctx, 9.5, 800); ctx.fillStyle = T.tx3; ctx.textAlign = 'center';
     ctx.fillText(String(i + 1), pad + 14, ty + 30);
     ctx.textAlign = 'left';
+    /* v4.9.9d · 종목명 ↔ 현재가 사이 빈 공간에 일일 흐름 스파크라인을 길게 — 종목명 끝에서 가격 왼쪽까지 꽉 채운다 */
     const spark = state.sparks[it.id];
     const hasSp = !!(spark && spark.length > 2);
-    const sparkW = hasSp ? 44 : 0;
     const rightX = W - pad - 12, priceW = 86;
-    const nameMax = (hasSp ? rightX - priceW - 12 - sparkW : rightX - priceW - 6) - (pad + 28);
+    const nameX = pad + 28, priceX0 = rightX - priceW;
+    const nameMax = Math.min(priceX0 - nameX - (hasSp ? 80 : 8), hasSp ? 156 : 999);
     const nf = capFit(ctx, nm(it), nameMax, 12.5, 800, 9.5);
     ctx.font = `800 ${nf.size}px ${CAP_FONT}`; ctx.fillStyle = T.tx;
-    ctx.fillText(nf.text, pad + 28, ty + 30);
-    if (hasSp) capSpark(ctx, spark, ch.cls, T, rightX - priceW - 6 - sparkW, ty + 14, sparkW, 22);
+    ctx.fillText(nf.text, nameX, ty + 30);
+    if (hasSp) {
+      const sx = nameX + ctx.measureText(nf.text).width + 12, ex = priceX0 - 10;
+      if (ex - sx >= 24) capSpark(ctx, spark, ch.cls, T, sx, ty + 11, ex - sx, 28, { lw: 2.2, r: 3 });
+    }
     const priceTxt = isNum(q && q.p) ? (PRE[it.unit] || '') + fmt(q.p, dpOf(it, q.p)) + (SUF[it.unit] || '') : '–';
     const pf = capFit(ctx, priceTxt, priceW, 14, 800, 9.5);
     ctx.font = `800 ${pf.size}px ${CAP_FONT}`;
@@ -15026,9 +15124,16 @@ function capSemiImage() {
       const q = state.quotes[it.id];
       const ch = changePair(it, q);
       const rightX = W - pad - 12, priceW = 82, changeW = 62;
-      const nf = capFit(ctx, nm(it), inner - 12 - priceW - 6 - changeW - 6 - 12, 12.5, 800, 9.5);
+      const nameX = pad + 12, priceX0 = rightX - changeW - 6 - priceW;
+      const spark = state.sparks[it.id];
+      const hasSp = !!(spark && spark.length > 2);
+      const nf = capFit(ctx, nm(it), Math.min(priceX0 - nameX - (hasSp ? 80 : 14), hasSp ? 168 : 999), 12.5, 800, 9.5);
       ctx.font = `800 ${nf.size}px ${CAP_FONT}`; ctx.fillStyle = T.tx; ctx.textAlign = 'left';
-      ctx.fillText(nf.text, pad + 12, ty + 26);
+      ctx.fillText(nf.text, nameX, ty + 26);
+      if (hasSp) {                                /* v4.9.9d · 종목명 ↔ 현재가 사이 스파크라인 */
+        const sx = nameX + ctx.measureText(nf.text).width + 12, ex = priceX0 - 8;
+        if (ex - sx >= 24) capSpark(ctx, spark, ch.cls, T, sx, ty + 8, ex - sx, 24, { lw: 2.2, r: 3 });
+      }
       const priceTxt = isNum(q && q.p) ? (PRE[it.unit] || '') + fmt(q.p, dpOf(it, q.p)) + (SUF[it.unit] || '') : '–';
       const pf = capFit(ctx, priceTxt, priceW, 13, 800, 9);
       ctx.font = `800 ${pf.size}px ${CAP_FONT}`;
