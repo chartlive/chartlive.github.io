@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.9.9p';   /* v4.9.9p · 🔍 거래소 종합 청산맵 분봉(5m/15m)+시간봉(1h) · 가로 시간축 확대·축소(핀치/휠/버튼 1×~4× · 팬) */
+const VERSION = 'v4.9.9q';   /* v4.9.9q · 🤪 날것 닉네임·일상 잡담 기도 시드(워커 v499q) · ↻ 새로고침 회전+토스트 · 🖥️ 트레이딩룸 4초 실시간 시세 + LIVE 시각 */
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');

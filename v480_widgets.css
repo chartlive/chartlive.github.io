@@ -54,6 +54,9 @@
 .w480-badge.down{ color:var(--w480-down); background:color-mix(in srgb, var(--w480-down) 12%, transparent); border-color:color-mix(in srgb, var(--w480-down) 28%, transparent); }
 .w480-mini{ flex:0 0 auto; width:28px; height:28px; border-radius:9px; display:grid; place-items:center; font-size:14px; color:var(--w480-tx2); background:var(--w480-card2); border:1px solid var(--w480-line); }
 .w480-mini:active{ transform:scale(.94); }
+/* v4.9.9q · ↻ 새로고침 버튼 피드백 — 0.6초 회전 */
+.w480-mini.spinning{ animation:w480-spin .6s linear 1; }
+@keyframes w480-spin{ from{ transform:rotate(0deg) } to{ transform:rotate(360deg) } }
 .w480-note{ margin:8px 0 0; font-size:10px; line-height:1.5; color:var(--w480-tx3); font-weight:600; }
 .w480-empty{ padding:18px 8px; text-align:center; font-size:11.5px; color:var(--w480-tx3); font-weight:600; }
 .w480-link{ color:var(--w480-accent); font-size:10.5px; font-weight:800; padding:2px 4px; }

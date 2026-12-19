@@ -45,7 +45,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '4.9.9p';
+  const VERSION = '4.9.9q';
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
   /* ── 전역 ctx ─────────────────────────────────────────── */
@@ -171,6 +171,9 @@
     kcPar: ['보합', 'Parity', '持平', 'パリティ'],
     kcNote: ['업비트 원화가 ÷ 환율 ÷ 글로벌가', 'Upbit KRW ÷ FX ÷ global price', 'Upbit 韩元价 ÷ 汇率 ÷ 全球价', 'Upbit ウォン価格 ÷ 為替 ÷ グローバル価格'],
     refresh: ['새로고침', 'Refresh', '刷新', '更新'],
+    /* v4.9.9q · ↻ 새로고침 버튼 피드백 */
+    refreshed: ['새로 불러왔어요', 'Refreshed', '已刷新', '更新しました'],
+    refreshFail: ['불러오지 못했어요', 'Could not refresh', '刷新失败', '更新できませんでした'],
 
     /* 🔥 랭킹 */
     rkTitle: ['오늘의 급등·거래대금 TOP 10', "Today's top movers & value", '今日涨幅·成交额 TOP 10', '本日の上昇・売買代金 TOP 10'],
@@ -914,11 +917,11 @@
     if (code === '1' || code === '2' || name === 'UPPER_LIMIT' || name === 'RISING') return Math.abs(v);
     return 0;
   }
-  async function naverPolling(kind, codes) {
+  async function naverPolling(kind, codes, ct) {
     const list = (Array.isArray(codes) ? codes : [codes]).map(String).filter(Boolean);
     if (!list.length) return [];
     const u = 'https://polling.finance.naver.com/api/realtime/domestic/' + kind + '/' + list.map(encodeURIComponent).join(',');
-    const j = await jget(viaProxy(u, 5), 11000);
+    const j = await jget(viaProxy(u, ct === undefined ? 5 : ct), 11000);
     const arr = (j && j.datas) || [];
     return arr.map((d) => {
       const p = num(d.closePrice);
@@ -948,6 +951,20 @@
     const d = Array.isArray(j) ? j[0] : null;
     if (!d) throw new Error('업비트 응답 없음');
     return { p: num(d.trade_price), pc: num(d.signed_change_rate) * 100, prev: num(d.prev_closing_price), at: d.trade_timestamp || Date.now(), src: '업비트' };
+  }
+  /* v4.9.9q · 여러 마켓 한 번에 — 트레이딩룸 4초 갱신용(ct 로 워커 캐시 초 제어) */
+  async function upbitTickers(markets, ct) {
+    const list = (Array.isArray(markets) ? markets : [markets]).map(String).filter(Boolean);
+    if (!list.length) return {};
+    const u = 'https://api.upbit.com/v1/ticker?markets=' + encodeURIComponent(list.join(','));
+    const j = await jget(viaProxy(u, ct === undefined ? 5 : ct), 11000);
+    const out = {};
+    (Array.isArray(j) ? j : []).forEach((d) => {
+      const p = num(d && d.trade_price);
+      if (!(p > 0)) return;
+      out[String(d.market || '')] = { p, pc: num(d.signed_change_rate) * 100, prev: num(d.prev_closing_price), at: d.trade_timestamp || Date.now(), src: '업비트' };
+    });
+    return out;
   }
   async function upbitCandles(market, count) {
     const j = await jget(viaProxy('https://api.upbit.com/v1/candles/days?market=' + encodeURIComponent(market) + '&count=' + (count || 120), 60), 14000);
@@ -3344,10 +3361,10 @@
 
   /* 🕯️ 기도매매 랜덤 닉네임 */
   const PRAYER_NICKS = {
-    ko: ['촛불대신계좌', '기도중손절', '아멘대신풀매수', '손절못하는병걸림', '한강물온도체크중', '제육볶음전문가', '99층주민', '치킨값날림', '세력다나와', '매수버튼고장남', 'ㅇㅇ(118.235)', '전세금올인함', 'xX존버맨Xx', '물타기장인', '내계좌파란불', '내일은양전이지', '떡상가즈아', '고점판독기', '공매도저격수', '오늘도라면각', '월급루팡개미', '적금깨고옴', '삼성전자노예', '계좌가결혼함', '모니터끄는남자', '모니터끄는여자', '장마감이두렵다', '고점수납기', '물타기무한반복', '손절타이밍놓침', '오늘도뇌동매매', '하락방어회장', '상투의신', '떡락전문가', '내계좌개미지옥', '비트코인노예', '한강물안들어감', '월급날이좋아', '존버는승리한다', '전업투자꿈나무', '진짜마지막매수', '계속이러다망함', '팔수없는몸이야', '주님손절은어려워', '아멘하고물렸다', '기도보다매수', '천국보다본전', '계좌에촛불켬', '손절은다음생에', '매도버튼없음', '올인원계좌', '계좌지켜주세요'],
-    en: ['CandleIsMyAccount', 'CutLossWhilePraying', 'AmenThenAllIn', 'CantCutLossDisease', 'HanRiverTempChecker', 'SpicyPorkExpert', 'Floor99Resident', 'ChickenMoneyGone', 'WhaleComeOut', 'BuyButtonBroken', 'Anonymous(118.235)', 'AllInJeonse', 'xXHodlManXx', 'AveragingDownMaster', 'MyAccountIsBlue', 'GreenTomorrowMaybe', 'ToTheMoonGaza', 'TopPicker', 'ShortSellerHunter', 'RamenAgainToday', 'SalarySlackerAnt', 'BrokeTheSavings', 'LordCutLossIsHard', 'AmenAndUnderwater', 'PrayLessBuyMore', 'RevengeBeforeHeaven', 'CandleOnMyAccount'],
-    zh: ['蜡烛不如账户', '祈祷中割肉', '阿们后满仓', '不会止损病', '汉江水温度中', '辣炒猪肉专家', '99层住户', '炸鸡钱飞了', '庄家出来', '买入键坏了', 'ㅇㅇ(118.235)', '全租押上了', 'xX死扛哥Xx', '补仓大师', '我账户是绿的', '明天一定红', '涨停冲啊', '高点探测器', '空头狙击手', '今天又吃面', '摸鱼小散', '存款取出来了', '主啊止损好难', '阿们完就被套', '祈祷不如买入', '本钱比天堂重要', '账户点蜡烛了'],
-    ja: ['ロウソクより口座', '祈りながら損切り', 'アーメンで全力買い', '損切りできない病', '漢江水温チェック中', '豚肉炒め専門家', '99階住民', 'チキン代消えた', '仕手よ出てこい', '買いボタン故障中', 'ㅇㅇ(118.235)', '全財産オルイン', 'xX塩漬けマンXx', 'ナンピンの達人', '私の口座は青信号', '明日は上がる', 'ストップ高行け', '高値探知機', '空売り狙撃手', '今日もラーメン', '給料泥棒アリ', '貯金崩しました', '神様損切りは辛い', 'アーメンで塩漬け', '祈りより買い', '天国より元本', '口座にロウソク'],
+    ko: ['촛불대신계좌', '기도중손절', '아멘대신풀매수', '손절못하는병걸림', '한강물온도체크중', '제육볶음전문가', '99층주민', '치킨값날림', '세력다나와', '매수버튼고장남', 'ㅇㅇ(118.235)', '전세금올인함', 'xX존버맨Xx', '물타기장인', '내계좌파란불', '내일은양전이지', '떡상가즈아', '고점판독기', '공매도저격수', '오늘도라면각', '월급루팡개미', '적금깨고옴', '삼성전자노예', '계좌가결혼함', '모니터끄는남자', '모니터끄는여자', '장마감이두렵다', '고점수납기', '물타기무한반복', '손절타이밍놓침', '오늘도뇌동매매', '하락방어회장', '상투의신', '떡락전문가', '내계좌개미지옥', '비트코인노예', '한강물안들어감', '월급날이좋아', '존버는승리한다', '전업투자꿈나무', '진짜마지막매수', '계속이러다망함', '팔수없는몸이야', '주님손절은어려워', '아멘하고물렸다', '기도보다매수', '천국보다본전', '계좌에촛불켬', '손절은다음생에', '매도버튼없음', '올인원계좌', '계좌지켜주세요', '28478', '1234', '3736618283', '0000', '7777', '9910', '4821', '55', '1', '8282', '0912', '3939', '1010', '2002', '7474', '33', '990', '1212', '5566', '123', 'Dhshsjdjs', 'asdfgh', 'qwer82', 'dkssud', 'zxcv', 'kkk', 'test123', 'aaa', 'hello99', 'jkl', 'werty', 'asdf', 'qwerty', 'hmm', 'okok', '규ㅗ너런', 'ㅁㄴㅇㄹ', 'ㅅㄷㄴㅅ', 'ㅇㅇ', 'ㄱㄱ', 'ㅂㅂ', 'ㄴㄴ', 'ㅎㅎ', 'ㅋㅋㅋ', '오호', '음', 'ㅏㅏ', 'ㄷㄷ', 'ㅠㅠ', '김', '이', '박', '밥먹자', '배고파', '잠온다', '치킨', '제육', '고양이', '민초', '칼퇴', '비옴', '추워', '졸림', '커피', '라면'],
+    en: ['CandleIsMyAccount', 'CutLossWhilePraying', 'AmenThenAllIn', 'CantCutLossDisease', 'HanRiverTempChecker', 'SpicyPorkExpert', 'Floor99Resident', 'ChickenMoneyGone', 'WhaleComeOut', 'BuyButtonBroken', 'Anonymous(118.235)', 'AllInJeonse', 'xXHodlManXx', 'AveragingDownMaster', 'MyAccountIsBlue', 'GreenTomorrowMaybe', 'ToTheMoonGaza', 'TopPicker', 'ShortSellerHunter', 'RamenAgainToday', 'SalarySlackerAnt', 'BrokeTheSavings', 'LordCutLossIsHard', 'AmenAndUnderwater', 'PrayLessBuyMore', 'RevengeBeforeHeaven', 'CandleOnMyAccount', '28478','1234','asdfgh','qqq','ㅇㅇ','ㅋㅋㅋ','kkk','test1'],
+    zh: ['蜡烛不如账户', '祈祷中割肉', '阿们后满仓', '不会止损病', '汉江水温度中', '辣炒猪肉专家', '99层住户', '炸鸡钱飞了', '庄家出来', '买入键坏了', 'ㅇㅇ(118.235)', '全租押上了', 'xX死扛哥Xx', '补仓大师', '我账户是绿的', '明天一定红', '涨停冲啊', '高点探测器', '空头狙击手', '今天又吃面', '摸鱼小散', '存款取出来了', '主啊止损好难', '阿们完就被套', '祈祷不如买入', '本钱比天堂重要', '账户点蜡烛了', '28478','1234','ㅇㅇ','ㅋㅋㅋ','aaa','123','1' ],
+    ja: ['ロウソクより口座', '祈りながら損切り', 'アーメンで全力買い', '損切りできない病', '漢江水温チェック中', '豚肉炒め専門家', '99階住民', 'チキン代消えた', '仕手よ出てこい', '買いボタン故障中', 'ㅇㅇ(118.235)', '全財産オルイン', 'xX塩漬けマンXx', 'ナンピンの達人', '私の口座は青信号', '明日は上がる', 'ストップ高行け', '高値探知機', '空売り狙撃手', '今日もラーメン', '給料泥棒アリ', '貯金崩しました', '神様損切りは辛い', 'アーメンで塩漬け', '祈りより買い', '天国より元本', '口座にロウソク', '28478','1234','ㅇㅇ','ㅋㅋㅋ','jjj','555','0' ],
   };
   function prayerNick() {
     const pool = PRAYER_NICKS[LANG] || PRAYER_NICKS.ko;
@@ -3469,7 +3486,7 @@
     async function load() {
       try {
         const r = await plazaReq('GET', '/plaza/posts?clientId=' + encodeURIComponent(plazaCid()));
-        if (!alive) return;
+        if (!alive) return false;
         if (!r.ok || !r.j.ok) throw new Error('bad');
         posts = Array.isArray(r.j.posts) ? r.j.posts : [];
         posts.forEach((p) => { const mm = mineArrOf(p.mine); if (mm.length) mineMap[p.id] = mm; else delete mineMap[p.id]; });
@@ -3477,12 +3494,26 @@
         loaded = true;
         noteEl.textContent = T('bmNote');
         paint();
+        return true;
       } catch (_) {
-        if (!alive) return;
+        if (!alive) return false;
         if (!posts.length) {
           listEl.innerHTML = `<li class="w480-empty">${esc(T('bmLoadFail'))}<button type="button" class="w480-link" data-retry="1">${esc(T('retry'))}</button></li>`;
         }
+        return false;
       }
+    }
+    /* v4.9.9q · ↻ 새로고침 피드백 — 0.6초 회전 + 결과 토스트(4개국어) */
+    let refreshing = false;
+    async function manualRefresh() {
+      if (refreshing) return;
+      refreshing = true;
+      refreshBtn.classList.remove('spinning'); void refreshBtn.offsetWidth; refreshBtn.classList.add('spinning');
+      setTimeout(() => { try { refreshBtn.classList.remove('spinning'); } catch (_) {} }, 600);
+      try {
+        const ok = await load();
+        if (alive) toast(T(ok ? 'refreshed' : 'refreshFail'));
+      } finally { refreshing = false; }
     }
     const rxBusy = {};
     async function react(id, type) {
@@ -3663,7 +3694,7 @@
       if (rb) { const li = rb.closest('[data-id]'); if (li) react(li.getAttribute('data-id'), rb.getAttribute('data-rx')); return; }
       if (t.closest('[data-retry]')) load();
     });
-    refreshBtn.addEventListener('click', () => load());
+    refreshBtn.addEventListener('click', manualRefresh);
     load();
     const timer = setInterval(() => { if (document.visibilityState !== 'hidden') load(); }, 25000);
     const offVis = onVisible(() => load());
@@ -4142,6 +4173,7 @@
     '물타기 각인가', '주말이 제일 무서워', '매도 버튼 어디 있냐', '숨 고르고 다시 본다',
     '고점에서 샀지만 아멘', '내 손가락을 누가 잡아줘', '저놈들 또 파냐', '작두 탈 준비 됐다',
     '적금 깨야 하나', '아 몰라 존버한다', '기뻐하고 감사하자', '오늘 밥은 라면이다',
+    '배고프다 뭐먹지', '아 월요일 오지마', '커피 3잔째', '잠이 안 온다', '누구 있음?',
   ];
   let THREE_PROMISE = null;
   function loadThreeOnce() {
@@ -4200,9 +4232,9 @@
   const CH_NPC_DEFS = [
     { nick: '손절못하는병걸림', outfit: 0x3f6fd8, sex: 'male', x0: -1.6, z0: -4.3, role: 'altar', state: 'pray', dir: Math.PI },
     { nick: '제육볶음전문가', outfit: 0x2f9e6e, sex: 'female', x0: 3.1, z0: 1.14, role: 'pew', state: 'sit', seat: '2-1-1' },
-    { nick: '한강물온도체크중', outfit: 0xc2662e, sex: 'male', x0: 0, z0: 7.2, role: 'walker', state: 'walk', walkTo: { x: 0, z: 3.1 }, dir: Math.PI },
-    { nick: 'xX존버맨Xx', outfit: 0x8a58cf, sex: 'male', x0: 1.5, z0: -4.3, role: 'prayer', state: 'idle', dir: Math.PI },
-    { nick: '적금깨고옴', outfit: 0xb83f60, sex: 'female', x0: 0, z0: 5.4, role: 'praiser', state: 'praise', dir: Math.PI },
+    { nick: '28478', outfit: 0xc2662e, sex: 'male', x0: 0, z0: 7.2, role: 'walker', state: 'walk', walkTo: { x: 0, z: 3.1 }, dir: Math.PI },
+    { nick: 'Dhshsjdjs', outfit: 0x8a58cf, sex: 'male', x0: 1.5, z0: -4.3, role: 'prayer', state: 'idle', dir: Math.PI },
+    { nick: '규ㅗ너런', outfit: 0xb83f60, sex: 'female', x0: 0, z0: 5.4, role: 'praiser', state: 'praise', dir: Math.PI },
   ];
   /* NPC 말풍선 폴백 — 기도 목록이 비었을 때 쓰는 기독교+개미 감성 기도 */
   const CH_FALLBACK_PRAYERS = [
@@ -6560,9 +6592,9 @@
   /* v4.9.7 · 법당 NPC — 뻔한 법명 대신 종토방 이상한 닉네임 + 날것 말풍선 */
   const TP_NPC_DEFS = [
     { nick: '99층주민', outfit: 0x2f9e6e, sex: 'female', x: -2.8, z: 1.6, dir: Math.PI, state: 'sit' },
-    { nick: '물타기장인', outfit: 0xb83f60, sex: 'female', x: 2.8, z: 1.6, dir: Math.PI, state: 'sit' },
-    { nick: '공매도저격수', outfit: 0x8a58cf, sex: 'male', x: 2.5, z: -2.9, dir: Math.PI, state: 'stand' },
-    { nick: '오늘도라면각', outfit: 0xc2662e, sex: 'male', x: -1.4, z: 4.3, dir: Math.PI / 2, state: 'walk' },
+    { nick: '1234', outfit: 0xb83f60, sex: 'female', x: 2.8, z: 1.6, dir: Math.PI, state: 'sit' },
+    { nick: 'ㅁㄴㅇㄹ', outfit: 0x8a58cf, sex: 'male', x: 2.5, z: -2.9, dir: Math.PI, state: 'stand' },
+    { nick: '3736618283', outfit: 0xc2662e, sex: 'male', x: -1.4, z: 4.3, dir: Math.PI / 2, state: 'walk' },
   ];
   /* v4.9.7 · 법당 NPC 말풍선 — 108배·목탁·연등 사이로 튀어나오는 찐 개미 한 마디 (한 번에 한 명만) */
   const TP_SHORT_SAY = [
@@ -6573,6 +6605,7 @@
     '저놈들 또 파냐', '기관들 도망갔냐', '숨만 쉬어도 계좌가 조여온다', '연등 끄러 갑니다',
     '주식이 수행이다', '매도 버튼 어디 있냐', '내 계좌 좀 보시면 안 될까요', '떡상 가즈아',
     '한강물 온도 궁금하네', '오늘도 멘탈 지켰다', '집중력 3초', '적금 깨야 하나',
+    '밖 개추움', '점심 제육', '아 심심해', '화장실 가고싶다',
   ];
   function tpCollides(x, z) {
     if (x < TP_BOUNDS.xMin || x > TP_BOUNDS.xMax || z < TP_BOUNDS.zMin || z > TP_BOUNDS.zMax) return true;
@@ -7393,41 +7426,131 @@
       },
     };
   }
+  const SP_LIVE_MS = 4000;   /* v4.9.9q · 트레이딩룸 6모니터 실시간 시세 갱신 주기(ms) */
+  /* v4.9.9q · 트레이딩룸 6모니터 — 주식: 코스피·코스닥·삼성전자·SK하이닉스·나스닥100·원/달러
+     코인: BTC·ETH·SOL·XRP·DOGE·김치프리미엄. 4초마다 spTradeQuotes 로 시세만 가볍게 다시 받는다.
+     · id = 앱 state.quotes 키(실패 시 보완용 · 코인은 업비트 WebSocket 실시간이 1순위)
+     · s = 미니 차트용 일봉 시리즈(위젯 mem 캐시 10분) — 새 시세는 꼬리에 이어 붙어 선이 살아 움직인다 */
   const SP_TRADE_DEFS = {
     stock: [
-      { key: 'kospi', name: '코스피', sub: 'KOSPI', kind: 'pt', q: () => naverIndexQuote('KOSPI'), s: () => naverSeries('index', 'KOSPI', 60) },
-      { key: 'ixic', name: '나스닥', sub: 'NASDAQ', kind: 'pt', q: () => yahooQuote('^IXIC'), s: () => yahooSeries('^IXIC', 60) },
-      { key: 'samsung', name: '삼성전자', sub: '005930', kind: 'krw', q: () => naverStockQuote('005930'), s: () => naverSeries('item', '005930', 60) },
-      { key: 'nvda', name: '엔비디아', sub: 'NVDA', kind: 'usd', q: () => yahooQuote('NVDA'), s: () => yahooSeries('NVDA', 60) },
-      {
-        key: 'k200f', name: 'K200 선물', sub: 'FUT', kind: 'pt',
-        q: async () => { const a = await futuresQuote(); const f = (a || []).find((x) => x.id === 'kospi200'); return f && isNum(num(f.price)) ? { p: num(f.price), pc: num(f.changePct) } : null; },
-        s: null,
-      },
-      { key: 'usdkrw', name: '원/달러', sub: 'FX', kind: 'won', q: () => usdkrw(), s: null },
+      { key: 'kospi', id: 'kospi', name: '코스피', sub: 'KOSPI', kind: 'pt', s: () => naverSeries('index', 'KOSPI', 60) },
+      { key: 'kosdaq', id: 'kosdaq', name: '코스닥', sub: 'KOSDAQ', kind: 'pt', s: () => naverSeries('index', 'KOSDAQ', 60) },
+      { key: 'samsung', id: 'samsung', name: '삼성전자', sub: '005930', kind: 'krw', s: () => naverSeries('item', '005930', 60) },
+      { key: 'hynix', id: 'hynix', name: 'SK하이닉스', sub: '000660', kind: 'krw', s: () => naverSeries('item', '000660', 60) },
+      { key: 'ndx', id: 'ndx', name: '나스닥100', sub: 'NDX', kind: 'pt', s: () => yahooSeries('^NDX', 60) },
+      { key: 'usdkrw', id: 'usdkrw', name: '원/달러', sub: 'FX', kind: 'won', s: null },
     ],
     coin: [
-      { key: 'btc', name: '비트코인', sub: 'BTC', kind: 'krw', q: () => upbitTicker('KRW-BTC'), s: () => upbitCandles('KRW-BTC', 60) },
-      { key: 'eth', name: '이더리움', sub: 'ETH', kind: 'krw', q: () => upbitTicker('KRW-ETH'), s: () => upbitCandles('KRW-ETH', 60) },
-      { key: 'sol', name: '솔라나', sub: 'SOL', kind: 'krw', q: () => upbitTicker('KRW-SOL'), s: () => upbitCandles('KRW-SOL', 60) },
-      { key: 'xrp', name: '리플', sub: 'XRP', kind: 'krw', q: () => upbitTicker('KRW-XRP'), s: () => upbitCandles('KRW-XRP', 60) },
-      { key: 'doge', name: '도지코인', sub: 'DOGE', kind: 'krw', q: () => upbitTicker('KRW-DOGE'), s: () => upbitCandles('KRW-DOGE', 60) },
-      {
-        key: 'kimchi', name: '김치프리미엄', sub: 'KIMP', kind: 'pct',
-        q: async () => { const k = await kimchi(); return { p: k.premium, pc: k.premium }; },
-        s: null,
-      },
+      { key: 'btc', id: 'btc', name: '비트코인', sub: 'BTC', kind: 'krw', s: () => upbitCandles('KRW-BTC', 60) },
+      { key: 'eth', id: 'eth', name: '이더리움', sub: 'ETH', kind: 'krw', s: () => upbitCandles('KRW-ETH', 60) },
+      { key: 'sol', id: 'sol', name: '솔라나', sub: 'SOL', kind: 'krw', s: () => upbitCandles('KRW-SOL', 60) },
+      { key: 'xrp', id: 'xrp', name: '리플', sub: 'XRP', kind: 'krw', s: () => upbitCandles('KRW-XRP', 60) },
+      { key: 'doge', id: 'doge', name: '도지코인', sub: 'DOGE', kind: 'krw', s: () => upbitCandles('KRW-DOGE', 60) },
+      { key: 'kimchi', id: '', name: '김치프리미엄', sub: 'KIMP', kind: 'pct', s: null },
     ],
   };
+  /* CNBC 여러 심볼 한 번에 — 워커 프록시 캐시 ct 초(기본 3초) */
+  async function spCnbcBatch(syms, ct) {
+    const list = (Array.isArray(syms) ? syms : [syms]).filter(Boolean);
+    if (!list.length) return {};
+    const u = 'https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=' +
+      encodeURIComponent(list.join('|')) +
+      '&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&events=1';
+    const j = await jget(viaProxy(u, ct === undefined ? 3 : ct), 9000);
+    const q = j && j.FormattedQuoteResult && j.FormattedQuoteResult.FormattedQuote;
+    const arr = Array.isArray(q) ? q : (q ? [q] : []);
+    const out = {};
+    arr.forEach((d) => {
+      if (!d || d.code !== 0) return;
+      const p = num(d.last);
+      if (!(p > 0)) return;
+      const c = num(d.change);
+      const prev = isNum(c) ? p - c : num(d.previous_day_closing);
+      out[String(d.symbol || '').toUpperCase()] = { p, pc: num(d.change_pct), prev, src: 'CNBC' };
+    });
+    return out;
+  }
+  /* v4.9.9q · 6모니터 최신 시세만 가볍게 — 4초마다 호출(주식: 네이버 2콜 + CNBC 1콜 · 코인: 앱 WS 실시간 우선, 없으면 업비트 1콜) */
+  async function spTradeQuotes(mode) {
+    const out = {};
+    const qs = cval('quotes', null) || {};
+    const put = (key, q) => { if (q && isNum(num(q.p)) && num(q.p) > 0) out[key] = { p: num(q.p), pc: num(q.pc) }; };
+    if (mode === 'coin') {
+      /* 1) 앱 state.quotes — 업비트 WebSocket 실시간(1초 이내). 최근 60초 안 받은 값만 신뢰 */
+      const defs = [['btc', 'KRW-BTC'], ['eth', 'KRW-ETH'], ['sol', 'KRW-SOL'], ['xrp', 'KRW-XRP'], ['doge', 'KRW-DOGE']];
+      const missing = [];
+      defs.forEach(([id, market]) => {
+        const q = qs[id];
+        const fresh = q && isNum(num(q.p)) && num(q.p) > 0 && isNum(num(q.ts)) && Math.abs(Date.now() - num(q.ts)) < 60000;
+        if (fresh) out[id] = { p: num(q.p), pc: num(q.pc) };
+        else missing.push([id, market]);
+      });
+      /* 2) 앱 시세가 없거나 오래됐으면 업비트 공개 API 한 번에 */
+      if (missing.length) {
+        const t = await upbitTickers(missing.map((m) => m[1]), 3).catch(() => ({}));
+        missing.forEach(([id, market]) => {
+          const d = t[market];
+          if (d && isNum(d.p)) out[id] = { p: d.p, pc: d.pc };
+          else put(id, qs[id]);
+        });
+      }
+      /* 3) 김치프리미엄 = 업비트 BTC ÷ 원/달러 ÷ 글로벌 BTC - 1 */
+      let kr = out.btc ? out.btc.p : NaN;
+      const usdCtx = cval('usd', null) || {};
+      let us = num(usdCtx.btc && usdCtx.btc.p);
+      let fx = NaN;
+      const fq = qs.usdkrw;
+      if (fq && isNum(num(fq.p)) && num(fq.p) > 0 && isNum(num(fq.ts)) && Math.abs(Date.now() - num(fq.ts)) < 180000) fx = num(fq.p);
+      if (!(fx > 0)) {
+        const c = await spCnbcBatch(['KRW='], 3).catch(() => ({}));
+        fx = c['KRW='] ? c['KRW='].p : NaN;
+      }
+      if (!(us > 0)) {
+        const y = await yahooQuote('BTC-USD').catch(() => null);
+        us = y ? y.p : NaN;
+      }
+      if (isNum(kr) && kr > 0 && isNum(us) && us > 0 && isNum(fx) && fx > 0) {
+        const prem = (kr / fx / us - 1) * 100;
+        out.kimchi = { p: prem, pc: prem };
+      } else {
+        const k = await kimchi().catch(() => null);
+        if (k && isNum(k.premium)) out.kimchi = { p: k.premium, pc: k.premium };
+      }
+      return out;
+    }
+    /* 주식 모드 — 네이버(지수 2·종목 2) + CNBC(나스닥100·원/달러) 를 동시에 한 번씩 */
+    const got = await Promise.all([
+      naverPolling('index', ['KOSPI', 'KOSDAQ'], 3).catch(() => []),
+      naverPolling('stock', ['005930', '000660'], 3).catch(() => []),
+      spCnbcBatch(['.NDX', 'KRW='], 3).catch(() => ({})),
+    ]);
+    const idx = got[0] || [], stk = got[1] || [], cn = got[2] || {};
+    idx.forEach((q) => {
+      const c = String((q && q.code) || '').toUpperCase();
+      if (c === 'KOSPI') put('kospi', q);
+      else if (c === 'KOSDAQ') put('kosdaq', q);
+    });
+    stk.forEach((q) => {
+      const c = String((q && q.code) || '');
+      if (c === '005930') put('samsung', q);
+      else if (c === '000660') put('hynix', q);
+    });
+    put('ndx', cn['.NDX'] || cn['NDX']);
+    put('usdkrw', cn['KRW=']);
+    /* 직접 조회가 비었으면 앱 state.quotes 로 보완 */
+    [['kospi', 'kospi'], ['kosdaq', 'kosdaq'], ['samsung', 'samsung'], ['hynix', 'hynix'], ['ndx', 'ndx'], ['usdkrw', 'usdkrw']].forEach(([key, id]) => {
+      if (out[key]) return;
+      put(key, qs[id]);
+    });
+    return out;
+  }
   async function spTradeRows(mode) {
     const defs = SP_TRADE_DEFS[mode] || SP_TRADE_DEFS.stock;
+    const qm = await spTradeQuotes(mode).catch(() => ({}));
     return Promise.all(defs.map(async (d) => {
-      const got = await Promise.all([
-        d.q().catch(() => null),
-        d.s ? d.s().catch(() => []) : Promise.resolve([]),
-      ]);
-      const q = got[0], ser = got[1];
+      const ser = d.s ? await d.s().catch(() => []) : [];
       const series = (ser || []).map((x) => num(x && x.c)).filter((v) => isNum(v)).slice(-40);
+      const q = qm[d.key];
       return {
         key: d.key, name: d.name, sub: d.sub, kind: d.kind,
         p: q ? num(q.p) : NaN, pc: q ? num(q.pc) : NaN, series,
@@ -7667,7 +7790,7 @@
       spBubble(g, w * 0.5, h * 0.545, st.bub, { size: Math.max(9, u * 0.15), maxW: w * 0.34, w });
     }
     spVignette(g, w, h, 0.5);
-    /* 상단 칩 */
+    /* 상단 칩 — 모드 라벨(왼쪽) + LIVE · HH:MM:SS 갱신 시각(오른쪽 · v4.9.9q) */
     g.font = '800 ' + (u * 0.16).toFixed(1) + 'px ' + FONT;
     const lbl = (st.mode === 'coin' ? '🪙 ' : '📈 ') + T(st.mode === 'coin' ? 'trModeCoin' : 'trModeStock') + ' · ' + T('trNote');
     const lw = g.measureText(lbl).width + u * 0.16;
@@ -7675,6 +7798,18 @@
     g.fillStyle = 'rgba(6,10,18,.72)'; g.fill();
     g.strokeStyle = 'rgba(140,180,230,.32)'; g.lineWidth = 1; g.stroke();
     g.fillStyle = '#cfe0f5'; g.fillText(lbl, w * 0.04 + u * 0.08, h * 0.015 + u * 0.135);
+    if (st.liveAt) {
+      const dot = 0.45 + 0.55 * Math.abs(Math.sin(t * 2.2));
+      const liveTxt = '● LIVE · ' + kstHMS(st.liveAt);
+      g.font = '850 ' + Math.max(7, u * 0.14).toFixed(1) + 'px ' + FONT;
+      const l2 = g.measureText(liveTxt).width + u * 0.16;
+      const rx = w * 0.96 - l2;
+      spRound(g, rx, h * 0.015, l2, u * 0.19, u * 0.09);
+      g.fillStyle = 'rgba(6,14,10,.78)'; g.fill();
+      g.strokeStyle = 'rgba(90,230,150,.42)'; g.lineWidth = 1; g.stroke();
+      g.fillStyle = 'rgba(125,255,176,' + dot.toFixed(3) + ')';
+      g.fillText(liveTxt, rx + u * 0.08, h * 0.015 + u * 0.135);
+    }
   }
   function mountTrading(host, opts) {
     const o = opts || {};
@@ -7706,17 +7841,48 @@
       mode: 'stock', rows: [], loaded: false, loading: false, sit: true,
       act: '', actT: 0, bub: '', bubUntil: -1, flash: '', flashT: 0,
       ramenT: 0, coffeeT: 0, sleepOn: false, drink: null, t: 0,
+      liveAt: 0, liveN: 0, liveErr: 0,   /* v4.9.9q · 마지막 시세 갱신 시각(ms) · 성공 횟수 */
     };
     let alive = true, tmr = 0;
-    async function load(mode, force) {
-      if (st.mode !== mode || force) { st.rows = []; }
-      st.mode = mode;
+    /* v4.9.9q · 실시간 시세 — 모드가 바뀔 때만 전체(시세+미니 차트 일봉)를 다시 받고,
+       4초마다 refreshQuotes() 가 시세만 가볍게 다시 받아 숫자·등락률·차트 꼬리를 갱신한다 */
+    async function load(mode) {
+      if (st.mode !== mode) { st.mode = mode; st.rows = []; st.loaded = false; st.liveAt = 0; }
+      if (st.loading) return false;
       st.loading = true;
       try { rig.resize(); } catch (_) {}
       const rows = await spTradeRows(mode).catch(() => []);
-      if (!alive || st.mode !== mode) return;
-      st.rows = rows; st.loaded = true; st.loading = false;
+      if (!alive || st.mode !== mode) { st.loading = false; return false; }
+      st.loading = false;
+      if (rows && rows.length) {
+        st.rows = rows.map((nr) => {
+          const old = (st.rows || []).find((x) => x.key === nr.key);
+          if (old && old.series && old.series.length) nr.series = old.series;   /* 같은 모드면 차트 꼬리 보존 */
+          return nr;
+        });
+        st.loaded = true;
+        st.liveAt = Date.now();
+        st.liveN++;
+      }
       try { rig.resize(); } catch (_) {}
+      return !!(rows && rows.length);
+    }
+    async function refreshQuotes() {
+      const mode = st.mode;
+      const qm = await spTradeQuotes(mode).catch(() => null);
+      if (!alive || st.mode !== mode || !qm) return false;
+      let any = false;
+      for (let i = 0; i < st.rows.length; i++) {
+        const r = st.rows[i];
+        const q = qm[r.key];
+        if (!q || !isNum(num(q.p))) continue;
+        any = true;
+        r.p = num(q.p);
+        if (isNum(num(q.pc))) r.pc = num(q.pc);
+        r.series = (r.series || []).concat(r.p).slice(-40);   /* 라이브 꼬리 — 미니 차트 선이 살아 움직인다 */
+      }
+      if (any) { st.liveAt = Date.now(); st.liveN++; st.liveErr = 0; } else st.liveErr++;
+      return any;
     }
     const rig = spCanvasRig(cv, (g, S, dt) => {
       st.t = S.t;
@@ -7735,7 +7901,7 @@
         const m = mb.getAttribute('data-mode');
         if (m === st.mode && st.loaded) return;
         Array.prototype.forEach.call(host.querySelectorAll('[data-mode]'), (n) => n.classList.toggle('on', n === mb));
-        load(m, true);
+        load(m);
         spClack(0.08);
         return;
       }
@@ -7774,9 +7940,15 @@
       el: host, st, rig,
       activate() {
         rig.pause(false);
-        if (!st.loaded && !st.loading) load(st.mode, true);
+        if (!st.loaded && !st.loading) load(st.mode);
         try { rig.resize(); } catch (_) {}
-        try { if (!tmr) tmr = setInterval(() => { if (!document.hidden && !rig.S.paused) load(st.mode, true); }, 60000); } catch (_) {}
+        try {
+          if (!tmr) tmr = setInterval(() => {
+            if (!alive || document.hidden || rig.S.paused) return;
+            if (!st.loaded) { if (!st.loading) load(st.mode); return; }
+            refreshQuotes();
+          }, SP_LIVE_MS);
+        } catch (_) {}
       },
       deactivate() { rig.pause(true); },
       refresh() {
@@ -8090,9 +8262,9 @@
   const HG_TABLE = { x: -4.4, z: 2.5 };
   /* v4.9.7 · 한강 NPC — 이상한 닉네임 + 날것 말풍선 */
   const HG_NPC_DEFS = [
-    { nick: '월급루팡개미', outfit: 0x3f8f6e, sex: 'female', x: -3.4, z: -0.45, dir: Math.PI, state: 'rail' },
+    { nick: '8282', outfit: 0x3f8f6e, sex: 'female', x: -3.4, z: -0.45, dir: Math.PI, state: 'rail' },
     { nick: '치킨값날림', outfit: 0xb85a2e, sex: 'male', x: 4.4, z: 2.62, dir: Math.PI, state: 'bench' },
-    { nick: '내계좌파란불', outfit: 0x8a58cf, sex: 'female', x: -1.5, z: 1.3, dir: Math.PI / 2, state: 'walk' },
+    { nick: '졸리다', outfit: 0x8a58cf, sex: 'female', x: -1.5, z: 1.3, dir: Math.PI / 2, state: 'walk' },
   ];
   /* v4.9.7 · 한강 NPC 말풍선 — 라면·수온·야경 사이로 튀어나오는 찐 개미 한 마디 (한 번에 한 명만) */
   const HG_SHORT_SAY = [
@@ -8103,6 +8275,7 @@
     '적금 깨야 하나', '오늘도 멘탈 지켰다', '아 몰라 존버한다', '물온도 재러 왔습니다',
     '라면 사리 하나만 더', '기관들 도망갔냐', '내 계좌 좀 보시면 안 될까요', '여기 물 진짜 차갑네',
     '상한가 한 번만', '저놈들 또 파냐', '집중력 3초', '떡상 가즈아',
+    '치킨 시킬까 말까', '오늘 저녁 삼겹살', '졸리다 집에가고싶다', '테스트',
   ];
   function hgCollides(x, z) {
     if (x < HG_BOUNDS.xMin || x > HG_BOUNDS.xMax || z < HG_BOUNDS.zMin || z > HG_BOUNDS.zMax) return true;
@@ -9205,7 +9378,7 @@
           tabs: tabEls.map((b) => ({ key: b.getAttribute('data-space'), on: b.classList.contains('on'), txt: b.textContent.trim() })),
           church,
           temple: (() => { const g = (acts.temple.getState ? acts.temple.getState() : null) || { bows: acts.temple.st.bows, lit: acts.temple.st.lit, med: acts.temple.st.med, bub: acts.temple.st.bub }; return Object.assign({}, g, { bows: acts.temple.st.bows, lit: acts.temple.st.lit, med: acts.temple.st.med, bub: acts.temple.st.bub }); })(),
-          trading: { mode: acts.trading.st.mode, rows: acts.trading.st.rows.map((r) => ({ name: r.name, p: r.p, pc: r.pc, n: r.series.length })), sit: acts.trading.st.sit, sleep: acts.trading.st.sleepOn, act: acts.trading.st.act, ramen: acts.trading.st.ramenT > 0, coffee: acts.trading.st.coffeeT > 0 },
+          trading: { mode: acts.trading.st.mode, rows: acts.trading.st.rows.map((r) => ({ key: r.key, name: r.name, p: r.p, pc: r.pc, n: r.series.length, last: r.series.length ? r.series[r.series.length - 1] : null })), sit: acts.trading.st.sit, sleep: acts.trading.st.sleepOn, act: acts.trading.st.act, ramen: acts.trading.st.ramenT > 0, coffee: acts.trading.st.coffeeT > 0, liveAt: acts.trading.st.liveAt, liveN: acts.trading.st.liveN, loaded: acts.trading.st.loaded, loading: acts.trading.st.loading },
           hangang: (() => { const g = (acts.hangang.getState ? acts.hangang.getState() : null) || { temp: acts.hangang.st.temp, where: acts.hangang.st.tempWhere, rail: acts.hangang.st.railOn, act: acts.hangang.st.act, ramen: acts.hangang.st.ramenT > 0 }; g.where = acts.hangang.st.tempWhere; g.rail = !!acts.hangang.st.railOn; g.act = acts.hangang.st.act; g.ramen = acts.hangang.st.ramenT > 0; return g; })(),
         };
       },
@@ -9358,18 +9531,32 @@
     async function load() {
       try {
         const r = await plazaReq('GET', '/prayer/list?clientId=' + encodeURIComponent(plazaCid()));
-        if (!alive) return;
+        if (!alive) return false;
         if (!r.ok || !r.j || !r.j.ok) throw new Error('bad');
         items = Array.isArray(r.j.items) ? r.j.items : [];
         loaded = true;
         noteEl.textContent = T('prNote');
         paint();
+        return true;
       } catch (_) {
-        if (!alive) return;
+        if (!alive) return false;
         if (!items.length) {
           listEl.innerHTML = `<li class="w480-empty">${esc(T('prLoadFail'))}<button type="button" class="w480-link" data-retry="1">${esc(T('retry'))}</button></li>`;
         }
+        return false;
       }
+    }
+    /* v4.9.9q · ↻ 새로고침 피드백 — 0.6초 회전 + 결과 토스트(4개국어) */
+    let refreshing = false;
+    async function manualRefresh() {
+      if (refreshing) return;
+      refreshing = true;
+      refreshBtn.classList.remove('spinning'); void refreshBtn.offsetWidth; refreshBtn.classList.add('spinning');
+      setTimeout(() => { try { refreshBtn.classList.remove('spinning'); } catch (_) {} }, 600);
+      try {
+        const ok = await load();
+        if (alive) toast(T(ok ? 'refreshed' : 'refreshFail'));
+      } finally { refreshing = false; }
     }
 
     async function amen(id) {
@@ -9520,7 +9707,7 @@
       if (am) { amen(am.getAttribute('data-amen')); return; }
       if (t.closest('[data-retry]')) load();
     });
-    refreshBtn.addEventListener('click', () => load());
+    refreshBtn.addEventListener('click', manualRefresh);
     load();
     const timer = setInterval(() => { if (document.visibilityState !== 'hidden') load(); }, 25000);
     const offVis = onVisible(() => load());
