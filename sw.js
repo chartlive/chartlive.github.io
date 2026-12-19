@@ -190,7 +190,7 @@
  *          책상(풀매수·손절·라면·커피·일어나기) · 침대(눕기+Zzz+디밍) · 소파·TV · 미니바(컵라면·에스프레소·맥주) · 창가 뷰 ·
  *          WebGL 불가 시 기존 2D 폴백 유지 · LIVE · HH:MM:SS 배지 유지 · 전 ?v= 쿼리 4.10.0 · 캐시 ml-v4.10.0.
  */
-const VERSION = 'ml-v4.10.0';
+const VERSION = 'ml-v4.10.1';
 const SHELL = [
   './',
   './index.html',

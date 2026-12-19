@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.10.0';   /* v4.10.0 · 🏰 3D 초호화 펜트하우스 트레이딩룸 — 낮/밤 · 6모니터 실시간 · 남/녀 3D 아바타 · 바닥 탭 이동 · 구역 액션 */   /* v4.9.9q · 🤪 날것 닉네임·일상 잡담 기도 시드(워커 v499q) · ↻ 새로고침 회전+토스트 · 🖥️ 트레이딩룸 4초 실시간 시세 + LIVE 시각 */
+const VERSION = 'v4.10.1';   /* v4.10.0 · 🏰 3D 초호화 펜트하우스 트레이딩룸 — 낮/밤 · 6모니터 실시간 · 남/녀 3D 아바타 · 바닥 탭 이동 · 구역 액션 */   /* v4.9.9q · 🤪 날것 닉네임·일상 잡담 기도 시드(워커 v499q) · ↻ 새로고침 회전+토스트 · 🖥️ 트레이딩룸 4초 실시간 시세 + LIVE 시각 */
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');
@@ -8380,7 +8380,8 @@ const CAL_L = {
     none:'이 조건에 맞는 일정이 없어요', official:'📌 다음 주요 공식 일정', more:(n) => `공식 일정 ${n}개 더 보기`,
     loading:'일정을 불러오는 중…', fail:'일정을 불러오지 못했어요 · 잠시 후 다시 시도해 주세요', retry:'다시 시도',
     prevM:'이전 달', nextM:'다음 달', month:(y, m) => `${y}년 ${m}월`, todayBtn:'오늘', dayNone:'예정된 주요 일정이 없어요',
-    viewUp:'전체 다가오는 일정 보기', upcoming:'다가오는 일정', holiday:'휴장', exdiv:'배당락' },
+    viewUp:'전체 다가오는 일정 보기', upcoming:'다가오는 일정', holiday:'휴장', exdiv:'배당락',
+    quietWeekend:'주말·휴장일로 오늘 주요 일정이 적어요 — 다음 주/다가오는 일정을 확인해 보세요' },
   en: { wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], today:'Today', tomorrow:'Tomorrow', allDay:'All day',
     date:(m, d, w) => `${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m - 1]} ${d} (${w})`,
     prev:'Previous', fc:'Forecast', act:'Actual', released:'Released',
@@ -8388,21 +8389,24 @@ const CAL_L = {
     none:'No events match this filter', official:'📌 Next official events', more:(n) => `Show ${n} more official events`,
     loading:'Loading the calendar…', fail:'Could not load the calendar. Please try again.', retry:'Retry',
     prevM:'Previous month', nextM:'Next month', month:(y, m) => `${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m - 1]} ${y}`,
-    todayBtn:'Today', dayNone:'No major events scheduled', viewUp:'View all upcoming events', upcoming:'Upcoming events', holiday:'Closed', exdiv:'Ex-div' },
+    todayBtn:'Today', dayNone:'No major events scheduled', viewUp:'View all upcoming events', upcoming:'Upcoming events', holiday:'Closed', exdiv:'Ex-div',
+    quietWeekend:'Few major events today (weekend/holiday) — check next week / upcoming events' },
   zh: { wd:['周日','周一','周二','周三','周四','周五','周六'], today:'今天', tomorrow:'明天', allDay:'全天',
     date:(m, d, w) => `${m}月${d}日 (${w})`, prev:'前值', fc:'预期', act:'实际', released:'已公布',
     cnt:(n, h) => `日程 ${n}个 · 重要 ${h}个`, upd:(s) => `更新 ${s}`,
     none:'没有符合条件的日程', official:'📌 后续官方日程', more:(n) => `再显示${n}个官方日程`,
     loading:'正在加载日程…', fail:'无法加载日程，请稍后重试。', retry:'重试',
     prevM:'上个月', nextM:'下个月', month:(y, m) => `${y}年${m}月`, todayBtn:'今天', dayNone:'当天没有重要日程',
-    viewUp:'查看全部即将到来的日程', upcoming:'即将到来的日程', holiday:'休市', exdiv:'除息' },
+    viewUp:'查看全部即将到来的日程', upcoming:'即将到来的日程', holiday:'休市', exdiv:'除息',
+    quietWeekend:'周末或休市日，今天重要日程较少 — 查看下周/即将到来的日程' },
   ja: { wd:['日','月','火','水','木','金','土'], today:'今日', tomorrow:'明日', allDay:'終日',
     date:(m, d, w) => `${m}月${d}日 (${w})`, prev:'前回', fc:'予想', act:'実績', released:'発表済み',
     cnt:(n, h) => `予定 ${n}件 · 重要 ${h}件`, upd:(s) => `更新 ${s}`,
     none:'条件に合う予定がありません', official:'📌 今後の公式予定', more:(n) => `公式予定をあと${n}件表示`,
     loading:'予定を読み込み中…', fail:'予定を読み込めませんでした。しばらくして再度お試しください。', retry:'再試行',
     prevM:'前の月', nextM:'次の月', month:(y, m) => `${y}年${m}月`, todayBtn:'今日', dayNone:'予定されている主な日程はありません',
-    viewUp:'今後の日程をすべて見る', upcoming:'今後の日程', holiday:'休場', exdiv:'配当落ち' },
+    viewUp:'今後の日程をすべて見る', upcoming:'今後の日程', holiday:'休場', exdiv:'配当落ち',
+    quietWeekend:'週末・休場日で今日の主な予定が少ないです — 来週/今後の予定を確認しましょう' },
 };
 function calLang() { return (window.ML && ML.lang()) || 'ko'; }
 function calT() { return CAL_L[calLang()] || CAL_L.ko; }
@@ -8753,6 +8757,13 @@ function renderCalView() {
       (INV.data ? ` · ${AI_TXT('인베스팅 실시간')}` : '');
     html += `<div class="calv-dayhead"><span>${dtitle}</span>${
       arr.length ? `<button class="ghost tiny" id="calShowUpcoming" type="button">${escHtml(L.viewUp)}</button>` : ''}</div>`;
+    /* v4.10.1 · 주말·휴장일 등 오늘 일정이 0~3건뿐일 때 — 다음 주/다가오는 일정 바로가기 배너 */
+    let _isToday = false;
+    try { const nd = new Date(now + 9 * 3600e3); _isToday = cal.sel === calYmdOf(nd.getUTCFullYear(), nd.getUTCMonth() + 1, nd.getUTCDate()); } catch (_) {}
+    if (_isToday && arr.length <= 3) {
+      html += `<div class="calv-quiet"><div class="calv-quiet-msg">${escHtml(L.quietWeekend)}</div>` +
+        `<button class="ghost wide" id="calShowUpcoming2" type="button">${escHtml(L.viewUp)}</button></div>`;
+    }
     if (!arr.length) {
       html += `<div class="calv-empty"><div class="calv-msg">${escHtml(L.dayNone)}</div>` +
         `<button class="ghost wide" id="calShowUpcoming" type="button">${escHtml(L.viewUp)}</button></div>`;
@@ -12785,7 +12796,7 @@ function bind() {
       if (t.closest('#calPrevM')) { calMonthShift(-1); return; }
       if (t.closest('#calNextM')) { calMonthShift(1); return; }
       if (t.closest('#calToday') || t.closest('#calShowDay')) { calGoToday(); return; }
-      if (t.closest('#calShowUpcoming')) { const c = calEnsure(); c.sel = null; c.mode = 'upcoming'; renderCalView(); return; }
+      if (t.closest('#calShowUpcoming') || t.closest('#calShowUpcoming2')) { const c = calEnsure(); c.sel = null; c.mode = 'upcoming'; renderCalView(); return; }
     });
     calBody.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { if (pick(e)) e.preventDefault(); } });
   }

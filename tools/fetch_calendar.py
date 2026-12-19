@@ -26,6 +26,7 @@ from datetime import datetime, timedelta, timezone
 BASE = pathlib.Path(__file__).resolve().parent.parent
 OUT = BASE / 'data' / 'calendar.json'
 OFFICIAL = BASE / 'data' / 'official.json'
+NEXTWEEK_FALLBACK = BASE / 'data' / 'ff_nextweek.json'   # v4.10.1 · nextweek 피드가 404 로 응답하지 않을 때 쓰는 백업(FF 캘린더 페이지에서 추출)
 
 FEEDS = [
     ('thisweek', 'https://nfs.faireconomy.media/ff_calendar_thisweek.json'),
@@ -116,6 +117,7 @@ def norm_official(doc):
             'allDay': bool(e.get('allDay')),
             'note': e.get('note') or {},
             'official': True,
+            'source': e.get('source') or (doc.get('source') or ''),
         })
     return out
 
@@ -128,6 +130,8 @@ def main():
     a = ap.parse_args()
 
     ff = []
+    got_nextweek = 0
+    used_fallback = False
     if a.raw:
         raw = json.loads(pathlib.Path(a.raw).read_text(encoding='utf-8'))
         ff += norm_ff(raw)
@@ -144,7 +148,19 @@ def main():
                 continue
             got = norm_ff(raw)
             print('  · %s → %d events' % (name, len(got)), file=sys.stderr)
+            if name == 'nextweek':
+                got_nextweek += len(got)
             ff += got
+        # v4.10.1 · 다음 주(nextweek) 피드가 비었으면 로컬 백업을 병합
+        if got_nextweek == 0 and NEXTWEEK_FALLBACK.exists():
+            try:
+                raw = json.loads(NEXTWEEK_FALLBACK.read_text(encoding='utf-8'))
+                got = norm_ff(raw)
+                print('  · nextweek fallback(%s) → %d events' % (NEXTWEEK_FALLBACK.name, len(got)), file=sys.stderr)
+                ff += got
+                used_fallback = len(got) > 0
+            except Exception as e:
+                print('  · skip nextweek fallback (%s)' % type(e).__name__, file=sys.stderr)
 
     if not ff and not a.raw:
         sys.exit('ForexFactory 응답이 없습니다(차단·점검). data/calendar.json 을 그대로 둡니다.')
@@ -168,7 +184,8 @@ def main():
     doc = {
         'updatedAt': datetime.now(KST).replace(microsecond=0).isoformat(),
         'source': 'ForexFactory 주간 일정 JSON(nfs.faireconomy.media) · KST 변환'
-                  + (' · 공식 확인 일정 %d건 병합(한국거래소·한국은행·연준·BLS)' % len(official) if official else ''),
+                  + (' · 다음 주 일정은 FF 캘린더 페이지 추출 백업(data/ff_nextweek.json)' if used_fallback else '')
+                  + (' · 공식 확인 일정 %d건 병합(한국거래소·한국은행·연준·BLS·미장 휴장·선물옵션 만기)' % len(official) if official else ''),
         'counts': {
             'events': len(events),
             'high': sum(1 for e in events if e['impact'] == 'High'),
