@@ -45,7 +45,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '4.10.1';
+  const VERSION = '4.10.2';
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
   /* ── 전역 ctx ─────────────────────────────────────────── */
@@ -772,7 +772,8 @@
     tpBowlBub: ['싱잉볼이 은은하게 울려요 🎵', 'The singing bowl rings softly 🎵', '颂钵悠悠回响🎵', 'シンギングボウルが優しく響く🎵'],
     tpFloatBub: ['연등을 하늘로 띄웠어요 🪷', 'A lantern floats up to the sky 🪷', '灯笼飞向天空🪷', '提灯を空へ浮かべました🪷'],
     tpPalmsBub: ['합장 — 마음을 가다듬어요 🙏', 'Palms joined — settling the mind 🙏', '合掌——静下心来🙏', '合掌——心を整えます🙏'],
-    tpRhythm: ['🥁 목탁 리듬 챌린지', '🥁 Moktak rhythm challenge', '🥁 木鱼节奏挑战', '🥁 木魚リズム挑戦'],
+    /* v4.10.2 · 버튼 라벨 중복 이모지 제거 — 아이콘은 버튼 마크업이 그린다 */
+    tpRhythm: ['목탁 리듬', 'Moktak rhythm', '木鱼节奏', '木魚リズム'],
     tpRhythmTtl: ['🥁 목탁 리듬 챌린지', '🥁 Moktak rhythm challenge', '🥁 木鱼节奏挑战', '🥁 木魚リズム挑戦'],
     tpRhythmSub: ['낙하하는 황금 연꽃에 맞춰 터치! 콤보 10·30·108에서 연등이 밝아져요', 'Tap as golden lotus flowers fall! Combos at 10·30·108 light the lanterns', '金色莲花落下时点击！10·30·108连击点亮灯笼', '落ちる金の蓮に合わせてタップ！10・30・108コンボで提灯が灯る'],
     tpRhythmHit: ['🥁 치기', '🥁 Hit', '🥁 敲', '🥁 叩く'],
@@ -794,7 +795,7 @@
     hgVendingBub: ['캔커피 덜그럭~ ☕', 'Can coffee clunk~ ☕', '罐装咖啡咣当~☕', '缶コーヒーがガタッと☕'],
     hgBoatBub: ['소원을 담아 종이배를 띄워요 🚤', 'Sending a wish on a paper boat 🚤', '带着心愿放下纸船🚤', '願いを込めて紙舟を浮かべます🚤'],
     hgFwBub: ['불꽃놀이 펑펑! 🎆', 'Fireworks burst! 🎆', '烟花绽放！🎆', '花火がドーン！🎆'],
-    hgRamenGame: ['🍜 황금 라면 끓이기', '🍜 Golden Han River ramen', '🍜 黄金汉江拉面', '🍜 黄金漢江ラーメン'],
+    hgRamenGame: ['황금 라면', 'Golden ramen', '黄金拉面', '黄金ラーメン'],
     hgRamenGameTtl: ['🍜 황금 한강 라면 끓이기', '🍜 Golden Han River ramen', '🍜 黄金汉江拉面', '🍜 黄金漢江ラーメン'],
     hgRamenGameSub: ['게이지가 황금 존(꼬들꼬들!)에 올 때 터치!', 'Tap when the gauge hits the golden zone (just right!)', '指针到黄金区（劲道！）时点击！', 'ゲージが黄金ゾーン（ちょうどいい！）に来たらタッチ！'],
     hgRamenTap: ['🔥 지금!', '🔥 Now!', '🔥 现在！', '🔥 今！'],
@@ -810,7 +811,7 @@
     hgRamenBurnSub: ['탄 냄새… 물을 끓이고 다시!', 'Smells burnt… boil again!', '有糊味……重新煮！', '焦げ臭い…お湯を沸かし直し！'],
     hgRamenPot: ['냄비 온도', 'Pot heat', '锅温', '鍋の温度'],
     /* 🖥️ 트레이딩룸 미니게임 */
-    tr3Guess: ['📈 5초 급등/급락 찍기', '📈 5-second up or down', '📈 5秒涨跌竞猜', '📈 5秒 上昇/下落当て'],
+    tr3Guess: ['5초 급등/급락', '5s up/down', '5秒涨跌', '5秒騰落'],
     tr3GuessTtl: ['📈 5초 급등/급락 찍기', '📈 5-second up or down', '📈 5秒涨跌竞猜', '📈 5秒 上昇/下落当て'],
     tr3GuessSub: ['5초 뒤 차트가 빨강(상승)일까 파랑(하락)일까?', 'In 5 seconds will the chart be red (up) or blue (down)?', '5秒后图表是红（涨）还是蓝（跌）？', '5秒後、チャートは赤（上昇）か青（下落）か？'],
     tr3GuessUp: ['🔴 빨강 · 상승', '🔴 Red · Up', '🔴 红 · 上涨', '🔴 赤 · 上昇'],
@@ -831,9 +832,9 @@
     marsChip: ['🚀 BTC 차트 홀로그램 · 실시간', '🚀 BTC chart hologram · live', '🚀 BTC图表全息 · 实时', '🚀 BTCチャートホログラム · リアルタイム'],
     marsJump: ['저중력 점프', 'Low-G jump', '低重力跳跃', '低重力ジャンプ'],
     marsRover: ['로버 구경', 'See the rover', '看探测车', 'ローバーを見る'],
-    marsChute: ['🪂 낙하산 탈출', '🪂 Parachute escape', '🪂 降落伞逃生', '🪂 パラシュート脱出'],
+    marsChute: ['낙하산 탈출', 'Parachute escape', '降落伞逃生', 'パラシュート脱出'],
     marsRest: ['돔 휴식', 'Dome rest', '圆顶休息', 'ドームで休憩'],
-    marsLaunch: ['🚀 로켓 발사', '🚀 Launch rocket', '🚀 火箭发射', '🚀 ロケット発射'],
+    marsLaunch: ['로켓 발사', 'Launch rocket', '火箭发射', 'ロケット発射'],
     marsJumpBub: ['중력이 약해요! 한 번에 높이 뛴다 🚀', 'Low gravity! Huge leaps 🚀', '重力很弱！轻轻一跳就很高🚀', '重力が弱い！大きく跳べる🚀'],
     marsRoverBub: ['화성 탐사 로버다… 귀엽네 🤖', 'The Mars rover… cute 🤖', '火星探测车……好可爱🤖', '火星探査ローバー…かわいい🤖'],
     marsChuteBub: ['으아아 떡락 탈출 🪂', 'Whoa, bailing out 🪂', '啊啊啊 暴跌逃生🪂', 'うわああ 暴落脱出🪂'],
@@ -900,6 +901,30 @@
     envDome: ['🌱 돔 휴식', '🌱 Dome rest', '🌱 圆顶休息', '🌱 ドームで休憩'],
     envGuess: ['📈 5초 급등급락 찍기', '📈 5s up/down guess', '📈 5秒涨跌竞猜', '📈 5秒騰落当て'],
     envChute: ['🪂 낙하산 탈출', '🪂 Parachute escape', '🪂 降落伞逃生', '🪂 パラシュート脱出'],
+    /* ═══ v4.10.2 · 📢 공지사항 / 패치노트 · 💬 말풍선 · 🏅 칭호 · 📸 스탬프 ═══ */
+    noticeTitle: ['공지사항 · 패치노트', 'Notice · Patch notes', '公告 · 更新日志', 'お知らせ · パッチノート'],
+    noticeRow: ['공지사항 · 패치노트', 'Notice · Patch notes', '公告 · 更新日志', 'お知らせ · パッチノート'],
+    noticeHint: ['마켓라이브 업데이트 소식을 모아 두었어요.', 'All MarketLive update news in one place.', '这里汇总了 MarketLive 的更新消息。', 'MarketLive の更新情報をまとめました。'],
+    noticeNew: ['NEW', 'NEW', 'NEW', 'NEW'],
+    noticeLatest: ['최신', 'Latest', '最新', '最新'],
+    sayPh: ['내 캐릭터 머리 위에 한 줄 말풍선…', 'One-line bubble above my avatar…', '在我的角色头上说一句话…', '自分のキャラの頭上にひとこと…'],
+    saySend: ['보내기', 'Send', '发送', '送信'],
+    sayQuickAria: ['1초 리액션', '1-tap reactions', '一键快捷反应', '1タップリアクション'],
+    miniGame: ['미니게임', 'Minigame', '小游戏', 'ミニゲーム'],
+    sayGaja: ['🚀 가즈아!', '🚀 To the moon!', '🚀 冲啊！', '🚀 いけー！'],
+    sayHelp: ['😭 살려줘', '😭 Save me', '😭 救命', '😭 助けて'],
+    sayRamen: ['🍜 라면각', '🍜 Ramen time', '🍜 该吃面了', '🍜 ラーメン時'],
+    sayAmen: ['🙏 아멘', '🙏 Amen', '🙏 阿门', '🙏 アーメン'],
+    achRamen: ['라면장인', 'Ramen master', '拉面大师', 'ラーメン職人'],
+    achOrbit: ['궤도정복', 'Orbit conqueror', '征服轨道', '軌道制覇'],
+    ach108: ['108배', '108 bows', '108拜', '108拝'],
+    achSeer: ['예언가', 'Prophet', '预言家', '預言者'],
+    stampLive: ['실시간 시세', 'Live market', '实时行情', 'リアルタイム相場'],
+    spNameChurch: ['예배당', 'Chapel', '礼拜堂', '礼拝堂'],
+    spNameTemple: ['법당', 'Temple', '佛堂', '仏堂'],
+    spNameTrading: ['트레이딩룸', 'Trading room', '交易室', 'トレードルーム'],
+    spNameHangang: ['한강', 'Han River', '汉江', '漢江'],
+    spNameMars: ['화성 가즈아 기지', 'Mars Gazua Base', '火星加油基地', '火星ガズア基地'],
   };
 
   /* ── 언어 ─────────────────────────────────────────────── */
@@ -2492,6 +2517,7 @@
       <div class="w480-hd">
         <span class="w480-ic">💬</span>
         <div class="w480-hd-t"><b>${esc(T('aiTitle'))}</b><small>${esc(T('aiSub'))}</small></div>
+        <button type="button" class="ml-help-btn" data-help="aiBrief" aria-label="${esc(T('helpAria'))}">?</button>
         <span class="w480-live"><i></i>${esc(T('live'))}</span>
       </div>
       <div class="w480-log" role="log" aria-live="polite"></div>
@@ -2590,6 +2616,7 @@
       <div class="w480-hd">
         <span class="w480-ic">🌊</span>
         <div class="w480-hd-t"><b>${esc(T('hgTitle'))}</b><small class="w480-hg-sub">${esc(T('asof'))} —</small></div>
+        <button type="button" class="ml-help-btn" data-help="hangangTemp" aria-label="${esc(T('helpAria'))}">?</button>
         <button type="button" class="w480-mini" aria-label="${esc(T('refresh'))}">↻</button>
       </div>
       <div class="w480-hg-body">
@@ -2697,6 +2724,7 @@
       <div class="w480-hd">
         <span class="w480-ic">🔥</span>
         <div class="w480-hd-t"><b>${esc(T('rkTitle'))}</b><small>${esc(T('rkNote'))}</small></div>
+        <button type="button" class="ml-help-btn" data-help="hotRank" aria-label="${esc(T('helpAria'))}">?</button>
         <button type="button" class="w480-mini" aria-label="${esc(T('refresh'))}">↻</button>
       </div>
       <div class="w480-seg" role="tablist">
@@ -3422,6 +3450,228 @@
   }
 
   /* ⛪ 기도예배당 캡처 카드 — 3D/2D 예배당 화면 + 배지 + 닉네임/기도문 + 푸터 */
+  /* ══════════════════════════════════════════════════════════════════
+     v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
+     ══════════════════════════════════════════════════════════════════ */
+  const NOTICE_LATEST = '4.10.2';
+  const NOTICE_LS = 'ml.noticeReadVer';
+  const NOTICES = [
+    { ver: 'v4.10.2', date: '2026.12.19', t: ['📢 공지사항·패치노트 · 말풍선 · 칭호 · 포토모드', 'Notice · bubbles · titles · photo mode', '公告·气泡·称号·拍照模式', 'お知らせ・吹き出し・称号・フォトモード'], it: [
+      ['📢 공지사항·패치노트 모달 — 실제 버전 히스토리 타임라인 + 안 읽은 NEW 점', '📢 Notice / patch-notes modal — real version timeline + unread NEW dot', '📢 公告·更新日志弹窗 — 真实版本时间线 + 未读 NEW 点', '📢 お知らせ・パッチノートモーダル — 実際のバージョン履歴＋未読 NEW ドット'],
+      ['💬 3D 아바타 머리 위 말풍선 — 한 줄 입력 · 1초 리액션(🚀 가즈아! 😭 살려줘 🍜 라면각 🙏 아멘)', '💬 Speech bubble over my 3D avatar — one-line input · 1-tap reactions', '💬 3D角色头顶气泡 — 一行输入 · 一键快捷反应', '💬 3Dキャラ頭上に吹き出し — ひとこと入力・1タップリアクション'],
+      ['👣 바닥 탭 리플 · 걸을 때 발자국 먼지 · 로켓 발사·불꽃놀이·풀매수 카메라 셰이크', '👣 Floor-tap ripple · footstep dust · camera shake on launch, fireworks and full-buy', '👣 点地板波纹 · 脚步灰尘 · 火箭发射·烟花·满仓买入相机震动', '👣 床タップの波紋・足元の砂ぼこり・ロケット発射・花火・全力買いでカメラシェイク'],
+      ['🏅 미니게임 칭호 — 🍜 라면장인 · 🚀 궤도정복 · 🙏 108배 · 📈 예언가', '🏅 Minigame titles — 🍜 Ramen master · 🚀 Orbit conqueror · 🙏 108 bows · 📈 Prophet', '🏅 小游戏称号 — 🍜 拉面大师 · 🚀 征服轨道 · 🙏 108拜 · 📈 预言家', '🏅 ミニゲーム称号 — 🍜 ラーメン職人・🚀 軌道制覇・🙏 108拝・📈 預言者'],
+      ['📸 캡처 포토모드 스탬프 — 마켓라이브 · 공간명 · 실시간 시세(KOSPI/BTC)', '📸 Capture photo-mode stamp — MarketLive · space · live quotes (KOSPI/BTC)', '📸 截图拍照模式印章 — MarketLive · 空间名 · 实时行情(KOSPI/BTC)', '📸 キャプチャのフォトモードスタンプ — マーケットライブ・場所名・リアルタイム相場(KOSPI/BTC)'],
+      ['🥁🍜🪂🚀 버튼 중복 이모지 정리 — 목탁 리듬 · 황금 라면 · 낙하산 탈출 · 로켓 발사', '🥁🍜🪂🚀 Duplicate button emoji cleaned up', '🥁🍜🪂🚀 清理按钮重复表情', '🥁🍜🪂🚀 ボタンの重複絵文字を整理'],
+    ] },
+    { ver: 'v4.10.1', date: '2026.12.19', t: ['🌌 5대 3D 월드 리마스터 & 화성 가즈아 기지', '🌌 Five 3D worlds remastered & Mars Gazua Base', '🌌 五大3D世界重制 & 火星加油基地', '🌌 5大3Dワールドリマスター＆火星ガズア基地'], it: [
+      ['⛪ 예배당 · ☸️ 법당 · 🖥️ 트레이딩룸 · 🌉 한강 · 🚀 화성 — 5대 3D 월드 리마스터', '⛪ Chapel · ☸️ Temple · 🖥️ Trading room · 🌉 Han River · 🚀 Mars — five 3D worlds', '⛪ 礼拜堂 · ☸️ 佛堂 · 🖥️ 交易室 · 🌉 汉江 · 🚀 火星 — 五大3D世界', '⛪ 礼拝堂・☸️ 仏堂・🖥️ トレードルーム・🌉 漢江・🚀 火星 — 5大3Dワールド'],
+      ['🎮 미니게임 5종 — 황금 말씀 함 · 목탁 리듬 · 5초 급등/급락 · 황금 라면 · 로켓 발사', '🎮 5 minigames — golden verse chest, moktak rhythm, 5s up/down, golden ramen, rocket launch', '🎮 5种小游戏 — 黄金圣言箱 · 木鱼节奏 · 5秒涨跌 · 黄金拉面 · 火箭发射', '🎮 ミニゲーム5種 — 黄金みことば箱・木魚リズム・5秒騰落・黄金ラーメン・ロケット発射'],
+      ['🌤️ 실시간 장중 날씨 — KOSPI/BTC ±2%면 축제·비 (수동 전환 가능) · 🎥 자유 카메라 · 🕹 조이스틱 · 👕 코디', '🌤️ Live market weather (±2% KOSPI/BTC), free camera, joystick, outfits', '🌤️ 实时盘中天气（KOSPI/BTC ±2%）· 自由视角 · 摇杆 · 换装', '🌤️ リアルタイム天候（KOSPI/BTC ±2%）・フリーカメラ・ジョイスティック・コーデ'],
+      ['📅 2027년 증시 캘린더 — 다음 주 병합 · 공식 103건 · 주말 배너', '📅 2027 market calendar — next week merged · 103 official events · weekend banner', '📅 2027年股市日历 — 合并下周 · 官方103件 · 周末横幅', '📅 2027年相場カレンダー — 来週統合・公式103件・週末バナー'],
+    ] },
+    { ver: 'v4.10.0', date: '2026.12.19', t: ['🏰 3D 초호화 펜트하우스 트레이딩룸', '🏰 3D penthouse trading room', '🏰 3D豪华顶层交易室', '🏰 3D超高級ペントハウストレードルーム'], it: [
+      ['🌙 밤 / ☀️ 낮 전환 · 6모니터 실시간 시세 · 한강 야경 뷰', '🌙 Night / ☀️ day switch · 6 live monitors · Han River night view', '🌙 夜 / ☀️ 昼切换 · 6屏实时行情 · 汉江夜景', '🌙 夜／☀️ 昼切替・6モニターリアルタイム相場・漢江夜景'],
+      ['🖥️ 책상 줌인 · 풀매수/손절/라면/커피 · 침대 Zzz · 소파 TV · 미니바 · 창가', '🖥️ Desk zoom-in · full-buy / stop-loss / ramen / coffee · bed, sofa TV, mini bar, window', '🖥️ 书桌特写 · 满仓/止损/拉面/咖啡 · 床 · 沙发电视 · 迷你吧 · 窗边', '🖥️ 机にズームイン・全力買い／損切り／ラーメン／コーヒー・ベッド・ソファTV・ミニバー・窓辺'],
+      ['👨👩 남/녀 치비 3D 아바타 · 바닥 탭 이동 · 4초 실시간 갱신 · LIVE 시각', '👨👩 Male / female chibi 3D avatars · tap-to-walk · 4s live refresh', '👨👩 男女Q版3D角色 · 点地移动 · 4秒实时刷新', '👨👩 男女チビ3Dアバター・床タップ移動・4秒ごとリアルタイム更新'],
+    ] },
+    { ver: 'v4.9.9p~q', date: '2026.12.19', t: ['🔍 청산 히트맵 분봉·가로 확대 · 트레이딩룸 실시간 시세', '🔍 Liquidation heatmap candles & zoom · live trading room', '🔍 爆仓热力图分钟线与横向缩放 · 交易室实时行情', '🔍 清算ヒートマップの分足・横ズーム・トレードルームリアルタイム相場'], it: [
+      ['청산 히트맵 5분·15분·1시간 분봉 + 가로 시간축 확대·축소(＋/－·핀치·휠)', 'Liquidation heatmap 5m / 15m / 1h + horizontal zoom (＋/－, pinch, wheel)', '爆仓热力图 5分·15分·1小时 + 横向时间轴缩放', '清算ヒートマップ5分・15分・1時間＋横時間軸ズーム'],
+      ['두 손가락 팬 · 십자가 툴팁 · 캡처 카드 배율 반영', 'Two-finger pan · crosshair tooltip · capture reflects zoom', '双指平移 · 十字准星提示 · 截图反映缩放', '2本指パン・十字ツールチップ・キャプチャに倍率反映'],
+      ['트레이딩룸 4초 자동 갱신 · 날것 닉네임 · ↻ 새로고침 회전', 'Trading room 4s auto-refresh · raw nicknames · ↻ refresh spin', '交易室4秒自动刷新 · 野生昵称 · ↻ 刷新旋转', 'トレードルーム4秒自動更新・生のニックネーム・↻ 更新回転'],
+    ] },
+    { ver: 'v4.9.9a~k', date: '2026.12.19', t: ['🌙 주말·야간 해외 추정가 · OKX 직결 · 설치 배너', '🌙 Weekend/overnight overseas estimates · OKX direct · install banner', '🌙 周末·夜间海外估值 · OKX直连 · 安装横幅', '🌙 週末・夜間の海外推定値・OKX直接接続・インストールバナー'], it: [
+      ['해외 추정가 40종 — 전체·국내·지수·ETF·원자재·미장·환율 카테고리', '40 overseas estimates — all / domestic / index / ETF / commodities / US / FX', '40种海外估值 — 全部·国内·指数·ETF·大宗商品·美股·汇率', '海外推定値40種 — 全体・国内・指数・ETF・商品・米株・為替'],
+      ['종목별 변동 기준 배지(종가 · 09시 · 24h) · OKX 브라우저 직결', 'Per-ticker basis badges (close · 09:00 · 24h) · OKX direct connection', '每只标的基准徽章（收盘·09时·24h）· OKX浏览器直连', '銘柄別の基準バッジ（終値・09時・24h）・OKXブラウザ直接接続'],
+      ['📲 홈 앱 설치 배너 · 카톡 설치 안내 · 🔔 알림 권한 수정 · 청산 히트맵 일봉·주봉·월봉 · ❓ 보는 법', '📲 Home install banner · Kakao install guide · 🔔 notifications fix · heatmap 1D/1W/1M · ❓ how to read', '📲 首页安装横幅 · Kakao安装指南 · 🔔 通知权限修复 · 热力图日/周/月 · ❓ 查看方法', '📲 ホームのインストールバナー・Kakaoインストール案内・🔔 通知権限修正・1日/週/月足・❓ 見方'],
+    ] },
+    { ver: 'v4.9.8', date: '2026.12.19', t: ['💥 코인 청산 히트맵 → 거래소 종합 청산맵', '💥 Coin liquidation heatmap → multi-exchange liquidation map', '💥 币清算热力图 → 交易所综合清算图', '💥 コイン清算ヒートマップ → 取引所統合清算マップ'], it: [
+      ['96구간 매트릭스 · 레버리지 추정 · 캔들 오버레이 · 기간 24h/3d/7d', '96-bucket matrix · leverage estimate · candle overlay · 24h/3d/7d', '96区间矩阵 · 杠杆估算 · K线叠加 · 24h/3d/7d', '96区画マトリクス・レバレッジ推定・ローソク足重ね・24h/3d/7d'],
+      ['OKX·Gate·Bitget 무기한 선물 거래대금 합산 + Binance·Bybit·OKX·Bitget 실청산 보정', 'OKX · Gate · Bitget perpetual volume combined + Binance · Bybit · OKX · Bitget real liquidations', 'OKX·Gate·Bitget 永续合约成交额合并 + Binance·Bybit·OKX·Bitget 实清算校正', 'OKX・Gate・Bitget 無期限先物の取引代金合算＋実清算で補正'],
+      ['기도 목록 종교 중립화 · 십자가 배지 → 촛불 배지', 'Prayer list made religion-neutral · cross badge → candle badge', '祈祷列表宗教中立化 · 十字符号改为蜡烛', '祈りリストを宗教中立化・十字バッジ→キャンドルバッジ'],
+    ] },
+    { ver: 'v4.9.0~v4.9.7', date: '2026.12.19', t: ['🏛 4대 성지 3D · 미장 히트맵 · PC 와이드 대시보드', '🏛 3D sanctuaries · US heatmap · PC wide dashboard', '🏛 四圣地3D · 美股热力图 · PC宽屏仪表盘', '🏛 4大聖地3D・米株ヒートマップ・PCワイドダッシュボード'], it: [
+      ['💻 PC 와이드 대시보드(1024px~) · 모바일 당겨서 새로고침', '💻 PC wide dashboard (≥1024px) · mobile pull-to-refresh', '💻 PC宽屏仪表盘(≥1024px) · 移动端下拉刷新', '💻 PCワイドダッシュボード(1024px~)・モバイル引っ張って更新'],
+      ['⛪ Three.js 3D 기도성전 — 조이스틱 · 전체화면 · AI 동료 개미 NPC', '⛪ Three.js 3D prayer chapel — joystick · fullscreen · AI ant NPCs', '⛪ Three.js 3D祈祷圣殿 — 摇杆·全屏·AI蚂蚁NPC', '⛪ Three.js 3D祈祷聖堂 — ジョイスティック・全画面・AIアリNPC'],
+      ['🗺️ 미장 시총별 섹터 히트맵(44종 · 미국식/한국식 색) · 주말 해외 추정가', '🗺️ US market-cap sector heatmap (44 tickers · US/KR colors) · weekend overseas estimates', '🗺️ 美股按市值板块热力图(44只·美式/韩式配色) · 周末海外估值', '🗺️ 米株の時価総額別セクターヒートマップ(44銘柄・米/韓配色)・週末海外推定値'],
+      ['☸️ 3D 법당 · 🌉 3D 한강 · 효과음 엔진 · 👨👩 캐릭터 선택 · 🤪 찐 개미 말투', '☸️ 3D temple · 🌉 3D Han River · sound engine · male/female avatar · real ant slang', '☸️ 3D佛堂 · 🌉 3D汉江 · 音效引擎 · 男女角色 · 真实散户语气', '☸️ 3D仏堂・🌉 3D漢江・効果音エンジン・男女キャラ選択・本場のアリ口調'],
+    ] },
+    { ver: 'v4.8.x', date: '2026.12.18', t: ['🎡 개미놀이터 · 공포탐욕·VIX · 매매동향 · 캡처 공유', '🎡 Ant playground · Fear&Greed, VIX · trading trends · capture share', '🎡 蚂蚁乐园 · 恐惧贪婪·VIX · 买卖动向 · 截图分享', '🎡 アリの遊び場・恐怖と貪欲・VIX・売買動向・キャプチャ共有'], it: [
+      ['🎡 개미놀이터 — 대나무숲 4감정 · 뇌동매매 브레이크 · 🔮 사주 투자운 · 기도매매 전광판', '🎡 Ant playground — bamboo forest 4 reactions · impulse-trade brake · 🔮 saju fortune · prayer ticker', '🎡 蚂蚁乐园 — 竹林4情绪 · 冲动交易刹车 · 🔮 四柱运势 · 祈祷交易屏', '🎡 アリの遊び場 — 竹林4感情・衝動売買ブレーキ・🔮 四柱運勢・祈り取引掲示板'],
+      ['🔔 알림 5종 · 💬 AI 증시 비서 · 🌊 한강 수위 · 🪙 김치프리미엄 · 🔥 TOP10', '🔔 5 alert types · 💬 AI market assistant · 🌊 Han River level · 🪙 kimchi premium · 🔥 TOP10', '🔔 5类提醒 · 💬 AI股市助手 · 🌊 汉江水位 · 🪙 泡菜溢价 · 🔥 TOP10', '🔔 通知5種・💬 AI相場アシスタント・🌊 漢江水位上昇・🪙 キムチプレミアム・🔥 TOP10'],
+      ['📊 공포·탐욕·VIX · 투자자 매매동향(KIS) · 시황 리포트 · 📷 캡처 공유 카드', '📊 Fear & Greed · VIX · investor trends (KIS) · market report · 📷 capture share cards', '📊 恐惧贪婪·VIX · 投资者买卖动向(KIS) · 市况报告 · 📷 截图分享卡', '📊 恐怖と貪欲・VIX・投資家売買動向(KIS)・相場レポート・📷 キャプチャ共有カード'],
+      ['🏢 주식 탭 국장·미장 개편 · 📅 캘린더 달력 · 🧺 국내 ETF 1,199종 · ⚙️ 글씨 크기', '🏢 KR/US stock tabs · 📅 calendar view · 🧺 1,199 KR ETFs · ⚙️ font size', '🏢 股票标签韩/美改版 · 📅 日历视图 · 🧺 韩国ETF 1,199只 · ⚙️ 字体大小', '🏢 株タブ韓/米改版・📅 カレンダー・🧺 国内ETF 1,199本・⚙️ 文字サイズ'],
+    ] },
+    { ver: 'v4.7.0~v4.7.2', date: '2026.12.17~18', t: ['🏠 홈·실시간 전광판 · 경제 캘린더 · 기사 상세', '🏠 Home & live board · economic calendar · articles', '🏠 首页·实时播报屏 · 经济日历 · 文章详情', '🏠 ホーム・リアルタイム掲示板・経済カレンダー・記事詳細'], it: [
+      ['홈·실시간 전광판·글로벌 마켓 보드 · 하단 탭 개편', 'Home · live ticker board · global markets board · tab bar refresh', '首页·实时行情屏·全球市场板 · 底部标签改版', 'ホーム・リアルタイム掲示板・グローバル市場ボード・下部タブ改版'],
+      ['실시간 경제 캘린더 · 화면별 전용 캡처', 'Live economic calendar · per-screen capture', '实时经济日历 · 各页面专属截图', 'リアルタイム経済カレンダー・画面別キャプチャ'],
+      ['KIS 투자자 매매동향 · 기사 상세 모달·기사 카드 · 💾 반도체 탭', 'KIS investor trading trends · article modal & card · 💾 semiconductor tab', 'KIS投资者买卖动向 · 文章弹窗卡片 · 💾 半导体标签', 'KIS投資家売買動向・記事モーダル・記事カード・💾 半導体タブ'],
+    ] },
+    { ver: 'v4.5.0~v4.6.0', date: '2026.12.17', t: ['🎨 차트 그리기·매물대 · AI 기술적 차트 · 증시 캘린더', '🎨 Chart drawing & volume profile · AI technical chart · market calendar', '🎨 画线·筹码峰 · AI技术图表 · 股市日历', '🎨 チャート描画・出来高分布・AIテクニカル・相場カレンダー'], it: [
+      ['추세선·수평선·피보나치 · 매물대(POC) · AI 기술적 차트', 'Trend lines · horizontals · Fibonacci · volume profile (POC) · AI technical chart', '趋势线·水平线·斐波那契 · 筹码峰(POC) · AI技术图', 'トレンドライン・水平線・フィボナッチ・出来高分布(POC)・AIテクニカル'],
+      ['인베스팅 기준 지수·선물 · 업비트·빗썸 전체 코인 · AI 밸류에이션', 'Investing-style indices & futures · all Upbit/Bithumb coins · AI valuation', 'インベスティング基準指数期货 · Upbit/Bithumb全部币种 · AI估值', 'インベスティング基準の指数・先物・Upbit/Bithumb全コイン・AIバリュエーション'],
+      ['증시 캘린더 자동 수집 · 조직 저장소 chartlive.github.io 이전', 'Auto-collected market calendar · moved to org repo chartlive.github.io', '股市日历自动采集 · 迁移至组织仓库 chartlive.github.io', '相場カレンダー自動収集・組織リポジトリ chartlive.github.io へ移行'],
+    ] },
+    { ver: 'v4.2.0~v4.4.0', date: '2026.12.16~17', t: ['📈 RSI·MACD · 실시간 뉴스 · 캡처 공유 · 4개국어', '📈 RSI/MACD · live news · capture share · 4 languages', '📈 RSI·MACD · 实时新闻 · 截图分享 · 四国语言', '📈 RSI・MACD・リアルタイムニュース・キャプチャ共有・4言語'], it: [
+      ['RSI·MACD 하단지표 · 가로 채움 전체화면 · 실시간 경제 뉴스', 'RSI/MACD sub-charts · full-width fullscreen · live economic news', 'RSI/MACD副图 · 横向铺满全屏 · 实时经济新闻', 'RSI・MACD下段指標・横いっぱい全画面・リアルタイム経済ニュース'],
+      ['원클릭 캡처 · 단톡방 공유 · NXT(넥스트레이드) · 원화 환율 9종', 'One-tap capture · group chat share · NXT · 9 KRW FX pairs', '一键截图 · 群聊分享 · NXT · 韩元汇率9种', 'ワンタップキャプチャ・グループ共有・NXT・ウォン為替9種'],
+      ['한국어·영어·중국어·일본어 · AI 종합 분석 · 앱 설치(PWA)', 'Korean / English / Chinese / Japanese · AI analysis · PWA install', '韩·英·中·日 · AI综合分析 · PWA安装', '韓国語・英語・中国語・日本語・AI総合分析・PWAインストール'],
+    ] },
+    { ver: 'v4.0~v4.1', date: '2026.12.16', t: ['🚀 첫 정식 배포 — 인베스팅닷컴 스타일 시세 앱', '🚀 First public release — Investing-style market app', '🚀 首次正式发布 — Investing风格行情应用', '🚀 初の正式リリース — インベスティング風の相場アプリ'], it: [
+      ['62종목 통합 검색 · 기간별 차트 · 관심종목 · 다크/라이트 테마', '62-symbol unified search · period charts · watchlist · dark/light theme', '62标的统一搜索 · 周期图表 · 自选 · 深色/浅色主题', '62銘柄の統合検索・期間別チャート・お気に入り・ダーク/ライト'],
+      ['2026.11.25 실시간 시세 대시보드에서 시작한 마켓라이브의 첫 v4 버전', 'The first v4 version of MarketLive, started as a live quote dashboard on 2026.11.25', 'MarketLive 首个 v4 版本 — 起点为 2026.11.25 的实时行情仪表盘', '2026.11.25 のリアルタイム相場ダッシュボードから始まった MarketLive 初の v4'],
+    ] },
+  ];
+  function noticeReadVer() { try { return localStorage.getItem(NOTICE_LS) || ''; } catch (_) { return ''; } }
+  function noticeUnread() { return noticeReadVer() !== NOTICE_LATEST; }
+  function noticeSyncDots() {
+    const un = noticeUnread();
+    const ids = ['noticeDot', 'noticeRowNew'];
+    ids.forEach((id) => { const el = document.getElementById(id); if (el) el.hidden = !un; });
+    const btn = document.getElementById('noticeBtn');
+    if (btn) btn.classList.toggle('hasnew', un);
+  }
+  function noticeRefreshLabels() {
+    const btn = document.getElementById('noticeBtn');
+    if (btn) { btn.setAttribute('aria-label', T('noticeTitle')); btn.title = T('noticeTitle'); }
+    const ch = document.getElementById('noticeCardH'); if (ch) ch.textContent = '📢 ' + T('noticeTitle');
+    const rt = document.getElementById('noticeRowTxt'); if (rt) rt.textContent = '📢 ' + T('noticeRow');
+    const rh = document.getElementById('noticeRowHint'); if (rh) rh.textContent = T('noticeHint');
+    const nw = document.getElementById('noticeRowNew'); if (nw) nw.textContent = T('noticeNew');
+  }
+  function noticeHtml() {
+    const li = LI();
+    const rows = NOTICES.map((n, i) => {
+      const ttl = n.t[li] || n.t[0];
+      const items = n.it.map((x) => '<li>' + esc(x[li] || x[0]) + '</li>').join('');
+      return '<section class="w480-nt-item' + (i === 0 ? ' is-new' : '') + '">' +
+        '<i class="w480-nt-dot" aria-hidden="true"></i>' +
+        '<div class="w480-nt-card">' +
+          '<div class="w480-nt-top"><b class="w480-nt-ver">' + esc(n.ver) + '</b>' +
+            (i === 0 ? '<span class="w480-nt-new">' + esc(T('noticeNew')) + '</span>' : '') +
+            '<span class="w480-nt-date">' + esc(n.date) + '</span></div>' +
+          '<h3 class="w480-nt-ttl">' + esc(ttl) + '</h3>' +
+          '<ul class="w480-nt-list">' + items + '</ul>' +
+        '</div></section>';
+    }).join('');
+    return '<div class="w480-nt">' + rows + '</div>';
+  }
+  function openNoticeModal() {
+    let m = null;
+    try { m = modal(noticeHtml(), { title: '📢 ' + T('noticeTitle') }); } catch (_) {}
+    try { localStorage.setItem(NOTICE_LS, NOTICE_LATEST); } catch (_) {}
+    noticeSyncDots();
+    return m;
+  }
+  function initNotice() {
+    noticeRefreshLabels();
+    noticeSyncDots();
+    const btn = document.getElementById('noticeBtn');
+    if (btn && btn.dataset.mlNotice !== '1') {
+      btn.dataset.mlNotice = '1';
+      btn.addEventListener('click', (e) => { e.preventDefault(); openNoticeModal(); });
+    }
+    const row = document.getElementById('noticeRowBtn');
+    if (row && row.dataset.mlNotice !== '1') {
+      row.dataset.mlNotice = '1';
+      row.addEventListener('click', (e) => { e.preventDefault(); openNoticeModal(); });
+    }
+  }
+
+  /* ══════════════════════════════════════════════════════════════════
+     v4.10.2 · 🏅 미니게임 칭호 — localStorage 누적 달성 기록
+     ══════════════════════════════════════════════════════════════════ */
+  const ACH_DEFS = [
+    { k: 'ramenSSS', ic: '🍜', key: 'achRamen' },
+    { k: 'marsOrbit', ic: '🚀', key: 'achOrbit' },
+    { k: 'bows108', ic: '🙏', key: 'ach108' },
+    { k: 'streak3', ic: '📈', key: 'achSeer' },
+  ];
+  function achLoad() { const a = store('ach'); return (a && typeof a === 'object' && !Array.isArray(a)) ? a : {}; }
+  function achSet(k) {
+    const a = achLoad();
+    if (a[k]) return a;
+    a[k] = Date.now();
+    store('ach', a);
+    try { window.dispatchEvent(new CustomEvent('ml-ach')); } catch (_) {}
+    return a;
+  }
+  function achHtml() {
+    const a = achLoad();
+    return ACH_DEFS.filter((d) => a[d.k]).map((d) => '<b>' + d.ic + ' ' + esc(T(d.key)) + '</b>').join('');
+  }
+
+  /* ══════════════════════════════════════════════════════════════════
+     v4.10.2 · 👣 손맛 디테일 — 카메라 셰이크 / 바닥 리플 / 발자국 먼지
+     ══════════════════════════════════════════════════════════════════ */
+  function spShake(el) {
+    if (!el || !el.classList) return;
+    el.classList.remove('w480-shake');
+    void el.offsetWidth;
+    el.classList.add('w480-shake');
+    setTimeout(() => { try { el.classList.remove('w480-shake'); } catch (_) {} }, 520);
+  }
+
+  /* ══════════════════════════════════════════════════════════════════
+     v4.10.2 · 📸 포토모드 스탬프 — 캡처 이미지 하단 작은 액자 (실시간 KOSPI/BTC)
+     ══════════════════════════════════════════════════════════════════ */
+  const SP_STAMP = { kospi: null, btc: null, at: 0, busy: null, last: '' };
+  async function spLoadStampQuotes(force) {
+    if (!force && SP_STAMP.at && Date.now() - SP_STAMP.at < 25000) return SP_STAMP;
+    if (SP_STAMP.busy) return SP_STAMP.busy;
+    SP_STAMP.busy = (async () => {
+      try {
+        const r = await Promise.all([
+          naverIndexQuote('KOSPI').catch(() => null),
+          upbitTicker('KRW-BTC').catch(() => null),
+        ]);
+        if (r[0] && isNum(r[0].p) && r[0].p > 0) SP_STAMP.kospi = r[0].p;
+        if (r[1] && isNum(r[1].p) && r[1].p > 0) SP_STAMP.btc = r[1].p;
+        SP_STAMP.at = Date.now();
+      } catch (_) {}
+      SP_STAMP.busy = null;
+      return SP_STAMP;
+    })();
+    return SP_STAMP.busy;
+  }
+  async function spEnsureStamp() {
+    if (SP_STAMP.at && Date.now() - SP_STAMP.at < 25000 && isNum(SP_STAMP.kospi) && isNum(SP_STAMP.btc)) return SP_STAMP;
+    try {
+      await Promise.race([spLoadStampQuotes(true), new Promise((res) => setTimeout(res, 1400))]);
+    } catch (_) {}
+    return SP_STAMP;
+  }
+  function spStampLines(spaceName) {
+    const l1 = T('brand') + ' · ' + (spaceName || T('spNameChurch')) + ' · ' + T('stampLive');
+    const parts = [];
+    if (isNum(SP_STAMP.kospi)) parts.push('KOSPI ' + Number(SP_STAMP.kospi).toLocaleString('en-US', { maximumFractionDigits: 2 }));
+    if (isNum(SP_STAMP.btc)) parts.push('BTC ' + Math.round(SP_STAMP.btc).toLocaleString('en-US'));
+    return { l1: l1, l2: parts.length ? parts.join(' · ') : 'KOSPI · BTC' };
+  }
+  function spDrawPhotoStamp(g, x, y, w, h, spaceName) {
+    const sl = spStampLines(spaceName);
+    const cw = Math.min(w - 16, 310), ch = 36;
+    const cx = x + (w - cw) / 2, cy = y + h - ch - 9;
+    g.save();
+    g.shadowColor = 'rgba(0,0,0,0.55)'; g.shadowBlur = 8; g.shadowOffsetY = 2;
+    capRound(g, cx, cy, cw, ch, 9);
+    g.fillStyle = 'rgba(8,10,16,0.78)'; g.fill();
+    g.shadowColor = 'transparent'; g.shadowBlur = 0; g.shadowOffsetY = 0;
+    g.strokeStyle = 'rgba(245,196,81,0.9)'; g.lineWidth = 1.1; g.stroke();
+    capRound(g, cx + 3, cy + 3, cw - 6, ch - 6, 6.5);
+    g.strokeStyle = 'rgba(245,196,81,0.24)'; g.lineWidth = 0.7; g.stroke();
+    const f1 = sjFit(g, sl.l1, cw - 18, 10.2, 850, 7.5);
+    g.fillStyle = '#ffe7b0'; g.font = '850 ' + f1.size + 'px ' + FONT; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(f1.text, cx + cw / 2, cy + 12.5);
+    const f2 = sjFit(g, sl.l2, cw - 18, 9, 750, 6.5);
+    g.fillStyle = '#f4ecd9'; g.font = '750 ' + f2.size + 'px ' + FONT;
+    g.fillText(f2.text, cx + cw / 2, cy + 25.5);
+    g.restore();
+    g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+    SP_STAMP.last = sl.l1 + ' | ' + sl.l2;
+    return sl;
+  }
+
   function churchCardCanvas(snap, info) {
     const W = 432, PAD = 20, inner = W - PAD * 2;
     const sw = Math.max(1, snap.width || 1), sh = Math.max(1, snap.height || 1);
@@ -3456,6 +3706,8 @@
     try { g.drawImage(snap, 0, 0, sw, sh, PAD, imgTop, inner, imgH); } catch (_) {}
     g.restore();
     capRound(g, PAD, imgTop, inner, imgH, 14); g.strokeStyle = 'rgba(245,196,81,0.5)'; g.lineWidth = 1.2; g.stroke();
+    /* v4.10.2 · 📸 포토모드 스탬프 — 캡처 이미지 하단 액자 */
+    try { spDrawPhotoStamp(g, PAD, imgTop, inner, imgH, (info && info.stampSpace) || T('spNameChurch')); } catch (_) {}
     /* 기도문 박스 */
     capRound(g, PAD, boxTop, inner, boxH, 12);
     g.fillStyle = 'rgba(245,196,81,0.06)'; g.fill();
@@ -3588,6 +3840,7 @@
       <div class="w480-hd">
         <span class="w480-ic">🔥</span>
         <div class="w480-hd-t"><b>${esc(T('bmTitle'))}</b><small>${esc(T('bmSub'))}</small></div>
+        <button type="button" class="ml-help-btn" data-help="bamboo" aria-label="${esc(T('helpAria'))}">?</button>
         <span class="w480-live"><i></i>LIVE</span>
         <button type="button" class="w480-mini w480-bm-refresh" aria-label="${esc(T('refresh'))}">↻</button>
         <button type="button" class="w480-mini w480-bm-adminbtn" aria-label="${esc(T('bmAdmin'))}" title="${esc(T('bmAdmin'))}">🛡️</button>
@@ -5332,39 +5585,38 @@
     /* 빛나는 금빛 대형 십자가 */
     add(B(0.58, 4.8, 0.32), M.gold, 0, 4.9, -12.25);
     add(B(2.95, 0.58, 0.32), M.gold, 0, 5.95, -12.25);
-    /* ══ v4.10.1 · 예배당 3D 리마스터 ══ — 장미 스테인드글라스 · 황금 제단 십자가 · 고딕 아치 · 장미 빛 · 촛불대 · 황동 아멘 종 · 3D 황금 말씀 함 */
-    function roseTex() {
-      return texCanvas(256, 256, (x) => {
-        x.clearRect(0, 0, 256, 256);
-        const cx = 128, cy = 128, R = 122;
-        x.beginPath(); x.arc(cx, cy, R, 0, Math.PI * 2); x.fillStyle = '#1a0f24'; x.fill();
-        const cols = ['#ff4f8b', '#ff8a3d', '#ffd45e', '#7ce07a', '#4fc3ff', '#8a6cff', '#ff5ec4', '#66e6d4', '#ffbf5a', '#b48bff', '#ff7a8a', '#6bd2ff'];
-        for (let i = 0; i < 12; i++) {
-          const a0 = (i / 12) * Math.PI * 2, a1 = ((i + 1) / 12) * Math.PI * 2;
-          x.beginPath(); x.moveTo(cx + Math.cos(a0) * 36, cy + Math.sin(a0) * 36);
-          x.lineTo(cx + Math.cos(a0) * 106, cy + Math.sin(a0) * 106);
-          x.arc(cx, cy, 106, a0, a1); x.closePath();
-          x.fillStyle = cols[i]; x.globalAlpha = 0.9; x.fill(); x.globalAlpha = 1;
-          x.beginPath(); x.moveTo(cx + Math.cos(a0 + 0.05) * 52, cy + Math.sin(a0 + 0.05) * 52);
-          x.lineTo(cx + Math.cos(a0 + 0.05) * 76, cy + Math.sin(a0 + 0.05) * 76);
-          x.arc(cx, cy, 76, a0 + 0.05, a1 - 0.05); x.closePath();
-          x.fillStyle = '#fff0b8'; x.globalAlpha = 0.55; x.fill(); x.globalAlpha = 1;
-          x.strokeStyle = 'rgba(30,16,36,.85)'; x.lineWidth = 3;
-          x.beginPath(); x.moveTo(cx + Math.cos(a0) * 32, cy + Math.sin(a0) * 32); x.lineTo(cx + Math.cos(a0) * 118, cy + Math.sin(a0) * 118); x.stroke();
-        }
-        x.beginPath(); x.arc(cx, cy, 34, 0, Math.PI * 2); x.fillStyle = '#ffe89a'; x.fill();
-        x.strokeStyle = '#2a1632'; x.lineWidth = 5; x.stroke();
-        x.beginPath(); x.arc(cx, cy, 60, 0, Math.PI * 2); x.strokeStyle = 'rgba(30,16,36,.9)'; x.lineWidth = 4; x.stroke();
-        x.beginPath(); x.arc(cx, cy, R - 3, 0, Math.PI * 2); x.strokeStyle = '#6b4a2a'; x.lineWidth = 10; x.stroke();
+    /* ══ v4.10.2 · 개신교 예배당 스타일 — 십자가 위 장미창(원형 스테인드글라스) 완전 제거, 단정한 아치형 아이보리 창 + 은은한 황금 햇빛 ══ */
+    function centerArchWinTex() {
+      return texCanvas(256, 384, (x) => {
+        x.clearRect(0, 0, 256, 384);
+        /* 우드 프레임 아치 */
+        archShape(x, 10, 8, 236, 368); x.fillStyle = '#6b4526'; x.fill();
+        archShape(x, 14, 12, 228, 364); x.lineWidth = 6; x.strokeStyle = '#3f2814'; x.stroke();
+        /* 심플하고 따뜻한 투명/아이보리 유리 — 은은한 금빛 햇빛 */
+        archShape(x, 34, 32, 188, 334);
+        const g = x.createLinearGradient(0, 32, 0, 366);
+        g.addColorStop(0, '#fffdf7'); g.addColorStop(0.5, '#fff3d4'); g.addColorStop(1, '#f6d391');
+        x.fillStyle = g; x.fill();
+        x.save(); archShape(x, 34, 32, 188, 334); x.clip();
+        x.globalAlpha = 0.42; x.fillStyle = '#ffffff';
+        x.beginPath(); x.moveTo(122, 0); x.lineTo(182, 0); x.lineTo(122, 384); x.lineTo(52, 384); x.closePath(); x.fill();
+        x.globalAlpha = 0.22; x.fillStyle = '#ffe9b0';
+        x.beginPath(); x.moveTo(22, 0); x.lineTo(62, 0); x.lineTo(0, 384); x.lineTo(-40, 384); x.closePath(); x.fill();
+        x.restore();
+        /* 창살 — 세로 1줄 · 가로 3줄 (따뜻한 나무) */
+        x.strokeStyle = '#6b4526'; x.lineWidth = 8;
+        x.beginPath(); x.moveTo(128, 32); x.lineTo(128, 366); x.stroke();
+        [1, 2, 3].forEach((i) => { const yy = 32 + (334 * i) / 4; x.beginPath(); x.moveTo(34, yy); x.lineTo(222, yy); x.stroke(); });
+        x.lineWidth = 6; archShape(x, 34, 32, 188, 334); x.stroke();
       });
     }
-    /* 장미 스테인드글라스 — 뒷벽 십자가 위 (황동 테두리 + 빛무리 + 컬러 포인트라이트) */
-    const rose = new THREE.Mesh(new THREE.CircleGeometry(2.05, 48), new THREE.MeshBasicMaterial({ map: roseTex(), transparent: true, alphaTest: 0.05 }));
-    rose.position.set(0, 8.42, -12.48); scene.add(rose);
-    add(new THREE.TorusGeometry(2.1, 0.13, 10, 48), M.woodDark, 0, 8.42, -12.42);
-    const roseGlowMat = new THREE.SpriteMaterial({ map: glowTex(), color: 0xffb6dc, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending });
-    const roseGlow = new THREE.Sprite(roseGlowMat); roseGlow.scale.set(8.4, 8.4, 1); roseGlow.position.set(0, 8.42, -12.2); scene.add(roseGlow);
-    const roseLight = new THREE.PointLight(0xff9ad8, 20, 24, 2); roseLight.position.set(0, 8.3, -10.4); scene.add(roseLight);
+    /* 십자가 위/뒤 — 원형 장미창 대신 단정한 아치형 아이보리 창 */
+    const centerWin = new THREE.Mesh(new THREE.PlaneGeometry(3.5, 5.2), new THREE.MeshBasicMaterial({ map: centerArchWinTex(), transparent: true, alphaTest: 0.05 }));
+    centerWin.position.set(0, 8.35, -12.48); scene.add(centerWin);
+    add(B(3.9, 0.28, 0.26), M.woodDark, 0, 5.72, -12.44);
+    const warmGlowMat = new THREE.SpriteMaterial({ map: glowTex(), color: 0xffe2a0, transparent: true, opacity: 0.28, depthWrite: false, blending: THREE.AdditiveBlending });
+    const warmGlow = new THREE.Sprite(warmGlowMat); warmGlow.scale.set(6.4, 6.4, 1); warmGlow.position.set(0, 8.2, -12.2); scene.add(warmGlow);
+    const warmLight = new THREE.PointLight(0xffe2a8, 10, 22, 2); warmLight.position.set(0, 8.3, -10.4); scene.add(warmLight);
     /* 고딕 아치 — 창문 위 반원 아치 몰딩(양쪽 벽 5베이) + 상단 뾰족 아치 리브 */
     const archGeo = new THREE.TorusGeometry(1.08, 0.09, 6, 18, Math.PI);
     [-8.6, -4.2, 0.2, 4.6, 8.6].forEach((z) => {
@@ -5384,7 +5636,7 @@
     const altarCrossGlowMat = new THREE.SpriteMaterial({ map: glowTex(), color: 0xffe08a, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending });
     const altarCrossGlow = new THREE.Sprite(altarCrossGlowMat); altarCrossGlow.scale.set(2.4, 2.4, 1); altarCrossGlow.position.set(0, 2.3, -8.7); scene.add(altarCrossGlow);
     /* 십자가 뒤 은은한 금빛 후광 (아치형) — 원형 장미창 완전 제거 */
-    const halo = add(new THREE.PlaneGeometry(5.6, 8.0), new THREE.MeshBasicMaterial({ map: archHaloTex(), transparent: true, opacity: 0.66, depthWrite: false, blending: THREE.AdditiveBlending }), 0, 5.1, -12.46);
+    const halo = add(new THREE.PlaneGeometry(5.6, 8.0), new THREE.MeshBasicMaterial({ map: archHaloTex(), transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending }), 0, 5.1, -12.46);
     /* 양쪽 따뜻한 우드 프레임 교회 창문 (은은한 아이보리/골드 빛) */
     const winTex = [churchWinTex(1), churchWinTex(2), churchWinTex(3)];
     const winMat = winTex.map((t) => new THREE.MeshBasicMaterial({ map: t, transparent: true, alphaTest: 0.05 }));
@@ -5427,20 +5679,19 @@
       scene.add(mesh);
       beams.push({ mesh, mat: bm, ph: i * 1.1, rz: mesh.rotation.z });
     }
-    /* ══ v4.10.1 · 장미창 컬러 빛쭐기 + 바닥 컬러 빛무리 ══ */
-    const roseCols = [0xff5ea8, 0xffb45e, 0xfff07a, 0x6ee08a, 0x5ec8ff, 0x9a7bff];
-    const roseBeams = [];
-    for (let i = 0; i < 6; i++) {
-      const rbm = new THREE.MeshBasicMaterial({ map: beamTexture, color: roseCols[i], transparent: true, opacity: 0.2, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
-      const rmesh = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 12.6), rbm);
-      rmesh.position.set(-2.5 + i * 1.0, 5.1, -7.3 - (i % 2) * 0.25);
-      rmesh.rotation.x = -0.34; rmesh.rotation.z = (i - 2.5) * 0.055; rmesh.rotation.y = (i - 2.5) * 0.06;
-      scene.add(rmesh); roseBeams.push({ mesh: rmesh, mat: rbm, rz: rmesh.rotation.z, ph: i * 0.9 });
+    /* ══ v4.10.2 · 은은한 황금 햇빛 줄기 + 바닥 금빛 빛무리 (개신교 예배당 — 컬러 장미창 연출 제거) ══ */
+    const sunBeams = [];
+    for (let i = 0; i < 4; i++) {
+      const sbm = new THREE.MeshBasicMaterial({ map: beamTexture, color: 0xffe2a0, transparent: true, opacity: 0.16, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+      const smesh = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 12.2), sbm);
+      smesh.position.set(-1.9 + i * 1.25, 5.2, -7.2 - (i % 2) * 0.2);
+      smesh.rotation.x = -0.32; smesh.rotation.z = (i - 1.5) * 0.045; smesh.rotation.y = (i - 1.5) * 0.05;
+      scene.add(smesh); sunBeams.push({ mesh: smesh, mat: sbm, rz: smesh.rotation.z, ph: i * 0.9 });
     }
     const floorLightMat = [];
-    [[-2.8, -4.4, 0xff5ea8], [-1.5, -3.4, 0xffb45e], [-0.1, -4.4, 0xfff07a], [1.5, -3.5, 0x6ee08a], [2.8, -4.5, 0x5ec8ff], [0.9, -1.6, 0x9a7bff]].forEach((fx) => {
-      const fm = new THREE.MeshBasicMaterial({ map: glowTex(), color: fx[2], transparent: true, opacity: 0.32, depthWrite: false, blending: THREE.AdditiveBlending });
-      const disc = new THREE.Mesh(new THREE.CircleGeometry(1.15, 28), fm);
+    [[-1.6, -4.2], [-0.5, -3.5], [0.6, -4.2], [1.6, -3.5]].forEach((fx, i) => {
+      const fm = new THREE.MeshBasicMaterial({ map: glowTex(), color: 0xffe0a0, transparent: true, opacity: 0.26, depthWrite: false, blending: THREE.AdditiveBlending });
+      const disc = new THREE.Mesh(new THREE.CircleGeometry(1.25, 28), fm);
       disc.rotation.x = -Math.PI / 2; disc.position.set(fx[0], 0.029, fx[1]); disc.scale.set(1.25, 0.9, 1); scene.add(disc);
       floorLightMat.push(fm);
     });
@@ -5725,14 +5976,14 @@
         }
         pGeo.attributes.position.needsUpdate = true;
         pMat.size = 0.17 + 0.05 * Math.sin(t * 7) + 0.06 * boost;
-        /* ══ v4.10.1 · 예배당 리마스터 — 장미창 빛 · 촛불 · 황동 아멘 종 · 3D 황금 말씀 함 ══ */
-        roseGlowMat.opacity = 0.42 + 0.12 * Math.sin(t * 1.3);
-        roseLight.intensity = 16 + 6 * Math.sin(t * 1.7);
-        for (let i = 0; i < roseBeams.length; i++) {
-          const rb = roseBeams[i]; rb.mat.opacity = 0.16 + 0.07 * Math.sin(t * 0.8 + rb.ph) + 0.05 * boost;
-          rb.mesh.rotation.z = rb.rz + Math.sin(t * 0.3 + rb.ph) * 0.012;
+        /* ══ v4.10.2 · 예배당 — 은은한 황금 햇빛 · 촛불 · 황동 아멘 종 · 3D 황금 말씀 함 ══ */
+        warmGlowMat.opacity = 0.24 + 0.08 * Math.sin(t * 1.3);
+        warmLight.intensity = 8 + 3 * Math.sin(t * 1.7);
+        for (let i = 0; i < sunBeams.length; i++) {
+          const sb2 = sunBeams[i]; sb2.mat.opacity = 0.12 + 0.06 * Math.sin(t * 0.8 + sb2.ph) + 0.04 * boost;
+          sb2.mesh.rotation.z = sb2.rz + Math.sin(t * 0.3 + sb2.ph) * 0.01;
         }
-        for (let i = 0; i < floorLightMat.length; i++) floorLightMat[i].opacity = 0.26 + 0.1 * Math.sin(t * 0.9 + i * 1.3) + 0.06 * boost;
+        for (let i = 0; i < floorLightMat.length; i++) floorLightMat[i].opacity = 0.2 + 0.08 * Math.sin(t * 0.9 + i * 1.3) + 0.05 * boost;
         const ck = Math.max(0, Math.min(1, W.candles || 0));
         for (let i = 0; i < candles.length; i++) {
           const cd = candles[i]; const fl2 = 0.78 + 0.22 * Math.sin(t * 9 + cd.ph * 3.1) * Math.sin(t * 3.7 + cd.ph);
@@ -6552,8 +6803,9 @@
     });
 
     /* v4.9.3b · 📷 기도예배당 캡처 — 같은 프레임 render 재호출 뒤 3D/2D 화면 + 배지 + 내 닉네임/기도문 카드 */
-    function captureChurch() {
+    async function captureChurch() {
       if (!view) { toast(T('chFail')); return null; }
+      try { await spEnsureStamp(); } catch (_) {}
       let snap = null;
       try { snap = view.snap ? view.snap() : null; } catch (_) { snap = null; }
       if (!snap || !snap.width || !snap.height) { toast(T('capFail')); return null; }
@@ -6562,7 +6814,7 @@
       let prayer = '';
       for (let i = 0; i < pool.length; i++) if (String(pool[i].nick) === nick) { prayer = String(pool[i].text || ''); break; }
       let out = null;
-      try { out = churchCardCanvas(snap, { nick, prayer }); } catch (_) { out = null; }
+      try { out = churchCardCanvas(snap, { nick, prayer, stampSpace: T('spNameChurch') }); } catch (_) { out = null; }
       if (!out) { toast(T('capFail')); return null; }
       openWidgetCap(out.cv, out.name, out.text);
       return { cv: out.cv, name: out.name, text: out.text };
@@ -6589,6 +6841,7 @@
       getState() {
         return {
           ready: !!view, mode: view ? view.mode : 'none', weather: W.weather, three: !!(view && view.mode === 'webgl'),
+          centerWin: true, rose: false,
           candles: W.candles, organAge: W.time - W.organT,
           vbox: { open: Math.round(W.vbox.open * 100) / 100, goal: W.vbox.goal, walk: !!W.vbox.walk, card: !!W.vbox.card, i: W.vbox.i, ref: (VERSES[W.vbox.i] || {}).ref || '', text: (VERSES[W.vbox.i] || {}).text || '' },
           isFull, praying: W.praying, candleBoost: Math.round(W.candleBoost * 100) / 100, prayT: Math.round(W.prayT * 100) / 100,
@@ -6615,6 +6868,8 @@
       },
       project(x, y, z) { return view && view.project ? view.project(x, y, z) : null; },
       setNick(nick) { try { playerTagTxt.textContent = String(nick || '').trim() || T('chMe'); } catch (_) {} },
+      /* v4.10.2 · 💬 내 머리 위 한 줄 말풍선 */
+      say(txt, sec) { try { say(String(txt == null ? '' : txt).slice(0, 48), sec || 4.6); } catch (_) {} },
       setSex(sex) { try { if (view && view.setSex) view.setSex(sex); } catch (_) {} },
       resize() { try { resize(); } catch (_) {} },
       setFull,
@@ -7099,6 +7354,8 @@
       g.restore();
       spRound(g, PAD, iy, iw, ih, 14);
       g.strokeStyle = 'rgba(245,196,81,0.42)'; g.lineWidth = 1.2; g.stroke();
+      /* v4.10.2 · 📸 포토모드 스탬프 — 캡처 이미지 하단 액자 */
+      try { spDrawPhotoStamp(g, PAD, iy, iw, ih, (info && info.stampSpace) || T('spNameChurch')); } catch (_) {}
     }
     /* 설명 */
     let y = iy + ih + 34;
@@ -8093,6 +8350,7 @@
         spTpBowSound();
         if (W.bows >= 108) {
           if (view) { try { view.burst(W.player.x, 1.4, W.player.z, 46); } catch (_) {} }
+          try { achSet('bows108'); } catch (_) {}
           say(T('tpBowDone'), 4.5);
           spFxBellTone(523.25, { rev: 0.8, gain: 0.8, dur: 3.2 });
           toast(T('tpBowDone'), { ms: 3200 });
@@ -8330,15 +8588,16 @@
     });
 
     /* 📷 캡처 — renderer.render 동기 호출로 검은 화면 없이 1080px 다크&골드 카드 */
-    function capture() {
+    async function capture() {
       if (!view) { toast(T('tpFail')); return null; }
+      try { await spEnsureStamp(); } catch (_) {}
       let snap = null;
       try { snap = view.snap ? view.snap() : null; } catch (_) { snap = null; }
       if (!snap || !snap.width || !snap.height) { toast(T('capFail')); return null; }
       let out = null;
       try {
         out = spaceCardCanvas(snap, {
-          title: T('spTempleTtl'), badge: T('spCapBadge'),
+          title: T('spTempleTtl'), badge: T('spCapBadge'), stampSpace: T('spNameTemple'),
           lines: [T('tpBowCnt', { n: W.bows }), T('tpLanternCnt', { n: W.lit })],
           foot: T('tpCapFoot'),
           name: 'market-live-temple-' + kstYmdCompact() + '-' + kstHM().replace(':', '') + '.png',
@@ -8368,6 +8627,7 @@
         };
       },
       project(x, y, z) { return view && view.project ? view.project(x, y, z) : null; },
+      say(txt, sec) { try { say(String(txt == null ? '' : txt).slice(0, 48), sec || 4.6); } catch (_) {} },
       resize() { try { resize(); } catch (_) {} },
       activate() { active = true; try { resize(); } catch (_) {} },
       deactivate() { active = false; try { joyEnd(); } catch (_) {} W.keys.up = W.keys.down = W.keys.left = W.keys.right = false; },
@@ -10833,7 +11093,7 @@
       GS.result = ok ? 'win' : 'lose';
       if (ok) { GS.streak += 1; spFxBuy(); } else { GS.streak = 0; spFxSell(); }
       if (GS.streak >= 3) {
-        st.trophy = 1; S.trophy = 1; spFxTrophy(); toast(T('tr3TrophyBub'), { ms: 3000 }); say(T('tr3TrophyBub'), 4);
+        st.trophy = 1; S.trophy = 1; spFxTrophy(); try { achSet('streak3'); } catch (_) {} toast(T('tr3TrophyBub'), { ms: 3000 }); say(T('tr3TrophyBub'), 4);
       }
       const arrow = GS.dir > 0 ? '🔴▲' : '🔵▼';
       if (gsMsg) gsMsg.textContent = T(ok ? 'tr3GuessWin' : 'tr3GuessLose', { d: arrow, pct: (pct > 0 ? '+' : '') + pct.toFixed(3) + '%' });
@@ -10919,7 +11179,7 @@
       if (S.zone === 'desk') {
         if (k === 'buy') {
           p.pose = 'buy'; p.actKey = 'buy'; p.actT = 3.4; S.flashDir = 1; st.actKey = 'buy';
-          spFxBuy(); say(T('tr3BuyBub'), 3.2); syncCompat(); return;
+          spFxBuy(); spShake(stageEl); say(T('tr3BuyBub'), 3.2); syncCompat(); return;
         }
         if (k === 'sell') {
           p.pose = 'sell'; p.actKey = 'sell'; p.actT = 3.8; S.flashDir = -1; st.actKey = 'sell';
@@ -11072,8 +11332,9 @@
     });
 
     /* 📷 캡처 — renderer.render 동기 호출로 검은 화면 없이 1080px 다크&골드 카드 */
-    function capture() {
+    async function capture() {
       if (!view) { toast(T('tr3Fail')); return null; }
+      try { await spEnsureStamp(); } catch (_) {}
       let snap = null;
       try { snap = view.snap ? view.snap() : null; } catch (_) { snap = null; }
       if (!snap || !snap.width || !snap.height) { toast(T('capFail')); return null; }
@@ -11081,7 +11342,7 @@
       let out = null;
       try {
         out = spaceCardCanvas(snap, {
-          title: '🖥️ ' + T('spTradingTtl'), badge: T('spCapBadge'),
+          title: '🖥️ ' + T('spTradingTtl'), badge: T('spCapBadge'), stampSpace: T('spNameTrading'),
           lines: [T(st.mode === 'coin' ? 'trCoin' : 'trStock') + ' · ' + T('trNote'), top],
           foot: T('trCapFoot'),
           name: 'market-live-trading-' + kstYmdCompact() + '-' + kstHM().replace(':', '') + '.png',
@@ -11130,6 +11391,8 @@
       setWeather(mode) { S.weather = mode || 'clear'; },
       setStyle(st) { try { if (view && view.setStyle) view.setStyle(st || avLoadStyle()); } catch (_) {} },
       avatarInfo() { try { return (view && view.avatarInfo) ? view.avatarInfo() : null; } catch (_) { return null; } },
+      project(x, y, z) { return view && view.project ? view.project(x, y, z) : null; },
+      say(txt, sec) { try { say(String(txt == null ? '' : txt).slice(0, 48), sec || 4.6); } catch (_) {} },
       camZoom(f) { try { if (view && view.camZoom) view.camZoom(f); } catch (_) {} },
       camReset() { try { if (view && view.camReset) view.camReset(); } catch (_) {} },
       getCam() { return (view && view.camState) ? view.camState() : null; },
@@ -12272,7 +12535,7 @@
       if (key === 'hgRamenSSS' || key === 'hgRamenGood') {
         st.ramenT = 9; st.act = 'eat'; st.actT = 8; st.railOn = false;
         say(T(key), 3.6); spFxRamen();
-        if (key === 'hgRamenSSS') { spFxFanfare(); if (view) { try { view.burst(HG_TABLE.x, 1.1, HG_TABLE.z, 30); } catch (_) {} } }
+        if (key === 'hgRamenSSS') { spFxFanfare(); if (view) { try { view.burst(HG_TABLE.x, 1.1, HG_TABLE.z, 30); } catch (_) {} } try { achSet('ramenSSS'); } catch (_) {} }
       } else if (key === 'hgRamenBurn') { spFxSell(); say(T(key), 3.2); }
       else { spFxSoftThud(120, 0.1); say(T(key), 3.2); }
       syncHangBtns();
@@ -12364,7 +12627,7 @@
       } else if (k === 'boat') {
         W.boatT = W.time; st.actT = 0; spFxBoat(); say(T('hgBoatBub'), 3.6); syncHangBtns();
       } else if (k === 'fw') {
-        W.fwT = W.time; spFxFirework(); say(T('hgFwBub'), 3.4);
+        W.fwT = W.time; spFxFirework(); spShake(stageEl); say(T('hgFwBub'), 3.4);
         if (view && view.firework) { try { view.firework(); } catch (_) {} }
         syncHangBtns();
       } else if (k === 'ramegame') {
@@ -12580,15 +12843,16 @@
     });
 
     /* 📷 캡처 — renderer.render 동기 호출로 검은 화면 없이 1080px 다크&골드 카드 */
-    function capture() {
+    async function capture() {
       if (!view) { toast(T('hgFail')); return null; }
+      try { await spEnsureStamp(); } catch (_) {}
       let snap = null;
       try { snap = view.snap ? view.snap() : null; } catch (_) { snap = null; }
       if (!snap || !snap.width || !snap.height) { toast(T('capFail')); return null; }
       let out = null;
       try {
         out = spaceCardCanvas(snap, {
-          title: T('spHangangTtl'), badge: T('spCapBadge'),
+          title: T('spHangangTtl'), badge: T('spCapBadge'), stampSpace: T('spNameHangang'),
           lines: [
             isNum(st.temp) ? T('hgTempNow', { t: st.temp.toFixed(1), where: st.tempWhere || '한강' }) : T('hgTempFail'),
             st.railOn ? T('rgTag') : T('hgCapLine'),
@@ -12622,6 +12886,7 @@
         };
       },
       project(x, y, z) { return view && view.project ? view.project(x, y, z) : null; },
+      say(txt, sec) { try { say(String(txt == null ? '' : txt).slice(0, 48), sec || 4.6); } catch (_) {} },
       resize() { try { resize(); } catch (_) {} },
       activate() {
         active = true;
@@ -13184,7 +13449,7 @@
       RK.ptr = p2;
       if (p2 >= 0.68 && p2 <= 0.86) {
         RK.resultKey = 'marsOrbit'; RK.score = 100;
-        S.launchT = S.time; S.crashT = -1; spFxRocketGo(); toast(T('marsOrbit'), { ms: 3200 }); say(T('marsOrbitSub'));
+        S.launchT = S.time; S.crashT = -1; spFxRocketGo(); spShake(stageEl); try { achSet('marsOrbit'); } catch (_) {} toast(T('marsOrbit'), { ms: 3200 }); say(T('marsOrbitSub'));
         if (rkRes) { rkRes.querySelector('b').textContent = T('marsOrbit'); rkRes.querySelector('p').textContent = T('marsOrbitSub'); rkRes.hidden = false; }
       } else {
         RK.resultKey = 'marsCrash'; RK.score = 0;
@@ -13360,14 +13625,15 @@
       lastNow = performance.now();
       raf = requestAnimationFrame(loop);
     });
-    function capture() {
+    async function capture() {
       if (!view) { toast(T('marsFail')); return null; }
+      try { await spEnsureStamp(); } catch (_) {}
       let snap = null; try { snap = view.snap ? view.snap() : null; } catch (_) { snap = null; }
       if (!snap || !snap.width || !snap.height) { toast(T('capFail')); return null; }
       let out = null;
       try {
         out = spaceCardCanvas(snap, {
-          title: '🚀 ' + T('spMarsTtl'), badge: T('spCapBadge'),
+          title: '🚀 ' + T('spMarsTtl'), badge: T('spCapBadge'), stampSpace: T('spNameMars'),
           lines: [T('marsJump'), '· ' + T('marsLaunch')], foot: T('spMarsSub'),
           name: 'market-live-mars-' + kstYmdCompact() + '-' + kstHM().replace(':', '') + '.png',
           text: '🚀 ' + T('spMarsTtl') + '\n— https://chartlive.github.io/',
@@ -13397,6 +13663,7 @@
         };
       },
       project(x, y, z) { return view && view.project ? view.project(x, y, z) : null; },
+      say(txt, sec) { try { S.bub = String(txt == null ? '' : txt).slice(0, 48); S.bubUntil = S.time + (sec || 4.6); } catch (_) {} },
       resize() { try { resize(); } catch (_) {} },
       activate() { active = true; try { resize(); } catch (_) {} loadChart(); },
       deactivate() { active = false; S.keys.up = S.keys.down = S.keys.left = S.keys.right = false; },
@@ -13449,6 +13716,7 @@
       <div class="w480-pr-churchbar w480-sp-bar">
         <b class="w480-pr-churchttl"></b>
         <span class="w480-pr-churchsub"></span>
+        <button type="button" class="ml-help-btn w480-sp-help" data-help="metaverse" aria-label="${esc(T('helpAria'))}">?</button>
         <button type="button" class="w480-pr-fsbtn" aria-pressed="false"></button>
         <button type="button" class="w480-pr-mutebtn" aria-label="${esc(T('chMute'))}" title="${esc(T('chMute'))}" aria-pressed="false">🔊</button>
         <button type="button" class="w480-pr-capbtn" aria-label="${esc(T('capAria'))}" title="${esc(T('capAria'))}">📷</button>
@@ -13629,6 +13897,8 @@
         if (sp) sp.textContent = T(b.getAttribute('data-sex') === 'female' ? 'spFemale' : 'spMale');
       });
       syncMute();
+      try { paintSayBars(); } catch (_) {}
+      try { paintTitles(); } catch (_) {}
     }
     function switchTo(k) {
       if (!acts[k] || k === W.cur) { if (acts[k]) { try { if (acts[k].activate) acts[k].activate(); } catch (_) {} } return; }
@@ -13684,6 +13954,151 @@
       if (e.key === 'Escape' && W.full) { setFull(false); }
     }
     window.addEventListener('keydown', onKey);
+    /* ══ v4.10.2 · 💬 내 머리 위 말풍선 + 1초 리액션 바 (3D 뷰 바로 아래) ══ */
+    const SAY_QUICK = ['sayGaja', 'sayHelp', 'sayRamen', 'sayAmen'];
+    const sayBars = [];
+    const SPEECH = { txt: '', at: 0, space: '' };
+    function sayBarHtml() {
+      return '<div class="w480-saybar">' +
+        '<form class="w480-sayform" autocomplete="off">' +
+          '<input class="w480-sayinp" type="text" maxlength="40" autocomplete="off" enterkeyhint="send" data-i18n-skip placeholder="' + esc(T('sayPh')) + '" aria-label="' + esc(T('sayPh')) + '">' +
+          '<button type="submit" class="w480-saysend">' + esc(T('saySend')) + '</button>' +
+        '</form>' +
+        '<div class="w480-sayquick" role="group" aria-label="' + esc(T('sayQuickAria')) + '">' +
+          SAY_QUICK.map((k) => '<button type="button" data-sayq="' + k + '">' + esc(T(k)) + '</button>').join('') +
+        '</div></div>';
+    }
+    function sendSpeech(txt) {
+      const tx = String(txt == null ? '' : txt).replace(/\s+/g, ' ').trim().slice(0, 40);
+      if (!tx) return '';
+      SPEECH.txt = tx; SPEECH.at = Date.now(); SPEECH.space = W.cur;
+      try { const a = acts[W.cur]; if (a && a.say) a.say(tx, 4.6); } catch (_) {}
+      try { spClack(0.08); } catch (_) {}
+      return tx;
+    }
+    paneEls.forEach((pane) => {
+      const st = pane.querySelector('.w480-sp-ctl, .w480-pr-ctl');
+      if (!st) return;
+      const wrap = document.createElement('div');
+      wrap.innerHTML = sayBarHtml();
+      const bar = wrap.firstChild;
+      st.parentNode.insertBefore(bar, st);
+      sayBars.push(bar);
+      const form = bar.querySelector('.w480-sayform');
+      const inp = bar.querySelector('.w480-sayinp');
+      form.addEventListener('submit', (e) => { e.preventDefault(); if (sendSpeech(inp.value)) inp.value = ''; });
+      Array.prototype.forEach.call(bar.querySelectorAll('[data-sayq]'), (b) => b.addEventListener('click', () => { sendSpeech(T(b.getAttribute('data-sayq'))); }));
+    });
+    /* ══ v4.10.2 · 🎮 미니게임 버튼 별도 구역 분리 — 일반 행동 버튼과 섞지 않고 강조 카드로 ══ */
+    const MINI_SEL = { church: '[data-act="verse"]', temple: '[data-tp="rhythm"]', trading: '.w480-guess-open', hangang: '[data-hg="ramegame"]', mars: '.w480-mars-launchbtn' };
+    const miniLabels = [];
+    function buildMiniGames() {
+      Object.keys(MINI_SEL).forEach((k) => {
+        const pane = host.querySelector('.w480-sp-pane[data-pane="' + k + '"]');
+        if (!pane) return;
+        const btn = pane.querySelector(MINI_SEL[k]);
+        if (!btn) return;
+        const row = btn.closest('.w480-sp-ctl, .w480-pr-ctl');
+        if (!row) return;
+        let box = null;
+        if (row.querySelectorAll('button').length <= 1) {
+          box = row; box.classList.add('w480-minigame-card', 'w480-minigame-row');
+        } else {
+          box = document.createElement('div');
+          box.className = 'w480-minigame-card';
+          box.setAttribute('role', 'group');
+          row.parentNode.insertBefore(box, row.nextSibling);
+          box.appendChild(btn);
+        }
+        box.setAttribute('data-minigame', k);
+        let hd = box.querySelector('.w480-minigame-hd');
+        if (!hd) {
+          hd = document.createElement('div'); hd.className = 'w480-minigame-hd';
+          const lb0 = document.createElement('span'); lb0.className = 'w480-minigame-lb'; hd.appendChild(lb0); miniLabels.push(lb0);
+          const hb = document.createElement('button'); hb.type = 'button'; hb.className = 'ml-help-btn'; hb.setAttribute('data-help', 'minigame'); hb.setAttribute('aria-label', T('helpAria')); hb.textContent = '?';
+          hd.appendChild(hb);
+          box.insertBefore(hd, box.firstChild);
+        }
+        const lb = hd.querySelector('.w480-minigame-lb');
+        if (lb) lb.textContent = '🎮 ' + T('miniGame');
+      });
+    }
+    try { buildMiniGames(); } catch (err) { try { console.error('minigame build fail: ' + err); } catch (_) {} }
+    function paintSayBars() {
+      sayBars.forEach((bar) => {
+        const inp = bar.querySelector('.w480-sayinp');
+        if (inp) { inp.placeholder = T('sayPh'); inp.setAttribute('aria-label', T('sayPh')); }
+        const sb = bar.querySelector('.w480-saysend'); if (sb) sb.textContent = T('saySend');
+        const qg = bar.querySelector('.w480-sayquick'); if (qg) qg.setAttribute('aria-label', T('sayQuickAria'));
+        Array.prototype.forEach.call(bar.querySelectorAll('[data-sayq]'), (b) => { b.textContent = T(b.getAttribute('data-sayq')); });
+      });
+      miniLabels.forEach((lb) => { lb.textContent = '🎮 ' + T('miniGame'); });
+    }
+    /* ══ v4.10.2 · 🏅 칭호 배지 — 내 닉네임 옆 반짝이는 태그 ══ */
+    function paintTitles() {
+      const html = achHtml();
+      Array.prototype.forEach.call(host.querySelectorAll('.w480-pr-tag-me'), (tg) => {
+        let el = tg.querySelector('.w480-title-tag');
+        if (!el) { el = document.createElement('span'); el.className = 'w480-title-tag'; tg.appendChild(el); }
+        if (el.innerHTML !== html) el.innerHTML = html;
+        el.hidden = !html;
+      });
+    }
+    /* ══ v4.10.2 · 👣 손맛 디테일 — 바닥 리플 · 발자국 먼지 · 셰이크 카운터 ══ */
+    const FX = { ripple: 0, dust: 0, shake: 0 };
+    function spawnRipple(stage, x, y) {
+      const r = document.createElement('i');
+      r.className = 'w480-tapripple';
+      r.style.left = x.toFixed(1) + 'px'; r.style.top = y.toFixed(1) + 'px';
+      stage.appendChild(r);
+      FX.ripple += 1;
+      setTimeout(() => { try { r.remove(); } catch (_) {} }, 700);
+    }
+    paneEls.forEach((pane) => {
+      const stage = pane.querySelector('.w480-pr-3d') || pane;
+      stage.addEventListener('pointerdown', (e) => {
+        const t = e.target;
+        if (t && t.closest && t.closest('button, input, textarea, select, .w480-pr-joy, .w480-game, .w480-poi, .w480-av-panel')) return;
+        const rc = stage.getBoundingClientRect();
+        const x = e.clientX - rc.left, y = e.clientY - rc.top;
+        if (x < 0 || y < 0 || x > rc.width || y > rc.height) return;
+        spawnRipple(stage, x, y);
+      }, true);
+    });
+    function spawnDust(x, y) {
+      const layer = host.querySelector('.w480-sp-pane.on .w480-pr-tags');
+      if (!layer) return;
+      if (layer.querySelectorAll('.w480-dust').length >= 16) return;
+      const d = document.createElement('i');
+      d.className = 'w480-dust';
+      d.style.left = x.toFixed(1) + 'px'; d.style.top = y.toFixed(1) + 'px';
+      d.style.setProperty('--dx', String(Math.round((Math.random() - 0.5) * 20)));
+      layer.appendChild(d);
+      FX.dust += 1;
+      setTimeout(() => { try { d.remove(); } catch (_) {} }, 640);
+    }
+    let dustPos = null;
+    function dustTick() {
+      if (!W.alive || document.hidden) return;
+      const a = acts[W.cur];
+      if (!a || !a.getState) return;
+      let g = null; try { g = a.getState(); } catch (_) {}
+      const p = g && g.player;
+      if (!p || !isNum(p.x) || !isNum(p.z)) return;
+      if (!dustPos || dustPos.k !== W.cur) { dustPos = { k: W.cur, x: p.x, z: p.z }; return; }
+      const moved = Math.hypot(p.x - dustPos.x, p.z - dustPos.z);
+      dustPos.x = p.x; dustPos.z = p.z;
+      if (moved > 0.02 && a.project) {
+        const pt = a.project(p.x, 0.05, p.z);
+        if (pt && pt.visible !== false) spawnDust(pt.x, pt.y);
+      }
+    }
+    const dustTmr = setInterval(dustTick, 120);
+    /* ══ v4.10.2 · 📸 포토모드 스탬프용 실시간 KOSPI/BTC ══ */
+    try { spLoadStampQuotes(true); } catch (_) {}
+    const stampTmr = setInterval(() => { if (W.alive && !document.hidden) { try { spLoadStampQuotes(false); } catch (_) {} } }, 30000);
+    window.addEventListener('ml-ach', paintTitles);
+    paintTitles();
     /* 처음엔 예배당 — 나머지 공간은 숨긴 채 멈춰 둔다 */
     paneEls.forEach((p) => p.classList.toggle('on', p.getAttribute('data-pane') === 'church'));
     Object.keys(acts).forEach((k) => { if (k !== 'church') { try { acts[k].deactivate(); } catch (_) {} } });
@@ -13724,12 +14139,24 @@
         setTimeout(relayout, 80);
       },
       applyStyle: applyStyle,
+      speak(txt, sec) { if (sec) { SPEECH.txt = String(txt || '').slice(0, 40); SPEECH.at = Date.now(); SPEECH.space = W.cur; try { const a = acts[W.cur]; if (a && a.say) a.say(SPEECH.txt, sec); } catch (_) {} return SPEECH.txt; } return sendSpeech(txt); },
+      shake() { const st = host.querySelector('.w480-sp-pane.on .w480-pr-3d'); spShake(st); FX.shake += 1; return FX.shake; },
+      achievements() { return achLoad(); },
+      notices: () => NOTICES,
+      openNotice() { return openNoticeModal(); },
+      get photoStamp() { return SP_STAMP.last; },
       openStyle(on) { if (avPanel) { avPanel.hidden = !on; if (codyBtn) codyBtn.setAttribute('aria-expanded', on ? 'true' : 'false'); } },
       get style() { return avLoadStyle(); },
       getState() {
         const church = (() => { try { return acts.church.getState(); } catch (_) { return null; } })();
         return {
           space: W.cur, full: W.full,
+          speech: { txt: SPEECH.txt, at: SPEECH.at, space: SPEECH.space },
+          fx: { ripple: FX.ripple, dust: FX.dust, shake: FX.shake },
+          ach: achLoad(), titles: achHtml(), photoStamp: SP_STAMP.last,
+          notice: { latest: NOTICE_LATEST, read: noticeReadVer(), unread: noticeUnread(), count: NOTICES.length },
+          minigames: Array.prototype.map.call(host.querySelectorAll('.w480-sp-pane [data-minigame]'), (b) => ({ space: b.getAttribute('data-minigame'), label: ((b.querySelector('.w480-minigame-lb') || {}).textContent || '').trim(), btn: ((b.querySelector('.w480-actbtn, .w480-guess-open') || {}).textContent || '').trim() })),
+          saybars: sayBars.length,
           weather: { pref: WX.pref, eff: WX.eff, kospi: WX.kospi, btc: WX.btc, pct: WX.pct, src: WX.src, host: host.dataset.weather || '' },
           spaces: SP_SPACES.map((s) => s.key),
           tabs: tabEls.map((b) => ({ key: b.getAttribute('data-space'), on: b.classList.contains('on'), txt: b.textContent.trim() })),
@@ -13743,6 +14170,9 @@
       destroy() {
         W.alive = false;
         try { clearInterval(wxTmr); } catch (_) {}
+        try { clearInterval(dustTmr); } catch (_) {}
+        try { clearInterval(stampTmr); } catch (_) {}
+        try { window.removeEventListener('ml-ach', paintTitles); } catch (_) {}
         try { spRainAmbience(false); } catch (_) {}
         try { window.removeEventListener('keydown', onKey); } catch (_) {}
         Object.keys(acts).forEach((k) => { try { acts[k].destroy && acts[k].destroy(); } catch (_) {} });
@@ -13763,6 +14193,7 @@
       <div class="w480-hd">
         <span class="w480-ic w480-pr-ic">🕯️</span>
         <div class="w480-hd-t"><b>${esc(T('prTitle'))}</b><small>${esc(T('prSub'))}</small></div>
+        <button type="button" class="ml-help-btn" data-help="prayerBoard" aria-label="${esc(T('helpAria'))}">?</button>
         <span class="w480-badge w480-pr-badge">🕯️ PRAY</span>
         <button type="button" class="w480-mini w480-pr-refresh" aria-label="${esc(T('refresh'))}">↻</button>
         <button type="button" class="w480-mini w480-pr-adminbtn" aria-label="${esc(T('bmAdmin'))}" title="${esc(T('bmAdmin'))}">🛡️</button>
@@ -14404,6 +14835,7 @@
       <div class="w480-hd">
         <span class="w480-ic">⏳</span>
         <div class="w480-hd-t"><b>${esc(T('brTitle'))}</b><small>${esc(T('brSub'))}</small></div>
+        <button type="button" class="ml-help-btn" data-help="brake" aria-label="${esc(T('helpAria'))}">?</button>
         <span class="w480-badge">10s</span>
       </div>
       <p class="w480-br-lede">${esc(T('brLede'))}</p>
@@ -15067,6 +15499,7 @@
       <div class="w480-hd">
         <span class="w480-ic">🔮</span>
         <div class="w480-hd-t"><b>${esc(T('sjTitle'))}</b><small>${esc(T('sjSub'))}</small></div>
+        <button type="button" class="ml-help-btn" data-help="saju" aria-label="${esc(T('helpAria'))}">?</button>
         <span class="w480-badge">FREE</span>
       </div>
       <form class="w480-sj-form" novalidate>
@@ -16916,6 +17349,7 @@
   function mountIntoSlots(ctx) {
     if (ctx) setCtx(ctx);
     dropExtraCalCard();
+    try { initNotice(); } catch (_) {}
     const out = {};
     const top = document.getElementById('v480HomeTopSlot');
     const bottom = document.getElementById('v480HomeBottomSlot');
@@ -16940,6 +17374,7 @@
   function autoBind() {
     try { bindAlertButton(); } catch (_) {}
     try { if (document.getElementById('alertBtn')) initAlerts(); } catch (_) {}
+    try { initNotice(); } catch (_) {}
     /* v4.9.2 · 청산맵 호스트 — app.js 가 mountV480 을 부르기 전에도 #view-market 에 미리 꽂아 둔다 */
     setTimeout(() => { try { if (!LIQ) mountLiqMap(null); } catch (_) {} }, 500);
   }

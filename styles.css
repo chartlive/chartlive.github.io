@@ -2786,3 +2786,21 @@ main{
 .calv-quiet{ margin:2px 0 10px; padding:10px 12px 12px; border-radius:12px; background:linear-gradient(180deg, rgba(255,205,110,.12), rgba(255,205,110,.05)); border:1px solid rgba(241,196,90,.4); text-align:center; }
 .calv-quiet .calv-quiet-msg{ font-size:11.5px; line-height:1.5; color:#f3e6c4; font-weight:700; word-break:keep-all; }
 .calv-quiet .ghost.wide{ display:block; margin:8px auto 0; max-width:280px; }
+
+/* v4.10.2 · ❓ 도움말 확대 — 설정 카드 제목 · 홈 카드 헤더 */
+.card-h .ml-help-btn{ width:15px; height:15px; min-width:15px; margin-left:5px; font-size:9.5px; vertical-align:-2px; }
+.notice-hd{ display:flex; align-items:center; gap:4px; }
+.notice-hd .card-h{ margin-bottom:10px; }
+.hm-h b + .ml-help-btn{ margin-left:-2px; margin-right:2px; }
+.news-title .ml-help-btn, .calv-t .ml-help-btn{ width:16px; height:16px; min-width:16px; font-size:10px; vertical-align:-1px; }
+
+/* v4.10.2 · 📢 공지 버튼이 늘어도 390px 헤더에서 브랜드가 잘리지 않게 */
+@media (max-width:460px){
+  .hdr-row{ gap:4px; }
+  .hdr-tools .noticebtn{ width:26px; height:30px; font-size:15px; }
+  .hdr-tools .noticebtn .noticedot{ top:2px; right:3px; width:7px; height:7px; }
+  .clock{ margin-right:0; }
+  .clock em{ display:none; }
+  .brand-name{ font-size:15px; letter-spacing:-.6px; }
+  .hdr-tools{ gap:0; }
+}

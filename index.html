@@ -9,17 +9,17 @@
 <meta name="description" content="마켓라이브 · 실시간 증시 — 코스피·코스닥·나스닥 선물, 야간선물(야선), 코스피 선물, 외국인·기관 수급, 반도체 램시세(D램 현물가), 경제지표 캘린더, 뉴스 속보, AI 시황 리포트를 무료로 한눈에 보는 실시간 차트 시황판" />
 
 <!-- PWA / 홈 화면 추가 -->
-<link rel="manifest" href="manifest.webmanifest?v=4.10.1" />
+<link rel="manifest" href="manifest.webmanifest?v=4.10.2" />
 <meta name="application-name" content="마켓라이브" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="마켓라이브" />
 <meta name="format-detection" content="telephone=no" />
-<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=4.10.1" />
-<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=4.10.1" />
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=4.10.1" />
-<link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png?v=4.10.1" />
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=4.10.2" />
+<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=4.10.2" />
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=4.10.2" />
+<link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png?v=4.10.2" />
 <script>
 /* v4.4.0 · 홈 화면 추가(PWA) — v4.5.0 에서도 그대로
    beforeinstallprompt 는 app.js 가 실행되기 전에 올 수도 있어 여기서 먼저 잡아 둔다.
@@ -103,10 +103,10 @@ window.addEventListener('appinstalled', function () {
 
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="styles.css?v=4.10.1" />
-<link rel="stylesheet" href="v480_widgets.css?v=4.10.1" />
-<link rel="stylesheet" href="v483_report.css?v=4.10.1" />
-<link rel="stylesheet" href="v486_news_rank.css?v=4.10.1" />
+<link rel="stylesheet" href="styles.css?v=4.10.2" />
+<link rel="stylesheet" href="v480_widgets.css?v=4.10.2" />
+<link rel="stylesheet" href="v483_report.css?v=4.10.2" />
+<link rel="stylesheet" href="v486_news_rank.css?v=4.10.2" />
 </head>
 <body>
 
@@ -184,6 +184,8 @@ window.addEventListener('appinstalled', function () {
             <button type="button" role="menuitemradio" data-lang="ja" data-i18n-skip aria-pressed="false">日本語</button>
           </div>
         </div>
+        <!-- v4.10.2 · 📢 공지사항 · 패치노트 — 안 읽은 업데이트가 있으면 빨간 NEW 점 -->
+        <button class="icon-btn noticebtn" id="noticeBtn" type="button" aria-label="공지사항 · 패치노트" title="공지사항 · 패치노트" data-i18n-skip>📢<i class="noticedot" id="noticeDot" hidden></i></button>
         <span class="clock"><b id="clock">--:--:--</b><em>KST</em></span>
         <!-- v4.8.0 슬롯 · 가격 알림 — v480_widgets.js 가 hidden 을 풀고 onclick 을 붙인다(없으면 그대로 숨김) -->
         <button class="icon-btn alertbtn" id="alertBtn" type="button" aria-label="가격 알림" data-mount="v480" hidden>
@@ -232,7 +234,7 @@ window.addEventListener('appinstalled', function () {
     <div class="ovwrap" id="hOvWrap" hidden></div>
     <div class="home">
       <div class="hm-sec" id="hMktSec">
-        <div class="hm-h"><b>🌐 글로벌 마켓</b><button class="hm-more" id="hMktMore" type="button">전체 ›</button><button class="hm-heat" id="homeHeatBtn" type="button" aria-label="미장 히트맵 열기">🗺️ 미장 히트맵</button><button class="capbtn" id="capHome" type="button" aria-label="이 화면 캡처">📷 캡처</button></div>
+        <div class="hm-h"><b>🌐 글로벌 마켓</b><button type="button" class="ml-help-btn" data-help="homeMkt" aria-label="도움말">?</button><button class="hm-more" id="hMktMore" type="button">전체 ›</button><button class="hm-heat" id="homeHeatBtn" type="button" aria-label="미장 히트맵 열기">🗺️ 미장 히트맵</button><button class="capbtn" id="capHome" type="button" aria-label="이 화면 캡처">📷 캡처</button></div>
         <div class="qgrid" id="hQuick"></div>
       </div>
       <!-- 📊 v4.8.20 · 시장 심리 (크립토 공포·탐욕 · VIX) — 설정(도구) 탭에서 홈으로 이동 -->
@@ -250,15 +252,15 @@ window.addEventListener('appinstalled', function () {
         <div class="trcard" id="hTrend"><div class="hempty">매매동향을 불러오는 중…</div></div>
       </div>
       <div class="hm-sec" id="hWatchSec">
-        <div class="hm-h"><b>⭐ 내 관심종목</b><button class="hm-more" id="hWatchMore" type="button">더보기 ›</button></div>
+        <div class="hm-h"><b>⭐ 내 관심종목</b><button type="button" class="ml-help-btn" data-help="homeWatch" aria-label="도움말">?</button><button class="hm-more" id="hWatchMore" type="button">더보기 ›</button></div>
         <div class="hlist" id="hWatch"></div>
       </div>
       <div class="hm-sec" id="hCalSec">
-        <div class="hm-h"><b>📅 오늘 주요 일정</b><button class="hm-more" id="hCalMore" type="button">캘린더 ›</button></div>
+        <div class="hm-h"><b>📅 오늘 주요 일정</b><button type="button" class="ml-help-btn" data-help="homeCal" aria-label="도움말">?</button><button class="hm-more" id="hCalMore" type="button">캘린더 ›</button></div>
         <div class="hlist" id="hCal"></div>
       </div>
       <div class="hm-sec" id="hNewsSec">
-        <div class="hm-h"><b>⚡ 실시간 속보</b><button class="hm-more" id="hNewsMore" type="button">더보기 ›</button></div>
+        <div class="hm-h"><b>⚡ 실시간 속보</b><button type="button" class="ml-help-btn" data-help="homeNews" aria-label="도움말">?</button><button class="hm-more" id="hNewsMore" type="button">더보기 ›</button></div>
         <div class="hlist" id="hNews"></div>
       </div>
       <p class="hfine" id="hFine"></p>
@@ -295,7 +297,7 @@ window.addEventListener('appinstalled', function () {
   <!-- 실시간 경제 뉴스 -->
   <section class="view" id="view-news" hidden>
     <div class="news-head">
-      <div class="news-title">실시간 뉴스 <span class="news-live"><i></i>LIVE</span></div>
+      <div class="news-title">실시간 뉴스 <span class="news-live"><i></i>LIVE</span><button type="button" class="ml-help-btn" data-help="news" aria-label="도움말">?</button></div>
       <div class="news-acts">
         <button class="ghost news-refresh" id="newsRefresh" type="button" aria-label="뉴스 새로고침">↻ 새로고침</button>
         <button class="capbtn" id="capNews" type="button" aria-label="이 화면 캡처">📷 캡처</button>
@@ -312,7 +314,7 @@ window.addEventListener('appinstalled', function () {
   <!-- 📅 증시 캘린더 (v4.5.0) -->
   <section class="view" id="view-calendar" hidden>
     <div class="calv-head">
-      <div class="calv-t">📅 <b>증시 캘린더</b></div>
+      <div class="calv-t">📅 <b>증시 캘린더</b><button type="button" class="ml-help-btn" data-help="calendar" aria-label="도움말">?</button></div>
       <button class="ghost calv-refresh" id="calRefresh" type="button" aria-label="일정 새로고침">↻ <span>새로고침</span></button>
       <button class="capbtn" id="capCal" type="button" aria-label="이 화면 캡처">📷 캡처</button>
     </div>
@@ -349,8 +351,19 @@ window.addEventListener('appinstalled', function () {
     <div class="tools">
       <div class="extra-hd"><b>⚙️ 설정</b><small>언어 · 알림 · 화면 · 설치</small></div>
 
+      <!-- v4.10.2 · 📢 공지사항 · 패치노트 행 (안 읽은 업데이트가 있으면 NEW 배지) -->
+      <section class="card" id="noticeCard">
+        <div class="notice-hd"><h2 class="card-h" id="noticeCardH" data-i18n-skip>📢 공지사항 · 패치노트</h2><button type="button" class="ml-help-btn" data-help="noticeHelp" aria-label="도움말">?</button></div>
+        <button class="linkrow" id="noticeRowBtn" type="button" data-i18n-skip>
+          <span id="noticeRowTxt">📢 공지사항 · 패치노트</span>
+          <span class="noticenew" id="noticeRowNew" hidden>NEW</span>
+          <span aria-hidden="true">›</span>
+        </button>
+        <p class="hint" id="noticeRowHint" data-i18n-skip>마켓라이브 업데이트 소식을 모아 두었어요.</p>
+      </section>
+
       <section class="card langcard">
-        <h2 class="card-h">언어</h2>
+        <h2 class="card-h">언어<button type="button" class="ml-help-btn" data-help="setLang" aria-label="도움말">?</button></h2>
         <div class="langchips" id="langChips" role="group" aria-label="언어">
           <button type="button" data-lang="ko" data-i18n-skip aria-pressed="true">한국어</button>
           <button type="button" data-lang="en" data-i18n-skip aria-pressed="false">English</button>
@@ -361,7 +374,7 @@ window.addEventListener('appinstalled', function () {
       </section>
 
       <section class="card" id="alertSetCard">
-        <h2 class="card-h">알림 설정</h2>
+        <h2 class="card-h">알림 설정<button type="button" class="ml-help-btn" data-help="setAlert" aria-label="도움말">?</button></h2>
         <div class="opt">
           <div class="opt-lb"><b>푸시 알림 항목</b><small>가격·지표·장 마감 브리핑</small></div>
           <button class="ghost" id="alertSetBtn" type="button">알림 설정 열기</button>
@@ -370,7 +383,7 @@ window.addEventListener('appinstalled', function () {
       </section>
 
       <section class="card">
-        <h2 class="card-h">표시 설정</h2>
+        <h2 class="card-h">표시 설정<button type="button" class="ml-help-btn" data-help="setDisplay" aria-label="도움말">?</button></h2>
         <div class="opt">
           <div class="opt-lb"><b>등락 색상</b><small>상승·하락 색을 바꿔요</small></div>
           <div class="seg" data-seg="colors">
@@ -398,7 +411,7 @@ window.addEventListener('appinstalled', function () {
       </section>
 
       <section class="card">
-        <h2 class="card-h">자동 갱신</h2>
+        <h2 class="card-h">자동 갱신<button type="button" class="ml-help-btn" data-help="setRefresh" aria-label="도움말">?</button></h2>
         <div class="opts-grid" id="refreshOpts">
           <button type="button" data-val="3000">3초</button>
           <button type="button" data-val="5000">5초</button>
@@ -434,7 +447,7 @@ window.addEventListener('appinstalled', function () {
       </section>
 
       <section class="card muted-card">
-        <h2 class="card-h">데이터 출처</h2>
+        <h2 class="card-h">데이터 출처<button type="button" class="ml-help-btn" data-help="setData" aria-label="도움말">?</button></h2>
         <ul class="srclist">
           <li><b>국내 주식·지수</b> 네이버 금융 (한국거래소 기준)</li>
           <li><b>해외 지수·선물·환율·금리·미국 주식</b> CNBC Quote · 2초 폴링</li>
@@ -653,15 +666,15 @@ window.addEventListener('appinstalled', function () {
   <p class="heat-foot" id="heatFoot">타일을 누르면 해당 종목의 상세 차트가 열려요 · 시세 CNBC 기준(지연될 수 있음)</p>
 </section>
 
-<script src="i18n-data.js?v=4.10.1"></script>
-<script src="i18n.js?v=4.10.1"></script>
+<script src="i18n-data.js?v=4.10.2"></script>
+<script src="i18n.js?v=4.10.2"></script>
 <!-- v4.8.0 · 알림·AI 비서·한강/김프·랭킹·투표·도구 위젯 모듈 (app.js 가 mountIntoSlots 로 붙인다) -->
-<script src="v480_widgets.js?v=4.10.1"></script>
+<script src="v480_widgets.js?v=4.10.2"></script>
 <!-- v4.8.5 · 📰 마켓라이브 시황 리포트 — 국장 4타임 + 미장 4타임(8타임) · 뉴욕 시계 서머타임 자동 · 상단 지표 실시간 연동 -->
-<script src="v483_report.js?v=4.10.1"></script>
+<script src="v483_report.js?v=4.10.2"></script>
 <!-- v4.8.6 · 🔥 섹터별 핫뉴스 랭킹 — 규칙 기반 화제도·이슈 클러스터링 (AI 뉴런 0) · app.js 보다 먼저 로드 -->
-<script src="v486_news_rank.js?v=4.10.1"></script>
-<script src="app.js?v=4.10.1"></script>
+<script src="v486_news_rank.js?v=4.10.2"></script>
+<script src="app.js?v=4.10.2"></script>
 <!-- v4.8.28 슬롯 · 위젯은 #v480HomeTopSlot · #v480HomeBottomSlot · #v480PlazaSlot · #alertBtn 에만 붙고
      이 파일의 코어 스크립트를 건드리지 않는다. -->
 </body>

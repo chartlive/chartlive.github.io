@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.10.1';   /* v4.10.0 · 🏰 3D 초호화 펜트하우스 트레이딩룸 — 낮/밤 · 6모니터 실시간 · 남/녀 3D 아바타 · 바닥 탭 이동 · 구역 액션 */   /* v4.9.9q · 🤪 날것 닉네임·일상 잡담 기도 시드(워커 v499q) · ↻ 새로고침 회전+토스트 · 🖥️ 트레이딩룸 4초 실시간 시세 + LIVE 시각 */
+const VERSION = 'v4.10.2';   /* v4.10.2 · 📢 공지사항·패치노트 타임라인 · 💬 3D 말풍선 · 🏅 칭호 · 📸 포토모드 스탬프 */
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');
@@ -1546,7 +1546,7 @@ function etfSecHtml() {
     else if (etfView.tab === '0' && !q && etfAll.total > shown) em = `${fmt(shown, 0)} / ${fmt(etfAll.total, 0)}`;
     else em = fmt(shown, 0);
   }
-  return `<div class="sec" id="etfSec"><span>🧺 국내 ETF · ${sl}${q ? ' · ' + escHtml(q) : ''}</span><em id="etfCount">${em}</em></div>`;
+  return `<div class="sec" id="etfSec"><span>🧺 국내 ETF · ${sl}${q ? ' · ' + escHtml(q) : ''}${mlHelpBtn('tabEtf')}</span><em id="etfCount">${em}</em></div>`;
 }
 function etfRowsHtml() {
   if (etfAll.sig !== etfSigOf()) return `<div class="sloading"><span class="spinner"></span> ETF 목록을 불러오는 중…</div>`;
@@ -1888,7 +1888,7 @@ function stkSecHtml() {
     const shown = usStkSorted().length;
     em = fmt(shown, 0);
   }
-  return `<div class="sec" id="stkSec"><span>🏢 ${mkLb} · ${sl}${q ? ' · ' + escHtml(q) : ''}</span><em id="stkCount">${em}</em></div>`;
+  return `<div class="sec" id="stkSec"><span>🏢 ${mkLb} · ${sl}${q ? ' · ' + escHtml(q) : ''}${mlHelpBtn('tabStk')}</span><em id="stkCount">${em}</em></div>`;
 }
 function stkRowsHtml() {
   if (stkView.market === 'KR') {
@@ -4229,8 +4229,15 @@ function renderList() {
   if (reorder) html += catBarHtml();
   if (state.tab === 'semi') html += dramPanelHtml();
   const helpOfSec = (t) => {
-    if (state.tab === 'fut' && String(t).indexOf('지수 선물') >= 0) return mlHelpBtn('futclose');
+    if (state.tab === 'fut') return String(t).indexOf('지수 선물') >= 0 ? mlHelpBtn('futclose') : '';
+    if (state.tab === 'idx') return mlHelpBtn('tabIdx');
+    if (state.tab === 'stk') return mlHelpBtn('tabStk');
+    if (state.tab === 'coin') return mlHelpBtn('tabCoin');
+    if (state.tab === 'fx') return mlHelpBtn('tabFx');
+    if (state.tab === 'semi') return mlHelpBtn('tabSemi');
+    if (state.tab === 'cmd') return mlHelpBtn('tabRaw');
     if (state.tab === 'bond') return mlHelpBtn('bond');
+    if (state.tab === 'watch') return mlHelpBtn('homeWatch');
     return '';
   };
   for (const g of groups) {
@@ -16901,9 +16908,19 @@ function startClock() {
      (탭 pointerup · click · keydown · 마우스 pointerdown = 브라우저가 사용자 활성화를 준 순간)
      popstate·타이머 안에서는 절대 pushState 하지 않는다. 가드 항목이 소비되면(뒤로가기)
      다음 탭/클릭 순간 onActivate 가 다시 쌓는다. */
-const BACK_GUARD = { tap: null };
+const BACK_GUARD = { tap: null, lastBackAt: 0, rearmT: 0, armedAt: 0 };
 function backGuardState() {
   try { return !!(history.state && history.state.ml === 1); } catch (_) { return false; }
+}
+/* v4.10.2 · 센티넬 재장전 — 로드·popstate 처리 후·첫 사용자 인터랙션 때 비어 있으면 1칸만 다시 쌓는다.
+   이미 센티넬이면 아무것도 하지 않아 중복으로 쌓이지 않는다(항상 기준 항목 + 센티넬 1칸). */
+function backGuardRearm(delay) {
+  try { clearTimeout(BACK_GUARD.rearmT); } catch (_) {}
+  BACK_GUARD.rearmT = setTimeout(() => {
+    if (!window.history || !history.pushState) return;
+    if (backGuardState()) return;
+    try { history.pushState({ ml: 1, t: Date.now() }, '', backGuardHref()); BACK_GUARD.armedAt = Date.now(); } catch (_) {}
+  }, delay === undefined ? 0 : delay);
 }
 /* 가드 항목의 주소 — 지금 주소에 #app 해시만 다르게 붙인다(쿼리·화면 복원 파라미터는 그대로) */
 function backGuardHref() {
@@ -16928,9 +16945,20 @@ function backGuardBoot() {
 /* 열려 있는 가장 위 오버레이 하나만 닫는다 — 닫았으면 true */
 function closeTopOverlay() {
   const vis = (el) => !!el && !el.hidden;
-  /* v4.8.1 · 위젯(v480) 모달 — 알림 설정·계산기·100위 랭킹·AI 비서 카드 등 (z-index 120 으로 가장 위) */
+  /* v4.10.2 · ❓ 도움말 팝오버가 가장 위 — 먼저 닫는다 */
+  if (window.ML_HELP && ML_HELP.open) { try { mlHelpClose(); } catch (_) {} return true; }
+  /* v4.8.1 · 위젯(v480) 모달 — 알림 설정·계산기·100위 랭킹·AI 비서 카드·📢 공지사항 등 (z-index 120 으로 가장 위) */
   const wm = document.querySelector('.w480-modal-wrap');
   if (wm) { const x = wm.querySelector('[data-close]'); if (x) x.click(); else wm.remove(); return true; }
+  /* v4.10.2 · 3D 메타버스 — 전체화면 → 미니게임 → 코디 패널 순으로 닫는다 */
+  try {
+    const w = document.querySelector('.w480-sp-world');
+    if (w && w.classList.contains('fs')) { if (window.__ML_SPACES && window.__ML_SPACES.setFull) window.__ML_SPACES.setFull(false); return true; }
+    const gm = document.querySelector('.w480-sp-pane.on .w480-game:not([hidden])');
+    if (gm) { const x = gm.querySelector('.w480-game-x, .w480-rocket-x, .w480-rhythm-x'); if (x) x.click(); else gm.hidden = true; return true; }
+    const av = document.querySelector('.w480-av-panel:not([hidden])');
+    if (av) { const c = av.querySelector('.w480-av-close'); if (c) c.click(); else av.hidden = true; return true; }
+  } catch (_) {}
   /* v4.9.2 · 🗺️ 미장 히트맵 모달 — 뒤로가기하면 먼저 닫는다 */
   if (heatState.open) { closeHeat(); return true; }
   if (vis($('#capModal'))) { closeCapModal(); return true; }
@@ -16975,13 +17003,19 @@ function bindBackGuard() {
   window.addEventListener('pointercancel', () => { BACK_GUARD.tap = null; }, { capture: true, passive: true });
   /* 앱을 다시 열거나(설치 앱·탭 복귀) bfcache 에서 돌아오면 — 해시만 정리한다(pushState 금지) */
   window.addEventListener('pageshow', backGuardBoot);
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') backGuardBoot(); });
-  /* ② 뒤로가기 — 여기서는 절대 pushState 하지 않는다 (㉢ 활성화가 인정되지 않아 히스토리가 독이 된다).
-     가드 항목이 소비됐으니 다음 탭/클릭(사용자 활성화) 순간 ①이 다시 쌓는다. */
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { backGuardBoot(); backGuardRearm(0); } });
+  /* v4.10.2 · 앱 로드 직후에도 센티넬 1칸을 유지해 첫 뒤로가기 한 번에 닫히지 않게 한다 */
+  backGuardRearm(0);
+  /* ② 뒤로가기 — ① 열린 모달·시트·공지·코디·미니게임·전체화면 닫기 → ② 홈이 아니면 홈으로
+     → ③ 홈이면 2초 안에 한 번 더 눌러야 종료(첫 번째는 안내 + 센티넬 재-push). */
   window.addEventListener('popstate', () => {
-    if (closeTopOverlay()) return;
-    if (state.nav !== 'home') { setNav('home'); return; }
-    toast(AI_TXT("'뒤로' 버튼을 한 번 더 누르시면 종료됩니다."), 2000);
+    if (closeTopOverlay()) { backGuardRearm(0); return; }
+    if (state.nav !== 'home') { setNav('home'); backGuardRearm(0); return; }
+    const now = Date.now();
+    if (now - BACK_GUARD.lastBackAt <= 2000) { BACK_GUARD.lastBackAt = 0; return; }
+    BACK_GUARD.lastBackAt = now;
+    toast(AI_TXT('한 번 더 누르면 종료돼요'), 2000);
+    backGuardRearm(0);
   });
 }
 
@@ -17451,6 +17485,182 @@ const ML_HELP_ITEMS = {
 };
 const ML_HELP = { open: '', lastFocus: null, built: false };
 
+/* ══════════════════════════════════════════════════════════════════
+   v4.10.2 · ❓ 도움말 확대 — 홈·시장·캘린더·뉴스·설정·개미놀이터·3D 메타버스
+   ─ 톤: ① 왜 만들었나요? (따뜻한 의도) ② 쉽게 이해하기 · 쓰는 법 ③ 참고
+   ─ 기존 11개 항목에도 '만든 의도' 한 줄을 붙여 같은 결로 읽히게 했다.
+   ══════════════════════════════════════════════════════════════════ */
+const HELP_WHY = {
+  fng: { ko: '지금 코인 시장이 공포인지 탐욕인지 한눈에 느끼시라고 만들었어요.', en: 'So you can feel at a glance whether the crypto market is fearful or greedy.', zh: '让你一眼感受加密市场现在是恐慌还是贪婪。', ja: '暗号資産市場が今怖がりか強欲かをひと目で感じてもらうために作りました。' },
+  vix: { ko: '미국 증시가 얼마나 출렁일지 미리 가늠하시라고 만들었어요.', en: 'To help you gauge how much US stocks might swing.', zh: '帮你提前掂量美国股市会波动多大。', ja: '米国株がどれだけ荒れそうかを先に測ってもらうために作りました。' },
+  trend: { ko: '오늘 누가 사고 누가 팔았는지 챙겨 보시라고 만들었어요.', en: 'So you can see who bought and who sold today.', zh: '让你看清今天谁在买、谁在卖。', ja: '今日誰が買って誰が売ったかを確認してもらうために作りました。' },
+  futclose: { ko: '주말·밤에도 다음 장 분위기를 미리 느끼시라고 만들었어요.', en: 'So you can sense the next session even on weekends and at night.', zh: '周末和夜里也能提前感受下一场的气氛。', ja: '週末や夜でも次の相場の雰囲気を先に感じてもらうために作りました。' },
+  ovref: { ko: '주말·야간에도 다음 장이 궁금하실 때 흐름을 미리 보시라고 만들었어요!', en: 'For peeking at the next session on weekends and nights when the KR market is closed!', zh: '周末、夜间韩国休市时，也能提前看看下一场的走势！', ja: '週末や夜間に韓国市場が閉まっていても次の流れを先に見てもらうために作りました！' },
+  heat: { ko: '미국 빅테크·반도체가 어디로 쏠렸는지 한 장으로 보시라고 만들었어요.', en: 'So you can see in one picture where US big tech and chips are moving.', zh: '让你一张图看清美国科技和半导体资金流向。', ja: '米国のビッグテックや半導体がどこへ動いたかを一枚で見てもらうために作りました。' },
+  dram: { ko: 'D램 가격 흐름이 반도체 주식에 어떤 바람인지 느끼시라고 만들었어요.', en: 'To feel which way D램 price trends are blowing for chip stocks.', zh: '让你感受D램价格走势对半导体股票是什么风向。', ja: 'D램価格の流れが半導体株にどんな風かを感じてもらうために作りました。' },
+  kimchi: { ko: '국내 코인 가격이 해외보다 얼마나 비싼지 알려 드리려고 만들었어요.', en: 'To show how much higher Korean coin prices are than overseas.', zh: '告诉你韩国币价比海外贵多少。', ja: '韓国のコイン価格が海外よりどれだけ高いかをお知らせするために作りました。' },
+  liqoi: { ko: '코인 선물 시장에 돈이 얼마나 쌓였는지 보시라고 만들었어요.', en: 'To show how much money is stacked in coin futures markets.', zh: '让你看到币圈合约市场堆积了多少资金。', ja: 'コイン先物市場にどれだけお金が積まれているかを見てもらうために作りました。' },
+  bond: { ko: '금리가 오르내리는 게 주식에 어떤 신호인지 알려 드리려고 만들었어요.', en: 'To show what rising and falling yields signal for stocks.', zh: '告诉你利率涨跌对股市是什幺信号。', ja: '金利の上下が株式にどんなサインかを知らせるために作りました。' },
+  liqmap: { ko: '선물에서 청산이 몰릴 자리를 미리 그려 보시라고 만들었어요.', en: 'To map where liquidations may pile up in futures in advance.', zh: '提前画出合约清算可能集中的位置。', ja: '先物で清算が溜まりそうな場所をあらかじめ描いてもらうために作りました。' },
+};
+const HELP_UI2 = {
+  ko: { k1: '① 왜 만들었나요?', k2: '② 쉽게 이해하기 · 쓰는 법', k3: '③ 참고' },
+  en: { k1: '① Why we made it', k2: '② In plain words · how to use', k3: '③ Note' },
+  zh: { k1: '① 为什么做这个？', k2: '② 轻松理解 · 怎么用', k3: '③ 参考' },
+  ja: { k1: '① なぜ作った？', k2: '② かんたん理解・使い方', k3: '③ 参考' },
+};
+function helpItem(t, why, how, note) {
+  return {
+    ko: { t: t[0], k1: HELP_UI2.ko.k1, k2: HELP_UI2.ko.k2, k3: HELP_UI2.ko.k3, one: why[0], dir: how[0], tip: note[0] },
+    en: { t: t[1], k1: HELP_UI2.en.k1, k2: HELP_UI2.en.k2, k3: HELP_UI2.en.k3, one: why[1], dir: how[1], tip: note[1] },
+    zh: { t: t[2], k1: HELP_UI2.zh.k1, k2: HELP_UI2.zh.k2, k3: HELP_UI2.zh.k3, one: why[2], dir: how[2], tip: note[2] },
+    ja: { t: t[3], k1: HELP_UI2.ja.k1, k2: HELP_UI2.ja.k2, k3: HELP_UI2.ja.k3, one: why[3], dir: how[3], tip: note[3] },
+  };
+}
+const ML_HELP_ITEMS_V4102 = {
+  homeMkt: helpItem(
+    ['글로벌 마켓', 'Global markets', '全球市场', 'グローバル市場'],
+    ['아침에 눈 뜨자마자 세계 시장 분위기를 한눈에 보시라고 홈 맨 위에 모아 뒀어요!', 'We put world markets at the top of Home so you can see the mood right when you wake up!', '把世界市场放在首页最上方，一睁眼就能看清全球气氛！', '朝起きた瞬間に世界の相場感をひと目で見てもらうため、ホームの一番上に集めました！'],
+    ['코스피·나스닥·환율·금·비트코인처럼 많이 보는 대표 종목을 카드로 보여줘요. 카드를 누르면 상세 차트가 열려요.', 'Shows the most-watched symbols — KOSPI, Nasdaq, FX, gold, Bitcoin — as cards. Tap one to open its chart.', '用卡片展示大家最常看的代表性标的——韩国综指、纳斯达克、汇率、黄金、比特币。点卡片即可打开详细图表。', 'コスピ・ナスダック・為替・金・ビットコインなど、よく見る代表銘柄をカードで表示。タップで詳細チャートが開きます。'],
+    ['색은 상승·하락을 뜻해요(설정에서 빨강/초록을 바꿀 수 있어요). 시세는 참고용이에요.', 'Colors mean up or down (you can swap red/green in Settings). Quotes are for reference only.', '颜色代表涨跌（可在设置里切换红/绿）。行情仅供参考。', '色は上昇・下落の意味です（設定で赤/緑を入れ替え可能）。相場は参考用です。']),
+  homeWatch: helpItem(
+    ['내 관심종목', 'My watchlist', '我的自选', 'お気に入り'],
+    ['자주 들여다보는 종목만 모아 빠르게 확인하시라고 만들었어요.', 'So you can quickly check only the stocks you follow often.', '只收集你常看的标的，方便快速确认。', 'よく見る銘柄だけを集めて素早く確認してもらうために作りました。'],
+    ['검색에서 종목을 찾아 ☆를 누르면 여기에 담겨요. 순서는 ⇅ 순서 편집으로 바꿀 수 있어요.', 'Search a symbol and tap ☆ to add it here. Reorder them with ⇅ Edit order.', '在搜索里找到标的点☆就会加到这里。可用⇅顺序编辑调整顺序。', '検索で銘柄を見つけて☆を押すとここに追加。順番は⇅順序編集で変えられます。'],
+    ['관심종목은 이 기기에만 저장돼요.', 'Your watchlist is saved only on this device.', '自选只保存在本设备上。', 'お気に入りはこの端末にだけ保存されます。']),
+  homeCal: helpItem(
+    ['오늘 주요 일정', 'Today’s key events', '今日主要日程', '今日の主な予定'],
+    ['오늘 어떤 경제 발표가 시장을 흔들지 미리 챙기시라고 홈에 넣었어요.', 'So you can see in advance which economic releases might move the market today.', '让你提前知道今天哪些经济数据会搅动市场。', '今日どんな経済発表が相場を動かしそうかを先に確認してもらうためホームに置きました。'],
+    ['중요한(★) 일정부터 3개를 보여줘요. 누르면 그 일정의 설명 모달이 열리고, 캘린더 › 로 전체를 볼 수 있어요.', 'Shows the top 3 events, most important (★) first. Tap one for details, or Cartridge/Calendar › for all.', '优先显示最重要的(★)3个日程。点开可看说明，点日历›可看全部。', '重要な(★)予定から3件表示。タップで説明が開き、カレンダー›で全体を見られます。'],
+    ['발표 시각은 한국시간(KST) 기준이에요.', 'Times are in Korea Standard Time (KST).', '发布时间为韩国时间(KST)。', '発表時刻は韓国時間(KST)基準です。']),
+  homeNews: helpItem(
+    ['실시간 속보', 'Live headlines', '实时快讯', 'リアルタイム速報'],
+    ['중요한 뉴스가 터졌을 때 가장 먼저 보시라고 홈에 속보만 모았어요.', 'We gathered only breaking headlines on Home so you see big news first.', '把快讯集中放在首页，重要新闻一出来你最先看到。', '大事なニュースが飛び込んだとき真っ先に見てもらうため、速報だけをホームに集めました。'],
+    ['진짜 속보(⚡)가 있으면 속보를 먼저, 없으면 최신 뉴스 3건을 보여줘요. 누르면 기사 모달이 열려요.', 'Shows breaking news (⚡) first; otherwise the latest 3 stories. Tap to open the article.', '有真正快讯(⚡)时优先显示，否则显示最新3条。点击打开文章。', '本物の速報(⚡)があれば先に、なければ最新3件を表示。タップで記事が開きます。'],
+    ['뉴스 제목·요약은 언론사 원문 기준이에요.', 'Titles and summaries come from the original outlets.', '标题和摘要以媒体原文为准。', '見出し・要約は報道元の原文基準です。']),
+  aiBrief: helpItem(
+    ['AI 증시 비서', 'AI market assistant', 'AI股市助手', 'AI相場アシスタント'],
+    ['어려운 증시 질문도 편하게 물어보시라고 만든 말벗이에요. 오늘 시황·종목 고민 뭐든 물어보세요!', 'A buddy so you can ask market questions comfortably — today’s mood, any stock, anything!', '让你轻松问股市问题的伙伴——今天行情、个股疑惑都可以问！', '難しい相場の質問も気軽に聞いてもらうための話し相手です。今日の相場でも銘柄の悩みでも何でもどうぞ！'],
+    ['아래 입력칸에 궁금한 걸 적거나 추천 질문 칩을 누르면 돼요. 앱에 있는 전 종목을 알고 있어요.', 'Type in the box below or tap a suggested chip. It knows every symbol in the app.', '在下方输入框写问题，或点推荐问题标签。它了解应用里的全部标的。', '下の入力欄に質問を書くか、おすすめチップを押してください。アプリ内の全銘柄を把握しています。'],
+    ['AI 답변은 참고용이에요. 투자 결정과 책임은 본인에게 있어요. 연속 질문은 10초 쉬어야 해요.', 'AI answers are for reference only. Investment decisions are yours. Please wait 10 seconds between questions.', 'AI回答仅供参考，投资决定与责任在你。连续提问需间隔10秒。', 'AIの回答は参考用です。投資判断と責任はご自身にあります。連続質問は10秒おきに。']),
+  hotRank: helpItem(
+    ['실시간 핫 랭킹', 'Hot ranking', '实时热门排行', 'リアルタイム人気ランキング'],
+    ['지금 돈이 몰리는 종목이 어디인지 빠르게 보시라고 만들었어요.', 'So you can quickly see where money is crowding right now.', '让你快速看到资金正涌向哪些标的。', '今お金が集まっている銘柄を素早く見てもらうために作りました。'],
+    ['거래대금 순 / 상승률 순으로 볼 수 있고, 더보기로 100위까지 펼쳐요.', 'Switch between turnover and gainers, and tap More for the top 100.', '可看成交额榜/涨幅榜，点更多可展开到100名。', '売買代金順／上昇率順で見られ、もっと見るで100位まで開きます。'],
+    ['순위는 정해진 시간 간격으로 갱신돼요.', 'The ranking refreshes at set intervals.', '排行会按固定间隔更新。', 'ランキングは決まった間隔で更新されます。']),
+  hangangTemp: helpItem(
+    ['실시간 한강 수온', 'Han River water temperature', '汉江实时水温', '漢江のリアルタイム水温'],
+    ['더위·추위를 몸으로 느끼시라고 한강 수온을 시세처럼 보여 드려요.', 'We show the Han River’s water temperature like a quote, so you can feel the weather.', '把汉江水温像行情一样显示，让你感受冷热。', '暑さ・寒さを肌で感じてもらうため、漢江の水温を相場のように表示しています。'],
+    ['측정소 이름과 수온(℃)을 보여줘요. 이상하게 튀면 새로고침(↻)을 눌러 보세요.', 'Shows the station name and water temperature (℃). If it looks off, tap refresh (↻).', '显示观测站名称和水温(℃)。若数值异常可点刷新(↻)。', '観測所名と水温(℃)を表示。おかしければ更新(↻)を押してみてください。'],
+    ['공개 수온 자료 기준의 참고 정보예요.', 'Reference info based on public water temperature data.', '基于公开水温资料的参考信息。', '公開水温データに基づく参考情報です。']),
+  tabIdx: helpItem(
+    ['지수', 'Indices', '指数', '指数'],
+    ['한국과 미국 시장이 지금 어디쯤인지 나란히 비교하시라고 만들었어요.', 'So you can compare where Korean and US markets stand side by side.', '让你并排比较韩美市场现在的位置。', '韓国と米国の市場が今どのあたりかを並べて比べてもらうために作りました。'],
+    ['코스피·코스닥은 한국 정규장(09:00~15:30), 나스닥·S&P500은 미국 시간(밤)에 움직여요. 미국 지수의 등락은 한국 밤사이 결과가 아침에 보여요.', 'KOSPI/KOSDAQ move during the Korean session (09:00–15:30); Nasdaq/S&P 500 move during US hours (our night). US moves show up the next morning.', '韩国综指·科斯达克在韩国盘(09:00~15:30)波动，纳斯达克·标普500在美国时段(我们夜里)波动，第二天早上能看到隔夜结果。', 'コスピ・コスダックは韓国の取引時間(09:00〜15:30)、ナスダック・S&P500は米国時間(日本の夜)に動きます。米国の動きは翌朝に反映されます。'],
+    ['지수는 시장 전체의 분위기예요. 개별 종목 시세와 다를 수 있어요.', 'An index shows the overall market mood and may differ from individual stocks.', '指数反映整体市场气氛，可能与个股行情不同。', '指数は市場全体の雰囲気です。個別銘柄の相場とは異なることがあります。']),
+  tabStk: helpItem(
+    ['주식', 'Stocks', '股票', '株式'],
+    ['국내 주식부터 미국 주식, 주말 해외 추정가까지 한 곳에서 보시라고 만들었어요.', 'So you can see Korean stocks, US stocks and weekend estimates all in one place.', '让你在一处看韩国股票、美国股票和周末海外估值。', '韓国株から米国株、週末の海外推定値まで一か所で見てもらうために作りました。'],
+    ['上方 국장/미장을 고르고 시총순·거래대금·상승률로 정렬해요. 국내는 정규장 뒤 넥스트레이드(애프터마켓)까지, 미국은 프리/애프터/정규장을 표시해요. 주말·야간에는 카드의 종가/09시/24h 기준 배지를 확인해요.', 'Pick KR/US, sort by market cap, turnover or gainers. KR includes the NXT after-market; US shows pre/after/regular. On weekends check the close/09:00/24h basis badge.', '先选韩国/美国，再按市值、成交额、涨幅排序。韩国含盘后Nextrade，美国显示盘前/盘后/正规盘。周末夜间请看收盘/09时/24h基准标签。', '韓国/米国を選び、時価総額・売買代金・上昇率で並べ替え。韓国はNXTアフターマーケット、米国はプレ/アフター/通常取引を表示。週末・夜間は終値/09時/24hの基準バッジを確認しましょう。'],
+    ['주말·야간 해외 추정가는 공식 시세가 아닌 참고가예요.', 'Weekend/overnight overseas estimates are references, not official quotes.', '周末夜间海外估值为参考价，不是官方行情。', '週末・夜間の海外推定値は公式相場ではなく参考値です。']),
+  tabCoin: helpItem(
+    ['암호화폐', 'Crypto', '加密货币', '暗号資産'],
+    ['코인을 업비트 기준으로 한눈에 보고, 선물에서 청산이 몰릴 자리까지 챙기시라고 만들었어요.', 'So you can see coins based on Upbit and also spot where futures liquidations may pile up.', '让你按Upbit基准看币，还能看到合约清算可能集中的位置。', 'コインをUpbit基準でひと目で見て、先物で清算が溜まりそうな場所も確認してもらうために作りました。'],
+    ['목록은 거래대금 순이에요. 위쪽 청산맵은 레버리지 추정 청산 구간과 1h·4h·24h 실청산 요약을 보여줘요. 종목을 누르면 차트와 상세 정보가 열려요.', 'The list is sorted by turnover. The liquidation map above shows estimated leverage liquidation bands and 1h/4h/24h real-liquidation summaries. Tap a coin for chart and details.', '列表按成交额排序。上方清算图显示杠杆估算清算区间和1h·4h·24h实清算摘要。点币种可看图表和详情。', '一覧は売買代金順。上の清算マップはレバレッジ推定清算帯と1h・4h・24hの実清算要約を表示。銘柄をタップするとチャートと詳細が開きます。'],
+    ['청산 구간은 추정 모델이에요. 원화 가격은 업비트 기준이에요.', 'Liquidation bands are model estimates. KRW prices are from Upbit.', '清算区间为估算模型。韩元价格以Upbit为准。', '清算帯は推定モデルです。ウォン価格はUpbit基準です。']),
+  tabFx: helpItem(
+    ['환율', 'Exchange rates', '汇率', '為替'],
+    ['해외여행·달러 투자·수출 기업까지 환율이 왜 중요할까를 쉽게 보시라고 만들었어요.', 'So you can easily see why FX matters — travel, dollar investing, exporters.', '让你轻松理解汇率为何重要——旅行、美元投资、出口企业。', '海外旅行・ドル投資・輸出企業まで為替がなぜ大事かをかんたんに見てもらうために作りました。'],
+    ['원/달러(USD/KRW)는 1달러가 몇 원인지예요. 달러 인덱스(DXY)는 달러가 주요 통화 대비 강한지 약한지를 보여줘요.', 'USD/KRW is how many won one dollar costs. The dollar index (DXY) shows whether the dollar is strong or weak against major currencies.', '韩元/美元(USD/KRW)是1美元值多少韩元。美元指数(DXY)显示美元对主要货币的强弱。', 'ウォン/ドル(USD/KRW)は1ドルが何ウォンか。ドル指数(DXY)はドルが主要通貨に対して強いか弱いかを示します。'],
+    ['환율은 밤에도 움직여요. 시세는 참고용이에요.', 'FX moves overnight too. Quotes are for reference only.', '汇率夜间也会波动。行情仅供参考。', '為替は夜も動きます。相場は参考用です。']),
+  tabEtf: helpItem(
+    ['국내 ETF', 'Domestic ETFs', '国内ETF', '国内ETF'],
+    ['여러 종목을 한 바구니로 담고 싶으실 때 어떤 ETF가 있는지 쉽게 찾으시라고 만들었어요.', 'So you can easily find which ETF to use when you want a basket of stocks.', '想一篮子买入多只股票时，方便你找到有哪些ETF。', '複数銘柄をバスケットで持ちたいときに、どのETFがあるか探しやすくするために作りました。'],
+    ['레버리지는 하루 등락을 2배 추종(위험도 2배), 인버스는 지수가 내리면 오르는 ETF예요. 배당 ETF는 배당을 꾸준히 나눠줘요. NAV·3개월 수익률·거래대금·시총을 같이 봐요.', 'Leveraged follows daily moves 2x (double the risk), inverse rises when the index falls, and dividend ETFs pay steady payouts. Check NAV, 3-month return, turnover and market cap.', '杠杆ETF追踪单日涨跌2倍(风险也2倍)，反向ETF在指数下跌时上涨，红利ETF持续分红。请一起看NAV、3个月收益率、成交额和市值。', 'レバレッジは1日の変動を2倍追従（リスクも2倍）、インバースは指数下落で上がるETF、配当ETFは配当をしっかり配ります。NAV・3か月リターン・売買代金・時価総額も確認しましょう。'],
+    ['레버리지·인버스는 변동성이 커요. 시세·NAV는 네이버 금융 기준이에요.', 'Leveraged/inverse can swing hard. Quotes/NAV are from Naver Finance.', '杠杆·反向波动较大。行情·NAV以Naver金融为准。', 'レバレッジ・インバースは変動が大きいです。相場・NAVはNaver金融基準です。']),
+  tabSemi: helpItem(
+    ['반도체', 'Semiconductors', '半导体', '半導体'],
+    ['반도체가 시장을 움직이는 걸 자주 보실 것 같아 D램 현물가까지 같이 챙겨 드려요.', 'Semiconductors move the market often, so we also bring D램 spot prices into view.', '半导体常左右市场，所以我们也把D램现货价一起整理给你。', '半導体が相場を動かすことが多いので、D램スポット価格も一緒にチェックできるようにしました。'],
+    ['필라델피아 반도체 지수(SOX)는 미국 반도체 대표 지수예요. D램 현물가가 오르면 메모리 회사(삼성전자·SK하이닉스·마이크론) 실적 기대가 커질 수 있어요.', 'The PHLX Semiconductor index (SOX) is the US chip benchmark. Rising D램 spot prices can raise hopes for memory makers (Samsung, SK hynix, Micron).', '费城半导体指数(SOX)是美国半导体代表指数。D램现货价上涨，市场对存储公司(三星、SK海力士、美光)业绩的期待可能变大。', 'フィラデルフィア半導体指数(SOX)は米国半導体の代表指数。D램スポット価格が上がるとメモリ企業(サムスン・SKハイニックス・マイクロン)の業績期待が高まることがあります。'],
+    ['현물가·지수는 참고용이에요. 바로 다음 날 주가로 이어지지 않을 수 있어요.', 'Spot prices and indices are references and may not show up in next-day stock moves.', '现货价与指数仅供参考，未必直接反映到次日股价。', 'スポット価格や指数は参考用で、翌日の株価にすぐ結びつくとは限りません。']),
+  tabRaw: helpItem(
+    ['원자재', 'Commodities', '大宗商品', '商品'],
+    ['금·은·유가·구리가 세상을 어떻게 움직이는지 쉽게 보시라고 만들었어요.', 'To easily see how gold, silver, oil and copper move the world.', '让你轻松看懂黄金、白银、油价、铜如何影响世界。', '金・銀・原油・銅が世界をどう動かすか、かんたんに見てもらうために作りました。'],
+    ['금은 안전자산, 유가(WTI)는 경기와 물가, 구리는 제조업 경기 바로미터로 자주 불려요. 가격 변동이 관련 종목에 영향을 줄 수 있어요.', 'Gold is a safe haven, oil (WTI) tracks growth and inflation, and copper is a manufacturing gauge. Moves can affect related stocks.', '黄金常被称为避险资产，油价(WTI)与景气和物价相关，铜是制造业的晴雨表。价格波动可能影响相关个股。', '金は安全資産、原油(WTI)は景気と物価、銅は製造業のバロメーターと呼ばれます。価格変動が関連銘柄に影響することがあります。'],
+    ['선물 가격은 만기·환율에 따라 달라요. 참고용이에요.', 'Futures prices vary with expiry and FX. For reference only.', '期货价格随到期和汇率变化，仅供参考。', '先物価格は限月・為替で変わります。参考用です。']),
+  calendar: helpItem(
+    ['증시 캘린더', 'Market calendar', '股市日历', '相場カレンダー'],
+    ['언제 어떤 경제 발표가 있는지 미리 알고 시장을 대비하시라고 만들었어요.', 'So you know in advance when key releases land and can prepare.', '让你提前知道何时有哪些经济数据，做好市场准备。', 'いつどんな経済発表があるかを先に知って相場に備えてもらうために作りました。'],
+    ['중요도(★)가 높을수록 시장이 크게 흔들릴 수 있어요. 이전·예상·실제 숫자를 비교해요 — 실제가 예상보다 크면 보통 그 나라 통화·금리에 영향이 가요. 휴장·배당락·만기 배지도 표시돼요.', 'More stars (★) = bigger potential market moves. Compare previous, forecast and actual — if actual beats forecast it usually moves that country’s currency and yields. Holiday, ex-dividend and expiry badges are shown too.', '★越多，市场波动可能越大。比较前值·预期·实际——实际高于预期通常会影响该国货币和利率。还会显示休市、除息、到期标签。', '★が多いほど相場が大きく動く可能性があります。前回・予想・実際を比べましょう — 実際が予想を上回ると通常はその国の通貨・金利に影響します。休場・配当落ち・限月バッジも表示されます。'],
+    ['발표 시각은 한국시간(KST) 기준이에요. 일정은 참고용이에요.', 'Times are KST. Schedules are for reference only.', '发布时间为韩国时间(KST)。日程仅供参考。', '発表時刻は韓国時間(KST)基準です。予定は参考用です。']),
+  news: helpItem(
+    ['실시간 뉴스', 'Live news', '实时新闻', 'リアルタイムニュース'],
+    ['국내·해외·코인 소식을 한 곳에서 빠르게 훑어보시라고 만들었어요.', 'To quickly skim Korean, global and crypto news in one place.', '让你在一处快速浏览韩国、海外、币圈消息。', '国内・海外・コインのニュースを一か所ですばやく流し読みしてもらうために作りました。'],
+    ['속보·국내·해외·코인으로 걸러 보고, 🔥 핫뉴스 TOP 10으로 지금 많이 보는 뉴스만 모아 볼 수 있어요. 기사를 누르면 요약과 함께 원문으로 이동해요.', 'Filter by breaking, Korean, global or crypto, and check 🔥 Hot TOP 10 for the most-read stories. Tap an article for a summary and the original link.', '可按快讯、国内、海外、币圈筛选，还能用🔥热门TOP10只看当前看的人多的新闻。点文章可看摘要并跳转原文。', '速報・国内・海外・コインで絞り込み、🔥ホットニュースTOP10で今よく読まれる記事だけ見られます。タップで要約と原文へ移動します。'],
+    ['해외 기사 제목은 자동 번역이 섞여요. 정확한 내용은 원문을 확인해 주세요.', 'Foreign headlines may be auto-translated — check the original for accuracy.', '海外标题可能含自动翻译，准确内容请看原文。', '海外記事の見出しは自動翻訳が混じります。正確な内容は原文で確認してください。']),
+  setLang: helpItem(
+    ['언어 설정', 'Language', '语言设置', '言語設定'],
+    ['한국어가 편하신 날도, 외국어로 보고 싶은 날도 있어서 4개 언어를 넣어 뒀어요.', 'Some days Korean feels right, some days another language — so we support four languages.', '有时看韩语舒服，有时想看外语，所以我们提供四种语言。', '韓国語がいい日も外国語で見たい日もあるので、4言語を用意しました。'],
+    ['한국어·English·中文·日本語 중에 고르면 화면 전체가 바로 바뀌어요. 위쪽 🌐 버튼에서도 바꿀 수 있어요.', 'Pick 한국어, English, 中文 or 日本語 and the whole screen switches. You can also use the 🌐 button at the top.', '选择한국어、English、中文、日本語后整屏立即切换。也可用顶部🌐按钮切换。', '한국어・English・中文・日本語を選ぶと画面全体がすぐ切り替わります。上部の🌐ボタンからも変えられます。'],
+    ['설정은 이 기기에 저장돼요.', 'The choice is saved on this device.', '设置保存在本设备上。', '設定はこの端末に保存されます。']),
+  setAlert: helpItem(
+    ['알림 설정', 'Alert settings', '提醒设置', '通知設定'],
+    ['주식을 다 보지 못하는 순간에도 중요한 움직임을 놓치지 않으시라고 만들었어요.', 'So you don\'t miss important moves even when you\'re not watching the screen.', '让你没看盘时也不错过重要波动。', '画面を見られないときも大事な動きを逃さないように作りました。'],
+    ['가격 알림·지표·장 마감 브리핑 중 받고 싶은 것만 켜고 꺼요. 처음엔 브라우저 알림 권한을 허용해 주셔야 해요.', 'Turn on only the price alerts, indicators and close briefings you want. You need to allow browser notifications first.', '价格提醒、指标、收盘简报只开你想要的。初次需要允许浏览器通知权限。', '価格通知・指標・取引終了ブリーフィングから受け取りたいものだけをオンにします。最初はブラウザの通知許可が必要です。'],
+    ['알림 권한은 이 기기에서만 쓰고, 언제든 설정에서 끌 수 있어요.', 'Notification permission applies to this device only and can be turned off anytime in Settings.', '通知权限只在本设备使用，可随时在设置里关闭。', '通知権限はこの端末だけで使われ、設定からいつでもオフにできます。']),
+  setRefresh: helpItem(
+    ['자동 갱신', 'Auto refresh', '自动刷新', '自動更新'],
+    ['시세가 얼마나 자주 바뀌는지 내 취향과 배터리에 맞게 고르시라고 만들었어요.', 'So you can pick how often quotes refresh to fit your taste and battery.', '让你按自己的喜好和电量选择行情刷新频率。', '相場の更新頻度を好みや電池残量に合わせて選んでもらうために作りました。'],
+    ['3초·5초·10초·수동 중에 고르세요. 해외·선물·환율은 약 2초 실시간, 코인은 WebSocket 실시간으로 따로 갱신돼요.', 'Choose 3s, 5s, 10s or Manual. Overseas, futures and FX stream about every 2 seconds, and coins update live over WebSocket.', '可选3秒·5秒·10秒·手动。海外、期货、汇率约2秒实时，币种通过WebSocket单独实时更新。', '3秒・5秒・10秒・手動から選択。海外・先物・為替は約2秒でリアルタイム、コインはWebSocketで別途リアルタイム更新されます。'],
+    ['화면을 벗어나면 자동 갱신을 잠시 멈춰 배터리를 아껴요.', 'Leaving the screen pauses auto-refresh to save battery.', '离开画面会自动暂停刷新以省电。', '画面を離れると自動更新を一時停止して電池を節約します。']),
+  setData: helpItem(
+    ['데이터 출처', 'Data sources', '数据来源', 'データ出典'],
+    ['숫자를 믿고 보셔도 되게, 어디서 온 값인지 투명하게 적어 두었어요.', 'So you can trust the numbers, we list transparently where each value comes from.', '为了让你放心相信数字，我们透明地写明了数据出处。', '数字を信じて見てもらえるよう、どこから来た値かを透明に書いておきました。'],
+    ['국내는 네이버 금융(한국거래소), 해외는 CNBC 2초 폴링, 코인 원화는 업비트, 경제 일정은 연준·BLS·한국은행 기준이에요.', 'Korea uses Naver Finance (KRX), overseas runs on CNBC 2-second polling, KRW coins use Upbit, and economic events follow the Fed, BLS and BOK.', '国内用Naver金融(韩国交易所)，海外用CNBC 2秒轮询，韩元币价用Upbit，经济日程依据美联储、BLS、韩国银行。', '国内はNaver金融(韓国取引所)、海外はCNBC 2秒ポーリング、コインのウォンはUpbit、経済日程はFRB・BLS・韓国銀行基準です。'],
+    ['시세는 참고용이에요. 투자 판단과 책임은 본인에게 있어요.', 'Quotes are for reference only. Investment decisions and responsibility are yours.', '行情仅供参考，投资判断与责任在你自己。', '相場は参考用です。投資判断と責任はご自身にあります。']),
+  setDisplay: helpItem(
+    ['표시 설정', 'Display settings', '显示设置', '表示設定'],
+    ['보기 편한 색과 글씨 크기로 보시라고 설정을 열어 뒀어요.', 'We opened display options so you can use colors and text size that feel right.', '开放显示设置，让你用顺眼的颜色和字号。', '見やすい色と文字の大きさで見てもらうため、表示設定を用意しました。'],
+    ['등락 색상(한국식 빨강↑ / 글로벌 초록↑), 다크·라이트 테마, 글씨 크기 4단을 고를 수 있어요.', 'Choose up/down colors (Korean red↑ / global green↑), dark or light theme, and four text sizes.', '可选涨跌颜色(韩式红↑/国际绿↑)、深色·浅色主题、4档字号。', '騰落カラー（韓国式赤↑／グローバル緑↑）、ダーク・ライトテーマ、文字サイズ4段を選べます。'],
+    ['바뀐 설정은 이 기기에만 저장돼요.', 'Changes are saved on this device only.', '改动只保存在本设备上。', '変更はこの端末にのみ保存されます。']),
+  noticeHelp: helpItem(
+    ['공지사항 · 패치노트', 'Notice · Patch notes', '公告 · 更新日志', 'お知らせ · パッチノート'],
+    ['마켓라이브가 어떻게 좋아지고 있는지 한눈에 보시라고 만들었어요.', 'So you can see at a glance how MarketLive keeps getting better.', '让你一眼看到MarketLive的改进历程。', 'MarketLiveがどう良くなってきたかをひと目で見てもらうために作りました。'],
+    ['실제 버전 순서대로 최신 업데이트를 타임라인으로 보여줘요. 새 소식이 있으면 헤더 📢 에 빨간 NEW 점이 떠요. 한 번 열어 보면 점이 사라져요.', 'Shows real updates newest first on a timeline. A red NEW dot appears on 📢 when there is news; it clears once you open it.', '按真实版本倒序以时间线显示最新更新。有新消息时顶部📢会出现红色NEW点，看一次就消失。', '実際のバージョン順に最新の更新をタイムラインで表示。新着があると上部📢に赤いNEWドットが付き、一度開くと消えます。'],
+    ['모든 기록은 실제 배포된 버전 기준이에요.', 'Every entry is based on actually released versions.', '所有记录均以实际发布的版本为准。', 'すべての記録は実際にリリースされたバージョン基準です。']),
+  prayerBoard: helpItem(
+    ['기도매매 전광판', 'Prayer trading board', '祈祷交易屏', '祈り取引掲示板'],
+    ['주식 하다 지칠 때 서로 한마디씩 응원하시라고 만든 익명 공간이에요. 다들 힘내시라고요!', 'An anonymous corner for cheering each other on when the market wears you out. Hang in there!', '炒股累了时互相打气用的匿名空间，大家一起加油！', '株式で疲れたときにみんなで励まし合うための匿名スペースです。みんな頑張りましょう！'],
+    ['닉네임과 한마디를 적어 올리면 전광판에 흘러가요. 다른 글이나 시드 기도에 🕯️ 아멘으로 응원할 수 있고, 최근 30개 글을 보여줘요. 올리기는 15초에 한 번이에요.', 'Write a nickname and a line, and it flows on the ticker. Tap 🕯️ to cheer other posts, and the latest 30 posts are shown. Posting is once every 15 seconds.', '写下昵称和一句话就会显示在滚动屏。可给别人的帖子和种子祈祷点🕯️应援，显示最近30条，每15秒可发一次。', 'ニックネームとひとことを書くと電光掲示板に流れます。他の投稿やシード祈りに🕯️で応援でき、直近30件を表示。投稿は15秒に1回です。'],
+    ['익명 게시판이에요. 개인정보나 특정인을 공격하는 글은 삼가 주세요.', 'It is anonymous — please avoid personal info or attacks on anyone.', '这是匿名板，请勿发布个人信息或攻击他人的内容。', '匿名掲示板です。個人情報や特定の人への攻撃は控えてください。']),
+  metaverse: helpItem(
+    ['5대 3D 메타버스', 'Five 3D worlds', '五大3D世界', '5大3Dワールド'],
+    ['시세만 보다 지루하실 때 직접 걸어 다니며 구경하시라고 5대 성지를 3D로 만들었어요!', 'When quotes get boring, walk around yourself — five sanctuaries in 3D!', '看行情看腻了的时候，可以亲自走一走看看——五大圣地都是3D的！', '相場を見るのに飽きたら自分で歩いて回れるよう、5大聖地を3Dで作りました！'],
+    ['⛪ 예배당 · ☸️ 법당 · 🖥️ 트레이딩룸 · 🌉 한강 · 🚀 화성 중 골라요. 왼쪽 아래 조이스틱(또는 바닥 탭·WASD)으로 걷고, 화면을 드래그하면 360° 회전, ＋/－·핀치로 확대해요. 물건 가까이 가면 👆 근접 배지가 떠요.', 'Pick ⛪ Chapel, ☸️ Temple, 🖥️ Trading room, 🌉 Han River or 🚀 Mars. Walk with the joystick (or tap the floor / WASD), drag to orbit 360°, zoom with ＋/－ or pinch. Near objects a 👆 badge pops up.', '选择⛪礼拜堂、☸️佛堂、🖥️交易室、🌉汉江、🚀火星。用左下摇杆(或点地板/WASD)走动，拖动画面可360°旋转，＋/－或双指缩放。靠近物体会出现👆提示。', '⛪礼拝堂・☸️仏堂・🖥️トレードルーム・🌉漢江・🚀火星から選択。左下のジョイスティック（または床タップ・WASD）で歩き、ドラッグで360°回転、＋/－やピンチでズーム。物に近づくと👆バッジが出ます。'],
+    ['👕 코디로 의상·머리색·액세서리를 바꾸고, 실제 KOSPI/BTC 등락(±2%)에 따라 날씨(맑음·비·축제)가 바뀌어요. 수동 전환도 돼요.', 'Change outfit, hair and accessories with 👕. Weather (clear, rain, festival) follows real KOSPI/BTC moves (±2%), and can be switched manually.', '👕换装可改服装、发色、饰品，天气(晴·雨·庆典)会随实际KOSPI/BTC涨跌(±2%)变化，也可手动切换。', '👕コーデで衣装・髪色・アクセサリーを変えられ、実際のKOSPI/BTCの変動(±2%)で天気（晴れ・雨・祭り）が変わります。手動切替も可能です。']),
+  minigame: helpItem(
+    ['🎮 미니게임', '🎮 Minigame', '🎮 小游戏', '🎮 ミニゲーム'],
+    ['잠깐 쉬어 가며 웃으시라고 공간마다 작은 미니게임을 하나씩 넣어 뒀어요!', 'A small minigame in each world so you can take a laugh break!', '每个空间都放了一个小游戏，休息时乐一乐！', 'ひと休みして笑ってもらえるよう、場所ごとに小さなミニゲームを1つずつ入れました！'],
+    ['예배당 📜 황금 말씀 함 · 법당 🥁 목탁 리듬 · 트레이딩룸 📈 5초 급등/급락 · 한강 🍜 황금 라면 · 화성 🚀 로켓 발사예요. 미니게임은 일반 행동 버튼과 구분해 아래 카드에 모아 뒀어요.', 'Chapel 📜 Golden Word box · Temple 🥁 Moktak rhythm · Trading room 📈 5s up/down · Han River 🍜 Golden ramen · Mars 🚀 Rocket launch. They sit in the card below, apart from normal actions.', '礼拜堂📜黄金圣言盒·佛堂🥁木鱼节奏·交易室📈5秒涨跌·汉江🍜黄金拉面·火星🚀火箭发射。小游戏集中在下方卡片，与普通动作按钮分开。', '礼拝堂📜黄金みことば箱・仏堂🥁木魚リズム・トレードルーム📈5秒騰落・漢江🍜黄金ラーメン・火星🚀ロケット発射。通常の行動ボタンと分けて下のカードにまとめました。'],
+    ['잘하면 칭호 배지가 붙어요 — 🍜 라면장인(SSS) · 🚀 궤도정복(궤도 성공) · 🙏 108배 · 📈 예언가(3연승). 배지는 이 기기에 누적 저장돼요.', 'Do well and titles stick — 🍜 Ramen master (SSS) · 🚀 Orbit conqueror · 🙏 108 bows · 📈 Prophet (3 wins in a row). Titles accumulate on this device.', '玩得好会获得称号——🍜拉面大师(SSS)·🚀征服轨道·🙏108拜·📈预言家(3连胜)。称号累计保存在本设备。', 'うまくいくと称号が付きます — 🍜ラーメン職人(SSS)・🚀軌道制覇・🙏108拝・📈預言者(3連勝)。称号はこの端末に累積保存されます。']),
+  brake: helpItem(
+    ['뇌동매매 브레이크', 'Impulse-trade brake', '冲动交易刹车', '衝動売買ブレーキ'],
+    ['급하게 사고 싶거나 팔고 싶을 때 10초만 숨 고르시라고 만들었어요. 충동을 이기는 게 수익의 시작이니까요!', 'So you take 10 seconds to breathe when you feel the urge to buy or sell. Beating impulse is where profit begins!', '当你想冲动买或卖时，先深呼吸10秒。战胜冲动就是盈利的开始！', 'すぐ買いたい・売りたいと感じたとき、10秒だけ深呼吸してもらうために作りました。衝動に勝つのが利益の第一歩です！'],
+    ['추격매수·패닉셀 같은 상황을 고르면 10초 숨 고르기 타이머가 돌고, 그 뒤에 내 결정을 차분히 다시 적어 보게 돼요.', 'Pick a situation like chasing a rally or panic selling, and a 10-second breathing timer runs before you decide again.', '选择追涨买入、恐慌抛售等情况后，会开始10秒深呼吸计时，之后再冷静重写你的决定。', '追いかけ買い・パニック売りなどの状況を選ぶと、10秒の深呼吸タイマーが回り、その後に改めて落ち着いて決断します。'],
+    ['기록은 이 기기에만 저장돼요. 투자 조언이 아니라 습관을 돌아보는 작은 도구예요.', 'Records stay on this device. It is not investment advice, just a small habit check.', '记录只保存在本设备。这不是投资建议，只是回顾习惯的小工具。', '記録はこの端末にだけ保存されます。投資助言ではなく、習慣を振り返る小さな道具です。']),
+  saju: helpItem(
+    ['투자 사주', 'Investing saju', '投资四柱', '投資四柱'],
+    ['오늘의 운세를 재미로 보시라고 만든 놀이터예요. 가볍게 웃고 가세요!', 'A fun corner to peek at today\'s fortune. Take it lightly!', '看看今天的运势，纯属娱乐，轻松一笑！', '今日の運勢を娯楽として見てもらうための遊び場です。気軽に笑ってください！'],
+    ['생년월일·시간·성별을 넣으면 일간 기질, 오늘의 십신, 투자운 점수와 조심할 습관을 풀어 드려요. 결과는 카드로 저장·공유할 수 있어요.', 'Enter birth date, time and sex to get your element temperament, today\'s reading, a fun score and habits to watch. You can save or share the card.', '输入出生日期、时间、性别，就能看到日干气质、今日十神、投资运势分数和要注意的习惯。结果可保存或分享成卡片。', '生年月日・時刻・性別を入れると、日干の気質・今日の十神・投資運スコア・気になる習慣を読み解きます。結果はカードで保存・共有できます。'],
+    ['재미로 보는 오행·운세이고 실제 투자 조언이 아니에요. 투자 판단은 본인이 해요.', 'It is an elemental fortune for fun, not real investment advice. Decisions are yours.', '五行·运势仅供娱乐，不是实际投资建议。投资判断由你自己做。', '五行・運勢は娯楽用で実際の投資助言ではありません。投資判断はご自身で。']),
+  bamboo: helpItem(
+    ['대나무숲', 'Bamboo forest', '竹林', '竹林'],
+    ['익명으로 속마음을 털어놓고 서로 공감하시라고 만든 공간이에요.', 'To vent anonymously and share a laugh together.', '让你匿名说出心里话、互相共情。', '匿名で本音を吐き出して共感し合うための場所です。'],
+    ['글 아래 👍·😂·😭·🔥 네 감정을 원하는 만큼 동시에 누를 수 있어요. 글은 최신순으로 보여요.', 'You can tap 👍, 😂, 😭, 🔥 together as many as you like. Posts show newest first.', '文章下方👍·😂·😭·🔥四种情绪可同时按多个。文章按最新顺序显示。', '投稿の下で👍・😂・😭・🔥の4感情を好きなだけ同時に押せます。投稿は新着順です。'],
+    ['익명이에요. 남을 공격하는 글은 삼가 주세요.', 'It is anonymous — please do not attack others.', '这是匿名的，请勿攻击他人。', '匿名です。人を攻撃する投稿は控えてください。']),
+};
+Object.keys(ML_HELP_ITEMS_V4102).forEach((k) => { ML_HELP_ITEMS[k] = ML_HELP_ITEMS_V4102[k]; });
+
 function mlHelpLang() {
   try { if (window.ML && typeof ML.lang === 'function') return ML.lang(); } catch (_) {}
   return 'ko';
@@ -17531,6 +17741,12 @@ function mlHelpOpen(id, from) {
       </div>`;
   }
   body.innerHTML = `
+      ${(() => {
+        const wm = HELP_WHY[id];
+        const whyTxt = d.why || (wm ? (wm[l] || wm.ko) : '');
+        const hui = HELP_UI2[l] || HELP_UI2.ko;
+        return whyTxt ? `<div class="mlhelp-sec mlhelp-one"><span class="mlhelp-k">${escHtml(hui.k1)}</span><p>${escHtml(whyTxt)}</p></div>` : '';
+      })()}
       <div class="mlhelp-sec mlhelp-one"><span class="mlhelp-k">${escHtml(d.k1 || ui.one)}</span><p>${escHtml(d.one || '')}</p></div>
       <div class="mlhelp-sec mlhelp-dir"><span class="mlhelp-k">${escHtml(d.k2 || ui.dir)}</span><p>${escHtml(d.dir || '')}</p></div>
       <div class="mlhelp-sec mlhelp-tip"><span class="mlhelp-k">${escHtml(d.k3 || ui.tip)}</span><p>${escHtml(d.tip || '')}</p></div>
