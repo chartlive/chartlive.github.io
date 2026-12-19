@@ -2391,3 +2391,59 @@ main{
   .ov-t[data-ovopen]:hover{ background:var(--card-2); border-color:color-mix(in srgb, var(--gold) 34%, var(--line)); }
   .ov-tg:hover{ background:var(--card); color:var(--tx); }
 }
+
+/* ═════════ v4.9.6 · 🌙 주말·야간 해외 추정가 상세 차트 시트 (cat:'ovref') ═════════
+   카드의 8종을 누르면 열리는 전용 시트 — 국내 시트와 같은 .d-head·.chartcard 를 쓰되
+   상단에 "주말·야간 해외 추정가 · 추정치(KRX 공식 시세 아님)" 배지와 골드 추정가 패널을 둔다. */
+.ovs-head{ align-items:flex-start; }
+.ovs-head .d-name{ flex-wrap:wrap; row-gap:3px; }
+.ovs-head .d-name .d-nm{ flex:0 0 auto; }
+.ovs-kick{
+  display:flex; align-items:center; gap:4px; margin:0 0 3px;
+  font-size:10.5px; font-weight:800; letter-spacing:-.2px; color:#e8b84a; line-height:1.2;
+}
+.ovs-kick span{ font-size:12px; line-height:1; }
+:root[data-theme="light"] .ovs-kick{ color:#8a6a12; }
+.d-name .ovs-warn{
+  flex:0 0 auto; font-size:8.5px; font-weight:800; letter-spacing:-.1px; line-height:1;
+  padding:3px 5px; border-radius:5px; white-space:nowrap;
+  color:#ffb3ba; background:rgba(255,77,95,.13); border:1px solid rgba(255,77,95,.4);
+}
+:root[data-theme="light"] .d-name .ovs-warn{ color:#c2263a; background:rgba(255,77,95,.09); }
+.ovs-ex{ color:#c9b382; font-weight:800; }
+:root[data-theme="light"] .ovs-ex{ color:#8a6a12; }
+.ovs-top{
+  position:relative; margin:2px 0 0; padding:8px 11px 8px; border-radius:14px;
+  border:1px solid color-mix(in srgb, var(--gold) 28%, var(--line));
+  background:
+    radial-gradient(120% 100% at 100% 0%, color-mix(in srgb, var(--gold) 13%, transparent), transparent 62%),
+    linear-gradient(168deg, color-mix(in srgb, var(--gold) 7%, var(--card)) 0%, var(--card) 70%);
+}
+.ovs-price{ padding:2px 0 2px; }
+.ovs-price .d-px{ font-size:27px; }
+.ovs-state{
+  color:#ffcf8a; background:color-mix(in srgb,#f0b90b 16%, transparent);
+  border-color:color-mix(in srgb,#f0b90b 42%, transparent);
+}
+:root[data-theme="light"] .ovs-state{ color:#8a6a12; background:color-mix(in srgb,#f0b90b 18%, transparent); }
+.ovs-meta{
+  display:flex; flex-wrap:wrap; gap:2px 10px; padding:4px 0 0;
+  font-size:10px; font-weight:700; color:var(--tx-2); font-variant-numeric:tabular-nums;
+}
+.ovs-meta em{ font-style:normal; font-weight:700; color:var(--tx-3); margin-right:2px; }
+.ovs-meta b{ font-weight:800; color:var(--tx); }
+.ovs-meta i{ font-style:normal; font-size:8.5px; font-weight:700; color:var(--tx-3); margin-left:3px; }
+/* 차트카드 상단 — 6개 주기 버튼 한 줄 + (📷·봉/선·그리기·전체화면) 둘째 줄 */
+.chart-top.ovstop{ flex-direction:column; align-items:stretch; gap:6px; }
+.periods.ovper{ grid-template-columns:repeat(6, minmax(0, 1fr)); flex:1 1 auto; }
+.ovs-ctools{ display:flex; align-items:center; gap:7px; }
+.ovs-ctools .chartcap-first{ margin-left:auto; }
+.ovs-stats .stat .v{ font-size:12.5px; }
+.ovs-stats .stat .v.up{ color:var(--up); }
+.ovs-stats .stat .v.down{ color:var(--down); }
+.ovs-stats .stat .v.flat{ color:var(--tx-2); }
+.ovs-stats .stat .v .ovs-diff{ font-style:normal; font-size:10px; font-weight:700; opacity:.82; margin-left:3px; }
+@media (min-width:1024px){
+  .ovs-price .d-px{ font-size:32px; }
+  .ovs-meta{ font-size:11px; }
+}

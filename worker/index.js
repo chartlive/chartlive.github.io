@@ -1711,6 +1711,257 @@ async function krOverseasRefCached() {
   return d || { ok: false, items: [], usdkrw: null, error: 'overseas ref unavailable' };
 }
 
+/* ═════════ v4.9.6 · 🌙 주말·야간 해외 추정가 24시간 캔들 (GET /kr/overseas-candles) ═════════
+   · "주말 시세는 주말 전용 시세 차트로 안 되나? 코인 거래소 차트 있을 거 아니에요"
+   · id(또는 code) = 005930 · 000660 · 005380 · 009150 · 035420 · 066570 · KR200 · EWY
+   · tf = 1m | 5m | 15m | 1H | 4H | 1D  (60m·240m·D 같은 별칭도 받는다)
+   · OKX 무기한 선물 캔들 우선 → Gate → KuCoin 폴백. OKX 에 없는 SAMSUNGEM(009150)은 Gate 우선.
+   · 봉 값은 원화 환산(× usdkrw). KR200 은 포인트(pt) 그대로 — Gate KR200 계약은 '지수÷원달러'
+     단위라 기존 /kr/overseas-ref 와 같이 × usdkrw 로 포인트로 되돌린다.
+   · KV 쓰기 0 · Edge Cache 10초 + 인메모리 · 실패 시 직전 성공본. */
+const KR_OV_TF = {
+  '1m':  { okx: '1m',  gate: '1m',  ku: 1,    ms: 60000 },
+  '5m':  { okx: '5m',  gate: '5m',  ku: 5,    ms: 300000 },
+  '15m': { okx: '15m', gate: '15m', ku: 15,   ms: 900000 },
+  '1H':  { okx: '1H',  gate: '1h',  ku: 60,   ms: 3600000 },
+  '4H':  { okx: '4H',  gate: '4h',  ku: 240,  ms: 14400000 },
+  '1D':  { okx: '1D',  gate: '1d',  ku: 1440, ms: 86400000 },
+};
+const KR_OV_TF_ALIAS = {
+  '1m': '1m', '1': '1m', '5m': '5m', '5': '5m', '15m': '15m', '15': '15m',
+  '1h': '1H', '60m': '1H', '60': '1H', '4h': '4H', '240m': '4H', '240': '4H',
+  '1d': '1D', 'd': '1D', 'day': '1D', '24h': '1D',
+};
+/* 주기별로 받아올 봉 수 — OKX 는 한 번에 300봉, 1m 만 history-candles 로 앞 구간을 이어 600봉 */
+const KR_OV_BARS = { '1m': 600, '5m': 300, '15m': 300, '1H': 300, '4H': 300, '1D': 300 };
+const KR_OV_GATE_LIM = { '1m': 1000, '5m': 600, '15m': 600, '1H': 500, '4H': 500, '1D': 300 };
+const KR_OVC_PREFIX = 'kr_ovc_v2:';
+const krOvcKey = (code, tf) => KR_OVC_PREFIX + code + ':' + tf;
+const KR_OV_OKX_COOLDOWN = 45000;      /* OKX 가 재시도까지 막히면 45초 동안은 건너뛰어 응답 지연을 막는다 */
+
+function krOvMkCandle(t, o, h, l, c, v) {
+  const n = [t, o, h, l, c].map(num);
+  if (!(n[0] > 0) || !(n[1] > 0) || !(n[2] > 0) || !(n[3] > 0) || !(n[4] > 0)) return null;
+  return { t: n[0], o: n[1], h: n[2], l: n[3], c: n[4], v: num(v) };
+}
+function krOvCleanCandles(arr) {
+  const out = [];
+  for (const x of arr || []) if (x) out.push(x);
+  out.sort((a, b) => a.t - b.t);
+  const ded = [];
+  for (const x of out) {
+    if (ded.length && ded[ded.length - 1].t === x.t) ded[ded.length - 1] = x;
+    else ded.push(x);
+  }
+  return ded;
+}
+/* OKX 무기한 선물 — /api/v5/market/candles (최신이 먼저 온다) → 오래된 순으로 뒤집는다. [ts,o,h,l,c,vol,volCcy,volCcyQuote,confirm] */
+async function krOvOkxCandles(instId, bar, want) {
+  const j = await krOvFetchJSON('https://www.okx.com/api/v5/market/candles?instId=' + encodeURIComponent(instId) + '&bar=' + bar + '&limit=300', 9000);
+  if (j && String(j.code) === '50011') throw new Error('http 429');       /* OKX 요청 과다 */
+  const rows = (j && String(j.code) === '0' && Array.isArray(j.data)) ? j.data : [];
+  const conv = (r) => krOvMkCandle(num(r[0]), r[1], r[2], r[3], r[4], num(r[7]) > 0 ? r[7] : r[6]);
+  let out = krOvCleanCandles(rows.map(conv));
+  /* 1m 은 최신 300봉이 5시간뿐 — history-candles(같은 bar·limit 300)로 앞 구간을 이어 최대 want 봉(10시간) */
+  let pages = 1;
+  while (out.length && out.length < (want || 300) && pages < 4) {
+    const oldest = out[0].t;
+    const hj = await krOvFetchJSON('https://www.okx.com/api/v5/market/history-candles?instId=' + encodeURIComponent(instId) + '&bar=' + bar + '&limit=300&after=' + oldest, 9000).catch(() => null);
+    const hrows = (hj && String(hj.code) === '0' && Array.isArray(hj.data)) ? hj.data : [];
+    const more = hrows.map(conv).filter((c) => c && c.t < oldest);
+    if (!more.length) break;
+    out = krOvCleanCandles(more.concat(out));
+    pages++;
+  }
+  if (out.length < 2) throw new Error('OKX 캔들 없음');
+  return out;
+}
+/* Gate USDT 무기한 — /api/v4/futures/usdt/candlesticks (오래된 순). {t(초), o,h,l,c,v,sum} */
+async function krOvGateCandles(contract, tfk, host) {
+  const c = KR_OV_TF[tfk], lim = KR_OV_GATE_LIM[tfk] || 500;
+  const j = await krOvFetchJSON((host || 'https://api.gateio.ws') + '/api/v4/futures/usdt/candlesticks?contract=' + encodeURIComponent(contract) + '&interval=' + c.gate + '&limit=' + lim, 9000);
+  const arr = Array.isArray(j) ? j : [];
+  const out = krOvCleanCandles(arr.map((x) => krOvMkCandle(num(x.t) * 1000, x.o, x.h, x.l, x.c, num(x.sum) > 0 ? x.sum : x.v)));
+  if (out.length < 2) throw new Error('Gate 캔들 없음');
+  return out;
+}
+/* KuCoin 선물 — /api/v1/kline/query. 봉 [시각(ms), 시가, 고가, 저가, 종가, 거래량, 거래대금] — 한 번에 최대 200봉 */
+async function krOvKuCandles(symbol, tfk) {
+  const c = KR_OV_TF[tfk], now = Date.now(), span = c.ms * 200;
+  const url = 'https://api-futures.kucoin.com/api/v1/kline/query?symbol=' + encodeURIComponent(symbol) + '&granularity=' + c.ku + '&from=' + (now - span) + '&to=' + now;
+  const j = await krOvFetchJSON(url, 11000);
+  const arr = (j && Array.isArray(j.data)) ? j.data : [];
+  const out = krOvCleanCandles(arr.map((r) => krOvMkCandle(num(r[0]), r[1], r[2], r[3], r[4], r[6])));
+  if (out.length < 2) throw new Error('KuCoin 캔들 없음');
+  return out;
+}
+function krOvCodeOf(q) {
+  const s = String(q || '').trim().toUpperCase().replace(/^KR_/, '');
+  if (!s) return null;
+  return KR_OV.find((x) => x.code.toUpperCase() === s || x.sym.toUpperCase() === s || String(x.naver || '').toUpperCase() === s) || null;
+}
+function krOvTimeout(p, ms) {
+  return Promise.race([
+    p.then((v) => ({ v }), (e) => ({ e: String((e && e.message) || e) })),
+    new Promise((res) => setTimeout(() => res({ t: true }), ms)),
+  ]);
+}
+/* 거래소 공용 API 는 Cloudflare 공유 IP 때문에 429(요청 과다)·지연이 잦다 —
+   같은 요청을 시도 목록(다른 호스트 포함)으로 차례로 다시 보낸다 */
+const krOvSleep = (ms) => new Promise((res) => setTimeout(res, ms));
+async function krOvRetry(fns, gaps) {
+  let lastErr = null;
+  for (let i = 0; i < fns.length; i++) {
+    if (i > 0) await krOvSleep((gaps && gaps[Math.min(i - 1, gaps.length - 1)]) || 300);
+    const r = await krOvTimeout(Promise.resolve().then(fns[i]), 4500);
+    if (r.v) return r.v;
+    lastErr = new Error(r.t ? 'timeout' : (r.e || 'fail'));
+  }
+  throw (lastErr || new Error('fail'));
+}
+async function krOverseasCandles(idq, tfq) {
+  const def = krOvCodeOf(idq);
+  if (!def) return { ok: false, error: 'unknown id', message: 'id 는 005930·000660·005380·009150·035420·066570·KR200·EWY 중 하나여야 해요', status: 400 };
+  const tfk = KR_OV_TF_ALIAS[String(tfq || '15m').trim().toLowerCase()];
+  if (!tfk) return { ok: false, error: 'unknown tf', message: 'tf 는 1m·5m·15m·1H·4H·1D 중 하나여야 해요', status: 400 };
+  const tf = KR_OV_TF[tfk];
+  const isPt = def.kind === 'index';
+  const okxInst = def.sym + '-USDT-SWAP', gateContract = def.sym + '_USDT', kuSym = def.sym + 'USDTM';
+  const okxDown = Date.now() < num(gmemGet('kr_ovc_okx_down', 10 * 60000));
+  const pFx = krOvFx().catch(() => null);                    /* 환율은 캔들 조회와 동시에 받는다 */
+  const trace = [];
+  let got = null;
+  /* SAMSUNGEM 은 OKX 미상장, KR200 은 Gate 계약이 실제 코스피200 지수(포인트)에 맞춰 움직여서 Gate 우선 */
+  const gateFirst = def.sym === 'SAMSUNGEM' || isPt;
+  const tryOKX = async (force) => {
+    if ((gateFirst && !force) || okxDown) { trace.push('OKX skip'); return null; }
+    try {
+      const c = await krOvRetry([
+        () => krOvOkxCandles(okxInst, tf.okx, KR_OV_BARS[tfk]),
+        () => krOvOkxCandles(okxInst, tf.okx, KR_OV_BARS[tfk]),
+      ], [350]);
+      trace.push('OKX ok');
+      return { exchange: 'OKX', candles: c };
+    } catch (e) { trace.push('OKX ' + String((e && e.message) || e)); gmemSet('kr_ovc_okx_down', Date.now() + KR_OV_OKX_COOLDOWN); return null; }
+  };
+  /* Gate — SAMSUNGEM·KR200 포함 전 종목. 429 면 다른 호스트(fx-api)로 한 번 더.
+     KR200 계약은 '지수÷원달러' 단위라 × usdkrw 로 포인트 환산 */
+  const tryGate = async () => {
+    try {
+      const c = await krOvRetry([
+        () => krOvGateCandles(gateContract, tfk, 'https://api.gateio.ws'),
+        () => krOvGateCandles(gateContract, tfk, 'https://fx-api.gateio.ws'),
+        () => krOvGateCandles(gateContract, tfk, 'https://api.gateio.ws'),
+      ], [150, 800]);
+      trace.push('Gate ok');
+      return { exchange: 'Gate', candles: c };
+    } catch (e) { trace.push('Gate ' + String((e && e.message) || e)); return null; }
+  };
+  /* KuCoin — KR200·LGELECTRONICS 는 상장이 없어 대상에서 빠진다 */
+  const tryKu = async () => {
+    try {
+      const c = await krOvRetry([
+        () => krOvKuCandles(kuSym, tfk),
+        () => krOvKuCandles(kuSym, tfk),
+        () => krOvKuCandles(kuSym, tfk),
+      ], [400, 900]);
+      trace.push('KuCoin ok');
+      return { exchange: 'KuCoin', candles: c };
+    } catch (e) { trace.push('KuCoin ' + String((e && e.message) || e)); return null; }
+  };
+  if (gateFirst) {
+    got = await tryGate();
+    if (!got) got = await tryOKX(true);
+  } else {
+    got = await tryOKX();
+    if (!got) got = await tryGate();
+  }
+  if (!got) got = await tryKu();
+  const fxR = await pFx;
+  if (!got) return { ok: false, error: 'overseas candles unavailable', message: '해외 캔들을 불러오지 못했어요 (OKX·Gate·KuCoin 요청 과다)', trace };
+  const fx = fxR && fxR.value > 0 ? fxR.value : 0;
+  if (!(fx > 0)) return { ok: false, error: 'fx unavailable', message: '원/달러 환율을 불러오지 못했어요', trace };
+  const ex = got.exchange;
+  const raw = got.candles;
+  /* 원화 환산 — 주식·ETF 는 × usdkrw(원), KR200 은 포인트 그대로. Gate KR200 계약은 '지수÷원달러' 단위라 × usdkrw */
+  const mul = isPt ? ((ex === 'OKX') ? 1 : fx) : fx;
+  const rnd = (v) => (isPt ? Math.round(v * 100) / 100 : Math.round(v));
+  const candles = raw.map((c) => ({
+    t: c.t, o: rnd(c.o * mul), h: rnd(c.h * mul), l: rnd(c.l * mul), c: rnd(c.c * mul), v: c.v,
+  }));
+  const lastRaw = raw[raw.length - 1], last = candles[candles.length - 1];
+  const usdLast = Math.round(lastRaw.c * 10000) / 10000;
+  /* 직전(금요일) 종가 — /kr/overseas-ref 와 같은 기준(네이버 국내 종가 · EWY 는 야후 전일 종가) */
+  let ref = null;
+  try {
+    const oldRef = await edgeGetJsonAny(KR_OV_KEY);
+    if (oldRef && Array.isArray(oldRef.items)) ref = oldRef.items.find((x) => x.code === def.code) || null;
+  } catch (_) {}
+  let prevClose = ref ? num(ref.prevClose) : 0;
+  let prevCloseUnit = ref ? String(ref.prevCloseUnit || '') : '';
+  if (!(prevClose > 0)) {
+    const cl = await krOvCloses().catch(() => ({}));
+    const c = cl[def.naver || def.code];
+    if (c && c.p > 0) { prevClose = c.p; prevCloseUnit = isPt ? 'PT' : (c.unit === 'USD' ? 'USD' : 'KRW'); }
+  }
+  /* 차트 눈금과 같은 단위의 직전 종가 — EWY(달러)는 × 환율로 원화로 맞춘다 */
+  let prevChart = null;
+  if (prevClose > 0) {
+    if (isPt) prevChart = prevCloseUnit === 'PT' ? prevClose : (prevClose * fx);
+    else if (prevCloseUnit === 'USD') prevChart = prevClose * fx;
+    else prevChart = prevClose;
+    prevChart = isPt ? Math.round(prevChart * 100) / 100 : Math.round(prevChart);
+  }
+  let pctVsClose = (prevChart > 0 && last && last.c > 0) ? (last.c / prevChart - 1) * 100 : null;
+  if (pctVsClose != null && Math.abs(pctVsClose) > 40) pctVsClose = null;
+  /* 24시간 변동 — 봉 시계열에서 약 24시간 전 봉의 종가와 비교(같은 소스·같은 계산) */
+  let pct24h = null;
+  if (last && last.c > 0) {
+    const cut = last.t - 24 * 3600 * 1000;
+    let base = null;
+    for (const c of candles) { if (c.t <= cut) base = c; else if (!base) { base = c; break; } }
+    if (base && base.c > 0 && base.t < last.t) {
+      const p = (last.c / base.c - 1) * 100;
+      if (Math.abs(p) < 40) pct24h = Math.round(p * 100) / 100;
+    }
+  }
+  const p = kstParts();
+  const wd = p.date.getUTCDay();
+  const weekend = wd === 0 || wd === 6;
+  return {
+    ok: true, v: '4.9.6', ts: Date.now(),
+    code: def.code, name: def.name, sym: def.sym, kind: def.kind, naver: def.naver || '',
+    unit: isPt ? 'PT' : 'KRW',
+    exchange: ex, tf: tfk, bar: ex === 'OKX' ? tf.okx : ex === 'Gate' ? tf.gate : String(tf.ku),
+    usdkrw: { value: Math.round(fx * 100) / 100, src: fxR.src, ts: fxR.ts },
+    candles, count: candles.length,
+    last: { t: last.t, o: last.o, h: last.h, l: last.l, c: last.c, v: last.v },
+    lastUsd: isPt ? null : usdLast,
+    prevClose: prevClose > 0 ? Math.round(prevClose * 100) / 100 : null,
+    prevCloseUnit: prevClose > 0 ? prevCloseUnit : '',
+    prevChart,
+    pctVsClose: pctVsClose == null ? null : Math.round(pctVsClose * 100) / 100,
+    pct24h,
+    weekend, phase: weekend ? '주말' : '장외', trace,
+    note: '해외 거래소 24시간 무기한 선물(' + ex + ') 캔들을 원/달러 환율로 환산한 추정가입니다. KRX 공식 시세가 아닙니다.',
+  };
+}
+/* Edge Cache 10초 + 인메모리, 실패 시 직전 성공본 — KV 쓰기 0 */
+async function krOverseasCandlesCached(idq, tfq) {
+  const def = krOvCodeOf(idq);
+  const tfk = KR_OV_TF_ALIAS[String(tfq || '15m').trim().toLowerCase()];
+  if (!def || !tfk) return krOverseasCandles(idq, tfq);
+  const key = krOvcKey(def.code, tfk);
+  const fresh = await edgeGetJson(key, 10000);
+  if (fresh && fresh.ok) return fresh;
+  let d = null;
+  try { d = await krOverseasCandles(def.code, tfk); } catch (e) { d = null; }
+  if (d && d.ok) { await edgePutJson(key, d, 300); return d; }
+  const old = await edgeGetJsonAny(key);
+  if (old && old.ok) return Object.assign({}, old, { stale: true, note: (old.note || '') + ' (직전 값을 보여줍니다)' });
+  return d || { ok: false, error: 'overseas candles unavailable' };
+}
+
 /* ── v4.8.16 · 선물 장중 실시간 꺾은선 — KV 5분 누적(fut_intraday_v1:{YYYYMMDD}, TTL 7일) ── */
 const FUT_INTRA_PREFIX = 'fut_intra_v2:';
 const FUT_INTRA_TTL = 7 * 86400;
@@ -5499,7 +5750,7 @@ export default {
       if (p === '/' || p === '/health') {
         return jbody({ ok: true, service: 'chartlive-proxy', v: '1.9.2', site: '4.9.5', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           kv: !!env.KIS_KV, ai: !!env.AI, aiModel: AI_OK_MODEL || '', gemini: geminiKeys(env).length, plazaAdmin: !!env.PLAZA_ADMIN_PIN,
-          feats: ['hangang', 'kr/overseas-ref', 'trend/futures', 'ranking/kr', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'plaza/admin', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'prayer/seeds', 'translate', 'ai/chat', 'share', 'report/daily', 'report/cron', 'short', 'report/v484', 'report/8slot', 'report/live', 'report/list', 'fut_intraday', 'fut_night', 'cftc', 'visit', 'crypto/liq'],
+          feats: ['hangang', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'plaza/admin', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'prayer/seeds', 'translate', 'ai/chat', 'share', 'report/daily', 'report/cron', 'short', 'report/v484', 'report/8slot', 'report/live', 'report/list', 'fut_intraday', 'fut_night', 'cftc', 'visit', 'crypto/liq'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
           keyHint: String(env.KIS_APP_KEY || '').slice(-2), night: nightNow(), t: new Date().toISOString() });
       }
@@ -5876,6 +6127,14 @@ export default {
       if (p === '/kr/overseas-ref') {
         const d = await krOverseasRefCached();
         return jbody(d, d && d.ok ? 200 : 502, { 'cache-control': 'public, max-age=' + (d && d.ok ? 10 : 5) });
+      }
+      /* ── v4.9.6 · 🌙 주말·야간 해외 추정가 24시간 캔들 (OKX → Gate → KuCoin, KV 쓰기 0) ── */
+      if (p === '/kr/overseas-candles') {
+        const idq = String(url.searchParams.get('id') || url.searchParams.get('code') || '').trim();
+        const tfq = String(url.searchParams.get('tf') || '15m').trim();
+        const d = await krOverseasCandlesCached(idq, tfq);
+        const st = d && d.ok ? 200 : (d && d.status ? d.status : 502);
+        return jbody(d, st, { 'cache-control': 'public, max-age=' + (d && d.ok ? 10 : 5) });
       }
 
       /* ── v1.6.0 · 한강 기온 (api.ivl.is · 5분 캐시) ── */

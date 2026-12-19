@@ -2018,6 +2018,15 @@ const OV_SAY = {
     cardFoot: '{t} KST · 추정가',
     shareTitle: '🌙 주말·야간 해외 추정가 (KRX 공식 시세 아님)',
     shareBasis: '기준 {b} · 해외 선물 × 원/달러 환율',
+    sheetEst: '추정가', statKrw: '원화 추정가', statPt: '코스피200 포인트', usdEst: '달러 환산', unitPt: '포인트',
+    closeFri: '금요일 종가', vs: '대비', venue: '거래소', ch24: '24시간 변동', lastBar: '최근 봉',
+    barsLbl: '봉 주기', barsFmt: '{tf} · {n}봉',
+    stale: '직전 값 표시 중', retryB: '다시 시도',
+    loadT: '해외 추정가 차트를 불러오는 중…',
+    failT: '해외 추정가 차트를 불러오지 못했어요', failB: '잠시 뒤 다시 시도해 주세요.', failNo: '해외 추정가 차트를 제공하지 않아요',
+    note2: '차트는 해외 거래소 무기한 선물 봉을 원/달러 환율로 환산해 그려요. 코스피200(KR200)은 포인트 그대로, 한국 ETF(EWY)는 달러 가격을 원화로 환산해 보여줘요.',
+    shareChart: '🌙 주말·야간 해외 추정가 차트 (KRX 공식 시세 아님)',
+    capFoot: '해외 추정가 · KRX 공식 시세 아님 · {t} KST', srcLabel: '해외 추정가',
   },
   en: {
     title: 'Weekend / After-hours overseas estimated price', badge: 'ESTIMATE · NOT AN OFFICIAL KRX QUOTE',
@@ -2037,6 +2046,15 @@ const OV_SAY = {
     cardFoot: '{t} KST · estimated price',
     shareTitle: '🌙 Weekend / after-hours overseas estimated price (estimate · not an official KRX quote)',
     shareBasis: 'basis {b} · futures × USD/KRW',
+    sheetEst: 'est.', statKrw: 'KRW estimate', statPt: 'KOSPI 200 points', usdEst: 'USD eq.', unitPt: 'points',
+    closeFri: 'Friday close', vs: 'vs', venue: 'Venue', ch24: '24h change', lastBar: 'Last bar',
+    barsLbl: 'Timeframe', barsFmt: '{tf} · {n} bars',
+    stale: 'showing last value', retryB: 'Retry',
+    loadT: 'Loading the overseas estimated chart…',
+    failT: 'Could not load the overseas estimated chart', failB: 'Please try again in a moment.', failNo: 'No overseas estimated chart for this symbol',
+    note2: 'The chart plots 24h perpetual futures candles converted to KRW at the USD/KRW rate. KOSPI 200 (KR200) is shown in points, and Korea ETF (EWY) is converted from USD to KRW.',
+    shareChart: '🌙 Weekend / after-hours overseas estimate chart (not an official KRX quote)',
+    capFoot: 'overseas estimate · not an official KRX quote · {t} KST', srcLabel: 'Overseas estimate',
   },
   zh: {
     title: '周末·夜间海外推算价', badge: '推算值 · 非 KRX 官方行情',
@@ -2056,6 +2074,15 @@ const OV_SAY = {
     cardFoot: '{t} KST · 推算价格',
     shareTitle: '🌙 周末·夜间海外推算价 (推算值 · 非 KRX 官方行情)',
     shareBasis: '基准 {b} · 期货 × 韩元/美元汇率',
+    sheetEst: '推算价', statKrw: '韩元推算价', statPt: 'KOSPI 200 点位', usdEst: '美元折算', unitPt: '点',
+    closeFri: '周五收盘', vs: '较', venue: '交易所', ch24: '24小时变动', lastBar: '最新K线',
+    barsLbl: 'K线周期', barsFmt: '{tf} · {n}根',
+    stale: '显示上次值', retryB: '重试',
+    loadT: '正在加载海外推算价图表…',
+    failT: '未能加载海外推算价图表', failB: '请稍后重试。', failNo: '该标的没有海外推算价图表',
+    note2: '图表为海外交易所永续合约K线按韩元/美元汇率换算后的价格。KOSPI 200(KR200)按点位显示，韩国ETF(EWY)由美元换算为韩元。',
+    shareChart: '🌙 周末·夜间海外推算价图表 (非 KRX 官方行情)',
+    capFoot: '海外推算价 · 非 KRX 官方行情 · {t} KST', srcLabel: '海外推算价',
   },
   ja: {
     title: '週末・夜間の海外推定価格', badge: '推定値 · KRX 公式価格ではありません',
@@ -2075,6 +2102,15 @@ const OV_SAY = {
     cardFoot: '{t} KST · 推定価格',
     shareTitle: '🌙 週末・夜間の海外推定価格 (推定値 · KRX 公式価格ではありません)',
     shareBasis: '基準 {b} · 先物 × ウォン/ドル為替',
+    sheetEst: '推定価格', statKrw: 'ウォン推定価格', statPt: 'KOSPI 200 ポイント', usdEst: 'ドル換算', unitPt: 'ポイント',
+    closeFri: '金曜終値', vs: '比', venue: '取引所', ch24: '24時間変動', lastBar: '最新足',
+    barsLbl: '足種', barsFmt: '{tf} · {n}本',
+    stale: '前回の値を表示中', retryB: '再試行',
+    loadT: '海外推定価格チャートを読み込み中…',
+    failT: '海外推定価格チャートを読み込めませんでした', failB: '少し後にもう一度お試しください。', failNo: 'この銘柄の海外推定価格チャートはありません',
+    note2: 'チャートは海外取引所の無期限先物の足をウォン/ドル為替で換算して描いています。KOSPI 200(KR200)はポイントそのまま、韓国ETF(EWY)はドル価格をウォンに換算して表示します。',
+    shareChart: '🌙 週末・夜間の海外推定価格チャート (KRX 公式価格ではありません)',
+    capFoot: '海外推定価格 · KRX 公式価格ではありません · {t} KST', srcLabel: '海外推定価格',
   },
 };
 function ovS(key, vars) {
@@ -2229,13 +2265,12 @@ async function loadOvRef() {
 /* ── 화면 ─────────────────────────────────────────────── */
 function ovTileHtml(x) {
   const cls = dirOf(x.pct);
-  const isStk = /^\d{6}$/.test(x.code);
-  const tag = isStk ? 'button' : 'div';
-  return `<${tag} class="ov-t${isStk ? '' : ' flat'}"${isStk ? ` type="button" data-ovopen="${x.code}"` : ''} title="${escAttr(ovName(x) + ' · ' + ovBasis(ovPhase()))}">
+  /* v4.9.6 · 8종 모두 누르면 해외 추정가 전용 차트 시트가 열린다(코스피200·EWY 포함) */
+  return `<button class="ov-t" type="button" data-ovopen="${escAttr(x.code)}" title="${escAttr(ovName(x) + ' · ' + ovBasis(ovPhase()))}">
       <span class="ov-n"><b>${escHtml(ovName(x))}</b><em>${escHtml(x.ex || 'FUT')}</em></span>
       <span class="ov-k">${ovMainTxt(x)}</span>
       <span class="ov-d"><span class="ov-u">${ovSubTxt(x)}</span><span class="ov-p ${cls}">${ovPctTxt(x.pct)}</span></span>
-    </${tag}>`;
+    </button>`;
 }
 function ovStateHtml() {
   if (OV.items.length) return `<div class="ov-grid">${OV.items.map(ovTileHtml).join('')}</div>`;
@@ -2276,14 +2311,11 @@ function ovPaintAll() {
   if (h) { h.innerHTML = ovCardHtml(); h.hidden = false; }
   const s = $('#stkOvWrap');
   if (s) s.innerHTML = ovCardHtml();
+  if (typeof ovSheetOnRef === 'function') ovSheetOnRef();
 }
+/* v4.9.6 · 카드의 8종 → 국내장 openSheet 가 아니라 해외 추정가 전용 상세 차트(openOvSheet) */
 function ovOpenItem(code) {
-  const meta = OV_META.find((m) => m.code === code);
-  if (!meta || !/^\d{6}$/.test(code)) return;
-  if (itemById('kr_' + code)) { openSheet('kr_' + code); return; }
-  const hit = allItems().find((it) => it && it.src === 'nstk' && it.key === code);
-  if (hit) { openSheet(hit.id); return; }
-  openKrx(code, meta.ko);
+  if (typeof openOvSheet === 'function') openOvSheet(code);
 }
 function bindOv() {
   document.addEventListener('click', (e) => {
@@ -2433,6 +2465,425 @@ async function ovCapture() {
   const blob = await new Promise((res) => { try { out.cv.toBlob(res, 'image/png'); } catch (_) { res(null); } });
   if (!blob) { toast(ovS('capFail')); return; }
   openCapModal(blob, out.name, out.text, out.cv);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   v4.9.6 · 🌙 주말·야간 해외 추정가 24시간 캔들 차트 (cat:'ovref')
+   ─ 요청: "주말 시세는 주말 전용 시세 차트로 안 되나? 코인 거래소 차트 있을 거 아니에요.
+     종목 눌리니까 국내장 시세로 가버리는데?"
+   ─ 카드의 8종을 누르면 국내장 openSheet 대신 이 시트가 열린다.
+   ─ 데이터: 워커 GET /kr/overseas-candles?id=…&tf=1m|5m|15m|1H|4H|1D (OKX·Gate·KuCoin → 원화 환산)
+   ─ 차트 그리기·십자가·보조지표·전체화면·📷 캡처는 국내 시트와 같은 CH·drawChart 를 그대로 쓴다.
+   ══════════════════════════════════════════════════════════════ */
+const OV_TF_API = { '1m': '1m', '5m': '5m', '15m': '15m', '60m': '1H', '240m': '4H', 'D': '1D' };
+const OV_TF_KEYS = ['1m', '5m', '15m', '60m', '240m', 'D'];
+const OV_TF_NAME = {
+  ko: { '1m': '1분', '5m': '5분', '15m': '15분', '60m': '1시간', '240m': '4시간', 'D': '일' },
+  en: { '1m': '1m', '5m': '5m', '15m': '15m', '60m': '1H', '240m': '4H', 'D': '1D' },
+  zh: { '1m': '1分', '5m': '5分', '15m': '15分', '60m': '1小时', '240m': '4小时', 'D': '日' },
+  ja: { '1m': '1分', '5m': '5分', '15m': '15分', '60m': '1時間', '240m': '4時間', 'D': '日' },
+};
+function ovLang() { return (window.ML && typeof ML.lang === 'function' && ML.lang()) || 'ko'; }
+function ovTfName(r) { return (OV_TF_NAME[ovLang()] || OV_TF_NAME.ko)[r] || r; }
+function ovTfSaved() { const r = LS.get('ml.ov.tf', '15m'); return OV_TF_KEYS.includes(r) ? r : '15m'; }
+const OVSH = { code: '', data: null, at: 0, sig: '' };
+
+function ovChartItem(code) {
+  const meta = OV_META.find((m) => m.code === code);
+  if (!meta) return null;
+  const isPt = code === 'KR200';
+  return {
+    id: 'ovref_' + code, cat: 'ovref', src: 'ovref', key: code, tk: code,
+    ko: meta.ko, en: meta.en, mk: 'OV', unit: isPt ? 'PT' : 'KRW', dp: isPt ? 2 : 0, badge: 'OV',
+  };
+}
+function ovSheetOpen() { return !!(sheetOpen && CH.item && CH.item.cat === 'ovref'); }
+function ovRowOf(code) { return (OV.items || []).find((x) => x.code === code) || null; }
+function ovMainFmt(v, isPt) { return (isNum(v) && v > 0) ? (isPt ? fmt(v, 2) + ' pt' : '₩' + fmt(Math.round(v), 0)) : '–'; }
+function ovPrevTxt(v, unit, isPt) {
+  if (!isNum(v) || v <= 0) return '–';
+  if (isPt || unit === 'PT') return fmt(v, 2) + ' pt';
+  if (unit === 'USD') return '$' + fmt(v, 2);
+  return '₩' + fmt(Math.round(v), 0);
+}
+/* 지금 시트에 보여줄 값 — 워커 캔들 응답(OVSH.data)이 1순위, 없으면 카드의 OV.items */
+function ovSheetVals() {
+  const it = CH.item || {};
+  const code = it.key || OVSH.code;
+  const d = OVSH.data;
+  const row = ovRowOf(code) || {};
+  const isPt = code === 'KR200';
+  const lastC = (d && d.last && isNum(d.last.c)) ? d.last.c : (isPt ? row.pt : row.krw);
+  const usd = (d && isNum(d.lastUsd)) ? d.lastUsd : row.usd;
+  const pct = (d && isNum(d.pctVsClose)) ? d.pctVsClose : row.pct;
+  const pct24 = (d && isNum(d.pct24h)) ? d.pct24h : row.p24;
+  const ex = (d && d.exchange) || row.ex || '—';
+  const fx = (d && d.usdkrw && isNum(d.usdkrw.value)) ? d.usdkrw.value : OV.usdkrw;
+  const fxSrc = (d && d.usdkrw && d.usdkrw.src) || '';
+  const prevRaw = (d && isNum(d.prevClose)) ? d.prevClose : NaN;
+  const prevUnit = (d && d.prevCloseUnit) || (isPt ? 'PT' : (code === 'EWY' ? 'USD' : 'KRW'));
+  const prevC = (d && isNum(d.prevChart)) ? d.prevChart : NaN;
+  const cs = CH.candles || [];
+  const lastT = (d && d.last && isNum(d.last.t)) ? d.last.t : (cs.length ? cs[cs.length - 1].t : NaN);
+  return { it, code, d, row, isPt, lastC, usd, pct, pct24, ex, fx, fxSrc, prevRaw, prevUnit, prevC, tf: CH.range, n: cs.length, lastT, stale: !!(d && d.stale) };
+}
+function ovSheetPaintHeader() {
+  if (!ovSheetOpen()) return;
+  const V = ovSheetVals();
+  const ph = ovPhase();
+  const basis = ovBasis(ph);
+  const cls = dirOf(V.pct);
+  const sig = [V.lastC, V.usd, V.pct, V.pct24, V.ex, V.fx, V.prevRaw, V.prevUnit, V.prevC, V.isPt ? 1 : 0, ph.key, basis, V.tf, V.n, V.lastT, V.stale ? 1 : 0, ovLang()].join('|');
+  if (sig === OVSH.sig) { if (land.on) { updateFsHead(); scheduleDraw(); } return; }
+  OVSH.sig = sig;
+  const exEl = $('#ovsEx'); if (exEl) exEl.textContent = V.ex;
+  const priceEl = $('#ovsPrice');
+  if (priceEl) priceEl.innerHTML = `
+    <div class="d-px-row"><b class="d-px ${cls}">${ovMainFmt(V.lastC, V.isPt)}</b><span class="d-cur">${escHtml(V.isPt ? ovS('unitPt') : ovS('sheetEst'))}</span></div>
+    <div class="d-chg">
+      <span class="d-chip ${cls}">${ovPctTxt(V.pct)}</span>
+      <span class="d-state ovs-state"><i></i>🌙 ${escHtml(ovS(ph.key))}</span>
+    </div>`;
+  const metaEl = $('#ovsMeta');
+  if (metaEl) metaEl.innerHTML = [
+    `<span class="ovs-meta-i"><em>${escHtml(ovS('venue'))}</em> <b>${escHtml(V.ex)}</b></span>`,
+    (isNum(V.fx) && V.fx > 0) ? `<span class="ovs-meta-i"><em>USD/KRW</em> <b>${fmt(V.fx, 1)}</b>${V.fxSrc ? `<i>${escHtml(V.fxSrc)}</i>` : ''}</span>` : '',
+    isNum(V.prevRaw) ? `<span class="ovs-meta-i"><em>${escHtml(ovS('closeFri'))}</em> <b>${escHtml(ovPrevTxt(V.prevRaw, V.prevUnit, V.isPt))}</b></span>` : '',
+    V.stale ? `<span class="ovs-meta-i"><em>${escHtml(ovS('stale'))}</em></span>` : '',
+  ].filter(Boolean).join('');
+  const stEl = $('#ovsStats');
+  if (stEl) {
+    const cells = [];
+    const add = (k, v, c) => cells.push(`<div class="stat"><div class="k">${escHtml(k)}</div><div class="v${c ? ' ' + c : ''}">${v}</div></div>`);
+    add(ovS(V.isPt ? 'statPt' : 'statKrw'), escHtml(ovMainFmt(V.lastC, V.isPt)), cls);
+    if (!V.isPt) add(ovS('usdEst'), escHtml(ovUsdTxt(V.usd)));
+    else add('USD/KRW', escHtml((isNum(V.fx) && V.fx > 0) ? fmt(V.fx, 1) : '–'));
+    add(ovS('closeFri'), escHtml(ovPrevTxt(V.prevRaw, V.prevUnit, V.isPt)));
+    const diff = (isNum(V.lastC) && isNum(V.prevC)) ? V.lastC - V.prevC : NaN;
+    const diffTxt = isNum(diff) ? `<em class="ovs-diff">${diff > 0 ? '+' : diff < 0 ? '−' : ''}${V.isPt ? fmt(Math.abs(diff), 2) + ' pt' : '₩' + fmt(Math.round(Math.abs(diff)), 0)}</em>` : '';
+    add(basis, `${ovPctTxt(V.pct)}${diffTxt}`, cls);
+    add(ovS('ch24'), escHtml(ovPctTxt(V.pct24)), dirOf(V.pct24));
+    add(ovS('venue'), escHtml(V.ex));
+    add(ovS('lastBar'), escHtml(isNum(V.lastT) ? ovStamp(V.lastT).slice(5) : '–'));
+    add(ovS('barsLbl'), escHtml(ovS('barsFmt', { tf: ovTfName(V.tf), n: V.n })));
+    stEl.innerHTML = cells.join('');
+  }
+  const noteEl = $('#ovsNote');
+  if (noteEl) noteEl.innerHTML = `<span class="dn">${escHtml(ovS('note'))}</span><span class="dn">${escHtml(ovS('note2'))}</span>` + (V.stale ? `<span class="dn">${escHtml(ovS('stale'))}</span>` : '');
+  if (land.on) { updateFsHead(); scheduleDraw(); }
+}
+/* 카드의 30초 갱신이 끝날 때마다(ovPaintAll) — 시트가 열려 있으면 헤더·마지막 봉을 따라 갱신 */
+function ovSheetOnRef() {
+  if (!ovSheetOpen()) return;
+  ovSheetPaintHeader();
+  /* 캔들 자체는 20초 넘게 오래됐으면 조용히 다시 받아온다(새 봉·실시간 종가) */
+  if (OVSH.at && Date.now() - OVSH.at > 20000) scheduleQuietRefresh();
+}
+/* 해외 추정가 캔들 — 워커 /kr/overseas-candles (이미 원화 환산·KR200 은 포인트) */
+async function ovCandles(it, range) {
+  const apiTf = OV_TF_API[range] || '1D';
+  const j = await mlApiJSON('/kr/overseas-candles?id=' + encodeURIComponent(it.key) + '&tf=' + apiTf, 15000);
+  if (!j || !j.ok) throw new Error((j && (j.message || j.error)) || '해외 추정가 캔들 없음');
+  const candles = mkCandles((j.candles || []).map((x) => ({ t: num(x.t), o: num(x.o), h: num(x.h), l: num(x.l), c: num(x.c), v: num(x.v) })));
+  if (candles.length < 2) throw new Error('해외 추정가 캔들 없음');
+  OVSH.data = j; OVSH.at = Date.now();
+  const t = tfMeta(range);
+  const unitMs = t.kind === 'day' ? 86400000 : t.unit;
+  const prev = (isNum(j.prevChart) && j.prevChart > 0) ? j.prevChart : null;
+  const out = {
+    candles, prev, unitMs, bucketMode: 'tz',
+    src: ovS('srcLabel') + ' · ' + (j.exchange || 'FUT') + ' ' + ovTfName(range),
+    ovMeta: j,
+  };
+  return out;
+}
+function ovChartCardHtml() {
+  const ind = CH.ind || {};
+  const inds = [['vol', '거래량'], ['ma', '이평선'], ['bb', '볼린저'], ['rsi', 'RSI'], ['macd', 'MACD'], ['profile', '매물대']];
+  return `<div class="chartcard ovscard">
+      <div class="chart-top ovstop">
+        <div class="periods ovper" id="periods" role="group" aria-label="봉 주기">
+          ${OV_TF_KEYS.map((k) => `<button type="button" data-r="${k}" class="${CH.range === k ? 'on' : ''}">${escHtml(ovTfName(k))}</button>`).join('')}
+        </div>
+        <div class="ovs-ctools">
+          <button type="button" id="chartCap" class="chartcap-first" data-cap="chart" aria-label="차트 캡처" title="차트 캡처">📷</button>
+          <div class="ctype" id="chartType" role="group" aria-label="차트 형식">
+            <button type="button" data-ct="candle">봉</button>
+            <button type="button" data-ct="line">선</button>
+            <button type="button" id="drawBtn" class="cfull cdraw" aria-label="차트에 그리기" aria-pressed="false" title="차트에 그리기">✏️</button>
+            <button type="button" id="chartPort" class="cfull" aria-label="세로 전체화면" title="세로로 크게 보기">⛶</button>
+            <button type="button" id="chartLand" class="cfull" aria-label="가로 회전 전체화면" title="가로로 돌려 보기">⟳</button>
+          </div>
+        </div>
+      </div>
+      <div class="chart-ind" id="chartInd" role="group" aria-label="보조지표">
+        ${inds.map(([k, t]) => `<button type="button" data-ind="${k}" class="${ind[k] ? 'on' : ''}">${t}</button>`).join('')}
+      </div>
+      <div class="chart-draw" id="chartDraw" hidden role="group" aria-label="그리기 도구">
+        <button type="button" data-dt="trend">추세선</button>
+        <button type="button" data-dt="hline">수평선</button>
+        <button type="button" data-dt="vline">수직선</button>
+        <button type="button" data-dt="quarters">4등분선</button>
+        <button type="button" data-dt="fib">피보나치</button>
+        <button type="button" data-dt="del" id="drawDelSel" class="dw-act" disabled>선택 삭제</button>
+        <button type="button" data-dt="undo" class="dw-act">되돌리기</button>
+        <button type="button" data-dt="clear" class="dw-act">전체 삭제</button>
+      </div>
+      <div class="chart-legend" id="chartLegend"></div>
+      <div class="chart-indlegend" id="indLegend"></div>
+      <div class="chart-note" id="chartNote" hidden></div>
+      <div class="chart" id="chartWrap">
+        <canvas id="chartCanvas" aria-label="해외 추정가 차트"></canvas>
+        <button type="button" id="chartResetFab" class="chart-reset" aria-label="차트 초기화" title="차트를 기본 상태로 되돌리기" hidden>초기화</button>
+        <div class="chart-tip" id="chartTip" hidden></div>
+        <div class="chart-empty" id="chartMsg" hidden></div>
+      </div>
+      <div class="chart-foot"><span id="chartSrc" data-i18n-skip></span><span id="chartRange" data-i18n-skip></span></div>
+    </div>`;
+}
+function ovJongtoHtml(it) {
+  if (!/^\d{6}$/.test(it.key)) return '';
+  const url = jongtoUrl(Object.assign({}, it, { src: 'nstk' }));
+  if (!url) return '';
+  const label = (window.ML && ML.t) ? ML.t('종토방') : '종토방';
+  return `<button class="jongtobtn" id="jongtoBtn" type="button" data-url="${url}" aria-label="네이버 ${label} 열기" title="네이버 ${label}">` +
+    `<span class="jongto-n" aria-hidden="true">N</span><span class="jongto-tx">${label}</span></button>`;
+}
+function buildOvSheet(it) {
+  const row = ovRowOf(it.key) || {};
+  const ex0 = (OVSH.data && OVSH.data.exchange) || row.ex || '—';
+  $('#sheetScroll').innerHTML = `
+    <div class="d-head ovs-head">
+      <div class="d-title">
+        <div class="ovs-kick" data-i18n-skip><span aria-hidden="true">🌙</span> <b>${escHtml(ovS('title'))}</b></div>
+        <div class="d-name"><span class="d-nm">${escHtml(ovName(it))}</span><span class="ovs-warn" data-i18n-skip>${escHtml(ovS('badge'))}</span></div>
+        <div class="d-sub"><span data-i18n-skip>${escHtml(it.key)}</span>${it.en && it.en !== it.ko ? ` · <span data-i18n-skip>${escHtml(it.en)}</span>` : ''} · <span class="ovs-ex" id="ovsEx" data-i18n-skip>${escHtml(ex0)}</span></div>
+      </div>
+      <div class="d-acts">
+        ${ovJongtoHtml(it)}
+        <button class="closebtn" id="sheetClose" type="button" aria-label="닫기">
+          <svg viewBox="0 0 24 24" width="18" height="18"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="ovs-top" data-i18n-skip>
+      <div class="d-price ovs-price" id="ovsPrice"></div>
+      <div class="ovs-meta" id="ovsMeta"></div>
+    </div>
+    ${ovChartCardHtml()}
+    <div class="stats ovs-stats" id="ovsStats" data-i18n-skip></div>
+    <p class="d-note" id="ovsNote" data-i18n-skip></p>
+  `;
+  $('#sheetClose').onclick = closeSheet;
+  const jb = $('#jongtoBtn');
+  if (jb) jb.onclick = () => { const u = jb.dataset.url; if (u) window.open(u, '_blank', 'noopener'); };
+  bindChartCard();
+  ovSheetPaintHeader();
+}
+/* 카드의 8종 → 전용 해외 추정가 상세 차트 시트 */
+function openOvSheet(code) {
+  const it = ovChartItem(code);
+  if (!it) return;
+  if (land.on) exitLandscape();
+  sheetId = it.id;
+  CH.item = it;
+  CH.range = ovTfSaved();
+  CH.candles = []; CH.prev = null; CH.view = null; CH.busy = false; CH.futSess = '';
+  CH.hover = null; CH.pinned = false; CH.pinIdx = null; CH.lineOnly = false; CH.reason = '';
+  CH.unitMs = 0; CH.bucketMode = 'tz';
+  drawLoad(it);
+  OVSH.code = code; OVSH.data = null; OVSH.at = 0; OVSH.sig = '';
+  sheetShown.id = it.id; sheetShown.p = NaN;
+  sheetOpen = true;
+  buildOvSheet(it);
+  $('#backdrop').hidden = false;
+  $('#sheet').hidden = false;
+  requestAnimationFrame(() => {
+    $('#backdrop').classList.add('on');
+    $('#sheet').classList.add('open');
+  });
+  document.body.style.overflow = 'hidden';
+  syncPcDetail();
+  loadChart(it, CH.range);
+  if (!OV.at || Date.now() - OV.at > 15000) loadOvRef();     /* 카드 값이 오래됐으면 배경에서 한 번 더 */
+}
+/* 📷 해외 추정가 차트 캡처 — 추정가 카드(ovCapCanvas)와 같은 다크&골드 432×2.5(1080px) 카드 */
+function capOvChartImage(it) {
+  if (!CH.candles || CH.candles.length < 2 || !CH.view) return null;
+  const V = ovSheetVals();
+  const basis = ovBasis(ovPhase());
+  const cls = dirOf(V.pct);
+  const W = 432, PAD = 22, S = 2.5, inner = W - PAD * 2;
+  const subN = chartSubCount();
+  const chartH = 250 + subN * 60;
+  const sumH = 44, gap = 6;
+  const H = 224 + chartH + 14 + (sumH * 2 + gap) + 60;
+  const cv = document.createElement('canvas');
+  cv.width = Math.round(W * S); cv.height = Math.round(H * S);
+  const g = cv.getContext('2d');
+  g.scale(S, S); g.textBaseline = 'alphabetic'; g.textAlign = 'left';
+  const bg = g.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#0c0906'); bg.addColorStop(.55, '#151006'); bg.addColorStop(1, '#0a0806');
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  const gl = g.createRadialGradient(W - 20, 6, 6, W - 20, 6, 300);
+  gl.addColorStop(0, 'rgba(245,196,81,0.20)'); gl.addColorStop(1, 'rgba(245,196,81,0)');
+  g.fillStyle = gl; g.fillRect(0, 0, W, H);
+  const gl2 = g.createRadialGradient(10, H - 10, 6, 10, H - 10, 260);
+  gl2.addColorStop(0, 'rgba(245,196,81,0.10)'); gl2.addColorStop(1, 'rgba(245,196,81,0)');
+  g.fillStyle = gl2; g.fillRect(0, 0, W, H);
+  roundRect(g, 9, 9, W - 18, H - 18, 22); g.strokeStyle = 'rgba(245,196,81,0.42)'; g.lineWidth = 1.2; g.stroke();
+  roundRect(g, 15, 15, W - 30, H - 30, 17); g.strokeStyle = 'rgba(245,196,81,0.13)'; g.lineWidth = 0.8; g.stroke();
+
+  /* 브랜드 · 기준 시각 */
+  g.beginPath(); g.arc(PAD + 5, 33.5, 4, 0, Math.PI * 2); g.fillStyle = '#f2c45c'; g.fill();
+  g.fillStyle = '#f2c45c'; g.font = '850 12.5px ' + CAP_FONT;
+  g.fillText(window.ML ? ML.brand() : '마켓라이브', PAD + 14, 38);
+  g.fillStyle = '#b9a982'; g.font = '700 11px ' + CAP_FONT; g.textAlign = 'right';
+  g.fillText(ovStamp(Date.now()) + ' KST', W - PAD, 38);
+  g.textAlign = 'left';
+
+  /* 제목 — 골드 그라데이션 */
+  const tf = capFit(g, '🌙 ' + ovS('title'), inner, 23, 900, 14);
+  g.font = '900 ' + tf.size + 'px ' + CAP_FONT;
+  const tg = g.createLinearGradient(PAD, 60, PAD + 280, 84);
+  tg.addColorStop(0, '#fff4d6'); tg.addColorStop(.55, '#f5c451'); tg.addColorStop(1, '#d99a2b');
+  g.fillStyle = tg; g.fillText(tf.text, PAD, 80);
+
+  /* 경고 배지 — KRX 공식 시세가 아님 */
+  const badge = ovS('badge');
+  g.font = '800 10px ' + CAP_FONT;
+  const bw = Math.min(inner, g.measureText(badge).width + 16);
+  roundRect(g, PAD, 90, bw, 19, 6);
+  g.fillStyle = 'rgba(255,93,108,0.16)'; g.fill();
+  g.strokeStyle = 'rgba(255,93,108,0.55)'; g.lineWidth = 1; g.stroke();
+  const bf = capFit(g, badge, bw - 14, 10, 800, 7);
+  g.font = '800 ' + bf.size + 'px ' + CAP_FONT; g.fillStyle = '#ffa9b1';
+  g.fillText(bf.text, PAD + 8, 103.5);
+
+  /* 종목명 · 코드 · 거래소 */
+  let x = PAD;
+  const nameY = 137;
+  const nf = capFit(g, ovName(it), inner - 150, 19, 850, 12);
+  g.font = '850 ' + nf.size + 'px ' + CAP_FONT; g.fillStyle = '#f6eedc';
+  g.fillText(nf.text, x, nameY);
+  x += g.measureText(nf.text).width + 7;
+  g.font = '700 10.5px ' + CAP_FONT; g.fillStyle = '#8a7a57';
+  g.fillText(it.key, x, nameY - 1);
+  x += g.measureText(it.key).width + 7;
+  g.font = '800 9px ' + CAP_FONT;
+  const exTxt = String(V.ex).slice(0, 10);
+  const exW = Math.max(36, g.measureText(exTxt).width + 14);
+  roundRect(g, x, nameY - 13, exW, 17, 5);
+  g.fillStyle = 'rgba(245,196,81,0.08)'; g.fill();
+  g.strokeStyle = 'rgba(245,196,81,0.28)'; g.lineWidth = 1; g.stroke();
+  g.fillStyle = '#c9b382'; g.textAlign = 'center'; g.fillText(exTxt, x + exW / 2, nameY - 1); g.textAlign = 'left';
+
+  /* 추정가 · 금요일 종가 대비 */
+  const priceY = 172;
+  const pTxt = ovMainFmt(V.lastC, V.isPt);
+  let ps = 27;
+  g.font = '900 ' + ps + 'px ' + CAP_FONT;
+  while (ps > 16 && g.measureText(pTxt).width > inner - 110) { ps -= 1; g.font = '900 ' + ps + 'px ' + CAP_FONT; }
+  g.fillStyle = cls === 'up' ? '#ff5d6c' : cls === 'down' ? '#5b9dff' : '#f6eedc';
+  g.fillText(pTxt, PAD, priceY);
+  const pw = g.measureText(pTxt).width;
+  g.font = '800 14px ' + CAP_FONT;
+  g.fillStyle = cls === 'up' ? '#ff5d6c' : cls === 'down' ? '#5b9dff' : '#98a3b6';
+  g.fillText(ovPctTxt(V.pct), PAD + pw + 8, priceY - 1);
+
+  /* 보조 줄 — USD · 기준 종가 · 환율 */
+  g.font = '700 10px ' + CAP_FONT; g.fillStyle = '#b9a982';
+  const subParts = [];
+  if (!V.isPt) subParts.push(ovUsdTxt(V.usd));
+  if (isNum(V.prevRaw)) subParts.push(basis + ' ' + ovPrevTxt(V.prevRaw, V.prevUnit, V.isPt));
+  if (isNum(V.fx) && V.fx > 0) subParts.push('USD/KRW ' + fmt(V.fx, 1));
+  g.fillText(capFit(g, subParts.filter((s) => s && s !== '–').join(' · '), inner, 10, 700, 7).text, PAD, 190);
+
+  /* 주기 · 형식 · 보조지표 칩 */
+  let cx = PAD; const chipY = 199;
+  const chip = (txt, kind) => {
+    g.font = '800 9.5px ' + CAP_FONT;
+    const tw = g.measureText(txt).width + 14;
+    if (cx + tw > W - PAD) return;
+    roundRect(g, cx, chipY, tw, 17, 6);
+    if (kind === 'accent') { g.fillStyle = 'rgba(245,196,81,.16)'; g.fill(); g.strokeStyle = 'rgba(245,196,81,.46)'; }
+    else { g.fillStyle = 'rgba(255,255,255,.04)'; g.fill(); g.strokeStyle = 'rgba(245,196,81,.18)'; }
+    g.lineWidth = 1; g.stroke();
+    g.fillStyle = kind === 'accent' ? '#ffd98a' : '#c9b382'; g.textAlign = 'center';
+    g.fillText(txt, cx + tw / 2, chipY + 12); g.textAlign = 'left';
+    cx += tw + 5;
+  };
+  const lineNow = effectiveType() === 'line' || CH.lineOnly;
+  const TXT = (s) => (window.ML && ML.t ? ML.t(s) : s);
+  chip(ovTfName(CH.range), 'accent');
+  chip(TXT(lineNow ? '선차트' : '봉차트'), 'plain');
+  const inds = [];
+  if (CH.ind.ma) inds.push(TXT('이평선'));
+  if (CH.ind.vol) inds.push(TXT('거래량'));
+  if (CH.ind.bb) inds.push(TXT('볼린저'));
+  if (CH.ind.rsi) inds.push('RSI');
+  if (CH.ind.macd) inds.push('MACD');
+  if (CH.ind.profile) inds.push(TXT('매물대'));
+  if (inds.length) chip(inds.join(' · '), 'plain');
+
+  /* 차트 — 화면과 같은 CH.view·보조지표를 다크골드 팔레트로 오프스크린에 다시 그린다 */
+  const chartY = 224;
+  roundRect(g, PAD, chartY, inner, chartH, 14);
+  g.fillStyle = 'rgba(13,10,6,.92)'; g.fill();
+  const inset = 6, tmpW = inner - inset * 2;
+  const tmp = document.createElement('canvas');
+  tmp.width = Math.round(tmpW * S); tmp.height = Math.round(chartH * S);
+  const prevHover = CH.hover, prevSel = CH.drawSel, prevKey = CH.colorsKey, prevCols = CH.colors, prevGeo = CH.geo;
+  CH.hover = null; CH.drawSel = null;
+  CH.colorsKey = '__ovcap__';
+  CH.colors = { up:'#ff5d6c', down:'#5b9dff', flat:'#98a3b6', tx:'#f6eedc', tx2:'#c9b382', tx3:'#8a7a57', line:'rgba(245,196,81,.45)', grid:'rgba(245,196,81,.16)', card:'#151006', bg:'#0c0906', accent:'#f0b90b' };
+  try { drawChart({ canvas: tmp, W: tmpW, H: chartH, dpr: S }); } catch (_) {}
+  CH.hover = prevHover; CH.drawSel = prevSel; CH.colorsKey = prevKey; CH.colors = prevCols; CH.geo = prevGeo;
+  g.save(); roundRect(g, PAD, chartY, inner, chartH, 14); g.clip();
+  try { g.drawImage(tmp, PAD + inset, chartY, tmpW, chartH); } catch (_) {}
+  g.restore();
+  roundRect(g, PAD + 0.5, chartY + 0.5, inner - 1, chartH - 1, 14);
+  g.strokeStyle = 'rgba(245,196,81,.26)'; g.lineWidth = 1; g.stroke();
+
+  /* 요약 2×2 */
+  const sy = chartY + chartH + 14;
+  const gW = (inner - gap) / 2;
+  const cards = [
+    [ovS(V.isPt ? 'statPt' : 'statKrw'), ovMainFmt(V.lastC, V.isPt), cls],
+    [ovS('closeFri'), ovPrevTxt(V.prevRaw, V.prevUnit, V.isPt), ''],
+    [basis, ovPctTxt(V.pct), cls],
+    [ovS('ch24'), ovPctTxt(V.pct24), dirOf(V.pct24)],
+  ];
+  cards.forEach(([lab, val, c], i) => {
+    const gx = PAD + (i % 2) * (gW + gap), gy = sy + Math.floor(i / 2) * (sumH + gap);
+    roundRect(g, gx + 0.5, gy + 0.5, gW - 1, sumH - 1, 9);
+    g.fillStyle = 'rgba(245,196,81,.05)'; g.fill();
+    g.strokeStyle = 'rgba(245,196,81,.18)'; g.lineWidth = 1; g.stroke();
+    g.fillStyle = '#8a7a57'; g.font = '700 8.6px ' + CAP_FONT; g.textAlign = 'left';
+    g.fillText(capFit(g, lab, gW - 18, 8.6, 700, 6.5).text, gx + 9, gy + 14);
+    const vf = capFit(g, String(val), gW - 18, 14, 850, 9);
+    g.font = '850 ' + vf.size + 'px ' + CAP_FONT;
+    g.fillStyle = c === 'up' ? '#ff5d6c' : c === 'down' ? '#5b9dff' : '#f6eedc';
+    g.fillText(vf.text, gx + 9, gy + 33);
+  });
+
+  /* 푸터 */
+  const footY = H - 26;
+  g.strokeStyle = 'rgba(245,196,81,0.18)'; g.lineWidth = 1;
+  g.beginPath(); g.moveTo(PAD, footY - 22); g.lineTo(W - PAD, footY - 22); g.stroke();
+  g.textAlign = 'center'; g.fillStyle = '#f0c35a'; g.font = '850 13px ' + CAP_FONT;
+  g.fillText((window.ML ? ML.brand() : '마켓라이브') + ' · https://chartlive.github.io', W / 2, footY);
+  g.fillStyle = '#8a7a57'; g.font = '600 8.8px ' + CAP_FONT;
+  g.fillText(capFit(g, ovS('capFoot', { t: ovStamp(Date.now()) }), inner, 8.8, 600, 6.5).text, W / 2, footY + 13);
+  g.textAlign = 'left';
+
+  return {
+    cv,
+    name: 'market-live-overseas-chart-' + it.key + '-' + CH.range + '-' + capFileStamp() + '.png',
+    text: [ovS('shareChart'),
+      `${ovName(it)} ${ovMainFmt(V.lastC, V.isPt)} (${ovPctTxt(V.pct)}) · ${V.ex} · ${ovTfName(CH.range)}`,
+      'https://chartlive.github.io/'].join('\n'),
+  };
 }
 
 /* ── 소스 4. 금·은 현물 폴백 (CNBC 현물 XAU=·XAG= 이전에 먼저 그릴 때만) ──
@@ -3259,7 +3710,9 @@ function savedRange() {
 }
 function setRange(range) {
   CH.range = range;
-  LS.set('ml.tf', range);
+  /* v4.9.6 · 해외 추정가 시트(ovref)의 주기는 국내 차트 기본 주기(ml.tf)를 덮어쓰지 않는다 */
+  if (CH.item && CH.item.cat === 'ovref') LS.set('ml.ov.tf', range);
+  else LS.set('ml.tf', range);
   syncTfUI();
   if (CH.item) loadChart(CH.item, range);
 }
@@ -3716,6 +4169,25 @@ function buildSheet(it) {
   $('#starBtn').onclick = () => toggleWatch(it.id);
   const jb = $('#jongtoBtn');
   if (jb) jb.onclick = () => { const u = jb.dataset.url; if (u) window.open(u, '_blank', 'noopener'); };
+  /* v4.9.6 · 차트카드 공통 바인딩은 bindChartCard() 로 추출 — 해외 추정가 시트(ovref)와 같은 코드를 쓴다 */
+  bindChartCard();
+  const aiRun = $('#aiRun');
+  if (aiRun) aiRun.onclick = () => runAiAnalysis();
+  const aiOut = $('#aiOut');
+  if (aiOut) aiOut.addEventListener('click', (e) => {
+    const b = e.target && e.target.closest ? e.target.closest('#aiShare') : null;
+    if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    doAiShare();
+  });
+  updateSheet();
+  if (it.src === 'nstk') loadStockTrend(it);            // v4.7.1 · 개인·외국인·기관 매매동향
+  else if (it.id === 'kospi200f') loadFutTrend(it);      // v4.7.1 · 코스피200 선물 오늘의 매매동향
+}
+
+/* v4.9.6 · 상세 시트 차트카드 공통 바인딩 — 국내 종목 시트(buildSheet)와 해외 추정가 시트(buildOvSheet)가 함께 쓴다.
+   주기·보조지표·그리기 도구·봉/선·전체화면·초기화 버튼을 하나하나 연결하고 차트 포인터 이벤트를 붙인다. */
+function bindChartCard() {
   const tfSel = $('#tfSel');
   if (tfSel) tfSel.onchange = () => { if (tfSel.value) setRange(tfSel.value); };
   const sbox = $('#chartSess');
@@ -3728,7 +4200,8 @@ function buildSheet(it) {
     syncFutSessUI();
     if (CH.item) loadChart(CH.item, CH.range);
   };
-  $('#periods').onclick = (e) => {
+  const per = $('#periods');
+  if (per) per.onclick = (e) => {
     const b = e.target.closest('[data-r]');
     if (!b) return;
     setRange(b.dataset.r);
@@ -3776,28 +4249,18 @@ function buildSheet(it) {
   };
   const rf = $('#chartResetFab');
   if (rf) rf.onclick = () => resetView();
-  const aiRun = $('#aiRun');
-  if (aiRun) aiRun.onclick = () => runAiAnalysis();
-  const aiOut = $('#aiOut');
-  if (aiOut) aiOut.addEventListener('click', (e) => {
-    const b = e.target && e.target.closest ? e.target.closest('#aiShare') : null;
-    if (!b) return;
-    e.preventDefault(); e.stopPropagation();
-    doAiShare();
-  });
   bindChartEvents();
   updateChartTypeUI();
   updateChartLegend();
   syncDrawUI();
   syncFutSessUI();
-  updateSheet();
-  if (it.src === 'nstk') loadStockTrend(it);            // v4.7.1 · 개인·외국인·기관 매매동향
-  else if (it.id === 'kospi200f') loadFutTrend(it);      // v4.7.1 · 코스피200 선물 오늘의 매매동향
 }
 
 function updateSheet() {
   const it = CH.item;
   if (!it || !sheetOpen) return;
+  /* v4.9.6 · 해외 추정가 시트(ovref)는 국내 시트 대신 자기 헤더를 그린다 */
+  if (it.cat === 'ovref') { ovSheetPaintHeader(); return; }
   const q = state.quotes[it.id] || {};
   const st = marketState(it);
   const ch = changePair(it, q);
@@ -4167,6 +4630,8 @@ function dateKeyTz(ms, tz) {
 }
 function dailyTzOf(it) {
   if (!it) return 'America/New_York';
+  /* v4.9.6 · 해외 추정가 캔들(OKX·Gate)은 09:00 KST(00:00 UTC) 일봉 경계 → KST 날짜 */
+  if (it.src === 'ovref' || it.cat === 'ovref') return 'Asia/Seoul';
   if (it.src === 'coin' || it.src === 'nstk' || it.src === 'nidx') return 'Asia/Seoul';
   if (it.mk === 'KR') return 'Asia/Seoul';
   if (it.mk === 'JP') return 'Asia/Tokyo';
@@ -4305,6 +4770,10 @@ async function quietRefreshChart() {
     if (data.unitMs) CH.unitMs = data.unitMs;
     if (data.bucketMode) CH.bucketMode = data.bucketMode;
     CH.lineOnly = !!data.lineOnly; CH.reason = data.reason || '';
+    if (it.cat === 'ovref') {
+      if (data.ovMeta) { OVSH.data = data.ovMeta; OVSH.at = Date.now(); }
+      ovSheetPaintHeader();
+    }
     if (CH.view) {
       if (CH.follow) { CH.view.a += (newN - oldN); CH.view.b += (newN - oldN); }
       clampView(CH.view.a, CH.view.b);
@@ -4763,7 +5232,7 @@ async function chartData(it, range, force) {
   }
   let out = null, lastErr = null;
   /* 단일 소스가 3.8초를 넘기면 연결을 끊고 곧장 다음 소스로 넘어간다 */
-  const CH_BUDGET = sessOn ? 17000 : 9000;   /* v4.8.23 · 선물 세션 차트(1분 야간 8페이지·전체 13페이지)는 더 기다린다 */
+  const CH_BUDGET = it.cat === 'ovref' ? 14000 : (sessOn ? 17000 : 9000);   /* v4.8.23 · 선물 세션 차트(1분 야간 8페이지·전체 13페이지)는 더 기다린다 */
   const tryStep = async (fn, tag) => {
     const ctl = new AbortController();
     let tmr = 0;
@@ -4781,7 +5250,15 @@ async function chartData(it, range, force) {
     finally { clearTimeout(tmr); }
     return null;
   };
-  if (it.src === 'cf_kis') {
+  if (it.cat === 'ovref') {
+    /* v4.9.6 · 🌙 주말·야간 해외 추정가 24시간 캔들 (워커 /kr/overseas-candles)
+       거래소 공용 API 429 로 한 번 실패할 수 있다 — 700ms 뒤 한 번 더 시도한다 */
+    out = await tryStep((s) => ovCandles(it, range, s), '해외 추정가');
+    if (!out) {
+      await new Promise((res) => setTimeout(res, 700));
+      out = await tryStep((s) => ovCandles(it, range, s), '해외 추정가');
+    }
+  } else if (it.src === 'cf_kis') {
     out = await tryStep((s) => kisCandles(it, range, s), '한투 KIS');
   } else if (it.src === 'coin') {
     // 업비트 단독(v4.8.21) — 캔들도 업비트만. 429·실패 시 지수 백오프 후 Yahoo 장기봉 보충
@@ -4922,6 +5399,18 @@ function exitLandscape() { closeChartFull(); }
 function updateFsHead() {
   const it = CH.item;
   if (!it) return;
+  /* v4.9.6 · 해외 추정가 시트(ovref) 전체화면 헤더 — 추정가·등락·배지 */
+  if (it.cat === 'ovref') {
+    const V = ovSheetVals();
+    const cls = dirOf(V.pct);
+    const html = `<span class="fs-name">${escHtml(ovName(it))}</span>` +
+      `<b class="fs-px ${cls}">${ovMainFmt(V.lastC, V.isPt)}</b>` +
+      `<em class="fs-chg ${cls}">${ovPctTxt(V.pct)}</em>` +
+      `<span class="fs-state ovs-state">🌙 ${escHtml(ovS('sheetEst'))}</span>` +
+      `<button class="fs-cap" type="button" data-cap="chart" aria-label="차트 캡처" title="차트 캡처">📷</button>`;
+    for (const sel of ['#fsHeadRot', '#fsHeadPort']) { const el = $(sel); if (el) el.innerHTML = html; }
+    return;
+  }
   const q = state.quotes[it.id] || {};
   const ch = changePair(it, q);
   const st = marketState(it);
@@ -5076,7 +5565,8 @@ function syncDrawUI() {
   if (btn) {
     const n = CH.drawList.length;
     btn.classList.toggle('on', !!CH.drawTool || n > 0);
-    btn.dataset.n = n ? String(n) : '';
+    /* v4.9.6 · 그린 그림이 없을 때는 data-n 자체를 지운다 — 빈 값에도 [data-n]:after 점이 찍히던 것 */
+    if (n) btn.dataset.n = String(n); else btn.removeAttribute('data-n');
     btn.setAttribute('aria-pressed', CH.drawTool ? 'true' : 'false');
     btn.title = CH.drawTool ? DT('그리기 도구 사용 중') : DT('차트에 그리기');
   }
@@ -5824,7 +6314,7 @@ function drawChart(t) {
       ctx.setLineDash([3, 3]); ctx.strokeStyle = C.tx3; ctx.globalAlpha = 0.6; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(g.padL, y); ctx.lineTo(g.padL + g.plotW, y); ctx.stroke();
       ctx.restore();
-      const lbl = `전일 ${chartPrice(it, CH.prev)}`;
+      const lbl = (it.cat === 'ovref' ? ovS('closeFri') : '전일') + ' ' + chartPrice(it, CH.prev);
       ctx.font = '600 8.5px Pretendard, -apple-system, sans-serif';
       const tw = ctx.measureText(lbl).width + 8;
       ctx.fillStyle = withAlpha(C.bg, 0.86);
@@ -6158,6 +6648,11 @@ function applyChart(it, range, data) {
   clampView(CH.view.a, CH.view.b);
   syncResetBtn();
   syncChartHeight();
+  /* v4.9.6 · 해외 추정가 시트(ovref) — 캔들과 같은 응답으로 헤더·요약을 맞춘다 */
+  if (it.cat === 'ovref') {
+    if (data.ovMeta) { OVSH.data = data.ovMeta; OVSH.at = Date.now(); }
+    ovSheetPaintHeader();
+  }
   if (data.meta) {
     const q0 = state.quotes[it.id] || {};
     const posv = (v) => (num(v) > 0 ? num(v) : NaN);
@@ -13186,6 +13681,8 @@ function capSpark(ctx, vals, cls, T, x, y, w, h) {
 function capChartImage() {
   const it = CH.item;
   if (!it) return null;
+  /* v4.9.6 · 🌙 해외 추정가 차트 캡처는 추정가 전용 다름&골드 카드로 */
+  if (it.cat === 'ovref') return capOvChartImage(it);
   if (!CH.candles || CH.candles.length < 2 || !CH.view) return null;
   const T = capTheme(), S = CAP.S, W = CAP.W, pad = CAP.pad, inner = W - pad * 2;
   const q = state.quotes[it.id] || {};
