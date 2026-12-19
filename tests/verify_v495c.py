@@ -150,6 +150,11 @@ async def run_browser(browser, base_url, tag):
     await pg.evaluate("() => setNav('extra')")
     await wait_until(pg, "() => !!window.__ML_SPACES && !!document.querySelector('.w480-vs')", 12000)
     await pg.wait_for_timeout(900)
+    # 헤드리스 소프트웨어 GL 은 컴포지터 프레임이 느려 등장 애니메이션 중간 프레임이 찍히므로,
+    # 스크린샷 검수용으로만 애니메이션을 끈다(실기기 동작과 무관).
+    if os.environ.get("ML_SHOT_STILL") != "0":
+        await pg.add_style_tag(content=".w480 *{ animation:none !important; transition:none !important; }")
+        await pg.wait_for_timeout(300)
 
     cards = await pg.evaluate("() => [...document.querySelectorAll('#v480PlazaSlot .w480-plaza > .w480-card')].map(e => e.className.split(' ').pop())")
     check(f"[{tag}] 개미놀이터 최상위 카드 — {cards}", cards == ["w480-pr", "w480-brake", "w480-saju"], cards)
@@ -174,7 +179,8 @@ async def run_browser(browser, base_url, tag):
                h: Math.round(v.getBoundingClientRect().height) }; }""")
     check(f"[{tag}] 예배당 안에서 뽑기 — 장절·본문·묵상({v1['ref']}) · 카드 높이 {v1['h']}px",
           okv and len(v1["ref"]) >= 5 and len(v1["text"]) >= 15 and "묵상" in v1["med"] and v1["pane"] == "church", v1)
-    await pg.wait_for_timeout(650)   # 금빛 카드 등장 애니메이션(0.42s)이 끝난 뒤 촬영
+    await pg.evaluate("() => document.querySelector('.w480-vs-card').scrollIntoView({block:'center'})")
+    await pg.wait_for_timeout(900)
     await pg.screenshot(path=os.path.join(OUT, f"v495c-{tag}-verse-drawn.png"))
 
     await pg.locator('.w480-vs-again').click()
