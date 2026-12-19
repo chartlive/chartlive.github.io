@@ -270,8 +270,8 @@
     prCool: ['{s}초 뒤에 다시 기도를 올릴 수 있어요', 'You can lift another prayer in {s}s', '{s}秒后可再次祈祷', '{s}秒後にまた祈れます'],
     prSent: ['🕯️ 기도가 하늘로 올라갔어요', '🕯️ Your prayer rose to the sky', '🕯️ 祈祷已升向天空', '🕯️ 祈りが空へ昇りました'],
     prFail: ['기도를 올리지 못했어요. 잠시 뒤 다시 시도해 주세요', 'Could not post your prayer. Try again shortly', '祈祷发布失败，请稍后再试', '祈りを投稿できませんでした。後で再試行してください'],
-    prAmen: ['아멘 · 함께 기도', 'Amen · Pray together', '阿们 · 一起祈祷', 'アーメン・共に祈る'],
-    prAmenFail: ['아멘을 누르지 못했어요', 'Could not save your Amen', '阿们保存失败', 'アーメンを保存できませんでした'],
+    prAmen: ['함께 기도', 'Pray together', '一起祈祷', '共に祈る'],
+    prAmenFail: ['함께 기도를 누르지 못했어요', 'Could not save your prayer', '一起祈祷保存失败', '共に祈るを保存できませんでした'],
     prNote: ['링크·광고·전화번호·HTML 태그는 올릴 수 없어요 · 15초에 한 번 · 최근 30개', 'No links, ads, phone numbers or HTML · once per 15s · latest 30', '不能发链接、广告、电话或HTML标签 · 每15秒一次 · 最近30条', 'リンク・広告・電話番号・HTMLタグ禁止・15秒に1回・最新30件'],
     /* v4.9.1 · ⛪ 기도성전 + 조이스틱 + AI 동료 개미 → v4.9.3b · 개신교 교회 예배당(기도예배당) */
     chTitle: ['기도예배당', 'Prayer Chapel', '祈祷礼拜堂', '祈り礼拝堂'],

@@ -113,8 +113,10 @@
  *          예배당·법당·한강 NPC 이름·날것 말풍선(트레이딩룸 액션 말풍선 포함) — 전 ?v= 쿼리 4.9.7 · 캐시 ml-v4.9.7.
  * v4.9.8: 💥 코인글래스 스타일 청산 히트맵 — 워커 /crypto/liq-heatmap (OKX·Gate·Bitget·Coinbase 캔들 · 96구간 매트릭스 · Edge Cache) +
  *          보라→청록→라임→형광노랑 컬러맵 위 캔들스틱 · 컬러바 · 가격/시간 축 · 호버 크로스헤어 툴팁 · 기간(24h/3d/7d) — 전 ?v= 쿼리 4.9.8 · 캐시 ml-v4.9.8.
+ * v4.9.8a: 🙏 기도 목록 공용 문구 종교 중립화 — '아멘 · 함께 기도' → '함께 기도'(ko/en/zh/ja) · 토스트·투자 유의 문구의 아멘 제거,
+ *          v480_widgets.js·app.js·i18n-data.js ?v= 4.9.8a · 캐시 ml-v4.9.8a.
  */
-const VERSION = 'ml-v4.9.8';
+const VERSION = 'ml-v4.9.8a';
 const SHELL = [
   './',
   './index.html',
