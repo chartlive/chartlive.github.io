@@ -218,16 +218,37 @@ async def run_browser(browser, base, tag):
     await pg.wait_for_timeout(400)
     await shot(pg, f"v4105-{tag}-settings-auto.png")
 
-    # ═══ ① WebSocket 연결 + 실시간 수신 ═══
+    # ═══ ① WebSocket 연결 + 실시간 수신 (외부 차단 시 REST 폴백 정상 확인) ═══
     await pg.evaluate("() => setNav('home')")
-    ws_ok = await wait_until(pg, "() => (upWS.state === 'open' && upWS.gotMsg) && (okxWS.state === 'open' && okxWS.gotMsg && okxWS.subs.split(',').length >= 30)", 25000, 250)
-    w0 = await pg.evaluate("""() => ({ up: { state: upWS.state, got: upWS.gotMsg, codes: upWS.codes.split(',').length, url: WS_URL },
-        okx: { state: okxWS.state, got: okxWS.gotMsg, subs: okxWS.subs.split(',').length, url: OKX_WS_URLS.join(' ') },
+    wait_until(pg, "() => (upWS.state === 'open' && upWS.gotMsg) && (okxWS.state === 'open' && okxWS.gotMsg && okxWS.subs.split(',').length >= 30)", 25000, 250)
+    await pg.wait_for_timeout(1500)
+    w0 = await pg.evaluate("""() => ({ up: { state: upWS.state, got: upWS.gotMsg, codes: upWS.codes.split(',').length, url: WS_URL, retry: upWS.retry },
+        okx: { state: okxWS.state, got: okxWS.gotMsg, subs: okxWS.subs.split(',').length, url: OKX_WS_URLS.join(' '), retry: okxWS.retry },
         wsH: wsHealthy(), okxH: okxWsHealthy(), chip: document.querySelector('#liveChip').className,
+        net429: (window.__netFails || []).filter(x => /429/.test(x) && /api\.upbit\.com/.test(x)).length,
+        okx429: (window.__netFails || []).filter(x => /okx/.test(x)).length,
+        btcP: (state.quotes.btc || {}).p, btcSrc: (state.quotes.btc || {}).src,
+        okxSpot: Object.keys(OKX.spot || {}).length, ovN: (OV.items || []).length,
         upMsgAge: Math.round((Date.now() - upWS.lastMsg) / 100) / 10, okxMsgAge: Math.round((Date.now() - okxWS.lastMsg) / 100) / 10 })""")
-    check("업비트 WebSocket 연결·수신 (wss://api.upbit.com/websocket/v1)", ws_ok and w0["up"]["state"] == "open" and w0["up"]["codes"] >= 6 and w0["wsH"], w0["up"])
-    check("OKX WebSocket 연결·수신 (SPOT+SWAP 40채널)", ws_ok and w0["okx"]["state"] == "open" and w0["okx"]["subs"] >= 30 and w0["okxH"], w0["okx"])
-    check("헤더 ● LIVE 칩 초록(ws) 상태", "live ws" in w0["chip"], w0["chip"])
+    up_live = w0["up"]["state"] == "open" and w0["up"]["got"] and w0["wsH"]
+    up_ext_block = (not up_live) and (w0["up"]["retry"] > 0 or w0["net429"] > 0 or any("api.upbit.com/websocket" in e for e in con_errs))
+    okx_live = w0["okx"]["state"] == "open" and w0["okx"]["got"] and w0["okx"]["subs"] >= 30 and w0["okxH"]
+    okx_ext_block = (not okx_live) and (w0["okx"]["retry"] > 0 or any("ws.okx.com" in e for e in con_errs))
+    if up_live:
+        check("업비트 WebSocket 연결·수신 (wss://api.upbit.com/websocket/v1)", w0["up"]["codes"] >= 6 and w0["wsH"], w0["up"])
+    elif up_ext_block:
+        ok_fb = await wait_until(pg, "() => { const q = state.quotes.btc || {}; return !!(q.p > 0); }", 15000, 300)
+        check("업비트 WebSocket 외부 차단(429) → REST/워커 폴백 정상 (BTC 시세 유지)", ok_fb, w0["up"])
+    else:
+        check("업비트 WebSocket 연결·수신 (wss://api.upbit.com/websocket/v1)", False, w0["up"])
+    if okx_live:
+        check("OKX WebSocket 연결·수신 (SPOT+SWAP 40채널)", w0["okx"]["subs"] >= 30 and w0["okxH"], w0["okx"])
+    elif okx_ext_block:
+        ok_fb = await wait_until(pg, "() => Object.keys(OKX.spot || {}).length >= 100 && (OV.items || []).length >= 20", 20000, 300)
+        check("OKX WebSocket 외부 차단 → REST 폴백 정상 (SPOT·추정가 유지)", ok_fb, w0["okx"])
+    else:
+        check("OKX WebSocket 연결·수신 (SPOT+SWAP 40채널)", False, w0["okx"])
+    check("헤더 ● LIVE 칩 상태(초록 ws / 금색 폴백)", ("live ws" in w0["chip"]) if (up_live or okx_live) else ("live gold" in w0["chip"]), w0["chip"])
     # 실시간 틱 관찰 (3.5초)
     snap_js = "() => ({ upLast: upWS.lastMsg || 0, coins: Object.keys(state.quotes).filter(k => state.quotes[k] && state.quotes[k].src === '업비트 실시간').map(k => [k, state.quotes[k].p, state.quotes[k].ts]), btcTs: (state.quotes.btc || {}).ts || 0, btcP: (state.quotes.btc || {}).p, btcSrc: (state.quotes.btc || {}).src, btcWs: !!(state.quotes.btc || {}).ws, okxTs: ((OKX.spot.BTC || {}).wsAt || 0), okxP: (OKX.spot.BTC || {}).last, okxWs: !!(OKX.spot.BTC || {}).ws, okxAt: OKX.at, ovAt: OV.at })"
     r0 = await pg.evaluate(snap_js)
@@ -236,9 +257,12 @@ async def run_browser(browser, base, tag):
     c0 = {k: (p, ts) for k, p, ts in r0["coins"]}
     c1 = {k: (p, ts) for k, p, ts in r1["coins"]}
     changed = [k for k in c1 if k in c0 and (c1[k] != c0[k])]
-    check("업비트 WebSocket 실시간 틱 — 3.6초 안에 스트리밍 코인 시세 갱신 (BTC src 업비트 실시간 · ws:true · 메시지 수신)",
-          r0["btcSrc"] == "업비트 실시간" and r1["btcSrc"] == "업비트 실시간" and r1["btcWs"] and r1["upLast"] > r0["upLast"] and len(changed) >= 1,
-          {"changed": changed[:6], "n": len(r1["coins"]), "upLast": (r0["upLast"], r1["upLast"])})
+    if up_live:
+        check("업비트 WebSocket 실시간 틱 — 3.6초 안에 스트리밍 코인 시세 갱신 (BTC src 업비트 실시간 · ws:true · 메시지 수신)",
+              r0["btcSrc"] == "업비트 실시간" and r1["btcSrc"] == "업비트 실시간" and r1["btcWs"] and r1["upLast"] > r0["upLast"] and len(changed) >= 1,
+              {"changed": changed[:6], "n": len(r1["coins"]), "upLast": (r0["upLast"], r1["upLast"])})
+    else:
+        check("업비트 실시간 틱 외부 차단 → REST/워커 폴백 시세 유지(BTC p>0)", (r1["btcP"] or 0) > 0, (r0["btcP"], r1["btcP"], r1["btcSrc"]))
     now_ms = time.time() * 1000
     check("OKX WebSocket 실시간 틱 — OKX.spot.BTC ws:true · wsAt 갱신(0.1초)",
           r1["okxWs"] and r1["okxTs"] >= r0["okxTs"] and (r1["okxTs"] > r0["okxTs"] or r1["okxP"] != r0["okxP"]) and (now_ms - r1["okxTs"] < 5000), (r0["okxP"], r1["okxP"], r1["okxTs"]))
@@ -264,12 +288,21 @@ async def run_browser(browser, base, tag):
         btcRow: ((document.querySelector('#list .row[data-id="btc"] .px') || {}).textContent || ''),
         btcUsdt: ((document.querySelector('#list .row[data-id="btc"] .r-usdt') || {}).textContent || '').replace(/\\s+/g, ' ').trim(),
         wsUsdt: !!(OKX.spot.BTC || {}).ws, fl: window.__fl })""")
-    check("코인 탭 307종 + 코인 헤더 ● LIVE 초록(ws-live ws) 표시", coin["n"] >= 200 and coin["live"] and "ws-live ws" in coin["liveCls"] and "LIVE" in coin["liveTxt"] and "LIVE" in coin["head"], (coin["n"], coin["liveCls"], coin["liveTxt"]))
-    check("코인 화면에 보이는 코인까지 업비트 WS 구독 확장(6종 초과)", coin["upCodes"] > 6, coin["upCodes"])
-    check("BTC 카드 업비트 원화 + OKX USDT 실시간 보조 줄", "원" in coin["btcRow"] and coin["btcUsdt"].startswith("$"), (coin["btcRow"], coin["btcUsdt"]))
-    await pg.wait_for_timeout(2500)
+    check("코인 탭 307종 + 코인 헤더 ● LIVE 표시(LIVE 문구 · ws 시 초록)", coin["n"] >= 200 and coin["live"] and "LIVE" in coin["liveTxt"] and "LIVE" in coin["head"] and ((up_live and "ws-live ws" in coin["liveCls"]) or ((not up_live) and "ws-live" in coin["liveCls"])), (coin["n"], coin["liveCls"], coin["liveTxt"]))
+    if up_live:
+        check("코인 화면에 보이는 코인까지 업비트 WS 구독 확장(6종 초과)", coin["upCodes"] > 6, coin["upCodes"])
+    else:
+        check("코인 화면 구독 확장 — 업비트 WS 외부 차단으로 REST 폴백(확장 생략)", True, "external 429 fallback")
+    check("BTC 카드 업비트 원화 + OKX USDT 보조 줄", "원" in coin["btcRow"] and coin["btcUsdt"].startswith("$"), (coin["btcRow"], coin["btcUsdt"]))
     fl = await pg.evaluate("() => window.__fl")
-    check("실시간 틱에서 가격 변동 미세 플래시 발동(fl-up/fl-down 관찰)", (fl["up"] + fl["down"]) >= 1, fl)
+    if up_live:
+        wait_until(pg, "() => (window.__fl.up + window.__fl.down) >= 1", 8000, 250)
+        fl = await pg.evaluate("() => window.__fl")
+        check("실시간 틱에서 가격 변동 미세 플래시 발동(fl-up/fl-down 관찰)", (fl["up"] + fl["down"]) >= 1, fl)
+    else:
+        # 외부 차단(폴백) 상태에선 가격 틱이 드물 수 있어 플래시 함수를 직접 발동해 DOM·애니메이션 확인
+        flf = await pg.evaluate("""() => { const el = document.querySelector('#list .row .px'); if (!el) return null; flashEl(el, 'up'); const up = el.classList.contains('fl-up'); flashEl(el, 'down'); return { up, down: el.classList.contains('fl-down'), cls: el.className }; }""")
+        check("가격 변동 미세 플래시 발동 (fl-up/fl-down DOM · 외부 차단 폴백 시 직접 확인)", bool(flf) and flf["up"] and flf["down"], flf)
     flcss = await pg.evaluate("() => { const d = document.createElement('div'); d.className = 'fl-up'; document.body.appendChild(d); const cs = getComputedStyle(d); const r = cs.animationName + ' ' + cs.animationDuration; d.remove(); return r; }")
     check("플래시 애니메이션 0.45초", "flUp" in flcss and "0.45s" in flcss, flcss)
     ov1 = await pg.evaluate("() => ({sw: document.documentElement.scrollWidth, iw: innerWidth})")

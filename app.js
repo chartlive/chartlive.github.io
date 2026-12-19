@@ -1196,7 +1196,7 @@ const COIN_ID = {};
 Object.entries(COIN_KRW).forEach(([id, sym]) => { COIN_ID['KRW-' + sym] = id; });
 const WS_URL = 'wss://api.upbit.com/websocket/v1';
 const WS_SRC = '업비트 실시간';
-const upWS = { ws: null, venue: 'upbit', state: 'idle', lastMsg: 0, retry: 0, timer: null, openedAt: 0, gotMsg: false, lastFailAt: 0, codes: '', subT: 0 };
+const upWS = { ws: null, venue: 'upbit', state: 'idle', lastMsg: 0, retry: 0, timer: null, openedAt: 0, gotMsg: false, lastFailAt: 0, codes: '', subT: 0, connAt: 0 };
 function wsHealthy() { return state.settings.refresh !== 0 && upWS.state === 'open' && Date.now() - upWS.lastMsg < 25000; }
 /* 업비트 KRW 마켓 코드 → 앱 종목 id (수동 6종 · 동적 코인 cu:심볼) */
 function coinIdByMarket(code) {
@@ -1270,7 +1270,7 @@ function connectUpbitWS() {
   try { ws = new WebSocket(WS_URL); } catch (_) { onWsFail(); return; }
   ws.binaryType = 'arraybuffer';
   const codes = upbitSubCodes();
-  upWS.ws = ws; upWS.venue = 'upbit'; upWS.state = 'connecting'; upWS.gotMsg = false; upWS.codes = codes.join(',');
+  upWS.ws = ws; upWS.venue = 'upbit'; upWS.state = 'connecting'; upWS.gotMsg = false; upWS.codes = codes.join(','); upWS.connAt = Date.now();
   ws.onopen = () => {
     if (upWS.ws !== ws) return;
     upWS.state = 'open'; upWS.openedAt = Date.now();
@@ -1340,6 +1340,8 @@ function upbitResync() {
   upWS.subT = setTimeout(() => {
     upWS.subT = null;
     if (state.settings.refresh === 0 || upWS.state !== 'open' || upWS.codes === upbitSubCodes().join(',')) return;
+    /* 재구독 재연결이 잦으면 업비트가 연결 제한(429)을 걸 수 있어 20초에 한 번만 다시 붙는다 */
+    if (Date.now() - upWS.connAt < 20000) { setTimeout(() => { try { upbitResync(); } catch (_) {} }, 2000); return; }
     closeUpbitWS(true);
     setTimeout(() => { if (state.settings.refresh !== 0) connectUpbitWS(); }, 200);
   }, 600);
@@ -1351,7 +1353,7 @@ function upbitResync() {
 const OKX_WS_URLS = ['wss://ws.okx.com/ws/v5/public', 'wss://ws.okx.com:8443/ws/v5/public'];
 const OKX_WS_URL = OKX_WS_URLS[0];
 let okxWsUrlIdx = 0;
-const okxWS = { ws: null, state: 'idle', lastMsg: 0, retry: 0, timer: null, openedAt: 0, gotMsg: false, subs: '', subT: 0 };
+const okxWS = { ws: null, state: 'idle', lastMsg: 0, retry: 0, timer: null, openedAt: 0, gotMsg: false, subs: '', subT: 0, connAt: 0 };
 function okxWsHealthy() { return state.settings.refresh !== 0 && okxWS.state === 'open' && Date.now() - okxWS.lastMsg < 45000; }
 /* OKX 구독 목록 — SPOT: 코인 USDT 보조 시세 · SWAP: 주말·야간 해외 추정가(게이트 전용 6종 제외) */
 function okxSubArgs() {
@@ -1455,7 +1457,7 @@ function connectOkxWS() {
   try { ws = new WebSocket(OKX_WS_URLS[okxWsUrlIdx % OKX_WS_URLS.length]); } catch (_) { okxWsUrlIdx++; scheduleOkxReconnect(); return; }
   const subs = okxSubArgs();
   okxWS.ws = ws; okxWS.state = 'connecting'; okxWS.gotMsg = false;
-  okxWS.subs = subs.map(a => a.instId).join(',');
+  okxWS.subs = subs.map(a => a.instId).join(','); okxWS.connAt = Date.now();
   ws.onopen = () => {
     if (okxWS.ws !== ws) return;
     okxWS.state = 'open'; okxWS.openedAt = Date.now();
@@ -1525,6 +1527,7 @@ function okxResync() {
     okxWS.subT = null;
     if (state.settings.refresh === 0 || okxWS.state !== 'open') return;
     if (okxWS.subs === okxSubArgs().map(a => a.instId).join(',')) return;
+    if (Date.now() - okxWS.connAt < 20000) { setTimeout(() => { try { okxResync(); } catch (_) {} }, 2000); return; }
     closeOkxWS(true);
     setTimeout(() => { if (state.settings.refresh !== 0) connectOkxWS(); }, 200);
   }, 600);
