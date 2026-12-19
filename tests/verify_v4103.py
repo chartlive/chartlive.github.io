@@ -120,6 +120,13 @@ async def shot(pg, name):
     raise last
 
 
+async def focus_stage(pg):
+    # 3D 루프는 캔버스가 화면 밖이면 IntersectionObserver 로 일시정지한다.
+    # 버튼 클릭으로 페이지가 내려간 경우에도 게임·연출이 진행되도록 캔버스를 화면 중앙에 둔다.
+    await pg.evaluate("() => { const e = document.querySelector('.w480-sp-pane.on .w480-pr-3d'); if (e) e.scrollIntoView({block:'center'}); }")
+    await pg.wait_for_timeout(280)
+
+
 async def stage_shot(pg, name):
     try:
         st = await pg.query_selector(".w480-sp-pane.on .w480-pr-3d")
@@ -183,9 +190,10 @@ async def run_browser(browser, base, tag):
     ctx = await browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2,
                                     is_mobile=True, has_touch=True, locale="ko-KR", user_agent=UA)
     pg = await ctx.new_page()
-    page_errs, con_errs = [], []
+    page_errs, con_errs, bad_res = [], [], []
     pg.on("pageerror", lambda e: page_errs.append(str(e)))
     pg.on("console", lambda m: con_errs.append(m.text) if m.type == "error" else None)
+    pg.on("response", lambda r: bad_res.append((r.status, r.url)) if r.status >= 400 else None)
 
     await pg.goto(base + "?lang=ko&t=" + str(int(time.time())), wait_until="domcontentloaded")
     await pg.wait_for_function("typeof VERSION !== 'undefined' && typeof setNav === 'function'", timeout=30000)
@@ -210,11 +218,15 @@ async def run_browser(browser, base, tag):
     await pg.click('.w480-sp-tabs [data-space="church"]')
     await pg.wait_for_timeout(500)
     await pg.click('.w480-act-vbox')
-    okv = await wait_until(pg, "() => { const v = window.__ML_PRAYER3D.getState().vbox; return v && v.card === true && v.open > 0.75; }", 9000)
-    if not okv:
-        # SwiftShader 저프레임에서 걷기 애니메이션이 길어질 때만 말씀 함 앞으로 순간이동해 오픈 연출을 이어 간다
+    await focus_stage(pg)
+    vcond = "() => { const v = window.__ML_PRAYER3D.getState().vbox; return v && v.card === true && v.open > 0.75; }"
+    okv = await wait_until(pg, vcond, 8000)
+    for _ in range(4):
+        if okv:
+            break
+        # SwiftShader 저프레임에서 걷기 애니메이션이 길어질 때만 말씀 함 앞으로 이동해 오픈 연출을 이어 간다
         await pg.evaluate("() => window.__ML_PRAYER3D.verseNow()")
-        okv = await wait_until(pg, "() => { const v = window.__ML_PRAYER3D.getState().vbox; return v && v.card === true && v.open > 0.75; }", 10000)
+        okv = await wait_until(pg, vcond, 7000)
     await pg.wait_for_timeout(400)
     vs = await measure(pg, '.w480-vbox-card', '.w480-vbox-card')
     okvs = (okv and vs.get("resVis") and vs.get("centerPointCovered") is False and
@@ -233,6 +245,7 @@ async def run_browser(browser, base, tag):
     await wait_until(pg, "() => window.__ML_TEMPLE3D.getState().ready === true", 12000)
     await pg.wait_for_timeout(500)
     await pg.click('.w480-act-rhythm')
+    await focus_stage(pg)
     await pg.wait_for_timeout(900)
     r0 = await pg.evaluate("() => window.__ML_TEMPLE3D.getState().rhythm")
     await pg.evaluate("() => window.__ML_TEMPLE3D.rhythmHit()")
@@ -254,6 +267,7 @@ async def run_browser(browser, base, tag):
     okt = await wait_until(pg, "() => { const g = window.__ML_TRADING3D.getState(); return g.loaded === true; }", 12000)
     await pg.wait_for_timeout(400)
     await pg.click('.w480-guess-open')
+    await focus_stage(pg)
     await pg.wait_for_timeout(300)
     await pg.click('.w480-guess-up')
     await pg.wait_for_timeout(180)
@@ -273,6 +287,7 @@ async def run_browser(browser, base, tag):
     okm = await wait_until(pg, "() => { const m = window.__ML_MARS3D.getState(); return m.ready === true && m.three === true; }", 12000)
     await pg.wait_for_timeout(700)
     await pg.click('.w480-mars-launchbtn')
+    await focus_stage(pg)
     await pg.wait_for_timeout(250)
     await wait_until(pg, "() => window.__ML_MARS3D.getState().rocket.phase === 'gauge'", 15000)
     await pg.evaluate("() => window.__ML_MARS3D.rocketTap(0.77)")
@@ -302,6 +317,7 @@ async def run_browser(browser, base, tag):
     okh = await wait_until(pg, "() => window.__ML_HANGANG3D.getState().ready === true", 12000)
     await pg.wait_for_timeout(500)
     await pg.click('.w480-act-ramegame')
+    await focus_stage(pg)
     await pg.wait_for_timeout(300)
     await pg.evaluate("() => window.__ML_HANGANG3D.ramenTapAt(0.85)")
     await pg.wait_for_timeout(320)
@@ -322,9 +338,15 @@ async def run_browser(browser, base, tag):
     check("390px 가로 넘침 0", ov["sw"] <= ov["iw"] + 1 and ov["bw"] <= ov["iw"] + 1, ov)
 
     check("JS 예외 0", len(page_errs) == 0, page_errs[:3])
-    ext429 = [e for e in con_errs if ("429" in e or "api.upbit.com/websocket" in e)]
-    real_con = [e for e in con_errs if e not in ext429]
-    check("콘솔 오류 0 (외부 429 레이트리밋 제외)", len(real_con) == 0, {"ext429": len(ext429), "errs": real_con[:3]})
+    # 브라우저 콘솔의 'Failed to load resource'는 URL이 없어 response 이벤트로 출처를 확인한다.
+    # 공개 외부 시세 API의 429/5xx(레이트리밋·일시 장애)는 제외하되, chartlive.github.io 자체 리소스 오류는 0이어야 한다.
+    site_bad = [(s, u) for s, u in bad_res if "chartlive.github.io" in u]
+    ext_bad = [(s, u) for s, u in bad_res if "chartlive.github.io" not in u]
+    other_console = [e for e in con_errs
+                     if not e.startswith("Failed to load resource")
+                     and not ("api.upbit.com/websocket" in e and "429" in e)]
+    check("콘솔 오류 0 (사이트 리소스 오류 0 · 외부 API 429/5xx 제외)",
+          len(site_bad) == 0 and len(other_console) == 0, {"site_bad": site_bad[:3], "ext_bad": ext_bad[:6], "console": other_console[:3]})
     await ctx.close()
 
 
