@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.9.9g';   /* v4.9.9g · 🌙 코스피200·코스닥150 선물 야간장 마감가 반영 · 세션 배지(야간 마감/주간 마감) · 선물 스파크라인 · 해외 추정가 캡처 스파크라인 */
+const VERSION = 'v4.9.9h';   /* v4.9.9h · 🌙 해외 추정가 화면 타일 스파크라인 · 항셍 선물(hsif) 참고 스파크라인(Yahoo ^HSI) */
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');
@@ -2004,6 +2004,7 @@ function renderStkList(host) {
     ovh.innerHTML = ovCardHtml();
     OV.scope = '';
     if (!OV.at && !OV.busy) loadOvRef();
+    ovTileSparkSync();
   }
   stkUsOrderSig = stkView.market === 'US' ? usStkSorted().map((x) => x.id).join(',') : '';
   if (stkView.market === 'KR' && (krAll.sig !== krSigOf() || !krAll.at || Date.now() - krAll.at > 20000)) loadStocksKr(true);
@@ -2583,6 +2584,7 @@ function ovTileHtml(x) {
       <span class="ov-n"><b>${escHtml(ovName(x))}</b><em>${escHtml(x.ex || 'FUT')}</em></span>
       <span class="ov-k">${ovMainTxt(x)}</span>
       <span class="ov-d"><span class="ov-u">${ovSubTxt(x)}</span><span class="ov-p ${cls}">${ovPctTxt(x.pct)}</span></span>
+      <span class="ov-sp" data-ovsp="${escAttr(x.code)}" data-ovdir="${cls}" aria-hidden="true"></span>
     </button>`;
 }
 function ovCatBarHtml() {
@@ -2655,6 +2657,7 @@ function ovPaintAll() {
   const s = $('#stkOvWrap');
   if (s) { OV.scope = (state.tab === 'stk' && stkView.market === 'US') ? 'us' : ''; s.innerHTML = ovCardHtml(); OV.scope = ''; }
   if (typeof ovSheetOnRef === 'function') ovSheetOnRef();
+  ovTileSparkSync();
 }
 /* v4.9.6 · 카드 → 국내장 openSheet 가 아니라 해외 추정가 전용 상세 차트(openOvSheet) */
 function ovOpenItem(code) {
@@ -2685,45 +2688,133 @@ function bindOv() {
    ─ OKX 브라우저 직결 15분봉(최근 96봉=24시간) → 실패·Gate 전용 6종은 워커 /kr/overseas-candles 폴백
    ─ 동시 4개 · 짧은 타임아웃 · 메모리 캐시 5분(이미 받은 종목은 캡처가 즉시 열린다)
    ══════════════════════════════════════════════════════════════ */
-const OV_SPK = { map: {} };
+const OV_SPK = { map: {}, inf: {}, q: [], pend: {}, busy: 0 };
 function ovSparkOf(code) {
   const e = OV_SPK.map[String(code || '').toUpperCase()];
   return (e && e.vals && e.vals.length > 2) ? e.vals : null;
 }
+function ovSparkIsFresh(code) {
+  const e = OV_SPK.map[String(code || '').toUpperCase()];
+  if (!e) return false;
+  if (e.neg) return Date.now() - e.t < 20 * 1000;   /* 실패는 20초만 기억 — 다음 기회에 다시 시도 */
+  return Date.now() - e.t < 5 * 60 * 1000;
+}
 async function ovSparkFetch(code) {
   const up = String(code || '').toUpperCase();
-  const hit = OV_SPK.map[up];
-  if (hit && Date.now() - hit.t < 5 * 60 * 1000) return hit.vals;
-  let closes = [];
-  if (!OV_GATE_ONLY.includes(up)) {
-    try {
-      const j = await ovDirectJSON('https://www.okx.com/api/v5/market/candles?instId=' + encodeURIComponent(ovSymOf(up) + '-USDT-SWAP') + '&bar=15m&limit=96', 3200);
-      const rows = (j && Array.isArray(j.data)) ? j.data : [];
-      closes = rows.slice().reverse().map((r) => num(r[4])).filter((v) => v > 0);
-    } catch (_) { closes = []; }
-  }
-  if (closes.length < 3) {
-    try {
-      const j = await mlApiJSON('/kr/overseas-candles?id=' + encodeURIComponent(up) + '&tf=15m', 6000);
-      const cs = (j && Array.isArray(j.candles)) ? j.candles : [];
-      closes = cs.slice(-96).map((x) => num(x.c)).filter((v) => v > 0);
-    } catch (_) { closes = []; }
-  }
-  const vals = closes.length > 2 ? downsample(closes, 32) : [];
-  OV_SPK.map[up] = { t: Date.now(), vals };
-  return vals;
+  if (ovSparkIsFresh(up)) return OV_SPK.map[up].vals;
+  if (OV_SPK.inf[up]) return OV_SPK.inf[up];
+  OV_SPK.inf[up] = (async () => {
+    let closes = [];
+    if (!OV_GATE_ONLY.includes(up)) {
+      try {
+        const j = await ovDirectJSON('https://www.okx.com/api/v5/market/candles?instId=' + encodeURIComponent(ovSymOf(up) + '-USDT-SWAP') + '&bar=15m&limit=96', 3200);
+        const rows = (j && Array.isArray(j.data)) ? j.data : [];
+        closes = rows.slice().reverse().map((r) => num(r[4])).filter((v) => v > 0);
+      } catch (_) { closes = []; }
+    }
+    /* v4.9.9h · Gate 전용·워커 폴백은 거래소 공용 IP 429 로 한 번 실패할 수 있다 — 최대 3번 천천히 다시 시도 */
+    for (let attempt = 0; attempt < 3 && closes.length < 3; attempt++) {
+      if (attempt) await new Promise((res) => setTimeout(res, 700 * attempt));
+      try {
+        const j = await mlApiJSON('/kr/overseas-candles?id=' + encodeURIComponent(up) + '&tf=15m', 8000);
+        const cs = (j && Array.isArray(j.candles)) ? j.candles : [];
+        closes = cs.slice(-96).map((x) => num(x.c)).filter((v) => v > 0);
+      } catch (_) { /* 다음 시도 */ }
+    }
+    const vals = closes.length > 2 ? downsample(closes, 32) : [];
+    OV_SPK.map[up] = { t: Date.now(), vals, neg: !(vals.length > 2) };
+    return vals;
+  })();
+  try { return await OV_SPK.inf[up]; }
+  finally { try { delete OV_SPK.inf[up]; } catch (_) {} }
 }
 async function ovEnsureSparks(codes) {
   const need = [];
   for (const c of codes || []) {
     const up = String(c || '').toUpperCase();
     const e = OV_SPK.map[up];
-    if (!(e && Date.now() - e.t < 5 * 60 * 1000)) need.push(c);
+    if (e && e.neg) { try { delete OV_SPK.map[up]; } catch (_) {} }
+    if (!(e && Date.now() - e.t < 5 * 60 * 1000 && !e.neg)) need.push(c);
   }
   if (!need.length) return;
   let i = 0;
   const work = async () => { while (i < need.length) { const c = need[i++]; try { await ovSparkFetch(c); } catch (_) {} } };
   await Promise.all([work(), work(), work(), work()]);
+  ovSparkPaintTiles();
+}
+/* v4.9.9h · 🌙 해외 추정가 화면 타일 미니 스파크라인 — 가격 아래 24~26px · 빨강 상승/파랑 하락 · 그라데이션 + 끝점 도트 */
+let ovSparkSeq = 0;
+function ovSparkSvg(vals, cls, w, h) {
+  if (!vals || vals.length < 2) return '';
+  w = Math.max(24, Math.round(w || 140)); h = Math.round(h || 24);
+  const rawMin = Math.min(...vals), rawMax = Math.max(...vals);
+  const pad = (rawMax - rawMin) * 0.14 || Math.abs(rawMax) * 0.002 || 1;
+  const min = rawMin - pad, max = rawMax + pad, span = (max - min) || 1;
+  const x0 = 3, x1 = w - 3, y0 = 3, y1 = h - 3;
+  const step = (x1 - x0) / (vals.length - 1);
+  let d = '', lx = x0, ly = y1;
+  for (let i = 0; i < vals.length; i++) {
+    lx = x0 + i * step;
+    ly = y1 - ((vals[i] - min) / span) * (y1 - y0);
+    d += (i ? 'L' : 'M') + lx.toFixed(1) + ' ' + ly.toFixed(1);
+  }
+  const col = cls === 'up' ? 'var(--up)' : cls === 'down' ? 'var(--down)' : 'var(--flat)';
+  const gid = 'ovsg' + (++ovSparkSeq);
+  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">
+    <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" style="stop-color:${col};stop-opacity:.26"/>
+      <stop offset="1" style="stop-color:${col};stop-opacity:0"/>
+    </linearGradient></defs>
+    <path d="${d} L ${x1.toFixed(1)} ${h} L ${x0} ${h} Z" fill="url(#${gid})"/>
+    <path d="${d}" fill="none" stroke="${col}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="2.4" fill="${col}"/>
+  </svg>`;
+}
+function ovTileSparkPaint(el, up) {
+  const vals = ovSparkOf(up);
+  if (!vals) return false;
+  const w = Math.round(el.clientWidth || 0), h = Math.round(el.clientHeight || 24);
+  if (w < 24) return false;
+  el.innerHTML = ovSparkSvg(vals, el.getAttribute('data-ovdir') || 'flat', w, h);
+  return true;
+}
+function ovSparkPaintTiles() {
+  document.querySelectorAll('#hOvWrap [data-ovsp], #stkOvWrap [data-ovsp]').forEach((el) => {
+    if (el.clientWidth < 24) return;
+    ovTileSparkPaint(el, String(el.getAttribute('data-ovsp') || '').toUpperCase());
+  });
+}
+function ovSparkStart() {
+  while (OV_SPK.busy < 4 && OV_SPK.q.length) {
+    const up = OV_SPK.q.shift();
+    OV_SPK.busy++;
+    (async () => {
+      try { await ovSparkFetch(up); } catch (_) {}
+      OV_SPK.busy--;
+      try { delete OV_SPK.pend[up]; } catch (_) {}
+      document.querySelectorAll('#hOvWrap [data-ovsp], #stkOvWrap [data-ovsp]').forEach((el) => {
+        if (String(el.getAttribute('data-ovsp') || '').toUpperCase() === up && el.clientWidth >= 24) ovTileSparkPaint(el, up);
+      });
+      ovSparkStart();
+    })();
+  }
+}
+/* 보이는 타일(기본 12종·선택 카테고리·더보기)의 스파크를 즉시 채우고, 없는 종목은 동시 4개로 천천히 받는다 */
+function ovTileSparkSync() {
+  const els = document.querySelectorAll('#hOvWrap [data-ovsp], #stkOvWrap [data-ovsp]');
+  if (!els.length) return;
+  const add = [];
+  els.forEach((el) => {
+    if (el.clientWidth < 24) return;                 /* 접힌 카드(숨김)는 열릴 때 다시 */
+    const up = String(el.getAttribute('data-ovsp') || '').toUpperCase();
+    if (!up) return;
+    if (ovSparkOf(up)) { ovTileSparkPaint(el, up); return; }
+    if (ovSparkIsFresh(up) || OV_SPK.pend[up] || add.includes(up)) return;
+    add.push(up);
+  });
+  if (!add.length) return;
+  for (const up of add) { OV_SPK.pend[up] = 1; OV_SPK.q.push(up); }
+  ovSparkStart();
 }
 /* v4.9.9 · 지금 선택된 카테고리의 보이는 목록을 담는다 — 최대 20행, 나머지는 '외 N종 더' */
 function ovCapItems() {
@@ -3544,6 +3635,15 @@ async function loadKisOverseas() {
         contract: d.symbol || '', expiry: String(d.expiry || '').replace(/-/g, '.'), cm: cmLabelOf(d.expiry), cmT: '',
         ts: d.ts || Date.now(), src: '한투 KIS', delayed: false, mst: '',
       };
+      /* v4.9.9h · 항셍 선물 스파크라인 — 워커가 /kis/hkfront 응답에 실어 준 Yahoo ^HSI 참고 1시간봉(32점), 가격·등락률은 KIS 그대로 */
+      if (Array.isArray(d.spark) && d.spark.length > 2) {
+        const sv = d.spark.map(num).filter(isNum);
+        if (sv.length > 2) {
+          state.sparks[it.id] = downsample(sv, 40);
+          state.sparkAt = state.sparkAt || {};
+          state.sparkAt[it.id] = Date.now();
+        }
+      }
     } catch (_) { /* 다음 폴링에서 재시도 */ }
   }
 }
@@ -9889,6 +9989,7 @@ function renderHome() {
     ovh.innerHTML = ovCardHtml();
     ovh.hidden = false;
     if (!OV.at && !OV.busy) loadOvRef();
+    ovTileSparkSync();
   }
   const q = $('#hQuick'); if (q) q.innerHTML = homeQuickHtml();
   const w = $('#hWatch'); if (w) w.innerHTML = homeWatchHtml();

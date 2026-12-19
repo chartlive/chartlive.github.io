@@ -2516,6 +2516,9 @@ main{
 .ov-p.up{ color:var(--up); }
 .ov-p.down{ color:var(--down); }
 .ov-p.flat{ color:var(--tx-3); }
+/* v4.9.9h · 🌙 해외 추정가 화면 타일 미니 스파크라인 — 가격 아래 24px(PC 26px) · 끝점 도트 */
+.ov-sp{ display:block; width:100%; height:24px; margin-top:2px; pointer-events:none; }
+.ov-sp svg{ display:block; width:100%; height:100%; overflow:visible; }
 .ov-skel{ display:grid; grid-template-columns:1fr 1fr; gap:6px; }
 .ov-skel span{
   display:block; height:52px; border-radius:10px;
@@ -2589,6 +2592,7 @@ main{
   .ov-n b{ font-size:12.5px; }
   .ov-k{ font-size:18px; }
   .ov-d{ font-size:11px; }
+  .ov-sp{ height:26px; }
   .ov-note{ padding:0 16px 13px; font-size:10px; }
   .ov-cats{ gap:6px; padding-bottom:10px; }
   .ov-cat{ height:30px; padding:0 12px; font-size:11.5px; }

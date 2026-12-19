@@ -6332,6 +6332,34 @@ async function cryptoLiqHeat(symq, tfq) {
   });
 }
 
+/* ═══════════════════════════════════════════════════════════════
+   v4.9.9h · 항셍 선물 참고 스파크라인 — Yahoo Finance ^HSI 1시간봉 5일
+   ─ 사용자 지적: "항셍 선물은 그래프 없어?"
+   ─ KIS 해외선물(/kis/hkfront)은 시세만 주고 OHLC 가 없어, 스파크 모양만
+     Yahoo ^HSI(range=5d&interval=1h · 최근 32점)로 채운다. 가격·등락률은 KIS 그대로.
+   ─ Edge Cache 5분 · KV 쓰기 0 · 실패 시 직전 성공본 폴백.
+   ══════════════════════════════════════════════════════════════ */
+async function hsiRefSpark() {
+  const ck = 'hsi_spark_v1';
+  try {
+    const hit = await edgeGetJson(ck, 5 * 60 * 1000);
+    if (hit && Array.isArray(hit.spark) && hit.spark.length > 2) return hit.spark;
+  } catch (_) {}
+  try {
+    const j = await krOvFetchJSON('https://query1.finance.yahoo.com/v8/finance/chart/%5EHSI?range=5d&interval=1h&includePrePost=false', 9000);
+    const r = j && j.chart && j.chart.result && j.chart.result[0];
+    const closes = (((r && r.indicators && r.indicators.quote && r.indicators.quote[0]) || {}).close || [])
+      .map((v) => num(v)).filter((v) => v > 0);
+    if (closes.length < 3) throw new Error('hsi spark empty');
+    const spark = closes.slice(-32).map((v) => Math.round(v * 100) / 100);            /* 최근 32점 — 가격은 KIS, 모양만 참고 */
+    try { await edgePutJson(ck, { ts: Date.now(), spark }, 300); } catch (_) {}
+    return spark;
+  } catch (_) {
+    try { const old = await edgeGetJsonAny(ck); if (old && Array.isArray(old.spark) && old.spark.length > 2) return old.spark; } catch (_) {}
+    return null;
+  }
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -6353,9 +6381,9 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders() });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.9.7', site: '4.9.9g', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.9.8', site: '4.9.9h', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           kv: !!env.KIS_KV, ai: !!env.AI, aiModel: AI_OK_MODEL || '', gemini: geminiKeys(env).length, plazaAdmin: !!env.PLAZA_ADMIN_PIN,
-          feats: ['hangang', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'plaza/admin', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'prayer/seeds', 'translate', 'ai/chat', 'share', 'report/daily', 'report/cron', 'short', 'report/v484', 'report/8slot', 'report/live', 'report/list', 'fut_intraday', 'fut_night', 'fut_night_close', 'cftc', 'visit', 'crypto/liq', 'crypto/liq-heatmap'],
+          feats: ['hangang', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'plaza/admin', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'prayer/seeds', 'translate', 'ai/chat', 'share', 'report/daily', 'report/cron', 'short', 'report/v484', 'report/8slot', 'report/live', 'report/list', 'fut_intraday', 'fut_night', 'fut_night_close', 'cftc', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'hk_spark'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
           keyHint: String(env.KIS_APP_KEY || '').slice(-2), night: nightNow(), t: new Date().toISOString() });
       }
@@ -6543,15 +6571,26 @@ export default {
         const base = url.searchParams.get('id') || 'HSI';
         const cands = hkSymbols(base, 3);
         const memKey = 'hk:' + base;
+        /* v4.9.9h · 항셍 선물 참고 스파크(Yahoo ^HSI 1시간봉 32점) — 시세 조회와 동시에 받아 응답에 실어 준다 */
+        const sparkP = (base === 'HSI') ? hsiRefSpark().catch(() => null) : Promise.resolve(null);
         for (const sym of cands) {
           try {
             const r = await overseasQuote(env, sym);
-            if (r && r.ok) { lastQuote[memKey] = { q: Object.assign({}, r, { id: 'hsif' }), t: Date.now(), night: true }; return jbody(r); }
+            if (r && r.ok) {
+              const spark = await sparkP;
+              const q = (spark && spark.length > 2) ? Object.assign({}, r, { spark }) : r;
+              lastQuote[memKey] = { q: Object.assign({}, q, { id: 'hsif' }), t: Date.now(), night: true };
+              return jbody(q);
+            }
           } catch (_) { /* 다음 월물 시도 */ }
           await new Promise((res) => setTimeout(res, 300));
         }
         const c = lastQuote[memKey];
-        if (c && Date.now() - c.t < 20 * 60 * 1000) return jbody(Object.assign({}, c.q, { stale: true }));
+        if (c && Date.now() - c.t < 20 * 60 * 1000) {
+          const spark = await sparkP;
+          const q = (spark && spark.length > 2) ? Object.assign({}, c.q, { spark }) : c.q;
+          return jbody(Object.assign({}, q, { stale: true }));
+        }
         return jbody({ ok: false, id: base, symbols: cands, error: 'no quote' });
       }
 
