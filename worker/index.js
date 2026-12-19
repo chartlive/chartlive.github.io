@@ -4003,7 +4003,9 @@ const SITE_URL = 'https://chartlive.github.io/';
 /* v4.8.14 · 기본 미리보기 이미지 = 최종 확정 4번 VIP OG 배너(1200×630 · 골드 버튼 "실시간 증시 한눈에 보기"). 기사 자체 og:image 가 있으면 그 사진이 우선한다. */
 /* v4.8.20 · 카톡 공유 스크랩 캐시 무효화 — og-banner.png 에 ?v=4820 캐시 버스터 */
 const SHARE_FALLBACK_IMG = 'https://chartlive.github.io/og-banner.png?v=4820';
-const BOT_UA = /(kakaotalk[-\s_]?scrap|kakao|telegram|facebookexternalhit|facebot|twitterbot|slackbot|slack-imgproxy|discordbot|yeti|naver|daum|googlebot|bingbot|yandex|linkedinbot|pinterest|whatsapp|line-poker|embedly|quora|outbrain|vkshare|w3c_validator|bot\b|crawler|spider|preview|scrap)/i;
+/* v4.9.9l · 카톡·네이버·다음 '인앱 브라우저(사람)' UA가 BOT_UA 에 걸려 302 대신 중간 페이지에서 멈추던 문제 —
+   사람 UA 와 겹치는 단어(kakao · naver · daum)를 빼고 실제 미리보기 봇만 남긴다 (kakaotalk-scrap · yeti · naverbot · daumoa). */
+const BOT_UA = /(kakaotalk[-\s_]?scrap|telegram|facebookexternalhit|facebot|twitterbot|slackbot|slack-imgproxy|discordbot|yeti|naverbot|daumoa|googlebot|bingbot|yandex|linkedinbot|pinterest|whatsapp|line-poker|embedly|quora|outbrain|vkshare|w3c_validator|bot\b|crawler|spider|preview|scrap)/i;
 const SHARE_CACHE = new Map();
 function escHtmlShare(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -6381,7 +6383,7 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders() });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.9.8', site: '4.9.9h', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.9.9', site: '4.9.9l', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           kv: !!env.KIS_KV, ai: !!env.AI, aiModel: AI_OK_MODEL || '', gemini: geminiKeys(env).length, plazaAdmin: !!env.PLAZA_ADMIN_PIN,
           feats: ['hangang', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'plaza/admin', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'prayer/seeds', 'translate', 'ai/chat', 'share', 'report/daily', 'report/cron', 'short', 'report/v484', 'report/8slot', 'report/live', 'report/list', 'fut_intraday', 'fut_night', 'fut_night_close', 'cftc', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'hk_spark'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
