@@ -280,6 +280,14 @@ const YSYM = {
   dxy:'DX-Y.NYB', eurusd:'EURUSD=X', usdjpy:'JPY=X', gbpusd:'GBP=X',
   us10y:'^TNX', us2y:'', us30y:'^TYX', us5y:'^FVX', us3m:'^IRX',
   btc:'BTC-USD', eth:'ETH-USD', xrp:'XRP-USD', sol:'SOL-USD', doge:'DOGE-USD', usdt:'USDT-USD',
+  /* v4.9.9g · 미국 주식 61종 — Yahoo 1d/15m 스파크로 미장 탭·반도체 탭·관심종목 캡처의 빈칸을 채운다 */
+  mu:'MU', asml:'ASML', orcl:'ORCL', crm:'CRM', adbe:'ADBE', ibm:'IBM', now:'NOW', pltr:'PLTR', arm:'ARM',
+  snow:'SNOW', dell:'DELL', intc:'INTC', qcom:'QCOM', txn:'TXN', amat:'AMAT', lrcx:'LRCX', klac:'KLAC', adi:'ADI',
+  mrvl:'MRVL', nxpi:'NXPI', mpwr:'MPWR', jpm:'JPM', bac:'BAC', wfc:'WFC', c:'C', gs:'GS', ms:'MS', v:'V', ma:'MA',
+  axp:'AXP', pypl:'PYPL', lly:'LLY', jnj:'JNJ', unh:'UNH', pfe:'PFE', mrk:'MRK', abbv:'ABBV', tmo:'TMO', amgn:'AMGN',
+  gild:'GILD', cost:'COST', wmt:'WMT', hd:'HD', mcd:'MCD', nke:'NKE', sbux:'SBUX', pg:'PG', ko:'KO', pep:'PEP',
+  dis:'DIS', nflx:'NFLX', xom:'XOM', cvx:'CVX', cop:'COP', cat:'CAT', ba:'BA', ge:'GE', hon:'HON', rtx:'RTX',
+  lmt:'LMT', ups:'UPS',
 };
 
 const COIN_KRW = { btc:'BTC', eth:'ETH', xrp:'XRP', sol:'SOL', doge:'DOGE', usdt:'USDT' };
@@ -3554,8 +3562,7 @@ async function loadKisAll() {
 /* ── 소스 5. Yahoo 스파크 (스파크라인 + 폴백) ──────────── */
 const sparkFetched = { at: 0 };
 async function loadSparks() {
-  const list = Object.values(YSYM).filter(s => s && !/^(BTC|ETH|XRP|SOL|DOGE|USDT)-USD$/.test(s)
-    && !['JPYKRW=X','EURKRW=X','CNYKRW=X'].includes(s));
+  const list = Object.values(YSYM).filter(s => s && !/^(BTC|ETH|XRP|SOL|DOGE|USDT)-USD$/.test(s));
   const uniq = Array.from(new Set(list));
   const chunks = [];
   for (let i = 0; i < uniq.length; i += 14) chunks.push(uniq.slice(i, i + 14));
@@ -3579,7 +3586,8 @@ async function loadSparks() {
         // 폴백 시세: 네이버·CNBC가 아직 못 채운 경우 + Yahoo 전용 종목은 갱신
         const ysymItem = itemById(id);
         const needQ = !state.quotes[id] || (ysymItem && ysymItem.src === 'ysym');
-        if (needQ && isNum(meta.regularMarketPrice)) {
+        /* v4.9.9g · 환율 교차(derive) 종목은 스파크 모양만 받고 시세는 계산값(deriveFx)을 쓴다 */
+        if (needQ && isNum(meta.regularMarketPrice) && !(ysymItem && ysymItem.src === 'derive')) {
           const prev = num(meta.chartPreviousClose) || num(meta.previousClose);
           const oldQ = state.quotes[id];
           state.quotes[id] = {
@@ -3618,14 +3626,23 @@ async function pumpSpark() {
   try {
     const now = new Date();
     const ymd = (d) => `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
-    const today = ymd(now);
     const kind = job.item.src === 'nidx' ? 'index' : 'item';
-    const url = `https://api.stock.naver.com/chart/domestic/${kind}/${job.item.key}/minute?startDateTime=${today}0900&endDateTime=${today}1530`;
-    const txt = await jinaFetch(url, 22000);
-    const arr = parseJsonText(txt, '[{');
-    const vals = Array.isArray(arr) ? arr.map(d => num(d.currentPrice)).filter(isNum) : [];
+    let vals = [];
+    /* v4.9.9g · 오늘 분봉이 비어 있으면(주말·장 시작 전) 직전 거래일로 거슬러 올라가 스파크를 채운다 */
+    for (let back = 0; back < 6 && vals.length <= 2; back++) {
+      const day = ymd(new Date(now.getTime() - back * 86400000));
+      try {
+        const url = `https://api.stock.naver.com/chart/domestic/${kind}/${job.item.key}/minute?startDateTime=${day}0900&endDateTime=${day}1530`;
+        const txt = await jinaFetch(url, 22000);
+        const arr = parseJsonText(txt, '[{');
+        vals = Array.isArray(arr) ? arr.map(d => num(d.currentPrice)).filter(isNum) : [];
+      } catch (_) { vals = []; }
+    }
     if (vals.length > 2) {
       state.sparks[job.id] = downsample(vals, 40);
+      state.sparkAt = state.sparkAt || {};
+      state.sparkAt[job.id] = Date.now();
+    } else {
       state.sparkAt = state.sparkAt || {};
       state.sparkAt[job.id] = Date.now();
     }
@@ -3634,7 +3651,7 @@ async function pumpSpark() {
     state.sparkAt = state.sparkAt || {};
     state.sparkAt[job.id] = Date.now();
   }
-  finally { sparkReq.busy = false; setTimeout(pumpSpark, 2500); }
+  finally { sparkReq.busy = false; setTimeout(pumpSpark, 650); }
 }
 /* v4.9.9d · 코인 스파크라인 — 업비트 15분봉 24시간(96개)을 천천히 채워 코인 목록·홈·캡처에도 일일 흐름 선을 그린다 */
 async function pumpCoinSpark() {
@@ -3820,6 +3837,10 @@ async function tick(force) {
     // 보이는 국내 종목 스파크라인 (천천히 채움)
     const list = state.tab === 'stk' ? [] : visibleItems();   /* v4.8.29 · 주식 전용 뷰는 스파크라인 없음 */
     list.filter(it => (it.src === 'nstk' || it.src === 'nidx') && it.cat !== 'etf').slice(0, 14).forEach(it => queueKrSpark(it));
+    /* v4.9.9g · 🧺 국내 ETF 탭・🏢 주식(국장) 탭도 네이버 분봉으로 스파크라인을 채운다 — 캡처 카드 빈칸 방지 */
+    if (state.tab === 'etf') visibleItems().filter(it => it.src === 'nstk').slice(0, 12).forEach(it => queueKrSpark(it));
+    if (state.tab === 'stk' && stkView.market === 'KR') visibleItems().slice(0, 14).forEach(it => queueKrSpark(it));
+    if (state.tab === 'watch') visibleItems().filter(it => it.cat === 'etf' || String(it.id).indexOf('kr_') === 0).slice(0, 8).forEach(it => queueKrSpark(it));
     /* v4.9.9d · 코인 스파크라인 — 보이는 코인 + 홈 보드 코인(비트코인·이더리움) */
     const coinList = visibleItems().filter(it => it.cat === 'coin');
     if (state.nav === 'home') HOME_BOARD.map(itemById).filter(Boolean).forEach(it => { if (it.cat === 'coin' && !coinList.includes(it)) coinList.push(it); });

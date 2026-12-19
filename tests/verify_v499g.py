@@ -120,6 +120,13 @@ def static_checks():
           and "capSpark(g, spVals, dirOf(r.pct), OVT, sx, yT + 8, ex - sx, 24, { lw: 1.8, r: 2.6 })" in a)
     check("프론트 — 미장 탭 추정가 기본 필터 전체(uscat.2 · 기본 'all')",
           "uscat: 'ml.ov.uscat.2'" in a and "LS.get(OV_KEY.uscat, 'all')" in a)
+    check("프론트 — 캡처 스파크 빈칸 채움: 국내 ETF·국장 주식·관심종목 ETF/주식 → 네이버 분봉(주말엔 직전 거래일로 거슬러) · 미국 주식 61종 YSYM · 환율 교차 3종 스파크",
+          "if (state.tab === 'etf') visibleItems().filter(it => it.src === 'nstk')" in a
+          and "if (state.tab === 'stk' && stkView.market === 'KR') visibleItems().slice(0, 14).forEach(it => queueKrSpark(it));" in a
+          and "for (let back = 0; back < 6 && vals.length <= 2; back++)" in a
+          and "mu:'MU', asml:'ASML', orcl:'ORCL'" in a and "ups:'UPS'" in a
+          and "!(ysymItem && ysymItem.src === 'derive')" in a
+          and "select sparks" not in a and "const list = Object.values(YSYM).filter(s => s && !/^(BTC|ETH|XRP|SOL|DOGE|USDT)-USD$/.test(s));" in a)
     check("CSS — .r-state.nightc · .d-state.nightc · .tk-i .s · .qc .q-sess(+hidden)",
           ".r-state.nightc{" in css and ".d-state.nightc{" in css and ".tk-i .s, .qc .q-sess{" in css and ".tk-i .s[hidden]{ display:none; }" in css)
     check("버전 — app v4.9.9g · widgets 4.9.9g · index ?v=4.9.9g · sw ml-v4.9.9g",
@@ -373,8 +380,34 @@ async def run_mobile(browser, base_url, tag):
     await pg.wait_for_timeout(600)
 
     # ── 홈 캡처 카드(글로벌 마켓) ──
+    # ── 기타 캡처 카드 전수 점검 — 이번에 채운 빈칸(환율 교차·국내 ETF·국장 주식·미장 주식·반도체 MU/ASML) ──
+    async def tab(tid):
+        await pg.evaluate("(tid) => { const t = [...document.querySelectorAll('#tabs .tab')].find(x => x.getAttribute('data-tab') === tid); if (t) t.click(); }", tid)
+    await pg.evaluate("() => setNav('market')")
+    await pg.wait_for_timeout(400)
+    await tab("fx")
+    okfx = await wait_until(pg, "() => ['jpy100', 'eurkrw', 'cnykrw'].every(id => (state.sparks[id] || []).length > 2)", 20000)
+    check(f"[{tag}] 💱 환율 캡처 — 교차 환율 3종(jpy100·eurkrw·cnykrw) 스파크라인 채움",
+          okfx, await pg.evaluate("() => ['jpy100', 'eurkrw', 'cnykrw'].map(id => (state.sparks[id] || []).length)"))
+    await tab("etf")
+    oketf = await wait_until(pg, "() => visibleItems().slice(0, 10).filter(it => (state.sparks[it.id] || []).length > 2).length >= 5", 25000)
+    check(f"[{tag}] 🧺 국내 ETF 캡처 — 상위 10종 중 5종↑ 스파크라인(네이버 분봉 · 주말엔 직전 거래일)",
+          oketf, await pg.evaluate("() => visibleItems().slice(0, 10).map(it => [it.id, (state.sparks[it.id] || []).length])"))
+    await tab("stk")
+    okkr = await wait_until(pg, "() => visibleItems().slice(0, 10).some(it => String(it.id).indexOf('kr_') === 0 && (state.sparks[it.id] || []).length > 2)", 30000)
+    check(f"[{tag}] 🏢 주식 > 국장 캡처 — kr_ 종목(네이버 분봉) 스파크라인 채우기 시작",
+          okkr, await pg.evaluate("() => visibleItems().slice(0, 10).map(it => [it.id, (state.sparks[it.id] || []).length])"))
+    await pg.evaluate("() => { const b = document.querySelector('[data-stkmkt=\"US\"]'); if (b) b.click(); }")
+    okus = await wait_until(pg, "() => visibleItems().slice(0, 10).filter(it => (state.sparks[it.id] || []).length > 2).length >= 10", 25000)
+    check(f"[{tag}] 🏢 주식 > 미장 캡처 — 상위 10종 전부 스파크라인(Yahoo · 미국 주식 61종 YSYM 확장)",
+          okus, await pg.evaluate("() => visibleItems().slice(0, 10).map(it => [it.id, (state.sparks[it.id] || []).length])"))
+    await tab("semi")
+    oksemi = await wait_until(pg, "() => ['mu', 'asml', 'nvda'].every(id => (state.sparks[id] || []).length > 2)", 20000)
+    check(f"[{tag}] 💾 반도체 캡처 — 마이크론·ASML·엔비디아 스파크라인(미장 주식 YSYM)", oksemi,
+          await pg.evaluate("() => ['mu', 'asml', 'nvda', 'samsung', 'hynix'].map(id => [id, (state.sparks[id] || []).length])"))
+
     await pg.evaluate("() => setNav('home')")
-    await pg.wait_for_timeout(900)
+    await pg.wait_for_timeout(1200)
     await wait_until(pg, "() => Object.keys(state.sparks).length > 30 && (state.sparks.kospi200f||[]).length > 2", 15000)
     caph = await pg.evaluate(CAP_HOME_JS)
     if caph:
