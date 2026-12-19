@@ -45,7 +45,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '4.9.9o';
+  const VERSION = '4.9.9p';
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
   /* ── 전역 ctx ─────────────────────────────────────────── */
@@ -603,6 +603,17 @@
     liqAsOf: ['갱신', 'Updated', '更新', '更新'],
     liqFold: ['접기', 'Fold', '收起', '折りたたむ'],
     liqUnfold: ['펼치기', 'Open', '展开', '開く'],
+    /* v4.9.9p · 분봉(5m·15m)·시간봉(1h) + 가로 시간축 확대·축소(줌) */
+    liqTf5m: ['5분', '5m', '5分钟', '5分'],
+    liqTf15m: ['15분', '15m', '15分钟', '15分'],
+    liqTf1h: ['1시간', '1h', '1小时', '1時間'],
+    liqZoomIn: ['확대', 'Zoom in', '放大', '拡大'],
+    liqZoomOut: ['축소', 'Zoom out', '缩小', '縮小'],
+    liqZoomReset: ['원래 크기(1×)', 'Reset zoom (1×)', '还原(1×)', 'リセット(1×)'],
+    liqZoomLeft: ['왼쪽(과거)', 'Left (past)', '左(过去)', '左(過去)'],
+    liqZoomRight: ['오른쪽(최근)', 'Right (recent)', '右(最近)', '右(最近)'],
+    liqZoomState: ['확대 {z}× · 보이는 봉 {v}/{n}', 'Zoom {z}× · {v}/{n} bars visible', '放大 {z}× · 可见 {v}/{n} 根', '拡大 {z}×・表示 {v}/{n}本'],
+    liqZoomHint: ['핀치·휠로 확대/축소 · ←→로 이동 · 두 번 탭하면 1×', 'Pinch or wheel to zoom · ←→ to pan · double-tap for 1×', '双指/滚轮缩放 · ←→ 移动 · 双击还原 1×', 'ピンチ・ホイールで拡大縮小・←→で移動・ダブルタップで1×'],
     liqTf24: ['24시간', '24h', '24小时', '24時間'],
     liqTf3d: ['3일', '3d', '3天', '3日'],
     liqTf7d: ['1주', '1w', '1周', '1週'],
@@ -11244,8 +11255,8 @@
       return j;
     });
   }
-  /* v4.9.8 · 청산 히트맵 — 워커 Edge Cache(24h 30초 / 3d 60초 / 7d·1d 120초 / 1w 300초 / 1m 600초)를 존중하는 클라이언트 캐시 */
-  const LH_HEAT_TTL = { '24h': 25000, '3d': 50000, '7d': 110000, '1d': 110000, '1w': 280000, '1m': 560000 };
+  /* v4.9.8 · 청산 히트맵 — 워커 Edge Cache(5m·15m·24h 30초 / 3d 60초 / 1h 60초 / 7d·1d 120초 / 1w 300초 / 1m 600초)를 존중하는 클라이언트 캐시 */
+  const LH_HEAT_TTL = { '5m': 25000, '15m': 25000, '1h': 50000, '24h': 25000, '3d': 50000, '7d': 110000, '1d': 110000, '1w': 280000, '1m': 560000 };
   async function fetchLiqHeat(s, t, force) {
     const k = 'liqh:' + s + ':' + t;
     if (force) mem.delete(k);
@@ -11324,6 +11335,9 @@
           <button type="button" class="w480-liq-helpbtn" data-liq-help aria-expanded="false" aria-controls="w480LiqHelp">${esc(T('liqHelpBtn'))} ▾</button>
           <button type="button" class="w480-liq-fold" data-liq-fold>${esc(T('liqFold'))} ▴</button>
           <div class="w480-seg w480-liq-tfseg" role="tablist">
+            <button type="button" role="tab" data-tf="5m">${esc(T('liqTf5m'))}</button>
+            <button type="button" role="tab" data-tf="15m">${esc(T('liqTf15m'))}</button>
+            <button type="button" role="tab" data-tf="1h">${esc(T('liqTf1h'))}</button>
             <button type="button" role="tab" data-tf="24h" class="on">${esc(T('liqTf24'))}</button>
             <button type="button" role="tab" data-tf="3d">${esc(T('liqTf3d'))}</button>
             <button type="button" role="tab" data-tf="7d">${esc(T('liqTf7d'))}</button>
@@ -11385,6 +11399,18 @@
             <p class="w480-liq-cap">${esc(T('liqGaugeAll'))}</p>
             <div class="w480-liq-sub"><b>${esc(T('liqMapT'))}</b><span class="w480-liq-mapdesc">${esc(T('liqMapS', { n: 160 }))}</span></div>
             <div class="w480-liq-mapwrap">
+              <div class="w480-liq-zoombar" role="group" aria-label="${esc(T('liqZoomIn'))}/${esc(T('liqZoomOut'))}">
+                <div class="w480-liq-zgrp">
+                  <button type="button" class="w480-liq-zbtn" data-liq-zdir="-1" aria-label="${esc(T('liqZoomLeft'))}" title="${esc(T('liqZoomLeft'))}">←</button>
+                  <button type="button" class="w480-liq-zbtn" data-liq-zdir="1" aria-label="${esc(T('liqZoomRight'))}" title="${esc(T('liqZoomRight'))}">→</button>
+                </div>
+                <div class="w480-liq-zgrp">
+                  <button type="button" class="w480-liq-zbtn" data-liq-zact="out" aria-label="${esc(T('liqZoomOut'))}" title="${esc(T('liqZoomOut'))}">−</button>
+                  <span class="w480-liq-zval" data-liq-zval aria-live="polite">1.0×</span>
+                  <button type="button" class="w480-liq-zbtn" data-liq-zact="in" aria-label="${esc(T('liqZoomIn'))}" title="${esc(T('liqZoomIn'))}">＋</button>
+                  <button type="button" class="w480-liq-zbtn" data-liq-zact="reset" aria-label="${esc(T('liqZoomReset'))}" title="${esc(T('liqZoomReset'))}">↺</button>
+                </div>
+              </div>
               <canvas class="w480-liq-cv" role="img" aria-label="${esc(T('liqTitle'))} ${esc(T('liqMapT'))}"></canvas>
               <div class="w480-liq-hov" hidden>
                 <div class="h-time"></div>
@@ -11399,6 +11425,7 @@
               <span class="note">${esc(T('liqLegendNote'))}</span>
             </div>
             <p class="w480-liq-tip">${esc(T('liqTapHint'))}</p>
+            <p class="w480-liq-zoomhint" data-liq-zoomhint hidden></p>
           </div>
           <div class="w480-liq-col w480-liq-right">
             <div class="w480-liq-sub"><b>${esc(T('liqEstT'))}</b><span>${esc(T('liqEstS'))}</span></div>
@@ -11435,6 +11462,10 @@
     const hovEl = q('.w480-liq-hov');
     const wrapEl = q('.w480-liq-mapwrap');
     const candleTxtEl = q('.w480-liq-candleTxt');
+    const zvalEl = q('[data-liq-zval]');
+    const zoomHintEl = q('[data-liq-zoomhint]');
+    const zdirBtns = Array.prototype.slice.call(root.querySelectorAll('[data-liq-zdir]'));
+    const zactBtns = Array.prototype.slice.call(root.querySelectorAll('[data-liq-zact]'));
     const helpBtn = q('[data-liq-help]');
     const helpEl = q('#w480LiqHelp');
     const mapDescEl = q('.w480-liq-mapdesc');
@@ -11442,13 +11473,17 @@
     const hsrcREl = q('.w480-liq-hsrc-r');
     const srcNoteEl = q('.w480-liq-src');
 
-    const TF_KEYS = ['24h', '3d', '7d', '1d', '1w', '1m'];
-    const TF_T = { '24h': 'liqTf24', '3d': 'liqTf3d', '7d': 'liqTf7d', '1d': 'liqTf1d', '1w': 'liqTf1w', '1m': 'liqTf1m' };
+    /* v4.9.9p · 분봉(5m·15m)·시간봉(1h) 추가 — 가로 시간축 칩 9종 */
+    const TF_KEYS = ['5m', '15m', '1h', '24h', '3d', '7d', '1d', '1w', '1m'];
+    const TF_T = { '5m': 'liqTf5m', '15m': 'liqTf15m', '1h': 'liqTf1h', '24h': 'liqTf24', '3d': 'liqTf3d', '7d': 'liqTf7d', '1d': 'liqTf1d', '1w': 'liqTf1w', '1m': 'liqTf1m' };
     const TF_LONG = { '1d': true, '1w': true, '1m': true };
     let helpOpen = false;
     let sym = store('liq.sym') === 'ETH' ? 'ETH' : 'BTC';
     const tfSaved = store('liq.tf');
     let tf = TF_KEYS.indexOf(tfSaved) >= 0 ? tfSaved : '24h';
+    /* v4.9.9p · 가로(시간축) 확대·축소 — zoomZ 1×~4× · zoomL = 보이는 구간 왼쪽 인덱스(소수) */
+    const ZMAX = 4;
+    let zoomZ = 1, zoomL = 0;
     /* v4.9.4 · 기본 접힘 — 사용자가 명시적으로 펼침(false) 선택한 경우만 기억 */
     let fold = store('liq.fold') !== false;
     let data = null, fetchedAt = 0, loading = false, alive = true;
@@ -11500,6 +11535,16 @@
         b.classList.toggle('on', on);
         b.setAttribute('aria-selected', on ? 'true' : 'false');
       });
+    }
+    /* v4.9.9p · 모바일 가로 스크롤 칩 줄 — 선택된 칩이 보이도록 스크롤 위치 보정 */
+    function ensureTfChipVisible() {
+      const seg = tfBtns[0] && tfBtns[0].parentNode;
+      if (!seg || !(seg.scrollWidth > seg.clientWidth)) return;
+      const b = tfBtns.find((x) => x.getAttribute('data-tf') === tf);
+      if (!b) return;
+      const l = b.offsetLeft, r = l + b.offsetWidth;
+      if (l < seg.scrollLeft) seg.scrollLeft = Math.max(0, l - 4);
+      else if (r > seg.scrollLeft + seg.clientWidth) seg.scrollLeft = r - seg.clientWidth + 4;
     }
 
     function gaugeOf(w) {
@@ -11597,6 +11642,69 @@
       scheduleDraw();
     }
 
+    /* ── v4.9.9p · 가로(시간축) 확대·축소 헬퍼 — 1×~4× · 보이는 구간 [zoomL, zoomL+NT/zoomZ) ── */
+    function zoomLabel() { return zoomZ.toFixed(1) + '×'; }
+    function zoomVisN() { const h = curHeat(); return h ? Math.max(1, Math.round(h.limit / zoomZ)) : 0; }
+    function updateZoomUi() {
+      const h = curHeat();
+      const NT = h ? h.limit : 0;
+      const on = zoomZ > 1.0001 && NT > 0;
+      if (zvalEl) zvalEl.textContent = zoomLabel();
+      root.dataset.zoom = zoomZ.toFixed(2);
+      root.dataset.zooml = zoomL.toFixed(2);
+      root.dataset.zoomvis = String(on ? Math.round(NT / zoomZ) : NT);
+      root.classList.toggle('zoomed', on);
+      if (zoomHintEl) {
+        zoomHintEl.hidden = !on;
+        zoomHintEl.textContent = on ? (T('liqZoomState', { z: zoomZ.toFixed(1), v: String(Math.round(NT / zoomZ)), n: String(NT) }) + ' · ' + T('liqZoomHint')) : '';
+      }
+      zdirBtns.forEach((b) => {
+        const dir = b.getAttribute('data-liq-zdir') === '1' ? 1 : -1;
+        const lim = NT ? NT - NT / zoomZ : 0;
+        b.disabled = !on || (dir < 0 ? zoomL <= 0.001 : zoomL >= lim - 0.001);
+      });
+      zactBtns.forEach((b) => {
+        const act = b.getAttribute('data-liq-zact');
+        b.disabled = act === 'in' ? (on && zoomZ >= ZMAX - 0.001) : act === 'out' ? !on : !on;
+      });
+    }
+    function setZoomTo(nz, anchorX) {
+      const h = curHeat();
+      if (!h || !geo || !(geo.pw > 0)) return;
+      const NT = h.limit;
+      nz = Math.max(1, Math.min(ZMAX, nz));
+      const z0 = zoomZ;
+      if (Math.abs(nz - z0) < 1e-3) return;
+      const span0 = NT / z0;
+      const ax = (anchorX == null) ? (geo.x0 + geo.pw / 2) : Math.max(geo.x0, Math.min(geo.x1, anchorX));
+      const frac = (ax - geo.x0) / geo.pw;
+      const idxA = zoomL + frac * span0;   /* 확대 기준점에 있던 시간 인덱스 */
+      const span1 = NT / nz;
+      zoomZ = nz;
+      if (nz <= 1.0001) { zoomZ = 1; zoomL = 0; }
+      else zoomL = Math.max(0, Math.min(NT - span1, idxA - frac * span1));
+      if (hov) { hov = null; if (hovEl) hovEl.hidden = true; }
+      updateZoomUi();
+      scheduleDraw();
+    }
+    function resetZoom() {
+      if (zoomZ === 1 && zoomL === 0) return;
+      zoomZ = 1; zoomL = 0;
+      if (hov) { hov = null; if (hovEl) hovEl.hidden = true; }
+      updateZoomUi();
+      scheduleDraw();
+    }
+    function panBy(frac) {
+      if (zoomZ <= 1.0001) return;
+      const h = curHeat();
+      if (!h) return;
+      const NT = h.limit, span = NT / zoomZ;
+      zoomL = Math.max(0, Math.min(NT - span, zoomL + frac * span));
+      if (hov) { hov = null; if (hovEl) hovEl.hidden = true; }
+      updateZoomUi();
+      scheduleDraw();
+    }
+
     /* ── v4.9.8 · 코인글래스 스타일 청산 히트맵 캔버스 ─────────────────── */
     function drawMap() {
       if (!cvEl) return;
@@ -11630,7 +11738,26 @@
       const NT = hdat.limit, bins = hdat.bins;
       const tfk = hdat.tf || tf;
       root.dataset.heat = (hdat.sym || sym) + '|' + tfk + '|' + (hdat.src || '');
-      const pMin = hdat.pMin, pMax = hdat.pMax, span = (pMax - pMin) || 1;
+      /* v4.9.9p · 가로 줌 창 [f0,f1) — 1×면 전체, 확대 시 NT/zoomZ 봉만 보인다 */
+      if (zoomZ < 1) zoomZ = 1;
+      const spanIdx = NT / zoomZ;
+      zoomL = Math.max(0, Math.min(NT - spanIdx, zoomL));
+      const f0 = zoomL, f1 = Math.min(NT, f0 + spanIdx);
+      const visN = f1 - f0;
+      const iA = Math.max(0, Math.floor(f0)), iB = Math.min(NT - 1, Math.ceil(f1) - 1);
+      const candles = hdat.candles || [];
+      /* 확대 상태에서는 보이는 봉들의 고가·저가로 세로 가격 범위를 다시 잡아 우측 Y축도 자연스럽게 맞춘다 */
+      let pMin = hdat.pMin, pMax = hdat.pMax;
+      if (zoomZ > 1.0001) {
+        let vLo = Infinity, vHi = -Infinity;
+        for (let i = iA; i <= iB; i++) { const c = candles[i]; if (!c) continue; if (c[3] < vLo) vLo = c[3]; if (c[2] > vHi) vHi = c[2]; }
+        if (vLo < Infinity && vHi > vLo) {
+          const padV = (vHi - vLo) * 0.07;
+          pMin = Math.max(hdat.pMin, vLo - padV);
+          pMax = Math.min(hdat.pMax, vHi + padV);
+        }
+      }
+      const span = (pMax - pMin) || 1;
       const compact = w < 480;
       const curP = hdat.price > 0 ? hdat.price : (hdat.candles[NT - 1] ? hdat.candles[NT - 1][4] : 0);
       if (mapDescEl) mapDescEl.textContent = T('liqMapS', { n: bins });
@@ -11646,22 +11773,27 @@
       const x0 = padL, x1 = w - padR, y0 = padT, y1 = h - padB;
       const pw = x1 - x0, ph = y1 - y0;
       const bh2 = compact ? 14 : 16;
-      geo = { x0: x0, x1: x1, y0: y0, y1: y1, pw: pw, ph: ph, T: NT, bins: bins, pMin: pMin, pMax: pMax };
+      const colW = pw / visN;
+      geo = { x0: x0, x1: x1, y0: y0, y1: y1, pw: pw, ph: ph, T: NT, bins: bins, pMin: pMin, pMax: pMax, f0: f0, f1: f1, iA: iA, iB: iB, colW: colW };
       const yOf = (p) => y0 + ((pMax - p) / span) * ph;
-      const colW = pw / NT;
+      const xOf = (i) => x0 + (i - f0) * colW;   /* i번 봉의 왼쪽 가장자리 */
       const yCur = yOf(curP);
       const byBadge = clamp(yCur - bh2 / 2, y0, y1 - bh2);
+      const curInView = curP > 0 && yCur >= y0 - 0.5 && yCur <= y1 + 0.5;
       if (candleTxtEl) candleTxtEl.textContent = T('liqLegendCandle', { src: exNameOf(hdat) });
 
-      /* 1) 히트맵 픽셀 (시간×가격) — 딥 퍼플 배경 위 보라→청록→라임→옐로우 */
+      /* 1) 히트맵 픽셀 (시간×가격) — 원본 160구간 매트릭스에서 보이는 [f0,f1)×[pMin,pMax]만 잘라 그린다 */
       g.imageSmoothingEnabled = false;
-      g.drawImage(hdat._cv, 0, 0, NT, bins, x0, y0, pw, ph);
+      const fullSpan = (hdat.pMax - hdat.pMin) || 1;
+      const srcY = Math.max(0, Math.min(bins, ((hdat.pMax - pMax) / fullSpan) * bins));
+      const srcH = Math.max(0.01, Math.min(bins - srcY, ((pMax - pMin) / fullSpan) * bins));
+      g.drawImage(hdat._cv, f0, srcY, Math.min(NT - f0, visN), srcH, x0, y0, pw, ph);
       g.imageSmoothingEnabled = true;
       g.strokeStyle = 'rgba(190,150,255,0.24)'; g.lineWidth = 1;
       g.strokeRect(Math.round(x0) + 0.5, Math.round(y0) + 0.5, Math.round(pw) - 1, Math.round(ph) - 1);
 
       /* 2) 오른쪽 Y축 — 가격 눈금 10~14개 + 은은한 가로 점선 격자 (v4.9.9f 세분화) */
-      const ticks = lhAxisTicks(pMin, pMax, compact ? 13 : 14, 10);
+      const ticks = lhAxisTicks(pMin, pMax, compact ? 13 : 14, 10) || lhAxisTicks(pMin, pMax, compact ? 13 : 14, 5) || lhAxisTicks(pMin, pMax, compact ? 13 : 14, 2);
       g.textBaseline = 'middle'; g.textAlign = 'left';
       g.font = fTick;
       let yDrawn = 0;
@@ -11684,14 +11816,15 @@
       root.dataset.padr = String(Math.round(padR));
       root.dataset.curtw = curTw.toFixed(1);
 
-      /* 3) 캔들스틱 오버레이 (양봉 초록 · 음봉 빨강 · 심지 포함 / 워터마크 없음) */
-      const candles = hdat.candles || [];
+      /* 3) 캔들스틱 오버레이 (양봉 초록 · 음봉 빨강 · 심지 포함 / 워터마크 없음) — 보이는 구간 [iA,iB]만 */
       const bw = Math.max(1.2, colW * 0.62), halfBw = bw / 2;
-      for (let i = 0; i < NT && i < candles.length; i++) {
+      g.save();
+      g.beginPath(); g.rect(x0, y0, pw, ph); g.clip();
+      for (let i = iA; i <= iB && i < candles.length; i++) {
         const c = candles[i];
         const up = c[4] >= c[1];
         const col = up ? '#22c55e' : '#ef4444';
-        const cx = x0 + (i + 0.5) * colW;
+        const cx = xOf(i) + colW / 2;
         const yH = yOf(c[2]), yL = yOf(c[3]), yO = yOf(c[1]), yC = yOf(c[4]);
         g.strokeStyle = col; g.lineWidth = Math.max(1, Math.min(1.4, colW * 0.28));
         g.beginPath();
@@ -11704,15 +11837,16 @@
         g.strokeStyle = 'rgba(18,6,36,0.55)'; g.lineWidth = 0.6;
         g.strokeRect(cx - halfBw, top, bw, bh);
       }
+      g.restore();
 
-      /* 4) 현재가 점선 + 오른쪽 가격 배지 */
-      if (curP > 0 && yCur >= y0 - 1 && yCur <= y1 + 1) {
+      /* 4) 현재가 점선 + 오른쪽 가격 배지 (확대 구간에 현재가가 안 보이면 생략) */
+      if (curInView && yCur >= y0 - 1 && yCur <= y1 + 1) {
         g.save();
         g.setLineDash([3, 3]); g.strokeStyle = 'rgba(253,224,71,0.78)'; g.lineWidth = 1;
         g.beginPath(); g.moveTo(x0, Math.round(yCur) + 0.5); g.lineTo(x1, Math.round(yCur) + 0.5); g.stroke();
         g.restore();
       }
-      if (curP > 0) {
+      if (curP > 0 && curInView) {
         g.font = fCur;
         const bw2 = Math.min(padR - 4, Math.max(curTw + 10, bh2 + 10));
         const bx = x1 + 2;
@@ -11720,6 +11854,8 @@
         g.fillStyle = '#21103d'; g.textAlign = 'center'; g.textBaseline = 'middle';
         g.fillText(curTxt, bx + bw2 / 2, byBadge + bh2 / 2 + 0.4);
         root.dataset.badge = [Math.round(bx), Math.round(bw2), w, Math.round(bx + bw2)].join(',');
+      } else {
+        delete root.dataset.badge;
       }
 
       /* 5) 아래 X축 — KST 시간 라벨 (겹치지 않게 자동 간격 · 일/주/월봉은 날짜 포맷 자동 전환) */
@@ -11740,8 +11876,8 @@
       if (TF_LONG[tfk]) {
         /* v4.9.9f · 일봉 MM/DD(90봉) · 주봉/월봉 YY.MM(52/36봉) — 봉 시각 기준 균등 간격 */
         const every = Math.max(1, Math.ceil(gapPx / Math.max(0.5, colW)));
-        for (let i = NT - 1; i >= 0; i -= every) {
-          drawXLab(x0 + (i + 0.5) * colW, lhTimeFmt(lhColTime(hdat, i), tfk, false));
+        for (let i = iB; i >= iA; i -= every) {
+          drawXLab(xOf(i) + colW / 2, lhTimeFmt(lhColTime(hdat, i), tfk, false));
         }
       } else {
         const candSteps = [stepMs, 15 * 60e3, 30 * 60e3, 3600e3, 2 * 3600e3, 3 * 3600e3, 6 * 3600e3, 12 * 3600e3, 24 * 3600e3, 2 * 86400e3, 3 * 86400e3, 5 * 86400e3, 7 * 86400e3];
@@ -11752,11 +11888,11 @@
           if ((s / stepMs) * colW >= gapPx) { labStep = s; break; }
         }
         const offK = 9 * 3600e3;
-        let firstT = Math.ceil((hdat.t0 + offK) / labStep) * labStep - offK;
-        if (firstT < hdat.t0) firstT += labStep;
-        const tEnd = hdat.t0 + NT * stepMs;
-        for (let t = firstT; t <= tEnd; t += labStep) {
-          const xx = x0 + (((t - hdat.t0) / stepMs) / NT) * pw;
+        const tLo = hdat.t0 + f0 * stepMs, tHi = hdat.t0 + f1 * stepMs;
+        let firstT = Math.ceil((tLo + offK) / labStep) * labStep - offK;
+        if (firstT < tLo) firstT += labStep;
+        for (let t = firstT; t <= tHi; t += labStep) {
+          const xx = x0 + ((((t - hdat.t0) / stepMs) - f0) * colW);
           drawXLab(xx, lhTimeFmt(t, 'intra', false));
         }
       }
@@ -11775,13 +11911,13 @@
       g.textBaseline = 'top'; g.fillStyle = 'rgba(206,188,240,0.9)';
       g.fillText('0', cbX, y1 + 5);
 
-      /* 7) 호버 크로스헤어 + 셀 강조 (터치·마우스) */
-      if (hov && hov.i >= 0 && hov.i < NT && hov.b >= 0 && hov.b < bins) {
+      /* 7) 호버 크로스헤어 + 셀 강조 (터치·마우스) — 보이는 구간/보이는 가격 기준으로 정렬 */
+      if (hov && hov.i >= iA && hov.i <= iB && hov.i < NT && hov.b >= 0 && hov.b < bins) {
         const i = hov.i, b = hov.b;
-        const cx = x0 + (i + 0.5) * colW;
+        const cx = xOf(i) + colW / 2;
         const cy = y0 + (1 - (b + 0.5) / bins) * ph;
         g.strokeStyle = 'rgba(255,255,255,0.55)'; g.lineWidth = 1;
-        g.strokeRect(x0 + i * colW, y0 + (1 - (b + 1) / bins) * ph, colW, ph / bins);
+        g.strokeRect(xOf(i), y0 + (1 - (b + 1) / bins) * ph, colW, ph / bins);
         g.save();
         g.setLineDash([2, 3]); g.strokeStyle = 'rgba(255,255,255,0.5)'; g.lineWidth = 1;
         g.beginPath(); g.moveTo(Math.round(cx) + 0.5, y0); g.lineTo(Math.round(cx) + 0.5, y1); g.stroke();
@@ -11800,6 +11936,7 @@
         g.fillText(htxt, hbx + hbw / 2, hby + hbh / 2 + 0.4);
       }
       g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+      updateZoomUi();
     }
 
     function clearHover() {
@@ -11815,17 +11952,21 @@
       const px = ev.clientX - rect.left, py = ev.clientY - rect.top;
       const G = geo;
       if (px < G.x0 || px > G.x1 || py < G.y0 || py > G.y1) { clearHover(); return; }
-      const i = clamp(Math.floor(((px - G.x0) / G.pw) * G.T), 0, G.T - 1);
+      const i = clamp(Math.floor(G.f0 + ((px - G.x0) / G.pw) * (G.f1 - G.f0)), Math.max(0, G.iA), Math.min(G.T - 1, G.iB));
       const b = clamp(Math.floor((1 - (py - G.y0) / G.ph) * G.bins), 0, G.bins - 1);
       hov = { i: i, b: b };
-      const cx = G.x0 + (i + 0.5) * (G.pw / G.T);
+      const colW = G.pw / (G.f1 - G.f0);
+      const cx = G.x0 + (i - G.f0 + 0.5) * colW;
       const cy = G.y0 + (1 - (b + 0.5) / G.bins) * G.ph;
       const c = (hdat.candles && hdat.candles[i]) || [0, 0, 0, 0, 0];
       const dtxt = lhTimeFmt(lhColTime(hdat, i), hdat.tf || tf, true);
-      const byte = (hdat._bytes && hdat._bytes[i * hdat.bins + b]) || 0;
+      /* 보이는 가격 구간의 b → 원본 데이터 160버킷 인덱스로 환산(1×면 그대로) */
+      const hpx = G.pMin + ((b + 0.5) / G.bins) * (G.pMax - G.pMin);
+      const fullSpan = (hdat.pMax - hdat.pMin) || 1;
+      const bOrig = clamp(Math.floor(((hpx - hdat.pMin) / fullSpan) * hdat.bins), 0, hdat.bins - 1);
+      const byte = (hdat._bytes && hdat._bytes[i * hdat.bins + bOrig]) || 0;
       const usd = (hdat.maxUsd || 0) * Math.pow(byte / 255, 2);
       const et = hovEl.querySelector('.h-time'), ehl = hovEl.querySelector('.h-hl'), eoc = hovEl.querySelector('.h-oc'), elq = hovEl.querySelector('.h-liq b'), epx = hovEl.querySelector('.h-px');
-      const hpx = G.pMin + ((b + 0.5) / G.bins) * (G.pMax - G.pMin);
       if (et) et.textContent = dtxt;
       if (epx) epx.textContent = lhAxisPx(hpx);
       if (ehl) ehl.innerHTML = `<em>${esc(T('liqOhlcH'))}</em> ${esc(pxTxt(c[2]))} · <em>${esc(T('liqOhlcL'))}</em> ${esc(pxTxt(c[3]))}`;
@@ -11850,7 +11991,7 @@
       if (!alive) return;
       const s = sym, t = tf, key = s + '|' + t;
       const rec = heatByKey[key];
-      const ttl = ({ '24h': 26000, '3d': 52000, '7d': 115000, '1d': 115000, '1w': 290000, '1m': 580000 })[t] || 115000;
+      const ttl = ({ '5m': 26000, '15m': 26000, '1h': 52000, '24h': 26000, '3d': 52000, '7d': 115000, '1d': 115000, '1w': 290000, '1m': 580000 })[t] || 115000;
       if (!force && rec && Date.now() - rec.at < ttl) return;
       if (heatLoading === key) return;
       heatLoading = key;
@@ -11920,6 +12061,7 @@
       if (s === sym) return;
       sym = s;
       store('liq.sym', sym);
+      if (zoomZ !== 1 || zoomL !== 0) { zoomZ = 1; zoomL = 0; updateZoomUi(); }
       if (hov) { hov = null; if (hovEl) hovEl.hidden = true; }
       if (data) paintAll(); else load(false);
       scheduleDraw();
@@ -11930,10 +12072,23 @@
       if (TF_KEYS.indexOf(t) < 0 || t === tf) return;
       tf = t;
       store('liq.tf', tf);
+      if (zoomZ !== 1 || zoomL !== 0) { zoomZ = 1; zoomL = 0; }
       if (hov) { hov = null; if (hovEl) hovEl.hidden = true; }
       paintTfBtns();
+      ensureTfChipVisible();
+      updateZoomUi();
       scheduleDraw();
       loadHeat(false);
+    }));
+    /* v4.9.9p · 가로 확대·축소 버튼 — ＋/－(1.5배씩) · ↺ 1× 리셋 · ←/→ 보이는 구간의 30%씩 이동 */
+    zactBtns.forEach((b) => b.addEventListener('click', () => {
+      const act = b.getAttribute('data-liq-zact');
+      if (act === 'in') setZoomTo(zoomZ * 1.5);
+      else if (act === 'out') setZoomTo(zoomZ / 1.5);
+      else resetZoom();
+    }));
+    zdirBtns.forEach((b) => b.addEventListener('click', () => {
+      panBy(b.getAttribute('data-liq-zdir') === '1' ? 0.3 : -0.3);
     }));
     foldBtn.addEventListener('click', () => {
       fold = !fold;
@@ -11955,42 +12110,164 @@
       if (!a) { toast(T('liqFail')); return; }
       try { drawMap(); } catch (_) {}
       const tfLabel = T(TF_T[tf]);
+      const zTxt = zoomZ > 1.0001 ? (' · ' + zoomZ.toFixed(1) + '×') : '';
       const hdat = curHeat();
       let out = null;
-      try { out = liqCardCanvas(data, sym, cvEl, { tfKey: tf, tfLabel: tfLabel, maxUsd: hdat ? hdat.maxUsd : 0, src: hdat ? exNameOf(hdat) : T('liqExAll') }); } catch (_) { out = null; }
+      try { out = liqCardCanvas(data, sym, cvEl, { tfKey: tf, tfLabel: tfLabel + zTxt, maxUsd: hdat ? hdat.maxUsd : 0, src: hdat ? exNameOf(hdat) : T('liqExAll') }); } catch (_) { out = null; }
       if (!out) { toast(T('capFail')); return; }
-      openWidgetCap(out.cv, out.name, liqShareText(data, sym, tfLabel));
+      openWidgetCap(out.cv, out.name, liqShareText(data, sym, tfLabel + zTxt));
     });
     /* 호버/드래그 — 마우스는 이동만으로, 터치는 누르거나 끌어서 상세 표시
        v4.9.9o · 십자가 드래그 중 페이지 스크롤 잠금 — 캔버스에 touch-action:none(CSS) +
-       포인터/터치 이벤트에서 preventDefault·stopPropagation 으로 스크롤·Pull-to-Refresh·탭 스와이프 차단 */
+       포인터/터치 이벤트에서 preventDefault·stopPropagation 으로 스크롤·Pull-to-Refresh·탭 스와이프 차단
+       v4.9.9p · 가로 시간축 확대·축소 — 두 손가락 핀치(1×~4×)·두 손가락 이동 팬·마우스 휠·더블탭/더블클릭 1× 리셋
+                확대 상태에서는 한 손가락 가로 드래그 = 가로 팬(과거↔최근) · 1×에서는 기존 십자가 드래그 그대로 */
     let activePtr = null;
+    const ptrs = new Map();   /* 터치 포인터 id → {x,y} — 2개 이상이면 핀치 줌 */
+    let pinch = null;         /* { d0, z0, idxA } */
+    let panDrag = null;       /* { id, x0, y0, l0, colW, moved } — 확대 상태 한 손가락 가로 팬 */
+    let lastTap = { t: 0, x: 0, y: 0 };
+    const ptrList = () => Array.from(ptrs.values());
+    function startPinch() {
+      const arr = ptrList();
+      const G = geo, hdat = curHeat();
+      if (arr.length < 2 || !G || !hdat) return;
+      const a = arr[0], b = arr[1];
+      const mid = (a.x + b.x) / 2;
+      pinch = {
+        d0: Math.max(14, Math.hypot(a.x - b.x, a.y - b.y)),
+        z0: zoomZ, l0: zoomL, NT: hdat.limit,
+        idxA: zoomL + ((mid - G.x0) / G.pw) * (G.f1 - G.f0),
+      };
+      panDrag = null; dragging = false; lastTap.t = 0;
+      if (hov) { hov = null; if (hovEl) hovEl.hidden = true; }
+    }
+    function movePinch() {
+      const arr = ptrList();
+      if (!pinch || arr.length < 2) return;
+      const G = geo, hdat = curHeat();
+      if (!G || !hdat) return;
+      const a = arr[0], b = arr[1];
+      const dist = Math.max(10, Math.hypot(a.x - b.x, a.y - b.y));
+      const mid = (a.x + b.x) / 2;
+      const NT = hdat.limit;
+      const nz = Math.max(1, Math.min(ZMAX, pinch.z0 * (dist / pinch.d0)));
+      const span = NT / nz;
+      const colW1 = G.pw / span;
+      const nl = pinch.idxA - ((mid - G.x0) / colW1);   /* 손가락 사이 중앙이 가리키던 시간 유지 */
+      zoomZ = nz;
+      zoomL = Math.max(0, Math.min(NT - span, nl));
+      updateZoomUi();
+      scheduleDraw();
+    }
     cvEl.addEventListener('pointerdown', (e) => {
-      if (activePtr !== null && activePtr !== e.pointerId) return;   /* 두 번째 손가락은 무시 */
-      activePtr = e.pointerId;
-      dragging = true;
-      try { cvEl.setPointerCapture(e.pointerId); } catch (_) {}
       if (e.cancelable) e.preventDefault();
       e.stopPropagation();
+      if (e.pointerType === 'mouse') {
+        activePtr = e.pointerId;
+        dragging = true;
+        try { cvEl.setPointerCapture(e.pointerId); } catch (_) {}
+        setHoverFromEvent(e);
+        return;
+      }
+      ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      try { cvEl.setPointerCapture(e.pointerId); } catch (_) {}
+      if (ptrs.size >= 2) { startPinch(); return; }
+      activePtr = e.pointerId;
+      dragging = true;
+      if (zoomZ > 1.0001 && geo && curHeat()) {
+        panDrag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, l0: zoomL, colW: geo.pw / Math.max(0.001, geo.f1 - geo.f0), moved: false };
+      } else panDrag = null;
       setHoverFromEvent(e);
     });
     cvEl.addEventListener('pointermove', (e) => {
       if (e.cancelable) e.preventDefault();
       e.stopPropagation();
-      if (e.pointerType === 'mouse' || (dragging && (activePtr === null || activePtr === e.pointerId))) setHoverFromEvent(e);
+      if (e.pointerType === 'mouse') {
+        setHoverFromEvent(e);
+        return;
+      }
+      if (!ptrs.has(e.pointerId)) return;
+      ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (ptrs.size >= 2 && pinch) { movePinch(); return; }
+      if (activePtr === e.pointerId && dragging) {
+        /* 확대 상태: 한 손가락 가로 드래그 = 가로 시간축 팬(오른쪽으로 끌면 과거, 왼쪽으로 끌면 최근) */
+        if (panDrag && panDrag.id === e.pointerId && zoomZ > 1.0001) {
+          const dx = e.clientX - panDrag.x0, dy = e.clientY - panDrag.y0;
+          if (!panDrag.moved && Math.abs(dx) > 5 && Math.abs(dx) > Math.abs(dy)) panDrag.moved = true;
+          if (panDrag.moved) {
+            const hdat = curHeat();
+            const NT = hdat ? hdat.limit : 0;
+            if (NT) {
+              const span = NT / zoomZ;
+              zoomL = Math.max(0, Math.min(NT - span, panDrag.l0 - dx / Math.max(0.001, panDrag.colW)));
+              if (hov) { hov = null; if (hovEl) hovEl.hidden = true; }
+              updateZoomUi();
+              scheduleDraw();
+              return;
+            }
+          }
+        }
+        setHoverFromEvent(e);
+      }
     });
     const endDrag = (e) => {
-      if (e && e.pointerId !== undefined && activePtr !== null && e.pointerId !== activePtr) return;
+      const id = e && e.pointerId;
+      if (id !== undefined && e.pointerType && e.pointerType !== 'mouse') {
+        if (!ptrs.has(id)) return;
+        ptrs.delete(id);
+        try { if (cvEl.hasPointerCapture && cvEl.hasPointerCapture(id)) cvEl.releasePointerCapture(id); } catch (_) {}
+        if (pinch) {
+          if (ptrs.size < 2) pinch = null;
+          if (ptrs.size === 1) {
+            /* 한 손가락이 남았다 — 남은 손가락으로 이어서 팬/십자가 가능하게 */
+            const rest = Array.from(ptrs.entries())[0];
+            activePtr = rest[0]; dragging = true;
+            panDrag = (zoomZ > 1.0001 && geo && curHeat())
+              ? { id: rest[0], x0: rest[1].x, y0: rest[1].y, l0: zoomL, colW: geo.pw / Math.max(0.001, geo.f1 - geo.f0), moved: true }
+              : null;
+          } else if (ptrs.size === 0) { activePtr = null; dragging = false; panDrag = null; }
+          return;
+        }
+        const wasPan = !!(panDrag && panDrag.moved);
+        if (activePtr === id) { activePtr = null; dragging = false; panDrag = null; }
+        /* v4.9.9p · 더블탭 = 1× 리셋 (확대 상태에서만 · 팬 드래그 뒤에는 제외) */
+        if (e.type === 'pointerup' && !wasPan && zoomZ > 1.0001) {
+          const now = Date.now();
+          if (now - lastTap.t < 330 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 30) {
+            lastTap.t = 0; resetZoom();
+          } else { lastTap.t = now; lastTap.x = e.clientX; lastTap.y = e.clientY; }
+        }
+        return;
+      }
+      if (id !== undefined && activePtr !== null && id !== activePtr) return;
       dragging = false;
       activePtr = null;
-      if (e && e.pointerId !== undefined) {
-        try { if (cvEl.hasPointerCapture && cvEl.hasPointerCapture(e.pointerId)) cvEl.releasePointerCapture(e.pointerId); } catch (_) {}
+      panDrag = null;
+      if (id !== undefined) {
+        try { if (cvEl.hasPointerCapture && cvEl.hasPointerCapture(id)) cvEl.releasePointerCapture(id); } catch (_) {}
       }
     };
     cvEl.addEventListener('pointerup', endDrag);
     cvEl.addEventListener('pointercancel', endDrag);
     cvEl.addEventListener('lostpointercapture', endDrag);
     cvEl.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !dragging) clearHover(); });
+    /* v4.9.9p · PC 마우스 휠 = 가로 시간축 확대/축소(커서 위치 기준) · 더블클릭 = 1× 리셋 */
+    cvEl.addEventListener('wheel', (e) => {
+      if (!curHeat() || !geo) return;
+      if (e.cancelable) e.preventDefault();
+      e.stopPropagation();
+      const rect = cvEl.getBoundingClientRect();
+      const ax = e.clientX - rect.left;
+      const dy = Math.max(-180, Math.min(180, e.deltaY));
+      if (!dy) return;
+      const factor = Math.exp(-dy * 0.0016);   /* 휠 위(음수) = 확대 */
+      setZoomTo(zoomZ * factor, ax);
+    }, { passive: false });
+    cvEl.addEventListener('dblclick', (e) => {
+      if (e.cancelable) e.preventDefault();
+      resetZoom();
+    });
     /* 터치 기본 동작(세로 스크롤·당겨서 새로고침·시장 탭 가로 스와이프)을 캔버스 안에서 차단 */
     const blockTouch = (e) => {
       if (e.cancelable) e.preventDefault();
@@ -12025,6 +12302,8 @@
     applyFold();
     applyHelp();
     paintTfBtns();
+    updateZoomUi();
+    ensureTfChipVisible();
     syncVisible();
     setTimeout(syncVisible, 600);
 
@@ -12036,10 +12315,14 @@
       tf: () => tf,
       data: () => data,
       heat: () => curHeat(),
-      setTf(t) { if (TF_KEYS.indexOf(t) >= 0 && t !== tf) { tf = t; store('liq.tf', tf); paintTfBtns(); scheduleDraw(); loadHeat(false); } },
-      setSym(s) { if ((s === 'BTC' || s === 'ETH') && s !== sym) { sym = s; store('liq.sym', sym); if (data) paintAll(); paintTfBtns(); scheduleDraw(); loadHeat(false); } },
+      setTf(t) { if (TF_KEYS.indexOf(t) >= 0 && t !== tf) { tf = t; store('liq.tf', tf); zoomZ = 1; zoomL = 0; if (hov) { hov = null; if (hovEl) hovEl.hidden = true; } paintTfBtns(); ensureTfChipVisible(); updateZoomUi(); scheduleDraw(); loadHeat(false); } },
+      setSym(s) { if ((s === 'BTC' || s === 'ETH') && s !== sym) { sym = s; store('liq.sym', sym); zoomZ = 1; zoomL = 0; paintTfBtns(); updateZoomUi(); if (data) paintAll(); scheduleDraw(); loadHeat(false); } },
       hoverAt(i, b) { hov = { i: i, b: b }; scheduleDraw(); },
       clearHover: clearHover,
+      zoom() { const h = curHeat(); return { z: zoomZ, left: zoomL, visible: h ? h.limit / zoomZ : 0, total: h ? h.limit : 0 }; },
+      setZoom(z) { setZoomTo(z); return zoomZ; },
+      pan(f) { panBy(f); return zoomL; },
+      resetZoom: resetZoom,
       help(open) { helpOpen = open === undefined ? !helpOpen : !!open; if (helpOpen && fold) { fold = false; store('liq.fold', fold); applyFold(); scheduleDraw(); } applyHelp(); return helpOpen; },
       destroy() {
         alive = false;

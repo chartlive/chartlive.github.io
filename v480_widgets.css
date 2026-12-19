@@ -935,9 +935,10 @@ body:has(.w480-rk100-wrap) #capModal{ z-index:260 !important; }
 .w480-liq-tools{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:10px 0 8px; }
 .w480-liq-seg{ flex:1 1 auto; margin:0; }
 .w480-liq-seg button{ font-size:11.5px; }
-/* v4.9.9f · 타임프레임 6종(24시간·3일·1주·일봉·주봉·월봉) — 모바일에서는 둘째 줄에 6칩 균등 배치 */
-.w480-liq-tfseg{ order:3; flex:1 1 100%; margin:0; }
-.w480-liq-tfseg button{ flex:1 1 0; padding:0 3px; font-size:10.5px; white-space:nowrap; }
+/* v4.9.9p · 타임프레임 9종(5분·15분·1시간·24시간·3일·1주·일봉·주봉·월봉) — 모바일에서는 가로 스크롤 칩 */
+.w480-liq-tfseg{ order:3; flex:1 1 100%; margin:0; flex-wrap:nowrap; overflow-x:auto; overscroll-behavior-x:contain; -webkit-overflow-scrolling:touch; scrollbar-width:none; touch-action:pan-x; }
+.w480-liq-tfseg::-webkit-scrollbar{ display:none; }
+.w480-liq-tfseg button{ flex:0 0 auto; min-width:44px; padding:0 8px; font-size:10.5px; white-space:nowrap; }
 .w480-liq-fold{ flex:0 0 auto; height:30px; padding:0 9px; border-radius:9px; background:var(--w480-card2); border:1px solid var(--w480-line); color:var(--w480-tx2); font-size:10.5px; font-weight:800; white-space:nowrap; }
 /* v4.9.9f · ❓ 보는 법 토글 + 가이드 박스(기본 접힘) */
 .w480-liq-helpbtn{ flex:0 0 auto; height:30px; padding:0 9px; border-radius:9px; background:rgba(124,58,237,.16); border:1px solid rgba(190,150,255,.36); color:var(--w480-tx); font-size:10.5px; font-weight:800; white-space:nowrap; }
@@ -990,6 +991,16 @@ body:has(.w480-rk100-wrap) #capModal{ z-index:260 !important; }
 .w480-liq-mapwrap{ position:relative; margin-top:6px; width:100%; min-width:0; background:#23073f; border:1px solid rgba(160,110,255,.30); border-radius:12px; padding:6px 6px 4px; overflow:hidden; }
 /* v4.9.9o · 십자가 드래그 중 페이지 스크롤·Pull-to-Refresh·탭 스와이프 잠금 — touch-action:none + 선택 방지 */
 .w480-liq-cv{ display:block; width:100%; height:320px; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; cursor:crosshair; border-radius:8px; }
+/* v4.9.9p · 가로 시간축 확대·축소 — 히트맵 상단 플로팅 버튼바(← → / − 1.0× ＋ ↺) */
+.w480-liq-zoombar{ display:flex; align-items:center; justify-content:space-between; gap:6px; padding:1px 2px 6px; }
+.w480-liq-zgrp{ display:inline-flex; align-items:center; gap:4px; }
+.w480-liq-zbtn{ display:inline-flex; align-items:center; justify-content:center; min-width:26px; height:24px; padding:0 6px; border-radius:7px; background:rgba(124,58,237,.24); border:1px solid rgba(190,150,255,.44); color:#f1e8ff; font-size:12px; font-weight:850; line-height:1; cursor:pointer; touch-action:manipulation; }
+.w480-liq-zbtn:active{ transform:scale(.94); }
+.w480-liq-zbtn:disabled{ opacity:.32; cursor:default; }
+.w480-liq-zval{ min-width:36px; text-align:center; font-size:10.5px; font-weight:850; color:#fde68a; font-variant-numeric:tabular-nums; }
+.w480-liq.zoomed .w480-liq-mapwrap{ border-color:rgba(253,224,71,.45); }
+.w480-liq-zoomhint{ margin:5px 0 0; padding:5px 8px; border-radius:8px; background:rgba(124,58,237,.2); border:1px solid rgba(190,150,255,.36); font-size:9.5px; line-height:1.45; font-weight:750; color:#f3e8ff; word-break:keep-all; }
+.w480-liq-zoomhint[hidden]{ display:none; }
 .w480-liq-hov{ position:absolute; z-index:3; min-width:136px; max-width:200px; padding:6px 8px 6px; border-radius:9px; background:rgba(24,8,46,.95); border:1px solid rgba(190,150,255,.5); box-shadow:0 8px 22px rgba(0,0,0,.5); color:#f1e8ff; font-size:9.5px; line-height:1.55; font-weight:700; pointer-events:none; }
 .w480-liq-hov[hidden]{ display:none; }
 .w480-liq-hov .h-time{ font-size:10px; font-weight:850; color:#fde68a; letter-spacing:-.1px; font-variant-numeric:tabular-nums; }

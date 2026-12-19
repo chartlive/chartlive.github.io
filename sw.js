@@ -170,8 +170,14 @@
  *          pointerdown/pointermove·touchstart/touchmove preventDefault·stopPropagation(스크롤·Pull-to-Refresh·탭 좌우 스와이프 차단) ·
  *          setPointerCapture/releasePointerCapture 안전 해제 · 히트맵 바깥 영역은 기존처럼 위아래 스크롤 —
  *          전 ?v= 쿼리 4.9.9o · 캐시 ml-v4.9.9o.
+ * v4.9.9p: 🔍 거래소 종합 청산맵 분봉·확대축소 — 워커 /crypto/liq-heatmap 에 5m(5분×96=8시간)·15m(15분×96=24시간)·1h(1H×96=4일)
+ *          워커 v1.9.11 · 타임프레임 칩 9종(5분·15분·1시간·24시간·3일·1주·일봉·주봉·월봉 · 모바일 가로 스크롤) ·
+ *          가로 시간축 확대·축소 1×~4× — ＋/－/↺/←/→ 버튼 · 핀치 줌 · 마우스 휠 · 더블탭/더블클릭 1× 리셋 ·
+ *          확대 시 한 손가락 가로 드래그/두 손가락 이동으로 팬 · 보이는 가격대로 Y축 재스케일 · 캔들·히트맵·툴팁 정렬 ·
+ *          캡처 카드에 선택 기간·배율 반영 · 십자가 드래그 스크롤 잠금 유지 —
+ *          전 ?v= 쿼리 4.9.9p · 캐시 ml-v4.9.9p.
  */
-const VERSION = 'ml-v4.9.9o';
+const VERSION = 'ml-v4.9.9p';
 const SHELL = [
   './',
   './index.html',

@@ -6081,8 +6081,13 @@ async function cryptoLiq() {
        · 긴 봉은 반감기도 봉 길이에 맞춰 늘리고(1d 30일 · 1w 26주 · 1m 18개월),
          레버리지 티어를 100x/50x/25x/15x/10x/5x/3x 로 분산 — 1w·1m 은 낮은 레버리지(5x~25x)에 더 넓게
    ─ 캐시: liqCache(Edge Cache + 전역 메모리 · KV 쓰기 0) — 24h 30초 / 3d 60초 / 7d·1d 120초 / 1w 300초 / 1m 600초
+   ─ v4.9.9p · 분봉/시간봉 추가 — 5m(5m×96 = 최근 8시간 · ttl 30초) · 15m(15m×96 = 최근 24시간 · ttl 30초)
+       · 1h(1H×96 = 최근 4일 · ttl 60초) · 기존 거래소 종합 합산·실청산 보정·160구간 로직 그대로 재사용
    ═══════════════════════════════════════════════════════════════ */
 const LH_TF = {
+  '5m':  { bar: '5m',  bg: '5m',  gate: '5m',  cb: 300,   limit: 96,  stepMs: 5 * 60 * 1000,         ttl: 30000,  keep: 900  },
+  '15m': { bar: '15m', bg: '15m', gate: '15m', cb: 900,   limit: 96,  stepMs: 15 * 60 * 1000,        ttl: 30000,  keep: 900  },
+  '1h':  { bar: '1H',  bg: '1H',  gate: '1h',  cb: 3600,  limit: 96,  stepMs: 60 * 60 * 1000,        ttl: 60000,  keep: 900  },
   '24h': { bar: '15m', bg: '15m', gate: '15m', cb: 900,   limit: 96,  stepMs: 15 * 60 * 1000,        ttl: 30000,  keep: 900  },
   '3d':  { bar: '30m', bg: '30m', gate: '30m', cb: 900,   limit: 144, stepMs: 30 * 60 * 1000,        ttl: 60000,  keep: 900  },
   '7d':  { bar: '1H',  bg: '1H',  gate: '1h',  cb: 3600,  limit: 168, stepMs: 60 * 60 * 1000,        ttl: 120000, keep: 1200 },
@@ -6440,7 +6445,7 @@ function lhBuild(candles, tf, realRows, src) {
   for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
   const matrix = btoa(bin);
   return {
-    ok: true, v: '4.9.9m', sym: '', tf, src: src || 'OKX',
+    ok: true, v: '4.9.9p', sym: '', tf, src: src || 'OKX',
     bar: LH_TF[tf].bar, stepMs, limit: T, bins,
     t0, t1,
     pMin: +pMin.toFixed(2), pMax: +pMax.toFixed(2),
@@ -6525,7 +6530,7 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders() });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.9.10', site: '4.9.9m', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.9.11', site: '4.9.9p', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           kv: !!env.KIS_KV, ai: !!env.AI, aiModel: AI_OK_MODEL || '', gemini: geminiKeys(env).length, plazaAdmin: !!env.PLAZA_ADMIN_PIN,
           feats: ['hangang', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'plaza/admin', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'prayer/seeds', 'translate', 'ai/chat', 'share', 'report/daily', 'report/cron', 'short', 'report/v484', 'report/8slot', 'report/live', 'report/list', 'fut_intraday', 'fut_night', 'fut_night_close', 'cftc', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'hk_spark'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
@@ -6779,7 +6784,7 @@ export default {
         return jbody(d, 200, { 'cache-control': 'public, max-age=' + (d && d.ok ? 5 : 2) });
       }
 
-      /* ── v4.9.8 · 💥 코인글래스 스타일 청산 히트맵 : /crypto/liq-heatmap?sym=BTC|ETH&tf=24h|3d|7d|1d|1w|1m (KV 쓰기 0) ── */
+      /* ── v4.9.8 · 💥 코인글래스 스타일 청산 히트맵 : /crypto/liq-heatmap?sym=BTC|ETH&tf=5m|15m|1h|24h|3d|7d|1d|1w|1m (KV 쓰기 0) ── */
       if (p === '/crypto/liq-heatmap') {
         const tf = lhTf(url.searchParams.get('tf'));
         const sym = lhSym(url.searchParams.get('sym'));
