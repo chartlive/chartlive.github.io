@@ -45,7 +45,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '4.9.7';
+  const VERSION = '4.9.8';
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
   /* ── 전역 ctx ─────────────────────────────────────────── */
@@ -593,12 +593,15 @@
     gmReturn: ['수익률', 'Return', '收益率', 'リターン'],
     toolsTitle: ['부가 도구', 'Extra tools', '附加工具', '便利ツール'],
     toolsSub: ['물타기 계산기 · 60초 단타 챌린지', 'Averaging calculator · 60 s scalp game', '补仓计算器 · 60秒短线游戏', 'ナンピン計算・60秒スキャルプ'],
-    /* 💥 v4.9.2 · BTC·ETH 4대 거래소 종합 청산맵 */
-    liqTitle: ['BTC·ETH 4대 거래소 종합 청산맵', 'BTC·ETH 4-exchange liq map', 'BTC·ETH 四大交易所清算地图', 'BTC・ETH 4大取引所 清算マップ'],
-    liqSub: ['4대 거래소 공개 스트림 종합', '4-exchange public streams', '四大交易所公开数据', '4大取引所 公開ストリーム'],
+    /* 💥 v4.9.2 · BTC·ETH 4대 거래소 종합 청산맵 → v4.9.8 코인글래스 스타일 청산 히트맵 */
+    liqTitle: ['청산 히트맵', 'Liquidation Heatmap', '清算热力图', '清算ヒートマップ'],
+    liqSub: ['선물 캔들 · 청산 추정', 'Perp candles · liq estimate', '永续K线 · 清算估算', '先物足 · 清算推定'],
     liqAsOf: ['갱신', 'Updated', '更新', '更新'],
     liqFold: ['접기', 'Fold', '收起', '折りたたむ'],
     liqUnfold: ['펼치기', 'Open', '展开', '開く'],
+    liqTf24: ['24시간', '24h', '24小时', '24時間'],
+    liqTf3d: ['3일', '3d', '3天', '3日'],
+    liqTf7d: ['1주', '1w', '1周', '1週'],
     liqWin1h: ['1시간', '1h', '1小时', '1時間'],
     liqWin4h: ['4시간', '4h', '4小时', '4時間'],
     liqWin24h: ['24시간', '24h', '24小时', '24時間'],
@@ -606,8 +609,18 @@
     liqLong: ['롱', 'Long', '多', 'ロング'],
     liqShort: ['숏', 'Short', '空', 'ショート'],
     liqGaugeAll: ['4대 거래소 전체(모든 코인) 기준 · 롱/숏 비율은 청산 금액 기준', 'All coins on the 4 exchanges · long/short share by USD liquidated', '四大交易所全部币种 · 多空比例为清算金额占比', '4大取引所の全コイン・ロング/ショート比率は清算額ベース'],
-    liqMapT: ['가격대별 청산 집중 구간', 'Liquidation clusters by price', '价格区间清算集中区', '価格帯別 清算集中ゾーン'],
-    liqMapS: ['현재가 기준 ±10% · 세로=청산 물량($) · 0.5% 구간', '±10% from last · vertical = liq USD · 0.5% buckets', '现价±10% · 纵轴=清算金额 · 0.5%区间', '現在値±10%・縦=清算額($)・0.5%刻み'],
+    liqMapT: ['청산 히트맵', 'Liquidation heatmap', '清算热力图', '清算ヒートマップ'],
+    liqMapS: ['시간 × 가격(96구간) · 청산 추정량(USD)', 'Time × price (96 bins) · estimated liq (USD)', '时间×价格(96区间) · 清算估算量(USD)', '時間×価格(96区分)・清算推定量(USD)'],
+    liqLegendHeat: ['낮음~높음 청산 추정', 'Low→High liq estimate', '低→高 清算估算', '低〜高 清算推定'],
+    liqLegendCandle: ['캔들 ({src})', 'Candles ({src})', 'K线 ({src})', 'ローソク ({src})'],
+    liqLegendNote: ['추정치 · 참고용', 'Estimate · reference', '估算 · 仅供参考', '推定値・参考用'],
+    liqOhlcO: ['시', 'O', '开', '始'],
+    liqOhlcH: ['고', 'H', '高', '高'],
+    liqOhlcL: ['저', 'L', '低', '安'],
+    liqOhlcC: ['종', 'C', '收', '終'],
+    liqHoverLiq: ['청산 추정', 'Est. liq', '清算估算', '清算推定'],
+    liqHeatWait: ['히트맵 불러오는 중…', 'Loading heatmap…', '正在加载热力图…', 'ヒートマップ読み込み中…'],
+    liqHeatErr: ['히트맵을 못 불러왔어요', 'Heatmap unavailable', '无法加载热力图', 'ヒートマップを取得できません'],
     liqLegendShort: ['숏 청산 (현재가 위 · 초록)', 'Short liq (above price · green)', '空头清算（现价上方·绿）', 'ショート清算（現在値の上・緑）'],
     liqLegendLong: ['롱 청산 (현재가 아래 · 빨강)', 'Long liq (below price · red)', '多头清算（现价下方·红）', 'ロング清算（現在値の下・赤）'],
     liqLegendCum: ['누적 청산 곡선', 'Cumulative liq curve', '累计清算曲线', '累積清算カーブ'],
@@ -616,7 +629,7 @@
     liqCum: ['누적', 'cum.', '累计', '累積'],
     liqLegendEst: ['레버리지 추정', 'Leverage estimate', '杠杆估算', 'レバレッジ推定'],
     liqCur: ['현재가', 'Last', '现价', '現在値'],
-    liqTapHint: ['막대를 누르면 구간 상세가 표시돼요', 'Tap a bar for bucket details', '点击柱条查看区间明细', 'バーをタップで詳細表示'],
+    liqTapHint: ['히트맵을 누르거나 움직이면 시간·가격 상세가 표시돼요', 'Tap or drag on the heatmap for time and price details', '点击或拖动热力图查看时间与价格明细', 'ヒートマップをタップ・なぞると時間と価格の詳細を表示'],
     liqNone: ['최근 청산 없음', 'no recent liquidations', '近期无清算', '直近の清算なし'],
     liqEstT: ['레버리지 추정 청산 구간', 'Estimated liquidation zones by leverage', '杠杆估算清算区', 'レバレッジ別 推定清算ゾーン'],
     liqEstS: ['OI · OKX 롱숏비율 기반 추정 (참고값)', 'Estimated from OI · OKX long/short ratio (reference)', '基于 OI · OKX 多空比估算（参考）', 'OI・OKX ロングショート比から推定（参考値）'],
@@ -633,7 +646,7 @@
     liqWin1: ['1h 청산', '1h liq', '1h清算', '1h清算'],
     liqWin24: ['24h 청산', '24h liq', '24h清算', '24h清算'],
     liqFail: ['청산 데이터를 못 불러왔어요', 'Could not load liquidation data', '无法加载清算数据', '清算データを取得できません'],
-    liqSrc: ['출처: Binance·Bybit·OKX·Bitget 4대 거래소 공개 스트림 종합 (liquidation.lol) · OKX 5분 롱숏비율 · Bitget/OKX 미결제약정 · 레버리지 추정 구간은 OI·롱숏비율·유지보수 0.5% 가정으로 계산한 참고값입니다.', 'Source: Binance·Bybit·OKX·Bitget public streams (liquidation.lol) · OKX 5m long/short ratio · Bitget/OKX open interest. Leverage zones are estimates from OI, ratio and a 0.5% maintenance-margin assumption.', '来源：Binance·Bybit·OKX·Bitget 公开数据 (liquidation.lol) · OKX 5分钟多空比 · Bitget/OKX 未平仓合约。杠杆区为基于 OI、多空比与0.5%维持保证金的估算参考。', '出典: Binance・Bybit・OKX・Bitget 公開ストリーム (liquidation.lol)・OKX 5分ロングショート比・Bitget/OKX 建玉。レバレッジ推定はOI・比率・維持証拠金0.5%前提の参考値です。'],
+    liqSrc: ['출처: Binance·Bybit·OKX·Bitget 4대 거래소 공개 스트림 종합 (liquidation.lol) · OKX 5분 롱숏비율 · Bitget/OKX 미결제약정. 청산 히트맵은 OKX·Gate·Bitget·Coinbase 캔들 거래대금에 레버리지 가중치(5~100x)·유지증거금 0.5% 가정을 적용해 계산한 추정치(참고용)이며 실제 청산 규모와 다를 수 있습니다.', 'Source: Binance·Bybit·OKX·Bitget public streams (liquidation.lol) · OKX 5m long/short ratio · Bitget/OKX open interest. The heatmap is an estimate from OKX·Gate·Bitget·Coinbase candle turnover with leverage weights (5–100x) and a 0.5% maintenance-margin assumption; it is for reference only.', '来源：Binance·Bybit·OKX·Bitget 公开数据 (liquidation.lol) · OKX 5分钟多空比 · Bitget/OKX 未平仓合约。清算热力图基于 OKX·Gate·Bitget·Coinbase K线成交额，按杠杆权重(5–100x)与0.5%维持保证金估算，仅供参考。', '出典: Binance・Bybit・OKX・Bitget 公開ストリーム (liquidation.lol)・OKX 5分ロングショート比・Bitget/OKX 建玉。清算ヒートマップは OKX・Gate・Bitget・Coinbase のローソク足売買代金にレバレッジ比重(5〜100x)・維持証拠金0.5%前提を適用した推定値（参考用）です。'],
     dDay: ['일', 'Sun', '日', '日'], dMon: ['월', 'Mon', '一', '月'], dTue: ['화', 'Tue', '二', '火'],
     dWed: ['수', 'Wed', '三', '水'], dThu: ['목', 'Thu', '四', '木'], dFri: ['금', 'Fri', '五', '金'], dSat: ['토', 'Sat', '六', '土'],
   };
@@ -3022,13 +3035,15 @@
     return { cv, name: 'market-live-rank100-' + (o.type === 'value' ? 'value' : 'up') + '-' + kstYmdCompact() + '-' + kstHM().replace(':', '') + '.png' };
   }
 
-  /* 💥 BTC·ETH 종합 청산맵 캡처 카드 — 1080px 폭 · 다크&골드 */
-  function liqCardCanvas(d, sym, mapCv) {
+  /* 💥 청산 히트맵 캡처 카드 — 1080px 폭 · 다크&골드 (v4.9.8: 히트맵 + 기간 + 현재가 + 브랜딩) */
+  function liqCardCanvas(d, sym, mapCv, info) {
     const W = 432, PAD = 20, inner = W - PAD * 2;
     const a = (d && d.assets && d.assets[sym]) || {};
     const m = (d && d.market) || {};
     const ts = (d && d.ts) || Date.now();
-    const mapAspect = (mapCv && mapCv.width && mapCv.height) ? (mapCv.height / mapCv.width) : (290 / 340);
+    const inf = info || {};
+    const tfLabel = inf.tfLabel || T('liqTf24');
+    const mapAspect = (mapCv && mapCv.width && mapCv.height) ? (mapCv.height / mapCv.width) : (320 / 344);
     const mapH = Math.round((inner - 12) * mapAspect);
     const wTop = 160, wH = 84;
     const mapHeadTop = wTop + wH + 16;
@@ -3039,8 +3054,8 @@
     const { cv, g } = capBase(W, H);
     capBrandRow(g, W, PAD, 38, T('liqAsOf') + ' ' + kstHMS(ts));
     capGoldTitle(g, '💥 ' + T('liqTitle'), PAD, 76, 22, inner - 12);
-    g.fillStyle = '#b9a982'; g.font = '700 10.5px ' + FONT; g.textAlign = 'left';
-    g.fillText(T('liqSub'), PAD, 96);
+    g.fillStyle = '#b9a982'; g.font = '800 10.5px ' + FONT; g.textAlign = 'left';
+    g.fillText(sym + '/USDT · ' + tfLabel + ' · ' + T('liqSub'), PAD, 96);
     /* 현재가 · 등락률 · 출처 */
     g.fillStyle = '#fff4d6'; g.font = '900 30px ' + FONT; g.textAlign = 'left';
     const pxStr = pxTxt(a.price);
@@ -3090,14 +3105,16 @@
       g.fillStyle = '#b9a982'; g.font = '700 8px ' + FONT;
       g.fillText(T('liqLong') + ' ' + Math.round(pct) + '% · ' + T('liqShort') + ' ' + (100 - Math.round(pct)) + '%', x + 9, wTop + 75);
     });
-    /* 청산맵 제목 */
+    /* 히트맵 제목 — 코인/기간 + 스케일 */
     g.textAlign = 'left'; g.fillStyle = '#f5c451'; g.font = '850 12px ' + FONT;
-    g.fillText(sym + ' · ' + T('liqMapT'), PAD, mapHeadTop + 12);
-    const ms = sjFit(g, T('liqMapS'), inner * 0.62, 8.6, 700, 6.5);
-    g.fillStyle = '#8a7a57'; g.font = '700 ' + ms.size + 'px ' + FONT; g.textAlign = 'right';
-    g.fillText(ms.text, W - PAD, mapHeadTop + 12);
-    g.textAlign = 'left';
-    /* 청산맵 캔버스 이미지 */
+    const mTitle = sym + '/USDT · ' + tfLabel + ' · ' + T('liqMapT');
+    g.fillText(mTitle, PAD, mapHeadTop + 12);
+    if (inf.maxUsd > 0) {
+      g.fillStyle = '#8a7a57'; g.font = '800 8.8px ' + FONT; g.textAlign = 'right';
+      g.fillText(T('liqLegendNote') + ' · max ' + usdShort(inf.maxUsd), W - PAD, mapHeadTop + 12);
+      g.textAlign = 'left';
+    }
+    /* 히트맵 캔버스 이미지 */
     capRound(g, PAD, mapTop, inner, panelH, 12);
     g.fillStyle = 'rgba(245,196,81,0.035)'; g.fill();
     g.strokeStyle = 'rgba(245,196,81,0.22)'; g.lineWidth = 1; g.stroke();
@@ -3106,21 +3123,28 @@
       g.drawImage(mapCv, 0, 0, mapCv.width, mapCv.height, PAD + 6, mapTop + 6, inner - 12, mapH);
       g.restore();
     }
-    /* 범례 */
+    /* 범례 — 컬러 미니 바(낮음→높음 청산 추정) + 캔들(OKX) + 추정치·참고용 배지 */
     let lx = PAD;
-    [['#ef4444', T('liqCardLegLong')], ['#22c55e', T('liqCardLegShort')], ['#ffd68a', T('liqLegendCum')]].forEach(([col, label]) => {
-      g.fillStyle = col; capRound(g, lx, legendY - 7, 8, 8, 2); g.fill();
-      g.fillStyle = '#b9a982'; g.font = '700 9px ' + FONT; g.textAlign = 'left';
-      g.fillText(label, lx + 12, legendY);
-      lx += 12 + g.measureText(label).width + 12;
-    });
+    const gradW = 56, gradH = 7;
+    const gr = g.createLinearGradient(lx, 0, lx + gradW, 0);
+    for (let i = 0; i <= 10; i++) gr.addColorStop(i / 10, lhColorCss(i / 10));
+    capRound(g, lx, legendY - 7, gradW, gradH, 3); g.fillStyle = gr; g.fill();
+    lx += gradW + 6;
+    g.fillStyle = '#b9a982'; g.font = '700 9px ' + FONT; g.textAlign = 'left';
+    g.fillText(T('liqLegendHeat'), lx, legendY);
+    lx += g.measureText(T('liqLegendHeat')).width + 12;
+    g.fillStyle = '#22c55e'; capRound(g, lx, legendY - 8, 4, 9, 1); g.fill();
+    g.fillStyle = '#ef4444'; capRound(g, lx + 5, legendY - 6, 4, 7, 1); g.fill();
+    lx += 13;
+    g.fillStyle = '#b9a982'; g.font = '700 9px ' + FONT;
+    g.fillText(T('liqLegendCandle', { src: inf.src || 'OKX' }), lx, legendY);
     capFooter(g, W, PAD, H - 24);
-    return { cv, name: 'market-live-liq-' + sym.toLowerCase() + '-' + kstYmdCompact() + '-' + kstHM().replace(':', '') + '.png' };
+    return { cv, name: 'market-live-liq-' + sym.toLowerCase() + '-' + (inf.tfKey || '24h') + '-' + kstYmdCompact() + '-' + kstHM().replace(':', '') + '.png' };
   }
-  function liqShareText(d, sym) {
+  function liqShareText(d, sym, tfLabel) {
     const a = (d && d.assets && d.assets[sym]) || {};
     const m = (d && d.market) || {};
-    const lines = ['💥 ' + T('liqTitle') + ' · ' + sym, pxTxt(a.price) + ' (' + fmtPct(isNum(a.chg24h) ? a.chg24h : NaN) + ')']; 
+    const lines = ['💥 ' + T('liqTitle') + ' · ' + sym + '/USDT' + (tfLabel ? ' · ' + tfLabel : ''), pxTxt(a.price) + ' (' + fmtPct(isNum(a.chg24h) ? a.chg24h : NaN) + ')']; 
     lines.push(T('liqRatio') + ' ' + (a.ratio && isNum(a.ratio.v) ? fmt(a.ratio.v, 2) : '–') + ' · ' + T('liqOi') + ' ' + (a.oi && isNum(a.oi.usd) ? usdShort(a.oi.usd) : '–'));
     LIQ_WIN_KEYS.forEach(([k, tk]) => {
       const w = m[k] || {};
@@ -11012,9 +11036,13 @@
   }
 
   /* ══════════════════════════════════════════════════════════════════
-     v4.9.2 · 💥 BTC·ETH 4대 거래소 종합 청산맵 (시장 > 암호화폐 탭)
-     ─ 워커 GET /crypto/liq : Binance·Bybit·OKX·Bitget 공개 스트림 종합
-       + OKX 5분 롱숏비율 + Bitget 미결제약정 + 현재가
+     v4.9.8 · 💥 코인글래스 스타일 청산 히트맵 (시장 > 암호화폐 탭)
+     ─ 워커 GET /crypto/liq : 4대 거래소 청산 통계·롱숏비율·OI·실시간 피드
+     ─ 워커 GET /crypto/liq-heatmap?sym=BTC|ETH&tf=24h|3d|7d :
+       OKX·Gate·Bitget·Coinbase 캔들 + 시간×가격(96구간) 청산 히트맵(0~255 base64)
+     ─ 캔버스: 보라→청록→라임→형광노랑 컬러맵 위 캔들스틱 (워터마크 없음)
+       · 왼쪽 컬러바(0~maxUsd) · 오른쪽 가격축+현재가 배지 · 아래 KST 시간축
+       · 호버/드래그 크로스헤어 + 툴팁(시간·OHLC·청산 추정 USD)
      ─ app.js / index.html / styles.css 를 건드리지 않는다.
        #view-market 안(#list 바로 위)에 호스트를 꽂고, #tabs 의 .tab.on 이
        coin 일 때만 보여준다(MutationObserver). 코인 탭을 벗어나면 숨김.
@@ -11023,7 +11051,77 @@
   const LIQ_FONT = "'Pretendard', -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif";
   const LIQ_COL = { short: '#22c55e', long: '#ef4444', amber: '#f59e0b' };
   const LIQ_WIN_KEYS = [['w1h', 'liqWin1h'], ['w4h', 'liqWin4h'], ['w24h', 'liqWin24h']];
-
+  /* v4.9.8 · 코인글래스/Viridis 스타일 컬러맵 정지점 — 0(딥 퍼플) → 1(형광 옐로우) */
+  const LH_STOPS = [[0.00, [40, 9, 70]], [0.18, [61, 33, 115]], [0.38, [40, 96, 142]], [0.58, [33, 158, 140]], [0.80, [103, 209, 95]], [1.00, [253, 231, 37]]];
+  const LH_GAMMA = 1.6;   /* byte/255 → 컬러 위치 (어두운 배경에 밝은 띠가 도드라지게 파워 매핑) */
+  let LH_LUT = null;
+  function lhLut() {
+    if (LH_LUT) return LH_LUT;
+    const lut = new Uint8Array(256 * 3);
+    const S = LH_STOPS;
+    for (let i = 0; i < 256; i++) {
+      const t = i / 255;
+      let a = S[0], b = S[S.length - 1];
+      for (let k = 0; k < S.length - 1; k++) { if (t <= S[k + 1][0]) { a = S[k]; b = S[k + 1]; break; } }
+      const f = b[0] === a[0] ? 0 : Math.max(0, Math.min(1, (t - a[0]) / (b[0] - a[0])));
+      lut[i * 3] = Math.round(a[1][0] + (b[1][0] - a[1][0]) * f);
+      lut[i * 3 + 1] = Math.round(a[1][1] + (b[1][1] - a[1][1]) * f);
+      lut[i * 3 + 2] = Math.round(a[1][2] + (b[1][2] - a[1][2]) * f);
+    }
+    LH_LUT = lut;
+    return lut;
+  }
+  /* f = 0..1 (값 비율, 루트 스케일 byte/255 기준) → 같은 감마를 적용한 CSS 색 */
+  function lhColorCss(f) {
+    const lut = lhLut();
+    const t = Math.pow(Math.max(0, Math.min(1, f)), LH_GAMMA);
+    const li = Math.round(t * 255) * 3;
+    return 'rgb(' + lut[li] + ',' + lut[li + 1] + ',' + lut[li + 2] + ')';
+  }
+  function lhDecode(h) {
+    const n = (h && h.limit ? h.limit : 0) * (h && h.bins ? h.bins : 0);
+    const out = new Uint8Array(n);
+    try {
+      const bin = atob(String((h && h.matrix) || ''));
+      const m = Math.min(n, bin.length);
+      for (let i = 0; i < m; i++) out[i] = bin.charCodeAt(i);
+    } catch (_) {}
+    return out;
+  }
+  /* 시간×가격 바이트 매트릭스를 T×bins 픽셀 캔버스로 (위=고가, 아래=저가) */
+  function lhHeatCanvas(h) {
+    const T = h.limit, bins = h.bins;
+    const cv = document.createElement('canvas');
+    cv.width = T; cv.height = bins;
+    const ctx = cv.getContext('2d');
+    if (!ctx) return cv;
+    const img = ctx.createImageData(T, bins);
+    const d = img.data, lut = lhLut(), bytes = h._bytes || [];
+    for (let i = 0; i < T; i++) {
+      for (let b = 0; b < bins; b++) {
+        const v = bytes[i * bins + b] || 0;
+        const o = ((bins - 1 - b) * T + i) * 4;
+        if (v <= 0) { d[o] = 40; d[o + 1] = 9; d[o + 2] = 70; d[o + 3] = 255; continue; }
+        const li = Math.round(Math.pow(v / 255, LH_GAMMA) * 255) * 3;
+        d[o] = lut[li]; d[o + 1] = lut[li + 1]; d[o + 2] = lut[li + 2]; d[o + 3] = 255;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    return cv;
+  }
+  function lhNiceStep(raw) {
+    if (!(raw > 0)) return 1;
+    const p = Math.pow(10, Math.floor(Math.log10(raw)));
+    const m = raw / p;
+    const k = m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10;
+    return k * p;
+  }
+  function lhAxisPx(v) {
+    if (!isNum(v)) return '–';
+    if (Math.abs(v) >= 100000) return '$' + fmt(v / 1000, 0) + 'K';
+    if (Math.abs(v) >= 1000) return '$' + fmt(v, 0);
+    return '$' + fmt(v, 2);
+  }
   function usdShort(v) {
     if (!isNum(v)) return '–';
     const a = Math.abs(v);
@@ -11054,6 +11152,17 @@
     return cached('liq', 7000, async () => {
       const j = await jget(wurl('/crypto/liq'), 9000);
       if (!j || !j.ok) throw new Error((j && j.error) || 'liq fail');
+      return j;
+    });
+  }
+  /* v4.9.8 · 청산 히트맵 — 워커 Edge Cache(24h 30초 / 3d 60초 / 7d 120초)를 존중하는 클라이언트 캐시 */
+  async function fetchLiqHeat(s, t, force) {
+    const k = 'liqh:' + s + ':' + t;
+    if (force) mem.delete(k);
+    const ttl = t === '24h' ? 25000 : t === '3d' ? 50000 : 110000;
+    return cached(k, ttl, async () => {
+      const j = await jget(wurl('/crypto/liq-heatmap?sym=' + encodeURIComponent(s) + '&tf=' + encodeURIComponent(t)), 16000);
+      if (!j || !j.ok || !j.matrix || !j.candles) throw new Error((j && j.error) || 'heatmap fail');
       return j;
     });
   }
@@ -11092,7 +11201,7 @@
           <span class="w480-ic">💥</span>
           <div class="w480-hd-t">
             <b>${esc(T('liqTitle'))}</b>
-            <small>${esc(T('liqSub'))} · <span class="w480-liq-asof">—</span></small>
+            <small><span class="w480-liq-pair">BTC/USDT</span> · ${esc(T('liqSub'))} · <span class="w480-liq-asof">—</span></small>
           </div>
           <span class="w480-live"><i></i>LIVE</span>
           <button type="button" class="w480-mini w480-liq-capbtn" data-liq-cap aria-label="${esc(T('capAria'))}" title="${esc(T('capAria'))}">📷</button>
@@ -11102,6 +11211,11 @@
           <div class="w480-seg w480-liq-seg" role="tablist">
             <button type="button" role="tab" data-sym="BTC" class="on">🟠 BTC</button>
             <button type="button" role="tab" data-sym="ETH">🔷 ETH</button>
+          </div>
+          <div class="w480-seg w480-liq-tfseg" role="tablist">
+            <button type="button" role="tab" data-tf="24h" class="on">${esc(T('liqTf24'))}</button>
+            <button type="button" role="tab" data-tf="3d">${esc(T('liqTf3d'))}</button>
+            <button type="button" role="tab" data-tf="7d">${esc(T('liqTf7d'))}</button>
           </div>
           <button type="button" class="w480-liq-fold" data-liq-fold>${esc(T('liqFold'))} ▴</button>
         </div>
@@ -11122,12 +11236,19 @@
             <div class="w480-liq-wins"></div>
             <p class="w480-liq-cap">${esc(T('liqGaugeAll'))}</p>
             <div class="w480-liq-sub"><b>${esc(T('liqMapT'))}</b><span>${esc(T('liqMapS'))}</span></div>
-            <div class="w480-liq-mapwrap"><canvas class="w480-liq-cv" role="img" aria-label="${esc(T('liqTitle'))} ${esc(T('liqMapT'))}"></canvas></div>
+            <div class="w480-liq-mapwrap">
+              <canvas class="w480-liq-cv" role="img" aria-label="${esc(T('liqTitle'))} ${esc(T('liqMapT'))}"></canvas>
+              <div class="w480-liq-hov" hidden>
+                <div class="h-time"></div>
+                <div class="h-hl"></div>
+                <div class="h-oc"></div>
+                <div class="h-liq"><i class="h-px">—</i><span>${esc(T('liqHoverLiq'))}</span> <b>—</b></div>
+              </div>
+            </div>
             <div class="w480-liq-legend">
-              <span class="long"><i></i>${esc(T('liqLegendLong'))}</span>
-              <span class="short"><i></i>${esc(T('liqLegendShort'))}</span>
-              <span class="cum"><i></i>${esc(T('liqLegendCum'))}</span>
-              <span class="est"><i></i>${esc(T('liqLegendEst'))}</span>
+              <span class="heat"><i class="w480-liq-grad"></i>${esc(T('liqLegendHeat'))}</span>
+              <span class="candle"><i></i><em class="w480-liq-candleTxt">${esc(T('liqLegendCandle', { src: 'OKX' }))}</em></span>
+              <span class="note">${esc(T('liqLegendNote'))}</span>
             </div>
             <p class="w480-liq-tip">${esc(T('liqTapHint'))}</p>
           </div>
@@ -11147,6 +11268,7 @@
     list.parentNode.insertBefore(host, list);
 
     const q = (sel) => root.querySelector(sel);
+    const pairEl = q('.w480-liq-pair');
     const asOfEl = q('.w480-liq-asof');
     const priceEl = q('.w480-liq-price');
     const chgEl = q('.w480-liq-chg');
@@ -11158,20 +11280,44 @@
     const estRowsEl = q('.w480-liq-est-rows');
     const feedEl = q('.w480-liq-feed');
     const feedMetaEl = q('.w480-liq-feedmeta');
-    const tipEl = q('.w480-liq-tip');
     const foldBtn = q('[data-liq-fold]');
     const segBtns = Array.prototype.slice.call(root.querySelectorAll('.w480-liq-seg [data-sym]'));
+    const tfBtns = Array.prototype.slice.call(root.querySelectorAll('.w480-liq-tfseg [data-tf]'));
     const cvEl = q('.w480-liq-cv');
+    const hovEl = q('.w480-liq-hov');
+    const wrapEl = q('.w480-liq-mapwrap');
+    const candleTxtEl = q('.w480-liq-candleTxt');
 
+    const TF_KEYS = ['24h', '3d', '7d'];
+    const TF_T = { '24h': 'liqTf24', '3d': 'liqTf3d', '7d': 'liqTf7d' };
     let sym = store('liq.sym') === 'ETH' ? 'ETH' : 'BTC';
+    const tfSaved = store('liq.tf');
+    let tf = TF_KEYS.indexOf(tfSaved) >= 0 ? tfSaved : '24h';
     /* v4.9.4 · 기본 접힘 — 사용자가 명시적으로 펼침(false) 선택한 경우만 기억 */
     let fold = store('liq.fold') !== false;
-    let data = null, fetchedAt = 0, loading = false, alive = true, selected = -1, geo = null;
+    let data = null, fetchedAt = 0, loading = false, alive = true;
+    let hov = null, geo = null, heatErr = '', heatLoading = '';
+    const heatByKey = {};   /* 'BTC|24h' → { j, at } (디코드·픽셀 캔버스 포함) */
+    let rafDraw = 0, dragging = false;
+
+    function curKey() { return sym + '|' + tf; }
+    function curHeat() { const r = heatByKey[curKey()]; return r ? r.j : null; }
+    function scheduleDraw() {
+      if (rafDraw) return;
+      rafDraw = requestAnimationFrame(() => { rafDraw = 0; drawMap(); });
+    }
 
     function applyFold() {
       root.classList.toggle('fold', fold);
       foldBtn.textContent = fold ? (T('liqUnfold') + ' ▾') : (T('liqFold') + ' ▴');
       foldBtn.setAttribute('aria-expanded', fold ? 'false' : 'true');
+    }
+    function paintTfBtns() {
+      tfBtns.forEach((b) => {
+        const on = b.getAttribute('data-tf') === tf;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
     }
 
     function gaugeOf(w) {
@@ -11236,12 +11382,14 @@
       if (!data || !data.assets) return;
       const a = data.assets[sym];
       if (!a) return;
+      if (pairEl) pairEl.textContent = sym + '/USDT';
       asOfEl.textContent = T('liqAsOf') + ' ' + kstHMS(data.ts || Date.now());
       segBtns.forEach((b) => {
         const on = b.getAttribute('data-sym') === sym;
         b.classList.toggle('on', on);
         b.setAttribute('aria-selected', on ? 'true' : 'false');
       });
+      paintTfBtns();
       priceEl.textContent = pxTxt(a.price);
       chgEl.textContent = isNum(a.chg24h) ? fmtPct(a.chg24h) : '—';
       chgEl.className = 'w480-liq-chg ' + (isNum(a.chg24h) ? (a.chg24h > 0 ? 'up' : a.chg24h < 0 ? 'down' : 'flat') : 'flat');
@@ -11263,228 +11411,260 @@
       paintWins();
       paintEst(a);
       paintFeed(a);
-      tipEl.textContent = T('liqTapHint');
-      selected = -1;
-      requestAnimationFrame(drawMap);
+      loadHeat(false);
+      scheduleDraw();
     }
 
+    /* ── v4.9.8 · 코인글래스 스타일 청산 히트맵 캔버스 ─────────────────── */
     function drawMap() {
       if (!cvEl) return;
-      const a = data && data.assets && data.assets[sym];
-      if (!a || !(a.price > 0) || !a.buckets || !Array.isArray(a.buckets.rows) || !a.buckets.rows.length) return;
-      const wrap = cvEl.parentNode;
-      const w = Math.max(240, Math.floor((wrap && wrap.clientWidth ? wrap.clientWidth : 340) - 16));
-      const h = Math.max(220, Math.floor(cvEl.clientHeight || 300));
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const wrap = wrapEl || cvEl.parentNode;
+      const cw = wrap && wrap.clientWidth ? wrap.clientWidth : 0;
+      if (cw < 80) return;   /* 접힘·숨김 상태 */
+      const w = Math.max(240, Math.floor(cw - 12));
+      const h = Math.max(220, Math.floor(cvEl.clientHeight || 320));
+      const dpr = Math.min(2.5, window.devicePixelRatio || 1);
       if (cvEl.width !== Math.round(w * dpr) || cvEl.height !== Math.round(h * dpr)) {
-        cvEl.width = Math.round(w * dpr);
-        cvEl.height = Math.round(h * dpr);
+        cvEl.width = Math.round(w * dpr); cvEl.height = Math.round(h * dpr);
       }
       const g = cvEl.getContext('2d');
       if (!g) return;
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       g.clearRect(0, 0, w, h);
+      g.fillStyle = '#23073f'; g.fillRect(0, 0, w, h);
+      g.imageSmoothingEnabled = true;
 
-      let cs = null;
-      try { cs = getComputedStyle(root); } catch (_) {}
-      const cssv = (n, d) => { let v = ''; try { v = cs ? cs.getPropertyValue(n) : ''; } catch (_) {} v = String(v || '').trim(); return v || d; };
-      const tx = cssv('--w480-tx', '#eef2f9');
-      const tx2 = cssv('--w480-tx2', '#98a3b6');
-      const tx3 = cssv('--w480-tx3', '#66717f');
-      const line = cssv('--w480-line', '#1c2431');
-      const SHORT = LIQ_COL.short, LONG = LIQ_COL.long, AMBER = LIQ_COL.amber;
-
-      /* v4.9.4 · 코인글래스 스타일 세로 막대 — X=가격(왼쪽 저가 → 가운데 현재가 → 오른쪽 고가), Y=청산 물량($) */
-      const range = a.buckets.rangePct || 10;
-      const padL = 48, padR = 10, padT = 24, padB = 40;
+      const hdat = curHeat();
+      if (!hdat || !hdat._cv) {
+        geo = null;
+        root.dataset.heat = '';
+        g.fillStyle = 'rgba(216,198,246,0.85)'; g.font = '700 10.5px ' + LIQ_FONT;
+        g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText(heatErr === curKey() ? T('liqHeatErr') : T('liqHeatWait'), w / 2, h / 2);
+        g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+        return;
+      }
+      const NT = hdat.limit, bins = hdat.bins;
+      root.dataset.heat = (hdat.sym || sym) + '|' + (hdat.tf || tf) + '|' + (hdat.src || '');
+      const pMin = hdat.pMin, pMax = hdat.pMax, span = (pMax - pMin) || 1;
+      const compact = w < 480;
+      const padL = compact ? 22 : 28, padR = compact ? 46 : 58, padT = compact ? 18 : 20, padB = compact ? 24 : 26;
       const x0 = padL, x1 = w - padR, y0 = padT, y1 = h - padB;
-      const plotW = Math.max(60, x1 - x0), plotH = Math.max(80, y1 - y0);
-      geo = { x0: x0, x1: x1, y0: y0, y1: y1, pw: plotW, ph: plotH, range: range };
-      const xOf = (p) => x0 + (p + range) / (range * 2) * plotW;
-      const rows = a.buckets.rows;
-      /* 현재가 왼쪽(현재가 아래)은 롱 청산=빨강, 오른쪽(현재가 위)은 숏 청산=초록 — 코인글래스 스타일 */
-      const sideOf = (b) => {
-        const mid = (b.loPct + b.hiPct) / 2;
-        const l = Math.max(0, isNum(b.longUsd) ? b.longUsd : 0);
-        const s = Math.max(0, isNum(b.shortUsd) ? b.shortUsd : 0);
-        return { mid: mid, below: mid < 0, v: mid < 0 ? l : s };
-      };
-      let maxUsd = 0, topIdx = -1, cumTotal = 0, topMid = 0;
-      for (const b of rows) {
-        const sd = sideOf(b);
-        if (sd.v > maxUsd) { maxUsd = sd.v; topIdx = b.i; topMid = sd.mid; }
-        cumTotal += sd.v;
-      }
-      /* Y축 최대값 — 보기 좋은 라운드 수 */
-      let niceMax = 1;
-      if (maxUsd > 0) {
-        const pw = Math.pow(10, Math.floor(Math.log10(maxUsd)));
-        const m = maxUsd / pw;
-        const k = m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10;
-        niceMax = k * pw;
-      }
-      const yOf = (v) => y1 - (Math.max(0, v) / niceMax) * plotH;
+      const pw = x1 - x0, ph = y1 - y0;
+      geo = { x0: x0, x1: x1, y0: y0, y1: y1, pw: pw, ph: ph, T: NT, bins: bins, pMin: pMin, pMax: pMax };
+      const yOf = (p) => y0 + ((pMax - p) / span) * ph;
+      const colW = pw / NT;
+      if (candleTxtEl) candleTxtEl.textContent = T('liqLegendCandle', { src: hdat.src || 'OKX' });
 
-      /* Y축 눈금 (청산 물량 $) */
-      g.textBaseline = 'middle';
-      for (let k = 0; k <= 4; k++) {
-        const v = niceMax * k / 4;
-        const y = Math.round(yOf(v)) + 0.5;
-        g.beginPath(); g.setLineDash([]); g.strokeStyle = line; g.globalAlpha = k === 0 ? 0.95 : 0.55; g.lineWidth = 1;
-        g.moveTo(x0, y); g.lineTo(x1, y); g.stroke();
-        g.globalAlpha = 1;
-        if (k > 0) {
-          g.fillStyle = tx3; g.font = '700 7.6px ' + LIQ_FONT; g.textAlign = 'right';
-          g.fillText(usdShort(v), x0 - 4, y);
-        }
-      }
-      g.fillStyle = tx3; g.font = '800 7.4px ' + LIQ_FONT; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
-      g.fillText('$', 5, y0 - 12);
+      /* 1) 히트맵 픽셀 (시간×가격) — 딥 퍼플 배경 위 보라→청록→라임→옐로우 */
+      g.imageSmoothingEnabled = false;
+      g.drawImage(hdat._cv, 0, 0, NT, bins, x0, y0, pw, ph);
+      g.imageSmoothingEnabled = true;
+      g.strokeStyle = 'rgba(190,150,255,0.24)'; g.lineWidth = 1;
+      g.strokeRect(Math.round(x0) + 0.5, Math.round(y0) + 0.5, Math.round(pw) - 1, Math.round(ph) - 1);
 
-      /* X축 눈금 — 왼쪽 저가 → 현재가 → 오른쪽 고가 */
-      g.textBaseline = 'top';
-      [-range, -range / 2, 0, range / 2, range].forEach((p) => {
-        const raw = xOf(p);
-        const xx = clamp(raw, x0 + 15, x1 - 15);
-        g.strokeStyle = line; g.globalAlpha = 0.9; g.lineWidth = 1;
-        g.beginPath(); g.moveTo(Math.round(raw) + 0.5, y1); g.lineTo(Math.round(raw) + 0.5, y1 + 4); g.stroke();
-        g.globalAlpha = 1;
-        g.textAlign = 'center';
-        g.fillStyle = p === 0 ? AMBER : tx2; g.font = (p === 0 ? '800' : '700') + ' 8.2px ' + LIQ_FONT;
-        g.fillText((p > 0 ? '+' : '') + fmt(p, 0) + '%', xx, y1 + 6);
-        g.fillStyle = p === 0 ? '#ffd68a' : tx3; g.font = '600 7.4px ' + LIQ_FONT;
-        g.fillText(pxTxt(a.price * (1 + p / 100)), xx, y1 + 17);
-      });
-
-      /* 세로 막대 — 현재가 왼쪽(아래)은 롱 청산=빨강, 오른쪽(위)은 숏 청산=초록 */
-      if (maxUsd > 0) {
-        const n = rows.length;
-        const bw = Math.max(2.5, plotW / n - 1.1);
-        for (const b of rows) {
-          const sd = sideOf(b);
-          const usd = sd.v;
-          if (!(usd > 0)) continue;
-          const cx = xOf(sd.mid);
-          const bx = cx - bw / 2;
-          const totalH = Math.max(1.5, (usd / niceMax) * plotH);
-          g.fillStyle = sd.below ? LONG : SHORT; g.globalAlpha = b.i === selected ? 1 : 0.9;
-          liqRoundRect(g, bx, y1 - totalH, bw, totalH, Math.min(2.5, bw / 2)); g.fill();
-          g.globalAlpha = 1;
-          if (b.i === selected) {
-            g.strokeStyle = '#ffffff'; g.globalAlpha = 0.9; g.lineWidth = 1;
-            liqRoundRect(g, bx - 0.5, y1 - totalH - 1.2, bw + 1, totalH + 1.2, 3); g.stroke();
-            g.globalAlpha = 1;
-          }
-          if (b.i === topIdx) {
-            const lab = usdShort(usd);
-            g.font = '800 8px ' + LIQ_FONT; g.textBaseline = 'alphabetic'; g.textAlign = 'center'; g.fillStyle = tx;
-            g.fillText(lab, clamp(cx, x0 + 18, x1 - 18), Math.max(y0 + 6, y1 - totalH - 4));
-          }
-        }
-      } else {
-        g.fillStyle = tx3; g.font = '700 10px ' + LIQ_FONT; g.textAlign = 'center'; g.textBaseline = 'middle';
-        g.fillText(T('liqFeedEmpty'), x0 + plotW / 2, y1 - plotH / 2);
+      /* 2) 오른쪽 Y축 — 가격 눈금 + 가로 격자 */
+      const step = lhNiceStep(span / (compact ? 5 : 6));
+      const curP = hdat.price > 0 ? hdat.price : (hdat.candles[NT - 1] ? hdat.candles[NT - 1][4] : 0);
+      const yCur = yOf(curP);
+      g.textBaseline = 'middle'; g.textAlign = 'left';
+      g.font = '700 ' + (compact ? 7.4 : 8.8) + 'px ' + LIQ_FONT;
+      for (let v = Math.ceil(pMin / step) * step; v <= pMax; v += step) {
+        const y = yOf(v);
+        if (y < y0 + 5 || y > y1 - 5) continue;
+        if (Math.abs(y - yCur) < 10) continue;
+        g.strokeStyle = 'rgba(255,255,255,0.07)'; g.lineWidth = 1;
+        g.beginPath(); g.moveTo(x0, Math.round(y) + 0.5); g.lineTo(x1, Math.round(y) + 0.5); g.stroke();
+        g.fillStyle = 'rgba(206,188,240,0.92)';
+        g.fillText(lhAxisPx(v), x1 + 5, y);
       }
 
-      /* 누적 청산 곡선 — 저가(왼쪽)부터 가격을 올라가며 쌓인 청산 물량 */
-      if (cumTotal > 0) {
-        g.save();
+      /* 3) 캔들스틱 오버레이 (양봉 초록 · 음봉 빨강 · 심지 포함 / 워터마크 없음) */
+      const candles = hdat.candles || [];
+      const bw = Math.max(1.2, colW * 0.62), halfBw = bw / 2;
+      for (let i = 0; i < NT && i < candles.length; i++) {
+        const c = candles[i];
+        const up = c[4] >= c[1];
+        const col = up ? '#22c55e' : '#ef4444';
+        const cx = x0 + (i + 0.5) * colW;
+        const yH = yOf(c[2]), yL = yOf(c[3]), yO = yOf(c[1]), yC = yOf(c[4]);
+        g.strokeStyle = col; g.lineWidth = Math.max(1, Math.min(1.4, colW * 0.28));
         g.beginPath();
-        let accC = 0;
-        rows.forEach((b, i) => {
-          accC += sideOf(b).v;
-          const cx = xOf((b.loPct + b.hiPct) / 2);
-          const yy = y1 - (accC / cumTotal) * plotH * 0.86;
-          if (i === 0) g.moveTo(cx, yy); else g.lineTo(cx, yy);
-        });
-        g.strokeStyle = 'rgba(255,214,130,0.95)'; g.lineWidth = 1.8; g.lineJoin = 'round';
-        g.shadowColor = 'rgba(255,190,90,0.85)'; g.shadowBlur = 5;
+        g.moveTo(Math.round(cx) + 0.5, clamp(Math.min(yH, yL), y0, y1));
+        g.lineTo(Math.round(cx) + 0.5, clamp(Math.max(yH, yL), y0, y1));
         g.stroke();
-        g.restore();
+        const top = Math.min(yO, yC), bh = Math.max(1, Math.abs(yO - yC));
+        g.fillStyle = col;
+        g.fillRect(cx - halfBw, top, bw, bh);
+        g.strokeStyle = 'rgba(18,6,36,0.55)'; g.lineWidth = 0.6;
+        g.strokeRect(cx - halfBw, top, bw, bh);
       }
 
-      /* 레버리지 추정 구간 — 세로 점선 (라벨은 겹치지 않게 건너뜀) */
-      const est = a.est;
-      const cxMid = xOf(0);
-      if (est && est.ok && Array.isArray(est.rows)) {
-        const labs = [];
-        for (const r of est.rows) {
-          for (const [pp, col] of [[r.shortPct, SHORT], [r.longPct, LONG]]) {
-            if (!isNum(pp) || Math.abs(pp) > range) continue;
-            const xx = Math.round(xOf(pp)) + 0.5;
-            g.save();
-            g.setLineDash([2, 3]); g.strokeStyle = col; g.globalAlpha = 0.42; g.lineWidth = 1;
-            g.beginPath(); g.moveTo(xx, y0); g.lineTo(xx, y1); g.stroke();
-            g.restore();
-            labs.push({ x: xx, col: col, t: r.lev + 'x' });
-          }
-        }
-        labs.sort((p, q) => p.x - q.x);
-        let lastX = -999;
-        const topX = xOf(topMid);
-        g.save(); g.font = '800 7.4px ' + LIQ_FONT; g.globalAlpha = 0.95; g.textBaseline = 'alphabetic';
-        for (const lb of labs) {
-          if (lb.x - lastX < 18) continue;
-          if (maxUsd > 0 && Math.abs(lb.x - topX) < 30) continue;   /* 최대 막대 금액 라벨과 겹치지 않게 */
-          lastX = lb.x;
-          g.fillStyle = lb.col;
-          if (lb.x < cxMid) { g.textAlign = 'right'; g.fillText(lb.t, lb.x - 2, y0 + 8); }
-          else { g.textAlign = 'left'; g.fillText(lb.t, lb.x + 2, y0 + 8); }
-        }
+      /* 4) 현재가 점선 + 오른쪽 가격 배지 */
+      if (curP > 0 && yCur >= y0 - 1 && yCur <= y1 + 1) {
+        g.save();
+        g.setLineDash([3, 3]); g.strokeStyle = 'rgba(253,224,71,0.78)'; g.lineWidth = 1;
+        g.beginPath(); g.moveTo(x0, Math.round(yCur) + 0.5); g.lineTo(x1, Math.round(yCur) + 0.5); g.stroke();
         g.restore();
       }
+      if (curP > 0) {
+        const txt = pxTxt(curP);
+        g.font = '850 ' + (compact ? 7.8 : 9) + 'px ' + LIQ_FONT;
+        const tw = g.measureText(txt).width;
+        const bw2 = Math.min(padR - 3, tw + 8);
+        const bh2 = compact ? 13 : 15;
+        const bx = x1 + 2;
+        const by = clamp(yCur - bh2 / 2, y0, y1 - bh2);
+        liqRoundRect(g, bx, by, bw2, bh2, 3.5); g.fillStyle = '#fbbf24'; g.fill();
+        g.fillStyle = '#21103d'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText(txt, bx + bw2 / 2, by + bh2 / 2 + 0.4);
+      }
 
-      /* 가운데 현재가 점선 + 가격 라벨 */
-      const cx0 = Math.round(cxMid) + 0.5;
-      g.save();
-      g.setLineDash([4, 3]); g.strokeStyle = AMBER; g.globalAlpha = 0.92; g.lineWidth = 1.2;
-      g.beginPath(); g.moveTo(cx0, y0); g.lineTo(cx0, y1); g.stroke();
-      g.restore();
-      const curLabel = pxTxt(a.price);
-      g.font = '800 8.6px ' + LIQ_FONT;
-      const cw2 = g.measureText(curLabel).width + 10;
-      const lx = clamp(cx0 - cw2 / 2, x0, x1 - cw2);
-      liqRoundRect(g, lx, y0 - 17, cw2, 13, 4);
-      g.fillStyle = 'rgba(245,158,11,0.22)'; g.fill();
-      g.strokeStyle = AMBER; g.lineWidth = 1; g.stroke();
-      g.fillStyle = '#ffd68a'; g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillText(curLabel, lx + cw2 / 2, y0 - 10.5);
-      g.textBaseline = 'alphabetic';
+      /* 5) 아래 X축 — KST 시간 라벨 (겹치지 않게 자동 간격) */
+      const stepMs = hdat.stepMs;
+      const gapPx = compact ? 60 : 86;
+      const candSteps = [stepMs, 15 * 60e3, 30 * 60e3, 3600e3, 2 * 3600e3, 3 * 3600e3, 6 * 3600e3, 12 * 3600e3, 24 * 3600e3, 2 * 86400e3, 3 * 86400e3, 5 * 86400e3, 7 * 86400e3];
+      let labStep = candSteps[candSteps.length - 1];
+      for (let k = 0; k < candSteps.length; k++) {
+        const s = candSteps[k];
+        if (s < stepMs) continue;
+        if ((s / stepMs) * colW >= gapPx) { labStep = s; break; }
+      }
+      g.font = '700 ' + (compact ? 7.2 : 8.4) + 'px ' + LIQ_FONT;
+      g.textBaseline = 'top'; g.textAlign = 'center';
+      const offK = 9 * 3600e3;
+      let firstT = Math.ceil((hdat.t0 + offK) / labStep) * labStep - offK;
+      if (firstT < hdat.t0) firstT += labStep;
+      const tEnd = hdat.t0 + NT * stepMs;
+      for (let t = firstT; t <= tEnd; t += labStep) {
+        const xx = x0 + (((t - hdat.t0) / stepMs) / NT) * pw;
+        const d = kst(t);
+        const lab = String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0') + ' ' + String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0');
+        const tw = g.measureText(lab).width;
+        if (xx < x0 + tw / 2 || xx > x1 - tw / 2) continue;
+        g.strokeStyle = 'rgba(206,188,240,0.45)'; g.lineWidth = 1;
+        g.beginPath(); g.moveTo(Math.round(xx) + 0.5, y1); g.lineTo(Math.round(xx) + 0.5, y1 + 3); g.stroke();
+        g.fillStyle = 'rgba(206,188,240,0.88)';
+        g.fillText(lab, xx, y1 + 5);
+      }
+
+      /* 6) 왼쪽 세로 컬러바 스케일 (0 ~ maxUsd) */
+      const cbX = 3, cbW = 7;
+      const grad = g.createLinearGradient(0, y1, 0, y0);
+      for (let k = 0; k <= 24; k++) grad.addColorStop(k / 24, lhColorCss(k / 24));
+      liqRoundRect(g, cbX, y0, cbW, ph, 3); g.fillStyle = grad; g.fill();
+      g.strokeStyle = 'rgba(190,150,255,0.25)'; g.lineWidth = 0.8; g.stroke();
+      g.textAlign = 'left'; g.textBaseline = 'bottom';
+      g.font = '850 ' + (compact ? 7 : 8) + 'px ' + LIQ_FONT;
+      g.fillStyle = '#fde68a';
+      g.fillText(usdShort(hdat.maxUsd || 0), cbX, y0 - 4);
+      g.textBaseline = 'top'; g.fillStyle = 'rgba(206,188,240,0.9)';
+      g.fillText('0', cbX, y1 + 5);
+
+      /* 7) 호버 크로스헤어 + 셀 강조 (터치·마우스) */
+      if (hov && hov.i >= 0 && hov.i < NT && hov.b >= 0 && hov.b < bins) {
+        const i = hov.i, b = hov.b;
+        const cx = x0 + (i + 0.5) * colW;
+        const cy = y0 + (1 - (b + 0.5) / bins) * ph;
+        g.strokeStyle = 'rgba(255,255,255,0.55)'; g.lineWidth = 1;
+        g.strokeRect(x0 + i * colW, y0 + (1 - (b + 1) / bins) * ph, colW, ph / bins);
+        g.save();
+        g.setLineDash([2, 3]); g.strokeStyle = 'rgba(255,255,255,0.5)'; g.lineWidth = 1;
+        g.beginPath(); g.moveTo(Math.round(cx) + 0.5, y0); g.lineTo(Math.round(cx) + 0.5, y1); g.stroke();
+        g.beginPath(); g.moveTo(x0, Math.round(cy) + 0.5); g.lineTo(x1, Math.round(cy) + 0.5); g.stroke();
+        g.restore();
+        const hp = pMin + ((b + 0.5) / bins) * span;
+        const htxt = lhAxisPx(hp);
+        g.font = '850 ' + (compact ? 7.4 : 8.6) + 'px ' + LIQ_FONT;
+        const htw = g.measureText(htxt).width;
+        const hbw = Math.min(padR - 3, htw + 8), hbh = compact ? 13 : 15;
+        const hbx = x1 + 2, hby = clamp(cy - hbh / 2, y0, y1 - hbh);
+        liqRoundRect(g, hbx, hby, hbw, hbh, 3.5); g.fillStyle = 'rgba(59,29,110,0.96)'; g.fill();
+        g.strokeStyle = 'rgba(216,198,246,0.6)'; g.lineWidth = 0.8; g.stroke();
+        g.fillStyle = '#f3e8ff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText(htxt, hbx + hbw / 2, hby + hbh / 2 + 0.4);
+      }
+      g.textAlign = 'left'; g.textBaseline = 'alphabetic';
     }
 
-    function bucketAt(ev) {
-      const a = data && data.assets && data.assets[sym];
-      if (!cvEl || !a || !a.price || !a.buckets) return null;
+    function clearHover() {
+      if (!hov && (!hovEl || hovEl.hidden)) return;
+      hov = null;
+      if (hovEl) hovEl.hidden = true;
+      scheduleDraw();
+    }
+    function setHoverFromEvent(ev) {
+      const hdat = curHeat();
+      if (!hdat || !geo || !cvEl || !hovEl) return;
       const rect = cvEl.getBoundingClientRect();
+      const px = ev.clientX - rect.left, py = ev.clientY - rect.top;
       const G = geo;
-      if (!G) return null;
-      const px = ev.clientX - rect.left;
-      const range = G.range || a.buckets.rangePct || 10;
-      const p = ((px - G.x0) / G.pw) * 2 * range - range;
-      if (p < -range || p > range) return null;
-      const step = a.buckets.stepPct || 0.5;
-      const idx = clamp(Math.floor((p + range) / step), 0, a.buckets.rows.length - 1);
-      return a.buckets.rows[idx];
+      if (px < G.x0 || px > G.x1 || py < G.y0 || py > G.y1) { clearHover(); return; }
+      const i = clamp(Math.floor(((px - G.x0) / G.pw) * G.T), 0, G.T - 1);
+      const b = clamp(Math.floor((1 - (py - G.y0) / G.ph) * G.bins), 0, G.bins - 1);
+      hov = { i: i, b: b };
+      const cx = G.x0 + (i + 0.5) * (G.pw / G.T);
+      const cy = G.y0 + (1 - (b + 0.5) / G.bins) * G.ph;
+      const c = (hdat.candles && hdat.candles[i]) || [0, 0, 0, 0, 0];
+      const d = kst(hdat.t0 + i * hdat.stepMs);
+      const dtxt = String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0') + ' ' + String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0');
+      const byte = (hdat._bytes && hdat._bytes[i * hdat.bins + b]) || 0;
+      const usd = (hdat.maxUsd || 0) * Math.pow(byte / 255, 2);
+      const et = hovEl.querySelector('.h-time'), ehl = hovEl.querySelector('.h-hl'), eoc = hovEl.querySelector('.h-oc'), elq = hovEl.querySelector('.h-liq b'), epx = hovEl.querySelector('.h-px');
+      const hpx = G.pMin + ((b + 0.5) / G.bins) * (G.pMax - G.pMin);
+      if (et) et.textContent = dtxt;
+      if (epx) epx.textContent = lhAxisPx(hpx);
+      if (ehl) ehl.innerHTML = `<em>${esc(T('liqOhlcH'))}</em> ${esc(pxTxt(c[2]))} · <em>${esc(T('liqOhlcL'))}</em> ${esc(pxTxt(c[3]))}`;
+      if (eoc) eoc.innerHTML = `<em>${esc(T('liqOhlcO'))}</em> ${esc(pxTxt(c[1]))} · <em>${esc(T('liqOhlcC'))}</em> ${esc(pxTxt(c[4]))}`;
+      if (elq) elq.textContent = byte > 0 ? usdShort(usd) : '–';
+      hovEl.hidden = false;
+      const ww = wrapEl.clientWidth, wh = wrapEl.clientHeight;
+      const tw = hovEl.offsetWidth || 150, th = hovEl.offsetHeight || 56;
+      const ox = cvEl.offsetLeft || 0, oy = cvEl.offsetTop || 0;
+      let left = ox + cx + 12;
+      if (left + tw > ww - 4) left = ox + cx - tw - 12;
+      left = clamp(left, 4, Math.max(4, ww - tw - 4));
+      let top = oy + cy + 12;
+      if (top + th > wh - 4) top = oy + cy - th - 12;
+      top = clamp(top, 4, Math.max(4, wh - th - 4));
+      hovEl.style.left = Math.round(left) + 'px';
+      hovEl.style.top = Math.round(top) + 'px';
+      scheduleDraw();
     }
-    function showTip(ev) {
-      const b = bucketAt(ev);
-      if (!b) return;
-      selected = b.i;
-      const a2 = data && data.assets && data.assets[sym];
-      const rangeTxt = `<b>${esc(pxTxt(b.from))} ~ ${esc(pxTxt(b.to))}</b> (${fmtSigned(b.loPct, 1)}% ~ ${fmtSigned(b.hiPct, 1)}%)`;
-      let cum = 0;
-      const rws = (a2 && a2.buckets && a2.buckets.rows) || [];
-      for (let i = 0; i <= b.i && i < rws.length; i++) cum += Math.max(0, rws[i].usd || 0);
-      const cumTxt = ' · ' + esc(T('liqCum')) + ' ' + usdShort(cum);
-      if (b.usd > 0) {
-        let s = rangeTxt + ' · ';
-        if (b.shortUsd > 0) s += `<span class="short">${esc(T('liqShort'))} ${usdShort(b.shortUsd)}</span> `;
-        if (b.longUsd > 0) s += `<span class="long">${esc(T('liqLong'))} ${usdShort(b.longUsd)}</span>`;
-        tipEl.innerHTML = s + cumTxt;
-      } else {
-        tipEl.innerHTML = rangeTxt + ' · ' + esc(T('liqNone')) + cumTxt;
+
+    async function loadHeat(force) {
+      if (!alive) return;
+      const s = sym, t = tf, key = s + '|' + t;
+      const rec = heatByKey[key];
+      const ttl = t === '24h' ? 26000 : t === '3d' ? 52000 : 115000;
+      if (!force && rec && Date.now() - rec.at < ttl) return;
+      if (heatLoading === key) return;
+      heatLoading = key;
+      try {
+        const j = await fetchLiqHeat(s, t, force);
+        if (!alive) return;
+        if (j && j.ok && j.matrix && j.candles && j.candles.length) {
+          j._bytes = lhDecode(j);
+          j._cv = lhHeatCanvas(j);
+          heatByKey[key] = { j: j, at: Date.now() };
+          if (heatErr === key) heatErr = '';
+          if (key === curKey()) {
+            if (hov) { hov = null; if (hovEl) hovEl.hidden = true; }
+            root.classList.remove('heat-err');
+            scheduleDraw();
+          }
+        } else throw new Error('bad heat');
+      } catch (_) {
+        if (!alive) return;
+        if (key === curKey()) {
+          heatErr = key;
+          root.classList.add('heat-err');
+          scheduleDraw();
+        }
+        setTimeout(() => { if (alive && key === curKey() && host.classList.contains('on')) loadHeat(true); }, 15000);
+      } finally {
+        if (heatLoading === key) heatLoading = '';
       }
-      drawMap();
     }
 
     async function load(force) {
@@ -11516,10 +11696,9 @@
       host.classList.toggle('on', on);
       if (!on) return;
       if (!data) load(false);
-      else {
-        if (Date.now() - fetchedAt > 7000) load(false);
-        if (!was) requestAnimationFrame(drawMap);
-      }
+      else if (Date.now() - fetchedAt > 7000) load(false);
+      loadHeat(false);
+      if (!was) scheduleDraw();
     }
 
     segBtns.forEach((b) => b.addEventListener('click', () => {
@@ -11527,29 +11706,54 @@
       if (s === sym) return;
       sym = s;
       store('liq.sym', sym);
-      if (data) paintAll();
-      else load(false);
+      if (hov) { hov = null; if (hovEl) hovEl.hidden = true; }
+      if (data) paintAll(); else load(false);
+      scheduleDraw();
+      loadHeat(false);
+    }));
+    tfBtns.forEach((b) => b.addEventListener('click', () => {
+      const t = b.getAttribute('data-tf');
+      if (TF_KEYS.indexOf(t) < 0 || t === tf) return;
+      tf = t;
+      store('liq.tf', tf);
+      if (hov) { hov = null; if (hovEl) hovEl.hidden = true; }
+      paintTfBtns();
+      scheduleDraw();
+      loadHeat(false);
     }));
     foldBtn.addEventListener('click', () => {
       fold = !fold;
       store('liq.fold', fold);
       applyFold();
-      if (!fold && data) requestAnimationFrame(drawMap);
+      if (!fold) scheduleDraw();
     });
-    q('[data-liq-refresh]').addEventListener('click', () => load(true));
-    /* v4.9.3b · 📷 청산맵 캡처 — 현재 선택 코인 + 롱숏비율·OI·1h/4h/24h + 실제 청산맵 캔버스를 다크&골드 카드로 */
+    q('[data-liq-refresh]').addEventListener('click', () => { load(true); loadHeat(true); });
+    /* v4.9.3b · 📷 청산 히트맵 캡처 — 현재 선택 코인·기간 + 가격·통계 + 히트맵 캔버스를 다크&골드 카드로 */
     const liqCapBtn = q('[data-liq-cap]');
     if (liqCapBtn) liqCapBtn.addEventListener('click', () => {
       const a = data && data.assets && data.assets[sym];
       if (!a) { toast(T('liqFail')); return; }
       try { drawMap(); } catch (_) {}
+      const tfLabel = T(TF_T[tf]);
+      const hdat = curHeat();
       let out = null;
-      try { out = liqCardCanvas(data, sym, cvEl); } catch (_) { out = null; }
+      try { out = liqCardCanvas(data, sym, cvEl, { tfKey: tf, tfLabel: tfLabel, maxUsd: hdat ? hdat.maxUsd : 0, src: hdat ? hdat.src : '' }); } catch (_) { out = null; }
       if (!out) { toast(T('capFail')); return; }
-      openWidgetCap(out.cv, out.name, liqShareText(data, sym));
+      openWidgetCap(out.cv, out.name, liqShareText(data, sym, tfLabel));
     });
-    cvEl.addEventListener('click', showTip);
-    cvEl.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') showTip(e); });
+    /* 호버/드래그 — 마우스는 이동만으로, 터치는 누르거나 가로로 끌어서 상세 표시 */
+    cvEl.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      try { cvEl.setPointerCapture(e.pointerId); } catch (_) {}
+      setHoverFromEvent(e);
+    });
+    cvEl.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'mouse' || dragging) setHoverFromEvent(e);
+    });
+    const endDrag = () => { dragging = false; };
+    cvEl.addEventListener('pointerup', endDrag);
+    cvEl.addEventListener('pointercancel', endDrag);
+    cvEl.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !dragging) clearHover(); });
 
     let mo = null;
     if (window.MutationObserver) {
@@ -11561,27 +11765,34 @@
     }
     let ro = null;
     if (window.ResizeObserver) {
-      ro = new ResizeObserver(debounce(() => { if (host.classList.contains('on')) drawMap(); }, 100));
-      try { ro.observe(q('.w480-liq-mapwrap')); } catch (_) {}
+      ro = new ResizeObserver(debounce(() => { if (host.classList.contains('on')) scheduleDraw(); }, 100));
+      try { ro.observe(wrapEl); } catch (_) {}
     }
-    const onResize = debounce(() => { if (host.classList.contains('on')) drawMap(); }, 150);
+    const onResize = debounce(() => { if (host.classList.contains('on')) scheduleDraw(); }, 150);
     window.addEventListener('resize', onResize);
     const timer = setInterval(() => {
       if (!alive || document.visibilityState === 'hidden') return;
-      if (host.classList.contains('on')) load(false);
+      if (host.classList.contains('on')) { load(false); loadHeat(false); }
     }, 10000);
-    const offVis = onVisible(() => { if (host.classList.contains('on')) load(false); });
+    const offVis = onVisible(() => { if (host.classList.contains('on')) { load(false); loadHeat(false); } });
 
     applyFold();
+    paintTfBtns();
     syncVisible();
     setTimeout(syncVisible, 600);
 
     LIQ = {
       el: root, host,
-      refresh() { return load(true); },
+      refresh() { return Promise.all([load(true), loadHeat(true)]); },
       sync: syncVisible,
       sym: () => sym,
+      tf: () => tf,
       data: () => data,
+      heat: () => curHeat(),
+      setTf(t) { if (TF_KEYS.indexOf(t) >= 0 && t !== tf) { tf = t; store('liq.tf', tf); paintTfBtns(); scheduleDraw(); loadHeat(false); } },
+      setSym(s) { if ((s === 'BTC' || s === 'ETH') && s !== sym) { sym = s; store('liq.sym', sym); if (data) paintAll(); paintTfBtns(); scheduleDraw(); loadHeat(false); } },
+      hoverAt(i, b) { hov = { i: i, b: b }; scheduleDraw(); },
+      clearHover: clearHover,
       destroy() {
         alive = false;
         if (mo) { try { mo.disconnect(); } catch (_) {} }

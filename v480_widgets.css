@@ -931,10 +931,13 @@ body:has(.w480-rk100-wrap) #capModal{ z-index:260 !important; }
 .w480-liq-card{ padding:13px 14px 12px; }
 .w480-liq.fold .w480-liq-body{ display:none; }
 .w480-liq.fold .w480-liq-tools{ margin-bottom:0; }
-.w480-liq-tools{ display:flex; align-items:center; gap:8px; margin:10px 0 8px; }
+.w480-liq-pair{ color:var(--w480-tx); font-weight:800; }
+.w480-liq-tools{ display:flex; align-items:center; gap:6px; margin:10px 0 8px; }
 .w480-liq-seg{ flex:1 1 auto; margin:0; }
-.w480-liq-seg button{ font-size:12px; }
-.w480-liq-fold{ flex:0 0 auto; height:30px; padding:0 10px; border-radius:9px; background:var(--w480-card2); border:1px solid var(--w480-line); color:var(--w480-tx2); font-size:10.5px; font-weight:800; white-space:nowrap; }
+.w480-liq-seg button{ font-size:11.5px; }
+.w480-liq-tfseg{ flex:0 1 auto; margin:0; }
+.w480-liq-tfseg button{ flex:0 0 auto; padding:0 8px; font-size:10.5px; white-space:nowrap; }
+.w480-liq-fold{ flex:0 0 auto; height:30px; padding:0 9px; border-radius:9px; background:var(--w480-card2); border:1px solid var(--w480-line); color:var(--w480-tx2); font-size:10.5px; font-weight:800; white-space:nowrap; }
 .w480-liq-body{ min-width:0; }
 .w480-liq-col{ min-width:0; }
 .w480-liq-top{ display:flex; align-items:flex-end; justify-content:space-between; gap:8px; flex-wrap:wrap; min-width:0; }
@@ -963,14 +966,23 @@ body:has(.w480-rk100-wrap) #capModal{ z-index:260 !important; }
 .w480-liq-sub{ display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin-top:14px; min-width:0; }
 .w480-liq-sub b{ font-size:12px; font-weight:800; color:var(--w480-tx); letter-spacing:-.2px; white-space:nowrap; }
 .w480-liq-sub span{ font-size:9px; font-weight:600; color:var(--w480-tx3); text-align:right; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.w480-liq-mapwrap{ margin-top:6px; width:100%; min-width:0; background:var(--w480-card2); border:1px solid var(--w480-line); border-radius:12px; padding:6px 8px 4px; overflow:hidden; }
-.w480-liq-cv{ display:block; width:100%; height:290px; touch-action:manipulation; cursor:crosshair; }
-.w480-liq-legend{ display:flex; flex-wrap:wrap; gap:4px 12px; margin-top:7px; font-size:9.5px; font-weight:700; color:var(--w480-tx2); }
+.w480-liq-mapwrap{ position:relative; margin-top:6px; width:100%; min-width:0; background:#23073f; border:1px solid rgba(160,110,255,.30); border-radius:12px; padding:6px 6px 4px; overflow:hidden; }
+.w480-liq-cv{ display:block; width:100%; height:320px; touch-action:pan-y; cursor:crosshair; border-radius:8px; }
+.w480-liq-hov{ position:absolute; z-index:3; min-width:136px; max-width:200px; padding:6px 8px 6px; border-radius:9px; background:rgba(24,8,46,.95); border:1px solid rgba(190,150,255,.5); box-shadow:0 8px 22px rgba(0,0,0,.5); color:#f1e8ff; font-size:9.5px; line-height:1.55; font-weight:700; pointer-events:none; }
+.w480-liq-hov[hidden]{ display:none; }
+.w480-liq-hov .h-time{ font-size:10px; font-weight:850; color:#fde68a; letter-spacing:-.1px; font-variant-numeric:tabular-nums; }
+.w480-liq-hov .h-hl, .w480-liq-hov .h-oc{ color:#d9c8f5; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.w480-liq-hov em{ font-style:normal; color:#9d86c7; font-weight:800; margin-right:1px; }
+.w480-liq-hov .h-liq{ display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-top:3px; padding-top:3px; border-top:1px solid rgba(190,150,255,.24); color:#c9b6ee; }
+.w480-liq-hov .h-liq .h-px{ font-style:normal; color:#e6dbff; font-weight:850; margin-right:auto; font-variant-numeric:tabular-nums; }
+.w480-liq-hov .h-liq b{ color:#fde047; font-size:11px; font-weight:850; font-variant-numeric:tabular-nums; }
+.w480-liq-legend{ display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; margin-top:7px; font-size:9.5px; font-weight:700; color:var(--w480-tx2); }
 .w480-liq-legend span{ display:inline-flex; align-items:center; gap:4px; }
-.w480-liq-legend i{ display:inline-block; width:8px; height:8px; border-radius:2px; }
-.w480-liq-legend .short i{ background:#22c55e; }
-.w480-liq-legend .long i{ background:#ef4444; }
-.w480-liq-legend .est i{ width:12px; height:0; border-top:1px dashed #94a3b8; border-radius:0; }
+.w480-liq-legend i{ display:inline-block; }
+.w480-liq-legend .heat i.w480-liq-grad{ width:36px; height:8px; border-radius:2px; background:linear-gradient(90deg,#280946 0%,#3d2173 18%,#28608e 38%,#219e8c 58%,#67d15f 80%,#fde725 100%); box-shadow:0 0 0 1px rgba(190,150,255,.25) inset; }
+.w480-liq-legend .candle i{ width:9px; height:9px; border-radius:2px; background:linear-gradient(90deg,#22c55e 0 45%, transparent 45% 55%, #ef4444 55% 100%); }
+.w480-liq-legend .candle em{ font-style:normal; }
+.w480-liq-legend .note{ margin-left:auto; font-size:8.5px; font-weight:800; color:#e2d4fb; background:rgba(124,58,237,.24); border:1px solid rgba(190,150,255,.4); border-radius:6px; padding:1px 6px; white-space:nowrap; }
 .w480-liq-tip{ margin:6px 0 0; font-size:9.5px; line-height:1.5; font-weight:700; color:var(--w480-tx2); min-height:14px; word-break:keep-all; overflow-wrap:anywhere; }
 .w480-liq-tip .short{ color:#22c55e; }
 .w480-liq-tip .long{ color:#ef4444; }
@@ -1020,12 +1032,12 @@ body:has(.w480-rk100-wrap) #capModal{ z-index:260 !important; }
   .w480-liq-body{ display:grid; grid-template-columns:minmax(0,1.32fr) minmax(320px,1fr); column-gap:22px; align-items:start; }
   .w480-liq-body > .w480-liq-col{ min-width:0; }
   .w480-liq-body > .w480-liq-src{ grid-column:1 / -1; }
-  .w480-liq-cv{ height:340px; }
+  .w480-liq-cv{ height:380px; }
   .w480-liq-feed{ max-height:350px; }
 }
 
-/* v4.9.4 · 청산맵 세로 막대 범례 (누적 곡선) */
-.w480-liq-legend .cum i{ width:12px; height:0; border-top:2px solid #ffd68a; border-radius:0; }
+/* v4.9.8 · 청산 히트맵 — 호버 크로스헤어 툴팁·컬러 범례 */
+.w480-liq.heat-err .w480-liq-mapwrap{ border-color:rgba(255,120,140,.45); }
 
 /* ══════════════════════════════════════════════════════════════════════
    v4.9.4 · 📜 오늘의 말씀 뽑기 · ⏳ 뇌동매매 브레이크 4상황 + 방어 배지

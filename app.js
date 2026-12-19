@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.9.7';   /* v4.9.7 · 🤪 찐 개미 말투·이상한 닉네임 전면 개편 (기도 시드·NPC 말풍선·닉네임 풀) */
+const VERSION = 'v4.9.8';   /* v4.9.8 · 💥 코인글래스 스타일 청산 히트맵 개편 (캔들 오버레이·컬러맵·기간 전환·호버 툴팁) */
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');
