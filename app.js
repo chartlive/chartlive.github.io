@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.9.5';   /* v4.9.5 · 🌙 주말·야간 해외 추정가(추정) 카드 + 📷 캡처 · 🏢 4대 성지 메타버스 · 리얼 아멘 */
+const VERSION = 'v4.9.6';   /* v4.9.6 · ☸️ 법당·🌉 한강 Three.js 3D 전환 + 고퀄리티 Web Audio 효과음 + 👨/👩 캐릭터 선택 */
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');

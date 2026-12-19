@@ -768,7 +768,7 @@ canvas.w480-pr-fx{ position:fixed; inset:0; width:100vw; height:100vh; pointer-e
 }
 .w480-pr-churchbar{ display:flex; align-items:center; gap:8px; padding:8px 10px 7px; min-width:0; }
 .w480-pr-churchttl{ flex:0 0 auto; font-size:12px; font-weight:900; color:#f7d98f; letter-spacing:-.2px; text-shadow:0 0 12px rgba(255,200,90,.35); white-space:nowrap; }
-.w480-pr-churchsub{ flex:1 1 auto; min-width:0; font-size:10px; font-weight:700; color:rgba(244,231,200,.52); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.w480-pr-churchsub{ flex:1 1 0; min-width:0; font-size:10px; font-weight:700; color:rgba(244,231,200,.52); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .w480-pr-fsbtn{
   flex:0 0 auto; height:28px; padding:0 10px; border-radius:9px; white-space:nowrap;
   border:1px solid rgba(241,196,90,.42); background:rgba(255,205,110,.10); color:#f7d98f;
@@ -1102,6 +1102,24 @@ body:has(.w480-rk100-wrap) #capModal{ z-index:260 !important; }
   order:9; flex:1 1 100%; display:flex; gap:4px; min-width:0;
   overflow-x:auto; scrollbar-width:none; padding:0 1px;
 }
+/* v4.9.6 · 👨 남자 / 👩 여자 내 캐릭터 선택 토글 */
+.w480-sp-sex{ order:10; flex:1 1 100%; display:flex; gap:4px; justify-content:flex-end; }
+.w480-sp-sex button{
+  height:28px; padding:0 9px; border-radius:9px; white-space:nowrap;
+  display:inline-flex; align-items:center; justify-content:center; gap:3px;
+  font-size:10.5px; font-weight:850; letter-spacing:-.3px; font-family:inherit;
+  color:#e3d6b8; background:rgba(255,255,255,.04); border:1px solid rgba(241,196,90,.22);
+}
+.w480-sp-sex button span{ font-size:10.5px; }
+.w480-sp-sex button:active{ transform:scale(.97); }
+.w480-sp-sex button.on{
+  color:#fff3d4; background:linear-gradient(120deg, rgba(255,210,116,.28), rgba(255,160,84,.16));
+  border-color:rgba(255,220,140,.82); box-shadow:0 0 10px rgba(255,196,92,.24);
+}
+.w480-sp-sex button[data-sex="female"].on{
+  background:linear-gradient(120deg, rgba(240,150,200,.36), rgba(180,130,240,.22));
+  border-color:rgba(255,200,235,.85); box-shadow:0 0 10px rgba(240,150,200,.28);
+}
 .w480-sp-tabs::-webkit-scrollbar{ display:none; }
 .w480-sp-tabs button{
   flex:1 1 0; min-width:0; height:30px; padding:0 4px; border-radius:9px; white-space:nowrap;
@@ -1213,3 +1231,9 @@ body:has(.w480-rk100-wrap) #capModal{ z-index:260 !important; }
 .w480-sp-scene .w480-pr-3dhint{ max-width:56%; white-space:normal; line-height:1.32; text-align:right; font-size:9px; }
 /* 공간 바 — 전체화면 아이콘 버튼이 둘째 줄을 차지하지 않게 */
 .w480-sp-bar .w480-pr-fsbtn{ padding:0 9px; min-width:30px; width:30px; height:28px; display:inline-grid; place-items:center; }
+/* v4.9.6 · 한강 난간 안전 안내 칩 */
+.w480-pr-railchip{ border-color:rgba(120,240,180,.6); color:#c8ffe4; background:rgba(8,14,12,.78); }
+@media (max-width:359px){
+  .w480-sp-sex button{ padding:0 4px; font-size:9px; }
+  .w480-sp-sex button span{ font-size:9px; }
+}
