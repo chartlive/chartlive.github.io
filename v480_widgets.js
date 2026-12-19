@@ -45,7 +45,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '4.10.4';
+  const VERSION = '4.10.5';
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
   /* ── 전역 ctx ─────────────────────────────────────────── */
@@ -928,6 +928,26 @@
     /* ═══ v4.10.3 · 미니게임 결과 배지 — 3D 장면을 가리지 않는 하단 컴팩트 카드 ═══ */
     mgScore: ['{n}점', '{n} pts', '{n}分', '{n}点'],
     mgAgain: ['다시', 'Again', '再来', 'もう一度'],
+    /* ═══ v4.10.5 · 🖥️ 트레이딩룸 모니터 설정 ═══ */
+    tr3MonSet: ['모니터 설정', 'Monitors', '显示器设置', 'モニター設定'],
+    tr3MonSub: ['모니터 1~6번에 띄울 종목을 고르세요. 저장하면 3D 모니터에 바로 반영돼요.', 'Pick the symbol for each of the six monitors — saved changes show on the 3D monitors right away.', '选择1~6号显示器要显示的标的，保存后立刻反映到3D显示器。', 'モニター1〜6番に表示する銘柄を選びましょう。保存すると3Dモニターにすぐ反映されます。'],
+    tr3MonAuto: ['내 관종 자동', 'Auto: my watchlist', '我的自选自动', 'マイウォッチ自動'],
+    tr3MonAutoDone: ['관심종목 상위 {n}개로 모니터를 채웠어요', 'Filled the monitors with your top {n} watchlist items', '已用自选前{n}个填满显示器', 'ウォッチ上位{n}銘柄でモニターを埋めました'],
+    tr3MonSlot: ['모니터 {n}', 'Monitor {n}', '显示器 {n}', 'モニター {n}'],
+    tr3MonPick: ['종목 고르기', 'Pick a symbol', '选择标的', '銘柄を選ぶ'],
+    tr3MonEmpty: ['비어 있음', 'Empty', '空', '未設定'],
+    tr3MonWatch: ['내 관심종목', 'My watchlist', '我的自选', 'マイウォッチ'],
+    tr3MonAll: ['전체 종목', 'All symbols', '全部标的', '全銘柄'],
+    tr3MonSearch: ['종목 검색 (예: 삼성전자, BTC, 나스닥)', 'Search symbols (e.g. Samsung, BTC, Nasdaq)', '搜索标的（例：三星电子、BTC、纳斯达克）', '銘柄検索（例：サムスン、BTC、ナスダック）'],
+    tr3MonClear: ['이 칸 비우기', 'Clear this slot', '清空此格', 'この枠を空にする'],
+    tr3MonSaved: ['모니터 설정을 저장했어요', 'Monitor settings saved', '已保存显示器设置', 'モニター設定を保存しました'],
+    tr3MonDefault: ['기본 세트로 되돌리기', 'Reset to default set', '恢复默认组合', '基本セットに戻す'],
+    tr3MonReset: ['기본 모니터 세트로 되돌렸어요', 'Restored the default monitors', '已恢复默认显示器', '基本モニターに戻しました'],
+    tr3MonNoWatch: ['관심종목이 비어 있어요', 'Your watchlist is empty', '自选为空', 'ウォッチリストが空です'],
+    tr3MonNone: ['검색 결과가 없어요', 'No results', '没有搜索结果', '検索結果がありません'],
+    tr3MonClose: ['닫기', 'Close', '关闭', '閉じる'],
+    tr3MonBack: ['뒤로', 'Back', '返回', '戻る'],
+    tr3ChipCustom: ['커스텀 모니터', 'Custom monitors', '自定义显示器', 'カスタムモニター'],
     tpRhythmDone: ['🥁 목탁 리듬 완주!', '🥁 Moktak rhythm complete!', '🥁 木鱼节奏完成！', '🥁 木魚リズム完走！'],
     tpRhythmStar: ['★ 5콤보 달성! 황금 별 획득', '★ 5 combo! Golden star earned', '★ 5连击达成！获得金星', '★ 5コンボ達成！金の星を獲得'],
   };
@@ -3458,9 +3478,16 @@
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.10.4';
+  const NOTICE_LATEST = '4.10.5';
   const NOTICE_LS = 'ml.noticeReadVer';
   const NOTICES = [
+    { ver: 'v4.10.5', date: '2026.12.20', t: ['⚡ 업비트·OKX WebSocket 실시간 · [자동 | 수동] 2버튼 · 🖥️ 모니터 설정 · 🚀 화성 NPC', '⚡ Upbit·OKX live WebSocket · [Auto | Manual] · 🖥️ monitor settings · 🚀 Mars NPCs', '⚡ Upbit·OKX WebSocket实时 · [自动 | 手动] · 🖥️ 显示器设置 · 🚀 火星NPC', '⚡ Upbit・OKX WebSocketリアルタイム・[自動｜手動]・🖥️ モニター設定・🚀 火星NPC'], it: [
+      ['🔌 업비트·OKX WebSocket 0.1초 초실시간 — 코인 KRW는 업비트, 코인 USDT 보조 줄은 OKX SPOT, 주말·야간 해외 추정가는 OKX SWAP 틱을 워커 요청 0건으로 바로 반영 (끊기면 REST 폴백)', '🔌 Upbit·OKX WebSocket 0.1s live — KRW coins from Upbit, the USDT sub-line from OKX SPOT, weekend/overnight estimates from OKX SWAP with zero worker requests (falls back to REST if dropped)', '🔌 Upbit·OKX WebSocket 0.1秒实时 — 韩元币价来自Upbit，USDT副行来自OKX SPOT，周末·夜间海外估值来自OKX SWAP，零Worker请求（断开时回退REST）', '🔌 Upbit・OKX WebSocket 0.1秒リアルタイム — ウォン建てコインはUpbit、USDT補助行はOKX SPOT、週末・夜間の海外推定値はOKX SWAPのティックをWorkerリクエスト0件で反映（切断時はRESTへフォールバック）'],
+      ['⚙️ 설정 → 자동 갱신이 [자동 | 수동] 2버튼으로 — 자동은 주식·선물·지수 5초 주기, 화면을 벗어나거나 휴장이면 절전 · 수동은 ↻ 버튼을 누를 때만(폴링·WebSocket 모두 정지)', '⚙️ Settings → Auto refresh is now just [Auto | Manual] — Auto refreshes stocks, futures and indices every 5s and pauses when hidden or the market is closed; Manual updates only on ↻ (polling and WebSocket both stop)', '⚙️ 设置 → 自动刷新只剩[自动 | 手动]两个按钮 — 自动每5秒更新股票·期货·指数，离开画面或休市时省电；手动只在按↻时更新（轮询·WebSocket都停止）', '⚙️ 設定 → 自動更新は[自動｜手動]の2ボタンに — 自動は株式・先物・指数を5秒ごと、画面を離れたり休場のときは節電。手動は↻を押したときだけ（ポーリング・WebSocketとも停止）'],
+      ['✨ 가격이 바뀌면 은은한 빨강(상승)/파랑(하락) 미세 플래시 0.45초 · `?` 도움말·안내 문구도 [자동 | 수동] + WebSocket/5초 기준으로 4개국어 정비', '✨ A subtle red (up) / blue (down) 0.45s flash on price changes · `?` help and hints updated in four languages for [Auto | Manual] + WebSocket/5s', '✨ 价格变动时0.45秒淡淡红(涨)/蓝(跌)微闪 · `?`帮助与提示文案也按[自动 | 手动]+WebSocket/5秒标准整理为4种语言', '✨ 価格が変わると0.45秒の淡い赤(上昇)／青(下落)フラッシュ · `?`ヘルプや案内文も[自動｜手動]＋WebSocket/5秒基準で4言語に整備'],
+      ['🖥️ 트레이딩룸 `🖥️ 모니터 설정` — [★ 내 관종 자동] 원클릭 + 모니터 1~6번 직접 고르기(관심종목 선택 또는 앱 전체 종목 검색) · 저장 즉시 3D 6모니터 반영(ml.v480.trMonitors)', '🖥️ Trading room `🖥️ Monitors` — one-tap [★ My watchlist] plus pick each of monitors 1–6 (from your watchlist or by searching every symbol in the app); saved changes show on the 3D monitors at once (ml.v480.trMonitors)', '🖥️ 交易室`🖥️ 显示器设置` — 一键[★ 我的自选自动] + 逐一选择1~6号显示器（从自选选或搜索全应用标的）· 保存后立即反映到3D六块显示器(ml.v480.trMonitors)', '🖥️ トレードルーム`🖥️ モニター設定` — [★ マイウォッチ自動]ワンタップ＋モニター1〜6番を個別選択（ウォッチから選ぶ／アプリ全銘柄を検索）· 保存ですぐ3D6モニターに反映(ml.v480.trMonitors)'],
+      ['🚀 화성 가즈아 기지에 NPC 4명이 산책 — 랜덤 코디·날것 닉네임·`화성 도착했다` `BTC 10만불 가즈아` `산소 아껴라` `로켓 탑승 대기` 말풍선, 로켓이 뜨면 환호', '🚀 Four NPCs now stroll around Mars Gazua Base — random outfits, raw nicknames and Mars/coin bubbles like `화성 도착했다`, `BTC 10만불 가즈아`, `산소 아껴라`, `로켓 탑승 대기`; they cheer when the rocket lifts off', '🚀 火星加油基地新增4名NPC漫步 — 随机穿搭·野生昵称·“화성 도착했다”“BTC 10만불 가즈아”“산소 아껴라”“로켓 탑승 대기”气泡，火箭升空时欢呼', '🚀 火星ガズア基地にNPC4名が散歩 — ランダムコーデ・生のニックネーム・「화성 도착했다」「BTC 10만불 가즈아」「산소 아껴라」「로켓 탑승 대기」の吹き出し、ロケット発射時は歓声'],
+    ] },
     { ver: 'v4.10.4', date: '2026.12.20', t: ['🪙 OKX USDT 시세 · [KRW | USDT] 차트 · 🪷 연꽃 겹침 리듬 · ★ 이름표 위 별 1~5개', '🪙 OKX USDT quotes · [KRW | USDT] chart · 🪷 lotus overlap rhythm · ★ stars above name tag', '🪙 OKX USDT行情 · [KRW | USDT]图表 · 🪷 莲花重叠节奏 · ★ 名牌上方1~5颗星', '🪙 OKX USDT相場・[KRW | USDT]チャート・🪷 蓮の重なりリズム・★ 名札の上に星1〜5個'], it: [
       ['코인 목록·홈 카드 아래 작은 보조 줄에 OKX 현물 USDT 시세·등락률 · 상세 시트 [KRW | USDT] 전환 탭으로 차트·현재가를 테더 기준으로', 'A small OKX spot USDT line under each coin card — and [KRW | USDT] tabs in the detail sheet switch chart and price to Tether terms', '币种卡片下方小字显示OKX现货USDT行情·涨跌率 — 详情弹窗[KRW | USDT]标签可把图表·现价切到泰达计价', 'コインカード下の小さな行にOKX現物USDT相場・騰落率 — 詳細の[KRW | USDT]タブでチャート・現在値をテザー建てに切替'],
       ['🚀🍜🥁📈📜 미니게임 버튼을 크게 확대 · 🪷 목탁 리듬은 중앙 연꽃 타깃에 다가오는 연꽃이 겹칠 때 터치(Perfect/Good/Miss 이빅트)', '🚀🍜🥁📈📜 Minigame buttons enlarged · 🪷 Moktak rhythm now taps when the falling lotus overlaps the center lotus target (Perfect/Good/Miss effects)', '🚀🍜🥁📈📜 小游戏按钮放大 · 🪷 木鱼节奏改为落下的莲花与中央莲花目标重叠时点击（Perfect/Good/Miss特效）', '🚀🍜🥁📈📜 ミニゲームボタンを大きく・🪷 木魚リズムは中央の蓮ターゲットに落ちる蓮が重なった瞬間にタップ（Perfect/Good/Miss演出）'],
@@ -9616,7 +9643,7 @@
     }
     /* 하단 티커 */
     g.fillStyle = 'rgba(90,140,230,.14)'; g.fillRect(0, h * 0.88, w, h * 0.12);
-    const tk = rows.map((r) => r.name + ' ' + spPriceText(r) + (isNum(r.pc) ? ' ' + (r.pc > 0 ? '+' : '') + fmt(r.pc, 2) + '%' : '')).join('   ·   ');
+    const tk = rows.filter(Boolean).map((r) => r.name + ' ' + spPriceText(r) + (isNum(r.pc) ? ' ' + (r.pc > 0 ? '+' : '') + fmt(r.pc, 2) + '%' : '')).join('   ·   ');
     g.fillStyle = '#9fc4f4'; g.font = '800 ' + Math.round(20 * k) + 'px ' + FONT;
     g.fillText(tk.slice(0, 120), 20 * k, h * 0.955);
     m.tex.needsUpdate = true;
@@ -10895,6 +10922,16 @@
     host.dataset.tr3zone = 'free';
     let savedTheme = 'night';
     try { const th = store('tr3Theme'); if (th === 'day' || th === 'night') savedTheme = th; } catch (_) {}
+    /* v4.10.5 · 🖥️ 모니터 설정 — localStorage ml.v480.trMonitors 에 저장된 6칸(없으면 기본 프리셋) */
+    let savedMon = null;
+    try {
+      const sv = store('trMonitors');
+      if (Array.isArray(sv)) {
+        savedMon = [];
+        for (let i = 0; i < 6; i++) savedMon.push(String(sv[i] || ''));
+        if (!savedMon.some(Boolean)) savedMon = null;
+      }
+    } catch (_) {}
     host.innerHTML = `
       <div class="w480-pr-3d w480-sp-stage w480-tr3-stage">
         <canvas class="w480-pr-cv" aria-label="${esc(T('spTradingTtl'))}"></canvas>
@@ -10953,8 +10990,31 @@
         <button type="button" class="w480-actbtn" data-act="bbeer" data-tr="drink" data-for="bar">🍺 <span>${esc(T('tr3BarBeer'))}</span></button>
         <button type="button" class="w480-actbtn w480-tr3-stand" data-act="stand" data-for="desk bed sofa bar window">🚶 <span>${esc(T('tr3Stand'))}</span></button>
       </div>
+      <div class="w480-sp-ctl w480-tr3-monctl">
+        <button type="button" class="w480-actbtn w480-tr3-monbtn w480-mon-open">🖥️ <span>${esc(T('tr3MonSet'))}</span></button>
+      </div>
       <div class="w480-sp-ctl w480-tr3-extra">
         <button type="button" class="w480-actbtn w480-tr3-guessbtn w480-guess-open">📈 <span>${esc(T('tr3Guess'))}</span></button>
+      </div>
+      <div class="w480-mon-sheet" hidden>
+        <div class="w480-mon-dim" data-monclose="1"></div>
+        <div class="w480-mon-panel" role="dialog" aria-modal="true" aria-label="${esc(T('tr3MonSet'))}">
+          <div class="w480-mon-hd">
+            <b>🖥️ <span class="w480-mon-ttl">${esc(T('tr3MonSet'))}</span></b>
+            <button type="button" class="w480-mon-x" data-monclose="1" aria-label="${esc(T('tr3MonClose'))}">✕</button>
+          </div>
+          <p class="w480-mon-sub">${esc(T('tr3MonSub'))}</p>
+          <button type="button" class="w480-mon-auto w480-mon-autoBtn">★ <span>${esc(T('tr3MonAuto'))}</span></button>
+          <div class="w480-mon-slots"></div>
+          <div class="w480-mon-picker" hidden>
+            <div class="w480-mon-phd">
+              <button type="button" class="w480-mon-backbtn" data-monback="1" aria-label="${esc(T('tr3MonBack'))}">‹</button>
+              <b class="w480-mon-pttl"></b>
+            </div>
+            <input type="search" class="w480-mon-q" autocomplete="off" placeholder="${esc(T('tr3MonSearch'))}" aria-label="${esc(T('tr3MonSearch'))}" />
+            <div class="w480-mon-list"></div>
+          </div>
+        </div>
       </div>`;
     const stageEl = host.querySelector('.w480-tr3-stage');
     const cv = host.querySelector('canvas');
@@ -10992,7 +11052,7 @@
     const gsCloseBtn = host.querySelector('.w480-guess-close');
     const gsOpenBtn = host.querySelector('.w480-guess-open');
     tagTxt.textContent = (o.getNick && o.getNick()) || T('chMe');
-    let alive = true, view = null, raf = 0, lastNow = 0, visible = true, active = false, paused = true, ro = null, io = null, tmr = 0, lastSec = -1;
+    let alive = true, view = null, raf = 0, lastNow = 0, visible = true, active = false, paused = true, ro = null, io = null, tmr = 0, lastSec = -1, lastMonSec = -1;
     const dims = { w: 320, h: 240 };
 
     const st = {
@@ -11001,6 +11061,7 @@
       liveAt: 0, liveN: 0, liveErr: 0, t: 0,
       bub: '', bubUntil: -1, theme: savedTheme, zone: 'free', tvOn: true, actKey: '',
       trophy: 0,
+      trMon: savedMon, ser: {},        /* v4.10.5 · 커스텀 6모니터 id 배열 + 미니 시리즈 캐시 */
     };
     const S = {
       time: 0, dt: 0.016,
@@ -11022,13 +11083,217 @@
     }
     function say(txt, sec) { st.bub = txt; st.bubUntil = S.time + (sec || 3.2); }
 
+    /* ══ v4.10.5 · 🖥️ 모니터 설정 — [★ 내 관종 자동] + 6칸 직접 고르기 (관종 선택 / 전체 검색) ══ */
+    const monSheet = host.querySelector('.w480-mon-sheet');
+    const monSlotsEl = host.querySelector('.w480-mon-slots');
+    const monPicker = host.querySelector('.w480-mon-picker');
+    const monPttl = host.querySelector('.w480-mon-pttl');
+    const monQ = host.querySelector('.w480-mon-q');
+    const monList = host.querySelector('.w480-mon-list');
+    const monAutoBtn = host.querySelector('.w480-mon-autoBtn');
+    const monOpenBtn = host.querySelector('.w480-mon-open');
+    const MON = { open: false, slot: -1, q: '' };
+    function monCtxItems() { const v = cval('items', []); return Array.isArray(v) ? v : []; }
+    function monItemMeta(id) {
+      if (!id) return null;
+      try { if (typeof CTX.itemMeta === 'function') { const m = CTX.itemMeta(id); if (m) return m; } } catch (_) {}
+      return monCtxItems().find((x) => x && x.id === id) || null;
+    }
+    function monName(meta) {
+      if (!meta) return '';
+      try { if (window.ML && typeof ML.itemName === 'function') { const n2 = ML.itemName(meta); if (n2) return n2; } } catch (_) {}
+      return meta.ko || meta.en || meta.tk || meta.id;
+    }
+    function monKindOf(meta) {
+      if (!meta) return 'pt';
+      if (meta.cat === 'coin') return 'krw';
+      if (meta.id === 'usdkrw') return 'won';
+      const u = String(meta.unit || '');
+      if (u === 'KRW') return 'krw';
+      if (u === 'PCT') return 'pct';
+      if (u === 'FX') return 'won';
+      if (u.indexOf('USD') === 0) return 'usd';
+      return 'pt';
+    }
+    function monPriceTxt(kind, p) {
+      if (!isNum(p)) return '—';
+      if (kind === 'krw') return p >= 1000 ? fmt(p, 0) + (LANG === 'ko' ? '원' : '') : fmt(p, p < 10 ? 3 : 1);
+      if (kind === 'usd') return '$' + fmt(p, 2);
+      if (kind === 'pct') return (p > 0 ? '+' : '') + fmt(p, 2) + '%';
+      return fmt(p, 2);
+    }
+    function monHasCustom() { return !!(st.trMon && st.trMon.some(Boolean)); }
+    function monNorm(ids) { const a = []; for (let i = 0; i < 6; i++) a.push(String((ids && ids[i]) || '')); return a; }
+    function monQuotesMap() { const q = cval('quotes', {}); return q && typeof q === 'object' ? q : {}; }
+    function monRowOf(id) {
+      if (!id) return null;
+      const meta = monItemMeta(id);
+      if (!meta) return null;
+      const q = monQuotesMap()[id] || {};
+      const p = num(q.p), pc = num(q.pc);
+      let ser = st.ser[id];
+      if (!ser) ser = st.ser[id] = [];
+      if (isNum(p) && ser[ser.length - 1] !== p) { ser.push(p); if (ser.length > 40) ser.shift(); }
+      return { key: id, name: monName(meta), sub: meta.tk || meta.key || '', kind: monKindOf(meta),
+        p: isNum(p) ? p : NaN, pc: isNum(pc) ? pc : NaN, series: ser.slice() };
+    }
+    function monCustomRows() {
+      const out = [];
+      for (let i = 0; i < 6; i++) out.push(monRowOf(st.trMon && st.trMon[i]));
+      return out;
+    }
+    function monSlotHtml(i) {
+      const id = st.trMon ? st.trMon[i] : '';
+      const meta = id ? monItemMeta(id) : null;
+      let name = meta ? monName(meta) : T('tr3MonEmpty');
+      let pTxt = '';
+      if (meta) {
+        const q = monQuotesMap()[id] || {};
+        pTxt = isNum(num(q.p)) ? monPriceTxt(monKindOf(meta), num(q.p)) : '';
+      } else if (!monHasCustom()) {
+        /* 아직 커스텀 설정 전이면 지금 3D 모니터에 떠 있는 기본 프리셋을 보여준다 */
+        const pr = (st.rows && st.rows[i]) || null;
+        if (pr) { name = pr.name; pTxt = isNum(pr.p) ? monPriceTxt(pr.kind, pr.p) : ''; }
+      }
+      return `<button type="button" class="w480-mon-slot${meta ? '' : ' empty'}" data-monslot="${i}">
+        <span class="w480-mon-n">M${i + 1}</span>
+        <span class="w480-mon-v"><b>${esc(name)}</b>${pTxt ? `<em>${esc(pTxt)}</em>` : ''}</span>
+        <i class="w480-mon-chev" aria-hidden="true">›</i>
+      </button>`;
+    }
+    function paintMonSheet() {
+      if (!monSlotsEl) return;
+      let html = '';
+      for (let i = 0; i < 6; i++) html += monSlotHtml(i);
+      html += `<button type="button" class="w480-mon-reset" data-monreset="1">↺ ${esc(T('tr3MonDefault'))}</button>`;
+      monSlotsEl.innerHTML = html;
+      if (monPicker && !monPicker.hidden) renderMonList();
+    }
+    function monOpen() {
+      if (!monSheet) return;
+      monSheet.hidden = false; MON.open = true; MON.slot = -1; MON.q = '';
+      if (monPicker) monPicker.hidden = true;
+      if (monQ) monQ.value = '';
+      paintMonSheet();
+    }
+    function monClose() {
+      if (!monSheet) return;
+      monSheet.hidden = true; MON.open = false; MON.slot = -1;
+      if (monPicker) monPicker.hidden = true;
+      try { monSheet.querySelector('.w480-mon-panel').classList.remove('mon-pick'); } catch (_) {}
+    }
+    function monRowHtml(m) {
+      const id = m.id;
+      const q = monQuotesMap()[id] || {};
+      const pTxt = isNum(num(q.p)) ? monPriceTxt(monKindOf(m), num(q.p)) : '';
+      const nm2 = m.nm || monName(m);
+      return `<button type="button" class="w480-mon-item" data-monpick="${esc(id)}">
+        <span class="w480-mon-in"><b>${esc(nm2)}</b><em>${esc(m.tk || m.key || '')}${m.badge ? ' · ' + esc(m.badge) : ''}</em></span>
+        ${pTxt ? `<span class="w480-mon-ip">${esc(pTxt)}</span>` : ''}
+      </button>`;
+    }
+    function renderMonList() {
+      if (!monList) return;
+      const q = String(MON.q || '').trim().toLowerCase();
+      const watchIds = cval('watch', []) || [];
+      let html = '';
+      if (!q) {
+        const wl = [];
+        for (let i = 0; i < watchIds.length && wl.length < 20; i++) { const m = monItemMeta(watchIds[i]); if (m) wl.push(m); }
+        html += `<div class="w480-mon-sec">⭐ ${esc(T('tr3MonWatch'))} · ${wl.length}</div>`;
+        html += wl.length ? wl.map(monRowHtml).join('') : `<p class="w480-mon-none">${esc(T('tr3MonNoWatch'))}</p>`;
+      } else {
+        let res = [];
+        try { if (typeof CTX.searchItems === 'function') res = CTX.searchItems(q, 30) || []; } catch (_) {}
+        if (!res.length) {
+          const qq = q.replace(/\s+/g, '');
+          res = monCtxItems().filter((x) => {
+            const hay = [x.ko, x.en, x.tk, x.key, x.id, (x.al || []).join(',')].join(' ').toLowerCase().replace(/\s+/g, '');
+            return hay.indexOf(qq) >= 0;
+          }).slice(0, 30);
+        }
+        html += `<div class="w480-mon-sec">🔎 ${esc(T('tr3MonAll'))} · ${res.length}</div>`;
+        html += res.length ? res.map(monRowHtml).join('') : `<p class="w480-mon-none">${esc(T('tr3MonNone'))}</p>`;
+      }
+      html += `<button type="button" class="w480-mon-clear" data-monpick="">${esc(T('tr3MonClear'))}</button>`;
+      monList.innerHTML = html;
+    }
+    function monOpenPicker(slot) {
+      MON.slot = slot; MON.q = ''; if (monQ) monQ.value = '';
+      if (monPicker) monPicker.hidden = false;
+      try { monSheet.querySelector('.w480-mon-panel').classList.add('mon-pick'); } catch (_) {}
+      if (monPttl) monPttl.textContent = T('tr3MonSlot', { n: slot + 1 }) + ' · ' + T('tr3MonPick');
+      renderMonList();
+    }
+    function monSave(ids) {
+      const a = monNorm(ids);
+      st.trMon = a.some(Boolean) ? a : null;
+      try { store('trMonitors', st.trMon || []); } catch (_) {}
+      st.liveAt = Date.now();
+      pushRows();
+      paintMonSheet();
+      return st.trMon;
+    }
+    function monPickItem(id) {
+      if (MON.slot < 0) return;
+      const cur = monNorm(st.trMon);
+      cur[MON.slot] = String(id || '');
+      monSave(cur);
+      if (monPicker) monPicker.hidden = true;
+      try { monSheet.querySelector('.w480-mon-panel').classList.remove('mon-pick'); } catch (_) {}
+      MON.slot = -1;
+      toast(T('tr3MonSaved'));
+    }
+    function monAuto() {
+      const w = (cval('watch', []) || []).slice(0, 6);
+      if (!w.length) { toast(T('tr3MonNoWatch')); return; }
+      monSave(w);
+      toast(T('tr3MonAutoDone', { n: w.length }));
+    }
+    function monReset() {
+      monSave([]);
+      toast(T('tr3MonReset'));
+    }
+    if (monSheet) {
+      monSheet.addEventListener('click', (e) => {
+        const t = e.target && e.target.closest ? e.target.closest('[data-monclose],[data-monslot],[data-monpick],[data-monreset],[data-monback]') : null;
+        if (!t) return;
+        e.preventDefault(); e.stopPropagation();
+        if (t.hasAttribute('data-monclose')) { monClose(); return; }
+        if (t.hasAttribute('data-monback')) { if (monPicker) monPicker.hidden = true; try { monSheet.querySelector('.w480-mon-panel').classList.remove('mon-pick'); } catch (_) {} MON.slot = -1; return; }
+        if (t.hasAttribute('data-monreset')) { monReset(); return; }
+        if (t.hasAttribute('data-monslot')) { monOpenPicker(Number(t.getAttribute('data-monslot')) || 0); return; }
+        if (t.hasAttribute('data-monpick')) { monPickItem(t.getAttribute('data-monpick') || ''); return; }
+      });
+      if (monAutoBtn) monAutoBtn.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); monAuto(); });
+      if (monQ) monQ.addEventListener('input', () => { MON.q = monQ.value || ''; renderMonList(); });
+    }
+    if (monOpenBtn) monOpenBtn.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); monOpen(); });
+    function monSyncLive() {
+      if (!monHasCustom()) return;
+      const rows = monCustomRows();
+      const cur = st.rows || [];
+      let changed = false;
+      for (let i = 0; i < 6; i++) {
+        const a = cur[i], b = rows[i];
+        if (!a || !b) { if (a !== b) { changed = true; break; } continue; }
+        if (a.p !== b.p || a.pc !== b.pc || a.name !== b.name) { changed = true; break; }
+      }
+      if (changed) { st.rows = rows; st.liveAt = Date.now(); pushRows(); }
+    }
+
     /* ── 실시간 시세 (v4.9.9q 그대로 — 4초 갱신) ── */
     function syncChip() {
-      if (chipEl) chipEl.textContent = (st.mode === 'coin' ? '🪙 ' : '📈 ') + T(st.mode === 'coin' ? 'tr3ChipCoin' : 'tr3ChipStock');
+      if (!chipEl) return;
+      if (monHasCustom()) { chipEl.textContent = '🖥️ ' + T('tr3ChipCustom'); return; }
+      chipEl.textContent = (st.mode === 'coin' ? '🪙 ' : '📈 ') + T(st.mode === 'coin' ? 'tr3ChipCoin' : 'tr3ChipStock');
     }
     function pushRows() {
-      S.rows = st.rows; S.liveAt = st.liveAt;
-      try { if (view && view.updateScreens) view.updateScreens(st.rows, st.mode, st.liveAt); } catch (_) {}
+      const custom = monHasCustom();
+      const rows = custom ? monCustomRows() : st.rows;
+      if (custom) st.rows = rows;
+      S.rows = rows; S.liveAt = st.liveAt;
+      try { if (view && view.updateScreens) view.updateScreens(rows, st.mode, st.liveAt); } catch (_) {}
       syncChip();
     }
     async function load(mode) {
@@ -11053,6 +11318,12 @@
       return false;
     }
     async function refreshQuotes() {
+      if (monHasCustom()) {          /* v4.10.5 · 커스텀 모니터 — 앱 state 시세를 그대로 반영 */
+        monSyncLive();
+        if (isNum(S.liveAt) && S.liveAt > 0) { st.liveAt = Date.now(); st.liveN++; }
+        pushRows();
+        return true;
+      }
       const mode = st.mode;
       const qm = await spTradeQuotes(mode).catch(() => null);
       if (!alive || st.mode !== mode || !qm) return false;
@@ -11433,6 +11704,8 @@
         if (liveTxtEl) liveTxtEl.textContent = '● LIVE · ' + (st.liveAt ? kstHMS(st.liveAt) : '--:--:--');
         if (st.bub && S.time >= st.bubUntil) st.bub = '';
       }
+      const msec = Math.floor(S.time);
+      if (msec !== lastMonSec) { lastMonSec = msec; try { monSyncLive(); } catch (_) {} }
     }
 
     loadThreeOnce().then((T3) => {
@@ -11503,6 +11776,8 @@
           dim: Math.round(S.dimK * 100) / 100, flash: Math.round(S.flash * 100) / 100,
           sex: spSex(), cam: view && view.camInfo ? view.camInfo() : null,
           buf: view ? view.mode : 'none', dbg: view && view.dbg ? view.dbg() : null, mon: view && view.monSig ? view.monSig() : null,
+          monitors: st.trMon ? st.trMon.slice() : [], customMon: monHasCustom(),
+          monitorRows: (S.rows || []).map((r) => (r ? { key: r.key, name: r.name, p: r.p, pc: r.pc, kind: r.kind } : null)),
           trophy: S.trophy || 0,
           guess: { on: !!GS.on, phase: GS.phase, pick: GS.pick, dir: GS.dir, streak: GS.streak, result: GS.result, startP: GS.startP, curP: GS.curP, n: GS.hist.length, msg: gsMsg ? gsMsg.textContent : '' },
           cam: (view && view.camState) ? view.camState() : null, poi: poi.active, style: avLoadStyle(),
@@ -11510,6 +11785,12 @@
       },
       openGuess() { gsOpen(); },
       closeGuess() { gsClose(); },
+      /* v4.10.5 · 🖥️ 모니터 설정 */
+      openMonitors() { monOpen(); },
+      closeMonitors() { monClose(); },
+      autoMonitors() { monAuto(); return st.trMon ? st.trMon.slice() : []; },
+      setMonitor(i, id) { const cur = monNorm(st.trMon); cur[clamp(i | 0, 0, 5)] = String(id || ''); monSave(cur); return st.trMon ? st.trMon.slice() : []; },
+      resetMonitors() { monReset(); },
       guessPick(d) { gsPick(d); },
       guessSetCur(v) { if (GS.phase === 'run') GS.curP = Number(v) || GS.curP; },
       guessFinishNow() { if (GS.phase === 'run') gsFinish(); },
@@ -11551,6 +11832,7 @@
         });
         if (hintEl) hintEl.textContent = T('tr3Hint');
         if (loadEl) loadEl.textContent = T('tr3Loading');
+        if (monOpenBtn) { const spm = monOpenBtn.querySelector('span'); if (spm) spm.textContent = T('tr3MonSet'); }
         if (gsOpenBtn) { const sp3 = gsOpenBtn.querySelector('span'); if (sp3) sp3.textContent = T('tr3Guess'); }
         if (gsUp) gsUp.textContent = T('tr3GuessUp');
         if (gsDown) gsDown.textContent = T('tr3GuessDown');
@@ -13085,6 +13367,21 @@
     if (Math.hypot(x + 1.6, z - 2.2) < 0.85) return true;                /* 화성 로버 */
     return false;
   }
+  /* v4.10.5 · 🚀 화성 가즈아 기지 NPC 4명 — 랜덤 코디 · 날것 닉네임 · 화성/코인 컨셉 말풍선 */
+  const MARS_NPC_DEFS = [
+    { nick: '화성1호', sex: 'male', x: -0.7, z: 1.5, dir: 0.7 },
+    { nick: 'BTC10만', sex: 'female', x: 1.1, z: 2.5, dir: -0.5 },
+    { nick: '산소아껴', sex: 'female', x: -2.6, z: 3.2, dir: 1.5 },
+    { nick: '로켓대기', sex: 'male', x: 3.4, z: 2.9, dir: -1.2 },
+  ];
+  const MARS_NPC_SAY = [
+    '화성 도착했다', 'BTC 10만불 가즈아', '산소 아껴라', '로켓 탑승 대기',
+    '여기서 존버하면 100배 간다', '지구 생각나네 ㅠ', '중력 약해서 몸이 가볍다', '비트코인 채굴 중…',
+    '화성 땅값도 오르나', '산소 마스크 꼭 챙겨라', '로켓 언제 또 쏘지?', '홀로그램 차트 잘 보이네',
+    '지구로 돌아가면 상한가다', '로버가 나보다 부자네', '물 한 모금 아껴 마셔라', '도지코인도 화성 간다',
+  ];
+  const MARS_NPC_CHEER = ['와아 로켓 발사!! 🚀', '저거 봐라 날아간다!!', '100배 가즈아!! 🚀', '화성 궤도다!!'];
+  const MARS_NPC_BOUNDS = { xMin: -4.2, xMax: 4.2, zMin: -2.9, zMax: 4.2 };
   function createMars2DView(canvas, S) {
     const g = canvas.getContext('2d'); if (!g) return null;
     const D = { w: 320, h: 240, dpr: 1 };
@@ -13301,13 +13598,15 @@
     const helmetRing = addM(new THREE.TorusGeometry(0.24, 0.05, 8, 20), std({ color: 0xc8ccd6, roughness: 0.35, metalness: 0.6 }), 0, -0.1, 0, Math.PI / 2, 0, 0, avatar.head);
     const pack = box(0.42, 0.5, 0.22, std({ color: 0xdfe3ea, roughness: 0.45, metalness: 0.25 }), 0, 0.3, -0.34, avatar.body);
     const packLight = box(0.16, 0.08, 0.03, bas({ color: 0x7fe0ff }), 0, 0.42, -0.46, avatar.body);
-    /* v4.10.1 · 화성 NPC 2명 — 각자 랜덤 코디(의상·머리색·액세서리) */
-    const marsNpcs = [{ x: 0.9, z: -0.7, dir: 2.4, sex: 'male' }, { x: -1.9, z: 1.0, dir: -0.6, sex: 'female' }].map((d, i) => {
+    /* v4.10.5 · 화성 NPC 4명 — 각자 랜덤 코디(의상·머리색·액세서리) + 투명 헬멧, S.npcs 를 따라 기지 주변을 산책 */
+    const marsNpcRigs = (S.npcs || MARS_NPC_DEFS).map((d, i) => {
       const r = tr3BuildAvatar(THREE, scene, { isMe: false, sex: d.sex, style: avRandNpcStyle(i + 71) });
-      r.g.position.set(d.x, 0, d.z); r.g.rotation.y = d.dir;
-      const hel = addM(Sg(0.45, 20, 14), std({ color: 0xcfeaff, transparent: true, opacity: 0.18, roughness: 0.12, metalness: 0.3, depthWrite: false }), 0, 0.3, 0, 0, 0, 0, r.head);
+      r.g.position.set(d.x, 0, d.z); r.g.rotation.y = d.dir || 0;
+      addM(Sg(0.45, 20, 14), std({ color: 0xcfeaff, transparent: true, opacity: 0.18, roughness: 0.12, metalness: 0.3, depthWrite: false }), 0, 0.3, 0, 0, 0, 0, r.head);
+      addM(new THREE.TorusGeometry(0.24, 0.05, 8, 20), std({ color: 0xc8ccd6, roughness: 0.35, metalness: 0.6 }), 0, -0.1, 0, Math.PI / 2, 0, 0, r.head);
       return { rig: r, ph: i * 1.7 + 0.4 };
     });
+    const marsNpcs = marsNpcRigs;
     /* 낙하산 덮개 (캐릭터용) */
     const meChute = new THREE.Group(); meChute.visible = false; scene.add(meChute);
     const meChuteCanopy = addM(new THREE.SphereGeometry(0.95, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), std({ color: 0xffd06a, roughness: 0.7, emissive: 0x6a4a10, emissiveIntensity: 0.4, side: THREE.DoubleSide }), 0, 0.9, 0, 0, 0, 0, meChute);
@@ -13418,7 +13717,7 @@
       dispose() { try { renderer.dispose(); } catch (_) {} },
       snap() { try { api.render(0.016); } catch (_) {} return canvas; },
       setCam(g) { if (CAM[g]) S.camGoal = g; },
-      dbg() { return { g: avatar.g.position.toArray().map((x) => Math.round(x * 100) / 100), cam: { dist: Math.round(cam.dist * 10) / 10, az: Math.round(cam.az * 100) / 100 }, npcs: marsNpcs.length, npcStyles: marsNpcs.map((n) => n.rig._style) }; },
+      dbg() { return { g: avatar.g.position.toArray().map((x) => Math.round(x * 100) / 100), cam: { dist: Math.round(cam.dist * 10) / 10, az: Math.round(cam.az * 100) / 100 }, npcs: marsNpcRigs.length, npcStyles: marsNpcRigs.map((n) => n.rig._style) }; },
       get weatherMode() { return wRig.mode; },
       render(dt) {
         const t = S.time, d = dt || 0.016;
@@ -13429,13 +13728,26 @@
         applyCam();
         fcCam.update(d);
         poseAvatar(d);
-        /* 화성 NPC들 — 살랑살랑 대기 모션 */
-        for (let i = 0; i < marsNpcs.length; i++) {
-          const np = marsNpcs[i], rr = np.rig;
-          rr.g.position.y = Math.abs(Math.sin(t * 1.3 + np.ph)) * 0.03;
-          rr.head.rotation.y = Math.sin(t * 0.55 + np.ph) * 0.38;
+        /* 화성 NPC들 — 기지 주변을 살랑살랑 산책 · 로켓이 뜨면 환호 */
+        const npcCheer = (S.launchT !== undefined && S.launchT >= 0 && (t - S.launchT) >= 0 && (t - S.launchT) < 7);
+        for (let i = 0; i < marsNpcRigs.length; i++) {
+          const np = marsNpcRigs[i], rr = np.rig, n = (S.npcs || [])[i];
+          const moving = !!(n && n.moving);
+          const sw = moving ? Math.sin(n.walk) * 0.55 : 0;
+          const bob = (moving ? Math.abs(Math.sin(n.walk)) * 0.05 : 0) + Math.sin(t * 1.6 + np.ph) * 0.02;
+          const hop = npcCheer ? Math.abs(Math.sin(t * 6.2 + np.ph)) * 0.14 : 0;
+          if (n) { rr.g.position.set(n.x, bob + hop, n.z); rr.g.rotation.y = n.dir; }
+          rr.legL.rotation.x = sw; rr.legR.rotation.x = -sw;
+          if (npcCheer) {
+            rr.armL.rotation.x = -2.35 + Math.sin(t * 8.5 + np.ph) * 0.3;
+            rr.armR.rotation.x = -2.35 - Math.sin(t * 8.5 + np.ph) * 0.3;
+          } else {
+            rr.armL.rotation.x = -sw * 0.8 + Math.sin(t * 1.05 + np.ph) * 0.12;
+            rr.armR.rotation.x = sw * 0.8 - Math.sin(t * 1.05 + np.ph) * 0.12;
+          }
+          rr.head.rotation.y = moving ? Math.sin(t * 1.2 + np.ph) * 0.14 : Math.sin(t * 0.55 + np.ph) * 0.38;
           rr.head.rotation.x = 0.04 * Math.sin(t * 0.9 + np.ph);
-          rr.armL.rotation.x = Math.sin(t * 1.05 + np.ph) * 0.14; rr.armR.rotation.x = -Math.sin(t * 1.05 + np.ph) * 0.14;
+          for (let e = 0; e < rr.eyes.length; e++) rr.eyes[e].scale.y = Math.max(0.07, ((t * 0.71 + np.ph) % 3.9) < 0.11 ? 0.08 : 1);
         }
         earth.rotation.y = t * 0.04; earthGlowMat.opacity = 0.55 + 0.08 * Math.sin(t * 1.1);
         /* 홀로그램 — 실시간 BTC 차트 */
@@ -13534,8 +13846,75 @@
       chart: { price: NaN, pc: NaN, hist: [] },
       camGoal: 'overview', onFloorTap: null,
       player: { x: MARS_START.x, z: MARS_START.z, dir: MARS_START.dir, moving: false, walk: 0, pose: 'idle', path: [] },
+      /* v4.10.5 · 🚀 화성 NPC 4명 — 기지 주변 산책 + 화성/코인 말풍선 */
+      npcs: MARS_NPC_DEFS.map((d, i) => ({
+        nick: d.nick, sex: d.sex, x: d.x, z: d.z, dir: d.dir, walk: Math.random() * 6, ph: i * 1.3 + 0.3,
+        moving: false, waitT: 0.6 + i * 0.7 + Math.random() * 1.2, target: null,
+        bubble: '', bubbleOn: false, bubbleUntil: 0,
+      })),
+      bubbleNext: 2.8, bubbleShownAt: -99,
     };
     function say(t) { S.bub = t; S.bubUntil = S.time + 3.4; }
+    /* v4.10.5 · 화성 NPC 닉네임표 · 말풍선 (한 번에 한 명만 · 9~19초 간격 · 찐 개미 한 마디) */
+    const npcTagHost = stageEl.querySelector('.w480-pr-tags');
+    const npcTags = S.npcs.map((n) => {
+      const d = document.createElement('div'); d.className = 'w480-pr-tag w480-mars-npc-tag';
+      d.innerHTML = '<span>' + esc(n.nick) + '</span>'; npcTagHost.appendChild(d); return d;
+    });
+    const npcBubs = S.npcs.map(() => {
+      const d = document.createElement('div'); d.className = 'w480-pr-bub w480-mars-npc-bub'; npcTagHost.appendChild(d); return d;
+    });
+    let lastNpcSay = '';
+    function sayMarsNpc(n, list) {
+      const pool = (list && list.length) ? list : MARS_NPC_SAY;
+      let pick = pool[Math.floor(Math.random() * pool.length)];
+      if (pick === lastNpcSay && pool.length > 1) pick = pool[(pool.indexOf(pick) + 1 + Math.floor(Math.random() * (pool.length - 1))) % pool.length];
+      lastNpcSay = pick;
+      n.bubble = pick; n.bubbleOn = true;
+      n.bubbleUntil = S.time + 2.8 + Math.random() * 1.4;
+      S.bubbleShownAt = S.time;
+      S.bubbleNext = n.bubbleUntil + 9.2 + Math.random() * 10.4;
+    }
+    function maybeMarsNpcBubble() {
+      for (let i = 0; i < S.npcs.length; i++) {
+        const n = S.npcs[i];
+        if (n.bubbleOn && S.time >= n.bubbleUntil) n.bubbleOn = false;
+        if (n.bubbleOn) return;
+      }
+      if (S.time < S.bubbleNext) return;
+      const who = Math.floor(Math.random() * S.npcs.length);
+      if (S.npcs[who]) sayMarsNpc(S.npcs[who]);
+    }
+    function marsNpcTarget(n) {
+      for (let k = 0; k < 14; k++) {
+        const tx = clamp(n.x + (Math.random() * 2 - 1) * 2.4, MARS_NPC_BOUNDS.xMin, MARS_NPC_BOUNDS.xMax);
+        const tz = clamp(n.z + (Math.random() * 2 - 1) * 2.4, MARS_NPC_BOUNDS.zMin, MARS_NPC_BOUNDS.zMax);
+        if (marsCollides(tx, tz)) continue;
+        if (Math.hypot(tx - n.x, tz - n.z) < 0.5) continue;
+        return { x: tx, z: tz };
+      }
+      return null;
+    }
+    function stepMarsNpcs(dt) {
+      for (let i = 0; i < S.npcs.length; i++) {
+        const n = S.npcs[i];
+        if (n.bubbleOn && S.time >= n.bubbleUntil) n.bubbleOn = false;
+        if (n.waitT > 0) { n.waitT -= dt; n.moving = false; continue; }
+        if (!n.target) {
+          const tg = marsNpcTarget(n);
+          if (!tg) { n.waitT = 1.6 + Math.random() * 2.2; continue; }
+          n.target = tg;
+        }
+        const dx = n.target.x - n.x, dz = n.target.z - n.z, d = Math.hypot(dx, dz);
+        if (d < 0.06) { n.target = null; n.moving = false; n.waitT = 1.5 + Math.random() * 2.8; continue; }
+        const sp2 = 0.95 * dt;
+        const nx = n.x + (dx / d) * sp2, nz = n.z + (dz / d) * sp2;
+        if (marsCollides(nx, nz)) { n.target = null; n.waitT = 0.5; continue; }
+        n.x = nx; n.z = nz;
+        n.dir += chAngleDelta(Math.atan2(dx, dz), n.dir) * Math.min(1, dt * 8);
+        n.walk += dt * 7.4; n.moving = true;
+      }
+    }
     function mSyncBtns() {
       mBtns.forEach((b) => {
         const k = b.getAttribute('data-mars');
@@ -13585,6 +13964,7 @@
       if (p2 >= 0.68 && p2 <= 0.86) {
         RK.resultKey = 'marsOrbit'; RK.score = 100;
         S.launchT = S.time; S.crashT = -1; spFxRocketGo(); spShake(stageEl); try { achSet('marsOrbit'); } catch (_) {} try { clearSet('rocket'); } catch (_) {} toast(T('marsOrbit'), { ms: 3200 }); say(T('marsOrbitSub'));
+        try { const wn = S.npcs[Math.floor(Math.random() * S.npcs.length)]; if (wn) sayMarsNpc(wn, MARS_NPC_CHEER); } catch (_) {}
         if (rkRes) { rkRes.querySelector('b').textContent = T('marsOrbit'); rkRes.querySelector('p').textContent = T('marsOrbitSub'); if (rkResScore) rkResScore.textContent = T('mgScore', { n: RK.score }); rkRes.hidden = false; }
       } else {
         RK.resultKey = 'marsCrash'; RK.score = 0;
@@ -13725,6 +14105,26 @@
           if (!bubEl.classList.contains('on')) bubEl.classList.add('on');
         } else if (bubEl.classList.contains('on')) bubEl.classList.remove('on');
       }
+      /* v4.10.5 · 화성 NPC 이름표·말풍선 */
+      for (let i = 0; i < S.npcs.length; i++) {
+        const n = S.npcs[i];
+        const tg = view.project(n.x, 2.02, n.z);
+        if (tg) {
+          const el = npcTags[i];
+          el.style.visibility = 'visible';
+          el.style.transform = 'translate3d(' + tg.x.toFixed(1) + 'px,' + tg.y.toFixed(1) + 'px,0) translate(-50%,-100%)';
+        }
+        const nb = npcBubs[i];
+        const show2 = n.bubbleOn && n.bubble && S.time < n.bubbleUntil;
+        if (show2) {
+          if (nb.textContent !== n.bubble) nb.textContent = n.bubble;
+          const bp = view.project(n.x, 2.44, n.z);
+          const lim = Math.min(86, dims.w / 2);
+          const bxp = Math.max(lim, Math.min(dims.w - lim, bp ? bp.x : (tg ? tg.x : dims.w / 2)));
+          nb.style.transform = 'translate3d(' + bxp.toFixed(1) + 'px,' + ((bp ? bp.y : (tg ? tg.y - 30 : 0))).toFixed(1) + 'px,0) translate(-50%,-100%)';
+          if (!nb.classList.contains('on')) nb.classList.add('on');
+        } else if (nb.classList.contains('on')) nb.classList.remove('on');
+      }
     }
     /* v4.10.1 · 근접 상호작용 플로팅 배지 (화성) */
     const poi = spMakePois(host.querySelector('.w480-pr-tags'));
@@ -13741,8 +14141,9 @@
       if (document.visibilityState === 'hidden') return;
       if (!active || !visible) return;
       S.time += dt; S.dt = dt;
-      step(dt); rkStep(dt);
+      step(dt); rkStep(dt); stepMarsNpcs(dt);
       if (view) { try { view.render(dt); } catch (_) {} }
+      maybeMarsNpcBubble();
       updateLabels();
       try { poi.update(S.player.x, S.player.z, view); } catch (_) {}
       chartAcc += dt; if (chartAcc > 5) { chartAcc = 0; loadChart(); }
@@ -13794,12 +14195,15 @@
           chuteAge: S.chuteT >= 0 ? Math.round((S.time - S.chuteT) * 10) / 10 : -1,
           roverAge: S.roverT >= 0 ? Math.round((S.time - S.roverT) * 10) / 10 : -1,
           rocket: { on: !!RK.on, phase: RK.phase, ptr: Math.round(RK.ptr * 1000) / 1000, result: RK.resultKey, score: RK.score },
+          npcs: S.npcs.map((n) => ({ nick: n.nick, sex: n.sex, x: Math.round(n.x * 100) / 100, z: Math.round(n.z * 100) / 100, dir: Math.round(n.dir * 100) / 100, moving: !!n.moving, bubble: n.bubble, bubbleOn: !!(n.bubbleOn && S.time < n.bubbleUntil) })),
+          bubblesOn: S.npcs.filter((n) => n.bubbleOn && S.time < n.bubbleUntil).length,
           dbg: view && view.dbg ? view.dbg() : null, weatherMode: (view && view.weatherMode) || 'clear', sex: spSex(),
           cam: (view && view.camState) ? view.camState() : null, poi: poi.active, style: avLoadStyle(),
         };
       },
       project(x, y, z) { return view && view.project ? view.project(x, y, z) : null; },
       say(txt, sec) { try { S.bub = String(txt == null ? '' : txt).slice(0, 48); S.bubUntil = S.time + (sec || 4.6); } catch (_) {} },
+      npcSay(i) { const n = S.npcs[i | 0]; if (n) sayMarsNpc(n); return n ? n.bubble : ''; },
       resize() { try { resize(); } catch (_) {} },
       activate() { active = true; try { resize(); } catch (_) {} loadChart(); },
       deactivate() { active = false; S.keys.up = S.keys.down = S.keys.left = S.keys.right = false; },

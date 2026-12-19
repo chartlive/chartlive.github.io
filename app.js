@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.10.4';   /* v4.10.4 · OKX USDT 시세·[KRW | USDT] 차트 전환 · 뒤로가기 가드 원복 · 미니게임 버튼 확대 · 연꽃 겹침 리듬 · 이름표 위 별 1~5개 */
+const VERSION = 'v4.10.5';   /* v4.10.5 · 업비트·OKX WebSocket 실시간 직결(0.1초) · 설정 [자동|수동] 2버튼 · 5초 주기·절전 · 미세 플래시 · 트레이딩룸 모니터 설정 */
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');
@@ -307,7 +307,12 @@ const state = {
   quotes: {},          // id → {p,c,pc,prev,open,high,low,vol,ts,src,delayed,mst}
   sparks: {},          // id → [값…]
   usd: {},             // 코인 달러 {btc:{p,ch,pc}, ...}
-  settings: Object.assign({ colors:'kr', theme:'dark', refresh:3000, chartType:'candle' }, LS.get(KEY.set, {})),
+  settings: (function () {
+    const s0 = Object.assign({ colors:'kr', theme:'dark', refresh:5000, chartType:'candle' }, LS.get(KEY.set, {}));
+    /* v4.10.5 · 예전 숫자 주기(3000·5000·10000 ms 등) → 자동(5초) / 수동(0) 2단계로 마이그레이션 */
+    s0.refresh = Number(s0.refresh) === 0 ? 0 : 5000;
+    return s0;
+  })(),
   watch: LS.get(KEY.watch, null) || DEFAULT_WATCH.slice(),
   custom: LS.get(KEY.custom, {}) || {},
   recent: LS.get(KEY.recent, []) || [],
@@ -323,6 +328,9 @@ const state = {
   reorder: false,      // v4.4.0 · 종목 순서 편집 모드
   catSel: 'watch',     // v4.5.0 · 순서 편집 바에서 고른 상단 탭(◀ ▶ 로 옮긴다)
 };
+/* v4.10.5 · 자동 갱신 기본 주기 = 5초 (수동은 0) — 마이그레이션 결과를 바로 저장 */
+const AUTO_REFRESH_MS = 5000;
+LS.set(KEY.set, state.settings);
 
 const CHANGE_SRC = { cnbc:'CNBC', nidx:'네이버', nstk:'네이버', coin:'업비트', coinall:'업비트', gold:'gold-api', ysym:'Yahoo', derive:'계산', inv:'인베스팅' };
 
@@ -1173,18 +1181,48 @@ async function loadCoins() {
   if (!done && !wsHealthy() && !Object.keys(state.quotes).some(k => COIN_KRW[k] && state.quotes[k] && state.quotes[k].p > 0)) throw new Error('코인 시세 실패');
 }
 
-/* ── 코인 실시간 WebSocket — 업비트 단독 (v4.8.21)
-   업비트 공개 WebSocket(v1) ticker. 연결이 끊기거나 429·오류가 나면
-   1.2→…→30초 지수 백오프로 같은 업비트에 다시 붙는다(거래소 전환 없음). */
+/* ── 실시간 WebSocket — 업비트 · OKX (v4.10.5) ──────────────────────
+   ① 업비트 공개 WebSocket(v1) ticker — KRW 마켓(기본 6종 + 화면에 보이는 주요 코인)
+      · document.hidden · 수동 모드 · 오프라인이면 연결을 닫는다
+      · 끊기면 재연결 백오프 2s→5s→10s · 차단 시 기존 REST 폴링(loadCoins) 안전 폴백
+   ② OKX 공개 WebSocket(v5 public) tickers — SPOT *-USDT(코인 USDT 보조 시세) + SWAP *-USDT-SWAP(주말·야간 해외 추정가)
+      · wss://ws.okx.com/ws/v5/public (443) 우선 → 끊기면 8443 번갈아 재시도
+      · 워커 요청 0건 · 0.1초 틱 즉시 반영 · 재연결 백오프 2s→5s→10s · 중복 소켓 방지
+      · 끊기거나 차단 시 기존 REST(loadOkxSpot · loadOvRef) 안전 폴백 */
+const WS_BACKOFF = [2000, 5000, 10000];
+function wsBackoffMs(retry) { return WS_BACKOFF[Math.min(Math.max(0, retry | 0), WS_BACKOFF.length - 1)]; }
+
 const COIN_ID = {};
 Object.entries(COIN_KRW).forEach(([id, sym]) => { COIN_ID['KRW-' + sym] = id; });
 const WS_URL = 'wss://api.upbit.com/websocket/v1';
 const WS_SRC = '업비트 실시간';
-const upWS = { ws: null, venue: 'upbit', state: 'idle', lastMsg: 0, retry: 0, timer: null, openedAt: 0, gotMsg: false, lastFailAt: 0 };
-function wsHealthy() { return upWS.state === 'open' && Date.now() - upWS.lastMsg < 25000; }
+const upWS = { ws: null, venue: 'upbit', state: 'idle', lastMsg: 0, retry: 0, timer: null, openedAt: 0, gotMsg: false, lastFailAt: 0, codes: '', subT: 0 };
+function wsHealthy() { return state.settings.refresh !== 0 && upWS.state === 'open' && Date.now() - upWS.lastMsg < 25000; }
+/* 업비트 KRW 마켓 코드 → 앱 종목 id (수동 6종 · 동적 코인 cu:심볼) */
+function coinIdByMarket(code) {
+  if (COIN_ID[code]) return COIN_ID[code];
+  const sym = String(code || '').replace(/^KRW-/, '').toUpperCase();
+  if (!sym) return null;
+  return coinIdOf(sym);
+}
+/* 업비트에 구독할 KRW 마켓 — 기본 6종 + 화면에 보이는 코인(최대 16개)·관심코인·상세 코인 */
+function upbitSubCodes() {
+  const set = new Set(Object.values(COIN_KRW).map(c => 'KRW-' + c));
+  const add = (it) => {
+    if (!it || it.cat !== 'coin') return;
+    const sym = String(coinSym(it) || '').toUpperCase();
+    if (sym) set.add('KRW-' + sym);
+  };
+  try {
+    if (state.tab === 'coin') visibleItems().slice(0, 16).forEach(add);
+    state.watch.slice(0, 16).forEach(id => add(itemById(id)));
+    if (sheetOpen && CH.item) add(CH.item);
+  } catch (_) {}
+  return Array.from(set).slice(0, 30);
+}
 function applyWsTicker(m, venue) {
   if (!m || m.type !== 'ticker') return;
-  const id = COIN_ID[m.code];
+  const id = coinIdByMarket(m.code);
   if (!id) return;
   const p = num(m.trade_price);
   if (!(p > 0)) return;
@@ -1213,8 +1251,8 @@ function applyWsTicker(m, venue) {
 }
 function onWsFail() {
   clearTimeout(upWS.timer);
-  const rapid = upWS.lastFailAt && Date.now() - upWS.lastFailAt < 8000;
-  const delay = rapid ? Math.min(30000, 1200 * Math.pow(1.7, Math.min(upWS.retry++, 6))) : 300;
+  /* v4.10.5 · 재연결 백오프 2s→5s→10s */
+  const delay = wsBackoffMs(upWS.retry++);
   upWS.lastFailAt = Date.now();
   upWS.timer = setTimeout(() => {
     upWS.timer = null;
@@ -1223,19 +1261,21 @@ function onWsFail() {
   }, delay);
 }
 function connectUpbitWS() {
+  if (state.settings.refresh === 0) return;                     // 수동 모드 — WebSocket 정지
   if (document.visibilityState !== 'visible' || navigator.onLine === false) return;
-  if (upWS.ws && (upWS.ws.readyState === 0 || upWS.ws.readyState === 1)) return;
+  if (upWS.ws && (upWS.ws.readyState === 0 || upWS.ws.readyState === 1)) return;   // 중복 소켓 방지
   if (typeof WebSocket === 'undefined') return;
   clearTimeout(upWS.timer); upWS.timer = null;
   let ws;
   try { ws = new WebSocket(WS_URL); } catch (_) { onWsFail(); return; }
   ws.binaryType = 'arraybuffer';
-  upWS.ws = ws; upWS.venue = 'upbit'; upWS.state = 'connecting'; upWS.gotMsg = false;
+  const codes = upbitSubCodes();
+  upWS.ws = ws; upWS.venue = 'upbit'; upWS.state = 'connecting'; upWS.gotMsg = false; upWS.codes = codes.join(',');
   ws.onopen = () => {
     if (upWS.ws !== ws) return;
     upWS.state = 'open'; upWS.openedAt = Date.now();
     try {
-      ws.send(JSON.stringify([{ ticket: 'marketlive-v4' }, { type: 'ticker', codes: Object.values(COIN_KRW).map(c => 'KRW-' + c) }]));
+      ws.send(JSON.stringify([{ ticket: 'marketlive-v4' }, { type: 'ticker', codes }]));
     } catch (_) {}
   };
   ws.onmessage = (ev) => {
@@ -1253,19 +1293,22 @@ function connectUpbitWS() {
     if (upWS.ws !== ws) return;
     const got = upWS.gotMsg;
     upWS.ws = null; upWS.state = 'closed';
+    if (state.settings.refresh === 0 || document.visibilityState !== 'visible') return;
     if (!got) onWsFail();
     else scheduleWSReconnect();
   };
 }
 function scheduleWSReconnect() {
+  if (state.settings.refresh === 0) return;
   if (document.visibilityState !== 'visible' || navigator.onLine === false) return;
-  clearTimeout(upWS.timer);
-  const delay = Math.min(30000, 1500 * Math.pow(1.8, Math.min(upWS.retry++, 6)));
+  if (upWS.ws || upWS.timer) return;
+  const delay = wsBackoffMs(upWS.retry++);
   upWS.timer = setTimeout(() => { upWS.timer = null; connectUpbitWS(); }, delay);
 }
 function closeUpbitWS(forBackground) {
   clearTimeout(upWS.timer); upWS.timer = null;
-  const ws = upWS.ws; upWS.ws = null; upWS.venue = 'upbit'; upWS.state = 'closed';
+  clearTimeout(upWS.subT); upWS.subT = null;
+  const ws = upWS.ws; upWS.ws = null; upWS.venue = 'upbit'; upWS.state = 'closed'; upWS.codes = '';
   if (ws) {
     try { ws.onopen = null; ws.onmessage = null; ws.onerror = null; ws.onclose = null; ws.close(); } catch (_) {}
   }
@@ -1273,10 +1316,218 @@ function closeUpbitWS(forBackground) {
 }
 function kickCoinRealtime(delay) {
   setTimeout(() => {
+    if (state.settings.refresh === 0) return;
     if (upWS.ws || upWS.state === 'open') return;
     if (document.visibilityState !== 'visible' || navigator.onLine === false) return;
     connectUpbitWS();
   }, delay || 1800);
+}
+let wsResyncAt = 0;
+/* paint() 가 자주 불리므로 2초에 한 번만 구독 목록 변화를 본다 */
+function wsResyncTick() {
+  const now = Date.now();
+  if (now - wsResyncAt < 2000) return;
+  wsResyncAt = now;
+  upbitResync();
+  okxResync();
+}
+/* 탭·관심종목·상세가 바뀌어 구독 목록이 달라지면 잠시 뒤 새 코드로 다시 붙는다 */
+function upbitResync() {
+  if (state.settings.refresh === 0 || document.visibilityState !== 'visible' || navigator.onLine === false) return;
+  const want = upbitSubCodes().join(',');
+  if (!upWS.ws || upWS.state !== 'open' || upWS.codes === want) return;
+  clearTimeout(upWS.subT);
+  upWS.subT = setTimeout(() => {
+    upWS.subT = null;
+    if (state.settings.refresh === 0 || upWS.state !== 'open' || upWS.codes === upbitSubCodes().join(',')) return;
+    closeUpbitWS(true);
+    setTimeout(() => { if (state.settings.refresh !== 0) connectUpbitWS(); }, 200);
+  }, 600);
+}
+
+/* ── OKX 실시간 WebSocket — SPOT USDT + SWAP 해외 추정가 (v4.10.5 · 워커 요청 0건) ──
+   OKX 공개 WS 는 443(기본 wss)과 8443 둘 다 열려 있다 — 방화벽·통신사가 8443 을 막는 경우가 있어
+   wss://ws.okx.com/ws/v5/public (443) 먼저 시도하고, 끊기면 8443 으로 번갈아 재시도한다. */
+const OKX_WS_URLS = ['wss://ws.okx.com/ws/v5/public', 'wss://ws.okx.com:8443/ws/v5/public'];
+const OKX_WS_URL = OKX_WS_URLS[0];
+let okxWsUrlIdx = 0;
+const okxWS = { ws: null, state: 'idle', lastMsg: 0, retry: 0, timer: null, openedAt: 0, gotMsg: false, subs: '', subT: 0 };
+function okxWsHealthy() { return state.settings.refresh !== 0 && okxWS.state === 'open' && Date.now() - okxWS.lastMsg < 45000; }
+/* OKX 구독 목록 — SPOT: 코인 USDT 보조 시세 · SWAP: 주말·야간 해외 추정가(게이트 전용 6종 제외) */
+function okxSubArgs() {
+  const args = [];
+  const seen = new Set();
+  const add = (instId) => {
+    if (!instId || seen.has(instId)) return;
+    seen.add(instId);
+    args.push({ channel: 'tickers', instId });
+  };
+  const syms = new Set(Object.values(COIN_KRW).map(s => String(s).toUpperCase()));
+  try {
+    const addIt = (it) => { if (it && it.cat === 'coin') { const sym = okxSymOf(it); if (sym) syms.add(sym); } };
+    if (state.tab === 'coin') visibleItems().slice(0, 16).forEach(addIt);
+    state.watch.slice(0, 16).forEach(id => addIt(itemById(id)));
+    if (sheetOpen && CH.item) addIt(CH.item);
+  } catch (_) {}
+  Array.from(syms).slice(0, 24).forEach(s => add(s + '-USDT'));
+  try {
+    (OV.items || []).forEach((row) => {
+      const code = String(row.code || '').toUpperCase();
+      if (!code || OV_GATE_ONLY.includes(code)) return;
+      add(ovSymOf(code) + '-USDT-SWAP');
+    });
+  } catch (_) {}
+  return args;
+}
+let okxWsPaintT = 0;
+function okxWsQueuePaint() {
+  if (okxWsPaintT) return;
+  okxWsPaintT = setTimeout(() => {
+    okxWsPaintT = 0;
+    try { okxPaintRows(); } catch (_) {}
+    try {
+      if (sheetOpen && CH.item && CH.item.cat === 'coin' && CH.coinCur === 'USDT') { updateSheet(); maybeLiveTick(); }
+    } catch (_) {}
+    try { updateLiveChip(); } catch (_) {}
+  }, 120);
+}
+/* OKX SPOT 티커 틱 → OKX.spot 즉시 반영 (USDT 보조 줄 · USDT 상세 시트) */
+function okxWsApplySpot(sym, x) {
+  const e = okxNorm(x);
+  if (!e) return;
+  e.ws = true; e.wsAt = Date.now();
+  const prev = OKX.spot[sym];
+  if (prev) {
+    /* open24h·sodUtc0 가 비어 있는 티커는 기존 기준가를 보존 */
+    if (!(e.open24h > 0)) e.open24h = prev.open24h;
+    if (!(e.sodUtc0 > 0)) e.sodUtc0 = prev.sodUtc0;
+    const base = e.sodUtc0 > 0 ? e.sodUtc0 : e.open24h;
+    e.prev = base > 0 ? base : prev.prev;
+    e.c = base > 0 ? e.last - base : prev.c;
+    e.pc = base > 0 ? (e.last / base - 1) * 100 : prev.pc;
+  }
+  OKX.spot[sym] = e; OKX.at = Date.now();
+  okxWsQueuePaint();
+}
+let ovWsPaintT = 0;
+function ovWsPaintTiles() {
+  try {
+    document.querySelectorAll('.ov-t[data-ovopen]').forEach((el) => {
+      const code = el.getAttribute('data-ovopen');
+      const row = (OV.items || []).find(r => String(r.code).toUpperCase() === String(code).toUpperCase());
+      if (!row) return;
+      const kEl = el.querySelector('.ov-k'); if (kEl && kEl.textContent !== ovMainTxt(row)) kEl.textContent = ovMainTxt(row);
+      const uEl = el.querySelector('.ov-u'); if (uEl && uEl.textContent !== ovSubTxt(row)) uEl.textContent = ovSubTxt(row);
+      const pEl = el.querySelector('.ov-p'); if (pEl) { pEl.textContent = ovPctTxt(row.pct); pEl.className = 'ov-p ' + dirOf(row.pct); }
+      const bEl = el.querySelector('.ov-basis'); if (bEl) { bEl.className = 'ov-basis ' + ovBasisCls(row); bEl.textContent = ovBasisTag(row); bEl.setAttribute('data-ovbasis', ovBasisKey(row)); }
+    });
+  } catch (_) {}
+}
+function ovWsQueuePaint() {
+  if (ovWsPaintT) return;
+  ovWsPaintT = setTimeout(() => {
+    ovWsPaintT = 0;
+    ovWsPaintTiles();
+    try { if (typeof ovSheetOnRef === 'function') ovSheetOnRef(); } catch (_) {}
+    try { updateLiveChip(); } catch (_) {}
+  }, 250);
+}
+/* OKX SWAP 티커 틱 → 주말·야간 해외 추정가 OV.items 즉시 반영 */
+function okxWsApplySwap(instId, x) {
+  const m = /^([A-Z0-9]+)-USDT-SWAP$/.exec(String(instId || ''));
+  if (!m) return;
+  const last = num(x && x.last);
+  if (!(last > 0)) return;
+  if (typeof OV === 'undefined' || !OV || !Array.isArray(OV.items) || !OV.items.length) return;
+  const sod = num(x.sodUtc0), open = num(x.open24h);
+  const n = applyOvOkx(new Map([[m[1], { last, sod: sod > 0 ? sod : NaN, open: open > 0 ? open : NaN }]]));
+  if (!n) return;
+  OV.at = Date.now();
+  ovWsQueuePaint();
+}
+function connectOkxWS() {
+  if (state.settings.refresh === 0) return;                     // 수동 모드 — WebSocket 정지
+  if (document.visibilityState !== 'visible' || navigator.onLine === false) return;
+  if (okxWS.ws && (okxWS.ws.readyState === 0 || okxWS.ws.readyState === 1)) return;   // 중복 소켓 방지
+  if (typeof WebSocket === 'undefined') return;
+  clearTimeout(okxWS.timer); okxWS.timer = null;
+  let ws;
+  try { ws = new WebSocket(OKX_WS_URLS[okxWsUrlIdx % OKX_WS_URLS.length]); } catch (_) { okxWsUrlIdx++; scheduleOkxReconnect(); return; }
+  const subs = okxSubArgs();
+  okxWS.ws = ws; okxWS.state = 'connecting'; okxWS.gotMsg = false;
+  okxWS.subs = subs.map(a => a.instId).join(',');
+  ws.onopen = () => {
+    if (okxWS.ws !== ws) return;
+    okxWS.state = 'open'; okxWS.openedAt = Date.now();
+    try {
+      /* OKX 는 한 요청에 채널이 너무 많지 않게 40개씩 나눠 구독한다 */
+      for (let i = 0; i < subs.length; i += 40) {
+        ws.send(JSON.stringify({ op: 'subscribe', args: subs.slice(i, i + 40) }));
+      }
+    } catch (_) {}
+  };
+  ws.onmessage = (ev) => {
+    if (okxWS.ws !== ws) return;
+    let m; try { m = JSON.parse(ev.data); } catch (_) { return; }
+    if (!m) return;
+    if (m.event) return;                       // subscribe 응답·일부 채널 오류는 무시(나머지는 계속 수신)
+    if (!m.arg || !Array.isArray(m.data) || !m.data.length) return;
+    okxWS.gotMsg = true; okxWS.lastMsg = Date.now();
+    if (okxWS.openedAt && Date.now() - okxWS.openedAt > 5000) okxWS.retry = 0;
+    const ins = String(m.arg.instId || '');
+    if (/-USDT-SWAP$/.test(ins)) okxWsApplySwap(ins, m.data[0]);
+    else if (/-USDT$/.test(ins)) okxWsApplySpot(ins.slice(0, -5), m.data[0]);
+    try { updateLiveChip(); } catch (_) {}
+  };
+  ws.onerror = () => {};
+  ws.onclose = () => {
+    if (okxWS.ws !== ws) return;
+    const got = okxWS.gotMsg;
+    okxWS.ws = null; okxWS.state = 'closed';
+    if (!got) okxWsUrlIdx++;          /* 연결이 안 되면 다른 포트(443 ↔ 8443)로 번갈아 시도 */
+    if (state.settings.refresh === 0 || document.visibilityState !== 'visible') return;
+    scheduleOkxReconnect();
+  };
+}
+function scheduleOkxReconnect() {
+  if (state.settings.refresh === 0) return;
+  if (document.visibilityState !== 'visible' || navigator.onLine === false) return;
+  if (okxWS.ws || okxWS.timer) return;
+  /* v4.10.5 · 재연결 백오프 2s→5s→10s */
+  const delay = wsBackoffMs(okxWS.retry++);
+  okxWS.timer = setTimeout(() => { okxWS.timer = null; connectOkxWS(); }, delay);
+}
+function closeOkxWS(forBackground) {
+  clearTimeout(okxWS.timer); okxWS.timer = null;
+  clearTimeout(okxWS.subT); okxWS.subT = null;
+  const ws = okxWS.ws; okxWS.ws = null; okxWS.state = 'closed'; okxWS.subs = '';
+  if (ws) {
+    try { ws.onopen = null; ws.onmessage = null; ws.onerror = null; ws.onclose = null; ws.close(); } catch (_) {}
+  }
+  if (!forBackground) scheduleOkxReconnect();
+}
+function kickOkxRealtime(delay) {
+  setTimeout(() => {
+    if (state.settings.refresh === 0) return;
+    if (okxWS.ws || okxWS.state === 'open') return;
+    if (document.visibilityState !== 'visible' || navigator.onLine === false) return;
+    connectOkxWS();
+  }, delay || 2000);
+}
+/* 탭·관심종목이 바뀌면 OKX 구독 목록도 다시 맞춘다 */
+function okxResync() {
+  if (state.settings.refresh === 0 || document.visibilityState !== 'visible' || navigator.onLine === false) return;
+  if (!okxWS.ws || okxWS.state !== 'open') return;
+  const want = okxSubArgs().map(a => a.instId).join(',');
+  if (okxWS.subs === want) return;
+  clearTimeout(okxWS.subT);
+  okxWS.subT = setTimeout(() => {
+    okxWS.subT = null;
+    if (state.settings.refresh === 0 || okxWS.state !== 'open') return;
+    if (okxWS.subs === okxSubArgs().map(a => a.instId).join(',')) return;
+    closeOkxWS(true);
+    setTimeout(() => { if (state.settings.refresh !== 0) connectOkxWS(); }, 200);
+  }, 600);
 }
 
 /* ══════════════════════════════════════════════════════════════
@@ -4066,19 +4317,53 @@ const SRC = {
   etf:     { last:0, min:15000, lock:false, fails:0, next:0 },   // v4.8.27 · 국내 ETF 목록(워커 캐시 20초)
   kr:      { last:0, min:15000, lock:false, fails:0, next:0 },   // v4.8.29 · 국내 주식 목록(워커 캐시 20초)
   metals:  { last:0, min:25000, lock:false, fails:0, next:0 },
-  nstk:    { last:0, min:10000, lock:false, fails:0, next:0 },
-  nidx:    { last:0, min:20000, lock:false, fails:0, next:0 },
+  nstk:    { last:0, min:5000,  lock:false, fails:0, next:0 },   // v4.10.5 · 자동 5초 주기
+  nidx:    { last:0, min:5000,  lock:false, fails:0, next:0 },   // v4.10.5 · 자동 5초 주기
   spark:   { last:0, min:120000,lock:false, fails:0, next:0 },
   ov:      { last:0, min:30000, lock:false, fails:0, next:0 },   // v4.9.5 · 주말·야간 해외 추정가(워커 캐시 10초)
   okx:     { last:0, min:30000, lock:false, fails:0, next:0 },   // v4.10.4 · OKX 현물 USDT 보조 시세(SPOT 티커 전체 · 30초)
 };
 let tickCount = 0;
 
+function manualMode() { return state.settings.refresh === 0; }
 function refreshMs() {
-  return state.settings.refresh === 0 ? 0 : Math.max(3000, state.settings.refresh);
+  return state.settings.refresh === 0 ? 0 : AUTO_REFRESH_MS;
 }
 function fastActive() {
   return document.visibilityState === 'visible' && state.settings.refresh !== 0 && navigator.onLine !== false;
+}
+/* v4.10.5 · 해외선물(CME Globex) 개장 시각 — 주말(금 22:00 UTC ~ 일 22:00 UTC)엔 휴장 */
+function futOpenNow() {
+  const d = new Date();
+  const day = d.getUTCDay(), mins = d.getUTCHours() * 60 + d.getUTCMinutes();
+  if (day === 6) return false;
+  if (day === 0 && mins < 22 * 60) return false;
+  if (day === 5 && mins >= 22 * 60) return false;
+  return true;
+}
+/* v4.10.5 · 지금 빠르게 폴링할 가치가 있는 종목인가 — 휴장 종목은 건너뛰어 절전 */
+function fastMarketOpen(it) {
+  if (!it) return false;
+  if (it.mk === 'CRYPTO') return true;
+  if (it.mk === 'FUT') return futOpenNow();
+  return marketState(it).on;
+}
+/* 국내 주식·ETF 거래 가능 시간 — 08:00~20:00 KST (NXT 프리·애프터 포함 · 주말 제외) */
+function krStockOpen() {
+  const t = tzClock(TZ.KR);
+  return !t.weekend && t.mins >= 480 && t.mins < 1200;
+}
+function kisAnyOpen() { return kisItems().concat(kisOsItems()).some(it => fastMarketOpen(it)); }
+function cnbcFastNeeded() {
+  const check = (it) => !!(it && it.src === 'cnbc' && fastMarketOpen(it));
+  if (visibleItems().some(check)) return true;
+  if (state.nav === 'home') {
+    const ids = HOME_BOARD.concat(state.watch);
+    if (ids.some(id => check(itemById(id)))) return true;
+  }
+  if (sheetOpen && check(CH.item)) return true;
+  if (heatState.open && HEAT_IDS.some(id => check(itemById(id)))) return true;
+  return false;
 }
 function naverDetailOpen() {
   return fastActive() && sheetOpen && CH.item && (CH.item.src === 'nstk' || CH.item.src === 'nidx');
@@ -4095,6 +4380,7 @@ function run(key, fn, force) {
   const floor = key === 'cnbc' ? refreshMs()
     : key === 'kis' ? Math.max(12000, refreshMs())   // KIS는 호출 제한이 있어 배경 갱신은 12초에 한 번
     : key === 'coin' ? (wsHealthy() ? Math.max(30000, refreshMs()) : refreshMs()) // WS 정상이면 REST는 보험용
+    : key === 'ov' ? (okxWsHealthy() ? Math.max(60000, refreshMs()) : s.min)     // v4.10.5 · OKX SWAP WS 정상이면 REST는 60초 보험용
     : s.min;
   if (!force && now - s.last < floor) return;
   s.lock = true;
@@ -4110,11 +4396,14 @@ async function tick(force) {
   tickCount++;
   const fastOn = fastActive();
   const krDetail = naverDetailOpen();
+  const futOpen = futOpenNow();
+  const krOpen = krStockOpen();
 
-  // 자동 모드에선 CNBC는 2초 빠른 폴링이 담당 (수동 모드·강제 새로고침은 여기서)
+  // 자동 모드에선 CNBC는 5초 빠른 폴링이 담당 (수동 모드·강제 새로고침은 여기서)
   if (force || !fastOn) run('cnbc', () => loadCnbc(), force);
-  run('inv', () => loadInvestingFutures(), force);
-  run('kis', () => loadKisAll(), force);
+  /* v4.10.5 · 휴장(주말)엔 선물·국내주식 폴링을 멈춰 절전 */
+  if (force || futOpen) run('inv', () => loadInvestingFutures(), force);
+  if (force || kisAnyOpen()) run('kis', () => loadKisAll(), force);
   run('coin', () => loadCoins(), force);
   run('coinall', () => loadCoinAll(), force);
   /* v4.10.4 · 🪙 OKX 현물 USDT 보조 시세 — 코인 탭·홈 카드·코인 상세를 보고 있을 때만 */
@@ -4127,7 +4416,7 @@ async function tick(force) {
   /* v4.8.29 · 국내 주식 목록 — 🏢 주식(국장) 탭·⭐담은 국내주식·국내주식 상세 시트를 보고 있을 때만 */
   if ((state.tab === 'stk' && stkView.market === 'KR') || (sheetOpen && CH.item && CH.item.id && CH.item.id.indexOf('kr_') === 0) || state.watch.some((id) => id.indexOf('kr_') === 0)) run('kr', () => loadStocksKr(), force);
 
-  if (!krDetail) {
+  if (!krDetail && (force || krOpen)) {
     const krCodes = allItems().filter(it => it.src === 'nstk').map(it => it.key);
     /* v4.8.27 · ⭐ 담은 ETF 코드도 네이버 폴링에 함께 넣어 관심종목 시세를 갱신한다 */
     const wEtf = state.watch.filter((id) => id.indexOf('etf_') === 0).map((id) => id.slice(4));
@@ -4153,50 +4442,57 @@ async function tick(force) {
   saveCache();
 }
 
-/* ── 빠른 무음 폴링 루프 (CNBC 2초 · 국내 상세 3.2초) ── */
+/* ── 빠른 무음 폴링 루프 (v4.10.5 · 자동 5초 주기 · 휴장 종목은 절전) ── */
 const fast = { cnbcNext: 0, cnbcBusy: false, cnbcBackoff: 0, naverNext: 0, naverBusy: false, kisNext: 0, kisBusy: false };
 function fastTick() {
   if (!fastActive()) return;
   const now = Date.now();
   if (!fast.cnbcBusy && now >= fast.cnbcNext) {
     const syms = cnbcNeededSymbols();
-    if (syms.length) {
+    /* v4.10.5 · 5초 주기 · 보이는 종목이 전부 휴장이면 폴링하지 않는다(절전) */
+    if (syms.length && cnbcFastNeeded()) {
       fast.cnbcBusy = true;
-      // 심볼이 많으면(선물 탭 등) 호출 간격을 늘려 통신량을 줄인다
-      const gapMs = syms.length > 18 ? 3200 : syms.length > 10 ? 2400 : 1900;
+      const gapMs = 5000;
       fast.cnbcNext = now + (fast.cnbcBackoff || gapMs);
       loadCnbcFast(syms)
         .then(() => { fast.cnbcBackoff = 0; })
-        .catch(() => { fast.cnbcBackoff = Math.min(15000, (fast.cnbcBackoff || 1900) * 2); })
+        .catch(() => { fast.cnbcBackoff = Math.min(15000, (fast.cnbcBackoff || 5000) * 2); })
         .finally(() => { fast.cnbcBusy = false; });
-    } else fast.cnbcNext = now + 1000;
+    } else fast.cnbcNext = now + 5000;
   }
-  // 국내선물: 선물 탭·관심종목·상세를 보고 있을 때만 2.5초 (워커가 2초 캐시)
+  // 국내선물: 선물 탭·관심종목·상세를 보고 있을 때만 5초 (워커가 2초 캐시) — 휴장이면 절전
   if (!fast.kisBusy && now >= fast.kisNext) {
-    /* 자주 보는 3종(코스피200·코스닥150·미국달러)만 빠르게 — 나머지는 배경 갱신(12초)이 채운다 */
-    const KIS_FAST = ['kospi200', 'kosdaq150', 'usdfut'];
-    const need = kisItems().filter(it => KIS_FAST.includes(it.key) || !state.quotes[it.id]
-      || (CH.item && CH.item.id === it.id) || state.watch.includes(it.id));
-    if (need.length) {
-      fast.kisBusy = true; fast.kisNext = now + 4000;
-      loadKisFutures(need.map(it => it.key))
-        .then(() => queuePaint()).catch(() => {})
-        .finally(() => { fast.kisBusy = false; });
-      if (kisOsItems().some(it => (CH.item && CH.item.id === it.id) || state.tab === 'fut' || state.watch.includes(it.id))) {
-        loadKisOverseas().then(() => queuePaint()).catch(() => {});
-      }
-    } else fast.kisNext = now + 5000;
+    if (!kisAnyOpen()) fast.kisNext = now + 5000;
+    else {
+      /* 자주 보는 3종(코스피200·코스닥150·미국달러)만 빠르게 — 나머지는 배경 갱신(12초)이 채운다 */
+      const KIS_FAST = ['kospi200', 'kosdaq150', 'usdfut'];
+      const need = kisItems().filter(it => fastMarketOpen(it) && (KIS_FAST.includes(it.key) || !state.quotes[it.id]
+        || (CH.item && CH.item.id === it.id) || state.watch.includes(it.id)));
+      if (need.length) {
+        fast.kisBusy = true; fast.kisNext = now + 5000;
+        loadKisFutures(need.map(it => it.key))
+          .then(() => queuePaint()).catch(() => {})
+          .finally(() => { fast.kisBusy = false; });
+        if (kisOsItems().some(it => fastMarketOpen(it) && ((CH.item && CH.item.id === it.id) || state.tab === 'fut' || state.watch.includes(it.id)))) {
+          loadKisOverseas().then(() => queuePaint()).catch(() => {});
+        }
+      } else fast.kisNext = now + 5000;
+    }
   }
   // 국내 주식·지수: 열린 상세 종목만 집중 폴링 (r.jina.ai 분당 20회 한도 안에서)
   if (!fast.naverBusy && naverDetailOpen() && now >= fast.naverNext) {
     const it = CH.item;
-    const interval = naverFastActive() ? 3200 : 12000;
-    fast.naverBusy = true; fast.naverNext = now + interval;
-    const kind = it.src === 'nidx' ? 'idx' : 'stk';
-    jinaFetch(naverUrl(kind, [it.key]), 20000, true).then(txt => {
-      const n = applyNaver(parseNaver(txt), kind);
-      if (n) { state.lastOk = new Date(); queuePaint(); }
-    }).catch(() => {}).finally(() => { fast.naverBusy = false; });
+    const live = naverFastActive();
+    if (!live && !krStockOpen()) fast.naverNext = now + 30000;     // v4.10.5 · 휴장엔 상세 폴링 절전
+    else {
+      const interval = live ? 5000 : 12000;
+      fast.naverBusy = true; fast.naverNext = now + interval;
+      const kind = it.src === 'nidx' ? 'idx' : 'stk';
+      jinaFetch(naverUrl(kind, [it.key]), 20000, true).then(txt => {
+        const n = applyNaver(parseNaver(txt), kind);
+        if (n) { state.lastOk = new Date(); queuePaint(); }
+      }).catch(() => {}).finally(() => { fast.naverBusy = false; });
+    }
   }
 }
 
@@ -4359,7 +4655,9 @@ function renderList() {
     if (rest.length) groups.push({ title:'📈 선물', items: rest });
   } else if (state.tab === 'coin') {
     const cat = catOf('coin') || { icon:'🪙', label:'암호화폐' };
-    groups.push({ title:`${cat.icon} ${cat.label} · 업비트 · ${AI_TXT('거래대금 순')}`, items });
+    /* v4.10.5 · 코인 헤더 작은 ● LIVE — WebSocket 실시간 연결(초록)/폴백(금색)/수동(회색) */
+    const liveCls = state.settings.refresh === 0 ? 'off' : (wsHealthy() || okxWsHealthy()) ? 'ws' : 'gold';
+    groups.push({ title:`${cat.icon} ${cat.label} · 업비트 · ${AI_TXT('거래대금 순')}<span class="ws-live ${liveCls}" id="coinLive"><i></i>LIVE</span>`, items });
   } else {
     const cat = catOf(state.tab) || { icon:'📊', label:'시장' };
     groups.push({ title:`${cat.icon} ${cat.label}`, items });
@@ -4572,6 +4870,7 @@ function paint() {
     if (Date.now() - (SENT.renderAt || 0) > 2000) { SENT.renderAt = Date.now(); renderSentiment(); }
   }
   updateStatus();
+  try { wsResyncTick(); } catch (_) {}
   if (heatState.open) heatTick();   /* v4.9.2 · 🗺️ 미장 히트맵 — 시세·시총이 갱신되면 타일 색·크기 다시 그리기(스로틀) */
   if (sheetOpen) { updateSheet(); maybeLiveTick(); }
 }
@@ -4616,12 +4915,24 @@ function updateStatus() {
     dot.className = 'sdot err'; txt.textContent = '연결이 느려요 · 재시도 중';
   }
   if (cd) {
-    if (state.settings.refresh === 0) cd.textContent = '';
+    /* v4.10.5 · 카운트다운 — 자동은 `N초 후 갱신`, 수동은 `수동 모드` */
+    if (state.settings.refresh === 0) cd.textContent = '수동 모드';
     else {
       const left = Math.max(0, Math.ceil((nextTickAt - Date.now()) / 1000));
       cd.textContent = `${left}초 후 갱신`;
     }
   }
+  updateLiveChip();
+}
+/* v4.10.5 · 헤더 LIVE 칩 — WebSocket 연결(초록) / 연결 중·폴링 대체(금색) / 수동 모드(회색) */
+function updateLiveChip() {
+  const manual = state.settings.refresh === 0;
+  const live = !manual && (wsHealthy() || okxWsHealthy());
+  const cls = manual ? 'off' : live ? 'ws' : 'gold';
+  const lc = $('#liveChip');
+  if (lc) lc.className = 'live ' + cls;
+  const cl = $('#coinLive');
+  if (cl) cl.className = 'ws-live ' + cls;
 }
 
 /* ── 상세 시트 ────────────────────────────────────────── */
@@ -5369,7 +5680,7 @@ function updateSheet() {
     if (it.unit === 'PCT') parts.push('금리는 %로 표시하고, 등락은 bp(1bp=0.01%p)로 보여줘요.');
     if (it.cat === 'coin') {
       if (usdtOn) parts.push('위쪽 <b>[KRW | USDT]</b> 탭으로 업비트 원화 시세와 전환할 수 있어요.');
-      else parts.push('코인 시세·차트 마지막 봉은 업비트 WebSocket 체결가로 실시간 갱신돼요.');
+      else parts.push('코인 시세·차트 마지막 봉은 업비트 WebSocket 체결가로 실시간 갱신되고, USDT 보조 시세는 OKX WebSocket으로 갱신돼요.');
     }
     if (CH.item && CH.item.id === it.id && CH.src) parts.push(`차트는 ${CH.src} OHLC 기준이에요.`);
     parts.push('시세는 참고용이며 투자 판단의 책임은 본인에게 있어요.');
@@ -5573,7 +5884,7 @@ function flashEl(el, dir) {
   void el.offsetWidth;
   el.classList.add(cls);
   clearTimeout(el._flT);
-  el._flT = setTimeout(() => el.classList.remove(cls), 760);
+  el._flT = setTimeout(() => el.classList.remove(cls), 480);   /* v4.10.5 · 0.45초 미세 플래시 */
 }
 let paintRaf = 0;
 function queuePaint() {
@@ -8463,11 +8774,13 @@ function applySettings() {
   $('#metaTheme')?.setAttribute('content', state.settings.theme === 'light' ? '#f4f6fa' : '#0D111A');
   $$('[data-seg="colors"] button').forEach(b => b.classList.toggle('on', b.dataset.val === state.settings.colors));
   $$('[data-seg="theme"] button').forEach(b => b.classList.toggle('on', b.dataset.val === state.settings.theme));
-  $$('#refreshOpts button').forEach(b => b.classList.toggle('on', Number(b.dataset.val) === Number(state.settings.refresh)));
+  /* v4.10.5 · [자동 | 수동] 2버튼 — 자동(5000) · 수동(0) */
+  const isManual = state.settings.refresh === 0;
+  $$('#refreshOpts button').forEach(b => b.classList.toggle('on', (Number(b.dataset.val) === 0) === isManual));
   const hint = $('#refreshHint');
-  if (hint) hint.textContent = state.settings.refresh === 0
+  if (hint) hint.textContent = isManual
     ? '수동 모드예요. 오른쪽 위 새로고침 버튼을 누를 때만 갱신돼요.'
-    : '해외·선물·환율은 약 2초 실시간, 코인은 WebSocket 실시간으로 갱신돼요. 국내 주식·지수는 10초 간격이에요.';
+    : '자동 모드예요. 주식·선물·지수는 5초마다, 코인·해외 추정가는 WebSocket 실시간으로 갱신돼요.';
   LS.set(KEY.set, state.settings);
   if (sheetOpen) updateSheet();
   paint();
@@ -8489,10 +8802,21 @@ function bindSettings() {
   $('#refreshOpts').onclick = (e) => {
     const b = e.target.closest('button[data-val]');
     if (!b) return;
-    state.settings.refresh = Number(b.dataset.val);
-    Object.values(SRC).forEach(s => { s.next = 0; });
+    const val = Number(b.dataset.val) === 0 ? 0 : 5000;
+    if (val === Number(state.settings.refresh)) { applySettings(); return; }
+    state.settings.refresh = val;
+    Object.values(SRC).forEach(s => { s.next = 0; s.last = 0; });
+    fast.cnbcNext = 0; fast.cnbcBackoff = 0; fast.naverNext = 0;
     applySettings();
-    toast(state.settings.refresh === 0 ? '수동 갱신으로 바꿨어요' : `${state.settings.refresh/1000}초마다 갱신해요`);
+    if (val === 0) {
+      /* 수동 — 자동 폴링·WebSocket 모두 정지 */
+      closeUpbitWS(true); closeOkxWS(true); stopTick();
+      toast('수동 모드로 바꿨어요 · 오른쪽 위 ↻ 를 누를 때만 갱신돼요');
+    } else {
+      scheduleTick(); kickCoinRealtime(400); kickOkxRealtime(400);
+      toast('자동 모드로 바꿨어요 · 5초마다 갱신해요');
+    }
+    updateStatus();
   };
   $('#resetWatch').onclick = () => {
     state.watch = DEFAULT_WATCH.slice();
@@ -9324,7 +9648,7 @@ const DOCS = {
     body: `<p><b>이 앱은 정보 제공용이며 투자 권유가 아닙니다.</b></p>
 <ul>
 <li>표시되는 시세는 각 제공처의 공개 데이터로, 지연·오류·누락이 있을 수 있어요.</li>
-<li>해외 지수·선물·환율은 약 2초 폴링, 국내 주식은 약 10초, 코인은 WebSocket 기준이며 제공처 사정에 따라 지연될 수 있습니다.</li>
+<li>주식·선물·지수는 5초 폴링, 코인·해외 추정가는 업비트·OKX WebSocket 실시간 기준이며 제공처 사정에 따라 지연될 수 있습니다.</li>
 <li>선물 가격은 최근월물 기준이고, 계약월·만기일은 종목 상세에서 확인할 수 있어요.</li>
 <li>기도예배당에 올린 기도 글·함께 기도와 투표는 익명 닉네임과 함께 공개 저장소(KV)에 보관되며, 사주 풀이는 재미용 참고 정보입니다.</li>
 <li>이 앱의 정보로 인한 투자 판단과 결과의 책임은 사용자 본인에게 있습니다.</li>
@@ -10311,6 +10635,15 @@ function renderHome() {
   paintHome();
   mountV480();       /* v4.8.0 · 위젯에 최신 시세·뉴스를 넘긴다(이미 붙었으면 ctx 만 새로) */
 }
+function flashOnChange(el, p) {
+  /* v4.10.5 · 홈 카드·전광판 가격 변동 미세 플래시 — 이전 값은 요소에 기억한다 */
+  if (!el) return;
+  const prev = el._lastP;
+  if (isNum(p)) {
+    if (isNum(prev) && p !== prev) flashEl(el, p > prev ? 'up' : 'down');
+    el._lastP = p;
+  }
+}
 function paintHome() {
   if (state.nav !== 'home') return;
   $$('#hTkTrack .tk-i').forEach((el) => {
@@ -10318,7 +10651,10 @@ function paintHome() {
     if (!it) return;
     const q = state.quotes[it.id], ch = changePair(it, q);
     const p = el.querySelector('.p'), c = el.querySelector('.c');
-    if (p) { p.textContent = pricePlain(it, q && q.p); if (isNum(q && q.p)) p.classList.remove('skel'); }
+    if (p) {
+      p.textContent = pricePlain(it, q && q.p); if (isNum(q && q.p)) p.classList.remove('skel');
+      flashOnChange(p, q && q.p);
+    }
     if (c) {
       c.className = 'c ' + (isNum(q && q.p) ? ch.cls : 'skel');
       c.textContent = isNum(q && q.p) ? (ch.pct ? `${ch.abs} ${ch.pct}` : ch.abs) : '–';
@@ -10336,7 +10672,12 @@ function paintHome() {
     if (!it) return;
     const q = state.quotes[id], ch = changePair(it, q);
     const p = el.querySelector('[data-hp]'), c = el.querySelector('[data-hc]'), sp = el.querySelector('[data-hspark]');
-    if (p) { p.innerHTML = pricePlain(it, q && q.p); p.className = 'q-p ' + (isNum(q && q.p) ? ch.cls : 'skel'); }
+    if (p) {
+      p.innerHTML = pricePlain(it, q && q.p);
+      p.classList.remove('skel', 'up', 'down', 'flat');
+      p.classList.add(isNum(q && q.p) ? ch.cls : 'skel');
+      flashOnChange(p, q && q.p);   /* v4.10.5 · 미세 플래시 */
+    }
     if (c) {
       const fb = futSessBadge(it, q);
       c.className = 'q-c ' + (isNum(q && q.p) ? ch.cls : 'skel');
@@ -10362,7 +10703,12 @@ function paintHome() {
     if (!it) return;
     const q = state.quotes[id], ch = changePair(it, q);
     const p = el.querySelector('.h-p'), c = el.querySelector('.h-c');
-    if (p) { p.textContent = pricePlain(it, q && q.p); p.className = 'h-p ' + (isNum(q && q.p) ? ch.cls : 'skel'); }
+    if (p) {
+      p.textContent = pricePlain(it, q && q.p);
+      p.classList.remove('skel', 'up', 'down', 'flat');
+      p.classList.add(isNum(q && q.p) ? ch.cls : 'skel');
+      flashOnChange(p, q && q.p);   /* v4.10.5 · 미세 플래시 */
+    }
     if (c) { c.className = 'h-c ' + (isNum(q && q.p) ? ch.cls : 'skel'); c.textContent = isNum(q && q.p) ? (ch.pct ? `${ch.abs} ${ch.pct}` : ch.abs) : '–'; }
   });
 }
@@ -12826,7 +13172,23 @@ function bindPullToRefresh() {
 }
 
 /* ── 초기화 ───────────────────────────────────────────── */
-let nextTickAt = Date.now() + 3000;
+let nextTickAt = Date.now() + AUTO_REFRESH_MS;
+let tickTimer = 0;
+/* v4.10.5 · 자동 갱신 스케줄러 — 자동(5초)일 때만 5초마다 tick, 수동이면 완전히 멈춘다 */
+function scheduleTick(wait) {
+  try { clearTimeout(tickTimer); } catch (_) {}
+  tickTimer = 0;
+  if (state.settings.refresh === 0) { nextTickAt = 0; return; }
+  const ms = wait == null ? AUTO_REFRESH_MS : wait;
+  nextTickAt = Date.now() + ms;
+  tickTimer = setTimeout(() => {
+    tickTimer = 0;
+    if (state.settings.refresh === 0) return;
+    if (document.visibilityState === 'visible') tick();
+    scheduleTick();
+  }, ms);
+}
+function stopTick() { try { clearTimeout(tickTimer); } catch (_) {} tickTimer = 0; nextTickAt = 0; }
 /* 첫 페인트 뒤로 작업을 미룬다 — 두 번의 rAF 로 화면이 실제로 그려진 다음에 실행된다 */
 function afterPaint(fn, delay) {
   const run = () => setTimeout(fn, delay || 0);
@@ -13045,11 +13407,14 @@ function bind() {
     sparkFetched.at = 0;
     fast.cnbcNext = 0; fast.cnbcBackoff = 0; fast.naverNext = 0;
     if (!upWS.ws) { upWS.retry = 0; }
+    if (!okxWS.ws) { okxWS.retry = 0; }
     if (state.nav === 'news') loadNews(true);
     const b = $('#refreshBtn');
     b.classList.add('spin');
     tick(true).finally(() => setTimeout(() => b.classList.remove('spin'), 600));
     kickCoinRealtime(700);
+    kickOkxRealtime(700);
+    if (state.settings.refresh !== 0) scheduleTick();   /* 수동 모드 · 카운트다운 재시작 */
     toast('새로고침 중…');
   };
   $('#copyBtn').onclick = async () => {
@@ -13094,22 +13459,29 @@ function bind() {
     if (document.visibilityState === 'visible') {
       Object.values(SRC).forEach(s => { s.next = 0; s.last = 0; });
       fast.cnbcNext = 0; fast.cnbcBackoff = 0; fast.naverNext = 0;
-      upWS.retry = 0;
+      upWS.retry = 0; okxWS.retry = 0;
       tick(true);
       kickCoinRealtime(1500);
+      kickOkxRealtime(1500);
+      scheduleTick();
       if (state.nav === 'news') loadNews();
     } else {
-      closeUpbitWS(true); // 백그라운드에서는 연결을 잠시 닫아둔다
+      /* v4.10.5 · 화면을 벗어나면 WebSocket·자동 갱신을 모두 잠시 멈춘다(document.hidden) */
+      closeUpbitWS(true);
+      closeOkxWS(true);
+      stopTick();
     }
     updateStatus();
   });
   window.addEventListener('online', () => {
     state.online = true;
-    upWS.retry = 0; fast.cnbcNext = 0; fast.cnbcBackoff = 0; fast.naverNext = 0;
+    upWS.retry = 0; okxWS.retry = 0; fast.cnbcNext = 0; fast.cnbcBackoff = 0; fast.naverNext = 0;
     tick(true);
     kickCoinRealtime(1500);
+    kickOkxRealtime(1500);
+    scheduleTick();
   });
-  window.addEventListener('offline', () => { state.online = false; closeUpbitWS(true); updateStatus(); });
+  window.addEventListener('offline', () => { state.online = false; closeUpbitWS(true); closeOkxWS(true); updateStatus(); });
   window.addEventListener('resize', () => { headerHeight(); if (sheetOpen) { syncPcDetail(); syncChartHeight(); drawChart(); } });
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
@@ -17108,7 +17480,7 @@ function startClock() {
     if (document.visibilityState === 'visible') {
       const left = Math.max(0, Math.ceil((nextTickAt - Date.now()) / 1000));
       const cd = $('#countdown');
-      if (cd) cd.textContent = state.settings.refresh === 0 ? '' : `${left}초 후 갱신`;
+      if (cd) cd.textContent = state.settings.refresh === 0 ? '수동 모드' : `${left}초 후 갱신`;
     }
   };
   tickFn();
@@ -17252,6 +17624,26 @@ function v480OpenDetail(code) {
   const row = (state.krx || []).find((r) => r && r[0] === c);
   openKrx(c, (row && row[1]) || c);   // 목록에 없는 종목은 커스텀 종목으로 열기
 }
+function v480ItemMeta(it) {
+  return it ? { id: it.id, ko: it.ko, en: it.en, tk: it.tk, key: it.key, cat: it.cat, mk: it.mk,
+    badge: it.badge || '', unit: it.unit || '', dp: it.dp || 0, al: it.al || null } : null;
+}
+/* v4.10.5 · 트레이딩룸 모니터 설정 — 앱 전체 종목(카탈로그 + 코인 전체 + ETF + 국내 주식) 검색 */
+function v480SearchItems(q, limit) {
+  const qq = String(q || '').toLowerCase().replace(/\s+/g, '');
+  const seen = new Set();
+  const out = [];
+  const pool = allItems().concat(etfAll.items || [], krAll.items || []);
+  for (const it of pool) {
+    if (!it || !it.id || seen.has(it.id)) continue;
+    seen.add(it.id);
+    const hay = [it.ko, it.en, it.tk, it.key, it.id, (it.al || []).join(',')].join(' ').toLowerCase().replace(/\s+/g, '');
+    if (qq && hay.indexOf(qq) < 0) continue;
+    out.push(v480ItemMeta(it));
+    if (out.length >= (limit || 30)) break;
+  }
+  return out;
+}
 function v480Ctx() {
   return {
     quotes: state.quotes,
@@ -17263,8 +17655,12 @@ function v480Ctx() {
     /* v4.8.2 · AI 비서 동적 종목 탐색 — 앱에 이미 로드된 전 종목(지수·미장·선물·코인·원자재 포함) */
     items: allItems().map((it) => ({
       id: it.id, ko: it.ko, en: it.en, tk: it.tk, key: it.key, cat: it.cat, mk: it.mk,
-      al: it.al || null, badge: it.badge || '',
+      al: it.al || null, badge: it.badge || '', unit: it.unit || '', dp: it.dp || 0, src: it.src || '',
     })),
+    /* v4.10.5 · 트레이딩룸 🖥️ 모니터 설정 — 내 관심종목(상위 6개 자동) · 앱 전체 종목 검색·해석 */
+    watch: (state.watch || []).slice(),
+    itemMeta: (id) => { try { return v480ItemMeta(itemById(id)); } catch (_) { return null; } },
+    searchItems: (q, limit) => { try { return v480SearchItems(q, limit); } catch (_) { return []; } },
     /* 지금 상세 시트로 보고 있는 종목이면 그 id — "이거 어때" 같은 말을 받아준다 */
     current: () => (sheetOpen && sheetId ? sheetId : ''),
   };
@@ -17827,13 +18223,13 @@ const ML_HELP_ITEMS_V4102 = {
     ['알림 권한은 이 기기에서만 쓰고, 언제든 설정에서 끌 수 있어요.', 'Notification permission applies to this device only and can be turned off anytime in Settings.', '通知权限只在本设备使用，可随时在设置里关闭。', '通知権限はこの端末だけで使われ、設定からいつでもオフにできます。']),
   setRefresh: helpItem(
     ['자동 갱신', 'Auto refresh', '自动刷新', '自動更新'],
-    ['시세가 얼마나 자주 바뀌는지 내 취향과 배터리에 맞게 고르시라고 만들었어요.', 'So you can pick how often quotes refresh to fit your taste and battery.', '让你按自己的喜好和电量选择行情刷新频率。', '相場の更新頻度を好みや電池残量に合わせて選んでもらうために作りました。'],
-    ['3초·5초·10초·수동 중에 고르세요. 해외·선물·환율은 약 2초 실시간, 코인은 WebSocket 실시간으로 따로 갱신돼요.', 'Choose 3s, 5s, 10s or Manual. Overseas, futures and FX stream about every 2 seconds, and coins update live over WebSocket.', '可选3秒·5秒·10秒·手动。海外、期货、汇率约2秒实时，币种通过WebSocket单独实时更新。', '3秒・5秒・10秒・手動から選択。海外・先物・為替は約2秒でリアルタイム、コインはWebSocketで別途リアルタイム更新されます。'],
-    ['화면을 벗어나면 자동 갱신을 잠시 멈춰 배터리를 아껴요.', 'Leaving the screen pauses auto-refresh to save battery.', '离开画面会自动暂停刷新以省电。', '画面を離れると自動更新を一時停止して電池を節約します。']),
+    ['시세를 내 속도와 배터리에 맞게 보시라고 [자동 | 수동] 두 버튼만 두었어요.', 'Just two buttons — Auto or Manual — so quotes fit your pace and battery.', '只留[自动 | 手动]两个按钮，让行情刷新符合你的节奏和电量。', '相場を自分のペースと電池に合わせてもらえるよう、[自動｜手動]の2ボタンだけにしました。'],
+    ['자동은 주식·선물·지수 5초마다, 코인은 업비트·OKX WebSocket 실시간(0.1초), 해외 추정가는 OKX WebSocket 실시간으로 갱신돼요. 수동은 오른쪽 위 새로고침(↻) 버튼을 누를 때만 갱신되고, 자동 폴링도 WebSocket도 멈춰요.', 'Auto refreshes stocks, futures and indices every 5 seconds, coins live over Upbit·OKX WebSocket (0.1s) and overseas estimates over OKX WebSocket. Manual refreshes only when you tap ↻ at the top right, and stops both polling and WebSocket.', '自动模式：股票·期货·指数每5秒，币种通过Upbit·OKX WebSocket实时（0.1秒），海外估值通过OKX WebSocket实时更新。手动模式：只有按右上角刷新(↻)才更新，自动轮询和WebSocket都会停止。', '自動は株式・先物・指数を5秒ごと、コインはUpbit・OKX WebSocketでリアルタイム(0.1秒)、海外推定値はOKX WebSocketでリアルタイム更新。手動は右上の更新(↻)を押したときだけ更新され、自動ポーリングもWebSocketも止まります。'],
+    ['화면을 벗어나거나 휴장이면 자동 갱신을 잠시 멈춰 배터리와 통신을 아껴요.', 'Leaving the screen or a closed market pauses auto-refresh to save battery and data.', '离开画面或休市时自动刷新会暂停，省电又省流量。', '画面を離れたときや休場のときは自動更新を一時停止して電池と通信を節約します。']),
   setData: helpItem(
     ['데이터 출처', 'Data sources', '数据来源', 'データ出典'],
     ['숫자를 믿고 보셔도 되게, 어디서 온 값인지 투명하게 적어 두었어요.', 'So you can trust the numbers, we list transparently where each value comes from.', '为了让你放心相信数字，我们透明地写明了数据出处。', '数字を信じて見てもらえるよう、どこから来た値かを透明に書いておきました。'],
-    ['국내는 네이버 금융(한국거래소), 해외는 CNBC 2초 폴링, 코인 원화는 업비트, 경제 일정은 연준·BLS·한국은행 기준이에요.', 'Korea uses Naver Finance (KRX), overseas runs on CNBC 2-second polling, KRW coins use Upbit, and economic events follow the Fed, BLS and BOK.', '国内用Naver金融(韩国交易所)，海外用CNBC 2秒轮询，韩元币价用Upbit，经济日程依据美联储、BLS、韩国银行。', '国内はNaver金融(韓国取引所)、海外はCNBC 2秒ポーリング、コインのウォンはUpbit、経済日程はFRB・BLS・韓国銀行基準です。'],
+    ['국내는 네이버 금융(한국거래소), 해외는 CNBC 5초 폴링, 코인 원화는 업비트 WebSocket, 코인 USDT·해외 추정가는 OKX WebSocket 실시간, 경제 일정은 연준·BLS·한국은행 기준이에요.', 'Korea uses Naver Finance (KRX), overseas runs on CNBC 5-second polling, KRW coins stream over Upbit WebSocket, coin USDT and overseas estimates over OKX WebSocket, and economic events follow the Fed, BLS and BOK.', '国内用Naver金融(韩国交易所)，海外用CNBC 5秒轮询，韩元币价通过Upbit WebSocket实时，币种USDT与海外估值通过OKX WebSocket实时，经济日程依据美联储、BLS、韩国银行。', '国内はNaver金融(韓国取引所)、海外はCNBC 5秒ポーリング、コインのウォンはUpbit WebSocket、コインUSDTと海外推定値はOKX WebSocketでリアルタイム、経済日程はFRB・BLS・韓国銀行基準です。'],
     ['시세는 참고용이에요. 투자 판단과 책임은 본인에게 있어요.', 'Quotes are for reference only. Investment decisions and responsibility are yours.', '行情仅供参考，投资判断与责任在你自己。', '相場は参考用です。投資判断と責任はご自身にあります。']),
   setDisplay: helpItem(
     ['표시 설정', 'Display settings', '显示设置', '表示設定'],
@@ -18061,15 +18457,14 @@ function init() {
   if (state.nav === 'home') afterPaint(() => { renderList(); paint(); perfMark('list'); }, 0);
   else { renderList(); perfMark('list'); }
   bindBackGuard();
+  window.__mlWS = { up: upWS, okx: okxWS };
   tick(true);
   kickCoinRealtime(1800);
+  kickOkxRealtime(2200);
   setInterval(fastTick, 450);
   const openId = p.get('open');
   if (openId) setTimeout(() => openSheet(openId), 900);
-  setInterval(() => {
-    nextTickAt = Date.now() + (refreshMs() || 3000);
-    tick();
-  }, Math.max(1000, Math.min(3000, refreshMs() || 3000)));
+  scheduleTick();   /* v4.10.5 · 자동 5초 주기 (수동이면 시작 안 함) */
   // 뉴스 탭을 보고 있는 동안 60초마다 자동 갱신 + 상대 시간('방금','3분 전') 갱신
   setInterval(newsAutoTick, 1000);
   // v4.7.0 · 경제 캘린더 실시간 — 캘린더·홈을 보는 동안 30초마다 인베스팅 값을 다시 읽는다

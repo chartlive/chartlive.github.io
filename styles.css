@@ -103,6 +103,13 @@ em{ font-style:normal; }
   padding:2.5px 6px 2.5px 5px; border-radius:6px; line-height:1;
 }
 .live i{ width:5px; height:5px; border-radius:50%; background:var(--live); animation:pulse 1.6s infinite; }
+/* v4.10.5 · WebSocket LIVE 상태 — 초록(실시간 연결) / 금색(연결 중·폴링 대체) / 회색(수동 모드) */
+.live.ws{ color:#22c55e; background:rgba(34,197,94,.14); }
+.live.ws i{ background:#22c55e; box-shadow:0 0 6px rgba(34,197,94,.7); }
+.live.gold{ color:#f5b301; background:rgba(245,179,1,.14); }
+.live.gold i{ background:#f5b301; }
+.live.off{ color:var(--tx-3); background:rgba(139,149,167,.12); }
+.live.off i{ background:var(--tx-3); animation:none; }
 @keyframes pulse{ 0%,100%{ opacity:1; transform:scale(1);} 50%{ opacity:.35; transform:scale(.8);} }
 .hdr-tools{ display:flex; align-items:center; gap:2px; }
 .clock{ display:flex; align-items:baseline; gap:2px; margin-right:4px; }
@@ -138,6 +145,12 @@ em{ font-style:normal; }
 
 .statusbar{ display:flex; align-items:center; gap:6px; height:21px; padding-bottom:6px; font-size:10.5px; color:var(--tx-3); }
 .sdot{ width:6px; height:6px; border-radius:50%; background:var(--up); box-shadow:0 0 0 3px rgba(246,70,93,.14); flex:0 0 auto; }
+/* v4.10.5 · 코인 헤더의 작은 ● LIVE 표시 (WebSocket 연결 시 초록 · 폴백 시 금색 · 수동 시 회색) */
+.ws-live{ display:inline-flex; align-items:center; gap:3px; margin-left:6px; padding:1.5px 5px 1.5px 4px; border-radius:5px; font-size:8.5px; font-weight:850; letter-spacing:.3px; line-height:1; vertical-align:middle; color:#22c55e; background:rgba(34,197,94,.14); }
+.ws-live i{ width:4.5px; height:4.5px; border-radius:50%; background:currentColor; animation:pulse 1.4s infinite; }
+.ws-live.gold{ color:#f5b301; background:rgba(245,179,1,.14); }
+.ws-live.off{ color:var(--tx-3); background:rgba(139,149,167,.12); }
+.ws-live.off i{ animation:none; }
 .sdot.warn{ background:var(--gold); box-shadow:0 0 0 3px rgba(240,185,11,.14); }
 .sdot.err{ background:var(--tx-3); box-shadow:0 0 0 3px rgba(139,149,167,.12); }
 .stx{ flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -400,6 +413,9 @@ main{
 .seg button.on{ background:var(--bg-elev); color:var(--tx); box-shadow:0 1px 4px rgba(0,0,0,.18); }
 :root[data-theme="light"] .seg button.on{ background:#fff; box-shadow:0 1px 4px rgba(15,23,42,.1); }
 .opts-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
+/* v4.10.5 · 자동 갱신 [자동 | 수동] 2버튼 */
+.opts-grid.opts-two{ grid-template-columns:repeat(2,1fr); gap:8px; }
+.opts-grid.opts-two button{ height:42px; font-size:13.5px; font-weight:800; }
 .opts-grid button{
   height:38px; border-radius:10px; background:var(--card-2); border:1px solid var(--line);
   font-size:12.5px; font-weight:700; color:var(--tx-2); transition:background .15s,color .15s,border-color .15s;
@@ -528,11 +544,13 @@ main{
 .chart-foot{ display:flex; justify-content:space-between; gap:8px; margin-top:4px; padding:0 2px 2px; font-size:10px; color:var(--tx-3); }
 .chart-empty{ position:absolute; inset:0; display:grid; place-items:center; font-size:12px; color:var(--tx-3); background:color-mix(in srgb, var(--card) 78%, transparent); border-radius:10px; z-index:2; }
 
-@keyframes flUp{ 0%{ background:color-mix(in srgb, var(--up) 34%, transparent); } 100%{ background:transparent; } }
-@keyframes flDown{ 0%{ background:color-mix(in srgb, var(--down) 34%, transparent); } 100%{ background:transparent; } }
+@keyframes flUp{ 0%{ background:color-mix(in srgb, var(--up) 30%, transparent); } 55%{ background:color-mix(in srgb, var(--up) 14%, transparent); } 100%{ background:transparent; } }
+@keyframes flDown{ 0%{ background:color-mix(in srgb, var(--down) 30%, transparent); } 55%{ background:color-mix(in srgb, var(--down) 14%, transparent); } 100%{ background:transparent; } }
+/* v4.10.5 · 가격 변동 미세 플래시 — 한국 증시 색감(오르면 은은한 빨강 / 내리면 은은한 파랑) 0.45초, 너무 번쩍이지 않게 배경만 */
 /* 플래시는 배경색만 바꾼다 — display·폭·높이를 건드리면 행 정렬이 깨지므로 금지(v4.0.1) */
-.fl-up{ animation:flUp .72s ease-out; border-radius:5px; }
-.fl-down{ animation:flDown .72s ease-out; border-radius:5px; }
+.fl-up{ animation:flUp .45s ease-out; border-radius:5px; }
+.fl-down{ animation:flDown .45s ease-out; border-radius:5px; }
+@media (prefers-reduced-motion: reduce){ .fl-up, .fl-down{ animation:none; } }
 /* 플래시 클래스가 붙어도 가격 칸의 세로 2줄 배치를 그대로 유지 */
 .r-price .px.fl-up, .r-price .px.fl-down, .px.fl-up, .px.fl-down{ display:block; }
 .d-px.fl-up, .d-px.fl-down{ display:block; }

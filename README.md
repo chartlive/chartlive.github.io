@@ -18,6 +18,34 @@
 ![캡처 — 상세 차트(1080px PNG)](screenshots/v423-cap-chart.png)
 ![캡처 공유 모달](screenshots/v423-modal-390x844.png)
 
+## v4.10.5 ⚡ 업비트·OKX WebSocket 실시간 · [자동 | 수동] 2버튼 · 🖥️ 모니터 설정 · 🚀 화성 NPC (2026-12-20)
+
+![v4.10.5 라이브 — 설정 → 자동 갱신 [자동 | 수동] 2버튼 (자동 5초 · WebSocket 실시간 안내)](screenshots/v4105-live-settings-auto.png)
+![v4.10.5 라이브 — 트레이딩룸 🖥️ 모니터 설정 ([★ 내 관종 자동] + 6칸 직접 고르기)](screenshots/v4105-live-trading-monitors.png)
+![v4.10.5 라이브 — 코인 탭 307종 · 헤더 ● LIVE 초록 + OKX USDT 실시간 보조 줄](screenshots/v4105-live-coin-live.png)
+![v4.10.5 라이브 — 🚀 화성 가즈아 기지 NPC 4명 (랜덤 코디 · 화성/코인 말풍선)](screenshots/v4105-live-mars-npcs.png)
+
+- **① ⚡ 업비트 + OKX WebSocket 0.1초 초실시간 직결 (워커 요청 0건)**:
+  - **업비트 WebSocket (`wss://api.upbit.com/websocket/v1`)**: 기본 6종(BTC/ETH/XRP/SOL/DOGE/USDT)에 더해 **코인 화면에 보이는 상위 코인·관심 코인·상세 코인(최대 30종)** 까지 `ticker` 구독을 자동 확장(`upbitSubCodes`) — 실시간 체결이 가격·등락률·미니 차트·미세 플래시에 즉시 반영. 탭·관심종목이 바뀌면 구독 목록을 다시 맞춘다(`upbitResync`).
+  - **OKX WebSocket (`wss://ws.okx.com/ws/v5/public` 443 우선 → `:8443` 번갈아 재시도)**: 코인 `USDT` 현물(`BTC-USDT`·`ETH-USDT` 등) 틱을 OKX SPOT에 반영해 카드 아래 **`$47,190.1 · +3.17% OKX`** 보조 줄과 상세 `[KRW | USDT]` 차트를 0.1초 단위로 갱신하고, **주말·야간 해외 추정가 34종**(`SAMSUNG-USDT-SWAP` 등) 틱을 `OV.items`에 바로 반영(`okxWsApplySwap` → 추정가 타일 즉시 갱신).
+  - **안정성**: 재연결 백오프 **2s→5s→10s**(`WS_BACKOFF`), `readyState` 검사로 중복 소켓 방지, `document.hidden`·오프라인·수동 모드에서 연결을 닫고 재연결하지 않는다. 끊기거나 차단되면 기존 REST(`loadCoins`·`loadOkxSpot`·`loadOvRef`)로 자동 폴백.
+  - **● LIVE 표시**: 헤더 LIVE 칩과 코인 헤더 `● LIVE` 칩이 **초록(WebSocket 연결) / 금색(연결 중·폴링 대체) / 회색(수동 모드)**으로 바뀐다(`updateLiveChip`).
+- **② ⚙️ 설정 → 자동 갱신 `[자동 | 수동]` 딱 2버튼** (`3초` 선택지 완전 제거):
+  - `자동`(기본값, `data-val=5000`): 주식·선물·지수 **5초 주기**(`AUTO_REFRESH_MS=5000` · `scheduleTick` 스케줄러 · CNBC/KIS/네이버 상세 fastTick 5초), 코인·해외 추정가는 WebSocket 실시간. **`document.hidden`·오프라인이거나 휴장(주말·야간 마감)이면 폴링을 멈춰 절전**(`futOpenNow`·`krStockOpen`·`fastMarketOpen`·`cnbcFastNeeded`).
+  - `수동`(`data-val=0`): 자동 폴링·WebSocket 모두 정지, 상단 `↻` 를 누를 때만 `tick(true)` 갱신.
+  - **기존 사용자 마이그레이션**: `localStorage ml.settings.3` 에 예전 `refresh: 3`(또는 3000·10000 등 숫자)이 저장돼 있어도 불러올 때 **자동(5000)으로 자동 이전**해 저장.
+  - 상단 카운트다운은 `N초 후 갱신` / `수동 모드` 로 표시.
+- **③ ❓ `?` 도움말·안내 문구 4개국어 정비 (`3초` 잔존 0)**: `setRefresh`(`[자동 | 수동]` + 5초 주기 + 업비트·OKX WebSocket 실시간 + 수동은 ↻만), `setData`(CNBC 5초 폴링·OKX WebSocket), 설정 힌트, 면책 안내, 데이터 출처 목록(OKX WebSocket 행 추가), i18n 사전(`자동`·`수동 모드`·자동 모드 안내 문장·토스트)을 ko/en/zh/ja 로 수정.
+- **④ ✨ 가격 변동 빨강/파랑 미세 플래시**: 가격이 오르면 은은한 빨강(`flUp`), 내리면 은은한 파랑(`flDown`)이 **0.45초** 동안 살짝 반짝인다(최대 30%→14%→투명 배경, `prefers-reduced-motion` 존중). 시장 목록 `.px`, 홈 글로벌 마켓·관심종목 카드, 전광판, 상세 시세에 모두 적용.
+- **⑤ 🖥️ 트레이딩룸 `🖥️ 모니터 설정` 버튼 · 바텀시트**:
+  - **`[★ 내 관종 자동]`** 원클릭: 홈 관심종목 상위 6개로 6모니터 자동 세팅.
+  - **모니터 1~6번 직접 고르기**: 슬롯을 누르면 **내 관심종목 목록** 또는 **앱 전체 종목 검색**(카탈로그 + 코인 307 + ETF + 국내 주식 1,199 — `v480SearchItems`)에서 선택, `이 칸 비우기`·`기본 세트로 되돌리기` 지원.
+  - 저장 즉시 `localStorage ml.v480.trMonitors` 에 기록되고 **3D 트레이딩룸 6개 CanvasTexture 모니터와 TV에 바로 반영**(`monCustomRows`·`pushRows` — 앱 시세가 바뀌면 1초 이내 동기화). 새로고침 후에도 유지.
+- **🚀 (추가) 화성 가즈아 기지 NPC 4명**: `화성1호`·`BTC10만`·`산소아껴`·`로켓대기` — 각자 랜덤 코디(머리색·액세서리)+투명 우주 헬멧, 기지 주변을 가볍게 산책(장애물 회피, `stepMarsNpcs`)하며 **`화성 도착했다` `BTC 10만불 가즈아` `산소 아껴라` `로켓 탑승 대기`** 같은 화성/코인 말풍선을 한 번에 한 명씩 띄운다. 로켓 발사에 성공하면 NPC들이 팔을 들고 환호한다.
+- **버전**: `app.js v4.10.5` · `index.html ?v=4.10.5` · `sw.js ml-v4.10.5` · `v480_widgets.js 4.10.5` · 공지 타임라인 최신 `v4.10.5`.
+- **검수** (`tests/verify_v4105.py`, 390×844): 정적 + 로컬/라이브 각 **PASS 100 · FAIL 0** · JS 예외 0 · 사이트 리소스 오류 0 · 가로 넘침 0.
+  - `refresh: 3` → 자동(5000) 마이그레이션 · 버튼 2개(`자동`·`수동`) · 설정 화면/도움말 `3초` 0건 · 수동 모드 WS·폴링 정지 + `↻` 수동 갱신 + 자동 복귀 재연결 · 업비트·OKX WS 40채널 수신(OKX SPOT·SWAP) · 실시간 틱 미세 플래시 `flUp 0.45s` · 모니터 설정 `[★ 내 관종 자동]`→AAPL 교체→3D `monSig` 반영→새로고침 유지 · 화성 NPC 4명 산책·말풍선·로켓 환호.
+
 ## v4.10.4 🪙 OKX USDT 시세·[KRW | USDT] 차트 · ◀ 뒤로가기 원복 · 🎮 버튼 확대 · 🪷 연꽃 겹침 리듬 · ★ 이름표 위 별 1~5개 (2026-12-20)
 
 ![v4.10.4 라이브 — 코인 목록 OKX USDT 보조 줄 (업비트 원화 가격은 그대로 크게)](screenshots/v4104-live-coin-usdt.png)
