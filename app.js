@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.9.9h';   /* v4.9.9h · 🌙 해외 추정가 화면 타일 스파크라인 · 항셍 선물(hsif) 참고 스파크라인(Yahoo ^HSI) */
+const VERSION = 'v4.9.9i';   /* v4.9.9i · 💥 청산 히트맵 ❓ 보는 법 — 초보자 3초 이해(시간축·꺼짐/대기 미니 그림 + 색깔·가로축·실전 팁 3줄) */
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');

@@ -45,7 +45,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '4.9.9h';
+  const VERSION = '4.9.9i';
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
   /* ── 전역 ctx ─────────────────────────────────────────── */
@@ -611,17 +611,24 @@
     liqTf1m: ['월봉', '1M', '月线', '月足'],
     liqHelpBtn: ['보는 법', 'How to read', '怎么看', '見方'],
     liqHelpTitle: ['청산 히트맵 보는 법', 'How to read the heatmap', '清算热力图怎么看', '清算ヒートマップの見方'],
-    liqHelpColor: ['색깔 (좌우 공통): 보라(적음) → 청록 → 라임 → 형광노랑(청산 물량 몰림)', 'Color (both sides): purple (low) → teal → lime → neon yellow (liq cluster)', '颜色（左右共通）：紫（少）→ 青绿 → 黄绿 → 荧光黄（清算量集中）', '色（左右共通）: 紫（少）→ 青緑 → ライム → 蛍光黄（清算が集中）'],
-    liqHelpPast: ['왼쪽은 지나온 과거 기록(터진 곳은 어두워짐) · 오른쪽은 아직 안 터진 현재 대기 물량', 'Left = past record (swept areas darken) · right = pending liquidity not yet hit', '左侧是过去的记录（被扫过的区域变暗）· 右侧是尚未触发的当前挂单量', '左は過去の記録（刈られた所は暗くなる）・右はまだ刈られていない現在の待機量'],
-    liqHelpBand: ['현재가 위 노란 띠 = 숏 청산 구간 · 현재가 아래 노란 띠 = 롱 청산 구간', 'Yellow band above price = short liq zone · below price = long liq zone', '现价上方的黄带 = 空头清算区 · 下方的黄带 = 多头清算区', '現在値の上の黄色い帯＝ショート清算帯・下の帯＝ロング清算帯'],
-    liqHelpTip: ['노란 띠가 두꺼운 쪽으로 가격이 끌리는(스윕) 경우가 많아요 · 거래소 종합 추정 모델', 'Price is often pulled (swept) toward the thicker yellow band · aggregated exchange estimate model', '价格常被更厚的黄带吸引（扫单）· 交易所综合估算模型', '黄色い帯が厚い側に価格が引き寄せられる（スイープ）ことが多い · 取引所総合推定モデル'],
-    /* v4.9.9f · ❓ 보는 법 미니 예시 그림 라벨 */
-    liqEx1: ['① 대기 물량 (안 터짐)', '① Pending liquidity (not swept yet)', '① 挂单量（尚未触发）', '① 待機量（まだ刈られていない）'],
-    liqEx2: ['② 캔들 돌파 = 청산 완료(꺼짐)', '② Candle breaks through = liquidation done (off)', '② K线突破 = 清算完成（熄灭）', '② ローソクが突破＝清算完了（消灯）'],
-    liqEx3a: ['③ 위: 숏 청산 후보', '③ Above: short liq candidate', '③ 上方：空头清算候补', '③ 上：ショート清算候補'],
-    liqEx3b: ['아래: 롱 청산 후보', 'Below: long liq candidate', '下方：多头清算候补', '下：ロング清算候補'],
+    /* v4.9.9i · ❓ 보는 법 — 초보자 3초 이해: 굵은 키워드 3줄 */
+    liqHelpKColor: ['색깔', 'Colour', '颜色', '色'],
+    liqHelpColor: ['보라(적음) → 초록 → 노랑(많음). 왼쪽이든 오른쪽이든 색 의미는 같아요.', 'purple (low) → green → yellow (high). The colours mean the same on both sides.', '紫（少）→ 绿 → 黄（多）。左右两边的颜色含义相同。', '紫（少）→ 緑 → 黄（多）。左右どちらでも色の意味は同じです。'],
+    liqHelpKAxis: ['가로축', 'Time axis', '横轴', '横軸'],
+    liqHelpAxis: ['과거 → 현재 시간순이에요. 왼쪽은 그때 쌓였던 기록, 맨 오른쪽 끝이 지금!', 'past → now, left to right. The left is what piled up back then, the far right edge is now!', '从左到右是过去 → 现在的时间顺序。左侧是当时累积的记录，最右边就是现在！', '左から右へ過去 → 現在の時間順。左はその時積み上がった記録、一番右が今！'],
+    liqHelpKTip: ['실전 팁', 'Tip', '实战技巧', '実戦のコツ'],
+    liqHelpTip: ['현재가 기준 위·아래 중 노란 띠가 더 두꺼운 쪽으로 가격이 끌리는(스윕) 경우가 많아요.', 'price often gets pulled (swept) toward whichever yellow band is thicker — above or below the last price.', '价格常被现价上方或下方更厚的那条黄带吸引（扫单）。', '現在値の上か下か、黄色い帯が厚い側に価格が引き寄せられる（スイープ）ことが多いです。'],
+    /* v4.9.9i · ❓ 보는 법 미니 예시 그림 라벨 */
+    liqEx1: ['① 뚫리면 꺼짐', '① Broken through = off', '① 被突破＝熄灭', '① 突破されると消灯'],
+    liqEx2: ['② 위: 숏 청산 대기', '② Above: short liq waiting', '② 上方：空头清算待机', '② 上：ショート清算待機'],
+    liqEx3: ['③ 아래: 얇음', '③ Below: thin', '③ 下方：稀薄', '③ 下：薄い'],
+    liqExWait: ['대기', 'pend.', '挂单', '待機'],
+    liqExGone: ['꺼짐', 'off', '熄灭', '消灯'],
     liqExCur: ['현재가', 'Last', '现价', '現在値'],
-    liqExWarn: ['※ 추정 모델이라 \'반드시 간다\'가 아니라 물량이 몰린 참고 가격대로 보세요.', '※ It is an estimate model — not "it must go there", but reference price levels where liquidity clusters.', '※ 这是估算模型，不是"一定会到"，请当作清算量集中的参考价位。', '※ 推定モデルなので「必ず行く」ではなく、清算が集まった参考価格帯として見てください。'],
+    liqExPast: ['과거', 'past', '过去', '過去'],
+    liqExTime: ['시간', 'time', '时间', '時間'],
+    liqExNow: ['현재', 'now', '现在', '現在'],
+    liqExWarn: ['※ 거래소 종합 추정 모델이라 \'무조건 간다\'가 아니라 참고 가격대로 보세요.', '※ It is an aggregated-exchange estimate — not "it must go there", so read it as reference price levels.', '※ 这是交易所综合估算模型，不是"一定会到"，请当作参考价位。', '※ 取引所の総合推定モデルなので「必ず行く」ではなく、参考価格帯として見てください。'],
     liqWin1h: ['1시간', '1h', '1小时', '1時間'],
     liqWin4h: ['4시간', '4h', '4小时', '4時間'],
     liqWin24h: ['24시간', '24h', '24小时', '24時間'],
@@ -11276,6 +11283,18 @@
     const host = document.createElement('div');
     host.className = 'w480-liq-host';
     host.id = 'w480LiqHost';
+    /* v4.9.9i · ❓ 보는 법 예시 그림 — 현재가 배지 폭은 언어별 글자 폭(한글·한자 6.6px · 라틴 3.7px)으로 계산 */
+    const exCur = T('liqExCur');
+    const exCurW = Math.max(28, Math.round([].slice.call(exCur).reduce((s, ch) =>
+      s + (/[\u3000-\u9fff\uac00-\ud7af\uff00-\uff60]/.test(ch) ? 6.6 : 3.7), 0) + 12));
+    const exCandles = [[26, 112, 121, 109, 124, 1], [40, 103, 114, 100, 118, 1], [54, 95, 107, 92, 111, 1],
+      [68, 86, 99, 83, 103, 1], [82, 75, 90, 72, 94, 1], [96, 60, 79, 55, 83, 1], [110, 30, 62, 25, 66, 1],
+      [124, 32, 46, 27, 50, 1], [138, 43, 55, 39, 59, 0], [152, 55, 67, 51, 71, 0], [166, 67, 79, 63, 83, 0],
+      [180, 77, 91, 73, 95, 0]].map((c) => {
+      const col = c[5] ? '#22c55e' : '#ef4444';
+      return '<line x1="' + c[0] + '" y1="' + c[3] + '" x2="' + c[0] + '" y2="' + c[4] + '" stroke="' + col + '" stroke-width="1.3"/>' +
+        '<rect x="' + (c[0] - 3.5) + '" y="' + c[1] + '" width="7" height="' + (c[2] - c[1]) + '" rx="1" fill="' + col + '"/>';
+    }).join('');
     const root = h('section', 'w480 w480-liq');
     root.innerHTML = `
       <div class="w480-card w480-liq-card">
@@ -11309,44 +11328,45 @@
           <div class="w480-liq-help" id="w480LiqHelp" hidden>
             <b>❓ ${esc(T('liqHelpTitle'))}</b>
             <div class="w480-liq-help-ex">
-              <svg class="w480-liq-help-svg" viewBox="0 0 320 140" role="img" aria-label="${esc(T('liqHelpTitle'))}">
+              <svg class="w480-liq-help-svg" viewBox="0 0 320 152" role="img" aria-label="${esc(T('liqHelpTitle'))}">
                 <defs>
-                  <linearGradient id="hlY" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#67d15f"/><stop offset="0.45" stop-color="#fde725"/><stop offset="1" stop-color="#fde725"/></linearGradient>
+                  <linearGradient id="hlY" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#67d15f"/><stop offset="0.5" stop-color="#fde725"/><stop offset="1" stop-color="#fde725"/></linearGradient>
+                  <linearGradient id="hlY2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4ade80"/><stop offset="0.6" stop-color="#fde725"/><stop offset="1" stop-color="#fde725"/></linearGradient>
                   <linearGradient id="hlBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#270a48"/><stop offset="1" stop-color="#18052e"/></linearGradient>
                 </defs>
-                <rect x="0.5" y="0.5" width="319" height="139" rx="9" fill="url(#hlBg)" stroke="rgba(190,150,255,.30)"/>
-                <g stroke="rgba(255,255,255,.06)" stroke-width="1"><line x1="10" y1="40" x2="310" y2="40"/><line x1="10" y1="76" x2="310" y2="76"/><line x1="10" y1="112" x2="310" y2="112"/></g>
-                <rect x="14" y="52" width="102" height="10" rx="2" fill="url(#hlY)"/>
-                <rect x="150" y="52" width="88" height="10" rx="2" fill="#2c1a52" stroke="rgba(190,150,255,.30)" stroke-dasharray="3 3"/>
-                <g stroke-width="1.4">
-                  <line x1="100" y1="92" x2="100" y2="112" stroke="#22c55e"/><rect x="96" y="96" width="8" height="12" fill="#22c55e"/>
-                  <line x1="114" y1="80" x2="114" y2="100" stroke="#22c55e"/><rect x="110" y="84" width="8" height="12" fill="#22c55e"/>
-                  <line x1="128" y1="72" x2="128" y2="92" stroke="#22c55e"/><rect x="124" y="76" width="8" height="12" fill="#22c55e"/>
-                  <line x1="142" y1="36" x2="142" y2="80" stroke="#22c55e"/><rect x="138" y="48" width="8" height="26" fill="#22c55e"/>
-                  <line x1="156" y1="28" x2="156" y2="56" stroke="#22c55e"/><rect x="152" y="34" width="8" height="16" fill="#22c55e"/>
-                  <line x1="170" y1="42" x2="170" y2="66" stroke="#ef4444"/><rect x="166" y="48" width="8" height="12" fill="#ef4444"/>
-                </g>
-                <line x1="228" y1="96" x2="310" y2="96" stroke="#fde047" stroke-width="1" stroke-dasharray="4 3"/>
-                <text x="308" y="91" text-anchor="end" font-size="7" font-weight="800" fill="#fde047">${esc(T('liqExCur'))}</text>
-                <rect x="236" y="64" width="72" height="9" rx="2" fill="url(#hlY)"/>
-                <rect x="236" y="110" width="72" height="9" rx="2" fill="url(#hlY)"/>
-                <g font-size="9" font-weight="900" text-anchor="middle">
-                  <circle cx="23" cy="42" r="8.5" fill="#fde047" stroke="#3b1d6e"/><text x="23" y="45.4" fill="#21103d">1</text>
-                  <circle cx="150" cy="42" r="8.5" fill="#c4b5fd" stroke="#3b1d6e"/><text x="150" y="45.4" fill="#21103d">2</text>
-                  <circle cx="278" cy="82" r="8.5" fill="#fde047" stroke="#3b1d6e"/><text x="278" y="85.4" fill="#21103d">3</text>
+                <rect x="0.5" y="0.5" width="319" height="151" rx="9" fill="url(#hlBg)" stroke="rgba(190,150,255,.30)"/>
+                <g fill="#2ee6c8" opacity=".17"><rect x="140" y="20" width="92" height="4" rx="2"/><rect x="150" y="56" width="44" height="4" rx="2"/><rect x="14" y="70" width="62" height="4" rx="2"/><rect x="212" y="96" width="86" height="4" rx="2"/></g>
+                <rect x="132" y="38" width="168" height="9" rx="2" fill="#2c1a52" stroke="rgba(190,150,255,.30)" stroke-dasharray="3 3"/>
+                <text class="lbl" x="200" y="44.9" text-anchor="middle" font-size="6.2" font-weight="800" fill="#9b8ac4">${esc(T('liqExGone'))}</text>
+                <rect x="16" y="38" width="106" height="9" rx="2" fill="url(#hlY)"/>
+                <text class="lbl" x="70" y="44.9" text-anchor="middle" font-size="6.2" font-weight="800" fill="#3a2a00" opacity=".8">${esc(T('liqExWait'))}</text>
+                <rect x="204" y="62" width="100" height="11" rx="2" fill="url(#hlY2)"/>
+                <rect x="204" y="106" width="100" height="4" rx="2" fill="#2ee6c8" opacity=".34"/>
+                ${exCandles}
+                <line x1="14" y1="88" x2="262" y2="88" stroke="#fde047" stroke-width="1" stroke-dasharray="4 3"/>
+                <rect x="${300 - exCurW}" y="82.5" width="${exCurW}" height="11" rx="3" fill="#fde047"/>
+                <text class="lbl" x="${300 - exCurW / 2}" y="90.3" text-anchor="middle" font-size="6.6" font-weight="900" fill="#3a2a00">${esc(exCur)}</text>
+                <line x1="14" y1="136" x2="292" y2="136" stroke="rgba(196,181,253,.55)" stroke-width="1.1"/>
+                <path d="M292 132.4 L300 136 L292 139.6 Z" fill="rgba(196,181,253,.75)"/>
+                <text x="14" y="147.2" font-size="7.2" font-weight="800" fill="#c4b5fd">${esc(T('liqExPast'))}</text>
+                <text x="155" y="147.2" text-anchor="middle" font-size="7.2" font-weight="800" fill="rgba(196,181,253,.72)">${esc(T('liqExTime'))}</text>
+                <text x="300" y="147.2" text-anchor="end" font-size="7.2" font-weight="900" fill="#fde047">${esc(T('liqExNow'))}</text>
+                <g font-size="8.6" font-weight="900" text-anchor="middle">
+                  <circle cx="26" cy="29" r="7" fill="#fde047" stroke="#3b1d6e"/><text class="num" x="26" y="32.1" fill="#21103d">1</text>
+                  <circle cx="194" cy="67.5" r="7" fill="#fde047" stroke="#3b1d6e"/><text class="num" x="194" y="70.6" fill="#21103d">2</text>
+                  <circle cx="194" cy="108" r="7" fill="#b9a4e8" stroke="#3b1d6e"/><text class="num" x="194" y="111.1" fill="#21103d">3</text>
                 </g>
               </svg>
               <ul class="w480-liq-help-ex-legend">
                 <li class="l1"><span>${esc(T('liqEx1'))}</span></li>
                 <li class="l2"><span>${esc(T('liqEx2'))}</span></li>
-                <li class="l3"><span>${esc(T('liqEx3a'))}<em> · ${esc(T('liqEx3b'))}</em></span></li>
+                <li class="l3"><span>${esc(T('liqEx3'))}</span></li>
               </ul>
-              <p class="w480-liq-help-warn">${esc(T('liqExWarn'))}</p>
             </div>
-            <p class="hl-color"><i class="w480-liq-help-grad"></i><span>${esc(T('liqHelpColor'))}</span></p>
-            <p class="hl-side">${esc(T('liqHelpPast'))}</p>
-            <p class="hl-band">${esc(T('liqHelpBand'))}</p>
-            <p class="hl-tip">${esc(T('liqHelpTip'))}</p>
+            <p class="hl-color"><i class="w480-liq-help-grad"></i><b class="k">🎨 ${esc(T('liqHelpKColor'))}</b><span>${esc(T('liqHelpColor'))}</span></p>
+            <p class="hl-axis"><b class="k">⏳ ${esc(T('liqHelpKAxis'))}</b><span>${esc(T('liqHelpAxis'))}</span></p>
+            <p class="hl-tip"><b class="k">🧲 ${esc(T('liqHelpKTip'))}</b><span>${esc(T('liqHelpTip'))}</span></p>
+            <p class="w480-liq-help-warn">${esc(T('liqExWarn'))}</p>
           </div>
           <div class="w480-liq-col w480-liq-left">
             <div class="w480-liq-top">
