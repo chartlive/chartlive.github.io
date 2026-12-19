@@ -2510,12 +2510,32 @@ main{
   font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
 }
 :root[data-theme="dark"] .ov-k, :root:not([data-theme]) .ov-k{ color:#fff4d6; }
-.ov-d{ display:flex; align-items:center; gap:5px; font-size:9.5px; font-weight:750; font-variant-numeric:tabular-nums; }
-.ov-u{ color:var(--tx-3); }
-.ov-p{ font-weight:800; }
+.ov-d{ display:flex; align-items:center; gap:4px; min-width:0; font-size:9.5px; font-weight:750; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.ov-u{ min-width:0; color:var(--tx-3); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ov-p{ flex:0 0 auto; font-weight:800; }
 .ov-p.up{ color:var(--up); }
 .ov-p.down{ color:var(--down); }
 .ov-p.flat{ color:var(--tx-3); }
+/* v4.9.9k · 종목별 변동 기준 배지(종가 · 09시 · 24h) — 등락률 바로 왼쪽에 붙는 작은 pill */
+.ov-basis{
+  flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center;
+  height:13px; padding:0 3.5px; border-radius:4px;
+  font-style:normal; font-size:7.5px; font-weight:800; letter-spacing:-.1px; line-height:1; white-space:nowrap;
+  color:#e3c47e; background:rgba(240,185,11,.12); border:1px solid rgba(240,185,11,.32);
+}
+.ov-basis.utc0{ color:#a9d2ff; background:rgba(91,157,255,.13); border-color:rgba(91,157,255,.36); }
+.ov-basis.h24{ color:#cfc0fc; background:rgba(139,92,246,.15); border-color:rgba(139,92,246,.38); }
+:root[data-theme="light"] .ov-basis{ color:#8a6a12; background:rgba(240,185,11,.14); }
+:root[data-theme="light"] .ov-basis.utc0{ color:#1f5fae; background:rgba(91,157,255,.13); }
+:root[data-theme="light"] .ov-basis.h24{ color:#5b3bb5; background:rgba(139,92,246,.13); }
+/* v4.9.9k · 카드 부제 범례 — 타일의 기준 배지와 같은 색·모양으로 1초에 읽힌다 */
+.ov-legend{
+  display:flex; flex-wrap:wrap; align-items:center; gap:3px 9px;
+  padding:0 11px 9px; margin-top:-3px;
+  font-size:9.5px; font-weight:750; color:var(--tx-2); letter-spacing:-.15px;
+}
+.ov-legend .ov-lg{ display:inline-flex; align-items:center; gap:4px; white-space:nowrap; }
+.ov-mini .ov-basis{ height:12px; margin:0 2px 0 1px; vertical-align:1px; font-size:7px; padding:0 3px; }
 /* v4.9.9h · 🌙 해외 추정가 화면 타일 미니 스파크라인 — 가격 아래 24px(PC 26px) · 끝점 도트 */
 .ov-sp{ display:block; width:100%; height:24px; margin-top:2px; pointer-events:none; }
 .ov-sp svg{ display:block; width:100%; height:100%; overflow:visible; }
@@ -2573,7 +2593,7 @@ main{
 }
 .ov-more i{ font-style:normal; font-size:8px; opacity:.8; }
 .ov-more:active{ background:color-mix(in srgb, var(--gold) 16%, transparent); }
-.ov-d .ov-p{ margin-left:auto; }
+.ov-d .ov-basis{ margin-left:auto; }
 :root[data-theme="light"] .ov-sec, :root[data-theme="light"] .ov-more{ color:#8a6a12; }
 @media (min-width:1024px){
   .ovwrap{ padding:16px 24px 0; }
@@ -2592,6 +2612,8 @@ main{
   .ov-n b{ font-size:12.5px; }
   .ov-k{ font-size:18px; }
   .ov-d{ font-size:11px; }
+  .ov-basis{ height:15px; padding:0 4.5px; font-size:8.5px; }
+  .ov-legend{ padding:0 16px 11px; font-size:10.5px; }
   .ov-sp{ height:26px; }
   .ov-note{ padding:0 16px 13px; font-size:10px; }
   .ov-cats{ gap:6px; padding-bottom:10px; }
@@ -2635,6 +2657,15 @@ main{
 }
 .ovs-price{ padding:2px 0 2px; }
 .ovs-price .d-px{ font-size:27px; }
+/* v4.9.9k · 상세 시트 상단 기준 안내 — 배지 + 정확한 기준 문구(직전 국내 종가 대비 등) */
+.ovs-basis-row{
+  display:flex; align-items:center; flex-wrap:wrap; gap:5px;
+  margin:5px 0 1px; padding:4px 7px; border-radius:8px;
+  background:color-mix(in srgb, var(--gold) 8%, transparent);
+  border:1px solid color-mix(in srgb, var(--gold) 22%, var(--line));
+}
+.ovs-basis-row .ov-basis{ height:16px; padding:0 5px; font-size:9px; border-radius:5px; }
+.ovs-basis-t{ font-size:10.5px; font-weight:800; color:var(--tx); letter-spacing:-.2px; }
 .ovs-state{
   color:#ffcf8a; background:color-mix(in srgb,#f0b90b 16%, transparent);
   border-color:color-mix(in srgb,#f0b90b 42%, transparent);
