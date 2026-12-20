@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.11.6';   /* v4.11.6 · 🌃 시그니엘 60층 실사 한강 파노라마 + 창밖 모션·장중 날씨·3D 시차 + 🌃 창밖 뷰 보기 · 🔐 풀화면 관제센터(#admin) · 📷 홈 카드 미니 캡처 5곳 */   /* v4.11.4 · 🌐 marketlive.kr 전수 교체(정식 오픈 슬림 배너) · ⚙️ 설정 문의 카드 이동+관리자 숨김 · 🔠 보통 글씨 한 단계 확대 · 🛡️ P0 데이터 신뢰 수정(코스피200 선물 기준·휴장 배지·이상값 주의·뉴스 건수·추천 관심종목) */
+const VERSION = 'v4.11.7';   /* v4.11.6 · 🌃 시그니엘 60층 실사 한강 파노라마 + 창밖 모션·장중 날씨·3D 시차 + 🌃 창밖 뷰 보기 · 🔐 풀화면 관제센터(#admin) · 📷 홈 카드 미니 캡처 5곳 */   /* v4.11.4 · 🌐 marketlive.kr 전수 교체(정식 오픈 슬림 배너) · ⚙️ 설정 문의 카드 이동+관리자 숨김 · 🔠 보통 글씨 한 단계 확대 · 🛡️ P0 데이터 신뢰 수정(코스피200 선물 기준·휴장 배지·이상값 주의·뉴스 건수·추천 관심종목) */
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');
@@ -3378,10 +3378,10 @@ function ovCapCanvas() {
   roundRect(g, 9, 9, W - 18, H - 18, 22); g.strokeStyle = 'rgba(245,196,81,0.42)'; g.lineWidth = 1.2; g.stroke();
   roundRect(g, 15, 15, W - 30, H - 30, 17); g.strokeStyle = 'rgba(245,196,81,0.13)'; g.lineWidth = 0.8; g.stroke();
 
-  /* 브랜드 · 기준 시각 */
-  g.beginPath(); g.arc(PAD + 5, 33.5, 4, 0, Math.PI * 2); g.fillStyle = '#f2c45c'; g.fill();
+  /* 브랜드 · 기준 시각 — v4.11.7 최종 로고 마크(라이브 링) */
+  try { if (window.__ML_MARK) window.__ML_MARK(g, PAD + 8, 32.5, 8.2, false); else { g.beginPath(); g.arc(PAD + 5, 33.5, 4, 0, Math.PI * 2); g.fillStyle = '#f2c45c'; g.fill(); } } catch (_) {}
   g.fillStyle = '#f2c45c'; g.font = '850 12.5px ' + CAP_FONT;
-  g.fillText(window.ML ? ML.brand() : '마켓라이브', PAD + 14, 38);
+  g.fillText(window.ML ? ML.brand() : '마켓라이브', PAD + 22, 38);
   g.fillStyle = '#b9a982'; g.font = '700 11px ' + CAP_FONT; g.textAlign = 'right';
   g.fillText(ovStamp(OV.ts) + ' KST', W - PAD, 38);
   g.textAlign = 'left';
@@ -3519,6 +3519,8 @@ function ovCapCanvas() {
   g.strokeStyle = 'rgba(245,196,81,0.18)'; g.lineWidth = 1;
   g.beginPath(); g.moveTo(PAD, footY - 22); g.lineTo(W - PAD, footY - 22); g.stroke();
   g.textAlign = 'center'; g.fillStyle = '#f0c35a'; g.font = '850 13px ' + CAP_FONT;
+  /* v4.11.7 · 푸터 텍스트 왼쪽에 최종 로고 마크(라이브 링) */
+  try { const _ft = (window.ML ? ML.brand() : '마켓라이브') + ' · https://marketlive.kr'; const _fw = g.measureText(_ft).width; if (window.__ML_MARK) window.__ML_MARK(g, W / 2 - _fw / 2 - 12, footY - 4.5, 7.2, false); } catch (_) {}
   g.fillText((window.ML ? ML.brand() : '마켓라이브') + ' · https://marketlive.kr', W / 2, footY);
   g.fillStyle = '#8a7a57'; g.font = '600 8.8px ' + CAP_FONT;
   g.fillText(ovS('cardFoot', { t: ovStamp(Date.now()) }), W / 2, footY + 13);
@@ -3942,10 +3944,10 @@ function capOvChartImage(it) {
   roundRect(g, 9, 9, W - 18, H - 18, 22); g.strokeStyle = 'rgba(245,196,81,0.42)'; g.lineWidth = 1.2; g.stroke();
   roundRect(g, 15, 15, W - 30, H - 30, 17); g.strokeStyle = 'rgba(245,196,81,0.13)'; g.lineWidth = 0.8; g.stroke();
 
-  /* 브랜드 · 기준 시각 */
-  g.beginPath(); g.arc(PAD + 5, 33.5, 4, 0, Math.PI * 2); g.fillStyle = '#f2c45c'; g.fill();
+  /* 브랜드 · 기준 시각 — v4.11.7 최종 로고 마크(라이브 링) */
+  try { if (window.__ML_MARK) window.__ML_MARK(g, PAD + 8, 32.5, 8.2, false); else { g.beginPath(); g.arc(PAD + 5, 33.5, 4, 0, Math.PI * 2); g.fillStyle = '#f2c45c'; g.fill(); } } catch (_) {}
   g.fillStyle = '#f2c45c'; g.font = '850 12.5px ' + CAP_FONT;
-  g.fillText(window.ML ? ML.brand() : '마켓라이브', PAD + 14, 38);
+  g.fillText(window.ML ? ML.brand() : '마켓라이브', PAD + 22, 38);
   g.fillStyle = '#b9a982'; g.font = '700 11px ' + CAP_FONT; g.textAlign = 'right';
   g.fillText(ovStamp(Date.now()) + ' KST', W - PAD, 38);
   g.textAlign = 'left';
@@ -4080,6 +4082,8 @@ function capOvChartImage(it) {
   g.strokeStyle = 'rgba(245,196,81,0.18)'; g.lineWidth = 1;
   g.beginPath(); g.moveTo(PAD, footY - 22); g.lineTo(W - PAD, footY - 22); g.stroke();
   g.textAlign = 'center'; g.fillStyle = '#f0c35a'; g.font = '850 13px ' + CAP_FONT;
+  /* v4.11.7 · 푸터 텍스트 왼쪽에 최종 로고 마크(라이브 링) */
+  try { const _ft = (window.ML ? ML.brand() : '마켓라이브') + ' · https://marketlive.kr'; const _fw = g.measureText(_ft).width; if (window.__ML_MARK) window.__ML_MARK(g, W / 2 - _fw / 2 - 12, footY - 4.5, 7.2, false); } catch (_) {}
   g.fillText((window.ML ? ML.brand() : '마켓라이브') + ' · https://marketlive.kr', W / 2, footY);
   g.fillStyle = '#8a7a57'; g.font = '600 8.8px ' + CAP_FONT;
   g.fillText(capFit(g, ovS('capFoot', { t: ovStamp(Date.now()) }), inner, 8.8, 600, 6.5).text, W / 2, footY + 13);
@@ -15667,14 +15671,21 @@ function capFileStamp() {
   const p = (n) => String(n).padStart(2, '0');
   return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`;
 }
+/* v4.11.7 · 최종 확정 로고(라이브 링 + 3바 + 빨간 점) — v480_widgets.js 의 window.__ML_MARK 를 그대로 쓴다 */
 function capLogo(ctx, x, y) {
-  const g = ctx.createLinearGradient(x, y, x + 20, y + 20);
-  g.addColorStop(0, '#2547c9'); g.addColorStop(1, '#4f7cff');
-  roundRect(ctx, x, y, 20, 20, 7);
-  ctx.fillStyle = g; ctx.fill();
-  ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.7; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  ctx.beginPath(); ctx.moveTo(x + 5, y + 13.2); ctx.lineTo(x + 8.8, y + 9.4); ctx.lineTo(x + 11.6, y + 11.6); ctx.lineTo(x + 15.2, y + 6.6); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(x + 12.6, y + 6.6); ctx.lineTo(x + 15.2, y + 6.6); ctx.lineTo(x + 15.2, y + 9.2); ctx.stroke();
+  try {
+    if (window.__ML_MARK) {
+      /* 어두운 원형 배지 위에 마크(작은 크기에서도 또렷하게) */
+      ctx.save();
+      try { ctx.beginPath(); ctx.arc(x + 10, y + 10, 10, 0, Math.PI * 2); ctx.fillStyle = '#0B111E'; ctx.fill(); ctx.strokeStyle = 'rgba(245,196,91,.55)'; ctx.lineWidth = 1; ctx.stroke(); } catch (_) {}
+      window.__ML_MARK(ctx, x + 10, y + 10, 8.0, false);
+      ctx.restore();
+      return;
+    }
+  } catch (_) {}
+  ctx.save();
+  ctx.beginPath(); ctx.arc(x + 10, y + 10, 4, 0, Math.PI * 2); ctx.fillStyle = '#F5C45B'; ctx.fill();
+  ctx.restore();
 }
 function capDivider(ctx, T, x1, x2, y) {
   ctx.save();
@@ -17783,7 +17794,7 @@ function startClock() {
      ② 삼성 인터넷은 pointerup 을 사용자 제스처로 인정하지 않을 때가 있다 → `click` · `touchend` · `keydown`
         (캡처에서 동기 장전 + 버블에서 한 번 더 맞춤)에서만 장전한다.
    우선순위는 그대로 — ① 열린 모달/시트/미니게임 닫기 → ② 홈이 아닌 탭이면 홈으로 → ③ 홈에서 2초 내 재클릭 시 종료 토스트. */
-const BACK_GUARD = { lastBackAt: 0, gesturing: false, gTmr: 0 };
+const BACK_GUARD = { lastBackAt: 0, gesturing: false, gTmr: 0, armed: false };
 function backGuardState() {
   try { return !!(history.state && history.state.ml === 1); } catch (_) { return false; }
 }
@@ -17820,12 +17831,20 @@ function backGuardHref(tag) {
   } catch (_) { return '#' + (tag || backGuardTag()); }
 }
 /* 사용자 활성화가 살아 있는 제스처 핸들러 안에서만 호출한다 (동기)
-   현재 장전된 항목이 이미 지금 화면의 해시와 같으면 아무 일도 하지 않는다. */
+   v4.11.7 · 🔙 히스토리 쌓임 수정 — 탭을 옮길 때마다 pushState 로 계속 쌓지 않고,
+   활성 항목이 이미 있으면 history.replaceState 로 해시만 바꿔 끼운다(뒤에 가드 항목 1개만 유지).
+   · 뒤로가기 1번(다른 탭) → 홈 · 홈에서 1번 → ‘한 번 더 누르면 종료’ 토스트 · 2초 안에 또 누르면 종료
+   · 활성 항목은 오직 ‘진짜 사용자 제스처’ 안에서 딱 1번만 pushState (Chrome 히스토리 개입 규칙 준수 · 타이머/popstate 에서는 절대 pushState 금지) */
 function backGuardSync() {
   try {
     const tag = backGuardTag();
-    if (backGuardState() && location.hash === '#' + tag) return true;
+    if (BACK_GUARD.armed && backGuardState()) {
+      if (location.hash !== '#' + tag) history.replaceState({ ml: 1, t: Date.now(), tab: tag }, '', backGuardHref(tag));
+      return true;
+    }
+    if (!BACK_GUARD.gesturing) return false;
     history.pushState({ ml: 1, t: Date.now(), tab: tag }, '', backGuardHref(tag));
+    BACK_GUARD.armed = true;
     return backGuardState();
   } catch (_) { return false; }
 }
@@ -17905,12 +17924,32 @@ function bindBackGuard() {
   window.addEventListener('pageshow', backGuardBoot);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') backGuardBoot(); });
   /* ② 뒤로가기 — 여기서는 절대 pushState 하지 않는다 (㉢ 활성화가 인정되지 않아 히스토리가 독이 된다).
-     가드 항목이 소비됐으니 다음 탭/클릭(사용자 활성화) 순간 ①이 다시 쌓는다.
+     v4.11.7 · 🔙 뒤로가기는 늘 ‘가드 항목 1칸’만소비한다 — 탭을 10번 옮겨도 뒤로가기 1번이면 홈.
+     그 순간 armed=false 로 두고, 다음 탭(사용자 제스처) 순간 ①이 활성 항목을 다시 한 번만 장전한다.
      ① 열린 모달·시트·공지·코디·미니게임·전체화면 닫기 → ② 홈이 아니면 홈으로
      → ③ 홈이면 2초 안에 한 번 더 눌러야 종료. */
   window.addEventListener('popstate', () => {
-    if (closeTopOverlay()) return;
-    if (state.nav !== 'home') { setNav('home'); return; }
+    BACK_GUARD.armed = false;
+    /* v4.11.7 · 🔙 뒤로가기 1번 = 가드 항목 1칸 소비. 오버레이를 닫거나 홈으로 돌아온 직후에는
+       현재 화면의 활성 항목을 다시 한 번만 깔아 둔다 → 또 뒤로가기 1번이면 같은 자리에서 멈춘다(홈이면 종료 안내).
+       타이머·주기적 pushState 없음 · 홈에서 「한 번 더」 토스트 뒤에는 다시 깔지 않아 그 다음 뒤로가기는 바로 종료. */
+    try {
+      if (closeTopOverlay()) {
+        history.replaceState({ ml: 0, t: Date.now(), tab: backGuardTag() }, '', backGuardHref(backGuardTag()));
+        history.pushState({ ml: 1, t: Date.now(), tab: backGuardTag() }, '', backGuardHref(backGuardTag()));
+        BACK_GUARD.armed = true;
+        return;
+      }
+    } catch (_) {}
+    if (state.nav !== 'home') {
+      try { setNav('home'); } catch (_) {}
+      try {
+        history.replaceState({ ml: 0, t: Date.now(), tab: 'home' }, '', backGuardHref('home'));
+        history.pushState({ ml: 1, t: Date.now(), tab: 'home' }, '', backGuardHref('home'));
+        BACK_GUARD.armed = true;
+      } catch (_) {}
+      return;
+    }
     const now = Date.now();
     if (now - BACK_GUARD.lastBackAt <= 2000) { BACK_GUARD.lastBackAt = 0; return; }
     BACK_GUARD.lastBackAt = now;
@@ -18470,7 +18509,7 @@ const ML_HELP_ITEMS_V4102 = {
     ['실시간 핫 랭킹', 'Hot ranking', '实时热门排行', 'リアルタイム人気ランキング'],
     ['지금 돈이 몰리는 종목이 어디인지 빠르게 보시라고 만들었어요.', 'So you can quickly see where money is crowding right now.', '让你快速看到资金正涌向哪些标的。', '今お金が集まっている銘柄を素早く見てもらうために作りました。'],
     ['거래대금 순 / 상승률 순으로 볼 수 있고, 더보기로 100위까지 펼쳐요.', 'Switch between turnover and gainers, and tap More for the top 100.', '可看成交额榜/涨幅榜，点更多可展开到100名。', '売買代金順／上昇率順で見られ、もっと見るで100位まで開きます。'],
-    ['순위는 정해진 시간 간격으로 갱신돼요.', 'The ranking refreshes at set intervals.', '排行会按固定间隔更新。', 'ランキングは決まった間隔で更新されます。']),
+    ['순위는 안정적인 운영과 무료 서비스를 위해 약 15초마다 네이버 금융·한국투자(KIS) 자료에서 조용히 새로 고쳐져요.', 'To keep the service stable and free, the ranking quietly refreshes about every 15 seconds from Naver Finance and KIS data.', '为了让服务稳定且免费，排行大约每15秒从Naver金融与韩国投资(KIS)资料静默刷新一次。', '安定した運営と無料サービスを守るため、ランキングは約15秒ごとにNaver金融・韓国投資(KIS)のデータから静かに更新されます。']),
   hangangTemp: helpItem(
     ['실시간 한강 수온', 'Han River water temperature', '汉江实时水温', '漢江のリアルタイム水温'],
     ['더위·추위를 몸으로 느끼시라고 한강 수온을 시세처럼 보여 드려요.', 'We show the Han River’s water temperature like a quote, so you can feel the weather.', '把汉江水温像行情一样显示，让你感受冷热。', '暑さ・寒さを肌で感じてもらうため、漢江の水温を相場のように表示しています。'],

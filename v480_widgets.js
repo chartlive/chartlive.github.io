@@ -45,7 +45,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '4.11.6';
+  const VERSION = '4.11.7';
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
   /* ── 전역 ctx ─────────────────────────────────────────── */
@@ -183,7 +183,7 @@
     rkEmpty: ['순위를 못 받았어요', 'No ranking right now', '暂时没有排名', 'ランキングを取得できません'],
     rkValueCol: ['거래대금', 'Turnover', '成交额', '売買代金'],
     rkApprox: ['서버 순위 준비 전 — 시총 상위 종목으로 근사했어요', 'Server ranking not live yet — approximated from top caps', '服务器榜单未就绪，按市值近似', 'サーバー順位準備中 — 時価総額上位で近似'],
-    rkNote: ['20초 캐시 · 네이버·한투', '20 s cache · Naver/KIS', '20秒缓存 · Naver/KIS', '20秒キャッシュ · Naver/KIS'],
+    rkNote: ['실시간 · 네이버·한투', 'Live · Naver/KIS', '实时 · Naver/KIS', 'リアルタイム · Naver/KIS'],
     /* v4.8.26 · 100위 더보기 모달 */
     rkMore: ['더보기 (100위까지 보기) →', 'See all 100 →', '查看全部 100 名 →', '100位まで見る →'],
     rk100Title: ['급등·거래대금 100위', 'Top 100 movers & turnover', '涨幅·成交额 100 强', '上昇率・売買代金 100位'],
@@ -192,7 +192,7 @@
     rk100Kospi: ['코스피', 'KOSPI', '韩综指', 'コスピ'],
     rk100Kosdaq: ['코스닥', 'KOSDAQ', '科斯达克', 'コスダック'],
     rk100Ph: ['종목명·코드 검색', 'Search name or code', '搜索名称·代码', '銘柄名・コード検索'],
-    rk100Meta: ['1~100위 · 20초 캐시', 'Ranks 1–100 · 20 s cache', '1~100名 · 20秒缓存', '1〜100位 · 20秒キャッシュ'],
+    rk100Meta: ['1~100위 · 실시간', 'Ranks 1–100 · live', '1~100名 · 实时', '1〜100位 · リアルタイム'],
     rk100No: ['검색 결과가 없어요', 'No matches', '没有搜索结果', '該当なし'],
     rk100Vol: ['거래대금', 'Turnover', '成交额', '売買代金'],
 
@@ -406,6 +406,9 @@
     tr3Window: ['창가 뷰', 'Window view', '窗边风景', '窓辺ビュー'],
     tr3Day: ['낮', 'Day', '白天', '昼'],
     tr3Night: ['밤', 'Night', '夜晚', '夜'],
+    /* v4.11.7 · 3D 화면 바로 위 1줄 빠른 바 [📈 주식 | 🪙 코인] · [🌙 밤 | ☀️ 낮] */
+    tr3QuickStock: ['📈 주식', '📈 Stocks', '📈 股票', '📈 株式'],
+    tr3QuickCoin: ['🪙 코인', '🪙 Coins', '🪙 币', '🪙 コイン'],
     tr3Buy: ['풀매수!', 'ALL IN!', '满仓！', '全力買い！'],
     tr3Sell: ['손절!', 'Cut loss!', '止损！', '損切り！'],
     tr3Ramen: ['라면먹기', 'Ramen', '吃泡面', 'ラーメン'],
@@ -749,6 +752,11 @@
     wxClearTip: ['☀️/🌙 맑음 — 기본 하늘', '☀️/🌙 Clear — default sky', '☀️/🌙 晴 — 默认天空', '☀️/🌙 晴れ — 通常の空'],
     wxRainTip: ['🌧️ 비 — 빗방울 + 어두운 톤', '🌧️ Rain — raindrops and dimmer tones', '🌧️ 雨 — 雨滴与暗色调', '🌧️ 雨 — 雨粒と暗いトーン'],
     wxFestTip: ['🎉 축제 — 불꽃놀이 + 골드 파티클', '🎉 Festival — fireworks and gold particles', '🎉 庆典 — 烟花与金色粒子', '🎉 祭り — 花火と金色パーティクル'],
+    /* v4.11.7 · ❄️ 눈 + 자동 = 서울 실제 날씨(Open-Meteo) · KST 낮/밤 */
+    wxSnow: ['눈', 'Snow', '雪', '雪'],
+    wxSnowTip: ['❄️ 눈 — 눈송이가 조용히 내려요', '❄️ Snow — soft snowflakes drifting down', '❄️ 雪 — 雪花静静飘落', '❄️ 雪 — 雪が静かに舞います'],
+    wxAutoSeoul: ['서울 {ic} {w}', 'Seoul {ic} {w}', '首尔 {ic} {w}', 'ソウル {ic} {w}'],
+    wxAutoSeoulTip: ['서울 실제 날씨 기준(Open-Meteo) · 15분마다 갱신 · 시각은 KST 낮/밤', 'Real Seoul weather (Open-Meteo) · refreshed every 15 min · KST day/night', '首尔实时天气(Open-Meteo) · 每15分钟更新 · 按KST分昼夜', 'ソウルの実際の天気(Open-Meteo)・15分ごとに更新・昼夜はKST基準'],
     /* ⛪ 예배당 리마스터 + 황금 말씀 함 */
     chCandle: ['촛불 켜기', 'Light candles', '点燃蜡烛', 'ろうそくを灯す'],
     chOrgan: ['파이프오르간', 'Pipe organ', '管风琴', 'パイプオルガン'],
@@ -933,6 +941,9 @@
     /* v4.11.1 · 🧭 메타버스 3D UI 정리 — 구역 라벨 + 접이식 설정 드로어 */
     spLbPlace: ['📍 장소', '📍 Place', '📍 地点', '📍 場所'],
     spGear: ['⚙️ 설정·꾸미기', '⚙️ Settings·Style', '⚙️ 设置·装扮', '⚙️ 設定・コーデ'],
+    /* v4.11.7 · 📍 장소 줄 오른쪽에 바로 놓는 컴팩트 버튼 2개 [🌤️ 날씨] [👕 캐릭터] — 접이식 드로어 버튼 대신 */
+    spBtnWx: ['🌤️ 날씨', '🌤️ Weather', '🌤️ 天气', '🌤️ 天気'],
+    spBtnChar: ['👕 캐릭터', '👕 Character', '👕 角色', '👕 キャラ'],
     spLbWx: ['🌤️ 날씨', '🌤️ Weather', '🌤️ 天气', '🌤️ 天気'],
     spLbCam: ['🎥 카메라', '🎥 Camera', '🎥 镜头', '🎥 カメラ'],
     spLbWho: ['👤 캐릭터', '👤 Avatar', '👤 角色', '👤 キャラ'],
@@ -944,6 +955,9 @@
     spToolScreen: ['화면', 'Screen', '画面', '画面'],
     spToolSound: ['소리', 'Sound', '声音', '音'],
     spToolShot: ['촬영', 'Shoot', '拍摄', '撮影'],
+    /* v4.11.7 · WebGL 컨텍스트 유실 안내(흰 상자·깨진 아이콘 대신 어두운 오버레이) */
+    spGlReloading: ['화면을 다시 불러오는 중…', 'Reloading the view…', '正在重新加载画面…', '画面を再読み込み中…'],
+    spGlReopen: ['다시 열기', 'Reopen', '重新打开', '再読み込み'],
     achRamen: ['라면장인', 'Ramen master', '拉面大师', 'ラーメン職人'],
     achOrbit: ['궤도정복', 'Orbit conqueror', '征服轨道', '軌道制覇'],
     ach108: ['108배', '108 bows', '108拜', '108拝'],
@@ -3483,10 +3497,54 @@
     capRound(g, 15, 15, W - 30, H - 30, 17); g.strokeStyle = 'rgba(245,196,81,0.13)'; g.lineWidth = 0.8; g.stroke();
     return { cv, g, S };
   }
+  /* ══ v4.11.7 · 최종 확정 로고(2번 · 라이브 링 + 3바 + 빨간 점 + ● LIVE) 캔버스 벡터 마크
+     — 캡처 카드·홈 카드 미니 캡처·리포트 캡처·차트 캡처 워터마크 공용 (app.js 는 window.__ML_MARK 로 사용) ══ */
+  function mlMarkCanvas(g, cx, cy, r, withLive) {
+    try {
+      const t = Math.max(1.2, r * 0.155);
+      g.save();
+      g.lineCap = 'butt'; g.lineWidth = t;
+      /* 왼쪽·위 금색 아크 (8시 → 1시) */
+      g.strokeStyle = '#F5C45B';
+      g.beginPath(); g.arc(cx, cy, r, Math.PI * 0.76, Math.PI * 1.80); g.stroke();
+      /* 오른쪽·아래 아이보리 아크 (2시 → 5시) */
+      g.strokeStyle = '#F9F5E9';
+      g.beginPath(); g.arc(cx, cy, r, -Math.PI * 0.15, Math.PI * 0.44); g.stroke();
+      /* 빨간 LIVE 점 (오른쪽 위) */
+      g.fillStyle = '#EF4444';
+      g.beginPath(); g.arc(cx + r * 0.70, cy - r * 0.72, Math.max(1.4, r * 0.17), 0, Math.PI * 2); g.fill();
+      /* 3바 — 아이보리 · 골드 · 아이보리 */
+      const bw = r * 0.235, gap = r * 0.135, bot = cy + r * 0.84;
+      const hs = [r * 0.82, r * 1.22, r * 1.66];
+      const cols = ['#F9F5E9', '#F5C45B', '#F9F5E9'];
+      const x0 = cx - (bw * 1.5 + gap);
+      for (let i = 0; i < 3; i++) {
+        const bx = x0 + i * (bw + gap);
+        g.fillStyle = cols[i];
+        try {
+          if (g.roundRect) { g.beginPath(); g.roundRect(bx, bot - hs[i], bw, hs[i], bw * 0.28); g.fill(); }
+          else g.fillRect(bx, bot - hs[i], bw, hs[i]);
+        } catch (_) { g.fillRect(bx, bot - hs[i], bw, hs[i]); }
+      }
+      /* ● LIVE 필 (작은 크기에선 생략) */
+      if (withLive && r >= 11) {
+        const pw = r * 0.92, ph = r * 0.46, px = cx - r * 0.97, py = cy - r * 0.44;
+        try { if (g.roundRect) { g.beginPath(); g.roundRect(px, py, pw, ph, ph / 2); } else { g.beginPath(); g.rect(px, py, pw, ph); } g.fillStyle = '#EF4444'; g.fill(); } catch (_) {}
+        g.fillStyle = '#fff'; g.beginPath(); g.arc(px + ph * 0.5, py + ph * 0.5, Math.max(1, ph * 0.16), 0, Math.PI * 2); g.fill();
+        const fs = Math.max(6, Math.round(ph * 0.6));
+        g.font = '900 ' + fs + 'px ' + FONT; g.textAlign = 'left'; g.textBaseline = 'middle';
+        g.fillText('LIVE', px + ph * 0.9, py + ph * 0.55);
+        g.textBaseline = 'alphabetic';
+      }
+      g.restore();
+    } catch (_) {}
+  }
+  try { window.__ML_MARK = mlMarkCanvas; } catch (_) {}
   function capBrandRow(g, W, PAD, y, rightTxt) {
-    g.beginPath(); g.arc(PAD + 5, y - 4.5, 4, 0, Math.PI * 2); g.fillStyle = '#f2c45c'; g.fill();
+    /* v4.11.7 · 금색 점 → 최종 로고 마크(라이브 링) */
+    mlMarkCanvas(g, PAD + 8, y - 5, 8.2, false);
     g.textAlign = 'left'; g.fillStyle = '#f2c45c'; g.font = '850 12.5px ' + FONT;
-    g.fillText(T('brand'), PAD + 14, y);
+    g.fillText(T('brand'), PAD + 22, y);
     g.fillStyle = '#b9a982'; g.font = '700 11px ' + FONT; g.textAlign = 'right';
     g.fillText(String(rightTxt || ''), W - PAD, y);
     g.textAlign = 'left';
@@ -3698,9 +3756,16 @@
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.11.6';
+  const NOTICE_LATEST = '4.11.7';
   const NOTICE_LS = 'ml.noticeReadVer';
   const NOTICES = [
+    { ver: 'v4.11.7', date: '2026.12.20', t: ["🎨 최종 로고·OG 전면 교체 · 🏰 2배 트레이딩룸 + GTA 추격 카메라 · 🟢 3D 위 1줄 빠른 바 · ❄️ 눈 날씨·서울 실제 날씨 · ☀️ 낮 눈부심·● LIVE 점·제목 줄바꿈 수정 · 🔙 뒤로가기·WebGL 안전 · 🔥 TOP 10 15초", "🎨 Final logo & OG everywhere · 🏰 Trading room doubled + GTA follow camera · 🟢 quick bar above 3D · ❄️ snow + real Seoul weather · ☀️ glare, double LIVE dot and heading wrap fixed · 🔙 back stack & WebGL safety · 🔥 TOP 10 every 15s", "🎨 最终Logo与OG全面更换 · 🏰 交易室2倍 + GTA跟随镜头 · 🟢 3D上方单行快捷栏 · ❄️ 雪天与首尔实时天气 · ☀️ 眩光·LIVE双点·标题换行修复 · 🔙 返回栈与WebGL安全 · 🔥 TOP 10 每15秒", "🎨 最終ロゴ・OGを全面刷新 · 🏰 トレードルーム2倍＋GTA追従カメラ · 🟢 3D上に1行クイックバー · ❄️ 雪とソウル実天気 · ☀️ 眩しさ・LIVE二重ドット・見出し折返し修正 · 🔙 戻る履歴とWebGL安全 · 🔥 TOP10 15秒更新"],
+      it: [
+        ["🎨 최종 확정 로고(라이브 링 + ● LIVE)로 앱 상단 헤더·파비콘·앱 아이콘·마스크 용 아이콘·공유 미리보기(OG)·기사 공유 카드·캡처 워터마크의 로고 마크를 전부 바꿨어요. 이전 금색 M 차트 로고가 남아 있던 곳이 없도록 전부 점검했어요.", "🎨 The final approved logo (live ring + ● LIVE) now replaces the header mark, favicons, app icons, maskable icon, share preview (OG), article share cards and every capture watermark — no trace of the old gold M chart mark remains.", "🎨 最终确认Logo(直播环 + ● LIVE)已替换顶部标志、网站图标、应用图标、maskable图标、分享预览(OG)、文章分享卡与所有截图水印，旧金色M图表标志一处不留。", "🎨 最終確定ロゴ（ライブリング＋● LIVE）でヘッダー・ファビコン・アプリアイコン・マスカブル・共有プレビュー(OG)・記事共有カード・キャプチャ透かしのロゴをすべて刷新。旧ゴールドMチャートロゴの残存はゼロです。"],
+        ["🏰 트레이딩룸이 17×17(바닥 면적 약 2배)로 넓어지고 한강 쪽 통유리 밖에 와이드 테라스가 생겼어요. 카메라는 캐릭터 뒤·위를 부드럽게 따라오는 GTA 스타일 3인칭 추격 카메라로 바뀌었고, 화면을 끌어 캐릭터 주위를 360° 둘러보거나 핀치·휠로 줌하는 조작은 그대로예요. 대리석·금속·유리 재질에 은은한 반사와 접지 그림자도 더했어요.", "🏰 The trading room is now 17×17 (about twice the floor area) with a wide terrace outside the Han River floor-to-ceiling glass. The camera is a smooth GTA-style third-person follow cam behind and above your character, while touch-drag orbit and pinch/wheel zoom still work. Marble, metal and glass got subtle reflections and soft contact shadows.", "🏰 交易室扩大到17×17(地面面积约2倍)，汉江落地窗外新增宽敞露台。镜头改为在角色后上方平滑跟随的GTA式第三人称镜头，拖动环绕与双指缩放操作保持不变。大理石、金属、玻璃增加淡淡反光与接触阴影。", "🏰 トレードルームが17×17（床面積約2倍）に広がり、漢江側の全面ガラスの外にワイドテラスができました。カメラはキャラクターの後ろ上を滑らかに追うGTA風三人称カメラになり、ドラッグで360°回り込み・ピンチ／ホイールズームはそのまま。大理石・金属・ガラスに淡い映り込みと接地影も加えました。"],
+        ["🟢 3D 화면 바로 위에 1줄 빠른 바 [📈 주식 | 🪙 코인] · [🌙 밤 | ☀️ 낮]을 옮겼어요. 3D 창 오른쪽 LIVE 표시의 점이 두 개로 보이던 문제, 낮 모드에서 한강이 하얗게 날아가던 눈부심(강물 반사·불꽃놀이 밝기), 홈 `실시간 투자자 매매동향` 제목 줄바꿈을 고쳤어요. 📷 촬영 버튼은 3D 화면 안으로 옮기고, ⚙️ 설정·꾸미기 버튼 대신 📍 장소 줄 오른쪽에 [🌤️ 날씨] [👕 캐릭터] 버튼을 두었어요.", "🟢 A one-line quick bar [📈 Stocks | 🪙 Coins] · [🌙 Night | ☀️ Day] now sits right above the 3D view. Fixed the doubled green dot on the LIVE pill, the daytime Han River glare (river shimmer and fireworks brightness), and the wrapped real-investor-trends heading on Home. The 📷 capture button moved inside the 3D view, and [🌤️ Weather] [👕 Character] buttons now sit on the right of the 📍 place row instead of the old Settings·Style drawer button.", "🟢 3D画面上方新增单行快捷栏[📈 股票 | 🪙 币] · [🌙 夜 | ☀️ 昼]。修复3D窗口右上LIVE绿点变两个、白天汉江过曝泛白(江面反光与烟花亮度)以及首页`实时投资者买卖动向`标题换行的问题。📷拍照按钮移入3D画面内，📍地点行右侧改为[🌤️ 天气][👕 角色]按钮（原设置·装扮按钮移除）。", "🟢 3D画面のすぐ上に1行クイックバー［📈 株式｜🪙 コイン］・［🌙 夜｜☀️ 昼］を移動しました。3D右上のLIVEの点が二重に見える問題、昼モードで漢江が白飛びする眩しさ（川面の光・花火の明るさ）、ホームの`リアルタイム投資家売買動向`見出しの折り返しを修正しました。📷キャプチャボタンは3D画面の中へ、📍場所行の右側は［🌤️ 天気］［👕 キャラ］ボタンに変更（設定・コーデのドロワーボタンは廃止）。"],
+        ["🔥 `급등·거래대금 TOP 10`을 20초에서 15초마다 갱신하도록 바꿨고, 화면 라벨을 `실시간 · 네이버·한투`로 정리했어요. 도움말(?)에는 안정적이고 무료인 운영을 위해 약 15초마다 조용히 새로 고친다는 설명을 넣었어요. ❄️ 눈 날씨가 새로 생기고, 자동 날씨는 서울의 실제 날씨(Open-Meteo · 15분 캐시)와 KST 낮/밤에 맞춰 맑음·비·눈으로 바뀌어요. 🔙 탭을 여러 번 옮겨도 뒤로가기는 홈까지 한 번이면 되고(홈에서 한 번 더 → 종료 안내), 🧹 WebGL 컨텍스트도 한 번에 1개만 유지해 삼성 인터넷에서 화면이 하얗게 깨지던 문제를 막았어요.", "🔥 `Top gainers · turnover TOP 10` now refreshes every 15 seconds instead of 20, and the label reads `Live · Naver/KIS`. The ? help explains that it quietly refreshes about every 15 seconds to keep the service stable and free. ❄️ A new snow mode appears, and Auto weather follows the real Seoul weather (Open-Meteo, cached 15 min) and KST day/night as clear, rain or snow. 🔙 Back now takes one press to Home no matter how many tabs you visited (one more on Home → exit notice), and 🧹 WebGL contexts are kept to one at a time so screens no longer break white on Samsung Internet.", "🔥 `涨幅·成交额 TOP 10`刷新间隔从20秒改为15秒，标签统一为`实时 · Naver/KIS`。帮助(?)中说明为保持稳定免费，大约每15秒静默刷新一次。❄️ 新增雪天模式，自动天气按首尔真实天气(Open-Meteo · 15分钟缓存)与KST昼夜在晴·雨·雪间切换。🔙 无论切换多少标签，返回一次即回首页（首页再按一次→退出提示），🧹 WebGL上下文同时只保留1个，解决三星浏览器画面白屏损坏的问题。", "🔥 `急騰・売買代金 TOP 10`の更新を20秒から15秒に短縮し、ラベルを`リアルタイム · Naver/KIS`に統一。ヘルプ(?)には、安定した無料運営のため約15秒ごとに静かに更新する旨を記載しました。❄️ 雪モードを追加し、自動天気はソウルの実際の天気（Open-Meteo・15分キャッシュ）とKST昼夜に合わせて晴れ・雨・雪を切り替えます。🔙 タブを何度移動しても戻るは1回でホームへ（ホームでもう一度→終了案内）、🧹 WebGLコンテキストは常に1つだけにして三星インターネットで画面が白く壊れる問題を防ぎました。"],
+      ] },
     { ver: 'v4.11.6', date: '2026.12.20', t: ["🌃 시그니엘 60층 실사 한강 파노라마 — 살아 숨 쉬는 창밖 모션·날씨 연동 · 🌃 창밖 뷰 보기 · 🔐 풀화면 관제센터(#admin) · 📷 홈 카드 미니 캡처 5곳", "🌃 Real Han River panorama from the SigNiel 60th-floor penthouse — living window motion & market weather · 🌃 Window view · 🔐 full-screen admin center (#admin) · 📷 one-tap mini capture on 5 home cards", "🌃 60层顶层豪宅汉江实景全景 — 会呼吸的窗外动态·行情天气联动 · 🌃 窗外视图 · 🔐 全屏管理中心(#admin) · 📷 首页5张卡片一键小截图", "🌃 シグニエル60階のペントハウスに漢江の実写パノラマ — 生きて動く窓の外のモーション・相場天気連動 · 🌃 窓の外ビュー · 🔐 フルスクリーン管理センター(#admin) · 📷 ホームカード5枚のワンタップ小さなキャプチャ"],
       it: [
         ["🏰 트레이딩룸 통유리 창밖이 1920px 실사 한강 파노라마(밤·낮 WebP)로 바뀌었어요. 강물 윤슬이 흐르고, 빌딩 불빛이 미세하게 깜빡이고, 별빛과 구름이 천천히 흐르고, 멀리 유람선과 항공기 항등등이 지나가요. 카메라를 돌리거나 줌하면 창밖 풍경이 깊이감 있게 따라 움직이는 3D 시차(패럴랙스)도 들어갔어요.", "The trading room's floor-to-ceiling windows now look onto a 1920px real Han River panorama (WebP night & day). River shimmer flows, building lights twinkle, stars and clouds drift slowly, and a distant ferry and an aircraft's blinking beacon pass by. Orbiting or zooming now moves the view outside with real 3D parallax depth.", "交易室落地窗外换成了1920px汉江实景全景（昼夜WebP）。江水泛着流光，楼宇灯光微微闪烁，星光与云朵缓缓流动，远处游船与飞机航行灯一闪一闪。转动或缩放镜头时，窗外景色会带景深地跟随移动（3D视差）。", "トレードルームの全面ガラスの窓の外が1920pxの漢江実写パノラマ（昼夜WebP）になりました。川面のきらめきが流れ、ビルの灯りが細かく瞬き、星と雲がゆっくり流れ、遠くに遊覧船と航空機の明滅灯が行き交います。カメラを回転・ズームすると窓の外が奥行きをもって動く3Dパララックスも入りました。"],
@@ -5201,6 +5266,24 @@
     });
     const rMat = new THREE.PointsMaterial({ map: rainTex, color: 0xcfe2ff, size: 0.52, transparent: true, opacity: 0, depthWrite: false, sizeAttenuation: true });
     const rain = new THREE.Points(rGeo, rMat); rain.frustumCulled = false; rain.visible = false; scene.add(rain);
+    /* ❄️ v4.11.7 · 눈 — 가볍게 내리는 눈송이(포인트 1드로우콜 · 모바일 부담 0) */
+    const S_N = o.snowCount || 260;
+    const sPos = new Float32Array(S_N * 3); const sSp = new Float32Array(S_N);
+    for (let i = 0; i < S_N; i++) {
+      sPos[i * 3] = rBox.x0 + rnd() * (rBox.x1 - rBox.x0);
+      sPos[i * 3 + 1] = rBox.y0 + rnd() * (rBox.y1 - rBox.y0);
+      sPos[i * 3 + 2] = rBox.z0 + rnd() * (rBox.z1 - rBox.z0);
+      sSp[i] = 0.9 + rnd() * 1.3;
+    }
+    const sGeo = new THREE.BufferGeometry(); sGeo.setAttribute('position', new THREE.BufferAttribute(sPos, 3));
+    const snowTex = sp3Tex(THREE, 32, 32, function (x) {
+      x.clearRect(0, 0, 32, 32);
+      const sg = x.createRadialGradient(16, 16, 0, 16, 16, 15);
+      sg.addColorStop(0, 'rgba(255,255,255,1)'); sg.addColorStop(0.45, 'rgba(255,255,255,.82)'); sg.addColorStop(1, 'rgba(255,255,255,0)');
+      x.fillStyle = sg; x.fillRect(0, 0, 32, 32);
+    });
+    const sMat = new THREE.PointsMaterial({ map: snowTex, color: 0xffffff, size: 0.36, transparent: true, opacity: 0, depthWrite: false, sizeAttenuation: true });
+    const snow = new THREE.Points(sGeo, sMat); snow.frustumCulled = false; snow.visible = false; scene.add(snow);
     /* 불꽃놀이·골드 파티클 — v4.11.3: 날씨와 무관하게 burst()/show() 만으로도 터지고,
        공기저항+중력 포물선 · 깜빡이는 페이드 · 섬광 · 상승 꼬리 · 강물 반사(옵션 mirrorY) */
     const F_N = o.fwCount || 520;
@@ -5297,7 +5380,7 @@
       for (let i = 0; i < seq.length; i++) showList.push(seq[i]);
       showList.sort(function (a, b) { return (a.t || 0) - (b.t || 0); });
     }
-    let acc = 0, rainK = 0, festK = 0;
+    let acc = 0, rainK = 0, festK = 0, snowK = 0;
     const fb = o.fwBox || { x0: -5, x1: 5, y0: 5.5, y1: 9.5, z0: -8, z1: 2 };
     const api = {
       burst: burst,
@@ -5308,20 +5391,33 @@
         let sh = 0, fl = 0;
         for (let i = 0; i < SH_N; i++) if (shells[i].on) sh++;
         for (let i = 0; i < FL_N; i++) if (flashes[i].on) fl++;
-        return { fest: Math.round(festK * 100) / 100, live: fLive, scheduled: showList.length, shells: sh, flashes: fl };
+        return { fest: Math.round(festK * 100) / 100, snow: Math.round(snowK * 100) / 100, rain: Math.round(rainK * 100) / 100, live: fLive, scheduled: showList.length, shells: sh, flashes: fl };
       },
       update: function (dt, t) {
         const mode = getMode() || 'clear';
         cur = mode;
-        const rT = mode === 'rain' ? 1 : 0, fT = mode === 'festival' ? 1 : 0;
+        const rT = mode === 'rain' ? 1 : 0, fT = mode === 'festival' ? 1 : 0, sT = mode === 'snow' ? 1 : 0;
         rainK += (rT - rainK) * Math.min(1, dt * 2.4);
         festK += (fT - festK) * Math.min(1, dt * 2.4);
-        if (bg0 && scene.background && scene.background.isColor) scene.background.copy(bg0).multiplyScalar(1 - 0.44 * rainK + 0.06 * festK);
+        snowK += (sT - snowK) * Math.min(1, dt * 2.4);
+        if (bg0 && scene.background && scene.background.isColor) scene.background.copy(bg0).multiplyScalar(1 - 0.44 * rainK - 0.06 * snowK + 0.06 * festK);
         if (fogCol0 && scene.fog && scene.fog.color) {
-          scene.fog.color.copy(fogCol0).multiplyScalar(1 - 0.4 * rainK);
-          if (scene.fog.density && fogDen0) scene.fog.density = fogDen0 * (1 + 0.5 * rainK);
+          scene.fog.color.copy(fogCol0).multiplyScalar(1 - 0.4 * rainK - 0.04 * snowK);
+          if (scene.fog.density && fogDen0) scene.fog.density = fogDen0 * (1 + 0.5 * rainK + 0.25 * snowK);
         }
-        if (o.renderer) o.renderer.toneMappingExposure = exp0 * (1 - 0.27 * rainK + 0.08 * festK);
+        if (o.renderer) o.renderer.toneMappingExposure = exp0 * (1 - 0.27 * rainK - 0.08 * snowK + 0.08 * festK);
+        /* ❄️ 눈 — 잔잔히 흔들리며 내리는 눈송이 */
+        snow.visible = snowK > 0.02;
+        if (snow.visible) {
+          for (let i = 0; i < S_N; i++) {
+            let y = sPos[i * 3 + 1] - sSp[i] * dt * (1 + 0.25 * snowK);
+            if (y < rBox.y0) { y = rBox.y1; sPos[i * 3] = rBox.x0 + Math.random() * (rBox.x1 - rBox.x0); sPos[i * 3 + 2] = rBox.z0 + Math.random() * (rBox.z1 - rBox.z0); }
+            sPos[i * 3 + 1] = y;
+            sPos[i * 3] += Math.sin(t * 0.8 + i * 1.7) * dt * 0.42; sPos[i * 3 + 2] += Math.cos(t * 0.6 + i * 1.1) * dt * 0.26;
+          }
+          sGeo.attributes.position.needsUpdate = true;
+          sMat.opacity = 0.9 * snowK;
+        }
         rain.visible = rainK > 0.02;
         if (rain.visible) {
           for (let i = 0; i < R_N; i++) {
@@ -5437,11 +5533,76 @@
     });
     return THREE_PROMISE;
   }
+  /* ══ v4.11.7 · WebGL 컨텍스트 수명 관리 (안드로이드·삼성 인터넷 컨텍스트 고갈 대응) ══
+     · 한 번에 한 공간만 WebGL 컨텍스트 유지 — 공간을 옮기면 RAF 취소·지오메트리/재질/텍스처 dispose·
+       renderer.dispose() + forceContextLoss() 후 캔버스까지 새것으로 교체(잃어버린 컨텍스트 재사용 방지)
+     · webglcontextlost → preventDefault + 어두운 '다시 불러오는 중…' 안내(+ 🔄 다시 열기) — 흰 상자·깨진 아이콘 방지, 1초 뒤 자동 재생성
+     · webglcontextrestored → 즉시 재생성 ══ */
+  let WG_OK = null;
   function webglOk() {
+    if (WG_OK !== null) return WG_OK;
     try {
       const c = document.createElement('canvas');
-      return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl') || c.getContext('experimental-webgl')));
-    } catch (_) { return false; }
+      const gl = window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl') || c.getContext('experimental-webgl'));
+      WG_OK = !!gl;
+      /* 판별용 임시 컨텍스트는 바로 놓아준다 — 컨텍스트 개수 낭비 0 */
+      try { if (gl) { const e = gl.getExtension('WEBGL_lose_context'); if (e) e.loseContext(); } } catch (_) {}
+      return WG_OK;
+    } catch (_) { WG_OK = false; return false; }
+  }
+  function spGlDisposeScene(root) {
+    try {
+      if (!root || !root.traverse) return;
+      root.traverse((o) => {
+        try {
+          if (o.geometry && o.geometry.dispose) o.geometry.dispose();
+          if (o.material) {
+            const ms = Array.isArray(o.material) ? o.material : [o.material];
+            for (let i = 0; i < ms.length; i++) {
+              const m = ms[i]; if (!m) continue;
+              for (const k in m) { const v = m[k]; if (v && v.isTexture && v.dispose) { try { v.dispose(); } catch (_) {} } }
+              if (m.dispose) m.dispose();
+            }
+          }
+        } catch (_) {}
+      });
+    } catch (_) {}
+  }
+  function spKillGl(renderer, scene) {
+    try { spGlDisposeScene(scene); } catch (_) {}
+    try {
+      if (renderer) {
+        if (renderer.renderLists && renderer.renderLists.dispose) renderer.renderLists.dispose();
+        renderer.dispose();
+        if (renderer.forceContextLoss) renderer.forceContextLoss();
+      }
+    } catch (_) {}
+  }
+  function spGlGuard(canvas, onLost, onRestored) {
+    const f1 = (e) => { try { e.preventDefault(); } catch (_) {} try { if (onLost) onLost(); } catch (_) {} };
+    const f2 = () => { try { if (onRestored) onRestored(); } catch (_) {} };
+    try { canvas.addEventListener('webglcontextlost', f1, false); canvas.addEventListener('webglcontextrestored', f2, false); } catch (_) {}
+    return function () {
+      try { canvas.removeEventListener('webglcontextlost', f1, false); canvas.removeEventListener('webglcontextrestored', f2, false); } catch (_) {}
+    };
+  }
+  function spGlLostOverlay(stageEl, show, onRetry) {
+    try {
+      if (!stageEl) return;
+      let el = stageEl.querySelector('.w480-gl-lost');
+      if (!el) {
+        el = document.createElement('div'); el.className = 'w480-gl-lost'; el.hidden = true;
+        el.innerHTML = '<div class="w480-gl-box"><b>🔄 <span class="w480-gl-txt"></span></b><button type="button" class="w480-gl-reopen"></button></div>';
+        stageEl.appendChild(el);
+      }
+      el.hidden = !show;
+      if (show) {
+        stageEl.classList.add('gl-lost');
+        const tx = el.querySelector('.w480-gl-txt'); if (tx) tx.textContent = T('spGlReloading');
+        const bt = el.querySelector('.w480-gl-reopen');
+        if (bt) { bt.textContent = '🔄 ' + T('spGlReopen'); bt.onclick = function (e) { try { e.stopPropagation(); } catch (_) {} try { if (onRetry) onRetry(); } catch (_) {} }; }
+      } else stageEl.classList.remove('gl-lost');
+    } catch (_) {}
   }
 
   /* 예배당 월드 좌표 — x 좌우(-6..6) · z 앞뒤(강단 -6.35 .. 입구 10.4) · y 높이 */
@@ -6654,7 +6815,7 @@
       camState() { return { yaw: Math.round(fcCam.yaw * 100) / 100, pitch: Math.round(fcCam.pitch * 100) / 100, zoom: Math.round(fcCam.zoom * 100) / 100 }; },
       getYaw() { return fcCam.getYaw(); },
       get camera() { return camera; },
-      dispose() { try { renderer.dispose(); } catch (_) {} },
+      dispose() { spKillGl(renderer, scene); },
       /* v4.9.3b · 캡처 직전 같은 프레임에서 renderer.render 재호출 — WebGL 버퍼가 검게 나오지 않게 */
       snap() { try { api.render(); } catch (_) {} return canvas; },
       render(dt) {
@@ -6850,7 +7011,7 @@
       </div>`;
     if (o.flat) { const bh = host.querySelector('.w480-pr-churchbar'); if (bh) bh.remove(); }
     const stageEl = host.querySelector('.w480-pr-3d');
-    const cv = host.querySelector('.w480-pr-cv');
+    let cv = host.querySelector('.w480-pr-cv');
     const tagsEl = host.querySelector('.w480-pr-tags');
     const joyEl = host.querySelector('.w480-pr-joy');
     const knobEl = host.querySelector('.w480-pr-joy-knob');
@@ -6873,7 +7034,7 @@
     const vboxXBtn = host.querySelector('.w480-vbox-x');
     const vboxQuitBtn = host.querySelector('.w480-vbox-quit');
 
-    let alive = true, isFull = false, view = null, raf = 0, lastNow = 0, visible = true, ro = null, io = null;
+    let alive = true, isFull = false, view = null, raf = 0, lastNow = 0, visible = true, ro = null, io = null, active = true;
 
     /* v4.11.0 · 🌐 실시간 멀티플레이어 — 원격 유저(실제 접속자) 렌더 브리지 (view 의 remote* API 로 전달) */
     const REMOTES = {};
@@ -7617,8 +7778,23 @@
     }
 
     /* ── 초기화 — Three.js 로드 → 실패/WebGL 불가 시 2D 캔버스 폴백 ── */
-    loadThreeOnce().then((T3) => {
+    let booting = false, bootSeq = 0, glGuardOff = null, glReloadTmr = 0;
+    function glReloadNow() {
       if (!alive) return;
+      try { clearTimeout(glReloadTmr); } catch (_) {}
+      glReloadTmr = 0;
+      releaseView();
+      spGlLostOverlay(stageEl, false);
+      bootView();
+    }
+    function bootView() {
+      if (!alive || view || booting) return;
+      booting = true;
+      const seq = ++bootSeq;
+      loadThreeOnce().then((T3) => {
+        if (seq !== bootSeq) return;     /* v4.11.7 · 부팅 도중 공간을 떠났으면 늦게 온 콜백은 버린다 */
+        booting = false;
+        if (!alive || view) return;
       if (T3 && webglOk()) {
         try { view = createThreeView(T3, cv, W); } catch (_) { view = null; }
         try { remoteBridgeReapply(); } catch (_) {}
@@ -7638,7 +7814,39 @@
       window.addEventListener('orientationchange', resize);
       lastNow = performance.now();
       raf = requestAnimationFrame(loop);
-    });
+        /* v4.11.7 · WebGL 컨텍스트 유실 가드 — 잃어도 흰 상자·깨진 아이콘 대신 어두운 안내 + 자동 재생성 */
+        glGuardOff = spGlGuard(cv, function () {
+          spGlLostOverlay(stageEl, true, glReloadNow);
+          try { clearTimeout(glReloadTmr); } catch (_) {}
+          glReloadTmr = setTimeout(glReloadNow, 1000);
+        }, function () { glReloadNow(); });
+      });
+    }
+    function releaseView() {
+      bootSeq += 1; booting = false;
+      try { cancelAnimationFrame(raf); } catch (_) {}
+      raf = 0;
+      try { if (ro) ro.disconnect(); } catch (_) {}
+      try { if (io) io.disconnect(); } catch (_) {}
+      ro = null; io = null;
+      window.removeEventListener('resize', resize);
+      window.removeEventListener('orientationchange', resize);
+      try { if (glGuardOff) glGuardOff(); } catch (_) {}
+      glGuardOff = null;
+      try { if (view && view.dispose) view.dispose(); } catch (_) {}
+      view = null;
+      /* forceContextLoss 된 캔버스는 다시 못 쓴다 → 새 캔버스로 교체(속성·클래스 유지) */
+      try {
+        if (cv && cv.parentNode && cv.cloneNode) {
+          const ncv = cv.cloneNode(false);
+          cv.parentNode.replaceChild(ncv, cv);
+          cv = ncv;
+        }
+      } catch (_) {}
+    }
+
+    /* v4.11.7 · 첫 화면(예배당) 부팅 — 나머지 6개 공간은 activate() 때만 WebGL 컨텍스트를 만든다 */
+    bootView();
 
     /* v4.9.3b · 📷 기도예배당 캡처 — 같은 프레임 render 재호출 뒤 3D/2D 화면 + 배지 + 내 닉네임/기도문 카드 */
     async function captureChurch() {
@@ -7681,6 +7889,9 @@
       remoteMove(u) { remoteBridgeUpdate(u); },
       remoteList() { return remoteBridgeList(); },
       remoteRigs() { return remoteBridgeRigs(); },
+      /* v4.11.7 · WebGL 컨텍스트 수명 — 다른 공간으로 가면 예배당 컨텍스트를 놓고, 돌아오면 다시 만든다(한 번에 1개만 유지) */
+      activate() { active = true; try { if (!view) bootView(); } catch (_) {} try { resize(); } catch (_) {} },
+      deactivate() { active = false; try { releaseView(); } catch (_) {} },
       getState() {
         return {
           ready: !!view, mode: view ? view.mode : 'none', weather: W.weather, three: !!(view && view.mode === 'webgl'),
@@ -7774,7 +7985,7 @@
             if (fsParent) { try { fsParent.insertBefore(host, fsNext); } catch (_) {} }
           }
         } catch (_) {}
-        try { if (view && view.dispose) view.dispose(); } catch (_) {}
+        try { releaseView(); } catch (_) {}
         try { chStopAudio(); } catch (_) {}
         try { host.innerHTML = ''; } catch (_) {}
         if (window.__ML_PRAYER3D === api) { try { delete window.__ML_PRAYER3D; } catch (_) { window.__ML_PRAYER3D = null; } }
@@ -8905,7 +9116,7 @@
       camReset() { fcCam.reset(); },
       camState() { return { yaw: Math.round(fcCam.yaw * 100) / 100, pitch: Math.round(fcCam.pitch * 100) / 100, zoom: Math.round(fcCam.zoom * 100) / 100 }; },
       getYaw() { return fcCam.getYaw(); },
-      dispose() { try { renderer.dispose(); } catch (_) {} },
+      dispose() { spKillGl(renderer, scene); },
       snap() { try { api.render(0.016); } catch (_) {} return canvas; },
       render(dt) {
         const t = W.time, d = dt || 0.016;
@@ -9055,7 +9266,7 @@
         <button type="button" class="w480-actbtn w480-act-rhythm" data-tp="rhythm">🥁 <span>${esc(T('tpRhythm'))}</span></button>
       </div>`;
     const stageEl = host.querySelector('.w480-pr-3d');
-    const cv = host.querySelector('canvas');
+    let cv = host.querySelector('canvas');
     const tagsEl = host.querySelector('.w480-pr-tags');
     const joyEl = host.querySelector('.w480-pr-joy');
     const knobEl = host.querySelector('.w480-pr-joy-knob');
@@ -9530,8 +9741,23 @@
       try { poi.update(W.player.x, W.player.z, view); } catch (_) {}
     }
 
-    loadThreeOnce().then((T3) => {
+    let booting = false, bootSeq = 0, glGuardOff = null, glReloadTmr = 0;
+    function glReloadNow() {
       if (!alive) return;
+      try { clearTimeout(glReloadTmr); } catch (_) {}
+      glReloadTmr = 0;
+      releaseView();
+      spGlLostOverlay(stageEl, false);
+      bootView();
+    }
+    function bootView() {
+      if (!alive || view || booting) return;
+      booting = true;
+      const seq = ++bootSeq;
+      loadThreeOnce().then((T3) => {
+        if (seq !== bootSeq) return;     /* v4.11.7 · 부팅 도중 공간을 떠났으면 늦게 온 콜백은 버린다 */
+        booting = false;
+        if (!alive || view) return;
       if (T3 && webglOk()) { try { view = createTempleView(T3, cv, W); } catch (_) { view = null; } }
       try { remoteBridgeReapply(); } catch (_) {}
       if (!view) { try { view = createTemple2DView(cv, W); } catch (_) { view = null; } }
@@ -9549,7 +9775,36 @@
       window.addEventListener('orientationchange', resize);
       lastNow = performance.now();
       raf = requestAnimationFrame(loop);
-    });
+        /* v4.11.7 · WebGL 컨텍스트 유실 가드 — 잃어도 흰 상자·깨진 아이콘 대신 어두운 안내 + 자동 재생성 */
+        glGuardOff = spGlGuard(cv, function () {
+          spGlLostOverlay(stageEl, true, glReloadNow);
+          try { clearTimeout(glReloadTmr); } catch (_) {}
+          glReloadTmr = setTimeout(glReloadNow, 1000);
+        }, function () { glReloadNow(); });
+      });
+    }
+    function releaseView() {
+      bootSeq += 1; booting = false;
+      try { cancelAnimationFrame(raf); } catch (_) {}
+      raf = 0;
+      try { if (ro) ro.disconnect(); } catch (_) {}
+      try { if (io) io.disconnect(); } catch (_) {}
+      ro = null; io = null;
+      window.removeEventListener('resize', resize);
+      window.removeEventListener('orientationchange', resize);
+      try { if (glGuardOff) glGuardOff(); } catch (_) {}
+      glGuardOff = null;
+      try { if (view && view.dispose) view.dispose(); } catch (_) {}
+      view = null;
+      /* forceContextLoss 된 캔버스는 다시 못 쓴다 → 새 캔버스로 교체(속성·클래스 유지) */
+      try {
+        if (cv && cv.parentNode && cv.cloneNode) {
+          const ncv = cv.cloneNode(false);
+          cv.parentNode.replaceChild(ncv, cv);
+          cv = ncv;
+        }
+      } catch (_) {}
+    }
 
     /* 📷 캡처 — renderer.render 동기 호출로 검은 화면 없이 1080px 다크&골드 카드 */
     async function capture() {
@@ -9600,8 +9855,8 @@
       project(x, y, z) { return view && view.project ? view.project(x, y, z) : null; },
       say(txt, sec) { try { say(String(txt == null ? '' : txt).slice(0, 48), sec || 4.6); } catch (_) {} },
       resize() { try { resize(); } catch (_) {} },
-      activate() { active = true; try { resize(); } catch (_) {} },
-      deactivate() { active = false; try { joyEnd(); } catch (_) {} W.keys.up = W.keys.down = W.keys.left = W.keys.right = false; },
+      activate() { active = true; try { if (!view) bootView(); } catch (_) {} try { resize(); } catch (_) {} },
+      deactivate() { active = false; try { releaseView(); } catch (_) {} try { joyEnd(); } catch (_) {} W.keys.up = W.keys.down = W.keys.left = W.keys.right = false; },
       setSex(sex) { try { if (view && view.setSex) view.setSex(sex); } catch (_) {} },
       setWeather(mode) { W.weather = mode || 'clear'; },
       setStyle(st) { try { if (view && view.setStyle) view.setStyle(st || avLoadStyle()); } catch (_) {} },
@@ -9643,7 +9898,7 @@
         window.removeEventListener('resize', resize);
         window.removeEventListener('orientationchange', resize);
         try { joyEl.removeEventListener('pointerdown', joyDown); joyEl.removeEventListener('pointermove', joyMoveEv); joyEl.removeEventListener('pointerup', joyEnd); joyEl.removeEventListener('pointercancel', joyEnd); joyEl.removeEventListener('lostpointercapture', joyEnd); } catch (_) {}
-        try { if (view && view.dispose) view.dispose(); } catch (_) {}
+        try { releaseView(); } catch (_) {}
         try { host.innerHTML = ''; } catch (_) {}
         if (window.__ML_TEMPLE3D === api) { try { delete window.__ML_TEMPLE3D; } catch (_) { window.__ML_TEMPLE3D = null; } }
       },
@@ -10083,52 +10338,49 @@
      낮/밤 전환(한강 야경 ↔ 화이트&골드 노을) · 6모니터 실시간 시세 CanvasTexture
      남/녀 치비 3D 아바타 · 바닥 탭 이동(A* 경로) · 구역 액션(책상·침대·소파·미니바·창가)
      ══════════════════════════════════════════════════════════════════ */
+  /* v4.11.7 · 17×17 (x,z ∈ [-8.5, 8.5]) 확장 펜트하우스 — 데스크/모니터 존 · 라운지 소파 존 · 미니바 · 침대 존 · 통유리/테라스 뷰 */
   const TR3_ZONE = {
-    free:   { x: 0.2, z: 4.62, dir: Math.PI },
-    desk:   { x: 0.2, z: 3.7, dir: Math.PI },
-    bed:    { x: -3.38, z: -0.82, dir: 0 },
-    sofa:   { x: 3.15, z: 2.05, dir: Math.PI },
-    bar:    { x: 0.55, z: -2.5, dir: Math.PI },
-    window: { x: -2.9, z: -5.15, dir: Math.PI },
+    free:   { x: -0.1, z: 6.9, dir: Math.PI },
+    desk:   { x: -0.1, z: 5.0, dir: Math.PI },
+    bed:    { x: -5.3, z: -1.2, dir: 0 },
+    sofa:   { x: 5.85, z: 3.45, dir: Math.PI },
+    bar:    { x: 1.15, z: -4.3, dir: Math.PI },
+    window: { x: -4.4, z: -7.55, dir: Math.PI },
   };
   const TR3_WALK = {
-    free:   { x: 0.2, z: 4.62 },
-    desk:   { x: 0.2, z: 4.2 },
-    bed:    { x: -2.45, z: -0.82 },
-    sofa:   { x: 3.15, z: 3.6 },
-    bar:    { x: 0.55, z: -1.95 },
-    window: { x: -2.9, z: -5.15 },
+    free:   { x: -0.1, z: 6.9 },
+    desk:   { x: -0.1, z: 5.55 },
+    bed:    { x: -4.35, z: -1.2 },
+    sofa:   { x: 5.85, z: 5.1 },
+    bar:    { x: 1.15, z: -3.7 },
+    window: { x: -4.4, z: -7.55 },
   };
   const TR3_CAM = {
-    overview: { tx: 0.15, ty: 1.15, tz: 0.35, az: 0.66, el: 0.60, dist: 24.6, fov: 30 },
-    desk:     { tx: 0.26, ty: 1.98, tz: 2.9, az: 0.16, el: 0.50, dist: 5.1, fov: 42 },
-    bed:      { tx: -4.1, ty: 0.85, tz: -0.9, az: 0.56, el: 0.59, dist: 4.75, fov: 44 },
-    sofa:     { tx: 3.35, ty: 1.42, tz: -0.7, az: 0.74, el: 0.50, dist: 12.4, fov: 32 },
-    bar:      { tx: 0.55, ty: 1.28, tz: -3.3, az: 0.40, el: 0.46, dist: 9.4, fov: 34 },
-    window:   { tx: -2.5, ty: 1.90, tz: -3.85, az: 0.55, el: 0.42, dist: 11.2, fov: 34 },
-    outside:  { tx: -3.3, ty: 2.00, tz: -5.90, az: 0.46, el: 0.12, dist: 8.0, fov: 38 },   /* v4.11.6 · 🌃 창밖 뷰 보기 — 통유리 앞 한강 파노라마 */
+    follow:  { dist: 6.9, el: 0.34, fov: 42 },   /* v4.11.7 · GTA 3인칭 추격 카메라 — 캐릭터 뒤·위를 부드럽게 따라온다 */
+    outside: { tx: -4.1, ty: 2.05, tz: -8.2, az: 0.42, el: 0.13, dist: 10.4, fov: 44 },   /* v4.11.6 · 🌃 창밖 뷰 보기 — 통유리 앞 한강 파노라마 + 테라스 */
   };
   const TR3_BLOCKERS = [
-    { x0: -5.9, x1: -3.0, z0: -2.2, z1: 0.55 },     /* 킹사이즈 침대 */
-    { x0: -2.25, x1: 3.15, z0: 1.95, z1: 3.28 },    /* L자 트레이딩 데스크 */
-    { x0: 1.85, x1: 5.15, z0: 1.55, z1: 3.1 },      /* L자 소파 */
-    { x0: 2.6, x1: 4.6, z0: 0.45, z1: 1.45 },       /* 거실 테이블 */
-    { x0: -0.85, x1: 1.95, z0: -4.5, z1: -3.1 },    /* 미니바 아일랜드 */
-    { x0: 1.75, x1: 5.7, z0: -6.0, z1: -5.3 },      /* TV 콘솔 */
-    { x0: 1.95, x1: 2.75, z0: -4.35, z1: -3.55 },   /* 미니 냉장고 */
+    { x0: -7.95, x1: -4.8, z0: -3.15, z1: 0.95 },   /* 킹사이즈 침대 + 협탁 */
+    { x0: -2.55, x1: 2.85, z0: 3.25, z1: 4.58 },    /* L자 트레이딩 데스크 */
+    { x0: 4.55, x1: 7.85, z0: 2.95, z1: 4.5 },      /* L자 소파 */
+    { x0: 5.3, x1: 7.3, z0: 1.85, z1: 2.85 },       /* 거실 테이블 */
+    { x0: -0.25, x1: 2.55, z0: -6.3, z1: -4.9 },    /* 미니바 아일랜드 */
+    { x0: 3.45, x1: 7.4, z0: -8.5, z1: -7.8 },      /* TV 콘솔 */
+    { x0: 2.55, x1: 3.35, z0: -6.15, z1: -5.35 },   /* 미니 냉장고 */
+    { x0: 8.05, x1: 8.45, z0: 5.8, z1: 7.4 },       /* 라운지 우드 슬랫 파티션 */
   ];
   function tr3Blocked(x, z, pad) {
     const p = pad === undefined ? 0.2 : pad;
-    if (x < -5.45 || x > 5.45 || z < -5.45 || z > 5.45) return true;
+    if (x < -8.05 || x > 8.05 || z < -8.05 || z > 8.05) return true;
     for (let i = 0; i < TR3_BLOCKERS.length; i++) {
       const b = TR3_BLOCKERS[i];
       if (x > b.x0 - p && x < b.x1 + p && z > b.z0 - p && z < b.z1 + p) return true;
     }
     return false;
   }
-  /* A* (격자 BFS) — 가구를 피해 걸어가는 경로. 격자 0.5칸 */
+  /* A* (격자 BFS) — 가구를 피해 걸어가는 경로. 격자 0.5칸 (v4.11.7 · 17×17 → 34×34) */
   function tr3FindPath(x0, z0, x1, z1) {
-    const N = 22, OX = -5.5, OZ = -5.5, ST = 0.5;
+    const N = 34, OX = -8.5, OZ = -8.5, ST = 0.5;
     const ci = (x) => Math.max(0, Math.min(N - 1, Math.floor((x - OX) / ST)));
     const cc = (i) => OX + (i + 0.5) * ST;
     const blockedGrid = (i, j) => tr3Blocked(cc(i), cc(j), 0.16);
@@ -11640,10 +11892,11 @@
     const Bg = (w, h, d) => new THREE.BoxGeometry(w, h, d);
     const Cg = (rt, rb, h, seg) => new THREE.CylinderGeometry(rt, rb, h, seg || 14);
     const Sg = (r, a, b) => new THREE.SphereGeometry(r, a || 16, b || 12);
+    let curG = null;   /* v4.11.7 · 가구 묶음 오프셋 그룹 — 17×17 확장 시 클러스터를 통째로 새 자리로 옮긴다 */
     const addM = (geo, mat, x, y, z, rx, ry, rz, parent) => {
       const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z);
       if (rx) m.rotation.x = rx; if (ry) m.rotation.y = ry; if (rz) m.rotation.z = rz;
-      (parent || scene).add(m); return m;
+      (parent || curG || scene).add(m); return m;
     };
     const box = (w, h, d, mat, x, y, z, parent) => addM(Bg(w, h, d), mat, x, y, z, 0, 0, 0, parent);
     const cyl = (rt, rb, h, mat, x, y, z, seg, parent) => addM(Cg(rt, rb, h, seg), mat, x, y, z, 0, 0, 0, parent);
@@ -11703,15 +11956,50 @@
     };
     regN(M.lampS, 'emissiveIntensity', 1.9, 0.75, true);
 
+    /* ══ v4.11.7 · 라이트 PBR 환경맵(64px 등가 · 다운로드 0) + 소프트 컨택트 섀도 — 대리석·금속·골드 반사 ══ */
+    const shadowTex3 = sp3Tex(THREE, 64, 64, (x) => {
+      x.clearRect(0, 0, 64, 64);
+      const g2 = x.createRadialGradient(32, 32, 2, 32, 32, 30);
+      g2.addColorStop(0, 'rgba(0,0,0,.62)'); g2.addColorStop(0.55, 'rgba(0,0,0,.3)'); g2.addColorStop(1, 'rgba(0,0,0,0)');
+      x.fillStyle = g2; x.fillRect(0, 0, 64, 64);
+    });
+    function contactShadow(x, z, w, d, op, y) {
+      try {
+        const m = bas({ map: shadowTex3, transparent: true, opacity: op === undefined ? 0.55 : op, depthWrite: false, color: 0x000000 });
+        const p = new THREE.Mesh(new THREE.PlaneGeometry(w, d), m);
+        p.rotation.x = -Math.PI / 2; p.position.set(x, y === undefined ? 0.011 : y, z); p.renderOrder = 1; scene.add(p); return p;
+      } catch (_) { return null; }
+    }
+    try {
+      const eqCv = document.createElement('canvas'); eqCv.width = 64; eqCv.height = 32;
+      const eg = eqCv.getContext('2d');
+      const egr = eg.createLinearGradient(0, 0, 0, 32);
+      egr.addColorStop(0, '#1d2755'); egr.addColorStop(0.42, '#3c4178'); egr.addColorStop(0.5, '#b98a5a'); egr.addColorStop(0.58, '#2a2336'); egr.addColorStop(1, '#0b0a16');
+      eg.fillStyle = egr; eg.fillRect(0, 0, 64, 32);
+      const egl = eg.createRadialGradient(14, 10, 0, 14, 10, 13); egl.addColorStop(0, 'rgba(255,228,178,.95)'); egl.addColorStop(1, 'rgba(255,228,178,0)');
+      eg.fillStyle = egl; eg.fillRect(0, 0, 34, 20);
+      const eqTex = new THREE.CanvasTexture(eqCv);
+      try { eqTex.mapping = THREE.EquirectangularReflectionMapping; } catch (_) {}
+      try { if (THREE.SRGBColorSpace) eqTex.colorSpace = THREE.SRGBColorSpace; } catch (_) {}
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      const envRT = pmrem.fromEquirectangular(eqTex);
+      const envTex = envRT.texture;
+      [['marble', 0.55], ['gold', 0.85], ['metal', 0.85], ['desk', 0.42], ['chair', 0.32], ['chairD', 0.36], ['frame', 0.34], ['screenB', 0.4], ['wood', 0.16], ['floor', 0.1]].forEach(([k, v]) => {
+        try { const m = M[k]; if (m) { m.envMap = envTex; m.envMapIntensity = v; m.needsUpdate = true; } } catch (_) {}
+      });
+      try { eqTex.dispose(); pmrem.dispose(); } catch (_) {}
+    } catch (_) {}
+
     /* ── 조명 ── */
     const amb = new THREE.AmbientLight(0x4a4f80, 1.05); scene.add(amb);
     const hemi = new THREE.HemisphereLight(0x8d86ff, 0x1a1328, 0.75); scene.add(hemi);
     const sun = new THREE.DirectionalLight(0x9db4ff, 1.3); sun.position.set(9, 14, 10); scene.add(sun);
-    const pDesk = new THREE.PointLight(0x63d8ff, 11, 9, 2); pDesk.position.set(0.3, 2.1, 2.7); scene.add(pDesk);
-    const pTv = new THREE.PointLight(0xa066ff, 9, 10, 2); pTv.position.set(3.65, 2.2, -4.5); scene.add(pTv);
-    const pBed = new THREE.PointLight(0xffc879, 7, 8, 2); pBed.position.set(-5.25, 1.25, -2.5); scene.add(pBed);
-    const pBar = new THREE.PointLight(0xffd18a, 8, 8, 2); pBar.position.set(0.55, 2.4, -3.7); scene.add(pBar);
-    const pChar = new THREE.PointLight(0xffe0c2, 4.2, 5.0, 2); scene.add(pChar);   /* 캐릭터 웜 키라이트 — 밤에도 피부·의상 색이 살게 */
+    const pDesk = new THREE.PointLight(0x63d8ff, 11, 12, 2); pDesk.position.set(-0.1, 2.1, 4.2); scene.add(pDesk);
+    const pTv = new THREE.PointLight(0xa066ff, 9, 14, 2); pTv.position.set(5.35, 2.5, -6.9); scene.add(pTv);
+    const pBed = new THREE.PointLight(0xffc879, 7, 10, 2); pBed.position.set(-6.9, 1.4, -1.4); scene.add(pBed);
+    const pBar = new THREE.PointLight(0xffd18a, 8, 10, 2); pBar.position.set(1.15, 2.5, -5.4); scene.add(pBar);
+    const pTer = new THREE.PointLight(0xffc27a, 5, 16, 2); pTer.position.set(-4.6, 2.4, -9.9); scene.add(pTer);   /* v4.11.7 · 한강 테라스 웜 랜턴 라이트 */
+    const pChar = new THREE.PointLight(0xffe0c2, 5.0, 5.6, 2); scene.add(pChar);   /* 캐릭터 웜 키라이트 — 밤에도 피부·의상 색이 살게 (v4.11.7 살짝 강화) */
     const COL = {
       bgN: new THREE.Color(0x0c0a1c), bgD: new THREE.Color(0xf1e2cc),
       fogN: new THREE.Color(0x0c0a1c), fogD: new THREE.Color(0xf1e2cc),
@@ -11779,70 +12067,138 @@
 
     let rugNMat = null, rugDMat = null;
     const bedRugMat = bas({ map: texRug[0], transparent: true, opacity: 1, depthWrite: false });
-    /* ══════════ 바닥 · 디오라마 베이스 ══════════ */
-    const floor = addM(new THREE.PlaneGeometry(12, 12), M.floor, 0, 0, 0, -Math.PI / 2);
-    box(12.6, 0.46, 12.6, M.slab, 0, -0.24, 0);
+    /* ══════════ v4.11.7 · 2× 확장 17×17 오픈 펜트하우스 + 통유리 한강 테라스 ══════════
+       기존 12×12 → 17×17 (바닥 면적 약 2배 · x,z ∈ [-8.5, 8.5]) · 데스크/모니터 존 + 라운지 소파/커피테이블 존 + 와이드 한강 뷰
+       시그니엘 한강 쪽 통유리 밖에는 데크·유리 난간·라운지 체어가 있는 와이드 테라스가 이어진다 ══════════ */
+    const WL = 8.5;                                   /* 방 반쪽 크기 — x,z ∈ [-WL, WL] */
+    const floor = addM(new THREE.PlaneGeometry(17, 17), M.floor, 0, 0, 0, -Math.PI / 2);
+    box(17.6, 0.46, 17.6, M.slab, 0, -0.24, 0);
     /* 앞쪽 컷 단면 LED 트림 */
-    box(12.6, 0.055, 0.07, M.ledA, 0, -0.03, 6.31);
-    box(0.07, 0.055, 12.6, M.ledB, 6.31, -0.03, 0);
-    box(12.2, 0.03, 0.03, M.ledC, 0, -0.46, 6.28);
+    box(17.6, 0.055, 0.07, M.ledA, 0, -0.03, 8.89);
+    box(0.07, 0.055, 17.6, M.ledB, 8.89, -0.03, 0);
+    box(17.2, 0.03, 0.03, M.ledC, 0, -0.46, 8.86);
 
-    /* ══════════ 벽 · 통유리 · 스카이라인 ══════════ */
-    /* 왼쪽 벽(x=-6): z -2.2..6 패널 벽 · z -6..-2.2 통유리 */
-    const wlSolid = addM(new THREE.PlaneGeometry(8.2, 4.4), M.panel, -6, 2.2, 1.9, 0, Math.PI / 2);
-    texPanel[0].repeat.set(3, 2); texPanel[1].repeat.set(3, 2);
-    /* 뒤쪽 벽(z=-6): x -6..1.3 통유리 · x 1.3..6 TV 슬랫 월 */
-    const wbTv = addM(new THREE.PlaneGeometry(4.7, 4.4), M.slat, 3.65, 2.2, -6, 0, 0);
-    texSlat[0].repeat.set(2, 1); texSlat[1].repeat.set(2, 1);
+    /* ══════════ 벽 · 통유리 ══════════ */
+    /* 왼쪽 벽(x=-WL): z -3.0..8.5 패널 벽 · z -8.5..-3.0 통유리 */
+    const wlSolid = addM(new THREE.PlaneGeometry(11.5, 4.4), M.panel, -WL, 2.2, 2.75, 0, Math.PI / 2);
+    texPanel[0].repeat.set(4.4, 2); texPanel[1].repeat.set(4.4, 2);
+    /* 뒤쪽 벽(z=-WL): x -8.5..2.2 통유리 · x 2.2..8.5 TV 슬랫 월 */
+    const wbTv = addM(new THREE.PlaneGeometry(6.3, 4.4), M.slat, 5.35, 2.2, -WL, 0, 0);
+    texSlat[0].repeat.set(2.6, 1); texSlat[1].repeat.set(2.6, 1);
     /* 벽 상단 두께 캡 */
-    box(0.22, 0.14, 8.2, M.frame, -6.05, 4.4, 1.9);
-    box(4.7, 0.14, 0.22, M.frame, 3.65, 4.4, -6.05);
-    box(0.3, 4.4, 0.3, M.frame, -6.0, 2.2, -2.2);   /* 패널-유리 경계 기둥 */
-    box(0.3, 4.4, 0.3, M.frame, 1.3, 2.2, -6.0);    /* 유리-TW벽 경계 기둥 */
-    box(0.3, 4.4, 0.3, M.frame, 6.0, 2.2, -6.0);
-    box(0.3, 4.4, 0.3, M.frame, -6.0, 2.2, 6.0);
+    box(0.22, 0.14, 11.5, M.frame, -WL - 0.05, 4.4, 2.75);
+    box(6.3, 0.14, 0.22, M.frame, 5.35, 4.4, -WL - 0.05);
+    box(0.3, 4.4, 0.3, M.frame, -WL, 2.2, -3.0);     /* 패널-유리 경계 기둥 */
+    box(0.3, 4.4, 0.3, M.frame, 2.2, 2.2, -WL);      /* 유리-TV벽 경계 기둥 */
+    box(0.3, 4.4, 0.3, M.frame, WL, 2.2, -WL);
+    box(0.3, 4.4, 0.3, M.frame, -WL, 2.2, WL);
     /* 통유리 */
-    addM(new THREE.PlaneGeometry(7.3, 4.4), M.glass, -2.35, 2.2, -5.98, 0, 0);
-    addM(new THREE.PlaneGeometry(3.8, 4.4), M.glass, -5.98, 2.2, -4.1, 0, Math.PI / 2);
+    addM(new THREE.PlaneGeometry(10.7, 4.4), M.glass, -3.15, 2.2, -WL + 0.02, 0, 0);
+    addM(new THREE.PlaneGeometry(5.5, 4.4), M.glass, -WL + 0.02, 2.2, -5.75, 0, Math.PI / 2);
     /* 창틀 머리언 (층고 가득) */
-    [-6.0, -4.55, -3.1, -1.65, -0.2, 1.3].forEach((x) => box(0.1, 4.4, 0.16, M.frame, x, 2.2, -6.0));
-    [-6.0, -4.1, -2.2].forEach((z) => box(0.16, 4.4, 0.1, M.frame, -6.0, 2.2, z));
-    box(7.3, 0.1, 0.16, M.frame, -2.35, 4.34, -6.0);
-    box(7.3, 0.12, 0.2, M.frame, -2.35, 0.06, -6.0);
-    box(0.16, 0.1, 3.8, M.frame, -6.0, 4.34, -4.1);
-    box(0.2, 0.12, 3.8, M.frame, -6.0, 0.06, -4.1);
+    [-8.5, -6.72, -4.94, -3.16, -1.38, 0.4, 2.2].forEach((x) => box(0.1, 4.4, 0.16, M.frame, x, 2.2, -WL));
+    [-8.5, -6.67, -4.83, -3.0].forEach((z) => box(0.16, 4.4, 0.1, M.frame, -WL, 2.2, z));
+    box(10.7, 0.1, 0.16, M.frame, -3.15, 4.34, -WL);
+    box(10.7, 0.12, 0.2, M.frame, -3.15, 0.06, -WL);
+    box(0.16, 0.1, 5.5, M.frame, -WL, 4.34, -5.75);
+    box(0.2, 0.12, 5.5, M.frame, -WL, 0.06, -5.75);
     /* 벽 상단 · 바닥 간접 LED 트림 (천장 프레임 포함) */
-    box(12, 0.05, 0.06, M.ledA, 0, 4.33, -5.93);
-    box(0.06, 0.05, 12, M.ledA, -5.93, 4.33, 0);
-    box(0.05, 0.045, 8.2, M.ledB, -5.94, 0.07, 1.9);
-    box(7.3, 0.045, 0.05, M.ledC, -2.35, 0.07, -5.94);
-    box(0.05, 0.045, 3.8, M.ledC, -5.94, 0.07, -4.1);
+    box(17, 0.05, 0.06, M.ledA, 0, 4.33, -WL + 0.07);
+    box(0.06, 0.05, 17, M.ledA, -WL + 0.07, 4.33, 0);
+    box(0.05, 0.045, 11.5, M.ledB, -WL + 0.06, 0.07, 2.75);
+    box(10.7, 0.045, 0.05, M.ledC, -3.15, 0.07, -WL + 0.06);
+    box(0.05, 0.045, 5.5, M.ledC, -WL + 0.06, 0.07, -5.75);
     /* 커튼 (유리·TV벽 경계) */
-    [0.78, 0.98, 1.17].forEach((x, i) => cyl(0.115, 0.13, 4.25, M.curtain, x, 2.13, -5.82, 10));
+    [1.62, 1.82, 2.02].forEach((x) => cyl(0.115, 0.13, 4.25, M.curtain, x, 2.13, -WL + 0.18, 10));
 
-    /* 스카이라인 백드롭 — 밤/낮 2장씩 교차 페이드 */
+    /* ══════════ v4.11.7 · 🌇 와이드 한강 테라스/발코니 — 통유리 밖 (건너편 시그니엘·한강 뷰) ══════════ */
+    (function buildTerrace() {
+      const TD = 2.2, zOut = -WL - TD, xOut = -WL - TD;      /* 바깥 경계 z=-10.7 · x=-10.7 */
+      const deckM = regC(std({ color: 0x6b5238, roughness: 0.82, metalness: 0.04 }), 'color', 0x6b5238, 0xcfae80);
+      const railM = bas({ color: 0xbfe0ff, transparent: true, opacity: 0.14, depthWrite: false, side: THREE.DoubleSide }); railM.fog = false;
+      const postM = regC(std({ color: 0x2a2c3c, roughness: 0.4, metalness: 0.6 }), 'color', 0x2a2c3c, 0xc9b89c);
+      const outCush = regC(std({ color: 0xd9d2c4, roughness: 0.9 }), 'color', 0xd9d2c4, 0xf6efe2);
+      const outFrame = regC(std({ color: 0x2f2a24, roughness: 0.5, metalness: 0.3 }), 'color', 0x2f2a24, 0xb9a88c);
+      /* 데크 — 뒤쪽 띄(x -10.7..2.2) + 왼쪽 띄(z -8.5..-3.0) */
+      box(12.9, 0.12, TD, deckM, -4.25, -0.06, -WL - TD / 2);
+      box(TD, 0.12, 5.5, deckM, -WL - TD / 2, -0.06, -5.75);
+      /* 유리 난간 (높이 1.05) */
+      addM(new THREE.PlaneGeometry(12.9, 1.05), railM, -4.25, 0.52, zOut, 0, 0);
+      addM(new THREE.PlaneGeometry(7.7, 1.05), railM, xOut, 0.52, -6.85, 0, Math.PI / 2);
+      addM(new THREE.PlaneGeometry(TD, 1.05), railM, -WL - TD / 2, 0.52, -3.0, 0, 0);
+      addM(new THREE.PlaneGeometry(TD, 1.05), railM, 2.2, 0.52, -WL - TD / 2, 0, Math.PI / 2);
+      /* 금색 핸드레일 + 기둥 */
+      box(12.9, 0.05, 0.06, M.gold, -4.25, 1.07, zOut);
+      box(0.06, 0.05, 7.7, M.gold, xOut, 1.07, -6.85);
+      box(TD, 0.05, 0.06, M.gold, -WL - TD / 2, 1.07, -3.0);
+      box(0.06, 0.05, TD, M.gold, 2.2, 1.07, -WL - TD / 2);
+      [-10.7, -8.5, -6.4, -4.3, -2.2, -0.1, 2.0, 2.2].forEach((x) => box(0.07, 1.1, 0.07, postM, x, 0.55, zOut));
+      [-10.7, -8.5, -6.5, -4.5, -3.0].forEach((z) => box(0.07, 1.1, 0.07, postM, xOut, 0.55, z));
+      /* 야외 라운지 체어 2 + 사이드 테이블 */
+      [[-6.4, -9.75, 0.2], [-4.5, -9.75, -0.14]].forEach(([cx, cz2, ry]) => {
+        const cg = new THREE.Group(); cg.position.set(cx, 0, cz2); cg.rotation.y = ry; scene.add(cg);
+        box(0.74, 0.16, 0.74, outFrame, 0, 0.2, 0, cg);
+        box(0.66, 0.12, 0.66, outCush, 0, 0.34, 0, cg);
+        const bk = box(0.7, 0.54, 0.14, outCush, 0, 0.6, -0.34, cg); bk.rotation.x = -0.16;
+        box(0.06, 0.5, 0.06, outFrame, -0.3, 0.5, -0.3, cg); box(0.06, 0.5, 0.06, outFrame, 0.3, 0.5, -0.3, cg);
+      });
+      cyl(0.27, 0.27, 0.05, M.marble, -5.45, 0.44, -9.7, 18);
+      cyl(0.04, 0.05, 0.4, postM, -5.45, 0.22, -9.7, 10);
+      /* 테라스 화분 3 */
+      [[-9.9, -10.1], [1.4, -9.95], [-10.05, -4.1]].forEach(([px, pz2]) => {
+        cyl(0.26, 0.2, 0.5, M.pot, px, 0.25, pz2, 14);
+        for (let i = 0; i < 5; i++) {
+          const a2 = i * 1.2566;
+          const lf = sph(0.16, i % 2 ? M.plant : M.plantD, px + Math.sin(a2) * 0.12, 0.68 + (i % 2) * 0.1, pz2 + Math.cos(a2) * 0.12, 0.6, 1.5, 0.22);
+          lf.rotation.y = a2; lf.rotation.z = 0.35 * Math.sin(a2);
+        }
+      });
+      /* 따뜻한 테라스 랜턴 3개 */
+      [[-8.0, -10.25], [-2.6, -10.25], [1.1, -8.95]].forEach(([lx, lz]) => {
+        cyl(0.05, 0.07, 0.3, postM, lx, 0.15, lz, 8);
+        sph(0.14, M.lampS, lx, 0.42, lz, 1, 1.15, 1);
+      });
+      /* 테라스 소프트 컨택트 섀도 — 체어·테이블·화분 */
+      const tsTex = sp3Tex(THREE, 64, 64, (x) => { x.clearRect(0, 0, 64, 64); const g2 = x.createRadialGradient(32, 32, 2, 32, 32, 30); g2.addColorStop(0, 'rgba(0,0,0,.6)'); g2.addColorStop(0.6, 'rgba(0,0,0,.28)'); g2.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g2; x.fillRect(0, 0, 64, 64); });
+      const tsMat = bas({ map: tsTex, transparent: true, opacity: 0.6, depthWrite: false, color: 0x000000 });
+      [[-6.4, -9.75, 1.5, 1.5], [-4.5, -9.75, 1.5, 1.5], [-5.45, -9.7, 1.0, 1.0], [-9.9, -10.1, 1.0, 1.0], [1.4, -9.95, 1.0, 1.0], [-10.05, -4.1, 1.0, 1.0]].forEach(([sx, sz, sw, sd]) => {
+        const sm = new THREE.Mesh(new THREE.PlaneGeometry(sw, sd), tsMat); sm.rotation.x = -Math.PI / 2; sm.position.set(sx, 0.012, sz); sm.renderOrder = 1; scene.add(sm);
+      });
+    })();
+
+    /* 스카이라인 백드롭 — 밤/낮 2장씩 교차 페이드 (파노라마 로드 전 폴백) */
     const skyNB = tr3SkyTex(THREE, false, 'back'), skyDB = tr3SkyTex(THREE, true, 'back');
     const skyNL = tr3SkyTex(THREE, false, 'left'), skyDL = tr3SkyTex(THREE, true, 'left');
     const skyNMat = bas({ map: skyNB, transparent: true, opacity: 1, depthWrite: false }); skyNMat.fog = false;
     const skyDMat = bas({ map: skyDB, transparent: true, opacity: 0, depthWrite: false }); skyDMat.fog = false;
     const skyLNMat = bas({ map: skyNL, transparent: true, opacity: 1, depthWrite: false }); skyLNMat.fog = false;
     const skyLDMat = bas({ map: skyDL, transparent: true, opacity: 0, depthWrite: false }); skyLDMat.fog = false;
-    addM(new THREE.PlaneGeometry(26, 13), skyNMat, -1.5, 3.2, -10.6, 0, 0);
-    addM(new THREE.PlaneGeometry(26, 13), skyDMat, -1.5, 3.2, -10.5, 0, 0);
-    addM(new THREE.PlaneGeometry(26, 13), skyLNMat, -10.6, 3.2, 0.5, 0, Math.PI / 2);
-    addM(new THREE.PlaneGeometry(26, 13), skyLDMat, -10.5, 3.2, 0.5, 0, Math.PI / 2);
+    addM(new THREE.PlaneGeometry(36, 17), skyNMat, -1.5, 4.4, -16.6, 0, 0);
+    addM(new THREE.PlaneGeometry(36, 17), skyDMat, -1.5, 4.4, -16.5, 0, 0);
+    addM(new THREE.PlaneGeometry(36, 17), skyLNMat, -16.6, 4.4, 0.5, 0, Math.PI / 2);
+    addM(new THREE.PlaneGeometry(36, 17), skyLDMat, -16.5, 4.4, 0.5, 0, Math.PI / 2);
+    /* v4.11.7 · 소프트 컨택트 섀도 — 가구가 바닥에 자연스럽게 닿아 보이게 (라이트·섀도맵 없이 저렴) */
+    contactShadow(-6.3, -1.2, 3.9, 3.7, 0.55);
+    contactShadow(-0.1, 3.75, 5.4, 1.9, 0.5);
+    contactShadow(6.15, 3.75, 3.5, 1.8, 0.45, 0.019);
+    contactShadow(6.3, 2.35, 1.5, 1.0, 0.4, 0.019);
+    contactShadow(1.15, -5.6, 2.7, 1.6, 0.5);
+    contactShadow(5.35, -8.12, 4.7, 0.95, 0.5);
+    contactShadow(-0.1, 5.04, 1.0, 1.0, 0.42);
+    contactShadow(-7.35, -2.5, 1.0, 1.0, 0.42);
+    contactShadow(-7.35, 0.25, 1.0, 1.0, 0.42);
     /* ══════════ v4.11.6 · 🌃 시그니엘 60층 실사 한강 파노라마 + 살아 숨 쉬는 창밖 모션 + 장중 날씨 ══════════
        · 곡면(원통 90° 아크) 파노라마: assets/penthouse-seoul-night.webp / -day.webp (1920×1080 WebP)
        · 3D 시차(패럴랙스): 자유 카메라 yaw/pitch/zoom 에 따라 창밖 그룹이 깊이감 있게 따라 움직임
        · 살아 움직이는 레이어: 강물 윤슬 · 빌딩 불빛 깜빡임 · 별빛 · 흘러가는 구름 · 유람선 · 항공기 라이트
        · 장중 날씨(하락장 비 · 상승장 불꽃놀이 · 맑음 광채): 유리창 너머 파노라마 앞에서 선명하게 동작 ══════════ */
-    const OUT = { R: 9.8, TH0: 2.85, THL: 1.57, H: 8.65, CY: 1.873 };
+    const OUT = { R: 15.9, TH0: 2.86, THL: 1.53, H: 14.03, CY: 3.04, K: 15.9 / 9.8 };
     const outPivot = new THREE.Group();
     scene.add(outPivot);
     function outR(theta, depth) {
       const c = Math.abs(Math.cos(theta)), s = Math.abs(Math.sin(theta));
-      const wall = 6 / Math.max(0.02, c > s ? c : s);       /* 창 유리면까지의 거리 — 그 밖으로만 배치 */
-      const r2 = OUT.R - (depth || 0.4);
+      const wall = 8.5 / Math.max(0.02, c > s ? c : s);     /* 창 유리면까지의 거리 — 그 밖으로만 배치 */
+      const r2 = OUT.R - (depth === undefined ? 0.4 : depth) * OUT.K;
       return Math.max(wall + 0.22, r2);
     }
     function outPos(sp, theta, r, y) { sp.position.set(Math.sin(theta) * r, y, Math.cos(theta) * r); }
@@ -11869,6 +12225,13 @@
     panoMatN.fog = false; panoMatD.fog = false;
     try { panoMatN.toneMapped = false; panoMatD.toneMapped = false; } catch (_) {}
     const panoGeo = new THREE.CylinderGeometry(OUT.R, OUT.R, OUT.H, 72, 1, true, OUT.TH0, OUT.THL);
+    /* v4.11.7 · 모바일 WebGL 안전 — 1920×1080 WebP(2의 거듭제곱 아님)를 반복 래핑·밉맵으로 올리면 일부 안드로이드 GPU가 텍스처를 버린다.
+       → ClampToEdgeWrapping + 밉맵 끔 + LinearFilter, 좌우 반전은 repeat 대신 원통 UV 를 직접 1-u 로 뒤집는다. */
+    (function flipPanoUV(geo) {
+      const uv = geo.attributes && geo.attributes.uv; if (!uv) return;
+      for (let i = 0; i < uv.count; i++) uv.setX(i, 1 - uv.getX(i));
+      uv.needsUpdate = true;
+    })(panoGeo);
     const panoN = new THREE.Mesh(panoGeo, panoMatN); panoN.position.y = OUT.CY; panoN.renderOrder = -20; panoN.visible = false;
     const panoD = new THREE.Mesh(panoGeo, panoMatD); panoD.position.y = OUT.CY; panoD.scale.set(0.994, 1, 0.994); panoD.renderOrder = -19; panoD.visible = false;
     outPivot.add(panoN); outPivot.add(panoD);
@@ -11877,9 +12240,12 @@
         new THREE.TextureLoader().load(url, (tx) => {
           try {
             if (THREE.SRGBColorSpace) tx.colorSpace = THREE.SRGBColorSpace;
-            tx.wrapS = THREE.RepeatWrapping; tx.wrapT = THREE.ClampToEdgeWrapping;
-            tx.repeat.x = -1; tx.offset.x = 1;        /* 원통 안쪽에서 볼 때 사진 좌우가 뒤집히지 않게 */
-            tx.anisotropy = 4;
+            /* v4.11.7 · NPOT WebP 안전 설정 — 반복 래핑·밉맵 금지(검은 창 방지) · UV 반전은 지오메트리에서 처리 */
+            tx.wrapS = THREE.ClampToEdgeWrapping; tx.wrapT = THREE.ClampToEdgeWrapping;
+            tx.generateMipmaps = false;
+            tx.minFilter = THREE.LinearFilter; tx.magFilter = THREE.LinearFilter;
+            let maxAn = 4; try { maxAn = renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 4; } catch (_) {}
+            tx.anisotropy = Math.min(4, maxAn);
             const m = isDay ? panoMatD : panoMatN; m.map = tx; m.needsUpdate = true;
             panoOk[isDay ? 'day' : 'night'] = true;
           } catch (_) {}
@@ -11902,8 +12268,8 @@
     shimTex.wrapS = shimTex.wrapT = THREE.RepeatWrapping; shimTex.repeat.set(5, 2);
     const shimMat = new THREE.MeshBasicMaterial({ map: shimTex, color: 0xffd9a0, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.BackSide });
     shimMat.fog = false; try { shimMat.toneMapped = false; } catch (_) {}
-    const shimMesh = new THREE.Mesh(new THREE.CylinderGeometry(9.4, 9.4, 2.75, 56, 1, true, 2.93, 1.42), shimMat);
-    shimMesh.position.y = 0.12; shimMesh.renderOrder = -8; outPivot.add(shimMesh);
+    const shimMesh = new THREE.Mesh(new THREE.CylinderGeometry(15.25, 15.25, 4.45, 56, 1, true, 2.93, 1.42), shimMat);
+    shimMesh.position.y = 0.19; shimMesh.renderOrder = -8; outPivot.add(shimMesh);
 
     /* 3) 빌딩 불빛 미세 깜빡임 */
     const twinkles = [];
@@ -11950,7 +12316,7 @@
       const sp = new THREE.Sprite(mat);
       const th = 2.9 + outRnd() * 1.5, f = 0.06 + outRnd() * 0.26;
       const y = OUT.CY + OUT.H * (0.5 - f), r = outR(th, 0.15 + outRnd() * 0.2);
-      sp.scale.set(2.6 + outRnd() * 2.4, 0.75 + outRnd() * 0.55, 1); outPos(sp, th, r, y); sp.renderOrder = -7;
+      sp.scale.set(4.0 + outRnd() * 3.6, 1.15 + outRnd() * 0.85, 1); outPos(sp, th, r, y); sp.renderOrder = -7;
       outPivot.add(sp);
       clouds.push({ sp: sp, mat: mat, th: th, r: r, y: y, spd: (0.006 + outRnd() * 0.009) * (i % 5 === 0 ? -1 : 1), op: 0.10 + outRnd() * 0.10 });
     }
@@ -11959,21 +12325,21 @@
     const ferry = { th: 3.02 };
     (function buildFerry() {
       const hull = outMat(outGlowTex, 0xffd28a, 0.16, true);
-      const hs = new THREE.Sprite(hull); hs.scale.set(1.5, 0.55, 1); hs.renderOrder = -5; outPivot.add(hs); ferryLamps.push({ sp: hs, mat: hull, dx: 0, dy: 0.02, op: 0.16 });
+      const hs = new THREE.Sprite(hull); hs.scale.set(2.4, 0.9, 1); hs.renderOrder = -5; outPivot.add(hs); ferryLamps.push({ sp: hs, mat: hull, dx: 0, dy: 0.02, op: 0.16 });
       for (let i = 0; i < 7; i++) {
         const m = outMat(outGlowTex, 0xffe2a8, 0.9, true);
-        const s = new THREE.Sprite(m); const sc = 0.13 + (i % 3 === 0 ? 0.05 : 0); s.scale.set(sc, sc, 1); s.renderOrder = -4; outPivot.add(s);
-        ferryLamps.push({ sp: s, mat: m, dx: -0.48 + i * 0.16, dy: 0.1 + (i % 2 ? 0.05 : 0), op: 0.85 + (i % 2) * 0.1 });
+        const s = new THREE.Sprite(m); const sc = 0.2 + (i % 3 === 0 ? 0.08 : 0); s.scale.set(sc, sc, 1); s.renderOrder = -4; outPivot.add(s);
+        ferryLamps.push({ sp: s, mat: m, dx: -0.76 + i * 0.25, dy: 0.16 + (i % 2 ? 0.08 : 0), op: 0.85 + (i % 2) * 0.1 });
       }
-      const mr = outMat(outGlowTex, 0xff5a5a, 0.9, true); const sr = new THREE.Sprite(mr); sr.scale.set(0.15, 0.15, 1); sr.renderOrder = -4; outPivot.add(sr); ferryLamps.push({ sp: sr, mat: mr, dx: -0.62, dy: 0.14, op: 0.9 });
-      const mg = outMat(outGlowTex, 0x6dffa8, 0.9, true); const sg = new THREE.Sprite(mg); sg.scale.set(0.15, 0.15, 1); sg.renderOrder = -4; outPivot.add(sg); ferryLamps.push({ sp: sg, mat: mg, dx: 0.58, dy: 0.14, op: 0.9 });
+      const mr = outMat(outGlowTex, 0xff5a5a, 0.9, true); const sr = new THREE.Sprite(mr); sr.scale.set(0.24, 0.24, 1); sr.renderOrder = -4; outPivot.add(sr); ferryLamps.push({ sp: sr, mat: mr, dx: -0.98, dy: 0.22, op: 0.9 });
+      const mg = outMat(outGlowTex, 0x6dffa8, 0.9, true); const sg = new THREE.Sprite(mg); sg.scale.set(0.24, 0.24, 1); sg.renderOrder = -4; outPivot.add(sg); ferryLamps.push({ sp: sg, mat: mg, dx: 0.92, dy: 0.22, op: 0.9 });
     })();
     /* 7) 멀리 지나가는 항공기 — 빨간 항등등 + 흰 스트로브 깜빡임 */
     const planeLamps = [];
     const plane = { th: 3.1 };
     (function buildPlane() {
-      const m1 = outMat(outGlowTex, 0xff6a5a, 0.9, true); const s1 = new THREE.Sprite(m1); s1.scale.set(0.16, 0.16, 1); s1.renderOrder = -4; outPivot.add(s1); planeLamps.push({ sp: s1, mat: m1, dx: 0, dy: 0, op: 0.9, kind: 'red' });
-      const m2 = outMat(outGlowTex, 0xffffff, 0.9, true); const s2 = new THREE.Sprite(m2); s2.scale.set(0.13, 0.13, 1); s2.renderOrder = -4; outPivot.add(s2); planeLamps.push({ sp: s2, mat: m2, dx: 0.22, dy: 0.03, op: 0.9, kind: 'white' });
+      const m1 = outMat(outGlowTex, 0xff6a5a, 0.9, true); const s1 = new THREE.Sprite(m1); s1.scale.set(0.26, 0.26, 1); s1.renderOrder = -4; outPivot.add(s1); planeLamps.push({ sp: s1, mat: m1, dx: 0, dy: 0, op: 0.9, kind: 'red' });
+      const m2 = outMat(outGlowTex, 0xffffff, 0.9, true); const s2 = new THREE.Sprite(m2); s2.scale.set(0.2, 0.2, 1); s2.renderOrder = -4; outPivot.add(s2); planeLamps.push({ sp: s2, mat: m2, dx: 0.35, dy: 0.05, op: 0.9, kind: 'white' });
     })();
     /* 8) 비 — 유리창 너머로 떨어지는 빗줄기 + 유리 빗방울 + 어두운 구름 틴트 */
     const rainTex = sp3Tex(THREE, 16, 64, (x) => {
@@ -11988,9 +12354,9 @@
       const th = 2.93 + outRnd() * 1.38;
       const r = outR(th, 0.25 + outRnd() * 3.0);
       const sp = new THREE.Sprite(rainMat);
-      sp.scale.set(0.045 + outRnd() * 0.035, 0.55 + outRnd() * 0.5, 1); sp.visible = false; sp.renderOrder = 2;
+      sp.scale.set(0.07 + outRnd() * 0.05, 0.85 + outRnd() * 0.75, 1); sp.visible = false; sp.renderOrder = 2;
       outPivot.add(sp);
-      drops.push({ sp: sp, th: th, r: r, y: -0.9 + outRnd() * 6.4, spd: 8.5 + outRnd() * 5.5 });
+      drops.push({ sp: sp, th: th, r: r, y: -1.4 + outRnd() * 10.2, spd: 13 + outRnd() * 8.5 });
     }
     const dropTex = sp3Tex(THREE, 256, 256, (x) => {
       x.clearRect(0, 0, 256, 256);
@@ -12013,7 +12379,7 @@
     const dropBack = addM(new THREE.PlaneGeometry(7.3, 4.4), dropMatA, -2.35, 2.2, -5.95, 0, 0); dropBack.renderOrder = 6; dropBack.visible = false;
     const dropLeft = addM(new THREE.PlaneGeometry(3.8, 4.4), dropMatB, -5.95, 2.2, -4.1, 0, Math.PI / 2); dropLeft.renderOrder = 6; dropLeft.visible = false;
     const tintMat = bas({ color: 0x0a1730, transparent: true, opacity: 0, side: THREE.BackSide, depthWrite: false }); tintMat.fog = false;
-    const tintMesh = new THREE.Mesh(new THREE.CylinderGeometry(9.7, 9.7, OUT.H, 56, 1, true, OUT.TH0, OUT.THL));
+    const tintMesh = new THREE.Mesh(new THREE.CylinderGeometry(15.7, 15.7, OUT.H, 56, 1, true, OUT.TH0, OUT.THL));
     tintMesh.position.y = OUT.CY; tintMesh.renderOrder = -12; outPivot.add(tintMesh);
     /* 9) 상승장 불꽃놀이 — 파노라마 앞 하늘에서 터지고 강물에 반사 */
     const fwSparkTex = sp3Tex(THREE, 64, 64, (x) => {
@@ -12056,27 +12422,45 @@
         const p = fwPool[fwBi]; fwBi = (fwBi + 1) % fwPool.length;
         if (p.on) continue;
         p.on = true; p.t = 0; p.max = 1.5 + Math.random() * 0.7;
-        const a = Math.random() * Math.PI * 2, b = (Math.random() - 0.5) * Math.PI, sp2 = 1.3 + Math.random() * 1.7;
+        const a = Math.random() * Math.PI * 2, b = (Math.random() - 0.5) * Math.PI, sp2 = 2.1 + Math.random() * 2.7;
         p.vx = Math.cos(a) * Math.cos(b) * sp2; p.vy = Math.sin(b) * sp2; p.vz = Math.sin(a) * Math.cos(b) * sp2;
-        p.x = cx; p.y = y; p.z = cz; p.size = 0.3 + Math.random() * 0.24;
+        p.x = cx; p.y = y; p.z = cz; p.size = 0.46 + Math.random() * 0.36;
         p.mat.color.setHex(col); p.mat.opacity = 0; p.sp.visible = true;
         p.sp.position.set(cx, y, cz); p.sp.scale.set(p.size, p.size, 1);
         made += 1;
       }
       const fl = fwFlash[fwFi % fwFlash.length]; fwFi += 1;
-      fl.on = true; fl.t = 0; fl.mat.color.setHex(col); fl.sp.position.set(cx, y, cz); fl.sp.scale.set(2.0, 2.0, 1); fl.sp.visible = true;
+      fl.on = true; fl.t = 0; fl.mat.color.setHex(col); fl.sp.position.set(cx, y, cz); fl.sp.scale.set(3.2, 3.2, 1); fl.sp.visible = true;
       const rf = fwRefl[fwRi % fwRefl.length]; fwRi += 1; fwBursts += 1;
       rf.on = true; rf.t = 0; rf.max = 2.3;
       const rr = outR(th, 0.35);
-      rf.sp.position.set(Math.sin(th) * rr, 0.2, Math.cos(th) * rr);
-      rf.sp.scale.set(2.8, 0.8, 1); rf.mat.color.setHex(col); rf.sp.visible = true;
+      rf.sp.position.set(Math.sin(th) * rr, 0.32, Math.cos(th) * rr);
+      rf.sp.scale.set(4.4, 1.25, 1); rf.mat.color.setHex(col); rf.sp.visible = true;
     }
     /* 10) 맑음 — 은은한 광채 */
     const clearGlowMat = outMat(outGlowTex, 0xfff0d0, 0, true);
-    const clearGlow = new THREE.Sprite(clearGlowMat); clearGlow.position.set(Math.sin(3.05) * 9.0, 4.9, Math.cos(3.05) * 9.0); clearGlow.scale.set(6.5, 3.0, 1); clearGlow.renderOrder = -7;
+    const clearGlow = new THREE.Sprite(clearGlowMat); clearGlow.position.set(Math.sin(3.05) * 14.6, 7.9, Math.cos(3.05) * 14.6); clearGlow.scale.set(10.5, 4.9, 1); clearGlow.renderOrder = -7;
     outPivot.add(clearGlow);
+    /* 11) ❄️ v4.11.7 · 눈 — 파노라마 앞으로 잔잔히 내리는 눈송이 (THREE.Points 1드로우콜 · 모바일 60fps) */
+    const SNOW_N = 240;
+    const snowPos = new Float32Array(SNOW_N * 3); const snowSp = new Float32Array(SNOW_N); const snowPh = new Float32Array(SNOW_N);
+    for (let i = 0; i < SNOW_N; i++) {
+      const th = 2.9 + outRnd() * 1.52, rr = 10.2 + outRnd() * 5.1;
+      snowPos[i * 3] = Math.sin(th) * rr; snowPos[i * 3 + 1] = outRnd() * 12.5; snowPos[i * 3 + 2] = Math.cos(th) * rr;
+      snowSp[i] = 0.55 + outRnd() * 0.85; snowPh[i] = outRnd() * 6.3;
+    }
+    const snowGeo = new THREE.BufferGeometry(); snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
+    const snowTexO = sp3Tex(THREE, 32, 32, (x) => {
+      x.clearRect(0, 0, 32, 32);
+      const sg = x.createRadialGradient(16, 16, 0, 16, 16, 15);
+      sg.addColorStop(0, 'rgba(255,255,255,1)'); sg.addColorStop(0.45, 'rgba(255,255,255,.82)'); sg.addColorStop(1, 'rgba(255,255,255,0)');
+      x.fillStyle = sg; x.fillRect(0, 0, 32, 32);
+    });
+    const snowMatO = new THREE.PointsMaterial({ map: snowTexO, color: 0xffffff, size: 0.42, transparent: true, opacity: 0, depthWrite: false, sizeAttenuation: true });
+    snowMatO.fog = false; try { snowMatO.toneMapped = false; } catch (_) {}
+    const snowPts = new THREE.Points(snowGeo, snowMatO); snowPts.frustumCulled = false; snowPts.visible = false; snowPts.renderOrder = -3; outPivot.add(snowPts);
     const PAR = { yaw: 0, pitch: 0, zoom: 1 };
-    let rainK = 0, festK = 0;
+    let rainK = 0, festK = 0, snowK = 0;
 
     /* 한강 물빛 반짝임 (애니메이션 글린트) */
     const glintMatN = bas({ color: 0xffd18a, transparent: true, opacity: 0.7, blending: THREE.AdditiveBlending, depthWrite: false });
@@ -12085,22 +12469,23 @@
     let gseed = 777;
     const grnd = () => { gseed = (gseed * 1103515245 + 12345) & 0x7fffffff; return gseed / 0x7fffffff; };
     for (let i = 0; i < 12; i++) {
-      const gx = -5.6 + grnd() * 6.6, gy = 0.75 + grnd() * 1.6;
+      const gx = -8.7 + grnd() * 10.2, gy = 1.2 + grnd() * 2.4;
       const gm1 = glintMatN.clone(), gm2 = glintMatD.clone();
-      const m1 = addM(new THREE.PlaneGeometry(0.55 + grnd() * 0.5, 0.08), gm1, gx, gy, -8.7);
-      const m2 = addM(new THREE.PlaneGeometry(0.55 + grnd() * 0.5, 0.08), gm2, gx, gy, -8.65);
+      const m1 = addM(new THREE.PlaneGeometry(0.85 + grnd() * 0.8, 0.12), gm1, gx, gy, -13.9);
+      const m2 = addM(new THREE.PlaneGeometry(0.85 + grnd() * 0.8, 0.12), gm2, gx, gy, -13.85);
       glints.push({ a: m1, b: m2, ma: gm1, mb: gm2, x: gx, y: gy, ph: grnd() * 6.3, sp: 1.2 + grnd() * 2.2, base: 0.5 + grnd() * 0.5 });
     }
     for (let i = 0; i < 10; i++) {
-      const gz = -5.8 + grnd() * 5.4, gy = 0.75 + grnd() * 1.6;
+      const gz = -9.0 + grnd() * 8.4, gy = 1.2 + grnd() * 2.4;
       const gm1 = glintMatN.clone(), gm2 = glintMatD.clone();
-      const m1 = addM(new THREE.PlaneGeometry(0.55 + grnd() * 0.5, 0.08), gm1, -8.7, gy, gz, 0, Math.PI / 2);
-      const m2 = addM(new THREE.PlaneGeometry(0.55 + grnd() * 0.5, 0.08), gm2, -8.65, gy, gz, 0, Math.PI / 2);
+      const m1 = addM(new THREE.PlaneGeometry(0.85 + grnd() * 0.8, 0.12), gm1, -13.9, gy, gz, 0, Math.PI / 2);
+      const m2 = addM(new THREE.PlaneGeometry(0.85 + grnd() * 0.8, 0.12), gm2, -13.85, gy, gz, 0, Math.PI / 2);
       glints.push({ a: m1, b: m2, ma: gm1, mb: gm2, x: gz, y: gy, ph: grnd() * 6.3, sp: 1.2 + grnd() * 2.2, base: 0.5 + grnd() * 0.5, left: true });
     }
 
     /* ══════════ 킹사이즈 침대 (왼쪽) ══════════ */
     (function buildBed() {
+      curG = new THREE.Group(); curG.position.set(-1.92, 0, -0.38); scene.add(curG);   /* 침대 존 → 왼쪽 안쪽 (-6.3,-1.2) */
       const bx = -4.38, bz = -0.82;
       box(2.62, 0.24, 2.5, M.bedF, bx, 0.3, bz);                       /* 프레임 */
       box(2.7, 0.07, 2.56, M.chairD, bx, 0.17, bz);
@@ -12126,11 +12511,13 @@
       });
       /* 침대 러그 */
       addM(new THREE.PlaneGeometry(3.4, 3.3), bedRugMat, -4.0, 0.012, -0.82, -Math.PI / 2);
+      curG = null;
     })();
 
     /* ══════════ 6모니터 L자 트레이딩 데스크 ══════════ */
     const monCv = [], monTex = [];
     (function buildDesk() {
+      curG = new THREE.Group(); curG.position.set(-0.3, 0, 1.3); scene.add(curG);   /* 데스크·6모니터 존 → 중앙 (z≈3.7) */
       /* 상판 */
       box(4.5, 0.08, 1.15, M.desk, 0.1, 0.96, 2.625);                  /* 메인 */
       box(0.8, 0.08, 2.3, M.desk, 2.75, 0.96, 2.05);                   /* L 리턴 */
@@ -12192,7 +12579,7 @@
       ];
       const monMat = monTex.map((m) => bas({ map: m.tex }));
       MDEF.forEach((d) => {
-        const grp = new THREE.Group(); grp.position.set(d.x, d.y, d.z); grp.rotation.set(d.rx, d.ry, 0); scene.add(grp);
+        const grp = new THREE.Group(); grp.position.set(d.x, d.y, d.z); grp.rotation.set(d.rx, d.ry, 0); (curG || scene).add(grp);
         box(1.14, 0.77, 0.06, M.screenB, 0, 0, 0, grp);
         box(1.15, 0.025, 0.065, M.ledC, 0, -0.39, 0.001, grp);
         const sc = addM(new THREE.PlaneGeometry(1.05, 0.68), monMat[d.i], 0, 0, 0.036, 0, 0, 0, grp);
@@ -12201,6 +12588,7 @@
         const poleH = d.y > 2.4 ? 2.3 : 0.62;
         cyl(0.035, 0.045, poleH, M.chairD, d.x, d.y - 0.4 - poleH / 2 + 0.02, d.z - 0.08, 8);
       });
+      curG = null;
     })();
 
     /* ══════════ 소파 · 거실 테이블 · 벽걸이 TV ══════════ */
@@ -12212,6 +12600,7 @@
     const tvScreenMat = bas({ map: tvTex });
     const tvBackMat = bas({ map: sp3GlowTex(THREE), transparent: true, opacity: 0.75, blending: THREE.AdditiveBlending, depthWrite: false, color: 0xa066ff });
     (function buildLiving() {
+      curG = new THREE.Group(); curG.position.set(2.7, 0, 1.4); scene.add(curG);    /* 라운지 소파·커피테이블 존 → 오른쪽 (x≈6) */
       /* 소파 (L자) */
       box(2.95, 0.2, 1.25, M.sofaD, 3.47, 0.3, 2.32);
       [2.5, 3.47, 4.44].forEach((sx) => box(0.94, 0.15, 1.12, M.sofa, sx, 0.46, 2.3));
@@ -12229,8 +12618,8 @@
       /* 러그 (밤/낮 교차 페이드) */
       rugNMat = bas({ map: texRug[0], transparent: true, opacity: 1, depthWrite: false });
       rugDMat = bas({ map: texRug[1], transparent: true, opacity: 0, depthWrite: false });
-      addM(new THREE.PlaneGeometry(4.9, 3.7), rugNMat, 3.55, 0.013, 1.55, -Math.PI / 2);
-      addM(new THREE.PlaneGeometry(4.9, 3.7), rugDMat, 3.55, 0.016, 1.55, -Math.PI / 2);
+      addM(new THREE.PlaneGeometry(4.5, 3.7), rugNMat, 3.55, 0.013, 1.55, -Math.PI / 2);
+      addM(new THREE.PlaneGeometry(4.5, 3.7), rugDMat, 3.55, 0.016, 1.55, -Math.PI / 2);
       /* 거실 테이블 */
       box(1.3, 0.05, 0.8, M.marble, 3.6, 0.4, 0.95);
       box(1.1, 0.03, 0.62, M.chairD, 3.6, 0.36, 0.95);
@@ -12238,21 +12627,25 @@
       box(0.5, 0.025, 0.34, M.gold, 3.4, 0.435, 0.95);
       cyl(0.06, 0.05, 0.09, M.mugs, 3.85, 0.47, 0.9, 12);
       box(0.16, 0.03, 0.06, M.screenB, 3.45, 0.46, 1.02);
-      /* 벽걸이 TV + 보라/골드 백라이트 */
-      addM(new THREE.PlaneGeometry(4.6, 3.0), tvBackMat, 3.65, 2.36, -5.96, 0, 0);
-      box(3.64, 2.1, 0.09, M.screenB, 3.65, 2.36, -5.9);
-      addM(new THREE.PlaneGeometry(3.42, 1.92), tvScreenMat, 3.65, 2.36, -5.85, 0, 0);
+      curG = null;
+      /* 벽걸이 TV + 보라/골드 백라이트 — 뒤쪽 슬랫 월 중앙 (z=-8.5 · x=5.35) */
+      curG = new THREE.Group(); curG.position.set(1.7, 0, -2.54); scene.add(curG);
+      addM(new THREE.PlaneGeometry(5.6, 3.3), tvBackMat, 3.65, 2.44, -5.96, 0, 0);
+      box(4.5, 2.56, 0.09, M.screenB, 3.65, 2.44, -5.9);
+      addM(new THREE.PlaneGeometry(4.26, 2.4), tvScreenMat, 3.65, 2.44, -5.85, 0, 0);
       /* TV 콘솔 */
-      box(3.8, 0.46, 0.55, M.woodD, 3.65, 0.3, -5.66);
-      box(3.84, 0.04, 0.58, M.marble, 3.65, 0.55, -5.66);
-      box(1.7, 0.1, 0.16, M.screenB, 3.65, 0.62, -5.62);
+      box(4.4, 0.46, 0.55, M.woodD, 3.65, 0.3, -5.66);
+      box(4.44, 0.04, 0.58, M.marble, 3.65, 0.55, -5.66);
+      box(2.2, 0.1, 0.16, M.screenB, 3.65, 0.62, -5.62);
       cyl(0.07, 0.1, 0.24, M.pot, 2.05, 0.7, -5.66, 12);
       sph(0.12, M.plant, 2.05, 0.9, -5.66, 1, 0.9, 1);
       box(0.22, 0.3, 0.18, M.chairD, 5.2, 0.73, -5.66);
+      curG = null;
     })();
 
     /* ══════════ 미니바 아일랜드 (중앙 안쪽) ══════════ */
     (function buildBar() {
+      curG = new THREE.Group(); curG.position.set(0.6, 0, -1.8); scene.add(curG);   /* 미니바 아일랜드 → 통유리 앞 (z≈-5.6) */
       box(2.3, 1.0, 1.1, M.wood, 0.55, 0.5, -3.8);
       box(2.46, 0.08, 1.26, M.marble, 0.55, 1.04, -3.8);
       box(2.34, 0.04, 0.04, M.ledB, 0.55, 0.12, -3.23);
@@ -12287,6 +12680,7 @@
         cyl(0.06, 0.17, 0.2, M.lampS, px, 2.75, -3.8, 14);
         sph(0.055, M.lamp, px, 2.64, -3.8);
       });
+      curG = null;
     })();
 
     /* ══════════ 화분 · 소품 ══════════ */
@@ -12301,14 +12695,19 @@
         }
         const trunk = cyl(0.035, 0.05, 0.5, M.woodD, 0, 0.55, 0, 8, gg);
       };
-      plant(-2.15, -5.25, 1.15); plant(1.5, -5.05, 0.82); plant(5.45, 4.72, 1.05); plant(-5.35, 4.95, 0.95); plant(-5.5, -2.32, 0.72);
+      /* v4.11.7 · 17×17 확장 배치 — 통유리 코너·바·라운지·앞쪽 모서리 */
+      plant(-7.75, -7.7, 1.3); plant(-4.2, -7.95, 0.95); plant(3.1, -7.9, 1.0); plant(7.95, 7.7, 1.1);
+      plant(-7.95, 7.65, 1.0); plant(-7.9, -2.4, 0.82); plant(8.05, 1.3, 0.9); plant(3.0, 2.9, 0.8);
       /* 바닥 조명 (소파 옆) */
-      cyl(0.18, 0.22, 0.04, M.chairD, 5.35, 0.03, 3.9, 14);
-      cyl(0.025, 0.025, 1.5, M.gold, 5.35, 0.8, 3.9, 8);
-      const sh = addM(new THREE.ConeGeometry(0.22, 0.3, 16, 1, true), M.lampS, 5.35, 1.66, 3.9, 0);
+      cyl(0.18, 0.22, 0.04, M.chairD, 8.0, 0.03, 5.1, 14);
+      cyl(0.025, 0.025, 1.5, M.gold, 8.0, 0.8, 5.1, 8);
+      const sh = addM(new THREE.ConeGeometry(0.22, 0.3, 16, 1, true), M.lampS, 8.0, 1.66, 5.1, 0);
       /* 벽 아트 (TV 반대쪽 패널 벽) */
-      box(0.03, 0.9, 1.3, M.gold, -5.93, 2.6, 2.4);
-      box(0.045, 0.78, 1.18, M.slat, -5.92, 2.6, 2.4);
+      box(0.03, 1.25, 1.8, M.gold, -8.43, 2.55, 3.2);
+      box(0.045, 1.1, 1.65, M.slat, -8.42, 2.55, 3.2);
+      /* 소파 뒤 우드 슬랫 파티션 (라운지 존 구분) */
+      box(0.16, 1.5, 1.5, M.slat, 8.25, 0.75, 6.6);
+      box(0.2, 0.05, 1.54, M.gold, 8.25, 1.52, 6.6);
     })();
 
     /* ══════════ 아바타 (내 캐릭터 — 남/여 공유) ══════════ */
@@ -12339,7 +12738,7 @@
     const chopG = new THREE.Group(); chopG.visible = false; scene.add(chopG);
     [-0.02, 0.02].forEach((dx) => { const c = cyl(0.008, 0.006, 0.3, M.woodD, dx, 0, 0, 6, chopG); c.rotation.x = Math.PI / 2 - 0.3; });
     /* 이불 덮개 (잘 때 몸 위로) */
-    const blanket = box(1.08, 0.11, 2.36, M.duvet, -3.62, 0.87, -0.82); blanket.visible = false;
+    const blanket = box(1.08, 0.11, 2.36, M.duvet, -5.54, 0.87, -1.2); blanket.visible = false;
     /* Zzz */
     const zzTex = sp3Tex(THREE, 128, 128, (x) => {
       x.clearRect(0, 0, 128, 128);
@@ -12351,7 +12750,7 @@
     const zzz = [];
     for (let i = 0; i < 4; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: zzTex, transparent: true, depthWrite: false })); s.visible = false; s.scale.set(0.32, 0.32, 1); scene.add(s); zzz.push(s); }
     /* ══ v4.10.1 · 연승 황금 트로피 (책상 위 · S.trophy > 0 일 때 등장) ══ */
-    const trophyG = new THREE.Group(); trophyG.position.set(1.72, 1.0, 2.42); trophyG.visible = false; scene.add(trophyG);
+    const trophyG = new THREE.Group(); trophyG.position.set(1.42, 1.0, 3.72); trophyG.visible = false; scene.add(trophyG);
     const troGold = new THREE.MeshStandardMaterial({ color: 0xffd76a, metalness: 0.85, roughness: 0.22, emissive: 0x7a5208, emissiveIntensity: 0.7 });
     cyl(0.14, 0.17, 0.06, M.woodD, 0, 0.03, 0, 14, trophyG);
     cyl(0.045, 0.06, 0.14, troGold, 0, 0.13, 0, 12, trophyG);
@@ -12381,22 +12780,36 @@
     const steam = [];
     for (let i = 0; i < 10; i++) { const s = addM(new THREE.PlaneGeometry(0.32, 0.32), steamMat, 0, -10, 0); s.visible = false; steam.push(s); }
 
-    /* ══════════ 카메라 ══════════ */
-    const cam = Object.assign({}, TR3_CAM.overview);
-    const orbit = { az: 0, el: 0, tAz: 0, tEl: 0 };
+    /* ══════════ v4.11.7 · GTA 스타일 3인칭 추격 카메라 ══════════
+       · 캐릭터 뒤·위에서 부드럽게 따라오고, 이동 중에는 서서히 뒤로 정렬된다(GTA) · 드래그 중엔 그대로 둠
+       · 화면을 끌면 캐릭터 주위 360° 자유 오빗 · 핀치/휠 줌 그대로(spFreeCam)
+       · 🌃 창밖 뷰(outside)만 통유리 앞 고정 프레임 */
+    const cam = { tx: TR3_ZONE.free.x, ty: 1.34, tz: TR3_ZONE.free.z, az: TR3_ZONE.free.dir + Math.PI, el: TR3_CAM.follow.el, dist: TR3_CAM.follow.dist, fov: TR3_CAM.follow.fov };
     let lastGoal = '';
     let qaCam = null;
-    function fitCam() {
-      const c = TR3_CAM[lastGoal] || TR3_CAM.overview;
+    function followCam() {
+      const p = S.player, lying = p.pose === 'bed';
+      const c = TR3_CAM.follow;
       const a = D.w / Math.max(1, D.h);
-      const base = 1.333;
       let dist = c.dist;
-      if (a < base) dist *= Math.min(2.3, base / a);
-      return { tx: c.tx, ty: c.ty, tz: c.tz, az: c.az + orbit.az, el: clamp(c.el + orbit.el, 0.1, 1.3), dist, fov: c.fov };
+      if (a < 1.333) dist *= Math.min(1.7, 1.333 / a);
+      if (lying) dist *= 0.92;
+      return { tx: p.x, ty: lying ? 1.06 : 1.34, tz: p.z, az: p.dir + Math.PI, el: c.el, dist, fov: c.fov };
     }
-    /* v4.10.1 · 자유 카메라 (360° 회전·틸트·줌) — 기존 드래그 오빗 대체 */
-    const fcCam = spFreeCam(THREE, canvas, { minAbs: 3.2, maxAbs: 32 });
+    function fitCam() {
+      if (lastGoal === 'outside') {
+        const c = TR3_CAM.outside;
+        const a = D.w / Math.max(1, D.h);
+        let dist = c.dist;
+        if (a < 1.333) dist *= Math.min(2.0, 1.333 / a);
+        return { tx: c.tx, ty: c.ty, tz: c.tz, az: c.az, el: c.el, dist, fov: c.fov };
+      }
+      return followCam();
+    }
+    /* v4.10.1 · 자유 카메라 (360° 회전·틸트·줌) — 추격 카메라 위에 오빗·줌 오프셋을 더한다 */
+    const fcCam = spFreeCam(THREE, canvas, { minAbs: 3.0, maxAbs: 22, maxPolar: 1.48 });
     const fbPos = new THREE.Vector3(); const fbTgt = new THREE.Vector3();
+    const camTargetV = new THREE.Vector3();
     function applyCam() {
       const d = { x: Math.sin(cam.az) * Math.cos(cam.el), y: Math.sin(cam.el), z: Math.cos(cam.az) * Math.cos(cam.el) };
       camera.position.set(cam.tx + d.x * cam.dist, cam.ty + d.y * cam.dist, cam.tz + d.z * cam.dist);
@@ -12428,7 +12841,7 @@
           const o = ray.ray.origin, dir = ray.ray.direction;
           if (dir.y < -0.001) {
             const tt = -o.y / dir.y; const wx = o.x + dir.x * tt, wz = o.z + dir.z * tt;
-            if (wx > -5.4 && wx < 5.4 && wz > -5.4 && wz < 5.4 && typeof S.onFloorTap === 'function') S.onFloorTap(wx, wz);
+            if (wx > -8.05 && wx < 8.05 && wz > -8.05 && wz < 8.05 && typeof S.onFloorTap === 'function') S.onFloorTap(wx, wz);
           }
         } catch (_) {}
       }
@@ -12532,10 +12945,12 @@
       S.themeK += (S.themeGoal - S.themeK) * Math.min(1, dt * 3.0);
       S.dimK += (S.dimGoal - S.dimK) * Math.min(1, dt * 2.4);
       applyTheme(S.themeK, S.dimK);
-      /* 카메라 — 목표로 부드럽게 */
-      if (lastGoal !== S.camGoal) { lastGoal = S.camGoal; orbit.az = orbit.el = orbit.tAz = orbit.tEl = 0; }
-      orbit.az += (orbit.tAz - orbit.az) * Math.min(1, dt * 7); orbit.el += (orbit.tEl - orbit.el) * Math.min(1, dt * 7);
-      const tg = qaCam ? { tx: qaCam.tx, ty: qaCam.ty, tz: qaCam.tz, az: qaCam.az, el: qaCam.el, dist: qaCam.dist, fov: qaCam.fov || 30 } : fitCam(), kc = 1 - Math.exp(-dt * 3.2);
+      /* 카메라 — GTA 추격: 캐릭터 뒤·위로 부드럽게 따라오고, 이동 중에는 드래그 중이 아니면 서서히 뒤로 정렬 */
+      if (lastGoal !== S.camGoal) lastGoal = S.camGoal;
+      if (!S.outside && S.player.moving && fcCam.nPtr === 0) {
+        fcCam.tYaw += (0 - fcCam.tYaw) * Math.min(1, (dt || 0.016) * 1.6);
+      }
+      const tg = qaCam ? { tx: qaCam.tx, ty: qaCam.ty, tz: qaCam.tz, az: qaCam.az, el: qaCam.el, dist: qaCam.dist, fov: qaCam.fov || 30 } : fitCam(), kc = 1 - Math.exp(-dt * (S.outside ? 3.2 : 4.6));
       cam.tx += (tg.tx - cam.tx) * kc; cam.ty += (tg.ty - cam.ty) * kc; cam.tz += (tg.tz - cam.tz) * kc;
       cam.az += (tg.az - cam.az) * kc; cam.el += (tg.el - cam.el) * kc; cam.dist += (tg.dist - cam.dist) * kc; cam.fov += (tg.fov - cam.fov) * kc;
       applyCam();
@@ -12589,7 +13004,7 @@
         const k = ((t * 0.9 + i * 0.13) % 1);
         ag.visible = true;
         const ax = pl.x + (i - 4.5) * 0.26 + Math.sin(t * 3 + i) * 0.06;
-        ag.position.set(ax, 1.25 + k * 1.55, 2.25 + (i % 3) * 0.14);
+        ag.position.set(ax, 1.25 + k * 1.55, 4.45 + (i % 3) * 0.14);
         const sc = Math.max(0.05, 1.15 - k * 0.9); ag.scale.setScalar(sc * 1.1);
         ag.rotation.y = Math.sin(t * 2 + i) * 0.5;
       }
@@ -12598,7 +13013,7 @@
         if (!buyOn) { f.visible = false; continue; }
         const k = ((t * 1.1 + i * 0.09) % 1);
         f.visible = true;
-        f.position.set(pl.x + Math.sin(i * 2.4) * 1.35, 1.9 + k * 0.9, 2.2 + Math.cos(i * 1.7) * 0.25);
+        f.position.set(pl.x + Math.sin(i * 2.4) * 1.35, 1.9 + k * 0.9, 4.35 + Math.cos(i * 1.7) * 0.25);
         const sc = 0.5 + k * 0.9; f.scale.set(sc, sc, 1); f.material.opacity = 0.9;
         f.lookAt(camera.position);
       }
@@ -12642,21 +13057,36 @@
       /* ══ v4.11.6 · 🌃 창밖 실사 파노라마 + 살아 숨 쉬는 모션 + 장중 날씨 + 3D 시차 ══ */
       const dtt = Math.max(0.001, Math.min(0.05, dt || 0.016));
       const wxMode = S.weather || 'clear';
-      const rGoal = wxMode === 'rain' ? 1 : 0, fGoal = wxMode === 'festival' ? 1 : 0;
+      const rGoal = wxMode === 'rain' ? 1 : 0, fGoal = wxMode === 'festival' ? 1 : 0, sGoal = wxMode === 'snow' ? 1 : 0;
       const wk = Math.min(1, dtt * 2.8);
-      rainK += (rGoal - rainK) * wk; festK += (fGoal - festK) * wk;
-      const clearK = Math.max(0, 1 - Math.max(rainK, festK));
+      rainK += (rGoal - rainK) * wk; festK += (fGoal - festK) * wk; snowK += (sGoal - snowK) * wk;
+      const clearK = Math.max(0, 1 - Math.max(rainK, festK, snowK));
       const thk = S.themeK;
-      /* 파노라마 틴트 — 비 오면 어두운 비 구름, 축제면 따뜻하게, 맑음이면 은은하게 */
-      const pR = 1 - 0.40 * rainK + 0.07 * festK + 0.03 * clearK;
-      const pG = 1 - 0.34 * rainK + 0.05 * festK + 0.03 * clearK;
-      const pB = 1 - 0.18 * rainK + 0.012 * festK + 0.02 * clearK;
+      /* 파노라마 틴트 — 비 오면 어두운 비 구름, 축제면 따뜻하게, 낮에는 한강 실사가 하얗게 날아가지 않게 살짝 저채도·저휘도(v4.11.7) */
+      const pR = (1 - 0.40 * rainK - 0.03 * snowK + 0.05 * festK * (1 - 0.6 * thk) + 0.02 * clearK) * (1 - 0.07 * thk);
+      const pG = (1 - 0.34 * rainK - 0.02 * snowK + 0.04 * festK * (1 - 0.6 * thk) + 0.02 * clearK) * (1 - 0.07 * thk);
+      const pB = (1 - 0.18 * rainK + 0.01 * snowK + 0.01 * festK * (1 - 0.6 * thk) + 0.015 * clearK) * (1 - 0.07 * thk);
       panoMatN.color.setRGB(pR, pG, pB); panoMatD.color.setRGB(pR, pG, pB);
       tintMat.opacity = rainK * 0.5;
-      /* 강물 윤슬 */
+      /* ❄️ 눈 — 파노라마 앞으로 잔잔히 내리는 눈송이 */
+      snowPts.visible = snowK > 0.02;
+      if (snowPts.visible) {
+        for (let i = 0; i < SNOW_N; i++) {
+          let sy = snowPos[i * 3 + 1] - snowSp[i] * dtt * (1 + 0.2 * snowK);
+          if (sy < 0.1) {
+            const th3 = 2.9 + Math.random() * 1.52, rr2 = 10.2 + Math.random() * 5.1;
+            snowPos[i * 3] = Math.sin(th3) * rr2; snowPos[i * 3 + 2] = Math.cos(th3) * rr2; sy = 11.6 + Math.random() * 1.4;
+          }
+          snowPos[i * 3 + 1] = sy;
+          snowPos[i * 3] += Math.sin(t * 0.8 + snowPh[i]) * dtt * 0.36; snowPos[i * 3 + 2] += Math.cos(t * 0.6 + snowPh[i]) * dtt * 0.22;
+        }
+        snowGeo.attributes.position.needsUpdate = true;
+        snowMatO.opacity = 0.9 * snowK;
+      }
+      /* 강물 윤슬 — 낮에는 대폭 줄여 실제 낮 한강 스카이라인이 선명하게 보이게 */
       shimTex.offset.x = (t * 0.012) % 1; shimTex.offset.y = (t * 0.004) % 1;
-      shimMat.color.setHex(thk > 0.5 ? 0xfff2d8 : 0xffd089);
-      shimMat.opacity = (0.52 + 0.30 * Math.abs(Math.sin(t * 0.9))) * (1 - 0.35 * thk) * (1 - 0.45 * rainK) + festK * 0.28;
+      shimMat.color.setHex(thk > 0.5 ? 0xe9c99c : 0xffd089);
+      shimMat.opacity = (0.52 + 0.30 * Math.abs(Math.sin(t * 0.9))) * (1 - 0.86 * thk) * (1 - 0.45 * rainK) + festK * 0.28 * (1 - 0.75 * thk);
       /* 빌딩 불빛 깜빡임 + 별빛 */
       for (let i = 0; i < twinkles.length; i++) {
         const tw = twinkles[i];
@@ -12675,7 +13105,7 @@
         outPos(c2.sp, c2.th, c2.r, c2.y);
         const rc = 1 - 0.62 * rainK;
         c2.mat.color.setRGB((0.55 + 0.45 * thk) * rc, (0.58 + 0.42 * thk) * rc, (0.78 + 0.22 * thk) * (1 - 0.45 * rainK));
-        c2.mat.opacity = Math.min(0.7, (c2.op * (1 - thk) + 0.34 * thk) * (1 + rainK * 1.5));
+        c2.mat.opacity = Math.min(0.7, (c2.op * (1 - thk) + 0.13 * thk) * (1 + rainK * 1.5));
       }
       /* 유람선 — 강물 위를 천천히 지나가는 불빛 */
       ferry.th -= dtt * 0.011; if (ferry.th < 2.96) ferry.th = 4.32;
@@ -12683,14 +13113,14 @@
         const fr = outR(ferry.th, 1.9);
         for (let i = 0; i < ferryLamps.length; i++) {
           const L = ferryLamps[i];
-          outPlace(L.sp, ferry.th, fr, -0.06, L.dx, L.dy);
+          outPlace(L.sp, ferry.th, fr, -0.1, L.dx, L.dy);
           L.mat.opacity = L.op * (0.72 + 0.28 * Math.abs(Math.sin(t * 1.7 + i * 0.9))) * (1 - 0.25 * rainK);
         }
       }
       /* 항공기 — 깜빡이는 항등등 */
       plane.th += dtt * 0.032; if (plane.th > 4.55) plane.th = 2.8;
       {
-        const pr = outR(plane.th, 0.55), py2 = 5.35;
+        const pr = outR(plane.th, 0.55), py2 = 8.7;
         for (let i = 0; i < planeLamps.length; i++) {
           const L = planeLamps[i];
           outPlace(L.sp, plane.th, pr, py2, L.dx, L.dy);
@@ -12704,7 +13134,7 @@
         for (let i = 0; i < drops.length; i++) {
           const d2 = drops[i];
           d2.y -= d2.spd * dtt; d2.th += 0.016 * dtt;
-          if (d2.y < -0.95) { d2.y = 5.3 + Math.random() * 0.7; d2.th = 2.93 + Math.random() * 1.38; d2.r = outR(d2.th, 0.25 + Math.random() * 3.0); }
+          if (d2.y < -1.45) { d2.y = 8.6 + Math.random() * 1.4; d2.th = 2.93 + Math.random() * 1.38; d2.r = outR(d2.th, 0.25 + Math.random() * 3.0); }
           if (!d2.sp.visible) d2.sp.visible = true;
           outPos(d2.sp, d2.th, d2.r, d2.y);
         }
@@ -12716,13 +13146,15 @@
         for (let i = 0; i < drops.length; i++) { if (drops[i].sp.visible) drops[i].sp.visible = false; }
         dropMatA.opacity = 0; dropMatB.opacity = 0; dropBack.visible = false; dropLeft.visible = false;
       }
-      /* 상승장 불꽃놀이 — 하늘에서 터지고 강물에 반사 */
+      /* 상승장 불꽃놀이 — 하늘에서 터지고 강물에 반사 (v4.11.7 · 낮에는 밝기·발사량을 낮춰 한강 실사가 선명하게) */
+      const dayK = Math.max(0, Math.min(1, (thk - 0.5) * 2));
+      const fwK = festK * (1 - 0.6 * dayK);
       if (festK > 0.02) {
         fwNext -= dtt;
         if (fwNext <= 0) {
-          fwNext = 0.5 + Math.random() * 0.45;
-          const th2 = 3.02 + Math.random() * 1.15, y2 = 2.9 + Math.random() * 1.75;
-          fwSpawn(th2, y2, FW_COLS[Math.floor(Math.random() * FW_COLS.length)], 32);
+          fwNext = (0.5 + Math.random() * 0.45) * (1 + 0.8 * dayK);
+          const th2 = 3.02 + Math.random() * 1.15, y2 = 4.6 + Math.random() * 2.8;
+          fwSpawn(th2, y2, FW_COLS[Math.floor(Math.random() * FW_COLS.length)], Math.round(32 * (1 - 0.45 * dayK)));
         }
       }
       for (let i = 0; i < fwPool.length; i++) {
@@ -12730,13 +13162,13 @@
         p.t += dtt;
         if (p.t >= p.max) { p.on = false; p.sp.visible = false; p.mat.opacity = 0; continue; }
         const k2 = p.t / p.max;
-        p.vy -= 0.9 * dtt;
+        p.vy -= 1.35 * dtt;
         p.x += p.vx * dtt; p.y += p.vy * dtt; p.z += p.vz * dtt;
         p.vx *= (1 - 0.9 * dtt); p.vz *= (1 - 0.9 * dtt);
         p.sp.position.set(p.x, p.y, p.z);
         const sc2 = p.size * (0.55 + 0.6 * Math.sin(Math.min(1, k2 * 3) * Math.PI / 2));
         p.sp.scale.set(sc2, sc2, 1);
-        p.mat.opacity = Math.pow(Math.max(0, 1 - k2), 1.25) * festK;
+        p.mat.opacity = Math.pow(Math.max(0, 1 - k2), 1.25) * fwK;
       }
       for (let i = 0; i < fwRefl.length; i++) {
         const rf = fwRefl[i]; if (!rf.on) continue;
@@ -12744,20 +13176,29 @@
         if (rf.t >= rf.max) { rf.on = false; rf.sp.visible = false; rf.mat.opacity = 0; continue; }
         const k3 = rf.t / rf.max;
         const pulse = 0.55 + 0.45 * Math.abs(Math.sin(rf.t * 9));
-        rf.mat.opacity = (1 - k3) * pulse * 0.6 * festK;
-        rf.sp.scale.set(2.8 + k3 * 0.9, 0.8 + k3 * 0.25, 1);
+        rf.mat.opacity = (1 - k3) * pulse * 0.6 * fwK;
+        rf.sp.scale.set(4.4 + k3 * 1.4, 1.25 + k3 * 0.4, 1);
       }
       for (let i = 0; i < fwFlash.length; i++) {
         const fl = fwFlash[i]; if (!fl.on) continue;
         fl.t += dtt;
         if (fl.t >= fl.max) { fl.on = false; fl.sp.visible = false; fl.mat.opacity = 0; continue; }
         const k4 = fl.t / fl.max;
-        fl.mat.opacity = (1 - k4) * 0.85 * festK;
-        const s4 = 1.6 + k4 * 2.2; fl.sp.scale.set(s4, s4, 1);
+        fl.mat.opacity = (1 - k4) * 0.85 * fwK * (1 - 0.45 * dayK);
+        const s4 = (3.2 + k4 * 4.2) * (1 - 0.45 * dayK); fl.sp.scale.set(s4, s4, 1);
       }
-      /* 맑음 — 은은한 광채 */
-      clearGlowMat.opacity = clearK * (0.11 + 0.05 * Math.sin(t * 0.8));
+      /* 맑음 — 은은한 광채 (낮에는 거의 끄고) */
+      clearGlowMat.opacity = clearK * (0.11 + 0.05 * Math.sin(t * 0.8)) * (1 - 0.8 * thk);
       fcCam.update(dt || 0.016); fcCam.apply(camera, fbPos, fbTgt);
+      /* 추격 카메라가 뒤·옆 통유리 밖(파노라마 속)이나 바닥 아래로 들어가지 않게 살짝 가둔다 */
+      if (!S.outside) {
+        let cl = false;
+        if (camera.position.x < -8.1) { camera.position.x = -8.1; cl = true; }
+        if (camera.position.z < -8.1) { camera.position.z = -8.1; cl = true; }
+        if (camera.position.y < 0.55) { camera.position.y = 0.55; cl = true; }
+        if (camera.position.y > 4.25) { camera.position.y = 4.25; cl = true; }
+        if (cl) { camTargetV.set(cam.tx, cam.ty, cam.tz); camera.lookAt(camTargetV); }
+      }
       /* 3D 시차(패럴랙스) — 카메라 오빗/틸트/줌에 따라 창밖 풍경이 깊이감 있게 따라 움직임 */
       PAR.yaw = fcCam.yaw || 0; PAR.pitch = fcCam.pitch || 0; PAR.zoom = fcCam.zoom || 1;
       outPivot.rotation.y = PAR.yaw * 0.18;
@@ -12794,12 +13235,13 @@
       outInfo() {
         return {
           pano: { night: panoOk.night, day: panoOk.day, r: OUT.R, th0: OUT.TH0, thL: OUT.THL, h: OUT.H, cy: OUT.CY },
-          wx: S.weather || 'clear', rainK: Math.round(rainK * 100) / 100, festK: Math.round(festK * 100) / 100,
-          layers: { twinkles: twinkles.length, stars: stars.length, clouds: clouds.length, drops: drops.length, fw: fwPool.length, fwRefl: fwRefl.length, ferry: ferryLamps.length, plane: planeLamps.length },
-          visible: { drops: drops.filter((d) => d.sp.visible).length, fw: fwPool.filter((p) => p.on).length, refl: fwRefl.filter((r) => r.on).length, flash: fwFlash.filter((f) => f.on).length },
+          wx: S.weather || 'clear', rainK: Math.round(rainK * 100) / 100, festK: Math.round(festK * 100) / 100, snowK: Math.round(snowK * 100) / 100,
+          layers: { twinkles: twinkles.length, stars: stars.length, clouds: clouds.length, drops: drops.length, fw: fwPool.length, fwRefl: fwRefl.length, ferry: ferryLamps.length, plane: planeLamps.length, snow: SNOW_N },
+          visible: { drops: drops.filter((d) => d.sp.visible).length, fw: fwPool.filter((p) => p.on).length, refl: fwRefl.filter((r) => r.on).length, flash: fwFlash.filter((f) => f.on).length, snow: snowPts.visible ? SNOW_N : 0 },
           bursts: fwBursts,
           parallax: { yaw: Math.round(PAR.yaw * 1000) / 1000, pitch: Math.round(PAR.pitch * 1000) / 1000, zoom: Math.round(PAR.zoom * 1000) / 1000, rotY: Math.round(outPivot.rotation.y * 1000) / 1000, posY: Math.round(outPivot.position.y * 1000) / 1000, scale: Math.round(outPivot.scale.x * 1000) / 1000 },
           ferryTh: Math.round(ferry.th * 100) / 100, planeTh: Math.round(plane.th * 100) / 100,
+          shimOp: Math.round(shimMat.opacity * 1000) / 1000, glowOp: Math.round(clearGlowMat.opacity * 1000) / 1000, tintOp: Math.round(tintMat.opacity * 1000) / 1000, weatherK: { rain: Math.round(rainK * 100) / 100, fest: Math.round(festK * 100) / 100, snow: Math.round(snowK * 100) / 100 },
         };
       },
       avatarInfo() { const m = avatar._mats; return { cloth: m.charcoal.color.getHexString(), cream: m.cream.color.getHexString(), hair: m.hair.color.getHexString(), gold: m.gold.color.getHexString(), acc: { headset: avatar.accHeadset.visible, glasses: avatar.accGlasses.visible, sun: avatar.accSun.visible, crown: avatar.accCrown.visible } }; },
@@ -12814,10 +13256,10 @@
       remoteClear() { remotes.clear(); },
       remoteList() { return remotes.list(); },
       onZone() {},
-      dispose() { try { renderer.dispose(); } catch (_) {} },
+      dispose() { spKillGl(renderer, scene); },
       snap() { try { api.render(0.016); } catch (_) {} return canvas; },
       render,
-      camInfo() { return { goal: S.camGoal, dist: cam.dist, fov: cam.fov, pos: camera.position.toArray() }; },
+      camInfo() { return { goal: S.camGoal, dist: Math.round(cam.dist * 100) / 100, fov: Math.round(cam.fov * 10) / 10, pos: camera.position.toArray().map((v) => Math.round(v * 100) / 100), tgt: [cam.tx, cam.ty, cam.tz].map((v) => Math.round(v * 100) / 100), yaw: Math.round((fcCam.yaw || 0) * 100) / 100, pitch: Math.round((fcCam.pitch || 0) * 100) / 100, zoom: Math.round((fcCam.zoom || 1) * 100) / 100, follow: true }; },
       qa(o) { qaCam = o ? Object.assign({}, o) : null; },
       /* v4.10.1 */
       getYaw() { return fcCam.getYaw(); },
@@ -12857,8 +13299,13 @@
     const o = opts || {};
     host.classList.add('w480-sp-scene', 'w480-tr3-host');
     host.dataset.tr3zone = 'free';
-    let savedTheme = 'night';
+    let savedTheme = null;
+    /* v4.11.7 · 낮/밤 기본값 = 실제 KST 시각(06:30~18:00 낮, 그 외 밤) — 사용자가 직접 고른 경우(tr3Theme 저장)만 그 값 우선 */
     try { const th = store('tr3Theme'); if (th === 'day' || th === 'night') savedTheme = th; } catch (_) {}
+    if (!savedTheme) {
+      const kd = new Date(); const kmin = (kd.getUTCHours() * 60 + kd.getUTCMinutes() + 540) % 1440;
+      savedTheme = (kmin >= 390 && kmin < 1080) ? 'day' : 'night';
+    }
     /* v4.10.5 · 🖥️ 모니터 설정 — localStorage ml.v480.trMonitors 에 저장된 6칸(없으면 기본 프리셋) */
     let savedMon = null;
     try {
@@ -12870,6 +13317,14 @@
       }
     } catch (_) {}
     host.innerHTML = `
+      <!-- v4.11.7 · 3D 화면 바로 위 1줄 빠른 바 — [📈 주식 | 🪙 코인] · [🌙 밤 | ☀️ 낮] (기존 모드·테마 상태 단일 소스) -->
+      <div class="w480-sp-modes w480-tr3-modes w480-tr3-quickbar">
+        <button type="button" class="w480-sp-mode on" data-mode="stock">${esc(T('tr3QuickStock'))}</button>
+        <button type="button" class="w480-sp-mode" data-mode="coin">${esc(T('tr3QuickCoin'))}</button>
+        <span class="w480-tr3-gap"></span>
+        <button type="button" class="w480-sp-mode w480-tr3-theme on" data-tr3theme="night" aria-pressed="true">🌙 <span>${esc(T('tr3Night'))}</span></button>
+        <button type="button" class="w480-sp-mode w480-tr3-theme" data-tr3theme="day" aria-pressed="false">☀️ <span>${esc(T('tr3Day'))}</span></button>
+      </div>
       <div class="w480-pr-3d w480-sp-stage w480-tr3-stage">
         <canvas class="w480-pr-cv" aria-label="${esc(T('spTradingTtl'))}"></canvas>
         <div class="w480-pr-tags">
@@ -12877,7 +13332,7 @@
           <div class="w480-pr-bub w480-tr3-bub"></div>
         </div>
         <div class="w480-tr3-chip"><span></span></div>
-        <div class="w480-tr3-live"><i></i><span>● LIVE · --:--:--</span></div>
+        <div class="w480-tr3-live"><i></i><span>LIVE · --:--:--</span></div>
         <div class="w480-tr3-viewhint" hidden>🌃 <span></span></div>
         <div class="w480-pr-joy" role="application" aria-label="${esc(T('chJoy'))}"><span class="w480-pr-joy-base" aria-hidden="true"></span><div class="w480-pr-joy-knob"></div></div>
         <div class="w480-pr-3dhint">${esc(T('tr3Hint'))}</div>
@@ -12900,13 +13355,6 @@
             </div>
           </div>
         </div>
-      </div>
-      <div class="w480-sp-modes w480-tr3-modes">
-        <button type="button" class="w480-sp-mode on" data-mode="stock">${esc(T('trStock'))}</button>
-        <button type="button" class="w480-sp-mode" data-mode="coin">${esc(T('trCoin'))}</button>
-        <span class="w480-tr3-gap"></span>
-        <button type="button" class="w480-sp-mode w480-tr3-theme on" data-tr3theme="night" aria-pressed="true">🌙 <span>${esc(T('tr3Night'))}</span></button>
-        <button type="button" class="w480-sp-mode w480-tr3-theme" data-tr3theme="day" aria-pressed="false">☀️ <span>${esc(T('tr3Day'))}</span></button>
       </div>
       <div class="w480-sp-ctl w480-tr3-zones">
         <button type="button" class="w480-actbtn w480-tr3-zone" data-zone="desk" data-tr="sit">🖥️ <span>${esc(T('tr3Desk'))}</span></button>
@@ -12956,7 +13404,7 @@
         </div>
       </div>`;
     const stageEl = host.querySelector('.w480-tr3-stage');
-    const cv = host.querySelector('canvas');
+    let cv = host.querySelector('canvas');
     const tagsEl = host.querySelector('.w480-pr-tags');
     const joyEl = host.querySelector('.w480-tr3-stage .w480-pr-joy');
     const joy = spBindJoy(joyEl);
@@ -12975,6 +13423,8 @@
     const hintEl = host.querySelector('.w480-pr-3dhint');
     const modeBtns = Array.prototype.slice.call(host.querySelectorAll('[data-mode]'));
     const themeBtns = Array.prototype.slice.call(host.querySelectorAll('[data-tr3theme]'));
+    /* v4.11.7 · 빠른 바 낮/밤 버튼 상태를 실제 테마와 동기화(기본=KST 시각) */
+    function syncThemeBtns() { themeBtns.forEach((b) => { const on = b.getAttribute('data-tr3theme') === st.theme; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); const sp = b.querySelector('span'); if (sp) sp.textContent = T(b.getAttribute('data-tr3theme') === 'day' ? 'tr3Day' : 'tr3Night'); }); }
     const zoneBtns = Array.prototype.slice.call(host.querySelectorAll('.w480-tr3-zone[data-zone]'));
     const ctxWrap = host.querySelector('.w480-tr3-ctx');
     const viewBtn = host.querySelector('.w480-tr3-viewbtn');
@@ -13521,7 +13971,7 @@
         const th = tb.getAttribute('data-tr3theme') === 'day' ? 'day' : 'night';
         st.theme = th; S.themeGoal = th === 'day' ? 1 : 0;
         try { store('tr3Theme', th); } catch (_) {}
-        themeBtns.forEach((b) => { const on = b.getAttribute('data-tr3theme') === th; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+        syncThemeBtns();
         tb.classList.add('tap'); setTimeout(() => tb.classList.remove('tap'), 180);
         spClack(0.07);
         say(T(th === 'day' ? 'tr3DayBub' : 'tr3NightBub'), 2.6);
@@ -13707,15 +14157,30 @@
       const sec = Math.floor(st.liveAt / 1000);
       if (sec !== lastSec) {
         lastSec = sec;
-        if (liveTxtEl) liveTxtEl.textContent = '● LIVE · ' + (st.liveAt ? kstHMS(st.liveAt) : '--:--:--');
+        if (liveTxtEl) liveTxtEl.textContent = 'LIVE · ' + (st.liveAt ? kstHMS(st.liveAt) : '--:--:--');
         if (st.bub && S.time >= st.bubUntil) st.bub = '';
       }
       const msec = Math.floor(S.time);
       if (msec !== lastMonSec) { lastMonSec = msec; try { monSyncLive(); } catch (_) {} }
     }
 
-    loadThreeOnce().then((T3) => {
+    let booting = false, bootSeq = 0, glGuardOff = null, glReloadTmr = 0;
+    function glReloadNow() {
       if (!alive) return;
+      try { clearTimeout(glReloadTmr); } catch (_) {}
+      glReloadTmr = 0;
+      releaseView();
+      spGlLostOverlay(stageEl, false);
+      bootView();
+    }
+    function bootView() {
+      if (!alive || view || booting) return;
+      booting = true;
+      const seq = ++bootSeq;
+      loadThreeOnce().then((T3) => {
+        if (seq !== bootSeq) return;     /* v4.11.7 · 부팅 도중 공간을 떠났으면 늦게 온 콜백은 버린다 */
+        booting = false;
+        if (!alive || view) return;
       if (T3 && webglOk()) { try { view = createTrading3DView(T3, cv, S); } catch (err) { try { console.warn('tr3d fail', err); } catch (_) {} view = null; } }
       try { remoteBridgeReapply(); } catch (_) {}
       if (!view) { try { view = createTrading2DView(cv, S); } catch (_) { view = null; } }
@@ -13735,7 +14200,36 @@
       try { if (view.setSex) view.setSex(spSex()); } catch (_) {}
       lastNow = performance.now();
       raf = requestAnimationFrame(loop);
-    });
+        /* v4.11.7 · WebGL 컨텍스트 유실 가드 — 잃어도 흰 상자·깨진 아이콘 대신 어두운 안내 + 자동 재생성 */
+        glGuardOff = spGlGuard(cv, function () {
+          spGlLostOverlay(stageEl, true, glReloadNow);
+          try { clearTimeout(glReloadTmr); } catch (_) {}
+          glReloadTmr = setTimeout(glReloadNow, 1000);
+        }, function () { glReloadNow(); });
+      });
+    }
+    function releaseView() {
+      bootSeq += 1; booting = false;
+      try { cancelAnimationFrame(raf); } catch (_) {}
+      raf = 0;
+      try { if (ro) ro.disconnect(); } catch (_) {}
+      try { if (io) io.disconnect(); } catch (_) {}
+      ro = null; io = null;
+      window.removeEventListener('resize', resize);
+      window.removeEventListener('orientationchange', resize);
+      try { if (glGuardOff) glGuardOff(); } catch (_) {}
+      glGuardOff = null;
+      try { if (view && view.dispose) view.dispose(); } catch (_) {}
+      view = null;
+      /* forceContextLoss 된 캔버스는 다시 못 쓴다 → 새 캔버스로 교체(속성·클래스 유지) */
+      try {
+        if (cv && cv.parentNode && cv.cloneNode) {
+          const ncv = cv.cloneNode(false);
+          cv.parentNode.replaceChild(ncv, cv);
+          cv = ncv;
+        }
+      } catch (_) {}
+    }
 
     /* 📷 캡처 — renderer.render 동기 호출로 검은 화면 없이 1080px 다크&골드 카드 */
     async function capture() {
@@ -13788,12 +14282,13 @@
           player: { x: Math.round(p.x * 100) / 100, z: Math.round(p.z * 100) / 100, dir: Math.round(p.dir * 100) / 100, pose: p.pose, cup: p.cup, moving: !!p.moving, walking: !!(p.path && p.path.length) },
           dim: Math.round(S.dimK * 100) / 100, flash: Math.round(S.flash * 100) / 100,
           sex: spSex(), cam: view && view.camInfo ? view.camInfo() : null,
+          follow: { dist: TR3_CAM.follow.dist, el: TR3_CAM.follow.el, fov: TR3_CAM.follow.fov, camState: (view && view.camState) ? view.camState() : null },
           buf: view ? view.mode : 'none', dbg: view && view.dbg ? view.dbg() : null, mon: view && view.monSig ? view.monSig() : null,
           monitors: st.trMon ? st.trMon.slice() : [], customMon: monHasCustom(),
           monitorRows: (S.rows || []).map((r) => (r ? { key: r.key, name: r.name, p: r.p, pc: r.pc, kind: r.kind } : null)),
           trophy: S.trophy || 0,
           guess: { on: !!GS.on, phase: GS.phase, pick: GS.pick, dir: GS.dir, streak: GS.streak, result: GS.result, startP: GS.startP, curP: GS.curP, n: GS.hist.length, msg: gsMsg ? gsMsg.textContent : '' },
-          cam: (view && view.camState) ? view.camState() : null, poi: poi.active, style: avLoadStyle(),
+          camOrbit: (view && view.camState) ? view.camState() : null, poi: poi.active, style: avLoadStyle(),
           pet: view && view.petInfo ? view.petInfo() : null, aura: view && view.auraInfo ? view.auraInfo() : null, chorus: chorusInfo(S),
         };
       },
@@ -13834,6 +14329,9 @@
       resize() { try { resize(); } catch (_) {} },
       activate() {
         active = true; paused = false;
+        try { syncThemeBtns(); } catch (_) {}
+        try { modeBtns.forEach((b) => { const on = b.getAttribute('data-mode') === st.mode; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); } catch (_) {}
+        try { if (!view) bootView(); } catch (_) {}
         if (!st.loaded && !st.loading) load(st.mode);
         try { resize(); } catch (_) {}
         try {
@@ -13844,13 +14342,13 @@
           }, SP_LIVE_MS);
         } catch (_) {}
       },
-      deactivate() { active = false; paused = true; },
+      deactivate() { active = false; paused = true; try { releaseView(); } catch (_) {} },
       setSex(sex) { try { if (view && view.setSex) view.setSex(sex); } catch (_) {} },
       qa(o) { try { if (view && view.qa) view.qa(o); } catch (_) {} },
       refresh() {
         syncChip();
-        modeBtns.forEach((b) => { b.textContent = T(b.getAttribute('data-mode') === 'coin' ? 'trCoin' : 'trStock'); });
-        themeBtns.forEach((b) => { const on = b.getAttribute('data-tr3theme') === st.theme; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); const sp = b.querySelector('span'); if (sp) sp.textContent = T(b.getAttribute('data-tr3theme') === 'day' ? 'tr3Day' : 'tr3Night'); });
+        modeBtns.forEach((b) => { b.textContent = T(b.getAttribute('data-mode') === 'coin' ? 'tr3QuickCoin' : 'tr3QuickStock'); });
+        syncThemeBtns();
         const ctxKeys = { buy: 'tr3Buy', sell: 'tr3Sell', ramen: 'tr3Ramen', coffee: 'tr3Coffee', tvstock: 'trModeStock', tvcoin: 'trModeCoin', bramen: 'tr3BarRamen', besp: 'tr3BarEsp', bbeer: 'tr3BarBeer', stand: 'tr3Stand' };
         ctxBtns.forEach((b) => {
           const k = b.getAttribute('data-act'); const sp = b.querySelector('span'); if (!sp) return;
@@ -13876,6 +14374,8 @@
       snapData(w, h) { return spSnapData(view, w, h); },
       /* v4.11.3 · 검수용 — 구역 버튼 클릭(걷기 시작) 뒤 도착을 즉시 처리 */
       zoneNow(z) { applyZone(z); return S.zone; },
+      /* v4.11.7 · 검수용 — 바닥 탭 이동과 동일(걸어가기 시작 → 추격 카메라 따라오기 확인) */
+      walkTo(x, z) { try { S.onFloorTap(Number(x), Number(z)); return true; } catch (_) { return false; } },
       capture,
       destroy() {
         alive = false;
@@ -13886,7 +14386,7 @@
         window.removeEventListener('resize', resize);
         window.removeEventListener('orientationchange', resize);
         window.removeEventListener('keydown', k3Down); window.removeEventListener('keyup', k3Up);
-        try { if (view && view.dispose) view.dispose(); } catch (_) {}
+        try { releaseView(); } catch (_) {}
         try { host.innerHTML = ''; } catch (_) {}
       },
     };
@@ -14721,7 +15221,7 @@
       camReset() { fcCam.reset(); },
       camState() { return { yaw: Math.round(fcCam.yaw * 100) / 100, pitch: Math.round(fcCam.pitch * 100) / 100, zoom: Math.round(fcCam.zoom * 100) / 100 }; },
       getYaw() { return fcCam.getYaw(); },
-      dispose() { try { renderer.dispose(); } catch (_) {} },
+      dispose() { spKillGl(renderer, scene); },
       snap() { try { api.render(0.016); } catch (_) {} return canvas; },
       remoteAdd(id, info) { return remotes.add(id, info); },
       remoteUpdate(id, p) { return remotes.update(id, p); },
@@ -14954,7 +15454,7 @@
         <button type="button" class="w480-actbtn w480-act-ramegame" data-hg="ramegame">🍜 <span>${esc(T('hgRamenGame'))}</span></button>
       </div>`;
     const stageEl = host.querySelector('.w480-pr-3d');
-    const cv = host.querySelector('canvas');
+    let cv = host.querySelector('canvas');
     const tagsEl = host.querySelector('.w480-pr-tags');
     const joyEl = host.querySelector('.w480-pr-joy');
     const knobEl = host.querySelector('.w480-pr-joy-knob');
@@ -15398,8 +15898,23 @@
       if (tempAcc > 180) { tempAcc = 0; loadTemp(false); }
     }
 
-    loadThreeOnce().then((T3) => {
+    let booting = false, bootSeq = 0, glGuardOff = null, glReloadTmr = 0;
+    function glReloadNow() {
       if (!alive) return;
+      try { clearTimeout(glReloadTmr); } catch (_) {}
+      glReloadTmr = 0;
+      releaseView();
+      spGlLostOverlay(stageEl, false);
+      bootView();
+    }
+    function bootView() {
+      if (!alive || view || booting) return;
+      booting = true;
+      const seq = ++bootSeq;
+      loadThreeOnce().then((T3) => {
+        if (seq !== bootSeq) return;     /* v4.11.7 · 부팅 도중 공간을 떠났으면 늦게 온 콜백은 버린다 */
+        booting = false;
+        if (!alive || view) return;
       if (T3 && webglOk()) { try { view = createHangangView(T3, cv, W); } catch (_) { view = null; } }
       try { remoteBridgeReapply(); } catch (_) {}
       if (!view) { try { view = createHangang2DView(cv, W); } catch (_) { view = null; } }
@@ -15418,7 +15933,36 @@
       if (active && !loadTried) { loadTried = true; loadTemp(true); }
       lastNow = performance.now();
       raf = requestAnimationFrame(loop);
-    });
+        /* v4.11.7 · WebGL 컨텍스트 유실 가드 — 잃어도 흰 상자·깨진 아이콘 대신 어두운 안내 + 자동 재생성 */
+        glGuardOff = spGlGuard(cv, function () {
+          spGlLostOverlay(stageEl, true, glReloadNow);
+          try { clearTimeout(glReloadTmr); } catch (_) {}
+          glReloadTmr = setTimeout(glReloadNow, 1000);
+        }, function () { glReloadNow(); });
+      });
+    }
+    function releaseView() {
+      bootSeq += 1; booting = false;
+      try { cancelAnimationFrame(raf); } catch (_) {}
+      raf = 0;
+      try { if (ro) ro.disconnect(); } catch (_) {}
+      try { if (io) io.disconnect(); } catch (_) {}
+      ro = null; io = null;
+      window.removeEventListener('resize', resize);
+      window.removeEventListener('orientationchange', resize);
+      try { if (glGuardOff) glGuardOff(); } catch (_) {}
+      glGuardOff = null;
+      try { if (view && view.dispose) view.dispose(); } catch (_) {}
+      view = null;
+      /* forceContextLoss 된 캔버스는 다시 못 쓴다 → 새 캔버스로 교체(속성·클래스 유지) */
+      try {
+        if (cv && cv.parentNode && cv.cloneNode) {
+          const ncv = cv.cloneNode(false);
+          cv.parentNode.replaceChild(ncv, cv);
+          cv = ncv;
+        }
+      } catch (_) {}
+    }
 
     /* 📷 캡처 — renderer.render 동기 호출로 검은 화면 없이 1080px 다크&골드 카드 */
     async function capture() {
@@ -15476,10 +16020,11 @@
       resize() { try { resize(); } catch (_) {} },
       activate() {
         active = true;
+        try { if (!view) bootView(); } catch (_) {}
         if (!loadTried) { loadTried = true; loadTemp(true); }
         try { resize(); } catch (_) {}
       },
-      deactivate() { active = false; try { joyEnd(); } catch (_) {} W.keys.up = W.keys.down = W.keys.left = W.keys.right = false; },
+      deactivate() { active = false; try { releaseView(); } catch (_) {} try { joyEnd(); } catch (_) {} W.keys.up = W.keys.down = W.keys.left = W.keys.right = false; },
       setSex(sex) { try { if (view && view.setSex) view.setSex(sex); } catch (_) {} },
       setWeather(mode) { W.weather = mode || 'clear'; },
       setStyle(st) { try { if (view && view.setStyle) view.setStyle(st || avLoadStyle()); } catch (_) {} },
@@ -15520,7 +16065,7 @@
         window.removeEventListener('orientationchange', resize);
         try { joyEl.removeEventListener('pointerdown', joyDown); joyEl.removeEventListener('pointermove', joyMoveEv); joyEl.removeEventListener('pointerup', joyEnd); joyEl.removeEventListener('pointercancel', joyEnd); joyEl.removeEventListener('lostpointercapture', joyEnd); } catch (_) {}
         try { drink.close(); } catch (_) {}
-        try { if (view && view.dispose) view.dispose(); } catch (_) {}
+        try { releaseView(); } catch (_) {}
         try { host.innerHTML = ''; } catch (_) {}
         if (window.__ML_HANGANG3D === api) { try { delete window.__ML_HANGANG3D; } catch (_) { window.__ML_HANGANG3D = null; } }
       },
@@ -16034,7 +16579,7 @@
       camReset() { fcCam.reset(); },
       camState() { return { yaw: Math.round(fcCam.yaw * 100) / 100, pitch: Math.round(fcCam.pitch * 100) / 100, zoom: Math.round(fcCam.zoom * 100) / 100 }; },
       getYaw() { return fcCam.getYaw(); },
-      dispose() { try { renderer.dispose(); } catch (_) {} },
+      dispose() { spKillGl(renderer, scene); },
       snap() { try { api.render(0.016); } catch (_) {} return canvas; },
       remoteAdd(id, info) { return remotes.add(id, info); },
       remoteUpdate(id, p) { return remotes.update(id, p); },
@@ -16259,7 +16804,7 @@
         <button type="button" class="w480-actbtn" data-hw="surfgame">🏄 <span>${esc(T('hwGameBtn'))}</span></button>
       </div>`;
     const stageEl = host.querySelector('.w480-pr-3d');
-    const cv = host.querySelector('canvas');
+    let cv = host.querySelector('canvas');
     const tagsEl = host.querySelector('.w480-pr-tags');
     const joyEl = host.querySelector('.w480-pr-joy');
     const knobEl = host.querySelector('.w480-pr-joy-knob');
@@ -16659,8 +17204,23 @@
       try { poi.update(W.player.x, W.player.z, view); } catch (_) {}
     }
 
-    loadThreeOnce().then((T3) => {
+    let booting = false, bootSeq = 0, glGuardOff = null, glReloadTmr = 0;
+    function glReloadNow() {
       if (!alive) return;
+      try { clearTimeout(glReloadTmr); } catch (_) {}
+      glReloadTmr = 0;
+      releaseView();
+      spGlLostOverlay(stageEl, false);
+      bootView();
+    }
+    function bootView() {
+      if (!alive || view || booting) return;
+      booting = true;
+      const seq = ++bootSeq;
+      loadThreeOnce().then((T3) => {
+        if (seq !== bootSeq) return;     /* v4.11.7 · 부팅 도중 공간을 떠났으면 늦게 온 콜백은 버린다 */
+        booting = false;
+        if (!alive || view) return;
       if (T3 && webglOk()) { try { view = createHawaiiView(T3, cv, W); } catch (_) { view = null; } }
       try { remoteBridgeReapply(); } catch (_) {}
       if (!view) { try { view = createHawaii2DView(cv, W); } catch (_) { view = null; } }
@@ -16678,7 +17238,36 @@
       window.addEventListener('orientationchange', resize);
       lastNow = performance.now();
       raf = requestAnimationFrame(loop);
-    });
+        /* v4.11.7 · WebGL 컨텍스트 유실 가드 — 잃어도 흰 상자·깨진 아이콘 대신 어두운 안내 + 자동 재생성 */
+        glGuardOff = spGlGuard(cv, function () {
+          spGlLostOverlay(stageEl, true, glReloadNow);
+          try { clearTimeout(glReloadTmr); } catch (_) {}
+          glReloadTmr = setTimeout(glReloadNow, 1000);
+        }, function () { glReloadNow(); });
+      });
+    }
+    function releaseView() {
+      bootSeq += 1; booting = false;
+      try { cancelAnimationFrame(raf); } catch (_) {}
+      raf = 0;
+      try { if (ro) ro.disconnect(); } catch (_) {}
+      try { if (io) io.disconnect(); } catch (_) {}
+      ro = null; io = null;
+      window.removeEventListener('resize', resize);
+      window.removeEventListener('orientationchange', resize);
+      try { if (glGuardOff) glGuardOff(); } catch (_) {}
+      glGuardOff = null;
+      try { if (view && view.dispose) view.dispose(); } catch (_) {}
+      view = null;
+      /* forceContextLoss 된 캔버스는 다시 못 쓴다 → 새 캔버스로 교체(속성·클래스 유지) */
+      try {
+        if (cv && cv.parentNode && cv.cloneNode) {
+          const ncv = cv.cloneNode(false);
+          cv.parentNode.replaceChild(ncv, cv);
+          cv = ncv;
+        }
+      } catch (_) {}
+    }
 
     /* 📷 캡처 — 1080px 다크&골드 카드 */
     async function capture() {
@@ -16726,8 +17315,8 @@
       project(x, y, z) { return view && view.project ? view.project(x, y, z) : null; },
       say(txt, sec) { try { say(String(txt == null ? '' : txt).slice(0, 48), sec || 4.6); } catch (_) {} },
       resize() { try { resize(); } catch (_) {} },
-      activate() { active = true; try { resize(); } catch (_) {} },
-      deactivate() { active = false; try { joyEnd(); } catch (_) {} W.keys.up = W.keys.down = W.keys.left = W.keys.right = false; },
+      activate() { active = true; try { if (!view) bootView(); } catch (_) {} try { resize(); } catch (_) {} },
+      deactivate() { active = false; try { releaseView(); } catch (_) {} try { joyEnd(); } catch (_) {} W.keys.up = W.keys.down = W.keys.left = W.keys.right = false; },
       setSex(sex) { W.player.isFemale = (sex === 'female'); try { if (view && view.setSex) view.setSex(sex); } catch (_) {} },
       setWeather(mode) { W.weather = mode || 'clear'; },
       setStyle(st2) { try { if (view && view.setStyle) view.setStyle(st2 || avLoadStyle()); } catch (_) {} },
@@ -16769,7 +17358,7 @@
         window.removeEventListener('resize', resize);
         window.removeEventListener('orientationchange', resize);
         try { joyEl.removeEventListener('pointerdown', joyDown); joyEl.removeEventListener('pointermove', joyMoveEv); joyEl.removeEventListener('pointerup', joyEnd); joyEl.removeEventListener('pointercancel', joyEnd); joyEl.removeEventListener('lostpointercapture', joyEnd); } catch (_) {}
-        try { if (view && view.dispose) view.dispose(); } catch (_) {}
+        try { releaseView(); } catch (_) {}
         try { host.innerHTML = ''; } catch (_) {}
         if (window.__ML_HAWAII3D === api) { try { delete window.__ML_HAWAII3D; } catch (_) { window.__ML_HAWAII3D = null; } }
       },
@@ -17185,7 +17774,7 @@
       camReset() { fcCam.reset(); },
       camState() { return { yaw: Math.round(fcCam.yaw * 100) / 100, pitch: Math.round(fcCam.pitch * 100) / 100, zoom: Math.round(fcCam.zoom * 100) / 100 }; },
       getYaw() { return fcCam.getYaw(); },
-      dispose() { try { renderer.dispose(); } catch (_) {} },
+      dispose() { spKillGl(renderer, scene); },
       snap() { try { api.render(0.016); } catch (_) {} return canvas; },
       remoteAdd(id, info) { return remotes.add(id, info); },
       remoteUpdate(id, p) { return remotes.update(id, p); },
@@ -17399,7 +17988,7 @@
         <button type="button" class="w480-actbtn" data-st="coingame">🪙 <span>${esc(T('stGameBtn'))}</span></button>
       </div>`;
     const stageEl = host.querySelector('.w480-pr-3d');
-    const cv = host.querySelector('canvas');
+    let cv = host.querySelector('canvas');
     const tagsEl = host.querySelector('.w480-pr-tags');
     const joyEl = host.querySelector('.w480-pr-joy');
     const knobEl = host.querySelector('.w480-pr-joy-knob');
@@ -17843,8 +18432,23 @@
       try { poi.update(W.player.x, W.player.z, view); } catch (_) {}
     }
 
-    loadThreeOnce().then((T3) => {
+    let booting = false, bootSeq = 0, glGuardOff = null, glReloadTmr = 0;
+    function glReloadNow() {
       if (!alive) return;
+      try { clearTimeout(glReloadTmr); } catch (_) {}
+      glReloadTmr = 0;
+      releaseView();
+      spGlLostOverlay(stageEl, false);
+      bootView();
+    }
+    function bootView() {
+      if (!alive || view || booting) return;
+      booting = true;
+      const seq = ++bootSeq;
+      loadThreeOnce().then((T3) => {
+        if (seq !== bootSeq) return;     /* v4.11.7 · 부팅 도중 공간을 떠났으면 늦게 온 콜백은 버린다 */
+        booting = false;
+        if (!alive || view) return;
       if (T3 && webglOk()) { try { view = createStreetView(T3, cv, W); } catch (_) { view = null; } }
       try { remoteBridgeReapply(); } catch (_) {}
       if (!view) { try { view = createStreet2DView(cv, W); } catch (_) { view = null; } }
@@ -17862,7 +18466,36 @@
       window.addEventListener('orientationchange', resize);
       lastNow = performance.now();
       raf = requestAnimationFrame(loop);
-    });
+        /* v4.11.7 · WebGL 컨텍스트 유실 가드 — 잃어도 흰 상자·깨진 아이콘 대신 어두운 안내 + 자동 재생성 */
+        glGuardOff = spGlGuard(cv, function () {
+          spGlLostOverlay(stageEl, true, glReloadNow);
+          try { clearTimeout(glReloadTmr); } catch (_) {}
+          glReloadTmr = setTimeout(glReloadNow, 1000);
+        }, function () { glReloadNow(); });
+      });
+    }
+    function releaseView() {
+      bootSeq += 1; booting = false;
+      try { cancelAnimationFrame(raf); } catch (_) {}
+      raf = 0;
+      try { if (ro) ro.disconnect(); } catch (_) {}
+      try { if (io) io.disconnect(); } catch (_) {}
+      ro = null; io = null;
+      window.removeEventListener('resize', resize);
+      window.removeEventListener('orientationchange', resize);
+      try { if (glGuardOff) glGuardOff(); } catch (_) {}
+      glGuardOff = null;
+      try { if (view && view.dispose) view.dispose(); } catch (_) {}
+      view = null;
+      /* forceContextLoss 된 캔버스는 다시 못 쓴다 → 새 캔버스로 교체(속성·클래스 유지) */
+      try {
+        if (cv && cv.parentNode && cv.cloneNode) {
+          const ncv = cv.cloneNode(false);
+          cv.parentNode.replaceChild(ncv, cv);
+          cv = ncv;
+        }
+      } catch (_) {}
+    }
 
     /* 📷 캡처 */
     async function capture() {
@@ -17911,8 +18544,8 @@
       project(x, y, z) { return view && view.project ? view.project(x, y, z) : null; },
       say(txt, sec) { try { say(String(txt == null ? '' : txt).slice(0, 48), sec || 4.6); } catch (_) {} },
       resize() { try { resize(); } catch (_) {} },
-      activate() { active = true; try { resize(); } catch (_) {} },
-      deactivate() { active = false; try { joyEnd(); } catch (_) {} W.keys.up = W.keys.down = W.keys.left = W.keys.right = false; },
+      activate() { active = true; try { if (!view) bootView(); } catch (_) {} try { resize(); } catch (_) {} },
+      deactivate() { active = false; try { releaseView(); } catch (_) {} try { joyEnd(); } catch (_) {} W.keys.up = W.keys.down = W.keys.left = W.keys.right = false; },
       setSex(sex) { W.player.isFemale = (sex === 'female'); try { if (view && view.setSex) view.setSex(sex); } catch (_) {} },
       setWeather(mode) {
         W.weather = mode || 'clear';
@@ -17963,7 +18596,7 @@
         window.removeEventListener('resize', resize);
         window.removeEventListener('orientationchange', resize);
         try { joyEl.removeEventListener('pointerdown', joyDown); joyEl.removeEventListener('pointermove', joyMoveEv); joyEl.removeEventListener('pointerup', joyEnd); joyEl.removeEventListener('pointercancel', joyEnd); joyEl.removeEventListener('lostpointercapture', joyEnd); } catch (_) {}
-        try { if (view && view.dispose) view.dispose(); } catch (_) {}
+        try { releaseView(); } catch (_) {}
         try { host.innerHTML = ''; } catch (_) {}
         if (window.__ML_STREET3D === api) { try { delete window.__ML_STREET3D; } catch (_) { window.__ML_STREET3D = null; } }
       },
@@ -18358,7 +18991,7 @@
       camReset() { fcCam.reset(); },
       camState() { return { yaw: Math.round(fcCam.yaw * 100) / 100, pitch: Math.round(fcCam.pitch * 100) / 100, zoom: Math.round(fcCam.zoom * 100) / 100 }; },
       getYaw() { return fcCam.getYaw(); },
-      dispose() { try { renderer.dispose(); } catch (_) {} },
+      dispose() { spKillGl(renderer, scene); },
       snap() { try { api.render(0.016); } catch (_) {} return canvas; },
       remoteAdd(id, info) { return remotes.add(id, info); },
       remoteUpdate(id, p) { return remotes.update(id, p); },
@@ -18496,7 +19129,7 @@
         <button type="button" class="w480-actbtn w480-mars-launchbtn" data-mars="launch">🚀 <span>${esc(T('marsLaunch'))}</span></button>
       </div>`;
     const stageEl = host.querySelector('.w480-mars-stage');
-    const cv = host.querySelector('canvas');
+    let cv = host.querySelector('canvas');
     const tagEl = host.querySelector('.w480-mars-tag');
     const tagTxt = tagEl.querySelector('span');
     const bubEl = host.querySelector('.w480-mars-bub');
@@ -18844,8 +19477,23 @@
       try { poi.update(S.player.x, S.player.z, view); } catch (_) {}
       chartAcc += dt; if (chartAcc > 5) { chartAcc = 0; loadChart(); }
     }
-    loadThreeOnce().then((T3) => {
+    let booting = false, bootSeq = 0, glGuardOff = null, glReloadTmr = 0;
+    function glReloadNow() {
       if (!alive) return;
+      try { clearTimeout(glReloadTmr); } catch (_) {}
+      glReloadTmr = 0;
+      releaseView();
+      spGlLostOverlay(stageEl, false);
+      bootView();
+    }
+    function bootView() {
+      if (!alive || view || booting) return;
+      booting = true;
+      const seq = ++bootSeq;
+      loadThreeOnce().then((T3) => {
+        if (seq !== bootSeq) return;     /* v4.11.7 · 부팅 도중 공간을 떠났으면 늦게 온 콜백은 버린다 */
+        booting = false;
+        if (!alive || view) return;
       if (T3 && webglOk()) { try { view = createMars3DView(T3, cv, S); } catch (err) { view = null; try { console.error('mars3d init fail: ' + (err && err.stack ? err.stack : err)); } catch (_) {} } }
       try { remoteBridgeReapply(); } catch (_) {}
       if (!view) { try { view = createMars2DView(cv, S); } catch (_) { view = null; } }
@@ -18858,7 +19506,36 @@
       try { if (view.setSex) view.setSex(spSex()); } catch (_) {}
       lastNow = performance.now();
       raf = requestAnimationFrame(loop);
-    });
+        /* v4.11.7 · WebGL 컨텍스트 유실 가드 — 잃어도 흰 상자·깨진 아이콘 대신 어두운 안내 + 자동 재생성 */
+        glGuardOff = spGlGuard(cv, function () {
+          spGlLostOverlay(stageEl, true, glReloadNow);
+          try { clearTimeout(glReloadTmr); } catch (_) {}
+          glReloadTmr = setTimeout(glReloadNow, 1000);
+        }, function () { glReloadNow(); });
+      });
+    }
+    function releaseView() {
+      bootSeq += 1; booting = false;
+      try { cancelAnimationFrame(raf); } catch (_) {}
+      raf = 0;
+      try { if (ro) ro.disconnect(); } catch (_) {}
+      try { if (io) io.disconnect(); } catch (_) {}
+      ro = null; io = null;
+      window.removeEventListener('resize', resize);
+      window.removeEventListener('orientationchange', resize);
+      try { if (glGuardOff) glGuardOff(); } catch (_) {}
+      glGuardOff = null;
+      try { if (view && view.dispose) view.dispose(); } catch (_) {}
+      view = null;
+      /* forceContextLoss 된 캔버스는 다시 못 쓴다 → 새 캔버스로 교체(속성·클래스 유지) */
+      try {
+        if (cv && cv.parentNode && cv.cloneNode) {
+          const ncv = cv.cloneNode(false);
+          cv.parentNode.replaceChild(ncv, cv);
+          cv = ncv;
+        }
+      } catch (_) {}
+    }
     async function capture() {
       if (!view) { toast(T('marsFail')); return null; }
       try { await spEnsureStamp(); } catch (_) {}
@@ -18909,8 +19586,8 @@
       say(txt, sec) { try { S.bub = String(txt == null ? '' : txt).slice(0, 48); S.bubUntil = S.time + (sec || 4.6); } catch (_) {} },
       npcSay(i) { const n = S.npcs[i | 0]; if (n) sayMarsNpc(n); return n ? n.bubble : ''; },
       resize() { try { resize(); } catch (_) {} },
-      activate() { active = true; try { resize(); } catch (_) {} loadChart(); },
-      deactivate() { active = false; S.keys.up = S.keys.down = S.keys.left = S.keys.right = false; },
+      activate() { active = true; try { if (!view) bootView(); } catch (_) {} try { resize(); } catch (_) {} loadChart(); },
+      deactivate() { active = false; try { releaseView(); } catch (_) {} S.keys.up = S.keys.down = S.keys.left = S.keys.right = false; },
       setSex(sex) { try { if (view && view.setSex) view.setSex(sex); } catch (_) {} },
       setWeather(mode) { S.weather = mode || 'clear'; },
       setStyle(st) { try { if (view && view.setStyle) view.setStyle(st || avLoadStyle()); } catch (_) {} },
@@ -18944,7 +19621,7 @@
         try { if (io) io.disconnect(); } catch (_) {}
         window.removeEventListener('keydown', onKeyDown); window.removeEventListener('keyup', onKeyUp);
         window.removeEventListener('resize', resize); window.removeEventListener('orientationchange', resize);
-        try { if (view && view.dispose) view.dispose(); } catch (_) {}
+        try { releaseView(); } catch (_) {}
         try { host.innerHTML = ''; } catch (_) {}
         if (window.__ML_MARS3D === api) { try { delete window.__ML_MARS3D; } catch (_) { window.__ML_MARS3D = null; } }
       },
@@ -18981,29 +19658,29 @@
               <button type="button" class="w480-pr-mutebtn" aria-label="${esc(T('chMute'))}" title="${esc(T('spToolSound'))}" aria-pressed="false">🔊</button>
               <em class="w480-sp-tool-lb w480-tool-mute">${esc(T('spToolSound'))}</em>
             </span>
-            <span class="w480-sp-tool">
-              <button type="button" class="w480-pr-capbtn" aria-label="${esc(T('capAria'))}" title="${esc(T('spToolShot'))}">📷</button>
-              <em class="w480-sp-tool-lb w480-tool-cap">${esc(T('spToolShot'))}</em>
-            </span>
           </div>
         </div>
         <div class="w480-sp-row2">
           <span class="w480-sp-lb w480-sp-placelb" data-dlb="place">${esc(T('spLbPlace'))}</span>
-          <button type="button" class="w480-sp-gear" aria-expanded="false" aria-controls="w480SpDrawer">${esc(T('spGear'))}</button>
+          <span class="w480-sp-row2-gap" aria-hidden="true"></span>
+          <!-- v4.11.7 · 🧭 설정·꾸미기 드로어 버튼 제거 — [🌤️ 날씨] [👕 캐릭터] 를 📍 장소 줄 오른쪽에 바로 노출 -->
+          <button type="button" class="w480-sp-hbtn w480-sp-wxbtn" data-spd="wx" aria-expanded="false" aria-controls="w480SpDrawer">${esc(T('spBtnWx'))}</button>
+          <button type="button" class="w480-sp-hbtn w480-sp-charbtn" data-spd="char" aria-expanded="false" aria-controls="w480SpDrawer">${esc(T('spBtnChar'))}</button>
         </div>
         <div class="w480-sp-tabs" role="tablist" aria-label="${esc(T('spTabs'))}">${tabsHtml}</div>
-        <div class="w480-sp-drawer" id="w480SpDrawer" hidden>
-          <div class="w480-sp-drow">
+        <div class="w480-sp-drawer" id="w480SpDrawer" hidden data-spd-tab="">
+          <div class="w480-sp-drow" data-spg="wx">
             <span class="w480-sp-lb" data-dlb="wx">${esc(T('spLbWx'))}</span>
             <span class="w480-sp-wx-chip"></span>
             <div class="w480-sp-wx" role="group" aria-label="${esc(T('wxLabel'))}">
               <button type="button" data-wx="auto" aria-pressed="true">${esc(T('wxAuto'))}</button>
               <button type="button" data-wx="clear" aria-pressed="false">☀️ ${esc(T('wxClear'))}</button>
               <button type="button" data-wx="rain" aria-pressed="false">🌧️ ${esc(T('wxRain'))}</button>
+              <button type="button" data-wx="snow" aria-pressed="false">❄️ ${esc(T('wxSnow'))}</button>
               <button type="button" data-wx="festival" aria-pressed="false">🎉 ${esc(T('wxFest'))}</button>
             </div>
           </div>
-          <div class="w480-sp-drow">
+          <div class="w480-sp-drow" data-spg="wx">
             <span class="w480-sp-lb" data-dlb="cam">${esc(T('spLbCam'))}</span>
             <span class="w480-camgrp" role="group" aria-label="${esc(T('camReset'))}">
               <button type="button" class="w480-cam-btn" data-cam="in" aria-label="${esc(T('camIn'))}" title="${esc(T('camIn'))}">＋</button>
@@ -19011,17 +19688,17 @@
               <button type="button" class="w480-cam-btn" data-cam="reset" aria-label="${esc(T('camReset'))}" title="${esc(T('camReset'))}">↺</button>
             </span>
           </div>
-          <div class="w480-sp-drow">
+          <div class="w480-sp-drow" data-spg="char">
             <span class="w480-sp-lb" data-dlb="who">${esc(T('spLbWho'))}</span>
             <div class="w480-sp-sex" role="group" aria-label="${esc(T('spSex'))}">
               <button type="button" data-sex="male" aria-pressed="true">👨<span>${esc(T('spMale'))}</span></button>
               <button type="button" data-sex="female" aria-pressed="false">👩<span>${esc(T('spFemale'))}</span></button>
             </div>
           </div>
-          <div class="w480-sp-drow w480-sp-codyrow">
+          <div class="w480-sp-drow w480-sp-codyrow" data-spg="char">
             <button type="button" class="w480-codybtn" aria-expanded="false">👕 <span>${esc(T('spLbCody'))}</span></button>
           </div>
-          <div class="w480-av-panel" hidden></div>
+          <div class="w480-av-panel" data-spg="char" hidden></div>
         </div>
       </div>
       <div class="w480-sp-panes">
@@ -19039,10 +19716,16 @@
     const elderEl = host.querySelector('.w480-elder');
     /* v4.11.0 · [#98996] 헤더 실시간 접속자 수 배지 제거 — 적을 때 '실시간 1명'이 휑해 보여서 비노출 (멀티플레이어·자동 폴백은 백그라운드 유지) */
     const muteBtn = host.querySelector('.w480-pr-mutebtn');
-    const capBtn = host.querySelector('.w480-pr-capbtn');
     const fsBtn = host.querySelector('.w480-pr-fsbtn');
-    const gearBtn = host.querySelector('.w480-sp-gear');
+    /* v4.11.7 · 📷 촬영 버튼 — 헤더 도구줄에서 빼서 3D 무대(.w480-pr-3d) 안 투명 아이콘 필로 이동 */
+    const capBtn = document.createElement('button');
+    capBtn.type = 'button'; capBtn.className = 'w480-pr-capbtn w480-cap-instage';
+    capBtn.textContent = '📷'; capBtn.setAttribute('aria-label', T('capAria')); capBtn.title = T('spToolShot');
+    /* v4.11.7 · ⚙️ 설정·꾸미기 드로어 버튼 제거 — 📍 장소 줄 오른쪽의 [🌤️ 날씨] [👕 캐릭터] 두 버튼으로 바로 열기 */
+    const wxBtn = host.querySelector('.w480-sp-wxbtn');
+    const charBtn = host.querySelector('.w480-sp-charbtn');
     const drawer = host.querySelector('.w480-sp-drawer');
+    let drawerTab = '';
     const drawerLbs = Array.prototype.slice.call(host.querySelectorAll('.w480-sp-drawer [data-dlb]'));
     const DLB_KEY = { place: 'spLbPlace', wx: 'spLbWx', cam: 'spLbCam', who: 'spLbWho' };
     const toolLbs = {
@@ -19071,17 +19754,48 @@
     const STREAK = streakLoad();
     const SP_SUB = { church: 'chSub', temple: 'spTempleSub', trading: 'spTradingSub', hangang: 'spHangangSub', mars: 'spMarsSub', hawaii: 'spHawaiiSub', street: 'spStreetSub' };
     const SP_TTL = { church: 'chTitle', temple: 'spTempleTtl', trading: 'spTradingTtl', hangang: 'spHangangTtl', mars: 'spMarsTtl', hawaii: 'spHawaiiTtl', street: 'spStreetTtl' };
-    /* ══ v4.10.1 · 🌤️ 실시간 장중 날씨 — KOSPI/BTC ±2% → 축제 / 비 / 맑음 · [자동|맑음|비|축제] 토글 ══ */
-    const WXPREF = ['auto', 'clear', 'rain', 'festival'];
+    /* ══ v4.10.1 · 🌤️ 장중 날씨 → v4.11.7 · 자동 = 서울 실제 날씨(Open-Meteo · 15분 캐시) + KST 낮/밤 · 수동 [자동|맑음|비|❄️눈|🎉축제] ══ */
+    const WXPREF = ['auto', 'clear', 'rain', 'snow', 'festival'];
     let wPref = 'auto';
     try { const p0 = store('weatherPref'); if (WXPREF.indexOf(p0) >= 0) wPref = p0; } catch (_) {}
-    const WX = { pref: wPref, eff: 'clear', kospi: null, btc: null, src: '', pct: null, busy: false, at: 0 };
+    const WX = { pref: wPref, eff: 'clear', kospi: null, btc: null, src: '', pct: null, busy: false, at: 0, real: null, realBusy: false };
     let wxTmr = 0, wxChorusArmed = false;
+    /* v4.11.7 · 서울 실제 날씨 — 무료·키 없는 Open-Meteo (CORS 허용) · localStorage 15분 캐시로 호출 최소화 */
+    const WX_REAL_LS = 'ml.v480.wxSeoul.v1';
+    const WX_REAL_URL = 'https://api.open-meteo.com/v1/forecast?latitude=37.5665&longitude=126.9780&current=weather_code,is_day&timezone=Asia%2FSeoul';
+    const WX_REAL_TTL = 15 * 60 * 1000;
+    function wxCodeToMode(code) {
+      const c = Number(code);
+      if ((c >= 71 && c <= 77) || c === 85 || c === 86) return 'snow';       /* 눈·소낙눈 */
+      if ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || (c >= 95 && c <= 99)) return 'rain';   /* 이슬비~소나기·천둥 */
+      return 'clear';
+    }
+    function wxRealApply(c) {
+      if (!c || !isNum(Number(c.code))) return false;
+      WX.real = { code: Number(c.code), isDay: !!c.isDay, t: Number(c.t) || Date.now() };
+      return true;
+    }
+    function wxRealLoad() {
+      let c = null;
+      try { c = JSON.parse(localStorage.getItem(WX_REAL_LS) || 'null'); } catch (_) {}
+      if (c && c.t && Date.now() - c.t < WX_REAL_TTL) { if (!WX.real) { wxRealApply(c); computeWx(); } return; }
+      if (WX.realBusy) return;
+      WX.realBusy = true;
+      try {
+        fetch(WX_REAL_URL, { cache: 'no-store' }).then((r) => r.json()).then((j) => {
+          const cur = j && j.current;
+          if (!cur || !isNum(Number(cur.weather_code))) return;
+          const rec = { code: Number(cur.weather_code), isDay: (cur.is_day === 1 || cur.is_day === true), t: Date.now() };
+          try { localStorage.setItem(WX_REAL_LS, JSON.stringify(rec)); } catch (_) {}
+          if (wxRealApply(rec)) computeWx();
+        }).catch(() => {}).then(() => { WX.realBusy = false; });
+      } catch (_) { WX.realBusy = false; }
+    }
     function computeWx() {
       const prevEff = WX.eff;
       let eff = 'clear';
       if (WX.pref !== 'auto') eff = WX.pref;
-      else if (WX.pct !== null) eff = WX.pct >= 2 ? 'festival' : WX.pct <= -2 ? 'rain' : 'clear';
+      else eff = (WX.real && isNum(WX.real.code)) ? wxCodeToMode(WX.real.code) : 'clear';   /* 실제 서울 날씨 → 눈/비/맑음, 미수신이면 맑음 */
       WX.eff = eff;
       /* v4.10.6 · 🐾 실시간 장 기분 (KOSPI/BTC 등락률) + 큰 급등락 연출 때 NPC 자연 반응 */
       try { spMoodSet(WX.pct, WX.src); } catch (_) {}
@@ -19092,12 +19806,20 @@
       wxEls.forEach((b) => { const on = b.getAttribute('data-wx') === WX.pref; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
       if (wxChip) {
         const pcTxt = WX.pct === null ? '' : ((WX.pct > 0 ? '+' : '') + WX.pct.toFixed(2) + '%');
+        const effTxt = T(eff === 'festival' ? 'wxFest' : eff === 'rain' ? 'wxRain' : eff === 'snow' ? 'wxSnow' : 'wxClear');
+        const effTip = T(eff === 'festival' ? 'wxFestTip' : eff === 'rain' ? 'wxRainTip' : eff === 'snow' ? 'wxSnowTip' : 'wxClearTip');
         if (WX.pref === 'auto') {
-          wxChip.textContent = (WX.pct === null) ? T('wxAutoFail') : (WX.src + ' ' + pcTxt);
-          wxChip.title = T('wxAutoLive', { src: WX.src, pct: pcTxt });
+          if (WX.real && isNum(WX.real.code)) {
+            const ic = eff === 'snow' ? '❄️' : eff === 'rain' ? '🌧️' : (WX.real.isDay ? '☀️' : '🌙');
+            wxChip.textContent = T('wxAutoSeoul', { ic: ic, w: effTxt });
+            wxChip.title = T('wxAutoSeoulTip') + (pcTxt ? ' · ' + WX.src + ' ' + pcTxt : '');
+          } else {
+            wxChip.textContent = T('wxAutoFail');
+            wxChip.title = T('wxAutoSeoulTip');
+          }
         } else {
-          wxChip.textContent = T(eff === 'festival' ? 'wxFest' : eff === 'rain' ? 'wxRain' : 'wxClear');
-          wxChip.title = T(eff === 'festival' ? 'wxFestTip' : eff === 'rain' ? 'wxRainTip' : 'wxClearTip');
+          wxChip.textContent = effTxt;
+          wxChip.title = effTip;
         }
       }
       try { spRainAmbience(eff === 'rain' && !chMuted()); } catch (_) {}
@@ -19219,6 +19941,26 @@
       /* v4.11.5 · 🧭 7대 공간 탭 — 좁은 화면에서 넘치면 우측 페이드 힌트(sc) */
       try { const tb = host.querySelector('.w480-sp-tabs'); if (tb) tb.classList.toggle('sc', tb.scrollWidth > tb.clientWidth + 2); } catch (_) {}
     }
+    /* v4.11.7 · 📷 촬영 버튼을 현재 공간의 3D 무대 안으로 옮긴다 (헤더와 무대가 한 버튼을 공유 — 리스너 1개 유지) */
+    function placeCapBtn(space) {
+      if (!capBtn) return;
+      const pane = host.querySelector('.w480-sp-pane[data-pane="' + (space || W.cur) + '"]');
+      const stage = pane && pane.querySelector('.w480-pr-3d');
+      if (stage) { try { stage.appendChild(capBtn); } catch (_) {} }
+    }
+    /* v4.11.7 · [🌤️ 날씨] / [👕 캐릭터] 패널 토글 — 같은 버튼을 다시 누르면 닫힘, 다른 버튼을 누르면 그 탭으로 전환 */
+    function spDrawerSet(tab) {
+      if (!drawer) return;
+      const want = (tab && tab === drawerTab && !drawer.hidden) ? '' : tab;
+      drawerTab = want || '';
+      drawer.hidden = !want;
+      if (want) drawer.setAttribute('data-spd-tab', want); else drawer.removeAttribute('data-spd-tab');
+      if (wxBtn) wxBtn.setAttribute('aria-expanded', want === 'wx' ? 'true' : 'false');
+      if (charBtn) charBtn.setAttribute('aria-expanded', want === 'char' ? 'true' : 'false');
+      if (!want && avPanel) avPanel.hidden = true;
+      try { spClack(0.06); } catch (_) {}
+      requestAnimationFrame(relayout);
+    }
     function paintBar() {
       ttlEl.textContent = T(SP_TTL[W.cur]);
       subEl.textContent = T(SP_SUB[W.cur]);
@@ -19231,7 +19973,8 @@
         if (sp && meta) sp.textContent = T(meta.ttl);
       });
       if (codyBtn) { const cs = codyBtn.querySelector('span'); if (cs) cs.textContent = T('spLbCody'); }
-      if (gearBtn) gearBtn.textContent = T('spGear');
+      if (wxBtn) { wxBtn.textContent = T('spBtnWx'); wxBtn.setAttribute('aria-expanded', !drawer.hidden && drawerTab === 'wx' ? 'true' : 'false'); }
+      if (charBtn) { charBtn.textContent = T('spBtnChar'); charBtn.setAttribute('aria-expanded', !drawer.hidden && drawerTab === 'char' ? 'true' : 'false'); }
       drawerLbs.forEach((el) => { const k = DLB_KEY[el.getAttribute('data-dlb')]; if (k) el.textContent = T(k); });
       if (toolLbs.help) toolLbs.help.textContent = T('spToolHelp');
       if (toolLbs.fs) toolLbs.fs.textContent = T('spToolScreen');
@@ -19267,6 +20010,7 @@
       W.cur = k;
       try { netOnSpaceSwitch(k); } catch (_) {}   /* v4.11.0 · 🌐 공간별 채널(ml-space-*)로 갈아탄다 */
       if (avPanel) { avPanel.hidden = true; if (codyBtn) codyBtn.setAttribute('aria-expanded', 'false'); }
+      placeCapBtn(k);
       paneEls.forEach((p) => p.classList.toggle('on', p.getAttribute('data-pane') === k));
       Object.keys(acts).forEach((kk) => { try { if (kk !== k && acts[kk].deactivate) acts[kk].deactivate(); } catch (_) {} });
       try { if (acts[k].activate) acts[k].activate(); } catch (_) {}
@@ -19308,14 +20052,9 @@
       switchTo(b.getAttribute('data-space'));
       spClack(0.06);
     }));
-    /* v4.11.1 · ⚙️ 설정·꾸미기 드로어 토글 — 기본 접힘, 펼쳤을 때만 날씨·카메라·성별·코디·펫 노출 */
-    if (gearBtn && drawer) gearBtn.addEventListener('click', () => {
-      const open = drawer.hidden;
-      drawer.hidden = !open;
-      gearBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      spClack(0.06);
-      requestAnimationFrame(relayout);
-    });
+    /* v4.11.1 · ⚙️ 설정·꾸미기 드로어 토글 → v4.11.7 · [🌤️ 날씨] [👕 캐릭터] 두 버튼으로 바로 열기 */
+    if (wxBtn) wxBtn.addEventListener('click', () => spDrawerSet('wx'));
+    if (charBtn) charBtn.addEventListener('click', () => spDrawerSet('char'));
     /* v4.9.6 · 👨 남자 / 👩 여자 내 캐릭터 선택 — 즉시 모든 공간 3D/2D 리그에 반영 */
     sexEls.forEach((b) => b.addEventListener('click', () => {
       const v = spSetSex(b.getAttribute('data-sex'));
@@ -19390,8 +20129,8 @@
       const wrap = document.createElement('div');
       wrap.innerHTML = sayBarHtml(space);
       const bar = wrap.firstChild;
-      /* v4.11.1 · 트레이딩룸은 주식/코인 모드 줄 위에 말풍선 구역을 둔다 */
-      const anchor = pane.querySelector('.w480-sp-modes') || st;
+      /* v4.11.1 · 트레이딩룸은 주식/코인 모드 줄 위에 말풍선 구역을 둔다 → v4.11.7 · 빠른 바가 3D 위로 이동해 말풍선은 3D 아래(행동 버튼 위)에 둔다 */
+      const anchor = (space === 'trading') ? st : (pane.querySelector('.w480-sp-modes') || st);
       st.parentNode.insertBefore(bar, anchor);
       sayBars.push(bar);
       const zbSay = bar.querySelector('.w480-zone-lb'); if (zbSay) zoneLbs.push(zbSay);
@@ -19534,7 +20273,8 @@
     Object.keys(acts).forEach((k) => { if (k !== 'church') { try { acts[k].deactivate(); } catch (_) {} } });
     computeWx();
     loadWx(true);
-    try { wxTmr = setInterval(() => { if (W.alive && !document.hidden) loadWx(false); }, 60000); } catch (_) {}
+    try { wxRealLoad(); } catch (_) {}
+    try { wxTmr = setInterval(() => { if (W.alive && !document.hidden) { loadWx(false); try { wxRealLoad(); } catch (_) {} } }, 60000); } catch (_) {}
     paintBar();
     /* v4.11.2 · 🎁 출석 도장판 — 🔥 N일 배지 클릭으로 열기 · 도장판이 streak 을 다시 읽으면 헤더·잠금상태 갱신 · 하루 1회 자동 도장 토스트 */
     if (streakEl) streakEl.addEventListener('click', () => { try { openCheckin(); } catch (_) {} try { spClack(0.06); } catch (_) {} });
@@ -19909,7 +20649,10 @@
       get mars3d() { return acts.mars && acts.mars.getState ? acts.mars.getState() : null; },
       get weather() { return { pref: WX.pref, eff: WX.eff, kospi: WX.kospi, btc: WX.btc, pct: WX.pct, src: WX.src }; },
       setWeatherPref(p) { if (WXPREF.indexOf(p) >= 0) { WX.pref = p; try { store('weatherPref', p); } catch (_) {} computeWx(); } return WX; },
-      loadWeather(force) { return loadWx(force !== false); },
+      loadWeather(force) { try { wxRealLoad(); } catch (_) {} return loadWx(force !== false); },
+      /* v4.11.7 · 검수용 — 서울 실제 날씨 코드(WMO) 직접 주입 */
+      wxSetReal(code, isDay) { if (wxRealApply({ code: code, isDay: isDay !== false, t: Date.now() })) { computeWx(); return true; } return false; },
+      wxRealInfo() { return WX.real ? { code: WX.real.code, isDay: !!WX.real.isDay, mode: wxCodeToMode(WX.real.code) } : null; },
       setNick(nick) { try { acts.church.setNick(nick); } catch (_) {} },
       setSex(v) {
         const sx = spSetSex(v);
@@ -19941,14 +20684,20 @@
       get photoStamp() { return SP_STAMP.last; },
       openStyle(on) {
         if (!avPanel) return;
-        if (on && drawer) { drawer.hidden = false; if (gearBtn) gearBtn.setAttribute('aria-expanded', 'true'); }
+        if (on && drawer) { drawer.hidden = false; drawerTab = 'char'; drawer.setAttribute('data-spd-tab', 'char'); if (charBtn) charBtn.setAttribute('aria-expanded', 'true'); if (wxBtn) wxBtn.setAttribute('aria-expanded', 'false'); }
         avPanel.hidden = !on; if (codyBtn) codyBtn.setAttribute('aria-expanded', on ? 'true' : 'false');
       },
-      /* v4.11.1 · ⚙️ 설정·꾸미기 드로어 열기/닫기 */
-      drawer(on) {
+      /* v4.11.1 · ⚙️ 설정·꾸미기 드로어 → v4.11.7 · 날씨/캐릭터 패널 열기/닫기 */
+      drawer(on, tab) {
         if (!drawer) return false;
-        const open = on === undefined ? drawer.hidden : !!on;
-        drawer.hidden = !open; if (gearBtn) gearBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        let open;
+        if (on === undefined) open = drawer.hidden;
+        else open = !!on;
+        drawerTab = open ? (tab || drawerTab || 'wx') : '';
+        drawer.hidden = !open;
+        if (open) drawer.setAttribute('data-spd-tab', drawerTab); else drawer.removeAttribute('data-spd-tab');
+        if (wxBtn) wxBtn.setAttribute('aria-expanded', open && drawerTab === 'wx' ? 'true' : 'false');
+        if (charBtn) charBtn.setAttribute('aria-expanded', open && drawerTab === 'char' ? 'true' : 'false');
         requestAnimationFrame(relayout);
         return open;
       },
@@ -19977,7 +20726,7 @@
           reaction: { key: SAY_FOURTH[W.cur] || 'sayAmen', label: T(SAY_FOURTH[W.cur] || 'sayAmen'), kind: SAY_CHORUS[SAY_FOURTH[W.cur] || 'sayAmen'] || 'amen', keys: sayQuickKeys(W.cur) },
           zoneLabels: zoneLbs.map((el) => ({ key: el.getAttribute('data-zlb'), txt: (el.textContent || '').trim() })),
           chorusSay: CHORUS_SAY,
-          weather: { pref: WX.pref, eff: WX.eff, kospi: WX.kospi, btc: WX.btc, pct: WX.pct, src: WX.src, host: host.dataset.weather || '' },
+          weather: { pref: WX.pref, eff: WX.eff, kospi: WX.kospi, btc: WX.btc, pct: WX.pct, src: WX.src, host: host.dataset.weather || '', prefs: WXPREF.slice(), real: WX.real ? { code: WX.real.code, isDay: !!WX.real.isDay, mode: wxCodeToMode(WX.real.code) } : null },
           streak: { n: STREAK.n, last: STREAK.last, best: STREAK.best || STREAK.n, total: STREAK.total || STREAK.n, label: T('streakDay', { n: STREAK.n }), unlocked: { shades: streakUnlocked('shades').on, dragon: streakUnlocked('dragon').on, crown: streakUnlocked('crown').on } },
           market: { dir: SP_MOOD.dir, pct: SP_MOOD.pct, src: SP_MOOD.src },
           spaces: SP_SPACES.map((s) => s.key),
@@ -21143,9 +21892,9 @@
     sjRound(g, 15, 15, W - 30, H - 30, 17); g.strokeStyle = 'rgba(245,196,81,0.13)'; g.lineWidth = 0.8; g.stroke();
 
     /* 헤더 — 브랜드 · 날짜 */
-    g.beginPath(); g.arc(PAD + 5, brandBase - 4.5, 4, 0, Math.PI * 2); g.fillStyle = '#f2c45c'; g.fill();
+    mlMarkCanvas(g, PAD + 8, brandBase - 5, 8.2, false);
     g.textAlign = 'left'; g.fillStyle = '#f2c45c'; g.font = '850 12.5px ' + FONT;
-    g.fillText(T('brand'), PAD + 14, brandBase);
+    g.fillText(T('brand'), PAD + 22, brandBase);
     g.fillStyle = '#b9a982'; g.font = '700 11.5px ' + FONT; g.textAlign = 'right';
     g.fillText(dateTxt, W - PAD, brandBase);
     const tf = sjFit(g, T('sjShareTitle'), inner - 34, 30, 900, 18);
@@ -23698,8 +24447,10 @@
     g.strokeStyle = 'rgba(245,196,81,0.18)'; g.lineWidth = 1;
     g.beginPath(); g.moveTo(PAD, baseY - 19); g.lineTo(W - PAD, baseY - 19); g.stroke();
     const url = 'https://marketlive.kr';
+    /* v4.11.7 · 금색 점 → 최종 로고 마크(라이브 링) */
+    mlMarkCanvas(g, PAD + 8, baseY - 5, 8.0, false);
     g.textAlign = 'left'; g.font = '650 9.5px ' + FONT; g.fillStyle = '#8a7a57';
-    g.fillText(T('brand') + ' · ' + kstYmd() + ' ' + kstHM() + ' KST', PAD, baseY);
+    g.fillText(T('brand') + ' · ' + kstYmd() + ' ' + kstHM() + ' KST', PAD + 21, baseY);
     g.textAlign = 'right';
     const ft = sjFit(g, '🌐 ' + url, W - PAD * 2 - 168, 13.5, 850, 9.5);
     g.font = '850 ' + ft.size + 'px ' + FONT; g.fillStyle = '#60A5FA';

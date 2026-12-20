@@ -1424,7 +1424,7 @@ async function dramHistory(env, sections) {
    v1.6.0 (사이트 v4.8.0) · 새 엔드포인트 5종
    ─ /hangang        : 한강 기온 (api.ivl.is, 5분 캐시)
    ─ /trend/futures  : 네이버 선물 매매동향 + KV 일별 60거래일 누적
-   ─ /ranking/kr     : 네이버 실시간 랭킹 급등률·거래대금 TOP10 (20초 캐시)
+   ─ /ranking/kr     : 네이버 실시간 랭킹 급등률·거래대금 TOP10 (15초 캐시 · v1.9.16)
    ─ /poll           : KV 1일 1투표 + 한줄 의견 (GET·POST)
    ─ /translate      : 해외 뉴스 한글 번역 (1시간 캐시, GET·POST)
    ═══════════════════════════════════════════════════════════════ */
@@ -4114,8 +4114,9 @@ async function aiChat(env, query, lang, contextData) {
    ══════════════════════════════════════════════════════════════════ */
 const SITE_URL = 'https://marketlive.kr/';
 /* v4.8.14 · 기본 미리보기 이미지 = 최종 확정 4번 VIP OG 배너(1200×630 · 골드 버튼 "실시간 증시 한눈에 보기"). 기사 자체 og:image 가 있으면 그 사진이 우선한다. */
-/* v4.8.20 · 카톡 공유 스크랩 캐시 무효화 — og-banner.png 에 ?v=4820 캐시 버스터 */
-const SHARE_FALLBACK_IMG = 'https://marketlive.kr/og-banner.png?v=4114';
+/* v4.11.7 · 최종 확정 OG 배너(라이브 링 + 한강 야경 + 골드 marketlive.kr) — icons/og-share.png ?v=4.11.7 캐시 버스터.
+   /s 기사·리포트 단축링크 미리보기와 공유 폴백이 모두 이 새 배너를 쓴다(구 og-banner 아이콘 배너 잔존 0). */
+const SHARE_FALLBACK_IMG = 'https://marketlive.kr/icons/og-share.png?v=4.11.7';
 /* v4.9.9l · 카톡·네이버·다음 '인앱 브라우저(사람)' UA가 BOT_UA 에 걸려 302 대신 중간 페이지에서 멈추던 문제 —
    사람 UA 와 겹치는 단어(kakao · naver · daum)를 빼고 실제 미리보기 봇만 남긴다 (kakaotalk-scrap · yeti · naverbot · daumoa). */
 const BOT_UA = /(kakaotalk[-\s_]?scrap|telegram|facebookexternalhit|facebot|twitterbot|slackbot|slack-imgproxy|discordbot|yeti|naverbot|daumoa|googlebot|bingbot|yandex|linkedinbot|pinterest|whatsapp|line-poker|embedly|quora|outbrain|vkshare|w3c_validator|bot\b|crawler|spider|preview|scrap)/i;
@@ -4136,7 +4137,7 @@ function shareImg(url) {
 function shareImgOk(url) {
   const s = String(url || '').trim();
   if (!s || !/^https?:\/\//i.test(s)) return false;
-  if (/og-banner\.png/i.test(s)) return false;
+  if (/og-banner\.png|og-share\.png/i.test(s)) return false;
   return !!safeFetchUrl(s);
 }
 async function shareMeta(target, ctx) {
@@ -6644,7 +6645,7 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders() });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.9.15', site: '4.9.9q', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.9.16', site: '4.9.9q', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           kv: !!env.KIS_KV, ai: !!env.AI, aiModel: AI_OK_MODEL || '', gemini: geminiKeys(env).length, plazaAdmin: !!env.PLAZA_ADMIN_PIN,
           feats: ['hangang', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'plaza/admin', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'prayer/seeds', 'translate', 'ai/chat', 'share', 'report/daily', 'report/cron', 'short', 'report/v484', 'report/8slot', 'report/live', 'report/list', 'fut_intraday', 'fut_night', 'fut_night_close', 'cftc', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'hk_spark'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
@@ -7107,7 +7108,8 @@ export default {
         const market = RANK_MKT[mkey] != null ? RANK_MKT[mkey] : '';
         /* v4.8.26 · limit: 기본 10(홈 위젯) · 100위 모달은 limit=100 */
         const lim = rankLimit(url.searchParams.get('limit'), 10);
-        const d = await cachedJSON('rank_kr_' + type + '_' + (mkey || 'all') + '_' + lim, 20000, async () => {
+        /* v1.9.16 (사이트 v4.11.7) · 급등·거래대금 TOP 10 캐시 20초 → 15초 — 화면 라벨 `실시간 · 네이버·한투` */
+        const d = await cachedJSON('rank_kr_' + type + '_' + (mkey || 'all') + '_' + lim, 15000, async () => {
           let list = null;
           let err = '';
           try { list = await naverRanking(RANK_TYPES[type], market, lim); } catch (e) { err = String((e && e.message) || e); }

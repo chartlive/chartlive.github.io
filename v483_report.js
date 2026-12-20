@@ -9,7 +9,7 @@
    ══════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '4.11.6';
+  var VERSION = '4.11.7';
   var WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
   var DEEPLINK = 'https://marketlive.kr/?nav=report';
   var CACHE_KEY = 'ml.v485.latest';
@@ -1003,6 +1003,8 @@
         hline: function (x, y, w, c) { ops.push({ k: 'line', x: x, y: y, w: w, c: c || LINES }); },
         text: function (x, y, t, font, color, align) { ops.push({ k: 't', x: x, y: y, t: String(t == null ? '' : t), f: font, c: color, a: align || 'left' }); },
         rich: function (x, y, t, font, color) { ops.push({ k: 'r', x: x, y: y, t: String(t == null ? '' : t), f: font, c: color }); },
+        /* v4.11.7 · 최종 로고 마크(라이브 링) */
+        mark: function (x, y, r) { ops.push({ k: 'mark', x: x, y: y, r: r }); },
       };
     }
 
@@ -1103,8 +1105,9 @@
       var p = opsOn(ops);
       var cy = 38;
 
-      /* ── 상단 헤더 ── */
-      p.text(PAD, cy + 26, '📰 마켓라이브 시황 리포트', F(850, 27), BLUE);
+      /* ── 상단 헤더 ── v4.11.7 · 최종 로고 마크(라이브 링) + 타이틀 */
+      p.mark(PAD + 17, cy + 17, 15);
+      p.text(PAD + 40, cy + 26, '마켓라이브 시황 리포트', F(850, 27), BLUE);
       var badgeTxt = meta.icon + ' ' + meta.label;
       var bw = tw(badgeTxt, F(850, 22)) + 38;
       var bx = W - PAD - bw;
@@ -1407,6 +1410,8 @@
       } else if (op.k === 'r') {
         ctx.font = op.f;
         drawRichOn(ctx, op.x, op.y, String(op.t), op.c);
+      } else if (op.k === 'mark') {
+        try { if (window.__ML_MARK) window.__ML_MARK(ctx, op.x, op.y, op.r, false); } catch (_) {}
       }
     });
     var out = [cv];

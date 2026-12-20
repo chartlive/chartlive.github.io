@@ -18,6 +18,42 @@
 ![캡처 — 상세 차트(1080px PNG)](screenshots/v423-cap-chart.png)
 ![캡처 공유 모달](screenshots/v423-modal-390x844.png)
 
+## v4.11.7 🎨 최종 확정 로고 전면 교체 · 🏰 트레이딩룸 2배 확장 + GTA 3인칭 추격 카메라 + 한강 테라스 · 🟢 3D 위 1줄 빠른 바 · ❄️ 눈 날씨·서울 실제 날씨 · ☀️ 모바일 버그 수정 · 🔙 뒤로가기 스택 제거 · 🧹 WebGL 컨텍스트 수명 · 🔥 TOP 10 15초 (2026-12-20)
+
+![v4.11.7 라이브 — 🏰 2배 넓어진 트레이딩룸(밤) · 🟢 3D 위 1줄 빠른 바 [📈 주식|🪙 코인] [🌙 밤|☀️ 낮] · ● LIVE 점 1개 · 📷 무대 안 촬영 버튼](screenshots/v4117-live-tr-night-gta.png)
+![v4.11.7 라이브 — ☀️ 낮 트레이딩룸: 한강 눈부심 수정(스카이라인 선명) + 빠른 바 + 📍 장소 줄 [🌤️ 날씨][👕 캐릭터]](screenshots/v4117-live-tr-day-clean.png)
+![v4.11.7 라이브 — 🏠 홈: 새 헤더 로고 + `실시간 투자자 매매동향` 한 줄 + `실시간 · 네이버·한투` TOP 10 라벨](screenshots/v4117-live-home-fixed.png)
+![v4.11.7 라이브 — 🎨 헤더 새 최종 로고(라이브 링 + 3바 + 빨간 점) 가까이](screenshots/v4117-live-header-logo.png)
+
+- **① 🎨 최종 확정 로고·OG 배너 전면 교체** (사용자 승인 ‘2번 · 라이브 링 + ● LIVE · 실시간 증시·코인 + marketlive.kr’)
+  - 소스: `downloads/final-ml-favicon-base.png`(512 · 마크 전용) · `downloads/final-ml-icon-square.png` · `downloads/final-ml-banner-og.png`(1200×630) → `tools/make_icons_v4117.py` 로 일괄 생성.
+  - **아이콘 10종 재생성**: `favicon.ico`(16/32/48) · `icons/icon-{16,32,48,96,192,512}.png` · `icons/favicon-64.png` · `icons/apple-touch-icon.png`(180) · `icons/icon-maskable-512.png`(내용 0.88배 축소 → 안전원 r≤204 안에만) — **전부 100% 불투명 `#0B111E` 풀블리드(투명 픽셀 0)** → 안드로이드·삼성 인터넷 PWA 스플래시 흰 테두리 0.
+  - **OG/Twitter 이미지**: `icons/og-share.png` · `og-banner.png` 를 새 배너(1200×630 · 하단 노란 줄 없음 · 하단 어두운 톤)로 교체, `index.html` · `en/` · `ja/` · `zh/` · `about.html` · `privacy.html` 의 og:image·twitter:image · JSON-LD image 모두 `?v=4.11.7` · 워커 `SHARE_FALLBACK_IMG` 도 새 배너.
+  - **헤더 브랜드 마크**: `index.html` `.brand-mark` 구 SVG → `<img src="/icons/icon-192.png?v=4.11.7">`(금색 링 섀도) — 앱 크롬도 새 로고와 통일.
+  - **캡처·리포트 워터마크**: `v480_widgets.js` `mlMarkCanvas`(`window.__ML_MARK`) 벡터 마크 — 캡처 카드 브랜드 행 · 홈 카드 미니 캡처 · `app.js` `capLogo`(구 파란 사각형 제거) · 시황 리포트 캡처 헤더(`v483_report.js` `mark` op) 전부 새 로고 마크. 구 금색 점·구 파란 로고 잔존 0.
+- **② 🏰 트레이딩룸 2배 확장(17×17) + 한강 테라스 + GTA 3인칭 추격 카메라 + PBR** (`createTrading3DView` — 요청대로 트레이딩룸 1곳만)
+  - **확장**: 바닥 17×17(구 11×11) · `WL=8.5` · 가구는 클러스터 오프셋(`curG`)으로 새 자리로 이동 — 데스크·6모니터 존(중앙) · 라운지 소파·커피테이블 존(오른쪽) · 벽걸이 TV(뒤 슬랫 월 · 4.5×2.56) · 미니바 아일랜드(통유리 앞) · 침대 존(왼쪽 안쪽) · **한강 테라스**(`buildTerrace()` · 데크·유리 난간·골드 핸드레일·라운지 체어 2·플랜터 3·랜턴 3) · 식물 8 · 파티션.
+  - **파노라마**: 원통 반지름 9.8 → **15.9**(`OUT={R:15.9, TH0:2.86, THL:1.53, H:14.03, CY:3.04, K}`) · 윤슬·유람선·항공기·구름·별·불꽃 반사·빗줄기까지 비례 확대 · **모바일 WebGL 안전**: NPOT WebP 를 `ClampToEdgeWrapping` + 밉맵 끔 + `LinearFilter` + 원통 UV 직접 반전(`flipPanoUV`).
+  - **GTA 스타일 3인칭 추격 카메라**: `followCam()` — 캐릭터 뒤·위(`dist 6.9 · el 0.34 · fov 42`)를 부드럽게 따라오고, 이동 중에는 드래그 중이 아닐 때 서서히 뒤로 정렬(`fcCam.tYaw → 0`). 터치 드래그 360° 오빗·핀치/휠 줌·조이스틱·바닥 탭 이동·근접 배지·`🌃 창밖 뷰 보기` 그대로. 카메라가 실내 벽/바닥을 벗어나지 않게 클램프(x,z ≥ −8.1 · 0.55 ≤ y ≤ 4.25).
+  - **재질·조명 업그레이드(다운로드 0)**: 64×32 등가 CanvasTexture → `PMREMGenerator` 환경맵을 대리석·골드·금속·데스크·프레임·화면 등 선택 재질에만(`envMapIntensity`) · 라디얼 그래디언트 **컨택트 섀도 9곳** · 웜 테라스 라이트(`pTer`) · 캐릭터 키라이트 강화.
+- **③ 🟢 3D 화면 바로 위 1줄 빠른 바 + 📱 모바일 실제 버그 수정**
+  - **빠른 바**: `[📈 주식 | 🪙 코인]`(왼쪽) · `[🌙 밤 | ☀️ 낮]`(오른쪽) — `.w480-tr3-quickbar` 를 3D 무대 바로 위로 이동(390px 한 줄·`nowrap`), 기존 상태와 단일 진실원으로 동기화 · i18n 4개국어.
+  - **낮 한강 눈부심**: 윤슬 `×(1−0.86·thk)` · 불꽃 `fwK = festK·(1−0.6·dayK)`·발사 간격·파티클 수↓ · 광채 `×(1−0.8·thk)` · 낮 구름 0.13 · 파노라마 틴트 — 낮 스카이라인 선명.
+  - **● LIVE 점 2개 → 1개**: 3D 필 내부 `<i>` + `LIVE · HH:MM:SS`(문자 ● 제거).
+  - **매매동향 제목 줄바꿈**: `#hTrendSec .hm-h b{white-space:nowrap}` + 430px 이하 12.4px/gap 4 — 390px 한 줄.
+  - **카운트다운 `3초 후 갱신`**: 자동 갱신은 `AUTO_REFRESH_MS = 5000` 이고 카운트다운이 5→1 을 세는 중간값 — 3000 잔존 없음(검수로 5·1초 왕복 확인).
+  - **헤더 정리**: `⚙️ 설정·꾸미기` 버튼 제거 → `📍 장소` 줄 오른쪽 `[🌤️ 날씨]` `[👕 캐릭터]` · 드로어는 탭(`data-spd-tab`)으로 해당 그룹만 표시 · **📷 촬영 버튼은 3D 무대 안**(`.w480-cap-instage`, 트레이딩은 LIVE 필 아래 `top:33px`)으로 이동.
+- **④ ❄️ 눈 날씨 · 자동 = 서울 실제 날씨(Open-Meteo) · KST 낮/밤 기본**
+  - 수동 선택지 `자동 · ☀️맑음 · 🌧️비 · ❄️눈 · 🎉축제` — 눈은 공용 `spWeatherRig`(260) + 트레이딩룸 전용 `SNOW_N=240` (Points 1 드로우콜, 60fps).
+  - **자동**: `https://api.open-meteo.com/v1/forecast?...current=weather_code,is_day&timezone=Asia%2FSeoul` → `localStorage` 15분 캐시 · 미수신 시 맑음 폴백 · 매핑 `71–77·85–86=눈`, `51–67·80–82·95–99=비`, 그 외 맑음 · 칩 `서울 ☀️/🌙 맑음` 등.
+  - **낮/밤 기본값**: 저장값(`tr3Theme`)이 없으면 KST `06:30–18:00` 낮, 그 외 밤.
+- **⑤ 🔙 뒤로가기 스택 제거 · 🧹 WebGL 컨텍스트 수명 관리**
+  - 탭 전환은 `history.replaceState`(활성 항목 해시만 교체) · 가드 항목은 뒤에 1칸뿐 · `pushState` 는 오직 실제 제스처 안에서 딱 1번 — 비홈 탭에서 뒤로 1번 → 홈 · 홈에서 1번 → ‘한 번 더 누르면 종료’ 토스트 · 오버레이 열려 있으면 먼저 닫기.
+  - 7개 3D 공간: `activate()` 에서만 `bootView()`(Three.js 뷰 생성) · `deactivate()` → `releaseView()` — RAF 취소 · Resize/IntersectionObserver 해제 · 씬 전체 geometry/material/texture `dispose()` · `renderer.dispose()` + `forceContextLoss()` · 캔버스 새것으로 교체(부팅 시퀀스 토큰으로 늦게 온 콜백 폐기).
+  - `webglcontextlost` → `preventDefault()` + 어두운(`#0B111E`) `화면을 다시 불러오는 중…` + `[🔄 다시 열기]`(흰 상자·깨진 아이콘 0) · 1초 뒤 자동 재생성 · `webglcontextrestored` → 즉시 재생성.
+- **⑥ ⚡ `급등·거래대금 TOP 10` 15초 캐시** — 워커 `v1.9.16` `/ranking/kr` TTL 20000 → **15000** · 화면 라벨 `실시간 · 네이버·한투`(4개국어) · `?` 도움말 “약 15초마다 조용히 갱신” · 배포 완료(`chartlive-proxy`, `/health` v1.9.16 · `Cache-Control: public, max-age=15`).
+- **검수** (`tests/verify_v4117.py`, 390×844): 로컬·라이브 동일 스크립트 — 아이콘 불투명·maskable 안전원 · OG 새 배너 · 헤더 마크 · 빠른 바 위치/동작 · 낮 눈부심 픽셀 · ● LIVE 1점 · 매매동향 한 줄 · `실시간 · 네이버·한투` · GTA 추격 카메라 추적 · 17×17 파노라마 · 눈 날씨 · WebGL 컨텍스트 계수(왕복 2바퀴 → 동시 1개) · 컨텍스트 유실 자동 복구 · 뒤로가기 1번→홈/토스트.
+
 ## v4.11.6 🌃 시그니엘 60층 실사 한강 파노라마·살아 숨 쉬는 창밖 모션·날씨 연동 · 🌃 창밖 뷰 보기 · 🔐 풀화면 관제센터 (#admin) · 📷 홈 카드 미니 캡처 5곳 (2026-12-20)
 
 ![v4.11.6 라이브 — 🌃 트레이딩룸 통유리 창밖 시그니엘 60층 실사 한강 파노라마(밤) · 창밖 뷰 보기](screenshots/v4116-live-tr3-nightview.png)
