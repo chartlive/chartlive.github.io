@@ -534,7 +534,8 @@ async def runtime(p, base, tag, is_live, spaces=None):
             name = f"v4120-{tag}-{shot_suffix}.png"
             pth = os.path.join(OUT, name)
             okshot = await shot(pg, pth)
-            shot_paths[key] = {"path": pth, "el": round(csS.get("el") or 0, 2), "dist": round(csS.get("dist") or 0, 1), "overlay": ovl, "shot": okshot}
+            ovl2 = await pg.evaluate("() => { const el = document.querySelector('.w480-sp-pane.on .w480-gl-lost'); return !!(el && !el.hidden); }")
+            shot_paths[key] = {"path": pth, "el": round(csS.get("el") or 0, 2), "dist": round(csS.get("dist") or 0, 1), "overlay": bool(ovl or ovl2), "shot": okshot}
             await pg.evaluate("() => window.__ML_SPACES.setFull(false)")
             await pg.wait_for_timeout(350)
 
