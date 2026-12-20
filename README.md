@@ -44,7 +44,7 @@
   - `🌊 한강 수온` · `📊 실시간 투자자 매매동향` · `🪙 김치프리미엄` · `😨 크립토 공포·탐욕` · `📉 증시 변동성 (VIX)` 카드 제목 옆 작은 `[📷]` — 누르면 그 카드만 다크&골드 캡처 카드(1080px PNG)로 저장·공유, 하단 **`🌐 https://marketlive.kr`** 워터마크 포함.
 - **④ 보존·버전**: `google4c106aeff053445f.html` 유지 · `google-site-verification` 3개 · `naver-site-verification` 2개 · `worker/index.js` 미수정 · 남의 `screenshots/` 스테이징 0 · `chartlive.github.io` 런타임 0건.
   - 버전 일괄: `app.js v4.11.6` · `index.html ?v=4.11.6` · `sw.js ml-v4.11.6`(SHELL 에 파노라마 WebP 2장 추가) · `v480_widgets.js 4.11.6` · `v483_report.js 4.11.6` · `manifest*.json` · `en/ja/zh` · `NOTICE_LATEST = '4.11.6'` 공지 최상단 4개국어.
-- **검수** (`tests/verify_v4116.py`, 390×844): 로컬·라이브 동일 기준 — JS 예외 0 · 가로 넘침 0 · 밤/낮 파노라마 로딩 · `창밖 뷰 보기`(ESC·구역 이동 복귀 · 패럴랙스) · 비/축제 날씨 픽셀 변화 · 버전 5번 탭 `#admin` 오픈 · 홈 미니 캡처 5곳 동작.
+- **검수** (`tests/verify_v4116.py`, 390×844): 로컬 **PASS 84 · FAIL 0** · 라이브 **PASS 85 · FAIL 0** — JS 예외 0 · 가로 넘침 0 · 밤/낮 파노라마 로딩 · `창밖 뷰 보기`(ESC·구역 이동 복귀 · 패럴랙스) · 비/축제 날씨 픽셀 변화 · 버전 5번 탭 `#admin` 오픈 · 홈 미니 캡처 5곳 동작.
   - 이 환경은 셸 1회 300초 제한이라 `--shard a`(정적+홈 미니 캡처+관제센터) → `--shard b --skip-static`(트레이딩룸 파노라마·뷰·날씨) → `--merge` 순서로 나눠 돌린다.
   - 리포트: `screenshots/v4116-local-report.json` · `screenshots/v4116-live-report.json`
   - 스크린샷: `v4116-live-tr3-nightview.png` · `v4116-live-tr3-rain.png` · `v4116-live-admin-dash.png` · `v4116-live-home-minicap.png`
