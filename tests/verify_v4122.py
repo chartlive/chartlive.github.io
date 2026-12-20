@@ -247,15 +247,18 @@ async def wait_chart(pg, id, range, ms=25000):
             """([id, range]) => typeof CH !== 'undefined' && CH.item && CH.item.id === id && CH.range === range
                  && !CH.busy && CH.candles && CH.candles.length > 2 && CH.qsrc === 'inv'""",
             arg=[id, range], timeout=ms)
-        # maybeLiveTick 은 다음 시세 틱에 마지막 봉을 상단 현재가로 맞춘다 — 최대 9초 기다려 확인
+        # maybeLiveTick 은 다음 시세 틱의 paint 에서 마지막 봉·범례를 상단 현재가로 맞춘다 — 최대 9초 기다려 확인
         try:
             await pg.wait_for_function(
                 """(id) => { const q = state.quotes[id], cs = CH.candles || [], l = cs[cs.length - 1];
-                     return !!(q && l && Math.abs(l.c - q.p) <= Math.max(0.02, q.p * 2e-5)); }""",
+                     if (!(q && l && Math.abs(l.c - q.p) <= Math.max(0.02, q.p * 2e-5))) return false;
+                     const s = fmt(q.p, dpOf(CH.item, q.p));
+                     const lg = document.querySelector('#chartLegend'), dp = document.querySelector('#dPrice');
+                     return !!(lg && dp && lg.textContent.replace(/\\s+/g, '').includes(s)
+                               && dp.textContent.replace(/\\s+/g, '').includes(s)); }""",
                 arg=id, timeout=9000)
         except Exception:
             pass
-        await pg.wait_for_timeout(250)
         return True
     except Exception:
         return False
@@ -279,7 +282,7 @@ async def runtime(p, base, tag, is_live):
         ok = await wait_chart(pg, sid, "D")
         s = await pg.evaluate(STATE_JS, sid)
         q, last = s["q"], s["last"] or {}
-        tol = max(0.02, (q["high"] or 0) * 2e-5)
+        tol = 0.03
         check(f"[{tag}] {nm}({sid}) 일봉 — 차트 출처 '{s['src']}' (qsrc={s['qsrc']}) · 캔들 {s['n']}개 · 오류 0",
               ok and s["src"].startswith("인베스팅 · 일봉") and s["qsrc"] == "inv" and s["n"] > 100 and not s["msg"] and s["msgHidden"],
               {"src": s["src"], "n": s["n"], "msg": s["msg"]})
@@ -306,7 +309,7 @@ async def runtime(p, base, tag, is_live):
               ok2 and s2["src"].startswith("인베스팅 · 15분") and s2["qsrc"] == "inv" and s2["n"] > 100 and not s2["msg"] and s2["msgHidden"],
               {"src": s2["src"], "n": s2["n"], "msg": s2["msg"]})
         check(f"[{tag}] {nm} 15분봉 — 마지막 봉 종가 {last2.get('c')} = 상단 현재가 {q2['p']} · 봉 시가 {last2.get('o')} · 봉 고가 {last2.get('h')} · 봉 저가 {last2.get('l')} (봉 하락 {((1 - (last2.get('c', 0) / last2.get('o', 1))) * 100):.2f}%)",
-              abs(last2.get("c", 0) - q2["p"]) <= max(0.02, q2["p"] * 2e-5)
+              abs(last2.get("c", 0) - q2["p"]) <= 0.03
               and last2.get("h", 0) <= q2["high"] + tol and last2.get("l", 0) >= q2["low"] - tol
               and last2.get("c", 0) >= last2.get("o", 0) * 0.99,
               {"candle": last2, "top": q2})

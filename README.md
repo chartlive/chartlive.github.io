@@ -18,6 +18,25 @@
 ![캡처 — 상세 차트(1080px PNG)](screenshots/v423-cap-chart.png)
 ![캡처 공유 모달](screenshots/v423-modal-390x844.png)
 
+## v4.12.2 📈 미국 지수 선물 4종 차트 = 인베스팅닷컴 CFD OHLC 통일 · 가짜 폭락 음봉 제거 · [P0] /stocks/kr 장전 502 수정 (2026-12-21, `c5ffafa`)
+
+![v4.12.2 라이브 — 나스닥100 선물 15분봉 (상단 27,905.50 = 차트 종가 27,905.50, 가짜 폭락 봉 없음)](screenshots/v4122-live-nqf-15m.png)
+![v4.12.2 라이브 — 나스닥100 선물 일봉 (봉 시가 27,805.60·고가 27,915.00·저가 27,805.60·종가 27,889.20 = 상단 값)](screenshots/v4122-live-nqf-day.png)
+![v4.12.2 라이브 — S&P500 선물 15분봉](screenshots/v4122-live-esf-15m.png)
+![v4.12.2 라이브 — 다우 선물 15분봉](screenshots/v4122-live-ymf-15m.png)
+
+- **🔍 원인** — 미국 지수 선물 4종(`it.src==='inv'`: `nqf` 나스닥100 · `esf` S&P500 · `ymf` 다우 · `rtyf` 러셀2000)은 상단 시세를 인베스팅닷컴 CFD(US Tech 100 27,8xx)로 받는데, 차트는 CNBC 실물 근월물(@ND.1 28,1xx) 캔들에 `maybeLiveTick()` 이 인베스팅 현재가를 그대로 덮어써 08:00 개장 직후 차트 오른쪽 끝에 **-300pt 가짜 폭락 장대음봉**이 생겼다.
+- **📈 위·아래 100% 같은 출처 — 인베스팅닷컴 차트 OHLC (워커 v1.9.21)**
+  - 인베스팅닷컴 공개 차트 API `endpoints.investing.com/pd-instruments/v1/instruments/{pairId}/charts/candles/{tf}?limit=N` 이 Cloudflare Worker·로컬 모두 200 OK(실측: `api.investing.com`·`tvc4` 는 403/400). pairId `1175151`(US Tech 100)·`1175153`(US 500)·`1175152`(US 30)·`1174944`(US 2000), tf 전 주기(pt1m·pt3m·pt5m·pt15m·pt30m·pt1h·pt2h·pt4h·p1d·p1w·p1m) OK.
+  - 워커 `/investing/candles?id=nqf|esf|ymf|rtyf&tf=pt15m&limit=500` — 인베스팅 CFD 캔들 그대로 중계(엣지·메모리 캐시: 분봉 12초 · 일·주·월봉 60초, 실패 시 직전 성공값).
+  - `app.js` `invCandles()` — inv 4종은 인베스팅 차트만 쓴다(CNBC·Yahoo·선 폴백도 금지). `src` 표시는 `인베스팅 · 15분`/`인베스팅 · 일봉`. 일·주·월봉은 00:00Z 날짜를 KST 자정 라벨로 옮기고 년봉은 월봉을 해 단위 합산.
+  - `maybeLiveTick()` 가드 — `it.src==='inv' && CH.qsrc!=='inv'` 이면 봉 패치 금지(출처 다른 봉에 인베스팅 시세를 절대 덮지 않음). 같은 출처(인베스팅 봉)에는 기존처럼 마지막 봉 종가를 상단 현재가로 맞춘다.
+  - **실측 일치** (라이브 08:31): 나스닥100 일봉 봉 고가 27,915 = 상단 고가 · 봉 저가 27,805.60 = 상단 저가 · 종가 27,889.20 = 상단 현재가 · 시가 27,805.60=당일 시가, 15분봉 종가 27,905.50 = 상단 현재가. S&P500 7,314.90 / 다우 49,642.00 / 러셀2000도 동일(4종 모두 PASS).
+- **🩹 [P0] `/stocks/kr` 502 수정** — 장전에 네이버 하락률 랭킹 1개가 비면 `naverStkRanking()` 이 throw → 전체 502였음. 빈 배열 허용(`return arr`) + `stkKrRaw()` `Promise.all` → `Promise.allSettled`(실패 항목은 `[]`). 실측 `curl '/stocks/kr?sort=cap&limit=5'` → HTTP 200 · `ok:true` · 삼성전자·SK하이닉스 등 5종.
+- **버전 4.12.2** — `VERSION`, `sw.js` `ml-v4.12.2`, 전 `?v=4.12.2`, 공지사항 최상단 v4.12.2(4개국어), 워커 v1.9.21.
+- **검수 `tests/verify_v4122.py`** (390×844): 로컬 **PASS 53 · FAIL 0** · 라이브 **PASS 53 · FAIL 0** · JS 예외 0 · 가로 넘침 0 · 4종 일봉/15분봉 가짜 폭락 봉(단일 봉 -1% 이상) 0.
+  - 라이브 스크린샷: `screenshots/v4122-live-nqf-15m.png` · `v4122-live-nqf-day.png` · `v4122-live-esf-15m.png` · `v4122-live-ymf-15m.png` (+ 리포트 2종)
+
 ## v4.12.1 📲 공유 링크 앱에서 열기 · 🔙 뒤로가기 가드 재설계 · 📢 공지사항 간소화 · ❓ 물음표 정렬 · 🤖 AI 비서 전망 인텐트 (2026-12-21, `b80d887`)
 
 ![v4.12.1 라이브 — 설정 공지사항 옆 물음표 정렬](screenshots/v4121-live-settings-notice-q.png)
