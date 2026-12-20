@@ -157,6 +157,15 @@ def img_of(durl):
     return Image.open(io.BytesIO(base64.b64decode(durl.split(',')[1]))).convert("RGB")
 
 
+def img_blank(im):
+    """캔버스가 비었는지(컨텍스트 손실 → 검은 화면) — 평균 밝기로 판정."""
+    try:
+        px = im.resize((24, 18)).convert("L").getdata()
+        return (sum(px) / len(px)) < 6
+    except Exception:
+        return True
+
+
 def diff_im(ia, ib):
     pa, pb = ia.load(), ib.load()
     w, h = ia.size
@@ -231,7 +240,7 @@ async def _one_action(pg, api, sel, i, k, sp):
     await pg.evaluate("""([sel, i]) => { document.querySelectorAll(sel)[i].scrollIntoView({block:'center'}); }""", [sel, i])
     await pg.wait_for_timeout(230)
     pre, _ = await snap(pg, api)
-    if pre is None or await ctx_lost(pg):
+    if pre is None or await ctx_lost(pg) or img_blank(pre):
         return None
     await pg.evaluate("""([sel, i]) => { document.querySelectorAll(sel)[i].click(); }""", [sel, i])
     best, best_u = 0.0, None
@@ -340,8 +349,14 @@ async def _trading_run(b, base, tag):
     ctx, pg, errs, bad = await open_space(b, base, 'trading')
     out = []
     try:
-        base_img, _ = await snap(pg, api)
-        if base_img is None:
+        # 첫 프레임이 그려질 때까지 잠깐 기다린다 (라이브 느린 회선 대비)
+        base_img = None
+        for _ in range(10):
+            base_img, _ = await snap(pg, api)
+            if base_img is not None and not img_blank(base_img) and not await ctx_lost(pg):
+                break
+            await pg.wait_for_timeout(500)
+        if base_img is None or img_blank(base_img) or await ctx_lost(pg):
             return None
         # 1) 구역 이동 5곳 — 버튼 클릭(걷기 시작·zone 변경) 확인 → 도착 즉시 처리(zoneNow) → 카메라 이동 대기
         for z in ['desk', 'bed', 'sofa', 'bar', 'window']:
@@ -353,9 +368,11 @@ async def _trading_run(b, base, tag):
             await pg.wait_for_timeout(2100)
             st2 = await pg.evaluate("() => { const g = window.__ML_TRADING3D.getState(); return { pose: g.pose, zone: g.zone }; }")
             im, _ = await snap(pg, api)
-            if im is None or await ctx_lost(pg):
+            if im is None or await ctx_lost(pg) or img_blank(im):
                 return None
             d = diff_im(base_img, im)
+            if d <= 0.01:
+                return None
             exp_pose = 'sit' if z == 'desk' else z
             out.append((f"[{tag}] trading  구역 {z:6s} 버튼 클릭 → zone={st['zone']} · 도착 포즈 '{st2['pose']}' · 픽셀·카메라 변화 {d:5.2f}% (≥25%)",
                         bool(clicked and d >= 25 and st2['pose'] == exp_pose), (round(d, 2), st2['pose'])))
@@ -367,9 +384,11 @@ async def _trading_run(b, base, tag):
             await pg.evaluate("(a) => document.querySelector('.w480-sp-pane.on .w480-tr3-ctx [data-act=\"' + a + '\"]').click()", a)
             await pg.wait_for_timeout(520)
             post, _ = await snap(pg, api)
-            if pre is None or post is None or await ctx_lost(pg):
+            if pre is None or post is None or await ctx_lost(pg) or img_blank(pre) or img_blank(post):
                 return None
             d = diff_im(pre, post)
+            if d <= 0.01:
+                return None
             stt = await pg.evaluate("() => { const g = window.__ML_TRADING3D.getState(); return { pose: g.pose, act: g.act }; }")
             out.append((f"[{tag}] trading  데스크 {a:6s} → pose='{stt['pose']}' · 픽셀 변화 {d:5.2f}% (≥1.5%)", bool(d >= 1.5 and stt['pose'] == a), d))
             await pg.wait_for_timeout(250)
@@ -381,9 +400,11 @@ async def _trading_run(b, base, tag):
             await pg.evaluate("(a) => document.querySelector('.w480-sp-pane.on .w480-tr3-ctx [data-act=\"' + a + '\"]').click()", a)
             await pg.wait_for_timeout(650)
             post, _ = await snap(pg, api)
-            if pre is None or post is None or await ctx_lost(pg):
+            if pre is None or post is None or await ctx_lost(pg) or img_blank(pre) or img_blank(post):
                 return None
             d = diff_im(pre, post)
+            if d <= 0.01:
+                return None
             out.append((f"[{tag}] trading  소파 {a:7s} → TV 화면 변화 {d:5.2f}% (≥3%)", bool(d >= 3), d))
         # 4) 바 음료 (컵·증기)
         await pg.evaluate("() => { window.__ML_TRADING3D.zoneNow('bar'); }")
@@ -393,9 +414,11 @@ async def _trading_run(b, base, tag):
             await pg.evaluate("(a) => document.querySelector('.w480-sp-pane.on .w480-tr3-ctx [data-act=\"' + a + '\"]').click()", a)
             await pg.wait_for_timeout(600)
             post, _ = await snap(pg, api)
-            if pre is None or post is None or await ctx_lost(pg):
+            if pre is None or post is None or await ctx_lost(pg) or img_blank(pre) or img_blank(post):
                 return None
             d = diff_im(pre, post)
+            if d <= 0.01:
+                return None
             out.append((f"[{tag}] trading  바 {a:6s} → 컵·증기 변화 {d:5.2f}% (≥1%)", bool(d >= 1.0), d))
         # 5) 미니게임(5초 급등/급락) · 모니터 설정 버튼 (DOM 오버레이)
         await pg.evaluate("() => { const e = document.querySelector('.w480-sp-pane.on .w480-tr3-guessbtn'); e.scrollIntoView({block:'center'}); e.click(); }")

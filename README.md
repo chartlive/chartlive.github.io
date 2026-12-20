@@ -43,7 +43,8 @@
   - Playwright 390×844 실클릭 — 예배당 9 · 법당 9 · 트레이딩룸 구역 5 + 문맥행동 10 + 오버레이 2 · 화성 5 · 한강 9(미니게임 제외) = **모든 행동에서 3D 픽셀 변화 확인**. 버튼만 눌리고 화면이 안 바뀌던 것은 위 ①(불꽃놀이) · ②(오르간) · ④(종이배·자판기) 였고 이번에 전부 실제 3D 동작으로 고침.
 - **➕ 네이버 서치어드바이저 2번째 소유확인 메타태그**: `index.html` 기존 `naver-site-verification` 바로 아래에 `021ea983846ee32fa5528f86e4fbe1ed4fd75675` 추가(기존 태그 유지).
 - **버전**: `app.js v4.11.3` · `index.html ?v=4.11.3` · `sw.js ml-v4.11.3` · `v480_widgets.js 4.11.3` · 공지 타임라인 최신 `v4.11.3`.
-- **검수** (`tests/verify_v4113.py`, 390×844): 정적 + 로컬/라이브 전수검수 · JS 예외 0 · 사이트 리소스 오류 0 · 가로 넘침 0.
+- **검수** (`tests/verify_v4113.py`, 390×844): 로컬 **PASS 110 · FAIL 0** · 라이브 **PASS 90 · FAIL 0** · JS 예외 0 · 사이트 리소스 오류 0 · 가로 넘침 0.
+  - 이 환경은 셸 1회 300초 제한이라 `--shard a`(정적+불꽃놀이+예배당+법당) → `--shard b`(화성+한강+트레이딩룸) → `--merge` 순서로 나눠 돌린다(인자 없이 실행하면 전부 한 번에). SwiftShader 저프레임에서 WebGL 컨텍스트가 가끔 끊기면 페이지를 새로 열어 같은 행동만 재시도하고, 컨텍스트 손실을 실패로 세지 않는다.
   - 리포트: `screenshots/v4113-local-report.json` · `screenshots/v4113-live-report.json` · 행동별 픽셀 변화: `screenshots/v4113-{local,live}-actions.json`
   - 스크린샷: `v4113-live-hanriver-fireworks.png` · `v4113-live-chapel-organ.jpg` · `v4113-live-chapel-bell.jpg` · `v4113-live-hangang-boat.jpg` (+ `v4113-live-hangang-vending.jpg`).
 
