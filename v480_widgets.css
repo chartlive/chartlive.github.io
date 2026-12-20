@@ -2152,3 +2152,56 @@ html.acon-lock, html.acon-lock body{ overflow:hidden; }
 .w480-sp-world.fs .w480-fs-sec .w480-tr3-zones .w480-actbtn{ height:36px; font-size:11px; }
 .w480-sp-world.fs .w480-fs-sec .w480-tr3-ctx{ grid-template-columns:repeat(3, minmax(0,1fr)); }
 .w480-sp-world.fs .w480-fs-sec .w480-zone-lb{ display:block; }
+
+/* ══════════════════════════════════════════════════════════════════════
+   v4.11.9 · ⛶ 전체화면 UI 정리 — 하단 스택(무대·시트·독) 한 줄기 flex 흐름 ·
+   📍 장소 ▾ 장소 전환 오버레이 · 미니게임 결과 바·힌트가 독에 가리지 않는다
+   ══════════════════════════════════════════════════════════════════════ */
+/* ① 하단 독을 absolute 오버레이에서 흐름(flex) 맨 아래 고정 바를 변경.
+   무대(.w480-pr-3d) → 드로어 시트(.w480-fs-sheet) → 독(.w480-fs-dock) 순서로 쌓여
+   어떤 상태 문구·결과 바·힌트도 독 버튼 뒤에 겹치지 않는다 */
+.w480-sp-world.fs .w480-fs-sheet{
+  flex:0 0 auto; position:relative; left:auto; right:auto; bottom:auto; z-index:40; margin:0;
+  max-height:min(42vh, 330px); border-radius:14px 14px 0 0; box-shadow:0 -6px 18px rgba(0,0,0,.42);
+}
+.w480-sp-world.fs .w480-fs-dock{
+  flex:0 0 auto; position:relative; right:auto; bottom:auto; z-index:45;
+  display:flex; justify-content:flex-end; align-items:center; gap:6px;
+  padding:8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+  background:linear-gradient(180deg, rgba(12,9,20,.96), rgba(6,5,12,.99));
+  border-top:1px solid rgba(255,214,130,.22);
+}
+/* 독이 화면 맨 아래를 차지하므로 조이스틱·힌트는 이제 '무대' 안쪽 하단에만 자리한다 */
+.w480-sp-world.fs .w480-pr-joy{ bottom:14px; }
+.w480-sp-world.fs .w480-pr-3dhint{ bottom:10px; }
+/* 🪙 동전 줍기 패널·결과 바가 무대 아래를 쓰는 동안엔 조이스틱·힌트가 비켜난다(겹침 0) */
+.w480-sp-world.fs .w480-pr-3d.st-coin-on .w480-pr-joy,
+.w480-sp-world.fs .w480-pr-3d.st-coin-on .w480-pr-3dhint{ display:none !important; }
+/* ② 📍 장소 ▾ — 평소엔 일반 라벨, 전체화면에선 토글 필 */
+.w480-sp-placelb{
+  appearance:none; -webkit-appearance:none; padding:0; border:0; background:none; margin:0;
+  font-family:inherit; line-height:1.2;
+  cursor:default; -webkit-tap-highlight-color:transparent; touch-action:manipulation;
+}
+.w480-sp-placelb .w480-sp-placaret{ display:none; font-style:normal; margin-left:3px; font-size:9px; line-height:1; }
+.w480-sp-world.fs .w480-sp-placelb{
+  display:inline-flex; align-items:center; min-width:0; height:26px; padding:0 10px; border-radius:999px;
+  font-size:10.5px; letter-spacing:-.35px; color:#ffe7b0;
+  background:rgba(255,205,110,.10); border:1px solid rgba(241,196,90,.46);
+  box-shadow:inset 0 1px 0 rgba(255,232,170,.08); cursor:pointer;
+}
+.w480-sp-world.fs .w480-sp-placelb .w480-sp-placaret{ display:inline-block; transition:transform .16s ease; }
+.w480-sp-world.fs .w480-sp-placelb:active{ transform:scale(.96); }
+.w480-sp-world.fs .w480-sp-placelb[aria-expanded="true"]{
+  color:#1a1206; background:linear-gradient(120deg, #ffe08a, #f0b94a); border-color:rgba(255,236,180,.9);
+  box-shadow:0 0 12px rgba(245,196,81,.28);
+}
+.w480-sp-world.fs .w480-sp-placelb[aria-expanded="true"] .w480-sp-placaret{ transform:rotate(180deg); }
+/* ③ 장소 탭 오버레이 — 📍 장소 ▾ 를 누르면 상단 바 아래로 7개 장소 탭(4+3)이 떠오른다 */
+.w480-sp-world.fs.sp-tabs-open .w480-sp-tabs{
+  display:grid; position:absolute; left:8px; right:8px; top:calc(100% + 6px); z-index:80;
+  padding:8px; border-radius:14px; gap:4px;
+  background:linear-gradient(180deg, rgba(18,14,30,.97), rgba(9,7,18,.98));
+  border:1px solid rgba(255,214,130,.5); box-shadow:0 14px 34px rgba(0,0,0,.62);
+  -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
+}

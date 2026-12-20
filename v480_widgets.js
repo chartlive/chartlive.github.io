@@ -45,7 +45,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '4.11.8';
+  const VERSION = '4.11.9';
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
   /* ── 전역 ctx ─────────────────────────────────────────── */
@@ -3780,9 +3780,15 @@
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.11.8';
+  const NOTICE_LATEST = '4.11.9';
   const NOTICE_LS = 'ml.noticeReadVer';
   const NOTICES = [
+    { ver: 'v4.11.9', date: '2026.12.20', t: ["⛶ 전체화면 미니게임·독 겹침 수정 · 📍 장소 ▾ 장소 전환 · 🌃 길바닥 밤하늘 배경 · 🪙 컵라면 소품 제거", "⛶ fullscreen minigame/dock overlap fix · 📍 Place ▾ room switcher · 🌃 Street night-sky backdrop · 🪙 cup-noodle prop removed", "⛶ 全屏小游戏与底部栏重叠修复 · 📍 地点 ▾ 切换器 · 🌃 街头夜空背景 · 🪙 移除杯面道具", "⛶ 全画面ミニゲームと下段ドックの重なり修正 · 📍 場所 ▾ 切替 · 🌃 路地の夜空背景 · 🪙 カップ麺小物を削除"], it: [
+      ["전체화면에서 미니게임 결과(`동전을 다 놓쳤어요`)나 안내 문구가 하단 독 [💬 말풍선] [✨ 행동] [🎮 미니게임] 뒤에 겹쳐 보이던 문제를 고쳤어요. 이제 3D 무대 · 드로어 시트 · 독이 위에서 아래로 차례로 쌓여 어떤 상태 문구도 독 뒤에 가려지지 않아요.", "전체화면 왼쪽 위 `📍 장소 ▾` 를 누르면 7개 장소 탭이 오버레이로 떠요. 다른 장소를 고르거나 다시 누르면 닫히고, 시트를 열어도 조이스틱은 무대 안에 그대로 보여요.", "길바닥 깡통촌 위쪽 빈 검은 하늘을 밤하늘 그라데이션 · 별 · 원경 건물 실루엣 · 먼 가로등 불빛으로 채우고 카메라 구도를 살짝 조정했어요. 4.11.8에서 버튼만 빼고 남아 있던 컵라면 소품 상자도 지웠어요."],
+      ["Fixed the fullscreen mini-game result and hint text rendering behind the bottom dock ([Bubbles] [Actions] [Minigame]). The 3D stage, drawer sheet and dock now stack top to bottom so no status text hides behind the dock buttons.", "Tap `📍 Place ▾` at the top-left in fullscreen to open the seven-room switcher as an overlay. Pick a room or tap again to close; the joystick stays visible inside the stage even with a sheet open.", "Filled the empty black sky above Street Shanty Town with a night gradient, stars, distant building silhouettes and a warm far streetlight glow, with a slight camera reframe. Removed the leftover cup-noodle prop box (its button was dropped in 4.11.8)."],
+      ["修复全屏下小游戏结果(`硬币全掉了`)和提示文字重叠在底部栏 [气泡][动作][小游戏] 后面的问题。3D 舞台、抽屉面板与底部栏现在从上到下依次排列，任何状态文字都不会被底部按钮遮挡。", "全屏时点击左上角 `📍 地点 ▾`，7 个地点标签会以浮层弹出。选择地点或再次点击即关闭；打开面板时摇杆仍在舞台内可见。", "用夜空渐变、星星、远处建筑剪影和远方路灯暖光填满街头穷窝上方空荡的黑天，并略微调整了镜头构图。还移除了 4.11.8 中只剩按钮删掉的杯面道具箱。"],
+      ["全画面でミニゲームの結果(`コインを全部落とした`)や案内文が下段ドック [吹き出し][アクション][ミニゲーム] の後ろに重なっていた問題を修正しました。3D ステージ・ドロワーシート・ドックが上から下へ順に積まれ、状態文がドックの後ろに隠れなくなります。", "全画面の左上 `📍 場所 ▾` を押すと、7 つの場所タブがオーバーレイで開きます。場所を選ぶか、もう一度押すと閉じます。シートを開いてもスティックはステージ内に見えたままです。", "路上のボロ村の上の空っぽな黒い夜空を、夜空のグラデーション・星・遠くのビル影・遠方の街灯の灯りで埋め、カメラ構図も少し整えました。4.11.8 でボタンだけ外して残っていたカップ麺の小物箱も削除しました。"],
+      ] },
     { ver: 'v4.11.8', date: '2026.12.20', t: ["🕹 트레이딩룸 조이스틱·카메라 안정화 · 🖥️ 모니터 잔상 제거 · 📰 신문지 덮기=길바닥에 눕기 · 🙏 구걸하기 큰절 · ⛶ 전체화면 게임형 레이아웃 · 🗓 주말 NPC 멘트", "🕹 Trading-room joystick & camera smoothing · 🖥 clean monitor ghost text · 📰 newspaper = lie down on the street · 🙏 beg deep bow · ⛶ game-like fullscreen layout · 🗓 weekend NPC lines", "🕹 交易室摇杆·镜头稳定 · 🖥 显示器残影修复 · 📰 盖报纸=躺街头 · 🙏 乞讨大礼 · ⛶ 全屏游戏化布局 · 🗓 周末NPC台词", "🕹 トレードルームのスティック・カメラ安定化 · 🖥 モニター残像修正 · 📰 新聞紙＝路上に寝る · 🙏 物乞いの深いお辞儀 · ⛶ 全画面ゲーム型レイアウト · 🗓 週末NPC台詞"], it: [
       ["🕹 트레이딩룸에서 조이스틱을 좌우·아래로 밀어도 이제 카메라가 획획 돌지 않아요. 이동 방향은 지금 보고 있는 카메라 기준이고, 캐릭터는 완만하게 몸을 돌리며, 화면을 끌어 돌리는 감도도 60%로 부드러워졌어요. 바닥 탭 이동과 `창밖 뷰 보기`는 그대로예요.", "🖥 낮 모드에서 모니터 유리에 반투명 글자가 겹쳐 보이던 잔상을 없앴어요. 6대 모니터가 밤·낮 모두 깔끔하게 읽혀요.", "📰 길바닥 `신문지 덮기`는 이제 길바닥에 등 대고 누워 신문지를 가슴~턱까지 덮고 오들오들 떨어요. `컵라면` 버튼을 빼고 그 자리에 🙏 `구걸하기`를 넣었어요 — 무릎 꿇고 상체·머리를 바닥까지 숙였다가 일어나 다시 절하고, 앞에 둔 깡통이 짤랑짤랑 뛰어요. 걷기 시작하면 자연스럽게 일어서요.", "⛶ 전체화면은 모바일 게임처럼 3D 무대가 화면 대부분을 채우고 조이스틱이 엄지 닿는 화면 아래쪽에 자리해요. 말풍선·행동·미니게임은 오른쪽 아래 [💬 말풍선][✨ 행동][🎮 미니게임] 버튼 한 번으로 열려요 (모든 공간 공통).", "🗓 주말(토·일)에는 NPC 말풍선과 기도 시드가 `월요일 갭상 제발`, `주말이라 코인만 보네`, `일요일 저녁 벌써 월요병` 같은 주말 현실 멘트만 골라요. 장도 안 열렸는데 평일 장중 멘트가 올라오던 문제를 고쳤어요(평일엔 기존 그대로)."],
       ["🕹 Pushing the Trading Room joystick left, right or back no longer whips the camera. Movement follows the camera you are looking through, the avatar turns smoothly, and drag-to-orbit sensitivity is 60% softer. Tap-to-walk and Window view work as before.", "🖥 Removed the faint translucent ghost text that overlapped the monitor glass in daytime mode — all six monitors read crisply day and night.", "📰 Street `Newspaper blanket` now lies you flat on the pavement with the crinkled newspaper pulled up to your chin, shivering. The `Cup ramen` button is gone and 🙏 `Beg` takes its place — a deep floor bow (kneel, fold down to the pavement, rise briefly and bow again) while the tin can in front hops and rattles. Walking stands you up smoothly.", "⛶ Fullscreen now plays like a mobile game: the 3D stage fills most of the screen and the joystick sits in the lower thumb zone. Bubble, actions and minigame are one tap away in the bottom-right dock [💬 Bubbles][✨ Actions][🎮 Minigame] (all rooms).", "🗓 On weekends (KST Sat/Sun) NPC bubbles and prayer seeds only pick weekend-realistic lines like `Please gap up Monday`, `Only watching coins on the weekend`, `Sunday evening and the Monday blues are here` — no more weekday market-hours talk while the market is shut."],
@@ -17422,7 +17428,7 @@
   const ST_BOX = { x: -3.3, z: 1.15 };
   const ST_DRUM = { x: 2.5, z: 0.75 };
   const ST_CAT_HOME = { x: 0.3, z: 1.75 };
-  const ST_NOODLE = { x: -1.05, z: 2.35 };
+  /* v4.11.9 · 컵라면 버튼 제거(4.11.8)로 함께 사라진 컵라면·깡통 소품 상자 */
   /* 📦 길바닥 NPC — 날것/웃긴 깡통 닉네임 */
   const ST_NPC_DEFS = [
     { nick: '깡통1호', outfit: 0x7a5a3a, sex: 'male', x: -1.5, z: 2.25, dir: 0.4, state: 'walk' },
@@ -17441,7 +17447,6 @@
     if (x < ST_BOUNDS.xMin || x > ST_BOUNDS.xMax || z < ST_BOUNDS.zMin || z > ST_BOUNDS.zMax) return true;
     if (Math.hypot(x - ST_DRUM.x, z - ST_DRUM.z) < 0.62) return true;                    /* 드럼통 불 */
     if (x > 3.2 && x < 4.1 && z > -0.6 && z < 0.5) return true;                         /* 쓰레기통 */
-    if (Math.hypot(x - ST_NOODLE.x, z - ST_NOODLE.z) < 0.4) return true;                /* 소품 상자 */
     return false;
   }
 
@@ -17556,21 +17561,73 @@
       white: new THREE.MeshBasicMaterial({ color: 0xffffff }),
     };
 
-    /* ── 🌃 밤하늘 별 + 골목 배경 건물 ── */
-    const sN = 160; const sPos = new Float32Array(sN * 3);
-    for (let i = 0; i < sN; i++) { sPos[i * 3] = (srnd() * 2 - 1) * 70; sPos[i * 3 + 1] = 8 + srnd() * 40; sPos[i * 3 + 2] = -60 - srnd() * 40; }
+    /* ── 🌃 v4.11.9 · 밤하늘 그라데이션 배경 + 별 + 원경 골목 실루엣 + 먼 가로등 불빛 글로우 ── */
+    /* 배경 평면 — 위는 짙은 밤하늘, 지평선 근처는 도시 야광과 따뜻한 주황 기운(빈 검은 하늘 방지) */
+    const skyTex = sp3Tex(THREE, 64, 256, (x) => {
+      const g = x.createLinearGradient(0, 0, 0, 256);
+      g.addColorStop(0, '#04050c'); g.addColorStop(0.34, '#070b17'); g.addColorStop(0.52, '#0c1326');
+      g.addColorStop(0.62, '#151d36'); g.addColorStop(0.70, '#262840'); g.addColorStop(0.80, '#181c30'); g.addColorStop(1, '#0c0e18');
+      x.fillStyle = g; x.fillRect(0, 0, 64, 256);
+      /* 지평선(캔버스 y≈176) 부근 도시 야광 + 따뜻한 주황 기운 */
+      const g2 = x.createRadialGradient(32, 176, 2, 32, 176, 92);
+      g2.addColorStop(0, 'rgba(255,178,110,.42)'); g2.addColorStop(0.45, 'rgba(170,120,120,.16)'); g2.addColorStop(1, 'rgba(0,0,0,0)');
+      x.fillStyle = g2; x.fillRect(0, 80, 64, 176);
+    });
+    try { skyTex.wrapS = skyTex.wrapT = THREE.ClampToEdgeWrapping; } catch (_) {}
+    const skyPlane = add(new THREE.PlaneGeometry(150, 80), new THREE.MeshBasicMaterial({ map: skyTex, fog: false, depthWrite: false }), 0, 24, -78);
+    skyPlane.renderOrder = -2;
+    const sN = 240; const sPos = new Float32Array(sN * 3);
+    for (let i = 0; i < sN; i++) { sPos[i * 3] = (srnd() * 2 - 1) * 55; sPos[i * 3 + 1] = 7.5 + srnd() * 38; sPos[i * 3 + 2] = -34 - srnd() * 36; }
     const sGeo = new THREE.BufferGeometry(); sGeo.setAttribute('position', new THREE.BufferAttribute(sPos, 3));
-    const sMat = new THREE.PointsMaterial({ color: 0xdfe6ff, size: 0.5, transparent: true, opacity: 0.75, depthWrite: false, sizeAttenuation: true });
+    const sMat = new THREE.PointsMaterial({ color: 0xe4ebff, size: 0.55, transparent: true, opacity: 0.85, depthWrite: false, sizeAttenuation: true });
     const stars = new THREE.Points(sGeo, sMat); stars.frustumCulled = false; scene.add(stars);
     /* 좌우 건물 벽 + 멀리 건물 실루엣 */
     const wallL = add(B(0.5, 9, 16), new THREE.MeshStandardMaterial({ map: brickTex(2), color: 0x9aa0b4, roughness: 0.9 }), -7.4, 4.5, 1.5);
     const wallR = add(B(0.5, 9, 16), new THREE.MeshStandardMaterial({ map: brickTex(5), color: 0x9aa0b4, roughness: 0.9 }), 7.4, 4.5, 1.5);
-    add(B(30, 7, 0.5), new THREE.MeshStandardMaterial({ color: 0x0d1322, roughness: 0.95 }), 0, 3.5, -7.5);
+    /* v4.11.9 · 뒷골목 벽 — 단색 검정 대신 은은한 벽돌·불 꺼진/켜진 창이 있는 얇은 배경 텍스처 */
+    function alleyWallTex() {
+      const tx = sp3Tex(THREE, 512, 128, (x) => {
+        const g = x.createLinearGradient(0, 0, 0, 128);
+        g.addColorStop(0, '#0b1120'); g.addColorStop(0.55, '#101a2e'); g.addColorStop(1, '#0c1422');
+        x.fillStyle = g; x.fillRect(0, 0, 512, 128);
+        x.strokeStyle = 'rgba(4,7,14,.55)'; x.lineWidth = 1;
+        for (let r = 0; r < 12; r++) { x.beginPath(); x.moveTo(0, r * 11 + 2); x.lineTo(512, r * 11 + 2); x.stroke(); }
+        for (let i = 0; i < 130; i++) { x.fillStyle = i % 3 ? 'rgba(26,38,64,.45)' : 'rgba(8,12,22,.5)'; x.fillRect((i * 83) % 512, ((i * 29) % 128), 14 + (i % 5) * 3, 8); }
+        /* 작은 창문 10개 — 일부만 은은하게 불 켜짐 */
+        for (let i = 0; i < 10; i++) {
+          const wx = 18 + i * 49 + (i % 2) * 5, wy = 26 + (i % 3) * 16, lit = (i === 1 || i === 4 || i === 7);
+          x.fillStyle = lit ? 'rgba(255,196,120,.42)' : '#070c18'; x.fillRect(wx, wy, 16, 22);
+          x.strokeStyle = 'rgba(4,7,14,.85)'; x.lineWidth = 2; x.strokeRect(wx, wy, 16, 22);
+          x.beginPath(); x.moveTo(wx + 8, wy); x.lineTo(wx + 8, wy + 22); x.moveTo(wx, wy + 11); x.lineTo(wx + 16, wy + 11); x.stroke();
+        }
+      });
+      tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(2, 1);
+      try { if (THREE.SRGBColorSpace) tx.colorSpace = THREE.SRGBColorSpace; } catch (_) {}
+      return tx;
+    }
+    add(B(30, 7, 0.5), new THREE.MeshBasicMaterial({ map: alleyWallTex(), color: 0xffffff }), 0, 3.5, -7.5);
     for (let i = 0; i < 8; i++) {
       const bw = 2.4 + srnd() * 2.0, bh = 4 + srnd() * 7;
-      const bm = add(B(bw, bh, 1.2), new THREE.MeshBasicMaterial({ color: i % 2 ? 0x0e1628 : 0x111a30 }), -12 + i * 3.5, bh / 2 - 0.6, -9 - srnd() * 3);
+      const bm = add(B(bw, bh, 1.2), new THREE.MeshBasicMaterial({ color: i % 2 ? 0x131d36 : 0x18233e }), -12 + i * 3.5, bh / 2 - 0.6, -9 - srnd() * 3);
       for (let k = 0; k < 3; k++) if (srnd() < 0.75) { const w = add(new THREE.PlaneGeometry(0.32, 0.42), new THREE.MeshBasicMaterial({ color: srnd() < 0.3 ? 0xffd98a : 0x9fc0ff }), bm.position.x - bw / 2 + 0.5 + k * (bw / 3), 1.2 + srnd() * (bh - 2), -8.35 - srnd() * 3); w.renderOrder = 1; }
     }
+    /* v4.11.9 · 원경 골목 건물 2겹 실루엣 — 지평선 위로 낮은 대비의 지붕선이 겹겹이 보여 배경이 비지 않는다 */
+    for (let i = 0; i < 12; i++) {
+      const bw = 2.4 + srnd() * 2.6, bh = 6.5 + srnd() * 8.5;
+      const bz = -17 - srnd() * 5;
+      const bm = add(B(bw, bh, 1.2), new THREE.MeshBasicMaterial({ color: i % 2 ? 0x131c34 : 0x172240 }), -19 + i * 3.4 + srnd() * 1.0, bh / 2 - 0.6, bz);
+      for (let k = 0; k < 5; k++) if (srnd() < 0.62 && bh > 8.4) { const w = add(new THREE.PlaneGeometry(0.38, 0.5), new THREE.MeshBasicMaterial({ color: srnd() < 0.3 ? 0xffcf80 : 0x8fb4ff }), bm.position.x - bw / 2 + 0.5 + k * (bw / 5.2), 7.5 + srnd() * Math.max(0.4, bh - 8.3), bz + 0.62); w.renderOrder = 1; }
+    }
+    for (let i = 0; i < 10; i++) {
+      const bw = 3.2 + srnd() * 3.4, bh = 10 + srnd() * 9;
+      const bz = -34 - srnd() * 10;
+      add(B(bw, bh, 1.4), new THREE.MeshBasicMaterial({ color: i % 2 ? 0x1a2542 : 0x1e2a4a }), -22 + i * 5.0 + srnd() * 1.6, bh / 2 - 0.6, bz);
+    }
+    /* v4.11.9 · 먼 골목 가로등 불빛 글로우 — 지평선 위 은은한 주황빛으로 야경에 깊이를 준다 */
+    [[-3.6, 5.2, -27, 8.0, 0.42], [4.4, 4.6, -34, 10.5, 0.34], [0.8, 4.2, -46, 16.0, 0.26]].forEach(([gx, gy, gz, gs, go]) => {
+      const sm = new THREE.SpriteMaterial({ map: glowT, color: 0xff9a4a, transparent: true, opacity: go, depthWrite: false, fog: false, blending: THREE.AdditiveBlending });
+      const sp0 = new THREE.Sprite(sm); sp0.position.set(gx, gy, gz); sp0.scale.set(gs, gs, 1); scene.add(sp0);
+    });
     /* 골목 아스팔트 */
     const ground = add(B(28, 0.3, 14.5), M.asphalt, 0, -0.15, 4.3);
     add(B(28, 0.14, 0.5), M.curb, 0, 0.02, -1.95);                  /* 뒷골목 경계 턱 */
@@ -17620,13 +17677,7 @@
     /* 📰 신문지 이불 — 바닥에 펼친 신문지 */
     const newsFlat = add(new THREE.PlaneGeometry(1.25, 1.7), M.news, 0.35, 0.015, 2.35, -Math.PI / 2, 0.3, 0);
 
-    /* ── 🥫 컵라면·빈 깡통 소품 상자 ── */
-    const noodleG = new THREE.Group(); noodleG.position.set(ST_NOODLE.x, 0, ST_NOODLE.z); scene.add(noodleG);
-    { const bx = new THREE.Mesh(B(0.72, 0.44, 0.56), M.cardPlain); bx.position.y = 0.22; noodleG.add(bx);
-      const cup = new THREE.Mesh(C(0.13, 0.1, 0.24, 12), M.cup); cup.position.set(-0.12, 0.56, 0.05); noodleG.add(cup);
-      const band = new THREE.Mesh(C(0.135, 0.12, 0.07, 12), M.cupBand); band.position.set(-0.12, 0.57, 0.05); noodleG.add(band);
-      const lid = new THREE.Mesh(C(0.138, 0.138, 0.02, 12), M.steel); lid.position.set(-0.12, 0.69, 0.05); lid.rotation.x = 0.5; noodleG.add(lid);
-      const can1 = new THREE.Mesh(C(0.055, 0.055, 0.16, 10), M.can); can1.position.set(0.16, 0.52, -0.08); can1.rotation.z = 0.6; noodleG.add(can1); }
+    /* v4.11.9 · 컵라면 버튼 제거 후 남았던 컵라면·깡통 소품 상자 삭제 */
 
     /* ── 🗑️ 쓰레기통 ── */
     const binG = new THREE.Group(); binG.position.set(3.65, 0, -0.05); scene.add(binG);
@@ -17847,7 +17898,8 @@
       camera.aspect = a;
       if (a >= 1.25) { camera.fov = 46; camera.position.set(0, 4.7, 12.2); camTarget.set(0, 2.1, -3.4); }
       else if (a >= 0.85) { camera.fov = 50; camera.position.set(0, 5.6, 14.0); camTarget.set(0, 2.0, -3.4); }
-      else { camera.fov = 54; camera.position.set(0, 6.7, 16.2); camTarget.set(0, 1.9, -3.0); }
+      /* v4.11.9 · 세로로 긴 폰(전체화면) — 카메라를 살짝 앞·왼쪽으로 당겨 시선을 약간 아래로(지평선 ↑ · 인물 8% 가까이 · 생존 텐트는 화면 안) */
+      else { camera.fov = 53; camera.position.set(-0.35, 6.4, 15.6); camTarget.set(-0.15, 1.55, -3.0); }
       camBase.copy(camera.position); camera.lookAt(camTarget);
       camera.updateProjectionMatrix();
     }
@@ -18257,6 +18309,8 @@
     function coinOpen() {
       if (COIN.running) return;
       COIN.running = true; COIN.on = true; COIN.done = false; COIN.cleared = false; COIN.combo = 0; COIN.best = 0; COIN.miss = 0; COIN.score = 0; COIN.result = '';
+      /* v4.11.9 · 전체화면에서 게임 패널·결과 바가 차지하는 무대 아래 공간에선 조이스틱·힌트가 비켜난다 */
+      try { stageEl.classList.add('st-coin-on'); } catch (_) {}
       coinSpawn();
       if (coinEl) {
         coinEl.hidden = false; coinEl.classList.remove('is-result'); coinEl.removeAttribute('data-result');
@@ -18271,12 +18325,14 @@
     }
     function coinClose() {
       COIN.running = false; COIN.on = false;
+      try { stageEl.classList.remove('st-coin-on'); } catch (_) {}
       if (coinEl) { coinEl.hidden = true; coinEl.classList.remove('is-result'); coinEl.removeAttribute('data-result'); }
       if (coinRes) coinRes.hidden = true;
       syncStBtns();
     }
     function coinQuit() {
       COIN.running = false; COIN.on = false; COIN.done = false; COIN.cleared = false; COIN.combo = 0; COIN.miss = 0; COIN.score = 0; COIN.result = ''; COIN.x = -1;
+      try { stageEl.classList.remove('st-coin-on'); } catch (_) {}
       if (coinEl) { coinEl.hidden = true; coinEl.classList.remove('is-result'); coinEl.removeAttribute('data-result'); }
       if (coinRes) coinRes.hidden = true;
       syncStBtns();
@@ -19791,13 +19847,14 @@
           </div>
         </div>
         <div class="w480-sp-row2">
-          <span class="w480-sp-lb w480-sp-placelb" data-dlb="place">${esc(T('spLbPlace'))}</span>
+          <!-- v4.11.9 · 📍 장소 ▾ — 전체화면에선 장소 전환 탭 오버레이를 여는 토글 버튼(평소엔 일반 라벨 모양) -->
+          <button type="button" class="w480-sp-lb w480-sp-placelb" data-dlb="place" aria-expanded="false" aria-controls="w480SpTabs"><span class="w480-sp-placetxt">${esc(T('spLbPlace'))}</span><i class="w480-sp-placaret" aria-hidden="true">▾</i></button>
           <span class="w480-sp-row2-gap" aria-hidden="true"></span>
           <!-- v4.11.7 · 🧭 설정·꾸미기 드로어 버튼 제거 — [🌤️ 날씨] [👕 캐릭터] 를 📍 장소 줄 오른쪽에 바로 노출 -->
           <button type="button" class="w480-sp-hbtn w480-sp-wxbtn" data-spd="wx" aria-expanded="false" aria-controls="w480SpDrawer">${esc(T('spBtnWx'))}</button>
           <button type="button" class="w480-sp-hbtn w480-sp-charbtn" data-spd="char" aria-expanded="false" aria-controls="w480SpDrawer">${esc(T('spBtnChar'))}</button>
         </div>
-        <div class="w480-sp-tabs" role="tablist" aria-label="${esc(T('spTabs'))}">${tabsHtml}</div>
+        <div class="w480-sp-tabs" id="w480SpTabs" role="tablist" aria-label="${esc(T('spTabs'))}">${tabsHtml}</div>
         <div class="w480-sp-drawer" id="w480SpDrawer" hidden data-spd-tab="">
           <div class="w480-sp-drow" data-spg="wx">
             <span class="w480-sp-lb" data-dlb="wx">${esc(T('spLbWx'))}</span>
@@ -19855,7 +19912,19 @@
     const wxBtn = host.querySelector('.w480-sp-wxbtn');
     const charBtn = host.querySelector('.w480-sp-charbtn');
     const drawer = host.querySelector('.w480-sp-drawer');
+    const placeLb = host.querySelector('.w480-sp-placelb');
+    const placeTxt = host.querySelector('.w480-sp-placetxt');
     let drawerTab = '';
+    /* v4.11.9 · 📍 장소 ▾ 전체화면 장소 전환 오버레이 토글 상태 */
+    let spTabsOpen = false;
+    function spTabsSet(on) {
+      if (spTabsOpen === !!on) return;
+      spTabsOpen = !!on;
+      host.classList.toggle('sp-tabs-open', spTabsOpen);
+      if (placeLb) placeLb.setAttribute('aria-expanded', spTabsOpen ? 'true' : 'false');
+      if (spTabsOpen) { try { if (drawer && !drawer.hidden) spDrawerSet(''); } catch (_) {} }
+      try { spClack(0.05); } catch (_) {}
+    }
     const drawerLbs = Array.prototype.slice.call(host.querySelectorAll('.w480-sp-drawer [data-dlb]'));
     const DLB_KEY = { place: 'spLbPlace', wx: 'spLbWx', cam: 'spLbCam', who: 'spLbWho' };
     const toolLbs = {
@@ -20084,7 +20153,7 @@
       const want = (tab && tab === drawerTab && !drawer.hidden) ? '' : tab;
       drawerTab = want || '';
       drawer.hidden = !want;
-      if (want) drawer.setAttribute('data-spd-tab', want); else drawer.removeAttribute('data-spd-tab');
+      if (want) { drawer.setAttribute('data-spd-tab', want); if (spTabsOpen) spTabsSet(false); } else drawer.removeAttribute('data-spd-tab');
       if (wxBtn) wxBtn.setAttribute('aria-expanded', want === 'wx' ? 'true' : 'false');
       if (charBtn) charBtn.setAttribute('aria-expanded', want === 'char' ? 'true' : 'false');
       if (!want && avPanel) avPanel.hidden = true;
@@ -20110,6 +20179,7 @@
       if (toolLbs.fs) toolLbs.fs.textContent = T('spToolScreen');
       if (toolLbs.mute) toolLbs.mute.textContent = T('spToolSound');
       if (toolLbs.cap) toolLbs.cap.textContent = T('spToolShot');
+      if (placeTxt) placeTxt.textContent = T('spLbPlace');
       if (streakEl) { const sl = T('streakDay', { n: STREAK.n }); if (streakEl.textContent !== sl) streakEl.textContent = sl; streakEl.setAttribute('data-n', String(STREAK.n)); streakEl.setAttribute('data-last', STREAK.last); streakEl.setAttribute('data-best', String(STREAK.best || STREAK.n)); streakEl.setAttribute('aria-label', T('ciTitle') + ' · ' + T('streakDay', { n: STREAK.n })); }
       /* v4.11.2 · 👑 고인물 왕관 배지 — 30일 연속 출석 해금 (오로라 그라데이션) */
       if (elderEl) {
@@ -20141,6 +20211,7 @@
       W.cur = k;
       try { netOnSpaceSwitch(k); } catch (_) {}   /* v4.11.0 · 🌐 공간별 채널(ml-space-*)로 갈아탄다 */
       if (avPanel) { avPanel.hidden = true; if (codyBtn) codyBtn.setAttribute('aria-expanded', 'false'); }
+      if (spTabsOpen) spTabsSet(false);
       placeCapBtn(k);
       paneEls.forEach((p) => p.classList.toggle('on', p.getAttribute('data-pane') === k));
       Object.keys(acts).forEach((kk) => { try { if (kk !== k && acts[kk].deactivate) acts[kk].deactivate(); } catch (_) {} });
@@ -20158,7 +20229,7 @@
       W.full = on;
       host.classList.toggle('fs', on);
       try { document.documentElement.classList.toggle('w480-pr-fslock', on); } catch (_) {}
-      if (!on) { try { fsDocks.forEach((d) => { if (d.pane._fsClose) d.pane._fsClose(); }); } catch (_) {} }
+      if (!on) { try { fsDocks.forEach((d) => { if (d.pane._fsClose) d.pane._fsClose(); }); } catch (_) {} if (spTabsOpen) spTabsSet(false); }
       paintBar();
       requestAnimationFrame(relayout);
       setTimeout(relayout, 160);
@@ -20180,6 +20251,17 @@
     });
     capBtn.addEventListener('click', () => { try { acts[W.cur].capture(); } catch (_) {} });
     fsBtn.addEventListener('click', () => setFull(!W.full));
+    /* v4.11.9 · 📍 장소 ▾ — 전체화면에서만 동작(평소엔 탭 줄이 이미 보임) · 다시 탭하면 닫힘 */
+    if (placeLb) placeLb.addEventListener('click', () => {
+      if (!W.full) return;
+      spTabsSet(!spTabsOpen);
+    });
+    host.addEventListener('click', (e) => {
+      if (!spTabsOpen) return;
+      const t = e.target;
+      if (t && t.closest && (t.closest('.w480-sp-tabs') || t.closest('.w480-sp-placelb'))) return;
+      spTabsSet(false);
+    });
     tabEls.forEach((b) => b.addEventListener('click', () => {
       switchTo(b.getAttribute('data-space'));
       spClack(0.06);
@@ -20196,7 +20278,7 @@
     }));
     function onKey(e) {
       if (!W.alive) return;
-      if (e.key === 'Escape' && W.full) { setFull(false); }
+      if (e.key === 'Escape' && W.full) { if (spTabsOpen) spTabsSet(false); else setFull(false); }
     }
     window.addEventListener('keydown', onKey);
     /* ══ v4.10.2 · 💬 내 머리 위 말풍선 + 1초 리액션 바 (3D 뷰 바로 아래) ══
@@ -20822,6 +20904,7 @@
       net: NET_API,
       get space() { return W.cur; },
       get full() { return W.full; },
+      get placeTabsOpen() { return spTabsOpen; },
       switchTo, setFull,
       get church() { return acts.church; },
       get verse() { return acts.church; },
@@ -20895,7 +20978,7 @@
       getState() {
         const church = (() => { try { return acts.church.getState(); } catch (_) { return null; } })();
         return {
-          space: W.cur, full: W.full,
+          space: W.cur, full: W.full, placeTabsOpen: spTabsOpen,
           net: netSnapshot(),
           speech: { txt: SPEECH.txt, at: SPEECH.at, space: SPEECH.space },
           fx: { ripple: FX.ripple, dust: FX.dust, shake: FX.shake },
