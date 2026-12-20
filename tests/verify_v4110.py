@@ -126,11 +126,17 @@ def static_checks():
           "npcAuraInfo() { return npcAuraInfo(W.npcs); }," in wid)
     check("NPC 오라 getState 노출 — 4개 공간 npcAuras (예배당·법당·한강·화성)",
           wid.count("npcAuras: (function () { try { return view && view.npcAuraInfo ? view.npcAuraInfo() : []; } catch (_) { return []; } })(),") == 4)
-    check("상태 배지 — 🟢 실시간 N명 / 🤖 싱글 (4개국어 i18n · 탭 시 재연결)",
-          "netLive: ['🟢 실시간 {n}명', '🟢 Live {n}', '🟢 实时 {n}人', '🟢 リアルタイム {n}人']," in wid and
-          "netSingle: ['🤖 싱글', '🤖 Solo', '🤖 单人', '🤖 ソロ']," in wid and
-          "<button type=\"button\" class=\"w480-net-badge\"" in wid and "netBadge.addEventListener('click'" in wid and
-          ".w480-net-badge.on{" in wcss)
+    check("헤더 접속자 수 배지 제거 — .w480-net-badge 버튼·CSS·i18n(netLive/netSingle) 흔적 0 ([#98996])",
+          "w480-net-badge" not in wid and "w480-net-badge" not in wcss and "netBadge" not in wid and
+          "netLive:" not in wid and "netSingle:" not in wid and "netConnecting:" not in wid and
+          "function netPaintBadge() { /* v4.11.0 · [#98996] 상태 배지 없음" in wid and
+          "</span>\n        <button type=\"button\" class=\"ml-help-btn w480-sp-help\"" in wid)
+    check("배지 없이 자동 백오프 재연결 — 3s→6s→12s→20s→30s · 숨김/오프라인은 복귀 이벤트에서 재시도",
+          "const delay = [3000, 6000, 12000, 20000, 30000][NET.retryN - 1] || 30000;" in wid and
+          "NET.reason !== 'hidden' && NET.reason !== 'offline'" in wid and "NET.retryN = 0;" in wid and
+          "clearTimeout(NET.retryTmr)" in wid)
+    check("3D 루프 자가 복구 — IntersectionObserver 가 false 로 굳어도 무대가 화면 안이면 스스로 깨움 (5개 루프)",
+          wid.count("_iv = _r.width > 8 && _r.height > 8 && _r.bottom > 40 && _r.top < innerHeight - 40") == 5)
     check("안전 폴백 경로 — hidden/offline/구독 오류/timeout/429·rate-limit/quota/10명 초과",
           all(t in wid for t in ["netFallback('hidden')", "netFallback('offline')", "netFallback('timeout')",
                                  "/(429|rate.?limit|quota|too many)/i.test(em) ? 'ratelimit'", "if (keys.length > SP_NET.maxUsers) { NET.lastError = 'busy'; netFallback('busy'); return; }"]))
@@ -255,24 +261,28 @@ def die(reason):
 
 
 async def run_live_phase(browserA, browserB, base, tag):
-    # ═══ A 열기 — 1명 실시간 ═══
+    def find_user(users, nick):
+        return next((u for u in (users or []) if u.get("nick") == nick), None)
+
+    # ═══ A 열기 ═══
     ctxA, A, errsA, consA, badA = await open_world(browserA, base, "강석", tag=tag)
-    ok_a1 = await wait_until(A, "() => window.__ML_SPACES.net.snapshot().state === 'live' && window.__ML_SPACES.net.snapshot().count === 1", 20000)
+    ok_a1 = await wait_until(A, "() => { const n = window.__ML_SPACES.net.snapshot(); return n.state === 'live' && n.channel === 'ml-space-chapel' && n.count >= 1 && n.users.every(u => u.nick !== '강석'); }", 25000)
     na1 = await A.evaluate(NET_JS)
-    badge1 = await A.evaluate("() => { const b = document.querySelector('.w480-net-badge'); return b ? { txt: b.textContent, state: b.getAttribute('data-net-state'), on: b.classList.contains('on') } : null; }")
-    check("🌐 A 혼자 접속 — Supabase Realtime 연결 성공 · 배지 `🟢 실시간 1명` · 채널 ml-space-chapel",
-          ok_a1 and na1["state"] == "live" and na1["channel"] == "ml-space-chapel" and na1["count"] == 1 and
-          badge1 and badge1["txt"] == "🟢 실시간 1명" and badge1["on"] is True, {"net": na1["state"], "count": na1["count"], "badge": badge1})
+    nb0 = await A.evaluate("""() => { const bar = document.querySelector('.w480-sp-bar'); return { badge: !!document.querySelector('.w480-net-badge'), txt: bar ? bar.textContent : '', links: document.querySelectorAll('.w480-sp-bar button').length }; }""")
+    check("🌐 A 접속 — Supabase Realtime 연결 성공 · 채널 ml-space-chapel · 헤더에 접속자 수 배지 없음(`실시간 N명`/`🤖 싱글` 미노출)",
+          ok_a1 and na1["state"] == "live" and na1["channel"] == "ml-space-chapel" and na1["count"] >= 1 and
+          (not nb0["badge"]) and ("실시간" not in nb0["txt"]) and ("싱글" not in nb0["txt"]), {"net": na1["state"], "count": na1["count"], "bar": nb0})
 
     # ═══ B 열기 — 서로 보임 ═══
     ctxB, B, errsB, consB, badB = await open_world(browserB, base, "유나", tag=tag)
-    ok2 = await wait_until(A, "() => { const n = window.__ML_SPACES.net.snapshot(); return n.state === 'live' && n.count === 2 && n.users.length === 1 && n.users[0].nick === '유나'; }", 25000)
-    ok2b = await wait_until(B, "() => { const n = window.__ML_SPACES.net.snapshot(); return n.state === 'live' && n.count === 2 && n.users.length === 1 && n.users[0].nick === '강석'; }", 25000)
+    ok2 = await wait_until(A, "() => { const n = window.__ML_SPACES.net.snapshot(); return n.state === 'live' && n.users.some(u => u.nick === '유나'); }", 30000)
+    ok2b = await wait_until(B, "() => { const n = window.__ML_SPACES.net.snapshot(); return n.state === 'live' && n.users.some(u => u.nick === '강석'); }", 30000)
     nb = await B.evaluate(NET_JS)
     na2 = await A.evaluate(NET_JS)
-    u = nb["users"][0] if nb["users"] else {}
-    check("🌐 두 탭 실시간 Presence — A `🟢 실시간 2명` · B `🟢 실시간 2명` · 서로의 닉네임(강석↔유나) 확인",
-          ok2 and ok2b and na2["badge"] == "🟢 실시간 2명" and nb["badge"] == "🟢 실시간 2명" and u.get("nick") == "강석", {"A": na2["count"], "B": nb["count"], "user": u.get("nick")})
+    u = find_user(nb["users"], "강석") or {}
+    check("🌐 두 탭 실시간 Presence — A↔B 서로의 닉네임(강석↔유나) 확인 · 배지 없음 유지 · count = 실제 접속자 수",
+          ok2 and ok2b and u.get("nick") == "강석" and na2["count"] >= 2 and nb["count"] >= 2,
+          {"A_count": na2["count"], "B_count": nb["count"], "A_users": [x.get("nick") for x in na2["users"]], "B_users": [x.get("nick") for x in nb["users"]]})
     check("Presence 필드 — 성별·코디(style)·펫·별(stars)·위치(x,z) 포함",
           isinstance(u.get("style"), dict) and "pet" in u and "stars" in u and "x" in u and "z" in u, u)
 
@@ -295,7 +305,6 @@ async def run_live_phase(browserA, browserB, base, tag):
         await A.evaluate("""() => { const e = document.querySelector('.w480-sp-pane.on .w480-pr-3d'); const m = document.getElementById('main'); if (!e || !m) return;
             const r = e.getBoundingClientRect(), mr = m.getBoundingClientRect(); m.scrollTop = Math.max(0, m.scrollTop + (r.top - mr.top) - Math.max(0, (mr.height - r.height) / 2)); }""")
         await A.wait_for_timeout(200)
-        # IntersectionObserver(visible) 깨우기 — 스크롤을 살짝 흔들었다 되돌린다 (소프트웨어 렌더링에서 루프가 잠깐 멈추는 경우 대비)
         tt0 = await A.evaluate("() => window.__ML_PRAYER3D.getState().time")
         await A.evaluate("() => { const m = document.getElementById('main'); m.scrollTop += 24; }")
         await A.wait_for_timeout(150)
@@ -326,16 +335,17 @@ async def run_live_phase(browserA, browserB, base, tag):
     check("A 이동(↑) — 실제 위치 변경", (p0["z"] - p1["z"]) > 0.8, {"p0": p0["z"], "p1": p1["z"], "diag": diag})
     check("Broadcast move 스로틀 — 이동 중 moves 3~10회 (400ms 간격 · 초당 최대 2~3회)",
           3 <= dm <= 10, {"moves": dm, "moveMs": m1["moveMs"], "diag": diag})
-    okb = await wait_until(B, "(z) => { const n = window.__ML_SPACES.net.snapshot(); const u = n.users[0]; return u && Math.abs(u.z - z) < 0.5 && n.stats.recv > 0; }", 8000, 150, p1["z"])
+    okb = await wait_until(B, "(z) => { const n = window.__ML_SPACES.net.snapshot(); const u = n.users.find(u => u.nick === '강석'); return u && Math.abs(u.z - z) < 0.5 && n.stats.recv > 0; }", 10000, 150, p1["z"])
     nb2 = await B.evaluate(NET_JS)
     rigs = await B.evaluate("() => window.__ML_SPACES.net.rigs()")
-    rig = rigs[0] if rigs else {}
-    check("B 화면 — A의 위치 Broadcast 수신 · 원격 유저 z가 A 실제 위치와 일치(±0.5m) · 3D 리그 존재",
-          okb and len(rigs) == 1 and abs(rig.get("tz", 99) - p1["z"]) < 0.5 and nb2["stats"]["recv"] > recv0, {"recv": nb2["stats"]["recv"], "rig": rig, "Az": p1["z"]})
-    lerp_ok = await wait_until(B, "(z) => { const r = window.__ML_SPACES.net.rigs()[0]; return r && Math.abs(r.z - z) < 0.25; }", 5000, 100, p1["z"])
+    rig = next((r for r in rigs if r.get("nick") == "강석"), {})
+    check("B 화면 — A의 이동 Broadcast 수신 · 원격 아바타(강석) z가 A 실제 위치와 일치(±0.5m) · 3D 리그 존재",
+          okb and bool(rig) and abs(rig.get("tz", 99) - p1["z"]) < 0.5 and nb2["stats"]["recv"] > recv0, {"recv": nb2["stats"]["recv"], "rig": rig, "Az": p1["z"]})
+    lerp_ok = await wait_until(B, "(z) => { const r = window.__ML_SPACES.net.rigs().find(r => r.nick === '강석'); return r && Math.abs(r.z - z) < 0.25; }", 6000, 100, p1["z"])
     rigs2 = await B.evaluate("() => window.__ML_SPACES.net.rigs()")
-    check("원격 아바타 부드러운 위치 보간(lerp) — 화면 리그 x/z가 목표 위치로 수렴(±0.25m)",
-          bool(lerp_ok and rigs2 and abs(rigs2[0]["x"] - 0) < 0.3), rigs2[0] if rigs2 else None)
+    rig2 = next((r for r in rigs2 if r.get("nick") == "강석"), None)
+    check("원격 아바타 부드러운 위치 보간(lerp) — 화면 리그 z가 목표 위치(±0.25m)로 수렴",
+          bool(lerp_ok and rig2 and abs(rig2["z"] - p1["z"]) < 0.25), rig2)
     # ═══ 정지 시 전송 없음 ═══
     m2 = (await A.evaluate(NET_JS))["stats"]
     await A.wait_for_timeout(1700)
@@ -346,7 +356,7 @@ async def run_live_phase(browserA, browserB, base, tag):
     # ═══ 말풍선 Broadcast chat ═══
     sp0 = await A.evaluate("() => window.__ML_SPACES.speak('안녕 유나! 반가워요')")
     okc = await wait_until(B, "() => { const d = [...document.querySelectorAll('.w480-pr-bub-remote.on')].map(e => e.textContent); return d.some(t => t.indexOf('안녕 유나') >= 0); }", 8000, 150)
-    bchat = await B.evaluate("""() => { const rt = document.querySelector('.w480-sp-pane.on .w480-pr-tag[data-uid]');
+    bchat = await B.evaluate("""() => { const rt = [...document.querySelectorAll('.w480-sp-pane.on .w480-pr-tag[data-uid]')].find(t => t.textContent.indexOf('강석') >= 0);
         const nt = [...document.querySelectorAll('.w480-sp-pane.on .w480-pr-tag:not([data-uid]):not(.w480-pr-tag-me)')][0];
         const cs = (e) => e ? { bc: getComputedStyle(e).borderTopColor, bg: getComputedStyle(e).backgroundColor, col: getComputedStyle(e).color, cls: e.className, txt: e.textContent, hasDot: !!e.querySelector('.w480-net-dot'), starCls: (e.querySelector('.w480-npc-stars') || {}).className || '' } : null;
         return { bub: [...document.querySelectorAll('.w480-pr-bub-remote.on')].map(e => e.textContent),
@@ -355,7 +365,7 @@ async def run_live_phase(browserA, browserB, base, tag):
     check("Broadcast chat — A 말풍선 → B 3D 화면 말풍선(.w480-pr-bub-remote.on)에 실제 표시",
           sp0 == "안녕 유나! 반가워요" and okc and any("안녕 유나" in t for t in bchat["bub"]), {"sent": sp0, "B": bchat.get("bub")})
     rmt, npc_t = bchat.get("remote"), bchat.get("npc")
-    check("이름표 통일 — 원격 유저 이름표가 NPC 봇과 완전히 같은 스타일(색·배경·테두리 동일 · ● 없음 · 같은 ★ 클래스)",
+    check("이름표 통일 — 원격 유저(강석) 이름표가 NPC 봇과 완전히 같은 스타일(색·배경·테두리 동일 · ● 없음 · 같은 ★ 클래스)",
           rmt and npc_t and "강석" in rmt["txt"] and "●" not in rmt["txt"] and (not rmt["hasDot"]) and
           rmt["bc"] == npc_t["bc"] and rmt["bg"] == npc_t["bg"] and rmt["col"] == npc_t["col"] and
           (rmt["starCls"] == npc_t["starCls"] or (rmt["starCls"] == "w480-pr-stars w480-npc-stars")), {"remote": rmt, "npc": npc_t})
@@ -390,12 +400,13 @@ async def run_live_phase(browserA, browserB, base, tag):
     await A.wait_for_timeout(200)
     await A.click('.w480-sp-tabs [data-space="temple"]', timeout=8000)
     await B.click('.w480-sp-tabs [data-space="temple"]', timeout=8000)
-    ok_sw = await wait_until(A, "() => { const n = window.__ML_SPACES.net.snapshot(); return n.state === 'live' && n.channel === 'ml-space-temple' && n.count === 2 && (n.users[0] || {}).nick === '유나'; }", 20000)
-    ok_swb = await wait_until(B, "() => { const n = window.__ML_SPACES.net.snapshot(); return n.state === 'live' && n.channel === 'ml-space-temple' && n.count === 2 && (n.users[0] || {}).nick === '강석'; }", 20000)
+    ok_sw = await wait_until(A, "() => { const n = window.__ML_SPACES.net.snapshot(); return n.state === 'live' && n.channel === 'ml-space-temple' && n.count >= 2 && n.users.some(u => u.nick === '유나'); }", 25000)
+    ok_swb = await wait_until(B, "() => { const n = window.__ML_SPACES.net.snapshot(); return n.state === 'live' && n.channel === 'ml-space-temple' && n.count >= 2 && n.users.some(u => u.nick === '강석'); }", 25000)
     nt = await B.evaluate(NET_JS)
     trigs = await B.evaluate("() => window.__ML_SPACES.net.rigs()")
-    check("공간 전환(법당) — 두 탭 모두 ml-space-temple 채널로 갈아타 실시간 2명 · 원격 3D 아바타 1명",
-          ok_sw and ok_swb and nt["channel"] == "ml-space-temple" and nt["count"] == 2 and len(trigs) == 1, {"channel": nt["channel"], "count": nt["count"], "rigs": len(trigs)})
+    tr = next((r for r in trigs if r.get("nick") == "강석"), {})
+    check("공간 전환(법당) — 두 탭 모두 ml-space-temple 채널로 갈아타 실시간 만남 · B에 강석 원격 3D 아바타 표시",
+          ok_sw and ok_swb and nt["channel"] == "ml-space-temple" and nt["count"] >= 2 and bool(tr), {"channel": nt["channel"], "count": nt["count"], "rigs": [r.get("nick") for r in trigs]})
     na_tp = await A.evaluate("() => window.__ML_TEMPLE3D.getState().npcAuras")
     check("☸️ 법당 NPC 4명 — NPC 별 [2,4,1,5] → 오라 level [1,2,1,3] 모두 표시 · lite",
           len(na_tp) == 4 and [a["stars"] for a in na_tp] == [2, 4, 1, 5] and [a["level"] for a in na_tp] == [1, 2, 1, 3] and all(a["visible"] and a["sparks"] == 4 for a in na_tp), na_tp)
@@ -408,49 +419,51 @@ async def run_live_phase(browserA, browserB, base, tag):
 
     # ═══ B 나감 → A 인원 감소 ═══
     await ctxB.close()
-    ok_leave = await wait_until(A, "() => { const n = window.__ML_SPACES.net.snapshot(); return n.state === 'live' && n.count === 1 && n.users.length === 0; }", 15000)
+    ok_leave = await wait_until(A, "() => { const n = window.__ML_SPACES.net.snapshot(); return n.state === 'live' && n.users.every(u => u.nick !== '유나') && n.count === n.users.length + 1; }", 15000)
     nl = await A.evaluate(NET_JS)
-    check("상대 퇴장 → Presence 자동 정리 (A `🟢 실시간 1명` · 원격 0명)", ok_leave and nl["badge"] == "🟢 실시간 1명", {"count": nl["count"], "badge": nl["badge"]})
+    check("상대 퇴장 → Presence 자동 정리 (A의 접속자 목록에서 유나 사라짐 · count = 실제 인원)",
+          ok_leave and nl["state"] == "live" and nl["count"] == len(nl["users"]) + 1, {"count": nl["count"], "users": [x.get("nick") for x in nl["users"]]})
 
-    # ═══ 429/혼잡/오프라인 폴백 + 배지 탭 재연결 ═══
+    # ═══ 429/혼잡/오프라인 폴백 + 자동 백오프 재연결 (배지 없이 조용히) ═══
     s429 = await A.evaluate("() => window.__ML_SPACES.net.simulate('429')")
-    b429 = await A.evaluate("() => { const n = window.__ML_SPACES.net.snapshot(); const b = document.querySelector('.w480-net-badge'); return { state: n.state, reason: n.reason, badge: n.badge, cls: b.className }; }")
-    check("429/rate-limit·quota 초과 → 즉시 조용히 `🤖 싱글` 폴백 (에러 팝업 0)",
-          s429 == "single" and b429["badge"] == "🤖 싱글" and b429["reason"] == "429" and "on" not in b429["cls"].split(), b429)
-    retry_ok = await wait_until(A, "() => { const b = document.querySelector('.w480-net-badge'); if (b) b.click(); return true; }") and \
-               await wait_until(A, "() => window.__ML_SPACES.net.snapshot().state === 'live'", 20000)
-    nb_retry = await A.evaluate(NET_JS)
-    check("`🤖 싱글` 배지 탭 → 1회 재연결 시도 → 다시 `🟢 실시간 1명`", retry_ok and nb_retry["state"] == "live" and nb_retry["badge"] == "🟢 실시간 1명", nb_retry["badge"])
+    b429 = await A.evaluate("() => { const n = window.__ML_SPACES.net.snapshot(); return { state: n.state, reason: n.reason, badge: !!document.querySelector('.w480-net-badge') }; }")
+    check("429/rate-limit·quota 초과 → 즉시 조용히 싱글(로컬 NPC) 폴백 · 에러 팝업·배지 0",
+          s429 == "single" and b429["state"] == "single" and b429["reason"] == "429" and (not b429["badge"]), b429)
+    retry_ok = await wait_until(A, "() => window.__ML_SPACES.net.snapshot().state === 'live'", 15000)
+    check("자동 백오프(3초)로 조용히 재연결 → 다시 live", retry_ok, await A.evaluate("() => window.__ML_SPACES.net.snapshot().state"))
     sbusy = await A.evaluate("() => window.__ML_SPACES.net.simulate('busy')")
-    bbusy = await A.evaluate("() => { const n = window.__ML_SPACES.net.snapshot(); return { state: n.state, reason: n.reason, badge: n.badge, npcs: window.__ML_TEMPLE3D.getState().npcs.length }; }")
+    bbusy = await A.evaluate("() => { const n = window.__ML_SPACES.net.snapshot(); return { state: n.state, reason: n.reason, npcs: window.__ML_TEMPLE3D.getState().npcs.length }; }")
     check("10명 초과 혼잡 보호 → 즉시 싱글 폴백 · 로컬 NPC는 그대로",
-          sbusy == "single" and bbusy["badge"] == "🤖 싱글" and bbusy["reason"] == "busy" and bbusy["npcs"] == 4, bbusy)
-    await wait_until(A, "() => { document.querySelector('.w480-net-badge').click(); return true; }")
-    await wait_until(A, "() => window.__ML_SPACES.net.snapshot().state === 'live'", 20000)
+          sbusy == "single" and bbusy["state"] == "single" and bbusy["reason"] == "busy" and bbusy["npcs"] == 4, bbusy)
+    busy_retry = await wait_until(A, "() => window.__ML_SPACES.net.snapshot().state === 'live'", 15000)
+    check("혼잡 보호 후에도 자동 백오프로 조용히 복귀", busy_retry)
     await ctxA.set_offline(True)
     off1 = await wait_until(A, "() => window.__ML_SPACES.net.snapshot().state === 'single'", 6000)
-    boff = await A.evaluate("() => { const n = window.__ML_SPACES.net.snapshot(); return { state: n.state, reason: n.reason, badge: n.badge }; }")
-    check("오프라인 → 즉시 `🤖 싱글` 폴백", off1 and boff["badge"] == "🤖 싱글" and boff["reason"] == "offline", boff)
+    boff = await A.evaluate("() => { const n = window.__ML_SPACES.net.snapshot(); return { state: n.state, reason: n.reason }; }")
+    check("오프라인 → 즉시 싱글 폴백", off1 and boff["state"] == "single" and boff["reason"] == "offline", boff)
     await ctxA.set_offline(False)
     on1 = await wait_until(A, "() => window.__ML_SPACES.net.snapshot().state === 'live'", 20000)
-    check("온라인 복귀 → 자동으로 실시간 재연결", on1, await A.evaluate("() => window.__ML_SPACES.net.snapshot().badge"))
+    check("온라인 복귀 → 자동으로 실시간 재연결", on1, await A.evaluate("() => window.__ML_SPACES.net.snapshot().state"))
 
     site_badA = [(s, u) for s, u in badA if "chartlive.github.io" in u or "127.0.0.1" in u]
-    conA = [e for e in consA if not e.startswith("Failed to load resource")]
+    conA = [e for e in consA if not e.startswith("Failed to load resource")
+            and not ("api.upbit.com/websocket" in e and "429" in e)
+            and not ("ws.okx.com" in e and ("ERR_CONNECTION" in e or "WebSocket is closed" in e))]
     check("실시간 탭 A — JS 예외 0 · 사이트 리소스 오류 0 · 콘솔 오류 0", len(errsA) == 0 and len(site_badA) == 0 and len(conA) == 0, {"errs": errsA[:3], "bad": site_badA[:3], "cons": conA[:3]})
     ov = await A.evaluate("() => ({ sw: document.documentElement.scrollWidth, iw: innerWidth })")
-    check("390px 가로 넘침 0 (실시간 배지 추가 후)", ov["sw"] <= ov["iw"] + 1, ov)
+    check("390px 가로 넘침 0 (멀티플레이어)", ov["sw"] <= ov["iw"] + 1, ov)
     await ctxA.close()
 
 
 async def run_fallback_phase(browser, base, tag):
-    # CDN 차단 → 조용히 싱글 폴백 · 에러 0 · NPC 유지
+    # CDN 차단 → 조용히 싱글 폴백 · 에러 0 · NPC 유지 · 배지 없음
     ctxC, C, errsC, consC, badC = await open_world(browser, base, None, block_cdn=True, block_supa=True, retry=False)
     ok_fb = await wait_until(C, "() => window.__ML_SPACES.net.snapshot().state === 'single'", 15000)
     nf = await C.evaluate(NET_JS)
-    bf = await C.evaluate("() => { const b = document.querySelector('.w480-net-badge'); const s = window.__ML_PRAYER3D.getState(); return { txt: b ? b.textContent : '', state: b ? b.getAttribute('data-net-state') : '', npcs: s.npcs.length, ready: s.ready }; }")
-    check("Supabase CDN/연결 차단 모킹 — 자동 `🤖 싱글` 폴백 · NPC 5명 유지 · 3D 정상",
-          ok_fb and nf["state"] == "single" and nf["reason"] in ("cdn", "timeout", "error") and bf["txt"] == "🤖 싱글" and bf["npcs"] == 5 and bf["ready"] is True, {"net": nf["reason"], "badge": bf})
+    bf = await C.evaluate("() => { const b = document.querySelector('.w480-net-badge'); const bar = document.querySelector('.w480-sp-bar'); const s = window.__ML_PRAYER3D.getState(); return { badge: !!b, txt: bar ? bar.textContent : '', npcs: s.npcs.length, ready: s.ready }; }")
+    check("Supabase CDN/연결 차단 모킹 — 자동 싱글 폴백 · NPC 5명 유지 · 헤더에 배지 없음(조용히)",
+          ok_fb and nf["state"] == "single" and nf["reason"] in ("cdn", "timeout", "error") and
+          (not bf["badge"]) and ("싱글" not in bf["txt"]) and ("실시간" not in bf["txt"]) and bf["npcs"] == 5 and bf["ready"] is True, {"net": nf["reason"], "bar": bf})
     check("폴백 시 에러 팝업·페이지 예외 0 (에러 없이 조용히)", len(errsC) == 0, errsC[:3])
     # 싱글 폴백에서도 말풍선·NPC 정상 동작
     await C.evaluate("() => window.__ML_SPACES.speak('혼자여도 괜찮아')")
@@ -461,19 +474,21 @@ async def run_fallback_phase(browser, base, tag):
     check("390px 가로 넘침 0 (폴백 화면)", ov["sw"] <= ov["iw"] + 1, ov)
     await ctxC.close()
 
-    # ═══ Supabase WebSocket 무응답 모킹(구독 타임아웃) — 3D 뷰·NPC 별 오라 그대로, 조용히 `🤖 싱글` ═══
+    # ═══ Supabase WebSocket 무응답 모킹(구독 타임아웃) — 3D 뷰·NPC 별 오라 그대로, 조용히 싱글 폴백 ═══
     ctxW, Wp, errsW, consW, badW = await open_world(browser, base, None, block_ws=True, retry=False)
     ok_w = await wait_until(Wp, "() => window.__ML_SPACES.net.snapshot().state === 'single'", 16000)
     nw = await Wp.evaluate(NET_JS)
-    gw = await Wp.evaluate("() => { const g = window.__ML_PRAYER3D.getState(); const b = document.querySelector('.w480-net-badge'); return { mode: g.mode, npcs: g.npcs.length, npcAuras: (g.npcAuras || []).length, auraVis: (g.npcAuras || []).filter(a => a.visible).length, badge: b ? b.textContent : '' }; }")
-    check("WebSocket 무응답(구독 타임아웃) → 에러 0 · 조용히 `🤖 싱글` 폴백 · 3D 뷰(webgl)와 NPC 5명·NPC 별 오라 5개 유지",
-          ok_w and nw["state"] == "single" and gw["badge"] == "🤖 싱글" and gw["mode"] == "webgl" and gw["npcs"] == 5 and gw["npcAuras"] == 5 and gw["auraVis"] == 5 and len(errsW) == 0,
+    gw = await Wp.evaluate("() => { const g = window.__ML_PRAYER3D.getState(); const bar = document.querySelector('.w480-sp-bar'); return { mode: g.mode, npcs: g.npcs.length, npcAuras: (g.npcAuras || []).length, auraVis: (g.npcAuras || []).filter(a => a.visible).length, badge: !!document.querySelector('.w480-net-badge'), txt: bar ? bar.textContent : '' }; }")
+    check("WebSocket 무응답(구독 타임아웃) → 에러 0 · 조용히 싱글 폴백 · 3D 뷰(webgl)와 NPC 5명·NPC 별 오라 5개 유지 · 배지 없음",
+          ok_w and nw["state"] == "single" and gw["mode"] == "webgl" and gw["npcs"] == 5 and gw["npcAuras"] == 5 and gw["auraVis"] == 5 and
+          (not gw["badge"]) and ("싱글" not in gw["txt"]) and ("실시간" not in gw["txt"]) and len(errsW) == 0,
           {"net": nw["reason"], "g": gw, "errs": errsW[:2]})
     await center_stage(Wp, 500)
     await Wp.wait_for_timeout(500)
     await shot(Wp, f"v4110-{tag}-fallback.png")
-    check("📸 스크린샷 저장 — v4110-%s-fallback.png (3D + NPC 별 오라 + `🤖 싱글` 배지)" % tag, os.path.exists(os.path.join(OUT, f"v4110-{tag}-fallback.png")))
+    check("📸 스크린샷 저장 — v4110-%s-fallback.png (3D + NPC 별 오라 · 배지 없는 싱글 폴백)" % tag, os.path.exists(os.path.join(OUT, f"v4110-{tag}-fallback.png")))
     await ctxW.close()
+
 
 
 async def run_back_and_help_phase(browser, base, tag):
@@ -656,7 +671,9 @@ async def run_back_and_help_phase(browser, base, tag):
     check("📸 스크린샷 저장 — v4110-%s-help-align.png" % tag, os.path.exists(os.path.join(OUT, f"v4110-{tag}-help-align.png")))
 
     site_bad = [(s, u) for s, u in bad if "chartlive.github.io" in u or "127.0.0.1" in u]
-    other = [e for e in cons if not e.startswith("Failed to load resource")]
+    other = [e for e in cons if not e.startswith("Failed to load resource")
+             and not ("api.upbit.com/websocket" in e and "429" in e)
+             and not ("ws.okx.com" in e and ("ERR_CONNECTION" in e or "WebSocket is closed" in e))]
     check("뒤로가기·정렬 탭 — JS 예외 0 · 사이트 리소스 오류 0 · 콘솔 오류 0", len(errs) == 0 and len(site_bad) == 0 and len(other) == 0, {"errs": errs[:3], "bad": site_bad[:3], "cons": other[:3]})
     ov = await pg.evaluate("() => ({ sw: document.documentElement.scrollWidth, iw: innerWidth })")
     check("390px 가로 넘침 0 (설정 화면)", ov["sw"] <= ov["iw"] + 1, ov)

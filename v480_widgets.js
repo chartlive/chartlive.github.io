@@ -937,11 +937,6 @@
     gameQuit: ['그만하기', 'Quit', '退出', 'やめる'],
     streakDay: ['🔥 {n}일', '🔥 {n}d', '🔥 {n}天', '🔥 {n}日'],
     /* ═══ v4.11.0 · 🌐 실시간 멀티플레이어 (Supabase Realtime) ═══ */
-    netLive: ['🟢 실시간 {n}명', '🟢 Live {n}', '🟢 实时 {n}人', '🟢 リアルタイム {n}人'],
-    netSingle: ['🤖 싱글', '🤖 Solo', '🤖 单人', '🤖 ソロ'],
-    netConnecting: ['🟡 연결 중…', '🟡 Connecting…', '🟡 连接中…', '🟡 接続中…'],
-    netLiveTip: ['같은 공간에 실제로 접속한 사람 {n}명 (탭하면 다시 연결)', '{n} people in this space (tap to reconnect)', '当前空间 {n} 人（点击重新连接）', '同じ空間に {n} 人（タップで再接続）'],
-    netSingleTip: ['싱글 모드 — 탭하면 실시간 연결을 다시 시도해요', 'Solo mode — tap to retry live connection', '单人模式 — 点击重试实时连接', 'ソロモード — タップで再接続'],
     netBlocked: ['욕설은 보낼 수 없어요', 'That message is blocked', '该消息已被屏蔽', 'そのメッセージは送れません'],
     netCool: ['너무 빨라요! 잠시 후 다시 보내요', 'Slow down a little', '发送太快了，请稍后再试', '少し間を空けてね'],
     /* ═══ v4.10.5 · 🖥️ 트레이딩룸 모니터 설정 ═══ */
@@ -3498,7 +3493,7 @@
   const NOTICE_LS = 'ml.noticeReadVer';
   const NOTICES = [
     { ver: 'v4.11.0', date: '2026.12.20', t: ['🌐 실시간 멀티플레이어(Supabase) · 🔙 삼성 인터넷 뒤로가기 · ❓ 물음표 정중앙 정렬', '🌐 Live multiplayer (Supabase) · 🔙 Samsung Internet back guard · ❓ Centered help icon', '🌐 实时多人(Supabase) · 🔙 三星浏览器返回键 · ❓ 问号图标垂直居中', '🌐 リアルタイム多人数(Supabase)・🔙 Samsung Internet 戻る強化・❓ ヘルプアイコン中央揃え'], it: [
-      ['🌐 진짜 실시간 멀티플레이어 — 같은 3D 공간(예배당·법당·트레이딩룸·화성·한강)에 들어온 실제 접속자끼리 아바타·코디·펫·★별·이름표와 말풍선이 실시간으로 보여요 (이름표·별 오라는 NPC 봇과 똑같은 스타일). 헤더 배지 `🟢 실시간 N명`, 연결 실패·429/한도 초과·10명 초과·오프라인·화면 꺼짐이면 에러 없이 `🤖 싱글`(NPC) 모드로 자동 전환되고 배지를 탭하면 다시 연결해요. 위치는 0.4초 간격, 말풍선은 2초 쿨다운 + 욕설 필터(***) · NPC 봇도 내 캐릭터와 똑같은 ★별 오라(1~2 금색 링 · 3~4 반짝이 · 5 전설 황금 오라)를 두르고 이름표·오라 스타일이 완전히 같아요', '🌐 True live multiplayer — people in the same 3D space (chapel, temple, trading room, Mars, Han River) now see each other\'s avatar, outfit, pet, ★stars, name tag and speech bubbles in real time. Header badge `🟢 Live N`; on connection failure, 429/limit, over 10 people, offline or a hidden tab it silently falls back to `🤖 Solo` (NPCs) — tap the badge to retry. Moves are throttled to 0.4s, bubbles have a 2s cooldown and a profanity filter (***)', '🌐 真正的实时多人 — 同一3D空间(礼拜堂·佛堂·交易室·火星·汉江)里的真实用户会实时看到彼此的虚拟形象、穿搭、宠物、★星星、名牌与气泡。顶部徽章 `🟢 实时 N人`；连接失败、429/超限、超过10人、离线或切到后台时无报错自动切换为 `🤖 单人`(NPC)，点击徽章即可重连。位置0.4秒节流，气泡2秒冷却 + 屏蔽词过滤(***)', '🌐 本物のリアルタイム多人数 — 同じ3D空間(礼拝堂・仏堂・トレーディングルーム・火星・漢江)にいる実ユーザー同士で、アバター・コーデ・ペット・★星・名前札・吹き出しがリアルタイムに表示されます。ヘッダーは `🟢 リアルタイム N人`、接続失敗・429/上限・10人超過・オフライン・画面非表示時はエラーなしで `🤖 ソロ`(NPC)へ自動切替、タップで再接続。移動は0.4秒間隔、吹き出しは2秒クールダウン + 暴言フィルター(***)'],
+      ['🌐 진짜 실시간 멀티플레이어 — 같은 3D 공간(예배당·법당·트레이딩룸·화성·한강)에 들어온 실제 접속자끼리 아바타·코디·펫·★별·이름표와 말풍선이 실시간으로 보여요 (이름표·별 오라는 NPC 봇과 똑같은 스타일). 접속자 수 배지는 헤더에 표시하지 않아요(적을 때 휑해 보여서). 연결 실패·429/한도 초과·10명 초과·오프라인·화면 꺼짐이면 에러 없이 조용히 로컬 NPC 모드로 자동 전환하고, 자동 백오프(3→6→12→20→30초)로 알아서 다시 연결해요. 위치는 0.4초 간격, 말풍선은 2초 쿨다운 + 욕설 필터(***) · NPC 봇도 내 캐릭터와 똑같은 ★별 오라(1~2 금색 링 · 3~4 반짝이 · 5 전설 황금 오라)를 두르고 이름표·오라 스타일이 완전히 같아요', '🌐 True live multiplayer — people in the same 3D space (chapel, temple, trading room, Mars, Han River) now see each other\'s avatar, outfit, pet, ★stars, name tag and speech bubbles in real time. No head-count badge is shown in the header; on connection failure, 429/limit, over 10 people, offline or a hidden tab it silently falls back to local NPCs and reconnects on its own with backoff (3→6→12→20→30s). Moves are throttled to 0.4s, bubbles have a 2s cooldown and a profanity filter (***)', '🌐 真正的实时多人 — 同一3D空间(礼拜堂·佛堂·交易室·火星·汉江)里的真实用户会实时看到彼此的虚拟形象、穿搭、宠物、★星星、名牌与气泡。顶部不显示人数徽章；连接失败、429/超限、超过10人、离线或切到后台时无报错静默切换为本地 NPC，并按退避(3→6→12→20→30秒)自动重连。位置0.4秒节流，气泡2秒冷却 + 屏蔽词过滤(***)', '🌐 本物のリアルタイム多人数 — 同じ3D空間(礼拝堂・仏堂・トレーディングルーム・火星・漢江)にいる実ユーザー同士で、アバター・コーデ・ペット・★星・名前札・吹き出しがリアルタイムに表示されます。ヘッダーに人数バッジは表示しません。接続失敗・429/上限・10人超過・オフライン・画面非表示時はエラーなしで静かにローカルNPCへ切替し、自動バックオフ(3→6→12→20→30秒)で再接続します。移動は0.4秒間隔、吹き出しは2秒クールダウン + 暴言フィルター(***)'],
       ['🔙 삼성 인터넷(PWA) 맞춤 뒤로가기 강화 — 똑같은 #app 해시 대신 탭별 실제 해시(#home·#mkt·#cal·#news·#plaza·#set, 모달 열림은 -ov)와 click·touchend·keydown 동기 장전으로 뒤로가기 1번에 앱이 꺼지지 않게 보강 (열린 모달 닫기 → 홈이 아니면 홈으로 → 홈에서 2초 내 한 번 더 누르면 종료 안내)', '🔙 Stronger back guard for Samsung Internet (PWA) — real per-tab hashes (#home, #mkt, #cal, #news, #plaza, #set; -ov while an overlay is open) and synchronous arming on click/touchend/keydown instead of the repeated #app hash, so one back press no longer closes the app (close modal → go home → double-back within 2s to exit)', '🔙 强化三星浏览器(PWA)返回键 — 改用按标签页区分的真实哈希(#home·#mkt·#cal·#news·#plaza·#set，弹窗打开时 -ov)，并在 click·touchend·keydown 时同步压入，返回一次不再直接关闭应用（先关弹窗 → 非首页回首页 → 首页2秒内再按一次退出）', '🔙 Samsung Internet (PWA) 向け戻る強化 — 同じ #app ハッシュの代わりにタブごとの実ハッシュ(#home・#mkt・#cal・#news・#plaza・#set、モーダル表示中は -ov)と click・touchend・keydown での同期積みで、戻る1回でアプリが閉じないように改善（モーダルを閉じる → ホームへ → ホームで2秒以内に2回で終了案内）'],
       ['❓ 제목 옆 물음표 아이콘(.ml-help-btn)을 인접 글자의 세로 정중앙에 맞춤 — 홈·시장·캘린더·뉴스·설정·개미놀이터 전 화면에서 제목 줄을 flex 중앙정렬로 정리하고, 원 안의 ? 글자도 중심에 오도록 미세 조정', '❓ Help icon (.ml-help-btn) next to titles is now vertically centered with the adjacent text across Home, Markets, Calendar, News, Settings and Ant Playground — title rows use flex centering and the ? glyph is nudged to the center of its circle', '❓ 标题旁的问号图标(.ml-help-btn)已与相邻文字垂直居中对齐 — 首页、行情、日历、新闻、设置、蚂蚁乐园全屏标题行统一 flex 居中，圆内的 ? 字符也调到正中', '❓ タイトル横の「?」アイコン(.ml-help-btn)を隣の文字の上下中央に揃えました — ホーム・相場・カレンダー・ニュース・設定・アリの遊び場の全画面でタイトル行を flex 中央揃えにし、丸の中の ? も中央へ微調整']
     ] },
@@ -7069,7 +7064,13 @@
       const dt = Math.min(0.05, Math.max(0.001, (now - lastNow) / 1000));
       lastNow = now;
       if (document.visibilityState === 'hidden') return;
-      if (!visible && !isFull) return;
+      if (!visible && !isFull) {
+        /* v4.11.0 · IntersectionObserver 가 잠깐 false 로 굳어도 3D 무대가 실제로 화면 안이면 스스로 깨운다 */
+        let _iv = false;
+        try { const _r = stageEl.getBoundingClientRect(); _iv = _r.width > 8 && _r.height > 8 && _r.bottom > 40 && _r.top < innerHeight - 40; } catch (_) {}
+        if (!_iv) return;
+        visible = true; try { if (io) { io.unobserve(stageEl); io.observe(stageEl); } } catch (_) {}
+      }
       W.time += dt;
       stepPlayer(dt);
       for (let i = 0; i < W.npcs.length; i++) stepNpc(W.npcs[i], dt);
@@ -7151,6 +7152,7 @@
           vbox: { open: Math.round(W.vbox.open * 100) / 100, goal: W.vbox.goal, walk: !!W.vbox.walk, card: !!W.vbox.card, i: W.vbox.i, ref: (VERSES[W.vbox.i] || {}).ref || '', text: (VERSES[W.vbox.i] || {}).text || '' },
           isFull, praying: W.praying, candleBoost: Math.round(W.candleBoost * 100) / 100, prayT: Math.round(W.prayT * 100) / 100,
           time: Math.round(W.time * 10) / 10, particles: W.particles.length, joyOn: W.joy.on,
+          loopDbg: { alive: alive, visible: visible, raf: !!raf },   /* v4.11.0 · 검수용 루프 상태 */
           holy: Math.round(W.holy * 100) / 100, holyOn: !!W.holyOn, holyT: Math.round(W.holyT * 10) / 10,
           bellAge: W.bellT >= 0 ? Math.round((W.time - W.bellT) * 10) / 10 : -1,
           muted: chMuted(), sing: Math.round(W.player.sing * 100) / 100,
@@ -8972,7 +8974,12 @@
       const dt = Math.min(0.05, Math.max(0.001, (now - lastNow) / 1000));
       lastNow = now;
       if (document.visibilityState === 'hidden') return;
-      if (!active || !visible) return;
+      if (!active || !visible) {
+        let _iv = false;
+        try { const _r = stageEl.getBoundingClientRect(); _iv = _r.width > 8 && _r.height > 8 && _r.bottom > 40 && _r.top < innerHeight - 40; } catch (_) {}
+        if (!_iv) return;
+        visible = true; try { if (io) { io.unobserve(stageEl); io.observe(stageEl); } } catch (_) {}
+      }
       W.time += dt; W.dt = dt;
       stepPlayer(dt);
       stepRhythm(dt);
@@ -12447,7 +12454,13 @@
       const dt = Math.min(0.05, Math.max(0.001, (now - lastNow) / 1000));
       lastNow = now;
       if (document.visibilityState === 'hidden') return;
-      if (!active || !visible || paused) return;
+      if (!active || !visible || paused) {
+        if (paused || !active) return;
+        let _iv = false;
+        try { const _r = stageEl.getBoundingClientRect(); _iv = _r.width > 8 && _r.height > 8 && _r.bottom > 40 && _r.top < innerHeight - 40; } catch (_) {}
+        if (!_iv) return;
+        visible = true; try { if (io) { io.unobserve(stageEl); io.observe(stageEl); } } catch (_) {}
+      }
       S.time += dt; S.dt = dt; st.t = S.time;
       step(dt);
       gsStep(dt);
@@ -14045,7 +14058,12 @@
       const dt = Math.min(0.05, Math.max(0.001, (now - lastNow) / 1000));
       lastNow = now;
       if (document.visibilityState === 'hidden') return;
-      if (!active || !visible) return;
+      if (!active || !visible) {
+        let _iv = false;
+        try { const _r = stageEl.getBoundingClientRect(); _iv = _r.width > 8 && _r.height > 8 && _r.bottom > 40 && _r.top < innerHeight - 40; } catch (_) {}
+        if (!_iv) return;
+        visible = true; try { if (io) { io.unobserve(stageEl); io.observe(stageEl); } } catch (_) {}
+      }
       W.time += dt; W.dt = dt;
       stepPlayer(dt);
       stepRam(dt);
@@ -15046,7 +15064,12 @@
       const dt = Math.min(0.05, Math.max(0.001, (now - lastNow) / 1000));
       lastNow = now;
       if (document.visibilityState === 'hidden') return;
-      if (!active || !visible) return;
+      if (!active || !visible) {
+        let _iv = false;
+        try { const _r = stageEl.getBoundingClientRect(); _iv = _r.width > 8 && _r.height > 8 && _r.bottom > 40 && _r.top < innerHeight - 40; } catch (_) {}
+        if (!_iv) return;
+        visible = true; try { if (io) { io.unobserve(stageEl); io.observe(stageEl); } } catch (_) {}
+      }
       S.time += dt; S.dt = dt;
       step(dt); rkStep(dt); stepMarsNpcs(dt);
       if (view) { try { view.render(dt); } catch (_) {} }
@@ -15175,7 +15198,6 @@
         <b class="w480-pr-churchttl"></b>
         <span class="w480-pr-churchsub"></span>
         <span class="w480-streak"></span>
-        <button type="button" class="w480-net-badge" data-net="1" aria-label="실시간 연결 상태" data-net-state="single">🤖 싱글</button>
         <button type="button" class="ml-help-btn w480-sp-help" data-help="metaverse" aria-label="${esc(T('helpAria'))}">?</button>
         <button type="button" class="w480-pr-fsbtn" aria-pressed="false"></button>
         <button type="button" class="w480-pr-mutebtn" aria-label="${esc(T('chMute'))}" title="${esc(T('chMute'))}" aria-pressed="false">🔊</button>
@@ -15210,7 +15232,7 @@
     const ttlEl = host.querySelector('.w480-pr-churchttl');
     const subEl = host.querySelector('.w480-pr-churchsub');
     const streakEl = host.querySelector('.w480-streak');
-    const netBadge = host.querySelector('.w480-net-badge');   /* v4.11.0 · 🌐 실시간 연결 상태 배지 (🟢 실시간 N명 / 🤖 싱글) */
+    /* v4.11.0 · [#98996] 헤더 실시간 접속자 수 배지 제거 — 적을 때 '실시간 1명'이 휑해 보여서 비노출 (멀티플레이어·자동 폴백은 백그라운드 유지) */
     const muteBtn = host.querySelector('.w480-pr-mutebtn');
     const capBtn = host.querySelector('.w480-pr-capbtn');
     const fsBtn = host.querySelector('.w480-pr-fsbtn');
@@ -15626,7 +15648,7 @@
     const NET = {
       state: 'single', reason: 'init', selfId: 'ml' + Math.random().toString(36).slice(2, 10), token: 0,
       client: null, lib: null, channel: null, space: '', joined: false, userStopped: false,
-      users: {}, ghost: {}, count: 0, tmr: 0, subTmr: 0,
+      users: {}, ghost: {}, count: 0, tmr: 0, subTmr: 0, retryTmr: 0, retryN: 0,
       lastMoveAt: 0, lastSent: { x: null, z: null, dir: null },
       lastChatAt: 0, moveCount: 0, chatCount: 0, sent: 0, recv: 0, masked: 0, blocked: 0,
       sig: '', trackAt: 0, fallbacks: [], lastError: '', connectAt: 0,
@@ -15658,22 +15680,13 @@
       const a = acts[W.cur];
       if (a && a.remoteSync) { try { a.remoteSync(netRemoteList()); } catch (_) {} }
     }
-    function netPaintBadge() {
-      if (!netBadge) return;
-      const live = NET.state === 'live';
-      const busy = NET.state === 'connecting';
-      const txt = live ? T('netLive', { n: NET.count || 1 }) : busy ? T('netConnecting') : T('netSingle');
-      if (netBadge.textContent !== txt) netBadge.textContent = txt;
-      netBadge.classList.toggle('on', live);
-      netBadge.classList.toggle('busy', busy);
-      netBadge.setAttribute('data-net-state', NET.state);
-      netBadge.setAttribute('data-net-count', String(NET.count || 0));
-      netBadge.title = live ? T('netLiveTip', { n: NET.count || 1 }) : T('netSingleTip');
-    }
+    function netPaintBadge() { /* v4.11.0 · [#98996] 상태 배지 없음 — 접속자 수를 화면에 노출하지 않는다 */ }
     function netCleanupChannel() {
       NET.token += 1;
       try { clearTimeout(NET.subTmr); } catch (_) {}
       NET.subTmr = 0;
+      try { clearTimeout(NET.retryTmr); } catch (_) {}
+      NET.retryTmr = 0;
       const ch = NET.channel; NET.channel = null; NET.joined = false;
       if (ch) { try { ch.unsubscribe(); } catch (_) {} try { if (NET.client && NET.client.removeChannel) NET.client.removeChannel(ch); } catch (_) {} }
     }
@@ -15684,6 +15697,14 @@
       netCleanupChannel();
       NET.state = 'single'; NET.users = {}; NET.ghost = {}; NET.count = 0; NET.space = '';
       netApplyRemotes(); netPaintRemoteTags(); netPaintBadge();
+      /* v4.11.0 · [#98996] 배지 제거 — 재연결은 자동 백오프로 조용히 (숨김·오프라인은 복귀 이벤트에서 재시도) */
+      try {
+        if (W.alive && !NET.userStopped && NET.reason !== 'hidden' && NET.reason !== 'offline') {
+          NET.retryN = Math.min(5, (NET.retryN || 0) + 1);
+          const delay = [3000, 6000, 12000, 20000, 30000][NET.retryN - 1] || 30000;
+          NET.retryTmr = setTimeout(() => { NET.retryTmr = 0; try { if (W.alive && NET.state !== 'live') netRestart(); } catch (_) {} }, delay);
+        }
+      } catch (_) {}
     }
     async function netStart() {
       if (!W.alive) return false;
@@ -15732,7 +15753,7 @@
           if (status === 'SUBSCRIBED') {
             try { clearTimeout(NET.subTmr); } catch (_) {}
             NET.subTmr = 0;
-            NET.state = 'live'; NET.joined = true; NET.reason = ''; NET.sig = '';
+            NET.state = 'live'; NET.joined = true; NET.reason = ''; NET.sig = ''; NET.retryN = 0;
             netTrack(true);
             netPresenceSync();
           } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
@@ -15937,7 +15958,7 @@
     function netOnOnline() { if (W.alive && NET.state === 'single' && !NET.userStopped && NET.reason !== 'manual') netStart(); }
     function netSnapshot() {
       return {
-        state: NET.state, reason: NET.reason, count: NET.count, badge: netBadge ? netBadge.textContent : '', selfId: NET.selfId,
+        state: NET.state, reason: NET.reason, count: NET.count, selfId: NET.selfId,
         space: W.cur, spaceKey: W.cur, channel: netSpaceKey(W.cur), joined: NET.joined,
         users: Object.keys(NET.users).map((id) => { const u = NET.users[id]; return { id: id, nick: u.nick, sex: u.sex, style: u.style, pet: u.pet, stars: u.stars, x: u.x, z: u.z, dir: u.dir, bubble: u.bubble, bubbleOn: !!(u.bubble && Date.now() < u.bubbleUntil) }; }),
         stats: { sent: NET.sent, recv: NET.recv, moves: NET.moveCount, chats: NET.chatCount, masked: NET.masked, blocked: NET.blocked, lastMoveAt: NET.lastMoveAt, lastChatAt: NET.lastChatAt, fallbacks: NET.fallbacks.slice(), lastError: NET.lastError, trackAt: NET.trackAt, moveMs: SP_NET.moveMs, chatMs: SP_NET.chatMs, maxUsers: SP_NET.maxUsers },
@@ -15956,7 +15977,7 @@
       stop() { NET.userStopped = true; netFallback('manual'); return true; },
       sendChat(txt) { return netSendChat(txt); },
       filter(txt) { return spProfanityFilter(txt); },
-      simulate(k) { NET.userStopped = true; netFallback(String(k || 'sim')); return NET.state; },
+      simulate(k) { NET.userStopped = false; netFallback(String(k || 'sim')); return NET.state; },   /* v4.11.0 · 자동 백오프 재연결 대상 */
       rigs() { const a = acts[W.cur]; try { return a && a.remoteRigs ? a.remoteRigs() : []; } catch (_) { return []; } },
     };
     try {
@@ -15964,12 +15985,6 @@
       window.addEventListener('offline', netOnOffline);
       window.addEventListener('online', netOnOnline);
     } catch (_) {}
-    if (netBadge) netBadge.addEventListener('click', () => {
-      try { spClack(0.06); } catch (_) {}
-      if (NET.state === 'live') return;
-      NET.userStopped = false; 
-      try { netRestart(); } catch (_) {}
-    });
     netPaintBadge();
     NET.tmr = setInterval(netTick, 90);
     try { netStart(); } catch (_) {}
