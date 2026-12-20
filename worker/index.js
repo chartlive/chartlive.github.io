@@ -9,9 +9,9 @@
 
 const KIS_BASE = 'https://openapi.koreainvestment.com:9443';
 /* ── 오리진 잠금 : 우리 사이트에서만 브라우저 API 를 부를 수 있다 ──
-   허용 = chartlive.github.io · dannyyoon7.github.io(깃허브 리다이렉트) · 로컬 테스트(localhost / 127.0.0.1)
+   허용 = chartlive.github.io · dannyyoon7.github.io(깃허브 리다이렉트) · marketlive.kr / www.marketlive.kr(사용자 도메인) · 로컬 테스트(localhost / 127.0.0.1)
    Origin 헤더가 아예 없는 호출(curl·서버·워커 자체)은 브라우저가 아니므로 통과시키고 CORS 헤더만 붙이지 않는다. */
-const ALLOWED_ORIGINS = ['https://chartlive.github.io', 'https://dannyyoon7.github.io'];
+const ALLOWED_ORIGINS = ['https://chartlive.github.io', 'https://dannyyoon7.github.io', 'https://marketlive.kr', 'https://www.marketlive.kr'];
 let ACAO = 'https://chartlive.github.io';   // 요청마다 fetch() 시작에서 실제 허용 오리진으로 바뀐다
 function originAllowed(o) {
   if (!o) return false;
@@ -6643,7 +6643,7 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders() });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.9.12', site: '4.9.9q', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.9.13', site: '4.9.9q', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           kv: !!env.KIS_KV, ai: !!env.AI, aiModel: AI_OK_MODEL || '', gemini: geminiKeys(env).length, plazaAdmin: !!env.PLAZA_ADMIN_PIN,
           feats: ['hangang', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'plaza/admin', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'prayer/seeds', 'translate', 'ai/chat', 'share', 'report/daily', 'report/cron', 'short', 'report/v484', 'report/8slot', 'report/live', 'report/list', 'fut_intraday', 'fut_night', 'fut_night_close', 'cftc', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'hk_spark'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
