@@ -1,9 +1,7 @@
 {
  "version": "4.12.1",
- "pass": 34,
- "fail": 1,
- "failed": [
-  "뒤로가기 popstate 안에 pushState 0 (활성화 없는 pushState 금지) · idx-- 소비 · 토스트 문구 유지"
- ],
- "ts": "2026-12-21 05:57:54"
+ "pass": 35,
+ "fail": 0,
+ "failed": [],
+ "ts": "2026-12-21 06:02:00"
 }

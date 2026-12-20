@@ -18,6 +18,23 @@
 ![캡처 — 상세 차트(1080px PNG)](screenshots/v423-cap-chart.png)
 ![캡처 공유 모달](screenshots/v423-modal-390x844.png)
 
+## v4.12.1 📲 공유 링크 앱에서 열기 · 🔙 뒤로가기 가드 재설계 · 📢 공지사항 간소화 · ❓ 물음표 정렬 · 🤖 AI 비서 전망 인텐트 (2026-12-21, `b80d887`)
+
+![v4.12.1 라이브 — 설정 공지사항 옆 물음표 정렬](screenshots/v4121-live-settings-notice-q.png)
+![v4.12.1 라이브 — 공지사항 간소화](screenshots/v4121-live-notice-simplified.png)
+![v4.12.1 라이브 — 뒤로가기 종료 토스트](screenshots/v4121-live-back-toast.png)
+![v4.12.1 라이브 — 공유 링크 앱에서 열기](screenshots/v4121-live-share-open-app.png)
+
+- **📲 공유 링크 `/s/:id` 앱 열기 (워커 v1.9.19)** — 사람(Android Chrome·카톡 인앱)에게 302 대신 200 안내 HTML. `📲 마켓라이브 앱에서 열기` 버튼 = `intent://marketlive.kr/?nav=news&article=…#Intent;scheme=https;S.browser_fallback_url=<https URL>;end` · `브라우저에서 열기 →`(https://marketlive.kr/…) 폴백 · iOS 는 JS 로 href 를 https 로 전환. OG 메타(og:type/title/description/image/url · twitter:card) 유지 — 봇(kakaotalk-scrap 등)은 버튼 없이 OG HTML. `manifest.json`·`manifest.webmanifest` 에 `handle_links: "preferred"` · `launch_handler: {client_mode: "navigate-existing"}`.
+  카톡 인앱 브라우저는 자동으로 외부 앱을 열지 않으므로 버튼 탭이 필요(정직한 한계).
+- **🔙 뒤로가기 가드 재설계 (`app.js`)** — 원인: 부팅 직후엔 가드 항목이 없어 첫 뒤로가기에 바로 종료, v4.11.7 은 popstate 안에서 pushState 를 해 같은 문서 항목 전체가 skippable 이 됨(크롬 History Manipulation Intervention).
+  새 설계: `BACK_GUARD.idx` = 소비 가능한 가드 항목 수. 부팅 때 가드 1칸(`history.state.ml=1`) · 제스처(click·touchend·keydown) 핸들러 안에서만 `backGuardNeed()`(홈 1 + 오버레이 1 + 홈이 아닌 탭 1 = 최대 3칸)만큼 pushState · popstate 에서는 pushState 0(idx-- 소비 · replaceState 로 해시만). 뒤로가기 = 열린 오버레이 닫기 → 홈 탭 → `한 번 더 누르면 종료돼요` 토스트 → 다음 뒤로가기 종료. 탭을 12번 눌러도 `history.length` 증가 ≤ 2.
+  한계: 터치 전 첫 뒤로가기는 웹 보안 정책(활성화 없는 항목 = skippable)상 막을 수 없다 — 화면을 한 번 만지면 그 순간부터 가드가 산다.
+- **📢 공지사항 간소화** — 28개 버전(2026.12.16 v4.0~ → 2026.12.21 v4.12.1) × 4개국어. 버전마다 제목 + 2~4줄, 쉬운 말만. 한국어 기준 버전당 평균 479자 → 147자. 개발 용어(PASS · forceContextLoss · WebGL · CORS · RLS · heading 등) 0.
+- **❓ 설정 공지사항 옆 물음표 정렬** — `.notice-hd .card-h{ margin-bottom:10px }` 가 flex 중앙정렬을 5px 위로 밀던 문제. 여백을 `.notice-hd` 로 옮기고 `.card-h{ margin-bottom:0 }` · `?` 16px. 글자 중심 vs 버튼 중심 Y 차이 0.2px.
+- **🤖 AI 비서 `askIntent`** — `market` 정규식에 `내일|모레|이번\s*주|전망|어떨까|어때` 추가 → '내일 장 어때?' 도 시장 전체 팩트(선물·환율·수급·BTC·VIX)를 붙여 대니에게. 검수용 `__ML_SPACES.askIntent` 노출.
+- **검수** (`tests/verify_v4121.py`, 390×844): 로컬 **PASS 35 · FAIL 0** · 라이브 **PASS 41 · FAIL 0**.
+
 ## v4.12.0 🌍 전 7맵 GTA 팔로우캠 통일 · 🔍 핀치줌·항공뷰(최대 81°) · 🗺️ 6개 맵 2× 확장 · 🪙 길바닥 동전 결과 토스트 겹침 제거 (2026-12-20, `2b1ac2c`)
 
 ![v4.12.0 라이브 — 예배당 항공뷰(2× 확장 4열 좌석 · 핀치 줌아웃 최대 34m · el 81°)](screenshots/v4120-live-chapel-aerial.png)

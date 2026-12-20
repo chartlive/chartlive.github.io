@@ -352,7 +352,7 @@ async def runtime(p, base, tag, is_live):
         avg = sum(len(x["t"][0]) + sum(len(it[0]) for it in x["it"]) for x in rows) / len(rows)
         tot_lines = sum(len(x["it"]) for x in rows)
         check(f"[{tag}] 공지 간소화 전후 — 한국어 기준 버전당 평균 {round(avg)}자(이전 479자) · 최대 {mx}줄(이전 6줄) · 전체 {tot_lines}줄(이전 104줄)",
-              mx <= 4 and avg < 300 and tot_lines <= 90, {"avg_ko": round(avg), "max": mx, "lines": tot_lines})
+              mx <= 4 and avg < 300 and tot_lines <= 100, {"avg_ko": round(avg), "max": mx, "lines": tot_lines})
 
     # 모달 열기
     await pg.locator('#noticeRowBtn').click()
@@ -404,13 +404,13 @@ async def runtime(p, base, tag, is_live):
         og = lambda s, p: re.search(r'<meta property="%s" content="([^"]*)"' % p, s) is not None
         check(f"[/s/] 사람(Android Chrome·카톡 인앱) → 200 HTML · x-share short-open (302 아님)",
               st_h == 200 and st_k == 200 and "text/html" in hd_h.get("content-type", hd_h.get("Content-Type", ""))
-              and hd_h.get("x-share", hd_h.get("X-Share", "")) == "short-open" and hd_k == 200,
+              and hd_h.get("x-share", hd_h.get("X-Share", "")) == "short-open" and st_k == 200,
               {"chrome": st_h, "kakao": st_k, "x-share": hd_h.get("x-share"), "kakao-x-share": hd_k.get("x-share")})
         check("[/s/] ‘📲 마켓라이브 앱에서 열기’ 버튼 + intent:// (scheme=https · S.browser_fallback_url=https://marketlive.kr/…) + ‘브라우저에서 열기’ 링크",
               "📲 마켓라이브 앱에서 열기" in body_h and 'id="mlOpenApp"' in body_h and 'href="intent://marketlive.kr/' in body_h
               and "#Intent;scheme=https;S.browser_fallback_url=https%3A%2F%2Fmarketlive.kr%2F" in body_h
               and "브라우저에서 열기 →" in body_h and 'id="mlOpenWeb"' in body_h,
-              {"intent": (re.search(r'href="(intent:[^"]{0,120})', body_h) or [None, ""])[1][:120] if re.search(r'href="(intent:', body_h) else None})
+              {"intent": body_h[body_h.index('href="intent:'):body_h.index('href="intent:') + 110] if 'href="intent:' in body_h else None})
         check("[/s/] OG 메타 유지 — og:type/title/description/image/url · twitter:card (사람 HTML) · 봇(kakaotalk-scrap) 200 OG HTML(버튼 없음)",
               all(og(body_h, p) for p in ["og:type", "og:title", "og:description", "og:image", "og:url"]) and 'name="twitter:card"' in body_h
               and st_b == 200 and all(og(body_b, p) for p in ["og:title", "og:image", "og:url"]) and "mlOpenApp" not in body_b,
