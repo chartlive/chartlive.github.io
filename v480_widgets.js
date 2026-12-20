@@ -45,7 +45,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '4.11.5';
+  const VERSION = '4.11.6';
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
   /* ── 전역 ctx ─────────────────────────────────────────── */
@@ -433,6 +433,9 @@
     tr3WindowBub: ['한강 뷰 진짜 좋다… ✨', 'The Han River view is amazing… ✨', '汉江风景真好…✨', '漢江ビュー最高…✨'],
     tr3DayBub: ['☀️ 화이트&골드 노을 스위트', '☀️ White & gold sunset suite', '☀️ 白金落日套房', '☀️ ホワイト&ゴールドの夕焼け'],
     tr3NightBub: ['🌙 한강 야경 네온 나이트', '🌙 Han River neon night', '🌙 汉江夜景霓虹之夜', '🌙 漢江夜景ネオン'],
+    tr3View: ['창밖 뷰 보기', 'Window view', '看窗外风景', '窓の外ビュー'],
+    tr3ViewExit: ['창밖 뷰 끄기', 'Exit window view', '关闭窗外视图', '窓の外ビューを閉じる'],
+    tr3ViewHint: ['창밖 뷰 · 버튼을 다시 누르거나 ESC 하면 돌아와요', 'Window view · tap again or press ESC to return', '窗外视图 · 再点一次或按 ESC 返回', '窓の外ビュー・もう一度押すかESCで戻る'],
     tr3TvCoinBub: ['📺 TV — 코인 채널', '📺 TV — coin channel', '📺 电视——币圈频道', '📺 TV——コインチャンネル'],
     tr3TvStockBub: ['📺 TV — 주식 채널', '📺 TV — stock channel', '📺 电视——股票频道', '📺 TV——株式チャンネル'],
     tr3EspBub: ['에스프레소 한 잔 ☕ 발그레', 'A shot of espresso ☕ blush', '一杯浓缩咖啡☕脸颊红红', 'エスプレッソ一杯☕ほんのり赤面'],
@@ -2844,6 +2847,7 @@
         <span class="w480-ic">🌊</span>
         <div class="w480-hd-t"><b>${esc(T('hgTitle'))}</b><small class="w480-hg-sub">${esc(T('asof'))} —</small></div>
         <button type="button" class="ml-help-btn" data-help="hangangTemp" aria-label="${esc(T('helpAria'))}">?</button>
+        <button type="button" class="w480-mini w480-minicap" data-minicap="hangang" aria-label="${esc(T('capBtn'))}" title="${esc(T('capBtn'))}">📷</button>
         <button type="button" class="w480-mini" aria-label="${esc(T('refresh'))}">↻</button>
       </div>
       <div class="w480-hg-body">
@@ -2859,6 +2863,7 @@
       <div class="w480-hd">
         <span class="w480-ic">🪙</span>
         <div class="w480-hd-t"><div class="w480-hd-b"><b>${esc(T('kcTitle'))}</b><button type="button" class="ml-help-btn" data-help="kimchi" aria-label="${esc(T('helpAria'))}">?</button></div><small>${esc(T('kcNote'))}</small></div>
+        <button type="button" class="w480-mini w480-minicap" data-minicap="kimchi" aria-label="${esc(T('capBtn'))}" title="${esc(T('capBtn'))}">📷</button>
         <span class="w480-badge w480-kc-badge">—</span>
       </div>
       <div class="w480-kc-body">
@@ -2879,12 +2884,13 @@
     const kcGlobal = kc.querySelector('.w480-kc-global');
     const kcFx = kc.querySelector('.w480-kc-fx');
 
-    let alive = true;
+    let alive = true, lastHg = null, lastKc = null;
     async function loadHg(force) {
       if (force) mem.delete('hg');
       try {
         const g = await cached('hg', 120e3, hangang);
         if (!alive) return;
+        lastHg = g;
         hgTemp.textContent = fmt(g.temp, 1) + '°C';
         hgTemp.classList.add('on');
         hgSt.textContent = g.station || T('hgStation');
@@ -2903,6 +2909,7 @@
       try {
         const k = await cached('kc', 60e3, kimchi);
         if (!alive) return;
+        lastKc = k;
         const up = k.premium >= 0;
         kcVal.textContent = fmtPct(k.premium);
         kcVal.className = 'w480-kc-val ' + dirOf(k.premium);
@@ -2922,7 +2929,18 @@
     }
     const all = (f) => { loadHg(f); loadKc(f); };
     root.appendChild(kc);
-    hg.querySelector('.w480-mini').addEventListener('click', () => all(true));
+    hg.querySelector('.w480-mini:not(.w480-minicap)').addEventListener('click', () => all(true));
+    /* v4.11.6 · 📷 미니 캡처 — 한강 수온 · 김치프리미엄 카드만 깔끔하게 캡처 카드로 */
+    const hgCapBtn = hg.querySelector('.w480-minicap');
+    if (hgCapBtn) hgCapBtn.addEventListener('click', () => {
+      if (!lastHg || !isNum(lastHg.temp)) { try { toast(T('capFail')); } catch (_) {} return; }
+      showMiniCap('hangang', { temp: lastHg.temp, station: lastHg.station, time: lastHg.time, src: lastHg.src });
+    });
+    const kcCapBtn = kc.querySelector('.w480-minicap');
+    if (kcCapBtn) kcCapBtn.addEventListener('click', () => {
+      if (!lastKc || !isNum(lastKc.premium)) { try { toast(T('capFail')); } catch (_) {} return; }
+      showMiniCap('kimchi', { premium: lastKc.premium, krp: lastKc.kr && lastKc.kr.p, usd: lastKc.us && lastKc.us.p, fx: lastKc.fx && lastKc.fx.p });
+    });
     const kcRefresh = h('button', 'w480-mini', '↻');
     kc.querySelector('.w480-badge').before(kcRefresh);
     kcRefresh.setAttribute('aria-label', T('refresh'));
@@ -3680,9 +3698,16 @@
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.11.5';
+  const NOTICE_LATEST = '4.11.6';
   const NOTICE_LS = 'ml.noticeReadVer';
   const NOTICES = [
+    { ver: 'v4.11.6', date: '2026.12.20', t: ["🌃 시그니엘 60층 실사 한강 파노라마 — 살아 숨 쉬는 창밖 모션·날씨 연동 · 🌃 창밖 뷰 보기 · 🔐 풀화면 관제센터(#admin) · 📷 홈 카드 미니 캡처 5곳", "🌃 Real Han River panorama from the SigNiel 60th-floor penthouse — living window motion & market weather · 🌃 Window view · 🔐 full-screen admin center (#admin) · 📷 one-tap mini capture on 5 home cards", "🌃 60层顶层豪宅汉江实景全景 — 会呼吸的窗外动态·行情天气联动 · 🌃 窗外视图 · 🔐 全屏管理中心(#admin) · 📷 首页5张卡片一键小截图", "🌃 シグニエル60階のペントハウスに漢江の実写パノラマ — 生きて動く窓の外のモーション・相場天気連動 · 🌃 窓の外ビュー · 🔐 フルスクリーン管理センター(#admin) · 📷 ホームカード5枚のワンタップ小さなキャプチャ"],
+      it: [
+        ["🏰 트레이딩룸 통유리 창밖이 1920px 실사 한강 파노라마(밤·낮 WebP)로 바뀌었어요. 강물 윤슬이 흐르고, 빌딩 불빛이 미세하게 깜빡이고, 별빛과 구름이 천천히 흐르고, 멀리 유람선과 항공기 항등등이 지나가요. 카메라를 돌리거나 줌하면 창밖 풍경이 깊이감 있게 따라 움직이는 3D 시차(패럴랙스)도 들어갔어요.", "The trading room's floor-to-ceiling windows now look onto a 1920px real Han River panorama (WebP night & day). River shimmer flows, building lights twinkle, stars and clouds drift slowly, and a distant ferry and an aircraft's blinking beacon pass by. Orbiting or zooming now moves the view outside with real 3D parallax depth.", "交易室落地窗外换成了1920px汉江实景全景（昼夜WebP）。江水泛着流光，楼宇灯光微微闪烁，星光与云朵缓缓流动，远处游船与飞机航行灯一闪一闪。转动或缩放镜头时，窗外景色会带景深地跟随移动（3D视差）。", "トレードルームの全面ガラスの窓の外が1920pxの漢江実写パノラマ（昼夜WebP）になりました。川面のきらめきが流れ、ビルの灯りが細かく瞬き、星と雲がゆっくり流れ、遠くに遊覧船と航空機の明滅灯が行き交います。カメラを回転・ズームすると窓の外が奥行きをもって動く3Dパララックスも入りました。"],
+        ["🌧️ 하락장이면 유리창 너머 파노라마 앞으로 빗줄기가 선명하게 떨어지고 유리에는 빗방울이 맺히며 어두운 비 구름이 끼어요. 🎆 상승장이면 창밖 하늘에 불꽃놀이가 터지고 강물에 반사되고, 맑으면 은은한 광채가 돌아요. 새 버튼 `🌃 창밖 뷰 보기`를 누르면 카메라가 통유리 앞으로 부드럽게 줌인돼 한강과 날씨를 멍때리며 볼 수 있어요(다시 누르거나 ESC·다른 구역 이동 시 복귀).", "🌧️ On a falling market, rain streaks fall visibly in front of the panorama beyond the glass, droplets bead on the window and dark rain clouds roll in. 🎆 On a rising market, fireworks burst in the sky outside and reflect on the river; clear weather adds a soft glow. The new `🌃 Window view` button zooms the camera smoothly up to the glass so you can daydream at the river and weather (tap again, ESC, or move to another zone to return).", "🌧️ 下跌行情时，玻璃窗外的全景前会清晰落下雨丝，玻璃上挂满雨滴，暗色雨云压上来。🎆 上涨行情时窗外天空绽放烟花并在江面倒映；晴朗时泛起淡淡光晕。点击新按钮`🌃 窗外视图`，镜头会平滑推近落地窗，静静发呆看汉江与天气（再点一次、ESC或移动到其他区域即返回）。", "🌧️ 下落相場のときは、ガラスの向こうのパノラマの前を雨筋がはっきり落ち、窓には雨粒がつき、暗い雨雲が広がります。🎆 上昇相場のときは窓の外の空に花火が上がって川面に映り、晴れの日は柔らかな光が差します。新しい`🌃 窓の外ビュー`ボタンを押すとカメラが全面ガラスへなめらかにズームし、漢江と天気をぼーっと眺められます（もう一度押す・ESC・別エリアへ移動で戻ります）。"],
+        ["🔐 설정 탭 맨 아래 v4.11.6 버전 숫자를 5번 연속 탭하면(또는 https://marketlive.kr/#admin) 풀화면 `마켓라이브 관제센터`가 열려요 — 📊 오늘·어제·누적 방문자/조회수 실시간, 💌 1초 메시지 인박스(유형 배지·상태 순환·빠른 답장 메일·삭제), 🩺 워커·Supabase·OKX BTC-USDT·증시 캘린더 원탭 헬스 체크, 🚀 구글 서치콘솔·네이버·Bing·Supabase·가비아·GitHub·X·유튜브·페이스북 바로가기. 관리자 로그인은 기존 보안 인증 그대로예요.", "Tap the v4.11.6 version number 5 times at the bottom of Settings (or open https://marketlive.kr/#admin) to open the full-screen MarketLive Admin Center — 📊 live today / yesterday / total visitors & page views, 💌 the 1-second message inbox (type badge, status cycle, quick reply mail, delete), 🩺 one-tap health checks for the worker, Supabase, OKX BTC-USDT and the market calendar, 🚀 quick links to Google Search Console, Naver, Bing, Supabase, Gabia, GitHub, X, YouTube and Facebook. Admin sign-in uses the same secure auth as before.", "在设置页最下方连续点击 v4.11.6 版本号5次（或直接访问 https://marketlive.kr/#admin）即可打开全屏`MarketLive 管理中心` — 📊 今日·昨日·累计访客/浏览量实时数据，💌 1秒留言收件箱（类型徽章·状态切换·快速邮件回复·删除），🩺 Worker·Supabase·OKX BTC-USDT·股市日历一键健康检查，🚀 谷歌搜索控制台·Naver·Bing·Supabase·Gabia·GitHub·X·YouTube·Facebook 快捷入口。管理员登录仍使用原有安全认证。", "設定タブ最下部の v4.11.6 バージョンを5回連続タップ（または https://marketlive.kr/#admin）するとフルスクリーンの`マーケットライブ管理センター`が開きます — 📊 今日・昨日・累計の訪問者/閲覧数ライブ、💌 1秒メッセージ受信箱（種別バッジ・状態切替・メールでクイック返信・削除）、🩺 Worker・Supabase・OKX BTC-USDT・相場カレンダーをワンタップでヘルスチェック、🚀 Google サーチコンソール・Naver・Bing・Supabase・Gabia・GitHub・X・YouTube・Facebook へのショートカット。管理者ログインは従来のセキュア認証のままです。"],
+        ["📷 홈의 `🌊 한강 수온 · 📊 실시간 투자자 매매동향 · 🪙 김치프리미엄 · 😨 크립토 공포·탐욕 · 📉 VIX` 카드 제목 옆에 작은 `📷` 버튼을 달았어요. 누르면 그 카드만 깔끔한 캡처 카드로 PNG 저장·공유돼요 (하단 링크 `🌐 https://marketlive.kr` 포함).", "📷 Each of the home cards — Han River temperature, live investor trading trends, kimchi premium, crypto Fear & Greed and VIX — now has a small `📷` button beside its title. Tap it to save or share just that card as a clean PNG with the `🌐 https://marketlive.kr` watermark at the bottom.", "📷 首页的`汉江水温 · 实时投资者买卖动向 · 泡菜溢价 · 加密恐惧与贪婪 · VIX`每张卡片标题旁都加了一个小小的`📷`按钮。点击即可把该卡片单独保存/分享为干净的PNG截图卡（底部带 `🌐 https://marketlive.kr` 水印）。", "📷 ホームの`漢江水温・リアルタイム投資家売買動向・キムチプレミアム・暗号資産の恐怖と貪欲・VIX`各カードのタイトル横に小さな`📷`ボタンを追加しました。押すとそのカードだけをすっきりしたキャプチャカードとしてPNG保存・共有できます（下部に `🌐 https://marketlive.kr` ウォーターマーク入り）。"]
+      ] },
     { ver: 'v4.11.5', date: '2026.12.20', t: ["🌴 하와이(익절 해변) · 📦 길바닥(깡통촌) 3D 월드 2종 추가 — 총 7대 3D 월드! · 🏄 서핑 파도 타기 · 🪙 동전 줍기 미니게임 · ⭐ 황금 별 최대 7개", "🌴 Hawaii (Take-Profit Beach) & 📦 Street Shanty Town 3D worlds added — 7 worlds in total! · 🏄 Surf the waves · 🪙 Grab the coins · ⭐ up to 7 golden stars", "🌴 夏威夷(止盈海滩)·📦 街头穷窝 3D世界2种上线 — 共7大3D世界！· 🏄 冲浪过浪 · 🪙 捡硬币小游戏 · ⭐ 金星最多7颗", "🌴 ハワイ（利確ビーチ）・📦 路上のボロ村 3Dワールド2種追加 — 合計7大3Dワールド！・🏄 サーフ波乗り・🪙 コイン拾い・⭐ 金の星 最大7個"], it: [
       ["🌴 하와이(익절 해변) — 에메랄드빛 투명 바다와 밀려오는 파도(하얀 거품), 고운 모래사장, 살랑 흔들리는 야자수 5그루, 선셋 티키 바(ALOHA 네온), 선베드·파라솔·서핑보드·해먹·캠프파이어를 만들었어요. NPC 4명(익절왕·하와이이민·28478·야자수뷰)이 선글라스 쓰고 `회사 때려쳤다` `망고주스 달다` `코인 고맙다` 한마디씩 던지고, 🍹 칵테일 · 😎 선베드 · 🌺 훌라춤 · 🏄 서핑보드 · 📸 인생샷 · 🔥 캠프파이어 6가지 행동이 전부 3D로 움직여요. 4번째 리액션은 `🌴 익절!`(NPC 떼창 `플렉스!`). 날씨를 `🎉 축제`로 바꾸면 별과 불꽃놀이가 뜨는 하와이의 밤이 돼요.", "🌴 Hawaii (Take-Profit Beach) — an emerald translucent sea with rolling white foam waves, soft sand, five swaying palm trees, a sunset tiki bar with an ALOHA neon sign, sunbeds, a parasol, surfboards, a hammock and a campfire. Four NPCs (익절왕, 하와이이민, 28478, 야자수뷰) wear shades and toss lines like `quit my job`, `mango juice is sweet` and `thank you coins`. All six actions — 🍹 cocktail, 😎 sunbed, 🌺 hula, 🏄 surfboard, 📸 photo op, 🔥 campfire — move in 3D, and the fourth reaction is `🌴 Take profit!` (NPC chorus: `Flex!`). Switch weather to `🎉 Festival` for a starry Hawaii night with fireworks.", "🌴 夏威夷(止盈海滩) — 碧绿透明的大海、涌来的白色泡沫海浪、细软沙滩、5棵摇曳的椰子树、日落提基酒吧(ALOHA霓虹)、沙滩椅·遮阳伞·冲浪板·吊床·篝火。4名NPC(익절왕·하와이이민·28478·야자수뷰)戴着墨镜说着“辞职了”“芒果汁真甜”“谢谢币圈”。🍹鸡尾酒·😎沙滩椅·🌺草裙舞·🏄冲浪板·📸人生照·🔥篝火6种动作全部有3D演出，第4个快捷反应是`🌴 止盈！`(NPC齐喊“炫一个！”)。把天气切到`🎉 庆典`就是有星星和烟花的夏威夷之夜。", "🌴 ハワイ（利確ビーチ）— エメラルドの透き通る海と押し寄せる白い泡の波、きめ細かな砂浜、揺れるヤシの木5本、サンセットティキバー（ALOHAネオン）、サンベッド・パラソル・サーフボード・ハンモック・キャンプファイヤー。NPC4名（익절왕・하와이이민・28478・야자수뷰）がサングラスをかけて「会社辞めた」「マンゴージュース甘い」「コインありがとう」とつぶやき、🍹カクテル・😎サンベッド・🌺フラダンス・🏄サーフボード・📸インスタ映え・🔥キャンプファイヤーの6アクションがすべて3Dで動きます。4番目のリアクションは`🌴 利確！`（NPCが「フレックス！」と合唱）。天気を`🎉 祭り`にすると星と花火のハワイの夜になります。"],
       ["📦 길바닥(깡통촌) — 밤 골목 아스팔트 바닥, 손글씨(`생존`)가 적힌 골판지 박스 텐트와 지붕 덮개, 신문지 이불, 가끔 깜빡이는 주황 가로등(빛 원뿔!), 빗물 웅덩이 반사, 쓰레기통, 불타는 드럼통, 꼬리를 살랑거리는 귀여운 길냥이, 컵라면·빈 깡통 소품을 만들었어요. NPC 4명(깡통1호·ㅁㄴㅇㄹ·영끌사망·박스대장)이 `박스 하나만` `컵라면 물좀` `반등 오겠지` `내일은 떡상`을 속삭여요. 6가지 행동(📦 박스 들어가기·📰 신문지 덮기·🍜 컵라면 불기·🔥 드럼통 쬐기·🐱 길냥이 쓰다듬기·😭 깡통 흔들기)이 전부 3D로 움직이고, 4번째 리액션은 `📦 복구각!`(NPC 떼창 `살려줘…`). 날씨가 🌧️ 비(하락장 -2%↓)면 빗줄기가 더 굵어지고 빗소리도 더 슬프게 강해져요.", "📦 Street Shanty Town — a night back-alley of asphalt, cardboard box tents with hand-written `survive` signs and a roof flap, a newspaper blanket, a flickering orange streetlamp casting a light cone, reflective rain puddles, a trash bin, a burning drum, a cute stray cat with a swishing tail, and cup ramen and empty cans. Four NPCs (깡통1호, ㅁㄴㅇㄹ, 영끌사망, 박스대장) whisper lines like `just one box`, `hot water for my cup ramen`, `it'll rebound` and `green tomorrow`. All six actions — 📦 get in the box, 📰 newspaper blanket, 🍜 blow on cup ramen, 🔥 warm by the drum, 🐱 pet the cat, 😭 shake the can — move in 3D. The fourth reaction is `📦 Recovery time!` (chorus: `save me…`). When the weather is 🌧️ rain (market down 2%+), the rain streaks get thicker and the rain sound turns sadder.", "📦 街头穷窝 — 夜晚小巷的柏油路、写着“생존(生存)”的纸箱帐篷和屋顶盖板、报纸被子、不时闪烁的橙色路灯(光锥！)、雨水坑倒影、垃圾桶、燃烧的油桶、摇尾巴的可爱流浪猫、杯面和空罐。4名NPC(깡통1호·ㅁㄴㅇㄹ·영끌사망·박스대장)念叨“就一个纸箱”“杯面加点热水”“会反弹的吧”“明天暴涨”。6种动作(📦钻进纸箱·📰盖报纸·🍜吹杯面·🔥烤油桶火·🐱撸流浪猫·😭摇晃空罐)全部有3D演出，第4个快捷反应是`📦 回本时机！`(齐喊“救命…”)。天气为🌧️雨(行情跌2%↓)时雨线更粗、雨声更凄惨。", "📦 路上のボロ村 — 夜の路地のアスファルト、手書きの「생존（生存）」と書かれたダンボールテントと屋根のフラップ、新聞紙の布団、時々またたくオレンジ色の街灯（光のコーン！）、水たまりの反射、ゴミ箱、燃えるドラム缶、尻尾をゆらす可愛い野良猫、カップ麺・空き缶の小物。NPC4名（깡통1호・ㅁㄴㅇㄹ・영끌사망・박스대장）が「箱ひとつだけで」「カップ麺にお湯を」「反発するよね」「明日はストップ高」とつぶやきます。6アクション（📦箱に入る・📰新聞紙をかぶる・🍜カップ麺を吹く・🔥ドラム缶の火に当たる・🐱野良猫をなでる・😭空き缶を振る）がすべて3Dで動き、4番目のリアクションは`📦 回復チャンス！`（「助けて…」と合唱）。天気が🌧️雨（相場-2%↓）だと雨足が太くなり、雨音もより切なくなります。"],
@@ -10081,6 +10106,7 @@
     sofa:     { tx: 3.35, ty: 1.42, tz: -0.7, az: 0.74, el: 0.50, dist: 12.4, fov: 32 },
     bar:      { tx: 0.55, ty: 1.28, tz: -3.3, az: 0.40, el: 0.46, dist: 9.4, fov: 34 },
     window:   { tx: -2.5, ty: 1.90, tz: -3.85, az: 0.55, el: 0.42, dist: 11.2, fov: 34 },
+    outside:  { tx: -3.3, ty: 2.00, tz: -5.90, az: 0.46, el: 0.12, dist: 8.0, fov: 38 },   /* v4.11.6 · 🌃 창밖 뷰 보기 — 통유리 앞 한강 파노라마 */
   };
   const TR3_BLOCKERS = [
     { x0: -5.9, x1: -3.0, z0: -2.2, z1: 0.55 },     /* 킹사이즈 침대 */
@@ -11742,6 +11768,13 @@
       bedRugMat.opacity = Math.max(0.001, 1);
       // glints color
       glintMatN.color.copy(COL.pBarN); glintMatD.color.copy(COL.pDeskD);
+      /* v4.11.6 · 🌃 실사 파노라마 로드되면 기존 스카이라인 평면 대신 곡면 파노라마를 밤/낮 교차 페이드 */
+      if (panoOk.night || panoOk.day) {
+        skyNMat.visible = (!panoOk.night) && k < 0.99; skyLNMat.visible = skyNMat.visible;
+        skyDMat.visible = (!panoOk.day) && k > 0.01; skyLDMat.visible = skyDMat.visible;
+        panoN.visible = panoOk.night && k < 0.995; panoD.visible = panoOk.day && k > 0.005;
+        panoMatN.opacity = 1 - k; panoMatD.opacity = k;
+      }
     }
 
     let rugNMat = null, rugDMat = null;
@@ -11798,6 +11831,253 @@
     addM(new THREE.PlaneGeometry(26, 13), skyDMat, -1.5, 3.2, -10.5, 0, 0);
     addM(new THREE.PlaneGeometry(26, 13), skyLNMat, -10.6, 3.2, 0.5, 0, Math.PI / 2);
     addM(new THREE.PlaneGeometry(26, 13), skyLDMat, -10.5, 3.2, 0.5, 0, Math.PI / 2);
+    /* ══════════ v4.11.6 · 🌃 시그니엘 60층 실사 한강 파노라마 + 살아 숨 쉬는 창밖 모션 + 장중 날씨 ══════════
+       · 곡면(원통 90° 아크) 파노라마: assets/penthouse-seoul-night.webp / -day.webp (1920×1080 WebP)
+       · 3D 시차(패럴랙스): 자유 카메라 yaw/pitch/zoom 에 따라 창밖 그룹이 깊이감 있게 따라 움직임
+       · 살아 움직이는 레이어: 강물 윤슬 · 빌딩 불빛 깜빡임 · 별빛 · 흘러가는 구름 · 유람선 · 항공기 라이트
+       · 장중 날씨(하락장 비 · 상승장 불꽃놀이 · 맑음 광채): 유리창 너머 파노라마 앞에서 선명하게 동작 ══════════ */
+    const OUT = { R: 9.8, TH0: 2.85, THL: 1.57, H: 8.65, CY: 1.873 };
+    const outPivot = new THREE.Group();
+    scene.add(outPivot);
+    function outR(theta, depth) {
+      const c = Math.abs(Math.cos(theta)), s = Math.abs(Math.sin(theta));
+      const wall = 6 / Math.max(0.02, c > s ? c : s);       /* 창 유리면까지의 거리 — 그 밖으로만 배치 */
+      const r2 = OUT.R - (depth || 0.4);
+      return Math.max(wall + 0.22, r2);
+    }
+    function outPos(sp, theta, r, y) { sp.position.set(Math.sin(theta) * r, y, Math.cos(theta) * r); }
+    function outPlace(sp, theta, r, y, dx, dy) {
+      const tx = Math.cos(theta), tz = -Math.sin(theta);
+      sp.position.set(Math.sin(theta) * r + tx * (dx || 0), y + (dy || 0), Math.cos(theta) * r + tz * (dx || 0));
+    }
+    function outMat(map, color, opacity, additive) {
+      const m = new THREE.SpriteMaterial({ map: map, color: color, transparent: true, opacity: opacity, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending, depthWrite: false });
+      m.fog = false; try { m.toneMapped = false; } catch (_) {}
+      return m;
+    }
+    const outGlowTex = sp3Tex(THREE, 64, 64, (x) => {
+      const g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+      g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.32, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      x.fillStyle = g; x.fillRect(0, 0, 64, 64);
+    });
+    let outSeed = 20261220;
+    const outRnd = () => { outSeed = (outSeed * 1103515245 + 12345) & 0x7fffffff; return outSeed / 0x7fffffff; };
+    /* 1) 곡면 실사 파노라마 — 밤/낮 교차 페이드 */
+    const panoOk = { night: false, day: false };
+    const panoMatN = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 1, side: THREE.DoubleSide, depthWrite: false });
+    const panoMatD = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false });
+    panoMatN.fog = false; panoMatD.fog = false;
+    try { panoMatN.toneMapped = false; panoMatD.toneMapped = false; } catch (_) {}
+    const panoGeo = new THREE.CylinderGeometry(OUT.R, OUT.R, OUT.H, 72, 1, true, OUT.TH0, OUT.THL);
+    const panoN = new THREE.Mesh(panoGeo, panoMatN); panoN.position.y = OUT.CY; panoN.renderOrder = -20; panoN.visible = false;
+    const panoD = new THREE.Mesh(panoGeo, panoMatD); panoD.position.y = OUT.CY; panoD.scale.set(0.994, 1, 0.994); panoD.renderOrder = -19; panoD.visible = false;
+    outPivot.add(panoN); outPivot.add(panoD);
+    function outLoadPano(url, isDay) {
+      try {
+        new THREE.TextureLoader().load(url, (tx) => {
+          try {
+            if (THREE.SRGBColorSpace) tx.colorSpace = THREE.SRGBColorSpace;
+            tx.wrapS = THREE.RepeatWrapping; tx.wrapT = THREE.ClampToEdgeWrapping;
+            tx.repeat.x = -1; tx.offset.x = 1;        /* 원통 안쪽에서 볼 때 사진 좌우가 뒤집히지 않게 */
+            tx.anisotropy = 4;
+            const m = isDay ? panoMatD : panoMatN; m.map = tx; m.needsUpdate = true;
+            panoOk[isDay ? 'day' : 'night'] = true;
+          } catch (_) {}
+        }, undefined, () => {});
+      } catch (_) {}
+    }
+    outLoadPano('assets/penthouse-seoul-night.webp?v=' + VERSION, false);
+    outLoadPano('assets/penthouse-seoul-day.webp?v=' + VERSION, true);
+
+    /* 2) 강물 윤슬 — 반짝 패턴이 흐르는 원호 띠 */
+    const shimTex = sp3Tex(THREE, 128, 128, (x) => {
+      x.clearRect(0, 0, 128, 128);
+      for (let i = 0; i < 56; i++) {
+        const px = outRnd() * 128, py = outRnd() * 128, w = 6 + outRnd() * 22, h = 1.4 + outRnd() * 1.8;
+        const col = i % 4 === 0 ? '255,214,140' : (i % 5 === 0 ? '255,140,190' : (i % 3 === 0 ? '120,220,255' : '220,232,255'));
+        x.fillStyle = 'rgba(' + col + ',' + (0.35 + outRnd() * 0.55).toFixed(2) + ')';
+        x.fillRect(px, py, w, h);
+      }
+    });
+    shimTex.wrapS = shimTex.wrapT = THREE.RepeatWrapping; shimTex.repeat.set(5, 2);
+    const shimMat = new THREE.MeshBasicMaterial({ map: shimTex, color: 0xffd9a0, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.BackSide });
+    shimMat.fog = false; try { shimMat.toneMapped = false; } catch (_) {}
+    const shimMesh = new THREE.Mesh(new THREE.CylinderGeometry(9.4, 9.4, 2.75, 56, 1, true, 2.93, 1.42), shimMat);
+    shimMesh.position.y = 0.12; shimMesh.renderOrder = -8; outPivot.add(shimMesh);
+
+    /* 3) 빌딩 불빛 미세 깜빡임 */
+    const twinkles = [];
+    {
+      const cols = [0xffd98a, 0xffffff, 0xffa8d8, 0x9fdcff, 0xffe9b8];
+      for (let i = 0; i < 64; i++) {
+        const th = 2.94 + outRnd() * 1.40;
+        const f = 0.33 + outRnd() * 0.42;                 /* 스카이라인 ~ 강변 불빛 밴드 */
+        const y = OUT.CY + OUT.H * (0.5 - f);
+        const r = outR(th, 0.18 + outRnd() * 0.5);
+        const mat = outMat(outGlowTex, cols[i % cols.length], 0.8, true);
+        const sp = new THREE.Sprite(mat);
+        const sc = 0.09 + outRnd() * 0.17;
+        sp.scale.set(sc, sc, 1); outPos(sp, th, r, y); sp.renderOrder = -6;
+        outPivot.add(sp);
+        twinkles.push({ sp: sp, mat: mat, ph: outRnd() * 6.3, sp2: 1.1 + outRnd() * 2.6, base: 0.45 + outRnd() * 0.5, day: 0.12 + outRnd() * 0.16 });
+      }
+    }
+    /* 4) 별빛 (밤 전용) */
+    const stars = [];
+    for (let i = 0; i < 70; i++) {
+      const th = 2.92 + outRnd() * 1.42;
+      const f = 0.02 + outRnd() * 0.27;
+      const y = OUT.CY + OUT.H * (0.5 - f);
+      const r = outR(th, 0.08 + outRnd() * 0.22);
+      const mat = outMat(outGlowTex, i % 4 === 0 ? 0xcfe0ff : 0xffffff, 0.7, true);
+      const sp = new THREE.Sprite(mat);
+      const sc = 0.045 + outRnd() * 0.06;
+      sp.scale.set(sc, sc, 1); outPos(sp, th, r, y); sp.renderOrder = -7;
+      outPivot.add(sp);
+      stars.push({ sp: sp, mat: mat, ph: outRnd() * 6.3, sp2: 0.8 + outRnd() * 2.2, base: 0.45 + outRnd() * 0.55 });
+    }
+    /* 5) 흘러가는 구름 */
+    const cloudTex = sp3Tex(THREE, 128, 64, (x) => {
+      x.clearRect(0, 0, 128, 64);
+      const g = x.createRadialGradient(64, 34, 2, 64, 34, 60);
+      g.addColorStop(0, 'rgba(255,255,255,.85)'); g.addColorStop(0.5, 'rgba(255,255,255,.32)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      x.save(); x.translate(64, 34); x.scale(1, 0.42); x.translate(-64, -34);
+      x.fillStyle = g; x.beginPath(); x.arc(64, 34, 60, 0, 7); x.fill(); x.restore();
+    });
+    const clouds = [];
+    for (let i = 0; i < 10; i++) {
+      const mat = outMat(cloudTex, 0xffffff, 0.2, false);
+      const sp = new THREE.Sprite(mat);
+      const th = 2.9 + outRnd() * 1.5, f = 0.06 + outRnd() * 0.26;
+      const y = OUT.CY + OUT.H * (0.5 - f), r = outR(th, 0.15 + outRnd() * 0.2);
+      sp.scale.set(2.6 + outRnd() * 2.4, 0.75 + outRnd() * 0.55, 1); outPos(sp, th, r, y); sp.renderOrder = -7;
+      outPivot.add(sp);
+      clouds.push({ sp: sp, mat: mat, th: th, r: r, y: y, spd: (0.006 + outRnd() * 0.009) * (i % 5 === 0 ? -1 : 1), op: 0.10 + outRnd() * 0.10 });
+    }
+    /* 6) 유람선 — 강물 위를 느릿느릿 지나가는 창문 불빛 + 뱃전 등 */
+    const ferryLamps = [];
+    const ferry = { th: 3.02 };
+    (function buildFerry() {
+      const hull = outMat(outGlowTex, 0xffd28a, 0.16, true);
+      const hs = new THREE.Sprite(hull); hs.scale.set(1.5, 0.55, 1); hs.renderOrder = -5; outPivot.add(hs); ferryLamps.push({ sp: hs, mat: hull, dx: 0, dy: 0.02, op: 0.16 });
+      for (let i = 0; i < 7; i++) {
+        const m = outMat(outGlowTex, 0xffe2a8, 0.9, true);
+        const s = new THREE.Sprite(m); const sc = 0.13 + (i % 3 === 0 ? 0.05 : 0); s.scale.set(sc, sc, 1); s.renderOrder = -4; outPivot.add(s);
+        ferryLamps.push({ sp: s, mat: m, dx: -0.48 + i * 0.16, dy: 0.1 + (i % 2 ? 0.05 : 0), op: 0.85 + (i % 2) * 0.1 });
+      }
+      const mr = outMat(outGlowTex, 0xff5a5a, 0.9, true); const sr = new THREE.Sprite(mr); sr.scale.set(0.15, 0.15, 1); sr.renderOrder = -4; outPivot.add(sr); ferryLamps.push({ sp: sr, mat: mr, dx: -0.62, dy: 0.14, op: 0.9 });
+      const mg = outMat(outGlowTex, 0x6dffa8, 0.9, true); const sg = new THREE.Sprite(mg); sg.scale.set(0.15, 0.15, 1); sg.renderOrder = -4; outPivot.add(sg); ferryLamps.push({ sp: sg, mat: mg, dx: 0.58, dy: 0.14, op: 0.9 });
+    })();
+    /* 7) 멀리 지나가는 항공기 — 빨간 항등등 + 흰 스트로브 깜빡임 */
+    const planeLamps = [];
+    const plane = { th: 3.1 };
+    (function buildPlane() {
+      const m1 = outMat(outGlowTex, 0xff6a5a, 0.9, true); const s1 = new THREE.Sprite(m1); s1.scale.set(0.16, 0.16, 1); s1.renderOrder = -4; outPivot.add(s1); planeLamps.push({ sp: s1, mat: m1, dx: 0, dy: 0, op: 0.9, kind: 'red' });
+      const m2 = outMat(outGlowTex, 0xffffff, 0.9, true); const s2 = new THREE.Sprite(m2); s2.scale.set(0.13, 0.13, 1); s2.renderOrder = -4; outPivot.add(s2); planeLamps.push({ sp: s2, mat: m2, dx: 0.22, dy: 0.03, op: 0.9, kind: 'white' });
+    })();
+    /* 8) 비 — 유리창 너머로 떨어지는 빗줄기 + 유리 빗방울 + 어두운 구름 틴트 */
+    const rainTex = sp3Tex(THREE, 16, 64, (x) => {
+      x.clearRect(0, 0, 16, 64);
+      const g = x.createLinearGradient(0, 0, 0, 64);
+      g.addColorStop(0, 'rgba(200,225,255,0)'); g.addColorStop(0.35, 'rgba(215,235,255,.75)'); g.addColorStop(0.8, 'rgba(240,248,255,.95)'); g.addColorStop(1, 'rgba(220,240,255,0)');
+      x.fillStyle = g; x.fillRect(6, 0, 4, 64);
+    });
+    const rainMat = outMat(rainTex, 0xffffff, 0, false);
+    const drops = [];
+    for (let i = 0; i < 112; i++) {
+      const th = 2.93 + outRnd() * 1.38;
+      const r = outR(th, 0.25 + outRnd() * 3.0);
+      const sp = new THREE.Sprite(rainMat);
+      sp.scale.set(0.045 + outRnd() * 0.035, 0.55 + outRnd() * 0.5, 1); sp.visible = false; sp.renderOrder = 2;
+      outPivot.add(sp);
+      drops.push({ sp: sp, th: th, r: r, y: -0.9 + outRnd() * 6.4, spd: 8.5 + outRnd() * 5.5 });
+    }
+    const dropTex = sp3Tex(THREE, 256, 256, (x) => {
+      x.clearRect(0, 0, 256, 256);
+      let sd = 4242; const rnd = () => { sd = (sd * 1103515245 + 12345) & 0x7fffffff; return sd / 0x7fffffff; };
+      for (let i = 0; i < 74; i++) {
+        const px = rnd() * 256, py = rnd() * 256, r = 1.2 + rnd() * 2.6;
+        x.fillStyle = 'rgba(190,220,255,' + (0.25 + rnd() * 0.35).toFixed(2) + ')';
+        x.beginPath(); x.ellipse(px, py, r * 0.8, r * 1.25, 0, 0, 7); x.fill();
+        x.fillStyle = 'rgba(255,255,255,.55)'; x.beginPath(); x.arc(px - r * 0.25, py - r * 0.3, Math.max(0.5, r * 0.28), 0, 7); x.fill();
+      }
+      for (let i = 0; i < 18; i++) {
+        const px = rnd() * 256, py = rnd() * 256, len = 14 + rnd() * 30;
+        x.strokeStyle = 'rgba(180,215,255,' + (0.16 + rnd() * 0.2).toFixed(2) + ')'; x.lineWidth = 1.4;
+        x.beginPath(); x.moveTo(px, py); x.lineTo(px + (rnd() - 0.5) * 3, py + len); x.stroke();
+      }
+    });
+    dropTex.wrapS = dropTex.wrapT = THREE.RepeatWrapping; dropTex.repeat.set(3, 2);
+    const dropMatA = bas({ map: dropTex, transparent: true, opacity: 0, depthWrite: false }); dropMatA.fog = false; dropMatA.toneMapped = false;
+    const dropMatB = bas({ map: dropTex, transparent: true, opacity: 0, depthWrite: false }); dropMatB.fog = false; dropMatB.toneMapped = false;
+    const dropBack = addM(new THREE.PlaneGeometry(7.3, 4.4), dropMatA, -2.35, 2.2, -5.95, 0, 0); dropBack.renderOrder = 6; dropBack.visible = false;
+    const dropLeft = addM(new THREE.PlaneGeometry(3.8, 4.4), dropMatB, -5.95, 2.2, -4.1, 0, Math.PI / 2); dropLeft.renderOrder = 6; dropLeft.visible = false;
+    const tintMat = bas({ color: 0x0a1730, transparent: true, opacity: 0, side: THREE.BackSide, depthWrite: false }); tintMat.fog = false;
+    const tintMesh = new THREE.Mesh(new THREE.CylinderGeometry(9.7, 9.7, OUT.H, 56, 1, true, OUT.TH0, OUT.THL));
+    tintMesh.position.y = OUT.CY; tintMesh.renderOrder = -12; outPivot.add(tintMesh);
+    /* 9) 상승장 불꽃놀이 — 파노라마 앞 하늘에서 터지고 강물에 반사 */
+    const fwSparkTex = sp3Tex(THREE, 64, 64, (x) => {
+      x.clearRect(0, 0, 64, 64);
+      const g = x.createRadialGradient(32, 32, 0, 32, 32, 30);
+      g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.22, 'rgba(255,255,255,.85)'); g.addColorStop(0.5, 'rgba(255,255,255,.22)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      x.fillStyle = g; x.fillRect(0, 0, 64, 64);
+      x.strokeStyle = 'rgba(255,255,255,.55)'; x.lineWidth = 1.4;
+      for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4; x.beginPath(); x.moveTo(32 + Math.cos(a) * 4, 32 + Math.sin(a) * 4); x.lineTo(32 + Math.cos(a) * 28, 32 + Math.sin(a) * 28); x.stroke(); }
+    });
+    const fwPool = [];
+    for (let i = 0; i < 190; i++) {
+      const mat = outMat(fwSparkTex, 0xffffff, 0, true);
+      const sp = new THREE.Sprite(mat); sp.visible = false; sp.renderOrder = 3;
+      outPivot.add(sp);
+      fwPool.push({ sp: sp, mat: mat, on: false, vx: 0, vy: 0, vz: 0, x: 0, y: 0, z: 0, t: 0, max: 1, size: 0.3 });
+    }
+    const fwRefl = [];
+    for (let i = 0; i < 6; i++) {
+      const mat = outMat(outGlowTex, 0xffffff, 0, true);
+      const sp = new THREE.Sprite(mat); sp.visible = false; sp.renderOrder = 2;
+      outPivot.add(sp);
+      fwRefl.push({ sp: sp, mat: mat, t: 0, max: 2.3, on: false });
+    }
+    const fwFlash = [];
+    for (let i = 0; i < 5; i++) {
+      const mat = outMat(outGlowTex, 0xffffff, 0, true);
+      const sp = new THREE.Sprite(mat); sp.visible = false; sp.renderOrder = 4;
+      outPivot.add(sp);
+      fwFlash.push({ sp: sp, mat: mat, t: 0, max: 0.42, on: false });
+    }
+    let fwFi = 0;
+    const FW_COLS = [0xff6b6b, 0xffd166, 0x64e0ff, 0xff8ae0, 0x9b8cff, 0x7dffb0];
+    let fwNext = 0, fwRi = 0, fwBi = 0, fwBursts = 0;
+    function fwSpawn(th, y, col, cnt) {
+      const r = outR(th, 0.75);
+      const cx = Math.sin(th) * r, cz = Math.cos(th) * r;
+      let made = 0;
+      for (let i = 0; i < fwPool.length && made < cnt; i++) {
+        const p = fwPool[fwBi]; fwBi = (fwBi + 1) % fwPool.length;
+        if (p.on) continue;
+        p.on = true; p.t = 0; p.max = 1.5 + Math.random() * 0.7;
+        const a = Math.random() * Math.PI * 2, b = (Math.random() - 0.5) * Math.PI, sp2 = 1.3 + Math.random() * 1.7;
+        p.vx = Math.cos(a) * Math.cos(b) * sp2; p.vy = Math.sin(b) * sp2; p.vz = Math.sin(a) * Math.cos(b) * sp2;
+        p.x = cx; p.y = y; p.z = cz; p.size = 0.3 + Math.random() * 0.24;
+        p.mat.color.setHex(col); p.mat.opacity = 0; p.sp.visible = true;
+        p.sp.position.set(cx, y, cz); p.sp.scale.set(p.size, p.size, 1);
+        made += 1;
+      }
+      const fl = fwFlash[fwFi % fwFlash.length]; fwFi += 1;
+      fl.on = true; fl.t = 0; fl.mat.color.setHex(col); fl.sp.position.set(cx, y, cz); fl.sp.scale.set(2.0, 2.0, 1); fl.sp.visible = true;
+      const rf = fwRefl[fwRi % fwRefl.length]; fwRi += 1; fwBursts += 1;
+      rf.on = true; rf.t = 0; rf.max = 2.3;
+      const rr = outR(th, 0.35);
+      rf.sp.position.set(Math.sin(th) * rr, 0.2, Math.cos(th) * rr);
+      rf.sp.scale.set(2.8, 0.8, 1); rf.mat.color.setHex(col); rf.sp.visible = true;
+    }
+    /* 10) 맑음 — 은은한 광채 */
+    const clearGlowMat = outMat(outGlowTex, 0xfff0d0, 0, true);
+    const clearGlow = new THREE.Sprite(clearGlowMat); clearGlow.position.set(Math.sin(3.05) * 9.0, 4.9, Math.cos(3.05) * 9.0); clearGlow.scale.set(6.5, 3.0, 1); clearGlow.renderOrder = -7;
+    outPivot.add(clearGlow);
+    const PAR = { yaw: 0, pitch: 0, zoom: 1 };
+    let rainK = 0, festK = 0;
+
     /* 한강 물빛 반짝임 (애니메이션 글린트) */
     const glintMatN = bas({ color: 0xffd18a, transparent: true, opacity: 0.7, blending: THREE.AdditiveBlending, depthWrite: false });
     const glintMatD = bas({ color: 0xffe2b8, transparent: true, opacity: 0.7, blending: THREE.AdditiveBlending, depthWrite: false });
@@ -12351,7 +12631,7 @@
         else { g2.a.scale.set(sc, 1, 1); g2.b.scale.set(sc, 1, 1); }
         g2.ma.opacity = Math.min(1, a2 * g2.base); g2.mb.opacity = Math.min(1, a2 * g2.base);
         g2.ma.color.copy(glintMatN.color); g2.mb.color.copy(glintMatD.color);
-        g2.a.visible = S.themeK < 0.98; g2.b.visible = S.themeK > 0.02;
+        g2.a.visible = !(panoOk.night || panoOk.day) && S.themeK < 0.98; g2.b.visible = !(panoOk.night || panoOk.day) && S.themeK > 0.02;
       }
       /* TV 화면 — 행 갱신/켜짐 상태가 바뀌면 다시 */
       tr3DrawTV(tvM, scrRows, scrMode, S.tvOn, scrLive, LANG);
@@ -12359,8 +12639,134 @@
       /* v4.10.1 · 연승 트로피 */
       trophyG.visible = (S.trophy || 0) > 0;
       if (trophyG.visible) { trophyG.rotation.y = t * 1.2; trophyG.position.y = 1.0 + Math.sin(t * 2.4) * 0.03; troGlowMat.opacity = 0.5 + 0.25 * Math.sin(t * 3); }
+      /* ══ v4.11.6 · 🌃 창밖 실사 파노라마 + 살아 숨 쉬는 모션 + 장중 날씨 + 3D 시차 ══ */
+      const dtt = Math.max(0.001, Math.min(0.05, dt || 0.016));
+      const wxMode = S.weather || 'clear';
+      const rGoal = wxMode === 'rain' ? 1 : 0, fGoal = wxMode === 'festival' ? 1 : 0;
+      const wk = Math.min(1, dtt * 2.8);
+      rainK += (rGoal - rainK) * wk; festK += (fGoal - festK) * wk;
+      const clearK = Math.max(0, 1 - Math.max(rainK, festK));
+      const thk = S.themeK;
+      /* 파노라마 틴트 — 비 오면 어두운 비 구름, 축제면 따뜻하게, 맑음이면 은은하게 */
+      const pR = 1 - 0.40 * rainK + 0.07 * festK + 0.03 * clearK;
+      const pG = 1 - 0.34 * rainK + 0.05 * festK + 0.03 * clearK;
+      const pB = 1 - 0.18 * rainK + 0.012 * festK + 0.02 * clearK;
+      panoMatN.color.setRGB(pR, pG, pB); panoMatD.color.setRGB(pR, pG, pB);
+      tintMat.opacity = rainK * 0.5;
+      /* 강물 윤슬 */
+      shimTex.offset.x = (t * 0.012) % 1; shimTex.offset.y = (t * 0.004) % 1;
+      shimMat.color.setHex(thk > 0.5 ? 0xfff2d8 : 0xffd089);
+      shimMat.opacity = (0.52 + 0.30 * Math.abs(Math.sin(t * 0.9))) * (1 - 0.35 * thk) * (1 - 0.45 * rainK) + festK * 0.28;
+      /* 빌딩 불빛 깜빡임 + 별빛 */
+      for (let i = 0; i < twinkles.length; i++) {
+        const tw = twinkles[i];
+        const a2 = 0.25 + 0.75 * Math.abs(Math.sin(t * tw.sp2 + tw.ph));
+        tw.mat.opacity = (tw.base * (1 - thk) + tw.day * thk) * (0.45 + 0.55 * a2) * (1 + 0.25 * festK);
+      }
+      for (let i = 0; i < stars.length; i++) {
+        const st2 = stars[i];
+        st2.mat.opacity = (1 - thk) * (1 - 0.6 * rainK) * st2.base * (0.35 + 0.65 * Math.abs(Math.sin(t * st2.sp2 + st2.ph)));
+      }
+      /* 구름 — 느리게 흐르고 비 오면 짙어진다 */
+      for (let i = 0; i < clouds.length; i++) {
+        const c2 = clouds[i];
+        c2.th += c2.spd * dtt;
+        if (c2.th > 4.6) c2.th = 2.8; else if (c2.th < 2.72) c2.th = 4.5;
+        outPos(c2.sp, c2.th, c2.r, c2.y);
+        const rc = 1 - 0.62 * rainK;
+        c2.mat.color.setRGB((0.55 + 0.45 * thk) * rc, (0.58 + 0.42 * thk) * rc, (0.78 + 0.22 * thk) * (1 - 0.45 * rainK));
+        c2.mat.opacity = Math.min(0.7, (c2.op * (1 - thk) + 0.34 * thk) * (1 + rainK * 1.5));
+      }
+      /* 유람선 — 강물 위를 천천히 지나가는 불빛 */
+      ferry.th -= dtt * 0.011; if (ferry.th < 2.96) ferry.th = 4.32;
+      {
+        const fr = outR(ferry.th, 1.9);
+        for (let i = 0; i < ferryLamps.length; i++) {
+          const L = ferryLamps[i];
+          outPlace(L.sp, ferry.th, fr, -0.06, L.dx, L.dy);
+          L.mat.opacity = L.op * (0.72 + 0.28 * Math.abs(Math.sin(t * 1.7 + i * 0.9))) * (1 - 0.25 * rainK);
+        }
+      }
+      /* 항공기 — 깜빡이는 항등등 */
+      plane.th += dtt * 0.032; if (plane.th > 4.55) plane.th = 2.8;
+      {
+        const pr = outR(plane.th, 0.55), py2 = 5.35;
+        for (let i = 0; i < planeLamps.length; i++) {
+          const L = planeLamps[i];
+          outPlace(L.sp, plane.th, pr, py2, L.dx, L.dy);
+          const bl = L.kind === 'red' ? (Math.sin(t * 3.4) > 0.15 ? 0.95 : 0.06) : (Math.sin(t * 9.5) > 0.9 ? 1 : 0.04);
+          L.mat.opacity = bl * (0.45 + 0.55 * (1 - thk));
+        }
+      }
+      /* 비 — 빗줄기(파노라마 앞) + 유리 빗방울 + 어두운 틴트 */
+      if (rainK > 0.01) {
+        rainMat.opacity = rainK * 0.92;
+        for (let i = 0; i < drops.length; i++) {
+          const d2 = drops[i];
+          d2.y -= d2.spd * dtt; d2.th += 0.016 * dtt;
+          if (d2.y < -0.95) { d2.y = 5.3 + Math.random() * 0.7; d2.th = 2.93 + Math.random() * 1.38; d2.r = outR(d2.th, 0.25 + Math.random() * 3.0); }
+          if (!d2.sp.visible) d2.sp.visible = true;
+          outPos(d2.sp, d2.th, d2.r, d2.y);
+        }
+        dropMatA.opacity = rainK * 0.95; dropMatB.opacity = rainK * 0.95;
+        dropTex.offset.y = -((t * 0.06) % 1); dropTex.offset.x = Math.sin(t * 0.13) * 0.02;
+        dropBack.visible = true; dropLeft.visible = true;
+      } else {
+        rainMat.opacity = 0;
+        for (let i = 0; i < drops.length; i++) { if (drops[i].sp.visible) drops[i].sp.visible = false; }
+        dropMatA.opacity = 0; dropMatB.opacity = 0; dropBack.visible = false; dropLeft.visible = false;
+      }
+      /* 상승장 불꽃놀이 — 하늘에서 터지고 강물에 반사 */
+      if (festK > 0.02) {
+        fwNext -= dtt;
+        if (fwNext <= 0) {
+          fwNext = 0.5 + Math.random() * 0.45;
+          const th2 = 3.02 + Math.random() * 1.15, y2 = 2.9 + Math.random() * 1.75;
+          fwSpawn(th2, y2, FW_COLS[Math.floor(Math.random() * FW_COLS.length)], 32);
+        }
+      }
+      for (let i = 0; i < fwPool.length; i++) {
+        const p = fwPool[i]; if (!p.on) continue;
+        p.t += dtt;
+        if (p.t >= p.max) { p.on = false; p.sp.visible = false; p.mat.opacity = 0; continue; }
+        const k2 = p.t / p.max;
+        p.vy -= 0.9 * dtt;
+        p.x += p.vx * dtt; p.y += p.vy * dtt; p.z += p.vz * dtt;
+        p.vx *= (1 - 0.9 * dtt); p.vz *= (1 - 0.9 * dtt);
+        p.sp.position.set(p.x, p.y, p.z);
+        const sc2 = p.size * (0.55 + 0.6 * Math.sin(Math.min(1, k2 * 3) * Math.PI / 2));
+        p.sp.scale.set(sc2, sc2, 1);
+        p.mat.opacity = Math.pow(Math.max(0, 1 - k2), 1.25) * festK;
+      }
+      for (let i = 0; i < fwRefl.length; i++) {
+        const rf = fwRefl[i]; if (!rf.on) continue;
+        rf.t += dtt;
+        if (rf.t >= rf.max) { rf.on = false; rf.sp.visible = false; rf.mat.opacity = 0; continue; }
+        const k3 = rf.t / rf.max;
+        const pulse = 0.55 + 0.45 * Math.abs(Math.sin(rf.t * 9));
+        rf.mat.opacity = (1 - k3) * pulse * 0.6 * festK;
+        rf.sp.scale.set(2.8 + k3 * 0.9, 0.8 + k3 * 0.25, 1);
+      }
+      for (let i = 0; i < fwFlash.length; i++) {
+        const fl = fwFlash[i]; if (!fl.on) continue;
+        fl.t += dtt;
+        if (fl.t >= fl.max) { fl.on = false; fl.sp.visible = false; fl.mat.opacity = 0; continue; }
+        const k4 = fl.t / fl.max;
+        fl.mat.opacity = (1 - k4) * 0.85 * festK;
+        const s4 = 1.6 + k4 * 2.2; fl.sp.scale.set(s4, s4, 1);
+      }
+      /* 맑음 — 은은한 광채 */
+      clearGlowMat.opacity = clearK * (0.11 + 0.05 * Math.sin(t * 0.8));
       fcCam.update(dt || 0.016); fcCam.apply(camera, fbPos, fbTgt);
+      /* 3D 시차(패럴랙스) — 카메라 오빗/틸트/줌에 따라 창밖 풍경이 깊이감 있게 따라 움직임 */
+      PAR.yaw = fcCam.yaw || 0; PAR.pitch = fcCam.pitch || 0; PAR.zoom = fcCam.zoom || 1;
+      outPivot.rotation.y = PAR.yaw * 0.18;
+      outPivot.position.y = -PAR.pitch * 0.6;
+      outPivot.position.x = -Math.sin(PAR.yaw) * 0.5;
+      const psc = Math.max(0.94, Math.min(1.06, 1 - (1 - PAR.zoom) * 0.035));
+      outPivot.scale.setScalar(psc);
       renderer.render(scene, camera);
+
     }
 
     /* v4.11.0 · 🌐 실시간 멀티플레이어 — 원격 유저 3D 아바타(tr3BuildAvatar · 코디) + 펫 */
@@ -12383,7 +12789,19 @@
       setStars(n) { return aura.setCount(n === undefined ? spStarCount() : n); },
       auraInfo() { return aura.info(); },
       npcAuraInfo() { return []; },
-      fireworks() { try { if (typeof wRig !== 'undefined' && wRig && wRig.burst) { wRig.burst(0, 5.2, 1.5, 60); wRig.burst(-3, 5.6, -1, 55); wRig.burst(3, 5.8, 0, 55); } } catch (_) {} },
+      fireworks() { try { fwSpawn(3.25, 4.4, FW_COLS[1], 24); fwSpawn(3.75, 4.8, FW_COLS[0], 24); fwSpawn(4.05, 4.1, FW_COLS[2], 24); } catch (_) {} },
+      /* v4.11.6 · 🌃 창밖 파노라마·모션·날씨·시차 상태 (검수·디버그용) */
+      outInfo() {
+        return {
+          pano: { night: panoOk.night, day: panoOk.day, r: OUT.R, th0: OUT.TH0, thL: OUT.THL, h: OUT.H, cy: OUT.CY },
+          wx: S.weather || 'clear', rainK: Math.round(rainK * 100) / 100, festK: Math.round(festK * 100) / 100,
+          layers: { twinkles: twinkles.length, stars: stars.length, clouds: clouds.length, drops: drops.length, fw: fwPool.length, fwRefl: fwRefl.length, ferry: ferryLamps.length, plane: planeLamps.length },
+          visible: { drops: drops.filter((d) => d.sp.visible).length, fw: fwPool.filter((p) => p.on).length, refl: fwRefl.filter((r) => r.on).length, flash: fwFlash.filter((f) => f.on).length },
+          bursts: fwBursts,
+          parallax: { yaw: Math.round(PAR.yaw * 1000) / 1000, pitch: Math.round(PAR.pitch * 1000) / 1000, zoom: Math.round(PAR.zoom * 1000) / 1000, rotY: Math.round(outPivot.rotation.y * 1000) / 1000, posY: Math.round(outPivot.position.y * 1000) / 1000, scale: Math.round(outPivot.scale.x * 1000) / 1000 },
+          ferryTh: Math.round(ferry.th * 100) / 100, planeTh: Math.round(plane.th * 100) / 100,
+        };
+      },
       avatarInfo() { const m = avatar._mats; return { cloth: m.charcoal.color.getHexString(), cream: m.cream.color.getHexString(), hair: m.hair.color.getHexString(), gold: m.gold.color.getHexString(), acc: { headset: avatar.accHeadset.visible, glasses: avatar.accGlasses.visible, sun: avatar.accSun.visible, crown: avatar.accCrown.visible } }; },
       camZoom(f) { fcCam.zoomBy(f); },
       camReset() { fcCam.reset(); },
@@ -12460,6 +12878,7 @@
         </div>
         <div class="w480-tr3-chip"><span></span></div>
         <div class="w480-tr3-live"><i></i><span>● LIVE · --:--:--</span></div>
+        <div class="w480-tr3-viewhint" hidden>🌃 <span></span></div>
         <div class="w480-pr-joy" role="application" aria-label="${esc(T('chJoy'))}"><span class="w480-pr-joy-base" aria-hidden="true"></span><div class="w480-pr-joy-knob"></div></div>
         <div class="w480-pr-3dhint">${esc(T('tr3Hint'))}</div>
         <div class="w480-pr-3dload">${esc(T('tr3Loading'))}</div>
@@ -12513,6 +12932,7 @@
         <button type="button" class="w480-actbtn w480-tr3-monbtn w480-mon-open">🖥️ <span>${esc(T('tr3MonSet'))}</span></button>
       </div>
       <div class="w480-sp-ctl w480-tr3-extra">
+        <button type="button" class="w480-actbtn w480-tr3-viewbtn" aria-pressed="false">🌃 <span>${esc(T('tr3View'))}</span></button>
         <button type="button" class="w480-actbtn w480-tr3-guessbtn w480-guess-open">📈 <span>${esc(T('tr3Guess'))}</span></button>
       </div>
       <div class="w480-mon-sheet" hidden>
@@ -12543,7 +12963,7 @@
     const k3 = { up: false, down: false, left: false, right: false };
     const K3C = { KeyW: 'up', KeyS: 'down', KeyA: 'left', KeyD: 'right', ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
     function k3IsTyping(e) { const t = e && e.target; if (!t || !t.tagName) return false; const tag = t.tagName.toLowerCase(); return tag === 'input' || tag === 'textarea' || tag === 'select' || t.isContentEditable; }
-    function k3Down(e) { if (!alive || !active || k3IsTyping(e)) return; const k = K3C[e.code]; if (!k) return; k3[k] = true; if (String(e.code).indexOf('Arrow') === 0) { try { e.preventDefault(); } catch (_) {} } }
+    function k3Down(e) { if (!alive || !active || k3IsTyping(e)) return; if (e.key === 'Escape' && S.outside) { try { e.preventDefault(); } catch (_) {} setOutsideView(false); return; } const k = K3C[e.code]; if (!k) return; k3[k] = true; if (String(e.code).indexOf('Arrow') === 0) { try { e.preventDefault(); } catch (_) {} } }
     function k3Up(e) { const k = K3C[e.code]; if (k) k3[k] = false; }
     window.addEventListener('keydown', k3Down); window.addEventListener('keyup', k3Up);
     const tagEl = host.querySelector('.w480-tr3-tag');
@@ -12557,6 +12977,9 @@
     const themeBtns = Array.prototype.slice.call(host.querySelectorAll('[data-tr3theme]'));
     const zoneBtns = Array.prototype.slice.call(host.querySelectorAll('.w480-tr3-zone[data-zone]'));
     const ctxWrap = host.querySelector('.w480-tr3-ctx');
+    const viewBtn = host.querySelector('.w480-tr3-viewbtn');
+    const viewHint = host.querySelector('.w480-tr3-viewhint');
+    const viewHintTxt = viewHint ? viewHint.querySelector('span') : null;
     const ctxBtns = Array.prototype.slice.call(host.querySelectorAll('.w480-tr3-ctx [data-act]'));
     const gsEl = host.querySelector('.w480-guess');
     const gsCv = host.querySelector('.w480-guess-cv');
@@ -12604,6 +13027,7 @@
       zone: 'free', camGoal: 'overview', tvOn: true, tvCh: 'stock', mode: 'stock',
       player: { x: TR3_ZONE.free.x, z: TR3_ZONE.free.z, dir: TR3_ZONE.free.dir, pose: 'idle', moving: false, walk: 0, path: null, nextZone: '', actKey: '', actT: 0, cup: '' },
       rows: [], liveAt: 0, flash: 0, flashDir: 0, onFloorTap: null, trophy: 0,
+      weather: 'clear', outside: false,     /* v4.11.6 · 장중 날씨 + 🌃 창밖 뷰 보기 */
     };
     /* v4.9.5 getState 호환 — 구역과 무관한 표시 상태 갱신 */
     function syncCompat() {
@@ -12908,7 +13332,28 @@
         });
       } catch (_) {}
     }
+    /* ══ v4.11.6 · 🌃 창밖 뷰 보기 — 통유리 앞으로 부드럽게 줌인해 한강 파노라마 + 날씨를 멍때리기 ══ */
+    function paintOutside() {
+      const on = !!S.outside;
+      host.dataset.tr3view = on ? '1' : '';
+      if (viewBtn) {
+        viewBtn.classList.toggle('on', on); viewBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        const sp = viewBtn.querySelector('span'); if (sp) sp.textContent = T(on ? 'tr3ViewExit' : 'tr3View');
+      }
+      if (viewHint) viewHint.hidden = !on;
+      if (viewHintTxt) viewHintTxt.textContent = T('tr3ViewHint');
+    }
+    function setOutsideView(on) {
+      on = !!on;
+      if (S.outside === on) return;
+      S.outside = on;
+      if (on) { S.camGoal = 'outside'; S.dimGoal = 0; }
+      else { S.camGoal = S.zone === 'free' ? 'overview' : S.zone; S.dimGoal = S.zone === 'bed' ? 1 : 0; }
+      paintOutside();
+      try { spClack(0.06); } catch (_) {}
+    }
     function applyZone(zone) {
+      if (S.outside) setOutsideView(false);
       const z = TR3_ZONE[zone] || TR3_ZONE.free, p = S.player;
       p.x = z.x; p.z = z.z; p.dir = z.dir; p.path = null; p.nextZone = ''; p.moving = false; p.pose = 'idle';
       S.zone = st.zone = (TR3_ZONE[zone] ? zone : 'free');
@@ -12925,6 +13370,7 @@
     }
     function goZone(zone) {
       const p = S.player;
+      if (S.outside) setOutsideView(false);
       if (!TR3_ZONE[zone]) zone = 'free';
       if (S.zone === zone && zone !== 'free' && p.pose !== 'walk') { applyZone(zone); return; }
       if (p.pose !== 'walk' && S.zone !== 'free' && S.zone !== zone) { const wa = TR3_WALK[S.zone]; if (wa) { p.x = wa.x; p.z = wa.z; } }
@@ -12940,6 +13386,7 @@
     S.onFloorTap = (wx, wz) => {
       if (!alive || paused) return;
       if (S.player.pose === 'walk') return;
+      if (S.outside) setOutsideView(false);
       const p = S.player;
       if (S.zone !== 'free') { const wa = TR3_WALK[S.zone]; if (wa) { p.x = wa.x; p.z = wa.z; } }
       if (tr3Blocked(wx, wz, 0.3)) return;
@@ -13078,6 +13525,12 @@
         tb.classList.add('tap'); setTimeout(() => tb.classList.remove('tap'), 180);
         spClack(0.07);
         say(T(th === 'day' ? 'tr3DayBub' : 'tr3NightBub'), 2.6);
+        return;
+      }
+      const vwb = el.closest('.w480-tr3-viewbtn');
+      if (vwb) {
+        vwb.classList.add('tap'); setTimeout(() => vwb.classList.remove('tap'), 180);
+        setOutsideView(!S.outside);
         return;
       }
       const zb = el.closest('.w480-tr3-zone[data-zone]');
@@ -13263,7 +13716,7 @@
 
     loadThreeOnce().then((T3) => {
       if (!alive) return;
-      if (T3 && webglOk()) { try { view = createTrading3DView(T3, cv, S); } catch (err) { view = null; } }
+      if (T3 && webglOk()) { try { view = createTrading3DView(T3, cv, S); } catch (err) { try { console.warn('tr3d fail', err); } catch (_) {} view = null; } }
       try { remoteBridgeReapply(); } catch (_) {}
       if (!view) { try { view = createTrading2DView(cv, S); } catch (_) { view = null; } }
       if (!view) { if (loadEl) { loadEl.textContent = T('tr3Fail'); loadEl.classList.remove('off'); } return; }
@@ -13329,6 +13782,7 @@
           loaded: st.loaded, loading: st.loading, liveAt: st.liveAt, liveN: st.liveN,
           rows: st.rows.map((r) => ({ key: r.key, name: r.name, p: r.p, pc: r.pc, n: (r.series || []).length, last: (r.series || []).length ? r.series[r.series.length - 1] : null })),
           zone: S.zone, camGoal: S.camGoal, pose: p.pose, act: st.act, theme: st.theme, themeK: Math.round(S.themeK * 100) / 100,
+          outside: !!S.outside, weather: S.weather || 'clear', out: view && view.outInfo ? view.outInfo() : null,
           tvOn: S.tvOn, tvCh: S.tvCh, tvPower: st.tvOn, sleep: st.sleepOn, sit: st.sit,
           bub: st.bub, bubOn: !!(st.bub && S.time < st.bubUntil),
           player: { x: Math.round(p.x * 100) / 100, z: Math.round(p.z * 100) / 100, dir: Math.round(p.dir * 100) / 100, pose: p.pose, cup: p.cup, moving: !!p.moving, walking: !!(p.path && p.path.length) },
@@ -13358,6 +13812,8 @@
       guessFinishNow() { if (GS.phase === 'run') gsFinish(); },
       guessState() { return { on: GS.on, phase: GS.phase, pick: GS.pick, dir: GS.dir, streak: GS.streak, result: GS.result, trophy: st.trophy || 0 }; },
       setWeather(mode) { S.weather = mode || 'clear'; },
+      setOutside(on) { setOutsideView(on); return !!S.outside; },
+      outInfo() { try { return view && view.outInfo ? view.outInfo() : null; } catch (_) { return null; } },
       setStyle(st) { try { if (view && view.setStyle) view.setStyle(st || avLoadStyle()); } catch (_) {} },
       avatarInfo() { try { return (view && view.avatarInfo) ? view.avatarInfo() : null; } catch (_) { return null; } },
       project(x, y, z) { return view && view.project ? view.project(x, y, z) : null; },
@@ -13405,6 +13861,7 @@
         if (loadEl) loadEl.textContent = T('tr3Loading');
         if (monOpenBtn) { const spm = monOpenBtn.querySelector('span'); if (spm) spm.textContent = T('tr3MonSet'); }
         if (gsOpenBtn) { const sp3 = gsOpenBtn.querySelector('span'); if (sp3) sp3.textContent = T('tr3Guess'); }
+        paintOutside();
         if (gsUp) gsUp.textContent = T('tr3GuessUp');
         if (gsDown) gsDown.textContent = T('tr3GuessDown');
         if (gsAgain) gsAgain.textContent = T('mgAgain');
@@ -22836,82 +23293,91 @@
       else sessionStorage.removeItem('ml.adminSession');
     } catch (_) {}
   }
-  function adminLoginHtml() {
-    return `<div class="w480-ad">` +
-      `<div class="w480-ad-hd">🔐 <b>${esc(T('adLogin'))}</b></div>` +
+  /* ── 🔐 v4.11.6 · 풀화면 마켓라이브 관제센터 (#admin) — Supabase Auth 세션 그대로 · RLS 유지 ──
+     진입: 설정 탭 맨 아래 v4.11.6 버전 숫자 5번 연속 탭 또는 https://marketlive.kr/#admin
+     구성: 📊 실시간 방문자 현황 · 💌 1초 메시지 인박스 · 🩺 시스템 헬스 체크 · 🚀 관리자 빠른 바로가기
+     비밀번호는 코드에 넣지 않는다(로그인은 Supabase Auth signInWithPassword). */
+  const ACON_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
+  const ACON_LINKS = [
+    ['📈', '구글 서치콘솔', 'GSC', 'https://search.google.com/search-console?resource_id=https://marketlive.kr/'],
+    ['🟩', '네이버 서치어드바이저', 'NAVER', 'https://searchadvisor.naver.com/'],
+    ['🔎', 'Bing 웹마스터', 'BING', 'https://www.bing.com/webmasters/home'],
+    ['⚡', 'Supabase', 'DB', 'https://supabase.com/dashboard/project/fvcoprscemoithxmksoo'],
+    ['🌐', '가비아', '도메인', 'https://mysite.gabia.com/'],
+    ['🐙', 'GitHub', 'chartlive', 'https://github.com/chartlive'],
+    ['𝕏', 'X', '@marketlive_kr', 'https://x.com/marketlive_kr'],
+    ['▶️', '유튜브', '@marketlive_kr', 'https://www.youtube.com/@marketlive_kr'],
+    ['📘', '페이스북 페이지', '마켓라이브', 'https://www.facebook.com/profile.php?id=61597505834386'],
+  ];
+  const ACON_HEALTH_DEFS = [
+    ['worker', '워커 /health', 'chartlive-proxy'],
+    ['supabase', 'Supabase', 'auth/v1/health'],
+    ['okx', 'OKX BTC-USDT', '시세 직결'],
+    ['calendar', 'data/calendar.json', '증시 캘린더'],
+  ];
+  const ACON = { el: null, timer: 0, onKey: null, h: {}, visAt: 0 };
+  function aconNum(n) { return Number(n || 0).toLocaleString('ko-KR'); }
+  function aconLoginHtml() {
+    return `<div class="w480-ad acon-login">` +
+      `<div class="acon-login-card">` +
+      `<div class="w480-ad-hd">🔐 <b>${esc(T('adLogin'))}</b><em class="acon-login-ver">마켓라이브 관제센터 · v${VERSION}</em></div>` +
       `<p class="w480-ad-sub">${esc(T('adLoginSub'))}</p>` +
       `<label class="w480-fb-lb" for="adEmail">${esc(T('adEmail'))}</label>` +
-      `<input id="adEmail" class="w480-ad-inp" type="email" autocomplete="username" inputmode="email" placeholder="marketlive.kr@gmail.com">` +
+      `<input id="adEmail" class="w480-ad-inp" type="email" autocomplete="username" inputmode="email" placeholder="marketlive.kr@gmail.com" value="${esc(FB_EMAIL)}">` +
       `<label class="w480-fb-lb" for="adPw">${esc(T('adPw'))}</label>` +
       `<input id="adPw" class="w480-ad-inp" type="password" autocomplete="current-password">` +
       `<button type="button" class="w480-ad-signin">${esc(T('adSignIn'))}</button>` +
       `<p class="w480-ad-err" hidden></p>` +
       `<p class="w480-ad-note">${esc(T('adAuthNotice'))}</p>` +
+      `</div></div>`;
+  }
+  function aconDashHtml() {
+    const hrows = ACON_HEALTH_DEFS.map((d) => `<div class="acon-hrow" data-hk="${d[0]}"><span class="acon-dot"></span><b>${esc(d[1])}</b><small>${esc(d[2])}</small><em class="acon-ms">–</em><button type="button" class="acon-hbtn" data-hk="${d[0]}">검사</button></div>`).join('');
+    const links = ACON_LINKS.map((L) => `<a class="acon-link" href="${L[3]}" target="_blank" rel="noopener noreferrer"><span class="acon-link-ic">${L[0]}</span><b>${esc(L[1])}</b><small>${esc(L[2])}</small></a>`).join('');
+    return `<div class="acon-grid">` +
+      `<section class="acon-card acon-c-visit"><div class="acon-ch"><b>📊 실시간 방문자 현황</b><span class="acon-sub acon-vis-note"></span><button type="button" class="acon-rf" data-rf="visit">↻ 새로고침</button></div><div class="acon-visits"><div class="acon-empty">불러오는 중…</div></div><div class="acon-7d"></div></section>` +
+      `<section class="acon-card acon-c-inbox"><div class="acon-ch"><b>💌 1초 메시지 인박스</b><span class="acon-sub acon-count"></span><button type="button" class="acon-rf" data-rf="fb">↻ 새로고침</button></div><ul class="w480-ad-list acon-list"><li class="w480-ad-empty">불러오는 중…</li></ul></section>` +
+      `<section class="acon-card acon-c-health"><div class="acon-ch"><b>🩺 시스템 헬스 체크</b><span class="acon-sub acon-h-note">원탭 실시간 점검</span><button type="button" class="acon-rf" data-rf="health">⚡ 전체 검사</button></div><div class="acon-hrows">${hrows}</div></section>` +
+      `<section class="acon-card acon-c-links"><div class="acon-ch"><b>🚀 관리자 빠른 바로가기</b><span class="acon-sub">새 탭으로 열려요</span></div><div class="acon-links">${links}</div></section>` +
       `</div>`;
   }
-  function adminFmtTime(iso) {
-    try {
-      const d = new Date(iso); if (isNaN(d.getTime())) return String(iso || '');
-      const p = (n) => String(n).padStart(2, '0');
-      return d.getFullYear() + '.' + p(d.getMonth() + 1) + '.' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
-    } catch (_) { return String(iso || ''); }
+  function aconEnsure() {
+    if (ACON.el && document.body.contains(ACON.el)) return ACON.el;
+    const el = document.createElement('div');
+    el.id = 'mlAdminConsole';
+    el.className = 'acon';
+    el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', '마켓라이브 관제센터');
+    el.innerHTML = `<div class="acon-hd"><div class="acon-hd-l"><span class="acon-hd-ic">🔐</span><b>마켓라이브 관제센터</b><em>v${VERSION}</em></div>` +
+      `<div class="acon-hd-r"><span class="acon-who"></span><button type="button" class="acon-logout" hidden>${esc(T('adLogout'))}</button><button type="button" class="acon-x" aria-label="${esc(T('close'))}" title="${esc(T('close'))}">✕</button></div></div>` +
+      `<div class="acon-body"></div>`;
+    document.body.appendChild(el);
+    ACON.el = el;
+    el.addEventListener('click', aconOnClick);
+    const onKey = (e) => { if (e.key === 'Escape') { try { e.stopPropagation(); e.preventDefault(); } catch (_) {} aconClose(); } };
+    document.addEventListener('keydown', onKey, true);
+    ACON.onKey = onKey;
+    return el;
   }
-  function adminListHtml(err) {
-    const rows = ADMIN.rows || [];
-    const items = rows.length ? rows.map((r) => {
-      const st = (r.status === 'checking' || r.status === 'done') ? r.status : 'new';
-      const nxt = FB_STATUS_NEXT[st];
-      const tkey = FB_TYPE_KEY[r.type] ? r.type : 'etc';
-      return `<li class="w480-ad-item st-${st}" data-adid="${esc(r.id)}">` +
-        `<div class="w480-ad-top"><span class="w480-ad-type">${FB_TYPE_IC[tkey]} ${esc(T(FB_TYPE_KEY[tkey]))}</span>` +
-          `<time class="w480-ad-time">${esc(adminFmtTime(r.created_at))}</time></div>` +
-        `<p class="w480-ad-msg">${esc(r.message)}</p>` +
-        (r.contact ? `<p class="w480-ad-contact">📮 ${esc(r.contact)}</p>` : '') +
-        (r.page ? `<p class="w480-ad-page">${esc(r.page)}</p>` : '') +
-        `<div class="w480-ad-acts">` +
-          `<button type="button" class="w480-ad-stat st-${st}" data-adstat="${esc(r.id)}" data-cur="${st}" data-next="${nxt}" title="${esc(T(FB_STATUS_KEY[nxt]))}">${esc(T(FB_STATUS_KEY[st]))} →</button>` +
-          `<button type="button" class="w480-ad-del" data-adel="${esc(r.id)}">🗑 ${esc(T('adDelete'))}</button>` +
-        `</div></li>`;
-    }).join('') : `<li class="w480-ad-empty">${esc(T('adEmpty'))}</li>`;
-    return `<div class="w480-ad-listwrap">` +
-      `<div class="w480-ad-bar"><b>${esc(T('adCount', { n: rows.length }))}</b>` +
-        `<button type="button" class="w480-ad-refresh">${esc(T('adRefresh'))}</button>` +
-        `<button type="button" class="w480-ad-out">${esc(T('adLogout'))}</button></div>` +
-      (err ? `<p class="w480-ad-err">${esc(err)}</p>` : '') +
-      `<ul class="w480-ad-list">${items}</ul>` +
-      `<p class="w480-ad-note">${esc(ADMIN.email ? (T('adSignedIn') + ' · ' + ADMIN.email) : T('adAuthNotice'))}</p></div>`;
+  function aconPaint() {
+    const el = ACON.el || aconEnsure();
+    const body = el.querySelector('.acon-body');
+    const who = el.querySelector('.acon-who');
+    const out = el.querySelector('.acon-logout');
+    const signed = !!(ADMIN.token && ADMIN.exp > Date.now());
+    if (who) who.textContent = signed ? ('🛡️ ' + (ADMIN.email || FB_EMAIL)) : '';
+    if (out) out.hidden = !signed;
+    if (!signed) { body.innerHTML = aconLoginHtml(); aconWireLogin(el); return; }
+    body.innerHTML = aconDashHtml();
+    aconWireDash(el);
+    aconLoadVisit();
+    aconLoadFb();
+    aconRunHealth();
   }
-  function adminPaint(root, err) {
-    const body = root.querySelector('.w480-modal-body');
-    if (!body) return;
-    if (!ADMIN.token) { body.innerHTML = adminLoginHtml(); adminWireLogin(root); return; }
-    body.innerHTML = adminListHtml(err);
-    const refresh = body.querySelector('.w480-ad-refresh');
-    if (refresh) refresh.addEventListener('click', () => { adminLoadList(root); });
-    const out = body.querySelector('.w480-ad-out');
-    if (out) out.addEventListener('click', () => { ADMIN.token = ''; ADMIN.email = ''; ADMIN.exp = 0; ADMIN.rows = []; adminSaveSession(); adminPaint(root); });
-    Array.prototype.forEach.call(body.querySelectorAll('[data-adstat]'), (b) => b.addEventListener('click', async () => {
-      const id = b.getAttribute('data-adstat');
-      const nxt = b.getAttribute('data-next') || 'checking';
-      b.disabled = true;
-      const res = await fbFetch('/rest/v1/feedback?id=eq.' + encodeURIComponent(id), { method: 'PATCH', token: ADMIN.token, headers: { Prefer: 'return=minimal' }, body: { status: nxt } });
-      if (res.ok) { ADMIN.rows = (ADMIN.rows || []).map((r) => String(r.id) === String(id) ? Object.assign({}, r, { status: nxt }) : r); adminPaint(root); }
-      else { b.disabled = false; try { toast(T('adStatusFail'), 2000); } catch (_) {} }
-    }));
-    Array.prototype.forEach.call(body.querySelectorAll('[data-adel]'), (b) => b.addEventListener('click', async () => {
-      const id = b.getAttribute('data-adel');
-      if (!b.classList.contains('arm')) { b.classList.add('arm'); b.textContent = '⚠ ' + T('adConfirmDel'); setTimeout(() => { try { b.classList.remove('arm'); b.textContent = '🗑 ' + T('adDelete'); } catch (_) {} }, 3000); return; }
-      b.disabled = true;
-      const res = await fbFetch('/rest/v1/feedback?id=eq.' + encodeURIComponent(id), { method: 'DELETE', token: ADMIN.token, headers: { Prefer: 'return=minimal' } });
-      if (res.ok) { ADMIN.rows = (ADMIN.rows || []).filter((r) => String(r.id) !== String(id)); adminPaint(root); }
-      else { b.disabled = false; try { toast(T('adDelFail'), 2000); } catch (_) {} }
-    }));
-  }
-  function adminWireLogin(root) {
-    const btn = root.querySelector('.w480-ad-signin');
-    const emailEl = root.querySelector('#adEmail');
-    const pwEl = root.querySelector('#adPw');
-    const errEl = root.querySelector('.w480-ad-err');
+  function aconWireLogin(el) {
+    const btn = el.querySelector('.w480-ad-signin');
+    const emailEl = el.querySelector('#adEmail');
+    const pwEl = el.querySelector('#adPw');
+    const errEl = el.querySelector('.w480-ad-err');
     if (!btn) return;
     const go = async () => {
       const email = String((emailEl && emailEl.value) || '').trim();
@@ -22927,8 +23393,10 @@
           ADMIN.token = d.access_token;
           ADMIN.email = (d.user && d.user.email) || email;
           ADMIN.exp = Date.now() + Math.max(60, Number(d.expires_in) || 3600) * 1000;
+          ADMIN.rows = [];
           adminSaveSession();
-          adminLoadList(root);
+          try { if (pwEl) pwEl.value = ''; } catch (_) {}
+          aconPaint();
           return;
         }
       } catch (_) {}
@@ -22942,22 +23410,207 @@
     btn.addEventListener('click', go);
     if (pwEl) pwEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
   }
-  async function adminLoadList(root) {
-    const body = root.querySelector('.w480-modal-body');
-    if (body) body.innerHTML = `<div class="w480-ad"><p class="w480-ad-sub">${esc(T('adLoading'))}</p></div>`;
+  function aconWireDash(el) {
+    Array.prototype.forEach.call(el.querySelectorAll('.acon-rf'), (b) => b.addEventListener('click', () => {
+      const k = b.getAttribute('data-rf');
+      if (k === 'visit') aconLoadVisit();
+      else if (k === 'fb') aconLoadFb();
+      else if (k === 'health') { ACON.h = {}; aconPaintHealth(); aconRunHealth(); }
+    }));
+    Array.prototype.forEach.call(el.querySelectorAll('.acon-hbtn'), (b) => b.addEventListener('click', async () => {
+      const k = b.getAttribute('data-hk'); b.disabled = true;
+      await aconHealthOne(k); b.disabled = false; aconPaintHealth();
+    }));
+    el.querySelector('.acon-logout').addEventListener('click', () => { ADMIN.token = ''; ADMIN.email = ''; ADMIN.exp = 0; ADMIN.rows = []; adminSaveSession(); ACON.h = {}; aconPaint(); });
+    const list = el.querySelector('.acon-list');
+    if (list) list.addEventListener('click', aconListClick);
+  }
+  function aconOnClick(e) {
+    const t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest('.acon-x')) { aconClose(); return; }
+  }
+  function aconClose() {
+    if (!ACON.el) return;
+    try { ACON.el.remove(); } catch (_) {}
+    ACON.el = null;
+    if (ACON.timer) { clearInterval(ACON.timer); ACON.timer = 0; }
+    if (ACON.onKey) { try { document.removeEventListener('keydown', ACON.onKey, true); } catch (_) {} ACON.onKey = null; }
+  }
+
+  /* ── 📊 1) 실시간 방문자 현황 — 워커 /visit 직결 ── */
+  async function aconLoadVisit() {
+    const el = ACON.el; if (!el) return;
+    const box = el.querySelector('.acon-visits'); if (!box) return;
+    const note = el.querySelector('.acon-vis-note');
+    const b7 = el.querySelector('.acon-7d');
+    try {
+      const ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+      const tm = setTimeout(() => { try { if (ctl) ctl.abort(); } catch (_) {} }, 8000);
+      let r = null, j = null;
+      try {
+        r = await fetch(ACON_WORKER + '/visit', { cache: 'no-store', signal: ctl ? ctl.signal : undefined });
+        j = await r.json();
+      } finally { clearTimeout(tm); }
+      if (!el || !document.body.contains(el)) return;
+      if (!(r.ok && j && j.ok && j.today)) throw new Error('visit 응답 이상');
+      const card = (label, d, cls) => `<div class="acon-vcard ${cls || ''}"><span class="acon-vl">${label}</span>` +
+        `<div class="acon-vrow"><b>${aconNum(d.uv)}</b><em>명</em><small>순방문자</small></div>` +
+        `<div class="acon-vrow"><b>${aconNum(d.pv)}</b><em>회</em><small>조회수</small></div></div>`;
+      box.innerHTML = card('오늘', j.today, 'today') + card('어제', j.yesterday || { uv: 0, pv: 0 }) + card('누적', j.total || { uv: 0, pv: 0 }, 'total');
+      ACON.visAt = Date.now();
+      if (note) note.textContent = '기준 ' + kstHM() + ' · 오늘 ' + (j.today.uv || 0) + '명 / 어제 ' + ((j.yesterday && j.yesterday.uv) || 0) + '명';
+      if (b7) {
+        const d7 = Array.isArray(j.recent7d) ? j.recent7d : [];
+        const mx = Math.max(1, ...d7.map((x) => Number(x.uv) || 0));
+        b7.innerHTML = d7.map((x) => {
+          const h = Math.round(((Number(x.uv) || 0) / mx) * 100);
+          const md = String(x.date || '').slice(4);
+          return `<div class="acon-bar${String(x.date) === String(j.today.date) ? ' on' : ''}" title="${esc(x.date)} · ${aconNum(x.uv)}명 / ${aconNum(x.pv)}회"><i style="height:${Math.max(4, h)}%"></i><span>${esc(md.slice(0, 2) + '/' + md.slice(2))}</span><b>${aconNum(x.uv)}</b></div>`;
+        }).join('');
+      }
+    } catch (err) {
+      if (!el || !document.body.contains(el)) return;
+      box.innerHTML = `<div class="acon-empty">⚠ 방문자 통계를 불러오지 못했어요<br><small>${esc(String((err && err.message) || err).slice(0, 80))}</small></div>`;
+      if (note) note.textContent = '';
+    }
+  }
+  /* ── 💌 2) 1초 메시지 인박스 — Supabase feedback ── */
+  function aconFmtTime(iso) { return adminFmtTime(iso); }
+  function aconReplyHref(r) {
+    const c = String(r.contact || '').trim();
+    const isMail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c);
+    const to = isMail ? c : FB_EMAIL;
+    const tkey = FB_TYPE_KEY[r.type] ? r.type : 'etc';
+    const subj = '[마켓라이브] ' + T(FB_TYPE_KEY[tkey]) + ' 답장';
+    const body = '안녕하세요, 마켓라이브입니다.\n\n남겨주신 내용(' + aconFmtTime(r.created_at) + '):\n"' + String(r.message || '').slice(0, 160) + '"\n\n확인했습니다. ';
+    return 'mailto:' + to + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(body);
+  }
+  function aconListHtml(err) {
+    const rows = ADMIN.rows || [];
+    const items = rows.length ? rows.map((r) => {
+      const st = (r.status === 'checking' || r.status === 'done') ? r.status : 'new';
+      const nxt = FB_STATUS_NEXT[st];
+      const tkey = FB_TYPE_KEY[r.type] ? r.type : 'etc';
+      return `<li class="w480-ad-item st-${st} acon-item" data-adid="${esc(r.id)}">` +
+        `<div class="w480-ad-top"><span class="w480-ad-type"><i class="acon-tbadge t-${tkey}">${FB_TYPE_IC[tkey]} ${esc(T(FB_TYPE_KEY[tkey]))}</i></span>` +
+          `<time class="w480-ad-time">${esc(aconFmtTime(r.created_at))}</time></div>` +
+        `<p class="w480-ad-msg">${esc(r.message)}</p>` +
+        (r.contact ? `<p class="w480-ad-contact">📮 ${esc(r.contact)}</p>` : '') +
+        (r.page ? `<p class="w480-ad-page">${esc(r.page)}</p>` : '') +
+        `<div class="w480-ad-acts acon-acts">` +
+          `<button type="button" class="w480-ad-stat st-${st}" data-adstat="${esc(r.id)}" data-cur="${st}" data-next="${nxt}" title="${esc(T(FB_STATUS_KEY[nxt]))}">${esc(T(FB_STATUS_KEY[st]))} →</button>` +
+          `<a class="w480-ad-reply" href="${esc(aconReplyHref(r))}">✉️ 빠른 답장</a>` +
+          `<button type="button" class="w480-ad-del" data-adel="${esc(r.id)}">🗑 ${esc(T('adDelete'))}</button>` +
+        `</div></li>`;
+    }).join('') : `<li class="w480-ad-empty">${esc(T('adEmpty'))}</li>`;
+    return (err ? `<li class="acon-errrow"><p class="w480-ad-err">${esc(err)}</p></li>` : '') + items;
+  }
+  async function aconLoadFb() {
+    const el = ACON.el; if (!el) return;
+    const list = el.querySelector('.acon-list'); if (!list) return;
+    const cnt = el.querySelector('.acon-count');
+    list.innerHTML = `<li class="w480-ad-empty">불러오는 중…</li>`;
+    if (!(ADMIN.token && ADMIN.exp > Date.now())) { list.innerHTML = `<li class="w480-ad-empty">로그인이 필요해요</li>`; return; }
     const res = await fbFetch('/rest/v1/feedback?select=id,type,message,contact,page,status,created_at&order=created_at.desc&limit=200', { token: ADMIN.token });
-    if (res.ok) { ADMIN.rows = Array.isArray(res.data) ? res.data : []; adminPaint(root); return; }
-    if (res.status === 401 || res.status === 403) { ADMIN.token = ''; ADMIN.email = ''; ADMIN.exp = 0; ADMIN.rows = []; adminSaveSession(); adminPaint(root); return; }
+    if (!ACON.el) return;
+    if (res.ok) {
+      ADMIN.rows = Array.isArray(res.data) ? res.data : [];
+      if (cnt) cnt.textContent = ADMIN.rows.length + '건 · 새 글 ' + ADMIN.rows.filter((r) => !(r.status === 'checking' || r.status === 'done')).length + '건';
+      list.innerHTML = aconListHtml('');
+      return;
+    }
+    if (res.status === 401 || res.status === 403) {
+      ADMIN.token = ''; ADMIN.email = ''; ADMIN.exp = 0; ADMIN.rows = []; adminSaveSession(); aconPaint(); return;
+    }
     const code = String((res.data && (res.data.code || res.data.message)) || '');
     const noTable = res.status === 404 || /PGRST205|42P01|does not exist|Could not find the table/i.test(code + ' ' + String(res.error || ''));
-    adminPaint(root, noTable ? T('adNoTable') : T('adNetFail'));
+    list.innerHTML = `<li class="w480-ad-empty">${esc(noTable ? T('adNoTable') : T('adNetFail'))}</li>`;
+  }
+  /* 🗑·🔄 인박스 아이템 액션(상태 순환 · 2탭 삭제) */
+  async function aconListClick(e) {
+    const t = e.target; if (!t || !t.closest) return;
+    const statB = t.closest('[data-adstat]');
+    if (statB) {
+      const id = statB.getAttribute('data-adstat'), nxt = statB.getAttribute('data-next') || 'checking';
+      statB.disabled = true;
+      const res = await fbFetch('/rest/v1/feedback?id=eq.' + encodeURIComponent(id), { method: 'PATCH', token: ADMIN.token, headers: { Prefer: 'return=minimal' }, body: { status: nxt } });
+      if (res.ok) { ADMIN.rows = (ADMIN.rows || []).map((r) => String(r.id) === String(id) ? Object.assign({}, r, { status: nxt }) : r); const list = ACON.el && ACON.el.querySelector('.acon-list'); if (list) { list.innerHTML = aconListHtml(''); const cnt = ACON.el.querySelector('.acon-count'); if (cnt) cnt.textContent = ADMIN.rows.length + '건 · 새 글 ' + ADMIN.rows.filter((r) => !(r.status === 'checking' || r.status === 'done')).length + '건'; } }
+      else { statB.disabled = false; try { toast(T('adStatusFail'), 2000); } catch (_) {} }
+      return;
+    }
+    const delB = t.closest('[data-adel]');
+    if (delB) {
+      const id = delB.getAttribute('data-adel');
+      if (!delB.classList.contains('arm')) { delB.classList.add('arm'); delB.textContent = '⚠ ' + T('adConfirmDel'); setTimeout(() => { try { delB.classList.remove('arm'); delB.innerHTML = '🗑 ' + esc(T('adDelete')); } catch (_) {} }, 3000); return; }
+      delB.disabled = true;
+      const res = await fbFetch('/rest/v1/feedback?id=eq.' + encodeURIComponent(id), { method: 'DELETE', token: ADMIN.token, headers: { Prefer: 'return=minimal' } });
+      if (res.ok) { ADMIN.rows = (ADMIN.rows || []).filter((r) => String(r.id) !== String(id)); const list = ACON.el && ACON.el.querySelector('.acon-list'); if (list) list.innerHTML = aconListHtml(''); }
+      else { delB.disabled = false; try { toast(T('adDelFail'), 2000); } catch (_) {} }
+    }
+  }
+  /* ── 🩺 3) 시스템 헬스 체크 — 워커 · Supabase · OKX BTC-USDT · data/calendar.json ── */
+  async function aconHealthOne(k) {
+    const t0 = performance.now();
+    let ok = false, detail = '';
+    try {
+      if (k === 'worker') {
+        const r = await fetch(ACON_WORKER + '/health', { cache: 'no-store' });
+        const j = await r.json().catch(() => null);
+        ok = !!(r.ok && j && j.ok);
+        detail = (j && j.v) ? ('v' + j.v + ' · KV ' + (j.kv ? 'ON' : 'OFF')) : ('HTTP ' + r.status);
+      } else if (k === 'supabase') {
+        const r = await fetch(SP_NET.url + '/auth/v1/health', { headers: { apikey: SP_NET.key }, cache: 'no-store' });
+        const j = await r.json().catch(() => null);
+        ok = !!(r.ok && j && (j.name || j.version));
+        detail = j ? (String(j.name || 'ok') + ' ' + String(j.version || '')) : ('HTTP ' + r.status);
+      } else if (k === 'okx') {
+        const r = await fetch('https://www.okx.com/api/v5/market/ticker?instId=BTC-USDT', { cache: 'no-store' });
+        const j = await r.json().catch(() => null);
+        const d0 = j && j.data && j.data[0];
+        ok = !!(r.ok && d0 && d0.last);
+        detail = d0 ? ('BTC $' + Number(d0.last).toLocaleString('en-US', { maximumFractionDigits: 1 })) : ('HTTP ' + r.status);
+      } else if (k === 'calendar') {
+        const r = await fetch('data/calendar.json?v=' + Date.now(), { cache: 'no-store' });
+        const j = await r.json().catch(() => null);
+        const n = j && Array.isArray(j.events) ? j.events.length : 0;
+        ok = !!(r.ok && n > 0);
+        detail = n ? (n + '개 일정') : ('HTTP ' + r.status);
+      }
+    } catch (e) { ok = false; detail = String((e && e.message) || e).slice(0, 60); }
+    const ms = Math.round(performance.now() - t0);
+    ACON.h[k] = { ok: ok, ms: ms, detail: detail, at: Date.now() };
+    return ACON.h[k];
+  }
+  function aconPaintHealth() {
+    const el = ACON.el; if (!el) return;
+    Array.prototype.forEach.call(el.querySelectorAll('.acon-hrow'), (row) => {
+      const k = row.getAttribute('data-hk'); const r = ACON.h[k];
+      row.classList.toggle('ok', !!(r && r.ok)); row.classList.toggle('bad', !!(r && !r.ok)); row.classList.toggle('wait', !r);
+      const ms = row.querySelector('.acon-ms'); if (ms) ms.textContent = r ? (r.ms + 'ms') : '–';
+      const sm = row.querySelector('small'); if (sm) sm.textContent = r ? r.detail : (ACON_HEALTH_DEFS.find((d) => d[0] === k) || [])[2] || '';
+    });
+  }
+  async function aconRunHealth() {
+    if (!ACON.el) return;
+    aconPaintHealth();
+    await Promise.all(ACON_HEALTH_DEFS.map((d) => aconHealthOne(d[0])));
+    if (ACON.el) aconPaintHealth();
+    const note = ACON.el && ACON.el.querySelector('.acon-h-note');
+    if (note) { const all = ACON_HEALTH_DEFS.every((d) => ACON.h[d[0]] && ACON.h[d[0]].ok); note.textContent = all ? '✅ 전 항목 정상' : '⚠ 확인 필요'; note.className = 'acon-sub acon-h-note ' + (all ? 'ok' : 'bad'); }
   }
   function openAdmin() {
-    let m = null;
-    try { m = modal('<div class="w480-ad"><p class="w480-ad-sub">' + esc(T('adLoading')) + '</p></div>', { title: T('adTitle') }); } catch (_) { return null; }
-    if (!m || !m.el) return m;
-    if (ADMIN.token && ADMIN.exp > Date.now()) adminLoadList(m.el); else { ADMIN.token = ''; adminPaint(m.el); }
-    return m;
+    try { aconEnsure(); aconPaint(); } catch (_) { return null; }
+    if (ACON.timer) clearInterval(ACON.timer);
+    ACON.timer = setInterval(() => { try { if (ACON.el && !ACON.el.hidden && ADMIN.token && ADMIN.exp > Date.now()) aconLoadVisit(); } catch (_) {} }, 30000);
+    return ACON.el;
+  }
+  function adminFmtTime(iso) {
+    try {
+      const d = new Date(iso); if (isNaN(d.getTime())) return String(iso || '');
+      const p = (n) => String(n).padStart(2, '0');
+      return d.getFullYear() + '.' + p(d.getMonth() + 1) + '.' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+    } catch (_) { return String(iso || ''); }
   }
   try {
     window.addEventListener('hashchange', () => {
@@ -23037,6 +23690,170 @@
   /* ══════════════════════════════════════════════════════════════════
      공개 API
      ══════════════════════════════════════════════════════════════════ */
+  /* ══════════════════════════════════════════════════════════════════
+     v4.11.6 · 📷 홈 카드 1탭 미니 캡처 — 한강 수온 · 김치프리미엄 · 공포·탐욕 · VIX · 투자자 매매동향
+     해당 카드 하나만 깔끔한 다크&골드 캡처 카드로 PNG 저장/공유 (하단 🌐 https://marketlive.kr 워터마크)
+     ══════════════════════════════════════════════════════════════════ */
+  function miniCapFooter(g, W, PAD, baseY) {
+    g.strokeStyle = 'rgba(245,196,81,0.18)'; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(PAD, baseY - 19); g.lineTo(W - PAD, baseY - 19); g.stroke();
+    const url = 'https://marketlive.kr';
+    g.textAlign = 'left'; g.font = '650 9.5px ' + FONT; g.fillStyle = '#8a7a57';
+    g.fillText(T('brand') + ' · ' + kstYmd() + ' ' + kstHM() + ' KST', PAD, baseY);
+    g.textAlign = 'right';
+    const ft = sjFit(g, '🌐 ' + url, W - PAD * 2 - 168, 13.5, 850, 9.5);
+    g.font = '850 ' + ft.size + 'px ' + FONT; g.fillStyle = '#60A5FA';
+    g.fillText('🌐 ' + url, W - PAD, baseY);
+    const uw = g.measureText(url).width;
+    g.strokeStyle = 'rgba(96,165,250,.9)'; g.lineWidth = 1.1;
+    g.beginPath(); g.moveTo(W - PAD - uw, baseY + 3.5); g.lineTo(W - PAD, baseY + 3.5); g.stroke();
+    g.textAlign = 'left';
+  }
+  function miniCardCanvas(kind, d) {
+    d = d || {};
+    const W = 432, PAD = 22, inner = W - PAD * 2;
+    let icon = '', title = '', sub = '', big = '', bigCol = '#f5c451', rows = [], note = '', footNote = '';
+    const cUp = '#ff6b7a', cDown = '#6aa8ff', cFlat = '#c9c1ad', cGold = '#f5c451';
+    if (kind === 'hangang') {
+      icon = '🌊'; title = T('hgTitle');
+      sub = (d.station || T('hgStation')) + ' · ' + T('asof') + ' ' + (d.time || kstHM());
+      big = (isNum(d.temp) ? fmt(d.temp, 1) : '–') + '°C'; bigCol = '#7fd8ff';
+      rows = [
+        [T('hgStation'), d.station || '–', cGold],
+        ['기준 시각', d.time || kstHM(), cFlat],
+        ['출처', d.src === 'ivl' ? 'ivl.is' : '마켓라이브 워커', cFlat],
+      ];
+      note = isNum(d.temp) ? T('hgLine', { v: fmt(d.temp, 1) }) : '';
+      footNote = 'market-live-hangang';
+    } else if (kind === 'kimchi') {
+      icon = '🪙'; title = T('kcTitle');
+      const pr = isNum(d.premium) ? d.premium : NaN;
+      const up = !(pr < 0);
+      sub = T(Math.abs(pr) < 0.05 ? 'kcPar' : up ? 'kcPrem' : 'kcRev');
+      big = isNum(pr) ? fmtPct(pr) : '–'; bigCol = isNum(pr) ? (pr > 0 ? cUp : pr < 0 ? cDown : cFlat) : cFlat;
+      rows = [
+        [T('kcUpbit'), isNum(d.krp) ? money(d.krp, 0) : '–', '#f7efdd'],
+        [T('kcGlobal'), isNum(d.usd) ? '$' + fmt(d.usd, 0) : '–', '#f7efdd'],
+        [T('kcFx'), isNum(d.fx) ? money(d.fx, 2) : '–', '#f7efdd'],
+      ];
+      note = T('kcNote');
+      footNote = 'market-live-kimchi';
+    } else if (kind === 'fng') {
+      icon = '😨'; title = '크립토 공포·탐욕';
+      const v = isNum(d.v) ? d.v : NaN;
+      sub = 'alternative.me · ' + (d.ts ? String(d.ts) : kstHM());
+      big = isNum(v) ? (String(Math.round(v)) + ' · ' + (d.label || '')) : '–';
+      bigCol = d.col || (isNum(v) ? (v < 25 ? '#2f6ff6' : v < 45 ? '#3f9be0' : v < 55 ? '#8b95a7' : v < 75 ? '#f0a90b' : '#f6465d') : cFlat);
+      rows = [
+        ['지수 (0~100)', isNum(v) ? String(Math.round(v)) : '–', bigCol],
+        ['구간', d.label || '–', bigCol],
+        ['출처', 'alternative.me · 공포탐욕지수', cFlat],
+      ];
+      note = isNum(v) ? ('지금 시장 심리는 "' + (d.label || '') + '" 구간이에요. 0에 가까우면 극단적 공포, 100에 가까우면 극단적 탐욕입니다.') : '';
+      footNote = 'market-live-fng';
+    } else if (kind === 'vix') {
+      icon = '📉'; title = '증시 변동성 (VIX)';
+      const pv = isNum(d.p) ? d.p : NaN;
+      sub = 'CBOE 변동성지수 · 0~40 구간';
+      big = isNum(pv) ? fmt(pv, 2) : '–';
+      bigCol = d.cls === 'up' ? cUp : d.cls === 'down' ? cDown : cGold;
+      rows = [
+        ['현재 구간', d.zone || '–', bigCol],
+        ['전일 대비', isNum(d.pc) ? ((d.pc > 0 ? '+' : '') + d.pc.toFixed(2) + '%') : '–', isNum(d.pc) ? (d.pc > 0 ? cUp : d.pc < 0 ? cDown : cFlat) : cFlat],
+        ['출처', 'CBOE · CNBC', cFlat],
+      ];
+      note = isNum(pv) ? ('VIX ' + fmt(pv, 2) + ' — ' + (d.zone || '') + '. VIX가 갑자기 뛰면 시장이 불안해하고 있다는 신호예요.') : '';
+      footNote = 'market-live-vix';
+    } else if (kind === 'trend') {
+      icon = '📊'; title = '실시간 투자자 매매동향';
+      sub = '(억원) ' + (d.date ? d.date + ' 기준' : 'KST ' + kstHM());
+      big = ''; rows = []; note = '0선 위 + 순매수 · 아래 − 순매도. 개인 · 외국인 · 기관 순매수 금액이에요.';
+      footNote = 'market-live-trend';
+    } else {
+      icon = '📷'; title = '마켓라이브 캡처'; sub = kstYmd() + ' ' + kstHM() + ' KST'; big = '';
+      footNote = 'market-live-card';
+    }
+    const trRows = (kind === 'trend' && Array.isArray(d.rows)) ? d.rows : [];
+    const rowH = 34;
+    const bigH = big ? 74 : 12;
+    const yc = 116 + bigH + rows.length * rowH + (trRows.length ? trRows.length * 66 + 4 : 0);
+    const H = Math.round(yc + (note ? 56 : 8) + 68);
+    const { cv, g } = capBase(W, H);
+    capBrandRow(g, W, PAD, 38, kstYmd() + ' ' + kstHM() + ' KST');
+    capGoldTitle(g, icon + ' ' + title, PAD, 80, 25, inner - 6);
+    g.textAlign = 'left'; g.font = '700 11.5px ' + FONT; g.fillStyle = '#b9ad93';
+    g.fillText(sjFit(g, sub, inner, 11.5, 700, 8.5).text, PAD, 102);
+    let y = 116;
+    if (big) {
+      const bf = sjFit(g, big, inner - 8, 46, 900, 20);
+      g.font = '900 ' + bf.size + 'px ' + FONT; g.fillStyle = bigCol;
+      g.fillText(bf.text, PAD, y + bf.size * 0.86 + 6);
+      y += bigH;
+    } else { y += 12; }
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
+      g.strokeStyle = 'rgba(245,196,81,0.10)'; g.lineWidth = 1;
+      g.beginPath(); g.moveTo(PAD, y + 1); g.lineTo(W - PAD, y + 1); g.stroke();
+      g.textAlign = 'left'; g.font = '700 12.5px ' + FONT; g.fillStyle = '#a89b7f';
+      g.fillText(r[0], PAD, y + 22);
+      g.textAlign = 'right';
+      const vf = sjFit(g, String(r[1] == null ? '–' : r[1]), inner - 108, 14.5, 850, 9.5);
+      g.font = '850 ' + vf.size + 'px ' + FONT; g.fillStyle = r[2] || '#f7efdd';
+      g.fillText(vf.text, W - PAD, y + 22);
+      g.textAlign = 'left';
+      y += rowH;
+    }
+    if (trRows.length) {
+      const mkCols = [['개인', '개인', '#FBBF24'], ['외국인', '외국인', '#F6465D'], ['기관', '기관', '#38BDF8']];
+      for (let i = 0; i < trRows.length; i++) {
+        const mr = trRows[i] || {};
+        g.strokeStyle = 'rgba(245,196,81,0.14)'; g.lineWidth = 1;
+        g.beginPath(); g.moveTo(PAD, y + 2); g.lineTo(W - PAD, y + 2); g.stroke();
+        g.textAlign = 'left'; g.font = '850 15px ' + FONT; g.fillStyle = '#ffe7b0';
+        g.fillText(String(mr.name || ''), PAD, y + 26);
+        g.textAlign = 'right'; g.font = '700 10px ' + FONT; g.fillStyle = '#8a7a57';
+        g.fillText(String(mr.date || ''), W - PAD, y + 26);
+        g.textAlign = 'left';
+        y += 34;
+        const vals = Array.isArray(mr.vals) ? mr.vals : [];
+        for (let j = 0; j < 3; j++) {
+          const cx = PAD + j * (inner / 3);
+          const nm = vals[j] ? vals[j][0] : mkCols[j][0];
+          const tv2 = vals[j] ? vals[j][1] : '–';
+          const cc = mkCols[j][2];
+          g.font = '750 11px ' + FONT; g.fillStyle = cc; g.fillText(String(nm), cx, y + 16);
+          const vf2 = sjFit(g, String(tv2 == null ? '–' : tv2), inner / 3 - 10, 15, 850, 9);
+          g.font = '850 ' + vf2.size + 'px ' + FONT; g.fillStyle = String(tv2 || '').trim().startsWith('-') ? cDown : (String(tv2 || '').trim().startsWith('+') ? cUp : '#f7efdd');
+          g.fillText(vf2.text, cx, y + 34);
+        }
+        y += 32;
+      }
+      y += 4;
+    }
+    if (note) {
+      g.font = '650 11.5px ' + FONT;
+      const nl = sjWrap(g, note, inner - 4).slice(0, 2);
+      g.fillStyle = '#b9ad93'; g.textAlign = 'left';
+      nl.forEach((ln, i) => g.fillText(ln, PAD, y + 18 + i * 17));
+      y += nl.length * 17 + 10;
+    }
+    miniCapFooter(g, W, PAD, H - 26);
+    const name = footNote + '-' + kstYmdCompact() + '-' + kstHM().replace(':', '') + '.png';
+    const lines = [icon + ' ' + title + ' · ' + (big || sub)];
+    rows.forEach((r) => lines.push(r[0] + ': ' + r[1]));
+    if (kind === 'trend') trRows.forEach((mr) => lines.push((mr.name || '') + ' ' + mr.date + ' — ' + (mr.vals || []).map((x) => x[0] + ' ' + x[1]).join(' · ')));
+    if (note) lines.push(note);
+    lines.push('🌐 https://marketlive.kr');
+    return { cv: cv, name: name, text: lines.join('\n') };
+  }
+  function showMiniCap(kind, d) {
+    const out = miniCardCanvas(kind, d);
+    if (!out) { try { toast(T('capFail')); } catch (_) {} return null; }
+    openWidgetCap(out.cv, out.name, out.text);
+    return out;
+  }
+  try { window.__ML_MINI_CAP = { show: showMiniCap, canvas: miniCardCanvas, kinds: ['hangang', 'kimchi', 'fng', 'vix', 'trend'] }; } catch (_) {}
+
   window.ML_V480 = {
     version: VERSION,
     setCtx,

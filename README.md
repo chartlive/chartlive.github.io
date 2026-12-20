@@ -18,6 +18,37 @@
 ![캡처 — 상세 차트(1080px PNG)](screenshots/v423-cap-chart.png)
 ![캡처 공유 모달](screenshots/v423-modal-390x844.png)
 
+## v4.11.6 🌃 시그니엘 60층 실사 한강 파노라마·살아 숨 쉬는 창밖 모션·날씨 연동 · 🌃 창밖 뷰 보기 · 🔐 풀화면 관제센터 (#admin) · 📷 홈 카드 미니 캡처 5곳 (2026-12-20)
+
+![v4.11.6 라이브 — 🌃 트레이딩룸 통유리 창밖 시그니엘 60층 실사 한강 파노라마(밤) · 창밖 뷰 보기](screenshots/v4116-live-tr3-nightview.png)
+![v4.11.6 라이브 — 🌧️ 하락장 비 날씨: 유리창 너머 빗줄기 + 유리 빗방울 + 어두운 비 구름 틴트](screenshots/v4116-live-tr3-rain.png)
+![v4.11.6 라이브 — 🔐 풀화면 마켓라이브 관제센터 (#admin 로그인 · 설정 맨 아래 v4.11.6 5번 연속 탭 숨은 입구)](screenshots/v4116-live-admin-dash.png)
+![v4.11.6 라이브 — 📷 홈 카드 미니 캡처 버튼 5곳 (한강 수온 · 투자자 매매동향 · 김치프리미엄 · 공포·탐욕 · VIX)](screenshots/v4116-live-home-minicap.png)
+
+- **① 🌃 트레이딩룸 초고퀄 실사 한강 파노라마 + 살아 숨 쉬는 모션 + 날씨 연동 수정 + `🌃 창밖 뷰 보기`** (`v480_widgets.js` `createTrading3DView` / `mountTrading` · `window.__ML_TRADING3D.outInfo()`)
+  - **실사 파노라마 WebP**: `assets/penthouse-seoul-night.webp` · `assets/penthouse-seoul-day.webp` — 1920×1080 · 품질 82 · 188KB / 184KB. 통유리 창밖을 **곡면(원통 90° 아크) 파노라마**로 감싸(밤·낮 교차 페이드) 기존 스카이라인 평면은 파노라마 로드 후 숨김.
+  - **3단 라이브 모션**: ① 강물 윤슬 원호 띠(반짝 패턴 흐름) ② 빌딩 불빛 64개 미세 깜빡임 · 별빛 70개(밤) · 구름 10개 흘러감 ③ 멀리 느릿느릿 지나가는 유람선 불빛 10개 · 항공기 깜빡이는 항등등 — **3D 시차(패럴랙스)**: 카메라 오빗 yaw·틸트 pitch·줌 zoom 에 따라 창밖 그룹이 `rotY = yaw × 0.18` · `posY = −pitch × 0.6` · `scale` 로 깊이감 있게 따라 움직임.
+  - **실시간 장중 날씨 수정** — 기존 `setWeather` 가 `S.weather` 만 저장하고 3D 뷰가 읽지 않아 안 보이던 원인을 규명·수정:
+    - 🌧️ 하락장: 파노라마 앞 빗줄기 112줄 + 유리창 빗방울 오버레이(흐르는 물방울 텍스처) + 어두운 비 구름 틴트(파노라마 어둡게).
+    - 🎆 상승장: 창밖 하늘 불꽃놀이(190 스파크 + 섬광, 0.5초 간격 발사) + **강물 반사** 6겹.
+    - ☀️ 맑음: 은은한 광채(파노라마 워밍 + 소프트 글로우).
+  - **`🌃 창밖 뷰 보기` 버튼**: 누르면 카메라가 통유리 앞으로 부드럽게 줌인(멍때리기 모드 · 조이스틱·이름표 숨김 · 하단 힌트). 버튼 다시 탭 / `ESC` / 다른 구역 이동·바닥 탭 시 자동 복귀.
+- **② 🔐 풀화면 `마켓라이브 관제센터 (#admin)` + 숨은 진입 입구** (`v480_widgets.js` `openAdmin` · `#mlAdminConsole` · `window.__ML_ADMIN`)
+  - **숨은 입구**: 설정 탭 맨 아래 `v4.11.6` 버전 숫자 **5번 연속 탭**(1.8초 이내) → 관제센터 오픈. 기존 `https://marketlive.kr/#admin` 직접 접속도 동일 지원, 일반 유저 화면 노출 0.
+  - **로그인**: 기존 Supabase Auth(`marketlive.kr@gmail.com`) `signInWithPassword` 그대로 · 비밀번호는 코드에 없음 · 로그아웃/닫기(✕·ESC) 포함.
+  - **📊 실시간 방문자 현황**: `https://chartlive-proxy.chartlive.workers.dev/visit` 직결 — 오늘 · 어제 · 누적 순방문자/조회수 카드 + 최근 7일 막대 · 30초 자동 새로고침.
+  - **💌 1초 메시지 인박스**: Supabase `public.feedback` (오류 🐞 / 제안 💡 / 문의 ❓ 배지 · 상태 순환 `새 글→확인→완료` · 새 글 카운트 · 2탭 삭제 · `✉️ 빠른 답장` mailto 버튼 · 새로고침).
+  - **🩺 시스템 헬스 체크**: `워커 /health` · `Supabase auth/v1/health` · `OKX BTC-USDT` · `data/calendar.json` — 원탭 전체 검사 + 행별 검사 (초록/빨강 점 + 응답 ms + 값).
+  - **🚀 관리자 빠른 바로가기**: 구글 서치콘솔 · 네이버 서치어드바이저 · Bing 웹마스터 · Supabase · 가비아 · GitHub · X(`@marketlive_kr`) · 유튜브(`@marketlive_kr`) · 페이스북 페이지(`마켓라이브`).
+- **③ 📷 홈 전 항목 1탭 미니 캡처 버튼 5곳** (`v480_widgets.js` `miniCardCanvas` · `window.__ML_MINI_CAP`, `app.js` `bindMiniCap`)
+  - `🌊 한강 수온` · `📊 실시간 투자자 매매동향` · `🪙 김치프리미엄` · `😨 크립토 공포·탐욕` · `📉 증시 변동성 (VIX)` 카드 제목 옆 작은 `[📷]` — 누르면 그 카드만 다크&골드 캡처 카드(1080px PNG)로 저장·공유, 하단 **`🌐 https://marketlive.kr`** 워터마크 포함.
+- **④ 보존·버전**: `google4c106aeff053445f.html` 유지 · `google-site-verification` 3개 · `naver-site-verification` 2개 · `worker/index.js` 미수정 · 남의 `screenshots/` 스테이징 0 · `chartlive.github.io` 런타임 0건.
+  - 버전 일괄: `app.js v4.11.6` · `index.html ?v=4.11.6` · `sw.js ml-v4.11.6`(SHELL 에 파노라마 WebP 2장 추가) · `v480_widgets.js 4.11.6` · `v483_report.js 4.11.6` · `manifest*.json` · `en/ja/zh` · `NOTICE_LATEST = '4.11.6'` 공지 최상단 4개국어.
+- **검수** (`tests/verify_v4116.py`, 390×844): 로컬·라이브 동일 기준 — JS 예외 0 · 가로 넘침 0 · 밤/낮 파노라마 로딩 · `창밖 뷰 보기`(ESC·구역 이동 복귀 · 패럴랙스) · 비/축제 날씨 픽셀 변화 · 버전 5번 탭 `#admin` 오픈 · 홈 미니 캡처 5곳 동작.
+  - 이 환경은 셸 1회 300초 제한이라 `--shard a`(정적+홈 미니 캡처+관제센터) → `--shard b --skip-static`(트레이딩룸 파노라마·뷰·날씨) → `--merge` 순서로 나눠 돌린다.
+  - 리포트: `screenshots/v4116-local-report.json` · `screenshots/v4116-live-report.json`
+  - 스크린샷: `v4116-live-tr3-nightview.png` · `v4116-live-tr3-rain.png` · `v4116-live-admin-dash.png` · `v4116-live-home-minicap.png`
+
 ## v4.11.5 🌴 하와이(익절 해변) · 📦 길바닥(깡통촌) 3D 월드 2종 — 총 7대 3D 월드 · 🏄 서핑 파도 타기 · 🪙 동전 줍기 (2026-12-20)
 
 ![v4.11.5 라이브 — 🌴 하와이 익절 해변: 에메랄드 바다·밀려오는 파도 거품·야자수 5그루·선셋 티키 바(ALOHA 네온)·선베드·파라솔·서핑보드·해먹·캠프파이어 + NPC 4명 + 6액션·🏄 서핑 파도 타기](screenshots/v4115-live-hawaii3d.png)

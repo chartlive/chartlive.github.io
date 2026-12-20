@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.11.5';   /* v4.11.5 · 🌴 하와이 익절 해변 · 📦 길바닥 깡통촌 3D 월드 2종 추가(총 7대 월드) · 🏄 서핑 파도 타기 · 🪙 동전 줍기 미니게임 · ⭐ 황금 별 최대 7개 · 🧭 장소 7탭 4+3 두 줄 정리 */   /* v4.11.4 · 🌐 marketlive.kr 전수 교체(정식 오픈 슬림 배너) · ⚙️ 설정 문의 카드 이동+관리자 숨김 · 🔠 보통 글씨 한 단계 확대 · 🛡️ P0 데이터 신뢰 수정(코스피200 선물 기준·휴장 배지·이상값 주의·뉴스 건수·추천 관심종목) */
+const VERSION = 'v4.11.6';   /* v4.11.6 · 🌃 시그니엘 60층 실사 한강 파노라마 + 창밖 모션·장중 날씨·3D 시차 + 🌃 창밖 뷰 보기 · 🔐 풀화면 관제센터(#admin) · 📷 홈 카드 미니 캡처 5곳 */   /* v4.11.4 · 🌐 marketlive.kr 전수 교체(정식 오픈 슬림 배너) · ⚙️ 설정 문의 카드 이동+관리자 숨김 · 🔠 보통 글씨 한 단계 확대 · 🛡️ P0 데이터 신뢰 수정(코스피200 선물 기준·휴장 배지·이상값 주의·뉴스 건수·추천 관심종목) */
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');
@@ -9030,17 +9030,17 @@ function renderSentiment() {
   const fb = $('#fngBox');
   if (fb) {
     if (SENT.fng) {
-      fb.innerHTML = `<div class="sg-h">크립토 공포·탐욕${mlHelpBtn('fng')}</div>` + gaugeHtml(SENT.fng.v, FNG_KO[SENT.fng.cls] || SENT.fng.cls, FNG_COL(SENT.fng.v)) +
+      fb.innerHTML = `<div class="sg-h">크립토 공포·탐욕${mlHelpBtn('fng')}${miniCapBtn('fng')}</div>` + gaugeHtml(SENT.fng.v, FNG_KO[SENT.fng.cls] || SENT.fng.cls, FNG_COL(SENT.fng.v)) +
         `<div class="sg-f">${mdhm(SENT.fng.ts)} 기준 · alternative.me</div>`;
     } else {
-      fb.innerHTML = `<div class="sg-h">크립토 공포·탐욕${mlHelpBtn('fng')}</div><div class="sg-empty">${SENT.busy ? '불러오는 중…' : (SENT.err ? '지금은 불러올 수 없어요' : '불러오는 중…')}</div>`;
+      fb.innerHTML = `<div class="sg-h">크립토 공포·탐욕${mlHelpBtn('fng')}${miniCapBtn('fng')}</div><div class="sg-empty">${SENT.busy ? '불러오는 중…' : (SENT.err ? '지금은 불러올 수 없어요' : '불러오는 중…')}</div>`;
     }
   }
   const vb = $('#vixBox');
   if (vb) {
     const q = state.quotes.vix;
     const z = vixZone(q && q.p);
-    vb.innerHTML = `<div class="sg-h">증시 변동성 (VIX)${mlHelpBtn('vix')}</div>` +
+    vb.innerHTML = `<div class="sg-h">증시 변동성 (VIX)${mlHelpBtn('vix')}${miniCapBtn('vix')}</div>` +
       `<div class="vix-val"><b class="${z.cls}">${q && isNum(q.p) ? fmt(q.p, 2) : '–'}</b><em class="${z.cls}">${q && isNum(q.p) ? z.txt : '시세 없음'}</em></div>` +
       `<div class="vix-bar"><span style="left:${q && isNum(q.p) ? Math.max(0, Math.min(100, (q.p / 40) * 100)).toFixed(0) : 0}%"></span></div>` +
       `<div class="sg-f">${q && isNum(q.pc) ? pctText(q.pc) + ' · ' : ''}CBOE · 0~40 구간</div>`;
@@ -9833,6 +9833,58 @@ async function copyTextToClipboard(str) {
     const ok = document.execCommand && document.execCommand('copy');
     ta.remove(); return !!ok;
   } catch (_) { return false; }
+}
+/* ═════════ v4.11.6 · 📷 홈 카드 1탭 미니 캡처 — 공포·탐욕 · VIX · 투자자 매매동향 (+ 위젯 한강 수온·김치프리미엄)
+   · 카드 제목 옆 작은 [📷] 를 누르면 그 카드만 캡처 카드로 PNG 저장/공유 (window.__ML_MINI_CAP · 하단 🌐 https://marketlive.kr) */
+function miniCapBtn(kind) {
+  const lb = kind === 'fng' ? '크립토 공포·탐욕 캡처' : kind === 'vix' ? 'VIX 캡처' : kind === 'trend' ? '투자자 매매동향 캡처' : '캡처';
+  return `<button type="button" class="capbtn mini sg-cap" data-minicap="${kind}" aria-label="${lb}" title="${lb}">📷</button>`;
+}
+function miniCapPayload(kind) {
+  if (kind === 'fng') {
+    if (!SENT.fng) return null;
+    return { v: SENT.fng.v, label: FNG_KO[SENT.fng.cls] || SENT.fng.cls, col: FNG_COL(SENT.fng.v), ts: mdhm(SENT.fng.ts) };
+  }
+  if (kind === 'vix') {
+    const q = state.quotes.vix; if (!q || !isNum(q.p)) return null;
+    const z = vixZone(q.p);
+    return { p: q.p, pc: q.pc, zone: z.txt, cls: z.cls };
+  }
+  if (kind === 'trend') {
+    const D = MKT_TREND.data; if (!D) return null;
+    const mk = (nm, d) => d ? { name: nm, date: trDate(d.d), vals: [['개인', trAmt(d.p)], ['외국인', trAmt(d.f)], ['기관', trAmt(d.o)]] } : null;
+    const rows = [mk('코스피', D.kospi), mk('코스닥', D.kosdaq), mk('코스피200 선물', D.fut)].filter(Boolean);
+    return rows.length ? { rows: rows } : null;
+  }
+  return null;
+}
+function bindMiniCap() {
+  if (document.documentElement.dataset.mlMinicap === '1') return;
+  document.documentElement.dataset.mlMinicap = '1';
+  document.addEventListener('click', (e) => {
+    const b = e.target && e.target.closest ? e.target.closest('[data-minicap]') : null; if (!b) return;
+    const kind = b.getAttribute('data-minicap');
+    if (kind === 'hangang' || kind === 'kimchi') return;    /* v480 위젯이 자기 카드로 직접 캡처 */
+    e.preventDefault();
+    const p = miniCapPayload(kind);
+    if (!p) { toast('캡처할 값이 아직 없어요'); return; }
+    try { if (window.__ML_MINI_CAP && window.__ML_MINI_CAP.show) window.__ML_MINI_CAP.show(kind, p); } catch (_) {}
+  });
+}
+function bindVerTap() {
+  /* ⚙️ 설정 탭 맨 아래 버전 숫자(v4.11.6) 5번 연속 탭 → 숨은 #admin 관제센터 진입 (일반 유저 노출 0) */
+  const v = $('#verLine'); if (!v || v.dataset.mlVertap === '1') return;
+  v.dataset.mlVertap = '1';
+  let n = 0, last = 0;
+  v.addEventListener('click', () => {
+    const now = Date.now();
+    if (now - last > 1800) n = 0;
+    last = now; n += 1;
+    if (n >= 5) {
+      n = 0;
+      try { if (window.__ML_ADMIN && window.__ML_ADMIN.open) window.__ML_ADMIN.open(); } catch (_) {}
+    }
+  });
 }
 function bindContact() {
   const cp = $('#contactCopyBtn');
@@ -13576,6 +13628,8 @@ function bind() {
   }
   bindDocs();
   bindContact();     /* v4.11.2 · ✉️ 문의 메일 복사 · 1초 메시지 · 관리자 링크 */
+  bindMiniCap();     /* v4.11.6 · 📷 홈 카드 1탭 미니 캡처 (공포·탐욕 · VIX · 매매동향) */
+  bindVerTap();      /* v4.11.6 · 🔐 설정 맨 아래 버전 숫자 5번 연속 탭 → #admin 관제센터 */
   bindCapture();
   bindNewsArticle();
   bindHeat();   /* v4.9.2 · 🗺️ 미장 히트맵 모달 · 홈/주식 버튼 연결 */
