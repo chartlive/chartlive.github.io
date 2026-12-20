@@ -45,7 +45,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '4.11.9';
+  const VERSION = '4.12.0';
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
   /* ── 전역 ctx ─────────────────────────────────────────── */
@@ -3780,9 +3780,15 @@
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.11.9';
+  const NOTICE_LATEST = '4.12.0';
   const NOTICE_LS = 'ml.noticeReadVer';
   const NOTICES = [
+    { ver: 'v4.12.0', date: '2026.12.20', t: ["🌍 전 7맵 GTA 팔로우캠 통일 · 🔍 핀치줌·항공뷰(최대 81°) · 🗺️ 6개 맵 2× 확장 · 🪙 길바닥 동전 결과 토스트 겹침 제거", "🌍 GTA follow cam across all 7 worlds · 🔍 pinch zoom & aerial view (up to 81°) · 🗺️ six worlds doubled · 🪙 street coin-result toast overlap removed", "🌍 7大世界统一GTA跟随镜头 · 🔍 双指缩放·俯视视角(最大81°) · 🗺️ 6个世界扩大2倍 · 🪙 街头硬币结果提示重叠移除", "🌍 全7マップでGTA追従カメラを統一 · 🔍 ピンチズーム・俯瞰ビュー(最大81°) · 🗺️ 6マップを2倍に拡張 · 🪙 路上コイン結果トーストの重なり解消"], it: [
+      ["모든 7개 장소(예배당·법당·트레이딩룸·화성·한강·하와이·길바닥) 카메라가 캐릭터 뒤·위를 부드럽게 따라오는 GTA 스타일 3인칭 추격 카메라로 통일됐어요. 조이스틱을 좌우·뒤로 밀어도 카메라가 휘둘리지 않고, 캐릭터는 완만하게 몸을 돌려요.", "두 손가락 핀치로 가까이(3.6~3.8)부터 아주 멀리까지 줌이 되고, 화면을 위로 끌면 하늘에서 내려다보는 항공뷰(최대 약 81°)까지 자유롭게 기울여요(데스크톱은 마우스 휠). 위로 기울여도 카메라 거리는 그대로 유지돼 갑자기 확대되지 않아요.", "예배당·법당·한강·하와이·길바닥·화성 6개 맵을 약 2배 넓고 깊게 확장하고 가로수·가로등·마당·원경 실루엣까지 채워 항공뷰에서도 맵이 끊겨 보이지 않아요. 기존 행동·NPC·미니게임·멀티플레이·신문지 눕기·구걸 큰절은 그대로예요.", "길바닥 `동전 줍기` 결과가 나올 때 결과 바와 같은 문구의 흰색 토스트가 버튼 위에 겹치던 것을 없앴어요."],
+      ["Across all seven rooms (Chapel · Temple · Trading room · Mars · Han River · Hawaii · Street) the camera now uses the same smooth GTA-style third-person follow cam behind and above your character. Pushing the joystick left, right or back no longer whips the camera, and the avatar turns gently.", "Pinch with two fingers to zoom from close (3.6–3.8) out to a wide overview, and drag up to tilt freely into an aerial top-down view (up to about 81°; mouse wheel on desktop). Pitching up keeps your chosen distance steady — it never snaps into a sudden zoom-in.", "Chapel, Temple, Han River, Hawaii, Street and Mars are each about twice as wide and deep, filled out with trees, lampposts, courtyards and distant horizon silhouettes so the map no longer ends in a black void from above. All existing actions, NPCs, minigames, multiplayer sync, the newspaper lying pose and deep beg bow still work.", "The Street `Grab the coins` end state no longer shows the duplicate white toast over the button now that the dedicated result bar appears."],
+      ["全部7个房间(礼拜堂·佛堂·交易室·火星·汉江·夏威夷·街头)的镜头统一为从角色后上方平滑跟随的GTA式第三人称镜头。左右或向后推动摇杆时镜头不再乱转，角色转身更平缓。", "双指捏合可从近(3.6~3.8)缩放至很远，向上拖动可自由倾斜到俯视的空中视角(最大约81°；桌面端为鼠标滚轮)。向上倾斜时距离保持不变，不会突然放大。", "礼拜堂·佛堂·汉江·夏威夷·街头·火星6个地图扩大约2倍(宽与深)，并加入行道树·路灯·庭院·远景剪影，俯视时地图不再断在黑色虚空中。原有动作·NPC·小游戏·多人同步·盖报纸躺下·乞讨大礼全部保留。", "街头`捡硬币`结束时会显示专门的结果栏，不再在其上方叠出重复的白色提示。"],
+      ["全7ルーム（礼拝堂・仏堂・トレードルーム・火星・漢江・ハワイ・路上）のカメラが、キャラクターの後ろ上をなめらかに追うGTA風三人称カメラに統一されました。スティックを左右・下に倒してもカメラは回りこまず、キャラクターはゆるやかに向きを変えます。", "2本指でつまむと近く(3.6〜3.8)から遠くまでピンチズームでき、上へドラッグすると上空から見下ろす俯瞰ビュー（最大約81°／PCはマウスホイール）まで自由に傾けられます。上に傾けても距離はそのまま保たれ、急に拡大することはありません。", "礼拝堂・仏堂・漢江・ハワイ・路上・火星の6マップを約2倍に広く深くし、街路樹・街灯・中庭・遠景シルエットを加えて俯瞰でもマップが黒い虚空で途切れないようにしました。既存のアクション・NPC・ミニゲーム・マルチプレイ・新聞紙に寝る・物乞いの深いお辞儀はそのままです。", "路上の`コイン拾い`の結果表示で、専用の結果バーの上に重なっていた白いトーストをなくしました。"],
+      ] },
     { ver: 'v4.11.9', date: '2026.12.20', t: ["⛶ 전체화면 미니게임·독 겹침 수정 · 📍 장소 ▾ 장소 전환 · 🌃 길바닥 밤하늘 배경 · 🪙 컵라면 소품 제거", "⛶ fullscreen minigame/dock overlap fix · 📍 Place ▾ room switcher · 🌃 Street night-sky backdrop · 🪙 cup-noodle prop removed", "⛶ 全屏小游戏与底部栏重叠修复 · 📍 地点 ▾ 切换器 · 🌃 街头夜空背景 · 🪙 移除杯面道具", "⛶ 全画面ミニゲームと下段ドックの重なり修正 · 📍 場所 ▾ 切替 · 🌃 路地の夜空背景 · 🪙 カップ麺小物を削除"], it: [
       ["전체화면에서 미니게임 결과(`동전을 다 놓쳤어요`)나 안내 문구가 하단 독 [💬 말풍선] [✨ 행동] [🎮 미니게임] 뒤에 겹쳐 보이던 문제를 고쳤어요. 이제 3D 무대 · 드로어 시트 · 독이 위에서 아래로 차례로 쌓여 어떤 상태 문구도 독 뒤에 가려지지 않아요.", "전체화면 왼쪽 위 `📍 장소 ▾` 를 누르면 7개 장소 탭이 오버레이로 떠요. 다른 장소를 고르거나 다시 누르면 닫히고, 시트를 열어도 조이스틱은 무대 안에 그대로 보여요.", "길바닥 깡통촌 위쪽 빈 검은 하늘을 밤하늘 그라데이션 · 별 · 원경 건물 실루엣 · 먼 가로등 불빛으로 채우고 카메라 구도를 살짝 조정했어요. 4.11.8에서 버튼만 빼고 남아 있던 컵라면 소품 상자도 지웠어요."],
       ["Fixed the fullscreen mini-game result and hint text rendering behind the bottom dock ([Bubbles] [Actions] [Minigame]). The 3D stage, drawer sheet and dock now stack top to bottom so no status text hides behind the dock buttons.", "Tap `📍 Place ▾` at the top-left in fullscreen to open the seven-room switcher as an overlay. Pick a room or tap again to close; the joystick stays visible inside the stage even with a sheet open.", "Filled the empty black sky above Street Shanty Town with a night gradient, stars, distant building silhouettes and a warm far streetlight glow, with a slight camera reframe. Removed the leftover cup-noodle prop box (its button was dropped in 4.11.8)."],
@@ -5641,29 +5647,32 @@
     } catch (_) {}
   }
 
-  /* 예배당 월드 좌표 — x 좌우(-6..6) · z 앞뒤(강단 -6.35 .. 입구 10.4) · y 높이 */
-  const CH_BOUNDS = { xMin: -6.0, xMax: 6.0, zMin: -6.35, zMax: 10.4 };
+  /* 예배당 월드 좌표 — v4.12.0 · 2× 확장: x 좌우(-11..11) · z 앞뒤(강단 -6.35 .. 입구 19.2) · y 높이 */
+  const CH_BOUNDS = { xMin: -11.0, xMax: 11.0, zMin: -6.35, zMax: 19.2 };
   const CH_PRAY_ZONE = { x: 0, z: -5.55, r: 1.75 };
   const CH_PRAY_SPOT = { x: 0, z: -5.95 };
   /* v4.10.1 · 3D 황금 말씀 함 — 제당 왼쪽 단상 · 캐릭터가 서는 자리 */
   const CH_VBOX = { x: -3.05, z: -8.3, spotX: -2.9, spotZ: -5.95, faceX: -3.05, faceZ: -8.3 };
-  const CH_PEW_ROWS = [-3.2, -1.0, 1.2, 3.4, 5.6];
+  const CH_PEW_ROWS = [-3.2, -1.0, 1.2, 3.4, 5.6, 7.8, 10.0, 12.2, 14.4, 16.6];
+  const CH_PEW_COLS = [{ cx: -8.3, key: '-2' }, { cx: -3.1, key: '-1' }, { cx: 3.1, key: '1' }, { cx: 8.3, key: '2' }];
   const CH_PEWS = [];
   CH_PEW_ROWS.forEach((z) => {
-    CH_PEWS.push({ x0: -4.95, x1: -1.25, z0: z - 0.42, z1: z + 0.42 });
-    CH_PEWS.push({ x0: 1.25, x1: 4.95, z0: z - 0.42, z1: z + 0.42 });
+    CH_PEW_COLS.forEach((c) => {
+      CH_PEWS.push({ x0: c.cx - 1.85, x1: c.cx + 1.85, z0: z - 0.42, z1: z + 0.42 });
+    });
   });
   const CH_PEW_CX = 3.1, CH_PEW_W = 3.6;
   const CH_NPC_SPOTS = [{ x: -1.55, z: -5.85 }, { x: 0, z: -5.5 }, { x: 1.55, z: -5.85 }];
-  /* v4.9.3b · 장의자 자리 — 2열 × 5줄 × 3좌석 = 30석 (내 캐릭터 앉기 + NPC 착석용) */
+  /* v4.12.0 · 장의자 자리 — 4열(사이드 2열 추가) × 10줄 × 3좌석 = 120석 (내 캐릭터 앉기 + NPC 착석용) */
   const CH_SEATS = [];
   CH_PEW_ROWS.forEach((z, ri) => {
-    [-1, 1].forEach((side) => {
-      const cx = side * CH_PEW_CX;
+    CH_PEW_COLS.forEach((c) => {
+      const cx = c.cx;
       [-1.15, 0, 1.15].forEach((dx, k) => {
+        const aisleX = Math.abs(cx) > 5 ? (cx < 0 ? -5.7 : 5.7) : (cx < 0 ? -0.72 : 0.72);
         CH_SEATS.push({
-          id: ri + '-' + side + '-' + k, x: cx + dx, z: z - 0.06, zh: z,
-          aisleX: side * 0.72, standZ: z, dir: 0,
+          id: ri + '-' + c.key + '-' + k, x: cx + dx, z: z - 0.06, zh: z,
+          aisleX: aisleX, standZ: z, dir: 0,
         });
       });
     });
@@ -6453,18 +6462,29 @@
       });
     }
 
-    /* 바닥 · 복도 카펫 */
-    add(B(15.2, 0.3, 26), M.floor, 0, -0.15, -0.2);
-    add(B(1.8, 0.04, 18.4), M.carpet, 0, 0.02, 2.3);
-    add(B(0.07, 0.05, 18.4), M.goldDim, -0.9, 0.022, 2.3);
-    add(B(0.07, 0.05, 18.4), M.goldDim, 0.9, 0.022, 2.3);
-    /* 벽 */
-    add(B(15.2, 10.5, 0.4), M.wall, 0, 5.25, -12.7);
-    add(B(0.4, 10.5, 25.6), M.wall, -7.4, 5.25, -0.1);
-    add(B(0.4, 10.5, 25.6), M.wall, 7.4, 5.25, -0.1);
-    [-10, -5, 0, 5, 10].forEach((z) => {
-      add(B(0.55, 8.2, 0.55), M.wall2, -7.05, 4.1, z);
-      add(B(0.55, 8.2, 0.55), M.wall2, 7.05, 4.1, z);
+    /* 바닥 · 복도 카펫 — v4.12.0 · 2× 확장 좌우 25.2m · 입구 쪽 34.4m */
+    add(B(25.2, 0.3, 34.4), M.floor, 0, -0.15, 4.0);
+    add(B(1.9, 0.04, 27.5), M.carpet, 0, 0.02, 5.85);
+    add(B(0.07, 0.05, 27.5), M.goldDim, -0.95, 0.022, 5.85);
+    add(B(0.07, 0.05, 27.5), M.goldDim, 0.95, 0.022, 5.85);
+    /* 벽 — 양쪽·뒤쪽은 단면 평면(밖에서 보면 사라지는 컷어웨이) + 입구 쪽 벽과 열린 나무문 */
+    const wallH = 10.5;
+    const wallPlaneL = new THREE.Mesh(new THREE.PlaneGeometry(34.4, wallH), M.wall); wallPlaneL.position.set(-12.4, wallH / 2, 4.0); wallPlaneL.rotation.y = Math.PI / 2; scene.add(wallPlaneL);
+    const wallPlaneR = new THREE.Mesh(new THREE.PlaneGeometry(34.4, wallH), M.wall); wallPlaneR.position.set(12.4, wallH / 2, 4.0); wallPlaneR.rotation.y = -Math.PI / 2; scene.add(wallPlaneR);
+    const wallPlaneB = new THREE.Mesh(new THREE.PlaneGeometry(25.2, wallH), M.wall); wallPlaneB.position.set(0, wallH / 2, -12.7); scene.add(wallPlaneB);
+    add(B(25.2, wallH, 0.4), M.wall, 0, wallH / 2, -12.9);   /* 뒷벽 바탕(외부에서도 건물 안 보이지 않게 얇은 띠) */
+    add(B(10.6, wallH, 0.4), M.wall, -7.2, wallH / 2, 20.9);
+    add(B(10.6, wallH, 0.4), M.wall, 7.2, wallH / 2, 20.9);
+    add(B(3.8, 5.5, 0.4), M.wall2, 0, 7.75, 20.9);
+    add(B(3.9, 0.32, 0.5), M.woodDark, 0, 5.05, 20.86);
+    add(B(0.3, 5.0, 0.5), M.woodDark, -1.95, 2.5, 20.86); add(B(0.3, 5.0, 0.5), M.woodDark, 1.95, 2.5, 20.86);
+    add(B(1.7, 4.7, 0.16), M.wood, -2.85, 2.35, 20.36, 0, -0.9, 0);
+    add(B(1.7, 4.7, 0.16), M.wood, 2.85, 2.35, 20.36, 0, 0.9, 0);
+    [-10, -5, 0, 5, 10, 15].forEach((z) => {
+      add(B(0.55, 8.2, 0.55), M.wall2, -12.05, 4.1, z);
+      add(B(0.55, 8.2, 0.55), M.wall2, 12.05, 4.1, z);
+      add(B(0.55, 8.2, 0.55), M.wall2, -2.15, 4.1, 20.4);
+      add(B(0.55, 8.2, 0.55), M.wall2, 2.15, 4.1, 20.4);
     });
     /* 강단(단상) — 따뜻한 원목 단상 + 금빛 라인 */
     add(B(7.6, 0.5, 3.6), M.woodDark, 0, 0.25, -8.9);
@@ -6524,16 +6544,17 @@
     const warmLight = new THREE.PointLight(0xffe2a8, 10, 22, 2); warmLight.position.set(0, 8.3, -10.4); scene.add(warmLight);
     /* 고딕 아치 — 창문 위 반원 아치 몰딩(양쪽 벽 5베이) + 상단 뾰족 아치 리브 */
     const archGeo = new THREE.TorusGeometry(1.08, 0.09, 6, 18, Math.PI);
-    [-8.6, -4.2, 0.2, 4.6, 8.6].forEach((z) => {
+    const CH_WZ = [-8.6, -4.2, 0.2, 4.6, 9.0, 13.4, 17.8];
+    CH_WZ.forEach((z) => {
       [-1, 1].forEach((side) => {
         const am = new THREE.Mesh(archGeo, M.woodDark);
-        am.position.set(side * 7.06, 5.9, z); am.rotation.y = side > 0 ? -Math.PI / 2 : Math.PI / 2; am.rotation.z = 0;
+        am.position.set(side * 12.06, 5.9, z); am.rotation.y = side > 0 ? -Math.PI / 2 : Math.PI / 2; am.rotation.z = 0;
         am.scale.set(1, 1.5, 1); scene.add(am);
       });
     });
-    [-9.2, -4.4, 0.4, 5.2, 9.2].forEach((z) => {
+    [-9.2, -4.4, 0.4, 5.2, 10.0, 14.8, 19.2].forEach((z) => {
       const rib = new THREE.Mesh(new THREE.TorusGeometry(2.4, 0.14, 8, 22, Math.PI * 0.72), M.wall2);
-      rib.position.set(0, 9.6, z); rib.rotation.set(0, 0, Math.PI * 0.14); rib.scale.set(2.9, 1.25, 1); scene.add(rib);
+      rib.position.set(0, 9.6, z); rib.rotation.set(0, 0, Math.PI * 0.14); rib.scale.set(5.0, 1.25, 1); scene.add(rib);
     });
     /* 황금 제단 십자가 — 제단 위 작은 십자가 (은은한 금빛 발광) */
     add(B(0.16, 1.05, 0.1), M.gold, 0, 2.15, -8.86);
@@ -6545,24 +6566,24 @@
     /* 양쪽 따뜻한 우드 프레임 교회 창문 (은은한 아이보리/골드 빛) */
     const winTex = [churchWinTex(1), churchWinTex(2), churchWinTex(3)];
     const winMat = winTex.map((t) => new THREE.MeshBasicMaterial({ map: t, transparent: true, alphaTest: 0.05 }));
-    const WZ = [-8.6, -4.2, 0.2, 4.6, 8.6];
+    const WZ = CH_WZ;
     WZ.forEach((z, zi) => {
       [-1, 1].forEach((side) => {
         const mat = winMat[(zi + (side > 0 ? 1 : 0)) % winMat.length];
         const m = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 3.9), mat);
-        m.position.set(side * 7.16, 3.92, z);
+        m.position.set(side * 12.16, 3.92, z);
         m.rotation.y = side > 0 ? -Math.PI / 2 : Math.PI / 2;
         scene.add(m);
-        add(B(0.16, 4.16, 0.16), M.woodDark, side * 7.06, 3.92, z - 0.96);
-        add(B(0.16, 4.16, 0.16), M.woodDark, side * 7.06, 3.92, z + 0.96);
-        add(B(0.16, 0.16, 2.08), M.woodDark, side * 7.06, 5.92, z);
-        add(B(0.16, 0.16, 2.08), M.woodDark, side * 7.06, 1.92, z);
+        add(B(0.16, 4.16, 0.16), M.woodDark, side * 12.06, 3.92, z - 0.96);
+        add(B(0.16, 4.16, 0.16), M.woodDark, side * 12.06, 3.92, z + 0.96);
+        add(B(0.16, 0.16, 2.08), M.woodDark, side * 12.06, 5.92, z);
+        add(B(0.16, 0.16, 2.08), M.woodDark, side * 12.06, 1.92, z);
       });
     });
-    /* 나무 장의자 2열 × 5줄 */
+    /* 나무 장의자 4열 × 10줄 */
     CH_PEW_ROWS.forEach((z) => {
-      [-1, 1].forEach((side) => {
-        const cx = side * CH_PEW_CX;
+      CH_PEW_COLS.forEach((c) => {
+        const cx = c.cx;
         add(B(CH_PEW_W, 0.18, 0.66), M.wood, cx, 0.62, z);
         add(B(CH_PEW_W, 0.92, 0.14), M.wood, cx, 1.02, z - 0.34);
         add(B(CH_PEW_W, 0.06, 0.17), M.goldDim, cx, 1.5, z - 0.34);
@@ -6631,7 +6652,7 @@
     });
     W.organTop = organPipes.map(function (p) { return { x: p.x, y: p.top, z: -12.05 }; });
     /* ══ v4.10.1 · 촛불대 (왼쪽 벽 쪽 3단 촛불 선반) ══ */
-    const candleRack = new THREE.Group(); candleRack.position.set(-5.55, 0, -3.3); scene.add(candleRack);
+    const candleRack = new THREE.Group(); candleRack.position.set(-11.55, 0, -3.3); scene.add(candleRack);
     const crBack = new THREE.Mesh(B(0.1, 1.5, 1.7), M.woodDark); crBack.position.set(-0.2, 0.75, 0); candleRack.add(crBack);
     const candles = [];
     [0.5, 0.95, 1.4].forEach((ty, ti) => {
@@ -6644,10 +6665,10 @@
         candles.push({ fl: fl, fg: fg, ph: k * 0.7 + ti });
       }
     });
-    const candleLight = new THREE.PointLight(0xffb45a, 0, 9, 2); candleLight.position.set(-5.2, 1.7, -3.3); scene.add(candleLight);
+    const candleLight = new THREE.PointLight(0xffb45a, 0, 9, 2); candleLight.position.set(-11.2, 1.7, -3.3); scene.add(candleLight);
     /* v4.11.3 · 촛불 켜면 불빛 무리(글로우) — 촛불대 주변으로 따뜻한 빛이 번진다 */
     const candleGlowMat = new THREE.SpriteMaterial({ map: glowTex(), color: 0xffc46a, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
-    const candleGlow = new THREE.Sprite(candleGlowMat); candleGlow.scale.set(4.2, 3.2, 1); candleGlow.position.set(-5.15, 1.5, -3.3); scene.add(candleGlow);
+    const candleGlow = new THREE.Sprite(candleGlowMat); candleGlow.scale.set(4.2, 3.2, 1); candleGlow.position.set(-11.15, 1.5, -3.3); scene.add(candleGlow);
     /* v4.11.3 · 🔔 아멘 종 — 종 주변 빛무리 + 종소리 파동 링(종에서 퍼져나가는 금빛 원) */
     const bellGlowMat = new THREE.SpriteMaterial({ map: glowTex(), color: 0xffd98a, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
     const bellGlow = new THREE.Sprite(bellGlowMat); bellGlow.scale.set(2.8, 2.8, 1); bellGlow.position.set(3.15, 2.05, -8.42); scene.add(bellGlow);
@@ -6676,7 +6697,62 @@
     const vbGlow = new THREE.Sprite(vbGlowMat); vbGlow.scale.set(2.8, 2.8, 1); vbGlow.position.set(0, 0.7, 0.1); vboxG.add(vbGlow);
     const vbLight = new THREE.PointLight(0xffdf8a, 0, 8, 2); vbLight.position.set(0, 1.2, 0.3); vboxG.add(vbLight);
     /* 🌤️ v4.10.1 · 공용 실시간 날씨 리그 (비·축제) */
-    const wRig = spWeatherRig(THREE, scene, { getMode: function () { return W.weather || 'clear'; }, renderer: renderer, exposure: renderer.toneMappingExposure, rainBox: { x0: -7.4, x1: 7.4, y0: 0.8, y1: 13, z0: -12, z1: 10 }, fwBox: { x0: -5, x1: 5, y0: 5.5, y1: 9.5, z0: -11, z1: -1 } });
+    const wRig = spWeatherRig(THREE, scene, { getMode: function () { return W.weather || 'clear'; }, renderer: renderer, exposure: renderer.toneMappingExposure, rainBox: { x0: -12.2, x1: 12.2, y0: 0.8, y1: 13.5, z0: -12.2, z1: 20.6 }, fwBox: { x0: -5, x1: 5, y0: 5.5, y1: 9.5, z0: -11, z1: -1 } });
+    /* ══ v4.12.0 · 2× 확장 예배당 외곽 — 마당·광장·담장·가로등·가로수·원경 실루엣·저녁 하늘 (항공뷰에서 검은 허공이 보이지 않게) ══ */
+    {
+      const groundY = -0.32;
+      add(B(150, 0.2, 150), new THREE.MeshStandardMaterial({ color: 0x1c2a20, roughness: 0.98 }), 0, groundY - 0.1, 4);
+      /* 성당 앞 광장 (포석) */
+      add(B(31, 0.06, 13), new THREE.MeshStandardMaterial({ color: 0x3c3a38, roughness: 0.9 }), 0, groundY + 0.04, 26.5);
+      add(B(8, 0.07, 6.2), new THREE.MeshStandardMaterial({ color: 0x4a4640, roughness: 0.85 }), 0, groundY + 0.05, 21.8);
+      /* 담장 */
+      const fenceMat = new THREE.MeshStandardMaterial({ color: 0x2a2520, roughness: 0.9 });
+      add(B(40, 0.9, 0.4), fenceMat, 0, groundY + 0.45, 32.6);
+      add(B(0.4, 0.9, 26), fenceMat, -19.8, groundY + 0.45, 19.6);
+      add(B(0.4, 0.9, 26), fenceMat, 19.8, groundY + 0.45, 19.6);
+      /* 마당 가로등 */
+      const lampMat = new THREE.MeshStandardMaterial({ color: 0x2e2a26, roughness: 0.7 });
+      const lampGlowM = new THREE.MeshBasicMaterial({ color: 0xffe0a0 });
+      [[-8, 24.5], [8, 24.5], [-14, 29], [14, 29], [-13.5, 12], [13.5, 12], [-13.5, -5], [13.5, -5], [-16, 4], [16, 4]].forEach(([lx, lz]) => {
+        add(C(0.07, 0.09, 3.2, 8), lampMat, lx, groundY + 1.6, lz);
+        add(SP(0.19, 10, 8), lampGlowM, lx, groundY + 3.3, lz);
+        const gm = new THREE.SpriteMaterial({ map: glowTex(), color: 0xffd9a0, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending });
+        const gs = new THREE.Sprite(gm); gs.scale.set(2.2, 2.2, 1); gs.position.set(lx, groundY + 3.3, lz); scene.add(gs);
+      });
+      /* 가로수 */
+      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x3a2a1a, roughness: 0.9 });
+      const leafA = new THREE.MeshStandardMaterial({ color: 0x1f4a30, roughness: 0.9 });
+      const leafB = new THREE.MeshStandardMaterial({ color: 0x2a5a3a, roughness: 0.9 });
+      [[-23, 22], [-27, 10], [-23, -6], [-27, -18], [23, 22], [27, 10], [23, -6], [27, -18], [-12, 36], [0, 38], [12, 36], [-30, 30], [30, 30], [-17, 1], [17, 1], [-38, 4], [38, 4], [-34, 16], [34, 16], [-16, 14], [16, 14], [-18, 27], [18, 27]].forEach(([tx, tz], i) => {
+        const h = 2.2 + (i % 3) * 0.7;
+        add(C(0.14, 0.2, h, 8), trunkMat, tx, groundY + h / 2, tz);
+        add(SP(1.05 + (i % 2) * 0.3, 12, 9), i % 2 ? leafA : leafB, tx, groundY + h + 0.65, tz);
+        add(SP(0.72, 10, 8), leafA, tx + 0.6, groundY + h + 0.3, tz + 0.3);
+      });
+      /* 원경 언덕·도시 실루엣 2겹 */
+      const hillMat = new THREE.MeshBasicMaterial({ color: 0x141c2a });
+      const hillMat2 = new THREE.MeshBasicMaterial({ color: 0x1a2234 });
+      for (let i = 0; i < 30; i++) {
+        const a = (i / 30) * Math.PI * 2;
+        const rr = 48 + (i % 3) * 7;
+        const bw = 4 + (i % 5) * 1.8, bh = 5 + (i % 4) * 3.2 + ((i * 7) % 5);
+        const bx = Math.sin(a) * rr, bz = Math.cos(a) * rr + 4;
+        add(B(bw, bh, 1.6), i % 2 ? hillMat : hillMat2, bx, groundY + bh / 2, bz, 0, a, 0);
+      }
+      /* 저녁 하늘 드므 + 별 */
+      const skyT = sp3Tex(THREE, 64, 256, (x) => {
+        const g = x.createLinearGradient(0, 0, 0, 256);
+        g.addColorStop(0, '#070a1c'); g.addColorStop(0.45, '#101a3a'); g.addColorStop(0.68, '#2c2c52'); g.addColorStop(0.82, '#6a4a52'); g.addColorStop(1, '#a06a4e');
+        x.fillStyle = g; x.fillRect(0, 0, 64, 256);
+      });
+      const skyD = new THREE.Mesh(SP(120, 24, 16), new THREE.MeshBasicMaterial({ map: skyT, side: THREE.BackSide, depthWrite: false, fog: false }));
+      skyD.scale.set(1, 0.72, 1); skyD.position.y = -4; scene.add(skyD);
+      const stN = 180; const stP = new Float32Array(stN * 3);
+      for (let i = 0; i < stN; i++) { const a = (i * 137.5) * Math.PI / 180, rr = 90 + (i % 5) * 4, el = 0.18 + ((i * 53) % 70) / 100; stP[i * 3] = Math.sin(a) * Math.cos(el) * rr; stP[i * 3 + 1] = Math.sin(el) * rr; stP[i * 3 + 2] = Math.cos(a) * Math.cos(el) * rr; }
+      const stG = new THREE.BufferGeometry(); stG.setAttribute('position', new THREE.BufferAttribute(stP, 3));
+      const stM = new THREE.PointsMaterial({ color: 0xe8eeff, size: 0.7, transparent: true, opacity: 0.85, depthWrite: false, fog: false, sizeAttenuation: true });
+      const st = new THREE.Points(stG, stM); st.frustumCulled = false; scene.add(st);
+    }
     /* 제단 앞 빛나는 기도 존 — 금빛 링 + 은은한 빛무리 */
     const zoneMat = new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending });
     const zoneRing = new THREE.Mesh(new THREE.RingGeometry(1.6, 1.78, 48), zoneMat);
@@ -6809,18 +6885,9 @@
       return { x: (v.x * 0.5 + 0.5) * D.w, y: (-v.y * 0.5 + 0.5) * D.h, visible: v.z > -1 && v.z < 1 };
     }
 
-    /* v4.10.1 · 자유 카메라 (360° 회전 · 틸트 · 줌) */
-    const fcCam = spFreeCam(THREE, canvas, { minAbs: 3.2, maxAbs: 42 });
-    const camBase = new THREE.Vector3(); const camTarget = new THREE.Vector3();
-    function fit() {
-      const a = D.w / Math.max(1, D.h);
-      camera.aspect = a;
-      if (a >= 1.25) { camera.fov = 46; camera.position.set(0, 8.2, 19.5); camTarget.set(0, 2.6, -4.5); }
-      else if (a >= 0.85) { camera.fov = 50; camera.position.set(0, 10.2, 23.5); camTarget.set(0, 2.2, -4.3); }
-      else { camera.fov = 54; camera.position.set(0, 12.6, 27.5); camTarget.set(0, 1.8, -4.0); }
-      camBase.copy(camera.position); camera.lookAt(camTarget);
-      camera.updateProjectionMatrix();
-    }
+    /* v4.12.0 · GTA 3인칭 추격 카메라 — 캐릭터 뒤·위 부드러운 follow · 핀치줌(3.8~34) · 항공뷰(maxEl ≈ 81°) · 피치와 거리 완전 분리 */
+    const gta = spGtaFollow(THREE, canvas, { heading: Math.PI, dist: 8.4, el: 0.34, fov: 46, ty: 1.32, minDist: 3.8, maxDist: 34 });
+    function fit() { gta.setAspect(D.w / Math.max(1, D.h)); camera.aspect = D.w / Math.max(1, D.h); camera.updateProjectionMatrix(); }
 
     /* v4.11.0 · 🌐 실시간 멀티플레이어 — 원격 유저 3D 아바타(공용 리그 · 코디) + 펫 */
     const remotes = spMakeRemoteKit(THREE, scene, {
@@ -6851,10 +6918,11 @@
       npcAuraInfo() { return npcAuraInfo(W.npcs); },
       fireworks() { try { wRig.burst(0, 8.5, 2, 60); wRig.burst(-3.2, 9.0, -2, 55); wRig.burst(3.2, 9.2, 1, 55); } catch (_) {} },
       avatarInfo() { const r = rigs[0]; return { cloth: r.cloth.color.getHexString(), hair: r.hairMat ? r.hairMat.color.getHexString() : '', acc: r.acc ? { headset: r.acc.headset.visible, glasses: r.acc.glasses.visible, sun: r.acc.sun.visible, crown: r.acc.crown.visible } : null }; },
-      camZoom(f) { fcCam.zoomBy(f); },
-      camReset() { fcCam.reset(); },
-      camState() { return { yaw: Math.round(fcCam.yaw * 100) / 100, pitch: Math.round(fcCam.pitch * 100) / 100, zoom: Math.round(fcCam.zoom * 100) / 100 }; },
-      getYaw() { return fcCam.getYaw(); },
+      camZoom(f) { gta.zoomBy(f); },
+      camReset() { gta.reset(); },
+      camState() { return gta.state(); },
+      getYaw() { return gta.fc.getYaw(); },
+      getHeading() { return gta.heading(); },
       get camera() { return camera; },
       dispose() { spKillGl(renderer, scene); },
       /* v4.9.3b · 캡처 직전 같은 프레임에서 renderer.render 재호출 — WebGL 버퍼가 검게 나오지 않게 */
@@ -6998,7 +7066,8 @@
         }
         organLight.intensity = 36 * oOn * (0.8 + 0.2 * Math.sin(t * 17));
         wRig.update(wdt, t);
-        fcCam.update(wdt); fcCam.apply(camera, camBase, camTarget);
+        gta.update(wdt, W.player.x, W.player.z, { dir: W.player.dir, moving: W.player.moving });
+        gta.apply(camera, wdt);
         renderer.render(scene, camera);
       },
     };
@@ -7465,11 +7534,11 @@
           if (p.act) { if (p.act === 'sit') standUpFromSit(); p.act = ''; p.seat = null; syncActBtns(); }
           const k = Math.min(1, m) / m;
           ix *= k; iz *= k;
-          /* v4.10.1 · 카메라 수평 기준으로 조이스틱 방향 변환 */
-          const cyaw = (view && view.getYaw) ? view.getYaw() : 0;
-          const iw = spJoyToWorld(ix, iz, cyaw);
+          /* v4.12.0 · 카메라의 현재 수평 방향(getHeading) 기준 이동 — 조이스틱을 좌/우/뒤로 밀어도 카메라가 휘둘리지 않는다 */
+          const head = (view && view.getHeading) ? view.getHeading() : Math.PI;
+          const iw = spJoyToWorld(ix, iz, head - Math.PI);
           movePlayer(iw.x * 3.3 * dt, iw.z * 3.3 * dt);
-          p.dir += chAngleDelta(Math.atan2(iw.x, iw.z), p.dir) * Math.min(1, dt * 11);
+          p.dir += chAngleDelta(Math.atan2(iw.x, iw.z), p.dir) * Math.min(1, dt * 5.5);
           p.moving = true; p.walk += dt * 9.5 * Math.max(0.45, Math.min(1, m));
         } else if (p.act === 'sit') {
           /* 가장 가까운 장의자 자리로 자연스럽게 이동해 착석 */
@@ -7560,8 +7629,8 @@
       if (n.role === 'altar' || n.role === 'prayer') return { x: (Math.random() * 2 - 1) * 1.9, z: -4.95 + Math.random() * 1.3 };
       if (r < 0.4) return { x: 0, z: -4.6 + Math.random() * 4.6 };
       if (r < 0.65) return { x: (Math.random() * 2 - 1) * 2.0, z: -5.0 + Math.random() * 1.1 };
-      if (r < 0.86) return { x: 0, z: 4.2 + Math.random() * 3.4 };
-      return { x: (Math.random() * 2 - 1) * 1.2, z: 7.2 + Math.random() * 1.6 };
+      if (r < 0.86) return { x: (Math.random() < 0.5 ? (Math.random() * 2 - 1) * 1.6 : (Math.random() < 0.5 ? -5.7 : 5.7) + (Math.random() - 0.5) * 0.3), z: 4.2 + Math.random() * 13.0 };
+      return { x: (Math.random() * 2 - 1) * 1.2, z: 15.8 + Math.random() * 2.6 };
     }
     function npcChooseNext(n) {
       const r = Math.random();
@@ -8739,9 +8808,12 @@
      + 조이스틱/WASD 자유 이동 · NPC 4명 · 108배(3D 절 모션)·목탁·좌선 명상·연등 밝히기
      + WebGL 불가 시 기존 2D 폴백(drawTemple) 유지
      ══════════════════════════════════════════════════════════════════ */
-  const TP_BOUNDS = { xMin: -5.5, xMax: 5.5, zMin: -4.0, zMax: 7.2 };
+  /* v4.12.0 · 2× 확장 법당 — x 좌우(-11..11) · z 앞뒤(불단 -4.0 .. 입구 18.5) */
+  const TP_BOUNDS = { xMin: -11.0, xMax: 11.0, zMin: -4.0, zMax: 18.5 };
   const TP_CUSHIONS = [
     { id: 'c0', x: -2.8, z: 1.6 }, { id: 'c1', x: -1.4, z: 1.6 }, { id: 'c2', x: 0, z: 1.6 }, { id: 'c3', x: 1.4, z: 1.6 }, { id: 'c4', x: 2.8, z: 1.6 },
+    { id: 'c5', x: -6.2, z: 3.8 }, { id: 'c6', x: -3.1, z: 3.8 }, { id: 'c7', x: 0, z: 3.8 }, { id: 'c8', x: 3.1, z: 3.8 }, { id: 'c9', x: 6.2, z: 3.8 },
+    { id: 'c10', x: -6.2, z: 6.0 }, { id: 'c11', x: -3.1, z: 6.0 }, { id: 'c12', x: 0, z: 6.0 }, { id: 'c13', x: 3.1, z: 6.0 }, { id: 'c14', x: 6.2, z: 6.0 },
   ];
   const TP_START = { x: 0, z: 6.6, dir: Math.PI };
   const TP_MOKTAK = { x: 3.7, z: 0.2 };
@@ -8844,39 +8916,46 @@
       dark: new THREE.MeshStandardMaterial({ color: 0x2a1c12, roughness: 0.7 }),
     };
 
-    /* ── 한옥 마루·예불석·벽·기둥·들보 ── */
-    add(B(15.2, 0.3, 19.6), M.floor, 0, -0.15, -0.4);
-    add(B(6.8, 0.035, 2.4), M.carpet, 0, 0.018, 1.6);
+    /* ── 한옥 마루·예불석·벽·기둥·들보 — v4.12.0 · 2× 확장 (좌우 25.2m · 입구 쪽 32m) ── */
+    add(B(25.2, 0.3, 32), M.floor, 0, -0.15, 5.6);
+    add(B(12.8, 0.035, 2.4), M.carpet, 0, 0.018, 1.6);
+    add(B(2.4, 0.035, 18.2), M.carpet, 0, 0.019, 11.9);
     add(B(6.8, 0.04, 0.08), M.goldDim, 0, 0.022, 0.4);
     add(B(6.8, 0.04, 0.08), M.goldDim, 0, 0.022, 2.8);
-    add(B(15.2, 8.6, 0.4), M.wall, 0, 4.3, -9.4);
-    add(B(0.3, 6.0, 19.6), M.wall, -6.95, 3.0, -0.4);
-    add(B(0.3, 6.0, 19.6), M.wall, 6.95, 3.0, -0.4);
-    [-6.6, -2.2, 2.2, 6.6].forEach((z) => {
+    /* 벽 — 안쪽을 향한 단면 평면(밖에서 보면 사라지는 컷어웨이) + 입구 쪽 벽 */
+    const twL = new THREE.Mesh(new THREE.PlaneGeometry(32, 6.0), M.wall); twL.position.set(-12.4, 3.0, 5.6); twL.rotation.y = Math.PI / 2; scene.add(twL);
+    const twR = new THREE.Mesh(new THREE.PlaneGeometry(32, 6.0), M.wall); twR.position.set(12.4, 3.0, 5.6); twR.rotation.y = -Math.PI / 2; scene.add(twR);
+    const twB = new THREE.Mesh(new THREE.PlaneGeometry(25.2, 8.6), M.wall); twB.position.set(0, 4.3, -9.4); scene.add(twB);
+    add(B(25.2, 8.6, 0.4), M.wall, 0, 4.3, -9.6);
+    add(B(10.0, 6.0, 0.4), M.wall, -7.6, 3.0, 21.4); add(B(10.0, 6.0, 0.4), M.wall, 7.6, 3.0, 21.4);
+    add(B(5.2, 3.2, 0.4), M.wall, 0, 4.4, 21.4);
+    add(B(1.5, 5.0, 0.16), M.woodDark, -3.3, 2.5, 21.15, 0, -0.62, 0); add(B(1.5, 5.0, 0.16), M.woodDark, 3.3, 2.5, 21.15, 0, 0.62, 0);
+    add(B(4.6, 0.34, 0.5), M.woodDark, 0, 4.85, 21.2);
+    [-6.6, -2.2, 2.2, 6.6, 11.0, 15.4, 19.4].forEach((z) => {
       [-1, 1].forEach((side) => {
         const pm = new THREE.Mesh(new THREE.PlaneGeometry(3.9, 3.7), M.paper);
-        pm.position.set(side * 6.78, 3.15, z);
+        pm.position.set(side * 12.34, 3.15, z);
         pm.rotation.y = side > 0 ? -Math.PI / 2 : Math.PI / 2;
         scene.add(pm);
-        add(B(0.12, 0.16, 4.1), M.woodDark, side * 6.76, 5.08, z);
-        add(B(0.12, 0.16, 4.1), M.woodDark, side * 6.76, 1.22, z);
+        add(B(0.12, 0.16, 4.1), M.woodDark, side * 12.3, 5.08, z);
+        add(B(0.12, 0.16, 4.1), M.woodDark, side * 12.3, 1.22, z);
       });
     });
-    const PILLAR_Z = [-8.8, -4.4, 0, 4.4, 8.4];
+    const PILLAR_Z = [-8.8, -4.4, 0, 4.4, 8.8, 13.2, 17.6];
     PILLAR_Z.forEach((z) => {
       [-1, 1].forEach((side) => {
-        add(C(0.26, 0.28, 6.2, 14), M.wood, side * 6.25, 3.1, z);
-        add(C(0.42, 0.46, 0.26, 16), M.stone, side * 6.25, 0.13, z);
+        add(C(0.26, 0.28, 6.2, 14), M.wood, side * 11.7, 3.1, z);
+        add(C(0.42, 0.46, 0.26, 16), M.stone, side * 11.7, 0.13, z);
       });
     });
-    /* 붉은 단청 들보 — 불상·연등을 가리지 않게 앞쪽(z=4.4·8.4) 들보는 생략 */
+    /* 붉은 단청 들보 — 불상·연등을 가리지 않게 앞쪽 들보는 지붕선만 */
     [-8.8, -4.4, 0].forEach((z) => {
-      add(B(14.7, 0.44, 0.44), M.red, 0, 6.3, z);
-      for (let i = -5; i <= 5; i++) add(B(0.52, 0.24, 0.05), i % 2 ? M.jade : M.goldDim, i * 1.25, 6.3, z + 0.235);
+      add(B(24.7, 0.44, 0.44), M.red, 0, 6.3, z);
+      for (let i = -9; i <= 9; i++) add(B(0.52, 0.24, 0.05), i % 2 ? M.jade : M.goldDim, i * 1.25, 6.3, z + 0.235);
     });
     [-1, 1].forEach((side) => {
-      add(B(0.44, 0.44, 19.2), M.red, side * 6.25, 6.3, -0.2);
-      for (let i = -6; i <= 6; i++) add(B(0.05, 0.24, 0.5), i % 2 ? M.jade : M.goldDim, side * 6.02, 6.3, i * 1.4);
+      add(B(0.44, 0.44, 31.6), M.red, side * 11.7, 6.3, 5.6);
+      for (let i = -10; i <= 10; i++) add(B(0.05, 0.24, 0.5), i % 2 ? M.jade : M.goldDim, side * 11.47, 6.3, 5.6 + i * 1.4);
     });
 
     /* ── 불단 · 연화좌 · 금빛 3D 불상 · 후광 · 스포트라이트 ── */
@@ -8997,19 +9076,20 @@
       });
     }
     const dMat = new THREE.MeshStandardMaterial({ map: dancheongTex(), roughness: 0.8 });
-    add(B(0.5, 0.5, 19.2), dMat, 6.25, 6.34, -0.2);
-    add(B(0.5, 0.5, 19.2), dMat, -6.25, 6.34, -0.2);
+    add(B(0.5, 0.5, 31.6), dMat, 11.7, 6.34, 5.6);
+    add(B(0.5, 0.5, 31.6), dMat, -11.7, 6.34, 5.6);
     const tileMat = new THREE.MeshStandardMaterial({ color: 0x25303a, roughness: 0.8, metalness: 0.1 });
-    add(B(2.4, 0.26, 20.4), tileMat, -7.5, 7.15, -0.3, 0, 0, -0.34);
-    add(B(2.4, 0.26, 20.4), tileMat, 7.5, 7.15, -0.3, 0, 0, 0.34);
-    add(B(16.8, 0.26, 2.2), tileMat, 0, 7.15, -10.4, 0.32, 0, 0);
-    [-8.2, -4.4, -0.4, 3.7, 7.9].forEach((z) => { add(SP(0.16, 8, 6), M.goldDim, -8.45, 6.72, z); add(SP(0.16, 8, 6), M.goldDim, 8.45, 6.72, z); });
-    /* 색색 공중 연등 — 처마 아래 옹기종기 매달린 연등 28개 */
+    add(B(2.4, 0.26, 32.4), tileMat, -12.5, 7.15, 5.6, 0, 0, -0.34);
+    add(B(2.4, 0.26, 32.4), tileMat, 12.5, 7.15, 5.6, 0, 0, 0.34);
+    add(B(25.2, 0.26, 2.2), tileMat, 0, 7.15, -10.4, 0.32, 0, 0);
+    add(B(25.2, 0.26, 2.2), tileMat, 0, 7.15, 21.6, -0.32, 0, 0);
+    [-8.2, -4.4, -0.4, 3.7, 7.9, 12.1, 16.3, 20.3].forEach((z) => { add(SP(0.16, 8, 6), M.goldDim, -12.55, 6.72, z); add(SP(0.16, 8, 6), M.goldDim, 12.55, 6.72, z); });
+    /* 색색 공중 연등 — 처마 아래 옹기종기 매달린 연등 66개 (2× 확장) */
     const decoLanterns = [];
     const DL_COLS = [0xff6fa8, 0x7fe08a, 0xffd45e, 0xff9a4e, 0x6fd6ff, 0xc08cff];
-    [-6.2, -1.8, 2.4, 6.4].forEach((z, row) => {
-      for (let i = 0; i < 7; i++) {
-        const lx = -5.4 + i * 1.8 + (row % 2) * 0.4;
+    [-6.2, -1.8, 2.6, 7.0, 11.4, 15.8].forEach((z, row) => {
+      for (let i = 0; i < 11; i++) {
+        const lx = -9.0 + i * 1.8 + (row % 2) * 0.4;
         const col = DL_COLS[(i + row * 2) % DL_COLS.length];
         const lm = new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.85, roughness: 0.55 });
         const piv = new THREE.Group(); piv.position.set(lx, 6.2, z); scene.add(piv);
@@ -9039,7 +9119,67 @@
     const flBase = new THREE.Mesh(C(0.34, 0.4, 0.1, 12), M.goldDim); flBase.position.y = -0.4; floatG.add(flBase);
     const flGlowMat = new THREE.SpriteMaterial({ map: glowT, color: 0xffc0da, transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending });
     const flGlow = new THREE.Sprite(flGlowMat); flGlow.scale.set(2.4, 2.4, 1); floatG.add(flGlow);
-    const wRig = spWeatherRig(THREE, scene, { getMode: function () { return W.weather || 'clear'; }, renderer: renderer, exposure: renderer.toneMappingExposure, rainBox: { x0: -7, x1: 7, y0: 1, y1: 12.5, z0: -9, z1: 9 }, fwBox: { x0: -4.5, x1: 4.5, y0: 4.5, y1: 8, z0: -8, z1: 1 } });
+    const wRig = spWeatherRig(THREE, scene, { getMode: function () { return W.weather || 'clear'; }, renderer: renderer, exposure: renderer.toneMappingExposure, rainBox: { x0: -12.2, x1: 12.2, y0: 1, y1: 13, z0: -9.2, z1: 21.2 }, fwBox: { x0: -4.5, x1: 4.5, y0: 4.5, y1: 8, z0: -8, z1: 1 } });
+    /* ══ v4.12.0 · 2× 확장 법당 외곽 — 한옥 마당·기와 담장·소나무·석등·원경 산·달·밤하늘 (항공뷰 컷어웨이) ══ */
+    {
+      const gy = -0.3;
+      add(B(150, 0.2, 150), new THREE.MeshStandardMaterial({ color: 0x231c13, roughness: 0.98 }), 0, gy - 0.1, 5.6);
+      add(B(33, 0.06, 14), new THREE.MeshStandardMaterial({ color: 0x3a3226, roughness: 0.92 }), 0, gy + 0.04, 29.4);
+      /* 기와 담장 */
+      const wMat = new THREE.MeshStandardMaterial({ color: 0x4a4236, roughness: 0.9 });
+      const wCap = new THREE.MeshStandardMaterial({ color: 0x25303a, roughness: 0.8 });
+      add(B(42, 1.15, 0.45), wMat, 0, gy + 0.58, 36.4); add(B(42, 0.16, 0.7), wCap, 0, gy + 1.2, 36.4);
+      add(B(0.45, 1.15, 28), wMat, -20.6, gy + 0.58, 22.4); add(B(0.7, 0.16, 28), wCap, -20.6, gy + 1.2, 22.4);
+      add(B(0.45, 1.15, 28), wMat, 20.6, gy + 0.58, 22.4); add(B(0.7, 0.16, 28), wCap, 20.6, gy + 1.2, 22.4);
+      /* 소나무 — 기둥 + 층층이 솟는 잎 */
+      const pkTrunk = new THREE.MeshStandardMaterial({ color: 0x4a3320, roughness: 0.9 });
+      const pkLeaf = new THREE.MeshStandardMaterial({ color: 0x1d4a32, roughness: 0.9 });
+      const pkLeaf2 = new THREE.MeshStandardMaterial({ color: 0x25563a, roughness: 0.9 });
+      [[-24, 24], [-28, 10], [-24, -8], [-28, -20], [24, 24], [28, 10], [24, -8], [28, -20], [-13, 38], [0, 40], [13, 38], [-32, 32], [32, 32], [-17, 2], [17, 2], [-38, 5], [38, 5], [-35, 18], [35, 18], [-17, 15], [17, 15]].forEach(([tx, tz], i) => {
+        const h = 2.6 + (i % 3) * 0.8;
+        add(C(0.16, 0.24, h, 8), pkTrunk, tx, gy + h / 2, tz);
+        add(CN(1.25, 1.5, 8), i % 2 ? pkLeaf : pkLeaf2, tx, gy + h + 0.25, tz);
+        add(CN(0.95, 1.3, 8), pkLeaf, tx, gy + h + 1.05, tz);
+        add(CN(0.62, 1.1, 8), pkLeaf2, tx, gy + h + 1.75, tz);
+      });
+      /* 석등 */
+      const stoneM = new THREE.MeshStandardMaterial({ color: 0x7a7468, roughness: 0.9 });
+      const glowM = new THREE.MeshBasicMaterial({ color: 0xffd98a });
+      [[-9, 24.5], [9, 24.5], [-15, 14], [15, 14], [-14, -4], [14, -4], [-15, 32], [15, 32]].forEach(([lx, lz]) => {
+        add(B(0.5, 0.22, 0.5), stoneM, lx, gy + 0.11, lz);
+        add(C(0.11, 0.15, 1.1, 8), stoneM, lx, gy + 0.75, lz);
+        add(B(0.46, 0.4, 0.46), stoneM, lx, gy + 1.5, lz);
+        add(B(0.3, 0.26, 0.3), glowM, lx, gy + 1.5, lz + 0.24);
+        add(CN(0.5, 0.42, 4), stoneM, lx, gy + 1.95, lz);
+        const sm2 = new THREE.SpriteMaterial({ map: glowT, color: 0xffcf80, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending });
+        const sp2 = new THREE.Sprite(sm2); sp2.scale.set(1.8, 1.8, 1); sp2.position.set(lx, gy + 1.5, lz); scene.add(sp2);
+      });
+      /* 원경 산맥 실루엣 2겹 */
+      const mtA = new THREE.MeshBasicMaterial({ color: 0x121c24 });
+      const mtB = new THREE.MeshBasicMaterial({ color: 0x182630 });
+      for (let i = 0; i < 26; i++) {
+        const a = (i / 26) * Math.PI * 2;
+        const rr = 52 + (i % 3) * 8;
+        const mh = 10 + (i % 5) * 4.2, mw = 12 + (i % 4) * 4;
+        add(CN(mw, mh, 5), i % 2 ? mtA : mtB, Math.sin(a) * rr, gy + mh / 2 - 1, Math.cos(a) * rr + 5);
+      }
+      /* 밤 하늘 드므 + 달 + 별 */
+      const skyT = sp3Tex(THREE, 64, 256, (x) => {
+        const g = x.createLinearGradient(0, 0, 0, 256);
+        g.addColorStop(0, '#070814'); g.addColorStop(0.5, '#0e1630'); g.addColorStop(0.76, '#2a2948'); g.addColorStop(0.9, '#5a3e42'); g.addColorStop(1, '#7a543e');
+        x.fillStyle = g; x.fillRect(0, 0, 64, 256);
+      });
+      const skyD = new THREE.Mesh(SP(120, 24, 16), new THREE.MeshBasicMaterial({ map: skyT, side: THREE.BackSide, depthWrite: false, fog: false }));
+      skyD.scale.set(1, 0.72, 1); skyD.position.y = -4; scene.add(skyD);
+      add(SP(3.2, 20, 14), new THREE.MeshBasicMaterial({ color: 0xfff2cc, fog: false }), 22, 22, -60);
+      const moonG = new THREE.SpriteMaterial({ map: glowT, color: 0xffe9b0, transparent: true, opacity: 0.6, depthWrite: false, fog: false, blending: THREE.AdditiveBlending });
+      const moonS = new THREE.Sprite(moonG); moonS.scale.set(18, 18, 1); moonS.position.set(22, 22, -60); scene.add(moonS);
+      const stN = 170; const stP = new Float32Array(stN * 3);
+      for (let i = 0; i < stN; i++) { const a = (i * 137.5) * Math.PI / 180, rr = 90 + (i % 5) * 4, el = 0.2 + ((i * 53) % 68) / 100; stP[i * 3] = Math.sin(a) * Math.cos(el) * rr; stP[i * 3 + 1] = Math.sin(el) * rr; stP[i * 3 + 2] = Math.cos(a) * Math.cos(el) * rr; }
+      const stG = new THREE.BufferGeometry(); stG.setAttribute('position', new THREE.BufferAttribute(stP, 3));
+      const stM = new THREE.PointsMaterial({ color: 0xe8eeff, size: 0.7, transparent: true, opacity: 0.85, depthWrite: false, fog: false, sizeAttenuation: true });
+      const st = new THREE.Points(stG, stM); st.frustumCulled = false; scene.add(st);
+    }
     /* ── 금빛 입자 버스트 ── */
     const P_MAX = 120;
     const pPos = new Float32Array(P_MAX * 3); for (let i = 0; i < P_MAX; i++) pPos[i * 3 + 1] = -100;
@@ -9110,18 +9250,9 @@
       chorusPoseRig(rig, c, t, ph);
     }
 
-    /* v4.10.1 · 자유 카메라 */
-    const fcCam = spFreeCam(THREE, canvas, { minAbs: 3.2, maxAbs: 40 });
-    const camBase = new THREE.Vector3(); const camTarget = new THREE.Vector3();
-    function fit() {
-      const a = D.w / Math.max(1, D.h);
-      camera.aspect = a;
-      if (a >= 1.25) { camera.fov = 46; camera.position.set(0, 8.0, 17.5); camTarget.set(0, 2.8, -3.2); }
-      else if (a >= 0.85) { camera.fov = 50; camera.position.set(0, 9.6, 20.5); camTarget.set(0, 2.6, -3.2); }
-      else { camera.fov = 54; camera.position.set(0, 11.4, 24.0); camTarget.set(0, 2.3, -3.0); }
-      camBase.copy(camera.position); camera.lookAt(camTarget);
-      camera.updateProjectionMatrix();
-    }
+    /* v4.12.0 · GTA 3인칭 추격 카메라 — 법당도 동일 추격캠 · 핀치줌(3.6~32) · 항공뷰(maxEl ≈ 81°) */
+    const gta = spGtaFollow(THREE, canvas, { heading: Math.PI, dist: 7.8, el: 0.34, fov: 46, ty: 1.25, minDist: 3.6, maxDist: 32 });
+    function fit() { gta.setAspect(D.w / Math.max(1, D.h)); camera.aspect = D.w / Math.max(1, D.h); camera.updateProjectionMatrix(); }
 
     /* v4.11.0 · 🌐 실시간 멀티플레이어 — 원격 유저 3D 아바타(공용 리그 · 코디) + 펫 */
     const remotes = spMakeRemoteKit(THREE, scene, {
@@ -9152,10 +9283,11 @@
       auraInfo() { return aura.info(); },
       npcAuraInfo() { return npcAuraInfo(W.npcs); },
       fireworks() { try { wRig.burst(0, 8.5, 2, 60); wRig.burst(-3.2, 9.0, -2, 55); wRig.burst(3.2, 9.2, 1, 55); } catch (_) {} },
-      camZoom(f) { fcCam.zoomBy(f); },
-      camReset() { fcCam.reset(); },
-      camState() { return { yaw: Math.round(fcCam.yaw * 100) / 100, pitch: Math.round(fcCam.pitch * 100) / 100, zoom: Math.round(fcCam.zoom * 100) / 100 }; },
-      getYaw() { return fcCam.getYaw(); },
+      camZoom(f) { gta.zoomBy(f); },
+      camReset() { gta.reset(); },
+      camState() { return gta.state(); },
+      getYaw() { return gta.fc.getYaw(); },
+      getHeading() { return gta.heading(); },
       dispose() { spKillGl(renderer, scene); },
       snap() { try { api.render(0.016); } catch (_) {} return canvas; },
       render(dt) {
@@ -9235,7 +9367,8 @@
         const incB = (W.incenseT !== undefined && W.incenseT >= 0) ? Math.max(0, 1 - (t - W.incenseT) / 1.8) : 0;
         smMat.size = 0.42 + 0.3 * incB; smMat.opacity = 0.42 + 0.12 * Math.sin(t * 1.1) + 0.42 * incB;
         wRig.update(d, t);
-        fcCam.update(d); fcCam.apply(camera, camBase, camTarget);
+        gta.update(d, W.player.x, W.player.z, { dir: W.player.dir, moving: W.player.moving });
+        gta.apply(camera, d);
         renderer.render(scene, camera);
       },
     };
@@ -9612,10 +9745,11 @@
         p.moving = false;
       } else if (wantMove) {
         const k = Math.min(1, m) / m;
-        const cyaw = (view && view.getYaw) ? view.getYaw() : 0;
-        const iw = spJoyToWorld(ix * k, iz * k, cyaw);
+        /* v4.12.0 · 카메라 수평 방향(getHeading) 기준 이동 — 조이스틱 좌/우/뒤로 카메라가 휘둘리지 않는다 */
+        const head = (view && view.getHeading) ? view.getHeading() : Math.PI;
+        const iw = spJoyToWorld(ix * k, iz * k, head - Math.PI);
         movePlayer(iw.x * 3.2 * dt, iw.z * 3.2 * dt);
-        p.dir += chAngleDelta(Math.atan2(iw.x, iw.z), p.dir) * Math.min(1, dt * 11);
+        p.dir += chAngleDelta(Math.atan2(iw.x, iw.z), p.dir) * Math.min(1, dt * 5.5);
         p.moving = true; p.walk += dt * 9.5 * Math.max(0.45, Math.min(1, m));
       } else { p.moving = false; }
       /* 108배 — 한 번 누를 때마다 깊이 숙였다 일어나는 모션 */
@@ -11544,8 +11678,10 @@
     const o = opt || {};
     const st = {
       yaw: 0, pitch: 0, zoom: 1, tYaw: 0, tPitch: 0, tZoom: 1,
-      minPolar: 0.25, maxPolar: 1.38, minAbs: o.minAbs || 3.2, maxAbs: o.maxAbs || 0, smoothing: o.smoothing || 8,
-      yawK: o.yawK || 0.0075, pitchK: o.pitchK || 0.005,   /* v4.11.8 · 드래그 회전 감도(트레이딩룸은 60% 로 완화) */
+      minPolar: o.minPolar !== undefined ? o.minPolar : 0.25, maxPolar: o.maxPolar !== undefined ? o.maxPolar : 1.38,
+      minAbs: o.minAbs || 3.2, maxAbs: o.maxAbs || 0, smoothing: o.smoothing || 8,
+      yawK: o.yawK !== undefined ? o.yawK : 0.0045, pitchK: o.pitchK !== undefined ? o.pitchK : 0.003,   /* v4.12.0 · 전 7맵 공통 차분 드래그 감도(0.0045/0.003) */
+      pitchLimit: o.pitchLimit !== undefined ? o.pitchLimit : 1.9, zoomMin: o.zoomMin !== undefined ? o.zoomMin : 0.14, zoomMax: o.zoomMax !== undefined ? o.zoomMax : 4.6,
       drag: null, ptrs: {}, nPtr: 0, pinchD: 0, lastTap: 0, lastTapX: 0, lastTapY: 0, moved: 0,
     };
     function ptrList() { return Object.keys(st.ptrs).map((k) => st.ptrs[k]); }
@@ -11562,7 +11698,7 @@
       st.ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
       if (st.nPtr === 2) {
         const p = ptrList(); const d = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
-        if (st.pinchD > 0 && d > 0) st.tZoom = clamp(st.tZoom * (st.pinchD / d), 0.12, 4);
+        if (st.pinchD > 0 && d > 0) st.tZoom = clamp(st.tZoom * (st.pinchD / d), st.zoomMin, st.zoomMax);
         st.pinchD = d; return;
       }
       if (!st.drag) return;
@@ -11570,7 +11706,7 @@
       st.drag.x = e.clientX; st.drag.y = e.clientY; st.drag.moved += Math.abs(dx) + Math.abs(dy);
       if (st.drag.moved > 6) {
         st.tYaw -= dx * st.yawK;
-        st.tPitch = clamp(st.tPitch + dy * st.pitchK, -1.15, 1.15);
+        st.tPitch = clamp(st.tPitch + dy * st.pitchK, -st.pitchLimit, st.pitchLimit);
         st.yaw = st.tYaw; st.pitch = st.tPitch;
       }
     });
@@ -11591,9 +11727,9 @@
     canvas.addEventListener('pointerup', upF);
     canvas.addEventListener('pointercancel', upF);
     try { window.addEventListener('pointerup', upF); window.addEventListener('pointercancel', upF); } catch (_) {}
-    canvas.addEventListener('wheel', (e) => { try { e.preventDefault(); } catch (_) {} st.tZoom = clamp(st.tZoom * Math.exp((e.deltaY || 0) * 0.0011), 0.12, 4); }, { passive: false });
+    canvas.addEventListener('wheel', (e) => { try { e.preventDefault(); } catch (_) {} st.tZoom = clamp(st.tZoom * Math.exp((e.deltaY || 0) * 0.0011), st.zoomMin, st.zoomMax); }, { passive: false });
     st.reset = function () { st.tYaw = 0; st.tPitch = 0; st.tZoom = 1; };
-    st.zoomBy = function (f) { st.tZoom = clamp(st.tZoom * f, 0.12, 4); };
+    st.zoomBy = function (f) { st.tZoom = clamp(st.tZoom * f, st.zoomMin, st.zoomMax); };
     st.update = function (dt) {
       const k = 1 - Math.exp(-(dt || 0.016) * st.smoothing);
       st.yaw += (st.tYaw - st.yaw) * k; st.pitch += (st.tPitch - st.pitch) * k; st.zoom += (st.tZoom - st.zoom) * k;
@@ -11615,6 +11751,72 @@
     st.getYaw = function () { return st.yaw; };
     try { canvas.style.touchAction = 'none'; } catch (_) {}
     return st;
+  }
+  /* ══ v4.12.0 · 🌍 GTA 3인칭 추격 카메라 (전 7맵 공통 표준) ══
+     · v4.11.8 트레이딩룸 표준을 공용화: 캐릭터 뒤·위에서 XZ 를 부드럽게 따라가고, 조이스틱 좌우/뒤 입력으로 카메라가 휘둘리지 않는다(camHead 고정)
+     · 한 손가락 드래그 = 360° 오빗(yawK 0.0045 · pitchK 0.003) · 두 손가락 핀치/휠 = 줌 인(minDist) ~ 줌 아웃(maxDist) · 위로 끌면 항공뷰(maxEl ~81°) · 아래로 끌면 어깨너머 저각(minEl ~0.12rad)
+     · 수직 드래그(피치)와 카메라 거리(dist)는 완전히 분리 — 항공뷰로 기울여도 dist 가 갑자기 줄어드는 확대 현상이 없다
+     · 바닥 탭(경로 이동)으로 걸을 때만 카메라가 천천히 뒤를 정렬한다(1.15/s) */
+  function spGtaFollow(THREE, canvas, o) {
+    const opt = o || {};
+    const heading0 = opt.heading !== undefined ? opt.heading : Math.PI;
+    const base = { dist: opt.dist !== undefined ? opt.dist : 7.4, el: opt.el !== undefined ? opt.el : 0.34, fov: opt.fov !== undefined ? opt.fov : 44, ty: opt.ty !== undefined ? opt.ty : 1.34 };
+    const fcCam = spFreeCam(THREE, canvas, {
+      minAbs: opt.minDist !== undefined ? opt.minDist : 3.6,
+      maxAbs: opt.maxDist !== undefined ? opt.maxDist : 32,
+      minPolar: opt.minPolar !== undefined ? opt.minPolar : 0.16,   /* maxEl ≈ 1.41 rad(≈81°) 항공뷰 */
+      maxPolar: opt.maxPolar !== undefined ? opt.maxPolar : 1.44,   /* minEl ≈ 0.13 rad(≈7.5°) 어깨너머 저각 */
+      yawK: 0.0045, pitchK: 0.003,
+      zoomMin: 0.08, zoomMax: opt.zoomMax !== undefined ? opt.zoomMax : 4.6, smoothing: 8,
+    });
+    const cam = { tx: 0, ty: base.ty, tz: 0, az: heading0 + Math.PI, el: base.el, dist: base.dist, fov: base.fov };
+    let camHead = heading0, inited = false, aspect = 1.3;
+    let lastR = base.dist, lastEl = base.el, lastAz = cam.az;
+    let lastPos = [0, 0, 0], lastTgt = [0, base.ty, 0];
+    const fbPos = new THREE.Vector3(), fbTgt = new THREE.Vector3();
+    function setAspect(a) { aspect = a || 1.3; }
+    function targetFor(px, pz, q) {
+      let dist = base.dist * (aspect < 1.333 ? Math.min(1.7, 1.333 / aspect) : 1);
+      if (q && q.distK) dist *= q.distK;
+      return { tx: px, ty: (q && q.ty !== undefined) ? q.ty : base.ty, tz: pz, az: camHead + Math.PI, el: (q && q.el !== undefined) ? q.el : base.el, dist: dist, fov: (q && q.fov !== undefined) ? q.fov : base.fov };
+    }
+    function update(dt, px, pz, o2) {
+      const d = dt || 0.016, q = o2 || {};
+      if (q.moving && q.drive === 'path' && fcCam.nPtr === 0 && q.dir !== undefined) {
+        camHead += chAngleDelta(q.dir, camHead) * Math.min(1, d * 1.15);
+      }
+      const tg = targetFor(px, pz, q);
+      if (!inited) { cam.tx = tg.tx; cam.ty = tg.ty; cam.tz = tg.tz; cam.az = tg.az; cam.el = tg.el; cam.dist = tg.dist; cam.fov = tg.fov; inited = true; }
+      const kc = 1 - Math.exp(-d * (q.k !== undefined ? q.k : 4.6));
+      cam.tx += (tg.tx - cam.tx) * kc; cam.ty += (tg.ty - cam.ty) * kc; cam.tz += (tg.tz - cam.tz) * kc;
+      cam.az += (tg.az - cam.az) * kc; cam.el += (tg.el - cam.el) * kc; cam.dist += (tg.dist - cam.dist) * kc; cam.fov += (tg.fov - cam.fov) * kc;
+    }
+    function apply(camera, dt) {
+      const dx = Math.sin(cam.az) * Math.cos(cam.el), dy = Math.sin(cam.el), dz = Math.cos(cam.az) * Math.cos(cam.el);
+      camera.position.set(cam.tx + dx * cam.dist, cam.ty + dy * cam.dist, cam.tz + dz * cam.dist);
+      camera.lookAt(cam.tx, cam.ty, cam.tz);
+      fbPos.copy(camera.position); fbTgt.set(cam.tx, cam.ty, cam.tz);
+      if (camera.fov !== cam.fov) camera.fov = cam.fov;
+      camera.aspect = aspect; camera.updateProjectionMatrix();
+      fcCam.update(dt || 0.016); fcCam.apply(camera, fbPos, fbTgt);
+      const vx = camera.position.x - cam.tx, vy = camera.position.y - cam.ty, vz = camera.position.z - cam.tz;
+      lastR = Math.hypot(vx, vy, vz); lastEl = Math.asin(clamp(vy / Math.max(1e-6, lastR), -1, 1)); lastAz = Math.atan2(vx, vz);
+      lastPos = [Math.round(camera.position.x * 100) / 100, Math.round(camera.position.y * 100) / 100, Math.round(camera.position.z * 100) / 100];
+      lastTgt = [Math.round(cam.tx * 100) / 100, Math.round(cam.ty * 100) / 100, Math.round(cam.tz * 100) / 100];
+    }
+    return {
+      update: update, apply: apply, setAspect: setAspect, fc: fcCam,
+      heading: function () { return camHead + fcCam.yaw; },
+      reset: function () { fcCam.reset(); },
+      zoomBy: function (f) { fcCam.zoomBy(f); },
+      state: function () {
+        return { yaw: Math.round(fcCam.yaw * 1000) / 1000, pitch: Math.round(fcCam.pitch * 1000) / 1000, zoom: Math.round(fcCam.zoom * 100) / 100,
+          heading: Math.round((camHead + fcCam.yaw) * 1000) / 1000, camHead: Math.round(camHead * 1000) / 1000,
+          dist: Math.round(lastR * 100) / 100, el: Math.round(lastEl * 1000) / 1000, az: Math.round(lastAz * 1000) / 1000,
+          baseDist: Math.round(cam.dist * 100) / 100, baseEl: Math.round(cam.el * 1000) / 1000, fov: Math.round(cam.fov * 10) / 10,
+          tZoom: Math.round(fcCam.tZoom * 100) / 100, pos: lastPos, tgt: lastTgt };
+      },
+    };
   }
   /* 가상 조이스틱 바인딩 (3D 캔버스 좌하단 .w480-pr-joy) */
   function spBindJoy(el) {
@@ -12851,9 +13053,10 @@
       return followCam();
     }
     /* v4.10.1 · 자유 카메라 (360° 회전·틸트·줌) — 추격 카메라 위에 오빗·줌 오프셋을 더한다 */
-    const fcCam = spFreeCam(THREE, canvas, { minAbs: 3.0, maxAbs: 22, maxPolar: 1.48, yawK: 0.0045, pitchK: 0.003 });   /* v4.11.8 · 드래그 회전 60% 완화 */
+    const fcCam = spFreeCam(THREE, canvas, { minAbs: 3.0, maxAbs: 26, minPolar: 0.16, maxPolar: 1.46, yawK: 0.0045, pitchK: 0.003 });   /* v4.12.0 · 핀치줌 최대 26 · 항공뷰 maxEl ≈ 1.41rad · 드래그 감도 60% */
     const fbPos = new THREE.Vector3(); const fbTgt = new THREE.Vector3();
     const camTargetV = new THREE.Vector3();
+    let tr3Meas = { r: TR3_CAM.follow.dist, el: TR3_CAM.follow.el };
     function applyCam() {
       const d = { x: Math.sin(cam.az) * Math.cos(cam.el), y: Math.sin(cam.el), z: Math.cos(cam.az) * Math.cos(cam.el) };
       camera.position.set(cam.tx + d.x * cam.dist, cam.ty + d.y * cam.dist, cam.tz + d.z * cam.dist);
@@ -13236,15 +13439,19 @@
       /* 맑음 — 은은한 광채 (낮에는 거의 끄고) */
       clearGlowMat.opacity = clearK * (0.11 + 0.05 * Math.sin(t * 0.8)) * (1 - 0.8 * thk);
       fcCam.update(dt || 0.016); fcCam.apply(camera, fbPos, fbTgt);
-      /* 추격 카메라가 뒤·옆 통유리 밖(파노라마 속)이나 바닥 아래로 들어가지 않게 살짝 가둔다 */
+      /* v4.12.0 · 실내 클램프 — 아래로 드래그해 항공뷰로 올라갈 때 카메라가 천장(4.25)에 막혀 제자리로 끌려오며 '확대'처럼 보이던 버그 수정.
+         · 지상(4.1m 미만)일 때만 벽·유리 밖으로 나가지 않게 XZ 를 살짝 가두고, 위로 솟으면 통유리 밖·지붕 위를 자유롭게 지나간다(오픈펜트하우스 컷어웨이)
+         · 거리(dist)는 피치와 무관하게 사용자가 고른 값을 절대 유지한다 */
       if (!S.outside) {
         let cl = false;
-        if (camera.position.x < -8.1) { camera.position.x = -8.1; cl = true; }
-        if (camera.position.z < -8.1) { camera.position.z = -8.1; cl = true; }
+        if (camera.position.y < 4.1) {
+          if (camera.position.x < -8.1) { camera.position.x = -8.1; cl = true; }
+          if (camera.position.z < -8.1) { camera.position.z = -8.1; cl = true; }
+        }
         if (camera.position.y < 0.55) { camera.position.y = 0.55; cl = true; }
-        if (camera.position.y > 4.25) { camera.position.y = 4.25; cl = true; }
         if (cl) { camTargetV.set(cam.tx, cam.ty, cam.tz); camera.lookAt(camTargetV); }
       }
+      { const _vx = camera.position.x - fbTgt.x, _vy = camera.position.y - fbTgt.y, _vz = camera.position.z - fbTgt.z; tr3Meas = { r: Math.round(Math.hypot(_vx, _vy, _vz) * 100) / 100, el: Math.round(Math.asin(clamp(_vy / Math.max(1e-6, Math.hypot(_vx, _vy, _vz)), -1, 1)) * 1000) / 1000 }; }
       /* 3D 시차(패럴랙스) — 카메라 오빗/틸트/줌에 따라 창밖 풍경이 깊이감 있게 따라 움직임 */
       PAR.yaw = fcCam.yaw || 0; PAR.pitch = fcCam.pitch || 0; PAR.zoom = fcCam.zoom || 1;
       outPivot.rotation.y = PAR.yaw * 0.18;
@@ -13293,7 +13500,7 @@
       avatarInfo() { const m = avatar._mats; return { cloth: m.charcoal.color.getHexString(), cream: m.cream.color.getHexString(), hair: m.hair.color.getHexString(), gold: m.gold.color.getHexString(), acc: { headset: avatar.accHeadset.visible, glasses: avatar.accGlasses.visible, sun: avatar.accSun.visible, crown: avatar.accCrown.visible } }; },
       camZoom(f) { fcCam.zoomBy(f); },
       camReset() { fcCam.reset(); },
-      camState() { return { yaw: Math.round(fcCam.yaw * 100) / 100, pitch: Math.round(fcCam.pitch * 100) / 100, zoom: Math.round(fcCam.zoom * 100) / 100, heading: Math.round(((S.outside ? TR3_CAM.outside.az + Math.PI : camHead) + fcCam.yaw) * 1000) / 1000, camHead: Math.round(camHead * 1000) / 1000 }; },
+      camState() { return { yaw: Math.round(fcCam.yaw * 100) / 100, pitch: Math.round(fcCam.pitch * 100) / 100, zoom: Math.round(fcCam.zoom * 100) / 100, heading: Math.round(((S.outside ? TR3_CAM.outside.az + Math.PI : camHead) + fcCam.yaw) * 1000) / 1000, camHead: Math.round(camHead * 1000) / 1000, dist: tr3Meas.r, el: tr3Meas.el }; },
       getYaw() { return fcCam.getYaw(); },
       getHeading() { return (S.outside ? (TR3_CAM.outside.az + Math.PI) : camHead) + fcCam.yaw; },
       updateScreens, refreshTV,
@@ -13306,11 +13513,11 @@
       dispose() { spKillGl(renderer, scene); },
       snap() { try { api.render(0.016); } catch (_) {} return canvas; },
       render,
-      camInfo() { return { goal: S.camGoal, dist: Math.round(cam.dist * 100) / 100, fov: Math.round(cam.fov * 10) / 10, pos: camera.position.toArray().map((v) => Math.round(v * 100) / 100), tgt: [cam.tx, cam.ty, cam.tz].map((v) => Math.round(v * 100) / 100), yaw: Math.round((fcCam.yaw || 0) * 1000) / 1000, pitch: Math.round((fcCam.pitch || 0) * 1000) / 1000, zoom: Math.round((fcCam.zoom || 1) * 100) / 100, heading: Math.round(((S.outside ? TR3_CAM.outside.az + Math.PI : camHead) + fcCam.yaw) * 1000) / 1000, camHead: Math.round(camHead * 1000) / 1000, follow: true }; },
+      camInfo() { return { goal: S.camGoal, dist: tr3Meas.r, el: tr3Meas.el, fov: Math.round(cam.fov * 10) / 10, pos: camera.position.toArray().map((v) => Math.round(v * 100) / 100), tgt: [cam.tx, cam.ty, cam.tz].map((v) => Math.round(v * 100) / 100), yaw: Math.round((fcCam.yaw || 0) * 1000) / 1000, pitch: Math.round((fcCam.pitch || 0) * 1000) / 1000, zoom: Math.round((fcCam.zoom || 1) * 100) / 100, heading: Math.round(((S.outside ? TR3_CAM.outside.az + Math.PI : camHead) + fcCam.yaw) * 1000) / 1000, camHead: Math.round(camHead * 1000) / 1000, follow: true }; },
       qa(o) { qaCam = o ? Object.assign({}, o) : null; },
       /* v4.10.1 */
       getYaw() { return fcCam.getYaw(); },
-      camState() { return { yaw: Math.round(fcCam.yaw * 1000) / 1000, pitch: Math.round(fcCam.pitch * 1000) / 1000, zoom: Math.round(fcCam.zoom * 100) / 100, heading: Math.round(((S.outside ? TR3_CAM.outside.az + Math.PI : camHead) + fcCam.yaw) * 1000) / 1000, camHead: Math.round(camHead * 1000) / 1000 }; },
+      camState() { return { yaw: Math.round(fcCam.yaw * 1000) / 1000, pitch: Math.round(fcCam.pitch * 1000) / 1000, zoom: Math.round(fcCam.zoom * 100) / 100, heading: Math.round(((S.outside ? TR3_CAM.outside.az + Math.PI : camHead) + fcCam.yaw) * 1000) / 1000, camHead: Math.round(camHead * 1000) / 1000, dist: tr3Meas.r, el: tr3Meas.el }; },
       monSig() { return { mons: monTex.map((m) => m.sig), tv: tvM.sig, tvOn: !!S.tvOn }; },
       dbg() { const v = new THREE.Vector3(); avatar.head.getWorldPosition(v); return { g: avatar.g.position.toArray().map((x) => Math.round(x * 100) / 100), rot: [avatar.g.rotation.x, avatar.g.rotation.y, avatar.g.rotation.z].map((x) => Math.round(x * 100) / 100), head: v.toArray().map((x) => Math.round(x * 100) / 100), a: Object.fromEntries(Object.keys(avatar._a).map((k) => [k, Math.round(avatar._a[k] * 100) / 100])) }; },
     };
@@ -14721,7 +14928,8 @@
      + 조이스틱/WASD 산책 · NPC 3명 · 6액션(라면·물 온도·멍때리기·양전·한잔·난간 서보기 반전 3D 천사/동자승)
      + WebGL 불가 시 기존 2D 폴백(drawHangang) 유지
      ══════════════════════════════════════════════════════════════════ */
-  const HG_BOUNDS = { xMin: -6.8, xMax: 6.8, zMin: -0.5, zMax: 3.5 };
+  /* v4.12.0 · 2× 확장 한강 — x 좌우(-15..15) · z 앞뒤(난간 -0.5 .. 강변공원 입구 8.2) */
+  const HG_BOUNDS = { xMin: -15.0, xMax: 15.0, zMin: -0.5, zMax: 8.2 };
   const HG_START = { x: 0, z: 2.3, dir: Math.PI };
   const HG_RAIL_Z = -0.5;
   const HG_BENCH = { x: 4.4, z: 2.6 };
@@ -14763,6 +14971,9 @@
     if (x < HG_BOUNDS.xMin || x > HG_BOUNDS.xMax || z < HG_BOUNDS.zMin || z > HG_BOUNDS.zMax) return true;
     if (Math.hypot(x - HG_TABLE.x, z - HG_TABLE.z) < 0.85) return true;
     if (x > 3.1 && x < 5.7 && z > 2.15 && z < 3.1) return true;   /* 벤치 */
+    /* v4.12.0 · 2× 확장 — 강변공원 벤치 2개·화분 4개 */
+    if (x > 7.4 && x < 9.6 && z > 6.55 && z < 7.35) return true;
+    if (x > -9.6 && x < -7.4 && z > 6.55 && z < 7.35) return true;
     return false;
   }
 
@@ -14865,6 +15076,10 @@
       bm.position.set(bx + bw / 2, bh / 2 - 1.8, -30 - srnd() * 6);
       scene.add(bm); bx += bw + 0.5 + srnd() * 1.4; bi++;
     }
+    for (let bi2 = 0; bi2 < 9; bi2++) {
+      const bw = 3.2 + srnd() * 2.8, bh = 6 + srnd() * 9;
+      add(B(bw, bh, 2.0), new THREE.MeshStandardMaterial({ color: bi2 % 2 ? 0x0e1628 : 0x121c30, roughness: 0.9 }), -44 + bi2 * 11, bh / 2 - 1.8, 34 + srnd() * 5);
+    }
 
     /* ══ v4.10.1 · 한강 3D 리마스터 — 남산타워 · 무지개 분수 대교 ══ */
     const namsan = new THREE.Group(); namsan.position.set(5.5, 0, -38); scene.add(namsan);
@@ -14944,27 +15159,27 @@
     const sparkCool = mkSparkles(56, 0xbfd8ff, -1.72, 77);
     const sparkWarm = mkSparkles(26, 0xffd28a, -1.70, 31);
 
-    /* ── 다리 산책로(데크) · 난간 · 아치 · 가로등 ── */
-    add(B(16.4, 0.3, 5.6), M.deck, 0, -0.15, 1.75);
-    add(B(16.4, 0.06, 0.18), M.warn, 0, 0.005, -0.82);
-    for (let i = 0; i <= 12; i++) {
-      const px = -7.2 + i * 1.2;
+    /* ── 다리 산책로(데크) · 난간 · 아치 · 가로등 — v4.12.0 · 2× 확장 (좌우 31.4m · 깊이 9.6m) ── */
+    add(B(31.4, 0.3, 9.6), M.deck, 0, -0.15, 3.75);
+    add(B(31.4, 0.06, 0.18), M.warn, 0, 0.005, -0.82);
+    for (let i = 0; i <= 25; i++) {
+      const px = -15.0 + i * 1.2;
       add(B(0.08, 1.0, 0.08), M.rail, px, 0.5, -0.95);
       if (i % 2 === 0) add(SP(0.07, 8, 6), M.bulb, px, 1.06, -0.95);
     }
-    add(B(15.2, 0.075, 0.1), M.rail, 0, 1.0, -0.95);
-    add(B(15.2, 0.05, 0.06), M.rail, 0, 0.55, -0.95);
-    add(B(15.2, 0.26, 0.16), M.deckDark, 0, 0.13, -0.95);
+    add(B(30.4, 0.075, 0.1), M.rail, 0, 1.0, -0.95);
+    add(B(30.4, 0.05, 0.06), M.rail, 0, 0.55, -0.95);
+    add(B(30.4, 0.26, 0.16), M.deckDark, 0, 0.13, -0.95);
 
     const archG = new THREE.TorusGeometry(3.0, 0.14, 8, 36, Math.PI);
-    [-6, 0, 6].forEach((cx) => {
+    [-12, -6, 0, 6, 12].forEach((cx) => {
       const a = new THREE.Mesh(archG, M.steel); a.position.set(cx, 0.15, -1.22); scene.add(a);
       for (let i = 1; i < 8; i++) {
         const ang = (i / 8) * Math.PI;
         add(SP(0.075, 8, 6), M.archBulb, cx + Math.cos(ang) * 3.0, 0.15 + Math.sin(ang) * 3.0, -1.16);
       }
     });
-    [-6, -2, 2, 6].forEach((lx, i) => {
+    [-14, -10, -6, -2, 2, 6, 10, 14].forEach((lx, i) => {
       add(C(0.07, 0.09, 3.5, 8), M.post, lx, 1.75, 3.75);
       add(B(0.9, 0.07, 0.07), M.post, lx - 0.35, 3.5, 3.55, 0, 0, 0.12);
       add(SP(0.16, 10, 8), M.bulb, lx - 0.72, 3.44, 3.36);
@@ -15041,8 +15256,8 @@
     const potHandle = new THREE.Mesh(C(0.035, 0.035, 0.5, 8), M.woodDark); potHandle.position.set(0, 0.16, 0.36); potHandle.rotation.x = Math.PI / 2; potG.add(potHandle);
     const potBurner = new THREE.Mesh(C(0.24, 0.28, 0.05, 14), new THREE.MeshBasicMaterial({ color: 0xff8a3a, transparent: true, opacity: 0.85 })); potBurner.position.y = 0.01; potG.add(potBurner);
     const strBulbs = [];
-    for (let i = 0; i < 18; i++) {
-      const k = i / 17, sx = -6.4 + k * 12.8;
+    for (let i = 0; i < 30; i++) {
+      const k = i / 29, sx = -14.4 + k * 28.8;
       const sy = 3.35 - Math.sin(k * Math.PI) * 0.5;
       const bm2 = new THREE.MeshBasicMaterial({ color: i % 3 === 0 ? 0xffd27a : i % 3 === 1 ? 0xffe9b0 : 0xffc06a });
       const b2 = new THREE.Mesh(SP(0.075, 8, 6), bm2); b2.position.set(sx, sy, 3.55); scene.add(b2);
@@ -15069,7 +15284,46 @@
     const canTop = new THREE.Mesh(C(0.07, 0.085, 0.03, 12), new THREE.MeshStandardMaterial({ color: 0xd8e2f0, metalness: 0.8, roughness: 0.25 })); canTop.position.y = 0.13; canG.add(canTop);
     const canGlowMat = new THREE.SpriteMaterial({ map: glowT, color: 0x9fe0ff, transparent: true, opacity: 0.7, depthWrite: false, blending: THREE.AdditiveBlending });
     const canGlow = new THREE.Sprite(canGlowMat); canGlow.scale.set(1.2, 1.2, 1); canG.add(canGlow);
-    const wRig = spWeatherRig(THREE, scene, { getMode: function () { return W.weather || 'clear'; }, renderer: renderer, exposure: renderer.toneMappingExposure, rainBox: { x0: -8, x1: 8, y0: 1, y1: 13, z0: -8, z1: 4 }, fwBox: { x0: -5.5, x1: 5.5, y0: 6, y1: 10, z0: -6, z1: -1 }, rainCount: 380, fwCount: 2000, fwSize: 1.3, mirrorY: -1.75 });
+    const wRig = spWeatherRig(THREE, scene, { getMode: function () { return W.weather || 'clear'; }, renderer: renderer, exposure: renderer.toneMappingExposure, rainBox: { x0: -15.5, x1: 15.5, y0: 1, y1: 13, z0: -8, z1: 8.6 }, fwBox: { x0: -5.5, x1: 5.5, y0: 6, y1: 10, z0: -6, z1: -1 }, rainCount: 380, fwCount: 2000, fwSize: 1.3, mirrorY: -1.75 });
+
+    /* ══ v4.12.0 · 2× 확장 한강 강변공원 — 데크 뒤쪽( z 8.5..22 ) 산책로·잔디·벤치·가로수·화분·가로등·원경 (항공뷰에서 검은 허공 방지) ══ */
+    {
+      const parkM = new THREE.MeshStandardMaterial({ color: 0x1d3324, roughness: 0.96 });
+      const pathM = new THREE.MeshStandardMaterial({ color: 0x3a3f48, roughness: 0.9 });
+      add(B(72, 0.3, 14), parkM, 0, -0.17, 15.6);
+      add(B(36, 0.05, 2.6), pathM, 0, -0.01, 12.0);
+      add(B(2.6, 0.05, 9.2), pathM, 0, -0.01, 17.6);
+      add(B(30.8, 0.12, 0.5), new THREE.MeshStandardMaterial({ color: 0x2a303c, roughness: 0.85 }), 0, 0.05, 8.75);
+      /* 벤치 2개 (충돌 판정과 같은 자리) */
+      [8.5, -8.5].forEach((bx) => {
+        const bg = new THREE.Group(); bg.position.set(bx, 0, 6.95); scene.add(bg);
+        const s = new THREE.Mesh(B(2.0, 0.12, 0.6), M.wood); s.position.y = 0.52; bg.add(s);
+        const bk = new THREE.Mesh(B(2.0, 0.55, 0.1), M.wood); bk.position.set(0, 0.86, 0.3); bg.add(bk);
+        [-0.85, 0.85].forEach((dx) => { const lg = new THREE.Mesh(B(0.1, 0.5, 0.55), M.woodDark); lg.position.set(dx, 0.25, 0); bg.add(lg); });
+      });
+      /* 화분 4개 */
+      [[-12.5, 10.2], [12.5, 10.2], [-12.5, 18.2], [12.5, 18.2]].forEach(([px2, pz2]) => {
+        add(C(0.42, 0.34, 0.55, 12), new THREE.MeshStandardMaterial({ color: 0x5a4030, roughness: 0.9 }), px2, 0.28, pz2);
+        add(SP(0.52, 12, 9), new THREE.MeshStandardMaterial({ color: 0x245c3a, roughness: 0.9 }), px2, 0.92, pz2);
+      });
+      /* 가로수 — 봄 벚꽃 나무 줄 */
+      const trM = new THREE.MeshStandardMaterial({ color: 0x3a2a1c, roughness: 0.9 });
+      const blM = new THREE.MeshStandardMaterial({ color: 0xd98aa8, emissive: 0x5a2a3a, emissiveIntensity: 0.35, roughness: 0.85 });
+      const blM2 = new THREE.MeshStandardMaterial({ color: 0xf0b8cc, emissive: 0x6a3446, emissiveIntensity: 0.3, roughness: 0.85 });
+      [[-20, 11], [-24, 17], [-28, 8], [-31, 22], [20, 11], [24, 17], [28, 8], [31, 22], [-14, 20], [14, 20], [-6, 20.6], [6, 20.6], [-34, 14], [34, 14], [-38, 20], [38, 20], [0, 22.5]].forEach(([tx, tz], i) => {
+        const h = 2.3 + (i % 3) * 0.6;
+        add(C(0.16, 0.22, h, 8), trM, tx, h / 2, tz);
+        add(SP(1.25 + (i % 2) * 0.35, 12, 9), i % 2 ? blM : blM2, tx, h + 0.7, tz);
+        add(SP(0.85, 10, 8), blM2, tx + 0.7, h + 0.25, tz - 0.4);
+      });
+      /* 공원 가로등 4개 */
+      [[-10, 14], [10, 14], [-18, 9.5], [18, 9.5]].forEach(([lx2, lz2]) => {
+        add(C(0.07, 0.1, 3.4, 8), M.post, lx2, 1.7, lz2);
+        add(SP(0.15, 10, 8), M.bulb, lx2, 3.45, lz2);
+        const gm = new THREE.SpriteMaterial({ map: glowT, color: 0xffd9a0, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending });
+        const gs = new THREE.Sprite(gm); gs.scale.set(2.4, 2.4, 1); gs.position.set(lx2, 3.45, lz2); scene.add(gs);
+      });
+    }
 
     /* ── 3D 천사 · 3D 동자승 (난간 서보기 반전) · 안전매트 ── */
     const angelMats = {
@@ -15231,18 +15485,9 @@
       chorusPoseRig(rig, c, t, ph);
     }
 
-    /* v4.10.1 · 자유 카메라 */
-    const fcCam = spFreeCam(THREE, canvas, { minAbs: 3.2, maxAbs: 40 });
-    const camBase = new THREE.Vector3(); const camTarget = new THREE.Vector3();
-    function fit() {
-      const a = D.w / Math.max(1, D.h);
-      camera.aspect = a;
-      if (a >= 1.25) { camera.fov = 46; camera.position.set(0, 4.8, 12.0); camTarget.set(0, 2.3, -4.5); }
-      else if (a >= 0.85) { camera.fov = 50; camera.position.set(0, 5.8, 14.0); camTarget.set(0, 2.2, -4.5); }
-      else { camera.fov = 54; camera.position.set(0, 7.0, 16.5); camTarget.set(0, 2.1, -4.0); }
-      camBase.copy(camera.position); camera.lookAt(camTarget);
-      camera.updateProjectionMatrix();
-    }
+    /* v4.12.0 · GTA 3인칭 추격 카메라 — 캐릭터 뒤·위 부드러운 follow · 핀치줌(3.8~33) · 항공뷰(maxEl ≈ 81°) · 피치와 거리 완전 분리 */
+    const gta = spGtaFollow(THREE, canvas, { heading: Math.PI, dist: 8.0, el: 0.34, fov: 46, ty: 1.3, minDist: 3.8, maxDist: 33 });
+    function fit() { gta.setAspect(D.w / Math.max(1, D.h)); camera.aspect = D.w / Math.max(1, D.h); camera.updateProjectionMatrix(); }
 
     /* v4.11.0 · 🌐 실시간 멀티플레이어 — 원격 유저 3D 아바타(공용 리그 · 코디) + 펫 */
     const remotes = spMakeRemoteKit(THREE, scene, {
@@ -15268,10 +15513,11 @@
       npcAuraInfo() { return npcAuraInfo(W.npcs); },
       fireworks() { try { wRig.burst(0, 8.5, 2, 60); wRig.burst(-3.2, 9.0, -2, 55); wRig.burst(3.2, 9.2, 1, 55); } catch (_) {} },
       avatarInfo() { const r = rigs[0]; return { cloth: r.cloth.color.getHexString(), hair: r.hairMat ? r.hairMat.color.getHexString() : '', acc: r.acc ? { headset: r.acc.headset.visible, glasses: r.acc.glasses.visible, sun: r.acc.sun.visible, crown: r.acc.crown.visible } : null }; },
-      camZoom(f) { fcCam.zoomBy(f); },
-      camReset() { fcCam.reset(); },
-      camState() { return { yaw: Math.round(fcCam.yaw * 100) / 100, pitch: Math.round(fcCam.pitch * 100) / 100, zoom: Math.round(fcCam.zoom * 100) / 100 }; },
-      getYaw() { return fcCam.getYaw(); },
+      camZoom(f) { gta.zoomBy(f); },
+      camReset() { gta.reset(); },
+      camState() { return gta.state(); },
+      getYaw() { return gta.fc.getYaw(); },
+      getHeading() { return gta.heading(); },
       dispose() { spKillGl(renderer, scene); },
       snap() { try { api.render(0.016); } catch (_) {} return canvas; },
       remoteAdd(id, info) { return remotes.add(id, info); },
@@ -15440,7 +15686,8 @@
           } else canG.visible = false;
         } else canG.visible = false;
         wRig.update(dt || 0.016, t);
-        fcCam.update(dt || 0.016); fcCam.apply(camera, camBase, camTarget);
+        gta.update(dt || 0.016, W.player.x, W.player.z, { dir: W.player.dir, moving: W.player.moving });
+        gta.apply(camera, dt || 0.016);
         renderer.render(scene, camera);
       },
     };
@@ -15772,19 +16019,20 @@
       if (wantMove && W.act === 'stare') { W.act = ''; W.actT = 0; }
       if (W.railOn) {
         /* 난간 앞으로 걸어가 손을 얹고 서기 */
-        p.x += (clamp(p.x, -6.2, 6.2) - p.x) * Math.min(1, dt * 4);
+        p.x += (clamp(p.x, -14.4, 14.4) - p.x) * Math.min(1, dt * 4);
         p.z += (HG_RAIL_Z - p.z) * Math.min(1, dt * 4.5);
         p.dir += chAngleDelta(Math.PI, p.dir) * Math.min(1, dt * 8);
         p.moving = Math.abs(HG_RAIL_Z - p.z) > 0.04;
         if (p.moving) p.walk += dt * 8;
       } else if (wantMove) {
         const k = Math.min(1, m) / m;
-        const cyaw = (view && view.getYaw) ? view.getYaw() : 0;
-        const iw = spJoyToWorld(ix * k, iz * k, cyaw);
+        /* v4.12.0 · 카메라 수평 방향(getHeading) 기준 이동 — 조이스틱 좌/우/뒤로 카메라가 휘둘리지 않는다 */
+        const head = (view && view.getHeading) ? view.getHeading() : Math.PI;
+        const iw = spJoyToWorld(ix * k, iz * k, head - Math.PI);
         const dx = iw.x * 3.1 * dt, dz = iw.z * 3.1 * dt;
         if (dx) { const nx = p.x + dx; if (!hgCollides(nx, p.z)) p.x = nx; }
         if (dz) { const nz = p.z + dz; if (!hgCollides(p.x, nz)) p.z = nz; }
-        p.dir += chAngleDelta(Math.atan2(iw.x, iw.z), p.dir) * Math.min(1, dt * 11);
+        p.dir += chAngleDelta(Math.atan2(iw.x, iw.z), p.dir) * Math.min(1, dt * 5.5);
         p.moving = true; p.walk += dt * 9.5 * Math.max(0.45, Math.min(1, m));
       } else { p.moving = false; }
       p.sit += ((W.act === 'stare' ? 1 : 0) - p.sit) * Math.min(1, dt * 6);
@@ -16130,7 +16378,8 @@
      + NPC 4명 · 6액션(🍹 칵테일 · 😎 선베드 · 🌺 훌라춤 · 🏄 서핑보드 · 📸 인생샷 · 🔥 캠프파이어)
      + 🎮 미니게임 🏄 서핑 파도 타기(5콤보 클리어 ★) · 날씨=축제면 하와이의 밤(별·불꽃놀이)
      ══════════════════════════════════════════════════════════════════ */
-  const HW_BOUNDS = { xMin: -6.2, xMax: 6.2, zMin: -0.6, zMax: 3.9 };
+  /* v4.12.0 · 2× 확장 하와이(익절 해변) — x 좌우(-13..13) · z 앞뒤(바다 -0.6 .. 해변 입구 14.4) */
+  const HW_BOUNDS = { xMin: -13.0, xMax: 13.0, zMin: -0.6, zMax: 14.4 };
   const HW_START = { x: 0, z: 2.5, dir: Math.PI };
   const HW_BAR = { x: -4.6, z: 0.7 };
   const HW_BED = { x: 2.9, z: 3.42 };
@@ -16200,7 +16449,7 @@
           x.stroke();
         }
       });
-      tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(5, 3);
+      tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(10, 5);
       return tx;
     }
     function oceanTex() {
@@ -16329,9 +16578,9 @@
     const moonGlowMat = new THREE.SpriteMaterial({ map: glowT, color: 0xdfe8ff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
     const moonGlow = new THREE.Sprite(moonGlowMat); moonGlow.scale.set(13, 13, 1); moonGlow.position.set(-14, 22, -88); scene.add(moonGlow);
 
-    /* ── 🏖️ 모래사장 + 🌊 에메랄드 바다 ── */
-    add(B(30, 0.5, 12.2), M.sand, 0, -0.25, 4.25);              /* 모래 (z -1.85 .. 10.35 · 윗면 y=0) */
-    add(B(30, 0.06, 1.5), M.wetSand, 0, -0.035, -1.55);          /* 젖은 모래 경계 */
+    /* ── 🏖️ 모래사장 + 🌊 에메랄드 바다 — v4.12.0 · 2× 확장 (좌우 62m · 깊이 22m) ── */
+    add(B(62, 0.5, 22), M.sand, 0, -0.25, 9.15);              /* 모래 (z -1.85 .. 20.15 · 윗면 y=0) */
+    add(B(62, 0.06, 1.5), M.wetSand, 0, -0.035, -1.55);          /* 젖은 모래 경계 */
     const oTex = oceanTex();
     const oGeo = new THREE.PlaneGeometry(140, 70, 40, 22);
     const oBase = Float32Array.from(oGeo.attributes.position.array);
@@ -16343,21 +16592,21 @@
     const waves = [];
     for (let i = 0; i < 3; i++) {
       const fm = new THREE.MeshBasicMaterial({ map: foamT, transparent: true, opacity: 0, depthWrite: false, color: 0xffffff });
-      const w = new THREE.Mesh(new THREE.PlaneGeometry(30, 1.15), fm);
+      const w = new THREE.Mesh(new THREE.PlaneGeometry(62, 1.15), fm);
       w.rotation.x = -Math.PI / 2; w.position.set(0, -0.205, -6); scene.add(w);
       waves.push({ m: w, mat: fm, off: i / 3 });
     }
     const shoreFoamMat = new THREE.MeshBasicMaterial({ map: foamT, transparent: true, opacity: 0.55, depthWrite: false });
-    const shoreFoam = new THREE.Mesh(new THREE.PlaneGeometry(30, 0.55), shoreFoamMat); shoreFoam.rotation.x = -Math.PI / 2; shoreFoam.position.set(0, -0.19, -1.86); scene.add(shoreFoam);
+    const shoreFoam = new THREE.Mesh(new THREE.PlaneGeometry(62, 0.55), shoreFoamMat); shoreFoam.rotation.x = -Math.PI / 2; shoreFoam.position.set(0, -0.19, -1.86); scene.add(shoreFoam);
     const surfSpray = [];
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 14; i++) {
       const sm = new THREE.SpriteMaterial({ map: glowT, color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
-      const s = new THREE.Sprite(sm); s.scale.set(1.4, 0.8, 1); s.position.set(-8 + i * 1.8, 0.1, -1.8); scene.add(s); surfSpray.push({ s: s, m: sm, ph: i / 10 });
+      const s = new THREE.Sprite(sm); s.scale.set(1.4, 0.8, 1); s.position.set(-16 + i * 2.45, 0.1, -1.8); scene.add(s); surfSpray.push({ s: s, m: sm, ph: i / 14 });
     }
     /* 바다 반짝임 포인트 */
     const spN = 90; const spPos = new Float32Array(spN * 3); const spBase = [];
     for (let i = 0; i < spN; i++) {
-      const b = { x: (srnd() * 2 - 1) * 22, z: -2.4 - srnd() * 30, y: -0.2, ph: srnd() * 6.28, sp: 0.6 + srnd() * 1.6 };
+      const b = { x: (srnd() * 2 - 1) * 34, z: -2.4 - srnd() * 30, y: -0.2, ph: srnd() * 6.28, sp: 0.6 + srnd() * 1.6 };
       spBase.push(b); spPos[i * 3] = b.x; spPos[i * 3 + 1] = b.y; spPos[i * 3 + 2] = b.z;
     }
     const spGeo = new THREE.BufferGeometry(); spGeo.setAttribute('position', new THREE.BufferAttribute(spPos, 3));
@@ -16400,6 +16649,12 @@
     mkPalm(1.4, -1.6, 4.3, -0.4, 3);
     mkPalm(5.6, -1.0, 4.8, 0.9, 4);
     mkPalm(6.4, 1.6, 3.6, -0.7, 5);
+    /* v4.12.0 · 2× 확장 — 해변 좌우·뒤쪽 야자수 10그루 추가 */
+    mkPalm(-11.5, -0.9, 4.5, 0.7, 6); mkPalm(-15.5, 1.8, 3.8, -0.5, 7);
+    mkPalm(12.0, -1.0, 4.7, -0.8, 8); mkPalm(16.0, 1.4, 4.0, 0.6, 9);
+    mkPalm(-9.5, 6.0, 4.2, 0.5, 10); mkPalm(9.8, 6.5, 4.6, -0.6, 11);
+    mkPalm(-14.5, 8.5, 4.0, 0.4, 12); mkPalm(14.8, 9.0, 4.3, -0.5, 13);
+    mkPalm(-4.5, 9.8, 4.4, 0.6, 14); mkPalm(4.2, 10.2, 4.0, -0.4, 15);
 
     /* ── 🍹 선셋 티키 바 (ALOHA 네온) — HW_BAR ── */
     const barG = new THREE.Group(); barG.position.set(HW_BAR.x, 0, HW_BAR.z); scene.add(barG);
@@ -16470,6 +16725,54 @@
     const embers = new THREE.Points(embGeo, embMat); embers.frustumCulled = false; scene.add(embers);
     const embBase = []; for (let i = 0; i < embN; i++) embBase.push({ ph: i / embN, a: srnd() * 6.28, r: 0.08 + srnd() * 0.22 });
 
+    /* ══ v4.12.0 · 2× 확장 하와이 해변 소품 — 티키 오두막 2·선베드·파라솔·타월·서핑보드 거치대·원경 섬·요트 (항공뷰 구성) ══ */
+    {
+      /* 티키 오두막 2채 */
+      [[-11.5, 3.4, 0.3], [11.8, 4.6, -0.35]].forEach(([hx, hz, ry]) => {
+        const g = new THREE.Group(); g.position.set(hx, 0, hz); g.rotation.y = ry; scene.add(g);
+        [[-0.9, -0.9], [0.9, -0.9], [-0.9, 0.9], [0.9, 0.9]].forEach(([px, pz]) => { const p = new THREE.Mesh(C(0.08, 0.1, 2.1, 8), M.woodDark); p.position.set(px, 1.05, pz); g.add(p); });
+        const rf = new THREE.Mesh(CN(1.8, 1.05, 10), M.thatch); rf.position.set(0, 2.6, 0); rf.scale.set(1.15, 1, 0.95); g.add(rf);
+        const tb = new THREE.Mesh(B(1.1, 0.08, 0.6), M.bar); tb.position.set(0, 0.86, 0.2); g.add(tb);
+        [-0.5, 0.5].forEach((dx) => { const lg = new THREE.Mesh(C(0.05, 0.06, 0.86, 6), M.woodDark); lg.position.set(dx, 0.43, 0.2); g.add(lg); });
+      });
+      /* 추가 선베드 + 파라솔 2세트 */
+      [[-12.3, 6.2], [12.3, 7.4]].forEach(([bx, bz]) => {
+        const g = new THREE.Group(); g.position.set(bx, 0, bz); scene.add(g);
+        const base = new THREE.Mesh(B(0.78, 0.12, 1.5), M.cushion); base.position.set(0, 0.42, 0.05); g.add(base);
+        const back = new THREE.Mesh(B(0.78, 0.1, 0.86), M.cushion); back.position.set(0, 0.68, -0.88); back.rotation.x = 0.72; g.add(back);
+        add(C(0.05, 0.06, 2.6, 8), M.steel, bx + 1.0, 1.3, bz);
+        const pa = new THREE.Mesh(CN(1.45, 0.5, 16, 1, true), M.parasol); pa.position.set(bx + 1.0, 2.65, bz); pa.rotation.z = -0.08; scene.add(pa);
+      });
+      /* 비치 타월 4장 */
+      const towCols = [0xff6a8a, 0x2fb7b0, 0xffc34a, 0x7a8cf0];
+      [[-2.8, 5.4, 0.3], [1.8, 6.2, -0.2], [-7.2, 4.4, 0.5], [7.4, 8.2, -0.4]].forEach(([tx, tz, rz], i) => {
+        const tm = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 1.7), new THREE.MeshStandardMaterial({ map: stripeTex(['#ffffff', '#' + towCols[i].toString(16).padStart(6, '0')]), roughness: 0.9, side: THREE.DoubleSide }));
+        tm.rotation.x = -Math.PI / 2; tm.rotation.z = rz; tm.position.set(tx, 0.02, tz); scene.add(tm);
+      });
+      /* 서핑보드 거치대 3개 */
+      [[-7.8, 1.6], [-8.6, 2.0], [8.4, 2.2]].forEach(([sx, sz], i) => {
+        const b = mkBoard([['#ff8a3c', '#1fb5b0', '#ffe066'], ['#7a5cff', '#ff6a9a', '#ffe066'], ['#2fb7b0', '#ffffff', '#ff8a3c']][i], 1.8);
+        b.position.set(sx, 0.92, sz); b.rotation.z = 0.1; b.rotation.y = 0.5 + i * 0.4; scene.add(b);
+      });
+      /* 해변 바위·작은 조약돌 */
+      const rkM = new THREE.MeshStandardMaterial({ color: 0x6a6a72, roughness: 0.9 });
+      [[-16.5, 2.5, 0.7], [-17.2, 3.4, 0.45], [16.8, 3.0, 0.8], [17.6, 2.2, 0.5], [-15.5, -1.2, 0.55], [15.6, -1.3, 0.6]].forEach(([rx, rz, rs]) => {
+        const rk = new THREE.Mesh(new THREE.IcosahedronGeometry(rs, 0), rkM); rk.position.set(rx, rs * 0.35, rz); rk.scale.y = 0.7; rk.rotation.y = rx; scene.add(rk);
+      });
+      /* 원경 섬들 — 해변 뒤쪽·좌우 지평선에 보라·주황 실루엣 */
+      const islA = new THREE.MeshStandardMaterial({ color: 0x3a2a5a, roughness: 0.95 });
+      const islB = new THREE.MeshStandardMaterial({ color: 0x4a3166, roughness: 0.95 });
+      [[-26, 31, 15, 7], [6, 35, 22, 9], [30, 30, 13, 6], [-44, 10, 14, 6], [45, 8, 12, 5], [-30, -34, 12, 5], [34, -38, 14, 6]].forEach(([ix, iz, iw, ih], i) => {
+        const isl = new THREE.Mesh(CN(iw, ih, 6), i % 2 ? islA : islB); isl.position.set(ix, ih / 2 - 0.4, iz); isl.scale.set(1, 1, 0.6); scene.add(isl);
+      });
+      /* 바다 위 요트 3척 */
+      [[-22, -16, 0.5], [12, -24, -0.4], [26, -12, 0.8]].forEach(([bx, bz, ry]) => {
+        const yg = new THREE.Group(); yg.position.set(bx, -0.1, bz); yg.rotation.y = ry; scene.add(yg);
+        const hull = new THREE.Mesh(B(2.4, 0.4, 0.8), M.white); hull.position.y = 0.2; yg.add(hull);
+        const mast = new THREE.Mesh(C(0.04, 0.04, 2.4, 6), M.woodDark); mast.position.y = 1.5; yg.add(mast);
+        const sail = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.8), new THREE.MeshBasicMaterial({ color: 0xfff4e0, side: THREE.DoubleSide })); sail.position.set(0.56, 1.7, 0); yg.add(sail);
+      });
+    }
     /* ── 조명 ── */
     scene.add(new THREE.AmbientLight(0xffd9c0, 0.95));
     scene.add(new THREE.HemisphereLight(0xffc900, 0x2a6a7a, 0.75));
@@ -16584,18 +16887,9 @@
       chorusPoseRig(rig, c, t, ph);
     }
 
-    /* 자유 카메라 */
-    const fcCam = spFreeCam(THREE, canvas, { minAbs: 3.2, maxAbs: 42 });
-    const camBase = new THREE.Vector3(); const camTarget = new THREE.Vector3();
-    function fit() {
-      const a = D.w / Math.max(1, D.h);
-      camera.aspect = a;
-      if (a >= 1.25) { camera.fov = 46; camera.position.set(0, 4.9, 12.4); camTarget.set(0, 2.3, -3.6); }
-      else if (a >= 0.85) { camera.fov = 50; camera.position.set(0, 5.8, 14.2); camTarget.set(0, 2.2, -3.6); }
-      else { camera.fov = 54; camera.position.set(0, 6.9, 16.4); camTarget.set(0, 2.1, -3.2); }
-      camBase.copy(camera.position); camera.lookAt(camTarget);
-      camera.updateProjectionMatrix();
-    }
+    /* v4.12.0 · GTA 3인칭 추격 카메라 — 캐릭터 뒤·위 부드러운 follow · 핀치줌(3.8~34) · 항공뷰(maxEl ≈ 81°) · 피치와 거리 완전 분리 */
+    const gta = spGtaFollow(THREE, canvas, { heading: Math.PI, dist: 8.0, el: 0.34, fov: 46, ty: 1.3, minDist: 3.8, maxDist: 34 });
+    function fit() { gta.setAspect(D.w / Math.max(1, D.h)); camera.aspect = D.w / Math.max(1, D.h); camera.updateProjectionMatrix(); }
 
     /* 🌐 실시간 멀티플레이어 원격 아바타 */
     const remotes = spMakeRemoteKit(THREE, scene, {
@@ -16604,7 +16898,7 @@
     });
 
     /* 🌤️ 날씨 리그 — 비 / 축제(하와이의 밤·불꽃놀이) */
-    const wRig = spWeatherRig(THREE, scene, { getMode: function () { return W.weather || 'clear'; }, renderer: renderer, exposure: renderer.toneMappingExposure, rainBox: { x0: -8, x1: 8, y0: 1, y1: 13, z0: -8, z1: 4 }, fwBox: { x0: -6, x1: 6, y0: 6.5, y1: 11, z0: -16, z1: -9 }, rainCount: 300, fwCount: 1500, fwSize: 1.2 });
+    const wRig = spWeatherRig(THREE, scene, { getMode: function () { return W.weather || 'clear'; }, renderer: renderer, exposure: renderer.toneMappingExposure, rainBox: { x0: -16, x1: 16, y0: 1, y1: 13, z0: -8, z1: 16 }, fwBox: { x0: -6, x1: 6, y0: 6.5, y1: 11, z0: -16, z1: -9 }, rainCount: 300, fwCount: 1500, fwSize: 1.2 });
 
     let nightK = 0;
     const api = {
@@ -16625,10 +16919,11 @@
       npcAuraInfo() { return npcAuraInfo(W.npcs); },
       fireworks() { try { wRig.burst(-3, 8.4, -11, 70, 1); wRig.burst(2.6, 8.8, -12, 70, 2); wRig.burst(0, 9.4, -13, 80, 0); } catch (_) {} },
       avatarInfo() { const r = rigs[0]; return { cloth: r.cloth.color.getHexString(), hair: r.hairMat ? r.hairMat.color.getHexString() : '', acc: r.acc ? { headset: r.acc.headset.visible, glasses: r.acc.glasses.visible, sun: r.acc.sun.visible, crown: r.acc.crown.visible } : null }; },
-      camZoom(f) { fcCam.zoomBy(f); },
-      camReset() { fcCam.reset(); },
-      camState() { return { yaw: Math.round(fcCam.yaw * 100) / 100, pitch: Math.round(fcCam.pitch * 100) / 100, zoom: Math.round(fcCam.zoom * 100) / 100 }; },
-      getYaw() { return fcCam.getYaw(); },
+      camZoom(f) { gta.zoomBy(f); },
+      camReset() { gta.reset(); },
+      camState() { return gta.state(); },
+      getYaw() { return gta.fc.getYaw(); },
+      getHeading() { return gta.heading(); },
       dispose() { spKillGl(renderer, scene); },
       snap() { try { api.render(0.016); } catch (_) {} return canvas; },
       remoteAdd(id, info) { return remotes.add(id, info); },
@@ -16775,7 +17070,8 @@
         }
         /* 🌤️ 날씨 리그 갱신 */
         wRig.update(d, t);
-        fcCam.update(d); fcCam.apply(camera, camBase, camTarget);
+        gta.update(d, W.player.x, W.player.z, { dir: W.player.dir, moving: W.player.moving });
+        gta.apply(camera, d);
         renderer.render(scene, camera);
       },
     };
@@ -17097,12 +17393,13 @@
         if (p.moving) p.walk += dt * 8;
       } else if (wantMove) {
         const k = Math.min(1, m) / m;
-        const cyaw = (view && view.getYaw) ? view.getYaw() : 0;
-        const iw = spJoyToWorld(ix * k, iz * k, cyaw);
+        /* v4.12.0 · 카메라 수평 방향(getHeading) 기준 이동 — 조이스틱 좌/우/뒤로 카메라가 휘둘리지 않는다 */
+        const head = (view && view.getHeading) ? view.getHeading() : Math.PI;
+        const iw = spJoyToWorld(ix * k, iz * k, head - Math.PI);
         const dx = iw.x * 3.1 * dt, dz = iw.z * 3.1 * dt;
         if (dx) { const nx = p.x + dx; if (!hwCollides(nx, p.z)) p.x = nx; }
         if (dz) { const nz = p.z + dz; if (!hwCollides(p.x, nz)) p.z = nz; }
-        p.dir += chAngleDelta(Math.atan2(iw.x, iw.z), p.dir) * Math.min(1, dt * 11);
+        p.dir += chAngleDelta(Math.atan2(iw.x, iw.z), p.dir) * Math.min(1, dt * 5.5);
         p.moving = true; p.walk += dt * 9.5 * Math.max(0.45, Math.min(1, m));
       } else { p.moving = false; }
       p.cheer += ((W.act === 'cheer' ? 1 : 0) - p.cheer) * Math.min(1, dt * 7);
@@ -17423,7 +17720,8 @@
      + NPC 4명 · 6액션(📦 박스 · 📰 신문지 · 🍜 컵라면 · 🔥 드럼통 · 🐱 길냥이 · 😭 깡통 흔들기)
      + 🎮 미니게임 🪙 동전 줍기(5콤보 클리어 ★) · 🌧️ 하락장이면 빗줄기 더 굵고 슬픈 빗소리 강화
      ══════════════════════════════════════════════════════════════════ */
-  const ST_BOUNDS = { xMin: -5.2, xMax: 5.2, zMin: -1.6, zMax: 3.8 };
+  /* v4.12.0 · 2× 확장 길바닥 깡통촌 — x 좌우(-12..12) · z 앞뒤(-1.6 .. 골목 끝 18.5) */
+  const ST_BOUNDS = { xMin: -12.0, xMax: 12.0, zMin: -1.6, zMax: 18.5 };
   const ST_START = { x: 0.2, z: 2.7, dir: Math.PI };
   const ST_BOX = { x: -3.3, z: 1.15 };
   const ST_DRUM = { x: 2.5, z: 0.75 };
@@ -17447,6 +17745,11 @@
     if (x < ST_BOUNDS.xMin || x > ST_BOUNDS.xMax || z < ST_BOUNDS.zMin || z > ST_BOUNDS.zMax) return true;
     if (Math.hypot(x - ST_DRUM.x, z - ST_DRUM.z) < 0.62) return true;                    /* 드럼통 불 */
     if (x > 3.2 && x < 4.1 && z > -0.6 && z < 0.5) return true;                         /* 쓰레기통 */
+    /* v4.12.0 · 2× 확장 — 판자집 4채 */
+    if (x > -9.9 && x < -7.3 && z > 7.5 && z < 9.7) return true;
+    if (x > 7.1 && x < 9.7 && z > 9.5 && z < 11.7) return true;
+    if (x > -7.5 && x < -4.9 && z > 13.9 && z < 16.1) return true;
+    if (x > 5.3 && x < 7.9 && z > 15.3 && z < 17.5) return true;
     return false;
   }
 
@@ -17582,8 +17885,8 @@
     const sMat = new THREE.PointsMaterial({ color: 0xe4ebff, size: 0.55, transparent: true, opacity: 0.85, depthWrite: false, sizeAttenuation: true });
     const stars = new THREE.Points(sGeo, sMat); stars.frustumCulled = false; scene.add(stars);
     /* 좌우 건물 벽 + 멀리 건물 실루엣 */
-    const wallL = add(B(0.5, 9, 16), new THREE.MeshStandardMaterial({ map: brickTex(2), color: 0x9aa0b4, roughness: 0.9 }), -7.4, 4.5, 1.5);
-    const wallR = add(B(0.5, 9, 16), new THREE.MeshStandardMaterial({ map: brickTex(5), color: 0x9aa0b4, roughness: 0.9 }), 7.4, 4.5, 1.5);
+    const wallL = add(B(0.5, 9, 31), new THREE.MeshStandardMaterial({ map: brickTex(2), color: 0x9aa0b4, roughness: 0.9 }), -13.2, 4.5, 8.4);
+    const wallR = add(B(0.5, 9, 31), new THREE.MeshStandardMaterial({ map: brickTex(5), color: 0x9aa0b4, roughness: 0.9 }), 13.2, 4.5, 8.4);
     /* v4.11.9 · 뒷골목 벽 — 단색 검정 대신 은은한 벽돌·불 꺼진/켜진 창이 있는 얇은 배경 텍스처 */
     function alleyWallTex() {
       const tx = sp3Tex(THREE, 512, 128, (x) => {
@@ -17605,32 +17908,32 @@
       try { if (THREE.SRGBColorSpace) tx.colorSpace = THREE.SRGBColorSpace; } catch (_) {}
       return tx;
     }
-    add(B(30, 7, 0.5), new THREE.MeshBasicMaterial({ map: alleyWallTex(), color: 0xffffff }), 0, 3.5, -7.5);
-    for (let i = 0; i < 8; i++) {
+    add(B(60, 7, 0.5), new THREE.MeshBasicMaterial({ map: alleyWallTex(), color: 0xffffff }), 0, 3.5, -7.5);
+    for (let i = 0; i < 12; i++) {
       const bw = 2.4 + srnd() * 2.0, bh = 4 + srnd() * 7;
-      const bm = add(B(bw, bh, 1.2), new THREE.MeshBasicMaterial({ color: i % 2 ? 0x131d36 : 0x18233e }), -12 + i * 3.5, bh / 2 - 0.6, -9 - srnd() * 3);
+      const bm = add(B(bw, bh, 1.2), new THREE.MeshBasicMaterial({ color: i % 2 ? 0x131d36 : 0x18233e }), -28 + i * 5.0, bh / 2 - 0.6, -9 - srnd() * 3);
       for (let k = 0; k < 3; k++) if (srnd() < 0.75) { const w = add(new THREE.PlaneGeometry(0.32, 0.42), new THREE.MeshBasicMaterial({ color: srnd() < 0.3 ? 0xffd98a : 0x9fc0ff }), bm.position.x - bw / 2 + 0.5 + k * (bw / 3), 1.2 + srnd() * (bh - 2), -8.35 - srnd() * 3); w.renderOrder = 1; }
     }
     /* v4.11.9 · 원경 골목 건물 2겹 실루엣 — 지평선 위로 낮은 대비의 지붕선이 겹겹이 보여 배경이 비지 않는다 */
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < 13; i++) {
       const bw = 2.4 + srnd() * 2.6, bh = 6.5 + srnd() * 8.5;
       const bz = -17 - srnd() * 5;
-      const bm = add(B(bw, bh, 1.2), new THREE.MeshBasicMaterial({ color: i % 2 ? 0x131c34 : 0x172240 }), -19 + i * 3.4 + srnd() * 1.0, bh / 2 - 0.6, bz);
+      const bm = add(B(bw, bh, 1.2), new THREE.MeshBasicMaterial({ color: i % 2 ? 0x131c34 : 0x172240 }), -33 + i * 5.4 + srnd() * 1.0, bh / 2 - 0.6, bz);
       for (let k = 0; k < 5; k++) if (srnd() < 0.62 && bh > 8.4) { const w = add(new THREE.PlaneGeometry(0.38, 0.5), new THREE.MeshBasicMaterial({ color: srnd() < 0.3 ? 0xffcf80 : 0x8fb4ff }), bm.position.x - bw / 2 + 0.5 + k * (bw / 5.2), 7.5 + srnd() * Math.max(0.4, bh - 8.3), bz + 0.62); w.renderOrder = 1; }
     }
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 11; i++) {
       const bw = 3.2 + srnd() * 3.4, bh = 10 + srnd() * 9;
       const bz = -34 - srnd() * 10;
-      add(B(bw, bh, 1.4), new THREE.MeshBasicMaterial({ color: i % 2 ? 0x1a2542 : 0x1e2a4a }), -22 + i * 5.0 + srnd() * 1.6, bh / 2 - 0.6, bz);
+      add(B(bw, bh, 1.4), new THREE.MeshBasicMaterial({ color: i % 2 ? 0x1a2542 : 0x1e2a4a }), -42 + i * 8.0 + srnd() * 1.6, bh / 2 - 0.6, bz);
     }
     /* v4.11.9 · 먼 골목 가로등 불빛 글로우 — 지평선 위 은은한 주황빛으로 야경에 깊이를 준다 */
     [[-3.6, 5.2, -27, 8.0, 0.42], [4.4, 4.6, -34, 10.5, 0.34], [0.8, 4.2, -46, 16.0, 0.26]].forEach(([gx, gy, gz, gs, go]) => {
       const sm = new THREE.SpriteMaterial({ map: glowT, color: 0xff9a4a, transparent: true, opacity: go, depthWrite: false, fog: false, blending: THREE.AdditiveBlending });
       const sp0 = new THREE.Sprite(sm); sp0.position.set(gx, gy, gz); sp0.scale.set(gs, gs, 1); scene.add(sp0);
     });
-    /* 골목 아스팔트 */
-    const ground = add(B(28, 0.3, 14.5), M.asphalt, 0, -0.15, 4.3);
-    add(B(28, 0.14, 0.5), M.curb, 0, 0.02, -1.95);                  /* 뒷골목 경계 턱 */
+    /* 골목 아스팔트 — v4.12.0 · 2× 확장 (좌우 60m · 깊이 28m) */
+    const ground = add(B(60, 0.3, 28), M.asphalt, 0, -0.15, 8.4);
+    add(B(60, 0.14, 0.5), M.curb, 0, 0.02, -1.95);                  /* 뒷골목 경계 턱 */
 
     /* ── 💧 빗물 웅덩이 (반사) 3개 + 빗방울 파문 링 ── */
     const puddles = [];
@@ -17702,6 +18005,63 @@
     /* 쓰러진 빈 드럼통 (옆에서 굴러간 것처럼) */
     const drumLay = add(C(0.38, 0.38, 0.8, 14), M.drum, 3.35, 0.38, -0.85, 0, 0, Math.PI / 2);
 
+    /* ══ v4.12.0 · 2× 확장 길바닥 깡통촌 외곽 — 판자집 4채·가로등 5개·쓰레기봉투·비닐 천막·웅덩이 3개·밤하늘 드므·원경 사방 실루엣 ══ */
+    {
+      const shMat = new THREE.MeshStandardMaterial({ color: 0x3a3a46, roughness: 0.9 });
+      const cardM2 = new THREE.MeshStandardMaterial({ color: 0xb08a52, roughness: 0.95 });
+      [[-8.6, 8.6, 0.25], [8.4, 10.6, -0.3], [-6.2, 15.0, 0.15], [6.6, 16.4, -0.2]].forEach(([sx, sz, ry], i) => {
+        const g = new THREE.Group(); g.position.set(sx, 0, sz); g.rotation.y = ry; scene.add(g);
+        const hh = 1.7 + (i % 2) * 0.5;
+        const body = new THREE.Mesh(B(2.4, hh, 1.9), i % 2 ? shMat : cardM2); body.position.y = hh / 2; g.add(body);
+        const roof = new THREE.Mesh(B(2.7, 0.1, 2.2), new THREE.MeshStandardMaterial({ color: 0x2a2e3a, roughness: 0.8 })); roof.position.y = hh + 0.05; roof.rotation.x = -0.08; g.add(roof);
+        const win = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.6), new THREE.MeshBasicMaterial({ color: i % 2 ? 0xffcf80 : 0x9fc0ff })); win.position.set(0.3, hh * 0.55, 0.96); g.add(win);
+      });
+      /* 가로등 5개 — 주황 불빛 + 빛 원뿔 */
+      [[-10.5, 5.5], [10.5, 6.5], [-8.5, 12.5], [8.8, 13.8], [0, 19.2]].forEach(([lx, lz]) => {
+        add(C(0.08, 0.11, 4.8, 8), M.pole, lx, 2.4, lz);
+        add(B(0.9, 0.07, 0.07), M.pole, lx + 0.4, 4.7, lz);
+        add(B(0.5, 0.12, 0.26), M.pole, lx + 0.8, 4.6, lz);
+        add(SP(0.13, 10, 8), M.bulb, lx + 0.8, 4.5, lz);
+        const gm = new THREE.SpriteMaterial({ map: glowT, color: 0xffb050, transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending });
+        const gs = new THREE.Sprite(gm); gs.scale.set(3.2, 3.2, 1); gs.position.set(lx + 0.8, 4.45, lz); scene.add(gs);
+        const cm2 = new THREE.MeshBasicMaterial({ map: coneTex(), color: 0xffffff, transparent: true, opacity: 0.32, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+        const cn2 = new THREE.Mesh(CN(1.9, 4.3, 16, 1, true), cm2); cn2.position.set(lx + 0.8, 2.35, lz); scene.add(cn2);
+      });
+      /* 쓰레기봉투 */
+      const bagM = new THREE.MeshStandardMaterial({ color: 0x22262e, roughness: 0.7 });
+      [[-5.2, 6.4], [-5.8, 6.9], [5.4, 12.2], [11.4, 4.2], [-11.2, 10.4]].forEach(([gx, gz], i) => { const bag = new THREE.Mesh(SP(0.42 + (i % 2) * 0.1, 10, 8), bagM); bag.position.set(gx, 0.34, gz); bag.scale.y = 0.8; scene.add(bag); });
+      /* 비닐 천막 2개 */
+      [[-2.4, 9.6, 0.32], [3.2, 13.4, 0.38]].forEach(([tx, tz, tl]) => {
+        [-1.1, 1.1].forEach((dx) => { add(C(0.04, 0.05, 1.4, 6), M.woodDark, tx + dx, 0.7, tz); });
+        add(new THREE.PlaneGeometry(2.6, 2.0), new THREE.MeshStandardMaterial({ color: 0x8a9ab8, transparent: true, opacity: 0.55, roughness: 0.4, side: THREE.DoubleSide }), tx, 1.42, tz, -Math.PI / 2 + tl, 0, 0);
+      });
+      /* 웅덩이 3개 추가 (반사·파문 리스트에 연결) */
+      [[-6.5, 8.2, 1.2, 0.5, 0.5], [5.8, 10.5, 1.0, 0.45, 1.1], [-2.2, 14.5, 1.3, 0.5, 0.3]].forEach(([px, pz, rx, rz, rot], pi) => {
+        const pm = new THREE.MeshStandardMaterial({ color: 0x0a1424, metalness: 0.92, roughness: 0.06, transparent: true, opacity: 0.82, emissive: 0x223a66, emissiveIntensity: 0.5 });
+        const p = new THREE.Mesh(new THREE.CircleGeometry(1, 26), pm); p.rotation.x = -Math.PI / 2; p.rotation.z = rot; p.scale.set(rx, rz, 1); p.position.set(px, 0.012, pz); scene.add(p);
+        const rings = [];
+        for (let k = 0; k < 2; k++) {
+          const rm = new THREE.MeshBasicMaterial({ color: 0xbfe0ff, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending });
+          const rg = new THREE.Mesh(new THREE.RingGeometry(0.8, 1.0, 24), rm); rg.rotation.x = -Math.PI / 2; rg.position.set(px, 0.02, pz); scene.add(rg); rings.push(rg);
+        }
+        puddles.push({ m: p, mat: pm, rings: rings, ph: (pi + 4) * 1.3, x: px, z: pz });
+      });
+      /* 밤하늘 드므 + 사방 원경 건물 실루엣 */
+      const skyT2 = sp3Tex(THREE, 64, 256, (x) => {
+        const g = x.createLinearGradient(0, 0, 0, 256);
+        g.addColorStop(0, '#04050c'); g.addColorStop(0.4, '#070b17'); g.addColorStop(0.62, '#101a30'); g.addColorStop(0.8, '#242642'); g.addColorStop(1, '#120f18');
+        x.fillStyle = g; x.fillRect(0, 0, 64, 256);
+      });
+      const dome = new THREE.Mesh(SP(115, 24, 16), new THREE.MeshBasicMaterial({ map: skyT2, side: THREE.BackSide, depthWrite: false, fog: false }));
+      dome.scale.set(1, 0.72, 1); dome.position.y = -2; scene.add(dome);
+      for (let i = 0; i < 34; i++) {
+        const a = (i / 34) * Math.PI * 2;
+        const rr = 40 + (i % 4) * 6;
+        const bw = 3.4 + (i % 5) * 2.0, bh = 7 + (i % 5) * 3.4;
+        add(B(bw, bh, 2.2), new THREE.MeshBasicMaterial({ color: i % 2 ? 0x111a30 : 0x16203a }), Math.sin(a) * rr, bh / 2 - 0.6, Math.cos(a) * rr + 8, 0, a, 0);
+      }
+      const fillL2 = new THREE.PointLight(0x9fb4ff, 10, 26, 2); fillL2.position.set(0, 6.5, 14.5); scene.add(fillL2);
+    }
     /* ── 🐱 길냥이 1마리 ── */
     const catG = new THREE.Group(); catG.position.set(ST_CAT_HOME.x, 0, ST_CAT_HOME.z); scene.add(catG);
     const catBody = new THREE.Group(); catG.add(catBody);
@@ -17785,7 +18145,7 @@
 
     /* ── 🌧️ 하락장 폭우 — 빗줄기 더 굵게 (날씨=비일 때만) ── */
     const rN = 260; const rPos = new Float32Array(rN * 3); const rSp = new Float32Array(rN);
-    for (let i = 0; i < rN; i++) { rPos[i * 3] = -8 + srnd() * 16; rPos[i * 3 + 1] = 0.5 + srnd() * 10; rPos[i * 3 + 2] = -5 + srnd() * 10; rSp[i] = 14 + srnd() * 10; }
+    for (let i = 0; i < rN; i++) { rPos[i * 3] = -14 + srnd() * 28; rPos[i * 3 + 1] = 0.5 + srnd() * 10; rPos[i * 3 + 2] = -5 + srnd() * 24; rSp[i] = 14 + srnd() * 10; }
     const rGeo = new THREE.BufferGeometry(); rGeo.setAttribute('position', new THREE.BufferAttribute(rPos, 3));
     const heavyRainTex = sp3Tex(THREE, 16, 64, (x) => { const g = x.createLinearGradient(0, 0, 0, 64); g.addColorStop(0, 'rgba(190,220,255,0)'); g.addColorStop(0.5, 'rgba(214,234,255,.98)'); g.addColorStop(1, 'rgba(170,205,255,.2)'); x.fillStyle = g; x.fillRect(4, 0, 8, 64); });
     const rMat = new THREE.PointsMaterial({ map: heavyRainTex, color: 0xd6e6ff, size: 1.05, transparent: true, opacity: 0, depthWrite: false, sizeAttenuation: true });
@@ -17891,18 +18251,9 @@
       chorusPoseRig(rig, c, t, ph);
     }
 
-    const fcCam = spFreeCam(THREE, canvas, { minAbs: 3.2, maxAbs: 40 });
-    const camBase = new THREE.Vector3(); const camTarget = new THREE.Vector3();
-    function fit() {
-      const a = D.w / Math.max(1, D.h);
-      camera.aspect = a;
-      if (a >= 1.25) { camera.fov = 46; camera.position.set(0, 4.7, 12.2); camTarget.set(0, 2.1, -3.4); }
-      else if (a >= 0.85) { camera.fov = 50; camera.position.set(0, 5.6, 14.0); camTarget.set(0, 2.0, -3.4); }
-      /* v4.11.9 · 세로로 긴 폰(전체화면) — 카메라를 살짝 앞·왼쪽으로 당겨 시선을 약간 아래로(지평선 ↑ · 인물 8% 가까이 · 생존 텐트는 화면 안) */
-      else { camera.fov = 53; camera.position.set(-0.35, 6.4, 15.6); camTarget.set(-0.15, 1.55, -3.0); }
-      camBase.copy(camera.position); camera.lookAt(camTarget);
-      camera.updateProjectionMatrix();
-    }
+    /* v4.12.0 · GTA 3인칭 추격 카메라 — 캐릭터 뒤·위 부드러운 follow · 핀치줌(3.6~30) · 항공뷰(maxEl ≈ 81°) · 피치와 거리 완전 분리 */
+    const gta = spGtaFollow(THREE, canvas, { heading: Math.PI, dist: 7.6, el: 0.34, fov: 46, ty: 1.25, minDist: 3.6, maxDist: 30 });
+    function fit() { gta.setAspect(D.w / Math.max(1, D.h)); camera.aspect = D.w / Math.max(1, D.h); camera.updateProjectionMatrix(); }
 
     const remotes = spMakeRemoteKit(THREE, scene, {
       make(info) { const rc = spRemoteRigColor(info); const rig = spBuildAntRig(THREE, scene, { outfit: rc.col, isMe: false, sex: rc.sex, skin: M.skin, dark: M.dark, style: rc.style }); try { if (rig.gold) rig.gold.color.setHex(rc.accent); } catch (_) {} return rig; },
@@ -17929,10 +18280,11 @@
       npcAuraInfo() { return npcAuraInfo(W.npcs); },
       fireworks() { try { wRig.burst(-2.6, 9.2, -9.5, 60, 0); wRig.burst(2.2, 9.0, -10, 60, 5); } catch (_) {} },
       avatarInfo() { const r = rigs[0]; return { cloth: r.cloth.color.getHexString(), hair: r.hairMat ? r.hairMat.color.getHexString() : '', acc: r.acc ? { headset: r.acc.headset.visible, glasses: r.acc.glasses.visible, sun: r.acc.sun.visible, crown: r.acc.crown.visible } : null }; },
-      camZoom(f) { fcCam.zoomBy(f); },
-      camReset() { fcCam.reset(); },
-      camState() { return { yaw: Math.round(fcCam.yaw * 100) / 100, pitch: Math.round(fcCam.pitch * 100) / 100, zoom: Math.round(fcCam.zoom * 100) / 100 }; },
-      getYaw() { return fcCam.getYaw(); },
+      camZoom(f) { gta.zoomBy(f); },
+      camReset() { gta.reset(); },
+      camState() { return gta.state(); },
+      getYaw() { return gta.fc.getYaw(); },
+      getHeading() { return gta.heading(); },
       /* v4.11.8 · 신문지 눕기·구걸 큰절 검수용 3D 포즈 정보 */
       poseInfo() {
         const r = rigs[0];
@@ -18087,7 +18439,8 @@
           coinMat.opacity = Math.min(1, (4.2 - coinAge) * 1.5);
         } else { coinMat.opacity = 0; for (let i = 0; i < coinN; i++) coinPos[i * 3 + 1] = -99; coinGeo.attributes.position.needsUpdate = true; }
         wRig.update(d, t);
-        fcCam.update(d); fcCam.apply(camera, camBase, camTarget);
+        gta.update(d, W.player.x, W.player.z, { dir: W.player.dir, moving: W.player.moving });
+        gta.apply(camera, d);
         renderer.render(scene, camera);
       },
     };
@@ -18277,12 +18630,11 @@
       if (coinEl) { coinEl.classList.add('is-result'); coinEl.setAttribute('data-result', key); }
       const again = coinEl && coinEl.querySelector('.w480-coin-again');
       if (again) again.textContent = COIN.cleared ? T('mgAgain') : T('retry');
-      toast(T(key), { ms: 3000 });
+      /* v4.12.0 · 결과 바가 이미 같은 문구를 보여주므로 중앙 흰색 토스트는 띄우지 않는다 — [🪙 동전 줍기] 버튼 위에 겹치던 문제 제거 */
       if (COIN.cleared) {
         W.coinT = W.time; W.act = 'cheer'; W.actT = 3.6; W.boxOn = false;
         say(T(key), 3.8); spFxFanfare(); spFxCoin(); spFxCoin();
         try { clearSet('coin'); } catch (_) {}
-        try { toast(T('stCoinStar'), { ms: 3200 }); } catch (_) {}
         try { achSet('coinStar'); } catch (_) {}
       } else { spFxSell(); say(T(key), 3.2); }
       syncStBtns();
@@ -18430,12 +18782,13 @@
         if (p.moving) p.walk += dt * 8;
       } else if (wantMove) {
         const k = Math.min(1, m) / m;
-        const cyaw = (view && view.getYaw) ? view.getYaw() : 0;
-        const iw = spJoyToWorld(ix * k, iz * k, cyaw);
+        /* v4.12.0 · 카메라 수평 방향(getHeading) 기준 이동 — 조이스틱 좌/우/뒤로 카메라가 휘둘리지 않는다 */
+        const head = (view && view.getHeading) ? view.getHeading() : Math.PI;
+        const iw = spJoyToWorld(ix * k, iz * k, head - Math.PI);
         const dx = iw.x * 3.1 * dt, dz = iw.z * 3.1 * dt;
         if (dx) { const nx = p.x + dx; if (!stCollides(nx, p.z)) p.x = nx; }
         if (dz) { const nz = p.z + dz; if (!stCollides(p.x, nz)) p.z = nz; }
-        p.dir += chAngleDelta(Math.atan2(iw.x, iw.z), p.dir) * Math.min(1, dt * 11);
+        p.dir += chAngleDelta(Math.atan2(iw.x, iw.z), p.dir) * Math.min(1, dt * 5.5);
         p.moving = true; p.walk += dt * 9.5 * Math.max(0.45, Math.min(1, m));
       } else { p.moving = false; }
       p.cheer += ((W.act === 'cheer' ? 1 : 0) - p.cheer) * Math.min(1, dt * 7);
@@ -18795,7 +19148,8 @@
      v4.10.1 · 🚀 화성 가즈아 기지 — 붉은 화성 크레이터 지형 · 유리 지오데식 돔 · 대형 3D 로켓 & 발사대
      · 화성 탐사 로버 · 녹색 상승 차트 홀로그램(BTC 실시간) · 멀리 우주에 지구 · 로켓 발사 타이밍 게임
      ══════════════════════════════════════════════════════════════════ */
-  const MARS_BOUNDS = { xMin: -4.6, xMax: 4.6, zMin: -3.3, zMax: 4.6 };
+  /* v4.12.0 · 2× 확장 화성 가즈아 기지 — x 좌우(-8.8..8.8) · z 앞뒤(-5.8..8.6) */
+  const MARS_BOUNDS = { xMin: -8.8, xMax: 8.8, zMin: -5.8, zMax: 8.6 };
   const MARS_START = { x: 0.3, z: 3.1, dir: Math.PI };
   const MARS_SPOT = { rover: { x: -1.55, z: 3.6 }, rest: { x: -1.25, z: -1.95 }, pad: { x: 2.2, z: 1.15 }, home: { x: 0.3, z: 3.1 } };
   function marsCollides(x, z) {
@@ -18803,6 +19157,10 @@
     if (Math.hypot(x + 3.4, z + 2.4) < 2.15) return true;                 /* 유리 돔 */
     if (x > 1.55 && x < 4.65 && z > -2.95 && z < 0.35) return true;      /* 로켓 발사대 */
     if (Math.hypot(x + 1.6, z - 2.2) < 0.85) return true;                /* 화성 로버 */
+    /* v4.12.0 · 2× 확장 — 태양광 발전 패드·거주 모듈·통신 안테나 */
+    if (x > -9.4 && x < -5.8 && z > 4.4 && z < 7.6) return true;
+    if (x > 5.6 && x < 8.4 && z > 4.6 && z < 7.4) return true;
+    if (Math.hypot(x + 6.6, z + 3.6) < 1.5) return true;
     return false;
   }
   /* v4.10.5 · 🚀 화성 가즈아 기지 NPC 4명 — 랜덤 코디 · 날것 닉네임 · 화성/코인 컨셉 말풍선 */
@@ -18819,7 +19177,7 @@
     '지구로 돌아가면 상한가다', '로버가 나보다 부자네', '물 한 모금 아껴 마셔라', '도지코인도 화성 간다',
   ];
   const MARS_NPC_CHEER = ['와아 로켓 발사!! 🚀', '저거 봐라 날아간다!!', '100배 가즈아!! 🚀', '화성 궤도다!!'];
-  const MARS_NPC_BOUNDS = { xMin: -4.2, xMax: 4.2, zMin: -2.9, zMax: 4.2 };
+  const MARS_NPC_BOUNDS = { xMin: -8.2, xMax: 8.2, zMin: -5.4, zMax: 8.0 };
   function createMars2DView(canvas, S) {
     const g = canvas.getContext('2d'); if (!g) return null;
     const D = { w: 320, h: 240, dpr: 1 };
@@ -18896,26 +19254,27 @@
     earth.position.set(-8.2, 8.8, -22); scene.add(earth);
     const earthGlowMat = new THREE.SpriteMaterial({ map: glowT, color: 0x6fb0ff, transparent: true, opacity: 0.65, depthWrite: false, blending: THREE.AdditiveBlending });
     const earthGlow = new THREE.Sprite(earthGlowMat); earthGlow.scale.set(9, 9, 1); earthGlow.position.copy(earth.position); scene.add(earthGlow);
-    /* ── 붉은 화성 크레이터 지형 ── */
-    const tGeo = new THREE.BoxGeometry(15.4, 1.5, 13.4, 18, 1, 16);
+    /* ── 붉은 화성 크레이터 지형 — v4.12.0 · 2× 확장 (좌우 30m · 깊이 26m) ── */
+    const tGeo = new THREE.BoxGeometry(30, 1.5, 26, 30, 1, 26);
     const tPos = tGeo.attributes.position;
     for (let i = 0; i < tPos.count; i++) {
       if (tPos.getY(i) > 0.3) tPos.setY(i, tPos.getY(i) + 0.13 * Math.sin(tPos.getX(i) * 0.8) * Math.cos(tPos.getZ(i) * 0.7) + 0.07 * Math.sin(tPos.getX(i) * 1.9 + tPos.getZ(i) * 1.4));
     }
     tGeo.computeVertexNormals();
     const ground = new THREE.Mesh(tGeo, std({ color: 0xb04a2a, roughness: 0.95, metalness: 0.02 }));
-    ground.position.set(0, -0.75, 0); scene.add(ground);
-    const groundBase = box(15.8, 0.5, 13.8, std({ color: 0x7a2e18, roughness: 0.95 }), 0, -1.55, 0);
-    /* 크레이터 3개 */
-    [[2.9, 3.4, 1.15], [-3.2, 2.7, 0.95], [0.2, -3.0, 0.8]].forEach((c) => {
+    ground.position.set(0, -0.75, 1.2); scene.add(ground);
+    const groundBase = box(30.4, 0.5, 26.4, std({ color: 0x7a2e18, roughness: 0.95 }), 0, -1.55, 1.2);
+    /* 크레이터 3 + 확장 5개 */
+    [[2.9, 3.4, 1.15], [-3.2, 2.7, 0.95], [0.2, -3.0, 0.8], [6.4, 4.6, 1.3], [-6.0, 4.2, 1.1], [1.4, 8.6, 0.95], [-6.6, -4.6, 1.2], [6.6, -4.2, 1.0]].forEach((c) => {
       const cr = new THREE.Mesh(new THREE.TorusGeometry(c[2], 0.16, 8, 22), std({ color: 0x8a3a20, roughness: 0.95 })); cr.rotation.x = Math.PI / 2; cr.position.set(c[0], 0.04, c[1]); scene.add(cr);
       const cd = new THREE.Mesh(new THREE.CircleGeometry(c[2] * 0.95, 22), std({ color: 0x7a2c16, roughness: 0.98 })); cd.rotation.x = -Math.PI / 2; cd.position.set(c[0], 0.015, c[1]); scene.add(cd);
     });
-    /* 바위들 */
+    /* 바위들 — 2× 확장 범위에 40개 */
     const rockMat = std({ color: 0x8f3a1e, roughness: 0.95 });
-    for (let i = 0; i < 14; i++) {
-      const rx = -4.2 + rnd() * 8.4, rz = -3 + rnd() * 7.2;
-      if (Math.hypot(rx + 3.4, rz + 2.4) < 2.4 || (rx > 1.3 && rz < 0.6 && rz > -3.1)) continue;
+    for (let i = 0; i < 40; i++) {
+      const rx = -13 + rnd() * 26, rz = -10 + rnd() * 23;
+      if (Math.hypot(rx + 3.4, rz + 2.4) < 2.6 || (rx > 1.3 && rz < 0.6 && rz > -3.1)) continue;
+      if (Math.abs(rx) < 4.8 && rz > -3.4 && rz < 4.8) continue;
       const rk = new THREE.Mesh(new THREE.IcosahedronGeometry(0.12 + rnd() * 0.2, 0), rockMat); rk.position.set(rx, 0.08, rz); rk.rotation.set(rnd() * 3, rnd() * 3, 0); rk.scale.y = 0.7; scene.add(rk);
     }
     /* ── 유리 지오데식 돔 ── */
@@ -19023,6 +19382,52 @@
       holoTex.needsUpdate = true;
     }
     drawHolo();
+    /* ══ v4.12.0 · 2× 확장 화성 기지 외곽 — 태양광 패널·거주 모듈·통신 안테나·유도등·원경 메사 산맥·먼지 띄 ══ */
+    {
+      /* 태양광 패널 6장 (-9.4..-5.8, z 4.4..7.6) */
+      const pFrame = std({ color: 0x3a3e4a, roughness: 0.5, metalness: 0.5 });
+      const pCell = std({ color: 0x1a3a8a, roughness: 0.25, metalness: 0.6, emissive: 0x102458, emissiveIntensity: 0.55 });
+      [[-7.6, 5.0], [-7.6, 6.0], [-7.6, 7.0], [-8.8, 5.0], [-8.8, 6.0], [-8.8, 7.0]].forEach(([px, pz], i) => {
+        const g = new THREE.Group(); g.position.set(px, 0, pz); g.rotation.x = -0.5; scene.add(g);
+        const fr = new THREE.Mesh(Bg(1.05, 0.06, 1.9), pFrame); fr.position.y = 0.5; g.add(fr);
+        const cl = new THREE.Mesh(Bg(0.9, 0.03, 1.75), pCell); cl.position.y = 0.54; g.add(cl);
+        cyl(0.04, 0.05, 0.5, pFrame, 0, 0.25, 0, 6, g);
+      });
+      /* 거주 모듈 2개 (5.6..8.4, z 4.6..7.4) */
+      const modM = std({ color: 0xe8e2d8, roughness: 0.55, metalness: 0.15 });
+      [[6.4, 5.4, 0.3], [7.4, 6.6, -0.2]].forEach(([mx, mz, ry]) => {
+        const g = new THREE.Group(); g.position.set(mx, 0, mz); g.rotation.y = ry; scene.add(g);
+        const body = addM(Cg(0.78, 0.78, 2.1, 18), modM, 0, 0.78, 0, 0, 0, Math.PI / 2, g);
+        addM(new THREE.TorusGeometry(0.78, 0.06, 8, 20), std({ color: 0xf07a2e, roughness: 0.5, emissive: 0x5a2608, emissiveIntensity: 0.5 }), -0.55, 0.78, 0, 0, Math.PI / 2, 0, g);
+        addM(new THREE.TorusGeometry(0.78, 0.06, 8, 20), std({ color: 0xf07a2e, roughness: 0.5, emissive: 0x5a2608, emissiveIntensity: 0.5 }), 0.55, 0.78, 0, 0, Math.PI / 2, 0, g);
+        const win2 = box(0.34, 0.26, 0.04, bas({ color: 0x9fe0ff }), 0, 0.9, 0.79, g);
+      });
+      /* 통신 안테나 (접시) — (-6.6, -3.6) */
+      cyl(0.08, 0.11, 2.0, pFrame, -6.6, 1.0, -3.6, 8);
+      const dish = addM(new THREE.SphereGeometry(0.9, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), std({ color: 0xd8dee8, roughness: 0.4, metalness: 0.4, side: THREE.DoubleSide }), -6.6, 2.15, -3.6, 0, 0.5, 0, scene);
+      dish.rotation.x = -1.05; dish.rotation.z = 0.3;
+      sph(0.09, bas({ color: 0xff5040 }), -6.6, 2.6, -3.6);
+      /* 유도등 줄 — 발사대에서 확장 구역으로 좍 */
+      const railL = bas({ color: 0x66f0a0 });
+      for (let i = 0; i < 26; i++) {
+        const a2 = (i / 26) * Math.PI * 2;
+        const rr = 5.0 + (i % 2) * 0.35;
+        sph(0.06, i % 3 === 0 ? bas({ color: 0xffd070 }) : railL, Math.sin(a2) * rr * 1.35, 0.06, 1.2 + Math.cos(a2) * rr);
+      }
+      /* 원경 메사(붉은 산) 링 2겹 — 우주 속에 붉은 사막 수평선 */
+      const mesaA = bas({ color: 0x3a1410 });
+      const mesaB = bas({ color: 0x4a1c14 });
+      for (let i = 0; i < 30; i++) {
+        const a = (i / 30) * Math.PI * 2;
+        const rr = 38 + (i % 4) * 9;
+        const mw = 7 + (i % 5) * 3.4, mh = 4 + (i % 4) * 2.6;
+        const m = addM(Cg(mw * 0.7, mw, mh, 6), i % 2 ? mesaA : mesaB, Math.sin(a) * rr, mh / 2 - 1.6, 1.2 + Math.cos(a) * rr);
+        m.scale.set(1, 1, 0.55); m.rotation.y = a;
+      }
+      /* 먼지 띄 (창백한 주황 글로우) */
+      const hazeM = new THREE.SpriteMaterial({ map: glowT, color: 0xd0703a, transparent: true, opacity: 0.22, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
+      const haze = new THREE.Sprite(hazeM); haze.scale.set(90, 26, 1); haze.position.set(0, 4, 1.2); scene.add(haze);
+    }
     /* ── 조명 ── */
     const amb = new THREE.AmbientLight(0x7680b4, 1.0); scene.add(amb);
     const hemi = new THREE.HemisphereLight(0x9a8ad0, 0x2a1008, 0.85); scene.add(hemi);
@@ -19057,34 +19462,14 @@
     const meChuteCanopy = addM(new THREE.SphereGeometry(0.95, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), std({ color: 0xffd06a, roughness: 0.7, emissive: 0x6a4a10, emissiveIntensity: 0.4, side: THREE.DoubleSide }), 0, 0.9, 0, 0, 0, 0, meChute);
     meChuteCanopy.scale.set(1, 0.55, 1);
     /* ── 날씨 리그 ── */
-    const wRig = spWeatherRig(THREE, scene, { getMode: function () { return S.weather || 'clear'; }, renderer: renderer, exposure: renderer.toneMappingExposure, rainBox: { x0: -7, x1: 7, y0: 0.5, y1: 12, z0: -6, z1: 6 }, fwBox: { x0: -4.5, x1: 4.5, y0: 5.5, y1: 9.5, z0: -4, z1: 3 } });
-    /* ── 카메라 (구역 줌인 + v4.10.1 자유 카메라 fcCam) ── */
-    const CAM = {
-      overview: { tx: 0.15, ty: 2.2, tz: 0.35, az: 0.62, el: 0.56, dist: 20.5, fov: 32 },
-      pad: { tx: 2.7, ty: 2.6, tz: -1.1, az: 0.48, el: 0.36, dist: 11.0, fov: 34 },
-      dome: { tx: -2.8, ty: 1.3, tz: -1.8, az: 0.5, el: 0.48, dist: 10.6, fov: 34 },
-      rover: { tx: -1.5, ty: 0.8, tz: 2.2, az: 0.3, el: 0.5, dist: 8.6, fov: 34 },
-    };
-    const cam = Object.assign({}, CAM.overview);
+    const wRig = spWeatherRig(THREE, scene, { getMode: function () { return S.weather || 'clear'; }, renderer: renderer, exposure: renderer.toneMappingExposure, rainBox: { x0: -13, x1: 13, y0: 0.5, y1: 12, z0: -8, z1: 12 }, fwBox: { x0: -4.5, x1: 4.5, y0: 5.5, y1: 9.5, z0: -4, z1: 3 } });
+    /* ── 카메라 — v4.12.0 · GTA 3인칭 추격 카메라(전 7맵 공통) · 핀치줌(3.8~32) · 항공뷰(maxEl ≈ 81°) ── */
+    const gta = spGtaFollow(THREE, canvas, { heading: 0.62 + Math.PI, dist: 9.0, el: 0.44, fov: 38, ty: 1.25, minDist: 3.8, maxDist: 32 });
+    function fitCam() { gta.setAspect(D.w / Math.max(1, D.h)); camera.aspect = D.w / Math.max(1, D.h); camera.updateProjectionMatrix(); }
+    function applyCam() { gta.apply(camera, 0.016); }
+    const cam = { dist: 9.0, az: 0.62 + Math.PI, get tx() { return gta.state().tgt[0]; } };
     let lastGoal = '';
-    const fcCam = spFreeCam(THREE, canvas, { minAbs: 3.2, maxAbs: 32 });
     const fbPos = new THREE.Vector3(); const fbTgt = new THREE.Vector3();
-    function fitCam() {
-      const c = CAM[lastGoal] || CAM.overview;
-      const a = D.w / Math.max(1, D.h);
-      let dist = c.dist;
-      if (a < 1.333) dist *= Math.min(2.1, 1.333 / a);
-      return { tx: c.tx, ty: c.ty, tz: c.tz, az: c.az, el: clamp(c.el, 0.12, 1.25), dist: dist, fov: c.fov };
-    }
-    function applyCam() {
-      const d = { x: Math.sin(cam.az) * Math.cos(cam.el), y: Math.sin(cam.el), z: Math.cos(cam.az) * Math.cos(cam.el) };
-      camera.position.set(cam.tx + d.x * cam.dist, cam.ty + d.y * cam.dist, cam.tz + d.z * cam.dist);
-      camera.lookAt(cam.tx, cam.ty, cam.tz);
-      fbPos.copy(camera.position); fbTgt.set(cam.tx, cam.ty, cam.tz);
-      if (camera.fov !== cam.fov) camera.fov = cam.fov;
-      camera.aspect = D.w / Math.max(1, D.h);
-      camera.updateProjectionMatrix();
-    }
     /* 바닥 탭 이동 (회전·틸트·줌은 spFreeCam 이 처리) */
     let drag = null;
     const ray = new THREE.Raycaster(); const ndc = new THREE.Vector2();
@@ -19105,7 +19490,7 @@
           const o2 = ray.ray.origin, dir = ray.ray.direction;
           if (dir.y < -0.001) {
             const tt = -o2.y / dir.y; const wx = o2.x + dir.x * tt, wz = o2.z + dir.z * tt;
-            if (wx > -4.6 && wx < 4.6 && wz > -3.3 && wz < 4.6 && typeof S.onFloorTap === 'function') S.onFloorTap(wx, wz);
+            if (wx > -8.8 && wx < 8.8 && wz > -5.8 && wz < 8.6 && typeof S.onFloorTap === 'function') S.onFloorTap(wx, wz);
           }
         } catch (_) {}
       }
@@ -19173,10 +19558,11 @@
       npcAuraInfo() { return npcAuraInfo((S.npcs || MARS_NPC_DEFS)); },
       fireworks() { try { if (typeof wRig !== 'undefined' && wRig && wRig.burst) { wRig.burst(0, 5.2, 1.5, 60); wRig.burst(-3, 5.6, -1, 55); wRig.burst(3, 5.8, 0, 55); } } catch (_) {} },
       avatarInfo() { const m = avatar._mats; return { cloth: m.charcoal.color.getHexString(), cream: m.cream.color.getHexString(), hair: m.hair.color.getHexString(), gold: m.gold.color.getHexString(), acc: { headset: avatar.accHeadset.visible, glasses: avatar.accGlasses.visible, sun: avatar.accSun.visible, crown: avatar.accCrown.visible } }; },
-      camZoom(f) { fcCam.zoomBy(f); },
-      camReset() { fcCam.reset(); },
-      camState() { return { yaw: Math.round(fcCam.yaw * 100) / 100, pitch: Math.round(fcCam.pitch * 100) / 100, zoom: Math.round(fcCam.zoom * 100) / 100 }; },
-      getYaw() { return fcCam.getYaw(); },
+      camZoom(f) { gta.zoomBy(f); },
+      camReset() { gta.reset(); },
+      camState() { return gta.state(); },
+      getYaw() { return gta.fc.getYaw(); },
+      getHeading() { return gta.heading(); },
       dispose() { spKillGl(renderer, scene); },
       snap() { try { api.render(0.016); } catch (_) {} return canvas; },
       remoteAdd(id, info) { return remotes.add(id, info); },
@@ -19184,17 +19570,12 @@
       remoteRemove(id) { return remotes.remove(id); },
       remoteClear() { remotes.clear(); },
       remoteList() { return remotes.list(); },
-      setCam(g) { if (CAM[g]) S.camGoal = g; },
-      dbg() { return { g: avatar.g.position.toArray().map((x) => Math.round(x * 100) / 100), cam: { dist: Math.round(cam.dist * 10) / 10, az: Math.round(cam.az * 100) / 100 }, npcs: marsNpcRigs.length, npcStyles: marsNpcRigs.map((n) => n.rig._style) }; },
+      setCam(g) { S.camGoal = g || 'overview'; },
+      dbg() { const gs = gta.state(); return { g: avatar.g.position.toArray().map((x) => Math.round(x * 100) / 100), cam: { dist: gs.dist, az: Math.round(gs.az * 100) / 100, el: gs.el }, npcs: marsNpcRigs.length, npcStyles: marsNpcRigs.map((n) => n.rig._style) }; },
       get weatherMode() { return wRig.mode; },
       render(dt) {
         const t = S.time, d = dt || 0.016;
         if (lastGoal !== S.camGoal) { lastGoal = S.camGoal; }
-        const tg = fitCam(), kc = 1 - Math.exp(-d * 3.0);
-        cam.tx += (tg.tx - cam.tx) * kc; cam.ty += (tg.ty - cam.ty) * kc; cam.tz += (tg.tz - cam.tz) * kc;
-        cam.az += (tg.az - cam.az) * kc; cam.el += (tg.el - cam.el) * kc; cam.dist += (tg.dist - cam.dist) * kc; cam.fov += (tg.fov - cam.fov) * kc;
-        applyCam();
-        fcCam.update(d);
         poseAvatar(d);
         /* v4.11.0 · 🌐 원격 유저 아바타·펫 (위치 보간 lerp) */
         remotes.render(d, t);
@@ -19277,7 +19658,8 @@
         padL.intensity = 14 + 8 * Math.sin(t * 2.1) + (flying ? 40 : 0);
         domeL2.intensity = 7 + 2 * Math.sin(t * 1.7);
         wRig.update(d, t);
-        fcCam.apply(camera, fbPos, fbTgt);
+        gta.update(d, S.player.x, S.player.z, { dir: S.player.dir, moving: !!S.player.moving, drive: S.player.path && S.player.path.length ? 'path' : '' });
+        gta.apply(camera, d);
         renderer.render(scene, camera);
       },
     };
@@ -19568,12 +19950,13 @@
         }
       } else if (m > 0.15 && p.pose !== 'rest' && S.act !== 'chute') {
         const k = Math.min(1, m) / m;
-        const cyaw = (view && view.getYaw) ? view.getYaw() : 0;
-        const iw = spJoyToWorld(ix * k, iz * k, cyaw);
+        /* v4.12.0 · 카메라 수평 방향(getHeading) 기준 이동 — 조이스틱 좌/우/뒤로 카메라가 휘둘리지 않는다 */
+        const head = (view && view.getHeading) ? view.getHeading() : (0.62 + Math.PI);
+        const iw = spJoyToWorld(ix * k, iz * k, head - Math.PI);
         const dx = iw.x * (S.lowG ? 3.5 : 2.8) * dt, dz = iw.z * (S.lowG ? 3.5 : 2.8) * dt;
         if (!marsCollides(p.x + dx, p.z)) p.x += dx;
         if (!marsCollides(p.x, p.z + dz)) p.z += dz;
-        p.dir += chAngleDelta(Math.atan2(iw.x, iw.z), p.dir) * Math.min(1, dt * 11);
+        p.dir += chAngleDelta(Math.atan2(iw.x, iw.z), p.dir) * Math.min(1, dt * 5.5);
         p.walk += dt * (S.lowG ? 7 : 9.5); p.moving = true;
         if (S.act === 'jump') { S.player.pose = 'jump'; } else if (p.pose !== 'jump') p.pose = 'walk';
       } else { p.moving = false; if (p.pose === 'walk') p.pose = 'idle'; }
