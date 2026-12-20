@@ -2858,8 +2858,9 @@ main{
 /* v4.10.2 · ❓ 도움말 확대 — 설정 카드 제목 · 홈 카드 헤더 */
 .card-h{ display:flex; align-items:center; gap:5px; }
 .card-h .ml-help-btn{ width:15px; height:15px; min-width:15px; margin-left:0; padding-bottom:0; font-size:9.5px; vertical-align:middle; }
-.notice-hd{ display:flex; align-items:center; gap:4px; }
-.notice-hd .card-h{ margin-bottom:10px; }
+.notice-hd{ display:flex; align-items:center; gap:5px; margin-bottom:10px; }   /* v4.12.1 · card-h 의 margin-bottom 이 flex 중앙정렬을 5px 위로 밀어 `?` 가 아래로 치우치던 문제 — 여백은 래퍼가 갖는다 */
+.notice-hd .card-h{ margin-bottom:0; line-height:1.2; }
+.notice-hd .ml-help-btn{ margin-left:0; width:16px; height:16px; min-width:16px; font-size:10px; }
 .hm-h b + .ml-help-btn{ margin-left:-2px; margin-right:2px; }
 .calv-t{ display:flex; align-items:center; gap:4px; }
 .news-title .ml-help-btn, .calv-t .ml-help-btn{ width:16px; height:16px; min-width:16px; padding-bottom:0; font-size:10px; vertical-align:middle; }

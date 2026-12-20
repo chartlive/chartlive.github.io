@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.12.0';   /* v4.11.6 · 🌃 시그니엘 60층 실사 한강 파노라마 + 창밖 모션·장중 날씨·3D 시차 + 🌃 창밖 뷰 보기 · 🔐 풀화면 관제센터(#admin) · 📷 홈 카드 미니 캡처 5곳 */   /* v4.11.4 · 🌐 marketlive.kr 전수 교체(정식 오픈 슬림 배너) · ⚙️ 설정 문의 카드 이동+관리자 숨김 · 🔠 보통 글씨 한 단계 확대 · 🛡️ P0 데이터 신뢰 수정(코스피200 선물 기준·휴장 배지·이상값 주의·뉴스 건수·추천 관심종목) */
+const VERSION = 'v4.12.1';   /* v4.11.6 · 🌃 시그니엘 60층 실사 한강 파노라마 + 창밖 모션·장중 날씨·3D 시차 + 🌃 창밖 뷰 보기 · 🔐 풀화면 관제센터(#admin) · 📷 홈 카드 미니 캡처 5곳 */   /* v4.11.4 · 🌐 marketlive.kr 전수 교체(정식 오픈 슬림 배너) · ⚙️ 설정 문의 카드 이동+관리자 숨김 · 🔠 보통 글씨 한 단계 확대 · 🛡️ P0 데이터 신뢰 수정(코스피200 선물 기준·휴장 배지·이상값 주의·뉴스 건수·추천 관심종목) */
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');
@@ -17794,7 +17794,8 @@ function startClock() {
      ② 삼성 인터넷은 pointerup 을 사용자 제스처로 인정하지 않을 때가 있다 → `click` · `touchend` · `keydown`
         (캡처에서 동기 장전 + 버블에서 한 번 더 맞춤)에서만 장전한다.
    우선순위는 그대로 — ① 열린 모달/시트/미니게임 닫기 → ② 홈이 아닌 탭이면 홈으로 → ③ 홈에서 2초 내 재클릭 시 종료 토스트. */
-const BACK_GUARD = { lastBackAt: 0, gesturing: false, gTmr: 0, armed: false };
+/* v4.12.1 · idx = 지금 위치에서 뒤로가기로 소비할 수 있는 가드 항목 수(홈 1 + 오버레이 1 + 홈이 아닌 탭 1, 최대 3) */
+const BACK_GUARD = { lastBackAt: 0, gesturing: false, gTmr: 0, idx: 0 };
 function backGuardState() {
   try { return !!(history.state && history.state.ml === 1); } catch (_) { return false; }
 }
@@ -17835,20 +17836,45 @@ function backGuardHref(tag) {
    활성 항목이 이미 있으면 history.replaceState 로 해시만 바꿔 끼운다(뒤에 가드 항목 1개만 유지).
    · 뒤로가기 1번(다른 탭) → 홈 · 홈에서 1번 → ‘한 번 더 누르면 종료’ 토스트 · 2초 안에 또 누르면 종료
    · 활성 항목은 오직 ‘진짜 사용자 제스처’ 안에서 딱 1번만 pushState (Chrome 히스토리 개입 규칙 준수 · 타이머/popstate 에서는 절대 pushState 금지) */
-function backGuardSync() {
+/* 지금 화면 단계만큼 필요한 가드 항목 수 — 홈 1 + (오버레이 열림 ? 1 : 0) + (홈이 아닌 탭 ? 1 : 0) */
+function backGuardNeed() {
+  let n = 1;
+  try { if (backGuardOverlayOpen()) n++; } catch (_) {}
+  try { if (state.nav !== 'home') n++; } catch (_) {}
+  return n;
+}
+/* 현재 항목의 해시만 지금 화면에 맞춘다(replaceState — 항목을 새로 만들지 않아 skippable 표시 대상이 아니다) */
+function backGuardSyncHash() {
   try {
-    const tag = backGuardTag();
-    if (BACK_GUARD.armed && backGuardState()) {
+    if (BACK_GUARD.idx > 0) {
+      const tag = backGuardTag();
       if (location.hash !== '#' + tag) history.replaceState({ ml: 1, t: Date.now(), tab: tag }, '', backGuardHref(tag));
       return true;
     }
-    if (!BACK_GUARD.gesturing) return false;
-    history.pushState({ ml: 1, t: Date.now(), tab: tag }, '', backGuardHref(tag));
-    BACK_GUARD.armed = true;
-    return backGuardState();
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    return false;
   } catch (_) { return false; }
 }
-/* setNav 가 진짜 사용자 제스처(click·touchend·keydown) 처리 중에 불렸을 때만 새 탭 해시 항목을 쌓는다 */
+/* v4.12.1 · 🔙 뒤로가기 가드 재설계 — pushState 는 오직 진짜 사용자 제스처(click·touchend·keydown) 핸들러 안에서만.
+   · 크롬 History Manipulation Intervention: 사용자 활성화 없이 pushState 하면 같은 문서 항목 ‘전체’가 skippable 이 되고
+     (CanGoBack=false → 앱 종료), 같은 문서 뒤로가기 직후에는 새 제스처가 있을 때까지 이전 활성화를 인정하지 않는다.
+   · 그래서 popstate 안에서는 절대 pushState 하지 않는다(v4.11.7 은 popstate 안에서 replaceState+pushState 를 해
+     가드를 소비한 뒤 항목 전체가 skippable 이 되어 다음 뒤로가기 한 번에 앱이 닫혔다).
+   · 대신 제스처마다 ‘화면 단계만큼’ 가드를 미리 쌓아 둔다: 홈 1칸 · 홈이 아닌 탭이면 +1 · 오버레이가 열려 있으면 +1.
+     뒤로가기 1번 = 가드 1칸 소비 → ① 열린 오버레이 닫기 ② 홈으로 ③ 홈이면 “한 번 더 누르면 종료돼요” 토스트. */
+function backGuardSync() {
+  try {
+    if (!BACK_GUARD.gesturing) return (backGuardSyncHash(), BACK_GUARD.idx > 0);
+    const need = backGuardNeed();
+    while (BACK_GUARD.idx < need) {
+      history.pushState({ ml: 1, t: Date.now(), tab: backGuardTag() }, '', backGuardHref(backGuardTag()));
+      BACK_GUARD.idx++;
+    }
+    backGuardSyncHash();
+    return BACK_GUARD.idx > 0;
+  } catch (_) { return false; }
+}
+/* setNav 가 진짜 사용자 제스처(click·touchend·keydown) 처리 중에 불렸을 때만 가드 항목을 채운다 */
 function backGuardOnNav() {
   try { if (BACK_GUARD.gesturing) backGuardSync(); } catch (_) {}
 }
@@ -17864,6 +17890,17 @@ function backGuardBoot() {
     }
     if (location.hash && !backGuardState()) history.replaceState(null, '', location.pathname + location.search);
   } catch (_) {}
+}
+/* v4.12.1 · 첫 실행 가드 1칸 — 터치 전에는 크롬이 이 항목을 skippable 로 보지만,
+   첫 제스처(터치)가 오는 순간 같은 문서 항목 전체가 unskippable 로 풀려 첫 뒤로가기부터 가드가 산다.
+   (터치 없는 ‘첫 뒤로가기’는 웹 보안 정책상 막을 수 없다.) 원격 주소의 #admin 진입은 가드를 얹지 않는다. */
+function backGuardInit() {
+  try {
+    backGuardBoot();
+    if (String(location.hash || '').toLowerCase() === '#admin') { BACK_GUARD.idx = 0; return; }
+    if (!backGuardState()) history.pushState({ ml: 1, t: Date.now(), tab: backGuardTag() }, '', backGuardHref(backGuardTag()));
+    BACK_GUARD.idx = 1;
+  } catch (_) { BACK_GUARD.idx = 0; }
 }
 /* 열려 있는 가장 위 오버레이 하나만 닫는다 — 닫았으면 true */
 function closeTopOverlay() {
@@ -17897,7 +17934,7 @@ function closeTopOverlay() {
 }
 function bindBackGuard() {
   if (!window.history || !history.pushState) return;
-  backGuardBoot();
+  backGuardInit();
   /* ① 진짜 사용자 제스처 — 캡처(핸들러보다 먼저)에서 표시를 켜고 동기로 한 번 장전,
      버블(그 클릭의 모든 핸들러가 끝난 뒤)에서 탭 이동·오버레이 열림/닫힘을 반영해 한 번 더 맞춘다.
      둘 다 '그 제스처 이벤트 안'에서 동기로 실행되므로 사용자 활성화가 살아 있다. */
@@ -17923,33 +17960,21 @@ function bindBackGuard() {
   /* 앱을 다시 열거나(설치 앱·탭 복귀) bfcache 에서 돌아오면 — 해시만 정리한다(pushState 금지) */
   window.addEventListener('pageshow', backGuardBoot);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') backGuardBoot(); });
-  /* ② 뒤로가기 — 여기서는 절대 pushState 하지 않는다 (㉢ 활성화가 인정되지 않아 히스토리가 독이 된다).
-     v4.11.7 · 🔙 뒤로가기는 늘 ‘가드 항목 1칸’만소비한다 — 탭을 10번 옮겨도 뒤로가기 1번이면 홈.
-     그 순간 armed=false 로 두고, 다음 탭(사용자 제스처) 순간 ①이 활성 항목을 다시 한 번만 장전한다.
+  /* ② 뒤로가기 — 여기서는 절대 pushState 하지 않는다 (활성화가 인정되지 않아 항목 전체가 skippable 이 된다).
+     v4.12.1 · 뒤로가기 1번 = 미리 쌓아 둔 가드 항목 1칸 소비(idx--). 가드는 제스처(①) 안에서만 화면 단계만큼 채운다.
      ① 열린 모달·시트·공지·코디·미니게임·전체화면 닫기 → ② 홈이 아니면 홈으로
-     → ③ 홈이면 2초 안에 한 번 더 눌러야 종료. */
+     → ③ 홈이면 “한 번 더 누르면 종료돼요” 토스트(2초) → 그 다음 뒤로가기에 종료. */
   window.addEventListener('popstate', () => {
-    BACK_GUARD.armed = false;
-    /* v4.11.7 · 🔙 뒤로가기 1번 = 가드 항목 1칸 소비. 오버레이를 닫거나 홈으로 돌아온 직후에는
-       현재 화면의 활성 항목을 다시 한 번만 깔아 둔다 → 또 뒤로가기 1번이면 같은 자리에서 멈춘다(홈이면 종료 안내).
-       타이머·주기적 pushState 없음 · 홈에서 「한 번 더」 토스트 뒤에는 다시 깔지 않아 그 다음 뒤로가기는 바로 종료. */
-    try {
-      if (closeTopOverlay()) {
-        history.replaceState({ ml: 0, t: Date.now(), tab: backGuardTag() }, '', backGuardHref(backGuardTag()));
-        history.pushState({ ml: 1, t: Date.now(), tab: backGuardTag() }, '', backGuardHref(backGuardTag()));
-        BACK_GUARD.armed = true;
-        return;
-      }
-    } catch (_) {}
+    /* v4.12.1 · 뒤로가기 1번 = 가드 항목 1칸 소비. 여기서는 절대 pushState 하지 않는다(활성화 없는 pushState 금지). */
+    if (BACK_GUARD.idx > 0) BACK_GUARD.idx--;
+    try { if (closeTopOverlay()) { backGuardSyncHash(); return; } } catch (_) {}
     if (state.nav !== 'home') {
       try { setNav('home'); } catch (_) {}
-      try {
-        history.replaceState({ ml: 0, t: Date.now(), tab: 'home' }, '', backGuardHref('home'));
-        history.pushState({ ml: 1, t: Date.now(), tab: 'home' }, '', backGuardHref('home'));
-        BACK_GUARD.armed = true;
-      } catch (_) {}
+      backGuardSyncHash();
       return;
     }
+    /* 홈에서 할 일이 없는데 아직 가드가 남아 있으면(탭을 직접 눌러 과잉 가드가 생긴 경우) 한 칸 더 건너뛴다 */
+    if (BACK_GUARD.idx > 0) { try { history.back(); } catch (_) {} return; }
     const now = Date.now();
     if (now - BACK_GUARD.lastBackAt <= 2000) { BACK_GUARD.lastBackAt = 0; return; }
     BACK_GUARD.lastBackAt = now;
