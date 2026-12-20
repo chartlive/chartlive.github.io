@@ -45,7 +45,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '4.11.7';
+  const VERSION = '4.11.8';
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
   /* ── 전역 ctx ─────────────────────────────────────────── */
@@ -951,6 +951,9 @@
     spLbSay: ['💬 말풍선 · 리액션', '💬 Bubble · Reaction', '💬 气泡 · 反应', '💬 吹き出し・リアクション'],
     spLbAct: ['✨ 행동', '✨ Actions', '✨ 动作', '✨ アクション'],
     spLbGame: ['🎮 미니게임', '🎮 Minigame', '🎮 小游戏', '🎮 ミニゲーム'],
+    fsDockSay: ['말풍선', 'Bubbles', '气泡', '吹き出し'],
+    fsDockAct: ['행동', 'Actions', '动作', 'アクション'],
+    fsDockGame: ['미니게임', 'Minigame', '小游戏', 'ミニゲーム'],
     spToolHelp: ['도움말', 'Help', '帮助', 'ヘルプ'],
     spToolScreen: ['화면', 'Screen', '画面', '画面'],
     spToolSound: ['소리', 'Sound', '声音', '音'],
@@ -1017,11 +1020,13 @@
     stBox: ['박스 들어가기', 'Get in the box', '钻进纸箱', '箱に入る'],
     stPaper: ['신문지 덮기', 'Newspaper blanket', '盖报纸', '新聞紙をかぶる'],
     stNoodle: ['컵라면 불기', 'Blow on cup ramen', '吹杯面', 'カップ麺を吹く'],
+    stBeg: ['구걸하기', 'Beg', '乞讨', '物乞い'],
+    stBegBub: ['형님들 한 푼만… 🙏', 'Spare a coin, kind sir… 🙏', '好心人给点吧…🙏', '旦那さん、一円だけ…🙏'],
     stDrum: ['드럼통 쬐기', 'Warm by the drum', '烤油桶火', 'ドラム缶の火に当たる'],
     stCat: ['길냥이 쓰다듬기', 'Pet the stray cat', '撸流浪猫', '野良猫をなでる'],
     stCan: ['깡통 흔들기', 'Shake the can', '摇晃空罐', '空き缶を振る'],
     stBoxBub: ['박스 하나만… 🫣', 'Just one box… 🫣', '只要一个纸箱…🫣', '箱ひとつだけで…🫣'],
-    stPaperBub: ['신문지 이불 따뜻하다 📰', 'Newspaper blanket is warm 📰', '报纸被子挺暖和📰', '新聞紙の布団は暖かい📰'],
+    stPaperBub: ['춥다… 바닥이 차갑네 📰', 'S-so cold… the ground is freezing 📰', '好冷…地上好凉 📰', '寒っ…地面が冷たい 📰'],
     stNoodleBub: ['컵라면에 물 좀… 🍜', 'A little hot water for my cup… 🍜', '给杯面加点热水…🍜', 'カップ麺にお湯を…🍜'],
     stDrumBub: ['불이 낙이야… 🔥', 'This fire is my only joy… 🔥', '火是唯一的快乐…🔥', '火が最後の楽しみ…🔥'],
     stCatBub: ['야옹… 고맙다 🐱', 'Meow… thanks 🐱', '喵…谢谢🐱', 'にゃー…ありがと🐱'],
@@ -1278,6 +1283,25 @@
   function kstMins(t) { const d = kst(t); return d.getUTCHours() * 60 + d.getUTCMinutes(); }
   function kstWeekday(t) { return kst(t).getUTCDay(); }
   function isWeekend(t) { const d = kstWeekday(t); return d === 0 || d === 6; }
+  /* v4.11.8 · 🗓️ KST 주말(토·일) 판별 + 3D 메타버스 NPC 말풍선 주말 필터
+     · 주말엔 평일 장중 멘트(외인·기관·개장·월요일 오지마 등)를 빼고 주말 현실 멘트를 섞는다 */
+  function isWeekendKST(t) { const d = kstWeekday(t); return d === 0 || d === 6; }
+  const WEEKEND_ONLY_NPC_SAY = [
+    '월요일 갭상 제발', '주말이라 코인만 보네', '일요일 저녁 벌써 월요병', '치킨 먹고 누워있다',
+    '내일 장 열리기 전에 기도함', '가족 밥 먹고 옴', '코인 숏/롱 눈치게임', '주말엔 계좌 자꾸 보게 되네',
+    '토요일인데 왜 깨있지', '일요일 밤은 길다', '월요일 시초가가 걱정된다', '주말 내내 비트코인만 보는 중',
+  ];
+  const WEEKDAY_ONLY_NPC_SAY = { '아 월요일 오지마': 1, '주말이 제일 무서워': 1, '외인들 밥 먹었어?': 1, '기관들 도망갔냐': 1 };
+  function npcSayPool(list, t) {
+    if (!isWeekendKST(t)) return list;
+    return list.filter((x) => !WEEKDAY_ONLY_NPC_SAY[x]).concat(WEEKEND_ONLY_NPC_SAY);
+  }
+  function pickNpcSay(list, last) {
+    const pool = npcSayPool(list);
+    let pick = pool[Math.floor(Math.random() * pool.length)];
+    if (pick === last && pool.length > 1) pick = pool[(pool.indexOf(pick) + 1 + Math.floor(Math.random() * (pool.length - 1))) % pool.length];
+    return pick;
+  }
   const DAYKEY = ['dSun', 'dMon', 'dTue', 'dWed', 'dThu', 'dFri', 'dSat'];
   function dayName(t) { return T(DAYKEY[kstWeekday(t)]); }
   function relTime(at) {
@@ -3756,9 +3780,15 @@
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.11.7';
+  const NOTICE_LATEST = '4.11.8';
   const NOTICE_LS = 'ml.noticeReadVer';
   const NOTICES = [
+    { ver: 'v4.11.8', date: '2026.12.20', t: ["🕹 트레이딩룸 조이스틱·카메라 안정화 · 🖥️ 모니터 잔상 제거 · 📰 신문지 덮기=길바닥에 눕기 · 🙏 구걸하기 큰절 · ⛶ 전체화면 게임형 레이아웃 · 🗓 주말 NPC 멘트", "🕹 Trading-room joystick & camera smoothing · 🖥 clean monitor ghost text · 📰 newspaper = lie down on the street · 🙏 beg deep bow · ⛶ game-like fullscreen layout · 🗓 weekend NPC lines", "🕹 交易室摇杆·镜头稳定 · 🖥 显示器残影修复 · 📰 盖报纸=躺街头 · 🙏 乞讨大礼 · ⛶ 全屏游戏化布局 · 🗓 周末NPC台词", "🕹 トレードルームのスティック・カメラ安定化 · 🖥 モニター残像修正 · 📰 新聞紙＝路上に寝る · 🙏 物乞いの深いお辞儀 · ⛶ 全画面ゲーム型レイアウト · 🗓 週末NPC台詞"], it: [
+      ["🕹 트레이딩룸에서 조이스틱을 좌우·아래로 밀어도 이제 카메라가 획획 돌지 않아요. 이동 방향은 지금 보고 있는 카메라 기준이고, 캐릭터는 완만하게 몸을 돌리며, 화면을 끌어 돌리는 감도도 60%로 부드러워졌어요. 바닥 탭 이동과 `창밖 뷰 보기`는 그대로예요.", "🖥 낮 모드에서 모니터 유리에 반투명 글자가 겹쳐 보이던 잔상을 없앴어요. 6대 모니터가 밤·낮 모두 깔끔하게 읽혀요.", "📰 길바닥 `신문지 덮기`는 이제 길바닥에 등 대고 누워 신문지를 가슴~턱까지 덮고 오들오들 떨어요. `컵라면` 버튼을 빼고 그 자리에 🙏 `구걸하기`를 넣었어요 — 무릎 꿇고 상체·머리를 바닥까지 숙였다가 일어나 다시 절하고, 앞에 둔 깡통이 짤랑짤랑 뛰어요. 걷기 시작하면 자연스럽게 일어서요.", "⛶ 전체화면은 모바일 게임처럼 3D 무대가 화면 대부분을 채우고 조이스틱이 엄지 닿는 화면 아래쪽에 자리해요. 말풍선·행동·미니게임은 오른쪽 아래 [💬 말풍선][✨ 행동][🎮 미니게임] 버튼 한 번으로 열려요 (모든 공간 공통).", "🗓 주말(토·일)에는 NPC 말풍선과 기도 시드가 `월요일 갭상 제발`, `주말이라 코인만 보네`, `일요일 저녁 벌써 월요병` 같은 주말 현실 멘트만 골라요. 장도 안 열렸는데 평일 장중 멘트가 올라오던 문제를 고쳤어요(평일엔 기존 그대로)."],
+      ["🕹 Pushing the Trading Room joystick left, right or back no longer whips the camera. Movement follows the camera you are looking through, the avatar turns smoothly, and drag-to-orbit sensitivity is 60% softer. Tap-to-walk and Window view work as before.", "🖥 Removed the faint translucent ghost text that overlapped the monitor glass in daytime mode — all six monitors read crisply day and night.", "📰 Street `Newspaper blanket` now lies you flat on the pavement with the crinkled newspaper pulled up to your chin, shivering. The `Cup ramen` button is gone and 🙏 `Beg` takes its place — a deep floor bow (kneel, fold down to the pavement, rise briefly and bow again) while the tin can in front hops and rattles. Walking stands you up smoothly.", "⛶ Fullscreen now plays like a mobile game: the 3D stage fills most of the screen and the joystick sits in the lower thumb zone. Bubble, actions and minigame are one tap away in the bottom-right dock [💬 Bubbles][✨ Actions][🎮 Minigame] (all rooms).", "🗓 On weekends (KST Sat/Sun) NPC bubbles and prayer seeds only pick weekend-realistic lines like `Please gap up Monday`, `Only watching coins on the weekend`, `Sunday evening and the Monday blues are here` — no more weekday market-hours talk while the market is shut."],
+      ["🕹 交易室中左右或向下推动摇杆时，镜头不再乱转。移动以当前镜头朝向为基准，角色转身更平缓，拖拽旋转灵敏度降为60%。点地移动与窗外视图保持不变。", "🖥 去掉了白天模式中叠加在显示器玻璃上的半透明残影文字，六块屏幕昼夜都清晰可读。", "📰 街头`盖报纸`现在会平躺在路面上，把揉皱的报纸盖到下巴并瑟瑟发抖。移除了`杯面`按钮，改为🙏`乞讨`——跪下俯身磕头、起身再拜，前面的铁罐叮当跳动。走动时会自然站起。", "⛶ 全屏像手机游戏一样：3D 舞台占满大部分屏幕，摇杆落在拇指舒适的下方区域。气泡·动作·小游戏通过右下角[💬 气泡][✨ 动作][🎮 小游戏]一键打开（所有空间通用）。", "🗓 周末(周六·周日)NPC 台词与祈祷种子只挑选周末化台词（如`周一快跳空高开`、`周末只能看币`、`周日晚已经周一忧郁`），不再在休市时出现平日盘中台词。"],
+      ["🕹 トレードルームでスティックを左右・下に倒してもカメラがぐるぐる回らなくなりました。移動は見ているカメラ基準、キャラクターの向きはゆるやかに、ドラッグ回転の感度は60%に柔らかく。床タップ移動と窓の外ビューはそのまま。", "🖥 昼モードでモニターガラスに重なっていた半透明の残像文字をなくし、6台のモニターが昼夜とも鮮明に読めます。", "📰 路上の`新聞紙をかぶる`は路上に仰向けに寝転び、新聞紙を胸〜顎までかけて震える動きに。`カップ麺`ボタンを外し、🙏`物乞い`を追加 — 膝をついて上半身と頭を地面まで深く下げ、起きてまたお辞儀。前の缶がカランと跳ねます。歩くと自然に立ち上がります。", "⛶ 全画面はモバイルゲームのように3Dステージが画面の大半を占め、スティックが親指の届く下側にきます。吹き出し・アクション・ミニゲームは右下の[💬 吹き出し][✨ アクション][🎮 ミニゲーム]ワンタップで開きます（全ルーム共通）。", "🗓 週末（土・日）は NPC の吹き出しと祈りシードが`月曜ギャップアップ頼む`、`週末はコインだけ見てる`、`日曜の夜からもう月曜憂うつ`など週末らしい台詞だけを選ぶようになりました。休場なのに平日の場中台詞が出る問題を修正（平日は従来どおり）。"],
+      ] },
     { ver: 'v4.11.7', date: '2026.12.20', t: ["🎨 최종 로고·OG 전면 교체 · 🏰 2배 트레이딩룸 + GTA 추격 카메라 · 🟢 3D 위 1줄 빠른 바 · ❄️ 눈 날씨·서울 실제 날씨 · ☀️ 낮 눈부심·● LIVE 점·제목 줄바꿈 수정 · 🔙 뒤로가기·WebGL 안전 · 🔥 TOP 10 15초", "🎨 Final logo & OG everywhere · 🏰 Trading room doubled + GTA follow camera · 🟢 quick bar above 3D · ❄️ snow + real Seoul weather · ☀️ glare, double LIVE dot and heading wrap fixed · 🔙 back stack & WebGL safety · 🔥 TOP 10 every 15s", "🎨 最终Logo与OG全面更换 · 🏰 交易室2倍 + GTA跟随镜头 · 🟢 3D上方单行快捷栏 · ❄️ 雪天与首尔实时天气 · ☀️ 眩光·LIVE双点·标题换行修复 · 🔙 返回栈与WebGL安全 · 🔥 TOP 10 每15秒", "🎨 最終ロゴ・OGを全面刷新 · 🏰 トレードルーム2倍＋GTA追従カメラ · 🟢 3D上に1行クイックバー · ❄️ 雪とソウル実天気 · ☀️ 眩しさ・LIVE二重ドット・見出し折返し修正 · 🔙 戻る履歴とWebGL安全 · 🔥 TOP10 15秒更新"],
       it: [
         ["🎨 최종 확정 로고(라이브 링 + ● LIVE)로 앱 상단 헤더·파비콘·앱 아이콘·마스크 용 아이콘·공유 미리보기(OG)·기사 공유 카드·캡처 워터마크의 로고 마크를 전부 바꿨어요. 이전 금색 M 차트 로고가 남아 있던 곳이 없도록 전부 점검했어요.", "🎨 The final approved logo (live ring + ● LIVE) now replaces the header mark, favicons, app icons, maskable icon, share preview (OG), article share cards and every capture watermark — no trace of the old gold M chart mark remains.", "🎨 最终确认Logo(直播环 + ● LIVE)已替换顶部标志、网站图标、应用图标、maskable图标、分享预览(OG)、文章分享卡与所有截图水印，旧金色M图表标志一处不留。", "🎨 最終確定ロゴ（ライブリング＋● LIVE）でヘッダー・ファビコン・アプリアイコン・マスカブル・共有プレビュー(OG)・記事共有カード・キャプチャ透かしのロゴをすべて刷新。旧ゴールドMチャートロゴの残存はゼロです。"],
@@ -5648,6 +5678,11 @@
     '기관들 도망갔냐', '오늘도 멘탈 지켰다', '아까 팔걸',
     '손이 자꾸 매수 버튼으로', '적금 깨야 하나', '계좌가 내 일기장이야',
   ];
+  /* v4.11.8 · KST 주말(토·일) 예배당 NPC 말풍선 폴백 — 장은 안 열렸는데 장중 멘트가 나오지 않게 주말 현실 멘트만 */
+  const CH_FALLBACK_PRAYERS_WKND = [
+    '월요일 갭상 제발', '주말이라 코인만 보네', '내일 장 열리기 전에 기도함', '일요일 저녁 벌써 월요병',
+    '가족 밥 먹고 옴', '치킨 먹고 누워있다', '코인 숏/롱 눈치게임', '주말엔 주식 쉬는 게 맞는데 손이 근질',
+  ];
 
   function chAngleDelta(to, from) {
     let d = (to - from) % (Math.PI * 2);
@@ -7107,14 +7142,13 @@
         const tx = String(pool[i].text || '').trim();
         if (tx && tx !== exclude) cands.push(tx);
       }
-      const src = cands.length ? cands : CH_FALLBACK_PRAYERS;
+      const src = cands.length ? cands : (isWeekendKST() ? CH_FALLBACK_PRAYERS_WKND : CH_FALLBACK_PRAYERS);
       return String(src[Math.floor(Math.random() * src.length)]).slice(0, 48);
     }
     /* v4.9.4 · NPC 말풍선 — 예배당 전체에서 한 번에 최대 1명 · 12~25초에 한 번만 · 진짜 사람처럼 짧고 담백하게 */
     let lastSay = '';
     function sayOne(n) {
-      let pick = CH_SHORT_SAY[Math.floor(Math.random() * CH_SHORT_SAY.length)];
-      if (pick === lastSay && CH_SHORT_SAY.length > 1) pick = CH_SHORT_SAY[(CH_SHORT_SAY.indexOf(pick) + 1 + Math.floor(Math.random() * (CH_SHORT_SAY.length - 1))) % CH_SHORT_SAY.length];
+      let pick = pickNpcSay(CH_SHORT_SAY, lastSay);
       lastSay = pick;
       n.bubble = pick; n.bubbleOn = true;
       n.bubbleUntil = W.time + 2.6 + Math.random() * 1.4;
@@ -9326,8 +9360,7 @@
     /* v4.9.7 · 법당 NPC 말풍선 — 예배당과 같은 규칙(한 번에 한 명만 · 12~25초 간격) */
     let lastNpcSay = '';
     function sayNpc(n) {
-      let pick = TP_SHORT_SAY[Math.floor(Math.random() * TP_SHORT_SAY.length)];
-      if (pick === lastNpcSay && TP_SHORT_SAY.length > 1) pick = TP_SHORT_SAY[(TP_SHORT_SAY.indexOf(pick) + 1 + Math.floor(Math.random() * (TP_SHORT_SAY.length - 1))) % TP_SHORT_SAY.length];
+      let pick = pickNpcSay(TP_SHORT_SAY, lastNpcSay);
       lastNpcSay = pick;
       n.bubble = pick; n.bubbleOn = true;
       n.bubbleUntil = W.time + 2.6 + Math.random() * 1.4;
@@ -11506,6 +11539,7 @@
     const st = {
       yaw: 0, pitch: 0, zoom: 1, tYaw: 0, tPitch: 0, tZoom: 1,
       minPolar: 0.25, maxPolar: 1.38, minAbs: o.minAbs || 3.2, maxAbs: o.maxAbs || 0, smoothing: o.smoothing || 8,
+      yawK: o.yawK || 0.0075, pitchK: o.pitchK || 0.005,   /* v4.11.8 · 드래그 회전 감도(트레이딩룸은 60% 로 완화) */
       drag: null, ptrs: {}, nPtr: 0, pinchD: 0, lastTap: 0, lastTapX: 0, lastTapY: 0, moved: 0,
     };
     function ptrList() { return Object.keys(st.ptrs).map((k) => st.ptrs[k]); }
@@ -11529,8 +11563,8 @@
       const dx = e.clientX - st.drag.x, dy = e.clientY - st.drag.y;
       st.drag.x = e.clientX; st.drag.y = e.clientY; st.drag.moved += Math.abs(dx) + Math.abs(dy);
       if (st.drag.moved > 6) {
-        st.tYaw -= dx * 0.0075;
-        st.tPitch = clamp(st.tPitch + dy * 0.005, -1.15, 1.15);
+        st.tYaw -= dx * st.yawK;
+        st.tPitch = clamp(st.tPitch + dy * st.pitchK, -1.15, 1.15);
         st.yaw = st.tYaw; st.pitch = st.tPitch;
       }
     });
@@ -12785,6 +12819,10 @@
        · 화면을 끌면 캐릭터 주위 360° 자유 오빗 · 핀치/휠 줌 그대로(spFreeCam)
        · 🌃 창밖 뷰(outside)만 통유리 앞 고정 프레임 */
     const cam = { tx: TR3_ZONE.free.x, ty: 1.34, tz: TR3_ZONE.free.z, az: TR3_ZONE.free.dir + Math.PI, el: TR3_CAM.follow.el, dist: TR3_CAM.follow.dist, fov: TR3_CAM.follow.fov };
+    /* v4.11.8 · 카메라 월드 방향(앞쪽) — 캐릭터가 조이스틱으로 돌아도 카메라가 따라 휘둘리지 않는다.
+       · 카메라를 끌면 fcCam.yaw 가 오빗 오프셋을 더한다 → 실제 카메라 방향 = camHead + fcCam.yaw
+       · 추격 카메라는 이 방향 뒤(camHead + π)에 자리만 잡고, 캐릭터 XZ 를 부드럽게 따라간다 */
+    let camHead = TR3_ZONE.free.dir;
     let lastGoal = '';
     let qaCam = null;
     function followCam() {
@@ -12794,7 +12832,7 @@
       let dist = c.dist;
       if (a < 1.333) dist *= Math.min(1.7, 1.333 / a);
       if (lying) dist *= 0.92;
-      return { tx: p.x, ty: lying ? 1.06 : 1.34, tz: p.z, az: p.dir + Math.PI, el: c.el, dist, fov: c.fov };
+      return { tx: p.x, ty: lying ? 1.06 : 1.34, tz: p.z, az: camHead + Math.PI, el: c.el, dist, fov: c.fov };
     }
     function fitCam() {
       if (lastGoal === 'outside') {
@@ -12807,7 +12845,7 @@
       return followCam();
     }
     /* v4.10.1 · 자유 카메라 (360° 회전·틸트·줌) — 추격 카메라 위에 오빗·줌 오프셋을 더한다 */
-    const fcCam = spFreeCam(THREE, canvas, { minAbs: 3.0, maxAbs: 22, maxPolar: 1.48 });
+    const fcCam = spFreeCam(THREE, canvas, { minAbs: 3.0, maxAbs: 22, maxPolar: 1.48, yawK: 0.0045, pitchK: 0.003 });   /* v4.11.8 · 드래그 회전 60% 완화 */
     const fbPos = new THREE.Vector3(); const fbTgt = new THREE.Vector3();
     const camTargetV = new THREE.Vector3();
     function applyCam() {
@@ -12947,8 +12985,10 @@
       applyTheme(S.themeK, S.dimK);
       /* 카메라 — GTA 추격: 캐릭터 뒤·위로 부드럽게 따라오고, 이동 중에는 드래그 중이 아니면 서서히 뒤로 정렬 */
       if (lastGoal !== S.camGoal) lastGoal = S.camGoal;
-      if (!S.outside && S.player.moving && fcCam.nPtr === 0) {
-        fcCam.tYaw += (0 - fcCam.tYaw) * Math.min(1, (dt || 0.016) * 1.6);
+      /* v4.11.8 · 조이스틱에선 카메라를 절대 휘두르지 않는다(fcCam.tYaw 자동 리셋 제거).
+         바닥 탭으로 걷는 경로 이동일 때만 아주 천천히(1.15/s) 뒤로 정렬한다 */
+      if (!S.outside && S.player.moving && fcCam.nPtr === 0 && S.player.drive === 'path') {
+        camHead += chAngleDelta(S.player.dir, camHead) * Math.min(1, (dt || 0.016) * 1.15);
       }
       const tg = qaCam ? { tx: qaCam.tx, ty: qaCam.ty, tz: qaCam.tz, az: qaCam.az, el: qaCam.el, dist: qaCam.dist, fov: qaCam.fov || 30 } : fitCam(), kc = 1 - Math.exp(-dt * (S.outside ? 3.2 : 4.6));
       cam.tx += (tg.tx - cam.tx) * kc; cam.ty += (tg.ty - cam.ty) * kc; cam.tz += (tg.tz - cam.tz) * kc;
@@ -13247,8 +13287,9 @@
       avatarInfo() { const m = avatar._mats; return { cloth: m.charcoal.color.getHexString(), cream: m.cream.color.getHexString(), hair: m.hair.color.getHexString(), gold: m.gold.color.getHexString(), acc: { headset: avatar.accHeadset.visible, glasses: avatar.accGlasses.visible, sun: avatar.accSun.visible, crown: avatar.accCrown.visible } }; },
       camZoom(f) { fcCam.zoomBy(f); },
       camReset() { fcCam.reset(); },
-      camState() { return { yaw: Math.round(fcCam.yaw * 100) / 100, pitch: Math.round(fcCam.pitch * 100) / 100, zoom: Math.round(fcCam.zoom * 100) / 100 }; },
+      camState() { return { yaw: Math.round(fcCam.yaw * 100) / 100, pitch: Math.round(fcCam.pitch * 100) / 100, zoom: Math.round(fcCam.zoom * 100) / 100, heading: Math.round(((S.outside ? TR3_CAM.outside.az + Math.PI : camHead) + fcCam.yaw) * 1000) / 1000, camHead: Math.round(camHead * 1000) / 1000 }; },
       getYaw() { return fcCam.getYaw(); },
+      getHeading() { return (S.outside ? (TR3_CAM.outside.az + Math.PI) : camHead) + fcCam.yaw; },
       updateScreens, refreshTV,
       remoteAdd(id, info) { return remotes.add(id, info); },
       remoteUpdate(id, p) { return remotes.update(id, p); },
@@ -13259,11 +13300,11 @@
       dispose() { spKillGl(renderer, scene); },
       snap() { try { api.render(0.016); } catch (_) {} return canvas; },
       render,
-      camInfo() { return { goal: S.camGoal, dist: Math.round(cam.dist * 100) / 100, fov: Math.round(cam.fov * 10) / 10, pos: camera.position.toArray().map((v) => Math.round(v * 100) / 100), tgt: [cam.tx, cam.ty, cam.tz].map((v) => Math.round(v * 100) / 100), yaw: Math.round((fcCam.yaw || 0) * 100) / 100, pitch: Math.round((fcCam.pitch || 0) * 100) / 100, zoom: Math.round((fcCam.zoom || 1) * 100) / 100, follow: true }; },
+      camInfo() { return { goal: S.camGoal, dist: Math.round(cam.dist * 100) / 100, fov: Math.round(cam.fov * 10) / 10, pos: camera.position.toArray().map((v) => Math.round(v * 100) / 100), tgt: [cam.tx, cam.ty, cam.tz].map((v) => Math.round(v * 100) / 100), yaw: Math.round((fcCam.yaw || 0) * 1000) / 1000, pitch: Math.round((fcCam.pitch || 0) * 1000) / 1000, zoom: Math.round((fcCam.zoom || 1) * 100) / 100, heading: Math.round(((S.outside ? TR3_CAM.outside.az + Math.PI : camHead) + fcCam.yaw) * 1000) / 1000, camHead: Math.round(camHead * 1000) / 1000, follow: true }; },
       qa(o) { qaCam = o ? Object.assign({}, o) : null; },
       /* v4.10.1 */
       getYaw() { return fcCam.getYaw(); },
-      camState() { return { yaw: Math.round(fcCam.yaw * 100) / 100, pitch: Math.round(fcCam.pitch * 100) / 100, zoom: Math.round(fcCam.zoom * 100) / 100 }; },
+      camState() { return { yaw: Math.round(fcCam.yaw * 1000) / 1000, pitch: Math.round(fcCam.pitch * 1000) / 1000, zoom: Math.round(fcCam.zoom * 100) / 100, heading: Math.round(((S.outside ? TR3_CAM.outside.az + Math.PI : camHead) + fcCam.yaw) * 1000) / 1000, camHead: Math.round(camHead * 1000) / 1000 }; },
       monSig() { return { mons: monTex.map((m) => m.sig), tv: tvM.sig, tvOn: !!S.tvOn }; },
       dbg() { const v = new THREE.Vector3(); avatar.head.getWorldPosition(v); return { g: avatar.g.position.toArray().map((x) => Math.round(x * 100) / 100), rot: [avatar.g.rotation.x, avatar.g.rotation.y, avatar.g.rotation.z].map((x) => Math.round(x * 100) / 100), head: v.toArray().map((x) => Math.round(x * 100) / 100), a: Object.fromEntries(Object.keys(avatar._a).map((k) => [k, Math.round(avatar._a[k] * 100) / 100])) }; },
     };
@@ -13475,7 +13516,7 @@
       time: 0, dt: 0.016,
       themeK: savedTheme === 'day' ? 1 : 0, themeGoal: savedTheme === 'day' ? 1 : 0, dimK: 0, dimGoal: 0,
       zone: 'free', camGoal: 'overview', tvOn: true, tvCh: 'stock', mode: 'stock',
-      player: { x: TR3_ZONE.free.x, z: TR3_ZONE.free.z, dir: TR3_ZONE.free.dir, pose: 'idle', moving: false, walk: 0, path: null, nextZone: '', actKey: '', actT: 0, cup: '' },
+      player: { x: TR3_ZONE.free.x, z: TR3_ZONE.free.z, dir: TR3_ZONE.free.dir, pose: 'idle', moving: false, walk: 0, path: null, nextZone: '', actKey: '', actT: 0, cup: '', drive: '' },
       rows: [], liveAt: 0, flash: 0, flashDir: 0, onFloorTap: null, trophy: 0,
       weather: 'clear', outside: false,     /* v4.11.6 · 장중 날씨 + 🌃 창밖 뷰 보기 */
     };
@@ -14042,20 +14083,24 @@
 
     function step(dt) {
       const p = S.player;
-      /* v4.10.1 · 가상 조이스틱·WASD 자유 이동 (카메라 수평 기준 · 충돌 클램프) */
+      p.drive = '';
+      /* v4.11.8 · 가상 조이스틱·WASD 자유 이동 — 카메라의 현재 수평 진행 방향(view.getHeading) 기준.
+         조이스틱을 좌/우/뒤로 밀어도 카메라 방향(camHead·fcCam.yaw)은 그대로다(휘둘림 0).
+         캐릭터만 완만하게(TR3_TURN) 그 방향으로 몸을 돌린다. */
       const jx = (joy.on ? joy.dx : 0) + (k3.right ? 1 : 0) - (k3.left ? 1 : 0);
       const jy = (joy.on ? joy.dy : 0) + (k3.down ? 1 : 0) - (k3.up ? 1 : 0);
       const jm = Math.hypot(jx, jy);
+      const TR3_TURN = 5.5;   /* v4.11.8 · 캐릭터 회전 완만도(기존 11 → 5.5 · 180° 획 꺾임 방지) */
       if (jm > 0.18) {
         if (S.zone !== 'free') { const wa = TR3_WALK[S.zone]; if (wa) { p.x = wa.x; p.z = wa.z; } S.zone = st.zone = 'free'; S.camGoal = 'overview'; S.dimGoal = 0; clearAct(); }
-        const yaw = (view && view.getYaw) ? view.getYaw() : 0;
-        const iw = spJoyToWorld(jx / jm, jy / jm, yaw);
+        const head = (view && view.getHeading) ? view.getHeading() : Math.PI;
+        const iw = spJoyToWorld(jx / jm, jy / jm, head - Math.PI);
         const sp2 = 3.4 * dt * Math.min(1, jm);
         const nx = p.x + iw.x * sp2, nz2 = p.z + iw.z * sp2;
         if (!tr3Blocked(nx, p.z, 0.2)) p.x = nx;
         if (!tr3Blocked(p.x, nz2, 0.2)) p.z = nz2;
-        p.dir += chAngleDelta(Math.atan2(iw.x, iw.z), p.dir) * Math.min(1, dt * 11);
-        p.walk += dt * 10; p.moving = true; p.pose = 'walk'; p.path = []; p.nextZone = '';
+        p.dir += chAngleDelta(Math.atan2(iw.x, iw.z), p.dir) * Math.min(1, dt * TR3_TURN);
+        p.walk += dt * 10; p.moving = true; p.drive = 'joy'; p.pose = 'walk'; p.path = []; p.nextZone = '';
       }
       if (p.path && p.path.length) {
         const tgt = p.path[0];
@@ -14072,8 +14117,8 @@
           const nx = p.x + dx * k, nz2 = p.z + dz * k;
           if (!tr3Blocked(nx, p.z, 0.02)) p.x = nx;
           if (!tr3Blocked(p.x, nz2, 0.02)) p.z = nz2;
-          p.dir += chAngleDelta(Math.atan2(dx, dz), p.dir) * Math.min(1, dt * 11);
-          p.walk += dt * 10; p.moving = true;
+          p.dir += chAngleDelta(Math.atan2(dx, dz), p.dir) * Math.min(1, dt * TR3_TURN);
+          p.walk += dt * 10; p.moving = true; p.drive = 'path';
         }
       }
       if (p.actKey && p.actT > 0) {
@@ -14279,7 +14324,7 @@
           outside: !!S.outside, weather: S.weather || 'clear', out: view && view.outInfo ? view.outInfo() : null,
           tvOn: S.tvOn, tvCh: S.tvCh, tvPower: st.tvOn, sleep: st.sleepOn, sit: st.sit,
           bub: st.bub, bubOn: !!(st.bub && S.time < st.bubUntil),
-          player: { x: Math.round(p.x * 100) / 100, z: Math.round(p.z * 100) / 100, dir: Math.round(p.dir * 100) / 100, pose: p.pose, cup: p.cup, moving: !!p.moving, walking: !!(p.path && p.path.length) },
+          player: { x: Math.round(p.x * 100) / 100, z: Math.round(p.z * 100) / 100, dir: Math.round(p.dir * 100) / 100, pose: p.pose, cup: p.cup, moving: !!p.moving, walking: !!(p.path && p.path.length), drive: p.drive || '' },
           dim: Math.round(S.dimK * 100) / 100, flash: Math.round(S.flash * 100) / 100,
           sex: spSex(), cam: view && view.camInfo ? view.camInfo() : null,
           follow: { dist: TR3_CAM.follow.dist, el: TR3_CAM.follow.el, fov: TR3_CAM.follow.fov, camState: (view && view.camState) ? view.camState() : null },
@@ -15512,8 +15557,7 @@
     /* v4.9.7 · 한강 NPC 말풍선 — 예배당과 같은 규칙(한 번에 한 명만 · 12~25초 간격) */
     let lastNpcSay = '';
     function sayNpc(n) {
-      let pick = HG_SHORT_SAY[Math.floor(Math.random() * HG_SHORT_SAY.length)];
-      if (pick === lastNpcSay && HG_SHORT_SAY.length > 1) pick = HG_SHORT_SAY[(HG_SHORT_SAY.indexOf(pick) + 1 + Math.floor(Math.random() * (HG_SHORT_SAY.length - 1))) % HG_SHORT_SAY.length];
+      let pick = pickNpcSay(HG_SHORT_SAY, lastNpcSay);
       lastNpcSay = pick;
       n.bubble = pick; n.bubbleOn = true;
       n.bubbleUntil = W.time + 2.6 + Math.random() * 1.4;
@@ -16855,8 +16899,7 @@
     const playerBub = document.createElement('div'); playerBub.className = 'w480-pr-bub'; tagsEl.appendChild(playerBub);
     let lastNpcSay = '';
     function sayNpc(n) {
-      let pick = HW_NPC_SAY[Math.floor(Math.random() * HW_NPC_SAY.length)];
-      if (pick === lastNpcSay && HW_NPC_SAY.length > 1) pick = HW_NPC_SAY[(HW_NPC_SAY.indexOf(pick) + 1 + Math.floor(Math.random() * (HW_NPC_SAY.length - 1))) % HW_NPC_SAY.length];
+      let pick = pickNpcSay(HW_NPC_SAY, lastNpcSay);
       lastNpcSay = pick;
       n.bubble = pick; n.bubbleOn = true;
       n.bubbleUntil = W.time + 2.6 + Math.random() * 1.4;
@@ -17649,12 +17692,29 @@
     /* 😭 빈 깡통 */
     const canG = new THREE.Group(); canG.visible = false; gripR.add(canG);
     { const c = new THREE.Mesh(C(0.075, 0.075, 0.2, 12), M.can); c.position.y = 0.08; canG.add(c); const ctop = new THREE.Mesh(C(0.08, 0.08, 0.015, 12), M.steel); ctop.position.y = 0.18; canG.add(ctop); }
-    /* 📰 신문지 이불 (덮으면 몸을 감싼다) */
+    /* 📰 신문지 이불 (v4.11.8 · 누운 몸을 가슴~턱까지 덮는 구겨진 신문지 + 머리 밑 깐 신문지 베개) */
     const paperG = new THREE.Group(); paperG.visible = false; scene.add(paperG);
-    { const pg = new THREE.PlaneGeometry(1.25, 1.15, 8, 6);
-      const pa = pg.attributes.position; for (let i = 0; i < pa.count; i++) { const vx = pa.getX(i), vy = pa.getY(i); pa.setZ(i, Math.sin(vx * 2.6) * 0.14 + Math.cos(vy * 2.2) * 0.1); } pg.computeVertexNormals();
-      const sheet = new THREE.Mesh(pg, M.news); sheet.position.y = 0.62; sheet.rotation.x = 0.35; paperG.add(sheet);
-      const fold = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.5), M.news); fold.position.set(0, 0.18, 0.32); fold.rotation.x = -1.25; paperG.add(fold); }
+    { /* 로컬 좌표: 누운 몸의 머리 -Z(≈-1.8) · 발 +Z(≈0) → 턱·목 z≈-1.22 ~ 허벅지 z≈0 까지 덮는다 */
+      const pg = new THREE.PlaneGeometry(1.34, 1.30, 10, 12);
+      pg.rotateX(-Math.PI / 2);
+      const pa = pg.attributes.position;
+      for (let i = 0; i < pa.count; i++) {
+        const vx = pa.getX(i), vz = pa.getZ(i);
+        pa.setY(i, Math.sin(vx * 7.2) * 0.034 + Math.cos(vz * 5.4) * 0.046 + Math.exp(-vx * vx * 3.4) * 0.085);
+      }
+      pg.computeVertexNormals();
+      const sheet = new THREE.Mesh(pg, M.news); sheet.position.set(0, 0.66, -0.60); sheet.rotation.y = 0.05; paperG.add(sheet);
+      /* 턱 밑으로 접힌 신문지 끝단 */
+      const fold = new THREE.Mesh(new THREE.PlaneGeometry(1.24, 0.22), M.news); fold.position.set(0, 0.665, -1.26); fold.rotation.x = -0.24; paperG.add(fold);
+      /* 머리 밑에 깐 신문지 베개 */
+      const pillow = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.06, 0.5), M.news); pillow.position.set(0, 0.07, -1.56); pillow.rotation.y = 0.1; paperG.add(pillow);
+    }
+    /* 🙏 구걸하기용 바닥 찍통 (v4.11.8) — 구걸할 때 앞 바닥에서 짤랑짤랑 */
+    const begCanG = new THREE.Group(); begCanG.visible = false; scene.add(begCanG);
+    { const c1 = new THREE.Mesh(C(0.12, 0.11, 0.24, 14), M.can); c1.position.y = 0.12; begCanG.add(c1);
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.115, 0.016, 6, 16), M.steel); rim.rotation.x = Math.PI / 2; rim.position.y = 0.245; begCanG.add(rim);
+      const lab = new THREE.Mesh(C(0.123, 0.123, 0.07, 14), new THREE.MeshStandardMaterial({ color: 0xd8b26a, roughness: 0.6 })); lab.position.y = 0.12; begCanG.add(lab);
+      const btn = new THREE.Mesh(C(0.03, 0.03, 0.012, 8), M.steel); btn.position.set(0.045, 0.252, 0); begCanG.add(btn); }
     /* 🍜 김 + 입김 파티클 */
     const stN = 20; const stPos = new Float32Array(stN * 3); for (let i = 0; i < stN; i++) stPos[i * 3 + 1] = -99;
     const stGeo = new THREE.BufferGeometry(); stGeo.setAttribute('position', new THREE.BufferAttribute(stPos, 3));
@@ -17692,17 +17752,38 @@
       const ch = clamp(c.cheer || 0, 0, 1); const cc = ch * ch * (3 - 2 * ch);
       const eat = clamp(c.eat || 0, 0, 1), et = eat * eat * (3 - 2 * eat);
       const warm = clamp(c.warm || 0, 0, 1), wm = warm * warm * (3 - 2 * warm);
-      const moving = !!c.moving && ss < 0.1 && cc < 0.1 && et < 0.1 && wm < 0.1;
+      /* v4.11.8 · 📰 신문지 덮기(누움) · 🙏 구걸하기(큰절) */
+      const pp0 = isMe ? clamp(c.paper || 0, 0, 1) : 0; const pp = pp0 * pp0 * (3 - 2 * pp0);
+      let kneelK = 0, bowK = 0;
+      if (isMe && W.act === 'beg') {
+        const bt = Math.max(0, t - W.begT);
+        const cyc = (bt % 2.8) / 2.8;
+        const sm = (x) => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+        let bow;
+        if (cyc < 0.10) bow = sm(cyc / 0.10);
+        else if (cyc < 0.50) bow = 1;
+        else if (cyc < 0.68) bow = 1 - sm((cyc - 0.50) / 0.18);
+        else if (cyc < 0.80) bow = 0;
+        else bow = sm((cyc - 0.80) / 0.20);
+        kneelK = sm(Math.min(1, bt / 0.28));
+        bowK = kneelK * bow;
+      }
+      const begOn = isMe ? clamp(c.beg || 0, 0, 1) : 0; const bk = begOn * begOn * (3 - 2 * begOn);
+      kneelK *= bk; bowK *= bk;
+      const moving = !!c.moving && ss < 0.1 && cc < 0.1 && et < 0.1 && wm < 0.1 && pp < 0.1;
       const sw = moving ? Math.sin(c.walk) * 0.55 : 0;
-      const idle = 1 - Math.min(1, ss + cc + et + wm + (moving ? 1 : 0));
+      const idle = 1 - Math.min(1, ss + cc + et + wm + (moving ? 1 : 0) + pp);
       const breath = Math.sin(t * 1.6 + ph) * 0.018 * idle;
       const shiver = isMe && W.weather === 'rain' && !ss && !wm && !et ? Math.sin(t * 22) * 0.012 : 0;
       const bob = (moving ? Math.abs(Math.sin(c.walk)) * 0.05 : 0) + breath;
       const jump = cc * Math.abs(Math.sin(t * 6.2)) * 0.16;
       const baseY = c.bench ? 0.17 * ss : -0.26 * ss;
+      if (rig.g.rotation.order !== 'YXZ') rig.g.rotation.order = 'YXZ';
       rig.g.position.set(c.x + shiver, baseY + bob + jump, c.z);
       rig.g.rotation.y = c.dir;
+      rig.g.rotation.x = -Math.PI / 2 * pp;
       rig.body.rotation.x = 0.22 * et + 0.08 * ss - 0.06 * wm;
+      rig.body.rotation.z = 0;
       rig.body.position.y = 0;
       rig.torso.scale.y = 1 - 0.03 * ss + breath * 1.2;
       const legSwing = sw * (1 - ss) * (1 - cc) * (1 - wm);
@@ -17729,6 +17810,32 @@
         const pk = Math.min(1, Math.max(0, (W.time - W.petT) / 0.3));
         rig.armR.rotation.x = -1.1 * pk + Math.sin(t * 7.5) * 0.22 * pk; rig.armR.rotation.z = -0.2 * pk;
         rig.head.rotation.x = 0.3 * pk; rig.head.rotation.y = -0.18 * pk;
+      }
+      /* 📰 v4.11.8 · 신문지 덮기 — 길바닥에 등 대고 평평하게 누움(머리 -Z · 발 +Z), 팔은 가슴 위에 모으고 오들오들 */
+      if (pp > 0.001) {
+        rig.g.position.y = (baseY + bob + jump) * (1 - pp) + 0.36 * pp + Math.sin(t * 26) * 0.006 * pp;
+        rig.body.rotation.x = 0.16 * pp + Math.sin(t * 1.4 + ph) * 0.018 * pp;
+        rig.body.rotation.z = Math.sin(t * 23) * 0.012 * pp;      /* 추워서 오들오들 */
+        rig.legL.rotation.x = 0.03 * pp; rig.legR.rotation.x = -0.03 * pp;
+        rig.legL.rotation.z = 0.06 * pp; rig.legR.rotation.z = -0.06 * pp;
+        rig.armL.rotation.x = -0.48 * pp; rig.armR.rotation.x = -0.48 * pp;
+        rig.armL.rotation.z = 0.30 * pp; rig.armR.rotation.z = -0.30 * pp;
+        rig.head.rotation.x = 0.10 * pp; rig.head.rotation.y = Math.sin(t * 0.7) * 0.08 * pp;
+      }
+      /* 🙏 v4.11.8 · 구걸하기 — 큰절: 몸을 바닥까지 숙이고 팔을 앞으로 뻗어 손을 바닥에, 다시 일어나 또 절 */
+      if (kneelK > 0.0005 || bowK > 0.0005) {
+        rig.g.position.y = 0.12 * bowK - 0.03 * kneelK;
+        rig.g.position.x = c.x + Math.sin(t * 22) * 0.004 * kneelK;
+        rig.legL.rotation.x = 0.18 * kneelK; rig.legR.rotation.x = 0.18 * kneelK;
+        rig.legL.rotation.z = 0.16 * kneelK; rig.legR.rotation.z = -0.16 * kneelK;
+        rig.body.rotation.x = (0.10 + 1.25 * bowK) * kneelK;
+        rig.body.rotation.z = 0;
+        rig.body.position.y = -0.02 * kneelK;
+        rig.armL.rotation.x = (-0.55 - 2.40 * bowK) * kneelK; rig.armR.rotation.x = (-0.55 - 2.40 * bowK) * kneelK;
+        rig.armL.rotation.z = (0.10 + 0.04 * bowK) * kneelK; rig.armR.rotation.z = (-0.10 - 0.04 * bowK) * kneelK;
+        rig.head.rotation.x = (0.12 + 0.55 * bowK) * kneelK;
+        rig.head.rotation.y = 0;
+        rig.torso.scale.y = 1 + 0.02 * bowK;
       }
       chorusPoseRig(rig, c, t, ph);
     }
@@ -17774,6 +17881,11 @@
       camReset() { fcCam.reset(); },
       camState() { return { yaw: Math.round(fcCam.yaw * 100) / 100, pitch: Math.round(fcCam.pitch * 100) / 100, zoom: Math.round(fcCam.zoom * 100) / 100 }; },
       getYaw() { return fcCam.getYaw(); },
+      /* v4.11.8 · 신문지 눕기·구걸 큰절 검수용 3D 포즈 정보 */
+      poseInfo() {
+        const r = rigs[0];
+        return { lying: r.g.rotation.x < -0.4, gRotX: Math.round(r.g.rotation.x * 100) / 100, gY: Math.round(r.g.position.y * 100) / 100, bodyRotX: Math.round(r.body.rotation.x * 100) / 100, bodyRotZ: Math.round(r.body.rotation.z * 1000) / 1000, headRotX: Math.round(r.head.rotation.x * 100) / 100, armLx: Math.round(r.armL.rotation.x * 100) / 100, paperVisible: !!paperG.visible, paperY: Math.round(paperG.position.y * 100) / 100, begCanVisible: !!begCanG.visible, begCanY: Math.round(begCanG.position.y * 100) / 100, begCanRotZ: Math.round(begCanG.rotation.z * 100) / 100 };
+      },
       dispose() { spKillGl(renderer, scene); },
       snap() { try { api.render(0.016); } catch (_) {} return canvas; },
       remoteAdd(id, info) { return remotes.add(id, info); },
@@ -17850,14 +17962,25 @@
         boxG.userData.flapK = (boxG.userData.flapK || 0) + (openK - (boxG.userData.flapK || 0)) * Math.min(1, d * 4);
         if (flapM) { flapM.rotation.x = -0.95 + 0.62 * (boxG.userData.flapK || 0) + Math.sin(t * 1.4) * 0.04; flapM.position.z = 1.24 - 0.1 * (boxG.userData.flapK || 0); }
         if (W.boxOn) boxG.position.y = Math.abs(Math.sin(t * 9)) * 0.015; else boxG.position.y = 0;
-        /* 📰 신문지 이불 — 몸을 감싸는 신문지 */
+        /* 📰 신문지 이불 — 누운 몸을 가슴~턱까지 덮는 구겨진 신문지 (위에서 내려와 덮인다) */
         const paperOn = W.act === 'paper';
         paperG.visible = paperOn;
         if (paperOn) {
           const pk = Math.min(1, (t - W.paperT) * 3);
-          paperG.position.set(W.player.x, 0, W.player.z); paperG.rotation.y = W.player.dir;
-          paperG.scale.set(0.6 + 0.4 * pk, 0.6 + 0.4 * pk, 0.6 + 0.4 * pk);
-          paperG.rotation.z = Math.sin(t * 13) * 0.012;
+          paperG.position.set(W.player.x, (1 - pk) * 0.55, W.player.z); paperG.rotation.y = W.player.dir;
+          const psc = 0.72 + 0.28 * pk; paperG.scale.set(psc, 1, psc);
+          paperG.rotation.z = Math.sin(t * 13) * 0.008;   /* 오들오들 떨림 */
+        }
+        /* 🙏 구걸하기 — 앞 바닥 찍통이 짤랑짤랑 (통통 튀고 기우청) */
+        const begOn = W.act === 'beg';
+        begCanG.visible = begOn;
+        if (begOn) {
+          const bp2 = playerLocal(0.14 + Math.sin(t * 1.1) * 0.02, 0, 1.18);
+          const hop = Math.abs(Math.sin(t * 7.4 + 0.4)) * 0.09;
+          begCanG.position.set(bp2.x, 0.012 + hop, bp2.z);
+          begCanG.rotation.z = Math.sin(t * 15.6) * 0.26;
+          begCanG.rotation.x = Math.cos(t * 12.3) * 0.13;
+          begCanG.rotation.y = t * 0.4;
         }
         /* 🍜 컵라면 — 손에 든 컵 + 모락모락 김 + 입김 */
         const eating = W.act === 'eat';
@@ -17979,7 +18102,7 @@
       <div class="w480-sp-ctl">
         <button type="button" class="w480-actbtn w480-act-rail" data-st="box">📦 <span>${esc(T('stBox'))}</span></button>
         <button type="button" class="w480-actbtn" data-st="paper">📰 <span>${esc(T('stPaper'))}</span></button>
-        <button type="button" class="w480-actbtn" data-st="noodle">🍜 <span>${esc(T('stNoodle'))}</span></button>
+        <button type="button" class="w480-actbtn" data-st="beg">🙏 <span>${esc(T('stBeg'))}</span></button>
         <button type="button" class="w480-actbtn" data-st="drum">🔥 <span>${esc(T('stDrum'))}</span></button>
         <button type="button" class="w480-actbtn" data-st="cat">🐱 <span>${esc(T('stCat'))}</span></button>
         <button type="button" class="w480-actbtn" data-st="can">😭 <span>${esc(T('stCan'))}</span></button>
@@ -18016,7 +18139,7 @@
       time: 0, dt: 0.016,
       joy: { dx: 0, dy: 0, on: false },
       keys: { up: false, down: false, left: false, right: false },
-      player: { x: ST_START.x, z: ST_START.z, dir: ST_START.dir, moving: false, walk: 0, cheer: 0, eat: 0, warm: 0, ph: 0.4, isFemale: false },
+      player: { x: ST_START.x, z: ST_START.z, dir: ST_START.dir, moving: false, walk: 0, cheer: 0, eat: 0, warm: 0, paper: 0, beg: 0, ph: 0.4, isFemale: false },
       npcs: ST_NPC_DEFS.map((d, i) => ({
         nick: d.nick, outfit: d.outfit, sex: d.sex, x: d.x, z: d.z, dir: d.dir, state: d.state, bench: false,
         walk: Math.random() * 6, ph: i * 1.3 + 0.3, moving: false, sit: d.state === 'box' ? 1 : 0, cheer: 0, eat: 0, warm: d.state === 'fire' ? 0.6 : 0,
@@ -18025,7 +18148,7 @@
       })),
       bubbleNext: 2.2, bubbleShownAt: -99,
       act: '', actT: 0, bub: '', bubUntil: -1, boxOn: false, boxT: 0,
-      paperT: -99, petT: -99, drumT: -99, coinT: -99, weather: 'clear',
+      paperT: -99, begT: -99, petT: -99, drumT: -99, coinT: -99, weather: 'clear',
       cat: { x: ST_CAT_HOME.x, z: ST_CAT_HOME.z, dir: 0, walk: 0, moving: false, tx: ST_CAT_HOME.x, tz: ST_CAT_HOME.z, waitT: 1.5, home: true },
     };
     const st = W;
@@ -18040,8 +18163,7 @@
     const playerBub = document.createElement('div'); playerBub.className = 'w480-pr-bub'; tagsEl.appendChild(playerBub);
     let lastNpcSay = '';
     function sayNpc(n) {
-      let pick = ST_NPC_SAY[Math.floor(Math.random() * ST_NPC_SAY.length)];
-      if (pick === lastNpcSay && ST_NPC_SAY.length > 1) pick = ST_NPC_SAY[(ST_NPC_SAY.indexOf(pick) + 1 + Math.floor(Math.random() * (ST_NPC_SAY.length - 1))) % ST_NPC_SAY.length];
+      let pick = pickNpcSay(ST_NPC_SAY, lastNpcSay);
       lastNpcSay = pick;
       n.bubble = pick; n.bubbleOn = true;
       n.bubbleUntil = W.time + 2.6 + Math.random() * 1.4;
@@ -18195,14 +18317,20 @@
         syncStBtns();
       } else if (k === 'paper') {
         st.act = 'paper'; st.actT = 5.2; st.boxOn = false; st.paperT = W.time;
-        st.player.x = 0.35; st.player.z = 2.35; st.player.dir = Math.PI;
+        /* v4.11.8 · 바닥 신문지 위에 눕는다 — 머리가 화면 왼쪽(-X)으로 가게 누워 몸통·신문지 이불이 정면에서 잘 보이게 */
+        st.player.x = 0.35; st.player.z = 2.35; st.player.dir = Math.PI / 2;
         say(T('stPaperBub'), 3.8); toast('📰 ' + T('stPaperBub'));
         spFxDrip(); spFxSoftThud(120, 0.07);
         syncStBtns();
-      } else if (k === 'noodle') {
-        st.act = 'eat'; st.actT = 5.2; st.boxOn = false;
-        say(T('stNoodleBub'), 3.8); toast('🍜 ' + T('stNoodleBub'));
-        spFxRamen();
+      } else if (k === 'beg') {
+        /* v4.11.8 · 🙏 구걸하기 — 큰절(무릎 꿇고 상체·머리를 바닥까지) + 앞 바닥 찍통 짤랑짤랑
+           카메라 쪽(+Z)을 향해 절하고, 찍통은 그 앞에 두어 정면에서 잘 보이게 */
+        st.act = 'beg'; st.actT = 6.2; st.begT = W.time; st.boxOn = false;
+        st.player.x = -0.85; st.player.z = 3.15; st.player.dir = Math.PI / 2;   /* 화면 오른쪽(+X)을 향해 큰절 — 앞쪽 빈 바닥이라 옆모습·찡통이 잘 보인다 */
+        say(T('stBegBub'), 3.8); toast('🙏 ' + T('stBegBub'));
+        spFxCanRattle(); spFxCoin();
+        setTimeout(function () { if (alive && W.act === 'beg') { try { spFxCanRattle(); } catch (_) {} } }, 900);
+        setTimeout(function () { if (alive && W.act === 'beg') { try { spFxCanRattle(); } catch (_) {} } }, 1800);
         syncStBtns();
       } else if (k === 'drum') {
         st.act = 'warm'; st.actT = 5.6; st.drumT = W.time; st.boxOn = false;
@@ -18237,7 +18365,7 @@
       const m = Math.hypot(ix, iz);
       const wantMove = m > 0.15;
       if (wantMove && W.boxOn) { W.boxOn = false; syncStBtns(); }
-      if (wantMove && (W.act === 'paper' || W.act === 'pet')) { W.act = ''; W.actT = 0; }
+      if (wantMove && (W.act === 'paper' || W.act === 'beg' || W.act === 'pet')) { W.act = ''; W.actT = 0; }
       if (W.boxOn) {
         p.x += (ST_BOX.x - p.x) * Math.min(1, dt * 6);
         p.z += (ST_BOX.z - p.z) * Math.min(1, dt * 6);
@@ -18257,6 +18385,8 @@
       p.cheer += ((W.act === 'cheer' ? 1 : 0) - p.cheer) * Math.min(1, dt * 7);
       p.eat += ((W.act === 'eat' ? 1 : 0) - p.eat) * Math.min(1, dt * 7);
       p.warm += ((W.act === 'warm' ? 1 : 0) - p.warm) * Math.min(1, dt * 6);
+      p.paper += ((W.act === 'paper' ? 1 : 0) - p.paper) * Math.min(1, dt * 6.5);
+      p.beg += ((W.act === 'beg' ? 1 : 0) - p.beg) * Math.min(1, dt * 6.5);
     }
     function stepNpc(n, dt) {
       if (chorusStepNpc(n, W.time, dt)) return;
@@ -18406,7 +18536,6 @@
       { id: 'box', x: ST_BOX.x, z: ST_BOX.z + 0.8, y: 1.7, r: 1.9, label: function () { return T('envStBox'); }, run: function () { poiSt('box'); } },
       { id: 'drum', x: ST_DRUM.x, z: ST_DRUM.z + 0.4, y: 1.6, r: 1.8, label: function () { return T('envStDrum'); }, run: function () { poiSt('drum'); } },
       { id: 'cat', x: ST_CAT_HOME.x, z: ST_CAT_HOME.z, y: 1.1, r: 1.7, label: function () { return T('envStCat'); }, run: function () { poiSt('cat'); } },
-      { id: 'noodle', x: ST_NOODLE.x, z: ST_NOODLE.z, y: 1.2, r: 1.7, label: function () { return T('envStNoodle'); }, run: function () { poiSt('noodle'); } },
     ]);
 
     function loop(now) {
@@ -18529,7 +18658,8 @@
         return {
           ready: !!view, mode: view ? view.mode : 'none', weather: W.weather, three: !!(view && view.mode === 'webgl'), rainHeavy: !!(view && view.rainHeavy),
           act: st.act, actT: Math.round(W.actT * 10) / 10, bub: st.bub, box: !!st.boxOn, boxT: Math.round((W.time - st.boxT) * 10) / 10,
-          paperAge: W.paperT >= 0 ? Math.round((W.time - W.paperT) * 10) / 10 : -1, petAge: W.petT >= 0 ? Math.round((W.time - W.petT) * 10) / 10 : -1,
+          paperAge: W.paperT >= 0 ? Math.round((W.time - W.paperT) * 10) / 10 : -1, begAge: W.begT >= 0 ? Math.round((W.time - W.begT) * 10) / 10 : -1,
+          pose3d: (view && view.poseInfo) ? view.poseInfo() : null, petAge: W.petT >= 0 ? Math.round((W.time - W.petT) * 10) / 10 : -1,
           drumAge: W.drumT >= 0 ? Math.round((W.time - W.drumT) * 10) / 10 : -1, coinAge: W.coinT >= 0 ? Math.round((W.time - W.coinT) * 10) / 10 : -1,
           coinGame: { on: !!COIN.running, running: !!COIN.running, done: COIN.done, cleared: !!COIN.cleared, combo: COIN.combo, best: COIN.best, miss: COIN.miss, x: Math.round(COIN.x * 1000) / 1000, inZone: COIN.running && !COIN.done && COIN.x >= 0 && Math.abs(COIN.x - COIN_ZONE) <= COIN_HALF, result: COIN.result, score: COIN.score },
           player: { x: Math.round(W.player.x * 100) / 100, z: Math.round(W.player.z * 100) / 100, dir: Math.round(W.player.dir * 100) / 100, moving: !!W.player.moving },
@@ -18574,7 +18704,7 @@
       coinSetX(v) { if (COIN.running && !COIN.done) { COIN.x = clamp(num(v), -1, 1.06); COIN.wait = 0; coinPaint(); } return COIN.x; },
       coinState() { return { running: COIN.running, done: COIN.done, cleared: COIN.cleared, combo: COIN.combo, miss: COIN.miss, x: Math.round(COIN.x * 1000) / 1000, inZone: coinInZone(), result: COIN.result, score: COIN.score }; },
       refresh() {
-        const sKeys = { box: 'stBox', paper: 'stPaper', noodle: 'stNoodle', drum: 'stDrum', cat: 'stCat', can: 'stCan', coingame: 'stGameBtn' };
+        const sKeys = { box: 'stBox', paper: 'stPaper', beg: 'stBeg', drum: 'stDrum', cat: 'stCat', can: 'stCan', coingame: 'stGameBtn' };
         stBtns.forEach((b) => { const sp = b.querySelector('span'); const kk = b.getAttribute('data-st'); if (sp && sKeys[kk]) sp.textContent = T(sKeys[kk]); });
         if (coinTtl) coinTtl.textContent = T('stGameBtn');
         if (coinSub) coinSub.textContent = T('stGameSub');
@@ -19185,7 +19315,7 @@
     });
     let lastNpcSay = '';
     function sayMarsNpc(n, list) {
-      const pool = (list && list.length) ? list : MARS_NPC_SAY;
+      const pool = npcSayPool((list && list.length) ? list : MARS_NPC_SAY);
       let pick = pool[Math.floor(Math.random() * pool.length)];
       if (pick === lastNpcSay && pool.length > 1) pick = pool[(pool.indexOf(pick) + 1 + Math.floor(Math.random() * (pool.length - 1))) % pool.length];
       lastNpcSay = pick;
@@ -20002,6 +20132,7 @@
       });
       syncMute();
       try { paintSayBars(); } catch (_) {}
+      try { fsDocks.forEach((d) => { FSD_DEFS.forEach((df) => { const sp2 = d.btns[df.k] && d.btns[df.k].querySelector('span'); if (sp2) sp2.textContent = T(df.key); }); }); } catch (_) {}
       try { paintStars(); } catch (_) {}
       try { netPaintBadge(); } catch (_) {}
     }
@@ -20027,6 +20158,7 @@
       W.full = on;
       host.classList.toggle('fs', on);
       try { document.documentElement.classList.toggle('w480-pr-fslock', on); } catch (_) {}
+      if (!on) { try { fsDocks.forEach((d) => { if (d.pane._fsClose) d.pane._fsClose(); }); } catch (_) {} }
       paintBar();
       requestAnimationFrame(relayout);
       setTimeout(relayout, 160);
@@ -20185,6 +20317,53 @@
       });
     }
     try { buildMiniGames(); } catch (err) { try { console.error('minigame build fail: ' + err); } catch (_) {} }
+    /* ══ v4.11.8 · ⛶ 전체화면 = 모바일 게임 레이아웃 — 하단 패널을 슬림 독 + 드로어로 접는다 ══
+       · 평소(전체화면): 3D 무대가 화면 대부분을 채우고 조이스틱은 엄지 아래쪽에 온다
+       · 하단 독 [💬 말풍선][✨ 행동][🎮 미니게임] 한 번 탭 → 해당 시트가 무대 아래에서 올라옴(다시 탭하면 닫힘) */
+    const FSD_DEFS = [
+      { k: 'say', ic: '💬', key: 'fsDockSay' },
+      { k: 'act', ic: '✨', key: 'fsDockAct' },
+      { k: 'game', ic: '🎮', key: 'fsDockGame' },
+    ];
+    const fsDocks = [];
+    function buildFsDock() {
+      paneEls.forEach((pane) => {
+        const dock = document.createElement('div');
+        dock.className = 'w480-fs-dock';
+        dock.setAttribute('role', 'group');
+        const sheet = document.createElement('div');
+        sheet.className = 'w480-fs-sheet';
+        const secs = {}, btns = {};
+        FSD_DEFS.forEach((d) => {
+          const sec = document.createElement('div'); sec.className = 'w480-fs-sec'; sec.setAttribute('data-fs-sec', d.k);
+          sheet.appendChild(sec); secs[d.k] = sec;
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'w480-fs-dockbtn'; b.setAttribute('data-fsd', d.k); b.setAttribute('aria-expanded', 'false');
+          b.innerHTML = '<i>' + d.ic + '</i><span>' + esc(T(d.key)) + '</span>';
+          dock.appendChild(b); btns[d.k] = b;
+        });
+        /* 원래 하단 패널을 시트 안으로 옮긴다 (이벤트 리스너·참조는 그대로 유지) */
+        const saybar = pane.querySelector('.w480-saybar'); if (saybar) secs.say.appendChild(saybar);
+        Array.prototype.forEach.call(pane.querySelectorAll('.w480-zone-lb.w480-zone-act'), (e) => secs.act.appendChild(e));
+        Array.prototype.forEach.call(pane.querySelectorAll('.w480-sp-ctl, .w480-pr-ctl'), (e) => { if (!e.classList.contains('w480-minigame-card')) secs.act.appendChild(e); });
+        Array.prototype.forEach.call(pane.querySelectorAll('.w480-minigame-card'), (e) => secs.game.appendChild(e));
+        pane.appendChild(sheet);
+        pane.appendChild(dock);
+        let openK = '';
+        function setOpen(k) {
+          openK = (k && k === openK) ? '' : (k || '');
+          /* hidden 속성 대신 클래스 — 비전체화면에선 시트·섹션이 항상 펼쳐진 일반 패널로 보인다 */
+          sheet.classList.toggle('on', !!openK);
+          pane.classList.toggle('fs-sheet-on', !!openK);
+          Object.keys(secs).forEach((kk) => { secs[kk].classList.toggle('on', kk === openK); });
+          Object.keys(btns).forEach((kk) => { const on = kk === openK; btns[kk].classList.toggle('on', on); btns[kk].setAttribute('aria-expanded', on ? 'true' : 'false'); });
+          try { spClack(0.05); } catch (_) {}
+        }
+        Object.keys(btns).forEach((kk) => btns[kk].addEventListener('click', () => setOpen(kk)));
+        pane._fsClose = function () { if (openK) setOpen(''); };
+        fsDocks.push({ pane: pane, dock: dock, sheet: sheet, btns: btns, secs: secs, setOpen: setOpen, space: pane.getAttribute('data-pane') || '', get open() { return openK; } });
+      });
+    }
+    try { buildFsDock(); } catch (err) { try { console.error('fs dock build fail: ' + err); } catch (_) {} }
     function paintSayBars() {
       sayBars.forEach((bar) => {
         const inp = bar.querySelector('.w480-sayinp');
@@ -20710,6 +20889,9 @@
       setMarket(dir) { const d = Number(dir) > 0 ? 1 : Number(dir) < 0 ? -1 : 0; SP_MOOD.manual = true; SP_MOOD.dir = d; SP_MOOD.pct = d === 0 ? 0 : d; return d; },
       clearMarket() { SP_MOOD.manual = false; return SP_MOOD.dir; },
       chorus(kind) { return triggerChorus(kind); },
+      /* v4.11.8 · 검수용 — KST 주말 판별(t 생략 시 지금) · NPC 말풍선 주말 필터 */
+      isWeekendKST(t) { return isWeekendKST(t); },
+      npcSayPool(list, t) { return npcSayPool(list || [], t); },
       getState() {
         const church = (() => { try { return acts.church.getState(); } catch (_) { return null; } })();
         return {

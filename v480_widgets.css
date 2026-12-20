@@ -2091,3 +2091,64 @@ html.acon-lock, html.acon-lock body{ overflow:hidden; }
   color:#1a1206; background:linear-gradient(120deg, #ffe08a, #f0b94a); border:1px solid rgba(255,236,180,.9);
 }
 .w480-gl-reopen:active{ transform:scale(.96); }
+
+/* ══════════════════════════════════════════════════════════════════════
+   v4.11.8 · 🖥️ 트레이딩룸 모니터 잔상 제거 + ⛶ 전체화면 = 모바일 게임 레이아웃
+   ══════════════════════════════════════════════════════════════════════ */
+/* 📰 말풍선이 사라질 때 반투명 잔상(낮 테마 전환 멘트 등)이 모니터 유리에 겹쳐 보이던 문제 —
+   트레이딩룸 말풍선은 페이드 없이 즉시 사라진다(배경·테두리는 거의 불투명 그대로) */
+.w480-tr3-bub{ transition:none !important; }
+
+/* ⛶ 전체화면 공통 — 3D 무대가 화면 대부분을 채우고, 하단 패널은 슬림 독 + 드로어 시트로 접힌다 */
+.w480-fs-dock{ display:none; }
+/* 비전체화면에선 시트·섹션이 그냥 일반 블록 래퍼 — 안의 말풍선·행동·미니게임 패널이 원래대로 보인다 */
+.w480-fs-sheet{ display:block; }
+.w480-fs-sec{ display:block; }
+.w480-sp-world.fs .w480-sp-bar{ position:relative; z-index:50; gap:4px; row-gap:4px; padding-top:calc(6px + env(safe-area-inset-top, 0px)); padding-bottom:6px; }
+.w480-sp-world.fs .w480-sp-tabs{ display:none; }
+.w480-sp-world.fs .w480-sp-row1{ min-height:28px; }
+.w480-sp-world.fs .w480-sp-row2{ min-height:26px; }
+.w480-sp-world.fs .w480-sp-row2 .w480-sp-hbtn{ height:26px; padding:0 9px; }
+.w480-sp-world.fs .w480-sp-tools{ padding:1px 3px; align-items:center; }
+.w480-sp-world.fs .w480-sp-tool-lb{ display:none; }
+.w480-sp-world.fs .w480-sp-tool{ min-width:0; }
+.w480-sp-world.fs .w480-sp-tool .w480-sp-help,
+.w480-sp-world.fs .w480-sp-tool .w480-pr-fsbtn,
+.w480-sp-world.fs .w480-sp-tool .w480-pr-mutebtn{ height:26px; }
+.w480-sp-world.fs .w480-sp-drawer{ position:absolute; left:8px; right:8px; top:calc(100% - 2px); z-index:70; box-shadow:0 12px 28px rgba(0,0,0,.55); }
+.w480-sp-world.fs .w480-sp-panes{ position:relative; }
+.w480-sp-world.fs .w480-sp-pane.on{ position:relative; flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
+.w480-sp-world.fs .w480-tr3-quickbar{ flex:0 0 auto; padding:5px 10px 5px; gap:5px; }
+.w480-sp-world.fs .w480-tr3-quickbar .w480-sp-mode{ height:32px; }
+.w480-sp-world.fs .w480-pr-3d{ flex:1 1 auto; min-height:0; }
+.w480-sp-world.fs .w480-pr-joy{ width:116px; height:116px; left:16px; bottom:calc(22px + env(safe-area-inset-bottom, 0px)); }
+.w480-sp-world.fs .w480-pr-joy-knob{ width:50px; height:50px; margin:-25px 0 0 -25px; }
+.w480-sp-world.fs .w480-pr-3dhint{ right:12px; bottom:calc(64px + env(safe-area-inset-bottom, 0px)); }
+.w480-sp-world.fs .w480-fs-sheet{
+  display:none; position:absolute; left:0; right:0; bottom:calc(54px + env(safe-area-inset-bottom, 0px)); z-index:40;
+  max-height:min(46vh, 360px); overflow-y:auto; -webkit-overflow-scrolling:touch; padding:8px 8px 10px;
+  background:linear-gradient(180deg, rgba(14,10,24,.86), rgba(8,6,14,.95));
+  border-top:1px solid rgba(255,214,130,.4); border-radius:16px 16px 0 0;
+  -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); box-shadow:0 -10px 26px rgba(0,0,0,.5);
+}
+.w480-sp-world.fs .w480-fs-sheet.on{ display:block; }
+.w480-sp-world.fs .w480-fs-sec{ display:none; }
+.w480-sp-world.fs .w480-fs-sec.on{ display:block; }
+.w480-sp-world.fs .w480-fs-sec > .w480-sp-ctl,
+.w480-sp-world.fs .w480-fs-sec > .w480-pr-ctl{ border-top:0; background:transparent; padding-top:2px; padding-bottom:2px; }
+.w480-sp-world.fs .w480-fs-sec > .w480-saybar{ margin:0; }
+.w480-sp-world.fs .w480-fs-dock{ display:flex; position:absolute; right:10px; bottom:calc(10px + env(safe-area-inset-bottom, 0px)); z-index:45; gap:6px; }
+.w480-sp-world.fs .w480-fs-dockbtn{
+  display:inline-flex; align-items:center; gap:4px; height:36px; padding:0 11px; border-radius:999px; font-family:inherit;
+  font-size:10.5px; font-weight:850; letter-spacing:-.3px; white-space:nowrap; color:#ffe7b0;
+  background:rgba(14,10,24,.82); border:1px solid rgba(255,214,130,.45); box-shadow:0 4px 14px rgba(0,0,0,.45);
+  -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
+}
+.w480-sp-world.fs .w480-fs-dockbtn i{ font-style:normal; font-size:13px; }
+.w480-sp-world.fs .w480-fs-dockbtn.on{ color:#1a1206; background:linear-gradient(120deg, #ffe08a, #f0b94a); border-color:rgba(255,236,180,.95); }
+.w480-sp-world.fs .w480-fs-dockbtn:active{ transform:scale(.95); }
+/* v4.11.8 · 전체화면 드로어 시트 — 트레이딩룸 구역 버튼은 3열로(라벨 잘림 방지) */
+.w480-sp-world.fs .w480-fs-sec .w480-tr3-zones{ grid-template-columns:repeat(3, minmax(0,1fr)); gap:6px; }
+.w480-sp-world.fs .w480-fs-sec .w480-tr3-zones .w480-actbtn{ height:36px; font-size:11px; }
+.w480-sp-world.fs .w480-fs-sec .w480-tr3-ctx{ grid-template-columns:repeat(3, minmax(0,1fr)); }
+.w480-sp-world.fs .w480-fs-sec .w480-zone-lb{ display:block; }

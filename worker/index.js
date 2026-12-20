@@ -3347,7 +3347,7 @@ function prayerStamp(keys, st) {
      → 3시간 일괄 교체 없이 '한 개씩' 자연스럽게 새 기도가 올라온다.
    · 시드 id 는 'ps' + 이벤트 시각(ms, 36진수). 아멘은 기존 st.amens 에 기록하고(사람 아멘은 그대로 유지)
      기본 아멘 수는 글이 올라온 경과 시간에 따라 1 → 3 → 7 → 14 … 로 자라는 결정 곡선을 더한다. */
-const PRAYER_SEED_VER = 'v499q';
+const PRAYER_SEED_VER = 'v4118';
 const PRAYER_SEED_MIN_GAP = 15 * 60 * 1000;
 const PRAYER_SEED_MAX_GAP = 45 * 60 * 1000;
 const PRAYER_SEED_MAX_AGE = 24 * 3600 * 1000;   // 최근 24시간 이벤트까지만 노출
@@ -3586,6 +3586,170 @@ const PRAYER_SEED_POOLS = {
     ],
   },
 };
+/* v4.11.8 · 🗓 KST 주말(토·일) 전용 시드 문구 — 장이 안 열렸는데 평일 장중 멘트가 올라오지 않게
+   주말엔 24/7 코인·월요일 갑·일상 멘트만 쓴다. 닉네임은 기존 시간대 풀 그대로. */
+const PRAYER_SEED_WEEKEND = {
+  "dawn": [
+    "토요일 새벽인데 왜 깨있지",
+    "주말이라 코인만 보네",
+    "내일 장 열리기 전에 기도함",
+    "월요일 갭상 제발",
+    "새벽에 비트코인 확인하는 제가 한심해요 근데 또 봅니다",
+    "주말엔 미장도 쉬는 거 아니었나요",
+    "코인 숏/롱 눈치게임",
+    "이 시간에 코인 보는 사람 나뿐이냐",
+    "토요일 새벽에 잠이 안 온다",
+    "주말 밤새 차트 보고 눈만 아프다",
+    "월요일 시초가가 걱정된다",
+    "아 심심해",
+    "치킨 먹고 싶다",
+    "내일은 늦잠 자야지",
+    "가족 밥 먹고 옴",
+    "코인도 떨어지네 주말인데",
+    "ㅋㅋㅋ",
+    "테스트",
+    "야식 뭐 먹지",
+    "아무말",
+    "잠이 안 와서 기도하는데 코인 생각만 나요",
+    "주님 주말인데 계좌는 왜 이러나요",
+    "내일 일요일인데 뭐 하지",
+    "주말 내내 비트코인만 보는 중",
+    "비트코인 밤에 꼭 움직이던데 저는 왜 반대로만",
+    "누구 있음?",
+    "유튜브 보다 잠깐 왔음",
+    "새벽에 손절 버튼 누를 용기 주세요 아니면 그냥 잠이라도",
+    "주말 아침에 일찍 깨는 병 있어요",
+    "폰 보다가 밤새겠다"
+  ],
+  "morn": [
+    "토요일인데 왜 깨있지",
+    "주말이라 코인만 보네",
+    "아침부터 비트코인 보고 있다",
+    "월요일 갭상 제발",
+    "주말 아침 치킨 먹고 누워있다",
+    "가족 밥 먹고 옴",
+    "내일 장 열리기 전에 기도함",
+    "토요일 아침에 일어나니 할 게 없다",
+    "주말엔 계좌 볼 일 없는데 자꾸 봄",
+    "커피 3잔째",
+    "주말인데 알람이 안 꺼져 있다",
+    "주말엔 폰만 보게 된다",
+    "내일 일요일엔 뭐 하지",
+    "코인 숏/롱 눈치게임",
+    "일요일 저녁 벌써 월요병",
+    "주ㅁ… 아니 주말이다",
+    "아무말",
+    "주말 아침엔 제육 먹어야지",
+    "토요일 오전부터 차트 보는 나",
+    "주님 월요일 갭상으로 시작하게 해주세요",
+    "배고프다",
+    "주말이라 시장 쉬는 거 맞지?",
+    "코인은 주말에도 돌아가서 좋다",
+    "ㅇㅇ",
+    "누가 커피 사줘",
+    "주말에 괜히 깬 것 같다",
+    "아침에 일어나니 미장도 쉬고 있다",
+    "점심 뭐 먹지",
+    "ㅇㅋ",
+    "아 침대에서 못 나오겠다"
+  ],
+  "day": [
+    "주말이라 코인만 보네",
+    "치킨 먹고 누워있다",
+    "가족 밥 먹고 옴",
+    "주말 낮엔 아무것도 안 한다",
+    "내일 장 열리기 전에 기도함",
+    "월요일 갭상 제발",
+    "점심 제육",
+    "코인 숏/롱 눈치게임",
+    "주말인데 왜 폰만 보지",
+    "낮잠 자야지",
+    "주말엔 주식 쉬는 게 맞는데 손이 근질",
+    "월요일 시초가가 걱정된다",
+    "토요일인데 집에만 있다",
+    "애들아 주말에 뭐 하냐",
+    "ㅋㅋㅋ",
+    "배부르니 졸리다",
+    "누구 있음?",
+    "주말에 코인 떨어지면 월요일은 어쩌나",
+    "주말엔 가족들이랑 시간 보내야지",
+    "아 심심해",
+    "주말엔 거래량 없어서 코인도 잠잠하네",
+    "테스트",
+    "내일 일요일 저녁엔 벌써 월요병",
+    "주말 낮잠 최고",
+    "점심 뭐 먹었어요",
+    "비트코인 주말에도 흔들리네",
+    "가족이랑 밥 먹고 왔다",
+    "잠온다",
+    "커피 또 마심",
+    "집 가고 싶다"
+  ],
+  "eve": [
+    "가족 밥 먹고 옴",
+    "주말 저녁 치킨 먹고 누워있다",
+    "일요일 저녁 벌써 월요병",
+    "주말이라 코인만 보네",
+    "내일 장 열리기 전에 기도함",
+    "월요일 갭상 제발",
+    "오늘 저녁 삼겹살",
+    "주말 저녁엔 드라마 봐야지",
+    "저녁 뭐 먹지",
+    "아 일요일 밤은 길다",
+    "주말이 끝나간다",
+    "월요일 시초가가 걱정된다",
+    "코인 숏/롱 눈치게임",
+    "주말 밤새 코인 보느라 내일 출근 어쩌지",
+    "오늘 하루도 수고했다",
+    "주말 저녁 산책 가야지",
+    "아 월요일 오지마",
+    "내일은 진짜 계좌 안 봅니다",
+    "주말에 차트 안 보려고 했는데 벌써 열었다",
+    "ㅋㅋㅋ",
+    "주말인데 퇴근길이다",
+    "가족들이랑 저녁 먹었다",
+    "주말 저녁엔 폰 내려놓아야지",
+    "아 심심해",
+    "치킨 시킬까 말까",
+    "테스트",
+    "주말 끝나기 전에 비트코인 좀 올라라",
+    "내일 뭐 하지",
+    "ㅇㅇ",
+    "이번 주도 수고했다"
+  ],
+  "night": [
+    "일요일 저녁 벌써 월요병",
+    "내일 장 열리기 전에 기도함",
+    "월요일 갭상 제발",
+    "주말이라 코인만 보네",
+    "치킨 먹고 누워있다",
+    "코인 숏/롱 눈치게임",
+    "주말 밤은 길다",
+    "내일 시초가만 보고 바로 잘게요 제발 초록으로",
+    "미장 열기 전에 마음 단단히 먹었는데 벌써 흔들립니다",
+    "내일은 월요일이다 꼭 갭상으로",
+    "밤에 차트 자꾸 보는 저를 치료해 주세요 주님",
+    "가족 밥 먹고 옴",
+    "야식 뭐 먹지",
+    "넷플릭스 뭐 볼까",
+    "주말 내내 비트코인만 보는 중",
+    "월요일 시초가가 걱정된다",
+    "지금 잠들면 내일 매수 기회 놓칠 것 같아서 못 자겠어요",
+    "아 일요일 밤은 길다",
+    "주말 끝났다",
+    "주말이라 그런지 코인 거래량이 없다",
+    "내일 아침 뭐 먹지",
+    "잠은 언제 오나",
+    "ㅋㅋㅋ",
+    "테스트",
+    "잠들기 전에 내일 상한가 종목 미리 알려 주시면 안 되나요",
+    "월요일 갭상 기도 올립니다",
+    "배달비가 아깝다",
+    "겨울이라 춥다",
+    "내일 진짜 월요일이냐",
+    "오늘 밤은 진짜 계좌 안 보고 잡니다"
+  ]
+};
 function prayerSeedHash(s) {
   let h = 0x9e3779b1 >>> 0;
   const str = String(s);
@@ -3627,9 +3791,14 @@ function prayerSeedBucket(ts) {
   if (h < 20) return 'eve';
   return 'night';
 }
+function prayerSeedDOW(ts) { return (Math.floor((ts + 9 * 3600 * 1000) / 86400000) + 4) % 7; }   /* 0=일 … 6=토 (KST) */
 function prayerSeedOf(ts) {
   const bucket = prayerSeedBucket(ts);
-  const pool = PRAYER_SEED_POOLS[bucket] || PRAYER_SEED_POOLS.day;
+  const basePool = PRAYER_SEED_POOLS[bucket] || PRAYER_SEED_POOLS.day;
+  const dow = prayerSeedDOW(ts);
+  const wkTexts = (dow === 0 || dow === 6) ? PRAYER_SEED_WEEKEND[bucket] : null;   /* v4.11.8 · 주말엔 주말 문구만 */
+  const texts = (wkTexts && wkTexts.length) ? wkTexts : basePool.texts;
+  const nicks = basePool.nicks;
   const day = prayerSeedDayStart(ts);
   /* v4.9.7 · 같은 날 같은 시간대의 이벤트 순번만큼 풀을 돌려 쓴다 → 하루 안에서 문구·닉이 겹치지 않는다
      (해시 % 길이 방식은 30개 목록에서 같은 문구가 붙어 나와 봇처럼 보였다) */
@@ -3643,10 +3812,10 @@ function prayerSeedOf(ts) {
       n++;
     }
   } catch (_) {}
-  const offT = prayerSeedHash('prayer-seed-text-' + PRAYER_SEED_VER + '-' + day + '-' + bucket) % pool.texts.length;
-  const offN = prayerSeedHash('prayer-seed-nick-' + PRAYER_SEED_VER + '-' + day + '-' + bucket) % pool.nicks.length;
-  const text = pool.texts[(offT + idx) % pool.texts.length];
-  const nick = pool.nicks[(offN + idx) % pool.nicks.length];
+  const offT = prayerSeedHash('prayer-seed-text-' + PRAYER_SEED_VER + '-' + day + '-' + bucket) % texts.length;
+  const offN = prayerSeedHash('prayer-seed-nick-' + PRAYER_SEED_VER + '-' + day + '-' + bucket) % nicks.length;
+  const text = texts[(offT + idx) % texts.length];
+  const nick = nicks[(offN + idx) % nicks.length];
   return { id: 'ps' + ts.toString(36), nick, text, ts };
 }
 /* 시드 아멘 자연 성장 곡선 — 글이 올라온 뒤 경과한 분(min)에 따라 1 → 2 → 4 … 글마다 제각각,
@@ -6645,7 +6814,7 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders() });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.9.16', site: '4.9.9q', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.9.17', site: '4.9.9q', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           kv: !!env.KIS_KV, ai: !!env.AI, aiModel: AI_OK_MODEL || '', gemini: geminiKeys(env).length, plazaAdmin: !!env.PLAZA_ADMIN_PIN,
           feats: ['hangang', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'plaza/admin', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'prayer/seeds', 'translate', 'ai/chat', 'share', 'report/daily', 'report/cron', 'short', 'report/v484', 'report/8slot', 'report/live', 'report/list', 'fut_intraday', 'fut_night', 'fut_night_close', 'cftc', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'hk_spark'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
