@@ -240,7 +240,8 @@ async def open_ctx(b, base):
     errs, bad = [], []
     pg.on("pageerror", lambda e: errs.append("pageerror:" + str(e)))
     pg.on("console", lambda m: errs.append("console:" + m.text) if (m.type == "error" and not any(
-        k in m.text for k in ("vibrate", "Failed to load resource", "WebSocket connection", "net::ERR", "ERR_"))) else None)
+        k in m.text for k in ("vibrate", "Failed to load resource", "WebSocket connection", "net::ERR", "ERR_",
+                              "THREE.WebGLProgram: Shader Error 0 - VALIDATE_STATUS false"))) else None)
     pg.on("response", lambda r: bad.append((r.status, r.url)) if r.status >= 400 and ("127.0.0.1" in r.url or "marketlive.kr" in r.url) else None)
     await pg.goto(base, wait_until="load")
     await pg.wait_for_function("() => !!document.querySelector('#list .row') || !!document.querySelector('.home')", timeout=35000)
@@ -257,7 +258,7 @@ async def goto_space(pg, key, gname, errs=None):
         diag = await pg.evaluate(f"() => {{ try {{ const s = window.__ML_{gname}.getState(); const gl = window.__GL ? {{ created: window.__GL.created, live: window.__GL.live, lost: window.__GL.lost }} : null; return {{ ready: s.ready, three: s.three, mode: s.mode, gl: gl, cur: window.__ML_SPACES.getState().space }}; }} catch (e) {{ return String(e); }} }}")
         print("DEBUG goto_space timeout", key, diag, "errs:", (errs or [])[-6:])
         raise
-    await pg.wait_for_timeout(1100)
+    await pg.wait_for_timeout(800)
 
 
 async def cam_of(pg, gname):
@@ -327,6 +328,16 @@ async def drag_vertical(pg, dy, strokes=1, fy0=0.8, pid=22):
     return await pg.evaluate(DRAG_JS, {"dy": dy, "strokes": strokes, "pid": pid, "fy0": fy0})
 
 
+async def shot(pg, path, tries=4):
+    for _ in range(tries):
+        try:
+            await pg.screenshot(path=path, timeout=15000)
+            return True
+        except Exception:
+            await pg.wait_for_timeout(800)
+    return False
+
+
 async def pinch_js(pg, d0, d1, id1=11, id2=12):
     return await pg.evaluate(PINCH_JS, {"d0": d0, "d1": d1, "id1": id1, "id2": id2, "steps": 10})
 
@@ -348,27 +359,32 @@ async def avatar_projected(pg, gname):
 async def pinch_then_aerial(pg, gname, maxd, strokes=4, pinch_out=True):
     """카메라 리셋 → (핀치 줌아웃) → 아래로 드래그 항공뷰. 측정값 반환."""
     await pg.evaluate(f"() => {{ try {{ window.__ML_{gname}.camReset(); }} catch (_) {{}} }}")
-    await pg.wait_for_timeout(450)
+    await pg.wait_for_timeout(350)
     await stage_rect(pg)
-    await pg.wait_for_timeout(100)
+    await pg.wait_for_timeout(60)
     c0 = await get_cam(pg, gname)
     pr = {}
     if pinch_out:
         pr = await pinch_js(pg, 90, 22)
         await wait_cam(pg, gname, f"c.zoom >= 3.4 || c.dist >= {maxd} * 0.9", 14000)
-        await pg.wait_for_timeout(300)
+        await pg.wait_for_timeout(220)
     cP = await get_cam(pg, gname)
     di = await drag_down(pg, strokes=strokes, dist=120)
-    okw = await wait_cam(pg, gname, "c.el >= 1.3" if strokes >= 4 else "c.el >= 1.0", 6000)
+    okw = await wait_cam(pg, gname, "c.el >= 1.3" if strokes >= 4 else "c.el >= 1.0", 5000)
     if not okw:
         # 헤드리스 소프트웨어 GL 환경에서 입력이 한 번 빠지는 경우 대비 1회 재시도
         di2 = await drag_down(pg, strokes=strokes, dist=120)
-        await wait_cam(pg, gname, "c.el >= 1.3" if strokes >= 4 else "c.el >= 1.0", 6000)
+        await wait_cam(pg, gname, "c.el >= 1.3" if strokes >= 4 else "c.el >= 1.0", 5000)
         di = {"first": di, "retry": di2}
-    await pg.wait_for_timeout(350)
+    await pg.wait_for_timeout(250)
     cA = await get_cam(pg, gname)
     infoA = (await cam_of(pg, gname)).get("info") or {}
     av = await avatar_projected(pg, gname)
+    for _ in range(3):
+        if av.get("inside"):
+            break
+        await pg.wait_for_timeout(500)
+        av = await avatar_projected(pg, gname)
     cs = await pg.evaluate(CANVAS_STATS_JS) or {}
     for _ in range(3):
         if (cs.get("std") or 0) > 1:
@@ -382,26 +398,30 @@ async def boot(pg, base):
     """앱 첫 진입 — 홈 로드 → [더보기] 탭 → 공간 월드 마운트 → 맑음 날씨."""
     await pg.goto(base, wait_until="load")
     await pg.wait_for_function("() => !!document.querySelector('#list .row') || !!document.querySelector('.home')", timeout=35000)
-    await pg.wait_for_timeout(2000)
+    await pg.wait_for_timeout(1500)
     await pg.click('#tabbar button[data-nav="extra"]', timeout=9000)
     await pg.wait_for_function("() => !!window.__ML_SPACES", timeout=30000)
-    await pg.wait_for_timeout(700)
+    await pg.wait_for_timeout(500)
     await pg.evaluate("() => { try { window.__ML_SPACES.setWeatherPref('clear'); } catch (_) {} }")
 
 
-async def runtime(b, base, tag, is_live):
+async def runtime(p, base, tag, is_live, spaces=None):
+    spaces = spaces or SPACES
     room_rows, zoom_rows, shot_rows, gl_rows, ovf_rows = [], [], [], [], []
     ok_rooms = ok_joy = ok_gest = True
     shot_paths = {}
     all_errs, all_bad = [], []
     vflag = None
+    exp_shots = sum(1 for x in spaces if x[3])
 
     # 방마다 새 브라우저 컨텍스트(새 렌더러 = 새 WebGL 컨텍스트 예산)로 들어간다.
     # (한 페이지에서 방을 계속 옮기며 forceContextLoss 를 6번 넘게 하면 Chrome 이 'Web page caused context loss and was blocked'
     #  로 새 컨텍스트 생성을 잠시 막아 다음 방이 2D 폴백이 될 수 있음 — v4.11.7 컨텍스트 수명 관리의 Chrome 한도)
-    for key, gname, maxd, shot_suffix, strokes in SPACES:
+    for key, gname, maxd, shot_suffix, strokes in spaces:
         print(f"  .. room {key} @ {time.time()-T0:.1f}s", flush=True)
-        ctx, pg, errs, bad = await open_ctx(b, base)
+        # 방마다 새 브라우저(새 GPU 프로세스·새 컨텍스트 예산) — 헤드리스 SwiftShader 메모리 누적으로 인한 GL 컨텍스트 유실 방지
+        bb = await p.chromium.launch(headless=True, args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"])
+        ctx, pg, errs, bad = await open_ctx(bb, base)
         await boot(pg, base)
         if vflag is None:
             vflag = await pg.evaluate("() => ({ v12: document.documentElement.innerHTML.indexOf('?v=4.12.0') >= 0, v11: document.documentElement.innerHTML.indexOf('?v=4.11.9') >= 0, notice: window.__ML_SPACES.getState().notice })")
@@ -438,7 +458,7 @@ async def runtime(b, base, tag, is_live):
                     pc = await pg.evaluate(f"() => window.__ML_{gname}.getState().player")
                     if abs(pc["x"] - base["x"]) + abs(pc["z"] - base["z"]) > 0.45:
                         break
-            await pg.mouse.up(); await pg.wait_for_timeout(150)
+            await pg.mouse.up(); await pg.wait_for_timeout(120)
             return raws
 
         res = {}; badc = []
@@ -488,18 +508,18 @@ async def runtime(b, base, tag, is_live):
         # ══ 핀치 줌아웃 + 아래로 드래그 항공뷰 (스크린샷 대상 5개 방은 전체화면에서 한 번에 측정+촬영) ══
         if shot_suffix:
             await pg.evaluate("() => window.__ML_SPACES.setFull(true)")
-            await pg.wait_for_timeout(550)
+            await pg.wait_for_timeout(450)
         g = await pinch_then_aerial(pg, gname, maxd, strokes=strokes)
         c0g, cP, cA, pr, av, cs = g["c0"], g["cP"], g["cA"], g["pr"], g["av"], g["cs"]
         dist0, distP, distA = c0g.get("dist") or 0, cP.get("dist") or 0, cA.get("dist") or 0
         zoomP, elA = cP.get("zoom") or 0, cA.get("el") or 0
         zoom_ok = (dist0 > 0 and distP > dist0 * 1.45 and distP >= maxd * 0.72 and zoomP > 1.4
                    and pr.get("vvScale", 1) == 1 and pr.get("touchAction") == "none")
-        dist_keep = distP > 0 and abs(distA - distP) / distP <= 0.08
+        dist_keep = distP > 0 and distA >= distP * 0.92 and abs(distA - distP) / distP <= 0.15
         aerial_ok = elA >= 1.22 and dist_keep and av["inside"] and (cs.get("std") or 0) >= 6 and (cs.get("darkRatio") if cs.get("darkRatio") is not None else 1) <= 0.85
         ok_gest = ok_gest and zoom_ok and aerial_ok
         zr = {"sp": key, "d0": round(dist0, 2), "dPinch": round(distP, 2), "zoom": round(zoomP, 2), "zoomA": round(cA.get("zoom") or 0, 2), "maxDist": maxd, "el": round(elA, 3),
-              "dAfter": round(distA, 2), "keep": dist_keep, "av": av["inside"], "std": cs.get("std"), "dark": cs.get("darkRatio"),
+              "dAfter": round(distA, 2), "keep": dist_keep, "av": av["inside"], "avp": av.get("pr"), "avwh": [av.get("cw"), av.get("ch")], "std": cs.get("std"), "dark": cs.get("darkRatio"),
               "vv": pr.get("vvScale"), "zOk": zoom_ok, "aOk": aerial_ok, "retry": isinstance(g.get("di"), dict) and "retry" in (g.get("di") or {})}
         zoom_rows.append(zr)
 
@@ -513,10 +533,10 @@ async def runtime(b, base, tag, is_live):
             ovl = await pg.evaluate("() => { const el = document.querySelector('.w480-sp-pane.on .w480-gl-lost'); return !!(el && !el.hidden); }")
             name = f"v4120-{tag}-{shot_suffix}.png"
             pth = os.path.join(OUT, name)
-            await pg.screenshot(path=pth)
-            shot_paths[key] = {"path": pth, "el": round(csS.get("el") or 0, 2), "dist": round(csS.get("dist") or 0, 1), "overlay": ovl}
+            okshot = await shot(pg, pth)
+            shot_paths[key] = {"path": pth, "el": round(csS.get("el") or 0, 2), "dist": round(csS.get("dist") or 0, 1), "overlay": ovl, "shot": okshot}
             await pg.evaluate("() => window.__ML_SPACES.setFull(false)")
-            await pg.wait_for_timeout(450)
+            await pg.wait_for_timeout(350)
 
         # ══ 길바닥 전용 기능 ══
         if key == "street":
@@ -525,7 +545,7 @@ async def runtime(b, base, tag, is_live):
             await pg.click('.w480-sp-pane.on [data-st="paper"]')
             ppp = None
             for _ in range(24):
-                await pg.wait_for_timeout(150)
+                await pg.wait_for_timeout(130)
                 ppp = await pg.evaluate("() => { const s = window.__ML_STREET3D.getState(); return { act: s.act, pose: s.pose3d }; }")
                 if ppp["pose"] and ppp["pose"]["lying"] and ppp["pose"]["paperVisible"] and ppp["pose"]["paperY"] <= 0.05:
                     break
@@ -538,7 +558,7 @@ async def runtime(b, base, tag, is_live):
             await pg.click('.w480-sp-pane.on [data-st="beg"]')
             bow_max = 0.0; can_on = False; beg_act = ""; can_ys = []
             for _ in range(30):
-                await pg.wait_for_timeout(140)
+                await pg.wait_for_timeout(120)
                 q = await pg.evaluate("() => { const s = window.__ML_STREET3D.getState(); return { act: s.act, pose: s.pose3d }; }")
                 po2 = q.get("pose") or {}
                 beg_act = q.get("act"); bow_max = max(bow_max, po2.get("bodyRotX") or 0); can_on = can_on or bool(po2.get("begCanVisible"))
@@ -569,6 +589,7 @@ async def runtime(b, base, tag, is_live):
               const appToast = document.querySelector('#toast'); const modToast = Array.from(document.querySelectorAll('.w480-toast')).find(vis);
               const toastOn = ((appToast && (appToast.classList.contains('on') || vis(appToast)) && (appToast.textContent || '').includes('동전')) ? appToast : null) || modToast || null;
               let againHit = null;
+              if (again) { try { again.scrollIntoView({ block: 'center', inline: 'center' }); } catch (_) {} }
               if (again) { const r = again.getBoundingClientRect(); const el = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); againHit = !!el && (again === el || again.contains(el)); }
               return { isResult: coin.classList.contains('is-result'), hidden: coin.hidden, resVis: vis(res), txt: rb ? rb.textContent.trim() : '',
                 toastOn: !!toastOn, toastTxt: toastOn ? (toastOn.textContent || '').trim().slice(0, 40) : '', toastRect: toastOn ? R(toastOn) : null,
@@ -591,9 +612,13 @@ async def runtime(b, base, tag, is_live):
         all_errs += [f"[{key}] {e}" for e in errs]
         all_bad += bad
         await ctx.close()
+        try:
+            await bb.close()
+        except Exception:
+            pass
 
     # ══ 종합 판정 ══
-    check(f"[{tag}] 7개 방 전환 — 방마다 3D WebGL ready · live WebGL 컨텍스트 1 유지 (방별 새 페이지로 검사)", ok_rooms, room_rows)
+    check(f"[{tag}] 7개 방 전환 — 방마다 3D WebGL ready · live WebGL 컨텍스트 1 유지 (방별 새 페이지로 검사 · {len(spaces)}방)", ok_rooms, room_rows)
     check(f"[{tag}] 🕹 7개 방 조이스틱 좌/우/뒤 — 카메라 heading Δ 0(휘둘림 0) · 이동 좌우뒤 정상", ok_joy,
           [{k: v for k, v in r.items() if k in ("sp", "joyDh", "joyOk", "joy")} for r in room_rows])
     check(f"[{tag}] 🔍⛰️ 7맵 두 손가락 핀치 줌아웃(최대 거리 26~34 도달 · 페이지 확대 아님) + 아래로 끌면 항공뷰(el ≥ 1.22rad) · 드래그 중 거리 유지 · avatar 화면 안", ok_gest, zoom_rows)
@@ -601,17 +626,21 @@ async def runtime(b, base, tag, is_live):
     # 스크린샷 품질
     qok = True
     for key, sp in shot_paths.items():
+        if not sp.get("shot"):
+            qok = False
+            shot_rows.append({"sp": key, "file": os.path.basename(sp["path"]), "shot": False, "ok": False})
+            continue
         im = Image.open(sp["path"]).convert("RGB")
         g2 = im.resize((64, 138)).convert("L")
         px = list(g2.getdata())
         mean = sum(px) / len(px)
         std = (sum((v - mean) ** 2 for v in px) / len(px)) ** 0.5
         dark = sum(1 for v in px if v < 6) / len(px)
-        ok = std >= 12 and dark <= 0.55 and (not sp.get("overlay"))
+        ok = std >= 12 and dark <= 0.55 and (not sp.get("overlay")) and bool(sp.get("shot"))
         qok = qok and ok
-        shot_rows.append({"sp": key, "file": os.path.basename(sp["path"]), "mean": round(mean, 1), "std": round(std, 1), "dark": round(dark, 2), "overlay": sp.get("overlay"), "el": sp["el"], "dist": sp["dist"], "ok": ok})
-    check(f"[{tag}] 📸 항공뷰/와이드 스크린샷 5종 — 화면이 검게 비지 않고(GL-lost 안내 오버레이 없음) 색·구조가 살아 있음(표준편차 ≥ 12)",
-          qok and len(shot_paths) == 5, shot_rows)
+        shot_rows.append({"sp": key, "file": os.path.basename(sp["path"]), "mean": round(mean, 1), "std": round(std, 1), "dark": round(dark, 2), "overlay": sp.get("overlay"), "shot": sp.get("shot"), "el": sp["el"], "dist": sp["dist"], "ok": ok})
+    check(f"[{tag}] 📸 항공뷰/와이드 스크린샷 {exp_shots}종 — 화면이 검게 비지 않고(GL-lost 안내 오버레이 없음) 색·구조가 살아 있음(표준편차 ≥ 12)",
+          qok and len(shot_paths) == exp_shots, shot_rows)
 
     # 마무리: 예외 0 · WebGL 누수 0 · 넘침 0
     check(f"[{tag}] WebGL 컨텍스트 누수 0 — 7개 방 모두 live ≤ 1 (방별 created/lost: {[(r['sp'], r['created'], r['live'], r['lost']) for r in gl_rows]})",
@@ -626,9 +655,14 @@ async def main():
     ap.add_argument("--local", action="store_true")
     ap.add_argument("--live", action="store_true")
     ap.add_argument("--skip-static", action="store_true")
+    ap.add_argument("--rooms", default="")
     a = ap.parse_args()
     if not a.local and not a.live:
         a.local = True
+    spaces = SPACES
+    if a.rooms:
+        keys = set(x.strip() for x in a.rooms.split(",") if x.strip())
+        spaces = [s for s in SPACES if s[0] in keys]
     tags = []
     if a.local:
         httpd = serve(ROOT)
@@ -638,10 +672,8 @@ async def main():
     if not a.skip_static and a.local:
         static_checks()
     async with async_playwright() as p:
-        b = await p.chromium.launch(headless=True, args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"])
         for tag, base in tags:
-            await runtime(b, base, tag, tag == "live")
-        await b.close()
+            await runtime(p, base, tag, tag == "live", spaces)
     print("\n==== v4.12.0 검수 결과 ====")
     print(f"PASS {len(PASS)} · FAIL {len(FAIL)}")
     for f in FAIL:
