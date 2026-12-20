@@ -44,7 +44,8 @@
   - `📍 장소` 줄에서 `⚙️ 설정·꾸미기` 를 별도 줄(오른쪽 정렬)로 분리하고 장소 탭 5개를 한 줄 5등분해, 390px에서도 **`예배당 · 법당 · 트레이딩룸 · 화성 · 한강`** 이 잘림 0으로 모두 보인다.
 - **➕ 구글 서치콘솔 소유권 확인 메타태그 추가**: `index.html` `<head>` 의 기존 `google-site-verification` 바로 아래에 `x2qVDKSuSo72_PQH5TFE1jvaGJhVG52ssd29Gg6q4q0` 태그를 추가(기존 태그 유지).
 - **버전**: `app.js v4.11.2` · `index.html ?v=4.11.2` · `sw.js ml-v4.11.2` · `v480_widgets.js 4.11.2` · 공지 타임라인 최신 `v4.11.2`.
-- **검수** (`tests/verify_v4112.py`, 390×844): 정적 + 로컬/라이브 각 **PASS/FAIL** (로컬·라이브) · JS 예외 0 · 사이트 리소스 오류 0 · 가로 넘침 0.
+- **검수** (`tests/verify_v4112.py`, 390×844): 정적 + 로컬/라이브 각 **PASS 72 · FAIL 0** · JS 예외 0 · 사이트 리소스 오류 0 · 가로 넘침 0.
+  - 리포트: `screenshots/v4112-local-report.json` · `screenshots/v4112-live-report.json` · 스크린샷: `v4112-live-checkin.png` · `v4112-live-contact-msg.png` · `v4112-live-meta-places.png` (+ `v4112-live-checkin7.png` · `v4112-live-checkin30.png` · `v4112-live-dragon.png`).
   - 3일 연속 시드 → 자동 도장 토스트 · 도장판 모달(7칸·3 스탬프·명언·보상 3종) · 🕶️ 선글라스 해금/착용 · 🐉 드래곤 잠금 토스트 · 7일 완주·드래곤 착용(3D 펫 visible) · 30일 고인물 배지+오로라 3겹 · 설정 문의 카드 복사/mailto · 1초 메시지 유효성·POST 본문·404 폴백·201 완료·욕설 필터·XSS 0 · #admin 해시 로그인 폼·실패/성공·목록(토큰 Bearer)·상태 PATCH·삭제 DELETE·로그아웃 · 하드코딩 비번 0 · 📍 장소 5탭 clip 0 · 구글 확인 태그 2개.
 
 ## v4.11.1 🌍 한글 메인+다국어 SEO · 🎨 금색 아이콘 통일 · 📜 뉴스 탭 스크롤 유지 · 🙏 공간별 리액션 · 🧭 3D UI 정리 (2026-12-20)
