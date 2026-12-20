@@ -52,7 +52,7 @@
   - 7개 3D 공간: `activate()` 에서만 `bootView()`(Three.js 뷰 생성) · `deactivate()` → `releaseView()` — RAF 취소 · Resize/IntersectionObserver 해제 · 씬 전체 geometry/material/texture `dispose()` · `renderer.dispose()` + `forceContextLoss()` · 캔버스 새것으로 교체(부팅 시퀀스 토큰으로 늦게 온 콜백 폐기).
   - `webglcontextlost` → `preventDefault()` + 어두운(`#0B111E`) `화면을 다시 불러오는 중…` + `[🔄 다시 열기]`(흰 상자·깨진 아이콘 0) · 1초 뒤 자동 재생성 · `webglcontextrestored` → 즉시 재생성.
 - **⑥ ⚡ `급등·거래대금 TOP 10` 15초 캐시** — 워커 `v1.9.16` `/ranking/kr` TTL 20000 → **15000** · 화면 라벨 `실시간 · 네이버·한투`(4개국어) · `?` 도움말 “약 15초마다 조용히 갱신” · 배포 완료(`chartlive-proxy`, `/health` v1.9.16 · `Cache-Control: public, max-age=15`).
-- **검수** (`tests/verify_v4117.py`, 390×844): 로컬·라이브 동일 스크립트 — 아이콘 불투명·maskable 안전원 · OG 새 배너 · 헤더 마크 · 빠른 바 위치/동작 · 낮 눈부심 픽셀 · ● LIVE 1점 · 매매동향 한 줄 · `실시간 · 네이버·한투` · GTA 추격 카메라 추적 · 17×17 파노라마 · 눈 날씨 · WebGL 컨텍스트 계수(왕복 2바퀴 → 동시 1개) · 컨텍스트 유실 자동 복구 · 뒤로가기 1번→홈/토스트.
+- **검수** (`tests/verify_v4117.py`, 390×844): 로컬 **PASS 109 · FAIL 0** · 라이브 **PASS 109 · FAIL 0** — 아이콘 불투명·maskable 안전원 · OG 새 배너 · 헤더 마크 · 빠른 바 위치/동작 · 낮 눈부심 픽셀 · ● LIVE 1점 · 매매동향 한 줄 · `실시간 · 네이버·한투` · GTA 추격 카메라 추적 · 17×17 파노라마 · 눈 날씨(240 파티클) · WebGL 컨텍스트 계수(7개 공간 왕복 2바퀴: created 19 · lost 18 · live 1 · peak 1) · 컨텍스트 유실 → 어두운 안내 → 1초 자동 복구 · 탭 11번 전환 후 history.length 증가 1칸 · 뒤로가기 1번→홈 · 홈에서 1번→‘한 번 더 누르면 종료’ 토스트 · JS 예외 0 · 가로 넘침 0.
 
 ## v4.11.6 🌃 시그니엘 60층 실사 한강 파노라마·살아 숨 쉬는 창밖 모션·날씨 연동 · 🌃 창밖 뷰 보기 · 🔐 풀화면 관제센터 (#admin) · 📷 홈 카드 미니 캡처 5곳 (2026-12-20)
 
