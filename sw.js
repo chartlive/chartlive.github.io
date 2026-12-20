@@ -210,11 +210,17 @@
  *          📜 뉴스 Top10 펼친 채 국내/해외/코인 탭 전환 시 스크롤 점프 0(최소 높이 보존 + rAF 복원) ·
  *          🙏 공간별 4번째 빠른 리액션(예배당 아멘 · 법당 성불 · 트레이딩룸 익절각 · 화성 투더문 · 한강 버티자 + NPC 떼창 대사·모션) ·
  *          🧭 메타버스 3D UI 정리(상단 2줄 + ⚙️ 설정·꾸미기 접이식 드로어 + 하단 3구역 라벨) · 전 ?v= 쿼리 4.11.1 · 캐시 ml-v4.11.1.
+ * v4.11.2: 🎁 출석 도장판(🔥 N일 클릭 · 1~7일 한 주 스탬프 · 현재/최고/누적 · 오늘의 투자 한 줄 · 하루 1회 자동 도장 토스트) + 3·7·30일 한정 보상(황금 선글라스·황금 드래곤 펫·고인물 왕관+오로라) ·
+ *          ✉️ 문의 메일 marketlive.kr@gmail.com 통일(주소 복사·mailto·1초 메시지) + about.html·privacy.html + sitemap) ·
+ *          💬 1초 관리자 메시지(Supabase feedback INSERT · 실패 시 메일 복사 폴백) + 🔐 #admin 인박스(Auth+RLS · docs/supabase-feedback-rls.sql) ·
+ *          🧭 📍 장소 5탭 정렬(⚙️ 설정·꾸미기 분리, 390px에서 한강까지 안 잘림) · 전 ?v= 쿼리 4.11.2 · 캐시 ml-v4.11.2.
  */
-const VERSION = 'ml-v4.11.1';
+const VERSION = 'ml-v4.11.2';
 const SHELL = [
   './',
   './index.html',
+  './about.html',
+  './privacy.html',
   './styles.css',
   './app.js',
   './v480_widgets.js',

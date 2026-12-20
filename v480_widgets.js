@@ -45,7 +45,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '4.11.1';
+  const VERSION = '4.11.2';
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
   /* ── 전역 ctx ─────────────────────────────────────────── */
@@ -955,6 +955,85 @@
     mgAgain: ['다시', 'Again', '再来', 'もう一度'],
     gameQuit: ['그만하기', 'Quit', '退出', 'やめる'],
     streakDay: ['🔥 {n}일', '🔥 {n}d', '🔥 {n}天', '🔥 {n}日'],
+    /* ═══ v4.11.2 · 🎁 출석 도장판 · 3/7/30일 한정 보상 · ✉️ 문의 · 💬 1초 관리자 메시지 · #admin 인박스 ═══ */
+    ciTitle: ['🎁 출석 도장판', '🎁 Attendance stamp board', '🎁 签到印章板', '🎁 出席スタンプカード'],
+    ciNow: ['현재 {n}일 연속', '{n}-day streak', '当前连续 {n}天', '現在 {n}日連続'],
+    ciBest: ['최고 {n}일', 'Best {n} days', '最高 {n}天', '最高 {n}日'],
+    ciTotal: ['누적 {n}일', 'Total {n} days', '累计 {n}天', '累計 {n}日'],
+    ciWeek: ['한 주 도장판', 'Weekly stamps', '本周印章板', '1週間スタンプ'],
+    ciWeekSub: ['1일 ~ 7일', 'Day 1 – 7', '第1天~第7天', '1日目〜7日目'],
+    ciWeekDone: ['🎉 7일 완주! 새 한 주가 시작돼요', '🎉 7 of 7 done! A new week begins', '🎉 7天全满！新的一周开始', '🎉 7日達成！新しい週が始まります'],
+    ciDayN: ['{n}일', 'D{n}', '第{n}天', '{n}日'],
+    ciToday: ['오늘', 'Today', '今天', '今日'],
+    ciQuoteTtl: ['💡 오늘의 짧은 투자 한 줄', '💡 Today’s one-line investing thought', '💡 今日投资一句话', '💡 今日の投資ひとこと'],
+    ciRewardTtl: ['🎁 연속 출석 한정 보상', '🎁 Streak limited rewards', '🎁 连续签到限定奖励', '🎁 連続出席の限定報酬'],
+    ciRewardSub: ['0원! 연속 출석만으로 한정 코스메틱이 자동 해금돼요', 'Free! Limited cosmetics unlock just by showing up', '0元！只要连续签到即可自动解锁限定装扮', '0円！連続出席だけで限定コスメが自動解放'],
+    ciRwShades: ['황금 선글라스', 'Golden shades', '黄金墨镜', 'ゴールデンサングラス'],
+    ciRwDragon: ['황금 드래곤', 'Golden dragon', '黄金龙', 'ゴールデンドラゴン'],
+    ciRwCrown: ['고인물 왕관 배지', 'Veteran crown badge', '老手王冠徽章', '古参の王冠バッジ'],
+    ciRw3d: ['3일 연속 · 한정 액세서리', '3-day streak · limited accessory', '连续3天 · 限定配饰', '3日連続・限定アクセサリー'],
+    ciRw7d: ['7일 연속 · 한정 레어 펫', '7-day streak · limited rare pet', '连续7天 · 限定稀有宠物', '7日連続・限定レアペット'],
+    ciRw30d: ['30일 연속 · 전설 배지 + 오로라', '30-day streak · legendary badge + aurora', '连续30天 · 传说徽章 + 极光', '30日連続・伝説バッジ＋オーロラ'],
+    ciLocked: ['🔒 잠김', '🔒 Locked', '🔒 未解锁', '🔒 ロック中'],
+    ciUnlocked: ['✨ 해금됨', '✨ Unlocked', '✨ 已解锁', '✨ 解放済み'],
+    ciLocked3Toast: ['🔒 3일 연속 출석을 달성하면 해금돼요', '🔒 Unlocks at a 3-day streak', '🔒 连续签到3天即可解锁', '🔒 3日連続出席で解放されます'],
+    ciLocked7Toast: ['🔒 7일 연속 출석을 달성하면 해금돼요', '🔒 Unlocks at a 7-day streak', '🔒 连续签到7天即可解锁', '🔒 7日連続出席で解放されます'],
+    ciLocked30Toast: ['🔒 30일 연속 출석을 달성하면 해금돼요', '🔒 Unlocks at a 30-day streak', '🔒 连续签到30天即可解锁', '🔒 30日連続出席で解放されます'],
+    ciOpenCody: ['👕 코디·펫에서 착용하기', '👕 Wear it in Style·Pet', '👕 去穿搭·宠物穿戴', '👕 コーデ・ペットで着用'],
+    ciElder: ['👑 고인물', '👑 Veteran', '👑 老手', '👑 古参'],
+    ciStampToast: ['🎁 출석 도장 찍혔어요! 🔥 {n}일 연속', '🎁 Stamped in! 🔥 {n}-day streak', '🎁 签到成功！🔥 连续{n}天', '🎁 出席スタンプ！🔥 {n}日連続'],
+    ciStampBtn: ['도장판 보기', 'Open board', '查看印章板', 'スタンプを見る'],
+    ciRwToast: ['🎉 {name} 해금! 👕 코디·펫에서 확인하세요', '🎉 {name} unlocked! Check 👕 Style·Pet', '🎉 {name} 已解锁！到 👕 穿搭·宠物查看', '🎉 {name} 解放！👕 コーデ・ペットで確認'],
+    ciRewardRowLbl: ['출석 보상', 'Rewards', '签到奖励', '出席報酬'],
+    ciEquip: ['착용', 'Wear', '穿戴', '着用'],
+    avAcc5: ['황금 선글라스', 'Golden shades', '黄金墨镜', 'ゴールデンサングラス'],
+    petDragon: ['황금 드래곤', 'Golden dragon', '黄金龙', 'ゴールデンドラゴン'],
+    fbTitle: ['💬 관리자에게 메시지 보내기', '💬 Message the admin', '💬 给管理员留言', '💬 管理者にメッセージ'],
+    fbSub: ['한 줄도 좋아요. 1초면 충분해요!', 'One line is fine — 1 second is enough!', '一句话也可以，1秒就够！', '一言でもOK。1秒で送れます！'],
+    fbType: ['유형', 'Type', '类型', '種類'],
+    fbBug: ['🐞 오류 신고', '🐞 Bug report', '🐞 报错', '🐞 不具合'],
+    fbIdea: ['💡 기능 제안', '💡 Feature idea', '💡 功能建议', '💡 機能提案'],
+    fbEtc: ['❓ 기타 문의', '❓ Other', '❓ 其他咨询', '❓ その他'],
+    fbMsg: ['메시지 내용 (필수)', 'Message (required)', '留言内容（必填）', 'メッセージ（必須）'],
+    fbMsgPh: ['어떤 점이 불편했는지 적어 주세요 (최대 500자)', 'Tell us what went wrong (up to 500 chars)', '请写下哪里不方便（最多500字）', 'どこが不便だったか教えてください（最大500字）'],
+    fbContact: ['회신받을 연락처 / 닉네임 (선택)', 'Contact or nickname for a reply (optional)', '回复联系方式 / 昵称（可选）', '返信用の連絡先・ニックネーム（任意）'],
+    fbContactPh: ['예: 이메일, 카톡 닉네임 (비워도 돼요)', 'e.g. email or nickname (optional)', '例：邮箱、昵称（可不填）', '例：メール・ニックネーム（空欄可）'],
+    fbSend: ['보내기', 'Send', '发送', '送信'],
+    fbSending: ['보내는 중…', 'Sending…', '发送中…', '送信中…'],
+    fbSent: ['메시지를 보냈어요! 빠르게 확인해 볼게요 🙏', 'Sent! We will check it soon 🙏', '已发送！我们会尽快查看 🙏', '送信しました！すぐ確認します 🙏'],
+    fbNeedMsg: ['메시지 내용을 적어 주세요', 'Please write a message', '请填写留言内容', 'メッセージを入力してください'],
+    fbBlocked: ['욕설은 보낼 수 없어요. 다듬어서 보내 주세요', 'Please reword — abusive language is blocked', '含不当用语的留言无法发送，请修改后重试', '暴言を含むメッセージは送れません。言い換えてください'],
+    fbFail: ['전송이 지연됐어요. 아래 메일 복사 버튼으로 바로 보내 주실 수 있어요!', 'Sending is delayed. Use the copy-email button below to send it right away!', '发送延迟了。请用下面的复制邮箱按钮直接发送！', '送信が遅れています。下のメールコピーボタンからすぐ送れます！'],
+    fbCopyMail: ['📋 {mail} 복사', '📋 Copy {mail}', '📋 复制 {mail}', '📋 {mail} をコピー'],
+    fbMailto: ['📧 메일로 보내기', '📧 Send by email', '📧 用邮件发送', '📧 メールで送る'],
+    fbCopied: ['주소가 복사됐어요', 'Address copied', '地址已复制', 'アドレスをコピーしました'],
+    fbChars: ['{n}/500', '{n}/500', '{n}/500', '{n}/500'],
+    fbAnon: ['로그인 없이 익명으로 보낼 수 있어요', 'No login — sent anonymously', '无需登录，匿名发送', 'ログイン不要・匿名で送信'],
+    adTitle: ['🔐 관리자 인박스', '🔐 Admin inbox', '🔐 管理员收件箱', '🔐 管理者受信箱'],
+    adLogin: ['관리자 로그인', 'Admin sign-in', '管理员登录', '管理者ログイン'],
+    adLoginSub: ['Supabase Auth 계정으로 로그인하면 받은 메시지를 볼 수 있어요.', 'Sign in with your Supabase Auth account to read messages.', '使用 Supabase Auth 账号登录后可查看留言。', 'Supabase Auth アカウントでログインするとメッセージを確認できます。'],
+    adEmail: ['이메일', 'Email', '邮箱', 'メール'],
+    adPw: ['비밀번호', 'Password', '密码', 'パスワード'],
+    adSignIn: ['로그인', 'Sign in', '登录', 'ログイン'],
+    adSigning: ['로그인 중…', 'Signing in…', '登录中…', 'ログイン中…'],
+    adFail: ['로그인에 실패했어요. 이메일·비밀번호를 확인해 주세요', 'Sign-in failed. Check your email and password', '登录失败，请检查邮箱和密码', 'ログインに失敗しました。メールとパスワードを確認してください'],
+    adNeed: ['이메일과 비밀번호를 모두 입력해 주세요', 'Enter both email and password', '请输入邮箱和密码', 'メールとパスワードを入力してください'],
+    adNoTable: ['feedback 테이블이 아직 없어요. docs/supabase-feedback-rls.sql 을 실행해 주세요', 'The feedback table is missing — run docs/supabase-feedback-rls.sql', '尚无 feedback 表，请执行 docs/supabase-feedback-rls.sql', 'feedback テーブルがありません。docs/supabase-feedback-rls.sql を実行してください'],
+    adEmpty: ['아직 받은 메시지가 없어요', 'No messages yet', '暂无留言', 'まだメッセージはありません'],
+    adRefresh: ['↻ 새로고침', '↻ Refresh', '↻ 刷新', '↻ 更新'],
+    adLogout: ['로그아웃', 'Sign out', '退出登录', 'ログアウト'],
+    adLoading: ['불러오는 중…', 'Loading…', '加载中…', '読み込み中…'],
+    adStatusNew: ['새 글', 'New', '新留言', '新着'],
+    adStatusChecking: ['확인', 'Checking', '确认中', '確認中'],
+    adStatusDone: ['완료', 'Done', '完成', '完了'],
+    adDelete: ['삭제', 'Delete', '删除', '削除'],
+    adConfirmDel: ['이 메시지를 삭제할까요?', 'Delete this message?', '要删除这条留言吗？', 'このメッセージを削除しますか？'],
+    adCount: ['메시지 {n}건', '{n} messages', '{n}条留言', '{n}件'],
+    adStatusFail: ['상태 변경에 실패했어요', 'Could not change the status', '状态修改失败', 'ステータス変更に失敗しました'],
+    adDelFail: ['삭제에 실패했어요', 'Could not delete', '删除失败', '削除に失敗しました'],
+    adAuthNotice: ['인증된 관리자 세션에서만 목록을 읽을 수 있어요 (RLS)', 'Only an authenticated admin session can read the list (RLS)', '仅认证管理员会话可读取列表（RLS）', '認証済み管理者セッションのみ一覧を読めます（RLS）'],
+    adSignedIn: ['로그인됨', 'Signed in', '已登录', 'ログイン中'],
+    adNetFail: ['목록을 불러오지 못했어요. 잠시 후 다시 시도해 주세요', 'Could not load the list. Try again shortly', '无法加载列表，请稍后重试', '一覧を読み込めません。しばらくして再試行してください'],
     /* ═══ v4.11.0 · 🌐 실시간 멀티플레이어 (Supabase Realtime) ═══ */
     netBlocked: ['욕설은 보낼 수 없어요', 'That message is blocked', '该消息已被屏蔽', 'そのメッセージは送れません'],
     netCool: ['너무 빨라요! 잠시 후 다시 보내요', 'Slow down a little', '发送太快了，请稍后再试', '少し間を空けてね'],
@@ -3508,9 +3587,15 @@
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.11.1';
+  const NOTICE_LATEST = '4.11.2';
   const NOTICE_LS = 'ml.noticeReadVer';
   const NOTICES = [
+    { ver: 'v4.11.2', date: '2026.12.20', t: ['🎁 출석 도장판·한정 보상 · ✉️ 문의 메일 통일 · 💬 1초 관리자 메시지 · 🧭 장소 탭 정렬', '🎁 Attendance stamp board · ✉️ Unified contact email · 💬 1-second admin message · 🧭 Aligned place tabs', '🎁 签到印章板·限定奖励 · ✉️ 统一咨询邮箱 · 💬 1秒管理员留言 · 🧭 地点标签对齐', '🎁 出席スタンプ・限定報酬・✉️ お問い合わせメール統一・💬 1秒管理者メッセージ・🧭 場所タブ整列'], it: [
+      ['🎁 출석 도장판 — 헤더의 🔥 N일 배지를 누르면 열려요. 1일~7일 한 주 도장판, 현재·최고 연속 일수, 누적 일수, 오늘의 짧은 투자 한 줄 명언까지. 하루 첫 방문에 자동으로 도장이 찍히고, 3일 연속 🕶️ 황금 선글라스 · 7일 연속 🐉 황금 드래곤 펫 · 30일 연속 👑 고인물 왕관 배지 + 오로라가 0원으로 자동 해금돼요 (👕 코디·펫에 잠금/해금 상태 표시)', '🎁 Attendance stamp board — tap the 🔥 N-day badge in the header. A 7-day weekly stamp board (day 1–7), current and best streaks, total days, and a short investing thought for today. Your first visit of the day stamps itself, and limited rewards unlock for free: 3-day streak 🕶️ Golden shades, 7-day 🐉 Golden dragon pet, 30-day 👑 Veteran crown badge + aurora (locked/unlocked shown in 👕 Style·Pet)', '🎁 签到印章板 — 点击顶部的 🔥 N天 徽章即可打开。7天一周印章板(第1~7天)、当前·最高连续天数、累计天数与今日投资一句话。每天首次访问自动盖章；连续3天解锁 🕶️ 黄金墨镜、连续7天解锁 🐉 黄金龙宠物、连续30天解锁 👑 老手王冠徽章 + 极光，全部0元（👕 穿搭·宠物显示锁定/解锁状态）', '🎁 出席スタンプカード — ヘッダーの 🔥 N日 バッジをタップ。1日〜7日の1週間スタンプ、現在・最高連続日数、累計日数、今日の投資ひとことが見られます。その日の初訪問で自動スタンプ、3日連続 🕶️ ゴールデンサングラス・7日連続 🐉 ゴールデンドラゴンペット・30日連続 👑 古参王冠バッジ＋オーロラが無料で自動解放（👕 コーデ・ペットにロック/解放状態を表示）'],
+      ['✉️ 문의 메일을 marketlive.kr@gmail.com 하나로 통일 — 설정의 ✉️ 문의 · 오류 제보 · 제안 카드에서 📋 주소 복사 · 📧 메일 보내기 · 💬 1초 메시지 보내기. 서비스 소개 about.html 과 개인정보처리방침 privacy.html 도 정식 페이지로 정비했어요', '✉️ One contact email for everything — marketlive.kr@gmail.com. In Settings → ✉️ Contact · Bug report · Ideas: 📋 Copy address, 📧 Send email, 💬 1-second message. About (about.html) and Privacy Policy (privacy.html) are now proper pages', '✉️ 咨询邮箱统一为 marketlive.kr@gmail.com — 设置里的 ✉️ 咨询·报错·建议卡片提供 📋 复制地址 · 📧 发邮件 · 💬 1秒留言。服务介绍 about.html 与隐私政策 privacy.html 也已整理为正式页面', '✉️ お問い合わせメールを marketlive.kr@gmail.com に統一 — 設定の ✉️ お問い合わせ・不具合・提案 カードで 📋 アドレスコピー・📧 メール送信・💬 1秒メッセージ。サービス紹介 about.html とプライバシーポリシー privacy.html も整備しました'],
+      ['💬 1초 관리자 메시지 보내기 — 유형(🐞 오류 신고 · 💡 기능 제안 · ❓ 기타 문의)을 고르고 500자까지 적어 보내면 운영자만 보는 #admin 인박스로 들어가요. 회원가입·로그인 없이 익명으로 보낼 수 있고, 연결이 지연되면 메일 복사 버튼으로 바로 보낼 수 있어요', '💬 1-second admin message — pick a type (🐞 Bug report · 💡 Feature idea · ❓ Other), write up to 500 characters, and it lands in the operator-only #admin inbox. No sign-up or login needed; if sending is delayed, a copy-email button lets you send it right away', '💬 1秒给管理员留言 — 选择类型(🐞 报错 · 💡 功能建议 · ❓ 其他咨询)，最多500字，直接进入仅运营者可见的 #admin 收件箱。无需注册·登录，匿名发送；连接延迟时可用复制邮箱按钮直接发送', '💬 1秒管理者メッセージ — 種類（🐞 不具合・💡 機能提案・❓ その他）を選んで500字まで送ると、運営者だけの #admin 受信箱に届きます。会員登録・ログイン不要の匿名送信。送信が遅れた場合はメールコピーボタンからすぐ送れます'],
+      ['🧭 📍 장소 줄에서 ⚙️ 설정·꾸미기를 분리해 390px 모바일에서도 예배당 · 법당 · 트레이딩룸 · 화성 · 한강 5개 장소가 전부 또렷하게 보여요', '🧭 Moved ⚙️ Settings·Style off the 📍 Place row, so Chapel · Temple · Trading room · Mars · Han River all show clearly even on 390px phones', '🧭 将 ⚙️ 设置·装扮 从 📍 地点 行分离，390px 手机上 礼拜堂·佛堂·交易室·火星·汉江 5个地点全部清晰可见', '🧭 📍場所の行から ⚙️設定・コーデ を分離し、390px のスマホでも礼拝堂・仏堂・トレードルーム・火星・漢江 の5か所がすべてはっきり表示されます'],
+    ] },
     { ver: 'v4.11.1', date: '2026.12.20', t: ['🌍 한글 메인+다국어 SEO · 🎨 금색 아이콘 통일 · 📜 뉴스 탭 스크롤 유지 · 🙏 공간별 리액션 · 🧭 3D UI 정리', '🌍 Korean-first SEO + EN/JA/ZH pages · 🎨 Unified gold icons · 📜 News tab keeps scroll · 🙏 Per-space reactions · 🧭 Tidier 3D UI', '🌍 韩文主站+多语言SEO · 🎨 统一金色图标 · 📜 新闻标签保持滚动 · 🙏 各空间反应 · 🧭 3D界面整理', '🌍 韓国語メイン＋多言語SEO・🎨 金色アイコン統一・📜 ニュースタブのスクロール維持・🙏 空間別リアクション・🧭 3D UI整理'], it: [
       ['🌍 한글이 메인이고 기본값 — 한국어·영어·일본어·중국어로 검색해도 각 언어 페이지로 들어오도록 /en/ · /ja/ · /zh/ 진입 페이지와 hreflang·sitemap 을 정비했어요. 저장된 언어가 없으면 항상 한국어로 시작합니다', '🌍 Korean is the main language and default — search in English, Japanese or Chinese and you land on the matching language page: /en/, /ja/ and /zh/ entry pages with hreflang links and an updated sitemap. With no saved language the app always starts in Korean', '🌍 韩文为主站和默认语言 — 用英·日·中搜索也会进入对应语言页面：已整理 /en/、/ja/、/zh/ 入口页与 hreflang·sitemap。没有已保存语言时始终以韩文开始', '🌍 韓国語がメインかつ既定 — 英語・日本語・中国語で検索しても各言語ページに届くよう /en/・/ja/・/zh/ 入口ページと hreflang・sitemap を整備。保存された言語がなければ常に韓国語で開始します'],
       ['🎨 전 플랫폼 금색 마켓라이브 아이콘 통일 — 구글 검색 파란 지구본 대신 금색 로고가 뜨도록 favicon.ico(16/32/48) · icon-16~512 · apple-touch-icon · 공유 썸네일 og-share.png 를 새로 만들고 모든 페이지에 연결했어요', '🎨 Unified gold MarketLive icon everywhere — favicon.ico (16/32/48), icon-16–512, apple-touch-icon and the og-share.png preview replace the default blue globe on Google search, browsers, KakaoTalk and home screens', '🎨 全平台统一金色MarketLive图标 — 新建 favicon.ico(16/32/48)、icon-16~512、apple-touch-icon 与分享缩略图 og-share.png，替换谷歌搜索的蓝色地球', '🎨 全プラットフォームで金色マーケットライブアイコンに統一 — favicon.ico(16/32/48)・icon-16~512・apple-touch-icon・共有サムネ og-share.png を新規作成して全ページに接続'],
@@ -5550,6 +5635,16 @@
     addA(new THREE.CylinderGeometry(0.22, 0.2, 0.11, 16, 1, true), crG, 0, 1.8, -0.02, 0, 0, 0, accCrown);
     for (let i = 0; i < 4; i++) { const a2 = (i / 4) * Math.PI * 2 + 0.4; addA(new THREE.ConeGeometry(0.05, 0.12, 8), crG, Math.sin(a2) * 0.2, 1.9, -0.02 + Math.cos(a2) * 0.2, 0, 0, 0, accCrown); }
     accCrown.visible = false; acc.crown = accCrown;
+    /* v4.11.2 · 🕶️ 황금 선글라스 — 3일 연속 출석 한정 액세서리 */
+    const accGoldSun = new THREE.Group(); body.add(accGoldSun);
+    const gsFrame = new THREE.MeshStandardMaterial({ color: 0xffd24a, metalness: 0.92, roughness: 0.18, emissive: 0x7a5208, emissiveIntensity: 0.7 });
+    const gsLens = new THREE.MeshStandardMaterial({ color: 0xffc23a, metalness: 0.55, roughness: 0.12, emissive: 0x6a4200, emissiveIntensity: 0.55 });
+    [-1, 1].forEach((s) => {
+      addA(new THREE.SphereGeometry(0.086, 12, 8), gsLens, s * 0.11, 1.4, 0.288, 0, 0, 0, accGoldSun).scale.set(1.14, 0.8, 0.42);
+      addA(new THREE.TorusGeometry(0.078, 0.014, 6, 16), gsFrame, s * 0.11, 1.4, 0.312, 0, 0, 0, accGoldSun).scale.set(1.1, 0.78, 1);
+    });
+    addA(new THREE.BoxGeometry(0.085, 0.022, 0.03), gsFrame, 0, 1.418, 0.314, 0, 0, 0, accGoldSun);
+    accGoldSun.visible = false; acc.goldSun = accGoldSun;
     g.scale.setScalar(isMe ? 1.08 : 1.0);
     scene.add(g);
     const outfit = opt.outfit === undefined ? 0x2f6fd8 : opt.outfit;
@@ -10006,7 +10101,7 @@
     { k: 'avHair4', c: 0x6e2230, hi: 0x8e3446 },
     { k: 'avHair5', c: 0xb8bcc4, hi: 0xdde0e6 },
   ];
-  const AV_ACCS = ['avAcc0', 'avAcc1', 'avAcc2', 'avAcc3', 'avAcc4'];
+  const AV_ACCS = ['avAcc0', 'avAcc1', 'avAcc2', 'avAcc3', 'avAcc4', 'avAcc5'];   /* v4.11.2 · 5 = 🕶️ 황금 선글라스 (3일 연속 출석 한정) */
   let AV_STYLE = null;
   function avInt(v, d, max) { v = Number(v); return isFinite(v) ? Math.max(0, Math.min(max, Math.round(v))) : d; }
   function avLoadStyle() {
@@ -10030,7 +10125,7 @@
   function avRandNpcStyle(seed) {
     let x = (Math.imul(seed + 1, 2654435761) >>> 0) || 1;
     const r = () => { x ^= (x << 13); x >>>= 0; x ^= (x >>> 17); x ^= (x << 5); x >>>= 0; return x / 4294967296; };
-    return { hair: Math.floor(r() * AV_HAIRS.length), acc: Math.floor(r() * AV_ACCS.length), outfit: null };
+    return { hair: Math.floor(r() * AV_HAIRS.length), acc: Math.floor(r() * 5), outfit: null };   /* v4.11.2 · NPC 는 0~4만 (5 = 황금 선글라스 한정) */
   }
   /* tr3BuildAvatar 리그에 코디 적용 */
   function avApplyStyle3(rig, st) {
@@ -10050,6 +10145,7 @@
     if (rig.accGlasses) rig.accGlasses.visible = acc === 1;
     if (rig.accSun) rig.accSun.visible = acc === 2;
     if (rig.accCrown) rig.accCrown.visible = acc === 3;
+    if (rig.accGoldSun) rig.accGoldSun.visible = acc === 5;   /* v4.11.2 · 🕶️ 황금 선글라스 */
     rig._style = { outfit: st.outfit, hair: st.hair, acc: acc };
   }
 
@@ -10057,9 +10153,9 @@
      v4.10.6 · 🐾 미니 펫 4종 · ✨ 별 오라 · 📣 NPC 떼창 · 🔥 출석 불꽃 · ★ NPC 별
      ══════════════════════════════════════════════════════════════════ */
   /* ── 🐾 펫 종류 — localStorage ml.v480.avatarStyle.pet ── */
-  const PET_KINDS = ['none', 'bull', 'bear', 'shiba', 'robot'];
-  const PET_LABEL_KEY = { none: 'petNone', bull: 'petBull', bear: 'petBear', shiba: 'petShiba', robot: 'petRobot' };
-  const PET_EMOJI = { none: '', bull: '🐂 ', bear: '🐻 ', shiba: '🐕 ', robot: '🤖 ' };
+  const PET_KINDS = ['none', 'bull', 'bear', 'shiba', 'robot', 'dragon'];
+  const PET_LABEL_KEY = { none: 'petNone', bull: 'petBull', bear: 'petBear', shiba: 'petShiba', robot: 'petRobot', dragon: 'petDragon' };
+  const PET_EMOJI = { none: '', bull: '🐂 ', bear: '🐻 ', shiba: '🐕 ', robot: '🤖 ', dragon: '🐉 ' };
   function petNorm(v) { v = String(v == null ? '' : v).toLowerCase(); return PET_KINDS.indexOf(v) >= 0 ? v : 'none'; }
 
   /* ── 실시간 장 기분 — KOSPI/BTC 등락률: 1 상승 · -1 하락 · 0 보합/미수신 ── */
@@ -10189,19 +10285,183 @@
   function spStarCount() { if (SP_STARS_CACHE === null) { try { SP_STARS_CACHE = clearCount(); } catch (_) { SP_STARS_CACHE = 0; } } return SP_STARS_CACHE; }
   function auraLevelOf(n) { return n >= 5 ? 3 : n >= 3 ? 2 : n >= 1 ? 1 : 0; }
 
-  /* ── 🔥 일일 출석 불꽃 (ml.v480.streak) ── */
+  /* ══════════════════════════════════════════════════════════════════
+     v4.11.2 · 🎁 출석 도장판 + 3/7/30일 한정 보상 (0원!)
+     · 저장: localStorage ml.v480.streak { last:'YYYY-MM-DD', n:연속, best:최고, total:누적 }
+     · 3일 연속 🕶️ 황금 선글라스 · 7일 연속 🐉 황금 드래곤 펫 · 30일 연속 👑 고인물 왕관 배지 + 오로라
+     · 해금 판정은 최고 기록(best) 기준 — 한 번 해금되면 유지된다.
+     ══════════════════════════════════════════════════════════════════ */
+  const STREAK_REWARDS = [
+    { key: 'shades', days: 3, ic: '🕶️', nameKey: 'ciRwShades', descKey: 'ciRw3d', lockKey: 'ciLocked3Toast' },
+    { key: 'dragon', days: 7, ic: '🐉', nameKey: 'ciRwDragon', descKey: 'ciRw7d', lockKey: 'ciLocked7Toast' },
+    { key: 'crown', days: 30, ic: '👑', nameKey: 'ciRwCrown', descKey: 'ciRw30d', lockKey: 'ciLocked30Toast' },
+  ];
+  const CI_QUOTES = {
+    ko: [
+      '분할매수는 지루하고 풀매수는 무섭다. 지루한 쪽을 골라라.',
+      '손절은 10분, 미련은 10년.',
+      '급등주는 설레고 현금은 든든하다.',
+      '뉴스 보고 사고 뉴스 보고 팔지 말자. 그 땐 이미 늦었다.',
+      '내 계좌가 감당할 수 있는 변동성만 사자.',
+      '수익 중인 계좌도 가끔은 리밸런싱이 필요하다.',
+      '남의 수익률은 남의 것이고, 내 원금은 내 것이다.',
+      '오늘의 시장도 내일은 모른다. 그래서 분산투자.',
+      '거래 횟수를 줄이면 수수료와 실수가 함께 준다.',
+      '물타기는 계획이 있을 때만. 습관이 되면 지옥.',
+      '최고점에 팔려는 욕심이 최고점 매수의 시작이다.',
+      '쉬는 것도 포지션이다.',
+    ],
+    en: [
+      'Buying in parts is boring; buying all at once is scary. Pick boring.',
+      'Cut losses in ten minutes; regret lasts ten years.',
+      'Rockets thrill; cash calms.',
+      'Do not buy on the news and sell on the news — by then you are late.',
+      'Only take the volatility your account can stomach.',
+      'Even a winning account needs a rebalance now and then.',
+      'Someone else’s returns are theirs; your principal is yours.',
+      'The market may surprise you tomorrow. Diversify.',
+      'Fewer trades, fewer fees, fewer mistakes.',
+      'Average down only with a plan — as a habit it is a trap.',
+      'Wanting the top is how you buy the top.',
+      'Sitting out is a position too.',
+    ],
+    zh: [
+      '分批买入无聊，一把梭哈可怕——选无聊的那个。',
+      '止损十分钟，后悔十年。',
+      '涨停让人心跳，现金让人安心。',
+      '别看着新闻买、看着新闻卖，那时已经晚了。',
+      '只承担自己账户能承受的波动。',
+      '盈利的账户也需要时不时再平衡。',
+      '别人的收益是别人的，你的本金是你的。',
+      '明天市场会怎样没人知道，所以分散投资。',
+      '交易次数少了，手续费和失误也一起少。',
+      '补仓要有计划，成了习惯就是陷阱。',
+      '想卖在最高点，往往买在最高点。',
+      '空仓也是一种仓位。',
+    ],
+    ja: [
+      '分割買いは退屈、全力買いは怖い。退屈なほうを選べ。',
+      '損切りは10分、後悔は10年。',
+      '急騰銘柄はときめく、現金は安心。',
+      'ニュースで買ってニュースで売らない。その時はもう遅い。',
+      '自分の口座が耐えられる変動幅だけ買おう。',
+      '利益中の口座も時々リバランスが必要。',
+      '他人のリターンは他人のもの、自分の元本は自分のもの。',
+      '明日の市場は誰にもわからない。だから分散投資。',
+      '取引回数を減らせば手数料もミスも減る。',
+      'ナンピンは計画がある時だけ。習慣になれば罠。',
+      '高値で売りたい欲が高値掴みの始まり。',
+      '休むこともポジションだ。',
+    ],
+  };
+  function streakNum(s, k) { return Math.max(0, Math.round(Number(s && s[k]) || 0)); }
+  /* 최고 연속 출석 일수 — 해금 판정은 이 값(best)을 기준으로 한다 */
+  function streakBest() {
+    let s = null; try { s = store('streak'); } catch (_) {}
+    return Math.max(streakNum(s, 'n'), streakNum(s, 'best'));
+  }
+  function streakUnlocked(key) {
+    const best = streakBest();
+    for (let i = 0; i < STREAK_REWARDS.length; i++) { const r = STREAK_REWARDS[i]; if (r.key === key) return { on: best >= r.days, days: r.days, best: best }; }
+    return { on: false, days: 999, best: best };
+  }
   function streakLoad() {
     let s = null; try { s = store('streak'); } catch (_) {}
     s = (s && typeof s === 'object' && !Array.isArray(s)) ? s : {};
-    let n = Math.max(0, Math.round(Number(s.n) || 0));
+    const prevN = streakNum(s, 'n'), prevBest = Math.max(streakNum(s, 'best'), prevN), prevTotal = streakNum(s, 'total');
+    let n = prevN;
     const today = kstYmd(), yest = kstYmd(Date.now() - 86400e3);
     const last = String(s.last || '');
-    if (last === today) { n = Math.max(1, n); }
-    else if (last === yest) { n = Math.max(1, n) + 1; }
-    else { n = 1; }
-    const out = { last: today, n: n };
-    if (out.last !== last || out.n !== (Number(s.n) || 0)) { try { store('streak', out); } catch (_) {} }
+    let added = false;
+    if (last === today) { n = Math.max(1, prevN); }
+    else if (last === yest) { n = Math.max(1, prevN) + 1; added = true; }
+    else { n = 1; added = true; }
+    const best = Math.max(prevBest, n);
+    const total = prevTotal + (added && last !== today ? 1 : 0);
+    const out = { last: today, n: n, best: best, total: total };
+    if (out.last !== last || out.n !== prevN || out.best !== prevBest || out.total !== prevTotal) { try { store('streak', out); } catch (_) {} }
+    out.added = added;
+    out.prevBest = prevBest;
+    out.newRewards = STREAK_REWARDS.filter((r) => prevBest < r.days && best >= r.days);
     return out;
+  }
+  function ciQuote() {
+    const arr = CI_QUOTES[LANG] || CI_QUOTES.ko;
+    const d = kst();
+    const idx = Math.floor((d.getTime() - Date.UTC(d.getUTCFullYear(), 0, 1)) / 86400e3);
+    return arr[((idx % arr.length) + arr.length) % arr.length];
+  }
+  function ciRewardCardsHtml(info) {
+    return STREAK_REWARDS.map((r) => {
+      const on = info.best >= r.days;
+      const pct = Math.max(0, Math.min(100, Math.round(info.best / r.days * 100)));
+      return `<li class="w480-ci-reward ${on ? 'on unlocked' : 'locked'}" data-cireward="${r.key}" data-days="${r.days}">` +
+        `<span class="w480-ci-rw-ic" aria-hidden="true">${r.ic}</span>` +
+        `<span class="w480-ci-rw-tx"><b>${esc(T(r.nameKey))}</b><small>${esc(T(r.descKey))}</small>` +
+        `<i class="w480-ci-rw-bar"><u style="width:${pct}%"></u></i></span>` +
+        `<span class="w480-ci-rw-state">${on ? esc(T('ciUnlocked')) : esc(T('ciLocked')) + ' ' + esc(T('ciDayN', { n: r.days }))}</span></li>`;
+    }).join('');
+  }
+  function checkinHtml(info) {
+    const n = Math.max(1, info.n), best = Math.max(n, info.best || n), total = Math.max(n, info.total || n);
+    const cyc = ((n - 1) % 7) + 1;
+    const stamps = [];
+    for (let i = 1; i <= 7; i++) {
+      const on = i <= cyc;
+      stamps.push(`<div class="w480-ci-stamp${on ? ' on' : ''}${i === cyc ? ' today' : ''}" data-day="${i}">` +
+        `<b>${i}</b><span>${esc(i === cyc ? T('ciToday') : T('ciDayN', { n: i }))}</span><i aria-hidden="true">${on ? '🔥' : '·'}</i></div>`);
+    }
+    const weekDone = cyc === 7;
+    return `<div class="w480-ci" data-n="${n}" data-best="${best}" data-total="${total}">` +
+      `<div class="w480-ci-hero"><div class="w480-ci-big"><b>${esc(T('streakDay', { n: n }))}</b></div>` +
+        `<div class="w480-ci-stats"><span>${esc(T('ciNow', { n: n }))}</span><span>${esc(T('ciBest', { n: best }))}</span><span>${esc(T('ciTotal', { n: total }))}</span></div></div>` +
+      `<div class="w480-ci-weekhd"><b>${esc(T('ciWeek'))}</b><span>${esc(T('ciWeekSub'))} · ${cyc}/7</span></div>` +
+      `<div class="w480-ci-stamps" role="list">${stamps.join('')}</div>` +
+      (weekDone ? `<p class="w480-ci-weekdone">${esc(T('ciWeekDone'))}</p>` : '') +
+      `<p class="w480-ci-quote"><b>${esc(T('ciQuoteTtl'))}</b><br>${esc(ciQuote())}</p>` +
+      `<h4 class="w480-ci-rwhd"><b>${esc(T('ciRewardTtl'))}</b><span>${esc(T('ciRewardSub'))}</span></h4>` +
+      `<ul class="w480-ci-rewards">${ciRewardCardsHtml({ n: n, best: best, total: total })}</ul>` +
+      `<button type="button" class="w480-ci-codybtn">${esc(T('ciOpenCody'))}</button>` +
+      `</div>`;
+  }
+  let SP_STREAK_VIEW = null;   /* mountWorld 가 등록 — 도장판을 다시 읽은 뒤 헤더 배지·잠금 상태를 갱신 */
+  function spStreakRefresh() { try { if (typeof SP_STREAK_VIEW === 'function') SP_STREAK_VIEW(); } catch (_) {} }
+  function openCheckin() {
+    let info;
+    try { info = streakLoad(); } catch (_) { info = { n: 1, best: 1, total: 1 }; }
+    try { spStreakRefresh(); } catch (_) {}
+    let m = null;
+    try { m = modal(checkinHtml(info), { title: T('ciTitle') }); } catch (_) { return null; }
+    if (m && m.el) {
+      const btn = m.el.querySelector('.w480-ci-codybtn');
+      if (btn) btn.addEventListener('click', () => {
+        try { m.close(); } catch (_) {}
+        try { const nav = document.querySelector('#tabbar button[data-nav="extra"]'); if (nav) nav.click(); } catch (_) {}
+        setTimeout(() => { try { if (window.__ML_SPACES && window.__ML_SPACES.openStyle) window.__ML_SPACES.openStyle(true); } catch (_) {} }, 320);
+      });
+    }
+    return m;
+  }
+  /* 하루 1회 자동 도장 체크 토스트 — '도장판 보기' 버튼 포함(하루 한 번만) */
+  function showStampToast(STREAK) {
+    try {
+      const today = kstYmd();
+      const seen = store('stampToastDay');
+      const un = (STREAK && STREAK.newRewards) || [];
+      if (seen === today) return false;
+      try { store('stampToastDay', today); } catch (_) {}
+      let host = document.querySelector('.w480-toasts');
+      if (!host) { host = h('div', 'w480-toasts'); document.body.appendChild(host); }
+      const t = h('div', 'w480-toast w480-ci-toast');
+      const rw = un.length ? `<div class="w480-ci-toast-rw">${esc(T('ciRwToast', { name: un.map((r) => r.ic + ' ' + T(r.nameKey)).join(', ') }))}</div>` : '';
+      t.innerHTML = `<b>${esc(T('ciStampToast', { n: STREAK.n }))}</b>${rw}<button type="button" class="w480-ci-toast-btn">${esc(T('ciStampBtn'))} ›</button>`;
+      host.appendChild(t);
+      requestAnimationFrame(() => t.classList.add('on'));
+      const btn = t.querySelector('.w480-ci-toast-btn');
+      if (btn) btn.addEventListener('click', () => { try { t.classList.remove('on'); } catch (_) {} setTimeout(() => t.remove(), 260); openCheckin(); });
+      setTimeout(() => { t.classList.remove('on'); setTimeout(() => t.remove(), 260); }, 7000);
+      return true;
+    } catch (_) { return false; }
   }
 
   /* ── 🐾 3D 저폴리 미니 펫 빌더 ── */
@@ -10309,6 +10569,40 @@
       kinds.robot = { root: root, head: head, tail: null, legs: [], headY0: 0.72, hover: true, glow: glow, eyeMat: cyan, ph: 3.1 };
     })();
 
+    /* 🐉 황금 드래곤 — v4.11.2 · 7일 연속 출석 한정 레어 펫 (귀여운 저폴리) */
+    (function () {
+      const root = newKind();
+      const gold = mat(0xffcf3a, { roughness: 0.34, metalness: 0.72, emissive: 0x6a4a06, emissiveIntensity: 0.5 });
+      const goldD = mat(0xe0a818, { roughness: 0.42, metalness: 0.65, emissive: 0x4a3204, emissiveIntensity: 0.42 });
+      const belly = mat(0xfff3c4, { roughness: 0.6 });
+      const horn = mat(0xfffae8, { roughness: 0.45 });
+      const black = mat(0x1a1008);
+      const fire = new THREE.MeshBasicMaterial({ color: 0xff8a3a });
+      /* 몸통 · 배 */
+      mkK(MS(0.22, 10, 8), gold, 0, 0.36, 0, root, 1, 0.94, 1.26);
+      mkK(MS(0.15, 8, 6), belly, 0, 0.33, 0.09, root, 1, 0.8, 0.8);
+      /* 머리 · 주둕 · 뿔 · 눈 */
+      const head = new THREE.Group(); head.position.set(0, 0.61, 0.25); root.add(head);
+      mkK(MS(0.16, 10, 8), gold, 0, 0, 0, head);
+      mkK(MS(0.09, 8, 6), goldD, 0, -0.045, 0.135, head, 1.15, 0.72, 0.95);
+      mkK(MS(0.02, 6, 5), black, -0.066, 0.045, 0.138, head); mkK(MS(0.02, 6, 5), black, 0.066, 0.045, 0.138, head);
+      [-1, 1].forEach((s) => { const h = mkK(MC(0.004, 0.032, 0.13, 6), horn, s * 0.085, 0.16, -0.03, head); h.rotation.z = -s * 0.35; });
+      /* 날개 2장 — 날갯짝 피벗(황금 날개) */
+      const wings = [];
+      [-1, 1].forEach((s) => {
+        const w = new THREE.Group(); w.position.set(s * 0.13, 0.47, -0.06); w.rotation.z = s * 0.55; root.add(w);
+        const w1 = mkK(new THREE.ConeGeometry(0.17, 0.28, 4), goldD, s * 0.12, 0.07, -0.02, w); w1.scale.set(0.95, 1, 0.2); w1.rotation.z = s * -0.85;
+        const w2 = mkK(new THREE.ConeGeometry(0.11, 0.19, 4), gold, s * 0.2, -0.03, -0.03, w); w2.scale.set(0.9, 1, 0.18); w2.rotation.z = s * -1.12;
+        wings.push(w);
+      });
+      /* 다리 4개 · 꼬리 불꽃 */
+      const legs = makeQuad(root, goldD, 0.1, [-0.13, 0.13], [-0.1, 0.1]);
+      const tail = new THREE.Group(); tail.position.set(0, 0.38, -0.26); root.add(tail);
+      mkK(MC(0.02, 0.035, 0.2, 5), goldD, 0, -0.06, 0, tail);
+      mkK(MS(0.052, 6, 5), fire, 0, -0.18, 0, tail);
+      kinds.dragon = { root: root, head: head, tail: tail, legs: legs, wings: wings, headY0: 0.61, ph: 1.7 };
+    })();
+
     const pet = { g: petG, kinds: kinds, kind: 'none', hasPos: false, sx: 0, sz: 0, yaw: 0, hop: 0, behind: 0, dist: 0 };
     pet.setKind = function (k) {
       pet.kind = petNorm(k);
@@ -10389,6 +10683,12 @@
       p.tail.rotation.z = up ? Math.sin(t * 14 + ph) * 0.6 : (dn ? 0 : Math.sin(t * 5 + ph) * 0.32);
       p.tail.rotation.x = dn ? 0.85 : 0;
     }
+    /* 날개 (🐉 황금 드래곤) — 신나면 퍼덕퍼덕, 폭죽으면 축 처짐 */
+    if (p.wings && p.wings.length === 2) {
+      const fl = up ? 0.34 + Math.abs(Math.sin(t * 9.5 + ph)) * 0.5 : dn ? -0.16 + Math.sin(t * 1.5 + ph) * 0.04 : 0.06 + Math.sin(t * 3.1 + ph) * 0.2;
+      p.wings[0].rotation.z = -(0.55 + fl);
+      p.wings[1].rotation.z = 0.55 + fl;
+    }
     /* 다리 — 신나면 살짝 들썩, 풀 죽으면 접힘 */
     for (let i = 0; i < p.legs.length; i++) {
       const lg = p.legs[i];
@@ -10437,21 +10737,38 @@
       const rm = new THREE.SpriteMaterial({ map: starTex, color: i % 3 ? 0xffe27a : 0xfff7c8, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
       const rs = new THREE.Sprite(rm); rs.scale.set(0.2, 0.2, 1); g.add(rs); risers.push(rs);
     }
-    let count = 0;
-    function setCount(n) { count = Math.max(0, Math.min(5, Math.round(Number(n) || 0))); g.visible = count > 0; return count; }
+    /* v4.11.2 · 👑 고인물 오로라 — 30일 연속 출석 해금 전설 이펙트 (초록·하늘·보라 3겹 오로라 띠 + 광휘, 내 아바타 전용) */
+    const auroraOn0 = (function () { try { return lite ? false : !!streakUnlocked('crown').on; } catch (_) { return false; } })();
+    const aurora = new THREE.Group(); aurora.visible = !!auroraOn0; g.add(aurora);
+    const auArcs = [];
+    if (!lite) {
+      const auCols = [0x5dffb0, 0x56d8ff, 0xc18bff];
+      for (let i = 0; i < auCols.length; i++) {
+        const am = new THREE.MeshBasicMaterial({ color: auCols[i], transparent: true, opacity: 0.4, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending });
+        const arc = new THREE.Mesh(new THREE.TorusGeometry(0.74 + i * 0.07, 0.034, 6, 40, Math.PI * 1.15), am);
+        arc.rotation.x = Math.PI / 2; arc.rotation.z = i * 2.1; arc.position.y = 0.46 + i * 0.26;
+        aurora.add(arc); auArcs.push(arc);
+      }
+      const ag = new THREE.Sprite(new THREE.SpriteMaterial({ map: starTex, color: 0x8fffe0, transparent: true, opacity: 0.2, depthWrite: false, blending: THREE.AdditiveBlending }));
+      ag.scale.set(2.3, 2.3, 1); ag.position.y = 0.9; aurora.add(ag);
+    }
+    let count = 0, aurOn = !!auroraOn0;
+    function setCount(n) { count = Math.max(0, Math.min(5, Math.round(Number(n) || 0))); g.visible = count > 0 || aurOn; return count; }
+    function setAurora(on) { aurOn = !!on; if (aurora) aurora.visible = aurOn; g.visible = count > 0 || aurOn; return aurOn; }
     function update(t, dt, px, pz, py) {
       if (!g.visible) return;
       g.position.set(px, py || 0, pz);
       const lv = auraLevelOf(count);
+      ring.visible = lv > 0; glow.visible = lv > 0;
       ring.rotation.z = t * (lv === 1 ? 0.35 : 1.7);
-      ringMat.opacity = lv === 1 ? 0.34 + 0.1 * Math.sin(t * 2.2) : lv === 2 ? 0.64 + 0.14 * Math.sin(t * 3) : 0.92 + 0.08 * Math.sin(t * 6);
+      ringMat.opacity = lv === 0 ? 0 : lv === 1 ? 0.34 + 0.1 * Math.sin(t * 2.2) : lv === 2 ? 0.64 + 0.14 * Math.sin(t * 3) : 0.92 + 0.08 * Math.sin(t * 6);
       ring.scale.setScalar(lv === 1 ? 1 : lv === 2 ? 1.08 + 0.04 * Math.sin(t * 3) : 1.18 + 0.06 * Math.sin(t * 5));
       ring2.visible = lv >= 2; ring2Mat.opacity = lv === 2 ? 0.36 + 0.14 * Math.sin(t * 4) : lv === 3 ? 0.82 + 0.12 * Math.sin(t * 5) : 0;
       ring2.rotation.z = -t * 2.5;
-      glowMat.opacity = lite ? (lv === 3 ? 0.58 + 0.16 * Math.sin(t * 4.4) : 0) : (lv === 1 ? 0.1 : lv === 2 ? 0.24 : 0.58 + 0.16 * Math.sin(t * 4.4));
+      glowMat.opacity = lv === 0 ? 0 : lite ? (lv === 3 ? 0.58 + 0.16 * Math.sin(t * 4.4) : 0) : (lv === 1 ? 0.1 : lv === 2 ? 0.24 : 0.58 + 0.16 * Math.sin(t * 4.4));
       for (let i = 0; i < sparks.length; i++) {
         const sp = sparks[i];
-        if (lv === 1) { sp.material.opacity = 0; continue; }
+        if (lv <= 1) { sp.material.opacity = 0; continue; }
         const a = t * (lv === 2 ? 1.7 : 2.6) + i * (Math.PI * 2 / sparks.length);
         const rr = lv === 2 ? 0.63 : 0.8 + 0.08 * Math.sin(t * 3 + i);
         sp.position.set(Math.cos(a) * rr, 0.1 + (lv === 3 ? Math.abs(Math.sin(t * 2.6 + i)) * 0.36 : Math.sin(t * 3 + i) * 0.05), Math.sin(a) * rr);
@@ -10470,8 +10787,18 @@
         r.material.opacity = Math.sin(ph * Math.PI) * 0.95;
         r.material.rotation = ph * 3 + i;
       }
+      /* 👑 고인물 오로라 — 세 겹 띠가 서로 다른 속도로 돌며 출렁인다 */
+      if (aurora && aurOn) {
+        for (let i = 0; i < auArcs.length; i++) {
+          const a = auArcs[i]; const dir = i % 2 ? -1 : 1;
+          a.rotation.z = t * dir * (0.55 + i * 0.22) + i * 2.1;
+          a.material.opacity = 0.34 + 0.26 * Math.abs(Math.sin(t * 1.9 + i * 1.6));
+          a.position.y = 0.46 + i * 0.26 + Math.sin(t * 1.7 + i * 1.3) * 0.06;
+          const sc = 1 + 0.05 * Math.sin(t * 2.4 + i); a.scale.set(sc, sc, 1);
+        }
+      }
     }
-    return { g: g, lite: lite, setCount: setCount, update: update, get count() { return count; }, info: function () { return { count: count, visible: !!g.visible, level: auraLevelOf(count), x: Math.round(g.position.x * 100) / 100, z: Math.round(g.position.z * 100) / 100, sparks: sparks.length, risers: risers.length }; } };
+    return { g: g, lite: lite, setCount: setCount, setAurora: setAurora, update: update, get count() { return count; }, get aurora() { return aurOn; }, info: function () { return { count: count, visible: !!g.visible, level: auraLevelOf(count), aurora: aurOn, auroraArcs: auArcs.length, x: Math.round(g.position.x * 100) / 100, z: Math.round(g.position.z * 100) / 100, sparks: sparks.length, risers: risers.length }; } };
   }
 
   /* spBuildAntRig 리그(예배당·법당·한강)에 코디 적용 — 내 캐릭터만 의상 색 변경, NPC는 머리색·액세서리만 */
@@ -10492,6 +10819,7 @@
       if (rig.acc.glasses) rig.acc.glasses.visible = acc === 1;
       if (rig.acc.sun) rig.acc.sun.visible = acc === 2;
       if (rig.acc.crown) rig.acc.crown.visible = acc === 3;
+      if (rig.acc.goldSun) rig.acc.goldSun.visible = acc === 5;   /* v4.11.2 · 🕶️ 황금 선글라스 (3일 연속 출석 한정) */
     }
     rig._style = { outfit: st.outfit, hair: st.hair, acc: acc };
   }
@@ -10768,6 +11096,17 @@
     for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2; const sp2 = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.14, 8), crMat); sp2.position.set(Math.sin(a) * 0.29, 0.8, Math.cos(a) * 0.29); accCrown.add(sp2); }
     const crGem = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), new THREE.MeshStandardMaterial({ color: 0xff4a5a, roughness: 0.2, metalness: 0.3, emissive: 0x8a1020, emissiveIntensity: 0.7 })); crGem.position.set(0, 0.68, 0.295); accCrown.add(crGem);
     accCrown.visible = false;
+    /* v4.11.2 · 🕶️ 황금 선글라스 — 3일 연속 출석 한정 액세서리 (트레이딩룸·화성 리그) */
+    const accGoldSun = new THREE.Group(); head.add(accGoldSun);
+    const gsMat = new THREE.MeshStandardMaterial({ color: 0xffd24a, metalness: 0.92, roughness: 0.18, emissive: 0x7a5208, emissiveIntensity: 0.7 });
+    const gsLens = new THREE.MeshStandardMaterial({ color: 0xffc23a, metalness: 0.55, roughness: 0.12, emissive: 0x6a4200, emissiveIntensity: 0.55 });
+    [-1, 1].forEach((s) => {
+      const sl = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.125, 0.035), gsLens); sl.position.set(s * 0.145, 0.298, 0.338); sl.rotation.y = s * 0.32; accGoldSun.add(sl);
+      const tl = new THREE.Mesh(new THREE.BoxGeometry(0.205, 0.022, 0.045), gsMat); tl.position.set(s * 0.145, 0.358, 0.34); tl.rotation.y = s * 0.32; accGoldSun.add(tl);
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.02, 0.26), gsMat); arm.position.set(s * 0.31, 0.31, 0.19); arm.rotation.y = s * -0.55; accGoldSun.add(arm);
+    });
+    const gsBr = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.03, 0.03), gsMat); gsBr.position.set(0, 0.34, 0.362); accGoldSun.add(gsBr);
+    accGoldSun.visible = false;
     const skull = new THREE.Mesh(SP(0.345, 26, 20), M.skin); skull.position.set(0, 0.27, 0); skull.scale.set(1.02, 0.98, 0.96); head.add(skull);
     [-1, 1].forEach((s) => { const ear = new THREE.Mesh(SP(0.068, 10, 8), M.skinD); ear.position.set(s * 0.335, 0.26, 0.0); ear.scale.set(0.5, 1, 0.85); head.add(ear); });
     /* 큰 반짝이는 눈 — 흰자·갈색 홍채·동공·하이라이트 2개 */
@@ -10844,7 +11183,7 @@
       armL: AL.arm, armR: AR.arm, gripL: AL.grip, gripR: AR.grip,
       legL, legR, hairM, hairF, hoodie, cardigan, skirt, shadow, ring,
       maleOnly, femaleOnly, isMe, sex: 'male',
-      _mats: M, accHeadset: accHeadset, accGlasses: accGlasses, accSun: accSun, accCrown: accCrown,
+      _mats: M, accHeadset: accHeadset, accGlasses: accGlasses, accSun: accSun, accCrown: accCrown, accGoldSun: accGoldSun,
       _a: { lean: 0, headX: 0, headY: 0, aLx: 0, aLz: 0, aRx: 0, aRz: 0, lLx: 0, lLz: 0, lRx: 0, lRz: 0, rotZ: 0, y: 0, eye: 1, blush: 0, bodyY: 0, bob: 0 },
     };
     tr3SetSex(rig, o2.sex || 'male');
@@ -15254,7 +15593,8 @@
         <div class="w480-sp-row1">
           <b class="w480-pr-churchttl"></b>
           <span class="w480-pr-churchsub"></span>
-          <span class="w480-streak"></span>
+          <button type="button" class="w480-streak" aria-label="${esc(T('ciTitle'))}"></button>
+          <span class="w480-elder" hidden>${esc(T('ciElder'))}</span>
           <div class="w480-sp-tools" role="group" aria-label="도움말·화면·소리·촬영">
             <span class="w480-sp-tool">
               <button type="button" class="ml-help-btn w480-sp-help" data-help="metaverse" aria-label="${esc(T('helpAria'))}" title="${esc(T('spToolHelp'))}">?</button>
@@ -15276,9 +15616,9 @@
         </div>
         <div class="w480-sp-row2">
           <span class="w480-sp-lb w480-sp-placelb" data-dlb="place">${esc(T('spLbPlace'))}</span>
-          <div class="w480-sp-tabs" role="tablist" aria-label="${esc(T('spTabs'))}">${tabsHtml}</div>
           <button type="button" class="w480-sp-gear" aria-expanded="false" aria-controls="w480SpDrawer">${esc(T('spGear'))}</button>
         </div>
+        <div class="w480-sp-tabs" role="tablist" aria-label="${esc(T('spTabs'))}">${tabsHtml}</div>
         <div class="w480-sp-drawer" id="w480SpDrawer" hidden>
           <div class="w480-sp-drow">
             <span class="w480-sp-lb" data-dlb="wx">${esc(T('spLbWx'))}</span>
@@ -15321,6 +15661,7 @@
     const ttlEl = host.querySelector('.w480-pr-churchttl');
     const subEl = host.querySelector('.w480-pr-churchsub');
     const streakEl = host.querySelector('.w480-streak');
+    const elderEl = host.querySelector('.w480-elder');
     /* v4.11.0 · [#98996] 헤더 실시간 접속자 수 배지 제거 — 적을 때 '실시간 1명'이 휑해 보여서 비노출 (멀티플레이어·자동 폴백은 백그라운드 유지) */
     const muteBtn = host.querySelector('.w480-pr-mutebtn');
     const capBtn = host.querySelector('.w480-pr-capbtn');
@@ -15426,24 +15767,59 @@
       const s2 = avLoadStyle();
       Array.prototype.forEach.call(avPanel.querySelectorAll('[data-avof]'), (b) => { const on = Number(b.getAttribute('data-avof')) === s2.outfit; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
       Array.prototype.forEach.call(avPanel.querySelectorAll('[data-avhair]'), (b) => { const on = Number(b.getAttribute('data-avhair')) === s2.hair; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
-      Array.prototype.forEach.call(avPanel.querySelectorAll('[data-avacc]'), (b) => { const on = Number(b.getAttribute('data-avacc')) === s2.acc; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
-      Array.prototype.forEach.call(avPanel.querySelectorAll('[data-avpet]'), (b) => { const on = b.getAttribute('data-avpet') === s2.pet; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+      Array.prototype.forEach.call(avPanel.querySelectorAll('[data-avacc]'), (b) => { const i2 = Number(b.getAttribute('data-avacc')); const lk = i2 === 5 && !streakUnlocked('shades').on; const on = !lk && i2 === s2.acc; b.classList.toggle('on', on); b.classList.toggle('locked', lk); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+      Array.prototype.forEach.call(avPanel.querySelectorAll('[data-avpet]'), (b) => { const k2 = b.getAttribute('data-avpet'); const lk = k2 === 'dragon' && !streakUnlocked('dragon').on; const on = !lk && k2 === s2.pet; b.classList.toggle('on', on); b.classList.toggle('locked', lk); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
     }
     function avBuildPanel() {
       if (!avPanel) return;
       const swc = ['#464650', '#1f2a44', '#c2262e', '#2a6fd6', '#d9b78a', '#f5f0e6'];
       const hsc = ['#47301f', '#1c1a1a', '#7a6a58', '#d9b45a', '#6e2230', '#b8bcc4'];
+      const rwOf = (key) => { for (let i = 0; i < STREAK_REWARDS.length; i++) if (STREAK_REWARDS[i].key === key) return STREAK_REWARDS[i]; return null; };
+      /* v4.11.2 · 🎁 출석 한정 보상 — 잠금/해금 상태 표시 (🕶️ 황금 선글라스 · 🐉 황금 드래곤 · 👑 고인물 왕관) */
+      const accBtns = AV_ACCS.map((a, i) => {
+        const lk = i === 5 && !streakUnlocked('shades').on;
+        const r = rwOf('shades');
+        return '<button type="button" data-avacc="' + i + '"' + (lk ? ' class="locked" aria-disabled="true" title="' + esc(T(r ? r.lockKey : 'ciLocked3Toast')) + '"' : (i === 5 ? ' class="limited" title="' + esc(T('ciUnlocked')) + '"' : '')) + '>' + (lk ? '🔒 ' : (i === 5 ? '✨ ' : '')) + esc(T(a)) + '</button>';
+      }).join('');
+      const petBtns = PET_KINDS.map((k) => {
+        const lk = k === 'dragon' && !streakUnlocked('dragon').on;
+        const r = rwOf('dragon');
+        return '<button type="button" data-avpet="' + k + '"' + (lk ? ' class="locked" aria-disabled="true" title="' + esc(T(r ? r.lockKey : 'ciLocked7Toast')) + '"' : (k === 'dragon' ? ' class="limited" title="' + esc(T('ciUnlocked')) + '"' : '')) + '>' + (lk ? '🔒 ' : '') + esc(PET_EMOJI[k] + T(PET_LABEL_KEY[k])) + '</button>';
+      }).join('');
+      const rwBtns = STREAK_REWARDS.map((r) => {
+        const on = streakUnlocked(r.key).on;
+        return '<button type="button" data-cirw="' + r.key + '" class="' + (on ? 'rw-on' : 'locked') + '">' + r.ic + ' ' + esc(T(r.nameKey)) + ' ' + (on ? '✓' : '🔒 ' + esc(T('ciDayN', { n: r.days }))) + '</button>';
+      }).join('');
       avPanel.innerHTML = '<div class="w480-av-hd"><span>👕 ' + esc(T('avCody')) + '</span><button type="button" class="w480-av-close">' + esc(T('avClose')) + '</button></div>' +
         '<div class="w480-av-row"><span class="w480-av-lbl">' + esc(T('avOutfit')) + '</span>' + AV_OUTFITS.map((of, i) => '<button type="button" data-avof="' + i + '"><span class="w480-av-sw" style="background:' + swc[i] + '"></span>' + esc(T(of.k)) + '</button>').join('') + '</div>' +
         '<div class="w480-av-row"><span class="w480-av-lbl">' + esc(T('avHair')) + '</span>' + AV_HAIRS.map((h, i) => '<button type="button" data-avhair="' + i + '"><span class="w480-av-sw" style="background:' + hsc[i] + '"></span>' + esc(T(h.k)) + '</button>').join('') + '</div>' +
-        '<div class="w480-av-row"><span class="w480-av-lbl">' + esc(T('avAcc')) + '</span>' + AV_ACCS.map((a, i) => '<button type="button" data-avacc="' + i + '">' + esc(T(a)) + '</button>').join('') + '</div>' +
-        /* v4.10.6 · 🐾 나 따라다니는 미니 펫 4종 (없음 / 황소 / 곰 / 시바견 / 로봇) */
-        '<div class="w480-av-row w480-av-petrow"><span class="w480-av-lbl">' + esc(T('avPet')) + '</span>' + PET_KINDS.map((k) => '<button type="button" data-avpet="' + k + '">' + esc(PET_EMOJI[k] + T(PET_LABEL_KEY[k])) + '</button>').join('') + '</div>';
+        '<div class="w480-av-row"><span class="w480-av-lbl">' + esc(T('avAcc')) + '</span>' + accBtns + '</div>' +
+        /* v4.10.6 · 🐾 나 따라다니는 미니 펫 4종 + v4.11.2 🐉 황금 드래곤 (7일 연속 한정) */
+        '<div class="w480-av-row w480-av-petrow"><span class="w480-av-lbl">' + esc(T('avPet')) + '</span>' + petBtns + '</div>' +
+        '<div class="w480-av-row w480-av-rwrow"><span class="w480-av-lbl">' + esc(T('ciRewardRowLbl')) + '</span>' + rwBtns + '</div>';
       const cl = avPanel.querySelector('.w480-av-close'); if (cl) cl.addEventListener('click', () => { avPanel.hidden = true; if (codyBtn) codyBtn.setAttribute('aria-expanded', 'false'); });
       Array.prototype.forEach.call(avPanel.querySelectorAll('[data-avof]'), (b) => b.addEventListener('click', () => { avSetStyle({ outfit: Number(b.getAttribute('data-avof')) }); spClack(0.06); }));
       Array.prototype.forEach.call(avPanel.querySelectorAll('[data-avhair]'), (b) => b.addEventListener('click', () => { avSetStyle({ hair: Number(b.getAttribute('data-avhair')) }); spClack(0.06); }));
-      Array.prototype.forEach.call(avPanel.querySelectorAll('[data-avacc]'), (b) => b.addEventListener('click', () => { avSetStyle({ acc: Number(b.getAttribute('data-avacc')) }); spClack(0.06); }));
-      Array.prototype.forEach.call(avPanel.querySelectorAll('[data-avpet]'), (b) => b.addEventListener('click', () => { avSetStyle({ pet: b.getAttribute('data-avpet') }); spClack(0.06); }));
+      Array.prototype.forEach.call(avPanel.querySelectorAll('[data-avacc]'), (b) => b.addEventListener('click', () => {
+        const i3 = Number(b.getAttribute('data-avacc'));
+        if (i3 === 5 && !streakUnlocked('shades').on) { toast(T('ciLocked3Toast'), 1800); return; }
+        avSetStyle({ acc: i3 }); spClack(0.06);
+      }));
+      Array.prototype.forEach.call(avPanel.querySelectorAll('[data-avpet]'), (b) => b.addEventListener('click', () => {
+        const k3 = b.getAttribute('data-avpet');
+        if (k3 === 'dragon' && !streakUnlocked('dragon').on) { toast(T('ciLocked7Toast'), 1800); return; }
+        avSetStyle({ pet: k3 }); spClack(0.06);
+      }));
+      Array.prototype.forEach.call(avPanel.querySelectorAll('[data-cirw]'), (b) => b.addEventListener('click', () => {
+        const key = b.getAttribute('data-cirw');
+        const st = streakUnlocked(key);
+        const r = rwOf(key);
+        if (!st.on) { toast(T(r ? r.lockKey : 'ciLocked3Toast'), 1800); return; }
+        if (key === 'shades') avSetStyle({ acc: 5 });
+        else if (key === 'dragon') avSetStyle({ pet: 'dragon' });
+        else if (key === 'crown') openCheckin();
+        spClack(0.06);
+      }));
       avPaintPanel();
     }
     function applyStyle(st) {
@@ -15482,7 +15858,14 @@
       if (toolLbs.fs) toolLbs.fs.textContent = T('spToolScreen');
       if (toolLbs.mute) toolLbs.mute.textContent = T('spToolSound');
       if (toolLbs.cap) toolLbs.cap.textContent = T('spToolShot');
-      if (streakEl) { const sl = T('streakDay', { n: STREAK.n }); if (streakEl.textContent !== sl) streakEl.textContent = sl; streakEl.setAttribute('data-n', String(STREAK.n)); streakEl.setAttribute('data-last', STREAK.last); }
+      if (streakEl) { const sl = T('streakDay', { n: STREAK.n }); if (streakEl.textContent !== sl) streakEl.textContent = sl; streakEl.setAttribute('data-n', String(STREAK.n)); streakEl.setAttribute('data-last', STREAK.last); streakEl.setAttribute('data-best', String(STREAK.best || STREAK.n)); streakEl.setAttribute('aria-label', T('ciTitle') + ' · ' + T('streakDay', { n: STREAK.n })); }
+      /* v4.11.2 · 👑 고인물 왕관 배지 — 30일 연속 출석 해금 (오로라 그라데이션) */
+      if (elderEl) {
+        const elOn = Math.max(STREAK.best || 0, STREAK.n || 0) >= 30;
+        elderEl.hidden = !elOn;
+        elderEl.classList.toggle('on', elOn);
+        if (elOn && elderEl.textContent !== T('ciElder')) elderEl.textContent = T('ciElder');
+      }
       fsBtn.innerHTML = W.full ? '✕' : '⛶';
       fsBtn.setAttribute('aria-label', W.full ? T('chClose') : T('chFull'));
       fsBtn.title = W.full ? T('chClose') : T('chFull');
@@ -15770,6 +16153,17 @@
     loadWx(true);
     try { wxTmr = setInterval(() => { if (W.alive && !document.hidden) loadWx(false); }, 60000); } catch (_) {}
     paintBar();
+    /* v4.11.2 · 🎁 출석 도장판 — 🔥 N일 배지 클릭으로 열기 · 도장판이 streak 을 다시 읽으면 헤더·잠금상태 갱신 · 하루 1회 자동 도장 토스트 */
+    if (streakEl) streakEl.addEventListener('click', () => { try { openCheckin(); } catch (_) {} try { spClack(0.06); } catch (_) {} });
+    SP_STREAK_VIEW = function () {
+      try {
+        const s2 = streakLoad();
+        STREAK.last = s2.last; STREAK.n = s2.n; STREAK.best = s2.best; STREAK.total = s2.total;
+        paintBar();
+        try { avBuildPanel(); } catch (_) {}
+      } catch (_) {}
+    };
+    try { showStampToast(STREAK); } catch (_) {}
     requestAnimationFrame(relayout);
 
     /* ══════════════════════════════════════════════════════════════════
@@ -16174,7 +16568,11 @@
         return open;
       },
       get style() { return avLoadStyle(); },
-      get streak() { return { n: STREAK.n, last: STREAK.last, label: T('streakDay', { n: STREAK.n }) }; },
+      get streak() { return { n: STREAK.n, last: STREAK.last, best: STREAK.best || STREAK.n, total: STREAK.total || STREAK.n, label: T('streakDay', { n: STREAK.n }), unlocked: { shades: streakUnlocked('shades').on, dragon: streakUnlocked('dragon').on, crown: streakUnlocked('crown').on } }; },
+      /* v4.11.2 · 🎁 출석 도장판 · 한정 보상 해금 상태 */
+      checkin() { return openCheckin(); },
+      rewards() { return STREAK_REWARDS.map((r) => ({ key: r.key, days: r.days, name: T(r.nameKey), unlocked: streakUnlocked(r.key).on })); },
+      refreshStreak() { try { spStreakRefresh(); return true; } catch (_) { return false; } },
       setMarket(dir) { const d = Number(dir) > 0 ? 1 : Number(dir) < 0 ? -1 : 0; SP_MOOD.manual = true; SP_MOOD.dir = d; SP_MOOD.pct = d === 0 ? 0 : d; return d; },
       clearMarket() { SP_MOOD.manual = false; return SP_MOOD.dir; },
       chorus(kind) { return triggerChorus(kind); },
@@ -16195,7 +16593,7 @@
           zoneLabels: zoneLbs.map((el) => ({ key: el.getAttribute('data-zlb'), txt: (el.textContent || '').trim() })),
           chorusSay: CHORUS_SAY,
           weather: { pref: WX.pref, eff: WX.eff, kospi: WX.kospi, btc: WX.btc, pct: WX.pct, src: WX.src, host: host.dataset.weather || '' },
-          streak: { n: STREAK.n, last: STREAK.last, label: T('streakDay', { n: STREAK.n }) },
+          streak: { n: STREAK.n, last: STREAK.last, best: STREAK.best || STREAK.n, total: STREAK.total || STREAK.n, label: T('streakDay', { n: STREAK.n }), unlocked: { shades: streakUnlocked('shades').on, dragon: streakUnlocked('dragon').on, crown: streakUnlocked('crown').on } },
           market: { dir: SP_MOOD.dir, pct: SP_MOOD.pct, src: SP_MOOD.src },
           spaces: SP_SPACES.map((s) => s.key),
           tabs: tabEls.map((b) => ({ key: b.getAttribute('data-space'), on: b.classList.contains('on'), txt: b.textContent.trim() })),
@@ -19358,6 +19756,289 @@
     };
     return LIQ;
   }
+
+  /* ══════════════════════════════════════════════════════════════════
+     v4.11.2 · 💬 1초 관리자 메시지 + 🔐 #admin 인박스 (Supabase feedback · Auth · RLS)
+     · 일반 사용자: 로그인 없음 · 유형(bug/idea/etc) · 메시지(1~500자) · 연락처(선택) REST INSERT
+     · 실패(테이블 미생성·네트워크·차단)해도 앱은 깨지지 않고 메일 복사 폴백을 보여 준다
+     · 관리자: #admin 해시 또는 설정 맨 아래 '관리자' 링크 → Supabase Auth signInWithPassword →
+       발급받은 세션 access_token 으로만 feedback SELECT/UPDATE/DELETE. 비밀번호는 코드에 넣지 않는다.
+     ══════════════════════════════════════════════════════════════════ */
+  const FB_EMAIL = 'marketlive.kr@gmail.com';
+  const FB_STATUS_NEXT = { new: 'checking', checking: 'done', done: 'new' };
+  const FB_STATUS_KEY = { new: 'adStatusNew', checking: 'adStatusChecking', done: 'adStatusDone' };
+  const FB_TYPE_KEY = { bug: 'fbBug', idea: 'fbIdea', etc: 'fbEtc' };
+  const FB_TYPE_IC = { bug: '🐞', idea: '💡', etc: '❓' };
+  function fbHeaders(token) {
+    const h = { apikey: SP_NET.key, 'Content-Type': 'application/json' };
+    if (token) h.Authorization = 'Bearer ' + token;
+    return h;
+  }
+  async function fbFetch(path, opt) {
+    opt = opt || {};
+    const ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    const tm = setTimeout(() => { try { if (ctl) ctl.abort(); } catch (_) {} }, opt.ms || 9000);
+    try {
+      const res = await fetch(SP_NET.url + path, {
+        method: opt.method || 'GET',
+        headers: Object.assign(fbHeaders(opt.token), opt.headers || {}),
+        body: opt.body === undefined ? undefined : JSON.stringify(opt.body),
+        signal: ctl ? ctl.signal : undefined, cache: 'no-store',
+      });
+      let data = null;
+      try { data = await res.json(); } catch (_) {}
+      return { ok: res.ok, status: res.status, data: data };
+    } catch (err) {
+      return { ok: false, status: 0, data: null, error: String((err && err.message) || err).slice(0, 160) };
+    } finally { clearTimeout(tm); }
+  }
+  /* 기본 욕설 마스킹(채팅 필터와 같은 목록의 500자 버전) — 출력은 항상 esc() 로 이스케이프한다 */
+  function fbClean(txt) {
+    let t = String(txt == null ? '' : txt).replace(/\r/g, '').trim().slice(0, 500);
+    let masked = 0;
+    SP_PROFANITY_KO.forEach((w) => {
+      if (!w) return;
+      const re = new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+      t = t.replace(re, () => { masked += 1; return '***'; });
+    });
+    SP_PROFANITY_EN.forEach((w) => {
+      const re = new RegExp('\\b' + w + '\\b', 'gi');
+      t = t.replace(re, () => { masked += 1; return '***'; });
+    });
+    if (masked && /^[\s*]+$/.test(t)) return { ok: false, text: '', masked: masked };
+    return { ok: true, text: t.trim(), masked: masked };
+  }
+  async function fbCopyText(str) {
+    try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(str); return true; } } catch (_) {}
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = str; ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.left = '-9999px'; ta.style.top = '0';
+      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, str.length);
+      const ok = document.execCommand && document.execCommand('copy'); ta.remove(); return !!ok;
+    } catch (_) { return false; }
+  }
+
+  /* ── 💬 유저용 바텀시트 — 1초 관리자 메시지 ── */
+  function feedbackHtml() {
+    return `<div class="w480-fb">` +
+      `<p class="w480-fb-sub">${esc(T('fbSub'))}<span class="w480-fb-anon">${esc(T('fbAnon'))}</span></p>` +
+      `<div class="w480-fb-lb">${esc(T('fbType'))}</div>` +
+      `<div class="w480-fb-types" role="group" aria-label="${esc(T('fbType'))}">` +
+        `<button type="button" data-fbtype="bug" class="on" aria-pressed="true">${esc(T('fbBug'))}</button>` +
+        `<button type="button" data-fbtype="idea" aria-pressed="false">${esc(T('fbIdea'))}</button>` +
+        `<button type="button" data-fbtype="etc" aria-pressed="false">${esc(T('fbEtc'))}</button>` +
+      `</div>` +
+      `<label class="w480-fb-lb" for="fbMsg">${esc(T('fbMsg'))}</label>` +
+      `<textarea id="fbMsg" class="w480-fb-msg" rows="4" maxlength="500" placeholder="${esc(T('fbMsgPh'))}"></textarea>` +
+      `<div class="w480-fb-cnt"><span class="w480-fb-cntn">0</span>/500</div>` +
+      `<label class="w480-fb-lb" for="fbContact">${esc(T('fbContact'))}</label>` +
+      `<input id="fbContact" class="w480-fb-contact" type="text" maxlength="100" autocomplete="off" placeholder="${esc(T('fbContactPh'))}">` +
+      `<button type="button" class="w480-fb-send">${esc(T('fbSend'))}</button>` +
+      `<div class="w480-fb-fallback" hidden>` +
+        `<p class="w480-fb-fail">${esc(T('fbFail'))}</p>` +
+        `<div class="w480-fb-fbrow">` +
+          `<button type="button" class="w480-fb-copy">${esc(T('fbCopyMail', { mail: FB_EMAIL }))}</button>` +
+          `<a class="w480-fb-mailto" href="mailto:${FB_EMAIL}">${esc(T('fbMailto'))}</a>` +
+        `</div>` +
+      `</div>` +
+      `</div>`;
+  }
+  function openFeedback() {
+    let m = null;
+    try { m = modal(feedbackHtml(), { title: T('fbTitle') }); } catch (_) { return null; }
+    if (!m || !m.el) return m;
+    const root = m.el;
+    const body = root.querySelector('.w480-modal-body');
+    const types = Array.prototype.slice.call(root.querySelectorAll('[data-fbtype]'));
+    const msgEl = root.querySelector('#fbMsg');
+    const cEl = root.querySelector('#fbContact');
+    const cntEl = root.querySelector('.w480-fb-cntn');
+    let curType = 'bug';
+    types.forEach((b) => b.addEventListener('click', () => {
+      curType = b.getAttribute('data-fbtype') || 'etc';
+      types.forEach((x) => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    }));
+    if (msgEl && cntEl) msgEl.addEventListener('input', () => { cntEl.textContent = String((msgEl.value || '').length); });
+    const fbBox = root.querySelector('.w480-fb-fallback');
+    const copyBtn = root.querySelector('.w480-fb-copy');
+    if (copyBtn) copyBtn.addEventListener('click', async () => {
+      const ok = await fbCopyText(FB_EMAIL);
+      try { toast(ok ? ('📋 ' + T('fbCopied') + ' · ' + FB_EMAIL) : ('📋 ' + FB_EMAIL), 2200); } catch (_) {}
+    });
+    const sendBtn = root.querySelector('.w480-fb-send');
+    let busy = false;
+    if (sendBtn) sendBtn.addEventListener('click', async () => {
+      if (busy) return;
+      const clean = fbClean(msgEl ? msgEl.value : '');
+      if (!clean.text) { try { toast(T('fbNeedMsg'), 1800); } catch (_) {} try { msgEl.focus(); } catch (_) {} return; }
+      if (!clean.ok) { try { toast(T('fbBlocked'), 2200); } catch (_) {} return; }
+      busy = true; sendBtn.disabled = true; sendBtn.textContent = T('fbSending');
+      const payload = { type: curType, message: clean.text, contact: String((cEl && cEl.value) || '').trim().slice(0, 100) || null, page: (location.pathname + location.search).slice(0, 200) };
+      const res = await fbFetch('/rest/v1/feedback', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: payload });
+      busy = false; sendBtn.disabled = false; sendBtn.textContent = T('fbSend');
+      if (res.ok) {
+        if (body) {
+          body.innerHTML = `<div class="w480-fb-done" data-sent="1"><div class="w480-fb-done-ic" aria-hidden="true">✅</div>` +
+            `<b>${esc(T('fbSent'))}</b>` +
+            `<button type="button" class="w480-fb-close2">${esc(T('close'))}</button></div>`;
+          const c2 = body.querySelector('.w480-fb-close2'); if (c2) c2.addEventListener('click', () => { try { m.close(); } catch (_) {} });
+        }
+        return;
+      }
+      if (fbBox) fbBox.hidden = false;
+      try { if (fbBox && fbBox.scrollIntoView) fbBox.scrollIntoView({ block: 'nearest' }); } catch (_) {}
+      try { toast(T('fbFail'), 2600); } catch (_) {}
+      return { ok: false, status: res.status, error: res.error || '' };   /* 테스트에서 결과를 읽을 수 있게 반환 */
+    });
+    return m;
+  }
+
+  /* ── 🔐 #admin 인박스 (관리자 전용 · Supabase Auth 세션) ── */
+  const ADMIN = { token: '', email: '', exp: 0, rows: [], loading: false };
+  try {
+    const s0 = JSON.parse(sessionStorage.getItem('ml.adminSession') || 'null');
+    if (s0 && s0.token && (Number(s0.exp) || 0) > Date.now()) { ADMIN.token = s0.token; ADMIN.email = s0.email || ''; ADMIN.exp = s0.exp; }
+  } catch (_) {}
+  function adminSaveSession() {
+    try {
+      if (ADMIN.token) sessionStorage.setItem('ml.adminSession', JSON.stringify({ token: ADMIN.token, email: ADMIN.email, exp: ADMIN.exp }));
+      else sessionStorage.removeItem('ml.adminSession');
+    } catch (_) {}
+  }
+  function adminLoginHtml() {
+    return `<div class="w480-ad">` +
+      `<div class="w480-ad-hd">🔐 <b>${esc(T('adLogin'))}</b></div>` +
+      `<p class="w480-ad-sub">${esc(T('adLoginSub'))}</p>` +
+      `<label class="w480-fb-lb" for="adEmail">${esc(T('adEmail'))}</label>` +
+      `<input id="adEmail" class="w480-ad-inp" type="email" autocomplete="username" inputmode="email" placeholder="marketlive.kr@gmail.com">` +
+      `<label class="w480-fb-lb" for="adPw">${esc(T('adPw'))}</label>` +
+      `<input id="adPw" class="w480-ad-inp" type="password" autocomplete="current-password">` +
+      `<button type="button" class="w480-ad-signin">${esc(T('adSignIn'))}</button>` +
+      `<p class="w480-ad-err" hidden></p>` +
+      `<p class="w480-ad-note">${esc(T('adAuthNotice'))}</p>` +
+      `</div>`;
+  }
+  function adminFmtTime(iso) {
+    try {
+      const d = new Date(iso); if (isNaN(d.getTime())) return String(iso || '');
+      const p = (n) => String(n).padStart(2, '0');
+      return d.getFullYear() + '.' + p(d.getMonth() + 1) + '.' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+    } catch (_) { return String(iso || ''); }
+  }
+  function adminListHtml(err) {
+    const rows = ADMIN.rows || [];
+    const items = rows.length ? rows.map((r) => {
+      const st = (r.status === 'checking' || r.status === 'done') ? r.status : 'new';
+      const nxt = FB_STATUS_NEXT[st];
+      const tkey = FB_TYPE_KEY[r.type] ? r.type : 'etc';
+      return `<li class="w480-ad-item st-${st}" data-adid="${esc(r.id)}">` +
+        `<div class="w480-ad-top"><span class="w480-ad-type">${FB_TYPE_IC[tkey]} ${esc(T(FB_TYPE_KEY[tkey]))}</span>` +
+          `<time class="w480-ad-time">${esc(adminFmtTime(r.created_at))}</time></div>` +
+        `<p class="w480-ad-msg">${esc(r.message)}</p>` +
+        (r.contact ? `<p class="w480-ad-contact">📮 ${esc(r.contact)}</p>` : '') +
+        (r.page ? `<p class="w480-ad-page">${esc(r.page)}</p>` : '') +
+        `<div class="w480-ad-acts">` +
+          `<button type="button" class="w480-ad-stat st-${st}" data-adstat="${esc(r.id)}" data-cur="${st}" data-next="${nxt}" title="${esc(T(FB_STATUS_KEY[nxt]))}">${esc(T(FB_STATUS_KEY[st]))} →</button>` +
+          `<button type="button" class="w480-ad-del" data-adel="${esc(r.id)}">🗑 ${esc(T('adDelete'))}</button>` +
+        `</div></li>`;
+    }).join('') : `<li class="w480-ad-empty">${esc(T('adEmpty'))}</li>`;
+    return `<div class="w480-ad-listwrap">` +
+      `<div class="w480-ad-bar"><b>${esc(T('adCount', { n: rows.length }))}</b>` +
+        `<button type="button" class="w480-ad-refresh">${esc(T('adRefresh'))}</button>` +
+        `<button type="button" class="w480-ad-out">${esc(T('adLogout'))}</button></div>` +
+      (err ? `<p class="w480-ad-err">${esc(err)}</p>` : '') +
+      `<ul class="w480-ad-list">${items}</ul>` +
+      `<p class="w480-ad-note">${esc(ADMIN.email ? (T('adSignedIn') + ' · ' + ADMIN.email) : T('adAuthNotice'))}</p></div>`;
+  }
+  function adminPaint(root, err) {
+    const body = root.querySelector('.w480-modal-body');
+    if (!body) return;
+    if (!ADMIN.token) { body.innerHTML = adminLoginHtml(); adminWireLogin(root); return; }
+    body.innerHTML = adminListHtml(err);
+    const refresh = body.querySelector('.w480-ad-refresh');
+    if (refresh) refresh.addEventListener('click', () => { adminLoadList(root); });
+    const out = body.querySelector('.w480-ad-out');
+    if (out) out.addEventListener('click', () => { ADMIN.token = ''; ADMIN.email = ''; ADMIN.exp = 0; ADMIN.rows = []; adminSaveSession(); adminPaint(root); });
+    Array.prototype.forEach.call(body.querySelectorAll('[data-adstat]'), (b) => b.addEventListener('click', async () => {
+      const id = b.getAttribute('data-adstat');
+      const nxt = b.getAttribute('data-next') || 'checking';
+      b.disabled = true;
+      const res = await fbFetch('/rest/v1/feedback?id=eq.' + encodeURIComponent(id), { method: 'PATCH', token: ADMIN.token, headers: { Prefer: 'return=minimal' }, body: { status: nxt } });
+      if (res.ok) { ADMIN.rows = (ADMIN.rows || []).map((r) => String(r.id) === String(id) ? Object.assign({}, r, { status: nxt }) : r); adminPaint(root); }
+      else { b.disabled = false; try { toast(T('adStatusFail'), 2000); } catch (_) {} }
+    }));
+    Array.prototype.forEach.call(body.querySelectorAll('[data-adel]'), (b) => b.addEventListener('click', async () => {
+      const id = b.getAttribute('data-adel');
+      if (!b.classList.contains('arm')) { b.classList.add('arm'); b.textContent = '⚠ ' + T('adConfirmDel'); setTimeout(() => { try { b.classList.remove('arm'); b.textContent = '🗑 ' + T('adDelete'); } catch (_) {} }, 3000); return; }
+      b.disabled = true;
+      const res = await fbFetch('/rest/v1/feedback?id=eq.' + encodeURIComponent(id), { method: 'DELETE', token: ADMIN.token, headers: { Prefer: 'return=minimal' } });
+      if (res.ok) { ADMIN.rows = (ADMIN.rows || []).filter((r) => String(r.id) !== String(id)); adminPaint(root); }
+      else { b.disabled = false; try { toast(T('adDelFail'), 2000); } catch (_) {} }
+    }));
+  }
+  function adminWireLogin(root) {
+    const btn = root.querySelector('.w480-ad-signin');
+    const emailEl = root.querySelector('#adEmail');
+    const pwEl = root.querySelector('#adPw');
+    const errEl = root.querySelector('.w480-ad-err');
+    if (!btn) return;
+    const go = async () => {
+      const email = String((emailEl && emailEl.value) || '').trim();
+      const pw = String((pwEl && pwEl.value) || '');
+      if (!email || !pw) { if (errEl) { errEl.textContent = T('adNeed'); errEl.hidden = false; } return; }
+      btn.disabled = true; btn.textContent = T('adSigning'); if (errEl) errEl.hidden = true;
+      let res = null;
+      try {
+        const r = await fbFetch('/auth/v1/token?grant_type=password', { method: 'POST', body: { email: email, password: pw } });
+        res = r;
+        const d = r.data || {};
+        if (r.ok && d.access_token) {
+          ADMIN.token = d.access_token;
+          ADMIN.email = (d.user && d.user.email) || email;
+          ADMIN.exp = Date.now() + Math.max(60, Number(d.expires_in) || 3600) * 1000;
+          adminSaveSession();
+          adminLoadList(root);
+          return;
+        }
+      } catch (_) {}
+      btn.disabled = false; btn.textContent = T('adSignIn');
+      if (errEl) {
+        const m0 = res && res.data && (res.data.error_description || res.data.msg || res.data.message);
+        errEl.textContent = T('adFail') + (m0 ? ' (' + String(m0).slice(0, 80) + ')' : '');
+        errEl.hidden = false;
+      }
+    };
+    btn.addEventListener('click', go);
+    if (pwEl) pwEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
+  }
+  async function adminLoadList(root) {
+    const body = root.querySelector('.w480-modal-body');
+    if (body) body.innerHTML = `<div class="w480-ad"><p class="w480-ad-sub">${esc(T('adLoading'))}</p></div>`;
+    const res = await fbFetch('/rest/v1/feedback?select=id,type,message,contact,page,status,created_at&order=created_at.desc&limit=200', { token: ADMIN.token });
+    if (res.ok) { ADMIN.rows = Array.isArray(res.data) ? res.data : []; adminPaint(root); return; }
+    if (res.status === 401 || res.status === 403) { ADMIN.token = ''; ADMIN.email = ''; ADMIN.exp = 0; ADMIN.rows = []; adminSaveSession(); adminPaint(root); return; }
+    const code = String((res.data && (res.data.code || res.data.message)) || '');
+    const noTable = res.status === 404 || /PGRST205|42P01|does not exist|Could not find the table/i.test(code + ' ' + String(res.error || ''));
+    adminPaint(root, noTable ? T('adNoTable') : T('adNetFail'));
+  }
+  function openAdmin() {
+    let m = null;
+    try { m = modal('<div class="w480-ad"><p class="w480-ad-sub">' + esc(T('adLoading')) + '</p></div>', { title: T('adTitle') }); } catch (_) { return null; }
+    if (!m || !m.el) return m;
+    if (ADMIN.token && ADMIN.exp > Date.now()) adminLoadList(m.el); else { ADMIN.token = ''; adminPaint(m.el); }
+    return m;
+  }
+  try {
+    window.addEventListener('hashchange', () => {
+      if (String(location.hash || '').toLowerCase() === '#admin') {
+        try { history.replaceState(null, '', location.pathname + location.search); } catch (_) {}
+        try { openAdmin(); } catch (_) {}
+      }
+    });
+  } catch (_) {}
+  try { window.__ML_FEEDBACK = { open: openFeedback, clean: fbClean, email: FB_EMAIL }; } catch (_) {}
+  try { window.__ML_ADMIN = { open: openAdmin, state: () => ({ email: ADMIN.email, signedIn: !!ADMIN.token, rows: (ADMIN.rows || []).length }) }; } catch (_) {}
 
   /* ══════════════════════════════════════════════════════════════════
      index.html 슬롯 연결 (선택) — 통합 담당이 개별 mount 를 써도 되고 이걸 불러도 된다.

@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.11.1';   /* v4.11.1 · 🌍 한글 메인+다국어 SEO · 🎨 금색 아이콘 통일 · 📜 뉴스 탭 스크롤 점프 수정 · 🙏 공간별 4번째 리액션 · 🧭 3D UI 정리 */
+const VERSION = 'v4.11.2';   /* v4.11.2 · 🎁 출석 도장판+한정 보상 · ✉️ 문의 메일 통일+about/privacy · 💬 1초 관리자 메시지+#admin 인박스 · 🧭 📍 장소 5탭 정렬 */
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');
@@ -9683,12 +9683,60 @@ function openDoc(key) {
 }
 function closeDoc() { $('#docModal').hidden = true; $('#docBack').hidden = true; }
 function bindDocs() {
+  /* v4.11.2 · 개인정보처리방침은 정적 페이지(privacy.html)로 연결 — 버튼인 경우에만 내부 모달 */
   const pb = $('#privacyBtn'), db = $('#disclaimerBtn');
-  if (pb) pb.onclick = () => openDoc('privacy');
+  if (pb && pb.tagName === 'BUTTON') pb.onclick = () => openDoc('privacy');
   if (db) db.onclick = () => openDoc('disclaimer');
   const c = $('#docClose'), bk = $('#docBack');
   if (c) c.onclick = closeDoc;
   if (bk) bk.onclick = closeDoc;
+}
+
+/* ═════════ v4.11.2 · ✉️ 문의 · 오류 제보 · 제안 — 공개 메일 통일 + 1초 관리자 메시지 ═════════
+   · 문의 메일: marketlive.kr@gmail.com (복사 · mailto)
+   · 💬 1초 메시지: v480_widgets.js 의 Supabase feedback 바텀시트(window.__ML_FEEDBACK)를 연다
+   · 관리자: #admin 해시 또는 설정 맨 아래 작은 '관리자' 링크 → window.__ML_ADMIN (비밀번호는 앱에 넣지 않는다) */
+const CONTACT_EMAIL = 'marketlive.kr@gmail.com';
+async function copyTextToClipboard(str) {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(str); return true; }
+  } catch (_) {}
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = str; ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.left = '-9999px'; ta.style.top = '0';
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, str.length);
+    const ok = document.execCommand && document.execCommand('copy');
+    ta.remove(); return !!ok;
+  } catch (_) { return false; }
+}
+function bindContact() {
+  const cp = $('#contactCopyBtn');
+  if (cp && cp.dataset.mlContact !== '1') {
+    cp.dataset.mlContact = '1';
+    cp.addEventListener('click', async () => {
+      const ok = await copyTextToClipboard(CONTACT_EMAIL);
+      toast(ok ? '📋 주소가 복사됐어요 · ' + CONTACT_EMAIL : '📋 주소를 길게 눌러 복사해 주세요 · ' + CONTACT_EMAIL, 2400);
+      cp.classList.add('copied');
+      setTimeout(() => { try { cp.classList.remove('copied'); } catch (_) {} }, 1600);
+    });
+  }
+  const mb = $('#contactMsgBtn');
+  if (mb && mb.dataset.mlContact !== '1') {
+    mb.dataset.mlContact = '1';
+    mb.addEventListener('click', () => {
+      try { if (window.__ML_FEEDBACK && window.__ML_FEEDBACK.open) { window.__ML_FEEDBACK.open(); return; } } catch (_) {}
+      try { location.href = 'mailto:' + CONTACT_EMAIL; } catch (_) {}
+    });
+  }
+  const al = $('#adminLink');
+  if (al && al.dataset.mlContact !== '1') {
+    al.dataset.mlContact = '1';
+    al.addEventListener('click', () => {
+      try { if (window.__ML_ADMIN && window.__ML_ADMIN.open) { window.__ML_ADMIN.open(); return; } } catch (_) {}
+      try { location.hash = '#admin'; } catch (_) {}
+    });
+  }
 }
 
 /* ⚙️ 설정 탭 (v4.8.20 · 예전 도구 탭) — 순수 앱 설정. 시장 심리는 홈, 부가 도구는 기타 탭으로 옮겼다 */
@@ -13401,6 +13449,7 @@ function bind() {
     });
   }
   bindDocs();
+  bindContact();     /* v4.11.2 · ✉️ 문의 메일 복사 · 1초 메시지 · 관리자 링크 */
   bindCapture();
   bindNewsArticle();
   bindHeat();   /* v4.9.2 · 🗺️ 미장 히트맵 모달 · 홈/주식 버튼 연결 */
@@ -17608,6 +17657,12 @@ function backGuardOnNav() {
    여기서는 pushState 를 하지 않는다(replaceState 는 '건너뛸 항목' 표시 대상이 아니다). */
 function backGuardBoot() {
   try {
+    /* v4.11.2 · #admin 해시 — 오빠 전용 관리자 인박스 진입 (해시를 정리한 뒤 인박스를 연다) */
+    if (String(location.hash || '').toLowerCase() === '#admin') {
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (_) {}
+      setTimeout(() => { try { if (window.__ML_ADMIN && window.__ML_ADMIN.open) window.__ML_ADMIN.open(); } catch (_) {} }, 0);
+      return;
+    }
     if (location.hash && !backGuardState()) history.replaceState(null, '', location.pathname + location.search);
   } catch (_) {}
 }
@@ -18346,6 +18401,11 @@ const ML_HELP_ITEMS_V4102 = {
     ['익명으로 속마음을 털어놓고 서로 공감하시라고 만든 공간이에요.', 'To vent anonymously and share a laugh together.', '让你匿名说出心里话、互相共情。', '匿名で本音を吐き出して共感し合うための場所です。'],
     ['글 아래 👍·😂·😭·🔥 네 감정을 원하는 만큼 동시에 누를 수 있어요. 글은 최신순으로 보여요.', 'You can tap 👍, 😂, 😭, 🔥 together as many as you like. Posts show newest first.', '文章下方👍·😂·😭·🔥四种情绪可同时按多个。文章按最新顺序显示。', '投稿の下で👍・😂・😭・🔥の4感情を好きなだけ同時に押せます。投稿は新着順です。'],
     ['익명이에요. 남을 공격하는 글은 삼가 주세요.', 'It is anonymous — please do not attack others.', '这是匿名的，请勿攻击他人。', '匿名です。人を攻撃する投稿は控えてください。']),
+  setContact: helpItem(
+    ['문의 · 오류 제보 · 제안', 'Contact · Bug report · Ideas', '咨询 · 报错 · 建议', 'お問い合わせ・不具合・提案'],
+    ['앱을 쓰다가 불편한 점이나 고장 난 곳을 발견하시면 바로 알려 주시라고 만들었어요. 한 줄이라도 큰 도움이 됩니다!', 'So you can tell us right away when something feels wrong or breaks — even one line helps a lot!', '让你在使用中遇到不便或故障时立刻告诉我们——哪怕一句话也很有帮助！', 'アプリを使っていて不便な点や不具合に気づいたらすぐ教えてもらうために作りました。一行でも大きな助けになります！'],
+    ['문의 메일은 marketlive.kr@gmail.com 하나로 통일했어요. 📋 주소 복사로 적어 두거나 📧 메일 보내기로 바로 보내고, 💬 1초 메시지 보내기로 앱 안에서 유형(오류·제안·문의)을 골라 500자까지 보낼 수 있어요. 회신받을 연락처나 닉네임은 선택이에요.', 'All contact goes to one address, marketlive.kr@gmail.com. Copy it with 📋, open your mail app with 📧, or tap 💬 1-second message to pick a type (bug · idea · other) and send up to 500 characters right inside the app. A contact or nickname for a reply is optional.', '咨询邮箱统一为 marketlive.kr@gmail.com。可用📋复制地址、用📧发邮件，或点💬一键留言在应用内选择类型（报错·建议·其他）发送最多500字。回信联系方式或昵称可选。', 'お問い合わせメールは marketlive.kr@gmail.com に統一。📋でアドレスをコピー、📧でメール送信、💬1秒メッセージでアプリ内から種類（不具合・提案・その他）を選んで500文字まで送れます。返信用の連絡先やニックネームは任意です。'],
+    ['보낸 메시지는 운영자만 확인해요. 개인정보를 꼭 적어야 하는 내용은 메일로 보내 주세요.', 'Only the operator can read messages. For anything that needs personal details, please use email.', '留言仅运营者可见。如必须填写个人信息，请用邮件发送。', 'メッセージは運営者のみ確認します。個人情報が必要な内容はメールでお送りください。']),
 };
 Object.keys(ML_HELP_ITEMS_V4102).forEach((k) => { ML_HELP_ITEMS[k] = ML_HELP_ITEMS_V4102[k]; });
 
