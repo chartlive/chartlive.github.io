@@ -1,4 +1,4 @@
-# 마켓라이브 · 실시간 증시 — https://chartlive.github.io/
+# 마켓라이브 · 실시간 증시 — https://marketlive.kr/
 User-agent: *
 Allow: /
 
@@ -10,4 +10,4 @@ Allow: /
 User-agent: Googlebot
 Allow: /
 
-Sitemap: https://chartlive.github.io/sitemap.xml
+Sitemap: https://marketlive.kr/sitemap.xml
