@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.11.0';   /* v4.11.0 · 🌐 Supabase Realtime 멀티플레이어 · 🔙 삼성 인터넷 맞춤 뒤로가기(탭별 해시) · ❓ 물음표 정중앙 정렬 */
+const VERSION = 'v4.11.1';   /* v4.11.1 · 🌍 한글 메인+다국어 SEO · 🎨 금색 아이콘 통일 · 📜 뉴스 탭 스크롤 점프 수정 · 🙏 공간별 4번째 리액션 · 🧭 3D UI 정리 */
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');
@@ -8790,7 +8790,7 @@ function applySettings() {
   document.documentElement.dataset.theme = state.settings.theme;
   document.documentElement.dataset.colors = state.settings.colors;
   applyFontScale(fsReadCur());   /* v4.8.29 · 글씨 크기 복원(ml.fontScale) */
-  $('#metaTheme')?.setAttribute('content', state.settings.theme === 'light' ? '#f4f6fa' : '#0D111A');
+  $('#metaTheme')?.setAttribute('content', state.settings.theme === 'light' ? '#f4f6fa' : '#0b111e');
   $$('[data-seg="colors"] button').forEach(b => b.classList.toggle('on', b.dataset.val === state.settings.colors));
   $$('[data-seg="theme"] button').forEach(b => b.classList.toggle('on', b.dataset.val === state.settings.theme));
   /* v4.10.5 · [자동 | 수동] 2버튼 — 자동(5000) · 수동(0) */
@@ -10446,6 +10446,27 @@ function newsRestore(anchor) {
   const d = el.getBoundingClientRect().top - anchor.top;
   if (Math.abs(d) > 4) appScrollBy(d);   /* v4.8.33 · #main 내부 스크롤 기준 */
 }
+/* v4.11.1 · [#99021] Top10 뉴스를 펼쳐 둔 채 국내/해외/코인 탭을 눌러도 맨 위로 튀지 않게 —
+   재렌더 중 목록 높이가 잠시 줄어 브라우저가 스크롤을 올려 버리지 않도록 최소 높이를 보존하고,
+   렌더 직후 + rAF 2회까지 원래 스크롤 위치(scrollTop)를 그대로 복원한다. */
+function newsHoldScroll(fn) {
+  const sc = appScroller();
+  const top = sc ? sc.scrollTop : (window.scrollY || 0);
+  const listEl = $('#newsList');
+  const prevMin = listEl ? listEl.style.minHeight : '';
+  if (listEl) { const h = listEl.offsetHeight; if (h > 0) listEl.style.minHeight = h + 'px'; }
+  try { fn(); } catch (err) { try { console.error('newsHoldScroll: ' + err); } catch (_) {} }
+  const apply = () => {
+    if (sc) { if (Math.abs(sc.scrollTop - top) > 0.5) sc.scrollTop = top; }
+    else if (Math.abs((window.scrollY || 0) - top) > 0.5) window.scrollTo(0, top);
+  };
+  apply();
+  const release = () => { if (listEl) { listEl.style.minHeight = prevMin || ''; apply(); } };
+  if (typeof requestAnimationFrame === 'function') {
+    requestAnimationFrame(() => { apply(); requestAnimationFrame(() => { apply(); release(); }); });
+  } else release();
+  try { updateScrollTop(); } catch (_) {}
+}
 function renderNews(silent) {
   const chipsEl = $('#newsChips'), listEl = $('#newsList'), foot = $('#newsFoot');
   if (!chipsEl || !listEl) return;
@@ -10458,9 +10479,11 @@ function renderNews(silent) {
   chipsEl.onclick = (e) => {
     const b = e.target.closest('[data-ncat]'); if (!b) return;
     if (NEWS.filter === b.dataset.ncat) return;
-    NEWS.filter = b.dataset.ncat;
-    renderNews();
-    appScrollTo(0, true);   /* v4.8.33 · #main 내부 스크롤 기준 */
+    /* v4.11.1 · [#99021] 탭 전환 때 맨 위로 보내던 appScrollTo(0) 제거 — 원래 스크롤 위치를 그대로 지킨다 */
+    newsHoldScroll(() => {
+      NEWS.filter = b.dataset.ncat;
+      renderNews();
+    });
   };
   const items = newsByCat(NEWS.filter);
   listEl.textContent = '';

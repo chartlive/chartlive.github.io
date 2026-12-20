@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>MarketLive · Live KOSPI, US markets, futures, crypto &amp; FX</title>
+<meta name="description" content="MarketLive is a free real-time market dashboard: KOSPI, KOSDAQ, Nasdaq, S&amp;P 500, futures, exchange rates, crypto, liquidation heatmap, economic calendar and live news on one screen." />
+<meta name="theme-color" content="#0B111E" />
+<link rel="canonical" href="https://chartlive.github.io/en/" />
+<link rel="alternate" hreflang="ko" href="https://chartlive.github.io/" />
+<link rel="alternate" hreflang="en" href="https://chartlive.github.io/en/" />
+<link rel="alternate" hreflang="ja" href="https://chartlive.github.io/ja/" />
+<link rel="alternate" hreflang="zh" href="https://chartlive.github.io/zh/" />
+<link rel="alternate" hreflang="x-default" href="https://chartlive.github.io/" />
+<link rel="icon" href="/favicon.ico?v=4.11.1" sizes="any" />
+<link rel="icon" type="image/png" sizes="48x48" href="/icons/icon-48.png?v=4.11.1" />
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png?v=4.11.1" />
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="en_US" />
+<meta property="og:locale:alternate" content="ko_KR" />
+<meta property="og:site_name" content="MarketLive" />
+<meta property="og:url" content="https://chartlive.github.io/en/" />
+<meta property="og:title" content="MarketLive · Live KOSPI, US markets, futures, crypto &amp; FX" />
+<meta property="og:description" content="KOSPI, KOSDAQ, Nasdaq, S&amp;P 500, futures, FX, crypto, liquidation heatmap, economic calendar and live news on one screen — free." />
+<meta property="og:image" content="https://chartlive.github.io/icons/og-share.png?v=4.11.1" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="MarketLive — real-time KOSPI, US markets, futures, crypto &amp; FX" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="MarketLive · Live KOSPI, US markets, futures, crypto &amp; FX" />
+<meta name="twitter:description" content="KOSPI, KOSDAQ, Nasdaq, S&amp;P 500, futures, FX, crypto, liquidation heatmap, economic calendar and live news on one screen — free." />
+<meta name="twitter:image" content="https://chartlive.github.io/icons/og-share.png?v=4.11.1" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "url": "https://chartlive.github.io/en/",
+  "name": "MarketLive",
+  "alternateName": ["마켓라이브", "マーケットライブ", "市场直播"],
+  "inLanguage": "en",
+  "description": "Free real-time market dashboard — KOSPI, KOSDAQ, Nasdaq, S&P 500, futures, FX, crypto, liquidation heatmap, economic calendar, live news.",
+  "image": "https://chartlive.github.io/icons/og-share.png?v=4.11.1"
+}
+</script>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 28px 18px;
+    background: radial-gradient(120% 90% at 50% 0%, #141c2e 0%, #0b111e 58%, #070b14 100%); color: #eef2f9;
+    font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.55; }
+  main { width: min(560px, 100%); padding: 26px 22px 24px; border-radius: 20px;
+    background: linear-gradient(180deg, rgba(22,29,46,.92), rgba(11,17,30,.96));
+    border: 1.5px solid rgba(245,158,11,.72);
+    box-shadow: 0 18px 48px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,232,170,.12); text-align: center; }
+  .logo { width: 92px; height: 92px; border-radius: 22px; display: block; margin: 0 auto 14px;
+    box-shadow: 0 6px 22px rgba(0,0,0,.45), 0 0 0 1.5px rgba(245,196,81,.4); }
+  h1 { margin: 0 0 8px; font-size: 25px; letter-spacing: -.4px; color: #fff; }
+  h1 b { color: #f5c451; }
+  .lead { margin: 0 0 14px; font-size: 14.5px; color: #c7d0df; word-break: keep-all; }
+  ul { margin: 0 0 18px; padding: 0; list-style: none; display: grid; gap: 6px; text-align: left; font-size: 13px; color: #b8c3d6; }
+  li { padding-left: 18px; position: relative; }
+  li::before { content: "▲"; position: absolute; left: 0; top: 1px; font-size: 9px; color: #f59e0b; }
+  .cta { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 50px;
+    border-radius: 14px; text-decoration: none; font-size: 16px; font-weight: 800; color: #1a1206;
+    background: linear-gradient(120deg, #ffe08a, #f0b94a); border: 1px solid rgba(255,236,180,.85);
+    box-shadow: 0 8px 22px rgba(245,180,70,.28); }
+  .cta:active { transform: scale(.985); }
+  .hint { margin: 10px 0 0; font-size: 11.5px; color: #8e9bb0; }
+  nav { margin-top: 16px; padding-top: 13px; border-top: 1px solid rgba(245,196,81,.2); display: flex; gap: 14px; justify-content: center; font-size: 12px; }
+  nav a { color: #f5c451; text-decoration: none; }
+  footer { margin-top: 12px; font-size: 11px; color: #6f7c92; }
+</style>
+</head>
+<body>
+<main>
+  <img class="logo" src="/icons/icon-192.png?v=4.11.1" width="92" height="92" alt="MarketLive logo" />
+  <h1>Market<b>Live</b> — live KOSPI, US markets, futures, crypto &amp; FX</h1>
+  <p class="lead">MarketLive is a free real-time market dashboard. Check KOSPI, KOSDAQ, Nasdaq, S&amp;P 500, futures, exchange rates and crypto — together with the liquidation heatmap, economic calendar, breaking news and AI market reports — on one screen.</p>
+  <ul>
+    <li>Real-time KOSPI · KOSDAQ · Nasdaq · S&amp;P 500 · Dow Jones</li>
+    <li>KOSPI 200 futures, night futures and global futures 33 symbols</li>
+    <li>FX, dollar index, gold, silver, Bitcoin and altcoins</li>
+    <li>Liquidation heatmap, economic calendar, live news, candlestick charts 1m–1Y</li>
+  </ul>
+  <a class="cta" href="/?lang=en">Open MarketLive in English →</a>
+  <p class="hint">Tap the button to open the full live dashboard in English.</p>
+  <nav aria-label="Language">
+    <a href="/" hreflang="ko" lang="ko">한국어</a>
+    <a href="/en/" hreflang="en" lang="en">English</a>
+    <a href="/ja/" hreflang="ja" lang="ja">日本語</a>
+    <a href="/zh/" hreflang="zh" lang="zh-CN">中文</a>
+  </nav>
+  <footer>https://chartlive.github.io — quotes are for reference only; investment decisions are your own.</footer>
+</main>
+</body>
+</html>

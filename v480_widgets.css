@@ -1666,3 +1666,56 @@ body:has(.w480-rk100-wrap) #capModal{ z-index:260 !important; }
   .w480-vbox-quit{ font-size:8px; padding:0 4px; }
   .w480-streak{ font-size:9px; padding:0 6px; }
 }
+
+/* ══════════════════════════════════════════════════════════════════════
+   v4.11.1 · 🧭 메타버스 3D UI 정리 — 상단 2줄 + ⚙️ 설정·꾸미기 접이식 드로어
+   + 하단 3구역 라벨(💬 말풍선 · 리액션 / ✨ 행동 / 🎮 미니게임)
+   ══════════════════════════════════════════════════════════════════════ */
+.w480-sp-bar2{ display:flex; flex-direction:column; align-items:stretch; flex-wrap:nowrap; gap:6px; padding:8px 10px 8px; }
+.w480-sp-row1{ display:flex; align-items:center; gap:5px; min-width:0; }
+.w480-sp-row2{ display:flex; align-items:center; gap:5px; min-width:0; }
+.w480-sp-row1 .w480-pr-churchttl{ flex:0 0 auto; }
+.w480-sp-row1 .w480-pr-churchsub{ flex:1 1 0; min-width:0; }
+.w480-sp-row1 .w480-streak{ flex:0 0 auto; }
+.w480-sp-tools{ flex:0 0 auto; display:flex; align-items:flex-start; gap:2px; margin-left:2px; padding:2px 3px 1px; border-radius:10px; background:rgba(255,255,255,.035); border:1px solid rgba(241,196,90,.18); }
+.w480-sp-tool{ display:inline-flex; flex-direction:column; align-items:center; gap:2px; min-width:28px; }
+.w480-sp-tool-lb{ font-style:normal; font-size:7.5px; font-weight:800; letter-spacing:-.3px; line-height:1; color:#c9b78f; white-space:nowrap; }
+.w480-sp-tool .w480-sp-help{ height:22px; width:22px; min-width:22px; font-size:11px; padding-bottom:0; }
+.w480-sp-tool .w480-pr-fsbtn{ height:22px; width:28px; min-width:28px; padding:0 3px; font-size:11px; display:inline-grid; place-items:center; }
+.w480-sp-tool .w480-pr-mutebtn, .w480-sp-tool .w480-pr-capbtn{ height:22px; width:26px; min-width:26px; padding:0; font-size:12px; display:inline-grid; place-items:center; }
+.w480-sp-placelb{ min-width:0 !important; flex:0 0 auto; }
+.w480-sp-row2 .w480-sp-tabs{ order:0; flex:1 1 auto; min-width:0; justify-content:flex-start; overflow-x:auto; }
+.w480-sp-row2 .w480-sp-tabs button{ flex:0 0 auto; padding:0 5px; }
+.w480-sp-gear{ flex:0 0 auto; height:28px; padding:0 7px; border-radius:9px; font-family:inherit; font-size:9px; font-weight:850; letter-spacing:-.4px; white-space:nowrap; color:#ffe7b0; background:rgba(255,205,110,.12); border:1px solid rgba(241,196,90,.5); box-shadow:inset 0 1px 0 rgba(255,232,170,.1); }
+.w480-sp-gear:active{ transform:scale(.97); }
+.w480-sp-gear[aria-expanded="true"]{ color:#1a1206; background:linear-gradient(120deg, #ffe08a, #f0b94a); border-color:rgba(255,236,180,.9); box-shadow:0 0 12px rgba(245,196,81,.28); }
+/* ⚙️ 접이식 드로어 (기본 접힘) */
+.w480-sp-drawer{ display:flex; flex-direction:column; gap:6px; padding:8px 9px 9px; border-radius:12px; background:rgba(10,8,22,.78); border:1px solid rgba(241,196,90,.3); }
+.w480-sp-drawer[hidden]{ display:none !important; }
+.w480-sp-drow{ display:flex; align-items:center; gap:6px; min-width:0; flex-wrap:nowrap; }
+.w480-sp-lb{ flex:0 0 auto; min-width:54px; font-size:9px; font-weight:850; color:#ffe2a0; letter-spacing:-.3px; white-space:nowrap; }
+.w480-sp-drow .w480-sp-wx{ order:0; flex:1 1 auto; min-width:0; display:flex; align-items:center; gap:4px; flex-wrap:nowrap; overflow:visible; }
+.w480-sp-drawer .w480-sp-wx-chip{ flex:0 1 auto; max-width:92px; min-width:0; font-size:9px; padding:2px 6px; }
+.w480-sp-drawer .w480-sp-wx button{ height:26px; padding:0 6px; font-size:9.5px; }
+.w480-sp-drawer .w480-camgrp{ flex:1 1 auto; }
+.w480-sp-drawer .w480-cam-btn{ height:27px; min-width:34px; padding:0 6px !important; border-radius:8px; font-family:inherit; font-size:12px; font-weight:850; border:1px solid rgba(255,214,130,.32); background:rgba(255,255,255,.05); color:#efe2c2; }
+.w480-sp-drawer .w480-sp-sex{ order:0; flex:1 1 auto; justify-content:flex-start; }
+.w480-sp-drawer .w480-sp-sex button{ height:27px; padding:0 9px; }
+.w480-sp-drawer .w480-codybtn{ flex:1 1 auto; height:30px; border-radius:9px; font-family:inherit; font-size:10px; font-weight:850; display:inline-flex; align-items:center; justify-content:center; gap:4px; color:#cfe6ff; background:rgba(90,150,255,.12); border:1px solid rgba(140,200,255,.5); }
+.w480-sp-drawer .w480-codybtn:active{ transform:scale(.98); }
+.w480-sp-drawer .w480-av-panel{ order:0; flex:1 1 auto; margin-top:2px; }
+.w480-sp-drawer .w480-sp-sex .w480-codybtn{ padding:0 9px; }
+
+/* 하단 3구역 라벨 — 💬 말풍선 · 리액션 / ✨ 행동 / 🎮 미니게임 */
+.w480-zone-lb{ display:flex; align-items:center; gap:4px; font-size:9px; font-weight:900; letter-spacing:-.2px; color:#ffe2a0; }
+.w480-saybar > .w480-zone-lb{ padding:0 0 3px; border-bottom:1px dashed rgba(241,196,90,.18); }
+.w480-zone-act{ margin-top:2px; padding:6px 10px 4px; border-top:1px solid rgba(241,196,90,.2); background:linear-gradient(180deg, rgba(40,28,14,.82), rgba(34,24,12,.6)); }
+.w480-zone-act + .w480-sp-ctl, .w480-zone-act + .w480-pr-ctl{ border-top:0; padding-top:3px; }
+.w480-minigame-card .w480-minigame-lb{ font-size:9.5px; }
+@media (max-width:359px){
+  .w480-sp-tool-lb{ display:none; }
+  .w480-sp-tool{ min-width:24px; }
+  .w480-sp-gear{ font-size:8.5px; padding:0 5px; }
+  .w480-sp-lb{ min-width:46px; font-size:8.5px; }
+  .w480-sp-drawer .w480-sp-wx button{ font-size:9px; padding:0 4px; }
+}

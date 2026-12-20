@@ -205,8 +205,13 @@
  * v4.11.0: 🌐 Supabase Realtime 진짜 멀티플레이어(Presence+Broadcast · 공간별 채널 ml-space-* · 조용한 싱글 폴백 + 자동 백오프 재연결 · 접속자 수 배지 없음 · 위치 0.4초 스로틀 · 말풍선 2초 쿨다운+욕설 필터) ·
  *          ✨ NPC 봇도 내 캐릭터와 똑같은 ★별 오라(1~2 금색 링 · 3~4 반짝이 · 5 전설 황금 오라, lite) + 이름표 스타일 통일 ·
  *          🔙 삼성 인터넷 맞춤 뒤로가기(탭별 실제 해시 #home/#mkt/#cal/#news/#plaza/#set + click·touchend·keydown 동기 장전) · ❓ .ml-help-btn 물음표 정중앙 정렬 · 전 ?v= 쿼리 4.11.0 · 캐시 ml-v4.11.0.
+ * v4.11.1: 🌍 한글 메인+다국어 SEO(영·일·중 /en/·/ja/·/zh/ 진입 페이지 · hreflang · sitemap · manifest.json · 기본 언어 ko) ·
+ *          🎨 전 플랫폼 금색 마켓라이브 아이콘 통일(favicon.ico 16/32/48 · icon-16~512 · apple-touch-icon #0B111E · og-share.png 1200×630) ·
+ *          📜 뉴스 Top10 펼친 채 국내/해외/코인 탭 전환 시 스크롤 점프 0(최소 높이 보존 + rAF 복원) ·
+ *          🙏 공간별 4번째 빠른 리액션(예배당 아멘 · 법당 성불 · 트레이딩룸 익절각 · 화성 투더문 · 한강 버티자 + NPC 떼창 대사·모션) ·
+ *          🧭 메타버스 3D UI 정리(상단 2줄 + ⚙️ 설정·꾸미기 접이식 드로어 + 하단 3구역 라벨) · 전 ?v= 쿼리 4.11.1 · 캐시 ml-v4.11.1.
  */
-const VERSION = 'ml-v4.11.0';
+const VERSION = 'ml-v4.11.1';
 const SHELL = [
   './',
   './index.html',
@@ -221,13 +226,20 @@ const SHELL = [
   './data/calendar.json',
   './i18n.js',
   './i18n-data.js',
+  './manifest.json',
   './manifest.webmanifest',
+  './favicon.ico',
   './og-banner.png',
+  './icons/icon-16.png',
+  './icons/icon-32.png',
+  './icons/icon-48.png',
+  './icons/icon-96.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/apple-touch-icon.png',
   './icons/favicon-64.png',
   './icons/icon-maskable-512.png',
+  './icons/og-share.png',
 ];
 
 self.addEventListener('install', (e) => {

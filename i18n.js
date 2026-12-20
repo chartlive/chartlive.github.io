@@ -17,18 +17,15 @@
   const HANGUL = /[\uAC00-\uD7A3\u3131-\u318E]/;
   const ATTRS = ['title', 'aria-label', 'placeholder', 'alt'];
 
-  /* ── 언어 결정: URL ?lang= > localStorage > 브라우저 언어 > ko ── */
+  /* ── 언어 결정: URL ?lang= > localStorage > ko ──
+     v4.11.1 · 한글이 메인이고 기본값 — 저장된 언어가 없으면 브라우저 언어와 무관하게 'ko'.
+     /en/·/ja/·/zh/ 진입 페이지는 /?lang=en|ja|zh 로 들어오며, URL 의 ?lang= 은 저장해서 이어 쓴다. */
   function pickLang() {
     let v = '';
     try { v = (new URLSearchParams(location.search).get('lang') || '').toLowerCase(); } catch (_) {}
-    if (LANGS.includes(v)) return v;
+    if (LANGS.includes(v)) { try { localStorage.setItem(KEY, v); } catch (_) {} return v; }
     try { v = String(localStorage.getItem(KEY) || '').replace(/"/g, '').toLowerCase(); } catch (_) {}
     if (LANGS.includes(v)) return v;
-    const n = String(navigator.language || 'ko').toLowerCase();
-    if (n.startsWith('ko')) return 'ko';
-    if (n.startsWith('zh')) return 'zh';
-    if (n.startsWith('ja')) return 'ja';
-    if (n.startsWith('en')) return 'en';
     return 'ko';
   }
   let cur = pickLang();
@@ -185,6 +182,9 @@
     set('meta[name="description"]', c.desc);
     set('meta[property="og:title"]', c.title);
     set('meta[property="og:description"]', c.desc);
+    set('meta[property="og:locale"]', { ko: 'ko_KR', en: 'en_US', zh: 'zh_CN', ja: 'ja_JP' }[cur]);
+    set('meta[name="twitter:title"]', c.title);
+    set('meta[name="twitter:description"]', c.desc);
     set('meta[name="application-name"]', c.app);
     set('meta[name="apple-mobile-web-app-title"]', c.app);
     const man = document.querySelector('link[rel="manifest"]');

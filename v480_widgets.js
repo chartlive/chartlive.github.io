@@ -45,7 +45,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '4.11.0';
+  const VERSION = '4.11.1';
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
   /* ── 전역 ctx ─────────────────────────────────────────── */
@@ -921,6 +921,25 @@
     sayHelp: ['😭 살려줘', '😭 Save me', '😭 救命', '😭 助けて'],
     sayRamen: ['🍜 라면각', '🍜 Ramen time', '🍜 该吃面了', '🍜 ラーメン時'],
     sayAmen: ['🙏 아멘', '🙏 Amen', '🙏 阿门', '🙏 アーメン'],
+    /* v4.11.1 · 🙏 5대 공간별 4번째 빠른 리액션 (공간에 맞게 자동 변경) */
+    saySungbul: ['🪷 성불', '🪷 Nirvana', '🪷 成佛', '🪷 成仏'],
+    sayProfit: ['📈 익절각', '📈 Take profit', '📈 该止盈了', '📈 利確チャンス'],
+    sayToTheMoon: ['🚀 투더문', '🚀 To the moon', '🚀 冲上月球', '🚀 トゥ・ザ・ムーン'],
+    sayEndure: ['🌊 버티자', '🌊 Hold on', '🌊 撑住', '🌊 頑張ろう'],
+    /* v4.11.1 · 🧭 메타버스 3D UI 정리 — 구역 라벨 + 접이식 설정 드로어 */
+    spLbPlace: ['📍 장소', '📍 Place', '📍 地点', '📍 場所'],
+    spGear: ['⚙️ 설정·꾸미기', '⚙️ Settings·Style', '⚙️ 设置·装扮', '⚙️ 設定・コーデ'],
+    spLbWx: ['🌤️ 날씨', '🌤️ Weather', '🌤️ 天气', '🌤️ 天気'],
+    spLbCam: ['🎥 카메라', '🎥 Camera', '🎥 镜头', '🎥 カメラ'],
+    spLbWho: ['👤 캐릭터', '👤 Avatar', '👤 角色', '👤 キャラ'],
+    spLbCody: ['코디·펫', 'Style·Pet', '穿搭·宠物', 'コーデ・ペット'],
+    spLbSay: ['💬 말풍선 · 리액션', '💬 Bubble · Reaction', '💬 气泡 · 反应', '💬 吹き出し・リアクション'],
+    spLbAct: ['✨ 행동', '✨ Actions', '✨ 动作', '✨ アクション'],
+    spLbGame: ['🎮 미니게임', '🎮 Minigame', '🎮 小游戏', '🎮 ミニゲーム'],
+    spToolHelp: ['도움말', 'Help', '帮助', 'ヘルプ'],
+    spToolScreen: ['화면', 'Screen', '画面', '画面'],
+    spToolSound: ['소리', 'Sound', '声音', '音'],
+    spToolShot: ['촬영', 'Shoot', '拍摄', '撮影'],
     achRamen: ['라면장인', 'Ramen master', '拉面大师', 'ラーメン職人'],
     achOrbit: ['궤도정복', 'Orbit conqueror', '征服轨道', '軌道制覇'],
     ach108: ['108배', '108 bows', '108拜', '108拝'],
@@ -3489,9 +3508,16 @@
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.11.0';
+  const NOTICE_LATEST = '4.11.1';
   const NOTICE_LS = 'ml.noticeReadVer';
   const NOTICES = [
+    { ver: 'v4.11.1', date: '2026.12.20', t: ['🌍 한글 메인+다국어 SEO · 🎨 금색 아이콘 통일 · 📜 뉴스 탭 스크롤 유지 · 🙏 공간별 리액션 · 🧭 3D UI 정리', '🌍 Korean-first SEO + EN/JA/ZH pages · 🎨 Unified gold icons · 📜 News tab keeps scroll · 🙏 Per-space reactions · 🧭 Tidier 3D UI', '🌍 韩文主站+多语言SEO · 🎨 统一金色图标 · 📜 新闻标签保持滚动 · 🙏 各空间反应 · 🧭 3D界面整理', '🌍 韓国語メイン＋多言語SEO・🎨 金色アイコン統一・📜 ニュースタブのスクロール維持・🙏 空間別リアクション・🧭 3D UI整理'], it: [
+      ['🌍 한글이 메인이고 기본값 — 한국어·영어·일본어·중국어로 검색해도 각 언어 페이지로 들어오도록 /en/ · /ja/ · /zh/ 진입 페이지와 hreflang·sitemap 을 정비했어요. 저장된 언어가 없으면 항상 한국어로 시작합니다', '🌍 Korean is the main language and default — search in English, Japanese or Chinese and you land on the matching language page: /en/, /ja/ and /zh/ entry pages with hreflang links and an updated sitemap. With no saved language the app always starts in Korean', '🌍 韩文为主站和默认语言 — 用英·日·中搜索也会进入对应语言页面：已整理 /en/、/ja/、/zh/ 入口页与 hreflang·sitemap。没有已保存语言时始终以韩文开始', '🌍 韓国語がメインかつ既定 — 英語・日本語・中国語で検索しても各言語ページに届くよう /en/・/ja/・/zh/ 入口ページと hreflang・sitemap を整備。保存された言語がなければ常に韓国語で開始します'],
+      ['🎨 전 플랫폼 금색 마켓라이브 아이콘 통일 — 구글 검색 파란 지구본 대신 금색 로고가 뜨도록 favicon.ico(16/32/48) · icon-16~512 · apple-touch-icon · 공유 썸네일 og-share.png 를 새로 만들고 모든 페이지에 연결했어요', '🎨 Unified gold MarketLive icon everywhere — favicon.ico (16/32/48), icon-16–512, apple-touch-icon and the og-share.png preview replace the default blue globe on Google search, browsers, KakaoTalk and home screens', '🎨 全平台统一金色MarketLive图标 — 新建 favicon.ico(16/32/48)、icon-16~512、apple-touch-icon 与分享缩略图 og-share.png，替换谷歌搜索的蓝色地球', '🎨 全プラットフォームで金色マーケットライブアイコンに統一 — favicon.ico(16/32/48)・icon-16~512・apple-touch-icon・共有サムネ og-share.png を新規作成して全ページに接続'],
+      ['📜 뉴스 Top10 을 펼쳐 둔 채 아래 국내/해외/코인 탭을 눌러도 화면이 맨 위로 가버리지 않아요 — 누르기 전 스크롤 위치를 그대로 지킵니다', '📜 With the news Top 10 expanded, switching between Korean / Global / Crypto tabs no longer jumps to the top — your scroll position stays exactly where it was', '📜 展开新闻 Top10 后切换国内/海外/币圈标签不再跳到顶部 — 滚动位置原样保留', '📜 ニュース Top10 を開いたまま国内／海外／コインのタブを押しても一番上に戻らず、スクロール位置をそのまま保ちます'],
+      ['🙏 공간별 4번째 빠른 리액션 — 예배당 🙏 아멘 · 법당 🪷 성불 · 트레이딩룸 📈 익절각 · 화성 🚀 투더문 · 한강 🌊 버티자. 누르면 그 공간 NPC 들이 공간에 맞는 대사로 떼창하고 모션도 달라져요', '🙏 A fourth quick reaction tailored to each space — Chapel 🙏 Amen · Temple 🪷 Nirvana · Trading room 📈 Take profit · Mars 🚀 To the moon · Han River 🌊 Hold on. Nearby NPCs answer with matching lines and motions', '🙏 每个空间专属的第4个快捷反应 — 礼拜堂 🙏 阿门 · 佛堂 🪷 成佛 · 交易室 📈 该止盈了 · 火星 🚀 冲上月球 · 汉江 🌊 撑住。NPC 会用对应台词与动作齐声回应', '🙏 空間ごとの4番目のクイックリアクション — 礼拝堂 🙏 アーメン・仏堂 🪷 成仏・トレードルーム 📈 利確チャンス・火星 🚀 トゥ・ザ・ムーン・漢江 🌊 頑張ろう。近くのNPCが合ったセリフと動きで応えます'],
+      ['🧭 메타버스 3D UI 정리 — 상단은 공간명·🔥 N일·도움말/화면/소리/촬영 아이콘과 📍 장소 탭 2줄로 다이어트, 날씨·카메라·성별·👕 코디·펫은 ⚙️ 설정·꾸미기 드로어에 깔끔히 정리했어요. 하단은 💬 말풍선·리액션 / ✨ 행동 / 🎮 미니게임 3구역 라벨로 구분합니다', '🧭 Tidier metaverse 3D UI — the top is now two rows (space name, 🔥 streak and Help/Screen/Sound/Shoot icons + 📍 Place tabs), while weather, camera, avatar and 👕 Style·Pet live in the ⚙️ Settings·Style drawer. The bottom is split into 💬 Bubble·Reaction / ✨ Actions / 🎮 Minigame', '🧭 整理元宇宙3D界面 — 顶部精简为两行(空间名·🔥连续天数·帮助/画面/声音/拍摄图标 + 📍地点标签)，天气·镜头·角色·👕穿搭·宠物收进 ⚙️ 设置·装扮 抽屉。底部用 💬 气泡·反应 / ✨ 动作 / 🎮 小游戏 三个区域标签区分', '🧭 メタバース3D UIを整理 — 上部は空間名・🔥連続日数・ヘルプ/画面/音/撮影アイコンと 📍場所タブの2行に削減、天気・カメラ・キャラ・👕コーデ・ペットは ⚙️設定・コーデ ドロワーに整理。下部は 💬吹き出し・リアクション / ✨アクション / 🎮ミニゲーム の3エリアラベルで区別します'],
+    ] },
     { ver: 'v4.11.0', date: '2026.12.20', t: ['🌐 실시간 멀티플레이어(Supabase) · 🔙 삼성 인터넷 뒤로가기 · ❓ 물음표 정중앙 정렬', '🌐 Live multiplayer (Supabase) · 🔙 Samsung Internet back guard · ❓ Centered help icon', '🌐 实时多人(Supabase) · 🔙 三星浏览器返回键 · ❓ 问号图标垂直居中', '🌐 リアルタイム多人数(Supabase)・🔙 Samsung Internet 戻る強化・❓ ヘルプアイコン中央揃え'], it: [
       ['🌐 진짜 실시간 멀티플레이어 — 같은 3D 공간(예배당·법당·트레이딩룸·화성·한강)에 들어온 실제 접속자끼리 아바타·코디·펫·★별·이름표와 말풍선이 실시간으로 보여요 (이름표·별 오라는 NPC 봇과 똑같은 스타일). 접속자 수 배지는 헤더에 표시하지 않아요(적을 때 휑해 보여서). 연결 실패·429/한도 초과·10명 초과·오프라인·화면 꺼짐이면 에러 없이 조용히 로컬 NPC 모드로 자동 전환하고, 자동 백오프(3→6→12→20→30초)로 알아서 다시 연결해요. 위치는 0.4초 간격, 말풍선은 2초 쿨다운 + 욕설 필터(***) · NPC 봇도 내 캐릭터와 똑같은 ★별 오라(1~2 금색 링 · 3~4 반짝이 · 5 전설 황금 오라)를 두르고 이름표·오라 스타일이 완전히 같아요', '🌐 True live multiplayer — people in the same 3D space (chapel, temple, trading room, Mars, Han River) now see each other\'s avatar, outfit, pet, ★stars, name tag and speech bubbles in real time. No head-count badge is shown in the header; on connection failure, 429/limit, over 10 people, offline or a hidden tab it silently falls back to local NPCs and reconnects on its own with backoff (3→6→12→20→30s). Moves are throttled to 0.4s, bubbles have a 2s cooldown and a profanity filter (***)', '🌐 真正的实时多人 — 同一3D空间(礼拜堂·佛堂·交易室·火星·汉江)里的真实用户会实时看到彼此的虚拟形象、穿搭、宠物、★星星、名牌与气泡。顶部不显示人数徽章；连接失败、429/超限、超过10人、离线或切到后台时无报错静默切换为本地 NPC，并按退避(3→6→12→20→30秒)自动重连。位置0.4秒节流，气泡2秒冷却 + 屏蔽词过滤(***)', '🌐 本物のリアルタイム多人数 — 同じ3D空間(礼拝堂・仏堂・トレーディングルーム・火星・漢江)にいる実ユーザー同士で、アバター・コーデ・ペット・★星・名前札・吹き出しがリアルタイムに表示されます。ヘッダーに人数バッジは表示しません。接続失敗・429/上限・10人超過・オフライン・画面非表示時はエラーなしで静かにローカルNPCへ切替し、自動バックオフ(3→6→12→20→30秒)で再接続します。移動は0.4秒間隔、吹き出しは2秒クールダウン + 暴言フィルター(***)'],
       ['🔙 삼성 인터넷(PWA) 맞춤 뒤로가기 강화 — 똑같은 #app 해시 대신 탭별 실제 해시(#home·#mkt·#cal·#news·#plaza·#set, 모달 열림은 -ov)와 click·touchend·keydown 동기 장전으로 뒤로가기 1번에 앱이 꺼지지 않게 보강 (열린 모달 닫기 → 홈이 아니면 홈으로 → 홈에서 2초 내 한 번 더 누르면 종료 안내)', '🔙 Stronger back guard for Samsung Internet (PWA) — real per-tab hashes (#home, #mkt, #cal, #news, #plaza, #set; -ov while an overlay is open) and synchronous arming on click/touchend/keydown instead of the repeated #app hash, so one back press no longer closes the app (close modal → go home → double-back within 2s to exit)', '🔙 强化三星浏览器(PWA)返回键 — 改用按标签页区分的真实哈希(#home·#mkt·#cal·#news·#plaza·#set，弹窗打开时 -ov)，并在 click·touchend·keydown 时同步压入，返回一次不再直接关闭应用（先关弹窗 → 非首页回首页 → 首页2秒内再按一次退出）', '🔙 Samsung Internet (PWA) 向け戻る強化 — 同じ #app ハッシュの代わりにタブごとの実ハッシュ(#home・#mkt・#cal・#news・#plaza・#set、モーダル表示中は -ov)と click・touchend・keydown での同期積みで、戻る1回でアプリが閉じないように改善（モーダルを閉じる → ホームへ → ホームで2秒以内に2回で終了案内）'],
@@ -10046,15 +10072,23 @@
     return SP_MOOD.dir;
   }
 
-  /* ── 📣 NPC 떼창 — 가즈아·살려줘·라면각·아멘 ── */
+  /* ── 📣 NPC 떼창 — 가즈아·살려줘·라면각 + v4.11.1 공간별 4번째(아멘·성불·익절각·투더문·버티자) ── */
   const CHORUS_SAY = {
     gaja: ['가즈아! 🚀', '가즈아!!', '떡상 가즈아!', '100배 가즈아!', '와아 가즈아!', '가즈아! 가즈아!'],
     help: ['나도 물렸다…', '같이 버티자', '살려줘 ㅠㅠ', '내 계좌 살려줘', '으악 물렸어', '손절할까…'],
     ramen: ['라면각 🍜', '물 올려', '김치도 챙겨', '계란 하나 넣자', '라면 먹자', '사리 추가!'],
-    amen: ['아멘! 🙏', '성불하자', '아멘 🙏', '천국 가즈아', '주님 아멘', '부처님 아멘'],
+    amen: ['아멘!', '할렐루야!', '주님 믿습니다', '아멘! 🙏', '주님 감사합니다', '할렐루야! 아멘'],
+    sungbul: ['성불하세요!', '나무아미타불', '반등 기원!', '성불하세요 🙏', '나무아미타불 🙏', '연꽃 피워요'],
+    profit: ['익절 가자!', '원칙 매매!', '익절각! 📈', '수익 실현!', '계획대로 팔자!', '이번엔 익절!'],
+    tomoon: ['달 지나 화성!', '10만불!', '산소 아껴!', '투더문! 🚀', '화성까지 간다!', '10만불 가즈아!'],
+    endure: ['수온 괜찮아!', '같이 버티자!', '조금만 더!', '물 위로 올라와!', '버티면 오른다!', '한강도 괜찮아!'],
   };
   function chorusNorm(kind) {
     const k = String(kind == null ? '' : kind).toLowerCase();
+    if (k.indexOf('sungbul') >= 0 || k.indexOf('성불') >= 0) return 'sungbul';
+    if (k.indexOf('profit') >= 0 || k.indexOf('익절') >= 0) return 'profit';
+    if (k.indexOf('tomoon') >= 0 || k.indexOf('투더문') >= 0 || k.indexOf('moon') >= 0) return 'tomoon';
+    if (k.indexOf('endure') >= 0 || k.indexOf('버티') >= 0) return 'endure';
     if (k.indexOf('help') >= 0 || k.indexOf('살려') >= 0) return 'help';
     if (k.indexOf('ramen') >= 0 || k.indexOf('라면') >= 0) return 'ramen';
     if (k.indexOf('amen') >= 0 || k.indexOf('아멘') >= 0) return 'amen';
@@ -10093,7 +10127,10 @@
         inCh = true;
         if (now >= ck.at) {
           if (!ck.started) { ck.started = true; n.bubble = ck.line; n.bubbleOn = true; n.bubbleUntil = ck.until; }
-          if (ck.kind === 'gaja') tJ = 1; else if (ck.kind === 'help') tC = 1; else if (ck.kind === 'amen') tA = 1;
+          /* v4.11.1 · 공간별 모션 — 아멘·성불은 기도/합장(tA), 익절각·투더문·버티자는 환호/점프(tJ) */
+          if (ck.kind === 'gaja' || ck.kind === 'profit' || ck.kind === 'tomoon' || ck.kind === 'endure') tJ = 1;
+          else if (ck.kind === 'help') tC = 1;
+          else if (ck.kind === 'amen' || ck.kind === 'sungbul') tA = 1;
           n.chorusKind = ck.kind;
         }
       }
@@ -12462,6 +12499,15 @@
         visible = true; try { if (io) { io.unobserve(stageEl); io.observe(stageEl); } } catch (_) {}
       }
       S.time += dt; S.dt = dt; st.t = S.time;
+      /* v4.11.1 · 📈 트레이딩룸 떼창 — 공간 맞춤 대사가 말풍선에 이어서 흐른다 */
+      if (S.chorus) {
+        if (S.time > S.chorus.until) S.chorus = null;
+        else {
+          const cl = CHORUS_SAY[S.chorus.kind] || CHORUS_SAY.profit;
+          const ci = Math.floor((S.time - S.chorus.at) / 0.65) % cl.length;
+          if (cl[ci]) { st.bub = cl[ci]; st.bubUntil = S.chorus.until; }
+        }
+      }
       step(dt);
       gsStep(dt);
       if (view) { try { view.render(dt); } catch (_) {} }
@@ -12556,7 +12602,7 @@
           trophy: S.trophy || 0,
           guess: { on: !!GS.on, phase: GS.phase, pick: GS.pick, dir: GS.dir, streak: GS.streak, result: GS.result, startP: GS.startP, curP: GS.curP, n: GS.hist.length, msg: gsMsg ? gsMsg.textContent : '' },
           cam: (view && view.camState) ? view.camState() : null, poi: poi.active, style: avLoadStyle(),
-          pet: view && view.petInfo ? view.petInfo() : null, aura: view && view.auraInfo ? view.auraInfo() : null, chorus: null,
+          pet: view && view.petInfo ? view.petInfo() : null, aura: view && view.auraInfo ? view.auraInfo() : null, chorus: chorusInfo(S),
         };
       },
       openGuess() { gsOpen(); },
@@ -12578,6 +12624,15 @@
       avatarInfo() { try { return (view && view.avatarInfo) ? view.avatarInfo() : null; } catch (_) { return null; } },
       project(x, y, z) { return view && view.project ? view.project(x, y, z) : null; },
       say(txt, sec) { try { say(String(txt == null ? '' : txt).slice(0, 48), sec || 4.6); } catch (_) {} },
+      /* v4.11.1 · 📈 익절각 떼창 — 트레이딩룸은 NPC 대신 내 캐릭터가 환호 포즈 + 말풍선 대사를 이어서 외친다 */
+      chorus(kind) {
+        const r = chorusRun(S, kind, view);
+        const k2 = r && r.kind;
+        if (k2 === 'profit' || k2 === 'gaja' || k2 === 'tomoon' || k2 === 'endure') {
+          try { const p = S.player; p.pose = 'buy'; p.actKey = 'buy'; p.actT = 2.6; st.actKey = 'buy'; S.flashDir = 1; syncCompat(); } catch (_) {}
+        }
+        return r;
+      },
       camZoom(f) { try { if (view && view.camZoom) view.camZoom(f); } catch (_) {} },
       camReset() { try { if (view && view.camReset) view.camReset(); } catch (_) {} },
       getCam() { return (view && view.camState) ? view.camState() : null; },
@@ -15193,34 +15248,68 @@
     const o = opts || {};
     host.classList.add('w480-sp-world');
     const tabsHtml = SP_SPACES.map((s) => `<button type="button" role="tab" data-space="${s.key}" aria-selected="false">${s.ic} <span>${esc(T(s.ttl))}</span></button>`).join('');
+    /* v4.11.1 · 🧭 3D UI 정리 — 상단 2줄(헤더 + 📍 장소/⚙️ 설정·꾸미기) · 날씨·카메라·성별·코디는 접이식 드로어(기본 접힘) */
     host.innerHTML = `
-      <div class="w480-pr-churchbar w480-sp-bar">
-        <b class="w480-pr-churchttl"></b>
-        <span class="w480-pr-churchsub"></span>
-        <span class="w480-streak"></span>
-        <button type="button" class="ml-help-btn w480-sp-help" data-help="metaverse" aria-label="${esc(T('helpAria'))}">?</button>
-        <button type="button" class="w480-pr-fsbtn" aria-pressed="false"></button>
-        <button type="button" class="w480-pr-mutebtn" aria-label="${esc(T('chMute'))}" title="${esc(T('chMute'))}" aria-pressed="false">🔊</button>
-        <button type="button" class="w480-pr-capbtn" aria-label="${esc(T('capAria'))}" title="${esc(T('capAria'))}">📷</button>
-        <div class="w480-sp-tabs" role="tablist" aria-label="${esc(T('spTabs'))}">${tabsHtml}</div>
-        <div class="w480-sp-wx" role="group" aria-label="${esc(T('wxLabel'))}">
-          <span class="w480-sp-wx-chip"></span>
-          <button type="button" data-wx="auto" aria-pressed="true">${esc(T('wxAuto'))}</button>
-          <button type="button" data-wx="clear" aria-pressed="false">☀️ ${esc(T('wxClear'))}</button>
-          <button type="button" data-wx="rain" aria-pressed="false">🌧️ ${esc(T('wxRain'))}</button>
-          <button type="button" data-wx="festival" aria-pressed="false">🎉 ${esc(T('wxFest'))}</button>
-          <span class="w480-camgrp" role="group" aria-label="${esc(T('camReset'))}">
-            <button type="button" class="w480-cam-btn" data-cam="in" aria-label="${esc(T('camIn'))}" title="${esc(T('camIn'))}">＋</button>
-            <button type="button" class="w480-cam-btn" data-cam="out" aria-label="${esc(T('camOut'))}" title="${esc(T('camOut'))}">－</button>
-            <button type="button" class="w480-cam-btn" data-cam="reset" aria-label="${esc(T('camReset'))}" title="${esc(T('camReset'))}">↺</button>
-          </span>
+      <div class="w480-pr-churchbar w480-sp-bar w480-sp-bar2">
+        <div class="w480-sp-row1">
+          <b class="w480-pr-churchttl"></b>
+          <span class="w480-pr-churchsub"></span>
+          <span class="w480-streak"></span>
+          <div class="w480-sp-tools" role="group" aria-label="도움말·화면·소리·촬영">
+            <span class="w480-sp-tool">
+              <button type="button" class="ml-help-btn w480-sp-help" data-help="metaverse" aria-label="${esc(T('helpAria'))}" title="${esc(T('spToolHelp'))}">?</button>
+              <em class="w480-sp-tool-lb w480-tool-help">${esc(T('spToolHelp'))}</em>
+            </span>
+            <span class="w480-sp-tool">
+              <button type="button" class="w480-pr-fsbtn" aria-pressed="false" title="${esc(T('spToolScreen'))}"></button>
+              <em class="w480-sp-tool-lb w480-tool-fs">${esc(T('spToolScreen'))}</em>
+            </span>
+            <span class="w480-sp-tool">
+              <button type="button" class="w480-pr-mutebtn" aria-label="${esc(T('chMute'))}" title="${esc(T('spToolSound'))}" aria-pressed="false">🔊</button>
+              <em class="w480-sp-tool-lb w480-tool-mute">${esc(T('spToolSound'))}</em>
+            </span>
+            <span class="w480-sp-tool">
+              <button type="button" class="w480-pr-capbtn" aria-label="${esc(T('capAria'))}" title="${esc(T('spToolShot'))}">📷</button>
+              <em class="w480-sp-tool-lb w480-tool-cap">${esc(T('spToolShot'))}</em>
+            </span>
+          </div>
         </div>
-        <div class="w480-sp-sex" role="group" aria-label="${esc(T('spSex'))}">
-          <button type="button" data-sex="male" aria-pressed="true">👨<span>${esc(T('spMale'))}</span></button>
-          <button type="button" data-sex="female" aria-pressed="false">👩<span>${esc(T('spFemale'))}</span></button>
-          <button type="button" class="w480-codybtn" aria-expanded="false">👕 <span>${esc(T('avCody'))}</span></button>
+        <div class="w480-sp-row2">
+          <span class="w480-sp-lb w480-sp-placelb" data-dlb="place">${esc(T('spLbPlace'))}</span>
+          <div class="w480-sp-tabs" role="tablist" aria-label="${esc(T('spTabs'))}">${tabsHtml}</div>
+          <button type="button" class="w480-sp-gear" aria-expanded="false" aria-controls="w480SpDrawer">${esc(T('spGear'))}</button>
         </div>
-        <div class="w480-av-panel" hidden></div>
+        <div class="w480-sp-drawer" id="w480SpDrawer" hidden>
+          <div class="w480-sp-drow">
+            <span class="w480-sp-lb" data-dlb="wx">${esc(T('spLbWx'))}</span>
+            <span class="w480-sp-wx-chip"></span>
+            <div class="w480-sp-wx" role="group" aria-label="${esc(T('wxLabel'))}">
+              <button type="button" data-wx="auto" aria-pressed="true">${esc(T('wxAuto'))}</button>
+              <button type="button" data-wx="clear" aria-pressed="false">☀️ ${esc(T('wxClear'))}</button>
+              <button type="button" data-wx="rain" aria-pressed="false">🌧️ ${esc(T('wxRain'))}</button>
+              <button type="button" data-wx="festival" aria-pressed="false">🎉 ${esc(T('wxFest'))}</button>
+            </div>
+          </div>
+          <div class="w480-sp-drow">
+            <span class="w480-sp-lb" data-dlb="cam">${esc(T('spLbCam'))}</span>
+            <span class="w480-camgrp" role="group" aria-label="${esc(T('camReset'))}">
+              <button type="button" class="w480-cam-btn" data-cam="in" aria-label="${esc(T('camIn'))}" title="${esc(T('camIn'))}">＋</button>
+              <button type="button" class="w480-cam-btn" data-cam="out" aria-label="${esc(T('camOut'))}" title="${esc(T('camOut'))}">－</button>
+              <button type="button" class="w480-cam-btn" data-cam="reset" aria-label="${esc(T('camReset'))}" title="${esc(T('camReset'))}">↺</button>
+            </span>
+          </div>
+          <div class="w480-sp-drow">
+            <span class="w480-sp-lb" data-dlb="who">${esc(T('spLbWho'))}</span>
+            <div class="w480-sp-sex" role="group" aria-label="${esc(T('spSex'))}">
+              <button type="button" data-sex="male" aria-pressed="true">👨<span>${esc(T('spMale'))}</span></button>
+              <button type="button" data-sex="female" aria-pressed="false">👩<span>${esc(T('spFemale'))}</span></button>
+            </div>
+          </div>
+          <div class="w480-sp-drow w480-sp-codyrow">
+            <button type="button" class="w480-codybtn" aria-expanded="false">👕 <span>${esc(T('spLbCody'))}</span></button>
+          </div>
+          <div class="w480-av-panel" hidden></div>
+        </div>
       </div>
       <div class="w480-sp-panes">
         <div class="w480-sp-pane" data-pane="church"><div class="w480-pr-church w480-pr-church-flat"></div></div>
@@ -15236,12 +15325,20 @@
     const muteBtn = host.querySelector('.w480-pr-mutebtn');
     const capBtn = host.querySelector('.w480-pr-capbtn');
     const fsBtn = host.querySelector('.w480-pr-fsbtn');
+    const gearBtn = host.querySelector('.w480-sp-gear');
+    const drawer = host.querySelector('.w480-sp-drawer');
+    const drawerLbs = Array.prototype.slice.call(host.querySelectorAll('.w480-sp-drawer [data-dlb]'));
+    const DLB_KEY = { place: 'spLbPlace', wx: 'spLbWx', cam: 'spLbCam', who: 'spLbWho' };
+    const toolLbs = {
+      help: host.querySelector('.w480-tool-help'), fs: host.querySelector('.w480-tool-fs'),
+      mute: host.querySelector('.w480-tool-mute'), cap: host.querySelector('.w480-tool-cap'),
+    };
     const tabEls = Array.prototype.slice.call(host.querySelectorAll('.w480-sp-tabs [data-space]'));
     const sexEls = Array.prototype.slice.call(host.querySelectorAll('.w480-sp-sex [data-sex]'));
     const paneEls = Array.prototype.slice.call(host.querySelectorAll('.w480-sp-pane'));
     const wxEls = Array.prototype.slice.call(host.querySelectorAll('.w480-sp-wx [data-wx]'));
     const wxChip = host.querySelector('.w480-sp-wx-chip');
-    const camEls = Array.prototype.slice.call(host.querySelectorAll('.w480-sp-wx [data-cam]'));
+    const camEls = Array.prototype.slice.call(host.querySelectorAll('.w480-sp-drawer [data-cam]'));
     const codyBtn = host.querySelector('.w480-codybtn');
     const avPanel = host.querySelector('.w480-av-panel');
     const acts = {};
@@ -15378,7 +15475,13 @@
         const meta = SP_SPACES.find((s) => s.key === b.getAttribute('data-space'));
         if (sp && meta) sp.textContent = T(meta.ttl);
       });
-      if (codyBtn) { const cs = codyBtn.querySelector('span'); if (cs) cs.textContent = T('avCody'); }
+      if (codyBtn) { const cs = codyBtn.querySelector('span'); if (cs) cs.textContent = T('spLbCody'); }
+      if (gearBtn) gearBtn.textContent = T('spGear');
+      drawerLbs.forEach((el) => { const k = DLB_KEY[el.getAttribute('data-dlb')]; if (k) el.textContent = T(k); });
+      if (toolLbs.help) toolLbs.help.textContent = T('spToolHelp');
+      if (toolLbs.fs) toolLbs.fs.textContent = T('spToolScreen');
+      if (toolLbs.mute) toolLbs.mute.textContent = T('spToolSound');
+      if (toolLbs.cap) toolLbs.cap.textContent = T('spToolShot');
       if (streakEl) { const sl = T('streakDay', { n: STREAK.n }); if (streakEl.textContent !== sl) streakEl.textContent = sl; streakEl.setAttribute('data-n', String(STREAK.n)); streakEl.setAttribute('data-last', STREAK.last); }
       fsBtn.innerHTML = W.full ? '✕' : '⛶';
       fsBtn.setAttribute('aria-label', W.full ? T('chClose') : T('chFull'));
@@ -15441,6 +15544,14 @@
       switchTo(b.getAttribute('data-space'));
       spClack(0.06);
     }));
+    /* v4.11.1 · ⚙️ 설정·꾸미기 드로어 토글 — 기본 접힘, 펼쳤을 때만 날씨·카메라·성별·코디·펫 노출 */
+    if (gearBtn && drawer) gearBtn.addEventListener('click', () => {
+      const open = drawer.hidden;
+      drawer.hidden = !open;
+      gearBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      spClack(0.06);
+      requestAnimationFrame(relayout);
+    });
     /* v4.9.6 · 👨 남자 / 👩 여자 내 캐릭터 선택 — 즉시 모든 공간 3D/2D 리그에 반영 */
     sexEls.forEach((b) => b.addEventListener('click', () => {
       const v = spSetSex(b.getAttribute('data-sex'));
@@ -15453,12 +15564,16 @@
       if (e.key === 'Escape' && W.full) { setFull(false); }
     }
     window.addEventListener('keydown', onKey);
-    /* ══ v4.10.2 · 💬 내 머리 위 말풍선 + 1초 리액션 바 (3D 뷰 바로 아래) ══ */
-    const SAY_QUICK = ['sayGaja', 'sayHelp', 'sayRamen', 'sayAmen'];
+    /* ══ v4.10.2 · 💬 내 머리 위 말풍선 + 1초 리액션 바 (3D 뷰 바로 아래) ══
+       v4.11.1 · 🙏 5대 공간별 4번째 빠른 리액션 — 예배당 아멘 · 법당 성불 · 트레이딩룸 익절각 · 화성 투더문 · 한강 버티자 */
+    const SAY_QUICK_BASE = ['sayGaja', 'sayHelp', 'sayRamen'];
+    const SAY_FOURTH = { church: 'sayAmen', temple: 'saySungbul', trading: 'sayProfit', mars: 'sayToTheMoon', hangang: 'sayEndure' };
     const sayBars = [];
+    const zoneLbs = [];
     const SPEECH = { txt: '', at: 0, space: '' };
-    /* v4.10.6 · 📣 NPC 떼창 — 1초 리액션(가즈아·살려줘·라면각·아멘)을 누르면 주변 NPC 전원이 0.1~0.6초 시차로 반응 */
-    const SAY_CHORUS = { sayGaja: 'gaja', sayHelp: 'help', sayRamen: 'ramen', sayAmen: 'amen' };
+    /* v4.10.6 · 📣 NPC 떼창 — 1초 리액션(가즈아·살려줘·라면각 + 공간별 4번째)을 누르면 주변 NPC 전원이 0.1~0.6초 시차로 반응 */
+    const SAY_CHORUS = { sayGaja: 'gaja', sayHelp: 'help', sayRamen: 'ramen', sayAmen: 'amen', saySungbul: 'sungbul', sayProfit: 'profit', sayToTheMoon: 'tomoon', sayEndure: 'endure' };
+    function sayQuickKeys(space) { return SAY_QUICK_BASE.concat([SAY_FOURTH[space] || 'sayAmen']); }
     function triggerChorus(kind) {
       const a = acts[W.cur];
       if (!a || !a.chorus) return null;
@@ -15466,20 +15581,25 @@
     }
     function chorusFromText(txt) {
       const s = String(txt || '');
-      if (/가즈아|가자|to the moon|冲啊|いけー/i.test(s)) return 'gaja';
+      if (/성불|나무아미타불|nirvana|成佛|成仏/i.test(s)) return 'sungbul';
+      if (/익절|차익\s*실현|take.?profit|止盈|利確/i.test(s)) return 'profit';
+      if (/투더문|달\s*지나\s*화성|to the moon|10만불|冲上月球|トゥ・ザ・ムーン/i.test(s)) return 'tomoon';
+      if (/버티|수온|hold on|撑住|頑張ろう/i.test(s)) return 'endure';
+      if (/가즈아|가자|冲啊|いけー/i.test(s)) return 'gaja';
       if (/살려|save me|救命|助けて/i.test(s)) return 'help';
       if (/라면|ramen|吃面|ラーメン/i.test(s)) return 'ramen';
       if (/아멘|amen|阿门|アーメン/i.test(s)) return 'amen';
       return '';
     }
-    function sayBarHtml() {
-      return '<div class="w480-saybar">' +
+    function sayBarHtml(space) {
+      return '<div class="w480-saybar" data-space="' + esc(space) + '">' +
+        '<div class="w480-zone-lb" data-zlb="say">' + esc(T('spLbSay')) + '</div>' +
         '<form class="w480-sayform" autocomplete="off">' +
           '<input class="w480-sayinp" type="text" maxlength="40" autocomplete="off" enterkeyhint="send" data-i18n-skip placeholder="' + esc(T('sayPh')) + '" aria-label="' + esc(T('sayPh')) + '">' +
           '<button type="submit" class="w480-saysend">' + esc(T('saySend')) + '</button>' +
         '</form>' +
         '<div class="w480-sayquick" role="group" aria-label="' + esc(T('sayQuickAria')) + '">' +
-          SAY_QUICK.map((k) => '<button type="button" data-sayq="' + k + '">' + esc(T(k)) + '</button>').join('') +
+          sayQuickKeys(space).map((k) => '<button type="button" data-sayq="' + k + '">' + esc(T(k)) + '</button>').join('') +
         '</div></div>';
     }
     function sendSpeech(txt) {
@@ -15498,13 +15618,24 @@
       return tx;
     }
     paneEls.forEach((pane) => {
+      const space = pane.getAttribute('data-pane') || 'church';
       const st = pane.querySelector('.w480-sp-ctl, .w480-pr-ctl');
       if (!st) return;
       const wrap = document.createElement('div');
-      wrap.innerHTML = sayBarHtml();
+      wrap.innerHTML = sayBarHtml(space);
       const bar = wrap.firstChild;
-      st.parentNode.insertBefore(bar, st);
+      /* v4.11.1 · 트레이딩룸은 주식/코인 모드 줄 위에 말풍선 구역을 둔다 */
+      const anchor = pane.querySelector('.w480-sp-modes') || st;
+      st.parentNode.insertBefore(bar, anchor);
       sayBars.push(bar);
+      const zbSay = bar.querySelector('.w480-zone-lb'); if (zbSay) zoneLbs.push(zbSay);
+      /* v4.11.1 · ✨ 행동 구역 라벨 — 일반 액션 버튼 묶음 바로 위 */
+      const actLb = document.createElement('div');
+      actLb.className = 'w480-zone-lb w480-zone-act';
+      actLb.setAttribute('data-zlb', 'act');
+      actLb.textContent = T('spLbAct');
+      st.parentNode.insertBefore(actLb, st);
+      zoneLbs.push(actLb);
       const form = bar.querySelector('.w480-sayform');
       const inp = bar.querySelector('.w480-sayinp');
       form.addEventListener('submit', (e) => { e.preventDefault(); const tx = sendSpeech(inp.value); if (tx) { inp.value = ''; const ck = chorusFromText(tx); if (ck) triggerChorus(ck); } });
@@ -15545,7 +15676,7 @@
           box.insertBefore(hd, box.firstChild);
         }
         const lb = hd.querySelector('.w480-minigame-lb');
-        if (lb) lb.textContent = '🎮 ' + T('miniGame');
+        if (lb) lb.textContent = T('spLbGame');
       });
     }
     try { buildMiniGames(); } catch (err) { try { console.error('minigame build fail: ' + err); } catch (_) {} }
@@ -15557,7 +15688,8 @@
         const qg = bar.querySelector('.w480-sayquick'); if (qg) qg.setAttribute('aria-label', T('sayQuickAria'));
         Array.prototype.forEach.call(bar.querySelectorAll('[data-sayq]'), (b) => { b.textContent = T(b.getAttribute('data-sayq')); });
       });
-      miniLabels.forEach((lb) => { lb.textContent = '🎮 ' + T('miniGame'); });
+      zoneLbs.forEach((el) => { el.textContent = T(el.getAttribute('data-zlb') === 'say' ? 'spLbSay' : 'spLbAct'); });
+      miniLabels.forEach((lb) => { lb.textContent = T('spLbGame'); });
     }
     /* ══ v4.10.4 · ★ 내 3D 아바타 이름표 위 황금 별 1~5개 (텍스트 칭호 제거) ══ */
     function paintStars() {
@@ -16028,7 +16160,19 @@
       notices: () => NOTICES,
       openNotice() { return openNoticeModal(); },
       get photoStamp() { return SP_STAMP.last; },
-      openStyle(on) { if (avPanel) { avPanel.hidden = !on; if (codyBtn) codyBtn.setAttribute('aria-expanded', on ? 'true' : 'false'); } },
+      openStyle(on) {
+        if (!avPanel) return;
+        if (on && drawer) { drawer.hidden = false; if (gearBtn) gearBtn.setAttribute('aria-expanded', 'true'); }
+        avPanel.hidden = !on; if (codyBtn) codyBtn.setAttribute('aria-expanded', on ? 'true' : 'false');
+      },
+      /* v4.11.1 · ⚙️ 설정·꾸미기 드로어 열기/닫기 */
+      drawer(on) {
+        if (!drawer) return false;
+        const open = on === undefined ? drawer.hidden : !!on;
+        drawer.hidden = !open; if (gearBtn) gearBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        requestAnimationFrame(relayout);
+        return open;
+      },
       get style() { return avLoadStyle(); },
       get streak() { return { n: STREAK.n, last: STREAK.last, label: T('streakDay', { n: STREAK.n }) }; },
       setMarket(dir) { const d = Number(dir) > 0 ? 1 : Number(dir) < 0 ? -1 : 0; SP_MOOD.manual = true; SP_MOOD.dir = d; SP_MOOD.pct = d === 0 ? 0 : d; return d; },
@@ -16045,6 +16189,11 @@
           notice: { latest: NOTICE_LATEST, read: noticeReadVer(), unread: noticeUnread(), count: NOTICES.length },
           minigames: Array.prototype.map.call(host.querySelectorAll('.w480-sp-pane [data-minigame]'), (b) => ({ space: b.getAttribute('data-minigame'), label: ((b.querySelector('.w480-minigame-lb') || {}).textContent || '').trim(), btn: ((b.querySelector('.w480-actbtn, .w480-guess-open') || {}).textContent || '').trim() })),
           saybars: sayBars.length,
+          /* v4.11.1 · 🧭 3D UI — 접이식 드로어 + 공간별 4번째 리액션 + 하단 3구역 라벨 */
+          drawerOpen: !!(drawer && !drawer.hidden),
+          reaction: { key: SAY_FOURTH[W.cur] || 'sayAmen', label: T(SAY_FOURTH[W.cur] || 'sayAmen'), kind: SAY_CHORUS[SAY_FOURTH[W.cur] || 'sayAmen'] || 'amen', keys: sayQuickKeys(W.cur) },
+          zoneLabels: zoneLbs.map((el) => ({ key: el.getAttribute('data-zlb'), txt: (el.textContent || '').trim() })),
+          chorusSay: CHORUS_SAY,
           weather: { pref: WX.pref, eff: WX.eff, kospi: WX.kospi, btc: WX.btc, pct: WX.pct, src: WX.src, host: host.dataset.weather || '' },
           streak: { n: STREAK.n, last: STREAK.last, label: T('streakDay', { n: STREAK.n }) },
           market: { dir: SP_MOOD.dir, pct: SP_MOOD.pct, src: SP_MOOD.src },
@@ -16052,7 +16201,7 @@
           tabs: tabEls.map((b) => ({ key: b.getAttribute('data-space'), on: b.classList.contains('on'), txt: b.textContent.trim() })),
           church,
           temple: (() => { const g = (acts.temple.getState ? acts.temple.getState() : null) || { bows: acts.temple.st.bows, lit: acts.temple.st.lit, med: acts.temple.st.med, bub: acts.temple.st.bub }; return Object.assign({}, g, { bows: acts.temple.st.bows, lit: acts.temple.st.lit, med: acts.temple.st.med, bub: acts.temple.st.bub }); })(),
-          trading: { mode: acts.trading.st.mode, rows: acts.trading.st.rows.map((r) => ({ key: r.key, name: r.name, p: r.p, pc: r.pc, n: r.series.length, last: r.series.length ? r.series[r.series.length - 1] : null })), sit: acts.trading.st.sit, sleep: acts.trading.st.sleepOn, act: acts.trading.st.act, ramen: acts.trading.st.ramenT > 0, coffee: acts.trading.st.coffeeT > 0, liveAt: acts.trading.st.liveAt, liveN: acts.trading.st.liveN, loaded: acts.trading.st.loaded, loading: acts.trading.st.loading },
+          trading: { mode: acts.trading.st.mode, rows: acts.trading.st.rows.map((r) => ({ key: r.key, name: r.name, p: r.p, pc: r.pc, n: r.series.length, last: r.series.length ? r.series[r.series.length - 1] : null })), sit: acts.trading.st.sit, sleep: acts.trading.st.sleepOn, act: acts.trading.st.act, ramen: acts.trading.st.ramenT > 0, coffee: acts.trading.st.coffeeT > 0, liveAt: acts.trading.st.liveAt, liveN: acts.trading.st.liveN, loaded: acts.trading.st.loaded, loading: acts.trading.st.loading, bub: acts.trading.st.bub, chorus: (() => { try { const g = acts.trading.getState ? acts.trading.getState() : null; return g ? g.chorus : null; } catch (_) { return null; } })() },
           hangang: (() => { const g = (acts.hangang.getState ? acts.hangang.getState() : null) || { temp: acts.hangang.st.temp, where: acts.hangang.st.tempWhere, rail: acts.hangang.st.railOn, act: acts.hangang.st.act, ramen: acts.hangang.st.ramenT > 0 }; g.where = acts.hangang.st.tempWhere; g.rail = !!acts.hangang.st.railOn; g.act = acts.hangang.st.act; g.ramen = acts.hangang.st.ramenT > 0; return g; })(),
           mars: (() => { try { return acts.mars.getState ? acts.mars.getState() : null; } catch (_) { return null; } })(),
         };

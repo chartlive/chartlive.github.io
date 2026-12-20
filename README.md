@@ -18,6 +18,37 @@
 ![캡처 — 상세 차트(1080px PNG)](screenshots/v423-cap-chart.png)
 ![캡처 공유 모달](screenshots/v423-modal-390x844.png)
 
+## v4.11.1 🌍 한글 메인+다국어 SEO · 🎨 금색 아이콘 통일 · 📜 뉴스 탭 스크롤 유지 · 🙏 공간별 리액션 · 🧭 3D UI 정리 (2026-12-20)
+
+![v4.11.1 라이브 — 🧭 메타버스 3D UI 정리: 상단 2줄(헤더+📍 장소·⚙️ 설정·꾸미기) · 하단 💬 말풍선·리액션 / ✨ 행동 / 🎮 미니게임](screenshots/v4111-live-meta-clean.png)
+![v4.11.1 라이브 — ⚙️ 설정·꾸미기 드로어를 펼친 모습(날씨·카메라·캐릭터·👕 코디·펫)](screenshots/v4111-live-meta-drawer.png)
+![v4.11.1 라이브 — 🪷 법당에서 4번째 리액션 '성불' 클릭 → NPC 떼창(성불하세요!·나무아미타불·연꽃 피워요) 합장 모션](screenshots/v4111-live-temple-react.png)
+
+- **① 🌍 한글 메인 + 영·일·중 다국어 SEO**: `[#98903]` `[#98923]` `[#98938]`
+  - 메인 루트(`https://chartlive.github.io/`)는 `<html lang="ko">` · 한글 `<title>마켓라이브 · 실시간 코스피·미장·선물·코인·환율</title>` · 한글 description · `og:locale=ko_KR` · `og:site_name=마켓라이브` · `og:title`/`og:description`/`twitter:title`/`twitter:description` 전부 한글 기본. JSON-LD `WebSite`+`WebApplication` `name:"마켓라이브"` · `alternateName:["MarketLive","マーケットライブ","市场直播"]` · `inLanguage:"ko-KR"`.
+  - `hreflang` 5개 상호 연결(ko `/` · en `/en/` · ja `/ja/` · zh `/zh/` · x-default `/`), `canonical` 자기 자신.
+  - 정적 다국어 진입 페이지 `/en/index.html` · `/ja/index.html` · `/zh/index.html` — 각 언어 `lang`/`title`/`description`/`og:*`/`twitter:*`/`hreflang`/`canonical` + 검색엔진이 읽는 해당 언어 소개 본문 + **`/?lang=en|ja|zh`** 앱으로 들어가는 버튼(텍스트 보존, 메타 리프레시 없음).
+  - 앱 언어 기본값: URL `?lang=` > `localStorage ml.lang` > **한국어(`ko`)** — 저장된 언어가 없으면 브라우저 언어와 무관하게 항상 한글. `?lang=` 으로 들어오면 저장되어 이어진다. 기존 `KO/EN/中文/日本語` 전환 버튼은 그대로.
+  - `manifest.json`(신규 · `manifest.webmanifest` 와 동일 사본) `lang:"ko"` · `name/short_name:"마켓라이브"` · `sitemap.xml` 루트+en+ja+zh+기존 페이지 `lastmod 2026-12-20` 최신화.
+- **② 🎨 전 플랫폼 금색 마켓라이브 아이콘 통일**: `[#98913]` `[#98918]`
+  - 구글 검색 파란 지구본 대신 금색 마켓라이브 로고: `/favicon.ico`(16/32/48 멀티 ICO) · `/icons/icon-16·32·48·96·192·512.png` · `/icons/apple-touch-icon.png`(180) · `/icons/og-share.png`(1200×630 · 금색 로고 + 한글 **`마켓라이브`** 타이틀).
+  - `<head>` 에 `<link rel="icon">`(16~512) · `<link rel="shortcut icon">` · `<link rel="apple-touch-icon">`(180) · `og:image`/`twitter:image` 절대 URL(`https://chartlive.github.io/icons/og-share.png?v=4.11.1`) 연결, `manifest` 아이콘도 4.11.1 로 교체.
+  - **[#99166] PWA 스플래시 흰 테두리 제거**: `icon-192` · `icon-512` · `icon-maskable-512` · `apple-touch-icon` **전부 투명 픽셀 0 · #0B111E 불투명 풀블리드**, `icon-maskable-512.png` 로고는 **중앙 62% 안전 원**(반지름 28.5%) 안에 배치하고 바깥은 끝까지 `#0B111E`. `manifest.json` `background_color`/`theme_color` `#0b111e` · `purpose:"any"`(192/512)와 `purpose:"maskable"`(icon-maskable-512) 별도 항목(`"any maskable"` 혼용 없음) · `index.html` `<meta name="theme-color" content="#0b111e">` + 최상단 인라인 `background:#0b111e`(`#splashBg`).
+  - ⚠️ 삼성 인터넷(PWA)은 기존 앱 아이콘 삭제 후 재설치해야 새 스플래시 아이콘이 반영됩니다.
+- **③ 📜 뉴스 `Top10` 펼친 채 `국내/해외/코인` 탭 전환 시 스크롤 점프 수정**: `[#99021]`
+  - 뉴스 서브탭 클릭 핸들러의 `appScrollTo(0, true)` 제거 → `newsHoldScroll()` 이 재렌더 중 목록 최소 높이를 보존하고 렌더 직후 + `requestAnimationFrame` 2회까지 원래 `scrollTop` 을 그대로 복원. Top10 을 펼친 상태에서 국내 → 해외 → 코인을 눌러도 스크롤 점프 0.
+- **④ 🙏 공간별 4번째 빠른 리액션 버튼 맞춤 변경**: `[#99036]`
+  - 예배당 `🙏 아멘`(NPC: `아멘!`·`할렐루야!`·`주님 믿습니다` + 합장) · 법당 `🪷 성불`(NPC: `성불하세요!`·`나무아미타불`·`반등 기원!` + 합장) · 트레이딩룸 `📈 익절각`(NPC: `익절 가자!`·`원칙 매매!` + 환호) · 화성 `🚀 투더문`(NPC: `달 지나 화성!`·`10만불!`·`산소 아껴!` + 점프) · 한강 `🌊 버티자`(NPC: `수온 괜찮아!`·`같이 버티자!` + 응원).
+  - 아멘 떼창에서 타 종교 표현(`성불하자`·`부처님 아멘`) 제거 — 예배당은 기독교 표현만. 트레이딩룸은 NPC가 없어 내 캐릭터가 환호 포즈(`cheer`)와 함께 공간 맞춤 대사를 말풍선으로 이어서 외친다.
+- **⑤ 🧭 메타버스 3D UI 깔끔 정리**: `[#99044]`
+  - 상단 2줄: 헤더 줄(공간명 · `🔥 N일` · 라벨/툴팁 정리된 `도움말 / 화면 / 소리 / 촬영`) + `📍 장소` 줄(`예배당·법당·트레이딩룸·화성·한강` + 우측 **`⚙️ 설정·꾸미기`** 토글, **기본 접힘**).
+  - `⚙️ 설정·꾸미기` 드로어: `🌤️ 날씨`(자동/맑음/비/축제 + 실시간 칩) · `🎥 카메라`(＋/－/↺) · `👤 캐릭터`(남자/여자) · `👕 코디·펫`(코디 패널 · 펫 5종) — 이름표 줄로 정돈.
+  - 하단 3구역 소제목: **`💬 말풍선 · 리액션`**(입력창 + 공간 맞춤 4종 리액션) / **`✨ 행동`**(무릎 꿇기·촛불·라면 등 일반 액션) / **`🎮 미니게임`**(황금 말씀 함·목탁 리듬·로켓 등).
+  - 기존 기능(펫·코디·날씨·줌·전체화면·소리·캡처·멀티플레이어·별 오라·그만하기) 100% 유지.
+- **버전**: `app.js v4.11.1` · `index.html ?v=4.11.1` · `sw.js ml-v4.11.1` · `v480_widgets.js 4.11.1` · 공지 타임라인 최신 `v4.11.1`.
+- **검수** (`tests/verify_v4111.py`, 390×844): 정적 + 로컬/라이브 각 **PASS 70 · FAIL 0** · JS 예외 0 · 사이트 리소스 오류 0 · 가로 넘침 0.
+  - 한글 기본 lang/title/og/hreflang/JSON-LD · `/en/` `/ja/` `/zh/` HTTP 200 + 언어별 메타 + CTA `/?lang=` → 앱 언어 전환 · favicon.ico/icon-48/96/192/512/og-share HTTP 200 + 실크기 · 전 아이콘 불투명 #0B111E + maskable 62% 안전 원 · manifest purpose 분리 · 뉴스 Top10 펼친 후 국내→해외→코인 스크롤 점프 0 · 5대 공간 4번째 리액션 문구·떼창·모션 · 상단 2줄 접힘/드로어 펼침/하단 3구역 라벨.
+
 ## v4.10.6 🐾 미니 펫 4종 · 📣 NPC 떼창 · ✨ 별 오라 · 🔥 출석 불꽃 · ★ NPC 별 · 🚪 그만하기 (2026-12-20)
 
 ![v4.10.6 라이브 — 🐾 미니 펫(황소)이 뒤따라오고 ✨ 5별 전설 황금 오라가 빛난다](screenshots/v4106-live-pet-aura.png)
