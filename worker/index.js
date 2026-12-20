@@ -4470,30 +4470,11 @@ async function shortSave(env, body) {
   try { await env.KIS_KV.put('short:' + code, JSON.stringify(out), { expirationTtl: SHORT_TTL }); } catch (_) { return { ok: false, error: 'kv put fail' }; }
   return { ok: true, code, reused, path: '/s/' + code, shortUrl: SHORT_BASE + '/s/' + code };
 }
-/* v1.9.19 · 📲 공유 링크 앱 열기 — 안드로이드 크롬/인앱 브라우저에서 intent:// 로 설치된 마켓라이브 앱(PWA)을 바로 열고,
-   못 열면 브라우저 링크로 떨어진다. OG 미리보기 메타(카톡·X·페이스북 스크래퍼)는 그대로 유지. */
-function appIntent(link) {
-  const u = String(link || SITE_URL);
-  const m = /^https?:\/\/(.*)$/i.exec(u);
-  const rest = (m ? m[1] : 'marketlive.kr/');
-  return 'intent://' + rest + '#Intent;scheme=https;' + 'S.browser_fallback_url=' + encodeURIComponent(u) + ';end';
-}
 function shareHtml(o) {
   const title = escHtmlShare(o.title);
   const desc = escHtmlShare(o.desc);
   const img = escHtmlShare(o.image);
   const link = escHtmlShare(o.link);
-  const appOpen = !!o.appLink;
-  const appLink = appOpen ? escHtmlShare(o.appLink) : '';
-  const intent = appOpen ? escHtmlShare(appIntent(o.appLink)) : '';
-  const appBtns = appOpen
-    ? '<a id="mlOpenApp" class="ml-open-app" href="' + intent + '" data-fallback="' + appLink + '" rel="noopener" ' +
-        'style="display:block;text-align:center;padding:15px 22px;border-radius:14px;background:#2f6df6;color:#fff;text-decoration:none;font-weight:800;font-size:17px;box-shadow:0 8px 24px rgba(47,109,246,.38)">📲 마켓라이브 앱에서 열기</a>' +
-        '<a id="mlOpenWeb" href="' + appLink + '" rel="noopener" ' +
-        'style="display:block;text-align:center;margin-top:10px;padding:12px 18px;border-radius:14px;border:1px solid #2b3b5c;color:#cfe0ff;text-decoration:none;font-weight:700;font-size:14px">브라우저에서 열기 →</a>' +
-        '<p style="color:#7f92b4;font-size:12px;line-height:1.5;margin:12px 0 0;text-align:center">앱을 설치했다면 위 버튼으로 앱이 바로 열려요.<br>카톡 안에서는 자동으로 앱이 열리지 않으니 버튼을 눌러 주세요.</p>' +
-        '<script>(function(){var a=document.getElementById("mlOpenApp");if(!a)return;if(!/Android/i.test(navigator.userAgent)){a.href=a.getAttribute("data-fallback");}})();</script>'
-    : '';
   return '<!doctype html><html lang="ko"><head><meta charset="utf-8">' +
     '<title>' + title + '</title>' +
     '<meta name="viewport" content="width=device-width,initial-scale=1">' +
@@ -4513,7 +4494,7 @@ function shareHtml(o) {
     '<div style="font-size:13px;letter-spacing:.08em;color:#8fa3c8">마켓라이브 · 실시간 시세</div>' +
     '<h1 style="font-size:22px;line-height:1.35;margin:10px 0 12px">' + title + '</h1>' +
     (desc ? '<p style="color:#b9c7e0;margin:0 0 18px">' + desc + '</p>' : '') +
-    (appBtns || ('<a href="' + link + '" style="display:inline-block;padding:13px 20px;border-radius:999px;background:#2f6df6;color:#fff;text-decoration:none;font-weight:700">기사 열기 →</a>')) +
+    '<a href="' + link + '" style="display:inline-block;padding:13px 20px;border-radius:999px;background:#2f6df6;color:#fff;text-decoration:none;font-weight:700">기사 열기 →</a>' +
     '<p style="color:#7f92b4;font-size:12px;margin-top:22px">' + escHtmlShare(o.publisher || '') + '</p>' +
     '</div></body></html>';
 }
@@ -6932,7 +6913,7 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders() });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.9.19', site: '4.9.9q', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.9.20', site: '4.9.9q', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           kv: !!env.KIS_KV, ai: !!env.AI, aiModel: AI_OK_MODEL || '', aiPromptVer: AI_PROMPT_VER, gemini: geminiKeys(env).length, plazaAdmin: !!env.PLAZA_ADMIN_PIN,
           feats: ['hangang', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'plaza/admin', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'prayer/seeds', 'translate', 'ai/chat', 'share', 'report/daily', 'report/cron', 'short', 'report/v484', 'report/8slot', 'report/live', 'report/list', 'fut_intraday', 'fut_night', 'fut_night_close', 'cftc', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'hk_spark'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
@@ -7876,9 +7857,8 @@ export default {
             { status: 404, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
         }
         const appLink = SITE_URL + '?nav=news&article=' + encodeURIComponent(rec.u);
-        /* v1.9.19 · 사람·일반 브라우저 → 302 대신 ‘앱에서 열기’ 버튼이 있는 안내 HTML(200).
-           카톡 인앱 브라우저는 자동 앱 실행을 막으므로, 버튼(intent:// · 앱 설치 시 1탭으로 앱 열림)을 보여 준다.
-           봇에게는 예전처럼 OG 메타만 담은 HTML(200) — 302 는 여전히 금지. */
+        /* 사람·일반 브라우저 → 앱으로 즉시 이동(봇에게는 절대 302 금지) */
+        if (!isBot) return new Response(null, { status: 302, headers: { location: appLink, 'cache-control': 'no-store' } });
         let title = rec.t || '', desc = '', image = shareImgOk(rec.i) ? rec.i : '', pub = rec.s || '';
         try { pub = pub || (new URL(rec.u)).hostname.replace(/^www\./, ''); } catch (_) {}
         /* v4.8.26 · 제목이 이미 저장돼 있어도 사진이 비어 있으면 원문 메타(og:image)를 확인한다 —
@@ -7894,8 +7874,8 @@ export default {
           }
         }
         /* rec.i·원문 사진 둘 다 없을 때만 shareImg 가 SHARE_FALLBACK_IMG(og-banner)를 돌려준다 */
-        return new Response(shareHtml({ title: (title || '마켓라이브 뉴스').slice(0, 120), desc: brandDesc(desc || '실시간 시세·수급·차트와 함께 보기'), image: shareImg(image), link: appLink, publisher: pub, appLink: isBot ? '' : appLink }),
-          { status: 200, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300', 'x-share': isBot ? 'short' : 'short-open' } });
+        return new Response(shareHtml({ title: (title || '마켓라이브 뉴스').slice(0, 120), desc: brandDesc(desc || '실시간 시세·수급·차트와 함께 보기'), image: shareImg(image), link: appLink, publisher: pub }),
+          { status: 200, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300', 'x-share': 'short' } });
       }
 
       /* ── v1.7.0 · 🔗 공유 미리보기 — 봇은 OG HTML, 사람은 앱 딥링크로 302 ── */
