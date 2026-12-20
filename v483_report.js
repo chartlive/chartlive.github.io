@@ -3,15 +3,15 @@
    ─ 홈 상단(AI 증시 비서 위) 배너 + #reportModal + 3종 공유(텍스트 복사/카드 이미지/링크)
    ─ 데이터: 워커 GET /report/daily?type=latest|pre|noon|pm|close|uspre|us1|us2|usclose|urgent&date=&refresh=
             워커 GET /report/live → 상단 지표 8칸 실시간 스냅샷 (KV 14일 캐시 + 20초 메모)
-   ─ 딥링크: https://chartlive.github.io/?nav=report → 리포트 모달 자동 오픈 (최신 타임)
+   ─ 딥링크: https://marketlive.kr/?nav=report → 리포트 모달 자동 오픈 (최신 타임)
    ─ 공개 API · window.ML_V483
        version, open(type?, date?), close(), isOpen(), openFromDeepLink(), state, _test
    ══════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '4.8.11';
+  var VERSION = '4.11.4';
   var WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
-  var DEEPLINK = 'https://chartlive.github.io/?nav=report';
+  var DEEPLINK = 'https://marketlive.kr/?nav=report';
   var CACHE_KEY = 'ml.v485.latest';
   var LIVE_TTL = 60e3;
 
@@ -57,6 +57,24 @@
     if (!isFinite(t)) return '';
     var d = new Date(t + 9 * 3600e3);
     return String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0');
+  }
+  /* v4.11.4 · 발행 시각을 KST 날짜·요일까지 — '옛 날짜 리포트'를 오늘 값으로 오해하지 않게 기준일을 분명히 표시 */
+  function kstPartsOfIso(iso) {
+    var t = Date.parse(iso || '');
+    if (!isFinite(t)) return null;
+    var d = new Date(t + 9 * 3600e3);
+    var p2 = function (n) { return String(n).padStart(2, '0'); };
+    return {
+      md: p2(d.getUTCMonth() + 1) + '.' + p2(d.getUTCDate()),
+      dow: '일월화수목금토'[d.getUTCDay()],
+      hm: p2(d.getUTCHours()) + ':' + p2(d.getUTCMinutes()),
+      ymd: d.getUTCFullYear() + '-' + p2(d.getUTCMonth() + 1) + '-' + p2(d.getUTCDate())
+    };
+  }
+  function kstTodayYmd() {
+    var d = new Date(Date.now() + 9 * 3600e3);
+    var p2 = function (n) { return String(n).padStart(2, '0'); };
+    return d.getUTCFullYear() + '-' + p2(d.getUTCMonth() + 1) + '-' + p2(d.getUTCDate());
   }
   function badgeText(type) {
     var m = typeMeta(type);
@@ -110,9 +128,12 @@
       badge.className = 'w483-bn-badge' + (meta.market === 'us' ? ' us' : '');
       badge.setAttribute('data-t', type);
     }
-    if (dateEl) dateEl.textContent = (r.date || '').replace(/-/g, '.');
+    /* v4.11.4 · 기준일 명확히 — 홈 배너에서도 어느 날짜 리포트인지 즉시 읽히게 */
+    if (dateEl) dateEl.textContent = String(r.date || '').slice(5).replace('-', '.') + (r.dow ? '(' + r.dow + ')' : '') + ' 기준';
     if (sum) sum.textContent = r.preview || (r.summary && r.summary[0]) || r.title || '';
-    if (at) at.textContent = (j.pending ? '최근 리포트 · ' : '') + (hmOfIso(r.generatedAt) ? hmOfIso(r.generatedAt) + ' KST 발행' : '') + (r.source === 'ai' ? ' · AI 편집' : ' · 자동 정리');
+    var kp = kstPartsOfIso(r.generatedAt);
+    var pubTxt = kp ? kp.md + '(' + kp.dow + ') ' + kp.hm + ' KST 발행' : (hmOfIso(r.generatedAt) ? hmOfIso(r.generatedAt) + ' KST 발행' : '');
+    if (at) at.textContent = (j.pending ? '최근 리포트 · ' : '') + pubTxt + (r.source === 'ai' ? ' · AI 편집' : ' · 자동 정리');
   }
 
   /* ── 모달 ─────────────────────────────────────────── */
@@ -317,7 +338,9 @@
   function metricHtml(m) {
     var cls = m.dir === 'up' ? 'up' : m.dir === 'down' ? 'down' : 'flat';
     var tail = m.pctText || (m.chgText ? '(' + m.chgText + ')' : '');
-    var sub = m.sub && m.sub !== '美 전일' && m.sub !== '美' && m.sub !== '국내' ? '<span class="w483-mc-sub">' + esc(m.sub) + '</span>' : '';
+    /* v4.11.4 · 코스피200 선물 기준 배지 — '야간' → '야간 마감', '정규' → '정규장' (옛 캐시 리포트도 동일 표기) */
+    var subRaw = m.key === 'kospi200f' ? (m.sub === '야간' ? '야간 마감' : m.sub === '정규' ? '정규장' : m.sub) : m.sub;
+    var sub = subRaw && subRaw !== '美 전일' && subRaw !== '美' && subRaw !== '국내' ? '<span class="w483-mc-sub">' + esc(subRaw) + '</span>' : '';
     return '<div class="w483-mc' + (m.live ? ' w483-mc-live' : '') + '">'
       + '<span class="w483-mc-l">' + esc(m.label) + '</span>'
       + '<b class="w483-mc-v">' + esc(m.value) + '</b>'
@@ -728,13 +751,20 @@
     var r = j.report;
     state.cur = j;
     var dateLbl = $('#reportDateLbl');
-    if (dateLbl) dateLbl.textContent = (r.dateLabel || r.date) + (r.typeLabel ? ' · ' + r.typeLabel : '');
+    if (dateLbl) dateLbl.textContent = '기준일 ' + (r.dateLabel || r.date) + (r.typeLabel ? ' · ' + r.typeLabel : '');
     renderTabs();
     var body = $('#reportBody');
     if (!body) return;
     var html = '';
     var allM = r.metrics || [];
     html += '<div class="w483-live" id="reportLiveLbl" hidden></div>';
+    /* v4.11.4 · 오늘 날짜가 아닌 리포트면 상단에 기준일 안내를 띄운다 (옛 날짜 값을 오늘 값으로 오해 방지) */
+    var kpS = kstPartsOfIso(r.generatedAt);
+    var todayY = kstTodayYmd();
+    if (r.date && r.date !== todayY) {
+      html += '<div class="w483-stalebasis" id="reportStaleBasis">📅 이 리포트는 <b>' + esc(r.dateLabel || r.date) + '</b> 기준 · '
+        + esc(kpS ? kpS.md + '(' + kpS.dow + ') ' + kpS.hm : hmOfIso(r.generatedAt)) + ' KST 발행 리포트예요 (오늘 ' + esc(todayY.slice(5).replace('-', '.')) + ' 기준 아님)</div>';
+    }
     html += '<div class="w483-metrics" id="reportMetrics">' + visibleMetrics(r).map(metricHtml).join('') + '</div>';
     if (allM.length > 12) {
       html += '<button type="button" class="w483-more" id="reportMetricsMore">' + (state.metricsAll ? '지표 접기 ▴' : '지표 더 보기 (' + allM.length + ') ▾') + '</button>';
@@ -754,7 +784,7 @@
       }).join('') + '</div>';
     }
     html += '<p class="w483-note">' + (r.source === 'ai' ? '🤖 Workers AI 편집 · ' : '⚙️ 수집 수치 자동 정리 · ')
-      + esc((hmOfIso(r.generatedAt) || '') + ' KST 기준') + ' · 수치는 실시간 수집 시점 기준이며 투자 판단의 책임은 본인에게 있습니다.</p>';
+      + esc((r.date ? r.date.replace(/-/g, '.') + ' ' : '') + (hmOfIso(r.generatedAt) || '') + ' KST 발행 기준') + ' · 수치는 발행 시점 수집 기준이며 투자 판단의 책임은 본인에게 있습니다.</p>';
     body.innerHTML = html;
     body.scrollTop = 0;
     var moreBtn = $('#reportMetricsMore');
@@ -1308,7 +1338,7 @@
       p.hline(PAD, cy, CW, 'rgba(255,255,255,0.12)');
       cy += 38;
       p.text(PAD, cy, '실시간 차트·수급 →', F(850, 24), BLUE);
-      p.text(W - PAD, cy, 'chartlive.github.io/?nav=report', F(800, 24), TX, 'right');
+      p.text(W - PAD, cy, 'marketlive.kr/?nav=report', F(800, 24), TX, 'right');
       cy += 30;
       p.text(PAD, cy, '마켓라이브 · 무료 공개 시세 기반 · 투자 판단의 책임은 본인에게 있습니다', F(650, 19), TX3);
       cy += PAD - 14;

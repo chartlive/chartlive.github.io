@@ -48,6 +48,9 @@
 .w480-hd-t small{ font-size:10.5px; font-weight:600; color:var(--w480-tx3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .w480-live{ display:inline-flex; align-items:center; gap:4px; flex:0 0 auto; font-size:9px; font-weight:800; letter-spacing:.5px; color:var(--live, #ff4d5f); background:rgba(255,77,95,.12); border-radius:6px; padding:2px 6px; }
 .w480-live i{ width:4px; height:4px; border-radius:50%; background:currentColor; animation:w480-pulse 1.6s infinite; }
+/* v4.11.4 · 휴장·주말 AI 비서 배지 '마감' — 빨강 실시간 대신 차분한 회색, 점멸 없음 */
+.w480-live.shut{ color:var(--tx-3); background:color-mix(in srgb, var(--tx-3) 14%, transparent); border-color:color-mix(in srgb, var(--tx-3) 32%, transparent); }
+.w480-live.shut i{ animation:none; opacity:.85; }
 @keyframes w480-pulse{ 0%,100%{opacity:1} 50%{opacity:.3} }
 .w480-badge{ flex:0 0 auto; font-size:9.5px; font-weight:800; letter-spacing:.2px; color:var(--w480-tx2); background:var(--w480-card2); border:1px solid var(--w480-line); border-radius:7px; padding:2.5px 6px; white-space:nowrap; }
 .w480-badge.up{ color:var(--w480-up); background:color-mix(in srgb, var(--w480-up) 12%, transparent); border-color:color-mix(in srgb, var(--w480-up) 28%, transparent); }

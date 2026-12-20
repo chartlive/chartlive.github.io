@@ -9,7 +9,7 @@
 
 const KIS_BASE = 'https://openapi.koreainvestment.com:9443';
 /* ── 오리진 잠금 : 우리 사이트에서만 브라우저 API 를 부를 수 있다 ──
-   허용 = chartlive.github.io · dannyyoon7.github.io(깃허브 리다이렉트) · marketlive.kr / www.marketlive.kr(사용자 도메인 · https 전용) · 로컬 테스트(localhost / 127.0.0.1)
+   허용 = 구 도메인(301 호환 · ALLOWED_ORIGINS) · dannyyoon7.github.io(깃허브 리다이렉트) · marketlive.kr / www.marketlive.kr(사용자 도메인 · https 전용) · 로컬 테스트(localhost / 127.0.0.1)
    ※ 2026-12-20 GitHub Pages HTTPS 인증서 발급 + Enforce HTTPS 활성화 완료 → 임시 응급 허용(http://marketlive.kr · http://www.marketlive.kr) 제거(v1.9.15).
    Origin 헤더가 아예 없는 호출(curl·서버·워커 자체)은 브라우저가 아니므로 통과시키고 CORS 헤더만 붙이지 않는다. */
 const ALLOWED_ORIGINS = ['https://chartlive.github.io', 'https://dannyyoon7.github.io', 'https://marketlive.kr', 'https://www.marketlive.kr'];
@@ -2455,7 +2455,7 @@ async function cftcFetchOne(code) {
   try {
     const r = await fetch(CFTC_API + '?' + qs, {
       signal: ctl.signal,
-      headers: { accept: 'application/json', 'user-agent': 'MarketLive/4.8.23 (+https://chartlive.github.io)' },
+      headers: { accept: 'application/json', 'user-agent': 'MarketLive/4.11.4 (+https://marketlive.kr)' },
     });
     if (!r.ok) throw new Error('cftc ' + r.status);
     const arr = await r.json();
@@ -4112,10 +4112,10 @@ async function aiChat(env, query, lang, contextData) {
    ─ 카톡·텔레그램·슬랙 등 미리보기 봇에게는 기사 사진(og:image)·제목을 담은 200 HTML,
    ─ 사람 브라우저에는 302 로 우리 앱 딥링크(?nav=news&article=)를 준다.
    ══════════════════════════════════════════════════════════════════ */
-const SITE_URL = 'https://chartlive.github.io/';
+const SITE_URL = 'https://marketlive.kr/';
 /* v4.8.14 · 기본 미리보기 이미지 = 최종 확정 4번 VIP OG 배너(1200×630 · 골드 버튼 "실시간 증시 한눈에 보기"). 기사 자체 og:image 가 있으면 그 사진이 우선한다. */
 /* v4.8.20 · 카톡 공유 스크랩 캐시 무효화 — og-banner.png 에 ?v=4820 캐시 버스터 */
-const SHARE_FALLBACK_IMG = 'https://chartlive.github.io/og-banner.png?v=4820';
+const SHARE_FALLBACK_IMG = 'https://marketlive.kr/og-banner.png?v=4114';
 /* v4.9.9l · 카톡·네이버·다음 '인앱 브라우저(사람)' UA가 BOT_UA 에 걸려 302 대신 중간 페이지에서 멈추던 문제 —
    사람 UA 와 겹치는 단어(kakao · naver · daum)를 빼고 실제 미리보기 봇만 남긴다 (kakaotalk-scrap · yeti · naverbot · daumoa). */
 const BOT_UA = /(kakaotalk[-\s_]?scrap|telegram|facebookexternalhit|facebot|twitterbot|slackbot|slack-imgproxy|discordbot|yeti|naverbot|daumoa|googlebot|bingbot|yandex|linkedinbot|pinterest|whatsapp|line-poker|embedly|quora|outbrain|vkshare|w3c_validator|bot\b|crawler|spider|preview|scrap)/i;
@@ -4168,7 +4168,7 @@ async function shareMeta(target, ctx) {
   return v;
 }
 /* v4.8.3 · 카톡 미리보기 하단에 우리 사이트 이름이 확실히 보이도록 설명 앞에 브랜드 접두사를 붙인다 */
-const SHARE_BRAND = '📊 마켓라이브(chartlive.github.io) · ';
+const SHARE_BRAND = '📊 마켓라이브(marketlive.kr) · ';
 function brandDesc(s) {
   const t = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
   if (t.indexOf('마켓라이브') >= 0) return t.slice(0, 200);
@@ -4240,7 +4240,7 @@ function shareHtml(o) {
    ══════════════════════════════════════════════════════════════════ */
 const RPT_TTL = 14 * 86400;                 // KV 보관 14일
 const RPT_RECENT_MAX = 24;                  // 8타임 × 3일치 발행 이력
-const RPT_SITE = 'https://chartlive.github.io/?nav=report';
+const RPT_SITE = 'https://marketlive.kr/?nav=report';
 const RPT_DOW = ['일', '월', '화', '수', '목', '금', '토'];
 const RPT_FLIGHT = new Map();               // isolate 내 singleflight — 같은 키 생성 1회만
 
@@ -4872,7 +4872,7 @@ function rptMetrics(f) {
   /* 국장 */
   addIdx('kospi', '코스피', f.kospi, { sub: stNote(f.kospi) });
   addIdx('kosdaq', '코스닥', f.kosdaq, { sub: stNote(f.kosdaq) });
-  if (f.fut) addIdx('kospi200f', f.fut.night ? '코스피200 야간선물' : '코스피200 선물', f.fut, { sub: f.fut.night ? '야간' : '정규' });
+  if (f.fut) addIdx('kospi200f', f.fut.night ? '코스피200 야간선물' : '코스피200 선물', f.fut, { sub: f.fut.night ? '야간 마감' : '정규장' });
   /* 미국 지수 */
   addIdx('dji', '다우', usMap['.DJI'], { sub: usSub });
   addIdx('spx', 'S&P500', usMap['.SPX'], { sub: usSub });
@@ -7582,7 +7582,7 @@ export default {
         const isBot = BOT_UA.test(ua);
         if (!rec || !rec.u) {
           if (!isBot) return new Response(null, { status: 302, headers: { location: SITE_URL, 'cache-control': 'no-store' } });
-          return new Response(shareHtml({ title: '마켓라이브 · 실시간 증시', desc: brandDesc('실시간 시세·수급·차트와 함께 보기'), image: SHARE_FALLBACK_IMG, link: SITE_URL, publisher: 'chartlive.github.io' }),
+          return new Response(shareHtml({ title: '마켓라이브 · 실시간 증시', desc: brandDesc('실시간 시세·수급·차트와 함께 보기'), image: SHARE_FALLBACK_IMG, link: SITE_URL, publisher: 'marketlive.kr' }),
             { status: 404, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
         }
         const appLink = SITE_URL + '?nav=news&article=' + encodeURIComponent(rec.u);
@@ -7615,7 +7615,7 @@ export default {
         const isBot = BOT_UA.test(ua);
         const tu = safeFetchUrl(rawTarget);
         if (!tu) {
-          return new Response(shareHtml({ title: '마켓라이브 · 실시간 증시', desc: brandDesc('국장·미장·선물·환율·코인·금리 한 화면에. 실시간 시세·수급·차트와 함께 보기'), image: SHARE_FALLBACK_IMG, link: SITE_URL, publisher: 'chartlive.github.io' }),
+          return new Response(shareHtml({ title: '마켓라이브 · 실시간 증시', desc: brandDesc('국장·미장·선물·환율·코인·금리 한 화면에. 실시간 시세·수급·차트와 함께 보기'), image: SHARE_FALLBACK_IMG, link: SITE_URL, publisher: 'marketlive.kr' }),
             { status: 200, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300' } });
         }
         /* 사람·일반 브라우저 → 앱으로 즉시 이동(봇에게는 절대 302 금지) */

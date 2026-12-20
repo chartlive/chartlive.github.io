@@ -45,7 +45,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '4.11.3';
+  const VERSION = '4.11.4';
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
   /* ── 전역 ctx ─────────────────────────────────────────── */
@@ -60,6 +60,7 @@
     /* 공통 */
     brand: ['마켓라이브', 'MarketLive', 'MarketLive', 'マーケットライブ'],
     live: ['실시간', 'LIVE', '实时', 'リアルタイム'],
+    shut: ['마감', 'Closed', '休市', '終了'],
     free: ['무료', 'Free', '免费', '無料'],
     asof: ['기준', 'as of', '截至', '時点'],
     src: ['출처', 'source', '来源', '出典'],
@@ -76,7 +77,7 @@
 
     /* 💬 AI 비서 */
     aiTitle: ['AI 증시 비서', 'AI Market Assistant', 'AI 行情助手', 'AI 相場アシスタント'],
-    aiSub: ['무료 · 한도 0 · 실시간 데이터', 'Free · no quota · live data', '免费 · 无限额 · 实时数据', '無料・回数制限なし・実データ'],
+    aiSub: ['무료 이용 · 실시간 데이터', 'Free to use · live data', '免费使用 · 实时数据', '無料利用 · 実データ'],
     aiPh: ['안랩·모더나·코스피 수급·투자 질문 뭐든 물어보세요', 'AhnLab · Moderna · KOSPI flows · any investing question', '安랩·모더나·韩综指供需… 投资问题都可以问', 'アンラップ・モデルナ・コスピ需給… 投資の質問は何でも'],
     aiSend: ['전송', 'Send', '发送', '送信'],
     aiThink: ['분석 중…', 'Analyzing…', '分析中…', '分析中…'],
@@ -117,7 +118,7 @@
     aiNewsSay: ['최신 순으로 핵심 기사만 추렸어요. 제목을 누르면 원문으로 이동해요.', 'Latest headlines only — tap a title to open the original.', '按最新排序精选核心报道，点击标题可打开原文。', '最新順に主要記事のみ。タイトルを押すと原文が開きます。'],
     aiNewsNone: ['최근 기사를 못 불러왔어요. 잠시 뒤 다시 물어봐 주세요.', 'Could not load recent news. Try again shortly.', '暂时无法获取最新新闻，请稍后再问。', '最新ニュースを取得できません。しばらくして再度お尋ねください。'],
     aiHelpT: ['이렇게 물어볼 수 있어요', 'What you can ask', '可以这样问', 'こんなことを聞けます'],
-    aiHelpSay: ['종목명·지수·코인 이름이나 위 명령어를 그대로 입력해 보세요. 한도는 0이에요.', 'Type a stock, index or coin name — or any command above. No quota used.', '输入个股、指数或币种名称，或直接用上面的命令。不消耗额度。', '銘柄名・指数・コイン名、または上のコマンドをそのまま入力してください。回数制限なしです。'],
+    aiHelpSay: ['종목명·지수·코인 이름이나 위 명령어를 그대로 입력해 보세요. 무료로 부담 없이 이용할 수 있어요.', 'Type a stock, index or coin name — or any command above. Free to use, no quota.', '输入个股、指数或币种名称，或直接用上面的命令。免费使用，不消耗额度。', '銘柄名・指数・コイン名、または上のコマンドをそのまま入力してください。無料でご利用いただけます。'],
     aiHelp1: ['종목·지수·코인', 'Stocks · indices · coins', '个股·指数·币种', '銘柄・指数・コイン'],
     aiHelp2: ['수급 (코스피·코스닥·선물)', 'Flows (KOSPI · KOSDAQ · futures)', '供需（韩综指·科斯达克·期货）', '需給（コスピ・コスダック・先物）'],
     aiHelp3: ['급등주 · 거래대금 순위', 'Top gainers · turnover ranking', '涨幅榜·成交额榜', '値上がり・売買代金ランキング'],
@@ -2036,7 +2037,7 @@
       html: `<div class="w480-a-top"><b>${esc(T('aiHelpT'))}</b><em>${esc(T('aiSub'))}</em></div>
         <div class="w480-hhelp">${lines.map(([k, cs]) => `<div class="w480-hrow"><b>${esc(T(k))}</b><span>${esc(cs.map((c) => T(c)).join(' · '))}</span></div>`).join('')}</div>
         <p class="w480-a-say">${esc(T('aiHelpSay'))}</p>`,
-      foot: '한도 0 · 실시간 데이터',
+      foot: '무료 이용 · 실시간 데이터',
       code: '',
     };
   }
@@ -2643,6 +2644,13 @@
     const h = await answerHelp();
     return { html: aiTextHtml(T('aiDown')) + h.html, foot: h.foot, code: '' };
   }
+  /* v4.11.4 · 휴장·주말엔 AI 비서 헤더 배지를 '실시간' 대신 '마감' 으로 (KRX 정규장 09:00~15:30 KST 평일만 실시간) */
+  function aiLiveInfo() {
+    const d = new Date(Date.now() + 9 * 3600 * 1000);
+    const dow = d.getUTCDay(), mins = d.getUTCHours() * 60 + d.getUTCMinutes();
+    const open = dow >= 1 && dow <= 5 && mins >= 540 && mins < 930;
+    return open ? { cls: '', txt: T('live') } : { cls: ' shut', txt: T('shut') };
+  }
   function mountAiAssistant(container, ctx) {
     if (ctx) setCtx(ctx);
     syncLang();
@@ -2652,7 +2660,7 @@
         <span class="w480-ic">💬</span>
         <div class="w480-hd-t"><b>${esc(T('aiTitle'))}</b><small>${esc(T('aiSub'))}</small></div>
         <button type="button" class="ml-help-btn" data-help="aiBrief" aria-label="${esc(T('helpAria'))}">?</button>
-        <span class="w480-live"><i></i>${esc(T('live'))}</span>
+        <span class="w480-live${aiLiveInfo().cls}"><i></i>${esc(aiLiveInfo().txt)}</span>
       </div>
       <div class="w480-log" role="log" aria-live="polite"></div>
       <div class="w480-chips"></div>
@@ -2724,7 +2732,11 @@
     return {
       el: root,
       ask,
-      refresh() { syncLang(); },
+      refresh() {
+        syncLang();
+        const lb = root.querySelector('.w480-live');
+        if (lb) { const ai = aiLiveInfo(); lb.className = 'w480-live' + ai.cls; lb.innerHTML = '<i></i>' + esc(ai.txt); }
+      },
       destroy() { root.remove(); },
     };
   }
@@ -2985,7 +2997,7 @@
           const valTxt = LANG === 'ko' ? (r.valueText || (isNum(r.value) ? fmt(r.value, 0) : '–')) : (isNum(r.value) ? won(r.value) : (r.valueText || '–'));
           lines.push((i + 1) + '. ' + r.name + ' ' + (isNum(r.p) ? money(r.p, Math.abs(r.p) >= 1000 ? 0 : 2) : '–') + ' ' + fmtPct(r.pct) + ' · ' + valTxt);
         });
-        lines.push('— ' + T('brand') + ' · https://chartlive.github.io/');
+        lines.push('— ' + T('brand') + ' · https://marketlive.kr/');
         openWidgetCap(out.cv, out.name, lines.join('\n'));
       });
     }
@@ -3392,7 +3404,7 @@
     g.strokeStyle = 'rgba(245,196,81,0.18)'; g.lineWidth = 1;
     g.beginPath(); g.moveTo(PAD, baseY - 20); g.lineTo(W - PAD, baseY - 20); g.stroke();
     g.textAlign = 'center';
-    const bf = sjFit(g, T('brand') + ' · https://chartlive.github.io', W - PAD * 2, 13, 850, 9.5);
+    const bf = sjFit(g, T('brand') + ' · https://marketlive.kr', W - PAD * 2, 13, 850, 9.5);
     g.fillStyle = '#f0c35a'; g.font = '850 ' + bf.size + 'px ' + FONT;
     g.fillText(bf.text, W / 2, baseY);
     g.fillStyle = '#8a7a57'; g.font = '600 8.8px ' + FONT;
@@ -3579,7 +3591,7 @@
       const pct = lp == null ? 50 : Math.round(clamp(lp, 0, 100));
       lines.push(T(tk) + ' ' + usdShort(w.totalUsd) + ' (' + T('liqLong') + ' ' + pct + '% · ' + T('liqShort') + ' ' + (100 - pct) + '%)');
     });
-    lines.push('— ' + T('brand') + ' · https://chartlive.github.io/');
+    lines.push('— ' + T('brand') + ' · https://marketlive.kr/');
     return lines.join('\n');
   }
 
@@ -3587,9 +3599,17 @@
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.11.3';
+  const NOTICE_LATEST = '4.11.4';
   const NOTICE_LS = 'ml.noticeReadVer';
   const NOTICES = [
+    { ver: 'v4.11.4', date: '2026.12.20', t: ["🎉 marketlive.kr 정식 오픈 · 🔍 검색엔진 4대장 등록 · 💬 1초 관리자 메시지함 개통 · 🏛 5대 3D 월드·불꽃놀이 업그레이드 · 🔠 글씨 크기·P0 데이터 신뢰 수정", "🎉 marketlive.kr official launch · 🔍 registered on 4 major search engines · 💬 1-second admin inbox · 🏛 5 3D worlds & fireworks upgrade · 🔠 bigger default text & P0 data-trust fixes", "🎉 marketlive.kr 正式上线 · 🔍 登记四大搜索引擎 · 💬 1秒管理员留言箱开通 · 🏛 五大3D世界·烟花升级 · 🔠 默认字号加大 & P0 数据可信修复", "🎉 marketlive.kr 正式オープン · 🔍 検索4大エンジン登録 · 💬 1秒管理者メッセージ開通 · 🏛 5大3Dワールド・花火アップグレード · 🔠 文字サイズ・P0データ信頼修正"],
+      it: [
+        ["🎉 공식 도메인 https://marketlive.kr 정식 오픈! 이제 모든 주소·공유 카드·캡처 워터마크가 marketlive.kr 로 통일됐어요. 홈 상단 배너 또는 브라우저 북마크·홈 화면 아이콘을 새 주소로 바꿔 주세요.", "🎉 Official domain https://marketlive.kr is live! Every link, share card and capture watermark now uses marketlive.kr. Update your bookmark or home-screen shortcut to the new address.", "🎉 官方域名 https://marketlive.kr 正式上线！所有链接、分享卡片和截图水印已统一为 marketlive.kr。请把书签或主屏幕快捷方式改为新地址。", "🎉 公式ドメイン https://marketlive.kr が正式オープン！すべてのリンク・共有カード・キャプチャ透かしが marketlive.kr に統一されました。ブックマークやホーム画面のアイコンを新しい住所に変更してください。"],
+        ["🔍 검색엔진 4대장 등록 — 구글 서치콘솔 · Bing(IndexNow) · 다음 · 네이버 서치어드바이저에 https://marketlive.kr 속성을 연결하고 사이트맵을 제출했어요. 이제 검색·AI 검색에서도 새 도메인으로 찾을 수 있어요.", "🔍 Registered on 4 major search engines — Google Search Console, Bing (IndexNow), Daum and Naver Search Advisor now have the https://marketlive.kr property connected and the sitemap submitted, so the new domain can be found in search and AI search.", "🔍 已登记四大搜索引擎 — Google Search Console、Bing(IndexNow)、Daum、Naver Search Advisor 已连接 https://marketlive.kr 属性并提交站点地图，新域名可在搜索与AI搜索中被找到。", "🔍 検索4大エンジン登録 — Google Search Console・Bing(IndexNow)・Daum・Naver Search Advisor に https://marketlive.kr プロパティを接続しサイトマップを送信しました。検索やAI検索でも新しいドメインで見つかります。"],
+        ["💬 1초 관리자 메시지함 개통 — 설정의 ✉️ 문의 · 오류 제보 · 제안 카드에서 「💬 1초 메시지 보내기」로 오류·제안을 바로 보내면 운영자 전용 인박스(#admin)로 들어가요. 이제 설정의 언어 바로 아래 칸에서 찾을 수 있어요.", "💬 1-second admin inbox is live — in Settings → ✉️ Contact · Bug report · Ideas, tap “💬 Send a 1-second message” and it goes straight to the operator-only inbox (#admin). It now sits right below Language in Settings.", "💬 1秒管理员留言箱开通 — 在设置 → ✉️ 咨询·错误反馈·建议 卡片中点击「💬 发送1秒消息」，即可直达运营者专属收件箱(#admin)。现在位于设置的语言下方一栏。", "💬 1秒管理者メッセージ開通 — 設定の ✉️ お問い合わせ・エラー報告・提案 カードで「💬 1秒メッセージを送る」を押すと運営者専用の受信箱(#admin)に届きます。設定の言語のすぐ下の欄にあります。"],
+        ["🏛 5대 3D 월드 업그레이드 — ⛪ 예배당 파이프오르간 3D 연주 · 🔔 아멘 종 파동 링 3겹 · 🕯️ 촛불 빛무리 · ⛵ 한강 소원 종이배 잔물결 · 🥤 자판기 캔 포물선 · 🎆 한강 불꽃놀이가 날씨와 무관하게 12발 약 6초 쇼로 터져요.", "🏛 Five 3D worlds upgraded — ⛪ chapel pipe organ 3D performance, 🔔 triple sound-wave bell rings, 🕯️ candle glow, ⛵ Han River wish paper boat ripples, 🥤 vending-can arc, and 🎆 Han River fireworks now launch a 12-shell ~6-second show regardless of weather.", "🏛 五大3D世界升级 — ⛪ 礼拜堂管风琴3D演奏 · 🔔 阿门钟三层声波环 · 🕯️ 烛光光晕 · ⛵ 汉江许愿纸船涟漪 · 🥤 自动售货机易拉罐抛物线 · 🎆 汉江烟花不受天气影响，12发约6秒演出。", "🏛 5大3Dワールド強化 — ⛪ 礼拝堂パイプオルガン3D演奏・🔔 アーメンの鐘 波紋3重リング・🕯️ ろうそくの光・⛵ 漢江の願い紙舟と波紋・🥤 自販機の缶の放物線・🎆 漢江の花火は天気に関係なく12発約6秒のショーに。"],
+        ["🔠 기본 글씨 크기(보통) 한 단계 확대 · 🛡️ P0 데이터 신뢰 수정 — 코스피200 선물은 홈(KRX 야간 마감)·주말 해외 추정(OKX 무기한)·리포트(기준일 표시)를 구분해 설명하고, 휴장엔 「실시간」 대신 「마감/추정」 배지, SHIB 같은 극소 코인은 소수점 자동 확대, 스테이블코인 괴리·±30% 급변은 「⚠ 이상값 주의」, 뉴스 건수 통일, 기본 8종목은 「추천 관심종목」, AI 비서의 어색한 횟수 제한 표기는 「무료 이용」으로 바꿨어요.", "🔠 Default text size (Normal) one step bigger · 🛡️ P0 data-trust fixes — KOSPI 200 futures now explains Home (KRX night close), weekend overseas estimate (OKX perpetual) and report (with its base date); closed markets show 마감/추정 instead of 실시간; tiny coins like SHIB get automatic decimals; stablecoin depeg or ±30% moves get a ⚠ outlier warning; news counts unified; the default 8 list is “Recommended watchlist”; AI assistant “quota 0” now reads “Free to use”.", "🔠 默认字号(普通)提升一档 · 🛡️ P0 数据可信修复 — KOSPI 200期货区分首页(KRX夜盘收盘)、周末海外推算(OKX永续)与报告(标注基准日)；休市时显示「收盘/推算」而非「实时」；SHIB等极小币种自动增加小数位；稳定币脱锚或±30%突变显示「⚠ 异常值注意」；新闻条数统一；默认8只是「推荐自选」；AI助手「额度0」改为「免费使用」。", "🔠 既定の文字サイズ（普通）を一段拡大 · 🛡️ P0 データ信頼修正 — KOSPI 200先物はホーム（KRX夜間終値）・週末海外推定（OKX無期限）・レポート（基準日表示）を区別して説明、休場時は「リアルタイム」ではなく「終了/推定」バッジ、SHIBなどの極小コインは小数位を自動拡大、ステーブルコイン乖離や±30%超急変は「⚠ 異常値注意」、ニュース件数統一、デフォルト8銘柄は「おすすめウォッチ」、AIアシスタントの「回数制限0」は「無料利用」に。"]
+      ] },
     { ver: 'v4.11.3', date: '2026.12.20', t: ['🎆 한강 불꽃놀이 수정·업그레이드 · 🎹 파이프오르간 3D · 🔔 아멘 종·촛불·⛵ 종이배·🥤 자판기 강화 · 5대 공간 행동 전수검수', '🎆 Han River fireworks fixed & upgraded · 🎹 3D pipe organ · 🔔 Bell, candles, paper boat, vending can · Full action checkup across all 5 worlds', '🎆 汉江烟花修复升级 · 🎹 3D管风琴 · 🔔 钟声·烛光·纸船·自动售货机强化 · 五大空间动作全面检查', '🎆 漢江の花火を修正・強化 · 🎹 3Dパイプオルガン · 🔔 鐘・ろうそく・紙の舟・自販機を強化 · 5大空間のアクション総点検'], it: [
       ['🎆 한강 불꽃놀이 — 왜 안 보였을까요? 불꽃 입자가 \'축제\' 날씨일 때만 켜지는 구조여서 평소(맑음)에는 소리와 말풍선만 나왔어요. 이제 날씨와 상관없이(맑음·비·축제 모두) 터집니다 — 카메라 정면 밤하늘에서 약 4초 동안 12발이 상승 꼬리를 그리며 팡! 팡!, 색색 파티클·섬광·잔상이 터지고 강물 위에 불꽃 빛이 번져요(잔상 포함 약 6초)', '🎆 Han River fireworks — why nothing showed: the spark particles only switched on in "Festival" weather, so in normal clear weather only the sound and bubble appeared. Now they fire in any weather (clear, rain or festival) — about 12 shells rise with tails across the night sky in front of the camera over ~4 seconds, bursting in vivid colors with flashes and trails, while the light glows on the river (about 6 seconds including afterglow)', '🎆 汉江烟花 — 为什么看不到？原来烟花粒子只在“庆典”天气开启，平时(晴朗)只有声音和气泡。现在与天气无关（晴·雨·庆典）都会绽放 — 镜头正面的夜空里约4秒内12发拖着上升尾迹砰砰炸开，彩色粒子、闪光与残影四散，光还映在江面上（含余韵约6秒）', '🎆 漢江の花火 — なぜ見えなかった？花火の粒子が「祭り」天候のときだけ有効な仕組みで、通常（晴れ）は音と吹き出しだけでした。今は天候に関係なく（晴れ・雨・祭りすべて）打ち上がります — カメラ正面の夜空に約4秒で12発が尾を引いて上がり、色とりどりの粒子・閃光・残像が弾け、川面にも光が広がります（余韻込みで約6秒）'],
       ['🎹 예배당 파이프오르간 — 소리만 나던 버튼에 3D 연주를 붙였어요. 제단 좌우의 은빛 파이프가 물결처럼 차례로 빛나고, 금빛 음표 파티클이 파이프 위로 솟아오르며 예배당이 따뜻해집니다', '🎹 Chapel pipe organ — the button that only played a sound now performs in 3D: silver pipes on both sides of the altar light up in a wave, golden note particles rise from the pipes and the chapel warms up', '🎹 礼拜堂管风琴 — 只会发声的按钮现在有3D演奏：祭坛两侧的银色管风琴管依次波光闪亮，金色音符粒子从管顶升起，礼拜堂也温暖起来', '🎹 礼拝堂のパイプオルガン — 音だけだったボタンに3D演奏を追加。祭壇の左右の銀色のパイプが波のように順に光り、金色の音符パーティクルが立ち上り、礼拝堂が暖かく包まれます'],
@@ -3694,7 +3714,7 @@
     { ver: 'v4.5.0~v4.6.0', date: '2026.12.17', t: ['🎨 차트 그리기·매물대 · AI 기술적 차트 · 증시 캘린더', '🎨 Chart drawing & volume profile · AI technical chart · market calendar', '🎨 画线·筹码峰 · AI技术图表 · 股市日历', '🎨 チャート描画・出来高分布・AIテクニカル・相場カレンダー'], it: [
       ['추세선·수평선·피보나치 · 매물대(POC) · AI 기술적 차트', 'Trend lines · horizontals · Fibonacci · volume profile (POC) · AI technical chart', '趋势线·水平线·斐波那契 · 筹码峰(POC) · AI技术图', 'トレンドライン・水平線・フィボナッチ・出来高分布(POC)・AIテクニカル'],
       ['인베스팅 기준 지수·선물 · 업비트·빗썸 전체 코인 · AI 밸류에이션', 'Investing-style indices & futures · all Upbit/Bithumb coins · AI valuation', 'インベスティング基準指数期货 · Upbit/Bithumb全部币种 · AI估值', 'インベスティング基準の指数・先物・Upbit/Bithumb全コイン・AIバリュエーション'],
-      ['증시 캘린더 자동 수집 · 조직 저장소 chartlive.github.io 이전', 'Auto-collected market calendar · moved to org repo chartlive.github.io', '股市日历自动采集 · 迁移至组织仓库 chartlive.github.io', '相場カレンダー自動収集・組織リポジトリ chartlive.github.io へ移行'],
+      ['증시 캘린더 자동 수집 · marketlive.kr 도메인 이전', 'Auto-collected market calendar · moved to marketlive.kr', '股市日历自动采集 · 迁移至 marketlive.kr 域名', '相場カレンダー自動収集・marketlive.kr ドメインへ移行 へ移行'],
     ] },
     { ver: 'v4.2.0~v4.4.0', date: '2026.12.16~17', t: ['📈 RSI·MACD · 실시간 뉴스 · 캡처 공유 · 4개국어', '📈 RSI/MACD · live news · capture share · 4 languages', '📈 RSI·MACD · 实时新闻 · 截图分享 · 四国语言', '📈 RSI・MACD・リアルタイムニュース・キャプチャ共有・4言語'], it: [
       ['RSI·MACD 하단지표 · 가로 채움 전체화면 · 실시간 경제 뉴스', 'RSI/MACD sub-charts · full-width fullscreen · live economic news', 'RSI/MACD副图 · 横向铺满全屏 · 实时经济新闻', 'RSI・MACD下段指標・横いっぱい全画面・リアルタイム経済ニュース'],
@@ -3941,7 +3961,7 @@
     pLines.forEach((ln, i) => g.fillText(ln, PAD + 14, boxTop + 42 + i * 18));
     capFooter(g, W, PAD, footBase);
     const name = 'market-live-chapel-' + kstYmdCompact() + '-' + kstHM().replace(':', '') + '.png';
-    const text = ['⛪ ' + T('chTitle') + ' · ' + T('brand'), '🙏 ' + nick + ' · ' + T('chCapMyPray') + ' — ' + prayTxt, '— https://chartlive.github.io/'].join('\n');
+    const text = ['⛪ ' + T('chTitle') + ' · ' + T('brand'), '🙏 ' + nick + ' · ' + T('chCapMyPray') + ' — ' + prayTxt, '— https://marketlive.kr/'].join('\n');
     return { cv, name, text };
   }
   function modal(innerHTML, opts) {
@@ -9373,7 +9393,7 @@
           lines: [T('tpBowCnt', { n: W.bows }), T('tpLanternCnt', { n: W.lit })],
           foot: T('tpCapFoot'),
           name: 'market-live-temple-' + kstYmdCompact() + '-' + kstHM().replace(':', '') + '.png',
-          text: T('spTempleTtl') + ' · ' + T('tpBowCnt', { n: W.bows }) + '\n— https://chartlive.github.io/',
+          text: T('spTempleTtl') + ' · ' + T('tpBowCnt', { n: W.bows }) + '\n— https://marketlive.kr/',
         });
       } catch (_) { out = null; }
       if (!out) { toast(T('capFail')); return null; }
@@ -13128,7 +13148,7 @@
           lines: [T(st.mode === 'coin' ? 'trCoin' : 'trStock') + ' · ' + T('trNote'), top],
           foot: T('trCapFoot'),
           name: 'market-live-trading-' + kstYmdCompact() + '-' + kstHM().replace(':', '') + '.png',
-          text: '🖥️ ' + T('spTradingTtl') + '\n' + top + '\n— https://chartlive.github.io/',
+          text: '🖥️ ' + T('spTradingTtl') + '\n' + top + '\n— https://marketlive.kr/',
         });
       } catch (_) { out = null; }
       if (!out) { toast(T('capFail')); return null; }
@@ -14809,7 +14829,7 @@
           ],
           foot: T('hgCapFoot'),
           name: 'market-live-hangang-' + kstYmdCompact() + '-' + kstHM().replace(':', '') + '.png',
-          text: T('spHangangTtl') + (isNum(st.temp) ? ' · ' + st.temp.toFixed(1) + '℃' : '') + '\n— https://chartlive.github.io/',
+          text: T('spHangangTtl') + (isNum(st.temp) ? ' · ' + st.temp.toFixed(1) + '℃' : '') + '\n— https://marketlive.kr/',
         });
       } catch (_) { out = null; }
       if (!out) { toast(T('capFail')); return null; }
@@ -15799,7 +15819,7 @@
           title: '🚀 ' + T('spMarsTtl'), badge: T('spCapBadge'), stampSpace: T('spNameMars'),
           lines: [T('marsJump'), '· ' + T('marsLaunch')], foot: T('spMarsSub'),
           name: 'market-live-mars-' + kstYmdCompact() + '-' + kstHM().replace(':', '') + '.png',
-          text: '🚀 ' + T('spMarsTtl') + '\n— https://chartlive.github.io/',
+          text: '🚀 ' + T('spMarsTtl') + '\n— https://marketlive.kr/',
         });
       } catch (_) { out = null; }
       if (!out) { toast(T('capFail')); return null; }
@@ -17342,7 +17362,7 @@
     mlines.forEach((ln, i) => g.fillText(ln, PAD + 16, medTop + 24 + i * 19));
     capFooter(g, W, PAD, footBase);
     const name = 'market-live-verse-' + kstYmdCompact() + '-' + kstHM().replace(':', '') + '.png';
-    const text = ['📜 ' + T('vsCapTitle') + ' · ' + T('brand'), '“' + v.text + '” — ' + v.ref, '💡 ' + T('vsMed') + ' · ' + v.med, '— https://chartlive.github.io/'].join('\n');
+    const text = ['📜 ' + T('vsCapTitle') + ' · ' + T('brand'), '“' + v.text + '” — ' + v.ref, '💡 ' + T('vsMed') + ' · ' + v.med, '— https://marketlive.kr/'].join('\n');
     return { cv, name, text };
   }
 
@@ -17565,7 +17585,7 @@
       (info.ic || '') + ' ' + T(info.gradeKey || 'brGrade0') + ' · ' + T('brDefCount', { n: info.count || 0 }),
       sit ? (sit.ic + ' ' + T(sit.lbl) + ' — ' + T('brBadgeSit')) : '',
       '“' + T('brBadgeQuote') + '”',
-      '— https://chartlive.github.io/',
+      '— https://marketlive.kr/',
     ].filter(Boolean);
     return { cv, name, text: lines.join('\n') };
   }
@@ -17983,7 +18003,7 @@
       T('sjSectors') + ': ' + f.sectors.join(', '),
       T('sjHabit') + ': ' + f.habit,
       T('sjRead') + ': ' + sajuReading(pil, td, f).join(' '),
-      '— ' + T('brand') + ' · https://chartlive.github.io/',
+      '— ' + T('brand') + ' · https://marketlive.kr/',
     ].join('\n');
   }
   function sajuCardCanvas(last) {
@@ -18203,11 +18223,11 @@
     g.fillStyle = '#f6eedc'; g.font = '750 12.2px ' + FONT; g.textAlign = 'left';
     habitLines.forEach((ln, i) => g.fillText(ln, PAD + 16, habitTop + 23 + i * 18));
 
-    /* 푸터 — 마켓라이브 · https://chartlive.github.io */
+    /* 푸터 — 마켓라이브 · https://marketlive.kr */
     g.strokeStyle = 'rgba(245,196,81,0.18)'; g.lineWidth = 1;
     g.beginPath(); g.moveTo(PAD, divY); g.lineTo(W - PAD, divY); g.stroke();
     g.textAlign = 'center';
-    const bf = sjFit(g, T('brand') + ' · https://chartlive.github.io', inner, 13, 850, 9.5);
+    const bf = sjFit(g, T('brand') + ' · https://marketlive.kr', inner, 13, 850, 9.5);
     g.fillStyle = '#f0c35a'; g.font = '850 ' + bf.size + 'px ' + FONT;
     g.fillText(bf.text, W / 2, brandBase2);
     g.fillStyle = '#8a7a57'; g.font = '600 8.8px ' + FONT;

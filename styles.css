@@ -9,8 +9,8 @@
   --line:#1c2431;
   --line-2:#27303f;
   --tx:#eef2f9;
-  --tx-2:#98a3b6;
-  --tx-3:#66717f;
+  --tx-2:#a6b2c5;   /* v4.11.4 · 작은 회색 보조 텍스트 대비 소폭 상향 */
+  --tx-3:#7b8799;
   --accent:#4f7cff;
   --accent-soft:rgba(79,124,255,.14);
   --gold:#f0b90b;
@@ -33,8 +33,8 @@
   --line:#e6eaf1;
   --line-2:#d8dfe9;
   --tx:#0f172a;
-  --tx-2:#5a6577;
-  --tx-3:#8b95a7;
+  --tx-2:#525d70;
+  --tx-3:#6e7a8c;
   --accent-soft:rgba(79,124,255,.1);
   --shadow:0 18px 44px rgba(15,23,42,.16);
   color-scheme:light;
@@ -234,6 +234,19 @@ main{
   color:#f3d48b; background:rgba(240,185,11,.18);
 }
 :root[data-theme="light"] .r-state.nightc{ color:#8a5a00; background:rgba(240,185,11,.18); }
+/* v4.11.4 · ⚠ 이상값 주의 배지 — 스테이블코인 KRW 괴리 · 등락 ±30% 초과 */
+.r-anom, .anom{
+  display:inline-flex; align-items:center; gap:2px; padding:0 5px; border-radius:5px; line-height:14px;
+  font-size:9px; font-weight:800; letter-spacing:-.1px; white-space:nowrap;
+  color:#ffd0d5; background:rgba(255,77,95,.2); border:1px solid rgba(255,77,95,.5);
+}
+:root[data-theme="light"] .r-anom, :root[data-theme="light"] .anom{ color:#b3122a; background:rgba(255,77,95,.1); border-color:rgba(255,77,95,.4); }
+.r-anom[hidden]{ display:none !important; }
+.d-anom{
+  flex:1 0 100%; margin-top:2px; padding:8px 10px; border-radius:10px; font-size:10.5px; font-weight:700; line-height:1.45;
+  color:#ffd6da; background:rgba(255,77,95,.14); border:1px solid rgba(255,77,95,.45);
+}
+:root[data-theme="light"] .d-anom{ color:#a30f25; background:rgba(255,77,95,.08); border-color:rgba(255,77,95,.35); }
 /* 전광판 · 홈 글로벌 마켓 카드의 선물 세션 배지 */
 .tk-i .s, .qc .q-sess{
   display:inline-flex; align-items:center; padding:0 4px; border-radius:4px; line-height:13px;
@@ -478,7 +491,7 @@ main{
 .jongto-n{ flex:0 0 auto; width:22px; height:22px; border-radius:6px; display:grid; place-items:center; background:#03C75A; color:#fff; font-family:Arial, "Pretendard", "Pretendard Variable", -apple-system, sans-serif; font-size:13px; font-weight:900; line-height:1; letter-spacing:0; }
 .jongto-tx{ flex:0 0 auto; white-space:nowrap; font-size:11.5px; font-weight:800; letter-spacing:-.3px; line-height:1; }
 
-.d-price{ display:flex; align-items:flex-end; justify-content:space-between; gap:10px; padding:6px 0 2px; }
+.d-price{ display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:10px; padding:6px 0 2px; }
 .d-px-row{ display:flex; align-items:baseline; gap:4px; }
 .d-px{ font-size:29px; font-weight:800; letter-spacing:-1.2px; font-variant-numeric:tabular-nums; line-height:1.1; }
 .d-cur{ font-size:13px; font-weight:700; color:var(--tx-2); }
@@ -993,6 +1006,28 @@ main{
 /* v4.9.9c · 첫 진입 후 5초 뒤 부드럽게 접혀 사라짐(instb-out) · 하단 5초 카운트다운 진행 바(instb-bar) */
 .instb{ margin:10px 12px 0; max-height:140px; opacity:1; transition:opacity .5s ease, max-height .5s ease, margin-top .5s ease; }
 .instb.instb-out{ opacity:0; max-height:0 !important; margin-top:0 !important; overflow:hidden; pointer-events:none; }
+
+/* ═════════ v4.11.4 · 🎉 정식 오픈 슬림 1줄 배너 (× 닫기 → localStorage 영구 닫힘 · 글씨 배율 고정) ═════════ */
+.opnb{
+  display:flex; align-items:center; gap:5px; margin:8px 12px 0; padding:6px 6px 6px 11px;
+  border-radius:11px; min-height:32px;
+  background:linear-gradient(90deg, color-mix(in srgb, var(--gold) 26%, var(--card)) 0%, color-mix(in srgb, var(--accent) 20%, var(--card)) 100%);
+  border:1px solid color-mix(in srgb, var(--gold) 52%, var(--line));
+  box-shadow:0 4px 14px rgba(0,0,0,.22);
+  color:#ffedc2; letter-spacing:-.35px;
+}
+:root[data-theme="light"] .opnb{ color:#6b4b00; box-shadow:0 4px 12px rgba(15,23,42,.08); }
+.opnb[hidden]{ display:none !important; }
+.opnb-t{
+  flex:1 1 auto; min-width:0; font-size:10.4px; font-weight:850; line-height:1.25;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.opnb-x{
+  flex:0 0 auto; width:22px; height:22px; border-radius:8px; display:inline-flex; align-items:center; justify-content:center;
+  font-size:11px; font-weight:800; color:inherit; background:transparent; opacity:.85;
+}
+.opnb-x:active{ background:rgba(255,255,255,.12); opacity:1; }
+@media (max-width:380px){ .opnb-t{ font-size:9.7px; } }
 .instb-in{
   position:relative; display:flex; align-items:center; gap:10px;
   padding:11px 10px 11px 12px; border-radius:14px; overflow:hidden;
@@ -2490,6 +2525,15 @@ main{
   border-radius:5px; padding:1.5px 5px; line-height:1.25; white-space:nowrap;
 }
 :root[data-theme="light"] .ov-badge{ color:#c2263a; background:rgba(255,77,95,.09); }
+/* v4.11.4 · '주말 해외 추정' 배지(금색) + 홈·추정·리포트 값 차이 1줄 안내 */
+.ov-badge.est{ color:#ffe3a3; background:rgba(240,185,11,.16); border-color:rgba(240,185,11,.5); }
+:root[data-theme="light"] .ov-badge.est{ color:#7a5200; background:rgba(240,185,11,.18); border-color:rgba(240,185,11,.55); }
+.ov-diff{
+  margin:0 11px 8px; padding:6px 8px; border-radius:8px;
+  font-size:9.5px; font-weight:700; line-height:1.42; letter-spacing:-.15px; color:var(--tx-2);
+  background:color-mix(in srgb, var(--gold) 9%, transparent); border:1px dashed color-mix(in srgb, var(--gold) 30%, var(--line));
+}
+.ov-diff:empty{ display:none; }
 .ov-sub{ font-size:10px; font-weight:700; color:var(--tx-2); letter-spacing:-.15px; font-variant-numeric:tabular-nums; }
 .ov-mini{
   display:flex; flex-wrap:wrap; gap:3px 10px; padding:0 11px 10px;

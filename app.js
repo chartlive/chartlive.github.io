@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.11.3';   /* v4.11.3 · 🎆 한강 불꽃놀이 수정+쇼 업그레이드(날씨 무관·상승 꼬리·섬광·강물 반사) · 🎹 예배당 파이프오르간 3D · 🔔 아멘 종·촛불·⛵ 종이배·🥤 자판기 캔 강화 · 5대 공간 행동 전수검수 */
+const VERSION = 'v4.11.4';   /* v4.11.4 · 🌐 marketlive.kr 전수 교체(정식 오픈 슬림 배너) · ⚙️ 설정 문의 카드 이동+관리자 숨김 · 🔠 보통 글씨 한 단계 확대 · 🛡️ P0 데이터 신뢰 수정(코스피200 선물 기준·휴장 배지·이상값 주의·뉴스 건수·추천 관심종목) */
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');
@@ -367,8 +367,17 @@ function priceHtml(it, v) {
   const pre = PRE[it.unit] || '', suf = SUF[it.unit] || '';
   return `<span class="px">${pre}${fmt(v, it.dp)}<em style="font-size:.72em;font-weight:700;opacity:.62;margin-left:1px">${suf}</em></span>`;
 }
+/* v4.11.4 · 극소 코인(SHIB 0.00441원 등)은 유효숫자 4자리 이상이 되도록 소수점 자리를 자동 확대 */
+function coinSigDp(v) {
+  const a = Math.abs(num(v));
+  if (!(a > 0) || a >= 1) return NaN;
+  return Math.min(10, Math.max(2, 3 - Math.floor(Math.log10(a))));
+}
 function dpOf(it, v) {
-  if (it.cat === 'coin' && isNum(v)) return v < 100 ? 2 : v < 1000 ? 1 : (it.dp || 0);
+  if (it.cat === 'coin' && isNum(v)) {
+    if (v > 0 && v < 1) return coinSigDp(v);
+    return v < 100 ? 2 : v < 1000 ? 1 : (it.dp || 0);
+  }
   return it.dp;
 }
 function pricePlain(it, v) {
@@ -382,7 +391,8 @@ function changePair(it, q) {
     const abs = !isNum(bp) ? '–' : Math.abs(bp) < 0.05 ? '보합' : `${arrowOf(bp)} ${fmt(Math.abs(bp), 1)}bp`;
     return { cls: dirOf(bp), abs, pct:'', txt:abs };
   }
-  const absDp = it.cat === 'coin' ? (Math.abs(q.c) < 10 ? 2 : Math.abs(q.c) < 100 ? 1 : 0) : dpOf(it, q.p);
+  const aC = Math.abs(num(q.c));
+  const absDp = it.cat === 'coin' ? (aC > 0 && aC < 1 ? coinSigDp(aC) : aC < 10 ? 2 : aC < 100 ? 1 : 0) : dpOf(it, q.p);
   const abs = isNum(q.c) ? (q.c === 0 ? '보합' : `${arrowOf(q.c)} ${fmt(Math.abs(q.c), absDp)}`) : '';
   const pct = (isNum(q.pc) && !(q.c === 0)) ? `${q.pc > 0 ? '+' : ''}${q.pc.toFixed(2)}%` : '';
   return { cls: dirOf(q.c), abs, pct, txt: (abs + ' ' + pct).trim() };
@@ -405,8 +415,57 @@ function signedPrice(it, v) {
   if (!isNum(v)) return '–';
   const pre = PRE[it.unit] || '', suf = SUF[it.unit] || '';
   const sign = v > 0 ? '+' : v < 0 ? '-' : '';
-  const dp = it.cat === 'coin' ? (Math.abs(v) < 10 ? 2 : Math.abs(v) < 100 ? 1 : 0) : dpOf(it, v);
+  const aV = Math.abs(v);
+  const dp = it.cat === 'coin' ? (aV > 0 && aV < 1 ? coinSigDp(aV) : aV < 10 ? 2 : aV < 100 ? 1 : 0) : dpOf(it, v);
   return `${sign}${pre}${fmt(Math.abs(v), dp)}${suf}`;
+}
+
+/* ═════════ v4.11.4 · ⚠️ 이상값 주의 — 스테이블코인 KRW 괴리 · 등락 ±30% 초과 ═════════
+   · SHIB 0.00441원처럼 극소 가격은 coinSigDp 로 유효숫자 4자리 이상 표시
+   · 스테이블코인(USDT·USDC·USDS …)이 원/달러 환율과 ±5% 넘게 괴리하면 '이상값 괴리'
+   · 어떤 종목이든 등락률이 ±30% 를 넘으면 '이상값' 배지 — 실제 거래가와 다를 수 있음을 알린다 */
+const STABLE_SYMS = new Set(['USDT','USDC','USDS','DAI','TUSD','USDE','FDUSD','PYUSD','USD1','USDP','GUSD','USDD','FRAX','CRVUSD','RLUSD','USDT0','USDJ','XUSD','USDX','BUSD','USDR','EURC','EURT']);
+function stableSymOf(it) {
+  if (!it || it.cat !== 'coin') return false;
+  const s = String(it.key || it.tk || '').replace(/^KRW-/i, '').toUpperCase();
+  if (STABLE_SYMS.has(s)) return true;
+  return /스테이블|stable/i.test(String(it.ko || '') + ' ' + String(it.en || ''));
+}
+function anomFxKrw() {
+  const q = state.quotes && state.quotes.usdkrw;
+  const v = num(q && q.p);
+  if (v > 0) return v;
+  return (typeof OV !== 'undefined' && OV && num(OV.usdkrw) > 0) ? num(OV.usdkrw) : NaN;
+}
+function anomOf(it, q) {
+  if (!it || !q || !isNum(q.p) || q.p <= 0) return null;
+  /* 스테이블코인 KRW 괴리를 먼저 본다 — USDS 4,333원(환율 1,344원 대비 +222%)처럼 원인이 분명한 값 */
+  if (stableSymOf(it)) {
+    const fx = anomFxKrw();
+    if (fx > 0) {
+      const dev = (q.p / fx - 1) * 100;
+      if (Math.abs(dev) > 5) return { key: 'depeg', dev, fx };
+    }
+  }
+  const pc = num(q.pc);
+  if (isNum(pc) && Math.abs(pc) > 30) return { key: 'jump', pc };
+  return null;
+}
+function anomShort(a) { return a && a.key === 'depeg' ? '이상값 괴리' : '이상값'; }
+function anomWhy(a) {
+  if (!a) return '';
+  if (a.key === 'depeg') return `이상값 주의 · 스테이블코인인데 원/달러 환율 대비 ${a.dev > 0 ? '+' : ''}${a.dev.toFixed(1)}% 괴리 (기준 환율 ${fmt(a.fx, 0)}원)`;
+  return `이상값 주의 · 등락률 ${a.pc > 0 ? '+' : ''}${a.pc.toFixed(2)}% (±30% 초과)`;
+}
+function anomBadgeHtml(it, q) {
+  const a = anomOf(it, q);
+  if (!a) return '';
+  return `<span class="anom" title="${escAttr(anomWhy(a))}">⚠ ${escHtml(anomShort(a))}</span>`;
+}
+function anomWarnHtml(it, q) {
+  const a = anomOf(it, q);
+  if (!a) return '';
+  return `<div class="d-anom" role="note">⚠️ ${escHtml(anomWhy(a))} · 실제 거래가와 다를 수 있어요</div>`;
 }
 
 /* 시간 ── */
@@ -505,7 +564,10 @@ function marketState(it) {
     if (t.mins >= 1080 || t.mins < 300) return { on:true, label:'야간', cls:'open' };
     return { on:false, label:'마감', cls:'closed' };
   }
-  if (mk === 'FUT') return { on:true, label:'선물', cls:'open' };
+  if (mk === 'FUT') {
+    if (!futOpenNow()) return { on:false, label:'마감', cls:'closed' };   /* v4.11.4 · 주말 CME 휴장은 마감으로 */
+    return { on:true, label:'선물', cls:'open' };
+  }
   if (mk === 'BOND') {
     const t = tzClock('America/New_York');
     if (t.weekend) return { on:false, label:'휴장', cls:'closed' };
@@ -2381,6 +2443,8 @@ const OV_SAY = {
     basisUtc0: 'UTC 0시 기준', basis24h: '24시간 전 대비', basisIntl: 'UTC 0시 · 24시간 기준', basisMixed: '국내 종가 · 해외 UTC 0시/24h',
     /* v4.9.9k · 종목별 변동 기준 — 짧은 배지(종가·09시·24h) · 상세 문구 · 카드 부제 범례 */
     tagClose: '종가', tagUtc0: '09시', tag24h: '24h',
+    weekendEst: '주말 해외 추정',
+    diffFut: '코스피200 선물 홈 {a}(KRX {sess}) ≠ 여기 {b}(OKX 추정) — 기준 시장이 달라요',
     longClose: '직전 국내 종가 대비', longUtc0: '오늘 09시(UTC 0시) 대비', long24h: '24시간 전 대비',
     lgClose: '직전 종가', lgUtc0: '오늘 09시', lg24h: '24시간 전',
     legendTxt: '종가=직전 종가 · 09시=오늘 09시 · 24h=24시간 전', legendAria: '등락률 기준 안내',
@@ -2418,6 +2482,8 @@ const OV_SAY = {
     catsAria: 'Choose category', more: 'Show all · {n}', less: 'Show less', capMore: '+{n} more', capOf: '{v} of {n}',
     basisUtc0: 'vs 00:00 UTC', basis24h: 'vs 24h ago', basisIntl: '00:00 UTC · 24h', basisMixed: 'KR close · global 00:00 UTC/24h',
     tagClose: 'Close', tagUtc0: '09:00', tag24h: '24h',
+    weekendEst: 'Weekend overseas estimate',
+    diffFut: 'KOSPI 200 futures: home {a} (KRX {sess}) ≠ here {b} (OKX est.) — different markets',
     longClose: 'vs previous Korean close', longUtc0: 'vs today 09:00 KST (00:00 UTC)', long24h: 'vs 24 hours ago',
     lgClose: 'prev close', lgUtc0: 'today 09:00 KST', lg24h: '24h ago',
     legendTxt: 'Close=prev close · 09:00=today 09:00 KST · 24h=24h ago', legendAria: 'Change basis legend',
@@ -2455,6 +2521,8 @@ const OV_SAY = {
     catsAria: '选择分类', more: '展开全部 · {n}项', less: '收起', capMore: '另有{n}项', capOf: '{v} / 共{n}项',
     basisUtc0: '较UTC 0点', basis24h: '较24小时前', basisIntl: 'UTC 0点 · 24小时', basisMixed: '韩国收盘 · 海外UTC 0点/24h',
     tagClose: '收盘', tagUtc0: '09点', tag24h: '24h',
+    weekendEst: '周末海外推算',
+    diffFut: 'KOSPI 200期货 首页 {a}(KRX {sess}) ≠ 这里 {b}(OKX推算) — 基准市场不同',
     longClose: '较前一国内收盘', longUtc0: '较今日09:00(UTC 0点)', long24h: '较24小时前',
     lgClose: '前收盘', lgUtc0: '今日09:00', lg24h: '24小时前',
     legendTxt: '收盘=前收盘 · 09点=今日09:00 · 24h=24小时前', legendAria: '涨跌幅基准说明',
@@ -2492,6 +2560,8 @@ const OV_SAY = {
     catsAria: 'カテゴリ選択', more: 'すべて表示 · {n}銘柄', less: '閉じる', capMore: '他{n}銘柄', capOf: '{v} / 全{n}銘柄',
     basisUtc0: 'UTC 0時基準', basis24h: '24時間前比', basisIntl: 'UTC 0時・24時間', basisMixed: '韓国終値・海外UTC 0時/24h',
     tagClose: '終値', tagUtc0: '09時', tag24h: '24h',
+    weekendEst: '週末海外推定',
+    diffFut: 'KOSPI 200先物 ホーム {a}(KRX {sess}) ≠ ここ {b}(OKX推定) — 基準市場が違います',
     longClose: '前回の国内終値比', longUtc0: '本日09時(UTC 0時)比', long24h: '24時間前比',
     lgClose: '前回終値', lgUtc0: '本日09時', lg24h: '24時間前',
     legendTxt: '終値=前回終値 · 09時=本日09:00 · 24h=24時間前', legendAria: '騰落率の基準案内',
@@ -2761,7 +2831,7 @@ function ovSaveCache() {
    v4.10.4 · 🪙 OKX USDT 테더 시세 — OKX 현물(SPOT) 기준
    · 코인 목록·홈 카드의 작은 보조 줄: `$47,191.2 · +3.4% OKX` (업비트 원화 가격은 그대로 크게)
    · 코인 상세 [KRW | USDT] 전환 탭: USDT 선택 시 OKX 현물 캔들·현재가·등락률
-   · OKX 공개 API 는 chartlive.github.io(한국 IP) 브라우저에서 CORS 직결 HTTP 200 확인 완료
+   · OKX 공개 API 는 marketlive.kr(한국 IP) 브라우저에서 CORS 직결 HTTP 200 확인 완료
    ══════════════════════════════════════════════════════════════ */
 const OKX = { spot: {}, at: 0, busy: null };
 const OKX_SPOT_URL = 'https://www.okx.com/api/v5/market/tickers?instType=SPOT';
@@ -3066,6 +3136,18 @@ function ovLegendHtml() {
   return `<div class="ov-legend" role="note" aria-label="${escAttr(ovS('legendAria'))}" data-i18n-skip title="${escAttr(ovS('legendTxt'))}">` +
     item('tagClose', 'close', 'lgClose') + item('tagUtc0', 'utc0', 'lgUtc0') + item('tag24h', 'h24', 'lg24h') + '</div>';
 }
+/* v4.11.4 · 코스피200 선물 3곳(홈 티커·주말 추정·리포트) 값 차이 안내 — 홈 = KRX 야간/주간 마감, 여기 = 해외 무기한 선물 추정 */
+function ovDiffFutTxt() {
+  const it = OV.items && OV.items.find((x) => x.code === 'KR200');
+  const q = state.quotes && state.quotes.kospi200f;
+  const fit = itemById('kospi200f');
+  if (!it || !fit || !isNum(it.price) || !q || !isNum(q.p)) return '';
+  const fb = futSessBadge(fit, q);
+  const sess = fb ? fb.label : '마감';
+  const a = pricePlain(fit, q.p);
+  const b = ovPriceTxt(it.price, it.unit, ovDigitsOf(it));
+  return ovS('diffFut', { a, b, sess });
+}
 function ovCardHtml() {
   const ph = ovPhase();
   const open = ovIsOpen();
@@ -3087,7 +3169,8 @@ function ovCardHtml() {
         <button class="ov-tg" type="button" data-ovtg="1" aria-expanded="${open ? 'true' : 'false'}">${escHtml(ovS(open ? 'collapse' : 'expand'))}</button>
         <button class="capbtn ov-cap" type="button" data-ovcap="1" aria-label="${escAttr(ovS('cap'))}">📷 ${escHtml(ovS('cap'))}</button>
       </div>
-      <div class="ov-badges"><span class="ov-badge">${escHtml(ovS('badge'))}</span>${sub ? `<span class="ov-sub">${escHtml(sub)}</span>` : ''}</div>
+      <div class="ov-badges"><span class="ov-badge">${escHtml(ovS('badge'))}</span><span class="ov-badge est">${escHtml(ovS('weekendEst'))}</span>${sub ? `<span class="ov-sub">${escHtml(sub)}</span>` : ''}</div>
+      <p class="ov-diff" id="ovDiffFut">${escHtml(ovDiffFutTxt())}</p>
       ${n ? ovLegendHtml() : ''}
       ${mini}
       <div class="ov-body">${ovStateHtml()}</div>
@@ -3436,7 +3519,7 @@ function ovCapCanvas() {
   g.strokeStyle = 'rgba(245,196,81,0.18)'; g.lineWidth = 1;
   g.beginPath(); g.moveTo(PAD, footY - 22); g.lineTo(W - PAD, footY - 22); g.stroke();
   g.textAlign = 'center'; g.fillStyle = '#f0c35a'; g.font = '850 13px ' + CAP_FONT;
-  g.fillText((window.ML ? ML.brand() : '마켓라이브') + ' · https://chartlive.github.io', W / 2, footY);
+  g.fillText((window.ML ? ML.brand() : '마켓라이브') + ' · https://marketlive.kr', W / 2, footY);
   g.fillStyle = '#8a7a57'; g.font = '600 8.8px ' + CAP_FONT;
   g.fillText(ovS('cardFoot', { t: ovStamp(Date.now()) }), W / 2, footY + 13);
   g.textAlign = 'left';
@@ -3452,7 +3535,7 @@ function ovCapCanvas() {
     text: [ovS('shareTitle') + ' · ' + catName + ' · ' + cntTxt,
       ...shareLines,
       ovS('shareBasis', { b: ovS('legendTxt') }),
-      'https://chartlive.github.io/'].filter(Boolean).join('\n'),
+      'https://marketlive.kr/'].filter(Boolean).join('\n'),
   };
 }
 async function ovCapture(scope) {
@@ -3997,7 +4080,7 @@ function capOvChartImage(it) {
   g.strokeStyle = 'rgba(245,196,81,0.18)'; g.lineWidth = 1;
   g.beginPath(); g.moveTo(PAD, footY - 22); g.lineTo(W - PAD, footY - 22); g.stroke();
   g.textAlign = 'center'; g.fillStyle = '#f0c35a'; g.font = '850 13px ' + CAP_FONT;
-  g.fillText((window.ML ? ML.brand() : '마켓라이브') + ' · https://chartlive.github.io', W / 2, footY);
+  g.fillText((window.ML ? ML.brand() : '마켓라이브') + ' · https://marketlive.kr', W / 2, footY);
   g.fillStyle = '#8a7a57'; g.font = '600 8.8px ' + CAP_FONT;
   g.fillText(capFit(g, ovS('capFoot', { t: ovStamp(Date.now()) }), inner, 8.8, 600, 6.5).text, W / 2, footY + 13);
   g.textAlign = 'left';
@@ -4007,7 +4090,7 @@ function capOvChartImage(it) {
     name: 'market-live-overseas-chart-' + it.key + '-' + CH.range + '-' + capFileStamp() + '.png',
     text: [ovS('shareChart'),
       `${ovName(it)} ${ovPriceTxt(V.lastC, V.unit, V.digits)} (${ovPctTxt(V.pct)}) · ${V.ex} · ${ovTfName(CH.range)}`,
-      'https://chartlive.github.io/'].join('\n'),
+      'https://marketlive.kr/'].join('\n'),
   };
 }
 
@@ -4526,6 +4609,20 @@ function itemById(id) {
 function watched() {
   return state.watch.map(id => itemById(id)).filter(Boolean);
 }
+/* v4.11.4 · 기본 8종목(직접 편집 전)은 '추천 관심종목' — 한 번이라도 담기/빼기/초기화로 편집하면 '내 관심종목' */
+function watchIsDefault() {
+  const a = state.watch || [];
+  if (a.length !== DEFAULT_WATCH.length) return false;
+  const s = new Set(DEFAULT_WATCH);
+  return a.every((id) => s.has(id));
+}
+function watchTitle() { return watchIsDefault() ? '추천 관심종목' : '내 관심종목'; }
+function syncWatchLabels() {
+  const t = watchTitle();
+  const hw = $('#hWatchTitle'); if (hw) hw.textContent = '⭐ ' + t;
+  const sl = $('#watchSetLbl'); if (sl) sl.textContent = t;
+  const wc = $('#watchCount'); if (wc) wc.textContent = (state.watch || []).length;
+}
 function visibleItems() {
   if (state.tab === 'watch') return orderedFor('watch', watched());
   /* 암호화폐 탭 = 업비트 원화마켓 전체(거래대금 순). 아직 못 받았으면 수동 6종만 */
@@ -4662,7 +4759,7 @@ function renderList() {
 
   const groups = [];
   if (state.tab === 'watch') {
-    groups.push({ title:'⭐ 내 관심종목', items });
+    groups.push({ title:'⭐ ' + watchTitle(), items });
   } else if (state.tab === 'fut') {
     // 선물 탭은 지수·에너지/금속·농산물·국채/통화로 나눠 보여준다
     const labels = { idx:'지수 선물', eng:'에너지 · 금속', agr:'농산물', rat:'국채 · 통화' };
@@ -4797,6 +4894,8 @@ function rowHtml(it, reorder) {
   const cmHtml = (it.cat === 'fut' || badge === 'FUT')
     ? `<span class="r-cm" title="${cm ? cm.title : ''}">${cm ? cm.label : ''}</span>` : '';
   const stHtml = `<span class="r-state ${marketState(it).cls}">${marketState(it).label}</span>`;
+  const an = anomOf(it, q);
+  const anHtml = `<span class="r-anom" data-anom="${it.id}" title="${an ? escAttr(anomWhy(an)) : ''}"${an ? '' : ' hidden'}>⚠ ${an ? escHtml(anomShort(an)) : '이상값'}</span>`;
   /* 긴 이름(예: 나스닥 100 (US TECH 100))은 괄호 앞에서 두 줄로 나뉘게 — 인베스팅 코드가 잘리지 않는다 */
   const nmTxt = nm(it);
   const longName = nmTxt.length > 15;
@@ -4811,6 +4910,7 @@ function rowHtml(it, reorder) {
         <span class="r-tk">${it.tk}</span>
         ${cmHtml}
         ${stHtml}
+        ${anHtml}
       </div>
     </div>
     <div class="r-spark" data-spark="${it.id}"></div>
@@ -4865,6 +4965,8 @@ function paint() {
       if (cmEl) { const cm = cmOf(it); cmEl.textContent = cm ? cm.label : ''; cmEl.title = cm ? cm.title : ''; }
       const stEl = el.querySelector('.r-state');
       if (stEl) { const st = marketState(it); stEl.className = 'r-state ' + st.cls; stEl.textContent = st.label; }
+      const anEl = el.querySelector('.r-anom');
+      if (anEl) { const a = anomOf(it, q); anEl.hidden = !a; if (a) { anEl.textContent = '⚠ ' + anomShort(a); anEl.title = anomWhy(a); } }
       /* v4.10.4 · OKX USDT 보조 줄 — OKX 현물에 있는 코인만 표시 */
       const usEl = el.querySelector('.r-usdt');
       if (usEl) {
@@ -4942,6 +5044,25 @@ function updateStatus() {
     }
   }
   updateLiveChip();
+}
+/* ═════════ v4.11.4 · 🎉 정식 오픈 슬림 1줄 배너 — × 로 닫으면 localStorage(ml.openBannerClosed)에 영구 저장 ═════════ */
+const OPEN_BANNER_KEY = 'ml.openBannerClosed';
+function initOpenBanner() {
+  const el = $('#openBanner'); if (!el) return;
+  let closed = false;
+  try { closed = localStorage.getItem(OPEN_BANNER_KEY) === '1'; } catch (_) {}
+  if (closed) { el.hidden = true; return; }
+  el.hidden = false;
+  const x = $('#openBannerX');
+  if (x && x.dataset.mlOpenBanner !== '1') {
+    x.dataset.mlOpenBanner = '1';
+    x.addEventListener('click', (e) => {
+      e.preventDefault();
+      try { localStorage.setItem(OPEN_BANNER_KEY, '1'); } catch (_) {}
+      el.hidden = true;
+      toast('정식 오픈 배너를 다시 보지 않아요');
+    });
+  }
 }
 /* v4.10.5 · 헤더 LIVE 칩 — WebSocket 연결(초록) / 연결 중·폴링 대체(금색) / 수동 모드(회색) */
 function updateLiveChip() {
@@ -5558,6 +5679,7 @@ function updateSheet() {
   const ch = changePair(it, q);
 
   const priceEl = $('#dPrice');
+  const anNow = anomOf(it, q);
   if (priceEl) {
     const cur = it.unit === 'KRW' ? '원' : it.unit === 'PCT' ? '%' : isCentUnit(it.unit) ? SUF[it.unit] : it.unit.startsWith('USD') ? '달러' : '';
     const chip = `<span class="d-chip ${ch.cls}">${ch.abs}${ch.pct ? `<em style="font-weight:750;opacity:.8">${ch.pct}</em>` : ''}</span>`;
@@ -5577,7 +5699,7 @@ function updateSheet() {
       <div class="d-chg">
         ${chip}
         <span class="d-state ${st.cls}" title="${escAttr(futSessTip(it, q))}"><i></i>${st.label}${(futSessOf(q) === 'night_close' && q.lastTradeAt) ? ' · ' + futTmTxt(q.lastTradeAt) : ''}</span>
-      </div>`;
+      </div>${anNow ? anomWarnHtml(it, q) : ''}`;
     const dpEl = priceEl.querySelector('.d-px');
     if (dpEl && isNum(q.p)) {
       if (sheetShown.id === it.id && isNum(sheetShown.p) && q.p !== sheetShown.p) flashEl(dpEl, q.p > sheetShown.p ? 'up' : 'down');
@@ -5702,6 +5824,7 @@ function updateSheet() {
       else parts.push('코인 시세·차트 마지막 봉은 업비트 WebSocket 체결가로 실시간 갱신되고, USDT 보조 시세는 OKX WebSocket으로 갱신돼요.');
     }
     if (CH.item && CH.item.id === it.id && CH.src) parts.push(`차트는 ${CH.src} OHLC 기준이에요.`);
+    if (anNow) parts.push('⚠️ ' + anomWhy(anNow) + ' — 시세가 비정상으로 보여 참고만 해 주세요.');
     parts.push('시세는 참고용이며 투자 판단의 책임은 본인에게 있어요.');
     /* 문장마다 따로 그린다 — 다국어 번역이 문장 단위로 정확히 걸리게(이어 붙이면 일부만 번역된다) */
     note.innerHTML = parts.map(t => `<span class="dn">${t}</span>`).join('');
@@ -5721,7 +5844,7 @@ function toggleWatch(id) {
     star.classList.toggle('on', state.watch.includes(id));
     star.querySelector('path').setAttribute('fill', state.watch.includes(id) ? 'currentColor' : 'none');
   }
-  $('#watchCount') && ($('#watchCount').textContent = state.watch.length);
+  syncWatchLabels();
   if (state.tab === 'watch' || state.nav !== 'market') { /* 목록은 아래에서 다시 */ }
   renderList();
   toast(state.watch.includes(id) ? '관심종목에 담았어요 ⭐' : '관심종목에서 뺐어요');
@@ -8735,12 +8858,12 @@ function closeModal() { $('#modal').hidden = true; $('#modalBack').hidden = true
 
 /* ── 설정 ─────────────────────────────────────────────── */
 /* ── v4.8.29 · 글씨 크기 설정 (ml.fontScale) ──────────────────
-   작게 0.92 · 보통 1 · 크게 1.08 · 아주 크게 1.16
+   v4.11.4 · 보통을 한 단계 확대: 작게 0.96 · 보통 1.07 · 크게 1.15 · 아주 크게 1.23
    모든 CSS 규칙의 font-size(px) 선언을 '원래 값 × 배율' 로 다시 쓴다.
    상단 헤더(#hdr)·하단 6칸 탭바(.tabbar)·카테고리 탭(.tabs)은 제외해
    390px 화면에서 줄바꿈·넘침이 생기지 않게 한다. */
 const FONT_SCALE_KEY = 'ml.fontScale';
-const FONT_SCALES = { sm: 0.92, md: 1, lg: 1.08, xl: 1.16 };
+const FONT_SCALES = { sm: 0.96, md: 1.07, lg: 1.15, xl: 1.23 };
 const FONT_SCALE_LABEL = { sm: '작게', md: '보통', lg: '크게', xl: '아주 크게' };
 const fontScale = { cur: 'md', ready: false };
 function fsReadCur() {
@@ -8749,7 +8872,7 @@ function fsReadCur() {
   return FONT_SCALES[v] ? v : 'md';
 }
 function fsSkipSelector(sel) {
-  return /\.tabbar|\.hdr\b|#hdr\b|\.hdr-|\.brand\b|\.brand-|\.langwrap|\.langbtn|\.langmenu|\.statusbar|\.tabs\b|\.tab\b|\.clock\b|\.live\b|\.icon-btn|\.alertbtn|\.alertdot/.test(String(sel || ''));
+  return /\.tabbar|\.hdr\b|#hdr\b|\.hdr-|\.brand\b|\.brand-|\.langwrap|\.langbtn|\.langmenu|\.statusbar|\.tabs\b|\.tab\b|\.clock\b|\.live\b|\.icon-btn|\.alertbtn|\.alertdot|\.opnb\b/.test(String(sel || ''));
 }
 function fsScaleRules(rules, scale) {
   for (let i = 0; i < rules.length; i++) {
@@ -8842,6 +8965,7 @@ function bindSettings() {
     LS.set(KEY.watch, state.watch);
     etfPersistWatch();
     renderList(); paint();
+    syncWatchLabels();
     toast('관심종목을 기본값으로 되돌렸어요');
   };
   /* v4.8.20 · 설정 탭 '알림 설정 열기' — v480_widgets.js 의 알림 설정 모달을 그대로 연다 */
@@ -8852,7 +8976,7 @@ function bindSettings() {
       if (M && typeof M.openAlertSettings === 'function') M.openAlertSettings();
     } catch (_) {}
   };
-  $('#watchCount') && ($('#watchCount').textContent = state.watch.length);
+  syncWatchLabels();
 }
 
 /* ═════════ 도구 탭 : 시장 심리 · 경제 캘린더 · 포트폴리오 · 안내 ═════════ */
@@ -9743,8 +9867,7 @@ function bindContact() {
 function renderTools() {
   renderCatOrder();
   updateInstallUI();
-  const wc = $('#watchCount');
-  if (wc) wc.textContent = state.watch.length;
+  syncWatchLabels();
 }
 
 /* 🎡 개미 놀이터 (v4.8.29 · 기타 탭 → 개미놀이터) — 위젯 슬롯(기도예배당·뇌동매매 브레이크·사주 투자운) · 공유
@@ -9807,7 +9930,7 @@ function openInstallHelp() {
   let head = '';
   if (inapp && !ios) {
     /* v4.8.3 · 카톡 인앱이면 크롬으로 바로 넘기는 intent 버튼 (iOS 는 scheme 미지원이라 숨김) */
-    head += `<a class="ih-chrome" id="installChromeBtn" href="intent://chartlive.github.io/#Intent;scheme=https;package=com.android.chrome;end">🚀 ${T('크롬 브라우저로 바로 열기')}</a>`;
+    head += `<a class="ih-chrome" id="installChromeBtn" href="intent://marketlive.kr/#Intent;scheme=https;package=com.android.chrome;end">🚀 ${T('크롬 브라우저로 바로 열기')}</a>`;
   }
   const rows = [];
   if (inapp) {
@@ -10020,7 +10143,7 @@ function instPhoneHTML(tab, step, S) {
   const tap = '<i class="ig-tap" aria-hidden="true">👆</i>';
   const hit = (inner) => `<span class="ig-hit">${inner}${tap}</span>`;
   const bars = [34, 48, 40, 62, 54, 70, 60, 82, 74].map((h) => `<i style="height:${h}%"></i>`).join('');
-  const url = '<span class="ig-url">chartlive.github.io</span>';
+  const url = '<span class="ig-url">marketlive.kr</span>';
   const page = `<div class="ig-page">
       <div class="ig-logo"><span>📈</span><b>MarketLive</b></div>
       <div class="ig-chart">${bars}</div>
@@ -10049,7 +10172,7 @@ function instPhoneHTML(tab, step, S) {
   if (tab === 'iphone') {
     if (step === 2) {
       return `<div class="ig-top ig-cn"><span class="ig-xic">✕</span><b class="ig-ttl">${escHtml(S.scTitle)}</b>${hit(`<span class="ig-addtx">${escHtml(S.scAdd)}</span>`)}</div>
-        <div class="ig-page"><div class="ig-prev"><span class="ig-appicon">📈</span><span class="ig-previnfo"><b>MarketLive</b><em>chartlive.github.io</em></span></div></div>`;
+        <div class="ig-page"><div class="ig-prev"><span class="ig-appicon">📈</span><span class="ig-previnfo"><b>MarketLive</b><em>marketlive.kr</em></span></div></div>`;
     }
     const share = '<span class="ig-nav ig-share">↗</span>';
     const top = `<div class="ig-top">${url}</div>`;
@@ -10432,8 +10555,9 @@ async function loadNews(force, silent) {
     }
     // 일주일 전 기사까지 끌고 오는 피드가 있어 48시간 안의 기사만 목록에 남긴다
     const cut = Date.now() - 48 * 3600000;
-    NEWS.pool = uniq.slice(0, 400);            /* v4.8.6 · 랭킹은 넓은 풀(최근 기사 전체)에서 고른다 */
+    /* v4.11.4 · 목록·핫뉴스·캡처가 모두 같은 기사 집합(NEWS.items)을 세도록 48시간 필터·200건 컷을 먼저 적용한다 (건수 불일치 해소) */
     NEWS.items = uniq.filter(x => !x.ts || x.ts >= cut).slice(0, 200);
+    NEWS.pool = NEWS.items;
     NEWS.at = Date.now();
     NEWS.rev++;
     LS.set(NEWS_KEY, { at: NEWS.at, items: NEWS.items });
@@ -10696,6 +10820,7 @@ function homeNewsHtml() {
 function renderHome() {
   const tk = $('#hTkTrack');
   if (!tk) return;
+  syncWatchLabels();
   tk.innerHTML = `<div class="tk-g">${homeTickerGroup(false)}</div><div class="tk-g">${homeTickerGroup(true)}</div>`;
   /* v4.9.5 · 🌙 주말·야간 해외 추정가 — 글로벌 마켓 위. 첫 진입이면 데이터도 여기서 당긴다 */
   const ovh = $('#hOvWrap');
@@ -10736,6 +10861,8 @@ function flashOnChange(el, p) {
 }
 function paintHome() {
   if (state.nav !== 'home') return;
+  const ovd = $$('.ov-diff');
+  if (ovd.length) { const dt = ovDiffFutTxt(); ovd.forEach((el) => { if (el.textContent !== dt) el.textContent = dt; }); }
   $$('#hTkTrack .tk-i').forEach((el) => {
     const it = itemById(el.dataset.hid);
     if (!it) return;
@@ -13104,7 +13231,6 @@ function setNav(nav) {
     renderNews();
     loadNews();
   } else if (nav === 'tools') {
-    $('#watchCount') && ($('#watchCount').textContent = state.watch.length);
     renderTools();
   } else if (nav === 'extra') {
     renderExtra();
@@ -15423,7 +15549,7 @@ async function doAiShare() {
 const CAP = { W:420, S:2.5, pad:20, blob:null, url:'', dataUrl:'', name:'', text:'', items:[] };
 const CAP_MIN_H = Math.ceil(CAP.W * 1.25);   /* v4.8.7 · 어떤 캡처든 가로보다 세로가 긴 세로 카드 보장 */
 const CAP_FONT = 'Pretendard, "Pretendard Variable", -apple-system, "Noto Sans KR", sans-serif';
-const CAP_SITE = 'chartlive.github.io';
+const CAP_SITE = 'marketlive.kr';
 
 function capTheme() {
   const light = (document.documentElement.dataset.theme || 'dark') === 'light';
@@ -15907,7 +16033,7 @@ function capMainImage() {
 /* ═════════ v4.7.0 · 화면별 전용 캡처 ═════════
    상단 📷 는 지금 보고 있는 화면에 맞는 리포트를 그린다 — 홈 / 시장(현재 카테고리) /
    캘린더(현재 필터) / 뉴스(현재 분류). 모두 v4.6.0 규격을 따른다:
-   상단 파란선 없음, 하단 오른쪽 `🌐 https://chartlive.github.io` 밝은 파랑(#60A5FA) + 밑줄. */
+   상단 파란선 없음, 하단 오른쪽 `🌐 https://marketlive.kr` 밝은 파랑(#60A5FA) + 밑줄. */
 const tv = (s) => (window.ML ? ML.t(s) : s);
 function capKindForNav() {
   if (state.nav === 'calendar') return 'cal';
@@ -18546,7 +18672,8 @@ function init() {
   if (dramBack) dramBack.onclick = closeDramChart;
   /* v4.8.2 · 'DRAMeXchange ↗' — 리스너가 없어 눌러도 아무 일이 없던 버튼. 지금 품목의 원문으로 새 탭 */
   bindDramOpen();
-  $('#watchCount') && ($('#watchCount').textContent = state.watch.length);
+  syncWatchLabels();
+  initOpenBanner();
   renderCatOrder();
   updateInstallUI();
 
@@ -18579,7 +18706,7 @@ function init() {
     }, 260);
   }
 
-  /* v4.8.3 · 📰 데일리 리포트 딥링크 — https://chartlive.github.io/?nav=report → 홈에서 리포트 모달 자동 오픈 */
+  /* v4.8.3 · 📰 데일리 리포트 딥링크 — https://marketlive.kr/?nav=report → 홈에서 리포트 모달 자동 오픈 */
   if (p.get('nav') === 'report') {
     setTimeout(() => { try { if (window.ML_V483 && ML_V483.openFromDeepLink) ML_V483.openFromDeepLink(); } catch (_) {} }, 320);
   }

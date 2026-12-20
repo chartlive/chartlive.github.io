@@ -80,7 +80,16 @@
 .w483-modal[hidden], .w483-backdrop[hidden]{ display:none !important; }
 .w483-m-top{ display:flex; align-items:center; gap:8px; padding:13px 14px 9px; flex:0 0 auto; }
 .w483-m-brand{ font-size:13.5px; font-weight:850; letter-spacing:-.35px; white-space:nowrap; }
-.w483-m-date{ margin-left:auto; font-size:10.5px; font-weight:700; color:var(--w483-tx3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+/* v4.11.4 · 기준일을 첫 줄 아래 전체 폭으로 — 모바일에서도 잘리지 않고 날짜·기준이 또렷하게 보이게 */
+.w483-m-top{ flex-wrap:wrap; row-gap:2px; }
+.w483-m-top .w483-x{ margin-left:auto; }
+.w483-m-date{ order:5; flex:1 0 100%; margin-left:0; font-size:11px; font-weight:750; color:var(--w483-tx2); white-space:normal; line-height:1.35; }
+/* v4.11.4 · 오늘 날짜가 아닌 리포트 상단 기준일 안내 */
+.w483-stalebasis{
+  margin:0 0 9px; padding:8px 10px; border-radius:10px; font-size:11px; font-weight:700; line-height:1.45;
+  color:#ffe3a8; background:rgba(240,185,11,.12); border:1px solid rgba(240,185,11,.42);
+}
+:root[data-theme="light"] .w483-stalebasis{ color:#7a5200; background:rgba(240,185,11,.14); }
 .w483-modal .w483-x{
   flex:0 0 auto; width:30px; height:30px; border-radius:9px; display:grid; place-items:center;
   font-size:13px; font-weight:800; color:var(--w483-tx2); background:var(--w483-card2); border:1px solid var(--w483-line);

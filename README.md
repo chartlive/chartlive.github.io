@@ -4,8 +4,8 @@
 **지수·선물 42종·국내/미국 주식·국내 상장 ETF 전체(약 1,200종)·원자재·환율·채권**에 더해 **업비트 원화마켓 전체 코인(307)** 을 한 화면에서 보고, 종목을 검색해 분봉부터 년봉까지 상세 차트를 열 수 있습니다.
 서버 없이 브라우저에서 공개 API를 직접 호출하며, **홈 화면에 추가하면 standalone 앱**으로 실행됩니다.
 
-- 라이브: **https://chartlive.github.io/** (조직 저장소 `chartlive/chartlive.github.io`)
-  - 2026-12-17 이전: `https://dannyyoon7.github.io/market-live/` → `https://chartlive.github.io/` (루트 도메인)
+- 라이브: **https://marketlive.kr/** (공식 도메인 · GitHub Pages 저장소 `chartlive/chartlive.github.io`)
+  - 2026-12-20 이전: `https://dannyyoon7.github.io/market-live/` → `https://chartlive.github.io/` → `https://marketlive.kr/` (전 주소 301)
 - 모바일 미리보기(390×844): `tests/shot.html`
 
 ![선물](screenshots/v412-futures-390x844.png)
@@ -17,6 +17,36 @@
 ![캡처 — 메인 목록(1080px PNG)](screenshots/v423-cap-main.png)
 ![캡처 — 상세 차트(1080px PNG)](screenshots/v423-cap-chart.png)
 ![캡처 공유 모달](screenshots/v423-modal-390x844.png)
+
+## v4.11.4 🌐 marketlive.kr 정식 오픈 통일 · ⚙️ 문의 카드 이동 · 🔠 보통 글씨 확대 · 🛡️ P0 데이터 신뢰 수정 (2026-12-20)
+
+![v4.11.4 라이브 — 🎉 정식 오픈 슬림 1줄 배너 + 커진 보통 글씨(1.07) + 야간 마감·주말 해외 추정 배지·차이 안내](screenshots/v4114-live-home-banner.png)
+![v4.11.4 라이브 — ⚙️ 설정: 언어 바로 아래 ✉️ 문의·오류 제보·제안 카드 + 관리자 링크 숨김](screenshots/v4114-live-settings-contact.png)
+![v4.11.4 라이브 — 📷 캡처 카드 워터마크 🌐 https://marketlive.kr](screenshots/v4114-live-cap-watermark.png)
+
+- **① 🌐 `chartlive.github.io` → `marketlive.kr` 전수 교체 (런타임 0건)**
+  - `index.html` canonical·hreflang 5종·og:url·og:image·twitter:image·JSON-LD(WebSite/WebApplication)·안드로이드 크롬 인텐트(`intent://marketlive.kr/...`), `app.js` `CAP_SITE = 'marketlive.kr'`·캡처/리포트/기사 카드 워터마크·공유 문구·딥링크, `v480_widgets.js` 3D 포토모드 스탬프·소개/공유 링크, `v483_report.js` 딥링크·캡처 푸터, `manifest*.json`·`sw.js`·`README.md` 라이브 주소까지 전부 교체.
+  - `worker/index.js` — `SITE_URL`·`SHARE_FALLBACK_IMG`·`SHARE_BRAND`·`RPT_SITE`·공유 미리보기 publisher·UA 도 marketlive.kr 로 바꿔 재배포. `ALLOWED_ORIGINS`의 `https://chartlive.github.io` 는 구 주소 호환용으로만 유지.
+  - GSC 소유확인 `google4c106aeff053445f.html` 유지 · `google-site-verification` 3개(기존 2 + `marketlive.kr` 속성 `lctvsi9…`) · `naver-site-verification` 2개 유지.
+- **② 🎉 정식 오픈 공지 — 홈 슬림 1줄 배너 + 공지사항 최상단**
+  - 홈 상단 `🎉 공식 도메인 marketlive.kr 정식 오픈! 북마크를 새 주소로 변경해 주세요` `[✕]` — 팝업 아님, 닫으면 `localStorage(ml.openBannerClosed)` 로 영구 닫힘.
+  - `NOTICE_LATEST = '4.11.4'` 공지 최상단 카드(4개국어): 공식 도메인 정식 오픈 · 검색엔진 4대장 등록(구글 서치콘솔·Bing/IndexNow·다음·네이버 서치어드바이저) · 1초 관리자 메시지함 개통 · 5대 3D 월드·불꽃놀이 업그레이드 · 글씨 크기·P0 데이터 신뢰 수정.
+- **③ ⚙️ 설정 탭 — 문의 카드 이동 + 관리자 링크 숨김**
+  - `✉️ 문의 · 오류 제보 · 제안`(marketlive.kr@gmail.com · 주소 복사 · 메일 보내기 · 💬 1초 메시지 보내기) 카드를 **언어 바로 아래 칸**으로 이동.
+  - 일반 화면 하단의 `관리자` 링크는 `hidden` — `#admin` URL 직접 접속으로만 열림(기존 그대로, 관리자 비밀번호 입력 화면 확인).
+- **④ 🔠 기본 글씨 크기(`보통`) 한 단계 확대**
+  - `FONT_SCALES` 보통 `1.0 → 1.07`(작게 0.96 · 크게 1.15 · 아주 크게 1.23). 390px 전 화면 가로 넘침 0.
+  - `--tx-2`·`--tx-3` 회색 보조 텍스트 대비를 다크·라이트 모두 소폭 상향.
+- **⑤ 🛡️ P0 데이터 신뢰 수정**
+  - **코스피200 선물 3곳 기준 규명**: 홈 티커 `791.60` = KRX 코스피200 선물(F 202703) **야간장 마감**(12/19 06:00, 주간 마감 782.55 기준), 주말·야간 해외 추정 카드 `801.90 pt` = **OKX 해외 무기한 선물**(코스피200 현물지수 종가 790.88 대비 +1.39%) 추정, 리포트 `791.60` = **12.18(금) 미장 마감 리포트**(12.19(토) 06:15 KST 발행)의 코스피200 야간선물. 추정 카드에 `주말 해외 추정` 배지 + `홈 791.60(KRX 야간 마감) ≠ 여기 801.90 pt(OKX 추정) — 기준 시장이 달라요` 1줄 안내, 리포트 배너·헤더·본문에 `기준일` 명시 + 오늘 날짜가 아니면 상단에 `📅 이 리포트는 … 기준 · … 발행 리포트예요 (오늘 … 기준 아님)` 안내, 지표 배지 `야간 마감`.
+  - **휴장 배지·문구 정리**: 주말 CME 휴장 해외선물은 `선물` 대신 `마감`(`marketState` 가 `futOpenNow()` 확인), AI 증시 비서 헤더 배지는 KRX 정규장(평일 09:00~15:30) 밖이면 빨간 `● 실시간` 대신 회색 `● 마감`. AI 비서 문구 `한도 0` → `무료 이용`(4개국어).
+  - **이상값 처리**: 극소 코인은 유효숫자 4자리 이상으로 소수점을 자동 확대(`SHIB 0.004410원`, 변동 `▼ 0.00007000`). 스테이블코인(USDT·USDC·USDS…)이 원/달러 환율과 ±5% 넘게 괴리하면(예: USDS 4,374원 vs 환율 1,344원 → +225%) `⚠ 이상값 괴리`, 등락률 ±30% 초과 종목은 `⚠ 이상값` 배지 — 목록 행·상세 시세 아래 경고 표시.
+  - **뉴스 건수 통일**: 48시간 필터·200건 컷을 먼저 적용해 `NEWS.pool = NEWS.items` — 목록·칩·핫뉴스·캡처가 모두 같은 건수를 센다(예: 전체 153 = 목록 153 = pool 153).
+  - **추천 관심종목**: 기본 8종목(`DEFAULT_WATCH`, 직접 편집 전)은 홈·관심종목 탭·설정에서 `추천 관심종목`, 담기/빼기로 편집하면 `내 관심종목`.
+- **버전**: `app.js v4.11.4` · `index.html ?v=4.11.4` · `sw.js ml-v4.11.4` · `v480_widgets.js 4.11.4` · `v483_report.js 4.11.4` · worker 재배포 · 공지 최신 `v4.11.4`.
+- **검수** (`tests/verify_v4114.py`, 390×844): 로컬 **PASS 88 · FAIL 0** · 라이브 **PASS 확인 중 · FAIL 확인 중** · JS 예외 0 · 가로 넘침 0 · `chartlive.github.io` 런타임 0건.
+  - 이 환경은 셸 1회 300초 제한이라 `--shard a`(정적+홈·배너·설정·캡처·뉴스) → `--shard b --skip-static`(선물 마감·코인 이상값·리포트 기준일·#admin) → `--merge` 순서로 나눠 돌린다.
+  - 리포트: `screenshots/v4114-local-report.json` · `screenshots/v4114-live-report.json`
 
 ## v4.11.3 🎆 한강 불꽃놀이 수정·쇼 업그레이드 · 🎹 파이프오르간 3D · 🔔 아멘 종·촛불·⛵ 종이배·🥤 자판기 강화 · 5대 공간 행동 전수검수 (2026-12-20)
 
