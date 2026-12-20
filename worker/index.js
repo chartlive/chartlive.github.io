@@ -612,6 +612,56 @@ async function investingFutures() {
 }
 
 /* ═══════════════════════════════════════════════════════════════
+   v1.9.21 · 인베스팅닷컴 지수 선물 차트 OHLC — /investing/candles?id=nqf|esf|ymf|rtyf&tf=pt15m&limit=500
+   상단 실시간 시세(/investing/futures — kr.investing.com 「지수 선물」 __NEXT_DATA__)와
+   같은 인베스팅 CFD 종목(pairId 1175151·1175153·1175152·1174944)의 캔들을
+   endpoints.investing.com 공개 차트 API 에서 그대로 받아 온다.
+   → 위(현재가·고가·저가)와 아래(차트 시가·고가·저가·종가)가 100% 같은 출처.
+   tf: pt1m/pt3m/pt5m/pt15m/pt30m/pt1h/pt2h/pt4h/p1d/p1w/p1m (인베스팅 ISO 기간 표기)
+   ═══════════════════════════════════════════════════════════════ */
+const INV_PAIR = { nqf: '1175151', esf: '1175153', ymf: '1175152', rtyf: '1174944' };
+const INV_TF_RE = /^(pt[1-9][0-9]*[mh]|p[1-9][0-9]*[dwm])$/;
+const INV_CANDLE_URL = 'https://endpoints.investing.com/pd-instruments/v1/instruments/';
+const INV_CANDLE_HDR = {
+  'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0 Safari/537.36',
+  accept: 'application/json',
+  origin: 'https://kr.investing.com',
+  referer: 'https://kr.investing.com/',
+};
+async function investingCandles(id, tf, limit) {
+  const pair = INV_PAIR[id] || (/^1[0-9]{6}$/.test(id || '') ? id : '');
+  if (!pair) return { ok: false, src: 'investing', id: id || '', error: 'bad id' };
+  if (!INV_TF_RE.test(tf || '')) return { ok: false, src: 'investing', id, pair, tf, error: 'bad interval' };
+  const lim = Math.max(2, Math.min(1500, Math.round(num(limit) || 300)));
+  const now = Date.now();
+  const ttlMs = /^pt/.test(tf) ? 12000 : 60000;          // 분봉 12초 · 일·주·월봉 60초
+  const ck = 'inv-candles-' + pair + '-' + tf + '-' + lim;
+  const fresh = await edgeGetJson(ck, ttlMs);
+  if (fresh && fresh.ok && fresh.candles && fresh.candles.length) return fresh;
+  let status = 0, j = null;
+  try {
+    const r = await fetch(INV_CANDLE_URL + pair + '/charts/candles/' + tf + '?limit=' + lim, { headers: INV_CANDLE_HDR });
+    status = r.status;
+    if (r.ok) j = await r.json();
+  } catch (_) {}
+  const arr = j && Array.isArray(j.candles) ? j.candles : null;
+  if (arr && arr.length) {
+    const candles = arr.map((c) => ({
+      t: String(c.t || ''), o: num(c.o), h: num(c.h), l: num(c.l), c: num(c.c), v: num(c.v),
+    })).filter((c) => c.t && c.o > 0 && c.h > 0 && c.l > 0 && c.c > 0);
+    if (candles.length) {
+      const d = { ok: true, src: 'investing', id, pair, tf, ts: now, status, candles };
+      await edgePutJson(ck, d, 600);
+      return d;
+    }
+  }
+  /* 실패 → 직전 성공값(같은 키에 저장됐던 값)으로 잠깐 유지 */
+  const prev = await edgeGetJsonAny(ck);
+  if (prev && prev.ok && prev.candles && prev.candles.length) return Object.assign({}, prev, { stale: true, status });
+  return { ok: false, src: 'investing', id, pair, tf, status, error: arr ? 'parse fail' : 'fetch fail', ts: now };
+}
+
+/* ═══════════════════════════════════════════════════════════════
    업비트·빗썸 원화마켓 전체 코인 — /coin/tickers?ex=upbit|bithumb
    각 거래소 공식 무료 API (시장 목록 v1/market/all + v1/ticker 100개 단위 청크)를
    서버에서 합쳐 앱에 필요한 필드만 추린다(업비트 307 · 빗썸 489).
@@ -2882,7 +2932,8 @@ async function naverStkRanking(listingType) {
   const qs = new URLSearchParams({ exchangeType: 'krx', index: '0', size: '100', listingType });
   const j = await naverJsonGet('https://stock.naver.com/api/domestic/market/stock/ranking?' + qs.toString(), 'https://stock.naver.com/');
   const arr = j && Array.isArray(j.items) ? j.items : [];
-  if (!arr.length) throw new Error('naver ranking empty ' + listingType);
+  /* v1.9.21(P0) · 장전 등으로 한 랭킹이 비어도 전체를 502로 터뜨리지 않는다 — 빈 배열 허용 */
+  if (!arr.length) return arr;
   return arr;
 }
 /* 네이버 목록 3출처(시총·랭킹)를 코드 기준 1개 목록으로 합친다 */
@@ -2944,10 +2995,12 @@ async function stkKrRaw(env) {
     }
   } catch (_) {}
   try {
-    const r = await Promise.all([
+    /* v1.9.21(P0) · 랭킹 1개가 비거나 실패해도(장전 등) 나머지 목록으로 정상 반환 — allSettled */
+    const rs = await Promise.allSettled([
       naverStkMarketValue('KOSPI'), naverStkMarketValue('KOSDAQ'),
       naverStkRanking('changeRateDescUpAll'), naverStkRanking('changeRateDescDownAll'), naverStkRanking('tradingValueDesc'),
     ]);
+    const r = rs.map((x) => (x.status === 'fulfilled' && Array.isArray(x.value)) ? x.value : []);
     const list = stkKrMerge(r[0], r[1], r[2], r[3], r[4]);
     if (!list.length) throw new Error('naver stocks empty');
     const ts = Date.now();
@@ -6913,9 +6966,9 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders() });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.9.20', site: '4.9.9q', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.9.21', site: '4.12.2', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           kv: !!env.KIS_KV, ai: !!env.AI, aiModel: AI_OK_MODEL || '', aiPromptVer: AI_PROMPT_VER, gemini: geminiKeys(env).length, plazaAdmin: !!env.PLAZA_ADMIN_PIN,
-          feats: ['hangang', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'plaza/admin', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'prayer/seeds', 'translate', 'ai/chat', 'share', 'report/daily', 'report/cron', 'short', 'report/v484', 'report/8slot', 'report/live', 'report/list', 'fut_intraday', 'fut_night', 'fut_night_close', 'cftc', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'hk_spark'],
+          feats: ['hangang', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'plaza/admin', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'prayer/seeds', 'translate', 'ai/chat', 'share', 'report/daily', 'report/cron', 'short', 'report/v484', 'report/8slot', 'report/live', 'report/list', 'fut_intraday', 'fut_night', 'fut_night_close', 'cftc', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'hk_spark', 'investing/candles'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
           keyHint: String(env.KIS_APP_KEY || '').slice(-2), night: nightNow(), t: new Date().toISOString() });
       }
@@ -7147,6 +7200,12 @@ export default {
       if (p === '/investing/futures') {
         const d = await investingFutures();
         return jbody(d, 200, { 'cache-control': 'public, max-age=' + (d.ok ? 6 : 2) });
+      }
+
+      /* v1.9.21 · 인베스팅닷컴 지수 선물 차트 OHLC : /investing/candles?id=nqf&tf=pt15m&limit=500 */
+      if (p === '/investing/candles') {
+        const d = await investingCandles(url.searchParams.get('id') || '', (url.searchParams.get('tf') || 'p1d').toLowerCase(), url.searchParams.get('limit'));
+        return jbody(d, 200, { 'cache-control': 'public, max-age=' + (d.ok ? 5 : 2) });
       }
 
       /* 인베스팅닷컴 실시간 경제 캘린더 : /investing/calendar (30초 캐시) */

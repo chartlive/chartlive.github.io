@@ -45,7 +45,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '4.12.1';
+  const VERSION = '4.12.2';
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
   /* ── 전역 ctx ─────────────────────────────────────────── */
@@ -3780,10 +3780,15 @@
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.12.1';
+  const NOTICE_LATEST = '4.12.2';
   const NOTICE_LS = 'ml.noticeReadVer';
   /* v4.12.1 · 📢 공지사항 간소화 — 버전마다 큰 소식 2~4줄만, 쉬운 말로(개발 용어 0) · 4개국어 [한국어, English, 中文, 日本語] */
   const NOTICES = [
+    { ver: "v4.12.2", date: "2026.12.21", t: ["📈 지수 선물 차트가 인베스팅닷컴과 똑같이 · 가짜 급락 봉 수정", "📈 Futures charts now match Investing.com · fake crash candle fixed", "📈 指数期货图表与Investing.com一致 · 修复虚假暴跌K线", "📈 指数先物チャートをInvesting.comと一致 · 偽の急落足を修正"], it: [
+      ["나스닥100·S&P500·다우·러셀2000 선물 차트가 인베스팅닷컴 화면과 똑같은 가격으로 그려져요.", "Nasdaq 100, S&P 500, Dow and Russell 2000 futures charts now use the same prices as Investing.com.", "纳斯达克100、标普500、道指和罗素2000期货图表现在与Investing.com显示相同的价格。", "ナスダック100・S&P500・ダウ・ラッセル2000先物のチャートがInvesting.comと同じ価格で表示されます。"],
+      ["장이 막 열린 직후 차트 오른쪽 끝에 가짜 급락 봉이 생기던 문제를 고쳤어요.", "Fixed a glitch that drew a fake crash candle at the right edge right after the market opened.", "修复了开盘后图表右侧出现虚假暴跌K线的问题。", "市場が開いた直後にチャート右端へ偽の急落足ができる不具合を直しました。"],
+      ["위의 현재가·고가·저가와 아래 차트의 봉 가격이 이제 같은 기준으로 맞아요.", "The price, high and low at the top now match the chart candles below.", "上方的现价、最高、最低与下方图表的K线价格现在采用同一标准。", "上の現在値・高値・安値と下のチャートの足が同じ基準になりました。"],
+    ] },
     { ver: "v4.12.1", date: "2026.12.21", t: ["📲 공유 링크로 앱 바로 열기 · 🔙 뒤로가기 정상화 · 📢 공지사항 간단히 · ❓ 물음표 정렬", "📲 Open share links in the app · 🔙 Back button fixed · 📢 Simpler notices · ❓ Help icon aligned", "📲 分享链接直接打开应用 · 🔙 返回键修复 · 📢 公告更简洁 · ❓ 问号图标对齐", "📲 共有リンクからアプリを直接開く · 🔙 戻るボタン修正 · 📢 お知らせを簡潔に · ❓ ヘルプアイコンを整列"], it: [
       ["📲 카톡으로 받은 공유 링크에 앱에서 열기 버튼이 생겼어요. 앱을 설치했다면 한 번에 앱으로 열려요.", "📲 Shared links now have an Open in app button. If you have the app installed, one tap opens it.", "📲 分享链接新增“在应用中打开”按钮。已安装应用时可一键打开。", "📲 共有リンクに「アプリで開く」ボタンが付きました。アプリを入れていればワンタップで開けます。"],
       ["🔙 뒤로가기는 열린 창을 먼저 닫고, 이전 탭을 거쳐 홈으로 돌아가요. 홈에서 한 번 더 누르면 종료 안내가 떠요.", "🔙 Back closes an open window first, then returns to Home. One more press on Home shows an exit notice.", "🔙 返回键会先关闭弹窗，再经上一标签回到首页；在首页再按一次会提示退出。", "🔙 戻るは開いている画面を閉じ、前のタブを経てホームへ。ホームでもう一度押すと終了の案内が出ます。"],

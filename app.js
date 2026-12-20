@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.12.1';   /* v4.11.6 · 🌃 시그니엘 60층 실사 한강 파노라마 + 창밖 모션·장중 날씨·3D 시차 + 🌃 창밖 뷰 보기 · 🔐 풀화면 관제센터(#admin) · 📷 홈 카드 미니 캡처 5곳 */   /* v4.11.4 · 🌐 marketlive.kr 전수 교체(정식 오픈 슬림 배너) · ⚙️ 설정 문의 카드 이동+관리자 숨김 · 🔠 보통 글씨 한 단계 확대 · 🛡️ P0 데이터 신뢰 수정(코스피200 선물 기준·휴장 배지·이상값 주의·뉴스 건수·추천 관심종목) */
+const VERSION = 'v4.12.2';   /* v4.11.6 · 🌃 시그니엘 60층 실사 한강 파노라마 + 창밖 모션·장중 날씨·3D 시차 + 🌃 창밖 뷰 보기 · 🔐 풀화면 관제센터(#admin) · 📷 홈 카드 미니 캡처 5곳 */   /* v4.11.4 · 🌐 marketlive.kr 전수 교체(정식 오픈 슬림 배너) · ⚙️ 설정 문의 카드 이동+관리자 숨김 · 🔠 보통 글씨 한 단계 확대 · 🛡️ P0 데이터 신뢰 수정(코스피200 선물 기준·휴장 배지·이상값 주의·뉴스 건수·추천 관심종목) */
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');
@@ -6148,6 +6148,9 @@ function maybeLiveTick() {
   let p = q && q.p, ts = q && q.ts;
   if (!isNum(p) || p <= 0) return;
   if (q && q.stale) return;          // 직전 값 유지 중(일시 실패)이면 봉을 건드리지 않는다
+  /* v4.12.2 · 인베스팅 CFD 상단 시세는 같은 출처의 인베스팅 봉(CH.qsrc==='inv')에만 반영한다.
+     다른 출처 봉(CNBC 실물 근월물 등)에 인베스팅 가격을 덮으면 기준 차이로 가짜 폭락·폭등 장대음봉이 생긴다 */
+  if (it.src === 'inv' && CH.qsrc !== 'inv') return;
   const last = CH.candles[CH.candles.length - 1];
   if (CH.lineOnly) {
     const pl = (it.src === 'nstk' && isIntra(CH.range)) ? nxtLastPrice(it, last.t) : p;
@@ -6228,6 +6231,7 @@ async function quietRefreshChart() {
     const oldN = CH.candles.length, newN = data.candles.length;
     CH.candles = data.candles; CH.prev = data.prev;
     if (data.src) CH.src = data.src;
+    CH.qsrc = data.qsrc || '';
     if (data.unitMs) CH.unitMs = data.unitMs;
     if (data.bucketMode) CH.bucketMode = data.bucketMode;
     CH.lineOnly = !!data.lineOnly; CH.reason = data.reason || '';
@@ -6684,6 +6688,55 @@ async function kisCandles(it, range, sig) {
   return { candles, prev: state.quotes[it.id]?.prev ?? null, src: `한투 KIS · ${tfLabel(range)}` + (sessName ? ` · ${window.ML ? ML.t(sessName) : sessName}` : ''), unitMs, bucketMode: 'kst' };
 }
 
+/* ── v4.12.2 · 인베스팅닷컴 지수 선물 차트 — 상단 시세와 같은 인베스팅 CFD OHLC ──
+   워커 /investing/candles?id=nqf&tf=pt15m&limit=500 이 endpoints.investing.com 의
+   인베스팅 CFD 캔들(pairId 1175151·1175153·1175152·1174944)을 그대로 중계한다.
+   상단 현재가·고가·저가(/investing/futures — 같은 인베스팅 CFD)와 같은 출처라 숫자가 100% 일치한다. */
+const INV_TF = { '1m':'pt1m', '3m':'pt3m', '5m':'pt5m', '15m':'pt15m', '30m':'pt30m', '60m':'pt1h', '120m':'pt2h', '240m':'pt4h', 'D':'p1d', 'W':'p1w', 'MO':'p1m', 'Y':'p1m' };
+async function invCandles(it, range, sig) {
+  const t = tfMeta(range);
+  const tf = INV_TF[range];
+  if (!tf) throw new Error('인베스팅 차트 미지원');
+  const limit = t.kind === 'year' ? 1000 : 500;
+  const j = await getJSON(CF_PROXY + '/investing/candles?id=' + encodeURIComponent(it.id) + '&tf=' + tf + '&limit=' + limit, 9000, sig);
+  const arr = (j && j.ok && Array.isArray(j.candles)) ? j.candles : [];
+  if (arr.length < 2) throw new Error('인베스팅 캔들 없음');
+  /* 일·주·월봉은 인베스팅이 거래일(뉴욕 날짜) 00:00Z 로 주므로 날짜를 그대로 KST 자정 라벨로 옮긴다 */
+  const dayKst = (s) => { const d = String(s || '').slice(0, 10).split('-'); return d.length === 3 ? msKst(+d[0], +d[1], +d[2]) : NaN; };
+  let raw;
+  if (t.kind === 'min') {
+    raw = arr.map(x => ({ t: Date.parse(x.t), o: num(x.o), h: num(x.h), l: num(x.l), c: num(x.c), v: num(x.v) }));
+  } else if (t.kind === 'day' || t.kind === 'week') {
+    raw = arr.map(x => ({ t: dayKst(x.t), o: num(x.o), h: num(x.h), l: num(x.l), c: num(x.c), v: num(x.v) }));
+  } else {
+    /* 월봉은 그대로, 년봉은 월봉을 해 단위로 합친다 */
+    const months = arr.map(x => {
+      const d = String(x.t || '').slice(0, 7).split('-');
+      return { t: d.length === 2 ? msKst(+d[0], +d[1], 1) : NaN, o: num(x.o), h: num(x.h), l: num(x.l), c: num(x.c), v: num(x.v) };
+    }).filter(x => isNum(x.t));
+    if (t.kind === 'month') raw = months;
+    else {
+      const map = new Map();
+      for (const c of months) {
+        const y = tzParts(c.t, TZ.KR).y;
+        const b = msKst(y, 1, 1);
+        const cur = map.get(b);
+        if (!cur) map.set(b, { t: b, o: c.o, h: c.h, l: c.l, c: c.c, v: c.v });
+        else { cur.h = Math.max(cur.h, c.h); cur.l = Math.min(cur.l, c.l); cur.c = c.c; }
+      }
+      raw = Array.from(map.values());
+    }
+  }
+  const candles = mkCandles(raw);
+  if (candles.length < 2) throw new Error('인베스팅 캔들 없음');
+  const unitMs = t.kind === 'min' ? t.unit : t.kind === 'day' ? 86400000 : t.kind === 'week' ? 7 * 86400000 : 0;
+  return {
+    candles,
+    prev: isIntra(range) ? (state.quotes[it.id]?.prev ?? null) : null,
+    src: `인베스팅 · ${tfLabel(range)}`, unitMs, bucketMode: 'tz', qsrc: 'inv',
+  };
+}
+
 async function chartData(it, range, force) {
   const sessOn = it.id === 'kospi200f' && isIntra(range);
   const key = `${it.id}|${range}` + (it.cat === 'coin' && CH.coinCur === 'USDT' ? '|USDT' : '') + (sessOn ? '|' + futSessActive() : '');
@@ -6741,7 +6794,15 @@ async function chartData(it, range, force) {
   } else if (it.src === 'nstk') {
     out = await tryStep((s) => naverCandles(it, range, s), '네이버');
     if (!out) out = await tryStep((s) => yahooCandles(it, range, s), 'Yahoo');
-  } else if (it.src === 'cnbc' || it.src === 'gold' || it.src === 'inv') {
+  } else if (it.src === 'inv') {
+    /* v4.12.2 · 지수 선물 4종 차트 = 상단 시세와 같은 인베스팅 CFD OHLC.
+       다른 출처(CNBC·Yahoo)로 대체하면 위·아래 가격이 어긋나므로 대체하지 않는다 */
+    out = await tryStep((s) => invCandles(it, range, s), '인베스팅 차트');
+    if (!out) {
+      await new Promise((res) => setTimeout(res, 500));
+      out = await tryStep((s) => invCandles(it, range, s), '인베스팅 차트');
+    }
+  } else if (it.src === 'cnbc' || it.src === 'gold') {
     out = await tryStep((s) => cnbcCandles(it, range, null, s), 'CNBC');
     if (!out) out = await tryStep((s) => yahooCandles(it, range, s), 'Yahoo');
   } else if (it.src === 'cf_kis_os') {
@@ -6752,7 +6813,7 @@ async function chartData(it, range, force) {
   } else {
     out = await tryStep((s) => yahooCandles(it, range, s), 'Yahoo');
   }
-  if (!out) out = await lineFallback(it, range, s);
+  if (!out && it.src !== 'inv') out = await lineFallback(it, range, s);
   if (!out) throw (lastErr || new Error('차트 데이터 없음'));
   if (out.candles && out.candles.length > 1) cachePut(key, out, CH_CACHE_TTL);
   return out;
@@ -8114,6 +8175,7 @@ function applyChart(it, range, data) {
   CH.candles = data.candles;
   CH.prev = data.prev; CH.unitMs = data.unitMs || 0; CH.bucketMode = data.bucketMode || 'tz';
   CH.lineOnly = !!data.lineOnly; CH.reason = data.reason || ''; CH.src = data.src || '';
+  CH.qsrc = data.qsrc || '';
   CH.view = defaultView(CH.candles.length, range); CH.follow = true;
   clampView(CH.view.a, CH.view.b);
   syncResetBtn();
