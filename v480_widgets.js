@@ -45,7 +45,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '4.10.6';
+  const VERSION = '4.11.0';
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
   /* ── 전역 ctx ─────────────────────────────────────────── */
@@ -936,6 +936,14 @@
     mgAgain: ['다시', 'Again', '再来', 'もう一度'],
     gameQuit: ['그만하기', 'Quit', '退出', 'やめる'],
     streakDay: ['🔥 {n}일', '🔥 {n}d', '🔥 {n}天', '🔥 {n}日'],
+    /* ═══ v4.11.0 · 🌐 실시간 멀티플레이어 (Supabase Realtime) ═══ */
+    netLive: ['🟢 실시간 {n}명', '🟢 Live {n}', '🟢 实时 {n}人', '🟢 リアルタイム {n}人'],
+    netSingle: ['🤖 싱글', '🤖 Solo', '🤖 单人', '🤖 ソロ'],
+    netConnecting: ['🟡 연결 중…', '🟡 Connecting…', '🟡 连接中…', '🟡 接続中…'],
+    netLiveTip: ['같은 공간에 실제로 접속한 사람 {n}명 (탭하면 다시 연결)', '{n} people in this space (tap to reconnect)', '当前空间 {n} 人（点击重新连接）', '同じ空間に {n} 人（タップで再接続）'],
+    netSingleTip: ['싱글 모드 — 탭하면 실시간 연결을 다시 시도해요', 'Solo mode — tap to retry live connection', '单人模式 — 点击重试实时连接', 'ソロモード — タップで再接続'],
+    netBlocked: ['욕설은 보낼 수 없어요', 'That message is blocked', '该消息已被屏蔽', 'そのメッセージは送れません'],
+    netCool: ['너무 빨라요! 잠시 후 다시 보내요', 'Slow down a little', '发送太快了，请稍后再试', '少し間を空けてね'],
     /* ═══ v4.10.5 · 🖥️ 트레이딩룸 모니터 설정 ═══ */
     tr3MonSet: ['모니터 설정', 'Monitors', '显示器设置', 'モニター設定'],
     tr3MonSub: ['모니터 1~6번에 띄울 종목을 고르세요. 저장하면 3D 모니터에 바로 반영돼요.', 'Pick the symbol for each of the six monitors — saved changes show on the 3D monitors right away.', '选择1~6号显示器要显示的标的，保存后立刻反映到3D显示器。', 'モニター1〜6番に表示する銘柄を選びましょう。保存すると3Dモニターにすぐ反映されます。'],
@@ -3486,9 +3494,14 @@
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.10.6';
+  const NOTICE_LATEST = '4.11.0';
   const NOTICE_LS = 'ml.noticeReadVer';
   const NOTICES = [
+    { ver: 'v4.11.0', date: '2026.12.20', t: ['🌐 실시간 멀티플레이어(Supabase) · 🔙 삼성 인터넷 뒤로가기 · ❓ 물음표 정중앙 정렬', '🌐 Live multiplayer (Supabase) · 🔙 Samsung Internet back guard · ❓ Centered help icon', '🌐 实时多人(Supabase) · 🔙 三星浏览器返回键 · ❓ 问号图标垂直居中', '🌐 リアルタイム多人数(Supabase)・🔙 Samsung Internet 戻る強化・❓ ヘルプアイコン中央揃え'], it: [
+      ['🌐 진짜 실시간 멀티플레이어 — 같은 3D 공간(예배당·법당·트레이딩룸·화성·한강)에 들어온 실제 접속자끼리 아바타·코디·펫·★별·이름표와 말풍선이 실시간으로 보여요 (이름표·별 오라는 NPC 봇과 똑같은 스타일). 헤더 배지 `🟢 실시간 N명`, 연결 실패·429/한도 초과·10명 초과·오프라인·화면 꺼짐이면 에러 없이 `🤖 싱글`(NPC) 모드로 자동 전환되고 배지를 탭하면 다시 연결해요. 위치는 0.4초 간격, 말풍선은 2초 쿨다운 + 욕설 필터(***) · NPC 봇도 내 캐릭터와 똑같은 ★별 오라(1~2 금색 링 · 3~4 반짝이 · 5 전설 황금 오라)를 두르고 이름표·오라 스타일이 완전히 같아요', '🌐 True live multiplayer — people in the same 3D space (chapel, temple, trading room, Mars, Han River) now see each other\'s avatar, outfit, pet, ★stars, name tag and speech bubbles in real time. Header badge `🟢 Live N`; on connection failure, 429/limit, over 10 people, offline or a hidden tab it silently falls back to `🤖 Solo` (NPCs) — tap the badge to retry. Moves are throttled to 0.4s, bubbles have a 2s cooldown and a profanity filter (***)', '🌐 真正的实时多人 — 同一3D空间(礼拜堂·佛堂·交易室·火星·汉江)里的真实用户会实时看到彼此的虚拟形象、穿搭、宠物、★星星、名牌与气泡。顶部徽章 `🟢 实时 N人`；连接失败、429/超限、超过10人、离线或切到后台时无报错自动切换为 `🤖 单人`(NPC)，点击徽章即可重连。位置0.4秒节流，气泡2秒冷却 + 屏蔽词过滤(***)', '🌐 本物のリアルタイム多人数 — 同じ3D空間(礼拝堂・仏堂・トレーディングルーム・火星・漢江)にいる実ユーザー同士で、アバター・コーデ・ペット・★星・名前札・吹き出しがリアルタイムに表示されます。ヘッダーは `🟢 リアルタイム N人`、接続失敗・429/上限・10人超過・オフライン・画面非表示時はエラーなしで `🤖 ソロ`(NPC)へ自動切替、タップで再接続。移動は0.4秒間隔、吹き出しは2秒クールダウン + 暴言フィルター(***)'],
+      ['🔙 삼성 인터넷(PWA) 맞춤 뒤로가기 강화 — 똑같은 #app 해시 대신 탭별 실제 해시(#home·#mkt·#cal·#news·#plaza·#set, 모달 열림은 -ov)와 click·touchend·keydown 동기 장전으로 뒤로가기 1번에 앱이 꺼지지 않게 보강 (열린 모달 닫기 → 홈이 아니면 홈으로 → 홈에서 2초 내 한 번 더 누르면 종료 안내)', '🔙 Stronger back guard for Samsung Internet (PWA) — real per-tab hashes (#home, #mkt, #cal, #news, #plaza, #set; -ov while an overlay is open) and synchronous arming on click/touchend/keydown instead of the repeated #app hash, so one back press no longer closes the app (close modal → go home → double-back within 2s to exit)', '🔙 强化三星浏览器(PWA)返回键 — 改用按标签页区分的真实哈希(#home·#mkt·#cal·#news·#plaza·#set，弹窗打开时 -ov)，并在 click·touchend·keydown 时同步压入，返回一次不再直接关闭应用（先关弹窗 → 非首页回首页 → 首页2秒内再按一次退出）', '🔙 Samsung Internet (PWA) 向け戻る強化 — 同じ #app ハッシュの代わりにタブごとの実ハッシュ(#home・#mkt・#cal・#news・#plaza・#set、モーダル表示中は -ov)と click・touchend・keydown での同期積みで、戻る1回でアプリが閉じないように改善（モーダルを閉じる → ホームへ → ホームで2秒以内に2回で終了案内）'],
+      ['❓ 제목 옆 물음표 아이콘(.ml-help-btn)을 인접 글자의 세로 정중앙에 맞춤 — 홈·시장·캘린더·뉴스·설정·개미놀이터 전 화면에서 제목 줄을 flex 중앙정렬로 정리하고, 원 안의 ? 글자도 중심에 오도록 미세 조정', '❓ Help icon (.ml-help-btn) next to titles is now vertically centered with the adjacent text across Home, Markets, Calendar, News, Settings and Ant Playground — title rows use flex centering and the ? glyph is nudged to the center of its circle', '❓ 标题旁的问号图标(.ml-help-btn)已与相邻文字垂直居中对齐 — 首页、行情、日历、新闻、设置、蚂蚁乐园全屏标题行统一 flex 居中，圆内的 ? 字符也调到正中', '❓ タイトル横の「?」アイコン(.ml-help-btn)を隣の文字の上下中央に揃えました — ホーム・相場・カレンダー・ニュース・設定・アリの遊び場の全画面でタイトル行を flex 中央揃えにし、丸の中の ? も中央へ微調整']
+    ] },
     { ver: 'v4.10.6', date: '2026.12.20', t: ['🐾 미니 펫 4종 · 📣 NPC 떼창 · ✨ 별 오라 · 🔥 출석 불꽃 · ★ NPC 별 · 🚪 그만하기', '🐾 Four mini pets · 📣 NPC chorus · ✨ star aura · 🔥 attendance streak · ★ NPC stars · 🚪 Quit button', '🐾 四种迷你宠物 · 📣 NPC齐声反应 · ✨ 星之光环 · 🔥 连续签到 · ★ NPC星星 · 🚪 退出按钮', '🐾 ミニペット4種・📣 NPC大合唱・✨ 星オーラ・🔥 連続出席・★ NPCの星・🚪 やめるボタン'], it: [
       ['🐾 코디 패널에 펫 선택 추가 — 없음 · 🐂 황소 · 🐻 곰 · 🐕 시바견 · 🤖 미니 로봇. 5대 3D 공간 모두에서 내 아바타 뒤를 부드럽게 따라다니고, 실시간 장(KOSPI/BTC)이 오르면 방방 뛰고 내리면 풀 죽어 웅크려요 (ml.v480.avatarStyle.pet)', '🐾 Pet picker in the Style panel — None · 🐂 Bull · 🐻 Bear · 🐕 Shiba · 🤖 Mini robot. A low-poly 3D pet trails behind your avatar in all five 3D worlds and reacts to the live market: hops when KOSPI/BTC is up, crouches when down (ml.v480.avatarStyle.pet)', '🐾 穿搭面板新增宠物选择 — 无 · 🐂 公牛 · 🐻 熊 · 🐕 柴犬 · 🤖 迷你机器人。在五大3D空间中跟随角色身后，实时行情(KOSPI/BTC)上涨时蹦蹦跳，下跌时垂头丧气 (ml.v480.avatarStyle.pet)', '🐾 コーデパネルにペット選択を追加 — なし・🐂 牛・🐻 クマ・🐕 柴犬・🤖 ミニロボット。5大3D空間すべてでアバターの後ろを追いかけ、リアルタイム相場(KOSPI/BTC)が上昇でピョンピョン、下落でしょんぼり (ml.v480.avatarStyle.pet)'],
       ['📣 1초 리액션(🚀 가즈아! · 😭 살려줘 · 🍜 라면각 · 🙏 아멘)을 누르면 주변 NPC 전원이 0.1~0.6초 시차로 떼창 — 가즈아!는 다 같이 점프·환호·폭죽, 살려줘는 웅크림, 라면각은 라면 드립(김치도 챙겨·물 올려), 아멘은 합장 모션. KOSPI/BTC ±2% 급등락 연출 때도 자연스럽게 반응', '📣 Tap a 1-second reaction (🚀 To the moon! · 😭 Save me · 🍜 Ramen time · 🙏 Amen) and every nearby NPC reacts with a 0.1–0.6s stagger — moon: group jump, cheers and fireworks; save me: crouch; ramen: ramen one-liners; amen: palms together. They also react to ±2% KOSPI/BTC swings', '📣 点击一键快捷反应(🚀 冲啊！· 😭 救命 · 🍜 该吃面了 · 🙏 阿门)，周围NPC全部以0.1~0.6秒时差齐声反应 — 冲啊：一起跳跃欢呼烟花；救命：抱头蹲下；吃面：拉面梗；阿门：合十。KOSPI/BTC ±2%剧烈波动时也会自然反应', '📣 1タップリアクション(🚀 いけー！・😭 助けて・🍜 ラーメン時・🙏 アーメン)を押すと周囲のNPC全員が0.1~0.6秒の時差で大合唱 — いけー！は一緒にジャンプ・歓声・花火、助けてはうずくまり、ラーメン時はラーメンネタ、アーメンは合掌。KOSPI/BTC ±2%の急変動演出でも自然に反応'],
@@ -5527,6 +5540,140 @@
     return rig;
   }
 
+
+  /* ══════════════════════════════════════════════════════════════════
+     v4.11.0 · 🌐 Supabase Realtime 멀티플레이어 — 공용 설정 · 원격 아바타 키트
+     · Broadcast + Presence 만 사용(DB 테이블 없음 · publishable key 만) · 실패/한도 초과 시 조용히 싱글 폴백
+     ══════════════════════════════════════════════════════════════════ */
+  const SP_NET = {
+    url: 'https://fvcoprscemoithxmksoo.supabase.co',
+    key: 'sb_publishable_gYoF16xhbxhQNuyuxMd6JA_VOk4cAV2',
+    cdn: 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm',
+    channels: { church: 'ml-space-chapel', temple: 'ml-space-temple', trading: 'ml-space-trading', mars: 'ml-space-mars', hangang: 'ml-space-hanriver' },
+    maxUsers: 10,       /* 10명 초과 혼잡 보호 — 넘으면 조용히 싱글 모드 */
+    moveMs: 400,        /* 위치 Broadcast 최대 초당 2~3회 */
+    chatMs: 2000,       /* 말풍선·리액션 2초 쿨다운 */
+    subTimeoutMs: 7000, /* 구독 응답 없으면 싱글 폴백 */
+  };
+  /* 대표 비속어(한국어/영어) 마스킹 — `***` 로 가리고, 그것만 남으면 전송 차단 */
+  const SP_PROFANITY_KO = ['시발', '씨발', '씨팔', '시팔', '씨빨', 'ㅅㅂ', 'ㅆㅂ', '존나', '좆', '좃', '개새끼', '개색끼', '새끼', '미친놈', '미친년', '병신', '엿먹', '지랄', '닥쳐', '꺼져', '씹새', '씹년', '염병', '뒈져', '뒤져', '개년', '개놈'];
+  const SP_PROFANITY_EN = ['fuck', 'fucking', 'motherfucker', 'shit', 'bitch', 'bastard', 'asshole', 'cunt', 'dick', 'pussy', 'slut', 'whore'];
+  function spProfanityFilter(txt) {
+    let t = String(txt == null ? '' : txt).replace(/\s+/g, ' ').trim().slice(0, 40);
+    if (!t) return { ok: true, text: '', masked: 0 };
+    let masked = 0;
+    SP_PROFANITY_KO.forEach((w) => {
+      if (!w) return;
+      const re = new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+      t = t.replace(re, () => { masked += 1; return '***'; });
+    });
+    SP_PROFANITY_EN.forEach((w) => {
+      const re = new RegExp('\\b' + w + '\\b', 'gi');
+      t = t.replace(re, () => { masked += 1; return '***'; });
+    });
+    t = t.replace(/(\*{3}[\s]*)+/g, '*** ').trim();
+    if (/^[\s*]+$/.test(t)) return { ok: false, text: '', masked: masked };
+    return { ok: true, text: t, masked: masked };
+  }
+  function spAngLerp(a, b, k) {
+    let d = (b - a) % (Math.PI * 2);
+    if (d > Math.PI) d -= Math.PI * 2; else if (d < -Math.PI) d += Math.PI * 2;
+    return a + d * Math.min(1, Math.max(0, k));
+  }
+  /* 원격 유저 코디 → 리그 색/스타일 */
+  function spRemoteRigColor(info) {
+    const st = (info && info.style && typeof info.style === 'object') ? info.style : {};
+    const sex = info && info.sex === 'female' ? 'female' : 'male';
+    const oi = avInt(st.outfit, 0, AV_OUTFITS.length - 1);
+    const of = AV_OUTFITS[oi] || AV_OUTFITS[0];
+    return {
+      sex: sex, col: sex === 'female' ? of.female[0] : of.male[0], accent: of.accent,
+      style: { outfit: oi, hair: avInt(st.hair, 0, AV_HAIRS.length - 1), acc: avInt(st.acc, 0, AV_ACCS.length - 1), pet: petNorm(st.pet) },
+    };
+  }
+  /* tr3BuildAvatar(트레이딩룸·화성) 원격 아바타용 간단 산책 포즈 */
+  function spPoseTr3(rig, c, t) {
+    if (!rig || !rig.g) return;
+    const moving = !!c.moving;
+    const sw = moving ? Math.sin(c.walk) * 0.52 : 0;
+    const bob = (moving ? Math.abs(Math.sin(c.walk)) * 0.05 : 0) + Math.sin(t * 1.6 + (c.ph || 0)) * 0.015;
+    rig.g.position.set(c.x, bob, c.z);
+    rig.g.rotation.y = c.dir;
+    if (rig.legL) rig.legL.rotation.x = sw;
+    if (rig.legR) rig.legR.rotation.x = -sw;
+    if (rig.armL) rig.armL.rotation.x = moving ? -sw * 0.75 : Math.sin(t * 1.2 + (c.ph || 0)) * 0.05;
+    if (rig.armR) rig.armR.rotation.x = moving ? sw * 0.75 : -Math.sin(t * 1.2 + (c.ph || 0)) * 0.05;
+    if (rig.armL) rig.armL.rotation.z = 0.06;
+    if (rig.armR) rig.armR.rotation.z = -0.06;
+    if (rig.head) { rig.head.rotation.y = moving ? 0 : Math.sin(t * 0.6 + (c.ph || 0)) * 0.2; rig.head.rotation.x = 0; }
+  }
+  /* 원격 유저 렌더 키트 — 뷰마다 하나씩 만들어 remoteAdd/Update/Remove + 매 프레임 render(dt,t) */
+  function spMakeRemoteKit(THREE, scene, opt) {
+    const o = opt || {};
+    const map = {};
+    function make(info) {
+      let rig = null;
+      try { rig = o.make ? o.make(info) : null; } catch (_) { rig = null; }
+      let pet = null;
+      try { if (o.pet !== false) { pet = spBuildPet(THREE, scene); spPetSet(pet, { pet: petNorm(((info || {}).style || {}).pet) }); } } catch (_) { pet = null; }
+      const c = {
+        x: Number(info && info.x) || 0, z: Number(info && info.z) || 0, dir: Number(info && info.dir) || 0,
+        tx: Number(info && info.x) || 0, tz: Number(info && info.z) || 0, tdir: Number(info && info.dir) || 0,
+        moving: false, walk: Math.random() * 6, ph: Math.random() * 6.28, mv: false,
+      };
+      return { rig: rig, pet: pet, c: c, info: Object.assign({}, info || {}), at: Date.now() };
+    }
+    const kit = {
+      add(id, info) {
+        if (!id) return null;
+        if (map[id]) { kit.update(id, info); return map[id]; }
+        if (Object.keys(map).length >= SP_NET.maxUsers) return null;
+        map[id] = make(info || {});
+        return map[id];
+      },
+      update(id, p) {
+        const e = map[id]; if (!e || !p) return null;
+        e.info = Object.assign({}, e.info, p);
+        const nx = Number(p.x), nz = Number(p.z);
+        if (isNum(nx) && isNum(nz)) {
+          const jump = Math.hypot(nx - e.c.tx, nz - e.c.tz) > 6;   /* 공간 재진입 등 순간이동은 바로 스냅 */
+          e.c.tx = nx; e.c.tz = nz;
+          if (isNum(Number(p.dir))) e.c.tdir = Number(p.dir);
+          if (jump) { e.c.x = nx; e.c.z = nz; if (isNum(Number(p.dir))) e.c.dir = Number(p.dir); }
+        }
+        if (p.moving !== undefined) e.c.mv = !!p.moving;
+        e.at = Date.now();
+        return e;
+      },
+      remove(id) {
+        const e = map[id]; if (!e) return false;
+        try { if (e.rig && e.rig.g && e.rig.g.parent) e.rig.g.parent.remove(e.rig.g); } catch (_) {}
+        try { if (e.pet && e.pet.g && e.pet.g.parent) e.pet.g.parent.remove(e.pet.g); } catch (_) {}
+        delete map[id]; return true;
+      },
+      clear() { Object.keys(map).forEach((id) => kit.remove(id)); },
+      render(dt, t) {
+        const d = dt || 0.016;
+        Object.keys(map).forEach((id) => {
+          const e = map[id]; if (!e) return;
+          const c = e.c, k = Math.min(1, d * 9);
+          const dx = c.tx - c.x, dz = c.tz - c.z, dd = Math.hypot(dx, dz);
+          c.x += dx * k; c.z += dz * k;
+          c.dir = spAngLerp(c.dir, c.tdir, Math.min(1, d * 10));
+          c.moving = dd > 0.04;
+          if (c.moving) c.walk += d * 8.2 * Math.min(1.6, 0.45 + Math.min(dd, 1) * 1.6);
+          if (e.rig) { try { if (o.pose) o.pose(e.rig, c, t); else spPoseTr3(e.rig, c, t); } catch (_) {} }
+          if (e.pet) { try { spUpdatePet(e.pet, d, t, c.x, c.z, c.dir, 0, {}); } catch (_) {} }
+        });
+      },
+      list() {
+        return Object.keys(map).map((id) => ({ id: id, nick: String((map[id].info || {}).nick || ''), x: Math.round(map[id].c.x * 100) / 100, z: Math.round(map[id].c.z * 100) / 100, dir: Math.round(map[id].c.dir * 100) / 100, tx: map[id].c.tx, tz: map[id].c.tz, pet: map[id].pet ? map[id].pet.kind : 'none' }));
+      },
+      count() { return Object.keys(map).length; },
+    };
+    return kit;
+  }
+
   /* ── Three.js 3D 예배당 ─────────────────────────────────────────── */
   function createThreeView(THREE, canvas, W) {
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, preserveDrawingBuffer: true });
@@ -5908,6 +6055,10 @@
     /* v4.10.6 · 🐾 미니 펫 · ✨ 별 오라 */
     const pet = spBuildPet(THREE, scene);
     const aura = spBuildAura(THREE, scene); aura.setCount(spStarCount());
+    /* v4.11.0 · ✨ NPC 봇도 나와 똑같은 별(★) 오라 — 1~2 금색 링 · 3~4 반짝이 링 · 5 전설 황금 오라+별 파티클 (가벼운 lite) */
+    const npcAuras = W.npcs.map((n) => { const a = spBuildAura(THREE, scene, { lite: true }); a.setCount((n && n.stars) || 0); return a; });
+    function npcAuraTick(t, d, list) { for (let i = 0; i < npcAuras.length; i++) { const a = npcAuras[i]; if (!a.g.visible || !list[i]) continue; a.update(t, d, list[i].x, list[i].z, 0); } }
+    function npcAuraInfo(list) { return npcAuras.map((a, i) => Object.assign({ i: i, nick: (list[i] && list[i].nick) || '', stars: (list[i] && list[i].stars) || 0 }, a.info())); }
 
     /* 금빛 파티클 (하늘로 솟구침) */
     const P_MAX = 170;
@@ -5976,6 +6127,12 @@
       camera.updateProjectionMatrix();
     }
 
+    /* v4.11.0 · 🌐 실시간 멀티플레이어 — 원격 유저 3D 아바타(공용 리그 · 코디) + 펫 */
+    const remotes = spMakeRemoteKit(THREE, scene, {
+      make(info) { const rc = spRemoteRigColor(info); const rig = spBuildAntRig(THREE, scene, { outfit: rc.col, isMe: false, sex: rc.sex, skin: M.skin, dark: M.dark, style: rc.style }); try { if (rig.gold) rig.gold.color.setHex(rc.accent); } catch (_) {} return rig; },
+      pose(rig, c) { poseRig(rig, c); },
+    });
+
     const api = {
       mode: 'webgl', gl: renderer.getContext(),
       resize(w, h) {
@@ -5985,12 +6142,18 @@
         fit();
       },
       project,
+      remoteAdd(id, info) { return remotes.add(id, info); },
+      remoteUpdate(id, p) { return remotes.update(id, p); },
+      remoteRemove(id) { return remotes.remove(id); },
+      remoteClear() { remotes.clear(); },
+      remoteList() { return remotes.list(); },
       setSex(sex) { spApplySex(rigs[0], sex); },
       setStyle(st) { st = st || avLoadStyle(); try { avApplyStyleSp(rigs[0], st); } catch (_) {} try { spPetSet(pet, st); } catch (_) {} },
       setPet(k) { return pet.setKind(k); },
       petInfo() { return spPetInfo(pet); },
       setStars(n) { return aura.setCount(n === undefined ? spStarCount() : n); },
       auraInfo() { return aura.info(); },
+      npcAuraInfo() { return npcAuraInfo(W.npcs); },
       fireworks() { try { wRig.burst(0, 8.5, 2, 60); wRig.burst(-3.2, 9.0, -2, 55); wRig.burst(3.2, 9.2, 1, 55); } catch (_) {} },
       avatarInfo() { const r = rigs[0]; return { cloth: r.cloth.color.getHexString(), hair: r.hairMat ? r.hairMat.color.getHexString() : '', acc: r.acc ? { headset: r.acc.headset.visible, glasses: r.acc.glasses.visible, sun: r.acc.sun.visible, crown: r.acc.crown.visible } : null }; },
       camZoom(f) { fcCam.zoomBy(f); },
@@ -6006,9 +6169,12 @@
         /* 캐릭터 포즈 */
         poseRig(rigs[0], W.player);
         for (let i = 0; i < W.npcs.length; i++) if (rigs[i + 1]) poseRig(rigs[i + 1], W.npcs[i]);
+        /* v4.11.0 · 🌐 원격 유저 아바타·펫 (위치 보간 lerp) */
+        remotes.render(wdt, t);
         /* v4.10.6 · 🐾 내 뒤를 따라다니는 미니 펫 · ✨ 별 오라 */
         spUpdatePet(pet, wdt, t, W.player.x, W.player.z, W.player.dir, SP_MOOD.dir, {});
         aura.update(t, wdt, W.player.x, W.player.z, 0);
+        npcAuraTick(t, wdt, W.npcs);
         /* v4.9.3b · 강단 스포트라이트 일렁임 + 기도/찬양 시 밝아짐 (촛불 제거) */
         zoneMat.opacity = 0.28 + 0.14 * Math.sin(t * 2.2) + 0.34 * boost;
         zoneDisc.material.opacity = 0.16 + 0.08 * Math.sin(t * 2.2) + 0.26 * boost;
@@ -6192,6 +6358,21 @@
     const vboxQuitBtn = host.querySelector('.w480-vbox-quit');
 
     let alive = true, isFull = false, view = null, raf = 0, lastNow = 0, visible = true, ro = null, io = null;
+
+    /* v4.11.0 · 🌐 실시간 멀티플레이어 — 원격 유저(실제 접속자) 렌더 브리지 (view 의 remote* API 로 전달) */
+    const REMOTES = {};
+    function remoteBridgeAdd(u) { if (!u || !u.id) return; REMOTES[u.id] = Object.assign({}, REMOTES[u.id] || {}, u); if (view && view.remoteAdd) { try { view.remoteAdd(u.id, REMOTES[u.id]); } catch (_) {} } }
+    function remoteBridgeUpdate(u) { if (!u || !u.id || !REMOTES[u.id]) return; Object.assign(REMOTES[u.id], u); if (view && view.remoteUpdate) { try { view.remoteUpdate(u.id, u); } catch (_) {} } }
+    function remoteBridgeRemove(id) { delete REMOTES[id]; if (view && view.remoteRemove) { try { view.remoteRemove(id); } catch (_) {} } }
+    function remoteBridgeSync(list) {
+      const keep = {};
+      (list || []).forEach((u) => { if (!u || !u.id) return; keep[u.id] = 1; if (!REMOTES[u.id]) remoteBridgeAdd(u); else remoteBridgeUpdate(u); });
+      Object.keys(REMOTES).forEach((id) => { if (!keep[id]) remoteBridgeRemove(id); });
+    }
+    function remoteBridgeReapply() { if (!view || !view.remoteAdd) return; Object.keys(REMOTES).forEach((id) => { try { view.remoteAdd(id, REMOTES[id]); } catch (_) {} }); }
+    function remoteBridgeList() { const out = []; Object.keys(REMOTES).forEach((id) => { const u = REMOTES[id]; out.push({ id: id, nick: u.nick || '', x: u.x, z: u.z, dir: u.dir, stars: u.stars || 0, sex: u.sex || 'male', style: u.style || null, pet: (u.style && u.style.pet) || 'none' }); }); return out; }
+    function remoteBridgeRigs() { try { return view && view.remoteList ? view.remoteList() : []; } catch (_) { return []; } }
+
     let fsParent = null, fsNext = null;
     const dims = { w: 320, h: 240 };
 
@@ -6902,6 +7083,7 @@
       if (!alive) return;
       if (T3 && webglOk()) {
         try { view = createThreeView(T3, cv, W); } catch (_) { view = null; }
+        try { remoteBridgeReapply(); } catch (_) {}
       }
       if (!view) { try { view = create2DView(cv, W); } catch (_) { view = null; } }
       if (!view) { if (loadEl) { loadEl.textContent = T('chFail'); loadEl.classList.remove('off'); } return; }
@@ -6956,6 +7138,11 @@
     syncMuteBtn();
 
     const api = {
+      /* v4.11.0 · 🌐 실시간 멀티플레이어 — 원격 유저(실제 접속자) */
+      remoteSync(list) { remoteBridgeSync(list); },
+      remoteMove(u) { remoteBridgeUpdate(u); },
+      remoteList() { return remoteBridgeList(); },
+      remoteRigs() { return remoteBridgeRigs(); },
       getState() {
         return {
           ready: !!view, mode: view ? view.mode : 'none', weather: W.weather, three: !!(view && view.mode === 'webgl'),
@@ -6983,6 +7170,7 @@
           zone: CH_PRAY_ZONE, spot: CH_PRAY_SPOT, seats: CH_SEATS.length,
           cam: (view && view.camState) ? view.camState() : null, poi: poi.active,
           style: avLoadStyle(), pet: view && view.petInfo ? view.petInfo() : null, aura: view && view.auraInfo ? view.auraInfo() : null, chorus: chorusInfo(W),
+          npcAuras: (function () { try { return view && view.npcAuraInfo ? view.npcAuraInfo() : []; } catch (_) { return []; } })(),
         };
       },
       chorus(kind) { return chorusRun(W, kind, view); },
@@ -8081,6 +8269,10 @@
     /* v4.10.6 · 🐾 미니 펫 · ✨ 별 오라 */
     const pet = spBuildPet(THREE, scene);
     const aura = spBuildAura(THREE, scene); aura.setCount(spStarCount());
+    /* v4.11.0 · ✨ NPC 봇도 나와 똑같은 별(★) 오라 — 1~2 금색 링 · 3~4 반짝이 링 · 5 전설 황금 오라+별 파티클 (가벼운 lite) */
+    const npcAuras = W.npcs.map((n) => { const a = spBuildAura(THREE, scene, { lite: true }); a.setCount((n && n.stars) || 0); return a; });
+    function npcAuraTick(t, d, list) { for (let i = 0; i < npcAuras.length; i++) { const a = npcAuras[i]; if (!a.g.visible || !list[i]) continue; a.update(t, d, list[i].x, list[i].z, 0); } }
+    function npcAuraInfo(list) { return npcAuras.map((a, i) => Object.assign({ i: i, nick: (list[i] && list[i].nick) || '', stars: (list[i] && list[i].stars) || 0 }, a.info())); }
 
     function poseRig(rig, c) {
       const t = W.time, ph = c.ph || 0;
@@ -8138,6 +8330,12 @@
       camera.updateProjectionMatrix();
     }
 
+    /* v4.11.0 · 🌐 실시간 멀티플레이어 — 원격 유저 3D 아바타(공용 리그 · 코디) + 펫 */
+    const remotes = spMakeRemoteKit(THREE, scene, {
+      make(info) { const rc = spRemoteRigColor(info); const rig = spBuildAntRig(THREE, scene, { outfit: rc.col, isMe: false, sex: rc.sex, skin: M.skin, dark: M.dark, style: rc.style }); try { if (rig.gold) rig.gold.color.setHex(rc.accent); } catch (_) {} return rig; },
+      pose(rig, c) { poseRig(rig, c, false); },
+    });
+
     const api = {
       mode: 'webgl', gl: renderer.getContext(),
       resize(w, h) {
@@ -8148,12 +8346,18 @@
       },
       project(x, y, z) { const v = new THREE.Vector3(x, y, z).project(camera); return { x: (v.x * 0.5 + 0.5) * D.w, y: (-v.y * 0.5 + 0.5) * D.h, visible: v.z > -1 && v.z < 1 }; },
       burst,
+      remoteAdd(id, info) { return remotes.add(id, info); },
+      remoteUpdate(id, p) { return remotes.update(id, p); },
+      remoteRemove(id) { return remotes.remove(id); },
+      remoteClear() { remotes.clear(); },
+      remoteList() { return remotes.list(); },
       setSex(sex) { spApplySex(rigs[0], sex); },
       setStyle(st) { st = st || avLoadStyle(); try { avApplyStyleSp(rigs[0], st); } catch (_) {} try { spPetSet(pet, st); } catch (_) {} },
       setPet(k) { return pet.setKind(k); },
       petInfo() { return spPetInfo(pet); },
       setStars(n) { return aura.setCount(n === undefined ? spStarCount() : n); },
       auraInfo() { return aura.info(); },
+      npcAuraInfo() { return npcAuraInfo(W.npcs); },
       fireworks() { try { wRig.burst(0, 8.5, 2, 60); wRig.burst(-3.2, 9.0, -2, 55); wRig.burst(3.2, 9.2, 1, 55); } catch (_) {} },
       camZoom(f) { fcCam.zoomBy(f); },
       camReset() { fcCam.reset(); },
@@ -8165,9 +8369,12 @@
         const t = W.time, d = dt || 0.016;
         poseRig(rigs[0], W.player);
         for (let i = 0; i < W.npcs.length; i++) if (rigs[i + 1]) poseRig(rigs[i + 1], W.npcs[i]);
+        /* v4.11.0 · 🌐 원격 유저 아바타·펫 (위치 보간 lerp) */
+        remotes.render(d, t);
         /* v4.10.6 · 🐾 미니 펫 · ✨ 별 오라 */
         spUpdatePet(pet, d, t, W.player.x, W.player.z, W.player.dir, SP_MOOD.dir, {});
         aura.update(t, d, W.player.x, W.player.z, 0);
+        npcAuraTick(t, d, W.npcs);
         /* 연등 — lit 개수만큼 하나씩 밝아짐 */
         for (let i = 0; i < lanterns.length; i++) {
           const L = lanterns[i];
@@ -8315,6 +8522,21 @@
     const actBtns = Array.prototype.slice.call(host.querySelectorAll('.w480-actbtn'));
 
     let alive = true, view = null, raf = 0, lastNow = 0, visible = true, active = false, ro = null, io = null;
+
+    /* v4.11.0 · 🌐 실시간 멀티플레이어 — 원격 유저(실제 접속자) 렌더 브리지 (view 의 remote* API 로 전달) */
+    const REMOTES = {};
+    function remoteBridgeAdd(u) { if (!u || !u.id) return; REMOTES[u.id] = Object.assign({}, REMOTES[u.id] || {}, u); if (view && view.remoteAdd) { try { view.remoteAdd(u.id, REMOTES[u.id]); } catch (_) {} } }
+    function remoteBridgeUpdate(u) { if (!u || !u.id || !REMOTES[u.id]) return; Object.assign(REMOTES[u.id], u); if (view && view.remoteUpdate) { try { view.remoteUpdate(u.id, u); } catch (_) {} } }
+    function remoteBridgeRemove(id) { delete REMOTES[id]; if (view && view.remoteRemove) { try { view.remoteRemove(id); } catch (_) {} } }
+    function remoteBridgeSync(list) {
+      const keep = {};
+      (list || []).forEach((u) => { if (!u || !u.id) return; keep[u.id] = 1; if (!REMOTES[u.id]) remoteBridgeAdd(u); else remoteBridgeUpdate(u); });
+      Object.keys(REMOTES).forEach((id) => { if (!keep[id]) remoteBridgeRemove(id); });
+    }
+    function remoteBridgeReapply() { if (!view || !view.remoteAdd) return; Object.keys(REMOTES).forEach((id) => { try { view.remoteAdd(id, REMOTES[id]); } catch (_) {} }); }
+    function remoteBridgeList() { const out = []; Object.keys(REMOTES).forEach((id) => { const u = REMOTES[id]; out.push({ id: id, nick: u.nick || '', x: u.x, z: u.z, dir: u.dir, stars: u.stars || 0, sex: u.sex || 'male', style: u.style || null, pet: (u.style && u.style.pet) || 'none' }); }); return out; }
+    function remoteBridgeRigs() { try { return view && view.remoteList ? view.remoteList() : []; } catch (_) { return []; } }
+
     const dims = { w: 320, h: 240 };
 
     const W = {
@@ -8764,6 +8986,7 @@
     loadThreeOnce().then((T3) => {
       if (!alive) return;
       if (T3 && webglOk()) { try { view = createTempleView(T3, cv, W); } catch (_) { view = null; } }
+      try { remoteBridgeReapply(); } catch (_) {}
       if (!view) { try { view = createTemple2DView(cv, W); } catch (_) { view = null; } }
       if (!view) { if (loadEl) { loadEl.textContent = T('tpFail'); loadEl.classList.remove('off'); } return; }
       if (loadEl) loadEl.classList.add('off');
@@ -8805,6 +9028,11 @@
 
     const api = {
       el: host, st,
+      /* v4.11.0 · 🌐 실시간 멀티플레이어 — 원격 유저(실제 접속자) */
+      remoteSync(list) { remoteBridgeSync(list); },
+      remoteMove(u) { remoteBridgeUpdate(u); },
+      remoteList() { return remoteBridgeList(); },
+      remoteRigs() { return remoteBridgeRigs(); },
       getState() {
         return {
           ready: !!view, mode: view ? view.mode : 'none', weather: W.weather, three: !!(view && view.mode === 'webgl'),
@@ -8819,6 +9047,7 @@
           seats: TP_CUSHIONS.length, lanterns: TP_LANTERNS.length, sex: spSex(),
           cam: (view && view.camState) ? view.camState() : null, poi: poi.active, style: avLoadStyle(),
           pet: view && view.petInfo ? view.petInfo() : null, aura: view && view.auraInfo ? view.auraInfo() : null, chorus: chorusInfo(W),
+          npcAuras: (function () { try { return view && view.npcAuraInfo ? view.npcAuraInfo() : []; } catch (_) { return []; } })(),
         };
       },
       project(x, y, z) { return view && view.project ? view.project(x, y, z) : null; },
@@ -10126,9 +10355,11 @@
   }
 
   /* ── ✨ 황금 별 오라 — 발밑 금색 링(1~2) · 회전 반짝이(3~4) · 전설 황금 오라+떠오르는 별(5) ── */
-  function spBuildAura(THREE, scene) {
-    const g = new THREE.Group(); g.visible = false; scene.add(g);
-    const starTex = sp3Tex(THREE, 64, 64, function (x) {
+  /* v4.11.0 · ✨ 별 오라 별 텍스처는 한 번만 그려 모든 오라(내 캐릭터·NPC·원격)가 공유 — 모바일 부담 최소화 */
+  var SP_AURA_TEX_CACHE = null;
+  function spAuraStarTex(THREE) {
+    if (SP_AURA_TEX_CACHE && SP_AURA_TEX_CACHE.T === THREE) return SP_AURA_TEX_CACHE.tex;
+    const tex = sp3Tex(THREE, 64, 64, function (x) {
       x.clearRect(0, 0, 64, 64);
       const rg = x.createRadialGradient(32, 32, 0, 32, 32, 30);
       rg.addColorStop(0, 'rgba(255,250,220,.95)'); rg.addColorStop(0.35, 'rgba(255,220,130,.55)'); rg.addColorStop(1, 'rgba(255,200,90,0)');
@@ -10138,6 +10369,14 @@
       x.moveTo(32, 4); x.quadraticCurveTo(35, 28, 60, 32); x.quadraticCurveTo(35, 36, 32, 60);
       x.quadraticCurveTo(29, 36, 4, 32); x.quadraticCurveTo(29, 28, 32, 4); x.closePath(); x.fill();
     });
+    SP_AURA_TEX_CACHE = { T: THREE, tex: tex };
+    return tex;
+  }
+  function spBuildAura(THREE, scene, opt) {
+    const lite = !!(opt && opt.lite);   /* v4.11.0 · NPC 오라 — 반짝이 4·별 파티클 6개로 가볍게(내 오라와 같은 3단계 모습) */
+    const N_SPARK = lite ? 4 : 8, N_RISE = lite ? 6 : 12;
+    const g = new THREE.Group(); g.visible = false; scene.add(g);
+    const starTex = spAuraStarTex(THREE);
     const ringMat = new THREE.MeshBasicMaterial({ color: 0xffd76a, transparent: true, opacity: 0.4, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending });
     const ring = new THREE.Mesh(new THREE.RingGeometry(0.54, 0.72, 40), ringMat); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.045; g.add(ring);
     const ring2Mat = new THREE.MeshBasicMaterial({ color: 0xfff0b0, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending });
@@ -10145,12 +10384,12 @@
     const glowMat = new THREE.SpriteMaterial({ map: starTex, color: 0xffe08a, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
     const glow = new THREE.Sprite(glowMat); glow.scale.set(2.6, 2.6, 1); glow.position.y = 0.12; g.add(glow);
     const sparks = [];
-    for (let i = 0; i < 8; i++) {
+    for (let i = 0; i < N_SPARK; i++) {
       const sm = new THREE.SpriteMaterial({ map: starTex, color: 0xffe27a, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
       const sp = new THREE.Sprite(sm); sp.scale.set(0.24, 0.24, 1); g.add(sp); sparks.push(sp);
     }
     const risers = [];
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < N_RISE; i++) {
       const rm = new THREE.SpriteMaterial({ map: starTex, color: i % 3 ? 0xffe27a : 0xfff7c8, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
       const rs = new THREE.Sprite(rm); rs.scale.set(0.2, 0.2, 1); g.add(rs); risers.push(rs);
     }
@@ -10165,7 +10404,7 @@
       ring.scale.setScalar(lv === 1 ? 1 : lv === 2 ? 1.08 + 0.04 * Math.sin(t * 3) : 1.18 + 0.06 * Math.sin(t * 5));
       ring2.visible = lv >= 2; ring2Mat.opacity = lv === 2 ? 0.36 + 0.14 * Math.sin(t * 4) : lv === 3 ? 0.82 + 0.12 * Math.sin(t * 5) : 0;
       ring2.rotation.z = -t * 2.5;
-      glowMat.opacity = lv === 1 ? 0.1 : lv === 2 ? 0.24 : 0.58 + 0.16 * Math.sin(t * 4.4);
+      glowMat.opacity = lite ? (lv === 3 ? 0.58 + 0.16 * Math.sin(t * 4.4) : 0) : (lv === 1 ? 0.1 : lv === 2 ? 0.24 : 0.58 + 0.16 * Math.sin(t * 4.4));
       for (let i = 0; i < sparks.length; i++) {
         const sp = sparks[i];
         if (lv === 1) { sp.material.opacity = 0; continue; }
@@ -10188,7 +10427,7 @@
         r.material.rotation = ph * 3 + i;
       }
     }
-    return { g: g, setCount: setCount, update: update, get count() { return count; }, info: function () { return { count: count, visible: !!g.visible, level: auraLevelOf(count), x: Math.round(g.position.x * 100) / 100, z: Math.round(g.position.z * 100) / 100 }; } };
+    return { g: g, lite: lite, setCount: setCount, update: update, get count() { return count; }, info: function () { return { count: count, visible: !!g.visible, level: auraLevelOf(count), x: Math.round(g.position.x * 100) / 100, z: Math.round(g.position.z * 100) / 100, sparks: sparks.length, risers: risers.length }; } };
   }
 
   /* spBuildAntRig 리그(예배당·법당·한강)에 코디 적용 — 내 캐릭터만 의상 색 변경, NPC는 머리색·액세서리만 */
@@ -11239,6 +11478,8 @@
       cam.az += (tg.az - cam.az) * kc; cam.el += (tg.el - cam.el) * kc; cam.dist += (tg.dist - cam.dist) * kc; cam.fov += (tg.fov - cam.fov) * kc;
       applyCam();
       poseAvatar(dt);
+      /* v4.11.0 · 🌐 원격 유저 아바타·펫 (위치 보간 lerp) */
+      remotes.render(dt || 0.016, t);
       /* v4.10.6 · 🐾 미니 펫 · ✨ 별 오라 */
       spUpdatePet(pet, dt || 0.016, t, S.player.x, S.player.z, S.player.dir, SP_MOOD.dir, {});
       aura.update(t, dt || 0.016, S.player.x, S.player.z, 0);
@@ -11340,6 +11581,11 @@
       renderer.render(scene, camera);
     }
 
+    /* v4.11.0 · 🌐 실시간 멀티플레이어 — 원격 유저 3D 아바타(tr3BuildAvatar · 코디) + 펫 */
+    const remotes = spMakeRemoteKit(THREE, scene, {
+      make(info) { const rc = spRemoteRigColor(info); return tr3BuildAvatar(THREE, scene, { isMe: false, sex: rc.sex, style: rc.style }); },
+    });
+
     const api = {
       mode: 'webgl', gl: renderer.getContext(),
       resize(w, h) {
@@ -11354,6 +11600,7 @@
       petInfo() { return spPetInfo(pet); },
       setStars(n) { return aura.setCount(n === undefined ? spStarCount() : n); },
       auraInfo() { return aura.info(); },
+      npcAuraInfo() { return []; },
       fireworks() { try { if (typeof wRig !== 'undefined' && wRig && wRig.burst) { wRig.burst(0, 5.2, 1.5, 60); wRig.burst(-3, 5.6, -1, 55); wRig.burst(3, 5.8, 0, 55); } } catch (_) {} },
       avatarInfo() { const m = avatar._mats; return { cloth: m.charcoal.color.getHexString(), cream: m.cream.color.getHexString(), hair: m.hair.color.getHexString(), gold: m.gold.color.getHexString(), acc: { headset: avatar.accHeadset.visible, glasses: avatar.accGlasses.visible, sun: avatar.accSun.visible, crown: avatar.accCrown.visible } }; },
       camZoom(f) { fcCam.zoomBy(f); },
@@ -11361,6 +11608,11 @@
       camState() { return { yaw: Math.round(fcCam.yaw * 100) / 100, pitch: Math.round(fcCam.pitch * 100) / 100, zoom: Math.round(fcCam.zoom * 100) / 100 }; },
       getYaw() { return fcCam.getYaw(); },
       updateScreens, refreshTV,
+      remoteAdd(id, info) { return remotes.add(id, info); },
+      remoteUpdate(id, p) { return remotes.update(id, p); },
+      remoteRemove(id) { return remotes.remove(id); },
+      remoteClear() { remotes.clear(); },
+      remoteList() { return remotes.list(); },
       onZone() {},
       dispose() { try { renderer.dispose(); } catch (_) {} },
       snap() { try { api.render(0.016); } catch (_) {} return canvas; },
@@ -11539,6 +11791,21 @@
     const gsQuitBtn = host.querySelector('.w480-guess-quit');
     tagTxt.textContent = (o.getNick && o.getNick()) || T('chMe');
     let alive = true, view = null, raf = 0, lastNow = 0, visible = true, active = false, paused = true, ro = null, io = null, tmr = 0, lastSec = -1, lastMonSec = -1;
+
+    /* v4.11.0 · 🌐 실시간 멀티플레이어 — 원격 유저(실제 접속자) 렌더 브리지 (view 의 remote* API 로 전달) */
+    const REMOTES = {};
+    function remoteBridgeAdd(u) { if (!u || !u.id) return; REMOTES[u.id] = Object.assign({}, REMOTES[u.id] || {}, u); if (view && view.remoteAdd) { try { view.remoteAdd(u.id, REMOTES[u.id]); } catch (_) {} } }
+    function remoteBridgeUpdate(u) { if (!u || !u.id || !REMOTES[u.id]) return; Object.assign(REMOTES[u.id], u); if (view && view.remoteUpdate) { try { view.remoteUpdate(u.id, u); } catch (_) {} } }
+    function remoteBridgeRemove(id) { delete REMOTES[id]; if (view && view.remoteRemove) { try { view.remoteRemove(id); } catch (_) {} } }
+    function remoteBridgeSync(list) {
+      const keep = {};
+      (list || []).forEach((u) => { if (!u || !u.id) return; keep[u.id] = 1; if (!REMOTES[u.id]) remoteBridgeAdd(u); else remoteBridgeUpdate(u); });
+      Object.keys(REMOTES).forEach((id) => { if (!keep[id]) remoteBridgeRemove(id); });
+    }
+    function remoteBridgeReapply() { if (!view || !view.remoteAdd) return; Object.keys(REMOTES).forEach((id) => { try { view.remoteAdd(id, REMOTES[id]); } catch (_) {} }); }
+    function remoteBridgeList() { const out = []; Object.keys(REMOTES).forEach((id) => { const u = REMOTES[id]; out.push({ id: id, nick: u.nick || '', x: u.x, z: u.z, dir: u.dir, stars: u.stars || 0, sex: u.sex || 'male', style: u.style || null, pet: (u.style && u.style.pet) || 'none' }); }); return out; }
+    function remoteBridgeRigs() { try { return view && view.remoteList ? view.remoteList() : []; } catch (_) { return []; } }
+
     const dims = { w: 320, h: 240 };
 
     const st = {
@@ -12200,6 +12467,7 @@
     loadThreeOnce().then((T3) => {
       if (!alive) return;
       if (T3 && webglOk()) { try { view = createTrading3DView(T3, cv, S); } catch (err) { view = null; } }
+      try { remoteBridgeReapply(); } catch (_) {}
       if (!view) { try { view = createTrading2DView(cv, S); } catch (_) { view = null; } }
       if (!view) { if (loadEl) { loadEl.textContent = T('tr3Fail'); loadEl.classList.remove('off'); } return; }
       if (loadEl) loadEl.classList.add('off');
@@ -12252,6 +12520,11 @@
 
     const api = {
       el: host, st, rig,
+      /* v4.11.0 · 🌐 실시간 멀티플레이어 — 원격 유저(실제 접속자) */
+      remoteSync(list) { remoteBridgeSync(list); },
+      remoteMove(u) { remoteBridgeUpdate(u); },
+      remoteList() { return remoteBridgeList(); },
+      remoteRigs() { return remoteBridgeRigs(); },
       getState() {
         const p = S.player;
         return {
@@ -13054,6 +13327,10 @@
     /* v4.10.6 · 🐾 미니 펫 · ✨ 별 오라 */
     const pet = spBuildPet(THREE, scene);
     const aura = spBuildAura(THREE, scene); aura.setCount(spStarCount());
+    /* v4.11.0 · ✨ NPC 봇도 나와 똑같은 별(★) 오라 — 1~2 금색 링 · 3~4 반짝이 링 · 5 전설 황금 오라+별 파티클 (가벼운 lite) */
+    const npcAuras = W.npcs.map((n) => { const a = spBuildAura(THREE, scene, { lite: true }); a.setCount((n && n.stars) || 0); return a; });
+    function npcAuraTick(t, d, list) { for (let i = 0; i < npcAuras.length; i++) { const a = npcAuras[i]; if (!a.g.visible || !list[i]) continue; a.update(t, d, list[i].x, list[i].z, 0); } }
+    function npcAuraInfo(list) { return npcAuras.map((a, i) => Object.assign({ i: i, nick: (list[i] && list[i].nick) || '', stars: (list[i] && list[i].stars) || 0 }, a.info())); }
 
     function playerLocal(lx, ly, lz) {
       const d = W.player.dir, c = Math.cos(d), s = Math.sin(d);
@@ -13120,6 +13397,12 @@
       camera.updateProjectionMatrix();
     }
 
+    /* v4.11.0 · 🌐 실시간 멀티플레이어 — 원격 유저 3D 아바타(공용 리그 · 코디) + 펫 */
+    const remotes = spMakeRemoteKit(THREE, scene, {
+      make(info) { const rc = spRemoteRigColor(info); const rig = spBuildAntRig(THREE, scene, { outfit: rc.col, isMe: false, sex: rc.sex, skin: M.skin, dark: M.dark, style: rc.style }); try { if (rig.gold) rig.gold.color.setHex(rc.accent); } catch (_) {} return rig; },
+      pose(rig, c) { poseRig(rig, c, false); },
+    });
+
     const api = {
       mode: 'webgl', gl: renderer.getContext(),
       resize(w, h) {
@@ -13135,6 +13418,7 @@
       petInfo() { return spPetInfo(pet); },
       setStars(n) { return aura.setCount(n === undefined ? spStarCount() : n); },
       auraInfo() { return aura.info(); },
+      npcAuraInfo() { return npcAuraInfo(W.npcs); },
       fireworks() { try { wRig.burst(0, 8.5, 2, 60); wRig.burst(-3.2, 9.0, -2, 55); wRig.burst(3.2, 9.2, 1, 55); } catch (_) {} },
       avatarInfo() { const r = rigs[0]; return { cloth: r.cloth.color.getHexString(), hair: r.hairMat ? r.hairMat.color.getHexString() : '', acc: r.acc ? { headset: r.acc.headset.visible, glasses: r.acc.glasses.visible, sun: r.acc.sun.visible, crown: r.acc.crown.visible } : null }; },
       camZoom(f) { fcCam.zoomBy(f); },
@@ -13143,6 +13427,11 @@
       getYaw() { return fcCam.getYaw(); },
       dispose() { try { renderer.dispose(); } catch (_) {} },
       snap() { try { api.render(0.016); } catch (_) {} return canvas; },
+      remoteAdd(id, info) { return remotes.add(id, info); },
+      remoteUpdate(id, p) { return remotes.update(id, p); },
+      remoteRemove(id) { return remotes.remove(id); },
+      remoteClear() { remotes.clear(); },
+      remoteList() { return remotes.list(); },
       firework() { try { wRig.burst(-2.5 + Math.random() * 5, 6.4 + Math.random() * 2.6, -4.4 + Math.random() * 2.2, 70); wRig.burst(2.5 - Math.random() * 5, 7 + Math.random() * 2, -4.5, 60); } catch (_) {} },
       get weatherMode() { return wRig.mode; },
       render(dt) {
@@ -13150,9 +13439,12 @@
         /* 캐릭터 포즈 */
         poseRig(rigs[0], W.player, true);
         for (let i = 0; i < W.npcs.length; i++) if (rigs[i + 1]) poseRig(rigs[i + 1], W.npcs[i], false);
+        /* v4.11.0 · 🌐 원격 유저 아바타·펫 (위치 보간 lerp) */
+        remotes.render(dt || 0.016, t);
         /* v4.10.6 · 🐾 미니 펫 · ✨ 별 오라 */
         spUpdatePet(pet, dt || 0.016, t, W.player.x, W.player.z, W.player.dir, SP_MOOD.dir, {});
         aura.update(t, dt || 0.016, W.player.x, W.player.z, 0);
+        npcAuraTick(t, dt || 0.016, W.npcs);
         /* 물결 — 정점 파도 + 스크롤 텍스처 + 반짝이는 물빛 */
         const pa = wGeo.attributes.position.array;
         for (let i = 0; i < pa.length; i += 3) {
@@ -13339,6 +13631,21 @@
     const hangBtns = Array.prototype.slice.call(host.querySelectorAll('[data-hg]'));
 
     let alive = true, view = null, raf = 0, lastNow = 0, visible = true, active = false, ro = null, io = null, loadTried = false;
+
+    /* v4.11.0 · 🌐 실시간 멀티플레이어 — 원격 유저(실제 접속자) 렌더 브리지 (view 의 remote* API 로 전달) */
+    const REMOTES = {};
+    function remoteBridgeAdd(u) { if (!u || !u.id) return; REMOTES[u.id] = Object.assign({}, REMOTES[u.id] || {}, u); if (view && view.remoteAdd) { try { view.remoteAdd(u.id, REMOTES[u.id]); } catch (_) {} } }
+    function remoteBridgeUpdate(u) { if (!u || !u.id || !REMOTES[u.id]) return; Object.assign(REMOTES[u.id], u); if (view && view.remoteUpdate) { try { view.remoteUpdate(u.id, u); } catch (_) {} } }
+    function remoteBridgeRemove(id) { delete REMOTES[id]; if (view && view.remoteRemove) { try { view.remoteRemove(id); } catch (_) {} } }
+    function remoteBridgeSync(list) {
+      const keep = {};
+      (list || []).forEach((u) => { if (!u || !u.id) return; keep[u.id] = 1; if (!REMOTES[u.id]) remoteBridgeAdd(u); else remoteBridgeUpdate(u); });
+      Object.keys(REMOTES).forEach((id) => { if (!keep[id]) remoteBridgeRemove(id); });
+    }
+    function remoteBridgeReapply() { if (!view || !view.remoteAdd) return; Object.keys(REMOTES).forEach((id) => { try { view.remoteAdd(id, REMOTES[id]); } catch (_) {} }); }
+    function remoteBridgeList() { const out = []; Object.keys(REMOTES).forEach((id) => { const u = REMOTES[id]; out.push({ id: id, nick: u.nick || '', x: u.x, z: u.z, dir: u.dir, stars: u.stars || 0, sex: u.sex || 'male', style: u.style || null, pet: (u.style && u.style.pet) || 'none' }); }); return out; }
+    function remoteBridgeRigs() { try { return view && view.remoteList ? view.remoteList() : []; } catch (_) { return []; } }
+
     const dims = { w: 320, h: 240 };
 
     const W = {
@@ -13755,6 +14062,7 @@
     loadThreeOnce().then((T3) => {
       if (!alive) return;
       if (T3 && webglOk()) { try { view = createHangangView(T3, cv, W); } catch (_) { view = null; } }
+      try { remoteBridgeReapply(); } catch (_) {}
       if (!view) { try { view = createHangang2DView(cv, W); } catch (_) { view = null; } }
       if (!view) { if (loadEl) { loadEl.textContent = T('hgFail'); loadEl.classList.remove('off'); } return; }
       if (loadEl) loadEl.classList.add('off');
@@ -13800,6 +14108,11 @@
 
     const api = {
       el: host, st,
+      /* v4.11.0 · 🌐 실시간 멀티플레이어 — 원격 유저(실제 접속자) */
+      remoteSync(list) { remoteBridgeSync(list); },
+      remoteMove(u) { remoteBridgeUpdate(u); },
+      remoteList() { return remoteBridgeList(); },
+      remoteRigs() { return remoteBridgeRigs(); },
       getState() {
         return {
           ready: !!view, mode: view ? view.mode : 'none', weather: W.weather, three: !!(view && view.mode === 'webgl'),
@@ -13815,6 +14128,7 @@
           billboard: isNum(st.temp) ? st.temp.toFixed(1) + '℃' : '—', sex: spSex(),
           cam: (view && view.camState) ? view.camState() : null, poi: poi.active, style: avLoadStyle(),
           pet: view && view.petInfo ? view.petInfo() : null, aura: view && view.auraInfo ? view.auraInfo() : null, chorus: chorusInfo(W),
+          npcAuras: (function () { try { return view && view.npcAuraInfo ? view.npcAuraInfo() : []; } catch (_) { return []; } })(),
         };
       },
       project(x, y, z) { return view && view.project ? view.project(x, y, z) : null; },
@@ -14131,6 +14445,10 @@
     /* v4.10.6 · 🐾 미니 펫 · ✨ 별 오라 */
     const pet = spBuildPet(THREE, scene);
     const aura = spBuildAura(THREE, scene); aura.setCount(spStarCount());
+    /* v4.11.0 · ✨ NPC 봇도 나와 똑같은 별(★) 오라 — 1~2 금색 링 · 3~4 반짝이 링 · 5 전설 황금 오라+별 파티클 (가벼운 lite) */
+    const npcAuras = (S.npcs || MARS_NPC_DEFS).map((n) => { const a = spBuildAura(THREE, scene, { lite: true }); a.setCount((n && n.stars) || 0); return a; });
+    function npcAuraTick(t, d, list) { for (let i = 0; i < npcAuras.length; i++) { const a = npcAuras[i]; if (!a.g.visible || !list[i]) continue; a.update(t, d, list[i].x, list[i].z, 0); } }
+    function npcAuraInfo(list) { return npcAuras.map((a, i) => Object.assign({ i: i, nick: (list[i] && list[i].nick) || '', stars: (list[i] && list[i].stars) || 0 }, a.info())); }
     /* 낙하산 덮개 (캐릭터용) */
     const meChute = new THREE.Group(); meChute.visible = false; scene.add(meChute);
     const meChuteCanopy = addM(new THREE.SphereGeometry(0.95, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), std({ color: 0xffd06a, roughness: 0.7, emissive: 0x6a4a10, emissiveIntensity: 0.4, side: THREE.DoubleSide }), 0, 0.9, 0, 0, 0, 0, meChute);
@@ -14227,6 +14545,18 @@
       meChute.visible = chAge >= 0 && chAge < 3.0;
       if (meChute.visible) { meChute.position.set(pl.x, yOff + 2.9, pl.z); meChute.rotation.y = pl.dir; }
     }
+    /* v4.11.0 · 🌐 실시간 멀티플레이어 — 원격 유저 3D 아바타(tr3BuildAvatar + 우주 헬멧 · 코디) + 펫 */
+    const remotes = spMakeRemoteKit(THREE, scene, {
+      make(info) {
+        const rc = spRemoteRigColor(info); const r = tr3BuildAvatar(THREE, scene, { isMe: false, sex: rc.sex, style: rc.style });
+        try {
+          addM(Sg(0.45, 20, 14), std({ color: 0xcfeaff, transparent: true, opacity: 0.18, roughness: 0.12, metalness: 0.3, depthWrite: false }), 0, 0.3, 0, 0, 0, 0, r.head);
+          addM(new THREE.TorusGeometry(0.24, 0.05, 8, 20), std({ color: 0xc8ccd6, roughness: 0.35, metalness: 0.6 }), 0, -0.1, 0, Math.PI / 2, 0, 0, r.head);
+        } catch (_) {}
+        return r;
+      },
+    });
+
     const api = {
       mode: 'webgl', gl: renderer.getContext(),
       resize(w, h) { D.w = Math.max(1, w); D.h = Math.max(1, h); renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); renderer.setSize(D.w, D.h, false); },
@@ -14237,6 +14567,7 @@
       petInfo() { return spPetInfo(pet); },
       setStars(n) { return aura.setCount(n === undefined ? spStarCount() : n); },
       auraInfo() { return aura.info(); },
+      npcAuraInfo() { return npcAuraInfo((S.npcs || MARS_NPC_DEFS)); },
       fireworks() { try { if (typeof wRig !== 'undefined' && wRig && wRig.burst) { wRig.burst(0, 5.2, 1.5, 60); wRig.burst(-3, 5.6, -1, 55); wRig.burst(3, 5.8, 0, 55); } } catch (_) {} },
       avatarInfo() { const m = avatar._mats; return { cloth: m.charcoal.color.getHexString(), cream: m.cream.color.getHexString(), hair: m.hair.color.getHexString(), gold: m.gold.color.getHexString(), acc: { headset: avatar.accHeadset.visible, glasses: avatar.accGlasses.visible, sun: avatar.accSun.visible, crown: avatar.accCrown.visible } }; },
       camZoom(f) { fcCam.zoomBy(f); },
@@ -14245,6 +14576,11 @@
       getYaw() { return fcCam.getYaw(); },
       dispose() { try { renderer.dispose(); } catch (_) {} },
       snap() { try { api.render(0.016); } catch (_) {} return canvas; },
+      remoteAdd(id, info) { return remotes.add(id, info); },
+      remoteUpdate(id, p) { return remotes.update(id, p); },
+      remoteRemove(id) { return remotes.remove(id); },
+      remoteClear() { remotes.clear(); },
+      remoteList() { return remotes.list(); },
       setCam(g) { if (CAM[g]) S.camGoal = g; },
       dbg() { return { g: avatar.g.position.toArray().map((x) => Math.round(x * 100) / 100), cam: { dist: Math.round(cam.dist * 10) / 10, az: Math.round(cam.az * 100) / 100 }, npcs: marsNpcRigs.length, npcStyles: marsNpcRigs.map((n) => n.rig._style) }; },
       get weatherMode() { return wRig.mode; },
@@ -14257,8 +14593,11 @@
         applyCam();
         fcCam.update(d);
         poseAvatar(d);
+        /* v4.11.0 · 🌐 원격 유저 아바타·펫 (위치 보간 lerp) */
+        remotes.render(d, t);
         spUpdatePet(pet, d, t, S.player.x, S.player.z, S.player.dir, SP_MOOD.dir, {});
         aura.update(t, d, S.player.x, S.player.z, 0);
+        npcAuraTick(t, d, (S.npcs || MARS_NPC_DEFS));
         /* 화성 NPC들 — 기지 주변을 살랑살랑 산책 · 로켓이 뜨면 환호 */
         const npcCheer = (S.launchT !== undefined && S.launchT >= 0 && (t - S.launchT) >= 0 && (t - S.launchT) < 7);
         for (let i = 0; i < marsNpcRigs.length; i++) {
@@ -14384,6 +14723,21 @@
     const joy = spBindJoy(joyEl);
     tagTxt.textContent = (o.getNick && o.getNick()) || T('chMe');
     let alive = true, view = null, raf = 0, lastNow = 0, visible = true, active = false, ro = null, io = null, chartTmr = 0, chartAcc = 0;
+
+    /* v4.11.0 · 🌐 실시간 멀티플레이어 — 원격 유저(실제 접속자) 렌더 브리지 (view 의 remote* API 로 전달) */
+    const REMOTES = {};
+    function remoteBridgeAdd(u) { if (!u || !u.id) return; REMOTES[u.id] = Object.assign({}, REMOTES[u.id] || {}, u); if (view && view.remoteAdd) { try { view.remoteAdd(u.id, REMOTES[u.id]); } catch (_) {} } }
+    function remoteBridgeUpdate(u) { if (!u || !u.id || !REMOTES[u.id]) return; Object.assign(REMOTES[u.id], u); if (view && view.remoteUpdate) { try { view.remoteUpdate(u.id, u); } catch (_) {} } }
+    function remoteBridgeRemove(id) { delete REMOTES[id]; if (view && view.remoteRemove) { try { view.remoteRemove(id); } catch (_) {} } }
+    function remoteBridgeSync(list) {
+      const keep = {};
+      (list || []).forEach((u) => { if (!u || !u.id) return; keep[u.id] = 1; if (!REMOTES[u.id]) remoteBridgeAdd(u); else remoteBridgeUpdate(u); });
+      Object.keys(REMOTES).forEach((id) => { if (!keep[id]) remoteBridgeRemove(id); });
+    }
+    function remoteBridgeReapply() { if (!view || !view.remoteAdd) return; Object.keys(REMOTES).forEach((id) => { try { view.remoteAdd(id, REMOTES[id]); } catch (_) {} }); }
+    function remoteBridgeList() { const out = []; Object.keys(REMOTES).forEach((id) => { const u = REMOTES[id]; out.push({ id: id, nick: u.nick || '', x: u.x, z: u.z, dir: u.dir, stars: u.stars || 0, sex: u.sex || 'male', style: u.style || null, pet: (u.style && u.style.pet) || 'none' }); }); return out; }
+    function remoteBridgeRigs() { try { return view && view.remoteList ? view.remoteList() : []; } catch (_) { return []; } }
+
     const dims = { w: 320, h: 240 };
     const S = {
       time: 0, dt: 0.016, weather: 'clear', lowG: false,
@@ -14704,6 +15058,7 @@
     loadThreeOnce().then((T3) => {
       if (!alive) return;
       if (T3 && webglOk()) { try { view = createMars3DView(T3, cv, S); } catch (err) { view = null; try { console.error('mars3d init fail: ' + (err && err.stack ? err.stack : err)); } catch (_) {} } }
+      try { remoteBridgeReapply(); } catch (_) {}
       if (!view) { try { view = createMars2DView(cv, S); } catch (_) { view = null; } }
       if (!view) { if (loadEl) { loadEl.textContent = T('marsFail'); loadEl.classList.remove('off'); } return; }
       if (loadEl) loadEl.classList.add('off');
@@ -14735,6 +15090,11 @@
     }
     const api = {
       el: host,
+      /* v4.11.0 · 🌐 실시간 멀티플레이어 — 원격 유저(실제 접속자) */
+      remoteSync(list) { remoteBridgeSync(list); },
+      remoteMove(u) { remoteBridgeUpdate(u); },
+      remoteList() { return remoteBridgeList(); },
+      remoteRigs() { return remoteBridgeRigs(); },
       getState() {
         const p = S.player;
         return {
@@ -14753,6 +15113,7 @@
           dbg: view && view.dbg ? view.dbg() : null, weatherMode: (view && view.weatherMode) || 'clear', sex: spSex(),
           cam: (view && view.camState) ? view.camState() : null, poi: poi.active, style: avLoadStyle(),
           pet: view && view.petInfo ? view.petInfo() : null, aura: view && view.auraInfo ? view.auraInfo() : null, chorus: chorusInfo(S),
+          npcAuras: (function () { try { return view && view.npcAuraInfo ? view.npcAuraInfo() : []; } catch (_) { return []; } })(),
         };
       },
       project(x, y, z) { return view && view.project ? view.project(x, y, z) : null; },
@@ -14814,6 +15175,7 @@
         <b class="w480-pr-churchttl"></b>
         <span class="w480-pr-churchsub"></span>
         <span class="w480-streak"></span>
+        <button type="button" class="w480-net-badge" data-net="1" aria-label="실시간 연결 상태" data-net-state="single">🤖 싱글</button>
         <button type="button" class="ml-help-btn w480-sp-help" data-help="metaverse" aria-label="${esc(T('helpAria'))}">?</button>
         <button type="button" class="w480-pr-fsbtn" aria-pressed="false"></button>
         <button type="button" class="w480-pr-mutebtn" aria-label="${esc(T('chMute'))}" title="${esc(T('chMute'))}" aria-pressed="false">🔊</button>
@@ -14848,6 +15210,7 @@
     const ttlEl = host.querySelector('.w480-pr-churchttl');
     const subEl = host.querySelector('.w480-pr-churchsub');
     const streakEl = host.querySelector('.w480-streak');
+    const netBadge = host.querySelector('.w480-net-badge');   /* v4.11.0 · 🌐 실시간 연결 상태 배지 (🟢 실시간 N명 / 🤖 싱글) */
     const muteBtn = host.querySelector('.w480-pr-mutebtn');
     const capBtn = host.querySelector('.w480-pr-capbtn');
     const fsBtn = host.querySelector('.w480-pr-fsbtn');
@@ -15010,10 +15373,12 @@
       syncMute();
       try { paintSayBars(); } catch (_) {}
       try { paintStars(); } catch (_) {}
+      try { netPaintBadge(); } catch (_) {}
     }
     function switchTo(k) {
       if (!acts[k] || k === W.cur) { if (acts[k]) { try { if (acts[k].activate) acts[k].activate(); } catch (_) {} } return; }
       W.cur = k;
+      try { netOnSpaceSwitch(k); } catch (_) {}   /* v4.11.0 · 🌐 공간별 채널(ml-space-*)로 갈아탄다 */
       if (avPanel) { avPanel.hidden = true; if (codyBtn) codyBtn.setAttribute('aria-expanded', 'false'); }
       paneEls.forEach((p) => p.classList.toggle('on', p.getAttribute('data-pane') === k));
       Object.keys(acts).forEach((kk) => { try { if (kk !== k && acts[kk].deactivate) acts[kk].deactivate(); } catch (_) {} });
@@ -15096,8 +15461,15 @@
         '</div></div>';
     }
     function sendSpeech(txt) {
-      const tx = String(txt == null ? '' : txt).replace(/\s+/g, ' ').trim().slice(0, 40);
+      let tx = String(txt == null ? '' : txt).replace(/\s+/g, ' ').trim().slice(0, 40);
       if (!tx) return '';
+      /* v4.11.0 · 🌐 욕설 필터(*** 마스킹 · 그것만 남으면 차단) → 실시간 Broadcast(2초 쿨다운) */
+      const nres = netSendChat(tx);
+      if (!nres.ok) {
+        try { toast(T(nres.reason === 'cool' ? 'netCool' : 'netBlocked'), 1500); } catch (_) {}
+        return '';
+      }
+      tx = nres.text || tx;
       SPEECH.txt = tx; SPEECH.at = Date.now(); SPEECH.space = W.cur;
       try { const a = acts[W.cur]; if (a && a.say) a.say(tx, 4.6); } catch (_) {}
       try { spClack(0.08); } catch (_) {}
@@ -15245,8 +15617,366 @@
     try { wxTmr = setInterval(() => { if (W.alive && !document.hidden) loadWx(false); }, 60000); } catch (_) {}
     paintBar();
     requestAnimationFrame(relayout);
+
+    /* ══════════════════════════════════════════════════════════════════
+       v4.11.0 · 🌐 Supabase Realtime 진짜 멀티플레이어 (Presence + Broadcast 만 · DB 없음)
+       · 공간별 채널(ml-space-chapel/temple/trading/mars/hanriver) · 위치 400ms 스로틀 · 말풍선 2초 쿨다운 + 욕설 필터
+       · 연결 실패 · CDN 차단 · 구독 오류 · 429/한도 · 10명 초과 · document.hidden · 오프라인 → 즉시 조용히 싱글(로컬 NPC) 폴백
+       ══════════════════════════════════════════════════════════════════ */
+    const NET = {
+      state: 'single', reason: 'init', selfId: 'ml' + Math.random().toString(36).slice(2, 10), token: 0,
+      client: null, lib: null, channel: null, space: '', joined: false, userStopped: false,
+      users: {}, ghost: {}, count: 0, tmr: 0, subTmr: 0,
+      lastMoveAt: 0, lastSent: { x: null, z: null, dir: null },
+      lastChatAt: 0, moveCount: 0, chatCount: 0, sent: 0, recv: 0, masked: 0, blocked: 0,
+      sig: '', trackAt: 0, fallbacks: [], lastError: '', connectAt: 0,
+    };
+    function netSpaceKey(k) { return (SP_NET.channels && SP_NET.channels[k]) || 'ml-space-chapel'; }
+    function netMe() {
+      let g = null; try { g = acts[W.cur] && acts[W.cur].getState ? acts[W.cur].getState() : null; } catch (_) {}
+      const p = (g && g.player) || {};
+      const st = avLoadStyle() || {};
+      return {
+        nick: String((o.getNick && o.getNick()) || T('chMe')).slice(0, 14),
+        sex: spSex(), style: { outfit: st.outfit, hair: st.hair, acc: st.acc }, pet: petNorm(st.pet),
+        stars: spStarCount(), streak: STREAK.n,
+        x: isNum(p.x) ? p.x : 0, z: isNum(p.z) ? p.z : 0, dir: isNum(p.dir) ? p.dir : 0,
+        moving: !!p.moving, act: p.act || p.pose || '',
+      };
+    }
+    function netMeSig(me) { return [me.nick, me.sex, me.style.outfit, me.style.hair, me.style.acc, me.pet, me.stars, me.streak].join('|'); }
+    function netRemoteList() {
+      const out = [];
+      Object.keys(NET.users).forEach((id) => {
+        const u = NET.users[id];
+        out.push({ id: id, nick: u.nick, sex: u.sex, style: u.style, pet: u.pet, stars: u.stars, streak: u.streak, x: u.x, z: u.z, dir: u.dir });
+      });
+      return out;
+    }
+    function netApplyRemotes() {
+      Object.keys(acts).forEach((kk) => { if (kk !== W.cur && acts[kk] && acts[kk].remoteSync) { try { acts[kk].remoteSync([]); } catch (_) {} } });
+      const a = acts[W.cur];
+      if (a && a.remoteSync) { try { a.remoteSync(netRemoteList()); } catch (_) {} }
+    }
+    function netPaintBadge() {
+      if (!netBadge) return;
+      const live = NET.state === 'live';
+      const busy = NET.state === 'connecting';
+      const txt = live ? T('netLive', { n: NET.count || 1 }) : busy ? T('netConnecting') : T('netSingle');
+      if (netBadge.textContent !== txt) netBadge.textContent = txt;
+      netBadge.classList.toggle('on', live);
+      netBadge.classList.toggle('busy', busy);
+      netBadge.setAttribute('data-net-state', NET.state);
+      netBadge.setAttribute('data-net-count', String(NET.count || 0));
+      netBadge.title = live ? T('netLiveTip', { n: NET.count || 1 }) : T('netSingleTip');
+    }
+    function netCleanupChannel() {
+      NET.token += 1;
+      try { clearTimeout(NET.subTmr); } catch (_) {}
+      NET.subTmr = 0;
+      const ch = NET.channel; NET.channel = null; NET.joined = false;
+      if (ch) { try { ch.unsubscribe(); } catch (_) {} try { if (NET.client && NET.client.removeChannel) NET.client.removeChannel(ch); } catch (_) {} }
+    }
+    /* 즉시 조용히 싱글(로컬 NPC) 모드로 — 에러 팝업 0 */
+    function netFallback(reason) {
+      NET.reason = String(reason || 'error');
+      if (NET.fallbacks.length < 30) NET.fallbacks.push(NET.reason);
+      netCleanupChannel();
+      NET.state = 'single'; NET.users = {}; NET.ghost = {}; NET.count = 0; NET.space = '';
+      netApplyRemotes(); netPaintRemoteTags(); netPaintBadge();
+    }
+    async function netStart() {
+      if (!W.alive) return false;
+      if (NET.state === 'live' && NET.channel) return true;
+      netCleanupChannel();
+      const my = NET.token;
+      if (typeof document !== 'undefined' && document.hidden) { netFallback('hidden'); return false; }
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) { netFallback('offline'); return false; }
+      NET.state = 'connecting'; NET.reason = ''; NET.connectAt = Date.now(); netPaintBadge();
+      let lib = NET.lib;
+      if (!lib) {
+        try {
+          const mod = await import(/* v4.11.0 */ SP_NET.cdn);
+          if (NET.token !== my) return false;
+          lib = (mod && mod.createClient) ? mod : (mod && mod.default && mod.default.createClient ? mod.default : null);
+          if (!lib || !lib.createClient) throw new Error('no createClient');
+          NET.lib = lib;
+        } catch (err) {
+          if (NET.token !== my) return false;
+          NET.lastError = 'cdn:' + String((err && err.message) || err).slice(0, 80);
+          netFallback('cdn'); return false;
+        }
+      }
+      if (NET.token !== my) return false;
+      if (!NET.client) {
+        try {
+          NET.client = lib.createClient(SP_NET.url, SP_NET.key, { realtime: { params: { eventsPerSecond: 5 } }, auth: { persistSession: false, autoRefreshToken: false } });
+        } catch (err) {
+          NET.lastError = 'client:' + String((err && err.message) || err).slice(0, 80);
+          netFallback('client'); return false;
+        }
+      }
+      const space = W.cur;
+      NET.space = space;
+      try {
+        const ch = NET.client.channel(netSpaceKey(space), { config: { broadcast: { self: false }, presence: { key: NET.selfId } } });
+        NET.channel = ch;
+        ch.on('presence', { event: 'sync' }, () => { if (NET.token === my) netPresenceSync(); });
+        ch.on('presence', { event: 'join' }, () => { if (NET.token === my) netPresenceSync(); });
+        ch.on('presence', { event: 'leave' }, () => { if (NET.token === my) netPresenceSync(); });
+        ch.on('broadcast', { event: 'move' }, (msg) => { if (NET.token === my) netOnMove(msg && msg.payload ? msg.payload : msg); });
+        ch.on('broadcast', { event: 'chat' }, (msg) => { if (NET.token === my) netOnChat(msg && msg.payload ? msg.payload : msg); });
+        NET.subTmr = setTimeout(() => { if (NET.token === my && NET.state !== 'live') { NET.lastError = 'timeout'; netFallback('timeout'); } }, SP_NET.subTimeoutMs);
+        ch.subscribe((status, err) => {
+          if (NET.token !== my) return;
+          if (status === 'SUBSCRIBED') {
+            try { clearTimeout(NET.subTmr); } catch (_) {}
+            NET.subTmr = 0;
+            NET.state = 'live'; NET.joined = true; NET.reason = ''; NET.sig = '';
+            netTrack(true);
+            netPresenceSync();
+          } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+            const em = String((err && (err.message || err)) || '');
+            NET.lastError = 'sub:' + status + (em ? ':' + em.slice(0, 80) : '');
+            /* 429 · rate-limit · quota 초과도 즉시 싱글 폴백 */
+            netFallback(/(429|rate.?limit|quota|too many)/i.test(em) ? 'ratelimit' : String(status).toLowerCase());
+          }
+        });
+      } catch (err) {
+        NET.lastError = 'sub:' + String((err && err.message) || err).slice(0, 80);
+        netFallback('error'); return false;
+      }
+      return true;
+    }
+    function netRestart() { netCleanupChannel(); return netStart(); }
+    function netPresenceSync() {
+      if (NET.state !== 'live' || !NET.channel) return;
+      let st = {}; try { st = NET.channel.presenceState() || {}; } catch (_) { st = {}; }
+      const keys = Object.keys(st);
+      if (keys.length > SP_NET.maxUsers) { NET.lastError = 'busy'; netFallback('busy'); return; }
+      NET.count = Math.max(1, keys.length);
+      const next = {};
+      keys.forEach((k) => {
+        if (k === NET.selfId) return;
+        const arr = st[k]; const meta = (arr && arr[arr.length - 1]) || {};
+        const old = NET.users[k] || (NET.ghost[k] && NET.ghost[k].u) || null;
+        if (NET.ghost[k]) delete NET.ghost[k];
+        next[k] = {
+          id: k,
+          nick: String(meta.nick || (old && old.nick) || '익명').slice(0, 14),
+          sex: meta.sex === 'female' ? 'female' : 'male',
+          style: (meta.style && typeof meta.style === 'object') ? meta.style : (old ? old.style : { outfit: 0, hair: 0, acc: 0 }),
+          pet: petNorm(meta.pet || (meta.style && meta.style.pet) || (old && old.pet)),
+          stars: Math.max(0, Math.min(5, Number(isNum(Number(meta.stars)) ? meta.stars : (old ? old.stars : 0)) || 0)),
+          streak: Math.max(0, Number(isNum(Number(meta.streak)) ? meta.streak : (old ? old.streak : 0)) || 0),
+          x: old ? old.x : (isNum(Number(meta.x)) ? Number(meta.x) : 0),
+          z: old ? old.z : (isNum(Number(meta.z)) ? Number(meta.z) : 0),
+          dir: old ? old.dir : (isNum(Number(meta.dir)) ? Number(meta.dir) : 0),
+          moving: old ? old.moving : false,
+          bubble: old ? old.bubble : '', bubbleUntil: old ? old.bubbleUntil : 0,
+          joinedAt: old ? old.joinedAt : Date.now(),
+        };
+      });
+      /* 순간적인 presence sync 흔들림 대비 — 잠깐 빠진 유저는 2초 유예(ghost) 후 제거 (위치 튐 방지) */
+      Object.keys(NET.users).forEach((k) => { if (!next[k] && !NET.ghost[k]) NET.ghost[k] = { u: NET.users[k], at: Date.now() }; });
+      Object.keys(NET.ghost).forEach((k) => { if (!next[k]) next[k] = NET.ghost[k].u; });
+      NET.users = next;
+      netApplyRemotes();
+      netPaintRemoteTags();
+      netPaintBadge();
+    }
+    async function netTrack(force) {
+      if (NET.state !== 'live' || !NET.channel) return false;
+      const me = netMe(); const sig = netMeSig(me); const now = Date.now();
+      if (!force && sig === NET.sig && now - NET.trackAt < 1500) return false;
+      if (!force && now - NET.trackAt < 1200) return false;
+      NET.sig = sig; NET.trackAt = now;
+      try {
+        await NET.channel.track({ nick: me.nick, sex: me.sex, style: me.style, pet: me.pet, stars: me.stars, streak: me.streak, x: Math.round(me.x * 100) / 100, z: Math.round(me.z * 100) / 100, dir: Math.round(me.dir * 100) / 100, at: now });
+        NET.sent += 1;
+        return true;
+      } catch (err) {
+        NET.lastError = 'track:' + String((err && err.message) || err).slice(0, 80);
+        return false;
+      }
+    }
+    /* 전송 실패(429·rate-limit·quota 초과 포함) → 즉시 싱글 폴백 */
+    function netSendFail(err) {
+      const m = String((err && (err.message || err)) || '');
+      NET.lastError = 'send:' + m.slice(0, 80);
+      if (NET.fallbacks.length < 30) NET.fallbacks.push('send');
+      if (/(429|rate.?limit|quota|too many|limit)/i.test(m)) netFallback('ratelimit');
+    }
+    function netSendMove(me) {
+      if (NET.state !== 'live' || !NET.channel) return false;
+      const now = Date.now();
+      if (now - NET.lastMoveAt < SP_NET.moveMs) return false;
+      const ls = NET.lastSent;
+      const moved = ls.x === null || Math.hypot(me.x - ls.x, me.z - ls.z) > 0.05 || Math.abs(me.dir - ls.dir) > 0.12;
+      if (!moved) return false;   /* 정지 상태에서는 전송하지 않는다 */
+      NET.lastMoveAt = now; NET.lastSent = { x: me.x, z: me.z, dir: me.dir };
+      NET.moveCount += 1; NET.sent += 1;
+      try { const pr = NET.channel.send({ type: 'broadcast', event: 'move', payload: { id: NET.selfId, x: Math.round(me.x * 100) / 100, z: Math.round(me.z * 100) / 100, dir: Math.round(me.dir * 100) / 100, mv: me.moving ? 1 : 0 } }); if (pr && pr.then) pr.then(null, (err) => { netSendFail(err); }); } catch (_) {}
+      return true;
+    }
+    function netOnMove(p) {
+      if (!p || !p.id || p.id === NET.selfId) return;
+      const u = NET.users[p.id]; if (!u) return;
+      NET.recv += 1;
+      if (isNum(Number(p.x)) && isNum(Number(p.z))) { u.x = Number(p.x); u.z = Number(p.z); }
+      if (isNum(Number(p.dir))) u.dir = Number(p.dir);
+      u.moving = !!p.mv; u.movedAt = Date.now();
+      const a = acts[W.cur];
+      if (a && a.remoteMove) { try { a.remoteMove({ id: p.id, x: u.x, z: u.z, dir: u.dir, moving: u.moving }); } catch (_) {} }
+    }
+    function netOnChat(p) {
+      if (!p || !p.id || p.id === NET.selfId) return;
+      const u = NET.users[p.id]; if (!u) return;
+      NET.recv += 1;
+      let txt = String(p.text == null ? '' : p.text).replace(/\s+/g, ' ').trim().slice(0, 40);
+      if (!txt) return;
+      const f = spProfanityFilter(txt);
+      if (!f.ok) return;
+      txt = f.text;
+      u.bubble = txt; u.bubbleUntil = Date.now() + 4600;
+      netPaintRemoteTags();
+      const ck = chorusFromText(txt);
+      if (ck) { try { triggerChorus(ck); } catch (_) {} }
+    }
+    function netSendChat(raw) {
+      const f = spProfanityFilter(raw);
+      if (!f.ok) { NET.blocked += 1; return { ok: false, reason: 'blocked', text: '' }; }
+      if (f.masked) NET.masked += 1;
+      if (NET.state !== 'live' || !NET.channel) return { ok: true, text: f.text, sent: false, reason: 'single' };
+      const now = Date.now();
+      if (now - NET.lastChatAt < SP_NET.chatMs) return { ok: false, reason: 'cool', text: f.text, wait: SP_NET.chatMs - (now - NET.lastChatAt) };
+      NET.lastChatAt = now; NET.chatCount += 1; NET.sent += 1;
+      try { const pr = NET.channel.send({ type: 'broadcast', event: 'chat', payload: { id: NET.selfId, text: f.text, nick: netMe().nick } }); if (pr && pr.then) pr.then(null, (err) => { netSendFail(err); }); } catch (_) {}
+      return { ok: true, text: f.text, sent: true };
+    }
+    /* ── 원격 유저 이름표(닉네임 + ★별 — NPC 봇과 같은 스타일) · 말풍선 DOM ── */
+    const netTags = {};
+    function netLayer() { const p = host.querySelector('.w480-sp-pane.on'); return p ? p.querySelector('.w480-pr-tags') : null; }
+    function netEnsureTag(id, u) {
+      const layer = netLayer(); if (!layer) return null;
+      let t = netTags[id];
+      if (!t || t.layer !== layer) {
+        if (t) { try { t.tag.remove(); t.bub.remove(); } catch (_) {} }
+        /* v4.11.0 · 🎭 이름표는 NPC 봇과 완전히 같은 스타일(.w480-pr-tag · .w480-pr-stars.w480-npc-stars) — 봇/실제 유저 티 안 나게 통일 */
+        const tag = document.createElement('div'); tag.className = 'w480-pr-tag'; tag.setAttribute('data-uid', id);
+        const nm = document.createElement('span'); nm.className = 'w480-net-nick'; nm.textContent = u.nick || '익명';
+        const st = document.createElement('span'); st.className = 'w480-pr-stars w480-npc-stars';
+        st.setAttribute('aria-hidden', 'true');
+        tag.appendChild(nm); tag.appendChild(st);
+        const bub = document.createElement('div'); bub.className = 'w480-pr-bub w480-pr-bub-remote'; bub.setAttribute('data-uid', id);
+        layer.appendChild(tag); layer.appendChild(bub);
+        t = netTags[id] = { tag: tag, bub: bub, layer: layer, nm: nm, st: st };
+      }
+      if (t.nm.textContent !== (u.nick || '익명')) t.nm.textContent = u.nick || '익명';
+      const stars = '★'.repeat(Math.max(0, Math.min(5, u.stars || 0)));
+      if (t.st.textContent !== stars) t.st.textContent = stars;
+      t.st.hidden = !stars;
+      return t;
+    }
+    function netPaintRemoteTags() {
+      const layer = netLayer();
+      Object.keys(netTags).forEach((id) => {
+        if (!NET.users[id] || !layer || netTags[id].layer !== layer) { try { netTags[id].tag.remove(); netTags[id].bub.remove(); } catch (_) {} delete netTags[id]; }
+      });
+      if (!layer) return;
+      Object.keys(NET.users).forEach((id) => {
+        const u = NET.users[id]; const t = netEnsureTag(id, u); if (!t) return;
+        const on = !!(u.bubble && Date.now() < u.bubbleUntil);
+        if (on) { if (t.bub.textContent !== u.bubble) t.bub.textContent = u.bubble; t.bub.classList.add('on'); }
+        else t.bub.classList.remove('on');
+      });
+    }
+    function netPlaceTags() {
+      const layer = netLayer(); if (!layer) return;
+      const a = acts[W.cur]; if (!a || !a.project) return;
+      const lw = layer.clientWidth || 360;
+      Object.keys(netTags).forEach((id) => {
+        const t = netTags[id]; const u = NET.users[id]; if (!t || !u) return;
+        let p = null; try { p = a.project(u.x, 2.06, u.z); } catch (_) {}
+        const place = (el, pt, up) => {
+          if (!pt || pt.visible === false || pt.x < -40 || pt.x > lw + 40) { if (el.style.visibility !== 'hidden') el.style.visibility = 'hidden'; return; }
+          if (el.style.visibility === 'hidden') el.style.visibility = 'visible';
+          el.style.transform = 'translate3d(' + pt.x.toFixed(1) + 'px,' + pt.y.toFixed(1) + 'px,0) translate(-50%,-100%)' + (up ? ' translateY(-' + up + 'px)' : '');
+        };
+        place(t.tag, p, 0);
+        place(t.bub, p, 20);
+      });
+    }
+    function netPruneGhost() {
+      const now = Date.now(); let changed = false;
+      Object.keys(NET.ghost).forEach((id) => {
+        const g = NET.ghost[id];
+        if (now - g.at > 2000) { delete NET.ghost[id]; if (NET.users[id] === g.u) delete NET.users[id]; changed = true; }
+      });
+      if (changed) { netApplyRemotes(); netPaintRemoteTags(); netPaintBadge(); }
+    }
+    function netTick() {
+      if (!W.alive) return;
+      try { netPruneGhost(); } catch (_) {}
+      try { netPlaceTags(); } catch (_) {}
+      if (NET.state !== 'live') return;
+      const me = netMe();
+      const sig = netMeSig(me);
+      if (sig !== NET.sig && Date.now() - NET.trackAt > 1500) { try { netTrack(); } catch (_) {} }
+      try { netSendMove(me); } catch (_) {}
+    }
+    function netOnSpaceSwitch() {
+      NET.users = {}; NET.ghost = {}; NET.count = 0;
+      netApplyRemotes(); netPaintRemoteTags();
+      if (!W.alive) return;
+      if (document.hidden) { netFallback('hidden'); return; }
+      if (NET.state === 'live' || NET.state === 'connecting') { netRestart(); }
+    }
+    function netOnVis() { if (!W.alive) return; if (document.hidden) { if (NET.state === 'live' || NET.state === 'connecting') netFallback('hidden'); } else if (NET.state === 'single' && !NET.userStopped && !NET.reason.startsWith('manual')) { netStart(); } }
+    function netOnOffline() { if (W.alive) netFallback('offline'); }
+    function netOnOnline() { if (W.alive && NET.state === 'single' && !NET.userStopped && NET.reason !== 'manual') netStart(); }
+    function netSnapshot() {
+      return {
+        state: NET.state, reason: NET.reason, count: NET.count, badge: netBadge ? netBadge.textContent : '', selfId: NET.selfId,
+        space: W.cur, spaceKey: W.cur, channel: netSpaceKey(W.cur), joined: NET.joined,
+        users: Object.keys(NET.users).map((id) => { const u = NET.users[id]; return { id: id, nick: u.nick, sex: u.sex, style: u.style, pet: u.pet, stars: u.stars, x: u.x, z: u.z, dir: u.dir, bubble: u.bubble, bubbleOn: !!(u.bubble && Date.now() < u.bubbleUntil) }; }),
+        stats: { sent: NET.sent, recv: NET.recv, moves: NET.moveCount, chats: NET.chatCount, masked: NET.masked, blocked: NET.blocked, lastMoveAt: NET.lastMoveAt, lastChatAt: NET.lastChatAt, fallbacks: NET.fallbacks.slice(), lastError: NET.lastError, trackAt: NET.trackAt, moveMs: SP_NET.moveMs, chatMs: SP_NET.chatMs, maxUsers: SP_NET.maxUsers },
+        tags: Object.keys(netTags).length,
+      };
+    }
+    const NET_API = {
+      get state() { return NET.state; },
+      get reason() { return NET.reason; },
+      get count() { return NET.count; },
+      get selfId() { return NET.selfId; },
+      get state_() { return netSnapshot(); },
+      snapshot() { return netSnapshot(); },
+      start() { NET.userStopped = false; return netRestart(); },
+      retry() { NET.userStopped = false; if (NET.state === 'live') return true; return netRestart(); },
+      stop() { NET.userStopped = true; netFallback('manual'); return true; },
+      sendChat(txt) { return netSendChat(txt); },
+      filter(txt) { return spProfanityFilter(txt); },
+      simulate(k) { NET.userStopped = true; netFallback(String(k || 'sim')); return NET.state; },
+      rigs() { const a = acts[W.cur]; try { return a && a.remoteRigs ? a.remoteRigs() : []; } catch (_) { return []; } },
+    };
+    try {
+      document.addEventListener('visibilitychange', netOnVis);
+      window.addEventListener('offline', netOnOffline);
+      window.addEventListener('online', netOnOnline);
+    } catch (_) {}
+    if (netBadge) netBadge.addEventListener('click', () => {
+      try { spClack(0.06); } catch (_) {}
+      if (NET.state === 'live') return;
+      NET.userStopped = false; 
+      try { netRestart(); } catch (_) {}
+    });
+    netPaintBadge();
+    NET.tmr = setInterval(netTick, 90);
+    try { netStart(); } catch (_) {}
+
     const api = {
       el: host,
+      net: NET_API,
       get space() { return W.cur; },
       get full() { return W.full; },
       switchTo, setFull,
@@ -15293,6 +16023,7 @@
         const church = (() => { try { return acts.church.getState(); } catch (_) { return null; } })();
         return {
           space: W.cur, full: W.full,
+          net: netSnapshot(),
           speech: { txt: SPEECH.txt, at: SPEECH.at, space: SPEECH.space },
           fx: { ripple: FX.ripple, dust: FX.dust, shake: FX.shake },
           ach: achLoad(), clears: clearLoad(), stars: clearCount(), starStr: starStr(), photoStamp: SP_STAMP.last,
@@ -15313,6 +16044,9 @@
       },
       destroy() {
         W.alive = false;
+        try { clearInterval(NET.tmr); } catch (_) {}
+        try { netCleanupChannel(); } catch (_) {}
+        try { window.removeEventListener('offline', netOnOffline); window.removeEventListener('online', netOnOnline); document.removeEventListener('visibilitychange', netOnVis); } catch (_) {}
         try { clearInterval(wxTmr); } catch (_) {}
         try { clearInterval(dustTmr); } catch (_) {}
         try { clearInterval(stampTmr); } catch (_) {}

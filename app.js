@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.10.6';   /* v4.10.6 · 🐾 미니 펫 4종(장 등락 반응) · 📣 NPC 떼창 · ✨ 별 오라 · 🔥 출석 불꽃 · ★ NPC 별 · 🚪 미니게임 그만하기 */
+const VERSION = 'v4.11.0';   /* v4.11.0 · 🌐 Supabase Realtime 멀티플레이어 · 🔙 삼성 인터넷 맞춤 뒤로가기(탭별 해시) · ❓ 물음표 정중앙 정렬 */
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');
@@ -13043,6 +13043,7 @@ function setNav(nav) {
   appScrollTo(0, false);   /* v4.8.33 · 탭 전환 시 내부 스크롤 컨테이너(#main)를 맨 위로 초기화 */
   updateScrollTop();  /* v4.8.1 · 탭 전환 직후 맨 위로 버튼 상태를 scrollTop 에 맞춰 즉시 갱신 */
   saveView();
+  backGuardOnNav();   /* v4.11.0 · 사용자 제스처로 탭을 옮겼으면 새 탭 해시 항목을 동기로 장전 */
 }
 
 /* ── v4.8.33 · 내부 스크롤 컨테이너(#main) ──────────────────────────────
@@ -17523,32 +17524,68 @@ function startClock() {
      (탭 pointerup · click · keydown · 마우스 pointerdown = 브라우저가 사용자 활성화를 준 순간)
      popstate·타이머 안에서는 절대 pushState 하지 않는다. 가드 항목이 소비되면(뒤로가기)
      다음 탭/클릭 순간 onActivate 가 다시 쌓는다. */
-/* v4.10.4 · v4.10.2 가 넣었던 '센티넬 재장전'(로드·타이머·visibilitychange·popstate 에서 pushState)을 완전히 제거했다.
-   사용자 활성화 없는 pushState 는 Chrome History Manipulation Intervention 으로 전체 히스토리가
-   '건너뛸 항목'이 돼 뒤로가기 1번에 앱이 종료된다 → v4.8.31 규칙(진짜 사용자 제스처 핸들러 안에서 동기로만
-   backGuardArm)으로 원복. popstate·타이머에서는 pushState 하지 않는다. */
-const BACK_GUARD = { tap: null, lastBackAt: 0 };
+/* v4.11.0 · 🔙 삼성 인터넷(PWA) 맞춤 뒤로가기 가드 — v4.8.31 규칙(진짜 사용자 제스처 핸들러 안에서 동기 pushState만,
+   popstate·타이머에서는 절대 pushState 금지)은 그대로 지키면서 삼성 인터넷이 싫어하는 두 가지를 고친다:
+     ① 똑같은 `#app` 해시는 삼성 인터넷이 히스토리 1칸으로 합칠 수 있다 → 탭별 실제 해시
+        `#home` · `#mkt` · `#cal` · `#news` · `#plaza` · `#set` (+ 오버레이가 열려 있으면 `-ov`) 를 쓴다.
+     ② 삼성 인터넷은 pointerup 을 사용자 제스처로 인정하지 않을 때가 있다 → `click` · `touchend` · `keydown`
+        (캡처에서 동기 장전 + 버블에서 한 번 더 맞춤)에서만 장전한다.
+   우선순위는 그대로 — ① 열린 모달/시트/미니게임 닫기 → ② 홈이 아닌 탭이면 홈으로 → ③ 홈에서 2초 내 재클릭 시 종료 토스트. */
+const BACK_GUARD = { lastBackAt: 0, gesturing: false, gTmr: 0 };
 function backGuardState() {
   try { return !!(history.state && history.state.ml === 1); } catch (_) { return false; }
 }
-/* 가드 항목의 주소 — 지금 주소에 #app 해시만 다르게 붙인다(쿼리·화면 복원 파라미터는 그대로) */
-function backGuardHref() {
+/* 지금 화면(탭)의 실제 해시 — `-ov` 는 모달·시트·도움말·미니게임 등 오버레이가 열려 있을 때 */
+function backGuardTabHash(nav) {
+  const n = nav === undefined ? state.nav : nav;
+  if (n === 'market' || n === 'watch' || n === 'search') return 'mkt';
+  if (n === 'calendar') return 'cal';
+  if (n === 'news') return 'news';
+  if (n === 'extra') return 'plaza';
+  if (n === 'tools') return 'set';
+  return 'home';
+}
+function backGuardOverlayOpen() {
+  try {
+    if (window.ML_HELP && ML_HELP.open) return true;
+    if (document.querySelector('.w480-modal-wrap')) return true;
+    const w = document.querySelector('.w480-sp-world');
+    if (w && w.classList.contains('fs')) return true;
+    if (document.querySelector('.w480-sp-pane.on .w480-game:not([hidden])')) return true;
+    if (document.querySelector('.w480-av-panel:not([hidden])')) return true;
+    if (heatState.open) return true;
+    for (const sel of ['#capModal', '#calModal', '#dramModal', '#artModal', '#docModal', '#modal']) { const el = $(sel); if (el && !el.hidden) return true; }
+    if (window.ML_V483 && ML_V483.isOpen && ML_V483.isOpen()) return true;
+    if (sheetOpen) return true;
+  } catch (_) {}
+  return false;
+}
+function backGuardTag() { return backGuardTabHash() + (backGuardOverlayOpen() ? '-ov' : ''); }
+function backGuardHref(tag) {
   try {
     const u = new URL(location.href);
-    u.hash = '#app';
-    return u.pathname + u.search + u.hash;
-  } catch (_) { return '#app'; }
+    return u.pathname + u.search + '#' + (tag || backGuardTag());
+  } catch (_) { return '#' + (tag || backGuardTag()); }
 }
-/* 사용자 활성화가 살아 있는 제스처 핸들러 안에서만 호출한다 (동기) */
-function backGuardArm() {
-  if (backGuardState()) return true;
-  try { history.pushState({ ml: 1, t: Date.now() }, '', backGuardHref()); return backGuardState(); } catch (_) { return false; }
+/* 사용자 활성화가 살아 있는 제스처 핸들러 안에서만 호출한다 (동기)
+   현재 장전된 항목이 이미 지금 화면의 해시와 같으면 아무 일도 하지 않는다. */
+function backGuardSync() {
+  try {
+    const tag = backGuardTag();
+    if (backGuardState() && location.hash === '#' + tag) return true;
+    history.pushState({ ml: 1, t: Date.now(), tab: tag }, '', backGuardHref(tag));
+    return backGuardState();
+  } catch (_) { return false; }
 }
-/* 앱을 열거나 되돌아올 때 — #app 해시만 남고 state 가 없으면 기준 주소로 되돌린다.
+/* setNav 가 진짜 사용자 제스처(click·touchend·keydown) 처리 중에 불렸을 때만 새 탭 해시 항목을 쌓는다 */
+function backGuardOnNav() {
+  try { if (BACK_GUARD.gesturing) backGuardSync(); } catch (_) {}
+}
+/* 앱을 열거나 되돌아올 때 — 가드 상태가 아닌 해시(#app·옛 해시)만 남아 있으면 기준 주소로 되돌린다.
    여기서는 pushState 를 하지 않는다(replaceState 는 '건너뛸 항목' 표시 대상이 아니다). */
 function backGuardBoot() {
   try {
-    if (location.hash === '#app' && !backGuardState()) history.replaceState(null, '', location.pathname + location.search);
+    if (location.hash && !backGuardState()) history.replaceState(null, '', location.pathname + location.search);
   } catch (_) {}
 }
 /* 열려 있는 가장 위 오버레이 하나만 닫는다 — 닫았으면 true */
@@ -17584,32 +17621,28 @@ function closeTopOverlay() {
 function bindBackGuard() {
   if (!window.history || !history.pushState) return;
   backGuardBoot();
-  /* ① 진짜 사용자 활성화가 들어오는 순간 — 그 핸들러 안에서 동기로 가드 항목을 쌓는다.
-     이미 가드 항목이 최상단이면 아무 일도 하지 않는다. */
-  const onActivate = (e) => {
+  /* ① 진짜 사용자 제스처 — 캡처(핸들러보다 먼저)에서 표시를 켜고 동기로 한 번 장전,
+     버블(그 클릭의 모든 핸들러가 끝난 뒤)에서 탭 이동·오버레이 열림/닫힘을 반영해 한 번 더 맞춘다.
+     둘 다 '그 제스처 이벤트 안'에서 동기로 실행되므로 사용자 활성화가 살아 있다. */
+  const onGestureStart = (e) => {
     if (!e || e.isTrusted !== true) return;
-    if (backGuardState()) return;
-    backGuardArm();
+    BACK_GUARD.gesturing = true;
+    try { clearTimeout(BACK_GUARD.gTmr); } catch (_) {}
+    /* 중간에서 stopPropagation 으로 버블을 막아도 표시가 남지 않도록 안전 해제(타이머는 표시만 끈다 — pushState 금지) */
+    BACK_GUARD.gTmr = setTimeout(() => { BACK_GUARD.gesturing = false; }, 300);
+    backGuardSync();
   };
-  /* 클릭·탭(click)과 키보드 — 어느 기기에서나 항상 사용자 활성화를 동반한다 */
-  window.addEventListener('click', onActivate, true);
-  window.addEventListener('keydown', onActivate, true);
-  /* 터치: 크롬은 '스크롤이 아닌 손가락을 뗄 때(pointerup)' 활성화를 준다.
-     pointerdown 은 터치에서 아직 활성화 전이라 거기서 pushState 하면 skippable 이 된다 — 쓰지 않는다.
-     스크롤·스와이프(이동 > 10px)와 길게 누르기(> 900ms)는 제외한다. */
-  window.addEventListener('pointerdown', (e) => {
-    if (!e.isTrusted) return;
-    if (e.pointerType === 'mouse') { onActivate(e); return; }   /* 마우스는 누르는 순간 활성화(HandleMousePressEvent) */
-    BACK_GUARD.tap = { x: e.clientX, y: e.clientY, t: Date.now() };
-  }, { capture: true, passive: true });
-  window.addEventListener('pointerup', (e) => {
-    const tap = BACK_GUARD.tap; BACK_GUARD.tap = null;
-    if (!e.isTrusted || !tap || e.pointerType === 'mouse') return;
-    if (Date.now() - tap.t > 900) return;
-    if (Math.abs(e.clientX - tap.x) > 10 || Math.abs(e.clientY - tap.y) > 10) return;
-    onActivate(e);
-  }, { capture: true, passive: true });
-  window.addEventListener('pointercancel', () => { BACK_GUARD.tap = null; }, { capture: true, passive: true });
+  const onGestureEnd = (e) => {
+    if (!e || e.isTrusted !== true) return;
+    try { backGuardSync(); } catch (_) {}
+    BACK_GUARD.gesturing = false;
+    try { clearTimeout(BACK_GUARD.gTmr); } catch (_) {}
+  };
+  /* click · touchend · keydown — 어느 기기에서나 사용자 활성화를 동반하는 실제 제스처 (삼성 인터넷은 pointerup 을 씹을 수 있다) */
+  ['click', 'touchend', 'keydown'].forEach((ev) => {
+    window.addEventListener(ev, onGestureStart, true);
+    window.addEventListener(ev, onGestureEnd, false);
+  });
   /* 앱을 다시 열거나(설치 앱·탭 복귀) bfcache 에서 돌아오면 — 해시만 정리한다(pushState 금지) */
   window.addEventListener('pageshow', backGuardBoot);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') backGuardBoot(); });

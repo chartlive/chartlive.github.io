@@ -202,8 +202,11 @@
  * v4.10.6: 🐾 나 따라다니는 3D 미니 펫 4종(황소·곰·시바견·미니 로봇 · 코디 패널 선택 · ml.v480.avatarStyle.pet · KOSPI/BTC 상승 방방·하락 웅크림) ·
  *          📣 NPC 떼창 리액션(가즈아·살려줘·라면각·아멘 · 0.1~0.6초 시차 · 점프/웅크림/합장 + 폭죽) · ✨ 황금 별 오라(1~2 금색 링 · 3~4 반짝이 링 · 5 전설 오라+별 파티클) ·
  *          🔥 일일 출석 불꽃(ml.v480.streak · 🔥 N일) · ★ NPC 랜덤 별 0~5개 · 🚪 미니게임 5종 그만하기 버튼 · 전 ?v= 쿼리 4.10.6 · 캐시 ml-v4.10.6.
+ * v4.11.0: 🌐 Supabase Realtime 진짜 멀티플레이어(Presence+Broadcast · 공간별 채널 ml-space-* · 🟢 실시간 N명 / 🤖 싱글 자동 폴백 · 위치 0.4초 스로틀 · 말풍선 2초 쿨다운+욕설 필터) ·
+ *          ✨ NPC 봇도 내 캐릭터와 똑같은 ★별 오라(1~2 금색 링 · 3~4 반짝이 · 5 전설 황금 오라, lite) + 이름표 스타일 통일 ·
+ *          🔙 삼성 인터넷 맞춤 뒤로가기(탭별 실제 해시 #home/#mkt/#cal/#news/#plaza/#set + click·touchend·keydown 동기 장전) · ❓ .ml-help-btn 물음표 정중앙 정렬 · 전 ?v= 쿼리 4.11.0 · 캐시 ml-v4.11.0.
  */
-const VERSION = 'ml-v4.10.6';
+const VERSION = 'ml-v4.11.0';
 const SHELL = [
   './',
   './index.html',
