@@ -43,7 +43,7 @@
 - **④ 🧭 7대 공간 탭 — 390px 4+3 두 줄 정리**
   - `📍 장소` 탭이 7개(`예배당 · 법당 · 트레이딩룸 · 화성 · 한강 · 하와이 · 길바닥`)가 되어 390px에서 12열 그리드로 **1줄 4개 + 2줄 3개**로 정리(버튼 잘림 0). 자유 카메라·조이스틱·코디·미니 펫·별 오라·Supabase 멀티플레이어·근접 배지·말풍선·포토모드·`?` 도움말(4개국어) 7대 공간 동일 지원.
 - **버전**: `app.js v4.11.5` · `index.html ?v=4.11.5` · `sw.js ml-v4.11.5` · `v480_widgets.js 4.11.5` · `v483_report.js 4.11.5` · 공지 최신 `v4.11.5`.
-- **검수** (`tests/verify_v4115.py`, 390×844): 로컬 **PASS 125 · FAIL 0** · 라이브 **PASS 93 · FAIL 0** · JS 예외 0 · 가로 넘침 0 · `chartlive.github.io` 런타임 0건.
+- **검수** (`tests/verify_v4115.py`, 390×844): 로컬 **PASS 93 · FAIL 0** · 라이브 **PASS 93 · FAIL 0** · JS 예외 0 · 가로 넘침 0 · `chartlive.github.io` 런타임 0건.
   - 이 환경은 셸 1회 300초 제한이라 `--shard a`(정적+탭 공통+하와이) → `--shard b --skip-static`(길바닥+별 7개) → `--merge` 순서로 나눠 돌린다.
   - 리포트: `screenshots/v4115-local-report.json` · `screenshots/v4115-live-report.json`
   - 스크린샷: `v4115-live-hawaii3d.png` · `v4115-live-street3d.png` · `v4115-live-hawaii-surf.png` · `v4115-live-street-coin.png`
