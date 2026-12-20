@@ -45,7 +45,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '4.11.2';
+  const VERSION = '4.11.3';
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
   /* ── 전역 ctx ─────────────────────────────────────────── */
@@ -3587,9 +3587,16 @@
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.11.2';
+  const NOTICE_LATEST = '4.11.3';
   const NOTICE_LS = 'ml.noticeReadVer';
   const NOTICES = [
+    { ver: 'v4.11.3', date: '2026.12.20', t: ['🎆 한강 불꽃놀이 수정·업그레이드 · 🎹 파이프오르간 3D · 🔔 아멘 종·촛불·⛵ 종이배·🥤 자판기 강화 · 5대 공간 행동 전수검수', '🎆 Han River fireworks fixed & upgraded · 🎹 3D pipe organ · 🔔 Bell, candles, paper boat, vending can · Full action checkup across all 5 worlds', '🎆 汉江烟花修复升级 · 🎹 3D管风琴 · 🔔 钟声·烛光·纸船·自动售货机强化 · 五大空间动作全面检查', '🎆 漢江の花火を修正・強化 · 🎹 3Dパイプオルガン · 🔔 鐘・ろうそく・紙の舟・自販機を強化 · 5大空間のアクション総点検'], it: [
+      ['🎆 한강 불꽃놀이 — 왜 안 보였을까요? 불꽃 입자가 \'축제\' 날씨일 때만 켜지는 구조여서 평소(맑음)에는 소리와 말풍선만 나왔어요. 이제 날씨와 상관없이(맑음·비·축제 모두) 터집니다 — 카메라 정면 밤하늘에서 약 4초 동안 12발이 상승 꼬리를 그리며 팡! 팡!, 색색 파티클·섬광·잔상이 터지고 강물 위에 불꽃 빛이 번져요(잔상 포함 약 6초)', '🎆 Han River fireworks — why nothing showed: the spark particles only switched on in "Festival" weather, so in normal clear weather only the sound and bubble appeared. Now they fire in any weather (clear, rain or festival) — about 12 shells rise with tails across the night sky in front of the camera over ~4 seconds, bursting in vivid colors with flashes and trails, while the light glows on the river (about 6 seconds including afterglow)', '🎆 汉江烟花 — 为什么看不到？原来烟花粒子只在“庆典”天气开启，平时(晴朗)只有声音和气泡。现在与天气无关（晴·雨·庆典）都会绽放 — 镜头正面的夜空里约4秒内12发拖着上升尾迹砰砰炸开，彩色粒子、闪光与残影四散，光还映在江面上（含余韵约6秒）', '🎆 漢江の花火 — なぜ見えなかった？花火の粒子が「祭り」天候のときだけ有効な仕組みで、通常（晴れ）は音と吹き出しだけでした。今は天候に関係なく（晴れ・雨・祭りすべて）打ち上がります — カメラ正面の夜空に約4秒で12発が尾を引いて上がり、色とりどりの粒子・閃光・残像が弾け、川面にも光が広がります（余韻込みで約6秒）'],
+      ['🎹 예배당 파이프오르간 — 소리만 나던 버튼에 3D 연주를 붙였어요. 제단 좌우의 은빛 파이프가 물결처럼 차례로 빛나고, 금빛 음표 파티클이 파이프 위로 솟아오르며 예배당이 따뜻해집니다', '🎹 Chapel pipe organ — the button that only played a sound now performs in 3D: silver pipes on both sides of the altar light up in a wave, golden note particles rise from the pipes and the chapel warms up', '🎹 礼拜堂管风琴 — 只会发声的按钮现在有3D演奏：祭坛两侧的银色管风琴管依次波光闪亮，金色音符粒子从管顶升起，礼拜堂也温暖起来', '🎹 礼拝堂のパイプオルガン — 音だけだったボタンに3D演奏を追加。祭壇の左右の銀色のパイプが波のように順に光り、金色の音符パーティクルが立ち上り、礼拝堂が暖かく包まれます'],
+      ['🔔 아멘 종·🕯️ 촛불 — 종 주위 빛무리와 금빛 종소리 파동 링 3겹이 퍼져나가고, 촛불을 켜면 촛불대에 따뜻한 불빛 무리가 번집니다', '🔔 Amen bell & 🕯️ candles — a glow and three golden sound-wave rings radiate from the bell, and lighting the candles spreads a warm glow around the candle rack', '🔔 阿门钟·🕯️ 烛光 — 钟周围出现光晕并向外扩散三重金色声波环；点亮蜡烛时烛台周围泛起温暖的光晕', '🔔 アーメンの鐘・🕯️ ろうそく — 鐘の周りに光の輪と金色の鐘の波紋が3重に広がり、ろうそくを灯すとろうそく台に暖かい光が広がります'],
+      ['⛵ 소원 종이배·🥤 자판기 캔커피 — 종이배가 보이는 수면 위를 미끄러지듯 흐르며 잔물결을 남기고, 자판기에서는 캔이 포물선을 그리며 손으로 날아옵니다', '⛵ Wish paper boat & 🥤 vending can — the paper boat now glides across the visible river surface leaving ripples, and the vending machine tosses a can in an arc toward your hand', '⛵ 许愿纸船·🥤 自动售货机罐装咖啡 — 纸船在看得见的江面上滑行并留下涟漪；自动售货机里的罐子沿抛物线飞向手中', '⛵ 願いの紙の舟・🥤 自販機の缶コーヒー — 紙の舟がよく見える川面を滑って波紋を残し、自販機から缶が放物線を描いて手元に飛んできます'],
+      ['🧭 5대 공간(예배당·법당·트레이딩룸·화성·한강) 행동 버튼 전수검수 — 모든 행동을 실제로 눌러 3D 화면 변화를 픽셀로 확인했어요. 이번에 고친 것 외에도 포즈·소품·파티클·조명·카메라까지 전부 실제 3D 동작이 나옵니다', '🧭 Full checkup of every action button across all 5 worlds (chapel, temple, trading room, Mars, Han River) — each one was really clicked and its 3D screen change measured in pixels. Beyond the fixes above, every action now really moves in 3D: poses, props, particles, lights and camera', '🧭 五大空间(礼拜堂·佛堂·交易室·火星·汉江)动作按钮全面检查 — 逐一真实点击并测量3D画面像素变化。除本次修复外，姿势、道具、粒子、灯光与镜头都有真实的3D动作', '🧭 5大空間（礼拝堂・仏堂・トレードルーム・火星・漢江）のアクションボタン総点検 — すべてを実際に押して3D画面の変化をピクセルで確認。今回の修正以外も、ポーズ・小道具・パーティクル・照明・カメラまで実際の3D動作が付いています'],
+    ] },
     { ver: 'v4.11.2', date: '2026.12.20', t: ['🎁 출석 도장판·한정 보상 · ✉️ 문의 메일 통일 · 💬 1초 관리자 메시지 · 🧭 장소 탭 정렬', '🎁 Attendance stamp board · ✉️ Unified contact email · 💬 1-second admin message · 🧭 Aligned place tabs', '🎁 签到印章板·限定奖励 · ✉️ 统一咨询邮箱 · 💬 1秒管理员留言 · 🧭 地点标签对齐', '🎁 出席スタンプ・限定報酬・✉️ お問い合わせメール統一・💬 1秒管理者メッセージ・🧭 場所タブ整列'], it: [
       ['🎁 출석 도장판 — 헤더의 🔥 N일 배지를 누르면 열려요. 1일~7일 한 주 도장판, 현재·최고 연속 일수, 누적 일수, 오늘의 짧은 투자 한 줄 명언까지. 하루 첫 방문에 자동으로 도장이 찍히고, 3일 연속 🕶️ 황금 선글라스 · 7일 연속 🐉 황금 드래곤 펫 · 30일 연속 👑 고인물 왕관 배지 + 오로라가 0원으로 자동 해금돼요 (👕 코디·펫에 잠금/해금 상태 표시)', '🎁 Attendance stamp board — tap the 🔥 N-day badge in the header. A 7-day weekly stamp board (day 1–7), current and best streaks, total days, and a short investing thought for today. Your first visit of the day stamps itself, and limited rewards unlock for free: 3-day streak 🕶️ Golden shades, 7-day 🐉 Golden dragon pet, 30-day 👑 Veteran crown badge + aurora (locked/unlocked shown in 👕 Style·Pet)', '🎁 签到印章板 — 点击顶部的 🔥 N天 徽章即可打开。7天一周印章板(第1~7天)、当前·最高连续天数、累计天数与今日投资一句话。每天首次访问自动盖章；连续3天解锁 🕶️ 黄金墨镜、连续7天解锁 🐉 黄金龙宠物、连续30天解锁 👑 老手王冠徽章 + 极光，全部0元（👕 穿搭·宠物显示锁定/解锁状态）', '🎁 出席スタンプカード — ヘッダーの 🔥 N日 バッジをタップ。1日〜7日の1週間スタンプ、現在・最高連続日数、累計日数、今日の投資ひとことが見られます。その日の初訪問で自動スタンプ、3日連続 🕶️ ゴールデンサングラス・7日連続 🐉 ゴールデンドラゴンペット・30日連続 👑 古参王冠バッジ＋オーロラが無料で自動解放（👕 コーデ・ペットにロック/解放状態を表示）'],
       ['✉️ 문의 메일을 marketlive.kr@gmail.com 하나로 통일 — 설정의 ✉️ 문의 · 오류 제보 · 제안 카드에서 📋 주소 복사 · 📧 메일 보내기 · 💬 1초 메시지 보내기. 서비스 소개 about.html 과 개인정보처리방침 privacy.html 도 정식 페이지로 정비했어요', '✉️ One contact email for everything — marketlive.kr@gmail.com. In Settings → ✉️ Contact · Bug report · Ideas: 📋 Copy address, 📧 Send email, 💬 1-second message. About (about.html) and Privacy Policy (privacy.html) are now proper pages', '✉️ 咨询邮箱统一为 marketlive.kr@gmail.com — 设置里的 ✉️ 咨询·报错·建议卡片提供 📋 复制地址 · 📧 发邮件 · 💬 1秒留言。服务介绍 about.html 与隐私政策 privacy.html 也已整理为正式页面', '✉️ お問い合わせメールを marketlive.kr@gmail.com に統一 — 設定の ✉️ お問い合わせ・不具合・提案 カードで 📋 アドレスコピー・📧 メール送信・💬 1秒メッセージ。サービス紹介 about.html とプライバシーポリシー privacy.html も整備しました'],
@@ -4960,6 +4967,20 @@
       return true;
     } catch (_) { return false; }
   }
+  /* v4.11.3 · 검수용 캔버스 스냅 — view.snap()(동기 render) 직후 같은 태스크에서 2D 캔버스로 읽어 dataURL 반환 (프리저브 없는 WebGL도 안전 · 임시 캔버스 1장 재사용) */
+  let _spSnapCv = null;
+  function spSnapData(view, w, h) {
+    try {
+      const c = view && view.snap ? view.snap() : null;
+      if (!c || !c.width || !c.height) return null;
+      if (!_spSnapCv) _spSnapCv = document.createElement('canvas');
+      _spSnapCv.width = w || 160; _spSnapCv.height = h || 120;
+      const x = _spSnapCv.getContext('2d'); if (!x) return null;
+      x.fillStyle = '#000'; x.fillRect(0, 0, _spSnapCv.width, _spSnapCv.height);
+      x.drawImage(c, 0, 0, _spSnapCv.width, _spSnapCv.height);
+      return _spSnapCv.toDataURL('image/jpeg', 0.72);
+    } catch (_) { return null; }
+  }
   /* 🌤️ v4.10.1 · 3D 공간 공통 실시간 날씨 리그 — 비(빗방울·어두운 톤) / 축제(불꽃놀이·골드 파티클) / 맑음 */
   function spWeatherRig(THREE, scene, opt) {
     const o = opt || {};
@@ -4990,33 +5011,115 @@
     });
     const rMat = new THREE.PointsMaterial({ map: rainTex, color: 0xcfe2ff, size: 0.52, transparent: true, opacity: 0, depthWrite: false, sizeAttenuation: true });
     const rain = new THREE.Points(rGeo, rMat); rain.frustumCulled = false; rain.visible = false; scene.add(rain);
-    /* 불꽃놀이·골드 파티클 */
-    const F_N = o.fwCount || 440;
-    const fPos = new Float32Array(F_N * 3); const fCol = new Float32Array(F_N * 3); const fVel = new Float32Array(F_N * 3);
-    const fLife = new Float32Array(F_N); const fMax = new Float32Array(F_N);
+    /* 불꽃놀이·골드 파티클 — v4.11.3: 날씨와 무관하게 burst()/show() 만으로도 터지고,
+       공기저항+중력 포물선 · 깜빡이는 페이드 · 섬광 · 상승 꼬리 · 강물 반사(옵션 mirrorY) */
+    const F_N = o.fwCount || 520;
+    const fPos = new Float32Array(F_N * 3); const fCol = new Float32Array(F_N * 3); const fCol0 = new Float32Array(F_N * 3);
+    const fVel = new Float32Array(F_N * 3); const fLife = new Float32Array(F_N); const fMax = new Float32Array(F_N);
+    const fDrag = new Float32Array(F_N); const fGrav = new Float32Array(F_N); const fFlick = new Float32Array(F_N);
     for (let i = 0; i < F_N; i++) fPos[i * 3 + 1] = -999;
     const fGeo = new THREE.BufferGeometry(); fGeo.setAttribute('position', new THREE.BufferAttribute(fPos, 3)); fGeo.setAttribute('color', new THREE.BufferAttribute(fCol, 3));
-    const fMat = new THREE.PointsMaterial({ map: glowT, vertexColors: true, size: 0.5, transparent: true, opacity: 0.95, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true });
+    const fMat = new THREE.PointsMaterial({ map: glowT, vertexColors: true, size: o.fwSize || 0.95, transparent: true, opacity: 1, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true });
     const fw = new THREE.Points(fGeo, fMat); fw.frustumCulled = false; fw.visible = false; scene.add(fw);
-    const PAL = [[1, 0.8, 0.36], [1, 0.42, 0.55], [0.5, 0.82, 1], [0.72, 0.5, 1], [0.5, 1, 0.76], [1, 0.95, 0.72]];
-    let fCursor = 0;
-    function burst(x, y, z, n, colIdx) {
-      const n2 = n || 46;
-      const col = PAL[colIdx === undefined ? Math.floor(Math.random() * PAL.length) : colIdx % PAL.length];
-      for (let k = 0; k < n2; k++) {
-        const i = fCursor; fCursor = (fCursor + 1) % F_N;
-        const a = Math.random() * Math.PI * 2, b = Math.acos(Math.random() * 2 - 1), sp = 2.0 + Math.random() * 3.6;
-        fPos[i * 3] = x; fPos[i * 3 + 1] = y; fPos[i * 3 + 2] = z;
-        fVel[i * 3] = Math.sin(b) * Math.cos(a) * sp; fVel[i * 3 + 1] = Math.cos(b) * sp; fVel[i * 3 + 2] = Math.sin(b) * Math.sin(a) * sp;
-        fCol[i * 3] = col[0]; fCol[i * 3 + 1] = col[1]; fCol[i * 3 + 2] = col[2];
-        fMax[i] = 0.9 + Math.random() * 0.85; fLife[i] = fMax[i];
+    const fwSize = o.fwSize || 0.95;
+    const PAL = [[1, 0.80, 0.26], [1, 0.30, 0.52], [0.30, 0.76, 1], [0.70, 0.40, 1], [0.32, 1, 0.62], [1, 0.96, 0.82], [1, 0.52, 0.22]];
+    let fCursor = 0, fLive = 0;
+    /* 💥 터질 때 섬광 스프라이트 풀 */
+    const FL_N = 12; const flashes = [];
+    for (let i = 0; i < FL_N; i++) {
+      const m = new THREE.SpriteMaterial({ map: glowT, color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+      const sp = new THREE.Sprite(m); sp.visible = false; sp.frustumCulled = false; scene.add(sp);
+      flashes.push({ s: sp, m: m, t: 0, life: 0.42, on: false });
+    }
+    let flCur = 0;
+    function flashPush(x, y, z, col) {
+      const f = flashes[flCur]; flCur = (flCur + 1) % FL_N;
+      f.s.position.set(x, y, z); f.m.color.setRGB(col[0], col[1], col[2]);
+      f.t = 0; f.life = 0.42; f.on = true; f.s.visible = true;
+    }
+    /* 🌊 강물 반사 글로우 (옵션 mirrorY 가 있으면 강물 위에 불꽃 빛이 번짐) */
+    const WG_N = 10; const wglows = [];
+    if (o.mirrorY !== undefined) {
+      for (let i = 0; i < WG_N; i++) {
+        const m = new THREE.SpriteMaterial({ map: glowT, color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending });
+        const sp = new THREE.Sprite(m); sp.visible = false; sp.frustumCulled = false; sp.renderOrder = 6; scene.add(sp);
+        wglows.push({ s: sp, m: m, t: 0, life: 2.1, on: false });
       }
+    }
+    let wgCur = 0;
+    function waterGlow(x, z, col) {
+      if (!wglows.length) return;
+      const w = wglows[wgCur]; wgCur = (wgCur + 1) % WG_N;
+      w.s.position.set(x * 0.9, o.mirrorY + 0.06, -8.0 - Math.random() * 4.0);
+      w.s.scale.set(6.2 + Math.random() * 3.2, 1.9 + Math.random() * 0.9, 1);
+      w.m.color.setRGB(col[0], col[1], col[2]); w.t = 0; w.life = 2.0; w.s.visible = true; w.on = true;
+    }
+    /* 🚀 상승 꼬리(셸) 풀 */
+    const SH_N = 16; const shells = [];
+    for (let i = 0; i < SH_N; i++) shells.push({ on: false, x0: 0, y0: 0, z0: 0, x1: 0, y1: 0, z1: 0, t: 0, dur: 0.5, n: 70, ci: 0, power: 0, life: 0, white: undefined });
+    let shCur = 0;
+    function spawnP(x, y, z, vx, vy, vz, r, g, b, life, drag, grav) {
+      const i = fCursor; fCursor = (fCursor + 1) % F_N;
+      if (fLife[i] <= 0) fLive++;   /* 빈 슬롯을 채울 때만 카운트 (살아있는 슬롯 덮어쓰기 시 중복 증가 방지) */
+      fPos[i * 3] = x; fPos[i * 3 + 1] = y; fPos[i * 3 + 2] = z;
+      fVel[i * 3] = vx; fVel[i * 3 + 1] = vy; fVel[i * 3 + 2] = vz;
+      fCol0[i * 3] = r; fCol0[i * 3 + 1] = g; fCol0[i * 3 + 2] = b;
+      fCol[i * 3] = r; fCol[i * 3 + 1] = g; fCol[i * 3 + 2] = b;
+      fMax[i] = life; fLife[i] = life; fDrag[i] = drag; fGrav[i] = grav; fFlick[i] = Math.random() * 6.28;
+    }
+    function burst(x, y, z, n, colIdx, opts) {
+      const o2 = opts || {};
+      const n2 = n || 60;
+      const ci0 = colIdx === undefined ? Math.floor(Math.random() * PAL.length) : colIdx;
+      const ci = ((ci0 % PAL.length) + PAL.length) % PAL.length;
+      const col = PAL[ci];
+      const col2 = PAL[(ci + 2) % PAL.length];
+      const power = o2.power || (5.2 + Math.random() * 2.2);
+      const life0 = o2.life || 2.2;
+      const whiteMin = o2.white === undefined ? 0.22 : o2.white;
+      for (let k = 0; k < n2; k++) {
+        const a = Math.random() * Math.PI * 2, b = Math.acos(Math.random() * 2 - 1);
+        const core = Math.random() < 0.18;                       /* 밝은 알갱이 속살 */
+        const sp2 = power * (core ? (0.2 + Math.random() * 0.22) : (0.5 + Math.random() * 0.68));
+        const base = Math.random() < 0.24 ? col2 : col;          /* 2색 불꽃 */
+        const wmix = Math.random() < whiteMin ? (0.5 + Math.random() * 0.42) : 0;
+        spawnP(x, y, z, Math.sin(b) * Math.cos(a) * sp2, Math.cos(b) * sp2, Math.sin(b) * Math.sin(a) * sp2 * 0.55,
+          base[0] * (1 - wmix) + wmix, base[1] * (1 - wmix) + wmix, base[2] * (1 - wmix) + wmix,
+          life0 * (core ? 0.45 : (0.62 + Math.random() * 0.5)), 1.15, core ? 0.8 : 1.55);
+      }
+      flashPush(x, y, z, col);
+      if (o.mirrorY !== undefined) waterGlow(x, z, col);
+    }
+    function shellTo(x, y, z, n, colIdx, opts) {
+      const o2 = opts || {};
+      const s = shells[shCur]; shCur = (shCur + 1) % SH_N;
+      const ci = colIdx === undefined ? Math.floor(Math.random() * PAL.length) : colIdx;
+      s.on = true; s.x1 = x; s.y1 = y; s.z1 = z; s.x0 = x * 0.55 + (Math.random() - 0.5) * 1.2;
+      s.y0 = o2.y0 === undefined ? 0.4 : o2.y0; s.z0 = z + 6.5;
+      s.t = 0; s.dur = o2.dur || (0.45 + Math.random() * 0.15); s.n = n || 70; s.ci = ci; s.power = o2.power || 0; s.life = o2.life || 0; s.white = o2.white;
+    }
+    /* 🎆 예약 쇼 — [{t, x, y, z, n, col}] 시간 순서대로 상승 후 터짐 */
+    const showList = [];
+    let showClock = 0;
+    function show(seq) {
+      if (!seq || !seq.length) return;
+      showClock = 0;
+      for (let i = 0; i < seq.length; i++) showList.push(seq[i]);
+      showList.sort(function (a, b) { return (a.t || 0) - (b.t || 0); });
     }
     let acc = 0, rainK = 0, festK = 0;
     const fb = o.fwBox || { x0: -5, x1: 5, y0: 5.5, y1: 9.5, z0: -8, z1: 2 };
     const api = {
       burst: burst,
+      shell: shellTo,
+      show: show,
       get mode() { return cur; },
+      info: function () {
+        let sh = 0, fl = 0;
+        for (let i = 0; i < SH_N; i++) if (shells[i].on) sh++;
+        for (let i = 0; i < FL_N; i++) if (flashes[i].on) fl++;
+        return { fest: Math.round(festK * 100) / 100, live: fLive, scheduled: showList.length, shells: sh, flashes: fl };
+      },
       update: function (dt, t) {
         const mode = getMode() || 'clear';
         cur = mode;
@@ -5039,19 +5142,71 @@
           rGeo.attributes.position.needsUpdate = true;
           rMat.opacity = 0.66 * rainK;
         }
-        fw.visible = festK > 0.02;
-        if (fw.visible) {
+        /* 축제 날씨 — 0.72초마다 무작위 자동 발사 */
+        if (festK > 0.02) {
           acc += dt;
           if (acc > 0.72) { acc = 0; burst(fb.x0 + Math.random() * (fb.x1 - fb.x0), fb.y0 + Math.random() * (fb.y1 - fb.y0), fb.z0 + Math.random() * (fb.z1 - fb.z0), 48); }
+        }
+        /* 예약 쇼 진행 */
+        if (showList.length) {
+          showClock += dt;
+          while (showList.length && (showList[0].t || 0) <= showClock) {
+            const it = showList.shift();
+            if (it.raw) burst(it.x, it.y, it.z, it.n, it.col, it);
+            else shellTo(it.x, it.y, it.z, it.n, it.col, it);
+          }
+        }
+        /* 상승 꼬리 + 꼭대기에서 터짐 */
+        for (let i = 0; i < SH_N; i++) {
+          const s = shells[i]; if (!s.on) continue;
+          s.t += dt;
+          const k = Math.min(1, s.t / s.dur);
+          const ex = s.x0 + (s.x1 - s.x0) * k;
+          const ey = s.y0 + (s.y1 - s.y0) * (1 - Math.pow(1 - k, 1.6));
+          const ez = s.z0 + (s.z1 - s.z0) * k;
+          if (k < 1) {
+            const col = PAL[s.ci % PAL.length];
+            for (let q = 0; q < 2; q++) spawnP(ex + (Math.random() - 0.5) * 0.1, ey + (Math.random() - 0.5) * 0.2, ez,
+              (Math.random() - 0.5) * 0.7, -0.5 - Math.random() * 0.9, 0, col[0], col[1] * 0.9, col[2] * 0.8, 0.36 + Math.random() * 0.16, 1.5, 0.3);
+          } else {
+            s.on = false;
+            burst(s.x1, s.y1, s.z1, s.n, s.ci, { power: s.power || undefined, life: s.life || undefined, white: s.white });
+            try { if (o.onBurst) o.onBurst(i); } catch (_) {}
+          }
+        }
+        /* 섬광 페이드 */
+        for (let i = 0; i < FL_N; i++) {
+          const f = flashes[i]; if (!f.on) continue;
+          f.t += dt; const k = f.t / f.life;
+          if (k >= 1) { f.on = false; f.s.visible = false; continue; }
+          const sc = 2.2 + k * 14; f.s.scale.set(sc, sc, 1);
+          f.m.opacity = Math.pow(1 - k, 2.0) * 1.0;
+        }
+        /* 강물 반사 글로우 페이드 */
+        for (let i = 0; i < wglows.length; i++) {
+          const w = wglows[i]; if (!w.on) continue;
+          w.t += dt; const k = w.t / w.life;
+          if (k >= 1) { w.on = false; w.s.visible = false; continue; }
+          w.m.opacity = Math.pow(1 - k, 1.4) * 0.8 * (0.82 + 0.18 * Math.sin(t * 6 + i));
+        }
+        /* 불꽃 입자 — 날씨와 무관하게 살아있는 입자가 있으면 항상 렌더 */
+        fw.visible = festK > 0.02 || fLive > 0;
+        if (fw.visible) {
           for (let i = 0; i < F_N; i++) {
-            if (fLife[i] <= 0) { fPos[i * 3 + 1] = -999; continue; }
+            if (fLife[i] <= 0) { if (fPos[i * 3 + 1] !== -999) fPos[i * 3 + 1] = -999; continue; }
             fLife[i] -= dt;
-            fVel[i * 3 + 1] -= 3.2 * dt;
+            if (fLife[i] <= 0) { fPos[i * 3 + 1] = -999; fLive = Math.max(0, fLive - 1); continue; }
+            const dr = Math.exp(-fDrag[i] * dt);
+            fVel[i * 3] *= dr; fVel[i * 3 + 1] -= fGrav[i] * dt; fVel[i * 3 + 2] *= dr;
             fPos[i * 3] += fVel[i * 3] * dt; fPos[i * 3 + 1] += fVel[i * 3 + 1] * dt; fPos[i * 3 + 2] += fVel[i * 3 + 2] * dt;
+            const lk = fLife[i] / fMax[i];
+            const fade = Math.pow(lk, 0.62) * (0.72 + 0.28 * Math.sin(t * 34 + fFlick[i]));
+            fCol[i * 3] = fCol0[i * 3] * fade; fCol[i * 3 + 1] = fCol0[i * 3 + 1] * fade; fCol[i * 3 + 2] = fCol0[i * 3 + 2] * fade;
           }
           fGeo.attributes.position.needsUpdate = true;
-          fMat.opacity = 0.95 * festK;
-          fMat.size = 0.42 + 0.12 * Math.sin(t * 5);
+          fGeo.attributes.color.needsUpdate = true;
+          fMat.opacity = 1;
+          fMat.size = fwSize * (0.92 + 0.12 * Math.sin(t * 17));
         }
         return mode;
       },
@@ -6064,6 +6219,25 @@
     const bellCap = new THREE.Mesh(SP(0.17, 12, 8), brassMat); bellCap.position.y = -0.14; bellPivot.add(bellCap);
     const bellClap = new THREE.Mesh(SP(0.075, 8, 6), M.goldDim); bellClap.position.y = -0.74; bellPivot.add(bellClap);
     const bellCord = new THREE.Mesh(C(0.02, 0.02, 0.55, 6), M.carpet); bellCord.position.y = -1.0; bellPivot.add(bellCord);
+    /* ══ v4.11.3 · 🎹 파이프오르간 (제단 좌우 2뱅크) — 소리만 나던 organ 버튼에 3D 연주 연출(파이프 순차 점등 + 금빛 음표 파티클 + 따뜻한 빛) ══ */
+    const organG = new THREE.Group(); organG.position.set(0, 0, -12.15); scene.add(organG);
+    const organPipes = [];
+    const organLight = new THREE.PointLight(0xffd28a, 0, 20, 2); organLight.position.set(0, 3.7, -10.4); scene.add(organLight);
+    [-1, 1].forEach((side) => {
+      const cas = new THREE.Mesh(B(2.9, 2.0, 0.7), M.woodDark); cas.position.set(side * 3.35, 1.55, 0.05); organG.add(cas);
+      const casTop = new THREE.Mesh(B(3.05, 0.2, 0.82), M.goldDim); casTop.position.set(side * 3.35, 2.65, 0.05); organG.add(casTop);
+      const casTrim = new THREE.Mesh(B(2.96, 0.08, 0.76), M.goldDim); casTrim.position.set(side * 3.35, 1.0, 0.05); organG.add(casTrim);
+      for (let i = 0; i < 7; i++) {
+        const hgt = 1.15 + (i % 4) * 0.42 + (i === 3 ? 0.95 : 0) + (i === 4 ? 0.55 : 0);
+        const pm = new THREE.MeshStandardMaterial({ color: 0xd8c08c, metalness: 0.85, roughness: 0.3, emissive: 0xffb648, emissiveIntensity: 0.18 });
+        const pr = new THREE.Mesh(C(0.105, 0.125, hgt, 10), pm);
+        const pxx = side * (2.16 + i * 0.395);
+        pr.position.set(pxx, 2.75 + hgt / 2, 0.06);
+        organG.add(pr);
+        organPipes.push({ m: pr, mat: pm, x: pxx, top: 2.75 + hgt, side: side, i: i });
+      }
+    });
+    W.organTop = organPipes.map(function (p) { return { x: p.x, y: p.top, z: -12.05 }; });
     /* ══ v4.10.1 · 촛불대 (왼쪽 벽 쪽 3단 촛불 선반) ══ */
     const candleRack = new THREE.Group(); candleRack.position.set(-5.55, 0, -3.3); scene.add(candleRack);
     const crBack = new THREE.Mesh(B(0.1, 1.5, 1.7), M.woodDark); crBack.position.set(-0.2, 0.75, 0); candleRack.add(crBack);
@@ -6079,6 +6253,19 @@
       }
     });
     const candleLight = new THREE.PointLight(0xffb45a, 0, 9, 2); candleLight.position.set(-5.2, 1.7, -3.3); scene.add(candleLight);
+    /* v4.11.3 · 촛불 켜면 불빛 무리(글로우) — 촛불대 주변으로 따뜻한 빛이 번진다 */
+    const candleGlowMat = new THREE.SpriteMaterial({ map: glowTex(), color: 0xffc46a, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+    const candleGlow = new THREE.Sprite(candleGlowMat); candleGlow.scale.set(4.2, 3.2, 1); candleGlow.position.set(-5.15, 1.5, -3.3); scene.add(candleGlow);
+    /* v4.11.3 · 🔔 아멘 종 — 종 주변 빛무리 + 종소리 파동 링(종에서 퍼져나가는 금빛 원) */
+    const bellGlowMat = new THREE.SpriteMaterial({ map: glowTex(), color: 0xffd98a, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+    const bellGlow = new THREE.Sprite(bellGlowMat); bellGlow.scale.set(2.8, 2.8, 1); bellGlow.position.set(3.15, 2.05, -8.42); scene.add(bellGlow);
+    const bellWaves = [];
+    for (let i = 0; i < 3; i++) {
+      const wm = new THREE.MeshBasicMaterial({ color: 0xffe6a0, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending });
+      const wg = new THREE.Mesh(new THREE.RingGeometry(0.84, 1.0, 44), wm);
+      wg.position.set(3.15, 2.05, -8.6); wg.visible = false; scene.add(wg);
+      bellWaves.push(wg);
+    }
     /* ══ v4.10.1 · 3D 황금 말씀 함 (제단 왼쪽 · 열리면 빛쭐기 + 두루마리) ══ */
     const vboxG = new THREE.Group(); vboxG.position.set(CH_VBOX.x, 0.5, CH_VBOX.z); scene.add(vboxG);
     const vbGoldMat = new THREE.MeshStandardMaterial({ color: 0xffd77a, emissive: 0xffb23c, emissiveIntensity: 0.7, metalness: 0.75, roughness: 0.25 });
@@ -6140,7 +6327,7 @@
     /* 🔔 아멘 종 바닥 금빛 파동 링 2겹 */
     const bellRings = [];
     for (let bi = 0; bi < 2; bi++) {
-      const br = new THREE.Mesh(new THREE.RingGeometry(0.94, 1.0, 56), new THREE.MeshBasicMaterial({ color: 0xffd66e, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }));
+      const br = new THREE.Mesh(new THREE.RingGeometry(0.86, 1.0, 56), new THREE.MeshBasicMaterial({ color: 0xffd66e, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }));
       br.rotation.x = -Math.PI / 2; br.position.set(0, 0.06, -4.5); br.visible = false; scene.add(br); bellRings.push(br);
     }
 
@@ -6381,7 +6568,20 @@
           cd.fl.scale.set(1, 0.85 + 0.25 * fl2, 1);
         }
         candleLight.intensity = (2 + 30 * ck) * (0.9 + 0.1 * Math.sin(t * 8.2));
+        candleGlowMat.opacity = ck * (0.5 + 0.16 * Math.sin(t * 8.2));
         const bAge = (W.bellT >= 0) ? (t - W.bellT) : -1;
+        /* v4.11.3 · 아멘 종 — 종 빛무리 + 종소리 파동 링 3겹이 퍼져나간다 */
+        const bOn = (bAge >= 0 && bAge < 2.2) ? Math.max(0, 1 - bAge / 2.2) : 0;
+        bellGlowMat.opacity = 0.85 * bOn;
+        bellGlow.scale.set(2.6 + 1.6 * (1 - bOn), 2.6 + 1.6 * (1 - bOn), 1);
+        for (let wi = 0; wi < bellWaves.length; wi++) {
+          const ag = bAge - wi * 0.24;
+          if (ag < 0 || ag > 1.5) { bellWaves[wi].visible = false; continue; }
+          bellWaves[wi].visible = true;
+          const wsc = 0.55 + ag * 3.0;
+          bellWaves[wi].scale.set(wsc, wsc, 1);
+          bellWaves[wi].material.opacity = Math.max(0, 0.85 * (1 - ag / 1.5));
+        }
         bellPivot.rotation.z = (bAge >= 0 && bAge < 4) ? Math.sin(bAge * 8.5) * Math.exp(-bAge * 1.15) * 0.6 : 0;
         altarCrossGlowMat.opacity = 0.4 + 0.18 * Math.sin(t * 2.2) + 0.2 * boost;
         const vbS = W.vbox || { open: 0 };
@@ -6395,6 +6595,16 @@
         vbGlowMat.opacity = 0.7 * ve * (0.85 + 0.15 * Math.sin(t * 4.2));
         vbLight.intensity = 44 * ve;
         vbGoldMat.emissiveIntensity = 0.6 + 0.22 * Math.sin(t * 2.0) + 0.55 * ve;
+        /* v4.11.3 · 🎹 파이프오르간 연주 — 누르면 파이프가 물결처럼 차례로 빛나며 1.75초간 연주 */
+        const oAge = (W.organT >= 0) ? (t - W.organT) : -1;
+        const oOn = (oAge >= 0 && oAge < 1.75) ? Math.min(1, oAge * 7) * Math.max(0, Math.min(1, (1.75 - oAge) / 0.45)) : 0;
+        for (let i = 0; i < organPipes.length; i++) {
+          const op = organPipes[i];
+          const wave = oOn > 0 ? Math.max(0, Math.sin(oAge * 11 - (op.i + (op.side > 0 ? 3.5 : 0)) * 0.66)) : 0;
+          op.mat.emissiveIntensity = 0.18 + 2.4 * oOn * wave;
+          op.m.position.y = (op.top - 2.75) * 0.5 + 2.75 + 0.05 * oOn * wave;
+        }
+        organLight.intensity = 36 * oOn * (0.8 + 0.2 * Math.sin(t * 17));
         wRig.update(wdt, t);
         fcCam.update(wdt); fcCam.apply(camera, camBase, camTarget);
         renderer.render(scene, camera);
@@ -6689,6 +6899,7 @@
       W.bellT = W.time;
       chPlayBell();
       spawnParticles(20, 0, -4.5, true);
+      spawnParticles(18, 3.15, -8.4, true);
       syncActBtns();
       setTimeout(() => { if (alive) syncActBtns(); }, 1700);
     }
@@ -6785,7 +6996,7 @@
         syncActBtns(); return;
       }
       if (k === 'organ') {
-        W.organT = W.time; spFxOrgan(); say(T('chOrganBub'), 3.4); syncActBtns();
+        W.organT = W.time; W.organAcc = 0; spFxOrgan(); say(T('chOrganBub'), 3.4); syncActBtns();
         setTimeout(() => { if (alive) syncActBtns(); }, 2500); return;
       }
       if (k === 'verse') { openVerseBox(); return; }
@@ -6905,8 +7116,23 @@
       } else {
         W.holy += (0 - W.holy) * Math.min(1, dt * 1.5);
       }
-      const target = (W.praying || p.act === 'kneel' || p.act === 'praise' || p.act === 'sing' || p.act === 'sit' || W.holy > 0.25) ? 1 : 0;
+      const target = (W.praying || p.act === 'kneel' || p.act === 'praise' || p.act === 'sing' || p.act === 'sit' || W.holy > 0.25 || (W.organT >= 0 && W.time - W.organT < 1.75)) ? 1 : 0;
       W.candleBoost += (target - W.candleBoost) * Math.min(1, dt * 2.8);
+      /* v4.11.3 · 🎹 파이프오르간 연주 중 — 파이프 봉우리에서 금빛 음표 파티클이 솟아오른다 */
+      if (W.organT >= 0 && W.time - W.organT < 1.75 && W.organTop && W.organTop.length) {
+        W.organAcc = (W.organAcc || 0) + dt;
+        while (W.organAcc >= 0.05 && W.particles.length < 150) {
+          W.organAcc -= 0.05;
+          const op = W.organTop[(Math.random() * W.organTop.length) | 0];
+          const life = 1.0 + Math.random() * 0.8;
+          W.particles.push({
+            x: op.x + (Math.random() - 0.5) * 0.16, y: op.y + 0.05, z: op.z + (Math.random() - 0.5) * 0.1,
+            vx: (Math.random() - 0.5) * 0.5, vy: 1.2 + Math.random() * 1.1, vz: 0.5 + Math.random() * 0.7,
+            g: -0.05, life: life, max: life, ph: Math.random() * 6.28,
+          });
+        }
+        if (W.organAcc > 20) W.organAcc = 0;
+      }
       stepVbox(dt);
       for (let i = W.particles.length - 1; i >= 0; i--) {
         const q = W.particles[i];
@@ -7317,6 +7543,7 @@
       camReset() { try { if (view && view.camReset) view.camReset(); } catch (_) {} },
       getCam() { return (view && view.camState) ? view.camState() : null; },
       getPoi() { return poi.active; },
+      snapData(w, h) { return spSnapData(view, w, h); },
       capture: captureChurch,
       verseNow() {
         const vb = W.vbox; if (!vb || vb.card) return;
@@ -9212,6 +9439,7 @@
         if (loadEl) loadEl.textContent = T('tpLoading');
         try { resize(); } catch (_) {}
       },
+      snapData(w, h) { return spSnapData(view, w, h); },
       capture,
       destroy() {
         alive = false;
@@ -13017,6 +13245,9 @@
         syncCtx();
         try { resize(); } catch (_) {}
       },
+      snapData(w, h) { return spSnapData(view, w, h); },
+      /* v4.11.3 · 검수용 — 구역 버튼 클릭(걷기 시작) 뒤 도착을 즉시 처리 */
+      zoneNow(z) { applyZone(z); return S.zone; },
       capture,
       destroy() {
         alive = false;
@@ -13316,6 +13547,22 @@
   const HG_RAIL_Z = -0.5;
   const HG_BENCH = { x: 4.4, z: 2.6 };
   const HG_TABLE = { x: -4.4, z: 2.5 };
+  /* v4.11.3 · 🎆 한강 불꽃놀이 쇼 시퀀스 — 카메라 정면(상단 하늘 y≈7~10 · z -11~-15)에서
+     약 0.4초 간격으로 팡! 팡! 터지고 3초대에 피날레 3발 → 마지막 발사 3.8초 · 잔상 2초 ≈ 총 6초 안팎 */
+  const HG_FW_SHOW = [
+    { t: 0.00, x: -4.4, y: 8.6, z: -12, n: 130, col: 0 },
+    { t: 0.36, x: 3.8, y: 9.0, z: -13, n: 130, col: 1 },
+    { t: 0.72, x: 0.2, y: 9.6, z: -14, n: 150, col: 2 },
+    { t: 1.14, x: -1.6, y: 7.6, z: -11, n: 110, col: 3 },
+    { t: 1.52, x: 5.4, y: 7.6, z: -11, n: 110, col: 4 },
+    { t: 1.92, x: -6.2, y: 9.0, z: -12, n: 110, col: 5 },
+    { t: 2.36, x: 1.4, y: 9.8, z: -15, n: 160, col: 6, power: 6.8 },
+    { t: 2.86, x: -4.2, y: 9.4, z: -13, n: 130, col: 1, power: 6.6 },
+    { t: 2.93, x: 4.0, y: 9.6, z: -13, n: 130, col: 2, power: 6.6 },
+    { t: 3.00, x: 0.0, y: 8.6, z: -12, n: 150, col: 0, power: 7.0 },
+    { t: 3.55, x: -2.4, y: 9.4, z: -14, n: 120, col: 4 },
+    { t: 3.78, x: 5.0, y: 8.8, z: -12, n: 120, col: 1 },
+  ];
   /* v4.9.7 · 한강 NPC — 이상한 닉네임 + 날것 말풍선 */
   const HG_NPC_DEFS = [
     { nick: '8282', outfit: 0x3f8f6e, sex: 'female', x: -3.4, z: -0.45, dir: Math.PI, state: 'rail' },
@@ -13628,8 +13875,22 @@
     const boatHull = new THREE.Mesh(CN(0.26, 0.34, 4), paperMat); boatHull.rotation.x = Math.PI; boatHull.scale.set(1.5, 1, 0.62); boatHull.position.y = 0.12; boatG.add(boatHull);
     const boatSail = new THREE.Mesh(CN(0.18, 0.36, 4), paperMat); boatSail.scale.set(1.4, 1, 0.1); boatSail.position.y = 0.42; boatG.add(boatSail);
     const boatGlowMat = new THREE.SpriteMaterial({ map: glowT, color: 0xfff0c0, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending });
-    const boatGlow = new THREE.Sprite(boatGlowMat); boatGlow.scale.set(1.5, 1.5, 1); boatGlow.position.y = 0.3; boatG.add(boatGlow);
-    const wRig = spWeatherRig(THREE, scene, { getMode: function () { return W.weather || 'clear'; }, renderer: renderer, exposure: renderer.toneMappingExposure, rainBox: { x0: -8, x1: 8, y0: 1, y1: 13, z0: -8, z1: 4 }, fwBox: { x0: -5.5, x1: 5.5, y0: 6, y1: 10, z0: -6, z1: -1 }, rainCount: 380, fwCount: 380 });
+    const boatGlow = new THREE.Sprite(boatGlowMat); boatGlow.scale.set(2.8, 2.8, 1); boatGlow.position.y = 0.3; boatG.add(boatGlow);
+    /* v4.11.3 · 종이배 물결 링 2겹 — 배가 지나간 자리에 잔물결이 퍼진다 */
+    const boatRings = [];
+    for (let i = 0; i < 2; i++) {
+      const rMat = new THREE.MeshBasicMaterial({ color: 0xbfe0ff, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending });
+      const rg = new THREE.Mesh(new THREE.RingGeometry(0.86, 1.0, 40), rMat);
+      rg.rotation.x = -Math.PI / 2; rg.position.set(0, 0.02, 0); boatG.add(rg);
+      boatRings.push(rg);
+    }
+    /* v4.11.3 · 🥤 자판기 캔 — 자판기 입구에서 캔이 포물선으로 튀어나와 손으로 날아온다 */
+    const canG = new THREE.Group(); canG.visible = false; scene.add(canG);
+    const canBody = new THREE.Mesh(C(0.085, 0.085, 0.24, 12), new THREE.MeshStandardMaterial({ color: 0x3f8fe0, metalness: 0.6, roughness: 0.3, emissive: 0x16386a, emissiveIntensity: 0.6 })); canG.add(canBody);
+    const canTop = new THREE.Mesh(C(0.07, 0.085, 0.03, 12), new THREE.MeshStandardMaterial({ color: 0xd8e2f0, metalness: 0.8, roughness: 0.25 })); canTop.position.y = 0.13; canG.add(canTop);
+    const canGlowMat = new THREE.SpriteMaterial({ map: glowT, color: 0x9fe0ff, transparent: true, opacity: 0.7, depthWrite: false, blending: THREE.AdditiveBlending });
+    const canGlow = new THREE.Sprite(canGlowMat); canGlow.scale.set(1.2, 1.2, 1); canG.add(canGlow);
+    const wRig = spWeatherRig(THREE, scene, { getMode: function () { return W.weather || 'clear'; }, renderer: renderer, exposure: renderer.toneMappingExposure, rainBox: { x0: -8, x1: 8, y0: 1, y1: 13, z0: -8, z1: 4 }, fwBox: { x0: -5.5, x1: 5.5, y0: 6, y1: 10, z0: -6, z1: -1 }, rainCount: 380, fwCount: 2000, fwSize: 1.3, mirrorY: -1.75 });
 
     /* ── 3D 천사 · 3D 동자승 (난간 서보기 반전) · 안전매트 ── */
     const angelMats = {
@@ -13839,7 +14100,13 @@
       remoteRemove(id) { return remotes.remove(id); },
       remoteClear() { remotes.clear(); },
       remoteList() { return remotes.list(); },
-      firework() { try { wRig.burst(-2.5 + Math.random() * 5, 6.4 + Math.random() * 2.6, -4.4 + Math.random() * 2.2, 70); wRig.burst(2.5 - Math.random() * 5, 7 + Math.random() * 2, -4.5, 60); } catch (_) {} },
+      /* v4.11.3 · 🎆 불꽃놀이 쇼 — 현재 카메라 정면(상단 하늘 밴드 · 강물 반사) 안에서 다발로 팡! 팡! (약 4초간 발사 · 잔상 포함 6초+) */
+      firework() {
+        try {
+          wRig.show(HG_FW_SHOW);
+        } catch (_) {}
+      },
+      fwInfo() { try { return wRig.info(); } catch (_) { return null; } },
       get weatherMode() { return wRig.mode; },
       render(dt) {
         const t = W.time;
@@ -13957,12 +14224,42 @@
         }
         nTipGlowMat.opacity = 0.55 + 0.4 * Math.abs(Math.sin(t * 2.4));
         nTip.scale.setScalar(1 + 0.25 * Math.abs(Math.sin(t * 2.4)));
-        vendGlowMat.opacity = 0.42 + 0.12 * Math.sin(t * 2.0);
+        const vendPop = (W.drinkCan !== undefined && W.drinkCan >= 0) ? Math.max(0, 1 - (t - W.drinkCan) / 0.7) : 0;
+        vendGlowMat.opacity = 0.42 + 0.12 * Math.sin(t * 2.0) + 0.5 * vendPop;
+        vendGlow.scale.set(2.8 * (1 + 0.35 * vendPop), 2.8 * (1 + 0.35 * vendPop), 1);
         potBurner.material.opacity = 0.6 + 0.35 * Math.abs(Math.sin(t * 9.5));
         for (let i = 0; i < strBulbs.length; i++) { const sb = strBulbs[i]; sb.gs.material.opacity = 0.4 + 0.3 * Math.abs(Math.sin(t * 1.8 + sb.ph)); sb.b.scale.setScalar(0.9 + 0.2 * Math.abs(Math.sin(t * 1.8 + sb.ph))); }
         const boatAge = (W.boatT !== undefined && W.boatT >= 0) ? (t - W.boatT) : -1;
         boatG.visible = boatAge >= 0 && boatAge < 9;
-        if (boatG.visible) { boatG.position.set(1.2 - boatAge * 1.15 + Math.sin(t * 0.9) * 0.2, -1.64 + Math.sin(t * 1.8) * 0.04, -2.4 - boatAge * 0.85); boatG.rotation.y = boatAge * 0.25; boatG.rotation.z = Math.sin(t * 1.7) * 0.1; boatGlowMat.opacity = 0.5 * Math.min(1, boatAge * 3) * Math.max(0, Math.min(1, (9 - boatAge))); }
+        if (boatG.visible) {
+          /* v4.11.3 · 물 위에 보이는 수면 밴드(z -11.5 → -19.6)를 따라 미끄러지듯 흘러가게 */
+          boatG.position.set(2.8 - boatAge * 0.72 + Math.sin(t * 0.9) * 0.18, -1.66 + Math.sin(t * 1.8) * 0.04, -11.5 - boatAge * 0.9);
+          boatG.rotation.y = boatAge * 0.25; boatG.rotation.z = Math.sin(t * 1.7) * 0.1;
+          boatG.scale.setScalar(1.55);
+          boatGlowMat.opacity = 0.75 * Math.min(1, boatAge * 4) * Math.max(0, Math.min(1, (9 - boatAge)));
+          const bFade = Math.max(0, Math.min(1, boatAge * 2.2)) * Math.max(0, Math.min(1, (9 - boatAge) / 1.2));
+          for (let i = 0; i < boatRings.length; i++) {
+            const bk2 = (boatAge * 0.75 + i * 0.5) % 1;
+            boatRings[i].scale.setScalar(1.0 + bk2 * 2.6);
+            boatRings[i].material.opacity = (1 - bk2) * 0.55 * bFade;
+          }
+        }
+        /* v4.11.3 · 🥤 자판기 캔이 튀어나와 손으로 날아오는 포물선 (0.95초) */
+        if (W.drinkCan !== undefined && W.drinkCan >= 0) {
+          const cAge = t - W.drinkCan;
+          if (cAge >= 0 && cAge < 1.15) {
+            const ck = cAge / 1.15;
+            const hp = playerLocal(0.36, 1.42, 0.2);
+            const sx = 5.9, sy = 0.9, sz = 0.77;
+            const cx = sx + (hp.x - sx) * ck;
+            const cz = sz + (hp.z - sz) * ck;
+            const cy = sy + (hp.y - sy) * ck + Math.sin(ck * Math.PI) * 1.5;
+            canG.visible = true;
+            canG.position.set(cx, cy, cz);
+            canG.rotation.set(cAge * 9, cAge * 5, cAge * 7);
+            canGlowMat.opacity = 0.75 * (1 - ck * 0.5);
+          } else canG.visible = false;
+        } else canG.visible = false;
         wRig.update(dt || 0.016, t);
         fcCam.update(dt || 0.016); fcCam.apply(camera, camBase, camTarget);
         renderer.render(scene, camera);
@@ -14271,8 +14568,10 @@
       } else if (k === 'boat') {
         W.boatT = W.time; st.actT = 0; spFxBoat(); say(T('hgBoatBub'), 3.6); syncHangBtns();
       } else if (k === 'fw') {
-        W.fwT = W.time; spFxFirework(); spShake(stageEl); say(T('hgFwBub'), 3.4);
+        W.fwT = W.time; spFxFirework(); spShake(stageEl); say(T('hgFwBub'), 4.2);
         if (view && view.firework) { try { view.firework(); } catch (_) {} }
+        /* 쇼 박자(1.14s · 2.36s · 3.0s)에 맞춰 폭죽 소리도 이어서 */
+        [1140, 1220, 2360, 640].forEach(function (ms) { setTimeout(function () { if (alive) { try { spFxFirework(); } catch (_) {} } }, ms); });
         syncHangBtns();
       } else if (k === 'ramegame') {
         ramOpen();
@@ -14534,6 +14833,7 @@
           boatAge: W.time - W.boatT, fwAge: W.time - W.fwT,
           ramenGame: { on: !!RAME.running, running: !!RAME.running, done: RAME.done, ptr: Math.round(RAME.ptr * 1000) / 1000, result: RAME.resultKey, score: RAME.score },
           weatherMode: (view && view.weatherMode) || 'clear',
+          fwInfo: (view && view.fwInfo) ? view.fwInfo() : null,
           player: { x: Math.round(W.player.x * 100) / 100, z: Math.round(W.player.z * 100) / 100, dir: Math.round(W.player.dir * 100) / 100, sit: Math.round(W.player.sit * 100) / 100, moving: !!W.player.moving },
           npcs: W.npcs.map((n) => ({ nick: n.nick, sex: n.sex, state: n.state, x: Math.round(n.x * 100) / 100, z: Math.round(n.z * 100) / 100, bubble: n.bubble, bubbleOn: !!(n.bubbleOn && W.time < n.bubbleUntil), stars: n.stars || 0, jump: Math.round((n.jump || 0) * 100) / 100, crouch: Math.round((n.crouch || 0) * 100) / 100, amen: Math.round((n.amen || 0) * 100) / 100, chorus: n.ch ? n.ch.kind : '' })),
           bubblesOn: W.npcs.filter((n) => n.bubbleOn && W.time < n.bubbleUntil).length,
@@ -14579,6 +14879,7 @@
         if (loadEl) loadEl.textContent = T('hgLoading');
         try { resize(); } catch (_) {}
       },
+      snapData(w, h) { return spSnapData(view, w, h); },
       capture,
       destroy() {
         alive = false;
@@ -15563,6 +15864,7 @@
         tagTxt.textContent = (o.getNick && o.getNick()) || T('chMe');
         try { resize(); } catch (_) {}
       },
+      snapData(w, h) { return spSnapData(view, w, h); },
       capture,
       destroy() {
         alive = false;

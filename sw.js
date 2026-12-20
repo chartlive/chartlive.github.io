@@ -214,8 +214,10 @@
  *          ✉️ 문의 메일 marketlive.kr@gmail.com 통일(주소 복사·mailto·1초 메시지) + about.html·privacy.html + sitemap) ·
  *          💬 1초 관리자 메시지(Supabase feedback INSERT · 실패 시 메일 복사 폴백) + 🔐 #admin 인박스(Auth+RLS · docs/supabase-feedback-rls.sql) ·
  *          🧭 📍 장소 5탭 정렬(⚙️ 설정·꾸미기 분리, 390px에서 한강까지 안 잘림) · 전 ?v= 쿼리 4.11.2 · 캐시 ml-v4.11.2.
+ * v4.11.3: 🎆 한강 불꽃놀이 수정+쇼 업그레이드(날씨 무관 발사 · 상승 꼬리 · 섬광 · 강물 반사 · 12발 약 6초) · 🎹 예배당 파이프오르간 3D 연주 · 🔔 아멘 종 파동 3겹 ·
+ *          🕯️ 촛불 빛무리 · ⛵ 한강 종이배 잔물결 · 🥤 자판기 캔 포물선 · 5대 공간 행동 전수검수(390×844 실클릭·픽셀 diff) · 전 ?v= 쿼리 4.11.3 · 캐시 ml-v4.11.3.
  */
-const VERSION = 'ml-v4.11.2';
+const VERSION = 'ml-v4.11.3';
 const SHELL = [
   './',
   './index.html',

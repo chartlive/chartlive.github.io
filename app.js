@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.11.2';   /* v4.11.2 · 🎁 출석 도장판+한정 보상 · ✉️ 문의 메일 통일+about/privacy · 💬 1초 관리자 메시지+#admin 인박스 · 🧭 📍 장소 5탭 정렬 */
+const VERSION = 'v4.11.3';   /* v4.11.3 · 🎆 한강 불꽃놀이 수정+쇼 업그레이드(날씨 무관·상승 꼬리·섬광·강물 반사) · 🎹 예배당 파이프오르간 3D · 🔔 아멘 종·촛불·⛵ 종이배·🥤 자판기 캔 강화 · 5대 공간 행동 전수검수 */
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');

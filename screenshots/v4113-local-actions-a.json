@@ -1,0 +1,24 @@
+{
+ "church": {
+  "kneel": 13.57,
+  "candle": 8.56,
+  "organ": 18.18,
+  "bell": 6.44,
+  "sit": 11.33,
+  "praise": 9.11,
+  "sing": 14.26,
+  "holy": 24.83,
+  "verse": 11.62
+ },
+ "temple": {
+  "bow": 7.4,
+  "moktak": 9.37,
+  "med": 9.74,
+  "lantern": 10.48,
+  "incense": 7.34,
+  "bowl": 7.95,
+  "float": 10.29,
+  "palms": 10.12,
+  "rhythm": 8.87
+ }
+}

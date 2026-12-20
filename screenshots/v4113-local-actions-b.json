@@ -1,0 +1,20 @@
+{
+ "mars": {
+  "jump": 14.57,
+  "rover": 78.88,
+  "chute": 57.83,
+  "rest": 62.2,
+  "launch": 75.67
+ },
+ "hangang": {
+  "ramen": 10.17,
+  "temp": 15.83,
+  "stare": 17.24,
+  "up": 11.39,
+  "drink": 12.74,
+  "rail": 12.79,
+  "vending": 9.93,
+  "boat": 11.56,
+  "fw": 21.58
+ }
+}
