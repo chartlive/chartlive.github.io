@@ -354,6 +354,18 @@ async def http_check(root_url, tag):
           okik, ik)
 
 
+async def clean_overlays(pg):
+    """스크린샷 전 인앱 알림 배너/토스트(거시 속보 등)를 닫아 화면을 깔끔하게."""
+    try:
+        await pg.evaluate("""() => {
+          const x = document.querySelector('.w480-albanner.on .w480-albanner-x'); if (x) x.click();
+          const host = document.querySelector('.w480-toasts'); if (host) host.innerHTML = '';
+        }""")
+        await pg.wait_for_timeout(350)
+    except Exception:
+        pass
+
+
 async def run_browser(base, root_url, tag, httpd_ok):
     ARGS = ["--no-sandbox", "--enable-unsafe-swiftshader", "--use-gl=angle", "--use-angle=swiftshader"]
     async with async_playwright() as p:
@@ -504,6 +516,7 @@ async def run_browser(base, root_url, tag, httpd_ok):
             tl = [t["lb"] for t in ui0["tools"]]
             check("⑤ 헤더 툴 4개 — 도움말 / 화면 / 소리 / 촬영 (라벨+툴팁)",
                   tl == ["도움말", "화면", "소리", "촬영"] and all(t["title"] for t in ui0["tools"]), ui0["tools"])
+            await clean_overlays(pg)
             await pg.screenshot(path=os.path.join(OUT, f"v4111-{tag}-meta-clean.png"))
             check("📸 스크린샷 저장 — v4111-%s-meta-clean.png" % tag, os.path.exists(os.path.join(OUT, f"v4111-{tag}-meta-clean.png")))
             check("⑤ 390px 가로 넘침 0 (접힌 메타버스)", ui0["sw"] <= ui0["iw"] + 1, {"sw": ui0["sw"], "iw": ui0["iw"]})
@@ -541,6 +554,7 @@ async def run_browser(base, root_url, tag, httpd_ok):
               wxChip: (document.querySelector('.w480-sp-wx-chip') || {}).textContent || '' })""")
             check("⑤ 드로어 기능 동작 — 날씨 '맑음' 선택(pref=clear) · 👕 코디·펫 → 코디 패널(펫 5종) 펼침",
                   ui2["wxPref"] == "clear" and not ui2["avHidden"] and ui2["pets"] == 5 and ui2["codyExp"] == "true", ui2)
+            await clean_overlays(pg)
             await pg.screenshot(path=os.path.join(OUT, f"v4111-{tag}-meta-drawer.png"))
             check("📸 스크린샷 저장 — v4111-%s-meta-drawer.png" % tag, os.path.exists(os.path.join(OUT, f"v4111-{tag}-meta-drawer.png")))
             check("⑤ 390px 가로 넘침 0 (드로어·코디 패널 펼침)", ui1["sw"] <= ui1["iw"] + 1, {"sw": ui1["sw"], "iw": ui1["iw"]})
@@ -612,6 +626,7 @@ async def run_browser(base, root_url, tag, httpd_ok):
                     bub: g.bub || '', act: g.act || '', pose: g.pose || '', motion: motion.slice(0, 4) };
                 }""")
                 if sp == "temple":
+                    await clean_overlays(pg)
                     await pg.screenshot(path=os.path.join(OUT, f"v4111-{tag}-temple-react.png"))
                 wait_m = await pg.wait_for_timeout(500)
                 mo = await pg.evaluate("""() => {
