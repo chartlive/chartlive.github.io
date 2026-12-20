@@ -44,7 +44,7 @@
   - **뉴스 건수 통일**: 48시간 필터·200건 컷을 먼저 적용해 `NEWS.pool = NEWS.items` — 목록·칩·핫뉴스·캡처가 모두 같은 건수를 센다(예: 전체 153 = 목록 153 = pool 153).
   - **추천 관심종목**: 기본 8종목(`DEFAULT_WATCH`, 직접 편집 전)은 홈·관심종목 탭·설정에서 `추천 관심종목`, 담기/빼기로 편집하면 `내 관심종목`.
 - **버전**: `app.js v4.11.4` · `index.html ?v=4.11.4` · `sw.js ml-v4.11.4` · `v480_widgets.js 4.11.4` · `v483_report.js 4.11.4` · worker 재배포 · 공지 최신 `v4.11.4`.
-- **검수** (`tests/verify_v4114.py`, 390×844): 로컬 **PASS 88 · FAIL 0** · 라이브 **PASS 확인 중 · FAIL 확인 중** · JS 예외 0 · 가로 넘침 0 · `chartlive.github.io` 런타임 0건.
+- **검수** (`tests/verify_v4114.py`, 390×844): 로컬 **PASS 88 · FAIL 0** · 라이브 **PASS 108 · FAIL 0** · JS 예외 0 · 가로 넘침 0 · `chartlive.github.io` 런타임 0건.
   - 이 환경은 셸 1회 300초 제한이라 `--shard a`(정적+홈·배너·설정·캡처·뉴스) → `--shard b --skip-static`(선물 마감·코인 이상값·리포트 기준일·#admin) → `--merge` 순서로 나눠 돌린다.
   - 리포트: `screenshots/v4114-local-report.json` · `screenshots/v4114-live-report.json`
 
