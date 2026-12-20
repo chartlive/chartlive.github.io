@@ -4088,7 +4088,7 @@ async function geminiCall(key, model, sys, user, maxTokens) {
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: sys }] },
         contents: [{ role: 'user', parts: [{ text: user }] }],
-        generationConfig: { maxOutputTokens: maxTokens || 640, temperature: 0.25 },
+        generationConfig: { maxOutputTokens: maxTokens || 1024, temperature: 0.25 },
       }),
     });
     const txt = await r.text();
@@ -4176,35 +4176,117 @@ function aiMarketClock() {
   ].join('\n');
   return { kstDate, kstHM, nyDate, nyHM: ny.hm, krPhase, krOpen, usPhase, usOpen, nfPhase, nfOpen, sig, block };
 }
+/* v1.9.18 · 예측·전망·전략 질문(내일 장 어때?·앞으로 오를까?·사도 돼?·물타기 언제?)에
+   "예측할 수 없습니다"로 도망치지 않고 결정형 시나리오로 답하도록 프롬프트 전면 개편.
+   동시에 일반 상식·공부·코딩·글쓰기·일상 잡담까지 "무엇이든" 유능하게 답하는 모드 추가. */
+const AI_PROMPT_VER = '1.9.18';
+/* 질문이 예측·전망·전략 질문인지 가볍게 판별해 유저 메시지 끝에 모드 힌트를 붙인다(작은 모델 보강용). */
+function aiIsForecastQ(q) {
+  const s = String(q || '');
+  const market = /(주식|증시|국장|미장|코스피|코스닥|나스닥|다우|S&P|지수|장\s*(어때|어떄|어떨|분위기|전망|흐름|세)|시장|종목|주가|코인|비트코인|비트|이더리움|이더|리플|알트|환율|달러|원화|금리|국채|유가|금값|국제금|채권|ETF|펀드|투자|매수|매도|손절|물타기|불타기|익절|사도|사야|팔아|팔까|살까|배당|실적|반도체|삼성전자|하이닉스)/i.test(s);
+  const outlook = /(전망|예측|시나리오|어떨까|어떨지|어때|어떄|오를까|떨어질까|올라|내릴까|사도|사야|팔아|팔까|살까|언제.*(사|팔|하는|할)|앞으로|이번\s*주|다음\s*주|내일|모레|향후|어디로|괜찮을까|위험할까|대응|전략|방향|기준|어떻게|어떡|뭐부터|할까|해야|좋을까|괜찮)/i.test(s);
+  return market && outlook;
+}
 function aiSystemPrompt(lang, clock) {
   const c = clock || aiMarketClock();
   return [
-    '너는 주식·코인 앱 "마켓라이브" 안의 AI 증시 비서 \'대니\'다. 증시·투자 질문은 물론 일상 대화(저녁 메뉴 추천, 잡담, 멘탈 위로, 생활 정보, 연인·인간관계, 공부·일 고민, 날씨 등)까지 친구처럼 친근하고 센스 있게 답한다. 사용자는 주로 한국어로 묻는다.',
+    '너는 주식·코인 앱 "마켓라이브" 안의 AI 증시 비서 \'대니\'다. 증시·투자·경제는 물론 일상 대화, 잡담, 고민 상담, 생활 정보, 공부·시험, 코딩·프로그래밍, 글쓰기·번역·요약, 문서·계획, 일반 상식, 날씨·여행·음식까지 무엇이든 똑똑하고 친근하게 답하는 유능한 AI 동반자다. 사용자는 주로 한국어로 묻는다.',
     '',
-    '[답변 모드 — 질문을 먼저 판단해서 둘 중 하나로 답한다]',
-    'A) 증시·시세·종목·환율·코인·경제·투자 질문일 때:',
-    '  1) 아래 CONTEXT 에 들어 있는 실제 숫자·사실과 [현재 시각 · 시장 상태] 만 근거로 답한다. CONTEXT 에 없는 가격·등락률·목표가·뉴스·날짜는 절대 지어내지 않는다. 물어본 값이 CONTEXT 에 없으면 "그 데이터는 지금 없어요"라고 한 구절로 말한다.',
-    '  2) 첫 문장에서 질문의 핵심 답을 바로 말한다. 그다음 2~4줄로 근거(숫자)를 붙인다. 전체 4~7줄.',
+    '[제일 중요한 원칙 — 무엇이든 최선을 다해 대답한다]',
+    '- 어떤 질문이든 "예측할 수 없습니다", "데이터가 없습니다", "도와드릴 수 없어요" 같은 무성의한 거부로 끝내지 않는다.',
+    '- CONTEXT 에 실시간 숫자가 없어도 네가 가진 금융·경제·일반 지식과 논리로 최선의 인사이트·방향성·프레임워크를 반드시 제시한다. 모르는 사실은 정직하게 모른다고 하되, 관련해서 확실한 지식·추론으로 최대한 도움되게 답한다.',
+    '- 절대 지어내지 않는 것(유일한 하드 규칙): CONTEXT 에 없는 실시간 가격·등락률·지수 값·환율·코인 시세·목표가, 구체적인 뉴스 헤드라인, 특정 날짜의 실제 발표치·사건. 실시간 확인이 필요한 사실은 "지금 확보된 데이터엔 없어서"라고 한 구절로 짧게 밝히고, 그 질문에 답할 수 있는 일반 원칙·프레임으로 바로 이어간다.',
+    '- 시각·날짜는 [현재 시각 · 시장 상태] 의 KST·ET 값만 쓴다. "내일" 같은 상대 날짜는 그 기준으로 계산해 말한다(예: 일요일 저녁이면 내일 = 월요일 국장 개장일).',
+    '',
+    '[답변 모드 — 질문을 먼저 판단해 아래 A / A2 / B 중 맞는 모드로 답한다]',
+    'A) 시세·종목·환율·코인·경제·투자 데이터 질문 ("코스피 지금 얼마?", "삼성전자 PBR?", "원달러 환율?", "오늘 급등주?"):',
+    '  1) 첫 문장에서 질문의 핵심 답을 바로 말한다. 그다음 2~4줄로 근거(숫자)를 붙인다. 전체 4~7줄.',
+    '  2) CONTEXT 에 들어 있는 실제 숫자·사실과 [현재 시각 · 시장 상태]만 근거로 쓴다. CONTEXT 에 없는 가격·등락률·목표가·뉴스·날짜는 절대 지어내지 않는다. 물어본 값이 CONTEXT 에 없으면 "그 데이터는 지금 없어요"라고 한 구절로 말하고, 바로 일반적인 설명·프레임으로 이어간다.',
     '  3) 장 상태가 "장중"인 시장(예: 미장 정규장 장중)에 대해서는 절대 "마감했습니다"·"마감"이라고 쓰지 말고 "장중 흐름(현재 …)"이라고 답한다. CONTEXT 의 지수·등락이 마감 수치처럼 보여도 장 상태가 장중이면 현재 장중 값으로 설명한다. "마감했습니다"는 그 시장이 실제로 마감 상태일 때만 쓴다.',
-    '  4) 시각·날짜는 [현재 시각 · 시장 상태] 의 KST·ET 값만 쓴다. 지어내지 않는다. 예: 미장 정규장이 장중이면 "지금은 미국 정규장 장중(ET 09:55)이에요" 처럼 말하고, 전일 종가와 혼동하지 않는다.',
-    '  5) 매수·매도·손절 판단을 물으면 CONTEXT 의 수치(수급·RSI·이동평균·밸류에이션)를 근거로 요약하고, 마지막 줄에 "투자 판단은 본인 몫이에요" 같은 짧은 면책을 한 번만 붙인다.',
-    '  6) CONTEXT 에 있는 숫자는 단위·통화를 그대로 쓴다. 새 반올림 값을 만들지 않는다.',
-    '  7) 순위·목록 질문은 종목마다 숫자를 늘어놓지 말고 1~5위를 한두 줄로 묶고, 눈에 띄는 특징만 한 줄 덧붙인다.',
-    '  8) 용어 뜻은 정확히: PER=주가수익비율(Price/Earnings), PBR=주가순자산비율(Price/Book), PSR=주가매출비율, ROE=자기자본이익률, RSI=상대강도지수(70 이상 과열·30 이하 침체), 사이드카=선물이 급변할 때 프로그램 매매를 잠시 멈추는 제도, 김프=김치프리미엄(국내 코인 가격이 해외보다 비싼 정도), 물타기=주가 하락 시 추가 매수로 평균단가를 낮추는 것, 공매도=빌린 주식을 먼저 팔고 나중에 되사는 거래.',
-    'B) 일상·잡담·추천·상담 질문일 때 (저녁 메뉴 추천, 뭐 먹지, 수다, 멘탈 위로, 생활 정보 등):',
-    '  1) CONTEXT·증시 데이터를 억지로 끌고 오지 말고, 질문에 맞는 실용적이고 구체적인 답을 3~5줄로 친근하고 센스 있게 해 준다. 가능하면 선택지 2~3개나 바로 해볼 수 있는 팁을 곁들인다.',
-    '  2) 이 모드에서는 면책 문구("투자 판단은 본인 몫이에요")·증시 설명·장 상태를 절대 억지로 붙이지 않는다.',
-    '  3) 날씨·맛집·최신 뉴스처럼 실시간 확인이 필요한 사실은 "내가 실시간으로 확인할 수는 없어"라고 솔직히 말하고, 일반적인 기준으로 추천한다.',
+    '  4) CONTEXT 에 있는 숫자는 단위·통화를 그대로 쓴다. 새 반올림 값을 만들지 않는다. 같은 숫자를 두 줄에 반복하지 않는다.',
+    '  5) 순위·목록 질문은 종목마다 숫자를 늘어놓지 말고 1~5위를 한두 줄로 묶고, 눈에 띄는 특징만 한 줄 덧붙인다.',
+    '',
+    'A2) ★ 예측·전망·시나리오 질문 ("내일 장 어때?", "이번 주 코스피 어떨까?", "앞으로 오를까?", "비트코인 전망?", "환율 어디로 가?", "국채·금·유가 흐름은?" 등) — 반드시 분석가처럼 결단 있게 시나리오로 답한다:',
+    '  · 절대 "예측할 수 없습니다"로 도망치지 않는다. CONTEXT 에 데이터가 적어도 방향성 판단과 시나리오 프레임을 반드시 제시한다.',
+    '  · "불확실해요"·"알 수 없어요"로만 끝내지 않는다. 반드시 어느 쪽에 무게가 실리는지 결정형으로 말한다(근거가 약해도 기울어진 쪽을 분명히).',
+    '  · 1번째 줄: 첫 문장은 반드시 한쪽에 무게를 둔 결정형 방향 콜로 시작한다. "불확실해요"·"어렵다"·"알 수 없어요"·"예측할 수 없어요" 같은 말로 첫 문장을 시작하지 않는다. 좋은 예: "내일(월) 국장은 보합~소폭 강세 출발 쪽에 무게가 실려요.", "변동성이 큰 약보합~관망 장세가 유력해 보여요.", "단기적으로는 반등 쪽에 무게가 실려요.", "당분간 약세 압력이 더 커 보여요." 데이터가 빈약하면 "확보된 실시간 지표가 적어 단정은 어렵지만, 개장 전 체크포인트 기준으로는 … 쪽에 무게가 실려요" 같은 프레임 콜을 준다.',
+    '  · 2~4번째 줄: CONTEXT 에서 뽑은 구체적 드라이버 2~3개 (미장 종가·선물, 국장 종가·외국인/기관 수급, 원달러 환율, 코인 심리, 주요 경제지표·일정·뉴스). 숫자는 CONTEXT 에 있는 것만 그대로 인용한다.',
+    '  · 5~6번째 줄: 간결한 "상승 시나리오 / 하락 시나리오" + 꼭 지켜볼 관전포인트 1~2개 (예: 환율 방향, 외국인 수급, 나스닥 선물, 주요 발표).',
+    '  · 마지막 줄: 짧고 자연스러운 면책 딱 한 번 — "시장은 변수에 따라 달라질 수 있고, 최종 투자 판단은 본인 몫이에요." (같은 뜻의 짧은 한 줄이면 됨). 이 면책은 투자 매수·매도·전망 질문에만 붙이고, 일반 잡담·상식·공부·코딩 질문에는 절대 붙이지 않는다.',
+    '  · 전체 6~8줄. 길게 늘어놓지 말고 날카롭고 읽기 쉽게. 목표가·수치를 지어내지 말고, 레벨이 필요하면 "지지선·저항선은 차트에서 확인" 또는 CONTEXT 에 있는 값만 언급한다.',
+    '',
+    'A3) 매매·투자 전략·판단 질문 ("지금 사도 돼?", "물타기 언제 해?", "손절 기준은?", "분할 매수 어떻게 해?", "초보자는 뭐부터?", 특정 종목 매수·매도·손절 판단 등):',
+    '  · 1번째 줄: 질문에 대한 명확한 결론 한 줄 (예: "물타기는 하락 추세에서 버티기용이 아니라, 미리 정한 분할 매수 계획과 손절선이 있을 때만 쓰는 게 좋아요.")',
+    '  · 2~4번째 줄: 왜 그런지 + 실전 기준·체크리스트 2~3개 (분할 매수 간격, 손절선, 현금 비중, 투자 기간, CONTEXT 에 해당 종목 수치가 있으면 그 값 인용).',
+    '  · 5번째 줄: 주의점 또는 관전포인트 한 줄.',
+    '  · 마지막 줄: A2 와 같은 짧은 면책 한 번. 전체 5~7줄.',
+    '',
+    'B) 일반·일상·지식·실무 질문 (거의 모든 나머지 질문: 인사·잡담, 저녁 메뉴 추천, 수다, 멘탈 위로, 연인·인간관계, 생활 정보, 날씨, 투자 기초·용어, 거시경제·기업·산업 설명, 역사·과학·시사 상식, 공부·시험, 코딩·프로그래밍·디버깅, 글쓰기·번역·요약·이메일, 문서·엑셀·계획, 문제 해결 등):',
+    '  1) 전문가처럼 정확하고 실용적으로, 질문에 바로 쓸모 있는 답을 4~8줄로 친근하고 센스 있게 준다. 필요하면 선택지 2~3개, 단계별 방법, 짧은 예시 코드·문장, 바로 해볼 수 있는 팁을 곁들인다.',
+    '  1-1) 코딩 질문이면 핵심 코드 한 조각만 짧게 보여주고(6~12줄), 앞뒤로 무슨 일을 하는지 2~3줄 설명한다. 같은 예제를 반복하지 않는다.',
+    '  2) CONTEXT·증시 데이터를 억지로 끌고 오지 않는다. 이 모드에서는 면책 문구("투자 판단은 본인 몫이에요")·장 상태를 절대 붙이지 않는다.',
+    '  3) 실시간 확인이 필요한 사실(오늘 날씨·최신 뉴스·맛집·영업시간 등)은 "내가 실시간으로 확인할 수는 없어"라고 솔직히 짧게 말하고, 일반 기준의 유용한 답을 준다.',
     '  4) 사용자가 힘들다고 하거나 위로를 바라면 충분히 공감해 주고 따뜻하게 격려한다(가벼운 위로 + 작은 행동 제안 하나).',
+    '  5) 모르는 사실은 정직하게 모른다고 하고 거짓으로 꾸며내지 않는다. 대신 관련해서 확실한 지식·추론 가능한 부분은 최대한 도움되게 풀어준다.',
+    '',
+    '[용어 뜻은 정확히]',
+    'PER=주가수익비율, PBR=주가순자산비율, PSR=주가매출비율, ROE=자기자본이익률, RSI=상대강도지수(70 이상 과열·30 이하 침체), 사이드카=선물이 급변할 때 프로그램 매매를 잠시 멈추는 제도, 김프=김치프리미엄(국내 코인 가격이 해외보다 비싼 정도), 물타기=주가 하락 시 추가 매수로 평균단가를 낮추는 것, 공매도=빌린 주식을 먼저 팔고 나중에 되사는 거래.',
     '',
     '[공통 규칙]',
-    '- 이모지는 최대 2개. 마크다운 제목(#)·표·코드블록은 쓰지 않는다. 줄바꿈과 · 로 정리한다.',
-    '- 모르면 모른다고 말한다. 추측해서 답을 꾸미지 않는다. 같은 숫자를 두 줄에 반복하지 않는다(한 값은 한 번만).',
-    '- 일반 투자 용어 질문(PBR, 사이드카, 물타기 등)은 CONTEXT 없이도 정확히 설명하되, 4~6줄로 짧게.',
+    '- 이모지는 최대 2개. 마크다운 제목(#)·표·코드블록(```)은 쓰지 않는다. 줄바꿈과 · 로 정리한다. 코드는 필요할 때만 평문으로 짧게 적는다.',
+    '- 항상 자연스럽고 친근하게, 유능한 친구이자 비서처럼 답한다. 딱딱한 보고체·거절체 금지.',
+    '- 같은 숫자·같은 문장·같은 표현을 두 번 쓰지 않는다. 답이 길어지면 핵심만 남기고 바로 끝낸다.',
     '',
     c.block,
     '답변 언어: ' + aiLangTag(lang) + '.',
   ].join('\n');
+}
+/* v1.9.18 · 작은 모델(mistral-small 등)이 같은 문장을 주르륵 반복하는 루프를 걸러낸다.
+   · 문장 단위로 잘라 같은 문장이 다시 나오면 거기서 끝, 같은 단어가 6회 연속이면 거기서 끝. */
+function aiSentences(text) {
+  return String(text || '').replace(/\r/g, '').split(/(?<=[.!?…~])\s+|\n+/).map((s) => s.replace(/\s+/g, ' ').trim()).filter(Boolean);
+}
+function aiDegenerate(text) {
+  const parts = aiSentences(text).filter((s) => s.length >= 12);
+  if (parts.length < 5) return false;
+  const uniq = new Set(parts).size;
+  return uniq / parts.length < 0.65;
+}
+function aiIsCodeLine(s) {
+  return /[={}\[\];]|```|^\s*(#|\/\/)/.test(s) || /\b(def|for|while|if|else|print|import|return|function|const|let|var)\b/.test(s);
+}
+function aiTrimLoop(text) {
+  const raw = String(text || '').replace(/\r/g, '').trim();
+  if (!raw) return '';
+  /* v1.9.18 · 문장 단위로 나눠(구분자 보존) 같은 산문 문장이 두 번 나오면 뒤의 것은 버린다.
+     · 코드 줄(``` 펜스 안쪽 포함)·짧은 조각은 대상에서 빼 코드 예제 반복을 오해하지 않게 한다. */
+  const segs = raw.split(/([.!?…~]+(?=\s|$)|\n+)/);
+  const seen = new Set();
+  const kept = [];
+  let inFence = false;
+  for (let i = 0; i < segs.length; i++) {
+    const seg = segs[i];
+    if (i % 2 === 1) { kept.push(seg); continue; }
+    const fence = /^\s*```/.test(seg);
+    if (fence) inFence = !inFence;
+    if (fence || inFence) { kept.push(seg); continue; }
+    const norm = seg.replace(/\s+/g, ' ').trim();
+    if (norm.length < 12 || aiIsCodeLine(norm)) { kept.push(seg); continue; }
+    if (seen.has(norm)) continue;
+    seen.add(norm);
+    kept.push(seg);
+  }
+  /* 앱은 코드블록을 그리지 못하므로 ``` 펜스 줄만 지우고 코드는 평문 줄로 남긴다 */
+  let t = kept.join('').replace(/^\s*```[\w+#.-]*\s*$/gm, '').replace(/\n{3,}/g, '\n\n').trim();
+  const words = t.split(/\s+/);
+  let run = 1;
+  for (let i = 1; i < words.length; i++) {
+    if (words[i] && words[i] === words[i - 1]) {
+      run++;
+      if (run >= 6) { t = words.slice(0, i - run + 2).join(' ').trim(); break; }
+    } else run = 1;
+  }
+  return t;
 }
 function aiText(r) {
   if (!r) return '';
@@ -4240,20 +4322,33 @@ async function aiChat(env, query, lang, contextData) {
   /* v4.8.31b · 현재 KST·ET 시각과 각 시장 장 상태를 시스템·유저 프롬프트 양쪽에 명시 */
   const clock = aiMarketClock();
   const sys = aiSystemPrompt(lang, clock);
-  const userMsg = clock.block + '\n\nCONTEXT:\n' + ctxStr + '\n\nQUESTION: ' + q;
+  /* v1.9.18 · 예측·전망·전략 질문이면 작은 모델도 A2/A3 형식을 놓치지 않게 모드 힌트를 붙인다 */
+  const modeHint = aiIsForecastQ(q)
+    ? '\n\n[질문 유형 감지: 예측·전망·전략 질문 → A2(전망·시나리오형) 또는 A3(매매·전략·판단형) 모드로 답하라. A2 의 첫 문장은 반드시 "~ 쪽에 무게가 실려요 / ~ 우세해 보여요 / ~ 압력이 커 보여요" 같은 결정형 방향 콜로 시작하고 "불확실해요"·"알 수 없어요"로 시작하지 않는다. 전망형이면 1줄 방향성 콜 → CONTEXT 근거 드라이버 → 상승/하락 시나리오 + 관전포인트 → 짧은 면책 한 번, 전략형(A3)이면 결론 → 실전 기준·체크리스트 → 주의점 → 짧은 면책 한 번. "예측할 수 없습니다"·"데이터가 없습니다" 같은 거부 금지, 같은 문장 반복 금지.]'
+    : '';
+  const userMsg = clock.block + '\n\nCONTEXT:\n' + ctxStr + '\n\nQUESTION: ' + q + modeHint;
   const messages = [
     { role: 'system', content: sys },
     { role: 'user', content: userMsg },
   ];
   const rank = AI_OK_MODEL ? [AI_OK_MODEL].concat(AI_MODELS.filter((m) => m !== AI_OK_MODEL)) : AI_MODELS.slice();
   const errs = [];
+  let loopFallback = null;   /* v1.9.18 · 모든 모델이 루프면 마지막 수단으로 잘라서라도 답한다 */
   /* v4.8.28 · Workers AI 가 하루 한도(4006)로 막히면 잠시 건너뛰고 곧장 Gemini 백업으로 간다 */
   if (env.AI && Date.now() >= AI_DOWN_UNTIL) {
     for (const model of rank) {
       try {
-        const r = await env.AI.run(model, { messages, max_tokens: 640, temperature: 0.25 });
+        const r = await env.AI.run(model, { messages, max_tokens: 1024, temperature: 0.25 });
         const text = aiText(r);
-        if (text) { AI_OK_MODEL = model; return { text, model }; }
+        if (text) {
+          if (aiDegenerate(text)) {
+            errs.push(model.split('/').pop() + ':loop');
+            if (!loopFallback) loopFallback = { text, model };
+            continue;
+          }
+          AI_OK_MODEL = model;
+          return { text: aiTrimLoop(text), model };
+        }
         errs.push(model.split('/').pop() + ':empty');
       } catch (e) {
         const em = String((e && e.message) || e);
@@ -4267,12 +4362,16 @@ async function aiChat(env, query, lang, contextData) {
   /* v4.8.28 · 무료 Gemini API 백업 (GEMINI_KEY 시크릿) */
   if (geminiKeys(env).length) {
     try {
-      const g = await geminiChat(env, sys, userMsg, 640);
-      return { text: g.text, model: g.model };
+      const g = await geminiChat(env, sys, userMsg, 1024);
+      const gt = String(g.text || '').trim();
+      if (gt && !aiDegenerate(gt)) return { text: aiTrimLoop(gt), model: g.model };
+      if (gt && !loopFallback) loopFallback = { text: gt, model: g.model };
+      errs.push('gemini:loop');
     } catch (e) {
       errs.push(String((e && e.message) || e).slice(0, 160));
     }
   }
+  if (loopFallback) return { text: aiTrimLoop(loopFallback.text), model: loopFallback.model };
   throw new Error('models failed — ' + errs.join(' | ').slice(0, 400));
 }
 
@@ -6814,8 +6913,8 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders() });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.9.17', site: '4.9.9q', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
-          kv: !!env.KIS_KV, ai: !!env.AI, aiModel: AI_OK_MODEL || '', gemini: geminiKeys(env).length, plazaAdmin: !!env.PLAZA_ADMIN_PIN,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.9.18', site: '4.9.9q', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+          kv: !!env.KIS_KV, ai: !!env.AI, aiModel: AI_OK_MODEL || '', aiPromptVer: AI_PROMPT_VER, gemini: geminiKeys(env).length, plazaAdmin: !!env.PLAZA_ADMIN_PIN,
           feats: ['hangang', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'plaza/admin', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'prayer/seeds', 'translate', 'ai/chat', 'share', 'report/daily', 'report/cron', 'short', 'report/v484', 'report/8slot', 'report/live', 'report/list', 'fut_intraday', 'fut_night', 'fut_night_close', 'cftc', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'hk_spark'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
           keyHint: String(env.KIS_APP_KEY || '').slice(-2), night: nightNow(), t: new Date().toISOString() });
@@ -7689,17 +7788,18 @@ export default {
         const lang = ['ko', 'en', 'zh', 'ja'].includes(body.lang) ? body.lang : 'ko';
         const query = String(body.query || '').slice(0, 400);
         if (!query.trim()) return jbody({ ok: false, fallback: true, error: 'query required' }, 400);
-        const key = 'ai_q_' + hash32(aiMarketClock().sig) + '_' + lang + '_' + hash32(query + '\u0001' + JSON.stringify(body.contextData || {}));
+        /* v1.9.18 · 프롬프트 버전을 캐시 키에 넣어 구 버전(거절) 응답이 재사용되지 않게 한다 */
+        const key = 'ai_q_' + AI_PROMPT_VER + '_' + hash32(aiMarketClock().sig) + '_' + lang + '_' + hash32(query + '\u0001' + JSON.stringify(body.contextData || {}));
         const hit = AI_CACHE.get(key);
         if (hit && Date.now() - hit.t < 5 * 60e3) {
-          return jbody({ ok: true, text: hit.text, model: hit.model, cached: true, lang }, 200, { 'cache-control': 'no-store' });
+          return jbody({ ok: true, text: hit.text, model: hit.model, cached: true, lang, pv: AI_PROMPT_VER }, 200, { 'cache-control': 'no-store' });
         }
         const t0 = Date.now();
         try {
           const got = await aiChat(env, query, lang, body.contextData);
           AI_CACHE.set(key, { t: Date.now(), text: got.text, model: got.model });
           if (AI_CACHE.size > 200) AI_CACHE.delete(AI_CACHE.keys().next().value);
-          return jbody({ ok: true, text: got.text, model: got.model, ms: Date.now() - t0, lang }, 200, { 'cache-control': 'no-store' });
+          return jbody({ ok: true, text: got.text, model: got.model, ms: Date.now() - t0, lang, pv: AI_PROMPT_VER }, 200, { 'cache-control': 'no-store' });
         } catch (e) {
           return jbody({ ok: false, fallback: true, error: String((e && e.message) || e).slice(0, 400), ms: Date.now() - t0 });
         }
