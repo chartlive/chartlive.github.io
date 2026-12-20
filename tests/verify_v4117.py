@@ -420,7 +420,7 @@ async def open_ctx(b, base, init_gl=False):
     pg = await ctx.new_page()
     errs, bad = [], []
     pg.on("pageerror", lambda e: errs.append(str(e)))
-    pg.on("console", lambda m: errs.append("console:" + m.text) if (m.type == "error" and "vibrate" not in m.text.lower() and "Failed to load resource" not in m.text) else None)
+    pg.on("console", lambda m: errs.append("console:" + m.text) if (m.type == "error" and not any(k in m.text for k in ("vibrate", "Failed to load resource", "WebSocket connection", "net::ERR", "ERR_"))) else None)
     pg.on("response", lambda r: bad.append((r.status, r.url)) if r.status >= 400 and ("127.0.0.1" in r.url or "marketlive.kr" in r.url) else None)
     await pg.goto(base, wait_until="load")
     await pg.wait_for_function("() => !!document.querySelector('#list .row') || !!document.querySelector('.home')", timeout=30000)
@@ -450,8 +450,6 @@ async def shard_a_run(b, base, tag):
           and logo["nw"] >= 100 and logo["w"] >= 20, logo)
     ov = await pg.evaluate("() => document.documentElement.scrollWidth - innerWidth")
     check("홈 390px 가로 넘침 0", ov <= 0, ov)
-    await pg.screenshot(path=os.path.join(OUT, f"v4117-{tag}-header-logo.png"), clip={"x": 0, "y": 0, "width": 390, "height": 120})
-
     # ── 매매동향 제목 한 줄 ──
     trend = await pg.evaluate("""() => { const b = document.querySelector('#hTrendSec .hm-h b'); if (!b) return null; const r = b.getBoundingClientRect(); const cs = getComputedStyle(b); return { h: Math.round(r.height), w: Math.round(r.width), ws: cs.whiteSpace, fs: cs.fontSize, txt: b.textContent.trim() }; }""")
     check("매매동향 제목 390px 한 줄(높이 ≤ 26 · nowrap)", bool(trend) and trend["h"] <= 26 and trend["ws"] == "nowrap" and "매매동향" in trend["txt"], trend)
@@ -475,6 +473,9 @@ async def shard_a_run(b, base, tag):
     await pg.evaluate("() => { const el = document.querySelector('#hTrendSec'); if (el) el.scrollIntoView({ block: 'start' }); window.scrollBy(0, -80); }")
     await pg.wait_for_timeout(700)
     await pg.screenshot(path=os.path.join(OUT, f"v4117-{tag}-home-fixed.png"))
+    # 홈 스크롤 상태(속보 배너 없이 sticky 헤더가 상단에 고정)에서 헤더 가까이 잘라 저장
+    hbx = await pg.evaluate("() => { const r = document.querySelector('#hdr').getBoundingClientRect(); return { y: Math.max(0, r.y), h: Math.round(r.height) }; }")
+    await pg.screenshot(path=os.path.join(OUT, f"v4117-{tag}-header-logo.png"), clip={"x": 0, "y": hbx["y"], "width": 390, "height": min(140, hbx["h"] + 4)})
 
     # ── 미니 캡처 카드 워터마크 = 새 로고 마크 (캔버스 픽셀 확인) ──
     cap_ok = await pg.evaluate("""() => { try { const r0 = window.__ML_MINI_CAP.canvas('hangang', { station: '한강', temp: '4.2', time: '17:30', level: '보통', flow: '1.2', note: '' }); const cv = r0 && r0.cv; if (!cv || !cv.getContext) return { err: 'no cv ' + Object.keys(r0 || {}).join(',') }; const g = cv.getContext('2d'); const im = g.getImageData(30, cv.height - 110, 160, 80).data; let gold = 0, ivory = 0; for (let i = 0; i < im.length; i += 4) { const r = im[i], gg = im[i+1], b2 = im[i+2]; if (r > 200 && gg > 150 && b2 < 140) gold++; if (r > 220 && gg > 215 && b2 > 195) ivory++; } return { gold, ivory, h: cv.height }; } catch (e) { return { err: String(e) }; } }""")

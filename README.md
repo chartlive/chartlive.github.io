@@ -22,7 +22,7 @@
 
 ![v4.11.7 라이브 — 🏰 2배 넓어진 트레이딩룸(밤) · 🟢 3D 위 1줄 빠른 바 [📈 주식|🪙 코인] [🌙 밤|☀️ 낮] · ● LIVE 점 1개 · 📷 무대 안 촬영 버튼](screenshots/v4117-live-tr-night-gta.png)
 ![v4.11.7 라이브 — ☀️ 낮 트레이딩룸: 한강 눈부심 수정(스카이라인 선명) + 빠른 바 + 📍 장소 줄 [🌤️ 날씨][👕 캐릭터]](screenshots/v4117-live-tr-day-clean.png)
-![v4.11.7 라이브 — 🏠 홈: 새 헤더 로고 + `실시간 투자자 매매동향` 한 줄 + `실시간 · 네이버·한투` TOP 10 라벨](screenshots/v4117-live-home-fixed.png)
+![v4.11.7 라이브 — 🏠 홈: 새 헤더 로고 + `실시간 투자자 매매동향` 한 줄(390px) · TOP 10 라벨 `실시간 · 네이버·한투`](screenshots/v4117-live-home-fixed.png)
 ![v4.11.7 라이브 — 🎨 헤더 새 최종 로고(라이브 링 + 3바 + 빨간 점) 가까이](screenshots/v4117-live-header-logo.png)
 
 - **① 🎨 최종 확정 로고·OG 배너 전면 교체** (사용자 승인 ‘2번 · 라이브 링 + ● LIVE · 실시간 증시·코인 + marketlive.kr’)
