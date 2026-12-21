@@ -18,6 +18,31 @@
 ![캡처 — 상세 차트(1080px PNG)](screenshots/v423-cap-chart.png)
 ![캡처 공유 모달](screenshots/v423-modal-390x844.png)
 
+## v4.12.6 🤖 AI 비서 '루나(LUNA)'·'레오(LEO)' — 홈 실사 모션 영상 · 트레이딩룸 3D 홀로그램 · 한 줄 장 보고·롱숏 동전·운세·AI 질문 시트 (2026-12-21, `be80d43`)
+
+![v4.12.6 라이브 — 트레이딩룸 밤 모드: 루나 실사 홀로그램](screenshots/v4126-live-tr-luna-night.png)
+![v4.12.6 라이브 — 트레이딩룸 낮 모드: 루나 실사 홀로그램](screenshots/v4126-live-tr-luna-day.png)
+![v4.12.6 라이브 — 모바일 루나 인터랙션 시트](screenshots/v4126-live-mob-luna-sheet.png)
+![v4.12.6 라이브 — 롱·숏 동전 던지기 결과 카드](screenshots/v4126-live-luna-coin.png)
+![v4.12.6 라이브 — 홈 AI 증시비서 카드(PC·루나)](screenshots/v4126-live-home-luna.png)
+![v4.12.6 라이브 — 홈 AI 증시비서 카드(모바일·루나)](screenshots/v4126-live-mob-home-luna.png)
+![v4.12.6 라이브 — 홈 AI 증시비서 카드(PC·레오)](screenshots/v4126-live-home-leo.png)
+
+- **홈 AI 증시비서 카드 — 실사 모션 영상 히어로**: `assets/luna-idle.mp4`(480×854 · 105KB · 무음 루프) / `assets/leo-idle.mp4`(66KB) + 포스터(`luna-poster.webp` 17KB · `leo-poster.webp` 9.5KB). `<video autoplay loop muted playsinline preload="metadata">` — PC 80×142 · 모바일 72×128 세로 슬림 카드, 그라데이션 페이드 · 골드/시안 링. `prefers-reduced-motion: reduce` 면 영상 숨기고 포스터 정지 이미지.
+- **트레이딩룸 3D 실사 홀로그램 (루나/레오 VIP 비서석 — 6모니터 데스크 오른쪽, x 3.62 · z 4.12)**: `VideoTexture` 곡면 패널(CylinderGeometry 아크) + 둥근 모서리 알파 마스크(사각 스티커 0) + 골드 상·하 / 시안 좌·우 네온 프레임 + 발광 베이스·빛기둥 + 떠다니는 홀로그램 차트 3개 + 발밑 골드·시안 링. 이름표 `🤖 루나 · AI 비서`.
+  - 영상 첫 프레임 전엔 포스터 텍스처, 자동재생 차단 환경은 3초마다 재생 재시도, `prefers-reduced-motion` 은 영상 없이 포스터 패널만.
+  - **방을 나가면** `pause()` + `src` 제거 + `VideoTexture`·포스터·마스크 `dispose()`(spKillGl) — 왕복 2회 실측 GL live 1 · video 0→1개.
+- **터치/근접 인터랙션 시트** (홀로그램 클릭·레이캐스트 / 근접 배지 `🤖 루나에게 말 걸기` / `🤖 루나 · AI 비서` 버튼 — `document.body` 에 붙여 스크롤·기도 위젯에 가리지 않음):
+  1. 📊 **실시간 한 줄 장 보고** — `ctxQ('kospi'|'ndx'|'btc'|'usdkrw')` 실제 quotes 그대로. 가짜 숫자 0(데이터 없으면 "불러오는 중" 폴백) · KST 국장 상태(장중/장전/마감/주말) · 등락 분위기 한 마디.
+  2. 🪙 **롱·숏 동전 던지기** — 3D 동전이 루나 앞에서 튀어오르며 회전 → `📈 롱!` / `📉 숏!` / `😐 관망!` + 개미 밈 + `"재미용이에요! 투자 판단은 본인 몫 😉"` 무대 위 결과 카드.
+  3. 🎯 **오늘의 트레이딩 운세** — 날짜 시드(같은 날이면 늘 같은 결과) 9종 메시지 + 럭키 숫자 1~99 + 추천 행동(물타기 참기 · 10분 산책하기 · 매매일지 쓰기 등).
+  4. 🤖 **AI 증시비서 루나에게 물어보기** — 기존 `answerAsk`(워커 v1.9.23 `/ai/chat`) 그대로 재사용, 빠른 질문 칩 4개, 종목 답변에 상세 열기 링크.
+  5. 💃 **리액션** — 인사하기 · 댄스 · 하트 (홀로그램 회전·박동·하트 스프라이트 + 말풍선).
+- **비서 선택 [👩 루나 | 👨 레오]** — `localStorage ml_ai_assistant`('luna' 기본 | 'leo'). 홈 카드 히어로·제목·영상, 트레이딩룸 3D 홀로그램 영상·이름표, 시트 제목·포스터·문구·AI 질문 버튼이 즉시 동기화(커스텀 이벤트 `ml:assistant-change`).
+- **버전 4.12.6** — `VERSION`, `sw.js` `ml-v4.12.6`(+ SHELL 에 자산 4종), 전 `?v=4.12.6`, 공지사항 최상단 v4.12.6(4개국어). 워커는 변경 없음(v1.9.23 유지).
+- **검수 `tests/verify_v4126.py`** — 로컬 **PASS 70 · FAIL 0** · 라이브 **PASS 70 · FAIL 0** · JS 예외 0 · 자사 4xx/5xx 0 · PC(1280×800)·모바일(390×844)·reduced-motion · 방 왕복 2회 WebGL 정상 · v4.12.5 3D 무대 우측 상단 📷 회귀 OK.
+  - 라이브 스크린샷: `screenshots/v4126-live-home-luna.png` · `v4126-live-mob-home-luna.png` · `v4126-live-home-leo.png` · `v4126-live-tr-luna-night.png` · `v4126-live-tr-luna-day.png` · `v4126-live-tr-leo.png` · `v4126-live-mob-luna-sheet.png` · `v4126-live-luna-coin.png` · `v4126-live-mob-luna-coin.png` (+ 리포트 2종)
+
 ## v4.12.2 📈 미국 지수 선물 4종 차트 = 인베스팅닷컴 CFD OHLC 통일 · 가짜 폭락 음봉 제거 · [P0] /stocks/kr 장전 502 수정 (2026-12-21, `c5ffafa`)
 
 ![v4.12.2 라이브 — 나스닥100 선물 15분봉 (상단 27,905.50 = 차트 종가 27,905.50, 가짜 폭락 봉 없음)](screenshots/v4122-live-nqf-15m.png)
