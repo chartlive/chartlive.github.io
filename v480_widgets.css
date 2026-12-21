@@ -2283,6 +2283,9 @@ html.acon-lock, html.acon-lock body{ overflow:hidden; }
   box-shadow:0 0 0 1px rgba(255,214,130,.42), 0 6px 16px rgba(0,0,0,.4), 0 0 16px rgba(111,232,255,.22);
 }
 .w480-ai-lv video, .w480-ai-lv img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:top center; }
+/* v4.12.9 · 멀티 클립 더블 버퍼 — <video> 2장 교차 페이드 0.35s(흰 화면·깜빡임 0) */
+.w480-ai-lv .w480-ai-lvid{ opacity:0; transition:opacity .35s ease; }
+.w480-ai-lv .w480-ai-lvid.on{ opacity:1; }
 .w480-ai-lv::after{ content:''; position:absolute; inset:0; pointer-events:none; background:linear-gradient(180deg, rgba(11,17,30,0) 58%, rgba(11,17,30,.78) 100%); }
 .w480-ai-lv .w480-ai-limg{ display:none; }
 @media (prefers-reduced-motion: reduce){
@@ -2404,7 +2407,9 @@ html.acon-lock, html.acon-lock body{ overflow:hidden; }
 .w480-luna-react{ height:36px; border-radius:11px; font-size:11.5px; font-weight:850; color:#e9f6ff; background:rgba(255,255,255,.05); border:1px solid rgba(120,210,255,.3); white-space:nowrap; }
 .w480-luna-react:active{ transform:scale(.96); }
 /* AI 증시비서 루나/레오에게 묻기 (기존 AI 답변 렌더링 재사용 — 패널 변수로 .w480-log·.w480-bub·.w480-form 스타일 상속) */
-.w480-luna-aiwrap{ margin-top:10px; }
+.w480-luna-aiwrap{ margin-top:8px; }
+/* v4.12.9 · 헤더 1줄 통합 — 뒤로가기 ‹ 는 AI 보기에서만 헤더 안에 나타난다 */
+.w480-luna-back[hidden]{ display:none !important; }
 .w480-luna-aihd{ display:flex; align-items:center; gap:7px; margin-bottom:2px; }
 .w480-luna-back{ flex:0 0 auto; width:30px; height:30px; border-radius:9px; border:1px solid rgba(120,210,255,.3); background:rgba(255,255,255,.05); color:#eaf6ff; font-size:18px; line-height:1; }
 .w480-luna-aihdt{ font-size:13px; font-weight:850; color:#dff6ff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -2422,4 +2427,13 @@ html.acon-lock, html.acon-lock body{ overflow:hidden; }
 /* 시트는 document.body 로 나가 있어(스크롤·기도 위젯 가림 방지) 전체화면 여부는 html.w480-pr-fslock 으로 판단 */
 html.w480-pr-fslock .w480-luna-sheet{ align-items:center; }
 html.w480-pr-fslock .w480-luna-panel{ max-width:480px; border-radius:16px; border-bottom:1px solid rgba(110,225,255,.46); margin:0 auto; max-height:86vh; }
+/* v4.12.9 · 모바일 키보드가 올라오면(시트 .kb-open) — 보이는 영역(vh) 안에 패널을 맞추고 AI 로그가 남는 높이를 모두 쓴다 */
+.w480-luna-sheet.kb-open .w480-luna-panel{ max-height:100% !important; display:flex; flex-direction:column; overflow:hidden; }
+.w480-luna-sheet.kb-open .w480-luna-hd{ flex:0 0 auto; }
+.w480-luna-sheet.kb-open .w480-luna-aiwrap{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
+.w480-luna-sheet.kb-open .w480-luna-log{ flex:1 1 auto; min-height:56px; max-height:none; overflow-y:auto; }
+.w480-luna-sheet.kb-open .w480-luna-aichips,
+.w480-luna-sheet.kb-open .w480-luna-aiform,
+.w480-luna-sheet.kb-open .w480-luna-ainote{ flex:0 0 auto; }
+.w480-luna-sheet.kb-open .w480-luna-ainote{ margin-top:4px; }
 .w480-sp-world.fs .w480-tr3-luna-res{ top:46px; }

@@ -248,8 +248,9 @@
  * v4.12.6: 🤖 AI 비서 '루나(LUNA)'·'레오(LEO)' — 홈 AI 증시비서 카드 실사 모션 영상 히어로 + 개미놀이터 트레이딩룸 3D 실사 홀로그램(VideoTexture 곡면 패널·알파 마스크·골드·시안 네온 프레임·발광 베이스) · 터치/근접 시트(실시간 한 줄 장 보고·롱/숏 동전 던지기·오늘의 트레이딩 운세·AI 증시비서에게 바로 묻기·리액션) · [👩 루나 | 👨 레오] 토글(localStorage ml_ai_assistant)로 홈·홀로그램·시트·이름표 실시간 동기화 · 방 나갈 때 VideoTexture·video pause+dispose · 전 ?v= 쿼리 4.12.6 · 캐시 ml-v4.12.6.
  * v4.12.7: 📈 종목 AI 종합 분석 다이어트 — 점수 기준 통일(높을수록 유리 · 0~100점 · 70+ 양호/45~69 보통/44↓ 주의) · 쉬운 항목명(가격 매력·차트 추세·진입 타이밍·뉴스 분위기) + 상태 배지 + 점수 분포 한 줄 판단 · 💡 AI 핵심 코멘트 4줄(추세·자리/수급·밸류/체크 가격/결론·주의) · 2단계 추세선(중장기 채널 180봉 + 단기 추세선 46봉) · 오른쪽 축 지지/현재가/저항 태그 · 리포트 PNG 2160px 2배 초고화질(모달 차트 DPR 2~3) · 문장 모순·업종 극단치·따옴표 겹침·반올림 불일치 수정 · 전 ?v= 쿼리 4.12.7 · 캐시 ml-v4.12.7.
  * v4.12.8: 🔎 SEO 풀세팅 — title·description 개편(야간선물·나스닥 선물) · Organization(logo·sameAs X·YouTube·Facebook)+WebSite+WebApplication+SiteNavigationElement JSON-LD · about.html AboutPage+FAQPage(7문항) JSON-LD·본문 FAQ · about 7대 공간 정정 · twitter:site/creator · robots Daumoa·Bingbot 허용 · sitemap 쿼리 7개 제거·lastmod 12-21 · og-share.png 740KB→283KB(화질 유지) · 전 ?v= 쿼리 4.12.8 · 캐시 ml-v4.12.8.
+ * v4.12.9: 🎞️ 루나·레오 멀티 클립 모션 시퀀서 — calm(차분)·idle(인사)·talk(설명) 3클립을 더블 버퍼 video 2장 교차 페이드 0.35s로 자연 전환(가중치 calm 60%·talk 22%·idle 18% · 같은 클립 연속 0) · 루나↔레오 전환 시 인사(idle) 먼저 · 질문/답변·장 보고 클릭 시 talk · 트레이딩룸 리액션 연동 · 첫 화면 calm 즉시, 나머지 2클립 idle 백그라운드 preload · 3D 홀로그램도 2패널 교차 페이드 + 방 나갈 때 video 2장·VideoTexture 전부 pause/dispose · 🐛 {name} 치환 누락(말 걸기)·모바일 키보드(visualViewport) 채팅 가림·헤더 2줄 중복·🤖 이모지 정리·3D 라벨 겹침 수정 · 전 ?v= 쿼리 4.12.9 · 캐시 ml-v4.12.9.
  */
-const VERSION = 'ml-v4.12.8';
+const VERSION = 'ml-v4.12.9';
 const SHELL = [
   './',
   './index.html',
@@ -276,6 +277,10 @@ const SHELL = [
   './assets/luna-poster.webp',
   './assets/leo-idle.mp4',
   './assets/leo-poster.webp',
+  './assets/luna-calm.mp4',
+  './assets/luna-talk.mp4',
+  './assets/leo-calm.mp4',
+  './assets/leo-talk.mp4',
   './icons/icon-16.png',
   './icons/icon-32.png',
   './icons/icon-48.png',
