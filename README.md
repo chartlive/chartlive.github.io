@@ -18,6 +18,35 @@
 ![캡처 — 상세 차트(1080px PNG)](screenshots/v423-cap-chart.png)
 ![캡처 공유 모달](screenshots/v423-modal-390x844.png)
 
+## v4.12.17 🤝 코스피·코스닥 KRX / NXT / 통합 거래대금 — 워커 v1.9.25 (2026-12-21)
+
+![v4.12.17 라이브 — 모바일 홈: 실시간 투자자 매매동향 카드 안 코스피·코스닥 KRX / NXT / 통합 거래대금 스트립](screenshots/v41217-live-home-mob-turnover.png)
+![v4.12.17 라이브 — PC 1280 홈: 코스피 KRX 15.61조 · NXT 7.44조 → 통합 23.05조 / 코스닥 KRX 9.23조 · NXT 2.50조 → 통합 11.72조](screenshots/v41217-live-home-pc-turnover.png)
+
+- **1) 워커 v1.9.25 — 🆕 `/nxt/market` (넥스트레이드 시장 전체 거래대금)**
+  - 넥스트레이드 공식 사이트 내부 API `POST https://www.nextrade.co.kr/menu/refreshMarketData.do` (폼 바디 `scLanguageSe=kor` · 브라우저 `User-Agent` + `Referer: https://www.nextrade.co.kr/main.do` + `X-Requested-With: XMLHttpRequest`)를 워커에서 중계합니다. **Cloudflare Worker IP에서 POST 성공 확인** — 대안·폴백 불필요.
+  - 파싱: `stkVO.totalAccTrval`(코스피) · `ksqVO.totalAccTrval`(코스닥) · `totalVO.totalAccTrval`(합계) · `stkVO.nowDd`/`nowTime` · `currentFluc.creTime`/`allDt` · `stkVO.totalIsuCnt`/`ksqVO.totalIsuCnt`. 값은 **NXT 프리(08:00~08:50)+메인(09:00~15:20)+애프터(15:40~20:00) 합산** · 원 단위.
+  - 캐시: Edge Cache **30초**(장외 180초) + 직전 성공값 메모리/Edge 폴백(`stale:true`). 실패 시 **가짜 숫자 없이** 200 `{ ok:false, error }` (콘솔 오류 0).
+  - **라이브 실측**(2026-12-21 21:05 KST): `{"ok":true,"kospi":{"v":7442540157165,"isu":334},"kosdaq":{"v":2497563086990,"isu":260},"total":9940103244155,"dd":"20261221","time":"2055","creTime":"200000","allDt":"2026-12-21 20:00"}` → **코스피 7.44조 · 코스닥 2.50조 · 합계 9.94조** · `total == kospi + kosdaq` 확인.
+  - 부가: `/nxt/market?daily=YYYYMMDD` → NXT 마감 후 **일별 확정 기록**(`dailyInfo/dailyInfoList.do`). 실측 20261221: 프리 1.9338조 · 메인 6.8677조 · 애프터 1.1386조 = **9.9401조**(594종목) — 08:25 장전 리포트의 전일 확정 거래대금용(일별 페이지는 코스피/코스닥 구분 없음).
+  - `/health` → `v: '1.9.25'` · `site: '4.12.17'` · `feats`에 `'nxt/market'` 추가.
+- **2) 일일 리포트 — `facts.turnover` (KRX / NXT / 통합 · 슬롯별 기준 라벨)**
+  - `rptNaverQuotes('index')`가 버리던 `accumulatedTradingValueRaw`를 `tv`(원) · `at`으로 살렸습니다.
+  - `rptCollect`: NXT 조회 성공 시 `facts.turnover = { slot, date, label, kospi:{krx,nxt,total}, kosdaq:{krx,nxt,total}, nxtTotal, total, stale }` 추가 · `coverage.nxt`/`coverage.turnover`.
+  - **15:40 마감 슬롯(`close`)**: `15:40 기준 · KRX(정규장 마감+시간외 진행)·NXT(프리+메인+애프터 진행) 중간 집계 — 최종 확정은 20:00 이후` (기준일이 같으면 합산). **08:25 장전 슬롯(`pre`)**: NXT 프리마켓이 시작돼 기준일이 달라지면 `nxtDaily(전일)`로 **전일(20:00) 마감 확정** — KRX(정규+시간외+애프터) + NXT 전체(프리+메인+애프터 · 시장 구분 없음). 실패 시 KRX만 + 실패 라벨.
+  - AI 데이터(`거래대금_KRX_NXT_통합`) · 결정형 리포트(`거래대금` 불릿) · `rptEnsureSections` 보강까지 연결. **dry 실측**: `close`(20261221) → 15:40 라벨, `pre`(20261222) → `kospi {krx:15608180000000, nxt:7442540157165, total:23050720157165}` · `kosdaq {krx:9226386000000, nxt:2497563086990, total:11723949086990}` · `total: 34774669244155`(34.77조) — 본문 `거래대금` 문단 확인.
+- **3) 프론트엔드 v4.12.17 — 홈 `#hTrendSec`(📊 실시간 투자자 매매동향) 카드 안 거래대금 스트립**
+  - **KRX(추가 호출 0)**: 이미 5초마다 받는 네이버 지수 polling의 `accumulatedTradingValueRaw`(코스피·코스닥)를 `state.krxTv`에 저장 — 기준은 **정규장(09:00~15:30)+시간외 종가매매+KRX 애프터마켓(16:00~20:00) 당일 전체**.
+  - **NXT**: 워커 `/nxt/market`을 **30초**(장외 180초) 간격 폴링 → `state.nxt`. 기준일이 KRX와 다르면 합산하지 않고, 실패해도 화면 깨짐 없이 **KRX만 + `NXT 연결 대기`**(가짜 숫자 0).
+  - **배치**: `trSelRow()` 바로 아래 `#hTurnover` — 코스피/코스닥 각 1줄: `코스피 +2.72% | KRX 15.61조 · NXT 7.44조 → 통합 23.05조`(통합 골드) / `코스닥 +1.64% | KRX 9.23조 · NXT 2.50조 → 통합 11.72조` + 작은 회색 안내 1줄 `KRX(정규+시간외+애프터) · NXT(프리+메인+애프터) 기준 · 언론 15:30 정규장 보도치와 다를 수 있어요`. `paintHome()`에서 KRX는 5초마다 제자리 갱신.
+  - **디자인**: 다크+골드 톤(기존 변수), v4.12.13 SVG 아이콘 통일 CSS 유지, `.trt`(10px 라운드 · var(--card-2)) — 행 높이 **18px** · `nowrap` · 넘침 0.
+  - **4개국어**: `통합` → Total/合计/合計 · `조` → tn/万亿/兆 · `NXT 연결 대기` · 안내 1줄 4개국어(`i18n-data.js`). `?` 도움말(`trend`)에 거래대금 기준 설명 보강(4개국어). 공지사항 v4.12.17(4개국어 2줄).
+  - **실측(라이브)**: 모바일 390×844 — 스트립 366px 안 · 행 18px · 넘침 0 · 아이템 겹침 **0px²** · 시장↔금액 간격 6px · 글자 11.24px. PC 1280×800 — 동일 2줄 · 넘침 0 · 겹침 0px². 4개국어(en/ja/zh) 로컬 실측 모두 1줄·겹침 0px².
+  - **NXT 실패 폴백 검수**: `/nxt/market`을 `{ok:false}`로 대체 → `KRX 15.61조 NXT 연결 대기` 2줄 · 통합/가짜 숫자 0 · JS 예외 0.
+- **버전 4.12.17** — `app.js`·`v480_widgets.js`·`v483_report.js`·`sw.js` `ml-v4.12.17` · 전 `?v=4.12.17` · 공지사항 최상단 v4.12.17. **워커 v1.9.24 → v1.9.25** · **v4.12.16(a3b6311) 대비 SEO 자산·`v480_widgets.css`·`v483_report.css` diff 0 · v4.12.13 SVG 아이콘 · v4.12.14 루나·레오 19.9초 루프 자산 · v4.12.15 기도 자리 · v4.12.16 선물 괄호 티커 1줄 유지**.
+- **검수 `tests/verify_v41217.py`** — 로컬 **PASS 81 · FAIL 0** · 라이브 **PASS 60 · FAIL 0**(2026-12-21 21:17~21:18, `https://marketlive.kr/` · 커밋 `b4bf8bb`) · JS 예외 0 · 자사/워커 4xx/5xx 0 — 결과 `screenshots/v41217-local-report.json` · `v41217-live-report.json`.
+  - 스크린샷: `v41217-local-home-mob-turnover.png` · `v41217-live-home-mob-turnover.png` · `v41217-local-home-pc-turnover.png` · `v41217-live-home-pc-turnover.png`.
+
 ## v4.12.16 📈 미국 지수 CFD 4종 목록 제목에 인베스팅 괄호 티커 복원 — 390px 한 줄 고정 (2026-12-21)
 
 ![v4.12.16 라이브 — 시장 → 선물: S&P500 (US 500)·나스닥100 (US TECH 100)·다우 (US 30)·러셀2000 (US 2000) 한 줄 제목 + [CFD] 실시간 두 줄 카드](screenshots/v41216-live-fut-list.png)
