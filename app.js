@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.12.20';   /* v4.11.6 · 🌃 시그니엘 60층 실사 한강 파노라마 + 창밖 모션·장중 날씨·3D 시차 + 🌃 창밖 뷰 보기 · 🔐 풀화면 관제센터(#admin) · 📷 홈 카드 미니 캡처 5곳 */   /* v4.11.4 · 🌐 marketlive.kr 전수 교체(정식 오픈 슬림 배너) · ⚙️ 설정 문의 카드 이동+관리자 숨김 · 🔠 보통 글씨 한 단계 확대 · 🛡️ P0 데이터 신뢰 수정(코스피200 선물 기준·휴장 배지·이상값 주의·뉴스 건수·추천 관심종목) */
+const VERSION = 'v4.12.21';   /* v4.12.21 · 📷 매매동향 공유 카드 — 코스피·코스닥·코스피200 선물 3단 누적 선차트 · 글씨체는 앱 기본 FONT(Pretendard) 원복 */   /* v4.11.6 · 🌃 시그니엘 60층 실사 한강 파노라마 + 창밖 모션·장중 날씨·3D 시차 + 🌃 창밖 뷰 보기 · 🔐 풀화면 관제센터(#admin) · 📷 홈 카드 미니 캡처 5곳 */   /* v4.11.4 · 🌐 marketlive.kr 전수 교체(정식 오픈 슬림 배너) · ⚙️ 설정 문의 카드 이동+관리자 숨김 · 🔠 보통 글씨 한 단계 확대 · 🛡️ P0 데이터 신뢰 수정(코스피200 선물 기준·휴장 배지·이상값 주의·뉴스 건수·추천 관심종목) */
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 /* v4.12.10 · 짧은 슬롯(홈 퀵카드·상세 부제 등)용 — it.short 가 있으면 그것 (예: US 500 · CFD) */
@@ -10324,35 +10324,81 @@ function miniCapPayload(kind) {
     const mk = (nm, d) => d ? { name: nm, date: trDate(d.d), vals: [['개인', trAmt(d.p)], ['외국인', trAmt(d.f)], ['기관', trAmt(d.o)]] } : null;
     const rows = [mk('코스피', D.kospi), mk('코스닥', D.kosdaq), mk('코스피200 선물', D.fut)].filter(Boolean);
     if (!rows.length) return null;
-    /* v4.12.18 · 캡처 카드 개편 — 거래대금 2줄 + 선택 시장 시간대별 누적 선차트 + 요약 */
+    /* v4.12.21 · 캡처 카드 — 코스피 · 코스닥 · 코스피200 선물 3단 시간대별 누적 선차트 */
     const key = (MKT_TREND.sel === 'kosdaq' || MKT_TREND.sel === 'fut') ? MKT_TREND.sel : 'kospi';
     const selName = key === 'fut' ? '코스피200 선물' : key === 'kosdaq' ? '코스닥' : '코스피';
     const curD = D[key] || D.kospi || D.kosdaq || D.fut || null;
-    const rowsFor = MKT_TREND.rows[key] || (curD ? [curD] : []);
-    const rawI = MKT_TREND.intra && MKT_TREND.intra[key];
-    let pts = [];
-    try { pts = (rawI && rawI.pts && rawI.pts.length) ? trEffPts(key, rowsFor, rawI) : []; } catch (_) { pts = []; }
+    const charts = TR_MKTS.map(([k, nm]) => {
+      const rawI = MKT_TREND.intra && MKT_TREND.intra[k];
+      let pts = [];
+      try {
+        if (rawI && rawI.pts && rawI.pts.length) {
+          const dk = D[k] || null;
+          const rowsFor = MKT_TREND.rows[k] || (dk ? [dk] : []);
+          const fin = trFinalized(k, MKT_TREND.phase, rawI);
+          pts = fin ? trFinalIntra(k, rawI.pts, rowsFor) : rawI.pts;
+        }
+      } catch (_) { pts = []; }
+      return {
+        key: k, name: nm, fut: k === 'fut',
+        pts: (pts || []).map((x) => ({ hm: String(x.hm || String(x.t || '').replace(':', '')).padStart(4, '0'), p: x.p, f: x.f, o: x.o })),
+      };
+    });
     const futS = futSessionNow().s;
     const badge = key === 'fut' ? (futS === 'day' ? '실시간' : futS === 'night' ? '야간장' : '주간장 마감')
       : (MKT_TREND.phase === 'open' ? '실시간' : MKT_TREND.phase === 'pre' ? '장전' : '장마감');
+    const bars = ['kospi', 'kosdaq', 'fut'].map((k) => { const x = D[k]; return x ? { key: k, p: x.p, f: x.f, o: x.o } : null; }).filter(Boolean);
     return {
       rows: rows, sel: key, selName: selName,
       date: (curD && curD.d) ? trMMDD(curD.d) : '', badge: badge,
       turnover: trTvPayload(),
-      chart: { pts: (pts || []).map((x) => ({ hm: String(x.hm || ''), p: x.p, f: x.f, o: x.o })), fut: key === 'fut' },
-      bars: curD ? [{ p: curD.p, f: curD.f, o: curD.o }] : [],
+      charts: charts,
+      chart: charts[key === 'fut' ? 2 : key === 'kosdaq' ? 1 : 0],
+      bars: bars,
     };
   }
   return null;
 }
+/* v4.12.21 · 공유 카드 3단 선차트 — 캡처 직전 KOSPI·KOSDAQ·FUT 3개 시간대별 시계열을 모두 확보
+   (이미 메모리에 오늘 값이 있으면 재사용, 없으면 워커에서 Promise.all 로 빠르게 보충) */
+async function ensureTrendIntraAll() {
+  if (!MKT_TREND.data) { try { await loadMktTrend(true); } catch (_) {} }
+  const today = kstToday();
+  const miss = TR_MKTS.filter(([k]) => {
+    const x = MKT_TREND.intra && MKT_TREND.intra[k];
+    return !(x && x.date === today && Array.isArray(x.pts) && x.pts.length);
+  });
+  if (!miss.length) return true;
+  try {
+    const res = await Promise.all(miss.map(([, , m]) =>
+      mlApiJSON(`/kis/trend/market?market=${m}&days=14`, 16000).catch(() => null)));
+    let phase = MKT_TREND.phase;
+    res.forEach((j, i) => {
+      if (!j) return;
+      const [k] = miss[i];
+      let ni = null;
+      if (k === 'fut') ni = futIntraNorm(j.intraday);
+      else if (j.intraday && Array.isArray(j.intraday.pts)) ni = { date: j.intraday.date || today, src: j.intraday.src || '', pts: j.intraday.pts };
+      const m = ni ? trIntraApply(k, ni) : null;
+      if (m && m.pts.length) { const o = {}; o[k] = m; MKT_TREND.intra = Object.assign({}, MKT_TREND.intra, o); }
+      if (Array.isArray(j.rows) && j.rows.length) { const o = {}; o[k] = j.rows; MKT_TREND.rows = Object.assign({}, MKT_TREND.rows, o); }
+      const dn = mktTrendParse(j);
+      if (dn) { const o = {}; o[k] = dn; MKT_TREND.data = Object.assign({}, MKT_TREND.data || {}, o); }
+      if (j.phase) phase = j.phase;
+    });
+    if (phase) MKT_TREND.phase = phase;
+    return true;
+  } catch (_) { return false; }
+}
 function bindMiniCap() {
   if (document.documentElement.dataset.mlMinicap === '1') return;
   document.documentElement.dataset.mlMinicap = '1';
-  document.addEventListener('click', (e) => {
+  document.addEventListener('click', async (e) => {
     const b = e.target && e.target.closest ? e.target.closest('[data-minicap]') : null; if (!b) return;
     const kind = b.getAttribute('data-minicap');
     if (kind === 'hangang' || kind === 'kimchi') return;    /* v480 위젯이 자기 카드로 직접 캡처 */
     e.preventDefault();
+    if (kind === 'trend') { try { await ensureTrendIntraAll(); } catch (_) {} }
     const p = miniCapPayload(kind);
     if (!p) { toast('캡처할 값이 아직 없어요'); return; }
     try { if (window.__ML_MINI_CAP && window.__ML_MINI_CAP.show) window.__ML_MINI_CAP.show(kind, p); } catch (_) {}

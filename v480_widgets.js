@@ -82,7 +82,7 @@ window.__ML_SVG = function (name, cls, size) {
 (function () {
   'use strict';
 
-  const VERSION = '4.12.20';
+  const VERSION = '4.12.21';
   const ICO = (n, c, s) => window.__ML_SVG(n, c, s);
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
@@ -3793,8 +3793,6 @@ window.__ML_SVG = function (name, cls, size) {
      공용 · 결과 이미지 카드 (ctx.captureElement 가 없을 때 쓰는 내장 렌더러)
      ══════════════════════════════════════════════════════════════════ */
   const FONT = '"Pretendard", "Pretendard Variable", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Segoe UI", sans-serif';
-  /* v4.12.20 · 매매동향 공유 카드 숫자·영문 자간 정상화 — 라틴/숫자 우선 폰트(Roboto·Helvetica Neue·Arial), 한글은 다음 폴백 */
-  const FONT_NUM = '"Roboto", "Helvetica Neue", "Liberation Sans", Arial, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
   function drawCard(opts) {
     const W = 720, PAD = 44, ROW = 46;
     const rows = opts.rows || [];
@@ -4177,10 +4175,14 @@ window.__ML_SVG = function (name, cls, size) {
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.12.20';
+  const NOTICE_LATEST = '4.12.21';
   const NOTICE_LS = 'ml.noticeReadVer';
   /* v4.12.1 · 📢 공지사항 간소화 — 버전마다 큰 소식 2~4줄만, 쉬운 말로(개발 용어 0) · 4개국어 [한국어, English, 中文, 日本語] */
   const NOTICES = [
+    { ver: "v4.12.21", date: "2026.12.21", t: ["📷 매매동향 공유 카드 — 코스피·코스닥·코스피200 선물 3단 선차트", "📷 Trading-activity share card — 3 stacked charts: KOSPI, KOSDAQ & KOSPI 200 futures", "📷 买卖动向分享卡 — KOSPI·KOSDAQ·KOSPI200期货三段折线图", "📷 売買動向シェアカード — コスピ・コスダック・コスピ200先物の3段折れ線グラフ"], it: [
+      ["공유 카드 아래에 코스피·코스닥·코스피200 선물의 오늘 시간대별 누적 순매수 선차트가 3단으로 나란히 들어갔어요. 코스피·코스닥은 09:00~15:30, 선물은 08:45~15:45까지 한눈에 보여요.", "The share card now stacks today's cumulative net-buying line charts in three tiers — KOSPI, KOSDAQ and KOSPI 200 futures (09:00–15:30 for KOSPI·KOSDAQ, 08:45–15:45 for futures).", "分享卡下方新增三段折线图，从上到下依次是KOSPI、KOSDAQ、KOSPI200期货的今日各时段累计净买入（KOSPI·KOSDAQ 09:00~15:30，期货 08:45~15:45）。", "シェアカードの下に、コスピ・コスダック・コスピ200先物の本日時間帯別累積純買いの折れ線グラフが3段で並びました。コスピ・コスダックは09:00〜15:30、先物は08:45〜15:45まで一目でわかります。"],
+      ["글씨체는 앱과 똑같은 기본 글씨로 되돌렸어요. 세 차트는 같은 좌우 기준선과 똑같은 간격으로 맞췄고, 데이터가 아직 없는 차트는 '데이터 준비 중' 한 줄로 표시해요.", "The typeface is back to the app's own default font. All three charts share the same left and right baselines and even spacing, and a chart with no data yet shows a single 'Preparing data' line.", "字体恢复为与应用一致的默认字体。三张图使用相同的左右基准线与等距排列，暂无数值的图表只显示一行“准备数据中”。", "文字はアプリと同じ標準フォントに戻しました。3つのグラフは左右の基準線と余白を揃え、データがまだないグラフは「データ準備中」の1行だけ表示します。"],
+    ] },
     { ver: "v4.12.20", date: "2026.12.21", t: ["📷 매매동향 공유 카드 — 거래대금 5컬럼 표 · 기준선·여백 통일", "📷 Trading-activity share card — 5-column turnover table, aligned baselines & spacing", "📷 买卖动向分享卡 — 成交额5列对照表 · 基准线与间距统一", "📷 売買動向シェアカード — 売買代金5列の表・基準線と余白を統一"], it: [
       ["공유 카드의 거래대금이 '등락·KRX·NXT·통합' 5컬럼 표로 바뀌었어요. 제목 줄 아래에 열 이름이 있고, 코스피·코스닥 숫자가 각 열 오른쪽 끝에 0px 오차로 딱 맞춰지며 통합은 골드로 강조돼요. NXT가 연결되지 않으면 빈칸 없이 — 로 표시해요.", "Turnover in the share card is now a five-column table (Chg · KRX · NXT · Total). Column titles sit under the header, KOSPI and KOSDAQ numbers line up exactly at each column's right edge, and Total is highlighted in gold. If NXT isn't connected, the cell shows — instead of a blank.", "分享卡中的成交额改为“涨跌 · KRX · NXT · 合计”五列对照表。标题下方显示列名，KOSPI 与 KOSDAQ 的数字在各列右端精确对齐，合计以金色强调。若 NXT 未连接，则显示 — 而不留空。", "シェアカードの売買代金が「騰落・KRX・NXT・合計」の5列表に変わりました。タイトルの下に列名が並び、コスピ・コスダックの数字は各列の右端にぴったり揃い、合計はゴールドで強調されます。NXT が未接続のときは空欄にせず — と表示します。"],
       ["카드 전체의 왼쪽·오른쪽 기준선과 위아래 여백을 하나의 규칙(섹션 24px · 구분선 위아래 14px · 박스 안쪽 18px)으로 맞추고, 숫자와 영문 글자 간격을 고르게 정리했어요.", "The whole card now follows one spacing rule — 24px between sections, 14px above and below dividers, 18px inside the box — with even spacing for numbers and Latin letters.", "整张卡的左右基准线和上下间距统一为一套规则（区块间24px、分隔线上下14px、框内18px），数字与英文的字距也整理得更均匀。", "カード全体の左右の基準線と上下の余白を一つの規則（セクション間24px・区切り線の上下14px・ボックス内18px）に揃え、数字と英字の字間も均一に整えました。"],
@@ -26692,14 +26694,15 @@ window.__ML_SVG = function (name, cls, size) {
     const stepV = miniTrendAxisMax(maxAbs / 2);
     const axisTop = Math.max(stepV, Math.ceil(maxAbs / stepV - 1e-9) * stepV);
     /* v4.12.20 · Y축 라벨은 왼쪽 기준선 L 에서 시작하고, 플롯은 라벨 너비만큼만 밀고 오른쪽 끝은 R 에 딱 붙인다(padR 0) */
+    /* v4.12.21 · 폰트는 앱 기본(FONT — Pretendard 우선) 그대로 */
     const yLabs = [axisTop, 0, -axisTop].map((v) => (v > 0 ? '+' : v < 0 ? '-' : '') + fmt(Math.round(Math.abs(v)), 0));
-    g.font = '700 8.5px ' + FONT_NUM;
+    g.font = '700 8.5px ' + FONT;
     const labW = Math.max(...yLabs.map((t) => g.measureText(t).width));
     const padL = Math.ceil(labW) + 6, padR = 0;
     const plotW = w - padL - padR, plotH = h - top - bottom, zero = top + plotH / 2;
     const yOf = (v) => zero - ((isNum(v) ? v : 0) / axisTop) * (plotH / 2 - 2);
     const xOf = (m) => padL + ((Math.max(minM, Math.min(maxM, m)) - minM) / (maxM - minM)) * plotW;
-    g.textAlign = 'left'; g.font = '700 8.5px ' + FONT_NUM;
+    g.textAlign = 'left'; g.font = '700 8.5px ' + FONT;
     [axisTop, 0, -axisTop].forEach((v, vi) => {
       const yy = y + Math.round(yOf(v)) + 0.5;
       g.strokeStyle = v === 0 ? 'rgba(148,163,184,.42)' : 'rgba(148,163,184,.18)';
@@ -26709,7 +26712,7 @@ window.__ML_SVG = function (name, cls, size) {
       g.fillStyle = '#6f7c92';
       g.fillText(yLabs[vi], x, yy + 3);
     });
-    g.font = '700 8px ' + FONT_NUM; g.fillStyle = '#6f7c92';
+    g.font = '700 8px ' + FONT; g.fillStyle = '#6f7c92';
     ticks.forEach(([m, lb, al]) => {
       const tx = x + xOf(m);   /* v4.12.19 · x 오프셋 포함 — 15:30 세로선과 데이터 끝점 ● x 일치 */
       g.strokeStyle = 'rgba(148,163,184,.20)'; g.lineWidth = 1;
@@ -26731,40 +26734,21 @@ window.__ML_SVG = function (name, cls, size) {
     });
     return list.length;
   }
-  /* 선차트 점이 2개 미만일 때 — 선택 시장 오늘 값 3주체 가로 막대 */
-  function miniTrendBars(g, x, y, w, h, row) {
-    const items = [['개인', row && row.p, '#FBBF24'], ['외국인', row && row.f, '#F6465D'], ['기관', row && row.o, '#38BDF8']];
-    const max = Math.max(1, ...items.map((it) => Math.abs(num(it[1]))));
-    const rowH = Math.min(26, (h - 14) / 3);
-    items.forEach((it, i) => {
-      const cy = y + 16 + i * rowH + rowH / 2;
-      g.textAlign = 'left'; g.font = '750 9.5px ' + FONT_NUM; g.fillStyle = it[2];
-      g.fillText(it[0], x, cy + 3);
-      const bx = x + 44, bw = w - 44 - 66, half = bw / 2, mid = bx + half;
-      capRound(g, bx, cy - 6, bw, 12, 6); g.fillStyle = 'rgba(148,163,184,.13)'; g.fill();
-      if (isNum(it[1])) {
-        const len = Math.max(2, Math.min(half, (Math.abs(it[1]) / max) * half));
-        capRound(g, it[1] >= 0 ? mid : mid - len, cy - 6, len, 12, 5); g.fillStyle = it[2]; g.fill();
-      }
-      g.fillStyle = 'rgba(148,163,184,.55)'; g.fillRect(Math.round(mid), cy - 8, 1, 16);
-      g.textAlign = 'right'; g.font = '800 9.5px ' + FONT_NUM; g.fillStyle = '#f7efdd';
-      g.fillText((it[1] > 0 ? '+' : '') + fmt(it[1], 0), x + w, cy + 3);
-      g.textAlign = 'left';
-    });
-  }
 
   /* ══════════════════════════════════════════════════════════════════
-     v4.12.20 · 📊 실시간 투자자 매매동향 공유 카드 — 디자이너 기준선·리듬 통일
+     v4.12.21 · 📊 실시간 투자자 매매동향 공유 카드 — 코스피 · 코스닥 · 코스피200 선물 3단 누적 선차트
      · 좌우 기준선 L = PAD(22) · R = W - PAD(410): 모든 섹션이 정확히 L·R 에 정렬
-     · 상하 리듬 상수: 섹션 간 SEC=24 · 구분선 위/아래 DIVP=14 · 박스 내부 BOXPX=24 / BOXPY=18
+     · 상하 리듬 상수: 섹션 간 SEC=24 · 구분선 위/아래 DIVP=14 · 박스 내부 BOXPX=24 / BOXPY=18 · 차트 단 사이 CHG=18
      · 거래대금 박스 = 등간격 5컬럼 표(헤더 1줄 + 데이터 2줄) · 통합 골드 강조 · 빈칸은 —
-     · 숫자·영문은 숫자 우선 폰트(FONT_NUM)로 자간 정상화, letterSpacing 0px 명시
+     · 폰트는 앱 기본 폰트(FONT — Pretendard 우선) 그대로 · letterSpacing 0px · 고정 우측 정렬 앵커
+     · 3단 차트: 1단 코스피(우측 상단 범례 1회) · 2단 코스닥 · 3단 코스피200 선물 (데이터 없으면 '데이터 준비 중' 1줄)
      ══════════════════════════════════════════════════════════════════ */
   function miniTrendCard(d) {
     d = d || {};
     const W = 432, PAD = 22, L = PAD, R = W - PAD, inner = R - L;
     const SEC = 24, DIVP = 14, BOXPX = 24, BOXPY = 18, GAP_IN = 5, ROW_GAP = 5;
-    const FF = FONT_NUM;
+    const CH_H = 110, CHG = 18, CH_TITLE_GAP = 8, CH_NODATA_H = 24;
+    const FF = FONT;
     const fnt = (w, s) => w + ' ' + s + 'px ' + FF;
     const mc = document.createElement('canvas').getContext('2d');
     const ink = (w, s, str) => {
@@ -26791,12 +26775,26 @@ window.__ML_SVG = function (name, cls, size) {
     const sub = '(억원)' + (meta.length ? ' · ' + meta.join(' · ') : '');
     const rows = Array.isArray(d.rows) ? d.rows : [];
     const tv = Array.isArray(d.turnover) ? d.turnover.slice(0, 2) : [];
-    const pts = (d.chart && Array.isArray(d.chart.pts)) ? d.chart.pts : [];
-    const fut = !!(d.chart && d.chart.fut);
     const selName = String(d.selName || '코스피');
     const note = '0선 위 + 순매수 · 아래 − 순매도. 개인 · 외국인 · 기관 순매수 금액이에요.';
     const footNote = 'market-live-trend';
     const cUp = '#ff6b7a', cDown = '#6aa8ff', cFlat = '#c9c1ad';
+
+    /* ── 3단 선차트 데이터 — 코스피 · 코스닥 · 코스피200 선물 ── */
+    const CH_DEFS = [['kospi', '코스피', false], ['kosdaq', '코스닥', false], ['fut', '코스피200 선물', true]];
+    const chIn = d.charts || {};
+    const chSrc = (key) => {
+      if (Array.isArray(chIn)) { const f = chIn.find((x) => x && x.key === key); if (f) return f; }
+      else if (chIn && chIn[key]) return chIn[key];
+      /* 구버전 payload(선택 시장 chart 하나) 호환 — 그 시장 자리에만 */
+      if (d.chart && String(d.sel || 'kospi') === key) return d.chart;
+      return null;
+    };
+    const charts = CH_DEFS.map(([key, nm2, isFut]) => {
+      const src = chSrc(key) || {};
+      const pts = Array.isArray(src.pts) ? src.pts : [];
+      return { key: key, name: String(src.name || nm2), fut: isFut, pts: pts };
+    });
 
     /* ── 헤더 계측 (브랜드 기준 y=38 · 제목 80 · 부제 102) ── */
     const HDR_BRAND_Y = 38, HDR_TITLE_Y = 80, HDR_SUB_Y = 102;
@@ -26859,13 +26857,21 @@ window.__ML_SVG = function (name, cls, size) {
     const boxBot = bCur + BOXPY;
     const boxH = boxBot - boxTop;
 
-    /* ── 선차트 섹션 계측 ── */
-    const chSecTop = boxBot + SEC;
-    const chTitleFit = fit(selName + ' · 오늘 시간대별 누적 순매수', inner - 100, 11, 800, 8.5);
-    const cti = ink(800, chTitleFit.size, chTitleFit.text);
-    const chTitleBase = chSecTop + cti.a, chTitleBot = chTitleBase + cti.d;
-    const CH_H = 110;
-    const chTop = chTitleBot + 8, chBot = chTop + CH_H;
+    /* ── 3단 선차트 섹션 계측 — 각 단: 타이틀 + 차트(110) · 단 사이 18 대칭 ── */
+    let chCur = boxBot + SEC;
+    const chSecs = [];
+    charts.forEach((c, i) => {
+      const withLeg = i === 0;                     /* 미니 범례는 1단 타이틀 우측에 1회만 */
+      const tf2 = fit(c.name + ' · 오늘 시간대별 누적 순매수', inner - (withLeg ? 100 : 0), 11, 800, 8.5);
+      const cti = ink(800, tf2.size, tf2.text);
+      const tBase = chCur + cti.a, tBot = tBase + cti.d;
+      const has = c.pts.length >= 2;
+      const cTop = tBot + CH_TITLE_GAP;
+      const cBot = cTop + (has ? CH_H : CH_NODATA_H);
+      chSecs.push({ c: c, fit: tf2, base: tBase, top: cTop, bot: cBot, has: has, withLeg: withLeg });
+      chCur = cBot + CHG;
+    });
+    const chBot = chSecs[chSecs.length - 1].bot;
 
     /* ── 안내문 계측 ── */
     const nl = (note ? wrapLines(note, inner, 650, 11.5) : []).slice(0, 2);
@@ -26975,20 +26981,28 @@ window.__ML_SVG = function (name, cls, size) {
       });
     }
 
-    /* 5) 선차트 — 타이틀 L ↔ 범례 R · 차트 L~R · 15:30 세로선 = 끝점 ● x 일치 */
-    g.textAlign = 'left'; g.fillStyle = '#ffe7b0'; g.font = fnt(800, chTitleFit.size);
-    g.fillText(chTitleFit.text, L, chTitleBase);
-    let lgX = R;
-    g.textAlign = 'right'; g.font = fnt(700, 8.5);
-    [['기관', '#38BDF8'], ['외국인', '#F6465D'], ['개인', '#FBBF24']].forEach(([lb, col]) => {
-      g.fillStyle = '#a89b7f'; g.fillText(lb, lgX, chTitleBase);
-      lgX -= g.measureText(lb).width + 4;
-      g.beginPath(); g.fillStyle = col; g.arc(lgX - 3, chTitleBase - 3, 3, 0, Math.PI * 2); g.fill();
-      lgX -= 14;
+    /* 5) 3단 선차트 — 1단 코스피(타이틀 L ↔ 범례 R) · 2단 코스닥 · 3단 코스피200 선물 · 단 사이 18 */
+    chSecs.forEach((s) => {
+      g.textAlign = 'left'; g.fillStyle = '#ffe7b0'; g.font = fnt(800, s.fit.size);
+      g.fillText(s.fit.text, L, s.base);
+      if (s.withLeg) {
+        let lgX = R;
+        g.textAlign = 'right'; g.font = fnt(700, 8.5);
+        [['기관', '#38BDF8'], ['외국인', '#F6465D'], ['개인', '#FBBF24']].forEach(([lb, col]) => {
+          g.fillStyle = '#a89b7f'; g.fillText(lb, lgX, s.base);
+          lgX -= g.measureText(lb).width + 4;
+          g.beginPath(); g.fillStyle = col; g.arc(lgX - 3, s.base - 3, 3, 0, Math.PI * 2); g.fill();
+          lgX -= 14;
+        });
+        g.textAlign = 'left';
+      }
+      if (s.has) {
+        miniTrendChart(g, L, s.top, inner, CH_H, s.c.pts, { fut: s.c.fut });
+      } else {
+        g.textAlign = 'left'; g.fillStyle = '#8a7a57'; g.font = fnt(650, 11);
+        g.fillText('데이터 준비 중', L, s.top + 12);
+      }
     });
-    g.textAlign = 'left';
-    if (pts.length >= 2) miniTrendChart(g, L, chTop, inner, CH_H, pts, { fut: fut });
-    else miniTrendBars(g, L, chTop, inner, CH_H, (Array.isArray(d.bars) && d.bars[0]) || { p: 0, f: 0, o: 0 });
 
     /* 6) 안내문 — L */
     if (nl.length) {
@@ -27014,7 +27028,7 @@ window.__ML_SVG = function (name, cls, size) {
     const lines = [icon + ' ' + title + ' · ' + sub];
     rows.forEach((mr) => lines.push((mr.name || '') + ' ' + (mr.date || '') + ' — ' + (mr.vals || []).map((x) => x[0] + ' ' + x[1]).join(' · ')));
     tv.forEach((r) => lines.push(String(r.name || '') + ' ' + String(r.pct || '') + ' — ' + String(r.txt || '')));
-    lines.push(selName + ' · 오늘 시간대별 누적 순매수 ' + (pts.length >= 2 ? pts.length + '개 구간' : '데이터 없음'));
+    charts.forEach((c) => lines.push(c.name + ' · 오늘 시간대별 누적 순매수 ' + (c.pts.length >= 2 ? c.pts.length + '개 구간' : '데이터 준비 중')));
     if (note) lines.push(note);
     lines.push('🌐 marketlive.kr');
     return { cv: cv, name: name, text: lines.join('\n') };
