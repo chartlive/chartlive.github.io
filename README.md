@@ -26,6 +26,7 @@
 - **`icons/og-share.png`**: 739,891B → **289,834B(283KB)** — imagequant 192색 팔레트(디더링) 재인코딩, 1200×630 유지, 원본 대비 RMSE 1.54로 화질 손실 사실상 없음(JPEG q90 2.34보다 우수). `og-banner.png`도 동일 압축.
 - **`robots.txt`**: `Daumoa`(다음)·`Bingbot` 명시 허용 추가 · **`sitemap.xml`**: 색인 대상 아닌 쿼리 URL 7개(`?nav=…`) 제거, 정적 6개 URL만, `lastmod` 2026-12-21 갱신.
 - **버전 4.12.8** — `app.js`/`v480_widgets.js`/`v483_report.js`/`sw.js` `ml-v4.12.8`, 전 `?v=4.12.8`, 공지사항 최상단 v4.12.8(4개국어).
+- **IndexNow**: 루트 `cbdf27cb493d4bba9fa615091a4a63c5.txt`(키 파일) + `tools/indexnow_ping.py` 추가 — 배포 후 사이트맵 6개 URL을 `api.indexnow.org`(202)·`bing.com/indexnow`(200)에 제출 완료(Bing·Yandex·Seznam·Naver 등 IndexNow 파트너 공유).
 - ⚠️ 4대 검색엔진 색인 재요청(구글 서치콘솔·네이버 서치어드바이저·Bing Webmaster·다음 검색등록)은 브라우저 사용량 한도 소진으로 이번 커밋에서는 미완료.
 
 ## v4.12.7 📈 종목 AI 종합 분석 다이어트 — 점수 뜻 한눈에 · 핵심 4줄 코멘트 · 중장기+단기 2단 추세선 · 2× 초고화질(2160px) (2026-12-21, `052c44a`)
