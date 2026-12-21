@@ -1,0 +1,510 @@
+{
+ "pass": [
+  "버전 4.12.10 — app·v480_widgets·v483_report·sw ml-v4.12.10·?v=4.12.10·manifest",
+  "[정적] en/index.html — ?v=4.12.10 쿼리 · 이전 4.12.9 없음",
+  "[정적] ja/index.html — ?v=4.12.10 쿼리 · 이전 4.12.9 없음",
+  "[정적] zh/index.html — ?v=4.12.10 쿼리 · 이전 4.12.9 없음",
+  "[정적] about.html — ?v=4.12.10 쿼리 · 이전 4.12.9 없음",
+  "[정적] privacy.html — ?v=4.12.10 쿼리 · 이전 4.12.9 없음",
+  "sw.js v4.12.10 주석 · 캐시 ml-v4.12.10",
+  "공지사항 NOTICE_LATEST 4.12.10 · v4.12.10 공지 4개국어 2줄",
+  "[공지] v4.12.10 항목 — 제목 4개국어 · 본문 2줄 × 4개국어 {'t': 4, 'rows': [4, 4]}",
+  "[SEO 유지] robots.txt 존재",
+  "[SEO 유지] sitemap.xml 존재",
+  "[SEO 유지] icons/og-share.png 존재",
+  "[SEO 유지] cbdf27cb493d4bba9fa615091a4a63c5.txt 존재",
+  "[SEO 유지] v4.12.8 기준(8fbfe5b) 대비 robots·sitemap·og-share·IndexNow 키 diff 0",
+  "[SEO 유지] index.html JSON-LD/meta description 유지 · about.html FAQPage 유지",
+  "[A] ITEMS — S&P500 (US 500 · CFD) · 나스닥100 (US TECH 100 · CFD) · 다우 (US 30 · CFD) · 러셀2000 (US 2000 · CFD)",
+  "[A] ITEMS 4종에 '선물'·'Futures'·3월물 표기 0 · short 슬롯 'US 500 · CFD' / 'US TECH 100 · CFD'",
+  "[A] 만기월 제거 — contractMonthOf/cmOf 가 cfd·src inv 를 null 로 (3월물 배지 0)",
+  "[A] loadInvestingFutures — cm/cmT/contract 제거 · 기준 시각(ts) 유지",
+  "[A] CFD 출처·기준 시각 문구 — '인베스팅닷컴 CFD 기준' · hmsKst(HH:MM:SS) · 카드(r-cfd)·상세(dCfd)·차트(qsrc inv)",
+  "[A] 상세 통계 — CFD 는 계약·만기 없이 기준/출처/갱신(HH:MM:SS) · 시세 상태 라벨 실시간/마감",
+  "[A] 홈 퀵카드 = 짧은 슬롯(nmShort) · 공유문 '미국 지수 CFD (인베스팅닷컴)' 분리 · AI 컨텍스트 cfd 기준·시각",
+  "[A] 4개국어 i18n — NAMES(zh/ja) CFD 라벨 · DESC 4개국어 CFD · '인베스팅닷컴 CFD 기준' 4개국어",
+  "[A] 워커 rptUsFutures — CFD 라벨(US TECH 100 · CFD / US 500 · CFD) · 기준 시각(초) · Yahoo 폴백은 CME 표기",
+  "[A] 워커 rptMetrics — CFD 라벨 + sub '인베스팅닷컴 CFD 기준 · HH:MM:SS' · 프롬프트 '선물' 금지",
+  "[A] 리포트 카드(프론트) — '미국 지수 CFD' 제목 · 짧은 이름(나스닥100 (US TECH 100·CFD))",
+  "[B2] 기울기 단일 판정 — aiSlopeBand/aiSlopeWord · aiTrend.slopeBand 반환 · aiTipText 는 aiSlopeWord(d.slope) (d.slopeBand 제거)",
+  "[B1] 비관통 접선 — TOL 0.006 · pickLine2(intact 우선 → broken) · breakI · 피벗 중요도 · trendMid(보조 dedup) · 최대 3선",
+  "[B1] 그리기 — 돌파/이탈 지점에서 멈춤(drawTrend endI=breakI) · 돌파/이탈 칩(drawBreak) · 장기/중기/단기 범례",
+  "[B] i18n — 장기/중기/돌파/이탈 4개국어 · '장기·중기·단기 추세선 · 지지/저항' 4개국어",
+  "[B] 코멘트 문구 '장기 ○○ 추세 상단 돌파' (ko/en/zh/ja)",
+  "[C1] 초성 공용 매칭 choHit — 전역(matchItem)·미장(usStkFiltered)·코인(coinViewRows) + 워커 stkKrShape(stkChosung)",
+  "[C1] 주식 검색 placeholder 에 초성 안내(국장/미장) + i18n 4개국어",
+  "[C2] 전역 검색 ✕ — 검색어 있으면 지우기 / 비어 있으면 닫기(closeSearch → 직전 화면) · 항상 노출 · aria-label 전환",
+  "[C3] 첫 클릭 유실 차단 — #view-home·#list pointerdown→pointerup 위임(HOME_PTR·LIST_PTR) · click 폴백 700ms 가드 · renderHome 시그니처 캐시",
+  "[C4] 코인 검색+정렬 — COIN_SORTS 4종 · coinBarHtml(#coinQ·#coinQClear) · coinViewRows(이름·티커·초성) · coinPaintView(부분 갱신) · /coin/caps",
+  "[C4] i18n — 상승률 순/하락률 순/코인 시총 불러오는 중…/코인 검색 4개국어",
+  "[C5] 모바일 탭 잘림 — .tabs.fade-l/.fade-r 마스크 페이드 + ≤400px 탭 여백 축소 + updateTabsFade(buildTabs·scroll·resize·selectTab)",
+  "[worker] /health v1.9.24 · site 4.12.10 · ai/kv true",
+  "[worker] /investing/futures — US 500·US TECH 100 CFD 4종 (값 유지)",
+  "[worker] /stocks/kr 초성 'ㅅㅅ' → 삼성전자 포함 12건",
+  "[worker] /stocks/kr 코드 005930 검색 유지",
+  "[worker] /coin/caps 시총 맵 ok · 497종 · BTC 1,000조 이상 · src=cmc",
+  "[live] 앱 버전 v4.12.10 로드",
+  "[live] A 시장 목록 — esf 'S&P500 (US 500 · CFD)' · nqf '나스닥100 (US TECH 100 · CFD)' · CFD 배지 · 기준 시각",
+  "[live] A 시장 목록 — esf/nqf/ymf/rtyf 에 '선물'·'3월물' 잔존 0 (다우·러셀 CFD 라벨 포함)",
+  "[live] A 값 유지 — 앱 카드 값 = 인베스팅닷컴 CFD(/investing/futures) 그대로 · src=인베스팅 · 만기월 없음 (CME·Yahoo 아님)",
+  "[live] A 상세 헤더 — 'US 500 · CFD · 인베스팅닷컴 CFD 기준 · HH:MM:SS' · CFD 배지",
+  "[live] A 상세 통계 — 기준(인베스팅닷컴 CFD 기준)·출처·갱신(HH:MM:SS) · 계약·만기 없음",
+  "[live] A 차트 푸터 — '인베스팅닷컴 CFD · ○봉 · ○개 · 인베스팅닷컴 CFD 기준 · HH:MM:SS' (또는 로딩 전 라벨)",
+  "[live] A 홈 퀵카드 — esf 'US 500 · CFD' 짧은 이름 · 'S&P500 선물' 표기 0 (홈 보드는 ndx 현물 지수 사용)",
+  "[live] B1 이수스페셜티케미컬 — 추세선 4개 전부 비관통(허용 0.6% 이내) · 돌파선은 breakI 에서 멈춤",
+  "[live] B1 이수스페셜티케미컬 — 돌파 표시: broken 선 breakI=첫 침범 지점·그 뒤 침범 있음 / 유효 선 끝까지 침범 0",
+  "[live] B1 이수스페셜티케미컬 — 장기 상단선 앵커 {'p1': 131800, 'p2': 92900, 'broken': True} · broken=True",
+  "[live] B1 이수 — 코멘트 '장기 하락 추세 상단 돌파' (돌파 사실 반영)",
+  "[live] B2 이수스페셜티케미컬 — 기울기 +5.50% → '상승' (band up) · 모달 팁·코멘트·PNG 요약(aiTipText) 100% 일치 · '보합' 오표기 0",
+  "[live] B 이수스페셜티케미컬 — 2× 리포트 PNG 2160×4737 · 금색 추세선 픽셀 5610개 · 파일 저장",
+  "[live] B1 삼성전자 — 추세선 4개 전부 비관통(허용 0.6% 이내) · 돌파선은 breakI 에서 멈춤",
+  "[live] B1 삼성전자 — 돌파 표시: broken 선 breakI=첫 침범 지점·그 뒤 침범 있음 / 유효 선 끝까지 침범 0",
+  "[live] B1 삼성전자 — 장기 상단선 앵커 {'p1': 374500, 'broken': False} · broken=False",
+  "[live] B2 삼성전자 — 기울기 -1.46% → '하락' (band down) · 모달 팁·코멘트·PNG 요약(aiTipText) 100% 일치 · '보합' 오표기 0",
+  "[live] B 삼성전자 — 2× 리포트 PNG 2160×4803 · 금색 추세선 픽셀 1316개 · 파일 저장",
+  "[live] B1 원익홀딩스 — 추세선 4개 전부 비관통(허용 0.6% 이내) · 돌파선은 breakI 에서 멈춤",
+  "[live] B1 원익홀딩스 — 돌파 표시: broken 선 breakI=첫 침범 지점·그 뒤 침범 있음 / 유효 선 끝까지 침범 0",
+  "[live] B1 원익홀딩스 — 장기 상단선 앵커 {'p1': 37300, 'p2': 36850, 'broken': False} · broken=False",
+  "[live] B1 원익 — 추세선 최대 3선 이내(티어 ['long', 'short']) · 장기(37,300→36,850) + 단기 채널 · 차트 밖으로 잘리는 선 0",
+  "[live] B2 원익홀딩스 — 기울기 -1.68% → '하락' (band down) · 모달 팁·코멘트·PNG 요약(aiTipText) 100% 일치 · '보합' 오표기 0",
+  "[live] B 원익홀딩스 — 2× 리포트 PNG 2160×4665 · 금색 추세선 픽셀 5672개 · 파일 저장",
+  "[live] C1 주식 목록(국장) 초성 'ㅅㅅ' → 31건 · 삼성전자 포함",
+  "[live] C1 주식 목록(미장) 초성 'ㅇㅂ' → 3건 · 엔비디아 포함 · placeholder 초성 안내",
+  "[live] C2 전역 검색 ✕ 1차 — 검색어 있을 때: 지우기(입력 비움·검색 화면 유지·라벨 '지우기')",
+  "[live] C2 전역 검색 ✕ 2차 — 비어 있을 때: 검색 패널 닫고 직전 화면(home) 복귀",
+  "[live] C3 홈 선물(CFD) 카드 10회 연속 첫 클릭 → 10/10 즉시 열림",
+  "[live] C3 자동 갱신 시뮬레이션 — renderHome 이 사이에 끼어도 포인터 위임으로 열림 · #hQuick 시그니처 캐시(노드 유지)",
+  "[live] C3 시장 목록 행 — renderList 로 DOM 이 바뀌는 순간에도 포인터 위임으로 열림",
+  "[live] C4 코인 탭 — 정렬 칩 4종(시총순/상승률/하락률/거래대금) + 검색창 · 기본 거래대금 순 · 307종",
+  "[live] C4 코인 검색 — 초성 'ㅂㅌ' → 비트코인 포함 · 티커 'BTC' → 비트코인 · 이름 '비트코인' → 비트코인 · 지우기 → 전체 복원",
+  "[live] C4 코인 정렬 — 상승률(최고 25.39% 맨 위·내림차순) / 하락률(최저 -15.59% 맨 위·오름차순) + 제목 전환",
+  "[live] C4 코인 시총순 — 시총 맵 497종 로드 · 비트코인·이더리움·테더 순 · 행에 '시총 ○○조' 칩 · 제목 '시총순'",
+  "[live] C4 거래대금 순 복귀 — 제목 '거래대금 순' · 상위 ['btc', 'cu:O', 'usdt']",
+  "[live] C5 탭 스크롤 페이드 — 390px 에서 넘침(818>390) · 시작 fade-r · 끝 fade-l(양끝 페이드)",
+  "[live] C5 활성 탭 가시성 — '🏦 채권' 탭 좌우 303~368px (뷰포트 390 안)",
+  "[live] 모바일 JS 예외 0 · 자사 4xx/5xx 0"
+ ],
+ "fail": [],
+ "time": "2026-12-21 17:59:21",
+ "base": "https://marketlive.kr/",
+ "detail": {
+  "live": {
+   "ai": {
+    "457190": {
+     "lines": [
+      {
+       "i1": 13,
+       "p1": 131800,
+       "i2": 127,
+       "p2": 92900,
+       "k": -341.2280701754386,
+       "broken": true,
+       "breakI": 158,
+       "end": 158,
+       "tier": "long",
+       "side": "hi",
+       "maxExc": 0.57,
+       "brkExc": 2.89,
+       "brkCalc": 158,
+       "brkAfter": true
+      },
+      {
+       "i1": 78,
+       "p1": 44400,
+       "i2": 145,
+       "p2": 57000,
+       "k": 188.0597014925373,
+       "broken": false,
+       "breakI": -1,
+       "end": 175,
+       "tier": "long",
+       "side": "lo",
+       "maxExc": 0,
+       "brkCalc": -1,
+       "brkAfter": false
+      },
+      {
+       "i1": 137,
+       "p1": 78000,
+       "i2": 161,
+       "p2": 91700,
+       "k": 570.8333333333334,
+       "broken": false,
+       "breakI": -1,
+       "end": 175,
+       "tier": "short",
+       "side": "hi",
+       "maxExc": 0,
+       "brkCalc": -1,
+       "brkAfter": false
+      },
+      {
+       "i1": 145,
+       "p1": 57000,
+       "i2": 165,
+       "p2": 71000,
+       "k": 700,
+       "broken": false,
+       "breakI": -1,
+       "end": 175,
+       "tier": "short",
+       "side": "lo",
+       "maxExc": 0,
+       "brkCalc": -1,
+       "brkAfter": false
+      }
+     ],
+     "slope": 5.503105590062107,
+     "slopeBand": "up",
+     "slopeWord": "상승",
+     "trendTip": "MA5 89,500원 · MA20 84,930원 · 20일선 이격 +8.91% · 20일선 기울기 +5.50% 상승",
+     "hiLast": 76521.05263157895,
+     "loLast": 62641.79104477612,
+     "dir": "down",
+     "sup": {
+      "p": 91700,
+      "src": "swH"
+     },
+     "res": {
+      "p": 92900,
+      "src": "swH"
+     },
+     "hasMid": false,
+     "midUse": null,
+     "vclass": null,
+     "overall": 62,
+     "bars": 176,
+     "itemId": "kr_457190",
+     "png": {
+      "w": 2160,
+      "h": 4737,
+      "name": "market-live-ai-kr_457190-20261221-1758.png",
+      "bytes": 1944704,
+      "path": "/workspace/projects/chartlive-site/screenshots/v41210-live-report-457190.png"
+     }
+    },
+    "005930": {
+     "lines": [
+      {
+       "i1": 50,
+       "p1": 374500,
+       "i2": 123,
+       "p2": 279500,
+       "k": -1301.3698630136987,
+       "broken": false,
+       "breakI": -1,
+       "end": 175,
+       "tier": "long",
+       "side": "hi",
+       "maxExc": 0,
+       "brkCalc": -1,
+       "brkAfter": false
+      },
+      {
+       "i1": 5,
+       "p1": 198200,
+       "i2": 157,
+       "p2": 166000,
+       "k": -211.8421052631579,
+       "broken": false,
+       "breakI": -1,
+       "end": 175,
+       "tier": "long",
+       "side": "lo",
+       "maxExc": 0,
+       "brkCalc": -1,
+       "brkAfter": false
+      },
+      {
+       "i1": 138,
+       "p1": 249000,
+       "i2": 164,
+       "p2": 210500,
+       "k": -1480.7692307692307,
+       "broken": false,
+       "breakI": -1,
+       "end": 175,
+       "tier": "short",
+       "side": "hi",
+       "maxExc": 0,
+       "brkCalc": -1,
+       "brkAfter": false
+      },
+      {
+       "i1": 157,
+       "p1": 166000,
+       "i2": 172,
+       "p2": 166700,
+       "k": 46.666666666666664,
+       "broken": false,
+       "breakI": -1,
+       "end": 175,
+       "tier": "short",
+       "side": "lo",
+       "maxExc": 0,
+       "brkCalc": -1,
+       "brkAfter": false
+      }
+     ],
+     "slope": -1.4606014875498508,
+     "slopeBand": "down",
+     "slopeWord": "하락",
+     "trendTip": "MA5 178,180원 · MA20 182,830원 · 20일선 이격 +1.52% · 20일선 기울기 -1.46% 하락",
+     "hiLast": 211828.76712328766,
+     "loLast": 162186.84210526315,
+     "dir": "down",
+     "sup": {
+      "p": 182830,
+      "src": "ma20"
+     },
+     "res": {
+      "p": 203500,
+      "src": "swL"
+     },
+     "hasMid": false,
+     "midUse": null,
+     "vclass": null,
+     "overall": 74,
+     "bars": 176,
+     "itemId": "samsung",
+     "png": {
+      "w": 2160,
+      "h": 4803,
+      "name": "market-live-ai-samsung-20261221-1758.png",
+      "bytes": 1945048,
+      "path": "/workspace/projects/chartlive-site/screenshots/v41210-live-report-005930.png"
+     }
+    },
+    "030530": {
+     "lines": [
+      {
+       "i1": 19,
+       "p1": 37300,
+       "i2": 156,
+       "p2": 36850,
+       "k": -3.2846715328467155,
+       "broken": false,
+       "breakI": -1,
+       "end": 175,
+       "tier": "long",
+       "side": "hi",
+       "maxExc": 0,
+       "brkCalc": -1,
+       "brkAfter": false
+      },
+      {
+       "i1": 0,
+       "p1": 12795.31059322034,
+       "i2": 175,
+       "p2": 13737.78651771957,
+       "k": 5.385576711424169,
+       "broken": false,
+       "breakI": -1,
+       "end": 175,
+       "tier": "long",
+       "side": "lo",
+       "maxExc": 0,
+       "brkCalc": -1,
+       "brkAfter": false
+      },
+      {
+       "i1": 156,
+       "p1": 36850,
+       "i2": 168,
+       "p2": 34500,
+       "k": -195.83333333333334,
+       "broken": false,
+       "breakI": -1,
+       "end": 175,
+       "tier": "short",
+       "side": "hi",
+       "maxExc": 0,
+       "brkCalc": -1,
+       "brkAfter": false
+      },
+      {
+       "i1": 134,
+       "p1": 21600,
+       "i2": 171,
+       "p2": 28800,
+       "k": 194.59459459459458,
+       "broken": false,
+       "breakI": -1,
+       "end": 175,
+       "tier": "short",
+       "side": "lo",
+       "maxExc": 0.41,
+       "brkCalc": -1,
+       "brkAfter": false
+      }
+     ],
+     "slope": -1.6756626117779727,
+     "slopeBand": "down",
+     "slopeWord": "하락",
+     "trendTip": "MA5 31,150원 · MA20 30,513원 · 20일선 이격 +2.58% · 20일선 기울기 -1.68% 하락",
+     "hiLast": 36787.59124087591,
+     "loLast": 13737.78651771957,
+     "dir": "flat",
+     "sup": {
+      "p": 30675.25,
+      "src": "poc"
+     },
+     "res": {
+      "p": 34500,
+      "src": "swH"
+     },
+     "hasMid": false,
+     "midUse": null,
+     "vclass": null,
+     "overall": 61,
+     "bars": 176,
+     "itemId": "kr_030530",
+     "png": {
+      "w": 2160,
+      "h": 4665,
+      "name": "market-live-ai-kr_030530-20261221-1759.png",
+      "bytes": 1846082,
+      "path": "/workspace/projects/chartlive-site/screenshots/v41210-live-report-030530.png"
+     }
+    }
+   },
+   "c1": {
+    "krN": 31,
+    "kr0": [
+     "삼성전자 KOSPI 005930 반도체·AI NXT 애프터 시총 1084조 4,847억 거래대금 3조 5,527억 185,600원 ▲ 7,500 +4.21%",
+     "삼성전자우 KOSPI 005935 반도체·AI 시총 129조 7,434억 거래대금 7,593억 161,800원 ▲ 9,300 +6.10%",
+     "삼성전기 KOSPI 009150 반도체·AI NXT 애프터 시총 74조 6,190억 거래대금 4,185억 999,000원 ▲ 22,000 +2.25%",
+     "삼성바이오로직스 KOSPI 207940 바이오 NXT 애프터 시총 66조 4,314억 거래대금 846억 1,367,000원 ▼ 10,000 -0.73%"
+    ],
+    "usN": 3,
+    "us0": [
+     "엔비디아 US NVDA 반도체 시총 $3.39T 거래대금 $41.2B $141.22 ▲ 3.45 +2.50%",
+     "애브비 US ABBV 소비·헬스케어 시총 $504.1B 거래대금 $2.5B $285.17 ▲ 0.29 +0.10%",
+     "뱅크오브아메리카 US BAC 금융·결제 시총 $321.3B 거래대금 $3.2B $46.56 ▲ 0.45 +0.98%"
+    ],
+    "ph": "미국 주식 이름·티커·초성 검색 (예: 엔비디아, NVDA, ㅇㅂ)"
+   },
+   "c2": {
+    "s1": {
+     "label": "지우기",
+     "hidden": false,
+     "nav": "search",
+     "val": "삼성",
+     "res": false
+    },
+    "s2": {
+     "label": "검색 닫기",
+     "hidden": false,
+     "nav": "search",
+     "val": "",
+     "focused": true
+    },
+    "s3": {
+     "nav": "home",
+     "searchHidden": true,
+     "homeHidden": false
+    }
+   },
+   "c3": {
+    "ok": 10,
+    "tries": 10,
+    "detail": [],
+    "sameNode": true,
+    "midRender": true,
+    "rowId": "kospi200f",
+    "listMidRender": true
+   },
+   "c4": {
+    "chips": [
+     "시총순",
+     "상승률",
+     "하락률",
+     "거래대금"
+    ],
+    "title0": "암호화폐 · 업비트 · 거래대금 순 LIVE?",
+    "total": 307,
+    "hasQ": true,
+    "cho": [
+     "비트코인",
+     "빅타임",
+     "월드리버티파이낸셜",
+     "아비트럼",
+     "액시스로보틱스",
+     "비트코인캐시",
+     "그래비티토큰",
+     "비트텐서",
+     "비토르토큰",
+     "비트토렌트",
+     "비트코인에스브이",
+     "그래비티",
+     "볼타",
+     "코박토큰",
+     "월드리버티파이낸셜유에스디"
+    ],
+    "tk": [
+     "비트코인"
+    ],
+    "name": [
+     "비트코인",
+     "비트코인캐시",
+     "비트코인에스브이"
+    ],
+    "cleared": 307,
+    "upTitle": "암호화폐 · 업비트 · 상승률 순 LIVE?",
+    "upFirst": 25.39,
+    "upSorted": true,
+    "downTitle": "암호화폐 · 업비트 · 하락률 순 LIVE?",
+    "downFirst": -15.59,
+    "downSorted": true,
+    "capN": 497,
+    "capTitle": "암호화폐 · 업비트 · 시총순 LIVE?",
+    "capRows": [
+     {
+      "id": "btc",
+      "name": "비트코인",
+      "cap": "시총 1220조 2,854억"
+     },
+     {
+      "id": "eth",
+      "name": "이더리움",
+      "cap": "시총 244조 2,588억"
+     },
+     {
+      "id": "usdt",
+      "name": "테더",
+      "cap": "시총 226조 9,839억"
+     },
+     {
+      "id": "cu:USDC",
+      "name": "유에스디코인",
+      "cap": "시총 92조 5,130억"
+     }
+    ],
+    "valTitle": "암호화폐 · 업비트 · 거래대금 순 LIVE?",
+    "val0": [
+     "btc",
+     "cu:O",
+     "usdt"
+    ]
+   },
+   "c5": {
+    "r0": {
+     "cls": "tabs fade-r",
+     "sw": 818,
+     "cw": 390,
+     "sl": 0
+    },
+    "r1": {
+     "cls": "tabs fade-l",
+     "sl": 428
+    },
+    "active": "🏦 채권",
+    "left": 303,
+    "right": 368,
+    "vw": 390,
+    "tabsRight": 390,
+    "clsAfter": "tabs fade-l"
+   }
+  }
+ }
+}

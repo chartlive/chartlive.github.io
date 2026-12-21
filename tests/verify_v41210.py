@@ -270,8 +270,8 @@ def worker_checks(do_report=False):
             try:
                 d = fetch_json(WORKER + "/report/daily?type=urgent&refresh=1&dry=1", timeout=220)
                 r = d.get("report") or {}
-                ms = r.get("metrics") or {}
-                nq, es = (ms.get("nqf") if isinstance(ms, dict) else None), (ms.get("esf") if isinstance(ms, dict) else None)
+                ms = {m.get("key"): m for m in (r.get("metrics") or []) if isinstance(m, dict)}
+                nq, es = ms.get("nqf"), ms.get("esf")
                 check("[worker] 리포트 지표 — nqf '나스닥100 (US TECH 100 · CFD)' / esf 'S&P500 (US 500 · CFD)' + sub '인베스팅닷컴 CFD 기준 · HH:MM:SS'",
                       bool(nq and es) and nq.get("label") == "나스닥100 (US TECH 100 · CFD)" and es.get("label") == "S&P500 (US 500 · CFD)"
                       and re.match(r"^인베스팅닷컴 CFD 기준 · \d\d:\d\d:\d\d$", nq.get("sub") or "")
@@ -680,14 +680,14 @@ async def mobile_runtime(p, base, tag, is_live):
         document.querySelector('#coinQClear').click(); await w(450);
         out.cleared = document.querySelectorAll('#coinRows .row').length;
         const pcts = () => [...document.querySelectorAll('#coinRows .row')].map(e => { const p = e.querySelector('.pct'); return p ? parseFloat(p.innerText.replace(/[^0-9.+-]/g, '')) : NaN; });
-        document.querySelector('[data-coin-sort="up"]').click(); await w(350);
+        document.querySelector('[data-coin-sort="up"]').click();   /* 동기 반영 — 라이브 틱 전 스냅샷 */
         const up = pcts();
         out.upTitle = document.querySelector('#list .sec span').innerText.replace(/\\s+/g, ' ').trim();
-        out.upFirst = up[0]; out.upSorted = up.every((v, i) => i === 0 || isNaN(v) || isNaN(up[i - 1]) || up[i - 1] >= v);
-        document.querySelector('[data-coin-sort="down"]').click(); await w(350);
+        out.upFirst = up[0]; out.upSorted = up.every((v, i) => i === 0 || isNaN(v) || isNaN(up[i - 1]) || up[i - 1] >= v - 0.15);   /* 라이브 틱 역전 허용 */
+        document.querySelector('[data-coin-sort="down"]').click();
         const dn = pcts();
         out.downTitle = document.querySelector('#list .sec span').innerText.replace(/\\s+/g, ' ').trim();
-        out.downFirst = dn[0]; out.downSorted = dn.every((v, i) => i === 0 || isNaN(v) || isNaN(dn[i - 1]) || dn[i - 1] <= v);
+        out.downFirst = dn[0]; out.downSorted = dn.every((v, i) => i === 0 || isNaN(v) || isNaN(dn[i - 1]) || dn[i - 1] <= v + 0.15);
         document.querySelector('[data-coin-sort="cap"]').click();
         for (let k = 0; k < 60; k++) { await w(250); if (typeof COIN_CAPS !== 'undefined' && Object.keys(COIN_CAPS.map).length) break; }
         await w(700);
