@@ -1024,6 +1024,13 @@ window.ML_I18N_DATA = {
     ['코인 시총 불러오는 중…', 'Loading coin market caps…', '正在加载币种市值…', 'コインの時価総額を読み込み中…'],
     ['코인 검색', 'Search coins', '搜索币种', 'コイン検索'],
     ['미국 지수 CFD는 인베스팅닷컴 CFD 기준(현물지수 기반 파생)이고, 차트도 인베스팅닷컴 CFD 봉이에요. CME 실물 선물(ES·NQ)과 값이 달라요.', 'US index CFDs use Investing.com CFD quotes (derived from spot indices), and the chart uses Investing.com CFD candles. Values differ from CME futures (ES·NQ).', '美股指数CFD以Investing.com CFD为准（基于现货指数衍生），图表也是Investing.com CFD K线，与CME实物期货（ES·NQ）价格不同。', '米国指数CFDはInvesting.com CFD基準（現物指数ベース）で、チャートもInvesting.com CFDのローソク足です。CME先物（ES・NQ）とは値が異なります。'],
+    /* ── v4.12.17 · 코스피·코스닥 거래대금 (KRX / NXT / 통합) ── */
+    ['통합', 'Total', '合计', '合計'],
+    ['지연', 'Delayed', '延迟', '遅延'],
+    ['NXT 연결 대기', 'NXT pending', 'NXT 等待中', 'NXT 接続待ち'],
+    ['KRX 연결 대기', 'KRX pending', 'KRX 等待中', 'KRX 接続待ち'],
+    ['거래대금을 불러오는 중…', 'Loading trading value…', '正在加载成交额…', '売買代金を読み込み中…'],
+    ['KRX(정규+시간외+애프터) · NXT(프리+메인+애프터) 기준 · 언론 15:30 정규장 보도치와 다를 수 있어요', 'KRX (regular + after-hours + after-market) · NXT (pre + main + after) basis · may differ from press figures at the 15:30 regular close', '以 KRX（正规+时间外+盘后）· NXT（盘前+主板+盘后）为基准 · 可能与媒体 15:30 正规市场报道值不同', 'KRX（通常+時間外+アフター）・NXT（プレ+メイン+アフター）基準・報道の15:30通常取引の数値と異なる場合があります'],
   ],
 
   /* 지표 이름 — [ForexFactory 영문, 한국어, 中文, 日本語]. 표에 없으면 영문 그대로 보여준다 */

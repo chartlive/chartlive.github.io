@@ -3078,3 +3078,43 @@ main{
 /* 색 점 — 최신 색 원 이모지 대신 CSS 원 */
 .ml-dot{ display:inline-block; width:.68em; height:.68em; border-radius:50%; vertical-align:.02em; margin:0 .08em; box-shadow:0 0 0 1px rgba(255,255,255,.14) inset; flex:0 0 auto; }
 .ml-dot.green{ background:#22c55e; } .ml-dot.red{ background:#ef4444; } .ml-dot.blue{ background:#3b82f6; } .ml-dot.orange{ background:#f7931a; } .ml-dot.yellow{ background:#eab308; }
+
+/* ═════════ v4.12.17 · 코스피·코스닥 거래대금 스트립 (KRX / NXT / 통합) — 📊 실시간 투자자 매매동향 카드 안 ═════════
+   · 시장마다 한 줄 — 왼쪽: 시장+등락률 · 오른쪽: KRX 15.61조 · NXT 7.44조 → 통합 23.05조 (골드 강조)
+   · 390px 모바일·1280px PC 모두 1줄 유지 · 넘치면 글씨만 살짝 줄어듦(말줄임 없음) · 다크+골드 톤 */
+.trt{
+  margin:0 0 8px; padding:7px 9px 6px; border-radius:10px;
+  background:var(--card-2); border:1px solid var(--line);
+  display:flex; flex-direction:column; gap:4px; min-width:0;
+}
+.trt-row{ display:flex; align-items:baseline; gap:6px; min-width:0; height:18px; line-height:18px; }
+.trt-m{ flex:0 0 auto; display:inline-flex; align-items:baseline; gap:4px; white-space:nowrap; }
+.trt-m b{ font-size:11.5px; font-weight:800; color:var(--tx); letter-spacing:-.3px; }
+.trt-m em{ font-style:normal; font-size:10.5px; font-weight:800; font-variant-numeric:tabular-nums; letter-spacing:-.2px; }
+.trt-m em.up{ color:var(--up); }
+.trt-m em.down{ color:var(--down); }
+.trt-m em.flat{ color:var(--tx-3); }
+.trt-v{
+  flex:1 1 auto; min-width:0; display:inline-flex; align-items:baseline; justify-content:flex-end; gap:3px;
+  white-space:nowrap; overflow:hidden; font-size:10.5px; font-weight:700; color:var(--tx-2);
+  letter-spacing:-.25px; font-variant-numeric:tabular-nums;
+}
+.trt-v b{ font-weight:800; color:var(--tx); }
+.trt-v .trt-k{ color:var(--tx-3); }
+.trt-v .trt-k b{ color:var(--tx); }
+.trt-v i{ font-style:normal; color:var(--tx-3); }
+.trt-v .trt-t{ color:var(--gold); }
+.trt-v .trt-t b{ color:var(--gold); }
+.trt-v .trt-w{
+  font-size:9.5px; font-weight:700; color:var(--tx-3);
+  background:color-mix(in srgb, var(--tx-3) 14%, transparent);
+  border:1px solid color-mix(in srgb, var(--tx-3) 26%, transparent);
+  border-radius:999px; padding:0 5px; line-height:15px;
+}
+.trt-note{ margin:1px 0 0; font-size:9px; line-height:1.45; color:var(--tx-3); letter-spacing:-.15px; word-break:keep-all; }
+:lang(en) .trt-v, :lang(zh) .trt-v{ font-size:10px; letter-spacing:-.2px; }
+:lang(ja) .trt-v{ font-size:9.8px; }
+@media (max-width:359px){
+  .trt-v{ font-size:9.5px; }
+  .trt-m b{ font-size:11px; }
+}

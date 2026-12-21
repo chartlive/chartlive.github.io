@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.12.16';   /* v4.11.6 · 🌃 시그니엘 60층 실사 한강 파노라마 + 창밖 모션·장중 날씨·3D 시차 + 🌃 창밖 뷰 보기 · 🔐 풀화면 관제센터(#admin) · 📷 홈 카드 미니 캡처 5곳 */   /* v4.11.4 · 🌐 marketlive.kr 전수 교체(정식 오픈 슬림 배너) · ⚙️ 설정 문의 카드 이동+관리자 숨김 · 🔠 보통 글씨 한 단계 확대 · 🛡️ P0 데이터 신뢰 수정(코스피200 선물 기준·휴장 배지·이상값 주의·뉴스 건수·추천 관심종목) */
+const VERSION = 'v4.12.17';   /* v4.11.6 · 🌃 시그니엘 60층 실사 한강 파노라마 + 창밖 모션·장중 날씨·3D 시차 + 🌃 창밖 뷰 보기 · 🔐 풀화면 관제센터(#admin) · 📷 홈 카드 미니 캡처 5곳 */   /* v4.11.4 · 🌐 marketlive.kr 전수 교체(정식 오픈 슬림 배너) · ⚙️ 설정 문의 카드 이동+관리자 숨김 · 🔠 보통 글씨 한 단계 확대 · 🛡️ P0 데이터 신뢰 수정(코스피200 선물 기준·휴장 배지·이상값 주의·뉴스 건수·추천 관심종목) */
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 /* v4.12.10 · 짧은 슬롯(홈 퀵카드·상세 부제 등)용 — it.short 가 있으면 그것 (예: US 500 · CFD) */
@@ -346,6 +346,8 @@ const state = {
   sparkAt: {},
   reorder: false,      // v4.4.0 · 종목 순서 편집 모드
   catSel: 'watch',     // v4.5.0 · 순서 편집 바에서 고른 상단 탭(◀ ▶ 로 옮긴다)
+  krxTv: {},           // v4.12.17 · 국내 지수 누적 거래대금(KRX 당일 전체) — { kospi:{v,at}, kosdaq:{v,at} } · 네이버 지수 polling 응답에서 저장(추가 호출 0)
+  nxt: null,           // v4.12.17 · NXT 시장 거래대금 — 워커 /nxt/market (30초 · 장외 180초 폴링)
 };
 /* v4.10.5 · 자동 갱신 기본 주기 = 5초 (수동은 0) — 마이그레이션 결과를 바로 저장 */
 const AUTO_REFRESH_MS = 5000;
@@ -1139,6 +1141,17 @@ function applyNaver(datas, kind) {
       id = it ? it.id : (etfAll.codeId[code] || krAll.codeId[code] || ('kx:' + code));
     }
     if (!id) continue;
+    /* v4.12.17 · 코스피·코스닥 누적 거래대금(KRX 당일 전체 — 정규+시간외+애프터마켓) 저장.
+       이미 5초마다 받는 네이버 지수 polling 응답의 accumulatedTradingValueRaw 를 버리지 않고 살린다(추가 호출 0). */
+    if (kind === 'idx' && (id === 'kospi' || id === 'kosdaq')) {
+      let tv = d.accumulatedTradingValueRaw != null ? num(d.accumulatedTradingValueRaw) : NaN;
+      if (!(tv > 0) && d.accumulatedTradingValue != null) {
+        const s0 = String(d.accumulatedTradingValue).replace(/,/g, '');
+        const n0 = parseFloat(s0);
+        if (Number.isFinite(n0)) tv = /백만/.test(s0) ? n0 * 1e6 : n0;
+      }
+      if (tv > 0) state.krxTv[id] = { v: tv, at: d.localTradedAt || '' };
+    }
     let nx = nxtParse(d);
     /* v4.12.3 · 응답에 overMarketPriceInfo 가 일시 누락돼도 같은 세션 OPEN nx(15분 내)가 있으면 종가로 떨어뜨리지 않는다 */
     if (!nx) {
@@ -1204,6 +1217,38 @@ function krIdxFromCnbc() {
     if (cur && cur.src === '네이버' && cur.ts && Date.now() - cur.ts < 120000) continue;
     state.quotes[id] = Object.assign({}, s, { src:'CNBC', delayed:true });
   }
+}
+/* ═════════ v4.12.17 · 🤝 NXT(넥스트레이드) 시장 전체 거래대금 — 워커 /nxt/market ═════════
+   · 워커가 nextrade.co.kr refreshMarketData.do 를 중계(30초 Edge 캐시 · 장외 180초 · 실패 시 직전 성공값 stale)
+   · 실패해도 화면 깨짐 없이 KRX만 깔끔하게 표시한다(가짜 숫자 반환 금지). */
+function nxtFeedOpen() {
+  const t = tzClock(TZ.KR);
+  return !t.weekend && t.mins >= 480 && t.mins < 1200;   /* 08:00~20:00 KST — 프리·메인·애프터 */
+}
+let nxtBusy = false;
+async function loadNxtMarket() {
+  if (nxtBusy) return;
+  nxtBusy = true;
+  try {
+    const j = await getJSON(CF_PROXY + '/nxt/market', 12000);
+    if (j && j.ok && j.kospi && j.kosdaq) {
+      state.nxt = {
+        ok: true, stale: !!j.stale,
+        kospi: num(j.kospi.v), kosdaq: num(j.kosdaq.v), total: num(j.total),
+        dd: String(j.dd || ''), time: String(j.time || ''), creTime: String(j.creTime || ''), allDt: String(j.allDt || ''),
+        ts: j.ts || Date.now(), at: Date.now(),
+      };
+    } else if (state.nxt && state.nxt.ok) {
+      state.nxt.stale = true;   /* 직전 성공값 유지(지연 표시) */
+    } else {
+      state.nxt = { ok: false, err: String((j && j.error) || 'nxt'), at: Date.now() };
+    }
+  } catch (e) {
+    if (state.nxt && state.nxt.ok) state.nxt.stale = true;
+    else state.nxt = { ok: false, err: String((e && e.message) || e), at: Date.now() };
+  } finally { nxtBusy = false; }
+  try { paintTurnover(); } catch (_) {}
+  if (state.nav === 'home' && !$('#hTurnover') && MKT_TREND.data) { try { renderMktTrend(); } catch (_) {} }
 }
 
 /* ── 소스 3. 코인 — 업비트 단독 (v4.8.21 · 빗썸 폴백 제거) ─────────────
@@ -4656,6 +4701,7 @@ const SRC = {
   spark:   { last:0, min:120000,lock:false, fails:0, next:0 },
   ov:      { last:0, min:30000, lock:false, fails:0, next:0 },   // v4.9.5 · 주말·야간 해외 추정가(워커 캐시 10초)
   okx:     { last:0, min:30000, lock:false, fails:0, next:0 },   // v4.10.4 · OKX 현물 USDT 보조 시세(SPOT 티커 전체 · 30초)
+  nxt:     { last:0, min:30000, lock:false, fails:0, next:0 },   // v4.12.17 · NXT 시장 거래대금(워커 30초 캐시 · 장외 180초)
 };
 let tickCount = 0;
 
@@ -4715,6 +4761,7 @@ function run(key, fn, force) {
     : key === 'kis' ? Math.max(12000, refreshMs())   // KIS는 호출 제한이 있어 배경 갱신은 12초에 한 번
     : key === 'coin' ? (wsHealthy() ? Math.max(30000, refreshMs()) : refreshMs()) // WS 정상이면 REST는 보험용
     : key === 'ov' ? (okxWsHealthy() ? Math.max(60000, refreshMs()) : s.min)     // v4.10.5 · OKX SWAP WS 정상이면 REST는 60초 보험용
+    : key === 'nxt' ? (nxtFeedOpen() ? 30000 : 180000)                           // v4.12.17 · NXT 거래대금 — 장중 30초 · 장외 180초
     : s.min;
   if (!force && now - s.last < floor) return;
   s.lock = true;
@@ -4747,6 +4794,8 @@ async function tick(force) {
   if (state.tab === 'etf' || (sheetOpen && CH.item && CH.item.cat === 'etf') || state.watch.some((id) => id.indexOf('etf_') === 0)) run('etf', () => loadEtfKr(), force);
   /* v4.9.5 · 🌙 주말·야간 해외 추정가 — 홈·국장을 보는 동안 30초마다 */
   if (state.nav === 'home' || (state.tab === 'stk' && stkView.market === 'KR' && state.nav === 'market')) run('ov', () => loadOvRef(), force);
+  /* v4.12.17 · 🤝 코스피·코스닥 NXT 거래대금 — 홈·국장을 보는 동안 30초(장외 180초)마다 */
+  if (state.nav === 'home' || (state.tab === 'stk' && stkView.market === 'KR' && state.nav === 'market')) run('nxt', () => loadNxtMarket(), force);
   /* v4.8.29 · 국내 주식 목록 — 🏢 주식(국장) 탭·⭐담은 국내주식·국내주식 상세 시트를 보고 있을 때만 */
   if ((state.tab === 'stk' && stkView.market === 'KR') || (sheetOpen && CH.item && CH.item.id && CH.item.id.indexOf('kr_') === 0) || state.watch.some((id) => id.indexOf('kr_') === 0)) run('kr', () => loadStocksKr(), force);
 
@@ -11313,6 +11362,7 @@ function flashOnChange(el, p) {
 }
 function paintHome() {
   if (state.nav !== 'home') return;
+  try { paintTurnover(); } catch (_) {}   /* v4.12.17 · 거래대금 스트립 — KRX 는 5초마다 제자리 갱신 */
   const ovd = $$('.ov-diff');
   if (ovd.length) { const dt = ovDiffFutTxt(); ovd.forEach((el) => { if (el.textContent !== dt) el.textContent = dt; }); }
   $$('#hTkTrack .tk-i').forEach((el) => {
@@ -12235,6 +12285,77 @@ function trSelRow() {
     + (isFut ? futModeTabsHtml(MKT_TREND.futMode, 'data-futm') : '')
     + ((!isFut || MKT_TREND.futMode === 'day') ? viewRow : '');
 }
+/* ═════════ v4.12.17 · 코스피·코스닥 거래대금 스트립 — KRX(네이버 지수 누적) + NXT(/nxt/market) → 통합 ═════════
+   · KRX: 이미 5초마다 받는 네이버 지수 polling 의 accumulatedTradingValueRaw (추가 호출 0)
+     기준 = 정규장(09:00~15:30) + 시간외 종가매매 + KRX 애프터마켓(16:00~20:00) — 당일 전체
+   · NXT: 워커 /nxt/market (30초 캐시 · 장외 180초) — 프리(08:00~08:50)+메인(09:00~15:20)+애프터(15:40~20:00)
+   · 통합 = KRX + NXT (앱에서 합산) · NXT 실패 시 KRX만 깔끔하게 표시(가짜 숫자 0) */
+function krxTvOf(id) {
+  const a = state.krxTv && state.krxTv[id];
+  return (a && a.v > 0) ? a : null;
+}
+function trJo(v) {
+  if (!isNum(v) || v <= 0) return '';
+  return (v / 1e12).toFixed(2) + homeT('조');
+}
+function trTvDate(at) {
+  if (!at) return '';
+  const s = String(at);
+  return /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(0, 10).replace(/-/g, '') : s.replace(/[^0-9]/g, '').slice(0, 8);
+}
+function trTvSig() {
+  const k = krxTvOf('kospi'), q = krxTvOf('kosdaq'), n = state.nxt;
+  const qk = state.quotes.kospi, qq = state.quotes.kosdaq;
+  const p2 = (x) => isNum(x && x.pc) ? x.pc.toFixed(2) : '';
+  return [k ? Math.round(k.v) : 0, k ? k.at : '', q ? Math.round(q.v) : 0, q ? q.at : '',
+    (n && n.ok) ? Math.round(n.kospi) : 0, (n && n.ok) ? Math.round(n.kosdaq) : 0,
+    (n && n.ok) ? n.dd : '', (n && n.ok) ? (n.stale ? 1 : 0) : 0,
+    p2(qk), p2(qq)].join('|');
+}
+function trTvRowHtml(id, nmKey) {
+  const T = homeT;
+  const q = state.quotes[id];
+  const pcTxt = isNum(q && q.pc) ? pctText(q.pc) : '–';
+  const pcCls = isNum(q && q.pc) ? dirOf(q.pc) : 'flat';
+  const k = krxTvOf(id);
+  const n = (state.nxt && state.nxt.ok) ? state.nxt : null;
+  const nv = n ? (id === 'kospi' ? n.kospi : n.kosdaq) : NaN;
+  const kOk = !!(k && k.v > 0), nOk = !!(n && nv > 0);
+  /* 기준일(YYYYMMDD)이 다르면 합산하지 않는다 — 예: 장전엔 KRX 가 전일 값, NXT 가 당일 프리마켓일 수 있음 */
+  const sameDay = !!(kOk && nOk && trTvDate(k.at) && trTvDate(k.at) === String(n.dd || ''));
+  let vals;
+  if (kOk && nOk && sameDay) {
+    vals = `<span class="trt-k">KRX <b>${trJo(k.v)}</b></span><i class="trt-sep">·</i>`
+      + `<span class="trt-k">NXT <b>${trJo(nv)}</b></span><i class="trt-arr">→</i>`
+      + `<span class="trt-t">${T('통합')} <b>${trJo(k.v + nv)}</b></span>`;
+  } else if (kOk) {
+    vals = `<span class="trt-k">KRX <b>${trJo(k.v)}</b></span><span class="trt-w">${T('NXT 연결 대기')}</span>`;
+  } else if (nOk) {
+    vals = `<span class="trt-k">NXT <b>${trJo(nv)}</b></span><span class="trt-w">${T('KRX 연결 대기')}</span>`;
+  } else {
+    vals = `<span class="trt-w">${T('거래대금을 불러오는 중…')}</span>`;
+  }
+  const tip = nOk && n.allDt ? `NXT ${n.allDt}${n.stale ? ' · ' + T('지연') : ''}` : '';
+  return `<div class="trt-row" data-trt="${id}">`
+    + `<span class="trt-m"><b>${T(nmKey)}</b><em class="${pcCls}">${pcTxt}</em></span>`
+    + `<span class="trt-v"${tip ? ` title="${escAttr(tip)}"` : ''}>${vals}</span></div>`;
+}
+function trTvInner() {
+  const T = homeT;
+  return trTvRowHtml('kospi', '코스피') + trTvRowHtml('kosdaq', '코스닥')
+    + `<p class="trt-note">${escHtml(T('KRX(정규+시간외+애프터) · NXT(프리+메인+애프터) 기준 · 언론 15:30 정규장 보도치와 다를 수 있어요'))}</p>`;
+}
+function trTurnoverHtml() {
+  return `<div class="trt" id="hTurnover" data-sig="${escAttr(trTvSig())}">${trTvInner()}</div>`;
+}
+function paintTurnover() {
+  const box = $('#hTurnover');
+  if (!box) return;
+  const sig = trTvSig();
+  if (box.dataset.sig === sig) return;
+  box.dataset.sig = sig;
+  box.innerHTML = trTvInner();
+}
 function renderMktTrend() {
   const box = $('#hTrend');
   if (!box) return;
@@ -12255,7 +12376,7 @@ function renderMktTrend() {
   if (key === 'fut' && MKT_TREND.futMode === 'night') {
     if (de) de.textContent = '';
     if (be) { be.innerHTML = ''; be.hidden = true; }
-    box.innerHTML = trSelRow()
+    box.innerHTML = trSelRow() + trTurnoverHtml()
       + `<div class="ntsec" id="hNightSec"><div class="nttitle"><b>🌙 ${homeT('선물 야간 미결제(ΔOI) 수급')}</b><span>${homeT('18:00~06:00 KST · 5분 누적')}</span></div>`
       + futNightBodyHtml(MKT_TREND.night, 'h') + `</div>`;
     bindMktChips();
@@ -12267,7 +12388,7 @@ function renderMktTrend() {
     if (de) de.textContent = '';
     if (be) { be.innerHTML = ''; be.hidden = true; }
     const cd = MKT_TREND.cftc;
-    box.innerHTML = trSelRow()
+    box.innerHTML = trSelRow() + trTurnoverHtml()
       + `<div class="ntsec" id="hCftcSec"><div class="nttitle"><b>${mlFlag('us')} ${homeT('해외선물 CFTC 포지션')}</b><span>${homeT('CFTC 공식 · 주간 · 최근 12주')}</span></div>`
       + (cd && cd.ok ? cftcBodyHtml(cd, 'h') : `<div class="hempty">${MKT_TREND.cftcErr ? homeT('CFTC 포지션을 불러오지 못했어요') : homeT('CFTC 포지션을 불러오는 중…')}</div>`)
       + `</div>`;
@@ -12301,6 +12422,7 @@ function renderMktTrend() {
     : MKT_TREND.view === 'day' ? homeT('최근 10거래일')
     : MKT_TREND.view === 'week' ? homeT('최근 8주') : homeT('최근 6개월');
   box.innerHTML = trSelRow()
+    + trTurnoverHtml()
     + trBigHtml(g, (v) => trAmt(v, Number.isInteger(v) ? 0 : 1), homeT('억원'), trBigCaption(key))
     + `<div class="trchart-wrap">`
     + trLegendHtml(`${range} · ${homeT('억원')}${MKT_TREND.loading ? ' · ' + homeT('불러오는 중…') : ''}`)
@@ -19206,25 +19328,25 @@ const ML_HELP_ITEMS = {
       "t": "투자자 매매동향",
       "one": "오늘 누가 샀고 누가 팔았는지(개인·외국인·기관)를 한눈에 보여줘요. 숫자는 순매수 금액(산 금액 − 판 금액)이에요.",
       "dir": "보통 외국인·기관이 같이 사면 상승 탄력이 좋고, 개인만 사면 무거울 수 있어요.",
-      "tip": "예: 외국인 +8,154 · 기관 −9,434면 외국인이 사고 기관이 판 날이에요. 한쪽만 보고 단정하지 말고 최근 며칠 흐름을 같이 보세요."
+      "tip": "예: 외국인 +8,154 · 기관 −9,434면 외국인이 사고 기관이 판 날이에요. 한쪽만 보고 단정하지 말고 최근 며칠 흐름을 같이 보세요. 아래 거래대금 줄은 코스피·코스닥의 KRX(정규+시간외+애프터)와 NXT(프리+메인+애프터) 거래대금을 합친 통합 기준이에요. 언론이 보도하는 15:30 정규장 마감 거래대금과는 기준이 달라 숫자가 다를 수 있어요."
     },
     "en": {
       "t": "Investor trading activity",
       "one": "See who bought and who sold today (retail, foreign, institutional). The numbers are net buying (buys minus sells).",
       "dir": "When foreign and institutional investors buy together, the rally usually has more strength; if only retail buys, the market can be heavy.",
-      "tip": "E.g. Foreign +8,154 · Institutions −9,434 means foreigners bought and institutions sold. Do not judge by one day; check the last few days too."
+      "tip": "E.g. Foreign +8,154 · Institutions −9,434 means foreigners bought and institutions sold. Do not judge by one day; check the last few days too. The Trading value rows add KRX (regular + after-hours + after-market) and NXT (pre + main + after) turnover for KOSPI and KOSDAQ. Press figures at the 15:30 regular close use a different basis, so numbers may differ."
     },
     "zh": {
       "t": "投资者买卖动向",
       "one": "一眼看今天是谁在买、谁在卖（个人·外国人·机构）。数字是净买入金额（买入 − 卖出）。",
       "dir": "通常外国人和机构一起买时上涨动力更足；只有个人在买时可能涨得吃力。",
-      "tip": "例如外国人 +8,154 · 机构 −9,434，说明外国人买、机构卖。不要只看一天，要结合最近几天的趋势。"
+      "tip": "例如外国人 +8,154 · 机构 −9,434，说明外国人买、机构卖。不要只看一天，要结合最近几天的趋势。下方“成交额”一行是 KOSPI·KOSDAQ 的 KRX（正规+时间外+盘后）与 NXT（盘前+主板+盘后）成交额合计。媒体 15:30 正规市场收盘报道值基准不同，数字可能不同。"
     },
     "ja": {
       "t": "投資家の売買動向",
       "one": "今日誰が買って誰が売ったか（個人・外国人・機関）をひと目で表示。数字は純買い（買い − 売り）の金額です。",
       "dir": "ふつう外国人と機関が一緒に買うと上昇の勢いが強く、個人だけが買うと重くなりがちです。",
-      "tip": "例：外国人 +8,154・機関 −9,434 なら外国人買い・機関売り。一日だけで決めず直近数日の流れも見ましょう。"
+      "tip": "例：外国人 +8,154・機関 −9,434 なら外国人買い・機関売り。一日だけで決めず直近数日の流れも見ましょう。下の「売買代金」行は KOSPI・KOSDAQ の KRX（通常+時間外+アフター）と NXT（プレ+メイン+アフター）の売買代金を合わせた合計です。報道の15:30通常取引終了時点の数字とは基準が違うため異なる場合があります。"
     }
   },
   "futclose": {

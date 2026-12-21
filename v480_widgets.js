@@ -82,7 +82,7 @@ window.__ML_SVG = function (name, cls, size) {
 (function () {
   'use strict';
 
-  const VERSION = '4.12.16';
+  const VERSION = '4.12.17';
   const ICO = (n, c, s) => window.__ML_SVG(n, c, s);
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
@@ -4175,10 +4175,14 @@ window.__ML_SVG = function (name, cls, size) {
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.12.16';
+  const NOTICE_LATEST = '4.12.17';
   const NOTICE_LS = 'ml.noticeReadVer';
   /* v4.12.1 · 📢 공지사항 간소화 — 버전마다 큰 소식 2~4줄만, 쉬운 말로(개발 용어 0) · 4개국어 [한국어, English, 中文, 日本語] */
   const NOTICES = [
+    { ver: "v4.12.17", date: "2026.12.21", t: ["🤝 코스피·코스닥 거래대금 — KRX·NXT 합친 통합 거래대금 추가", "🤝 KOSPI·KOSDAQ turnover — combined KRX + NXT trading value added", "🤝 KOSPI·KOSDAQ 成交额 — 新增 KRX + NXT 合计成交额", "🤝 KOSPI・KOSDAQ 売買代金 — KRX・NXT を合わせた合計売買代金を追加"], it: [
+      ["홈의 실시간 투자자 매매동향 카드에 코스피·코스닥 거래대금이 한 줄씩 추가됐어요. 왼쪽 KRX(정규+시간외+애프터)와 NXT(프리+메인+애프터)를 합친 통합 거래대금까지 한눈에 보여요.", "The Home investor trading activity card now shows KOSPI and KOSDAQ turnover in one row each. KRX (regular + after-hours + after-market) and NXT (pre + main + after) are added up into a combined figure at a glance.", "首页“实时投资者买卖动向”卡片新增 KOSPI、KOSDAQ 成交额，每行一个市场。左侧 KRX（正规+时间外+盘后）与 NXT（盘前+主板+盘后）相加，一眼看清合计成交额。", "ホームの「投資家の売買動向」カードに、KOSPI・KOSDAQ の売買代金が1行ずつ追加されました。左の KRX（通常+時間外+アフター）と NXT（プレ+メイン+アフター）を合わせた合計売買代金もひと目でわかります。"],
+      ["KRX는 정규장·시간외·애프터마켓을 모두 포함한 당일 전체 기준이라, 언론이 15:30에 보도하는 정규장 마감 거래대금과는 숫자가 다를 수 있어요. 기준 안내 줄을 함께 표시했고 NXT 거래대금은 30초마다 새로 불러와요.", "KRX covers the whole day including regular, after-hours and after-market trading, so it can differ from the regular-close turnover reported by press at 15:30. A note explains the basis, and the NXT figure refreshes every 30 seconds.", "KRX 为包含正规市场、时间外交易和盘后市场的全天基准，可能与媒体 15:30 报道的正规市场收盘成交额不同。界面附有基准说明，NXT 数值每30秒更新。", "KRX は通常取引・時間外・アフターマーケットを含むその日全体の基準なので、報道が15:30に伝える通常取引終了時点の売買代金とは数字が異なることがあります。基準の注記を添え、NXT の値は30秒ごとに更新します。"],
+    ] },
     { ver: "v4.12.16", date: "2026.12.21", t: ["📈 미국 지수 카드 제목에 인베스팅 코드 괄호 표시 — 한 줄 그대로", "📈 US index cards add the Investing.com ticker in brackets — still one line", "📈 美股指数卡片标题加上 Investing.com 代码括号 — 仍为单行", "📈 米国指数カードの見出しにインベスティングのコードを括弧で表示 — 1行のまま"], it: [
       ["시장 → 선물의 미국 지수 4종 카드 제목을 S&P500 (US 500)·나스닥100 (US TECH 100)·다우 (US 30)·러셀2000 (US 2000) 처럼 인베스팅닷컴과 같은 종목 코드를 괄호로 다시 붙였어요. 긴 이름은 글씨를 살짝 줄여 폰에서도 한 줄에 다 보여요.", "The four US index cards in Market → Futures now show the same ticker as Investing.com in brackets — S&P 500 (US 500), Nasdaq 100 (US TECH 100), Dow (US 30) and Russell 2000 (US 2000). Longer names use a slightly smaller font so everything stays on one line on your phone.", "市场 → 期货的四张美股指数卡片标题重新加上与 Investing.com 相同的代码括号：标普500 (US 500)、纳斯达克100 (US TECH 100)、道琼斯 (US 30)、罗素2000 (US 2000)。较长的名称字号略微缩小，手机上也能单行显示。", "市場 → 先物の米国指数4カードの見出しに、S&P500 (US 500)・ナスダック100 (US TECH 100)・ダウ (US 30)・ラッセル2000 (US 2000) のようにインベスティングと同じコードを括弧で付けました。長い名前は文字を少し小さくして、スマホでも1行に収まります。"],
       ["카드 아래 줄은 [CFD] 배지와 실시간·마감 상태만 표시해 제목의 코드와 겹치지 않게 했고, 카드 높이는 다른 선물 카드와 같아요.", "The line under each title shows only the [CFD] badge and the live or closed status, with no repeated code, and the card height matches the other futures cards.", "卡片下方一行只显示 [CFD] 徽标和实时·收盘状态，不再重复代码，卡片高度与其他期货卡片一致。", "カード下の行は [CFD] バッジとリアルタイム・終了の状態だけにし、見出しのコードと重ならないようにしました。カードの高さは他の先物カードと同じです。"],
