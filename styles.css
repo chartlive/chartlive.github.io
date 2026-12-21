@@ -3155,3 +3155,7 @@ main{
 .badge.new{ color:#34d399; border-color:rgba(52,211,153,.4); background:rgba(16,185,129,.14); }
 .calg-b.w5{ font-size:7px; letter-spacing:-.35px; padding:1px 2px; }
 @media (min-width:1024px){ #calBody .calg-b.w5{ font-size:8px; } }
+
+/* v4.12.24 · ? 도움말 아래 📖 용어 사전 보기 링크 */
+.mlhelp-glo{ margin-top:10px; display:flex; justify-content:center; }
+.mlhelp-glo button{ padding:8px 14px; border-radius:999px; border:1px solid var(--accent); background:var(--accent-soft); color:var(--tx); font:inherit; font-size:12px; font-weight:800; cursor:pointer; }

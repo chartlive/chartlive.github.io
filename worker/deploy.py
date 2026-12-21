@@ -152,10 +152,13 @@ def main():
     if not a.no_ai:
         bindings.append({"type": "ai", "name": "AI"})
 
+    # v1.9.29 (site 4.12.24) · Cloudflare 무료 한도 절약 — Observability(Workers Logs) 적재 중단.
+    #   2026-12-22 아침 무료 한도 경고(Observability 75% · Workers 75% · KV 50%) 대응.
+    #   질문마다 로그를 남기지 않고 /health 카운터만 쓴다. (worker/wrangler.toml 도 같은 설정)
     meta = {"main_module": "index.js", "compatibility_date": a.compat,
             "compatibility_flags": ["nodejs_compat"],
             "keep_bindings": ["secret_text"],
-            "observability": {"enabled": True}}
+            "observability": {"enabled": False}}
     if bindings:
         meta["bindings"] = bindings
     ok = upload(a.source, meta)

@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.12.23';   /* v4.12.23 · 🛡️ 소라 팩트체크 타당 버그 수정 — KRX 정규장 종가·NXT 최종가 분리 표기 · 지수·미국채 일봉 최신 거래일 병합 · 연말 캘린더 배지 정오표 · 코인 교차가격 괴리 격리·통화별 스테이블 판정 · ETF NAV 기준일·괴리율 · 채권 만기순 · 신규상장 배지 · 공유 카드 기준 일시·배지 통일 · 공지사항 다이어트·홈 배너/헤더 확성기 제거·알림 패널 중요 알림 */   /* v4.12.22 · 📰 리포트 가격 기준 배지·발행 일시 · 🔗 기사 공유 초단축 s.marketlive.kr · 🏁 미장 마감 16:10 ET 자동 발행 (이전) v4.12.21 · 📷 매매동향 공유 카드 — 코스피·코스닥·코스피200 선물 3단 누적 선차트 · 글씨체는 앱 기본 FONT(Pretendard) 원복 */   /* v4.11.6 · 🌃 시그니엘 60층 실사 한강 파노라마 + 창밖 모션·장중 날씨·3D 시차 + 🌃 창밖 뷰 보기 · 🔐 풀화면 관제센터(#admin) · 📷 홈 카드 미니 캡처 5곳 */   /* v4.11.4 · 🌐 marketlive.kr 전수 교체(정식 오픈 슬림 배너) · ⚙️ 설정 문의 카드 이동+관리자 숨김 · 🔠 보통 글씨 한 단계 확대 · 🛡️ P0 데이터 신뢰 수정(코스피200 선물 기준·휴장 배지·이상값 주의·뉴스 건수·추천 관심종목) */
+const VERSION = 'v4.12.24';   /* v4.12.23 · 🛡️ 소라 팩트체크 타당 버그 수정 — KRX 정규장 종가·NXT 최종가 분리 표기 · 지수·미국채 일봉 최신 거래일 병합 · 연말 캘린더 배지 정오표 · 코인 교차가격 괴리 격리·통화별 스테이블 판정 · ETF NAV 기준일·괴리율 · 채권 만기순 · 신규상장 배지 · 공유 카드 기준 일시·배지 통일 · 공지사항 다이어트·홈 배너/헤더 확성기 제거·알림 패널 중요 알림 */   /* v4.12.22 · 📰 리포트 가격 기준 배지·발행 일시 · 🔗 기사 공유 초단축 s.marketlive.kr · 🏁 미장 마감 16:10 ET 자동 발행 (이전) v4.12.21 · 📷 매매동향 공유 카드 — 코스피·코스닥·코스피200 선물 3단 누적 선차트 · 글씨체는 앱 기본 FONT(Pretendard) 원복 */   /* v4.11.6 · 🌃 시그니엘 60층 실사 한강 파노라마 + 창밖 모션·장중 날씨·3D 시차 + 🌃 창밖 뷰 보기 · 🔐 풀화면 관제센터(#admin) · 📷 홈 카드 미니 캡처 5곳 */   /* v4.11.4 · 🌐 marketlive.kr 전수 교체(정식 오픈 슬림 배너) · ⚙️ 설정 문의 카드 이동+관리자 숨김 · 🔠 보통 글씨 한 단계 확대 · 🛡️ P0 데이터 신뢰 수정(코스피200 선물 기준·휴장 배지·이상값 주의·뉴스 건수·추천 관심종목) */
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 /* v4.12.10 · 짧은 슬롯(홈 퀵카드·상세 부제 등)용 — it.short 가 있으면 그것 (예: US 500 · CFD) */
@@ -142,7 +142,7 @@ const ITEMS = [
   { id:'wheat',    ko:'밀(시카고)',        en:'Chicago Wheat',      tk:'ZW',      cat:'fut', grp:'agr', src:'cnbc', key:'@W.1',  dp:2, unit:'USDxbu',badge:'FUT', mk:'FUT', al:['밀','소맥'] },
   { id:'coffee',   ko:'커피',              en:'Coffee Futures',     tk:'KC',      cat:'fut', grp:'agr', src:'cnbc', key:'@KC.1', dp:2, unit:'USDxlb',badge:'FUT', mk:'FUT' },
   { id:'sugar',    ko:'설탕',              en:'Sugar Futures',      tk:'SB',      cat:'fut', grp:'agr', src:'cnbc', key:'@SB.1', dp:2, unit:'USDxlb',badge:'FUT', mk:'FUT' },
-  { id:'cocoa',    ko:'카카오',            en:'Cocoa Futures',      tk:'CC',      cat:'fut', grp:'agr', src:'cnbc', key:'@CC.1', dp:0, unit:'USDt', badge:'FUT', mk:'FUT' },
+  { id:'cocoa',    ko:'코코아',            en:'Cocoa Futures',      tk:'CC',      cat:'fut', grp:'agr', src:'cnbc', key:'@CC.1', dp:0, unit:'USDt', badge:'FUT', mk:'FUT' },
   { id:'cotton',   ko:'면화',              en:'Cotton Futures',     tk:'CT',      cat:'fut', grp:'agr', src:'cnbc', key:'@CT.1', dp:2, unit:'USDxlb',badge:'FUT', mk:'FUT', al:['목화'] },
   { id:'ojuice',   ko:'오렌지주스',        en:'Orange Juice',       tk:'OJ',      cat:'fut', grp:'agr', src:'cnbc', key:'@OJ.1', dp:2, unit:'USDxlb',badge:'FUT', mk:'FUT', al:['오렌지'] },
   { id:'cattle',   ko:'생우',              en:'Live Cattle',        tk:'LE',      cat:'fut', grp:'agr', src:'cnbc', key:'@LC.1', dp:2, unit:'USDxlb',badge:'FUT', mk:'FUT', al:['소','생우'] },
@@ -19724,7 +19724,8 @@ function mountV480() {
   } catch (e) {
     console.warn('v480 mount fail', e);   // 위젯이 죽어도 앱 본체는 계속 돈다
   }
-  try { applyAiCopy(); bindAiCooldown(); } catch (_) {}
+  /* v4.12.24 · 클라이언트 10초 쿨타임 토스트 차단 제거 — 응답 지연·한도 문구는 AI 비서가 사유와 [다시 시도] 버튼으로 직접 보여준다 */
+  try { applyAiCopy(); } catch (_) {}
 }
 
 /* v4.8.16 · 조용한 방문자 집계 — 화면에는 아무것도 표시하지 않고 1회만 알린다 */
@@ -20316,6 +20317,14 @@ function mlHelpBuild() {
   wrap.querySelector('#mlHelpBack').addEventListener('click', () => mlHelpClose());
   wrap.querySelector('#mlHelpClose').addEventListener('click', () => mlHelpClose());
   wrap.querySelector('#mlHelpOk').addEventListener('click', () => mlHelpClose());
+  /* v4.12.24 · 도움말 속 '📖 용어 사전 보기' → 초보자 증시 용어 사전 바로 열기 */
+  wrap.addEventListener('click', (e) => {
+    const g = e.target && e.target.closest ? e.target.closest('#mlHelpGlo') : null;
+    if (!g) return;
+    e.preventDefault();
+    mlHelpClose();
+    try { window.ML_V480 && window.ML_V480.openGlossary && window.ML_V480.openGlossary(); } catch (_) {}
+  });
   /* ESC — 팝오버가 열려 있을 때만 닫고, 뒤 모달에는 전달하지 않는다 */
   document.addEventListener('keydown', (e) => {
     if (!ML_HELP.open) return;
@@ -20395,7 +20404,8 @@ function mlHelpOpen(id, from) {
       <div class="mlhelp-sec mlhelp-one"><span class="mlhelp-k">${escHtml(d.k1 || ui.one)}</span><p>${escHtml(d.one || '')}</p></div>
       <div class="mlhelp-sec mlhelp-dir"><span class="mlhelp-k">${escHtml(d.k2 || ui.dir)}</span><p>${escHtml(d.dir || '')}</p></div>
       <div class="mlhelp-sec mlhelp-tip"><span class="mlhelp-k">${escHtml(d.k3 || ui.tip)}</span><p>${escHtml(d.tip || '')}</p></div>
-      ${srcHtml}`;
+      ${srcHtml}
+      <div class="mlhelp-glo"><button type="button" id="mlHelpGlo">📖 용어 사전 보기</button></div>`;
   if (ok) ok.textContent = ui.close;
   if (x) x.setAttribute('aria-label', ui.close);
   ML_HELP.lastFocus = from || document.activeElement;

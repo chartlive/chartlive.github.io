@@ -4395,28 +4395,34 @@ const AI_WINDOW = 60 * 1000;          // 1분
 const AI_PER_IP = 12;                 // 1분에 12회까지(연타 방지 · 정상 대화는 여유)
 const AI_PER_MIN = 40;                // isolate 전체 안전판
 let AI_MIN = { t: 0, n: 0 };
-/* v4.8.28 · 무료 Gemini API 백업 — Cloudflare Workers AI 하루치 뉴런(10,000 · 4006) 소진 시 자동 폴백.
-   키는 Worker 시크릿 GEMINI_KEY(한 개 또는 쉼표로 구분한 여러 개)에만 있다 — 코드에 절대 하드코딩하지 않는다.
-   · 2026-12-18 기준 gemini-2.5-flash · 2.0-flash 는 신규 사용자에게 닫혀(404) 있어, 실제 동작하는
-     gemini-3.1-flash-lite 를 1순위로 두고 구 모델·최신 별칭을 뒤에 둔다. 모델마다 시간 제한을 둔다. */
-const GEMINI_MODELS = ['gemini-3.1-flash-lite', 'gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-3.5-flash', 'gemini-flash-latest'];
+/* v1.9.29 · 무료 Gemini API 를 1순위로 전환 — 2026-12-22 실측: gemini-3.1-flash-lite 0.8~1.7s,
+     gemini-3.5-flash-lite 1.1s. 죽은 모델(2.5/2.0=404, 3.5-flash=503, flash-latest=45s 타임아웃) 정리.
+   키는 Worker 시크릿 GEMINI_KEY(한 개 또는 쉼표로 구분한 여러 개)에만 있다 — 코드에 절대 하드코딩하지 않는다. */
+const GEMINI_MODELS = ['gemini-3.1-flash-lite', 'gemini-3.5-flash-lite'];
 const GEMINI_DEAD = new Set();        // 이 isolate 에서 404(모델 없음)로 확인된 모델
 let GEMINI_OK = '';                   // 이 isolate 에서 마지막으로 성공한 '모델|키순번'
 let AI_DOWN_UNTIL = 0;                // Workers AI 4006(하루 한도 소진) 확인 시 잠시 건너뛴다
 function geminiKeys(env) {
   return String((env && env.GEMINI_KEY) || '').split(/[\s,;]+/).map((s) => s.trim()).filter(Boolean).slice(0, 4);
 }
-async function geminiCall(key, model, sys, user, maxTokens) {
+async function geminiCall(key, model, sys, user, maxTokens, hist) {
   const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), 14000);
+  const timer = setTimeout(() => ctl.abort(), 8000);
   try {
+    /* v1.9.29 · 멀티턴 기억 — 이전 대화는 Gemini contents 의 user/model 턴으로 넣는다 */
+    const contents = [];
+    for (const m of (Array.isArray(hist) ? hist : [])) {
+      if (!m || !m.content) continue;
+      contents.push({ role: (m.role === 'assistant' ? 'model' : 'user'), parts: [{ text: String(m.content) }] });
+    }
+    contents.push({ role: 'user', parts: [{ text: user }] });
     const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
       method: 'POST', signal: ctl.signal,
       headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: sys }] },
-        contents: [{ role: 'user', parts: [{ text: user }] }],
-        generationConfig: { maxOutputTokens: maxTokens || 1024, temperature: 0.25 },
+        contents: contents,
+        generationConfig: { maxOutputTokens: maxTokens || 1280, temperature: 0.25 },
       }),
     });
     const txt = await r.text();
@@ -4432,7 +4438,7 @@ async function geminiCall(key, model, sys, user, maxTokens) {
     return t;
   } finally { clearTimeout(timer); }
 }
-async function geminiChat(env, sys, user, maxTokens) {
+async function geminiChat(env, sys, user, maxTokens, hist) {
   const keys = geminiKeys(env);
   if (!keys.length) throw new Error('no gemini key');
   const alive = GEMINI_MODELS.filter((m) => !GEMINI_DEAD.has(m));
@@ -4442,12 +4448,12 @@ async function geminiChat(env, sys, user, maxTokens) {
   if (alive.includes(okModel)) { alive.splice(alive.indexOf(okModel), 1); alive.unshift(okModel); }
   const keyOrder = (first) => keys.map((k, i) => i).sort((a, b) => (a === first ? -1 : b === first ? 1 : a - b));
   const errs = [];
-  const deadline = Date.now() + 24000;
+  const deadline = Date.now() + 16000;
   for (const model of alive) {
     for (const ki of keyOrder(okKi)) {
       if (Date.now() > deadline) break;
       try {
-        const t = await geminiCall(keys[ki], model, sys, user, maxTokens);
+        const t = await geminiCall(keys[ki], model, sys, user, maxTokens, hist);
         GEMINI_OK = model + '|' + ki;
         return { text: t, model: 'gemini:' + model };
       } catch (e) {
@@ -4484,12 +4490,10 @@ function aiMarketClock() {
   else if (p.mins < 9 * 60) krPhase = '장전(개장 전 — 09:00 개장)';
   else if (p.mins <= 15 * 60 + 30) { krPhase = '정규장 장중'; krOpen = true; }
   else krPhase = '마감(정규장 종료 — 15:30)';
-  /* 미장: NY 평일 09:30~16:00 ET 정규장 · 04:00~09:30 ET 프리마켓 · 16:00~20:00 ET 애프터마켓 */
-  let usPhase = '마감(정규장·시간외 종료)', usOpen = false;
-  if (ny.dow === 0 || ny.dow === 6) usPhase = '휴장(주말)';
-  else if (ny.mins >= 4 * 60 && ny.mins < 9 * 60 + 30) usPhase = '프리마켓(정규장 개장 전)';
-  else if (ny.mins >= 9 * 60 + 30 && ny.mins <= 16 * 60) { usPhase = '정규장 장중'; usOpen = true; }
-  else if (ny.mins > 16 * 60 && ny.mins < 20 * 60) usPhase = '애프터마켓(정규장 마감 후)';
+  /* v1.9.29 · 미장 5개 거래소(나스닥·NYSE Arca·Cboe EDGX·MEMX·24X): 2026-12-07부터 주 5일 23시간 거래 (ET 기준)
+     거래 주간 ET 일 21:00 ~ 금 20:00 = KST 월 11:00 ~ 토 10:00(동절기), 정비 휴장 ET 월~금 20:00~21:00 = KST 화~토 10:00~11:00 */
+  const us = usMarketPhase(ny);
+  const usPhase = us.phase, usOpen = us.open, usSession = us.session;
   /* 한국 야간선물: KST 평일 18:00~다음날 05:00 (futNightWindow 와 같은 기준) */
   const nfOpen = !!futNightWindow(p).on;
   const nfPhase = nfOpen ? '장중' : '마감';
@@ -4499,15 +4503,40 @@ function aiMarketClock() {
     '- 지금 한국 시각(KST): ' + kstDate + ' ' + kstHM + ' KST',
     '- 지금 미국 동부 시각(ET): ' + nyDate + ' ' + ny.hm + ' ET (서머타임 자동 반영)',
     '- 국장(한국 정규장): ' + krPhase + ' · 평일 09:00~15:30 KST 만 장중, 그 외 시간·주말은 마감',
-    '- 미장 정규장: ' + usPhase + ' · NY 평일 09:30~16:00 ET 장중 / 04:00~09:30 ET 프리마켓 / 16:00~20:00 ET 애프터마켓 / 그 외·주말은 마감',
+    '- 미장(나스닥·NYSE Arca·Cboe EDGX·MEMX·24X): 2026-12-07부터 주 5일 23시간 거래 — KST 월 11:00~토 10:00(동절기), 정비 휴장 KST 화~토 10:00~11:00, 정규장 09:30~16:00 ET는 그대로(동절기 KST 23:30~06:00). 24시간 거래가 아니다.',
+    '- 지금 미장 상태: ' + usPhase + ' · 세션(ET): 오버나이트 20:00~04:00 / 프리마켓 04:00~09:30 / 정규장 09:30~16:00 / 애프터마켓 16:00~20:00',
     '- 야간선물(한국): ' + nfPhase + ' · KST 평일 18:00~다음날 05:00 장중',
   ].join('\n');
-  return { kstDate, kstHM, nyDate, nyHM: ny.hm, krPhase, krOpen, usPhase, usOpen, nfPhase, nfOpen, sig, block };
+  return { kstDate, kstHM, nyDate, nyHM: ny.hm, krPhase, krOpen, usPhase, usOpen, usSession, nfPhase, nfOpen, sig, block };
+}
+/* v1.9.29 · 미장 23시간(주 5일) 장 상태 — ET 시계(ny.dow 0=일 … 6=토, ny.mins 0~1439) */
+function usMarketPhase(ny) {
+  const d = ny.dow, m = ny.mins;
+  if (d === 0) {
+    if (m >= 21 * 60) return { phase: '오버나이트 장중(23시간장)', open: true, session: 'overnight' };
+    return { phase: '휴장(주말 — KST 월 11:00 개장)', open: false, session: 'closed' };
+  }
+  if (d >= 1 && d <= 4) {
+    if (m < 4 * 60) return { phase: '오버나이트 장중(23시간장)', open: true, session: 'overnight' };
+    if (m < 9 * 60 + 30) return { phase: '프리마켓(정규장 개장 전)', open: true, session: 'pre' };
+    if (m <= 16 * 60) return { phase: '정규장 장중', open: true, session: 'regular' };
+    if (m < 20 * 60) return { phase: '애프터마켓(정규장 마감 후)', open: true, session: 'after' };
+    if (m < 21 * 60) return { phase: '정비 휴장(20:00~21:00 ET)', open: false, session: 'maint' };
+    return { phase: '오버나이트 장중(23시간장)', open: true, session: 'overnight' };
+  }
+  if (d === 5) {
+    if (m < 4 * 60) return { phase: '오버나이트 장중(23시간장)', open: true, session: 'overnight' };
+    if (m < 9 * 60 + 30) return { phase: '프리마켓(정규장 개장 전)', open: true, session: 'pre' };
+    if (m <= 16 * 60) return { phase: '정규장 장중', open: true, session: 'regular' };
+    if (m < 20 * 60) return { phase: '애프터마켓(정규장 마감 후)', open: true, session: 'after' };
+    return { phase: '휴장(주말 — KST 토 10:00 마감)', open: false, session: 'closed' };
+  }
+  return { phase: '휴장(주말)', open: false, session: 'closed' };
 }
 /* v1.9.18 · 예측·전망·전략 질문(내일 장 어때?·앞으로 오를까?·사도 돼?·물타기 언제?)에
    "예측할 수 없습니다"로 도망치지 않고 결정형 시나리오로 답하도록 프롬프트 전면 개편.
    동시에 일반 상식·공부·코딩·글쓰기·일상 잡담까지 "무엇이든" 유능하게 답하는 모드 추가. */
-const AI_PROMPT_VER = '1.9.22';
+const AI_PROMPT_VER = '1.9.30';
 /* 질문이 예측·전망·전략 질문인지 가볍게 판별해 유저 메시지 끝에 모드 힌트를 붙인다(작은 모델 보강용). */
 function aiIsForecastQ(q) {
   const s = String(q || '');
@@ -4565,6 +4594,17 @@ function aiSystemPrompt(lang, clock) {
     '- 이모지는 최대 2개. 마크다운 제목(#)·표·코드블록(```)은 쓰지 않는다. 줄바꿈과 · 로 정리한다. 코드는 필요할 때만 평문으로 짧게 적는다.',
     '- 항상 자연스럽고 친근하게, 유능한 친구이자 비서처럼 답한다. 딱딱한 보고체·거절체 금지.',
     '- 같은 숫자·같은 문장·같은 표현을 두 번 쓰지 않는다. 답이 길어지면 핵심만 남기고 바로 끝낸다.',
+    '',
+    '[이전 대화]',
+    '- 앞 messages 의 주제(예: 나스닥 거래시간, 온도파이낸스 하락)를 이어받아 답한다. "아니/그게 아니라" 같은 정정은 사용자 지적을 수용해 바로 고친다.',
+    '- 앞 대화에서 다룬 종목·시장을 가리키는 짧은 후속 질문("그럼 언제 열어?", "왜?", "더 자세히")은 그 맥락을 그대로 이어서 답한다.',
+    '',
+    '[최신 뉴스 검색결과(RAG) 규칙]',
+    '- CONTEXT 에 \'최신 뉴스 검색결과\'가 있으면 \'왜/이유/최근/언제부터/제도\' 질문은 반드시 그 기사 제목·날짜·출처를 근거로 먼저 설명한다.',
+    '- 기사에 없는 내용은 지어내지 않는다. 제목으로 알 수 없는 세부는 "기사 제목상으로는 ~"처럼 조심스럽게 말한다.',
+    '- 답변 마지막에 "근거: 출처(날짜)" 한 줄을 붙인다(예: 근거: 이투데이(12-21) · 토큰포스트(12-21)).',
+    '- 검색결과가 없으면 "최근 관련 뉴스를 찾지 못했어요" 한 구절 뒤 일반 원칙으로 답한다(원인을 만들어내지 않는다).',
+    '- 미장 거래시간을 물으면 24시간이 아니라 2026-12-07부터 주 5일 23시간 거래(정규장 09:30~16:00 ET 유지, KST 월 11:00~토 10:00, 정비 휴장 KST 화~토 10:00~11:00)라고 답한다.',
     '',
     c.block,
     '답변 언어: ' + aiLangTag(lang) + '.',
@@ -4642,32 +4682,187 @@ function aiRateGate(ip) {
   AI_MIN.n += 1;
   return 0;
 }
-async function aiChat(env, query, lang, contextData) {
+/* ══ v1.9.29 · 실시간 뉴스 검색(RAG) — Bing News RSS (워커 egress 실측 200·260ms) · KV 0회 · Edge Cache 5분 ══ */
+function sanitizeHistory(h) {
+  if (!Array.isArray(h)) return [];
+  const out = [];
+  let total = 0;
+  for (const m of h.slice(-12)) {
+    if (!m || (m.role !== 'user' && m.role !== 'assistant')) continue;
+    const c = String(m.content == null ? '' : m.content).replace(/\s+/g, ' ').trim().slice(0, 700);
+    if (!c) continue;
+    if (total + c.length > 6000) { if (out.length) out.shift(); else break; }
+    out.push({ role: m.role, content: c });
+    total = out.reduce((a, x) => a + x.content.length, 0);
+  }
+  return out;
+}
+function xmlDecode(s) {
+  return String(s || '').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
+    .replace(/&#(\d+);/g, (m, n) => String.fromCharCode(+n))
+    .replace(/&#x([0-9a-f]+);/gi, (m, n) => String.fromCharCode(parseInt(n, 16)))
+    .replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').trim();
+}
+function kstYmdOf(ms) {
+  const d = new Date(ms + 9 * 3600 * 1000);
+  return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate());
+}
+function newsTitleTokens(t) {
+  const set = new Set();
+  for (const w of String(t || '').toLowerCase().replace(/[^0-9a-z가-힣]+/g, ' ').split(/\s+/)) if (w.length >= 2) set.add(w);
+  return set;
+}
+function newsJaccard(a, b) {
+  if (!a.size || !b.size) return 0;
+  let inter = 0; for (const x of a) if (b.has(x)) inter++;
+  return inter / (a.size + b.size - inter);
+}
+async function bingNewsRss(q, days, limit) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 3500);
+  try {
+    const u = 'https://www.bing.com/news/search?' + new URLSearchParams({ q: q, format: 'rss', setlang: 'ko', cc: 'KR' }).toString();
+    const r = await fetch(u, {
+      signal: ctl.signal,
+      headers: {
+        'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+        'accept': 'application/rss+xml,text/xml,*/*', 'accept-language': 'ko-KR,ko;q=0.9,en;q=0.8',
+      },
+    });
+    if (!r.ok) return { ok: false, error: 'bing ' + r.status, items: [] };
+    const xml = await r.text();
+    const blocks = xml.match(/<item>[\s\S]*?<\/item>/gi) || [];
+    const now = Date.now();
+    const got = [];
+    for (const b of blocks) {
+      const g = (tag) => { const m = b.match(new RegExp('<' + tag + '(?:\\s[^>]*)?>([\\s\\S]*?)<\\/' + tag + '>', 'i')); return m ? xmlDecode(m[1]) : ''; };
+      let title = g('title').replace(/\s+/g, ' ').trim();
+      if (!title) continue;
+      const source = g('News:Source') || g('source') || 'bing';
+      let link = g('link');
+      try { const lu = new URL(link); const t = lu.searchParams.get('url'); if (t) link = t; } catch (_) {}
+      const ts = Date.parse(g('pubDate') || '') || 0;
+      if (ts && (now - ts > days * 86400000)) continue;
+      const toks = newsTitleTokens(title);
+      if (got.some((x) => newsJaccard(x.toks, toks) >= 0.7)) continue;
+      got.push({ title: title.slice(0, 110), source: source.slice(0, 24), date: ts ? kstYmdOf(ts) : '', link: link.slice(0, 300), ts: ts, toks: toks });
+    }
+    got.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+    return { ok: true, items: got.slice(0, limit).map((x) => ({ title: x.title, source: x.source, date: x.date, link: x.link })) };
+  } catch (e) {
+    return { ok: false, error: String((e && e.message) || e).slice(0, 80), items: [] };
+  } finally { clearTimeout(timer); }
+}
+async function newsSearch(q, days, limit) {
+  const qq = String(q || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+  if (!qq) return { ok: false, error: 'q required', items: [], ts: Date.now() };
+  const d = Math.min(30, Math.max(1, parseInt(days || '14', 10) || 14));
+  const lim = Math.min(8, Math.max(1, parseInt(limit || '5', 10) || 5));
+  const key = 'ainews_v1_' + hash32(qq + '|' + d + '|' + lim);
+  try { const hit = await edgeGetJson(key, 300 * 1000); if (hit && Array.isArray(hit.items) && hit.items.length) return Object.assign({}, hit, { cached: true }); } catch (_) {}
+  const got = await bingNewsRss(qq, d, lim);
+  const out = { ok: !!(got.ok && got.items && got.items.length), q: qq, src: 'bing', items: got.items || [], error: got.error || '', ts: Date.now() };
+  if (out.ok) { try { await edgePutJson(key, out, 300); } catch (_) {} }
+  return out;
+}
+/* ══ v1.9.29 · 전국 9개 도시 날씨 — Open-Meteo (키 없음·0원) · Edge Cache 30분 · KV 0회 ══ */
+const KR_WX_CITIES = [
+  ['서울', 37.5665, 126.9780], ['부산', 35.1796, 129.0756], ['대구', 35.8714, 128.6014], ['창원', 35.2281, 128.6811],
+  ['인천', 37.4563, 126.7052], ['광주', 35.1595, 126.8526], ['대전', 36.3510, 127.3850], ['울산', 35.5384, 129.3114], ['제주', 33.4996, 126.5312],
+];
+function wxInfo(code) {
+  const c = Number(code);
+  if (c === 0) return { txt: '맑음', emoji: '☀️' };
+  if (c === 1 || c === 2) return { txt: '구름조금', emoji: '🌤️' };
+  if (c === 3) return { txt: '흐림', emoji: '☁️' };
+  if (c === 45 || c === 48) return { txt: '안개', emoji: '🌫️' };
+  if (c >= 51 && c <= 57) return { txt: '이슬비', emoji: '🌦️' };
+  if ((c >= 61 && c <= 67) || (c >= 80 && c <= 82)) return { txt: '비', emoji: '🌧️' };
+  if ((c >= 71 && c <= 77) || c === 85 || c === 86) return { txt: '눈', emoji: '❄️' };
+  if (c >= 95) return { txt: '뇌우', emoji: '⛈️' };
+  return { txt: '맑음', emoji: '☀️' };
+}
+async function krWeather() {
+  const key = 'krweather_v1';
+  try { const hit = await edgeGetJson(key, 30 * 60 * 1000); if (hit && hit.ok && Array.isArray(hit.cities) && hit.cities.length) return Object.assign({}, hit, { cached: true }); } catch (_) {}
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 6000);
+  try {
+    const u = 'https://api.open-meteo.com/v1/forecast?latitude=' + KR_WX_CITIES.map((c) => c[1]).join(',') +
+      '&longitude=' + KR_WX_CITIES.map((c) => c[2]).join(',') + '&current=temperature_2m,weather_code&timezone=Asia%2FSeoul';
+    const r = await fetch(u, { signal: ctl.signal, headers: { 'accept': 'application/json' } });
+    if (!r.ok) throw new Error('open-meteo ' + r.status);
+    const arr = await r.json();
+    const cities = [];
+    KR_WX_CITIES.forEach((c, i) => {
+      const cur = (Array.isArray(arr) ? arr[i] : arr) && (Array.isArray(arr) ? arr[i].current : arr.current) || {};
+      const temp = Math.round(Number(cur.temperature_2m));
+      const w = wxInfo(cur.weather_code);
+      cities.push({ name: c[0], temp: isFinite(temp) ? temp : null, code: Number(cur.weather_code), txt: w.txt, emoji: w.emoji });
+    });
+    if (!cities.some((x) => x.temp !== null)) throw new Error('open-meteo empty');
+    const out = { ok: true, src: 'open-meteo', ts: Date.now(), cities: cities };
+    try { await edgePutJson(key, out, 1800); } catch (_) {}
+    return out;
+  } catch (e) {
+    try { const old = await edgeGetJsonAny(key); if (old && old.ok) return Object.assign({}, old, { cached: true, stale: true }); } catch (_) {}
+    return { ok: false, src: 'open-meteo', ts: Date.now(), cities: [], error: String((e && e.message) || e).slice(0, 80) };
+  } finally { clearTimeout(timer); }
+}
+async function aiChat(env, query, lang, contextData, history, searchQ) {
   const q = String(query || '').slice(0, 400).trim();
   if (!q) throw new Error('empty query');
-  let ctxStr = '';
-  try { ctxStr = JSON.stringify(contextData || {}); } catch (_) { ctxStr = ''; }
-  ctxStr = ctxStr.slice(0, 9000);
+  let factsStr = '';
+  try { factsStr = JSON.stringify(contextData || {}); } catch (_) { factsStr = ''; }
+  if (factsStr.length > 9200) factsStr = factsStr.slice(0, 9200);
+  const hist = sanitizeHistory(history);
   /* v4.8.31b · 현재 KST·ET 시각과 각 시장 장 상태를 시스템·유저 프롬프트 양쪽에 명시 */
   const clock = aiMarketClock();
   const sys = aiSystemPrompt(lang, clock);
+  /* v1.9.29 · 뉴스 RAG — 이유·왜·뉴스·전망·최신·제도 질문이면 Bing News RSS 5건을 CONTEXT 에 붙인다 */
+  let newsOut = [];
+  let newsStr = '';
+  const wantNews = searchQ || /(이유|왜|원인|배경|때문|어째서|뉴스|속보|이슈|소식|기사|전망|최신|요즘|최근|언제부터|바뀐|변경|제도|거래시간|휴장|정책|발표|공시|실적)/.test(q);
+  if (wantNews) {
+    const nq = String(searchQ || q).replace(/\s+/g, ' ').trim().slice(0, 48);
+    try {
+      const sres = await Promise.race([newsSearch(nq, 14, 5), new Promise((res) => setTimeout(() => res(null), 1800))]);
+      if (sres && sres.ok && sres.items && sres.items.length) {
+        newsOut = sres.items;
+        const newsCtx = sres.items.map((x) => ({ '제목': x.title, '날짜': x.date, '출처': x.source }));
+        newsStr = '\n최신 뉴스 검색결과: ' + JSON.stringify(newsCtx) + '\n뉴스 검색 메타: ' + JSON.stringify({ '쿼리': nq, '건수': newsCtx.length, '기준시각': clock.kstDate + ' ' + clock.kstHM + ' KST' });
+      }
+    } catch (_) {}
+  }
+  let ctxStr = factsStr + newsStr;
+  if (ctxStr.length > 12000) ctxStr = ctxStr.slice(0, 12000);
   /* v1.9.18 · 예측·전망·전략 질문이면 작은 모델도 A2/A3 형식을 놓치지 않게 모드 힌트를 붙인다 */
   const modeHint = aiIsForecastQ(q)
     ? '\n\n[질문 유형 감지: 예측·전망·전략 질문 → A2(전망·시나리오형) 또는 A3(매매·전략·판단형) 모드로 답하라. A2 의 첫 문장은 반드시 "~ 쪽에 무게가 실려요 / ~ 우세해 보여요 / ~ 압력이 커 보여요" 같은 결정형 방향 콜로 시작하고 "불확실해요"·"알 수 없어요"로 시작하지 않는다. 전망형이면 1줄 방향성 콜 → CONTEXT 근거 드라이버 → 상승/하락 시나리오 + 관전포인트 → 짧은 면책 한 번, 전략형(A3)이면 결론 → 실전 기준·체크리스트 → 주의점 → 짧은 면책 한 번. "예측할 수 없습니다"·"데이터가 없습니다" 같은 거부 금지, 같은 문장 반복 금지.]'
     : '';
   const userMsg = clock.block + '\n\nCONTEXT:\n' + ctxStr + '\n\nQUESTION: ' + q + modeHint;
-  const messages = [
-    { role: 'system', content: sys },
-    { role: 'user', content: userMsg },
-  ];
+  const messages = [{ role: 'system', content: sys }].concat(hist).concat([{ role: 'user', content: userMsg }]);
   const rank = AI_OK_MODEL ? [AI_OK_MODEL].concat(AI_MODELS.filter((m) => m !== AI_OK_MODEL)) : AI_MODELS.slice();
   const errs = [];
   let loopFallback = null;   /* v1.9.18 · 모든 모델이 루프면 마지막 수단으로 잘라서라도 답한다 */
-  /* v4.8.28 · Workers AI 가 하루 한도(4006)로 막히면 잠시 건너뛰고 곧장 Gemini 백업으로 간다 */
+  const newsOutSmall = newsOut.map((x) => ({ title: x.title, source: x.source, date: x.date, link: x.link }));
+  /* v1.9.29 · 1순위 Gemini 무료 (gemini-3.1-flash-lite → 3.5-flash-lite) */
+  if (geminiKeys(env).length) {
+    try {
+      const g = await geminiChat(env, sys, userMsg, 1280, hist);
+      const gt = String(g.text || '').trim();
+      if (gt && !aiDegenerate(gt)) return { text: aiTrimLoop(gt), model: g.model, news: newsOutSmall };
+      if (gt && !loopFallback) loopFallback = { text: gt, model: g.model };
+      errs.push('gemini:loop');
+    } catch (e) {
+      errs.push(String((e && e.message) || e).slice(0, 160));
+    }
+  }
+  /* v1.9.29 · 2순위 폴백 Workers AI (하루 뉴런 한도 4006 이면 잠시 건너뛴다) */
   if (env.AI && Date.now() >= AI_DOWN_UNTIL) {
     for (const model of rank) {
       try {
-        const r = await env.AI.run(model, { messages, max_tokens: 1024, temperature: 0.25 });
+        const r = await env.AI.run(model, { messages, max_tokens: 1280, temperature: 0.25 });
         const text = aiText(r);
         if (text) {
           if (aiDegenerate(text)) {
@@ -4676,7 +4871,7 @@ async function aiChat(env, query, lang, contextData) {
             continue;
           }
           AI_OK_MODEL = model;
-          return { text: aiTrimLoop(text), model };
+          return { text: aiTrimLoop(text), model: model, news: newsOutSmall };
         }
         errs.push(model.split('/').pop() + ':empty');
       } catch (e) {
@@ -4688,19 +4883,7 @@ async function aiChat(env, query, lang, contextData) {
   } else if (env.AI) {
     errs.push('cf-ai:quota-skip');
   }
-  /* v4.8.28 · 무료 Gemini API 백업 (GEMINI_KEY 시크릿) */
-  if (geminiKeys(env).length) {
-    try {
-      const g = await geminiChat(env, sys, userMsg, 1024);
-      const gt = String(g.text || '').trim();
-      if (gt && !aiDegenerate(gt)) return { text: aiTrimLoop(gt), model: g.model };
-      if (gt && !loopFallback) loopFallback = { text: gt, model: g.model };
-      errs.push('gemini:loop');
-    } catch (e) {
-      errs.push(String((e && e.message) || e).slice(0, 160));
-    }
-  }
-  if (loopFallback) return { text: aiTrimLoop(loopFallback.text), model: loopFallback.model };
+  if (loopFallback) return { text: aiTrimLoop(loopFallback.text), model: loopFallback.model, news: newsOutSmall };
   throw new Error('models failed — ' + errs.join(' | ').slice(0, 400));
 }
 
@@ -7795,9 +7978,9 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders() });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.9.28', site: '4.12.23', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.9.29', site: '4.12.24', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           kv: !!env.KIS_KV, ai: !!env.AI, aiModel: AI_OK_MODEL || '', aiPromptVer: AI_PROMPT_VER, gemini: geminiKeys(env).length, plazaAdmin: !!env.PLAZA_ADMIN_PIN,
-          feats: ['hangang', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'translate', 'ai/chat', 'share', 'report/daily', 'report/live', 'report/list', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'investing/calendar', 'investing/futures', 'investing/candles', 'kis/trend/market', 'nxt/market', 'krx/close', 'short/root'],
+          feats: ['hangang', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'translate', 'ai/chat', 'ai/search', 'weather/kr', 'share', 'report/daily', 'report/live', 'report/list', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'investing/calendar', 'investing/futures', 'investing/candles', 'kis/trend/market', 'nxt/market', 'krx/close', 'short/root'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
           keyHint: String(env.KIS_APP_KEY || '').slice(-2), night: nightNow(), t: new Date().toISOString() });
       }
@@ -8712,33 +8895,50 @@ export default {
         return jbody(d, 200, { 'cache-control': 'public, max-age=' + (d && d.ok ? 3600 : 10) });
       }
 
-      /* ── v1.7.0 · 💬 AI 증시 비서 (POST {query, lang, contextData}) ── */
+      /* ── v1.9.29 · 📰 실시간 뉴스 검색 (GET /ai/search?q=&days=14&limit=5) — Bing News RSS · Edge Cache 5분 · KV 0회 ── */
+      if (p === '/ai/search') {
+        const q = url.searchParams.get('q') || '';
+        if (!q.trim()) return jbody({ ok: false, error: 'q required', items: [] }, 400);
+        const d = await newsSearch(q, url.searchParams.get('days') || 14, url.searchParams.get('limit') || 5);
+        return jbody(d, 200, { 'cache-control': 'public, max-age=300' });
+      }
+      /* ── v1.9.29 · 🌤️ 전국 9개 도시 현재 날씨 (GET /weather/kr) — Open-Meteo · Edge Cache 30분 · KV 0회 ── */
+      if (p === '/weather/kr') {
+        const w = await krWeather();
+        return jbody(w, w.ok ? 200 : 502, { 'cache-control': 'public, max-age=600' });
+      }
+      /* ── v1.7.0 · 💬 AI 증시 비서 (POST {query, lang, contextData, history?, searchQ?}) ── */
       if (p === '/ai/chat') {
         if (request.method !== 'POST') return jbody({ ok: false, error: 'POST only' }, 405);
-        if (!env.AI && !geminiKeys(env).length) return jbody({ ok: false, fallback: true, error: 'AI binding 없음' });
+        if (!env.AI && !geminiKeys(env).length) return jbody({ ok: false, fallback: true, code: 'ai', error: 'AI binding 없음' });
         const ip = request.headers.get('cf-connecting-ip') || request.headers.get('x-real-ip') || 'anon';
         const wait = aiRateGate(ip);
-        if (wait) return jbody({ ok: false, fallback: true, rate: true, retry: wait, error: 'rate limit (10초)', message: '잠시만요! ' + wait + '초 뒤에 다시 물어봐 주세요.' }, 429);
+        if (wait) return jbody({ ok: false, fallback: true, rate: true, retry: wait, code: 'rate', error: 'rate limit (10초)', message: '잠시만요! ' + wait + '초 뒤에 다시 물어봐 주세요.' }, 429);
         let body = null;
         try { const raw = await request.text(); body = raw ? JSON.parse(raw) : {}; } catch (_) { body = null; }
         if (!body || typeof body !== 'object') return jbody({ ok: false, fallback: true, error: 'invalid json' }, 400);
         const lang = ['ko', 'en', 'zh', 'ja'].includes(body.lang) ? body.lang : 'ko';
         const query = String(body.query || '').slice(0, 400);
         if (!query.trim()) return jbody({ ok: false, fallback: true, error: 'query required' }, 400);
-        /* v1.9.18 · 프롬프트 버전을 캐시 키에 넣어 구 버전(거절) 응답이 재사용되지 않게 한다 */
-        const key = 'ai_q_' + AI_PROMPT_VER + '_' + hash32(aiMarketClock().sig) + '_' + lang + '_' + hash32(query + '\u0001' + JSON.stringify(body.contextData || {}));
+        const hist = sanitizeHistory(body.history);
+        const searchQ = String(body.searchQ || '').slice(0, 60);
+        /* v1.9.18 · 프롬프트 버전을 캐시 키에 넣어 구 버전(거절) 응답이 재사용되지 않게 한다
+           v1.9.29 · history 해시·검색어를 캐시 키에 포함 (같은 질문도 대화 맥락이 다르면 다른 답) */
+        const key = 'ai_q_' + AI_PROMPT_VER + '_' + hash32(aiMarketClock().sig) + '_' + lang + '_' + hash32(query + '\u0001' + JSON.stringify(body.contextData || {}) + '\u0001' + JSON.stringify(hist) + '\u0001' + searchQ);
         const hit = AI_CACHE.get(key);
         if (hit && Date.now() - hit.t < 5 * 60e3) {
-          return jbody({ ok: true, text: hit.text, model: hit.model, cached: true, lang, pv: AI_PROMPT_VER }, 200, { 'cache-control': 'no-store' });
+          return jbody({ ok: true, text: hit.text, model: hit.model, news: hit.news || [], cached: true, lang, pv: AI_PROMPT_VER }, 200, { 'cache-control': 'no-store' });
         }
         const t0 = Date.now();
         try {
-          const got = await aiChat(env, query, lang, body.contextData);
-          AI_CACHE.set(key, { t: Date.now(), text: got.text, model: got.model });
+          const got = await aiChat(env, query, lang, body.contextData, hist, searchQ);
+          AI_CACHE.set(key, { t: Date.now(), text: got.text, model: got.model, news: got.news || [] });
           if (AI_CACHE.size > 200) AI_CACHE.delete(AI_CACHE.keys().next().value);
-          return jbody({ ok: true, text: got.text, model: got.model, ms: Date.now() - t0, lang, pv: AI_PROMPT_VER }, 200, { 'cache-control': 'no-store' });
+          return jbody({ ok: true, text: got.text, model: got.model, news: got.news || [], ms: Date.now() - t0, lang, pv: AI_PROMPT_VER, aiVersion: '1.9.29', siteVersion: '4.12.24', noCache: '1' }, 200, { 'cache-control': 'no-store' });
         } catch (e) {
-          return jbody({ ok: false, fallback: true, error: String((e && e.message) || e).slice(0, 400), ms: Date.now() - t0 });
+          const em = String((e && e.message) || e);
+          const code = /429|RESOURCE_EXHAUSTED/i.test(em) ? 'rate' : (/abort|timeout|timed out/i.test(em) ? 'timeout' : 'ai');
+          return jbody({ ok: false, fallback: true, code: code, error: em.slice(0, 400), ms: Date.now() - t0 }, 200, { 'cache-control': 'no-store' });
         }
       }
 

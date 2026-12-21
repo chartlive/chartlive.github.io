@@ -2494,3 +2494,51 @@ html.w480-pr-fslock .w480-luna-panel{ max-width:480px; border-radius:16px; borde
 .w480-al-ntx b{ font-size:11px; font-weight:800; line-height:1.35; letter-spacing:-.2px; }
 .w480-al-ntx small{ font-size:10px; font-weight:650; line-height:1.4; color:var(--w480-tx2, #a8b6d4); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
 .w480-al-nnew{ flex:0 0 auto; font-style:normal; font-size:8.5px; font-weight:850; color:#fff; background:#ef4444; border-radius:4px; padding:1px 4px; line-height:1.3; }
+
+/* ══════════════════════════════════════════════════════════════════
+   v4.12.24 · 🌤️ 전국 9개 도시 미니 날씨 칩 + 9개 도시 팝업 · 📖 초보자 증시 용어 사전
+   ══════════════════════════════════════════════════════════════════ */
+.wxchip{ display:inline-flex; align-items:center; gap:2px; flex:0 0 auto; margin-left:2px; padding:0 7px; height:15px; box-sizing:border-box; border-radius:999px; border:1px solid var(--line-2,var(--line)); background:var(--card-2); color:var(--tx-2); font:inherit; font-size:10px; font-weight:700; line-height:13px; white-space:nowrap; cursor:pointer; transition:opacity .26s ease; }
+.wxchip[hidden]{ display:none; }
+.wxchip .wx-e{ font-size:10px; line-height:1; }
+.wxchip .wx-t{ font-variant-numeric:tabular-nums; }
+.wxchip:hover{ border-color:var(--accent); color:var(--tx); }
+.wxchip.fade{ opacity:.25; }
+@media (max-width:400px){ .wxchip{ font-size:9.5px; padding:0 6px; } }
+
+.wxov{ position:fixed; inset:0; z-index:9999; display:flex; align-items:center; justify-content:center; padding:16px; }
+.wxov-back{ position:absolute; inset:0; background:rgba(3,6,12,.62); -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px); }
+.wxcard, .glocard{ position:relative; width:min(430px,100%); max-height:86dvh; overflow:auto; -webkit-overflow-scrolling:touch; background:var(--card); color:var(--tx); border:1px solid var(--line-2,var(--line)); border-radius:18px; box-shadow:var(--shadow); padding:16px 16px 14px; box-sizing:border-box; }
+.wxcard-hd, .glocard-hd{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
+.wxcard-hd b, .glocard-hd b{ font-size:15px; font-weight:800; }
+.wxcard-x{ width:28px; height:28px; flex:0 0 auto; border-radius:50%; border:1px solid var(--line); background:var(--card-2); color:var(--tx-2); font-size:12px; cursor:pointer; }
+.wxgrid{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+.wxcell{ display:flex; flex-direction:column; align-items:center; gap:2px; padding:10px 4px 8px; border-radius:12px; background:var(--card-2); border:1px solid var(--line); }
+.wxcell-e{ font-size:20px; line-height:1.1; }
+.wxcell b{ font-size:12px; font-weight:800; }
+.wxcell-t{ font-size:15px; font-weight:800; font-variant-numeric:tabular-nums; }
+.wxcell em{ font-style:normal; font-size:9.5px; color:var(--tx-3); }
+.wxcard-ft{ margin:10px 0 0; font-size:10px; color:var(--tx-3); text-align:center; }
+
+.glov .glocard{ width:min(560px,100%); }
+.glolead{ font-size:11.5px; color:var(--tx-2); line-height:1.6; margin:0 0 10px; }
+.glosearch{ width:100%; box-sizing:border-box; padding:10px 12px; border-radius:11px; border:1px solid var(--line-2,var(--line)); background:var(--card-2); color:var(--tx); font:inherit; font-size:13px; margin-bottom:8px; }
+.glotabs{ display:flex; gap:6px; overflow-x:auto; padding-bottom:4px; margin-bottom:10px; }
+.glotabs button{ flex:0 0 auto; padding:6px 11px; border-radius:999px; border:1px solid var(--line-2,var(--line)); background:var(--card-2); color:var(--tx-2); font:inherit; font-size:11.5px; font-weight:700; cursor:pointer; }
+.glotabs button.on{ background:var(--accent-soft); border-color:var(--accent); color:var(--tx); }
+.glosection-t{ font-size:12px; font-weight:800; margin:12px 0 6px; }
+.glocomp-wrap{ overflow-x:auto; -webkit-overflow-scrolling:touch; border:1px solid var(--line); border-radius:12px; }
+.glocomp{ width:100%; min-width:480px; border-collapse:collapse; font-size:11px; }
+.glocomp th, .glocomp td{ padding:7px 8px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; line-height:1.5; }
+.glocomp thead th{ background:var(--card-2); font-weight:800; white-space:nowrap; }
+.glocomp tbody th{ color:var(--tx-2); font-weight:700; white-space:nowrap; }
+.glogrid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+@media (max-width:430px){ .glogrid{ grid-template-columns:1fr; } }
+.gloterm{ padding:10px 11px; border-radius:12px; border:1px solid var(--line); background:var(--card-2); }
+.gloterm-h{ display:flex; align-items:baseline; justify-content:space-between; gap:6px; margin-bottom:4px; }
+.gloterm-h b{ font-size:13px; font-weight:800; }
+.gloterm-h span{ font-size:9px; color:var(--tx-3); white-space:nowrap; }
+.gloterm-d{ font-size:11.5px; line-height:1.6; color:var(--tx-2); margin:0 0 4px; }
+.gloterm-a{ font-size:11px; line-height:1.5; color:var(--tx); margin:0; }
+.gloempty{ padding:18px 6px; text-align:center; font-size:12px; color:var(--tx-3); }
+.glocard-ft{ margin:12px 0 0; font-size:10px; color:var(--tx-3); text-align:center; }

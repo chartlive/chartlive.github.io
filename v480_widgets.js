@@ -82,7 +82,7 @@ window.__ML_SVG = function (name, cls, size) {
 (function () {
   'use strict';
 
-  const VERSION = '4.12.23';
+  const VERSION = '4.12.24';
   const ICO = (n, c, s) => window.__ML_SVG(n, c, s);
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
@@ -147,8 +147,14 @@ window.__ML_SVG = function (name, cls, size) {
     aiPh: ['안랩·모더나·코스피 수급·투자 질문 뭐든 물어보세요', 'AhnLab · Moderna · KOSPI flows · any investing question', '安랩·모더나·韩综指供需… 投资问题都可以问', 'アンラップ・モデルナ・コスピ需給… 投資の質問は何でも'],
     aiSend: ['전송', 'Send', '发送', '送信'],
     aiThink: ['분석 중…', 'Analyzing…', '分析中…', '分析中…'],
-    aiScan: ['실시간 데이터 모으는 중…', 'Gathering live data…', '正在收集实时数据…', '実データを収集中…'],
-    aiNoAi: ['AI 없이 실시간 팩트로 정리', 'Live facts (AI off)', '以实时数据整理', '実データで整理'],
+    aiScan: ['시세·뉴스 찾는 중…', 'Finding prices & news…', '正在查行情和新闻…', '相場・ニュースを検索中…'],
+    aiSlow: ['조금만 더 걸려요…', 'Just a moment more…', '再稍等一下…', 'もう少しお待ちを…'],
+    aiCancel: ['중지했어요', 'Stopped', '已停止', '停止しました'],
+    aiErrNet: ['응답이 늦어 끊겼어요', 'The response timed out', '响应超时已断开', '応答が遅れて切れました'],
+    aiErrRate: ['잠시만요! {n}초 뒤에 다시 물어봐 주세요.', 'One moment — try again in {n}s.', '请稍等！{n}秒后再问。', '少し待って、{n}秒後にもう一度。'],
+    aiErrRest: ['AI가 잠깐 쉬는 중이에요', 'AI is taking a short break', 'AI 暂时休息中', 'AIが少し休憩中です'],
+    aiHistoryClear: ['대화 지우기', 'Clear chat', '清除对话', '会話をクリア'],
+    aiNoAi: ['실시간 팩트', 'Live facts', '实时数据', '実データ'],
     aiDown: ['AI가 잠깐 쉬는 중이라 실시간 팩트로만 답할게요.', 'AI is resting — here are the live facts.', 'AI 暂时休息，先看实时数据。', 'AIが休憩中 — 実データでお答えします。'],
     aiFacts: ['실시간 팩트', 'Live facts', '实时数据', '実データ'],
     aiSay: ['이렇게 물어보세요', 'Try asking', '可以这样问', 'こう聞いてください'],
@@ -1495,9 +1501,11 @@ window.__ML_SVG = function (name, cls, size) {
       return JSON.parse(txt.slice(i));
     } finally { clearTimeout(to); }
   }
-  async function jpost(url, body, ms) {
+  async function jpost(url, body, ms, extSignal) {
     const ctl = new AbortController();
     const to = setTimeout(() => ctl.abort(), ms || 12000);
+    const onExt = () => { try { ctl.abort(); } catch (_) {} };
+    if (extSignal) { if (extSignal.aborted) ctl.abort(); else extSignal.addEventListener('abort', onExt, { once: true }); }
     try {
       const r = await fetch(url, {
         method: 'POST', signal: ctl.signal,
@@ -1505,10 +1513,14 @@ window.__ML_SVG = function (name, cls, size) {
         body: JSON.stringify(body), cache: 'no-store',
       });
       const txt = await r.text();
-      if (!r.ok) throw new Error('HTTP ' + r.status);
       const i = txt.search(/[[{]/);
-      return i < 0 ? null : JSON.parse(txt.slice(i));
-    } finally { clearTimeout(to); }
+      let j = null; try { j = i < 0 ? null : JSON.parse(txt.slice(i)); } catch (_) { j = null; }
+      if (!r.ok) { const e = new Error('HTTP ' + r.status); e.status = r.status; e.payload = j; throw e; }
+      return j;
+    } finally {
+      clearTimeout(to);
+      if (extSignal) { try { extSignal.removeEventListener('abort', onExt); } catch (_) {} }
+    }
   }
   const wurl = (path) => worker() + path;
   const viaProxy = (u, ct) => worker() + '/proxy?url=' + encodeURIComponent(u) + '&ct=' + (ct === undefined ? 20 : ct);
@@ -1989,30 +2001,35 @@ window.__ML_SVG = function (name, cls, size) {
   /* ══════════════════════════════════════════════════════════════════
      1. 💬 홈 AI 증시 비서
      ══════════════════════════════════════════════════════════════════ */
+  /* v4.12.24 · 오탐 원천 차단 — 토큰 경계 정규식 + 대표 한글명(name) 추가 + ndx 우선 + 점수제(긴 매칭 우선) */
   const TARGETS = [
-    { key: 'samsung', id: 'samsung', re: /(삼성전자|삼전|samsung)/i, kind: 'item', code: '005930', names: ['삼성전자', 'Samsung Electronics', '三星电子', 'サムスン電子'] },
-    { key: 'hynix', id: 'hynix', re: /(하이닉스|하닉|hynix)/i, kind: 'item', code: '000660', names: ['SK하이닉스', 'SK hynix', 'SK海力士', 'SKハイニックス'] },
-    { key: 'kospi', id: 'kospi', re: /(코스피|kospi)/i, kind: 'index', code: 'KOSPI', names: ['코스피', 'KOSPI', '韩国综合股价指数', 'コスピ'] },
-    { key: 'kosdaq', id: 'kosdaq', re: /(코스닥|kosdaq)/i, kind: 'index', code: 'KOSDAQ', names: ['코스닥', 'KOSDAQ', '科斯达克', 'コスダック'] },
-    { key: 'btc', id: 'btc', re: /(비트코인|비트|btc|bitcoin)/i, kind: 'coin', code: 'BTC', names: ['비트코인', 'Bitcoin', '比特币', 'ビットコイン'] },
-    { key: 'eth', id: 'eth', re: /(이더리움|이더|ethereum|\beth\b)/i, kind: 'coin', code: 'ETH', names: ['이더리움', 'Ethereum', '以太坊', 'イーサリアム'] },
-    { key: 'fx', id: 'usdkrw', re: /(환율|원달러|원\/달러|달러원|usdkrw)/i, kind: 'fx', code: 'KRW=', names: ['원/달러', 'USD/KRW', '美元/韩元', 'ドル/ウォン'] },
-    { key: 'nasdaq', id: 'ixic', re: /(나스닥|nasdaq|ixic)/i, kind: 'us', code: '^IXIC', names: ['나스닥', 'NASDAQ', '纳斯达克', 'ナスダック'] },
-    { key: 'spx', id: 'spx', re: /(s&p|에스앤피|스탠다드|spx|\bsp500\b)/i, kind: 'us', code: '^GSPC', names: ['S&P 500', 'S&P 500', '标普500', 'S&P500'] },
-    { key: 'nvda', id: 'nvda', re: /(엔비디아|nvidia|nvda)/i, kind: 'us', code: 'NVDA', names: ['엔비디아', 'NVIDIA', '英伟达', 'エヌビディア'] },
-    { key: 'tsla', id: 'tsla', re: /(테슬라|tesla|tsla)/i, kind: 'us', code: 'TSLA', names: ['테슬라', 'Tesla', '特斯拉', 'テスラ'] },
-    { key: 'gold', id: 'gold', re: /(금값|금\s*시세|금선물|골드|gold)/i, kind: 'us', code: 'GC=F', names: ['금', 'Gold', '黄金', '金'] },
-    { key: 'dji', id: 'dji', re: /(다우|dow\s*jones|\bdji\b)/i, kind: 'us', code: '^DJI', names: ['다우존스', 'Dow Jones', '道琼斯', 'ダウ'] },
-    { key: 'aapl', id: 'aapl', re: /(애플|apple|aapl)/i, kind: 'us', code: 'AAPL', names: ['애플', 'Apple', '苹果', 'アップル'] },
-    { key: 'ndx', id: 'ndx', re: /(나스닥\s*100|ndx)/i, kind: 'us', code: '^NDX', names: ['나스닥 100', 'Nasdaq 100', '纳斯达克100', 'ナスダック100'] },
+    { key: 'samsung', id: 'samsung', re: /(삼성전자|삼전|samsung)/i, kind: 'item', code: '005930', name: '삼성전자', names: ['삼성전자', 'Samsung Electronics', '三星电子', 'サムスン電子'] },
+    { key: 'hynix', id: 'hynix', re: /(하이닉스|하닉|hynix)/i, kind: 'item', code: '000660', name: 'SK하이닉스', names: ['SK하이닉스', 'SK hynix', 'SK海力士', 'SKハイニックス'] },
+    { key: 'kospi', id: 'kospi', re: /(코스피|kospi)/i, kind: 'index', code: 'KOSPI', name: '코스피', names: ['코스피', 'KOSPI', '韩国综合股价指数', 'コスピ'] },
+    { key: 'kosdaq', id: 'kosdaq', re: /(코스닥|kosdaq)/i, kind: 'index', code: 'KOSDAQ', name: '코스닥', names: ['코스닥', 'KOSDAQ', '科斯达克', 'コスダック'] },
+    { key: 'btc', id: 'btc', re: /(비트코인|비트(?!라|니|면|다|며|서)|\bbtc\b|bitcoin)/i, kind: 'coin', code: 'BTC', name: '비트코인', names: ['비트코인', 'Bitcoin', '比特币', 'ビットコイン'] },
+    { key: 'eth', id: 'eth', re: /(이더리움|이더(?!라|니|면|다|며|서)|ethereum|\beth\b)/i, kind: 'coin', code: 'ETH', name: '이더리움', names: ['이더리움', 'Ethereum', '以太坊', 'イーサリアム'] },
+    { key: 'fx', id: 'usdkrw', re: /(환율|원달러|원\/달러|달러원|usdkrw)/i, kind: 'fx', code: 'KRW=', name: '원/달러', names: ['원/달러', 'USD/KRW', '美元/韩元', 'ドル/ウォン'] },
+    { key: 'ndx', id: 'ndx', re: /(나스닥\s*100|\bndx\b)/i, kind: 'us', code: '^NDX', name: '나스닥 100', names: ['나스닥 100', 'Nasdaq 100', '纳斯达克100', 'ナスダック100'] },
+    { key: 'nasdaq', id: 'ixic', re: /(나스닥(?!\s*100)|\bnasdaq\b|\bixic\b)/i, kind: 'us', code: '^IXIC', name: '나스닥', names: ['나스닥', 'NASDAQ', '纳斯达克', 'ナスダック'] },
+    { key: 'spx', id: 'spx', re: /(s&p|에스앤피|스탠다드|\bspx\b|\bsp500\b)/i, kind: 'us', code: '^GSPC', name: 'S&P 500', names: ['S&P 500', 'S&P 500', '标普500', 'S&P500'] },
+    { key: 'nvda', id: 'nvda', re: /(엔비디아|\bnvidia\b|\bnvda\b)/i, kind: 'us', code: 'NVDA', name: '엔비디아', names: ['엔비디아', 'NVIDIA', '英伟达', 'エヌビディア'] },
+    { key: 'tsla', id: 'tsla', re: /(테슬라|\btesla\b|\btsla\b)/i, kind: 'us', code: 'TSLA', name: '테슬라', names: ['테슬라', 'Tesla', '特斯拉', 'テスラ'] },
+    { key: 'gold', id: 'gold', re: /(금값|금\s*시세|금선물|골드|\bgold\b)/i, kind: 'us', code: 'GC=F', name: '금', names: ['금', 'Gold', '黄金', '金'] },
+    { key: 'dji', id: 'dji', re: /(다우(?!니)|dow\s*jones|\bdji\b)/i, kind: 'us', code: '^DJI', name: '다우존스', names: ['다우존스', 'Dow Jones', '道琼斯', 'ダウ'] },
+    { key: 'aapl', id: 'aapl', re: /(애플|\bapple\b|\baapl\b)/i, kind: 'us', code: 'AAPL', name: '애플', names: ['애플', 'Apple', '苹果', 'アップル'] },
   ];
-  function targetName(t) { return t.names[LI()] || t.names[0]; }
+  function targetName(t) { return (t.names && (t.names[LI()] || t.names[0])) || t.name || t.code || ''; }
   function matchTarget(q) {
     const s = String(q || '');
     const code = (s.match(/(\d{6})/) || [])[1];
-    if (code) return { key: 'code', kind: 'item', code, names: [code, code, code, code] };
-    for (const t of TARGETS) if (t.re.test(s)) return t;
-    return null;
+    if (code) return { key: 'code', id: code, kind: 'item', code, name: code, names: [code, code, code, code] };
+    let best = null, bl = 0;
+    for (const t of TARGETS) {
+      const m = s.match(t.re);
+      if (m && String(m[0]).length > bl) { bl = String(m[0]).length; best = t; }
+    }
+    return best;
   }
   function priceText(kind, v) {
     if (!isNum(v)) return '–';
@@ -2343,7 +2360,12 @@ window.__ML_SVG = function (name, cls, size) {
        AI 가 죽으면 같은 팩트로 카드라도 반드시 답한다(무응답 금지).
      ══════════════════════════════════════════════════════════════════ */
   /* 조사·어미·일반어 — 검색어에서 떼어낸다 */
-  const ASK_STOP = new Set(('지금 현재 오늘 내일 어제 방금 요즘 최근 이거 그거 저거 여기 저기 이것 그것 저것 종목 코인 주식 시장 지수 증시 현황 상황 동향 흐름 추세 차트 가격 시세 주가 얼마 어때 어떄 어떰 어떻게 어떤 왜 무슨 뭔 뭐 분석 수급 뉴스 속보 목표가 목표 매수 매도 사도 팔아 살까 팔까 알려 알려줘 보여 보여줘 궁금 관련 전망 실적 호재 악재 의견 생각 정보 대해 대해서 비교 영향 반응 투자 매매 단타 장기 단기 오를 떨어질 올라 떨어 내려 상승 하락 등락 좋아 좋을까 괜찮 있나 있어 되나 될까 할까 줄래 줘 좀 이야 임 입니다 인가요 가요 나요 하고 그리고 vs 해 해줘 어디 얼마나 몇').split(/\s+/));
+  /* v4.12.24 · 불용어 대폭 확장 + 어미 블랙리스트 + 2글자 후보 제한(오탐 원천 차단) */
+  const ASK_STOP = new Set(('지금 현재 오늘 내일 어제 방금 요즘 최근 이거 그거 저거 여기 저기 이것 그것 저것 종목 코인 주식 시장 지수 증시 현황 상황 동향 흐름 추세 차트 가격 시세 주가 얼마 어때 어떄 어떰 어떻게 어떤 왜 무슨 뭔 뭐 분석 수급 뉴스 속보 목표가 목표 매수 매도 사도 팔아 살까 팔까 알려 알려줘 보여 보여줘 궁금 관련 전망 실적 호재 악재 의견 생각 정보 대해 대해서 비교 영향 반응 투자 매매 단타 장기 단기 오를 떨어질 올라 떨어 내려 상승 하락 등락 좋아 좋을까 괜찮 있나 있어 되나 될까 할까 줄래 줘 좀 이야 임 입니다 인가요 가요 나요 하고 그리고 vs 해 해줘 어디 얼마나 몇 아냐 아니 아니요 아니야 아니지 아니야? 근데 그런데 혹시 그냥 진짜 정말 아무튼 그럼 그러면 그래서 그러니까 맞아 맞지 맞아요 잠깐 야 음 응 어 네 예 우리 저 나 내 제발 소리 말이야 이야기 있잖아 그렇지 알지 하자 해줘 찾아줘 일이야 거래시간 있었잖아 바뀐다 바뀐다는 것 같아 같은 인가요 나요 잖아 더라 더니 던데 는데 네요 어요 아요 할까 될까 있어 없어 할게 할래 해봐 보자 뭐가 뭔지 어떻게 왜냐면 이제 이야기라면서 라는지 라고요 든지 던가').split(/\s+/));
+  const ASK_SUFFIX = /(잖아|잖아요|더라|더니|던데|는데|네요|어요|아요|할까|될까|있어|없어|같아|같은|인가요|나요|할게|할래|해봐|보자|는다는|다는|는다|한다|했다|된다|이다)\s*$/;
+  const ASK_TWO_OK = new Set(('삼성 삼전 하닉 현대 기아 네이버 카카오 코스피 코스닥 비트 이더 리플 금값 은값 유가 환율 달러 엔화').split(/\s+/));
+  const ASK_FIN_HINT = /(주가|시세|현재가|어때|사도|사야|팔까|전망|차트|분석|전일|상승|하락|급등|급락|얼마|랭킹|거래대금|수급|주식|코인|증시|시장|지수|환율|투자|매매)/;
+  const ALIAS_GENERIC = new Set(('반도체 오렌지 오렌지주스 소 생우 cows 콩 대콩 밀 소맥 목화 달러 환율 금리 엔화 유로 위안 파운드 홍콩 호주 금 은 원유 유가 천연가스 구리 커피 설탕 면화 반도체지수 빅스 공포지수 변동성지수').split(/\s+/));
   const PARTICLE_RE = /(으로서|으로써|에서는|에게서|이라고|라고|에서|에게|한테|부터|까지|보다|처럼|이라|으로|이랑|랑|과|와|은|는|이|가|을|를|의|에|도|만|로)$/;
   function cleanAsk(q) {
     return String(q || '').toLowerCase()
@@ -2357,18 +2379,29 @@ window.__ML_SVG = function (name, cls, size) {
   }
   function askCandidates(q) {
     const s = cleanAsk(q);
+    const fin = ASK_FIN_HINT.test(s);
     const out = [];
     const add = (w) => {
       const v = String(w || '').trim();
-      if (v.length < 2 || ASK_STOP.has(v)) return;
+      if (v.length < 2 || ASK_STOP.has(v) || ASK_SUFFIX.test(v)) return;
+      if (v.length === 2 && !ASK_TWO_OK.has(v) && !fin) return;
       if (!out.some((x) => x === v)) out.push(v);
     };
     for (const tok of s.split(' ')) { add(tok); add(stripParticle(tok)); }
     return out.sort((a, b) => b.length - a.length);   /* 긴 후보 먼저 */
   }
 
-  /* ② 앱에 이미 로드된 전 종목 — 이름·티커·코드·별칭 */
+  /* ② 앱에 이미 로드된 전 종목 — 이름·티커·코드·별칭 (v4.12.24 · 제네릭 별칭 제외 + 카테고리 우선순위) */
   let ITEM_IDX = null;
+  function itemCatRank(cat) {
+    const c = String(cat || '');
+    if (c === 'stk' || c === 'semi') return 0;
+    if (c === 'idx') return 1;
+    if (c === 'etf') return 2;
+    if (c === 'coin') return 3;
+    if (c === 'fut') return 4;
+    return 5;
+  }
   function itemIndex() {
     const items = cval('items', null);
     if (!Array.isArray(items) || !items.length) return null;
@@ -2377,10 +2410,10 @@ window.__ML_SVG = function (name, cls, size) {
     for (const it of items) {
       const names = [];
       [it.ko, it.en, it.tk, it.key].forEach((v) => { if (v) names.push(String(v).toLowerCase()); });
-      (Array.isArray(it.al) ? it.al : []).forEach((v) => { if (v) names.push(String(v).toLowerCase()); });
-      for (const n of names) if (n.length >= 2) rows.push({ n, it });
+      (Array.isArray(it.al) ? it.al : []).forEach((v) => { const lv = String(v || '').toLowerCase(); if (lv && !ALIAS_GENERIC.has(lv)) names.push(lv); });
+      for (const n of names) if (n.length >= 2) rows.push({ n, it, rank: itemCatRank(it.cat) });
     }
-    rows.sort((a, b) => b.n.length - a.n.length);
+    rows.sort((a, b) => (a.rank - b.rank) || (b.n.length - a.n.length));
     ITEM_IDX = { src: items, rows };
     return ITEM_IDX;
   }
@@ -2388,9 +2421,13 @@ window.__ML_SVG = function (name, cls, size) {
     const idx = itemIndex();
     if (!idx) return null;
     const s = cleanAsk(q);
+    const toks = s.split(' ');
     for (const r of idx.rows) {
       if (s === r.n) return r.it;
-      if (s.includes(r.n) && (r.n.length >= 3 || /[가-힣]/.test(r.n))) return r.it;
+      /* 영문·티커는 단어 경계 완전 일치만 (now → ServiceNow 금지) */
+      if (/^[a-z0-9.^=\-]+$/.test(r.n)) { if (toks.includes(r.n)) return r.it; continue; }
+      /* 한글은 3글자 이상만 문장 안 포함 허용 (2글자 부분문자열 금지) */
+      if (r.n.length >= 3 && s.includes(r.n)) return r.it;
     }
     return null;
   }
@@ -2453,7 +2490,8 @@ window.__ML_SVG = function (name, cls, size) {
         const names = [String(m.korean_name || '').toLowerCase(), String(m.english_name || '').toLowerCase(), tick.toLowerCase()];
         for (const n of names) {
           if (!n || n.length < 2) continue;
-          const hit = s.includes(n) ? (cands.some((c) => c === n) ? 3 : 2) : 0;
+          /* v4.12.24 · 부분문자열 금지 — 토큰 완전 일치만 ("보이더라"→이더 오탐 차단) */
+          const hit = (s === n || cands.some((c) => c === n)) ? 3 : 0;
           if (hit && (!best || hit > best.hit || (hit === best.hit && n.length > best.n.length))) {
             best = { hit, n, tick, ko: m.korean_name || tick };
           }
@@ -2465,10 +2503,18 @@ window.__ML_SVG = function (name, cls, size) {
   }
 
   /** 종목/코인/지수 찾기 — 못 찾으면 null (그때는 시장 전체 질문으로 본다) */
-  async function resolveDynamicTarget(q) {
+  async function resolveDynamicTarget(q, finCtx) {
     const s = String(q || '');
     if (!s.trim()) return null;
-    /* ① 지금 보고 있는 상세 종목 — "이거", "이 종목", "여기" */
+    /* 빠른 길 — 15개 단축 별칭 (명시 종목명이 최우선) */
+    const quick = matchTarget(s);
+    if (quick && quick.key !== 'code') return quick;
+    /* ② 앱 목록 */
+    const hit = matchCtxItem(s);
+    if (hit) return ctxItemTarget(hit);
+    /* 6자리 코드만 입력 */
+    if (quick && quick.key === 'code') return Object.assign({}, quick, { name: quick.code, market: '국내' });
+    /* ① 지금 보고 있는 상세 종목 — "이거", "이 종목", "여기" (명시 종목명이 없을 때만) */
     if (/(이거|이\s*종목|이거야|여기|지금\s*보는|이\s*차트|얘|이놈)/.test(s)) {
       const curId = typeof cval('current', null) === 'function' ? cval('current', null)() : '';
       if (curId) {
@@ -2477,26 +2523,22 @@ window.__ML_SVG = function (name, cls, size) {
         if (it) return ctxItemTarget(it);
       }
     }
-    /* 빠른 길 — 15개 단축 별칭 */
-    const quick = matchTarget(s);
-    if (quick && quick.key !== 'code') return quick;
-    /* ② 앱 목록 */
-    const hit = matchCtxItem(s);
-    if (hit) return ctxItemTarget(hit);
-    /* 6자리 코드만 입력 */
-    if (quick && quick.key === 'code') return Object.assign({}, quick, { name: quick.code, market: '국내' });
-    /* ③ 네이버 자동완성 — 후보 검색어마다 */
-    for (const c of askCandidates(s)) {
-      try {
-        const list = await naverAc(c);
-        if (!list.length) continue;
-        const mapped = list.map((x) => acToTarget(x, c));
-        mapped.sort((a, b) => b.hit - a.hit);
-        const best = mapped[0];
-        if (best && best.hit >= 2) return best;
-        /* 이름이 겹치지 않아도 자동완성이 1건뿐이고 후보가 2자 이상이면 그 종목으로 본다 */
-        if (best && list.length === 1) return best;
-      } catch (_) {}
+    /* ③ 네이버 자동완성 — 금융 의도가 있을 때만 호출 (일상 문장 AC 0회 · list.length===1 무조건 채택 삭제) */
+    const fin = finCtx === true || ASK_FIN_HINT.test(cleanAsk(s));
+    if (fin) {
+      for (const c of askCandidates(s)) {
+        try {
+          const list = await naverAc(c);
+          if (!list.length) continue;
+          const mapped = list.map((x) => acToTarget(x, c));
+          mapped.sort((a, b) => b.hit - a.hit);
+          const best = mapped[0];
+          const candOk = /[가-힣]/.test(c) ? c.length >= 3 : c.length >= 4;
+          const preCount = mapped.filter((x) => x.hit >= 2).length;
+          if (best && best.hit === 3) return Object.assign({}, best, { hit: 3 });
+          if (best && best.hit === 2 && candOk && preCount <= 2) return Object.assign({}, best, { hit: 2 });
+        } catch (_) {}
+      }
     }
     /* ④ 코인 */
     return await coinTarget(s);
@@ -2690,12 +2732,97 @@ window.__ML_SVG = function (name, cls, size) {
     return out;
   }
 
+  /* ── v4.12.24 · 멀티턴 대화 기억 — 최근 6턴(12메시지) sessionStorage 공유(홈 위젯·3D 홀로그램) ── */
+  const ASK_HIST_KEY = 'ml_ai_hist_v1';
+  const ASK_LAST_KEY = 'ml_ai_last_v1';
+  const ASK_HIST_TTL = 30 * 60e3;
+  function histLoad() {
+    try {
+      const raw = sessionStorage.getItem(ASK_HIST_KEY);
+      if (!raw) return [];
+      const arr = JSON.parse(raw);
+      if (!Array.isArray(arr)) return [];
+      const now = Date.now();
+      return arr.filter((x) => x && (x.role === 'user' || x.role === 'assistant') && x.content && (!x.at || now - x.at < ASK_HIST_TTL)).slice(-12);
+    } catch (_) { return []; }
+  }
+  function histPush(userText, asstText, meta) {
+    try {
+      const arr = histLoad();
+      const now = Date.now();
+      arr.push({ role: 'user', content: String(userText || '').slice(0, 300), at: now });
+      const plain = String(asstText || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+      if (plain) arr.push({ role: 'assistant', content: plain.slice(0, 600), at: now });
+      let out = arr.slice(-12);
+      let js = JSON.stringify(out);
+      if (js.length > 40000) { out = out.slice(-6); js = JSON.stringify(out); }
+      sessionStorage.setItem(ASK_HIST_KEY, js);
+      if (meta) sessionStorage.setItem(ASK_LAST_KEY, JSON.stringify(Object.assign({ at: now, q: String(userText || '').slice(0, 200) }, meta)));
+    } catch (_) {}
+  }
+  function histClear() { try { sessionStorage.removeItem(ASK_HIST_KEY); sessionStorage.removeItem(ASK_LAST_KEY); } catch (_) {} }
+  function histLast() {
+    try {
+      const raw = sessionStorage.getItem(ASK_LAST_KEY);
+      if (!raw) return null;
+      const j = JSON.parse(raw);
+      if (!j || !j.at || Date.now() - j.at > ASK_HIST_TTL) return null;
+      return j;
+    } catch (_) { return null; }
+  }
+  function targetMetaOf(t) {
+    if (!t) return null;
+    return { kind: t.kind, code: t.code, id: t.id || '', name: t.name || '', reuters: t.reuters || '', market: t.market || '', typeName: t.typeName || '' };
+  }
+  const FOLLOWUP_RE = /(아니|아냐|그럼|그건|그거|그\s*종목|그\s*시장|그게|그때|근데|그런데|그래서|그러면|왜|언제부터|더\s*자세|사도|팔까|있었잖아|바뀐|그러니까|그치|맞아)/;
+  const RE_WHY_Q = /(이유|왜|원인|배경|때문|어째서|무슨\s*일|뭔\s*일)/;
+  const RE_NEWS_Q = /(뉴스|속보|이슈|소식|기사|발표|공시|언제부터|바뀐|변경|개편|제도|거래시간|휴장|정책)/;
+  const RE_OUTLOOK_Q = /(전망|예측|시나리오|어떨까|어떨지|오를까|떨어질까|내릴까|사도|사야|팔아|팔까|살까|앞으로|내일|모레|이번\s*주|다음\s*주|향후|어디로|괜찮을까|위험할까|대응|전략|방향|뭐부터|해야\s*(돼|해|하)|좋을까)/;
+  const RE_COMPARE_Q = /(비교|차이|\bvs\b|대비|어느\s*게|뭐가\s*(더|나아|좋))/i;
+  const RE_NEWS_WANT = /(이유|왜|원인|배경|때문|어째서|뉴스|속보|이슈|소식|기사|전망|최신|요즘|최근|언제부터|바뀐|변경|제도|거래시간|휴장|정책|발표|공시|실적|24시간|23시간|시간|언제\s*열|개장|휴장)/;
+  function needNewsFor(q, t) { return RE_NEWS_WANT.test(String(q || '')); }
+  function buildAskSearchQ(q, tName) {
+    const s = String(q || '').replace(/\s+/g, ' ').trim();
+    const isNasdaq = /(나스닥|미장|미국\s*증시|미주)/.test(s) || /나스닥|NASDAQ/i.test(String(tName || ''));
+    if (/(24시간|23시간|거래시간|언제\s*열|개장\s*시간)/.test(s) || (isNasdaq && /시간|거래/.test(s))) return (isNasdaq ? '나스닥 ' : '') + '23시간 거래';
+    const kw = s.match(/(하락|급락|떨어|폭락|급등|상승|올라|분쟁|실적|배당|합병|상장|파업|제재|금리|환율|이유|원인)/);
+    const kws = kw ? kw[1].replace(/떨어.*/, '하락').replace(/올라.*/, '상승').replace(/이유|원인/, '') : '';
+    if (tName) return (String(tName) + ' ' + kws).trim().slice(0, 48);
+    const words = s.replace(/[?!.,~"'“”]/g, ' ').replace(/(이유|알려줘|뭐야|어때|있잖아|바뀐다는|이야기)/g, ' ').split(/\s+/).filter((w) => w.length >= 2).slice(0, 4);
+    return (kws && !words.includes(kws) ? [kws].concat(words) : words).join(' ').slice(0, 48);
+  }
+  function aiErrText(err) {
+    const code = err && err.code;
+    if (code === 'rate' && err.retry) return T('aiErrRate', { n: err.retry });
+    if (code === 'net' || code === 'timeout') return T('aiErrNet');
+    if (code === 'aborted') return T('aiCancel');
+    return T('aiErrRest');
+  }
+  let lastAiNews = [];
+
   /* ── AI 호출 (워커 /ai/chat) ─────────────────────────── */
-  async function aiChat(query, contextData) {
-    const j = await jpost(wurl('/ai/chat'), { query: String(query || '').slice(0, 300), lang: LANG, contextData: contextData || {} }, 26000);
-    if (!j || j.ok !== true || !String(j.text || '').trim()) {
-      throw new Error((j && (j.error || (j.rate ? 'rate' : ''))) || 'AI 응답 없음');
+  async function aiChat(query, contextData, opts) {
+    opts = opts || {};
+    const body = { query: String(query || '').slice(0, 300), lang: LANG, contextData: contextData || {} };
+    if (opts.history && opts.history.length) body.history = opts.history.map((m) => ({ role: m.role, content: String(m.content || '').slice(0, 700) }));
+    if (opts.searchQ) body.searchQ = String(opts.searchQ).slice(0, 60);
+    let j = null;
+    try {
+      j = await jpost(wurl('/ai/chat'), body, 22000, opts.signal);
+    } catch (e) {
+      const err = new Error((e && e.message) || 'network');
+      const aborted = !!(opts.signal && opts.signal.aborted) || (e && e.name === 'AbortError');
+      err.code = aborted ? 'aborted' : (e && e.status === 429 ? 'rate' : (e && e.status ? 'net' : 'net'));
+      err.retry = (e && e.payload && e.payload.retry) || 0;
+      throw err;
     }
+    if (!j || j.ok !== true || !String(j.text || '').trim()) {
+      const err = new Error((j && j.error) || 'AI 응답 없음');
+      err.code = (j && j.code) || (j && j.rate ? 'rate' : 'ai');
+      err.retry = (j && j.retry) || 0;
+      throw err;
+    }
+    lastAiNews = Array.isArray(j.news) ? j.news : [];
     return String(j.text).trim();
   }
   /** AI 문장 → 안전한 HTML (줄바꿈 유지, 굵게·이모지 그대로) */
@@ -2739,38 +2866,90 @@ window.__ML_SVG = function (name, cls, size) {
       + (rows.length ? `<div class="w480-a-kvs">${rows.join('')}${res}</div>` : '')
       + (news ? `<div class="w480-rows w480-news" style="margin-top:8px">${news}</div>` : '');
   }
-  /** 종목 질문 → AI 자연어 + 팩트 카드 */
-  async function answerTargetAi(t, q) {
+  /** 종목 질문 → AI 자연어 + 팩트 카드 (v4.12.24 · history 전달 + 취소 신호 + 뉴스 RAG + 실패 사유) */
+  async function answerTargetAi(t, q, opts, intent) {
+    opts = opts || {};
     const f = await gatherFactsForTarget(t);
-    let text = '';
-    try { text = await aiChat(q, f.ai); } catch (e) { NET.lastErr = String((e && e.message) || e); }
+    let text = '', err = null, news = [];
+    if (opts.signal && opts.signal.aborted) {
+      err = { code: 'aborted' };
+    } else {
+      const hist = histLoad();
+      const searchQ = intent !== 'quote' && needNewsFor(q, t) ? buildAskSearchQ(q, f.name) : '';
+      try {
+        text = await aiChat(q, f.ai, { history: hist, signal: opts.signal, searchQ: searchQ });
+        news = lastAiNews || [];
+      } catch (e) {
+        NET.lastErr = String((e && e.message) || e);
+        const aborted = !!(e && (e.code === 'aborted' || e.name === 'AbortError' || (opts.signal && opts.signal.aborted)));
+        err = { code: aborted ? 'aborted' : ((e && e.code) || 'ai'), retry: (e && e.retry) || 0 };
+      }
+    }
     const card = factsCardHtml(f);
     const html = text ? aiTextHtml(text) : '';
     return {
       html: (html ? html : '') + (f.ok ? card : `<p class="w480-a-say">${esc(T('aiNo'))}</p>`),
-      foot: [f.quote && f.quote.src, f.kind === 'world' ? '네이버 해외' : '', text ? 'AI' : T('aiNoAi')].filter(Boolean).join(' · '),
+      plain: text,
+      foot: [f.quote && f.quote.src, t.kind === 'world' ? '네이버 해외' : '', text ? 'AI' : T('aiNoAi')].filter(Boolean).join(' · '),
       code: t.kind === 'item' && /^\d{6}$/.test(t.code || '') ? t.code : '',
       detailName: f.name || '',
+      err: (!text && err) ? err : null,
+      news: (news || []).slice(0, 3),
+      _meta: { target: targetMetaOf(t), intent: intent || 'target' },
     };
   }
 
-  /* ── 시장 전체 질문 — 의도별 실시간 팩트를 모아 AI 에 넘긴다 ── */
+  /* ── 시장 전체 질문 — v4.12.24 · 과잉 룰 축소(금융 문맥 결합): 선물·어때·기관·발표 단독 금지 ── */
   function askIntent(s) {
     const q = String(s || '');
-    if (/(도움말|뭐\s*물어|무엇을\s*물어|뭘\s*물어|help|帮助|ヘルプ|使い方)/i.test(q)) return 'help';
+    if (/(도움말|뭐\s*물어|무엇을\s*물어|뭘\s*물어|^help\b|帮助|ヘルプ|使い方)/i.test(q)) return 'help';
     if (/(한강|수온|물\s*온도|water\s*temp|hangang)/i.test(q)) return 'hangang';
     if (/(김프|김치\s*프리미엄|kimchi|premium)/i.test(q)) return 'kimchi';
     if (/(d램|dram|낸드|nand|현물가|메모리\s*가격)/i.test(q)) return 'dram';
     if (/(거래대금|turnover|成交额|売買代金)/i.test(q)) return 'value';
-    if (/(급등|상한가|랭킹|top\s*\d|gainers?|涨幅|値上がり|상승률)/i.test(q)) return 'gainers';
-    if (/(환율|달러|엔화|유로|위안|파운드|usdkrw|jpy|eur|汇率|為替|ドル)/i.test(q)) return 'fx';
+    if (/(급등주|급등\s*(top|종목|랭킹|상위)|상한가|랭킹|top\s*\d|gainers?|涨幅|値上がり|상승률\s*(top|상위)|급등)/i.test(q)) return 'gainers';
+    if (/(환율|원달러|원\/달러|달러원|usdkrw|usd\/krw|jpy|eur\/|汇率|為替)/i.test(q)) return 'fx';
     if (/(미증시|미국\s*증시|미장|us\s*market|나스닥|다우|s&p|sox|필라델피아|美股|米国株)/i.test(q)) return 'us';
-    if (/(수급|외국인|기관|매매동향|flows?|선물|futures?|供需|需給|先物)/i.test(q)) return 'flow';
-    if (/(일정|캘린더|경제지표|발표|calendar|events?|日程|日历)/i.test(q)) return 'calendar';
+    if (/(코스피\s*200\s*선물|지수\s*선물|야간\s*선물|미국\s*선물|선물\s*(수급|시세|가격|차트|거래)|수급|외국인|기관\s*(순매수|순매도|매매)|매매동향|futures?\b)/i.test(q)) return 'flow';
+    if (/((경제지표|실적|금리|물가|gdp|cpi|fomc)\s*(발표|일정)|일정|캘린더|calendar|events?|日程|日历)/i.test(q)) return 'calendar';
     if (/(뉴스|속보|headline|news|快讯|新闻|速報)/i.test(q)) return 'news';
-    if (/(코인|비트|이더|리플|업비트|알트|coin|crypto|加密货币)/i.test(q)) return 'coins';
-    if (/(시황|장세|증시|코스피|코스닥|지수|오늘\s*장|마감|개장|내일|모레|이번\s*주|전망|어떨까|어때|market|指数)/i.test(q)) return 'market';   /* v4.12.1 · '내일 장 어때?' 같은 예측·전망 질문도 시장 전체 팩트(선물·환율·수급·BTC·VIX)를 붙여 AI 비서에 넘긴다 */
+    if (/(코인|비트코인|비트(?!라|니|면|다|며|서)|이더리움|이더(?!라|니|면|다|며|서)|리플|업비트|알트|coin|crypto|加密货币)/i.test(q)) return 'coins';
+    if (/(코스피|코스닥|지수|증시|시황|장세|국장|미장|오늘\s*장|마감|개장|내일\s*장|이번\s*주\s*장|market|指数)/i.test(q)) return 'market';
     return 'general';
+  }
+  /* v4.12.24 · '선물' 단독 금지(생일 선물 차단) — 선물은 금융 문맥(지수·야간·수급·차트 등)과 함께일 때만 */
+  const MARKET_LIKE_RE = /(코스피|코스닥|지수|증시|시황|장세|국장|미장|환율|원달러|코인|비트코인|수급|순매수|매매동향|급등|상한가|거래대금|나스닥|다우|s&p|etf|채권|금리|유가|금값|오늘\s*장|장\s*(어때|전망|분위기|어떨)|내일\s*장|이번\s*주\s*장|개장|마감|코스피\s*200\s*선물|지수\s*선물|야간\s*선물|미국\s*선물|선물\s*(수급|시세|가격|차트|거래)|futures?\b)/i;
+  function marketLike(s) { return MARKET_LIKE_RE.test(String(s || '')); }
+  /* 금융 문맥 힌트 — '생일 선물' 같은 일상 문장을 금융으로 오인하지 않는다 */
+  /** v4.12.24 · Intent 라우터 — 이유/왜/뉴스/전망/비교/일정/일반대화는 절대 AI 스킵 금지.
+     유일한 스킵 허용은 '단순 현재가 단답(삼성전자 현재가)' 뿐이다. */
+  function routeAsk(q, t, intent0) {
+    const s = cleanAsk(q);
+    const hasTarget = !!t;
+    const finCtx = hasTarget || marketLike(s) || !!(intent0 && intent0 !== 'general');
+    const why = RE_WHY_Q.test(s);
+    const news = RE_NEWS_Q.test(s) && (finCtx || /(뉴스|속보|이슈|소식|기사|거래시간|제도|정책|발표|공시)/.test(s));
+    const outlook = RE_OUTLOOK_Q.test(s) && (finCtx || /(사도|사야|팔까|살까|전망|예측)/.test(s));
+    const cmp = RE_COMPARE_Q.test(s) && finCtx;
+    const cal = intent0 === 'calendar' || /(일정|캘린더)/.test(s);
+    let intent;
+    if (cal) intent = 'calendar';
+    else if (news && /(뉴스|속보|이슈|소식|기사)/.test(s)) intent = 'news';
+    else if (why) intent = 'explain';
+    else if (outlook) intent = 'outlook';
+    else if (cmp) intent = 'compare';
+    else if (intent0 && intent0 !== 'general') intent = intent0;
+    else if (marketLike(s)) intent = 'market';
+    else if (hasTarget) intent = 'target';
+    else intent = 'general';
+    /* 단순 현재가 단답만 스킵 허용 — 이유/왜/뉴스/전망/비교/일정/어때/분석 등은 절대 금지 */
+    const quoteOnly = hasTarget && /(주가|시세|현재가|가격|등락률|종가|시가|거래량|얼마|뭐야|알려줘|보여줘)/.test(s) &&
+      !(why || news || outlook || cmp || /(어때|어떄|어떨|분석|차이|전략|사도|사야|팔까|살까|내일|모레|일정|캘린더|뉴스|전망)/.test(s));
+    return { intent: intent, quoteOnly: quoteOnly };
+  }
+  function marketSubFor(q) {
+    const k = askIntent(q);
+    return ['fx', 'us', 'flow', 'gainers', 'value', 'dram', 'calendar', 'news', 'coins', 'market'].includes(k) ? k : 'market';
   }
   async function gatherMarketFacts(intent, q) {
     const out = { '기준': kstStamp() };
@@ -2882,6 +3061,35 @@ window.__ML_SVG = function (name, cls, size) {
       const use = rows.filter(Boolean);
       if (use.length) out['오늘 시장'] = use;
     }
+    /* v4.12.24 · 예측·전망 질문(내일 장 어때? 등)에는 미국지수·선물·환율·코인·VIX를 함께 붙인다 */
+    if (intent === 'market' && /(내일|모레|이번\s*주|다음\s*주|전망|예측|어떨|어때|향후|앞으로|오늘\s*장)/.test(String(q || ''))) {
+      try {
+        const usRows = await Promise.all([
+          idxRow('ixic', '.IXIC', '나스닥'), idxRow('spx', '.SPX', 'S&P 500'), idxRow('dji', '.DJI', '다우'), idxRow('vix', '.VIX', 'VIX 공포지수'),
+          idxRow('nqf', '.NDX', '나스닥100 선물(참고)'),
+        ]);
+        const usUse = usRows.filter(Boolean);
+        if (usUse.length) out['미국 지수'] = usUse;
+      } catch (_) {}
+      try {
+        const fxRows = await Promise.all(FX_LIST.slice(0, 4).map(async ([id, sym, names, dp]) => {
+          let x = ctxQ(id);
+          if (!x && sym) { try { x = await cnbcQuote(sym); } catch (_) { x = null; } }
+          return x && isNum(x.p) ? { '환율': names[LI()] || names[0], '값': fmt(x.p, dp), '등락률': fmtPct(x.pc) } : null;
+        }));
+        const fxUse = fxRows.filter(Boolean);
+        if (fxUse.length) out['환율'] = fxUse;
+      } catch (_) {}
+      try {
+        const cr = await Promise.all(COIN_LIST.slice(0, 3).map(async ([id, names]) => {
+          let x = ctxQ(id);
+          if (!x) { try { x = await upbitTicker('KRW-' + id.toUpperCase()); } catch (_) { x = null; } }
+          return x && isNum(x.p) ? { '코인': names[LI()] || names[0], '가격': money(x.p, x.p >= 1000 ? 0 : 2), '등락률': fmtPct(x.pc) } : null;
+        }));
+        const crUse = cr.filter(Boolean);
+        if (crUse.length) out['주요 코인'] = crUse;
+      } catch (_) {}
+    }
     return out;
   }
   /* AI 가 죽었을 때 쓰는 결정형 카드 (기존 함수 재사용) */
@@ -2896,54 +3104,95 @@ window.__ML_SVG = function (name, cls, size) {
     news: () => answerNews(),
     coins: () => answerCoins(),
   };
-  async function answerMarketAi(intent, q) {
-    const ctx = await gatherMarketFacts(intent, q).catch(() => ({}));
-    let text = '';
-    try { text = await aiChat(q, ctx); } catch (e) { NET.lastErr = String((e && e.message) || e); }
+  async function answerMarketAi(intent, q, opts) {
+    opts = opts || {};
+    const mk = (intent === 'outlook' || intent === 'explain' || intent === 'compare' || intent === 'target') ? marketSubFor(q) : intent;
+    /* v4.12.24 · 일상·일반 대화(general)에는 시장 데이터를 억지로 붙이지 않는다 (금융 질문일 때만) */
+    const finQ = ASK_FIN_HINT.test(q) || marketLike(q) || /(증시|시장|주식|투자|코인|경제|환율|금리|물가|세금|연금|적금|예금|부동산|배당|실적|기업|재테크)/.test(String(q || ''));
+    const ctx = (mk === 'general' && !finQ) ? { '기준': kstStamp() } : await gatherMarketFacts(mk, q).catch(() => ({}));
+    let text = '', err = null, news = [];
+    if (opts.signal && opts.signal.aborted) {
+      err = { code: 'aborted' };
+    } else {
+      const hist = histLoad();
+      const searchQ = needNewsFor(q, null) ? buildAskSearchQ(q, '') : '';
+      try {
+        text = await aiChat(q, ctx, { history: hist, signal: opts.signal, searchQ: searchQ });
+        news = lastAiNews || [];
+      } catch (e) {
+        NET.lastErr = String((e && e.message) || e);
+        const aborted = !!(e && (e.code === 'aborted' || e.name === 'AbortError' || (opts.signal && opts.signal.aborted)));
+        err = { code: aborted ? 'aborted' : ((e && e.code) || 'ai'), retry: (e && e.retry) || 0 };
+      }
+    }
     if (text) {
-      const local = LOCAL_ANSWER[intent] && intent !== 'general'
-        ? LOCAL_ANSWER[intent](q).catch(() => null)
+      const local = LOCAL_ANSWER[mk] && mk !== 'general'
+        ? LOCAL_ANSWER[mk](q).catch(() => null)
         : Promise.resolve(null);
       const card = await local;
       return {
         html: aiTextHtml(text) + (card && card.html ? `<div style="margin-top:9px;padding-top:8px;border-top:1px solid var(--w480-line)">${card.html}</div>` : ''),
+        plain: text,
         foot: ['AI · 실시간 데이터', card && card.foot].filter(Boolean).join(' · '),
         code: (card && card.code) || '',
+        news: (news || []).slice(0, 3),
+        _meta: { target: null, intent: intent || 'general' },
       };
     }
-    /* AI 실패 → 기존 결정형 카드로 반드시 답한다 */
-    if (LOCAL_ANSWER[intent]) {
+    /* AI 실패 → 기존 결정형 카드로 반드시 답하고, 사유·재시도용 err 를 함께 돌려준다 */
+    if (LOCAL_ANSWER[mk]) {
       try {
-        const card = await LOCAL_ANSWER[intent](q);
-        if (card && card.html) return card;
+        const card = await LOCAL_ANSWER[mk](q);
+        if (card && card.html) return Object.assign({}, card, { plain: '', err: err, news: (news || []).slice(0, 3), _meta: { target: null, intent: intent || mk } });
       } catch (_) {}
     }
-    return null;
+    return {
+      html: `<p class="w480-a-say">${esc(aiErrText(err || { code: 'ai' }))}</p>`,
+      plain: '', foot: '', code: '', err: err || { code: 'ai' }, news: (news || []).slice(0, 3),
+      _meta: { target: null, intent: intent || 'general' },
+    };
   }
-  async function answerAsk(q) {
+  async function answerAsk(q, opts) {
+    opts = opts || {};
     const s = String(q || '').trim();
     if (!s) return null;
-    const intent = askIntent(s);
-    if (intent === 'help') return answerHelp();
-    if (intent === 'hangang') return answerHangang();
-    if (intent === 'kimchi') return answerKimchi();
-    /* 목록·지표 질문은 종목 탐색보다 시장 데이터가 우선이다 */
-    const listOnly = /(급등|상한가|거래대금|랭킹|top\s*\d|일정|캘린더|속보|도움말|전체|목록|리스트|환율|미증시|d램|dram)/i.test(s);
+    const intent0 = askIntent(s);
+    if (intent0 === 'help') return answerHelp();
+    if (intent0 === 'hangang') return answerHangang();
+    if (intent0 === 'kimchi') return answerKimchi();
+    /* 종목 탐색 — 명시 종목명은 항상, 네이버 자동완성(AC)은 금융 의도가 있을 때만 */
+    const finCue = ASK_FIN_HINT.test(cleanAsk(s)) || marketLike(s) || /(코인|비트|이더|리플|업비트|알트)/.test(s);
     let t = null;
-    if (!listOnly) { try { t = await resolveDynamicTarget(s); } catch (_) { t = null; } }
-    /* 종목을 찾았으면 그 종목의 실시간 팩트 + AI */
-    if (t && (intent === 'general' || intent === 'market' || intent === 'coins' || intent === 'us' || (intent === 'flow' && t.kind === 'item'))) {
-      return answerTargetAi(t, s);
+    try { t = await resolveDynamicTarget(s, finCue); } catch (_) { t = null; }
+    /* 후속 질문 상속 — 타깃 없는 짧은 후속문이면 직전 턴 타깃을 이어받는다 */
+    const last = histLast();
+    if (!t && last && last.target && last.target.kind && FOLLOWUP_RE.test(s)) {
+      /* 직전 턴 타깃을 이어받아 facts 를 새로 수집한다 */
+      t = last.target;
+      if (!t.names) t.names = [t.name || t.code, t.name || t.code, t.name || t.code, t.name || t.code];
+    }
+    const r = routeAsk(s, t, intent0);
+    if (opts.signal && opts.signal.aborted) return { html: '', plain: '', foot: '', err: { code: 'aborted' }, _meta: { target: targetMetaOf(t), intent: r.intent } };
+    /* 단순 현재가 단답만 초고속 팩트 카드 + "왜?" 칩 */
+    if (r.quoteOnly && t) {
+      try {
+        const c = await answerQuote(t);
+        return Object.assign({}, c, {
+          plain: '', foot: (c.foot || '') + (c.foot ? ' · ' : '') + T('aiNoAi'), chips: ['왜?', '전망은?'],
+          _meta: { target: targetMetaOf(t), intent: 'quote' },
+        });
+      } catch (_) { /* 시세 실패 → AI 경로로 */ }
+    }
+    /* 종목이 잡혔으면 종목 팩트 + AI (목록·랭킹·일정·뉴스 카드성 질문 빼고) */
+    if (t && !['gainers', 'value', 'dram', 'calendar'].includes(r.intent)) {
+      return answerTargetAi(t, s, opts, r.intent);
     }
     /* 시장 전체 질문 — 실시간 데이터를 모아 AI */
-    const a = await answerMarketAi(intent, s);
+    const a = await answerMarketAi(r.intent === 'target' && !t ? 'general' : r.intent, s, opts);
     if (a) return a;
-    if (t) return answerTargetAi(t, s);
-    const g = await answerMarketAi('general', s);
-    if (g) return g;
     /* 정말 아무것도 안 되면 도움말 카드 (무응답 금지) */
     const h = await answerHelp();
-    return { html: aiTextHtml(T('aiDown')) + h.html, foot: h.foot, code: '' };
+    return { html: aiTextHtml(T('aiDown')) + h.html, plain: T('aiDown'), foot: h.foot, code: '', _meta: { target: null, intent: 'help' } };
   }
   /* v4.11.4 · 휴장·주말엔 AI 비서 헤더 배지를 '실시간' 대신 '마감' 으로 (KRX 정규장 09:00~15:30 KST 평일만 실시간) */
   function aiLiveInfo() {
@@ -2952,6 +3201,74 @@ window.__ML_SVG = function (name, cls, size) {
     const open = dow >= 1 && dow <= 5 && mins >= 540 && mins < 930;
     return open ? { cls: '', txt: T('live') } : { cls: ' shut', txt: T('shut') };
   }
+  /* ══════════════════════════════════════════════════════════════════
+     v4.12.24 · ① 0ms 전송 UX 공용 오케스트레이터 — 홈 위젯·3D 홀로그램 공용
+     idle → sent(0ms) → thinking(0.0s~) → answering → done / cancelled / error
+     · 2.5s '시세·뉴스 찾는 중…' → 6s '조금만 더 걸려요…'
+     · 실패 시 자동 1회 재시도(1.2s) → 사유 한 줄 + [다시 시도] 버튼
+     · ■ 취소(AbortController) → 지연 응답 폐기(seq)
+     ══════════════════════════════════════════════════════════════════ */
+  const ASK_STATE = { seq: 0, ctl: null, busy: false };
+  function askStop() { try { if (ASK_STATE.ctl) ASK_STATE.ctl.abort(); } catch (_) {} }
+  function askSleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
+  function aiAnswerInnerHtml(ans) {
+    const chips = (ans.chips && ans.chips.length)
+      ? `<div class="w480-a-chips">${ans.chips.map((c) => `<button type="button" class="w480-link" data-askq="${esc(c)}">${esc(c)}</button>`).join(' ')}</div>` : '';
+    const news = (ans.news && ans.news.length)
+      ? `<div class="w480-a-news">${ans.news.map((n) => `<a class="w480-link" href="${esc(n.link || '#')}" target="_blank" rel="noopener noreferrer">📰 ${esc(n.source || '뉴스')}${n.date ? ' ' + esc(String(n.date).slice(5)) : ''}</a>`).join(' ')}</div>` : '';
+    let errLine = '';
+    if (ans.err) {
+      errLine = `<p class="w480-a-say">${ans.err.code === 'aborted' ? '🛑 ' : '⚠️ '}${esc(aiErrText(ans.err))}</p>`;
+    } else if (ans.cancelled) errLine = `<p class="w480-a-say">🛑 ${esc(T('aiCancel'))}</p>`;
+    const retryBtn = (ans.err || ans.cancelled) ? `<button type="button" class="w480-link" data-retryq="1">↻ ${esc(T('retry'))}</button>` : '';
+    const foot = (ans.foot || retryBtn) ? `<div class="w480-a-foot"><span>${esc(ans.foot || '')}</span>${retryBtn}</div>` : '';
+    return (ans.html || '') + errLine + chips + news + foot;
+  }
+  async function askRun(text, ui) {
+    const q = String(text || '').trim();
+    if (!q) return;
+    const my = ++ASK_STATE.seq;
+    askStop();
+    const ctl = new AbortController();
+    ASK_STATE.ctl = ctl; ASK_STATE.busy = true;
+    try { ui.busy(true); } catch (_) {}
+    ui.bubbleMe(q);
+    const wait = ui.bubbleWait(T('aiThink'));
+    const t1 = setTimeout(() => { if (my === ASK_STATE.seq) ui.phase(wait, T('aiScan')); }, 2500);
+    const t2 = setTimeout(() => { if (my === ASK_STATE.seq) ui.phase(wait, T('aiSlow')); }, 6000);
+    let ans = null, lastErr = null, tries = 0;
+    while (tries < 2) {
+      if (ctl.signal.aborted) break;
+      try {
+        ans = await answerAsk(q, { signal: ctl.signal });
+        if (ans && ans.err) {
+          lastErr = ans.err;
+          if (ans.err.code === 'aborted' || ctl.signal.aborted) { ans = { html: ans.html || '', foot: ans.foot || '', plain: '', err: { code: 'aborted' }, cancelled: true, _meta: ans._meta }; break; }
+          if (tries === 0 && lastErr.code !== 'rate') { tries++; await askSleep(1200); if (ctl.signal.aborted) break; ui.phase(wait, T('aiScan')); continue; }
+        }
+        break;
+      } catch (e) {
+        lastErr = { code: (e && e.code) || 'ai', retry: (e && e.retry) || 0 };
+        if (ctl.signal.aborted || lastErr.code === 'aborted') { ans = { html: '', foot: '', plain: '', err: { code: 'aborted' }, cancelled: true, _meta: { target: null, intent: 'general' } }; break; }
+        if (tries === 0 && lastErr.code !== 'rate') { tries++; await askSleep(1200); continue; }
+        break;
+      }
+    }
+    clearTimeout(t1); clearTimeout(t2);
+    if (my !== ASK_STATE.seq) return;
+    ASK_STATE.busy = false; ASK_STATE.ctl = null;
+    try { ui.busy(false); } catch (_) {}
+    if (!ans) {
+      ans = { html: `<p class="w480-a-say">⚠️ ${esc(aiErrText(lastErr || { code: 'ai' }))}</p>`, foot: '', plain: '', err: lastErr || { code: 'ai' }, _meta: { target: null, intent: 'general' } };
+    }
+    ui.render(wait, ans, q);
+    if (!ans.err && !ans.cancelled) {
+      try { histPush(q, ans.plain || String(ans.html || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(), ans._meta || { target: null, intent: 'general' }); } catch (_) {}
+    }
+    try { ui.done(ans); } catch (_) {}
+    return ans;
+  }
+
   function mountAiAssistant(container, ctx) {
     if (ctx) setCtx(ctx);
     syncLang();
@@ -3157,11 +3474,17 @@ window.__ML_SVG = function (name, cls, size) {
     ['aiQ1', 'aiQ2', 'aiQ3', 'aiQ4', 'aiQ5', 'aiQ6', 'aiQ7', 'aiQ8', 'aiQ9', 'aiQ10', 'aiQ11', 'aiQ12'].forEach((k) => {
       const b = h('button', 'w480-chip', T(k));
       b.type = 'button';
-      b.addEventListener('click', () => { input.value = T(k); ask(T(k)); });
+      b.addEventListener('click', () => { if (ASK_STATE.busy) return; input.value = ''; try { aiSeqTalk(); } catch (_) {} askRun(T(k), ui); });
       chips.appendChild(b);
     });
+    /* v4.12.24 · 대화 지우기 — sessionStorage 대화 기억 초기화 */
+    {
+      const b = h('button', 'w480-chip w480-chip-clear', '🧹 ' + T('aiHistoryClear'));
+      b.type = 'button';
+      b.addEventListener('click', () => { histClear(); while (log.firstChild) log.removeChild(log.firstChild); });
+      chips.appendChild(b);
+    }
 
-    let seq = 0;
     function bubble(cls, html) {
       const b = document.createElement('div');
       b.className = 'w480-bub ' + cls;
@@ -3170,49 +3493,68 @@ window.__ML_SVG = function (name, cls, size) {
       log.scrollTop = log.scrollHeight;
       return b;
     }
-    async function ask(q) {
-      const text = String(q || '').trim();
-      if (!text) return;
-      const my = ++seq;
-      try { aiSeqTalk(); } catch (_) {}   /* v4.12.11 · 질문·답변 중 talk 오버레이 1회 재생 → ended 시 심리스 복귀 */
-      bubble('me', `<span>${esc(text)}</span>`);
-      /* v4.8.2 · 타이핑 인디케이터 — 2.5초가 넘으면 문구가 '실시간 데이터 모으는 중'으로 바뀐다 */
-      const wait = bubble('ai on', `<span class="w480-dots"><i></i><i></i><i></i></span><em>${esc(T('aiThink'))}</em>`);
-      const slow = setTimeout(() => {
-        if (my !== seq) return;
-        const em = wait.querySelector('em');
-        if (em) em.textContent = T('aiScan');
-      }, 2500);
-      let ans = null;
-      try { ans = await answerAsk(text); } catch (e) { NET.lastErr = String((e && e.message) || e); ans = null; }
-      clearTimeout(slow);
-      if (my !== seq) return;
-      if (!ans) {
+    /* v4.12.24 · 폼 submit·버튼·Enter 3중 핸들러를 submitAsk 하나로 통일 — 350ms 중복 차단 + 0ms 입력창 클리어 */
+    let lastSubmitAt = 0;
+    const sendBtn = form.querySelector('button');
+    const ui = {
+      busy(on) {
+        if (!sendBtn) return;
+        if (on) { sendBtn.textContent = '■'; sendBtn.setAttribute('aria-label', T('aiCancel')); sendBtn.classList.add('w480-stop'); }
+        else { sendBtn.textContent = T('aiSend'); sendBtn.removeAttribute('aria-label'); sendBtn.classList.remove('w480-stop'); }
+      },
+      bubbleMe(t) { bubble('me', `<span>${esc(t)}</span>`); },
+      bubbleWait(msg) { return bubble('ai on', `<span class="w480-dots"><i></i><i></i><i></i></span><em>${esc(msg)}</em>`); },
+      phase(wait, msg) { const em = wait && wait.querySelector('em'); if (em) em.textContent = msg; },
+      render(wait, ans, q) {
         wait.classList.remove('on');
-        wait.innerHTML = `<p class="w480-a-say">${esc(T('aiNo'))}</p>`;
-        return;
-      }
-      wait.classList.remove('on');
-      const label = ans.detailName ? `${ans.detailName} ${T('openDetail')}` : T('openDetail');
-      const btn = ans.code
-        ? `<button type="button" class="w480-link" data-code="${esc(ans.code)}">📊 ${esc(label)} →</button>`
-        : '';
-      wait.innerHTML = ans.html + `<div class="w480-a-foot"><span>${esc(ans.foot || '')}</span>${btn}</div>`;
-      const d = wait.querySelector('[data-code]');
-      if (d) d.addEventListener('click', () => openDetail(d.getAttribute('data-code')));
+        wait.innerHTML = aiAnswerInnerHtml(ans);
+        if (ans.code) {
+          const label = ans.detailName ? `${ans.detailName} ${T('openDetail')}` : T('openDetail');
+          const foot = wait.querySelector('.w480-a-foot') || wait;
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'w480-link';
+          b.innerHTML = '📊 ' + esc(label) + ' →';
+          b.addEventListener('click', () => openDetail(ans.code));
+          foot.appendChild(b);
+        }
+        wait.querySelectorAll('[data-retryq]').forEach((b) => b.addEventListener('click', () => { try { aiSeqTalk(); } catch (_) {} askRun(q, ui); }));
+        wait.querySelectorAll('[data-askq]').forEach((b) => b.addEventListener('click', () => { try { aiSeqTalk(); } catch (_) {} askRun(b.getAttribute('data-askq'), ui); }));
+        log.scrollTop = log.scrollHeight;
+      },
+      done() { try { aiSeqTalk(); } catch (_) {} log.scrollTop = log.scrollHeight; },
+    };
+    function submitAsk() {
+      if (ASK_STATE.busy) return;
+      const text = String(input.value || '').trim();
+      if (!text) return;
+      if (Date.now() - lastSubmitAt < 350) return;
+      lastSubmitAt = Date.now();
+      input.value = '';               /* ★ 0ms — 응답을 기다리지 않고 먼저 비운다 */
       try { aiSeqTalk(); } catch (_) {}
-      log.scrollTop = log.scrollHeight;
-      input.value = '';
+      askRun(text, ui);
     }
-    form.addEventListener('submit', (e) => { e.preventDefault(); ask(input.value); });
+    function ask(q) { try { aiSeqTalk(); } catch (_) {} return askRun(String(q || ''), ui); }
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (ASK_STATE.busy) { askStop(); return; }
+      submitAsk();
+    });
     /* v4.12.11 · 질문 입력 시작 → talk 오버레이 1회 재생 */
     try {
       input.addEventListener('focus', () => { try { aiSeqTalk(); } catch (_) {} });
       input.addEventListener('input', () => { try { aiSeqTalk(); } catch (_) {} });
     } catch (_) {}
-    /* 일부 웹뷰(PWA·인앱 브라우저)는 폼 기본 제출을 막는다 — 버튼·엔터를 직접 받아둔다 */
-    form.querySelector('button').addEventListener('click', (e) => { e.preventDefault(); ask(input.value); });
-    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); ask(input.value); } });
+    /* 일부 웹뷰(PWA·인앱 브라우저)는 폼 기본 제출을 막는다 — 버튼·엔터는 submitAsk 로 통일(중복은 350ms 가드가 차단) */
+    if (sendBtn) sendBtn.addEventListener('click', (e) => {
+      e.preventDefault();               /* submit 이벤트로 중복 실행되지 않게 막고 submitAsk 하나만 호출 */
+      if (ASK_STATE.busy) { askStop(); return; }
+      submitAsk();
+    });
+    input.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      if (ASK_STATE.busy) { askStop(); return; }
+      submitAsk();
+    });
 
     const host = box(container);
     host.appendChild(root);
@@ -4179,11 +4521,14 @@ window.__ML_SVG = function (name, cls, size) {
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.12.23';
+  const NOTICE_LATEST = '4.12.24';
   const NOTICE_LS = 'ml.noticeReadVer';
   /* v4.12.23 · 📢 공지사항 대정비(사용자 요청) — 사소한 수정·개발 용어는 다 빼고,
      일반 이용자가 체감하는 굵직한 소식 5건만 짧고 쉽게 4개국어 [한국어, English, 中文, 日本語] */
   const NOTICES = [
+    { ver: "v4.12.24", date: "2026.12.22", t: ["🤖 AI 증시비서가 최신 뉴스를 찾아 답해요 · 🌤️ 전국 날씨 · 📖 용어 정리", "🤖 AI assistant searches the news · 🌤️ Nationwide weather · 📖 Glossary", "🤖 AI股市助手会搜新闻答题 · 🌤️ 全国天气 · 📖 术语手册", "🤖 AIアシスタントがニュースを調べて回答 · 🌤️ 全国天気 · 📖 用語集"], it: [
+      ["루나·레오에게 이유를 물으면 최신 뉴스를 직접 찾아 근거와 함께 답하고, 앞에서 나눈 대화를 기억해 이어서 대답해요. 홈 맨 위에서 서울·부산·대구·창원 등 전국 9개 도시 날씨를 한눈에 보고, 설정 → 📖 용어 정리에서 현물·선물·CFD·김프 같은 어려운 말을 쉬운 말로 익힐 수 있어요.", "Ask Luna or Leo why something moved and they search the latest news, answer with sources, and remember earlier messages. Check weather in 9 cities nationwide (Seoul, Busan, Daegu, Changwon and more) at the top of Home, and open Settings → 📖 Glossary for plain-language explanations of spot, futures, CFD, kimchi premium and more.", "向露娜·莱奥询问原因时，它们会查找最新新闻并结合依据回答，还能记住前面的对话。首页顶部可一眼看到首尔·釜山·大邱·昌原等全国9个城市的天气；在设置 → 📖 术语手册里，用通俗的话学会现货·期货·CFD·泡菜溢价等术语。", "ルナ・レオに理由を尋ねると最新ニュースを調べて根拠と一緒に答え、前の会話も覚えて続けて答えます。ホーム最上部でソウル・釜山・大邱・昌原など全国9都市の天気を一目で確認でき、設定 → 📖 用語集では現物・先物・CFD・キムチプレミアムなどをやさしい言葉で学べます。"],
+    ] },
     { ver: "v4.12.23", date: "2026.12.22", t: ["🔎 국내 주식 가격 기준이 더 정확해졌어요", "🔎 More accurate basis for Korean stock prices", "🔎 韩国股票价格基准更准确了", "🔎 韓国株の価格基準がより正確になりました"], it: [
       ["국내 주식은 장 마감 후 KRX 정규장 종가와 NXT 애프터마켓 최종가를 나눠서 보여줘요. 지수·미국채 일봉 차트에 빠져 있던 최신 거래일도 채워지고, 코인 목록에서는 시세가 이상한 종목을 아래로 따로 모았어요.", "After the close, Korean stocks show the KRX regular-session close and the NXT after-hours final price separately. Daily charts for indices and US Treasuries now include the latest trading day, and unusual coin quotes are moved to the bottom of the list.", "收盘后，韩国股票会分别显示 KRX 正场收盘价与 NXT 盘后最终价。指数与美国国债的日线图补齐了最新交易日，币种列表中异常报价移到列表底部。", "韓国株は取引終了後、KRX 通常取引の終値と NXT アフターの最終値を分けて表示します。指数・米国債の日足にも最新の取引日が入り、コイン一覧では価格が不自然な銘柄を下にまとめました。"],
     ] },
@@ -14907,30 +15252,36 @@ window.__ML_SVG = function (name, cls, size) {
       lunaLogEl.scrollTop = lunaLogEl.scrollHeight;
       return b;
     }
+    /* v4.12.24 · 3D 홀로그램도 홈 위젯과 같은 askRun(0ms 클리어·취소·재시도·멀티턴 기억) 사용 */
+    const lunaUi = {
+      busy() {},
+      bubbleMe(t) { lunaBubble('me', '<span>' + esc(t) + '</span>'); },
+      bubbleWait(msg) { return lunaBubble('ai on', '<span class="w480-dots"><i></i><i></i><i></i></span><em>' + esc(msg) + '</em>'); },
+      phase(wait, msg) { const em = wait && wait.querySelector('em'); if (em) em.textContent = msg; },
+      render(wait, ans, q) {
+        wait.classList.remove('on');
+        wait.innerHTML = aiAnswerInnerHtml(ans);
+        if (ans.code) {
+          const label = ans.detailName ? ans.detailName + ' ' + T('openDetail') : T('openDetail');
+          const foot = wait.querySelector('.w480-a-foot') || wait;
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'w480-link';
+          b.innerHTML = '📊 ' + esc(label) + ' →';
+          b.addEventListener('click', function () { lunaClose(true); openDetail(ans.code); });
+          foot.appendChild(b);
+        }
+        wait.querySelectorAll('[data-retryq]').forEach((b) => b.addEventListener('click', function () { lunaAsk(q); }));
+        wait.querySelectorAll('[data-askq]').forEach((b) => b.addEventListener('click', function () { lunaAsk(b.getAttribute('data-askq')); }));
+        if (lunaLogEl) lunaLogEl.scrollTop = lunaLogEl.scrollHeight;
+      },
+      done() { try { lunaClip('talk'); } catch (_) {} try { lunaVvSync(); } catch (_) {} },
+    };
     async function lunaAsk(q) {
       const text = String(q || '').trim();
       if (!text || !lunaLogEl) return null;
-      const my = ++LST.seq;
-      try { lunaClip('talk'); } catch (_) {}   /* v4.12.11 · 질문·답변 중 talk 오버레이 1회 재생 */
-      lunaBubble('me', '<span>' + esc(text) + '</span>');
-      const wait = lunaBubble('ai on', '<span class="w480-dots"><i></i><i></i><i></i></span><em>' + esc(T('aiThink')) + '</em>');
-      const slow = setTimeout(function () { if (my !== LST.seq) return; const em = wait && wait.querySelector('em'); if (em) em.textContent = T('aiScan'); }, 2500);
-      let ans = null;
-      try { ans = await answerAsk(text); } catch (e) { ans = null; }
-      clearTimeout(slow);
-      if (my !== LST.seq) return null;
-      if (!ans) { wait.classList.remove('on'); wait.innerHTML = '<p class="w480-a-say">' + esc(T('aiNo')) + '</p>'; return null; }
-      wait.classList.remove('on');
-      const label = ans.detailName ? ans.detailName + ' ' + T('openDetail') : T('openDetail');
-      const btn = ans.code ? '<button type="button" class="w480-link" data-code="' + esc(ans.code) + '">📊 ' + esc(label) + ' →</button>' : '';
-      wait.innerHTML = ans.html + '<div class="w480-a-foot"><span>' + esc(ans.foot || '') + '</span>' + btn + '</div>';
-      const d = wait.querySelector('[data-code]');
-      if (d) d.addEventListener('click', function () { lunaClose(true); openDetail(d.getAttribute('data-code')); });
+      if (lunaAiInput) lunaAiInput.value = '';   /* ★ 0ms — 응답을 기다리지 않고 먼저 비운다 */
+      LST.seq++;
       try { lunaClip('talk'); } catch (_) {}
-      lunaLogEl.scrollTop = lunaLogEl.scrollHeight;
-      if (lunaAiInput) lunaAiInput.value = '';
-      try { lunaVvSync(); } catch (_) {}
-      return ans;
+      return await askRun(text, lunaUi);
     }
     function updateLunaUI() {
       if (!view || !view.project) return;
@@ -15013,11 +15364,12 @@ window.__ML_SVG = function (name, cls, size) {
       });
     }
     if (lunaAiForm) {
-      const submit = function (e) { try { e.preventDefault(); } catch (_) {} if (lunaAiInput) lunaAsk(lunaAiInput.value); };
+      /* v4.12.24 · submit·버튼·Enter 를 하나로 — 응답 중에는 ■ 취소(askStop) */
+      const submit = function (e) { try { e.preventDefault(); } catch (_) {} if (ASK_STATE.busy) { askStop(); return; } if (lunaAiInput) lunaAsk(lunaAiInput.value); };
       lunaAiForm.addEventListener('submit', submit);
-      const sb = lunaAiForm.querySelector('button'); if (sb) sb.addEventListener('click', submit);
+      const sb = lunaAiForm.querySelector('button'); if (sb) sb.addEventListener('click', function (e) { if (ASK_STATE.busy) { try { e.preventDefault(); } catch (_) {} askStop(); return; } submit(e); });
       if (lunaAiInput) {
-        lunaAiInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); lunaAsk(lunaAiInput.value); } });
+        lunaAiInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); if (ASK_STATE.busy) { askStop(); return; } lunaAsk(lunaAiInput.value); } });
         /* v4.12.11 · 질문 입력 시작 → talk 오버레이 1회 재생 · 키보드가 올라오면 보이는 영역을 다시 맞춘다 */
         lunaAiInput.addEventListener('focus', function () { try { lunaClip('talk'); } catch (_) {} setTimeout(function () { try { lunaVvSync(); } catch (_) {} }, 140); });
         lunaAiInput.addEventListener('input', function () { try { lunaClip('talk'); } catch (_) {} });
@@ -26439,6 +26791,8 @@ window.__ML_SVG = function (name, cls, size) {
     if (!LIQ) { try { out.liq = mountLiqMap(null, ctx); } catch (_) {} }
     out.alertBtn = bindAlertButton(ctx);
     out.alerts = initAlerts(ctx);
+    try { out.wx = initKrWeather(); } catch (_) {}
+    try { bindGlossary(); } catch (_) {}
     return out;
   }
 
@@ -26447,6 +26801,8 @@ window.__ML_SVG = function (name, cls, size) {
     try { bindAlertButton(); } catch (_) {}
     try { if (document.getElementById('alertBtn')) initAlerts(); } catch (_) {}
     try { initNotice(); } catch (_) {}
+    try { bindGlossary(); } catch (_) {}
+    try { initKrWeather(); } catch (_) {}
     /* v4.9.2 · 청산맵 호스트 — app.js 가 mountV480 을 부르기 전에도 #view-market 에 미리 꽂아 둔다 */
     setTimeout(() => { try { if (!LIQ) mountLiqMap(null); } catch (_) {} }, 500);
   }
@@ -26967,6 +27323,197 @@ window.__ML_SVG = function (name, cls, size) {
   }
   try { window.__ML_MINI_CAP = { show: showMiniCap, canvas: miniCardCanvas, kinds: ['hangang', 'kimchi', 'fng', 'vix', 'trend'] }; } catch (_) {}
 
+  /* ══════════════════════════════════════════════════════════════════
+     v4.12.24 · 🌤️ 전국 9개 도시 미니 날씨 칩 — 상태표 오른쪽 · 3.5초 페이드 전환 · 탭 → 9개 도시 팝업
+     데이터: 워커 /weather/kr (Open-Meteo · 0원 · Edge Cache 30분) · 화면이 안 보이면(document.hidden) 전환·갱신 멈춤
+     ══════════════════════════════════════════════════════════════════ */
+  const WX = { cities: [], idx: 0, at: 0, err: '', init: false };
+  function wxChipEls() {
+    const chip = document.getElementById('wxChip');
+    return chip ? { chip: chip, e: chip.querySelector('.wx-e'), t: chip.querySelector('.wx-t') } : null;
+  }
+  function wxPaintChip(fade) {
+    const el = wxChipEls();
+    if (!el || !WX.cities.length) return;
+    const c = WX.cities[WX.idx % WX.cities.length];
+    const apply = () => {
+      el.e.textContent = c.emoji || '🌤️';
+      el.t.textContent = c.name + ' ' + (c.temp === null || c.temp === undefined ? '–' : c.temp + '°');
+      el.chip.setAttribute('aria-label', c.name + ' ' + (c.temp === null || c.temp === undefined ? '' : c.temp + '도 ') + c.txt + ' · 전국 날씨 보기');
+      el.chip.setAttribute('title', c.name + ' ' + (c.temp === null || c.temp === undefined ? '' : c.temp + '도 ') + ' ' + c.txt);
+    };
+    if (!fade) { apply(); return; }
+    el.chip.classList.add('fade');
+    setTimeout(() => { apply(); el.chip.classList.remove('fade'); }, 260);
+  }
+  async function wxFetch() {
+    try {
+      const j = await jget(wurl('/weather/kr'), 9000);
+      if (j && j.ok && Array.isArray(j.cities) && j.cities.length) {
+        WX.cities = j.cities; WX.at = Date.now(); WX.err = '';
+        const el = wxChipEls();
+        if (el) { el.chip.hidden = false; wxPaintChip(false); }
+        if (document.getElementById('mlWxModal')) wxPaintModal();
+        return true;
+      }
+    } catch (_) {}
+    WX.err = 'fail';
+    return false;
+  }
+  function wxPaintModal() {
+    const g = document.getElementById('wxGrid');
+    if (!g) return;
+    g.innerHTML = WX.cities.map((c) => `<div class="wxcell"><span class="wxcell-e">${esc(c.emoji || '🌤️')}</span><b>${esc(c.name)}</b><span class="wxcell-t">${c.temp === null || c.temp === undefined ? '–' : esc(String(c.temp) + '°')}</span><em>${esc(c.txt || '')}</em></div>`).join('');
+    const as = document.getElementById('wxAsOf');
+    if (as) as.textContent = kstHM(WX.at || Date.now());
+  }
+  function wxOpenModal() {
+    let ov = document.getElementById('mlWxModal');
+    if (!ov) {
+      ov = document.createElement('div');
+      ov.id = 'mlWxModal'; ov.className = 'wxov';
+      ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', '전국 날씨');
+      ov.innerHTML = `<div class="wxov-back" data-wxclose></div>
+        <section class="wxcard">
+          <div class="wxcard-hd"><b>🌤️ 전국 9개 도시 날씨</b><button type="button" class="wxcard-x" data-wxclose aria-label="닫기">✕</button></div>
+          <div class="wxgrid" id="wxGrid"></div>
+          <p class="wxcard-ft">Open-Meteo 실시간 · 기준 <span id="wxAsOf"></span> KST</p>
+        </section>`;
+      document.body.appendChild(ov);
+      ov.addEventListener('click', (e) => { if (e.target && e.target.closest && e.target.closest('[data-wxclose]')) ov.remove(); });
+      const onKey = (e) => { if (e.key === 'Escape' && document.getElementById('mlWxModal')) { ov.remove(); document.removeEventListener('keydown', onKey); } };
+      document.addEventListener('keydown', onKey);
+    }
+    wxPaintModal();
+    if (!WX.cities.length) wxFetch().then(() => wxPaintModal());
+  }
+  function initKrWeather() {
+    const chip = document.getElementById('wxChip');
+    if (!chip) return null;
+    if (WX.init) return WX;
+    WX.init = true;
+    chip.addEventListener('click', wxOpenModal);
+    wxFetch();
+    /* 3.5초마다 도시 전환(부드러운 페이드) — 화면이 안 보이면 멈춘다 */
+    setInterval(() => {
+      if (document.hidden) return;
+      if (!WX.cities.length) { wxFetch(); return; }
+      WX.idx = (WX.idx + 1) % WX.cities.length;
+      wxPaintChip(true);
+    }, 3500);
+    /* 10분마다 재수집 — 백그라운드에서는 쉬고, 복귀하면 오래된 값만 즉시 갱신 */
+    setInterval(() => { if (document.hidden) return; wxFetch(); }, 10 * 60 * 1000);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && (!WX.cities.length || Date.now() - WX.at > 60 * 1000)) wxFetch();
+    });
+    return WX;
+  }
+
+  /* ══════════════════════════════════════════════════════════════════
+     v4.12.24 · 📖 초보자 증시 용어 사전 (설정 → 📖 용어 정리)
+     마켓라이브 화면에 실제로 쓰는 용어 24개 · 카테고리 4개 · 검색 필터 · 현물 vs 선물 vs CFD 비교표
+     ══════════════════════════════════════════════════════════════════ */
+  const GLOSSARY = {
+    cats: [
+      { id: 'all', name: '전체' }, { id: 'price', name: '가격·장 구분' }, { id: 'flow', name: '거래·수급' },
+      { id: 'chart', name: '차트·지표' }, { id: 'coin', name: '코인·파생' },
+    ],
+    terms: [
+      { c: 'price', n: '현물', d: '주식·코인을 실제로 바로 사서 갖는 거래예요. 오늘 산 배는 오늘 내 것이 돼요.', a: '마트에서 물건을 사서 그냥 들고 오는 것.' },
+      { c: 'price', n: '선물', d: '미래의 정해진 날짜에 사기로 미리 약속하는 계약이에요. 지금은 가격만 오가고 만기 날 정산해요.', a: '한 달 뒤에 배달받기로 하고 예약해 두는 것.' },
+      { c: 'price', n: 'CFD', d: '주식·지수를 실제로 사지 않고 가격 차이만으로 돈을 버는 계약이에요. 레버리지가 커서 조금만 움직여도 손익이 크게 흔들려요.', a: '집을 사지 않고 시세 차이에만 걸어보는 내기.' },
+      { c: 'price', n: '야간선물', d: '정규장이 끝난 저녁부터 다음날 새벽까지 거래되는 국내 코스피200 선물이에요. 밤사이 해외 소식을 먼저 반영해요.', a: '자고 있는 사이에도 열려 있는 24시간 편의점.' },
+      { c: 'price', n: '프리마켓·애프터마켓', d: '미국 정규장(한국시간 23:30~06:00) 전후의 시간외 거래 예요. 거래량이 적어 가격이 크게 움직일 수 있어요.', a: '문 열기 전·닫은 뒤의 임시 영업시간.' },
+      { c: 'price', n: '24시간 해외가 (크립토)', d: '비트코인 같은 크립토 기반 해외 상품을 주말·밤낮 없이 볼 수 있는 코너예요. 거래소 무기한 선물 가격을 원/달러로 환산해 보여줘요.', a: '잠 안 자고 계속 켜져 있는 해외 시세 창문.' },
+      { c: 'flow', n: 'KRX / NXT', d: 'KRX는 한국거래소 정규시장(09:00~15:30), NXT는 넥스트레이드 대체거래소예요. 같은 종목이 시간외에도 NXT에서 늦게까지 거래돼요.', a: '같은 가게를 두 계산대에서 따로 계산하는 것.' },
+      { c: 'flow', n: '통합 거래대금', d: 'KRX 정규장과 NXT 거래대금을 합친 오늘 하루 동안 실제로 오간 돈이에요.', a: '여러 계산대 매출을 전부 더한 하루 매출.' },
+      { c: 'flow', n: '순매수·순매도', d: '산 금액에서 판 금액을 뺀 값이에요. 순매수면 그 주체가 그만큼 더 많이 샀다는 뜻이에요.', a: '사온 것 빼기 판 것 = 남은 장바구니.' },
+      { c: 'flow', n: '외국인·기관·개인', d: '누가 사고 팔았는지 세 주체로 나눈 거래예요. 외국인과 기관이 함께 사면 보통 좋은 신호로 봐요.', a: '축구 경기에서 누가 골을 넣었는지 적은 기록.' },
+      { c: 'flow', n: '배당락', d: '배당금을 받을 수 있는 마지막 날이 지나면, 배당금만큼 주가가 자동으로 내려가는 날이에요.', a: '사탕을 나눠 준 만큼 사탕 봉지 무게가 줄어드는 것.' },
+      { c: 'flow', n: '신규상장', d: '상장한 지 얼마 안 된 새 종목이에요. 거래가 활발하고 출렁임이 크니 조심해서 봐야 해요.', a: '새로 문을 연 가게.' },
+      { c: 'chart', n: '추세선·돌파/이탈', d: '추세선은 가격이 움직여 온 방향을 이은 선이에요. 위로 뚫고 나가면 돌파, 아래로 깨지면 이탈이에요.', a: '구르던 공이 굴러온 길에서 벗어나는 순간.' },
+      { c: 'chart', n: '지지선·저항선', d: '가격이 떨어질 때 자꾸 되튀어 오르는 바닥이 지지선, 오를 때 자꾸 막히는 천장이 저항선이에요.', a: '가격이 튕겨 나가는 벽.' },
+      { c: 'chart', n: 'NAV·괴리율', d: 'NAV는 ETF가 실제로 가진 자산의 값이에요. 시장 가격이 NAV와 다르면 금액 차이를 괴리율로 보여줘요.', a: '가방 안 물건 값과 가방 가격의 차이.' },
+      { c: 'chart', n: 'PER·PBR', d: 'PER은 주가가 회사 이익의 몇 배인지, PBR은 회사 순자산의 몇 배인지 보여줘요. 낮을수록 싸게 거래된다는 뜻이지만 업종마다 기준이 달라요.', a: '물건 값이 원가의 몇 배인지.' },
+      { c: 'chart', n: 'VIX (공포지수)', d: '미국 시장이 얼마나 놀랐는지(변동성)를 나타내는 지수예요. 높을수록 공포가 크고 낮을수록 안정적이에요.', a: '시장의 심박수.' },
+      { c: 'coin', n: '청산맵', d: '레버리지로 빌려서 산 사람들이 어느 가격에서 강제로 팔리게(청산) 되는지 지도로 그린 거예요. 가격이 그 구간에 가면 연쇄 청산이 쏟아질 수 있어요.', a: '풍선들이 터질 위치를 표시한 지도.' },
+      { c: 'coin', n: '미결제약정 (OI)', d: '아직 청산되지 않고 남아 있는 선물 계약의 총량이에요. 늘면 새 돈이 들어오고, 줄면 자리를 정리하는 중이에요.', a: '아직 쓰지 않은 예약 티켓 수.' },
+      { c: 'coin', n: '롱·숏', d: '롱은 오를 것 같아서 사는 것(매수), 숏은 내릴 것 같아서 파는 것(매도)이에요.', a: '올라가는 배에 타기(롱), 내려가는 배에 타기(숏).' },
+      { c: 'coin', n: '김치프리미엄 (김프/역프)', d: '국내 코인 가격이 해외보다 얼마나 더 비싼지를 보여줘요. 국내가 더 비싸면 김프, 더 싸면 역프(마이너스)예요.', a: '같은 물건을 한국에서 더 비싸게 파는지.' },
+      { c: 'coin', n: '공포·탐욕 지수', d: '코인 시장이 지금 두려움에 떨고 있는지, 과하게 낙관적인지를 0~100으로 보여줘요.', a: '시장의 기분 온도계.' },
+      { c: 'coin', n: '스테이블코인', d: '1달러에 가치가 가볍게 고정되도록 만든 코인(USDT·USDC 등)이에요. 해외 코인 가격을 달러 대신 비교할 때 써요.', a: '달러 흉내를 내는 디지털 지폐.' },
+      { c: 'coin', n: 'RSI', d: '최근에 오른 날과 내린 날의 힘을 비교해 0~100으로 보여줘요. 70 이상이면 과열, 30 이하면 침체로 봐요.', a: '달리기할 때의 체력 퍼센트.' },
+    ],
+    compare: {
+      head: ['구분', '현물', '선물', 'CFD'],
+      rows: [
+        ['무엇을 사나요', '실제 주식·코인', '미래에 사기로 한 약속', '가격 차이로 정산하는 계약'],
+        ['만기', '없음', '있음(날짜 정해짐)', '일반적으로 없음'],
+        ['빌려서 거래', '보통 안 함', '가능(레버리지)', '가능(레버리지)'],
+        ['마켓라이브 예', '삼성전자·비트코인', '코스피200 선물', 'US 500 · US TECH 100'],
+        ['조심할 점', '실제로 내 것이 됨', '만기 전에 정산해야 함', '조금만 틀려도 손실이 커짐'],
+      ],
+    },
+  };
+  function glossaryModalHtml() {
+    const catName = {};
+    GLOSSARY.cats.forEach((c) => { catName[c.id] = c.name; });
+    const cmp = GLOSSARY.compare;
+    return `
+      <div class="wxov-back" data-gloclose></div>
+      <section class="glocard" role="dialog" aria-modal="true" aria-label="초보자 증시 용어 사전">
+        <div class="glocard-hd"><b>📖 초보자 증시 용어 사전</b><button type="button" class="wxcard-x" data-gloclose aria-label="닫기">✕</button></div>
+        <p class="glolead">처음 보는 말, 여기서 한 번에 정리해요. 마켓라이브 화면에 나오는 용어 ${GLOSSARY.terms.length}개를 쉬운 말과 비유로 풀었어요.</p>
+        <input type="search" class="glosearch" id="gloSearch" placeholder="용어 검색 (예: CFD, 선물, 김프)" autocomplete="off" />
+        <div class="glotabs" id="gloTabs" role="group" aria-label="분류">${GLOSSARY.cats.map((c, i) => `<button type="button" data-gcat="${c.id}" class="${i === 0 ? 'on' : ''}">${esc(c.name)}</button>`).join('')}</div>
+        <div class="glosection-t">🆚 현물 · 선물 · CFD 한눈에 비교</div>
+        <div class="glocomp-wrap"><table class="glocomp"><thead><tr>${cmp.head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${cmp.rows.map((r) => `<tr>${r.map((v, i) => `<${i === 0 ? 'th' : 'td'}>${esc(v)}</${i === 0 ? 'th' : 'td'}>`).join('')}</tr>`).join('')}</tbody></table></div>
+        <div class="glosection-t">📚 용어 ${GLOSSARY.terms.length}개</div>
+        <div class="glogrid" id="gloList"></div>
+        <p class="glocard-ft">참고용 설명이에요 · 투자 판단과 책임은 본인에게 있어요.</p>
+      </section>`;
+  }
+  function glossaryPaint() {
+    const list = document.getElementById('gloList');
+    if (!list) return;
+    const q = String((document.getElementById('gloSearch') || {}).value || '').toLowerCase().trim();
+    const act = document.querySelector('#gloTabs button.on');
+    const cat = act ? act.getAttribute('data-gcat') : 'all';
+    const catName = {}; GLOSSARY.cats.forEach((c) => { catName[c.id] = c.name; });
+    const rows = GLOSSARY.terms.filter((t) => {
+      if (cat !== 'all' && t.c !== cat) return false;
+      if (!q) return true;
+      return (t.n + ' ' + t.d + ' ' + t.a).toLowerCase().includes(q);
+    });
+    list.innerHTML = rows.length ? rows.map((t) => `<article class="gloterm" data-cat="${esc(t.c)}"><div class="gloterm-h"><b>${esc(t.n)}</b><span>${esc(catName[t.c] || '')}</span></div><p class="gloterm-d">${esc(t.d)}</p><p class="gloterm-a">💡 ${esc(t.a)}</p></article>`).join('') : '<p class="gloempty">찾는 용어가 없어요. 다른 말로 검색해 보세요.</p>';
+  }
+  function openGlossary() {
+    let ov = document.getElementById('mlGloModal');
+    if (!ov) {
+      ov = document.createElement('div');
+      ov.id = 'mlGloModal'; ov.className = 'wxov glov';
+      ov.innerHTML = glossaryModalHtml();
+      document.body.appendChild(ov);
+      ov.addEventListener('click', (e) => {
+        if (e.target && e.target.closest && e.target.closest('[data-gloclose]')) { ov.remove(); return; }
+        const tab = e.target && e.target.closest ? e.target.closest('#gloTabs button') : null;
+        if (tab) { ov.querySelectorAll('#gloTabs button').forEach((b) => b.classList.toggle('on', b === tab)); glossaryPaint(); }
+      });
+      const inp = ov.querySelector('#gloSearch');
+      if (inp) inp.addEventListener('input', glossaryPaint);
+      const onKey = (e) => { if (e.key === 'Escape' && document.getElementById('mlGloModal')) { ov.remove(); document.removeEventListener('keydown', onKey); } };
+      document.addEventListener('keydown', onKey);
+    }
+    glossaryPaint();
+    try { const inp = ov.querySelector('#gloSearch'); if (inp) setTimeout(() => { try { inp.focus({ preventScroll: true }); } catch (_) {} }, 60); } catch (_) {}
+  }
+  function bindGlossary() {
+    const b = document.getElementById('glossaryBtn');
+    if (!b || b.dataset.gloBound) return;
+    b.dataset.gloBound = '1';
+    b.addEventListener('click', (e) => { e.preventDefault(); openGlossary(); });
+  }
+
   window.ML_V480 = {
     version: VERSION,
     setCtx,
@@ -26990,8 +27537,15 @@ window.__ML_SVG = function (name, cls, size) {
     /* 데이터 (앱에서 미리 받아 쓰거나 테스트할 때) */
     data: { hangang, kimchi, ranking, pollGet, pollPost, calendarList, trendMarket, futuresQuote, newsList, naverStockQuote, naverIndexQuote, cryptoLiq: () => fetchLiq(false) },
     lang: () => LANG,
+    /* v4.12.24 · 날씨 칩·용어 사전 */
+    openGlossary,
+    GLOSSARY,
+    weather: () => WX,
+    initKrWeather,
     /* 자체 단위 테스트용 */
     _test: {
+      routeAsk, askIntent, buildAskSearchQ, needNewsFor, askCandidates, histLoad, histPush, histClear, histLast,
+      GLOSSARY,
       L, T: (k, v) => T(k, v), rsi, sma, statsOf, normRank, normPoll, normPollJson: normPoll,
       sajuPillars, sajuToday, sajuFortune, sajuShareText, jdnOf, SUPPORTED_SECTORS, BRAKE_MSGS, BRAKE_SITS, BRAKE_GRADES, brakeGradeOf, VERSES, verseCardCanvas, brakeBadgeCanvas,
       lhAxisTicks, lhTimeFmt, lhColTime,

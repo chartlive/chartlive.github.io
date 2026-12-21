@@ -1,0 +1,17 @@
+# 마켓라이브 워커 설정 참고본 — 실제 배포는 worker/deploy.py (Cloudflare Workers REST API) 가 한다.
+# v1.9.29 (site 4.12.24) · Cloudflare 무료 한도 절약
+#   2026-12-22 아침 무료 한도 경고: KV 50% · Observability 75% · Workers 75%
+#   → Observability(Workers Logs) 적재 중단 · AI/날씨 경로 KV 0회(Edge Cache + isolate 메모리만)
+name = "chartlive-proxy"
+main = "index.js"
+compatibility_date = "2024-12-01"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+
+[observability]
+enabled = false
+head_sampling_rate = 0
+
+# 무료 플랜 고정(유료 금지) — 크론은 */5 1개만 사용
+[triggers]
+crons = ["*/5 * * * *"]
