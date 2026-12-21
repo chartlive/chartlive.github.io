@@ -27,15 +27,15 @@
   "[로고] 캔버스 마크 = 최종 아이콘(icons/icon-192.png) 이미지 · capLogo 원형 배지 제거",
   "[일정] PBoC 대출우대금리 만기 구분 — invTermOf/calTermTxt + calTitle 접미",
   "[local] PC 페이지 로드 — VERSION v4.12.5",
-  "[local] [P1-2] PC 김프 카드 — 업비트 BTC '61,696,000원' 등 잘림 0 (sw≤cw)",
+  "[local] [P1-2] PC 김프 카드 — 업비트 BTC '61,683,000원' 등 잘림 0 (sw≤cw)",
   "[local] [P1-2] PC 김프 카드 — 설명 문구 잘림 0 (white-space normal)",
   "[local] [P1-6] 해외 추정 카드 — phase 'open' · 제목 '정규장 해외 추정 참고가' · 배지 ['추정치 · KRX 공식 시세 아님', '정규장 기준 추정']",
-  "[local] [P1-6] FX·금·은 상태 — 뉴욕 0요일 22:49 기준 => 24시간 · 단위검증 [True, False, False, True, True, False]",
+  "[local] [P1-6] FX·금·은 상태 — 뉴욕 0요일 22:56 기준 => 24시간 · 단위검증 [True, False, False, True, True, False]",
   "[local] [P1-1] PC btc 상세 시트 — 좌(x123 w594)/우(x739 w418) 2단 · price·chart 좌 · AI·stats 우",
   "[local] [P1-1] PC eth 상세 시트 — 좌(x123 w594)/우(x739 w418) 2단 · price·chart 좌 · AI·stats 우",
   "[local] [P1-1] PC samsung 상세 시트 — 좌(x123 w594)/우(x739 w418) 2단 · price·chart 좌 · AI·stats 우",
   "[local] [P1-1] PC nqf 상세 시트 — 좌(x123 w594)/우(x739 w418) 2단 · price·chart 좌 · AI·stats 우",
-  "[local] [P2-1] 차트 범례 날짜 '2026.12.21종가 22,223' — 2026.12.21 형식(점·슬래시 혼용 0)",
+  "[local] [P2-1] 차트 범례 날짜 '2026.12.21종가 22,226' — 2026.12.21 형식(점·슬래시 혼용 0)",
   "[local] [P2-2] 항셍 선물 차트 범위 '25.12.22 ~ 26.12.21' — 해 넘김 연도 표기(YY.MM.DD ~ YY.MM.DD)",
   "[local] [P2-4] D램 등락률 19행 — 부호 붙은 0.00% 0건 · 0.00% 4건",
   "[local] [P1-6] FX 탭 상태 배지 전 행 '24시간'",
@@ -59,6 +59,6 @@
   "[local] 모바일 추가 JS 예외 0 · 자사 4xx/5xx 0"
  ],
  "fail": [],
- "time": "2026-12-21 12:50:25",
+ "time": "2026-12-21 12:57:23",
  "base": "local"
 }

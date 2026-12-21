@@ -187,7 +187,9 @@ async def shot(pg, path, tries=3):
 
 async def dismiss_transient(pg):
     try:
-        await pg.evaluate("() => { document.querySelectorAll('.w480-ci-toast,[id^=\"evb\"],.evb').forEach(e => e.remove()); }")
+        await pg.evaluate("() => { document.querySelectorAll('.w480-ci-toast,[id^=\"evb\"],.evb,.w480-albanner,.w480-toasts').forEach(e => e.remove()); }")
+        await pg.evaluate("() => { document.querySelectorAll('.w480-albanner').forEach(e => e.remove()); }")
+        await pg.wait_for_timeout(150)
     except Exception:
         pass
 
