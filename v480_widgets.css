@@ -2267,3 +2267,159 @@ html.acon-lock, html.acon-lock body{ overflow:hidden; }
 .w480-sp-world.fs .w480-sp-row2{ min-height:28px; }
 .w480-sp-world.fs .w480-sp-placelb{ height:28px; font-size:11px; }
 .w480-sp-world.fs .w480-sp-row2 .w480-sp-hbtn{ height:28px; padding:0 8px; }
+
+/* ══════════════════════════════════════════════════════════════════════
+   v4.12.6 · 🤖 AI 비서 루나(LUNA) / 레오(LEO) — 홈 실사 모션 영상 히어로
+   · 홈 AI 증시비서 카드 · 트레이딩룸 3D 홀로그램 · 터치 인터랙션 시트
+   · localStorage ml_ai_assistant ('luna' 기본 | 'leo') 토글로 즉시 전환
+   ══════════════════════════════════════════════════════════════════════ */
+.w480-ai-luna{
+  display:flex; align-items:stretch; gap:10px; min-width:0; margin:10px 0 2px; padding:8px 10px 8px 8px; border-radius:14px;
+  background:linear-gradient(115deg, rgba(111,232,255,.12), rgba(255,214,130,.09) 55%, rgba(255,255,255,.03));
+  border:1px solid color-mix(in srgb, var(--w480-accent) 34%, var(--w480-line));
+}
+.w480-ai-lv{
+  position:relative; flex:0 0 auto; width:72px; height:128px; border-radius:11px; overflow:hidden; background:#0b111e;
+  box-shadow:0 0 0 1px rgba(255,214,130,.42), 0 6px 16px rgba(0,0,0,.4), 0 0 16px rgba(111,232,255,.22);
+}
+.w480-ai-lv video, .w480-ai-lv img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:top center; }
+.w480-ai-lv::after{ content:''; position:absolute; inset:0; pointer-events:none; background:linear-gradient(180deg, rgba(11,17,30,0) 58%, rgba(11,17,30,.78) 100%); }
+.w480-ai-lv .w480-ai-limg{ display:none; }
+@media (prefers-reduced-motion: reduce){
+  .w480-ai-lv .w480-ai-lvid{ display:none !important; }
+  .w480-ai-lv .w480-ai-limg{ display:block !important; }
+}
+.w480-ai-ltx{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; justify-content:center; gap:3px; }
+.w480-ai-ltop{ display:flex; align-items:baseline; gap:5px; min-width:0; }
+.w480-ai-lname{ font-size:13.5px; font-weight:850; letter-spacing:-.3px; color:var(--w480-tx); white-space:nowrap; }
+.w480-ai-lrole{ font-size:10px; font-weight:800; color:var(--w480-accent); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.w480-ai-lsub{ margin:0; font-size:11px; line-height:1.42; font-weight:650; color:var(--w480-tx2); word-break:keep-all; }
+.w480-ai-ltip{ align-self:flex-start; margin-top:1px; font-size:10px; font-weight:800; color:var(--w480-tx2); padding:3px 8px; border-radius:999px; background:var(--w480-card2); border:1px solid var(--w480-line); white-space:nowrap; max-width:100%; overflow:hidden; text-overflow:ellipsis; }
+.w480-ai-lpick{ display:inline-flex; align-self:flex-start; gap:2px; margin-top:3px; padding:2px; border-radius:999px; background:var(--w480-card2); border:1px solid var(--w480-line); }
+.w480-ai-lpb{
+  height:26px; padding:0 9px; border-radius:999px; border:1px solid transparent; background:transparent; cursor:pointer; font-family:inherit;
+  font-size:10.5px; font-weight:800; letter-spacing:-.2px; color:var(--w480-tx2); white-space:nowrap; display:inline-flex; align-items:center; gap:2px;
+}
+.w480-ai-lpb.on{ color:#1b1405; background:linear-gradient(120deg, #ffe08a, #f0b94a); border-color:rgba(255,236,180,.95); box-shadow:0 2px 8px rgba(245,190,80,.3); }
+.w480-ai-lpb:active{ transform:scale(.96); }
+@media (min-width:760px){
+  .w480-ai-lv{ width:80px; height:142px; }
+  .w480-ai-luna{ gap:12px; padding:9px 12px 9px 9px; }
+}
+
+/* ── 트레이딩룸 · 루나/레오 실사 홀로그램 (VideoTexture 제어용 숨은 video 소스) ── */
+.w480-tr3-vidsrc{ position:absolute; left:0; top:0; width:2px; height:2px; opacity:0; pointer-events:none; z-index:-1; }
+.w480-tr3-luna-tag{ visibility:hidden; border-color:rgba(110,232,255,.72); color:#e6f8ff; background:rgba(6,20,32,.8); box-shadow:0 0 10px rgba(110,232,255,.32); }
+.w480-tr3-luna-bub{ max-width:214px; border-color:rgba(110,232,255,.62); background:linear-gradient(180deg, rgba(16,36,58,.97), rgba(8,20,36,.97)); color:#e9f6ff; box-shadow:0 6px 16px rgba(0,0,0,.45), 0 0 14px rgba(110,232,255,.22); }
+.w480-tr3-luna-bub::after{ background:rgba(8,20,36,.97); border-right-color:rgba(110,232,255,.62); border-bottom-color:rgba(110,232,255,.62); }
+.w480-tr3-host[data-tr3view="1"] .w480-tr3-luna-tag,
+.w480-tr3-host[data-tr3view="1"] .w480-tr3-luna-bub,
+.w480-tr3-host[data-tr3view="1"] .w480-tr3-luna-res{ opacity:0 !important; pointer-events:none !important; }
+.w480-tr3-monctl{ grid-template-columns:repeat(2, minmax(0,1fr)); }
+.w480-tr3-lunabtn{ color:#eaf8ff; background:linear-gradient(120deg, rgba(110,232,255,.18), rgba(255,210,116,.12)); border-color:rgba(110,232,255,.5); }
+/* 롱·숏 동전 결과 카드 (무대 위 상단 중앙) */
+.w480-tr3-luna-res{
+  position:absolute; left:50%; top:40px; transform:translateX(-50%); z-index:6;
+  width:max-content; max-width:min(264px, calc(100% - 22px)); padding:9px 14px 10px; border-radius:16px; text-align:center; pointer-events:none;
+  background:linear-gradient(180deg, rgba(16,28,52,.96), rgba(8,14,28,.97)); border:1px solid rgba(255,214,130,.68);
+  box-shadow:0 10px 26px rgba(0,0,0,.5), 0 0 22px rgba(110,232,255,.24); color:#eef6ff;
+  animation:w480LunaPop .34s cubic-bezier(.22,1.5,.36,1) both;
+}
+.w480-tr3-luna-res[hidden]{ display:none !important; }
+.w480-luna-rcm{ display:block; font-style:normal; font-size:9.5px; font-weight:800; letter-spacing:.2px; color:#9fd0ff; }
+.w480-luna-rbig{ display:block; margin:1px 0 2px; font-size:26px; font-weight:900; letter-spacing:-1px; line-height:1.15; }
+.w480-luna-r-long{ color:#ff7a6b; text-shadow:0 0 14px rgba(255,107,90,.45); }
+.w480-luna-r-short{ color:#6fb2ff; text-shadow:0 0 14px rgba(90,160,255,.45); }
+.w480-luna-r-hold{ color:#ffd98a; text-shadow:0 0 14px rgba(255,200,90,.35); }
+.w480-luna-rmeme{ margin:0 0 4px; font-size:11px; font-weight:750; line-height:1.4; color:#e9f2ff; word-break:keep-all; }
+.w480-luna-rdisc{ display:block; font-size:9.5px; font-weight:750; color:#b9ad93; }
+@keyframes w480LunaPop{ 0%{ opacity:0; transform:translateX(-50%) translateY(8px) scale(.86); } 100%{ opacity:1; transform:translateX(-50%) translateY(0) scale(1); } }
+
+/* ── 루나/레오 인터랙션 시트 (모니터 설정 시트와 같은 바텀시트 문법) ── */
+.w480-luna-sheet{ position:fixed; inset:0; z-index:170; display:flex; align-items:flex-end; justify-content:center; }
+.w480-luna-sheet[hidden]{ display:none !important; }
+.w480-luna-dim{ position:absolute; inset:0; background:rgba(4,6,12,.6); -webkit-backdrop-filter:blur(2px); backdrop-filter:blur(2px); }
+.w480-luna-panel{
+  position:relative; width:100%; max-width:520px; max-height:84vh; overflow:auto; box-sizing:border-box;
+  padding:12px 12px calc(14px + env(safe-area-inset-bottom, 0px)); border-radius:20px 20px 0 0;
+  background:linear-gradient(180deg, #111d33 0%, #0c1526 58%, #090f1b 100%);
+  border:1px solid rgba(110,225,255,.46); border-bottom:0;
+  box-shadow:0 -14px 40px rgba(0,0,0,.6), inset 0 1px 0 rgba(140,240,255,.16);
+  color:#e9f2ff;
+  --w480-tx:#e9f2ff; --w480-tx2:#bacbe2; --w480-tx3:#7e91ab; --w480-card:#121d33; --w480-card2:#1a2942;
+  --w480-line:rgba(120,210,255,.26); --w480-line2:rgba(120,210,255,.4); --w480-accent:#6fe3ff;
+  --w480-up:var(--up, #f6465d); --w480-down:var(--down, #5aa0ff);
+}
+.w480-luna-panel *{ box-sizing:border-box; }
+.w480-luna-sheet button{ font-family:inherit; cursor:pointer; }
+.w480-luna-hd{ display:flex; align-items:center; gap:7px; }
+.w480-luna-id{ flex:1 1 auto; min-width:0; display:flex; align-items:center; gap:8px; }
+.w480-luna-av{ flex:0 0 auto; width:34px; height:42px; border-radius:9px; overflow:hidden; background:#0b111e; box-shadow:0 0 0 1px rgba(255,214,130,.5), 0 0 12px rgba(110,232,255,.25); }
+.w480-luna-av img{ width:100%; height:100%; object-fit:cover; object-position:top center; display:block; }
+.w480-luna-av-s{ width:24px; height:30px; border-radius:7px; }
+.w480-luna-idt{ min-width:0; display:flex; flex-direction:column; gap:1px; }
+.w480-luna-ttl{ font-size:14px; font-weight:900; color:#eaf9ff; letter-spacing:-.3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.w480-luna-sub{ font-size:10px; font-weight:700; color:#8fb6d6; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.w480-luna-pick{ flex:0 0 auto; display:inline-flex; gap:2px; padding:2px; border-radius:999px; background:rgba(8,16,30,.72); border:1px solid rgba(120,210,255,.3); }
+.w480-luna-pb{ height:28px; padding:0 8px; border-radius:999px; border:1px solid transparent; background:transparent; font-size:10.5px; font-weight:800; color:#b9cbe2; white-space:nowrap; display:inline-flex; align-items:center; gap:2px; }
+.w480-luna-pb.on{ color:#1b1405; background:linear-gradient(120deg, #ffe08a, #f0b94a); border-color:rgba(255,236,180,.95); }
+.w480-luna-pb:active{ transform:scale(.95); }
+.w480-luna-x{ flex:0 0 auto; width:30px; height:30px; border-radius:9px; border:1px solid rgba(120,210,255,.3); background:rgba(255,255,255,.05); color:#eaf6ff; font-size:13px; line-height:1; }
+.w480-luna-view[hidden]{ display:none !important; }
+.w480-luna-brief{ margin-top:10px; padding:9px 10px 9px; border-radius:14px; background:rgba(8,16,30,.58); border:1px solid rgba(120,210,255,.22); }
+.w480-luna-bh{ display:flex; align-items:baseline; justify-content:space-between; gap:6px; }
+.w480-luna-bh b{ font-size:12px; font-weight:850; color:#dff6ff; letter-spacing:-.2px; }
+.w480-luna-bh em{ font-style:normal; font-size:9.5px; font-weight:750; color:#7f9ab6; white-space:nowrap; }
+.w480-luna-bline{ margin:5px 0 7px; font-size:12px; line-height:1.5; font-weight:800; color:#f0f8ff; word-break:keep-all; overflow-wrap:anywhere; }
+.w480-luna-qrow{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:5px; }
+.w480-luna-q{ display:grid; grid-template-columns:1fr auto; grid-template-areas:'n n' 'v p'; align-items:baseline; column-gap:6px; min-width:0; padding:5px 8px 6px; border-radius:10px; background:rgba(255,255,255,.045); border:1px solid rgba(120,210,255,.16); }
+.w480-luna-qn{ grid-area:n; font-size:9.5px; font-weight:800; color:#8fb2cf; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.w480-luna-qv{ grid-area:v; font-size:12.5px; font-weight:850; color:#eef7ff; font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.w480-luna-qp{ grid-area:p; font-style:normal; font-size:11px; font-weight:850; font-variant-numeric:tabular-nums; white-space:nowrap; color:#bacbe2; }
+.w480-luna-qp.up{ color:var(--up, #f6465d); }
+.w480-luna-qp.down{ color:var(--down, #5aa0ff); }
+.w480-luna-q--na .w480-luna-qv{ color:#6f819b; }
+.w480-luna-bcmt{ margin:7px 0 0; display:flex; flex-wrap:wrap; align-items:center; gap:5px; font-size:11px; line-height:1.45; font-weight:750; color:#dbe9f8; word-break:keep-all; }
+.w480-luna-bph{ flex:0 0 auto; font-size:9.5px; font-weight:850; padding:2px 7px; border-radius:999px; background:rgba(110,232,255,.12); border:1px solid rgba(110,232,255,.34); color:#c8f4ff; white-space:nowrap; }
+.w480-luna-bsay{ flex:1 1 auto; min-width:0; }
+.w480-luna-last{ margin:6px 0 0; padding-top:6px; border-top:1px dashed rgba(120,210,255,.2); font-size:10.5px; font-weight:750; color:#9fd0ff; }
+.w480-luna-last[hidden]{ display:none !important; }
+.w480-luna-grid{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:6px; margin-top:8px; }
+.w480-luna-btn{ min-height:42px; padding:4px 8px; border-radius:12px; font-size:12px; font-weight:850; letter-spacing:-.2px; line-height:1.25; color:#f2fbff; background:rgba(110,232,255,.10); border:1px solid rgba(110,232,255,.42); }
+.w480-luna-btn span{ display:block; }
+.w480-luna-btn:active{ transform:scale(.975); }
+.w480-luna-fork{ background:rgba(255,214,130,.10); border-color:rgba(255,214,130,.44); color:#fff3d4; }
+.w480-luna-fcard{ margin-top:8px; padding:9px 10px 9px; border-radius:13px; background:linear-gradient(135deg, rgba(255,214,130,.12), rgba(110,232,255,.08)); border:1px solid rgba(255,214,130,.46); }
+.w480-luna-fcard[hidden]{ display:none !important; }
+.w480-luna-fhead{ display:block; font-size:11px; font-weight:850; color:#ffe7b0; }
+.w480-luna-fmsg{ margin:4px 0 7px; font-size:12px; line-height:1.5; font-weight:750; color:#f4fbff; word-break:keep-all; }
+.w480-luna-fmeta{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:6px; }
+.w480-luna-fmeta > div{ min-width:0; padding:5px 8px 6px; border-radius:10px; background:rgba(8,16,30,.55); border:1px solid rgba(120,210,255,.18); display:flex; flex-direction:column; gap:1px; }
+.w480-luna-fmeta span{ font-size:9.5px; font-weight:800; color:#8fb2cf; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.w480-luna-fmeta b{ font-size:12px; font-weight:850; color:#eef7ff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.w480-luna-ai{ width:100%; min-height:42px; margin-top:8px; padding:4px 10px; border-radius:13px; font-size:12.5px; font-weight:900; letter-spacing:-.2px; color:#1b1405; background:linear-gradient(120deg, #7de9ff, #ffd77a); border:1px solid rgba(255,240,200,.9); box-shadow:0 4px 14px rgba(110,210,255,.22); }
+.w480-luna-ai span{ display:block; }
+.w480-luna-ai:active{ transform:scale(.985); }
+.w480-luna-reactrow{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:6px; margin-top:6px; }
+.w480-luna-react{ height:36px; border-radius:11px; font-size:11.5px; font-weight:850; color:#e9f6ff; background:rgba(255,255,255,.05); border:1px solid rgba(120,210,255,.3); white-space:nowrap; }
+.w480-luna-react:active{ transform:scale(.96); }
+/* AI 증시비서 루나/레오에게 묻기 (기존 AI 답변 렌더링 재사용 — 패널 변수로 .w480-log·.w480-bub·.w480-form 스타일 상속) */
+.w480-luna-aiwrap{ margin-top:10px; }
+.w480-luna-aihd{ display:flex; align-items:center; gap:7px; margin-bottom:2px; }
+.w480-luna-back{ flex:0 0 auto; width:30px; height:30px; border-radius:9px; border:1px solid rgba(120,210,255,.3); background:rgba(255,255,255,.05); color:#eaf6ff; font-size:18px; line-height:1; }
+.w480-luna-aihdt{ font-size:13px; font-weight:850; color:#dff6ff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.w480-luna-log{ max-height:44vh; margin:8px 0 8px; }
+.w480-luna-aichips{ margin-bottom:6px; }
+.w480-luna-aiform{ margin-top:2px; }
+.w480-luna-aiform input{ min-width:0; }
+.w480-luna-ainote{ margin:7px 0 0; font-size:9.5px; font-weight:700; color:#7e91ab; line-height:1.45; }
+.w480-luna-log .w480-bub.ai{ background:#131f37; }
+.w480-luna-log .w480-bub.me span{ color:#e9f6ff; }
+.w480-luna-panel .w480-form input{ background:#0a1424; color:#e9f2ff; border-color:rgba(120,210,255,.3); }
+.w480-luna-panel .w480-form button{ background:#5fd8f5; color:#082033; }
+.w480-luna-panel .w480-chip{ background:#14233c; border-color:rgba(120,210,255,.28); color:#c6d8ec; }
+.w480-luna-panel .w480-link{ color:#6fe3ff; }
+/* 시트는 document.body 로 나가 있어(스크롤·기도 위젯 가림 방지) 전체화면 여부는 html.w480-pr-fslock 으로 판단 */
+html.w480-pr-fslock .w480-luna-sheet{ align-items:center; }
+html.w480-pr-fslock .w480-luna-panel{ max-width:480px; border-radius:16px; border-bottom:1px solid rgba(110,225,255,.46); margin:0 auto; max-height:86vh; }
+.w480-sp-world.fs .w480-tr3-luna-res{ top:46px; }

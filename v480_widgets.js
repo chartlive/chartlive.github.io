@@ -45,13 +45,30 @@
 (function () {
   'use strict';
 
-  const VERSION = '4.12.5';
+  const VERSION = '4.12.6';
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
   /* ── 전역 ctx ─────────────────────────────────────────── */
   let CTX = {};
   function setCtx(ctx) { CTX = Object.assign({}, CTX, ctx || {}); return CTX; }
   function cval(k, d) { return CTX[k] === undefined || CTX[k] === null ? d : CTX[k]; }
+  /* ══ v4.12.6 · 🤖 AI 비서 선택 — localStorage 'ml_ai_assistant' ('luna' 기본 | 'leo') ══
+     홈 AI 증시비서 카드 · 트레이딩룸 3D 홀로그램 · 터치 시트 · 말풍선 이름까지 전부 이 값을 따라간다 */
+  const AI_ASSIST_LS = 'ml_ai_assistant';
+  function aiAssistGet() { try { const v = localStorage.getItem(AI_ASSIST_LS); return v === 'leo' ? 'leo' : 'luna'; } catch (_) { return 'luna'; } }
+  function aiAssistCfg(kind) {
+    kind = kind === 'leo' ? 'leo' : 'luna';
+    return kind === 'leo'
+      ? { kind: 'leo', nameKey: 'leoPersonName', video: 'assets/leo-idle.mp4', poster: 'assets/leo-poster.webp' }
+      : { kind: 'luna', nameKey: 'lunaPersonName', video: 'assets/luna-idle.mp4', poster: 'assets/luna-poster.webp' };
+  }
+  function aiAssistSet(kind) {
+    kind = kind === 'leo' ? 'leo' : 'luna';
+    try { localStorage.setItem(AI_ASSIST_LS, kind); } catch (_) {}
+    try { window.dispatchEvent(new CustomEvent('ml:assistant-change', { detail: { kind: kind } })); } catch (_) {}
+    return kind;
+  }
+  function aiAssistName(kind) { return T(aiAssistCfg(kind === undefined ? aiAssistGet() : kind).nameKey); }
   function worker() { return String(cval('worker', DEFAULT_WORKER)).replace(/\/+$/, ''); }
 
   /* ── 4개국어 사전 ────────────────────────────────────────
@@ -76,7 +93,7 @@
     eok: ['억원', '100M KRW', '亿韩元', '億ウォン'],
 
     /* 💬 AI 비서 */
-    aiTitle: ['AI 증시 비서', 'AI Market Assistant', 'AI 行情助手', 'AI 相場アシスタント'],
+    aiTitle: ['AI 증시비서 {name}', '{name} · AI Market Assistant', 'AI 行情助手 {name}', 'AI相場アシスタント {name}'],
     aiSub: ['무료 이용 · 실시간 데이터', 'Free to use · live data', '免费使用 · 实时数据', '無料利用 · 実データ'],
     aiPh: ['안랩·모더나·코스피 수급·투자 질문 뭐든 물어보세요', 'AhnLab · Moderna · KOSPI flows · any investing question', '安랩·모더나·韩综指供需… 投资问题都可以问', 'アンラップ・モデルナ・コスピ需給… 投資の質問は何でも'],
     aiSend: ['전송', 'Send', '发送', '送信'],
@@ -1166,9 +1183,76 @@
     tr3ChipCustom: ['커스텀 모니터', 'Custom monitors', '自定义显示器', 'カスタムモニター'],
     tpRhythmDone: ['🥁 목탁 리듬 완주!', '🥁 Moktak rhythm complete!', '🥁 木鱼节奏完成！', '🥁 木魚リズム完走！'],
     tpRhythmStar: ['★ 5콤보 달성! 황금 별 획득', '★ 5 combo! Golden star earned', '★ 5连击达成！获得金星', '★ 5コンボ達成！金の星を獲得'],
+    /* ═══ v4.12.6 · 🤖 트레이딩룸 AI 비서 '루나(LUNA)' ═══ */
+    lunaPersonName: ['루나', 'Luna', '露娜', 'ルナ'],
+    leoPersonName: ['레오', 'Leo', '莱奥', 'レオ'],
+    lunaPickAria: ['AI 비서 선택', 'Choose your AI assistant', '选择AI助手', 'AIアシスタントを選択'],
+    lunaName: ['🤖 {name} · AI 비서', '🤖 {name} · AI Assistant', '🤖 {name} · AI助手', '🤖 {name} · AIアシスタント'],
+    lunaBtn: ['{name} · AI 비서', '{name} · AI', '{name} · AI助手', '{name} · AI'],
+    lunaPoi: ['🤖 {name}에게 말 걸기', '🤖 Talk to {name}', '🤖 和{name}说话', '🤖 {name}に話しかける'],
+    lunaTtl: ['🤖 {name} · AI 비서', '🤖 {name} · AI Assistant', '🤖 {name} · AI助手', '🤖 {name} · AIアシスタント'],
+    lunaLive: ['실시간 시세 연결', 'Live quotes', '实时行情已连接', 'リアルタイム相場'],
+    lunaClose: ['닫기', 'Close', '关闭', '閉じる'],
+    lunaBriefTtl: ['📊 실시간 한 줄 장 보고', '📊 Live one-line market brief', '📊 实时一句话行情播报', '📊 リアルタイムひとこと相場速報'],
+    lunaBriefNone: ['실시간 시세를 아직 못 불러왔어요. 잠시 후 다시 열어 주세요 🙏', 'Live quotes are not loaded yet — try again in a moment 🙏', '还没加载到实时行情，请稍后再打开 🙏', 'リアルタイム相場をまだ読み込めていません。少し後にもう一度開いてください 🙏'],
+    lunaBriefPart: ['일부 시세 대기 중', 'some quotes pending', '部分行情加载中', '一部の相場は待機中'],
+    lunaQKospi: ['코스피', 'KOSPI', '韩国综合', 'KOSPI'],
+    lunaQNdx: ['나스닥100', 'Nasdaq 100', '纳斯达克100', 'ナスダック100'],
+    lunaQBtc: ['비트코인', 'Bitcoin', '比特币', 'ビットコイン'],
+    lunaQUsd: ['원/달러', 'USD/KRW', '美元/韩元', 'ドル/ウォン'],
+    lunaPhOpen: ['🟢 국장 장중', '🟢 KRX open', '🟢 韩股交易中', '🟢 韓国市場 取引中'],
+    lunaPhPre: ['🌅 국장 장전', '🌅 KRX pre-open', '🌅 韩股盘前', '🌅 韓国市場 寄り付き前'],
+    lunaPhClosed: ['🌙 국장 장마감', '🌙 KRX closed', '🌙 韩股已收盘', '🌙 韓国市場 取引終了'],
+    lunaPhWeekend: ['🏖️ 주말 휴장', '🏖️ Weekend · KRX closed', '🏖️ 周末休市', '🏖️ 週末 休場'],
+    lunaSayAllUp: ['전부 빨간불! 오늘은 들뜬 마음부터 진정해요 🧘', 'All red! Take a breath before getting carried away 🧘', '全线飘红！先让激动的心冷静下来🧘', '全部上昇！浮かれた気持ちはまず落ち着こう🧘'],
+    lunaSayUp: ['상승 분위기 좋아요. 그래도 추격 매수는 금물! 😉', 'Nice upward mood — just no chasing the rally! 😉', '上涨气氛不错，但别追高哦！😉', '上昇ムード、でも追いかけ買いは禁物！😉'],
+    lunaSayMixed: ['종목마다 온도 차이가 커요. 한 박자 쉬어가요 🌿', 'Mixed temperatures across the board — take it easy 🌿', '各品种冷热不均，先缓一缓🌿', '銘柄ごとに温度差大。ひと休み🌿'],
+    lunaSayDown: ['파란불이 많아요. 멘탈 붙잡고 뇌동매매 조심! 🛡️', 'Lots of blue — keep calm and avoid impulsive trades! 🛡️', '蓝色偏多，稳住心态别冲动交易！🛡️', '下げが多い。冷静に、衝動売買は注意！🛡️'],
+    lunaSayAllDown: ['전부 파란불… 오늘은 현금이 최고의 포지션이라고요 🛋️', 'All blue… cash is the best position today 🛋️', '一片蓝色……今天现金才是最好的仓位🛋️', '全部下落…今日は現金が最強のポジション🛋️'],
+    lunaGreet: ['안녕하세요! {name}예요 🤖', "Hi! I'm {name} 🤖", '你好！我是{name}🤖', 'こんにちは！{name}です🤖'],
+    lunaCoinBtn: ['🪙 롱·숏 동전 던지기', '🪙 Long/Short coin toss', '🪙 多空抛硬币', '🪙 ロング・ショートのコイントス'],
+    lunaFortuneBtn: ['🎯 오늘의 트레이딩 운세', '🎯 Today’s trading luck', '🎯 今日交易运势', '🎯 今日のトレード占い'],
+    lunaAiBtn: ['🤖 AI 증시비서 {name}에게 물어보기 →', '🤖 Ask {name}, the AI market assistant →', '🤖 去问AI行情助手{name}→', '🤖 AI相場アシスタントの{name}に聞く→'],
+    lunaReactWave: ['👋 인사하기', '👋 Say hi', '👋 打招呼', '👋 あいさつ'],
+    lunaReactDance: ['💃 댄스', '💃 Dance', '💃 跳舞', '💃 ダンス'],
+    lunaReactHeart: ['💖 하트', '💖 Heart', '💖 爱心', '💖 ハート'],
+    lunaCoinLong: ['📈 롱!', '📈 Long!', '📈 做多！', '📈 ロング！'],
+    lunaCoinShort: ['📉 숏!', '📉 Short!', '📉 做空！', '📉 ショート！'],
+    lunaCoinHold: ['😐 관망!', '😐 Wait!', '😐 观望！', '😐 様子見！'],
+    lunaCoinLongMeme: ['동전이 빨간 면! 오늘은 기세를 믿어볼까요?', 'The coin landed red! Feeling brave today?', '硬币是红面！今天要不要相信气势？', 'コインは赤面！今日は勢いを信じてみる？'],
+    lunaCoinShortMeme: ['동전이 파란 면! 방어가 최고의 공격이라고요', 'Blue side up! Defense is the best offense', '硬币是蓝面！防守就是最好的进攻', '青面が出た！守りは最大の攻撃なり'],
+    lunaCoinHoldMeme: ['동전이 서버렸어요… 오늘은 쉬어가는 것도 전략!', 'The coin stood on its edge… sitting out is a strategy too!', '硬币立住了……今天休息也是策略！', 'コインが立った…今日は休むのも戦略！'],
+    lunaCoinDisc: ['재미용이에요! 투자 판단은 본인 몫 😉', 'Just for fun! Investment decisions are yours 😉', '仅供娱乐！投资决定靠自己😉', 'お遊びです！投資判断は自己責任で😉'],
+    lunaCoinMeta: ['🪙 {name}의 동전 던지기', '🪙 {name}’s coin toss', '🪙 {name}的抛硬币', '🪙 {name}のコイントス'],
+    lunaCoinTossing: ['🪙 동전을 던지는 중…', '🪙 Tossing the coin…', '🪙 正在抛硬币…', '🪙 コインを投げています…'],
+    lunaLastCoin: ['🪙 최근 동전', '🪙 Last toss', '🪙 最近抛硬币', '🪙 前回のコイントス'],
+    lunaFortHead: ['🎯 오늘의 트레이딩 운세 · {d}', '🎯 Today’s trading luck · {d}', '🎯 今日交易运势 · {d}', '🎯 今日のトレード占い · {d}'],
+    lunaFortLucky: ['🍀 럭키 숫자', '🍀 Lucky number', '🍀 幸运数字', '🍀 ラッキーナンバー'],
+    lunaFortTodo: ['✅ 추천 행동', '✅ Try this', '✅ 推荐行动', '✅ おすすめ行動'],
+    lunaFortBub: ['오늘의 운세 뽑아봤어요! 🎯', 'Here’s today’s luck 🎯', '抽出了今天的运势！🎯', '今日の運勢を引きました！🎯'],
+    lunaWave1: ['안녕하세요! {name}가 인사드려요 🤖', 'Hello! {name} says hi 🤖', '你好！{name}向你打招呼🤖', 'こんにちは！{name}です🤖'],
+    lunaWave2: ['반가워요! 오늘도 화이팅이에요 ✨', 'Nice to see you! Fighting today ✨', '很高兴见到你！今天也加油✨', '会えて嬉しい！今日も頑張ろう✨'],
+    lunaDance1: ['신나게 한 바퀴~ 💃', 'One joyful spin~ 💃', '开心地转一圈～💃', '楽しく一回転〜💃'],
+    lunaDance2: ['차트가 춤추면 나도 춤추지! 🕺', 'If the chart dances, so do I! 🕺', '图表跳舞我也跳！🕺', 'チャートが踊るなら私も踊る！🕺'],
+    lunaHeart1: ['오늘도 화이팅! 응원할게요 💖', 'You got this today! Cheering for you 💖', '今天也加油！为你打气💖', '今日もファイト！応援してるよ💖'],
+    lunaHeart2: ['수익 나면 하트 하나 보내주세요 💖', 'Send me a heart when you profit 💖', '赚钱了记得送个爱心💖', '利益が出たらハートを一つください💖'],
+    lunaJump1: ['깜짝! 놀랐죠? 😆', 'Boo! Surprised you? 😆', '吓一跳吧？😆', 'びっくりした？😆'],
+    lunaAiHd: ['🤖 AI 증시비서 {name}', '🤖 {name} · AI market assistant', '🤖 AI行情助手 {name}', '🤖 AI相場アシスタント {name}'],
+    lunaAiPh: ['증시 질문 뭐든 물어보세요', 'Ask anything about the markets', '股市问题什么都可以问', '相場の質問、何でもどうぞ'],
+    lunaAiSend: ['물어보기', 'Ask', '提问', '質問'],
+    lunaAiBack: ['뒤로', 'Back', '返回', '戻る'],
+    lunaAiNote: ['실시간 데이터를 붙여 AI 증시비서 {name}가 답해요', '{name} answers using live market data', '结合实时数据，由AI行情助手{name}回答', 'リアルタイムデータをもとにAIアシスタントの{name}が答えます'],
+    lunaAiBub: ['무엇이든 물어보세요! 제가 대신 여쭤볼게요 🤖', 'Ask me anything — I’ll pass it on 🤖', '什么都可以问！我来替您转达🤖', '何でも聞いてください！私が代わりに聞きます🤖'],
+    /* 홈 AI 증시비서 카드 · 루나 실사 모션 영상 히어로 */
+    lunaHeroName: ['🤖 {name}', '🤖 {name}', '🤖 {name}', '🤖 {name}'],
+    lunaHeroRole: ['AI 증시비서', 'AI market assistant', 'AI 行情助手', 'AI相場アシスタント'],
+    lunaHeroSub: ['실시간 시세·뉴스를 붙여 무엇이든 답해드려요', 'I answer with live quotes and news', '结合实时行情和新闻为你解答', 'リアルタイム相場とニュースをもとに答えます'],
+    lunaHeroTip: ['💬 아래에 궁금한 걸 적어보세요', '💬 Type your question below', '💬 在下方输入你的问题', '💬 下に質問を入力してください'],
+    lunaChip1: ['오늘 장 어때?', 'How’s the market today?', '今天行情怎么样？', '今日の相場は？'],
+    lunaChip2: ['코스피 전망', 'KOSPI outlook', '韩国综合指数展望', 'KOSPIの見通し'],
+    lunaChip3: ['비트코인 어때?', 'How about Bitcoin?', '比特币怎么样？', 'ビットコインは？'],
+    lunaChip4: ['환율 알려줘', 'Show me FX rates', '告诉我汇率', '為替を教えて'],
   };
-
-  /* ── 언어 ─────────────────────────────────────────────── */
   const LANGS = ['ko', 'en', 'zh', 'ja'];
   function detectLang() {
     const given = typeof CTX.lang === 'function' ? CTX.lang() : CTX.lang;
@@ -2807,23 +2891,81 @@
     if (ctx) setCtx(ctx);
     syncLang();
     const root = h('div', 'w480 w480-card w480-ai');
+    const initAssist = aiAssistCfg(aiAssistGet());
+    const initNm = T(initAssist.nameKey);
     root.innerHTML = `
       <div class="w480-hd">
         <span class="w480-ic">💬</span>
-        <div class="w480-hd-t"><b>${esc(T('aiTitle'))}</b><small>${esc(T('aiSub'))}</small></div>
+        <div class="w480-hd-t"><b>${esc(T('aiTitle', { name: initNm }))}</b><small>${esc(T('aiSub'))}</small></div>
         <button type="button" class="ml-help-btn" data-help="aiBrief" aria-label="${esc(T('helpAria'))}">?</button>
         <span class="w480-live${aiLiveInfo().cls}"><i></i>${esc(aiLiveInfo().txt)}</span>
+      </div>
+      <!-- v4.12.6 · 🤖 AI 비서 실사 모션 영상 히어로 (루나/레오 선택 — localStorage ml_ai_assistant) -->
+      <div class="w480-ai-luna">
+        <div class="w480-ai-lv">
+          <video class="w480-ai-lvid" src="${esc(initAssist.video)}?v=${VERSION}" poster="${esc(initAssist.poster)}?v=${VERSION}" autoplay loop muted playsinline preload="metadata" disablepictureinpicture></video>
+          <img class="w480-ai-limg" src="${esc(initAssist.poster)}?v=${VERSION}" alt="" aria-hidden="true" loading="lazy" />
+        </div>
+        <div class="w480-ai-ltx">
+          <div class="w480-ai-ltop"><b class="w480-ai-lname">${esc(T('lunaHeroName', { name: initNm }))}</b><span class="w480-ai-lrole">${esc(T('lunaHeroRole'))}</span></div>
+          <p class="w480-ai-lsub">${esc(T('lunaHeroSub'))}</p>
+          <span class="w480-ai-ltip">${esc(T('lunaHeroTip'))}</span>
+          <div class="w480-ai-lpick" role="group" aria-label="${esc(T('lunaPickAria'))}">
+            <button type="button" class="w480-ai-lpb" data-assist="luna" aria-pressed="${initAssist.kind === 'luna' ? 'true' : 'false'}">👩 <span>${esc(T('lunaPersonName'))}</span></button>
+            <button type="button" class="w480-ai-lpb" data-assist="leo" aria-pressed="${initAssist.kind === 'leo' ? 'true' : 'false'}">👨 <span>${esc(T('leoPersonName'))}</span></button>
+          </div>
+        </div>
       </div>
       <div class="w480-log" role="log" aria-live="polite"></div>
       <div class="w480-chips"></div>
       <form class="w480-form">
-        <input type="search" inputmode="search" autocomplete="off" aria-label="${esc(T('aiTitle'))}" placeholder="${esc(T('aiPh'))}">
+        <input type="search" inputmode="search" autocomplete="off" aria-label="${esc(T('aiTitle', { name: initNm }))}" placeholder="${esc(T('aiPh'))}">
         <button type="submit">${esc(T('aiSend'))}</button>
       </form>`;
     const log = root.querySelector('.w480-log');
     const chips = root.querySelector('.w480-chips');
     const form = root.querySelector('form');
     const input = form.querySelector('input');
+
+    /* ══ v4.12.6 · 🤖 AI 비서 선택(루나↔레오) — 영상·이름 즉시 교체, 트레이딩룸 홀로그램과 동기화 ══ */
+    const aiLvid = root.querySelector('.w480-ai-lvid');
+    const aiLimg = root.querySelector('.w480-ai-limg');
+    const aiLname = root.querySelector('.w480-ai-lname');
+    const aiHdTitle = root.querySelector('.w480-hd-t b');
+    const aiPickBtns = Array.prototype.slice.call(root.querySelectorAll('.w480-ai-lpb'));
+    let curAssist = initAssist.kind;
+    function aiReducedMotion() { try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (_) { return false; } }
+    function applyAiAssist(kind, force) {
+      const cfg = aiAssistCfg(kind === undefined ? aiAssistGet() : kind);
+      if (!force && cfg.kind === curAssist) return;
+      curAssist = cfg.kind;
+      const nm = T(cfg.nameKey);
+      try { if (aiHdTitle) aiHdTitle.textContent = T('aiTitle', { name: nm }); } catch (_) {}
+      if (aiLname) aiLname.textContent = T('lunaHeroName', { name: nm });
+      if (input) input.setAttribute('aria-label', T('aiTitle', { name: nm }));
+      if (aiLimg) aiLimg.src = cfg.poster + '?v=' + VERSION;
+      if (aiLvid) {
+        try {
+          aiLvid.muted = true;
+          if (!force) { aiLvid.pause(); try { aiLvid.setAttribute('poster', cfg.poster + '?v=' + VERSION); aiLvid.src = cfg.video + '?v=' + VERSION; aiLvid.load(); } catch (_) {} }
+          if (aiReducedMotion()) { try { aiLvid.removeAttribute('autoplay'); aiLvid.pause(); } catch (_) {} }
+          else { const pr = aiLvid.play && aiLvid.play(); if (pr && pr.catch) pr.catch(function () {}); }
+        } catch (_) {}
+      }
+      aiPickBtns.forEach(function (b) { const on = b.getAttribute('data-assist') === cfg.kind; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    }
+    try { applyAiAssist(initAssist.kind, true); } catch (_) {}
+    root.addEventListener('click', function (e) {
+      const b = e.target && e.target.closest ? e.target.closest('[data-assist]') : null;
+      if (!b) return;
+      try { e.preventDefault(); e.stopPropagation(); } catch (_) {}
+      const k = b.getAttribute('data-assist');
+      if (k === curAssist) return;
+      aiAssistSet(k);
+      try { spClack(0.06); } catch (_) {}
+    });
+    function onAiAssistEvt() { try { applyAiAssist(); } catch (_) {} }
+    try { window.addEventListener('ml:assistant-change', onAiAssistEvt); } catch (_) {}
 
     /* v4.8.1 · 추천 칩 12개 — 한 줄로 가로 스크롤(390px 에서도 높이를 차지하지 않는다) */
     ['aiQ1', 'aiQ2', 'aiQ3', 'aiQ4', 'aiQ5', 'aiQ6', 'aiQ7', 'aiQ8', 'aiQ9', 'aiQ10', 'aiQ11', 'aiQ12'].forEach((k) => {
@@ -2884,12 +3026,14 @@
     return {
       el: root,
       ask,
+      assist(kind) { if (kind) aiAssistSet(kind); return aiAssistGet(); },
       refresh() {
         syncLang();
         const lb = root.querySelector('.w480-live');
         if (lb) { const ai = aiLiveInfo(); lb.className = 'w480-live' + ai.cls; lb.innerHTML = '<i></i>' + esc(ai.txt); }
+        try { applyAiAssist(curAssist, true); } catch (_) {}
       },
-      destroy() { root.remove(); },
+      destroy() { try { window.removeEventListener('ml:assistant-change', onAiAssistEvt); } catch (_) {} try { if (aiLvid) { aiLvid.pause(); } } catch (_) {} root.remove(); },
     };
   }
 
@@ -3837,10 +3981,14 @@
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.12.5';
+  const NOTICE_LATEST = '4.12.6';
   const NOTICE_LS = 'ml.noticeReadVer';
   /* v4.12.1 · 📢 공지사항 간소화 — 버전마다 큰 소식 2~4줄만, 쉬운 말로(개발 용어 0) · 4개국어 [한국어, English, 中文, 日本語] */
   const NOTICES = [
+    { ver: "v4.12.6", date: "2026.12.21", t: ["🤖 AI 비서 '루나·레오' 등장! 트레이딩룸 3D 속 비서 + 한 줄 장 보고 · 롱숏 동전 · 운세", "🤖 Meet AI assistants Luna & Leo — 3D Trading Room helper + one-line brief, coin toss & luck", "🤖 AI助手“露娜·莱奥”登场！3D交易室里的助手 + 一句话播报 · 多空硬币 · 运势", "🤖 AIアシスタント「ルナ・レオ」登場！3Dトレーディングルームの秘書＋ひとこと速報・コイントス・占い"], it: [
+      ["홈 AI 증시비서 카드와 개미놀이터 트레이딩룸에 실사 AI 비서 루나·레오가 찾아왔어요. 👩 루나 / 👨 레오 버튼으로 언제든 바꿀 수 있어요.", "Real-life AI assistants Luna and Leo have arrived in the home AI market card and the 3D Trading Room. Switch anytime with the 👩 Luna / 👨 Leo toggle.", "写实的AI助手露娜和莱奥来到了首页AI行情卡片和3D交易室。随时可用 👩 露娜 / 👨 莱奥 切换。", "ホームのAI相場アシスタントカードと3Dトレーディングルームに、実写のAIアシスタント ルナ・レオが登場。👩 ルナ / 👨 レオ の切り替えでいつでも変更できます。"],
+      ["트레이딩룸에서 비서를 톡 누르면 실시간 한 줄 장 보고 · 롱·숏 동전 던지기 · 오늘의 트레이딩 운세 · AI에게 바로 물어보기가 열려요.", "Tap your assistant in the Trading Room for a live one-line market brief, a long/short coin toss, today's trading luck, and direct AI Q&A.", "在交易室轻触助手，即可查看实时一句话行情播报、多空抛硬币、今日交易运势，并可直接向AI提问。", "トレーディングルームでアシスタントをタップすると、リアルタイムひとこと相場速報・ロング/ショートのコイントス・今日のトレード占い・AIへの質問がすぐ使えます。"],
+    ] },
     { ver: "v4.12.5", date: "2026.12.21", t: ["🧩 PC·휴대폰 화면 정리 · 📈 차트 날짜 통일 · 🕒 환율 휴장 표시 수정", "🧩 PC & phone layout polish · 📈 unified chart dates · 🕒 FX closed badge fixed", "🧩 电脑·手机画面整理 · 📈 图表日期统一 · 🕒 汇率休市显示修正", "🧩 PC・スマホの表示整理 · 📈 チャート日付の統一 · 🕒 為替の休場表示を修正"], it: [
       ["PC에서 코인 상세 창이 왼쪽은 차트, 오른쪽은 분석·지표로 반듯하게 나뉘어 보여요.", "In the PC detail window for coins, the chart now sits on the left and analysis and stats on the right.", "电脑上加密货币详情窗口左侧显示图表、右侧显示分析和指标，整齐分栏。", "PCのコイン詳細ウィンドウは、左にチャート、右に分析・指標がきれいに分かれて表示されます。"],
       ["홈 김치프리미엄 가격과 실시간 속보 제목이 잘리거나 배지에 가려지던 곳을 고쳤어요. 휴대폰 반도체·암호화폐 목록의 줄바꿈도 깔끔해졌어요.", "Fixed the home kimchi premium prices and breaking-news headlines being cut off or hidden behind badges. Line breaks in the phone's Semiconductor and Crypto lists are tidier too.", "修复了首页泡菜溢价价格和快讯标题被省略或被标签遮住的问题，手机版半导体·加密货币列表的换行也更整齐了。", "ホームのキムチプレミアム価格や速報の見出しが省略されたり、バッジに隠れたりする箇所を直しました。スマホの半導体・暗号資産リストの改行もきれいになりました。"],
@@ -12189,6 +12337,256 @@
     if (rig._mats && rig._style) avApplyStyle3(rig, rig._style);
   }
 
+  /* ══════════════════════════════════════════════════════════════════
+     v4.12.6 · 🤖 트레이딩룸 AI 비서 '루나(LUNA)' — 실사 홀로그램 (아이보리 트위드 투피스)
+     assets/luna-idle.mp4(480×854 · 105KB · 무음 루프) → VideoTexture 곡면 홀로그램 패널
+     · 알파 마스크로 가장자리·상하를 부드럽게 지워 사각 스티커 느낌 0
+     · 골드·시안 네온 프레임 + 발광 베이스 + 빛기둥 + 떠다니는 홀로그램 차트 + 발밑 링
+     · 포스터 폴백(영상 첫 프레임 전 · prefers-reduced-motion) · 동전(던지기) · 하트(리액션)
+     · 방을 나가면 pause + src 제거 + VideoTexture/포스터/마스크 dispose (spKillGl)
+     ══════════════════════════════════════════════════════════════════ */
+  function tr3BuildLuna(THREE, parent, opt) {
+    const o2 = opt || {};
+    const envTex = o2.envMap || null;
+    const RM = !!o2.reducedMotion;
+    let curCfg = o2.assist || aiAssistCfg(aiAssistGet());   /* v4.12.6 · 비서 선택 — 루나/레오 */
+    const C = (rt, rb, h, seg) => new THREE.CylinderGeometry(rt, rb, h, seg || 14);
+    const g = new THREE.Group();            /* 월드 위치·방향 */
+    const spin = new THREE.Group();         /* 춤·동전 빙글 + 시선 */
+    g.add(spin);
+    const float = new THREE.Group();        /* 호버·점프 */
+    spin.add(float);
+    const MM = {
+      metal: new THREE.MeshStandardMaterial({ color: 0x1a2334, roughness: 0.4, metalness: 0.6 }),
+      gold: new THREE.MeshStandardMaterial({ color: 0xf2c45c, roughness: 0.26, metalness: 0.82, emissive: 0x5c3d0a, emissiveIntensity: 0.55 }),
+      pearl: new THREE.MeshStandardMaterial({ color: 0xf4f7fd, roughness: 0.22, metalness: 0.3, emissive: 0x243450, emissiveIntensity: 0.55 }),
+    };
+    if (envTex) {
+      ['metal', 'gold', 'pearl'].forEach((k) => { try { MM[k].envMap = envTex; MM[k].envMapIntensity = 0.85; MM[k].needsUpdate = true; } catch (_) {} });
+    }
+    const mk = (geo, mat, x, y, z, par) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); (par || float).add(m); return m; };
+    const basMat = (o) => { const m = new THREE.MeshBasicMaterial(o); m.fog = false; try { m.toneMapped = false; } catch (_) {} return m; };
+
+    /* ── 곡면 홀로그램 패널 (CylinderGeometry 아크 + UV 그대로 → 영상 좌우/상하 정방향) ── */
+    const PANEL = { R: 1.52, ARC: 0.6, H: 1.58, CY: 0.95 };
+    const arcGeo = (rad, h, a0, a1) => {
+      const gg = new THREE.CylinderGeometry(rad, rad, h, 24, 1, true, a0, a1 - a0);
+      gg.translate(0, 0, -rad);
+      return gg;
+    };
+    /* 알파 마스크 — 둥근 모서리 + 상하 페이드 (사각 스티커 느낌 0) · alphaMap 은 초록 채널 사용 */
+    const maskCv = document.createElement('canvas'); maskCv.width = 128; maskCv.height = 256;
+    (function drawMask() {
+      try {
+        const x = maskCv.getContext('2d'); if (!x) return;
+        x.fillStyle = '#000'; x.fillRect(0, 0, 128, 256);
+        const rr = (r) => { x.beginPath(); x.moveTo(r, 0); x.lineTo(128 - r, 0); x.quadraticCurveTo(128, 0, 128, r); x.lineTo(128, 256 - r); x.quadraticCurveTo(128, 256, 128 - r, 256); x.lineTo(r, 256); x.quadraticCurveTo(0, 256, 0, 256 - r); x.lineTo(0, r); x.quadraticCurveTo(0, 0, r, 0); x.closePath(); };
+        x.shadowColor = '#fff'; x.shadowBlur = 20; x.fillStyle = '#fff'; rr(44); x.fill();
+        x.shadowBlur = 0; rr(44); x.fill();
+        x.globalCompositeOperation = 'destination-in';
+        const vg = x.createLinearGradient(0, 0, 0, 256);
+        vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(0.05, '#000'); vg.addColorStop(0.86, '#000'); vg.addColorStop(1, 'rgba(0,0,0,0)');
+        x.fillStyle = vg; x.fillRect(0, 0, 128, 256); x.globalCompositeOperation = 'source-over';
+      } catch (_) {}
+    })();
+    const maskTex = new THREE.CanvasTexture(maskCv);
+    maskTex.minFilter = THREE.LinearFilter; maskTex.magFilter = THREE.LinearFilter; maskTex.generateMipmaps = false;
+    maskTex.wrapS = maskTex.wrapT = THREE.ClampToEdgeWrapping;
+
+    /* 포스터(첫 프레임 · reduced-motion 폴백) — NPOT 480×854 안전 설정(밉맵 끔·Clamp·Linear) */
+    let posterTex = new THREE.TextureLoader().load(curCfg.poster + '?v=' + VERSION, () => {
+      try { if (panelMat.map === posterTex) panelMat.needsUpdate = true; } catch (_) {}
+    }, undefined, () => {});
+    try { if (THREE.SRGBColorSpace) posterTex.colorSpace = THREE.SRGBColorSpace; } catch (_) {}
+    posterTex.minFilter = THREE.LinearFilter; posterTex.magFilter = THREE.LinearFilter; posterTex.generateMipmaps = false;
+    posterTex.wrapS = posterTex.wrapT = THREE.ClampToEdgeWrapping;
+
+    const panelMat = basMat({ map: posterTex, alphaMap: maskTex, transparent: true, opacity: 1, depthWrite: false, side: THREE.DoubleSide });
+    const panelMesh = new THREE.Mesh(arcGeo(PANEL.R, PANEL.H, -PANEL.ARC / 2, PANEL.ARC / 2), panelMat);
+    panelMesh.position.set(0, PANEL.CY, 0); panelMesh.renderOrder = 4; float.add(panelMesh);
+
+    /* ── 영상 소스: assets/luna-idle.mp4 → VideoTexture (재생 시작되면 패널이 영상으로 교체) ── */
+    let video = null, videoTex = null;
+    if (!RM) {
+      try {
+        video = document.createElement('video');
+        video.className = 'w480-tr3-vidsrc';
+        video.muted = true; video.defaultMuted = true; video.loop = true; video.playsInline = true; video.autoplay = true;
+        video.setAttribute('muted', ''); video.setAttribute('playsinline', ''); video.setAttribute('webkit-playsinline', '');
+        video.setAttribute('disablepictureinpicture', '');
+        video.preload = 'auto';
+        video.poster = curCfg.poster + '?v=' + VERSION;
+        video.src = curCfg.video + '?v=' + VERSION;
+        const vhost = o2.videoHost || document.body;
+        vhost.appendChild(video);
+        videoTex = new THREE.VideoTexture(video);
+        try { if (THREE.SRGBColorSpace) videoTex.colorSpace = THREE.SRGBColorSpace; } catch (_) {}
+        videoTex.minFilter = THREE.LinearFilter; videoTex.magFilter = THREE.LinearFilter; videoTex.generateMipmaps = false;
+        videoTex.wrapS = videoTex.wrapT = THREE.ClampToEdgeWrapping;
+        const useVid = () => { try { if (video && video.videoWidth > 0) { panelMat.map = videoTex; panelMat.needsUpdate = true; } } catch (_) {} };
+        video.addEventListener('loadeddata', useVid);
+        video.addEventListener('playing', useVid);
+        video.addEventListener('canplay', () => { try { if (video.paused) { const p = video.play(); if (p && p.catch) p.catch(() => {}); } } catch (_) {} });
+        try { const p0 = video.play(); if (p0 && p0.catch) p0.catch(() => {}); } catch (_) {}
+      } catch (_) { video = null; videoTex = null; }
+    }
+
+    /* ── 네온 프레임 (골드 상·하 · 시안 좌·우) ── */
+    const goldMat = basMat({ color: 0xffd27a, transparent: true, opacity: 0.92 });
+    const cyanMat = basMat({ color: 0x6fe8ff, transparent: true, opacity: 0.86 });
+    mk(arcGeo(PANEL.R + 0.01, 0.026, -PANEL.ARC / 2, PANEL.ARC / 2), goldMat, 0, PANEL.CY + PANEL.H / 2, 0);
+    mk(arcGeo(PANEL.R + 0.01, 0.02, -PANEL.ARC / 2, PANEL.ARC / 2), goldMat, 0, PANEL.CY - PANEL.H / 2, 0);
+    mk(arcGeo(PANEL.R + 0.01, PANEL.H, -PANEL.ARC / 2, -PANEL.ARC / 2 + 0.016), cyanMat, 0, PANEL.CY, 0);
+    mk(arcGeo(PANEL.R + 0.01, PANEL.H, PANEL.ARC / 2 - 0.016, PANEL.ARC / 2), cyanMat, 0, PANEL.CY, 0);
+    /* 뒤쪽 은은한 홀로그램 광채 */
+    const haloMat = new THREE.SpriteMaterial({ map: sp3GlowTex(THREE), color: 0x6fe8ff, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false });
+    haloMat.fog = false; try { haloMat.toneMapped = false; } catch (_) {}
+    const halo = new THREE.Sprite(haloMat); halo.position.set(0, PANEL.CY, -0.16); halo.scale.set(2.15, 2.55, 1); float.add(halo);
+
+    /* ── 베이스 이미터 + 빛기둥 (발밑) ── */
+    mk(C(0.42, 0.46, 0.08, 24), MM.metal, 0, 0.04, 0, g);
+    const bRing = mk(new THREE.TorusGeometry(0.4, 0.022, 8, 32), MM.gold, 0, 0.083, 0, g); bRing.rotation.x = Math.PI / 2;
+    const bRingC = mk(new THREE.TorusGeometry(0.3, 0.012, 6, 28), basMat({ color: 0x6fe8ff }), 0, 0.086, 0, g); bRingC.rotation.x = Math.PI / 2;
+    const beamTex = sp3Tex(THREE, 16, 128, (x) => {
+      const lg = x.createLinearGradient(0, 128, 0, 0);
+      lg.addColorStop(0, 'rgba(110,232,255,.42)'); lg.addColorStop(0.5, 'rgba(110,232,255,.13)'); lg.addColorStop(1, 'rgba(110,232,255,0)');
+      x.fillStyle = lg; x.fillRect(0, 0, 16, 128);
+    });
+    const beamMat = basMat({ map: beamTex, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.32, 1.5, 20, 1, true), beamMat);
+    beam.position.y = 0.07 + 0.75; beam.renderOrder = 2; g.add(beam);
+
+    /* ── 발밑 VIP 비서석 링 (골드 + 회전하는 시안 아크) + 소프트 섀도 ── */
+    const ringMat = new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.72, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+    ringMat.fog = false; try { ringMat.toneMapped = false; } catch (_) {}
+    const ringG = new THREE.Group(); ringG.position.y = 0.02; g.add(ringG);
+    const ring1 = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.016, 6, 40), ringMat); ring1.rotation.x = -Math.PI / 2; ringG.add(ring1);
+    const ringMat2 = new THREE.MeshBasicMaterial({ color: 0x6fe8ff, transparent: true, opacity: 0.62, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+    ringMat2.fog = false; try { ringMat2.toneMapped = false; } catch (_) {}
+    const ring2 = new THREE.Mesh(new THREE.TorusGeometry(0.41, 0.009, 6, 36, Math.PI * 1.5), ringMat2); ring2.rotation.x = -Math.PI / 2; ringG.add(ring2);
+    const discTex = sp3Tex(THREE, 64, 64, (x) => {
+      const rg = x.createRadialGradient(32, 32, 2, 32, 32, 31);
+      rg.addColorStop(0, 'rgba(110,232,255,.30)'); rg.addColorStop(0.6, 'rgba(110,232,255,.09)'); rg.addColorStop(1, 'rgba(110,232,255,0)');
+      x.fillStyle = rg; x.fillRect(0, 0, 64, 64);
+    });
+    const glowDiscMat = new THREE.MeshBasicMaterial({ map: discTex, transparent: true, opacity: 0.75, depthWrite: false, blending: THREE.AdditiveBlending });
+    glowDiscMat.fog = false; try { glowDiscMat.toneMapped = false; } catch (_) {}
+    const glowDisc = new THREE.Mesh(new THREE.CircleGeometry(0.8, 24), glowDiscMat); glowDisc.rotation.x = -Math.PI / 2; glowDisc.position.y = 0.017; g.add(glowDisc);
+    const shTex = sp3Tex(THREE, 64, 64, (x) => { const rg = x.createRadialGradient(32, 32, 2, 32, 32, 30); rg.addColorStop(0, 'rgba(0,0,0,.5)'); rg.addColorStop(0.6, 'rgba(0,0,0,.25)'); rg.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = rg; x.fillRect(0, 0, 64, 64); });
+    const shM = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 1.3), new THREE.MeshBasicMaterial({ map: shTex, transparent: true, opacity: 0.55, depthWrite: false })); shM.rotation.x = -Math.PI / 2; shM.position.y = 0.014; g.add(shM);
+
+    /* ── 떠다니는 작은 홀로그램 차트 아이콘 3개 ── */
+    const chartTex = sp3Tex(THREE, 64, 64, (x) => {
+      x.clearRect(0, 0, 64, 64);
+      x.fillStyle = 'rgba(110,232,255,.85)';
+      [14, 24, 34, 44].forEach((cx, i) => { const h = 10 + (i % 2 ? 12 : 20); x.fillRect(cx, 46 - h, 6, h); x.fillRect(cx + 1.5, 42 - h - 4, 3, h + 8); });
+      x.strokeStyle = 'rgba(255,214,130,.95)'; x.lineWidth = 3; x.beginPath(); x.moveTo(10, 44); x.lineTo(24, 30); x.lineTo(36, 36); x.lineTo(54, 12); x.stroke();
+      x.fillStyle = 'rgba(255,214,130,.95)'; x.beginPath(); x.moveTo(54, 6); x.lineTo(62, 14); x.lineTo(52, 18); x.closePath(); x.fill();
+    });
+    const sparkTexL = sp3Tex(THREE, 64, 64, (x) => {
+      x.clearRect(0, 0, 64, 64);
+      x.strokeStyle = 'rgba(110,232,255,.95)'; x.lineWidth = 4; x.beginPath(); x.moveTo(8, 50); x.lineTo(24, 38); x.lineTo(36, 44); x.lineTo(54, 14); x.stroke();
+      x.fillStyle = 'rgba(255,214,130,.95)'; x.beginPath(); x.arc(54, 14, 6, 0, 7); x.fill();
+    });
+    const aiTex = sp3Tex(THREE, 64, 64, (x) => {
+      x.clearRect(0, 0, 64, 64);
+      x.strokeStyle = 'rgba(255,214,130,.95)'; x.lineWidth = 3; x.beginPath(); x.arc(32, 32, 25, 0, 7); x.stroke();
+      x.fillStyle = 'rgba(110,232,255,.95)'; x.font = '900 26px ' + FONT; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('AI', 32, 34);
+    });
+    const holos = [
+      { tex: chartTex, color: 0x8feeff, r: 0.7, y: 1.78, ph: 0.3, sc: 0.3, dirn: 1 },
+      { tex: sparkTexL, color: 0x9ff0ff, r: 0.62, y: 1.18, ph: 2.4, sc: 0.26, dirn: -1 },
+      { tex: aiTex, color: 0xffe2a0, r: 0.64, y: 2.02, ph: 4.3, sc: 0.24, dirn: 1 },
+    ].map((h) => {
+      const mat = new THREE.SpriteMaterial({ map: h.tex, color: h.color, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false });
+      mat.fog = false; try { mat.toneMapped = false; } catch (_) {}
+      const sp = new THREE.Sprite(mat); sp.scale.set(h.sc, h.sc, 1); g.add(sp);
+      return Object.assign({ sp, mat }, h);
+    });
+
+    /* ── 동전 (롱·숏 던지기 연출) ── */
+    const coinG = new THREE.Group(); coinG.visible = false; g.add(coinG);
+    const coinSpin = new THREE.Group(); coinG.add(coinSpin);
+    const coinFaceTex = sp3Tex(THREE, 128, 128, (x) => {
+      x.clearRect(0, 0, 128, 128);
+      const rg = x.createRadialGradient(48, 42, 6, 64, 64, 62);
+      rg.addColorStop(0, '#fff3c4'); rg.addColorStop(0.55, '#f2c45c'); rg.addColorStop(1, '#b8842a');
+      x.fillStyle = rg; x.beginPath(); x.arc(64, 64, 60, 0, 7); x.fill();
+      x.lineWidth = 5; x.strokeStyle = 'rgba(120,80,16,.85)'; x.beginPath(); x.arc(64, 64, 54, 0, 7); x.stroke();
+      x.lineWidth = 2.5; x.beginPath(); x.arc(64, 64, 45, 0, 7); x.stroke();
+      x.fillStyle = 'rgba(92,58,8,.95)'; x.font = '900 58px ' + FONT; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('₩', 64, 68);
+    });
+    const coinSide = new THREE.MeshStandardMaterial({ color: 0xe8b64a, metalness: 0.86, roughness: 0.24, emissive: 0x4a3006, emissiveIntensity: 0.5 });
+    const coinFace = new THREE.MeshBasicMaterial({ map: coinFaceTex });
+    const coinMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.05, 28), [coinSide, coinFace, coinFace]);
+    coinMesh.rotation.x = Math.PI / 2; coinSpin.add(coinMesh);
+    const coinGlowMat = new THREE.SpriteMaterial({ map: sp3GlowTex(THREE), color: 0xffd98a, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false });
+    coinGlowMat.fog = false; try { coinGlowMat.toneMapped = false; } catch (_) {}
+    const coinGlow = new THREE.Sprite(coinGlowMat); coinGlow.scale.set(0.95, 0.95, 1); coinG.add(coinGlow);
+
+    /* ── 하트 (리액션) ── */
+    const heartTex = sp3Tex(THREE, 64, 64, (x) => {
+      x.clearRect(0, 0, 64, 64);
+      x.fillStyle = '#ff7ac8'; x.beginPath(); x.moveTo(32, 56);
+      x.bezierCurveTo(4, 36, 10, 10, 32, 24); x.bezierCurveTo(54, 10, 60, 36, 32, 56); x.closePath(); x.fill();
+      x.fillStyle = 'rgba(255,255,255,.55)'; x.beginPath(); x.arc(23, 24, 4, 0, 7); x.fill();
+    });
+    const hearts = [];
+    for (let i = 0; i < 6; i++) {
+      const mat = new THREE.SpriteMaterial({ map: heartTex, color: 0xffffff, transparent: true, opacity: 0, depthWrite: false });
+      mat.fog = false; try { mat.toneMapped = false; } catch (_) {}
+      const sp = new THREE.Sprite(mat); sp.visible = false; sp.scale.set(0.2, 0.2, 1); g.add(sp);
+      hearts.push(sp);
+    }
+
+    /* ── 정리: 영상·텍스처 완전 해제 (방을 나갈 때) ── */
+    function disposeLuna() {
+      try { if (video) { video.pause(); video.removeAttribute('src'); video.load(); } } catch (_) {}
+      try { if (video && video.parentNode) video.parentNode.removeChild(video); } catch (_) {}
+      try { if (videoTex) videoTex.dispose(); } catch (_) {}
+      try { if (posterTex) posterTex.dispose(); } catch (_) {}
+      try { if (maskTex) maskTex.dispose(); } catch (_) {}
+      try { if (panelMat) panelMat.dispose(); } catch (_) {}
+      video = null; videoTex = null;
+    }
+    function playVideo() {
+      try { if (video && video.paused) { const p = video.play(); if (p && p.catch) p.catch(() => {}); } } catch (_) {}
+      try { if (video && video.readyState >= 2 && video.videoWidth > 0 && panelMat.map !== videoTex) { panelMat.map = videoTex; panelMat.needsUpdate = true; } } catch (_) {}
+    }
+    /* v4.12.6 · 비서 전환(루나↔레오) — 영상·포스터를 즉시 교체 (VideoTexture 그대로 재사용) */
+    function setAssistant(cfg) {
+      curCfg = cfg || aiAssistCfg(aiAssistGet());
+      try { if (panelMat.map === videoTex) { panelMat.map = posterTex; panelMat.needsUpdate = true; } } catch (_) {}
+      try {
+        const ld = new THREE.TextureLoader().load(curCfg.poster + '?v=' + VERSION, () => {
+          try { if (panelMat.map === posterTex) panelMat.needsUpdate = true; } catch (_) {}
+        }, undefined, () => {});
+        try { if (THREE.SRGBColorSpace) ld.colorSpace = THREE.SRGBColorSpace; } catch (_) {}
+        ld.minFilter = THREE.LinearFilter; ld.magFilter = THREE.LinearFilter; ld.generateMipmaps = false;
+        ld.wrapS = ld.wrapT = THREE.ClampToEdgeWrapping;
+        try { const old = posterTex; posterTex = ld; if (old && old.dispose) old.dispose(); } catch (_) { posterTex = ld; }
+        panelMat.map = posterTex; panelMat.needsUpdate = true;
+      } catch (_) {}
+      try {
+        if (video) {
+          video.pause();
+          video.poster = curCfg.poster + '?v=' + VERSION;
+          video.src = curCfg.video + '?v=' + VERSION;
+          try { video.load(); } catch (_) {}
+          playVideo();
+        }
+      } catch (_) {}
+      return curCfg.kind;
+    }
+    function assistKind() { return curCfg ? curCfg.kind : 'luna'; }
+    function videoSrc() { try { return video ? String(video.currentSrc || video.src || '') : ''; } catch (_) { return ''; } }
+    function usingVideoTex() { return !!(videoTex && panelMat.map === videoTex); }
+    function videoInfo() { return { has: !!video, reducedMotion: RM, playing: !!(video && !video.paused && !video.ended), readyState: video ? video.readyState : 0, vw: video ? video.videoWidth : 0, vh: video ? video.videoHeight : 0, useVideoTex: usingVideoTex(), assist: assistKind(), vsrc: videoSrc() }; }
+
+    parent.add(g);
+    return { g, spin, float, panelMat, panelMesh, posterTex, maskTex, videoTex, goldMat, cyanMat, haloMat, beamMat, ringG, ring1, ring2, ringMat, ringMat2, glowDiscMat, holos, coinG, coinSpin, coinMesh, coinGlowMat, hearts, disposeLuna, playVideo, videoInfo, setAssistant, assistKind };
+  }
+
   /* ── v4.10.0 · 3D 펜트하우스 트레이딩룸 — Three.js 뷰 (장면·카메라·아바타·파티클) ── */
   function createTrading3DView(THREE, canvas, S) {
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, preserveDrawingBuffer: true });
@@ -12283,6 +12681,7 @@
         p.rotation.x = -Math.PI / 2; p.position.set(x, y === undefined ? 0.011 : y, z); p.renderOrder = 1; scene.add(p); return p;
       } catch (_) { return null; }
     }
+    let tr3EnvTex = null;
     try {
       const eqCv = document.createElement('canvas'); eqCv.width = 64; eqCv.height = 32;
       const eg = eqCv.getContext('2d');
@@ -12297,6 +12696,7 @@
       const pmrem = new THREE.PMREMGenerator(renderer);
       const envRT = pmrem.fromEquirectangular(eqTex);
       const envTex = envRT.texture;
+      tr3EnvTex = envTex;   /* v4.12.6 · 루나 홀로그램 프레임·베이스 재질에도 공유 */
       [['marble', 0.55], ['gold', 0.85], ['metal', 0.85], ['desk', 0.42], ['chair', 0.32], ['chairD', 0.36], ['frame', 0.34], ['screenB', 0.4], ['wood', 0.16], ['floor', 0.1]].forEach(([k, v]) => {
         try { const m = M[k]; if (m) { m.envMap = envTex; m.envMapIntensity = v; m.needsUpdate = true; } } catch (_) {}
       });
@@ -13023,6 +13423,123 @@
       box(0.2, 0.05, 1.54, M.gold, 8.25, 1.52, 6.6);
     })();
 
+    /* ══════════ v4.12.6 · 🤖 루나(LUNA) — 6모니터 데스크 오른쪽 옆 VIP 비서석 실사 홀로그램 ══════════
+       · assets/luna-idle.mp4 → VideoTexture 곡면 홀로그램 패널(알파 마스크·네온 프레임·빔·차트·동전·하트)
+       · 근접 배지 · 터치/클릭(레이캐스트) → 인터랙션 시트 (mountTrading 이 S.luna 상태를 읽어 함께 움직인다) ══════════ */
+    const LUNA = { x: 3.62, z: 4.12, dir: -0.72 };
+    const lunaRM = (function () { try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (_) { return false; } })();
+    const luna = tr3BuildLuna(THREE, scene, { assist: aiAssistCfg(aiAssistGet()), envMap: tr3EnvTex, videoHost: canvas.parentNode || document.body, reducedMotion: lunaRM });
+    luna.g.position.set(LUNA.x, 0, LUNA.z);
+    luna.g.rotation.y = LUNA.dir;
+    /* 터치/클릭 판정 — 보이지 않는 구 2개 (상체·하체) */
+    const lunaHit = [];
+    {
+      const hm = bas({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false });
+      [[0.5, 0.5], [1.32, 0.56]].forEach(([hy, hr]) => {
+        const m = new THREE.Mesh(Sg(hr, 8, 6), hm); m.position.set(LUNA.x, hy, LUNA.z); scene.add(m); lunaHit.push(m);
+      });
+    }
+    const lunaCur = { face: 0, tilt: 0, rotX: 0, sc: 1 };
+    let lunaTryAt = 0;
+    function poseLuna(t, dt) {
+      const L = S.luna || {};
+      const act = L.act || '';
+      const at = L.actAt === undefined ? -99 : L.actAt;
+      const dur = L.actDur || 2;
+      const el = t - at;
+      const inAct = !!act && el >= 0 && el < dur;
+      const prog = inAct ? clamp(el / dur, 0, 1) : 0;
+      /* 시선: 플레이어가 가까우면 그쪽을 살짝 바라본다 */
+      let faceT = Math.sin(t * 0.42) * 0.11;
+      try {
+        const pl = S.player; const dx = pl.x - LUNA.x, dz = pl.z - LUNA.z; const dist = Math.hypot(dx, dz);
+        if (dist < 3.4) { let w = Math.atan2(dx, dz) - LUNA.dir; w = Math.atan2(Math.sin(w), Math.cos(w)); faceT += clamp(w, -0.5, 0.5) * 0.62; }
+      } catch (_) {}
+      let y = Math.sin(t * 1.45) * 0.022 + Math.sin(t * 0.63) * 0.008;
+      let tilt = Math.sin(t * 0.6) * 0.012;
+      let rotX = 0;
+      let sc = 1;
+      let spinY = 0;
+      const easeInOut = (p) => (p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2);
+      if (inAct) {
+        if (act === 'wave' || act === 'greet') {
+          const e = Math.sin(Math.min(1, el / 0.28) * Math.PI / 2) * Math.sin(Math.min(1, (dur - el) / 0.25) * Math.PI / 2);
+          y += Math.sin(prog * Math.PI) * 0.07;
+          tilt += Math.sin(t * 11) * 0.045 * e;
+          rotX += 0.05 * e;
+          sc *= 1 + 0.02 * Math.sin(prog * Math.PI);
+        } else if (act === 'dance') {
+          spinY = easeInOut(prog) * Math.PI * 2;
+          y += Math.abs(Math.sin(prog * Math.PI * 4)) * 0.11;
+          tilt += Math.sin(prog * Math.PI * 8) * 0.14;
+          sc *= 1 + 0.03 * Math.sin(prog * Math.PI * 8);
+        } else if (act === 'heart') {
+          sc *= 1 + 0.03 * Math.sin(prog * Math.PI * 6);
+          y += Math.sin(prog * Math.PI) * 0.04;
+          tilt += Math.sin(t * 5.5) * 0.03;
+        } else if (act === 'coin') {
+          const sp = clamp(el / (dur * 0.5), 0, 1);
+          spinY = (1 - Math.pow(1 - sp, 3)) * Math.PI * 2;
+          y += Math.sin(prog * Math.PI) * 0.05;
+          sc *= 1 + 0.02 * Math.sin(prog * Math.PI * 6);
+        } else if (act === 'jump') {
+          y += Math.sin(prog * Math.PI) * 0.4;
+          sc *= 1 + 0.03 * Math.sin(prog * Math.PI);
+        }
+      }
+      const k = Math.min(1, (dt || 0.016) * 9);
+      lunaCur.face += (faceT - lunaCur.face) * k;
+      lunaCur.tilt += (tilt - lunaCur.tilt) * k;
+      lunaCur.rotX += (rotX - lunaCur.rotX) * k;
+      lunaCur.sc += (sc - lunaCur.sc) * Math.min(1, (dt || 0.016) * 12);
+      luna.float.position.y = y;
+      luna.float.rotation.z = lunaCur.tilt;
+      luna.float.rotation.x = lunaCur.rotX;
+      luna.float.scale.set(lunaCur.sc, lunaCur.sc, 1);
+      luna.spin.rotation.y = lunaCur.face + (inAct ? spinY : 0);
+      /* 네온 프레임 · 글로우 박동 */
+      const pulse = 0.5 + 0.5 * Math.sin(t * 2.1);
+      luna.haloMat.opacity = 0.18 + 0.10 * pulse + (inAct ? 0.12 : 0);
+      luna.goldMat.opacity = 0.82 + 0.16 * pulse;
+      luna.cyanMat.opacity = 0.74 + 0.22 * (1 - pulse);
+      luna.beamMat.opacity = 0.62 + 0.22 * pulse + (inAct ? 0.16 : 0);
+      luna.ringG.rotation.y = t * 0.55;
+      luna.ringMat.opacity = 0.5 + 0.3 * Math.abs(Math.sin(t * 1.8));
+      luna.ringMat2.opacity = 0.42 + 0.35 * Math.abs(Math.sin(t * 1.3 + 1));
+      luna.glowDiscMat.opacity = 0.55 + 0.25 * pulse;
+      /* 떠다니는 홀로그램 차트 아이콘 — 궤도 회전 */
+      for (let i = 0; i < luna.holos.length; i++) {
+        const h = luna.holos[i];
+        const a = t * 0.5 * h.dirn + h.ph;
+        h.sp.position.set(Math.cos(a) * h.r, h.y + Math.sin(t * 1.3 + i * 1.7) * 0.08 + (inAct ? 0.05 : 0), Math.sin(a) * h.r * 0.82);
+        h.mat.opacity = 0.58 + 0.34 * Math.abs(Math.sin(t * 1.7 + i * 1.1));
+      }
+      /* 동전 (coin 리액션) */
+      const cOn = inAct && act === 'coin' && el < 2.3;
+      if (luna.coinG.visible !== cOn) luna.coinG.visible = cOn;
+      if (cOn) {
+        const rise = clamp(el / 1.0, 0, 1);
+        const ey = 0.66 + rise * 1.0 + (el > 1 ? Math.sin((el - 1) * 4) * 0.035 : 0);
+        luna.coinG.position.set(0, ey, 0.58);
+        luna.coinSpin.rotation.y += (dt || 0.016) * (el < 1.05 ? 17 : 2.4);
+        luna.coinGlowMat.opacity = 0.4 + 0.3 * Math.abs(Math.sin(el * 7));
+      }
+      /* 하트 (heart 리액션) — 패널 앞으로 떠오름 */
+      const hOn = inAct && act === 'heart';
+      for (let i = 0; i < luna.hearts.length; i++) {
+        const sp = luna.hearts[i];
+        if (!hOn) { if (sp.visible) sp.visible = false; continue; }
+        const kk = clamp((el - i * 0.12) / (dur * 0.95), 0, 1);
+        if (kk <= 0 || kk >= 1) { if (sp.visible) sp.visible = false; continue; }
+        sp.visible = true;
+        sp.position.set((i - (luna.hearts.length - 1) / 2) * 0.16 + Math.sin(kk * 6 + i) * 0.07, 0.85 + kk * 1.15, 0.32 + (i % 2) * 0.1);
+        const s = 0.13 + kk * 0.2; sp.scale.set(s, s, 1);
+        sp.material.opacity = Math.sin(Math.min(1, kk * 1.15) * Math.PI) * 0.95;
+      }
+      /* 영상이 아직 재생 전(포스터 폴백)이면 3초마다 재생 재시도 — 자동재생 차단 환경 구제 */
+      if (!lunaRM && t > lunaTryAt) { lunaTryAt = t + 3; try { luna.playVideo(); } catch (_) {} }
+    }
+
     /* ══════════ 아바타 (내 캐릭터 — 남/여 공유) ══════════ */
     const avatar = tr3BuildAvatar(THREE, scene, { isMe: true, sex: 'male' });
     /* v4.10.6 · 🐾 미니 펫 · ✨ 별 오라 */
@@ -13156,6 +13673,13 @@
           const r = canvas.getBoundingClientRect();
           ndc.x = ((e.clientX - r.left) / r.width) * 2 - 1; ndc.y = -((e.clientY - r.top) / r.height) * 2 + 1;
           ray.setFromCamera(ndc, camera);
+          /* v4.12.6 · 루나 홀로그램을 콕 터치/클릭하면 바닥 이동 대신 인터랙션 시트 */
+          try {
+            if (lunaHit.length && ray.intersectObjects(lunaHit, false).length) {
+              if (typeof S.onLunaTap === 'function') S.onLunaTap();
+              return;
+            }
+          } catch (_) {}
           const o = ray.ray.origin, dir = ray.ray.direction;
           if (dir.y < -0.001) {
             const tt = -o.y / dir.y; const wx = o.x + dir.x * tt, wz = o.z + dir.z * tt;
@@ -13275,6 +13799,7 @@
       cam.az += (tg.az - cam.az) * kc; cam.el += (tg.el - cam.el) * kc; cam.dist += (tg.dist - cam.dist) * kc; cam.fov += (tg.fov - cam.fov) * kc;
       applyCam();
       poseAvatar(dt);
+      poseLuna(t, dt || 0.016);
       /* v4.11.0 · 🌐 원격 유저 아바타·펫 (위치 보간 lerp) */
       remotes.render(dt || 0.016, t);
       /* v4.10.6 · 🐾 미니 펫 · ✨ 별 오라 */
@@ -13555,6 +14080,16 @@
       auraInfo() { return aura.info(); },
       npcAuraInfo() { return []; },
       fireworks() { try { fwSpawn(3.25, 4.4, FW_COLS[1], 24); fwSpawn(3.75, 4.8, FW_COLS[0], 24); fwSpawn(4.05, 4.1, FW_COLS[2], 24); } catch (_) {} },
+      /* v4.12.6 · 🤖 루나 홀로그램 상태(검수·디버그용) */
+      lunaInfo() {
+        try {
+          const L = S.luna || {}; const vi = luna.videoInfo ? luna.videoInfo() : {};
+          return Object.assign({ x: LUNA.x, z: LUNA.z, dir: LUNA.dir, act: L.act || '', actDur: L.actDur || 0, actEl: Math.round(Math.max(0, S.time - (L.actAt === undefined ? -99 : L.actAt)) * 100) / 100, coinVisible: !!luna.coinG.visible, face: Math.round(lunaCur.face * 100) / 100, hearts: luna.hearts.filter((s) => s.visible).length }, vi);
+        } catch (_) { return null; }
+      },
+      lunaPlayVideo() { try { luna.playVideo(); } catch (_) {} },
+      lunaSetAssistant(kind) { try { return luna.setAssistant(aiAssistCfg(kind)); } catch (_) { return aiAssistGet(); } },
+      lunaPos() { return { x: LUNA.x, z: LUNA.z, dir: LUNA.dir }; },
       /* v4.11.6 · 🌃 창밖 파노라마·모션·날씨·시차 상태 (검수·디버그용) */
       outInfo() {
         return {
@@ -13581,7 +14116,7 @@
       remoteClear() { remotes.clear(); },
       remoteList() { return remotes.list(); },
       onZone() {},
-      dispose() { spKillGl(renderer, scene); },
+      dispose() { try { if (luna.disposeLuna) luna.disposeLuna(); } catch (_) {} spKillGl(renderer, scene); },
       snap() { try { api.render(0.016); } catch (_) {} return canvas; },
       render,
       camInfo() { return { goal: S.camGoal, dist: tr3Meas.r, el: tr3Meas.el, fov: Math.round(cam.fov * 10) / 10, pos: camera.position.toArray().map((v) => Math.round(v * 100) / 100), tgt: [cam.tx, cam.ty, cam.tz].map((v) => Math.round(v * 100) / 100), yaw: Math.round((fcCam.yaw || 0) * 1000) / 1000, pitch: Math.round((fcCam.pitch || 0) * 1000) / 1000, zoom: Math.round((fcCam.zoom || 1) * 100) / 100, heading: Math.round(((S.outside ? TR3_CAM.outside.az + Math.PI : camHead) + fcCam.yaw) * 1000) / 1000, camHead: Math.round(camHead * 1000) / 1000, follow: true }; },
@@ -13655,7 +14190,11 @@
         <div class="w480-pr-tags">
           <div class="w480-pr-tag w480-pr-tag-me w480-tr3-tag"><span></span></div>
           <div class="w480-pr-bub w480-tr3-bub"></div>
+          <!-- v4.12.6 · 🤖 루나 — 이름표 · 말풍선(카메라 무관 3D 투영) -->
+          <div class="w480-pr-tag w480-tr3-luna-tag"><span>${esc(T('lunaName', { name: aiAssistName() }))}</span></div>
+          <div class="w480-pr-bub w480-tr3-bub w480-tr3-luna-bub"></div>
         </div>
+        <div class="w480-tr3-luna-res" hidden></div>
         <div class="w480-tr3-chip"><span></span></div>
         <div class="w480-tr3-live"><i></i><span>LIVE · --:--:--</span></div>
         <div class="w480-tr3-viewhint" hidden>🌃 <span></span></div>
@@ -13703,6 +14242,7 @@
       </div>
       <div class="w480-sp-ctl w480-tr3-monctl">
         <button type="button" class="w480-actbtn w480-tr3-monbtn w480-mon-open">🖥️ <span>${esc(T('tr3MonSet'))}</span></button>
+        <button type="button" class="w480-actbtn w480-tr3-lunabtn w480-luna-open">🤖 <span>${esc(T('lunaBtn'))}</span></button>
       </div>
       <div class="w480-sp-ctl w480-tr3-extra">
         <button type="button" class="w480-actbtn w480-tr3-viewbtn" aria-pressed="false">🌃 <span>${esc(T('tr3View'))}</span></button>
@@ -13727,6 +14267,64 @@
             <div class="w480-mon-list"></div>
           </div>
         </div>
+      </div>
+      <!-- v4.12.6 · 🤖 루나 AI 비서 — 터치/근접 시 열리는 전용 인터랙션 시트 -->
+      <div class="w480-luna-sheet" hidden>
+        <div class="w480-luna-dim" data-lunaclose="1"></div>
+        <div class="w480-luna-panel" role="dialog" aria-modal="true" aria-label="${esc(T('lunaTtl', { name: aiAssistName() }))}">
+          <div class="w480-luna-hd">
+            <div class="w480-luna-id">
+              <span class="w480-luna-av"><img src="assets/${esc(aiAssistGet() === 'leo' ? 'leo' : 'luna')}-poster.webp?v=${VERSION}" alt="" aria-hidden="true" loading="lazy" /></span>
+              <div class="w480-luna-idt"><b class="w480-luna-ttl">${esc(T('lunaTtl', { name: aiAssistName() }))}</b><small class="w480-luna-sub">${esc(T('lunaLive'))}</small></div>
+            </div>
+            <div class="w480-luna-pick" role="group" aria-label="${esc(T('lunaPickAria'))}">
+              <button type="button" class="w480-luna-pb" data-assist="luna" aria-pressed="${aiAssistGet() === 'luna' ? 'true' : 'false'}">👩 <span>${esc(T('lunaPersonName'))}</span></button>
+              <button type="button" class="w480-luna-pb" data-assist="leo" aria-pressed="${aiAssistGet() === 'leo' ? 'true' : 'false'}">👨 <span>${esc(T('leoPersonName'))}</span></button>
+            </div>
+            <button type="button" class="w480-luna-x" data-lunaclose="1" aria-label="${esc(T('lunaClose'))}">✕</button>
+          </div>
+          <div class="w480-luna-view" data-lunaview="main">
+            <div class="w480-luna-brief">
+              <div class="w480-luna-bh"><b class="w480-luna-bttl">${esc(T('lunaBriefTtl'))}</b><em class="w480-luna-btime">--:--</em></div>
+              <p class="w480-luna-bline"></p>
+              <div class="w480-luna-qrow"></div>
+              <p class="w480-luna-bcmt"><span class="w480-luna-bph"></span><span class="w480-luna-bsay"></span></p>
+              <p class="w480-luna-last" hidden></p>
+            </div>
+            <div class="w480-luna-grid">
+              <button type="button" class="w480-luna-btn w480-luna-coink" data-lunaact="coin"><span>${esc(T('lunaCoinBtn'))}</span></button>
+              <button type="button" class="w480-luna-btn w480-luna-fork" data-lunaact="fortune"><span>${esc(T('lunaFortuneBtn'))}</span></button>
+            </div>
+            <div class="w480-luna-fcard" hidden>
+              <b class="w480-luna-fhead"></b>
+              <p class="w480-luna-fmsg"></p>
+              <div class="w480-luna-fmeta">
+                <div><span>${esc(T('lunaFortLucky'))}</span><b class="w480-luna-flucky"></b></div>
+                <div><span>${esc(T('lunaFortTodo'))}</span><b class="w480-luna-ftodo"></b></div>
+              </div>
+            </div>
+            <button type="button" class="w480-luna-ai" data-lunaact="ai"><span>${esc(T('lunaAiBtn', { name: aiAssistName() }))}</span></button>
+            <div class="w480-luna-reactrow">
+              <button type="button" class="w480-luna-react" data-lunaact="wave">${esc(T('lunaReactWave'))}</button>
+              <button type="button" class="w480-luna-react" data-lunaact="dance">${esc(T('lunaReactDance'))}</button>
+              <button type="button" class="w480-luna-react" data-lunaact="heart">${esc(T('lunaReactHeart'))}</button>
+            </div>
+          </div>
+          <div class="w480-luna-view w480-luna-aiwrap" data-lunaview="ai" hidden>
+            <div class="w480-luna-aihd">
+              <button type="button" class="w480-luna-back" data-lunaback="1" aria-label="${esc(T('lunaAiBack'))}">‹</button>
+              <span class="w480-luna-av w480-luna-av-s"><img src="assets/${esc(aiAssistGet() === 'leo' ? 'leo' : 'luna')}-poster.webp?v=${VERSION}" alt="" aria-hidden="true" loading="lazy" /></span>
+              <b class="w480-luna-aihdt">${esc(T('lunaAiHd', { name: aiAssistName() }))}</b>
+            </div>
+            <div class="w480-log w480-luna-log" role="log" aria-live="polite"></div>
+            <div class="w480-chips w480-luna-aichips"></div>
+            <form class="w480-form w480-luna-aiform">
+              <input type="search" inputmode="search" autocomplete="off" aria-label="${esc(T('lunaAiHd', { name: aiAssistName() }))}" placeholder="${esc(T('lunaAiPh'))}">
+              <button type="submit">${esc(T('lunaAiSend'))}</button>
+            </form>
+            <p class="w480-luna-ainote">${esc(T('lunaAiNote', { name: aiAssistName() }))}</p>
+          </div>
+        </div>
       </div>`;
     const stageEl = host.querySelector('.w480-tr3-stage');
     let cv = host.querySelector('canvas');
@@ -13736,7 +14334,7 @@
     const k3 = { up: false, down: false, left: false, right: false };
     const K3C = { KeyW: 'up', KeyS: 'down', KeyA: 'left', KeyD: 'right', ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
     function k3IsTyping(e) { const t = e && e.target; if (!t || !t.tagName) return false; const tag = t.tagName.toLowerCase(); return tag === 'input' || tag === 'textarea' || tag === 'select' || t.isContentEditable; }
-    function k3Down(e) { if (!alive || !active || k3IsTyping(e)) return; if (e.key === 'Escape' && S.outside) { try { e.preventDefault(); } catch (_) {} setOutsideView(false); return; } const k = K3C[e.code]; if (!k) return; k3[k] = true; if (String(e.code).indexOf('Arrow') === 0) { try { e.preventDefault(); } catch (_) {} } }
+    function k3Down(e) { if (!alive || !active || k3IsTyping(e)) return; if (e.key === 'Escape') { if (LST.open) { try { e.preventDefault(); } catch (_) {} lunaClose(); return; } if (S.outside) { try { e.preventDefault(); } catch (_) {} setOutsideView(false); return; } } const k = K3C[e.code]; if (!k) return; k3[k] = true; if (String(e.code).indexOf('Arrow') === 0) { try { e.preventDefault(); } catch (_) {} } }
     function k3Up(e) { const k = K3C[e.code]; if (k) k3[k] = false; }
     window.addEventListener('keydown', k3Down); window.addEventListener('keyup', k3Up);
     const tagEl = host.querySelector('.w480-tr3-tag');
@@ -13816,6 +14414,329 @@
       if (S.zone === 'bar' && p.pose === 'bar' && p.cup === 'espresso') st.coffeeT = Math.max(st.coffeeT, 0.5);
     }
     function say(txt, sec) { st.bub = txt; st.bubUntil = S.time + (sec || 3.2); }
+
+    /* ══════════════════════════════════════════════════════════════════
+       v4.12.6 · 🤖 루나(LUNA) — 트레이딩룸 실사 홀로그램 AI 비서 NPC
+       · 실시간 한 줄 장 보고(실제 quotes) · 롱·숏 동전 던지기(재미) · 오늘의 운세
+       · AI 증시비서 루나에게 물어보기(기존 answerAsk · 워커 v1.9.23) · 리액션(인사·댄스·하트)
+       ══════════════════════════════════════════════════════════════════ */
+    const LUNA = { x: 3.62, z: 4.12, dir: -0.72 };
+    const LST = {
+      open: false, view: 'main', seq: 0,
+      act: '', actAt: -99, actDur: 0,
+      bub: '', bubUntil: -1,
+      card: null, cardAt: 0, cardUntil: -1,
+      coin: null, fortune: null, fortuneDate: '', fortuneShown: false,
+      greetAt: -99, near: false,
+    };
+    S.luna = LST;
+    const LUNA_FORTUNES = [
+      { msg: ['흔들리는 장에서도 원칙만 지키면 계좌는 버틴다. 오늘은 매수 버튼보다 관찰력!', 'In a choppy market, sticking to your rules keeps the account alive. Today, observe more than you click!', '震荡行情里守住原则账户就能挺住。今天观察力比买入键更重要！', '荒い相場でもルールを守れば口座は耐える。今日は買いボタンより観察力！'], todo: ['물타기 참기', 'no averaging down', '忍住不攤平', 'ナンピンを我慢'] },
+      { msg: ['차트가 초록빛이어도 내 마음이 빨간불이면 쉴 때다. 한숨 돌리고 다시 보자.', 'Even if the chart is green, a red-hot mind needs a break. Breathe and look again.', '图表再绿，心里亮红灯就该休息一下。深呼吸再看。', 'チャートが緑でも心が赤信号なら休む時。一息ついて見直そう。'], todo: ['10분 산책하기', 'take a 10-minute walk', '去散步10分钟', '10分の散歩'] },
+      { msg: ['오늘은 큰 욕심 대신 작은 익절 하나가 복을 부른다. 소소하게 이기자!', 'A small take-profit today brings better luck than big greed. Win small!', '今天小止盈比大贪心更招福，小赚就好！', '今日は大きな欲より小さな利確が福を呼ぶ。コツコツ勝とう！'], todo: ['익절가 먼저 정하기', 'set your take-profit first', '先定好止盈价', '利確価格を先に決める'] },
+      { msg: ['뉴스에 놀라고 차트에 눌리지 않으려면 손가락이 느려야 한다. 주문 전 3초 멈춤!', 'To stay calm between news and charts, slow your fingers — pause 3 seconds before ordering!', '不被新闻吓到、不被图表压垮，手指要慢一点。下单前停3秒！', 'ニュースに驚きチャートに飲まれないよう指をゆっくり。注文前に3秒待って！'], todo: ['주문 전 3초 멈춤', '3-second pause before ordering', '下单前停3秒', '注文前に3秒待つ'] },
+      { msg: ['물타기는 약속이 아니다. 오늘은 현금 비중을 한 번 확인해 보자.', 'Averaging down is not a promise. Check your cash ratio today.', '摊平不是承诺。今天检查一下现金比例。', 'ナンピンは約束じゃない。今日は現金比率を確認しよう。'], todo: ['현금 비중 확인하기', 'check your cash ratio', '检查现金比例', '現金比率を確認'] },
+      { msg: ['매매일지 한 줄이 내일의 수익률을 바꾼다. 오늘의 감정도 한 줄로 남겨 두자.', 'One line in your trading journal changes tomorrow’s return. Log today’s mood too.', '一行交易日记能改变明天的收益率。把今天的心情也记一行。', '売買日誌の一行が明日のリターンを変える。今日の感情も一行残そう。'], todo: ['매매일지 쓰기', 'write a trading journal line', '写一行交易日记', '売買日誌を書く'] },
+      { msg: ['모르는 종목에 올인하지 않기. 아는 것에서만 버는 게 오래가는 비결이다.', 'Never go all-in on what you don’t know. Earning only where you know lasts long.', '不熟悉的股票别全仓。只在懂的地方赚钱才能长久。', '知らない銘柄に全額投入しない。知る場所でだけ稼ぐのが長続きの秘訣。'], todo: ['관심종목 3개만 보기', 'watch only your top 3', '只看3只自选股', '注目銘柄を3つだけ見る'] },
+      { msg: ['급등주를 따라가기보다 내 기준을 지키는 게 이기는 거래다. 오늘은 차분하게!', 'Sticking to your own criteria beats chasing surge stocks. Stay calm today!', '守住自己的标准比追涨更划算。今天从容一点！', '急騰株を追うより自分の基準を守る方が勝ち。今日は落ち着いて！'], todo: ['차트 앱 잠깐 끄기', 'put the chart app down for a bit', '暂时关掉看盘App', 'チャートアプリを少し閉じる'] },
+      { msg: ['시장은 늘 열려 있다. 오늘 쉬어도 내일 기회는 온다. 무리하지 말자.', 'The market is always open. Rest today and tomorrow brings another chance.', '市场一直开着。今天休息，明天还有机会。别勉强自己。', '市場はいつも開いている。今日休んでも明日チャンスは来る。無理しない。'], todo: ['오늘 매매 횟수 정하기', 'set today’s max trades', '定好今天的交易次数', '今日の取引回数を決める'] },
+    ];
+    const LUNA_QKEY = { kospi: 'lunaQKospi', ndx: 'lunaQNdx', btc: 'lunaQBtc', usdkrw: 'lunaQUsd' };
+    const LUNA_SAYKEY = { allup: 'lunaSayAllUp', up: 'lunaSayUp', mixed: 'lunaSayMixed', down: 'lunaSayDown', alldown: 'lunaSayAllDown' };
+    const LUNA_IDS = ['kospi', 'ndx', 'btc', 'usdkrw'];
+    const lunaTagEl = host.querySelector('.w480-tr3-luna-tag');
+    const lunaTagTxt = lunaTagEl ? lunaTagEl.querySelector('span') : null;
+    const lunaBubEl = host.querySelector('.w480-tr3-luna-bub');
+    const lunaResEl = host.querySelector('.w480-tr3-luna-res');
+    const lunaSheet = host.querySelector('.w480-luna-sheet');
+    const lunaPanel = host.querySelector('.w480-luna-panel');
+    const lunaBtnOpen = host.querySelector('.w480-luna-open');
+    const lunaBlineEl = host.querySelector('.w480-luna-bline');
+    const lunaQrowEl = host.querySelector('.w480-luna-qrow');
+    const lunaBtimeEl = host.querySelector('.w480-luna-btime');
+    const lunaBphEl = host.querySelector('.w480-luna-bph');
+    const lunaBsayEl = host.querySelector('.w480-luna-bsay');
+    const lunaLastEl = host.querySelector('.w480-luna-last');
+    const lunaFcardEl = host.querySelector('.w480-luna-fcard');
+    const lunaFheadEl = host.querySelector('.w480-luna-fhead');
+    const lunaFmsgEl = host.querySelector('.w480-luna-fmsg');
+    const lunaFluckyEl = host.querySelector('.w480-luna-flucky');
+    const lunaFtodoEl = host.querySelector('.w480-luna-ftodo');
+    const lunaViews = Array.prototype.slice.call(host.querySelectorAll('.w480-luna-view'));
+    const lunaLogEl = host.querySelector('.w480-luna-log');
+    const lunaAiChipsEl = host.querySelector('.w480-luna-aichips');
+    const lunaAiForm = host.querySelector('.w480-luna-aiform');
+    const lunaAiInput = lunaAiForm ? lunaAiForm.querySelector('input') : null;
+    /* v4.12.6 · 시트를 document.body 로 옮긴다 — .w480-sp-world(z-index:1·overflow:hidden) 안에 두면 스크롤 시 기도 위젯·하단바에 가려진다 */
+    if (lunaSheet) { try { document.body.appendChild(lunaSheet); } catch (_) {} }
+    function lunaNm() { return aiAssistName(aiAssistGet()); }
+    function paintLunaLabels() {
+      const cfg = aiAssistCfg(aiAssistGet()); const nm = T(cfg.nameKey);
+      LST.assist = cfg.kind;
+      const setTx = (sel, key, vars) => { const e2 = lunaSheet ? lunaSheet.querySelector(sel) : null; if (e2) e2.textContent = T(key, vars); };
+      if (lunaTagTxt) lunaTagTxt.textContent = T('lunaName', { name: nm });
+      setTx('.w480-luna-ttl', 'lunaTtl', { name: nm }); setTx('.w480-luna-sub', 'lunaLive'); setTx('.w480-luna-bttl', 'lunaBriefTtl');
+      setTx('.w480-luna-coink span', 'lunaCoinBtn'); setTx('.w480-luna-fork span', 'lunaFortuneBtn'); setTx('.w480-luna-ai span', 'lunaAiBtn', { name: nm });
+      setTx('.w480-luna-react[data-lunaact="wave"]', 'lunaReactWave'); setTx('.w480-luna-react[data-lunaact="dance"]', 'lunaReactDance'); setTx('.w480-luna-react[data-lunaact="heart"]', 'lunaReactHeart');
+      setTx('.w480-luna-aihdt', 'lunaAiHd', { name: nm }); setTx('.w480-luna-ainote', 'lunaAiNote', { name: nm });
+      const aib = lunaSheet && lunaSheet.querySelector('.w480-luna-aiform button'); if (aib) aib.textContent = T('lunaAiSend');
+      if (lunaAiInput) { lunaAiInput.setAttribute('placeholder', T('lunaAiPh')); lunaAiInput.setAttribute('aria-label', T('lunaAiHd', { name: nm })); }
+      const chipKeys = ['lunaChip1', 'lunaChip2', 'lunaChip3', 'lunaChip4'];
+      Array.prototype.forEach.call(lunaSheet ? lunaSheet.querySelectorAll('.w480-luna-aichips .w480-chip') : [], (c, i) => { if (chipKeys[i]) c.textContent = T(chipKeys[i]); });
+      if (lunaBtnOpen) { const spl = lunaBtnOpen.querySelector('span'); if (spl) spl.textContent = T('lunaBtn', { name: nm }); }
+      Array.prototype.forEach.call(lunaSheet ? lunaSheet.querySelectorAll('.w480-luna-av img') : [], (im) => { try { im.src = cfg.poster + '?v=' + VERSION; } catch (_) {} });
+      Array.prototype.forEach.call(lunaSheet ? lunaSheet.querySelectorAll('.w480-luna-pb') : [], (b) => { const on = b.getAttribute('data-assist') === cfg.kind; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+      try { if (lunaPanel) lunaPanel.setAttribute('aria-label', T('lunaTtl', { name: nm })); } catch (_) {}
+      try { if (view && view.lunaSetAssistant) view.lunaSetAssistant(cfg.kind); } catch (_) {}
+      if (LST.open) { try { lunaPaintBrief(); lunaPaintFortune(); } catch (_) {} }
+      return cfg.kind;
+    }
+    function onAssistEvt() { try { paintLunaLabels(); } catch (_) {} }
+    try { window.addEventListener('ml:assistant-change', onAssistEvt); } catch (_) {}
+
+    function lunaQuoteOf(id) { try { return ctxQ(id); } catch (_) { return null; } }
+    function lunaPhaseNow() {
+      const d = kst(), dow = d.getUTCDay(), m = d.getUTCHours() * 60 + d.getUTCMinutes();
+      if (dow === 0 || dow === 6) return 'weekend';
+      if (m < 540) return 'pre';
+      if (m < 930) return 'open';
+      return 'closed';
+    }
+    function lunaPhaseLabel(ph) {
+      ph = ph || lunaPhaseNow();
+      return T(ph === 'open' ? 'lunaPhOpen' : ph === 'pre' ? 'lunaPhPre' : ph === 'weekend' ? 'lunaPhWeekend' : 'lunaPhClosed');
+    }
+    function lunaPriceStr(id, q) {
+      if (id === 'btc') return fmt(q.p, 0) + (LANG === 'ko' ? '원' : ' ' + T('kwon'));
+      return fmt(q.p, 2);
+    }
+    function lunaPctStr(pc) { return isNum(pc) ? (pc > 0 ? '+' : pc < 0 ? '-' : '') + fmt(Math.abs(pc), 2) + '%' : '–'; }
+    function lunaBriefData() {
+      const rows = LUNA_IDS.map((id) => ({ id: id, q: lunaQuoteOf(id) }));
+      const ok = rows.filter((r) => r.q && isNum(r.q.p));
+      const signs = ok.map((r) => r.q.pc).filter((v) => isNum(v));
+      let mood = 'mixed';
+      if (signs.length >= 2) {
+        const up = signs.filter((v) => v > 0).length, dn = signs.filter((v) => v < 0).length;
+        if (up === signs.length && signs.length >= 3) mood = 'allup';
+        else if (dn === signs.length && signs.length >= 3) mood = 'alldown';
+        else if (up > dn) mood = 'up';
+        else if (dn > up) mood = 'down';
+      }
+      return { rows: rows, ok: ok, signs: signs, mood: mood, phase: lunaPhaseNow() };
+    }
+    function lunaBriefLine(d) {
+      if (!d.ok.length) return T('lunaBriefNone');
+      const parts = d.rows.map((r) => {
+        if (!r.q || !isNum(r.q.p)) return null;
+        return T(LUNA_QKEY[r.id]) + ' ' + lunaPriceStr(r.id, r.q) + (isNum(r.q.pc) ? ' (' + lunaPctStr(r.q.pc) + ')' : '');
+      }).filter(Boolean);
+      parts.push(lunaPhaseLabel(d.phase));
+      if (d.ok.length < LUNA_IDS.length) parts.push(T('lunaBriefPart'));
+      return parts.join(' · ');
+    }
+    function lunaBriefOne(d) {
+      const pcts = d.rows.filter((r) => r.q && isNum(r.q.pc)).map((r) => T(LUNA_QKEY[r.id]) + ' ' + lunaPctStr(r.q.pc));
+      return [lunaPhaseLabel(d.phase)].concat(pcts.length ? pcts : [T('lunaBriefNone')]).join(' · ');
+    }
+    function lunaSeed(str) { let h = 2166136261; const s = String(str); for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+    function lunaFortuneToday() {
+      const date = kstYmd();
+      if (LST.fortuneDate === date && LST.fortune) return LST.fortune;
+      const seed = lunaSeed(date + '|luna');
+      LST.fortune = { idx: seed % LUNA_FORTUNES.length, lucky: ((seed >>> 8) % 99) + 1, date: date };
+      LST.fortuneDate = date;
+      return LST.fortune;
+    }
+    function lunaSay(txt, sec) { LST.bub = String(txt == null ? '' : txt); LST.bubUntil = S.time + (sec || 3.6); }
+    function lunaPlay(kind, dur) {
+      const durs = { wave: 1.9, dance: 2.1, heart: 2.1, coin: 2.3, jump: 0.95, greet: 2.0 };
+      LST.act = kind; LST.actAt = S.time; LST.actDur = dur || durs[kind] || 1.8;
+    }
+    function lunaPaintBrief() {
+      const d = lunaBriefData();
+      if (lunaBtimeEl) lunaBtimeEl.textContent = kstHM() + ' KST';
+      if (lunaBlineEl) lunaBlineEl.textContent = lunaBriefLine(d);
+      if (lunaQrowEl) lunaQrowEl.innerHTML = d.rows.map((r) => {
+        const nmq = T(LUNA_QKEY[r.id]);
+        if (!r.q || !isNum(r.q.p)) return '<div class="w480-luna-q w480-luna-q--na"><span class="w480-luna-qn">' + esc(nmq) + '</span><b class="w480-luna-qv">—</b><em class="w480-luna-qp">…</em></div>';
+        const pc = r.q.pc; const cls = !isNum(pc) ? '' : pc > 0 ? 'up' : pc < 0 ? 'down' : '';
+        return '<div class="w480-luna-q"><span class="w480-luna-qn">' + esc(nmq) + '</span><b class="w480-luna-qv">' + esc(lunaPriceStr(r.id, r.q)) + '</b><em class="w480-luna-qp ' + cls + '">' + esc(lunaPctStr(pc)) + '</em></div>';
+      }).join('');
+      if (lunaBphEl) lunaBphEl.textContent = lunaPhaseLabel(d.phase);
+      if (lunaBsayEl) lunaBsayEl.textContent = T(LUNA_SAYKEY[d.mood]);
+      if (lunaLastEl) {
+        if (LST.coin) {
+          lunaLastEl.hidden = false;
+          lunaLastEl.textContent = T('lunaLastCoin') + ': ' + T(LST.coin.result === 'long' ? 'lunaCoinLong' : LST.coin.result === 'short' ? 'lunaCoinShort' : 'lunaCoinHold') + ' · ' + T('lunaCoinDisc');
+        } else lunaLastEl.hidden = true;
+      }
+      return d;
+    }
+    function lunaPaintFortune() {
+      if (!lunaFcardEl) return;
+      if (!LST.fortuneShown) { lunaFcardEl.hidden = true; return; }
+      const f = lunaFortuneToday(); const row = LUNA_FORTUNES[f.idx] || LUNA_FORTUNES[0];
+      lunaFcardEl.hidden = false;
+      if (lunaFheadEl) lunaFheadEl.textContent = T('lunaFortHead', { d: kstYmd().replace(/-/g, '.').slice(5) });
+      if (lunaFmsgEl) lunaFmsgEl.textContent = row.msg[LI()] || row.msg[0];
+      if (lunaFluckyEl) lunaFluckyEl.textContent = String(f.lucky);
+      if (lunaFtodoEl) lunaFtodoEl.textContent = row.todo[LI()] || row.todo[0];
+    }
+    function lunaSetView(v) {
+      LST.view = v === 'ai' ? 'ai' : 'main';
+      lunaViews.forEach((el) => { el.hidden = el.getAttribute('data-lunaview') !== LST.view; });
+    }
+    function lunaOpen(view) {
+      if (!lunaSheet) return;
+      lunaSheet.hidden = false; LST.open = true;
+      lunaSetView(view || 'main');
+      lunaPaintBrief(); lunaPaintFortune();
+      try { spClack(0.06); } catch (_) {}
+      if (LST.view === 'ai') setTimeout(function () { try { if (lunaAiInput) lunaAiInput.focus({ preventScroll: true }); } catch (_) {} }, 60);
+    }
+    function lunaClose(quiet) {
+      if (!lunaSheet) return;
+      lunaSheet.hidden = true; LST.open = false;
+      if (lunaPanel) lunaPanel.scrollTop = 0;
+      if (!quiet) { try { spClack(0.05); } catch (_) {} }
+    }
+    function lunaReact(kind) {
+      const lines = kind === 'wave' ? ['lunaWave1', 'lunaWave2'] : kind === 'dance' ? ['lunaDance1', 'lunaDance2'] : kind === 'heart' ? ['lunaHeart1', 'lunaHeart2'] : ['lunaJump1'];
+      lunaPlay(kind);
+      lunaSay(T(lines[Math.floor(Math.random() * lines.length)]), 3.0);
+      lunaClose(true);
+      try { spClack(0.07); } catch (_) {}
+    }
+    function lunaCoinToss() {
+      const r = Math.random();
+      const res = r < 0.4 ? 'long' : r < 0.8 ? 'short' : 'hold';
+      LST.coin = { result: res, at: S.time };
+      const bigK = res === 'long' ? 'lunaCoinLong' : res === 'short' ? 'lunaCoinShort' : 'lunaCoinHold';
+      const memeK = res === 'long' ? 'lunaCoinLongMeme' : res === 'short' ? 'lunaCoinShortMeme' : 'lunaCoinHoldMeme';
+      LST.card = { kind: 'coin', result: res, at: S.time };
+      LST.cardAt = S.time + 0.95; LST.cardUntil = S.time + 5.9;
+      if (lunaResEl) {
+        lunaResEl.innerHTML = '<em class="w480-luna-rcm">' + esc(T('lunaCoinMeta', { name: lunaNm() })) + '</em>'
+          + '<b class="w480-luna-rbig w480-luna-r-' + res + '">' + esc(T(bigK)) + '</b>'
+          + '<p class="w480-luna-rmeme">' + esc(T(memeK)) + '</p>'
+          + '<span class="w480-luna-rdisc">' + esc(T('lunaCoinDisc')) + '</span>';
+        lunaResEl.setAttribute('data-result', res);
+        lunaResEl.hidden = true;
+      }
+      lunaPlay('coin', 2.3);
+      lunaSay(T('lunaCoinTossing'), 0.9);
+      lunaClose(true);
+      try { spFxCoin(); } catch (_) {}
+    }
+    function lunaFortuneShow() {
+      LST.fortuneShown = true;
+      const f = lunaFortuneToday(); const row = LUNA_FORTUNES[f.idx] || LUNA_FORTUNES[0];
+      lunaPaintFortune();
+      lunaSay(T('lunaFortBub') + ' ' + (row.todo[LI()] || row.todo[0]), 3.4);
+      try { spFxTrophy(); } catch (_) {}
+      try { if (lunaFcardEl && lunaFcardEl.scrollIntoView) lunaFcardEl.scrollIntoView({ block: 'nearest' }); } catch (_) {}
+    }
+    function lunaBubble(cls, html) {
+      if (!lunaLogEl) return null;
+      const b = document.createElement('div');
+      b.className = 'w480-bub ' + cls;
+      if (html) b.innerHTML = html;
+      lunaLogEl.appendChild(b);
+      lunaLogEl.scrollTop = lunaLogEl.scrollHeight;
+      return b;
+    }
+    async function lunaAsk(q) {
+      const text = String(q || '').trim();
+      if (!text || !lunaLogEl) return null;
+      const my = ++LST.seq;
+      lunaBubble('me', '<span>' + esc(text) + '</span>');
+      const wait = lunaBubble('ai on', '<span class="w480-dots"><i></i><i></i><i></i></span><em>' + esc(T('aiThink')) + '</em>');
+      const slow = setTimeout(function () { if (my !== LST.seq) return; const em = wait && wait.querySelector('em'); if (em) em.textContent = T('aiScan'); }, 2500);
+      let ans = null;
+      try { ans = await answerAsk(text); } catch (e) { ans = null; }
+      clearTimeout(slow);
+      if (my !== LST.seq) return null;
+      if (!ans) { wait.classList.remove('on'); wait.innerHTML = '<p class="w480-a-say">' + esc(T('aiNo')) + '</p>'; return null; }
+      wait.classList.remove('on');
+      const label = ans.detailName ? ans.detailName + ' ' + T('openDetail') : T('openDetail');
+      const btn = ans.code ? '<button type="button" class="w480-link" data-code="' + esc(ans.code) + '">📊 ' + esc(label) + ' →</button>' : '';
+      wait.innerHTML = ans.html + '<div class="w480-a-foot"><span>' + esc(ans.foot || '') + '</span>' + btn + '</div>';
+      const d = wait.querySelector('[data-code]');
+      if (d) d.addEventListener('click', function () { lunaClose(true); openDetail(d.getAttribute('data-code')); });
+      lunaLogEl.scrollTop = lunaLogEl.scrollHeight;
+      if (lunaAiInput) lunaAiInput.value = '';
+      return ans;
+    }
+    function updateLunaUI() {
+      if (!view || !view.project) return;
+      const tp = view.project(LUNA.x, 1.98, LUNA.z);
+      if (lunaTagEl) {
+        if (tp && tp.visible) {
+          lunaTagEl.style.visibility = 'visible';
+          lunaTagEl.style.transform = 'translate3d(' + tp.x.toFixed(1) + 'px,' + tp.y.toFixed(1) + 'px,0) translate(-50%,-100%)';
+        } else lunaTagEl.style.visibility = 'hidden';
+      }
+      const lbp = view.project(LUNA.x, 2.3, LUNA.z);
+      const showBub = !!(LST.bub && S.time < LST.bubUntil);
+      const cardOn = !!(LST.card && S.time >= LST.cardAt && S.time < LST.cardUntil);
+      if (lunaBubEl) {
+        if (showBub && !cardOn && lbp && lbp.visible) {
+          if (lunaBubEl.textContent !== LST.bub) lunaBubEl.textContent = LST.bub;
+          const lim = Math.min(122, dims.w / 2);
+          const bx = Math.max(lim, Math.min(dims.w - lim, lbp.x));
+          lunaBubEl.style.transform = 'translate3d(' + bx.toFixed(1) + 'px,' + lbp.y.toFixed(1) + 'px,0) translate(-50%,-100%)';
+          if (!lunaBubEl.classList.contains('on')) lunaBubEl.classList.add('on');
+        } else if (lunaBubEl.classList.contains('on')) lunaBubEl.classList.remove('on');
+      }
+      if (lunaResEl) {
+        const on = cardOn && S.time >= LST.cardAt;
+        if (on === lunaResEl.hidden) lunaResEl.hidden = !on;
+      }
+      if (LST.card && S.time >= LST.cardUntil) LST.card = null;
+    }
+    S.onLunaTap = function () {
+      if (!alive || paused) return;
+      if (S.outside) setOutsideView(false);
+      lunaPlay('wave'); lunaSay(T('lunaWave1', { name: lunaNm() }), 2.6);
+      lunaOpen('main');
+      try { spClack(0.06); } catch (_) {}
+    };
+    if (lunaSheet) {
+      lunaSheet.addEventListener('click', function (e) {
+        const t = e.target && e.target.closest ? e.target.closest('[data-lunaclose],[data-lunaact],[data-lunaback],[data-assist]') : null;
+        if (!t) return;
+        e.preventDefault(); e.stopPropagation();
+        if (t.hasAttribute('data-assist')) { aiAssistSet(t.getAttribute('data-assist')); try { spClack(0.06); } catch (_) {} return; }
+        if (t.hasAttribute('data-lunaclose')) { lunaClose(); return; }
+        if (t.hasAttribute('data-lunaback')) { lunaSetView('main'); lunaPaintBrief(); return; }
+        const k = t.getAttribute('data-lunaact');
+        if (k === 'coin') { lunaCoinToss(); return; }
+        if (k === 'fortune') { lunaFortuneShow(); return; }
+        if (k === 'ai') {
+          lunaSetView('ai');
+          if (lunaLogEl && !lunaLogEl.childElementCount) lunaBubble('ai', '<p class="w480-a-say">' + esc(T('lunaAiBub')) + '</p>');
+          setTimeout(function () { try { if (lunaAiInput) lunaAiInput.focus({ preventScroll: true }); } catch (_) {} }, 80);
+          return;
+        }
+        if (k === 'wave' || k === 'dance' || k === 'heart' || k === 'jump') { lunaReact(k); return; }
+      });
+    }
+    if (lunaBtnOpen) lunaBtnOpen.addEventListener('click', function (e) { try { e.preventDefault(); e.stopPropagation(); } catch (_) {} lunaOpen('main'); });
+    if (lunaAiChipsEl) {
+      ['lunaChip1', 'lunaChip2', 'lunaChip3', 'lunaChip4'].forEach(function (k) {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'w480-chip'; b.textContent = T(k);
+        b.addEventListener('click', function () { lunaAsk(T(k)); });
+        lunaAiChipsEl.appendChild(b);
+      });
+    }
+    if (lunaAiForm) {
+      const submit = function (e) { try { e.preventDefault(); } catch (_) {} if (lunaAiInput) lunaAsk(lunaAiInput.value); };
+      lunaAiForm.addEventListener('submit', submit);
+      const sb = lunaAiForm.querySelector('button'); if (sb) sb.addEventListener('click', submit);
+      if (lunaAiInput) lunaAiInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); lunaAsk(lunaAiInput.value); } });
+    }
+    try { paintLunaLabels(); } catch (_) {}
 
     /* ══ v4.10.5 · 🖥️ 모니터 설정 — [★ 내 관종 자동] + 6칸 직접 고르기 (관종 선택 / 전체 검색) ══ */
     const monSheet = host.querySelector('.w480-mon-sheet');
@@ -14433,6 +15354,8 @@
       { id: 'sofa', x: TR3_ZONE.sofa.x, z: TR3_ZONE.sofa.z, y: 1.45, r: 1.9, label: function () { return T('envSofa'); }, run: function () { goZone('sofa'); }, off: function () { return S.zone === 'sofa' && S.player.pose !== 'walk'; } },
       { id: 'bar', x: TR3_ZONE.bar.x, z: TR3_ZONE.bar.z, y: 1.45, r: 1.8, label: function () { return T('envBar'); }, run: function () { goZone('bar'); }, off: function () { return S.zone === 'bar' && S.player.pose !== 'walk'; } },
       { id: 'window', x: TR3_ZONE.window.x, z: TR3_ZONE.window.z, y: 1.7, r: 1.9, label: function () { return T('envWindow'); }, run: function () { goZone('window'); }, off: function () { return S.zone === 'window' && S.player.pose !== 'walk'; } },
+      /* v4.12.6 · 🤖 루나 근접 배지 — 다가가면 뜨고, 누르면 인터랙션 시트 */
+      { id: 'luna', x: LUNA.x, z: LUNA.z, y: 2.06, r: 2.35, label: function () { return T('lunaPoi'); }, run: function () { lunaOpen('main'); }, off: function () { return LST.open; } },
     ]);
     function updateLabels() {
       if (!view || !view.project) { return; }
@@ -14482,6 +15405,20 @@
       gsStep(dt);
       if (view) { try { view.render(dt); } catch (_) {} }
       updateLabels();
+      updateLunaUI();
+      /* v4.12.6 · 🤖 루나 근접 인사 — 가까이 오면 한 번 반갑게 인사 + 한 줄 장 보고 말풍선 */
+      try {
+        const ld = Math.hypot(S.player.x - LUNA.x, S.player.z - LUNA.z);
+        const lnear = ld < 2.35 && !S.outside;
+        if (lnear && !LST.near && !LST.open && S.player.pose !== 'walk' && S.time - LST.greetAt > 9) {
+          LST.greetAt = S.time;
+          lunaPlay('greet');
+          const dd = lunaBriefData();
+          lunaSay(T('lunaGreet', { name: lunaNm() }) + ' ' + lunaBriefOne(dd), 4.8);
+          try { spClack(0.05); } catch (_) {}
+        }
+        LST.near = lnear;
+      } catch (_) {}
       try { poi.update(S.player.x, S.player.z, view); } catch (_) {}
       const sec = Math.floor(st.liveAt / 1000);
       if (sec !== lastSec) {
@@ -14619,6 +15556,7 @@
           guess: { on: !!GS.on, phase: GS.phase, pick: GS.pick, dir: GS.dir, streak: GS.streak, result: GS.result, startP: GS.startP, curP: GS.curP, n: GS.hist.length, msg: gsMsg ? gsMsg.textContent : '' },
           camOrbit: (view && view.camState) ? view.camState() : null, poi: poi.active, style: avLoadStyle(),
           pet: view && view.petInfo ? view.petInfo() : null, aura: view && view.auraInfo ? view.auraInfo() : null, chorus: chorusInfo(S),
+          luna: { x: LUNA.x, z: LUNA.z, dir: LUNA.dir, open: LST.open, view: LST.view, act: LST.act, actDur: LST.actDur, actEl: Math.round(Math.max(0, S.time - LST.actAt) * 100) / 100, bub: LST.bub, bubOn: !!(LST.bub && S.time < LST.bubUntil), card: LST.card ? LST.card.result : '', cardOn: !!(LST.card && S.time >= LST.cardAt && S.time < LST.cardUntil), coin: LST.coin ? LST.coin.result : '', fortuneShown: !!LST.fortuneShown, near: !!LST.near },
         };
       },
       openGuess() { gsOpen(); },
@@ -14671,9 +15609,29 @@
           }, SP_LIVE_MS);
         } catch (_) {}
       },
-      deactivate() { active = false; paused = true; try { releaseView(); } catch (_) {} },
+      deactivate() { active = false; paused = true; try { lunaClose(true); } catch (_) {} try { releaseView(); } catch (_) {} },
       setSex(sex) { try { if (view && view.setSex) view.setSex(sex); } catch (_) {} },
       qa(o) { try { if (view && view.qa) view.qa(o); } catch (_) {} },
+      /* v4.12.6 · 🤖 루나 인터랙션 API (버튼·배지·검수·딥링크) */
+      lunaOpen(view) { lunaOpen(view || 'main'); return true; },
+      lunaClose() { lunaClose(true); return true; },
+      lunaAct(kind) {
+        if (kind === 'fortune') { lunaFortuneShow(); return true; }
+        if (kind === 'coin') { lunaCoinToss(); return true; }
+        if (kind === 'wave' || kind === 'dance' || kind === 'heart' || kind === 'jump') { lunaReact(kind); return true; }
+        return false;
+      },
+      lunaCoin() { lunaCoinToss(); return LST.coin; },
+      lunaFortune() { lunaFortuneShow(); return lunaFortuneToday(); },
+      lunaAsk(q) { return lunaAsk(q); },
+      lunaView(v) { lunaSetView(v || 'main'); if (LST.view === 'ai' && lunaLogEl && !lunaLogEl.childElementCount) lunaBubble('ai', '<p class="w480-a-say">' + esc(T('lunaAiBub')) + '</p>'); return LST.view; },
+      lunaBrief() {
+        const d = lunaBriefData();
+        return { line: lunaBriefLine(d), one: lunaBriefOne(d), mood: d.mood, phase: d.phase, n: d.ok.length, rows: d.rows.map((r) => ({ id: r.id, p: r.q && isNum(r.q.p) ? r.q.p : null, pc: r.q && isNum(r.q.pc) ? r.q.pc : null })) };
+      },
+      lunaState() { return { open: LST.open, view: LST.view, act: LST.act, actDur: LST.actDur, actEl: Math.round(Math.max(0, S.time - LST.actAt) * 100) / 100, bub: LST.bub, bubOn: !!(LST.bub && S.time < LST.bubUntil), card: LST.card ? LST.card.result : '', cardOn: !!(LST.card && S.time >= LST.cardAt && S.time < LST.cardUntil), coin: LST.coin ? LST.coin.result : '', fortuneShown: !!LST.fortuneShown, near: !!LST.near }; },
+      lunaVideoPlay() { try { if (view && view.lunaPlayVideo) view.lunaPlayVideo(); } catch (_) {} },
+      lunaInfo() { try { return view && view.lunaInfo ? view.lunaInfo() : null; } catch (_) { return null; } },
       refresh() {
         syncChip();
         modeBtns.forEach((b) => { b.textContent = T(b.getAttribute('data-mode') === 'coin' ? 'tr3QuickCoin' : 'tr3QuickStock'); });
@@ -14687,6 +15645,7 @@
         if (hintEl) hintEl.textContent = T('tr3Hint');
         if (loadEl) loadEl.textContent = T('tr3Loading');
         if (monOpenBtn) { const spm = monOpenBtn.querySelector('span'); if (spm) spm.textContent = T('tr3MonSet'); }
+        try { paintLunaLabels(); } catch (_) {}
         if (gsOpenBtn) { const sp3 = gsOpenBtn.querySelector('span'); if (sp3) sp3.textContent = T('tr3Guess'); }
         paintOutside();
         if (gsUp) gsUp.textContent = T('tr3GuessUp');
@@ -14714,7 +15673,9 @@
         try { clearInterval(tmr); } catch (_) {}
         window.removeEventListener('resize', resize);
         window.removeEventListener('orientationchange', resize);
-        window.removeEventListener('keydown', k3Down); window.removeEventListener('keyup', k3Up);
+        window.removeEventListener('keydown', k3Down); window.removeEventListener('keyup', k3Up); window.removeEventListener('ml:assistant-change', onAssistEvt);
+        try { lunaClose(true); } catch (_) {}
+        try { if (lunaSheet && lunaSheet.parentNode) lunaSheet.parentNode.removeChild(lunaSheet); } catch (_) {}
         try { releaseView(); } catch (_) {}
         try { host.innerHTML = ''; } catch (_) {}
       },
