@@ -1,4 +1,4 @@
-{"updatedAt": "2026-12-21T07:06:42+09:00", "source": "ForexFactory 주간 일정 JSON(nfs.faireconomy.media) · KST 변환 · 다음 주 일정은 FF 캘린더 페이지 추출 백업(data/ff_nextweek.json) · 공식 확인 일정 103건 병합(한국거래소·한국은행·연준·BLS·미장 휴장·선물옵션 만기)", "counts": {"events": 171, "high": 89, "official": 103}, "events": [
+{"updatedAt": "2026-12-21T19:06:20+09:00", "source": "ForexFactory 주간 일정 JSON(nfs.faireconomy.media) · KST 변환 · 다음 주 일정은 FF 캘린더 페이지 추출 백업(data/ff_nextweek.json) · 공식 확인 일정 103건 병합(한국거래소·한국은행·연준·BLS·미장 휴장·선물옵션 만기)", "counts": {"events": 171, "high": 89, "official": 103}, "events": [
 {"date": "2026-12-21", "time": "09:30", "kst": "2026-12-21T09:30:00+09:00", "country": "AUD", "title": "Private Sector Credit m/m", "impact": "Low", "previous": "0.4%", "forecast": "0.4%", "actual": ""}, 
 {"date": "2026-12-21", "time": "10:00", "kst": "2026-12-21T10:00:00+09:00", "country": "CNY", "title": "1-y LPR", "impact": "Medium", "previous": "", "forecast": "", "actual": ""}, 
 {"date": "2026-12-21", "time": "10:00", "kst": "2026-12-21T10:00:00+09:00", "country": "CNY", "title": "5-y LPR", "impact": "Medium", "previous": "", "forecast": "", "actual": ""}, 
@@ -6,7 +6,6 @@
 {"date": "2026-12-21", "time": "10:00", "kst": "2026-12-21T10:00:00+09:00", "country": "CNY", "title": "5-y Loan Prime Rate", "impact": "Low", "previous": "3.50%", "forecast": "3.50%", "actual": ""}, 
 {"date": "2026-12-21", "time": "11:00", "kst": "2026-12-21T11:00:00+09:00", "country": "NZD", "title": "Credit Card Spending y/y", "impact": "Low", "previous": "5.0%", "forecast": "", "actual": ""}, 
 {"date": "2026-12-21", "time": "15:00", "kst": "2026-12-21T15:00:00+09:00", "country": "CNY", "title": "FDI y/y", "impact": "Low", "previous": "", "forecast": "", "actual": ""}, 
-{"date": "2026-12-21", "time": "16:02", "kst": "2026-12-21T16:02:00+09:00", "country": "CNY", "title": "Foreign Direct Investment ytd/y", "impact": "Low", "previous": "-2.4%", "forecast": "", "actual": ""}, 
 {"date": "2026-12-21", "time": "20:00", "kst": "2026-12-21T20:00:00+09:00", "country": "EUR", "title": "German Buba Monthly Report", "impact": "Low", "previous": "", "forecast": "", "actual": ""}, 
 {"date": "2026-12-21", "time": "20:00", "kst": "2026-12-21T20:00:00+09:00", "country": "GBP", "title": "CBI Realized Sales", "impact": "Low", "previous": "9", "forecast": "8", "actual": ""}, 
 {"date": "2026-12-21", "time": "22:00", "kst": "2026-12-21T22:00:00+09:00", "country": "GBP", "title": "CBI Realized Sales", "impact": "Low", "previous": "", "forecast": "", "actual": ""}, 
@@ -18,6 +17,7 @@
 {"date": "2026-12-22", "time": "16:00", "kst": "2026-12-22T16:00:00+09:00", "country": "GBP", "title": "Final GDP q/q", "impact": "Low", "previous": "0.7%", "forecast": "0.7%", "actual": ""}, 
 {"date": "2026-12-22", "time": "16:00", "kst": "2026-12-22T16:00:00+09:00", "country": "GBP", "title": "Public Sector Net Borrowing", "impact": "Low", "previous": "17.0B", "forecast": "10.9B", "actual": ""}, 
 {"date": "2026-12-22", "time": "16:00", "kst": "2026-12-22T16:00:00+09:00", "country": "GBP", "title": "Revised Business Investment q/q", "impact": "Low", "previous": "0.4%", "forecast": "0.4%", "actual": ""}, 
+{"date": "2026-12-22", "time": "16:02", "kst": "2026-12-22T16:02:00+09:00", "country": "CNY", "title": "Foreign Direct Investment ytd/y", "impact": "Low", "previous": "-2.4%", "forecast": "", "actual": ""}, 
 {"date": "2026-12-22", "time": "22:15", "kst": "2026-12-22T22:15:00+09:00", "country": "USD", "title": "ADP Weekly Employment Change", "impact": "Low", "previous": "1.3K", "forecast": "", "actual": ""}, 
 {"date": "2026-12-22", "time": "22:30", "kst": "2026-12-22T22:30:00+09:00", "country": "CAD", "title": "NHPI m/m", "impact": "Low", "previous": "-0.2%", "forecast": "-0.1%", "actual": ""}, 
 {"date": "2026-12-22", "time": "23:00", "kst": "2026-12-22T23:00:00+09:00", "country": "CNY", "title": "CB Leading Index m/m", "impact": "Low", "previous": "-0.3%", "forecast": "", "actual": ""}, 
