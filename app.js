@@ -30,10 +30,13 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.12.3';   /* v4.11.6 · 🌃 시그니엘 60층 실사 한강 파노라마 + 창밖 모션·장중 날씨·3D 시차 + 🌃 창밖 뷰 보기 · 🔐 풀화면 관제센터(#admin) · 📷 홈 카드 미니 캡처 5곳 */   /* v4.11.4 · 🌐 marketlive.kr 전수 교체(정식 오픈 슬림 배너) · ⚙️ 설정 문의 카드 이동+관리자 숨김 · 🔠 보통 글씨 한 단계 확대 · 🛡️ P0 데이터 신뢰 수정(코스피200 선물 기준·휴장 배지·이상값 주의·뉴스 건수·추천 관심종목) */
+const VERSION = 'v4.12.4';   /* v4.11.6 · 🌃 시그니엘 60층 실사 한강 파노라마 + 창밖 모션·장중 날씨·3D 시차 + 🌃 창밖 뷰 보기 · 🔐 풀화면 관제센터(#admin) · 📷 홈 카드 미니 캡처 5곳 */   /* v4.11.4 · 🌐 marketlive.kr 전수 교체(정식 오픈 슬림 배너) · ⚙️ 설정 문의 카드 이동+관리자 숨김 · 🔠 보통 글씨 한 단계 확대 · 🛡️ P0 데이터 신뢰 수정(코스피200 선물 기준·휴장 배지·이상값 주의·뉴스 건수·추천 관심종목) */
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');
+/* v4.12.4 · PC 엑스박스(미지원 이모지) 전수 수정 — 인라인 SVG 아이콘·국기 배지 */
+const mlIco = (name) => `<span class="ml-i ml-i-${name}" aria-hidden="true"></span>`;
+const mlFlag = (cc) => `<span class="ml-flag ${cc}" aria-hidden="true"></span>`;
 
 /* ── 카테고리 ─────────────────────────────────────────── */
 /* v4.9.9d · 기본 탭 순서(사용자 지정) — 지수 · 선물 · 주식 · 암호화폐 · 환율 · 국내 ETF · 반도체 · 원자재 · 채권
@@ -43,7 +46,7 @@ const CATS = [
   { id: 'idx',   label: '지수',     icon: '📊' },
   { id: 'fut',   label: '선물',     icon: '📈' },
   { id: 'stk',   label: '주식',     icon: '🏢' },
-  { id: 'coin',  label: '암호화폐', icon: '🪙' },
+  { id: 'coin',  label: '암호화폐', icon: mlIco('coin') },
   { id: 'fx',    label: '환율',     icon: '💱' },
   { id: 'etf',   label: '국내 ETF', icon: '🧺' },
   { id: 'semi',  label: '반도체',   icon: '💾' },
@@ -1973,10 +1976,10 @@ function renderEtfList(host) {
 }
 
 /* ══════════════════════════════════════════════════════════════
-   v4.8.29 · 🏢 주식 전용 뷰 — 🇰🇷 국장(/stocks/kr) + 🇺🇸 미장(ITEMS 미국 주식 71종)
+   v4.8.29 · 🏢 주식 전용 뷰 — KR 국장(/stocks/kr) + US 미장(ITEMS 미국 주식 71종)
    · 국장: 워커 /stocks/kr — 네이버 시총·거래대금·상승·하락 상위를 합친 목록(20초 캐시)
    · 미장: CNBC 실시간 시세(시총은 mktcapView 파싱) · 거래대금 = 현재가 × 거래량
-   · 1단 시장(🇰🇷 국장 | 🇺🇸 미장) → 2단 정렬 → 3단 분류 → 4단 검색
+   · 1단 시장(KR 국장 | US 미장) → 2단 정렬 → 3단 분류 → 4단 검색
    · 클릭 → 기존 상세 시트(openSheet) + [N] 종토방 (src nstk · cat stk → jongtoUrl 그대로)
    ══════════════════════════════════════════════════════════════ */
 const KR_WATCH_KEY = 'ml.kr.watch.1';
@@ -2222,8 +2225,8 @@ function stkBarHtml() {
     ? '주식 이름·코드 검색 (예: 삼성전자, 005930, 반도체)'
     : '미국 주식 이름·티커 검색 (예: 엔비디아, NVDA, 테슬라)';
   return `<div class="coinbar stkbar" id="stkMktBar" role="group" aria-label="시장">
-      <button type="button" class="cchip${stkView.market === 'KR' ? ' on' : ''}" data-stkmkt="KR" aria-pressed="${stkView.market === 'KR'}">🇰🇷 국장</button>
-      <button type="button" class="cchip${stkView.market === 'US' ? ' on' : ''}" data-stkmkt="US" aria-pressed="${stkView.market === 'US'}">🇺🇸 미장</button>
+      <button type="button" class="cchip${stkView.market === 'KR' ? ' on' : ''}" data-stkmkt="KR" aria-pressed="${stkView.market === 'KR'}">${mlFlag('kr')} 국장</button>
+      <button type="button" class="cchip${stkView.market === 'US' ? ' on' : ''}" data-stkmkt="US" aria-pressed="${stkView.market === 'US'}">${mlFlag('us')} 미장</button>
       <button type="button" class="cchip heat-chip" id="stkHeatBtn" aria-label="미장 히트맵 열기">🗺️ 미장 히트맵</button>
     </div>
     <div class="coinbar etfbar" id="stkSortBar" role="group" aria-label="정렬">
@@ -2365,7 +2368,7 @@ function renderStkList(host) {
     </div>`;
   bindStkView(host);
   /* v4.9.5 · 🌙 국장 상단에도 주말·야간 해외 추정가 — 정규장에는 접힌 보조 카드
-     v4.9.9d · 🏦 주식 > 🇺🇸 미장 탭에도 같은 카드(기본 필터 '미장 17종') */
+     v4.9.9d · 🏦 주식 > US 미장 탭에도 같은 카드(기본 필터 '미장 17종') */
   const ovh = host.querySelector('#stkOvWrap');
   if (ovh) {
     OV.scope = (stkView.market === 'US') ? 'us' : '';
@@ -2414,7 +2417,7 @@ function stkPaintQuotes() {
      주말·야간 참고가라고 알 수 있게"
    ─ 데이터: 워커 GET /kr/overseas-ref — Gate·OKX·KuCoin 24시간 무기한 선물가 × 원/달러.
      정규장 공식(KRX) 시세와 절대 섞이지 않게 제목·배지·안내문으로 분리한다.
-   ─ 노출: 홈(글로벌 마켓 위) + 🏢 주식 > 🇰🇷 국장 상단.
+   ─ 노출: 홈(글로벌 마켓 위) + 🏢 주식 > KR 국장 상단.
      주말·야간·시간외에는 펼쳐 강조하고, 정규장(09:00~15:30)에는 접힌 보조 카드로 둔다.
    ─ 캡처: 432×2.5 = 1080px 다크&골드 카드 — 제목 아래 'KRX 공식 시세 아님' 배지 명시.
    ─ 문구: 카드는 data-i18n-skip 으로 i18n 부분 치환에서 빼고, 아래 OV_SAY 4개 언어를 쓴다
@@ -2422,7 +2425,7 @@ function stkPaintQuotes() {
    ══════════════════════════════════════════════════════════════ */
 /* v4.9.9 · 40종 확장 — group('kr'|'idx'|'cmd'|'us'|'fx') · unit('krw'|'pt'|'usd'|'fx') · digits */
 const OV_META = [
-  /* 🇰🇷 국내 — 원화 환산(코스피200만 포인트) */
+  /* KR 국내 — 원화 환산(코스피200만 포인트) */
   { code: '005930', ko: '삼성전자', en: 'Samsung Electronics', group: 'kr', unit: 'krw', digits: 0 },
   { code: '000660', ko: 'SK하이닉스', en: 'SK hynix', group: 'kr', unit: 'krw', digits: 0 },
   { code: '005380', ko: '현대차', en: 'Hyundai Motor', group: 'kr', unit: 'krw', digits: 0 },
@@ -2446,7 +2449,7 @@ const OV_META = [
   { code: 'XAG', ko: '은', en: 'Silver', group: 'cmd', unit: 'usd', digits: 2 },
   { code: 'CL', ko: 'WTI 원유', en: 'WTI Crude', group: 'cmd', unit: 'usd', digits: 2 },
   { code: 'NG', ko: '천연가스', en: 'Natural Gas', group: 'cmd', unit: 'usd', digits: 2 },
-  /* 🇺🇸 미국 인기주 — 달러 그대로 */
+  /* US 미국 인기주 — 달러 그대로 */
   { code: 'NVDA', ko: '엔비디아', en: 'NVIDIA', group: 'us', unit: 'usd', digits: 2 },
   { code: 'TSLA', ko: '테슬라', en: 'Tesla', group: 'us', unit: 'usd', digits: 2 },
   { code: 'AAPL', ko: '애플', en: 'Apple', group: 'us', unit: 'usd', digits: 2 },
@@ -2471,10 +2474,10 @@ const OV_META = [
 const OV_GROUP_ORDER = ['kr', 'idx', 'cmd', 'us', 'fx'];
 const OV_CAT_CHIPS = [
   { key: 'all', icon: '', say: 'catAll' },
-  { key: 'kr', icon: '🇰🇷', say: 'catKr' },
+  { key: 'kr', icon: '🏠', say: 'catKr' },
   { key: 'idx', icon: '📊', say: 'catIdx' },
   { key: 'cmd', icon: '🛢️', say: 'catCmd' },
-  { key: 'us', icon: '🇺🇸', say: 'catUs' },
+  { key: 'us', icon: '🗽', say: 'catUs' },
   { key: 'fx', icon: '💱', say: 'catFx' },
 ];
 const OV_CAT_KEYS = OV_CAT_CHIPS.map((c) => c.key);
@@ -2655,7 +2658,7 @@ const OV_KEY = { open: 'ml.ov.open.1', cache: 'ml.ov.cache.2', cat: 'ml.ov.cat.1
 const OV = { at: 0, ts: 0, usdkrw: NaN, items: [], err: '', busy: false, seq: 0,
   userOpen: LS.get(OV_KEY.open, null) === true ? true : (LS.get(OV_KEY.open, null) === false ? false : null),
   cat: (() => { const c = LS.get(OV_KEY.cat, 'all'); return OV_CAT_KEYS.includes(c) ? c : 'all'; })(),
-  /* v4.9.9g · 🏦 주식 > 🇺🇸 미장 탭 카드도 국장과 동일하게 '전체'(40종 중 대표 12종) 기본 — 키를 uscat.2 로 올려 기존 'us' 저장값도 새 기본값으로 정리 */
+  /* v4.9.9g · 🏦 주식 > US 미장 탭 카드도 국장과 동일하게 '전체'(40종 중 대표 12종) 기본 — 키를 uscat.2 로 올려 기존 'us' 저장값도 새 기본값으로 정리 */
   usCat: (() => { const c = LS.get(OV_KEY.uscat, 'all'); return OV_CAT_KEYS.includes(c) ? c : 'all'; })(),
   scope: '',   /* 카드를 그리는 동안만 — 'us' 면 미장 탭 카드(usCat)를 쓴다 */
   more: false };
@@ -2876,7 +2879,7 @@ function ovSaveCache() {
 }
 
 /* ══════════════════════════════════════════════════════════════
-   v4.10.4 · 🪙 OKX USDT 테더 시세 — OKX 현물(SPOT) 기준
+   v4.10.4 · 💰 OKX USDT 테더 시세 — OKX 현물(SPOT) 기준
    · 코인 목록·홈 카드의 작은 보조 줄: `$47,191.2 · +3.4% OKX` (업비트 원화 가격은 그대로 크게)
    · 코인 상세 [KRW | USDT] 전환 탭: USDT 선택 시 OKX 현물 캔들·현재가·등락률
    · OKX 공개 API 는 marketlive.kr(한국 IP) 브라우저에서 CORS 직결 HTTP 200 확인 완료
@@ -3225,7 +3228,7 @@ function ovCardHtml() {
       <p class="ov-note">${escHtml(ovS('note'))}</p>
     </div>`;
 }
-/* v4.9.9d · 이 카드가 어느 그릇에 있는지 — 🏦 주식 > 🇺🇸 미장 탭 카드면 'us'(기본 필터 미장) */
+/* v4.9.9d · 이 카드가 어느 그릇에 있는지 — 🏦 주식 > US 미장 탭 카드면 'us'(기본 필터 미장) */
 function ovScopeOfEl(el) {
   const w = el && el.closest ? el.closest('#stkOvWrap') : null;
   return (w && state.tab === 'stk' && stkView.market === 'US') ? 'us' : '';
@@ -4560,7 +4563,7 @@ async function tick(force) {
   if (force || kisAnyOpen()) run('kis', () => loadKisAll(), force);
   run('coin', () => loadCoins(), force);
   run('coinall', () => loadCoinAll(), force);
-  /* v4.10.4 · 🪙 OKX 현물 USDT 보조 시세 — 코인 탭·홈 카드·코인 상세를 보고 있을 때만 */
+  /* v4.10.4 · 💰 OKX 현물 USDT 보조 시세 — 코인 탭·홈 카드·코인 상세를 보고 있을 때만 */
   if (state.tab === 'coin' || state.nav === 'home' || (sheetOpen && CH.item && CH.item.cat === 'coin') || state.watch.some((id) => { const w = itemById(id); return !!(w && w.cat === 'coin'); })) run('okx', () => loadOkxSpot(), force);
   run('metals', () => loadMetals(), force);
   /* v4.8.27 · 국내 ETF 목록 — ETF 탭·⭐담은 ETF·ETF 상세 시트를 보고 있을 때만 */
@@ -4824,7 +4827,7 @@ function renderList() {
     const rest = items.filter(it => !['idx','eng','agr','rat'].includes(it.grp || 'idx'));
     if (rest.length) groups.push({ title:'📈 선물', items: rest });
   } else if (state.tab === 'coin') {
-    const cat = catOf('coin') || { icon:'🪙', label:'암호화폐' };
+    const cat = catOf('coin') || { icon: mlIco('coin'), label: '암호화폐' };
     /* v4.10.5 · 코인 헤더 작은 ● LIVE — WebSocket 실시간 연결(초록)/폴백(금색)/수동(회색) */
     const liveCls = state.settings.refresh === 0 ? 'off' : (wsHealthy() || okxWsHealthy()) ? 'ws' : 'gold';
     groups.push({ title:`${cat.icon} ${cat.label} · 업비트 · ${AI_TXT('거래대금 순')}<span class="ws-live ${liveCls}" id="coinLive"><i></i>LIVE</span>`, items });
@@ -7907,9 +7910,10 @@ function drawChart(t) {
     }
   }
 
-  // 현재가 수평 점선 + Y축 현재가 배지 (v4.2.2) — 키움·트레이딩뷰처럼 마지막 가격을 한눈에
-  // 크로스헤어가 떠 있을 땀에는 겹치지 않게 숨기고 기존 태그에 맡긴다
-  if (!(CH.hover && isNum(CH.hover.idx))) {
+  /* v4.12.4 · 현재가 수평 점선 + Y축 현재가 배지 — 크로스헤어가 떠 있어도 항상 유지한다.
+     여기서는 값·Y좌표만 계산하고, 실제 선·배지는 십자가보다 위(마지막)에 그려 가려지지 않게 한다. */
+  let lastPriceGuide = null;
+  {
     /* v4.10.4 · USDT 차트는 OKX 현물 현재가로 점선·배지 */
     const lq = coinUsdtOn(it) ? (okxQuoteOf(it) || {}) : state.quotes[it.id];
     let liveP = (lq && isNum(lq.p) && lq.p >= lo && lq.p <= hi) ? { v: lq.p, c: lq.c } : null;
@@ -7919,19 +7923,7 @@ function drawChart(t) {
     }
     if (liveP) {
       const y = Math.round(yOf(liveP.v)) + 0.5;
-      const col = liveP.c < 0 ? C.down : C.up;
-      ctx.save();
-      ctx.setLineDash([4, 3]); ctx.strokeStyle = withAlpha(col, 0.8); ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(g.padL, y); ctx.lineTo(g.padL + g.plotW, y); ctx.stroke();
-      ctx.setLineDash([]);
-      const lbl = pfx + fmt(liveP.v, dp) + cmk;
-      ctx.font = '800 10px Pretendard, -apple-system, sans-serif';
-      const tw3 = ctx.measureText(lbl).width + 10;
-      ctx.fillStyle = col;
-      roundRect(ctx, g.padL + g.plotW + 3, y - 8.5, Math.max(tw3, g.padR - 4), 17, 4); ctx.fill();
-      ctx.fillStyle = '#ffffff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-      ctx.fillText(lbl, g.padL + g.plotW + 8, y);
-      ctx.restore();
+      lastPriceGuide = { y, col: liveP.c < 0 ? C.down : C.up, lbl: pfx + fmt(liveP.v, dp) + cmk };
     }
   }
 
@@ -8085,7 +8077,8 @@ function drawChart(t) {
       const yTouch = isNum(CH.hover.y) ? CH.hover.y : yOf(c.c);
       const y = Math.round(Math.max(g.padT, Math.min(g.padT + priceH, yTouch))) + 0.5;
       ctx.save();
-      ctx.strokeStyle = withAlpha(C.tx2, 0.55); ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+      /* v4.12.4 · 십자가 선은 현재가 점선과 구분되는 밝은 회색·촘촘한 점선으로 — 현재가 선을 지우거나 대체하지 않는다 */
+      ctx.strokeStyle = withAlpha(C.tx, 0.68); ctx.lineWidth = 1; ctx.setLineDash([2, 2]);
       ctx.beginPath(); ctx.moveTo(x, g.padT); ctx.lineTo(x, g.padT + g.plotH); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(g.padL, y); ctx.lineTo(g.padL + g.plotW, y); ctx.stroke();
       ctx.setLineDash([]);
@@ -8094,10 +8087,16 @@ function drawChart(t) {
       ctx.font = '700 9.5px Pretendard, -apple-system, sans-serif';
       const pw = ctx.measureText(ptag).width + 8;
       const upC = isLine ? (c.c >= cs[Math.max(0, vi0)].c) : (c.c >= c.o);
+      /* v4.12.4 · 현재가 배지와 겹치면 십자가 가격표를 위/아래로 비켜 두 배지가 모두 보이게 한다 */
+      let tagY = y;
+      if (lastPriceGuide && Math.abs(tagY - lastPriceGuide.y) < 18) {
+        tagY = (tagY <= lastPriceGuide.y ? lastPriceGuide.y - 18 : lastPriceGuide.y + 18);
+        tagY = Math.max(g.padT + 9, Math.min(g.padT + priceH - 9, tagY));
+      }
       ctx.fillStyle = upC ? C.up : C.down;
-      roundRect(ctx, g.padL + g.plotW + 3, y - 8, Math.max(pw, g.padR - 4), 16, 4); ctx.fill();
+      roundRect(ctx, g.padL + g.plotW + 3, tagY - 8, Math.max(pw, g.padR - 4), 16, 4); ctx.fill();
       ctx.fillStyle = '#ffffff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-      ctx.fillText(ptag, g.padL + g.plotW + 7, y);
+      ctx.fillText(ptag, g.padL + g.plotW + 7, tagY);
       const ttxt = crossTimeLabel(c.t, CH.range);
       const tw2 = ctx.measureText(ttxt).width + 10;
       let tx = x - tw2 / 2;
@@ -8113,6 +8112,26 @@ function drawChart(t) {
       }
       ctx.restore();
     }
+  }
+
+  /* v4.12.4 · 현재가 수평 점선 + Y축 현재가 배지 — 십자가보다 위(마지막)에 항상 그려 가려지지 않게 한다 */
+  if (lastPriceGuide) {
+    const lg = lastPriceGuide;
+    ctx.save();
+    ctx.setLineDash([4, 3]); ctx.strokeStyle = withAlpha(lg.col, 0.95); ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(g.padL, lg.y); ctx.lineTo(g.padL + g.plotW, lg.y); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.font = '800 10px Pretendard, -apple-system, sans-serif';
+    const tw3 = ctx.measureText(lg.lbl).width + 10;
+    const bw = Math.max(tw3, g.padR - 4);
+    ctx.fillStyle = lg.col;
+    roundRect(ctx, g.padL + g.plotW + 3, lg.y - 8.5, bw, 17, 4); ctx.fill();
+    /* 배지 테두리를 배경색으로 살짝 둘러 십자가 선이 비치지 않게 한다 */
+    ctx.strokeStyle = withAlpha(C.bg, 0.9); ctx.lineWidth = 1;
+    roundRect(ctx, g.padL + g.plotW + 3.5, lg.y - 8, bw - 1, 16, 4); ctx.stroke();
+    ctx.fillStyle = '#ffffff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(lg.lbl, g.padL + g.plotW + 8, lg.y);
+    ctx.restore();
   }
 }
 
@@ -8893,17 +8912,17 @@ function buildShareText() {
     list.forEach(t => L.push('· ' + t));
     L.push('');
   };
-  block('🇰🇷 국내증시', [
+  block('국내증시', [
     line('kospi','코스피'), line('kosdaq','코스닥'), line('kospi200','코스피200(현물)'),
   ]);
-  block('🇺🇸 미국증시', [
+  block('미국증시', [
     line('spx','S&P500'), line('ixic','나스닥'), line('dji','다우'), line('rut','러셀2000'),
     line('sox','반도체(SOX)'), line('vix','VIX'),
   ]);
   block('📈 선물', [
     line('nqf','나스닥100'), line('esf','S&P500'), line('ymf','다우'), line('nkf','닛케이'),
   ]);
-  block('🇯🇵 일본 · 🇨🇳 중국 · 🇹🇼 대만', [ line('n225','닛케이225'), line('hsi','항셍'), line('twii','대만 가권'), line('ssec','상해종합') ]);
+  block('일본 · 중국 · 대만', [ line('n225','닛케이225'), line('hsi','항셍'), line('twii','대만 가권'), line('ssec','상해종합') ]);
   const fxRows = [
     line('usdkrw','원/달러'),
     state.quotes.jpy100?.p ? line('jpy100','100엔') : null,
@@ -8917,7 +8936,7 @@ function buildShareText() {
       const kimp = (state.quotes.btc.p / (usd.p * fx) - 1) * 100;
       rows.push(`김치프리미엄 ${kimp > 0 ? '+' : ''}${kimp.toFixed(2)}% · BTC $${fmt(usd.p, 0)}`);
     }
-    block(`🪙 코인 (${state.quotes.btc?.src || '업비트'})`, rows);
+    block(`코인 (${state.quotes.btc?.src || '업비트'})`, rows);
   }
   const cmdRows = [];
   const w = line('wti','WTI'), b = line('brent','브렌트');
@@ -9174,8 +9193,8 @@ function renderSentiment() {
    · 공식 일정은 제목·설명이 4개 언어로 들어 있고, 지표 이름은 i18n-data.js 의 calTitles 표를 쓴다. */
 const CAL = { data:null, at:0, busy:false, err:'', filter:'all', offMore:12, base:null, invHit:0, invAdded:0, cal:null };
 const CAL_RANGE = 14;          // 오늘부터 14일치를 날짜별로, 그 뒤 공식 일정은 아래 '주요 공식 일정'으로
-const CAL_FLAG = { USD:'🇺🇸', EUR:'🇪🇺', GBP:'🇬🇧', JPY:'🇯🇵', CNY:'🇨🇳', KRW:'🇰🇷', KR:'🇰🇷',
-  CAD:'🇨🇦', AUD:'🇦🇺', NZD:'🇳🇿', CHF:'🇨🇭', ALL:'🌐' };
+const CAL_FLAG = { USD: mlFlag('us'), EUR: mlFlag('eu'), GBP: mlFlag('gb'), JPY: mlFlag('jp'), CNY: mlFlag('cn'), KRW: mlFlag('kr'), KR: mlFlag('kr'),
+  CAD: mlFlag('ca'), AUD: mlFlag('au'), NZD: mlFlag('nz'), CHF: mlFlag('ch'), ALL: '🌐' };
 const CAL_BADGE = { USD:'us', EUR:'us', GBP:'us', CAD:'us', CHF:'us', AUD:'us', NZD:'us',
   JPY:'us', CNY:'us', KRW:'kr', KR:'kr', ALL:'' };
 
@@ -10533,9 +10552,9 @@ function bindInstallBanner() {
 /* ── 실시간 경제 뉴스 피드 (v4.2.4) ─────────────────────
    언론사 공개 RSS·REST를 브라우저에서 '직접' 받는다(프록시·rss2json 캐시 없음 → 지연 없음).
    · ⚡속보: 최근 60분 안에 들어온 모든 분류 기사(뉴스와이어 잡뉴스는 싣지 않는다)
-   · 🇰🇷국내: 뉴시스 경제·산업 RSS
+   · KR국내: 뉴시스 경제·산업 RSS
    · 🌎해외: CNBC Economy·World·Asia RSS + MarketWatch Top Stories
-   · 🪙코인: 블록미디어(워드프레스 REST)·AMBCrypto(REST)·Bitcoin.com News RSS
+   · 💰코인: 블록미디어(워드프레스 REST)·AMBCrypto(REST)·Bitcoin.com News RSS
    실제 응답만 표시하고 가짜·하드코딩 기사는 두지 않는다. */
 const NEWS_KEY = 'ml.news.2';
 const NEWS_TTL = 45000;                 // 탭 전환 쿨타임 45초
@@ -10570,9 +10589,9 @@ const NEWS = {
   cats: [
     { id: 'all', label: '전체' },
     { id: 'brk', label: '⚡ 속보' },
-    { id: 'kr', label: '🇰🇷 국내' },
+    { id: 'kr', label: mlFlag('kr') + ' 국내' },
     { id: 'global', label: '🌎 해외' },
-    { id: 'coin', label: '🪙 코인' },
+    { id: 'coin', label: mlIco('coin') + ' 코인' },
   ],
   prio: { kr: 1, global: 2, coin: 3, brk: 4 },   // 같은 기사가 여러 피드에 있으면 내용 분류(국내·해외·코인)를 남긴다
   sources: [
@@ -11779,7 +11798,7 @@ async function loadMktTrendRun(days) {
 }
 /* ═════════ v4.8.0 · 매매동향을 한눈에 — 고정 범례 · 큰 숫자 카드 · 보기 안내 ═════════
    사용자 피드백: 무슨 색이 누구인지, 지금 값이 얼마인지, '오늘'과 '일별'이 뭐가 다른지 모르겠다.
-   → 색은 **누가**(개인 🟡 · 외국인 🔴 · 기관 🔵), 위치·부호는 **방향**(0선 위/오른쪽 = 순매수)으로 통일한다. */
+   → 색은 **누가**(개인 노랑 · 외국인 🔴 · 기관 🔵), 위치·부호는 **방향**(0선 위/오른쪽 = 순매수)으로 통일한다. */
 function trWd(d) {
   const s = String(d || '');
   if (s.length < 8) return '';
@@ -11987,7 +12006,7 @@ function renderMktTrend() {
     if (be) { be.innerHTML = ''; be.hidden = true; }
     const cd = MKT_TREND.cftc;
     box.innerHTML = trSelRow()
-      + `<div class="ntsec" id="hCftcSec"><div class="nttitle"><b>🇺🇸 ${homeT('해외선물 CFTC 포지션')}</b><span>${homeT('CFTC 공식 · 주간 · 최근 12주')}</span></div>`
+      + `<div class="ntsec" id="hCftcSec"><div class="nttitle"><b>${mlFlag('us')} ${homeT('해외선물 CFTC 포지션')}</b><span>${homeT('CFTC 공식 · 주간 · 최근 12주')}</span></div>`
       + (cd && cd.ok ? cftcBodyHtml(cd, 'h') : `<div class="hempty">${MKT_TREND.cftcErr ? homeT('CFTC 포지션을 불러오지 못했어요') : homeT('CFTC 포지션을 불러오는 중…')}</div>`)
       + `</div>`;
     bindMktChips();
@@ -12456,7 +12475,7 @@ function renderFutTrend(it, d) {
       + `</section>`;
   } else if (sess === 'cftc') {
     const cd = MKT_TREND.cftc;
-    box.innerHTML = `<section class="trsec" id="dTrendSec"><div class="trsec-h"><b>🇺🇸 ${AI_TXT('해외선물 CFTC 포지션')}</b><span>${AI_TXT('CFTC 공식 · 주간 · 최근 12주')}</span></div>`
+    box.innerHTML = `<section class="trsec" id="dTrendSec"><div class="trsec-h"><b>${mlFlag('us')} ${AI_TXT('해외선물 CFTC 포지션')}</b><span>${AI_TXT('CFTC 공식 · 주간 · 최근 12주')}</span></div>`
       + futModeTabsHtml('cftc', 'data-fuvs')
       + (cd ? cftcBodyHtml(cd, 'd') : `<div class="trfail">${AI_TXT('CFTC 포지션을 불러오는 중…')}</div>`)
       + `</section>`;
@@ -12718,8 +12737,8 @@ function openNewsArticle(link, seed) {
 function escHtml(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
-/* ── v4.8.0 · 🇰🇷 한글 번역 토글 (해외 기사) ────────────────────────
-   영어 기사면 제목줄에 `🇰🇷 한글 번역` 이 보이고, 누르면 워커 POST /translate 로
+/* ── v4.8.0 · KR 한글 번역 토글 (해외 기사) ────────────────────────
+   영어 기사면 제목줄에 `KR 한글 번역` 이 보이고, 누르면 워커 POST /translate 로
    제목·본문 단락을 한국어로 바꿔 그린다. 다시 누르면 `🌐 원문 보기` 로 원문으로 돌아온다.
    번역 상태에서 📷 기사 카드 공유 를 누르면 번역된 제목·요약으로 카드를 만든다. */
 function artNeedTranslate(A) {
@@ -12737,7 +12756,7 @@ function artSyncTrBtn() {
   b.dataset.on = ART.trOn ? '1' : '0';
   b.dataset.busy = ART.trBusy ? '1' : '0';
   b.disabled = !!ART.trBusy;
-  b.textContent = ART.trBusy ? '🇰🇷 번역 중…' : (ART.trOn ? '🌐 원문 보기' : '🇰🇷 한글 번역');
+  b.textContent = ART.trBusy ? '번역 중…' : (ART.trOn ? '🌐 원문 보기' : '한글 번역');
   b.setAttribute('aria-pressed', ART.trOn ? 'true' : 'false');
 }
 function artPaint() {
@@ -16668,9 +16687,9 @@ function newsNeedKoTitle(t) {
 /* v4.8.9 · 캡처 제목 — 지금 고른 뉴스 필터(전체/국내/해외/코인/속보)에 맞는 TOP 랭킹 제목 */
 const CAP_NEWS_TOPIC = {
   all:    { icon: '🔥', label: '증시 핫뉴스' },
-  kr:     { icon: '🇰🇷', label: '국내 증시 핫뉴스' },
+  kr:     { icon: '🏠', label: '국내 증시 핫뉴스' },
   global: { icon: '🌍', label: '해외 증시 핫뉴스' },
-  coin:   { icon: '🪙', label: '코인 핫뉴스' },
+  coin:   { icon: '💰', label: '코인 핫뉴스' },
   brk:    { icon: '⚡', label: '실시간 속보' },
 };
 /* v4.8.9 · 기계 번역이 어색하게 옮기는 대표 금융 고유명사·표기를 가볍게 다듬는다(동기 치환 · 속도 영향 없음) */
@@ -16845,7 +16864,7 @@ async function capNewsImage() {
   const coinN = use.filter((r) => r.x.cat === 'coin').length;
   const trN = use.filter((r) => !!r.x._capKo).length;
   const multiN = use.filter((r) => r.cnt >= 2).length;
-  const modeChip = NEWS.filter === 'global' ? '🌍 해외 위주' : NEWS.filter === 'coin' ? '🪙 코인 위주'
+  const modeChip = NEWS.filter === 'global' ? '🌍 해외 위주' : NEWS.filter === 'coin' ? '💰 코인 위주'
     : NEWS.filter === 'brk' ? '⚡ 속보 위주' : '📊 시장핵심 위주';
   const chips = [{ t: tv(modeChip), accent: true }];
   if (trN) chips.push({ t: `🌐 ${tv('해외기사 한글번역')} ${trN}` });
@@ -17086,7 +17105,7 @@ function capHeatImage() {
   capF(ctx, 12.5, 800);
   let lgW = 0;
   for (const [lb] of legend) lgW += 16 + ctx.measureText(lb).width + (lgW ? 16 : 0);
-  const modeTxt = kr ? '🔴🔵 한국식' : '🟢🔴 미국식';
+  const modeTxt = kr ? '한국식' : '미국식';
   capF(ctx, 10.5, 800);
   const chipW = ctx.measureText(modeTxt).width + 16;
   let lx = W - pad - chipW - 18 - lgW;
@@ -18749,8 +18768,8 @@ const ML_HELP_ITEMS_V4102 = {
   minigame: helpItem(
     ['🎮 미니게임', '🎮 Minigame', '🎮 小游戏', '🎮 ミニゲーム'],
     ['잠깐 쉬어 가며 웃으시라고 공간마다 작은 미니게임을 하나씩 넣어 뒀어요!', 'A small minigame in each world so you can take a laugh break!', '每个空间都放了一个小游戏，休息时乐一乐！', 'ひと休みして笑ってもらえるよう、場所ごとに小さなミニゲームを1つずつ入れました！'],
-    ['예배당 📜 황금 말씀 함 · 법당 🥁 목탁 리듬 · 트레이딩룸 📈 5초 급등/급락 · 화성 🚀 로켓 발사 · 한강 🍜 황금 라면 · 🌴 하와이 🏄 서핑 파도 타기 · 📦 길바닥 🪙 동전 줍기예요. 미니게임은 일반 행동 버튼과 구분해 아래 카드에 모아 뒀어요.', 'Chapel 📜 Golden Word box · Temple 🥁 Moktak rhythm · Trading room 📈 5s up/down · Mars 🚀 Rocket launch · Han River 🍜 Golden ramen · 🌴 Hawaii 🏄 Surf the waves · 📦 Street 🪙 Grab the coins. They sit in the card below, apart from normal actions.', '礼拜堂📜黄金圣言盒·佛堂🥁木鱼节奏·交易室📈5秒涨跌·火星🚀火箭发射·汉江🍜黄金拉面·🌴夏威夷🏄冲浪过浪·📦街头🪙捡硬币。小游戏集中在下方卡片，与普通动作按钮分开。', '礼拝堂📜黄金みことば箱・仏堂🥁木魚リズム・トレードルーム📈5秒騰落・🚀火星ロケット発射・🌉漢江🍜黄金ラーメン・🌴ハワイ🏄サーフ波乗り・📦路上🪙コイン拾い。通常の行動ボタンと分けて下のカードにまとめました。'],
-    ['잘하면 내 3D 아바타 이름표 위에 황금 별(★)이 하나씩 붙어요(최대 7개 · 5개 이상은 전설 황금 오라 유지) — 법당은 🥁 목탁 리듬 5콤보, 예배당 📜 말씀 뽑기, 트레이딩룸 📈 5초 정답, 한강 🍜 라면 SSS·꼬들꼬들, 화성 🚀 궤도 성공, 🌴 하와이 🏄 서핑 5콤보, 📦 길바닥 🪙 동전 5콤보예요. 법당의 108배 버튼은 재미용이고 별 조건이 아니에요. 별은 이 기기에 저장돼요.', 'Do well and a golden star (★) appears above your 3D avatar name tag (max 7; 5+ keeps the legendary golden aura) — Temple: 5 combo in 🥁 Moktak rhythm · Chapel: 📜 draw a verse · Trading room: 📈 5s correct call · Han River: 🍜 ramen SSS/chewy · Mars: 🚀 reach orbit · 🌴 Hawaii: 🏄 5 surf combo · 📦 Street: 🪙 5 coin combo. The Temple 108-bows button is just for fun, not a star condition. Stars are saved on this device.', '玩得好，3D角色名牌上方会多一颗金星(★)（最多7颗 · 5颗以上保持传说金色光环）——佛堂：🥁木鱼节奏5连击 · 礼拜堂：📜抽取圣言 · 交易室：📈5秒猜对 · 汉江：🍜拉面SSS/劲道 · 火星：🚀抵达轨道 · 🌴夏威夷：🏄冲浪5连击 · 📦街头：🪙捡币5连击。佛堂108拜按钮只是娱乐，不是星星条件。星星保存在本设备。', 'うまくいくと3Dアバター名札の上に金色の星(★)が1つずつ付きます（最大7個・5個以上は伝説の金色オーラ維持）— 仏堂は🥁木魚リズム5コンボ、礼拝堂は📜みことばを引く、トレードルームは📈5秒正解、漢江は🍜ラーメンSSS・ちょうどいい食感、火星は🚀軌道到達、🌴ハワイは🏄サーフ5コンボ、📦路上は🪙コイン5コンボ。仏堂の108拝ボタンはお楽しみ用で星の条件ではありません。星はこの端末に保存されます。']),
+    ['예배당 📜 황금 말씀 함 · 법당 🥁 목탁 리듬 · 트레이딩룸 📈 5초 급등/급락 · 화성 🚀 로켓 발사 · 한강 🍜 황금 라면 · 🌴 하와이 🏄 서핑 파도 타기 · 📦 길바닥 💰 동전 줍기예요. 미니게임은 일반 행동 버튼과 구분해 아래 카드에 모아 뒀어요.', 'Chapel 📜 Golden Word box · Temple 🥁 Moktak rhythm · Trading room 📈 5s up/down · Mars 🚀 Rocket launch · Han River 🍜 Golden ramen · 🌴 Hawaii 🏄 Surf the waves · 📦 Street 💰 Grab the coins. They sit in the card below, apart from normal actions.', '礼拜堂📜黄金圣言盒·佛堂🥁木鱼节奏·交易室📈5秒涨跌·火星🚀火箭发射·汉江🍜黄金拉面·🌴夏威夷🏄冲浪过浪·📦街头💰捡硬币。小游戏集中在下方卡片，与普通动作按钮分开。', '礼拝堂📜黄金みことば箱・仏堂🥁木魚リズム・トレードルーム📈5秒騰落・🚀火星ロケット発射・🌉漢江🍜黄金ラーメン・🌴ハワイ🏄サーフ波乗り・📦路上💰コイン拾い。通常の行動ボタンと分けて下のカードにまとめました。'],
+    ['잘하면 내 3D 아바타 이름표 위에 황금 별(★)이 하나씩 붙어요(최대 7개 · 5개 이상은 전설 황금 오라 유지) — 법당은 🥁 목탁 리듬 5콤보, 예배당 📜 말씀 뽑기, 트레이딩룸 📈 5초 정답, 한강 🍜 라면 SSS·꼬들꼬들, 화성 🚀 궤도 성공, 🌴 하와이 🏄 서핑 5콤보, 📦 길바닥 💰 동전 5콤보예요. 법당의 108배 버튼은 재미용이고 별 조건이 아니에요. 별은 이 기기에 저장돼요.', 'Do well and a golden star (★) appears above your 3D avatar name tag (max 7; 5+ keeps the legendary golden aura) — Temple: 5 combo in 🥁 Moktak rhythm · Chapel: 📜 draw a verse · Trading room: 📈 5s correct call · Han River: 🍜 ramen SSS/chewy · Mars: 🚀 reach orbit · 🌴 Hawaii: 🏄 5 surf combo · 📦 Street: 💰 5 coin combo. The Temple 108-bows button is just for fun, not a star condition. Stars are saved on this device.', '玩得好，3D角色名牌上方会多一颗金星(★)（最多7颗 · 5颗以上保持传说金色光环）——佛堂：🥁木鱼节奏5连击 · 礼拜堂：📜抽取圣言 · 交易室：📈5秒猜对 · 汉江：🍜拉面SSS/劲道 · 火星：🚀抵达轨道 · 🌴夏威夷：🏄冲浪5连击 · 📦街头：💰捡币5连击。佛堂108拜按钮只是娱乐，不是星星条件。星星保存在本设备。', 'うまくいくと3Dアバター名札の上に金色の星(★)が1つずつ付きます（最大7個・5個以上は伝説の金色オーラ維持）— 仏堂は🥁木魚リズム5コンボ、礼拝堂は📜みことばを引く、トレードルームは📈5秒正解、漢江は🍜ラーメンSSS・ちょうどいい食感、火星は🚀軌道到達、🌴ハワイは🏄サーフ5コンボ、📦路上は💰コイン5コンボ。仏堂の108拝ボタンはお楽しみ用で星の条件ではありません。星はこの端末に保存されます。']),
   brake: helpItem(
     ['뇌동매매 브레이크', 'Impulse-trade brake', '冲动交易刹车', '衝動売買ブレーキ'],
     ['급하게 사고 싶거나 팔고 싶을 때 10초만 숨 고르시라고 만들었어요. 충동을 이기는 게 수익의 시작이니까요!', 'So you take 10 seconds to breathe when you feel the urge to buy or sell. Beating impulse is where profit begins!', '当你想冲动买或卖时，先深呼吸10秒。战胜冲动就是盈利的开始！', 'すぐ買いたい・売りたいと感じたとき、10秒だけ深呼吸してもらうために作りました。衝動に勝つのが利益の第一歩です！'],

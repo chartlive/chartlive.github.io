@@ -817,7 +817,7 @@ canvas.w480-pr-fx{ position:fixed; inset:0; width:100vw; height:100vh; pointer-e
   border-right:1px solid rgba(255,214,130,.6); border-bottom:1px solid rgba(255,214,130,.6);
 }
 
-/* 🕹 작은 반투명 가상 조이스틱 (3D 캔버스 왼쪽 아래) */
+/* 작은 반투명 가상 조이스틱 (3D 캔버스 왼쪽 아래) */
 .w480-pr-joy{
   position:absolute; left:12px; bottom:12px; width:78px; height:78px; border-radius:50%; z-index:4;
   background:radial-gradient(closest-side, rgba(255,220,140,.16), rgba(12,9,24,.52));
@@ -1144,7 +1144,7 @@ body:has(.w480-rk100-wrap) #capModal{ z-index:260 !important; }
 .w480-br-pickbtn:active{ transform:scale(.96); }
 
 /* ══════════════════════════════════════════════════════════════════════
-   v4.9.5 · 🏛 4대 성지 메타버스 — 공간 스위처 · 법당 · 트레이딩룸 · 한강
+   v4.9.5 · 4대 성지 메타버스 — 공간 스위처 · 법당 · 트레이딩룸 · 한강
    ══════════════════════════════════════════════════════════════════════ */
 .w480-sp-world{
   margin-top:11px; border-radius:16px; overflow:hidden;
@@ -1393,7 +1393,7 @@ body:has(.w480-rk100-wrap) #capModal{ z-index:260 !important; }
 .w480-game-x{ flex:0 0 auto; width:26px; height:26px; border-radius:9px; border:1px solid rgba(255,214,130,.4); background:rgba(255,255,255,.06); color:#ffe2a0; font-size:12px; font-weight:900; line-height:1; }
 .w480-game-sub{ margin:4px 0 7px; font-size:10px; line-height:1.4; color:rgba(244,234,210,.78); font-weight:650; word-break:keep-all; }
 .w480-rhythm-track{ position:relative; height:178px; border-radius:12px; overflow:hidden; background:radial-gradient(80% 70% at 50% 50%, rgba(255,190,90,.22), rgba(10,8,24,.68) 72%); border:1px solid rgba(255,214,130,.32); touch-action:manipulation; }
-/* v4.10.4 · 중앙 고정 연꽃(🪷) 타깃 링 — 내려오는 연꽃이 이 링과 겹치는 순간이 판정선 (가로줄 제거) */
+/* v4.10.4 · 중앙 고정 연꽃 타깃 링 — 내려오는 연꽃이 이 링과 겹치는 순간이 판정선 (가로줄 제거) */
 .w480-rhythm-target{ position:absolute; left:50%; top:50%; width:72px; height:72px; transform:translate(-50%,-50%); display:grid; place-items:center; pointer-events:none; z-index:1; }
 .w480-rhythm-ring{ position:absolute; inset:0; border-radius:50%; border:3px solid rgba(255,220,140,.95); box-shadow:0 0 18px rgba(255,200,90,.65), inset 0 0 14px rgba(255,200,90,.35); animation:w480RhythmPulse 1.6s ease-in-out infinite; }
 .w480-rhythm-ring::before{ content:''; position:absolute; inset:9px; border-radius:50%; border:1.5px dashed rgba(255,226,160,.55); }
@@ -1858,7 +1858,7 @@ a.linkrow{ text-decoration:none; color:inherit; }
 .w480-ad-empty{ padding:18px 8px; text-align:center; font-size:12px; color:#9a907c; }
 
 /* ══════════════════════════════════════════════════════════════════
-   v4.11.5 · 🌴 하와이(익절 해변) · 📦 길바닥(깡통촌) 3D 월드 + 🏄 서핑 파도 타기 · 🪙 동전 줍기
+   v4.11.5 · 🌴 하와이(익절 해변) · 📦 길바닥(깡통촌) 3D 월드 + 🏄 서핑 파도 타기 · 동전 줍기
    ══════════════════════════════════════════════════════════════════ */
 /* 🧭 7대 공간 탭 — 390px 에서 일곱 개가 다 보이고, 좁으면 가로 스크롤 + 우측 페이드 힌트 */
 .w480-sp-tabs{ gap:3px; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
@@ -1869,7 +1869,7 @@ a.linkrow{ text-decoration:none; color:inherit; }
   .w480-sp-tabs button{ font-size:9px; padding:0 2px; letter-spacing:-.6px; }
   .w480-sp-tabs button span{ font-size:9px; }
 }
-/* 🏄 서핑 파도 타기 · 🪙 동전 줍기 — HUD · 게이지 · 레인 */
+/* 🏄 서핑 파도 타기 · 동전 줍기 — HUD · 게이지 · 레인 */
 .w480-surf-hud, .w480-coin-hud{ display:flex; justify-content:space-between; align-items:center; gap:8px; margin:2px 0 2px; font-size:10.5px; font-weight:850; }
 .w480-surf-combo, .w480-coin-combo{ color:#ffe27a; }
 .w480-surf-miss, .w480-coin-miss{ color:#9fd8ff; letter-spacing:2px; }
@@ -2030,9 +2030,9 @@ html.acon-lock, html.acon-lock body{ overflow:hidden; }
 .acon-link small{ font-size:9.5px; font-weight:700; color:#9a907c; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 
 /* ══════════════════════════════════════════════════════════════════════
-   v4.11.7 · 🎨 최종 로고 · 🟢 3D 위 1줄 빠른 바 · 📷 무대 안 촬영 · 🧭 장소 줄 [날씨][캐릭터] · WebGL 안전
+   v4.11.7 · 🎨 최종 로고 · 3D 위 1줄 빠른 바 · 📷 무대 안 촬영 · 🧭 장소 줄 [날씨][캐릭터] · WebGL 안전
    ══════════════════════════════════════════════════════════════════════ */
-/* ① 트레이딩룸 3D 화면 바로 위 1줄 빠른 바 — [📈 주식 | 🪙 코인] · [🌙 밤 | ☀️ 낮] */
+/* ① 트레이딩룸 3D 화면 바로 위 1줄 빠른 바 — [📈 주식 | 코인] · [🌙 밤 | ☀️ 낮] */
 .w480-tr3-quickbar{
   flex-wrap:nowrap; align-items:center; gap:6px; min-width:0;
   padding:6px 8px 6px; border-top:0; border-bottom:1px solid rgba(241,196,90,.22);
@@ -2176,7 +2176,7 @@ html.acon-lock, html.acon-lock body{ overflow:hidden; }
 /* 독이 화면 맨 아래를 차지하므로 조이스틱·힌트는 이제 '무대' 안쪽 하단에만 자리한다 */
 .w480-sp-world.fs .w480-pr-joy{ bottom:14px; }
 .w480-sp-world.fs .w480-pr-3dhint{ bottom:10px; }
-/* 🪙 동전 줍기 패널·결과 바가 무대 아래를 쓰는 동안엔 조이스틱·힌트가 비켜난다(겹침 0) */
+/* 동전 줍기 패널·결과 바가 무대 아래를 쓰는 동안엔 조이스틱·힌트가 비켜난다(겹침 0) */
 .w480-sp-world.fs .w480-pr-3d.st-coin-on .w480-pr-joy,
 .w480-sp-world.fs .w480-pr-3d.st-coin-on .w480-pr-3dhint{ display:none !important; }
 /* ② 📍 장소 ▾ — 평소엔 일반 라벨, 전체화면에선 토글 필 */

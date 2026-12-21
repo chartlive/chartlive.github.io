@@ -7,7 +7,7 @@
 
    [공개 API · window.ML_V480]
      mountAiAssistant(container, ctx)  → handle   💬 홈 AI 증시 비서
-     mountFunWidgets(container, ctx)   → handle   🌊 한강 수온 + 🪙 김치프리미엄
+     mountFunWidgets(container, ctx)   → handle   🌊 한강 수온 + 💰 김치프리미엄
      mountHotRanking(container, ctx)   → handle   🔥 급등·거래대금 TOP 10
      mountMarketPoll(container, ctx)   → handle   🗳️ 내일 증시 1초 투표
      mountPlaza(container, ctx)        → handle   🎡 개미 놀이터 묶음 (대나무숲 + 뇌동 브레이크 + 사주 투자운)
@@ -45,7 +45,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '4.12.3';
+  const VERSION = '4.12.4';
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
   /* ── 전역 ctx ─────────────────────────────────────────── */
@@ -95,8 +95,8 @@
     /* v4.8.1 · 추천 칩 확장 (12개) */
     aiQ5: ['🔥 오늘 급등 TOP 5', '🔥 Top 5 gainers', '🔥 今日涨幅 Top 5', '🔥 本日の上昇 Top 5'],
     aiQ6: ['💰 거래대금 TOP 5', '💰 Top 5 by turnover', '💰 成交额 Top 5', '💰 売買代金 Top 5'],
-    aiQ7: ['🇺🇸 미증시·나스닥 어때?', '🇺🇸 US markets · Nasdaq?', '🇺🇸 美股·纳斯达克如何？', '🇺🇸 米国株・ナスダックは？'],
-    aiQ8: ['🪙 비트코인·김프', '🪙 Bitcoin · Kimchi premium', '🪙 比特币·泡菜溢价', '🪙 ビットコイン・キムチプレミアム'],
+    aiQ7: ['🌃 미증시·나스닥 어때?', '🌃 US markets · Nasdaq?', '🌃 美股·纳斯达克如何？', '🌃 米国株・ナスダックは？'],
+    aiQ8: ['💰 비트코인·김프', '💰 Bitcoin · Kimchi premium', '💰 比特币·泡菜溢价', '💰 ビットコイン・キムチプレミアム'],
     aiQ9: ['💵 환율 얼마야?', '💵 Exchange rates?', '💵 汇率多少？', '💵 為替は？'],
     aiQ10: ['💾 D램 현물가', '💾 DRAM spot price', '💾 DRAM现货价', '💾 DRAM現物価格'],
     aiQ11: ['📊 코스닥·선물 수급', '📊 KOSDAQ · futures flows', '📊 科斯达克·期货供需', '📊 コスダック・先物需給'],
@@ -107,7 +107,7 @@
     aiRkUpSay: ['오늘 가장 많이 오른 종목이에요. 추격 매수 전에 거래량과 재료를 꼭 확인하세요.', "Today's biggest gainers. Check volume and news before chasing.", '今日涨幅最大的个股。追高前请确认成交量与消息面。', '本日最も上昇した銘柄です。追い買い前に出来高と材料を確認しましょう。'],
     aiRkValSay: ['거래대금이 가장 큰 종목이에요. 돈이 몰리는 쪽이라 수급을 보기 좋아요.', 'Most-traded stocks by value. Money flows here — good for reading supply and demand.', '成交额最大的个股，资金聚集处，便于观察供需。', '売買代金が最も大きい銘柄です。資金が集まる所なので需給を見るのに良いです。'],
     aiLimitTag: ['상한가', 'limit-up', '涨停', 'ストップ高'],
-    aiUsT: ['🇺🇸 미증시', '🇺🇸 US markets', '🇺🇸 美股', '🇺🇸 米国株'],
+    aiUsT: ['🌃 미증시', '🌃 US markets', '🌃 美股', '🌃 米国株'],
     aiUsSay: ['전일 미국 증시 마감 기준이에요. 지수 등락과 함께 방향을 봐 주세요.', 'Levels from the latest US close. Watch the index moves together.', '以上一交易日美股收盘为准，请结合指数涨跌观察方向。', '直近の米国市場終値ベースです。指数の変動と合わせて方向を見てください。'],
     aiFxT: ['💵 환율', '💵 Exchange rates', '💵 汇率', '💵 為替'],
     aiFxSay: ['원/달러는 브라우저 실시간, 나머지는 앱 시세 기준이에요.', 'USD/KRW is live from the browser; the rest come from the app quotes.', '美元/韩元为浏览器实时报价，其余为应用行情。', 'ドル/ウォンはブラウザのリアルタイム、他はアプリの相場基準です。'],
@@ -124,7 +124,7 @@
     aiHelp3: ['급등주 · 거래대금 순위', 'Top gainers · turnover ranking', '涨幅榜·成交额榜', '値上がり・売買代金ランキング'],
     aiHelp4: ['일정 · 한강 · 뉴스 속보', 'Calendar · Han river · news', '日程·汉江·新闻快讯', '日程・漢江・ニュース速報'],
     aiFut: ['코스피200 선물', 'KOSPI 200 futures', '韩综指200期货', 'コスピ200先物'],
-    aiCoinsT: ['🪙 주요 코인', '🪙 Top coins', '🪙 主要币种', '🪙 主要コイン'],
+    aiCoinsT: ['💰 주요 코인', '💰 Top coins', '💰 主要币种', '💰 主要コイン'],
     aiCoinsSay: ['업비트 원화 시세예요. 김치프리미엄은 "김프"라고 물어보세요.', 'Upbit KRW prices. Ask "kimchi premium" for the Korea premium.', 'Upbit 韩元报价。想问泡菜溢价请问“泡菜溢价”。', 'Upbit ウォン相場です。キムチプレミアムは「キムチプレミアム」と聞いてください。'],
     qPrice: ['현재가', 'Last', '现价', '現在値'],
     qRsi: ['RSI(14)', 'RSI(14)', 'RSI(14)', 'RSI(14)'],
@@ -158,7 +158,7 @@
     calFive: ['5분 뒤 발표', 'in 5 min', '5分钟后公布', '5分後に発表'],
     calSoon: ['다음 일정', 'Next up', '接下来的日程', '次の予定'],
 
-    /* 🌊 한강 · 🪙 김프 */
+    /* 🌊 한강 · 💰 김프 */
     hgTitle: ['한강 수온', 'Han river temp', '汉江水温', '漢江の水温'],
     hgStation: ['측정 지점', 'Station', '观测点', '観測地点'],
     hgLine: ['지금 한강물 온도 {v}°C', 'Han river is {v}°C now', '汉江水温 {v}°C', '漢江の水温は {v}°C'],
@@ -285,7 +285,7 @@
     chSub: ['조이스틱으로 예배당을 거닐고 강단 앞에서 기도해요', 'Walk the chapel with the joystick and pray at the pulpit', '用摇杆在礼拜堂中漫步，在讲台前祈祷', 'スティックで礼拝堂を歩き、講壇の前で祈ろう'],
     chFull: ['전체화면', 'Fullscreen', '全屏', '全画面'],
     chClose: ['닫기', 'Close', '关闭', '閉じる'],
-    chHint: ['🕹 조이스틱 · WASD/방향키', '🕹 Joystick · WASD/Arrows', '🕹 摇杆 · WASD/方向键', '🕹 スティック・WASD/矢印'],
+    chHint: ['🎮 조이스틱 · WASD/방향키', '🎮 Joystick · WASD/Arrows', '🎮 摇杆 · WASD/方向键', '🎮 スティック・WASD/矢印'],
     chJoy: ['이동 조이스틱', 'Move joystick', '移动摇杆', '移動スティック'],
     chLoading: ['예배당을 준비하는 중…', 'Preparing the chapel…', '正在准备礼拜堂…', '礼拝堂を準備中…'],
     chFail: ['3D 예배당을 불러오지 못했어요', 'Could not load the chapel', '无法加载礼拜堂', '礼拝堂を読み込めませんでした'],
@@ -345,7 +345,7 @@
     chCapMyPray: ['나의 기도', 'My prayer', '我的祈祷', '私の祈り'],
     chCapNoPray: ['오늘도 평안한 마음으로 🙏', 'In peace today 🙏', '今天也怀着平安的心 🙏', '今日も平安な心で 🙏'],
     chCapBadge: ['교회 예배당', 'Church chapel', '教会礼拜堂', '教会礼拝堂'],
-    /* v4.9.5 · 🏛 4대 성지 메타버스 — 공간 스위처 · 법당 · 트레이딩룸 · 한강 */
+    /* v4.9.5 · 4대 성지 메타버스 — 공간 스위처 · 법당 · 트레이딩룸 · 한강 */
     spTabs: ['공간 이동', 'Move space', '切换空间', '空間移動'],
     spChurch: ['예배당', 'Chapel', '礼拜堂', '礼拝堂'],
     spTemple: ['법당', 'Temple', '佛堂', '仏堂'],
@@ -376,14 +376,14 @@
     tpMeditateOn: ['좌선 중 — 숨만 세고 있어요', 'Sitting — just counting breaths', '坐禅中 — 只数呼吸', '坐禅中 — 呼吸だけ数える'],
     tpMeditateOff: ['천천히 눈을 떴어요', 'Slowly opened my eyes', '慢慢睁开眼', 'ゆっくり目を開けた'],
     tpLantern: ['연등 밝히기', 'Light a lantern', '点亮灯笼', '提灯を灯す'],
-    tpLanternOn: ['연등 {n}개를 밝혔어요 🪷', '{n} lanterns lit 🪷', '点亮了 {n} 盏灯笼 🪷', '提灯を {n} 個 灯しました 🪷'],
+    tpLanternOn: ['연등 {n}개를 밝혔어요 🌸', '{n} lanterns lit 🌸', '点亮了 {n} 盏灯笼 🌸', '提灯を {n} 個 灯しました 🌸'],
     tpLanternCnt: ['연등 {n}/6', '{n}/6 lanterns', '灯笼 {n}/6', '提灯 {n}/6'],
-    tpLanternMax: ['연등이 모두 밝혀졌어요 🪷', 'All lanterns are lit 🪷', '灯笼全部点亮 🪷', '提灯が全部灯りました 🪷'],
+    tpLanternMax: ['연등이 모두 밝혀졌어요 🌸', 'All lanterns are lit 🌸', '灯笼全部点亮 🌸', '提灯が全部灯りました 🌸'],
     tpTap: ['탁 — 마음이 맑아집니다', 'Tok — the mind clears', '笃 — 心静了', '托 — 心が澄む'],
     tpCapFoot: ['연등 아래 108배 — 법당', '108 bows under the lanterns — temple', '灯笼下的108拜 — 佛堂', '提灯の下の108拝 — 仏堂'],
     /* 🖥️ 트레이딩룸 */
     trStock: ['📈 주식 모드', '📈 Stocks', '📈 股票模式', '📈 株式モード'],
-    trCoin: ['🪙 코인 모드', '🪙 Coins', '🪙 币圈模式', '🪙 コインモード'],
+    trCoin: ['💰 코인 모드', '💰 Coins', '💰 币圈模式', '💰 コインモード'],
     trSit: ['의자 앉기', 'Sit down', '坐下', '椅子に座る'],
     trBuy: ['풀매수!', 'All in!', '满仓！', '全力買い！'],
     trSell: ['손절!', 'Cut it!', '止损！', '損切り！'],
@@ -409,9 +409,9 @@
     tr3Window: ['창가 뷰', 'Window view', '窗边风景', '窓辺ビュー'],
     tr3Day: ['낮', 'Day', '白天', '昼'],
     tr3Night: ['밤', 'Night', '夜晚', '夜'],
-    /* v4.11.7 · 3D 화면 바로 위 1줄 빠른 바 [📈 주식 | 🪙 코인] · [🌙 밤 | ☀️ 낮] */
+    /* v4.11.7 · 3D 화면 바로 위 1줄 빠른 바 [📈 주식 | 💰 코인] · [🌙 밤 | ☀️ 낮] */
     tr3QuickStock: ['📈 주식', '📈 Stocks', '📈 股票', '📈 株式'],
-    tr3QuickCoin: ['🪙 코인', '🪙 Coins', '🪙 币', '🪙 コイン'],
+    tr3QuickCoin: ['💰 코인', '💰 Coins', '💰 币', '💰 コイン'],
     tr3Buy: ['풀매수!', 'ALL IN!', '满仓！', '全力買い！'],
     tr3Sell: ['손절!', 'Cut loss!', '止损！', '損切り！'],
     tr3Ramen: ['라면먹기', 'Ramen', '吃泡面', 'ラーメン'],
@@ -783,9 +783,9 @@
     tpBowl: ['싱잉볼', 'Singing bowl', '颂钵', 'シンギングボウル'],
     tpFloat: ['연등 날리기', 'Float a lantern', '放飞灯笼', '提灯を飛ばす'],
     tpPalms: ['합장', 'Join palms', '合掌', '合掌'],
-    tpIncenseBub: ['향 연기가 모락모락 🪔', 'Incense smoke curls up 🪔', '香烟袅袅🪔', 'お香の煙がゆらり🪔'],
+    tpIncenseBub: ['향 연기가 모락모락', 'Incense smoke curls up', '香烟袅袅', 'お香の煙がゆらり'],
     tpBowlBub: ['싱잉볼이 은은하게 울려요 🎵', 'The singing bowl rings softly 🎵', '颂钵悠悠回响🎵', 'シンギングボウルが優しく響く🎵'],
-    tpFloatBub: ['연등을 하늘로 띄웠어요 🪷', 'A lantern floats up to the sky 🪷', '灯笼飞向天空🪷', '提灯を空へ浮かべました🪷'],
+    tpFloatBub: ['연등을 하늘로 띄웠어요 🌸', 'A lantern floats up to the sky 🌸', '灯笼飞向天空🌸', '提灯を空へ浮かべました🌸'],
     tpPalmsBub: ['합장 — 마음을 가다듬어요 🙏', 'Palms joined — settling the mind 🙏', '合掌——静下心来🙏', '合掌——心を整えます🙏'],
     /* v4.10.2 · 버튼 라벨 중복 이모지 제거 — 아이콘은 버튼 마크업이 그린다 */
     tpRhythm: ['목탁 리듬', 'Moktak rhythm', '木鱼节奏', '木魚リズム'],
@@ -800,7 +800,7 @@
     tpRhythmPerfect: ['PERFECT!', 'PERFECT!', 'PERFECT!', 'PERFECT!'],
     tpRhythmGood: ['GOOD', 'GOOD', 'GOOD', 'GOOD'],
     tpRhythmMiss: ['MISS', 'MISS', 'MISS', 'MISS'],
-    tpRhythmM10: ['10콤보! 연등이 밝아져요 🪷', '10 combo! Lanterns light up 🪷', '10连击！灯笼亮起🪷', '10コンボ！提灯が灯る🪷'],
+    tpRhythmM10: ['10콤보! 연등이 밝아져요 🌸', '10 combo! Lanterns light up 🌸', '10连击！灯笼亮起🌸', '10コンボ！提灯が灯る🌸'],
     tpRhythmM30: ['30콤보!! 싱잉볼이 울려요 🎵', '30 combo!! The singing bowl rings 🎵', '30连击！！颂钵响起🎵', '30コンボ！！シンギングボウルが鳴る🎵'],
     tpRhythmM108: ['108콤보!!! 108배 완성 🙏', '108 combo!!! 108 bows complete 🙏', '108连击！！！108拜完成🙏', '108コンボ！！！108拝達成🙏'],
     /* 🌉 한강 리마스터 + 황금 라면 */
@@ -852,11 +852,11 @@
     marsLaunch: ['로켓 발사', 'Launch rocket', '火箭发射', 'ロケット発射'],
     marsJumpBub: ['중력이 약해요! 한 번에 높이 뛴다 🚀', 'Low gravity! Huge leaps 🚀', '重力很弱！轻轻一跳就很高🚀', '重力が弱い！大きく跳べる🚀'],
     marsRoverBub: ['화성 탐사 로버다… 귀엽네 🤖', 'The Mars rover… cute 🤖', '火星探测车……好可爱🤖', '火星探査ローバー…かわいい🤖'],
-    marsChuteBub: ['으아아 떡락 탈출 🪂', 'Whoa, bailing out 🪂', '啊啊啊 暴跌逃生🪂', 'うわああ 暴落脱出🪂'],
+    marsChuteBub: ['으아아 떡락 탈출', 'Whoa, bailing out', '啊啊啊 暴跌逃生', 'うわああ 暴落脱出'],
     marsRestBub: ['유리 돔 안은 따뜻하다… 🌱', 'The glass dome is warm… 🌱', '玻璃圆顶里很温暖……🌱', 'ガラスドームは暖かい…🌱'],
     marsOrbit: ['화성 궤도 도달 ×100배! 🚀', 'Mars orbit reached ×100! 🚀', '抵达火星轨道 ×100倍！🚀', '火星軌道到達 ×100倍！🚀'],
     marsOrbitSub: ['완벽한 점화 타이밍! 로켓이 하늘로 솟구쳤어요', 'Perfect ignition timing! The rocket soared', '点火时机完美！火箭冲上天空', '完璧な点火タイミング！ロケットが舞い上がった'],
-    marsCrash: ['5m 추락 (낙하산!) 🪂', 'Crashed at 5m (parachute!) 🪂', '5米坠落（降落伞！）🪂', '5m墜落（パラシュート！）🪂'],
+    marsCrash: ['5m 추락 (낙하산!)', 'Crashed at 5m (parachute!)', '5米坠落（降落伞！）', '5m墜落（パラシュート！）'],
     marsCrashSub: ['엔진 출력이 어긋났어요. 다시 도전!', 'Engine power off — try again!', '引擎推力没对上，再来一次！', 'エンジン出力がずれた。再挑戦！'],
     marsGameTtl: ['🚀 로켓 발사 타이밍 게임', '🚀 Rocket launch timing game', '🚀 火箭发射时机游戏', '🚀 ロケット発射タイミングゲーム'],
     marsGameSub: ['3·2·1 카운트다운 뒤 엔진 출력 게이지가 초록 존에 올 때 점화!', 'After 3·2·1, ignition when the engine gauge hits the green zone!', '3·2·1倒数后，推力指针到绿色区时点火！', '3・2・1カウントダウン後、出力ゲージが緑ゾーンに来たら点火！'],
@@ -906,7 +906,7 @@
     envVerse: ['📜 말씀 뽑기', '📜 Draw a verse', '📜 抽取圣言', '📜 みことばを引く'],
     envMoktak: ['🥁 목탁 치기', '🥁 Strike moktak', '🥁 敲木鱼', '🥁 木魚を鳴らす'],
     envBowl: ['🔔 싱잉볼 울리기', '🔔 Ring singing bowl', '🔔 敲颂钵', '🔔 シンギングボウル'],
-    envIncense: ['🪔 향 피우기', '🪔 Light incense', '🪔 点香', '🪔 お香を焚く'],
+    envIncense: ['향 피우기', 'Light incense', '点香', 'お香を焚く'],
     envBow: ['🙏 108배 절', '🙏 108 bows', '🙏 108拜', '🙏 108礼拝'],
     envRamen: ['🍜 라면 끓이기', '🍜 Cook ramyeon', '🍜 煮拉面', '🍜 ラーメンを作る'],
     envVending: ['🥤 자판기 캔커피', '🥤 Vending coffee', '🥤 自动贩卖机咖啡', '🥤 自販機コーヒー'],
@@ -916,12 +916,12 @@
     envBed: ['🛏️ 침대 눕기', '🛏️ Lie on bed', '🛏️ 躺床上', '🛏️ ベッドで寝る'],
     envSofa: ['🛋️ 소파·TV 보기', '🛋️ Sofa & TV', '🛋️ 沙发·TV', '🛋️ ソファ・TV'],
     envBar: ['🍜 미니바', '🍜 Mini bar', '🍜 迷你吧', '🍜 ミニバー'],
-    envWindow: ['🪟 창가 구경', '🪟 Window view', '🪟 窗边', '🪟 窓辺'],
+    envWindow: ['창가 구경', 'Window view', '窗边', '窓辺'],
     envLaunch: ['🚀 로켓 발사', '🚀 Launch rocket', '🚀 火箭发射', '🚀 ロケット発射'],
     envRover: ['🤖 로버 구경', '🤖 View rover', '🤖 看探测车', '🤖 ローバーを見る'],
     envDome: ['🌱 돔 휴식', '🌱 Dome rest', '🌱 圆顶休息', '🌱 ドームで休憩'],
     envGuess: ['📈 5초 급등급락 찍기', '📈 5s up/down guess', '📈 5秒涨跌竞猜', '📈 5秒騰落当て'],
-    envChute: ['🪂 낙하산 탈출', '🪂 Parachute escape', '🪂 降落伞逃生', '🪂 パラシュート脱出'],
+    envChute: ['낙하산 탈출', 'Parachute escape', '降落伞逃生', 'パラシュート脱出'],
     /* ═══ v4.10.2 · 📢 공지사항 / 패치노트 · 💬 말풍선 · 🏅 칭호 · 📸 스탬프 ═══ */
     noticeTitle: ['공지사항 · 패치노트', 'Notice · Patch notes', '公告 · 更新日志', 'お知らせ · パッチノート'],
     noticeRow: ['공지사항 · 패치노트', 'Notice · Patch notes', '公告 · 更新日志', 'お知らせ · パッチノート'],
@@ -937,7 +937,7 @@
     sayRamen: ['🍜 라면각', '🍜 Ramen time', '🍜 该吃面了', '🍜 ラーメン時'],
     sayAmen: ['🙏 아멘', '🙏 Amen', '🙏 阿门', '🙏 アーメン'],
     /* v4.11.1 · 🙏 5대 공간별 4번째 빠른 리액션 (공간에 맞게 자동 변경) */
-    saySungbul: ['🪷 성불', '🪷 Nirvana', '🪷 成佛', '🪷 成仏'],
+    saySungbul: ['🌸 성불', '🌸 Nirvana', '🌸 成佛', '🌸 成仏'],
     sayProfit: ['📈 익절각', '📈 Take profit', '📈 该止盈了', '📈 利確チャンス'],
     sayToTheMoon: ['🚀 투더문', '🚀 To the moon', '🚀 冲上月球', '🚀 トゥ・ザ・ムーン'],
     sayEndure: ['🌊 버티자', '🌊 Hold on', '🌊 撑住', '🌊 頑張ろう'],
@@ -974,7 +974,7 @@
     spNameTrading: ['트레이딩룸', 'Trading room', '交易室', 'トレードルーム'],
     spNameHangang: ['한강', 'Han River', '汉江', '漢江'],
     spNameMars: ['화성 가즈아 기지', 'Mars Gazua Base', '火星加油基地', '火星ガズア基地'],
-    /* ═══ v4.11.5 · 🌴 하와이(익절 해변) · 📦 길바닥(깡통촌) 3D 월드 + 🏄 서핑·🪙 동전 미니게임 ═══ */
+    /* ═══ v4.11.5 · 🌴 하와이(익절 해변) · 📦 길바닥(깡통촌) 3D 월드 + 🏄 서핑·💰 동전 미니게임 ═══ */
     spHawaii: ['하와이', 'Hawaii', '夏威夷', 'ハワイ'],
     spStreet: ['길바닥', 'Street', '街头', '路上'],
     spHawaiiTtl: ['🌴 하와이 익절 해변', '🌴 Hawaii Take-Profit Beach', '🌴 夏威夷止盈海滩', '🌴 ハワイ利確ビーチ'],
@@ -1028,7 +1028,7 @@
     stDrum: ['드럼통 쬐기', 'Warm by the drum', '烤油桶火', 'ドラム缶の火に当たる'],
     stCat: ['길냥이 쓰다듬기', 'Pet the stray cat', '撸流浪猫', '野良猫をなでる'],
     stCan: ['깡통 흔들기', 'Shake the can', '摇晃空罐', '空き缶を振る'],
-    stBoxBub: ['박스 하나만… 🫣', 'Just one box… 🫣', '只要一个纸箱…🫣', '箱ひとつだけで…🫣'],
+    stBoxBub: ['박스 하나만…', 'Just one box…', '只要一个纸箱…', '箱ひとつだけで…'],
     stPaperBub: ['춥다… 바닥이 차갑네 📰', 'S-so cold… the ground is freezing 📰', '好冷…地上好凉 📰', '寒っ…地面が冷たい 📰'],
     stNoodleBub: ['컵라면에 물 좀… 🍜', 'A little hot water for my cup… 🍜', '给杯面加点热水…🍜', 'カップ麺にお湯を…🍜'],
     stDrumBub: ['불이 낙이야… 🔥', 'This fire is my only joy… 🔥', '火是唯一的快乐…🔥', '火が最後の楽しみ…🔥'],
@@ -1041,13 +1041,13 @@
     envStDrum: ['🔥 드럼통 불', '🔥 Drum fire', '🔥 油桶火', '🔥 ドラム缶の火'],
     envStCat: ['🐱 길냥이', '🐱 Stray cat', '🐱 流浪猫', '🐱 野良猫'],
     envStNoodle: ['🍜 컵라면', '🍜 Cup ramen', '🍜 杯面', '🍜 カップ麺'],
-    /* 🪙 길바닥 미니게임 — 동전 줍기 */
+    /* 💰 길바닥 미니게임 — 동전 줍기 */
     stGameBtn: ['동전 줍기', 'Grab the coins', '捡硬币', 'コイン拾い'],
-    stGameTtl: ['🪙 동전 줍기', '🪙 Grab the coins', '🪙 捡硬币', '🪙 コイン拾い'],
+    stGameTtl: ['💰 동전 줍기', '💰 Grab the coins', '💰 捡硬币', '💰 コイン拾い'],
     stGameSub: ['반짝이는 동전이 손 존에 들어올 때 탭! 5콤보로 클리어', 'Tap when the shiny coin hits the hand zone! 5 combo to clear', '闪亮硬币进入手区时点击！5连击通关', '光るコインが手ゾーンに入ったらタップ！5コンボでクリア'],
-    stCoinTap: ['🪙 줍기!', '🪙 Grab!', '🪙 捡！', '🪙 拾う！'],
+    stCoinTap: ['💰 줍기!', '💰 Grab!', '💰 捡！', '💰 拾う！'],
     stCoinCombo: ['콤보 {n}/5', 'Combo {n}/5', '连击 {n}/5', 'コンボ {n}/5'],
-    stCoinClear: ['🪙 동전 줍기! 클리어!', '🪙 Coins collected! Clear!', '🪙 捡到硬币！通关！', '🪙 コイン回収！クリア！'],
+    stCoinClear: ['💰 동전 줍기! 클리어!', '💰 Coins collected! Clear!', '💰 捡到硬币！通关！', '💰 コイン回収！クリア！'],
     stCoinClearSub: ['한 줌 모았다 — 오늘 저녁은 컵라면 사리 추가', 'A handful collected — extra noodles tonight', '抓了一把——今晚泡面加面饼', 'ひと掴み集めた——今夜はカップ麺大盛り'],
     stCoinFail: ['💸 동전을 다 놓쳤어요', '💸 You dropped them all', '💸 硬币全掉了', '💸 コインを全部落とした'],
     stCoinFailSub: ['3번 놓쳤어요 — 다시 도전!', '3 misses — try again!', '漏了3次——再试一次！', '3回ミス——もう一度！'],
@@ -1286,7 +1286,7 @@
   function kstMins(t) { const d = kst(t); return d.getUTCHours() * 60 + d.getUTCMinutes(); }
   function kstWeekday(t) { return kst(t).getUTCDay(); }
   function isWeekend(t) { const d = kstWeekday(t); return d === 0 || d === 6; }
-  /* v4.11.8 · 🗓️ KST 주말(토·일) 판별 + 3D 메타버스 NPC 말풍선 주말 필터
+  /* v4.11.8 · KST 주말(토·일) 판별 + 3D 메타버스 NPC 말풍선 주말 필터
      · 주말엔 평일 장중 멘트(외인·기관·개장·월요일 오지마 등)를 빼고 주말 현실 멘트를 섞는다 */
   function isWeekendKST(t) { const d = kstWeekday(t); return d === 0 || d === 6; }
   const WEEKEND_ONLY_NPC_SAY = [
@@ -1499,7 +1499,7 @@
     return q;
   }
 
-  /* 🪙 김치프리미엄 = 업비트 원화가 ÷ 환율 ÷ 글로벌 달러가 - 1 */
+  /* 💰 김치프리미엄 = 업비트 원화가 ÷ 환율 ÷ 글로벌 달러가 - 1 */
   async function kimchi() {
     const ctxUsd = cval('usd', null);
     const [kr, us, fx] = await Promise.all([
@@ -2900,7 +2900,7 @@
   }
 
   /* ══════════════════════════════════════════════════════════════════
-     2. 🌊 한강 수온 + 🪙 김치프리미엄
+     2. 🌊 한강 수온 + 💰 김치프리미엄
      ══════════════════════════════════════════════════════════════════ */
   function mountFunWidgets(container, ctx) {
     if (ctx) setCtx(ctx);
@@ -2929,7 +2929,7 @@
     kc.className = 'w480-card w480-kc';
     kc.innerHTML = `
       <div class="w480-hd">
-        <span class="w480-ic">🪙</span>
+        <span class="w480-ic"><span class="ml-i ml-i-coin" aria-hidden="true"></span></span>
         <div class="w480-hd-t"><div class="w480-hd-b"><b>${esc(T('kcTitle'))}</b><button type="button" class="ml-help-btn" data-help="kimchi" aria-label="${esc(T('helpAria'))}">?</button></div><small>${esc(T('kcNote'))}</small></div>
         <button type="button" class="w480-mini w480-minicap" data-minicap="kimchi" aria-label="${esc(T('capBtn'))}" title="${esc(T('capBtn'))}">📷</button>
         <span class="w480-badge w480-kc-badge">—</span>
@@ -3812,11 +3812,16 @@
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.12.3';
+  const NOTICE_LATEST = '4.12.4';
   const NOTICE_LS = 'ml.noticeReadVer';
   /* v4.12.1 · 📢 공지사항 간소화 — 버전마다 큰 소식 2~4줄만, 쉬운 말로(개발 용어 0) · 4개국어 [한국어, English, 中文, 日本語] */
   const NOTICES = [
-    { ver: "v4.12.3", date: "2026.12.21", t: ["🇰🇷 국장 시세 깜빡임 수정 · NXT 실시간 배지 · 📅 경제 캘린더 실제치 복구", "🇰🇷 Korean stock prices steady · NXT live badges · 📅 Calendar actuals fixed", "🇰🇷 韩国股价不再跳动 · NXT实时标签 · 📅 经济日历实际值修复", "🇰🇷 韓国株の価格ちらつき修正 · NXTリアルタイムバッジ · 📅 経済カレンダー実績値の復旧"], it: [
+    { ver: "v4.12.4", date: "2026.12.21", t: ["📈 차트 현재가 줄 유지 · 🔧 PC 아이콘 깨짐 수정", "📈 Chart last-price line stays on · 🔧 PC icon boxes fixed", "📈 图表现价线保持显示 · 🔧 修复电脑图标方框", "📈 チャートの現在値ラインを維持 · 🔧 PCアイコンの文字化けを修正"], it: [
+      ["차트를 터치하거나 마우스를 올려 십자가로 가격을 볼 때도 현재가 점선과 오른쪽 가격표가 그대로 보여요.", "Touch or hover the chart to check a price on the crosshair — the last-price dotted line and right-hand price tag now stay visible.", "触摸或用鼠标在图表上查看十字线价格时，现价虚线和右侧价格标签也会一直显示。", "チャートをタッチしたりマウスを置いたりして十字線で価格を見ている間も、現在値の点線と右側の価格表示がそのまま残ります。"],
+      ["PC에서 이름 앞 아이콘이 네모 상자로 깨지던 곳을 모두 고쳤어요. 김치프리미엄·코인·국기 표시가 이제 어느 기기에서나 선명하게 보여요.", "Fixed every PC spot where the icon before a name showed up as an empty box. Kimchi premium, coin and country badges now look crisp on any device.", "电脑上名称前图标显示成方框的地方已全部修好。泡菜溢价、硬币和国家标记现在在任何设备上都清楚显示。", "PCで名前の前のアイコンが四角に化けていた箇所をすべて直しました。キムチプレミアム・コイン・国旗の表示がどの端末でもはっきり見えます。"],
+      ["휴대폰에서도 깨짐이나 줄바꿈 밀림 없이 똑같이 예쁘게 보여요.", "On phones everything stays just as pretty, with no broken boxes or shifted lines.", "手机上同样清晰美观，不会出现方框或错位。", "スマホでも文字化けや行のずれがなく、同じようにきれいに表示されます。"],
+    ] },
+    { ver: "v4.12.3", date: "2026.12.21", t: ["📈 국장 시세 깜빡임 수정 · NXT 실시간 배지 · 📅 경제 캘린더 실제치 복구", "📈 Korean stock prices steady · NXT live badges · 📅 Calendar actuals fixed", "📈 韩国股价不再跳动 · NXT实时标签 · 📅 经济日历实际值修复", "📈 韓国株の価格ちらつき修正 · NXTリアルタイムバッジ · 📅 経済カレンダー実績値の復旧"], it: [
       ["국장 주식 가격이 종가와 실시간을 오가며 깜빡이던 문제를 고쳤어요. 장전·시간외에는 NXT 배지로 표시돼요.", "Fixed Korean stock prices flickering between the close and live quotes. Pre/after-hours show an NXT badge.", "修复了韩国股票价格在收盘价与实时价之间来回跳动的问题。盘前和盘后显示NXT标签。", "韓国株の価格が終値とリアルタイムでちらつく問題を直しました。時間外はNXTバッジで表示します。"],
       ["경제 캘린더의 실제 발표 값이 다시 보여요. 장전에는 투자자 매매동향이 ‘장전’으로 표시돼요.", "Actual economic calendar results are back. Before the open, investor flows now show ‘Pre-market’.", "经济日历的实际公布值恢复显示。开盘前投资者买卖动向显示为“盘前”。", "経済カレンダーの実績値が再び表示されます。寄り付き前は投資家別売買動向を「プレマーケット」と表示します。"],
       ["지수 탭은 정규장 마감 기준 현물 지수, 선물 탭은 인베스팅 실시간 선물로 이름과 설명을 더 분명히 했어요.", "The Indices tab now clearly says cash index at regular-session close, separate from live Investing futures in the Futures tab.", "指数标签明确标注为正规交易时段收盘的现货指数，与期货标签的实时Investing期货区分开。", "指数タブは通常取引終値基準の現物指数、先物タブはInvestingのリアルタイム先物と分かりやすくしました。"],
@@ -3845,7 +3850,7 @@
       ["전체화면 왼쪽 위 📍 장소 ▾ 로 다른 장소로 바로 옮길 수 있어요.", "Tap 📍 Place ▾ at the top-left in fullscreen to jump to another room.", "全屏时点击左上角“📍 地点 ▾”即可切换到其他场景。", "全画面の左上「📍 場所 ▾」から別のスポットへすぐ移動できます。"],
       ["길바닥 밤하늘에 별과 먼 마을 불빛을 채웠어요.", "The Street night sky now has stars and distant city lights.", "街头夜空增添了星星和远处的灯光。", "路上の夜空に星と遠くの街明かりを加えました。"],
     ] },
-    { ver: "v4.11.8", date: "2026.12.20", t: ["🕹 조이스틱·카메라 부드럽게 · 📰 길바닥 눕기·큰절 · ⛶ 전체화면 개선", "🕹 Smoother joystick & camera · 📰 Street lie-down & bow · ⛶ fullscreen polish", "🕹 摇杆·镜头更顺滑 · 📰 街头躺下·叩首 · ⛶ 全屏优化", "🕹 スティック・カメラをなめらかに · 📰 路上で寝そべる・大礼 · ⛶ 全画面の改善"], it: [
+    { ver: "v4.11.8", date: "2026.12.20", t: ["🎮 조이스틱·카메라 부드럽게 · 📰 길바닥 눕기·큰절 · ⛶ 전체화면 개선", "🎮 Smoother joystick & camera · 📰 Street lie-down & bow · ⛶ fullscreen polish", "🎮 摇杆·镜头更顺滑 · 📰 街头躺下·叩首 · ⛶ 全屏优化", "🎮 スティック・カメラをなめらかに · 📰 路上で寝そべる・大礼 · ⛶ 全画面の改善"], it: [
       ["트레이딩룸에서 조이스틱을 어느 방향으로 밀어도 카메라가 덜 흔들려요.", "Pushing the Trading room joystick in any direction no longer swings the camera.", "交易室中向任意方向推动摇杆，镜头不再乱转。", "トレードルームでスティックをどの方向に倒してもカメラが揺れにくくなりました。"],
       ["길바닥 신문지 덮기는 길에 누워 자고, 🙏 구걸하기는 큰절을 해요.", "On Street, Newspaper blanket lies down to sleep and 🙏 Beg gives a deep bow.", "街头“盖报纸”会躺下睡觉，“🙏 乞讨”会行大礼。", "路上の「新聞紙をかぶる」は道に寝そべり、「🙏 物乞い」は深くお辞儀をします。"],
       ["전체화면을 게임처럼 정리하고, NPC들이 주말에는 다른 이야기를 건네요.", "Fullscreen is now laid out like a game, and NPCs have weekend lines.", "全屏布局更像游戏，NPC在周末会说不一样的话。", "全画面をゲーム風に整え、NPCは週末に違う話しかけをしてきます。"],
@@ -3864,10 +3869,10 @@
     { ver: "v4.11.5", date: "2026.12.20", t: ["🌴 하와이 · 📦 길바닥 3D 장소 추가 — 총 7곳!", "🌴 Hawaii and 📦 Street 3D rooms added — seven in total!", "🌴 夏威夷 · 📦 街头 3D场景新增——共7处！", "🌴 ハワイ・📦 路上の3Dスポット追加 — 合計7か所！"], it: [
       ["🌴 하와이 익절 해변 — 에메랄드 바다·파도·야자수·노을 바가 있어요.", "🌴 Hawaii take-profit beach — emerald sea, waves, palm trees and a sunset bar.", "🌴 夏威夷止盈海滩——碧绿大海、海浪、椰子树和日落酒吧。", "🌴 ハワイ利確ビーチ — エメラルドの海、波、ヤシの木、夕暮れのバー。"],
       ["📦 길바닥 깡통촌 — 박스 집·가로등·길냥이가 있는 밤 골목이에요.", "📦 Street shanty alley — a night lane with box homes, streetlights and stray cats.", "📦 街头穷窝——有纸箱屋、路灯和流浪猫的夜晚小巷。", "📦 路上のドカン村 — 段ボールの家、街灯、野良猫がいる夜の路地。"],
-      ["🏄 서핑 파도 타기·🪙 동전 줍기 미니게임이 새로 생겼어요.", "New minigames: 🏄 surf the waves and 🪙 pick up coins.", "新增🏄冲浪和🪙捡硬币小游戏。", "🏄波乗り・🪙コイン拾いのミニゲームが新登場。"],
+      ["🏄 서핑 파도 타기·💰 동전 줍기 미니게임이 새로 생겼어요.", "New minigames: 🏄 surf the waves and 💰 pick up coins.", "新增🏄冲浪和💰捡硬币小游戏。", "🏄波乗り・💰コイン拾いのミニゲームが新登場。"],
       ["📍 장소 탭이 7곳으로 늘었어요.", "The 📍 Place tabs now cover seven rooms.", "📍 地点标签增至7处。", "📍 場所タブが7か所に増えました。"],
     ] },
-    { ver: "v4.11.4", date: "2026.12.20", t: ["🎉 marketlive.kr 정식 오픈 · 🏛 3D 장소 업그레이드 · 🔠 글씨 크기", "🎉 marketlive.kr official launch · 🏛 3D rooms upgraded · 🔠 larger text", "🎉 marketlive.kr 正式上线 · 🏛 3D场景升级 · 🔠 字体加大", "🎉 marketlive.kr 正式オープン · 🏛 3Dスポット強化 · 🔠 文字サイズ"], it: [
+    { ver: "v4.11.4", date: "2026.12.20", t: ["🎉 marketlive.kr 정식 오픈 · 🏛️ 3D 장소 업그레이드 · 🔠 글씨 크기", "🎉 marketlive.kr official launch · 🏛️ 3D rooms upgraded · 🔠 larger text", "🎉 marketlive.kr 正式上线 · 🏛️ 3D场景升级 · 🔠 字体加大", "🎉 marketlive.kr 正式オープン · 🏛️ 3Dスポット強化 · 🔠 文字サイズ"], it: [
       ["공식 주소 https://marketlive.kr 로 정식 오픈했어요.", "We officially opened at https://marketlive.kr.", "正式启用官方网址 https://marketlive.kr 。", "公式アドレス https://marketlive.kr で正式オープンしました。"],
       ["예배당 오르간 연주·종소리·촛불·한강 종이배·불꽃놀이가 더 화려해졌어요.", "Church organ, bells, candles, river paper boats and fireworks are now livelier.", "礼拜堂管风琴、钟声、烛光、汉江纸船和烟花更加精彩。", "礼拝堂のオルガン、鐘、ろうそく、漢江の紙の舟、花火が華やかになりました。"],
       ["글씨를 한 단계 키우고, 시세 표시를 더 정확하고 알기 쉽게 다듬었어요.", "Text is one step larger, and quotes are shown more accurately and clearly.", "字体整体加大一档，行情显示更准确易懂。", "文字を一段階大きくし、相場表示をより正確で分かりやすく整えました。"],
@@ -3886,7 +3891,7 @@
       ["한국어·영어·중국어·일본어를 그대로 쓸 수 있고, 저장된 언어가 없으면 한국어로 시작해요.", "Use Korean, English, Chinese or Japanese. With no saved language, the app starts in Korean.", "可使用韩语、英语、中文、日语；未保存语言时默认韩语。", "韓国語・英語・中国語・日本語がそのまま使え、保存された言語がなければ韓国語で始まります。"],
       ["새 금색 앱 아이콘으로 통일했어요.", "A new gold app icon is used everywhere.", "统一使用新的金色应用图标。", "新しい金色のアプリアイコンに統一しました。"],
       ["뉴스 목록을 내려 보다 탭을 눌러도 보던 위치를 그대로 지켜요.", "Switching news tabs no longer jumps back to the top.", "浏览新闻列表时切换标签，不再跳回顶部。", "ニュース一覧を下まで見てからタブを押しても、見ていた位置を保ちます。"],
-      ["3D 장소마다 전용 리액션(🙏 아멘·🪷 성불·📈 익절각 등)이 생기고 화면이 깔끔해졌어요.", "Each 3D room has its own reaction (🙏 Amen, 🪷 Buddha, 📈 take profit and more) and a cleaner layout.", "每个3D场景都有专属回应（🙏 阿们、🪷 成佛、📈 止盈等），界面更清爽。", "3Dスポットごとの専用リアクション（🙏 アーメン・🪷 成仏・📈 利確など）ができ、画面もすっきりしました。"],
+      ["3D 장소마다 전용 리액션(🙏 아멘·🌸 성불·📈 익절각 등)이 생기고 화면이 깔끔해졌어요.", "Each 3D room has its own reaction (🙏 Amen, 🌸 Buddha, 📈 take profit and more) and a cleaner layout.", "每个3D场景都有专属回应（🙏 阿们、🌸 成佛、📈 止盈等），界面更清爽。", "3Dスポットごとの専用リアクション（🙏 アーメン・🌸 成仏・📈 利確など）ができ、画面もすっきりしました。"],
     ] },
     { ver: "v4.11.0", date: "2026.12.20", t: ["🌐 함께 즐기는 3D 공간 · 🔙 뒤로가기 개선 · ❓ 물음표 정렬", "🌐 shared 3D rooms with others · 🔙 back button improved · ❓ help icon aligned", "🌐 可与他人同玩的3D场景 · 🔙 返回键改进 · ❓ 问号对齐", "🌐 みんなで楽しむ3D空間 · 🔙 戻るボタン改善 · ❓ ヘルプアイコン整列"], it: [
       ["같은 3D 공간에 들어온 다른 접속자와 서로의 캐릭터·말풍선이 실시간으로 보여요.", "People in the same 3D room now see each other's characters and speech bubbles live.", "进入同一3D场景的其他用户可实时看到彼此的角色和气泡。", "同じ3D空間にいる他の利用者と、キャラクターや吹き出しがリアルタイムで見えます。"],
@@ -3905,7 +3910,7 @@
       ["가격이 바뀔 때 은은하게 빛나요.", "Prices give a soft glow when they change.", "价格变动时会柔和地闪烁。", "価格が変わるとやわらかく光ります。"],
       ["트레이딩룸 모니터에 원하는 종목을 직접 고를 수 있어요.", "Pick which items appear on the Trading room monitors.", "可自由选择交易室显示器上的股票。", "トレードルームのモニターに表示する銘柄を選べます。"],
     ] },
-    { ver: "v4.10.4", date: "2026.12.20", t: ["🪙 달러 기준 코인 시세 · 🪷 목탁 리듬 · ★ 이름표 별", "🪙 coin quotes in dollars · 🪷 lotus rhythm · ★ stars by your name", "🪙 美元计价币价 · 🪷 木鱼节奏 · ★ 名牌星星", "🪙 ドル建てコイン相場 · 🪷 木魚リズム · ★ 名前の星"], it: [
+    { ver: "v4.10.4", date: "2026.12.20", t: ["💰 달러 기준 코인 시세 · 🌸 목탁 리듬 · ★ 이름표 별", "💰 coin quotes in dollars · 🌸 lotus rhythm · ★ stars by your name", "💰 美元计价币价 · 🌸 木鱼节奏 · ★ 名牌星星", "💰 ドル建てコイン相場 · 🌸 木魚リズム · ★ 名前の星"], it: [
       ["코인을 원화와 달러 기준으로 오가며 볼 수 있어요.", "Switch coins between Korean won and US dollar quotes.", "币价可在韩元和美元之间切换查看。", "コインをウォン建てとドル建てで切り替えて見られます。"],
       ["미니게임 버튼을 크게 키우고, 목탁 리듬은 연꽃이 겹칠 때 두드려요.", "Minigame buttons are bigger, and in the rhythm game you tap when the lotus flowers meet.", "小游戏按钮加大，木鱼节奏在莲花重叠时点击。", "ミニゲームのボタンを大きくし、木魚リズムは蓮の花が重なった時に押します。"],
       ["미니게임 성공 개수만큼 내 이름표 위에 황금 별이 붙어요.", "Golden stars appear above your name for each minigame you clear.", "每通关一个小游戏，名牌上就多一颗金星。", "ミニゲームの成功数だけ、名前の上に金色の星が付きます。"],
@@ -3945,7 +3950,7 @@
       ["24시간·3일·7일 기간과 캔들 표시를 골라 볼 수 있어요.", "Choose 24h, 3-day or 7-day ranges and overlay candles.", "可选择24小时、3天、7天周期，并叠加K线。", "24時間・3日・7日の期間とローソク足の表示を選べます。"],
       ["기도 목록을 종교 중립적인 표현으로 다듬었어요.", "The prayer list now uses neutral wording.", "祈祷列表改用中性的表达。", "祈りのリストを宗教に偏らない表現に整えました。"],
     ] },
-    { ver: "v4.9.0~v4.9.7", date: "2026.12.19", t: ["🏛 3D 기도성전·법당·한강 · 미장 히트맵 · PC 와이드 화면", "🏛 3D Chapel, Temple, Han River · US heatmap · wide PC layout", "🏛 3D礼拜堂·佛堂·汉江 · 美股热力图 · PC宽屏", "🏛 3D礼拝堂・仏堂・漢江 · 米国ヒートマップ · PCワイド画面"], it: [
+    { ver: "v4.9.0~v4.9.7", date: "2026.12.19", t: ["🏛️ 3D 기도성전·법당·한강 · 미장 히트맵 · PC 와이드 화면", "🏛️ 3D Chapel, Temple, Han River · US heatmap · wide PC layout", "🏛️ 3D礼拜堂·佛堂·汉江 · 美股热力图 · PC宽屏", "🏛️ 3D礼拝堂・仏堂・漢江 · 米国ヒートマップ · PCワイド画面"], it: [
       ["PC 넓은 화면에 맞춘 대시보드와 당겨서 새로고침을 넣었어요.", "A dashboard built for wide PC screens, plus pull-to-refresh.", "新增适配PC宽屏的仪表盘和下拉刷新。", "PCの広い画面に合わせたダッシュボードと、引いて更新する操作を追加しました。"],
       ["3D 기도성전을 조이스틱과 전체화면으로 돌아다닐 수 있어요.", "Walk around the 3D Chapel with a joystick and fullscreen.", "可用摇杆和全屏在3D礼拜堂里走动。", "3D礼拝堂をスティックと全画面で歩き回れます。"],
       ["미국 시장을 섹터별 히트맵으로 보고, 주말 해외 추정가도 확인해요.", "View the US market by sector heatmap and weekend overseas estimates.", "以板块热力图查看美股，还能看周末海外估算价。", "米国市場をセクター別ヒートマップで見られ、週末の海外推定値も確認できます。"],
@@ -4049,7 +4054,7 @@
     { k: 'ramen',  ic: '🍜', key: 'cgRamen' },
     { k: 'rocket', ic: '🚀', key: 'cgRocket' },
     { k: 'surf',   ic: '🏄', key: 'cgSurf' },     /* v4.11.5 · 하와이 서핑 파도 타기 */
-    { k: 'coin',   ic: '🪙', key: 'cgCoin' },     /* v4.11.5 · 길바닥 동전 줍기 */
+    { k: 'coin',   ic: '💰', key: 'cgCoin' },     /* v4.11.5 · 길바닥 동전 줍기 */
   ];
   /* v4.10.2 ach(기존) → v4.10.4 클리어 키 호환 매핑 (108배는 미니게임 5종이 아니다) */
   const ACH_COMPAT = { ramenSSS: 'ramen', marsOrbit: 'rocket', streak3: 'guess' };
@@ -4971,7 +4976,7 @@
     [523.25, 659.25, 783.99, 1046.5].forEach((f) => spFxTone(ac, out, { freq: f * 0.5, type: 'triangle', gain: 0.05, a: 0.04, hold: 0.2, dur: 1.3, delay: 0.4 }));
     return true;
   }
-  /* 🙏 무릎 / 🪑 의자 — 부드러운 톡·착석음 */
+  /* 🙏 무릎 / 의자 — 부드러운 톡·착석음 */
   function spFxSoftThud(freq, gain) {
     const ac = spFxReady(); if (!ac) return false;
     const out = spFxOut(ac, 0.18);
@@ -4980,7 +4985,7 @@
     spFxNoise(ac, out, { freq: 420, type: 'lowpass', q: 0.8, gain: g0 * 0.5, a: 0.006, dur: 0.12 });
     return true;
   }
-  /* 🪵 목탁 — 밴드패스 공명 필터 + 나무 타격 어택 + 잔향 */
+  /* 목탁 — 밴드패스 공명 필터 + 나무 타격 어택 + 잔향 */
   function spMoktakSound() {
     const ac = spFxReady(); if (!ac) return false;
     const out = spFxOut(ac, 0.34);
@@ -4991,7 +4996,7 @@
     spFxTone(ac, out, { freq: 262, type: 'triangle', gain: 0.05, a: 0.005, dur: 0.18, slideTo: 210, delay: 0.11, filt: { type: 'bandpass', freq: 560, q: 4.0 } });
     return true;
   }
-  /* 🪷 연등 — 맑은 싱잉볼/범종 울림 */
+  /* 🌸 연등 — 맑은 싱잉볼/범종 울림 */
   function spLanternChime() {
     return spFxBellTone(784, { rev: 0.85, gain: 0.75, dur: 3.0, parts: [[1, 0.16, 2.8], [2.0, 0.11, 2.2], [2.76, 0.07, 1.7], [4.07, 0.04, 1.2], [5.4, 0.025, 0.9]] });
   }
@@ -5097,7 +5102,7 @@
     spFxNoise(ac, out, { freq: 900, to: 3200, type: 'bandpass', q: 1.2, gain: 0.03, a: 0.25, dur: 0.7, delay: 0.5 });
     return true;
   }
-  /* 🌡️ 물 온도 확인 — 물방울 퐁~ */
+  /* 물 온도 확인 — 물방울 퐁~ */
   function spFxDrip() {
     const ac = spFxReady(); if (!ac) return false;
     const out = spFxOut(ac, 0.5);
@@ -5856,7 +5861,7 @@
         ctx.beginPath(); ctx.moveTo(bx - u * 0.3, bodyTop + u * 0.16); ctx.lineTo(bx, bodyTop + u * 0.34); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(bx + u * 0.3, bodyTop + u * 0.16); ctx.lineTo(bx, bodyTop + u * 0.34); ctx.stroke();
       } else if (ss > 0.4) {
-        /* 🪑 앉아서 무릎 위에 손 */
+        /* 앉아서 무릎 위에 손 */
         ctx.beginPath(); ctx.moveTo(bx - u * 0.3, bodyTop + u * 0.16); ctx.lineTo(bx - u * 0.24, bodyTop + u * 0.5); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(bx + u * 0.3, bodyTop + u * 0.16); ctx.lineTo(bx + u * 0.24, bodyTop + u * 0.5); ctx.stroke();
       } else {
@@ -6897,7 +6902,7 @@
       const legSwing = sw * (1 - kk) * (1 - ss) * (1 - pp) * (1 - sg);
       rig.legL.rotation.x = legSwing + 1.3 * kk - (Math.PI / 2) * ss;
       rig.legR.rotation.x = -legSwing + 1.3 * kk - (Math.PI / 2) * ss;
-      /* 🙏 무릎 꿇기(-1.4) · 🪑 앉기(무릎 위 -0.55) · 🙌 할렐루야(양팔 높이 -π + 좌우 흔들) · 🎵 찬양(리듬 타며 번갈아 흔들기) */
+      /* 🙏 무릎 꿇기(-1.4) · 앉기(무릎 위 -0.55) · 🙌 할렐루야(양팔 높이 -π + 좌우 흔들) · 🎵 찬양(리듬 타며 번갈아 흔들기) */
       const praiseWave = Math.sin(t * 3.2 + ph) * 0.26 * pp;
       const armBase = -sw * 0.85 * (1 - kk) * (1 - ss) * (1 - pp) * (1 - sg) - 1.4 * kk - 0.55 * ss - (Math.PI * 0.96) * pp + praiseWave;
       const singL = (0.7 + 0.42 * singWave) * sg, singR = (0.7 - 0.42 * singWave) * sg;
@@ -7146,7 +7151,7 @@
         <button type="button" class="w480-actbtn" data-act="organ" aria-pressed="false">🎹 <span>${esc(T('chOrgan'))}</span></button>
         <button type="button" class="w480-actbtn w480-act-bell" data-act="bell" aria-pressed="false">🔔 <span>${esc(T('chBell'))}</span></button>
         <button type="button" class="w480-actbtn w480-act-vbox" data-act="verse" aria-pressed="false">📜 <span>${esc(T('chVerseBox'))}</span></button>
-        <button type="button" class="w480-actbtn" data-act="sit" aria-pressed="false">🪑 <span>${esc(T('chSit'))}</span></button>
+        <button type="button" class="w480-actbtn" data-act="sit" aria-pressed="false"><span class="ml-i ml-i-chair" aria-hidden="true"></span> <span>${esc(T('chSit'))}</span></button>
         <button type="button" class="w480-actbtn" data-act="praise" aria-pressed="false">🙌 <span>${esc(T('chPraise'))}</span></button>
         <button type="button" class="w480-actbtn" data-act="sing" aria-pressed="false">🎵 <span>${esc(T('chSing'))}</span></button>
         <button type="button" class="w480-actbtn w480-act-holy" data-act="holy" aria-pressed="false">🕊️ <span>${esc(T('chHoly'))}</span></button>
@@ -8137,7 +8142,7 @@
   }
 
   /* ══════════════════════════════════════════════════════════════════
-     v4.9.5 · 🏛 4대 성지 메타버스 — ⛪ 예배당 · ☸️ 법당 · 🖥️ 트레이딩룸 · 🌉 한강
+     v4.9.5 · 4대 성지 메타버스 — ⛪ 예배당 · ☸️ 법당 · 🖥️ 트레이딩룸 · 🌉 한강
      ─ 예배당(3D/2D)은 기존 mountPrayerChurch 를 그대로 쓰고, 나머지 세 공간은
        이 파일 안에서 직접 그린다(외부 라이브러리 0 · 서버 비용 0).
      ─ 공통: 상단 공간 스위처 · ⛶ 전체화면 · 📷 캡처 · 🔊/🔇,
@@ -8816,7 +8821,7 @@
     g.fillStyle = 'rgba(12,8,16,.62)'; g.fill();
     g.strokeStyle = 'rgba(255,214,130,.45)'; g.lineWidth = 1; g.stroke();
     g.fillStyle = '#ffe6b0'; g.fillText(chipTxt, w * 0.035 + u * 0.11, h * 0.04 + u * 0.215);
-    const lTxt = '🪷 ' + st.lit + ' / 6';
+    const lTxt = '🌸 ' + st.lit + ' / 6';
     g.font = '800 ' + (u * 0.17).toFixed(1) + 'px ' + FONT;
     const lw = g.measureText(lTxt).width + u * 0.22;
     spRound(g, w - w * 0.035 - lw, h * 0.04, lw, u * 0.30, u * 0.10);
@@ -9451,7 +9456,7 @@
         <div class="w480-game w480-rhythm" hidden>
           <div class="w480-game-hd"><b>🥁 <span class="w480-rhythm-ttl"></span></b><button type="button" class="w480-game-x w480-rhythm-x" aria-label="${esc(T('tpRhythmClose'))}">✕</button></div>
           <p class="w480-game-sub w480-rhythm-sub"></p>
-          <div class="w480-rhythm-track"><div class="w480-rhythm-target" aria-hidden="true"><i class="w480-rhythm-ring"></i><b class="w480-rhythm-core">🪷</b></div><div class="w480-rhythm-notes"></div><div class="w480-rhythm-judge"></div></div>
+          <div class="w480-rhythm-track"><div class="w480-rhythm-target" aria-hidden="true"><i class="w480-rhythm-ring"></i><b class="w480-rhythm-core"><span class="ml-i ml-i-lotus" aria-hidden="true"></span></b></div><div class="w480-rhythm-notes"></div><div class="w480-rhythm-judge"></div></div>
           <div class="w480-rhythm-foot"><span class="w480-rhythm-score"></span><button type="button" class="w480-game-quit w480-rhythm-quit" data-quit="1">${esc(T('gameQuit'))}</button><button type="button" class="w480-rhythm-hit">${esc(T('tpRhythmHit'))}</button></div>
           <div class="w480-rhythm-res" hidden><b></b><p></p><span class="w480-res-score w480-rhythm-res-score"></span><div class="w480-rhythm-res-act"><button type="button" class="w480-rhythm-again">${esc(T('mgAgain'))}</button><button type="button" class="w480-rhythm-close">${esc(T('tpRhythmClose'))}</button></div></div>
         </div>
@@ -9461,10 +9466,10 @@
       </div>
       <div class="w480-sp-ctl">
         <button type="button" class="w480-actbtn" data-tp="bow">🙏 <span>${esc(T('tpBow'))}</span></button>
-        <button type="button" class="w480-actbtn" data-tp="moktak">🪵 <span>${esc(T('tpMoktak'))}</span></button>
+        <button type="button" class="w480-actbtn" data-tp="moktak"><span class="ml-i ml-i-moktak" aria-hidden="true"></span> <span>${esc(T('tpMoktak'))}</span></button>
         <button type="button" class="w480-actbtn" data-tp="med">🧘 <span>${esc(T('tpMeditate'))}</span></button>
-        <button type="button" class="w480-actbtn" data-tp="lantern">🪷 <span>${esc(T('tpLantern'))}</span></button>
-        <button type="button" class="w480-actbtn" data-tp="incense">🪔 <span>${esc(T('tpIncense'))}</span></button>
+        <button type="button" class="w480-actbtn" data-tp="lantern"><span class="ml-i ml-i-lotus" aria-hidden="true"></span> <span>${esc(T('tpLantern'))}</span></button>
+        <button type="button" class="w480-actbtn" data-tp="incense"><span class="ml-i ml-i-incense" aria-hidden="true"></span> <span>${esc(T('tpIncense'))}</span></button>
         <button type="button" class="w480-actbtn" data-tp="bowl">🔔 <span>${esc(T('tpBowl'))}</span></button>
         <button type="button" class="w480-actbtn" data-tp="float">🎐 <span>${esc(T('tpFloat'))}</span></button>
         <button type="button" class="w480-actbtn" data-tp="palms">🤲 <span>${esc(T('tpPalms'))}</span></button>
@@ -9571,7 +9576,7 @@
     const rhResTtl = host.querySelector('.w480-rhythm-res b');
     const rhResSub = host.querySelector('.w480-rhythm-res p');
     const rhResScore = host.querySelector('.w480-rhythm-res-score');
-    /* ══ v4.10.4 · 🥁 목탁 리듬 리뉴얼 — 중앙 고정 연꽃(🪷) 타깃 링에 다가오는 연꽃이 겹칠 때 터치 ══
+    /* ══ v4.10.4 · 🥁 목탁 리듬 리뉴얼 — 중앙 고정 연꽃(🌸) 타깃 링에 다가오는 연꽃이 겹칠 때 터치 ══
        기존의 밋밋한 가로줄 타이밍 바는 없앴다. 타깃 중심 = 트랙 높이의 50%(RH_HIT),
        낙하 연꽃 중심이 타깃 중심과 겹치는 순간이 판정선이다. */
     const RHY = { on: false, running: false, ended: false, duration: 20, tEnd: 0, notes: [], score: 0, combo: 0, best: 0, hits: 0, misses: 0, spawnT: 0, judgeT: -9, judgeTxt: '', judgeCls: '', fxT: -9 };
@@ -9591,7 +9596,7 @@
     function rhPaintScore() { if (rhScore) rhScore.textContent = T('tpRhythmScore', { n: RHY.score, c: RHY.combo, b: RHY.best }); }
     function rhClearNotes() { RHY.notes.forEach((n) => { try { n.el.remove(); } catch (_) {} }); RHY.notes = []; }
     function rhSpawn(y0) {
-      const el = document.createElement('div'); el.className = 'w480-rnote'; el.textContent = '🪷';
+      const el = document.createElement('div'); el.className = 'w480-rnote'; el.innerHTML = '<span class="ml-i ml-i-lotus" aria-hidden="true"></span>';
       const y = isNum(num(y0)) ? Math.max(0, Math.min(1, num(y0))) : 0;
       el.style.top = (y * 100).toFixed(1) + '%';
       if (rhNotes) rhNotes.appendChild(el);
@@ -10519,7 +10524,7 @@
     spVignette(g, w, h, 0.5);
     /* 상단 칩 — 모드 라벨(왼쪽) + LIVE · HH:MM:SS 갱신 시각(오른쪽 · v4.9.9q) */
     g.font = '800 ' + (u * 0.16).toFixed(1) + 'px ' + FONT;
-    const lbl = (st.mode === 'coin' ? '🪙 ' : '📈 ') + T(st.mode === 'coin' ? 'trModeCoin' : 'trModeStock') + ' · ' + T('trNote');
+    const lbl = (st.mode === 'coin' ? '💰 ' : '📈 ') + T(st.mode === 'coin' ? 'trModeCoin' : 'trModeStock') + ' · ' + T('trNote');
     const lw = g.measureText(lbl).width + u * 0.16;
     spRound(g, w * 0.04, h * 0.015, lw, u * 0.19, u * 0.09);
     g.fillStyle = 'rgba(6,10,18,.72)'; g.fill();
@@ -10904,7 +10909,7 @@
     /* 헤더 */
     g.fillStyle = 'rgba(90,140,230,.2)'; g.fillRect(0, 0, w, h * 0.115);
     g.fillStyle = '#ffd27a'; g.font = '900 ' + Math.round(28 * k) + 'px ' + FONT;
-    g.fillText((mode === 'coin' ? '🪙 ' : '📈 ') + T(mode === 'coin' ? 'trModeCoin' : 'trModeStock') + ' · ' + T('spTradingTtl').replace('🖥️ ', ''), 20 * k, h * 0.08);
+    g.fillText((mode === 'coin' ? '💰 ' : '📈 ') + T(mode === 'coin' ? 'trModeCoin' : 'trModeStock') + ' · ' + T('spTradingTtl').replace('🖥️ ', ''), 20 * k, h * 0.08);
     g.fillStyle = '#7dffb0'; g.font = '900 ' + Math.round(24 * k) + 'px ' + FONT; g.textAlign = 'right';
     g.fillText('● LIVE ' + (liveAt ? kstHMS(liveAt) : '--:--:--'), w - 20 * k, h * 0.08); g.textAlign = 'left';
     /* 왼쪽 — 1번 종목 큰 차트 */
@@ -13606,7 +13611,7 @@
       }
     } catch (_) {}
     host.innerHTML = `
-      <!-- v4.11.7 · 3D 화면 바로 위 1줄 빠른 바 — [📈 주식 | 🪙 코인] · [🌙 밤 | ☀️ 낮] (기존 모드·테마 상태 단일 소스) -->
+      <!-- v4.11.7 · 3D 화면 바로 위 1줄 빠른 바 — [📈 주식 | 💰 코인] · [🌙 밤 | ☀️ 낮] (기존 모드·테마 상태 단일 소스) -->
       <div class="w480-sp-modes w480-tr3-modes w480-tr3-quickbar">
         <button type="button" class="w480-sp-mode on" data-mode="stock">${esc(T('tr3QuickStock'))}</button>
         <button type="button" class="w480-sp-mode" data-mode="coin">${esc(T('tr3QuickCoin'))}</button>
@@ -13650,7 +13655,7 @@
         <button type="button" class="w480-actbtn w480-tr3-zone" data-zone="bed" data-tr="sleep">🛏️ <span>${esc(T('tr3Bed'))}</span></button>
         <button type="button" class="w480-actbtn w480-tr3-zone" data-zone="sofa">🛋️ <span>${esc(T('tr3Sofa'))}</span></button>
         <button type="button" class="w480-actbtn w480-tr3-zone" data-zone="bar">🍜 <span>${esc(T('tr3Bar'))}</span></button>
-        <button type="button" class="w480-actbtn w480-tr3-zone" data-zone="window">🪟 <span>${esc(T('tr3Window'))}</span></button>
+        <button type="button" class="w480-actbtn w480-tr3-zone" data-zone="window"><span class="ml-i ml-i-window" aria-hidden="true"></span> <span>${esc(T('tr3Window'))}</span></button>
       </div>
       <div class="w480-sp-ctl w480-tr3-ctx" hidden>
         <button type="button" class="w480-actbtn" data-act="buy" data-tr="buy" data-for="desk">📈 <span>${esc(T('tr3Buy'))}</span></button>
@@ -13659,7 +13664,7 @@
         <button type="button" class="w480-actbtn" data-act="coffee" data-tr="coffee" data-for="desk">☕ <span>${esc(T('tr3Coffee'))}</span></button>
         <button type="button" class="w480-actbtn" data-act="tvpow" data-for="sofa">📺 <span>${esc(T('tr3TvOff'))}</span></button>
         <button type="button" class="w480-actbtn" data-act="tvstock" data-for="sofa">📈 <span>${esc(T('trModeStock'))}</span></button>
-        <button type="button" class="w480-actbtn" data-act="tvcoin" data-for="sofa">🪙 <span>${esc(T('trModeCoin'))}</span></button>
+        <button type="button" class="w480-actbtn" data-act="tvcoin" data-for="sofa"><span class="ml-i ml-i-coin" aria-hidden="true"></span> <span>${esc(T('trModeCoin'))}</span></button>
         <button type="button" class="w480-actbtn" data-act="bramen" data-for="bar">🍜 <span>${esc(T('tr3BarRamen'))}</span></button>
         <button type="button" class="w480-actbtn" data-act="besp" data-for="bar">☕ <span>${esc(T('tr3BarEsp'))}</span></button>
         <button type="button" class="w480-actbtn" data-act="bbeer" data-tr="drink" data-for="bar">🍺 <span>${esc(T('tr3BarBeer'))}</span></button>
@@ -13984,7 +13989,7 @@
     function syncChip() {
       if (!chipEl) return;
       if (monHasCustom()) { chipEl.textContent = '🖥️ ' + T('tr3ChipCustom'); return; }
-      chipEl.textContent = (st.mode === 'coin' ? '🪙 ' : '📈 ') + T(st.mode === 'coin' ? 'tr3ChipCoin' : 'tr3ChipStock');
+      chipEl.textContent = (st.mode === 'coin' ? '💰 ' : '📈 ') + T(st.mode === 'coin' ? 'tr3ChipCoin' : 'tr3ChipStock');
     }
     function pushRows() {
       const custom = monHasCustom();
@@ -14929,7 +14934,7 @@
       /* 안전 안내 칩 */
       if (rr > 1.0) {
         g.font = '800 ' + (u * 0.14).toFixed(1) + 'px ' + FONT;
-        const tag = '🛟 ' + T('hgNet') + ' · ' + T('hgAngel') + ' + ' + T('hgMonk');
+        const tag = T('hgNet') + ' · ' + T('hgAngel') + ' + ' + T('hgMonk');
         const tw2 = Math.min(w * 0.92, g.measureText(tag).width + u * 0.22);
         spRound(g, w * 0.035, h * 0.04, tw2, u * 0.30, u * 0.10);
         g.fillStyle = 'rgba(10,14,22,.78)'; g.fill();
@@ -14941,7 +14946,7 @@
     /* 수온 칩 */
     if (!st.railOn) {
       g.font = '800 ' + (u * 0.16).toFixed(1) + 'px ' + FONT;
-      const tag = '🌡 ' + (isNum(st.temp) ? st.temp.toFixed(1) + '℃' : '—');
+      const tag = '🌡️ ' + (isNum(st.temp) ? st.temp.toFixed(1) + '℃' : '—');
       const tw2 = g.measureText(tag).width + u * 0.22;
       spRound(g, w * 0.035, h * 0.04, tw2, u * 0.30, u * 0.10);
       g.fillStyle = 'rgba(8,12,22,.7)'; g.fill();
@@ -15996,7 +16001,7 @@
         loadTemp(true);
         st.tempPulseT = 1.6;
         spFxDrip();
-        if (isNum(st.temp)) toast('🌡 ' + T('hgTempNow', { t: st.temp.toFixed(1), where: st.tempWhere || '한강' }));
+        if (isNum(st.temp)) toast('🌡️ ' + T('hgTempNow', { t: st.temp.toFixed(1), where: st.tempWhere || '한강' }));
         else toast(T('hgTempFail'));
         say(isNum(st.temp) ? T('hgTempBub', { t: st.temp.toFixed(1) }) : T('hgTempFail'), 3.4);
       } else if (k === 'stare') {
@@ -16128,7 +16133,7 @@
       /* 안전 안내 칩 */
       const showChip = st.railOn && (W.time - st.railT > 1.0) && webgl;
       if (showChip) {
-        const chipTxt = '🛟 ' + T('hgNet') + ' · ' + T('hgAngel') + ' + ' + T('hgMonk');
+        const chipTxt = T('hgNet') + ' · ' + T('hgAngel') + ' + ' + T('hgMonk');
         if (railChip.textContent !== chipTxt) railChip.textContent = chipTxt;
         railChip.style.display = '';
         railChip.style.visibility = 'visible';
@@ -16734,7 +16739,7 @@
     const surfStand = mkBoard(['#ff8a3c', '#1fb5b0', '#ffe066'], 2.0); surfStand.position.set(HW_SURF.x - 0.2, 0.95, HW_SURF.z); surfStand.rotation.z = 0.12; scene.add(surfStand);
     const surfLay = mkBoard(['#3c7aff', '#ffe066', '#ff5a9a'], 1.9); surfLay.position.set(HW_SURF.x + 0.45, 0.36, HW_SURF.z - 0.25); surfLay.rotation.set(-0.35, 0.6, 1.45); scene.add(surfLay);
 
-    /* ── 🪢 해먹 (야자수 사이) ── */
+    /* ── 해먹 (야자수 사이) ── */
     const hamG = new THREE.Group(); hamG.position.set(5.3, 0, 2.0); scene.add(hamG);
     const hamGeo = new THREE.PlaneGeometry(2.0, 0.8, 12, 2);
     { const pa = hamGeo.attributes.position; for (let i = 0; i < pa.count; i++) { const u = (pa.getX(i) + 1.0) / 2.0; pa.setY(i, Math.sin(u * Math.PI) * -0.45 + 0.9); } hamGeo.computeVertexNormals(); }
@@ -17753,7 +17758,7 @@
      · 신문지 이불 · 깜빡이는 주황 가로등(빛 원뿔!) · 빗물 웅덩이/반사 · 쓰레기통·드럼통 불
      · 지나가는 귀여운 길냥이(꼬리 살랑) · 컵라면/빈 깡통 소품
      + NPC 4명 · 6액션(📦 박스 · 📰 신문지 · 🍜 컵라면 · 🔥 드럼통 · 🐱 길냥이 · 😭 깡통 흔들기)
-     + 🎮 미니게임 🪙 동전 줍기(5콤보 클리어 ★) · 🌧️ 하락장이면 빗줄기 더 굵고 슬픈 빗소리 강화
+     + 🎮 미니게임 💰 동전 줍기(5콤보 클리어 ★) · 🌧️ 하락장이면 빗줄기 더 굵고 슬픈 빗소리 강화
      ══════════════════════════════════════════════════════════════════ */
   /* v4.12.0 · 2× 확장 길바닥 깡통촌 — x 좌우(-12..12) · z 앞뒤(-1.6 .. 골목 끝 18.5) */
   const ST_BOUNDS = { xMin: -12.0, xMax: 12.0, zMin: -1.6, zMax: 18.5 };
@@ -18017,7 +18022,7 @@
 
     /* v4.11.9 · 컵라면 버튼 제거 후 남았던 컵라면·깡통 소품 상자 삭제 */
 
-    /* ── 🗑️ 쓰레기통 ── */
+    /* ── 쓰레기통 ── */
     const binG = new THREE.Group(); binG.position.set(3.65, 0, -0.05); scene.add(binG);
     { const body = new THREE.Mesh(C(0.34, 0.3, 0.95, 14), M.bin); body.position.y = 0.475; binG.add(body);
       const lid = new THREE.Mesh(C(0.37, 0.37, 0.07, 14), M.steel); lid.position.set(0.08, 0.99, 0); lid.rotation.z = -0.32; binG.add(lid); }
@@ -18170,7 +18175,7 @@
     /* ❤️ 길냥이 쓰다듬기 하트 */
     const hearts = [];
     for (let i = 0; i < 7; i++) { const hm = new THREE.SpriteMaterial({ map: glowT, color: 0xff6a9a, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }); const hs = new THREE.Sprite(hm); hs.scale.set(0.34, 0.34, 1); hs.visible = false; scene.add(hs); hearts.push({ s: hs, m: hm, ph: i / 7 }); }
-    /* 🪙 동전 샤워 파티클 */
+    /* 💰 동전 샤워 파티클 */
     const coinN = 30; const coinPos = new Float32Array(coinN * 3); for (let i = 0; i < coinN; i++) coinPos[i * 3 + 1] = -99;
     const coinGeo = new THREE.BufferGeometry(); coinGeo.setAttribute('position', new THREE.BufferAttribute(coinPos, 3));
     const coinTex = sp3Tex(THREE, 32, 32, (x) => { x.clearRect(0, 0, 32, 32); x.fillStyle = '#ffe27a'; x.beginPath(); x.arc(16, 16, 13, 0, Math.PI * 2); x.fill(); x.fillStyle = '#c8962a'; x.beginPath(); x.arc(16, 16, 8, 0, Math.PI * 2); x.fill(); x.fillStyle = '#fff2b0'; x.font = '900 12px ' + FONT; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('₩', 16, 17); });
@@ -18461,7 +18466,7 @@
           h.m.opacity = Math.sin(k * Math.PI) * 0.95;
           const hs = 0.22 + 0.16 * Math.sin(k * Math.PI); h.s.scale.set(hs, hs, 1);
         }
-        /* 🪙 동전 샤워 (동전 줍기 클리어) */
+        /* 💰 동전 샤워 (동전 줍기 클리어) */
         const coinAge = W.coinT >= 0 ? (t - W.coinT) : -1;
         if (coinAge >= 0 && coinAge < 4.2) {
           for (let i = 0; i < coinN; i++) {
@@ -18519,7 +18524,7 @@
     };
   }
 
-  /* ── 📦 길바닥 컨트롤러 — 6액션 + 🪙 동전 줍기(5콤보 클리어 ★) + 하락장 폭우 ── */
+  /* ── 📦 길바닥 컨트롤러 — 6액션 + 💰 동전 줍기(5콤보 클리어 ★) + 하락장 폭우 ── */
   function mountStreet(host, opts) {
     const o = opts || {};
     host.classList.add('w480-sp-scene');
@@ -18528,10 +18533,10 @@
         <canvas class="w480-pr-cv" aria-label="${esc(T('spStreetTtl'))}"></canvas>
         <div class="w480-pr-tags"></div>
         <div class="w480-game w480-coin" hidden>
-          <div class="w480-game-hd"><b>🪙 <span class="w480-coin-ttl"></span></b><button type="button" class="w480-game-quit w480-coin-quit">${esc(T('gameQuit'))}</button><button type="button" class="w480-game-x w480-coin-x" aria-label="${esc(T('close'))}">✕</button></div>
+          <div class="w480-game-hd"><b><span class="ml-i ml-i-coin" aria-hidden="true"></span> <span class="w480-coin-ttl"></span></b><button type="button" class="w480-game-quit w480-coin-quit">${esc(T('gameQuit'))}</button><button type="button" class="w480-game-x w480-coin-x" aria-label="${esc(T('close'))}">✕</button></div>
           <p class="w480-game-sub w480-coin-sub"></p>
           <div class="w480-coin-hud"><span class="w480-coin-combo"></span><span class="w480-coin-miss"></span></div>
-          <div class="w480-coin-lane"><div class="w480-coin-zone"></div><span class="w480-coin-ico">🪙</span></div>
+          <div class="w480-coin-lane"><div class="w480-coin-zone"></div><span class="w480-coin-ico"><span class="ml-i ml-i-coin" aria-hidden="true"></span></span></div>
           <div class="w480-coin-foot"><button type="button" class="w480-coin-tap"></button></div>
           <div class="w480-coin-res" hidden><b></b><p></p><span class="w480-res-score w480-coin-res-score"></span><div class="w480-coin-res-act"><button type="button" class="w480-coin-again">${esc(T('mgAgain'))}</button><button type="button" class="w480-coin-close">${esc(T('close'))}</button></div></div>
         </div>
@@ -18548,7 +18553,7 @@
         <button type="button" class="w480-actbtn" data-st="can">😭 <span>${esc(T('stCan'))}</span></button>
       </div>
       <div class="w480-sp-ctl">
-        <button type="button" class="w480-actbtn" data-st="coingame">🪙 <span>${esc(T('stGameBtn'))}</span></button>
+        <button type="button" class="w480-actbtn" data-st="coingame"><span class="ml-i ml-i-coin" aria-hidden="true"></span> <span>${esc(T('stGameBtn'))}</span></button>
       </div>`;
     const stageEl = host.querySelector('.w480-pr-3d');
     let cv = host.querySelector('canvas');
@@ -18628,7 +18633,7 @@
       });
     }
 
-    /* ══ 🪙 동전 줍기 — 굴러다니는 반짝이는 동전을 손 존에서 탭해 모으는 콤보 게임 (5콤보 클리어 ★) ══ */
+    /* ══ 💰 동전 줍기 — 굴러다니는 반짝이는 동전을 손 존에서 탭해 모으는 콤보 게임 (5콤보 클리어 ★) ══ */
     const coinEl = host.querySelector('.w480-coin');
     const coinIco = host.querySelector('.w480-coin-ico');
     const coinLane = host.querySelector('.w480-coin-lane');
@@ -18665,7 +18670,7 @@
       if (coinEl) { coinEl.classList.add('is-result'); coinEl.setAttribute('data-result', key); }
       const again = coinEl && coinEl.querySelector('.w480-coin-again');
       if (again) again.textContent = COIN.cleared ? T('mgAgain') : T('retry');
-      /* v4.12.0 · 결과 바가 이미 같은 문구를 보여주므로 중앙 흰색 토스트는 띄우지 않는다 — [🪙 동전 줍기] 버튼 위에 겹치던 문제 제거 */
+      /* v4.12.0 · 결과 바가 이미 같은 문구를 보여주므로 중앙 흰색 토스트는 띄우지 않는다 — [💰 동전 줍기] 버튼 위에 겹치던 문제 제거 */
       if (COIN.cleared) {
         W.coinT = W.time; W.act = 'cheer'; W.actT = 3.6; W.boxOn = false;
         say(T(key), 3.8); spFxFanfare(); spFxCoin(); spFxCoin();
@@ -19139,7 +19144,7 @@
       getPoi() { return poi.active; },
       chorus(kind) { return chorusRun(W, kind, view); },
       refreshAura() { try { if (view && view.setStars) view.setStars(spStarCount()); } catch (_) {} },
-      /* 🪙 검수·외부 제어 브리지 */
+      /* 💰 검수·외부 제어 브리지 */
       openCoinGame() { coinOpen(); },
       quitCoinGame() { coinQuit(); },
       closeCoinGame() { coinClose(); },
@@ -19727,7 +19732,7 @@
       <div class="w480-sp-ctl w480-mars-ctl">
         <button type="button" class="w480-actbtn" data-mars="jump">🦘 <span>${esc(T('marsJump'))}</span></button>
         <button type="button" class="w480-actbtn" data-mars="rover">🤖 <span>${esc(T('marsRover'))}</span></button>
-        <button type="button" class="w480-actbtn" data-mars="chute">🪂 <span>${esc(T('marsChute'))}</span></button>
+        <button type="button" class="w480-actbtn" data-mars="chute"><span class="ml-i ml-i-chute" aria-hidden="true"></span> <span>${esc(T('marsChute'))}</span></button>
         <button type="button" class="w480-actbtn" data-mars="rest">🌱 <span>${esc(T('marsRest'))}</span></button>
         <button type="button" class="w480-actbtn w480-mars-launchbtn" data-mars="launch">🚀 <span>${esc(T('marsLaunch'))}</span></button>
       </div>`;
@@ -20234,7 +20239,7 @@
     return api;
   }
   /* ══════════════════════════════════════════════════════════════════
-     🏛 공간 스위처 — ⛪ 예배당 · ☸️ 법당 · 🖥️ 트레이딩룸 · 🌉 한강
+     공간 스위처 — ⛪ 예배당 · ☸️ 법당 · 🖥️ 트레이딩룸 · 🌉 한강
      + ⛶ 전체화면 · 📷 캡처 · 🔊/🔇 공통 바
      ══════════════════════════════════════════════════════════════════ */
   function mountWorld(host, opts) {
@@ -23233,7 +23238,7 @@
           <button type="button" class="w480-btn sm" data-perm="1">${esc(T('alAsk'))}</button>
         </div>
         <div class="w480-al-fix" hidden>
-          <b>🛠 ${esc(T('alFixT'))}</b>
+          <b>🔧 ${esc(T('alFixT'))}</b>
           <ol>
             <li>${esc(T('alFix1'))}</li>
             <li>${esc(T('alFix2'))}</li>
@@ -23578,7 +23583,7 @@
         </div>
         <div class="w480-liq-tools">
           <div class="w480-seg w480-liq-seg" role="tablist">
-            <button type="button" role="tab" data-sym="BTC" class="on">🟠 BTC</button>
+            <button type="button" role="tab" data-sym="BTC" class="on"><span class="ml-dot orange" aria-hidden="true"></span> BTC</button>
             <button type="button" role="tab" data-sym="ETH">🔷 ETH</button>
           </div>
           <button type="button" class="w480-liq-helpbtn" data-liq-help aria-expanded="false" aria-controls="w480LiqHelp">${esc(T('liqHelpBtn'))} ▾</button>
@@ -24738,17 +24743,17 @@
   }
   /* ── 🔐 v4.11.6 · 풀화면 마켓라이브 관제센터 (#admin) — Supabase Auth 세션 그대로 · RLS 유지 ──
      진입: 설정 탭 맨 아래 v4.11.6 버전 숫자 5번 연속 탭 또는 https://marketlive.kr/#admin
-     구성: 📊 실시간 방문자 현황 · 💌 1초 메시지 인박스 · 🩺 시스템 헬스 체크 · 🚀 관리자 빠른 바로가기
+     구성: 📊 실시간 방문자 현황 · 💌 1초 메시지 인박스 · 시스템 헬스 체크 · 🚀 관리자 빠른 바로가기
      비밀번호는 코드에 넣지 않는다(로그인은 Supabase Auth signInWithPassword). */
   const ACON_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
   const ACON_LINKS = [
     ['📈', '구글 서치콘솔', 'GSC', 'https://search.google.com/search-console?resource_id=https://marketlive.kr/'],
-    ['🟩', '네이버 서치어드바이저', 'NAVER', 'https://searchadvisor.naver.com/'],
+    ['✅', '네이버 서치어드바이저', 'NAVER', 'https://searchadvisor.naver.com/'],
     ['🔎', 'Bing 웹마스터', 'BING', 'https://www.bing.com/webmasters/home'],
     ['⚡', 'Supabase', 'DB', 'https://supabase.com/dashboard/project/fvcoprscemoithxmksoo'],
     ['🌐', '가비아', '도메인', 'https://mysite.gabia.com/'],
     ['🐙', 'GitHub', 'chartlive', 'https://github.com/chartlive'],
-    ['𝕏', 'X', '@marketlive_kr', 'https://x.com/marketlive_kr'],
+    ['X', 'X', '@marketlive_kr', 'https://x.com/marketlive_kr'],
     ['▶️', '유튜브', '@marketlive_kr', 'https://www.youtube.com/@marketlive_kr'],
     ['📘', '페이스북 페이지', '마켓라이브', 'https://www.facebook.com/profile.php?id=61597505834386'],
   ];
@@ -24780,7 +24785,7 @@
     return `<div class="acon-grid">` +
       `<section class="acon-card acon-c-visit"><div class="acon-ch"><b>📊 실시간 방문자 현황</b><span class="acon-sub acon-vis-note"></span><button type="button" class="acon-rf" data-rf="visit">↻ 새로고침</button></div><div class="acon-visits"><div class="acon-empty">불러오는 중…</div></div><div class="acon-7d"></div></section>` +
       `<section class="acon-card acon-c-inbox"><div class="acon-ch"><b>💌 1초 메시지 인박스</b><span class="acon-sub acon-count"></span><button type="button" class="acon-rf" data-rf="fb">↻ 새로고침</button></div><ul class="w480-ad-list acon-list"><li class="w480-ad-empty">불러오는 중…</li></ul></section>` +
-      `<section class="acon-card acon-c-health"><div class="acon-ch"><b>🩺 시스템 헬스 체크</b><span class="acon-sub acon-h-note">원탭 실시간 점검</span><button type="button" class="acon-rf" data-rf="health">⚡ 전체 검사</button></div><div class="acon-hrows">${hrows}</div></section>` +
+      `<section class="acon-card acon-c-health"><div class="acon-ch"><b>⚙️ 시스템 헬스 체크</b><span class="acon-sub acon-h-note">원탭 실시간 점검</span><button type="button" class="acon-rf" data-rf="health">⚡ 전체 검사</button></div><div class="acon-hrows">${hrows}</div></section>` +
       `<section class="acon-card acon-c-links"><div class="acon-ch"><b>🚀 관리자 빠른 바로가기</b><span class="acon-sub">새 탭으로 열려요</span></div><div class="acon-links">${links}</div></section>` +
       `</div>`;
   }
@@ -24944,7 +24949,7 @@
         `<div class="w480-ad-acts acon-acts">` +
           `<button type="button" class="w480-ad-stat st-${st}" data-adstat="${esc(r.id)}" data-cur="${st}" data-next="${nxt}" title="${esc(T(FB_STATUS_KEY[nxt]))}">${esc(T(FB_STATUS_KEY[st]))} →</button>` +
           `<a class="w480-ad-reply" href="${esc(aconReplyHref(r))}">✉️ 빠른 답장</a>` +
-          `<button type="button" class="w480-ad-del" data-adel="${esc(r.id)}">🗑 ${esc(T('adDelete'))}</button>` +
+          `<button type="button" class="w480-ad-del" data-adel="${esc(r.id)}">🗑️ ${esc(T('adDelete'))}</button>` +
         `</div></li>`;
     }).join('') : `<li class="w480-ad-empty">${esc(T('adEmpty'))}</li>`;
     return (err ? `<li class="acon-errrow"><p class="w480-ad-err">${esc(err)}</p></li>` : '') + items;
@@ -24970,7 +24975,7 @@
     const noTable = res.status === 404 || /PGRST205|42P01|does not exist|Could not find the table/i.test(code + ' ' + String(res.error || ''));
     list.innerHTML = `<li class="w480-ad-empty">${esc(noTable ? T('adNoTable') : T('adNetFail'))}</li>`;
   }
-  /* 🗑·🔄 인박스 아이템 액션(상태 순환 · 2탭 삭제) */
+  /* 삭제·🔄 인박스 아이템 액션(상태 순환 · 2탭 삭제) */
   async function aconListClick(e) {
     const t = e.target; if (!t || !t.closest) return;
     const statB = t.closest('[data-adstat]');
@@ -24985,14 +24990,14 @@
     const delB = t.closest('[data-adel]');
     if (delB) {
       const id = delB.getAttribute('data-adel');
-      if (!delB.classList.contains('arm')) { delB.classList.add('arm'); delB.textContent = '⚠ ' + T('adConfirmDel'); setTimeout(() => { try { delB.classList.remove('arm'); delB.innerHTML = '🗑 ' + esc(T('adDelete')); } catch (_) {} }, 3000); return; }
+      if (!delB.classList.contains('arm')) { delB.classList.add('arm'); delB.textContent = '⚠ ' + T('adConfirmDel'); setTimeout(() => { try { delB.classList.remove('arm'); delB.innerHTML = '🗑️ ' + esc(T('adDelete')); } catch (_) {} }, 3000); return; }
       delB.disabled = true;
       const res = await fbFetch('/rest/v1/feedback?id=eq.' + encodeURIComponent(id), { method: 'DELETE', token: ADMIN.token, headers: { Prefer: 'return=minimal' } });
       if (res.ok) { ADMIN.rows = (ADMIN.rows || []).filter((r) => String(r.id) !== String(id)); const list = ACON.el && ACON.el.querySelector('.acon-list'); if (list) list.innerHTML = aconListHtml(''); }
       else { delB.disabled = false; try { toast(T('adDelFail'), 2000); } catch (_) {} }
     }
   }
-  /* ── 🩺 3) 시스템 헬스 체크 — 워커 · Supabase · OKX BTC-USDT · data/calendar.json ── */
+  /* ── 3) 시스템 헬스 체크 — 워커 · Supabase · OKX BTC-USDT · data/calendar.json ── */
   async function aconHealthOne(k) {
     const t0 = performance.now();
     let ok = false, detail = '';
@@ -25171,7 +25176,7 @@
       note = isNum(d.temp) ? T('hgLine', { v: fmt(d.temp, 1) }) : '';
       footNote = 'market-live-hangang';
     } else if (kind === 'kimchi') {
-      icon = '🪙'; title = T('kcTitle');
+      icon = '₩'; title = T('kcTitle');
       const pr = isNum(d.premium) ? d.premium : NaN;
       const up = !(pr < 0);
       sub = T(Math.abs(pr) < 0.05 ? 'kcPar' : up ? 'kcPrem' : 'kcRev');

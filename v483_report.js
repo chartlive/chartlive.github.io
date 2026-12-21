@@ -9,7 +9,7 @@
    ══════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '4.12.3';
+  var VERSION = '4.12.4';
   var WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
   var DEEPLINK = 'https://marketlive.kr/?nav=report';
   var CACHE_KEY = 'ml.v485.latest';
@@ -22,7 +22,7 @@
     pm:      { label: '국장 오후', icon: '⚡', market: 'kr', short: '국장오후', at: '평일 13:30', color: '#c084fc' },
     close:   { label: '국장 마감', icon: '🌇', market: 'kr', short: '국장마감', at: '평일 15:40', color: '#6d5efc' },
     uspre:   { label: '미장 장전', icon: '🌙', market: 'us', short: '미장장전', at: '한국 22:30 (서머 21:30)', color: '#0ea5e9' },
-    us1:     { label: '미장 전반', icon: '🇺🇸', market: 'us', short: '미장전반', at: '한국 01:30 (서머 00:30)', color: '#2563eb' },
+    us1:     { label: '미장 전반', icon: '🌃', market: 'us', short: '미장전반', at: '한국 01:30 (서머 00:30)', color: '#2563eb' },
     us2:     { label: '미장 후반', icon: '🔥', market: 'us', short: '미장후반', at: '한국 04:00 (서머 03:00)', color: '#ef4444' },
     usclose: { label: '미장 마감', icon: '🏁', market: 'us', short: '미장마감', at: '한국 06:15 (서머 05:15)', color: '#10b981' },
     urgent:  { label: '국장 급변', icon: '🚨', market: 'kr', short: '급변', at: '요청 시', color: '#dc2626' },
@@ -982,7 +982,7 @@
   }
   /* v4.8.11 · 카드 이미지 — 단 1장 고화질 2단 대시보드(1440px 폭 · 세로 1,900px 이하 권장 · 절대 2,048px 이하).
      · 상단 헤더(타임 뱃지·기준 시각) + 핵심 지표 4×2 + 좌우 2단 대시보드(각 656px) + 🎯 한 줄 전략 + 푸터
-     · 좌: 📌 한눈에 보기 / 🇰🇷 국내 증시 & 수급 / 🇺🇸 간밤 미 증시 & 선물
+     · 좌: 📌 한눈에 보기 / KR 국내 증시 & 수급 / US 간밤 미 증시 & 선물
      · 우: 💾 반도체 & 시간외 시장 / 💱 환율·금리·원자재·코인 / 📅 주요 일정 & 헤드라인 TOP 3
      · 두 칼럼 높이를 재서(Math.max) 그 아래에 전략·푸터를 붙이고, 1,900px을 넘으면 요약·시간외·일정·헤드라인 개수를 자동으로 줄인다. */
   function buildCardCanvases(rep) {
@@ -1166,7 +1166,7 @@
         ly += 10;
       }
 
-      /* 2) 🇰🇷 국내 증시 & 수급 */
+      /* 2) KR 국내 증시 & 수급 */
       if (domRows.length || flowRows.length) {
         p.text(lx, ly + 28, '📈 국내 증시 & 수급', F(850, 28), BLUE); ly += 44;
         if (domRows.length) {
@@ -1208,7 +1208,7 @@
         }
       }
 
-      /* 3) 🇺🇸 간밤 미 증시 & 선물 */
+      /* 3) US 간밤 미 증시 & 선물 */
       var usRows = usIdx.concat(usFut);
       if (usRows.length) {
         p.text(lx, ly + 28, meta.market === 'us' ? '🌙 미 증시 마감 & 선물' : '🌙 간밤 미 증시 & 선물', F(850, 28), BLUE); ly += 44;
