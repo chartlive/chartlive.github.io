@@ -9,7 +9,8 @@
    ══════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '4.12.12';
+  var VERSION = '4.12.13';
+  var ICO = function (n, c, s) { return window.__ML_SVG ? window.__ML_SVG(n, c, s) : ''; };
   var WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
   var DEEPLINK = 'https://marketlive.kr/?nav=report';
   var CACHE_KEY = 'ml.v485.latest';
@@ -196,14 +197,14 @@
       + '<div class="w483-m-top">'
       + '  <span class="w483-m-brand" id="reportTitle">📰 마켓라이브 시황 리포트</span>'
       + '  <span class="w483-m-date" id="reportDateLbl"></span>'
-      + '  <button type="button" class="w483-x" id="reportClose" aria-label="닫기">✕</button>'
+      + '  <button type="button" class="w483-x" id="reportClose" aria-label="닫기">' + ICO('close', '', 15) + '</button>'
       + '</div>'
       + '<div class="w483-tabs" role="tablist" aria-label="리포트 타임">' + tabs + '</div>'
       + '<div class="w483-dates" id="reportDates" aria-label="최근 발행 리포트"></div>'
       + '<div class="w483-scroll" id="reportBody"></div>'
       + '<div class="w483-acts">'
       + '  <button type="button" class="w483-act primary" id="reportCopy">📋 단톡방 텍스트 복사</button>'
-      + '  <button type="button" class="w483-act" id="reportCard">📷 카드 이미지 저장/공유</button>'
+      + '  <button type="button" class="w483-act ml-icbtn" id="reportCard">' + ICO('cam', '', 14) + ' 카드 이미지 저장/공유</button>'
       + '  <button type="button" class="w483-act" id="reportLink">🔗 링크 공유</button>'
       + '</div>';
     document.body.appendChild(back);

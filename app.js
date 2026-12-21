@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.12.12';   /* v4.11.6 · 🌃 시그니엘 60층 실사 한강 파노라마 + 창밖 모션·장중 날씨·3D 시차 + 🌃 창밖 뷰 보기 · 🔐 풀화면 관제센터(#admin) · 📷 홈 카드 미니 캡처 5곳 */   /* v4.11.4 · 🌐 marketlive.kr 전수 교체(정식 오픈 슬림 배너) · ⚙️ 설정 문의 카드 이동+관리자 숨김 · 🔠 보통 글씨 한 단계 확대 · 🛡️ P0 데이터 신뢰 수정(코스피200 선물 기준·휴장 배지·이상값 주의·뉴스 건수·추천 관심종목) */
+const VERSION = 'v4.12.13';   /* v4.11.6 · 🌃 시그니엘 60층 실사 한강 파노라마 + 창밖 모션·장중 날씨·3D 시차 + 🌃 창밖 뷰 보기 · 🔐 풀화면 관제센터(#admin) · 📷 홈 카드 미니 캡처 5곳 */   /* v4.11.4 · 🌐 marketlive.kr 전수 교체(정식 오픈 슬림 배너) · ⚙️ 설정 문의 카드 이동+관리자 숨김 · 🔠 보통 글씨 한 단계 확대 · 🛡️ P0 데이터 신뢰 수정(코스피200 선물 기준·휴장 배지·이상값 주의·뉴스 건수·추천 관심종목) */
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 /* v4.12.10 · 짧은 슬롯(홈 퀵카드·상세 부제 등)용 — it.short 가 있으면 그것 (예: US 500 · CFD) */
@@ -41,6 +41,8 @@ function cfdSrcTxt(q) { return `${CFD_TXT()} · ${q && q.ts ? hmsKst(q.ts) : '�
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');
 /* v4.12.4 · PC 엑스박스(미지원 이모지) 전수 수정 — 인라인 SVG 아이콘·국기 배지 */
 const mlIco = (name) => `<span class="ml-i ml-i-${name}" aria-hidden="true"></span>`;
+/* v4.12.13 · 공용 인라인 SVG 아이콘 — 단일 굵기 1.8px (v480_widgets.js 의 window.__ML_SVG) */
+const mlSvg = (n, c, s) => (window.__ML_SVG ? window.__ML_SVG(n, c, s) : '');
 const mlFlag = (cc) => `<span class="ml-flag ${cc}" aria-hidden="true"></span>`;
 
 /* ── 카테고리 ─────────────────────────────────────────── */
@@ -1765,9 +1767,9 @@ function coinBarHtml() {
     </div>
     <div class="etfsearch">
       <div class="searchbox">
-        <svg class="si" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <svg class="si" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 16l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
         <input id="coinQ" type="search" value="${escAttr(q)}" placeholder="${escAttr('코인 이름·티커·초성 검색 (예: 비트코인, BTC, ㅂㅌ)')}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="코인 검색" />
-        <button class="clearbtn" id="coinQClear" type="button" aria-label="지우기"${q ? '' : ' hidden'}>✕</button>
+        <button class="clearbtn" id="coinQClear" type="button" aria-label="지우기"${q ? '' : ' hidden'}>${mlSvg('close', '', 13)}</button>
       </div>
     </div>`;
 }
@@ -2034,9 +2036,9 @@ function etfBarHtml() {
     </div>
     <div class="etfsearch">
       <div class="searchbox">
-        <svg class="si" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <svg class="si" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 16l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
         <input id="etfQ" type="search" value="${escAttr(q)}" placeholder="ETF 이름·코드 검색 (예: KODEX, TIGER, S&P, 반도체, 배당)" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="ETF 검색" />
-        <button class="clearbtn" id="etfQClear" type="button" aria-label="지우기"${q ? '' : ' hidden'}>✕</button>
+        <button class="clearbtn" id="etfQClear" type="button" aria-label="지우기"${q ? '' : ' hidden'}>${mlSvg('close', '', 13)}</button>
       </div>
     </div>`;
 }
@@ -2396,9 +2398,9 @@ function stkBarHtml() {
     </div>
     <div class="etfsearch">
       <div class="searchbox">
-        <svg class="si" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <svg class="si" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 16l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
         <input id="stkQ" type="search" value="${escAttr(q)}" placeholder="${escAttr(ph)}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="주식 검색" />
-        <button class="clearbtn" id="stkQClear" type="button" aria-label="지우기"${q ? '' : ' hidden'}>✕</button>
+        <button class="clearbtn" id="stkQClear" type="button" aria-label="지우기"${q ? '' : ' hidden'}>${mlSvg('close', '', 13)}</button>
       </div>
     </div>`;
 }
@@ -3385,7 +3387,7 @@ function ovCardHtml() {
         ${mlHelpBtn('ovref')}
         <span class="ov-ph ${ph.key}">${escHtml(ovS(ph.key))}</span>
         <button class="ov-tg" type="button" data-ovtg="1" aria-expanded="${open ? 'true' : 'false'}">${escHtml(ovS(open ? 'collapse' : 'expand'))}</button>
-        <button class="capbtn ov-cap" type="button" data-ovcap="1" aria-label="${escAttr(ovS('cap'))}">📷 ${escHtml(ovS('cap'))}</button>
+        <button class="capbtn ov-cap" type="button" data-ovcap="1" aria-label="${escAttr(ovS('cap'))}">${mlSvg('cam', '', 14)} ${escHtml(ovS('cap'))}</button>
       </div>
       <div class="ov-badges"><span class="ov-badge">${escHtml(ovS('badge'))}</span><span class="ov-badge est">${escHtml(ovS(ph.weekend ? 'weekendEst' : ph.key === 'open' ? 'openEst' : 'nightEst'))}</span>${sub ? `<span class="ov-sub">${escHtml(sub)}</span>` : ''}</div>
       <p class="ov-diff" id="ovDiffFut">${escHtml(ovDiffFutTxt())}</p>
@@ -4031,13 +4033,13 @@ function ovChartCardHtml() {
           ${OV_TF_KEYS.map((k) => `<button type="button" data-r="${k}" class="${CH.range === k ? 'on' : ''}">${escHtml(ovTfName(k))}</button>`).join('')}
         </div>
         <div class="ovs-ctools">
-          <button type="button" id="chartCap" class="chartcap-first" data-cap="chart" aria-label="차트 캡처" title="차트 캡처">📷</button>
-          <button type="button" id="chartPort" class="cfull chartfs-top" aria-label="세로 전체화면" title="세로로 크게 보기">⛶</button>
+          <button type="button" id="chartCap" class="chartcap-first" data-cap="chart" aria-label="차트 캡처" title="차트 캡처">${mlSvg('cam', '', 18)}</button>
+          <button type="button" id="chartPort" class="cfull chartfs-top" aria-label="세로 전체화면" title="세로로 크게 보기">${mlSvg('full', '', 18)}</button>
           <div class="ctype" id="chartType" role="group" aria-label="차트 형식">
             <button type="button" data-ct="candle">봉</button>
             <button type="button" data-ct="line">선</button>
-            <button type="button" id="drawBtn" class="cfull cdraw" aria-label="차트에 그리기" aria-pressed="false" title="차트에 그리기">✏️</button>
-            <button type="button" id="chartLand" class="cfull" aria-label="가로 회전 전체화면" title="가로로 돌려 보기">⟳</button>
+            <button type="button" id="drawBtn" class="cfull cdraw" aria-label="차트에 그리기" aria-pressed="false" title="차트에 그리기">${mlSvg('pencil', '', 16)}</button>
+            <button type="button" id="chartLand" class="cfull" aria-label="가로 회전 전체화면" title="가로로 돌려 보기">${mlSvg('rotate', '', 16)}</button>
           </div>
         </div>
       </div>
@@ -4087,7 +4089,7 @@ function buildOvSheet(it) {
       <div class="d-acts">
         ${ovJongtoHtml(it)}
         <button class="closebtn" id="sheetClose" type="button" aria-label="닫기">
-          <svg viewBox="0 0 24 24" width="18" height="18"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          ${mlSvg('close', '', 18)}
         </button>
       </div>
     </div>
@@ -5109,8 +5111,8 @@ function catBarHtml() {
     </div>
     <div class="cb-chips">${list.map(c => `<button type="button" class="cb-chip${c.id === sel ? ' on' : ''}" data-csel="${c.id}" aria-pressed="${c.id === sel ? 'true' : 'false'}">${c.icon} ${AI_TXT(c.label)}</button>`).join('')}</div>
     <div class="cb-acts">
-      <button type="button" class="cb-mv" data-cstep="-1"${i <= 0 ? ' disabled' : ''} aria-label="${AI_TXT('왼쪽으로 옮기기')}">◀</button>
-      <button type="button" class="cb-mv" data-cstep="1"${i >= list.length - 1 ? ' disabled' : ''} aria-label="${AI_TXT('오른쪽으로 옮기기')}">▶</button>
+      <button type="button" class="cb-mv" data-cstep="-1"${i <= 0 ? ' disabled' : ''} aria-label="${AI_TXT('왼쪽으로 옮기기')}">${mlSvg('chev-left', '', 15)}</button>
+      <button type="button" class="cb-mv" data-cstep="1"${i >= list.length - 1 ? ' disabled' : ''} aria-label="${AI_TXT('오른쪽으로 옮기기')}">${mlSvg('chev-right', '', 15)}</button>
       <span class="cb-tip">${AI_TXT('탭을 고르고 ◀ ▶ 로 옮기면 위쪽 탭에 바로 저장돼요')}</span>
     </div>
   </div>`;
@@ -5164,8 +5166,8 @@ function rowHtml(it, reorder) {
   if (reorder) {
     return `<div class="row reordering" data-id="${it.id}" role="button" tabindex="0">
       <div class="ordcell">
-        <button class="ordbtn" type="button" data-move="up" aria-label="위로 이동">↑</button>
-        <button class="ordbtn" type="button" data-move="down" aria-label="아래로 이동">↓</button>
+        <button class="ordbtn" type="button" data-move="up" aria-label="위로 이동">${mlSvg('arrow-up', '', 14)}</button>
+        <button class="ordbtn" type="button" data-move="down" aria-label="아래로 이동">${mlSvg('arrow-down', '', 14)}</button>
       </div>${inner}</div>`;
   }
   return `<button class="row" data-id="${it.id}" type="button">${inner}</button>`;
@@ -5725,10 +5727,10 @@ function buildSheet(it) {
       <div class="d-acts">
         ${jongtoBtnHtml(it)}
         <button class="starbtn ${inWatch ? 'on' : ''}" id="starBtn" type="button" aria-label="관심종목 ${inWatch ? '빼기' : '담기'}">
-          <svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 4.6l2.3 4.7 5.2.75-3.75 3.65.9 5.15L12 16.4l-4.65 2.45.9-5.15L4.5 10.05l5.2-.75z" fill="${inWatch ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+          <svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 4.6l2.3 4.7 5.2.75-3.75 3.65.9 5.15L12 16.4l-4.65 2.45.9-5.15L4.5 10.05l5.2-.75z" fill="${inWatch ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
         </button>
         <button class="closebtn" id="sheetClose" type="button" aria-label="닫기">
-          <svg viewBox="0 0 24 24" width="18" height="18"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          ${mlSvg('close', '', 18)}
         </button>
       </div>
     </div>
@@ -5753,13 +5755,13 @@ function buildSheet(it) {
         <div class="bigtf" id="periods" role="group" aria-label="봉 주기">
           ${TF_BIG.map(k => `<button type="button" data-r="${k}" class="${CH.range === k ? 'on' : ''}">${window.ML ? ML.tfShort(k) : TF[k].label.replace('봉', '')}</button>`).join('')}
         </div>
-        <button type="button" id="chartCap" class="chartcap-first" data-cap="chart" aria-label="차트 캡처" title="차트 캡처">📷</button>
-        <button type="button" id="chartPort" class="cfull chartfs-top" aria-label="세로 전체화면" title="세로로 크게 보기">⛶</button>
+        <button type="button" id="chartCap" class="chartcap-first" data-cap="chart" aria-label="차트 캡처" title="차트 캡처">${mlSvg('cam', '', 18)}</button>
+        <button type="button" id="chartPort" class="cfull chartfs-top" aria-label="세로 전체화면" title="세로로 크게 보기">${mlSvg('full', '', 18)}</button>
         <div class="ctype" id="chartType" role="group" aria-label="차트 형식">
           <button type="button" data-ct="candle">봉</button>
           <button type="button" data-ct="line">선</button>
-          <button type="button" id="drawBtn" class="cfull cdraw" aria-label="차트에 그리기" aria-pressed="false" title="차트에 그리기">✏️</button>
-          <button type="button" id="chartLand" class="cfull" aria-label="가로 회전 전체화면" title="가로로 돌려 보기">⟳</button>
+          <button type="button" id="drawBtn" class="cfull cdraw" aria-label="차트에 그리기" aria-pressed="false" title="차트에 그리기">${mlSvg('pencil', '', 16)}</button>
+          <button type="button" id="chartLand" class="cfull" aria-label="가로 회전 전체화면" title="가로로 돌려 보기">${mlSvg('rotate', '', 16)}</button>
         </div>
       </div>
       <div class="chart-sess" id="chartSess" hidden role="group" aria-label="선물 세션">
@@ -7191,7 +7193,7 @@ function updateFsHead() {
       `<b class="fs-px ${cls}">${ovPriceTxt(V.lastC, V.unit, V.digits)}</b>` +
       `<em class="fs-chg ${cls}">${ovPctTxt(V.pct)}</em>` +
       `<span class="fs-state ovs-state">🌙 ${escHtml(ovS('sheetEst'))}</span>` +
-      `<button class="fs-cap" type="button" data-cap="chart" aria-label="차트 캡처" title="차트 캡처">📷</button>`;
+      `<button class="fs-cap" type="button" data-cap="chart" aria-label="차트 캡처" title="차트 캡처">${mlSvg('cam', '', 18)}</button>`;
     for (const sel of ['#fsHeadRot', '#fsHeadPort']) { const el = $(sel); if (el) el.innerHTML = html; }
     return;
   }
@@ -7204,7 +7206,7 @@ function updateFsHead() {
     `<b class="fs-px ${ch.cls}">${px}</b>` +
     `<em class="fs-chg ${ch.cls}">${ch.txt || ''}</em>` +
     `<span class="fs-state ${st.cls}">${st.label}</span>` +
-    `<button class="fs-cap" type="button" data-cap="chart" aria-label="차트 캡처" title="차트 캡처">📷</button>`;
+    `<button class="fs-cap" type="button" data-cap="chart" aria-label="차트 캡처" title="차트 캡처">${mlSvg('cam', '', 18)}</button>`;
   for (const sel of ['#fsHeadRot', '#fsHeadPort']) { const el = $(sel); if (el) el.innerHTML = html; }
 }
 function clampView(a, b) {
@@ -9756,9 +9758,9 @@ function calGridHtml() {
   const wd = L.wd.map((w, i) => `<span class="calg-wd${i === 0 ? ' sun' : i === 6 ? ' sat' : ''}">${w}</span>`).join('');
   return `<section class="calg" id="calGrid" aria-label="${escAttr(L.month(y, m))}">
     <div class="calg-nav">
-      <button type="button" class="calg-ar" id="calPrevM" aria-label="${escAttr(L.prevM)}">◀</button>
+      <button type="button" class="calg-ar" id="calPrevM" aria-label="${escAttr(L.prevM)}">${mlSvg('chev-left', '', 15)}</button>
       <b class="calg-title" id="calTitle">${escHtml(L.month(y, m))}</b>
-      <button type="button" class="calg-ar" id="calNextM" aria-label="${escAttr(L.nextM)}">▶</button>
+      <button type="button" class="calg-ar" id="calNextM" aria-label="${escAttr(L.nextM)}">${mlSvg('chev-right', '', 15)}</button>
       <button type="button" class="calg-today" id="calToday">${escHtml(L.todayBtn)}</button>
     </div>
     <div class="calg-wds">${wd}</div>
@@ -10225,7 +10227,7 @@ async function copyTextToClipboard(str) {
    · 카드 제목 옆 작은 [📷] 를 누르면 그 카드만 캡처 카드로 PNG 저장/공유 (window.__ML_MINI_CAP · 하단 🌐 https://marketlive.kr) */
 function miniCapBtn(kind) {
   const lb = kind === 'fng' ? '크립토 공포·탐욕 캡처' : kind === 'vix' ? 'VIX 캡처' : kind === 'trend' ? '투자자 매매동향 캡처' : '캡처';
-  return `<button type="button" class="capbtn mini sg-cap" data-minicap="${kind}" aria-label="${lb}" title="${lb}">📷</button>`;
+  return `<button type="button" class="capbtn mini sg-cap" data-minicap="${kind}" aria-label="${lb}" title="${lb}">${mlSvg('cam', '', 14)}</button>`;
 }
 function miniCapPayload(kind) {
   if (kind === 'fng') {
@@ -10402,8 +10404,8 @@ function renderCatOrder() {
     <div class="catrow" data-cat="${c.id}">
       <span class="cr-lb">${c.icon} ${AI_TXT(c.label)}</span>
       <span class="cr-acts">
-        <button type="button" data-cmove="up" aria-label="${AI_TXT('위로 이동')}"${i === 0 ? ' disabled' : ''}>↑</button>
-        <button type="button" data-cmove="down" aria-label="${AI_TXT('아래로 이동')}"${i === list.length - 1 ? ' disabled' : ''}>↓</button>
+        <button type="button" data-cmove="up" aria-label="${AI_TXT('위로 이동')}"${i === 0 ? ' disabled' : ''}>${mlSvg('arrow-up', '', 14)}</button>
+        <button type="button" data-cmove="down" aria-label="${AI_TXT('아래로 이동')}"${i === list.length - 1 ? ' disabled' : ''}>${mlSvg('arrow-down', '', 14)}</button>
       </span>
     </div>`).join('');
 }
@@ -10562,7 +10564,7 @@ function installBannerPaint() {
       <span class="instb-ico" aria-hidden="true">📲</span>
       <span class="instb-tx"><b>${escHtml(S.title)}</b><small>${escHtml(S.sub)}</small></span>
       <button class="instb-go" type="button" data-instgo="1">${escHtml(S.btn)}</button>
-      <button class="instb-x" type="button" data-instx="1" aria-label="${escAttr(S.close)}">✕</button>
+      <button class="instb-x" type="button" data-instx="1" aria-label="${escAttr(S.close)}">${mlSvg('close', '', 13)}</button>
       <i class="instb-bar" aria-hidden="true"></i>
     </div>`;
   }
@@ -10695,7 +10697,7 @@ function openInstallGuide() {
   el.setAttribute('aria-modal', 'true');
   el.setAttribute('aria-label', S.gTitle);
   el.innerHTML = `<div class="instg-modal">
-      <button class="instg-x" type="button" data-igx="1" aria-label="${escAttr(S.close)}">✕</button>
+      <button class="instg-x" type="button" data-igx="1" aria-label="${escAttr(S.close)}">${mlSvg('close', '', 13)}</button>
       ${standalone ? `<div class="instg-badge" id="instgInstalled">${escHtml(S.gInstalled)}</div>` : ''}
       ${inapp ? `<div class="instg-warn" id="instgWarn">${escHtml(S.gWarn)}</div>` : ''}
       <div class="instg-hd"><b>${escHtml(S.gTitle)}</b></div>
@@ -16283,7 +16285,7 @@ function renderAiReport() {
       ${core.lines.map(l => `<div class="ai-op-line"><span class="ai-op-k">${l.k}</span><p>${l.t}</p></div>`).join('')}
     </div>
     <p class="ai-warn">${T('참고용 데이터 분석이며 투자 권유가 아닙니다')}</p>
-    <button class="ai-share" id="aiShare" type="button">📷 ${T('리포트 이미지로 공유')}</button>`;
+    <button class="ai-share ml-icbtn" id="aiShare" type="button">${mlSvg('cam', '', 14)} ${T('리포트 이미지로 공유')}</button>`;
   const btn = $('#aiRun');
   if (btn) {
     const small = btn.querySelector('small');
@@ -19632,7 +19634,7 @@ function mlHelpDict() {
 /* 작은 ? 버튼 마크업 — data-help 로 팝오버 항목을 고른다 */
 function mlHelpBtn(id) {
   const { ui } = mlHelpDict();
-  return `<button type="button" class="ml-help-btn" data-help="${escAttr(id)}" aria-label="${escAttr(ui.help)}">?</button>`;
+  return `<button type="button" class="ml-help-btn" data-help="${escAttr(id)}" aria-label="${escAttr(ui.help)}">${mlSvg('help')}</button>`;
 }
 function mlHelpBuild() {
   if (ML_HELP.built) return;
@@ -19645,9 +19647,9 @@ function mlHelpBuild() {
     <section class="mlhelp" id="mlHelpPop" role="dialog" aria-modal="true" aria-labelledby="mlHelpTitle" tabindex="-1">
       <div class="mlhelp-grab" aria-hidden="true"><span></span></div>
       <div class="mlhelp-hd">
-        <span class="mlhelp-q" aria-hidden="true">?</span>
+        <span class="mlhelp-q" aria-hidden="true">${mlSvg('help', '', 14)}</span>
         <b id="mlHelpTitle"></b>
-        <button type="button" class="mlhelp-x" id="mlHelpClose" aria-label="닫기">✕</button>
+        <button type="button" class="mlhelp-x" id="mlHelpClose" aria-label="닫기">${mlSvg('close', '', 13)}</button>
       </div>
       <div class="mlhelp-body" id="mlHelpBody"></div>
       <button type="button" class="mlhelp-ok" id="mlHelpOk"></button>
@@ -19669,11 +19671,36 @@ function mlHelpBuild() {
     mlHelpOpen(b.getAttribute('data-help'), b);
   }, true);
 }
+function mlHydrateHelp(root) {
+  const host = root && root.querySelectorAll ? root : document;
+  host.querySelectorAll('.ml-help-btn').forEach((b) => {
+    if (b.querySelector('svg.ml-ic')) return;
+    if (String(b.textContent || '').trim() !== '?') return;
+    b.innerHTML = mlSvg('help');
+  });
+}
 function mlHelpInit() {
   mlHelpBuild();
   /* 정적 HTML 에 박힌 버튼들의 aria-label 을 현재 언어로 맞춘다 */
   const { ui } = mlHelpDict();
   try { $$('.ml-help-btn[data-help]').forEach((b) => b.setAttribute('aria-label', ui.help)); } catch (_) {}
+  /* v4.12.13 · ? 도움말 버튼 안을 단일 굵기 SVG 로 채운다 — 나중에 생기는 위젯·미니게임 버튼도 자동 */
+  try { mlHydrateHelp(); } catch (_) {}
+  try {
+    if (!window.__mlHelpObs && window.MutationObserver) {
+      let pend = false;
+      const hasHelp = (n) => !!(n && n.nodeType === 1 && ((n.classList && n.classList.contains('ml-help-btn')) || (n.querySelector && n.querySelector('.ml-help-btn'))));
+      const obs = new MutationObserver((ms) => {
+        let hit = false;
+        for (const m of ms) { if (m.addedNodes && Array.from(m.addedNodes).some(hasHelp)) { hit = true; break; } }
+        if (!hit || pend) return;
+        pend = true;
+        requestAnimationFrame(() => { pend = false; try { mlHydrateHelp(); } catch (_) {} });
+      });
+      obs.observe(document.body, { childList: true, subtree: true });
+      window.__mlHelpObs = obs;
+    }
+  } catch (_) {}
 }
 function mlHelpOpen(id, from) {
   mlHelpBuild();

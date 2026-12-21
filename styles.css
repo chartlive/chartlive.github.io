@@ -2855,6 +2855,34 @@ main{
 .ml-help-btn:active{ transform:scale(.93); background:color-mix(in srgb, var(--accent) 22%, transparent); border-color:var(--accent); color:var(--accent); }
 .ml-help-btn:focus-visible{ outline:2px solid var(--accent); outline-offset:1px; }
 
+/* ══════════════════════════════════════════════════════════════
+   v4.12.13 · 공용 아이콘 버튼 통일 — 단일 굵기(1.8px) 인라인 SVG + 중앙정렬
+   · ? 도움말 · ⛶ 전체화면 · ✕ 닫기 · ↻ 새로고침 · 📷 캡처 · ✏️ 그리기
+   ══════════════════════════════════════════════════════════════ */
+.ml-ic{ display:block; flex:0 0 auto; pointer-events:none; }
+.ml-help-btn .ml-ic{ width:60%; height:60%; }
+.ml-icbtn,
+.icon-btn, .capbtn, .cap-x, .cap-cam, .heat-x, .land-close, .opnb-x,
+.chartcap-first, .chartfs-top, .ctype .cfull, .fs-cap, .clearbtn,
+.instb-x, .instg-x, .mlhelp-x, .cb-mv, .ordbtn, .calg-ar,
+.news-refresh, .calv-refresh, .ordertoggle, .hm-heat{
+  display:inline-flex; align-items:center; justify-content:center; vertical-align:middle;
+}
+.ml-icbtn, .news-refresh, .calv-refresh, .ordertoggle, .hm-heat{ gap:5px; }
+.capbtn{ gap:5px; }
+.news-refresh .ml-ic, .calv-refresh .ml-ic, .ordertoggle .ml-ic, .hm-heat .ml-ic{ width:14px; height:14px; }
+.capbtn .ml-ic, .capbtn.mini .ml-ic{ width:14px; height:14px; }
+.chartcap-first .ml-ic, .chartfs-top .ml-ic{ width:18px; height:18px; }
+.ctype .cfull .ml-ic{ width:16px; height:16px; }
+.fs-cap .ml-ic{ width:15px; height:15px; }
+.cap-x .ml-ic, .cap-cam .ml-ic, .heat-x .ml-ic, .land-close .ml-ic{ width:16px; height:16px; }
+.clearbtn .ml-ic{ width:13px; height:13px; }
+.instb-x .ml-ic, .instg-x .ml-ic, .mlhelp-x .ml-ic, .opnb-x .ml-ic{ width:13px; height:13px; }
+.cb-mv .ml-ic{ width:15px; height:15px; }
+.ordbtn .ml-ic{ width:14px; height:14px; }
+.calg-ar .ml-ic{ width:15px; height:15px; }
+.icon-btn .ml-ic{ width:20px; height:20px; }
+
 /* 헤더·제목 옆 배치별 미세 조정 — v4.11.0 · 제목 줄을 flex/중앙정렬로 맞춰 `?` 원이 인접 글자 세로 정중앙에 오게 한다 */
 .hm-h .ml-help-btn{ margin-left:-4px; }
 .sg-h{ display:flex; align-items:center; gap:4px; }

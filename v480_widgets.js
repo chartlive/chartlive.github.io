@@ -42,10 +42,48 @@
    · 라벨은 ko/en/zh/ja 4개국어를 파일 안에 내장했다(i18n 사전에 없어도 번역된다).
    · 네트워크가 막히면 각 위젯은 "다시 시도" 버튼이 있는 안내로 떨어지고, 앱은 멈추지 않는다.
    ══════════════════════════════════════════════════════════════════════ */
+
+/* ══════════════════════════════════════════════════════════════════════
+   v4.12.13 · 공용 UI 아이콘 — 단일 굵기(1.8px) 인라인 SVG 세트
+   ♪ 3D 상단 도구(? ⛶ 🔊/🔇) · 무대 안 📷 · 닫기(✕) · 새로고침(↻) 등
+     모든 아이콘 버튼이 이 함수 하나로 같은 선 굵기·크기·정렬을 쓴다.
+   ══════════════════════════════════════════════════════════════════════ */
+window.__ML_ICONS = {
+  help: '<path d="M8.5 9.1a3.5 3.5 0 115.9 2.6c-1.1.9-2.3 1.5-2.4 2.9"/><path d="M12 18.2h.01"/>',
+  full: '<path d="M9 4.5H5.6a1.1 1.1 0 00-1.1 1.1V9"/><path d="M15 4.5h3.4a1.1 1.1 0 011.1 1.1V9"/><path d="M19.5 15v3.4a1.1 1.1 0 01-1.1 1.1H15"/><path d="M9 19.5H5.6a1.1 1.1 0 01-1.1-1.1V15"/>',
+  close: '<path d="M6.2 6.2l11.6 11.6M17.8 6.2L6.2 17.8"/>',
+  sound: '<path d="M4.2 9.6v4.8h3l4.3 3.4V6.2L7.2 9.6h-3z"/><path d="M14.6 9.2a4 4 0 010 5.6"/><path d="M17.2 6.6a7.6 7.6 0 010 10.8"/>',
+  mute: '<path d="M4.2 9.6v4.8h3l4.3 3.4V6.2L7.2 9.6h-3z"/><path d="M15 9.6l5 4.8M20 9.6l-5 4.8"/>',
+  cam: '<path d="M4 8.4h2.5l1.2-2h8.6l1.2 2H20a1.5 1.5 0 011.5 1.5v7.6A1.5 1.5 0 0120 19.5H4a1.5 1.5 0 01-1.5-1.5v-7.6A1.5 1.5 0 014 8.4z"/><circle cx="12" cy="13.4" r="3.1"/>',
+  refresh: '<path d="M20 11.6a8 8 0 10-2.3 5.6"/><path d="M20 5.2v6.4h-6.4"/>',
+  reset: '<path d="M4 11.6a8 8 0 112.3 5.6"/><path d="M4 5.2v6.4h6.4"/>',
+  pencil: '<path d="M4.5 19.5l1-4.2L15.8 5a1.5 1.5 0 012.1 0l1.1 1.1a1.5 1.5 0 010 2.1L8.7 18.5l-4.2 1z"/><path d="M14.2 6.6l3.2 3.2"/>',
+  rotate: '<rect x="9" y="7" width="6" height="10" rx="1.4"/><path d="M5 12a7 7 0 0112-4.9"/><path d="M17 3.8v3.6h-3.6"/><path d="M19 12a7 7 0 01-12 4.9"/><path d="M7 20.2v-3.6h3.6"/>',
+  'chev-left': '<path d="M14.5 5.5L8 12l6.5 6.5"/>',
+  'chev-right': '<path d="M9.5 5.5L16 12l-6.5 6.5"/>',
+  'arrow-up': '<path d="M12 19V5M6 11l6-6 6 6"/>',
+  'arrow-down': '<path d="M12 5v14M6 13l6 6 6-6"/>',
+  'arrow-left': '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+  'arrow-right': '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  minus: '<path d="M5 12h14"/>',
+  megaphone: '<path d="M4.5 10.2v3.6a1.2 1.2 0 001.2 1.2h1.9l6.9 3.7V5.3L7.6 9H5.7a1.2 1.2 0 00-1.2 1.2z"/><path d="M17.2 9.2a4 4 0 010 5.6"/><path d="M7.6 15v2.8a1.5 1.5 0 003 0v-1.5"/>',
+  dice: '<rect x="4.5" y="4.5" width="15" height="15" rx="3"/><circle cx="8.6" cy="8.6" r="1" fill="currentColor" stroke="none"/><circle cx="15.4" cy="8.6" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="8.6" cy="15.4" r="1" fill="currentColor" stroke="none"/><circle cx="15.4" cy="15.4" r="1" fill="currentColor" stroke="none"/>',
+  shield: '<path d="M12 3.5l7 2.6v5.3c0 4.2-2.8 7.2-7 8.9-4.2-1.7-7-4.7-7-8.9V6.1l7-2.6z"/><path d="M9 12l2.1 2.1L15.2 10"/>',
+  star: '<path d="M12 4l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.6-4.8 2.6.9-5.4L4.2 9.7l5.4-.8L12 4z"/>',
+  sort: '<path d="M8 5v14M8 5L5 8M8 5l3 3M16 19V5M16 19l-3-3M16 19l3-3"/>'
+};
+window.__ML_SVG = function (name, cls, size) {
+  var body = window.__ML_ICONS[name] || '';
+  var s = size || 18;
+  return '<svg class="ml-ic' + (cls ? ' ' + cls : '') + '" width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + body + '</svg>';
+};
+
 (function () {
   'use strict';
 
-  const VERSION = '4.12.12';
+  const VERSION = '4.12.13';
+  const ICO = (n, c, s) => window.__ML_SVG(n, c, s);
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
   /* ── 전역 ctx ─────────────────────────────────────────── */
@@ -3213,8 +3251,8 @@
         <span class="w480-ic">🌊</span>
         <div class="w480-hd-t"><b>${esc(T('hgTitle'))}</b><small class="w480-hg-sub">${esc(T('asof'))} —</small></div>
         <button type="button" class="ml-help-btn" data-help="hangangTemp" aria-label="${esc(T('helpAria'))}">?</button>
-        <button type="button" class="w480-mini w480-minicap" data-minicap="hangang" aria-label="${esc(T('capBtn'))}" title="${esc(T('capBtn'))}">📷</button>
-        <button type="button" class="w480-mini" aria-label="${esc(T('refresh'))}">↻</button>
+        <button type="button" class="w480-mini w480-minicap" data-minicap="hangang" aria-label="${esc(T('capBtn'))}" title="${esc(T('capBtn'))}">${ICO('cam', '', 16)}</button>
+        <button type="button" class="w480-mini" aria-label="${esc(T('refresh'))}">${ICO('refresh', '', 16)}</button>
       </div>
       <div class="w480-hg-body">
         <b class="w480-hg-temp">–</b>
@@ -3229,7 +3267,7 @@
       <div class="w480-hd">
         <span class="w480-ic"><span class="ml-i ml-i-coin" aria-hidden="true"></span></span>
         <div class="w480-hd-t"><div class="w480-hd-b"><b>${esc(T('kcTitle'))}</b><button type="button" class="ml-help-btn" data-help="kimchi" aria-label="${esc(T('helpAria'))}">?</button></div><small>${esc(T('kcNote'))}</small></div>
-        <button type="button" class="w480-mini w480-minicap" data-minicap="kimchi" aria-label="${esc(T('capBtn'))}" title="${esc(T('capBtn'))}">📷</button>
+        <button type="button" class="w480-mini w480-minicap" data-minicap="kimchi" aria-label="${esc(T('capBtn'))}" title="${esc(T('capBtn'))}">${ICO('cam', '', 16)}</button>
         <span class="w480-badge w480-kc-badge">—</span>
       </div>
       <div class="w480-kc-body">
@@ -3307,7 +3345,7 @@
       if (!lastKc || !isNum(lastKc.premium)) { try { toast(T('capFail')); } catch (_) {} return; }
       showMiniCap('kimchi', { premium: lastKc.premium, krp: lastKc.kr && lastKc.kr.p, usd: lastKc.us && lastKc.us.p, fx: lastKc.fx && lastKc.fx.p });
     });
-    const kcRefresh = h('button', 'w480-mini', '↻');
+    const kcRefresh = h('button', 'w480-mini'); kcRefresh.innerHTML = ICO('refresh', '', 16);
     kc.querySelector('.w480-badge').before(kcRefresh);
     kcRefresh.setAttribute('aria-label', T('refresh'));
     kcRefresh.addEventListener('click', () => all(true));
@@ -3336,7 +3374,7 @@
         <span class="w480-ic">🔥</span>
         <div class="w480-hd-t"><b>${esc(T('rkTitle'))}</b><small>${esc(T('rkNote'))}</small></div>
         <button type="button" class="ml-help-btn" data-help="hotRank" aria-label="${esc(T('helpAria'))}">?</button>
-        <button type="button" class="w480-mini" aria-label="${esc(T('refresh'))}">↻</button>
+        <button type="button" class="w480-mini" aria-label="${esc(T('refresh'))}">${ICO('refresh', '', 16)}</button>
       </div>
       <div class="w480-seg" role="tablist">
         <button type="button" role="tab" data-t="up" class="on">${esc(T('rkUp'))}</button>
@@ -3441,7 +3479,7 @@
     if (rkHd) {
       const capBtn = document.createElement('button');
       capBtn.type = 'button'; capBtn.className = 'w480-capbtn w480-rk100-cap';
-      capBtn.innerHTML = '📷 ' + esc(T('capBtn'));
+      capBtn.innerHTML = ICO('cam', '', 14) + ' ' + esc(T('capBtn'));
       capBtn.setAttribute('aria-label', T('capAria'));
       capBtn.title = T('capAria');
       rkHd.insertBefore(capBtn, rkHd.querySelector('.w480-modal-x'));
@@ -4135,10 +4173,14 @@
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.12.12';
+  const NOTICE_LATEST = '4.12.13';
   const NOTICE_LS = 'ml.noticeReadVer';
   /* v4.12.1 · 📢 공지사항 간소화 — 버전마다 큰 소식 2~4줄만, 쉬운 말로(개발 용어 0) · 4개국어 [한국어, English, 中文, 日本語] */
   const NOTICES = [
+    { ver: "v4.12.13", date: "2026.12.21", t: ["🎨 3D 상단 버튼 3종 · 촬영 버튼 아이콘 통일", "🎨 3D header buttons & capture icon unified", "🎨 3D顶部三个按钮与截图按钮图标统一", "🎨 3D上部3ボタン・撮影ボタンのアイコンを統一"], it: [
+      ["개미놀이터 3D 화면 오른쪽 위 도움말·전체화면·소리 버튼 3개와 촬영(카메라) 버튼을 같은 크기·같은 선 굵기의 아이콘으로 통일했어요. 겹쳐 보이던 바깥 테두리도 정리했어요.", "The help, fullscreen and sound buttons at the top right of the 3D playground — plus the camera button — now share the same size, spacing and line weight. The doubled outer frame is gone.", "蚂蚁游乐场3D画面右上角的帮助、全屏、声音三个按钮和拍摄（相机）按钮已统一为相同尺寸与线宽，并去掉了重叠的外框。", "3D広場の右上にあるヘルプ・全画面・音声の3ボタンと撮影（カメラ）ボタンを、同じサイズ・同じ線幅のアイコンに統一しました。重なって見えていた外枠も整理しました。"],
+      ["홈·시장·캘린더·뉴스·상세 차트·리포트의 캡처·새로고침·닫기 아이콘 버튼도 모두 같은 아이콘 세트로 맞췄어요.", "Capture, refresh and close icon buttons on Home, Market, Calendar, News, charts and reports now use the same icon set.", "首页、市场、日历、新闻、详情图表和报告中的截图、刷新、关闭图标按钮也都换成了同一套图标。", "ホーム・市場・カレンダー・ニュース・詳細チャート・レポートの撮影・更新・閉じるアイコンボタンも、すべて同じアイコンセットに揃えました。"],
+    ] },
     { ver: "v4.12.12", date: "2026.12.21", t: ["🖥️ PC 홈 리포트 카드 정리 · 📷 버튼과 루나 이름표 겹침 수정", "🖥️ PC home report card tidied · 📷 button no longer covers Luna's name tag", "🖥️ 电脑首页行情卡片整理 · 📷 按钮不再遮挡露娜名牌", "🖥️ PCホームの相場レポート整理 · 📷ボタンとルナの名前タグの重なりを修正"], it: [
       ["PC에서 홈 화면의 시황 리포트 카드가 오른쪽 AI 비서 카드 높이에 억지로 늘어나 가운데가 비어 보이던 문제를 고쳤어요. 이제 카드가 내용에 맞는 크기로 단정하게 서고, 최신 리포트의 핵심 지표 6개와 요약 두 줄을 함께 보여줘요.", "Fixed the PC home market report card stretching to the height of the AI assistant card and leaving a big empty gap. The card now fits its own content and shows six key metrics plus two summary lines from the latest report.", "修复了电脑首页行情报告卡片被强行拉高到与右侧AI助手卡片一样高、中间空荡荡的问题。现在卡片按内容高度整齐显示，并展示最新报告的6个核心指标和两行摘要。", "PCのホームで相場レポートカードが右のAIアシスタントカードの高さに引き伸ばされ、真ん中が空いていた問題を直しました。カードは内容に合った高さで整い、最新レポートの重要指標6つと要約2行をあわせて表示します。"],
       ["트레이딩룸 3D 화면에서 우측 상단 📷 촬영 버튼이 루나·레오 이름표를 가리던 겹침을 없앴어요. 이제 이름표가 LIVE 배지와 촬영 버튼을 피해 깔끔하게 자리 잡아요.", "In the 3D Trading Room, the 📷 capture button at the top right no longer covers Luna and Leo's name tag — the tag now sits clear of the LIVE badge and the button.", "交易室3D画面右上角的📷拍摄按钮不再遮挡露娜·莱奥的名牌，名牌会避开LIVE标签和拍摄按钮整齐显示。", "トレーディングルームの3D画面で、右上の📷撮影ボタンがルナ・レオの名前タグを隠していた重なりを解消しました。名前タグはLIVEバッジと撮影ボタンを避けてきれいに収まります。"],
@@ -4587,7 +4629,7 @@
     wrap.innerHTML = `
       <div class="w480-modal-bd" data-close="1"></div>
       <div class="w480-modal" role="dialog" aria-modal="true">
-        <div class="w480-modal-hd"><b>${esc(opt.title || '')}</b><button type="button" class="w480-modal-x" data-close="1" aria-label="${esc(T('close'))}">✕</button></div>
+        <div class="w480-modal-hd"><b>${esc(opt.title || '')}</b><button type="button" class="w480-modal-x" data-close="1" aria-label="${esc(T('close'))}">${ICO('close', '', 15)}</button></div>
         <div class="w480-modal-body"></div>
       </div>`;
     wrap.querySelector('.w480-modal-body').innerHTML = innerHTML;
@@ -4699,8 +4741,8 @@
         <div class="w480-hd-t"><b>${esc(T('bmTitle'))}</b><small>${esc(T('bmSub'))}</small></div>
         <button type="button" class="ml-help-btn" data-help="bamboo" aria-label="${esc(T('helpAria'))}">?</button>
         <span class="w480-live"><i></i>LIVE</span>
-        <button type="button" class="w480-mini w480-bm-refresh" aria-label="${esc(T('refresh'))}">↻</button>
-        <button type="button" class="w480-mini w480-bm-adminbtn" aria-label="${esc(T('bmAdmin'))}" title="${esc(T('bmAdmin'))}">🛡️</button>
+        <button type="button" class="w480-mini w480-bm-refresh" aria-label="${esc(T('refresh'))}">${ICO('refresh', '', 16)}</button>
+        <button type="button" class="w480-mini w480-bm-adminbtn" aria-label="${esc(T('bmAdmin'))}" title="${esc(T('bmAdmin'))}">${ICO('shield', '', 16)}</button>
       </div>
       <div class="w480-bm-adminbar" hidden>
         <span class="w480-bm-adminon">🛡️ ${esc(T('bmAdminOn'))}</span>
@@ -4710,7 +4752,7 @@
         <div class="w480-bm-nickrow">
           <span class="w480-bm-nicklb">${esc(T('bmNick'))}</span>
           <input class="w480-bm-nick" type="text" maxlength="14" autocomplete="off" placeholder="${esc(T('bmNickPh'))}" aria-label="${esc(T('bmNick'))}">
-          <button type="button" class="w480-bm-dice" aria-label="${esc(T('bmDice'))}" title="${esc(T('bmDice'))}">🎲</button>
+          <button type="button" class="w480-bm-dice" aria-label="${esc(T('bmDice'))}" title="${esc(T('bmDice'))}">${ICO('dice', '', 16)}</button>
         </div>
         <form class="w480-bm-form">
           <input class="w480-bm-text" type="text" maxlength="120" autocomplete="off" enterkeyhint="send" placeholder="${esc(T('bmPh'))}" aria-label="${esc(T('bmPh'))}">
@@ -7478,9 +7520,9 @@
       <div class="w480-pr-churchbar">
         <b class="w480-pr-churchttl">⛪ ${esc(T('chTitle'))}</b>
         <span class="w480-pr-churchsub">${esc(T('chSub'))}</span>
-        <button type="button" class="w480-pr-mutebtn" aria-label="${esc(T('chMute'))}" title="${esc(T('chMute'))}" aria-pressed="false">🔊</button>
-        <button type="button" class="w480-pr-capbtn" aria-label="${esc(T('capAria'))}" title="${esc(T('capAria'))}">📷</button>
-        <button type="button" class="w480-pr-fsbtn" aria-pressed="false">⛶ ${esc(T('chFull'))}</button>
+        <button type="button" class="w480-pr-mutebtn" aria-label="${esc(T('chMute'))}" title="${esc(T('chMute'))}" aria-pressed="false">${ICO('sound')}</button>
+        <button type="button" class="w480-pr-capbtn" aria-label="${esc(T('capAria'))}" title="${esc(T('capAria'))}">${ICO('cam')}</button>
+        <button type="button" class="w480-pr-fsbtn" aria-pressed="false">${ICO('full')} ${esc(T('chFull'))}</button>
       </div>
       <div class="w480-pr-3d">
         <canvas class="w480-pr-cv" aria-label="${esc(T('chTitle'))}"></canvas>
@@ -7494,7 +7536,7 @@
               <button type="button" class="w480-vbox-save">${esc(T('vboxSave'))}</button>
             </div>
             <button type="button" class="w480-game-quit w480-vbox-quit">${esc(T('gameQuit'))}</button>
-            <button type="button" class="w480-vbox-x" aria-label="${esc(T('vboxClose'))}">✕</button>
+            <button type="button" class="w480-vbox-x" aria-label="${esc(T('vboxClose'))}">${ICO('close', '', 15)}</button>
           </div>
           <p class="w480-vbox-text"></p>
           <p class="w480-vbox-med"></p>
@@ -8231,7 +8273,7 @@
         }
       } catch (_) {}
       if (fsBtn) {
-        fsBtn.innerHTML = isFull ? '✕ ' + esc(T('chClose')) : '⛶ ' + esc(T('chFull'));
+        fsBtn.innerHTML = isFull ? ICO('close') + ' ' + esc(T('chClose')) : ICO('full') + ' ' + esc(T('chFull'));
         fsBtn.setAttribute('aria-pressed', isFull ? 'true' : 'false');
       }
       joyEnd();
@@ -8374,7 +8416,7 @@
     function syncMuteBtn() {
       if (!muteBtn) return;
       const m = chMuted();
-      muteBtn.textContent = m ? '🔇' : '🔊';
+      muteBtn.innerHTML = m ? ICO('mute') : ICO('sound');
       muteBtn.setAttribute('aria-pressed', m ? 'true' : 'false');
       muteBtn.setAttribute('aria-label', T(m ? 'chUnmute' : 'chMute'));
       muteBtn.title = T(m ? 'chUnmute' : 'chMute');
@@ -8460,7 +8502,7 @@
           if (ttlEl) ttlEl.textContent = '⛪ ' + T('chTitle');
           if (subEl) subEl.textContent = T('chSub');
           if (hintEl) hintEl.textContent = T('chHint');
-          if (fsBtn) fsBtn.innerHTML = isFull ? '✕ ' + esc(T('chClose')) : '⛶ ' + esc(T('chFull'));
+          if (fsBtn) fsBtn.innerHTML = isFull ? ICO('close') + ' ' + esc(T('chClose')) : ICO('full') + ' ' + esc(T('chFull'));
           if (capBtn) { capBtn.setAttribute('aria-label', T('capAria')); capBtn.title = T('capAria'); }
           const aKeys = { sit: 'chSit', kneel: 'chKneel', praise: 'chPraise', sing: 'chSing', holy: 'chHoly', bell: 'chBell', candle: 'chCandle', organ: 'chOrgan', verse: 'chVerseBox' };
           actBtns.forEach((b) => { const k = b.getAttribute('data-act'); const sp = b.querySelector('span'); if (sp && aKeys[k]) sp.textContent = T(aKeys[k]); });
@@ -9812,7 +9854,7 @@
         <canvas class="w480-pr-cv" aria-label="${esc(T('spTempleTtl'))}"></canvas>
         <div class="w480-pr-tags"></div>
         <div class="w480-game w480-rhythm" hidden>
-          <div class="w480-game-hd"><b>🥁 <span class="w480-rhythm-ttl"></span></b><button type="button" class="w480-game-x w480-rhythm-x" aria-label="${esc(T('tpRhythmClose'))}">✕</button></div>
+          <div class="w480-game-hd"><b>🥁 <span class="w480-rhythm-ttl"></span></b><button type="button" class="w480-game-x w480-rhythm-x" aria-label="${esc(T('tpRhythmClose'))}">${ICO('close', '', 15)}</button></div>
           <p class="w480-game-sub w480-rhythm-sub"></p>
           <div class="w480-rhythm-track"><div class="w480-rhythm-target" aria-hidden="true"><i class="w480-rhythm-ring"></i><b class="w480-rhythm-core"><span class="ml-i ml-i-lotus" aria-hidden="true"></span></b></div><div class="w480-rhythm-notes"></div><div class="w480-rhythm-judge"></div></div>
           <div class="w480-rhythm-foot"><span class="w480-rhythm-score"></span><button type="button" class="w480-game-quit w480-rhythm-quit" data-quit="1">${esc(T('gameQuit'))}</button><button type="button" class="w480-rhythm-hit">${esc(T('tpRhythmHit'))}</button></div>
@@ -14556,7 +14598,7 @@
         <div class="w480-pr-3dhint">${esc(T('tr3Hint'))}</div>
         <div class="w480-pr-3dload">${esc(T('tr3Loading'))}</div>
         <div class="w480-game w480-guess" hidden>
-          <div class="w480-game-hd"><b>📈 <span class="w480-guess-ttl"></span></b><button type="button" class="w480-game-quit w480-guess-quit">${esc(T('gameQuit'))}</button><button type="button" class="w480-game-x w480-guess-x" aria-label="${esc(T('tr3GuessClose'))}">✕</button></div>
+          <div class="w480-game-hd"><b>📈 <span class="w480-guess-ttl"></span></b><button type="button" class="w480-game-quit w480-guess-quit">${esc(T('gameQuit'))}</button><button type="button" class="w480-game-x w480-guess-x" aria-label="${esc(T('tr3GuessClose'))}">${ICO('close', '', 15)}</button></div>
           <p class="w480-game-sub w480-guess-sub"></p>
           <canvas class="w480-guess-cv" width="320" height="78"></canvas>
           <div class="w480-guess-status"><span class="w480-guess-msg"></span><span class="w480-guess-streak"></span></div>
@@ -14607,14 +14649,14 @@
         <div class="w480-mon-panel" role="dialog" aria-modal="true" aria-label="${esc(T('tr3MonSet'))}">
           <div class="w480-mon-hd">
             <b>🖥️ <span class="w480-mon-ttl">${esc(T('tr3MonSet'))}</span></b>
-            <button type="button" class="w480-mon-x" data-monclose="1" aria-label="${esc(T('tr3MonClose'))}">✕</button>
+            <button type="button" class="w480-mon-x" data-monclose="1" aria-label="${esc(T('tr3MonClose'))}">${ICO('close', '', 15)}</button>
           </div>
           <p class="w480-mon-sub">${esc(T('tr3MonSub'))}</p>
-          <button type="button" class="w480-mon-auto w480-mon-autoBtn">★ <span>${esc(T('tr3MonAuto'))}</span></button>
+          <button type="button" class="w480-mon-auto w480-mon-autoBtn">${ICO('star', '', 14)} <span>${esc(T('tr3MonAuto'))}</span></button>
           <div class="w480-mon-slots"></div>
           <div class="w480-mon-picker" hidden>
             <div class="w480-mon-phd">
-              <button type="button" class="w480-mon-backbtn" data-monback="1" aria-label="${esc(T('tr3MonBack'))}">‹</button>
+              <button type="button" class="w480-mon-backbtn" data-monback="1" aria-label="${esc(T('tr3MonBack'))}">${ICO('chev-left', '', 15)}</button>
               <b class="w480-mon-pttl"></b>
             </div>
             <input type="search" class="w480-mon-q" autocomplete="off" placeholder="${esc(T('tr3MonSearch'))}" aria-label="${esc(T('tr3MonSearch'))}" />
@@ -14628,7 +14670,7 @@
         <div class="w480-luna-panel" role="dialog" aria-modal="true" aria-label="${esc(T('lunaTtl', { name: aiAssistName() }))}">
           <div class="w480-luna-hd">
             <!-- v4.12.9 · 헤더 1줄 통합 — AI 보기에서만 뒤로가기 ‹ 가 헤더 왼쪽에 나타난다(중복 2줄 헤더 제거) -->
-            <button type="button" class="w480-luna-back" data-lunaback="1" aria-label="${esc(T('lunaAiBack'))}" hidden>‹</button>
+            <button type="button" class="w480-luna-back" data-lunaback="1" aria-label="${esc(T('lunaAiBack'))}" hidden>${ICO('chev-left', '', 15)}</button>
             <div class="w480-luna-id">
               <span class="w480-luna-av"><img src="assets/${esc(aiAssistGet() === 'leo' ? 'leo' : 'luna')}-poster.webp?v=${VERSION}" alt="" aria-hidden="true" loading="lazy" /></span>
               <div class="w480-luna-idt"><b class="w480-luna-ttl">${esc(T('lunaTtl', { name: aiAssistName() }))}</b><small class="w480-luna-sub">${esc(T('lunaLive'))}</small></div>
@@ -14637,7 +14679,7 @@
               <button type="button" class="w480-luna-pb" data-assist="luna" aria-pressed="${aiAssistGet() === 'luna' ? 'true' : 'false'}">👩 <span>${esc(T('lunaPersonName'))}</span></button>
               <button type="button" class="w480-luna-pb" data-assist="leo" aria-pressed="${aiAssistGet() === 'leo' ? 'true' : 'false'}">👨 <span>${esc(T('leoPersonName'))}</span></button>
             </div>
-            <button type="button" class="w480-luna-x" data-lunaclose="1" aria-label="${esc(T('lunaClose'))}">✕</button>
+            <button type="button" class="w480-luna-x" data-lunaclose="1" aria-label="${esc(T('lunaClose'))}">${ICO('close', '', 15)}</button>
           </div>
           <div class="w480-luna-view" data-lunaview="main">
             <div class="w480-luna-brief">
@@ -15245,7 +15287,7 @@
       if (!monSlotsEl) return;
       let html = '';
       for (let i = 0; i < 6; i++) html += monSlotHtml(i);
-      html += `<button type="button" class="w480-mon-reset" data-monreset="1">↺ ${esc(T('tr3MonDefault'))}</button>`;
+      html += `<button type="button" class="w480-mon-reset" data-monreset="1">${ICO('reset', '', 14)} <span>${esc(T('tr3MonDefault'))}</span></button>`;
       monSlotsEl.innerHTML = html;
       if (monPicker && !monPicker.hidden) renderMonList();
     }
@@ -17192,7 +17234,7 @@
         <canvas class="w480-pr-cv" aria-label="${esc(T('spHangangTtl'))}"></canvas>
         <div class="w480-pr-tags"></div>
         <div class="w480-game w480-ramen" hidden>
-          <div class="w480-game-hd"><b>🍜 <span class="w480-ramen-ttl"></span></b><button type="button" class="w480-game-quit w480-ramen-quit">${esc(T('gameQuit'))}</button><button type="button" class="w480-game-x w480-ramen-x" aria-label="${esc(T('hgRamenClose'))}">✕</button></div>
+          <div class="w480-game-hd"><b>🍜 <span class="w480-ramen-ttl"></span></b><button type="button" class="w480-game-quit w480-ramen-quit">${esc(T('gameQuit'))}</button><button type="button" class="w480-game-x w480-ramen-x" aria-label="${esc(T('hgRamenClose'))}">${ICO('close', '', 15)}</button></div>
           <p class="w480-game-sub w480-ramen-sub"></p>
           <div class="w480-ramen-gauge"><div class="w480-ramen-zone"></div><div class="w480-ramen-ptr"></div><span class="w480-ramen-glabel">${esc(T('hgRamenPot'))}</span></div>
           <div class="w480-ramen-foot"><button type="button" class="w480-ramen-tap">${esc(T('hgRamenTap'))}</button></div>
@@ -18590,7 +18632,7 @@
         <canvas class="w480-pr-cv" aria-label="${esc(T('spHawaiiTtl'))}"></canvas>
         <div class="w480-pr-tags"></div>
         <div class="w480-game w480-surf" hidden>
-          <div class="w480-game-hd"><b>🏄 <span class="w480-surf-ttl"></span></b><button type="button" class="w480-game-quit w480-surf-quit">${esc(T('gameQuit'))}</button><button type="button" class="w480-game-x w480-surf-x" aria-label="${esc(T('hwSurfClear'))}">✕</button></div>
+          <div class="w480-game-hd"><b>🏄 <span class="w480-surf-ttl"></span></b><button type="button" class="w480-game-quit w480-surf-quit">${esc(T('gameQuit'))}</button><button type="button" class="w480-game-x w480-surf-x" aria-label="${esc(T('hwSurfClear'))}">${ICO('close', '', 15)}</button></div>
           <p class="w480-game-sub w480-surf-sub"></p>
           <div class="w480-surf-hud"><span class="w480-surf-combo"></span><span class="w480-surf-miss"></span></div>
           <div class="w480-surf-gauge"><div class="w480-surf-zone"></div><div class="w480-surf-ptr"></div><span class="w480-surf-glabel"></span></div>
@@ -19956,7 +19998,7 @@
         <canvas class="w480-pr-cv" aria-label="${esc(T('spStreetTtl'))}"></canvas>
         <div class="w480-pr-tags"></div>
         <div class="w480-game w480-coin" hidden>
-          <div class="w480-game-hd"><b><span class="ml-i ml-i-coin" aria-hidden="true"></span> <span class="w480-coin-ttl"></span></b><button type="button" class="w480-game-quit w480-coin-quit">${esc(T('gameQuit'))}</button><button type="button" class="w480-game-x w480-coin-x" aria-label="${esc(T('close'))}">✕</button></div>
+          <div class="w480-game-hd"><b><span class="ml-i ml-i-coin" aria-hidden="true"></span> <span class="w480-coin-ttl"></span></b><button type="button" class="w480-game-quit w480-coin-quit">${esc(T('gameQuit'))}</button><button type="button" class="w480-game-x w480-coin-x" aria-label="${esc(T('close'))}">${ICO('close', '', 15)}</button></div>
           <p class="w480-game-sub w480-coin-sub"></p>
           <div class="w480-coin-hud"><span class="w480-coin-combo"></span><span class="w480-coin-miss"></span></div>
           <div class="w480-coin-lane"><div class="w480-coin-zone"></div><span class="w480-coin-ico"><span class="ml-i ml-i-coin" aria-hidden="true"></span></span></div>
@@ -21144,7 +21186,7 @@
         <div class="w480-pr-3dhint">${esc(T('marsHint'))}</div>
         <div class="w480-pr-3dload">${esc(T('marsLoading'))}</div>
         <div class="w480-game w480-rocket" hidden>
-          <div class="w480-game-hd"><b>🚀 <span class="w480-rocket-ttl"></span></b><button type="button" class="w480-game-quit w480-rocket-quit">${esc(T('gameQuit'))}</button><button type="button" class="w480-game-x w480-rocket-x" aria-label="${esc(T('marsGameClose'))}">✕</button></div>
+          <div class="w480-game-hd"><b>🚀 <span class="w480-rocket-ttl"></span></b><button type="button" class="w480-game-quit w480-rocket-quit">${esc(T('gameQuit'))}</button><button type="button" class="w480-game-x w480-rocket-x" aria-label="${esc(T('marsGameClose'))}">${ICO('close', '', 15)}</button></div>
           <p class="w480-game-sub w480-rocket-sub"></p>
           <div class="w480-rocket-count">T-3</div>
           <div class="w480-rocket-gauge"><div class="w480-rocket-zone"></div><div class="w480-rocket-ptr"></div><span class="w480-rocket-lbl">${esc(T('marsFuel'))}</span></div>
@@ -21679,7 +21721,7 @@
           <span class="w480-elder" hidden>${esc(T('ciElder'))}</span>
           <div class="w480-sp-tools" role="group" aria-label="도움말·화면·소리·촬영">
             <span class="w480-sp-tool">
-              <button type="button" class="ml-help-btn w480-sp-help" data-help="metaverse" aria-label="${esc(T('helpAria'))}" title="${esc(T('spToolHelp'))}">?</button>
+              <button type="button" class="ml-help-btn w480-sp-help" data-help="metaverse" aria-label="${esc(T('helpAria'))}" title="${esc(T('spToolHelp'))}">${ICO('help')}</button>
               <em class="w480-sp-tool-lb w480-tool-help">${esc(T('spToolHelp'))}</em>
             </span>
             <span class="w480-sp-tool">
@@ -21687,7 +21729,7 @@
               <em class="w480-sp-tool-lb w480-tool-fs">${esc(T('spToolScreen'))}</em>
             </span>
             <span class="w480-sp-tool">
-              <button type="button" class="w480-pr-mutebtn" aria-label="${esc(T('chMute'))}" title="${esc(T('spToolSound'))}" aria-pressed="false">🔊</button>
+              <button type="button" class="w480-pr-mutebtn" aria-label="${esc(T('chMute'))}" title="${esc(T('spToolSound'))}" aria-pressed="false">${ICO('sound')}</button>
               <em class="w480-sp-tool-lb w480-tool-mute">${esc(T('spToolSound'))}</em>
             </span>
           </div>
@@ -21716,9 +21758,9 @@
           <div class="w480-sp-drow" data-spg="wx">
             <span class="w480-sp-lb" data-dlb="cam">${esc(T('spLbCam'))}</span>
             <span class="w480-camgrp" role="group" aria-label="${esc(T('camReset'))}">
-              <button type="button" class="w480-cam-btn" data-cam="in" aria-label="${esc(T('camIn'))}" title="${esc(T('camIn'))}">＋</button>
-              <button type="button" class="w480-cam-btn" data-cam="out" aria-label="${esc(T('camOut'))}" title="${esc(T('camOut'))}">－</button>
-              <button type="button" class="w480-cam-btn" data-cam="reset" aria-label="${esc(T('camReset'))}" title="${esc(T('camReset'))}">↺</button>
+              <button type="button" class="w480-cam-btn" data-cam="in" aria-label="${esc(T('camIn'))}" title="${esc(T('camIn'))}">${ICO('plus', '', 14)}</button>
+              <button type="button" class="w480-cam-btn" data-cam="out" aria-label="${esc(T('camOut'))}" title="${esc(T('camOut'))}">${ICO('minus', '', 14)}</button>
+              <button type="button" class="w480-cam-btn" data-cam="reset" aria-label="${esc(T('camReset'))}" title="${esc(T('camReset'))}">${ICO('reset', '', 14)}</button>
             </span>
           </div>
           <div class="w480-sp-drow" data-spg="char">
@@ -21753,7 +21795,7 @@
     /* v4.11.7 · 📷 촬영 버튼 — 헤더 도구줄에서 빼서 3D 무대(.w480-pr-3d) 안 투명 아이콘 필로 이동 */
     const capBtn = document.createElement('button');
     capBtn.type = 'button'; capBtn.className = 'w480-pr-capbtn w480-cap-instage';
-    capBtn.textContent = '📷'; capBtn.setAttribute('aria-label', T('capAria')); capBtn.title = T('spToolShot');
+    capBtn.innerHTML = ICO('cam'); capBtn.setAttribute('aria-label', T('capAria')); capBtn.title = T('spToolShot');
     /* v4.11.7 · ⚙️ 설정·꾸미기 드로어 버튼 제거 — 📍 장소 줄 오른쪽의 [🌤️ 날씨] [👕 캐릭터] 두 버튼으로 바로 열기 */
     const wxBtn = host.querySelector('.w480-sp-wxbtn');
     const charBtn = host.querySelector('.w480-sp-charbtn');
@@ -22038,7 +22080,7 @@
         elderEl.classList.toggle('on', elOn);
         if (elOn && elderEl.textContent !== T('ciElder')) elderEl.textContent = T('ciElder');
       }
-      fsBtn.innerHTML = W.full ? '✕' : '⛶';
+      fsBtn.innerHTML = W.full ? ICO('close') : ICO('full');
       fsBtn.setAttribute('aria-label', W.full ? T('chClose') : T('chFull'));
       fsBtn.title = W.full ? T('chClose') : T('chFull');
       fsBtn.setAttribute('aria-pressed', W.full ? 'true' : 'false');
@@ -22087,7 +22129,7 @@
     }
     function syncMute() {
       const m = chMuted();
-      muteBtn.textContent = m ? '🔇' : '🔊';
+      muteBtn.innerHTML = m ? ICO('mute') : ICO('sound');
       muteBtn.setAttribute('aria-pressed', m ? 'true' : 'false');
       muteBtn.setAttribute('aria-label', T(m ? 'chUnmute' : 'chMute'));
       muteBtn.title = T(m ? 'chUnmute' : 'chMute');
@@ -22239,7 +22281,7 @@
         if (!hd) {
           hd = document.createElement('div'); hd.className = 'w480-minigame-hd';
           const lb0 = document.createElement('span'); lb0.className = 'w480-minigame-lb'; hd.appendChild(lb0); miniLabels.push(lb0);
-          const hb = document.createElement('button'); hb.type = 'button'; hb.className = 'ml-help-btn'; hb.setAttribute('data-help', 'minigame'); hb.setAttribute('aria-label', T('helpAria')); hb.textContent = '?';
+          const hb = document.createElement('button'); hb.type = 'button'; hb.className = 'ml-help-btn'; hb.setAttribute('data-help', 'minigame'); hb.setAttribute('aria-label', T('helpAria')); hb.innerHTML = ICO('help');
           hd.appendChild(hb);
           box.insertBefore(hd, box.firstChild);
         }
@@ -22896,8 +22938,8 @@
         <div class="w480-hd-t"><b>${esc(T('prTitle'))}</b><small class="w480-pr-sub">${esc(T('prSub'))}</small></div>
         <button type="button" class="ml-help-btn" data-help="prayerBoard" aria-label="${esc(T('helpAria'))}">?</button>
         <span class="w480-badge w480-pr-badge">🕯️ PRAY</span>
-        <button type="button" class="w480-mini w480-pr-refresh" aria-label="${esc(T('refresh'))}">↻</button>
-        <button type="button" class="w480-mini w480-pr-adminbtn" aria-label="${esc(T('bmAdmin'))}" title="${esc(T('bmAdmin'))}">🛡️</button>
+        <button type="button" class="w480-mini w480-pr-refresh" aria-label="${esc(T('refresh'))}">${ICO('refresh', '', 16)}</button>
+        <button type="button" class="w480-mini w480-pr-adminbtn" aria-label="${esc(T('bmAdmin'))}" title="${esc(T('bmAdmin'))}">${ICO('shield', '', 16)}</button>
       </div>
       <div class="w480-pr-adminbar" hidden>
         <span class="w480-pr-adminon">🛡️ ${esc(T('bmAdminOn'))}</span>
@@ -22912,7 +22954,7 @@
         <div class="w480-pr-nickrow">
           <span class="w480-pr-nicklb">${esc(T('prNick'))}</span>
           <input class="w480-pr-nick" type="text" maxlength="14" autocomplete="off" placeholder="${esc(T('prNickPh'))}" aria-label="${esc(T('prNick'))}">
-          <button type="button" class="w480-pr-dice" aria-label="${esc(T('prDice'))}" title="${esc(T('prDice'))}">🎲</button>
+          <button type="button" class="w480-pr-dice" aria-label="${esc(T('prDice'))}" title="${esc(T('prDice'))}">${ICO('dice', '', 16)}</button>
         </div>
         <form class="w480-pr-form">
           <input class="w480-pr-text" type="text" maxlength="120" autocomplete="off" enterkeyhint="send" placeholder="${esc(T('prPh'))}" aria-label="${esc(T('prPh'))}">
@@ -23325,8 +23367,8 @@
         <p class="w480-vs-text"></p>
         <p class="w480-vs-med"></p>
         <div class="w480-vs-acts">
-          <button type="button" class="w480-vs-again">🎲 ${esc(T('vsAgain'))}</button>
-          <button type="button" class="w480-vs-cap">📷 ${esc(T('vsCap'))}</button>
+          <button type="button" class="w480-vs-again">${ICO('dice', '', 14)} ${esc(T('vsAgain'))}</button>
+          <button type="button" class="w480-vs-cap">${ICO('cam', '', 14)} ${esc(T('vsCap'))}</button>
         </div>
       </div>`;
     const emptyEl = root.querySelector('.w480-vs-empty');
@@ -23382,8 +23424,8 @@
           const sm = root.querySelector('.w480-hd-t small'); if (sm) sm.textContent = T('vsSub');
           const bg = root.querySelector('.w480-vs-badge'); if (bg) bg.textContent = '✦ ' + T('vsBadge');
           drawBtn.innerHTML = '📜 ' + esc(T('vsDraw'));
-          againBtn.innerHTML = '🎲 ' + esc(T('vsAgain'));
-          capBtn.innerHTML = '📷 ' + esc(T('vsCap'));
+          againBtn.innerHTML = ICO('dice', '', 14) + ' ' + esc(T('vsAgain'));
+          capBtn.innerHTML = ICO('cam', '', 14) + ' ' + esc(T('vsCap'));
           if (cur >= 0) show(cur, false);
         } catch (_) {}
       },
@@ -23617,7 +23659,7 @@
       paintDef();
       sitBadgeEl.innerHTML = `<b>🛡️ ${esc(T('brDone'))}</b> <span>${esc(early ? T('brHeldSub') : T('brDoneSub'))} · ${esc(T('brDefCount', { n: st.count }))}</span>`;
       msgEl.textContent = early ? T('brHeld') : T('brVerdict');
-      acts.innerHTML = `<button type="button" class="w480-br-badgebtn" data-a="badge">📷 ${esc(T('brBadgeCap'))}</button><button type="button" class="w480-btn sm" data-a="again">${esc(T('brAgain'))}</button><button type="button" class="w480-br-pickbtn" data-a="pick">${esc(T('brOther'))}</button>`;
+      acts.innerHTML = `<button type="button" class="w480-br-badgebtn" data-a="badge">${ICO('cam', '', 14)} ${esc(T('brBadgeCap'))}</button><button type="button" class="w480-btn sm" data-a="again">${esc(T('brAgain'))}</button><button type="button" class="w480-br-pickbtn" data-a="pick">${esc(T('brOther'))}</button>`;
     }
     function start(sitKey) {
       clearInterval(timer);
@@ -24258,7 +24300,7 @@
         <div class="w480-sj-block"><h4>${esc(T('sjHabit'))}</h4><p class="w480-sj-habit">⚠️ ${esc(f.habit)}</p></div>
         <div class="w480-sj-acts">
           <button type="button" class="w480-btn ghost w480-sj-copy">📋 ${esc(T('sjCopy'))}</button>
-          <button type="button" class="w480-btn w480-sj-cap">🖼️ ${esc(T('sjCap'))}</button>
+          <button type="button" class="w480-btn w480-sj-cap">${ICO('cam', '', 14)} ${esc(T('sjCap'))}</button>
         </div>`;
       outEl.hidden = false;
       const cb = outEl.querySelector('.w480-sj-copy');
@@ -24428,7 +24470,7 @@
       host.setAttribute('role', 'alert');
       document.body.appendChild(host);
     }
-    host.innerHTML = `<button type="button" class="w480-albanner-x" aria-label="${esc(T('close'))}">✕</button>
+    host.innerHTML = `<button type="button" class="w480-albanner-x" aria-label="${esc(T('close'))}">${ICO('close', '', 15)}</button>
       <b class="w480-albanner-t">🔔 ${esc(title || T('alTitle'))}</b>
       <span class="w480-albanner-b">${esc(body || '')}</span>`;
     host.classList.toggle('hot', o.kind === 'hot');
@@ -24714,7 +24756,7 @@
       const s = alertsState();
       const list = root.querySelector('.w480-al-tlist');
       list.innerHTML = s.targets.length
-        ? s.targets.map((t, i) => `<div class="w480-al-trow"><span>${esc(t.name || t.code)}<i>${esc(t.code)}</i></span><b>${isNum(t.target) ? money(t.target, 0) : '–'}</b><button type="button" data-del="${i}" aria-label="${esc(T('alDel'))}">✕</button></div>`).join('')
+        ? s.targets.map((t, i) => `<div class="w480-al-trow"><span>${esc(t.name || t.code)}<i>${esc(t.code)}</i></span><b>${isNum(t.target) ? money(t.target, 0) : '–'}</b><button type="button" data-del="${i}" aria-label="${esc(T('alDel'))}">${ICO('close', '', 15)}</button></div>`).join('')
         : `<p class="w480-empty">${esc(T('alNoTarget'))}</p>`;
       list.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', () => {
         const i = Number(b.getAttribute('data-del'));
@@ -25004,8 +25046,8 @@
             <small><span class="w480-liq-pair">BTC/USDT</span> · ${esc(T('liqSub'))} · <span class="w480-liq-asof">—</span></small>
           </div>
           <span class="w480-live"><i></i>LIVE</span>
-          <button type="button" class="w480-mini w480-liq-capbtn" data-liq-cap aria-label="${esc(T('capAria'))}" title="${esc(T('capAria'))}">📷</button>
-          <button type="button" class="w480-mini" data-liq-refresh aria-label="${esc(T('refresh'))}">↻</button>
+          <button type="button" class="w480-mini w480-liq-capbtn" data-liq-cap aria-label="${esc(T('capAria'))}" title="${esc(T('capAria'))}">${ICO('cam', '', 16)}</button>
+          <button type="button" class="w480-mini" data-liq-refresh aria-label="${esc(T('refresh'))}">${ICO('refresh', '', 16)}</button>
         </div>
         <div class="w480-liq-tools">
           <div class="w480-seg w480-liq-seg" role="tablist">
@@ -25081,14 +25123,14 @@
             <div class="w480-liq-mapwrap">
               <div class="w480-liq-zoombar" role="group" aria-label="${esc(T('liqZoomIn'))}/${esc(T('liqZoomOut'))}">
                 <div class="w480-liq-zgrp">
-                  <button type="button" class="w480-liq-zbtn" data-liq-zdir="-1" aria-label="${esc(T('liqZoomLeft'))}" title="${esc(T('liqZoomLeft'))}">←</button>
-                  <button type="button" class="w480-liq-zbtn" data-liq-zdir="1" aria-label="${esc(T('liqZoomRight'))}" title="${esc(T('liqZoomRight'))}">→</button>
+                  <button type="button" class="w480-liq-zbtn" data-liq-zdir="-1" aria-label="${esc(T('liqZoomLeft'))}" title="${esc(T('liqZoomLeft'))}">${ICO('arrow-left', '', 14)}</button>
+                  <button type="button" class="w480-liq-zbtn" data-liq-zdir="1" aria-label="${esc(T('liqZoomRight'))}" title="${esc(T('liqZoomRight'))}">${ICO('arrow-right', '', 14)}</button>
                 </div>
                 <div class="w480-liq-zgrp">
-                  <button type="button" class="w480-liq-zbtn" data-liq-zact="out" aria-label="${esc(T('liqZoomOut'))}" title="${esc(T('liqZoomOut'))}">−</button>
+                  <button type="button" class="w480-liq-zbtn" data-liq-zact="out" aria-label="${esc(T('liqZoomOut'))}" title="${esc(T('liqZoomOut'))}">${ICO('minus', '', 14)}</button>
                   <span class="w480-liq-zval" data-liq-zval aria-live="polite">1.0×</span>
-                  <button type="button" class="w480-liq-zbtn" data-liq-zact="in" aria-label="${esc(T('liqZoomIn'))}" title="${esc(T('liqZoomIn'))}">＋</button>
-                  <button type="button" class="w480-liq-zbtn" data-liq-zact="reset" aria-label="${esc(T('liqZoomReset'))}" title="${esc(T('liqZoomReset'))}">↺</button>
+                  <button type="button" class="w480-liq-zbtn" data-liq-zact="in" aria-label="${esc(T('liqZoomIn'))}" title="${esc(T('liqZoomIn'))}">${ICO('plus', '', 14)}</button>
+                  <button type="button" class="w480-liq-zbtn" data-liq-zact="reset" aria-label="${esc(T('liqZoomReset'))}" title="${esc(T('liqZoomReset'))}">${ICO('reset', '', 14)}</button>
                 </div>
               </div>
               <canvas class="w480-liq-cv" role="img" aria-label="${esc(T('liqTitle'))} ${esc(T('liqMapT'))}"></canvas>
@@ -26209,8 +26251,8 @@
     const hrows = ACON_HEALTH_DEFS.map((d) => `<div class="acon-hrow" data-hk="${d[0]}"><span class="acon-dot"></span><b>${esc(d[1])}</b><small>${esc(d[2])}</small><em class="acon-ms">–</em><button type="button" class="acon-hbtn" data-hk="${d[0]}">검사</button></div>`).join('');
     const links = ACON_LINKS.map((L) => `<a class="acon-link" href="${L[3]}" target="_blank" rel="noopener noreferrer"><span class="acon-link-ic">${L[0]}</span><b>${esc(L[1])}</b><small>${esc(L[2])}</small></a>`).join('');
     return `<div class="acon-grid">` +
-      `<section class="acon-card acon-c-visit"><div class="acon-ch"><b>📊 실시간 방문자 현황</b><span class="acon-sub acon-vis-note"></span><button type="button" class="acon-rf" data-rf="visit">↻ 새로고침</button></div><div class="acon-visits"><div class="acon-empty">불러오는 중…</div></div><div class="acon-7d"></div></section>` +
-      `<section class="acon-card acon-c-inbox"><div class="acon-ch"><b>💌 1초 메시지 인박스</b><span class="acon-sub acon-count"></span><button type="button" class="acon-rf" data-rf="fb">↻ 새로고침</button></div><ul class="w480-ad-list acon-list"><li class="w480-ad-empty">불러오는 중…</li></ul></section>` +
+      `<section class="acon-card acon-c-visit"><div class="acon-ch"><b>📊 실시간 방문자 현황</b><span class="acon-sub acon-vis-note"></span><button type="button" class="acon-rf" data-rf="visit">${ICO('refresh', '', 14)} 새로고침</button></div><div class="acon-visits"><div class="acon-empty">불러오는 중…</div></div><div class="acon-7d"></div></section>` +
+      `<section class="acon-card acon-c-inbox"><div class="acon-ch"><b>💌 1초 메시지 인박스</b><span class="acon-sub acon-count"></span><button type="button" class="acon-rf" data-rf="fb">${ICO('refresh', '', 14)} 새로고침</button></div><ul class="w480-ad-list acon-list"><li class="w480-ad-empty">불러오는 중…</li></ul></section>` +
       `<section class="acon-card acon-c-health"><div class="acon-ch"><b>⚙️ 시스템 헬스 체크</b><span class="acon-sub acon-h-note">원탭 실시간 점검</span><button type="button" class="acon-rf" data-rf="health">⚡ 전체 검사</button></div><div class="acon-hrows">${hrows}</div></section>` +
       `<section class="acon-card acon-c-links"><div class="acon-ch"><b>🚀 관리자 빠른 바로가기</b><span class="acon-sub">새 탭으로 열려요</span></div><div class="acon-links">${links}</div></section>` +
       `</div>`;
@@ -26222,7 +26264,7 @@
     el.className = 'acon';
     el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', '마켓라이브 관제센터');
     el.innerHTML = `<div class="acon-hd"><div class="acon-hd-l"><span class="acon-hd-ic">🔐</span><b>마켓라이브 관제센터</b><em>v${VERSION}</em></div>` +
-      `<div class="acon-hd-r"><span class="acon-who"></span><button type="button" class="acon-logout" hidden>${esc(T('adLogout'))}</button><button type="button" class="acon-x" aria-label="${esc(T('close'))}" title="${esc(T('close'))}">✕</button></div></div>` +
+      `<div class="acon-hd-r"><span class="acon-who"></span><button type="button" class="acon-logout" hidden>${esc(T('adLogout'))}</button><button type="button" class="acon-x" aria-label="${esc(T('close'))}" title="${esc(T('close'))}">${ICO('close', '', 15)}</button></div></div>` +
       `<div class="acon-body"></div>`;
     document.body.appendChild(el);
     ACON.el = el;

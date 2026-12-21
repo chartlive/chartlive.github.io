@@ -1699,12 +1699,27 @@ body:has(.w480-rk100-wrap) #capModal{ z-index:260 !important; }
 .w480-sp-row1 .w480-streak{ flex:0 0 auto; }
 /* v4.12.5 · 상단 도구 묶음(도움말·⛶ 전체화면·소리)을 헤더 1행 우측 끝으로 — 예전엔 부제가 숨겨지며 왼쪽 중간에 붙어 있었다 */
 .w480-sp-row1 .w480-sp-tools{ margin-left:auto; }
-.w480-sp-tools{ flex:0 0 auto; display:flex; align-items:flex-start; gap:2px; margin-left:2px; padding:2px 3px 1px; border-radius:10px; background:rgba(255,255,255,.035); border:1px solid rgba(241,196,90,.18); }
-.w480-sp-tool{ display:inline-flex; flex-direction:column; align-items:center; gap:2px; min-width:28px; }
-.w480-sp-tool-lb{ font-style:normal; font-size:7.5px; font-weight:800; letter-spacing:-.3px; line-height:1; color:#c9b78f; white-space:nowrap; }
-.w480-sp-tool .w480-sp-help{ height:22px; width:22px; min-width:22px; font-size:11px; padding-bottom:0; }
-.w480-sp-tool .w480-pr-fsbtn{ height:22px; width:28px; min-width:28px; padding:0 3px; font-size:11px; display:inline-grid; place-items:center; }
-.w480-sp-tool .w480-pr-mutebtn, .w480-sp-tool .w480-pr-capbtn{ height:22px; width:26px; min-width:26px; padding:0; font-size:12px; display:inline-grid; place-items:center; }
+/* v4.12.13 · 3D 상단 도구(? ⛶ 🔊/🔇) 완벽 통일 — 32×32 둥근사각 10px · 같은 테두리/배경 · gap 6 · 겉 테두리 중첩 제거 */
+.w480-sp-tools{ flex:0 0 auto; display:flex; align-items:center; gap:6px; margin-left:2px; padding:0; border:0; background:none; }
+.w480-sp-tool{ display:inline-flex; flex-direction:row; align-items:center; justify-content:center; gap:0; min-width:0; }
+.w480-sp-tool-lb{ display:none !important; font-style:normal; font-size:7.5px; font-weight:800; letter-spacing:-.3px; line-height:1; color:#c9b78f; white-space:nowrap; }
+.w480-sp-tools .w480-sp-help,
+.w480-sp-tools .w480-pr-fsbtn,
+.w480-sp-tools .w480-pr-mutebtn{
+  flex:0 0 auto; width:32px; height:32px; min-width:32px; padding:0; margin:0;
+  display:inline-flex; align-items:center; justify-content:center; vertical-align:middle;
+  border-radius:10px; border:1px solid rgba(241,196,90,.42);
+  background:rgba(255,205,110,.10); color:#f7d98f; font-size:0; line-height:0;
+  box-shadow:inset 0 1px 0 rgba(255,232,170,.10);
+}
+.w480-sp-tools .w480-sp-help .ml-ic,
+.w480-sp-tools .w480-pr-fsbtn .ml-ic,
+.w480-sp-tools .w480-pr-mutebtn .ml-ic{ width:18px; height:18px; }
+.w480-sp-tools .w480-sp-help:active,
+.w480-sp-tools .w480-pr-fsbtn:active,
+.w480-sp-tools .w480-pr-mutebtn:active{ transform:scale(.94); }
+.w480-sp-tools .w480-pr-fsbtn[aria-pressed="true"]{ background:rgba(255,205,110,.2); border-color:rgba(255,226,160,.8); color:#fff1c8; }
+.w480-sp-tools .w480-pr-mutebtn[aria-pressed="true"]{ background:rgba(255,255,255,.04); border-color:rgba(241,196,90,.2); color:#8a7a57; }
 .w480-sp-placelb{ min-width:0 !important; flex:0 0 auto; }
 .w480-sp-gear{ flex:0 0 auto; height:28px; padding:0 7px; border-radius:9px; font-family:inherit; font-size:9px; font-weight:850; letter-spacing:-.4px; white-space:nowrap; color:#ffe7b0; background:rgba(255,205,110,.12); border:1px solid rgba(241,196,90,.5); box-shadow:inset 0 1px 0 rgba(255,232,170,.1); }
 .w480-sp-gear:active{ transform:scale(.97); }
@@ -2056,15 +2071,17 @@ html.acon-lock, html.acon-lock body{ overflow:hidden; }
 .w480-tr3-quickbar .w480-tr3-theme{ flex:0 0 auto; padding:0 10px; display:inline-flex; align-items:center; justify-content:center; gap:3px; }
 .w480-tr3-quickbar .w480-tr3-gap{ flex:0.18 1 0; }
 .w480-sp-world.fs .w480-tr3-quickbar{ padding:6px 12px; }
-/* ② 3D 무대 안 📷 촬영 버튼 — 투명 아이콘 필 (LIVE·모드 배지와 겹치지 않게) */
+/* ② 3D 무대 안 📷 촬영 버튼 — 상단 도구 3버튼과 같은 32×32 둥근사각 10px 아이콘 */
 .w480-pr-3d > .w480-pr-capbtn.w480-cap-instage{
   position:absolute; right:8px; top:8px; z-index:6;
-  width:30px; height:30px; min-width:30px; padding:0; margin:0; border-radius:999px;
-  display:inline-grid; place-items:center; font-size:14px; line-height:1;
-  color:#ffe9c2; background:rgba(10,10,22,.62); border:1px solid rgba(241,196,90,.42);
-  box-shadow:0 2px 10px rgba(0,0,0,.35); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px);
+  width:32px; height:32px; min-width:32px; padding:0; margin:0; border-radius:10px;
+  display:inline-flex; align-items:center; justify-content:center; vertical-align:middle;
+  font-size:0; line-height:0;
+  color:#f7d98f; background:rgba(255,205,110,.10); border:1px solid rgba(241,196,90,.42);
+  box-shadow:inset 0 1px 0 rgba(255,232,170,.10), 0 2px 10px rgba(0,0,0,.35); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px);
   touch-action:manipulation;
 }
+.w480-pr-3d > .w480-pr-capbtn.w480-cap-instage .ml-ic{ width:18px; height:18px; }
 .w480-pr-3d > .w480-pr-capbtn.w480-cap-instage:active{ transform:scale(.93); }
 /* 트레이딩룸은 오른쪽 위 ● LIVE 필 아래에 촬영 필 */
 .w480-tr3-stage > .w480-pr-capbtn.w480-cap-instage{ top:33px; }
@@ -2122,12 +2139,12 @@ html.acon-lock, html.acon-lock body{ overflow:hidden; }
 .w480-sp-world.fs .w480-sp-row1{ min-height:28px; }
 .w480-sp-world.fs .w480-sp-row2{ min-height:26px; }
 .w480-sp-world.fs .w480-sp-row2 .w480-sp-hbtn{ height:26px; padding:0 9px; }
-.w480-sp-world.fs .w480-sp-tools{ padding:1px 3px; align-items:center; }
+.w480-sp-world.fs .w480-sp-tools{ padding:0; align-items:center; }
 .w480-sp-world.fs .w480-sp-tool-lb{ display:none; }
 .w480-sp-world.fs .w480-sp-tool{ min-width:0; }
-.w480-sp-world.fs .w480-sp-tool .w480-sp-help,
-.w480-sp-world.fs .w480-sp-tool .w480-pr-fsbtn,
-.w480-sp-world.fs .w480-sp-tool .w480-pr-mutebtn{ height:26px; }
+.w480-sp-world.fs .w480-sp-tools .w480-sp-help,
+.w480-sp-world.fs .w480-sp-tools .w480-pr-fsbtn,
+.w480-sp-world.fs .w480-sp-tools .w480-pr-mutebtn{ width:32px; height:32px; min-width:32px; padding:0; }
 .w480-sp-world.fs .w480-sp-drawer{ position:absolute; left:8px; right:8px; top:calc(100% - 2px); z-index:70; box-shadow:0 12px 28px rgba(0,0,0,.55); }
 .w480-sp-world.fs .w480-sp-panes{ position:relative; }
 .w480-sp-world.fs .w480-sp-pane.on{ position:relative; flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
@@ -2229,11 +2246,11 @@ html.acon-lock, html.acon-lock body{ overflow:hidden; }
 .w480-sp-world .w480-sp-bar{ position:relative; z-index:30; padding-top:5px; padding-bottom:5px; gap:4px; row-gap:4px; }
 .w480-sp-world .w480-pr-churchsub{ display:none !important; }
 .w480-sp-world .w480-sp-tool-lb{ display:none !important; }
-.w480-sp-world .w480-sp-tools{ padding:0 2px; align-items:center; }
+.w480-sp-world .w480-sp-tools{ padding:0; align-items:center; }
 .w480-sp-world .w480-sp-tool{ min-width:0; }
-.w480-sp-world .w480-sp-tool .w480-sp-help,
-.w480-sp-world .w480-sp-tool .w480-pr-fsbtn,
-.w480-sp-world .w480-sp-tool .w480-pr-mutebtn{ height:24px; min-height:24px; padding:0 7px; }
+.w480-sp-world .w480-sp-tools .w480-sp-help,
+.w480-sp-world .w480-sp-tools .w480-pr-fsbtn,
+.w480-sp-world .w480-sp-tools .w480-pr-mutebtn{ width:32px; height:32px; min-height:32px; min-width:32px; padding:0; }
 .w480-sp-world .w480-sp-row1{ min-height:24px; gap:5px; }
 .w480-sp-world .w480-sp-row2{ min-height:32px; gap:5px; }
 .w480-sp-world .w480-sp-row2 .w480-sp-hbtn{ height:30px; padding:0 8px; }
@@ -2439,3 +2456,28 @@ html.w480-pr-fslock .w480-luna-panel{ max-width:480px; border-radius:16px; borde
 .w480-luna-sheet.kb-open .w480-luna-ainote{ flex:0 0 auto; }
 .w480-luna-sheet.kb-open .w480-luna-ainote{ margin-top:4px; }
 .w480-sp-world.fs .w480-tr3-luna-res{ top:46px; }
+
+/* ══════════════════════════════════════════════════════════════════════
+   v4.12.13 · 아이콘 버튼 통일 — 단일 굵기(1.8px) 인라인 SVG + 중앙정렬
+   · 닫기(✕) · 새로고침(↻) · 촬영(📷) · 주사위 · 관리자 · 확대/축소 등
+   ══════════════════════════════════════════════════════════════════════ */
+.w480-mini, .w480-modal-x, .w480-game-x, .w480-mon-x, .w480-luna-x,
+.w480-vbox-x, .w480-albanner-x, .w480-bm-dice, .w480-pr-dice,
+.w480-liq-zbtn, .w480-cam-btn, .w480-pr-capbtn, .w480-pr-fsbtn, .w480-pr-mutebtn,
+.w480-mon-backbtn, .w480-luna-back, .w483-x, .w480-al-trow button{
+  display:inline-flex; align-items:center; justify-content:center; vertical-align:middle;
+}
+.w480-mini .ml-ic, .w480-bm-dice .ml-ic, .w480-pr-dice .ml-ic{ width:16px; height:16px; }
+.w480-modal-x .ml-ic, .w480-game-x .ml-ic, .w480-mon-x .ml-ic, .w480-luna-x .ml-ic{ width:15px; height:15px; }
+.w480-vbox-x .ml-ic, .w480-albanner-x .ml-ic{ width:13px; height:13px; }
+.w480-mon-backbtn .ml-ic, .w480-luna-back .ml-ic{ width:15px; height:15px; }
+.w480-al-trow button .ml-ic{ width:12px; height:12px; }
+.w480-liq-zbtn .ml-ic, .w480-cam-btn .ml-ic{ width:14px; height:14px; }
+.w480-vs-draw, .w480-vs-again, .w480-vs-cap, .w480-br-badgebtn, .w480-mon-auto, .w480-mon-reset,
+.acon-rf, .acon-x, .w480-capbtn, .w480-sj-cap, .w480-sj-reset, .w480-al-del{
+  display:inline-flex; align-items:center; justify-content:center; gap:4px;
+}
+.w480-vs-draw .ml-ic, .w480-vs-again .ml-ic, .w480-vs-cap .ml-ic, .w480-br-badgebtn .ml-ic,
+.w480-mon-auto .ml-ic, .w480-mon-reset .ml-ic, .acon-rf .ml-ic, .w480-capbtn .ml-ic,
+.w480-sj-cap .ml-ic, .w480-sj-reset .ml-ic{ width:14px; height:14px; }
+.acon-x .ml-ic{ width:17px; height:17px; }
