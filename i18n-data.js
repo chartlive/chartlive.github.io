@@ -836,7 +836,7 @@ window.ML_I18N_DATA = {
     ['아직 담은 종목이 없어요.', 'No symbols saved yet.', '还没有自选标的。', 'まだ登録した銘柄がありません。'],
     ['검색에서 ⭐를 눌러 담아보세요.', 'Tap ⭐ in Search to add one.', '在搜索中点击 ⭐ 添加。', '検索で ⭐ を押して追加してください。'],
     ['현재가', 'Price', '现价', '現在値'],
-    ['등락', 'Change', '涨跌', '騰落'],
+    ['등락', 'Chg', '涨跌', '騰落'],
     ['필터', 'Filter', '筛选', 'フィルター'],
     ['통화', 'Ccy', '货币', '通貨'],
     ['시각', 'Time', '时间', '時刻'],
@@ -1026,6 +1026,7 @@ window.ML_I18N_DATA = {
     ['미국 지수 CFD는 인베스팅닷컴 CFD 기준(현물지수 기반 파생)이고, 차트도 인베스팅닷컴 CFD 봉이에요. CME 실물 선물(ES·NQ)과 값이 달라요.', 'US index CFDs use Investing.com CFD quotes (derived from spot indices), and the chart uses Investing.com CFD candles. Values differ from CME futures (ES·NQ).', '美股指数CFD以Investing.com CFD为准（基于现货指数衍生），图表也是Investing.com CFD K线，与CME实物期货（ES·NQ）价格不同。', '米国指数CFDはInvesting.com CFD基準（現物指数ベース）で、チャートもInvesting.com CFDのローソク足です。CME先物（ES・NQ）とは値が異なります。'],
     /* ── v4.12.17 · 코스피·코스닥 거래대금 (KRX / NXT / 통합) ── */
     ['통합', 'Total', '合计', '合計'],
+    ['거래대금 (단위: 조원)', 'Turnover (tn KRW)', '成交额 (万亿)', '売買代金 (兆)'],
     ['지연', 'Delayed', '延迟', '遅延'],
     ['NXT 연결 대기', 'NXT pending', 'NXT 等待中', 'NXT 接続待ち'],
     ['KRX 연결 대기', 'KRX pending', 'KRX 等待中', 'KRX 接続待ち'],

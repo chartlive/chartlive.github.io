@@ -82,7 +82,7 @@ window.__ML_SVG = function (name, cls, size) {
 (function () {
   'use strict';
 
-  const VERSION = '4.12.19';
+  const VERSION = '4.12.20';
   const ICO = (n, c, s) => window.__ML_SVG(n, c, s);
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
@@ -3793,6 +3793,8 @@ window.__ML_SVG = function (name, cls, size) {
      공용 · 결과 이미지 카드 (ctx.captureElement 가 없을 때 쓰는 내장 렌더러)
      ══════════════════════════════════════════════════════════════════ */
   const FONT = '"Pretendard", "Pretendard Variable", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Segoe UI", sans-serif';
+  /* v4.12.20 · 매매동향 공유 카드 숫자·영문 자간 정상화 — 라틴/숫자 우선 폰트(Roboto·Helvetica Neue·Arial), 한글은 다음 폴백 */
+  const FONT_NUM = '"Roboto", "Helvetica Neue", "Liberation Sans", Arial, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
   function drawCard(opts) {
     const W = 720, PAD = 44, ROW = 46;
     const rows = opts.rows || [];
@@ -4175,10 +4177,14 @@ window.__ML_SVG = function (name, cls, size) {
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.12.19';
+  const NOTICE_LATEST = '4.12.20';
   const NOTICE_LS = 'ml.noticeReadVer';
   /* v4.12.1 · 📢 공지사항 간소화 — 버전마다 큰 소식 2~4줄만, 쉬운 말로(개발 용어 0) · 4개국어 [한국어, English, 中文, 日本語] */
   const NOTICES = [
+    { ver: "v4.12.20", date: "2026.12.21", t: ["📷 매매동향 공유 카드 — 거래대금 5컬럼 표 · 기준선·여백 통일", "📷 Trading-activity share card — 5-column turnover table, aligned baselines & spacing", "📷 买卖动向分享卡 — 成交额5列对照表 · 基准线与间距统一", "📷 売買動向シェアカード — 売買代金5列の表・基準線と余白を統一"], it: [
+      ["공유 카드의 거래대금이 '등락·KRX·NXT·통합' 5컬럼 표로 바뀌었어요. 제목 줄 아래에 열 이름이 있고, 코스피·코스닥 숫자가 각 열 오른쪽 끝에 0px 오차로 딱 맞춰지며 통합은 골드로 강조돼요. NXT가 연결되지 않으면 빈칸 없이 — 로 표시해요.", "Turnover in the share card is now a five-column table (Chg · KRX · NXT · Total). Column titles sit under the header, KOSPI and KOSDAQ numbers line up exactly at each column's right edge, and Total is highlighted in gold. If NXT isn't connected, the cell shows — instead of a blank.", "分享卡中的成交额改为“涨跌 · KRX · NXT · 合计”五列对照表。标题下方显示列名，KOSPI 与 KOSDAQ 的数字在各列右端精确对齐，合计以金色强调。若 NXT 未连接，则显示 — 而不留空。", "シェアカードの売買代金が「騰落・KRX・NXT・合計」の5列表に変わりました。タイトルの下に列名が並び、コスピ・コスダックの数字は各列の右端にぴったり揃い、合計はゴールドで強調されます。NXT が未接続のときは空欄にせず — と表示します。"],
+      ["카드 전체의 왼쪽·오른쪽 기준선과 위아래 여백을 하나의 규칙(섹션 24px · 구분선 위아래 14px · 박스 안쪽 18px)으로 맞추고, 숫자와 영문 글자 간격을 고르게 정리했어요.", "The whole card now follows one spacing rule — 24px between sections, 14px above and below dividers, 18px inside the box — with even spacing for numbers and Latin letters.", "整张卡的左右基准线和上下间距统一为一套规则（区块间24px、分隔线上下14px、框内18px），数字与英文的字距也整理得更均匀。", "カード全体の左右の基準線と上下の余白を一つの規則（セクション間24px・区切り線の上下14px・ボックス内18px）に揃え、数字と英字の字間も均一に整えました。"],
+    ] },
     { ver: "v4.12.19", date: "2026.12.21", t: ["📷 매매동향 공유 이미지 칼정렬 — 15:30 세로선=끝점 ● 일치 · 거래대금 고정 컬럼 · 시각 정리", "📷 Trading-activity share image pixel-aligned — 15:30 line meets end dots, fixed turnover columns, clean timestamps", "📷 买卖动向分享图精细对齐 — 15:30 竖线=终点● 重合 · 成交额固定列 · 时间整理", "📷 売買動向シェア画像を1px単位で整列 — 15:30縦線＝終点●一致・売買代金固定列・時刻整理"], it: [
       ["15:30 세로선이 안쪽에 찍혀 선과 끝점 ●이 오른쪽 밖으로 삐져나오던 문제를 고쳐, 09:00·11:00·13:00·15:30 눈금이 정확히 등간격으로 서고 마지막 점 ●이 15:30 세로선에 딱 맞춰집니다.", "Fixed the 15:30 gridline sitting inside the plot so the line and end dots spilled past it; 09:00·11:00·13:00·15:30 ticks are now evenly spaced and the last dots align exactly with the 15:30 line.", "修复15:30竖线画在内侧、折线和终点●伸出右侧的问题：09:00·11:00·13:00·15:30刻度等距，最后端点●与15:30竖线精确重合。", "15:30の縦線が内側に入り線と終点●が右にはみ出していた問題を修正。09:00・11:00・13:00・15:30の目盛りが等間隔になり、最後の点●が15:30縦線にぴったり合います。"],
       ["거래대금은 코스피·코스닥 행마다 등락률·KRX·NXT·통합 컬럼이 세로 일직선으로 맞고(🤝 이모지 제거), 시장 3행에 중복 표시되던 날짜를 지워 상단 헤더와 부제에만 남겼어요. 섹션 여백도 같은 리듬으로 맞췄습니다.", "Turnover rows now share fixed columns for change%, KRX, NXT and total (emoji removed), and the duplicated dates on the three market rows are gone — the date appears only in the top header and subtitle. Section spacing now follows one rhythm.", "成交额两行的涨跌幅·KRX·NXT·合计列垂直对齐（去除🤝表情），删除三行市场右侧重复的日期，仅保留在顶部和副标题。各区块间距统一。", "売買代金はコストピ・コスダック行とも騰落率・KRX・NXT・合計の列が垂直に揃い（🤝絵文字を削除）、3行の右に重複表示されていた日付を削除して上部ヘッダーとサブタイトルにのみ表示。セクション余白も同じリズムに揃えました。"],
@@ -26681,24 +26687,29 @@ window.__ML_SVG = function (name, cls, size) {
       return { m: (+hm.slice(0, 2)) * 60 + (+hm.slice(2, 4)), p: p.p, f: p.f, o: p.o };
     }).filter((p) => p.m >= minM && p.m <= maxM).sort((a, b) => a.m - b.m);
     const cols = { p: '#FBBF24', f: '#F6465D', o: '#38BDF8' };
-    const top = 8, bottom = 16, padL = 46, padR = 6;
-    const plotW = w - padL - padR, plotH = h - top - bottom, zero = top + plotH / 2;
+    const top = 8, bottom = 16;
     const maxAbs = Math.max(1, ...list.flatMap((q) => [q.p, q.f, q.o]).filter(isNum).map((v) => Math.abs(v)));
     const stepV = miniTrendAxisMax(maxAbs / 2);
     const axisTop = Math.max(stepV, Math.ceil(maxAbs / stepV - 1e-9) * stepV);
+    /* v4.12.20 · Y축 라벨은 왼쪽 기준선 L 에서 시작하고, 플롯은 라벨 너비만큼만 밀고 오른쪽 끝은 R 에 딱 붙인다(padR 0) */
+    const yLabs = [axisTop, 0, -axisTop].map((v) => (v > 0 ? '+' : v < 0 ? '-' : '') + fmt(Math.round(Math.abs(v)), 0));
+    g.font = '700 8.5px ' + FONT_NUM;
+    const labW = Math.max(...yLabs.map((t) => g.measureText(t).width));
+    const padL = Math.ceil(labW) + 6, padR = 0;
+    const plotW = w - padL - padR, plotH = h - top - bottom, zero = top + plotH / 2;
     const yOf = (v) => zero - ((isNum(v) ? v : 0) / axisTop) * (plotH / 2 - 2);
     const xOf = (m) => padL + ((Math.max(minM, Math.min(maxM, m)) - minM) / (maxM - minM)) * plotW;
-    g.textAlign = 'right'; g.font = '700 8.5px ' + FONT;
-    [axisTop, 0, -axisTop].forEach((v) => {
+    g.textAlign = 'left'; g.font = '700 8.5px ' + FONT_NUM;
+    [axisTop, 0, -axisTop].forEach((v, vi) => {
       const yy = y + Math.round(yOf(v)) + 0.5;
       g.strokeStyle = v === 0 ? 'rgba(148,163,184,.42)' : 'rgba(148,163,184,.18)';
       g.lineWidth = 1; g.setLineDash(v === 0 ? [] : [3, 3]);
       g.beginPath(); g.moveTo(x + padL, yy); g.lineTo(x + w - padR, yy); g.stroke();
       g.setLineDash([]);
       g.fillStyle = '#6f7c92';
-      g.fillText((v > 0 ? '+' : v < 0 ? '-' : '') + fmt(Math.round(Math.abs(v)), 0), x + padL - 5, yy + 3);
+      g.fillText(yLabs[vi], x, yy + 3);
     });
-    g.font = '700 8px ' + FONT; g.fillStyle = '#6f7c92';
+    g.font = '700 8px ' + FONT_NUM; g.fillStyle = '#6f7c92';
     ticks.forEach(([m, lb, al]) => {
       const tx = x + xOf(m);   /* v4.12.19 · x 오프셋 포함 — 15:30 세로선과 데이터 끝점 ● x 일치 */
       g.strokeStyle = 'rgba(148,163,184,.20)'; g.lineWidth = 1;
@@ -26727,7 +26738,7 @@ window.__ML_SVG = function (name, cls, size) {
     const rowH = Math.min(26, (h - 14) / 3);
     items.forEach((it, i) => {
       const cy = y + 16 + i * rowH + rowH / 2;
-      g.textAlign = 'left'; g.font = '750 9.5px ' + FONT; g.fillStyle = it[2];
+      g.textAlign = 'left'; g.font = '750 9.5px ' + FONT_NUM; g.fillStyle = it[2];
       g.fillText(it[0], x, cy + 3);
       const bx = x + 44, bw = w - 44 - 66, half = bw / 2, mid = bx + half;
       capRound(g, bx, cy - 6, bw, 12, 6); g.fillStyle = 'rgba(148,163,184,.13)'; g.fill();
@@ -26736,14 +26747,282 @@ window.__ML_SVG = function (name, cls, size) {
         capRound(g, it[1] >= 0 ? mid : mid - len, cy - 6, len, 12, 5); g.fillStyle = it[2]; g.fill();
       }
       g.fillStyle = 'rgba(148,163,184,.55)'; g.fillRect(Math.round(mid), cy - 8, 1, 16);
-      g.textAlign = 'right'; g.font = '800 9.5px ' + FONT; g.fillStyle = '#f7efdd';
+      g.textAlign = 'right'; g.font = '800 9.5px ' + FONT_NUM; g.fillStyle = '#f7efdd';
       g.fillText((it[1] > 0 ? '+' : '') + fmt(it[1], 0), x + w, cy + 3);
       g.textAlign = 'left';
     });
   }
 
+  /* ══════════════════════════════════════════════════════════════════
+     v4.12.20 · 📊 실시간 투자자 매매동향 공유 카드 — 디자이너 기준선·리듬 통일
+     · 좌우 기준선 L = PAD(22) · R = W - PAD(410): 모든 섹션이 정확히 L·R 에 정렬
+     · 상하 리듬 상수: 섹션 간 SEC=24 · 구분선 위/아래 DIVP=14 · 박스 내부 BOXPX=24 / BOXPY=18
+     · 거래대금 박스 = 등간격 5컬럼 표(헤더 1줄 + 데이터 2줄) · 통합 골드 강조 · 빈칸은 —
+     · 숫자·영문은 숫자 우선 폰트(FONT_NUM)로 자간 정상화, letterSpacing 0px 명시
+     ══════════════════════════════════════════════════════════════════ */
+  function miniTrendCard(d) {
+    d = d || {};
+    const W = 432, PAD = 22, L = PAD, R = W - PAD, inner = R - L;
+    const SEC = 24, DIVP = 14, BOXPX = 24, BOXPY = 18, GAP_IN = 5, ROW_GAP = 5;
+    const FF = FONT_NUM;
+    const fnt = (w, s) => w + ' ' + s + 'px ' + FF;
+    const mc = document.createElement('canvas').getContext('2d');
+    const ink = (w, s, str) => {
+      const t = String(str == null ? '' : str);
+      mc.font = fnt(w, s);
+      const m = mc.measureText(t || ' ');
+      let a = m.actualBoundingBoxAscent, dd = m.actualBoundingBoxDescent;
+      if (!(a > 0)) a = s * 0.8;
+      if (!(dd >= 0)) dd = s * 0.2;
+      return { a: a, d: dd, w: m.width };
+    };
+    const fit = (text, maxW, size, weight, min) => {
+      let s = size;
+      const str = String(text == null ? '' : text);
+      while (s > (min || 8)) { mc.font = fnt(weight, s); if (mc.measureText(str).width <= maxW) break; s -= 0.5; }
+      return { text: str, size: s };
+    };
+    const wrapLines = (text, maxW, weight, size) => { mc.font = fnt(weight, size); return sjWrap(mc, text, maxW); };
+
+    const icon = '📊', title = '실시간 투자자 매매동향';
+    const meta = [];
+    if (d.date) meta.push(d.date + ' 기준');
+    if (d.badge) meta.push(d.badge);
+    const sub = '(억원)' + (meta.length ? ' · ' + meta.join(' · ') : '');
+    const rows = Array.isArray(d.rows) ? d.rows : [];
+    const tv = Array.isArray(d.turnover) ? d.turnover.slice(0, 2) : [];
+    const pts = (d.chart && Array.isArray(d.chart.pts)) ? d.chart.pts : [];
+    const fut = !!(d.chart && d.chart.fut);
+    const selName = String(d.selName || '코스피');
+    const note = '0선 위 + 순매수 · 아래 − 순매도. 개인 · 외국인 · 기관 순매수 금액이에요.';
+    const footNote = 'market-live-trend';
+    const cUp = '#ff6b7a', cDown = '#6aa8ff', cFlat = '#c9c1ad';
+
+    /* ── 헤더 계측 (브랜드 기준 y=38 · 제목 80 · 부제 102) ── */
+    const HDR_BRAND_Y = 38, HDR_TITLE_Y = 80, HDR_SUB_Y = 102;
+    const timeTxt = kstYmd() + ' ' + kstHM() + ' KST';
+    const subFit = fit(sub, inner, 11.5, 700, 8.5);
+    const subInk = ink(700, subFit.size, subFit.text);
+    let yCur = HDR_SUB_Y + subInk.d;                 /* 헤더 끝(잉크 하단) */
+
+    /* ── 시장 3행 계측 — 이름·라벨·수치의 잉크 높이를 합쳐 행 블록 높이를 정한다 ── */
+    let na = 0, nd = 0, la = 0, ld = 0, va = 0, vd = 0;
+    rows.forEach((mr) => {
+      const i1 = ink(850, 15, (mr && mr.name) || ' ');
+      na = Math.max(na, i1.a); nd = Math.max(nd, i1.d);
+      const vv = Array.isArray(mr && mr.vals) ? mr.vals : [];
+      for (let j = 0; j < 3; j++) {
+        const li = ink(750, 11, (vv[j] && vv[j][0]) || ' ');
+        la = Math.max(la, li.a); ld = Math.max(ld, li.d);
+        const vi = ink(850, 15, (vv[j] && vv[j][1]) || ' ');
+        va = Math.max(va, vi.a); vd = Math.max(vd, vi.d);
+      }
+    });
+    if (!rows.length) { na = 12; nd = 3; la = 9; ld = 2; va = 10; vd = 3; }
+    const rowBlockH = DIVP + (na + nd) + GAP_IN + (la + ld) + GAP_IN + (va + vd) + DIVP;
+    const firstD = yCur + DIVP;                      /* 첫 구분선: 부제 ink 하단 + 14 */
+    const rowsBot = firstD + rows.length * rowBlockH;
+
+    /* ── 거래대금 5컬럼 표 계측 ── */
+    const title0 = (tv[0] && tv[0].unitTitle) || '거래대금 (단위: 조원)';
+    const chg0 = (tv[0] && tv[0].lblChg) || '등락';
+    const tot0 = (tv[0] && tv[0].lblTot) || '통합';
+    const tvTitleFit = fit(title0, inner - BOXPX * 2 - 22, 11, 800, 8.5);
+    const rt = ink(800, tvTitleFit.size, tvTitleFit.text);
+    const heads = [chg0, (tv[0] && tv[0].lblKrx) || 'KRX', (tv[0] && tv[0].lblNxt) || 'NXT', tot0];
+    let ha = 0, hd = 0;
+    heads.forEach((s) => { const i = ink(750, 9.5, s); ha = Math.max(ha, i.a); hd = Math.max(hd, i.d); });
+    let ra = 0, rd = 0;
+    tv.forEach((r) => {
+      const cells = [[800, 12.5, (r && r.name) || ' '], [800, 11.5, (r && r.pct) || '–']];
+      if (r && r.krx) cells.push([800, 12.5, r.krx]);
+      if (r && r.nxt) cells.push([800, 12.5, r.nxt]);
+      if (r && r.tot) cells.push([850, 13, r.tot]);
+      cells.push([800, 12.5, '—']);
+      cells.forEach(([w0, s0, t0]) => { const i = ink(w0, s0, t0); ra = Math.max(ra, i.a); rd = Math.max(rd, i.d); });
+    });
+    if (!tv.length) { ra = 10; rd = 2; }
+
+    const boxTop = rowsBot - DIVP + SEC;          /* 마지막 시장 행 잉크 하단 + 24 (섹션 간) — 구분선 뒤 14 를 이중으로 더하지 않는다 */
+    const bTitleTop = boxTop + BOXPY;
+    const bTitleBase = bTitleTop + rt.a, bTitleBot = bTitleBase + rt.d;
+    const HEAD_GAP = 8;
+    const bHeadTop = bTitleBot + HEAD_GAP;
+    const bHeadBase = bHeadTop + ha, bHeadBot = bHeadBase + hd;
+    const bRowBase = [];
+    let bCur = bHeadBot;
+    tv.forEach((r, i) => {
+      const top = bCur + (i === 0 ? HEAD_GAP : ROW_GAP);
+      const base = top + ra;
+      bRowBase.push(base); bCur = base + rd;
+    });
+    const boxBot = bCur + BOXPY;
+    const boxH = boxBot - boxTop;
+
+    /* ── 선차트 섹션 계측 ── */
+    const chSecTop = boxBot + SEC;
+    const chTitleFit = fit(selName + ' · 오늘 시간대별 누적 순매수', inner - 100, 11, 800, 8.5);
+    const cti = ink(800, chTitleFit.size, chTitleFit.text);
+    const chTitleBase = chSecTop + cti.a, chTitleBot = chTitleBase + cti.d;
+    const CH_H = 110;
+    const chTop = chTitleBot + 8, chBot = chTop + CH_H;
+
+    /* ── 안내문 계측 ── */
+    const nl = (note ? wrapLines(note, inner, 650, 11.5) : []).slice(0, 2);
+    const ni = ink(650, 11.5, nl[0] || ' ');
+    const noteTop = chBot + 12;
+    const noteBase = noteTop + ni.a;
+    const noteBot = nl.length ? (noteBase + (nl.length - 1) * 17 + ni.d) : (chBot + 10);
+
+    /* ── 푸터 — 구분선 위/아래 14 대칭 · 좌우 L/R ── */
+    const footLine = noteBot + DIVP;
+    const fuI = ink(850, 13.5, '🌐 marketlive.kr');
+    const footBase = footLine + DIVP + Math.max(13, fuI.a);
+    const footBot = footBase + Math.max(3, fuI.d);
+    const H = Math.round(footBot + 25);             /* 위 여백(10.8) = 아래 여백(10.2) — 카드 안쪽 테두리 15px 기준 대칭 */
+
+    const { cv, g } = capBase(W, H);
+    try { g.letterSpacing = '0px'; g.fontKerning = 'normal'; } catch (_) {}
+    g.textBaseline = 'alphabetic';
+
+    /* 1) 브랜드 행 — L: 로고+브랜드 · R: 시각 */
+    mlMarkCanvas(g, L + 8, HDR_BRAND_Y - 5, 8.2, false);
+    g.textAlign = 'left'; g.fillStyle = '#f2c45c'; g.font = fnt(850, 12.5);
+    g.fillText(T('brand'), L + 22, HDR_BRAND_Y);
+    g.fillStyle = '#b9a982'; g.font = fnt(700, 11); g.textAlign = 'right';
+    g.fillText(timeTxt, R, HDR_BRAND_Y);
+    g.textAlign = 'left';
+
+    /* 2) 골드 제목 + 부제 — L */
+    const tf = fit(icon + ' ' + title, inner - 6, 25, 900, 14);
+    const tg = g.createLinearGradient(L, HDR_TITLE_Y - tf.size, L + 260, HDR_TITLE_Y + 4);
+    tg.addColorStop(0, '#fff4d6'); tg.addColorStop(0.55, '#f5c451'); tg.addColorStop(1, '#d99a2b');
+    g.fillStyle = tg; g.font = fnt(900, tf.size);
+    g.fillText(tf.text, L, HDR_TITLE_Y);
+    g.fillStyle = '#b9ad93'; g.font = fnt(700, subFit.size);
+    g.fillText(subFit.text, L, HDR_SUB_Y);
+
+    /* 3) 시장 3행 — L: 시장명 · 3열은 L~R 3등분 지점 left 고정 · 구분선 위/아래 14 대칭 */
+    const mkCols = [['개인', '#FBBF24'], ['외국인', '#F6465D'], ['기관', '#38BDF8']];
+    const col3 = [L, L + inner / 3, L + inner * 2 / 3];
+    let D = firstD;
+    for (let i = 0; i < rows.length; i++) {
+      const mr = rows[i] || {};
+      g.strokeStyle = 'rgba(245,196,81,0.14)'; g.lineWidth = 1;
+      g.beginPath(); g.moveTo(L, D); g.lineTo(R, D); g.stroke();
+      const nameBase = D + DIVP + na;
+      const labBase = nameBase + nd + GAP_IN + la;
+      const valBase = labBase + ld + GAP_IN + va;
+      const nm = fit(String(mr.name || ''), inner / 3 - 8, 15, 850, 9);
+      g.textAlign = 'left'; g.fillStyle = '#ffe7b0'; g.font = fnt(850, nm.size);
+      g.fillText(nm.text, L, nameBase);
+      const vals = Array.isArray(mr.vals) ? mr.vals : [];
+      for (let j = 0; j < 3; j++) {
+        const cx = col3[j];
+        const lb = String((vals[j] && vals[j][0]) || mkCols[j][0]);
+        const tv2 = String((vals[j] && vals[j][1]) || '–');
+        g.font = fnt(750, 11); g.fillStyle = mkCols[j][1];
+        g.fillText(lb, cx, labBase);
+        const vf2 = fit(tv2, inner / 3 - 8, 15, 850, 9);
+        g.font = fnt(850, vf2.size);
+        const s2 = tv2.trim();
+        g.fillStyle = s2.startsWith('-') ? cDown : (s2.startsWith('+') ? cUp : '#f7efdd');
+        g.fillText(vf2.text, cx, valBase);
+      }
+      D += rowBlockH;
+    }
+
+    /* 4) 거래대금 박스 — 외곽 L~R · 내부 좌우 24 대칭 · 등간격 5컬럼 표 */
+    if (tv.length) {
+      capRound(g, L + 0.5, boxTop + 0.5, inner - 1, boxH - 1, 10);
+      g.fillStyle = 'rgba(245,196,81,0.07)'; g.fill();
+      g.strokeStyle = 'rgba(245,196,81,0.30)'; g.lineWidth = 1; g.stroke();
+      /* 골드 3바 마크 + 타이틀 */
+      [3.0, 5.4, 8.0].forEach((bh, bi) => {
+        capRound(g, L + BOXPX + bi * 4.3, bTitleBase + 2 - bh, 2.7, bh, 1.2);
+        g.fillStyle = '#f5c451'; g.fill();
+      });
+      g.textAlign = 'left'; g.fillStyle = '#e3c47e'; g.font = fnt(800, tvTitleFit.size);
+      g.fillText(tvTitleFit.text, L + BOXPX + 18, bTitleBase);
+      /* 5컬럼: col0 이름(left) · col1~4 우측 정렬 — 컬럼 폭 (R-L-2*24)/5 = 68 */
+      const x0 = L + BOXPX;
+      const colW = (inner - BOXPX * 2) / 5;
+      const anchors = [x0 + colW * 2, x0 + colW * 3, x0 + colW * 4, x0 + colW * 5];
+      g.textAlign = 'right'; g.font = fnt(750, 9.5);
+      heads.forEach((s, k) => { g.fillStyle = k === 3 ? '#e3c47e' : '#8a7a57'; g.fillText(s, anchors[k], bHeadBase); });
+      tv.forEach((r, i) => {
+        const ry = bRowBase[i];
+        const nf = fit(String((r && r.name) || ''), colW - 4, 12.5, 800, 8.5);
+        g.textAlign = 'left'; g.fillStyle = '#ffe7b0'; g.font = fnt(800, nf.size);
+        g.fillText(nf.text, x0, ry);
+        g.textAlign = 'right';
+        const pc = String((r && r.pct) || '–');
+        const pf = fit(pc, colW - 4, 11.5, 800, 8.5);
+        g.font = fnt(800, pf.size);
+        g.fillStyle = r && r.cls === 'up' ? cUp : (r && r.cls === 'down' ? cDown : cFlat);
+        g.fillText(pf.text, anchors[0], ry);
+        const k1 = String((r && r.krx) || ''), k2 = String((r && r.nxt) || ''), k3 = String((r && r.tot) || '');
+        const f1 = fit(k1 || '—', colW - 4, 12.5, 800, 8.5);
+        g.font = fnt(800, f1.size);
+        g.fillStyle = k1 ? '#f7efdd' : '#6f6148'; g.fillText(f1.text, anchors[1], ry);
+        const f2 = fit(k2 || '—', colW - 4, 12.5, 800, 8.5);
+        g.font = fnt(800, f2.size);
+        g.fillStyle = k2 ? '#f7efdd' : '#6f6148'; g.fillText(f2.text, anchors[2], ry);
+        const f3 = fit(k3 || '—', colW - 4, 13, 850, 8.5);
+        g.font = fnt(850, f3.size);
+        g.fillStyle = k3 ? '#f1c45a' : '#6f6148'; g.fillText(f3.text, anchors[3], ry);
+        g.textAlign = 'left';
+      });
+    }
+
+    /* 5) 선차트 — 타이틀 L ↔ 범례 R · 차트 L~R · 15:30 세로선 = 끝점 ● x 일치 */
+    g.textAlign = 'left'; g.fillStyle = '#ffe7b0'; g.font = fnt(800, chTitleFit.size);
+    g.fillText(chTitleFit.text, L, chTitleBase);
+    let lgX = R;
+    g.textAlign = 'right'; g.font = fnt(700, 8.5);
+    [['기관', '#38BDF8'], ['외국인', '#F6465D'], ['개인', '#FBBF24']].forEach(([lb, col]) => {
+      g.fillStyle = '#a89b7f'; g.fillText(lb, lgX, chTitleBase);
+      lgX -= g.measureText(lb).width + 4;
+      g.beginPath(); g.fillStyle = col; g.arc(lgX - 3, chTitleBase - 3, 3, 0, Math.PI * 2); g.fill();
+      lgX -= 14;
+    });
+    g.textAlign = 'left';
+    if (pts.length >= 2) miniTrendChart(g, L, chTop, inner, CH_H, pts, { fut: fut });
+    else miniTrendBars(g, L, chTop, inner, CH_H, (Array.isArray(d.bars) && d.bars[0]) || { p: 0, f: 0, o: 0 });
+
+    /* 6) 안내문 — L */
+    if (nl.length) {
+      g.fillStyle = '#b9ad93'; g.textAlign = 'left'; g.font = fnt(650, 11.5);
+      nl.forEach((ln, i) => g.fillText(ln, L, noteBase + i * 17));
+    }
+
+    /* 7) 푸터 — 구분선 L~R · 브랜드 L ↔ marketlive.kr R */
+    g.strokeStyle = 'rgba(245,196,81,0.18)'; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(L, footLine); g.lineTo(R, footLine); g.stroke();
+    mlMarkCanvas(g, L + 8, footBase - 5, 8.0, false);
+    g.textAlign = 'left'; g.font = fnt(650, 9.5); g.fillStyle = '#8a7a57';
+    g.fillText(T('brand'), L + 21, footBase);
+    const url = 'marketlive.kr';
+    g.textAlign = 'right'; g.font = fnt(850, 13.5); g.fillStyle = '#60A5FA';
+    g.fillText('🌐 ' + url, R, footBase);
+    const uw = g.measureText(url).width;
+    g.strokeStyle = 'rgba(96,165,250,.9)'; g.lineWidth = 1.1;
+    g.beginPath(); g.moveTo(R - uw, footBase + 3.5); g.lineTo(R, footBase + 3.5); g.stroke();
+    g.textAlign = 'left';
+
+    const name = footNote + '-' + kstYmdCompact() + '-' + kstHM().replace(':', '') + '.png';
+    const lines = [icon + ' ' + title + ' · ' + sub];
+    rows.forEach((mr) => lines.push((mr.name || '') + ' ' + (mr.date || '') + ' — ' + (mr.vals || []).map((x) => x[0] + ' ' + x[1]).join(' · ')));
+    tv.forEach((r) => lines.push(String(r.name || '') + ' ' + String(r.pct || '') + ' — ' + String(r.txt || '')));
+    lines.push(selName + ' · 오늘 시간대별 누적 순매수 ' + (pts.length >= 2 ? pts.length + '개 구간' : '데이터 없음'));
+    if (note) lines.push(note);
+    lines.push('🌐 marketlive.kr');
+    return { cv: cv, name: name, text: lines.join('\n') };
+  }
+
   function miniCardCanvas(kind, d) {
     d = d || {};
+    if (kind === 'trend') return miniTrendCard(d);
     const W = 432, PAD = 22, inner = W - PAD * 2;
     let icon = '', title = '', sub = '', big = '', bigCol = '#f5c451', rows = [], note = '', footNote = '';
     const cUp = '#ff6b7a', cDown = '#6aa8ff', cFlat = '#c9c1ad', cGold = '#f5c451';
@@ -26797,39 +27076,17 @@ window.__ML_SVG = function (name, cls, size) {
       ];
       note = isNum(pv) ? ('VIX ' + fmt(pv, 2) + ' — ' + (d.zone || '') + '. VIX가 갑자기 뛰면 시장이 불안해하고 있다는 신호예요.') : '';
       footNote = 'market-live-vix';
-    } else if (kind === 'trend') {
-      icon = '📊'; title = '실시간 투자자 매매동향';
-      /* v4.12.18 · 부제에서 시각을 빼고 기준일·장 상태만 — 상단 헤더 시각과 3중 중복 제거 */
-      const meta = [];
-      if (d.date) meta.push(d.date + ' 기준');
-      if (d.badge) meta.push(d.badge);
-      sub = '(억원)' + (meta.length ? ' · ' + meta.join(' · ') : '');
-      big = ''; rows = []; note = '0선 위 + 순매수 · 아래 − 순매도. 개인 · 외국인 · 기관 순매수 금액이에요.';
-      footNote = 'market-live-trend';
     } else {
       icon = '📷'; title = '마켓라이브 캡처'; sub = kstYmd() + ' ' + kstHM() + ' KST'; big = '';
       footNote = 'market-live-card';
     }
-    const trRows = (kind === 'trend' && Array.isArray(d.rows)) ? d.rows : [];
-    const isTrend = kind === 'trend';
-    const trTv = (isTrend && Array.isArray(d.turnover)) ? d.turnover.slice(0, 2) : [];
-    const trPts = (isTrend && d.chart && Array.isArray(d.chart.pts)) ? d.chart.pts : [];
-    const trFut = !!(isTrend && d.chart && d.chart.fut);
-    /* v4.12.19 · 매매동향 공유 카드 — 14px 등간격 리듬 · 62px 시장 블록 · 동적 높이(빈 여백 0) */
-    const T_Y0 = 116, T_MKT_H = 62, T_GAP = 14, T_CH_HDR = 18, T_CH_H = 118;
-    const trTvH = trTv.length ? (17 + trTv.length * 20 + 9) : 0;
     const rowH = 34;
     const bigH = big ? 74 : 12;
     const meas = document.createElement('canvas').getContext('2d');
     meas.font = '650 11.5px ' + FONT;
     const noteLines = note ? sjWrap(meas, note, inner - 4).slice(0, 2) : [];
-    let yc = 116 + bigH + rows.length * rowH + (trRows.length ? trRows.length * 66 + 4 : 0);
-    if (isTrend) {
-      yc = T_Y0 + trRows.length * T_MKT_H;
-      if (trTvH) yc += T_GAP + trTvH;
-      yc += T_GAP + T_CH_HDR + T_CH_H + 12 + (noteLines.length * 17 + 4);
-    }
-    const H = isTrend ? Math.round(yc + 10 + 19 + 26 + 4) : Math.round(yc + (note ? 56 : 8) + 68);
+    const yc = 116 + bigH + rows.length * rowH;
+    const H = Math.round(yc + (note ? 56 : 8) + 68);
     const { cv, g } = capBase(W, H);
     capBrandRow(g, W, PAD, 38, kstYmd() + ' ' + kstHM() + ' KST');
     capGoldTitle(g, icon + ' ' + title, PAD, 80, 25, inner - 6);
@@ -26841,7 +27098,7 @@ window.__ML_SVG = function (name, cls, size) {
       g.font = '900 ' + bf.size + 'px ' + FONT; g.fillStyle = bigCol;
       g.fillText(bf.text, PAD, y + bf.size * 0.86 + 6);
       y += bigH;
-    } else if (!isTrend) { y += 12; }
+    } else { y += 12; }
     for (let i = 0; i < rows.length; i++) {
       const r = rows[i];
       g.strokeStyle = 'rgba(245,196,81,0.10)'; g.lineWidth = 1;
@@ -26855,117 +27112,21 @@ window.__ML_SVG = function (name, cls, size) {
       g.textAlign = 'left';
       y += rowH;
     }
-    if (trRows.length) {
-      /* 시장 3행 — 62px 등간격 · 개인/외국인/기관 3열 x 고정 · 행 우측 날짜 없음(상단·부제에만 표시) */
-      const mkCols = [['개인', '개인', '#FBBF24'], ['외국인', '외국인', '#F6465D'], ['기관', '기관', '#38BDF8']];
-      for (let i = 0; i < trRows.length; i++) {
-        const mr = trRows[i] || {};
-        const by = y + i * T_MKT_H;
-        g.strokeStyle = 'rgba(245,196,81,0.14)'; g.lineWidth = 1;
-        g.beginPath(); g.moveTo(PAD, by + 0.5); g.lineTo(W - PAD, by + 0.5); g.stroke();
-        g.textAlign = 'left'; g.font = '850 15px ' + FONT; g.fillStyle = '#ffe7b0';
-        g.fillText(String(mr.name || ''), PAD, by + 18);
-        const vals = Array.isArray(mr.vals) ? mr.vals : [];
-        for (let j = 0; j < 3; j++) {
-          const cx = PAD + j * (inner / 3);
-          const nm = vals[j] ? vals[j][0] : mkCols[j][0];
-          const tv2 = vals[j] ? vals[j][1] : '–';
-          const cc = mkCols[j][2];
-          g.textAlign = 'left'; g.font = '750 11px ' + FONT; g.fillStyle = cc;
-          g.fillText(String(nm), cx, by + 39);
-          const vf2 = sjFit(g, String(tv2 == null ? '–' : tv2), inner / 3 - 10, 15, 850, 9);
-          g.font = '850 ' + vf2.size + 'px ' + FONT;
-          g.fillStyle = String(tv2 || '').trim().startsWith('-') ? cDown : (String(tv2 || '').trim().startsWith('+') ? cUp : '#f7efdd');
-          g.fillText(vf2.text, cx, by + 58);
-        }
-      }
-      y += trRows.length * T_MKT_H;
-    }
-    if (isTrend && trTv.length) {
-      /* v4.12.19 · 거래대금 2줄 — 고정 컬럼 그리드: 이름｜등락률｜KRX｜NXT｜→｜통합(우측 끝 고정). 이모지 없이 골드 3바 마크 */
-      y += T_GAP;
-      capRound(g, PAD, y, inner, trTvH, 9);
-      g.fillStyle = 'rgba(245,196,81,0.07)'; g.fill();
-      g.strokeStyle = 'rgba(245,196,81,0.30)'; g.lineWidth = 1; g.stroke();
-      [3.0, 5.4, 8.0].forEach((bh, bi) => {
-        capRound(g, PAD + 12 + bi * 4.3, y + 17.5 - bh, 2.7, bh, 1.2);
-        g.fillStyle = '#f5c451'; g.fill();
-      });
-      g.textAlign = 'left'; g.font = '800 10.5px ' + FONT; g.fillStyle = '#e3c47e';
-      g.fillText('거래대금 (KRX · NXT · 통합)', PAD + 30, y + 17);
-      const cName = PAD + 12, cPct = PAD + 54, cKrx = PAD + 108, cKrxEnd = PAD + 174,
-        cNxt = PAD + 184, cNxtEnd = PAD + 248, cArr = PAD + 258, cTot = PAD + 274, cRight = W - PAD - 12;
-      trTv.forEach((r, i) => {
-        const ry = y + 37 + i * 20;
-        g.textAlign = 'left'; g.font = '800 11px ' + FONT; g.fillStyle = '#ffe7b0';
-        g.fillText(String(r.name || ''), cName, ry);
-        g.font = '800 10px ' + FONT; g.fillStyle = r.cls === 'up' ? cUp : r.cls === 'down' ? cDown : cFlat;
-        g.fillText(String(r.pct || ''), cPct, ry);
-        if (r.mode === 'both') {
-          g.font = '700 8.5px ' + FONT; g.fillStyle = '#8a7a57';
-          g.fillText(String(r.lblKrx || 'KRX'), cKrx, ry - 0.5);
-          g.fillText(String(r.lblNxt || 'NXT'), cNxt, ry - 0.5);
-          g.textAlign = 'right'; g.font = '800 10.5px ' + FONT; g.fillStyle = '#f7efdd';
-          g.fillText(String(r.krx || ''), cKrxEnd, ry);
-          g.fillText(String(r.nxt || ''), cNxtEnd, ry);
-          g.textAlign = 'left'; g.font = '700 10px ' + FONT; g.fillStyle = '#8a7a57';
-          g.fillText('→', cArr, ry);
-          g.font = '700 8.5px ' + FONT; g.fillText(String(r.lblTot || '통합'), cTot, ry - 0.5);
-          g.textAlign = 'right'; g.font = '800 10.5px ' + FONT; g.fillStyle = '#ffe7b0';
-          g.fillText(String(r.tot || ''), cRight, ry);
-        } else {
-          g.textAlign = 'right'; g.font = '750 10.5px ' + FONT; g.fillStyle = '#d9cba8';
-          const vt = sjFit(g, String(r.txt || ''), cRight - cPct - 60, 10.5, 750, 7.5);
-          g.font = '750 ' + vt.size + 'px ' + FONT;
-          g.fillText(vt.text, cRight, ry);
-        }
-        g.textAlign = 'left';
-      });
-      y += trTvH;
-    }
-    if (isTrend) {
-      /* 선택 시장 시간대별 누적 순매수 선차트 (09:00~15:30 · 선물 08:45~15:45) */
-      y += T_GAP;
-      const selName = String(d.selName || '코스피');
-      g.textAlign = 'left'; g.font = '800 11px ' + FONT; g.fillStyle = '#ffe7b0';
-      const tt = sjFit(g, selName + ' · 오늘 시간대별 누적 순매수', inner - 102, 11, 800, 8.5);
-      g.font = '800 ' + tt.size + 'px ' + FONT;
-      g.fillText(tt.text, PAD, y + 12);
-      /* 미니 범례 — 개인 · 외국인 · 기관 */
-      let lgX = W - PAD;
-      g.textAlign = 'right'; g.font = '700 8.5px ' + FONT;
-      [['기관', '#38BDF8'], ['외국인', '#F6465D'], ['개인', '#FBBF24']].forEach(([lb, col]) => {
-        g.fillStyle = '#a89b7f'; g.fillText(lb, lgX, y + 12);
-        lgX -= g.measureText(lb).width + 4;
-        g.beginPath(); g.fillStyle = col; g.arc(lgX - 2.5, y + 9, 3, 0, Math.PI * 2); g.fill();
-        lgX -= 12;
-      });
-      g.textAlign = 'left';
-      if (trPts.length >= 2) miniTrendChart(g, PAD, y + T_CH_HDR, inner, T_CH_H, trPts, { fut: trFut });
-      else miniTrendBars(g, PAD, y + T_CH_HDR, inner, T_CH_H, (Array.isArray(d.bars) && d.bars[0]) || { p: 0, f: 0, o: 0 });
-      y += T_CH_HDR + T_CH_H;
-    }
     if (note) {
-      if (isTrend) y += 12;
       g.font = '650 11.5px ' + FONT;
       const nl = sjWrap(g, note, inner - 4).slice(0, 2);
       g.fillStyle = '#b9ad93'; g.textAlign = 'left';
-      if (isTrend) { nl.forEach((ln, i) => g.fillText(ln, PAD, y + 14 + i * 17)); y += nl.length * 17 + 4; }
-      else { nl.forEach((ln, i) => g.fillText(ln, PAD, y + 18 + i * 17)); y += nl.length * 17 + 10; }
+      nl.forEach((ln, i) => g.fillText(ln, PAD, y + 18 + i * 17)); y += nl.length * 17 + 10;
     }
-    miniCapFooter(g, W, PAD, H - 26, isTrend);
+    miniCapFooter(g, W, PAD, H - 26, false);
     const name = footNote + '-' + kstYmdCompact() + '-' + kstHM().replace(':', '') + '.png';
     const lines = [icon + ' ' + title + ' · ' + (big || sub)];
     rows.forEach((r) => lines.push(r[0] + ': ' + r[1]));
-    if (kind === 'trend') {
-      trRows.forEach((mr) => lines.push((mr.name || '') + ' ' + mr.date + ' — ' + (mr.vals || []).map((x) => x[0] + ' ' + x[1]).join(' · ')));
-      trTv.forEach((r) => lines.push(String(r.name || '') + ' ' + String(r.pct || '') + ' — ' + String(r.txt || '')));
-      lines.push(String(d.selName || '') + ' · 오늘 시간대별 누적 순매수 ' + (trPts.length >= 2 ? trPts.length + '개 구간' : '데이터 없음'));
-    }
     if (note) lines.push(note);
     lines.push('🌐 marketlive.kr');
     return { cv: cv, name: name, text: lines.join('\n') };
   }
+
   function showMiniCap(kind, d) {
     const out = miniCardCanvas(kind, d);
     if (!out) { try { toast(T('capFail')); } catch (_) {} return null; }
