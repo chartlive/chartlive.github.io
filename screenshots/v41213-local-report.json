@@ -1,0 +1,183 @@
+{
+ "pass": [
+  "버전 4.12.13 — app·v480_widgets·v483_report·sw ml-v4.12.13·?v=4.12.13·manifest",
+  "[정적] en/index.html — ?v=4.12.13 쿼리 · 이전 4.12.12 없음",
+  "[정적] ja/index.html — ?v=4.12.13 쿼리 · 이전 4.12.12 없음",
+  "[정적] zh/index.html — ?v=4.12.13 쿼리 · 이전 4.12.12 없음",
+  "[정적] about.html — ?v=4.12.13 쿼리 · 이전 4.12.12 없음",
+  "[정적] privacy.html — ?v=4.12.13 쿼리 · 이전 4.12.12 없음",
+  "sw.js v4.12.13 주석 · 캐시 ml-v4.12.13 · SHELL 유지(seamless/talk/poster)",
+  "공지사항 NOTICE_LATEST 4.12.13",
+  "[공지] v4.12.13 항목 최신 등록 — 제목 4개국어(4개) · 본문 2줄 × 4개국어 2줄",
+  "[공지] v4.12.13 문구 — 3D 상단 버튼·촬영 아이콘 통일(4개국어) · 두부글자 ⛶/🤖 없음",
+  "[워커] v1.9.24 유지 · 변경 없음",
+  "[SEO 유지] robots.txt 존재",
+  "[SEO 유지] sitemap.xml 존재",
+  "[SEO 유지] icons/og-share.png 존재",
+  "[SEO 유지] cbdf27cb493d4bba9fa615091a4a63c5.txt 존재",
+  "[SEO 유지] v4.12.12(7103131) 대비 robots·sitemap·og-share·IndexNow 키 diff 0",
+  "[SEO 유지] index.html JSON-LD(Organization·WebSite·WebApplication) · about.html FAQPage 유지",
+  "[JS] window.__ML_ICONS·window.__ML_SVG 공용 세트 — viewBox 24 · stroke-width 1.8 · round",
+  "[JS] 아이콘 세트 23종 전부 정의(help·full·close·sound·mute·cam·refresh·rotate·arrow…)",
+  "[CSS] .w480-sp-tools — gap 6px · 겉 테두리/배경 제거(border:0 · background:none)",
+  "[CSS] 3D 도구 3버튼 — 32×32 · border-radius 10px · inline-flex 중앙정렬 · 같은 border/background",
+  "[CSS] 무대 안 📷 촬영 버튼 — 32×32 · border-radius 10px · inline-flex 중앙정렬 · 같은 border/background",
+  "[CSS] 전체화면에서도 3D 도구 버튼 32×32 유지 (22px/24px/패딩 덧씌움 제거)",
+  "[CSS] 아이콘 버튼 공용 중앙정렬 규칙 — .ml-ic · .ml-help-btn .ml-ic 60% · .icon-btn/.cap-x/.chartcap-first 등",
+  "[CSS] 위젯 아이콘 버튼 중앙정렬 — .w480-mini/.w480-game-x/.w480-modal-x/.w480-liq-zbtn 등 + .ml-ic 크기",
+  "[정적] 소스에 남은 단독 기호/이모지 아이콘 버튼 0개 (검사 5개 파일)",
+  "[정적] index.html 인라인 SVG stroke-width 전부 1.8 (66개)",
+  "[정적] 도움말 ? 버튼 — 동적 추가분까지 SVG 로 채우는 mlHydrateHelp·MutationObserver",
+  "[JS] 3D 상단 도구·무대 안 📷 — ICO('help'/'full'/'close'/'sound'/'mute'/'cam') 로만 그림",
+  "[JS] app.js·v483_report.js — mlSvg/ICO 헬퍼로 캡처·전체화면·닫기·새로고침·화살표 SVG 교체",
+  "[local] 모바일 페이지 로드 — VERSION v4.12.13",
+  "[local] 홈 — 아이콘 SVG 버튼 25개 · 남은 이모지 단독 아이콘 버튼 0개 · ? 도움말 SVG 12/12",
+  "[local] 시장 — 아이콘 SVG 버튼 4개 · 남은 이모지 단독 아이콘 버튼 0개",
+  "[local] 시트 차트 툴바 — 📷·⛶·✏️·⟳ SVG(stroke 1.8) · 중심 오차 0 · 남은 이모지 버튼 0개",
+  "[local] 차트 📷 ↔ ⛶ — 34×34/34×34 · Y중심 차이 0.0px · 높이차 0px · 겹침 0px² · 간격 7px",
+  "[local] 차트 ✏️ ↔ ⟳ — 26×30/26×30 · Y중심 차이 0.0px · 높이차 0px · 겹침 0px² · 간격 2px",
+  "[local] 개미놀이터(전광판) — 아이콘 SVG 버튼 12개 · 남은 이모지 단독 아이콘 버튼 0개",
+  "[local] church — [ ? ][ ⛶ ][ 🔊 ] 32×32 · Y중심차 0.0px · 너비차 0px · 높이차 0px · 겹침 [0, 0, 0]px² · 간격 6/6px",
+  "[local] church — 3버튼 같은 둥근사각 10px·border·background·inline-flex 중앙 · 겉 테두리 0(겹침 0) · SVG 1.8 중심오차 0",
+  "[local] church — 무대 안 📷 촬영 32×32 · 같은 테두리/배경 · SVG 1.8 중심오차 0 · 무대 안 포함 True",
+  "[local] church — 남은 이모지 단독 아이콘 버튼 0개",
+  "[local] temple — [ ? ][ ⛶ ][ 🔊 ] 32×32 · Y중심차 0.0px · 너비차 0px · 높이차 0px · 겹침 [0, 0, 0]px² · 간격 6/6px",
+  "[local] temple — 3버튼 같은 둥근사각 10px·border·background·inline-flex 중앙 · 겉 테두리 0(겹침 0) · SVG 1.8 중심오차 0",
+  "[local] temple — 무대 안 📷 촬영 32×32 · 같은 테두리/배경 · SVG 1.8 중심오차 0 · 무대 안 포함 True",
+  "[local] temple — 남은 이모지 단독 아이콘 버튼 0개",
+  "[local] trading — [ ? ][ ⛶ ][ 🔊 ] 32×32 · Y중심차 0.0px · 너비차 0px · 높이차 0px · 겹침 [0, 0, 0]px² · 간격 6/6px",
+  "[local] trading — 3버튼 같은 둥근사각 10px·border·background·inline-flex 중앙 · 겉 테두리 0(겹침 0) · SVG 1.8 중심오차 0",
+  "[local] trading — 무대 안 📷 촬영 32×32 · 같은 테두리/배경 · SVG 1.8 중심오차 0 · 무대 안 포함 True",
+  "[local] trading — 남은 이모지 단독 아이콘 버튼 0개",
+  "[local] 트레이딩룸 — 루나 이름표 '루나 · AI 비서' (visible) ↔ 📷 겹침 0px² · ↔ LIVE 겹침 0px²",
+  "[local] 트레이딩룸 확대 크롭 저장 — 상단 도구 3버튼 + 무대 안 📷 (CSS 138×206 → 1040px)",
+  "[local] mars — [ ? ][ ⛶ ][ 🔊 ] 32×32 · Y중심차 0.0px · 너비차 0px · 높이차 0px · 겹침 [0, 0, 0]px² · 간격 6/6px",
+  "[local] mars — 3버튼 같은 둥근사각 10px·border·background·inline-flex 중앙 · 겉 테두리 0(겹침 0) · SVG 1.8 중심오차 0",
+  "[local] mars — 무대 안 📷 촬영 32×32 · 같은 테두리/배경 · SVG 1.8 중심오차 0 · 무대 안 포함 True",
+  "[local] mars — 남은 이모지 단독 아이콘 버튼 0개",
+  "[local] hangang — [ ? ][ ⛶ ][ 🔊 ] 32×32 · Y중심차 0.0px · 너비차 0px · 높이차 0px · 겹침 [0, 0, 0]px² · 간격 6/6px",
+  "[local] hangang — 3버튼 같은 둥근사각 10px·border·background·inline-flex 중앙 · 겉 테두리 0(겹침 0) · SVG 1.8 중심오차 0",
+  "[local] hangang — 무대 안 📷 촬영 32×32 · 같은 테두리/배경 · SVG 1.8 중심오차 0 · 무대 안 포함 True",
+  "[local] hangang — 남은 이모지 단독 아이콘 버튼 0개",
+  "[local] hawaii — [ ? ][ ⛶ ][ 🔊 ] 32×32 · Y중심차 0.0px · 너비차 0px · 높이차 0px · 겹침 [0, 0, 0]px² · 간격 6/6px",
+  "[local] hawaii — 3버튼 같은 둥근사각 10px·border·background·inline-flex 중앙 · 겉 테두리 0(겹침 0) · SVG 1.8 중심오차 0",
+  "[local] hawaii — 무대 안 📷 촬영 32×32 · 같은 테두리/배경 · SVG 1.8 중심오차 0 · 무대 안 포함 True",
+  "[local] hawaii — 남은 이모지 단독 아이콘 버튼 0개",
+  "[local] street — [ ? ][ ⛶ ][ 🔊 ] 32×32 · Y중심차 0.0px · 너비차 0px · 높이차 0px · 겹침 [0, 0, 0]px² · 간격 6/6px",
+  "[local] street — 3버튼 같은 둥근사각 10px·border·background·inline-flex 중앙 · 겉 테두리 0(겹침 0) · SVG 1.8 중심오차 0",
+  "[local] street — 무대 안 📷 촬영 32×32 · 같은 테두리/배경 · SVG 1.8 중심오차 0 · 무대 안 포함 True",
+  "[local] street — 남은 이모지 단독 아이콘 버튼 0개",
+  "[local] 전체화면 — 도구 3버튼 32×32 · Y중심차 0.0px · 간격 6/6px · 닫기(✕) SVG · 무대 안 📷 32×32",
+  "[local] news — 아이콘 SVG 버튼 4개 · 남은 이모지 단독 아이콘 버튼 0개",
+  "[local] calendar — 아이콘 SVG 버튼 6개 · 남은 이모지 단독 아이콘 버튼 0개",
+  "[local] settings — 아이콘 SVG 버튼 28개 · 남은 이모지 단독 아이콘 버튼 0개",
+  "[local] 리포트 모달 — 닫기(✕)·카드 저장(📷) SVG · 남은 이모지 단독 아이콘 버튼 0개",
+  "[local] 히트맵 모달 — 캡처·닫기 SVG · 남은 이모지 단독 아이콘 버튼 0개",
+  "[local] 모바일 JS 예외 0 · 자사 4xx/5xx 0"
+ ],
+ "fail": [],
+ "stats": {
+  "screens": [
+   {
+    "screen": "home",
+    "svg_buttons": 25,
+    "raw_icon_buttons": 0,
+    "help_no_svg": 0
+   },
+   {
+    "screen": "market",
+    "svg_buttons": 4,
+    "raw_icon_buttons": 0,
+    "help_no_svg": 0
+   },
+   {
+    "screen": "sheet-chart",
+    "svg_buttons": 9,
+    "raw_icon_buttons": 0,
+    "help_no_svg": 0
+   },
+   {
+    "screen": "extra/prayer",
+    "svg_buttons": 12,
+    "raw_icon_buttons": 0,
+    "help_no_svg": 0
+   },
+   {
+    "screen": "3d-church",
+    "svg_buttons": 12,
+    "raw_icon_buttons": 0,
+    "help_no_svg": 0
+   },
+   {
+    "screen": "3d-temple",
+    "svg_buttons": 12,
+    "raw_icon_buttons": 0,
+    "help_no_svg": 0
+   },
+   {
+    "screen": "3d-trading",
+    "svg_buttons": 12,
+    "raw_icon_buttons": 0,
+    "help_no_svg": 0
+   },
+   {
+    "screen": "3d-mars",
+    "svg_buttons": 12,
+    "raw_icon_buttons": 0,
+    "help_no_svg": 0
+   },
+   {
+    "screen": "3d-hangang",
+    "svg_buttons": 12,
+    "raw_icon_buttons": 0,
+    "help_no_svg": 0
+   },
+   {
+    "screen": "3d-hawaii",
+    "svg_buttons": 12,
+    "raw_icon_buttons": 0,
+    "help_no_svg": 0
+   },
+   {
+    "screen": "3d-street",
+    "svg_buttons": 12,
+    "raw_icon_buttons": 0,
+    "help_no_svg": 0
+   },
+   {
+    "screen": "news",
+    "svg_buttons": 4,
+    "raw_icon_buttons": 0,
+    "help_no_svg": 0
+   },
+   {
+    "screen": "calendar",
+    "svg_buttons": 6,
+    "raw_icon_buttons": 0,
+    "help_no_svg": 0
+   },
+   {
+    "screen": "settings",
+    "svg_buttons": 28,
+    "raw_icon_buttons": 0,
+    "help_no_svg": 0
+   },
+   {
+    "screen": "report-modal",
+    "svg_buttons": 30,
+    "raw_icon_buttons": 0,
+    "help_no_svg": 0
+   },
+   {
+    "screen": "heat-modal",
+    "svg_buttons": 27,
+    "raw_icon_buttons": 0,
+    "help_no_svg": 0
+   }
+  ],
+  "buttons_svg": 229,
+  "buttons_raw": 0
+ },
+ "time": "2026-12-21 19:11:41",
+ "base": "local"
+}
