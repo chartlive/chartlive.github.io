@@ -3879,11 +3879,11 @@ function ovChartCardHtml() {
         </div>
         <div class="ovs-ctools">
           <button type="button" id="chartCap" class="chartcap-first" data-cap="chart" aria-label="차트 캡처" title="차트 캡처">📷</button>
+          <button type="button" id="chartPort" class="cfull chartfs-top" aria-label="세로 전체화면" title="세로로 크게 보기">⛶</button>
           <div class="ctype" id="chartType" role="group" aria-label="차트 형식">
             <button type="button" data-ct="candle">봉</button>
             <button type="button" data-ct="line">선</button>
             <button type="button" id="drawBtn" class="cfull cdraw" aria-label="차트에 그리기" aria-pressed="false" title="차트에 그리기">✏️</button>
-            <button type="button" id="chartPort" class="cfull" aria-label="세로 전체화면" title="세로로 크게 보기">⛶</button>
             <button type="button" id="chartLand" class="cfull" aria-label="가로 회전 전체화면" title="가로로 돌려 보기">⟳</button>
           </div>
         </div>
@@ -5578,11 +5578,11 @@ function buildSheet(it) {
           ${TF_BIG.map(k => `<button type="button" data-r="${k}" class="${CH.range === k ? 'on' : ''}">${window.ML ? ML.tfShort(k) : TF[k].label.replace('봉', '')}</button>`).join('')}
         </div>
         <button type="button" id="chartCap" class="chartcap-first" data-cap="chart" aria-label="차트 캡처" title="차트 캡처">📷</button>
+        <button type="button" id="chartPort" class="cfull chartfs-top" aria-label="세로 전체화면" title="세로로 크게 보기">⛶</button>
         <div class="ctype" id="chartType" role="group" aria-label="차트 형식">
           <button type="button" data-ct="candle">봉</button>
           <button type="button" data-ct="line">선</button>
           <button type="button" id="drawBtn" class="cfull cdraw" aria-label="차트에 그리기" aria-pressed="false" title="차트에 그리기">✏️</button>
-          <button type="button" id="chartPort" class="cfull" aria-label="세로 전체화면" title="세로로 크게 보기">⛶</button>
           <button type="button" id="chartLand" class="cfull" aria-label="가로 회전 전체화면" title="가로로 돌려 보기">⟳</button>
         </div>
       </div>
@@ -9274,14 +9274,33 @@ function calRowText(row, lang, fb) {
   if (!row) return fb;
   return lang === 'ko' ? (row[1] || fb) : lang === 'zh' ? (row[2] || fb) : lang === 'ja' ? (row[3] || fb) : (row[0] || fb);
 }
+/* v4.12.5 · 같은 제목 일정 구분 — 인베스팅 path 의 만기 표시(…-5y-2225 → 5년물, pboc-loan-prime-rate-1967 → 1년물) */
+function invTermOf(v) {
+  const p = String((v && v.path) || '').toLowerCase();
+  const seg = p.split('/').pop() || '';
+  const m = /-(\d{1,2})y-\d+$/.exec(seg);
+  if (m) { const n = +m[1]; if (n > 0 && n <= 30) return n; }
+  if (/loan-prime-rate/.test(seg)) return 1;
+  return 0;
+}
+function calTermTxt(n) {
+  const L = calLang();
+  if (L === 'ko') return ` (${n}년물)`;
+  if (L === 'zh' || L === 'ja') return ` (${n}年)`;
+  return ` (${n}Y)`;
+}
 function calTitle(ev) {
   if (!ev) return '';
   const t = ev.title;
-  if (t && typeof t === 'object') return t[calLang()] || t.ko || t.en || '';
-  const lang = calLang();
-  const row = CAL_TMAP.get(t) || CAL_REV.get(CAL_NORM(t));
-  if (!row) return String(t || '');
-  return calRowText(row, lang, t);
+  let out;
+  if (t && typeof t === 'object') out = t[calLang()] || t.ko || t.en || '';
+  else {
+    const lang = calLang();
+    const row = CAL_TMAP.get(t) || CAL_REV.get(CAL_NORM(t));
+    out = !row ? String(t || '') : calRowText(row, lang, t);
+  }
+  const term = ev.term ? +ev.term : 0;
+  return term > 0 ? out + calTermTxt(term) : out;
 }
 /* 두 제목이 같은 지표인지? — 글자 2개 묶음(bigram) 겹침으로 0~1 점수 */
 function calSim(a, b) {
@@ -9386,6 +9405,7 @@ function applyInvCal() {
       country: v.currency, title: row ? row[0] : (v.eventLong || v.event),
       impact: v.importance, previous: v.previous || '', forecast: v.forecast || '',
       actual: v.actual || '', actualColor: v.actualColor || '', inv: 1, added: 1,
+      term: invTermOf(v),
     };
   };
   const emit = (k) => {
@@ -15845,11 +15865,8 @@ function capFileStamp() {
 function capLogo(ctx, x, y) {
   try {
     if (window.__ML_MARK) {
-      /* 어두운 원형 배지 위에 마크(작은 크기에서도 또렷하게) */
-      ctx.save();
-      try { ctx.beginPath(); ctx.arc(x + 10, y + 10, 10, 0, Math.PI * 2); ctx.fillStyle = '#0B111E'; ctx.fill(); ctx.strokeStyle = 'rgba(245,196,91,.55)'; ctx.lineWidth = 1; ctx.stroke(); } catch (_) {}
-      window.__ML_MARK(ctx, x + 10, y + 10, 8.0, false);
-      ctx.restore();
+      /* v4.12.5 · 최종 로고(앱 헤더와 같은 icons/icon-192.png 라이브 링)를 그대로 — 별도 원형 배지 없이 */
+      window.__ML_MARK(ctx, x + 10.5, y + 10.5, 9.0, false);
       return;
     }
   } catch (_) {}

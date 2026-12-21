@@ -3554,8 +3554,33 @@
     return { cv, g, S };
   }
   /* ══ v4.11.7 · 최종 확정 로고(2번 · 라이브 링 + 3바 + 빨간 점 + ● LIVE) 캔버스 벡터 마크
-     — 캡처 카드·홈 카드 미니 캡처·리포트 캡처·차트 캡처 워터마크 공용 (app.js 는 window.__ML_MARK 로 사용) ══ */
+     — 캡처 카드·홈 카드 미니 캡처·리포트 캡처·차트 캡처 워터마크 공용 (app.js 는 window.__ML_MARK 로 사용) ══
+     v4.12.5 · 캔버스 마크도 앱 헤더(.brand-mark)와 100% 같은 최종 로고로 — 실제 아이콘(icons/icon-192.png · 라이브 링)을
+     그대로 그린다. 이미지가 아직 로드되기 전에만 아래 벡터 재현으로 폴백. */
+  const ML_MARK_IMG = (typeof Image !== 'undefined') ? new Image() : null;
+  let mlMarkLoaded = false;
+  try {
+    if (ML_MARK_IMG) {
+      ML_MARK_IMG.onload = () => { mlMarkLoaded = true; };
+      ML_MARK_IMG.src = '/icons/icon-192.png';
+    }
+  } catch (_) {}
   function mlMarkCanvas(g, cx, cy, r, withLive) {
+    try {
+      if (mlMarkLoaded && ML_MARK_IMG && ML_MARK_IMG.naturalWidth > 0) {
+        const d = r * 2.45, x0 = cx - d / 2, y0 = cy - d / 2, rad = d * 0.28;
+        g.save();
+        try { if (g.roundRect) { g.beginPath(); g.roundRect(x0, y0, d, d, rad); g.clip(); } } catch (_) {}
+        g.drawImage(ML_MARK_IMG, x0, y0, d, d);
+        g.restore();
+        try {
+          g.save(); g.beginPath();
+          if (g.roundRect) g.roundRect(x0 + 0.5, y0 + 0.5, d - 1, d - 1, Math.max(1, rad - 0.5));
+          g.strokeStyle = 'rgba(245,196,91,.34)'; g.lineWidth = 1; g.stroke(); g.restore();
+        } catch (_) {}
+        return;
+      }
+    } catch (_) {}
     try {
       const t = Math.max(1.2, r * 0.155);
       g.save();
@@ -3820,6 +3845,7 @@
       ["PC에서 코인 상세 창이 왼쪽은 차트, 오른쪽은 분석·지표로 반듯하게 나뉘어 보여요.", "In the PC detail window for coins, the chart now sits on the left and analysis and stats on the right.", "电脑上加密货币详情窗口左侧显示图表、右侧显示分析和指标，整齐分栏。", "PCのコイン詳細ウィンドウは、左にチャート、右に分析・指標がきれいに分かれて表示されます。"],
       ["홈 김치프리미엄 가격과 실시간 속보 제목이 잘리거나 배지에 가려지던 곳을 고쳤어요. 휴대폰 반도체·암호화폐 목록의 줄바꿈도 깔끔해졌어요.", "Fixed the home kimchi premium prices and breaking-news headlines being cut off or hidden behind badges. Line breaks in the phone's Semiconductor and Crypto lists are tidier too.", "修复了首页泡菜溢价价格和快讯标题被省略或被标签遮住的问题，手机版半导体·加密货币列表的换行也更整齐了。", "ホームのキムチプレミアム価格や速報の見出しが省略されたり、バッジに隠れたりする箇所を直しました。スマホの半導体・暗号資産リストの改行もきれいになりました。"],
       ["평일 낮인데 환율·금·은이 '주말 휴장'으로 뜨던 표시를 바로잡았어요. 차트 날짜도 2026.12.21처럼 한 가지 모양으로 통일했어요.", "Fixed FX, gold and silver showing 'Weekend closed' during weekday daytime. Chart dates now all read the same way, like 2026.12.21.", "修正了工作日白天汇率·黄金·白银却显示“周末休市”的问题。图表日期也统一成了 2026.12.21 这样的写法。", "平日の昼間に為替・金・銀が「週末休場」と表示されていたのを修正しました。チャートの日付も 2026.12.21 のように表記を統一しました。"],
+      ["공유·캡처 이미지의 로고가 앱과 같은 최종 로고로 바뀌었어요. 상세 차트와 3D 동네의 📷 캡처·⛶ 전체화면 버튼은 우측 상단에 모았어요.", "The logo on shared and captured images now matches the app's final logo. The 📷 capture and ⛶ fullscreen buttons on detail charts and the 3D playground now sit at the top right.", "分享与截图图片上的标志已换成与应用一致的最终标志。详情图表和3D游乐场的 📷 截图·⛶ 全屏按钮都移到了右上角。", "共有・キャプチャ画像のロゴがアプリと同じ最終ロゴになりました。詳細チャートと3D広場の 📷 撮影・⛶ 全画面ボタンは右上にまとめました。"],
     ] },
     { ver: "v4.12.4", date: "2026.12.21", t: ["📈 차트 현재가 줄 유지 · 🔧 PC 아이콘 깨짐 수정", "📈 Chart last-price line stays on · 🔧 PC icon boxes fixed", "📈 图表现价线保持显示 · 🔧 修复电脑图标方框", "📈 チャートの現在値ラインを維持 · 🔧 PCアイコンの文字化けを修正"], it: [
       ["차트를 터치하거나 마우스를 올려 십자가로 가격을 볼 때도 현재가 점선과 오른쪽 가격표가 그대로 보여요.", "Touch or hover the chart to check a price on the crosshair — the last-price dotted line and right-hand price tag now stay visible.", "触摸或用鼠标在图表上查看十字线价格时，现价虚线和右侧价格标签也会一直显示。", "チャートをタッチしたりマウスを置いたりして十字線で価格を見ている間も、現在値の点線と右側の価格表示がそのまま残ります。"],
@@ -20975,6 +21001,9 @@
     try { wxRealLoad(); } catch (_) {}
     try { wxTmr = setInterval(() => { if (W.alive && !document.hidden) { loadWx(false); try { wxRealLoad(); } catch (_) {} } }, 60000); } catch (_) {}
     paintBar();
+    /* v4.12.5 · 첫 화면(예배당)에서도 3D 무대 우측 상단 📷 촬영 버튼을 바로 붙인다 — v4.11.7 이후 switchTo 때만 붙어
+       처음 들어오면 촬영 버튼이 사라져 있던 버그 */
+    placeCapBtn(W.cur);
     /* v4.11.2 · 🎁 출석 도장판 — 🔥 N일 배지 클릭으로 열기 · 도장판이 streak 을 다시 읽으면 헤더·잠금상태 갱신 · 하루 1회 자동 도장 토스트 */
     if (streakEl) streakEl.addEventListener('click', () => { try { openCheckin(); } catch (_) {} try { spClack(0.06); } catch (_) {} });
     SP_STREAK_VIEW = function () {

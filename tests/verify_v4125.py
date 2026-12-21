@@ -152,6 +152,23 @@ def static_checks():
           m is not None and "'plaza/admin'" not in feats and "'short'" not in feats and "'cftc'" not in feats
           and "'plaza/posts'" in feats and "'report/live'" in feats, feats[:200])
 
+    # ── 추가 요청(12:29 버튼 우측 상단 / 12:31 캔버스 최종 로고·PBoC 1·5년물) ──
+    check("[버튼] 개미놀이터 도구 줄 우측 정렬 CSS · 첫 진입 3D 무대 📷 촬영 버튼 복구",
+          ".w480-sp-row1 .w480-sp-tools{ margin-left:auto; }" in wcss and "placeCapBtn(W.cur);" in wid)
+    check("[버튼] 차트 툴바 ⛶(.chartfs-top) · 📷·⛶ 우측 끝 순서 CSS",
+          ".chartfs-top{" in css and ".chart-top:not(.ovstop) .chartfs-top{ order:3; }" in css
+          and ".ovs-ctools .chartfs-top{ order:3; }" in css)
+    check("[버튼] openSheet·ovref 템플릿 — #chartPort 가 #chartCap 바로 다음(ctype 밖)",
+          app.count('id="chartCap" class="chartcap-first"') == 2
+          and re.search(r'id="chartCap"[^\n]*\n\s*<button type="button" id="chartPort" class="cfull chartfs-top"', app) is not None)
+    check("[로고] 캔버스 마크 = 최종 아이콘(icons/icon-192.png) 이미지 · capLogo 원형 배지 제거",
+          "ML_MARK_IMG.src = '/icons/icon-192.png';" in wid
+          and "g.drawImage(ML_MARK_IMG, x0, y0, d, d);" in wid
+          and "window.__ML_MARK(ctx, x + 10.5, y + 10.5, 9.0, false);" in app)
+    check("[일정] PBoC 대출우대금리 만기 구분 — invTermOf/calTermTxt + calTitle 접미",
+          "function invTermOf(v) {" in app and "function calTermTxt(n) {" in app
+          and "term: invTermOf(v)," in app)
+
 
 # ══════════════════════════ 브라우저 검사 ══════════════════════════
 async def shot(pg, path, tries=3):
@@ -321,6 +338,80 @@ async def pc_runtime(p, base, tag, is_live):
     exp = "주말 휴장" if fx["expClosed"] else "24시간"
     check(f"[{tag}] [P1-6] FX 탭 상태 배지 전 행 '{exp}'", len(fxt) > 0 and all(x == exp for x in fxt), fxt)
 
+    # ── 추가: 오늘의 글로벌 증시 요약 캡처 — 최종 로고·PBoC 1년/5년물 ──
+    await pg.evaluate("() => setNav('home')")
+    await pg.wait_for_timeout(1500)
+    calp = await pg.evaluate("""() => {
+      const evs = (CAL.data || []).filter(e => (calTitle(e) || '').includes('대출우대'));
+      const dom = [...document.querySelectorAll('#hCal .hrow .h-nm')].map(e => e.textContent);
+      return { pbo: evs.map(e => ({ term: e.term, title: calTitle(e), act: e.actual })), dom };
+    }""")
+    terms = sorted([e["term"] for e in calp["pbo"]])
+    ok_pbo = (terms == [1, 5] and any("(5년물)" in e["title"] for e in calp["pbo"])
+              and any("(1년물)" in e["title"] for e in calp["pbo"])
+              and any("(5년물)" in t for t in calp["dom"]) and any("(1년물)" in t for t in calp["dom"]))
+    check(f"[{tag}] [일정] 홈 오늘 주요 일정 — PBoC 대출우대금리 (5년물)/(1년물) 구분", ok_pbo, calp)
+    capimg = await pg.evaluate("""() => { try { const o = capHomeImage(); if (!o) return null;
+      const cv = o.cv; return { w: cv.width, h: cv.height, url: cv.toDataURL('image/png') }; } catch (e) { return { err: String(e) }; } }""")
+    cap_path = os.path.join(OUT, f"v4125-{'live' if is_live else 'local'}-summary-capture.png")
+    ok_cap = bool(capimg and capimg.get("url"))
+    if ok_cap:
+        import base64
+        with open(cap_path, "wb") as f:
+            f.write(base64.b64decode(capimg["url"].split(",", 1)[1]))
+    check(f"[{tag}] [로고] 오늘의 글로벌 증시 요약 캡처 — {capimg['w'] if capimg else 0}×{capimg['h'] if capimg else 0} 저장",
+          ok_cap and capimg["w"] >= 800, cap_path if ok_cap else capimg)
+
+    # ── 추가: 개미놀이터 3D — 도구 줄·📷 촬영 버튼 우측 상단 ──
+    await pg.evaluate("() => setNav('extra')")
+    await pg.wait_for_timeout(3800)
+    g3 = await pg.evaluate("""() => {
+      const R = (e) => { if (!e) return null; const b = e.getBoundingClientRect(); const cs = getComputedStyle(e);
+        return { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.width), h: Math.round(b.height), r: Math.round(b.right), b: Math.round(b.bottom),
+                 vis: b.width > 0 && b.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden' }; };
+      const w = document.querySelector('#view-extra .w480-sp-world'); if (!w) return null;
+      const bar = w.querySelector('.w480-sp-bar'), tools = w.querySelector('.w480-sp-tools');
+      const fs = w.querySelector('.w480-pr-fsbtn'), cap = w.querySelector('.w480-cap-instage');
+      const pane = [...w.querySelectorAll('.w480-sp-pane')].find(p => { const b = p.getBoundingClientRect(); return b.width > 0 && b.height > 0; });
+      const stage = pane ? pane.querySelector('.w480-pr-3d') : null;
+      const inter = (a, b) => a && b ? Math.max(0, Math.min(a.r, b.r) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.b, b.b) - Math.max(a.y, b.y)) : 0;
+      const rb = R(bar), rt = R(tools), rf = R(fs), rc = R(cap), rs = R(stage);
+      return { bar: rb, tools: rt, fs: rf, cap: rc, stage: rs,
+               okTools: !!(rb && rt && rt.r >= rb.r - 16 && rt.x > rb.x + rb.w * 0.5),
+               okCap: !!(rc && rs && rc.vis && rc.r >= rs.r - 20 && rc.x >= rs.x && rc.r <= rs.r && rc.y >= rs.y && rc.y <= rs.y + 45 && rc.b <= rs.b),
+               fsCapOverlap: inter(rf, rc), fsInRight: !!(rf && rt && rf.x >= rt.x && rf.r <= rt.r) };
+    }""")
+    ok3 = bool(g3 and g3["okTools"] and g3["okCap"] and g3["fsInRight"] and g3["fsCapOverlap"] == 0)
+    check(f"[{tag}] [버튼] 개미놀이터 PC — 도구 줄(⛶) 우측 상단(x{g3['tools']['x'] if g3 and g3['tools'] else '-'}..r{g3['tools']['r'] if g3 and g3['tools'] else '-'}) · "
+          f"3D 무대 📷 우측 상단(x{g3['cap']['x'] if g3 and g3['cap'] else '-'}..r{g3['cap']['r'] if g3 and g3['cap'] else '-'}, y{g3['cap']['y'] if g3 and g3['cap'] else '-'}) · 겹침 {g3['fsCapOverlap'] if g3 else '-'}px²",
+          ok3, g3)
+    await pg.evaluate("() => { const w = document.querySelector('#view-extra .w480-sp-world'); const b = w && w.querySelector('.w480-sp-bar'); if (b) { const m = document.querySelector('#main'); m.scrollTop = Math.max(0, b.getBoundingClientRect().top + m.scrollTop - 110); } }")
+    await pg.wait_for_timeout(350)
+    await shot(pg, os.path.join(OUT, f"v4125-{'live' if is_live else 'local'}-3d-topright.png"))
+
+    # ── 추가: 상세 차트 툴바 — 📷·⛶ 우측 상단 (홈에서 연 대형 시트) ──
+    await pg.evaluate("() => { setNav('home'); }")
+    await pg.wait_for_timeout(900)
+    await pg.evaluate("() => openSheet('btc')")
+    await pg.wait_for_timeout(3500)
+    tb = await pg.evaluate("""() => {
+      const R = (e) => { if (!e) return null; const b = e.getBoundingClientRect();
+        return { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.width), h: Math.round(b.height), r: Math.round(b.right), b: Math.round(b.bottom) }; };
+      const sh = document.querySelector('#sheet');
+      const top = sh.querySelector('.chart-top'), cap = sh.querySelector('#chartCap'), port = sh.querySelector('#chartPort'),
+            ctype = sh.querySelector('#chartType'), close = sh.querySelector('#sheetClose');
+      const t = R(top), rc = R(cap), rp = R(port), ry = R(ctype), rx = R(close);
+      const inter = (a, b) => a && b ? Math.max(0, Math.min(a.r, b.r) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.b, b.b) - Math.max(a.y, b.y)) : 0;
+      return { top: t, cap: rc, port: rp, ctype: ry, close: rx,
+               ok: !!(t && rc && rp && Math.abs(rp.r - t.r) <= 3 && rc.r <= rp.x + 1 && rp.y >= t.y - 1 && rp.b <= t.b + 1),
+               overlaps: inter(rc, rx) + inter(rp, rx) + inter(rc, rp) };
+    }""")
+    oktb = bool(tb and tb["ok"] and tb["overlaps"] == 0)
+    check(f"[{tag}] [버튼] 상세 차트 툴바 PC — 📷(r{tb['cap']['r'] if tb else '-'})·⛶(r{tb['port']['r'] if tb else '-'}) = 툴바 우측 끝(r{tb['top']['r'] if tb else '-'}) · "
+          f"X 버튼 겹침 0px²", oktb, tb)
+    await pg.evaluate("() => closeSheet()")
+    await pg.wait_for_timeout(400)
+
     check(f"[{tag}] PC JS 예외 0 · 자사 4xx/5xx 0", not errs and not bad, {"errs": errs[:5], "bad": bad[:5]})
     await ctx.close()
     await b.close()
@@ -373,16 +464,15 @@ async def mobile_runtime(p, base, tag, is_live):
                   and n["nmRight"] <= n["badgeLeft"] for n in hm["news"]) and len(hm["news"]) > 0
     check(f"[{tag}] [P1-3] 모바일 홈 실시간 속보 {len(hm['news'])}행 — 말줄임(…) block · NEW 배지 겹침 0px",
           ok_news, hm["news"])
-    if is_live:
-        await dismiss_transient(pg)
-        await pg.evaluate("() => document.querySelector('#hTrendSec').scrollIntoView({block:'start'})")
-        await pg.wait_for_timeout(350)
-        await shot(pg, os.path.join(OUT, "v4125-live-mob-news.png"))
-    else:
-        await dismiss_transient(pg)
-        await pg.evaluate("() => document.querySelector('#hTrendSec').scrollIntoView({block:'start'})")
-        await pg.wait_for_timeout(350)
-        await shot(pg, os.path.join(OUT, "v4125-local-mob-news.png"))
+    await dismiss_transient(pg)
+    # 속보 카드(말줄임+NEW 배지) — 요청된 파일명 v4125-*-mob-news.png
+    await pg.evaluate("() => document.querySelector('#hNewsSec').scrollIntoView({block:'start'})")
+    await pg.wait_for_timeout(350)
+    await shot(pg, os.path.join(OUT, f"v4125-{'live' if is_live else 'local'}-mob-news.png"))
+    # 매매동향 헤더 날짜(12.21)
+    await pg.evaluate("() => document.querySelector('#hTrendSec').scrollIntoView({block:'start'})")
+    await pg.wait_for_timeout(350)
+    await shot(pg, os.path.join(OUT, f"v4125-{'live' if is_live else 'local'}-mob-trend-date.png"))
 
     # ── P1-4 모바일 반도체 D램 헤더 ──
     await pg.evaluate("() => { setNav('market'); selectTab('semi'); }")
@@ -466,9 +556,86 @@ async def mobile_runtime(p, base, tag, is_live):
     await b.close()
 
 
+async def mobile_extra(p, base, tag, is_live):
+    """모바일 추가 검사 — 개미놀이터 3D 버튼 우측 상단 · 상세/해외추정 차트 툴바 · 요약 캡처 PBoC"""
+    b = await p.chromium.launch(headless=True)
+    ctx = await b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True,
+                              has_touch=True, locale="ko-KR", user_agent=UA_M)
+    pg = await ctx.new_page()
+    errs, bad = [], []
+    new_listeners(pg, errs, bad)
+    await pg.goto(base, wait_until="load")
+    await pg.wait_for_timeout(7000)
+    # 홈 요약 캡처(PBoC)
+    calp = await pg.evaluate("""() => { const evs = (CAL.data || []).filter(e => (calTitle(e) || '').includes('대출우대'));
+      return evs.map(e => calTitle(e)); }""")
+    check(f"[{tag}] [일정] 모바일 홈 — PBoC 대출우대금리 (5년물)/(1년물) {' · '.join(calp)}",
+          any("(5년물)" in t for t in calp) and any("(1년물)" in t for t in calp), calp)
+    # 개미놀이터 3D
+    await pg.evaluate("() => setNav('extra')")
+    await pg.wait_for_timeout(3800)
+    g3 = await pg.evaluate("""() => {
+      const R = (e) => { if (!e) return null; const b = e.getBoundingClientRect(); const cs = getComputedStyle(e);
+        return { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.width), h: Math.round(b.height), r: Math.round(b.right), b: Math.round(b.bottom),
+                 vis: b.width > 0 && b.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden' }; };
+      const w = document.querySelector('#view-extra .w480-sp-world'); if (!w) return null;
+      const bar = w.querySelector('.w480-sp-bar'), tools = w.querySelector('.w480-sp-tools');
+      const fs = w.querySelector('.w480-pr-fsbtn'), cap = w.querySelector('.w480-cap-instage');
+      const pane = [...w.querySelectorAll('.w480-sp-pane')].find(p => { const b = p.getBoundingClientRect(); return b.width > 0 && b.height > 0; });
+      const stage = pane ? pane.querySelector('.w480-pr-3d') : null;
+      const inter = (a, b) => a && b ? Math.max(0, Math.min(a.r, b.r) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.b, b.b) - Math.max(a.y, b.y)) : 0;
+      const rb = R(bar), rt = R(tools), rf = R(fs), rc = R(cap), rs = R(stage);
+      return { bar: rb, tools: rt, fs: rf, cap: rc, stage: rs,
+               okTools: !!(rb && rt && rt.r >= rb.r - 16 && rt.x > rb.x + rb.w * 0.5),
+               okCap: !!(rc && rs && rc.vis && rc.r >= rs.r - 20 && rc.x >= rs.x && rc.r <= rs.r && rc.y >= rs.y && rc.y <= rs.y + 45 && rc.b <= rs.b),
+               fsCapOverlap: inter(rf, rc), fsInRight: !!(rf && rt && rf.x >= rt.x && rf.r <= rt.r) };
+    }""")
+    ok3 = bool(g3 and g3["okTools"] and g3["okCap"] and g3["fsInRight"] and g3["fsCapOverlap"] == 0)
+    check(f"[{tag}] [버튼] 개미놀이터 모바일 — 도구 줄(⛶) 우측(x{g3['tools']['x'] if g3 and g3['tools'] else '-'}..r{g3['tools']['r'] if g3 and g3['tools'] else '-'}) · "
+          f"3D 무대 📷 우측 상단(x{g3['cap']['x'] if g3 and g3['cap'] else '-'}..r{g3['cap']['r'] if g3 and g3['cap'] else '-'}, y{g3['cap']['y'] if g3 and g3['cap'] else '-'}) · 겹침 {g3['fsCapOverlap'] if g3 else '-'}px²",
+          ok3, g3)
+    await pg.evaluate("() => { const w = document.querySelector('#view-extra .w480-sp-world'); const b = w && w.querySelector('.w480-sp-bar'); if (b) { const m = document.querySelector('#main'); m.scrollTop = Math.max(0, b.getBoundingClientRect().top + m.scrollTop - 100); } }")
+    await pg.wait_for_timeout(350)
+    await shot(pg, os.path.join(OUT, f"v4125-{'live' if is_live else 'local'}-mob-3d-topright.png"))
+    # 상세 차트 툴바 모바일
+    await pg.evaluate("() => { setNav('market'); selectTab('stk'); }")
+    await pg.wait_for_timeout(700)
+    await pg.evaluate("() => openSheet('samsung')")
+    await pg.wait_for_timeout(3500)
+    tb = await pg.evaluate("""() => {
+      const R = (e) => { if (!e) return null; const b = e.getBoundingClientRect();
+        return { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.width), h: Math.round(b.height), r: Math.round(b.right), b: Math.round(b.bottom) }; };
+      const sh = document.querySelector('#sheet');
+      const top = sh.querySelector('.chart-top'), tf = sh.querySelector('.tfsel'), cap = sh.querySelector('#chartCap'), port = sh.querySelector('#chartPort');
+      const t = R(top), rtf = R(tf), rc = R(cap), rp = R(port);
+      return { top: t, tf: rtf, cap: rc, port: rp,
+               ok: !!(t && rc && rp && rtf && Math.abs(rp.r - t.r) <= 3 && rp.y <= rtf.y + 6 && rp.b <= rtf.b + 6 && rc.r <= rp.x + 1) };
+    }""")
+    check(f"[{tag}] [버튼] 상세 차트 툴바 모바일 — 1행 끝 [📷 x{tb['cap']['x'] if tb else '-'}..r{tb['cap']['r'] if tb else '-'}][⛶ x{tb['port']['x'] if tb else '-'}..r{tb['port']['r'] if tb else '-'}] "
+          f"(툴바 우측 끝 r{tb['top']['r'] if tb else '-'})", bool(tb and tb["ok"]), tb)
+    await shot(pg, os.path.join(OUT, f"v4125-{'live' if is_live else 'local'}-mob-chart-topright.png"))
+    await pg.evaluate("() => closeSheet()")
+    await pg.wait_for_timeout(400)
+    # 해외 추정 차트(ovref) 툴바
+    await pg.evaluate("() => openOvSheet('005930')")
+    await pg.wait_for_timeout(2800)
+    ovt = await pg.evaluate("""() => {
+      const R = (e) => { if (!e) return null; const b = e.getBoundingClientRect();
+        return { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.width), h: Math.round(b.height), r: Math.round(b.right), b: Math.round(b.bottom) }; };
+      const sh = document.querySelector('#sheet'); const top = sh.querySelector('.chart-top'), cap = sh.querySelector('#chartCap'), port = sh.querySelector('#chartPort');
+      const t = R(top), rc = R(cap), rp = R(port);
+      return { top: t, cap: rc, port: rp, ok: !!(t && rc && rp && Math.abs(rp.r - t.r) <= 3 && rc.r <= rp.x + 1) };
+    }""")
+    check(f"[{tag}] [버튼] 해외 추정 차트 툴바 모바일 — 📷·⛶ 우측 끝", bool(ovt and ovt["ok"]), ovt)
+    check(f"[{tag}] 모바일 추가 JS 예외 0 · 자사 4xx/5xx 0", not errs and not bad, {"errs": errs[:5], "bad": bad[:5]})
+    await ctx.close()
+    await b.close()
+
+
 async def runtime(p, base, tag, is_live):
     await pc_runtime(p, base, tag, is_live)
     await mobile_runtime(p, base, tag, is_live)
+    await mobile_extra(p, base, tag, is_live)
 
 
 async def main():

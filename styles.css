@@ -629,6 +629,23 @@ main{
 /* v4.8.28 · 📷 캡처 버튼을 첫 줄(분봉 + 일·주·월·년) 맨 오른쪽 끝으로 이동 — margin-left:auto 로 오른쪽 정렬 */
 .chartcap-first{ margin-left:auto; flex:0 0 auto; width:34px; height:34px; padding:0; border-radius:10px; display:grid; place-items:center; font-size:15px; line-height:1; color:var(--tx-2); background:var(--card-2); border:1px solid var(--line); box-sizing:border-box; }
 .chartcap-first:active{ transform:scale(.95); }
+/* v4.12.5 · 차트 전체화면(⛶) 버튼 — 📷 캡처 옆 차트 카드 우측 상단으로 (모바일에서도 같은 줄 오른쪽) */
+.chartfs-top{
+  margin-left:0; flex:0 0 auto; width:34px; height:34px; padding:0; border-radius:10px;
+  display:grid; place-items:center; font-size:15px; line-height:1; color:var(--tx-2);
+  background:var(--card-2); border:1px solid var(--line); box-sizing:border-box;
+}
+.chartfs-top:active{ transform:scale(.95); }
+/* v4.12.5 · 툴바 배치 — PC·해외 추정 차트에서도 '봉·선·그리기·회전' 다음에 📷 캡처·⛶ 전체화면이 우측 끝으로 온다.
+   (모바일 국내 차트는 DOM 순서상 1행 끝 [📷][⛶] — 그대로) */
+.ovs-ctools .ctype{ order:1; }
+.ovs-ctools .chartcap-first{ order:2; margin-left:auto; }
+.ovs-ctools .chartfs-top{ order:3; }
+@media (min-width:1024px){
+  .chart-top:not(.ovstop) .ctype{ order:1; }
+  .chart-top:not(.ovstop) .chartcap-first{ order:2; margin-left:auto; }
+  .chart-top:not(.ovstop) .chartfs-top{ order:3; }
+}
 .chart-ind{ display:flex; gap:5px; padding:0 2px 6px; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
 .chart-ind::-webkit-scrollbar{ display:none; }
 .chart-ind button{ flex:0 0 auto; white-space:nowrap; }

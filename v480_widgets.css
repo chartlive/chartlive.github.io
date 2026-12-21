@@ -1697,6 +1697,8 @@ body:has(.w480-rk100-wrap) #capModal{ z-index:260 !important; }
 .w480-sp-row1 .w480-pr-churchttl{ flex:0 0 auto; }
 .w480-sp-row1 .w480-pr-churchsub{ flex:1 1 0; min-width:0; }
 .w480-sp-row1 .w480-streak{ flex:0 0 auto; }
+/* v4.12.5 · 상단 도구 묶음(도움말·⛶ 전체화면·소리)을 헤더 1행 우측 끝으로 — 예전엔 부제가 숨겨지며 왼쪽 중간에 붙어 있었다 */
+.w480-sp-row1 .w480-sp-tools{ margin-left:auto; }
 .w480-sp-tools{ flex:0 0 auto; display:flex; align-items:flex-start; gap:2px; margin-left:2px; padding:2px 3px 1px; border-radius:10px; background:rgba(255,255,255,.035); border:1px solid rgba(241,196,90,.18); }
 .w480-sp-tool{ display:inline-flex; flex-direction:column; align-items:center; gap:2px; min-width:28px; }
 .w480-sp-tool-lb{ font-style:normal; font-size:7.5px; font-weight:800; letter-spacing:-.3px; line-height:1; color:#c9b78f; white-space:nowrap; }
