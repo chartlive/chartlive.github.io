@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.12.18';   /* v4.11.6 · 🌃 시그니엘 60층 실사 한강 파노라마 + 창밖 모션·장중 날씨·3D 시차 + 🌃 창밖 뷰 보기 · 🔐 풀화면 관제센터(#admin) · 📷 홈 카드 미니 캡처 5곳 */   /* v4.11.4 · 🌐 marketlive.kr 전수 교체(정식 오픈 슬림 배너) · ⚙️ 설정 문의 카드 이동+관리자 숨김 · 🔠 보통 글씨 한 단계 확대 · 🛡️ P0 데이터 신뢰 수정(코스피200 선물 기준·휴장 배지·이상값 주의·뉴스 건수·추천 관심종목) */
+const VERSION = 'v4.12.19';   /* v4.11.6 · 🌃 시그니엘 60층 실사 한강 파노라마 + 창밖 모션·장중 날씨·3D 시차 + 🌃 창밖 뷰 보기 · 🔐 풀화면 관제센터(#admin) · 📷 홈 카드 미니 캡처 5곳 */   /* v4.11.4 · 🌐 marketlive.kr 전수 교체(정식 오픈 슬림 배너) · ⚙️ 설정 문의 카드 이동+관리자 숨김 · 🔠 보통 글씨 한 단계 확대 · 🛡️ P0 데이터 신뢰 수정(코스피200 선물 기준·휴장 배지·이상값 주의·뉴스 건수·추천 관심종목) */
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 /* v4.12.10 · 짧은 슬롯(홈 퀵카드·상세 부제 등)용 — it.short 가 있으면 그것 (예: US 500 · CFD) */
@@ -12447,11 +12447,16 @@ function trTvPayload() {
     const kOk = !!(k && k.v > 0), nOk = !!(n && nv > 0);
     const sameDay = !!(kOk && nOk && trTvDate(k.at) && trTvDate(k.at) === String(n.dd || ''));
     let txt;
-    if (kOk && nOk && sameDay) txt = `KRX ${trJo(k.v)} · NXT ${trJo(nv)} → ${homeT('통합')} ${trJo(k.v + nv)}`;
+    const both = kOk && nOk && sameDay;
+    if (both) txt = `KRX ${trJo(k.v)} · NXT ${trJo(nv)} → ${homeT('통합')} ${trJo(k.v + nv)}`;
     else if (kOk) txt = `KRX ${trJo(k.v)} · ${homeT('NXT 연결 대기')}`;
     else if (nOk) txt = `NXT ${trJo(nv)} · ${homeT('KRX 연결 대기')}`;
     else txt = homeT('거래대금을 불러오는 중…');
-    return { name: homeT(nmKey), pct: pc, cls: cls, txt: txt };
+    /* v4.12.19 · 캡처 카드 고정 컬럼 정렬용 구조화 값 (KRX / NXT / 통합 시작·끝 x 고정) */
+    return { name: homeT(nmKey), pct: pc, cls: cls, txt: txt,
+      mode: both ? 'both' : kOk ? 'krx' : nOk ? 'nxt' : 'none',
+      krx: kOk ? trJo(k.v) : '', nxt: nOk ? trJo(nv) : '', tot: both ? trJo(k.v + nv) : '',
+      lblKrx: 'KRX', lblNxt: 'NXT', lblTot: homeT('통합') };
   };
   return [mk('kospi', '코스피'), mk('kosdaq', '코스닥')];
 }

@@ -82,7 +82,7 @@ window.__ML_SVG = function (name, cls, size) {
 (function () {
   'use strict';
 
-  const VERSION = '4.12.18';
+  const VERSION = '4.12.19';
   const ICO = (n, c, s) => window.__ML_SVG(n, c, s);
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
@@ -4175,10 +4175,14 @@ window.__ML_SVG = function (name, cls, size) {
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.12.18';
+  const NOTICE_LATEST = '4.12.19';
   const NOTICE_LS = 'ml.noticeReadVer';
   /* v4.12.1 · 📢 공지사항 간소화 — 버전마다 큰 소식 2~4줄만, 쉬운 말로(개발 용어 0) · 4개국어 [한국어, English, 中文, 日本語] */
   const NOTICES = [
+    { ver: "v4.12.19", date: "2026.12.21", t: ["📷 매매동향 공유 이미지 칼정렬 — 15:30 세로선=끝점 ● 일치 · 거래대금 고정 컬럼 · 시각 정리", "📷 Trading-activity share image pixel-aligned — 15:30 line meets end dots, fixed turnover columns, clean timestamps", "📷 买卖动向分享图精细对齐 — 15:30 竖线=终点● 重合 · 成交额固定列 · 时间整理", "📷 売買動向シェア画像を1px単位で整列 — 15:30縦線＝終点●一致・売買代金固定列・時刻整理"], it: [
+      ["15:30 세로선이 안쪽에 찍혀 선과 끝점 ●이 오른쪽 밖으로 삐져나오던 문제를 고쳐, 09:00·11:00·13:00·15:30 눈금이 정확히 등간격으로 서고 마지막 점 ●이 15:30 세로선에 딱 맞춰집니다.", "Fixed the 15:30 gridline sitting inside the plot so the line and end dots spilled past it; 09:00·11:00·13:00·15:30 ticks are now evenly spaced and the last dots align exactly with the 15:30 line.", "修复15:30竖线画在内侧、折线和终点●伸出右侧的问题：09:00·11:00·13:00·15:30刻度等距，最后端点●与15:30竖线精确重合。", "15:30の縦線が内側に入り線と終点●が右にはみ出していた問題を修正。09:00・11:00・13:00・15:30の目盛りが等間隔になり、最後の点●が15:30縦線にぴったり合います。"],
+      ["거래대금은 코스피·코스닥 행마다 등락률·KRX·NXT·통합 컬럼이 세로 일직선으로 맞고(🤝 이모지 제거), 시장 3행에 중복 표시되던 날짜를 지워 상단 헤더와 부제에만 남겼어요. 섹션 여백도 같은 리듬으로 맞췄습니다.", "Turnover rows now share fixed columns for change%, KRX, NXT and total (emoji removed), and the duplicated dates on the three market rows are gone — the date appears only in the top header and subtitle. Section spacing now follows one rhythm.", "成交额两行的涨跌幅·KRX·NXT·合计列垂直对齐（去除🤝表情），删除三行市场右侧重复的日期，仅保留在顶部和副标题。各区块间距统一。", "売買代金はコストピ・コスダック行とも騰落率・KRX・NXT・合計の列が垂直に揃い（🤝絵文字を削除）、3行の右に重複表示されていた日付を削除して上部ヘッダーとサブタイトルにのみ表示。セクション余白も同じリズムに揃えました。"],
+    ] },
     { ver: "v4.12.18", date: "2026.12.21", t: ["🌐 '24시간 해외가 (크립토)' + ● 24H LIVE 배지 — 평일·주말 24시간 그대로", "🌐 '24H Global (Crypto)' + ● 24H LIVE badge — 24h on weekdays and weekends", "🌐 '24小时海外价 (加密)' + ● 24H LIVE 徽标 — 工作日·周末24小时都在", "🌐 '24時間海外価格 (暗号)' + ● 24H LIVE バッジ — 平日・週末24時間そのまま"], it: [
       ["홈·주식 카드의 해외 시세 이름이 '24시간 해외가 (크립토)'로 바뀌었어요. 평일·주말 24시간 돌아가는 해외 거래소 무기한 선물(OKX·Gate) 기준이라, 장중에도 장외 전용처럼 보이지 않아요.", "The overseas price card on Home and Stocks is now called '24H Global (Crypto)'. It follows 24h perpetual futures (OKX·Gate) on overseas exchanges, weekdays and weekends, so it no longer looks like an after-hours-only quote.", "首页·股票卡片上的海外行情改名为'24小时海外价 (加密)'。以工作日·周末24小时运行的海外交易所永续合约(OKX·Gate)为基准，盘中也不再像盘后专用行情。", "ホーム・株式カードの海外相場の名前が「24時間海外価格 (暗号)」に変わりました。平日・週末24時間動く海外取引所の無期限先物(OKX・Gate)基準なので、取引時間中も時間外専用の表示に見えません。"],
       ["카드에는 실시간 수신 중일 때 초록 점이 반짝이는 '● 24H LIVE' 배지가 붙고, 수신이 실패하면 '연결 대기'·'지연 수신'으로 바뀌어요. 📊 실시간 투자자 매매동향의 오늘 09:00~15:30 선차트가 끝부분만 남던 문제와 📷 매매동향 캡처 카드(거래대금 누락·빈 여백·시각 중복)도 함께 고쳤어요.", "When live data arrives, the card shows a '● 24H LIVE' badge with a green dot; if the feed fails it switches to 'Connecting' or 'Delayed'. Also fixed the 09:00–15:30 intraday line chart that could show only the tail, and the 📷 trading-activity capture card (missing turnover, blank space, repeated timestamps).", "实时接收时卡片上会显示绿点闪烁的'● 24H LIVE'徽标，接收失败则变为'连接等待'或'延迟接收'。同时修复了📊实时投资者买卖动向今日09:00~15:30折线图只剩尾部的问题，以及📷买卖动向分享图（缺成交额、空白、时间重复）。", "リアルタイム受信中は緑の点が光る「● 24H LIVE」バッジが付き、受信失敗時は「接続待ち」「遅延受信」に変わります。📊投資家の売買動向の今日09:00〜15:30の折れ線が端だけ残る問題と、📷売買動向キャプチャカード（売買代金漏れ・余白・時刻重複）も直しました。"],
@@ -26677,7 +26681,7 @@ window.__ML_SVG = function (name, cls, size) {
       return { m: (+hm.slice(0, 2)) * 60 + (+hm.slice(2, 4)), p: p.p, f: p.f, o: p.o };
     }).filter((p) => p.m >= minM && p.m <= maxM).sort((a, b) => a.m - b.m);
     const cols = { p: '#FBBF24', f: '#F6465D', o: '#38BDF8' };
-    const top = 8, bottom = 16, padL = 46, padR = 4;
+    const top = 8, bottom = 16, padL = 46, padR = 6;
     const plotW = w - padL - padR, plotH = h - top - bottom, zero = top + plotH / 2;
     const maxAbs = Math.max(1, ...list.flatMap((q) => [q.p, q.f, q.o]).filter(isNum).map((v) => Math.abs(v)));
     const stepV = miniTrendAxisMax(maxAbs / 2);
@@ -26696,7 +26700,7 @@ window.__ML_SVG = function (name, cls, size) {
     });
     g.font = '700 8px ' + FONT; g.fillStyle = '#6f7c92';
     ticks.forEach(([m, lb, al]) => {
-      const tx = xOf(m);
+      const tx = x + xOf(m);   /* v4.12.19 · x 오프셋 포함 — 15:30 세로선과 데이터 끝점 ● x 일치 */
       g.strokeStyle = 'rgba(148,163,184,.20)'; g.lineWidth = 1;
       g.beginPath(); g.moveTo(Math.round(tx) + 0.5, y + top); g.lineTo(Math.round(tx) + 0.5, y + h - bottom); g.stroke();
       g.textAlign = al; g.fillText(lb, tx, y + h - 3);
@@ -26811,7 +26815,9 @@ window.__ML_SVG = function (name, cls, size) {
     const trTv = (isTrend && Array.isArray(d.turnover)) ? d.turnover.slice(0, 2) : [];
     const trPts = (isTrend && d.chart && Array.isArray(d.chart.pts)) ? d.chart.pts : [];
     const trFut = !!(isTrend && d.chart && d.chart.fut);
-    const trTvH = trTv.length ? (22 + trTv.length * 19) : 0;
+    /* v4.12.19 · 매매동향 공유 카드 — 14px 등간격 리듬 · 62px 시장 블록 · 동적 높이(빈 여백 0) */
+    const T_Y0 = 116, T_MKT_H = 62, T_GAP = 14, T_CH_HDR = 18, T_CH_H = 118;
+    const trTvH = trTv.length ? (17 + trTv.length * 20 + 9) : 0;
     const rowH = 34;
     const bigH = big ? 74 : 12;
     const meas = document.createElement('canvas').getContext('2d');
@@ -26819,11 +26825,11 @@ window.__ML_SVG = function (name, cls, size) {
     const noteLines = note ? sjWrap(meas, note, inner - 4).slice(0, 2) : [];
     let yc = 116 + bigH + rows.length * rowH + (trRows.length ? trRows.length * 66 + 4 : 0);
     if (isTrend) {
-      /* v4.12.18 · 컨텐츠 높이에 맞춘 캔버스 — 거래대금 박스 + 선차트 + 안내문 + 푸터만큼만 (빈 여백 0) */
-      yc += (trTvH ? trTvH + 9 : 0) + 18 + 112 + 8;
-      yc += noteLines.length * 17 + 10;
+      yc = T_Y0 + trRows.length * T_MKT_H;
+      if (trTvH) yc += T_GAP + trTvH;
+      yc += T_GAP + T_CH_HDR + T_CH_H + 12 + (noteLines.length * 17 + 4);
     }
-    const H = isTrend ? Math.round(yc + 62) : Math.round(yc + (note ? 56 : 8) + 68);
+    const H = isTrend ? Math.round(yc + 10 + 19 + 26 + 4) : Math.round(yc + (note ? 56 : 8) + 68);
     const { cv, g } = capBase(W, H);
     capBrandRow(g, W, PAD, 38, kstYmd() + ' ' + kstHM() + ' KST');
     capGoldTitle(g, icon + ' ' + title, PAD, 80, 25, inner - 6);
@@ -26835,7 +26841,7 @@ window.__ML_SVG = function (name, cls, size) {
       g.font = '900 ' + bf.size + 'px ' + FONT; g.fillStyle = bigCol;
       g.fillText(bf.text, PAD, y + bf.size * 0.86 + 6);
       y += bigH;
-    } else { y += 12; }
+    } else if (!isTrend) { y += 12; }
     for (let i = 0; i < rows.length; i++) {
       const r = rows[i];
       g.strokeStyle = 'rgba(245,196,81,0.10)'; g.lineWidth = 1;
@@ -26850,57 +26856,76 @@ window.__ML_SVG = function (name, cls, size) {
       y += rowH;
     }
     if (trRows.length) {
+      /* 시장 3행 — 62px 등간격 · 개인/외국인/기관 3열 x 고정 · 행 우측 날짜 없음(상단·부제에만 표시) */
       const mkCols = [['개인', '개인', '#FBBF24'], ['외국인', '외국인', '#F6465D'], ['기관', '기관', '#38BDF8']];
       for (let i = 0; i < trRows.length; i++) {
         const mr = trRows[i] || {};
+        const by = y + i * T_MKT_H;
         g.strokeStyle = 'rgba(245,196,81,0.14)'; g.lineWidth = 1;
-        g.beginPath(); g.moveTo(PAD, y + 2); g.lineTo(W - PAD, y + 2); g.stroke();
+        g.beginPath(); g.moveTo(PAD, by + 0.5); g.lineTo(W - PAD, by + 0.5); g.stroke();
         g.textAlign = 'left'; g.font = '850 15px ' + FONT; g.fillStyle = '#ffe7b0';
-        g.fillText(String(mr.name || ''), PAD, y + 26);
-        g.textAlign = 'right'; g.font = '700 10px ' + FONT; g.fillStyle = '#8a7a57';
-        g.fillText(String(mr.date || ''), W - PAD, y + 26);
-        g.textAlign = 'left';
-        y += 34;
+        g.fillText(String(mr.name || ''), PAD, by + 18);
         const vals = Array.isArray(mr.vals) ? mr.vals : [];
         for (let j = 0; j < 3; j++) {
           const cx = PAD + j * (inner / 3);
           const nm = vals[j] ? vals[j][0] : mkCols[j][0];
           const tv2 = vals[j] ? vals[j][1] : '–';
           const cc = mkCols[j][2];
-          g.font = '750 11px ' + FONT; g.fillStyle = cc; g.fillText(String(nm), cx, y + 16);
+          g.textAlign = 'left'; g.font = '750 11px ' + FONT; g.fillStyle = cc;
+          g.fillText(String(nm), cx, by + 39);
           const vf2 = sjFit(g, String(tv2 == null ? '–' : tv2), inner / 3 - 10, 15, 850, 9);
-          g.font = '850 ' + vf2.size + 'px ' + FONT; g.fillStyle = String(tv2 || '').trim().startsWith('-') ? cDown : (String(tv2 || '').trim().startsWith('+') ? cUp : '#f7efdd');
-          g.fillText(vf2.text, cx, y + 34);
+          g.font = '850 ' + vf2.size + 'px ' + FONT;
+          g.fillStyle = String(tv2 || '').trim().startsWith('-') ? cDown : (String(tv2 || '').trim().startsWith('+') ? cUp : '#f7efdd');
+          g.fillText(vf2.text, cx, by + 58);
         }
-        y += 32;
       }
-      y += 4;
+      y += trRows.length * T_MKT_H;
     }
     if (isTrend && trTv.length) {
-      /* 거래대금 2줄 — 화면 #hTurnover 와 같은 값(코스피·코스닥 KRX · NXT · 통합) */
+      /* v4.12.19 · 거래대금 2줄 — 고정 컬럼 그리드: 이름｜등락률｜KRX｜NXT｜→｜통합(우측 끝 고정). 이모지 없이 골드 3바 마크 */
+      y += T_GAP;
       capRound(g, PAD, y, inner, trTvH, 9);
       g.fillStyle = 'rgba(245,196,81,0.07)'; g.fill();
       g.strokeStyle = 'rgba(245,196,81,0.30)'; g.lineWidth = 1; g.stroke();
+      [3.0, 5.4, 8.0].forEach((bh, bi) => {
+        capRound(g, PAD + 12 + bi * 4.3, y + 17.5 - bh, 2.7, bh, 1.2);
+        g.fillStyle = '#f5c451'; g.fill();
+      });
       g.textAlign = 'left'; g.font = '800 10.5px ' + FONT; g.fillStyle = '#e3c47e';
-      g.fillText('🤝 거래대금 (KRX · NXT · 통합)', PAD + 10, y + 15);
+      g.fillText('거래대금 (KRX · NXT · 통합)', PAD + 30, y + 17);
+      const cName = PAD + 12, cPct = PAD + 54, cKrx = PAD + 108, cKrxEnd = PAD + 174,
+        cNxt = PAD + 184, cNxtEnd = PAD + 248, cArr = PAD + 258, cTot = PAD + 274, cRight = W - PAD - 12;
       trTv.forEach((r, i) => {
-        const ry = y + 31 + i * 19;
+        const ry = y + 37 + i * 20;
         g.textAlign = 'left'; g.font = '800 11px ' + FONT; g.fillStyle = '#ffe7b0';
-        g.fillText(String(r.name || ''), PAD + 10, ry);
-        const nw = g.measureText(String(r.name || '')).width;
+        g.fillText(String(r.name || ''), cName, ry);
         g.font = '800 10px ' + FONT; g.fillStyle = r.cls === 'up' ? cUp : r.cls === 'down' ? cDown : cFlat;
-        g.fillText(String(r.pct || ''), PAD + 12 + nw + 6, ry);
-        const pw = g.measureText(String(r.pct || '')).width;
-        g.textAlign = 'right';
-        const vt = sjFit(g, String(r.txt || ''), inner - (10 + 12 + nw + 6 + pw + 16), 10.5, 750, 7.5);
-        g.font = '750 ' + vt.size + 'px ' + FONT; g.fillStyle = '#d9cba8';
-        g.fillText(vt.text, W - PAD - 10, ry);
+        g.fillText(String(r.pct || ''), cPct, ry);
+        if (r.mode === 'both') {
+          g.font = '700 8.5px ' + FONT; g.fillStyle = '#8a7a57';
+          g.fillText(String(r.lblKrx || 'KRX'), cKrx, ry - 0.5);
+          g.fillText(String(r.lblNxt || 'NXT'), cNxt, ry - 0.5);
+          g.textAlign = 'right'; g.font = '800 10.5px ' + FONT; g.fillStyle = '#f7efdd';
+          g.fillText(String(r.krx || ''), cKrxEnd, ry);
+          g.fillText(String(r.nxt || ''), cNxtEnd, ry);
+          g.textAlign = 'left'; g.font = '700 10px ' + FONT; g.fillStyle = '#8a7a57';
+          g.fillText('→', cArr, ry);
+          g.font = '700 8.5px ' + FONT; g.fillText(String(r.lblTot || '통합'), cTot, ry - 0.5);
+          g.textAlign = 'right'; g.font = '800 10.5px ' + FONT; g.fillStyle = '#ffe7b0';
+          g.fillText(String(r.tot || ''), cRight, ry);
+        } else {
+          g.textAlign = 'right'; g.font = '750 10.5px ' + FONT; g.fillStyle = '#d9cba8';
+          const vt = sjFit(g, String(r.txt || ''), cRight - cPct - 60, 10.5, 750, 7.5);
+          g.font = '750 ' + vt.size + 'px ' + FONT;
+          g.fillText(vt.text, cRight, ry);
+        }
         g.textAlign = 'left';
       });
-      y += trTvH + 9;
+      y += trTvH;
     }
     if (isTrend) {
       /* 선택 시장 시간대별 누적 순매수 선차트 (09:00~15:30 · 선물 08:45~15:45) */
+      y += T_GAP;
       const selName = String(d.selName || '코스피');
       g.textAlign = 'left'; g.font = '800 11px ' + FONT; g.fillStyle = '#ffe7b0';
       const tt = sjFit(g, selName + ' · 오늘 시간대별 누적 순매수', inner - 102, 11, 800, 8.5);
@@ -26916,16 +26941,17 @@ window.__ML_SVG = function (name, cls, size) {
         lgX -= 12;
       });
       g.textAlign = 'left';
-      if (trPts.length >= 2) miniTrendChart(g, PAD, y + 18, inner, 112, trPts, { fut: trFut });
-      else miniTrendBars(g, PAD, y + 18, inner, 112, (Array.isArray(d.bars) && d.bars[0]) || { p: 0, f: 0, o: 0 });
-      y += 18 + 112 + 8;
+      if (trPts.length >= 2) miniTrendChart(g, PAD, y + T_CH_HDR, inner, T_CH_H, trPts, { fut: trFut });
+      else miniTrendBars(g, PAD, y + T_CH_HDR, inner, T_CH_H, (Array.isArray(d.bars) && d.bars[0]) || { p: 0, f: 0, o: 0 });
+      y += T_CH_HDR + T_CH_H;
     }
     if (note) {
+      if (isTrend) y += 12;
       g.font = '650 11.5px ' + FONT;
       const nl = sjWrap(g, note, inner - 4).slice(0, 2);
       g.fillStyle = '#b9ad93'; g.textAlign = 'left';
-      nl.forEach((ln, i) => g.fillText(ln, PAD, y + 18 + i * 17));
-      y += nl.length * 17 + 10;
+      if (isTrend) { nl.forEach((ln, i) => g.fillText(ln, PAD, y + 14 + i * 17)); y += nl.length * 17 + 4; }
+      else { nl.forEach((ln, i) => g.fillText(ln, PAD, y + 18 + i * 17)); y += nl.length * 17 + 10; }
     }
     miniCapFooter(g, W, PAD, H - 26, isTrend);
     const name = footNote + '-' + kstYmdCompact() + '-' + kstHM().replace(':', '') + '.png';

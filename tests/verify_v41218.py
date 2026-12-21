@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""v4.12.18 검수 — 🌐 '24시간 해외가 (크립토)' + ● 24H LIVE 배지 개편
+"""v4.12.19 검수 (v4.12.18 기능 포함) — 🌐 '24시간 해외가 (크립토)' + ● 24H LIVE 배지 개편
   + 📈 매매동향 선차트 가드(유니온 병합·localStorage · 워커 v1.9.26 KV+Edge·크론 5분 샘플)
   + 📷 매매동향 캡처 카드 개편(거래대금 2줄·선차트·다이내믹 높이·시각 중복 제거)
 
   LD_LIBRARY_PATH=/workspace/.chromeruntime/lib python3 tests/verify_v41218.py --local
   LD_LIBRARY_PATH=/workspace/.chromeruntime/lib python3 tests/verify_v41218.py --live
+  (파일명은 이번 브리프 기준 그대로 두고, 현재 라이브 버전 v4.12.19 를 검수한다)
 """
 import argparse
 import asyncio
@@ -112,39 +113,42 @@ def static_checks():
     worker = read("worker/index.js")
     i18n = read("i18n-data.js")
 
-    # ── 버전 동기화 4.12.18 ──
-    check("버전 4.12.18 — app·v480_widgets·v483_report·sw ml-v4.12.18·?v=4.12.18·manifest",
-          "const VERSION = 'v4.12.18';" in app and "const VERSION = '4.12.18';" in wid
-          and "var VERSION = '4.12.18';" in rep and "const VERSION = 'ml-v4.12.18';" in sw
-          and 'app.js?v=4.12.18' in idx and '?v=4.12.17' not in idx
-          and '?v=4.12.18' in man and '?v=4.12.18' in wman
-          and '4.12.17' not in man and '4.12.17' not in wman,
-          {"app": "const VERSION = 'v4.12.18';" in app, "wid": "const VERSION = '4.12.18';" in wid,
-           "rep": "var VERSION = '4.12.18';" in rep, "sw": "ml-v4.12.18" in sw})
+    # ── 버전 동기화 4.12.19 ──
+    check("버전 4.12.19 — app·v480_widgets·v483_report·sw ml-v4.12.19·?v=4.12.19·manifest",
+          "const VERSION = 'v4.12.19';" in app and "const VERSION = '4.12.19';" in wid
+          and "var VERSION = '4.12.19';" in rep and "const VERSION = 'ml-v4.12.19';" in sw
+          and 'app.js?v=4.12.19' in idx and '?v=4.12.18' not in idx and '?v=4.12.17' not in idx
+          and '?v=4.12.19' in man and '?v=4.12.19' in wman
+          and '4.12.18' not in man and '4.12.17' not in wman,
+          {"app": "const VERSION = 'v4.12.19';" in app, "wid": "const VERSION = '4.12.19';" in wid,
+           "rep": "var VERSION = '4.12.19';" in rep, "sw": "ml-v4.12.19" in sw})
     for p in ("en/index.html", "ja/index.html", "zh/index.html", "about.html", "privacy.html"):
         s = read(p)
-        check(f"[정적] {p} — ?v=4.12.18 쿼리 · 이전 4.12.17 없음",
-              "?v=4.12.18" in s and "?v=4.12.17" not in s)
-    check("sw.js v4.12.18 주석 · 캐시 ml-v4.12.18 · SHELL 유지(seamless/talk/poster)",
-          "* v4.12.18:" in sw and "캐시 ml-v4.12.18" in sw
+        check(f"[정적] {p} — ?v=4.12.19 쿼리 · 이전 4.12.18/4.12.17 없음",
+              "?v=4.12.19" in s and "?v=4.12.18" not in s and "?v=4.12.17" not in s)
+    check("sw.js v4.12.19 주석 · 캐시 ml-v4.12.19 · SHELL 유지(seamless/talk/poster)",
+          "* v4.12.19:" in sw and "캐시 ml-v4.12.19" in sw
           and all(f in sw for f in ("./assets/luna-seamless.mp4", "./assets/leo-seamless.mp4",
                                     "./assets/luna-talk.mp4", "./assets/leo-talk.mp4",
                                     "./assets/luna-poster.webp", "./assets/leo-poster.webp")))
 
     # ── 공지사항 ──
-    check("공지사항 NOTICE_LATEST 4.12.18", "const NOTICE_LATEST = '4.12.18';" in wid)
+    check("공지사항 NOTICE_LATEST 4.12.19", "const NOTICE_LATEST = '4.12.19';" in wid)
+    i19 = wid.find('{ ver: "v4.12.19"')
     i18 = wid.find('{ ver: "v4.12.18"')
     i17 = wid.find('{ ver: "v4.12.17"')
-    blk = wid[i18:i17] if 0 <= i18 < i17 else ""
+    blk = wid[i19:i18] if 0 <= i19 < i18 else ""
+    blk18 = wid[i18:i17] if 0 <= i18 < i17 else ""
     mt = re.search(r't: \[(.*?)\], it: \[', blk, re.S)
     t_q = qcount(mt.group(1)) if mt else 0
     it_lines = [ln for ln in blk[blk.find("it: ["):].splitlines() if ln.strip().startswith('["')] if blk else []
     it_ok = len(it_lines) == 2 and all(qcount(ln) == 4 for ln in it_lines)
-    check(f"[공지] v4.12.18 항목 최신 등록 — 제목 4개국어({t_q}개) · 본문 2줄 × 4개국어 {len(it_lines)}줄",
+    check(f"[공지] v4.12.19 항목 최신 등록 — 제목 4개국어({t_q}개) · 본문 2줄 × 4개국어 {len(it_lines)}줄",
           bool(blk) and t_q == 4 and it_ok, {"t_q": t_q, "it": [qcount(x) for x in it_lines]})
-    check("[공지] v4.12.18 문구 — 24시간 해외가 (크립토) · 24H LIVE · 4개국어 · 구버전 이력 유지",
-          "24시간 해외가 (크립토)" in blk and "24H LIVE" in blk and "24H Global (Crypto)" in blk
-          and "24小时海外价 (加密)" in blk and "24時間海外価格 (暗号)" in blk
+    check("[공지] v4.12.19 문구 — 공유 이미지 칼정렬(4개국어) · v4.12.18 항목 이력 유지 · 구버전 이력 유지",
+          "매매동향 공유 이미지 칼정렬" in blk and "Trading-activity share image" in blk
+          and "买卖动向分享图" in blk and "売買動向シェア画像" in blk
+          and "24시간 해외가 (크립토)" in blk18 and "24H LIVE" in blk18
           and 'ver: "v4.12.17"' in wid and 'ver: "v4.9.9a~k"' in wid)
 
     # ── OV_SAY / 카드 문구 ──
@@ -233,22 +237,33 @@ def static_checks():
           and "sel: key, selName: selName," in app and "date: (curD && curD.d) ? trMMDD(curD.d) : '', badge: badge," in app
           and "chart: { pts: (pts || []).map((x) => ({ hm: String(x.hm || ''), p: x.p, f: x.f, o: x.o })), fut: key === 'fut' }," in app
           and "bars: curD ? [{ p: curD.p, f: curD.f, o: curD.o }] : []," in app)
-    check("[캡처] v480_widgets — 거래대금 박스 · 선차트(miniTrendChart) · 막대 폴백(miniTrendBars) · 시각 3중 중복 제거",
-          "'🤝 거래대금 (KRX · NXT · 통합)'" in wid and "function miniTrendChart(g, x, y, w, h, pts, opt)" in wid
+    check("[캡처] v480_widgets — 거래대금 박스(이모지 0) · 선차트(miniTrendChart) · 막대 폴백(miniTrendBars) · 시각 3중 중복 제거",
+          "'거래대금 (KRX · NXT · 통합)'" in wid and "🤝 거래대금" not in wid
+          and "function miniTrendChart(g, x, y, w, h, pts, opt)" in wid
           and "function miniTrendBars(g, x, y, w, h, row)" in wid
           and "miniCapFooter(g, W, PAD, H - 26, isTrend);" in wid
           and "function miniCapFooter(g, W, PAD, baseY, noStamp)" in wid
           and "sub = '(억원)' + (meta.length ? ' · ' + meta.join(' · ') : '');" in wid
-          and "const H = isTrend ? Math.round(yc + 62) : Math.round(yc + (note ? 56 : 8) + 68);" in wid
-          and "if (isTrend) {\n      /* v4.12.18 · 컨텐츠 높이에 맞춘 캔버스" in wid)
-    check("[캡처] 선차트 Y축 라벨·가이드 오프셋 y 포함 · 09:00~15:30(선물 08:45~15:45) 축",
+          and "const H = isTrend ? Math.round(yc + 10 + 19 + 26 + 4) : Math.round(yc + (note ? 56 : 8) + 68);" in wid
+          and "const T_Y0 = 116, T_MKT_H = 62, T_GAP = 14, T_CH_HDR = 18, T_CH_H = 118;" in wid)
+    check("[캡처] 선차트 Y축 라벨·가이드 오프셋 y 포함 · X축 눈금도 x 오프셋 포함(15:30 세로선=끝점) · padR 6",
           "const yy = y + Math.round(yOf(v)) + 0.5;" in wid
+          and "const tx = x + xOf(m);" in wid and "padL = 46, padR = 6;" in wid
           and "const minM = fut ? 8 * 60 + 45 : 9 * 60, maxM = fut ? 15 * 60 + 45 : 15 * 60 + 30;" in wid
           and "[[540, '09:00', 'left'], [660, '11:00', 'center'], [780, '13:00', 'center'], [930, '15:30', 'right']]" in wid)
+    check("[캡처] 칼정렬 — 거래대금 고정 컬럼(cPct·cKrx·cNxt·cRight) · 3행 우측 날짜 제거 · 3열 cx=PAD+j*(inner/3) 고정",
+          "cPct = PAD + 54, cKrx = PAD + 108, cKrxEnd = PAD + 174," in wid
+          and "cNxt = PAD + 184, cNxtEnd = PAD + 248, cArr = PAD + 258, cTot = PAD + 274, cRight = W - PAD - 12;" in wid
+          and "g.fillText(String(mr.date" not in wid
+          and "const cx = PAD + j * (inner / 3);" in wid
+          and "const by = y + i * T_MKT_H;" in wid
+          and "y += trRows.length * T_MKT_H;" in wid
+          and "mode: both ? 'both' : kOk ? 'krx' : nOk ? 'nxt' : 'none'," in app
+          and "krx: kOk ? trJo(k.v) : '', nxt: nOk ? trJo(nv) : '', tot: both ? trJo(k.v + nv) : ''," in app)
 
     # ── 워커 v1.9.26 ──
-    check("[워커] /health v1.9.26 · site 4.12.18 · feats kis/trend/market·nxt/market 유지",
-          "v: '1.9.26'" in worker and "site: '4.12.18'" in worker and "'kis/trend/market', 'nxt/market']" in worker)
+    check("[워커] /health v1.9.26 · site 4.12.19 · feats kis/trend/market·nxt/market 유지",
+          "v: '1.9.26'" in worker and "site: '4.12.19'" in worker and "'kis/trend/market', 'nxt/market']" in worker)
     check("[워커] trIntraUnionPts(160점) · Edge+KV 유니온 읽기 · dirty 시 Edge+KV 저장 · 빈 KV 씨앗 저장",
           "function trIntraUnionPts(a, b)" in worker and ".slice(-160);" in worker
           and "try { curK = env.KIS_KV ? await env.KIS_KV.get(key, 'json') : null; } catch (_) {}" in worker
@@ -291,8 +306,8 @@ def static_checks():
 def live_endpoint_checks():
     try:
         h = http_json(WORKER + "/health")
-        check("[라이브] /health — v1.9.26 · site 4.12.18 · feats kis/trend/market·nxt/market",
-              h.get("v") == "1.9.26" and h.get("site") == "4.12.18"
+        check("[라이브] /health — v1.9.26 · site 4.12.19 · feats kis/trend/market·nxt/market",
+              h.get("v") == "1.9.26" and h.get("site") == "4.12.19"
               and "kis/trend/market" in (h.get("feats") or []) and "nxt/market" in (h.get("feats") or []),
               {k: h.get(k) for k in ("v", "site", "t")})
     except Exception as e:
@@ -411,7 +426,7 @@ OV_JS = "() => {" + rect_js() + r"""
 async def open_home(pg, base, suffix="", lang="ko"):
     await pg.goto(base + suffix, wait_until="load")
     try:
-        await pg.wait_for_function("() => typeof VERSION !== 'undefined' && VERSION === 'v4.12.18'", timeout=45000)
+        await pg.wait_for_function("() => typeof VERSION !== 'undefined' && VERSION === 'v4.12.19'", timeout=45000)
     except Exception:
         pass
     await pg.wait_for_timeout(2200)
@@ -430,8 +445,8 @@ async def open_home(pg, base, suffix="", lang="ko"):
 
 def verify_ov_card(res, tag, lang="ko"):
     ok = True
-    ok &= check(f"[{tag}] 해외가 카드 노출 — VERSION v4.12.18 · 제목 '{TITLE[lang]}' · 🌐 아이콘",
-                res.get("exists") and res.get("version") == "v4.12.18" and res.get("title") == TITLE[lang]
+    ok &= check(f"[{tag}] 해외가 카드 노출 — VERSION v4.12.19 · 제목 '{TITLE[lang]}' · 🌐 아이콘",
+                res.get("exists") and res.get("version") == "v4.12.19" and res.get("title") == TITLE[lang]
                 and res.get("ic") == "🌐",
                 {"title": res.get("title"), "ic": res.get("ic"), "ver": res.get("version")})
     tb = res.get("tiBox") or {}
@@ -626,7 +641,7 @@ async def trend_and_capture(pg, tag, is_live):
     # 라이브·로컬 모두: 재진입(새로고침) 후에도 전체 시계열 유지
     try:
         await pg.reload(wait_until="load")
-        await pg.wait_for_function("() => typeof VERSION !== 'undefined' && VERSION === 'v4.12.18'", timeout=45000)
+        await pg.wait_for_function("() => typeof VERSION !== 'undefined' && VERSION === 'v4.12.19'", timeout=45000)
         await pg.wait_for_timeout(2500)
         await dismiss_transient(pg)
         await pg.evaluate("() => { setNav('home'); }")
@@ -645,7 +660,7 @@ async def trend_and_capture(pg, tag, is_live):
     await dismiss_transient(pg)
     await scroll_to(pg, "#hTrendSec")
     await pg.wait_for_timeout(500)
-    await shot(pg, os.path.join(OUT, f"v41218-{'live' if is_live else 'local'}-trend-line.png"))
+    await shot(pg, os.path.join(OUT, f"v41219-{'live' if is_live else 'local'}-trend-line.png"))
 
     # ── 📷 매매동향 캡처(공유 카드) ──
     try:
@@ -668,7 +683,7 @@ async def trend_and_capture(pg, tag, is_live):
             check(f"[{tag}] 📷 매매동향 캡처 카드 생성", False, cap)
             return
         png = base64.b64decode(cap["url"].split(",")[1])
-        fn = os.path.join(OUT, f"v41218-{'live' if is_live else 'local'}-trend-share.png")
+        fn = os.path.join(OUT, f"v41219-{'live' if is_live else 'local'}-trend-share.png")
         with open(fn, "wb") as f:
             f.write(png)
         pl = cap.get("pl") or {}
@@ -729,6 +744,56 @@ async def trend_and_capture(pg, tag, is_live):
             maxrun = max(maxrun, cur)
         check(f"[{tag}] 📷 공유 카드 하단 빈 여백 0 — 최대 연속 공백 {maxrun}px (≤110px · 이전 130px+)",
               maxrun <= 110, {"maxBlankRunPx": maxrun, "H": H})
+        check(f"[{tag}] 📷 공유 카드 다이내믹 높이 — 1080×1560 (624 CSS×2.5 · 시장 3행·거래대금 2줄·안내 1줄)",
+              H == 1560, {"H": H})
+        # ── 칼정렬 ① X축 눈금 등간격 · 15:30 세로선 = 데이터 끝점 ● x 일치 (삐져나감 0) ──
+        plot_top, plot_bot = int(H * 0.67), int(H * 0.81)
+        def is_grayline(c):
+            return 35 < max(c) < 115 and max(c) - min(c) < 28
+        colsc = []
+        for x in range(100, W - 20):
+            cnt = sum(1 for y in range(plot_top, plot_bot) if is_grayline(px[x, y]))
+            colsc.append((x, cnt))
+        clusters, cur = [], []
+        for x, c in colsc:
+            if c >= 110:
+                cur.append(x)
+            else:
+                if cur:
+                    clusters.append(sum(cur) / len(cur)); cur = []
+        if cur:
+            clusters.append(sum(cur) / len(cur))
+        ticks = [round(c, 1) for c in clusters]
+        ok_ticks = len(ticks) == 4 and abs(ticks[3] - 1010) <= 3
+        if len(ticks) == 4:
+            ppm = [(ticks[1] - ticks[0]) / 120, (ticks[2] - ticks[1]) / 120, (ticks[3] - ticks[2]) / 150]
+            ok_ticks = ok_ticks and max(ppm) - min(ppm) <= 0.035
+        def is_col(c):
+            return (c[0] > 200 and c[1] > 150 and c[2] < 120) or (c[0] > 200 and c[1] < 130 and c[2] < 130) or (c[2] > 200 and c[1] > 150 and c[0] < 120)
+        plot_col = [(x, y) for y in range(plot_top, plot_bot) for x in range(60, W) if is_col(px[x, y])]
+        col_xs = [x for x, y in plot_col]
+        maxx = max(col_xs) if col_xs else 0
+        dot_center = maxx - 5.5   # ● 반지름 2.2 CSS × 2.5 = 5.5px
+        check(f"[{tag}] 📷 선차트 X축 칼정렬 — 눈금 4개 {ticks} 등간격 · 15:30 세로선 = 끝점 ● 중심 x ({dot_center:.1f} vs {ticks[3] if len(ticks)==4 else '?'}) · 오른쪽 삐져나감 0",
+              ok_ticks and len(ticks) == 4 and abs(dot_center - ticks[3]) <= 2.5 and maxx <= ticks[3] + 7,
+              {"ticks": ticks, "pph": round(max(ppm), 3) if len(ticks) == 4 else None, "maxColX": maxx, "dotCenter": round(dot_center, 1)})
+        # ── 칼정렬 ② 거래대금 2행 고정 컬럼 — 등락률 시작 x · 통합 우측 끝 x 일치 ──
+        def redish(c):
+            return c[0] > 200 and 60 < c[1] < 155 and 60 < c[2] < 155
+        r1 = [(x, y) for y in range(840, 900) for x in range(60, 500) if redish(px[x, y])]
+        r2 = [(x, y) for y in range(900, 960) for x in range(60, 500) if redish(px[x, y])]
+        pct_x = [min(x for x, y in r1), min(x for x, y in r2)] if r1 and r2 else None
+        b1 = [x for y in range(855, 895) for x in range(600, W - 5) if max(px[x, y]) > 150]
+        b2 = [x for y in range(905, 945) for x in range(600, W - 5) if max(px[x, y]) > 150]
+        right_x = [max(b1), max(b2)] if b1 and b2 else None
+        check(f"[{tag}] 📷 거래대금 2행 칼정렬 — 등락률 시작 x {pct_x} (기대 190±3) · 통합 우측 끝 x {right_x} (기대 995±3) 행간 0px",
+              bool(pct_x) and abs(pct_x[0] - pct_x[1]) <= 2 and abs(pct_x[0] - 190) <= 4
+              and bool(right_x) and abs(right_x[0] - right_x[1]) <= 2 and abs(right_x[0] - 995) <= 4,
+              {"pctX": pct_x, "rightX": right_x})
+        # ── 전체 섹션 리듬 — 공백 줄 최대값이 일정값 이하(>60px 구간이 2곳 이하) ──
+        big = [r for r in runs if r > 60]
+        check(f"[{tag}] 📷 섹션 여백 리듬 — 60px 넘는 공백 {len(big)}곳 (섹션 간격 14px 리듬)",
+              len(big) <= 2, {"bigGaps": big, "allGapsOver18": [r for r in runs if r > 18]})
     except Exception as e:
         check(f"[{tag}] 📷 매매동향 캡처 카드", False, str(e))
 
@@ -742,13 +807,13 @@ async def mobile_runtime(p, base, tag, is_live):
     new_listeners(pg, errs, bad)
 
     ver = await open_home(pg, base)
-    check(f"[{tag}] 모바일 390×844 페이지 로드 — VERSION {ver}", ver == "v4.12.18")
+    check(f"[{tag}] 모바일 390×844 페이지 로드 — VERSION {ver}", ver == "v4.12.19")
     res = await pg.evaluate(OV_JS)
     verify_ov_card(res, f"{tag}·모바일 390")
     await dismiss_transient(pg)
     await scroll_to(pg, "#hOvWrap")
     await dismiss_transient(pg)
-    await shot(pg, os.path.join(OUT, f"v41218-{'live' if is_live else 'local'}-home-mob.png"))
+    await shot(pg, os.path.join(OUT, f"v41219-{'live' if is_live else 'local'}-home-mob.png"))
 
     await check_sheet_and_help(pg, f"{tag}·모바일 390")
 
@@ -816,13 +881,13 @@ async def pc_runtime(p, base, tag, is_live):
     errs, bad = [], []
     new_listeners(pg, errs, bad)
     ver = await open_home(pg, base)
-    check(f"[{tag}] PC 1280×800 페이지 로드 — VERSION {ver}", ver == "v4.12.18")
+    check(f"[{tag}] PC 1280×800 페이지 로드 — VERSION {ver}", ver == "v4.12.19")
     res = await pg.evaluate(OV_JS)
     verify_ov_card(res, f"{tag}·PC 1280")
     await dismiss_transient(pg)
     await scroll_to(pg, "#hOvWrap")
     await dismiss_transient(pg)
-    await shot(pg, os.path.join(OUT, f"v41218-{'live' if is_live else 'local'}-home-pc.png"))
+    await shot(pg, os.path.join(OUT, f"v41219-{'live' if is_live else 'local'}-home-pc.png"))
     check(f"[{tag}] PC JS 예외 0 · 자사/워커 4xx·5xx 0", not errs and not bad, {"errs": errs[:5], "bad": bad[:5]})
     await ctx.close()
     await b.close()
@@ -877,13 +942,13 @@ async def main():
             await about_check(b, LIVE, "live", True)
             await b.close()
 
-    print(f"\n===== v4.12.18 검수 결과 — PASS {len(PASS)} · FAIL {len(FAIL)} =====")
+    print(f"\n===== v4.12.19 검수 결과 — PASS {len(PASS)} · FAIL {len(FAIL)} =====")
     if FAIL:
         print("FAIL:")
         for f in FAIL:
             print("  -", f)
     tag = "live" if args.live and not args.local else ("all" if args.live else "local")
-    with open(os.path.join(OUT, f"v41218-{tag}-report.json"), "w", encoding="utf-8") as f:
+    with open(os.path.join(OUT, f"v41219-{tag}-report.json"), "w", encoding="utf-8") as f:
         json.dump({"pass": PASS, "fail": FAIL, "time": time.strftime("%Y-%m-%d %H:%M:%S"),
                    "base": LIVE if args.live else "local"}, f, ensure_ascii=False, indent=1)
     raise SystemExit(1 if FAIL else 0)
