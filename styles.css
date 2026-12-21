@@ -2159,7 +2159,9 @@ main{
   .instb-go{ height:36px; padding:0 16px; font-size:12.5px; }
   #v480HomeTopSlot{
     display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.12fr); gap:14px;
-    align-items:stretch; padding:16px 24px 0;
+    /* v4.12.12 · align-items:start — 왼쪽 리포트 카드가 오른쪽 AI 비서 카드 높이에 억지로 늘어나
+       가운데가 텅 비던 문제 수정. 각 카드는 자기 내용 높이에 맞춰 단정하게 선다. */
+    align-items:start; padding:16px 24px 0;
   }
   #v480HomeTopSlot > :only-child{ grid-column:1 / -1; }
   #v480HomeTopSlot > .w483-banner{
@@ -2167,8 +2169,28 @@ main{
   }
   #v480HomeTopSlot > .w483-banner .w483-bn-t{ font-size:16px; }
   #v480HomeTopSlot > .w483-banner .w483-bn-date{ font-size:11px; }
+  /* v4.12.12 · 요약은 제목 바로 아래에 붙여 두 줄까지(가운데 auto 여백 제거) — 늘어난 빈 공간의 주범 */
   #v480HomeTopSlot > .w483-banner .w483-bn-sum{
-    font-size:14px; line-height:1.55; -webkit-line-clamp:4; margin:auto 0; padding:10px 0 12px;
+    font-size:14px; line-height:1.55; -webkit-line-clamp:2; margin:0; padding:10px 0 8px;
+  }
+  /* v4.12.12 · PC 넓은 화면 전용 — 최신 리포트 핵심 지표 칩 + 요약 2줄 (모바일에서는 숨김) */
+  #v480HomeTopSlot > .w483-banner .w483-bn-chips.on{
+    display:flex; flex-wrap:wrap; gap:6px; margin:12px 0 2px;
+  }
+  #v480HomeTopSlot > .w483-banner .w483-chip{
+    display:inline-flex; align-items:baseline; gap:5px; padding:5px 10px 4px; border-radius:10px;
+    background:color-mix(in srgb, var(--w483-card2) 82%, transparent);
+    border:1px solid var(--w483-line2);
+    font-size:11.5px; font-weight:750; letter-spacing:-.2px; color:var(--w483-tx2);
+    white-space:nowrap; font-variant-numeric:tabular-nums; line-height:1.25;
+  }
+  #v480HomeTopSlot > .w483-banner .w483-chip i{ font-style:normal; font-size:11px; font-weight:750; color:var(--w483-tx2); }
+  #v480HomeTopSlot > .w483-banner .w483-chip b{ font-size:12.5px; font-weight:850; color:var(--w483-tx); }
+  #v480HomeTopSlot > .w483-banner .w483-chip em{ font-style:normal; font-size:11.5px; font-weight:850; }
+  #v480HomeTopSlot > .w483-banner .w483-bn-more.on{ display:block; padding-bottom:6px; }
+  #v480HomeTopSlot > .w483-banner .w483-bn-line{
+    margin:0; padding:0 0 2px; font-size:12.5px; line-height:1.5; font-weight:650; color:var(--w483-tx2);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
   }
   #v480HomeTopSlot > .w483-banner .w483-bn-foot{ font-size:11px; }
   #v480HomeTopSlot > .w483-banner .w483-bn-go{ font-size:12px; }

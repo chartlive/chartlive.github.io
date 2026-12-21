@@ -18,6 +18,26 @@
 ![캡처 — 상세 차트(1080px PNG)](screenshots/v423-cap-chart.png)
 ![캡처 공유 모달](screenshots/v423-modal-390x844.png)
 
+## v4.12.12 🖥️ PC 홈 리포트 카드 빈공간 수정 + 📷 트레이딩룸 3D 이름표 겹침 수정 (2026-12-21)
+
+![v4.12.12 라이브 — PC 홈: 리포트 카드가 내용 높이에 맞게 단정하게 + 핵심 지표 칩 6개·요약 2줄](screenshots/v41212-live-home-pc.png)
+![v4.12.12 라이브 — 모바일 홈(리포트 카드 기존 그대로 · 칩·추가줄 숨김)](screenshots/v41212-live-mob-home.png)
+![v4.12.12 라이브 — 모바일 트레이딩룸 3D: 📷 버튼 왼쪽으로 비켜 앉은 '루나 · AI 비서' 이름표(겹침 0)](screenshots/v41212-live-mob-tr.png)
+
+- **1) PC(1280×800) 홈 — 왼쪽 `마켓라이브 시황 리포트` 카드가 오른쪽 `AI 증시비서 루나` 카드 높이(453px)에 억지로 늘어나 가운데가 시커멓게 비던 문제**:
+  - 원인: `#v480HomeTopSlot` 2열 그리드 `align-items:stretch` + `.w483-bn-sum` 의 `margin:auto 0` → 요약 한 줄이 카드 한가운데에 떠서 위아래 152px 씩 빈 공간(실측: 카드 453px · 요약 margin 152.95px).
+  - 수정: 그리드 **`align-items:start`** · 요약 `margin:0` · `line-clamp:2` — 카드가 내용 높이에 맞춰 선다(실측 **300px** · 아래 빈 여백 16px=패딩 · 자식 사이 최대 간격 12px · `min-height`/`height:100%` 없음).
+  - **PC 넓은 화면 전용 내용 채움**: 최신 리포트의 **핵심 지표 칩 6개**(코스피 · 코스닥 · 코스피200 선물 · 나스닥100 선물 · S&P500 선물 · 필라델피아 반도체 — `/report/daily?type=latest` `metrics` 값·등락 색 그대로) + **요약 2줄**(`summary[1]` 미 선물 실시간 · `summary[3]` 투자자 수급). 모바일에서는 `display:none` 으로 기존 카드 그대로.
+  - `reportBannerChips` / `reportBannerMore` — 리포트 로딩 전·실패 시 비움(`class on` 제거). 라이트 테마도 동일(300px).
+- **2) 모바일 3D 트레이딩룸 초기 구도 — 우측 상단 `📷` 촬영 버튼이 `루나 · AI 비서` 이름표 오른쪽 끝을 가리던 겹침(441px²)**:
+  - 수정: `updateLunaUI()` 에서 이름표 실측 폭·높이(`offsetWidth/Height`)로 박스를 잡고, **● LIVE 배지(오른쪽 8 · 폭 ~101 · 높이 22) · 📷 버튼(오른쪽 8~12 · 폭 30 · 위 33~36 · 높이 30)** 구역에 걸치면 → ① 버튼 왼쪽으로 비켜 앉힘(오른쪽 끝 `dims.w-48`) ② LIVE 배지에 걸치면 배지 바로 아래로 내림 ③ 밀고 나니 왼쪽 밖이면 버튼 아래 줄로.
+  - 실측(390×844): 이름표 **x 221~286 · y 44.9~62.9** (📷 버튼 x 296~326 · y 34~64, LIVE x 225.5~326 · y 9~31) → **겹침 0px² ↔ 0px²** · 버튼 왼쪽 여유 10px · 배지 아래 여유 13.9px · 2.5초 관찰 내내 0.
+  - 전체화면(390×844 `fs`): 이름표 x 308.5~379.5 · y 185.9~207.4 → 겹침 0 · PC(1280) 트레이딩룸·전체화면도 0.
+- **버전 4.12.12** — `app.js`·`v480_widgets.js`·`v483_report.js`·`sw.js` `ml-v4.12.12` · 전 `?v=4.12.12` · 공지사항 최상단 v4.12.12(4개국어 2줄). **워커 변경 없음(v1.9.24 유지)** · **v4.12.8 SEO 자산(`robots.txt`·`sitemap.xml`·`og-share.png`·IndexNow 키) diff 0**.
+- **검수 `tests/verify_v41212.py`** — 로컬 **PASS 43 · FAIL 0** · 라이브 **PASS 43 · FAIL 0**(2026-12-21 19:00, `https://marketlive.kr/` · 커밋 `LOCAL_COMMIT`) · JS 예외 0 · 자사 4xx/5xx 0 — 결과 `screenshots/v41212-local-report.json` · `v41212-live-report.json`
+  - PC: `align-items:start` · 리포트 300px < AI 453px · 아래 빈 여백 16px · 요약 margin 0·clamp 2 · 칩 6개·추가 요약 2줄이 API 값과 일치 · 자식 오른쪽 여유 21px · 라이트 테마 동일.
+  - 모바일: 홈 카드 칩·추가줄 숨김(기존 그대로) · 3D 초기 구도 겹침 0px² · 2.5초 관찰 0건.
+
 ## v4.12.11 🎞️ 루나·레오 10초 심리스 무한 루프 + talk 오버레이 (2026-12-21)
 
 ![v4.12.11 라이브 — 홈 AI 증시비서 카드: 루나 심리스 무한 루프](screenshots/v41211-live-home-pc.png)

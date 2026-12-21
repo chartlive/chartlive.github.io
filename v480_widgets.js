@@ -45,7 +45,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '4.12.11';
+  const VERSION = '4.12.12';
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
   /* ── 전역 ctx ─────────────────────────────────────────── */
@@ -4135,10 +4135,14 @@
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.12.11';
+  const NOTICE_LATEST = '4.12.12';
   const NOTICE_LS = 'ml.noticeReadVer';
   /* v4.12.1 · 📢 공지사항 간소화 — 버전마다 큰 소식 2~4줄만, 쉬운 말로(개발 용어 0) · 4개국어 [한국어, English, 中文, 日本語] */
   const NOTICES = [
+    { ver: "v4.12.12", date: "2026.12.21", t: ["🖥️ PC 홈 리포트 카드 정리 · 📷 버튼과 루나 이름표 겹침 수정", "🖥️ PC home report card tidied · 📷 button no longer covers Luna's name tag", "🖥️ 电脑首页行情卡片整理 · 📷 按钮不再遮挡露娜名牌", "🖥️ PCホームの相場レポート整理 · 📷ボタンとルナの名前タグの重なりを修正"], it: [
+      ["PC에서 홈 화면의 시황 리포트 카드가 오른쪽 AI 비서 카드 높이에 억지로 늘어나 가운데가 비어 보이던 문제를 고쳤어요. 이제 카드가 내용에 맞는 크기로 단정하게 서고, 최신 리포트의 핵심 지표 6개와 요약 두 줄을 함께 보여줘요.", "Fixed the PC home market report card stretching to the height of the AI assistant card and leaving a big empty gap. The card now fits its own content and shows six key metrics plus two summary lines from the latest report.", "修复了电脑首页行情报告卡片被强行拉高到与右侧AI助手卡片一样高、中间空荡荡的问题。现在卡片按内容高度整齐显示，并展示最新报告的6个核心指标和两行摘要。", "PCのホームで相場レポートカードが右のAIアシスタントカードの高さに引き伸ばされ、真ん中が空いていた問題を直しました。カードは内容に合った高さで整い、最新レポートの重要指標6つと要約2行をあわせて表示します。"],
+      ["트레이딩룸 3D 화면에서 우측 상단 📷 촬영 버튼이 루나·레오 이름표를 가리던 겹침을 없앴어요. 이제 이름표가 LIVE 배지와 촬영 버튼을 피해 깔끔하게 자리 잡아요.", "In the 3D Trading Room, the 📷 capture button at the top right no longer covers Luna and Leo's name tag — the tag now sits clear of the LIVE badge and the button.", "交易室3D画面右上角的📷拍摄按钮不再遮挡露娜·莱奥的名牌，名牌会避开LIVE标签和拍摄按钮整齐显示。", "トレーディングルームの3D画面で、右上の📷撮影ボタンがルナ・レオの名前タグを隠していた重なりを解消しました。名前タグはLIVEバッジと撮影ボタンを避けてきれいに収まります。"],
+    ] },
     { ver: "v4.12.11", date: "2026.12.21", t: ["🎞️ AI 비서 루나·레오가 끊김 없이 매끄럽게 — 질문할 때만 말하는 모션", "🎞️ Luna & Leo move seamlessly — talking motion only when you ask", "🎞️ AI助手露娜·莱奥动作更顺畅 — 只有提问时才切换讲解动作", "🎞️ AIアシスタントのルナ・レオがなめらかに — 質問したときだけ話すモーション"], it: [
       ["루나·레오가 10초짜리 한 동작을 끊김 없이 이어 재생해서, 진짜 아나운서처럼 계속 자연스럽게 움직여요. 가만히 있을 때는 화면이 갑자기 바뀌지 않아요.", "Luna and Leo now play one 10-second motion in a seamless loop, so they keep moving naturally like a real anchor. When idle, the video never suddenly jumps.", "露娜和莱奥会把10秒的动作无缝衔接循环播放，像真正的主播一样持续自然移动。静置时画面不会突然切换。", "ルナとレオは10秒の動きを途切れなくつなげてループ再生するので、本物のアナウンサーのように自然に動き続けます。待機中に映像が急に切り替わることはありません。"],
       ["질문을 입력하거나 답변을 기다릴 때, 장 보고를 누를 때, 댄스 리액션을 누를 때만 잠깐 말하는 모습으로 부드럽게 바뀌었다가 다시 돌아와요.", "Only when you type a question, wait for an answer, tap the market brief or the dance reaction does it smoothly switch to the talking motion — then it returns.", "只有在输入问题、等待回答、点击行情播报或舞蹈反应时，才会平滑切换为讲解动作，然后恢复原状。", "質問を入力したとき、回答を待つとき、相場ブリーフやダンスのリアクションを押したときだけ、なめらかに話す動きへ切り替わり、また戻ります。"],
@@ -15074,10 +15078,21 @@
       if (lunaTagEl) {
         if (tp && tp.visible && !poiOn) {
           /* 무대 좌우 밖으로 잘리지 않게 살짝 클램프 */
+          const tw = lunaTagEl.offsetWidth || 64, th = lunaTagEl.offsetHeight || 16;
           const tlim = Math.min(46, dims.w / 2);
-          const tx = Math.max(tlim, Math.min(dims.w - tlim, tp.x));
+          let tx = Math.max(tlim, Math.min(dims.w - tlim, tp.x));
+          let ty = tp.y;
+          /* v4.12.12 · 우측 상단 ● LIVE 배지·📷 촬영 버튼과 이름표 겹침 0 —
+             이름표 박스(오른쪽 끝 tx+tw/2 · 위 ty-th)가 그 구역에 걸치면
+             ① 버튼 왼쪽으로 비켜 앉히고 ② LIVE 배지에 걸치면 배지 바로 아래로 잠시 내린다. */
+          const zCamL = dims.w - 48, zCamB = 72;   /* 📷 버튼: 오른쪽 8~12 · 폭 30 · 위 33~36 · 높이 30 (+여백) */
+          const zLiveL = dims.w - 124, zLiveB = 34;  /* ● LIVE 배지: 오른쪽 8 · 폭 ~110 · 높이 ~24 (+여백) */
+          if (ty > 0 && ty - th < zCamB && tx + tw / 2 > zCamL) tx = zCamL - tw / 2;
+          if (ty > 0 && ty - th < zLiveB && tx + tw / 2 > zLiveL) ty = zLiveB + th;
+          /* 왼쪽으로 밀고 나니 무대 왼쪽 밖으로 나가면(좁은 무대) 버튼 아래 줄로 내린다 */
+          if (tx - tw / 2 < 2) { tx = tw / 2 + 2; ty = Math.max(ty, zCamB + th); }
           lunaTagEl.style.visibility = 'visible';
-          lunaTagEl.style.transform = 'translate3d(' + tx.toFixed(1) + 'px,' + tp.y.toFixed(1) + 'px,0) translate(-50%,-100%)';
+          lunaTagEl.style.transform = 'translate3d(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px,0) translate(-50%,-100%)';
         } else lunaTagEl.style.visibility = 'hidden';
       }
       const lbp = view.project(LUNA.x, 2.96, LUNA.z);

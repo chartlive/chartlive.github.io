@@ -64,6 +64,9 @@
 }
 .w483-bn-foot{ display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:10px; font-weight:650; color:var(--w483-tx3); }
 .w483-bn-go{ color:var(--w483-accent); font-weight:850; font-size:11px; white-space:nowrap; }
+/* v4.12.12 · PC 넓은 화면 전용 핵심 지표 칩 · 추가 요약 줄 — 기본(모바일)은 숨김, styles.css PC 블록에서만 표시 */
+.w483-banner .w483-bn-chips,
+.w483-banner .w483-bn-more{ display:none; }
 .w483-bn-skel{ height:12px; border-radius:6px; background:linear-gradient(100deg, var(--w483-card2) 20%, var(--w483-line) 40%, var(--w483-card2) 60%); background-size:220% 100%; animation:w483-shimmer 1.3s infinite linear; }
 @keyframes w483-shimmer{ 0%{background-position:180% 0} 100%{background-position:-40% 0} }
 

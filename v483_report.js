@@ -9,7 +9,7 @@
    ══════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '4.12.11';
+  var VERSION = '4.12.12';
   var WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
   var DEEPLINK = 'https://marketlive.kr/?nav=report';
   var CACHE_KEY = 'ml.v485.latest';
@@ -97,7 +97,10 @@
       + '  <span class="w483-bn-badge" id="reportBannerBadge" hidden>장전</span>'
       + '  <span class="w483-bn-date" id="reportBannerDate"></span>'
       + '</div>'
+      /* v4.12.12 · PC 넓은 화면 전용 — 최신 리포트 핵심 지표 칩 6개 + 요약 2줄 (모바일에서는 CSS 로 숨김) */
+      + '<div class="w483-bn-chips" id="reportBannerChips"></div>'
       + '<p class="w483-bn-sum" id="reportBannerSum">리포트를 불러오는 중…</p>'
+      + '<div class="w483-bn-more" id="reportBannerMore"></div>'
       + '<div class="w483-bn-foot"><span id="reportBannerAt">국장 4타임 · 미장 4타임 = 하루 8번 자동 발행</span><span class="w483-bn-go">리포트 보기 ›</span></div>';
     el.addEventListener('click', function () { open(null, null); });
     banner = el;
@@ -110,14 +113,40 @@
     if (el.parentNode !== slot || slot.firstChild !== el) slot.insertBefore(el, slot.firstChild);
     return true;
   }
+  /* v4.12.12 · PC 홈 리포트 카드의 핵심 지표 칩 · 추가 요약 — 최신 리포트 숫자만 그대로 옮겨 적는다(가짜 값 0) */
+  var BANNER_CHIP_KEYS = ['kospi', 'kosdaq', 'kospi200f', 'nqf', 'esf', 'sox'];
+  function bannerChipsHtml(r) {
+    var ms = (r && r.metrics) || [], by = {}, i, out = '';
+    for (i = 0; i < ms.length; i++) if (ms[i] && ms[i].key) by[ms[i].key] = ms[i];
+    for (i = 0; i < BANNER_CHIP_KEYS.length; i++) {
+      var m = by[BANNER_CHIP_KEYS[i]];
+      if (!m || m.value == null || m.value === '') continue;
+      var cls = m.dir === 'up' ? 'w483-tup' : (m.dir === 'down' ? 'w483-tdown' : 'w483-tflat');
+      out += '<span class="w483-chip"><i>' + esc(m.label || '') + '</i><b>' + esc(m.value) + '</b>'
+        + (m.pctText ? '<em class="' + cls + '">' + esc(m.pctText) + '</em>' : '') + '</span>';
+    }
+    return out;
+  }
+  function bannerMoreHtml(r) {
+    var s = (r && r.summary) || [], pick = [], i;
+    var want = [1, 3, 2, 4, 5, 6];
+    for (i = 0; i < want.length && pick.length < 2; i++) {
+      var t = s[want[i]];
+      if (t && pick.indexOf(t) < 0) pick.push(t);
+    }
+    return pick.map(function (t) { return '<p class="w483-bn-line">' + esc(t) + '</p>'; }).join('');
+  }
   function renderBanner(j) {
     mountBanner();
     if (!banner) return;
     var r = j && j.report;
     var badge = $('#reportBannerBadge'), dateEl = $('#reportBannerDate'), sum = $('#reportBannerSum'), at = $('#reportBannerAt');
+    var chipsEl = $('#reportBannerChips'), moreEl = $('#reportBannerMore');
     if (!r) {
       if (badge) badge.hidden = true;
       if (sum) sum.textContent = (j && j.message) || '리포트를 준비하고 있어요. 잠시 뒤 다시 확인해 주세요.';
+      if (chipsEl) { chipsEl.innerHTML = ''; chipsEl.classList.remove('on'); }
+      if (moreEl) { moreEl.innerHTML = ''; moreEl.classList.remove('on'); }
       return;
     }
     var type = j.type || r.type;
@@ -131,6 +160,8 @@
     /* v4.11.4 · 기준일 명확히 — 홈 배너에서도 어느 날짜 리포트인지 즉시 읽히게 */
     if (dateEl) dateEl.textContent = String(r.date || '').slice(5).replace('-', '.') + (r.dow ? '(' + r.dow + ')' : '') + ' 기준';
     if (sum) sum.textContent = r.preview || (r.summary && r.summary[0]) || r.title || '';
+    if (chipsEl) { var ch = bannerChipsHtml(r); chipsEl.innerHTML = ch; chipsEl.classList.toggle('on', !!ch); }
+    if (moreEl) { var mo = bannerMoreHtml(r); moreEl.innerHTML = mo; moreEl.classList.toggle('on', !!mo); }
     var kp = kstPartsOfIso(r.generatedAt);
     var pubTxt = kp ? kp.md + '(' + kp.dow + ') ' + kp.hm + ' KST 발행' : (hmOfIso(r.generatedAt) ? hmOfIso(r.generatedAt) + ' KST 발행' : '');
     if (at) at.textContent = (j.pending ? '최근 리포트 · ' : '') + pubTxt + (r.source === 'ai' ? ' · AI 편집' : ' · 자동 정리');
