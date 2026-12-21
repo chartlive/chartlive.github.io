@@ -14604,7 +14604,7 @@
     function lunaReact(kind) {
       const lines = kind === 'wave' ? ['lunaWave1', 'lunaWave2'] : kind === 'dance' ? ['lunaDance1', 'lunaDance2'] : kind === 'heart' ? ['lunaHeart1', 'lunaHeart2'] : ['lunaJump1'];
       lunaPlay(kind);
-      lunaSay(T(lines[Math.floor(Math.random() * lines.length)]), 3.0);
+      lunaSay(T(lines[Math.floor(Math.random() * lines.length)], { name: lunaNm() }), 3.0);
       lunaClose(true);
       try { spClack(0.07); } catch (_) {}
     }

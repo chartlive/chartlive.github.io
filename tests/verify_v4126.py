@@ -302,7 +302,8 @@ async def pc_runtime(p, base, tag, is_live):
         }""")
 
     h = await home_info()
-    ok_hero = bool(h) and "루나" in h["title"] and "루나" in h["name"] and h["v"] is not None
+    ok_hero = bool(h) and "루나" in h["title"] and "루나" in h["name"] and h["v"] is not None \
+              and "{name}" not in (h["heroText"] + h["title"])
     check(f"[{tag}] 홈 AI 카드 — 제목 '{h['title'] if h else ''}' · 히어로 '{h['name'] if h else ''}' · 토글 {[p['t'] for p in h['pick']] if h else ''}",
           ok_hero, h and {"title": h["title"], "name": h["name"], "pick": h["pick"]})
     v = h["v"] if h else None
@@ -458,6 +459,8 @@ async def pc_runtime(p, base, tag, is_live):
                and sheet["overflowX"] <= 0 and all(b["inPanel"] for b in sheet["btns"]) and len(sheet["btns"]) == 6
     check(f"[{tag}] 루나 시트 열림 — 패널 {sheet['panel']['w']}×{sheet['panel']['h']} @({sheet['panel']['x']},{sheet['panel']['y']}) · 버튼 {len(sheet['btns'])}개 전부 패널 안 {all(b['inPanel'] for b in sheet['btns'])} · 가로 넘침 {sheet['overflowX']}",
           ok_sheet, sheet and {"panel": sheet["panel"], "ovx": sheet["overflowX"], "btns": [b["t"] for b in sheet["btns"]]})
+    ph_leak = await pg.evaluate("() => (document.querySelector('.w480-luna-sheet').textContent.match(/\\{[a-z]+\\}/g) || [])")
+    check(f"[{tag}] 시트 문구 치환 누락 0 ('{{name}}' 잔여 {ph_leak})", not ph_leak, ph_leak)
     check(f"[{tag}] 시트 헤더 — '{sheet['title']}' · '{sheet['sub']}' · 포스터 {sheet['av']} · 토글 루나 ON",
           "루나" in sheet["title"] and "luna-poster.webp" in sheet["av"] and [p["on"] for p in sheet["pick"]] == [True, False],
           {"title": sheet["title"], "av": sheet["av"], "pick": sheet["pick"]})
@@ -525,7 +528,8 @@ async def pc_runtime(p, base, tag, is_live):
     await pg.click(".w480-luna-react[data-lunaact='wave']")
     await pg.wait_for_timeout(500)
     wv = await pg.evaluate("() => window.__ML_TRADING3D.lunaState()")
-    check(f"[{tag}] 👋 인사하기 — act={wv['act']} · 말풍선 on {wv['bubOn']}", wv["act"] == "wave" and wv["bubOn"], wv)
+    check(f"[{tag}] 👋 인사하기 — act={wv['act']} · 말풍선 on {wv['bubOn']} · '{wv['bub'][:30]}'",
+          wv["act"] == "wave" and wv["bubOn"] and "{name}" not in wv["bub"], wv)
 
     # ── ⑧ 롱·숏 동전 던지기 ──
     await pg.wait_for_timeout(1500)
