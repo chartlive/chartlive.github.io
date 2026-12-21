@@ -18,6 +18,34 @@
 ![캡처 — 상세 차트(1080px PNG)](screenshots/v423-cap-chart.png)
 ![캡처 공유 모달](screenshots/v423-modal-390x844.png)
 
+## v4.12.9 🎞️ 루나·레오 멀티 클립 살아있는 모션 시퀀서 + 실폰 버그 4건 수정 (2026-12-21, `02d9dc7`)
+
+![v4.12.9 라이브 — 홈 AI 증시비서 카드(PC·루나 차분 클립)](screenshots/v4129-live-home-pc.png)
+![v4.12.9 라이브 — 트레이딩룸 3D 홀로그램 + '루나에게 말 걸기' 배지(겹침 정리)](screenshots/v4129-live-tr-luna-poi.png)
+![v4.12.9 라이브 — AI 채팅 시트 헤더 1줄 통합 + 키보드(vv 480)에서 헤더·답변·입력창 노출](screenshots/v4129-live-mob-sheet-ai-kb.png)
+![v4.12.9 라이브 — 390×480 키보드 크기 뷰포트에서 채팅 시트 전체 노출](screenshots/v4129-live-mob-sheet-ai-480.png)
+![v4.12.9 라이브 — 모바일 루나 시트(메인) 단일 헤더](screenshots/v4129-live-mob-sheet-main.png)
+![v4.12.9 라이브 — 트레이딩룸 AI 채팅 시트(PC) 단일 헤더](screenshots/v4129-live-tr-sheet-ai.png)
+![v4.12.9 라이브 — 모바일 3D 홀로그램](screenshots/v4129-live-mob-tr.png)
+![v4.12.9 라이브 — 홈 레오 전환(인사 클립)](screenshots/v4129-live-home-leo.png)
+
+- **멀티 클립 모션 시퀀서 (홈 히어로 + 트레이딩룸 3D 홀로그램 공통)**: 단일 `loop` → **3클립 `calm`(차분한 호흡·눈깜빡) · `idle`(인사) · `talk`(설명·끄덕임)** 을 **`<video>` 2장(3D 는 곡면 패널 2장) 더블 버퍼 교차 페이드 0.35s**로 이어 붙임 — 흰 화면·깜빡임 0.
+  - 새 자산(무음 4s · 480×854 · 24fps): `assets/luna-calm.mp4`(97KB) · `luna-talk.mp4`(98KB) · `leo-calm.mp4`(46KB) · `leo-talk.mp4`(67KB) — 기존 `luna-idle.mp4`·`leo-idle.mp4` 가 인사 클립.
+  - **흐름 가중치** `calm 0.60 · talk 0.22 · idle 0.18` · 유지 시간 `calm 6.0s · talk 3.6s · idle 3.4s`(±8% 지터) → 실제 시간 점유 ≈ **calm 56% · talk 24% · idle 20%** · 바로 앞 클립 제외로 **같은 클립 2번 연속 0**.
+  - **이벤트 연동**: [루나|레오] 전환 → `idle`(인사) 먼저 · 질문 입력·AI 답변 중·장 보고 클릭·AI 보기 → `talk` 우선 · 터치 리액션(인사→`idle` · 댄스→`talk` · 하트→`calm`) 즉시 전환.
+  - **모바일 데이터 절약**: 첫 화면 poster + `calm` 즉시(`preload=auto`), 스페어 `preload=none` → 유휴 시간(`requestIdleCallback`, max 3s)에 나머지 2클립 백그라운드 preload + 다음 예측 클립을 스페어 슬롯에 미리 로드.
+  - **3D 정리**: 방을 나갈 때 `<video>` 2장 모두 `pause()` + `src` 제거 + `VideoTexture` 2개·재질 dispose (워밍용 임시 `<video>` 포함) · 왕복 2회 GL live 1 유지.
+  - `prefers-reduced-motion` — 영상 2장 `display:none`·일시정지, 포스터 유지, 3D 는 video 미생성.
+- **🐛 실폰 버그 1 — 3D `{name}` 치환 누락**: 근접 배지가 `🤖 {name}에게 말 걸기` 그대로 노출 → `T('lunaPoi', { name: lunaNm() })` 로 수정(**`루나에게 말 걸기` / `레오에게 말 걸기`** · 4개국어). 코드 전체 `T()` 호출 중 `{name}` 포함 키인데 치환 누락 0건(`lunaBtn` 초기 HTML 포함)을 정적 검사로 고정.
+- **🐛 실폰 버그 2 — 모바일 키보드에 채팅 가림**: `window.visualViewport` `resize`/`scroll` 리스너(`lunaVvSync`)로 시트 `height=vv.height` · `top=vv.offsetTop` 고정 + `.kb-open` 에서 AI 로그가 남는 높이 전부 사용(flex) + 최신 답변으로 자동 `scrollTop = scrollHeight`. 390×480 키보드 크기 뷰포트 시뮬레이션에서 헤더·답변·입력창 노출 확인.
+- **🐛 실폰 버그 3 — 헤더 2줄 중복 + 🤖 로봇 이모지**: 시트 AI 보기 안의 중복 헤더(`‹ [썸네일] 🤖 AI 증시비서 루나`) 제거 → **1줄 헤더**에 뒤로가기 `‹` 통합(AI 보기에서만 표시) · 실사 인물 옆 `🤖` 를 루나·레오 문구 9키 4개국어 전수 제거(`루나 · AI 비서`, `루나에게 말 걸기`, `루나예요` 등).
+- **🐛 실폰 버그 4 — 3D 라벨 겹침**: 이름표 Y `1.98 → 2.26` · 말풍선 Y `2.3 → 2.96` · 근접 배지 Y `2.06 → 2.62` · 배지가 보일 때는 이름표 숨김(배지에 이름 포함) · 근접 배지 동안 말풍선 숨김 · 이름표 좌우 클램프. 캐릭터 닉네임·배지·이름표 겹침 0.
+- **버전 4.12.9** — `app.js`/`v480_widgets.js`/`v483_report.js`/`sw.js` `ml-v4.12.9` · 전 `?v=4.12.9` · 공지사항 최상단 v4.12.9(4개국어 2줄) · `sw.js` SHELL 에 멀티 클립 4종 추가. **워커 변경 없음(v1.9.23 유지)** · v4.12.8 SEO 자산(`robots.txt`·`sitemap.xml`·`og-share.png`·IndexNow 키 파일) diff 0 · 배포 후 IndexNow 6 URL 200 제출.
+- **검수 `tests/verify_v4129.py`** — 로컬 **PASS 84 · FAIL 0** · 라이브 **PASS 84 · FAIL 0** · JS 예외 0 · 자사 4xx/5xx 0.
+  - 시퀀서 실측(라이브): 홈 16초 샘플 `talk→calm→talk` 3회 · 교차 페이드 중간 투명도 6샘플 · 슬롯 교대 `[0,1,0,1]` · 3클립 모두 요청 · 레오 전환 → idle(leo-idle) → 자연 복귀 → 질문 talk(leo-talk).
+  - 3D 실측(라이브): `<video>` 2장 · 첫 클립 `luna-calm` · 자동 전환·같은 클립 연속 0 · 리액션(인사→idle · 댄스→talk · 하트→calm) · 장 보고 클릭/AI 질문 → talk · 방 왕복 2회 video 0→2·GL live 1.
+  - 모바일 실측(라이브): 홈 카드 `<video>` 2장·넘침 0 · 시트 헤더 1줄 42px · vv 480 → 시트 480px·입력창↓447 · offsetTop 120 → top 120px · 390×480 전부 노출.
+
 ## v4.12.8 🔎 SEO 풀세팅 + 구조화 데이터 + 4대 검색엔진 색인 재요청 (2026-12-21)
 
 - **`index.html` 메타 개편**: `<title>` `마켓라이브 · 실시간 코스피·야간선물·나스닥 선물·코인`(30자) · description 94자(`코스피·코스닥·야간선물·나스닥 선물·코인 시세를 실시간으로 한 화면에. 외국인·기관 수급, 청산맵, 경제 캘린더, 뉴스 속보, AI 시황 리포트까지 무료·회원가입 없이.`) · og/twitter 동일 문구 · `twitter:site`/`twitter:creator` `@marketlive_kr` · keywords 끝 `chartlive` 잔재 삭제 · `i18n-data.js` `chrome.ko` 도 같은 문구로 동기화(런타임 덮어쓰기 일치).
