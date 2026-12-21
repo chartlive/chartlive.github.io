@@ -9,7 +9,7 @@
    ══════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '4.12.9';
+  var VERSION = '4.12.10';
   var WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
   var DEEPLINK = 'https://marketlive.kr/?nav=report';
   var CACHE_KEY = 'ml.v485.latest';
@@ -1063,7 +1063,8 @@
       });
     }
     var usIdx = [mRow('dji'), mRow('spx'), mRow('ixic'), mRow('sox')].filter(Boolean);
-    var usFut = [mRow('nqf'), mRow('esf')].filter(Boolean);
+    /* v4.12.10 · 미국 지수 CFD — '선물' 표기 제거, 카드 폭에 맞는 짧은 이름 */
+    var usFut = [mRow('nqf', '나스닥100 (US TECH 100·CFD)'), mRow('esf', 'S&P500 (US 500·CFD)')].filter(Boolean);
     var fxRows = [mRow('usdkrw', '원/달러'), mRow('us10y', '미 10년물'), mRow('dxy', '달러인덱스'), mRow('wti', 'WTI'), mRow('btc', '비트코인')].filter(Boolean);
     var kp = '';
     var btcM = M('btc');
@@ -1211,7 +1212,7 @@
       /* 3) US 간밤 미 증시 & 선물 */
       var usRows = usIdx.concat(usFut);
       if (usRows.length) {
-        p.text(lx, ly + 28, meta.market === 'us' ? '🌙 미 증시 마감 & 선물' : '🌙 간밤 미 증시 & 선물', F(850, 28), BLUE); ly += 44;
+        p.text(lx, ly + 28, meta.market === 'us' ? '🌙 미 증시 마감 & 미국 지수 CFD' : '🌙 간밤 미 증시 & 미국 지수 CFD', F(850, 28), BLUE); ly += 44;
         var uh = usRows.length * 34 + 10;
         p.rect(lx, ly, COL, uh, 16, FILL, STROKE);
         usRows.forEach(function (r, i) {

@@ -18,6 +18,32 @@
 ![캡처 — 상세 차트(1080px PNG)](screenshots/v423-cap-chart.png)
 ![캡처 공유 모달](screenshots/v423-modal-390x844.png)
 
+## v4.12.10 🔎 CFD 라벨 정확화 + 종목 AI 추세선 재설계 + 소라 QA 5건 올클리어 (2026-12-21)
+
+![v4.12.10 라이브 — 시장 선물 목록: S&P500 (US 500 · CFD) · 나스닥100 (US TECH 100 · CFD) + 인베스팅닷컴 CFD 기준 시각](screenshots/v41210-live-fut-list.png)
+![v4.12.10 라이브 — 상세 헤더: US 500 · CFD · 인베스팅닷컴 CFD 기준 · HH:MM:SS](screenshots/v41210-live-sheet-esf.png)
+![v4.12.10 라이브 — 이수스페셜티케미컬 AI 리포트: 131,800 → 92,900 고점을 지나 돌파 지점에서 멈춘 금색 장기선 + '돌파' 태그](screenshots/v41210-live-report-457190.png)
+![v4.12.10 라이브 — 삼성전자 AI 리포트 2× (비관통 장기·단기 추세선)](screenshots/v41210-live-report-005930.png)
+![v4.12.10 라이브 — 원익홀딩스 AI 리포트 2× (장기·중기·단기 최대 3선)](screenshots/v41210-live-report-030530.png)
+![v4.12.10 라이브 — 코인 탭: 시총순 정렬 + 시총 칩 + 검색창](screenshots/v41210-live-coin-cap.png)
+![v4.12.10 라이브 — 주식 목록 초성 검색(ㅅㅅ → 삼성전자)](screenshots/v41210-live-stk-chosung.png)
+
+- **A. 소라 1차 피드백 — `US 500` / `US TECH 100` 라벨 정확화 (값은 그대로 인베스팅닷컴 CFD)**
+  - `S&P500 선물 (US 500)` → **`S&P500 (US 500 · CFD)`** · `나스닥100 선물 (US TECH 100)` → **`나스닥100 (US TECH 100 · CFD)`** · `다우 (US 30 · CFD)` · `러셀2000 (US 2000 · CFD)` — 4개국어(i18n NAMES/DESC) 반영, 짧은 슬롯은 `US 500 · CFD` / `US TECH 100 · CFD`
+  - `3월물` 만기월·`계약` 행 삭제 (`contractMonthOf`/`cmOf` 가 CFD 를 null) · 배지 `CFD` · 시세 상태 `실시간/마감` · 목록 값은 `/investing/futures` 6초 캐시 그대로(CME/Yahoo 아님)
+  - 카드(`r-cfd`)·상세 헤더(`#dCfd`)·상세 통계(기준/출처/갱신)·차트 푸터(`인베스팅닷컴 CFD · 일봉`)·홈 퀵카드·공유문·AI 비서 컨텍스트(`px['출처']=인베스팅닷컴 CFD`, `기준 · HH:MM:SS`)·차트 각주에 **`인베스팅닷컴 CFD 기준 · HH:MM:SS`**
+  - 워커 **v1.9.24**: `rptUsFutures`/`rptMetrics` CFD 라벨 + `sub = 인베스팅닷컴 CFD 기준 · HH:MM:SS`(호가 시각) · 리포트 프롬프트 '선물' 금지 · 결정형 문구 `미국 지수 CFD` · Yahoo 폴백은 `(CME)` 표기 유지 · site `4.12.10`
+- **B. 종목 AI 분석 2건**
+  - **비관통 접선 + 최대 3선(장기/중기/단기)**: 후보 (A,B) 는 A..B 구간에서 어떤 캔들도 선을 0.6% 넘게 뚫지 않는 바깥 접선만 채택(intact 우선). B 뒤에서 뚫히면 **처음 뚫린 지점(breakI)에서 선을 멈추고** 피벗 중요도(직전 30봉 대비 고점)로 앵커를 골라 `돌파`(hi)/`이탈`(lo) 태그 — 이수스페셜티케미컬은 131,800 → **92,900(10/14 핵심 고점)** 을 지나 11/26 돌파 지점에서 멈춤. 장기 시작 앵커는 창의 최고(저) 피벗 제한 → 중기(최근 90봉·라임 보조선)는 장기·단기와 앵커/끝값이 겹치지 않을 때만(원익홀딩스 3선, 삼성·이수 2선). 연장 끝이 가격 범위를 벗어나 차트에서 잘리지 않게 제한. (워커 변경 없음 — 프론트 `aiTechData`/`aiTechDraw`)
+  - **`20일선 기울기 +5.53% 보합` 오표기 수정**: 원인은 리포트 PNG 요약 `aiTipText` 가 없는 필드 `d.slopeBand` 를 읽어 항상 `보합`으로 떨어지던 것 → `aiSlopeBand(v)`/`aiSlopeWord(v)` **단일 판정 함수(±0.3%)** 로 모달 팁·핵심 코멘트·PNG 100% 일치
+- **C. 소라 2차 기능 검수 5건**
+  1. **주식 목록 초성 검색**: 전역 검색과 같은 공용 `choHit` → 국장(워커 `stkKrShape` `stkChosung`)·미장(`usStkFiltered`) 모두 `ㅅㅅ`→삼성전자, `ㅇㅂ`→엔비디아
+  2. **전역 검색 ✕**: 검색어 있으면 **지우기**(검색 화면 유지·포커스), 비어 있으면 **검색 닫기**(직전 화면 복귀) — 항상 노출, 라벨 `지우기`↔`검색 닫기`
+  3. **선물(CFD) 카드 첫 클릭 유실**: 자동 갱신이 카드 DOM 을 갈아끼우는 사이 click 이 사라지던 문제 → `#view-home`·`#list` 부모에 **pointerdown→pointerup 위임**(이동 14px·1.5s 초과 취소, click 폴백 700ms 가드) + `renderHome` 이 `#hQuick`/`#hTkTrack` 을 **시그니처가 같으면 다시 그리지 않음** → 10/10 첫 클릭 즉시 열림
+  4. **코인 검색 + 정렬**: `시총순 / 상승률 / 하락률 / 거래대금` 칩 · 검색창(이름·티커·초성) · `coinPaintView` 부분 갱신(가격 갱신에도 입력 포커스 유지) · 시총은 워커 신규 `/coin/caps`(CoinMarketCap 공개 data-api → CoinGecko → Coinpaprika 폴백, 10분 Edge 캐시, symbol→KRW 시총 맵) · 시총순일 때 행에 `시총 ○○조` 칩
+  5. **모바일 탭 잘림**: `.tabs.fade-l/.fade-r` 스크롤 페이드 마스크(JS `updateTabsFade` — buildTabs·scroll·resize·selectTab) + ≤400px 탭 여백·간격 축소
+- **검수**: `tests/verify_v41210.py --local` / `--live --report` (A·B·C 전수 + 2× 리포트 PNG 3종 + JS 예외 0 · 자사 4xx/5xx 0)
+
 ## v4.12.9 🎞️ 루나·레오 멀티 클립 살아있는 모션 시퀀서 + 실폰 버그 4건 수정 (2026-12-21, `02d9dc7`)
 
 ![v4.12.9 라이브 — 홈 AI 증시비서 카드(PC·루나 차분 클립)](screenshots/v4129-live-home-pc.png)

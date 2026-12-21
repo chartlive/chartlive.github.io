@@ -133,6 +133,20 @@ em{ font-style:normal; }
   scroll-snap-type:x proximity;
 }
 .tabs::-webkit-scrollbar{ display:none; }
+/* v4.12.10 · 모바일에서 탭 오른쪽이 잘려 보이던 문제 — 스크롤 방향 페이드 힌트(JS 가 .fade-l/.fade-r 토글) */
+.tabs.fade-r{ -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent 100%); mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent 100%); }
+.tabs.fade-l{ -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 26px,#000 100%); mask-image:linear-gradient(90deg,transparent 0,#000 26px,#000 100%); }
+.tabs.fade-l.fade-r{ -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 26px,#000 calc(100% - 26px),transparent 100%); mask-image:linear-gradient(90deg,transparent 0,#000 26px,#000 calc(100% - 26px),transparent 100%); }
+@media (max-width:400px){
+  /* 좁은 폰에서는 탭칩 여백을 줄여 한 화면에 더 많이 보이게 */
+  .tabs{ gap:5px; padding-left:10px; padding-right:22px; }
+  .tab{ padding:0 9px; font-size:12px; gap:3px; }
+}
+.r-cm.r-cfd{ color:var(--gold); background:color-mix(in srgb, var(--gold) 13%, transparent); }
+.r-cm.r-cap{ color:var(--tx-2); }
+:root[data-theme="light"] .r-cm.r-cfd{ color:#8a5a00; }
+.d-cfd{ color:var(--gold); font-weight:700; }
+:root[data-theme="light"] .d-cfd{ color:#8a5a00; }
 .hdr.no-tabs .tabs{ display:none; }
 .tab{
   flex:0 0 auto; scroll-snap-align:center;

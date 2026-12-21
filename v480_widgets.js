@@ -45,7 +45,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '4.12.9';
+  const VERSION = '4.12.10';
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
   /* ── 전역 ctx ─────────────────────────────────────────── */
@@ -1990,7 +1990,7 @@
     if (!q || !t.id) return null;
     const v = q[t.id];
     if (!v || !isNum(num(v.p))) return null;
-    return { p: num(v.p), c: num(v.c), pc: num(v.pc), prev: num(v.prev), at: '', src: '앱', mst: v.mst || '' };
+    return { p: num(v.p), c: num(v.c), pc: num(v.pc), prev: num(v.prev), at: '', src: v.src || '앱', ts: num(v.ts) || 0, mst: v.mst || '' };
   }
   async function quoteOf(t) {
     const fromCtx = ctxQuote(t);
@@ -2365,6 +2365,7 @@
     const base = {
       id: it.id, name: (LANG === 'ko' ? it.ko : it.en) || it.ko || it.en || tk || key,
       code: tk || key, market: it.badge || '', typeName: it.badge || '',
+      cfd: !!it.cfd,   /* v4.12.10 · 인베스팅닷컴 CFD — AI 비서 컨텍스트에 기준·시각을 명시 */
     };
     if (cat === 'idx' && /^(KOSPI|KOSDAQ|KPI200|KPI100|KPI50)$/i.test(key)) return Object.assign(base, { kind: 'index', code: key.toUpperCase() });
     if (cat === 'coin') return Object.assign(base, { kind: 'coin', code: (key.split('-').pop() || tk).toUpperCase(), market: '업비트' });
@@ -2589,6 +2590,7 @@
     }
     await Promise.all(jobs);
     if (t.kind === 'item' && !f.research.length) { try { f.research = await naverResearch(t.code); } catch (_) {} }
+    f.cfd = !!t.cfd;
     f.ok = !!(f.quote || Object.keys(f.val).length);
     f.ai = aiContextOf(f);
     return f;
@@ -2608,7 +2610,15 @@
     if (preOpen) px['시점'] = '장전 예상(PREOPEN) — 정규장 개장 전 예상 체결가, 현재 시세처럼 단정하지 말고 “장전 예상”이라고 말한다';
     if (q.at) px['기준시각'] = String(q.at).replace('T', ' ').slice(0, 16);
     else px['기준'] = kstYmd() + ' ' + kstHM() + ' KST';
-    if (q.src) px['출처'] = q.src;
+    if (f.cfd || q.src === '인베스팅') {
+      /* v4.12.10 · 인베스팅닷컴 CFD — 출처·기준 시각을 컨텍스트에 명시, CME 실물 선물과 구분 */
+      const tsf = num(q.ts);
+      let hms = '';
+      if (tsf > 0) { const d = new Date(tsf + 9 * 3600e3); const p2 = (x) => String(x).padStart(2, '0'); hms = p2(d.getUTCHours()) + ':' + p2(d.getUTCMinutes()) + ':' + p2(d.getUTCSeconds()); }
+      px['출처'] = '인베스팅닷컴 CFD';
+      px['기준'] = '인베스팅닷컴 CFD 기준' + (hms ? ' · ' + hms : '');
+      px['안내'] = 'CME 실물 선물(ES·NQ)이 아닌 현물지수 기반 CFD 호가다 — 선물이라고 말하지 말고 인베스팅닷컴 US 500 / US TECH 100 (CFD) 기준이라고 밝힌다';
+    } else if (q.src) px['출처'] = q.src;
     if (Object.keys(px).length) out['시세'] = px;
     if (f.stats) {
       const s = f.stats, st = {};
@@ -4132,10 +4142,14 @@
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.12.9';
+  const NOTICE_LATEST = '4.12.10';
   const NOTICE_LS = 'ml.noticeReadVer';
   /* v4.12.1 · 📢 공지사항 간소화 — 버전마다 큰 소식 2~4줄만, 쉬운 말로(개발 용어 0) · 4개국어 [한국어, English, 中文, 日本語] */
   const NOTICES = [
+    { ver: "v4.12.10", date: "2026.12.21", t: ["🔎 미국 지수 CFD 표기 정리 · 종목 AI 추세선 개선 · 검색·코인 정렬 편의", "🔎 Clearer US index CFD labels · better AI trend lines · easier search & coin sorting", "🔎 美股指数CFD标注更清楚 · AI趋势线改进 · 搜索与币种排序更方便", "🔎 米国指数CFDの表記を整理 · AIトレンドライン改善 · 検索・コイン並び替えの利便性"], it: [
+      ["S&P500·나스닥100 은 선물이 아니라 인베스팅닷컴 CFD 기준임을 이름·출처·기준 시각까지 분명히 적었어요. 종목 AI 차트의 추세선은 캔들을 뚫지 않는 바깥 접선으로 다시 그리고, 돌파되면 돌파 지점에서 멈춰 '돌파'를 표시해요.", "S&P500 and Nasdaq 100 are now clearly labeled as Investing.com CFDs, not futures, with source and quote time. AI trend lines are redrawn as non-penetrating outer tangents and stop at the breakout point with a Breakout tag.", "S&P500、纳斯达克100已明确标注为Investing.com CFD（非期货）并附来源与时间。AI图表的趋势线改为不穿越K线的外侧切线，突破时在突破点停止并标注“突破”。", "S&P500・ナスダック100は先物ではなくInvesting.com CFD基準であることを名称・出所・基準時刻まで明記しました。AIチャートのトレンドラインはローソク足を突き抜けない外側の接線に引き直し、ブレイク時はその地点で止めて「ブレイク」と表示します。"],
+      ["주식·코인 목록에서 초성 검색이 되고 코인은 시총순·상승률·하락률·거래대금으로 정렬할 수 있어요. 전역 검색 ✕ 는 검색어를 지운 뒤 한 번 더 누르면 닫히고, 자동 갱신 중에도 카드가 첫 클릭에 열려요.", "Korean initial search now works in stock and coin lists, and coins can be sorted by market cap, gainers, losers and turnover. The global search ✕ clears the text first and closes on a second tap; cards open on the first tap even while data refreshes.", "股票与币种列表支持韩文初声搜索，币种可按市值、涨幅、跌幅、成交额排序。全局搜索✕先清空文字，再点一次关闭；自动刷新时卡片也能一次点击打开。", "株式・コイン一覧で初声検索ができ、コインは時価総額順・上昇率・下落率・売買代金で並べ替えられます。全体検索の✕は文字を消したあと、もう一度押すと閉じます。自動更新中でもカードは1回のタップで開きます。"],
+    ] },
     { ver: "v4.12.9", date: "2026.12.21", t: ["🎞️ AI 비서 루나·레오가 더 살아있어요 — 차분·인사·설명 3가지 모션 자연 전환 · 휴대폰 키보드·표시 정리", "🎞️ Luna & Leo feel more alive — calm, greeting and talking motions flow naturally · phone keyboard fix", "🎞️ AI助手露娜·莱奥更生动 — 平静·问候·讲解3种动作自然切换 · 手机键盘与显示整理", "🎞️ AIアシスタントのルナ・レオがもっと生き生き — 落ち着き・挨拶・説明の3モーションが自然に · スマホキーボード修正"], it: [
       ["차분히 호흡하다가 가끔 인사하고 설명하는 3가지 모션을 끊김 없이 이어 붙였어요. 질문하면 설명 자세로 바뀌고, [루나 | 레오]를 바꾸면 먼저 인사해요.", "Calm breathing, a greeting now and then, and talking — three motions now blend smoothly into one. Ask a question and they switch to talking; switch Luna or Leo and they greet first.", "平静呼吸、偶尔问候、开口讲解——三种动作现在流畅衔接。提问时切换为讲解姿态，切换露娜或莱奥时先打招呼。", "落ち着いた呼吸、ときどき挨拶、そして説明——3つのモーションがスムーズにつながります。質問すると説明の姿勢に、ルナ／レオを切り替えるとまず挨拶します。"],
       ["휴대폰 키보드가 올라와도 대화 내용과 입력창이 가려지지 않아요. 트레이딩룸 이름표가 겹치던 곳과 '말 걸기' 표시도 정리했어요.", "On phones, the chat and input field stay visible even with the keyboard up. We also tidied overlapping labels and the 'Talk to' badge in the Trading Room.", "手机上弹出键盘时，对话内容和输入框也不会被遮住。交易室里名称标签重叠和“说话”提示也整理好了。", "スマホでキーボードが上がっても、会話と入力欄は隠れません。トレーディングルームの名前タグの重なりや「話しかける」表示も整えました。"],

@@ -3156,9 +3156,20 @@ function stkKrPass(x, tab) {
   if (tab === 'all') return true;
   return x.sector === tab;
 }
+/* v1.9.24 · 초성 검색 — 프론트 chosung() 과 같은 규칙(한글 음절 → 초성, 그 밖의 문자는 그대로) */
+const STK_CHO = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+function stkChosung(str) {
+  let out = '';
+  for (const ch of String(str || '')) {
+    const c = ch.charCodeAt(0);
+    out += (c >= 0xAC00 && c <= 0xD7A3) ? STK_CHO[Math.floor((c - 0xAC00) / 588)] : ch;
+  }
+  return out;
+}
 function stkKrShape(list, sort, tab, q, limit) {
   const qq = String(q || '').trim().toLowerCase();
   const qn = qq.replace(/\s+/g, '');
+  const isCho = /^[ㄱ-ㅎ]+$/.test(qq);
   const counts = { all: list.length };
   for (const t of STK_KR_TABS) if (t !== 'all') counts[t] = 0;
   const cand = [];
@@ -3167,7 +3178,9 @@ function stkKrShape(list, sort, tab, q, limit) {
     if (!stkKrPass(x, tab)) continue;
     if (qq) {
       const nmL = x.name.toLowerCase();
-      const hit = nmL.includes(qq) || (qn && nmL.replace(/\s+/g, '').includes(qn)) || x.code.toLowerCase().includes(qq);
+      /* v1.9.24 · 초성 검색(ㅅㅅ → 삼성전자 등) 지원 — 전역 검색과 같은 초성 매칭 */
+      const hit = nmL.includes(qq) || (qn && nmL.replace(/\s+/g, '').includes(qn)) || x.code.toLowerCase().includes(qq)
+        || (isCho && stkChosung(x.name).includes(qq));
       if (!hit) continue;
     }
     cand.push(x);
@@ -4953,6 +4966,12 @@ function rptKstHM(ms) {
   const d = new Date(ms + 9 * 3600e3);
   return pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes());
 }
+/* v1.9.24 · 초 단위 기준 시각(HH:MM:SS KST) — CFD 라벨의 '인베스팅닷컴 CFD 기준 · HH:MM:SS' */
+function rptKstHMS(ms) {
+  if (!(ms > 0)) return '';
+  const d = new Date(ms + 9 * 3600e3);
+  return pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes()) + ':' + pad2(d.getUTCSeconds());
+}
 async function rptYahooFutMeta(sym) {
   const u = 'https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(sym) + '?range=1d&interval=5m&includePrePost=false';
   const r = await fetch(u, { headers: { 'user-agent': NAVER_UA, accept: 'application/json' } });
@@ -4968,7 +4987,7 @@ async function rptYahooFutMeta(sym) {
   return { p, c, pc, prev, t: m.regularMarketTime ? m.regularMarketTime * 1000 : 0, name: m.shortName || '' };
 }
 async function rptYahooFutures() {
-  const defs = [['NQ=F', '나스닥100 선물'], ['ES=F', 'S&P500 선물'], ['YM=F', '다우 선물']];
+  const defs = [['NQ=F', '나스닥100 선물(CME)'], ['ES=F', 'S&P500 선물(CME)'], ['YM=F', '다우 선물(CME)']];
   const got = await Promise.all(defs.map(async ([sym, label]) => {
     try {
       const q = await rptYahooFutMeta(sym);
@@ -4983,14 +5002,17 @@ async function rptUsFutures(env) {
   try {
     const d = await investingFutures();
     const items = (d && d.ok && d.items) || {};
-    const defs = [['ustech100', 'NQ=F', '나스닥100 선물'], ['us500', 'ES=F', 'S&P500 선물'], ['us30', 'YM=F', '다우 선물'], ['us2000', 'RTY=F', '러셀2000 선물']];
+    /* v1.9.24 · CME 실물 선물과 오해 없게 — 인베스팅닷컴 CFD 종목명 그대로(US 500 · US TECH 100 · CFD) + 기준 시각(초) */
+    const defs = [['ustech100', 'NQ=F', '나스닥100 (US TECH 100 · CFD)'], ['us500', 'ES=F', 'S&P500 (US 500 · CFD)'], ['us30', 'YM=F', '다우 (US 30 · CFD)'], ['us2000', 'RTY=F', '러셀2000 (US 2000 · CFD)']];
     const out = [];
     for (const [id, key, label] of defs) {
       const q = items[id];
       const v = num(q && q.last);
       if (!(v > 0)) continue;
       const c = num(q.change), pc = num(q.changePct);
-      out.push({ key, label, v, c: isFinite(c) ? c : 0, pc: isFinite(pc) ? pc : 0, dp: 2, t: Date.now(), tLabel: rptKstHM(Date.now()), src: 'investing' });
+      const qt = Date.parse(q && q.t ? q.t : '');
+      const ts = isFinite(qt) ? qt : Date.now();
+      out.push({ key, label, v, c: isFinite(c) ? c : 0, pc: isFinite(pc) ? pc : 0, dp: 2, t: ts, tLabel: rptKstHMS(ts), src: 'investing' });
     }
     if (out.length) return out;
   } catch (_) {}
@@ -5357,8 +5379,10 @@ function rptMetrics(f) {
   addIdx('sox', '필라델피아 반도체', usMap['.SOX'], { sub: usSub });
   addIdx('vix', 'VIX', usMap['.VIX'], { sub: '공포지수' });
   /* 미국 지수선물 */
-  if (usFutMap['NQ=F']) addIdx('nqf', '나스닥100 선물', usFutMap['NQ=F'], { sub: '실시간' });
-  if (usFutMap['ES=F']) addIdx('esf', 'S&P500 선물', usFutMap['ES=F'], { sub: '실시간' });
+  /* v1.9.24 · 미국 지수 CFD — '선물' 표기 제거, 인베스팅닷컴 CFD 기준 + 기준 시각 명시 */
+  const cfdSub = (o) => o && o.src === 'investing' ? ('인베스팅닷컴 CFD 기준 · ' + (o.tLabel || rptKstHMS(o.t || Date.now()))) : '야후 CME 선물';
+  if (usFutMap['NQ=F']) addIdx('nqf', '나스닥100 (US TECH 100 · CFD)', usFutMap['NQ=F'], { sub: cfdSub(usFutMap['NQ=F']) });
+  if (usFutMap['ES=F']) addIdx('esf', 'S&P500 (US 500 · CFD)', usFutMap['ES=F'], { sub: cfdSub(usFutMap['ES=F']) });
   /* 빅테크·반도체 */
   addIdx('nvda', '엔비디아', usMap['NVDA'], { sub: usSub, cdp: 2 });
   addIdx('mu', '마이크론', usMap['MU'], { sub: usSub, cdp: 2 });
@@ -5399,12 +5423,12 @@ function rptMetrics(f) {
 /* 타임별 프롬프트 가이드 — 8타임이 같은 규칙·다른 초점을 쓰도록 */
 function rptKindBrief(type) {
   switch (type) {
-    case 'pre': return '국장 장전 리포트 — 간밤 미 증시 마감·미국 선물 실시간 흐름·코스피200 야간선물·주요주 시간외를 중심으로, 오늘 국내 장에서 볼 포인트를 정리한다.';
+    case 'pre': return '국장 장전 리포트 — 간밤 미 증시 마감·미국 지수 CFD(인베스팅닷컴 US 500·US TECH 100) 실시간 흐름·코스피200 야간선물·주요주 시간외를 중심으로, 오늘 국내 장에서 볼 포인트를 정리한다.';
     case 'noon': return '국장 오전 리포트 — 오늘 개장 뒤 오전장 현재가(코스피·코스닥·수급·주도 섹터·특징주)를 중심으로, 오후장에 이어질 흐름을 정리한다. 국내 지수·종목 수치는 전일 종가가 아니라 장중 현재가다.';
     case 'pm': return '국장 오후 리포트 — 오후장 현재 수급 변화·코스피200 선물·환율 흐름과 막판(종가 동시호가 전) 관전 포인트를 정리한다. 국내 수치는 장중 현재가다.';
     case 'close': return '국장 마감 리포트 — 오늘 국내 장 마감 결과(지수·수급·선물)를 중심으로, 밤사이 미 증시 일정과 시간외 흐름을 전망한다.';
     case 'usclose': return '미장 마감 리포트 — 방금 마감한 미국 정규장(나스닥·S&P500·다우·필라델피아 반도체)과 빅테크·반도체 마감, 애프터마켓, 미 10년물·달러·원달러, 코스피200 야간선물 마감을 정리하고 오늘 국장에 미칠 영향을 짚는다.';
-    case 'uspre': return '미장 장전 리포트 — 개장을 앞둔 미국 프리마켓(빅테크·반도체 프리마켓 등락), 나스닥100·S&P500 선물, 오늘 밤 미국 경제지표·실적 일정, 한국 야간장 결과를 정리한다.';
+    case 'uspre': return '미장 장전 리포트 — 개장을 앞둔 미국 프리마켓(빅테크·반도체 프리마켓 등락), 나스닥100 (US TECH 100·CFD)·S&P500 (US 500·CFD), 오늘 밤 미국 경제지표·실적 일정, 한국 야간장 결과를 정리한다.';
     case 'us1': return '미장 전반 리포트 — 미국 정규장 개장 2시간 뒤 장중 흐름(나스닥·S&P500·다우·필라델피아 반도체·빅테크 장중 변동)과 금리·달러를 정리한다. 미국 지수·종목 수치는 장중 현재가다.';
     case 'us2': return '미장 후반 리포트 — 미국 정규장 마감 2시간 전 시점의 후반 추세(지수·반도체·빅테크), 미 10년물 국채금리·달러·원자재, 막판 관전 포인트를 정리한다. 미국 수치는 장중 현재가다.';
     default: return '국장 급변 리포트 — 장중 급등·급락이 나온 시점의 지수·수급·주도 섹터와 남은 장 관전 포인트를 정리한다.';
@@ -5414,7 +5438,7 @@ function rptSummaryGuide(type) {
   if (rptIsUs(type)) return [
     '· summary: 정확히 8개. 순서 고정 —',
     '  [1] 미국 4대 지수(나스닥·S&P500·다우·필라델피아 반도체) 등락률과 지수,',
-    '  [2] 미국 주가지수 선물(나스닥100 선물·S&P500 선물) 실시간 등락률,',
+    '  [2] 미국 지수 CFD(나스닥100 (US TECH 100·CFD)·S&P500 (US 500·CFD), 인베스팅닷컴 기준) 실시간 등락률,',
     '  [3] 빅테크·반도체 대표주(엔비디아·마이크론·테슬라·애플 등)의 정규장 등락과 프리/애프터마켓 등락,',
     '  [4] 미 10년물 국채금리·달러인덱스·원/달러,',
     '  [5] 필라델피아 반도체지수와 DRAM 현물가 등 반도체 사이클 지표,',
@@ -5425,7 +5449,7 @@ function rptSummaryGuide(type) {
   return [
     '· summary: 정확히 8개. 순서 고정 —',
     '  [1] 간밤 미 증시 4대 지수(다우·S&P500·나스닥·필라델피아 반도체) 등락률과 지수,',
-    '  [2] 미국 주가지수 선물(나스닥100 선물·S&P500 선물) 현재 시각 실시간 등락률,',
+    '  [2] 미국 지수 CFD(나스닥100 (US TECH 100·CFD)·S&P500 (US 500·CFD), 인베스팅닷컴 기준) 현재 시각 실시간 등락률,',
     '  [3] 코스피·코스닥과 코스피200 선물(장전이면 야간선물 마감, 장중이면 현재가, 장마감이면 마감가),',
     '  [4] 수급(코스피·코스닥·선물의 외국인·기관·개인, 억원),',
     '  [5] 반도체 대표주 — 엔비디아·마이크론·TSMC·브로드컴의 정규장 등락과 시간외(애프터/프리마켓) 등락, 삼성전자·SK하이닉스,',
@@ -5444,7 +5468,7 @@ function rptSecGuide(type) {
     out.push(
       '· sections[0] ' + secs[0][0] + ':',
       '  (1) 미국 4대 지수 등락과 그 배경(헤드라인에 원인이 있으면 인용),',
-      '  (2) "나스닥100 선물 -0.83% / S&P500 선물 -0.42%"처럼 미국 주가지수 선물의 실시간 흐름을 반드시 넣는다,',
+      '  (2) "나스닥100 (US TECH 100·CFD) -0.83% / S&P500 (US 500·CFD) -0.42%"처럼 미국 지수 CFD의 실시간 흐름을 반드시 넣는다 — CME 실물 선물이 아니므로 \'선물\'이라는 말은 쓰지 않는다,',
       '  (3) 빅테크·반도체 대표주 흐름(정규장·프리마켓·애프터마켓을 구분),',
       '  (4) 미 10년물·달러인덱스·원/달러, 코스피200 야간선물을 엮어 오늘(또는 내일) 국장 출발에 미칠 영향을 한 문장으로 전망한다.',
       '· sections[1] ' + secs[1][0] + ':',
@@ -5463,7 +5487,7 @@ function rptSecGuide(type) {
     out.push(
       '· sections[0] ' + secs[0][0] + ':',
       '  (1) 간밤 미 증시 4대 지수 등락과 그 배경(헤드라인에 원인이 있으면 인용),',
-      '  (2) "현재 시각 나스닥100 선물 -0.83% / S&P500 선물 -0.42%"처럼 미국 주가지수 선물의 실시간 흐름을 반드시 넣는다,',
+      '  (2) "현재 시각 나스닥100 (US TECH 100·CFD) -0.83% / S&P500 (US 500·CFD) -0.42%"처럼 미국 지수 CFD의 실시간 흐름을 반드시 넣는다 — CME 실물 선물이 아니므로 \'선물\'이라는 말은 쓰지 않는다,',
       '  (3) 코스피200 선물 — 장전이면 야간선물 마감가와 전일 정규장 종가 비교, 장중이면 현재가, 장마감이면 마감가,',
       '  (4) 코스피·코스닥·선물(코스피200 선물)의 외국인·기관·개인 수급 숫자(예: 외국인 4,259억원 순매도). 지금 흐름을 헤드라인과 연결해 다음 타임(오후장·마감·다음 날) 전망을 한 문장으로 쓴다.',
       '· sections[1] ' + secs[1][0] + ':',
@@ -5585,7 +5609,7 @@ function rptEnsureSections(rep, f) {
   const textOf = (s) => (s.paras || []).join(' ');
   const flowS = (fl, nm) => fl ? `${nm} 수급(${String(fl.date).slice(4, 6)}/${String(fl.date).slice(6, 8)}): 외국인 ${rptSignedEok(fl.foreign)}, 기관 ${rptSignedEok(fl.institution)}, 개인 ${rptSignedEok(fl.personal)}.` : '';
   const futS = f.fut ? `${f.fut.label} ${rptNum(f.fut.v, 2)} (${rptPct(f.fut.pc, 2)}).` : '';
-  const usFutS = (f.usFut || []).length ? `미국 선물 실시간: ${f.usFut.map((x) => `${x.label} ${rptNum(x.v, 2)} (${rptPct(x.pc, 2)})`).join(' · ')}.` : '';
+  const usFutS = (f.usFut || []).length ? `미국 지수 CFD(인베스팅닷컴 기준${f.usFut[0].tLabel ? ' · ' + f.usFut[0].tLabel : ''}): ${f.usFut.map((x) => `${x.label} ${rptNum(x.v, 2)} (${rptPct(x.pc, 2)})`).join(' · ')}.` : '';
   const extS = (f.us || []).filter((x) => x.ext && x.ext.p > 0).map((x) => `${x.label} 정규장 ${rptNum(x.v, 2)} (${rptPct(x.pc, 2)}) → ${x.ext.type === 'pre' ? '프리마켓' : '애프터마켓'} ${rptNum(x.ext.p, 2)} (${rptPct(x.ext.pc, 2)})`).join(' · ');
   const dramS = (f.dram || []).length ? `DRAMeXchange 현물가: ${f.dram.map((d) => `${d.name} 평균 $${rptNum(d.avg, 3)} (${d.date})`).join(', ')}.` : '';
   const btcS = f.btc ? `비트코인 ${rptNum(f.btc.krw, 0)}원 (${rptPct(f.btc.pc, 2)})${f.btc.kimchi != null ? `, 김치프리미엄 ${rptPct(f.btc.kimchi, 2)}` : ''}.` : '';
@@ -5595,7 +5619,7 @@ function rptEnsureSections(rep, f) {
   if (s0 && f.flow.futures && !/선물[^\n]{0,30}(외국인|기관|개인)/.test(textOf(s0)) && !/(외국인|기관|개인)[^\n]{0,30}선물/.test(textOf(s0))) { const ff = flowS(f.flow.futures, '선물'); if (ff) s0.paras.push(ff); }
   if (s0 && !/선물/.test(textOf(s0)) && futS) s0.paras.push(futS);
   if (s0 && f.fut && f.fut.night && !/야간/.test(textOf(s0)) && futS) s0.paras.push(futS);
-  if (s0 && usFutS && !/나스닥100|S&P500 선물|미국 선물|미 선물/.test(textOf(s0))) s0.paras.push(usFutS);
+  if (s0 && usFutS && !/나스닥100|S&P500|미국 지수 CFD|CFD|미국 선물|미 선물/.test(textOf(s0))) s0.paras.push(usFutS);
   if (s1 && !/DRAM|DDR|현물가/i.test(textOf(s1)) && dramS) s1.paras.push(dramS);
   if (s1 && extS && !/시간외|애프터|프리마켓/.test(textOf(s1))) s1.paras.push(`시간외 흐름: ${extS}.`);
   if (s2 && !/비트코인|BTC|김치/.test(textOf(s2)) && btcS) s2.paras.push(btcS);
@@ -5619,7 +5643,7 @@ async function rptAiGenerate(env, facts, metrics) {
       }
       return o;
     }),
-    미국_선물_실시간: (facts.usFut || []).map((x) => ({ 종목: x.label, 값: rptNum(x.v, 2), 등락: rptNum(x.c, 2), 등락률: rptPct(x.pc, 2), 시각KST: x.tLabel || '' })),
+    미국_지수_CFD_실시간: (facts.usFut || []).map((x) => ({ 종목: x.label, 값: rptNum(x.v, 2), 등락: rptNum(x.c, 2), 등락률: rptPct(x.pc, 2), 시각KST: x.tLabel || '', 기준: x.src === 'investing' ? '인베스팅닷컴 CFD (CME 실물 선물 아님)' : '야후 CME 선물' })),
     kr: {
       코스피: facts.kospi ? { 값: rptNum(facts.kospi.v, 2), 등락률: rptPct(facts.kospi.pc, 2), 상태: /PREOPEN/i.test(facts.kospi.status) ? '개장 전(전일 종가)' : facts.kospi.status } : null,
       코스닥: facts.kosdaq ? { 값: rptNum(facts.kosdaq.v, 2), 등락률: rptPct(facts.kosdaq.pc, 2), 상태: /PREOPEN/i.test(facts.kosdaq.status) ? '개장 전(전일 종가)' : facts.kosdaq.status } : null,
@@ -5727,7 +5751,7 @@ function rptDeterministic(f, metrics) {
   const summary = [];
   if (usType) {
     if (usHead.length) summary.push(`미 증시: ${usHead.join(' · ')}`);
-    if (usFutHead.length) summary.push(`미 선물 실시간: ${usFutHead.join(' · ')}`);
+    if (usFutHead.length) summary.push(`미국 지수 CFD 실시간: ${usFutHead.join(' · ')}`);
     if (bigTech.length) summary.push(`빅테크·반도체: ${bigTech.slice(0, 5).join(' · ')}`);
     if (extAll.length) summary.push(`시간외: ${extAll.slice(0, 3).join(' · ')}`);
     const macro = [f.us10y ? `미 10년물 ${rptNum(f.us10y.v, 3)}%` : null, f.dxy ? `달러인덱스 ${rptNum(f.dxy.v, 3)}` : null, f.fx ? `원/달러 ${rptNum(f.fx.v, 2)}원 (${rptPct(f.fx.pc, 2)})` : null].filter(Boolean);
@@ -5741,7 +5765,7 @@ function rptDeterministic(f, metrics) {
     if (evLine) summary.push(`오늘 일정: ${evLine}`);
   } else {
     if (usHead.length) summary.push(`간밤 미 증시: ${usHead.join(' · ')}`);
-    if (usFutHead.length) summary.push(`미 선물 실시간: ${usFutHead.join(' · ')}`);
+    if (usFutHead.length) summary.push(`미국 지수 CFD 실시간: ${usFutHead.join(' · ')}`);
     const krHead = [kLabel, qLabel].filter(Boolean).join(' · ');
     if (krHead || futLine) summary.push([krHead, futLine ? `${futLine}${f.fut.night ? ' (야간)' : ''}` : null].filter(Boolean).join(' · '));
     if (flK) summary.push(flK);
@@ -5765,7 +5789,7 @@ function rptDeterministic(f, metrics) {
       const tense = (f.type === 'usclose') ? '마감했습니다' : (f.type === 'uspre' ? '전일 정규장에서 마감했습니다' : '장중입니다');
       s1.push(bullet('미국 증시', usIdxItems) + `\n미국 증시는 위 지수로 ${tense}. 필라델피아 반도체지수와 나스닥의 방향이 국내 반도체 대형주 심리에 그대로 이어지는 구간입니다.`);
     }
-    if (usFutHead.length) s1.push(bullet('미국 주가지수 선물', usFutHead) + '\n현물 지수와 선물 방향이 엇갈리는지가 다음 타임의 첫 단서입니다.');
+    if (usFutHead.length) s1.push(bullet('미국 지수 CFD (인베스팅닷컴 기준)', usFutHead) + '\n현물 지수와 CFD 방향이 엇갈리는지가 다음 타임의 첫 단서입니다.');
     if (futLine) s1.push(`${f.fut.label}은 ${rptNum(f.fut.v, 2)} (${rptPct(f.fut.pc, 2)})입니다.${f.futDay ? ` 전일 정규장 선물 종가는 ${rptNum(f.futDay.v, 2)} (${rptPct(f.futDay.pc, 2)})입니다.` : ''}`);
     if (kLabel || qLabel) s1.push(bullet('한국 증시', [kLabel, qLabel].filter(Boolean)) + '\n미장 흐름이 다음 국장 출발에 어떻게 반영될지가 관건입니다.');
   } else if (intraday) {
@@ -5776,10 +5800,10 @@ function rptDeterministic(f, metrics) {
     } else if (futLine) s1.push(`${f.fut.label}은 ${rptNum(f.fut.v, 2)} (${rptPct(f.fut.pc, 2)})입니다.`);
     if (flK || flQ || flF) s1.push(bullet('투자자별 수급', [flK, flQ, flF].filter(Boolean)));
     if (usIdxItems.length) s1.push(bullet('간밤 미 증시', usIdxItems) + '\n간밤 미 증시는 위 수치로 마감했습니다.');
-    if (usFutHead.length) s1.push(bullet('미국 주가지수 선물', usFutHead) + '\n현재 미국 주가지수 선물은 위 수치로 거래 중입니다.');
+    if (usFutHead.length) s1.push(bullet('미국 지수 CFD (인베스팅닷컴 기준)', usFutHead) + '\n현재 미국 지수 CFD는 위 수치로 거래 중입니다.');
   } else if (f.type === 'pre') {
     if (usIdxItems.length) s1.push(bullet('간밤 뉴욕 증시', usIdxItems) + '\n간밤 뉴욕 증시는 위 흐름으로 마감했습니다. 필라델피아 반도체지수가 이끄는 위험선호 흐름이 국내 반도체 대형주에 우호적인 출발 배경이 됩니다.');
-    if (usFutHead.length) s1.push(bullet('미국 주가지수 선물', usFutHead) + '\n간밤 현물 지수 강세와 선물 방향이 엇갈리는지 여부가 오늘 아침 국내 장의 출발 강도를 가늠할 첫 단서입니다.');
+    if (usFutHead.length) s1.push(bullet('미국 지수 CFD (인베스팅닷컴 기준)', usFutHead) + '\n간밤 현물 지수 강세와 CFD 방향이 엇갈리는지 여부가 오늘 아침 국내 장의 출발 강도를 가늠할 첫 단서입니다.');
     if (futLine) s1.push(`${f.fut.label}은 ${rptNum(f.fut.v, 2)} (${rptPct(f.fut.pc, 2)})에 거래를 마쳤습니다.${f.futDay ? ` 전일 정규장 선물 종가는 ${rptNum(f.futDay.v, 2)} (${rptPct(f.futDay.pc, 2)})입니다.` : ''}${f.kospi ? ` 코스피는 ${rptNum(f.kospi.v, 2)} (${rptPct(f.kospi.pc, 2)})입니다.` : ''}`);
     if (flK || flQ || flF) s1.push(bullet('전일 투자자별 수급', [flK, flQ, flF].filter(Boolean)));
   } else {
@@ -5789,7 +5813,7 @@ function rptDeterministic(f, metrics) {
     if (futLine) p3.push(`${f.fut.label}은 ${rptNum(f.fut.v, 2)} (${rptPct(f.fut.pc, 2)})에 마감했습니다.`);
     if (usIdxShort.length) p3.push(bullet('전일 미 증시', usIdxShort));
     if (p3.length) s1.push(p3.join('\n'));
-    if (usFutHead.length) s1.push(bullet('미국 주가지수 선물', usFutHead) + '\n현재 시각 미국 주가지수 선물은 위 수치로 거래 중입니다.');
+    if (usFutHead.length) s1.push(bullet('미국 지수 CFD (인베스팅닷컴 기준)', usFutHead) + '\n현재 시각 미국 지수 CFD는 위 수치로 거래 중입니다.');
   }
   if (!s1.length) s1.push('오늘 시장 데이터를 일부만 불러왔습니다. 실시간 차트에서 최신 수치를 확인해 주세요.');
 
@@ -6125,6 +6149,58 @@ async function reportDaily(env, qType, qDate, refresh, dry) {
   return out;
 }
 
+/* v1.9.24 · 코인 시가총액(KRW) — 무료·키 없음 소스 3곳을 순서대로 시도해 symbol→시총만 추려 10분 Edge 캐시
+   ① CoinMarketCap 공개 data-api(KRW 직접) ② CoinGecko(워커 IP 429 잦음) ③ Coinpaprika(워커 IP 402) */
+async function coinCapsFetch(url) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 12000);
+  try {
+    return await fetch(url, {
+      signal: ctl.signal,
+      headers: { 'user-agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1', accept: 'application/json' },
+    });
+  } finally { clearTimeout(timer); }
+}
+async function coinCaps() {
+  const caps = {}; let src = '', err = '';
+  const put = (sym, cap) => { sym = String(sym || '').toUpperCase(); if (sym && cap > 0 && !(caps[sym] >= cap)) caps[sym] = Math.round(cap); };
+  /* ① CoinMarketCap data-api */
+  try {
+    const r = await coinCapsFetch('https://api.coinmarketcap.com/data-api/v3/cryptocurrency/listing?start=1&limit=500&sortBy=market_cap&sortType=desc&convert=KRW&cryptoType=all&tagType=all&audited=false');
+    if (r.ok) {
+      const j = await r.json();
+      const L = j && j.data && j.data.cryptoCurrencyList;
+      if (Array.isArray(L)) for (const it of L) { const q = (it.quotes || []).find((x) => x.name === 'KRW') || (it.quotes || [])[0]; put(it.symbol, num(q && q.marketCap)); }
+      if (Object.keys(caps).length) src = 'cmc';
+    } else err += ' cmc ' + r.status;
+  } catch (e) { err += ' cmc err'; }
+  /* ② CoinGecko (KRW · 250×2) */
+  if (!src) {
+    try {
+      for (const pg of [1, 2]) {
+        const r = await coinCapsFetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=krw&order=market_cap_desc&per_page=250&page=' + pg + '&sparkline=false');
+        if (!r.ok) { err += ' cg ' + r.status; break; }
+        const arr = await r.json();
+        if (Array.isArray(arr)) for (const c of arr) put(c && c.symbol, num(c && c.market_cap));
+      }
+      if (Object.keys(caps).length) src = 'coingecko';
+    } catch (e) { err += ' cg err'; }
+  }
+  /* ③ Coinpaprika (KRW) */
+  if (!src) {
+    try {
+      const r = await coinCapsFetch('https://api.coinpaprika.com/v1/tickers?quotes=KRW');
+      if (r.ok) {
+        const arr = await r.json();
+        if (Array.isArray(arr)) for (const t of arr) put(t && t.symbol, num(t && t.quotes && t.quotes.KRW && t.quotes.KRW.market_cap));
+        if (Object.keys(caps).length) src = 'coinpaprika';
+      } else err += ' cp ' + r.status;
+    } catch (e) { err += ' cp err'; }
+  }
+  const n = Object.keys(caps).length;
+  return n ? { ok: true, at: Date.now(), n, src, caps } : { ok: false, error: err.trim() || 'empty' };
+}
+
 /* ── 고속 프록시 화이트리스트 ── */
 const ALLOW = new Set([
   'm.stock.naver.com', 'api.stock.naver.com', 'polling.finance.naver.com',
@@ -6132,6 +6208,7 @@ const ALLOW = new Set([
   'query1.finance.yahoo.com', 'query2.finance.yahoo.com',
   'quote.cnbc.com', 'webapi.cnbc.com', 'ts-api.cnbc.com', 'news.google.com',
   'api.upbit.com', 'api.bithumb.com', 'kr.investing.com',
+  'api.coingecko.com', 'api.coinmarketcap.com', 'api.coinpaprika.com',   /* v1.9.24 · 코인 시총(시총순 정렬 · 10분 캐시) */
 ]);
 
 /* ═══════════════════════════════════════════════════════════════
@@ -7120,7 +7197,7 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders() });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.9.23', site: '4.12.5', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.9.24', site: '4.12.10', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           kv: !!env.KIS_KV, ai: !!env.AI, aiModel: AI_OK_MODEL || '', aiPromptVer: AI_PROMPT_VER, gemini: geminiKeys(env).length, plazaAdmin: !!env.PLAZA_ADMIN_PIN,
           feats: ['hangang', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'translate', 'ai/chat', 'share', 'report/daily', 'report/live', 'report/list', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'investing/calendar', 'investing/futures', 'investing/candles', 'kis/trend/market'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
@@ -7372,6 +7449,12 @@ export default {
       if (p === '/coin/tickers') {
         const d = await coinTickers((url.searchParams.get('ex') || 'upbit').toLowerCase());
         return jbody(d, 200, { 'cache-control': 'public, max-age=' + (d.ok ? 5 : 2) });
+      }
+
+      /* v1.9.24 · 코인 시총(KRW) symbol→시총 맵 : /coin/caps (10분 캐시 · 실패는 30초만 캐시) */
+      if (p === '/coin/caps') {
+        const d = await cachedJSONOk('coin_caps_v1', 10 * 60 * 1000, coinCaps);
+        return jbody(d, d && d.ok ? 200 : 502, { 'cache-control': 'public, max-age=' + (d && d.ok ? 600 : 30) });
       }
 
       /* ── v4.9.2 · 💥 BTC·ETH 4대 거래소 종합 청산맵 : /crypto/liq (KV 쓰기 0 · Edge Cache 5~10초) ── */
