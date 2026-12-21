@@ -9,7 +9,7 @@
    ══════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '4.12.14';
+  var VERSION = '4.12.15';
   var ICO = function (n, c, s) { return window.__ML_SVG ? window.__ML_SVG(n, c, s) : ''; };
   var WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
   var DEEPLINK = 'https://marketlive.kr/?nav=report';

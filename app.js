@@ -30,11 +30,19 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.12.14';   /* v4.11.6 · 🌃 시그니엘 60층 실사 한강 파노라마 + 창밖 모션·장중 날씨·3D 시차 + 🌃 창밖 뷰 보기 · 🔐 풀화면 관제센터(#admin) · 📷 홈 카드 미니 캡처 5곳 */   /* v4.11.4 · 🌐 marketlive.kr 전수 교체(정식 오픈 슬림 배너) · ⚙️ 설정 문의 카드 이동+관리자 숨김 · 🔠 보통 글씨 한 단계 확대 · 🛡️ P0 데이터 신뢰 수정(코스피200 선물 기준·휴장 배지·이상값 주의·뉴스 건수·추천 관심종목) */
+const VERSION = 'v4.12.15';   /* v4.11.6 · 🌃 시그니엘 60층 실사 한강 파노라마 + 창밖 모션·장중 날씨·3D 시차 + 🌃 창밖 뷰 보기 · 🔐 풀화면 관제센터(#admin) · 📷 홈 카드 미니 캡처 5곳 */   /* v4.11.4 · 🌐 marketlive.kr 전수 교체(정식 오픈 슬림 배너) · ⚙️ 설정 문의 카드 이동+관리자 숨김 · 🔠 보통 글씨 한 단계 확대 · 🛡️ P0 데이터 신뢰 수정(코스피200 선물 기준·휴장 배지·이상값 주의·뉴스 건수·추천 관심종목) */
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 /* v4.12.10 · 짧은 슬롯(홈 퀵카드·상세 부제 등)용 — it.short 가 있으면 그것 (예: US 500 · CFD) */
 const nmShort = (it) => (it && it.short ? it.short : nm(it));
+/* v4.12.15 · 목록 카드 1줄 제목용 — it.listName 이 있으면 현재 언어로 그것 (예: S&P500) · 없으면 nm(it) */
+const nmList = (it) => {
+  if (!it) return '';
+  const ln = it.listName;
+  if (!ln) return nm(it);
+  const L = (window.ML && ML.lang && ML.lang()) || 'ko';
+  return ln[L] || ln.ko || nm(it);
+};
 /* v4.12.10 · CFD 출처·기준 시각 한 줄 — 카드·상세 헤더·리포트 공통 문구 */
 const CFD_TXT = () => (window.ML ? ML.t('인베스팅닷컴 CFD 기준') : '인베스팅닷컴 CFD 기준');
 function cfdSrcTxt(q) { return `${CFD_TXT()} · ${q && q.ts ? hmsKst(q.ts) : '–'}`; }
@@ -95,10 +103,10 @@ const ITEMS = [
   { id:'kosdaq150f',ko:'코스닥150 선물',   en:'KOSDAQ 150 Futures', tk:'KQ150',  cat:'fut', grp:'idx', src:'cf_kis', key:'kosdaq150', dp:2, unit:'P', badge:'KRX', mk:'KRX', al:['코스닥150선물','코스닥선물','kosdaq150f'] },
   /* 미국 4대 지수 선물 — 인베스팅닷컴 실시간 지수 선물(파생/Cash) 값을 그대로 쓴다(src:'inv') */
   /* v4.12.10 · 인베스팅닷컴 CFD(현물지수 기반 파생) 그대로 — CME 실물 선물과 값이 다르므로 '선물'·만기월 표기 금지 */
-  { id:'esf',      ko:'S&P500 (US 500 · CFD)', en:'S&P 500 (US 500 · CFD)', tk:'US 500', short:'US 500 · CFD', cat:'fut', grp:'idx', src:'inv', cfd:true, inv:'us500', key:'@SP.1', dp:2, unit:'P', badge:'FUT', mk:'FUT', al:['US500','US 500','SP500','S&P500 CFD','US 500 CFD','에스앤피500'] },
-  { id:'nqf',      ko:'나스닥100 (US TECH 100 · CFD)', en:'Nasdaq 100 (US TECH 100 · CFD)', tk:'US TECH 100', short:'US TECH 100 · CFD', cat:'fut', grp:'idx', src:'inv', cfd:true, inv:'ustech100', key:'@ND.1', dp:2, unit:'P', badge:'FUT', mk:'FUT', al:['US100','NAS100','NDX','나스닥100 CFD','US TECH 100 CFD','US TECH 100','USTECH100'] },
-  { id:'ymf',      ko:'다우 (US 30 · CFD)', en:'Dow (US 30 · CFD)', tk:'US 30', short:'US 30 · CFD', cat:'fut', grp:'idx', src:'inv', cfd:true, inv:'us30', key:'@DJ.1', dp:2, unit:'P', badge:'FUT', mk:'FUT', al:['US30','US 30','DOW','다우30 CFD','US 30 CFD'] },
-  { id:'rtyf',     ko:'러셀2000 (US 2000 · CFD)', en:'Russell 2000 (US 2000 · CFD)', tk:'US 2000', short:'US 2000 · CFD', cat:'fut', grp:'idx', src:'inv', cfd:true, inv:'us2000', key:'RTY=F', dp:1, unit:'P', badge:'FUT', mk:'FUT', al:['US2000','US 2000','러셀2000 CFD','US 2000 CFD'] },
+  { id:'esf',      ko:'S&P500 (US 500 · CFD)', en:'S&P 500 (US 500 · CFD)', tk:'US 500', short:'US 500 · CFD', listName:{ko:'S&P500',en:'S&P 500',zh:'标普500',ja:'S&P500'}, cat:'fut', grp:'idx', src:'inv', cfd:true, inv:'us500', key:'@SP.1', dp:2, unit:'P', badge:'FUT', mk:'FUT', al:['US500','US 500','SP500','S&P500 CFD','US 500 CFD','에스앤피500'] },
+  { id:'nqf',      ko:'나스닥100 (US TECH 100 · CFD)', en:'Nasdaq 100 (US TECH 100 · CFD)', tk:'US TECH 100', short:'US TECH 100 · CFD', listName:{ko:'나스닥100',en:'Nasdaq 100',zh:'纳斯达克100',ja:'ナスダック100'}, cat:'fut', grp:'idx', src:'inv', cfd:true, inv:'ustech100', key:'@ND.1', dp:2, unit:'P', badge:'FUT', mk:'FUT', al:['US100','NAS100','NDX','나스닥100 CFD','US TECH 100 CFD','US TECH 100','USTECH100'] },
+  { id:'ymf',      ko:'다우 (US 30 · CFD)', en:'Dow (US 30 · CFD)', tk:'US 30', short:'US 30 · CFD', listName:{ko:'다우',en:'Dow',zh:'道琼斯',ja:'ダウ'}, cat:'fut', grp:'idx', src:'inv', cfd:true, inv:'us30', key:'@DJ.1', dp:2, unit:'P', badge:'FUT', mk:'FUT', al:['US30','US 30','DOW','다우30 CFD','US 30 CFD'] },
+  { id:'rtyf',     ko:'러셀2000 (US 2000 · CFD)', en:'Russell 2000 (US 2000 · CFD)', tk:'US 2000', short:'US 2000 · CFD', listName:{ko:'러셀2000',en:'Russell 2000',zh:'罗素2000',ja:'ラッセル2000'}, cat:'fut', grp:'idx', src:'inv', cfd:true, inv:'us2000', key:'RTY=F', dp:1, unit:'P', badge:'FUT', mk:'FUT', al:['US2000','US 2000','러셀2000 CFD','US 2000 CFD'] },
   { id:'nkf',      ko:'닛케이225 선물',    en:'Nikkei 225 Futures', tk:'NIY',     cat:'fut', grp:'idx', src:'cnbc', key:'@NK.1', dp:0, unit:'P', badge:'FUT', mk:'FUT', al:['닛케이선물','일본선물'] },
   { id:'hsif',     ko:'항셍 선물',         en:'Hang Seng Futures',  tk:'HSI',     cat:'fut', grp:'idx', src:'cf_kis_os', key:'HSI', dp:0, unit:'P', badge:'HK', mk:'HK', al:['항셍선물','홍콩선물','HangSeng'] },
 
@@ -5126,17 +5134,17 @@ function rowHtml(it, reorder) {
   const isKrWon = it.mk === 'KR';
   const stateTag = isKrWon ? '' : '';
   const cm = cmOf(it);
-  /* v4.12.10 · CFD 카드: 만기월 삭제, '인베스팅닷컴 CFD 기준 · HH:MM:SS' 출처·기준 시각 명시 */
-  const cfdTxt = it.cfd ? cfdSrcTxt(q) : '';
-  const cmHtml = it.cfd
-    ? `<span class="r-cm r-cfd" data-cfd="${escAttr(it.id)}" title="${escAttr(cfdTxt)}">${escHtml(cfdTxt)}</span>`
-    : ((it.cat === 'fut' || badge === 'FUT')
-      ? `<span class="r-cm" title="${cm ? cm.title : ''}">${cm ? cm.label : ''}</span>` : '');
+  /* v4.12.15 · 목록 카드 2줄 다이어트 — CFD 카드의 긴 '인베스팅닷컴 CFD 기준 · HH:MM:SS' 노란 배지는 목록에서 빼고
+     (상세 헤더·통계·차트 푸터·AI 컨텍스트·리포트에만 유지), [CFD] · US 500(코드) · 실시간(상태) 한 줄로 다른 선물 카드와 같은 높이를 맞춘다. 만기월은 원래 없음 */
+  const cmHtml = (!it.cfd && (it.cat === 'fut' || badge === 'FUT'))
+    ? `<span class="r-cm" title="${cm ? cm.title : ''}">${cm ? cm.label : ''}</span>` : '';
   const stHtml = `<span class="r-state ${marketState(it).cls}">${marketState(it).label}</span>`;
   const an = anomOf(it, q);
   const anHtml = `<span class="r-anom" data-anom="${it.id}" title="${an ? escAttr(anomWhy(an)) : ''}"${an ? '' : ' hidden'}>⚠ ${an ? escHtml(anomShort(an)) : '이상값'}</span>`;
-  /* 긴 이름(예: 나스닥 100 (US TECH 100))은 괄호 앞에서 두 줄로 나뉘게 — 인베스팅 코드가 잘리지 않는다 */
-  const nmTxt = nm(it);
+  /* v4.12.15 · 목록 카드 제목은 1줄 고정 — CFD 4종은 listName(S&P500·나스닥100·다우·러셀2000, 배지 [CFD]와 중복이라 CFD 표기 생략)으로 짧게.
+     정식 이름(S&P500 (US 500 · CFD) 등)은 상세 시트 헤더(nm)에 그대로 유지.
+     긴 이름(예: 나스닥 100 (US TECH 100))은 괄호 앞에서 두 줄로 나뉘게 — 인베스팅 코드가 잘리지 않는다 */
+  const nmTxt = nmList(it);
   const longName = nmTxt.length > 15;
   const nmHtml = longName ? nmTxt.replace(/\(/, '\u200b(') : nmTxt;
   const usdtRow = (it.cat === 'coin' && it.key !== 'USDT')
@@ -5149,7 +5157,7 @@ function rowHtml(it, reorder) {
       <div class="r-name${longName ? ' wrap' : ''}"><span>${nmHtml}</span></div>
       <div class="r-meta">
         <span class="badge ${badgeCls}">${badge}</span>
-        ${it.cfd ? '' : `<span class="r-tk">${it.tk}</span>`}
+        <span class="r-tk">${it.tk}</span>
         ${cmHtml}
         ${capHtml}
         ${stHtml}
@@ -5204,10 +5212,8 @@ function paint() {
         const vals = state.sparks[id];
         sp.innerHTML = (vals && vals.length > 2) ? sparkSvg(vals, ch.cls) : '';
       }
-      const cmEl = el.querySelector('.r-cm:not(.r-cap):not(.r-cfd)');
+      const cmEl = el.querySelector('.r-cm:not(.r-cap)');
       if (cmEl) { const cm = cmOf(it); cmEl.textContent = cm ? cm.label : ''; cmEl.title = cm ? cm.title : ''; }
-      const cfdEl = el.querySelector('.r-cfd');
-      if (cfdEl) { const tx = cfdSrcTxt(q); if (cfdEl.textContent !== tx) { cfdEl.textContent = tx; cfdEl.title = tx; } }
       const stEl = el.querySelector('.r-state');
       if (stEl) { const st = marketState(it); stEl.className = 'r-state ' + st.cls; stEl.textContent = st.label; }
       const anEl = el.querySelector('.r-anom');

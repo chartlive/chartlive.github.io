@@ -82,7 +82,7 @@ window.__ML_SVG = function (name, cls, size) {
 (function () {
   'use strict';
 
-  const VERSION = '4.12.14';
+  const VERSION = '4.12.15';
   const ICO = (n, c, s) => window.__ML_SVG(n, c, s);
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
@@ -342,6 +342,8 @@ window.__ML_SVG = function (name, cls, size) {
     prNeed: ['기도 내용을 적어주세요', 'Write your prayer first', '请写下祈祷内容', '祈りの内容を入力してください'],
     prCool: ['{s}초 뒤에 다시 기도를 올릴 수 있어요', 'You can lift another prayer in {s}s', '{s}秒后可再次祈祷', '{s}秒後にまた祈れます'],
     prSent: ['🕯️ 기도가 하늘로 올라갔어요', '🕯️ Your prayer rose to the sky', '🕯️ 祈祷已升向天空', '🕯️ 祈りが空へ昇りました'],
+    /* v4.12.15 · 기도 제출 축하 — 다른 공간에서는 예배당으로 강제 이동 없이 그 자리 캐릭터 말풍선 */
+    prDoneBub: ['기도가 등록됐어요 🙏', 'Prayer registered 🙏', '祈祷已登记 🙏', '祈りが登録されました 🙏'],
     prFail: ['기도를 올리지 못했어요. 잠시 뒤 다시 시도해 주세요', 'Could not post your prayer. Try again shortly', '祈祷发布失败，请稍后再试', '祈りを投稿できませんでした。後で再試行してください'],
     prAmen: ['함께 기도', 'Pray together', '一起祈祷', '共に祈る'],
     prAmenFail: ['함께 기도를 누르지 못했어요', 'Could not save your prayer', '一起祈祷保存失败', '共に祈るを保存できませんでした'],
@@ -4173,10 +4175,14 @@ window.__ML_SVG = function (name, cls, size) {
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.12.14';
+  const NOTICE_LATEST = '4.12.15';
   const NOTICE_LS = 'ml.noticeReadVer';
   /* v4.12.1 · 📢 공지사항 간소화 — 버전마다 큰 소식 2~4줄만, 쉬운 말로(개발 용어 0) · 4개국어 [한국어, English, 中文, 日本語] */
   const NOTICES = [
+    { ver: "v4.12.15", date: "2026.12.21", t: ["🙏 기도 올려도 다른 공간 그대로 · 📈 미국 지수 4종 카드 깔끔하게", "🙏 Prayers no longer move you rooms · 📈 tidier US index cards", "🙏 祈祷不再强制跳转场景 · 📈 美股指数卡片更清爽", "🙏 祈りでも場所が変わらない · 📈 米国指数カードがすっきり"], it: [
+      ["트레이딩룸·법당·한강·하와이·길바닥·화성에 있을 때 기도매매 전광판에 기도를 올려도 예배당으로 순간이동하지 않고, 지금 있는 공간에서 그대로 축하해요.", "Posting a prayer on the Prayer Board while you are in the Trading Room, Temple, Han River, Hawaii, Street or Mars no longer teleports you to the Chapel — you stay right where you are.", "在交易室、佛堂、汉江、夏威夷、街头或火星时，即使在祈祷交易灯牌上发布祈祷，也不会再被瞬移到礼拜堂，而是留在原地庆祝。", "トレードルーム・仏堂・漢江・ハワイ・路上・火星にいるとき、祈り掲示板に祈りを上げても礼拝堂へワープせず、その場所のままお祝いします。"],
+      ["시장 → 선물 목록의 미국 지수 CFD 4종(S&P500·나스닥100·다우·러셀2000) 카드가 한 줄 제목에 두 줄 높이로 가지런해졌어요. 출처와 기준 시각은 종목 상세에서 그대로 보여줘요.", "The four US index CFD cards in Market → Futures (S&P 500, Nasdaq 100, Dow, Russell 2000) now fit a single-line title in a tidy two-line card. The source and quote time still appear in the detail view.", "市场 → 期货列表中的4张美股指数CFD卡片（标普500、纳斯达克100、道琼斯、罗素2000）改为单行标题、两行高度，更整齐。来源与基准时间仍可在详情中查看。", "市場 → 先物一覧の米国指数CFD 4カード（S&P500・ナスダック100・ダウ・ラッセル2000）が1行タイトル・2行の高さに整いました。出所と基準時刻は詳細画面でそのまま確認できます。"],
+    ] },
     { ver: "v4.12.14", date: "2026.12.21", t: ["🎞️ 루나·레오가 19.9초 자연스러운 한 동작으로 끊김 없이 반복해요", "🎞️ Luna & Leo loop a 19.9-second natural motion — no fade, no jump", "🎞️ 露娜·莱奥以19.9秒自然动作无缝循环——无淡入淡出、无跳帧", "🎞️ ルナ・レオが19.9秒の自然な動きを途切れなく繰り返します"], it: [
       ["손 인사부터 고개를 갸웃하고 미소 짓는 표정, 설명하는 제스처, 자연스럽게 돌아오는 동작까지 19.9초짜리 긴 영상 하나로 이어 붙였어요. 끝과 처음이 그대로 이어져 다시 재생돼도 페이드나 점프가 없어요.", "From a wave, a curious head tilt and smile, to an explaining gesture and a natural return — all in one longer 19.9-second clip. The end flows straight back to the start, so there is no fade or jump when it loops.", "从挥手打招呼、歪头微笑，到讲解手势和自然回到原位，全部连成一段19.9秒的长视频。结尾直接接回开头，循环播放时没有淡入淡出，也没有跳帧。", "手を振る挨拶から、首をかしげて微笑む表情、説明のジェスチャー、そして自然に戻る動きまでを19.9秒のひと続きの映像にまとめました。終わりと始まりがそのままつながるので、ループ再生でもフェードや飛びがありません。"],
       ["홈 AI 증시비서 카드와 개미놀이터 트레이딩룸 3D 홀로그램 모두 새 영상으로 바뀌었어요.", "The home AI market assistant card and the 3D Trading Room hologram both use the new video.", "首页AI行情助手卡片和蚂蚁游乐场交易室3D全息投影都已换成新视频。", "ホームのAI相場アシスタントカードと、アリ広場トレーディングルームの3Dホログラムの両方が新しい映像になりました。"],
@@ -22832,7 +22838,15 @@ window.__ML_SVG = function (name, cls, size) {
       get hangang3d() { return acts.hangang.getState ? acts.hangang.getState() : null; },
       get hawaii3d() { return acts.hawaii.getState ? acts.hawaii.getState() : null; },
       get street3d() { return acts.street.getState ? acts.street.getState() : null; },
-      ceremony() { switchTo('church'); setTimeout(() => { try { acts.church.ceremony(); } catch (_) {} }, 60); },
+      /* v4.12.15 · 기도 제출 축하 — 지금 있는 공간 그대로!
+         예배당이면 기존대로 기도 연출, 트레이딩룸·법당·한강·하와이·길바닥·화성 등 다른 공간이면
+         예배당으로 강제 이동하지 않고 그 자리 캐릭터 말풍선으로 가볍게 알린다 */
+      ceremony() {
+        if (!acts.church) return;
+        if (W.cur === 'church') { setTimeout(() => { try { acts.church.ceremony(); } catch (_) {} }, 60); return; }
+        const msg = T('prDoneBub');
+        try { SPEECH.txt = msg; SPEECH.at = Date.now(); SPEECH.space = W.cur; const a = acts[W.cur]; if (a && a.say) a.say(msg, 3.4); } catch (_) {}
+      },
       capture() { return acts[W.cur].capture(); },
       relayout,
       refresh() {
