@@ -82,7 +82,7 @@ window.__ML_SVG = function (name, cls, size) {
 (function () {
   'use strict';
 
-  const VERSION = '4.12.13';
+  const VERSION = '4.12.14';
   const ICO = (n, c, s) => window.__ML_SVG(n, c, s);
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
@@ -4173,10 +4173,14 @@ window.__ML_SVG = function (name, cls, size) {
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.12.13';
+  const NOTICE_LATEST = '4.12.14';
   const NOTICE_LS = 'ml.noticeReadVer';
   /* v4.12.1 · 📢 공지사항 간소화 — 버전마다 큰 소식 2~4줄만, 쉬운 말로(개발 용어 0) · 4개국어 [한국어, English, 中文, 日本語] */
   const NOTICES = [
+    { ver: "v4.12.14", date: "2026.12.21", t: ["🎞️ 루나·레오가 19.9초 자연스러운 한 동작으로 끊김 없이 반복해요", "🎞️ Luna & Leo loop a 19.9-second natural motion — no fade, no jump", "🎞️ 露娜·莱奥以19.9秒自然动作无缝循环——无淡入淡出、无跳帧", "🎞️ ルナ・レオが19.9秒の自然な動きを途切れなく繰り返します"], it: [
+      ["손 인사부터 고개를 갸웃하고 미소 짓는 표정, 설명하는 제스처, 자연스럽게 돌아오는 동작까지 19.9초짜리 긴 영상 하나로 이어 붙였어요. 끝과 처음이 그대로 이어져 다시 재생돼도 페이드나 점프가 없어요.", "From a wave, a curious head tilt and smile, to an explaining gesture and a natural return — all in one longer 19.9-second clip. The end flows straight back to the start, so there is no fade or jump when it loops.", "从挥手打招呼、歪头微笑，到讲解手势和自然回到原位，全部连成一段19.9秒的长视频。结尾直接接回开头，循环播放时没有淡入淡出，也没有跳帧。", "手を振る挨拶から、首をかしげて微笑む表情、説明のジェスチャー、そして自然に戻る動きまでを19.9秒のひと続きの映像にまとめました。終わりと始まりがそのままつながるので、ループ再生でもフェードや飛びがありません。"],
+      ["홈 AI 증시비서 카드와 개미놀이터 트레이딩룸 3D 홀로그램 모두 새 영상으로 바뀌었어요.", "The home AI market assistant card and the 3D Trading Room hologram both use the new video.", "首页AI行情助手卡片和蚂蚁游乐场交易室3D全息投影都已换成新视频。", "ホームのAI相場アシスタントカードと、アリ広場トレーディングルームの3Dホログラムの両方が新しい映像になりました。"],
+    ] },
     { ver: "v4.12.13", date: "2026.12.21", t: ["🎨 3D 상단 버튼 3종 · 촬영 버튼 아이콘 통일", "🎨 3D header buttons & capture icon unified", "🎨 3D顶部三个按钮与截图按钮图标统一", "🎨 3D上部3ボタン・撮影ボタンのアイコンを統一"], it: [
       ["개미놀이터 3D 화면 오른쪽 위 도움말·전체화면·소리 버튼 3개와 촬영(카메라) 버튼을 같은 크기·같은 선 굵기의 아이콘으로 통일했어요. 겹쳐 보이던 바깥 테두리도 정리했어요.", "The help, fullscreen and sound buttons at the top right of the 3D playground — plus the camera button — now share the same size, spacing and line weight. The doubled outer frame is gone.", "蚂蚁游乐场3D画面右上角的帮助、全屏、声音三个按钮和拍摄（相机）按钮已统一为相同尺寸与线宽，并去掉了重叠的外框。", "3D広場の右上にあるヘルプ・全画面・音声の3ボタンと撮影（カメラ）ボタンを、同じサイズ・同じ線幅のアイコンに統一しました。重なって見えていた外枠も整理しました。"],
       ["홈·시장·캘린더·뉴스·상세 차트·리포트의 캡처·새로고침·닫기 아이콘 버튼도 모두 같은 아이콘 세트로 맞췄어요.", "Capture, refresh and close icon buttons on Home, Market, Calendar, News, charts and reports now use the same icon set.", "首页、市场、日历、新闻、详情图表和报告中的截图、刷新、关闭图标按钮也都换成了同一套图标。", "ホーム・市場・カレンダー・ニュース・詳細チャート・レポートの撮影・更新・閉じるアイコンボタンも、すべて同じアイコンセットに揃えました。"],
@@ -12560,7 +12564,7 @@ window.__ML_SVG = function (name, cls, size) {
 
   /* ══════════════════════════════════════════════════════════════════
      v4.12.6 · 🤖 트레이딩룸 AI 비서 '루나(LUNA)' — 실사 홀로그램 (아이보리 트위드 투피스)
-     assets/luna-seamless.mp4(480×854 · 9.21s · 무음 심리스 루프, v4.12.11) → VideoTexture 곡면 홀로그램 패널
+     assets/luna-seamless.mp4(480×854 · 19.9s · 무음 심리스 루프, v4.12.14) → VideoTexture 곡면 홀로그램 패널
      · 알파 마스크로 가장자리·상하를 부드럽게 지워 사각 스티커 느낌 0
      · 골드·시안 네온 프레임 + 발광 베이스 + 빛기둥 + 떠다니는 홀로그램 차트 + 발밑 링
      · 포스터 폴백(영상 첫 프레임 전 · prefers-reduced-motion) · 동전(던지기) · 하트(리액션)
