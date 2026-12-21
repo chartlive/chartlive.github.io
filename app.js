@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.12.17';   /* v4.11.6 · 🌃 시그니엘 60층 실사 한강 파노라마 + 창밖 모션·장중 날씨·3D 시차 + 🌃 창밖 뷰 보기 · 🔐 풀화면 관제센터(#admin) · 📷 홈 카드 미니 캡처 5곳 */   /* v4.11.4 · 🌐 marketlive.kr 전수 교체(정식 오픈 슬림 배너) · ⚙️ 설정 문의 카드 이동+관리자 숨김 · 🔠 보통 글씨 한 단계 확대 · 🛡️ P0 데이터 신뢰 수정(코스피200 선물 기준·휴장 배지·이상값 주의·뉴스 건수·추천 관심종목) */
+const VERSION = 'v4.12.18';   /* v4.11.6 · 🌃 시그니엘 60층 실사 한강 파노라마 + 창밖 모션·장중 날씨·3D 시차 + 🌃 창밖 뷰 보기 · 🔐 풀화면 관제센터(#admin) · 📷 홈 카드 미니 캡처 5곳 */   /* v4.11.4 · 🌐 marketlive.kr 전수 교체(정식 오픈 슬림 배너) · ⚙️ 설정 문의 카드 이동+관리자 숨김 · 🔠 보통 글씨 한 단계 확대 · 🛡️ P0 데이터 신뢰 수정(코스피200 선물 기준·휴장 배지·이상값 주의·뉴스 건수·추천 관심종목) */
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 /* v4.12.10 · 짧은 슬롯(홈 퀵카드·상세 부제 등)용 — it.short 가 있으면 그것 (예: US 500 · CFD) */
@@ -1343,7 +1343,7 @@ async function loadCoins() {
    ① 업비트 공개 WebSocket(v1) ticker — KRW 마켓(기본 6종 + 화면에 보이는 주요 코인)
       · document.hidden · 수동 모드 · 오프라인이면 연결을 닫는다
       · 끊기면 재연결 백오프 2s→5s→10s · 차단 시 기존 REST 폴링(loadCoins) 안전 폴백
-   ② OKX 공개 WebSocket(v5 public) tickers — SPOT *-USDT(코인 USDT 보조 시세) + SWAP *-USDT-SWAP(주말·야간 해외 추정가)
+   ② OKX 공개 WebSocket(v5 public) tickers — SPOT *-USDT(코인 USDT 보조 시세) + SWAP *-USDT-SWAP(24시간 해외가 (크립토))
       · wss://ws.okx.com/ws/v5/public (443) 우선 → 끊기면 8443 번갈아 재시도
       · 워커 요청 0건 · 0.1초 틱 즉시 반영 · 재연결 백오프 2s→5s→10s · 중복 소켓 방지
       · 끊기거나 차단 시 기존 REST(loadOkxSpot · loadOvRef) 안전 폴백 */
@@ -1514,7 +1514,7 @@ function upbitResync() {
   }, 600);
 }
 
-/* ── OKX 실시간 WebSocket — SPOT USDT + SWAP 해외 추정가 (v4.10.5 · 워커 요청 0건) ──
+/* ── OKX 실시간 WebSocket — SPOT USDT + SWAP 24시간 해외가 (v4.10.5 · 워커 요청 0건) ──
    OKX 공개 WS 는 443(기본 wss)과 8443 둘 다 열려 있다 — 방화벽·통신사가 8443 을 막는 경우가 있어
    wss://ws.okx.com/ws/v5/public (443) 먼저 시도하고, 끊기면 8443 으로 번갈아 재시도한다. */
 const OKX_WS_URLS = ['wss://ws.okx.com/ws/v5/public', 'wss://ws.okx.com:8443/ws/v5/public'];
@@ -1522,7 +1522,7 @@ const OKX_WS_URL = OKX_WS_URLS[0];
 let okxWsUrlIdx = 0;
 const okxWS = { ws: null, state: 'idle', lastMsg: 0, retry: 0, timer: null, openedAt: 0, gotMsg: false, subs: '', subT: 0, connAt: 0 };
 function okxWsHealthy() { return state.settings.refresh !== 0 && okxWS.state === 'open' && Date.now() - okxWS.lastMsg < 45000; }
-/* OKX 구독 목록 — SPOT: 코인 USDT 보조 시세 · SWAP: 주말·야간 해외 추정가(게이트 전용 6종 제외) */
+/* OKX 구독 목록 — SPOT: 코인 USDT 보조 시세 · SWAP: 24시간 해외가 (크립토)(게이트 전용 6종 제외) */
 function okxSubArgs() {
   const args = [];
   const seen = new Set();
@@ -1601,7 +1601,7 @@ function ovWsQueuePaint() {
     try { updateLiveChip(); } catch (_) {}
   }, 250);
 }
-/* OKX SWAP 티커 틱 → 주말·야간 해외 추정가 OV.items 즉시 반영 */
+/* OKX SWAP 티커 틱 → 24시간 해외가 (크립토) OV.items 즉시 반영 */
 function okxWsApplySwap(instId, x) {
   const m = /^([A-Z0-9]+)-USDT-SWAP$/.exec(String(instId || ''));
   if (!m) return;
@@ -1628,6 +1628,7 @@ function connectOkxWS() {
   ws.onopen = () => {
     if (okxWS.ws !== ws) return;
     okxWS.state = 'open'; okxWS.openedAt = Date.now();
+    try { updateLiveChip(); } catch (_) {}
     try {
       /* OKX 는 한 요청에 채널이 너무 많지 않게 40개씩 나눠 구독한다 */
       for (let i = 0; i < subs.length; i += 40) {
@@ -1653,6 +1654,7 @@ function connectOkxWS() {
     if (okxWS.ws !== ws) return;
     const got = okxWS.gotMsg;
     okxWS.ws = null; okxWS.state = 'closed';
+    try { updateLiveChip(); } catch (_) {}
     if (!got) okxWsUrlIdx++;          /* 연결이 안 되면 다른 포트(443 ↔ 8443)로 번갈아 시도 */
     if (state.settings.refresh === 0 || document.visibilityState !== 'visible') return;
     scheduleOkxReconnect();
@@ -1685,7 +1687,7 @@ function kickOkxRealtime(delay) {
 }
 /* 탭·관심종목이 바뀌면 OKX 구독 목록도 다시 맞춘다 */
 function okxResync() {
-  /* v4.10.5 · OKX WS 도 열린 연결에 {op:'subscribe', args} 를 추가로 보내 SWAP(해외 추정가)·새 코인을 바로 구독 */
+  /* v4.10.5 · OKX WS 도 열린 연결에 {op:'subscribe', args} 를 추가로 보내 SWAP(24시간 해외가)·새 코인을 바로 구독 */
   if (state.settings.refresh === 0 || document.visibilityState !== 'visible' || navigator.onLine === false) return;
   if (!okxWS.ws || okxWS.state !== 'open') return;
   const cur = okxWS.subs ? okxWS.subs.split(',') : [];
@@ -2581,7 +2583,7 @@ function renderStkList(host) {
       <div class="listfoot">국내 주식은 네이버 금융, 미국 주식은 CNBC 기준이에요.<br>시세는 참고용이며 투자 판단의 책임은 본인에게 있습니다.</div>
     </div>`;
   bindStkView(host);
-  /* v4.9.5 · 🌙 국장 상단에도 주말·야간 해외 추정가 — 정규장에는 접힌 보조 카드
+  /* v4.9.5 · 🌙 국장 상단에도 24시간 해외가 (크립토) — 정규장에는 접힌 보조 카드
      v4.9.9d · 🏦 주식 > US 미장 탭에도 같은 카드(기본 필터 '미장 17종') */
   const ovh = host.querySelector('#stkOvWrap');
   if (ovh) {
@@ -2626,13 +2628,13 @@ function stkPaintQuotes() {
 }
 
 /* ══════════════════════════════════════════════════════════════
-   v4.9.5 · 🌙 주말·야간 해외 추정가 (추정)
+   v4.9.5 · 🌙 24시간 해외가 (크립토) (추정)
    ─ 요청: "코스피랩처럼 주말에도 주요 주식 시세 나오게 하되, 잘 구분해서
-     주말·야간 참고가라고 알 수 있게"
+     24시간 해외가 참고가라고 알 수 있게"
    ─ 데이터: 워커 GET /kr/overseas-ref — Gate·OKX·KuCoin 24시간 무기한 선물가 × 원/달러.
      정규장 공식(KRX) 시세와 절대 섞이지 않게 제목·배지·안내문으로 분리한다.
    ─ 노출: 홈(글로벌 마켓 위) + 🏢 주식 > KR 국장 상단.
-     주말·야간·시간외에는 펼쳐 강조하고, 정규장(09:00~15:30)에는 접힌 보조 카드로 둔다.
+     장외(평일 15:30 이후·주말)에는 펼쳐 강조하고, 정규장(09:00~15:30)에는 접힌 보조 카드로 둔다.
    ─ 캡처: 432×2.5 = 1080px 다크&골드 카드 — 제목 아래 'KRX 공식 시세 아님' 배지 명시.
    ─ 문구: 카드는 data-i18n-skip 으로 i18n 부분 치환에서 빼고, 아래 OV_SAY 4개 언어를 쓴다
      (금요일 종가 대비·KRX 공식 시세 아님 같은 문장이 단어 단위로 섞여 번역되던 것 방지).
@@ -2699,8 +2701,10 @@ const OV_CAT_KEYS = OV_CAT_CHIPS.map((c) => c.key);
 const OV_PICK = ['005930', '000660', 'KR200', 'NAS100', 'SPX500', 'QQQ', 'XAU', 'CL', 'EURUSD', 'NVDA', 'TSLA', 'AAPL'];
 const OV_SAY = {
   ko: {
-    title: '주말·야간 해외 추정가', badge: '추정치 · KRX 공식 시세 아님',
-    note: '해외 거래소 24시간 무기한 선물(OKX·Gate) 가격 기준 추정가입니다. 국내 종목은 국내 종가 대비, 해외 종목(지수·원자재·미국 주식·환율)은 OKX UTC 0시(한국시간 09:00) 또는 Gate 24시간 변동 기준입니다. 정규장 공식 시세가 아닙니다.',
+    title: '24시간 해외가 (크립토)', badge: 'KRX 공식 시세 아님 · 참고가',
+    sub: '평일·주말 24시간 돌아가는 해외 거래소 무기한 선물 기준',
+    live: '24H LIVE', statWait: '연결 중', statStale: '지연 수신', statOff: '연결 대기', statManual: '수동 갱신',
+    note: '평일·주말 24시간 돌아가는 해외 거래소 무기한 선물(OKX·Gate) 가격을 원/달러 환율로 환산한 해외가예요. 국내 종목은 국내 종가 대비, 해외 종목(지수·원자재·미국 주식·환율)은 OKX UTC 0시(한국시간 09:00) 또는 24시간 변동 기준입니다. KRX 공식 시세가 아닙니다.',
     basisWeekend: '금요일 종가 대비', basisPrev: '전일 종가 대비',
     asof: '{t} 기준', fx: 'USD/KRW {v}', cnt: '{n}종',
     catAll: '전체', catKr: '국내', catIdx: '지수·ETF', catCmd: '원자재', catUs: '미장', catFx: '환율',
@@ -2708,156 +2712,150 @@ const OV_SAY = {
     basisUtc0: 'UTC 0시 기준', basis24h: '24시간 전 대비', basisIntl: 'UTC 0시 · 24시간 기준', basisMixed: '국내 종가 · 해외 UTC 0시/24h',
     /* v4.9.9k · 종목별 변동 기준 — 짧은 배지(종가·09시·24h) · 상세 문구 · 카드 부제 범례 */
     tagClose: '종가', tagUtc0: '09시', tag24h: '24h',
-    weekendEst: '주말 해외 추정', nightEst: '야간 해외 추정',
-    titleOpen: '정규장 해외 추정 참고가', openEst: '정규장 기준 추정',
-    diffFut: '코스피200 선물 홈 {a}(KRX {sess}) ≠ 여기 {b}(OKX 추정) — 기준 시장이 달라요',
+    diffFut: '코스피200 선물 홈 {a}(KRX {sess}) ≠ 여기 {b}(OKX 24시간 해외가) — 기준 시장이 달라요',
     longClose: '직전 국내 종가 대비', longUtc0: '오늘 09시(UTC 0시) 대비', long24h: '24시간 전 대비',
     lgClose: '직전 종가', lgUtc0: '오늘 09시', lg24h: '24시간 전',
     legendTxt: '종가=직전 종가 · 09시=오늘 09시 · 24h=24시간 전', legendAria: '등락률 기준 안내',
     prevUtc0: 'UTC 0시 기준가', prev24h: '24시간 전 가격',
-    weekend: '주말', night: '야간', open: '정규장', after: '시간외',
     cap: '캡처', expand: '펼치기', collapse: '접기',
-    emptyT: '해외 추정가를 불러오지 못했어요',
-    emptyB: '24시간 해외 선물 시세와 환율이 연결되면 주말·야간에도 여기에 표시돼요.',
+    emptyT: '24시간 해외가를 불러오지 못했어요',
+    emptyB: '24시간 해외 선물 시세와 환율이 연결되면 여기에 바로 표시돼요.',
     retry: '다시 시도',
-    capNone: '추정가를 아직 불러오지 못했어요 · 잠시 뒤 다시 눌러주세요',
+    capNone: '해외가를 아직 불러오지 못했어요 · 잠시 뒤 다시 눌러주세요',
     capFail: '이미지를 만들지 못했어요 · 다시 시도해 주세요',
-    cardHeadL: '종목 · 거래소', cardHeadR: '추정가 · 등락률',
-    cardNote1: '해외 거래소 24시간 무기한 선물(OKX·Gate) 기준 추정가 · 국내는 원/달러 환율 환산.',
-    cardNote2: '해외 종목은 UTC 0시(한국 09:00) 또는 24시간 변동 기준. 정규장 공식 시세가 아닙니다.',
-    cardFoot: '{t} KST · 추정가', srcLbl: '출처 {s}',
-    shareTitle: '🌙 주말·야간 해외 추정가 (KRX 공식 시세 아님)',
-    shareBasis: '기준 {b} · 해외 선물 추정가',
-    sheetEst: '추정가', statKrw: '원화 추정가', statPt: '코스피200 포인트', usdEst: '달러 환산', unitPt: '포인트',
+    cardHeadL: '종목 · 거래소', cardHeadR: '해외가 · 등락률',
+    cardNote1: '해외 거래소 24시간 무기한 선물(OKX·Gate) 기준 해외가 · 국내는 원/달러 환율 환산.',
+    cardNote2: '해외 종목은 UTC 0시(한국 09:00) 또는 24시간 변동 기준. KRX 공식 시세가 아닙니다.',
+    cardFoot: '{t} KST · 해외가', srcLbl: '출처 {s}',
+    shareTitle: '🌐 24시간 해외가 (크립토) (KRX 공식 시세 아님)',
+    shareBasis: '기준 {b} · 해외 무기한 선물',
+    sheetEst: '해외가', statKrw: '원화 환산', statPt: '코스피200 포인트', usdEst: '달러 환산', unitPt: '포인트',
     statPts: '포인트', statUsd: '달러 가격', statFx: '환율', unitUsd: 'USD', unitFx: '환율',
     closeFri: '금요일 종가', vs: '대비', venue: '거래소', ch24: '24시간 변동', lastBar: '최근 봉',
     barsLbl: '봉 주기', barsFmt: '{tf} · {n}봉',
     stale: '직전 값 표시 중', retryB: '다시 시도',
-    loadT: '해외 추정가 차트를 불러오는 중…',
-    failT: '해외 추정가 차트를 불러오지 못했어요', failB: '잠시 뒤 다시 시도해 주세요.', failNo: '해외 추정가 차트를 제공하지 않아요',
+    loadT: '24시간 해외가 차트를 불러오는 중…',
+    failT: '24시간 해외가 차트를 불러오지 못했어요', failB: '잠시 뒤 다시 시도해 주세요.', failNo: '24시간 해외가 차트를 제공하지 않아요',
     note2: '차트는 해외 거래소 무기한 선물 봉 그대로예요. 국내 종목은 원/달러 환율로 환산한 원화(코스피200은 포인트), 해외 지수는 포인트, 미국 주식·원자재는 달러, 환율은 환율 그대로 보여줘요.',
-    shareChart: '🌙 주말·야간 해외 추정가 차트 (KRX 공식 시세 아님)',
-    capFoot: '해외 추정가 · KRX 공식 시세 아님 · {t} KST', srcLabel: '해외 추정가',
+    shareChart: '🌐 24시간 해외가 (크립토) 차트 (KRX 공식 시세 아님)',
+    capFoot: '24시간 해외가 (크립토) · KRX 공식 시세 아님 · {t} KST', srcLabel: '24시간 해외가',
   },
   en: {
-    title: 'Weekend / After-hours overseas estimated price', badge: 'ESTIMATE · NOT AN OFFICIAL KRX QUOTE',
-    note: 'Estimated from 24h perpetual futures (OKX·Gate). Korean items are vs the domestic close; global items (indices, commodities, US stocks, FX) are vs 00:00 UTC (09:00 KST) or the Gate 24h change. This is not the official regular-session price.',
+    title: '24H Global (Crypto)', badge: 'Not an official KRX quote · Reference',
+    sub: '24h overseas perpetual futures — weekdays & weekends',
+    live: '24H LIVE', statWait: 'Connecting', statStale: 'Delayed', statOff: 'Offline', statManual: 'Manual refresh',
+    note: 'The 24h overseas price converts 24h perpetual futures (OKX·Gate) from overseas exchanges at the USD/KRW rate, weekdays and weekends. Korean items are compared with the domestic close; global items (indices, commodities, US stocks, FX) use 00:00 UTC (09:00 KST) or the 24h change. Not an official KRX quote.',
     basisWeekend: 'vs Friday close', basisPrev: 'vs previous close',
     asof: 'as of {t}', fx: 'USD/KRW {v}', cnt: '{n} items',
     catAll: 'All', catKr: 'Korea', catIdx: 'Index·ETF', catCmd: 'Commodities', catUs: 'US stocks', catFx: 'FX',
     catsAria: 'Choose category', more: 'Show all · {n}', less: 'Show less', capMore: '+{n} more', capOf: '{v} of {n}',
     basisUtc0: 'vs 00:00 UTC', basis24h: 'vs 24h ago', basisIntl: '00:00 UTC · 24h', basisMixed: 'KR close · global 00:00 UTC/24h',
     tagClose: 'Close', tagUtc0: '09:00', tag24h: '24h',
-    weekendEst: 'Weekend overseas estimate', nightEst: 'Overnight overseas estimate',
-    titleOpen: 'Regular-session overseas estimate', openEst: 'Regular-session estimate',
-    diffFut: 'KOSPI 200 futures: home {a} (KRX {sess}) ≠ here {b} (OKX est.) — different markets',
+    diffFut: 'KOSPI 200 futures: home {a} (KRX {sess}) ≠ here {b} (OKX 24h global price) — different markets',
     longClose: 'vs previous Korean close', longUtc0: 'vs today 09:00 KST (00:00 UTC)', long24h: 'vs 24 hours ago',
     lgClose: 'prev close', lgUtc0: 'today 09:00 KST', lg24h: '24h ago',
     legendTxt: 'Close=prev close · 09:00=today 09:00 KST · 24h=24h ago', legendAria: 'Change basis legend',
     prevUtc0: '00:00 UTC price', prev24h: 'Price 24h ago',
-    weekend: 'Weekend', night: 'Night', open: 'Regular', after: 'After-hrs',
     cap: 'Capture', expand: 'Open', collapse: 'Close',
-    emptyT: 'Could not load the overseas estimated prices',
-    emptyB: 'Once 24h futures and the FX rate are connected, they will show here on weekends and at night.',
+    emptyT: 'Could not load the 24h global prices',
+    emptyB: 'Once the 24h overseas futures quotes and FX rate connect, they will appear here right away.',
     retry: 'Retry',
-    capNone: 'No estimated prices yet · try again in a moment',
+    capNone: 'No 24h global prices yet · try again in a moment',
     capFail: 'Could not create the image · please try again',
-    cardHeadL: 'Symbol · Venue', cardHeadR: 'Est. · Change',
-    cardNote1: '24h perpetual futures (OKX·Gate) · KR items converted at USD/KRW.',
-    cardNote2: 'Global items: 00:00 UTC (09:00 KST) or 24h change. Not an official regular-session quote.',
-    cardFoot: '{t} KST · estimated price', srcLbl: 'source {s}',
-    shareTitle: '🌙 Weekend / after-hours overseas estimated price (estimate · not an official KRX quote)',
-    shareBasis: 'basis {b} · futures estimate',
-    sheetEst: 'est.', statKrw: 'KRW estimate', statPt: 'KOSPI 200 points', usdEst: 'USD eq.', unitPt: 'points',
+    cardHeadL: 'Symbol · Venue', cardHeadR: '24h price · Change',
+    cardNote1: '24h perpetual futures (OKX·Gate) · Korean items converted at the USD/KRW rate.',
+    cardNote2: 'Global items use 00:00 UTC (09:00 KST) or the 24h change. Not an official KRX quote.',
+    cardFoot: '{t} KST · 24h price', srcLbl: 'source {s}',
+    shareTitle: '🌐 24H Global (Crypto) (not an official KRX quote)',
+    shareBasis: 'basis {b} · perpetual futures',
+    sheetEst: '24h price', statKrw: 'KRW converted', statPt: 'KOSPI 200 points', usdEst: 'USD eq.', unitPt: 'points',
     statPts: 'points', statUsd: 'USD price', statFx: 'FX rate', unitUsd: 'USD', unitFx: 'FX',
     closeFri: 'Friday close', vs: 'vs', venue: 'Venue', ch24: '24h change', lastBar: 'Last bar',
     barsLbl: 'Timeframe', barsFmt: '{tf} · {n} bars',
     stale: 'showing last value', retryB: 'Retry',
-    loadT: 'Loading the overseas estimated chart…',
-    failT: 'Could not load the overseas estimated chart', failB: 'Please try again in a moment.', failNo: 'No overseas estimated chart for this symbol',
+    loadT: 'Loading the 24h global chart…',
+    failT: 'Could not load the 24h global chart', failB: 'Please try again in a moment.', failNo: 'No 24h global chart for this symbol',
     note2: 'The chart plots 24h perpetual futures candles as they are: Korean items converted to KRW (KOSPI 200 in points), global indices in points, US stocks and commodities in USD, FX as the rate.',
-    shareChart: '🌙 Weekend / after-hours overseas estimate chart (not an official KRX quote)',
-    capFoot: 'overseas estimate · not an official KRX quote · {t} KST', srcLabel: 'Overseas estimate',
+    shareChart: '🌐 24H Global (Crypto) chart (not an official KRX quote)',
+    capFoot: '24H Global (Crypto) · not an official KRX quote · {t} KST', srcLabel: '24H Global',
   },
   zh: {
-    title: '周末·夜间海外推算价', badge: '推算值 · 非 KRX 官方行情',
-    note: '以海外交易所24小时永续合约(OKX·Gate)价格为基准的推算价。韩国标的较国内收盘，海外标的（指数、大宗商品、美股、汇率）较OKX UTC 0点（韩国时间09:00）或Gate 24小时变动。并非正规市场官方报价。',
+    title: '24小时海外价 (加密)', badge: '非 KRX 官方行情 · 参考价',
+    sub: '工作日·周末24小时运行的海外交易所永续合约基准',
+    live: '24H LIVE', statWait: '连接中', statStale: '延迟接收', statOff: '连接等待', statManual: '手动更新',
+    note: '把工作日·周末24小时运行的海外交易所永续合约(OKX·Gate)价格按韩元/美元汇率换算的海外价。韩国标的较国内收盘，海外标的（指数、大宗商品、美股、汇率）较OKX UTC 0点（韩国时间09:00）或24小时变动。并非KRX官方行情。',
     basisWeekend: '较周五收盘', basisPrev: '较前收盘',
     asof: '{t} 基准', fx: 'USD/KRW {v}', cnt: '{n}项',
     catAll: '全部', catKr: '韩国', catIdx: '指数·ETF', catCmd: '大宗商品', catUs: '美股', catFx: '汇率',
     catsAria: '选择分类', more: '展开全部 · {n}项', less: '收起', capMore: '另有{n}项', capOf: '{v} / 共{n}项',
     basisUtc0: '较UTC 0点', basis24h: '较24小时前', basisIntl: 'UTC 0点 · 24小时', basisMixed: '韩国收盘 · 海外UTC 0点/24h',
     tagClose: '收盘', tagUtc0: '09点', tag24h: '24h',
-    weekendEst: '周末海外推算', nightEst: '夜间海外估值',
-    titleOpen: '正规市海外推算参考价', openEst: '正规市基准推算',
-    diffFut: 'KOSPI 200期货 首页 {a}(KRX {sess}) ≠ 这里 {b}(OKX推算) — 基准市场不同',
+    diffFut: 'KOSPI 200期货 首页 {a}(KRX {sess}) ≠ 这里 {b}(OKX 24小时海外价) — 基准市场不同',
     longClose: '较前一国内收盘', longUtc0: '较今日09:00(UTC 0点)', long24h: '较24小时前',
     lgClose: '前收盘', lgUtc0: '今日09:00', lg24h: '24小时前',
     legendTxt: '收盘=前收盘 · 09点=今日09:00 · 24h=24小时前', legendAria: '涨跌幅基准说明',
     prevUtc0: 'UTC 0点价格', prev24h: '24小时前价格',
-    weekend: '周末', night: '夜间', open: '正规市', after: '盘后',
     cap: '截图', expand: '展开', collapse: '收起',
-    emptyT: '未能加载海外推算价',
-    emptyB: '接通24小时海外期货行情与汇率后，周末和夜间也会显示在这里。',
+    emptyT: '未能加载24小时海外价',
+    emptyB: '接通24小时海外期货行情与汇率后，会立即显示在这里。',
     retry: '重试',
-    capNone: '还没有推算价 · 请稍后再按',
+    capNone: '还没有海外价 · 请稍后再按',
     capFail: '图片生成失败 · 请重试',
-    cardHeadL: '标的 · 交易所', cardHeadR: '推算价 · 涨跌幅',
-    cardNote1: '海外交易所24小时永续合约(OKX·Gate)基准推算价 · 韩国标的按韩元/美元汇率换算。',
-    cardNote2: '海外标的：UTC 0点（韩国09:00）或24小时变动基准。并非正规市场官方报价。',
-    cardFoot: '{t} KST · 推算价格', srcLbl: '来源 {s}',
-    shareTitle: '🌙 周末·夜间海外推算价 (推算值 · 非 KRX 官方行情)',
-    shareBasis: '基准 {b} · 期货推算',
-    sheetEst: '推算价', statKrw: '韩元推算价', statPt: 'KOSPI 200 点位', usdEst: '美元折算', unitPt: '点',
+    cardHeadL: '标的 · 交易所', cardHeadR: '海外价 · 涨跌幅',
+    cardNote1: '海外交易所24小时永续合约(OKX·Gate)基准海外价 · 韩国标的按韩元/美元汇率换算。',
+    cardNote2: '海外标的：UTC 0点（韩国09:00）或24小时变动基准。并非KRX官方行情。',
+    cardFoot: '{t} KST · 海外价', srcLbl: '来源 {s}',
+    shareTitle: '🌐 24小时海外价 (加密) (非 KRX 官方行情)',
+    shareBasis: '基准 {b} · 永续合约',
+    sheetEst: '海外价', statKrw: '韩元换算', statPt: 'KOSPI 200 点位', usdEst: '美元折算', unitPt: '点',
     statPts: '点位', statUsd: '美元价格', statFx: '汇率', unitUsd: 'USD', unitFx: '汇率',
     closeFri: '周五收盘', vs: '较', venue: '交易所', ch24: '24小时变动', lastBar: '最新K线',
     barsLbl: 'K线周期', barsFmt: '{tf} · {n}根',
     stale: '显示上次值', retryB: '重试',
-    loadT: '正在加载海外推算价图表…',
-    failT: '未能加载海外推算价图表', failB: '请稍后重试。', failNo: '该标的没有海外推算价图表',
+    loadT: '正在加载24小时海外价图表…',
+    failT: '未能加载24小时海外价图表', failB: '请稍后重试。', failNo: '该标的没有24小时海外价图表',
     note2: '图表按海外交易所永续合约K线原样绘制：韩国标的按韩元/美元汇率换算为韩元（KOSPI 200为点位），海外指数为点位，美股、大宗商品为美元，汇率为汇率本身。',
-    shareChart: '🌙 周末·夜间海外推算价图表 (非 KRX 官方行情)',
-    capFoot: '海外推算价 · 非 KRX 官方行情 · {t} KST', srcLabel: '海外推算价',
+    shareChart: '🌐 24小时海外价 (加密)图表 (非 KRX 官方行情)',
+    capFoot: '24小时海外价 (加密) · 非 KRX 官方行情 · {t} KST', srcLabel: '24小时海外价',
   },
   ja: {
-    title: '週末・夜間の海外推定価格', badge: '推定値 · KRX 公式価格ではありません',
-    note: '海外取引所の24時間無期限先物(OKX·Gate)価格を基準にした推定価格です。韓国銘柄は国内終値比、海外銘柄（指数・商品・米国株・為替）はOKX UTC 0時（韓国時間09:00）またはGate 24時間変動基準です。通常取引の公式価格ではありません。',
+    title: '24時間海外価格 (暗号)', badge: 'KRX 公式価格ではありません・参考値',
+    sub: '平日・週末24時間取引される海外取引所の無期限先物基準',
+    live: '24H LIVE', statWait: '接続中', statStale: '遅延受信', statOff: '接続待ち', statManual: '手動更新',
+    note: '平日・週末24時間取引される海外取引所の無期限先物(OKX·Gate)の価格をウォン/ドル為替で換算した海外価格です。韓国銘柄は国内終値比、海外銘柄（指数・商品・米国株・為替）はOKX UTC 0時（韓国時間09:00）または24時間変動基準です。KRX 公式価格ではありません。',
     basisWeekend: '金曜終値比', basisPrev: '前日終値比',
     asof: '{t} 基準', fx: 'USD/KRW {v}', cnt: '{n}銘柄',
     catAll: 'すべて', catKr: '韓国', catIdx: '指数・ETF', catCmd: '商品', catUs: '米国株', catFx: '為替',
     catsAria: 'カテゴリ選択', more: 'すべて表示 · {n}銘柄', less: '閉じる', capMore: '他{n}銘柄', capOf: '{v} / 全{n}銘柄',
     basisUtc0: 'UTC 0時基準', basis24h: '24時間前比', basisIntl: 'UTC 0時・24時間', basisMixed: '韓国終値・海外UTC 0時/24h',
     tagClose: '終値', tagUtc0: '09時', tag24h: '24h',
-    weekendEst: '週末海外推定', nightEst: '夜間海外推定',
-    titleOpen: '通常取引の海外推定参考価格', openEst: '通常取引基準の推定',
-    diffFut: 'KOSPI 200先物 ホーム {a}(KRX {sess}) ≠ ここ {b}(OKX推定) — 基準市場が違います',
+    diffFut: 'KOSPI 200先物 ホーム {a}(KRX {sess}) ≠ ここ {b}(OKX 24時間海外価格) — 基準市場が違います',
     longClose: '前回の国内終値比', longUtc0: '本日09時(UTC 0時)比', long24h: '24時間前比',
     lgClose: '前回終値', lgUtc0: '本日09時', lg24h: '24時間前',
     legendTxt: '終値=前回終値 · 09時=本日09:00 · 24h=24時間前', legendAria: '騰落率の基準案内',
     prevUtc0: 'UTC 0時価格', prev24h: '24時間前価格',
-    weekend: '週末', night: '夜間', open: '通常取引', after: '時間外',
     cap: 'キャプチャ', expand: '開く', collapse: '閉じる',
-    emptyT: '海外推定価格を読み込めませんでした',
-    emptyB: '24時間の海外先物価格と為替がつながると、週末・夜間もここに表示されます。',
+    emptyT: '24時間海外価格を読み込めませんでした',
+    emptyB: '24時間の海外先物価格と為替がつながると、すぐここに表示されます。',
     retry: '再試行',
-    capNone: '推定価格がまだありません · 少し後にもう一度押してください',
+    capNone: '海外価格がまだありません · 少し後にもう一度押してください',
     capFail: '画像を作成できませんでした · もう一度お試しください',
-    cardHeadL: '銘柄 · 取引所', cardHeadR: '推定価格 · 騰落率',
-    cardNote1: '海外取引所の24時間無期限先物(OKX·Gate)基準の推定価格・韓国銘柄はウォン/ドル為替で換算。',
-    cardNote2: '海外銘柄はUTC 0時（韓国09:00）または24時間変動基準。通常取引の公式価格ではありません。',
-    cardFoot: '{t} KST · 推定価格', srcLbl: '出典 {s}',
-    shareTitle: '🌙 週末・夜間の海外推定価格 (推定値 · KRX 公式価格ではありません)',
-    shareBasis: '基準 {b} · 先物推定',
-    sheetEst: '推定価格', statKrw: 'ウォン推定価格', statPt: 'KOSPI 200 ポイント', usdEst: 'ドル換算', unitPt: 'ポイント',
+    cardHeadL: '銘柄 · 取引所', cardHeadR: '海外価格 · 騰落率',
+    cardNote1: '海外取引所の24時間無期限先物(OKX·Gate)基準の海外価格・韓国銘柄はウォン/ドル為替で換算。',
+    cardNote2: '海外銘柄はUTC 0時（韓国09:00）または24時間変動基準。KRX 公式価格ではありません。',
+    cardFoot: '{t} KST · 海外価格', srcLbl: '出典 {s}',
+    shareTitle: '🌐 24時間海外価格 (暗号) (KRX 公式価格ではありません)',
+    shareBasis: '基準 {b} · 無期限先物',
+    sheetEst: '海外価格', statKrw: 'ウォン換算', statPt: 'KOSPI 200 ポイント', usdEst: 'ドル換算', unitPt: 'ポイント',
     statPts: 'ポイント', statUsd: 'ドル価格', statFx: '為替レート', unitUsd: 'USD', unitFx: '為替',
     closeFri: '金曜終値', vs: '比', venue: '取引所', ch24: '24時間変動', lastBar: '最新足',
     barsLbl: '足種', barsFmt: '{tf} · {n}本',
     stale: '前回の値を表示中', retryB: '再試行',
-    loadT: '海外推定価格チャートを読み込み中…',
-    failT: '海外推定価格チャートを読み込めませんでした', failB: '少し後にもう一度お試しください。', failNo: 'この銘柄の海外推定価格チャートはありません',
+    loadT: '24時間海外価格チャートを読み込み中…',
+    failT: '24時間海外価格チャートを読み込めませんでした', failB: '少し後にもう一度お試しください。', failNo: 'この銘柄の24時間海外価格チャートはありません',
     note2: 'チャートは海外取引所の無期限先物の足をそのまま描いています。韓国銘柄はウォン/ドル為替で換算したウォン（KOSPI 200はポイント）、海外指数はポイント、米国株・商品はドル、為替はレートそのままです。',
-    shareChart: '🌙 週末・夜間の海外推定価格チャート (KRX 公式価格ではありません)',
-    capFoot: '海外推定価格 · KRX 公式価格ではありません · {t} KST', srcLabel: '海外推定価格',
+    shareChart: '🌐 24時間海外価格 (暗号)チャート (KRX 公式価格ではありません)',
+    capFoot: '24時間海外価格 (暗号) · KRX 公式価格ではありません · {t} KST', srcLabel: '24時間海外価格',
   },
 };
 function ovS(key, vars) {
@@ -2867,9 +2865,33 @@ function ovS(key, vars) {
   if (vars) for (const k of Object.keys(vars)) s = s.split('{' + k + '}').join(String(vars[k]));
   return s;
 }
-function ovTitle(ph) {
-  const p = ph || ovPhase();
-  return ovS(p.key === 'open' ? 'titleOpen' : 'title');
+function ovTitle() { return ovS('title'); }
+/* v4.12.18 · 24H LIVE 상태 — 실시간 수신 중이면 초록/골드 ● 24H LIVE, 실패·대기·수동일 때만 상태 표시 */
+function ovFeedKey() {
+  if (state.settings.refresh === 0) return 'manual';
+  if (typeof okxWsHealthy === 'function' && okxWsHealthy()) return 'live';
+  if (OV.items && OV.items.length && OV.at && (Date.now() - OV.at < 90000)) return 'live';
+  if (OV.busy) return 'wait';
+  if (OV.items && OV.items.length) return 'stale';
+  return 'off';
+}
+function ovLiveLabel(k) {
+  k = k || ovFeedKey();
+  return ovS(k === 'live' ? 'live' : k === 'manual' ? 'statManual' : k === 'wait' ? 'statWait' : k === 'stale' ? 'statStale' : 'statOff');
+}
+function ovLiveChipHtml(cls) {
+  const k = ovFeedKey();
+  return `<span class="${cls || 'ov-badge ov-live-badge'} ov-live ${k}" data-ovlive="${k}"><i aria-hidden="true"></i>${escHtml(ovLiveLabel(k))}</span>`;
+}
+function ovPaintLive() {
+  const k = ovFeedKey();
+  document.querySelectorAll('.ov-live[data-ovlive]').forEach((el) => {
+    if (el.getAttribute('data-ovlive') === k) return;
+    el.classList.remove('live', 'manual', 'wait', 'stale', 'off');
+    el.classList.add(k);
+    el.setAttribute('data-ovlive', k);
+    el.innerHTML = '<i aria-hidden="true"></i>' + escHtml(ovLiveLabel(k));
+  });
 }
 function ovName(x) {
   const lang = (window.ML && typeof ML.lang === 'function' && ML.lang()) || 'ko';
@@ -2901,7 +2923,7 @@ function ovSetCat(k) {
 }
 function ovSetMore(v) { OV.more = !!v; ovPaintAll(); }
 
-/* 지금이 주말·야간·정규장 중 어디인지 — 카드 강조 강도와 등락 기준 문구가 여기서 갈린다 */
+/* 지금이 정규장·시간외·주말·야간 중 어디인지 — 카드 강조 강도와 등락 기준 문구가 여기서 갈린다 */
 function ovPhase() {
   const d = new Date(Date.now() + 9 * 3600 * 1000);
   const dow = d.getUTCDay(), mins = d.getUTCHours() * 60 + d.getUTCMinutes();
@@ -3361,7 +3383,7 @@ function ovVisibleItems() {
 function ovTileHtml(x) {
   const cls = dirOf(x.pct);
   const bk = ovBasisKey(x), bc = ovBasisCls(x);
-  /* v4.9.9 · 전 종목을 누르면 해외 추정가 전용 차트 시트(cat:'ovref')가 열린다 */
+  /* v4.9.9 · 전 종목을 누르면 24시간 해외가 전용 차트 시트(cat:'ovref')가 열린다 */
   const tip = ovName(x) + ' · ' + ovBasisLong(x) + ' ' + ovPctTxt(x.pct);
   return `<button class="ov-t" type="button" data-ovopen="${escAttr(x.code)}" title="${escAttr(tip)}">
       <span class="ov-n"><b>${escHtml(ovName(x))}</b><em>${escHtml(x.ex || 'FUT')}</em></span>
@@ -3435,14 +3457,14 @@ function ovCardHtml() {
     : '';
   return `<div class="ovcard${open ? '' : ' closed'}${ph.hot ? ' hot' : ''}" data-i18n-skip>
       <div class="ov-h">
-        <span class="ov-ic" aria-hidden="true">🌙</span>
-        <b class="ov-ti">${escHtml(ovTitle(ph))}</b>
+        <span class="ov-ic" aria-hidden="true">🌐</span>
+        <b class="ov-ti">${escHtml(ovTitle())}</b>
         ${mlHelpBtn('ovref')}
-        <span class="ov-ph ${ph.key}">${escHtml(ovS(ph.key))}</span>
         <button class="ov-tg" type="button" data-ovtg="1" aria-expanded="${open ? 'true' : 'false'}">${escHtml(ovS(open ? 'collapse' : 'expand'))}</button>
         <button class="capbtn ov-cap" type="button" data-ovcap="1" aria-label="${escAttr(ovS('cap'))}">${mlSvg('cam', '', 14)} ${escHtml(ovS('cap'))}</button>
       </div>
-      <div class="ov-badges"><span class="ov-badge">${escHtml(ovS('badge'))}</span><span class="ov-badge est">${escHtml(ovS(ph.weekend ? 'weekendEst' : ph.key === 'open' ? 'openEst' : 'nightEst'))}</span>${sub ? `<span class="ov-sub">${escHtml(sub)}</span>` : ''}</div>
+      <div class="ov-badges">${ovLiveChipHtml('ov-badge ov-live-badge')}<span class="ov-badge">${escHtml(ovS('badge'))}</span>${sub ? `<span class="ov-sub">${escHtml(sub)}</span>` : ''}</div>
+      <p class="ov-tagline">${escHtml(ovS('sub'))}</p>
       <p class="ov-diff" id="ovDiffFut">${escHtml(ovDiffFutTxt())}</p>
       ${n ? ovLegendHtml() : ''}
       ${mini}
@@ -3463,7 +3485,7 @@ function ovPaintAll() {
   if (typeof ovSheetOnRef === 'function') ovSheetOnRef();
   ovTileSparkSync();
 }
-/* v4.9.6 · 카드 → 국내장 openSheet 가 아니라 해외 추정가 전용 상세 차트(openOvSheet) */
+/* v4.9.6 · 카드 → 국내장 openSheet 가 아니라 24시간 해외가 전용 상세 차트(openOvSheet) */
 function ovOpenItem(code) {
   if (typeof openOvSheet === 'function') openOvSheet(code);
 }
@@ -3488,7 +3510,7 @@ function bindOv() {
 
 /* ── 📷 캡처 — 432×2.5(1080px) 다크&골드 카드 ─────────────── */
 /* ══════════════════════════════════════════════════════════════
-   v4.9.9g · 🌙 해외 추정가 캡처 카드 미니 선 그래프(스파크라인)
+   v4.9.9g · 🌙 24시간 해외가 캡처 카드 미니 선 그래프(스파크라인)
    ─ OKX 브라우저 직결 15분봉(최근 96봉=24시간) → 실패·Gate 전용 6종은 워커 /kr/overseas-candles 폴백
    ─ 동시 4개 · 짧은 타임아웃 · 메모리 캐시 5분(이미 받은 종목은 캡처가 즉시 열린다)
    ══════════════════════════════════════════════════════════════ */
@@ -3546,7 +3568,7 @@ async function ovEnsureSparks(codes) {
   await Promise.all([work(), work(), work(), work()]);
   ovSparkPaintTiles();
 }
-/* v4.9.9h · 🌙 해외 추정가 화면 타일 미니 스파크라인 — 가격 아래 24~26px · 빨강 상승/파랑 하락 · 그라데이션 + 끝점 도트 */
+/* v4.9.9h · 🌙 24시간 해외가 화면 타일 미니 스파크라인 — 가격 아래 24~26px · 빨강 상승/파랑 하락 · 그라데이션 + 끝점 도트 */
 let ovSparkSeq = 0;
 function ovSparkSvg(vals, cls, w, h) {
   if (!vals || vals.length < 2) return '';
@@ -3660,7 +3682,7 @@ function ovCapCanvas() {
   g.textAlign = 'left';
 
   /* 제목 — 골드 그라데이션 */
-  const tf = capFit(g, '🌙 ' + ovTitle(), inner, 23, 900, 14);
+  const tf = capFit(g, '🌐 ' + ovTitle(), inner, 23, 900, 14);
   g.font = '900 ' + tf.size + 'px ' + CAP_FONT;
   const tg = g.createLinearGradient(PAD, 60, PAD + 280, 84);
   tg.addColorStop(0, '#fff4d6'); tg.addColorStop(.55, '#f5c451'); tg.addColorStop(1, '#d99a2b');
@@ -3777,7 +3799,7 @@ function ovCapCanvas() {
     noteBase += extraH;
   }
 
-  /* 안내문 — ① 추정가 안내 ② 등락 기준 범례(종가·09시·24h) ③ 정규장 공식 시세 아님 */
+  /* 안내문 — ① 해외가 안내 ② 등락 기준 범례(종가·09시·24h) ③ 정규장 공식 시세 아님 */
   const noteY = noteBase + 20;
   g.fillStyle = '#8a7a57'; g.font = '600 8.9px ' + CAP_FONT;
   g.fillText(capFit(g, ovS('cardNote1'), inner, 8.9, 600, 7).text, PAD, noteY);
@@ -3830,7 +3852,7 @@ async function ovCapture(scope) {
 }
 
 /* ══════════════════════════════════════════════════════════════
-   v4.9.6 · 🌙 주말·야간 해외 추정가 24시간 캔들 차트 (cat:'ovref')
+   v4.9.6 · 🌙 24시간 해외가 (크립토) 24시간 캔들 차트 (cat:'ovref')
    ─ 요청: "주말 시세는 주말 전용 시세 차트로 안 되나? 코인 거래소 차트 있을 거 아니에요.
      종목 눌리니까 국내장 시세로 가버리는데?"
    ─ 카드의 8종을 누르면 국내장 openSheet 대신 이 시트가 열린다.
@@ -3935,7 +3957,7 @@ function ovSheetPaintHeader() {
     <div class="d-px-row"><b class="d-px ${cls}">${ovPriceTxt(V.lastC, V.unit, V.digits)}</b><span class="d-cur">${escHtml(ovUnitCur(V.unit))}</span></div>
     <div class="d-chg">
       <span class="d-chip ${cls}">${ovPctTxt(V.pct)}</span>
-      <span class="d-state ovs-state"><i></i>🌙 ${escHtml(ovS(ph.key))}</span>
+      ${ovLiveChipHtml('d-state ovs-state')}
     </div>`;
   const metaEl = $('#ovsMeta');
   if (metaEl) metaEl.innerHTML = [
@@ -4052,7 +4074,7 @@ async function ovOkxCandles(it, range, apiTf) {
     pct24h,
   };
 }
-/* 해외 추정가 캔들 — OKX 브라우저 직결 1순위 → 실패 시 워커 /kr/overseas-candles 폴백 (이미 원화 환산·KR200 은 포인트) */
+/* 24시간 해외가 캔들 — OKX 브라우저 직결 1순위 → 실패 시 워커 /kr/overseas-candles 폴백 (이미 원화 환산·KR200 은 포인트) */
 async function ovCandles(it, range) {
   const apiTf = OV_TF_API[range] || '1D';
   let j = null;
@@ -4063,9 +4085,9 @@ async function ovCandles(it, range) {
   if (!j || !j.ok || !(j.candles && j.candles.length)) {
     j = await mlApiJSON('/kr/overseas-candles?id=' + encodeURIComponent(it.key) + '&tf=' + apiTf, 15000);
   }
-  if (!j || !j.ok) throw new Error((j && (j.message || j.error)) || '해외 추정가 캔들 없음');
+  if (!j || !j.ok) throw new Error((j && (j.message || j.error)) || '24시간 해외가 캔들 없음');
   const candles = mkCandles((j.candles || []).map((x) => ({ t: num(x.t), o: num(x.o), h: num(x.h), l: num(x.l), c: num(x.c), v: num(x.v) })));
-  if (candles.length < 2) throw new Error('해외 추정가 캔들 없음');
+  if (candles.length < 2) throw new Error('24시간 해외가 캔들 없음');
   OVSH.data = j; OVSH.at = Date.now();
   const t = tfMeta(range);
   const unitMs = t.kind === 'day' ? 86400000 : t.unit;
@@ -4113,7 +4135,7 @@ function ovChartCardHtml() {
       <div class="chart-indlegend" id="indLegend"></div>
       <div class="chart-note" id="chartNote" hidden></div>
       <div class="chart" id="chartWrap">
-        <canvas id="chartCanvas" aria-label="해외 추정가 차트"></canvas>
+        <canvas id="chartCanvas" aria-label="24시간 해외가 차트"></canvas>
         <button type="button" id="chartResetFab" class="chart-reset" aria-label="차트 초기화" title="차트를 기본 상태로 되돌리기" hidden>초기화</button>
         <div class="chart-tip" id="chartTip" hidden></div>
         <div class="chart-empty" id="chartMsg" hidden></div>
@@ -4135,7 +4157,7 @@ function buildOvSheet(it) {
   $('#sheetScroll').innerHTML = `
     <div class="d-head ovs-head">
       <div class="d-title">
-        <div class="ovs-kick" data-i18n-skip><span aria-hidden="true">🌙</span> <b>${escHtml(ovTitle())}</b></div>
+        <div class="ovs-kick" data-i18n-skip><span aria-hidden="true">🌐</span> <b>${escHtml(ovTitle())}</b></div>
         <div class="d-name"><span class="d-nm">${escHtml(ovName(it))}</span><span class="ovs-warn" data-i18n-skip>${escHtml(ovS('badge'))}</span></div>
         <div class="d-sub"><span data-i18n-skip>${escHtml(it.key)}</span>${it.en && it.en !== it.ko ? ` · <span data-i18n-skip>${escHtml(it.en)}</span>` : ''} · <span class="ovs-ex" id="ovsEx" data-i18n-skip>${escHtml(ex0)}</span></div>
       </div>
@@ -4161,7 +4183,7 @@ function buildOvSheet(it) {
   bindChartCard();
   ovSheetPaintHeader();
 }
-/* 카드의 8종 → 전용 해외 추정가 상세 차트 시트 */
+/* 카드의 8종 → 전용 24시간 해외가 상세 차트 시트 */
 function openOvSheet(code) {
   const it = ovChartItem(code);
   if (!it) return;
@@ -4188,7 +4210,7 @@ function openOvSheet(code) {
   loadChart(it, CH.range);
   if (!OV.at || Date.now() - OV.at > 15000) loadOvRef();     /* 카드 값이 오래됐으면 배경에서 한 번 더 */
 }
-/* 📷 해외 추정가 차트 캡처 — 추정가 카드(ovCapCanvas)와 같은 다크&골드 432×2.5(1080px) 카드 */
+/* 📷 24시간 해외가 차트 캡처 — 해외가 카드(ovCapCanvas)와 같은 다크&골드 432×2.5(1080px) 카드 */
 function capOvChartImage(it) {
   if (!CH.candles || CH.candles.length < 2 || !CH.view) return null;
   const V = ovSheetVals();
@@ -4226,7 +4248,7 @@ function capOvChartImage(it) {
   g.textAlign = 'left';
 
   /* 제목 — 골드 그라데이션 */
-  const tf = capFit(g, '🌙 ' + ovTitle(phC), inner, 23, 900, 14);
+  const tf = capFit(g, '🌐 ' + ovTitle(), inner, 23, 900, 14);
   g.font = '900 ' + tf.size + 'px ' + CAP_FONT;
   const tg = g.createLinearGradient(PAD, 60, PAD + 280, 84);
   tg.addColorStop(0, '#fff4d6'); tg.addColorStop(.55, '#f5c451'); tg.addColorStop(1, '#d99a2b');
@@ -4261,7 +4283,7 @@ function capOvChartImage(it) {
   g.strokeStyle = 'rgba(245,196,81,0.28)'; g.lineWidth = 1; g.stroke();
   g.fillStyle = '#c9b382'; g.textAlign = 'center'; g.fillText(exTxt, x + exW / 2, nameY - 1); g.textAlign = 'left';
 
-  /* 추정가 · 기준 대비 */
+  /* 해외가 · 기준 대비 */
   const priceY = 172;
   const pTxt = ovPriceTxt(V.lastC, V.unit, V.digits);
   let ps = 27;
@@ -4699,7 +4721,7 @@ const SRC = {
   nstk:    { last:0, min:5000,  lock:false, fails:0, next:0 },   // v4.10.5 · 자동 5초 주기
   nidx:    { last:0, min:5000,  lock:false, fails:0, next:0 },   // v4.10.5 · 자동 5초 주기
   spark:   { last:0, min:120000,lock:false, fails:0, next:0 },
-  ov:      { last:0, min:30000, lock:false, fails:0, next:0 },   // v4.9.5 · 주말·야간 해외 추정가(워커 캐시 10초)
+  ov:      { last:0, min:30000, lock:false, fails:0, next:0 },   // v4.9.5 · 24시간 해외가 (크립토)(워커 캐시 10초)
   okx:     { last:0, min:30000, lock:false, fails:0, next:0 },   // v4.10.4 · OKX 현물 USDT 보조 시세(SPOT 티커 전체 · 30초)
   nxt:     { last:0, min:30000, lock:false, fails:0, next:0 },   // v4.12.17 · NXT 시장 거래대금(워커 30초 캐시 · 장외 180초)
 };
@@ -4792,7 +4814,7 @@ async function tick(force) {
   run('metals', () => loadMetals(), force);
   /* v4.8.27 · 국내 ETF 목록 — ETF 탭·⭐담은 ETF·ETF 상세 시트를 보고 있을 때만 */
   if (state.tab === 'etf' || (sheetOpen && CH.item && CH.item.cat === 'etf') || state.watch.some((id) => id.indexOf('etf_') === 0)) run('etf', () => loadEtfKr(), force);
-  /* v4.9.5 · 🌙 주말·야간 해외 추정가 — 홈·국장을 보는 동안 30초마다 */
+  /* v4.9.5 · 🌙 24시간 해외가 (크립토) — 홈·국장을 보는 동안 30초마다 */
   if (state.nav === 'home' || (state.tab === 'stk' && stkView.market === 'KR' && state.nav === 'market')) run('ov', () => loadOvRef(), force);
   /* v4.12.17 · 🤝 코스피·코스닥 NXT 거래대금 — 홈·국장을 보는 동안 30초(장외 180초)마다 */
   if (state.nav === 'home' || (state.tab === 'stk' && stkView.market === 'KR' && state.nav === 'market')) run('nxt', () => loadNxtMarket(), force);
@@ -5375,6 +5397,7 @@ function updateLiveChip() {
   if (lc) lc.className = 'live ' + cls;
   const cl = $('#coinLive');
   if (cl) cl.className = 'ws-live ' + cls;
+  try { ovPaintLive(); } catch (_) {}
 }
 
 /* ── 상세 시트 ────────────────────────────────────────── */
@@ -5413,7 +5436,7 @@ function savedRange() {
 }
 function setRange(range) {
   CH.range = range;
-  /* v4.9.6 · 해외 추정가 시트(ovref)의 주기는 국내 차트 기본 주기(ml.tf)를 덮어쓰지 않는다 */
+  /* v4.9.6 · 24시간 해외가 시트(ovref)의 주기는 국내 차트 기본 주기(ml.tf)를 덮어쓰지 않는다 */
   if (CH.item && CH.item.cat === 'ovref') LS.set('ml.ov.tf', range);
   else LS.set('ml.tf', range);
   syncTfUI();
@@ -5886,7 +5909,7 @@ function buildSheet(it) {
   };
   const jb = $('#jongtoBtn');
   if (jb) jb.onclick = () => { const u = jb.dataset.url; if (u) window.open(u, '_blank', 'noopener'); };
-  /* v4.9.6 · 차트카드 공통 바인딩은 bindChartCard() 로 추출 — 해외 추정가 시트(ovref)와 같은 코드를 쓴다 */
+  /* v4.9.6 · 차트카드 공통 바인딩은 bindChartCard() 로 추출 — 24시간 해외가 시트(ovref)와 같은 코드를 쓴다 */
   bindChartCard();
   const aiRun = $('#aiRun');
   if (aiRun) aiRun.onclick = () => runAiAnalysis();
@@ -5902,7 +5925,7 @@ function buildSheet(it) {
   else if (it.id === 'kospi200f') loadFutTrend(it);      // v4.7.1 · 코스피200 선물 오늘의 매매동향
 }
 
-/* v4.9.6 · 상세 시트 차트카드 공통 바인딩 — 국내 종목 시트(buildSheet)와 해외 추정가 시트(buildOvSheet)가 함께 쓴다.
+/* v4.9.6 · 상세 시트 차트카드 공통 바인딩 — 국내 종목 시트(buildSheet)와 24시간 해외가 시트(buildOvSheet)가 함께 쓴다.
    주기·보조지표·그리기 도구·봉/선·전체화면·초기화 버튼을 하나하나 연결하고 차트 포인터 이벤트를 붙인다. */
 function bindChartCard() {
   const tfSel = $('#tfSel');
@@ -5976,7 +5999,7 @@ function bindChartCard() {
 function updateSheet() {
   const it = CH.item;
   if (!it || !sheetOpen) return;
-  /* v4.9.6 · 해외 추정가 시트(ovref)는 국내 시트 대신 자기 헤더를 그린다 */
+  /* v4.9.6 · 24시간 해외가 시트(ovref)는 국내 시트 대신 자기 헤더를 그린다 */
   if (it.cat === 'ovref') { ovSheetPaintHeader(); return; }
   /* v4.10.4 · 코인 상세 [KRW | USDT] — USDT 선택 시 OKX 현물 시세·등락률로 그린다 */
   const usdtOn = coinUsdtOn(it);
@@ -6402,7 +6425,7 @@ function dateKeyTz(ms, tz) {
 }
 function dailyTzOf(it) {
   if (!it) return 'America/New_York';
-  /* v4.9.6 · 해외 추정가 캔들(OKX·Gate)은 09:00 KST(00:00 UTC) 일봉 경계 → KST 날짜 */
+  /* v4.9.6 · 24시간 해외가 캔들(OKX·Gate)은 09:00 KST(00:00 UTC) 일봉 경계 → KST 날짜 */
   if (it.src === 'ovref' || it.cat === 'ovref') return 'Asia/Seoul';
   if (it.src === 'coin' || it.src === 'nstk' || it.src === 'nidx') return 'Asia/Seoul';
   if (it.mk === 'KR') return 'Asia/Seoul';
@@ -7080,12 +7103,12 @@ async function chartData(it, range, force) {
     return null;
   };
   if (it.cat === 'ovref') {
-    /* v4.9.6 · 🌙 주말·야간 해외 추정가 24시간 캔들 (워커 /kr/overseas-candles)
+    /* v4.9.6 · 🌙 24시간 해외가 (크립토) 24시간 캔들 (워커 /kr/overseas-candles)
        거래소 공용 API 429 로 한 번 실패할 수 있다 — 700ms 뒤 한 번 더 시도한다 */
-    out = await tryStep((s) => ovCandles(it, range, s), '해외 추정가');
+    out = await tryStep((s) => ovCandles(it, range, s), '24시간 해외가');
     if (!out) {
       await new Promise((res) => setTimeout(res, 700));
-      out = await tryStep((s) => ovCandles(it, range, s), '해외 추정가');
+      out = await tryStep((s) => ovCandles(it, range, s), '24시간 해외가');
     }
   } else if (it.src === 'cf_kis') {
     out = await tryStep((s) => kisCandles(it, range, s), '한투 KIS');
@@ -7242,14 +7265,14 @@ function exitLandscape() { closeChartFull(); }
 function updateFsHead() {
   const it = CH.item;
   if (!it) return;
-  /* v4.9.6 · 해외 추정가 시트(ovref) 전체화면 헤더 — 추정가·등락·배지 */
+  /* v4.9.6 · 24시간 해외가 시트(ovref) 전체화면 헤더 — 해외가·등락·배지 */
   if (it.cat === 'ovref') {
     const V = ovSheetVals();
     const cls = dirOf(V.pct);
     const html = `<span class="fs-name">${escHtml(ovName(it))}</span>` +
       `<b class="fs-px ${cls}">${ovPriceTxt(V.lastC, V.unit, V.digits)}</b>` +
       `<em class="fs-chg ${cls}">${ovPctTxt(V.pct)}</em>` +
-      `<span class="fs-state ovs-state">🌙 ${escHtml(ovS('sheetEst'))}</span>` +
+      `${ovLiveChipHtml('fs-state ovs-state')}` +
       `<button class="fs-cap" type="button" data-cap="chart" aria-label="차트 캡처" title="차트 캡처">${mlSvg('cam', '', 18)}</button>`;
     for (const sel of ['#fsHeadRot', '#fsHeadPort']) { const el = $(sel); if (el) el.innerHTML = html; }
     return;
@@ -8526,7 +8549,7 @@ function applyChart(it, range, data) {
   clampView(CH.view.a, CH.view.b);
   syncResetBtn();
   syncChartHeight();
-  /* v4.9.6 · 해외 추정가 시트(ovref) — 캔들과 같은 응답으로 헤더·요약을 맞춘다 */
+  /* v4.9.6 · 24시간 해외가 시트(ovref) — 캔들과 같은 응답으로 헤더·요약을 맞춘다 */
   if (it.cat === 'ovref') {
     if (data.ovMeta) { OVSH.data = data.ovMeta; OVSH.at = Date.now(); }
     ovSheetPaintHeader();
@@ -9348,7 +9371,7 @@ function applySettings() {
   const hint = $('#refreshHint');
   if (hint) hint.textContent = isManual
     ? '수동 모드예요. 오른쪽 위 새로고침 버튼을 누를 때만 갱신돼요.'
-    : '자동 모드예요. 주식·선물·지수는 5초마다, 코인·해외 추정가는 WebSocket 실시간으로 갱신돼요.';
+    : '자동 모드예요. 주식·선물·지수는 5초마다, 코인·24시간 해외가 (크립토)는 WebSocket 실시간으로 갱신돼요.';
   LS.set(KEY.set, state.settings);
   if (sheetOpen) updateSheet();
   paint();
@@ -10237,7 +10260,7 @@ const DOCS = {
     body: `<p><b>이 앱은 정보 제공용이며 투자 권유가 아닙니다.</b></p>
 <ul>
 <li>표시되는 시세는 각 제공처의 공개 데이터로, 지연·오류·누락이 있을 수 있어요.</li>
-<li>주식·선물·지수는 5초 폴링, 코인·해외 추정가는 업비트·OKX WebSocket 실시간 기준이며 제공처 사정에 따라 지연될 수 있습니다.</li>
+<li>주식·선물·지수는 5초 폴링, 코인·24시간 해외가 (크립토)는 업비트·OKX WebSocket 실시간 기준이며 제공처 사정에 따라 지연될 수 있습니다.</li>
 <li>선물 가격은 최근월물 기준이고, 계약월·만기일은 종목 상세에서 확인할 수 있어요.</li>
 <li>기도예배당에 올린 기도 글·함께 기도와 투표는 익명 닉네임과 함께 공개 저장소(KV)에 보관되며, 사주 풀이는 재미용 참고 정보입니다.</li>
 <li>이 앱의 정보로 인한 투자 판단과 결과의 책임은 사용자 본인에게 있습니다.</li>
@@ -10300,7 +10323,25 @@ function miniCapPayload(kind) {
     const D = MKT_TREND.data; if (!D) return null;
     const mk = (nm, d) => d ? { name: nm, date: trDate(d.d), vals: [['개인', trAmt(d.p)], ['외국인', trAmt(d.f)], ['기관', trAmt(d.o)]] } : null;
     const rows = [mk('코스피', D.kospi), mk('코스닥', D.kosdaq), mk('코스피200 선물', D.fut)].filter(Boolean);
-    return rows.length ? { rows: rows } : null;
+    if (!rows.length) return null;
+    /* v4.12.18 · 캡처 카드 개편 — 거래대금 2줄 + 선택 시장 시간대별 누적 선차트 + 요약 */
+    const key = (MKT_TREND.sel === 'kosdaq' || MKT_TREND.sel === 'fut') ? MKT_TREND.sel : 'kospi';
+    const selName = key === 'fut' ? '코스피200 선물' : key === 'kosdaq' ? '코스닥' : '코스피';
+    const curD = D[key] || D.kospi || D.kosdaq || D.fut || null;
+    const rowsFor = MKT_TREND.rows[key] || (curD ? [curD] : []);
+    const rawI = MKT_TREND.intra && MKT_TREND.intra[key];
+    let pts = [];
+    try { pts = (rawI && rawI.pts && rawI.pts.length) ? trEffPts(key, rowsFor, rawI) : []; } catch (_) { pts = []; }
+    const futS = futSessionNow().s;
+    const badge = key === 'fut' ? (futS === 'day' ? '실시간' : futS === 'night' ? '야간장' : '주간장 마감')
+      : (MKT_TREND.phase === 'open' ? '실시간' : MKT_TREND.phase === 'pre' ? '장전' : '장마감');
+    return {
+      rows: rows, sel: key, selName: selName,
+      date: (curD && curD.d) ? trMMDD(curD.d) : '', badge: badge,
+      turnover: trTvPayload(),
+      chart: { pts: (pts || []).map((x) => ({ hm: String(x.hm || ''), p: x.p, f: x.f, o: x.o })), fut: key === 'fut' },
+      bars: curD ? [{ p: curD.p, f: curD.f, o: curD.o }] : [],
+    };
   }
   return null;
 }
@@ -11322,7 +11363,7 @@ function renderHome() {
   /* v4.12.10 · 자동 갱신(캘린더·뉴스)마다 renderHome 이 불려도 전광판·퀵보드는 구성이 같으면 DOM 을 다시 만들지 않는다 */
   const tkSig = HOME_TICKER.join(',');
   if (tk.dataset.sig !== tkSig) { tk.dataset.sig = tkSig; tk.innerHTML = `<div class="tk-g">${homeTickerGroup(false)}</div><div class="tk-g">${homeTickerGroup(true)}</div>`; }
-  /* v4.9.5 · 🌙 주말·야간 해외 추정가 — 글로벌 마켓 위. 첫 진입이면 데이터도 여기서 당긴다 */
+  /* v4.9.5 · 🌙 24시간 해외가 (크립토) — 글로벌 마켓 위. 첫 진입이면 데이터도 여기서 당긴다 */
   const ovh = $('#hOvWrap');
   if (ovh) {
     ovh.innerHTML = ovCardHtml();
@@ -11440,7 +11481,47 @@ function paintHome() {
    워커 `/kis/trend/market` — KIS 시장별 투자자매매동향(일별)을 1순위로, 실패·빈값이면 네이버.
    홈 카드에서 오늘(장중 시간대별) · 일별 · 주별 · 월별 그래프를 그리고 25초마다 갱신한다.
    장 마감 뒤에는 배지를 `장마감` 으로 바꿔 실시간으로 오해하지 않게 한다. */
-const MKT_TREND = { data: null, rows: {}, intra: {}, phase: '', at: 0, busy: false, err: false, sel: 'kospi', view: 'today',
+/* v4.12.18 · 시간대별 매매동향 시계열 가드 — 09:00~15:30 전체가 한 번 들어오면 짧은/불완전한 응답이
+   절대 덮어쓰지 못하게 hm 유니온 병합 + 기기 저장(localStorage). 새로고침·재진입에도 유지된다. */
+const TR_INTRA_KEY = 'ml.tr.intra.v1';
+function trIntraTodayStore() {
+  let st = null;
+  try { st = LS.get(TR_INTRA_KEY, null); } catch (_) {}
+  if (!st || typeof st !== 'object') return {};
+  const today = kstToday(), out = {};
+  for (const k of ['kospi', 'kosdaq', 'fut']) {
+    const x = st[k];
+    if (x && x.date === today && Array.isArray(x.pts) && x.pts.length) out[k] = x;
+  }
+  return out;
+}
+function trIntraUnion(a, b) {
+  const map = new Map();
+  for (const list of [a, b]) {
+    if (!Array.isArray(list)) continue;
+    for (const x of list) {
+      if (!x) continue;
+      const hm = String(x.hm || '').replace(/[^0-9]/g, '').slice(0, 4);
+      if (hm.length !== 4) continue;
+      map.set(hm, Object.assign({}, x, { hm }));
+    }
+  }
+  return Array.from(map.values()).sort((x, y) => (x.hm < y.hm ? -1 : x.hm > y.hm ? 1 : 0)).slice(-160);
+}
+function trIntraApply(key, incoming) {
+  const prev = MKT_TREND.intra && MKT_TREND.intra[key];
+  const inc = (incoming && Array.isArray(incoming.pts) && incoming.pts.length)
+    ? { date: String(incoming.date || kstToday()), src: incoming.src || '', pts: incoming.pts } : null;
+  const today = kstToday();
+  let out = null;
+  if (inc && prev && prev.date === inc.date) out = { date: prev.date, src: inc.src || prev.src || '', pts: trIntraUnion(prev.pts, inc.pts) };
+  else if (inc) out = { date: inc.date, src: inc.src || '', pts: trIntraUnion(inc.pts, []) };
+  else if (prev && prev.date === today) out = { date: prev.date, src: prev.src || '', pts: trIntraUnion(prev.pts, []) };
+  if (!out || !out.pts.length) return (prev && prev.date === today) ? prev : null;
+  try { const st = trIntraTodayStore(); st[key] = out; LS.set(TR_INTRA_KEY, st); } catch (_) {}
+  return out;
+}
+const MKT_TREND = { data: null, rows: {}, intra: trIntraTodayStore(), phase: '', at: 0, busy: false, err: false, sel: 'kospi', view: 'today',
   /* v4.8.23 · 선물 매매동향 [주간/야간/해외] + 야간 ΔOI + CFTC 포지션 */
   futMode: 'day', night: null, cftc: null, cftcSel: 'NQ', cftcAt: 0, cftcBusy: false, cftcErr: false };
 const TR_MKTS = [['kospi', '코스피', 'KOSPI'], ['kosdaq', '코스닥', 'KOSDAQ'], ['fut', '코스피200 선물', 'FUT']];
@@ -12098,8 +12179,14 @@ async function loadMktTrendRun(days) {
       if (j && j.phase) phase = j.phase;
       if (k === 'fut') { const nn = futNightNorm(j && j.night); if (nn) night = nn; }   /* v4.8.23 · 야간 ΔOI */
     });
+    /* v4.12.18 · 응답이 짧거나 비어도 이미 받은 전체 시계열을 유지(유니온 병합 + 기기 저장) */
+    const nextIntra = {};
+    for (const [k] of TR_MKTS) {
+      const m = trIntraApply(k, intra[k]);
+      if (m && m.pts.length) nextIntra[k] = m;
+    }
     if (data.kospi || data.kosdaq || data.fut) {
-      MKT_TREND.data = data; MKT_TREND.rows = rows; MKT_TREND.intra = intra;
+      MKT_TREND.data = data; MKT_TREND.rows = rows; MKT_TREND.intra = nextIntra;
       MKT_TREND.phase = phase || trPhaseLocal();
       MKT_TREND.night = night;
       MKT_TREND.at = Date.now(); ok = true;
@@ -12347,6 +12434,26 @@ function trTvInner() {
 }
 function trTurnoverHtml() {
   return `<div class="trt" id="hTurnover" data-sig="${escAttr(trTvSig())}">${trTvInner()}</div>`;
+}
+/* v4.12.18 · 캡처 카드용 거래대금 2줄 — 화면 #hTurnover 와 같은 state.krxTv·state.nxt 로 같은 숫자를 만든다 */
+function trTvPayload() {
+  const mk = (id, nmKey) => {
+    const q = state.quotes[id];
+    const pc = isNum(q && q.pc) ? pctText(q.pc) : '–';
+    const cls = isNum(q && q.pc) ? dirOf(q.pc) : 'flat';
+    const k = krxTvOf(id);
+    const n = (state.nxt && state.nxt.ok) ? state.nxt : null;
+    const nv = n ? (id === 'kospi' ? n.kospi : n.kosdaq) : NaN;
+    const kOk = !!(k && k.v > 0), nOk = !!(n && nv > 0);
+    const sameDay = !!(kOk && nOk && trTvDate(k.at) && trTvDate(k.at) === String(n.dd || ''));
+    let txt;
+    if (kOk && nOk && sameDay) txt = `KRX ${trJo(k.v)} · NXT ${trJo(nv)} → ${homeT('통합')} ${trJo(k.v + nv)}`;
+    else if (kOk) txt = `KRX ${trJo(k.v)} · ${homeT('NXT 연결 대기')}`;
+    else if (nOk) txt = `NXT ${trJo(nv)} · ${homeT('KRX 연결 대기')}`;
+    else txt = homeT('거래대금을 불러오는 중…');
+    return { name: homeT(nmKey), pct: pc, cls: cls, txt: txt };
+  };
+  return [mk('kospi', '코스피'), mk('kosdaq', '코스닥')];
 }
 function paintTurnover() {
   const box = $('#hTurnover');
@@ -12905,7 +13012,7 @@ async function loadFutTrend(it, force) {
     if (j && Array.isArray(j.rows)) MKT_TREND.rows.fut = j.rows.map((x) => ({ d: String(x.d || '').slice(0, 8), c: mktNum(x.c), p: mktNum(x.p), f: mktNum(x.f), o: mktNum(x.o) })).filter((x) => /^\d{8}$/.test(x.d));
     MKT_TREND.intra = Object.assign({}, MKT_TREND.intra || {});
     const ni = futIntraNorm(j && j.intraday);
-    if (ni && ni.pts.length) MKT_TREND.intra.fut = ni;
+    { const fm = trIntraApply('fut', ni); if (fm) MKT_TREND.intra.fut = fm; }
     const nn = futNightNorm(j && j.night);
     if (nn) MKT_TREND.night = nn;
     MKT_TREND.phase = (j && j.phase) || MKT_TREND.phase || trPhaseLocal();
@@ -16915,7 +17022,7 @@ function capSessW(ctx, text, h) {
 function capChartImage() {
   const it = CH.item;
   if (!it) return null;
-  /* v4.9.6 · 🌙 해외 추정가 차트 캡처는 추정가 전용 다름&골드 카드로 */
+  /* v4.9.6 · 🌙 24시간 해외가 차트 캡처는 해외가 전용 다크&골드 카드로 */
   if (it.cat === 'ovref') return capOvChartImage(it);
   if (!CH.candles || CH.candles.length < 2 || !CH.view) return null;
   const T = capTheme(), S = CAP.S, W = CAP.W, pad = CAP.pad, inner = W - pad * 2;
@@ -19377,28 +19484,28 @@ const ML_HELP_ITEMS = {
   },
   "ovref": {
     "ko": {
-      "t": "주말·야간 해외 추정가",
-      "one": "주말·밤에 한국 장이 닫혀 있을 때, 24시간 도는 해외 거래소 가격 × 환율로 계산한 추정치예요.",
-      "dir": "정규장 공식 시세가 아니에요! 실제 다음 거래일 시가와 다를 수 있으니 참고용으로만 보세요. 등락률 기준은 종가(직전 종가) / 09시(오늘 09시) / 24h(24시간 전) 배지를 확인하세요.",
-      "tip": "예: 주말에 삼성전자 추정가가 +2%면 월요일 시초가가 오를 분위기라는 힌트 정도로만 받아들이세요."
+      "t": "24시간 해외가 (크립토)",
+      "one": "평일·주말 24시간 돌아가는 해외 거래소 무기한 선물(OKX·Gate) 가격을 원/달러 환율로 환산한 해외가예요. 한국 장이 열리고 닫히는 것과 상관없이 24시간 움직여요.",
+      "dir": "KRX 공식 시세가 아니에요! 실제 국내 시세와 다를 수 있으니 참고용으로만 보세요. 등락률 기준은 종가(직전 국내 종가) / 09시(오늘 09시) / 24h(24시간 전) 배지를 확인하세요.",
+      "tip": "예: 주말에 삼성전자 해외가가 +2%면 월요일 시초가가 오를 분위기라는 힌트 정도로만 받아들이세요."
     },
     "en": {
-      "t": "Weekend / night overseas estimate",
-      "one": "When the Korean market is closed on weekends or at night, this is an estimate calculated from 24h overseas exchange prices × the FX rate.",
-      "dir": "It is not an official regular-session quote! It can differ from the actual next session open — use it as a reference only. Check the basis badge: Close (previous close) / 09:00 (today 09:00 KST) / 24h (24h ago).",
-      "tip": "E.g. if the Samsung Electronics estimate is +2% over the weekend, take it only as a hint that Monday may open higher."
+      "t": "24H Global (Crypto)",
+      "one": "The 24h overseas price, converted at the USD/KRW rate from perpetual futures (OKX·Gate) on overseas exchanges that trade around the clock, weekdays and weekends — regardless of whether the Korean market is open.",
+      "dir": "This is not an official KRX quote! It can differ from actual domestic prices — use it as a reference only. Check the basis badge: Close (previous Korean close) / 09:00 (today 09:00 KST) / 24h (24h ago).",
+      "tip": "E.g. if Samsung Electronics is +2% in the overseas price over the weekend, take it only as a hint that Monday may open higher."
     },
     "zh": {
-      "t": "周末·夜间海外推算价",
-      "one": "周末或夜间韩国市场休市时，用24小时交易的海外交易所价格×汇率算出的推算价。",
-      "dir": "不是正规市场的官方行情！可能与下一个交易日的实际开盘价不同，仅供参考。请注意涨跌幅基准徽章：收盘（前收盘）/ 09点（今日09:00）/ 24h（24小时前）。",
-      "tip": "例如周末三星电子推算价+2%，只能当作周一可能高开的参考线索。"
+      "t": "24小时海外价 (加密)",
+      "one": "把工作日·周末24小时运行的海外交易所永续合约(OKX·Gate)价格按韩元/美元汇率换算的海外价。无论韩国市场开市还是休市，它都24小时在动。",
+      "dir": "不是KRX官方行情！可能与实际国内价格不同，仅供参考。请注意涨跌幅基准徽章：收盘（前一国内收盘）/ 09点（今日09:00）/ 24h（24小时前）。",
+      "tip": "例如周末三星电子海外价为+2%，只能当作周一可能高开的参考线索。"
     },
     "ja": {
-      "t": "週末・夜間の海外推定価格",
-      "one": "週末や夜に韓国市場が閉まっている間、24時間動く海外取引所の価格×為替で計算した推定値です。",
-      "dir": "通常取引の公式価格ではありません！次の取引日の実際の始値とは違うこともあるので参考程度に。騰落率の基準バッジ（終値／09時／24h）も確認しましょう。",
-      "tip": "例：週末にサムスン電子の推定値が+2%なら、月曜が高く始まるかもしれないというヒント程度に。"
+      "t": "24時間海外価格 (暗号)",
+      "one": "平日・週末24時間動く海外取引所の無期限先物(OKX·Gate)の価格をウォン/ドル為替で換算した海外価格です。韓国市場の開閉に関係なく24時間動きます。",
+      "dir": "KRX 公式価格ではありません！実際の国内価格とは異なることがあるので参考程度に。騰落率の基準バッジ（終値／09時／24h）も確認しましょう。",
+      "tip": "例：週末にサムスン電子の海外価格が+2%なら、月曜が高く始まるかもしれないというヒント程度に。"
     }
   },
   "heat": {
@@ -19582,7 +19689,7 @@ const HELP_WHY = {
   vix: { ko: '미국 증시가 얼마나 출렁일지 미리 가늠하시라고 만들었어요.', en: 'To help you gauge how much US stocks might swing.', zh: '帮你提前掂量美国股市会波动多大。', ja: '米国株がどれだけ荒れそうかを先に測ってもらうために作りました。' },
   trend: { ko: '오늘 누가 사고 누가 팔았는지 챙겨 보시라고 만들었어요.', en: 'So you can see who bought and who sold today.', zh: '让你看清今天谁在买、谁在卖。', ja: '今日誰が買って誰が売ったかを確認してもらうために作りました。' },
   futclose: { ko: '주말·밤에도 다음 장 분위기를 미리 느끼시라고 만들었어요.', en: 'So you can sense the next session even on weekends and at night.', zh: '周末和夜里也能提前感受下一场的气氛。', ja: '週末や夜でも次の相場の雰囲気を先に感じてもらうために作りました。' },
-  ovref: { ko: '주말·야간에도 다음 장이 궁금하실 때 흐름을 미리 보시라고 만들었어요!', en: 'For peeking at the next session on weekends and nights when the KR market is closed!', zh: '周末、夜间韩国休市时，也能提前看看下一场的走势！', ja: '週末や夜間に韓国市場が閉まっていても次の流れを先に見てもらうために作りました！' },
+  ovref: { ko: '평일·주말 24시간 돌아가는 크립토 기반 해외가로 다음 장 흐름을 미리 보시라고 만들었어요!', en: 'A 24h crypto-based overseas price that keeps moving on weekdays and weekends — so you can preview the next session.', zh: '基于24小时加密市场的海外价，平日和周末都不停，帮你提前看下一场走势！', ja: '平日も週末も24時間動く暗号資産ベースの海外価格で、次の流れを先に見てもらうために作りました！' },
   heat: { ko: '미국 빅테크·반도체가 어디로 쏠렸는지 한 장으로 보시라고 만들었어요.', en: 'So you can see in one picture where US big tech and chips are moving.', zh: '让你一张图看清美国科技和半导体资金流向。', ja: '米国のビッグテックや半導体がどこへ動いたかを一枚で見てもらうために作りました。' },
   dram: { ko: 'D램 가격 흐름이 반도체 주식에 어떤 바람인지 느끼시라고 만들었어요.', en: 'To feel which way D램 price trends are blowing for chip stocks.', zh: '让你感受D램价格走势对半导体股票是什么风向。', ja: 'D램価格の流れが半導体株にどんな風かを感じてもらうために作りました。' },
   kimchi: { ko: '국내 코인 가격이 해외보다 얼마나 비싼지 알려 드리려고 만들었어요.', en: 'To show how much higher Korean coin prices are than overseas.', zh: '告诉你韩国币价比海外贵多少。', ja: '韓国のコイン価格が海外よりどれだけ高いかをお知らせするために作りました。' },
@@ -19647,9 +19754,9 @@ const ML_HELP_ITEMS_V4102 = {
     ['지수는 시장 전체의 분위기예요. 개별 종목 시세와 다를 수 있어요.', 'An index shows the overall market mood and may differ from individual stocks.', '指数反映整体市场气氛，可能与个股行情不同。', '指数は市場全体の雰囲気です。個別銘柄の相場とは異なることがあります。']),
   tabStk: helpItem(
     ['주식', 'Stocks', '股票', '株式'],
-    ['국내 주식부터 미국 주식, 주말 해외 추정가까지 한 곳에서 보시라고 만들었어요.', 'So you can see Korean stocks, US stocks and weekend estimates all in one place.', '让你在一处看韩国股票、美国股票和周末海外估值。', '韓国株から米国株、週末の海外推定値まで一か所で見てもらうために作りました。'],
-    ['上方 국장/미장을 고르고 시총순·거래대금·상승률로 정렬해요. 국내는 정규장 뒤 넥스트레이드(애프터마켓)까지, 미국은 프리/애프터/정규장을 표시해요. 주말·야간에는 카드의 종가/09시/24h 기준 배지를 확인해요.', 'Pick KR/US, sort by market cap, turnover or gainers. KR includes the NXT after-market; US shows pre/after/regular. On weekends check the close/09:00/24h basis badge.', '先选韩国/美国，再按市值、成交额、涨幅排序。韩国含盘后Nextrade，美国显示盘前/盘后/正规盘。周末夜间请看收盘/09时/24h基准标签。', '韓国/米国を選び、時価総額・売買代金・上昇率で並べ替え。韓国はNXTアフターマーケット、米国はプレ/アフター/通常取引を表示。週末・夜間は終値/09時/24hの基準バッジを確認しましょう。'],
-    ['주말·야간 해외 추정가는 공식 시세가 아닌 참고가예요.', 'Weekend/overnight overseas estimates are references, not official quotes.', '周末夜间海外估值为参考价，不是官方行情。', '週末・夜間の海外推定値は公式相場ではなく参考値です。']),
+    ['국내 주식부터 미국 주식, 24시간 해외가 (크립토)까지 한 곳에서 보시라고 만들었어요.', 'So you can see Korean stocks, US stocks and the 24H Global (Crypto) price all in one place.', '让你在一处看韩国股票、美国股票和24小时海外价（加密）。', '韓国株から米国株、24時間海外価格（暗号）まで一か所で見てもらうために作りました。'],
+    ['上方 국장/미장을 고르고 시총순·거래대금·상승률로 정렬해요. 국내는 정규장 뒤 넥스트레이드(애프터마켓)까지, 미국은 프리/애프터/정규장을 표시해요. 24시간 해외가 카드의 종가/09시/24h 기준 배지를 확인해요.', 'Pick KR/US, sort by market cap, turnover or gainers. KR includes the NXT after-market; US shows pre/after/regular. In the 24H Global (Crypto) card, check the close/09:00/24h basis badge.', '先选韩国/美国，再按市值、成交额、涨幅排序。韩国含盘后Nextrade，美国显示盘前/盘后/正规盘。24小时海外价卡片请看收盘/09时/24h基准标签。', '韓国/米国を選び、時価総額・売買代金・上昇率で並べ替え。韓国はNXTアフターマーケット、米国はプレ/アフター/通常取引を表示。24時間海外価格カードは終値/09時/24hの基準バッジを確認しましょう。'],
+    ['24시간 해외가 (크립토)는 KRX 공식 시세가 아닌 참고가예요.', 'The 24H Global (Crypto) price is a reference, not an official KRX quote.', '24小时海外价（加密）为参考价，不是KRX官方行情。', '24時間海外価格（暗号）はKRX公式相場ではなく参考値です。']),
   tabCoin: helpItem(
     ['암호화폐', 'Crypto', '加密货币', '暗号資産'],
     ['코인을 업비트 기준으로 한눈에 보고, 선물에서 청산이 몰릴 자리까지 챙기시라고 만들었어요.', 'So you can see coins based on Upbit and also spot where futures liquidations may pile up.', '让你按Upbit基准看币，还能看到合约清算可能集中的位置。', 'コインをUpbit基準でひと目で見て、先物で清算が溜まりそうな場所も確認してもらうために作りました。'],
@@ -19698,12 +19805,12 @@ const ML_HELP_ITEMS_V4102 = {
   setRefresh: helpItem(
     ['자동 갱신', 'Auto refresh', '自动刷新', '自動更新'],
     ['시세를 내 속도와 배터리에 맞게 보시라고 [자동 | 수동] 두 버튼만 두었어요.', 'Just two buttons — Auto or Manual — so quotes fit your pace and battery.', '只留[自动 | 手动]两个按钮，让行情刷新符合你的节奏和电量。', '相場を自分のペースと電池に合わせてもらえるよう、[自動｜手動]の2ボタンだけにしました。'],
-    ['자동은 주식·선물·지수 5초마다, 코인은 업비트·OKX WebSocket 실시간(0.1초), 해외 추정가는 OKX WebSocket 실시간으로 갱신돼요. 수동은 오른쪽 위 새로고침(↻) 버튼을 누를 때만 갱신되고, 자동 폴링도 WebSocket도 멈춰요.', 'Auto refreshes stocks, futures and indices every 5 seconds, coins live over Upbit·OKX WebSocket (0.1s) and overseas estimates over OKX WebSocket. Manual refreshes only when you tap ↻ at the top right, and stops both polling and WebSocket.', '自动模式：股票·期货·指数每5秒，币种通过Upbit·OKX WebSocket实时（0.1秒），海外估值通过OKX WebSocket实时更新。手动模式：只有按右上角刷新(↻)才更新，自动轮询和WebSocket都会停止。', '自動は株式・先物・指数を5秒ごと、コインはUpbit・OKX WebSocketでリアルタイム(0.1秒)、海外推定値はOKX WebSocketでリアルタイム更新。手動は右上の更新(↻)を押したときだけ更新され、自動ポーリングもWebSocketも止まります。'],
+    ['자동은 주식·선물·지수 5초마다, 코인은 업비트·OKX WebSocket 실시간(0.1초), 24시간 해외가 (크립토)는 OKX WebSocket 실시간으로 갱신돼요. 수동은 오른쪽 위 새로고침(↻) 버튼을 누를 때만 갱신되고, 자동 폴링도 WebSocket도 멈춰요.', 'Auto refreshes stocks, futures and indices every 5 seconds, coins live over Upbit·OKX WebSocket (0.1s) and the 24H Global (Crypto) price over OKX WebSocket. Manual refreshes only when you tap ↻ at the top right, and stops both polling and WebSocket.', '自动模式：股票·期货·指数每5秒，币种通过Upbit·OKX WebSocket实时（0.1秒），24小时海外价（加密）通过OKX WebSocket实时更新。手动模式：只有按右上角刷新(↻)才更新，自动轮询和WebSocket都会停止。', '自動は株式・先物・指数を5秒ごと、コインはUpbit・OKX WebSocketでリアルタイム(0.1秒)、24時間海外価格（暗号）はOKX WebSocketでリアルタイム更新。手動は右上の更新(↻)を押したときだけ更新され、自動ポーリングもWebSocketも止まります。'],
     ['화면을 벗어나거나 휴장이면 자동 갱신을 잠시 멈춰 배터리와 통신을 아껴요.', 'Leaving the screen or a closed market pauses auto-refresh to save battery and data.', '离开画面或休市时自动刷新会暂停，省电又省流量。', '画面を離れたときや休場のときは自動更新を一時停止して電池と通信を節約します。']),
   setData: helpItem(
     ['데이터 출처', 'Data sources', '数据来源', 'データ出典'],
     ['숫자를 믿고 보셔도 되게, 어디서 온 값인지 투명하게 적어 두었어요.', 'So you can trust the numbers, we list transparently where each value comes from.', '为了让你放心相信数字，我们透明地写明了数据出处。', '数字を信じて見てもらえるよう、どこから来た値かを透明に書いておきました。'],
-    ['국내는 네이버 금융(한국거래소), 해외는 CNBC 5초 폴링, 코인 원화는 업비트 WebSocket, 코인 USDT·해외 추정가는 OKX WebSocket 실시간, 경제 일정은 연준·BLS·한국은행 기준이에요.', 'Korea uses Naver Finance (KRX), overseas runs on CNBC 5-second polling, KRW coins stream over Upbit WebSocket, coin USDT and overseas estimates over OKX WebSocket, and economic events follow the Fed, BLS and BOK.', '国内用Naver金融(韩国交易所)，海外用CNBC 5秒轮询，韩元币价通过Upbit WebSocket实时，币种USDT与海外估值通过OKX WebSocket实时，经济日程依据美联储、BLS、韩国银行。', '国内はNaver金融(韓国取引所)、海外はCNBC 5秒ポーリング、コインのウォンはUpbit WebSocket、コインUSDTと海外推定値はOKX WebSocketでリアルタイム、経済日程はFRB・BLS・韓国銀行基準です。'],
+    ['국내는 네이버 금융(한국거래소), 해외는 CNBC 5초 폴링, 코인 원화는 업비트 WebSocket, 코인 USDT·24시간 해외가는 OKX WebSocket 실시간, 경제 일정은 연준·BLS·한국은행 기준이에요.', 'Korea uses Naver Finance (KRX), overseas runs on CNBC 5-second polling, KRW coins stream over Upbit WebSocket, coin USDT and the 24H Global (Crypto) price over OKX WebSocket, and economic events follow the Fed, BLS and BOK.', '国内用Naver金融(韩国交易所)，海外用CNBC 5秒轮询，韩元币价通过Upbit WebSocket实时，币种USDT与24小时海外价（加密）通过OKX WebSocket实时，经济日程依据美联储、BLS、韩国银行。', '国内はNaver金融(韓国取引所)、海外はCNBC 5秒ポーリング、コインのウォンはUpbit WebSocket、コインUSDTと24時間海外価格（暗号）はOKX WebSocketでリアルタイム、経済日程はFRB・BLS・韓国銀行基準です。'],
     ['시세는 참고용이에요. 투자 판단과 책임은 본인에게 있어요.', 'Quotes are for reference only. Investment decisions and responsibility are yours.', '行情仅供参考，投资判断与责任在你自己。', '相場は参考用です。投資判断と責任はご自身にあります。']),
   setDisplay: helpItem(
     ['표시 설정', 'Display settings', '显示设置', '表示設定'],
@@ -19895,7 +20002,7 @@ function init() {
   krRestoreWatch();    /* v4.8.29 · ⭐ 담은 국내 주식 정의 복원 */
   bindMarketSwipe();
   bindOrderUI();
-  bindOv();          /* v4.9.5 · 🌙 주말·야간 해외 추정가 — 캡처·접기·다시 시도·종목 열기 */
+  bindOv();          /* v4.9.5 · 🌙 24시간 해외가 (크립토) — 캡처·접기·다시 시도·종목 열기 */
   mlHelpInit();      /* v4.9.9n · ❓ 초보자용 도움말 팝오버 — 공용 바텀시트 + ? 버튼(위임) */
   ovLoadCache();     /* v4.9.5 · 지난 성공본이 있으면 먼저 그리고 새로 받는다 */
   loadCache();

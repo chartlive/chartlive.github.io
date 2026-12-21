@@ -1077,13 +1077,19 @@ async function kisMarketDaily(env, market, days) {
 async function kisMarketIntraday(env, market) {
   const M = MKT_KIS[market];
   if (!M) return null;
+  /* v4.12.18 · 시장별 투자자매매동향(시세) FHPTJ04030000 — 파라미터는 fid_input_iscd(시장 KSP/KSQ)·fid_input_iscd_2(업종 0001/1001).
+     (이전 TR FHPPG04650201 + FID_COND_MRKT_DIV_CODE=U 는 ERROR INVALID FID_COND_MRKT_DIV_CODE) */
   const r = await kisGet(env, '/uapi/domestic-stock/v1/quotations/inquire-investor-time-by-market', {
-    FID_COND_MRKT_DIV_CODE: 'U', FID_INPUT_ISCD: M.iscd, FID_INPUT_ISCD_1: M.mkt, FID_INPUT_HOUR_1: '153000',
-  }, 'FHPPG04650201', 12000);
+    fid_input_iscd: M.mkt, fid_input_iscd_2: M.iscd,
+  }, 'FHPTJ04030000', 12000);
   if (!r || r.status !== 200 || !r.json) return { pts: [], err: (r && r.text || '').slice(0, 160) };
-  const rows = investorRows(r.json).map((o) => {
+  if (String(r.json.rt_cd == null ? '0' : r.json.rt_cd) !== '0') return { pts: [], err: String(r.json.msg1 || r.json.msg_cd || '').slice(0, 160) };
+  const outs = Array.isArray(r.json.output) ? r.json.output : (r.json.output ? [r.json.output] : []);
+  const kp = kstParts();
+  const nowHm = pad2(kp.date.getUTCHours()) + pad2(kp.date.getUTCMinutes());
+  const rows = outs.map((o) => {
     const v = PB(o);
-    const hm = String(o.bsop_hour || o.stck_cntg_hour || '').replace(/[^0-9]/g, '').slice(0, 4);
+    const hm = String(o.bsop_hour || o.stck_cntg_hour || '').replace(/[^0-9]/g, '').slice(0, 4) || nowHm;
     return { hm, p: toEok(v.p), f: toEok(v.f), o: toEok(v.o) };
   }).filter((x) => /^\d{4}$/.test(x.hm));
   rows.sort((a, b) => (a.hm < b.hm ? -1 : 1));
@@ -1143,6 +1149,7 @@ async function naverMarketTrend(market) {
 async function marketTrend(env, market, days, forceIntra) {
   const M = { KOSPI: 'KOSPI', KOSDAQ: 'KOSDAQ', FUT: 'FUT' }[market] || 'KOSPI';
   const isFut = M === 'FUT';
+  const today = kstParts().ymd;
   let rows = [], src = '';
   let intra = { pts: [], src: '' };
   let kisErr = '';
@@ -1150,29 +1157,23 @@ async function marketTrend(env, market, days, forceIntra) {
     const k = await kisMarketDaily(env, M, days).catch((e) => { kisErr = String(e.message || e); return null; });
     if (k && k.rows.length) { rows = k.rows; src = 'kis'; }
     if (k && k.err) kisErr = k.err;
-    if (marketPhase() === 'open' || forceIntra) {
-      const it = await kisMarketIntraday(env, M).catch(() => null);
-      if (it && it.pts.length) intra = { pts: it.pts, src: 'kis' };
-      else if (it && it.err) intra.err = it.err;
-    }
+    /* v4.12.18 · 시간대별 누적 스냅샷 — 장중·마감 확정 구간 모두 Edge+KV 병합본을 읽는다.
+       (이전 KIS 시간대 TR FHPPG04650201 은 잘못된 TR ID 라 늘 빈 응답 → 스냅샷이 유일한 09:00~15:30 원천.
+        KIS 시세(FHPTJ04030000)는 시간대 시계열이 아닌 현재 스냅샷 1개라 intradaySnapshot 샘플의 보조 원천으로만 쓴다) */
+    const finRow = rows[0] && rows[0].d === today ? rows[0] : null;
+    const snap = await intradaySnapshot(env, M, finRow).catch(() => null);
+    const snapPts = (snap && Array.isArray(snap.pts)) ? snap.pts : [];
+    if (snapPts.length) intra = { pts: snapPts, src: 'snapshot' };
   }
   /* 네이버 — 오늘 확정치 보강 + KIS 가 비었을 때 폴백 (선물은 네이버가 1순위) */
   let nv = null;
   try { nv = await naverMarketTrend(M); } catch (_) {}
-  const today = kstParts().ymd;
   if (nv) {
     if (isFut || !rows.length) { rows = [{ d: nv.d, p: nv.p, f: nv.f, o: nv.o }]; src = 'naver'; }
     else if (nv.d && nv.d !== rows[0].d) {
       /* KIS 당일 잠정치가 비었거나 직전 영업일이면 네이버 당일 확정치로 채운다 */
       if (nv.d >= rows[0].d) { rows.unshift({ d: nv.d, p: nv.p, f: nv.f, o: nv.o, nv: 1 }); src = 'kis+naver'; }
     }
-  }
-  /* KV 스냅샷 — 시간대별 TR 이 비는 경우를 대비해 장중 값을 5분 간격으로 쌓는다
-     v4.8.22 · 장 마감 확정 구간에는 오늘 당일 행(rows[0])을 15:30 확정치로 넘겨 마지막 점을 마감 값으로 맞춘다 */
-  if (!isFut && !intra.pts.length) {
-    const finRow = rows[0] && rows[0].d === today ? rows[0] : null;
-    const snap = await intradaySnapshot(env, M, finRow).catch(() => null);
-    if (snap && snap.pts && snap.pts.length) intra = { pts: snap.pts, src: 'snapshot' };
   }
   /* v4.8.16 · 선물(FUT)도 장중 5분 꺾은선을 KV 에 누적해 내려준다 */
   if (isFut) {
@@ -1207,50 +1208,75 @@ async function trendFinalToday(market, finalRow, today) {
 }
 
 /* 장중 스냅샷 — KIS 시간대별 TR 이 없을 때 09:00~15:30 축을 채울 실데이터
-   v4.8.22 · 장 마감 확정 구간(평일 15:30~18:10)에는 15:30 확정점을 마지막 점으로 추가·갱신 */
+   v4.8.22 · 장 마감 확정 구간(평일 15:30~18:10)에는 15:30 확정점을 마지막 점으로 추가·갱신
+   v4.12.18 · 전역 KV + Edge 캐시 유니온 병합 · 크론 5분 샘플 — Cloudflare 콜로마다 따로 쌓인
+              부분 스냅샷(예: 14:30~15:30 꼬리 2~3점)이 긴 시계열을 덮어쓰던 문제 수정 */
+function trIntraUnionPts(a, b) {
+  const map = new Map();
+  for (const src of [a, b]) {
+    if (!Array.isArray(src)) continue;
+    for (const x of src) {
+      if (!x) continue;
+      const hm = String(x.hm || '').replace(/[^0-9]/g, '').slice(0, 4);
+      if (hm.length !== 4) continue;
+      map.set(hm, Object.assign({}, x, { hm }));
+    }
+  }
+  return Array.from(map.values()).sort((x, y) => (x.hm < y.hm ? -1 : x.hm > y.hm ? 1 : 0)).slice(-160);
+}
 async function intradaySnapshot(env, market, finalRow) {
   const p = kstParts();
   const today = p.ymd;
-  /* v4.8.31b · KV 다이어트 — 장중 5분 스냅샷은 Edge Cache + 메모리(v2 키)에만 누적 */
   const key = 'tr_in_v2_' + market + '_' + today;
-  let cur = null;
-  try { cur = await edgeGetJsonAny(key); } catch (_) {}
-  const st = { pts: [], at: 0, finAt: 0 };
-  if (cur && Array.isArray(cur.pts)) { st.pts = cur.pts; st.at = num(cur.at); st.finAt = num(cur.finAt); }
+  let curE = null, curK = null;
+  try { curE = await edgeGetJsonAny(key); } catch (_) {}
+  try { curK = env.KIS_KV ? await env.KIS_KV.get(key, 'json') : null; } catch (_) {}
+  /* Edge(콜로별) · KV(전역) 중 더 많은 점을 유니온으로 합친다 — 짧은 쪽이 긴 쪽을 지우지 못한다 */
+  const st = {
+    pts: trIntraUnionPts(curE && curE.pts, curK && curK.pts),
+    at: Math.max(num(curE && curE.at) || 0, num(curK && curK.at) || 0),
+    finAt: Math.max(num(curE && curE.finAt) || 0, num(curK && curK.finAt) || 0),
+  };
+  /* v4.12.18 · 전역 KV 가 비어 있으면 이 콜로의 스냅샷이라도 KV에 씨앗으로 저장(다른 콜로가 읽어 유니온) */
+  let dirty = !curK && st.pts.length > 0;
+  const save = async () => {
+    st.pts = trIntraUnionPts(st.pts);
+    try { await edgePutJson(key, st, 3 * 86400); } catch (_) {}
+    try { if (env.KIS_KV) await env.KIS_KV.put(key, JSON.stringify(st), { expirationTtl: 3 * 86400 }); } catch (_) {}
+  };
   const phase = marketPhase();
-  if (phase === 'open' && p.mins < 15 * 60 + 30 && Date.now() - st.at > 5 * 60 * 1000) {
+  if (phase === 'open' && p.mins < 15 * 60 + 30 && Date.now() - st.at > 4 * 60 * 1000) {
     try {
-      const nv = await naverMarketTrend(market);
-      if (nv && nv.d === today) {
-        const hm = pad2(p.date.getUTCHours()) + pad2(p.date.getUTCMinutes());
+      const hm = pad2(p.date.getUTCHours()) + pad2(p.date.getUTCMinutes());
+      let v = null;
+      try { const nv = await naverMarketTrend(market); if (nv && nv.d === today) v = { p: nv.p, f: nv.f, o: nv.o }; } catch (_) {}
+      if (!v) {
+        /* 네이버가 비면 KIS 시세 스냅샷(FHPTJ04030000)으로 보강 — 현재까지 누적 순매수(억원) */
+        try { const ki = await kisMarketIntraday(env, market); if (ki && ki.pts && ki.pts.length) v = { p: ki.pts[0].p, f: ki.pts[0].f, o: ki.pts[0].o }; } catch (_) {}
+      }
+      if (v) {
         const last = st.pts[st.pts.length - 1];
-        if (!last || last.hm !== hm) st.pts.push({ hm, p: nv.p, f: nv.f, o: nv.o });
-        st.at = Date.now();
-        st.pts = st.pts.slice(-100);
-        await edgePutJson(key, st, 3 * 86400);
+        if (!last || last.hm !== hm) st.pts.push({ hm, p: v.p, f: v.f, o: v.o });
+        st.at = Date.now(); dirty = true;
       }
     } catch (_) {}
   } else if (phase !== 'weekend' && closeFinalWindow(p)) {
-    /* v4.8.22 · 장 마감 확정(15:30) — 15:30 확정점(hm '1530')을 마지막 점으로.
-       이미 있는 점과 같으면 쓰지 않고, 값이 바뀐 경우에도 60초에 한 번만 KV 쓰기(무료 쓰기 한도 보호) */
+    /* v4.8.22 · 장 마감 확정(15:30) — 15:30 확정점(hm '1530')을 마지막 점으로. 60초에 한 번만 저장.
+       v4.12.18 · 스냅샷이 비어 있어도 확정점은 반드시 저장한다. */
     const fin = await trendFinalToday(market, finalRow, today);
     if (fin) {
       const kept = st.pts.filter((x) => /^\d{4}$/.test(String(x.hm)) && String(x.hm) <= '1530');
-      const trimmed = kept.length !== st.pts.length;
-      st.pts = kept;
-      if (st.pts.length) {
-        const last = st.pts[st.pts.length - 1];
-        const same = last.hm === '1530' && last.p === fin.p && last.f === fin.f && last.o === fin.o;
-        if (!same && (trimmed || Date.now() - num(st.finAt) > 60000)) {
-          const pt = { hm: '1530', p: fin.p, f: fin.f, o: fin.o };
-          if (last.hm === '1530') st.pts[st.pts.length - 1] = pt; else st.pts.push(pt);
-          st.at = Date.now(); st.finAt = Date.now();
-          st.pts = st.pts.slice(-100);
-          try { await edgePutJson(key, st, 3 * 86400); } catch (_) {}
-        }
+      if (kept.length !== st.pts.length) { st.pts = kept; dirty = true; }
+      const last = st.pts[st.pts.length - 1];
+      const same = !!(last && last.hm === '1530' && last.p === fin.p && last.f === fin.f && last.o === fin.o);
+      if (!same && (dirty || Date.now() - st.finAt > 60000)) {
+        const pt = { hm: '1530', p: fin.p, f: fin.f, o: fin.o };
+        if (last && last.hm === '1530') st.pts[st.pts.length - 1] = pt; else st.pts.push(pt);
+        st.at = Date.now(); st.finAt = Date.now(); dirty = true;
       }
     }
   }
+  if (dirty) await save();
   return st;
 }
 
@@ -7394,7 +7420,7 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders() });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.9.25', site: '4.12.17', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.9.26', site: '4.12.18', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           kv: !!env.KIS_KV, ai: !!env.AI, aiModel: AI_OK_MODEL || '', aiPromptVer: AI_PROMPT_VER, gemini: geminiKeys(env).length, plazaAdmin: !!env.PLAZA_ADMIN_PIN,
           feats: ['hangang', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'translate', 'ai/chat', 'share', 'report/daily', 'report/live', 'report/list', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'investing/calendar', 'investing/futures', 'investing/candles', 'kis/trend/market', 'nxt/market'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
@@ -7806,8 +7832,8 @@ export default {
           out.daily.sample = rowsArr[0];
         }
         const r2 = await kisGet(env, '/uapi/domestic-stock/v1/quotations/inquire-investor-time-by-market', {
-          FID_COND_MRKT_DIV_CODE: 'U', FID_INPUT_ISCD: M.iscd, FID_INPUT_ISCD_1: M.mkt, FID_INPUT_HOUR_1: '153000',
-        }, 'FHPPG04650201', 12000);
+          fid_input_iscd: M.mkt, fid_input_iscd_2: M.iscd,
+        }, 'FHPTJ04030000', 12000);
         out.intra = { status: r2.status, text: (r2.text || '').slice(0, 2000) };
         if (r2.json) {
           const a = investorRows(r2.json);
@@ -8479,6 +8505,14 @@ export default {
       /* v4.8.23 · 야간선물 미결제(ΔOI) 수급 — 야간장(18:00~06:00 KST)이면 5분마다 누적 */
       try {
         if (futNightWindow(p).on) await futNightUpdate(env);
+      } catch (_) {}
+      /* v4.12.18 · 장중 5분 스냅샷 — 크론(5분)이 KOSPI·KOSDAQ 시간대별 누적 순매수를 전역 KV에 빠짐없이 누적 */
+      try {
+        if (marketPhase() === 'open' && p.mins < 15 * 60 + 30) {
+          for (const mk of ['KOSPI', 'KOSDAQ']) {
+            try { await intradaySnapshot(env, mk, null); } catch (_) {}
+          }
+        }
       } catch (_) {}
       /* v4.8.22 · 장 마감 확정 구간(평일 15:30~16:10) — 코스피·코스닥 스냅샷 15:30 확정점을 크론이 한 번 더 보강 */
       try {

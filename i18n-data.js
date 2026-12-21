@@ -453,7 +453,7 @@ window.ML_I18N_DATA = {
     ['5초', '5s', '5秒', '5秒'],
     ['10초', '10s', '10秒', '10秒'],
     ['수동 모드예요. 오른쪽 위 새로고침 버튼을 누를 때만 갱신돼요.', 'Manual mode: quotes refresh only when you press the refresh button at the top right.', '手动模式：只有按右上角的刷新按钮才会更新。', '手動モードです。右上の更新ボタンを押したときだけ更新されます。'],
-    ['자동 모드예요. 주식·선물·지수는 5초마다, 코인·해외 추정가는 WebSocket 실시간으로 갱신돼요.', 'Auto mode: stocks, futures and indices update every 5s, while coins and overseas estimates stream live over WebSocket.', '自动模式：股票·期货·指数每5秒更新，币种与海外估值为WebSocket实时更新。', '自動モード：株式・先物・指数は5秒ごと、コインと海外推定値はWebSocketでリアルタイム更新です。'],
+    ['자동 모드예요. 주식·선물·지수는 5초마다, 코인·24시간 해외가 (크립토)는 WebSocket 실시간으로 갱신돼요.', 'Auto mode: stocks, futures and indices update every 5s, while coins and the 24H Global (Crypto) price stream live over WebSocket.', '自动模式：股票·期货·指数每5秒更新，币种与24小时海外价（加密）为WebSocket实时更新。', '自動モード：株式・先物・指数は5秒ごと、コインと24時間海外価格（暗号）はWebSocketでリアルタイム更新です。'],
     ['수동 모드', 'Manual mode', '手动模式', '手動モード'],
     ['수동 갱신으로 바꿨어요', 'Switched to manual refresh', '已切换为手动刷新', '手動更新に切り替えました'],
     ['수동 모드로 바꿨어요 · 오른쪽 위 ↻ 를 누를 때만 갱신돼요', 'Switched to manual mode — quotes update only when you tap ↻ at the top right', '已切换为手动模式 — 只有按右上角↻才会更新', '手動モードに切り替えました — 右上の↻を押したときだけ更新します'],
@@ -478,7 +478,7 @@ window.ML_I18N_DATA = {
     ['CNBC Quote · 5초 폴링', 'CNBC Quote · 5s polling', 'CNBC Quote · 5秒轮询', 'CNBC Quote · 5秒ポーリング'],
     ['코인 원화', 'Crypto (KRW)', '加密货币（韩元）', '暗号資産（ウォン）'],
     ['업비트 WebSocket 실시간', 'Upbit WebSocket live', 'Upbit WebSocket实时', 'Upbit WebSocketリアルタイム'],
-    ['코인 USDT · 해외 추정가', 'Coin USDT & overseas estimates', '币种USDT·海外估值', 'コインUSDT・海外推定値'],
+    ['코인 USDT · 24시간 해외가 (크립토)', 'Coin USDT & 24H Global (Crypto)', '币种USDT·24小时海外价(加密)', 'コインUSDT・24時間海外価格(暗号)'],
     ['OKX WebSocket 실시간', 'OKX WebSocket live', 'OKX WebSocket实时', 'OKX WebSocketリアルタイム'],
     ['코인 달러', 'Crypto (USD)', '加密货币（美元）', '暗号資産（ドル）'],
     ['코인베이스', 'Coinbase', 'Coinbase', 'Coinbase'],
@@ -728,7 +728,7 @@ window.ML_I18N_DATA = {
     ['문의: 앱을 설치한 사용자 본인이 직접 관리합니다.', 'Contact: the app is self-managed by the person who installed it.', '咨询：由安装应用的用户本人自行管理。', 'お問い合わせ：アプリをインストールした本人が管理します。'],
     ['이 앱은 정보 제공용이며 투자 권유가 아닙니다.', 'This app is for information only and is not investment advice.', '本应用仅供信息参考，并非投资建议。', 'このアプリは情報提供用であり、投資勧誘ではありません。'],
     ['표시되는 시세는 각 제공처의 공개 데이터로, 지연·오류·누락이 있을 수 있어요.', 'Quotes come from each provider public data and may be delayed, wrong or missing.', '显示的行情来自各提供方的公开数据，可能存在延迟、错误或缺失。', '表示される相場は各提供元の公開データで、遅延・誤り・欠落があり得ます。'],
-    ['주식·선물·지수는 5초 폴링, 코인·해외 추정가는 업비트·OKX WebSocket 실시간 기준이며 제공처 사정에 따라 지연될 수 있습니다.', 'Stocks, futures and indices poll every 5s; coins and overseas estimates use Upbit and OKX WebSocket live data — delays depend on the provider.', '股票·期货·指数每5秒轮询，币种与海外估值基于Upbit·OKX WebSocket实时数据，可能因提供方情况而延迟。', '株式・先物・指数は5秒ポーリング、コインと海外推定値はUpbit・OKX WebSocketのリアルタイム基準で、提供元の事情により遅延する場合があります。'],
+    ['주식·선물·지수는 5초 폴링, 코인·24시간 해외가 (크립토)는 업비트·OKX WebSocket 실시간 기준이며 제공처 사정에 따라 지연될 수 있습니다.', 'Stocks, futures and indices poll every 5s; coins and the 24H Global (Crypto) price use Upbit and OKX WebSocket live data — delays depend on the provider.', '股票·期货·指数每5秒轮询，币种与24小时海外价（加密）基于Upbit·OKX WebSocket实时数据，可能因提供方情况而延迟。', '株式・先物・指数は5秒ポーリング、コインと24時間海外価格（暗号）はUpbit・OKX WebSocketのリアルタイム基準で、提供元の事情により遅延する場合があります。'],
     ['선물 가격은 최근월물 기준이고, 계약월·만기일은 종목 상세에서 확인할 수 있어요.', 'Futures prices use the front month; the contract month and expiry are shown in the symbol detail.', '期货价格为最近月合约，合约月份与到期日可在标的信息中确认。', '先物価格は直近限月基準で、限月・満期日は銘柄詳細で確認できます。'],
     ['포트폴리오 평가금액·수익률은 입력한 평단가와 현재 시세·환율로 계산한 참고값입니다. 세금·수수료·환전 수수료는 반영하지 않았어요.', 'Portfolio value and return are estimates from your average price and current quotes/FX. Taxes, fees and conversion costs are not included.', '投资组合评估金额与收益率是按输入的均价和当前行情·汇率计算的参考值，未计入税费、手续费与换汇费用。', 'ポートフォリオの評価額・収益率は入力した平均単価と現在の相場・為替で計算した参考値です。税金・手数料・両替手数料は含みません。'],
     ['이 앱의 정보로 인한 투자 판단과 결과의 책임은 사용자 본인에게 있습니다.', 'Investment decisions and outcomes based on this app are your own responsibility.', '因本应用信息所作的投资判断与结果由用户本人负责。', '本アプリの情報による投資判断と結果の責任はユーザー本人にあります。'],
@@ -988,7 +988,7 @@ window.ML_I18N_DATA = {
     ['배당락', 'Ex-dividend', '除息', '配当落ち'],
     ['이전 달', 'Previous month', '上个月', '前の月'],
     ['다음 달', 'Next month', '下个月', '次の月'],
-    /* ── v4.9.9 · 🌙 해외 추정가 카테고리 칩 4개국어 라벨 ── */
+    /* ── v4.9.9 · 🌙 24시간 해외가 카테고리 칩 4개국어 라벨 ── */
     ['지수·ETF', 'Index·ETF', '指数·ETF', '指数・ETF'],
     ['카테고리 선택', 'Choose category', '选择分类', 'カテゴリ選択'],
     ['포인트', 'Points', '点位', 'ポイント'],
@@ -996,16 +996,16 @@ window.ML_I18N_DATA = {
     ['UTC 0시 기준', 'vs 00:00 UTC', '较UTC 0点', 'UTC 0時基準'],
     ['24시간 전 대비', 'vs 24h ago', '较24小时前', '24時間前比'],
     ['외 {n}종 더', '+{n} more', '另有{n}项', '他{n}銘柄'],
-    /* ── v4.9.9k · 🌙 해외 추정가 종목별 기준 배지(종가·09시·24h) · 범례 4개국어 ── */
+    /* ── v4.9.9k · 🌙 24시간 해외가 종목별 기준 배지(종가·09시·24h) · 범례 4개국어 ── */
     ['09시', '09:00', '09点', '09時'],
     ['직전 국내 종가 대비', 'vs previous Korean close', '较前一国内收盘', '前回の国内終値比'],
     ['오늘 09시(UTC 0시) 대비', 'vs today 09:00 KST (00:00 UTC)', '较今日09:00(UTC 0点)', '本日09時(UTC 0時)比'],
     ['직전 종가', 'previous close', '前收盘', '前回終値'],
     ['등락률 기준 안내', 'Change basis legend', '涨跌幅基准说明', '騰落率の基準案内'],
-    ['종가=직전 종가 · 09시=오늘 09시 · 24h=24시간 전', 'Close=prev close · 09:00=today 09:00 KST · 24h=24h ago', '收盘=前收盘 · 09点=今日09:00 · 24h=24小时前', '終値=前回終値 · 09時=本日09:00 · 24h=24時間前'],    /* ── v4.11.4 · 추천 관심종목 · 주말 해외 추정 · 이상값 · 휴장 배지 ── */
+    ['종가=직전 종가 · 09시=오늘 09시 · 24h=24시간 전', 'Close=prev close · 09:00=today 09:00 KST · 24h=24h ago', '收盘=前收盘 · 09点=今日09:00 · 24h=24小时前', '終値=前回終値 · 09時=本日09:00 · 24h=24時間前'],    /* ── v4.11.4 · 추천 관심종목 · 이상값 · 휴장 배지 ── */
     ['⭐ 추천 관심종목', '⭐ Recommended watchlist', '⭐ 推荐自选', '⭐ おすすめウォッチ'],
     ['추천 관심종목', 'Recommended watchlist', '推荐自选', 'おすすめウォッチ'],
-    ['주말 해외 추정', 'Weekend overseas estimate', '周末海外推算', '週末海外推定'],
+    ['24시간 해외가 (크립토)', '24H Global (Crypto)', '24小时海外价 (加密)', '24時間海外価格 (暗号)'],
     ['이상값 괴리', 'Outlier · off-peg', '异常值·偏离', '異常値・乖離'],
     ['이상값', 'Outlier', '异常值', '異常値'],
     ['정식 오픈 배너를 다시 보지 않아요', 'This launch banner will not be shown again', '不再显示正式上线横幅', '正式オープンのバナーを再表示しません'],
