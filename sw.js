@@ -250,8 +250,9 @@
  * v4.12.8: 🔎 SEO 풀세팅 — title·description 개편(야간선물·나스닥 선물) · Organization(logo·sameAs X·YouTube·Facebook)+WebSite+WebApplication+SiteNavigationElement JSON-LD · about.html AboutPage+FAQPage(7문항) JSON-LD·본문 FAQ · about 7대 공간 정정 · twitter:site/creator · robots Daumoa·Bingbot 허용 · sitemap 쿼리 7개 제거·lastmod 12-21 · og-share.png 740KB→283KB(화질 유지) · 전 ?v= 쿼리 4.12.8 · 캐시 ml-v4.12.8.
  * v4.12.9: 🎞️ 루나·레오 멀티 클립 모션 시퀀서 — calm(차분)·idle(인사)·talk(설명) 3클립을 더블 버퍼 video 2장 교차 페이드 0.35s로 자연 전환(가중치 calm 60%·talk 22%·idle 18% · 같은 클립 연속 0) · 루나↔레오 전환 시 인사(idle) 먼저 · 질문/답변·장 보고 클릭 시 talk · 트레이딩룸 리액션 연동 · 첫 화면 calm 즉시, 나머지 2클립 idle 백그라운드 preload · 3D 홀로그램도 2패널 교차 페이드 + 방 나갈 때 video 2장·VideoTexture 전부 pause/dispose · 🐛 {name} 치환 누락(말 걸기)·모바일 키보드(visualViewport) 채팅 가림·헤더 2줄 중복·🤖 이모지 정리·3D 라벨 겹침 수정 · 전 ?v= 쿼리 4.12.9 · 캐시 ml-v4.12.9.
  * v4.12.10: 🔎 CFD 라벨 정확화(S&P500 (US 500 · CFD)·나스닥100 (US TECH 100 · CFD) — 3월물·선물 표기 제거, '인베스팅닷컴 CFD 기준 · HH:MM:SS' 출처·시각) · 📈 종목 AI 추세선 비관통 접선 + 장기/중기/단기 최대 3선 + 돌파 표시 · '20일선 기울기 보합' 오표기 수정(단일 판정) · 주식·코인 목록 초성 검색 · 전역 검색 ✕ 지우기→닫기 · 홈·목록 카드 pointer 위임(자동 갱신 중 클릭 유실 0) · 코인 검색+시총순/상승률/하락률/거래대금 정렬 · 모바일 탭 페이드 힌트 · 전 ?v= 쿼리 4.12.10 · 캐시 ml-v4.12.10.
+ * v4.12.11: 🎞️ 루나·레오 10초 심리스 무한 루프 — 기본 대기 상태는 seamless 1개(assets/luna-seamless.mp4·leo-seamless.mp4 · 9.21s · 0.8s 크로스페이드 · 무음)만 loop 재생(임의 타이머 전환·점프 컷 0) · 질문 입력·AI 답변·장 보고 클릭·댄스 리액션 때만 talk 클립을 0.5s 페이드인 오버레이로 1회 재생 후 ended 시 0.5s 페이드아웃 복귀 · 홈 히어로 + 트레이딩룸 3D 홀로그램 공통 · 방 나갈 때 pause+src 제거+VideoTexture dispose · prefers-reduced-motion 포스터 유지 · 전 ?v= 쿼리 4.12.11 · 캐시 ml-v4.12.11.
  */
-const VERSION = 'ml-v4.12.10';
+const VERSION = 'ml-v4.12.11';
 const SHELL = [
   './',
   './index.html',
@@ -282,6 +283,8 @@ const SHELL = [
   './assets/luna-talk.mp4',
   './assets/leo-calm.mp4',
   './assets/leo-talk.mp4',
+  './assets/luna-seamless.mp4',
+  './assets/leo-seamless.mp4',
   './icons/icon-16.png',
   './icons/icon-32.png',
   './icons/icon-48.png',

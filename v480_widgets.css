@@ -2283,9 +2283,11 @@ html.acon-lock, html.acon-lock body{ overflow:hidden; }
   box-shadow:0 0 0 1px rgba(255,214,130,.42), 0 6px 16px rgba(0,0,0,.4), 0 0 16px rgba(111,232,255,.22);
 }
 .w480-ai-lv video, .w480-ai-lv img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:top center; }
-/* v4.12.9 · 멀티 클립 더블 버퍼 — <video> 2장 교차 페이드 0.35s(흰 화면·깜빡임 0) */
-.w480-ai-lv .w480-ai-lvid{ opacity:0; transition:opacity .35s ease; }
+/* v4.12.11 · 심리스 무한 루프 베이스 + talk 오버레이 — 0.5s 페이드인/아웃 */
+.w480-ai-lv .w480-ai-lvid{ opacity:0; transition:opacity .5s ease; }
 .w480-ai-lv .w480-ai-lvid.on{ opacity:1; }
+.w480-ai-lv .w480-ai-lseam{ z-index:1; }
+.w480-ai-lv .w480-ai-ltalk{ z-index:2; }
 .w480-ai-lv::after{ content:''; position:absolute; inset:0; pointer-events:none; background:linear-gradient(180deg, rgba(11,17,30,0) 58%, rgba(11,17,30,.78) 100%); }
 .w480-ai-lv .w480-ai-limg{ display:none; }
 @media (prefers-reduced-motion: reduce){

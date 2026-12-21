@@ -45,7 +45,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '4.12.10';
+  const VERSION = '4.12.11';
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
   /* ── 전역 ctx ─────────────────────────────────────────── */
@@ -56,30 +56,22 @@
      홈 AI 증시비서 카드 · 트레이딩룸 3D 홀로그램 · 터치 시트 · 말풍선 이름까지 전부 이 값을 따라간다 */
   const AI_ASSIST_LS = 'ml_ai_assistant';
   function aiAssistGet() { try { const v = localStorage.getItem(AI_ASSIST_LS); return v === 'leo' ? 'leo' : 'luna'; } catch (_) { return 'luna'; } }
-  /* ══ v4.12.9 · 🎞️ 멀티 클립 모션 시퀀서 자산 — calm(차분한 호흡·눈깜빡) · idle(인사) · talk(설명·끄덕임) ══ */
-  const AI_CLIPS = {
-    luna: { calm: 'assets/luna-calm.mp4', idle: 'assets/luna-idle.mp4', talk: 'assets/luna-talk.mp4' },
-    leo: { calm: 'assets/leo-calm.mp4', idle: 'assets/leo-idle.mp4', talk: 'assets/leo-talk.mp4' },
+  /* ══ v4.12.11 · 🎞️ 심리스 무한 루프 자산 — 기본 대기 상태는 seamless 하나만 loop 재생,
+     talk 클립은 질문 입력·AI 답변·장 보고 클릭·댄스 리액션 때만 0.5s 페이드인 오버레이로 1회 재생 후 ended 시 복귀 ══ */
+  const AI_SEAMLESS = {
+    luna: 'assets/luna-seamless.mp4',
+    leo: 'assets/leo-seamless.mp4',
   };
-  /* 불러오기 가중치: calm 60% · talk 22% · idle 18% (바로 앞 클립은 제외 → 같은 클립 2번 연속 0)
-     유지 시간 calm 6.0s · talk 3.6s · idle 3.4s 와 함께 실제 시간 점유 ≈ 60% / 22% / 18% 로 맞춘다 */
-  const AI_CLIP_W = { calm: 0.60, talk: 0.22, idle: 0.18 };
-  const AI_CLIP_HOLD = { calm: 6.0, talk: 3.6, idle: 3.4 };
-  const AI_CLIP_KINDS = ['calm', 'idle', 'talk'];
-  const AI_CLIP_FADE_MS = 350;   /* 교차 페이드 0.35s (CSS .w480-ai-lvid transition 과 동일) */
-  function aiClipNext(prev) {
-    const ks = AI_CLIP_KINDS.filter((k) => k !== prev);
-    let sum = 0; ks.forEach((k) => { sum += AI_CLIP_W[k]; });
-    let r = Math.random() * sum;
-    for (let i = 0; i < ks.length; i++) { r -= AI_CLIP_W[ks[i]]; if (r <= 0) return ks[i]; }
-    return ks[ks.length - 1];
-  }
-  function aiClipHold(kind) { return (AI_CLIP_HOLD[kind] || 4.0) * (0.92 + Math.random() * 0.16); }   /* ±8% 지터로 살아있는 리듬 */
+  const AI_TALK = {
+    luna: 'assets/luna-talk.mp4',
+    leo: 'assets/leo-talk.mp4',
+  };
+  const AI_FADE_MS = 500;   /* talk 오버레이 페이드인/아웃 0.5s (CSS .w480-ai-lvid transition 과 동일) */
   function aiAssistCfg(kind) {
     kind = kind === 'leo' ? 'leo' : 'luna';
     return kind === 'leo'
-      ? { kind: 'leo', nameKey: 'leoPersonName', video: 'assets/leo-idle.mp4', poster: 'assets/leo-poster.webp', clips: AI_CLIPS.leo }
-      : { kind: 'luna', nameKey: 'lunaPersonName', video: 'assets/luna-idle.mp4', poster: 'assets/luna-poster.webp', clips: AI_CLIPS.luna };
+      ? { kind: 'leo', nameKey: 'leoPersonName', seamless: AI_SEAMLESS.leo, talk: AI_TALK.leo, poster: 'assets/leo-poster.webp' }
+      : { kind: 'luna', nameKey: 'lunaPersonName', seamless: AI_SEAMLESS.luna, talk: AI_TALK.luna, poster: 'assets/luna-poster.webp' };
   }
   function aiAssistSet(kind) {
     kind = kind === 'leo' ? 'leo' : 'luna';
@@ -2929,11 +2921,11 @@
         <button type="button" class="ml-help-btn" data-help="aiBrief" aria-label="${esc(T('helpAria'))}">?</button>
         <span class="w480-live${aiLiveInfo().cls}"><i></i>${esc(aiLiveInfo().txt)}</span>
       </div>
-      <!-- v4.12.9 · AI 비서 실사 모션 멀티 클립 히어로 — calm(차분)·idle(인사)·talk(설명) 더블 버퍼 교차 페이드 -->
+      <!-- v4.12.11 · AI 비서 심리스 무한 루프 히어로 — 기본은 seamless 1개 loop 재생, talk 는 상호작용 때만 0.5s 페이드인 1회 → ended 시 페이드아웃 복귀 -->
       <div class="w480-ai-luna">
-        <div class="w480-ai-lv" data-clip="calm">
-          <video class="w480-ai-lvid on" data-slot="0" src="${esc(initAssist.clips.calm)}?v=${VERSION}" poster="${esc(initAssist.poster)}?v=${VERSION}" autoplay loop muted playsinline preload="auto" disablepictureinpicture></video>
-          <video class="w480-ai-lvid" data-slot="1" muted loop playsinline preload="none" disablepictureinpicture></video>
+        <div class="w480-ai-lv" data-clip="seamless">
+          <video class="w480-ai-lvid w480-ai-lseam on" data-slot="0" data-clip="${esc(initAssist.seamless)}?v=${VERSION}" src="${esc(initAssist.seamless)}?v=${VERSION}" poster="${esc(initAssist.poster)}?v=${VERSION}" autoplay loop muted playsinline preload="auto" disablepictureinpicture></video>
+          <video class="w480-ai-lvid w480-ai-ltalk" data-slot="1" muted playsinline preload="none" disablepictureinpicture></video>
           <img class="w480-ai-limg" src="${esc(initAssist.poster)}?v=${VERSION}" alt="" aria-hidden="true" loading="lazy" />
         </div>
         <div class="w480-ai-ltx">
@@ -2958,127 +2950,126 @@
     const input = form.querySelector('input');
 
     /* ══ v4.12.6 · 🤖 AI 비서 선택(루나↔레오) — 이름·영상·홀로그램 동기화 ══
-       v4.12.9 · 🎞️ 멀티 클립 모션 시퀀서 — calm·idle·talk 3클립을 <video> 2장 더블 버퍼로 교차 페이드 0.35s */
+       v4.12.11 · 🎞️ 심리스 무한 루프 — 기본은 seamless 1개 loop 재생, talk 오버레이만 0.5s 페이드인 1회 → ended 시 복귀 */
     const aiLvEl = root.querySelector('.w480-ai-lv');
     const aiLvids = Array.prototype.slice.call(root.querySelectorAll('.w480-ai-lvid'));
+    const aiLseam = aiLvids[0];   /* 기본 심리스 무한 루프 (loop) */
+    const aiLtalk = aiLvids[1];   /* talk 오버레이 — loop 없음, 1회 재생 */
     const aiLimg = root.querySelector('.w480-ai-limg');
     const aiLname = root.querySelector('.w480-ai-lname');
     const aiHdTitle = root.querySelector('.w480-hd-t b');
     const aiPickBtns = Array.prototype.slice.call(root.querySelectorAll('.w480-ai-lpb'));
     let curAssist = initAssist.kind;
     function aiReducedMotion() { try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (_) { return false; } }
-    const AI_SEQ = { active: 0, kind: 'calm', fading: false, holdUntil: 0, next: '', trans: 0, log: [], warm: {}, timers: [], interval: 0, disposed: false };
+    const AI_SEQ = { kind: 'seamless', trans: 0, log: ['seamless'], warm: {}, timers: [], disposed: false,
+      talk: { active: false, ending: false, plays: 0, ends: 0, at: 0, fades: 0, fadeAt: 0, begin: 0, timer: 0, fallback: 0 } };
     try { root.__aiSeq = AI_SEQ; } catch (_) {}
     function aiSeqNow() { try { return (window.performance && performance.now) ? performance.now() : Date.now(); } catch (_) { return Date.now(); } }
-    function aiSeqUrl(cfg, kind) { return (cfg.clips && cfg.clips[kind] ? cfg.clips[kind] : cfg.video) + '?v=' + VERSION; }
-    function aiSeqLoad(video, url, play, poster) {
-      if (!video) return;
+    function aiSeqUrl(cfg, kind) { return (kind === 'talk' ? cfg.talk : cfg.seamless) + '?v=' + VERSION; }
+    function aiSeqLog(kind) { AI_SEQ.log.push(kind); if (AI_SEQ.log.length > 40) AI_SEQ.log.shift(); }
+    /* 기본 심리스 영상 — loop 유지, 소스가 다를 때만 교체 */
+    function aiHeroSeamless(cfg, force) {
+      if (!aiLseam) return;
+      const url = aiSeqUrl(cfg, 'seamless');
       try {
-        if (video.getAttribute('data-clip') !== url) {
-          video.pause();
-          video.preload = 'auto';
-          if (poster) video.setAttribute('poster', poster);
-          video.setAttribute('data-clip', url);
-          video.src = url;
-          try { video.load(); } catch (_) {}
+        aiLseam.loop = true; aiLseam.muted = true;
+        if (force || aiLseam.getAttribute('data-clip') !== url || !aiLseam.getAttribute('src')) {
+          aiLseam.setAttribute('data-clip', url);
+          aiLseam.preload = 'auto';
+          aiLseam.src = url;
+          try { aiLseam.load(); } catch (_) {}
         }
-        if (play) { video.muted = true; const p = video.play && video.play(); if (p && p.catch) p.catch(function () {}); }
+        if (aiLseam.paused) { const p = aiLseam.play && aiLseam.play(); if (p && p.catch) p.catch(function () {}); }
       } catch (_) {}
     }
-    /* 유휴 시간에 나머지 클립을 백그라운드 preload — 모바일 데이터 절약: 첫 화면은 calm 즉시, 나머지 2개는 idle */
+    /* talk 클립은 유휴 시간에 미리 받아 둔다 — 첫 마디부터 바로 부드럽게 페이드인 */
     function aiSeqWarm(cfg) {
-      if (AI_SEQ.disposed || aiReducedMotion()) return;
-      AI_CLIP_KINDS.forEach(function (k) {
-        if (k === AI_SEQ.kind) return;
-        const tagKey = cfg.kind + '|' + k;
-        if (AI_SEQ.warm[k] === tagKey) return;
-        AI_SEQ.warm[k] = tagKey;
-        try {
-          const w = document.createElement('video');
-          w.className = 'w480-ai-warm'; w.preload = 'auto'; w.muted = true; w.playsInline = true;
-          w.setAttribute('muted', ''); w.setAttribute('playsinline', ''); w.setAttribute('disablepictureinpicture', '');
-          w.style.cssText = 'position:absolute;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;';
-          w.src = aiSeqUrl(cfg, k);
-          root.appendChild(w);
-          const drop = function () { try { w.pause(); w.removeAttribute('src'); w.load(); if (w.parentNode) w.parentNode.removeChild(w); } catch (_) {} };
-          w.addEventListener('loadeddata', drop);
-          setTimeout(drop, 9000);
-          try { w.load(); } catch (_) {}
-        } catch (_) {}
-      });
+      if (AI_SEQ.disposed || aiReducedMotion() || !aiLtalk) return;
+      if (AI_SEQ.talk.active) return;
+      const url = aiSeqUrl(cfg, 'talk');
+      const tag = cfg.kind + '|' + url;
+      if (AI_SEQ.warm.talk === tag) return;
+      AI_SEQ.warm.talk = tag;
+      try {
+        aiLtalk.loop = false; aiLtalk.muted = true;
+        aiLtalk.preload = 'auto';
+        aiLtalk.setAttribute('data-clip', url);
+        aiLtalk.src = url;
+        try { aiLtalk.load(); } catch (_) {}
+      } catch (_) {}
     }
-    function aiSeqStart(kind, holdEnd) {
-      if (AI_SEQ.disposed || aiReducedMotion()) return;
-      if (kind !== 'calm' && kind !== 'idle' && kind !== 'talk') kind = 'talk';
-      const now = aiSeqNow();
-      const curV = aiLvids[AI_SEQ.active];
-      if (kind === AI_SEQ.kind && !AI_SEQ.fading && curV && !curV.paused) { AI_SEQ.holdUntil = Math.max(AI_SEQ.holdUntil, holdEnd); return; }
+    function aiTalkAbort() {
+      clearTimeout(AI_SEQ.talk.begin); clearTimeout(AI_SEQ.talk.timer); clearTimeout(AI_SEQ.talk.fallback);
+      AI_SEQ.talk.active = false; AI_SEQ.talk.ending = false;
+      try { if (aiLtalk) { aiLtalk.classList.remove('on'); aiLtalk.pause(); } } catch (_) {}
+      AI_SEQ.kind = 'seamless';
+      try { if (aiLvEl) aiLvEl.setAttribute('data-clip', 'seamless'); } catch (_) {}
+    }
+    /* 상호작용(질문 입력·AI 답변·장 보고·댄스) → talk 클립 0.5s 페이드인 1회 재생 */
+    function aiSeqTalk() {
+      if (AI_SEQ.disposed || aiReducedMotion() || !aiLtalk || !aiLseam) return;
+      if (AI_SEQ.talk.active && !AI_SEQ.talk.ending) return;   /* 이미 말하는 중이면 유지 */
       const cfg = aiAssistCfg(curAssist);
-      const from = AI_SEQ.active, to = 1 - from;
-      const vFrom = aiLvids[from], vTo = aiLvids[to];
-      if (!vTo) return;
-      try { vTo.style.zIndex = '2'; if (vFrom) vFrom.style.zIndex = '1'; } catch (_) {}
-      /* 들어오는 영상이 프레임 준비되면(또는 최대 0.42s 뒤) 부드럽게 교차 페이드 — 흰 화면·깜빡임 0 */
-      let started = false;
-      const begin = function () { if (started || AI_SEQ.disposed) return; started = true; try { vTo.classList.add('on'); vFrom.classList.remove('on'); } catch (_) {} };
-      if (vTo.getAttribute('data-clip') === aiSeqUrl(cfg, kind) && vTo.readyState >= 2) {
-        aiSeqLoad(vTo, aiSeqUrl(cfg, kind), true, cfg.poster + '?v=' + VERSION);
-        begin();
-      } else {
-        aiSeqLoad(vTo, aiSeqUrl(cfg, kind), true, cfg.poster + '?v=' + VERSION);
-        try { vTo.addEventListener('loadeddata', begin, { once: true }); vTo.addEventListener('playing', begin, { once: true }); } catch (_) {}
-        AI_SEQ.timers.push(setTimeout(begin, 420));
-      }
-      AI_SEQ.fading = true;
-      AI_SEQ.active = to; AI_SEQ.kind = kind; AI_SEQ.trans++;
-      AI_SEQ.log.push(kind); if (AI_SEQ.log.length > 40) AI_SEQ.log.shift();
-      AI_SEQ.next = aiClipNext(kind);
-      AI_SEQ.holdUntil = holdEnd;
-      try { if (aiLvEl) aiLvEl.setAttribute('data-clip', kind); } catch (_) {}
-      /* 페이드(0.35s)가 끝나면 나가는 영상은 정지, 스페어 슬롯은 다음 예측 클립을 미리 로드 */
-      AI_SEQ.timers.push(setTimeout(function () {
-        AI_SEQ.fading = false;
+      const url = aiSeqUrl(cfg, 'talk');
+      const now = aiSeqNow();
+      clearTimeout(AI_SEQ.talk.begin); clearTimeout(AI_SEQ.talk.timer); clearTimeout(AI_SEQ.talk.fallback);
+      try {
+        aiLtalk.loop = false; aiLtalk.muted = true; aiLtalk.preload = 'auto';
+        if (aiLtalk.getAttribute('data-clip') !== url || !aiLtalk.getAttribute('src')) {
+          aiLtalk.setAttribute('data-clip', url);
+          aiLtalk.src = url;
+          try { aiLtalk.load(); } catch (_) {}
+        }
+        try { aiLtalk.currentTime = 0; } catch (_) {}
+        AI_SEQ.talk.active = true; AI_SEQ.talk.ending = false; AI_SEQ.talk.at = now; AI_SEQ.talk.plays++;
+        AI_SEQ.kind = 'talk'; AI_SEQ.trans++; aiSeqLog('talk');
+        try { if (aiLvEl) aiLvEl.setAttribute('data-clip', 'talk'); } catch (_) {}
+        const begin = function () {
+          if (AI_SEQ.disposed || !AI_SEQ.talk.active || AI_SEQ.talk.ending) return;
+          try { aiLtalk.classList.add('on'); } catch (_) {}
+          AI_SEQ.talk.fades++; AI_SEQ.talk.fadeAt = aiSeqNow();
+          try {
+            const p = aiLtalk.play();
+            if (p && p.catch) p.catch(function () { try { if (AI_SEQ.talk.active) aiSeqTalkEnd(); } catch (_) {} });
+          } catch (_) { try { aiSeqTalkEnd(); } catch (_) {} }
+        };
+        if (aiLtalk.readyState >= 2) begin();
+        else {
+          try { aiLtalk.addEventListener('loadeddata', begin, { once: true }); } catch (_) {}
+          AI_SEQ.talk.begin = setTimeout(begin, 400);
+        }
+        AI_SEQ.talk.fallback = setTimeout(function () { try { if (AI_SEQ.talk.active) aiSeqTalkEnd(); } catch (_) {} }, 7000);
+      } catch (_) {}
+    }
+    /* talk 1회 재생 종료(ended) → 0.5s 페이드아웃 후 심리스 루프로 복귀 (심리스는 계속 loop 재생 중) */
+    function aiSeqTalkEnd() {
+      if (AI_SEQ.disposed || !AI_SEQ.talk.active || AI_SEQ.talk.ending) return;
+      AI_SEQ.talk.ending = true; AI_SEQ.talk.ends = aiSeqNow();
+      clearTimeout(AI_SEQ.talk.fallback);
+      try { aiLtalk.classList.remove('on'); } catch (_) {}
+      AI_SEQ.kind = 'seamless'; aiSeqLog('seamless');
+      try { if (aiLvEl) aiLvEl.setAttribute('data-clip', 'seamless'); } catch (_) {}
+      AI_SEQ.talk.timer = setTimeout(function () {
         if (AI_SEQ.disposed) return;
-        try { if (from !== AI_SEQ.active && vFrom) vFrom.pause(); } catch (_) {}
-        const cfg2 = aiAssistCfg(curAssist);
-        const nx = aiClipNext(AI_SEQ.kind);
-        AI_SEQ.next = nx;
-        const spare = aiLvids[1 - AI_SEQ.active];
-        if (spare) aiSeqLoad(spare, aiSeqUrl(cfg2, nx), false, cfg2.poster + '?v=' + VERSION);
-      }, AI_CLIP_FADE_MS + 40));
+        AI_SEQ.talk.active = false; AI_SEQ.talk.ending = false;
+        try { aiLtalk.pause(); try { aiLtalk.currentTime = 0; } catch (_) {} } catch (_) {}
+      }, AI_FADE_MS + 60);
     }
-    function aiSeqTick() {
-      if (AI_SEQ.disposed) return;
-      if (aiReducedMotion()) { aiLvids.forEach(function (v) { try { v.pause(); } catch (_) {} }); return; }
-      const cur = aiLvids[AI_SEQ.active];
-      if (cur) { try { if (cur.paused) { cur.muted = true; const p = cur.play && cur.play(); if (p && p.catch) p.catch(function () {}); } } catch (_) {} }
-      const now = aiSeqNow();
-      if (!AI_SEQ.fading && now >= AI_SEQ.holdUntil) {
-        const kind = (AI_SEQ.next && AI_SEQ.next !== AI_SEQ.kind) ? AI_SEQ.next : aiClipNext(AI_SEQ.kind);
-        aiSeqStart(kind, now + aiClipHold(kind) * 1000);
-      }
+    if (aiLtalk) {
+      try {
+        aiLtalk.loop = false;
+        aiLtalk.addEventListener('ended', aiSeqTalkEnd);
+      } catch (_) {}
     }
-    function aiSeqSet(kind, holdMs) {
-      if (AI_SEQ.disposed || aiReducedMotion()) return;
-      const now = aiSeqNow();
-      const hold = Math.max(1200, holdMs || 2800);
-      aiSeqStart(kind, now + AI_CLIP_FADE_MS + hold);
-    }
-    /* 초기: 첫 클립 calm 즉시 · 나머지 클립은 유휴 시간에 백그라운드 preload */
-    AI_SEQ.active = 0; AI_SEQ.kind = 'calm';
-    AI_SEQ.holdUntil = aiSeqNow() + aiClipHold('calm') * 1000;
-    AI_SEQ.next = aiClipNext('calm');
-    AI_SEQ.interval = setInterval(aiSeqTick, 220);
+    /* 초기: 기본 심리스 루프가 계속 재생 · talk 는 유휴 시간에 백그라운드 preload (임의 타이머 전환·점프 컷 0건) */
     try {
       const warmAt = function () {
         if (AI_SEQ.disposed || aiReducedMotion()) return;
-        const cfg = aiAssistCfg(curAssist);
-        aiSeqWarm(cfg);
-        const s1 = aiLvids[1];
-        if (s1) aiSeqLoad(s1, aiSeqUrl(cfg, AI_SEQ.next), false, cfg.poster + '?v=' + VERSION);
+        aiHeroSeamless(aiAssistCfg(curAssist));
+        aiSeqWarm(aiAssistCfg(curAssist));
       };
-      if (window.requestIdleCallback) window.requestIdleCallback(warmAt, { timeout: 3000 }); else setTimeout(warmAt, 1500);
-    } catch (_) { setTimeout(function () { try { aiSeqWarm(aiAssistCfg(curAssist)); } catch (_) {} }, 1500); }
+      if (window.requestIdleCallback) window.requestIdleCallback(warmAt, { timeout: 3000 }); else setTimeout(warmAt, 1200);
+    } catch (_) { setTimeout(function () { try { aiSeqWarm(aiAssistCfg(curAssist)); } catch (_) {} }, 1200); }
 
     function applyAiAssist(kind, force) {
       const cfg = aiAssistCfg(kind === undefined ? aiAssistGet() : kind);
@@ -3093,11 +3084,14 @@
       try {
         if (aiReducedMotion()) { aiLvids.forEach(function (v) { try { v.pause(); } catch (_) {} }); }
         else if (!force && prevKind && prevKind !== cfg.kind) {
-          /* [루나 | 레오] 전환 → 새 인사의 인사(idle) 클립 먼저 재생 후 자연 흐름 */
-          AI_SEQ.kind = '';
-          AI_SEQ.next = aiClipNext('idle');
-          aiSeqStart('idle', aiSeqNow() + AI_CLIP_FADE_MS + 2400);
+          /* [루나 | 레오] 전환 → talk 오버레이 정리 후 새 인물의 심리스 루프로 교체 */
+          aiTalkAbort();
+          AI_SEQ.warm.talk = '';
+          try { aiLtalk.removeAttribute('data-clip'); aiLtalk.removeAttribute('src'); aiLtalk.load(); } catch (_) {}
+          aiHeroSeamless(cfg, true);
           aiSeqWarm(cfg);
+        } else if (force) {
+          aiHeroSeamless(cfg);
         }
       } catch (_) {}
       aiPickBtns.forEach(function (b) { const on = b.getAttribute('data-assist') === cfg.kind; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
@@ -3136,7 +3130,7 @@
       const text = String(q || '').trim();
       if (!text) return;
       const my = ++seq;
-      try { aiSeqSet('talk', 6000); } catch (_) {}   /* v4.12.9 · 질문·답변 중 talk(설명) 클립 우선 */
+      try { aiSeqTalk(); } catch (_) {}   /* v4.12.11 · 질문·답변 중 talk 오버레이 1회 재생 → ended 시 심리스 복귀 */
       bubble('me', `<span>${esc(text)}</span>`);
       /* v4.8.2 · 타이핑 인디케이터 — 2.5초가 넘으면 문구가 '실시간 데이터 모으는 중'으로 바뀐다 */
       const wait = bubble('ai on', `<span class="w480-dots"><i></i><i></i><i></i></span><em>${esc(T('aiThink'))}</em>`);
@@ -3162,15 +3156,15 @@
       wait.innerHTML = ans.html + `<div class="w480-a-foot"><span>${esc(ans.foot || '')}</span>${btn}</div>`;
       const d = wait.querySelector('[data-code]');
       if (d) d.addEventListener('click', () => openDetail(d.getAttribute('data-code')));
-      try { aiSeqSet('talk', 3600); } catch (_) {}
+      try { aiSeqTalk(); } catch (_) {}
       log.scrollTop = log.scrollHeight;
       input.value = '';
     }
     form.addEventListener('submit', (e) => { e.preventDefault(); ask(input.value); });
-    /* v4.12.9 · 질문 입력 시작 → talk(설명) 클립 */
+    /* v4.12.11 · 질문 입력 시작 → talk 오버레이 1회 재생 */
     try {
-      input.addEventListener('focus', () => { try { aiSeqSet('talk', 4200); } catch (_) {} });
-      input.addEventListener('input', () => { try { aiSeqSet('talk', 4800); } catch (_) {} });
+      input.addEventListener('focus', () => { try { aiSeqTalk(); } catch (_) {} });
+      input.addEventListener('input', () => { try { aiSeqTalk(); } catch (_) {} });
     } catch (_) {}
     /* 일부 웹뷰(PWA·인앱 브라우저)는 폼 기본 제출을 막는다 — 버튼·엔터를 직접 받아둔다 */
     form.querySelector('button').addEventListener('click', (e) => { e.preventDefault(); ask(input.value); });
@@ -3190,9 +3184,8 @@
       },
       destroy() {
         try { window.removeEventListener('ml:assistant-change', onAiAssistEvt); } catch (_) {}
-        try { AI_SEQ.disposed = true; clearInterval(AI_SEQ.interval); AI_SEQ.timers.forEach((t) => clearTimeout(t)); } catch (_) {}
+        try { AI_SEQ.disposed = true; clearTimeout(AI_SEQ.talk.begin); clearTimeout(AI_SEQ.talk.timer); clearTimeout(AI_SEQ.talk.fallback); AI_SEQ.timers.forEach((t) => clearTimeout(t)); } catch (_) {}
         try { aiLvids.forEach((v) => { try { v.pause(); v.removeAttribute('src'); v.load(); } catch (_) {} }); } catch (_) {}
-        try { root.querySelectorAll('.w480-ai-warm').forEach((w) => { try { w.pause(); w.removeAttribute('src'); w.load(); w.remove(); } catch (_) {} }); } catch (_) {}
         root.remove();
       },
     };
@@ -4142,10 +4135,14 @@
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.12.10';
+  const NOTICE_LATEST = '4.12.11';
   const NOTICE_LS = 'ml.noticeReadVer';
   /* v4.12.1 · 📢 공지사항 간소화 — 버전마다 큰 소식 2~4줄만, 쉬운 말로(개발 용어 0) · 4개국어 [한국어, English, 中文, 日本語] */
   const NOTICES = [
+    { ver: "v4.12.11", date: "2026.12.21", t: ["🎞️ AI 비서 루나·레오가 끊김 없이 매끄럽게 — 질문할 때만 말하는 모션", "🎞️ Luna & Leo move seamlessly — talking motion only when you ask", "🎞️ AI助手露娜·莱奥动作更顺畅 — 只有提问时才切换讲解动作", "🎞️ AIアシスタントのルナ・レオがなめらかに — 質問したときだけ話すモーション"], it: [
+      ["루나·레오가 10초짜리 한 동작을 끊김 없이 이어 재생해서, 진짜 아나운서처럼 계속 자연스럽게 움직여요. 가만히 있을 때는 화면이 갑자기 바뀌지 않아요.", "Luna and Leo now play one 10-second motion in a seamless loop, so they keep moving naturally like a real anchor. When idle, the video never suddenly jumps.", "露娜和莱奥会把10秒的动作无缝衔接循环播放，像真正的主播一样持续自然移动。静置时画面不会突然切换。", "ルナとレオは10秒の動きを途切れなくつなげてループ再生するので、本物のアナウンサーのように自然に動き続けます。待機中に映像が急に切り替わることはありません。"],
+      ["질문을 입력하거나 답변을 기다릴 때, 장 보고를 누를 때, 댄스 리액션을 누를 때만 잠깐 말하는 모습으로 부드럽게 바뀌었다가 다시 돌아와요.", "Only when you type a question, wait for an answer, tap the market brief or the dance reaction does it smoothly switch to the talking motion — then it returns.", "只有在输入问题、等待回答、点击行情播报或舞蹈反应时，才会平滑切换为讲解动作，然后恢复原状。", "質問を入力したとき、回答を待つとき、相場ブリーフやダンスのリアクションを押したときだけ、なめらかに話す動きへ切り替わり、また戻ります。"],
+    ] },
     { ver: "v4.12.10", date: "2026.12.21", t: ["🔎 미국 지수 CFD 표기 정리 · 종목 AI 추세선 개선 · 검색·코인 정렬 편의", "🔎 Clearer US index CFD labels · better AI trend lines · easier search & coin sorting", "🔎 美股指数CFD标注更清楚 · AI趋势线改进 · 搜索与币种排序更方便", "🔎 米国指数CFDの表記を整理 · AIトレンドライン改善 · 検索・コイン並び替えの利便性"], it: [
       ["S&P500·나스닥100 은 선물이 아니라 인베스팅닷컴 CFD 기준임을 이름·출처·기준 시각까지 분명히 적었어요. 종목 AI 차트의 추세선은 캔들을 뚫지 않는 바깥 접선으로 다시 그리고, 돌파되면 돌파 지점에서 멈춰 '돌파'를 표시해요.", "S&P500 and Nasdaq 100 are now clearly labeled as Investing.com CFDs, not futures, with source and quote time. AI trend lines are redrawn as non-penetrating outer tangents and stop at the breakout point with a Breakout tag.", "S&P500、纳斯达克100已明确标注为Investing.com CFD（非期货）并附来源与时间。AI图表的趋势线改为不穿越K线的外侧切线，突破时在突破点停止并标注“突破”。", "S&P500・ナスダック100は先物ではなくInvesting.com CFD基準であることを名称・出所・基準時刻まで明記しました。AIチャートのトレンドラインはローソク足を突き抜けない外側の接線に引き直し、ブレイク時はその地点で止めて「ブレイク」と表示します。"],
       ["주식·코인 목록에서 초성 검색이 되고 코인은 시총순·상승률·하락률·거래대금으로 정렬할 수 있어요. 전역 검색 ✕ 는 검색어를 지운 뒤 한 번 더 누르면 닫히고, 자동 갱신 중에도 카드가 첫 클릭에 열려요.", "Korean initial search now works in stock and coin lists, and coins can be sorted by market cap, gainers, losers and turnover. The global search ✕ clears the text first and closes on a second tap; cards open on the first tap even while data refreshes.", "股票与币种列表支持韩文初声搜索，币种可按市值、涨幅、跌幅、成交额排序。全局搜索✕先清空文字，再点一次关闭；自动刷新时卡片也能一次点击打开。", "株式・コイン一覧で初声検索ができ、コインは時価総額順・上昇率・下落率・売買代金で並べ替えられます。全体検索の✕は文字を消したあと、もう一度押すと閉じます。自動更新中でもカードは1回のタップで開きます。"],
@@ -12517,7 +12514,7 @@
 
   /* ══════════════════════════════════════════════════════════════════
      v4.12.6 · 🤖 트레이딩룸 AI 비서 '루나(LUNA)' — 실사 홀로그램 (아이보리 트위드 투피스)
-     assets/luna-idle.mp4(480×854 · 105KB · 무음 루프) → VideoTexture 곡면 홀로그램 패널
+     assets/luna-seamless.mp4(480×854 · 9.21s · 무음 심리스 루프, v4.12.11) → VideoTexture 곡면 홀로그램 패널
      · 알파 마스크로 가장자리·상하를 부드럽게 지워 사각 스티커 느낌 0
      · 골드·시안 네온 프레임 + 발광 베이스 + 빛기둥 + 떠다니는 홀로그램 차트 + 발밑 링
      · 포스터 폴백(영상 첫 프레임 전 · prefers-reduced-motion) · 동전(던지기) · 하트(리액션)
@@ -12583,27 +12580,31 @@
     const panelMesh = new THREE.Mesh(arcGeo(PANEL.R, PANEL.H, -PANEL.ARC / 2, PANEL.ARC / 2), panelMat);
     panelMesh.position.set(0, PANEL.CY, 0); panelMesh.renderOrder = 4; float.add(panelMesh);
 
-    /* ══ v4.12.9 · 🎞️ 멀티 클립 모션 시퀀서 — calm(차분)·idle(인사)·talk(설명) 3클립 더블 버퍼 교차 페이드 ══
-       · 곡면 패널 2장(같은 알파 마스크) + <video> 2장 → 0.35s 교차 페이드(흰 화면·깜빡임 0)
-       · 첫 클립 calm 즉시 재생 / 스페어는 다음 예측 클립 + 나머지 클립을 유휴 시간에 미리 받아 둔다
+    /* ══ v4.12.11 · 🎞️ 3D 홀로그램 심리스 무한 루프 — 기본은 seamless 1개(loop)만 계속 재생 ══
+       · 곡면 패널 2장(같은 알파 마스크): slot0 = 심리스 루프 베이스(항상 opacity 1) · slot1 = talk 오버레이(loop 없음)
+       · talk 는 질문 입력·AI 답변·장 보고 클릭·댄스 리액션 때만 0.5s 페이드인 1회 재생 → ended 시 0.5s 페이드아웃 복귀
        · 방을 나가면 두 <video> 모두 pause + src 제거 + VideoTexture 2개·재질 dispose */
-    const CLIP_FADE = 0.35;
+    const CLIP_FADE = 0.5;
     let lunaDisposed = false;
     const slots = [0, 1].map((i) => {
-      if (i === 0) return { i: 0, mat: panelMat, mesh: panelMesh, video: null, tex: null, kind: '', ready: false };
+      if (i === 0) return { i: 0, role: 'seamless', mat: panelMat, mesh: panelMesh, video: null, tex: null, kind: 'seamless', ready: false };
       const m = basMat({ map: posterTex, alphaMap: maskTex, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
       const mesh = new THREE.Mesh(arcGeo(PANEL.R, PANEL.H, -PANEL.ARC / 2, PANEL.ARC / 2), m);
-      mesh.position.set(0, PANEL.CY, 0); mesh.renderOrder = 4; float.add(mesh);
-      return { i: 1, mat: m, mesh: mesh, video: null, tex: null, kind: '', ready: false };
+      mesh.position.set(0, PANEL.CY, 0); mesh.renderOrder = 5; float.add(mesh);
+      return { i: 1, role: 'talk', mat: m, mesh: mesh, video: null, tex: null, kind: '', ready: false };
     });
     const vhost = o2.videoHost || document.body;
-    const WARM = {};
-    function clipUrl(kind) { return (curCfg.clips && curCfg.clips[kind] ? curCfg.clips[kind] : curCfg.video) + '?v=' + VERSION; }
+    const SEQ = { kind: 'seamless', trans: 0, log: ['seamless'], fade: null, talk: { active: false, ending: false, plays: 0, ends: 0, at: 0, fallback: 0 } };
+    function seqLog(kind) { SEQ.log.push(kind); if (SEQ.log.length > 40) SEQ.log.shift(); }
+    function clipUrl(kind) { return (kind === 'talk' ? curCfg.talk : curCfg.seamless) + '?v=' + VERSION; }
+    function seqNow() { try { return (window.performance && performance.now) ? performance.now() : Date.now(); } catch (_) { return Date.now(); } }
     function makeSlotVideo(slot) {
       try {
         const video = document.createElement('video');
         video.className = 'w480-tr3-vidsrc';
-        video.muted = true; video.defaultMuted = true; video.loop = true; video.playsInline = true;
+        video.muted = true; video.defaultMuted = true; video.playsInline = true;
+        video.loop = slot.role === 'seamless';   /* 기본 심리스만 loop — talk 오버레이는 1회 재생 */
+        if (video.loop) video.setAttribute('loop', '');
         video.setAttribute('muted', ''); video.setAttribute('playsinline', ''); video.setAttribute('webkit-playsinline', '');
         video.setAttribute('disablepictureinpicture', '');
         video.preload = 'auto';
@@ -12618,123 +12619,116 @@
           try {
             if (video.videoWidth > 0) {
               slot.ready = true;
-              /* 현재 보이는 슬롯이면 첫 프레임이 준비된 즉시 VideoTexture 로 교체(포스터 폴백 → 영상) */
-              if (SEQ.active === slot.i && slot.tex && slot.mat.map !== slot.tex) { slot.mat.map = slot.tex; slot.mat.needsUpdate = true; }
+              if (slot.tex && slot.mat.map !== slot.tex) { slot.mat.map = slot.tex; slot.mat.needsUpdate = true; }
             }
           } catch (_) {}
         };
         video.addEventListener('loadeddata', markReady);
         video.addEventListener('canplay', markReady);
         video.addEventListener('playing', markReady);
+        if (slot.role === 'talk') video.addEventListener('ended', onTalkEnded);
         return video;
       } catch (_) { slot.video = null; slot.tex = null; return null; }
     }
-    const SEQ = { active: 0, kind: 'calm', fade: null, holdUntil: 0, next: 'talk', trans: 0, log: [] };
-    if (!RM) { makeSlotVideo(slots[0]); makeSlotVideo(slots[1]); }
-    function seqNow() { try { return (window.performance && performance.now) ? performance.now() : Date.now(); } catch (_) { return Date.now(); } }
     function slotPlay(slot) { try { if (!slot || !slot.video) return; const p = slot.video.play(); if (p && p.catch) p.catch(() => {}); } catch (_) {} }
     function slotLoad(slot, kind, play) {
       if (!slot || !slot.video) return;
       try {
+        let changed = false;
         if (slot.kind !== kind || !slot.video.getAttribute('src')) {
           slot.video.pause();
           slot.video.poster = curCfg.poster + '?v=' + VERSION;
+          slot.video.loop = slot.role === 'seamless';
           slot.video.src = clipUrl(kind);
+          slot.kind = kind; slot.ready = false; changed = true;
           try { slot.video.load(); } catch (_) {}
         }
-        slot.kind = kind; slot.ready = !!(slot.video.videoWidth > 0);
+        if (!changed) slot.ready = !!(slot.video.videoWidth > 0);
         if (slot.ready && slot.tex) { try { if (slot.mat.map !== slot.tex) { slot.mat.map = slot.tex; slot.mat.needsUpdate = true; } } catch (_) {} }
-        if (play) slotPlay(slot);
+        if (play) {
+          if (kind === 'talk') { try { slot.video.currentTime = 0; } catch (_) {} }
+          slotPlay(slot);
+        }
       } catch (_) {}
     }
-    function slotPreload(slot, kind) {
-      if (!slot || !slot.video) return;
-      if (slot.kind === kind && (slot.ready || slot.video.readyState >= 2)) return;
-      try {
-        slot.video.pause();
-        slot.kind = kind; slot.ready = false;
-        slot.video.poster = curCfg.poster + '?v=' + VERSION;
-        slot.video.src = clipUrl(kind);
-        try { slot.video.load(); } catch (_) {}
-      } catch (_) {}
-    }
-    /* 유휴 시간에 나머지 클립을 백그라운드 preload — 임시 <video> 가 HTTP 캐시를 데워 둔 뒤 스스로 정리 */
+    /* 유휴 시간에 talk 클립을 미리 받아 둔다(심리스는 이미 재생 중) */
     function warmClips() {
-      if (RM) return;
+      if (RM || lunaDisposed || !slots[1] || !slots[1].video) return;
       const run = () => {
-        if (RM || lunaDisposed) return;
-        AI_CLIP_KINDS.forEach((k) => {
-          if (k === SEQ.kind) return;
-          if (WARM[k] && WARM[k].assist === curCfg.kind) return;
-          try {
-            const w = document.createElement('video');
-            w.className = 'w480-tr3-vidsrc w480-tr3-warm'; w.muted = true; w.preload = 'auto'; w.playsInline = true;
-            w.setAttribute('muted', ''); w.setAttribute('playsinline', ''); w.setAttribute('disablepictureinpicture', '');
-            w.assist = curCfg.kind; w.src = clipUrl(k);
-            vhost.appendChild(w);
-            const drop = () => { try { w.pause(); w.removeAttribute('src'); w.load(); if (w.parentNode) w.parentNode.removeChild(w); } catch (_) {} if (WARM[k] === w) delete WARM[k]; };
-            w.addEventListener('loadeddata', drop);
-            setTimeout(drop, 9000);
-            WARM[k] = w;
-            try { w.load(); } catch (_) {}
-          } catch (_) {}
-        });
+        if (RM || lunaDisposed || SEQ.talk.active) return;
+        if (slots[1].kind === 'talk' && slots[1].video.getAttribute('src')) return;
+        try {
+          slots[1].video.pause();
+          slots[1].kind = 'talk'; slots[1].ready = false;
+          slots[1].video.poster = curCfg.poster + '?v=' + VERSION;
+          slots[1].video.src = clipUrl('talk');
+          try { slots[1].video.load(); } catch (_) {}
+        } catch (_) {}
       };
-      try { if (window.requestIdleCallback) window.requestIdleCallback(run, { timeout: 3000 }); else setTimeout(run, 1500); } catch (_) { try { setTimeout(run, 1500); } catch (_) {} }
+      try { if (window.requestIdleCallback) window.requestIdleCallback(run, { timeout: 3000 }); else setTimeout(run, 1200); } catch (_) { setTimeout(run, 1200); }
     }
-    function startClip(kind, holdEndMs) {
-      if (RM || lunaDisposed || !slots[0].video) return;
+    /* talk 0.5s 페이드인 1회 재생 → ended 시 0.5s 페이드아웃 복귀 (심리스 베이스는 계속 loop 재생 중) */
+    function startTalk() {
+      if (RM || lunaDisposed || !slots[0].video || !slots[1] || !slots[1].video) return;
+      if (SEQ.talk.active && !SEQ.talk.ending) return;   /* 이미 말하는 중이면 유지 */
       const now = seqNow();
-      if (kind !== 'calm' && kind !== 'idle' && kind !== 'talk') kind = 'talk';
-      if (kind === SEQ.kind && !SEQ.fade) { SEQ.holdUntil = Math.max(SEQ.holdUntil, holdEndMs); return; }
-      const from = SEQ.active, to = 1 - from;
-      const s = slots[to];
-      slotLoad(s, kind, true);
-      try { s.mat.opacity = 0; s.mat.needsUpdate = true; } catch (_) {}
-      SEQ.fade = { from: from, to: to, t0: now, dur: CLIP_FADE * 1000 };
-      SEQ.active = to; SEQ.kind = kind; SEQ.trans++;
-      SEQ.log.push(kind); if (SEQ.log.length > 40) SEQ.log.shift();
-      SEQ.next = aiClipNext(kind);
-      SEQ.holdUntil = holdEndMs;
+      clearTimeout(SEQ.talk.fallback);
+      SEQ.talk.active = true; SEQ.talk.ending = false; SEQ.talk.at = now; SEQ.talk.plays++;
+      SEQ.kind = 'talk'; SEQ.trans++; seqLog('talk');
+      slotLoad(slots[1], 'talk', true);
+      const from = (slots[1].mat && slots[1].mat.opacity) || 0;
+      SEQ.fade = { dir: 'in', t0: now, dur: CLIP_FADE * 1000, from: from };
+      SEQ.talk.fallback = setTimeout(function () { try { if (SEQ.talk.active) endTalk(); } catch (_) {} }, 7000);
     }
+    function endTalk() {
+      if (RM || lunaDisposed) return;
+      if (!SEQ.talk.active || SEQ.talk.ending) return;
+      SEQ.talk.ending = true; SEQ.talk.ends = seqNow();
+      clearTimeout(SEQ.talk.fallback);
+      SEQ.kind = 'seamless'; seqLog('seamless');
+      const from = (slots[1].mat && slots[1].mat.opacity) || 1;
+      SEQ.fade = { dir: 'out', t0: seqNow(), dur: CLIP_FADE * 1000, from: from };
+    }
+    function onTalkEnded() { try { if (SEQ.talk.active && !SEQ.talk.ending) endTalk(); } catch (_) {} }
     function updateSeq(now) {
       if (RM || lunaDisposed) return;
       if (SEQ.fade) {
         const f = SEQ.fade;
         const k = clamp((now - f.t0) / f.dur, 0, 1);
-        const a = slots[f.to], b = slots[f.from];
-        try { a.mat.opacity = k; b.mat.opacity = 1 - k; } catch (_) {}
+        try {
+          if (f.dir === 'in') slots[1].mat.opacity = f.from + (1 - f.from) * k;
+          else slots[1].mat.opacity = f.from * (1 - k);
+        } catch (_) {}
         if (k >= 1) {
-          try { a.mat.opacity = 1; b.mat.opacity = 0; } catch (_) {}
-          try { if (b.video) b.video.pause(); } catch (_) {}
+          try { slots[1].mat.opacity = f.dir === 'in' ? 1 : 0; } catch (_) {}
           SEQ.fade = null;
-          const nx = aiClipNext(SEQ.kind);
-          SEQ.next = nx;
-          slotPreload(b, nx);
+          if (f.dir === 'out') {
+            try { if (slots[1].video) { slots[1].video.pause(); slots[1].video.currentTime = 0; } } catch (_) {}
+            SEQ.talk.active = false; SEQ.talk.ending = false;
+          }
         }
       }
-      const cur = slots[SEQ.active];
-      if (cur && cur.video) {
-        if (cur.ready && cur.tex && cur.mat.map !== cur.tex) { try { cur.mat.map = cur.tex; cur.mat.needsUpdate = true; } catch (_) {} }
-        if (cur.video.paused) slotPlay(cur);
+      /* 심리스 베이스 — 항상 opacity 1 · 항상 재생 (loop) */
+      const base = slots[0];
+      if (base && base.video) {
+        if (base.ready && base.tex && base.mat.map !== base.tex) { try { base.mat.map = base.tex; base.mat.needsUpdate = true; } catch (_) {} }
+        try { if (base.mat.opacity !== 1) base.mat.opacity = 1; } catch (_) {}
+        if (base.video.paused) slotPlay(base);
       }
-      if (!SEQ.fade && now >= SEQ.holdUntil) {
-        const kind = (SEQ.next && SEQ.next !== SEQ.kind) ? SEQ.next : aiClipNext(SEQ.kind);
-        startClip(kind, now + aiClipHold(kind) * 1000);
+      /* talk 오버레이가 재생 중인데 멈춰 있으면 다시 재생 */
+      if (SEQ.talk.active && !SEQ.talk.ending && slots[1] && slots[1].video) {
+        try { if (slots[1].video.paused && !slots[1].video.ended) slotPlay(slots[1]); } catch (_) {}
       }
     }
-    /* 이벤트 연동: holdMs 동안 클립 고정 후 자연 흐름 복귀 (인사→idle · 설명→talk 등) */
-    function setClip(kind, holdMs) {
-      if (RM || lunaDisposed) return;
-      const now = seqNow();
-      const hold = Math.max(1200, (holdMs ? holdMs : 2800));
-      startClip(kind, now + CLIP_FADE * 1000 + hold);
+    /* 이벤트 연동 API — talk 만 오버레이 재생 (나머지 종류는 무시: 기본 심리스 루프 유지) */
+    function setClip(kind) {
+      if (kind !== 'talk') return;
+      startTalk();
     }
+    if (!RM) { makeSlotVideo(slots[0]); makeSlotVideo(slots[1]); }
     if (!RM && slots[0].video) {
-      slotLoad(slots[0], 'calm', true);
-      SEQ.active = 0; SEQ.kind = 'calm';
-      SEQ.holdUntil = seqNow() + aiClipHold('calm') * 1000;
-      SEQ.next = aiClipNext('calm');
+      slotLoad(slots[0], 'seamless', true);
+      SEQ.kind = 'seamless';
       try { slots[0].mat.opacity = 1; slots[1].mat.opacity = 0; } catch (_) {}
       warmClips();
     }
@@ -12847,10 +12841,10 @@
       hearts.push(sp);
     }
 
-    /* ── 정리: 영상·텍스처 완전 해제 (방을 나갈 때) — <video> 2장 + 워밍 <video> 전부 pause/제거 ── */
+    /* ── 정리: 영상·텍스처 완전 해제 (방을 나갈 때) — <video> 2장 모두 pause + src 제거 + VideoTexture/재질 dispose ── */
     function disposeLuna() {
       lunaDisposed = true;
-      try { SEQ.fade = null; } catch (_) {}
+      try { SEQ.fade = null; SEQ.talk.active = false; SEQ.talk.ending = false; clearTimeout(SEQ.talk.fallback); } catch (_) {}
       try {
         slots.forEach((s) => {
           try { if (s.video) { s.video.pause(); s.video.removeAttribute('src'); s.video.load(); } } catch (_) {}
@@ -12860,22 +12854,19 @@
           s.video = null; s.tex = null; s.ready = false;
         });
       } catch (_) {}
-      try {
-        Object.keys(WARM).forEach((k) => {
-          const w = WARM[k]; delete WARM[k];
-          try { if (w) { w.pause(); w.removeAttribute('src'); w.load(); if (w.parentNode) w.parentNode.removeChild(w); } } catch (_) {}
-        });
-      } catch (_) {}
       try { if (posterTex) posterTex.dispose(); } catch (_) {}
       try { if (maskTex) maskTex.dispose(); } catch (_) {}
     }
     function playVideo() {
       if (lunaDisposed || RM) return;
-      const cur = slots[SEQ.active];
-      try { if (cur && cur.video && cur.video.paused) { const p = cur.video.play(); if (p && p.catch) p.catch(() => {}); } } catch (_) {}
-      try { if (cur && cur.ready && cur.video && cur.video.videoWidth > 0 && cur.mat.map !== cur.tex) { cur.mat.map = cur.tex; cur.mat.needsUpdate = true; } } catch (_) {}
+      const base = slots[0];
+      try { if (base && base.video && base.video.paused) { const p = base.video.play(); if (p && p.catch) p.catch(() => {}); } } catch (_) {}
+      try { if (base && base.ready && base.video && base.video.videoWidth > 0 && base.mat.map !== base.tex) { base.mat.map = base.tex; base.mat.needsUpdate = true; } } catch (_) {}
+      if (SEQ.talk.active && !SEQ.talk.ending && slots[1] && slots[1].video && slots[1].video.paused && !slots[1].video.ended) {
+        try { const p2 = slots[1].video.play(); if (p2 && p2.catch) p2.catch(() => {}); } catch (_) {}
+      }
     }
-    /* v4.12.9 · 비서 전환(루나↔레오) — 포스터 교체 + 새 인사의 인사(idle) 클립 먼저 재생 후 자연 흐름 */
+    /* v4.12.11 · 비서 전환(루나↔레오) — talk 오버레이 정리 후 새 인물의 심리스 루프로 교체 */
     function setAssistant(cfg) {
       const next = cfg || aiAssistCfg(aiAssistGet());
       if (curCfg && next.kind === curCfg.kind && next.poster === curCfg.poster) return curCfg.kind;
@@ -12895,30 +12886,47 @@
       } catch (_) {}
       if (changed && !RM && !lunaDisposed) {
         try {
-          slots.forEach((s) => { s.kind = ''; s.ready = false; });
-          SEQ.kind = '';
-          setClip('idle', 2600);       /* [루나 | 레오] 전환 → 인사(idle) 클립 먼저 */
+          clearTimeout(SEQ.talk.fallback);
+          SEQ.fade = null; SEQ.talk.active = false; SEQ.talk.ending = false;
+          if (slots[1]) {
+            try { if (slots[1].video) slots[1].video.pause(); } catch (_) {}
+            try { slots[1].mat.opacity = 0; slots[1].mat.map = posterTex; slots[1].mat.needsUpdate = true; } catch (_) {}
+            slots[1].kind = ''; slots[1].ready = false;
+          }
+          if (slots[0]) { slots[0].kind = ''; slots[0].ready = false; }
+          SEQ.kind = 'seamless'; seqLog('seamless');
+          slotLoad(slots[0], 'seamless', true);
+          try { slots[0].mat.opacity = 1; } catch (_) {}
           warmClips();
         } catch (_) {}
       }
       return curCfg.kind;
     }
     function assistKind() { return curCfg ? curCfg.kind : 'luna'; }
-    function videoSrc() { try { const cur = slots[SEQ.active]; return cur && cur.video ? String(cur.video.src || cur.video.currentSrc || '') : ''; } catch (_) { return ''; } }
-    function usingVideoTex() { try { const cur = slots[SEQ.active]; return !!(cur && cur.tex && cur.mat.map === cur.tex); } catch (_) { return false; } }
+    function videoSrc() { try { const base = slots[0]; return base && base.video ? String(base.video.src || base.video.currentSrc || '') : ''; } catch (_) { return ''; } }
+    function usingVideoTex() { try { const base = slots[0]; return !!(base && base.tex && base.mat.map === base.tex); } catch (_) { return false; } }
     function videoInfo() {
-      const cur = slots[SEQ.active]; const v = cur && cur.video ? cur.video : null;
+      const base = slots[0] || {}; const v = base.video || null;
+      const talkS = slots[1] || {}; const tv = talkS.video || null;
       return {
         has: !!(slots[0] && slots[0].video), reducedMotion: RM,
         playing: !!(v && !v.paused && !v.ended), readyState: v ? v.readyState : 0,
         vw: v ? v.videoWidth : 0, vh: v ? v.videoHeight : 0,
         useVideoTex: usingVideoTex(), assist: assistKind(), vsrc: videoSrc(),
-        clip: SEQ.kind || '', seqNext: SEQ.next || '', trans: SEQ.trans, log: SEQ.log.slice(-12),
-        clips: slots.map((s) => s.kind || ''), vids: slots.filter((s) => !!s.video).length,
+        clip: SEQ.kind || '', trans: SEQ.trans, log: SEQ.log.slice(-12),
+        clips: slots.map((s) => s.role + ':' + (s.kind || '')),
+        vids: slots.filter((s) => !!s.video).length,
         ready: slots.map((s) => !!s.ready),
+        baseLoop: !!(v && v.loop), talkLoop: !!(tv && tv.loop),
+        talkSrc: tv ? String(tv.src || tv.currentSrc || '') : '',
+        talkActive: !!SEQ.talk.active, talkEnding: !!SEQ.talk.ending,
+        talkPlays: SEQ.talk.plays, talkEnds: SEQ.talk.ends,
+        talkTime: tv ? Math.round((tv.currentTime || 0) * 100) / 100 : 0,
+        talkPaused: tv ? !!tv.paused : true,
+        talkEnded: tv ? !!tv.ended : false,
         fade: SEQ.fade ? Math.round(clamp((seqNow() - SEQ.fade.t0) / SEQ.fade.dur, 0, 1) * 100) / 100 : 0,
+        fadeDir: SEQ.fade ? SEQ.fade.dir : '',
         opac: slots.map((s) => Math.round(((s.mat && s.mat.opacity) || 0) * 100) / 100),
-        holdLeft: Math.max(0, Math.round(SEQ.holdUntil - seqNow())),
       };
     }
 
@@ -13763,7 +13771,7 @@
     })();
 
     /* ══════════ v4.12.6 · 🤖 루나(LUNA) — 6모니터 데스크 오른쪽 옆 VIP 비서석 실사 홀로그램 ══════════
-       · assets/luna-idle.mp4 → VideoTexture 곡면 홀로그램 패널(알파 마스크·네온 프레임·빔·차트·동전·하트)
+       · assets/luna-seamless.mp4 → VideoTexture 곡면 홀로그램 패널(알파 마스크·네온 프레임·빔·차트·동전·하트)
        · 근접 배지 · 터치/클릭(레이캐스트) → 인터랙션 시트 (mountTrading 이 S.luna 상태를 읽어 함께 움직인다) ══════════ */
     const LUNA = { x: 3.62, z: 4.12, dir: -0.72 };
     const lunaRM = (function () { try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (_) { return false; } })();
@@ -13875,7 +13883,7 @@
         const s = 0.13 + kk * 0.2; sp.scale.set(s, s, 1);
         sp.material.opacity = Math.sin(Math.min(1, kk * 1.15) * Math.PI) * 0.95;
       }
-      /* ══ v4.12.9 · 멀티 클립 시퀀서 진행 — 교차 페이드·다음 클립 전환 ══ */
+      /* ══ v4.12.11 · 심리스 무한 루프 + talk 오버레이 페이드 진행 ══ */
       try { luna.updateSeq((window.performance && performance.now) ? performance.now() : Date.now()); } catch (_) {}
       /* 영상이 아직 재생 전(포스터 폴백)이면 3초마다 재생 재시도 — 자동재생 차단 환경 구제 */
       if (!lunaRM && t > lunaTryAt) { lunaTryAt = t + 3; try { luna.playVideo(); } catch (_) {} }
@@ -14430,7 +14438,7 @@
       },
       lunaPlayVideo() { try { luna.playVideo(); } catch (_) {} },
       lunaSetAssistant(kind) { try { return luna.setAssistant(aiAssistCfg(kind)); } catch (_) { return aiAssistGet(); } },
-      lunaClip(kind, holdMs) { try { luna.setClip(kind, holdMs); return true; } catch (_) { return false; } },
+      lunaClip(kind) { try { luna.setClip(kind); return true; } catch (_) { return false; } },
       lunaPos() { return { x: LUNA.x, z: LUNA.z, dir: LUNA.dir }; },
       /* v4.11.6 · 🌃 창밖 파노라마·모션·날씨·시차 상태 (검수·디버그용) */
       outInfo() {
@@ -14811,13 +14819,15 @@
     /* v4.12.6 · 시트를 document.body 로 옮긴다 — .w480-sp-world(z-index:1·overflow:hidden) 안에 두면 스크롤 시 기도 위젯·하단바에 가려진다 */
     if (lunaSheet) { try { document.body.appendChild(lunaSheet); } catch (_) {} }
     function lunaNm() { return aiAssistName(aiAssistGet()); }
-    /* ══ v4.12.9 · 🎞️ 멀티 클립 모션 시퀀서 연동 — calm(차분 호흡) · idle(인사) · talk(설명) ══
-       · [루나↔레오] 전환 → idle(인사) 먼저 · 질문/답변·장 보고 클릭·AI 보기 → talk(설명)
-       · 터치 리액션: 인사(wave/greet) → idle · 댄스(dance) → talk · 하트(heart) → calm */
-    const LUNA_REACT_CLIP = { wave: 'idle', greet: 'idle', dance: 'talk', heart: 'calm', jump: 'talk' };
-    function lunaClip(kind, holdMs) {
-      LST.clipReq = { kind: kind, hold: holdMs || 0 };
-      try { if (view && view.lunaClip) view.lunaClip(kind, holdMs); } catch (_) {}
+    /* ══ v4.12.11 · 🎞️ 심리스 무한 루프 + talk 오버레이 연동 ══
+       · 기본 대기 상태는 seamless 하나만 loop 재생 (클립 종류 전환 0)
+       · talk 오버레이 1회 재생은 질문 입력·AI 답변·장 보고 클릭·댄스 리액션 때만 (나머지 리액션은 심리스 유지) */
+    const LUNA_REACT_CLIP = { wave: '', greet: '', dance: 'talk', heart: '', jump: '' };
+    function lunaClip(kind) {
+      if (kind !== 'talk') return;
+      /* 방이 아직 로딩 중일 때만 보류 — 방이 열려 있으면 즉시 talk 오버레이 1회 재생 (나갔다 들어와도 재생되지 않게 보류값 남김 0) */
+      if (view && view.lunaClip) { try { view.lunaClip('talk'); } catch (_) {} return; }
+      LST.clipReq = { kind: 'talk' };
     }
     /* ══ v4.12.9 · 📱 모바일 키보드 대응 — visualViewport(실제 보이는 영역)에 루나 시트를 고정 ══
        · 안드로이드 키보드가 올라오면 layout viewport 는 그대로라 position:fixed 바텀시트가 키보드 뒤로 통째로 가려진다.
@@ -14987,7 +14997,7 @@
     function lunaReact(kind) {
       const lines = kind === 'wave' ? ['lunaWave1', 'lunaWave2'] : kind === 'dance' ? ['lunaDance1', 'lunaDance2'] : kind === 'heart' ? ['lunaHeart1', 'lunaHeart2'] : ['lunaJump1'];
       lunaPlay(kind);
-      try { lunaClip(LUNA_REACT_CLIP[kind] || 'talk', kind === 'wave' ? 2400 : 2800); } catch (_) {}
+      if (LUNA_REACT_CLIP[kind]) { try { lunaClip(LUNA_REACT_CLIP[kind]); } catch (_) {} }
       lunaSay(T(lines[Math.floor(Math.random() * lines.length)], { name: lunaNm() }), 3.0);
       lunaClose(true);
       try { spClack(0.07); } catch (_) {}
@@ -15034,7 +15044,7 @@
       const text = String(q || '').trim();
       if (!text || !lunaLogEl) return null;
       const my = ++LST.seq;
-      try { lunaClip('talk', 6000); } catch (_) {}   /* v4.12.9 · 질문·답변 중 talk(설명) 클립 우선 */
+      try { lunaClip('talk'); } catch (_) {}   /* v4.12.11 · 질문·답변 중 talk 오버레이 1회 재생 */
       lunaBubble('me', '<span>' + esc(text) + '</span>');
       const wait = lunaBubble('ai on', '<span class="w480-dots"><i></i><i></i><i></i></span><em>' + esc(T('aiThink')) + '</em>');
       const slow = setTimeout(function () { if (my !== LST.seq) return; const em = wait && wait.querySelector('em'); if (em) em.textContent = T('aiScan'); }, 2500);
@@ -15049,7 +15059,7 @@
       wait.innerHTML = ans.html + '<div class="w480-a-foot"><span>' + esc(ans.foot || '') + '</span>' + btn + '</div>';
       const d = wait.querySelector('[data-code]');
       if (d) d.addEventListener('click', function () { lunaClose(true); openDetail(d.getAttribute('data-code')); });
-      try { lunaClip('talk', 3600); } catch (_) {}
+      try { lunaClip('talk'); } catch (_) {}
       lunaLogEl.scrollTop = lunaLogEl.scrollHeight;
       if (lunaAiInput) lunaAiInput.value = '';
       try { lunaVvSync(); } catch (_) {}
@@ -15092,7 +15102,6 @@
       if (!alive || paused) return;
       if (S.outside) setOutsideView(false);
       lunaPlay('wave'); lunaSay(T('lunaWave1', { name: lunaNm() }), 2.6);
-      try { lunaClip('idle', 2400); } catch (_) {}   /* v4.12.9 · 터치 리액션(인사) → idle(인사) 클립 즉시 */
       lunaOpen('main');
       try { spClack(0.06); } catch (_) {}
     };
@@ -15109,7 +15118,7 @@
         if (k === 'fortune') { lunaFortuneShow(); return; }
         if (k === 'ai') {
           lunaSetView('ai');
-          try { lunaClip('talk', 4200); } catch (_) {}
+          try { lunaClip('talk'); } catch (_) {}
           if (lunaLogEl && !lunaLogEl.childElementCount) lunaBubble('ai', '<p class="w480-a-say">' + esc(T('lunaAiBub')) + '</p>');
           setTimeout(function () { try { if (lunaAiInput) lunaAiInput.focus({ preventScroll: true }); } catch (_) {} try { lunaVvSync(); } catch (_) {} }, 80);
           return;
@@ -15131,12 +15140,12 @@
       const sb = lunaAiForm.querySelector('button'); if (sb) sb.addEventListener('click', submit);
       if (lunaAiInput) {
         lunaAiInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); lunaAsk(lunaAiInput.value); } });
-        /* v4.12.9 · 질문 입력 시작 → talk(설명) · 키보드가 올라오면 보이는 영역을 다시 맞춘다 */
-        lunaAiInput.addEventListener('focus', function () { try { lunaClip('talk', 4200); } catch (_) {} setTimeout(function () { try { lunaVvSync(); } catch (_) {} }, 140); });
-        lunaAiInput.addEventListener('input', function () { try { lunaClip('talk', 4800); } catch (_) {} });
+        /* v4.12.11 · 질문 입력 시작 → talk 오버레이 1회 재생 · 키보드가 올라오면 보이는 영역을 다시 맞춘다 */
+        lunaAiInput.addEventListener('focus', function () { try { lunaClip('talk'); } catch (_) {} setTimeout(function () { try { lunaVvSync(); } catch (_) {} }, 140); });
+        lunaAiInput.addEventListener('input', function () { try { lunaClip('talk'); } catch (_) {} });
       }
     }
-    if (lunaBriefEl) lunaBriefEl.addEventListener('click', function () { try { lunaClip('talk', 3600); } catch (_) {} });   /* v4.12.9 · 장 보고 클릭 → talk */
+    if (lunaBriefEl) lunaBriefEl.addEventListener('click', function () { try { lunaClip('talk'); } catch (_) {} });   /* v4.12.11 · 장 보고 클릭 → talk 오버레이 */
     try { paintLunaLabels(); } catch (_) {}
 
     /* ══ v4.10.5 · 🖥️ 모니터 설정 — [★ 내 관종 자동] + 6칸 직접 고르기 (관종 선택 / 전체 검색) ══ */
@@ -15814,7 +15823,6 @@
         if (lnear && !LST.near && !LST.open && S.player.pose !== 'walk' && S.time - LST.greetAt > 9) {
           LST.greetAt = S.time;
           lunaPlay('greet');
-          try { lunaClip('idle', 2200); } catch (_) {}   /* v4.12.9 · 근접 인사 → idle(인사) 클립 */
           const dd = lunaBriefData();
           lunaSay(T('lunaGreet', { name: lunaNm() }) + ' ' + lunaBriefOne(dd), 4.8);
           try { spClack(0.05); } catch (_) {}
@@ -15850,7 +15858,8 @@
         booting = false;
         if (!alive || view) return;
       if (T3 && webglOk()) { try { view = createTrading3DView(T3, cv, S); } catch (err) { try { console.warn('tr3d fail', err); } catch (_) {} view = null; } }
-      if (view && LST.clipReq && LST.clipReq.kind) { try { view.lunaClip(LST.clipReq.kind, LST.clipReq.hold); } catch (_) {} }
+      if (view && LST.clipReq && LST.clipReq.kind === 'talk') { try { view.lunaClip('talk'); } catch (_) {} }
+      LST.clipReq = null;
       try { remoteBridgeReapply(); } catch (_) {}
       if (!view) { try { view = createTrading2DView(cv, S); } catch (_) { view = null; } }
       if (!view) { if (loadEl) { loadEl.textContent = T('tr3Fail'); loadEl.classList.remove('off'); } return; }
@@ -15879,6 +15888,7 @@
     }
     function releaseView() {
       bootSeq += 1; booting = false;
+      LST.clipReq = null;
       try { cancelAnimationFrame(raf); } catch (_) {}
       raf = 0;
       try { if (ro) ro.disconnect(); } catch (_) {}
@@ -16035,8 +16045,8 @@
       lunaState() { return { open: LST.open, view: LST.view, act: LST.act, actDur: LST.actDur, actEl: Math.round(Math.max(0, S.time - LST.actAt) * 100) / 100, bub: LST.bub, bubOn: !!(LST.bub && S.time < LST.bubUntil), card: LST.card ? LST.card.result : '', cardOn: !!(LST.card && S.time >= LST.cardAt && S.time < LST.cardUntil), coin: LST.coin ? LST.coin.result : '', fortuneShown: !!LST.fortuneShown, near: !!LST.near, vv: LST.vv ? Object.assign({}, LST.vv) : null, clipReq: LST.clipReq ? Object.assign({}, LST.clipReq) : null }; },
       lunaVideoPlay() { try { if (view && view.lunaPlayVideo) view.lunaPlayVideo(); } catch (_) {} },
       lunaInfo() { try { return view && view.lunaInfo ? view.lunaInfo() : null; } catch (_) { return null; } },
-      /* v4.12.9 · 🎞️ 멀티 클립 시퀀서 — 'calm' | 'idle' | 'talk' 즉시 전환(holdMs 동안 고정 후 자연 흐름 복귀) */
-      lunaClip(kind, holdMs) { lunaClip(kind, holdMs); return true; },
+      /* v4.12.11 · 🎞️ talk 오버레이 트리거 — 'talk' 만 1회 재생 후 ended 시 심리스 복귀 */
+      lunaClip(kind) { lunaClip(kind); return true; },
       refresh() {
         syncChip();
         modeBtns.forEach((b) => { b.textContent = T(b.getAttribute('data-mode') === 'coin' ? 'tr3QuickCoin' : 'tr3QuickStock'); });
