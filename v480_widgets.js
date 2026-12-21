@@ -45,7 +45,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '4.12.4';
+  const VERSION = '4.12.5';
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
   /* ── 전역 ctx ─────────────────────────────────────────── */
@@ -3812,10 +3812,15 @@
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.12.4';
+  const NOTICE_LATEST = '4.12.5';
   const NOTICE_LS = 'ml.noticeReadVer';
   /* v4.12.1 · 📢 공지사항 간소화 — 버전마다 큰 소식 2~4줄만, 쉬운 말로(개발 용어 0) · 4개국어 [한국어, English, 中文, 日本語] */
   const NOTICES = [
+    { ver: "v4.12.5", date: "2026.12.21", t: ["🧩 PC·휴대폰 화면 정리 · 📈 차트 날짜 통일 · 🕒 환율 휴장 표시 수정", "🧩 PC & phone layout polish · 📈 unified chart dates · 🕒 FX closed badge fixed", "🧩 电脑·手机画面整理 · 📈 图表日期统一 · 🕒 汇率休市显示修正", "🧩 PC・スマホの表示整理 · 📈 チャート日付の統一 · 🕒 為替の休場表示を修正"], it: [
+      ["PC에서 코인 상세 창이 왼쪽은 차트, 오른쪽은 분석·지표로 반듯하게 나뉘어 보여요.", "In the PC detail window for coins, the chart now sits on the left and analysis and stats on the right.", "电脑上加密货币详情窗口左侧显示图表、右侧显示分析和指标，整齐分栏。", "PCのコイン詳細ウィンドウは、左にチャート、右に分析・指標がきれいに分かれて表示されます。"],
+      ["홈 김치프리미엄 가격과 실시간 속보 제목이 잘리거나 배지에 가려지던 곳을 고쳤어요. 휴대폰 반도체·암호화폐 목록의 줄바꿈도 깔끔해졌어요.", "Fixed the home kimchi premium prices and breaking-news headlines being cut off or hidden behind badges. Line breaks in the phone's Semiconductor and Crypto lists are tidier too.", "修复了首页泡菜溢价价格和快讯标题被省略或被标签遮住的问题，手机版半导体·加密货币列表的换行也更整齐了。", "ホームのキムチプレミアム価格や速報の見出しが省略されたり、バッジに隠れたりする箇所を直しました。スマホの半導体・暗号資産リストの改行もきれいになりました。"],
+      ["평일 낮인데 환율·금·은이 '주말 휴장'으로 뜨던 표시를 바로잡았어요. 차트 날짜도 2026.12.21처럼 한 가지 모양으로 통일했어요.", "Fixed FX, gold and silver showing 'Weekend closed' during weekday daytime. Chart dates now all read the same way, like 2026.12.21.", "修正了工作日白天汇率·黄金·白银却显示“周末休市”的问题。图表日期也统一成了 2026.12.21 这样的写法。", "平日の昼間に為替・金・銀が「週末休場」と表示されていたのを修正しました。チャートの日付も 2026.12.21 のように表記を統一しました。"],
+    ] },
     { ver: "v4.12.4", date: "2026.12.21", t: ["📈 차트 현재가 줄 유지 · 🔧 PC 아이콘 깨짐 수정", "📈 Chart last-price line stays on · 🔧 PC icon boxes fixed", "📈 图表现价线保持显示 · 🔧 修复电脑图标方框", "📈 チャートの現在値ラインを維持 · 🔧 PCアイコンの文字化けを修正"], it: [
       ["차트를 터치하거나 마우스를 올려 십자가로 가격을 볼 때도 현재가 점선과 오른쪽 가격표가 그대로 보여요.", "Touch or hover the chart to check a price on the crosshair — the last-price dotted line and right-hand price tag now stay visible.", "触摸或用鼠标在图表上查看十字线价格时，现价虚线和右侧价格标签也会一直显示。", "チャートをタッチしたりマウスを置いたりして十字線で価格を見ている間も、現在値の点線と右側の価格表示がそのまま残ります。"],
       ["PC에서 이름 앞 아이콘이 네모 상자로 깨지던 곳을 모두 고쳤어요. 김치프리미엄·코인·국기 표시가 이제 어느 기기에서나 선명하게 보여요.", "Fixed every PC spot where the icon before a name showed up as an empty box. Kimchi premium, coin and country badges now look crisp on any device.", "电脑上名称前图标显示成方框的地方已全部修好。泡菜溢价、硬币和国家标记现在在任何设备上都清楚显示。", "PCで名前の前のアイコンが四角に化けていた箇所をすべて直しました。キムチプレミアム・コイン・国旗の表示がどの端末でもはっきり見えます。"],

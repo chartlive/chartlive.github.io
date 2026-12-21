@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.12.4';   /* v4.11.6 · 🌃 시그니엘 60층 실사 한강 파노라마 + 창밖 모션·장중 날씨·3D 시차 + 🌃 창밖 뷰 보기 · 🔐 풀화면 관제센터(#admin) · 📷 홈 카드 미니 캡처 5곳 */   /* v4.11.4 · 🌐 marketlive.kr 전수 교체(정식 오픈 슬림 배너) · ⚙️ 설정 문의 카드 이동+관리자 숨김 · 🔠 보통 글씨 한 단계 확대 · 🛡️ P0 데이터 신뢰 수정(코스피200 선물 기준·휴장 배지·이상값 주의·뉴스 건수·추천 관심종목) */
+const VERSION = 'v4.12.5';   /* v4.11.6 · 🌃 시그니엘 60층 실사 한강 파노라마 + 창밖 모션·장중 날씨·3D 시차 + 🌃 창밖 뷰 보기 · 🔐 풀화면 관제센터(#admin) · 📷 홈 카드 미니 캡처 5곳 */   /* v4.11.4 · 🌐 marketlive.kr 전수 교체(정식 오픈 슬림 배너) · ⚙️ 설정 문의 카드 이동+관리자 숨김 · 🔠 보통 글씨 한 단계 확대 · 🛡️ P0 데이터 신뢰 수정(코스피200 선물 기준·휴장 배지·이상값 주의·뉴스 건수·추천 관심종목) */
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');
@@ -546,13 +546,19 @@ function futSessTip(it, q) {
   if (futSessOf(q) === 'night_close' && isNum(q.dayClose)) bits.push('기준 ' + pricePlain(it, q.dayClose) + ' (주간 마감)');
   return bits.join(' · ');
 }
+/* v4.12.5 · 외환·금·은 글로벌 세션 휴장 판정(뉴욕 시각 t) — 일요일 17:00 ET 개장 ~ 금요일 17:00 ET 마감 */
+function fxSessionClosed(t) {
+  return t.dow === 6 || (t.dow === 0 && t.mins < 17 * 60) || (t.dow === 5 && t.mins >= 17 * 60);
+}
 function marketState(it) {
   const q = state.quotes[it.id];
   const mk = it.mk;
   if (mk === 'CRYPTO') return { on:true, label:'24시간', cls:'open' };
   if (mk === 'FX') {
+    /* v4.12.5 · 외환·금·은 글로벌 세션 — 일요일 17:00 뉴욕(한국 월요일 06~07시) 개장 ~ 금요일 17:00 뉴욕(한국 토요일 06~07시) 마감.
+       예전엔 뉴욕 달력의 주말(일요일 하루 종일)을 휴장으로 봐서 한국 월요일 오전 정규장 시간에도 '주말 휴장'이 떴다. */
     const t = tzClock('America/New_York');
-    if (t.weekend) return { on:false, label:'주말 휴장', cls:'closed' };
+    if (fxSessionClosed(t)) return { on:false, label:'주말 휴장', cls:'closed' };
     return { on:true, label:'24시간', cls:'open' };
   }
   if (mk === 'KRX') {                       // 국내 선물: 주간 08:45~15:45 · 야간 18:00~06:00 (KST)
@@ -2495,6 +2501,7 @@ const OV_SAY = {
     /* v4.9.9k · 종목별 변동 기준 — 짧은 배지(종가·09시·24h) · 상세 문구 · 카드 부제 범례 */
     tagClose: '종가', tagUtc0: '09시', tag24h: '24h',
     weekendEst: '주말 해외 추정', nightEst: '야간 해외 추정',
+    titleOpen: '정규장 해외 추정 참고가', openEst: '정규장 기준 추정',
     diffFut: '코스피200 선물 홈 {a}(KRX {sess}) ≠ 여기 {b}(OKX 추정) — 기준 시장이 달라요',
     longClose: '직전 국내 종가 대비', longUtc0: '오늘 09시(UTC 0시) 대비', long24h: '24시간 전 대비',
     lgClose: '직전 종가', lgUtc0: '오늘 09시', lg24h: '24시간 전',
@@ -2534,6 +2541,7 @@ const OV_SAY = {
     basisUtc0: 'vs 00:00 UTC', basis24h: 'vs 24h ago', basisIntl: '00:00 UTC · 24h', basisMixed: 'KR close · global 00:00 UTC/24h',
     tagClose: 'Close', tagUtc0: '09:00', tag24h: '24h',
     weekendEst: 'Weekend overseas estimate', nightEst: 'Overnight overseas estimate',
+    titleOpen: 'Regular-session overseas estimate', openEst: 'Regular-session estimate',
     diffFut: 'KOSPI 200 futures: home {a} (KRX {sess}) ≠ here {b} (OKX est.) — different markets',
     longClose: 'vs previous Korean close', longUtc0: 'vs today 09:00 KST (00:00 UTC)', long24h: 'vs 24 hours ago',
     lgClose: 'prev close', lgUtc0: 'today 09:00 KST', lg24h: '24h ago',
@@ -2573,6 +2581,7 @@ const OV_SAY = {
     basisUtc0: '较UTC 0点', basis24h: '较24小时前', basisIntl: 'UTC 0点 · 24小时', basisMixed: '韩国收盘 · 海外UTC 0点/24h',
     tagClose: '收盘', tagUtc0: '09点', tag24h: '24h',
     weekendEst: '周末海外推算', nightEst: '夜间海外估值',
+    titleOpen: '正规市海外推算参考价', openEst: '正规市基准推算',
     diffFut: 'KOSPI 200期货 首页 {a}(KRX {sess}) ≠ 这里 {b}(OKX推算) — 基准市场不同',
     longClose: '较前一国内收盘', longUtc0: '较今日09:00(UTC 0点)', long24h: '较24小时前',
     lgClose: '前收盘', lgUtc0: '今日09:00', lg24h: '24小时前',
@@ -2612,6 +2621,7 @@ const OV_SAY = {
     basisUtc0: 'UTC 0時基準', basis24h: '24時間前比', basisIntl: 'UTC 0時・24時間', basisMixed: '韓国終値・海外UTC 0時/24h',
     tagClose: '終値', tagUtc0: '09時', tag24h: '24h',
     weekendEst: '週末海外推定', nightEst: '夜間海外推定',
+    titleOpen: '通常取引の海外推定参考価格', openEst: '通常取引基準の推定',
     diffFut: 'KOSPI 200先物 ホーム {a}(KRX {sess}) ≠ ここ {b}(OKX推定) — 基準市場が違います',
     longClose: '前回の国内終値比', longUtc0: '本日09時(UTC 0時)比', long24h: '24時間前比',
     lgClose: '前回終値', lgUtc0: '本日09時', lg24h: '24時間前',
@@ -2648,6 +2658,10 @@ function ovS(key, vars) {
   let s = D[key] != null ? D[key] : (OV_SAY.ko[key] != null ? OV_SAY.ko[key] : key);
   if (vars) for (const k of Object.keys(vars)) s = s.split('{' + k + '}').join(String(vars[k]));
   return s;
+}
+function ovTitle(ph) {
+  const p = ph || ovPhase();
+  return ovS(p.key === 'open' ? 'titleOpen' : 'title');
 }
 function ovName(x) {
   const lang = (window.ML && typeof ML.lang === 'function' && ML.lang()) || 'ko';
@@ -3214,13 +3228,13 @@ function ovCardHtml() {
   return `<div class="ovcard${open ? '' : ' closed'}${ph.hot ? ' hot' : ''}" data-i18n-skip>
       <div class="ov-h">
         <span class="ov-ic" aria-hidden="true">🌙</span>
-        <b class="ov-ti">${escHtml(ovS('title'))}</b>
+        <b class="ov-ti">${escHtml(ovTitle(ph))}</b>
         ${mlHelpBtn('ovref')}
         <span class="ov-ph ${ph.key}">${escHtml(ovS(ph.key))}</span>
         <button class="ov-tg" type="button" data-ovtg="1" aria-expanded="${open ? 'true' : 'false'}">${escHtml(ovS(open ? 'collapse' : 'expand'))}</button>
         <button class="capbtn ov-cap" type="button" data-ovcap="1" aria-label="${escAttr(ovS('cap'))}">📷 ${escHtml(ovS('cap'))}</button>
       </div>
-      <div class="ov-badges"><span class="ov-badge">${escHtml(ovS('badge'))}</span><span class="ov-badge est">${escHtml(ovS(ph.weekend ? 'weekendEst' : 'nightEst'))}</span>${sub ? `<span class="ov-sub">${escHtml(sub)}</span>` : ''}</div>
+      <div class="ov-badges"><span class="ov-badge">${escHtml(ovS('badge'))}</span><span class="ov-badge est">${escHtml(ovS(ph.weekend ? 'weekendEst' : ph.key === 'open' ? 'openEst' : 'nightEst'))}</span>${sub ? `<span class="ov-sub">${escHtml(sub)}</span>` : ''}</div>
       <p class="ov-diff" id="ovDiffFut">${escHtml(ovDiffFutTxt())}</p>
       ${n ? ovLegendHtml() : ''}
       ${mini}
@@ -3438,7 +3452,7 @@ function ovCapCanvas() {
   g.textAlign = 'left';
 
   /* 제목 — 골드 그라데이션 */
-  const tf = capFit(g, '🌙 ' + ovS('title'), inner, 23, 900, 14);
+  const tf = capFit(g, '🌙 ' + ovTitle(), inner, 23, 900, 14);
   g.font = '900 ' + tf.size + 'px ' + CAP_FONT;
   const tg = g.createLinearGradient(PAD, 60, PAD + 280, 84);
   tg.addColorStop(0, '#fff4d6'); tg.addColorStop(.55, '#f5c451'); tg.addColorStop(1, '#d99a2b');
@@ -3913,7 +3927,7 @@ function buildOvSheet(it) {
   $('#sheetScroll').innerHTML = `
     <div class="d-head ovs-head">
       <div class="d-title">
-        <div class="ovs-kick" data-i18n-skip><span aria-hidden="true">🌙</span> <b>${escHtml(ovS('title'))}</b></div>
+        <div class="ovs-kick" data-i18n-skip><span aria-hidden="true">🌙</span> <b>${escHtml(ovTitle())}</b></div>
         <div class="d-name"><span class="d-nm">${escHtml(ovName(it))}</span><span class="ovs-warn" data-i18n-skip>${escHtml(ovS('badge'))}</span></div>
         <div class="d-sub"><span data-i18n-skip>${escHtml(it.key)}</span>${it.en && it.en !== it.ko ? ` · <span data-i18n-skip>${escHtml(it.en)}</span>` : ''} · <span class="ovs-ex" id="ovsEx" data-i18n-skip>${escHtml(ex0)}</span></div>
       </div>
@@ -4004,7 +4018,7 @@ function capOvChartImage(it) {
   g.textAlign = 'left';
 
   /* 제목 — 골드 그라데이션 */
-  const tf = capFit(g, '🌙 ' + ovS('title'), inner, 23, 900, 14);
+  const tf = capFit(g, '🌙 ' + ovTitle(phC), inner, 23, 900, 14);
   g.font = '900 ' + tf.size + 'px ' + CAP_FONT;
   const tg = g.createLinearGradient(PAD, 60, PAD + 280, 84);
   tg.addColorStop(0, '#fff4d6'); tg.addColorStop(.55, '#f5c451'); tg.addColorStop(1, '#d99a2b');
@@ -8135,10 +8149,16 @@ function drawChart(t) {
   }
 }
 
+/* v4.12.5 · 날짜 점 표기 통일 — 2026.12.21 (연도 생략은 shortYear) · KST 기준 */
+function dateDotKst(ms, shortYear) {
+  const p = tzParts(ms, TZ.KR);
+  const p2 = (n) => String(n).padStart(2, '0');
+  return `${shortYear ? String(p.y).slice(2) : String(p.y)}.${p2(p.m)}.${p2(p.d)}`;
+}
 function whenLabel(t, range) {
   const k = tfMeta(range).kind;
   if (k === 'min') return mdhm(t);
-  if (k === 'day' || k === 'week') return `${new Date(t).getFullYear()}.${md(t)}`;
+  if (k === 'day' || k === 'week') return dateDotKst(t);   /* v4.12.5 · was `2026.12/21` 점·슬래시 혼용 */
   if (k === 'month') return monthKeyKst(t);
   return `${yearKeyKst(t)}년`;
 }
@@ -8214,7 +8234,12 @@ function syncChartFooter() {
   if (rl && CH.candles.length) {
     const a = CH.candles[0].t, b = CH.candles[CH.candles.length - 1].t;
     const k = tfMeta(CH.range).kind;
-    rl.textContent = k === 'min' ? `${mdhm(a)} ~ ${mdhm(b)}` : k === 'year' ? `${yearKeyKst(a)} ~ ${yearKeyKst(b)}` : k === 'month' ? `${monthKeyKst(a)} ~ ${monthKeyKst(b)}` : `${md(a)} ~ ${md(b)}`;
+    const pa = tzParts(a, TZ.KR), pb = tzParts(b, TZ.KR);
+    rl.textContent = k === 'min' ? `${mdhm(a)} ~ ${mdhm(b)}`
+      : k === 'year' ? `${yearKeyKst(a)} ~ ${yearKeyKst(b)}`
+      : k === 'month' ? `${monthKeyKst(a)} ~ ${monthKeyKst(b)}`
+      : pa.y !== pb.y ? `${dateDotKst(a, true)} ~ ${dateDotKst(b, true)}`   /* v4.12.5 · 해를 넘기면 연도를 붙인다 (12/22 ~ 12/21 → 25.12.22 ~ 26.12.21) */
+      : `${md(a)} ~ ${md(b)}`;
   }
 }
 function updateChartTypeUI() {
@@ -12017,7 +12042,9 @@ function renderMktTrend() {
   const curD = (key === 'fut' ? D.fut : key === 'kosdaq' ? D.kosdaq : D.kospi) || D.kospi || D.kosdaq || D.fut || null;
   const date = (curD && curD.d) || (D.kospi && D.kospi.d) || (D.kosdaq && D.kosdaq.d) || (D.fut && D.fut.d) || '';
   const futSess = futSessionNow().s;
-  if (de) de.textContent = trDate(date);
+  if (de) de.innerHTML = date
+    ? `<span class="hm-d-full">${escHtml(trDate(date))}</span><span class="hm-d-short">${escHtml(trMMDD(date))}</span>`   /* v4.12.5 · 좁은 화면은 12.21(짧은 날짜)로 잘림 0 */
+    : '';
   if (be) {
     be.innerHTML = key === 'fut' ? futBadgeHtml(futSess)
       : trBadge(MKT_TREND.phase, date === kstToday(), (curD && curD.ts) ? trKstHM(curD.ts) : '');
@@ -13138,6 +13165,9 @@ function bindNewsArticle() {
    `data/dram-history.json` 시드와 워커 누적분을 합쳐 30일/90일/1년 그래프를 그린다. */
 const DRAM = { data: null, at: 0, busy: false, seed: null, seedAt: 0, cur: null, days: 90, err: false };
 const DRAM_LABEL = { dram: 'D램 현물가', module: 'DDR5 모듈', flash: '낸드 플래시', gddr: 'GDDR', wafer: '낸드 웨이퍼' };
+/* v4.12.5 · 등락률 표기 — 반올림하면 0.00% 인 미세 변동은 –/▼ 부호 없이 `0.00%` 로 */
+function dramChgCls(chg) { const n = num(chg) || 0; return Math.abs(n) < 0.005 ? 'flat' : n > 0 ? 'up' : 'down'; }
+function dramChgTxt(chg) { const n = num(chg) || 0; const a = Math.abs(n); return a < 0.005 ? '0.00%' : `${n > 0 ? '▲' : '▼'} ${a.toFixed(2)}%`; }
 function dramPanelHtml() {
   const T = homeT;
   if (!DRAM.data) {
@@ -13155,7 +13185,7 @@ function dramPanelHtml() {
       ${s.rows.map((r) => `<button type="button" class="dram-r" data-dram="${escAttr(r.k)}" data-dramname="${escAttr(r.n)}" data-dramsec="${s.sec}">
         <span class="dram-n">${escHtml(r.n)}</span>
         <span class="dram-v">${fmt(r.avg, r.avg >= 100 ? 1 : r.avg >= 10 ? 2 : 3)}<i>${T('달러')}</i></span>
-        <span class="dram-c ${r.chg > 0 ? 'up' : r.chg < 0 ? 'down' : 'flat'}">${r.chg > 0 ? '▲' : r.chg < 0 ? '▼' : '–'} ${Math.abs(r.chg).toFixed(2)}%</span>
+        <span class="dram-c ${dramChgCls(r.chg)}">${dramChgTxt(r.chg)}</span>
         <span class="dram-hl">${T('고')} ${fmt(r.h, 2)} · ${T('저')} ${fmt(r.l, 2)}</span>
       </button>`).join('')}
     </div>`).join('');
@@ -16577,9 +16607,9 @@ function capSemiImage() {
       const nf = capFit(ctx, String(r.n || ''), inner - 28 - 64 - 8, 11.5, 800, 8.5);
       ctx.font = `800 ${nf.size}px ${CAP_FONT}`; ctx.fillStyle = T.tx; ctx.textAlign = 'left';
       ctx.fillText(nf.text, pad + 28, ty + 14);
-      const cLbl = `${r.chg > 0 ? '▲' : r.chg < 0 ? '▼' : '–'} ${Math.abs(num(r.chg) || 0).toFixed(2)}%`;
+      const cLbl = dramChgTxt(r.chg);
       const cf = capFit(ctx, cLbl, inner - 28 - 120, 10, 800, 8);
-      capF(ctx, cf.size, 800); ctx.fillStyle = capColor(r.chg > 0 ? 'up' : r.chg < 0 ? 'down' : 'flat', T);
+      capF(ctx, cf.size, 800); ctx.fillStyle = capColor(dramChgCls(r.chg), T);
       ctx.fillText(cf.text, pad + 28, ty + 29);
       capF(ctx, 9, 700); ctx.fillStyle = T.tx3; ctx.textAlign = 'right';
       ctx.fillText(`${tv('고')} ${fmt(r.h, r.h >= 100 ? 1 : 2)} / ${tv('저')} ${fmt(r.l, r.l >= 100 ? 1 : 2)}`, W - pad, ty + 29);
@@ -17321,8 +17351,9 @@ function capDramImage() {
       capF(ctx, 10.5, 800); ctx.fillStyle = T.tx; ctx.textAlign = 'right';
       ctx.fillText('$' + fmt(r.avg, r.avg >= 100 ? 1 : r.avg >= 10 ? 2 : 3), W - pad - 58, ry + 15);
       capF(ctx, 10, 800);
-      ctx.fillStyle = r.chg > 0 ? T.up : r.chg < 0 ? T.down : T.tx3;
-      ctx.fillText(`${r.chg > 0 ? '▲' : r.chg < 0 ? '▼' : '–'} ${Math.abs(r.chg || 0).toFixed(2)}%`, W - pad, ry + 15);
+      const dcCls = dramChgCls(r.chg);
+      ctx.fillStyle = dcCls === 'up' ? T.up : dcCls === 'down' ? T.down : T.tx3;
+      ctx.fillText(dramChgTxt(r.chg), W - pad, ry + 15);
       ctx.textAlign = 'left';
     });
   }
