@@ -2474,6 +2474,19 @@ main{
 .heat-time{ margin-left:auto; color:var(--tx-3); font-weight:700; font-variant-numeric:tabular-nums; flex:0 0 auto; }
 .heat-board{ position:relative; flex:1 1 auto; min-height:0; margin:0 8px; border-radius:12px; overflow:hidden; background:var(--bg); }
 .heat-foot{ flex:0 0 auto; padding:8px 12px 10px; font-size:10px; line-height:1.4; color:var(--tx-3); text-align:center; }
+/* v4.12.25 · 🗺️ 국장·미장 세부 히트맵 — 헤더에 [🇰🇷 국장 | 🇺🇸 미장] 세그 · 모바일은 제목 아래 한 줄에 버튼 */
+.heat-top{ flex-wrap:wrap; row-gap:6px; }
+.heat-ttl{ flex:1 1 100%; }
+.heat-acts{ flex:1 1 100%; justify-content:flex-start; min-width:0; }
+.heat-mkt button{ padding:0 9px; }
+.heat-msg{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; font-size:12px; font-weight:700; color:var(--tx-2); }
+.heat-msg .spinner{ width:18px; height:18px; }
+.heat-msg .ghost{ padding:6px 14px; border-radius:9px; border:1px solid var(--line-2,var(--line)); background:var(--card); color:var(--tx); font-size:11px; font-weight:800; }
+@media (min-width:1024px){
+  .heat-top{ flex-wrap:nowrap; row-gap:0; }
+  .heat-ttl{ flex:1 1 auto; }
+  .heat-acts{ flex:0 0 auto; justify-content:flex-end; }
+}
 
 .ht-sector{
   position:absolute; box-sizing:border-box; border-radius:8px; overflow:hidden;

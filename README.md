@@ -18,6 +18,25 @@
 ![캡처 — 상세 차트(1080px PNG)](screenshots/v423-cap-chart.png)
 ![캡처 공유 모달](screenshots/v423-modal-390x844.png)
 
+## v4.12.25 🔥 국장·미장 TOP 10 · 🏭 국장·미장 섹터별 강도 · 🗺️ 국장·미장 세부 히트맵 · 📖 비교표 4열 · ⚙️ 설정 위치 (2026-12-22)
+
+![v4.12.25 라이브 — 미장 TOP 10(거래대금·시간외·원화 환산)](screenshots/v41225-live-rank-us.png)
+![v4.12.25 라이브 — 국장 섹터별 강도(대장주 TOP 3 펼침)](screenshots/v41225-live-sector-strength-kr.png)
+![v4.12.25 라이브 — 미장 섹터별 강도](screenshots/v41225-live-sector-strength-us.png)
+![v4.12.25 라이브 — 미장 세부 히트맵(12섹터 · 137종목)](screenshots/v41225-live-heatmap-us.png)
+![v4.12.25 라이브 — 국장 히트맵(12업종 · 144종목)](screenshots/v41225-live-heatmap-kr.png)
+![v4.12.25 라이브 — 용어 사전 현물·선물·CFD 비교표 4열(390px 무잘림)](screenshots/v41225-live-glossary-compare.png)
+![v4.12.25 라이브 — 설정 📖 용어 정리가 ✉️ 문의 바로 아래](screenshots/v41225-live-settings-glossary-pos.png)
+
+- **1) 🔥 홈 랭킹 — 🇰🇷 국장 | 🇺🇸 미장 전환 탭**: 미장 TOP 10(급등·거래대금·하락). 워커 `GET /ranking/us`(네이버 `stock.naver.com` `stockSecurity` v2 `aggregate/foreignStock` · 키 없음 · 0원 · Edge Cache + 메모리 · KV 0회). 한국어 종목명 · USD 가격·거래대금 · 원화 환산(≈ …조) · 등락률 · 시간외(`overMarketPriceInfo`) 배지. 급등/하락은 서버 필터(가격≥$2 · 시총≥$3억 · Acquisition/Units/Warrant/Rights 제외). 100위 모달도 국장|미장 × 급등/거래대금/하락.
+- **2) 🏭 국장·미장 섹터별 강도 카드**: 국장 78개 업종(`rankings/v2/domestic/industries`, code 25 '기타' 제외) · 미장 138개 섹터(`rankings/v2/foreign/USA/sectors` 2페이지). 등락률순(상승 상위 5 + 하락 하위 5) / 거래대금순(상위 10), 주요 업종 필터(국장 거래대금 100억+ · 미장 $1B+). 줄을 누르면 대장주 TOP 3(`topByTradingValue`) 펼침, 종목 누르면 상세. '전체 78개 업종/138개 섹터 보기' 모달(전체 | 주요만).
+- **3) 🗺️ 국장·미장 세부 히트맵**: 히트맵 모달에 `🇰🇷 국장 | 🇺🇸 미장` 탭 신설. 워커 `GET /heatmap/kr|us` — 거래대금 상위 12섹터 × 최대 12종목 = 최대 144종목(미장 137종목). 시가총액 비례 타일 면적 · 등락률 색 · 한국어 종목명 · 타일 탭 → 국장 `openKrx` · 미장 `openSheet`/`openYahoo`.
+- **4) 📖 용어 사전 비교표 4열 무잘림**: `table-layout:fixed` + colgroup `22% / 26% / 26% / 26%` + 폰트/패딩 최적화 — 모바일 390px에서 `구분 · 현물 · 선물 · CFD` 4열이 잘리지 않고 한 화면에 들어온다.
+- **5) ⚙️ 설정 메뉴 순서**: `📖 용어 정리`(용어 사전) 카드를 `✉️ 문의 · 오류 제보 · 제안` 바로 아래로 이동.
+- **6) 공지사항 v4.12.25 1건 추가**(4개국어, 개발 용어 0) · NOTICE_LATEST 4.12.25.
+- **버전 4.12.25** — app.js v4.12.25 · v480_widgets.js 4.12.25 · v483_report.js 4.12.25 · sw.js `ml-v4.12.25` · HTML/manifest `?v=4.12.25` · **워커 v1.9.30 / site 4.12.25**.
+- **검수 `tests/verify_v41225.py`** — 결과는 아래 'v4.12.25 검수' 절 참고.
+
 ## v4.12.24 🤖 AI 증시비서 완전 개편(실시간 뉴스 검색·멀티턴·0ms 전송) · 🌤️ 전국 9개 도시 날씨 · 📖 초보자 용어 사전 · Cloudflare 무료 한도 절약 (2026-12-22)
 
 ![v4.12.24 라이브 — 온도파이낸스 하락 이유를 실제 뉴스 근거로 답변](screenshots/v41224-live-ai-ondo.png)

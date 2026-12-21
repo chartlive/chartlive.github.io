@@ -82,7 +82,7 @@ window.__ML_SVG = function (name, cls, size) {
 (function () {
   'use strict';
 
-  const VERSION = '4.12.24';
+  const VERSION = '4.12.25';
   const ICO = (n, c, s) => window.__ML_SVG(n, c, s);
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
@@ -249,9 +249,37 @@ window.__ML_SVG = function (name, cls, size) {
     refreshFail: ['불러오지 못했어요', 'Could not refresh', '刷新失败', '更新できませんでした'],
 
     /* 🔥 랭킹 */
-    rkTitle: ['오늘의 급등·거래대금 TOP 10', "Today's top movers & value", '今日涨幅·成交额 TOP 10', '本日の上昇・売買代金 TOP 10'],
+    rkTitle: ['오늘의 급등·급락·거래대금 TOP 10', "Today's top movers & turnover TOP 10", '今日涨幅·跌幅·成交额 TOP 10', '本日の上昇・下落・売買代金 TOP 10'],
     rkUp: ['급등', 'Gainers', '涨幅', '上昇率'],
     rkValue: ['거래대금', 'Turnover', '成交额', '売買代金'],
+    /* v4.12.25 · 🔥 국장 | 미장 전환 탭 · 미장 하락·시간외·원화 환산 */
+    rkMktKr: ['🇰🇷 국장', '🇰🇷 KR', '🇰🇷 韩股', '🇰🇷 韓国'],
+    rkMktUs: ['🇺🇸 미장', '🇺🇸 US', '🇺🇸 美股', '🇺🇸 米国'],
+    rkDown: ['하락', 'Losers', '跌幅', '下落率'],
+    rkNoteUs: ['미국 정규장 종가 · 시간외 반영', 'US regular close · incl. after-hours', '美股正场收盘 · 含盘后', '米国通常取引終値・時間外込み'],
+    rkOver: ['시간외', 'After', '盘后', '時間外'],
+    rkUsPreNote: ['장전 · 직전 거래일 기준', 'Pre-market · previous session', '盘前 · 上一交易日基准', '寄り付き前 · 前営業日基準'],
+    rk100Us: ['미장', 'US', '美股', '米国'],
+    /* v4.12.25 · 🏭 국장·미장 섹터별 강도 카드 */
+    ssTitle: ['국장·미장 섹터별 강도', 'KR · US sector strength', '韩股·美股板块强度', '韓国・米国セクター強度'],
+    ssNote: ['네이버 금융 · 업종 등락률·거래대금', 'Naver Finance · sector change & turnover', 'Naver金融 · 板块涨跌幅·成交额', 'Naver金融 · 業種騰落率・売買代金'],
+    ssSortPct: ['등락률순', 'By change', '按涨跌幅', '騰落率順'],
+    ssSortVal: ['거래대금순', 'By turnover', '按成交额', '売買代金順'],
+    ssTop: ['상승 상위', 'Top gainers', '涨幅居前', '上昇上位'],
+    ssBottom: ['하락 하위', 'Top losers', '跌幅居前', '下落下位'],
+    ssTopVal: ['거래대금 상위', 'Top turnover', '成交额居前', '売買代金上位'],
+    ssLeaders: ['대장주 TOP 3', 'Top 3 leaders', '龙头股 TOP 3', '先頭3銘柄'],
+    ssLeadersVal: ['거래대금 기준', 'by turnover', '按成交额', '売買代金基準'],
+    ssMoreKr: ['전체 78개 업종 보기 →', 'All 78 industries →', '查看全部78个行业 →', '全78業種を見る →'],
+    ssMoreUs: ['전체 138개 섹터 보기 →', 'All 138 sectors →', '查看全部138个板块 →', '全138セクターを見る →'],
+    ssAllTitle: ['국장·미장 전체 섹터', 'All KR · US sectors', '韩股·美股全部板块', '韓国・米国全セクター'],
+    ssAll: ['전체', 'All', '全部', '全体'],
+    ssMain: ['주요 {n}개', 'Major {n}', '主要{n}个', '主要{n}'],
+    ssMainOnly: ['주요만', 'Major only', '仅主要', '主要のみ'],
+    ssPre: ['장전이라 직전 거래일 기준이에요', 'Pre-market — previous session data', '盘前 — 为上一交易日数据', '寄り付き前のため前営業日基準です'],
+    ssEmpty: ['섹터 순위를 못 받았어요', 'No sector ranking right now', '暂时没有板块排名', 'セクターランキングを取得できません'],
+    ssUpDn: ['상승 {u} · 하락 {d}', 'Up {u} · Down {d}', '上涨 {u} · 下跌 {d}', '上昇 {u}・下落 {d}'],
+    ssLeadersNone: ['대장주 정보 없음', 'No leaders', '无龙头股信息', '先頭銘柄なし'],
     rkEmpty: ['순위를 못 받았어요', 'No ranking right now', '暂时没有排名', 'ランキングを取得できません'],
     rkValueCol: ['거래대금', 'Turnover', '成交额', '売買代金'],
     rkApprox: ['서버 순위 준비 전 — 시총 상위 종목으로 근사했어요', 'Server ranking not live yet — approximated from top caps', '服务器榜单未就绪，按市值近似', 'サーバー順位準備中 — 時価総額上位で近似'],
@@ -821,6 +849,9 @@ window.__ML_SVG = function (name, cls, size) {
     /* 날씨 토글 */
     wxLabel: ['날씨', 'Weather', '天气', '天気'],
     wxAuto: ['자동', 'Auto', '自动', '自動'],
+    /* v4.12.25 · 🌤️ 날씨 팝업 시안 B — 최저(파랑)/최고(빨강) */
+    wxLo: ['최저', 'Low', '最低', '最低'],
+    wxHi: ['최고', 'High', '最高', '最高'],
     wxClear: ['맑음', 'Clear', '晴', '晴れ'],
     wxRain: ['비', 'Rain', '雨', '雨'],
     wxFest: ['축제', 'Festival', '庆典', '祭り'],
@@ -1733,6 +1764,23 @@ window.__ML_SVG = function (name, cls, size) {
     const items = arr.map(normRank).filter(Boolean).slice(0, 100);
     if (!items.length) throw new Error(isPreMarketKst() ? 'pre' : '랭킹 없음');
     return { items, src: 'worker', type: want, market: mk, approx: false, prevDay: !!(j && j.prevDay) };
+  }
+
+  /* v4.12.25 · 🇺🇸 미장 TOP 10/100 — 워커 /ranking/us (네이버 stockSecurity v2 · 0원) */
+  function usRankRow(r) {
+    const ov = r.over && isNum(num(r.over.pct)) ? { pct: num(r.over.pct), price: num(r.over.price), status: String(r.over.status || '') } : null;
+    return {
+      rank: num(r.rank), code: String(r.code || ''), name: String(r.name || r.code || ''), ex: String(r.ex || ''), sector: String(r.sector || ''),
+      price: num(r.price), pct: num(r.pct), value: num(r.value), cap: num(r.cap), over: ov,
+    };
+  }
+  async function usRanking(type, limit) {
+    const want = type === 'value' ? 'value' : (type === 'down' ? 'down' : 'up');
+    const lim = limit === 100 ? 100 : 10;
+    const j = await jget(wurl('/ranking/us?type=' + want + '&limit=' + lim), 16000);
+    const arr = (j && Array.isArray(j.rows)) ? j.rows : [];
+    if (!arr.length) throw new Error((j && j.note) || '랭킹 없음');
+    return { items: arr.map(usRankRow).filter((x) => x.code && x.price > 0), phase: String((j && j.phase) || ''), session: String((j && j.session) || ''), stale: !!(j && j.stale), note: String((j && j.note) || '') };
   }
 
   /* 🗳️ 투표 */
@@ -3711,8 +3759,29 @@ window.__ML_SVG = function (name, cls, size) {
   }
 
   /* ══════════════════════════════════════════════════════════════════
-     3. 🔥 오늘의 급등·거래대금 TOP 10
+     3. 🔥 오늘의 급등·급락·거래대금 TOP 10 — v4.12.25 · 국장 | 미장 전환 탭
+     · 국장: /ranking/kr (급등·거래대금) · 미장: /ranking/us (급등·거래대금·하락 · 시간외 · USD/원화)
      ══════════════════════════════════════════════════════════════════ */
+  /* v4.12.25 · 원화 큰 금액 표기 (조/억/만) — 미장 거래대금 원화 환산용 */
+  function wonBig(v) {
+    if (!isNum(v)) return '–';
+    const a = Math.abs(v);
+    if (LANG === 'zh') {
+      if (a >= 1e12) return (v / 1e12).toFixed(1) + '万亿';
+      if (a >= 1e8) return (v / 1e8).toFixed(0) + '亿';
+    }
+    if (a >= 1e12) return (v / 1e12).toFixed(1) + '조';
+    if (a >= 1e8) return fmt(v / 1e8, 0) + '억';
+    if (a >= 1e4) return fmt(v / 1e4, 0) + '만';
+    return fmt(v, 0);
+  }
+  function krwFromUsd(v) {
+    if (!isNum(v)) return '';
+    const q = cval('quotes', null) || {};
+    const fx = num(q.usdkrw && q.usdkrw.p);
+    if (!isNum(fx) || !(fx > 0)) return '';
+    return wonBig(v * fx);
+  }
   function mountHotRanking(container, ctx) {
     if (ctx) setCtx(ctx);
     syncLang();
@@ -3720,28 +3789,36 @@ window.__ML_SVG = function (name, cls, size) {
     root.innerHTML = `
       <div class="w480-hd">
         <span class="w480-ic">🔥</span>
-        <div class="w480-hd-t"><b>${esc(T('rkTitle'))}</b><small>${esc(T('rkNote'))}</small></div>
+        <div class="w480-hd-t"><b>${esc(T('rkTitle'))}</b><small class="w480-rk-sub">${esc(T('rkNote'))}</small></div>
         <button type="button" class="ml-help-btn" data-help="hotRank" aria-label="${esc(T('helpAria'))}">?</button>
         <button type="button" class="w480-mini" aria-label="${esc(T('refresh'))}">${ICO('refresh', '', 16)}</button>
       </div>
-      <div class="w480-seg" role="tablist">
-        <button type="button" role="tab" data-t="up" class="on">${esc(T('rkUp'))}</button>
-        <button type="button" role="tab" data-t="value">${esc(T('rkValue'))}</button>
+      <div class="w480-seg w480-rk-mkt" role="tablist">
+        <button type="button" role="tab" data-m="kr" class="on" aria-selected="true">${esc(T('rkMktKr'))}</button>
+        <button type="button" role="tab" data-m="us" aria-selected="false">${esc(T('rkMktUs'))}</button>
+      </div>
+      <div class="w480-seg sm w480-rk-type" role="tablist">
+        <button type="button" role="tab" data-t="up" class="on" aria-selected="true">${esc(T('rkUp'))}</button>
+        <button type="button" role="tab" data-t="value" aria-selected="false">${esc(T('rkValue'))}</button>
+        <button type="button" role="tab" data-t="down" aria-selected="false" hidden>${esc(T('rkDown'))}</button>
       </div>
       <div class="w480-rk-list"></div>
       <p class="w480-note w480-rk-note"></p>
       <button type="button" class="w480-rk-more" data-more="1">${esc(T('rkMore'))}</button>`;
     const list = root.querySelector('.w480-rk-list');
     const note = root.querySelector('.w480-rk-note');
+    const subEl = root.querySelector('.w480-rk-sub');
+    let market = 'kr';
     let type = 'up';
     let alive = true;
+    let seq = 0;
 
-    function row(r, i) {
+    function krRow(r, i, t) {
       const pct = isNum(r.pct) ? r.pct : NaN;
       const valTxt = LANG === 'ko'
         ? (r.valueText || (isNum(r.value) ? fmt(r.value, 0) : '–'))
         : (isNum(r.value) ? won(r.value) : (r.valueText || '–'));
-      const right = type === 'value'
+      const right = t === 'value'
         ? `<b>${esc(valTxt)}</b><span class="flat">${esc(T('rkValueCol'))}</span>`
         : `<b>${isNum(r.p) ? money(r.p, Math.abs(r.p) >= 1000 ? 0 : 2) : '–'}</b><span class="${dirOf(pct)}">${fmtPct(pct)}</span>`;
       const mk = /^(1|KOSDAQ)$/i.test(String(r.market)) ? 'KOSDAQ'
@@ -3752,69 +3829,128 @@ window.__ML_SVG = function (name, cls, size) {
         <span class="w480-rk-px">${right}</span>
       </button>`;
     }
+    function usRow(r, i, t) {
+      const pct = isNum(r.pct) ? r.pct : NaN;
+      const ovPct = r.over && isNum(r.over.pct) ? r.over.pct : NaN;
+      const ovBadge = (isNum(ovPct) && Math.abs(ovPct) >= 0.005)
+        ? `<em class="w480-rk-ov ${dirOf(ovPct)}">${esc(T('rkOver'))} ${fmtPct(ovPct)}</em>` : '';
+      const subParts = [r.code, r.sector].filter(Boolean).map(esc);
+      if (t === 'value' && isNum(pct)) subParts.push(fmtPct(pct));
+      const krw = krwFromUsd(r.value);
+      const right = t === 'value'
+        ? `<b>${esc(usdShort(r.value))}</b><span class="flat">${krw ? '≈ ' + esc(krw) : esc(T('rkValueCol'))}</span>`
+        : `<b>$${fmt(r.price, 2)}</b><span class="${dirOf(pct)}">${fmtPct(pct)}</span>`;
+      return `<button type="button" class="w480-rk" data-us="${esc(r.code)}">
+        <em class="w480-rk-no">${i + 1}</em>
+        <span class="w480-rk-nm"><span class="w480-rk-tl"><b>${esc(r.name)}</b>${ovBadge}</span><i>${subParts.join(' · ')}</i></span>
+        <span class="w480-rk-px">${right}</span>
+      </button>`;
+    }
+    function syncTabs() {
+      root.querySelectorAll('.w480-rk-mkt [data-m]').forEach((b) => {
+        const on = b.getAttribute('data-m') === market;
+        b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      const downBtn = root.querySelector('.w480-rk-type [data-t="down"]');
+      if (downBtn) downBtn.hidden = market !== 'us';
+      if (market !== 'us' && type === 'down') type = 'up';
+      root.querySelectorAll('.w480-rk-type [data-t]').forEach((b) => {
+        const on = b.getAttribute('data-t') === type;
+        b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+    }
     async function load(force) {
-      if (force) mem.delete('rank_' + type);
+      const my = ++seq;
+      const key = 'rank_' + market + '_' + type;
+      if (force) mem.delete(key);
+      if (subEl) subEl.textContent = market === 'us' ? T('rkNoteUs') : T('rkNote');
       list.innerHTML = `<div class="w480-empty">${esc(T('loading'))}</div>`;
       note.textContent = ' ';
       try {
-        const d = await cached('rank_' + type, 25e3, () => ranking(type));
-        if (!alive) return;
-        if (!d.items.length) throw new Error('empty');
-        list.innerHTML = d.items.map(row).join('');
-        note.textContent = d.approx ? T('rkApprox') : (d.prevDay ? T('rkPreNote') : '');
-        list.querySelectorAll('[data-code]').forEach((b) => {
-          b.addEventListener('click', () => openDetail(b.getAttribute('data-code')));
-        });
+        let items = [];
+        let meta = '';
+        if (market === 'us') {
+          const d = await cached(key, 25e3, () => usRanking(type, 10));
+          if (my !== seq || !alive) return;
+          items = d.items;
+          meta = d.stale ? (d.note || '') : '';
+        } else {
+          const d = await cached(key, 25e3, () => ranking(type));
+          if (my !== seq || !alive) return;
+          items = d.items;
+          meta = d.approx ? T('rkApprox') : (d.prevDay ? T('rkPreNote') : '');
+        }
+        if (!items.length) throw new Error(market === 'kr' && type === 'up' && isPreMarketKst() ? 'pre' : 'empty');
+        list.innerHTML = items.map((r, i) => (market === 'us' ? usRow(r, i, type) : krRow(r, i, type))).join('');
+        note.textContent = meta || ' ';
+        if (market === 'us') list.querySelectorAll('[data-us]').forEach((b) => b.addEventListener('click', () => openDetail(b.getAttribute('data-us'))));
+        else list.querySelectorAll('[data-code]').forEach((b) => b.addEventListener('click', () => openDetail(b.getAttribute('data-code'))));
       } catch (e) {
-        if (!alive) return;
-        const pre = String((e && e.message) || '') === 'pre' || isPreMarketKst();
+        if (my !== seq || !alive) return;
+        const pre = market === 'kr' && (String((e && e.message) || '') === 'pre' || isPreMarketKst());
         list.innerHTML = `<div class="w480-empty">${esc(pre ? T('rkPreWait') : T('rkEmpty'))}${pre ? '' : `<button type="button" class="w480-link" data-retry="1">${esc(T('retry'))}</button>`}</div>`;
         const r = list.querySelector('[data-retry]');
         if (r) r.addEventListener('click', () => load(true));
       }
     }
-    root.querySelectorAll('.w480-seg [data-t]').forEach((b) => {
+    root.querySelectorAll('.w480-rk-mkt [data-m]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const m = b.getAttribute('data-m');
+        if (m === market) return;
+        market = m;
+        if (market !== 'us' && type === 'down') type = 'up';
+        syncTabs();
+        load(false);
+      });
+    });
+    root.querySelectorAll('.w480-rk-type [data-t]').forEach((b) => {
       b.addEventListener('click', () => {
         const t = b.getAttribute('data-t');
         if (t === type) return;
         type = t;
-        root.querySelectorAll('.w480-seg [data-t]').forEach((x) => x.classList.toggle('on', x === b));
+        syncTabs();
         load(false);
       });
     });
     root.querySelector('.w480-mini').addEventListener('click', () => load(true));
-    root.querySelector('.w480-rk-more').addEventListener('click', () => openRank100(type));
+    root.querySelector('.w480-rk-more').addEventListener('click', () => openRank100(type, market));
+    syncTabs();
     load(false);
-    const timer = setInterval(() => load(false), 30e3);
+    const timer = setInterval(() => { if (document.visibilityState !== 'hidden') load(false); }, 30e3);
 
     box(container).appendChild(root);
     return {
-      el: root, type: () => type,
+      el: root, type: () => type, market: () => market,
       refresh() { load(true); },
       destroy() { alive = false; clearInterval(timer); root.remove(); },
     };
   }
   /* ══════════════════════════════════════════════════════════════════
-     v4.8.26 · 🔎 급등·거래대금 100위 모달 (전체/코스피/코스닥 × 급등률/거래대금 + 검색)
+     v4.8.26 · 🔎 급등·거래대금 100위 모달 (+ v4.12.25 미장 국장 | 미장 × 급등/거래대금/하락)
      ══════════════════════════════════════════════════════════════════ */
-  function openRank100(initType) {
+  function openRank100(initType, initMarket) {
     const body = `
       <div class="w480-rk100">
         <div class="w480-rk100-top">
+          <div class="w480-seg sm w480-rk100-mk" role="tablist">
+            <button type="button" data-rmk="kr" class="on">${esc(T('rkMktKr'))}</button>
+            <button type="button" data-rmk="us">${esc(T('rkMktUs'))}</button>
+          </div>
           <div class="w480-seg sm w480-rk100-t" role="tablist">
             <button type="button" data-rt="up" class="on">${esc(T('rk100Up'))}</button>
             <button type="button" data-rt="value">${esc(T('rkValue'))}</button>
+            <button type="button" data-rt="down" hidden>${esc(T('rkDown'))}</button>
           </div>
-          <div class="w480-seg sm w480-rk100-m" role="tablist">
-            <button type="button" data-rm="all" class="on">${esc(T('rk100All'))}</button>
-            <button type="button" data-rm="kospi">${esc(T('rk100Kospi'))}</button>
-            <button type="button" data-rm="kosdaq">${esc(T('rk100Kosdaq'))}</button>
-          </div>
+        </div>
+        <div class="w480-seg sm w480-rk100-m" role="tablist">
+          <button type="button" data-rm="all" class="on">${esc(T('rk100All'))}</button>
+          <button type="button" data-rm="kospi">${esc(T('rk100Kospi'))}</button>
+          <button type="button" data-rm="kosdaq">${esc(T('rk100Kosdaq'))}</button>
         </div>
         <div class="w480-rk100-search">
           <input type="search" autocomplete="off" enterkeyhint="search" placeholder="${esc(T('rk100Ph'))}" aria-label="${esc(T('rk100Ph'))}">
         </div>
-        <div class="w480-rk100-cols"><span>${esc(T('rk100Meta'))}</span><span>${esc(T('rk100Vol'))}</span></div>
+        <div class="w480-rk100-cols"><span class="w480-rk100-meta">${esc(T('rk100Meta'))}</span><span>${esc(T('rk100Vol'))}</span></div>
         <div class="w480-rk100-list"></div>
       </div>`;
     const m = modal(body, { title: T('rk100Title') });
@@ -3822,6 +3958,8 @@ window.__ML_SVG = function (name, cls, size) {
     const root = m.el.querySelector('.w480-rk100');
     const listEl = root.querySelector('.w480-rk100-list');
     const input = root.querySelector('.w480-rk100-search input');
+    const colsEl = root.querySelector('.w480-rk100-cols .w480-rk100-meta');
+    const mSeg = root.querySelector('.w480-rk100-m');
     /* v4.9.3b · 📷 캡처 버튼 — 모달 헤더 ✕ 왼쪽 (현재 보는 랭킹 상위 25종목을 1080px 카드로) */
     const rkHd = m.el.querySelector('.w480-modal-hd');
     if (rkHd) {
@@ -3837,34 +3975,58 @@ window.__ML_SVG = function (name, cls, size) {
         const rows = [];
         all.forEach((r, i) => {
           if (q && !(String(r.name).toLowerCase().includes(q) || String(r.code).toLowerCase().includes(q))) return;
-          rows.push({ rank: i + 1, name: r.name, code: r.code, market: r.market, p: r.p, pct: r.pct, value: r.value, valueText: r.valueText });
+          rows.push({ rank: i + 1, name: r.name, code: r.code, market: r.market, ex: r.ex, sector: r.sector,
+            p: r.p, price: r.price, pct: r.pct, value: r.value, valueText: r.valueText });
         });
         if (!rows.length) { toast(T('rkEmpty')); return; }
         const top = rows.slice(0, 25);
-        const out = rk100CardCanvas({ rows: top, type: rType, market: rMarket });
-        const typeLabel = rType === 'value' ? T('rkValue') : T('rk100Up');
-        const mktLabel = rMarket === 'kospi' ? T('rk100Kospi') : rMarket === 'kosdaq' ? T('rk100Kosdaq') : T('rk100All');
+        const out = rk100CardCanvas({ rows: top, type: rType, market: rMkt === 'us' ? 'us' : rMarket });
+        const typeLabel = rType === 'value' ? T('rkValue') : rType === 'down' ? T('rkDown') : T('rk100Up');
+        const mktLabel = rMkt === 'us' ? T('rkMktUs') : (rMarket === 'kospi' ? T('rk100Kospi') : rMarket === 'kosdaq' ? T('rk100Kosdaq') : T('rk100All'));
         const lines = ['📊 ' + T('rk100Title') + ' · ' + typeLabel + ' TOP ' + top.length + ' (' + mktLabel + ')'];
         top.slice(0, 10).forEach((r, i) => {
-          const valTxt = LANG === 'ko' ? (r.valueText || (isNum(r.value) ? fmt(r.value, 0) : '–')) : (isNum(r.value) ? won(r.value) : (r.valueText || '–'));
-          lines.push((i + 1) + '. ' + r.name + ' ' + (isNum(r.p) ? money(r.p, Math.abs(r.p) >= 1000 ? 0 : 2) : '–') + ' ' + fmtPct(r.pct) + ' · ' + valTxt);
+          const valTxt = rMkt === 'us' ? usdShort(r.value)
+            : (LANG === 'ko' ? (r.valueText || (isNum(r.value) ? fmt(r.value, 0) : '–')) : (isNum(r.value) ? won(r.value) : (r.valueText || '–')));
+          const px = rMkt === 'us' ? '$' + fmt(r.price, 2) : (isNum(r.p) ? money(r.p, Math.abs(r.p) >= 1000 ? 0 : 2) : '–');
+          lines.push((i + 1) + '. ' + r.name + ' ' + px + ' ' + fmtPct(r.pct) + ' · ' + valTxt);
         });
         lines.push('— ' + T('brand') + ' · marketlive.kr');
         openWidgetCap(out.cv, out.name, lines.join('\n'));
       });
     }
-    let rType = initType === 'value' ? 'value' : 'up';
+    let rType = (initType === 'value' || initType === 'down') ? initType : 'up';
     let rMarket = 'all';
+    let rMkt = initMarket === 'us' ? 'us' : 'kr';
     let rQuery = '';
     let data = null;
     let seq = 0;
+
+    function syncRkHead() {
+      const downBtn = root.querySelector('.w480-rk100-t [data-rt="down"]');
+      if (downBtn) downBtn.hidden = rMkt !== 'us';
+      if (rMkt !== 'us' && rType === 'down') rType = 'up';
+      if (mSeg) mSeg.hidden = rMkt === 'us';
+      root.querySelectorAll('.w480-rk100-mk [data-rmk]').forEach((b) => b.classList.toggle('on', b.getAttribute('data-rmk') === rMkt));
+      root.querySelectorAll('.w480-rk100-t [data-rt]').forEach((b) => b.classList.toggle('on', b.getAttribute('data-rt') === rType));
+      root.querySelectorAll('.w480-rk100-m [data-rm]').forEach((b) => b.classList.toggle('on', b.getAttribute('data-rm') === rMarket));
+      if (colsEl) colsEl.textContent = rMkt === 'us' ? (T('rkNoteUs') || '1~100') : T('rk100Meta');
+    }
+    root.querySelectorAll('.w480-rk100-mk [data-rmk]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const k = b.getAttribute('data-rmk') === 'us' ? 'us' : 'kr';
+        if (k === rMkt) return;
+        rMkt = k;
+        if (rMkt === 'us') rMarket = 'all';
+        syncRkHead();
+        load();
+      });
+    });
     root.querySelectorAll('.w480-rk100-t [data-rt]').forEach((b) => {
-      b.classList.toggle('on', b.getAttribute('data-rt') === rType);
       b.addEventListener('click', () => {
         const t = b.getAttribute('data-rt');
         if (t === rType) return;
         rType = t;
-        root.querySelectorAll('.w480-rk100-t [data-rt]').forEach((x) => x.classList.toggle('on', x === b));
+        syncRkHead();
         load();
       });
     });
@@ -3883,21 +4045,34 @@ window.__ML_SVG = function (name, cls, size) {
         <span class="w480-rk100-val">${esc(valTxt)}</span>
       </button>`;
     }
+    function row100Us(r, rank) {
+      const pct = isNum(r.pct) ? r.pct : NaN;
+      const ovPct = r.over && isNum(r.over.pct) ? r.over.pct : NaN;
+      const ovTxt = (isNum(ovPct) && Math.abs(ovPct) >= 0.005) ? ` · ${esc(T('rkOver'))} ${fmtPct(ovPct)}` : '';
+      const krw = rType === 'value' ? krwFromUsd(r.value) : '';
+      const sub = [r.code, r.ex, r.sector].filter(Boolean).map(esc).join(' · ') + (krw ? ` · ≈ ${esc(krw)}` : '') + ovTxt;
+      return `<button type="button" class="w480-rk100-row us" data-us="${esc(r.code)}">
+        <em class="w480-rk100-no">${rank}</em>
+        <span class="w480-rk100-nm">${esc(r.name)}<i>${sub}</i></span>
+        <span class="w480-rk100-px"><b>$${fmt(r.price, 2)}</b><span class="${dirOf(pct)}">${fmtPct(pct)}</span></span>
+        <span class="w480-rk100-val">${esc(usdShort(r.value))}</span>
+      </button>`;
+    }
     function paint() {
       const q = rQuery.trim().toLowerCase();
       const all = (data && data.items) || [];
       const shown = [];
       all.forEach((r, i) => {
         if (q && !(String(r.name).toLowerCase().includes(q) || String(r.code).toLowerCase().includes(q))) return;
-        shown.push(row100(r, i + 1));
+        shown.push(rMkt === 'us' ? row100Us(r, i + 1) : row100(r, i + 1));
       });
       if (!shown.length) {
         listEl.innerHTML = `<div class="w480-empty">${esc(q ? T('rk100No') : T('rkEmpty'))}</div>`;
         return;
       }
       listEl.innerHTML = shown.join('');
-      listEl.querySelectorAll('[data-code]').forEach((b) => b.addEventListener('click', () => {
-        const code = b.getAttribute('data-code');
+      listEl.querySelectorAll('[data-code],[data-us]').forEach((b) => b.addEventListener('click', () => {
+        const code = b.getAttribute('data-code') || b.getAttribute('data-us');
         m.close();
         /* v4.8.26 · 모달을 닫고 바로 상세 차트 시트로 — 닫힘 애니메이션과 시트가 겹치지 않게 한 틱 뒤 */
         setTimeout(() => openDetail(code), 30);
@@ -3908,14 +4083,15 @@ window.__ML_SVG = function (name, cls, size) {
       data = null;
       listEl.innerHTML = `<div class="w480-empty">${esc(T('loading'))}</div>`;
       try {
-        const key = 'rank100_' + rType + '_' + rMarket;
-        const d = force ? await rankingList(rType, rMarket) : await cached(key, 20e3, () => rankingList(rType, rMarket));
+        const key = rMkt === 'us' ? ('rank100_us_' + rType) : ('rank100_' + rType + '_' + rMarket);
+        const fetchList = rMkt === 'us' ? (() => usRanking(rType, 100)) : (() => rankingList(rType, rMarket));
+        const d = force ? await fetchList() : await cached(key, 20e3, fetchList);
         if (my !== seq || !document.body.contains(m.el)) return;
         data = d;
         paint();
       } catch (e) {
         if (my !== seq || !document.body.contains(m.el)) return;
-        const pre = String((e && e.message) || '') === 'pre' || isPreMarketKst();
+        const pre = rMkt === 'kr' && (String((e && e.message) || '') === 'pre' || isPreMarketKst());
         listEl.innerHTML = `<div class="w480-empty">${esc(pre ? T('rkPreWait') : T('rkEmpty'))}${pre ? '' : `<button type="button" class="w480-link" data-retry="1">${esc(T('retry'))}</button>`}</div>`;
         const r = listEl.querySelector('[data-retry]');
         if (r) r.addEventListener('click', () => load(true));
@@ -3926,11 +4102,234 @@ window.__ML_SVG = function (name, cls, size) {
         const k = b.getAttribute('data-rm');
         if (k === rMarket) return;
         rMarket = k;
-        root.querySelectorAll('.w480-rk100-m [data-rm]').forEach((x) => x.classList.toggle('on', x === b));
+        syncRkHead();
         load();
       });
     });
     input.addEventListener('input', debounce(() => { rQuery = input.value || ''; paint(); }, 90));
+    syncRkHead();
+    load();
+    return m;
+  }
+  /* ══════════════════════════════════════════════════════════════════
+     v4.12.25 · 🏭 국장·미장 섹터별 강도 — 국장 78개 업종 · 미장 138개 섹터
+     · 워커 /sectors/kr|us?sort=changeRate|tradingValue (네이버 stockSecurity v2 · 0원 · KV 0회)
+     · 등락률순: 상승 상위 5 + 하락 하위 5 · 거래대금순: 상위 10 · 줄을 누르면 대장주 TOP 3 펼침
+     ══════════════════════════════════════════════════════════════════ */
+  function sectorValTxt(mkt, v) {
+    if (!isNum(v)) return '–';
+    return mkt === 'kr' ? wonBig(v) : usdShort(v);
+  }
+  async function sectorsFetch(mkt, sort) {
+    const j = await jget(wurl('/sectors/' + mkt + '?sort=' + sort + '&limit=200'), 16000);
+    const items = (j && Array.isArray(j.items)) ? j.items : [];
+    if (!items.length) throw new Error((j && j.note) || 'empty');
+    return { items, total: num(j.total), phase: String((j && j.phase) || ''), mainMin: num(j.mainMin), stale: !!(j && j.stale) };
+  }
+  function sectorLeadsHtml(mkt, r) {
+    const ld = (r.leaders && r.leaders.val) || [];
+    if (!ld.length) return `<span class="w480-ss-none">${esc(T('ssLeadersNone'))}</span>`;
+    return ld.map((x) => `<button type="button" class="w480-ss-lead" data-code="${esc(x.code)}"><b>${esc(x.name)}</b><em>${esc(sectorValTxt(mkt, x.value))}</em></button>`).join('');
+  }
+  function sectorItemHtml(mkt, r) {
+    const pct = isNum(r.pct) ? r.pct : NaN;
+    const sub = T('ssUpDn', { u: r.up, d: r.dn });
+    return `<div class="w480-ss-item" data-ss="${esc(r.code)}">
+      <button type="button" class="w480-ss-row" data-toggle="1" aria-expanded="false">
+        <em class="w480-ss-no">${r.rank}</em>
+        <span class="w480-ss-nm"><b>${esc(r.name)}</b><i>${esc(sub)}</i></span>
+        <span class="w480-ss-px"><b class="${dirOf(pct)}">${fmtPct(pct)}</b><i>${esc(sectorValTxt(mkt, r.value))}</i></span>
+      </button>
+      <div class="w480-ss-leads" hidden>
+        <span class="w480-ss-ldh">${esc(T('ssLeaders'))} · ${esc(T('ssLeadersVal'))}</span>
+        <div class="w480-ss-lds">${sectorLeadsHtml(mkt, r)}</div>
+      </div>
+    </div>`;
+  }
+  function bindSectorList(listEl, onClose) {
+    if (listEl.dataset.ssbound) return;
+    listEl.dataset.ssbound = '1';
+    listEl.addEventListener('click', (e) => {
+      const t = e.target && e.target.closest ? e.target.closest('.w480-ss-row') : null;
+      if (t) {
+        const item = t.closest('.w480-ss-item');
+        const panel = item.querySelector('.w480-ss-leads');
+        const open = panel.hasAttribute('hidden');
+        if (open) panel.removeAttribute('hidden'); else panel.setAttribute('hidden', '');
+        t.setAttribute('aria-expanded', open ? 'true' : 'false');
+        item.classList.toggle('open', open);
+        return;
+      }
+      const ld = e.target && e.target.closest ? e.target.closest('.w480-ss-lead') : null;
+      if (ld) {
+        const code = ld.getAttribute('data-code');
+        if (typeof onClose === 'function') onClose();
+        setTimeout(() => openDetail(code), typeof onClose === 'function' ? 30 : 0);
+      }
+    });
+  }
+  function mountSectorStrength(container, ctx) {
+    if (ctx) setCtx(ctx);
+    syncLang();
+    const root = h('section', 'w480 w480-card w480-ss');
+    root.innerHTML = `
+      <div class="w480-hd">
+        <span class="w480-ic">🏭</span>
+        <div class="w480-hd-t"><b>${esc(T('ssTitle'))}</b><small class="w480-ss-sub">${esc(T('ssNote'))}</small></div>
+        <button type="button" class="ml-help-btn" data-help="sectorStrength" aria-label="${esc(T('helpAria'))}">?</button>
+        <button type="button" class="w480-mini" aria-label="${esc(T('refresh'))}">${ICO('refresh', '', 16)}</button>
+      </div>
+      <div class="w480-seg w480-ss-mkt" role="tablist">
+        <button type="button" role="tab" data-m="kr" class="on">${esc(T('rkMktKr'))}</button>
+        <button type="button" role="tab" data-m="us">${esc(T('rkMktUs'))}</button>
+      </div>
+      <div class="w480-seg sm w480-ss-sort" role="tablist">
+        <button type="button" role="tab" data-s="changeRate" class="on">${esc(T('ssSortPct'))}</button>
+        <button type="button" role="tab" data-s="tradingValue">${esc(T('ssSortVal'))}</button>
+      </div>
+      <div class="w480-ss-list"></div>
+      <p class="w480-note w480-ss-note"></p>
+      <button type="button" class="w480-rk-more w480-ss-more" data-more="1">${esc(T('ssMoreKr'))}</button>`;
+    const listEl = root.querySelector('.w480-ss-list');
+    const noteEl = root.querySelector('.w480-ss-note');
+    const moreBtn = root.querySelector('.w480-ss-more');
+    let mkt = 'kr';
+    let sort = 'changeRate';
+    let alive = true;
+    let seq = 0;
+    bindSectorList(listEl);
+    function syncTabs() {
+      root.querySelectorAll('.w480-ss-mkt [data-m]').forEach((b) => { const on = b.getAttribute('data-m') === mkt; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+      root.querySelectorAll('.w480-ss-sort [data-s]').forEach((b) => { const on = b.getAttribute('data-s') === sort; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+      moreBtn.textContent = mkt === 'kr' ? T('ssMoreKr') : T('ssMoreUs');
+    }
+    async function load(force) {
+      const my = ++seq;
+      const key = 'sectors_' + mkt + '_' + sort;
+      if (force) mem.delete(key);
+      listEl.innerHTML = `<div class="w480-empty">${esc(T('loading'))}</div>`;
+      noteEl.textContent = ' ';
+      try {
+        const d = await cached(key, 30e3, () => sectorsFetch(mkt, sort));
+        if (my !== seq || !alive) return;
+        const items = d.items || [];
+        const big = items.filter((x) => x.big);
+        let html = '';
+        if (sort === 'tradingValue') {
+          html += `<div class="w480-ss-sec">${esc(T('ssTopVal'))}</div>` + items.slice(0, 10).map((r) => sectorItemHtml(mkt, r)).join('');
+        } else {
+          const pool = big.length >= 12 ? big : items;
+          html += `<div class="w480-ss-sec">${esc(T('ssTop'))}</div>` + pool.slice(0, 5).map((r) => sectorItemHtml(mkt, r)).join('');
+          html += `<div class="w480-ss-sec">${esc(T('ssBottom'))}</div>` + pool.slice(-5).reverse().map((r) => sectorItemHtml(mkt, r)).join('');
+        }
+        listEl.innerHTML = html;
+        noteEl.textContent = d.phase === 'pre' ? T('ssPre') : ' ';
+      } catch (e) {
+        if (my !== seq || !alive) return;
+        listEl.innerHTML = `<div class="w480-empty">${esc(T('ssEmpty'))}<button type="button" class="w480-link" data-retry="1">${esc(T('retry'))}</button></div>`;
+        const r = listEl.querySelector('[data-retry]');
+        if (r) r.addEventListener('click', () => load(true));
+      }
+    }
+    root.querySelectorAll('.w480-ss-mkt [data-m]').forEach((b) => b.addEventListener('click', () => {
+      const m = b.getAttribute('data-m');
+      if (m === mkt) return;
+      mkt = m; syncTabs(); load(false);
+    }));
+    root.querySelectorAll('.w480-ss-sort [data-s]').forEach((b) => b.addEventListener('click', () => {
+      const s = b.getAttribute('data-s');
+      if (s === sort) return;
+      sort = s; syncTabs(); load(false);
+    }));
+    root.querySelector('.w480-mini').addEventListener('click', () => load(true));
+    moreBtn.addEventListener('click', () => openSectorAll(mkt, sort));
+    syncTabs();
+    load(false);
+    const timer = setInterval(() => { if (document.visibilityState !== 'hidden') load(false); }, 60e3);
+    box(container).appendChild(root);
+    return { el: root, market: () => mkt, sort: () => sort, refresh() { load(true); }, destroy() { alive = false; clearInterval(timer); root.remove(); } };
+  }
+  /* v4.12.25 · 🏭 전체 업종·섹터 모달 — 전체(78/138) | 주요만 토글 + 줄 펼침 대장주 TOP 3 */
+  function openSectorAll(initMkt, initSort) {
+    const body = `
+      <div class="w480-ss100">
+        <div class="w480-rk100-top">
+          <div class="w480-seg sm w480-ss100-m" role="tablist">
+            <button type="button" data-m="kr" class="on">${esc(T('rkMktKr'))}</button>
+            <button type="button" data-m="us">${esc(T('rkMktUs'))}</button>
+          </div>
+          <div class="w480-seg sm w480-ss100-s" role="tablist">
+            <button type="button" data-s="changeRate" class="on">${esc(T('ssSortPct'))}</button>
+            <button type="button" data-s="tradingValue">${esc(T('ssSortVal'))}</button>
+          </div>
+        </div>
+        <div class="w480-seg sm w480-ss100-f" role="tablist">
+          <button type="button" data-f="all" class="on">${esc(T('ssAll'))}</button>
+          <button type="button" data-f="big">${esc(T('ssMainOnly'))}</button>
+        </div>
+        <div class="w480-rk100-cols"><span class="w480-ss100-meta"></span><span>${esc(T('rkValue'))}</span></div>
+        <div class="w480-rk100-list w480-ss100-list"></div>
+      </div>`;
+    const m = modal(body, { title: T('ssAllTitle') });
+    m.el.classList.add('w480-rk100-wrap');
+    const root = m.el.querySelector('.w480-ss100');
+    const listEl = root.querySelector('.w480-ss100-list');
+    const metaEl = root.querySelector('.w480-ss100-meta');
+    let mkt = initMkt === 'us' ? 'us' : 'kr';
+    let sort = initSort === 'tradingValue' ? 'tradingValue' : 'changeRate';
+    let filt = 'all';
+    let data = null;
+    let seq = 0;
+    bindSectorList(listEl, () => m.close());
+    function syncTabs() {
+      root.querySelectorAll('.w480-ss100-m [data-m]').forEach((b) => b.classList.toggle('on', b.getAttribute('data-m') === mkt));
+      root.querySelectorAll('.w480-ss100-s [data-s]').forEach((b) => b.classList.toggle('on', b.getAttribute('data-s') === sort));
+      root.querySelectorAll('.w480-ss100-f [data-f]').forEach((b) => b.classList.toggle('on', b.getAttribute('data-f') === filt));
+      const items = (data && data.items) || [];
+      const bigN = items.filter((x) => x.big).length;
+      const fb = root.querySelector('.w480-ss100-f [data-f="big"]');
+      if (fb) fb.textContent = T('ssMain', { n: bigN || '' }).replace(/\s+/g, ' ').trim();
+    }
+    function paint() {
+      const all = (data && data.items) || [];
+      const items = filt === 'big' ? all.filter((x) => x.big) : all;
+      if (metaEl) metaEl.textContent = T('ssAll') + ' ' + items.length + (mkt === 'kr' ? ' · 업종' : ' · 섹터');
+      if (!items.length) { listEl.innerHTML = `<div class="w480-empty">${esc(T('ssEmpty'))}</div>`; return; }
+      listEl.innerHTML = items.map((r) => sectorItemHtml(mkt, r)).join('');
+      listEl.dataset.ssbound = '1';
+    }
+    async function load() {
+      const my = ++seq;
+      data = null;
+      listEl.innerHTML = `<div class="w480-empty">${esc(T('loading'))}</div>`;
+      try {
+        const item = await cached('sectors_' + mkt + '_' + sort, 30e3, () => sectorsFetch(mkt, sort));
+        if (my !== seq || !document.body.contains(m.el)) return;
+        data = item;
+        syncTabs();
+        paint();
+      } catch (e) {
+        if (my !== seq || !document.body.contains(m.el)) return;
+        listEl.innerHTML = `<div class="w480-empty">${esc(T('ssEmpty'))}<button type="button" class="w480-link" data-retry="1">${esc(T('retry'))}</button></div>`;
+        const r = listEl.querySelector('[data-retry]');
+        if (r) r.addEventListener('click', () => load());
+      }
+    }
+    root.querySelectorAll('.w480-ss100-m [data-m]').forEach((b) => b.addEventListener('click', () => {
+      const v = b.getAttribute('data-m') === 'us' ? 'us' : 'kr';
+      if (v === mkt) return;
+      mkt = v; syncTabs(); load();
+    }));
+    root.querySelectorAll('.w480-ss100-s [data-s]').forEach((b) => b.addEventListener('click', () => {
+      const v = b.getAttribute('data-s') === 'tradingValue' ? 'tradingValue' : 'changeRate';
+      if (v === sort) return;
+      sort = v; syncTabs(); load();
+    }));
+    root.querySelectorAll('.w480-ss100-f [data-f]').forEach((b) => b.addEventListener('click', () => {
+      filt = b.getAttribute('data-f') === 'big' ? 'big' : 'all';
+      syncTabs(); paint();
+    }));
+    syncTabs();
     load();
     return m;
   }
@@ -4521,11 +4920,14 @@ window.__ML_SVG = function (name, cls, size) {
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.12.24';
+  const NOTICE_LATEST = '4.12.25';
   const NOTICE_LS = 'ml.noticeReadVer';
   /* v4.12.23 · 📢 공지사항 대정비(사용자 요청) — 사소한 수정·개발 용어는 다 빼고,
      일반 이용자가 체감하는 굵직한 소식 5건만 짧고 쉽게 4개국어 [한국어, English, 中文, 日本語] */
   const NOTICES = [
+    { ver: "v4.12.25", date: "2026.12.22", t: ["🔥 국장·미장 TOP 10 · 🏭 섹터별 강도 · 🗺️ 국장·미장 세부 히트맵", "🔥 KR·US TOP 10 · 🏭 Sector strength · 🗺️ KR & US heatmaps", "🔥 韩股·美股 TOP 10 · 🏭 板块强度 · 🗺️ 韩股·美股详细热力图", "🔥 韓国・米国 TOP 10・🏭 セクター強度・🗺️ 韓国・米国ヒートマップ"], it: [
+      ["홈의 랭킹을 🇰🇷 국장 / 🇺🇸 미장으로 바꿔 볼 수 있어요. 미장은 급등·하락·거래대금 TOP 10에 시간외 등락과 원화 거래대금도 함께 보여줘요. 새로 생긴 ‘섹터별 강도’ 카드에서는 국장 78개 업종·미장 138개 섹터를 등락률순·거래대금순으로 보고, 누르면 대장주 TOP 3가 펼쳐져요. 히트맵도 국장·미장 모두 12개 업종·최대 144종목으로 더 세밀해졌어요.", "Switch the Home ranking between 🇰🇷 KR and 🇺🇸 US. The US tab covers gainers, losers and turnover TOP 10, with after-hours moves and KRW turnover. The new ‘Sector strength’ card sorts 78 Korean industries and 138 US sectors by change or turnover; tap one to expand its top 3 leaders. Both KR and US heatmaps are now finer, with 12 sectors and up to 144 stocks.", "首页排名可在 🇰🇷 韩股 / 🇺🇸 美股之间切换。美股包括涨幅、跌幅、成交额 TOP 10，并显示盘后涨跌和韩元成交额。新增的“板块强度”卡片可按涨跌幅或成交额查看韩国78个行业、美国138个板块，点击即可展开龙头股 TOP 3。韩股与美股热力图也细化为12个行业、最多144只股票。", "ホームのランキングを 🇰🇷 韓国 / 🇺🇸 米国で切り替えられます。米国は上昇・下落・売買代金 TOP 10 に時間外の騰落率とウォン換算の売買代金も表示。新しく加わった「セクター強度」カードでは韓国78業種・米国138セクターを騰落率順／売買代金順で見られ、押すと先頭3銘柄が開きます。ヒートマップは韓国・米国とも12業種・最大144銘柄に細かくなりました。"],
+    ] },
     { ver: "v4.12.24", date: "2026.12.22", t: ["🤖 AI 증시비서가 최신 뉴스를 찾아 답해요 · 🌤️ 전국 날씨 · 📖 용어 정리", "🤖 AI assistant searches the news · 🌤️ Nationwide weather · 📖 Glossary", "🤖 AI股市助手会搜新闻答题 · 🌤️ 全国天气 · 📖 术语手册", "🤖 AIアシスタントがニュースを調べて回答 · 🌤️ 全国天気 · 📖 用語集"], it: [
       ["루나·레오에게 이유를 물으면 최신 뉴스를 직접 찾아 근거와 함께 답하고, 앞에서 나눈 대화를 기억해 이어서 대답해요. 홈 맨 위에서 서울·부산·대구·창원 등 전국 9개 도시 날씨를 한눈에 보고, 설정 → 📖 용어 정리에서 현물·선물·CFD·김프 같은 어려운 말을 쉬운 말로 익힐 수 있어요.", "Ask Luna or Leo why something moved and they search the latest news, answer with sources, and remember earlier messages. Check weather in 9 cities nationwide (Seoul, Busan, Daegu, Changwon and more) at the top of Home, and open Settings → 📖 Glossary for plain-language explanations of spot, futures, CFD, kimchi premium and more.", "向露娜·莱奥询问原因时，它们会查找最新新闻并结合依据回答，还能记住前面的对话。首页顶部可一眼看到首尔·釜山·大邱·昌原等全国9个城市的天气；在设置 → 📖 术语手册里，用通俗的话学会现货·期货·CFD·泡菜溢价等术语。", "ルナ・レオに理由を尋ねると最新ニュースを調べて根拠と一緒に答え、前の会話も覚えて続けて答えます。ホーム最上部でソウル・釜山・大邱・昌原など全国9都市の天気を一目で確認でき、設定 → 📖 用語集では現物・先物・CFD・キムチプレミアムなどをやさしい言葉で学べます。"],
     ] },
@@ -26782,6 +27184,7 @@ window.__ML_SVG = function (name, cls, size) {
       bottom.dataset.w480 = '1';
       out.fun = mountFunWidgets(bottom, ctx);
       out.rank = mountHotRanking(bottom, ctx);
+      out.sectors = mountSectorStrength(bottom, ctx);   /* v4.12.25 · 🏭 국장·미장 섹터별 강도 */
       /* v4.8.29b · '내일 증시 1초 투표' 카드는 홈 하단에서 제거 (사용자 요청) — mountMarketPoll 은 API 로만 남겨 둔다 */
     }
     /* v4.8.28 · 🎡 개미 놀이터 (기타 탭) — 대나무숲 · 뇌동 브레이크 · 사주 투자운 */
@@ -27328,6 +27731,22 @@ window.__ML_SVG = function (name, cls, size) {
      데이터: 워커 /weather/kr (Open-Meteo · 0원 · Edge Cache 30분) · 화면이 안 보이면(document.hidden) 전환·갱신 멈춤
      ══════════════════════════════════════════════════════════════════ */
   const WX = { cities: [], idx: 0, at: 0, err: '', init: false };
+  /* v4.12.25 · 🌤️ 시안 B — 대한민국 인라인 SVG 지도(외부 지도 API·이미지 0) + 9개 도시 배지(겹침 0)
+     viewBox 360×420 · 위경도를 같은 비율로 투영(x=15+(lon-125.2)/5.0*330, y=15+(38.7-lat)/5.6*390)
+     배지 상자 bx/by 는 viewBox 단위 · 배지 크기 94×44 단위 안에서 서로 6단위 이상 띄워 겹침 0 */
+  const WX_MAP_MAIN = 'M81.0 63.8 L120.6 53.3 L153.6 46.3 L186.6 42.9 L226.2 20.6 L262.5 42.9 L272.4 77.7 L293.5 102.1 L293.5 140.4 L290.9 178.7 L295.5 213.5 L298.8 237.9 L290.9 258.8 L282.3 267.1 L262.5 276.2 L236.1 281.0 L203.1 286.6 L170.1 293.6 L143.7 304.0 L123.9 311.0 L104.1 304.0 L90.9 290.1 L84.3 262.2 L88.9 234.4 L97.5 206.5 L100.8 175.2 L110.7 143.8 L106.1 116.0 L102.8 84.6 L81.0 63.8 Z';
+  const WX_MAP_JEJU = 'M79.7 375.8 L88.9 388.3 L104.1 393.9 L121.9 393.9 L132.5 385.5 L129.2 373.7 L110.7 369.5 L92.9 371.6 L79.7 375.8 Z';
+  const WX_PINS = {
+    '서울': { x: 132.3, y: 93.9, bx: 40, by: 8 },
+    '인천': { x: 114.3, y: 101.6, bx: 4, by: 66 },
+    '대전': { x: 159.2, y: 178.6, bx: 56, by: 122 },
+    '대구': { x: 239.5, y: 212.0, bx: 216, by: 120 },
+    '창원': { x: 244.8, y: 256.8, bx: 122, by: 220 },
+    '울산': { x: 286.4, y: 235.2, bx: 262, by: 172 },
+    '부산': { x: 270.8, y: 260.2, bx: 250, by: 276 },
+    '광주': { x: 124.1, y: 261.6, bx: 12, by: 232 },
+    '제주': { x: 102.9, y: 377.2, bx: 118, by: 356 },
+  };
   function wxChipEls() {
     const chip = document.getElementById('wxChip');
     return chip ? { chip: chip, e: chip.querySelector('.wx-e'), t: chip.querySelector('.wx-t') } : null;
@@ -27360,10 +27779,90 @@ window.__ML_SVG = function (name, cls, size) {
     WX.err = 'fail';
     return false;
   }
+  function wxHasNum(v) { return typeof v === 'number' && isFinite(v); }
+  function wxRangeHtml(c) {
+    const hasMin = wxHasNum(c.min), hasMax = wxHasNum(c.max);
+    if (!hasMin && !hasMax) return '';
+    return `<div class="wxcell-lh">${hasMin ? `<span class="wx-lo">${esc(T('wxLo'))} ${esc(String(c.min))}°</span>` : ''}${hasMax ? `<span class="wx-hi">${esc(T('wxHi'))} ${esc(String(c.max))}°</span>` : ''}</div>`;
+  }
+  /* v4.12.25 · 🌤️ 시안 B — 대한민국 인라인 SVG 지도 + 지시선 + 9개 도시 배지 */
+  function wxMapSvgHtml(cities) {
+    let lines = '', dots = '';
+    for (const c of cities) {
+      const p = WX_PINS[c.name];
+      if (!p) continue;
+      const cx = p.bx + 47, cy = p.by + 21;
+      lines += `<line x1="${p.x}" y1="${p.y}" x2="${cx}" y2="${cy}" stroke="rgba(240,195,90,.55)" stroke-width="1.1" stroke-dasharray="2.5 2.5"/>`;
+      dots += `<circle class="wxmap-dot" data-city="${esc(c.name)}" cx="${p.x}" cy="${p.y}" r="3.2" fill="#f0c35a" stroke="#0b1120" stroke-width="1.2"/>`;
+    }
+    return `<svg class="wxmap-svg" viewBox="0 0 360 420" aria-label="대한민국 지도" role="img">
+      <defs>
+        <radialGradient id="wxSea" cx="50%" cy="42%" r="74%"><stop offset="0%" stop-color="#13253f"/><stop offset="100%" stop-color="#081120"/></radialGradient>
+        <linearGradient id="wxRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f0c35a" stop-opacity=".55"/><stop offset="55%" stop-color="#64748b" stop-opacity=".85"/><stop offset="100%" stop-color="#94a3b8" stop-opacity=".55"/></linearGradient>
+      </defs>
+      <rect x="0" y="0" width="360" height="420" rx="14" fill="url(#wxSea)"/>
+      <path d="${WX_MAP_MAIN}" fill="#10213c" stroke="url(#wxRim)" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="${WX_MAP_JEJU}" fill="#10213c" stroke="url(#wxRim)" stroke-width="1.5" stroke-linejoin="round"/>
+      ${lines}${dots}
+    </svg>`;
+  }
+  function wxPinHtml(c) {
+    const p = WX_PINS[c.name];
+    if (!p) return '';
+    const temp = wxHasNum(c.temp) ? esc(String(c.temp) + '°') : '–';
+    return `<div class="wxpin" data-city="${esc(c.name)}" style="left:${(p.bx / 360 * 100).toFixed(2)}%;top:${(p.by / 420 * 100).toFixed(2)}%">
+      <div class="wxpin-t"><b>${esc(c.name)}</b><span class="wxpin-e">${esc(c.emoji || '🌤️')}</span><em>${temp}</em></div>
+      ${wxRangeHtml(c)}
+    </div>`;
+  }
+  /* v4.12.25 · 🎙️ AI 비서(루나/레오) 미니 기상캐스터 — AI 호출 0 · 기존 포스터 재사용 · 순수 데이터 템플릿 */
+  function wxCastBrief() {
+    const cs = WX.cities.filter((c) => c && wxHasNum(c.temp));
+    if (!cs.length) return '';
+    const get = (n) => cs.find((c) => c.name === n);
+    const seoul = get('서울') || cs[0];
+    const daegu = get('대구') || cs[Math.min(1, cs.length - 1)];
+    const rng = (c) => (wxHasNum(c.min) && wxHasNum(c.max)) ? c.max - c.min : null;
+    const rngCity = cs.slice().sort((a, b) => (rng(b) || 0) - (rng(a) || 0))[0];
+    const maxR = rng(rngCity);
+    const lows = cs.map((c) => c.min).filter(wxHasNum);
+    const minLow = lows.length ? Math.min(...lows) : null;
+    const cold = minLow !== null && minLow <= -5;
+    const wet = cs.filter((c) => /비|소나기|뇌우|소낙/.test(c.txt || ''));
+    const snow = cs.filter((c) => /눈/.test(c.txt || ''));
+    const rangeTxt = (c) => (wxHasNum(c.min) && wxHasNum(c.max)) ? `${c.min}°~${c.max}°` : `${c.temp}°`;
+    let s = `오늘은 서울 ${rangeTxt(seoul)}, 대구 ${rangeTxt(daegu)}`;
+    if (snow.length) s += ` ${snow[0].name}에 눈이 와요`;
+    else if (wet.length) s += ` ${wet[0].name}에 비가 와요`;
+    else s += ' 대체로 맑아요';
+    if (cold) s += ` 아침 최저 ${minLow}°로 쌀쌀해요`;
+    if (maxR != null && maxR >= 10) s += ` ${rngCity.name}은 일교차가 ${maxR}°로 커요`;
+    s += cold ? ' 따뜻하게 챙겨 입으세요!' : (maxR != null && maxR >= 10 ? ' 겉옷 하나 챙기세요!' : ' 좋은 하루 보내세요!');
+    return s;
+  }
+  function wxCastPaint() {
+    const el = document.getElementById('wxCast');
+    if (!el) return;
+    const brief = wxCastBrief();
+    if (!brief) { el.innerHTML = ''; return; }
+    const who = (typeof aiAssistGet === 'function' ? aiAssistGet() : 'luna') === 'leo' ? 'leo' : 'luna';
+    const nm = who === 'leo' ? '레오' : '루나';
+    const av = who === 'leo' ? 'assets/leo-poster.webp' : 'assets/luna-poster.webp';
+    el.innerHTML = `<img class="wxcast-av" src="${av}?v=${VERSION}" alt="" loading="lazy" decoding="async" />
+      <div class="wxcast-tx"><em class="wxcast-badge">🎙️ 기상캐스터 ${esc(nm)}</em><p class="wxcast-line">${esc(brief)}</p></div>`;
+  }
   function wxPaintModal() {
-    const g = document.getElementById('wxGrid');
-    if (!g) return;
-    g.innerHTML = WX.cities.map((c) => `<div class="wxcell"><span class="wxcell-e">${esc(c.emoji || '🌤️')}</span><b>${esc(c.name)}</b><span class="wxcell-t">${c.temp === null || c.temp === undefined ? '–' : esc(String(c.temp) + '°')}</span><em>${esc(c.txt || '')}</em></div>`).join('');
+    const mapEl = document.getElementById('wxMap');
+    const sumEl = document.getElementById('wxSum');
+    if (!mapEl || !sumEl) return;
+    const cs = WX.cities;
+    mapEl.innerHTML = wxMapSvgHtml(cs) + cs.map(wxPinHtml).join('');
+    sumEl.innerHTML = cs.map((c) => {
+      const temp = wxHasNum(c.temp) ? esc(String(c.temp) + '°') : '–';
+      const hasMin = wxHasNum(c.min), hasMax = wxHasNum(c.max);
+      return `<div class="wxsum-i"><b>${esc(c.name)}</b><span class="wxsum-t">${temp}</span>${hasMin ? `<span class="wx-lo">${esc(T('wxLo'))} ${esc(String(c.min))}°</span>` : ''}${hasMax ? `<span class="wx-hi">${esc(T('wxHi'))} ${esc(String(c.max))}°</span>` : ''}</div>`;
+    }).join('');
+    wxCastPaint();
     const as = document.getElementById('wxAsOf');
     if (as) as.textContent = kstHM(WX.at || Date.now());
   }
@@ -27374,10 +27873,14 @@ window.__ML_SVG = function (name, cls, size) {
       ov.id = 'mlWxModal'; ov.className = 'wxov';
       ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', '전국 날씨');
       ov.innerHTML = `<div class="wxov-back" data-wxclose></div>
-        <section class="wxcard">
+        <section class="wxcard wxcard-map">
           <div class="wxcard-hd"><b>🌤️ 전국 9개 도시 날씨</b><button type="button" class="wxcard-x" data-wxclose aria-label="닫기">✕</button></div>
-          <div class="wxgrid" id="wxGrid"></div>
-          <p class="wxcard-ft">Open-Meteo 실시간 · 기준 <span id="wxAsOf"></span> KST</p>
+          <div class="wxcast" id="wxCast"></div>
+          <div class="wxbody">
+            <div class="wxmap" id="wxMap"></div>
+          </div>
+          <div class="wxsum" id="wxSum"></div>
+          <p class="wxcard-ft">Open-Meteo 실시간 · 기준 <span id="wxAsOf"></span> KST · 지도는 인라인 SVG(외부 지도 호출 0)</p>
         </section>`;
       document.body.appendChild(ov);
       ov.addEventListener('click', (e) => { if (e.target && e.target.closest && e.target.closest('[data-wxclose]')) ov.remove(); });
@@ -27467,7 +27970,7 @@ window.__ML_SVG = function (name, cls, size) {
         <input type="search" class="glosearch" id="gloSearch" placeholder="용어 검색 (예: CFD, 선물, 김프)" autocomplete="off" />
         <div class="glotabs" id="gloTabs" role="group" aria-label="분류">${GLOSSARY.cats.map((c, i) => `<button type="button" data-gcat="${c.id}" class="${i === 0 ? 'on' : ''}">${esc(c.name)}</button>`).join('')}</div>
         <div class="glosection-t">🆚 현물 · 선물 · CFD 한눈에 비교</div>
-        <div class="glocomp-wrap"><table class="glocomp"><thead><tr>${cmp.head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${cmp.rows.map((r) => `<tr>${r.map((v, i) => `<${i === 0 ? 'th' : 'td'}>${esc(v)}</${i === 0 ? 'th' : 'td'}>`).join('')}</tr>`).join('')}</tbody></table></div>
+        <div class="glocomp-wrap"><table class="glocomp"><colgroup><col style="width:22%"><col style="width:26%"><col style="width:26%"><col style="width:26%"></colgroup><thead><tr>${cmp.head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${cmp.rows.map((r) => `<tr>${r.map((v, i) => `<${i === 0 ? 'th' : 'td'}>${esc(v)}</${i === 0 ? 'th' : 'td'}>`).join('')}</tr>`).join('')}</tbody></table></div>
         <div class="glosection-t">📚 용어 ${GLOSSARY.terms.length}개</div>
         <div class="glogrid" id="gloList"></div>
         <p class="glocard-ft">참고용 설명이에요 · 투자 판단과 책임은 본인에게 있어요.</p>
@@ -27520,6 +28023,8 @@ window.__ML_SVG = function (name, cls, size) {
     mountAiAssistant,
     mountFunWidgets,
     mountHotRanking,
+    mountSectorStrength,
+    openSectorAll,
     mountMarketPoll,
     mountPlaza,
     mountBamboo,

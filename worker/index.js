@@ -3229,6 +3229,191 @@ function stkKrShape(list, sort, tab, q, limit) {
 }
 
 /* ═══════════════════════════════════════════════════════════════
+   v1.9.30 · site 4.12.25 — 🚀 미장 TOP 10 · 국장·미장 섹터 강도 · 국장·미장 세부 히트맵
+   · stock.naver.com stockSecurity v2 (키 없음 · 무료 · 새 제공처 없음)
+   · Edge Cache + isolate 메모리만 사용 — KIS_KV 쓰기 0회! (stale 폴백도 Cache API 백업 키)
+   ═══════════════════════════════════════════════════════════════ */
+const US_RANK_MAX = 100;
+const SECTORS_MAIN_MIN_KR = 1e10;      /* 주요 업종 기준: 거래대금 100억원 이상 */
+const SECTORS_MAIN_MIN_US = 1e9;       /* 주요 섹터 기준: 거래대금 $1B 이상 */
+const HEAT_SECTORS_N = 12;             /* 히트맵 섹터 수 (12 × 12 = 최대 144종목) */
+const HEAT_STOCKS_PER_SEC = 12;
+function nvSym(code) { return String(code || '').trim().replace(/\.(O|N|A|K|P)$/i, ''); }
+/* 장 상태별 캐시 TTL — 미장 정규장 45초 · 시간외 2분 · 마감 5분 · 주말 30분 / 국장 정규장 60초 · 그 밖 5분 · 주말 6시간 */
+function heatTtlMs(mkt) {
+  if (mkt === 'kr') {
+    const ph = marketPhase();
+    return ph === 'open' ? 60e3 : (ph === 'weekend' ? 6 * 3600e3 : 300e3);
+  }
+  const ny = nyParts();
+  const s = usMarketPhase(ny);
+  if (s.session === 'regular') return 45e3;
+  if (s.open) return 120e3;
+  return (ny.dow === 0 || ny.dow === 6) ? 30 * 60e3 : 5 * 60e3;
+}
+async function poolMap(arr, concurrency, fn) {
+  const out = new Array(arr.length);
+  let next = 0;
+  const n = Math.min(Math.max(1, concurrency), arr.length);
+  const workers = [];
+  for (let w = 0; w < n; w++) {
+    workers.push((async () => {
+      while (true) {
+        const i = next++;
+        if (i >= arr.length) return;
+        try { out[i] = await fn(arr[i], i); } catch (_) { out[i] = null; }
+      }
+    })());
+  }
+  await Promise.all(workers);
+  return out;
+}
+
+/* ── 미장 TOP 10 (/ranking/us) — foreignStock v2 ─────────────────────
+   up/down 은 페니·스팩·유닛 잡음이 섞여서 서버에서 필터: 가격 ≥ $2 · 시총 ≥ $3억 · 이름의 Acquisition/Units/Warrant/Rights 제외.
+   value 는 거래대금 정렬 그대로 깔끔해 필터 없이 쓴다. */
+async function usRankFetch(type) {
+  const qs = new URLSearchParams({
+    type: 'listing', nationType: 'USA', size: '100',
+    sortType: type === 'value' ? 'tradingValue' : 'changeRate',
+    sortDirection: type === 'down' ? 'asc' : 'desc', index: '0',
+  });
+  const j = await naverJsonGet('https://stock.naver.com/api/stockSecurity/aggregate/foreignStock?' + qs.toString(), 'https://stock.naver.com/', 12000);
+  const items = (j && Array.isArray(j.items)) ? j.items : [];
+  if (!items.length) throw new Error('us ranking empty');
+  return items;
+}
+function usRankShape(items, type, limit) {
+  const rows = [];
+  const seen = new Set();
+  for (const it of (items || [])) {
+    const code = String(it.symbolCode || '').trim();
+    if (!code || seen.has(code)) continue;
+    const price = num(it.currentPrice), pct = num(it.changeRate), cap = num(it.marketCap), value = num(it.tradingValue);
+    if (!(price > 0)) continue;
+    const name = String(it.itemName || code);
+    if (type !== 'value') {
+      if (price < 2 || cap < 3e8) continue;
+      if (/(Acquisition|Units?\b|Warrants?\b|Rights?\b|Preferred|애퀴지션|스팩|\bSPAC\b)/i.test(name)) continue;
+    }
+    seen.add(code);
+    const ov = it.overMarketPriceInfo || null;
+    const over = (ov && num(ov.currentPrice) > 0)
+      ? { type: String(ov.tradingSessionType || ''), status: String(ov.overMarketStatus || ''), price: num(ov.currentPrice), pct: num(ov.changeRate), at: String(ov.localTradedAt || '') }
+      : null;
+    rows.push({ rank: rows.length + 1, code, name, ex: String(it.exchangeCode || ''), price, pct, value, cap,
+      sector: String(it.sectorName || ''), over });
+    if (rows.length >= limit) break;
+  }
+  return rows;
+}
+
+/* ── 국장·미장 섹터 강도 (/sectors/kr · /sectors/us) ─────────────────
+   국장 rankings/v2/domestic/industries = 79업종(code 25 '기타' 제외 → 78)
+   미장 rankings/v2/foreign/USA/sectors = 138섹터(2페이지 · cursor)
+   같은 필드: changeRate · totalTradingValue · totalMarketCap · risingCount/fallingCount · topBy*[3] */
+async function krSectorsFetch() {
+  const j = await naverJsonGet('https://stock.naver.com/api/stockSecurity/rankings/v2/domestic/industries?sortType=changeRate&size=100&period=daily', 'https://stock.naver.com/', 15000);
+  const items = (j && Array.isArray(j.items)) ? j.items : [];
+  if (!items.length) throw new Error('kr sectors empty');
+  return items;
+}
+async function usSectorsFetch() {
+  let items = [];
+  let cursor = '';
+  for (let pg = 0; pg < 3; pg++) {
+    const qs = new URLSearchParams({ sortType: 'changeRate', size: '100', period: 'daily' });
+    if (cursor) qs.set('cursor', cursor);
+    const j = await naverJsonGet('https://stock.naver.com/api/stockSecurity/rankings/v2/foreign/USA/sectors?' + qs.toString(), 'https://stock.naver.com/', 15000);
+    const arr = (j && Array.isArray(j.items)) ? j.items : [];
+    items = items.concat(arr);
+    if (!arr.length || !j.hasNext || !j.cursor) break;
+    cursor = j.cursor;
+  }
+  if (!items.length) throw new Error('us sectors empty');
+  return items;
+}
+function sectorLeaders(list) {
+  return (Array.isArray(list) ? list : []).slice(0, 3).map((x) => ({ code: nvSym(x.code), name: String(x.name || ''), value: num(x.value) }));
+}
+function sectorShape(list, market, sort, limit) {
+  const minV = market === 'kr' ? SECTORS_MAIN_MIN_KR : SECTORS_MAIN_MIN_US;
+  const rows = [];
+  for (const it of (list || [])) {
+    if (market === 'kr' && String(it.code) === '25') continue;   /* code 25 '기타' — ETF·ETN 포함이라 제외 */
+    const name = String(it.name || '');
+    if (!name) continue;
+    const pct = num(it.changeRate), value = num(it.totalTradingValue), cap = num(it.totalMarketCap);
+    rows.push({
+      code: String(it.code || ''), name, pct, value, cap,
+      up: num(it.risingCount), dn: num(it.fallingCount), fl: num(it.unchangedCount),
+      big: value >= minV,
+      leaders: { up: sectorLeaders(it.topByChangeRate), val: sectorLeaders(it.topByTradingValue), cap: sectorLeaders(it.topByMarketCap) },
+    });
+  }
+  rows.sort(sort === 'tradingValue'
+    ? (a, b) => (b.value - a.value) || (b.cap - a.cap)
+    : (a, b) => (b.pct - a.pct) || (b.value - a.value));
+  const lim = Math.max(1, Math.min(200, Math.round(limit || 200)));
+  return rows.slice(0, lim).map((x, i) => Object.assign({ rank: i + 1 }, x));
+}
+
+/* ── 세부 히트맵 (/heatmap/kr · /heatmap/us) ─────────────────────────
+   12섹터 × 최대 12종목 = 최대 144종목. 섹터는 거래대금 상위 12개.
+   · 미장: sectors/v2/foreign/USA/{code}/items?sortType=marketCap&size=20 (itemEndType==='stock')
+   · 국장: m.stock.naver.com/api/stocks/industry/{no}?page=1&pageSize=100 (stockEndType==='stock') */
+async function krHeatmapBuild() {
+  const ttl = heatTtlMs('kr');
+  const raw = await cachedJSON('kr_sectors_raw_v1', ttl, krSectorsFetch);
+  const top = sectorShape(raw, 'kr', 'tradingValue', 200).slice(0, HEAT_SECTORS_N);
+  const rs = await poolMap(top, 5, async (sec) => {
+    let j = null;
+    try { j = await naverJSON('/api/stocks/industry/' + encodeURIComponent(sec.code) + '?page=1&pageSize=100', 15000); } catch (_) { j = null; }
+    const items = (j && Array.isArray(j.stocks)) ? j.stocks : [];
+    const stocks = [];
+    for (const it of items) {
+      if (it.stockEndType && it.stockEndType !== 'stock') continue;
+      const code = String(it.itemCode || '').trim();
+      const price = num(it.closePriceRaw != null ? it.closePriceRaw : it.closePrice);
+      if (!code || !(price > 0)) continue;
+      const cap = num(it.marketValueRaw != null ? it.marketValueRaw : 0) || (num(it.marketValue) * 1e8);
+      const value = num(it.accumulatedTradingValueRaw != null ? it.accumulatedTradingValueRaw : 0) || (num(it.accumulatedTradingValue) * 1e6);
+      stocks.push({ code, name: String(it.stockName || code), ex: String(it.sosok === '1' ? 'KOSDAQ' : 'KOSPI'), price, pct: num(it.fluctuationsRatio), value, cap });
+    }
+    stocks.sort((a, b) => b.cap - a.cap);
+    return { code: sec.code, name: sec.name, pct: sec.pct, value: sec.value, cap: sec.cap, up: sec.up, dn: sec.dn, stocks: stocks.slice(0, HEAT_STOCKS_PER_SEC) };
+  });
+  const sectors = rs.filter((s) => s && s.stocks && s.stocks.length);
+  let count = 0; for (const s of sectors) count += s.stocks.length;
+  return { ok: sectors.length > 0, src: 'naver', ts: Date.now(), market: 'kr', sectors, count, phase: marketPhase() };
+}
+async function usHeatmapBuild() {
+  const ttl = heatTtlMs('us');
+  const raw = await cachedJSON('us_sectors_raw_v1', ttl, usSectorsFetch);
+  const top = sectorShape(raw, 'us', 'tradingValue', 200).slice(0, HEAT_SECTORS_N);
+  const rs = await poolMap(top, 5, async (sec) => {
+    const qs = new URLSearchParams({ sortType: 'marketCap', sortDirection: 'desc', size: '20', includeOverMarket: 'true' });
+    const j = await naverJsonGet('https://stock.naver.com/api/stockSecurity/sectors/v2/foreign/USA/' + encodeURIComponent(sec.code) + '/items?' + qs.toString(), 'https://stock.naver.com/', 15000);
+    const items = (j && Array.isArray(j.items)) ? j.items : [];
+    const stocks = [];
+    for (const it of items) {
+      if (it.itemEndType && it.itemEndType !== 'stock') continue;
+      const code = String(it.symbolCode || '').trim();
+      const price = num(it.currentPrice);
+      if (!code || !(price > 0)) continue;
+      const ov = it.overMarketPriceInfo || null;
+      stocks.push({ code, name: String(it.itemName || code), ex: String(it.exchangeCode || ''), price, pct: num(it.changeRate), value: num(it.tradingValue), cap: num(it.marketCap),
+        over: (ov && num(ov.currentPrice) > 0) ? { status: String(ov.overMarketStatus || ''), pct: num(ov.changeRate), price: num(ov.currentPrice) } : null });
+    }
+    stocks.sort((a, b) => b.cap - a.cap);
+    return { code: sec.code, name: sec.name, pct: sec.pct, value: sec.value, cap: sec.cap, up: sec.up, dn: sec.dn, stocks: stocks.slice(0, HEAT_STOCKS_PER_SEC) };
+  });
+  const sectors = rs.filter((s) => s && s.stocks && s.stocks.length);
+  let count = 0; for (const s of sectors) count += s.stocks.length;
+  return { ok: sectors.length > 0, src: 'naver', ts: Date.now(), market: 'us', sectors, count, phase: usMarketPhase(nyParts()).phase };
+}
+
+/* ═══════════════════════════════════════════════════════════════
    v1.9.28 · KRX 정규장 종가 캐시 — 네이버 closePrice 는 NXT 애프터마켓(20:00) 뒤
    NXT 최종가라, KRX 정규장 종가(stck_clpr)를 KIS 일별에서 받아 코드별로 모아 둔다.
    · app.js 는 /stocks/kr · /kis/trend/stock · /krx/close 로 이 값을 받아
@@ -4783,22 +4968,28 @@ function wxInfo(code) {
   return { txt: '맑음', emoji: '☀️' };
 }
 async function krWeather() {
-  const key = 'krweather_v1';
+  const key = 'krweather_v2';   /* v1.9.30 · 시안 B — 최저/최고(city.min·max) 추가로 키 v2 */
   try { const hit = await edgeGetJson(key, 30 * 60 * 1000); if (hit && hit.ok && Array.isArray(hit.cities) && hit.cities.length) return Object.assign({}, hit, { cached: true }); } catch (_) {}
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), 6000);
   try {
+    /* v1.9.30 · site 4.12.25 — 시안 B: same call 에 daily 최저/최고기온 추가 (호출 추가 0 · 0원 · KV 0회) */
     const u = 'https://api.open-meteo.com/v1/forecast?latitude=' + KR_WX_CITIES.map((c) => c[1]).join(',') +
-      '&longitude=' + KR_WX_CITIES.map((c) => c[2]).join(',') + '&current=temperature_2m,weather_code&timezone=Asia%2FSeoul';
+      '&longitude=' + KR_WX_CITIES.map((c) => c[2]).join(',') + '&current=temperature_2m,weather_code&daily=temperature_2m_min,temperature_2m_max&timezone=Asia%2FSeoul';
     const r = await fetch(u, { signal: ctl.signal, headers: { 'accept': 'application/json' } });
     if (!r.ok) throw new Error('open-meteo ' + r.status);
     const arr = await r.json();
     const cities = [];
     KR_WX_CITIES.forEach((c, i) => {
-      const cur = (Array.isArray(arr) ? arr[i] : arr) && (Array.isArray(arr) ? arr[i].current : arr.current) || {};
+      const box = (Array.isArray(arr) ? arr[i] : arr) || {};
+      const cur = box.current || {};
+      const day = box.daily || {};
       const temp = Math.round(Number(cur.temperature_2m));
+      const dmin = Math.round(Number(Array.isArray(day.temperature_2m_min) ? day.temperature_2m_min[0] : NaN));
+      const dmax = Math.round(Number(Array.isArray(day.temperature_2m_max) ? day.temperature_2m_max[0] : NaN));
       const w = wxInfo(cur.weather_code);
-      cities.push({ name: c[0], temp: isFinite(temp) ? temp : null, code: Number(cur.weather_code), txt: w.txt, emoji: w.emoji });
+      cities.push({ name: c[0], temp: isFinite(temp) ? temp : null, code: Number(cur.weather_code), txt: w.txt, emoji: w.emoji,
+        min: isFinite(dmin) ? dmin : null, max: isFinite(dmax) ? dmax : null });
     });
     if (!cities.some((x) => x.temp !== null)) throw new Error('open-meteo empty');
     const out = { ok: true, src: 'open-meteo', ts: Date.now(), cities: cities };
@@ -7978,9 +8169,9 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders() });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.9.29', site: '4.12.24', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.9.30', site: '4.12.25', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           kv: !!env.KIS_KV, ai: !!env.AI, aiModel: AI_OK_MODEL || '', aiPromptVer: AI_PROMPT_VER, gemini: geminiKeys(env).length, plazaAdmin: !!env.PLAZA_ADMIN_PIN,
-          feats: ['hangang', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'translate', 'ai/chat', 'ai/search', 'weather/kr', 'share', 'report/daily', 'report/live', 'report/list', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'investing/calendar', 'investing/futures', 'investing/candles', 'kis/trend/market', 'nxt/market', 'krx/close', 'short/root'],
+          feats: ['hangang', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'ranking/us', 'sectors/kr', 'sectors/us', 'heatmap/kr', 'heatmap/us', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'translate', 'ai/chat', 'ai/search', 'weather/kr', 'share', 'report/daily', 'report/live', 'report/list', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'investing/calendar', 'investing/futures', 'investing/candles', 'kis/trend/market', 'nxt/market', 'krx/close', 'short/root'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
           keyHint: String(env.KIS_APP_KEY || '').slice(-2), night: nightNow(), t: new Date().toISOString() });
       }
@@ -8494,6 +8685,93 @@ export default {
         return jbody(d, 200, { 'cache-control': 'public, max-age=' + (d && d.ok ? 15 : 5) });
       }
 
+      /* ── v1.9.30 (site 4.12.25) · 미장 TOP 10 : /ranking/us?type=up|down|value&limit=10|100 ──
+         foreignStock v2 — 한국어 종목명 · USD 거래대금 · 등락률 · 시간외(overMarketPriceInfo). KV 0회. */
+      if (p === '/ranking/us') {
+        const tq = String(url.searchParams.get('type') || 'up').toLowerCase();
+        const type = tq === 'value' ? 'value' : (tq === 'down' ? 'down' : 'up');
+        const lim = rankLimit(url.searchParams.get('limit'), 10);
+        const ttl = heatTtlMs('us');
+        const d = await cachedJSON('rank_us_v1_' + type + '_' + lim, ttl, async () => {
+          let items = null, err = '';
+          try { items = await usRankFetch(type); } catch (e) { err = String((e && e.message) || e); }
+          const rows = usRankShape(items, type, lim);
+          const ny = nyParts();
+          const ph = usMarketPhase(ny);
+          const out = {
+            ok: rows.length > 0, src: items ? 'naver' : 'none', ts: Date.now(), type, limit: lim, unit: 'USD',
+            phase: ph.phase, session: ph.session, today: kstParts().ymd, rows,
+            note: err ? String(err).slice(0, 120) : '',
+          };
+          if (!out.ok) {
+            try {
+              const bak = await edgeGetJsonAny('rank_us_bak_v1_' + type);
+              if (bak && Array.isArray(bak.rows) && bak.rows.length) return Object.assign({}, bak, { stale: true, note: out.note });
+            } catch (_) {}
+          } else {
+            try { await edgePutJson('rank_us_bak_v1_' + type, out, 86400); } catch (_) {}
+          }
+          return out;
+        });
+        return jbody(d, 200, { 'cache-control': 'public, max-age=' + (d && d.ok ? Math.max(5, Math.round(ttl / 1000)) : 5) });
+      }
+
+      /* ── v1.9.30 (site 4.12.25) · 국장·미장 섹터별 강도 : /sectors/kr?sort=changeRate|tradingValue&limit=100 · /sectors/us?sort=… ── */
+      if (p === '/sectors/kr' || p === '/sectors/us') {
+        const mkt = p === '/sectors/kr' ? 'kr' : 'us';
+        const sort = String(url.searchParams.get('sort') || 'changeRate').toLowerCase() === 'tradingvalue' ? 'tradingValue' : 'changeRate';
+        const limRaw = parseInt(url.searchParams.get('limit') || '200', 10);
+        const lim = Number.isFinite(limRaw) ? Math.max(1, Math.min(200, limRaw)) : 200;
+        const ttl = heatTtlMs(mkt);
+        const d = await cachedJSON('sectors_' + mkt + '_v1_' + sort, ttl, async () => {
+          let raw = null, err = '';
+          try {
+            raw = mkt === 'kr'
+              ? await cachedJSON('kr_sectors_raw_v1', ttl, krSectorsFetch)
+              : await cachedJSON('us_sectors_raw_v1', ttl, usSectorsFetch);
+          } catch (e) { err = String((e && e.message) || e); }
+          const items = raw ? sectorShape(raw, mkt, sort, lim) : [];
+          const out = {
+            ok: items.length > 0, src: raw ? 'naver' : 'none', ts: Date.now(), market: mkt, sort, limit: lim,
+            total: raw ? (mkt === 'kr' ? raw.filter((x) => String(x.code) !== '25').length : raw.length) : 0,
+            mainMin: mkt === 'kr' ? SECTORS_MAIN_MIN_KR : SECTORS_MAIN_MIN_US,
+            phase: mkt === 'kr' ? marketPhase() : usMarketPhase(nyParts()).phase,
+            items, note: err ? String(err).slice(0, 120) : '',
+          };
+          if (!out.ok) {
+            try {
+              const bak = await edgeGetJsonAny('sectors_' + mkt + '_bak_v1_' + sort);
+              if (bak && Array.isArray(bak.items) && bak.items.length) return Object.assign({}, bak, { stale: true, note: out.note });
+            } catch (_) {}
+          } else {
+            try { await edgePutJson('sectors_' + mkt + '_bak_v1_' + sort, out, 86400); } catch (_) {}
+          }
+          return out;
+        });
+        return jbody(d, 200, { 'cache-control': 'public, max-age=' + (d && d.ok ? Math.max(5, Math.round(ttl / 1000)) : 5) });
+      }
+
+      /* ── v1.9.30 (site 4.12.25) · 국장·미장 세부 히트맵 : /heatmap/kr · /heatmap/us (12섹터 × 최대 12종목) ── */
+      if (p === '/heatmap/kr' || p === '/heatmap/us') {
+        const mkt = p === '/heatmap/kr' ? 'kr' : 'us';
+        const ttl = heatTtlMs(mkt);
+        const d = await cachedJSON('heatmap_' + mkt + '_v1', ttl, async () => {
+          try {
+            const out = mkt === 'kr' ? await krHeatmapBuild() : await usHeatmapBuild();
+            if (out && out.ok) { try { await edgePutJson('heatmap_' + mkt + '_bak_v1', out, 86400); } catch (_) {} }
+            return out;
+          } catch (e) {
+            const msg = String((e && e.message) || e).slice(0, 120);
+            try {
+              const bak = await edgeGetJsonAny('heatmap_' + mkt + '_bak_v1');
+              if (bak && bak.ok) return Object.assign({}, bak, { stale: true, note: msg });
+            } catch (_) {}
+            return { ok: false, src: 'none', ts: Date.now(), market: mkt, sectors: [], count: 0, note: msg };
+          }
+        });
+        return jbody(d, 200, { 'cache-control': 'public, max-age=' + (d && d.ok ? Math.max(5, Math.round(ttl / 1000)) : 5) });
+      }
+
       /* ── v1.9.28 · KRX 정규장 종가 — /krx/close?codes=005930,000660 ──
          앱이 홈·관심종목의 국내주식에 쓴다. KV 맵에서 즉시 응답하고, 빈 종목은 뒤에서 KIS 일별로 채운다. */
       if (p === '/krx/close') {
@@ -8934,7 +9212,7 @@ export default {
           const got = await aiChat(env, query, lang, body.contextData, hist, searchQ);
           AI_CACHE.set(key, { t: Date.now(), text: got.text, model: got.model, news: got.news || [] });
           if (AI_CACHE.size > 200) AI_CACHE.delete(AI_CACHE.keys().next().value);
-          return jbody({ ok: true, text: got.text, model: got.model, news: got.news || [], ms: Date.now() - t0, lang, pv: AI_PROMPT_VER, aiVersion: '1.9.29', siteVersion: '4.12.24', noCache: '1' }, 200, { 'cache-control': 'no-store' });
+          return jbody({ ok: true, text: got.text, model: got.model, news: got.news || [], ms: Date.now() - t0, lang, pv: AI_PROMPT_VER, aiVersion: '1.9.30', siteVersion: '4.12.25', noCache: '1' }, 200, { 'cache-control': 'no-store' });
         } catch (e) {
           const em = String((e && e.message) || e);
           const code = /429|RESOURCE_EXHAUSTED/i.test(em) ? 'rate' : (/abort|timeout|timed out/i.test(em) ? 'timeout' : 'ai');

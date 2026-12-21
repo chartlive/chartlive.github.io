@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.12.24';   /* v4.12.23 · 🛡️ 소라 팩트체크 타당 버그 수정 — KRX 정규장 종가·NXT 최종가 분리 표기 · 지수·미국채 일봉 최신 거래일 병합 · 연말 캘린더 배지 정오표 · 코인 교차가격 괴리 격리·통화별 스테이블 판정 · ETF NAV 기준일·괴리율 · 채권 만기순 · 신규상장 배지 · 공유 카드 기준 일시·배지 통일 · 공지사항 다이어트·홈 배너/헤더 확성기 제거·알림 패널 중요 알림 */   /* v4.12.22 · 📰 리포트 가격 기준 배지·발행 일시 · 🔗 기사 공유 초단축 s.marketlive.kr · 🏁 미장 마감 16:10 ET 자동 발행 (이전) v4.12.21 · 📷 매매동향 공유 카드 — 코스피·코스닥·코스피200 선물 3단 누적 선차트 · 글씨체는 앱 기본 FONT(Pretendard) 원복 */   /* v4.11.6 · 🌃 시그니엘 60층 실사 한강 파노라마 + 창밖 모션·장중 날씨·3D 시차 + 🌃 창밖 뷰 보기 · 🔐 풀화면 관제센터(#admin) · 📷 홈 카드 미니 캡처 5곳 */   /* v4.11.4 · 🌐 marketlive.kr 전수 교체(정식 오픈 슬림 배너) · ⚙️ 설정 문의 카드 이동+관리자 숨김 · 🔠 보통 글씨 한 단계 확대 · 🛡️ P0 데이터 신뢰 수정(코스피200 선물 기준·휴장 배지·이상값 주의·뉴스 건수·추천 관심종목) */
+const VERSION = 'v4.12.25';   /* v4.12.23 · 🛡️ 소라 팩트체크 타당 버그 수정 — KRX 정규장 종가·NXT 최종가 분리 표기 · 지수·미국채 일봉 최신 거래일 병합 · 연말 캘린더 배지 정오표 · 코인 교차가격 괴리 격리·통화별 스테이블 판정 · ETF NAV 기준일·괴리율 · 채권 만기순 · 신규상장 배지 · 공유 카드 기준 일시·배지 통일 · 공지사항 다이어트·홈 배너/헤더 확성기 제거·알림 패널 중요 알림 */   /* v4.12.22 · 📰 리포트 가격 기준 배지·발행 일시 · 🔗 기사 공유 초단축 s.marketlive.kr · 🏁 미장 마감 16:10 ET 자동 발행 (이전) v4.12.21 · 📷 매매동향 공유 카드 — 코스피·코스닥·코스피200 선물 3단 누적 선차트 · 글씨체는 앱 기본 FONT(Pretendard) 원복 */   /* v4.11.6 · 🌃 시그니엘 60층 실사 한강 파노라마 + 창밖 모션·장중 날씨·3D 시차 + 🌃 창밖 뷰 보기 · 🔐 풀화면 관제센터(#admin) · 📷 홈 카드 미니 캡처 5곳 */   /* v4.11.4 · 🌐 marketlive.kr 전수 교체(정식 오픈 슬림 배너) · ⚙️ 설정 문의 카드 이동+관리자 숨김 · 🔠 보통 글씨 한 단계 확대 · 🛡️ P0 데이터 신뢰 수정(코스피200 선물 기준·휴장 배지·이상값 주의·뉴스 건수·추천 관심종목) */
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 /* v4.12.10 · 짧은 슬롯(홈 퀵카드·상세 부제 등)용 — it.short 가 있으면 그것 (예: US 500 · CFD) */
@@ -991,8 +991,7 @@ function cnbcNeededSymbols() {
     addItem(it);
   }
   if (sheetOpen && CH.item) addItem(CH.item);
-  /* v4.9.2 · 🗺️ 미장 히트맵이 열려 있으면 대표 44종 시세·시총을 빠른 폴링에 함께 넣는다 */
-  if (heatState.open) for (const id of HEAT_IDS) { const it = itemById(id); if (it && it.src === 'cnbc') set.add(it.key); }
+  /* v4.12.25 · 히트맵은 워커 /heatmap/{kr|us}(네이버) 데이터를 따로 받으므로 CNBC 빠른 폴링에 넣지 않는다 */
   // 계산·보정에 쓰는 기초 시세(현물 금·은은 둘을 함께 묶어야 응답이 온다, 교차환율)
   ['XAU=', 'XAG=', 'CNY=', 'KRW=', 'JPY=', 'EUR=', 'GBP=', 'AUD=', 'CAD=', 'CHF=', 'HKD=', 'SGD=', 'TWD=', 'THB=', 'VND='].forEach(k => set.add(k));
   return Array.from(set).filter(k => CNBC_MAP[k]);
@@ -2663,7 +2662,7 @@ function stkBarHtml() {
   return `<div class="coinbar stkbar" id="stkMktBar" role="group" aria-label="시장">
       <button type="button" class="cchip${stkView.market === 'KR' ? ' on' : ''}" data-stkmkt="KR" aria-pressed="${stkView.market === 'KR'}">${mlFlag('kr')} 국장</button>
       <button type="button" class="cchip${stkView.market === 'US' ? ' on' : ''}" data-stkmkt="US" aria-pressed="${stkView.market === 'US'}">${mlFlag('us')} 미장</button>
-      <button type="button" class="cchip heat-chip" id="stkHeatBtn" aria-label="미장 히트맵 열기">🗺️ 미장 히트맵</button>
+      <button type="button" class="cchip heat-chip" id="stkHeatBtn" aria-label="국장·미장 히트맵 열기">🗺️ 히트맵</button>
     </div>
     <div class="coinbar etfbar" id="stkSortBar" role="group" aria-label="정렬">
       ${STK_SORTS.map(([k, lb]) => `<button type="button" class="cchip${stkView.sort === k ? ' on' : ''}" data-stksort="${k}" aria-pressed="${stkView.sort === k}">${lb}</button>`).join('')}
@@ -4985,7 +4984,6 @@ function cnbcFastNeeded() {
     if (ids.some(id => check(itemById(id)))) return true;
   }
   if (sheetOpen && check(CH.item)) return true;
-  if (heatState.open && HEAT_IDS.some(id => check(itemById(id)))) return true;
   return false;
 }
 function naverDetailOpen() {
@@ -5688,39 +5686,27 @@ function closeSheet() {
 }
 
 /* ══════════════════════════════════════════════════════════════
-   v4.9.2 · 🗺️ 미장 시총별 섹터 히트맵 (Finviz 스타일 Squarified Treemap)
-   · app.js · styles.css · index.html · sw.js 만으로 동작 — 새 워커 엔드포인트 없음
-   · 타일 면적 = 시가총액(state.quotes[id].mktcap 실시간, 아직 없으면 기준 시총)
-   · 색 = 등락률 — 미국식(상승 초록·하락 빨강) ↔ 한국식(상승 빨강·하락 파랑) 토글
-   · 글씨(티커·한글명·등락률)는 타일 면적에 비례해 자동 스케일 · 작은 타일은 깔끔히 클리핑
-   · 타일 클릭/탭 → 기존 상세 차트 시트(openSheet)
+   v4.12.25 · 🗺️ 국장·미장 세부 히트맵 (Finviz 스타일 Squarified Treemap)
+   · 워커 /heatmap/kr · /heatmap/us — 네이버 stockSecurity v2 · 12섹터 × 최대 12종목 = 최대 144종목
+   · 타일 면적 = 시가총액 · 색 = 등락률 — 미국식(상승 초록·하락 빨강) ↔ 한국식(상승 빨강·하락 파랑)
+   · 상단 [🇰🇷 국장 | 🇺🇸 미장] 전환 탭 · 타일 클릭/탭 → 상세 차트 시트 (국장 openKrx · 미장 openSheet/openYahoo)
+   · v4.12.24 이전의 44종 CNBC 기준 히트맵(HEAT_SECTORS)은 이 데이터로 대체됐다.
    ══════════════════════════════════════════════════════════════ */
-const HEAT_SECTORS = [
-  { id:'big',      label:'빅테크·소프트웨어', items:['aapl','msft','googl','meta','amzn','orcl','crm','adbe','nflx','pltr'] },
-  { id:'semi',     label:'반도체·AI',         items:['nvda','avgo','amd','mu','tsm','qcom','txn','intc','asml','arm'] },
-  { id:'finance',  label:'금융',              items:['brkb','jpm','v','ma','bac','gs'] },
-  { id:'health',   label:'헬스케어',          items:['lly','unh','jnj','abbv','mrk'] },
-  { id:'consumer', label:'소비재·자동차',     items:['tsla','wmt','cost','hd','mcd','ko','pep','nke'] },
-  { id:'energy',   label:'에너지·산업',       items:['xom','cvx','cat','ge','ba'] },
-];
-/* 기준 시가총액(달러) — CNBC 실시간 mktcap 도착 전 타일 면적 비율용(2026-12 기준) */
-const HEAT_BASE_CAP = {
-  aapl:4.826e12, msft:3.319e12, googl:3.333e12, meta:1.855e12, amzn:2.844e12, orcl:375.258e9, crm:126.723e9, adbe:79.177e9, nflx:250.691e9, pltr:490.333e9,
-  nvda:3.24e12, avgo:1.834e12, amd:812.86e9, mu:988.10e9, tsm:1.81e12, qcom:176.229e9, txn:262.435e9, intc:298.587e9, asml:538.57e9, arm:201.518e9,
-  brkb:1.234e12, jpm:805.553e9, v:795.166e9, ma:571.16e9, bac:320.308e9, gs:236.92e9,
-  lly:1.222e12, unh:314.45e9, jnj:609.049e9, abbv:503.755e9, mrk:336.457e9,
-  tsla:1.536e12, wmt:962.965e9, cost:457.375e9, hd:331.478e9, mcd:198.389e9, ko:400.765e9, pep:189.292e9, nke:48.005e9,
-  xom:621.551e9, cvx:390.647e9, cat:260.49e9, ge:344.669e9, ba:122.354e9,
+const HEAT_COL_KEY = 'ml.heat.col';
+const HEAT_MKT_KEY = 'ml.heat.mkt';
+const heatState = {
+  open: false,
+  col: (LS.get(HEAT_COL_KEY, 'us') === 'kr' ? 'kr' : 'us'),
+  mkt: (LS.get(HEAT_MKT_KEY, 'us') === 'kr' ? 'kr' : 'us'),
+  data: { kr: null, us: null }, err: { kr: '', us: '' }, loading: { kr: false, us: false }, fetchedAt: { kr: 0, us: 0 },
+  sig: '', lastPaint: 0, resizeT: 0, pressAt: 0, timer: 0,
 };
-const HEAT_IDS = HEAT_SECTORS.reduce((a, s) => a.concat(s.items), []);
-const HEAT_KEY = 'ml.heat.col';
-const heatState = { open:false, col:(LS.get(HEAT_KEY, 'us') === 'kr' ? 'kr' : 'us'), sig:'', lastPaint:0, resizeT:0, pressAt:0 };
-
-function heatCapOf(id) {
-  const q = state.quotes[id] || {};
-  return (isNum(q.mktcap) && q.mktcap > 0) ? q.mktcap : (HEAT_BASE_CAP[id] || 1e9);
+function heatWonBig(v) {
+  if (!isNum(v)) return '–';
+  if (v >= 1e12) return (v / 1e12).toFixed(1) + '조';
+  if (v >= 1e8) return Math.round(v / 1e8).toLocaleString('en-US') + '억';
+  return fmt(v, 0);
 }
-function heatPctOf(id) { const q = state.quotes[id] || {}; return isNum(q.pc) ? q.pc : NaN; }
 /* 등락률 → 타일 색 등급: flat / up0·up1·up2 / dn0·dn1·dn2 */
 function heatDirCls(p) {
   if (!isNum(p) || Math.abs(p) < 0.03) return 'flat';
@@ -5772,19 +5758,42 @@ function heatSquarify(items, x, y, w, h) {
   }
   return out;
 }
+/* 워커 /heatmap/{kr|us} 응답 → 렌더·캡처 공용 모델 */
+function heatModel(mkt) {
+  const d = heatState.data[mkt];
+  if (!d || !Array.isArray(d.sectors) || !d.sectors.length) return null;
+  const secs = [];
+  for (const s of d.sectors) {
+    const members = [];
+    for (const x of (s.stocks || [])) {
+      const cap = isNum(x.cap) && x.cap > 0 ? x.cap : 0;
+      if (!cap) continue;
+      const pc = isNum(x.pct) ? x.pct : NaN;
+      members.push({
+        key: mkt + ':' + x.code, id: x.code, code: x.code, name: x.name || x.code, tk: x.code, mkt,
+        price: x.price, pc, cap, value: x.value, ex: x.ex || '', over: x.over || null,
+        it: { id: x.code, tk: x.code, ko: x.name || x.code, en: x.name || x.code, mk: mkt === 'kr' ? 'KR' : 'US' },
+        q: { p: x.price, pc },
+      });
+    }
+    if (!members.length) continue;
+    let capSum = 0; for (const m of members) capSum += m.cap;
+    secs.push({ id: 's' + s.code, code: s.code, label: s.name || '', members, value: capSum, avg: isNum(s.pct) ? s.pct : NaN, secValue: s.value });
+  }
+  if (!secs.length) return null;
+  secs.sort((a, b) => b.value - a.value);
+  let count = 0; for (const s of secs) count += s.members.length;
+  return { mkt, secs, count, ts: d.ts, stale: !!d.stale };
+}
 function heatTileHtml(m, x, y, w, h, narrow) {
-  const it = m.it || itemById(m.id) || {};
-  const q = m.q || {};
   const pc = m.pc;
   const cls = heatDirCls(pc);
-  const tk = String(it.tk || it.key || it.id || '').toUpperCase();
-  const name = nm(it) || it.ko || '';
+  const tk = String(m.code || '').toUpperCase();
+  const name = m.name || tk;
   const pctTxt = isNum(pc) ? (pc > 0 ? '+' : '') + pc.toFixed(2) + '%' : '–';
   const pad = (w < 46 || h < 30) ? 1 : (narrow ? 2 : 3);
   const iw = Math.max(2, w - pad * 2), ih = Math.max(2, h - pad * 2);
-  /* 시총 크기(=타일 면적) 비례 글씨 — 티커 > 한글명 > 등락률
-     · 글자가 타일 밖으로 반쯤 잘리지 않도록 실제 글자폭(0.70em)으로 맞춘다
-     · 너무 작아 7.4px 미만이면 티커도 생략하고 깔끔한 색 타일만 남긴다 */
+  /* 시총 크기(=타일 면적) 비례 글씨 — 티커 > 한글명 > 등락률 · 실제 글자폭(0.70em)으로 맞춤 */
   let fs = Math.sqrt(w * h) * (narrow ? 0.165 : 0.16);
   const fitW = iw / (0.70 * Math.max(2, tk.length));
   const fitH = ih / 1.16;
@@ -5792,53 +5801,64 @@ function heatTileHtml(m, x, y, w, h, narrow) {
   fs = Math.max(fs, 7.5);
   fs = Math.min(fs, fitW, fitH);
   const showTk = fs >= 7.4;
-  let nf = Math.max(8, Math.min(15, fs * 0.44));
+  const nf = Math.max(8, Math.min(15, fs * 0.44));
   let pf = Math.max(8.5, Math.min(22, fs * 0.58));
-  /* 등락률은 글자폭(0.74em)에 맞춰 줄이고, 7.5px 미만이면 생략 */
   const pctW = pctTxt.length * 0.74;
   if (pf > (iw - 2) / pctW) pf = (iw - 2) / pctW;
   const showPct = showTk && pf >= 7.5 && ih >= fs + pf + 1;
-  const showName = showPct && ih >= fs + nf + pf + 6 && iw >= name.length * nf * 0.96 + 2;
-  const priceTxt = isNum(q.p) ? '$' + fmt(q.p, 2) : '–';
-  const tip = `${name} ${tk} · ${priceTxt} · ${pctTxt} · 시총 ${fmtUsdBig(m.cap)}`;
-  return `<button type="button" class="ht-tile ${cls}" data-id="${escAttr(m.id)}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;width:${Math.max(1, w).toFixed(1)}px;height:${Math.max(1, h).toFixed(1)}px;padding:${pad}px" title="${escAttr(tip)}" aria-label="${escAttr(tip)}">`
+  const showName = showPct && ih >= fs + nf + pf + 6 && iw >= Math.max(2, name.length) * nf * 0.96 + 2;
+  const priceTxt = isNum(m.price) ? (m.mkt === 'kr' ? '₩' + fmt(m.price, 0) : '$' + fmt(m.price, 2)) : '–';
+  const capTxt = m.mkt === 'kr' ? heatWonBig(m.cap) : fmtUsdBig(m.cap);
+  const tip = `${name} ${tk} · ${priceTxt} · ${pctTxt} · 시총 ${capTxt}`;
+  return `<button type="button" class="ht-tile ${cls}" data-id="${escAttr(m.code)}" data-name="${escAttr(name)}" data-ex="${escAttr(m.ex)}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;width:${Math.max(1, w).toFixed(1)}px;height:${Math.max(1, h).toFixed(1)}px;padding:${pad}px" title="${escAttr(tip)}" aria-label="${escAttr(tip)}">`
     + (showTk ? `<span class="ht-tk" style="font-size:${fs.toFixed(1)}px">${escHtml(tk)}</span>` : '')
     + (showName ? `<span class="ht-nm" style="font-size:${nf.toFixed(1)}px">${escHtml(name)}</span>` : '')
     + (showPct ? `<span class="ht-pc" style="font-size:${pf.toFixed(1)}px">${pctTxt}</span>` : '')
     + `</button>`;
 }
-function heatSig() {
-  let s = '';
-  for (const id of HEAT_IDS) {
-    const q = state.quotes[id];
-    if (!q) { s += id + ':-;'; continue; }
-    s += id + ':' + (isNum(q.pc) ? q.pc.toFixed(2) : '-') + ':' + (isNum(q.mktcap) ? Math.round(q.mktcap / 1e9) : '-') + ';';
+function heatTexts(model) {
+  const mkt = heatState.mkt;
+  const titleEl = $('#heatTitle'), subEl = $('#heatSub'), tm = $('#heatTime'), ft = $('#heatFoot');
+  if (titleEl) titleEl.textContent = mkt === 'kr' ? '🇰🇷 국장 히트맵' : '🇺🇸 미장 히트맵';
+  if (subEl) subEl.textContent = model
+    ? (mkt === 'kr' ? `국내 주식 ${model.secs.length}개 업종 · ${model.count}종목 · 거래대금 상위 · 면적 = 시가총액`
+                    : `미국 주식 ${model.secs.length}개 섹터 · ${model.count}종목 · 거래대금 상위 · 면적 = 시가총액`)
+    : (mkt === 'kr' ? '국내 주식 주요 업종 · 면적 = 시가총액' : '미국 주식 주요 섹터 · 면적 = 시가총액');
+  if (ft) ft.textContent = '타일을 누르면 해당 종목의 상세 차트가 열려요 · 시세 네이버 금융 기준 · 장중 약 1분마다 갱신';
+  if (tm) {
+    if (!model) tm.textContent = (heatState.loading[mkt] || !heatState.err[mkt]) ? '네이버 · 불러오는 중' : '네이버 · 불러오기 실패';
+    else {
+      const dt = new Date(isNum(model.ts) ? model.ts : Date.now());
+      const hh = String(dt.getHours()).padStart(2, '0'), mm = String(dt.getMinutes()).padStart(2, '0'), ss = String(dt.getSeconds()).padStart(2, '0');
+      tm.textContent = '네이버 · ' + hh + ':' + mm + ':' + ss + ' 갱신' + (model.stale ? ' · 직전' : '');
+    }
   }
-  return s;
 }
 function heatRender() {
   const board = $('#heatBoard');
   if (!board) return;
+  const mkt = heatState.mkt;
   const W = board.clientWidth, H = board.clientHeight;
+  const model = heatModel(mkt);
+  heatTexts(model);
   if (W < 60 || H < 60) return;
+  if (!model) {
+    const err = heatState.err[mkt];
+    const busy = heatState.loading[mkt] || !err;
+    board.innerHTML = busy
+      ? `<div class="heat-msg"><span class="spinner"></span>히트맵 불러오는 중…</div>`
+      : `<div class="heat-msg"><b>히트맵을 불러오지 못했어요</b><button type="button" class="ghost" id="heatRetry">다시 시도</button></div>`;
+    const rb = $('#heatRetry'); if (rb) rb.onclick = () => heatOpen(mkt, true);
+    return;
+  }
   const narrow = W < 720;
   const SH = narrow ? 17 : 23;    // 섹터 헤더 높이
   const SP = narrow ? 2 : 3;      // 섹터 상자 안쪽 여백
-  const secs = HEAT_SECTORS.map((s) => {
-    const members = s.items.map((id) => {
-      const it = itemById(id) || { id, tk: id.toUpperCase(), ko: id };
-      const q = state.quotes[id] || {};
-      return { id, it, q, cap: heatCapOf(id), pc: heatPctOf(id) };
-    });
-    let capSum = 0, wp = 0, wn = 0;
-    for (const m of members) { capSum += m.cap; if (isNum(m.pc)) { wp += m.pc * m.cap; wn += m.cap; } }
-    return Object.assign({}, s, { members, value: capSum, avg: wn > 0 ? wp / wn : NaN });
-  });
-  const boxes = heatSquarify(secs.map((s) => ({ key: s.id, value: s.value })), 0, 0, W, H);
+  const boxes = heatSquarify(model.secs.map((s) => ({ key: s.id, value: s.value })), 0, 0, W, H);
   const byKey = {};
   for (const b of boxes) byKey[b.key] = b;
   let html = '';
-  for (const s of secs) {
+  for (const s of model.secs) {
     const b = byKey[s.id];
     if (!b) continue;
     const innerW = Math.max(0, b.w - SP * 2);
@@ -5847,28 +5867,47 @@ function heatRender() {
     const avgTxt = isNum(s.avg) ? (s.avg > 0 ? '+' : '') + s.avg.toFixed(2) + '%' : '–';
     let tiles = '';
     if (innerW > 8 && innerH > 8) {
-      const tb = heatSquarify(s.members.map((m) => ({ key: m.id, value: m.cap, m })), 0, 0, innerW, innerH);
+      const tb = heatSquarify(s.members.map((m) => ({ key: m.key, value: m.cap, m })), 0, 0, innerW, innerH);
       for (const t of tb) tiles += heatTileHtml(t.m, t.x, t.y, t.w, t.h, narrow);
     }
     const showAvg = b.w >= (narrow ? 100 : 132) && innerH > 12;
-    html += `<div class="ht-sector${narrow ? ' sm' : ''}" data-sec="${escAttr(s.id)}" style="left:${b.x.toFixed(1)}px;top:${b.y.toFixed(1)}px;width:${b.w.toFixed(1)}px;height:${b.h.toFixed(1)}px">`
+    html += `<div class="ht-sector${narrow ? ' sm' : ''}" data-sec="${escAttr(s.code)}" style="left:${b.x.toFixed(1)}px;top:${b.y.toFixed(1)}px;width:${b.w.toFixed(1)}px;height:${b.h.toFixed(1)}px">`
       + `<div class="ht-sh" style="height:${SH}px;padding:0 ${SP + 2}px"><b>${escHtml(s.label)}</b>${showAvg ? `<em class="${avgCls}">${avgTxt}</em>` : ''}</div>`
       + `<div class="ht-tiles" style="left:${SP}px;top:${SH}px;right:${SP}px;bottom:${SP}px">${tiles}</div>`
       + `</div>`;
   }
   board.innerHTML = html;
-  const tm = $('#heatTime');
-  if (tm) tm.textContent = 'CNBC · ' + capAtTxt(new Date()) + ' 갱신';
-  heatState.sig = heatSig();
+  heatState.sig = '';
   heatState.lastPaint = Date.now();
+}
+async function heatFetch(mkt, force) {
+  if (!force && heatState.data[mkt] && Date.now() - heatState.fetchedAt[mkt] < 55000) return heatState.data[mkt];
+  if (heatState.loading[mkt]) return null;
+  heatState.loading[mkt] = true;
+  try {
+    const d = await getJSON(CF_PROXY + '/heatmap/' + mkt, 20000);
+    if (!d || !d.ok || !Array.isArray(d.sectors) || !d.sectors.length) throw new Error((d && d.note) || '데이터 없음');
+    heatState.data[mkt] = d; heatState.fetchedAt[mkt] = Date.now(); heatState.err[mkt] = '';
+    return d;
+  } catch (e) {
+    heatState.err[mkt] = String((e && e.message) || e);
+    return null;
+  } finally { heatState.loading[mkt] = false; }
+}
+async function heatOpen(mkt, force) {
+  if (!heatState.open) return;
+  heatRender();
+  await heatFetch(mkt, force);
+  if (!heatState.open || heatState.mkt !== mkt) return;
+  heatRender();
 }
 function heatTick() {
   if (!heatState.open) return;
   const now = Date.now();
   if (now - heatState.lastPaint < 700) return;
   if (now - (heatState.pressAt || 0) < 700) return;   /* 손가락/마우스로 타일을 누는 중에는 다시 그리지 않는다(탭 유실 방지) */
-  if (heatSig() === heatState.sig) return;
-  heatRender();
+  if (!heatModel(heatState.mkt)) { if (!heatState.loading[heatState.mkt]) heatOpen(heatState.mkt, false); return; }
+  if (now - heatState.lastPaint > 30000) heatRender();
 }
 function syncHeatSeg() {
   $$('#heatColorSeg [data-heatcol]').forEach((b) => {
@@ -5877,20 +5916,49 @@ function syncHeatSeg() {
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
 }
+function syncHeatTabs() {
+  const seg = $('#heatMktSeg');
+  if (seg) seg.querySelectorAll('[data-heatmkt]').forEach((b) => {
+    const on = b.dataset.heatmkt === heatState.mkt;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  heatTexts(heatModel(heatState.mkt));
+}
 function setHeatCol(col) {
   heatState.col = col === 'kr' ? 'kr' : 'us';
-  LS.set(HEAT_KEY, heatState.col);
+  LS.set(HEAT_COL_KEY, heatState.col);
   const m = $('#heatModal');
   if (m) m.dataset.heatcol = heatState.col;
   syncHeatSeg();
 }
-function openHeat() {
+function setHeatMkt(mkt) {
+  const v = mkt === 'kr' ? 'kr' : 'us';
+  if (v === heatState.mkt) return;
+  heatState.mkt = v;
+  LS.set(HEAT_MKT_KEY, v);
+  syncHeatTabs();
+  heatOpen(v, false);
+}
+/* 타일 탭 → 상세 — 국장은 openKrx(국내 종목 시세 + 네이버 차트), 미장은 앱 종목(openSheet) 또는 Yahoo 커스텀 종목(openYahoo) */
+function heatOpenStock(mkt, code, name, ex) {
+  const c = String(code || '').trim();
+  if (!c) return;
+  closeHeat();
+  if (mkt === 'kr') { openKrx(c, name || c); return; }
+  const tk = c.toUpperCase();
+  const hit = allItems().concat(Object.values(state.custom || {})).find((it) => it && String(it.tk || it.key || '').toUpperCase() === tk);
+  if (hit) { openSheet(hit.id); return; }
+  openYahoo(tk, name || tk, ex || 'US', 'STOCK');
+}
+function openHeat(initMkt) {
   const m = $('#heatModal'), back = $('#heatBack');
   if (!m || !back) return;
   if (land.on) exitLandscape();
+  if (initMkt === 'kr' || initMkt === 'us') heatState.mkt = initMkt;
   heatState.open = true;
   m.dataset.heatcol = heatState.col;
-  syncHeatSeg();
+  syncHeatSeg(); syncHeatTabs();
   back.hidden = false; m.hidden = false;
   requestAnimationFrame(() => {
     back.classList.add('on');
@@ -5899,11 +5967,15 @@ function openHeat() {
   });
   document.body.style.overflow = 'hidden';
   updateScrollTop();
-  try { loadCnbc().catch(() => {}); } catch (_) {}   /* 대표 44종 시세·시총 즉시 요청 */
+  clearInterval(heatState.timer);
+  heatState.timer = setInterval(() => { if (heatState.open && !document.hidden) heatOpen(heatState.mkt, false); }, 60000);
+  const stale = !heatState.data[heatState.mkt] || (Date.now() - heatState.fetchedAt[heatState.mkt] > 55000);
+  heatOpen(heatState.mkt, stale);
 }
 function closeHeat() {
   if (!heatState.open) return;
   heatState.open = false;
+  clearInterval(heatState.timer); heatState.timer = 0;
   const m = $('#heatModal'), back = $('#heatBack');
   if (m) m.hidden = true;
   if (back) { back.classList.remove('on'); back.hidden = true; }
@@ -5920,6 +5992,11 @@ function bindHeat() {
     const b = e.target && e.target.closest ? e.target.closest('[data-heatcol]') : null;
     if (b) setHeatCol(b.dataset.heatcol);
   };
+  const mseg = $('#heatMktSeg');
+  if (mseg) mseg.onclick = (e) => {
+    const b = e.target && e.target.closest ? e.target.closest('[data-heatmkt]') : null;
+    if (b) setHeatMkt(b.dataset.heatmkt);
+  };
   const homeBtn = $('#homeHeatBtn');
   if (homeBtn) homeBtn.onclick = (e) => { if (e && e.stopPropagation) e.stopPropagation(); openHeat(); };
   const board = $('#heatBoard');
@@ -5928,9 +6005,7 @@ function bindHeat() {
     board.addEventListener('click', (e) => {
       const t = e.target && e.target.closest ? e.target.closest('.ht-tile') : null;
       if (!t) return;
-      const id = t.dataset.id;
-      closeHeat();
-      if (id) openSheet(id);
+      heatOpenStock(heatState.mkt, t.dataset.id, t.dataset.name, t.dataset.ex);
     });
   }
   window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && heatState.open) closeHeat(); });
@@ -18554,8 +18629,10 @@ function heatCapTile(ctx, t, P) {
   ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
 }
 function capHeatImage() {
-  if (typeof HEAT_SECTORS === 'undefined' || !HEAT_SECTORS.length) return null;
+  const hModel = heatModel(heatState.mkt);
+  if (!hModel) return null;
   const T = capTheme(), { W, H, S } = HEAT_CAP, pad = 36;
+  const hMkt = heatState.mkt;
   const kr = heatState.col === 'kr';
   const P = heatCapPalette(heatState.col);
   const cv = document.createElement('canvas');
@@ -18573,11 +18650,13 @@ function capHeatImage() {
 
   /* 제목 + 부제 · 오른쪽에 색상 범례/현재 색상 테마/갱신 시각 */
   const tBase = pad + 26 + 40;                    /* 102 */
-  const titleTxt = '🗺️ 미장 히트맵';
+  const titleTxt = hMkt === 'kr' ? '🇰🇷 국장 히트맵' : '🇺🇸 미장 히트맵';
   capF(ctx, 34, 850); ctx.fillStyle = T.tx; ctx.textAlign = 'left';
   ctx.fillText(titleTxt, pad, tBase);
-  const subTxt = '미국 주식 현물 · S&P500·나스닥 대표 44종 · 6개 섹터 · 면적 = 시가총액';
-  const timeTxt = (() => { const el = $('#heatTime'); return (el && el.textContent) ? el.textContent : ('CNBC · ' + capAtTxt(new Date()) + ' 갱신'); })();
+  const subTxt = hMkt === 'kr'
+    ? `국내 주식 ${hModel.secs.length}개 업종 · ${hModel.count}종목 · 거래대금 상위 · 면적 = 시가총액`
+    : `미국 주식 ${hModel.secs.length}개 섹터 · ${hModel.count}종목 · 거래대금 상위 · 면적 = 시가총액`;
+  const timeTxt = (() => { const el = $('#heatTime'); return (el && el.textContent) ? el.textContent : ('네이버 · ' + capAtTxt(new Date()) + ' 갱신'); })();
   capF(ctx, 12, 700);
   const timeW = ctx.measureText(timeTxt).width + 4;
   const sf = capFit(ctx, subTxt, W - pad * 2 - timeW - 20, 13.5, 700, 9.5);
@@ -18604,18 +18683,9 @@ function capHeatImage() {
   }
   capChip(ctx, T, W - pad - chipW, tBase - 19, modeTxt, 'accent');
 
-  /* 트리맵 보드 — 화면과 같은 heatSquarify 로 6섹터 44종 */
+  /* 트리맵 보드 — 화면과 같은 heatSquarify 로 12섹터 × 최대 12종목 */
   const boardX = pad, boardY = tBase + 46, boardW = W - pad * 2, boardH = H - 64 - boardY;
-  const secs = HEAT_SECTORS.map((s) => {
-    const members = s.items.map((id) => {
-      const it = itemById(id) || { id, tk: id.toUpperCase(), ko: id };
-      const q = state.quotes[id] || {};
-      return { id, it, q, cap: heatCapOf(id), pc: heatPctOf(id) };
-    });
-    let capSum = 0, wp = 0, wn = 0;
-    for (const m of members) { capSum += m.cap; if (isNum(m.pc)) { wp += m.pc * m.cap; wn += m.cap; } }
-    return Object.assign({}, s, { members, value: capSum, avg: wn > 0 ? wp / wn : NaN });
-  });
+  const secs = hModel.secs.map((s) => ({ id: s.id, label: s.label, members: s.members, value: s.value, avg: s.avg }));
   const boxes = heatSquarify(secs.map((s) => ({ key: s.id, value: s.value })), boardX, boardY, boardW, boardH);
   const byKey = {}; for (const b of boxes) byKey[b.key] = b;
   const SH = 26, SP = 5;
@@ -18644,12 +18714,12 @@ function capHeatImage() {
 
   /* 하단 안내 + 출처 푸터 */
   capF(ctx, 11, 700); ctx.fillStyle = T.tx3; ctx.textAlign = 'left';
-  ctx.fillText('타일을 누르면 해당 종목의 상세 차트가 열려요 · 시세 CNBC 기준(지연될 수 있음)', pad, H - 50);
+  ctx.fillText('타일을 누르면 해당 종목의 상세 차트가 열려요 · 시세 네이버 금융 기준', pad, H - 50);
   capFoot(ctx, T, W, pad, H - 24);
   return {
     cv,
-    name: `market-live-us-heatmap-${capFileStamp()}.png`,
-    text: `${window.ML ? ML.brand() : '마켓라이브'} · 미장 시총별 섹터 히트맵 (${kr ? '한국식 색상' : '미국식 색상'})\n${CAP_SITE}`,
+    name: `market-live-${hMkt}-heatmap-${capFileStamp()}.png`,
+    text: `${window.ML ? ML.brand() : '마켓라이브'} · ${hMkt === 'kr' ? '국장' : '미장'} 시총별 섹터 히트맵 (${kr ? '한국식 색상' : '미국식 색상'})\n${CAP_SITE}`,
   };
 }
 
@@ -19620,11 +19690,14 @@ function v480OpenDetail(code) {
   const c = String(code || '').trim();
   if (!c) return;
   if (itemById(c)) { openSheet(c); return; }
+  const cu = c.toUpperCase();
   const all = allItems().concat(Object.values(state.custom || {}));
-  const hit = all.find((it) => it && (it.tk === c || it.key === c));
+  const hit = all.find((it) => it && (it.tk === c || it.key === c || String(it.tk || '').toUpperCase() === cu));
   if (hit) { openSheet(hit.id); return; }
+  /* v4.12.25 · 미장 티커(NVDA·ASTS 등) — 앱 목록에 없으면 Yahoo 커스텀 종목으로 연다(국내 openKrx 오인 방지) */
+  if (/^[A-Za-z][A-Za-z.\-]{0,7}$/.test(c) && !/^kospi|^kosdaq/i.test(c)) { openYahoo(cu, cu, 'US', 'STOCK'); return; }
   const row = (state.krx || []).find((r) => r && r[0] === c);
-  openKrx(c, (row && row[1]) || c);   // 목록에 없는 종목은 커스텀 종목으로 열기
+  openKrx(c, (row && row[1]) || c);   // 목록에 없는 국내 종목은 커스텀 종목으로 열기
 }
 function v480ItemMeta(it) {
   return it ? { id: it.id, ko: it.ko, en: it.en, tk: it.tk, key: it.key, cat: it.cat, mk: it.mk,
@@ -19932,28 +20005,28 @@ const ML_HELP_ITEMS = {
   },
   "heat": {
     "ko": {
-      "t": "미장 시총별 섹터 히트맵",
-      "one": "미국 주식 대표 종목을 업종별로 모아, 네모 크기(시가총액)와 색(등락률)으로 한눈에 보여줘요.",
-      "dir": "네모가 클수록 큰 회사, 빨강은 오름·파랑은 내림(한국식 색)이에요. 무엇이 오르고 내리는지 1초 만에 파악해요.",
-      "tip": "오늘 어느 업종(섹터)에 돈이 몰렸는지 볼 수 있어요. 예: 반도체가 온통 빨갛다면 오늘 시장의 관심이 반도체에 쏠렸다는 뜻이에요. 타일을 누르면 상세 차트가 열려요."
+      "t": "국장·미장 시총별 섹터 히트맵",
+      "one": "국내·미국 주식 대표 종목을 업종별로 모아, 네모 크기(시가총액)와 색(등락률)으로 한눈에 보여줘요.",
+      "dir": "위쪽 [🇰🇷 국장 | 🇺🇸 미장] 탭으로 시장을 바꾸고, 네모가 클수록 큰 회사예요. 색은 미국식(초록↑·빨강↓)과 한국식(빨강↑·파랑↓) 중 골라요.",
+      "tip": "거래대금 상위 12개 업종(미장 12개 섹터)의 대표 종목 최대 144개를 보여줘요. 타일을 누르면 상세 차트가 열려요."
     },
     "en": {
-      "t": "US market-cap sector heatmap",
-      "one": "Major US stocks grouped by sector, sized by market cap and colored by change — at a glance.",
-      "dir": "Bigger square = bigger company. Red = up, blue = down (Korean convention). You can tell what is rising and falling in a second.",
-      "tip": "See which sector money is flowing into today. E.g. if semiconductors are all red, that is where today focus is. Tap a tile for the chart."
+      "t": "KR · US market-cap sector heatmap",
+      "one": "Major Korean and US stocks grouped by sector, sized by market cap and colored by change — at a glance.",
+      "dir": "Switch markets with the [🇰🇷 KR | 🇺🇸 US] tabs at the top. Bigger square = bigger company. Pick green/red (US) or red/blue (Korean) colors.",
+      "tip": "Shows up to 144 leading stocks across the top 12 sectors by turnover. Tap a tile for the chart."
     },
     "zh": {
-      "t": "美股按市值板块热力图",
-      "one": "把美国代表性股票按行业归类，用方块大小（市值）和颜色（涨跌幅）一眼看清。",
-      "dir": "方块越大公司越大；红涨蓝跌（韩国式配色）。一秒就能看出什么在涨、什么在跌。",
-      "tip": "可以看出今天资金涌向哪个板块。例如半导体一片红，说明今天市场焦点就在半导体。点方块会打开详细图表。"
+      "t": "韩股·美股按市值板块热力图",
+      "one": "把韩国和美国代表性股票按行业归类，用方块大小（市值）和颜色（涨跌幅）一眼看清。",
+      "dir": "用上方[🇰🇷 韩股 | 🇺🇸 美股]标签切换市场，方块越大公司越大。颜色可选美式（绿涨红跌）或韩式（红涨蓝跌）。",
+      "tip": "展示成交额前12个行业（美股12个板块）的代表性股票最多144只。点方块会打开详细图表。"
     },
     "ja": {
-      "t": "米国株の時価総額・セクターヒートマップ",
-      "one": "米国の代表的な銘柄を業種ごとにまとめ、四角の大きさ（時価総額）と色（騰落率）で一目で表示します。",
-      "dir": "四角が大きいほど大きな会社。赤は上昇、青は下落（韓国式の色）。何が上がって何が下がっているかを一瞬で把握できます。",
-      "tip": "今日どの業種に資金が集まっているかが分かります。例：半導体が真っ赤なら今日の注目は半導体。タイルを押すと詳細チャートが開きます。"
+      "t": "韓国・米国株の時価総額・セクターヒートマップ",
+      "one": "韓国・米国の代表的な銘柄を業種ごとにまとめ、四角の大きさ（時価総額）と色（騰落率）で一目で表示します。",
+      "dir": "上の[🇰🇷 韓国 | 🇺🇸 米国]タブで市場を切り替えます。四角が大きいほど大きな会社。色は米国式（緑↑・赤↓）と韓国式（赤↑・青↓）から選べます。",
+      "tip": "売買代金上位12業種（米国12セクター）の代表銘柄、最大144銘柄を表示します。タイルを押すと詳細チャートが開きます。"
     }
   },
   "dram": {
@@ -20162,8 +20235,13 @@ const ML_HELP_ITEMS_V4102 = {
   hotRank: helpItem(
     ['실시간 핫 랭킹', 'Hot ranking', '实时热门排行', 'リアルタイム人気ランキング'],
     ['지금 돈이 몰리는 종목이 어디인지 빠르게 보시라고 만들었어요.', 'So you can quickly see where money is crowding right now.', '让你快速看到资金正涌向哪些标的。', '今お金が集まっている銘柄を素早く見てもらうために作りました。'],
-    ['거래대금 순 / 상승률 순으로 볼 수 있고, 더보기로 100위까지 펼쳐요.', 'Switch between turnover and gainers, and tap More for the top 100.', '可看成交额榜/涨幅榜，点更多可展开到100名。', '売買代金順／上昇率順で見られ、もっと見るで100位まで開きます。'],
+    ['위쪽 [🇰🇷 국장 | 🇺🇸 미장] 탭으로 시장을 바꾸고, 급등·거래대금·하락 순으로 봐요. 더보기로 100위까지 펼쳐요.', 'Switch markets with the [🇰🇷 KR | 🇺🇸 US] tabs, then pick gainers, turnover or losers. Tap More for the top 100.', '用上方[🇰🇷 韩股 | 🇺🇸 美股]标签切换市场，可看涨幅·成交额·跌幅榜，点更多可展开到100名。', '上の[🇰🇷 韓国 | 🇺🇸 米国]タブで市場を切り替え、上昇率・売買代金・下落率順で見られます。もっと見るで100位まで開きます。'],
     ['순위는 안정적인 운영과 무료 서비스를 위해 약 15초마다 네이버 금융·한국투자(KIS) 자료에서 조용히 새로 고쳐져요.', 'To keep the service stable and free, the ranking quietly refreshes about every 15 seconds from Naver Finance and KIS data.', '为了让服务稳定且免费，排行大约每15秒从Naver金融与韩国投资(KIS)资料静默刷新一次。', '安定した運営と無料サービスを守るため、ランキングは約15秒ごとにNaver金融・韓国投資(KIS)のデータから静かに更新されます。']),
+  sectorStrength: helpItem(
+    ['국장·미장 섹터별 강도', 'KR · US sector strength', '韩股·美股板块强度', '韓国・米国セクター強度'],
+    ['오늘 돈이 어느 업종에 몰렸는지 한눈에 보시라고 만들었어요.', 'So you can see at a glance which industries money is crowding into today.', '让你一眼看清今天资金集中在哪些行业。', '今日どの業種に資金が集まっているかをひと目で見てもらうために作りました。'],
+    ['국장 78개 업종 · 미장 138개 섹터를 등락률순/거래대금순으로 정렬해요. 국장 | 미장 탭으로 시장을 바꾸고, 줄을 누르면 대장주 TOP 3가 펼쳐져요.', '78 Korean industries and 138 US sectors, sorted by change or turnover. Switch markets with the KR | US tabs; tap a row to expand its top 3 leaders.', '韩国78个行业、美国138个板块，可按涨跌幅或成交额排序。用韩股 | 美股标签切换市场，点击一行可展开龙头股TOP 3。', '韓国78業種・米国138セクターを騰落率順／売買代金順で並べます。韓国｜米国タブで切り替え、行を押すと先頭3銘柄が開きます。'],
+    ['업종 등락률·거래대금은 네이버 금융 기준이며 참고용이에요.', 'Sector change and turnover are from Naver Finance — for reference only.', '板块涨跌幅·成交额为Naver金融基准，仅供参考。', '業種の騰落率・売買代金はNaver金融基準の参考値です。']),
   hangangTemp: helpItem(
     ['실시간 한강 수온', 'Han River water temperature', '汉江实时水温', '漢江のリアルタイム水温'],
     ['더위·추위를 몸으로 느끼시라고 한강 수온을 시세처럼 보여 드려요.', 'We show the Han River’s water temperature like a quote, so you can feel the weather.', '把汉江水温像行情一样显示，让你感受冷热。', '暑さ・寒さを肌で感じてもらうため、漢江の水温を相場のように表示しています。'],
