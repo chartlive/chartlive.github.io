@@ -18,6 +18,22 @@
 ![캡처 — 상세 차트(1080px PNG)](screenshots/v423-cap-chart.png)
 ![캡처 공유 모달](screenshots/v423-modal-390x844.png)
 
+## v4.12.14 🎞️ 루나·레오 페이드 0% · 점프 0% 19.9초 연속 루프 (2026-12-21)
+
+![v4.12.14 라이브 — PC 홈 AI 증시비서 카드: 루나 19.9초 연속 루프](screenshots/v41214-live-home-pc.png)
+![v4.12.14 라이브 — 모바일 트레이딩룸 3D 홀로그램: 루나 19.9초 연속 루프](screenshots/v41214-live-mob-tr.png)
+
+- **1) AI 증시비서 `루나`·`레오` 심리스 영상 교체 — 페이드 0%·점프 0% 19.9초 연속 루프**:
+  - `downloads/luna-live-final.mp4` → `assets/luna-seamless.mp4` (**472,430B · 19.9167s · 478프레임**, sha256 `64a6f5f0…` 일치)
+  - `downloads/leo-live-final.mp4` → `assets/leo-seamless.mp4` (**360,003B · 19.9167s · 478프레임**, sha256 `393ac9dc…` 일치)
+  - 480×854 · 24fps · H.264 Main `yuv420p` · 무음 · 손 인사 → 고개 갸웃 미소 → 설명 제스처 → 자연스러운 복귀 흐름.
+  - 첫↔끝 프레임 평균 절대 차이 **루나 2.10 · 레오 1.49**(0~255) — 페이드·점프 없는 루프 경계. `talk` 오버레이(`luna-talk.mp4`·`leo-talk.mp4`)와 포스터는 기존 유지.
+  - 홈 AI 증시비서 카드(`<video loop>`)와 개미놀이터 트레이딩룸 3D 홀로그램(`VideoTexture`) 모두 새 자산을 `?v=4.12.14`로 재생.
+- **버전 4.12.14** — `app.js`·`v480_widgets.js`·`v483_report.js`·`sw.js` `ml-v4.12.14` · 전 `?v=4.12.14` · 공지사항 최상단 v4.12.14(4개국어 2줄). **v4.12.13 SVG 아이콘 버튼 통일(CSS 3파일) · 워커 v1.9.24 · v4.12.8 SEO 자산(`robots.txt`·`sitemap.xml`·`og-share.png`·IndexNow 키) diff 0**.
+- **검수 `tests/verify_v41214.py`** — 로컬 **PASS 53 · FAIL 0** · 라이브 **PASS 53 · FAIL 0**(2026-12-21 19:22, `https://marketlive.kr/` · 커밋 `a5646e0`) · JS 예외 0 · 자사 4xx/5xx 0 — 결과 `screenshots/v41214-local-report.json` · `v41214-live-report.json`
+  - 홈(PC 1280×800 / 모바일 390×844): 루나·레오 `<video>` `src` `*-seamless.mp4?v=4.12.14` · `duration 19.917s` · `loop=true` · `currentTime` 전진(1.3s에 +1.30~1.31s) · 루나 루프 경계 끝→처음 복귀 확인.
+  - 3D 트레이딩룸: 3D 홀로그램 `luna-seamless.mp4?v=4.12.14` (`19.917s`) · `VideoTexture` 재생 · 방 왕복 2회 모두 나갈 때 video 0장·GL live 1 → 돌아와 video 2장·GL live 1 유지.
+
 ## v4.12.13 🎯 3D 상단 버튼 3종(? ⛶ 🔊) · 무대 안 📷 · 전 화면 아이콘 버튼 인라인 SVG 통일 (2026-12-21)
 
 ![v4.12.13 라이브 — 3D 상단 [?][⛶][🔊] 3버튼 + 무대 안 📷 촬영 버튼 확대 크롭 (같은 32×32 둥근사각 10px · 1.8px SVG)](screenshots/v41213-live-tr-btns-crop.png)
