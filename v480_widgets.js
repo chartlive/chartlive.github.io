@@ -82,7 +82,7 @@ window.__ML_SVG = function (name, cls, size) {
 (function () {
   'use strict';
 
-  const VERSION = '4.12.15';
+  const VERSION = '4.12.16';
   const ICO = (n, c, s) => window.__ML_SVG(n, c, s);
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
@@ -4175,10 +4175,14 @@ window.__ML_SVG = function (name, cls, size) {
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.12.15';
+  const NOTICE_LATEST = '4.12.16';
   const NOTICE_LS = 'ml.noticeReadVer';
   /* v4.12.1 · 📢 공지사항 간소화 — 버전마다 큰 소식 2~4줄만, 쉬운 말로(개발 용어 0) · 4개국어 [한국어, English, 中文, 日本語] */
   const NOTICES = [
+    { ver: "v4.12.16", date: "2026.12.21", t: ["📈 미국 지수 카드 제목에 인베스팅 코드 괄호 표시 — 한 줄 그대로", "📈 US index cards add the Investing.com ticker in brackets — still one line", "📈 美股指数卡片标题加上 Investing.com 代码括号 — 仍为单行", "📈 米国指数カードの見出しにインベスティングのコードを括弧で表示 — 1行のまま"], it: [
+      ["시장 → 선물의 미국 지수 4종 카드 제목을 S&P500 (US 500)·나스닥100 (US TECH 100)·다우 (US 30)·러셀2000 (US 2000) 처럼 인베스팅닷컴과 같은 종목 코드를 괄호로 다시 붙였어요. 긴 이름은 글씨를 살짝 줄여 폰에서도 한 줄에 다 보여요.", "The four US index cards in Market → Futures now show the same ticker as Investing.com in brackets — S&P 500 (US 500), Nasdaq 100 (US TECH 100), Dow (US 30) and Russell 2000 (US 2000). Longer names use a slightly smaller font so everything stays on one line on your phone.", "市场 → 期货的四张美股指数卡片标题重新加上与 Investing.com 相同的代码括号：标普500 (US 500)、纳斯达克100 (US TECH 100)、道琼斯 (US 30)、罗素2000 (US 2000)。较长的名称字号略微缩小，手机上也能单行显示。", "市場 → 先物の米国指数4カードの見出しに、S&P500 (US 500)・ナスダック100 (US TECH 100)・ダウ (US 30)・ラッセル2000 (US 2000) のようにインベスティングと同じコードを括弧で付けました。長い名前は文字を少し小さくして、スマホでも1行に収まります。"],
+      ["카드 아래 줄은 [CFD] 배지와 실시간·마감 상태만 표시해 제목의 코드와 겹치지 않게 했고, 카드 높이는 다른 선물 카드와 같아요.", "The line under each title shows only the [CFD] badge and the live or closed status, with no repeated code, and the card height matches the other futures cards.", "卡片下方一行只显示 [CFD] 徽标和实时·收盘状态，不再重复代码，卡片高度与其他期货卡片一致。", "カード下の行は [CFD] バッジとリアルタイム・終了の状態だけにし、見出しのコードと重ならないようにしました。カードの高さは他の先物カードと同じです。"],
+    ] },
     { ver: "v4.12.15", date: "2026.12.21", t: ["🙏 기도 올려도 다른 공간 그대로 · 📈 미국 지수 4종 카드 깔끔하게", "🙏 Prayers no longer move you rooms · 📈 tidier US index cards", "🙏 祈祷不再强制跳转场景 · 📈 美股指数卡片更清爽", "🙏 祈りでも場所が変わらない · 📈 米国指数カードがすっきり"], it: [
       ["트레이딩룸·법당·한강·하와이·길바닥·화성에 있을 때 기도매매 전광판에 기도를 올려도 예배당으로 순간이동하지 않고, 지금 있는 공간에서 그대로 축하해요.", "Posting a prayer on the Prayer Board while you are in the Trading Room, Temple, Han River, Hawaii, Street or Mars no longer teleports you to the Chapel — you stay right where you are.", "在交易室、佛堂、汉江、夏威夷、街头或火星时，即使在祈祷交易灯牌上发布祈祷，也不会再被瞬移到礼拜堂，而是留在原地庆祝。", "トレードルーム・仏堂・漢江・ハワイ・路上・火星にいるとき、祈り掲示板に祈りを上げても礼拝堂へワープせず、その場所のままお祝いします。"],
       ["시장 → 선물 목록의 미국 지수 CFD 4종(S&P500·나스닥100·다우·러셀2000) 카드가 한 줄 제목에 두 줄 높이로 가지런해졌어요. 출처와 기준 시각은 종목 상세에서 그대로 보여줘요.", "The four US index CFD cards in Market → Futures (S&P 500, Nasdaq 100, Dow, Russell 2000) now fit a single-line title in a tidy two-line card. The source and quote time still appear in the detail view.", "市场 → 期货列表中的4张美股指数CFD卡片（标普500、纳斯达克100、道琼斯、罗素2000）改为单行标题、两行高度，更整齐。来源与基准时间仍可在详情中查看。", "市場 → 先物一覧の米国指数CFD 4カード（S&P500・ナスダック100・ダウ・ラッセル2000）が1行タイトル・2行の高さに整いました。出所と基準時刻は詳細画面でそのまま確認できます。"],

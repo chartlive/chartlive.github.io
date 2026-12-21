@@ -222,6 +222,13 @@ main{
   display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;
   line-height:1.16;
 }
+/* v4.12.16 · 미국 지수 CFD 4종 목록 제목 — 인베스팅 괄호 티커까지 1줄 고정. 390px 폰 실측으로 폰트를 13.5px 선에 맞춘 값(브라우저 글자 자동 확대 포함 13.49px · line-height 21px 로 옆 선물 카드 제목과 같은 한 줄 높이) */
+.r-name.fit{ font-size:12.6px; line-height:21px; }
+.r-name.fit span{ overflow:visible; text-overflow:clip; white-space:nowrap; }
+/* 영·중·일은 가장 긴 'Nasdaq 100 (US TECH 100)' 까지 390px 한 줄에 쏙 들어가게 언어별로 폰트 미세 조정 */
+:lang(en) .r-name.fit{ font-size:11px; }
+:lang(zh) .r-name.fit{ font-size:10.8px; }
+:lang(ja) .r-name.fit{ font-size:10.4px; }
 .r-meta{ display:flex; flex-wrap:wrap; align-items:center; gap:3px 5px; margin-top:3px; font-size:10.5px; color:var(--tx-3); }
 /* v4.12.5 · 상태 배지(24시간 등)·이상값 배지가 한 글자씩 찢어지지 않게 — 필요하면 줄바꿈은 배지 단위로 */
 .r-meta .r-state, .r-meta .r-anom, .r-meta .badge, .r-meta .r-tk{ flex:0 0 auto; white-space:nowrap; }
