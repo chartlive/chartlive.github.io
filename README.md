@@ -34,7 +34,7 @@
   - 실측(390×844): 이름표 **x 221~286 · y 44.9~62.9** (📷 버튼 x 296~326 · y 34~64, LIVE x 225.5~326 · y 9~31) → **겹침 0px² ↔ 0px²** · 버튼 왼쪽 여유 10px · 배지 아래 여유 13.9px · 2.5초 관찰 내내 0.
   - 전체화면(390×844 `fs`): 이름표 x 308.5~379.5 · y 185.9~207.4 → 겹침 0 · PC(1280) 트레이딩룸·전체화면도 0.
 - **버전 4.12.12** — `app.js`·`v480_widgets.js`·`v483_report.js`·`sw.js` `ml-v4.12.12` · 전 `?v=4.12.12` · 공지사항 최상단 v4.12.12(4개국어 2줄). **워커 변경 없음(v1.9.24 유지)** · **v4.12.8 SEO 자산(`robots.txt`·`sitemap.xml`·`og-share.png`·IndexNow 키) diff 0**.
-- **검수 `tests/verify_v41212.py`** — 로컬 **PASS 43 · FAIL 0** · 라이브 **PASS 43 · FAIL 0**(2026-12-21 19:00, `https://marketlive.kr/` · 커밋 `LOCAL_COMMIT`) · JS 예외 0 · 자사 4xx/5xx 0 — 결과 `screenshots/v41212-local-report.json` · `v41212-live-report.json`
+- **검수 `tests/verify_v41212.py`** — 로컬 **PASS 43 · FAIL 0** · 라이브 **PASS 43 · FAIL 0**(2026-12-21 18:54, `https://marketlive.kr/` · 커밋 `1b1b3f5`) · JS 예외 0 · 자사 4xx/5xx 0 — 결과 `screenshots/v41212-local-report.json` · `v41212-live-report.json`
   - PC: `align-items:start` · 리포트 300px < AI 453px · 아래 빈 여백 16px · 요약 margin 0·clamp 2 · 칩 6개·추가 요약 2줄이 API 값과 일치 · 자식 오른쪽 여유 21px · 라이트 테마 동일.
   - 모바일: 홈 카드 칩·추가줄 숨김(기존 그대로) · 3D 초기 구도 겹침 0px² · 2.5초 관찰 0건.
 
