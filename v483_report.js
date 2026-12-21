@@ -9,7 +9,7 @@
    ══════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '4.12.22';
+  var VERSION = '4.12.23';
   var ICO = function (n, c, s) { return window.__ML_SVG ? window.__ML_SVG(n, c, s) : ''; };
   var WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
   var DEEPLINK = 'https://marketlive.kr/?nav=report';
@@ -1111,6 +1111,12 @@
     var mMap = {};
     (rep.metrics || []).forEach(function (m) { if (m && m.key && !mMap[m.key]) mMap[m.key] = m; });
     function M(k) { return mMap[k] || null; }
+    /* v4.12.23 · 카드 지표 박스 제목 — '나스닥100 (US TECH 100 · CFD)' 처럼 길어 말줄임(CF…)으로 잘리던 제목을 줄인다.
+       바로 아래 'CFD 실시간' 기준 배지가 이미 구분을 해 준다 */
+    function cardLabelOf(m) {
+      var s = String((m && m.label) || '');
+      return s.replace(/\s*·\s*CFD\s*\)/g, ')').replace(/\s*·\s*CFD\s*$/g, '').trim();
+    }
     function mRow(k, nm, ns) {
       var m = M(k); if (!m) return null;
       /* v4.12.22b · 행마다 구분·기준 배지 — 예: '현물 마감 12.21' · 'CFD 실시간 06:37' · '전일 마감 12.21' · ns = 행 이름 글씨 크기 */
@@ -1243,7 +1249,7 @@
         mm.forEach(function (m, i) {
           var cx = PAD + (i % cols) * (mcw + mg), yy = cy + Math.floor(i / cols) * (mch + 12);
           p.rect(cx, yy, mcw, mch, 16, FILL, STROKE);
-          p.text(cx + 18, yy + 30, fit(m.label, F(750, 20), mcw - 36), F(750, 20), TX3);
+          p.text(cx + 18, yy + 30, fit(cardLabelOf(m), F(750, 20), mcw - 36), F(750, 20), TX3);
           p.text(cx + 18, yy + 64, fit(m.value, F(850, 29), mcw - 118), F(850, 29), TX);
           var tail = m.pctText || (m.chgText ? '(' + m.chgText + ')' : '');
           if (tail) p.text(cx + mcw - 18, yy + 64, fit(tail, F(800, 23), 110), F(800, 23), dirColor(tail), 'right');

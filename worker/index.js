@@ -1283,6 +1283,8 @@ async function intradaySnapshot(env, market, finalRow) {
 async function stockTrend(env, code, days) {
   let rows = [], src = '', err = '';
   const k = await kisStockDaily(env, code, days).catch((e) => { err = String(e.message || e); return null; });
+  const krows = (k && k.rows) ? k.rows : [];
+  const krxTop = krows.length ? krows[0] : null;   /* v1.9.28 · KIS stck_clpr = KRX 정규장 종가 */
   if (k && k.rows.length) { rows = k.rows; src = 'kis'; }
   if (k && k.err) err = k.err;
   let nv = [];
@@ -1302,7 +1304,9 @@ async function stockTrend(env, code, days) {
   }
   for (const r of rows) if (hold[r.d] && !isFinite(r.r)) r.r = hold[r.d];
   rows.sort((a, b) => (a.d < b.d ? 1 : -1));
-  return { ok: rows.length > 0, code, src: src || 'none', ts: Date.now(), phase: marketPhase(), today: kstParts().ymd, rows: rows.slice(0, Math.max(12, days || 12)), note: err ? String(err).slice(0, 120) : '' };
+  return { ok: rows.length > 0, code, src: src || 'none', ts: Date.now(), phase: marketPhase(), today: kstParts().ymd, rows: rows.slice(0, Math.max(12, days || 12)),
+    krxClose: krxTop ? krxTop.c : null, krxDate: krxTop ? krxTop.d : '', krxPrevClose: krows.length > 1 ? krows[1].c : null,
+    note: err ? String(err).slice(0, 120) : '' };
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -3106,8 +3110,9 @@ function stkKrMerge(mvK, mvQ, up, down, val) {
     if (!x) { x = { code, name: String(name || code), market: String(market || ''), lastSrc: '' }; map.set(code, x); }
     if (name) x.name = String(name);
     if (market) x.market = String(market);
-    for (const k of ['price', 'diff', 'pct', 'volume', 'value', 'cap']) {
+    for (const k of ['price', 'diff', 'pct', 'volume', 'value', 'cap', 'listedAt']) {
       const v = f[k];
+      if (k === 'listedAt') { if (typeof v === 'string' && v && !x.listedAt) x.listedAt = v; continue; }
       if (typeof v === 'number' && Number.isFinite(v) && (x[k] === undefined || src !== 'mv' || x.lastSrc === '')) x[k] = v;
     }
     x.lastSrc = src;
@@ -3128,6 +3133,7 @@ function stkKrMerge(mvK, mvQ, up, down, val) {
     put(it.itemCode, it.itemName, it.marketType || '', {
       price: num(k.currentPrice), diff: num(k.changePrice), pct: num(k.changeRate),
       volume: num(k.tradingVolume), value: num(k.tradingValue), cap: num(k.marketCap),
+      listedAt: String(it.listedAt || ''),
     }, 'rk');
   }
   const list = [];
@@ -3138,7 +3144,7 @@ function stkKrMerge(mvK, mvQ, up, down, val) {
       price: x.price, diff: Number.isFinite(x.diff) ? x.diff : 0, pct: Number.isFinite(x.pct) ? x.pct : 0,
       volume: Number.isFinite(x.volume) ? x.volume : 0,
       value: Number.isFinite(x.value) ? x.value : 0, cap: Number.isFinite(x.cap) ? x.cap : 0,
-      sector: STK_KR_SECTORS[x.code] || '',
+      sector: STK_KR_SECTORS[x.code] || '', listedAt: x.listedAt || '',
     });
   }
   return list;
@@ -3220,6 +3226,102 @@ function stkKrShape(list, sort, tab, q, limit) {
     valueText: wonText(x.value), capText: wonText(x.cap),
   }));
   return { counts, matched: sorted.length, items };
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   v1.9.28 · KRX 정규장 종가 캐시 — 네이버 closePrice 는 NXT 애프터마켓(20:00) 뒤
+   NXT 최종가라, KRX 정규장 종가(stck_clpr)를 KIS 일별에서 받아 코드별로 모아 둔다.
+   · app.js 는 /stocks/kr · /kis/trend/stock · /krx/close 로 이 값을 받아
+     정규장 마감 뒤 'KRX 정규장 종가'와 'NXT 애프터마켓 최종가'를 나눠 보여준다.
+   · 1회 요청에서 KIS 호출을 너무 많이 하지 않게 최대 KRX_FILL_MAX 종목만 채운다. */
+const KRX_CLOSE_KV = 'krx_close_v1';
+const KRX_FILL_MAX = 12;
+function krxPrevWeekday(ymd) {
+  let y = ymd;
+  for (let i = 0; i < 12; i++) {
+    y = shiftYmd(y, -1);
+    const w = new Date(Date.UTC(+y.slice(0, 4), +y.slice(4, 6) - 1, +y.slice(6, 8))).getUTCDay();
+    if (w !== 0 && w !== 6) break;
+  }
+  return y;
+}
+/* 가장 최근에 끝난 평일 거래일(휴장은 모름) — 15:40 전이면 전 거래일 */
+function krxExpectedDate() {
+  const p = kstParts();
+  const w = new Date(Date.UTC(+p.ymd.slice(0, 4), +p.ymd.slice(4, 6) - 1, +p.ymd.slice(6, 8))).getUTCDay();
+  if (w === 0) return krxPrevWeekday(krxPrevWeekday(p.ymd));
+  if (w === 6) return krxPrevWeekday(p.ymd);
+  return p.mins < 15 * 60 + 40 ? krxPrevWeekday(p.ymd) : p.ymd;
+}
+const KRX_MEM = globalThis.__mlKrxMem || (globalThis.__mlKrxMem = { at: 0, map: null, miss: {} });
+async function krxCloseLoad(env) {
+  if (KRX_MEM.map && Date.now() - KRX_MEM.at < 30000) return KRX_MEM;
+  let v = null;
+  try { v = env.KIS_KV ? await env.KIS_KV.get(KRX_CLOSE_KV, 'json') : null; } catch (_) {}
+  if (!v || typeof v !== 'object' || !v.map) v = { map: {}, miss: {} };
+  KRX_MEM.map = v.map; KRX_MEM.miss = v.miss || {}; KRX_MEM.at = Date.now();
+  return KRX_MEM;
+}
+async function krxCloseSave(env, m) {
+  m.at = Date.now();
+  try { if (env.KIS_KV) await env.KIS_KV.put(KRX_CLOSE_KV, JSON.stringify({ map: m.map, miss: m.miss, ts: Date.now() }), { expirationTtl: 7 * 86400 }); } catch (_) {}
+}
+async function krxClosePut(env, code, p, d, prev) {
+  code = String(code || '').trim(); p = num(p); d = String(d || '').replace(/[^0-9]/g, '').slice(0, 8);
+  if (!/^[0-9A-Za-z]{6}$/.test(code) || !(p > 0) || d.length !== 8) return false;
+  const m = await krxCloseLoad(env);
+  const cur = m.map[code];
+  if (cur && cur.p === p && cur.d === d) return false;
+  m.map[code] = { p, d, prev: num(prev) > 0 ? num(prev) : (cur && cur.prev ? cur.prev : null) };
+  delete m.miss[code];
+  await krxCloseSave(env, m);
+  return true;
+}
+/* 지정 코드 중 비었거나 오래된 것만 KIS 일별(stck_clpr)로 채운다 — 최대 KRX_FILL_MAX 종목 */
+async function krxCloseFill(env, codes) {
+  const m = await krxCloseLoad(env);
+  const exp = krxExpectedDate();
+  const now = Date.now();
+  const todo = [];
+  for (const c of (codes || [])) {
+    const code = String(c || '').trim();
+    if (!/^[0-9A-Za-z]{6}$/.test(code) || todo.includes(code)) continue;
+    const e = m.map[code];
+    if (e && e.p > 0 && e.d >= exp) continue;
+    if (now - (m.miss[code] || 0) < 30 * 60 * 1000) continue;
+    todo.push(code);
+    if (todo.length >= KRX_FILL_MAX) break;
+  }
+  if (!todo.length) return 0;
+  let n = 0;
+  for (let i = 0; i < todo.length; i += 4) {
+    const chunk = todo.slice(i, i + 4);
+    const res = await Promise.all(chunk.map((code) => kisStockDaily(env, code, 14).catch(() => null)));
+    res.forEach((r, j) => {
+      const code = chunk[j];
+      const rows = (r && r.rows) || [];
+      if (rows.length && rows[0].c > 0) {
+        m.map[code] = { p: rows[0].c, d: String(rows[0].d || ''), prev: rows[1] ? rows[1].c : null };
+        delete m.miss[code];
+        n++;
+      } else {
+        m.miss[code] = Date.now();
+      }
+    });
+  }
+  await krxCloseSave(env, m);
+  return n;
+}
+/* 워밍 대상 — 대표 국내주식 + /stocks/kr 캐시 목록(거래대금 상위 120종) */
+const KRX_WARM_BASE = ['005930', '000660', '005380', '000270', '035420', '035720', '068270', '086520', '042700'];
+async function krxWarmCodes() {
+  const out = KRX_WARM_BASE.slice();
+  try {
+    const hit = await edgeGetJsonAny(STK_KR_KV_KEY);
+    const list = (hit && Array.isArray(hit.list)) ? hit.list.slice().sort((a, b) => (b.value || 0) - (a.value || 0)) : [];
+    for (const x of list) { if (out.length >= 130) break; if (x && x.code && !out.includes(x.code)) out.push(x.code); }
+  } catch (_) {}
+  return out;
 }
 
 /* ── /poll · 1일 1투표 + 한줄 의견 ────────────────────────────── */
@@ -5401,8 +5503,21 @@ async function rptCollect(env, type, ymd) {
   };
   const kospi = idxOf('KOSPI', '코스피');
   const kosdaq = idxOf('KOSDAQ', '코스닥');
-  const samsung = stkOf('005930', '삼성전자');
-  const skhynix = stkOf('000660', 'SK하이닉스');
+  /* v1.9.28 · 삼성전자·SK하이닉스는 KRX 정규장 종가(맵) 가 있으면 그 값을 쓴다 — 네이버 closePrice 는 NXT 최종가 */
+  const krxFixDom = async (o) => {
+    if (!o) return o;
+    try {
+      const m = await krxCloseLoad(env);
+      const e = m.map && m.map[o.code];
+      if (!e || !(e.p > 0) || e.d < krxExpectedDate()) return o;
+      const prev = num(e.prev) > 0 ? num(e.prev) : (num(o.v) - num(o.c));
+      const c = prev > 0 ? e.p - prev : num(o.c);
+      const pc = prev > 0 ? (e.p / prev - 1) * 100 : num(o.pc);
+      return Object.assign({}, o, { v: e.p, c, pc });
+    } catch (_) { return o; }
+  };
+  const samsung = await krxFixDom(stkOf('005930', '삼성전자'));
+  const skhynix = await krxFixDom(stkOf('000660', 'SK하이닉스'));
   const fxQ = cn && cn['KRW='];
   const fx = fxQ ? { v: fxQ.p, c: fxQ.c, pc: fxQ.pc, t: fxQ.t || 0 } : null;
   const u10 = cn && cn['US10Y'];
@@ -7680,9 +7795,9 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders() });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.9.27', site: '4.12.22', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.9.28', site: '4.12.23', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           kv: !!env.KIS_KV, ai: !!env.AI, aiModel: AI_OK_MODEL || '', aiPromptVer: AI_PROMPT_VER, gemini: geminiKeys(env).length, plazaAdmin: !!env.PLAZA_ADMIN_PIN,
-          feats: ['hangang', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'translate', 'ai/chat', 'share', 'report/daily', 'report/live', 'report/list', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'investing/calendar', 'investing/futures', 'investing/candles', 'kis/trend/market', 'nxt/market', 'short/root'],
+          feats: ['hangang', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'translate', 'ai/chat', 'share', 'report/daily', 'report/live', 'report/list', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'investing/calendar', 'investing/futures', 'investing/candles', 'kis/trend/market', 'nxt/market', 'krx/close', 'short/root'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
           keyHint: String(env.KIS_APP_KEY || '').slice(-2), night: nightNow(), t: new Date().toISOString() });
       }
@@ -7998,6 +8113,8 @@ export default {
         const days = Math.max(12, Math.min(160, parseInt(url.searchParams.get('days') || '14', 10) || 14));
         const ttl = days > 40 ? 300000 : 20000;
         const d = await cachedJSON('trend_s_' + code + '_' + days, ttl, () => stockTrend(env, code, days));
+        /* v1.9.28 · KIS 일별 종가를 KRX 정규장 종가 맵에도 넣어 둔다 */
+        if (d && d.krxClose > 0 && d.krxDate && ctx && ctx.waitUntil) ctx.waitUntil(krxClosePut(env, code, d.krxClose, d.krxDate, d.krxPrevClose).catch(() => {}));
         return jbody(d, 200, { 'cache-control': 'public, max-age=' + Math.round(ttl / 1000) });
       }
 
@@ -8194,6 +8311,17 @@ export default {
         return jbody(d, 200, { 'cache-control': 'public, max-age=' + (d && d.ok ? 15 : 5) });
       }
 
+      /* ── v1.9.28 · KRX 정규장 종가 — /krx/close?codes=005930,000660 ──
+         앱이 홈·관심종목의 국내주식에 쓴다. KV 맵에서 즉시 응답하고, 빈 종목은 뒤에서 KIS 일별로 채운다. */
+      if (p === '/krx/close') {
+        const codes = String(url.searchParams.get('codes') || '').split(',').map((s) => s.trim()).filter((s) => /^[0-9A-Za-z]{6}$/.test(s)).slice(0, 60);
+        const mk = await krxCloseLoad(env);
+        const map = {};
+        for (const c of codes) { const e = mk.map[c]; if (e && e.p > 0) map[c] = { p: e.p, d: e.d, prev: e.prev || null }; }
+        if (codes.length && ctx && ctx.waitUntil) ctx.waitUntil(krxCloseFill(env, codes).catch(() => {}));
+        return jbody({ ok: true, exp: krxExpectedDate(), map, ts: Date.now() }, 200, { 'cache-control': 'public, max-age=20' });
+      }
+
       /* ── v4.8.27 · 국내 상장 ETF : /etf/kr?sort=cap|value|up|down&tab=0~7&q=&limit=60 ── */
       if (p === '/etf/kr') {
         const sortQ = String(url.searchParams.get('sort') || 'cap').toLowerCase();
@@ -8206,6 +8334,7 @@ export default {
           const shaped = etfKrShape(raw.list, sort, tab, q, lim);
           return jbody({
             ok: true, src: raw.src, ts: Date.now(), dataTs: raw.ts, unit: { val: '원', cap: '억원' },
+            navDate: krxExpectedDate(),   /* v1.9.28 · NAV 기준일 */
             sort, tab, q, limit: lim, total: raw.list.length, matched: shaped.matched,
             counts: shaped.counts, items: shaped.items,
           }, 200, { 'cache-control': 'public, max-age=15' });
@@ -8224,10 +8353,17 @@ export default {
         try {
           const raw = await stkKrRaw(env);
           const shaped = stkKrShape(raw.list, sort, tab, q, lim);
+          /* v1.9.28 · KRX 정규장 종가(있으면) 첨부 + 비어 있는 종목은 뒤에서 KIS 일별로 조금씩 채운다 */
+          const mk = await krxCloseLoad(env);
+          const items = shaped.items.map((x) => {
+            const e = mk.map[x.code];
+            return (e && e.p > 0) ? Object.assign({}, x, { krxClose: e.p, krxDate: e.d }) : x;
+          });
+          if (ctx && ctx.waitUntil) ctx.waitUntil(krxCloseFill(env, shaped.items.map((x) => x.code)).catch(() => {}));
           return jbody({
             ok: true, src: raw.src, ts: Date.now(), dataTs: raw.ts, unit: { price: '원', value: '원', cap: '원' },
             sort, tab, q, limit: lim, total: raw.list.length, matched: shaped.matched,
-            counts: shaped.counts, items: shaped.items,
+            counts: shaped.counts, items,
           }, 200, { 'cache-control': 'public, max-age=15' });
         } catch (e) {
           return jbody({ ok: false, error: String((e && e.message) || e).slice(0, 160) }, 502);
@@ -8752,6 +8888,13 @@ export default {
           for (const mk of ['KOSPI', 'KOSDAQ']) {
             try { await intradaySnapshot(env, mk, null); } catch (_) {}
           }
+        }
+      } catch (_) {}
+      /* v1.9.28 · KRX 정규장 종가 캐시 워밍 — 장 마감 후(15:35~)와 아침에 비어 있는 종목을 조금씩 채운다 */
+      try {
+        const cw = new Date(Date.UTC(+p.ymd.slice(0, 4), +p.ymd.slice(4, 6) - 1, +p.ymd.slice(6, 8))).getUTCDay();
+        if ((p.mins >= 15 * 60 + 35 || p.mins < 8 * 60 + 50) && cw !== 0 && cw !== 6) {
+          await krxCloseFill(env, await krxWarmCodes());
         }
       } catch (_) {}
       /* v4.8.22 · 장 마감 확정 구간(평일 15:30~16:10) — 코스피·코스닥 스냅샷 15:30 확정점을 크론이 한 번 더 보강 */

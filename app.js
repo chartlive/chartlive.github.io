@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.12.22';   /* v4.12.22 · 📰 리포트 가격 기준 배지·발행 일시 · 🔗 기사 공유 초단축 s.marketlive.kr · 🏁 미장 마감 16:10 ET 자동 발행 (이전) v4.12.21 · 📷 매매동향 공유 카드 — 코스피·코스닥·코스피200 선물 3단 누적 선차트 · 글씨체는 앱 기본 FONT(Pretendard) 원복 */   /* v4.11.6 · 🌃 시그니엘 60층 실사 한강 파노라마 + 창밖 모션·장중 날씨·3D 시차 + 🌃 창밖 뷰 보기 · 🔐 풀화면 관제센터(#admin) · 📷 홈 카드 미니 캡처 5곳 */   /* v4.11.4 · 🌐 marketlive.kr 전수 교체(정식 오픈 슬림 배너) · ⚙️ 설정 문의 카드 이동+관리자 숨김 · 🔠 보통 글씨 한 단계 확대 · 🛡️ P0 데이터 신뢰 수정(코스피200 선물 기준·휴장 배지·이상값 주의·뉴스 건수·추천 관심종목) */
+const VERSION = 'v4.12.23';   /* v4.12.23 · 🛡️ 소라 팩트체크 타당 버그 수정 — KRX 정규장 종가·NXT 최종가 분리 표기 · 지수·미국채 일봉 최신 거래일 병합 · 연말 캘린더 배지 정오표 · 코인 교차가격 괴리 격리·통화별 스테이블 판정 · ETF NAV 기준일·괴리율 · 채권 만기순 · 신규상장 배지 · 공유 카드 기준 일시·배지 통일 · 공지사항 다이어트·홈 배너/헤더 확성기 제거·알림 패널 중요 알림 */   /* v4.12.22 · 📰 리포트 가격 기준 배지·발행 일시 · 🔗 기사 공유 초단축 s.marketlive.kr · 🏁 미장 마감 16:10 ET 자동 발행 (이전) v4.12.21 · 📷 매매동향 공유 카드 — 코스피·코스닥·코스피200 선물 3단 누적 선차트 · 글씨체는 앱 기본 FONT(Pretendard) 원복 */   /* v4.11.6 · 🌃 시그니엘 60층 실사 한강 파노라마 + 창밖 모션·장중 날씨·3D 시차 + 🌃 창밖 뷰 보기 · 🔐 풀화면 관제센터(#admin) · 📷 홈 카드 미니 캡처 5곳 */   /* v4.11.4 · 🌐 marketlive.kr 전수 교체(정식 오픈 슬림 배너) · ⚙️ 설정 문의 카드 이동+관리자 숨김 · 🔠 보통 글씨 한 단계 확대 · 🛡️ P0 데이터 신뢰 수정(코스피200 선물 기준·휴장 배지·이상값 주의·뉴스 건수·추천 관심종목) */
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 /* v4.12.10 · 짧은 슬롯(홈 퀵카드·상세 부제 등)용 — it.short 가 있으면 그것 (예: US 500 · CFD) */
@@ -272,11 +272,12 @@ const ITEMS = [
   { id:'usdt',     ko:'테더',              en:'Tether',             tk:'USDT',     cat:'coin', src:'coin', key:'USDT',  dp:1, unit:'KRW', badge:'COIN', mk:'CRYPTO', al:['테더','usdt'] },
 
   /* 채권·금리 */
-  { id:'us10y',    ko:'미국채 10년',       en:'US 10Y Yield',       tk:'US10Y',    cat:'bond', src:'cnbc', key:'US10Y', dp:3, unit:'PCT', badge:'BOND', mk:'BOND', al:['미국10년물','국채10년','금리'] },
-  { id:'us2y',     ko:'미국채 2년',        en:'US 2Y Yield',        tk:'US2Y',     cat:'bond', src:'cnbc', key:'US2Y',  dp:3, unit:'PCT', badge:'BOND', mk:'BOND', al:['미국2년물','단기금리'] },
-  { id:'us30y',    ko:'미국채 30년',       en:'US 30Y Yield',       tk:'US30Y',    cat:'bond', src:'cnbc', key:'US30Y', dp:3, unit:'PCT', badge:'BOND', mk:'BOND', al:['미국30년물','장기금리'] },
-  { id:'us5y',     ko:'미국채 5년',        en:'US 5Y Yield',        tk:'US5Y',     cat:'bond', src:'cnbc', key:'US5Y',  dp:3, unit:'PCT', badge:'BOND', mk:'BOND' },
+  /* v4.12.23 · 채권은 만기순 정렬(3개월 → 2년 → 5년 → 10년 → 30년) */
   { id:'us3m',     ko:'미국채 3개월',      en:'US 3M Yield',        tk:'US3M',     cat:'bond', src:'cnbc', key:'US3M',  dp:3, unit:'PCT', badge:'BOND', mk:'BOND', al:['미국3개월','단기채'] },
+  { id:'us2y',     ko:'미국채 2년',        en:'US 2Y Yield',        tk:'US2Y',     cat:'bond', src:'cnbc', key:'US2Y',  dp:3, unit:'PCT', badge:'BOND', mk:'BOND', al:['미국2년물','단기금리'] },
+  { id:'us5y',     ko:'미국채 5년',        en:'US 5Y Yield',        tk:'US5Y',     cat:'bond', src:'cnbc', key:'US5Y',  dp:3, unit:'PCT', badge:'BOND', mk:'BOND' },
+  { id:'us10y',    ko:'미국채 10년',       en:'US 10Y Yield',       tk:'US10Y',    cat:'bond', src:'cnbc', key:'US10Y', dp:3, unit:'PCT', badge:'BOND', mk:'BOND', al:['미국10년물','국채10년','금리'] },
+  { id:'us30y',    ko:'미국채 30년',       en:'US 30Y Yield',       tk:'US30Y',    cat:'bond', src:'cnbc', key:'US30Y', dp:3, unit:'PCT', badge:'BOND', mk:'BOND', al:['미국30년물','장기금리'] },
 ];
 
 /* Yahoo 심볼 (차트·스파크라인·검색 조회) */
@@ -441,41 +442,70 @@ function signedPrice(it, v) {
   return `${sign}${pre}${fmt(Math.abs(v), dp)}${suf}`;
 }
 
-/* ═════════ v4.11.4 · ⚠️ 이상값 주의 — 스테이블코인 KRW 괴리 · 등락 ±30% 초과 ═════════
+/* ═════════ v4.12.23 · ⚠️ 이상값 주의 — 통화별 스테이블 페그 · 교차가격 괴리 · 등락 ±30% 초과 ═════════
    · SHIB 0.00441원처럼 극소 가격은 coinSigDp 로 유효숫자 4자리 이상 표시
-   · 스테이블코인(USDT·USDC·USDS …)이 원/달러 환율과 ±5% 넘게 괴리하면 '이상값 괴리'
+   · 스테이블코인은 기준 통화별로 비교한다 — USD(USDT·USDC·USDS …)는 원/달러, EUR(EURC·EURT)는 유로/원,
+     JPY(JPYC …)는 1엔/원. 티커 'STABLE' 처럼 이름만 비슷한 일반 코인을 스테이블로 오인하지 않게 이름 매칭은 쓰지 않는다.
+   · 모든 코인은 업비트 원화가 vs OKX USDT가 × 원/달러로 교차가격을 검사한다 — ±5% 넘게 다르면 '괴리'(매핑 확인 필요)
    · 어떤 종목이든 등락률이 ±30% 를 넘으면 '이상값' 배지 — 실제 거래가와 다를 수 있음을 알린다 */
-const STABLE_SYMS = new Set(['USDT','USDC','USDS','DAI','TUSD','USDE','FDUSD','PYUSD','USD1','USDP','GUSD','USDD','FRAX','CRVUSD','RLUSD','USDT0','USDJ','XUSD','USDX','BUSD','USDR','EURC','EURT']);
-function stableSymOf(it) {
-  if (!it || it.cat !== 'coin') return false;
+const STABLE_CUR = {
+  USD: new Set(['USDT','USDC','USDS','DAI','TUSD','USDE','FDUSD','PYUSD','USD1','USDP','GUSD','USDD','FRAX','CRVUSD','RLUSD','USDT0','USDJ','XUSD','USDX','BUSD','USDR']),
+  EUR: new Set(['EURC','EURT']),
+  JPY: new Set(['JPYC','GYEN']),
+};
+function stableCurOf(it) {
+  if (!it || it.cat !== 'coin') return '';
   const s = String(it.key || it.tk || '').replace(/^KRW-/i, '').toUpperCase();
-  if (STABLE_SYMS.has(s)) return true;
-  return /스테이블|stable/i.test(String(it.ko || '') + ' ' + String(it.en || ''));
+  if (STABLE_CUR.USD.has(s)) return 'USD';
+  if (STABLE_CUR.EUR.has(s)) return 'EUR';
+  if (STABLE_CUR.JPY.has(s)) return 'JPY';
+  return '';
 }
+function stableSymOf(it) { return !!stableCurOf(it); }
 function anomFxKrw() {
   const q = state.quotes && state.quotes.usdkrw;
   const v = num(q && q.p);
   if (v > 0) return v;
   return (typeof OV !== 'undefined' && OV && num(OV.usdkrw) > 0) ? num(OV.usdkrw) : NaN;
 }
+function anomStableFx(cur) {
+  if (cur === 'EUR') { const v = num(state.quotes.eurkrw && state.quotes.eurkrw.p); return v > 0 ? v : NaN; }
+  if (cur === 'JPY') { const v = num(state.quotes.jpy100 && state.quotes.jpy100.p); return v > 0 ? v / 100 : NaN; }
+  return anomFxKrw();
+}
+function anomCurName(cur) { return cur === 'EUR' ? '유로/원' : cur === 'JPY' ? '엔/원' : '원/달러'; }
 function anomOf(it, q) {
   if (!it || !q || !isNum(q.p) || q.p <= 0) return null;
   /* 스테이블코인 KRW 괴리를 먼저 본다 — USDS 4,333원(환율 1,344원 대비 +222%)처럼 원인이 분명한 값 */
-  if (stableSymOf(it)) {
-    const fx = anomFxKrw();
+  const cur = stableCurOf(it);
+  if (cur) {
+    const fx = anomStableFx(cur);
     if (fx > 0) {
       const dev = (q.p / fx - 1) * 100;
-      if (Math.abs(dev) > 5) return { key: 'depeg', dev, fx };
+      if (Math.abs(dev) > 5) return { key: 'depeg', dev, fx, cur };
     }
   }
+  /* 교차가격 괴리 — 업비트 원화가와 OKX USDT 환산가를 모든 코인에 대해 비교 */
+  const oq = okxQuoteOf(it);
+  const fx = anomFxKrw();
+  if (oq && isNum(oq.p) && oq.p > 0 && fx > 0) {
+    const ref = oq.p * fx;
+    const dev = (q.p / ref - 1) * 100;
+    if (Math.abs(dev) > 5) return { key: 'cross', dev, ref, usd: oq.p, fx };
+  }
   const pc = num(q.pc);
-  if (isNum(pc) && Math.abs(pc) > 30) return { key: 'jump', pc };
+  if (isNum(pc) && Math.abs(pc) > 30) {
+    const nl = (typeof krListedAtOf === 'function') ? krListedAtOf(it) : '';
+    return { key: 'jump', pc, newList: !!nl && isNewListing(it) };
+  }
   return null;
 }
-function anomShort(a) { return a && a.key === 'depeg' ? '이상값 괴리' : '이상값'; }
+function anomShort(a) { return a && a.key === 'depeg' ? '이상값 괴리' : a && a.key === 'cross' ? '괴리' : '이상값'; }
 function anomWhy(a) {
   if (!a) return '';
-  if (a.key === 'depeg') return `이상값 주의 · 스테이블코인인데 원/달러 환율 대비 ${a.dev > 0 ? '+' : ''}${a.dev.toFixed(1)}% 괴리 (기준 환율 ${fmt(a.fx, 0)}원)`;
+  if (a.key === 'depeg') return `이상값 주의 · ${a.cur === 'EUR' ? '유로' : a.cur === 'JPY' ? '엔' : '달러'} 스테이블코인인데 ${anomCurName(a.cur)} 환율 대비 ${a.dev > 0 ? '+' : ''}${a.dev.toFixed(1)}% 괴리 (기준 ${fmt(a.fx, a.cur === 'JPY' ? 2 : 0)}원)`;
+  if (a.key === 'cross') return `시세 괴리 주의 · OKX USDT 환산 ${fmt(a.ref, a.ref >= 100 ? 0 : 2)}원과 업비트 원화가가 ${a.dev > 0 ? '+' : ''}${a.dev.toFixed(1)}% 달라요 · 매핑 확인 필요`;
+  if (a.newList) return `신규상장 종목이라 등락률이 커요 (${a.pc > 0 ? '+' : ''}${a.pc.toFixed(2)}%)`;
   return `이상값 주의 · 등락률 ${a.pc > 0 ? '+' : ''}${a.pc.toFixed(2)}% (±30% 초과)`;
 }
 function anomBadgeHtml(it, q) {
@@ -623,6 +653,10 @@ function marketState(it) {
     if (nx) return { on:true, label:nxtLabel(nx), cls:'nxt' };
     const t = tzClock(TZ.KR);
     if (!t.weekend && t.mins >= 540 && t.mins < 930) return { on:true, label:'장중', cls:'open' };
+    /* v4.12.23 · 국내주식 NXT 애프터마켓까지 끝난 뒤 — KRX 정규장 종가를쓰고 있으면 '마감',
+       KRX 종가를 아직 모르면 NXT 최종가가 표시된 것이므로 'NXT 마감'으로 분명히 구분한다 */
+    const qq = state.quotes[it.id];
+    if (it.src === 'nstk' && krAfterFinal(qq)) return { on:false, label: qq.krxMain ? '마감' : 'NXT 마감', cls:'closed' };
     return { on:false, label:'마감', cls:'closed' };
   }
   if (mk === 'JP') {
@@ -865,8 +899,11 @@ function applyCnbcList(j) {
     const raw = q.last_time || '';
     const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(raw);
     let ts = dateOnly ? null : (() => { const d = new Date(String(raw).replace(/([+-]\d{2})(\d{2})$/, '$1:$2')); return isNaN(d) ? null : d.getTime(); })();
-    // 생우·돼지 등 일부 선물은 last_time이 장외 시간대로 미래 시각으로 내려온다 → 현재 시각으로 클램프
+    /* 생우·돼지 등 일부 선물은 last_time이 장외 시간대로 미래 시각으로 내려온다 → 현재 시각으로 클램프 */
     if (ts && ts > Date.now() + 60000) ts = Date.now();
+    /* v4.12.23 · 시세의 거래일(YYYYMMDD) — CNBC 일봉이 하루 늦을 때 최신 봉을 병합하는 기준 */
+    const qdm = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(raw || ''));
+    const qdate = qdm ? qdm[1] + qdm[2] + qdm[3] : '';
     const item = itemById(id);
     const cm = contractMonthOf(item, q);
     state.quotes[id] = {
@@ -883,6 +920,7 @@ function applyCnbcList(j) {
       per: pos(q.pe), divy: num(q.dividendyield),
       ts, src: 'CNBC', delayed: q.realTime === 'false',
       mst: q.curmktstatus || '',
+      qdate,
       mktcap: capNum(q.mktcapView), exch: String(q.exchange || ''),   /* v4.8.29 · 미국 주식 시총 정렬용 */
     };
     ok++;
@@ -1093,6 +1131,121 @@ function krxCloseOf(it) {
   const m = KRXC.map[it.id];
   return m && isNum(m.p) && m.p > 0 ? m.p : NaN;
 }
+/* ═════════ v4.12.23 · KRX 정규장 종가 맵 — 워커가 KIS 일별 종가(stck_clpr)로 공급 ═════════
+   · 네이버 closePrice 는 NXT 애프터마켓 마감(20:00) 뒤에는 NXT 최종가로 바뀐다.
+   · 워커 /stocks/kr · /kis/trend/stock · /krx/close 가 내려주는 krxClose/krxDate 를 코드별로 모아 두고,
+     정규장이 끝난 뒤에는 KRX 종가를 메인으로, NXT 최종가는 별도 줄·칩으로 나눠 보여준다. */
+const KRX_MAP = Object.assign({}, LS.get('ml.krxmap.1', {}) || {});   /* code → { p, d } */
+let krxMapSaveAt = 0;
+function krxMapSet(code, p, d) {
+  code = String(code || '').trim(); p = num(p); d = String(d || '').replace(/[^0-9]/g, '').slice(0, 8);
+  if (!code || !(p > 0) || d.length !== 8) return false;
+  const cur = KRX_MAP[code];
+  if (cur && cur.p === p && cur.d === d) return false;
+  KRX_MAP[code] = { p, d };
+  if (Date.now() - krxMapSaveAt > 1500) {
+    krxMapSaveAt = Date.now();
+    try { LS.set('ml.krxmap.1', KRX_MAP); } catch (_) {}
+  }
+  return true;
+}
+function krxMapOf(it) {
+  if (!it) return null;
+  const it2 = itemById(it.id) || it;
+  const k = String(it2.key || it2.tk || '').trim();
+  const m = k && KRX_MAP[k];
+  if (m && isNum(m.p) && m.p > 0) return m;
+  const loc = KRXC.map[it2.id];      /* 이 기기가 정규장에 직접 기록해 둔 값(구 버전 호환) */
+  if (loc && loc.p > 0 && loc.d) return { p: loc.p, d: String(loc.d) };
+  return null;
+}
+function krxDateTxt(d) { const s = String(d || ''); return s.length === 8 ? `${s.slice(4, 6)}/${s.slice(6, 8)}` : ''; }
+function ymdKstOf(ms) {
+  if (!(ms > 0)) return '';
+  const p = tzParts(ms, 'Asia/Seoul');
+  return `${p.y}${String(p.m).padStart(2, '0')}${String(p.d).padStart(2, '0')}`;
+}
+/* 가장 최근에 끝난 평일 거래일(휴장은 모름) — 15:40 전이면 전 거래일. 워커 krxExpectedDate 와 같은 규칙 */
+function krxLastSessionDate() {
+  const p = tzParts(Date.now(), 'Asia/Seoul');
+  const dow = new Date(Date.UTC(p.y, p.m - 1, p.d)).getUTCDay();
+  let base = Date.UTC(p.y, p.m - 1, p.d);
+  const back = () => { base -= 86400000; while (new Date(base).getUTCDay() === 0 || new Date(base).getUTCDay() === 6) base -= 86400000; };
+  if (dow === 0 || dow === 6) back();
+  else {
+    const t = tzClock(TZ.KR);
+    if (t.mins < 15 * 60 + 40) back();
+  }
+  const d = new Date(base);
+  return `${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, '0')}${String(d.getUTCDate()).padStart(2, '0')}`;
+}
+/* 정규장 마감 뒤(NXT 애프터마켓도 끝난 뒤)인지 — 네이버 overMarketPriceInfo 가 AFTER_MARKET·CLOSE */
+function krAfterFinal(q) {
+  const nx = q && q.nx;
+  return !!(nx && nx.sess === 'after' && nx.status !== 'OPEN' && nx.p > 0);
+}
+/* 국내주식 표시 기준 재계산 — krxBase(네이버가 준 NXT 포함 마감가)와 KRX 정규장 종가를 분리한다 */
+function krxBasisApply(it, q) {
+  const b = q && q.krxBase;
+  if (!b || !it || it.mk !== 'KR' || it.src !== 'nstk') return;
+  if (!krAfterFinal(q) || !(b.closeP > 0)) { q.krxMain = false; q.nxtFinal = null; return; }
+  const prev = isNum(b.cReg) ? b.closeP - b.cReg : NaN;
+  const kx = krxMapOf(it);
+  const td = ymdKstOf(q.nx.ts);
+  const exp = krxLastSessionDate();
+  const nf = { p: b.closeP, c: b.cReg, pc: b.pcReg, prev };
+  if (kx && kx.p > 0 && (kx.d === exp || kx.d === td)) {
+    q.p = kx.p;
+    q.prev = prev;
+    q.c = isNum(prev) ? kx.p - prev : NaN;
+    q.pc = (isNum(prev) && prev > 0) ? (kx.p / prev - 1) * 100 : NaN;
+    q.krxMain = true; q.krxDate = kx.d;
+    nf.diff = (kx.p !== b.closeP);
+    q.nxtFinal = nf;
+  } else {
+    q.p = b.closeP; q.c = b.cReg; q.pc = b.pcReg; q.prev = prev;
+    q.krxMain = false; q.krxDate = '';
+    q.nxtFinal = nf;   /* 기준 미확인 — 화면에서 'NXT 마감' 배지로 구분 */
+  }
+}
+/* KRX 맵이 새로 채워지면 이미 받아 둔 시세에 바로 반영 */
+function krxReapply() {
+  let n = 0;
+  for (const id of Object.keys(state.quotes)) {
+    const q = state.quotes[id];
+    if (!q || !q.krxBase) continue;
+    const it = itemById(id); if (!it) continue;
+    const before = q.p + '|' + q.krxMain;
+    krxBasisApply(it, q);
+    if (before !== q.p + '|' + q.krxMain) n++;
+  }
+  if (n) {
+    try { queuePaint(); } catch (_) {}
+    if (sheetOpen && CH.item) { try { updateSheet(); } catch (_) {} }
+    try { if (state.tab === 'stk' && stkView.market === 'KR') stkPaintView(); } catch (_) {}
+  }
+  return n;
+}
+/* 응답 항목의 krxClose/krxDate 를 맵에 넣고 시세에 반영 */
+function krxIngest(code, krxClose, krxDate) {
+  if (krxMapSet(code, krxClose, krxDate)) krxReapply();
+}
+async function loadKrxClose(force) {
+  const codes = [];
+  for (const it of ITEMS) if (it.src === 'nstk' && it.key) codes.push(it.key);
+  for (const id of state.watch) { const it = itemById(id); if (it && it.src === 'nstk' && it.key) codes.push(it.key); }
+  const uniq = Array.from(new Set(codes.map(String))).slice(0, 40);
+  if (!uniq.length) return 0;
+  try {
+    const j = await mlApiJSON('/krx/close?codes=' + encodeURIComponent(uniq.join(',')), 10000);
+    const map = (j && j.ok && j.map) ? j.map : null;
+    if (!map) return 0;
+    let n = 0;
+    for (const code of Object.keys(map)) { const m = map[code]; if (m && krxMapSet(code, m.p, m.d)) n++; }
+    if (n) krxReapply();
+    return n;
+  } catch (_) { return 0; }
+}
 
 /* 등락 부호: 네이버 compareToPreviousPrice 공식 규격
    1 UPPER_LIMIT(상한가) = + · 2 RISING(상승) = + · 3 STEADY(보합) = 0 · 4 LOWER_LIMIT(하한가) = - · 5 FALLING(하락) = -
@@ -1175,17 +1328,21 @@ function applyNaver(datas, kind) {
     const prev = isNum(c) ? p - c : NaN;
     if (!nxOn && kind === 'stk' && inRegularKr()) krxCloseSet(id, p);
     const lt = d.localTradedAt ? new Date(d.localTradedAt).getTime() : Date.now();
-    state.quotes[id] = {
+    const q = {
       p, c, pc: nxOn ? nx.pc : pcReg,
       prev, nx: nxOn ? nx : null,   /* v4.8.30 · v4.8.29: 마감 후엔 null */
       open: num(d.openPriceRaw ?? d.openPrice), high: num(d.highPriceRaw ?? d.highPrice), low: num(d.lowPriceRaw ?? d.lowPrice),
       vol: num(d.accumulatedTradingVolumeRaw ?? d.accumulatedTradingVolume),
       ts: isNaN(lt) ? Date.now() : lt, src: '네이버', delayed: false,
       mst: d.marketStatus || '',
+      krxBase: { closeP, cReg, pcReg },   /* v4.12.23 · NXT 포함 마감가 — KRX 정규장 종가와 분리 표기에 쓴다 */
     };
+    state.quotes[id] = q;
     /* v4.8.30 · NXT 마감 후에도 overMarketPriceInfo(overPrice·CLOSE·20:00)를 쥐고 있어
        차트 마지막 20:00 봉의 종가를 실제 NXT 마감 확정가로 맞춘다. nxtLive() 는 status==='OPEN' 만 본다. */
-    if (nx) state.quotes[id].nx = nx;
+    if (nx) q.nx = nx;
+    /* v4.12.23 · NXT 애프터마켓까지 끝났으면 KRX 정규장 종가를 메인으로 (알고 있을 때만) */
+    if (!nxOn && kind === 'stk') { try { krxBasisApply(itemById(id), q); } catch (_) {} }
     ok++;
   }
   return ok;
@@ -1794,11 +1951,18 @@ function coinViewRows() {
   const sort = coinView.sort;
   const vol = (x) => x.cvol || 0;
   const N = (v, asc) => (isNaN(v) ? (asc ? Infinity : -Infinity) : v);
-  return arr.slice().sort((a, b) =>
+  const out = arr.slice().sort((a, b) =>
     sort === 'up' ? (N(coinPctOf(b), 0) - N(coinPctOf(a), 0)) || (vol(b) - vol(a))
     : sort === 'down' ? (N(coinPctOf(a), 1) - N(coinPctOf(b), 1)) || (vol(b) - vol(a))
     : sort === 'cap' ? (N(coinCapOf(b), 0) - N(coinCapOf(a), 0)) || (vol(b) - vol(a))
     : (vol(b) - vol(a)));
+  /* v4.12.23 · 기본 거래대금순에서 이상값·괴리 종목은 하단으로 격리 — 검증 전 종목이 1위를 차지하지 않게 */
+  if (sort === 'value' && !qRaw) {
+    const ok = [], bad = [];
+    for (const it of out) (anomOf(it, state.quotes[it.id]) ? bad : ok).push(it);
+    if (bad.length) return ok.concat(bad);
+  }
+  return out;
 }
 function coinCapTxt(it) {
   const c = coinCapOf(it);
@@ -2013,6 +2177,7 @@ function applyEtfList(j, sig) {
     etfAll.meta[it.id] = {
       tab: num(r.tab), nav: isNum(r.nav) ? r.nav : NaN, r3m: isNum(r.r3m) ? r.r3m : NaN,
       vol: num(r.vol), val: num(r.val), valText: r.valText || '', cap: num(r.cap), capText: r.capText || '',
+      navDate: String(r.navDate || j.navDate || '').replace(/[^0-9]/g, '').slice(0, 8),
     };
     const p = num(r.price);
     if (p > 0) {
@@ -2062,11 +2227,15 @@ function etfRowHtml(it) {
   const r3m = isNum(m.r3m) ? m.r3m : NaN;
   const r3mTxt = isNum(r3m) ? (r3m > 0 ? '+' : '') + r3m.toFixed(2) + '%' : '–';
   const navTxt = isNum(m.nav) ? fmt(m.nav, m.nav >= 100 ? 0 : 2) : '–';
+  /* v4.12.23 · NAV 기준일·괴리율(시세 vs NAV) 표시 */
+  const navD = krxDateTxt(m.navDate);
+  const dis = (isNum(m.nav) && m.nav > 0 && isNum(q.p)) ? (q.p / m.nav - 1) * 100 : NaN;
+  const disTxt = isNum(dis) ? `<span class="etf-dis ${dirOf(dis)}">${dis > 0 ? '+' : ''}${dis.toFixed(2)}%</span>` : '';
   return `<button class="row etfrow" data-id="${it.id}" type="button">
     <div class="r-main">
       <div class="r-name"><span>${escHtml(nm(it))}</span></div>
       <div class="r-meta"><span class="badge etf">ETF</span><span class="r-tk">${escHtml(it.key)}</span><span class="etf-cat">${escHtml(ETF_TAB_NAME[m.tab] || '')}</span></div>
-      <div class="etf-s"><span>NAV <b>${navTxt}</b></span><span>3개월 <b class="${dirOf(r3m)}">${r3mTxt}</b></span></div>
+      <div class="etf-s"><span>NAV${navD ? ` <i class="navd">(${navD})</i>` : ''} <b>${navTxt}</b>${disTxt}</span><span>3개월 <b class="${dirOf(r3m)}">${r3mTxt}</b></span></div>
       <div class="etf-s"><span>거래대금 <b>${escHtml(m.valText || '–')}</b></span><span>시총 <b>${escHtml(m.capText || '–')}</b></span></div>
     </div>
     <div class="r-price">
@@ -2275,15 +2444,43 @@ function krPersistWatch() {
   }
   LS.set(KR_WATCH_KEY, out);
 }
+/* v4.12.23 · 신규상장 — /stocks/kr 의 listedAt(상장일)이 30일 이내면 신규상장 배지 */
+function krListedAtOf(it) {
+  if (!it) return '';
+  const m = krAll.meta && krAll.meta[it.id];
+  return (m && m.listedAt) || it.listedAt || '';
+}
+function krListedDays(it) {
+  const s = krListedAtOf(it);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return NaN;
+  const t = Date.parse(s + 'T00:00:00+09:00'); if (!isFinite(t)) return NaN;
+  const p = tzParts(Date.now(), 'Asia/Seoul');
+  const days = Math.round((msKst(p.y, p.m, p.d) - t) / 86400000);
+  return (days >= 0 && days <= 30) ? days : NaN;
+}
+function isNewListing(it) { const d = krListedDays(it); return d === d; }
+function newListingBadgeHtml(it) {
+  if (!isNewListing(it)) return '';
+  const days = krListedDays(it);
+  const s = krListedAtOf(it).slice(5).replace('-', '/');
+  return `<span class="badge new" title="${escAttr(s + ' 상장 · ' + (days === 0 ? '상장 첫날' : '상장 ' + days + '일차'))}">신규상장</span>`;
+}
 function applyKrList(j, sig) {
   const arr = Array.isArray(j && j.items) ? j.items : [];
   const items = [];
+  let krxDirty = false;
+  const tnow = tzClock(TZ.KR);
+  /* 정규·NXT 프리·애프터 시간대가 아니면(주말·20:00 이후·08:00 전) 목록의 closePrice 는 NXT 최종가 */
+  const afterFinalNow = tnow.weekend || tnow.mins < 480 || tnow.mins >= 1200;
   for (const r of arr) {
     if (!r || !r.code) continue;
     const it = ensureKrItem(String(r.code), r.name || '', r.market || 'KOSPI', r.sector || '');
     if (!it) continue;
+    const krxD = String(r.krxDate || '').replace(/[^0-9]/g, '');
+    if (num(r.krxClose) > 0 && krxD.length === 8 && krxMapSet(String(r.code), num(r.krxClose), krxD)) krxDirty = true;
     krAll.meta[it.id] = { market: r.market || 'KOSPI', sector: r.sector || '',
-      value: num(r.value), valueText: r.valueText || '', cap: num(r.cap), capText: r.capText || '' };
+      value: num(r.value), valueText: r.valueText || '', cap: num(r.cap), capText: r.capText || '',
+      listedAt: r.listedAt || '' };
     const p = num(r.price);
     if (p > 0) {
       /* v4.12.3 · 국장 목록(KRX 기준)이 5초 실시간(NXT·네이버) 시세를 덮어쓰지 못하게 가드
@@ -2292,12 +2489,20 @@ function applyKrList(j, sig) {
       const fresh = old && isNum(old.ts) && (Date.now() - old.ts < 60000);
       if (!fresh && !nxtLive(it)) {
         const d = num(r.diff);
-        state.quotes[it.id] = { p, c: isNum(d) ? d : NaN, pc: num(r.pct), prev: isNum(d) ? p - d : NaN,
-          vol: num(r.volume), ts: num(j.ts) || Date.now(), src: '네이버', delayed: false, mst: '' };
+        const q = { p, c: isNum(d) ? d : NaN, pc: num(r.pct), prev: isNum(d) ? p - d : NaN,
+          vol: num(r.volume), ts: num(j.ts) || Date.now(), src: '네이버', delayed: false, mst: '',
+          krxBase: { closeP: p, cReg: isNum(d) ? d : NaN, pcReg: num(r.pct) } };
+        /* v4.12.23 · NXT 마감 후 목록 시세 — KRX 정규장 종가를 메인으로, NXT 최종가를 보조로 */
+        if (afterFinalNow && it.mk === 'KR' && krxD.length === 8) {
+          q.nx = { sess: 'after', status: 'CLOSE', p, ts: msKst(+krxD.slice(0, 4), +krxD.slice(4, 6), +krxD.slice(6, 8), 20, 0) };
+          krxBasisApply(it, q);
+        }
+        state.quotes[it.id] = q;
       }
     }
     items.push(it);
   }
+  if (krxDirty) { try { krxReapply(); } catch (_) {} }
   krAll.items = items;
   if (j.counts) krAll.counts = j.counts;
   krAll.total = num(j.total) || krAll.total;
@@ -2388,6 +2593,18 @@ function krValTxt(it) {
   const t = tzClock(TZ.KR);
   return (!t.weekend && t.mins < 540) ? '개장 전' : '–';
 }
+/* v4.12.23 · 국내주식 목록 기준 칩 — KRX 정규장 종가 / NXT 마감 구분 */
+function krBasisChipOf(it, q) {
+  if (!it || it.mk !== 'KR' || it.src !== 'nstk' || !q || !isNum(q.p)) return null;
+  if (q.krxMain) return { label: 'KRX ' + krxDateTxt(q.krxDate) + ' 종가', cls: 'krx', title: 'KRX 정규장 종가 기준 · NXT 최종가는 별도 표시' };
+  if (krAfterFinal(q)) return { label: 'NXT 마감', cls: 'nxtc', title: 'NXT 애프터마켓 최종가 (KRX 정규장 종가 확인 전)' };
+  return null;
+}
+function krNxtChipHtml(it, q) {
+  const nf = q && q.nxtFinal;
+  if (!it || it.mk !== 'KR' || it.src !== 'nstk' || !q || !q.krxMain || !nf || !nf.diff) return '';
+  return `NXT ${pricePlain(it, nf.p)} <em class="${dirOf(nf.c)}">${isNum(nf.pc) ? pctText(nf.pc) : ''}</em>`;
+}
 function krStkRowHtml(it) {
   const m = krAll.meta[it.id] || {};
   const q = state.quotes[it.id] || {};
@@ -2396,15 +2613,18 @@ function krStkRowHtml(it) {
   const sec = m.sector || it.krSector || '';
   const secLb = STK_SECTOR_LABEL[sec] || '';
   const nx = nxtLive(it);
+  const kb = krBasisChipOf(it, q);
+  const nf = krNxtChipHtml(it, q);
   return `<button class="row etfrow stkrow" data-id="${it.id}" type="button">
     <div class="r-main">
       <div class="r-name"><span>${escHtml(nm(it))}</span></div>
-      <div class="r-meta"><span class="badge ${mk === 'KOSDAQ' ? 'kosdaq' : 'kr'}">${mk}</span><span class="r-tk">${escHtml(it.key)}</span>${secLb ? `<span class="etf-cat">${escHtml(secLb)}</span>` : ''}<span class="badge nxt" data-nxtb${nx ? '' : ' hidden'}>${escHtml(nx ? nxtLabel(nx) : 'NXT 프리')}</span></div>
+      <div class="r-meta"><span class="badge ${mk === 'KOSDAQ' ? 'kosdaq' : 'kr'}">${mk}</span><span class="r-tk">${escHtml(it.key)}</span>${secLb ? `<span class="etf-cat">${escHtml(secLb)}</span>` : ''}${newListingBadgeHtml(it)}<span class="badge nxt" data-nxtb${nx ? '' : ' hidden'}>${escHtml(nx ? nxtLabel(nx) : 'NXT 프리')}</span><span class="r-basis ${kb ? kb.cls : ''}" data-krxb${kb ? '' : ' hidden'} title="${escAttr(kb ? kb.title : '')}">${kb ? escHtml(kb.label) : ''}</span></div>
       <div class="etf-s"><span>시총 <b data-stkcap>${escHtml(m.capText || '–')}</b></span><span>거래대금 <b data-stkval>${escHtml(krValTxt(it))}</b></span></div>
     </div>
     <div class="r-price">
       <span class="px ${ch.cls}">${pricePlainHTML(it, q)}</span>
       <span class="chg ${ch.cls}"><i>${ch.abs}</i>${ch.pct ? `<em class="pct">${ch.pct}</em>` : ''}</span>
+      <span class="r-nxtc" data-nxtc${nf ? '' : ' hidden'}>${nf}</span>
     </div>
   </button>`;
 }
@@ -4724,6 +4944,7 @@ const SRC = {
   ov:      { last:0, min:30000, lock:false, fails:0, next:0 },   // v4.9.5 · 24시간 해외가 (크립토)(워커 캐시 10초)
   okx:     { last:0, min:30000, lock:false, fails:0, next:0 },   // v4.10.4 · OKX 현물 USDT 보조 시세(SPOT 티커 전체 · 30초)
   nxt:     { last:0, min:30000, lock:false, fails:0, next:0 },   // v4.12.17 · NXT 시장 거래대금(워커 30초 캐시 · 장외 180초)
+  krx:     { last:0, min:300000,lock:false, fails:0, next:0 },   // v4.12.23 · KRX 정규장 종가 맵(워커 /krx/close · 5분)
 };
 let tickCount = 0;
 
@@ -4812,6 +5033,7 @@ async function tick(force) {
   /* v4.10.4 · 💰 OKX 현물 USDT 보조 시세 — 코인 탭·홈 카드·코인 상세를 보고 있을 때만 */
   if (state.tab === 'coin' || state.nav === 'home' || (sheetOpen && CH.item && CH.item.cat === 'coin') || state.watch.some((id) => { const w = itemById(id); return !!(w && w.cat === 'coin'); })) run('okx', () => loadOkxSpot(), force);
   run('metals', () => loadMetals(), force);
+  run('krx', () => loadKrxClose(), force);   /* v4.12.23 · KRX 정규장 종가 — NXT 포함 마감가와 분리 표기용 */
   /* v4.8.27 · 국내 ETF 목록 — ETF 탭·⭐담은 ETF·ETF 상세 시트를 보고 있을 때만 */
   if (state.tab === 'etf' || (sheetOpen && CH.item && CH.item.cat === 'etf') || state.watch.some((id) => id.indexOf('etf_') === 0)) run('etf', () => loadEtfKr(), force);
   /* v4.9.5 · 🌙 24시간 해외가 (크립토) — 홈·국장을 보는 동안 30초마다 */
@@ -5291,6 +5513,11 @@ function paint() {
       if (stEl) { const st = marketState(it); stEl.className = 'r-state ' + st.cls; stEl.textContent = st.label; }
       const anEl = el.querySelector('.r-anom');
       if (anEl) { const a = anomOf(it, q); anEl.hidden = !a; if (a) { anEl.textContent = '⚠ ' + anomShort(a); anEl.title = anomWhy(a); } }
+      /* v4.12.23 · 국내주식 목록 — KRX 정규장 종가 기준 칩과 NXT 최종가 보조 줄 */
+      const kbEl = el.querySelector('[data-krxb]');
+      if (kbEl) { const kb = krBasisChipOf(it, q); kbEl.hidden = !kb; if (kb) { kbEl.textContent = kb.label; kbEl.className = 'r-basis ' + kb.cls; kbEl.title = kb.title; } }
+      const nxcEl = el.querySelector('[data-nxtc]');
+      if (nxcEl) { const nf = krNxtChipHtml(it, q); nxcEl.hidden = !nf; if (nf) nxcEl.innerHTML = nf; }
       /* v4.10.4 · OKX USDT 보조 줄 — OKX 현물에 있는 코인만 표시 */
       const usEl = el.querySelector('.r-usdt');
       if (usEl) {
@@ -5369,24 +5596,9 @@ function updateStatus() {
   }
   updateLiveChip();
 }
-/* ═════════ v4.11.4 · 🎉 정식 오픈 슬림 1줄 배너 — × 로 닫으면 localStorage(ml.openBannerClosed)에 영구 저장 ═════════ */
-const OPEN_BANNER_KEY = 'ml.openBannerClosed';
+/* v4.12.23 · 정식 오픈 배너는 홈 화면에서 제거(사용자 요청) — 설정의 공지사항만 유지 */
 function initOpenBanner() {
-  const el = $('#openBanner'); if (!el) return;
-  let closed = false;
-  try { closed = localStorage.getItem(OPEN_BANNER_KEY) === '1'; } catch (_) {}
-  if (closed) { el.hidden = true; return; }
-  el.hidden = false;
-  const x = $('#openBannerX');
-  if (x && x.dataset.mlOpenBanner !== '1') {
-    x.dataset.mlOpenBanner = '1';
-    x.addEventListener('click', (e) => {
-      e.preventDefault();
-      try { localStorage.setItem(OPEN_BANNER_KEY, '1'); } catch (_) {}
-      el.hidden = true;
-      toast('정식 오픈 배너를 다시 보지 않아요');
-    });
-  }
+  const el = $('#openBanner'); if (el) el.hidden = true;
 }
 /* v4.10.5 · 헤더 LIVE 칩 — WebSocket 연결(초록) / 연결 중·폴링 대체(금색) / 수동 모드(회색) */
 function updateLiveChip() {
@@ -5646,7 +5858,7 @@ function heatRender() {
   }
   board.innerHTML = html;
   const tm = $('#heatTime');
-  if (tm) tm.textContent = 'CNBC · ' + clockFmt.format(new Date()) + ' 갱신';
+  if (tm) tm.textContent = 'CNBC · ' + capAtTxt(new Date()) + ' 갱신';
   heatState.sig = heatSig();
   heatState.lastPaint = Date.now();
 }
@@ -5800,7 +6012,7 @@ function buildSheet(it) {
   $('#sheetScroll').innerHTML = `
     <div class="d-head">
       <div class="d-title">
-        <div class="d-name"><span class="d-nm">${nm(it)}</span> <span class="badge ${badgeCls}">${badge}</span></div>
+        <div class="d-name"><span class="d-nm">${nm(it)}</span> <span class="badge ${badgeCls}">${badge}</span>${newListingBadgeHtml(it)}</div>
         <div class="d-sub">${dSubHtml}</div>
         ${nmDesc(it) ? `<p class="d-desc">${nmDesc(it)}</p>` : ''}
       </div>
@@ -6009,6 +6221,16 @@ function updateSheet() {
 
   const priceEl = $('#dPrice');
   const anNow = anomOf(it, q);
+  /* v4.12.23 · NXT 애프터마켓 종료 후 국내주식 — KRX 정규장 종가를 메인으로, NXT 최종가는 별도 줄로 분리 */
+  const krxLine = (!usdtOn && it.mk === 'KR' && it.src === 'nstk' && krAfterFinal(q)) ? (() => {
+    const nf = q.nxtFinal || {};
+    const nxtP = isNum(nf.p) ? nf.p : q.p;
+    if (q.krxMain) {
+      const c = nf.c, pc = nf.pc;
+      return `<div class="d-nxtf"><span class="k-krx">KRX 정규장 종가 (${escHtml(krxDateTxt(q.krxDate))})</span><span class="t">NXT 애프터마켓 최종 <b>${pricePlain(it, nxtP)}</b>${isNum(c) ? ` <em class="${dirOf(c)}">${c > 0 ? '▲' : c < 0 ? '▼' : ''} ${fmt(Math.abs(c), dpOf(it, nxtP))} ${pctText(pc)}</em>` : ''}</span></div>`;
+    }
+    return `<div class="d-nxtf"><span class="k-nxt">NXT 애프터마켓 최종가</span><span class="t">KRX 정규장 종가는 아직 확인되지 않았어요</span></div>`;
+  })() : '';
   if (priceEl) {
     const cur = it.unit === 'KRW' ? '원' : it.unit === 'PCT' ? '%' : isCentUnit(it.unit) ? SUF[it.unit] : it.unit.startsWith('USD') ? '달러' : '';
     const chip = `<span class="d-chip ${ch.cls}">${ch.abs}${ch.pct ? `<em style="font-weight:750;opacity:.8">${ch.pct}</em>` : ''}</span>`;
@@ -6028,7 +6250,7 @@ function updateSheet() {
       <div class="d-chg">
         ${chip}
         <span class="d-state ${st.cls}" title="${escAttr(futSessTip(it, q))}"><i></i>${st.label}${(futSessOf(q) === 'night_close' && q.lastTradeAt) ? ' · ' + futTmTxt(q.lastTradeAt) : ''}</span>
-      </div>${anNow ? anomWarnHtml(it, q) : ''}`;
+      </div>${anNow ? anomWarnHtml(it, q) : ''}${krxLine}`;
     const dpEl = priceEl.querySelector('.d-px');
     if (dpEl && isNum(q.p)) {
       if (sheetShown.id === it.id && isNum(sheetShown.p) && q.p !== sheetShown.p) flashEl(dpEl, q.p > sheetShown.p ? 'up' : 'down');
@@ -6073,7 +6295,8 @@ function updateSheet() {
     const nxl = nxtLive(it);
     if (nxl) {
       // KRX 정규장 종가 ↔ NXT 프리·애프터 현재가를 나란히 비교
-      const kc = krxCloseOf(it);
+      const kxN = krxMapOf(it);
+      const kc = (kxN && kxN.p > 0 && (nxl.sess === 'after' ? (kxN.d === krxLastSessionDate() || kxN.d === ymdKstOf(nxl.ts)) : true)) ? kxN.p : krxCloseOf(it);
       const dif = (isNum(kc) && isNum(nxl.p)) ? nxl.p - kc : NaN;
       if (isNum(kc)) add('KRX 정규장 종가', pricePlain(it, kc));
       const difTxt = (isNum(dif) && dif !== 0)
@@ -6081,13 +6304,30 @@ function updateSheet() {
       add(nxl.sess === 'pre' ? 'NXT 프리 현재가' : 'NXT 애프터 현재가', isNum(nxl.p) ? pricePlain(it, nxl.p) + difTxt : '–');
       if (isNum(nxl.vol) && nxl.vol > 0) add(nxl.sess === 'pre' ? 'NXT 프리 거래량' : 'NXT 애프터 거래량', fmtVol(nxl.vol));
     }
+    /* v4.12.23 · NXT 애프터마켓까지 끝난 뒤 — KRX 정규장 종가와 NXT 최종가를 따로 표기 */
+    if (!nxl && !usdtOn && it.mk === 'KR' && it.src === 'nstk' && krAfterFinal(q)) {
+      const nf = q.nxtFinal || {};
+      if (q.krxMain) {
+        add('KRX 정규장 종가 (' + krxDateTxt(q.krxDate) + ')', pricePlain(it, q.p));
+        const c = nf.c;
+        const difTxt = (isNum(c) && c !== 0) ? ` <em class="nxt-diff ${dirOf(c)}">${c > 0 ? '+' : '-'}${fmt(Math.abs(c), dpOf(it, nf.p))}</em>` : '';
+        add('NXT 애프터마켓 최종', isNum(nf.p) ? pricePlain(it, nf.p) + difTxt : '–');
+      } else {
+        add('NXT 애프터마켓 최종', pricePlain(it, q.p));
+        add('KRX 정규장 종가', '확인 중');
+      }
+    }
     if (isNum(q.open)) add('시가', pricePlain(it, q.open));
     add('고가', isNum(q.high) ? pricePlain(it, q.high) : '–');
     add('저가', isNum(q.low) ? pricePlain(it, q.low) : '–');
     if (isNum(q.vol)) add('거래량', fmtVol(q.vol));
     if (it.cat === 'etf' && etfAll.meta[it.id]) {
       const m = etfAll.meta[it.id];
-      if (isNum(m.nav)) add('NAV', fmt(m.nav, m.nav >= 100 ? 0 : 2));
+      if (isNum(m.nav)) add('NAV' + (m.navDate ? ' (' + krxDateTxt(m.navDate) + ' 기준)' : ''), fmt(m.nav, m.nav >= 100 ? 0 : 2));
+      if (isNum(m.nav) && m.nav > 0 && isNum(q.p)) {
+        const dis = (q.p / m.nav - 1) * 100;
+        add('괴리율 (시세 vs NAV)', `<span class="${dirOf(dis)}">${dis > 0 ? '+' : ''}${dis.toFixed(2)}%</span>`);
+      }
       if (isNum(m.r3m)) add('3개월 수익률', (m.r3m > 0 ? '+' : '') + m.r3m.toFixed(2) + '%');
       if (m.valText) add('거래대금', m.valText);
       if (m.capText) add('시총', m.capText);
@@ -6146,6 +6386,11 @@ function updateSheet() {
       else parts.push('코인 원화 시세는 업비트 기준(전일 종가 09:00 KST), 김치프리미엄은 코인베이스 달러 × 원/달러로 계산해요.');
     }
     if (nxtLive(it)) parts.push('프리·애프터 시세는 <b>넥스트레이드(NXT)</b> 기준이고, 정규장 종가는 <b>한국거래소(KRX)</b> 기준이에요.');
+    if (!usdtOn && it.mk === 'KR' && it.src === 'nstk' && krAfterFinal(q)) {
+      parts.push(q.krxMain
+        ? '지금은 NXT 애프터마켓까지 끝난 뒤라 <b>KRX 정규장 종가</b>를 먼저 보여주고, <b>NXT 애프터마켓 최종가</b>는 아래 줄에 따로 표시해요.'
+        : '지금은 NXT 애프터마켓까지 끝난 뒤라 <b>NXT 최종가</b>로 표시하고 있어요. KRX 정규장 종가는 확인되는 대로 <b>KRX 정규장 종가</b>로 바꿔 보여줘요.');
+    }
     if (it.src === 'nstk' || it.src === 'nidx') parts.push('국내 시세는 네이버 금융(한국거래소 기준)에서 받아와요.');
     if (it.cat === 'etf') parts.push('ETF 시세·NAV·3개월 수익률·거래대금·시총은 네이버 금융 기준이고, 차트는 ETF 실제 거래 OHLC 봉이에요.');
     if (it.src === 'cnbc' && it.cat !== 'fut') parts.push('해외 시세는 CNBC Quote 기준이며, 장 마감 뒤에는 마지막 거래가가 표시돼요.');
@@ -6712,6 +6957,14 @@ async function naverCandles(it, range, sig) {
     };
   }));
   if (daily.length < 2) throw new Error('네이버 일봉 없음');
+  /* v4.12.23 · 국내주식 일봉 마지막 봉이 NXT 포함 종가로 내려온다 → KRX 정규장 종가를 알고 있으면 마지막 봉 종가를 맞춘다 */
+  if (it.src === 'nstk') {
+    const qq = state.quotes[it.id];
+    if (qq && qq.krxMain && isNum(qq.p) && daily.length) {
+      const lc = daily[daily.length - 1];
+      if (ymdKstOf(lc.t) === qq.krxDate) { lc.c = qq.p; lc.h = Math.max(lc.h, qq.p); lc.l = Math.min(lc.l, qq.p); }
+    }
+  }
   let candles = daily, unitMs = 86400000;
   if (t.kind === 'week') { candles = aggTo(daily, t.unit, it, 'kst'); unitMs = t.unit; }
   else if (t.kind === 'month') { candles = aggTo(daily, 'MO', it, 'kst'); unitMs = 0; }
@@ -6750,6 +7003,38 @@ function cbToCandles(bars, daily) {
     } else t = num(b.tradeTimeinMills);
     return { t, o: num(b.open), h: num(b.high), l: num(b.low), c: num(b.close), v: num(b.volume) };
   }));
+}
+/* v4.12.23 · P0-2 — CNBC 일봉은 미국장 마감 뒤에도 전일 봉이 마지막으로 남는 경우가 잦다
+   (아침 06시대 .SPX·.NDX·NVDA·@CL.1 등). 상단 시세(CNBC quote)의 거래일 qdate 가 더 최신이면
+   그 날 봉을 병합하고, 같은 날 봉이 이미 있으면 고가·저가·종가를 최신 시세로 맞춘다 —
+   헤더 기준일 == 차트 마지막 봉 날짜. */
+function quoteTradeDate(it) {
+  const q = it ? state.quotes[it.id] : null;
+  const d = q && String(q.qdate || '');
+  return (d && /^\d{8}$/.test(d)) ? d : '';
+}
+function mergeQuoteCandle(it, candles, kind) {
+  const q = it ? state.quotes[it.id] : null;
+  const yd = quoteTradeDate(it);
+  if (!q || !isNum(q.p) || !yd || !candles || !candles.length) return candles;
+  const t0 = msKst(+yd.slice(0, 4), +yd.slice(4, 6), +yd.slice(6, 8));
+  const tgt = kind === 'week' ? bucketStart(t0, 7 * 86400e3, it, 'kst')
+    : kind === 'month' ? monthStartTz(t0, it)
+    : kind === 'year' ? yearStartTz(t0, it) : t0;
+  const p = q.p;
+  const hasOHL = isNum(q.open) && isNum(q.high) && isNum(q.low) && q.open > 0 && q.high > 0 && q.low > 0;
+  const hi = hasOHL ? Math.max(q.high, p) : p, lo = hasOHL ? Math.min(q.low, p) : p, op = hasOHL ? q.open : p;
+  const last = candles[candles.length - 1];
+  if (Math.abs(last.t - tgt) < 1) {
+    if (hasOHL) { last.h = isNum(last.h) ? Math.max(last.h, hi) : hi; last.l = isNum(last.l) ? Math.min(last.l, lo) : lo; }
+    else { last.h = isNum(last.h) ? Math.max(last.h, p) : p; last.l = isNum(last.l) ? Math.min(last.l, p) : p; }
+    last.c = p;
+    return candles;
+  }
+  if (last.t < tgt) {
+    candles.push({ t: tgt, o: op, h: hi, l: lo, c: p, v: isNum(q.vol) ? q.vol : 0 });
+  }
+  return candles;
 }
 function is24hItem(it) {
   if (it.src === 'gold') return true;
@@ -6798,10 +7083,12 @@ async function cnbcCandles(it, range, opts = {}, sig) {
     const bars = await cnbcRawBars(sym, '1D', now - 260 * 86400e3, now, sig);
     candles = cbToCandles(bars, true);
     unitMs = 86400000;
+    candles = mergeQuoteCandle(it, candles, 'day');   /* v4.12.23 · 최신 거래일 봉 병합 */
   } else if (t.kind === 'week') {
     const bars = await cnbcRawBars(sym, '1W', now - 5 * 365 * 86400e3, now, sig);
     candles = mkCandles(cbToCandles(bars, true).map(c => ({ ...c, t: bucketStart(c.t, 7 * 86400e3, it, 'kst') })));
     unitMs = 7 * 86400000;
+    candles = mergeQuoteCandle(it, candles, 'week');
   } else {
     const yrs = t.kind === 'month' ? 6 : 10;
     const bars = await cnbcRawBars(sym, '1D', now - yrs * 365 * 86400e3, now, sig);
@@ -6809,6 +7096,7 @@ async function cnbcCandles(it, range, opts = {}, sig) {
     candles = aggTo(daily, t.kind === 'month' ? 'MO' : 'Y', it, 'tz');
     if (t.kind === 'month') candles = candles.slice(-120);
     unitMs = 0;
+    candles = mergeQuoteCandle(it, candles, t.kind === 'month' ? 'month' : 'year');
   }
   if (candles.length < 2) throw new Error('CNBC 캔들 없음');
   const base = /^@(GC|SI)/.test(sym) ? 'COMEX 선물' : sym === 'XAU=' ? '금 현물' : sym === 'XAG=' ? '은 현물' : 'CNBC';
@@ -7127,8 +7415,9 @@ async function chartData(it, range, force) {
     if (!out) out = await tryStep((s) => yahooCandles(it, range, s), 'Yahoo');
     }
   } else if (it.src === 'nidx') {
-    out = await tryStep((s) => cnbcCandles(it, range, { sym: KR_IDX_SYM[it.id] }, s), 'CNBC');
-    if (!out) out = await tryStep((s) => naverCandles(it, range, s), '네이버');
+    /* v4.12.23 · P0-2 — 국내 지수는 네이버 일봉을 1순위로(12/21 최신 거래일 포함). CNBC 는 폴백 */
+    out = await tryStep((s) => naverCandles(it, range, s), '네이버');
+    if (!out) out = await tryStep((s) => cnbcCandles(it, range, { sym: KR_IDX_SYM[it.id] }, s), 'CNBC');
   } else if (it.src === 'nstk') {
     out = await tryStep((s) => naverCandles(it, range, s), '네이버');
     if (!out) out = await tryStep((s) => yahooCandles(it, range, s), 'Yahoo');
@@ -9516,7 +9805,7 @@ const CAL_L = {
     none:'이 조건에 맞는 일정이 없어요', official:'📌 다음 주요 공식 일정', more:(n) => `공식 일정 ${n}개 더 보기`,
     loading:'일정을 불러오는 중…', fail:'일정을 불러오지 못했어요 · 잠시 후 다시 시도해 주세요', retry:'다시 시도',
     prevM:'이전 달', nextM:'다음 달', month:(y, m) => `${y}년 ${m}월`, todayBtn:'오늘', dayNone:'예정된 주요 일정이 없어요',
-    viewUp:'전체 다가오는 일정 보기', upcoming:'다가오는 일정', holiday:'휴장', exdiv:'배당락',
+    viewUp:'전체 다가오는 일정 보기', upcoming:'다가오는 일정', holiday:'휴장', exdiv:'배당락', lastBuy:'배당매수', lastTrade:'마지막거래', opening:'개장',
     quietWeekend:'주말·휴장일로 오늘 주요 일정이 적어요 — 다음 주/다가오는 일정을 확인해 보세요' },
   en: { wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], today:'Today', tomorrow:'Tomorrow', allDay:'All day',
     date:(m, d, w) => `${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m - 1]} ${d} (${w})`,
@@ -9525,7 +9814,7 @@ const CAL_L = {
     none:'No events match this filter', official:'📌 Next official events', more:(n) => `Show ${n} more official events`,
     loading:'Loading the calendar…', fail:'Could not load the calendar. Please try again.', retry:'Retry',
     prevM:'Previous month', nextM:'Next month', month:(y, m) => `${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m - 1]} ${y}`,
-    todayBtn:'Today', dayNone:'No major events scheduled', viewUp:'View all upcoming events', upcoming:'Upcoming events', holiday:'Closed', exdiv:'Ex-div',
+    todayBtn:'Today', dayNone:'No major events scheduled', viewUp:'View all upcoming events', upcoming:'Upcoming events', holiday:'Closed', exdiv:'Ex-div', lastBuy:'Last buy', lastTrade:'Last day', opening:'Opens',
     quietWeekend:'Few major events today (weekend/holiday) — check next week / upcoming events' },
   zh: { wd:['周日','周一','周二','周三','周四','周五','周六'], today:'今天', tomorrow:'明天', allDay:'全天',
     date:(m, d, w) => `${m}月${d}日 (${w})`, prev:'前值', fc:'预期', act:'实际', released:'已公布',
@@ -9533,7 +9822,7 @@ const CAL_L = {
     none:'没有符合条件的日程', official:'📌 后续官方日程', more:(n) => `再显示${n}个官方日程`,
     loading:'正在加载日程…', fail:'无法加载日程，请稍后重试。', retry:'重试',
     prevM:'上个月', nextM:'下个月', month:(y, m) => `${y}年${m}月`, todayBtn:'今天', dayNone:'当天没有重要日程',
-    viewUp:'查看全部即将到来的日程', upcoming:'即将到来的日程', holiday:'休市', exdiv:'除息',
+    viewUp:'查看全部即将到来的日程', upcoming:'即将到来的日程', holiday:'休市', exdiv:'除息', lastBuy:'分红买入', lastTrade:'最后交易', opening:'开市',
     quietWeekend:'周末或休市日，今天重要日程较少 — 查看下周/即将到来的日程' },
   ja: { wd:['日','月','火','水','木','金','土'], today:'今日', tomorrow:'明日', allDay:'終日',
     date:(m, d, w) => `${m}月${d}日 (${w})`, prev:'前回', fc:'予想', act:'実績', released:'発表済み',
@@ -9541,7 +9830,7 @@ const CAL_L = {
     none:'条件に合う予定がありません', official:'📌 今後の公式予定', more:(n) => `公式予定をあと${n}件表示`,
     loading:'予定を読み込み中…', fail:'予定を読み込めませんでした。しばらくして再度お試しください。', retry:'再試行',
     prevM:'前の月', nextM:'次の月', month:(y, m) => `${y}年${m}月`, todayBtn:'今日', dayNone:'予定されている主な日程はありません',
-    viewUp:'今後の日程をすべて見る', upcoming:'今後の日程', holiday:'休場', exdiv:'配当落ち',
+    viewUp:'今後の日程をすべて見る', upcoming:'今後の日程', holiday:'休場', exdiv:'配当落ち', lastBuy:'配当買付', lastTrade:'最終取引', opening:'開場',
     quietWeekend:'週末・休場日で今日の主な予定が少ないです — 来週/今後の予定を確認しましょう' },
 };
 function calLang() { return (window.ML && ML.lang()) || 'ko'; }
@@ -9787,17 +10076,31 @@ function calDayEvents(ymdStr) {
   if (!CAL.data) return [];
   return CAL.data.filter((e) => e.date === ymdStr && calPass(e, CAL.filter)).sort((a, b) => a.ts - b.ts || (a.official ? -1 : 1));
 }
-/* 공식 일정 제목에서 휴장·배당락 배지 뽑기 */
+/* 공식 일정 제목에서 휴장·배당락·마지막 거래일 배지 뽑기 (v4.12.23 · 제목 문맥까지 보고 분류)
+   · 예전에는 '배당락 전날'·'증시 폐장 · 마지막 거래일'·'Market close · last trading day'를
+     휴장·배당락으로 오분류해 12/28 배당락, 12/30 휴장으로 찍혔다.
+   · 휴장: '휴장' 토큰이 있을 때만(holiday 도 마찬가지). 배당락: '배당락'·'Ex-dividend'로 시작할 때만.
+   · 배당 매수 마지막 날(12/28) → '배당매수', 마지막 거래일(12/30) → '마지막거래', 개장(1/4) → '개장' */
 function calDayBadge(evs) {
   const L = calT();
+  let found = '';
+  const put = (k) => { if (!found) found = k; };
   for (const e of evs) {
     if (!e.official) continue;
     const t = e.title;
-    const s = (t && typeof t === 'object') ? ((t.ko || '') + ' ' + (t.en || '')) : String(t || '');
-    if (/휴장|폐장|holiday|closed|Market close/i.test(s)) return L.holiday;
-    if (/배당락|Ex-dividend/i.test(s)) return L.exdiv;
+    const isObj = t && typeof t === 'object';
+    const ko = isObj ? String(t.ko || '') : String(t || '');
+    const en = isObj ? String(t.en || '') : '';
+    if (/(^|[\s(·,])휴장/.test(ko) || /(^|[\s(·,])holiday\b/i.test(en)) put('holiday');
+    else if (/^\s*배당락/.test(ko) || /^\s*ex-dividend\b/i.test(en)) put('exdiv');
+    else if (/배당.*마지막/.test(ko) || /last day to buy/i.test(en)) put('lastBuy');
+    else if (/마지막\s*거래일/.test(ko) || /last trading day/i.test(en)) put('lastTrade');
+    else if (/(^|[\s(·,])개장($|[\s)])/.test(ko) || /(^|[\s(·,])opening\b/i.test(en)) put('opening');
   }
-  return '';
+  if (!found) return null;
+  const label = found === 'holiday' ? L.holiday : found === 'exdiv' ? L.exdiv : found === 'lastBuy' ? (L.lastBuy || '배당매수')
+    : found === 'lastTrade' ? (L.lastTrade || '마지막거래') : (L.opening || '개장');
+  return { t: label, cls: (found === 'lastTrade' || found === 'lastBuy' || found === 'opening') ? 'w5' : '', kind: found };
 }
 function calGridHtml() {
   const L = calT();
@@ -9833,7 +10136,7 @@ function calGridHtml() {
     const selOn = cal.mode === 'day' && cal.sel === key;
     const cls = ['calg-cell', inM ? '' : 'out', key === todayStr ? 'today' : '', selOn ? 'sel' : ''].filter(Boolean).join(' ');
     cells += `<button type="button" class="${cls}" data-calday="${key}" aria-pressed="${selOn ? 'true' : 'false'}" aria-label="${escAttr(key)}${evs.length ? ` · ${evs.length}` : ''}">` +
-      `<b class="calg-d">${dd}</b>${bg ? `<em class="calg-b">${escHtml(bg)}</em>` : ''}<span class="calg-dots">${dots}</span></button>`;
+      `<b class="calg-d">${dd}</b>${bg ? `<em class="calg-b${bg.cls ? ' ' + bg.cls : ''}" data-calb="${bg.kind}">${escHtml(bg.t)}</em>` : ''}<span class="calg-dots">${dots}</span></button>`;
   }
   const wd = L.wd.map((w, i) => `<span class="calg-wd${i === 0 ? ' sun' : i === 6 ? ' sat' : ''}">${w}</span>`).join('');
   return `<section class="calg" id="calGrid" aria-label="${escAttr(L.month(y, m))}">
@@ -10228,7 +10531,8 @@ function openCalModal(ev) {
   if (when) {
     const d = new Date(ev.ts);
     const wd = calT().wd[d.getDay()];
-    when.textContent = `${d.getMonth() + 1}.${d.getDate()}(${wd}) ${calHm(ev) || calT().allDay} KST`;
+    const p2 = (n) => String(n).padStart(2, '0');
+    when.textContent = `${d.getFullYear()}.${p2(d.getMonth() + 1)}.${p2(d.getDate())}(${wd}) ${calHm(ev) || calT().allDay} KST`;
   }
   m.hidden = false;
   if (b) b.hidden = false;
@@ -10312,12 +10616,12 @@ function miniCapBtn(kind) {
 function miniCapPayload(kind) {
   if (kind === 'fng') {
     if (!SENT.fng) return null;
-    return { v: SENT.fng.v, label: FNG_KO[SENT.fng.cls] || SENT.fng.cls, col: FNG_COL(SENT.fng.v), ts: mdhm(SENT.fng.ts) };
+    return { v: SENT.fng.v, label: FNG_KO[SENT.fng.cls] || SENT.fng.cls, col: FNG_COL(SENT.fng.v), ts: mdhm(SENT.fng.ts), tsMs: SENT.fng.ts };
   }
   if (kind === 'vix') {
     const q = state.quotes.vix; if (!q || !isNum(q.p)) return null;
     const z = vixZone(q.p);
-    return { p: q.p, pc: q.pc, zone: z.txt, cls: z.cls };
+    return { p: q.p, pc: q.pc, zone: z.txt, cls: z.cls, at: q.ts || Date.now() };
   }
   if (kind === 'trend') {
     const D = MKT_TREND.data; if (!D) return null;
@@ -10350,7 +10654,7 @@ function miniCapPayload(kind) {
     const bars = ['kospi', 'kosdaq', 'fut'].map((k) => { const x = D[k]; return x ? { key: k, p: x.p, f: x.f, o: x.o } : null; }).filter(Boolean);
     return {
       rows: rows, sel: key, selName: selName,
-      date: (curD && curD.d) ? trMMDD(curD.d) : '', badge: badge,
+      date: (curD && curD.d) ? curD.d : '', badge: badge,
       turnover: trTvPayload(),
       charts: charts,
       chart: charts[key === 'fut' ? 2 : key === 'kosdaq' ? 1 : 0],
@@ -13573,8 +13877,9 @@ async function artCardImage() {
   g.addColorStop(0, T.card); g.addColorStop(1, T.bg);
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   let y = pad + 6;
-  /* 상단 — 📰 + 언론사 + 시각 */
-  const when = A.published ? artWhen(A.published) : (A.ts ? newsAgo(A.ts) : '');
+  /* 상단 — 📰 + 언론사 + 발행 일시 (v4.12.23 · '발행 YYYY.MM.DD HH:MM KST') */
+  const whenMs = A.published ? Date.parse(A.published) : (A.ts || 0);
+  const when = (whenMs > 0 ? '발행 ' + capAtTxt(whenMs) : '');
   let whenW = 0;
   if (when) { capF(ctx, 10.5, 700); whenW = ctx.measureText(when).width + 10; }
   const pubTxt = '📰 ' + (A.publisher || A.src || homeT('경제 뉴스'));
@@ -16562,7 +16867,7 @@ function renderAiReport() {
       <div class="ai-sum">
         <div class="ai-grade ${g.cls}">${T(g.label)}</div>
         <div class="ai-sumline">${aiSummary(r)}</div>
-        <div class="ai-meta">${T('4개 항목 평균')} · ${capStamp()} KST<br>${r.daily ? T('일봉 기준') : tfLabel(r.range)} · ${(window.ML && ML.barsLabel) ? ML.barsLabel(r.bars) : r.bars} · ${T('참고용 분석')}</div>
+        <div class="ai-meta">${T('4개 항목 평균')} · ${capStamp()}<br>${r.daily ? T('일봉 기준') : tfLabel(r.range)} · ${(window.ML && ML.barsLabel) ? ML.barsLabel(r.bars) : r.bars} · ${T('참고용 분석')}</div>
       </div>
     </div>
     <div class="ai-scale"><b>${T('높을수록 유리 · 0~100점')}</b><span>${T('70+ 양호 · 45~69 보통 · 44↓ 주의')}</span></div>
@@ -16927,8 +17232,22 @@ function capWrap(ctx, text, maxW) {
 }
 function capStamp() {
   const d = new Date();
-  return `${d.getMonth() + 1}/${d.getDate()} ${clockFmt.format(d)}`;
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}.${p(d.getMonth() + 1)}.${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())} KST`;
 }
+/* v4.12.23 · 공유 카드 기준 일시 표기 통일 — 'YYYY.MM.DD HH:MM KST' */
+function capAtTxt(ms) {
+  const d = new Date(ms);
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}.${p(d.getMonth() + 1)}.${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())} KST`;
+}
+function capFullStamp(iso) {
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return String(iso || '').slice(0, 16).replace('T', ' ');
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}.${p(d.getMonth() + 1)}.${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())} KST`;
+}
+function capDotDate(s) { return String(s || '').replace(/-(?=\d{2}(?:-|$))/g, '.'); }
 function capFileStamp() {
   const d = new Date();
   const p = (n) => String(n).padStart(2, '0');
@@ -16958,7 +17277,7 @@ function capBrand(ctx, T, x, rightX, y) {
   capF(ctx, 14, 800); ctx.fillStyle = T.tx; ctx.textAlign = 'left';
   ctx.fillText(window.ML ? ML.brand() : '마켓라이브', x + 27, y + 15.5);
   capF(ctx, 10.5, 700); ctx.fillStyle = T.tx3; ctx.textAlign = 'right';
-  ctx.fillText(`${capStamp()} KST`, rightX, y + 15);
+  ctx.fillText(`${capStamp()}`, rightX, y + 15);
   ctx.textAlign = 'left';
 }
 function capChip(ctx, T, x, y, text, kind) {
@@ -17108,7 +17427,8 @@ function capChartImage() {
 
   // 종목명 · 심볼 · NXT/세션 배지
   const nameBase = y + 24;
-  const tagTxt = nx ? nxtLabel(nx) : (st.label + ((futSessOf(q) === 'night_close' && q.lastTradeAt) ? ' · ' + futTmTxt(q.lastTradeAt) : ''));
+  const tagTxt = nx ? nxtLabel(nx)
+    : (it.mk === 'KR' && it.src === 'nstk' && krAfterFinal(q) ? (q.krxMain ? 'KRX 정규장 종가' : 'NXT 마감') : st.label + ((futSessOf(q) === 'night_close' && q.lastTradeAt) ? ' · ' + futTmTxt(q.lastTradeAt) : ''));
   capF(ctx, 10, 800); const tagW = ctx.measureText(tagTxt).width + 12;
   capF(ctx, 10.5, 700); const tkW = ctx.measureText(it.tk).width;
   const nf = capFit(ctx, nm(it), inner - tkW - tagW - 22, 25, 800, 12.5);
@@ -17155,6 +17475,9 @@ function capChartImage() {
     cx += capChip(ctx, T, cx, chipTop, txt, kind) + 6;
   };
   chip(tfLabel(CH.range), 'accent');
+  const aTag = capAssetTag(it);
+  if (aTag) chip(aTag, 'plain');
+  if (it.mk === 'KR' && it.src === 'nstk' && krAfterFinal(q) && q.krxMain && q.nxtFinal && q.nxtFinal.diff) chip('NXT 최종 ' + pricePlain(it, q.nxtFinal.p), 'plain');
   chip(window.ML ? ML.t(effectiveType() === 'line' || CH.lineOnly ? '선차트' : '봉차트') : (effectiveType() === 'line' || CH.lineOnly ? '선차트' : '봉차트'), 'plain');
   const inds = [];
   const TXT = (s) => (window.ML ? ML.t(s) : s);
@@ -17241,6 +17564,42 @@ function capChartImage() {
   };
 }
 
+function capAssetTag(it) {
+  if (!it) return '';
+  if (it.cfd || it.src === 'inv') return 'CFD';
+  if (it.cat === 'coin' || it.cat === 'ovref') return '크립토';
+  if (it.src === 'cf_kis' || it.src === 'cf_kis_os' || it.cat === 'fut') return '선물';
+  if (it.cat === 'etf') return 'ETF';
+  if (it.cat === 'bond') return '금리';
+  if (it.cat === 'fx') return '환율';
+  if (it.cat === 'idx' || it.cat === 'stk' || it.cat === 'cmd') return '현물';
+  return '';
+}
+/* v4.12.23 · 공유 카드용 자산·기준 배지 한 줄 — 현물/선물/CFD/크립토/실시간/마감 */
+function capBasisTxt(it, q) {
+  if (!it || !q || !isNum(q.p)) return '';
+  if (it.cat === 'coin' || it.cat === 'ovref') return '크립토 · 24시간';
+  if (it.cfd || it.src === 'inv') return 'CFD · ' + marketState(it).label;
+  if (it.src === 'cf_kis') { const fb = futSessBadge(it, q); return '선물 · ' + (fb ? fb.label : marketState(it).label); }
+  if (it.mk === 'KR' && it.src === 'nstk') {
+    if (krAfterFinal(q)) {
+      if (q.krxMain) {
+        const nf = q.nxtFinal;
+        return 'KRX ' + krxDateTxt(q.krxDate) + ' 종가' + (nf && nf.diff && isNum(nf.p) ? ' · NXT ' + pricePlain(it, nf.p) : '');
+      }
+      return 'NXT 최종가 · KRX 확인 전';
+    }
+    return 'KRX · ' + marketState(it).label;
+  }
+  if (it.src === 'nidx') return 'KRX 지수 · ' + marketState(it).label;
+  if (it.mk === 'US') return '현물 · ' + (marketState(it).label === '시간외' ? '정규장 마감' : marketState(it).label);
+  if (it.cat === 'bond') return '금리 · ' + marketState(it).label;
+  if (it.cat === 'fx') return '환율 · ' + marketState(it).label;
+  if (it.cat === 'cmd') return '현물 · ' + marketState(it).label;
+  if (it.cat === 'etf') return 'ETF · ' + marketState(it).label;
+  const a = capAssetTag(it);
+  return a ? a + ' · ' + marketState(it).label : '';
+}
 /* 메인 목록 캡처 — 지금 탭의 종목을 2열 카드로 */
 function capCell(ctx, T, it, x, y, w, h) {
   const q = state.quotes[it.id];
@@ -17290,6 +17649,13 @@ function capCell(ctx, T, it, x, y, w, h) {
   ctx.textAlign = 'right';
   ctx.fillText(cf.text, x + w - 10 - (fbW ? fbW + 4 : 0), y + 46);
   ctx.textAlign = 'left';
+  /* v4.12.23 · 자산·기준 배지 한 줄(현물·선물·CFD·크립토·마감·KRX 종가) */
+  const btx = capBasisTxt(it, q);
+  if (btx && h >= 58) {
+    const bx = capFit(ctx, btx, w - 20, 8.2, 700, 7);
+    ctx.font = `700 ${bx.size}px ${CAP_FONT}`; ctx.fillStyle = T.tx3; ctx.textAlign = 'left';
+    ctx.fillText(bx.text, x + 10, y + 58);
+  }
 }
 function capMainImage() {
   const T = capTheme(), S = CAP.S, W = CAP.W, pad = CAP.pad, inner = W - pad * 2;
@@ -17334,7 +17700,7 @@ function capMainImage() {
   const T2 = (s) => (window.ML ? ML.t(s) : s);
   const rate = state.settings.refresh === 0 ? T2('수동 갱신') : `${Math.round(state.settings.refresh / 1000)}${ML.lang() === 'ko' ? '초 자동 갱신' : ' ' + T2('자동')}`;
   capF(ctx, 10.5, 700); ctx.fillStyle = T.tx3;
-  ctx.fillText(`${window.ML ? ML.t('시세 기준') : '시세 기준'} ${clockFmt.format(at)} · ${rate}`, pad, y + 12);
+  ctx.fillText(`${window.ML ? ML.t('시세 기준') : '시세 기준'} ${capAtTxt(at)} · ${rate}`, pad, y + 12);
   y += 26;
 
   items.forEach((it, i) => {
@@ -17457,8 +17823,8 @@ function capTrendBlock(ctx, T, x, inner, y, D, rightX) {
 
 /* ── 🏠 홈 — 오늘의 글로벌 증시 요약 + 핵심 마켓 보드 ── */
 function capHomeImage() {
-  /* v4.8.7 · 420px 세로 카드 — 2열 보드(셀 186×56) + 매매동향 + 일정 + 속보 → 420×~745 */
-  const T = capTheme(), gap = 8, cellH = 54, cw = (CAP.W - CAP.pad * 2 - gap) / 2;
+  /* v4.8.7 · 420px 세로 카드 — 2열 보드(셀 186×62) + 매매동향 + 일정 + 속보 → 420×~745 */
+  const T = capTheme(), gap = 8, cellH = 62, cw = (CAP.W - CAP.pad * 2 - gap) / 2;
   const items = HOME_BOARD.map(itemById).filter(Boolean);
   if (!items.length) return null;
   const rows = Math.ceil(items.length / 2);
@@ -17477,8 +17843,9 @@ function capHomeImage() {
   const H = Math.max(CAP_MIN_H, est + 80);
   const now = new Date();
   const wd = calT().wd[now.getDay()];
-  const sub = `${now.getMonth() + 1}/${now.getDate()} (${wd}) ${clockFmt.format(now)} KST · ${tv('시세 기준')} ${clockFmt.format(state.lastOk || now)}`;
-  const sh = capShell(H, tv('오늘의 글로벌 증시 요약'), sub);
+  const sub = `${capAtTxt(now)} · ${tv('시세 기준')} ${capAtTxt(state.lastOk || now)}`;
+  const mdTxt = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')}`;
+  const sh = capShell(H, `${mdTxt} ${tv('글로벌 증시 요약')}`, sub);
   const { ctx, W, pad, inner } = sh;
   let y = bodyTop;
   items.forEach((it, i) => {
@@ -17489,7 +17856,7 @@ function capHomeImage() {
   if (MKT_TREND.data) y = capTrendBlock(ctx, T, pad, inner, y, MKT_TREND.data, W - pad) + 12;
   if (calTop.length) {
     capF(ctx, 11.5, 800); ctx.fillStyle = T.tx2; ctx.textAlign = 'left';
-    ctx.fillText(tv('오늘 주요 일정'), pad, y + 14);
+    ctx.fillText(tv('주요 일정'), pad, y + 14);
     y += 18;
     const L = calT();
     for (const e of calTop) {
@@ -17554,7 +17921,7 @@ function capMarketImage() {
   const cnt = all.length > items.length
     ? (ML.lang() === 'ko' ? `상위 ${items.length}종목 · 전체 ${all.length}종목` : `${tv('상위')} ${ML.listHead(items.length)} / ${all.length}`)
     : (ML.lang() === 'ko' ? `${all.length}종목` : `${all.length} ${tv('종목')}`);
-  const sub = `${tv('시세 기준')} ${clockFmt.format(at)} KST · ${rate} · ${cnt}`;
+  const sub = `${tv('시세 기준')} ${capAtTxt(at)} · ${rate} · ${cnt}`;
   const sh = capShell(H, catLabel, sub);
   const { ctx, T, W, pad, inner } = sh;
   let y = sh.y + 10;
@@ -17637,7 +18004,7 @@ function capSemiImage() {
   const dramDate = ((secs.find((s) => s.sec === 'dram') || {}).date) || dDate;
   const flashDate = ((secs.find((s) => s.sec === 'flash') || {}).date) || dDate;
   const cad = tv('일간/주간 발표 · 실시간 아님');
-  const sub = `DRAMeXchange · ${cad} · ${tv('시세 기준')} ${clockFmt.format(at)} KST`;
+  const sub = `DRAMeXchange · ${cad} · ${tv('시세 기준')} ${capAtTxt(at)}`;
   const sh = capShell(H, `💾 ${tv('반도체')} · ${tv('D램·낸드 현물가')} & ${tv('주요 반도체')}`, sub);
   const { ctx, T, W, pad, inner } = sh;
   let y = sh.y + 2;
@@ -17679,7 +18046,7 @@ function capSemiImage() {
     capF(ctx, 11, 800); ctx.fillStyle = T.accent; ctx.textAlign = 'left';
     ctx.fillText(tv('D램·낸드 현물가') + ` (${tv('달러')})`, pad, y + 10);
     /* 기준일을 한 줄에 — D램·낸드의 발표 기준일을 각각 표시 */
-    const note = [dramDate ? `D램 ${dramDate}` : '', flashDate ? `낸드 ${flashDate}` : ''].filter(Boolean).join(' · ') + ` ${tv('기준')} · ${cad}`;
+    const note = [dramDate ? `D램 ${capDotDate(dramDate)}` : '', flashDate ? `낸드 ${capDotDate(flashDate)}` : ''].filter(Boolean).join(' · ') + ` ${tv('기준')} · ${cad}`;
     const df = capFit(ctx, note, inner, 8.5, 700, 7.5);
     capF(ctx, df.size, 700); ctx.fillStyle = T.tx3;
     ctx.fillText(df.text, pad, y + 23);
@@ -17732,7 +18099,7 @@ function capCalImage() {
   const listTop = CAP.pad + 30 + 16 + 26 + 18 + 6;
   const listH = picks.length * rowH;
   const H = Math.max(CAP_MIN_H, listTop + listH + 24 + 22);
-  const upd = INV.data && INV.updated ? calStamp(INV.updated) : (CAL.meta && CAL.meta.updatedAt ? calStamp(CAL.meta.updatedAt) : '');
+  const upd = INV.data && INV.updated ? capFullStamp(INV.updated) : (CAL.meta && CAL.meta.updatedAt ? capFullStamp(CAL.meta.updatedAt) : '');
   const sub = `${tv('필터')} ${tv(filterLabel)} · KST · ${INV.data ? tv('인베스팅 실시간') : tv('자동 수집')}${upd ? ' · ' + upd : ''}`;
   const sh = capShell(H, tv('주요 경제지표 일정'), sub);
   const { ctx, T, W, pad, inner } = sh;
@@ -17969,13 +18336,13 @@ async function capNewsImage() {
   const listH = calcH(use);
   const at = NEWS.at || Date.now();
   const nCnt = newsByCat(NEWS.filter).length;
-  const hhmm = clockFmt.format(new Date(at)).slice(0, 5);
+  const hhmm = capAtTxt(at);
   const topic = CAP_NEWS_TOPIC[NEWS.filter] || CAP_NEWS_TOPIC.all;
   const nTop = use.length;
   const title = `${topic.icon} ${tv(topic.label)} TOP ${nTop}`;
   /* v4.8.9 · 부제 = 선별 기준(무엇을 몇 건 중 몇 개 뽑았는지) */
   const critLabel = NEWS.filter === 'all' ? tv('전체') : tv(NEWS_CAT_LABEL[NEWS.filter] || '전체');
-  const subA = `${hhmm} KST · ${critLabel} ${nCnt}${tv('건')} ${tv('중')} `;
+  const subA = `${hhmm} · ${critLabel} ${nCnt}${tv('건')} ${tv('중')} `;
   const subB = `${tv('핵심도·다중 보도 엄선')} `;
   const subC = `TOP ${nTop}`;
   /* v4.8.9 · 요약 칩 바 1줄 — 필터 성격 · 번역 여부 · 국내/해외/코인 구성 · 다중 보도 */
@@ -18209,8 +18576,8 @@ function capHeatImage() {
   const titleTxt = '🗺️ 미장 히트맵';
   capF(ctx, 34, 850); ctx.fillStyle = T.tx; ctx.textAlign = 'left';
   ctx.fillText(titleTxt, pad, tBase);
-  const subTxt = 'S&P500·나스닥 대표 44종 · 6개 섹터 · 시총 크기별 · 면적 = 시가총액';
-  const timeTxt = (() => { const el = $('#heatTime'); return (el && el.textContent) ? el.textContent : ('CNBC · ' + clockFmt.format(new Date()) + ' 갱신'); })();
+  const subTxt = '미국 주식 현물 · S&P500·나스닥 대표 44종 · 6개 섹터 · 면적 = 시가총액';
+  const timeTxt = (() => { const el = $('#heatTime'); return (el && el.textContent) ? el.textContent : ('CNBC · ' + capAtTxt(new Date()) + ' 갱신'); })();
   capF(ctx, 12, 700);
   const timeW = ctx.measureText(timeTxt).width + 4;
   const sf = capFit(ctx, subTxt, W - pad * 2 - timeW - 20, 13.5, 700, 9.5);
@@ -18342,7 +18709,7 @@ function capDramImage() {
   const tf = capFit(ctx, `💾 ${name}`, inner, 21, 800, 12.5);
   capF(ctx, tf.size, 800); ctx.fillStyle = T.tx;
   ctx.fillText(tf.text, pad, titleY);
-  const subTxt = `${dateTxt ? dateTxt + ' 기준 · ' : ''}DRAMeXchange · Session Average(달러)`;
+  const subTxt = `${dateTxt ? capDotDate(dateTxt) + ' 기준 · ' : ''}현물가 · DRAMeXchange · Session Average(달러)`;
   const sf = capFit(ctx, subTxt, inner, 10.5, 700, 8.5);
   capF(ctx, sf.size, 700); ctx.fillStyle = T.tx3;
   ctx.fillText(sf.text, pad, subY);
@@ -19874,7 +20241,7 @@ const ML_HELP_ITEMS_V4102 = {
   noticeHelp: helpItem(
     ['공지사항 · 패치노트', 'Notice · Patch notes', '公告 · 更新日志', 'お知らせ · パッチノート'],
     ['마켓라이브가 어떻게 좋아지고 있는지 한눈에 보시라고 만들었어요.', 'So you can see at a glance how MarketLive keeps getting better.', '让你一眼看到MarketLive的改进历程。', 'MarketLiveがどう良くなってきたかをひと目で見てもらうために作りました。'],
-    ['실제 버전 순서대로 최신 업데이트를 타임라인으로 보여줘요. 새 소식이 있으면 헤더 📢 에 빨간 NEW 점이 떠요. 한 번 열어 보면 점이 사라져요.', 'Shows real updates newest first on a timeline. A red NEW dot appears on 📢 when there is news; it clears once you open it.', '按真实版本倒序以时间线显示最新更新。有新消息时顶部📢会出现红色NEW点，看一次就消失。', '実際のバージョン順に最新の更新をタイムラインで表示。新着があると上部📢に赤いNEWドットが付き、一度開くと消えます。'],
+    ['큰 기능 변화만 짧게 모아 두었어요. 새 소식이 있으면 설정 탭의 공지사항과 알림(🔔)에 NEW 표시가 뜨고, 한 번 열어 보면 사라져요.', 'Only major updates, kept short. When there is news, a NEW mark appears on Notice in Settings and on the bell (🔔); it clears once you open it.', '只保留重要更新且简短明了。有新消息时，设置里的公告和提醒(🔔)会显示NEW标记，看一次就消失。', '大きな機能の変化だけを短くまとめています。新着があると設定の「お知らせ」と通知(🔔)にNEWマークが付き、一度開くと消えます。'],
     ['모든 기록은 실제 배포된 버전 기준이에요.', 'Every entry is based on actually released versions.', '所有记录均以实际发布的版本为准。', 'すべての記録は実際にリリースされたバージョン基準です。']),
   prayerBoard: helpItem(
     ['기도매매 전광판', 'Prayer trading board', '祈祷交易屏', '祈り取引掲示板'],
@@ -20078,6 +20445,7 @@ function init() {
   bindDramOpen();
   syncWatchLabels();
   initOpenBanner();
+  try { loadKrxClose(); } catch (_) {}
   renderCatOrder();
   updateInstallUI();
 

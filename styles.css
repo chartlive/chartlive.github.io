@@ -3133,3 +3133,25 @@ main{
   .trt-v{ font-size:9.5px; }
   .trt-m b{ font-size:11px; }
 }
+
+/* ═════════ v4.12.23 · KRX 정규장 종가 · NXT 최종가 분리 표기 · 신규상장 · ETF 괴리율 · 5글자 캘린더 배지 ═════════ */
+.d-nxtf{ flex:1 0 100%; display:flex; align-items:center; flex-wrap:wrap; gap:4px 8px; margin-top:2px; font-size:10.5px; font-weight:700; color:var(--tx-2); font-variant-numeric:tabular-nums; letter-spacing:-.1px; }
+.d-nxtf .k-krx, .d-nxtf .k-nxt{ font-size:9.5px; font-weight:800; padding:1px 5px; border-radius:5px; color:#f3d48b; background:rgba(240,185,11,.14); border:1px solid rgba(240,185,11,.35); white-space:nowrap; }
+.d-nxtf .k-nxt{ color:#c4b5fd; background:rgba(139,92,246,.16); border-color:rgba(139,92,246,.42); }
+.d-nxtf .t b{ color:var(--tx); font-weight:800; }
+.d-nxtf .t em{ font-style:normal; font-weight:800; }
+.d-nxtf .t em.up{ color:var(--up); } .d-nxtf .t em.down{ color:var(--down); }
+.r-basis{ display:inline-flex; align-items:center; padding:0 5px; border-radius:5px; line-height:14px; font-size:9px; font-weight:800; letter-spacing:.1px; white-space:nowrap; }
+.r-basis.krx{ color:#f3d48b; background:rgba(240,185,11,.16); }
+.r-basis.nxtc{ color:#c4b5fd; background:rgba(139,92,246,.20); }
+.r-basis[hidden]{ display:none !important; }
+.r-nxtc{ display:block; margin-top:2px; font-size:9px; font-weight:750; color:var(--tx-3); white-space:nowrap; font-variant-numeric:tabular-nums; letter-spacing:-.2px; }
+.r-nxtc em{ font-style:normal; font-weight:800; }
+.r-nxtc em.up{ color:var(--up); } .r-nxtc em.down{ color:var(--down); }
+.r-nxtc[hidden]{ display:none !important; }
+.etf-dis{ font-style:normal; font-size:9.5px; font-weight:750; margin-left:3px; }
+.etf-dis.up{ color:var(--up); } .etf-dis.down{ color:var(--down); }
+.etf-s .navd{ font-style:normal; font-size:9px; font-weight:700; color:var(--tx-3); }
+.badge.new{ color:#34d399; border-color:rgba(52,211,153,.4); background:rgba(16,185,129,.14); }
+.calg-b.w5{ font-size:7px; letter-spacing:-.35px; padding:1px 2px; }
+@media (min-width:1024px){ #calBody .calg-b.w5{ font-size:8px; } }

@@ -82,7 +82,7 @@ window.__ML_SVG = function (name, cls, size) {
 (function () {
   'use strict';
 
-  const VERSION = '4.12.22';
+  const VERSION = '4.12.23';
   const ICO = (n, c, s) => window.__ML_SVG(n, c, s);
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
@@ -996,6 +996,7 @@ window.__ML_SVG = function (name, cls, size) {
     noticeHint: ['마켓라이브 업데이트 소식을 모아 두었어요.', 'All MarketLive update news in one place.', '这里汇总了 MarketLive 的更新消息。', 'MarketLive の更新情報をまとめました。'],
     noticeNew: ['NEW', 'NEW', 'NEW', 'NEW'],
     noticeLatest: ['최신', 'Latest', '最新', '最新'],
+    alNoticeTitle: ['중요 알림', 'Key notices', '重要公告', '重要なお知らせ'],
     sayPh: ['내 캐릭터 머리 위에 한 줄 말풍선…', 'One-line bubble above my avatar…', '在我的角色头上说一句话…', '自分のキャラの頭上にひとこと…'],
     saySend: ['보내기', 'Send', '发送', '送信'],
     sayQuickAria: ['1초 리액션', '1-tap reactions', '一键快捷反应', '1タップリアクション'],
@@ -1416,6 +1417,9 @@ window.__ML_SVG = function (name, cls, size) {
   /** KST(UTC+9, 서머타임 없음) — Date 객체를 UTC 필드로 읽는다 */
   function kst(t) { return new Date((t === undefined ? Date.now() : t) + 9 * 3600e3); }
   function kstYmd(t) { return kst(t).toISOString().slice(0, 10); }
+  /* v4.12.23 · 공유 카드 기준/발행 일시 표기 통일 — 'YYYY.MM.DD HH:MM KST' */
+  function kstDotYmd(t) { return kstYmd(t).replace(/-/g, '.'); }
+  function kstStamp(t) { return kstDotYmd(t) + ' ' + kstHM(t) + ' KST'; }
   function kstYmdCompact(t) { return kstYmd(t).replace(/-/g, ''); }
   function kstHM(t) { const d = kst(t); return String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0'); }
   function kstMins(t) { const d = kst(t); return d.getUTCHours() * 60 + d.getUTCMinutes(); }
@@ -1528,12 +1532,12 @@ window.__ML_SVG = function (name, cls, size) {
       const j = await jget(wurl('/hangang'), 9000);
       const d = (j && (j.data || j.poll || j)) || {};
       const temp = num(d.temp !== undefined ? d.temp : (d.temperature !== undefined ? d.temperature : d.waterTemp));
-      if (isNum(temp)) return { temp, station: d.station || d.location || d.place || '', time: d.time || d.observedAt || '', at: Date.now(), src: 'worker' };
+      if (isNum(temp)) return { temp, station: d.station || d.location || d.place || '', time: d.time || d.observedAt || '', date: d.date || '', at: Date.now(), src: 'worker' };
     } catch (_) {}
     const j = await jget('https://api.ivl.is/hangangtemp/', 9000);
     const temp = num(j.temperature !== undefined ? j.temperature : j.temp);
     if (!isNum(temp)) throw new Error('수온 없음');
-    return { temp, station: j.location || '', time: j.time || '', at: Date.now(), src: 'ivl' };
+    return { temp, station: j.location || '', time: j.time || '', date: j.date || '', at: Date.now(), src: 'ivl' };
   }
 
   /* 네이버 실시간 시세 (지수/종목) — 프록시 경유 */
@@ -2641,7 +2645,7 @@ window.__ML_SVG = function (name, cls, size) {
     if (isNum(q.pc) && q.pc !== 0) px[preOpen ? '등락률(장전 예상)' : '등락률'] = fmtPct(q.pc);
     if (preOpen) px['시점'] = '장전 예상(PREOPEN) — 정규장 개장 전 예상 체결가, 현재 시세처럼 단정하지 말고 “장전 예상”이라고 말한다';
     if (q.at) px['기준시각'] = String(q.at).replace('T', ' ').slice(0, 16);
-    else px['기준'] = kstYmd() + ' ' + kstHM() + ' KST';
+    else px['기준'] = kstStamp();
     if (f.cfd || q.src === '인베스팅') {
       /* v4.12.10 · 인베스팅닷컴 CFD — 출처·기준 시각을 컨텍스트에 명시, CME 실물 선물과 구분 */
       const tsf = num(q.ts);
@@ -2769,7 +2773,7 @@ window.__ML_SVG = function (name, cls, size) {
     return 'general';
   }
   async function gatherMarketFacts(intent, q) {
-    const out = { '기준': kstYmd() + ' ' + kstHM() + ' KST' };
+    const out = { '기준': kstStamp() };
     const idxRow = async (id, sym, name) => {
       let x = ctxQ(id);
       if (!x && sym) { try { x = await cnbcQuote(sym); } catch (_) { x = null; } }
@@ -3340,12 +3344,12 @@ window.__ML_SVG = function (name, cls, size) {
     const hgCapBtn = hg.querySelector('.w480-minicap');
     if (hgCapBtn) hgCapBtn.addEventListener('click', () => {
       if (!lastHg || !isNum(lastHg.temp)) { try { toast(T('capFail')); } catch (_) {} return; }
-      showMiniCap('hangang', { temp: lastHg.temp, station: lastHg.station, time: lastHg.time, src: lastHg.src });
+      showMiniCap('hangang', { temp: lastHg.temp, station: lastHg.station, time: lastHg.time, date: lastHg.date, at: lastHg.at, src: lastHg.src });
     });
     const kcCapBtn = kc.querySelector('.w480-minicap');
     if (kcCapBtn) kcCapBtn.addEventListener('click', () => {
       if (!lastKc || !isNum(lastKc.premium)) { try { toast(T('capFail')); } catch (_) {} return; }
-      showMiniCap('kimchi', { premium: lastKc.premium, krp: lastKc.kr && lastKc.kr.p, usd: lastKc.us && lastKc.us.p, fx: lastKc.fx && lastKc.fx.p });
+      showMiniCap('kimchi', { premium: lastKc.premium, krp: lastKc.kr && lastKc.kr.p, usd: lastKc.us && lastKc.us.p, fx: lastKc.fx && lastKc.fx.p, at: Date.now() });
     });
     const kcRefresh = h('button', 'w480-mini'); kcRefresh.innerHTML = ICO('refresh', '', 16);
     kc.querySelector('.w480-badge').before(kcRefresh);
@@ -3984,7 +3988,7 @@ window.__ML_SVG = function (name, cls, size) {
     g.fillStyle = '#f0c35a'; g.font = '850 ' + bf.size + 'px ' + FONT;
     g.fillText(bf.text, W / 2, baseY);
     g.fillStyle = '#8a7a57'; g.font = '600 8.8px ' + FONT;
-    g.fillText(kstYmd() + ' ' + kstHM() + ' KST', W / 2, baseY + 14);
+    g.fillText(kstStamp(), W / 2, baseY + 14);
     g.textAlign = 'left';
   }
 
@@ -3997,7 +4001,7 @@ window.__ML_SVG = function (name, cls, size) {
     const typeLabel = o.type === 'value' ? T('rkValue') : T('rk100Up');
     const mktLabel = o.market === 'kospi' ? T('rk100Kospi') : o.market === 'kosdaq' ? T('rk100Kosdaq') : T('rk100All');
     const at = o.at || Date.now();
-    capBrandRow(g, W, PAD, 38, kstYmd(at) + ' ' + kstHM(at) + ' KST');
+    capBrandRow(g, W, PAD, 38, kstStamp(at));
     capGoldTitle(g, '📊 ' + typeLabel + ' TOP ' + rows.length, PAD, 76, 24, inner - 20);
     g.fillStyle = '#b9a982'; g.font = '700 10.5px ' + FONT; g.textAlign = 'left';
     g.fillText(mktLabel + ' · ' + T('rk100Title') + ' · ' + T('asof') + ' ' + kstHM(at), PAD, 96);
@@ -4175,259 +4179,38 @@ window.__ML_SVG = function (name, cls, size) {
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.12.22';
+  const NOTICE_LATEST = '4.12.23';
   const NOTICE_LS = 'ml.noticeReadVer';
-  /* v4.12.1 · 📢 공지사항 간소화 — 버전마다 큰 소식 2~4줄만, 쉬운 말로(개발 용어 0) · 4개국어 [한국어, English, 中文, 日本語] */
+  /* v4.12.23 · 📢 공지사항 대정비(사용자 요청) — 사소한 수정·개발 용어는 다 빼고,
+     일반 이용자가 체감하는 굵직한 소식 5건만 짧고 쉽게 4개국어 [한국어, English, 中文, 日本語] */
   const NOTICES = [
-    { ver: "v4.12.22", date: "2026.12.22", t: ["📰 리포트 가격 기준 배지 · 발행 일시 · 🔗 기사 공유 초단축 주소 · 🏁 미장 마감 06:10 발행", "📰 Report price-basis badges · issue time · shorter share links · 🏁 US close report at 06:10 KST", "📰 报告价格基准徽标 · 发布时间 · 更短的分享链接 · 🏁 美股收盘报告 06:10 发布", "📰 レポートの価格基準バッジ・発行日時・共有リンク短縮・🏁 米国市場クローズを06:10に発行"], it: [
-      ["리포트의 모든 숫자에 '전일 종가·정규장 마감·프리마켓·애프터마켓·CFD 실시간·실시간' 기준 배지와 기준 시각이 붙었어요. 미장 장전 리포트의 지수가 전일 종가인지 현재가인지 이제 헷갈리지 않아요.", "Every number in the report now carries a basis badge — previous close, regular-session close, premarket, after-hours, CFD real-time or live — with its reference time. No more guessing whether a pre-market report quote is a prior close or the current price.", "报告中的每个数字都附有「前收盘·正收盘·盘前·盘后·CFD实时·实时」基准徽标和基准时间，不再分不清盘前报告里是昨收还是现价。", "レポートのすべての数字に「前日終値・通常取引終了・プレマーケット・アフター・CFDリアルタイム・リアルタイム」の基準バッジと基準時刻が付きました。米国プレマーケットの数字が前日終値か現在値か、もう迷いません。"],
-      ["실제 발행 시각을 홈 카드·리포트 헤더·공유 이미지에 '발행 2026.12.22 06:10 KST'처럼 표시해요. 미장 마감 리포트는 06:10(서머 05:10)에 자동 발행되고, 기사 공유 링크는 s.marketlive.kr/6자리 초단축 주소로 바뀔 예정이에요(연결 전에는 기존 주소 그대로).", "The actual issue time now appears as '발행 2026.12.22 06:10 KST' on the home card, report header and share image. The US close report is auto-published at 06:10 KST (05:10 in summer), and article share links move to short s.marketlive.kr/•••••• addresses once connected (the old links keep working).", "实际发布时间以「발행 2026.12.22 06:10 KST」形式显示在首页卡片、报告页头和分享图片上。美股收盘报告在06:10（夏令时05:10）自动发布，文章分享链接将改为 s.marketlive.kr/6位 超短地址（接通前仍用原地址）。", "実際の発行時刻をホームカード・レポートヘッダー・共有画像に「발행 2026.12.22 06:10 KST」のように表示します。米国クローズのレポートは06:10（夏時間05:10）に自動発行され、記事の共有リンクは接続後に s.marketlive.kr/6桁 の超短縮アドレスに変わります（接続前は従来どおり）。"],
+    { ver: "v4.12.23", date: "2026.12.22", t: ["🔎 국내 주식 가격 기준이 더 정확해졌어요", "🔎 More accurate basis for Korean stock prices", "🔎 韩国股票价格基准更准确了", "🔎 韓国株の価格基準がより正確になりました"], it: [
+      ["국내 주식은 장 마감 후 KRX 정규장 종가와 NXT 애프터마켓 최종가를 나눠서 보여줘요. 지수·미국채 일봉 차트에 빠져 있던 최신 거래일도 채워지고, 코인 목록에서는 시세가 이상한 종목을 아래로 따로 모았어요.", "After the close, Korean stocks show the KRX regular-session close and the NXT after-hours final price separately. Daily charts for indices and US Treasuries now include the latest trading day, and unusual coin quotes are moved to the bottom of the list.", "收盘后，韩国股票会分别显示 KRX 正场收盘价与 NXT 盘后最终价。指数与美国国债的日线图补齐了最新交易日，币种列表中异常报价移到列表底部。", "韓国株は取引終了後、KRX 通常取引の終値と NXT アフターの最終値を分けて表示します。指数・米国債の日足にも最新の取引日が入り、コイン一覧では価格が不自然な銘柄を下にまとめました。"],
     ] },
-    { ver: "v4.12.21", date: "2026.12.21", t: ["📷 매매동향 공유 카드 — 코스피·코스닥·코스피200 선물 3단 선차트", "📷 Trading-activity share card — 3 stacked charts: KOSPI, KOSDAQ & KOSPI 200 futures", "📷 买卖动向分享卡 — KOSPI·KOSDAQ·KOSPI200期货三段折线图", "📷 売買動向シェアカード — コスピ・コスダック・コスピ200先物の3段折れ線グラフ"], it: [
-      ["공유 카드 아래에 코스피·코스닥·코스피200 선물의 오늘 시간대별 누적 순매수 선차트가 3단으로 나란히 들어갔어요. 코스피·코스닥은 09:00~15:30, 선물은 08:45~15:45까지 한눈에 보여요.", "The share card now stacks today's cumulative net-buying line charts in three tiers — KOSPI, KOSDAQ and KOSPI 200 futures (09:00–15:30 for KOSPI·KOSDAQ, 08:45–15:45 for futures).", "分享卡下方新增三段折线图，从上到下依次是KOSPI、KOSDAQ、KOSPI200期货的今日各时段累计净买入（KOSPI·KOSDAQ 09:00~15:30，期货 08:45~15:45）。", "シェアカードの下に、コスピ・コスダック・コスピ200先物の本日時間帯別累積純買いの折れ線グラフが3段で並びました。コスピ・コスダックは09:00〜15:30、先物は08:45〜15:45まで一目でわかります。"],
-      ["글씨체는 앱과 똑같은 기본 글씨로 되돌렸어요. 세 차트는 같은 좌우 기준선과 똑같은 간격으로 맞췄고, 데이터가 아직 없는 차트는 '데이터 준비 중' 한 줄로 표시해요.", "The typeface is back to the app's own default font. All three charts share the same left and right baselines and even spacing, and a chart with no data yet shows a single 'Preparing data' line.", "字体恢复为与应用一致的默认字体。三张图使用相同的左右基准线与等距排列，暂无数值的图表只显示一行“准备数据中”。", "文字はアプリと同じ標準フォントに戻しました。3つのグラフは左右の基準線と余白を揃え、データがまだないグラフは「データ準備中」の1行だけ表示します。"],
+    { ver: "v4.12.22", date: "2026.12.22", t: ["📰 시황 리포트가 더 믿음직해졌어요", "📰 Market reports you can trust more", "📰 行情报告更值得信赖", "📰 相場レポートがより信頼できるようになりました"], it: [
+      ["리포트의 모든 숫자에 '전일 종가·정규장 마감·CFD 실시간' 같은 기준과 기준 시각을 붙였어요. 실제 발행 시각(예: 발행 2026.12.22 06:10 KST)도 함께 보여주고, 미장 마감 리포트는 06:10에 자동으로 발행돼요.", "Every number in the report now shows its basis (previous close, regular-session close, CFD real-time and so on) with the reference time, plus the actual publish time (e.g. 2026.12.22 06:10 KST). The US close report is published automatically at 06:10 KST.", "报告中的每个数字都附上了“前收盘·正场收盘·CFD实时”等基准和基准时间，并显示实际发布时间（例：2026.12.22 06:10 KST）。美股收盘报告在 06:10 自动发布。", "レポートのすべての数字に「前日終値・通常取引終値・CFDリアルタイム」などの基準と基準時刻を付けました。実際の発行時刻（例：2026.12.22 06:10 KST）も表示し、米国クローズのレポートは06:10に自動で発行されます。"],
     ] },
-    { ver: "v4.12.20", date: "2026.12.21", t: ["📷 매매동향 공유 카드 — 거래대금 5컬럼 표 · 기준선·여백 통일", "📷 Trading-activity share card — 5-column turnover table, aligned baselines & spacing", "📷 买卖动向分享卡 — 成交额5列对照表 · 基准线与间距统一", "📷 売買動向シェアカード — 売買代金5列の表・基準線と余白を統一"], it: [
-      ["공유 카드의 거래대금이 '등락·KRX·NXT·통합' 5컬럼 표로 바뀌었어요. 제목 줄 아래에 열 이름이 있고, 코스피·코스닥 숫자가 각 열 오른쪽 끝에 0px 오차로 딱 맞춰지며 통합은 골드로 강조돼요. NXT가 연결되지 않으면 빈칸 없이 — 로 표시해요.", "Turnover in the share card is now a five-column table (Chg · KRX · NXT · Total). Column titles sit under the header, KOSPI and KOSDAQ numbers line up exactly at each column's right edge, and Total is highlighted in gold. If NXT isn't connected, the cell shows — instead of a blank.", "分享卡中的成交额改为“涨跌 · KRX · NXT · 合计”五列对照表。标题下方显示列名，KOSPI 与 KOSDAQ 的数字在各列右端精确对齐，合计以金色强调。若 NXT 未连接，则显示 — 而不留空。", "シェアカードの売買代金が「騰落・KRX・NXT・合計」の5列表に変わりました。タイトルの下に列名が並び、コスピ・コスダックの数字は各列の右端にぴったり揃い、合計はゴールドで強調されます。NXT が未接続のときは空欄にせず — と表示します。"],
-      ["카드 전체의 왼쪽·오른쪽 기준선과 위아래 여백을 하나의 규칙(섹션 24px · 구분선 위아래 14px · 박스 안쪽 18px)으로 맞추고, 숫자와 영문 글자 간격을 고르게 정리했어요.", "The whole card now follows one spacing rule — 24px between sections, 14px above and below dividers, 18px inside the box — with even spacing for numbers and Latin letters.", "整张卡的左右基准线和上下间距统一为一套规则（区块间24px、分隔线上下14px、框内18px），数字与英文的字距也整理得更均匀。", "カード全体の左右の基準線と上下の余白を一つの規則（セクション間24px・区切り線の上下14px・ボックス内18px）に揃え、数字と英字の字間も均一に整えました。"],
+    { ver: "v4.12.18", date: "2026.12.21", t: ["🤝 KRX·NXT 통합 거래대금 · 🌐 24시간 해외가", "🤝 KRX + NXT combined turnover · 🌐 24H Global", "🤝 KRX·NXT 合计成交额 · 🌐 24小时海外行情", "🤝 KRX・NXT 合計売買代金 · 🌐 24時間海外価格"], it: [
+      ["코스피·코스닥 거래대금을 KRX와 NXT를 합친 '통합 거래대금'으로도 볼 수 있어요. '24시간 해외가 (크립토)'에서는 평일·주말 상관없이 24시간 움직이는 해외 주요 종목 시세를 볼 수 있어요.", "See KOSPI·KOSDAQ turnover as a combined KRX + NXT total. In '24H Global (Crypto)' you can follow major overseas items around the clock, weekdays and weekends.", "KOSPI·KOSDAQ 成交额可查看 KRX 与 NXT 合计的“合计成交额”。“24小时海外行情（加密）”可查看工作日、周末 24 小时波动的主要海外品种行情。", "コスピ・コスダックの売買代金を KRX と NXT を合わせた「合計売買代金」でも見られます。「24時間海外価格（暗号）」では平日・週末問わず24時間動く海外の主要銘柄の相場を確認できます。"],
     ] },
-    { ver: "v4.12.19", date: "2026.12.21", t: ["📷 매매동향 공유 이미지 칼정렬 — 15:30 세로선=끝점 ● 일치 · 거래대금 고정 컬럼 · 시각 정리", "📷 Trading-activity share image pixel-aligned — 15:30 line meets end dots, fixed turnover columns, clean timestamps", "📷 买卖动向分享图精细对齐 — 15:30 竖线=终点● 重合 · 成交额固定列 · 时间整理", "📷 売買動向シェア画像を1px単位で整列 — 15:30縦線＝終点●一致・売買代金固定列・時刻整理"], it: [
-      ["15:30 세로선이 안쪽에 찍혀 선과 끝점 ●이 오른쪽 밖으로 삐져나오던 문제를 고쳐, 09:00·11:00·13:00·15:30 눈금이 정확히 등간격으로 서고 마지막 점 ●이 15:30 세로선에 딱 맞춰집니다.", "Fixed the 15:30 gridline sitting inside the plot so the line and end dots spilled past it; 09:00·11:00·13:00·15:30 ticks are now evenly spaced and the last dots align exactly with the 15:30 line.", "修复15:30竖线画在内侧、折线和终点●伸出右侧的问题：09:00·11:00·13:00·15:30刻度等距，最后端点●与15:30竖线精确重合。", "15:30の縦線が内側に入り線と終点●が右にはみ出していた問題を修正。09:00・11:00・13:00・15:30の目盛りが等間隔になり、最後の点●が15:30縦線にぴったり合います。"],
-      ["거래대금은 코스피·코스닥 행마다 등락률·KRX·NXT·통합 컬럼이 세로 일직선으로 맞고(🤝 이모지 제거), 시장 3행에 중복 표시되던 날짜를 지워 상단 헤더와 부제에만 남겼어요. 섹션 여백도 같은 리듬으로 맞췄습니다.", "Turnover rows now share fixed columns for change%, KRX, NXT and total (emoji removed), and the duplicated dates on the three market rows are gone — the date appears only in the top header and subtitle. Section spacing now follows one rhythm.", "成交额两行的涨跌幅·KRX·NXT·合计列垂直对齐（去除🤝表情），删除三行市场右侧重复的日期，仅保留在顶部和副标题。各区块间距统一。", "売買代金はコストピ・コスダック行とも騰落率・KRX・NXT・合計の列が垂直に揃い（🤝絵文字を削除）、3行の右に重複表示されていた日付を削除して上部ヘッダーとサブタイトルにのみ表示。セクション余白も同じリズムに揃えました。"],
+    { ver: "v4.12.6~7", date: "2026.12.21", t: ["🤖 AI 증시비서 루나·레오 · AI 종목 분석", "🤖 AI market assistants Luna & Leo · AI stock analysis", "🤖 AI股市助手露娜·莱奥 · AI个股分析", "🤖 AIアシスタント「ルナ・レオ」· AI銘柄分析"], it: [
+      ["트레이딩룸 3D 공간에 AI 증시비서 '루나·레오'가 등장했어요. 한 줄 장 보고와 종목별 AI 분석(점수 뜻·핵심 4줄·추세선)도 더 쉽게 읽을 수 있게 다듬었어요.", "Meet Luna & Leo, the AI market assistants in the 3D Trading Room — plus one-line market briefs and easier-to-read AI stock analysis (score meaning, 4-line takeaway, trend lines).", "3D交易室迎来了AI股市助手“露娜·莱奥”。一句话行情播报和个股AI分析（分数含义·4行核心点评·趋势线）也改得更易读了。", "3DトレーディングルームにAIアシスタント「ルナ・レオ」が登場しました。ひとこと相場速報と銘柄ごとのAI分析（点数の意味・要点4行・トレンドライン）も読みやすく整えました。"],
     ] },
-    { ver: "v4.12.18", date: "2026.12.21", t: ["🌐 '24시간 해외가 (크립토)' + ● 24H LIVE 배지 — 평일·주말 24시간 그대로", "🌐 '24H Global (Crypto)' + ● 24H LIVE badge — 24h on weekdays and weekends", "🌐 '24小时海外价 (加密)' + ● 24H LIVE 徽标 — 工作日·周末24小时都在", "🌐 '24時間海外価格 (暗号)' + ● 24H LIVE バッジ — 平日・週末24時間そのまま"], it: [
-      ["홈·주식 카드의 해외 시세 이름이 '24시간 해외가 (크립토)'로 바뀌었어요. 평일·주말 24시간 돌아가는 해외 거래소 무기한 선물(OKX·Gate) 기준이라, 장중에도 장외 전용처럼 보이지 않아요.", "The overseas price card on Home and Stocks is now called '24H Global (Crypto)'. It follows 24h perpetual futures (OKX·Gate) on overseas exchanges, weekdays and weekends, so it no longer looks like an after-hours-only quote.", "首页·股票卡片上的海外行情改名为'24小时海外价 (加密)'。以工作日·周末24小时运行的海外交易所永续合约(OKX·Gate)为基准，盘中也不再像盘后专用行情。", "ホーム・株式カードの海外相場の名前が「24時間海外価格 (暗号)」に変わりました。平日・週末24時間動く海外取引所の無期限先物(OKX・Gate)基準なので、取引時間中も時間外専用の表示に見えません。"],
-      ["카드에는 실시간 수신 중일 때 초록 점이 반짝이는 '● 24H LIVE' 배지가 붙고, 수신이 실패하면 '연결 대기'·'지연 수신'으로 바뀌어요. 📊 실시간 투자자 매매동향의 오늘 09:00~15:30 선차트가 끝부분만 남던 문제와 📷 매매동향 캡처 카드(거래대금 누락·빈 여백·시각 중복)도 함께 고쳤어요.", "When live data arrives, the card shows a '● 24H LIVE' badge with a green dot; if the feed fails it switches to 'Connecting' or 'Delayed'. Also fixed the 09:00–15:30 intraday line chart that could show only the tail, and the 📷 trading-activity capture card (missing turnover, blank space, repeated timestamps).", "实时接收时卡片上会显示绿点闪烁的'● 24H LIVE'徽标，接收失败则变为'连接等待'或'延迟接收'。同时修复了📊实时投资者买卖动向今日09:00~15:30折线图只剩尾部的问题，以及📷买卖动向分享图（缺成交额、空白、时间重复）。", "リアルタイム受信中は緑の点が光る「● 24H LIVE」バッジが付き、受信失敗時は「接続待ち」「遅延受信」に変わります。📊投資家の売買動向の今日09:00〜15:30の折れ線が端だけ残る問題と、📷売買動向キャプチャカード（売買代金漏れ・余白・時刻重複）も直しました。"],
-    ] },
-    { ver: "v4.12.17", date: "2026.12.21", t: ["🤝 코스피·코스닥 거래대금 — KRX·NXT 합친 통합 거래대금 추가", "🤝 KOSPI·KOSDAQ turnover — combined KRX + NXT trading value added", "🤝 KOSPI·KOSDAQ 成交额 — 新增 KRX + NXT 合计成交额", "🤝 KOSPI・KOSDAQ 売買代金 — KRX・NXT を合わせた合計売買代金を追加"], it: [
-      ["홈의 실시간 투자자 매매동향 카드에 코스피·코스닥 거래대금이 한 줄씩 추가됐어요. 왼쪽 KRX(정규+시간외+애프터)와 NXT(프리+메인+애프터)를 합친 통합 거래대금까지 한눈에 보여요.", "The Home investor trading activity card now shows KOSPI and KOSDAQ turnover in one row each. KRX (regular + after-hours + after-market) and NXT (pre + main + after) are added up into a combined figure at a glance.", "首页“实时投资者买卖动向”卡片新增 KOSPI、KOSDAQ 成交额，每行一个市场。左侧 KRX（正规+时间外+盘后）与 NXT（盘前+主板+盘后）相加，一眼看清合计成交额。", "ホームの「投資家の売買動向」カードに、KOSPI・KOSDAQ の売買代金が1行ずつ追加されました。左の KRX（通常+時間外+アフター）と NXT（プレ+メイン+アフター）を合わせた合計売買代金もひと目でわかります。"],
-      ["KRX는 정규장·시간외·애프터마켓을 모두 포함한 당일 전체 기준이라, 언론이 15:30에 보도하는 정규장 마감 거래대금과는 숫자가 다를 수 있어요. 기준 안내 줄을 함께 표시했고 NXT 거래대금은 30초마다 새로 불러와요.", "KRX covers the whole day including regular, after-hours and after-market trading, so it can differ from the regular-close turnover reported by press at 15:30. A note explains the basis, and the NXT figure refreshes every 30 seconds.", "KRX 为包含正规市场、时间外交易和盘后市场的全天基准，可能与媒体 15:30 报道的正规市场收盘成交额不同。界面附有基准说明，NXT 数值每30秒更新。", "KRX は通常取引・時間外・アフターマーケットを含むその日全体の基準なので、報道が15:30に伝える通常取引終了時点の売買代金とは数字が異なることがあります。基準の注記を添え、NXT の値は30秒ごとに更新します。"],
-    ] },
-    { ver: "v4.12.16", date: "2026.12.21", t: ["📈 미국 지수 카드 제목에 인베스팅 코드 괄호 표시 — 한 줄 그대로", "📈 US index cards add the Investing.com ticker in brackets — still one line", "📈 美股指数卡片标题加上 Investing.com 代码括号 — 仍为单行", "📈 米国指数カードの見出しにインベスティングのコードを括弧で表示 — 1行のまま"], it: [
-      ["시장 → 선물의 미국 지수 4종 카드 제목을 S&P500 (US 500)·나스닥100 (US TECH 100)·다우 (US 30)·러셀2000 (US 2000) 처럼 인베스팅닷컴과 같은 종목 코드를 괄호로 다시 붙였어요. 긴 이름은 글씨를 살짝 줄여 폰에서도 한 줄에 다 보여요.", "The four US index cards in Market → Futures now show the same ticker as Investing.com in brackets — S&P 500 (US 500), Nasdaq 100 (US TECH 100), Dow (US 30) and Russell 2000 (US 2000). Longer names use a slightly smaller font so everything stays on one line on your phone.", "市场 → 期货的四张美股指数卡片标题重新加上与 Investing.com 相同的代码括号：标普500 (US 500)、纳斯达克100 (US TECH 100)、道琼斯 (US 30)、罗素2000 (US 2000)。较长的名称字号略微缩小，手机上也能单行显示。", "市場 → 先物の米国指数4カードの見出しに、S&P500 (US 500)・ナスダック100 (US TECH 100)・ダウ (US 30)・ラッセル2000 (US 2000) のようにインベスティングと同じコードを括弧で付けました。長い名前は文字を少し小さくして、スマホでも1行に収まります。"],
-      ["카드 아래 줄은 [CFD] 배지와 실시간·마감 상태만 표시해 제목의 코드와 겹치지 않게 했고, 카드 높이는 다른 선물 카드와 같아요.", "The line under each title shows only the [CFD] badge and the live or closed status, with no repeated code, and the card height matches the other futures cards.", "卡片下方一行只显示 [CFD] 徽标和实时·收盘状态，不再重复代码，卡片高度与其他期货卡片一致。", "カード下の行は [CFD] バッジとリアルタイム・終了の状態だけにし、見出しのコードと重ならないようにしました。カードの高さは他の先物カードと同じです。"],
-    ] },
-    { ver: "v4.12.15", date: "2026.12.21", t: ["🙏 기도 올려도 다른 공간 그대로 · 📈 미국 지수 4종 카드 깔끔하게", "🙏 Prayers no longer move you rooms · 📈 tidier US index cards", "🙏 祈祷不再强制跳转场景 · 📈 美股指数卡片更清爽", "🙏 祈りでも場所が変わらない · 📈 米国指数カードがすっきり"], it: [
-      ["트레이딩룸·법당·한강·하와이·길바닥·화성에 있을 때 기도매매 전광판에 기도를 올려도 예배당으로 순간이동하지 않고, 지금 있는 공간에서 그대로 축하해요.", "Posting a prayer on the Prayer Board while you are in the Trading Room, Temple, Han River, Hawaii, Street or Mars no longer teleports you to the Chapel — you stay right where you are.", "在交易室、佛堂、汉江、夏威夷、街头或火星时，即使在祈祷交易灯牌上发布祈祷，也不会再被瞬移到礼拜堂，而是留在原地庆祝。", "トレードルーム・仏堂・漢江・ハワイ・路上・火星にいるとき、祈り掲示板に祈りを上げても礼拝堂へワープせず、その場所のままお祝いします。"],
-      ["시장 → 선물 목록의 미국 지수 CFD 4종(S&P500·나스닥100·다우·러셀2000) 카드가 한 줄 제목에 두 줄 높이로 가지런해졌어요. 출처와 기준 시각은 종목 상세에서 그대로 보여줘요.", "The four US index CFD cards in Market → Futures (S&P 500, Nasdaq 100, Dow, Russell 2000) now fit a single-line title in a tidy two-line card. The source and quote time still appear in the detail view.", "市场 → 期货列表中的4张美股指数CFD卡片（标普500、纳斯达克100、道琼斯、罗素2000）改为单行标题、两行高度，更整齐。来源与基准时间仍可在详情中查看。", "市場 → 先物一覧の米国指数CFD 4カード（S&P500・ナスダック100・ダウ・ラッセル2000）が1行タイトル・2行の高さに整いました。出所と基準時刻は詳細画面でそのまま確認できます。"],
-    ] },
-    { ver: "v4.12.14", date: "2026.12.21", t: ["🎞️ 루나·레오가 19.9초 자연스러운 한 동작으로 끊김 없이 반복해요", "🎞️ Luna & Leo loop a 19.9-second natural motion — no fade, no jump", "🎞️ 露娜·莱奥以19.9秒自然动作无缝循环——无淡入淡出、无跳帧", "🎞️ ルナ・レオが19.9秒の自然な動きを途切れなく繰り返します"], it: [
-      ["손 인사부터 고개를 갸웃하고 미소 짓는 표정, 설명하는 제스처, 자연스럽게 돌아오는 동작까지 19.9초짜리 긴 영상 하나로 이어 붙였어요. 끝과 처음이 그대로 이어져 다시 재생돼도 페이드나 점프가 없어요.", "From a wave, a curious head tilt and smile, to an explaining gesture and a natural return — all in one longer 19.9-second clip. The end flows straight back to the start, so there is no fade or jump when it loops.", "从挥手打招呼、歪头微笑，到讲解手势和自然回到原位，全部连成一段19.9秒的长视频。结尾直接接回开头，循环播放时没有淡入淡出，也没有跳帧。", "手を振る挨拶から、首をかしげて微笑む表情、説明のジェスチャー、そして自然に戻る動きまでを19.9秒のひと続きの映像にまとめました。終わりと始まりがそのままつながるので、ループ再生でもフェードや飛びがありません。"],
-      ["홈 AI 증시비서 카드와 개미놀이터 트레이딩룸 3D 홀로그램 모두 새 영상으로 바뀌었어요.", "The home AI market assistant card and the 3D Trading Room hologram both use the new video.", "首页AI行情助手卡片和蚂蚁游乐场交易室3D全息投影都已换成新视频。", "ホームのAI相場アシスタントカードと、アリ広場トレーディングルームの3Dホログラムの両方が新しい映像になりました。"],
-    ] },
-    { ver: "v4.12.13", date: "2026.12.21", t: ["🎨 3D 상단 버튼 3종 · 촬영 버튼 아이콘 통일", "🎨 3D header buttons & capture icon unified", "🎨 3D顶部三个按钮与截图按钮图标统一", "🎨 3D上部3ボタン・撮影ボタンのアイコンを統一"], it: [
-      ["개미놀이터 3D 화면 오른쪽 위 도움말·전체화면·소리 버튼 3개와 촬영(카메라) 버튼을 같은 크기·같은 선 굵기의 아이콘으로 통일했어요. 겹쳐 보이던 바깥 테두리도 정리했어요.", "The help, fullscreen and sound buttons at the top right of the 3D playground — plus the camera button — now share the same size, spacing and line weight. The doubled outer frame is gone.", "蚂蚁游乐场3D画面右上角的帮助、全屏、声音三个按钮和拍摄（相机）按钮已统一为相同尺寸与线宽，并去掉了重叠的外框。", "3D広場の右上にあるヘルプ・全画面・音声の3ボタンと撮影（カメラ）ボタンを、同じサイズ・同じ線幅のアイコンに統一しました。重なって見えていた外枠も整理しました。"],
-      ["홈·시장·캘린더·뉴스·상세 차트·리포트의 캡처·새로고침·닫기 아이콘 버튼도 모두 같은 아이콘 세트로 맞췄어요.", "Capture, refresh and close icon buttons on Home, Market, Calendar, News, charts and reports now use the same icon set.", "首页、市场、日历、新闻、详情图表和报告中的截图、刷新、关闭图标按钮也都换成了同一套图标。", "ホーム・市場・カレンダー・ニュース・詳細チャート・レポートの撮影・更新・閉じるアイコンボタンも、すべて同じアイコンセットに揃えました。"],
-    ] },
-    { ver: "v4.12.12", date: "2026.12.21", t: ["🖥️ PC 홈 리포트 카드 정리 · 📷 버튼과 루나 이름표 겹침 수정", "🖥️ PC home report card tidied · 📷 button no longer covers Luna's name tag", "🖥️ 电脑首页行情卡片整理 · 📷 按钮不再遮挡露娜名牌", "🖥️ PCホームの相場レポート整理 · 📷ボタンとルナの名前タグの重なりを修正"], it: [
-      ["PC에서 홈 화면의 시황 리포트 카드가 오른쪽 AI 비서 카드 높이에 억지로 늘어나 가운데가 비어 보이던 문제를 고쳤어요. 이제 카드가 내용에 맞는 크기로 단정하게 서고, 최신 리포트의 핵심 지표 6개와 요약 두 줄을 함께 보여줘요.", "Fixed the PC home market report card stretching to the height of the AI assistant card and leaving a big empty gap. The card now fits its own content and shows six key metrics plus two summary lines from the latest report.", "修复了电脑首页行情报告卡片被强行拉高到与右侧AI助手卡片一样高、中间空荡荡的问题。现在卡片按内容高度整齐显示，并展示最新报告的6个核心指标和两行摘要。", "PCのホームで相場レポートカードが右のAIアシスタントカードの高さに引き伸ばされ、真ん中が空いていた問題を直しました。カードは内容に合った高さで整い、最新レポートの重要指標6つと要約2行をあわせて表示します。"],
-      ["트레이딩룸 3D 화면에서 우측 상단 📷 촬영 버튼이 루나·레오 이름표를 가리던 겹침을 없앴어요. 이제 이름표가 LIVE 배지와 촬영 버튼을 피해 깔끔하게 자리 잡아요.", "In the 3D Trading Room, the 📷 capture button at the top right no longer covers Luna and Leo's name tag — the tag now sits clear of the LIVE badge and the button.", "交易室3D画面右上角的📷拍摄按钮不再遮挡露娜·莱奥的名牌，名牌会避开LIVE标签和拍摄按钮整齐显示。", "トレーディングルームの3D画面で、右上の📷撮影ボタンがルナ・レオの名前タグを隠していた重なりを解消しました。名前タグはLIVEバッジと撮影ボタンを避けてきれいに収まります。"],
-    ] },
-    { ver: "v4.12.11", date: "2026.12.21", t: ["🎞️ AI 비서 루나·레오가 끊김 없이 매끄럽게 — 질문할 때만 말하는 모션", "🎞️ Luna & Leo move seamlessly — talking motion only when you ask", "🎞️ AI助手露娜·莱奥动作更顺畅 — 只有提问时才切换讲解动作", "🎞️ AIアシスタントのルナ・レオがなめらかに — 質問したときだけ話すモーション"], it: [
-      ["루나·레오가 10초짜리 한 동작을 끊김 없이 이어 재생해서, 진짜 아나운서처럼 계속 자연스럽게 움직여요. 가만히 있을 때는 화면이 갑자기 바뀌지 않아요.", "Luna and Leo now play one 10-second motion in a seamless loop, so they keep moving naturally like a real anchor. When idle, the video never suddenly jumps.", "露娜和莱奥会把10秒的动作无缝衔接循环播放，像真正的主播一样持续自然移动。静置时画面不会突然切换。", "ルナとレオは10秒の動きを途切れなくつなげてループ再生するので、本物のアナウンサーのように自然に動き続けます。待機中に映像が急に切り替わることはありません。"],
-      ["질문을 입력하거나 답변을 기다릴 때, 장 보고를 누를 때, 댄스 리액션을 누를 때만 잠깐 말하는 모습으로 부드럽게 바뀌었다가 다시 돌아와요.", "Only when you type a question, wait for an answer, tap the market brief or the dance reaction does it smoothly switch to the talking motion — then it returns.", "只有在输入问题、等待回答、点击行情播报或舞蹈反应时，才会平滑切换为讲解动作，然后恢复原状。", "質問を入力したとき、回答を待つとき、相場ブリーフやダンスのリアクションを押したときだけ、なめらかに話す動きへ切り替わり、また戻ります。"],
-    ] },
-    { ver: "v4.12.10", date: "2026.12.21", t: ["🔎 미국 지수 CFD 표기 정리 · 종목 AI 추세선 개선 · 검색·코인 정렬 편의", "🔎 Clearer US index CFD labels · better AI trend lines · easier search & coin sorting", "🔎 美股指数CFD标注更清楚 · AI趋势线改进 · 搜索与币种排序更方便", "🔎 米国指数CFDの表記を整理 · AIトレンドライン改善 · 検索・コイン並び替えの利便性"], it: [
-      ["S&P500·나스닥100 은 선물이 아니라 인베스팅닷컴 CFD 기준임을 이름·출처·기준 시각까지 분명히 적었어요. 종목 AI 차트의 추세선은 캔들을 뚫지 않는 바깥 접선으로 다시 그리고, 돌파되면 돌파 지점에서 멈춰 '돌파'를 표시해요.", "S&P500 and Nasdaq 100 are now clearly labeled as Investing.com CFDs, not futures, with source and quote time. AI trend lines are redrawn as non-penetrating outer tangents and stop at the breakout point with a Breakout tag.", "S&P500、纳斯达克100已明确标注为Investing.com CFD（非期货）并附来源与时间。AI图表的趋势线改为不穿越K线的外侧切线，突破时在突破点停止并标注“突破”。", "S&P500・ナスダック100は先物ではなくInvesting.com CFD基準であることを名称・出所・基準時刻まで明記しました。AIチャートのトレンドラインはローソク足を突き抜けない外側の接線に引き直し、ブレイク時はその地点で止めて「ブレイク」と表示します。"],
-      ["주식·코인 목록에서 초성 검색이 되고 코인은 시총순·상승률·하락률·거래대금으로 정렬할 수 있어요. 전역 검색 ✕ 는 검색어를 지운 뒤 한 번 더 누르면 닫히고, 자동 갱신 중에도 카드가 첫 클릭에 열려요.", "Korean initial search now works in stock and coin lists, and coins can be sorted by market cap, gainers, losers and turnover. The global search ✕ clears the text first and closes on a second tap; cards open on the first tap even while data refreshes.", "股票与币种列表支持韩文初声搜索，币种可按市值、涨幅、跌幅、成交额排序。全局搜索✕先清空文字，再点一次关闭；自动刷新时卡片也能一次点击打开。", "株式・コイン一覧で初声検索ができ、コインは時価総額順・上昇率・下落率・売買代金で並べ替えられます。全体検索の✕は文字を消したあと、もう一度押すと閉じます。自動更新中でもカードは1回のタップで開きます。"],
-    ] },
-    { ver: "v4.12.9", date: "2026.12.21", t: ["🎞️ AI 비서 루나·레오가 더 살아있어요 — 차분·인사·설명 3가지 모션 자연 전환 · 휴대폰 키보드·표시 정리", "🎞️ Luna & Leo feel more alive — calm, greeting and talking motions flow naturally · phone keyboard fix", "🎞️ AI助手露娜·莱奥更生动 — 平静·问候·讲解3种动作自然切换 · 手机键盘与显示整理", "🎞️ AIアシスタントのルナ・レオがもっと生き生き — 落ち着き・挨拶・説明の3モーションが自然に · スマホキーボード修正"], it: [
-      ["차분히 호흡하다가 가끔 인사하고 설명하는 3가지 모션을 끊김 없이 이어 붙였어요. 질문하면 설명 자세로 바뀌고, [루나 | 레오]를 바꾸면 먼저 인사해요.", "Calm breathing, a greeting now and then, and talking — three motions now blend smoothly into one. Ask a question and they switch to talking; switch Luna or Leo and they greet first.", "平静呼吸、偶尔问候、开口讲解——三种动作现在流畅衔接。提问时切换为讲解姿态，切换露娜或莱奥时先打招呼。", "落ち着いた呼吸、ときどき挨拶、そして説明——3つのモーションがスムーズにつながります。質問すると説明の姿勢に、ルナ／レオを切り替えるとまず挨拶します。"],
-      ["휴대폰 키보드가 올라와도 대화 내용과 입력창이 가려지지 않아요. 트레이딩룸 이름표가 겹치던 곳과 '말 걸기' 표시도 정리했어요.", "On phones, the chat and input field stay visible even with the keyboard up. We also tidied overlapping labels and the 'Talk to' badge in the Trading Room.", "手机上弹出键盘时，对话内容和输入框也不会被遮住。交易室里名称标签重叠和“说话”提示也整理好了。", "スマホでキーボードが上がっても、会話と入力欄は隠れません。トレーディングルームの名前タグの重なりや「話しかける」表示も整えました。"],
-    ] },
-    { ver: "v4.12.8", date: "2026.12.21", t: ["🔍 검색에 더 잘 보이도록 사이트 정보를 정리했어요 — 소개·자주 묻는 질문·공식 채널", "🔍 Site info tidied up for search — about, FAQ and official channels", "🔍 整理了网站信息，让搜索更容易找到 — 介绍、常见问题、官方频道", "🔍 検索で見つかりやすくなるようサイト情報を整理 — 紹介・よくある質問・公式チャンネル"], it: [
-      ["검색엔진이 마켓라이브를 정확히 알 수 있도록 회사·서비스·메뉴 정보와 자주 묻는 질문 7가지를 소개 페이지에 정리했어요.", "Search engines can now read a clear profile of MarketLive — organization, service, menu and 7 FAQs on the About page.", "为了让搜索引擎准确了解市场直播，在介绍页面整理了公司·服务·菜单信息与7条常见问题。", "検索エンジンがマーケットライブを正確に理解できるよう、会社・サービス・メニュー情報とよくある質問7つを紹介ページにまとめました。"],
-      ["카카오톡·SNS로 공유할 때 뜨는 미리보기 사진도 가볍게 다듬어 빨리 열려요.", "The preview image shown when sharing on KakaoTalk and social apps is lighter and loads faster.", "在KakaoTalk和社交平台分享时显示的预览图也变轻了，打开更快。", "KakaoTalkやSNSで共有したときのプレビュー画像も軽くなり、すばやく表示されます。"],
-    ] },
-    { ver: "v4.12.7", date: "2026.12.21", t: ["📈 종목 AI 분석이 쉬워졌어요 — 점수 뜻 한눈에 · 핵심 4줄 코멘트 · 중장기+단기 추세선 · 2배 고화질", "📈 Stock AI analysis made clear — score meaning at a glance · 4-line takeaway · long + short trend lines · 2× HD", "📈 个股AI分析更好懂了 — 分数含义一目了然 · 4行核心点评 · 中长期+短期趋势线 · 2倍高清", "📈 銘柄AI分析がわかりやすくなりました — 点数の意味が一目で · 要点4行コメント · 中長期＋短期トレンドライン · 2倍高画質"], it: [
-      ["점수가 무슨 뜻인지 이제 한눈에 보여요. 100점에 가까울수록 유리하고, 항목 옆에 양호·보통·주의 배지와 '가격 매력·진입 타이밍' 같은 쉬운 이름을 붙였어요.", "You can now tell at a glance what each score means. Closer to 100 is more favorable, with favorable / neutral / caution badges and plain names like Price appeal and Entry timing.", "现在分数代表什么一目了然。越接近100越有利，项目旁标有良好·普通·注意标签，名称也换成了价格吸引力、入场时机等易懂说法。", "点数の意味が一目でわかります。100に近いほど有利で、項目の横に良好・普通・注意のバッジと「価格魅力・エントリータイミング」のようなわかりやすい名前を付けました。"],
-      ["군더더기 긴 설명은 덜어내고 💡 AI 핵심 코멘트 4줄(추세·자리 / 수급·밸류 / 체크 가격 / 결론·주의)로 딱 정리했어요.", "Long, cluttered text is gone — replaced by a 4-line AI takeaway: trend & position, flows & valuation, key levels, bottom line.", "去掉了冗长的说明，精简为4行AI核心点评：趋势与位置、资金与估值、关键价位、结论与注意。", "くどい長文は省き、AI要点コメント4行（トレンド・位置／需給・バリュエーション／チェック価格／結論・注意）にぎゅっとまとめました。"],
-      ["차트에는 넓은 중장기 추세선과 짧은 단기 추세선을 함께 그렸고, 공유 이미지는 2배 초고화질(2160px)이라 확대해도 선명해요.", "The chart now shows both a wide long-term trend channel and a sharp short-term trend line. Shared report images are 2× HD (2160px), crisp even when zoomed.", "图表同时画出了较宽的中长期趋势通道和清晰的短期趋势线，分享图片升级为2倍高清（2160px），放大也清晰。", "チャートには広い中長期トレンドチャネルと鮮やかな短期トレンドラインを併記。共有画像は2倍高画質（2160px）で拡大しても鮮明です。"],
-    ] },
-    { ver: "v4.12.6", date: "2026.12.21", t: ["🤖 AI 비서 '루나·레오' 등장! 트레이딩룸 3D 속 비서 + 한 줄 장 보고 · 롱숏 동전 · 운세", "🤖 Meet AI assistants Luna & Leo — 3D Trading Room helper + one-line brief, coin toss & luck", "🤖 AI助手“露娜·莱奥”登场！3D交易室里的助手 + 一句话播报 · 多空硬币 · 运势", "🤖 AIアシスタント「ルナ・レオ」登場！3Dトレーディングルームの秘書＋ひとこと速報・コイントス・占い"], it: [
-      ["홈 AI 증시비서 카드와 개미놀이터 트레이딩룸에 실사 AI 비서 루나·레오가 찾아왔어요. 👩 루나 / 👨 레오 버튼으로 언제든 바꿀 수 있어요.", "Real-life AI assistants Luna and Leo have arrived in the home AI market card and the 3D Trading Room. Switch anytime with the 👩 Luna / 👨 Leo toggle.", "写实的AI助手露娜和莱奥来到了首页AI行情卡片和3D交易室。随时可用 👩 露娜 / 👨 莱奥 切换。", "ホームのAI相場アシスタントカードと3Dトレーディングルームに、実写のAIアシスタント ルナ・レオが登場。👩 ルナ / 👨 レオ の切り替えでいつでも変更できます。"],
-      ["트레이딩룸에서 비서를 톡 누르면 실시간 한 줄 장 보고 · 롱·숏 동전 던지기 · 오늘의 트레이딩 운세 · AI에게 바로 물어보기가 열려요.", "Tap your assistant in the Trading Room for a live one-line market brief, a long/short coin toss, today's trading luck, and direct AI Q&A.", "在交易室轻触助手，即可查看实时一句话行情播报、多空抛硬币、今日交易运势，并可直接向AI提问。", "トレーディングルームでアシスタントをタップすると、リアルタイムひとこと相場速報・ロング/ショートのコイントス・今日のトレード占い・AIへの質問がすぐ使えます。"],
-    ] },
-    { ver: "v4.12.5", date: "2026.12.21", t: ["🧩 PC·휴대폰 화면 정리 · 📈 차트 날짜 통일 · 🕒 환율 휴장 표시 수정", "🧩 PC & phone layout polish · 📈 unified chart dates · 🕒 FX closed badge fixed", "🧩 电脑·手机画面整理 · 📈 图表日期统一 · 🕒 汇率休市显示修正", "🧩 PC・スマホの表示整理 · 📈 チャート日付の統一 · 🕒 為替の休場表示を修正"], it: [
-      ["PC에서 코인 상세 창이 왼쪽은 차트, 오른쪽은 분석·지표로 반듯하게 나뉘어 보여요.", "In the PC detail window for coins, the chart now sits on the left and analysis and stats on the right.", "电脑上加密货币详情窗口左侧显示图表、右侧显示分析和指标，整齐分栏。", "PCのコイン詳細ウィンドウは、左にチャート、右に分析・指標がきれいに分かれて表示されます。"],
-      ["홈 김치프리미엄 가격과 실시간 속보 제목이 잘리거나 배지에 가려지던 곳을 고쳤어요. 휴대폰 반도체·암호화폐 목록의 줄바꿈도 깔끔해졌어요.", "Fixed the home kimchi premium prices and breaking-news headlines being cut off or hidden behind badges. Line breaks in the phone's Semiconductor and Crypto lists are tidier too.", "修复了首页泡菜溢价价格和快讯标题被省略或被标签遮住的问题，手机版半导体·加密货币列表的换行也更整齐了。", "ホームのキムチプレミアム価格や速報の見出しが省略されたり、バッジに隠れたりする箇所を直しました。スマホの半導体・暗号資産リストの改行もきれいになりました。"],
-      ["평일 낮인데 환율·금·은이 '주말 휴장'으로 뜨던 표시를 바로잡았어요. 차트 날짜도 2026.12.21처럼 한 가지 모양으로 통일했어요.", "Fixed FX, gold and silver showing 'Weekend closed' during weekday daytime. Chart dates now all read the same way, like 2026.12.21.", "修正了工作日白天汇率·黄金·白银却显示“周末休市”的问题。图表日期也统一成了 2026.12.21 这样的写法。", "平日の昼間に為替・金・銀が「週末休場」と表示されていたのを修正しました。チャートの日付も 2026.12.21 のように表記を統一しました。"],
-      ["공유·캡처 이미지의 로고가 앱과 같은 최종 로고로 바뀌었어요. 상세 차트와 3D 동네의 📷 캡처·⛶ 전체화면 버튼은 우측 상단에 모았어요.", "The logo on shared and captured images now matches the app's final logo. The 📷 capture and ⛶ fullscreen buttons on detail charts and the 3D playground now sit at the top right.", "分享与截图图片上的标志已换成与应用一致的最终标志。详情图表和3D游乐场的 📷 截图·⛶ 全屏按钮都移到了右上角。", "共有・キャプチャ画像のロゴがアプリと同じ最終ロゴになりました。詳細チャートと3D広場の 📷 撮影・⛶ 全画面ボタンは右上にまとめました。"],
-    ] },
-    { ver: "v4.12.4", date: "2026.12.21", t: ["📈 차트 현재가 줄 유지 · 🔧 PC 아이콘 깨짐 수정", "📈 Chart last-price line stays on · 🔧 PC icon boxes fixed", "📈 图表现价线保持显示 · 🔧 修复电脑图标方框", "📈 チャートの現在値ラインを維持 · 🔧 PCアイコンの文字化けを修正"], it: [
-      ["차트를 터치하거나 마우스를 올려 십자가로 가격을 볼 때도 현재가 점선과 오른쪽 가격표가 그대로 보여요.", "Touch or hover the chart to check a price on the crosshair — the last-price dotted line and right-hand price tag now stay visible.", "触摸或用鼠标在图表上查看十字线价格时，现价虚线和右侧价格标签也会一直显示。", "チャートをタッチしたりマウスを置いたりして十字線で価格を見ている間も、現在値の点線と右側の価格表示がそのまま残ります。"],
-      ["PC에서 이름 앞 아이콘이 네모 상자로 깨지던 곳을 모두 고쳤어요. 김치프리미엄·코인·국기 표시가 이제 어느 기기에서나 선명하게 보여요.", "Fixed every PC spot where the icon before a name showed up as an empty box. Kimchi premium, coin and country badges now look crisp on any device.", "电脑上名称前图标显示成方框的地方已全部修好。泡菜溢价、硬币和国家标记现在在任何设备上都清楚显示。", "PCで名前の前のアイコンが四角に化けていた箇所をすべて直しました。キムチプレミアム・コイン・国旗の表示がどの端末でもはっきり見えます。"],
-      ["휴대폰에서도 깨짐이나 줄바꿈 밀림 없이 똑같이 예쁘게 보여요.", "On phones everything stays just as pretty, with no broken boxes or shifted lines.", "手机上同样清晰美观，不会出现方框或错位。", "スマホでも文字化けや行のずれがなく、同じようにきれいに表示されます。"],
-    ] },
-    { ver: "v4.12.3", date: "2026.12.21", t: ["📈 국장 시세 깜빡임 수정 · NXT 실시간 배지 · 📅 경제 캘린더 실제치 복구", "📈 Korean stock prices steady · NXT live badges · 📅 Calendar actuals fixed", "📈 韩国股价不再跳动 · NXT实时标签 · 📅 经济日历实际值修复", "📈 韓国株の価格ちらつき修正 · NXTリアルタイムバッジ · 📅 経済カレンダー実績値の復旧"], it: [
-      ["국장 주식 가격이 종가와 실시간을 오가며 깜빡이던 문제를 고쳤어요. 장전·시간외에는 NXT 배지로 표시돼요.", "Fixed Korean stock prices flickering between the close and live quotes. Pre/after-hours show an NXT badge.", "修复了韩国股票价格在收盘价与实时价之间来回跳动的问题。盘前和盘后显示NXT标签。", "韓国株の価格が終値とリアルタイムでちらつく問題を直しました。時間外はNXTバッジで表示します。"],
-      ["경제 캘린더의 실제 발표 값이 다시 보여요. 장전에는 투자자 매매동향이 ‘장전’으로 표시돼요.", "Actual economic calendar results are back. Before the open, investor flows now show ‘Pre-market’.", "经济日历的实际公布值恢复显示。开盘前投资者买卖动向显示为“盘前”。", "経済カレンダーの実績値が再び表示されます。寄り付き前は投資家別売買動向を「プレマーケット」と表示します。"],
-      ["지수 탭은 정규장 마감 기준 현물 지수, 선물 탭은 인베스팅 실시간 선물로 이름과 설명을 더 분명히 했어요.", "The Indices tab now clearly says cash index at regular-session close, separate from live Investing futures in the Futures tab.", "指数标签明确标注为正规交易时段收盘的现货指数，与期货标签的实时Investing期货区分开。", "指数タブは通常取引終値基準の現物指数、先物タブはInvestingのリアルタイム先物と分かりやすくしました。"],
-      ["항셍 선물 상세 차트도 이제 열려요. 화면 여백과 메뉴 간격을 다듬었어요.", "The Hang Seng futures detail chart now loads. We also tidied spacing and menu gaps.", "恒生期货详情图表现在可以打开，并整理了界面间距。", "ハンセン先物の詳細チャートが開くようになり、余白と間隔も整えました。"],
-      ["개미놀이터 상단을 한 줄 장소 선택(📍 예배당 ▾)으로 줄여 말풍선과 행동 버튼이 한 화면에 들어와요. 전체화면에서 3D 화면을 톡 누르면 열린 시트가 닫혀요.", "The Ant Playground top is now a one-line place picker (📍 Chapel ▾) so chat and action buttons fit on one screen. In fullscreen, tap the 3D view to close an open sheet.", "蚂蚁游乐场上部压缩为一行地点选择（📍 礼拜堂 ▾），对话框和行动按钮一屏可见。全屏时轻触3D画面即可关闭已打开的面板。", "アリの遊び場の上部を1行の場所選択（📍 礼拝堂 ▾）にまとめ、メッセージと行動ボタンが1画面に収まるようにしました。全画面では3D画面を軽くタップすると開いているシートが閉じます。"],
-      ["시황 리포트의 미국 선물 지표를 앱과 같은 인베스팅 기준으로 맞췄어요. 같은 리포트 안의 본문과 표 숫자가 일치하고, 공유 카드 주소는 marketlive.kr로 깔끔하게 표시돼요.", "Report US futures now use the same Investing basis as the app. Text and tables in a report show matching numbers, and share-card footers simply read marketlive.kr.", "行情报告的美国期货指标改为与应用一致的Investing基准，同一报告中的正文与表格数字一致，分享卡片底部只显示marketlive.kr。", "市況レポートの米国先物指標をアプリと同じInvesting基準に合わせ、同じレポート内の本文と表の数字を一致させ、共有カードの住所はmarketlive.krだけに整理しました。"],
-    ] },
-    { ver: "v4.12.2", date: "2026.12.21", t: ["📈 지수 선물 차트가 인베스팅닷컴과 똑같이 · 가짜 급락 봉 수정", "📈 Futures charts now match Investing.com · fake crash candle fixed", "📈 指数期货图表与Investing.com一致 · 修复虚假暴跌K线", "📈 指数先物チャートをInvesting.comと一致 · 偽の急落足を修正"], it: [
-      ["나스닥100·S&P500·다우·러셀2000 선물 차트가 인베스팅닷컴 화면과 똑같은 가격으로 그려져요.", "Nasdaq 100, S&P 500, Dow and Russell 2000 futures charts now use the same prices as Investing.com.", "纳斯达克100、标普500、道指和罗素2000期货图表现在与Investing.com显示相同的价格。", "ナスダック100・S&P500・ダウ・ラッセル2000先物のチャートがInvesting.comと同じ価格で表示されます。"],
-      ["장이 막 열린 직후 차트 오른쪽 끝에 가짜 급락 봉이 생기던 문제를 고쳤어요.", "Fixed a glitch that drew a fake crash candle at the right edge right after the market opened.", "修复了开盘后图表右侧出现虚假暴跌K线的问题。", "市場が開いた直後にチャート右端へ偽の急落足ができる不具合を直しました。"],
-      ["위의 현재가·고가·저가와 아래 차트의 봉 가격이 이제 같은 기준으로 맞아요.", "The price, high and low at the top now match the chart candles below.", "上方的现价、最高、最低与下方图表的K线价格现在采用同一标准。", "上の現在値・高値・安値と下のチャートの足が同じ基準になりました。"],
-    ] },
-    { ver: "v4.12.1", date: "2026.12.21", t: ["📲 공유 링크로 앱 바로 열기 · 🔙 뒤로가기 정상화 · 📢 공지사항 간단히 · ❓ 물음표 정렬", "📲 Open share links in the app · 🔙 Back button fixed · 📢 Simpler notices · ❓ Help icon aligned", "📲 分享链接直接打开应用 · 🔙 返回键修复 · 📢 公告更简洁 · ❓ 问号图标对齐", "📲 共有リンクからアプリを直接開く · 🔙 戻るボタン修正 · 📢 お知らせを簡潔に · ❓ ヘルプアイコンを整列"], it: [
-      ["📲 카톡으로 받은 공유 링크에 앱에서 열기 버튼이 생겼어요. 앱을 설치했다면 한 번에 앱으로 열려요.", "📲 Shared links now have an Open in app button. If you have the app installed, one tap opens it.", "📲 分享链接新增“在应用中打开”按钮。已安装应用时可一键打开。", "📲 共有リンクに「アプリで開く」ボタンが付きました。アプリを入れていればワンタップで開けます。"],
-      ["🔙 뒤로가기는 열린 창을 먼저 닫고, 이전 탭을 거쳐 홈으로 돌아가요. 홈에서 한 번 더 누르면 종료 안내가 떠요.", "🔙 Back closes an open window first, then returns to Home. One more press on Home shows an exit notice.", "🔙 返回键会先关闭弹窗，再经上一标签回到首页；在首页再按一次会提示退出。", "🔙 戻るは開いている画面を閉じ、前のタブを経てホームへ。ホームでもう一度押すと終了の案内が出ます。"],
-      ["📢 공지사항은 큰 소식만 짧고 읽기 쉽게 보여줘요.", "📢 Notices now show only the key news, short and easy to read.", "📢 公告只保留重点内容，简短易读。", "📢 お知らせは大切な内容だけを短く読みやすく表示します。"],
-      ["❓ 설정의 공지사항 옆 물음표 위치를 반듯하게 맞췄어요.", "❓ The help icon next to Notice in Settings is now neatly aligned.", "❓ 设置中公告旁的问号图标已对齐。", "❓ 設定の「お知らせ」横のヘルプアイコンの位置を揃えました。"],
-    ] },
-    { ver: "v4.12.0", date: "2026.12.20", t: ["🌍 3D 장소 카메라 통일 · 🔍 핀치줌·항공뷰 · 🗺️ 6개 장소 확장", "🌍 Camera unified in all 3D rooms · 🔍 pinch zoom & aerial view · 🗺️ six rooms expanded", "🌍 3D场景镜头统一 · 🔍 双指缩放·俯视视角 · 🗺️ 6个场景扩大", "🌍 3Dスポットのカメラ統一 · 🔍 ピンチズーム・俯瞰ビュー · 🗺️ 6スポット拡張"], it: [
-      ["7개 3D 장소 모두 카메라가 캐릭터 뒤를 부드럽게 따라와요.", "In all seven 3D rooms the camera now follows smoothly behind your character.", "7个3D场景的镜头都平滑跟随角色身后。", "7つの3Dスポットすべてで、カメラがキャラクターの後ろをなめらかに追いかけます。"],
-      ["두 손가락으로 가까이·멀리 확대하고, 위로 끌면 하늘에서 내려다보는 항공뷰가 돼요.", "Pinch to zoom in and out, and drag up for a top-down aerial view.", "双指可缩放远近，向上拖动即可切换俯视视角。", "2本指で寄る・引く、上へドラッグすると上空から見下ろす俯瞰ビューになります。"],
-      ["예배당·법당·한강·하와이·길바닥·화성 6개 장소가 2배 넓어지고 정원·가로등·먼 풍경을 더했어요.", "Six rooms (Chapel, Temple, Han River, Hawaii, Street, Mars) are twice as wide with yards, streetlights and distant views.", "礼拜堂·佛堂·汉江·夏威夷·街头·火星6个场景扩大2倍，并加入庭院、路灯和远景。", "礼拝堂・仏堂・漢江・ハワイ・路上・火星の6スポットを2倍に広げ、庭や街灯、遠景を加えました。"],
-    ] },
-    { ver: "v4.11.9", date: "2026.12.20", t: ["⛶ 전체화면 미니게임 화면 정리 · 📍 장소 전환 · 🌃 길바닥 밤하늘", "⛶ Fullscreen minigame layout fixed · 📍 switch rooms · 🌃 Street night sky", "⛶ 全屏小游戏画面整理 · 📍 切换地点 · 🌃 街头夜空", "⛶ 全画面ミニゲームの表示整理 · 📍 場所の切り替え · 🌃 路上の夜空"], it: [
-      ["전체화면에서 미니게임 결과가 버튼에 가려지던 문제를 고쳤어요.", "Fixed minigame results being hidden behind the buttons in fullscreen.", "修复全屏时小游戏结果被按钮遮挡的问题。", "全画面でミニゲームの結果がボタンに隠れていた問題を修正しました。"],
-      ["전체화면 왼쪽 위 📍 장소 ▾ 로 다른 장소로 바로 옮길 수 있어요.", "Tap 📍 Place ▾ at the top-left in fullscreen to jump to another room.", "全屏时点击左上角“📍 地点 ▾”即可切换到其他场景。", "全画面の左上「📍 場所 ▾」から別のスポットへすぐ移動できます。"],
-      ["길바닥 밤하늘에 별과 먼 마을 불빛을 채웠어요.", "The Street night sky now has stars and distant city lights.", "街头夜空增添了星星和远处的灯光。", "路上の夜空に星と遠くの街明かりを加えました。"],
-    ] },
-    { ver: "v4.11.8", date: "2026.12.20", t: ["🎮 조이스틱·카메라 부드럽게 · 📰 길바닥 눕기·큰절 · ⛶ 전체화면 개선", "🎮 Smoother joystick & camera · 📰 Street lie-down & bow · ⛶ fullscreen polish", "🎮 摇杆·镜头更顺滑 · 📰 街头躺下·叩首 · ⛶ 全屏优化", "🎮 スティック・カメラをなめらかに · 📰 路上で寝そべる・大礼 · ⛶ 全画面の改善"], it: [
-      ["트레이딩룸에서 조이스틱을 어느 방향으로 밀어도 카메라가 덜 흔들려요.", "Pushing the Trading room joystick in any direction no longer swings the camera.", "交易室中向任意方向推动摇杆，镜头不再乱转。", "トレードルームでスティックをどの方向に倒してもカメラが揺れにくくなりました。"],
-      ["길바닥 신문지 덮기는 길에 누워 자고, 🙏 구걸하기는 큰절을 해요.", "On Street, Newspaper blanket lies down to sleep and 🙏 Beg gives a deep bow.", "街头“盖报纸”会躺下睡觉，“🙏 乞讨”会行大礼。", "路上の「新聞紙をかぶる」は道に寝そべり、「🙏 物乞い」は深くお辞儀をします。"],
-      ["전체화면을 게임처럼 정리하고, NPC들이 주말에는 다른 이야기를 건네요.", "Fullscreen is now laid out like a game, and NPCs have weekend lines.", "全屏布局更像游戏，NPC在周末会说不一样的话。", "全画面をゲーム風に整え、NPCは週末に違う話しかけをしてきます。"],
-    ] },
-    { ver: "v4.11.7", date: "2026.12.20", t: ["🎨 새 로고 · 🏰 넓어진 트레이딩룸 · ❄️ 눈 날씨 · 🔙 뒤로가기 개선", "🎨 New logo · 🏰 bigger Trading room · ❄️ snow weather · 🔙 back button fix", "🎨 新标志 · 🏰 交易室扩大 · ❄️ 下雪天气 · 🔙 返回键改进", "🎨 新ロゴ · 🏰 広くなったトレードルーム · ❄️ 雪の天気 · 🔙 戻るボタン改善"], it: [
-      ["새 로고(라이브 링)로 앱 아이콘·공유 미리보기·워터마크를 모두 바꿨어요.", "New logo (Live Ring) across app icons, share previews and watermarks.", "全新标志（直播圆环）用于应用图标、分享预览和水印。", "新しいロゴ（ライブリング）をアプリアイコン・共有プレビュー・透かしに反映しました。"],
-      ["트레이딩룸이 2배 넓어지고 한강 쪽 테라스가 생겼어요.", "The Trading room is twice as wide with a terrace facing the Han River.", "交易室扩大2倍，汉江一侧新增露台。", "トレードルームが2倍広くなり、漢江側にテラスができました。"],
-      ["서울 실제 날씨에 맞춰 비·눈이 내리고, ❄️ 눈 버튼도 생겼어요.", "Rain and snow now follow Seoul's real weather, with a ❄️ snow button.", "根据首尔真实天气会下雨下雪，并新增❄️下雪按钮。", "ソウルの実際の天気に合わせて雨や雪が降り、❄️雪ボタンも追加しました。"],
-      ["뒤로가기와 급등 종목 15초 갱신으로 더 안정적으로 바뀌었어요.", "Back navigation is steadier, and top gainers refresh every 15 seconds.", "返回键更稳定，涨幅榜每15秒刷新。", "戻るの動きが安定し、急騰ランキングは15秒ごとに更新します。"],
-    ] },
-    { ver: "v4.11.6", date: "2026.12.20", t: ["🌃 창밖 한강 야경 · 🌃 창밖 뷰 보기 · 📷 카드 캡처", "🌃 Han River view outside the window · 🌃 Window view · 📷 card capture", "🌃 窗外汉江夜景 · 🌃 查看窗外 · 📷 卡片截图", "🌃 窓の外の漢江夜景 · 🌃 窓外ビュー · 📷 カード撮影"], it: [
-      ["트레이딩룸 창밖이 실제 한강 야경과 낮 풍경으로 바뀌고, 강물과 불빛이 살아 움직여요.", "The Trading room window now shows the real Han River by night and day, with shimmering water and lights.", "交易室窗外换成真实的汉江夜景和白天景色，江水和灯光会流动。", "トレードルームの窓の外が実際の漢江の夜景と昼景になり、川面や灯りが動きます。"],
-      ["시장이 오르면 불꽃놀이, 내리면 비가 내려요. 🌃 창밖 뷰 보기로 한강을 감상해요.", "Fireworks when the market rises, rain when it falls. Tap Window view to enjoy the river.", "行情上涨放烟花，下跌会下雨；点“🌃 查看窗外”欣赏汉江。", "相場が上がれば花火、下がれば雨。🌃 窓外ビューで漢江を眺められます。"],
-      ["홈 카드의 📷 버튼으로 카드만 깔끔하게 이미지로 저장·공유해요.", "Tap 📷 on a home card to save or share it as a clean image.", "点首页卡片的📷按钮，可将卡片保存或分享为图片。", "ホームカードの📷ボタンで、カードだけをきれいな画像にして保存・共有できます。"],
-    ] },
-    { ver: "v4.11.5", date: "2026.12.20", t: ["🌴 하와이 · 📦 길바닥 3D 장소 추가 — 총 7곳!", "🌴 Hawaii and 📦 Street 3D rooms added — seven in total!", "🌴 夏威夷 · 📦 街头 3D场景新增——共7处！", "🌴 ハワイ・📦 路上の3Dスポット追加 — 合計7か所！"], it: [
-      ["🌴 하와이 익절 해변 — 에메랄드 바다·파도·야자수·노을 바가 있어요.", "🌴 Hawaii take-profit beach — emerald sea, waves, palm trees and a sunset bar.", "🌴 夏威夷止盈海滩——碧绿大海、海浪、椰子树和日落酒吧。", "🌴 ハワイ利確ビーチ — エメラルドの海、波、ヤシの木、夕暮れのバー。"],
-      ["📦 길바닥 깡통촌 — 박스 집·가로등·길냥이가 있는 밤 골목이에요.", "📦 Street shanty alley — a night lane with box homes, streetlights and stray cats.", "📦 街头穷窝——有纸箱屋、路灯和流浪猫的夜晚小巷。", "📦 路上のドカン村 — 段ボールの家、街灯、野良猫がいる夜の路地。"],
-      ["🏄 서핑 파도 타기·💰 동전 줍기 미니게임이 새로 생겼어요.", "New minigames: 🏄 surf the waves and 💰 pick up coins.", "新增🏄冲浪和💰捡硬币小游戏。", "🏄波乗り・💰コイン拾いのミニゲームが新登場。"],
-      ["📍 장소 탭이 7곳으로 늘었어요.", "The 📍 Place tabs now cover seven rooms.", "📍 地点标签增至7处。", "📍 場所タブが7か所に増えました。"],
-    ] },
-    { ver: "v4.11.4", date: "2026.12.20", t: ["🎉 marketlive.kr 정식 오픈 · 🏛️ 3D 장소 업그레이드 · 🔠 글씨 크기", "🎉 marketlive.kr official launch · 🏛️ 3D rooms upgraded · 🔠 larger text", "🎉 marketlive.kr 正式上线 · 🏛️ 3D场景升级 · 🔠 字体加大", "🎉 marketlive.kr 正式オープン · 🏛️ 3Dスポット強化 · 🔠 文字サイズ"], it: [
-      ["공식 주소 https://marketlive.kr 로 정식 오픈했어요.", "We officially opened at https://marketlive.kr.", "正式启用官方网址 https://marketlive.kr 。", "公式アドレス https://marketlive.kr で正式オープンしました。"],
-      ["예배당 오르간 연주·종소리·촛불·한강 종이배·불꽃놀이가 더 화려해졌어요.", "Church organ, bells, candles, river paper boats and fireworks are now livelier.", "礼拜堂管风琴、钟声、烛光、汉江纸船和烟花更加精彩。", "礼拝堂のオルガン、鐘、ろうそく、漢江の紙の舟、花火が華やかになりました。"],
-      ["글씨를 한 단계 키우고, 시세 표시를 더 정확하고 알기 쉽게 다듬었어요.", "Text is one step larger, and quotes are shown more accurately and clearly.", "字体整体加大一档，行情显示更准确易懂。", "文字を一段階大きくし、相場表示をより正確で分かりやすく整えました。"],
-      ["설정에서 운영자에게 1초 메시지로 오류·제안을 보낼 수 있어요.", "You can send a quick message to the operator from Settings.", "可在设置中用“1秒消息”向运营者反馈错误或建议。", "設定から運営者へ1秒メッセージで不具合や提案を送れます。"],
-    ] },
-    { ver: "v4.11.3", date: "2026.12.20", t: ["🎆 한강 불꽃놀이 · 🎹 오르간 연주 · 🔔 아멘 종·촛불", "🎆 Han River fireworks · 🎹 organ music · 🔔 amen bell & candles", "🎆 汉江烟花 · 🎹 管风琴演奏 · 🔔 阿们钟·烛光", "🎆 漢江の花火 · 🎹 オルガン演奏 · 🔔 アーメンの鐘・ろうそく"], it: [
-      ["한강 불꽃놀이가 날씨와 상관없이 터져요.", "Han River fireworks now go off in any weather.", "汉江烟花不再受天气影响，都会绽放。", "漢江の花火は天気に関係なく上がります。"],
-      ["예배당 파이프오르간이 빛과 음표로 연주되고, 아멘 종·촛불·종이배·자판기에 3D 효과를 더했어요.", "The chapel organ plays with light and notes, and the bell, candles, paper boat and vending machine got 3D effects.", "礼拜堂管风琴以光影和音符演奏，钟、烛光、纸船和自动售货机都加入了3D效果。", "礼拝堂のパイプオルガンが光と音符で演奏し、鐘・ろうそく・紙の舟・自販機に3D演出を加えました。"],
-    ] },
-    { ver: "v4.11.2", date: "2026.12.20", t: ["🎁 출석 도장판 · ✉️ 문의·제안 한곳에 · 💬 1초 메시지 · 🧭 장소 탭 정리", "🎁 Attendance stamps · ✉️ one place for contact · 💬 quick message · 🧭 cleaner place tabs", "🎁 出勤集章 · ✉️ 咨询·建议集中 · 💬 1秒消息 · 🧭 地点标签整理", "🎁 出席スタンプ帳 · ✉️ お問い合わせを一か所に · 💬 1秒メッセージ · 🧭 場所タブ整理"], it: [
-      ["헤더의 🔥 N일 배지를 누르면 출석 도장판이 열리고, 연속 출석에 황금 선글라스·드래곤 펫 같은 보상이 있어요.", "Tap the 🔥 day badge in the header to see your stamp board, with rewards for streaks like golden sunglasses and a dragon pet.", "点顶部的🔥天数徽章可打开集章册，连续出席可获得金墨镜、龙宠物等奖励。", "ヘッダーの🔥日数バッジを押すと出席スタンプ帳が開き、連続出席で金のサングラスやドラゴンペットなどのご褒美があります。"],
-      ["문의·오류 제보·제안을 설정 한 곳에서 보낼 수 있어요.", "Send questions, bug reports and ideas from one place in Settings.", "咨询、报错和建议可在设置中一处提交。", "お問い合わせ・不具合報告・提案を設定の1か所から送れます。"],
-      ["📍 장소 탭이 모바일에서도 또렷하게 보이도록 정리했어요.", "The 📍 place tabs are now tidy and clear on mobile.", "📍 地点标签在手机上也清晰整齐。", "📍 場所タブがスマホでも見やすく整いました。"],
-    ] },
-    { ver: "v4.11.1", date: "2026.12.20", t: ["🌍 4개국어 · 🎨 새 아이콘 · 📜 뉴스 스크롤 유지 · 🙏 장소별 리액션", "🌍 four languages · 🎨 new icon · 📜 news scroll kept · 🙏 per-room reactions", "🌍 四种语言 · 🎨 新图标 · 📜 新闻滚动位置保持 · 🙏 场景专属表情", "🌍 4言語 · 🎨 新アイコン · 📜 ニュースのスクロール維持 · 🙏 場所ごとのリアクション"], it: [
-      ["한국어·영어·중국어·일본어를 그대로 쓸 수 있고, 저장된 언어가 없으면 한국어로 시작해요.", "Use Korean, English, Chinese or Japanese. With no saved language, the app starts in Korean.", "可使用韩语、英语、中文、日语；未保存语言时默认韩语。", "韓国語・英語・中国語・日本語がそのまま使え、保存された言語がなければ韓国語で始まります。"],
-      ["새 금색 앱 아이콘으로 통일했어요.", "A new gold app icon is used everywhere.", "统一使用新的金色应用图标。", "新しい金色のアプリアイコンに統一しました。"],
-      ["뉴스 목록을 내려 보다 탭을 눌러도 보던 위치를 그대로 지켜요.", "Switching news tabs no longer jumps back to the top.", "浏览新闻列表时切换标签，不再跳回顶部。", "ニュース一覧を下まで見てからタブを押しても、見ていた位置を保ちます。"],
-      ["3D 장소마다 전용 리액션(🙏 아멘·🌸 성불·📈 익절각 등)이 생기고 화면이 깔끔해졌어요.", "Each 3D room has its own reaction (🙏 Amen, 🌸 Buddha, 📈 take profit and more) and a cleaner layout.", "每个3D场景都有专属回应（🙏 阿们、🌸 成佛、📈 止盈等），界面更清爽。", "3Dスポットごとの専用リアクション（🙏 アーメン・🌸 成仏・📈 利確など）ができ、画面もすっきりしました。"],
-    ] },
-    { ver: "v4.11.0", date: "2026.12.20", t: ["🌐 함께 즐기는 3D 공간 · 🔙 뒤로가기 개선 · ❓ 물음표 정렬", "🌐 shared 3D rooms with others · 🔙 back button improved · ❓ help icon aligned", "🌐 可与他人同玩的3D场景 · 🔙 返回键改进 · ❓ 问号对齐", "🌐 みんなで楽しむ3D空間 · 🔙 戻るボタン改善 · ❓ ヘルプアイコン整列"], it: [
-      ["같은 3D 공간에 들어온 다른 접속자와 서로의 캐릭터·말풍선이 실시간으로 보여요.", "People in the same 3D room now see each other's characters and speech bubbles live.", "进入同一3D场景的其他用户可实时看到彼此的角色和气泡。", "同じ3D空間にいる他の利用者と、キャラクターや吹き出しがリアルタイムで見えます。"],
-      ["뒤로가기 한 번에 앱이 닫히지 않도록 더 안정적으로 고쳤어요.", "Back navigation is more reliable so one press no longer closes the app.", "返回键更稳定，不再按一下就关闭应用。", "戻るを1回押しただけでアプリが閉じないよう、より安定させました。"],
-      ["제목 옆 물음표 아이콘을 글자 가운데에 맞췄어요.", "Help icons sit at the vertical center of the title text.", "标题旁问号图标与文字居中对齐。", "タイトル横のヘルプアイコンを文字の中央に合わせました。"],
-    ] },
-    { ver: "v4.10.6", date: "2026.12.20", t: ["🐾 미니 펫 · 📣 NPC 떼창 · ✨ 별 오라 · 🔥 출석", "🐾 mini pets · 📣 NPC chorus · ✨ star aura · 🔥 attendance", "🐾 迷你宠物 · 📣 NPC齐喊 · ✨ 星之光环 · 🔥 出勤", "🐾 ミニペット · 📣 NPCの大合唱 · ✨ 星のオーラ · 🔥 出席"], it: [
-      ["코디에 미니 펫(황소·곰·시바견·로봇)을 추가했어요. 시장이 오르면 뛰고 내리면 웅크려요.", "New mini pets (bull, bear, Shiba, robot) in your outfit panel. They hop when the market rises and crouch when it falls.", "装扮里新增迷你宠物（牛、熊、柴犬、机器人），行情上涨会跳、下跌会蜷缩。", "コーデにミニペット（牛・クマ・柴犬・ロボ）を追加。相場が上がると跳ね、下がるとうずくまります。"],
-      ["리액션을 누르면 주변 NPC들이 함께 외쳐요.", "Tap a reaction and nearby NPCs shout along.", "按一下回应，周围的NPC会一起喊。", "リアクションを押すと、周りのNPCが一緒に叫びます。"],
-      ["미니게임을 깰수록 별과 오라가 늘고, 매일 출석하면 불꽃이 켜져요.", "More stars and a brighter aura as you clear minigames, plus a flame for visiting each day.", "通关小游戏越多，星星和光环越多；每天出席会点亮火焰。", "ミニゲームをクリアするほど星とオーラが増え、毎日出席すると炎が灯ります。"],
-      ["미니게임을 중간에 그만두는 그만하기 버튼을 넣었어요.", "A Stop button lets you quit a minigame at any time.", "新增“停止”按钮，可随时退出小游戏。", "ミニゲームを途中でやめられる「やめる」ボタンを追加しました。"],
-    ] },
-    { ver: "v4.10.5", date: "2026.12.20", t: ["⚡ 실시간 시세 더 빠르게 · [자동 | 수동] · 🖥️ 모니터 설정", "⚡ faster live quotes · [Auto | Manual] · 🖥️ monitor settings", "⚡ 实时行情更快 · [自动|手动] · 🖥️ 显示器设置", "⚡ リアルタイム相場を高速化 · [自動|手動] · 🖥️ モニター設定"], it: [
-      ["코인·해외 시세가 0.1초 단위로 거의 바로 반영돼요.", "Coin and overseas quotes now update almost instantly.", "币和海外行情几乎即时更新。", "コインや海外の相場がほぼ即時に反映されます。"],
-      ["설정에서 자동 갱신과 수동 갱신을 고를 수 있어요.", "Choose automatic or manual refresh in Settings.", "可在设置中选择自动或手动刷新。", "設定で自動更新か手動更新を選べます。"],
-      ["가격이 바뀔 때 은은하게 빛나요.", "Prices give a soft glow when they change.", "价格变动时会柔和地闪烁。", "価格が変わるとやわらかく光ります。"],
-      ["트레이딩룸 모니터에 원하는 종목을 직접 고를 수 있어요.", "Pick which items appear on the Trading room monitors.", "可自由选择交易室显示器上的股票。", "トレードルームのモニターに表示する銘柄を選べます。"],
-    ] },
-    { ver: "v4.10.4", date: "2026.12.20", t: ["💰 달러 기준 코인 시세 · 🌸 목탁 리듬 · ★ 이름표 별", "💰 coin quotes in dollars · 🌸 lotus rhythm · ★ stars by your name", "💰 美元计价币价 · 🌸 木鱼节奏 · ★ 名牌星星", "💰 ドル建てコイン相場 · 🌸 木魚リズム · ★ 名前の星"], it: [
-      ["코인을 원화와 달러 기준으로 오가며 볼 수 있어요.", "Switch coins between Korean won and US dollar quotes.", "币价可在韩元和美元之间切换查看。", "コインをウォン建てとドル建てで切り替えて見られます。"],
-      ["미니게임 버튼을 크게 키우고, 목탁 리듬은 연꽃이 겹칠 때 두드려요.", "Minigame buttons are bigger, and in the rhythm game you tap when the lotus flowers meet.", "小游戏按钮加大，木鱼节奏在莲花重叠时点击。", "ミニゲームのボタンを大きくし、木魚リズムは蓮の花が重なった時に押します。"],
-      ["미니게임 성공 개수만큼 내 이름표 위에 황금 별이 붙어요.", "Golden stars appear above your name for each minigame you clear.", "每通关一个小游戏，名牌上就多一颗金星。", "ミニゲームの成功数だけ、名前の上に金色の星が付きます。"],
-    ] },
-    { ver: "v4.10.3", date: "2026.12.20", t: ["🎮 미니게임 결과 정리 · 공간 순서", "🎮 cleaner minigame results · room order", "🎮 小游戏结果更清爽 · 场景顺序", "🎮 ミニゲーム結果の整理 · 場所の順番"], it: [
-      ["미니게임 결과가 3D 장면을 가리지 않게 아래쪽에 깔끔하게 보여요.", "Minigame results now sit neatly at the bottom without covering the 3D scene.", "小游戏结果显示在下方，不再遮挡3D画面。", "ミニゲームの結果は3D画面を隠さないよう下にきれいに表示されます。"],
-      ["공간 탭을 예배당·법당·트레이딩룸·화성·한강 순으로 정리했어요.", "Room tabs are ordered: Chapel, Temple, Trading room, Mars, Han River.", "场景标签顺序整理为礼拜堂·佛堂·交易室·火星·汉江。", "場所タブを礼拝堂・仏堂・トレードルーム・火星・漢江の順に整えました。"],
-    ] },
-    { ver: "v4.10.2", date: "2026.12.19", t: ["📢 공지사항·패치노트 · 💬 말풍선 · 📸 포토모드", "📢 notice & patch notes · 💬 speech bubbles · 📸 photo mode", "📢 公告·更新日志 · 💬 气泡 · 📸 拍照模式", "📢 お知らせ・パッチノート · 💬 吹き出し · 📸 フォトモード"], it: [
-      ["공지사항·패치노트 창이 생겨 업데이트 소식을 한눈에 볼 수 있어요.", "A Notice & patch notes window shows every update at a glance.", "新增公告·更新日志窗口，一目了然查看更新。", "お知らせ・パッチノートの画面ができ、更新情報を一目で見られます。"],
-      ["3D 캐릭터 머리 위에 말풍선을 띄울 수 있어요.", "Show a speech bubble above your 3D character.", "可在3D角色头顶显示气泡。", "3Dキャラクターの頭上に吹き出しを出せます。"],
-      ["캡처에 공간 이름과 실시간 시세를 넣는 포토모드를 더했어요.", "Photo mode adds the room name and live quotes to your captures.", "拍照模式会在截图中加入场景名和实时行情。", "撮影に場所の名前とリアルタイム相場を入れるフォトモードを追加しました。"],
-    ] },
-    { ver: "v4.10.1", date: "2026.12.19", t: ["🌌 5대 3D 장소와 미니게임 · 📅 2027 증시 캘린더", "🌌 five 3D rooms & minigames · 📅 2027 market calendar", "🌌 五大3D场景与小游戏 · 📅 2027股市日历", "🌌 5つの3Dスポットとミニゲーム · 📅 2027年相場カレンダー"], it: [
-      ["예배당·법당·트레이딩룸·한강·화성 5곳을 새로 꾸몄어요.", "Five rooms — Chapel, Temple, Trading room, Han River and Mars — are newly built.", "礼拜堂·佛堂·交易室·汉江·火星五处焕然一新。", "礼拝堂・仏堂・トレードルーム・漢江・火星の5スポットを新しく作りました。"],
-      ["장소마다 미니게임 5종이 있어요.", "Each room has five minigames to play.", "每个场景都有5种小游戏。", "各スポットに5種類のミニゲームがあります。"],
-      ["장중 날씨가 시장 흐름에 따라 바뀌고, 자유 카메라·조이스틱·코디를 쓸 수 있어요.", "In-game weather follows the market, with free camera, joystick and outfits.", "盘中天气随行情变化，并可使用自由镜头、摇杆和换装。", "場中の天気が相場に合わせて変わり、フリーカメラ・スティック・コーデが使えます。"],
-      ["2027년 증시 캘린더를 추가했어요.", "Added the 2027 market calendar.", "新增2027年股市日历。", "2027年の相場カレンダーを追加しました。"],
-    ] },
-    { ver: "v4.10.0", date: "2026.12.19", t: ["🏰 3D 펜트하우스 트레이딩룸", "🏰 3D penthouse Trading room", "🏰 3D顶层豪宅交易室", "🏰 3Dペントハウスのトレードルーム"], it: [
-      ["밤·낮을 오가며 6개 모니터에서 실시간 시세를 보고 한강 야경을 감상해요.", "Switch day and night, watch six monitors of live quotes and enjoy the Han River view.", "昼夜切换，在6个显示器看实时行情，欣赏汉江夜景。", "昼と夜を切り替え、6台のモニターで相場を見ながら漢江の夜景を楽しめます。"],
-      ["책상·침대·소파·미니바·창가를 누르면 캐릭터가 반응해요.", "Tap the desk, bed, sofa, mini bar or window and your character reacts.", "点击书桌、床、沙发、迷你吧或窗边，角色会有反应。", "机・ベッド・ソファ・ミニバー・窓辺を押すとキャラクターが反応します。"],
-      ["남·여 3D 캐릭터로 꾸미고 바닥을 눌러 걸어 다닐 수 있어요.", "Pick a male or female 3D character and tap the floor to walk around.", "可选择男女3D角色，点击地面随处走动。", "男女の3Dキャラクターを選び、床をタップして歩き回れます。"],
-    ] },
-    { ver: "v4.9.9p~q", date: "2026.12.19", t: ["🔍 청산 히트맵 확대 · 트레이딩룸 실시간 시세", "🔍 zoomable liquidation map · live Trading room quotes", "🔍 清算热力图放大 · 交易室实时行情", "🔍 清算ヒートマップの拡大 · トレードルームのリアルタイム相場"], it: [
-      ["청산 히트맵을 5분·15분·1시간 단위로 보고 가로로 확대·축소할 수 있어요.", "View the liquidation map by 5-minute, 15-minute or 1-hour steps and zoom horizontally.", "清算热力图可按5分钟、15分钟、1小时查看，并可横向缩放。", "清算ヒートマップを5分・15分・1時間単位で見られ、横にも拡大・縮小できます。"],
-      ["두 손가락으로 밀고, 캡처에도 배율이 반영돼요.", "Pan with two fingers; captures keep the zoom level.", "可双指拖动，截图也会保留缩放比例。", "2本指で動かせ、撮影にも拡大率が反映されます。"],
-      ["트레이딩룸 시세가 4초마다 새로 고쳐져요.", "Trading room quotes refresh every four seconds.", "交易室行情每4秒刷新。", "トレードルームの相場は4秒ごとに更新されます。"],
-    ] },
-    { ver: "v4.9.9a~k", date: "2026.12.19", t: ["🌙 주말·야간 해외 시세 · 📲 앱 설치 배너", "🌙 weekend & night overseas quotes · 📲 install banner", "🌙 周末·夜间海外行情 · 📲 安装横幅", "🌙 週末・夜間の海外相場 · 📲 アプリインストールバナー"], it: [
-      ["주말·야간에도 해외 주요 종목의 추정 시세 40종을 볼 수 있어요.", "See estimated quotes for 40 major overseas items even on weekends and at night.", "周末和夜间也能看到40种海外主要品种的估算行情。", "週末や夜間でも海外の主要40銘柄の推定相場を見られます。"],
-      ["종목별 기준(종가·09시·24h)을 배지로 알려줘요.", "A badge shows each item's basis: close, 9 a.m. or 24h.", "用徽章标明各品种的基准（收盘·09时·24h）。", "銘柄ごとの基準（終値・09時・24h）をバッジで示します。"],
-      ["홈에 앱 설치 배너와 카톡 설치 안내를 넣었어요.", "Added an install banner on Home and a KakaoTalk install guide.", "首页新增安装横幅和KakaoTalk安装指南。", "ホームにインストールバナーとKakaoTalkでのインストール案内を追加しました。"],
-    ] },
-    { ver: "v4.9.8", date: "2026.12.19", t: ["💥 거래소 종합 청산맵", "💥 exchange-wide liquidation map", "💥 交易所综合清算地图", "💥 取引所横断の清算マップ"], it: [
-      ["여러 거래소의 코인 청산 규모를 한 장의 히트맵으로 보여줘요.", "See coin liquidation volume across exchanges on one heatmap.", "把多家交易所的币清算规模集中在一张热力图上。", "複数の取引所のコイン清算額を1枚のヒートマップで示します。"],
-      ["24시간·3일·7일 기간과 캔들 표시를 골라 볼 수 있어요.", "Choose 24h, 3-day or 7-day ranges and overlay candles.", "可选择24小时、3天、7天周期，并叠加K线。", "24時間・3日・7日の期間とローソク足の表示を選べます。"],
-      ["기도 목록을 종교 중립적인 표현으로 다듬었어요.", "The prayer list now uses neutral wording.", "祈祷列表改用中性的表达。", "祈りのリストを宗教に偏らない表現に整えました。"],
-    ] },
-    { ver: "v4.9.0~v4.9.7", date: "2026.12.19", t: ["🏛️ 3D 기도성전·법당·한강 · 미장 히트맵 · PC 와이드 화면", "🏛️ 3D Chapel, Temple, Han River · US heatmap · wide PC layout", "🏛️ 3D礼拜堂·佛堂·汉江 · 美股热力图 · PC宽屏", "🏛️ 3D礼拝堂・仏堂・漢江 · 米国ヒートマップ · PCワイド画面"], it: [
-      ["PC 넓은 화면에 맞춘 대시보드와 당겨서 새로고침을 넣었어요.", "A dashboard built for wide PC screens, plus pull-to-refresh.", "新增适配PC宽屏的仪表盘和下拉刷新。", "PCの広い画面に合わせたダッシュボードと、引いて更新する操作を追加しました。"],
-      ["3D 기도성전을 조이스틱과 전체화면으로 돌아다닐 수 있어요.", "Walk around the 3D Chapel with a joystick and fullscreen.", "可用摇杆和全屏在3D礼拜堂里走动。", "3D礼拝堂をスティックと全画面で歩き回れます。"],
-      ["미국 시장을 섹터별 히트맵으로 보고, 주말 해외 추정가도 확인해요.", "View the US market by sector heatmap and weekend overseas estimates.", "以板块热力图查看美股，还能看周末海外估算价。", "米国市場をセクター別ヒートマップで見られ、週末の海外推定値も確認できます。"],
-      ["3D 법당·한강과 캐릭터 선택, 효과음을 더했어요.", "Added the 3D Temple and Han River, character choice and sound effects.", "新增3D佛堂·汉江、角色选择和音效。", "3D仏堂・漢江、キャラクター選択、効果音を追加しました。"],
-    ] },
-    { ver: "v4.8.x", date: "2026.12.18", t: ["🎡 개미놀이터 · 매매동향 · 캡처 공유 · ETF", "🎡 Ant Playground · trading trends · capture sharing · ETFs", "🎡 小散乐园 · 买卖动向 · 截图分享 · ETF", "🎡 アリの遊び場 · 売買動向 · 撮影共有 · ETF"], it: [
-      ["개미놀이터에 뇌동매매 브레이크·사주 투자운·기도매매 전광판이 생겼어요.", "Ant Playground now has a panic-trading brake, fortune reading and a prayer trading board.", "小散乐园新增冲动交易刹车、命理运势和祈祷交易看板。", "アリの遊び場に衝動買いのブレーキ、占い運勢、祈りの取引掲示板ができました。"],
-      ["알림, AI 증시 비서, 한강 수위, 김치프리미엄, 급등 상위 종목을 더했어요.", "Added alerts, the AI market assistant, Han River level, kimchi premium and top gainers.", "新增提醒、AI股市助手、汉江水位、泡菜溢价和涨幅榜。", "通知、AI相場アシスタント、漢江の水位、キムチプレミアム、急騰上位を追加しました。"],
-      ["공포·탐욕 지수, VIX, 투자자 매매동향과 시황 리포트를 볼 수 있어요.", "See the fear & greed index, VIX, investor flows and daily market reports.", "可查看恐惧与贪婪指数、VIX、投资者买卖动向和行情报告。", "恐怖・強欲指数、VIX、投資家の売買動向、相場レポートを見られます。"],
-      ["국내 ETF 1,199종, 달력형 경제 캘린더, 글씨 크기 설정을 추가했어요.", "Added 1,199 Korean ETFs, a calendar-style economic calendar and a text size setting.", "新增1,199只国内ETF、日历型经济日历和字体大小设置。", "国内ETF 1,199銘柄、カレンダー式の経済カレンダー、文字サイズ設定を追加しました。"],
-    ] },
-    { ver: "v4.7.0~v4.7.2", date: "2026.12.17~18", t: ["🏠 홈·실시간 전광판 · 경제 캘린더 · 기사 상세", "🏠 Home & live ticker · economic calendar · article view", "🏠 首页·实时行情板 · 经济日历 · 文章详情", "🏠 ホーム・リアルタイム掲示板 · 経済カレンダー · 記事詳細"], it: [
-      ["홈과 실시간 전광판, 글로벌 마켓 보드를 새로 꾸몄어요.", "A new Home, live ticker and global market board.", "重新设计了首页、实时行情板和全球市场看板。", "ホーム、リアルタイム掲示板、グローバルマーケットボードを新しくしました。"],
-      ["실시간 경제 캘린더와 화면별 캡처를 넣었어요.", "Added a live economic calendar and per-screen capture.", "新增实时经济日历和分画面截图。", "リアルタイムの経済カレンダーと画面ごとの撮影を追加しました。"],
-      ["기사 상세 보기와 반도체 탭을 추가했어요.", "Added full article view and a semiconductor tab.", "新增文章详情和半导体标签。", "記事の詳細表示と半導体タブを追加しました。"],
-    ] },
-    { ver: "v4.5.0~v4.6.0", date: "2026.12.17", t: ["🎨 차트 그리기·매물대 · AI 분석 · 증시 캘린더", "🎨 chart drawing & volume profile · AI analysis · market calendar", "🎨 图表画线·筹码分布 · AI分析 · 股市日历", "🎨 チャート描画・出来高分布 · AI分析 · 相場カレンダー"], it: [
-      ["차트에 추세선·수평선·피보나치·매물대를 그릴 수 있어요.", "Draw trend lines, horizontal lines, Fibonacci levels and volume profiles.", "可在图上绘制趋势线、水平线、斐波那契和筹码分布。", "チャートにトレンドライン、水平線、フィボナッチ、出来高分布を描けます。"],
-      ["AI 기술적 차트와 밸류에이션 분석을 볼 수 있어요.", "See AI technical chart and valuation analysis.", "可查看AI技术图表和估值分析。", "AIのテクニカルチャートとバリュエーション分析を見られます。"],
-      ["업비트·빗썸 전체 코인과 증시 캘린더 자동 수집을 더했어요.", "Added all Upbit and Bithumb coins and automatic calendar collection.", "新增Upbit·Bithumb全部币种和日历自动收集。", "Upbit・Bithumbの全コインと、相場カレンダーの自動収集を追加しました。"],
-    ] },
-    { ver: "v4.2.0~v4.4.0", date: "2026.12.16~17", t: ["📈 RSI·MACD · 실시간 뉴스 · 캡처 공유 · 4개국어", "📈 RSI & MACD · live news · capture sharing · four languages", "📈 RSI·MACD · 实时新闻 · 截图分享 · 四种语言", "📈 RSI・MACD · リアルタイムニュース · 撮影共有 · 4言語"], it: [
-      ["차트 아래에 RSI·MACD 지표와 전체화면 차트를 넣었어요.", "RSI and MACD indicators and a fullscreen chart below the chart.", "图表下方新增RSI·MACD指标和全屏图表。", "チャートの下にRSI・MACD指標と全画面チャートを追加しました。"],
-      ["실시간 경제 뉴스와 원클릭 캡처·단톡방 공유를 더했어요.", "Added live economic news, one-tap capture and group chat sharing.", "新增实时经济新闻、一键截图和群聊分享。", "リアルタイム経済ニュース、ワンタップ撮影、グループ共有を追加しました。"],
-      ["한국어·영어·중국어·일본어와 앱 설치를 지원해요.", "Supports Korean, English, Chinese, Japanese and app install.", "支持韩语、英语、中文、日语以及安装应用。", "韓国語・英語・中国語・日本語とアプリのインストールに対応しています。"],
-    ] },
-    { ver: "v4.0~v4.1", date: "2026.12.16", t: ["🚀 첫 정식 배포 — 실시간 시세 앱", "🚀 First public release — live market app", "🚀 首次正式发布 — 实时行情应用", "🚀 初の正式リリース — リアルタイム相場アプリ"], it: [
-      ["통합 검색, 기간별 차트, 관심종목, 다크·라이트 테마로 시작했어요.", "Started with unified search, period charts, a watchlist and dark/light themes.", "从统一搜索、周期图表、自选和深浅主题起步。", "統合検索、期間別チャート、お気に入り、ダーク・ライトテーマから始まりました。"],
-      ["2026년 11월 25일 실시간 시세 대시보드에서 출발한 마켓라이브의 첫 v4 버전이에요.", "MarketLive's first v4, grown from a live quote dashboard launched on 25 November 2026.", "这是MarketLive的首个v4版本，起源于2026年11月25日的实时行情仪表盘。", "2026年11月25日のリアルタイム相場ダッシュボードから始まったMarketLive初のv4です。"],
+    { ver: "v4.11.4", date: "2026.12.20", t: ["🎉 marketlive.kr 정식 오픈", "🎉 marketlive.kr is now open", "🎉 marketlive.kr 正式上线", "🎉 marketlive.kr 正式オープン"], it: [
+      ["공식 주소 https://marketlive.kr 로 정식 오픈했어요. 3D 기도성전·법당·한강 공간과 한국어·영어·중국어·일본어 4개국어를 지원해요.", "We officially opened at https://marketlive.kr — with 3D Chapel, Temple and Han River rooms, in Korean, English, Chinese and Japanese.", "正式启用官方网址 https://marketlive.kr 。设有 3D 祈祷圣殿·佛堂·汉江场景，支持韩语·英语·中文·日语四种语言。", "公式アドレス https://marketlive.kr で正式オープンしました。3D 祈祷聖殿・仏堂・漢江の空間と、韓国語・英語・中国語・日本語の4言語に対応しています。"],
     ] },
   ];
   function noticeReadVer() { try { return localStorage.getItem(NOTICE_LS) || ''; } catch (_) { return ''; } }
   function noticeUnread() { return noticeReadVer() !== NOTICE_LATEST; }
   function noticeSyncDots() {
     const un = noticeUnread();
-    const ids = ['noticeDot', 'noticeRowNew'];
+    /* v4.12.23 · 헷더 흫성기 제거 → 설정의 공지사항 행 + 알림(🔔) 버튼에 안 읽은 표시 연동 */
+    const ids = ['noticeDot', 'noticeRowNew', 'alertDot'];
     ids.forEach((id) => { const el = document.getElementById(id); if (el) el.hidden = !un; });
     const btn = document.getElementById('noticeBtn');
     if (btn) btn.classList.toggle('hasnew', un);
+    const ab = document.getElementById('alertBtn');
+    if (ab) ab.classList.toggle('hasnew', un);
   }
   function noticeRefreshLabels() {
     const btn = document.getElementById('noticeBtn');
@@ -4623,7 +4406,7 @@ window.__ML_SVG = function (name, cls, size) {
     const footBase = boxTop + boxH + 34;
     const H = Math.round(footBase + 44);
     const { cv, g } = capBase(W, H);
-    capBrandRow(g, W, PAD, 38, kstYmd() + ' ' + kstHM() + ' KST');
+    capBrandRow(g, W, PAD, 38, kstStamp());
     /* ⛪ 기도예배당 배지 */
     const badge = '⛪ ' + T('chTitle');
     g.font = '850 13px ' + FONT;
@@ -8986,7 +8769,7 @@ window.__ML_SVG = function (name, cls, size) {
   function spaceCardCanvas(snap, info) {
     const W = 432, PAD = 24, inner = W - PAD * 2, H = 640;
     const { cv, g } = capBase(W, H);
-    capBrandRow(g, W, PAD, 38, kstYmd() + ' ' + kstHM() + ' KST');
+    capBrandRow(g, W, PAD, 38, kstStamp());
     capGoldTitle(g, info.title || '', PAD, 78, 21, inner);
     const badge = String(info.badge || T('spCapBadge'));
     g.font = '850 10.5px ' + FONT;
@@ -23359,7 +23142,7 @@ window.__ML_SVG = function (name, cls, size) {
     const footBase = medTop + medH + 40;
     const H = Math.round(footBase + 44);
     const { cv, g } = capBase(W, H);
-    capBrandRow(g, W, PAD, 38, kstYmd() + ' ' + kstHM() + ' KST');
+    capBrandRow(g, W, PAD, 38, kstStamp());
     /* 📜 오늘의 말씀 배지 */
     g.font = '850 13px ' + FONT;
     const badge = '📜 ' + T('vsCapTitle');
@@ -23560,7 +23343,7 @@ window.__ML_SVG = function (name, cls, size) {
   function brakeBadgeCanvas(info) {
     const W = 432, PAD = 24, inner = W - PAD * 2, H = 620;
     const { cv, g } = capBase(W, H);
-    capBrandRow(g, W, PAD, 38, kstYmd() + ' ' + kstHM() + ' KST');
+    capBrandRow(g, W, PAD, 38, kstStamp());
     const head = '🛡️ ' + T('brBadgeT');
     g.font = '850 13px ' + FONT;
     const hw = g.measureText(head).width + 28;
@@ -24741,8 +24524,24 @@ window.__ML_SVG = function (name, cls, size) {
       ['calendar', 'alA4', 'alA4d'],
       ['brief', 'alA5', 'alA5d'],
     ];
+    const li = LI();
+    /* v4.12.23 · 🔔 알림 패널 맨 위 '중요 알림' — 다이어트된 핵심 공지를 바로 보고 탭하면 전체 공지사항이 열린다 */
+    const noticeColHtml = () => {
+      const rows = NOTICES.slice(0, 5).map((n, i) =>
+        '<button type="button" class="w480-al-nrow" data-alnotice="' + i + '">' +
+          '<span class="w480-al-ndate">' + esc(n.date) + '</span>' +
+          '<span class="w480-al-ntx"><b>' + esc(n.t[li] || n.t[0]) + '</b>' +
+            (n.it && n.it[0] ? '<small>' + esc(n.it[0][li] || n.it[0][0]) + '</small>' : '') + '</span>' +
+          (i === 0 && noticeUnread() ? '<em class="w480-al-nnew">' + esc(T('noticeNew')) + '</em>' : '') +
+        '</button>').join('');
+      return '<div class="w480-al-notice" id="alertNoticeBox">' +
+        '<div class="w480-al-nh"><b>📢 ' + esc(T('alNoticeTitle') || '중요 알림') + '</b><button type="button" class="w480-al-nmore" data-alnotice="all">' + esc(T('noticeRow') || '공지사항') + ' ›</button></div>' +
+        '<div class="w480-al-nlist">' + rows + '</div>' +
+        '</div>';
+    };
     const body = `
       <div class="w480-alset">
+        ${noticeColHtml()}
         <div class="w480-al-guide">
           <b>🔔 ${esc(T('alGuideT'))}</b>
           <p>${esc(T('alGuideB'))}</p>
@@ -24783,6 +24582,11 @@ window.__ML_SVG = function (name, cls, size) {
     const m = modal(body, { title: T('alTitle') });
     m.el.classList.add('w480-alset-wrap');
     const root = m.el.querySelector('.w480-alset');
+    /* v4.12.23 · 중요 알림 항목을 누르면 전체 공지사항 모달로 전환 */
+    root.querySelectorAll('[data-alnotice]').forEach((b) => b.addEventListener('click', () => {
+      m.close();
+      try { openNoticeModal(); } catch (_) {}
+    }));
     const pstat = root.querySelector('.w480-al-pstat');
 
     function paintPerm() {
@@ -26664,7 +26468,7 @@ window.__ML_SVG = function (name, cls, size) {
     mlMarkCanvas(g, PAD + 8, baseY - 5, 8.0, false);
     g.textAlign = 'left'; g.font = '650 9.5px ' + FONT; g.fillStyle = '#8a7a57';
     /* v4.12.18 · noStamp — 상단 헤더에 이미 시각이 있으면 푸터는 브랜드만(시각 중복 제거) */
-    g.fillText(T('brand') + (noStamp ? '' : ' · ' + kstYmd() + ' ' + kstHM() + ' KST'), PAD + 21, baseY);
+    g.fillText(T('brand') + (noStamp ? '' : ' · ' + kstStamp()), PAD + 21, baseY);
     g.textAlign = 'right';
     const ft = sjFit(g, '🌐 ' + url, W - PAD * 2 - 168, 13.5, 850, 9.5);
     g.font = '850 ' + ft.size + 'px ' + FONT; g.fillStyle = '#60A5FA';
@@ -26774,7 +26578,7 @@ window.__ML_SVG = function (name, cls, size) {
 
     const icon = '📊', title = '실시간 투자자 매매동향';
     const meta = [];
-    if (d.date) meta.push(d.date + ' 기준');
+    if (d.date) meta.push((/^\d{8}$/.test(String(d.date)) ? `${String(d.date).slice(0, 4)}.${String(d.date).slice(4, 6)}.${String(d.date).slice(6, 8)}` : String(d.date)) + ' 기준');
     if (d.badge) meta.push(d.badge);
     const sub = '(억원)' + (meta.length ? ' · ' + meta.join(' · ') : '');
     const rows = Array.isArray(d.rows) ? d.rows : [];
@@ -26802,7 +26606,7 @@ window.__ML_SVG = function (name, cls, size) {
 
     /* ── 헤더 계측 (브랜드 기준 y=38 · 제목 80 · 부제 102) ── */
     const HDR_BRAND_Y = 38, HDR_TITLE_Y = 80, HDR_SUB_Y = 102;
-    const timeTxt = kstYmd() + ' ' + kstHM() + ' KST';
+    const timeTxt = kstStamp();
     const subFit = fit(sub, inner, 11.5, 700, 8.5);
     const subInk = ink(700, subFit.size, subFit.text);
     let yCur = HDR_SUB_Y + subInk.d;                 /* 헤더 끝(잉크 하단) */
@@ -27046,11 +26850,15 @@ window.__ML_SVG = function (name, cls, size) {
     const cUp = '#ff6b7a', cDown = '#6aa8ff', cFlat = '#c9c1ad', cGold = '#f5c451';
     if (kind === 'hangang') {
       icon = '🌊'; title = T('hgTitle');
-      sub = (d.station || T('hgStation')) + ' · ' + T('asof') + ' ' + (d.time || kstHM());
+      const hgDate = d.date && /^\d{8}$/.test(String(d.date)) ? `${d.date.slice(0, 4)}.${d.date.slice(4, 6)}.${d.date.slice(6, 8)}` : kstDotYmd(d.at);
+      const hgTime = d.time || kstHM(d.at);
+      const hgAt = `${hgDate} ${hgTime} KST`;
+      sub = (d.station || T('hgStation')) + ' · ' + T('asof') + ' ' + hgAt;
       big = (isNum(d.temp) ? fmt(d.temp, 1) : '–') + '°C'; bigCol = '#7fd8ff';
       rows = [
         [T('hgStation'), d.station || '–', cGold],
-        ['기준 시각', d.time || kstHM(), cFlat],
+        ['기준 시각', hgAt, cFlat],
+        ['구분', '실시간 수온 · 하천 관측', cFlat],
         ['출처', d.src === 'ivl' ? 'ivl.is' : '마켓라이브 워커', cFlat],
       ];
       note = isNum(d.temp) ? T('hgLine', { v: fmt(d.temp, 1) }) : '';
@@ -27059,24 +26867,28 @@ window.__ML_SVG = function (name, cls, size) {
       icon = '₩'; title = T('kcTitle');
       const pr = isNum(d.premium) ? d.premium : NaN;
       const up = !(pr < 0);
-      sub = T(Math.abs(pr) < 0.05 ? 'kcPar' : up ? 'kcPrem' : 'kcRev');
+      const kcAt = kstStamp(d.at);
+      sub = '크립토 · 업비트·글로벌·원/달러 · 기준 ' + kcAt;
       big = isNum(pr) ? fmtPct(pr) : '–'; bigCol = isNum(pr) ? (pr > 0 ? cUp : pr < 0 ? cDown : cFlat) : cFlat;
       rows = [
         [T('kcUpbit'), isNum(d.krp) ? money(d.krp, 0) : '–', '#f7efdd'],
         [T('kcGlobal'), isNum(d.usd) ? '$' + fmt(d.usd, 0) : '–', '#f7efdd'],
         [T('kcFx'), isNum(d.fx) ? money(d.fx, 2) : '–', '#f7efdd'],
+        ['기준 시각', kcAt, cFlat],
       ];
       note = T('kcNote');
       footNote = 'market-live-kimchi';
     } else if (kind === 'fng') {
       icon = '😨'; title = '크립토 공포·탐욕';
       const v = isNum(d.v) ? d.v : NaN;
-      sub = 'alternative.me · ' + (d.ts ? String(d.ts) : kstHM());
+      const fngAt = d.tsMs ? kstStamp(d.tsMs) : (d.ts ? String(d.ts) : kstStamp());
+      sub = '크립토 · alternative.me · 기준 ' + fngAt;
       big = isNum(v) ? (String(Math.round(v)) + ' · ' + (d.label || '')) : '–';
       bigCol = d.col || (isNum(v) ? (v < 25 ? '#2f6ff6' : v < 45 ? '#3f9be0' : v < 55 ? '#8b95a7' : v < 75 ? '#f0a90b' : '#f6465d') : cFlat);
       rows = [
         ['지수 (0~100)', isNum(v) ? String(Math.round(v)) : '–', bigCol],
         ['구간', d.label || '–', bigCol],
+        ['기준 시각', fngAt, cFlat],
         ['출처', 'alternative.me · 공포탐욕지수', cFlat],
       ];
       note = isNum(v) ? ('지금 시장 심리는 "' + (d.label || '') + '" 구간이에요. 0에 가까우면 극단적 공포, 100에 가까우면 극단적 탐욕입니다.') : '';
@@ -27084,18 +26896,20 @@ window.__ML_SVG = function (name, cls, size) {
     } else if (kind === 'vix') {
       icon = '📉'; title = '증시 변동성 (VIX)';
       const pv = isNum(d.p) ? d.p : NaN;
-      sub = 'CBOE 변동성지수 · 0~40 구간';
+      const vixAt = kstStamp(d.at);
+      sub = '현물 지수 · CBOE 변동성지수 · 기준 ' + vixAt;
       big = isNum(pv) ? fmt(pv, 2) : '–';
       bigCol = d.cls === 'up' ? cUp : d.cls === 'down' ? cDown : cGold;
       rows = [
         ['현재 구간', d.zone || '–', bigCol],
         ['전일 대비', isNum(d.pc) ? ((d.pc > 0 ? '+' : '') + d.pc.toFixed(2) + '%') : '–', isNum(d.pc) ? (d.pc > 0 ? cUp : d.pc < 0 ? cDown : cFlat) : cFlat],
-        ['출처', 'CBOE · CNBC', cFlat],
+        ['기준 시각', vixAt, cFlat],
+        ['출처', 'CBOE · CNBC (현물 지수)', cFlat],
       ];
       note = isNum(pv) ? ('VIX ' + fmt(pv, 2) + ' — ' + (d.zone || '') + '. VIX가 갑자기 뛰면 시장이 불안해하고 있다는 신호예요.') : '';
       footNote = 'market-live-vix';
     } else {
-      icon = '📷'; title = '마켓라이브 캡처'; sub = kstYmd() + ' ' + kstHM() + ' KST'; big = '';
+      icon = '📷'; title = '마켓라이브 캡처'; sub = kstStamp(); big = '';
       footNote = 'market-live-card';
     }
     const rowH = 34;
@@ -27106,7 +26920,7 @@ window.__ML_SVG = function (name, cls, size) {
     const yc = 116 + bigH + rows.length * rowH;
     const H = Math.round(yc + (note ? 56 : 8) + 68);
     const { cv, g } = capBase(W, H);
-    capBrandRow(g, W, PAD, 38, kstYmd() + ' ' + kstHM() + ' KST');
+    capBrandRow(g, W, PAD, 38, kstStamp());
     capGoldTitle(g, icon + ' ' + title, PAD, 80, 25, inner - 6);
     g.textAlign = 'left'; g.font = '700 11.5px ' + FONT; g.fillStyle = '#b9ad93';
     g.fillText(sjFit(g, sub, inner, 11.5, 700, 8.5).text, PAD, 102);
