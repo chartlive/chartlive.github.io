@@ -47,8 +47,17 @@
   - 워커: 루트 `/:code` 라우트(`/s/:code` 와 공용 `shortLinkResponse`, `s.marketlive.kr` 호스트는 없는 코드도 처리) · `shortSave` 가 5분마다 `s.marketlive.kr/health` 프로브 → 연결 전엔 기존 `chartlive-proxy.chartlive.workers.dev/s/{code}` 반환, 연결 즉시 `https://s.marketlive.kr/{code}` 자동 전환(깨진 도메인 선전환 0).
   - Cloudflare Pages 프로젝트 **`marketlive-short`**(`shortlink-pages/_worker.js` → 워커 프록시, `/` → 302 marketlive.kr) + 커스텀 도메인 `s.marketlive.kr` 등록(현재 `initializing`). `marketlive.kr` 본체 DNS(가비아 NS·GitHub Pages A)는 **변경 없음**.
   - **가비아 DNS 추가 1줄**: `타입 CNAME` · `호스트 s` · `값 marketlive-short.pages.dev` · `TTL 600` (본체 A/NS 는 건드리지 않음). CNAME→workers.dev 직접 연결은 TLS 실패(HTTP 409/1001)라 Pages 프론트를 거친다.
+- **실측(라이브 검수 2026-12-22 06:51 KST, 커밋 `05a8404`)**
+  - `GET /report/daily?type=auto` → **`usclose` 2026-12-21**(`12.21 (월) 미장 마감 리포트`, `generatedAt 2026-12-22T06:45 KST`) · `type=latest` 동일 · `recent` `[usclose, us2, us1, uspre, close, pm, noon, pre]`.
+  - 지표 31개 100% `basis`·`tLabel`·`bkind` — 나스닥/S&P500/다우/나스닥100/필라델피아 반도체/VIX `현물 마감 · 12.21` / CFD 2종 `CFD 실시간 · 06:42 KST` / 엔비디아·마이크론 등 `정규장 마감 · 12.21` / 시간외 3종 `애프터마켓 · 06:45 KST` / 코스피·코스닥·삼성전자·SK하이닉스 `전일 마감 · 12.21` / 코스피200 야간선물 `야간 마감 · 05:00 KST` / 원·달러·달러인덱스·미 10년물·BTC `실시간 · 06:45 KST` / WTI `전일 종가 · 12.21`.
+  - 요약 `미 증시 (현물 정규장 마감 12.21): 다우 +0.45% …` · 본문 `미국 증시 (현물 정규장 마감 12.21)`·`시간외 시장 (정규장 → 애프터마켓) (애프터마켓 06:45 KST)` · 일정 `12.22 06:00 한국 한국 생산자물가지수`.
+  - 모달 390×844 — 지표 카드 12개 배지(현물 마감 12.21 · CFD 실시간 06:42 · 애프터마켓 06:45 …) 색 구분 close `rgb(251,191,36)` ↔ live `rgb(52,211,153)` · 카드 기준 줄 넘침 0(pageScroll=client 91/91, 카드 높이 90.1 균일) · 기준 줄 y≥변동줄 bottom · 헤더 `대상: 12.21(월) 미 정규장 마감 기준` + `발행 2026.12.22 06:45 KST · 자동 정리`.
+  - 홈 카드 `발행 12.22 06:45` + `발행 2026.12.22 06:45 KST · 대상 12.21(월) 미 정규장 마감 기준 · 자동 정리`(넘침 0, 269/269).
+  - 공유 PNG **1440×1890**(usclose) · **1440×1854**(uspre) — 상단 `발행 2026.12.22 06:45 KST` · 부제 `발행 … · 대상: … 기준` · 박스/행마다 배지 · 시간외 컬럼 `정규장 12.21` / `애프터마켓 06:45 KST` · 일정 칩 `12.22 06:00` · **텍스트 겹침 전수 0건**(같은 기준선 구간 교차 0) · `......` 0.
+  - 초단축 — `POST /s` → 코드 `uxpfhu`(연결 전 폴백 `chartlive-proxy…/s/uxpfhu`) · 워커 `/s/uxpfhu`·루트 `/uxpfhu` 봇 200 OG / 사람 302 · `marketlive-short.pages.dev/health` 200(v1.9.27) · `marketlive-short.pages.dev/uxpfhu` 봇 200 / 사람 302 · Pages `/` 302 `https://marketlive.kr/` · 알 수 없는 단일 경로 404 JSON 유지.
+  - DNS — `marketlive.kr` NS 가비아 3개 · A GitHub Pages 4개(변경 없음) · `s.marketlive.kr` NXDOMAIN(가비아 CNAME 추가 대기). Cloudflare Pages 커스텀 도메인 `s.marketlive.kr` 상태 `initializing`(CNAME 추가 시 자동 인증서 발급).
 - **버전 4.12.22** — `app.js` v4.12.22 · `v480_widgets.js` 4.12.22 · `v483_report.js` 4.12.22 · `sw.js` `ml-v4.12.22` · HTML/manifest `?v=4.12.22` · 공지 4개국어(v4.12.22 2줄) · **워커 v1.9.27 · `site 4.12.22`**.
-- **검수 `tests/verify_v41222.py`** — 로컬 **PASS __LOCAL_PASS__ · FAIL 0** · 라이브 **PASS __LIVE_PASS__ · FAIL 0**.
+- **검수 `tests/verify_v41222.py`** — 로컬 **PASS 82 · FAIL 0** · 라이브 **PASS 122 · FAIL 0**.
 
 ## v4.12.21 📊 매매동향 공유 카드 — 코스피·코스닥·코스피200 선물 3단 누적 선차트 + 글씨체 앱 기본 FONT 원복 (2026-12-21)
 

@@ -108,10 +108,9 @@ def http_json(url, timeout=90):
 def dns_json(name, typ):
     u = f"https://cloudflare-dns.com/dns-query?name={name}&type={typ}"
     try:
-        st, h, b = http_get(u, timeout=15)
-        if st != 200:
-            return {"Status": -1, "Answer": []}
-        d = json.loads(b.decode("utf-8"))
+        req = urllib.request.Request(u, headers={"accept": "application/dns-json", "user-agent": "Mozilla/5.0 (compatible; marketlive-verify)"})
+        with urllib.request.urlopen(req, timeout=15) as r:
+            d = json.loads(r.read().decode("utf-8"))
         return {"Status": d.get("Status"), "Answer": [a.get("data") for a in (d.get("Answer") or [])]}
     except Exception as e:
         return {"Status": -1, "Answer": [], "err": str(e)}
