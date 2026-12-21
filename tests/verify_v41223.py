@@ -424,6 +424,8 @@ async def mobile_runtime(p, base, tag, is_live):
         pass
     await pg.evaluate("() => { const m = document.querySelector('#main'); if (m) m.scrollTop = 0; window.scrollTo(0, 0); }")
     await pg.wait_for_timeout(500)
+    await dismiss_transient(pg)
+    await pg.wait_for_timeout(150)
     await shot(pg, os.path.join(OUT, f"v41223-{'live' if is_live else 'local'}-home-mob.png"))
 
     # ── 🔔 알림 패널: 중요 알림 5건 + NEW 점
@@ -555,12 +557,11 @@ async def mobile_runtime(p, base, tag, is_live):
     # ── P2-4 채권 만기순 + P1-3 ETF NAV 기준일
     bonds = await pg.evaluate("() => ITEMS.filter(x => x.cat === 'bond').map(x => x.id)")
     check(f"[{tag}·모바일] P2-4 채권 탭 만기순 — us3m→us2y→us5y→us10y→us30y", bonds[:5] == ["us3m", "us2y", "us5y", "us10y", "us30y"], bonds)
-    await pg.evaluate("() => { try { selectTab('fut'); } catch (_) {} }")
-    await pg.wait_for_timeout(600)
-    bond_ui = await pg.evaluate("""() => { try { const t = document.querySelector('#list'); const s = document.querySelector('[data-bondtab]'); return ''; } catch (_) { return ''; } }""")
-    # 채권 탭은 선물 탭 안 '국채' 그룹 — 화면 스크린샷용으로 해당 위치까지 스크롤
-    await pg.evaluate("() => { try { const el = [...document.querySelectorAll('#list .row')].find(r => /미국채 3개월/.test(r.innerText)); if (el) el.scrollIntoView({ block: 'center' }); } catch (_) {} }")
-    await pg.wait_for_timeout(500)
+    await pg.evaluate("() => { try { selectTab('bond'); } catch (_) {} }")
+    await pg.wait_for_timeout(900)
+    bond_ui = await pg.evaluate("""() => [...document.querySelectorAll('#list .row .r-name')].slice(0, 6).map(e => e.innerText.replace(/\\n/g, ' ').trim())""")
+    check(f"[{tag}·모바일] P2-4 채권 탭 화면 순서 — 미국채 3개월 → 2년 → 5년 → 10년 → 30년",
+          len(bond_ui) >= 5 and all(x in bond_ui[i] for i, x in enumerate(["3개월", "2년", "5년", "10년", "30년"])), bond_ui)
     await shot(pg, os.path.join(OUT, f"v41223-{'live' if is_live else 'local'}-bond-order.png"))
 
     await pg.evaluate("() => { try { selectTab('etf'); } catch (_) {} }")
