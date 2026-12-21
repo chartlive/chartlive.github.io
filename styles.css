@@ -1947,6 +1947,8 @@ main{
 
 /* ═════════ v4.8.29 · 🏢 주식 전용 뷰 (국장·미장) ═════════ */
 .badge.kosdaq{ color:#2fa58f; border-color:rgba(47,165,143,.36); background:rgba(47,165,143,.11); }
+/* v4.12.3 · NXT(넥스트레이드) 프리·애프터 배지 — 차트의 nxt 색(#8b5cf6)과 통일 */
+.badge.nxt{ color:#8b5cf6; border-color:rgba(139,92,246,.35); background:rgba(139,92,246,.1); }
 .stkview{ padding-bottom:4px; }
 .stkbar{ padding-top:8px; padding-bottom:0; }
 .stkbar + .etfbar{ padding-top:6px; }
@@ -2868,12 +2870,15 @@ main{
 /* v4.10.2 · 📢 공지 버튼이 늘어도 390px 헤더에서 브랜드가 잘리지 않게 */
 @media (max-width:460px){
   .hdr-row{ gap:4px; }
-  .hdr-tools .noticebtn{ width:26px; height:30px; font-size:15px; }
+  .hdr-tools .icon-btn{ width:29px; height:32px; }
+  .hdr-tools .noticebtn{ width:24px; height:30px; font-size:15px; }
   .hdr-tools .noticebtn .noticedot{ top:2px; right:3px; width:7px; height:7px; }
   .clock{ margin-right:0; }
   .clock em{ display:none; }
   .brand-name{ font-size:15px; letter-spacing:-.6px; }
-  .hdr-tools{ gap:0; }
+  /* v4.12.3 · 헤더 아이콘 사이 최소 3px 여백 — 390px 가로 넘침 0 유지(버튼 폭·언어 버튼 여백으로 상쇄) */
+  .hdr-tools{ gap:3px; }
+  .langbtn{ padding:0 5px; }
 }
 
 /* ══════════════════════════════════════════════════════════════════

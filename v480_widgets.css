@@ -774,7 +774,9 @@ canvas.w480-pr-fx{ position:fixed; inset:0; width:100vw; height:100vh; pointer-e
 }
 .w480-pr-churchbar{ display:flex; align-items:center; gap:8px; padding:8px 10px 7px; min-width:0; }
 .w480-pr-churchttl{ flex:0 0 auto; font-size:12px; font-weight:900; color:#f7d98f; letter-spacing:-.2px; text-shadow:0 0 12px rgba(255,200,90,.35); white-space:nowrap; }
-.w480-pr-churchsub{ flex:1 1 0; min-width:0; font-size:10px; font-weight:700; color:rgba(244,231,200,.52); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.w480-pr-churchsub{ flex:1 1 0; min-width:0; font-size:10px; font-weight:700; color:rgba(244,231,200,.52); overflow:visible; text-overflow:clip; white-space:normal; line-height:1.25; word-break:keep-all; }
+/* v4.12.3 · 개미놀이터 부제 잘림 완화 — 두 줄까지 줄바꿈 허용(말줄임 최소화) */
+.w480-hd-t small.w480-pr-sub{ white-space:normal; overflow:visible; text-overflow:clip; line-height:1.3; word-break:keep-all; }
 .w480-pr-fsbtn{
   flex:0 0 auto; height:28px; padding:0 10px; border-radius:9px; white-space:nowrap;
   border:1px solid rgba(241,196,90,.42); background:rgba(255,205,110,.10); color:#f7d98f;
@@ -2205,3 +2207,52 @@ html.acon-lock, html.acon-lock body{ overflow:hidden; }
   border:1px solid rgba(255,214,130,.5); box-shadow:0 14px 34px rgba(0,0,0,.62);
   -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
 }
+
+/* ══════════════════════════════════════════════════════════════════
+   v4.12.3 · 🧭 개미 놀이터 상단 슬림화 — 장소 2줄(7탭)+📍장소 줄 → [📍 예배당 ▾] 1줄 드롭다운
+   · 긴 부제·도구 라벨 숨김으로 헤더 행 슬림화 · 카드 상단 여백 축소
+   · 390×844 첫 화면에서 말풍선 + ✨ 행동 버튼까지 보이게
+   ══════════════════════════════════════════════════════════════════ */
+.w480-pr{ padding-top:9px; padding-bottom:10px; }
+.w480-pr > .w480-hd{ gap:7px; }
+.w480-sp-world .w480-sp-bar{ position:relative; z-index:30; padding-top:5px; padding-bottom:5px; gap:4px; row-gap:4px; }
+.w480-sp-world .w480-pr-churchsub{ display:none !important; }
+.w480-sp-world .w480-sp-tool-lb{ display:none !important; }
+.w480-sp-world .w480-sp-tools{ padding:0 2px; align-items:center; }
+.w480-sp-world .w480-sp-tool{ min-width:0; }
+.w480-sp-world .w480-sp-tool .w480-sp-help,
+.w480-sp-world .w480-sp-tool .w480-pr-fsbtn,
+.w480-sp-world .w480-sp-tool .w480-pr-mutebtn{ height:24px; min-height:24px; padding:0 7px; }
+.w480-sp-world .w480-sp-row1{ min-height:24px; gap:5px; }
+.w480-sp-world .w480-sp-row2{ min-height:32px; gap:5px; }
+.w480-sp-world .w480-sp-row2 .w480-sp-hbtn{ height:30px; padding:0 8px; }
+.w480-sp-world .w480-sp-placelb{
+  display:inline-flex; align-items:center; justify-content:center; gap:4px;
+  flex:1 1 auto; min-width:0; height:32px; padding:0 10px; border-radius:10px;
+  font-size:12px; font-weight:900; letter-spacing:-.3px; color:#ffe7b0;
+  background:rgba(255,205,110,.12); border:1px solid rgba(241,196,90,.5);
+  box-shadow:inset 0 1px 0 rgba(255,232,170,.08); cursor:pointer;
+}
+.w480-sp-world .w480-sp-placelb .w480-sp-placetxt{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.w480-sp-world .w480-sp-placelb .w480-sp-placaret{ display:inline-block; font-style:normal; font-size:10px; line-height:1; margin-left:1px; transition:transform .16s ease; }
+.w480-sp-world .w480-sp-placelb[aria-expanded="true"]{ color:#1a1206; background:linear-gradient(120deg, #ffe08a, #f0b94a); border-color:rgba(255,236,180,.9); box-shadow:0 0 12px rgba(245,196,81,.28); }
+.w480-sp-world .w480-sp-placelb[aria-expanded="true"] .w480-sp-placaret{ transform:rotate(180deg); }
+.w480-sp-world .w480-sp-placelb:active{ transform:scale(.98); }
+/* 7개 공간 목록 — 평소엔 숨고, [📍 예배당 ▾] 탭하면 바 아래 팝오버로 (전체화면 포함) */
+.w480-sp-world .w480-sp-tabs{ display:none; }
+.w480-sp-world.sp-tabs-open .w480-sp-tabs{
+  display:grid; position:absolute; left:8px; right:8px; top:calc(100% + 4px); z-index:80;
+  padding:8px; border-radius:14px; gap:4px;
+  grid-template-columns:repeat(12, minmax(0,1fr));
+  background:linear-gradient(180deg, rgba(18,14,30,.97), rgba(9,7,18,.98));
+  border:1px solid rgba(255,214,130,.5); box-shadow:0 14px 34px rgba(0,0,0,.62);
+  -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
+}
+.w480-sp-world.sp-tabs-open .w480-sp-tabs button{ grid-column:span 3; width:100%; height:36px; padding:0 4px; font-size:11px; }
+.w480-sp-world.sp-tabs-open .w480-sp-tabs button:nth-child(n+5){ grid-column:span 4; }
+.w480-sp-world.sp-tabs-open .w480-sp-tabs button.on{ color:#1a1206; background:linear-gradient(120deg, #ffe08a, #f0b94a); border-color:rgba(255,236,180,.95); box-shadow:0 0 12px rgba(245,196,81,.28); }
+/* 전체화면에선 한 단계 더 얇게 */
+.w480-sp-world.fs .w480-sp-bar{ padding-top:calc(5px + env(safe-area-inset-top, 0px)); padding-bottom:5px; }
+.w480-sp-world.fs .w480-sp-row2{ min-height:28px; }
+.w480-sp-world.fs .w480-sp-placelb{ height:28px; font-size:11px; }
+.w480-sp-world.fs .w480-sp-row2 .w480-sp-hbtn{ height:28px; padding:0 8px; }

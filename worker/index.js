@@ -742,6 +742,8 @@ async function coinTickers(ex) {
    ─ 30초 캐시(메모리 + Cache API). 실패하면 직전 성공값(10분) 유지.
    ═══════════════════════════════════════════════════════════════ */
 const INV_CAL_URL = 'https://kr.investing.com/economic-calendar';
+/* v1.9.22 · 페이지 __NEXT_DATA__ 가 SSR 빈 객체({})로 오는 경우가 잦아(장전 parse fail) 실제 이벤트 XHR API 를 1순위로 쓴다 */
+const INV_CAL_API = 'https://kr.investing.com/economic-calendar/Service/getCalendarFilteredData';
 const INV_CAL_TTL = 30000;
 const INV_IMP = { '1': 'Low', '2': 'Medium', '3': 'High' };
 let invCalMem = null;      // isolate 메모리 캐시 30초
@@ -774,10 +776,93 @@ function invCalShape(e) {
   };
 }
 
+/* v1.9.22 · 인베스팅 캘린더 AJAX 응답(HTML 표) 파서 — 이전·예상·실제·중요도·국가·통화 */
+function invCalText(s) {
+  return String(s || '')
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&nbsp;/gi, ' ').replace(/&amp;/gi, '&').replace(/&lt;/gi, '<').replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"').replace(/&#39;/gi, "'").replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n))
+    .replace(/&[a-z]+;/gi, ' ')
+    .replace(/\s+/g, ' ').trim();
+}
+function invCalPeriodSplit(name) {
+  const raw = String(name || '').replace(/\s+/g, ' ').trim();
+  const m = /^(.*?)\s*\(([0-9]{1,4}\s*(?:월|분기|년|주|개월)|[1-4]\s*분기|Q[1-4]|[0-9]{4}\s*년?)\)$/.exec(raw);
+  if (m && m[1].trim()) return { event: m[1].trim(), period: '(' + m[2].replace(/\s+/g, '') + ')' };
+  return { event: raw, period: '' };
+}
+function invCalParseHtml(html) {
+  const events = [];
+  const rows = String(html || '').match(/<tr[^>]*id="eventRowId_\d+"[\s\S]*?<\/tr>/g) || [];
+  for (const row of rows) {
+    const dtm = /data-event-datetime="(\d{4})\/(\d{2})\/(\d{2})\s+(\d{2}):(\d{2})/.exec(row);
+    if (!dtm) continue;
+    const date = dtm[1] + '-' + dtm[2] + '-' + dtm[3];
+    const time = dtm[4] + ':' + dtm[5];
+    const ts = Date.parse(date + 'T' + time + ':00+09:00');
+    if (!isFinite(ts)) continue;
+    const flag = /<td[^>]*class="[^"]*flagCur[^"]*"[^>]*>([\s\S]*?)<\/td>/.exec(row);
+    const flagHtml = flag ? flag[1] : '';
+    const ctry = /title="([^"]*)"/.exec(flagHtml);
+    const currency = (invCalText(flagHtml).match(/[A-Z]{3}/) || [''])[0];
+    const country = ctry ? invCalText(ctry[1]) : '';
+    const sent = /<td[^>]*class="[^"]*sentiment[^"]*"[^>]*>([\s\S]*?)<\/td>/.exec(row);
+    const sentHtml = sent ? sent[1] : '';
+    const key = /data-img_key="bull([1-3])"/.exec(sentHtml);
+    const fullN = (sentHtml.match(/grayFullBullishIcon/g) || []).length;
+    const impN = key ? +key[1] : Math.max(1, Math.min(3, fullN || 1));
+    const importance = INV_IMP[String(impN)] || 'Low';
+    const evTd = /<td[^>]*class="[^"]*left event[^"]*"[^>]*>([\s\S]*?)<\/td>/.exec(row);
+    const evHtml = evTd ? evTd[1] : '';
+    const aM = /<a[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/.exec(evHtml);
+    const rawName = invCalText(aM ? aM[2] : evHtml);
+    if (!rawName) continue;
+    const np = invCalPeriodSplit(rawName);
+    const actM = /<td[^>]*class="([^"]*)"[^>]*id="eventActual_\d+"[^>]*>([\s\S]*?)<\/td>/.exec(row);
+    const actual = actM ? invCalText(actM[2]) : '';
+    const actCls = actM ? actM[1] : '';
+    const actualColor = /greenFont/.test(actCls) ? 'green' : (/redFont/.test(actCls) ? 'red' : '');
+    const fcM = /<td[^>]*id="eventForecast_\d+"[^>]*>([\s\S]*?)<\/td>/.exec(row);
+    const prM = /<td[^>]*id="eventPrevious_\d+"[^>]*>([\s\S]*?)<\/td>/.exec(row);
+    const forecast = fcM ? invCalText(fcM[1]) : '';
+    const previous = prM ? invCalText(prM[1]) : '';
+    const path = (aM && aM[1]) ? aM[1] : '';
+    events.push({
+      date, time, ts, currency, country,
+      importance, imp: impN,
+      event: np.event, eventLong: np.event, period: np.period,
+      previous, forecast, actual, actualColor, revisedFrom: '', unit: '',
+      speech: false, path,
+    });
+  }
+  return events;
+}
+/* 예전 경로 — 페이지 HTML 의 __NEXT_DATA__ (AJAX 가 실패할 때만 폴백) */
+function invCalFromNext(html) {
+  const events = [];
+  const m = String(html || '').match(/<script id="__NEXT_DATA__" type="application\/json">([\s\S]*?)<\/script>/);
+  if (!m) return events;
+  try {
+    const j = JSON.parse(m[1]);
+    const byDate = j && j.props && j.props.pageProps && j.props.pageProps.state
+      && j.props.pageProps.state.economicCalendarStore
+      && j.props.pageProps.state.economicCalendarStore.calendarEventsByDate;
+    if (byDate && typeof byDate === 'object') {
+      for (const k of Object.keys(byDate)) {
+        for (const e of (Array.isArray(byDate[k]) ? byDate[k] : [])) {
+          const x = invCalShape(e);
+          if (x && x.event) events.push(x);
+        }
+      }
+    }
+  } catch (_) {}
+  return events;
+}
+
 async function investingCalendar() {
   const now = Date.now();
   if (invCalMem && now - invCalMem.t < INV_CAL_TTL) return invCalMem.d;
-  const ck = new Request('https://investing-cache.internal/calendar-v1');
+  const ck = new Request('https://investing-cache.internal/calendar-v2');
   const cache = caches.default;
   try {
     const hit = await cache.match(ck);
@@ -786,45 +871,53 @@ async function investingCalendar() {
       if (d && d.ok && now - num(d.ts) < INV_CAL_TTL) { invCalMem = { t: now, d }; return d; }
     }
   } catch (_) {}
-  let html = '';
+  const today = invCalKstYmd(now);
+  let events = [];
   let status = 0;
+  let src = 'ajax';
+  /* 1순위 · AJAX getCalendarFilteredData — 오늘 하루 전체 국가 이벤트 HTML */
   try {
-    const r = await fetch(INV_CAL_URL, {
+    const body = new URLSearchParams();
+    body.set('dateFrom', today); body.set('dateTo', today);
+    body.set('timeZone', '88'); body.set('timeFilter', 'timeRemain');
+    body.set('currentTab', 'custom'); body.set('limit_from', '0');
+    const r = await fetch(INV_CAL_API, {
+      method: 'POST',
       headers: {
-        'user-agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',
-        accept: 'text/html,application/xhtml+xml',
+        'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+        'accept': 'application/json, text/javascript, */*; q=0.01',
+        'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
+        'x-requested-with': 'XMLHttpRequest',
+        'referer': INV_CAL_URL,
         'accept-language': 'ko-KR,ko;q=0.9,en;q=0.8',
       },
+      body: body.toString(),
     });
     status = r.status;
-    if (r.ok) html = await r.text();
-  } catch (_) { status = 0; }
-
-  let events = [];
-  if (html) {
-    const m = html.match(/<script id="__NEXT_DATA__" type="application\/json">([\s\S]*?)<\/script>/);
-    if (m) {
-      try {
-        const j = JSON.parse(m[1]);
-        const byDate = j && j.props && j.props.pageProps && j.props.pageProps.state
-          && j.props.pageProps.state.economicCalendarStore
-          && j.props.pageProps.state.economicCalendarStore.calendarEventsByDate;
-        if (byDate && typeof byDate === 'object') {
-          for (const k of Object.keys(byDate)) {
-            for (const e of (Array.isArray(byDate[k]) ? byDate[k] : [])) {
-              const x = invCalShape(e);
-              if (x && x.event) events.push(x);
-            }
-          }
-        }
-      } catch (_) {}
+    if (r.ok) {
+      const j = await r.json();
+      if (j && typeof j.data === 'string' && j.data) events = invCalParseHtml(j.data);
     }
+  } catch (_) {}
+  /* 2순위(폴백) · 페이지 HTML __NEXT_DATA__ */
+  if (!events.length) {
+    try {
+      const r = await fetch(INV_CAL_URL, {
+        headers: {
+          'user-agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',
+          accept: 'text/html,application/xhtml+xml',
+          'accept-language': 'ko-KR,ko;q=0.9,en;q=0.8',
+        },
+      });
+      if (!status) status = r.status;
+      if (r.ok) { events = invCalFromNext(await r.text()); if (events.length) src = 'next'; }
+    } catch (_) {}
   }
 
   if (events.length) {
     events.sort((a, b) => a.ts - b.ts || b.imp - a.imp);
     const d = {
-      ok: true, src: 'investing', url: INV_CAL_URL, ts: now, status,
+      ok: true, src: 'investing', via: src, url: INV_CAL_URL, ts: now, status, date: today,
       updated: new Date(now).toISOString(), count: events.length,
       fired: events.filter((e) => e.actual).length, events,
     };
@@ -838,7 +931,11 @@ async function investingCalendar() {
     return d;
   }
   if (invCalLast && now - invCalLast.ts < 10 * 60 * 1000) return Object.assign({}, invCalLast, { stale: true, status });
-  return { ok: false, src: 'investing', status, ts: now, error: html ? 'parse fail' : 'fetch fail', events: [] };
+  return { ok: false, src: 'investing', status, ts: now, error: status ? 'parse fail' : 'fetch fail', date: today, events: [] };
+}
+function invCalKstYmd(now) {
+  const d = new Date((now || Date.now()) + 9 * 3600 * 1000);
+  return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate());
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -2125,10 +2222,16 @@ function futFinalWindow(p) {
   return mins > 15 * 60 + 45 && mins <= 17 * 60 + 30;
 }
 /* v4.8.31b · KV 다이어트 — 장중 5분 꺾은선은 Edge Cache + 메모리(fut_intra_v2:{YYYYMMDD}) 에만 누적 */
+/* v1.9.22 · 선물 장중 수급이 개장 직후 네이버에서 전부 0으로 오면 점으로 남기지 않는다 */
+function futPtZero(x) {
+  const a = num(x && x.p), b = num(x && x.f), c = num(x && x.o);
+  return !((isFinite(a) && a !== 0) || (isFinite(b) && b !== 0) || (isFinite(c) && c !== 0));
+}
 async function futIntradayState(env, ymd) {
   let st = null;
   try { st = await edgeGetJsonAny(FUT_INTRA_PREFIX + ymd); } catch (_) {}
-  return st && Array.isArray(st.pts) ? st : { date: ymd, pts: [], at: 0 };
+  if (st && Array.isArray(st.pts)) { st.pts = st.pts.filter((x) => !futPtZero(x)); return st; }
+  return { date: ymd, pts: [], at: 0 };
 }
 /* 장중일 때만 오늘 점을 누적 — 5분 버킷 단위, 같은 버킷은 값이 바뀔 때만 교체.
    v4.8.22 · 장 마감 확정 구간(평일 15:45~17:30)에는 15:45 최종 확정점을 갱신하고, 그 밖에는 그대로 유지 */
@@ -2137,6 +2240,7 @@ async function futIntradayUpdate(env, nv) {
   const today = p.ymd;
   const st = await futIntradayState(env, today);
   if (!nv || nv.d !== today) return st;
+  if (futPtZero(nv)) return st;          /* v1.9.22 · 전부 0값(개장 직후 미수집)은 누적하지 않는다 */
   const mins = p.date.getUTCHours() * 60 + p.date.getUTCMinutes();
   if (futIntraWindow(p)) {
     const b = Math.floor(mins / 5) * 5;
@@ -2689,6 +2793,36 @@ async function naverUpFallback(marketType, limit) {
   }
   out.sort((a, b) => num(b.krx.changeRate) - num(a.krx.changeRate));
   return out;
+}
+
+/* v1.9.22 · 장전 등으로 급등 랭킹이 비면 시총 상위 100종목(직전 거래일 등락률)으로 대체 순위를 만든다 */
+async function naverUpPrevFallback(marketType, limit) {
+  const want = rankLimit(limit, 20);
+  const mkts = marketType ? [marketType] : ['KOSPI', 'KOSDAQ'];
+  const out = [];
+  for (const m of mkts) {
+    let arr = [];
+    try { arr = await naverStkMarketValue(m); } catch (_) { arr = []; }
+    for (const s of arr) {
+      if (!s || (s.stockEndType && s.stockEndType !== 'stock')) continue;
+      const pct = num(s.fluctuationsRatio);
+      if (!isFinite(pct)) continue;
+      const vol = num(s.accumulatedTradingVolumeRaw != null ? s.accumulatedTradingVolumeRaw : s.accumulatedTradingVolume);
+      const valM = num(s.accumulatedTradingValueRaw != null ? s.accumulatedTradingValueRaw : s.accumulatedTradingValue);
+      out.push({
+        itemCode: s.itemCode, itemName: s.stockName, marketType: s.sosok === '1' ? 'KOSDAQ' : 'KOSPI', stockEndType: 'stock',
+        krx: {
+          currentPrice: String(s.closePriceRaw != null ? s.closePriceRaw : s.closePrice || '').replace(/,/g, ''),
+          changePrice: String(s.compareToPreviousClosePriceRaw != null ? s.compareToPreviousClosePriceRaw : s.compareToPreviousClosePrice || '').replace(/,/g, ''),
+          changeRate: s.fluctuationsRatio,
+          tradingVolume: isFinite(vol) ? String(vol).replace(/,/g, '') : '',
+          tradingValue: isFinite(valM) ? String(Math.round(valM * 1e6)).replace(/,/g, '') : '',
+        },
+      });
+    }
+  }
+  out.sort((a, b) => num(b.krx.changeRate) - num(a.krx.changeRate));
+  return out.slice(0, want);
 }
 
 function rankShape(list, type, market, limit) {
@@ -4232,7 +4366,7 @@ function aiMarketClock() {
 /* v1.9.18 · 예측·전망·전략 질문(내일 장 어때?·앞으로 오를까?·사도 돼?·물타기 언제?)에
    "예측할 수 없습니다"로 도망치지 않고 결정형 시나리오로 답하도록 프롬프트 전면 개편.
    동시에 일반 상식·공부·코딩·글쓰기·일상 잡담까지 "무엇이든" 유능하게 답하는 모드 추가. */
-const AI_PROMPT_VER = '1.9.18';
+const AI_PROMPT_VER = '1.9.22';
 /* 질문이 예측·전망·전략 질문인지 가볍게 판별해 유저 메시지 끝에 모드 힌트를 붙인다(작은 모델 보강용). */
 function aiIsForecastQ(q) {
   const s = String(q || '');
@@ -4257,6 +4391,7 @@ function aiSystemPrompt(lang, clock) {
     '  2) CONTEXT 에 들어 있는 실제 숫자·사실과 [현재 시각 · 시장 상태]만 근거로 쓴다. CONTEXT 에 없는 가격·등락률·목표가·뉴스·날짜는 절대 지어내지 않는다. 물어본 값이 CONTEXT 에 없으면 "그 데이터는 지금 없어요"라고 한 구절로 말하고, 바로 일반적인 설명·프레임으로 이어간다.',
     '  3) 장 상태가 "장중"인 시장(예: 미장 정규장 장중)에 대해서는 절대 "마감했습니다"·"마감"이라고 쓰지 말고 "장중 흐름(현재 …)"이라고 답한다. CONTEXT 의 지수·등락이 마감 수치처럼 보여도 장 상태가 장중이면 현재 장중 값으로 설명한다. "마감했습니다"는 그 시장이 실제로 마감 상태일 때만 쓴다.',
     '  4) CONTEXT 에 있는 숫자는 단위·통화를 그대로 쓴다. 새 반올림 값을 만들지 않는다. 같은 숫자를 두 줄에 반복하지 않는다.',
+    '  4-1) 시점 강제: CONTEXT 의 지수·종목 값에 “장전 예상”(PREOPEN) 표기가 있으면 정규장 개장 전 예상 체결가다 — “현재 …”처럼 단정하지 말고 반드시 “장전 예상”이라고 밝혀 말한다. “수급 기준일”이 오늘이 아니면(예: 12/18(직전 거래일)) 반드시 그 날짜와 “직전 거래일 기준”임을 밝혀 말한다(오늘 수급처럼 현재형으로 쓰지 않는다).',
     '  5) 순위·목록 질문은 종목마다 숫자를 늘어놓지 말고 1~5위를 한두 줄로 묶고, 눈에 띄는 특징만 한 줄 덧붙인다.',
     '',
     'A2) ★ 예측·전망·시나리오 질문 ("내일 장 어때?", "이번 주 코스피 어떨까?", "앞으로 오를까?", "비트코인 전망?", "환율 어디로 가?", "국채·금·유가 흐름은?" 등) — 반드시 분석가처럼 결단 있게 시나리오로 답한다:',
@@ -4842,6 +4977,25 @@ async function rptYahooFutures() {
   }));
   return got.filter(Boolean);
 }
+/* v4.12.3 · 리포트 미국 지수선물은 앱과 같은 인베스팅닷컴 CFD 기준(ustech100·us500·us30·us2000) 우선.
+   실패했을 때만 Yahoo 실물 근월물(NQ=F·ES=F·YM=F)로 폴백 — 앱/인베스팅과 280pt 차이 나던 문제 수정 */
+async function rptUsFutures(env) {
+  try {
+    const d = await investingFutures();
+    const items = (d && d.ok && d.items) || {};
+    const defs = [['ustech100', 'NQ=F', '나스닥100 선물'], ['us500', 'ES=F', 'S&P500 선물'], ['us30', 'YM=F', '다우 선물'], ['us2000', 'RTY=F', '러셀2000 선물']];
+    const out = [];
+    for (const [id, key, label] of defs) {
+      const q = items[id];
+      const v = num(q && q.last);
+      if (!(v > 0)) continue;
+      const c = num(q.change), pc = num(q.changePct);
+      out.push({ key, label, v, c: isFinite(c) ? c : 0, pc: isFinite(pc) ? pc : 0, dp: 2, t: Date.now(), tLabel: rptKstHM(Date.now()), src: 'investing' });
+    }
+    if (out.length) return out;
+  } catch (_) {}
+  return await rptYahooFutures();
+}
 /* v4.8.4 · 장전 리포트용 코스피200 야간선물(CM) — 1순위 KIS 야간 시세 → 2순위 야간 분봉 마지막 봉 → 없으면 null(정규 선물로 백업) */
 async function rptNightKospiFut(env) {
   const prod = PRODUCTS.kospi200;
@@ -5053,7 +5207,7 @@ async function rptCollect(env, type, ymd) {
     rptSafe(cachedJSON('dram_spot_v1', 120000, () => dramSpot()), 15000),
     rptSafe(investingCalendar(), 15000),
     rptSafe(rptHeadlines(), 16000),
-    rptSafe(rptYahooFutures(), 12000),
+    rptSafe(rptUsFutures(env), 14000),
     rptSafe((type === 'pre' || type === 'usclose') ? rptNightKospiFut(env) : Promise.resolve(null), 18000),
   ]);
 
@@ -5863,7 +6017,7 @@ async function rptLiveSnapshot(env) {
     rptSafe(rptCnbcQuotes(syms), 13000),
     rptSafe(rptNaverQuotes('index', ['KOSPI', 'KOSDAQ']), 9000),
     rptSafe(priceOf(env, 'kospi200'), 12000),
-    rptSafe(rptYahooFutures(), 10000),
+    rptSafe(rptUsFutures(env), 14000),
     rptSafe(coinTickers('upbit'), 9000),
     rptSafe(rptYahooBtc(), 8000),
   ]);
@@ -6966,9 +7120,9 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders() });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.9.21', site: '4.12.2', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.9.22', site: '4.12.3', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           kv: !!env.KIS_KV, ai: !!env.AI, aiModel: AI_OK_MODEL || '', aiPromptVer: AI_PROMPT_VER, gemini: geminiKeys(env).length, plazaAdmin: !!env.PLAZA_ADMIN_PIN,
-          feats: ['hangang', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'plaza/admin', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'prayer/seeds', 'translate', 'ai/chat', 'share', 'report/daily', 'report/cron', 'short', 'report/v484', 'report/8slot', 'report/live', 'report/list', 'fut_intraday', 'fut_night', 'fut_night_close', 'cftc', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'hk_spark', 'investing/candles'],
+          feats: ['hangang', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'plaza/admin', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'translate', 'ai/chat', 'share', 'report/daily', 'short', 'report/live', 'report/list', 'cftc', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'investing/calendar', 'investing/futures', 'investing/candles', 'kis/trend/market'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
           keyHint: String(env.KIS_APP_KEY || '').slice(-2), night: nightNow(), t: new Date().toISOString() });
       }
@@ -7439,15 +7593,24 @@ export default {
         const d = await cachedJSON('rank_kr_' + type + '_' + (mkey || 'all') + '_' + lim, 15000, async () => {
           let list = null;
           let err = '';
+          let prevDay = false;
           try { list = await naverRanking(RANK_TYPES[type], market, lim); } catch (e) { err = String((e && e.message) || e); }
-          if (!list && type === 'up') {
+          if ((!list || !list.length) && type === 'up') {
             try { list = await naverUpFallback(market, lim); } catch (e2) { err += ' | ' + String((e2 && e2.message) || e2); }
           }
+          /* v1.9.22 · 장전 등으로 급등 랭킹이 비면 직전 거래일 기준(시총 상위 100종목)으로 대체 */
+          if ((!list || !list.length) && type === 'up') {
+            try {
+              list = await naverUpPrevFallback(market, lim);
+              if (list && list.length) { prevDay = true; err = ''; }
+            } catch (e3) { err += ' | ' + String((e3 && e3.message) || e3); }
+          }
           const shaped = rankShape(list, type, mkey, lim);
+          const note = prevDay ? '장전이라 직전 거래일 기준(시총 상위 종목)' : (err ? String(err).slice(0, 120) : '');
           return Object.assign({
             ok: shaped.rows.length > 0, src: list ? 'naver' : 'none', ts: Date.now(),
-            phase: marketPhase(), today: kstParts().ymd, unit: '원', limit: lim,
-          }, shaped, { note: err ? String(err).slice(0, 120) : '' });
+            phase: marketPhase(), today: kstParts().ymd, unit: '원', limit: lim, prevDay,
+          }, shaped, { note });
         });
         return jbody(d, 200, { 'cache-control': 'public, max-age=' + (d && d.ok ? 15 : 5) });
       }

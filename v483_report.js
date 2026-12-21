@@ -9,7 +9,7 @@
    ══════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '4.12.2';
+  var VERSION = '4.12.3';
   var WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
   var DEEPLINK = 'https://marketlive.kr/?nav=report';
   var CACHE_KEY = 'ml.v485.latest';
@@ -292,7 +292,7 @@
     if (hit && hit.ok && hit.report) {
       state.cur = hit;
       renderReport(hit);
-      if (!state.date) loadLive(false);
+      /* v4.12.3 · 실시간 스냅샷으로 리포트 지표를 덮지 않는다 — 단일 스냅샷 일치 */
       return;
     }
     var seq = ++state.seq;
@@ -309,7 +309,7 @@
         state.cache[key] = j;
         state.cur = j;
         renderReport(j);
-        if (!state.date) loadLive(false);
+        /* v4.12.3 · 실시간 스냅샷으로 리포트 지표를 덮지 않는다 — 단일 스냅샷 일치 */
         if (j.pending && j.message) toast(j.message, 2600);
       } else {
         state.cur = null;
@@ -806,6 +806,11 @@
     }).catch(function () {});
   }
   function applyLive() {
+    /* v4.12.3 · 리포트 본문과 표 숫자 100% 일치 — 발행 시점 단일 스냅샷(rep.metrics)을 그대로 두고
+       실시간 스냅샷(/report/live)으로 표·캡처 카드를 덮지 않는다(본문은 발행 시점 값이라 서로 달라 보이던 문제) */
+    return;
+  }
+  function applyLiveLegacy() {
     if (!state.live || !state.cur || !state.cur.report || state.date) return;
     var rep = state.cur.report;
     /* 발행 3시간이 지난 리포트는 실시간으로 덮지 않는다 — 그 시점 스냅샷을 그대로 보여 준다 */
@@ -1341,7 +1346,7 @@
       p.hline(PAD, cy, CW, 'rgba(255,255,255,0.12)');
       cy += 38;
       p.text(PAD, cy, '실시간 차트·수급 →', F(850, 24), BLUE);
-      p.text(W - PAD, cy, 'marketlive.kr/?nav=report', F(800, 24), TX, 'right');
+      p.text(W - PAD, cy, 'marketlive.kr', F(800, 24), TX, 'right');   /* v4.12.3 · 공유 카드 푸터 주소는 marketlive.kr 단독(쿼리·해시 없음) */
       cy += 30;
       p.text(PAD, cy, '마켓라이브 · 무료 공개 시세 기반 · 투자 판단의 책임은 본인에게 있습니다', F(650, 19), TX3);
       cy += PAD - 14;
