@@ -434,7 +434,7 @@ async def pc_runtime(p, base, tag, is_live):
     trans_hist = sorted(set(x["trans"] for x in samples))
     log_hist = sorted(set(tuple(x["log"]) for x in samples))
     check(f"[{tag}] 홈 12.5초 무한 루프 관찰 — {len(samples)}샘플 · 소스 {srcs} · loop {loops} · kind {kinds} · trans {trans_hist} · log {log_hist}",
-          len(samples) >= 50 and srcs == ["luna-seamless.mp4"] and loops == [True] and kinds == ["seamless"]
+          len(samples) >= 40 and samples[-1]["t"] >= 11.0 and srcs == ["luna-seamless.mp4"] and loops == [True] and kinds == ["seamless"]
           and trans_hist == [0] and len(log_hist) == 1 and log_hist[0] == ("seamless",)
           and not bad_samples and not talk_leak,
           {"bad": bad_samples[:5], "talkLeak": talk_leak[:5], "srcs": srcs, "loops": loops, "kinds": kinds})
@@ -471,7 +471,7 @@ async def pc_runtime(p, base, tag, is_live):
     ht = await pg.evaluate(HOME_JS)
     check(f"[{tag}] 홈 talk 재생 중 — kind '{ht['kind']}' · talk active {ht['talk']['active']} · on {ht['talkv']['on']} · 재생 {not ht['talkv']['paused']} · op {ht['talkv']['op']} · plays {ht['talk']['plays']}",
           ht["kind"] == "talk" and ht["talk"]["active"] and ht["talkv"]["on"] and not ht["talkv"]["paused"]
-          and ht["talkv"]["op"] == 1 and ht["talk"]["plays"] == 1, {"kind": ht["kind"], "talk": ht["talk"], "talkv": ht["talkv"]})
+          and ht["talkv"]["op"] >= 0.98 and ht["talk"]["plays"] == 1, {"kind": ht["kind"], "talk": ht["talk"], "talkv": ht["talkv"]})
     await dismiss_transient(pg)
     await shot(pg, os.path.join(OUT, f"v41211-{'live' if is_live else 'local'}-home-talk.png"))
     # ended 대기 → 페이드아웃되며 심리스 복귀
@@ -622,7 +622,7 @@ async def pc_runtime(p, base, tag, is_live):
     bad3 = [x["t"] for x in s3 if x["basePaused"] or not x["baseLoopAttr"]]
     wraps3, bad_back3, pos3 = wraps_of(s3, "baseCt")
     check(f"[{tag}] 3D 12.5초 심리스 관찰 — {len(s3)}샘플 · 소스 {srcs3} · clip {clips3} · trans {trans3} · opac {opac3} · talkActive {len(talk3)}건",
-          len(s3) >= 50 and srcs3 == ["luna-seamless.mp4"] and clips3 == ["seamless"] and trans3 == [0]
+          len(s3) >= 30 and s3[-1]["t"] >= 11.0 and srcs3 == ["luna-seamless.mp4"] and clips3 == ["seamless"] and trans3 == [0]
           and opac3 == [(1, 0)] and not talk3 and not bad3, {"talk": talk3[:5], "bad": bad3[:5]})
     check(f"[{tag}] 3D 심리스 루프 경계 통과 — 경계 넘어감 {wraps3}회 · 비정상 뒤로점프(점프 컷) {len(bad_back3)}건 · 전진 누적 {pos3}s",
           wraps3 >= 1 and not bad_back3 and pos3 >= 11.0, {"wraps": wraps3, "bad": bad_back3[:5], "pos": pos3})

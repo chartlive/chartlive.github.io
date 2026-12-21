@@ -20,13 +20,15 @@
 
 ## v4.12.11 🎞️ 루나·레오 10초 심리스 무한 루프 + talk 오버레이 (2026-12-21)
 
-![v4.12.11 로컬 — 홈 AI 증시비서 카드: 루나 심리스 무한 루프](screenshots/v41211-local-home-pc.png)
-![v4.12.11 로컬 — 홈 talk 오버레이(질문 입력 시 0.5s 페이드인 1회)](screenshots/v41211-local-home-talk.png)
-![v4.12.11 로컬 — 홈 레오 전환(leo-seamless 무한 루프)](screenshots/v41211-local-home-leo.png)
-![v4.12.11 로컬 — 트레이딩룸 3D 홀로그램 루나(seamless 루프)](screenshots/v41211-local-tr-luna.png)
-![v4.12.11 로컬 — 트레이딩룸 3D 홀로그램 레오(leo-seamless)](screenshots/v41211-local-tr-leo.png)
-![v4.12.11 로컬 — 모바일 홈 AI 카드(seamless 루프)](screenshots/v41211-local-mob-home.png)
-![v4.12.11 로컬 — 모바일 트레이딩룸 3D 홀로그램](screenshots/v41211-local-mob-tr.png)
+![v4.12.11 라이브 — 홈 AI 증시비서 카드: 루나 심리스 무한 루프](screenshots/v41211-live-home-pc.png)
+![v4.12.11 라이브 — 홈 talk 오버레이(질문 입력 시 0.5s 페이드인 1회)](screenshots/v41211-live-home-talk.png)
+![v4.12.11 라이브 — 홈 레오 전환(leo-seamless 무한 루프)](screenshots/v41211-live-home-leo.png)
+![v4.12.11 라이브 — 트레이딩룸 3D 홀로그램 루나(seamless 루프)](screenshots/v41211-live-tr-luna.png)
+![v4.12.11 라이브 — 트레이딩룸 3D 홀로그램 레오(leo-seamless)](screenshots/v41211-live-tr-leo.png)
+![v4.12.11 라이브 — 트레이딩룸 AI 시트 talk 오버레이](screenshots/v41211-live-tr-sheet-ai.png)
+![v4.12.11 라이브 — 모바일 홈 AI 카드(seamless 루프)](screenshots/v41211-live-mob-home.png)
+![v4.12.11 라이브 — 모바일 트레이딩룸 3D 홀로그램](screenshots/v41211-live-mob-tr.png)
+![v4.12.11 라이브 — 모바일 AI 시트 talk 오버레이](screenshots/v41211-live-mob-sheet-ai.png)
 
 - **홈 AI 비서 히어로 + 트레이딩룸 3D 홀로그램 공통 — 기본은 심리스 무한 루프 1개만**:
   - 새 자산 `assets/luna-seamless.mp4`(218KB) · `assets/leo-seamless.mp4`(123KB) — **9.21s · 480×854 24fps · 무음**, 끝↔처음 0.8s 크로스페이드로 이어진 **심리스 무한 루프**(`loop` 속성 켜짐).
@@ -39,7 +41,7 @@
 - **홈 히어로 DOM/CSS**: `.w480-ai-lseam`(loop, z-index 1) + `.w480-ai-ltalk`(loop 없음, preload=none, z-index 2) 오버레이 · `.w480-ai-lvid` opacity transition **0.5s ease** · talk 는 재생 중 중복 트리거 시 유지, ended 또는 7초 안전 폴백.
 - **3D 홀로그램**: 곡면 패널 2장(slot0=seamless 베이스 항상 opacity 1 · slot1=talk 오버레이 renderOrder 5) · `CLIP_FADE = 0.5` · talk ended → 0.5s 페이드아웃 · 리액션 매핑은 **댄스만 talk**(인사·하트·점프는 심리스 유지) · 방 로딩 중에만 `clipReq` 보류, 방을 나가면 보류값 초기화.
 - **버전 4.12.11** — `app.js`·`v480_widgets.js`·`v483_report.js`·`sw.js` `ml-v4.12.11` · 전 `?v=4.12.11` · 공지사항 최상단 v4.12.11(4개국어 2줄) · `sw.js` SHELL 에 `luna-seamless.mp4`/`leo-seamless.mp4` 추가. **워커 변경 없음(v1.9.24 유지)** · **v4.12.8 SEO 자산(`robots.txt`·`sitemap.xml`·`og-share.png`·IndexNow 키) diff 0**.
-- **검수 `tests/verify_v41211.py`** — 로컬 **PASS 71 · FAIL 0** · JS 예외 0 · 자사 4xx/5xx 0.
+- **검수 `tests/verify_v41211.py`** — 로컬 **PASS 71 · FAIL 0** · 라이브 **PASS 71 · FAIL 0**(2026-12-21 18:28, `https://marketlive.kr/` · 커밋 `41ebb4b`) · JS 예외 0 · 자사 4xx/5xx 0 — 결과 `screenshots/v41211-local-report.json` · `v41211-live-report.json`
   - 홈 12.5초 관찰: 소스 `luna-seamless.mp4` 고정 · loop true · 재생 유지 · kind/trans/log 전부 seamless(전환 0) · talk 오버레이 노출 0 · 무한 루프 경계 1회 통과 · 비정상 뒤로점프 0.
   - 홈 talk: focus → 0.5s 페이드인 중간 opacity 샘플 확인 → 1회 재생(loop false, 4초) → ended → 0.5s 페이드아웃 중간 opacity 샘플 → opacity 0·일시정지·심리스 복귀 로그 `['seamless','talk','seamless']`.
   - 3D: 기본 seamless 루프 · 12.5초 관찰 전환 0 · 댄스 → talk 0.5s 페이드인 → ended → 0.5s 페이드아웃 복귀 · 인사/하트는 전환 0 · 장 보고/AI 보기/AI 질문 talk · 시트 [레오] → leo-seamless · 방 왕복 2회 video 0→2·GL live 1.
