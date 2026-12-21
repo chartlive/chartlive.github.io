@@ -459,7 +459,7 @@ SAMPLE_JS = r"""
       px: (el.querySelector('.px')?.textContent || '').replace(/\s+/g, ''),
       chg: (el.querySelector('.chg')?.textContent || '').replace(/\s+/g, ''),
       val: (el.querySelector('[data-stkval]')?.textContent || '').trim(),
-      stateP: q.p, stateTs: q.ts, src: q.src, mst: q.mst || '',
+      stateP: q.p, statePrev: q.prev, stateTs: q.ts, src: q.src, mst: q.mst || '',
       nx: q.nx ? q.nx.status : '', nxHidden: nxEl ? !!nxEl.hidden : null,
       hasBadge: !!nxEl,
     };
@@ -585,17 +585,35 @@ async def runtime(p, base, tag, is_live):
         chgs = [x["chg"] for x in seq]
         rev = flicker_stats(pxs)
         revc = flicker_stats(chgs)
+        prev_c = seq[0].get("statePrev")
+
+        def px_num(s):
+            try:
+                return int(float(str(s).replace(",", "").replace("원", "").strip()))
+            except Exception:
+                return None
+        # 종가(전일 종가) 누출 = 표시 가격이 전일 종가인데 실시간 quote 는 다른 값 (P0-1 목록 API 덮어쓰기 신호)
+        leak = sum(1 for x in seq if prev_c and px_num(x["px"]) == prev_c and x["stateP"] != prev_c)
+        # 실제 깜빡임 = 다른 값 사이를 오간 뒤 전일 종가로 되돌아온 경우
+        arrn = [px_num(p) for p in pxs]
+        rev_to_prev = 0
+        for i in range(len(arrn)):
+            for k in range(i + 2, len(arrn)):
+                if arrn[k] == arrn[i] and any(v != arrn[i] for v in arrn[i + 1:k]):
+                    if prev_c and arrn[k] == prev_c:
+                        rev_to_prev += 1
+                    break
         bohap = sum(1 for c in chgs if "보합" in c)
-        bohap_bad = sum(1 for x in seq if "보합" in x["chg"]
-                        and x["px"].replace(",", "").replace("원", "").strip() != str(x["stateP"]))
+        bohap_bad = sum(1 for x in seq if "보합" in x["chg"] and px_num(x["px"]) != x["stateP"])
         badges = all(x["hasBadge"] for x in seq)
         fresh = all(x["stateTs"] and (time.time() * 1000 - x["stateTs"]) < 60000 for x in seq[-2:])
-        detail[nm] = {"id": seq[0]["id"], "px": pxs, "chg": chgs[-1], "revertPx": rev, "revertChg": revc,
-                      "bohap": bohap, "bohapBad": bohap_bad, "badge": badges, "fresh": fresh,
+        detail[nm] = {"id": seq[0]["id"], "prev": prev_c, "px": pxs, "chg": chgs[-1], "revertPx": rev, "revertChg": revc,
+                      "revToPrev": rev_to_prev, "leak": leak, "bohap": bohap, "bohapBad": bohap_bad,
+                      "badge": badges, "fresh": fresh,
                       "nxHidden": seq[-1]["nxHidden"], "val": seq[-1]["val"], "stateP": seq[-1]["stateP"]}
-        if rev or revc or bohap_bad or not badges or not fresh:
+        if leak or rev_to_prev or bohap_bad or not badges or not fresh:
             ok_all = False
-    check(f"[{tag}] 국장 주식 36초 샘플링(3초×13회) — 4종목 깜빡임(종가↔실시간 교대) 0건 · 실시간 보합 일치 · 시세 신선",
+    check(f"[{tag}] 국장 주식 36초 샘플링(3초×13회) — 4종목 깜빡임(종가 누출·종가로 되돌아옴) 0건 · 실시간 보합 일치 · 시세 신선",
           ok_all, detail)
     check(f"[{tag}] 국장 행 배지 구조 — 4종목 모두 [data-nxtb] 보유(정규장엔 숨김)",
           all((s.get(TARGETS[0]) or {}).get("hasBadge") for s in samples if s.get(TARGETS[0])), None)
