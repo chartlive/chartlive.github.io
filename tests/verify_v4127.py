@@ -158,7 +158,8 @@ def static_checks():
           and "{ t: DT('중장기'), c: longCol, k: 'line' }" in app and "{ t: DT('단기'), c: shortCol, k: 'dash' }" in app
           and "DT('지지')" in app and "DT('저항')" in app)
     check("[JS] 오른쪽 Y축 태그 — 지지/현재가/저항 (+ 현재가 가는 점선) · POC 태그 제거",
-          "tags.push({ p: tech.last, bg: nowCol, fg: light ? '#ffffff' : '#0b0f17' });" in app
+          "const curP = isNum(qNow.p) && qNow.p > 0 ? qNow.p : tech.last;" in app
+          and "tags.push({ p: curP, bg: nowCol, fg: light ? '#ffffff' : '#0b0f17' });" in app
           and "if (tech.sup && isNum(tech.sup.p)) tags.push({ p: tech.sup.p, bg: upCol, fg: '#fff' });" in app
           and "if (tech.res && isNum(tech.res.p)) tags.push({ p: tech.res.p, bg: downCol, fg: '#fff' });" in app
           and "tags.push({ p: tech.poc" not in app and "ctx.setLineDash([2, 3]); ctx.strokeStyle = withAlpha(nowCol, 0.34);" in app)

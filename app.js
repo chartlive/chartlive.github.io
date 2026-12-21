@@ -15637,8 +15637,11 @@ function aiTechDraw(cv, W, H, dpr, r) {
   const tl = tech.trendLong || null, ts = tech.trendShort || null;
 
   ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
+  /* v4.12.7 · 현재가 — 마지막 봉 종가 대신 실시간 시세(state.quotes)가 있으면 그걸 쓴다(헤더 현재가와 일치) */
+  const qNow = state.quotes[(r.it || CH.item || {}).id] || {};
+  const curP = isNum(qNow.p) && qNow.p > 0 ? qNow.p : tech.last;
   /* 오른쪽 축에 붙을 지지·현재가·저항 태그 높이 — 같은 높이의 눈금 글자는 건너뛴다 */
-  const tagYs = [yOf(tech.last)];
+  const tagYs = [yOf(curP)];
   if (tech.sup && isNum(tech.sup.p)) tagYs.push(yOf(tech.sup.p));
   if (tech.res && isNum(tech.res.p)) tagYs.push(yOf(tech.res.p));
   /* 가격 눈금 — 가로 그리드는 아주 얇게 */
@@ -15723,7 +15726,7 @@ function aiTechDraw(cv, W, H, dpr, r) {
   strokeArr(tech.ma20, '#4f7cff', 1.5);
   /* 현재가 가는 점선 */
   {
-    const y = Math.round(yOf(tech.last)) + 0.5;
+    const y = Math.round(yOf(curP)) + 0.5;
     ctx.setLineDash([2, 3]); ctx.strokeStyle = withAlpha(nowCol, 0.34); ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke(); ctx.setLineDash([]);
   }
@@ -15761,7 +15764,7 @@ function aiTechDraw(cv, W, H, dpr, r) {
   const tags = [];
   if (tech.sup && isNum(tech.sup.p)) tags.push({ p: tech.sup.p, bg: upCol, fg: '#fff' });
   if (tech.res && isNum(tech.res.p)) tags.push({ p: tech.res.p, bg: downCol, fg: '#fff' });
-  tags.push({ p: tech.last, bg: nowCol, fg: light ? '#ffffff' : '#0b0f17' });
+  tags.push({ p: curP, bg: nowCol, fg: light ? '#ffffff' : '#0b0f17' });
   const rows = tags.map(o => ({ ...o, y: yOf(o.p) }))
     .filter(o => o.y >= padT - 1 && o.y <= padT + priceH + 1)
     .sort((a, b) => a.y - b.y);
