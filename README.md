@@ -18,6 +18,16 @@
 ![캡처 — 상세 차트(1080px PNG)](screenshots/v423-cap-chart.png)
 ![캡처 공유 모달](screenshots/v423-modal-390x844.png)
 
+## v4.12.8 🔎 SEO 풀세팅 + 구조화 데이터 + 4대 검색엔진 색인 재요청 (2026-12-21)
+
+- **`index.html` 메타 개편**: `<title>` `마켓라이브 · 실시간 코스피·야간선물·나스닥 선물·코인`(30자) · description 94자(`코스피·코스닥·야간선물·나스닥 선물·코인 시세를 실시간으로 한 화면에. 외국인·기관 수급, 청산맵, 경제 캘린더, 뉴스 속보, AI 시황 리포트까지 무료·회원가입 없이.`) · og/twitter 동일 문구 · `twitter:site`/`twitter:creator` `@marketlive_kr` · keywords 끝 `chartlive` 잔재 삭제 · `i18n-data.js` `chrome.ko` 도 같은 문구로 동기화(런타임 덮어쓰기 일치).
+- **JSON-LD 교체(`index.html`)**: `Organization`(#organization · logo `icon-512.png` · `sameAs` X·YouTube·Facebook) + `WebSite`(publisher 연결) + `WebApplication`(screenshot·sameAs·featureList — 기도예배당 → 기도매매 전광판) + `SiteNavigationElement`(시장·캘린더·뉴스·개미놀이터·시황 리포트).
+- **`about.html`**: `AboutPage` + `FAQPage`(7문항) JSON-LD 추가, 본문에 같은 7문항 `<details>` FAQ 아코디언 실제 노출(스니펫 문구 일치) · `3D 메타버스 5대 공간` → **7대 공간(예배당·법당·트레이딩룸·한강·화성·하와이·길바닥)** · AI 증시비서 루나·레오 한 줄 추가 · og:image width/height/alt·twitter 카드 보강.
+- **`icons/og-share.png`**: 739,891B → **289,834B(283KB)** — imagequant 192색 팔레트(디더링) 재인코딩, 1200×630 유지, 원본 대비 RMSE 1.54로 화질 손실 사실상 없음(JPEG q90 2.34보다 우수). `og-banner.png`도 동일 압축.
+- **`robots.txt`**: `Daumoa`(다음)·`Bingbot` 명시 허용 추가 · **`sitemap.xml`**: 색인 대상 아닌 쿼리 URL 7개(`?nav=…`) 제거, 정적 6개 URL만, `lastmod` 2026-12-21 갱신.
+- **버전 4.12.8** — `app.js`/`v480_widgets.js`/`v483_report.js`/`sw.js` `ml-v4.12.8`, 전 `?v=4.12.8`, 공지사항 최상단 v4.12.8(4개국어).
+- ⚠️ 4대 검색엔진 색인 재요청(구글 서치콘솔·네이버 서치어드바이저·Bing Webmaster·다음 검색등록)은 브라우저 사용량 한도 소진으로 이번 커밋에서는 미완료.
+
 ## v4.12.7 📈 종목 AI 종합 분석 다이어트 — 점수 뜻 한눈에 · 핵심 4줄 코멘트 · 중장기+단기 2단 추세선 · 2× 초고화질(2160px) (2026-12-21, `052c44a`)
 
 ![v4.12.7 라이브 — 원익홀딩스 AI 종합 분석 리포트 2160px(2×): 62/100 보통 · 중장기(금색)+단기(청록 점선) 2단 추세선 · 지지/현재가/저항 태그 · AI 핵심 코멘트 4줄](screenshots/v4127-live-wonik-report-2x.png)

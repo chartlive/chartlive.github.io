@@ -45,7 +45,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '4.12.7';
+  const VERSION = '4.12.8';
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
   /* ── 전역 ctx ─────────────────────────────────────────── */
@@ -3981,10 +3981,14 @@
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.12.7';
+  const NOTICE_LATEST = '4.12.8';
   const NOTICE_LS = 'ml.noticeReadVer';
   /* v4.12.1 · 📢 공지사항 간소화 — 버전마다 큰 소식 2~4줄만, 쉬운 말로(개발 용어 0) · 4개국어 [한국어, English, 中文, 日本語] */
   const NOTICES = [
+    { ver: "v4.12.8", date: "2026.12.21", t: ["🔍 검색에 더 잘 보이도록 사이트 정보를 정리했어요 — 소개·자주 묻는 질문·공식 채널", "🔍 Site info tidied up for search — about, FAQ and official channels", "🔍 整理了网站信息，让搜索更容易找到 — 介绍、常见问题、官方频道", "🔍 検索で見つかりやすくなるようサイト情報を整理 — 紹介・よくある質問・公式チャンネル"], it: [
+      ["검색엔진이 마켓라이브를 정확히 알 수 있도록 회사·서비스·메뉴 정보와 자주 묻는 질문 7가지를 소개 페이지에 정리했어요.", "Search engines can now read a clear profile of MarketLive — organization, service, menu and 7 FAQs on the About page.", "为了让搜索引擎准确了解市场直播，在介绍页面整理了公司·服务·菜单信息与7条常见问题。", "検索エンジンがマーケットライブを正確に理解できるよう、会社・サービス・メニュー情報とよくある質問7つを紹介ページにまとめました。"],
+      ["카카오톡·SNS로 공유할 때 뜨는 미리보기 사진도 가볍게 다듬어 빨리 열려요.", "The preview image shown when sharing on KakaoTalk and social apps is lighter and loads faster.", "在KakaoTalk和社交平台分享时显示的预览图也变轻了，打开更快。", "KakaoTalkやSNSで共有したときのプレビュー画像も軽くなり、すばやく表示されます。"],
+    ] },
     { ver: "v4.12.7", date: "2026.12.21", t: ["📈 종목 AI 분석이 쉬워졌어요 — 점수 뜻 한눈에 · 핵심 4줄 코멘트 · 중장기+단기 추세선 · 2배 고화질", "📈 Stock AI analysis made clear — score meaning at a glance · 4-line takeaway · long + short trend lines · 2× HD", "📈 个股AI分析更好懂了 — 分数含义一目了然 · 4行核心点评 · 中长期+短期趋势线 · 2倍高清", "📈 銘柄AI分析がわかりやすくなりました — 点数の意味が一目で · 要点4行コメント · 中長期＋短期トレンドライン · 2倍高画質"], it: [
       ["점수가 무슨 뜻인지 이제 한눈에 보여요. 100점에 가까울수록 유리하고, 항목 옆에 양호·보통·주의 배지와 '가격 매력·진입 타이밍' 같은 쉬운 이름을 붙였어요.", "You can now tell at a glance what each score means. Closer to 100 is more favorable, with favorable / neutral / caution badges and plain names like Price appeal and Entry timing.", "现在分数代表什么一目了然。越接近100越有利，项目旁标有良好·普通·注意标签，名称也换成了价格吸引力、入场时机等易懂说法。", "点数の意味が一目でわかります。100に近いほど有利で、項目の横に良好・普通・注意のバッジと「価格魅力・エントリータイミング」のようなわかりやすい名前を付けました。"],
       ["군더더기 긴 설명은 덜어내고 💡 AI 핵심 코멘트 4줄(추세·자리 / 수급·밸류 / 체크 가격 / 결론·주의)로 딱 정리했어요.", "Long, cluttered text is gone — replaced by a 4-line AI takeaway: trend & position, flows & valuation, key levels, bottom line.", "去掉了冗长的说明，精简为4行AI核心点评：趋势与位置、资金与估值、关键价位、结论与注意。", "くどい長文は省き、AI要点コメント4行（トレンド・位置／需給・バリュエーション／チェック価格／結論・注意）にぎゅっとまとめました。"],

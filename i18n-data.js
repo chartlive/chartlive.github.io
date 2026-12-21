@@ -8,7 +8,7 @@
    ═══════════════════════════════════════════════════════════ */
 window.ML_I18N_DATA = {
   chrome: {
-    ko: { app: '마켓라이브', title: '마켓라이브 · 실시간 코스피·미장·선물·코인·환율', desc: '마켓라이브는 실시간 코스피·코스닥·나스닥·선물·환율·코인 시세와 청산맵, 경제 캘린더, 뉴스 속보, AI 시황 리포트를 무료로 한눈에 보여 주는 실시간 증시 시황판입니다.' },
+    ko: { app: '마켓라이브', title: '마켓라이브 · 실시간 코스피·야간선물·나스닥 선물·코인', desc: '코스피·코스닥·야간선물·나스닥 선물·코인 시세를 실시간으로 한 화면에. 외국인·기관 수급, 청산맵, 경제 캘린더, 뉴스 속보, AI 시황 리포트까지 무료·회원가입 없이.' },
     en: { app: 'MarketLive', title: 'MarketLive · Live KOSPI, US markets, futures, crypto & FX', desc: 'MarketLive is a free real-time market dashboard: KOSPI, KOSDAQ, Nasdaq, S&P 500, futures, exchange rates, crypto, liquidation heatmap, economic calendar and live news on one screen.' },
     zh: { app: '市场直播', title: '市场直播 · 实时 KOSPI、美股、期货、加密货币与汇率', desc: '市场直播是免费的实时行情看板：KOSPI、KOSDAQ、纳斯达克、标普500、期货、汇率、加密货币，还有爆仓热力图、经济日历和新闻快讯，一屏尽览。' },
     ja: { app: 'マーケットライブ', title: 'マーケットライブ · リアルタイム KOSPI・米国株・先物・暗号資産・為替', desc: 'マーケットライブは無料のリアルタイム相場ダッシュボード。KOSPI・KOSDAQ・ナスダック・S&P500・先物・為替・暗号資産、清算ヒートマップ、経済カレンダー、ニュース速報を1画面で。' },
