@@ -14,6 +14,7 @@
   --accent:#4f7cff;
   --accent-soft:rgba(79,124,255,.14);
   --gold:#f0b90b;
+  --warn:#ff6b6b;
   --up:#f6465d;
   --down:#2f7cf6;
   --flat:#8b95a7;
@@ -36,6 +37,7 @@
   --tx-2:#525d70;
   --tx-3:#6e7a8c;
   --accent-soft:rgba(79,124,255,.1);
+  --warn:#d92d3f;
   --shadow:0 18px 44px rgba(15,23,42,.16);
   color-scheme:light;
 }
@@ -1268,7 +1270,7 @@ main{
 .ai-grade{ font-size:14.5px; font-weight:800; letter-spacing:-.3px; }
 .ai-grade.good{ color:var(--accent); }
 .ai-grade.mid{ color:var(--gold); }
-.ai-grade.low{ color:var(--tx-2); }
+.ai-grade.low{ color:var(--warn); }
 .ai-meta{ margin-top:3px; font-size:10.5px; color:var(--tx-3); line-height:1.45; }
 .ai-items{ margin-top:12px; display:flex; flex-direction:column; gap:9px; }
 .ai-item .ai-l{ display:flex; align-items:baseline; justify-content:space-between; gap:8px; font-size:11.5px; font-weight:700; color:var(--tx-2); }
@@ -1276,7 +1278,7 @@ main{
 .ai-bar{ margin-top:4px; height:6px; border-radius:4px; background:color-mix(in srgb, var(--line-2) 65%, transparent); overflow:hidden; }
 .ai-bar i{ display:block; height:100%; border-radius:4px; background:var(--accent); }
 .ai-bar i.mid{ background:var(--gold); }
-.ai-bar i.low{ background:var(--tx-3); }
+.ai-bar i.low{ background:var(--warn); }
 .ai-tip{ margin-top:4px; font-size:10px; color:var(--tx-3); line-height:1.5; }
 .ai-chips{ display:flex; flex-wrap:wrap; gap:4px; margin-top:5px; }
 .ai-chips .mt{
@@ -1326,7 +1328,7 @@ main{
 .ai-tech{ margin-top:12px; }
 .ai-tech-h{ display:flex; align-items:baseline; gap:5px; font-size:11.5px; font-weight:800; color:var(--tx); margin-bottom:6px; }
 .ai-tech-h em{ font-style:normal; margin-left:auto; font-size:9px; font-weight:650; color:var(--tx-3); white-space:nowrap; }
-.ai-tech canvas{ display:block; width:100%; height:168px; border-radius:10px; background:var(--bg-elev); border:1px solid var(--line); }
+.ai-tech canvas{ display:block; width:100%; height:190px; border-radius:10px; background:var(--bg-elev); border:1px solid var(--line); }
 .ai-grid{ margin-top:6px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
 .ai-gt{ min-width:0; padding:8px 9px 7px; border-radius:10px; background:var(--card-2); border:1px solid var(--line); }
 .ai-gt em{ display:block; font-style:normal; font-size:9.5px; font-weight:750; color:var(--tx-3); letter-spacing:.1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -1352,6 +1354,23 @@ main{
 .ai-op-sec p b{ color:var(--tx); font-weight:750; }
 .ai-op .n-title{ font:inherit; color:var(--tx-2); }
 .ai-op-foot{ margin-top:9px; padding-top:8px; border-top:1px dashed var(--line); font-size:10px; font-weight:650; color:var(--tx-3); line-height:1.5; word-break:keep-all; overflow-wrap:anywhere; }
+
+/* ═════════ v4.12.7 · AI 리포트 다이어트 — 점수 기준 한 줄 · 상태 배지 · AI 핵심 코멘트 ═════════ */
+.ai-sumline{ margin-top:3px; font-size:12px; font-weight:800; color:var(--tx); line-height:1.4; word-break:keep-all; overflow-wrap:anywhere; }
+.ai-scale{ margin-top:9px; display:flex; align-items:baseline; justify-content:space-between; gap:4px 8px; flex-wrap:wrap; padding:6px 9px; border-radius:8px; background:var(--card-2); border:1px solid var(--line); font-size:10px; color:var(--tx-3); line-height:1.4; }
+.ai-scale b{ font-weight:800; color:var(--tx-2); white-space:nowrap; }
+.ai-scale span{ white-space:nowrap; }
+.ai-item .ai-l .ai-r{ display:inline-flex; align-items:center; gap:6px; flex:0 0 auto; }
+.ai-badge{ font-style:normal; display:inline-block; padding:1px 7px; border-radius:999px; font-size:9.5px; font-weight:800; letter-spacing:-.1px; line-height:1.45; border:1px solid transparent; white-space:nowrap; }
+.ai-badge.good{ color:var(--accent); background:color-mix(in srgb, var(--accent) 16%, transparent); border-color:color-mix(in srgb, var(--accent) 40%, transparent); }
+.ai-badge.mid{ color:var(--gold); background:color-mix(in srgb, var(--gold) 15%, transparent); border-color:color-mix(in srgb, var(--gold) 38%, transparent); }
+.ai-badge.low{ color:var(--warn); background:color-mix(in srgb, var(--warn) 14%, transparent); border-color:color-mix(in srgb, var(--warn) 38%, transparent); }
+.ai-chips .mt.note{ opacity:.78; }
+.ai-op-line{ margin-top:8px; display:grid; grid-template-columns:auto minmax(0,1fr); gap:8px; align-items:start; }
+.ai-op-k{ display:inline-block; padding:2px 7px; border-radius:6px; background:color-mix(in srgb, var(--accent) 20%, transparent); color:color-mix(in srgb, var(--accent) 78%, #fff); font-size:10px; font-weight:800; white-space:nowrap; line-height:1.45; margin-top:1px; }
+:root[data-theme="light"] .ai-op-k{ color:#2b56d6; }
+.ai-op-line p{ font-size:12px; line-height:1.6; color:var(--tx); word-break:keep-all; overflow-wrap:anywhere; }
+.ai-op-line p b{ font-weight:800; color:var(--tx); }
 
 /* ═════════ v4.5.0 · 📅 증시 캘린더 · 시장 화면 탭 순서 편집 ═════════ */
 

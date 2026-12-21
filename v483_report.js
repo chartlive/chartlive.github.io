@@ -9,7 +9,7 @@
    ══════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '4.12.6';
+  var VERSION = '4.12.7';
   var WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
   var DEEPLINK = 'https://marketlive.kr/?nav=report';
   var CACHE_KEY = 'ml.v485.latest';

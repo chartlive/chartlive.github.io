@@ -45,7 +45,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '4.12.6';
+  const VERSION = '4.12.7';
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
   /* ── 전역 ctx ─────────────────────────────────────────── */
@@ -3981,10 +3981,15 @@
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.12.6';
+  const NOTICE_LATEST = '4.12.7';
   const NOTICE_LS = 'ml.noticeReadVer';
   /* v4.12.1 · 📢 공지사항 간소화 — 버전마다 큰 소식 2~4줄만, 쉬운 말로(개발 용어 0) · 4개국어 [한국어, English, 中文, 日本語] */
   const NOTICES = [
+    { ver: "v4.12.7", date: "2026.12.21", t: ["📈 종목 AI 분석이 쉬워졌어요 — 점수 뜻 한눈에 · 핵심 4줄 코멘트 · 중장기+단기 추세선 · 2배 고화질", "📈 Stock AI analysis made clear — score meaning at a glance · 4-line takeaway · long + short trend lines · 2× HD", "📈 个股AI分析更好懂了 — 分数含义一目了然 · 4行核心点评 · 中长期+短期趋势线 · 2倍高清", "📈 銘柄AI分析がわかりやすくなりました — 点数の意味が一目で · 要点4行コメント · 中長期＋短期トレンドライン · 2倍高画質"], it: [
+      ["점수가 무슨 뜻인지 이제 한눈에 보여요. 100점에 가까울수록 유리하고, 항목 옆에 양호·보통·주의 배지와 '가격 매력·진입 타이밍' 같은 쉬운 이름을 붙였어요.", "You can now tell at a glance what each score means. Closer to 100 is more favorable, with favorable / neutral / caution badges and plain names like Price appeal and Entry timing.", "现在分数代表什么一目了然。越接近100越有利，项目旁标有良好·普通·注意标签，名称也换成了价格吸引力、入场时机等易懂说法。", "点数の意味が一目でわかります。100に近いほど有利で、項目の横に良好・普通・注意のバッジと「価格魅力・エントリータイミング」のようなわかりやすい名前を付けました。"],
+      ["군더더기 긴 설명은 덜어내고 💡 AI 핵심 코멘트 4줄(추세·자리 / 수급·밸류 / 체크 가격 / 결론·주의)로 딱 정리했어요.", "Long, cluttered text is gone — replaced by a 4-line AI takeaway: trend & position, flows & valuation, key levels, bottom line.", "去掉了冗长的说明，精简为4行AI核心点评：趋势与位置、资金与估值、关键价位、结论与注意。", "くどい長文は省き、AI要点コメント4行（トレンド・位置／需給・バリュエーション／チェック価格／結論・注意）にぎゅっとまとめました。"],
+      ["차트에는 넓은 중장기 추세선과 짧은 단기 추세선을 함께 그렸고, 공유 이미지는 2배 초고화질(2160px)이라 확대해도 선명해요.", "The chart now shows both a wide long-term trend channel and a sharp short-term trend line. Shared report images are 2× HD (2160px), crisp even when zoomed.", "图表同时画出了较宽的中长期趋势通道和清晰的短期趋势线，分享图片升级为2倍高清（2160px），放大也清晰。", "チャートには広い中長期トレンドチャネルと鮮やかな短期トレンドラインを併記。共有画像は2倍高画質（2160px）で拡大しても鮮明です。"],
+    ] },
     { ver: "v4.12.6", date: "2026.12.21", t: ["🤖 AI 비서 '루나·레오' 등장! 트레이딩룸 3D 속 비서 + 한 줄 장 보고 · 롱숏 동전 · 운세", "🤖 Meet AI assistants Luna & Leo — 3D Trading Room helper + one-line brief, coin toss & luck", "🤖 AI助手“露娜·莱奥”登场！3D交易室里的助手 + 一句话播报 · 多空硬币 · 运势", "🤖 AIアシスタント「ルナ・レオ」登場！3Dトレーディングルームの秘書＋ひとこと速報・コイントス・占い"], it: [
       ["홈 AI 증시비서 카드와 개미놀이터 트레이딩룸에 실사 AI 비서 루나·레오가 찾아왔어요. 👩 루나 / 👨 레오 버튼으로 언제든 바꿀 수 있어요.", "Real-life AI assistants Luna and Leo have arrived in the home AI market card and the 3D Trading Room. Switch anytime with the 👩 Luna / 👨 Leo toggle.", "写实的AI助手露娜和莱奥来到了首页AI行情卡片和3D交易室。随时可用 👩 露娜 / 👨 莱奥 切换。", "ホームのAI相場アシスタントカードと3Dトレーディングルームに、実写のAIアシスタント ルナ・レオが登場。👩 ルナ / 👨 レオ の切り替えでいつでも変更できます。"],
       ["트레이딩룸에서 비서를 톡 누르면 실시간 한 줄 장 보고 · 롱·숏 동전 던지기 · 오늘의 트레이딩 운세 · AI에게 바로 물어보기가 열려요.", "Tap your assistant in the Trading Room for a live one-line market brief, a long/short coin toss, today's trading luck, and direct AI Q&A.", "在交易室轻触助手，即可查看实时一句话行情播报、多空抛硬币、今日交易运势，并可直接向AI提问。", "トレーディングルームでアシスタントをタップすると、リアルタイムひとこと相場速報・ロング/ショートのコイントス・今日のトレード占い・AIへの質問がすぐ使えます。"],

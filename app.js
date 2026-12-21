@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.12.6';   /* v4.11.6 · 🌃 시그니엘 60층 실사 한강 파노라마 + 창밖 모션·장중 날씨·3D 시차 + 🌃 창밖 뷰 보기 · 🔐 풀화면 관제센터(#admin) · 📷 홈 카드 미니 캡처 5곳 */   /* v4.11.4 · 🌐 marketlive.kr 전수 교체(정식 오픈 슬림 배너) · ⚙️ 설정 문의 카드 이동+관리자 숨김 · 🔠 보통 글씨 한 단계 확대 · 🛡️ P0 데이터 신뢰 수정(코스피200 선물 기준·휴장 배지·이상값 주의·뉴스 건수·추천 관심종목) */
+const VERSION = 'v4.12.7';   /* v4.11.6 · 🌃 시그니엘 60층 실사 한강 파노라마 + 창밖 모션·장중 날씨·3D 시차 + 🌃 창밖 뷰 보기 · 🔐 풀화면 관제센터(#admin) · 📷 홈 카드 미니 캡처 5곳 */   /* v4.11.4 · 🌐 marketlive.kr 전수 교체(정식 오픈 슬림 배너) · ⚙️ 설정 문의 카드 이동+관리자 숨김 · 🔠 보통 글씨 한 단계 확대 · 🛡️ P0 데이터 신뢰 수정(코스피200 선물 기준·휴장 배지·이상값 주의·뉴스 건수·추천 관심종목) */
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');
@@ -5626,7 +5626,7 @@ function buildSheet(it) {
     <div class="aicard" id="aiCard">
       <button class="aibtn" id="aiRun" type="button">
         <span class="ai-ico" aria-hidden="true">🤖</span>
-        <span class="ai-tx"><b>AI 종합 분석</b><small>4개 항목 100점 만점 · 누를 때만 계산</small></span>
+        <span class="ai-tx"><b>AI 종합 분석</b><small>높을수록 유리 · 4개 항목 · 누를 때만 계산</small></span>
         <span class="ai-go" aria-hidden="true">›</span>
       </button>
       <div class="aiout" id="aiOut" hidden></div>
@@ -14048,6 +14048,9 @@ function aiPeerStats(d) {
   d.avgPbr = aiMean(peers.filter(p => isNum(p.pbr) && p.pbr > 0).map(p => p.pbr));
   d.perVs = (isNum(d.per) && d.per > 0 && isNum(d.avgPer) && d.avgPer > 0) ? (d.per / d.avgPer - 1) * 100 : NaN;
   d.pbrVs = (isNum(d.pbr) && d.pbr > 0 && isNum(d.avgPbr) && d.avgPbr > 0) ? (d.pbr / d.avgPbr - 1) * 100 : NaN;
+  /* v4.12.7 · 업종 평균 괴리가 ±200%를 넘으면 같은 업종으로 보기 어렵다(지주사 vs 제조사 등) → '참고(업종 편차 큼)' */
+  d.perExtreme = isNum(d.perVs) && Math.abs(d.perVs) > 200;
+  d.pbrExtreme = isNum(d.pbrVs) && Math.abs(d.pbrVs) > 200;
   return d;
 }
 async function aiFundamentals(it) {
@@ -14178,8 +14181,10 @@ function aiValuation(it, f) {
   if (pbrS != null) { scores.push(pbrS); parts.push({ k: 'PBR', v: fmt(f.pbr, 2), u: '배', s: pbrS }); }
   const divS = aiDivScore(f.divy);
   if (divS != null) { scores.push(divS); parts.push({ k: AI_TXT('배당'), v: fmt(f.divy, 2) + '%', u: '', s: divS }); }
-  /* v4.5.5 · 동일업종 대비 저평가/고평가 — 점수에도 반영 */
-  const peerS = aiPeerScore(f.perVs);
+  /* v4.5.5 · 동일업종 대비 저평가/고평가 — 점수에도 반영
+     v4.12.7 · 괴리가 ±200%를 넘으면 비교 자체가 무의미 → 점수에서 빼고 '참고(업종 편차 큼)'만 보여 준다 */
+  const peerExt = f.perExtreme || (isNum(f.perVs) && Math.abs(f.perVs) > 200);
+  const peerS = peerExt ? null : aiPeerScore(f.perVs);
   if (peerS != null) {
     scores.push(peerS);
     parts.push({ k: AI_TXT('업종PER'), v: (f.perVs > 0 ? '+' : '-' ) + Math.abs(f.perVs).toFixed(0) + '%', u: '', s: peerS });
@@ -14191,6 +14196,8 @@ function aiValuation(it, f) {
     scores.push(upS);
     parts.push({ k: AI_TXT('목표가'), v: pctText(upside), u: '', s: upS });
   }
+  /* v4.12.7 · 업종 편차가 극단적이면 빨간 숫자(+1367%) 대신 한 줄 참고만 */
+  if (peerExt || f.pbrExtreme) parts.push({ k: AI_TXT('업종 비교'), v: AI_TXT('참고(편차 큼)'), u: '', note: true });
   /* 52주·PER 같은 지표가 아예 없는 종목(교차환율 등)은 당일 고저 범위로만 판단한다 */
   let posDay = NaN;
   if (!scores.length && isNum(p) && isNum(q.high) && isNum(q.low) && q.high > q.low) {
@@ -14200,15 +14207,16 @@ function aiValuation(it, f) {
     parts.push({ k: AI_TXT('당일'), v: Math.round(posDay * 100) + '%', u: '', s });
   }
   const score = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 50;
+  /* v4.12.7 · 개별 점수·장문 표(밸류/수급/업종 표)는 덜어내고 지표 값만 한 줄 칩으로 */
   const chips = parts.map(pt =>
-    `<span class="mt"><b>${pt.k}</b> ${pt.v}${pt.u ? `<em>${pt.u}</em>` : ''}<i>${pt.s}</i></span>`).join('');
-  const facts = aiFundBlock(it, f);
-  const tip = (chips
-    ? `<div class="ai-chips">${chips}</div><p class="ai-tip">${AI_TXT('있는 지표만으로 계산했어요')}</p>`
-    : `<p class="ai-tip">${AI_TXT('가용 지표 없음')}</p>`) + facts;
+    `<span class="mt${pt.note ? ' note' : ''}"><b>${pt.k}</b> ${pt.v}${pt.u ? `<em>${AI_TXT(pt.u)}</em>` : ''}</span>`).join('');
+  const tip = chips
+    ? `<div class="ai-chips">${chips}</div>`
+    : `<p class="ai-tip">${AI_TXT('가용 지표 없음')}</p>`;
   return { score, parts, pos52, posDay, per: f.per, pbr: f.pbr, divy: f.divy, tip,
     w52h: f.w52h, w52l: f.w52l, high: q.high, low: q.low,
     peers: f.peers || [], avgPer: f.avgPer, avgPbr: f.avgPbr, perVs: f.perVs, pbrVs: f.pbrVs, peerN: f.peerN,
+    peerExtreme: !!(peerExt || f.pbrExtreme),
     target: f.target, upside, recomm: f.recomm, cAt: f.cAt, cnsPer: f.cnsPer, mcap: f.mcap, fRate: f.fRate,
     deal: f.deal || [], fStreak: aiDealStreak(f.deal || [], 'f'), oStreak: aiDealStreak(f.deal || [], 'o') };
 }
@@ -14240,17 +14248,26 @@ function aiTrend(it, candles) {
     else if (dev >= -8) devS = 10;
     else devS = 4;
   }
-  const m20prev = closes.length >= 26 ? smaOf(closes, 20)[closes.length - 6] : NaN;
+  const ma20arr = smaOf(closes, 20);
+  const m20prev = closes.length >= 26 ? ma20arr[closes.length - 6] : NaN;
   const slope = (isNum(m20prev) && m20prev && isNum(m20)) ? (m20 / m20prev - 1) * 100 : NaN;
+  /* v4.12.7 · 5일·60일선 기울기도 함께 계산 — "모두 우상향" 같은 실제와 다른 문장을 쓰지 않는다 */
+  const slOf = (arr, lag = 5) => {
+    const a = aiLast(arr), b = arr && arr.length > lag ? arr[arr.length - 1 - lag] : NaN;
+    return (isNum(a) && isNum(b) && b) ? (a / b - 1) * 100 : NaN;
+  };
+  const slope5 = closes.length >= 11 ? slOf(smaOf(closes, 5)) : NaN;
+  const slope60 = closes.length >= 66 ? slOf(smaOf(closes, 60)) : NaN;
   let slopeS = 16;
   if (isNum(slope)) slopeS = slope > 1 ? 30 : slope > 0.3 ? 26 : slope > -0.3 ? 16 : slope > -1 ? 8 : 3;
   const score = aiClamp(Math.round(alignS + devS + slopeS), 0, 100);
   const slopeWord = !isNum(slope) ? '' : slope > 0.3 ? '상승' : slope < -0.3 ? '하락' : '보합';
-  const tip = `<p class="ai-tip"><span>MA5</span> ${isNum(m5) ? fmt(m5, chartDp(it, m5)) : '–'} · ` +
-    `<span>MA20</span> ${isNum(m20) ? fmt(m20, chartDp(it, m20)) : '–'} · ` +
+  /* v4.12.7 · 국내 주식 MA 도 기본 단위(dp=0)로 통일 — 30,502.50 vs 30,503원 불일치 제거 */
+  const tip = `<p class="ai-tip"><span>MA5</span> ${isNum(m5) ? aopPrice(it, m5) : '–'} · ` +
+    `<span>MA20</span> ${isNum(m20) ? aopPrice(it, m20) : '–'} · ` +
     `${AI_TXT('20일선 이격')} <b class="${dirOf(dev)}">${isNum(dev) ? pctText(dev) : '–'}</b>` +
-    `${slopeWord ? ` · ${AI_TXT('20일선 기울기')} ${AI_TXT(slopeWord)}` : ''}</p>`;
-  return { score, word, m5, m20, m60, dev, slope, tip };
+    `${isNum(slope) ? ` · ${AI_TXT('20일선 기울기')} <b class="${dirOf(slope)}">${pctText(slope)}</b> ${AI_TXT(slopeWord)}` : ''}</p>`;
+  return { score, word, m5, m20, m60, dev, slope, slope5, slope60, tip };
 }
 
 /* ── 3) 과열 · 타이밍 ── */
@@ -14409,9 +14426,11 @@ function aiNews(it, extra) {
   const score = n ? aiClamp(Math.round(50 + 40 * (pos - neg) / Math.max(1, pos + neg) + Math.min(n, 4) * 2.5), 5, 96) : 50;
   const word = !n ? '중립' : pos > neg * 1.2 ? '긍정' : neg > pos * 1.2 ? '부정' : '중립';
   const top = hitList[0];
+  /* v4.12.7 · 헤드라인은 이미 따옴표가 있으면 그대로(1겹) — 바깥 따옴표를 겹쳐 감싸던 버그 수정 */
+  const topTxt = top ? String(top.title || '').slice(0, 70) : '';
   const tip = n
     ? `<p class="ai-tip">${AI_TXT('관련 기사')} <b>${n}</b> · ${AI_TXT('호재')} ${pos} · ${AI_TXT('악재')} ${neg}` +
-      `${top ? `<br><span class="n-title">${String(top.title || '').slice(0, 70)}</span>` : ''}</p>`
+      `${topTxt ? ` — <span class="n-title">${AOP_ESC(aiHeadline(topTxt, aiOpLang()))}</span>` : ''}</p>`
     : `<p class="ai-tip">${AI_TXT('최근 직접 기사 없음')} — ${AI_TXT('중립 50점')}</p>`;
   return { score, n, pos, neg, word, tip, top: top ? top.title : '', tops: hitList.slice(0, 3).map(h => String(h.title || '')) };
 }
@@ -14456,6 +14475,8 @@ function aiOpCtx(r) {
   c.hasFund = isNum(c.per) || isNum(c.pbr) || isNum(c.divy);
   c.dev = isNum(t.dev) ? t.dev : NaN;
   c.slope = isNum(t.slope) ? t.slope : NaN;
+  c.slope5 = isNum(t.slope5) ? t.slope5 : NaN;
+  c.slope60 = isNum(t.slope60) ? t.slope60 : NaN;
   c.m5 = isNum(t.m5) ? t.m5 : NaN;
   c.m20 = isNum(t.m20) ? t.m20 : NaN;
   c.m60 = isNum(t.m60) ? t.m60 : NaN;
@@ -14513,6 +14534,20 @@ function aiOpCtx(r) {
   c.toHi = isNum(c.w52h) && isNum(p) && p ? (c.w52h / p - 1) * 100 : NaN;
   /* 52주 저점까지의 하락 여지 — 저점이 현재가보다 낮으면 음수로(최대 -100%) */
   c.toLo = isNum(c.w52l) && isNum(p) && p ? (c.w52l / p - 1) * 100 : NaN;
+  /* v4.12.7 · 2단계 추세선 위치 · 지지/저항(차트 오른쪽 태그와 같은 값) · 업종 편차 극단치 */
+  const tech = r.tech || null;
+  c.sup = tech && tech.sup && isNum(tech.sup.p) && isNum(p) && p ? { p: tech.sup.p, gap: (tech.sup.p / p - 1) * 100 } : null;
+  c.res = tech && tech.res && isNum(tech.res.p) && isNum(p) && p ? { p: tech.res.p, gap: (tech.res.p / p - 1) * 100 } : null;
+  c.tl = tech && tech.trendLong ? tech.trendLong : null;
+  c.tlDir = c.tl ? c.tl.dir : '';
+  c.tlPos = '';
+  if (c.tl && isNum(p)) {
+    const a = c.tl.hiLast, b = c.tl.loLast;
+    if (isNum(a) && isNum(b)) c.tlPos = p > a ? 'above' : p < b ? 'below' : 'inside';
+    else if (isNum(a)) c.tlPos = p > a ? 'above' : 'inside';
+    else if (isNum(b)) c.tlPos = p < b ? 'below' : 'inside';
+  }
+  c.peerExtreme = (isNum(c.perVs) && Math.abs(c.perVs) > 200) || (isNum(c.pbrVs) && Math.abs(c.pbrVs) > 200);
   return c;
 }
 
@@ -15053,28 +15088,404 @@ function aiCardText(r) {
 }
 
 /* ── 종합 ── */
-function aiGradeOf(v) {
-  if (v >= 75) return { cls: 'good', label: '우호적 신호' };
-  if (v >= 60) return { cls: 'good', label: '긍정 우위' };
-  if (v >= 45) return { cls: 'mid', label: '중립' };
-  if (v >= 30) return { cls: 'low', label: '주의 신호' };
-  return { cls: 'low', label: '비우호적' };
-}
+/* ── v4.12.7 · 점수 기준 통일 — 100점에 가까울수록 유리(좋음) ──
+   70점 이상: 양호(파랑) · 45~69점: 보통(노랑) · 44점 이하: 주의(빨강)
+   항목명도 누구나 바로 이해하는 쉬운 말로: 가격 매력 · 차트 추세 · 진입 타이밍 · 뉴스 분위기 */
+function aiBandOf(v) { return v >= 70 ? 'good' : v >= 45 ? 'mid' : 'low'; }
+function aiGradeOf(v) { return v >= 70 ? { cls: 'good', label: '양호' } : v >= 45 ? { cls: 'mid', label: '보통' } : { cls: 'low', label: '주의' }; }
 const AI_ITEMS = [
-  { key: 'val', label: '밸류에이션 · 현재가 위치' },
-  { key: 'trend', label: '차트 추세' },
-  { key: 'heat', label: '과열 · 타이밍' },
-  { key: 'news', label: '실시간 뉴스 분위기' },
+  { key: 'val',   label: '가격 매력 (저평가·자리)', short: '가격 매력',   words: ['부담 적음', '보통', '비쌈'] },
+  { key: 'trend', label: '차트 추세',              short: '차트 추세',   words: ['추세 강함', '보통', '약함'] },
+  { key: 'heat',  label: '진입 타이밍',            short: '진입 타이밍', words: ['여유', '보통', '과열'] },
+  { key: 'news',  label: '뉴스 분위기',            short: '뉴스 분위기', words: ['호재 우세', '중립', '악재 우세'] },
 ];
+function aiItemWord(score, item) {
+  const i = score >= 70 ? 0 : score >= 45 ? 1 : 2;
+  return AI_TXT(item.words[i]);
+}
+/* 점수 분포 한 줄 요약 — 좋은 항목과 주의 항목이 3초 안에 딱 보이게 */
+function aiSummary(r) {
+  const L = aiOpLang();
+  const list = AI_ITEMS.map(x => ({ n: AI_TXT(x.short), s: r[x.key].score | 0 }));
+  const good = list.filter(x => x.s >= 70).map(x => x.n);
+  const low = list.filter(x => x.s < 45).map(x => x.n);
+  const jg = (arr) => arr.join(L === 'en' ? ', ' : '·');
+  if (L === 'en') {
+    if (good.length && low.length) return `${jg(good)} favorable · ${jg(low)} caution`;
+    if (good.length) return `${jg(good)} favorable · no clear weak spot`;
+    if (low.length) return `${jg(low)} caution · no clear strength`;
+    return 'Broadly neutral — no clear edge either way';
+  }
+  if (L === 'zh') {
+    if (good.length && low.length) return `${jg(good)}良好 · ${jg(low)}需注意`;
+    if (good.length) return `${jg(good)}良好 · 无明显弱点`;
+    if (low.length) return `${jg(low)}需注意 · 无明显优势`;
+    return '整体中性 · 方向尚不明确';
+  }
+  if (L === 'ja') {
+    if (good.length && low.length) return `${jg(good)}は良好 · ${jg(low)}は注意`;
+    if (good.length) return `${jg(good)}は良好 · 明確な弱点なし`;
+    if (low.length) return `${jg(low)}は注意 · 明確な強みなし`;
+    return '全体として中立 · 方向感に乏しい';
+  }
+  if (good.length && low.length) return `${jg(good)} 양호 · ${jg(low)} 주의`;
+  if (good.length) return `${jg(good)} 양호 · 약한 항목 없음`;
+  if (low.length) return `${jg(low)} 주의 · 강한 항목 없음`;
+  return '전체적으로 무난한 중립';
+}
+/* 헤드라인 따옴표 — 이미 따옴표로 감싼 제목은 그대로(1겹), 아닐 때만 바깥을 한 번 감싼다 */
+function aiHeadline(s, L) {
+  const t = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+  if (!t) return '';
+  if (/^["'“”‘’]/.test(t) || /["'“”‘’]$/.test(t)) return t;
+  return L === 'ja' ? `「${t}」` : `“${t}”`;
+}
+const AI_CORE_TITLE = { ko: 'AI 핵심 코멘트', en: 'AI key takeaway', zh: 'AI核心点评', ja: 'AI要点コメント' };
+const AI_CORE_KEYS = {
+  ko: ['추세·자리', '수급·밸류', '체크 가격', '결론·주의'],
+  en: ['Trend · position', 'Flows · valuation', 'Key levels', 'Bottom line'],
+  zh: ['趋势·位置', '资金·估值', '关键价位', '结论·注意'],
+  ja: ['トレンド・位置', '需給・バリュエーション', 'チェック価格', '結論・注意'],
+};
+function aiCoreComment(r) {
+  const c = aiOpCtx(r);
+  const L = aiOpLang();
+  const f = L === 'en' ? aicEn(c) : L === 'zh' ? aicZh(c) : L === 'ja' ? aicJa(c) : aicKo(c);
+  const keys = AI_CORE_KEYS[L] || AI_CORE_KEYS.ko;
+  return { L, title: AI_CORE_TITLE[L] || AI_CORE_TITLE.ko, lines: keys.map((k, i) => ({ k, t: f[i] || '' })).filter(x => x.t) };
+}
+const aicPct1 = (v) => isNum(v) ? (v > 0 ? '+' : '') + v.toFixed(1) + '%' : '–';
 
-/* ── v4.6.0 · AI 기술적 차트 ─────────────────────────────────
+/* ── 💡 AI 핵심 코멘트 (한국어) — ① 추세·자리 ② 수급·밸류 ③ 체크 가격 ④ 결론·주의 ── */
+function aicKo(c) {
+  const px = (v) => aopPrice(c.it, v);
+  const B = AOP_B;
+  /* ① 추세·자리 */
+  const l1 = [];
+  {
+    const w = { '정배열': '5·20·60일선 정배열', '단기 반등': '5일선이 20일선 위인 단기 반등', '조정': '20일선은 60일선 위지만 5일선이 눌린 조정', '역배열': '5·20·60일선 역배열' }[c.word] || '';
+    const sl = { up: '상승', flat: '보합', down: '하락' }[c.slopeBand] || '';
+    if (w) {
+      if (c.word === '정배열' && c.slopeBand === 'down') l1.push(`${w}이지만 ${B('20일선 기울기')}는 ${B(pctText(c.slope))}로 하락`);
+      else if (isNum(c.slope)) l1.push(`${w} · 20일선 기울기 ${B(sl + ' (' + pctText(c.slope) + ')')}`);
+      else l1.push(w);
+    } else if (isNum(c.slope)) l1.push(`20일선 기울기 ${B(sl + ' (' + pctText(c.slope) + ')')}`);
+    if (isNum(c.dev)) l1.push(`현재가 20일선 ${c.dev >= 0 ? '위' : '아래'} ${B(pctText(c.dev))}`);
+    if (c.tl && c.tlPos) {
+      const dirW = { up: '상승', down: '하락', flat: '횡보' }[c.tlDir] || '';
+      const posW = { above: '상단 돌파', below: '하단 이탈', inside: '채널 안' }[c.tlPos];
+      l1.push(`중장기 ${dirW} 추세 ${B(posW)}`);
+    }
+    if (c.pos52 != null) l1.push(`52주 범위 ${B(c.pos52 + '%')} 지점`);
+    else if (c.posDay != null) l1.push(`당일 범위 ${B(c.posDay + '%')} 지점`);
+  }
+  const t1 = l1.join(' · ') + '.';
+
+  /* ② 수급·밸류 */
+  const l2 = [];
+  {
+    const flow = [];
+    if (c.fs) flow.push(`외국인 ${c.fs.n}일 연속 ${c.fs.dir === 'buy' ? '순매수' : '순매도'}`);
+    if (c.os) flow.push(`기관 ${c.os.n}일 연속 ${c.os.dir === 'buy' ? '순매수' : '순매도'}`);
+    if (flow.length) l2.push(flow.join(' · '));
+    const val = [];
+    if (isNum(c.per)) {
+      const pw = { cheap: '저렴', fair: '무난', moderate: '보통', rich: '부담', expensive: '고평가' }[c.perBand] || '';
+      val.push(`PER ${B(fmt(c.per, c.per < 10 ? 2 : 1) + '배')}${pw ? '(' + pw + ')' : ''}`);
+    }
+    if (isNum(c.pbr)) val.push(`PBR ${B(fmt(c.pbr, 2) + '배')}`);
+    if (isNum(c.divy)) val.push(`배당 ${B(fmt(c.divy, 2) + '%')}`);
+    if (isNum(c.upside)) val.push(`목표가 ${B(pctText(c.upside))}`);
+    if (!c.peerExtreme && isNum(c.perVs)) val.push(`업종 PER 대비 ${B(Math.abs(c.perVs).toFixed(0) + '% ' + (c.perVs < 0 ? '낮음' : '높음'))}`);
+    if (val.length) l2.push(val.join(' · '));
+    if (!l2.length) l2.push('뚜렷한 수급·밸류 지표 없음');
+  }
+  const t2 = l2.join(' · ') + '.';
+
+  /* ③ 체크 가격 — 차트 오른쪽 축의 지지/저항 태그와 같은 값 */
+  const l3 = [];
+  {
+    if (c.sup) l3.push(`지지 ${B(px(c.sup.p))} (${aicPct1(c.sup.gap)})`);
+    else if (isNum(c.w52l) && isNum(c.p) && c.w52l < c.p) l3.push(`지지 ${B(px(c.w52l))} (52주 저점, ${aicPct1((c.w52l / c.p - 1) * 100)})`);
+    if (c.res) l3.push(`저항 ${B(px(c.res.p))} (${aicPct1(c.res.gap)})`);
+    else if (isNum(c.w52h) && isNum(c.p) && c.w52h > c.p) l3.push(`저항 ${B(px(c.w52h))} (52주 고점, ${aicPct1((c.w52h / c.p - 1) * 100)})`);
+    if (!l3.length) l3.push('뚜렷한 지지·저항 가격대 없음');
+  }
+  const t3 = l3.join(' · ') + '.';
+
+  /* ④ 결론·주의 — 실제 지표에서 나온 강점·주의만 */
+  const good = [], warn = [];
+  if (c.scores.trend >= 70) good.push('차트 추세');
+  if (c.scores.heat >= 70) good.push('진입 타이밍');
+  if (c.scores.val >= 70) good.push('가격 매력');
+  if (c.scores.news >= 70) good.push('뉴스 분위기');
+  if (c.slopeBand === 'down') warn.push('20일선 기울기 하락');
+  if (c.fs && c.fs.dir === 'sell') warn.push(`외국인 ${c.fs.n}일 연속 순매도`);
+  if (c.rsiW === '과열' || c.pbBand === 'over') warn.push(`RSI ${c.rsi.toFixed(1)} 과열`);
+  else if (c.devBand === 'hot') warn.push('20일선 이격 과대');
+  if (c.scores.val < 45) {
+    if (c.perBand === 'rich' || c.perBand === 'expensive') warn.push(`밸류 부담(PER ${fmt(c.per, c.per < 10 ? 2 : 1)}배)`);
+    else if (c.band52 === 'high') warn.push('52주 고점 부근 부담');
+    else warn.push('가격 부담');
+  }
+  if (c.os && c.os.dir === 'sell' && warn.length < 3) warn.push(`기관 ${c.os.n}일 연속 순매도`);
+  if (c.scores.trend < 45) warn.push('추세 약화');
+  if (c.scores.news < 45) warn.push('악재 기사 우세');
+  const gTop = good.slice(0, 2).join('·'), wTop = warn.slice(0, 2).join('·');
+  let t4;
+  if (gTop && wTop) t4 = `${B(gTop)} 양호, ${B(wTop)} 주의`;
+  else if (gTop) t4 = `${B(gTop)} 양호 — 뚜렷한 주의 신호 없음`;
+  else if (wTop) t4 = `${B(wTop)} 주의 — 신중하게 접근`;
+  else t4 = '방향성 뚜렷하지 않음 — 관망';
+  return [t1, t2, t3, t4 + '.'];
+}
+
+/* ── 💡 AI 핵심 코멘트 (English) ── */
+function aicEn(c) {
+  const px = (v) => aopPrice(c.it, v);
+  const B = AOP_B;
+  const l1 = [];
+  {
+    const w = {
+      '정배열': 'the 5/20/60-day averages are in bullish alignment',
+      '단기 반등': 'a short-term rebound with the 5-day above the 20-day',
+      '조정': 'a pullback — the 20-day holds above the 60-day while the 5-day is capped',
+      '역배열': 'the 5/20/60-day averages are in bearish alignment',
+    }[c.word] || '';
+    const sl = { up: 'rising', flat: 'flat', down: 'falling' }[c.slopeBand] || '';
+    if (w) {
+      if (c.word === '정배열' && c.slopeBand === 'down') l1.push(`${w}, but the 20-day slope is ${B('falling (' + pctText(c.slope) + ')')}`);
+      else if (isNum(c.slope)) l1.push(`${w} · 20-day slope ${B(sl + ' (' + pctText(c.slope) + ')')}`);
+      else l1.push(w);
+    } else if (isNum(c.slope)) l1.push(`20-day slope ${B(sl + ' (' + pctText(c.slope) + ')')}`);
+    if (isNum(c.dev)) l1.push(`price ${B(pctText(c.dev))} vs the 20-day`);
+    if (c.tl && c.tlPos) {
+      const dirW = { up: 'rising', down: 'falling', flat: 'sideways' }[c.tlDir] || '';
+      const posW = { above: 'above the upper channel', below: 'below the lower channel', inside: 'inside the channel' }[c.tlPos];
+      l1.push(`long-term ${dirW} trend: ${B(posW)}`);
+    }
+    if (c.pos52 != null) l1.push(`at ${B(c.pos52 + '%')} of the 52-week range`);
+    else if (c.posDay != null) l1.push(`at ${B(c.posDay + '%')} of today’s range`);
+  }
+  const t1 = l1.join(' · ') + '.';
+
+  const l2 = [];
+  {
+    const flow = [];
+    if (c.fs) flow.push(`foreigners net ${c.fs.dir === 'buy' ? 'buying' : 'selling'} ${c.fs.n} sessions in a row`);
+    if (c.os) flow.push(`institutions net ${c.os.dir === 'buy' ? 'buying' : 'selling'} ${c.os.n} sessions in a row`);
+    if (flow.length) l2.push(flow.join(' · '));
+    const val = [];
+    if (isNum(c.per)) val.push(`PER ${B(fmt(c.per, c.per < 10 ? 2 : 1) + 'x')}${c.perBand === 'rich' || c.perBand === 'expensive' ? ' (pricey)' : c.perBand === 'cheap' || c.perBand === 'fair' ? ' (reasonable)' : ''}`);
+    if (isNum(c.pbr)) val.push(`PBR ${B(fmt(c.pbr, 2) + 'x')}`);
+    if (isNum(c.divy)) val.push(`yield ${B(fmt(c.divy, 2) + '%')}`);
+    if (isNum(c.upside)) val.push(`target ${B(pctText(c.upside))}`);
+    if (!c.peerExtreme && isNum(c.perVs)) val.push(`peer PER ${B(Math.abs(c.perVs).toFixed(0) + '% ' + (c.perVs < 0 ? 'lower' : 'higher'))}`);
+    if (val.length) l2.push(val.join(' · '));
+    if (!l2.length) l2.push('no clear flow or valuation data');
+  }
+  const t2 = l2.join(' · ') + '.';
+
+  const l3 = [];
+  if (c.sup) l3.push(`support ${B(px(c.sup.p))} (${aicPct1(c.sup.gap)})`);
+  else if (isNum(c.w52l) && isNum(c.p) && c.w52l < c.p) l3.push(`support ${B(px(c.w52l))} (52-week low, ${aicPct1((c.w52l / c.p - 1) * 100)})`);
+  if (c.res) l3.push(`resistance ${B(px(c.res.p))} (${aicPct1(c.res.gap)})`);
+  else if (isNum(c.w52h) && isNum(c.p) && c.w52h > c.p) l3.push(`resistance ${B(px(c.w52h))} (52-week high, ${aicPct1((c.w52h / c.p - 1) * 100)})`);
+  const t3 = (l3.length ? l3.join(' · ') : 'no clear support or resistance nearby') + '.';
+
+  const good = [], warn = [];
+  if (c.scores.trend >= 70) good.push('chart trend');
+  if (c.scores.heat >= 70) good.push('entry timing');
+  if (c.scores.val >= 70) good.push('price appeal');
+  if (c.scores.news >= 70) good.push('news mood');
+  if (c.slopeBand === 'down') warn.push('falling 20-day slope');
+  if (c.fs && c.fs.dir === 'sell') warn.push(`foreigners selling ${c.fs.n} sessions straight`);
+  if (c.rsiW === '과열' || c.pbBand === 'over') warn.push(`RSI ${c.rsi.toFixed(1)} overheated`);
+  else if (c.devBand === 'hot') warn.push('overextended above the 20-day');
+  if (c.scores.val < 45) {
+    if (c.perBand === 'rich' || c.perBand === 'expensive') warn.push(`rich valuation (PER ${fmt(c.per, c.per < 10 ? 2 : 1)}x)`);
+    else if (c.band52 === 'high') warn.push('near the 52-week high');
+    else warn.push('stretched price');
+  }
+  if (c.os && c.os.dir === 'sell' && warn.length < 3) warn.push(`institutions selling ${c.os.n} sessions`);
+  if (c.scores.trend < 45) warn.push('weakening trend');
+  if (c.scores.news < 45) warn.push('negative news skew');
+  const gTop = good.slice(0, 2).join(' · '), wTop = warn.slice(0, 2).join(' · ');
+  let t4;
+  if (gTop && wTop) t4 = `${B(gTop)} favorable, watch ${B(wTop)}`;
+  else if (gTop) t4 = `${B(gTop)} favorable — no clear warning signs`;
+  else if (wTop) t4 = `${B(wTop)} — proceed with caution`;
+  else t4 = 'No clear direction — wait and see';
+  return [t1, t2, t3, t4 + '.'];
+}
+
+/* ── 💡 AI 핵심 코멘트 (中文) ── */
+function aicZh(c) {
+  const px = (v) => aopPrice(c.it, v);
+  const B = AOP_B;
+  const l1 = [];
+  {
+    const w = {
+      '정배열': '5/20/60日均线呈多头排列',
+      '단기 반등': '5日线站上20日线的短期反弹',
+      '조정': '20日线仍在60日线上方，但5日线受压的调整',
+      '역배열': '5/20/60日均线呈空头排列',
+    }[c.word] || '';
+    const sl = { up: '上升', flat: '走平', down: '下降' }[c.slopeBand] || '';
+    if (w) {
+      if (c.word === '정배열' && c.slopeBand === 'down') l1.push(`${w}，但20日均线斜率${B('下降(' + pctText(c.slope) + ')')}`);
+      else if (isNum(c.slope)) l1.push(`${w} · 20日均线斜率${B(sl + '(' + pctText(c.slope) + ')')}`);
+      else l1.push(w);
+    } else if (isNum(c.slope)) l1.push(`20日均线斜率${B(sl + '(' + pctText(c.slope) + ')')}`);
+    if (isNum(c.dev)) l1.push(`现价位于20日线${c.dev >= 0 ? '上方' : '下方'} ${B(pctText(c.dev))}`);
+    if (c.tl && c.tlPos) {
+      const dirW = { up: '上升', down: '下降', flat: '横盘' }[c.tlDir] || '';
+      const posW = { above: '突破上轨', below: '跌破下轨', inside: '通道内' }[c.tlPos];
+      l1.push(`中长期${dirW}趋势：${B(posW)}`);
+    }
+    if (c.pos52 != null) l1.push(`52周区间 ${B(c.pos52 + '%')} 位置`);
+    else if (c.posDay != null) l1.push(`当日区间 ${B(c.posDay + '%')} 位置`);
+  }
+  const t1 = l1.join(' · ') + '。';
+
+  const l2 = [];
+  {
+    const flow = [];
+    if (c.fs) flow.push(`外资连续 ${c.fs.n} 日净${c.fs.dir === 'buy' ? '买入' : '卖出'}`);
+    if (c.os) flow.push(`机构连续 ${c.os.n} 日净${c.os.dir === 'buy' ? '买入' : '卖出'}`);
+    if (flow.length) l2.push(flow.join(' · '));
+    const val = [];
+    if (isNum(c.per)) val.push(`PER ${B(fmt(c.per, c.per < 10 ? 2 : 1) + '倍')}${c.perBand === 'rich' || c.perBand === 'expensive' ? '（偏高）' : c.perBand === 'cheap' || c.perBand === 'fair' ? '（合理）' : ''}`);
+    if (isNum(c.pbr)) val.push(`PBR ${B(fmt(c.pbr, 2) + '倍')}`);
+    if (isNum(c.divy)) val.push(`股息 ${B(fmt(c.divy, 2) + '%')}`);
+    if (isNum(c.upside)) val.push(`目标价 ${B(pctText(c.upside))}`);
+    if (!c.peerExtreme && isNum(c.perVs)) val.push(`较同业PER ${B(Math.abs(c.perVs).toFixed(0) + '% ' + (c.perVs < 0 ? '偏低' : '偏高'))}`);
+    if (val.length) l2.push(val.join(' · '));
+    if (!l2.length) l2.push('暂无明确的资金或估值指标');
+  }
+  const t2 = l2.join(' · ') + '。';
+
+  const l3 = [];
+  if (c.sup) l3.push(`支撑 ${B(px(c.sup.p))} (${aicPct1(c.sup.gap)})`);
+  else if (isNum(c.w52l) && isNum(c.p) && c.w52l < c.p) l3.push(`支撑 ${B(px(c.w52l))} (52周低点，${aicPct1((c.w52l / c.p - 1) * 100)})`);
+  if (c.res) l3.push(`阻力 ${B(px(c.res.p))} (${aicPct1(c.res.gap)})`);
+  else if (isNum(c.w52h) && isNum(c.p) && c.w52h > c.p) l3.push(`阻力 ${B(px(c.w52h))} (52周高点，${aicPct1((c.w52h / c.p - 1) * 100)})`);
+  const t3 = (l3.length ? l3.join(' · ') : '附近暂无明确的支撑或阻力') + '。';
+
+  const good = [], warn = [];
+  if (c.scores.trend >= 70) good.push('图表趋势');
+  if (c.scores.heat >= 70) good.push('入场时机');
+  if (c.scores.val >= 70) good.push('价格吸引力');
+  if (c.scores.news >= 70) good.push('新闻氛围');
+  if (c.slopeBand === 'down') warn.push('20日均线斜率下降');
+  if (c.fs && c.fs.dir === 'sell') warn.push(`外资连续 ${c.fs.n} 日卖出`);
+  if (c.rsiW === '과열' || c.pbBand === 'over') warn.push(`RSI ${c.rsi.toFixed(1)} 过热`);
+  else if (c.devBand === 'hot') warn.push('偏离20日线过大');
+  if (c.scores.val < 45) {
+    if (c.perBand === 'rich' || c.perBand === 'expensive') warn.push(`估值偏高(PER ${fmt(c.per, c.per < 10 ? 2 : 1)}倍)`);
+    else if (c.band52 === 'high') warn.push('接近52周高点');
+    else warn.push('价格偏高');
+  }
+  if (c.os && c.os.dir === 'sell' && warn.length < 3) warn.push(`机构连续 ${c.os.n} 日卖出`);
+  if (c.scores.trend < 45) warn.push('趋势走弱');
+  if (c.scores.news < 45) warn.push('利空占优');
+  const gTop = good.slice(0, 2).join('·'), wTop = warn.slice(0, 2).join('·');
+  let t4;
+  if (gTop && wTop) t4 = `${B(gTop)}良好，${B(wTop)}需注意`;
+  else if (gTop) t4 = `${B(gTop)}良好 — 无明显风险信号`;
+  else if (wTop) t4 = `${B(wTop)} — 谨慎应对`;
+  else t4 = '方向尚不明确 — 观望';
+  return [t1, t2, t3, t4 + '。'];
+}
+
+/* ── 💡 AI 핵심 코멘트 (日本語) ── */
+function aicJa(c) {
+  const px = (v) => aopPrice(c.it, v);
+  const B = AOP_B;
+  const l1 = [];
+  {
+    const w = {
+      '정배열': '5・20・60日線のパーフェクトオーダー',
+      '단기 반등': '5日線が20日線を上回る短期反発',
+      '조정': '20日線は60日線の上を維持するが5日線が押し戻された調整',
+      '역배열': '5・20・60日線の逆パーフェクトオーダー',
+    }[c.word] || '';
+    const sl = { up: '上昇', flat: '横ばい', down: '下降' }[c.slopeBand] || '';
+    if (w) {
+      if (c.word === '정배열' && c.slopeBand === 'down') l1.push(`${w}だが20日線の傾きは${B('下降(' + pctText(c.slope) + ')')}`);
+      else if (isNum(c.slope)) l1.push(`${w} · 20日線の傾き${B(sl + '(' + pctText(c.slope) + ')')}`);
+      else l1.push(w);
+    } else if (isNum(c.slope)) l1.push(`20日線の傾き${B(sl + '(' + pctText(c.slope) + ')')}`);
+    if (isNum(c.dev)) l1.push(`現在値は20日線の${c.dev >= 0 ? '上' : '下'} ${B(pctText(c.dev))}`);
+    if (c.tl && c.tlPos) {
+      const dirW = { up: '上昇', down: '下降', flat: '横ばい' }[c.tlDir] || '';
+      const posW = { above: '上バンド突破', below: '下バンド割れ', inside: 'チャネル内' }[c.tlPos];
+      l1.push(`中長期${dirW}トレンド: ${B(posW)}`);
+    }
+    if (c.pos52 != null) l1.push(`52週レンジ ${B(c.pos52 + '%')} 位置`);
+    else if (c.posDay != null) l1.push(`当日レンジ ${B(c.posDay + '%')} 位置`);
+  }
+  const t1 = l1.join(' · ') + '。';
+
+  const l2 = [];
+  {
+    const flow = [];
+    if (c.fs) flow.push(`外国人 ${c.fs.n} 日連続${c.fs.dir === 'buy' ? '買い越し' : '売り越し'}`);
+    if (c.os) flow.push(`機関 ${c.os.n} 日連続${c.os.dir === 'buy' ? '買い越し' : '売り越し'}`);
+    if (flow.length) l2.push(flow.join(' · '));
+    const val = [];
+    if (isNum(c.per)) val.push(`PER ${B(fmt(c.per, c.per < 10 ? 2 : 1) + '倍')}${c.perBand === 'rich' || c.perBand === 'expensive' ? '（割高）' : c.perBand === 'cheap' || c.perBand === 'fair' ? '（妥当）' : ''}`);
+    if (isNum(c.pbr)) val.push(`PBR ${B(fmt(c.pbr, 2) + '倍')}`);
+    if (isNum(c.divy)) val.push(`配当 ${B(fmt(c.divy, 2) + '%')}`);
+    if (isNum(c.upside)) val.push(`目標株価 ${B(pctText(c.upside))}`);
+    if (!c.peerExtreme && isNum(c.perVs)) val.push(`同業PER比 ${B(Math.abs(c.perVs).toFixed(0) + '% ' + (c.perVs < 0 ? '低い' : '高い'))}`);
+    if (val.length) l2.push(val.join(' · '));
+    if (!l2.length) l2.push('明確な需給・バリュエーション指標なし');
+  }
+  const t2 = l2.join(' · ') + '。';
+
+  const l3 = [];
+  if (c.sup) l3.push(`支持 ${B(px(c.sup.p))} (${aicPct1(c.sup.gap)})`);
+  else if (isNum(c.w52l) && isNum(c.p) && c.w52l < c.p) l3.push(`支持 ${B(px(c.w52l))} (52週安値、${aicPct1((c.w52l / c.p - 1) * 100)})`);
+  if (c.res) l3.push(`抵抗 ${B(px(c.res.p))} (${aicPct1(c.res.gap)})`);
+  else if (isNum(c.w52h) && isNum(c.p) && c.w52h > c.p) l3.push(`抵抗 ${B(px(c.w52h))} (52週高値、${aicPct1((c.w52h / c.p - 1) * 100)})`);
+  const t3 = (l3.length ? l3.join(' · ') : '近くに明確な支持・抵抗なし') + '。';
+
+  const good = [], warn = [];
+  if (c.scores.trend >= 70) good.push('チャートトレンド');
+  if (c.scores.heat >= 70) good.push('エントリータイミング');
+  if (c.scores.val >= 70) good.push('価格魅力');
+  if (c.scores.news >= 70) good.push('ニュース雰囲気');
+  if (c.slopeBand === 'down') warn.push('20日線の傾き低下');
+  if (c.fs && c.fs.dir === 'sell') warn.push(`外国人 ${c.fs.n} 日連続売り越し`);
+  if (c.rsiW === '과열' || c.pbBand === 'over') warn.push(`RSI ${c.rsi.toFixed(1)} 過熱`);
+  else if (c.devBand === 'hot') warn.push('20日線からの乖離が過大');
+  if (c.scores.val < 45) {
+    if (c.perBand === 'rich' || c.perBand === 'expensive') warn.push(`バリュエーション負担(PER ${fmt(c.per, c.per < 10 ? 2 : 1)}倍)`);
+    else if (c.band52 === 'high') warn.push('52週高値付近の重み');
+    else warn.push('価格負担');
+  }
+  if (c.os && c.os.dir === 'sell' && warn.length < 3) warn.push(`機関 ${c.os.n} 日売り越し`);
+  if (c.scores.trend < 45) warn.push('トレンド弱体化');
+  if (c.scores.news < 45) warn.push('悪材料優勢');
+  const gTop = good.slice(0, 2).join('・'), wTop = warn.slice(0, 2).join('・');
+  let t4;
+  if (gTop && wTop) t4 = `${B(gTop)}は良好、${B(wTop)}は注意`;
+  else if (gTop) t4 = `${B(gTop)}は良好 — 明確な注意サインなし`;
+  else if (wTop) t4 = `${B(wTop)} — 慎重に`;
+  else t4 = '方向感に乏しい — 様子見';
+  return [t1, t2, t3, t4 + '。'];
+}
+
+/* ── v4.12.7 · AI 기술적 차트 데이터 ─────────────────────────────
    runAiAnalysis 가 이미 받아 둔 일봉 OHLCV 만으로(추가 API 호출 0건)
-   최근 90봉 + 20/60일선 + 매물대(POC) + 스윙 고점·저점 기반 자동 추세선
-   + 핵심 지지/저항을 계산해 모달과 리포트 PNG 에 그린다. */
+   최근 180봉(중장기) + 20/60일선 + 매물대(POC)
+   + 2단계 자동 추세선: 중장기 추세 채널(90~180봉, 굵고 은은) / 단기 추세선(최근 ~45봉, 선명)
+   + 핵심 지지/저항(현재가 기준 가장 가까운 위·아래)을 계산해 모달과 리포트 PNG 에 그린다. */
 function aiTechData(cs) {
   if (!cs || cs.length < 24) return null;
   const n = cs.length;
-  const N = Math.min(90, n);
+  const N = Math.min(180, n);
   const win = cs.slice(n - N);
   const closes = cs.map(c => c.c);
   const ma20 = smaOf(closes, 20).slice(n - N);
@@ -15086,10 +15497,11 @@ function aiTechData(cs) {
   }
   if (!(hi > lo)) return null;
   const pad = (hi - lo) * 0.05; lo -= pad; hi += pad;
-  const prof = volumeProfile(win, 0, win.length - 1, lo, hi, 22);
+  const W = win.length;
+  const prof = volumeProfile(win, 0, W - 1, lo, hi, 22);
   const poc = prof ? prof.lo + (prof.poc + 0.5) * prof.step : NaN;
   const swH = [], swL = [], k = 3;
-  for (let i = k; i < win.length - k; i++) {
+  for (let i = k; i < W - k; i++) {
     const c = win[i];
     let isH = true, isL = true;
     for (let j = 1; j <= k; j++) {
@@ -15099,34 +15511,101 @@ function aiTechData(cs) {
     if (isH) swH.push({ i, p: c.h });
     if (isL) swL.push({ i, p: c.l });
   }
-  const lineOf = (arr) => {
-    if (!arr || arr.length < 2) return null;
-    const a = arr[arr.length - 2], b = arr[arr.length - 1];
-    if (!(b.i - a.i >= 3)) return null;
-    return { i1: a.i, p1: a.p, i2: b.i, p2: b.p, k: (b.p - a.p) / (b.i - a.i) };
-  };
-  const last = win[win.length - 1].c;
-  const cands = [];
-  if (isNum(poc)) cands.push({ p: poc });
-  for (const s of swH.slice(-3)) cands.push({ p: s.p });
-  for (const s of swL.slice(-3)) cands.push({ p: s.p });
+  const last = win[W - 1].c;
   const m20 = aiLast(ma20), m60 = aiLast(ma60);
-  if (isNum(m20)) cands.push({ p: m20 });
-  if (isNum(m60)) cands.push({ p: m60 });
+  const proj = (t, i) => (t ? t.p2 + t.k * (i - t.i2) : NaN);
+  const mid = (hi + lo) / 2;
+
+  /* 최소제곱 회귀선으로 구간을 감싸는 채널 경계선(스윙 짝이 없을 때 폴백) */
+  const regLine = (kind, i0, i1) => {
+    let sx = 0, sy = 0, sxx = 0, sxy = 0, cnt = 0;
+    for (let i = i0; i <= i1; i++) {
+      const c = win[i], y = kind === 'hi' ? c.h : c.l;
+      if (!isNum(y)) continue;
+      sx += i; sy += y; sxx += i * i; sxy += i * y; cnt++;
+    }
+    if (cnt < 3) return null;
+    const den = cnt * sxx - sx * sx;
+    if (!den) return null;
+    const kk = (cnt * sxy - sx * sy) / den;
+    const a = (sy - kk * sx) / cnt;
+    let ext = 0;
+    for (let i = i0; i <= i1; i++) {
+      const c = win[i], y = kind === 'hi' ? c.h : c.l;
+      if (!isNum(y)) continue;
+      const d = kind === 'hi' ? y - (a + kk * i) : (a + kk * i) - y;
+      if (d > ext) ext = d;
+    }
+    const p1 = a + kk * i0 + (kind === 'hi' ? ext : -ext);
+    const p2 = a + kk * i1 + (kind === 'hi' ? ext : -ext);
+    return { i1: i0, p1, i2: i1, p2, k: kk };
+  };
+  /* 스윙 고점·저점을 잇는 추세선 후보 — 구간 안의 캔들(꼬리)이 선을 뚫지 않는 짝 중
+     가장 넓고 최근까지 걸친 짝을 고른다(0.6% 여유). 없으면 회귀 채널로 대신한다. */
+  const pickLine = (sw, kind, i0, minSpan) => {
+    const pts = sw.filter(s => s.i >= i0);
+    let best = null;
+    for (let a = 0; a < pts.length; a++) {
+      for (let b = a + 1; b < pts.length; b++) {
+        const A = pts[a], B = pts[b];
+        const span = B.i - A.i;
+        if (span < Math.max(4, minSpan)) continue;
+        const kk = (B.p - A.p) / span;
+        let ok = true;
+        for (let i = A.i; i <= B.i; i++) {
+          const v = A.p + kk * (i - A.i);
+          if (!(v > 0)) { ok = false; break; }
+          const exc = kind === 'hi' ? (win[i].h - v) / v : (v - win[i].l) / v;
+          if (exc > 0.006) { ok = false; break; }
+        }
+        if (!ok) continue;
+        const endP = A.p + kk * (W - 1 - A.i);
+        if (kind === 'hi' && (endP < last * 0.75 || endP > hi * 1.2)) continue;
+        if (kind === 'lo' && (endP > last * 1.25 || endP < lo * 0.8)) continue;
+        const rec = span + B.i * 0.5;
+        if (!best || rec > best.rec) best = { i1: A.i, p1: A.p, i2: B.i, p2: B.p, k: kk, span, rec };
+      }
+    }
+    return best || regLine(kind, i0, W - 1);
+  };
+  const channel = (i0, minSpan) => {
+    const hiL = pickLine(swH, 'hi', i0, minSpan);
+    const loL = pickLine(swL, 'lo', i0, minSpan);
+    if (!hiL && !loL) return null;
+    const hiLast = hiL ? proj(hiL, W - 1) : NaN;
+    const loLast = loL ? proj(loL, W - 1) : NaN;
+    const kAvg = ((hiL ? hiL.k : 0) + (loL ? loL.k : 0)) / ((hiL ? 1 : 0) + (loL ? 1 : 0) || 1);
+    const chg = W > 1 ? (kAvg * (W - 1)) / mid : 0;
+    const dir = chg > 0.03 ? 'up' : chg < -0.03 ? 'down' : 'flat';
+    return { hi: hiL, lo: loL, hiLast, loLast, dir };
+  };
+  const trendLong = W >= 60 ? channel(0, Math.round(W * 0.22)) : null;
+  const trendShort = W >= 30 ? channel(Math.max(0, W - 46), 8) : null;
+
+  /* 지지·저항 후보 — 최근 60봉의 스윙 + 매물대 + 20/60일선 + 중장기 추세선 경계 */
+  const cands = [];
+  if (isNum(poc)) cands.push({ p: poc, src: 'poc' });
+  for (const s of swH.filter(s => s.i >= W - 60).slice(-5)) cands.push({ p: s.p, src: 'swH' });
+  for (const s of swL.filter(s => s.i >= W - 60).slice(-5)) cands.push({ p: s.p, src: 'swL' });
+  if (isNum(m20)) cands.push({ p: m20, src: 'ma20' });
+  if (isNum(m60)) cands.push({ p: m60, src: 'ma60' });
+  if (trendLong) {
+    if (isNum(trendLong.hiLast)) cands.push({ p: trendLong.hiLast, src: 'trendHi' });
+    if (isNum(trendLong.loLast)) cands.push({ p: trendLong.loLast, src: 'trendLo' });
+  }
   let sup = null, res = null;
   for (const c of cands) {
-    if (!isNum(c.p)) continue;
-    if (c.p < last && (!sup || c.p > sup.p)) sup = c;
-    if (c.p > last && (!res || c.p < res.p)) res = c;
+    if (!isNum(c.p) || !isFinite(c.p)) continue;
+    if (c.p < last * 0.998 && (!sup || c.p > sup.p)) sup = c;
+    if (c.p > last * 1.002 && (!res || c.p < res.p)) res = c;
   }
-  return { win, lo, hi, ma20, ma60, prof, poc, sup, res, last, tHi: lineOf(swH), tLo: lineOf(swL) };
+  return { win, lo, hi, ma20, ma60, prof, poc, sup, res, last, trendLong, trendShort };
 }
 /* AI 기술적 차트 그리기 — 화면 모달과 공유 PNG가 같은 코드를 쓴다
-   v4.7.0 · 증권사 리포트 스타일로 다듬음
-   ─ 하단에 은은한 거래량 바(가격 영역의 16~18%)
-   ─ 매물대는 왼쪽 벽에서 오른쪽으로(폭 26%), POC 바만 포인트 컬러
-   ─ 지지·저항·POC 라벨은 차트 안에 띄우지 않고 오른쪽 가격 태그 + 상단 1줄 범례 칩
-   ─ 추세선은 실선(구간)+점선(연장) 1.5px, 두 추세선 사이는 은은한 채널 채움 */
+   v4.12.7 · 2단계 추세선(중장기 채널 + 단기 채널) · 오른쪽 축 지지/현재가/저항 태그
+   ─ 하단에 은은한 거래량 바(가격 영역의 17%)
+   ─ 매물대는 왼쪽 벽에서 오른쪽으로(폭 26%), POC 만 얇은 점선
+   ─ 위쪽 1줄 범례: MA20 · MA60 · 중장기 · 단기 · 지지 · 저항 */
 function aiTechDraw(cv, W, H, dpr, r) {
   const tech = r && r.tech;
   if (!cv || !tech) return false;
@@ -15136,7 +15615,7 @@ function aiTechDraw(cv, W, H, dpr, r) {
   if (!ctx) return false;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, W, H);
-  const padL = 8, padR = 46, padT = 17, padB = 10;
+  const padL = 8, padR = 50, padT = 18, padB = 10;
   const plotW = Math.max(40, W - padL - padR);
   const fullH = Math.max(50, H - padT - padB);
   const volH = Math.max(9, Math.min(30, fullH * 0.17));
@@ -15148,13 +15627,18 @@ function aiTechDraw(cv, W, H, dpr, r) {
   const xOf = (i) => padL + (i + 0.5) * (plotW / n);
   const yOf = (v) => padT + (1 - (v - lo) / (hi - lo)) * priceH;
   const dp = chartDp(r.it || CH.item || {}, hi);
+  const light = (document.documentElement.dataset.theme || 'dark') === 'light';
   const F = (s, w = 700) => { ctx.font = `${w} ${s}px Pretendard, -apple-system, sans-serif`; };
   const upCol = C.up || '#f6465d', downCol = C.down || '#2f7cf6';
+  const longCol = light ? '#c98200' : '#f0b90b';   // 중장기 추세 채널(금색)
+  const shortCol = light ? '#0891b2' : '#22d3ee';  // 단기 추세선(청록)
+  const nowCol = light ? '#0f172a' : '#eef2f9';    // 현재가 태그(검정/흰색)
+  const proj = (t, i) => (t ? t.p2 + t.k * (i - t.i2) : NaN);
+  const tl = tech.trendLong || null, ts = tech.trendShort || null;
 
   ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
-  /* 오른쪽 축에 붙을 지지·저항·POC 태그 높이 — 같은 높이의 눈금 글자는 겹치니 건너뛴다 */
-  const tagYs = [];
-  if (isNum(tech.poc)) tagYs.push(yOf(tech.poc));
+  /* 오른쪽 축에 붙을 지지·현재가·저항 태그 높이 — 같은 높이의 눈금 글자는 건너뛴다 */
+  const tagYs = [yOf(tech.last)];
   if (tech.sup && isNum(tech.sup.p)) tagYs.push(yOf(tech.sup.p));
   if (tech.res && isNum(tech.res.p)) tagYs.push(yOf(tech.res.p));
   /* 가격 눈금 — 가로 그리드는 아주 얇게 */
@@ -15192,23 +15676,25 @@ function aiTechDraw(cv, W, H, dpr, r) {
       ctx.fillRect(padL, y1 + (y2 - y1 - bh) / 2, w, bh);
     }
   }
-  /* 추세 채널 — 두 추세선 사이를 은은하게 채운다 */
-  const proj = (t, i) => (t ? t.p2 + t.k * (i - t.i2) : null);
-  if (tech.tHi && tech.tLo) {
-    const i0 = Math.max(0, Math.min(tech.tHi.i1, tech.tLo.i1));
+  /* 추세 채널 채움 — 중장기(금색, 은은) / 단기(청록, 살짝 진하게) */
+  const fillChannel = (ch, col, a) => {
+    if (!ch || !ch.hi || !ch.lo) return;
+    const i0 = Math.max(0, Math.min(ch.hi.i1, ch.lo.i1));
     ctx.beginPath();
-    for (let i = i0; i < n; i++) { const p = proj(tech.tHi, i); ctx.lineTo(xOf(i), yOf(p)); }
-    for (let i = n - 1; i >= i0; i--) { const p = proj(tech.tLo, i); ctx.lineTo(xOf(i), yOf(p)); }
+    for (let i = i0; i < n; i++) ctx.lineTo(xOf(i), yOf(proj(ch.hi, i)));
+    for (let i = n - 1; i >= i0; i--) ctx.lineTo(xOf(i), yOf(proj(ch.lo, i)));
     ctx.closePath();
-    ctx.fillStyle = withAlpha(C.accent || '#4f7cff', 0.05); ctx.fill();
-  }
+    ctx.fillStyle = withAlpha(col, a); ctx.fill();
+  };
+  fillChannel(tl, longCol, light ? 0.07 : 0.055);
+  fillChannel(ts, shortCol, light ? 0.10 : 0.075);
   /* 매물대 POC 만 차트 안에서 얇게 표시 */
   if (isNum(tech.poc)) {
     const y = Math.round(yOf(tech.poc)) + 0.5;
-    ctx.setLineDash([3, 3]); ctx.strokeStyle = withAlpha('#4f7cff', 0.45); ctx.lineWidth = 1;
+    ctx.setLineDash([3, 3]); ctx.strokeStyle = withAlpha('#4f7cff', 0.40); ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke(); ctx.setLineDash([]);
   }
-  /* 캔들 — 꾀다리 1px, 몸통은 밝기를 살짝 올려 대비 */
+  /* 캔들 — 꼬리 1px, 몸통은 밝기를 살짝 올려 대비 */
   const step = plotW / n;
   const bw = Math.max(1, Math.min(4.5, Math.round(step * 0.6)));
   for (let i = 0; i < n; i++) {
@@ -15216,7 +15702,7 @@ function aiTechDraw(cv, W, H, dpr, r) {
     if (!isNum(c.o)) continue;
     const up = c.c >= c.o, col = up ? upCol : downCol;
     const x = Math.round(xOf(i)) + 0.5;
-    ctx.strokeStyle = withAlpha(col, 0.75); ctx.fillStyle = withAlpha(col, up ? 0.92 : 0.92); ctx.lineWidth = 1;
+    ctx.strokeStyle = withAlpha(col, 0.75); ctx.fillStyle = withAlpha(col, 0.92); ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(x, yOf(c.h)); ctx.lineTo(x, yOf(c.l)); ctx.stroke();
     const yO = yOf(c.o), yC = yOf(c.c);
     ctx.fillRect(Math.round(x - bw / 2), Math.min(yO, yC), bw, Math.max(1.2, Math.abs(yC - yO)));
@@ -15235,19 +15721,22 @@ function aiTechDraw(cv, W, H, dpr, r) {
   };
   strokeArr(tech.ma60, '#b07cf6', 1.3);
   strokeArr(tech.ma20, '#4f7cff', 1.5);
-  /* 자동 추세선 — 과거 구간은 실선, 연장은 점선 1.5px */
-  const trendLine = (t, col) => {
-    if (!t) return;
-    const end = n - 1;
-    ctx.strokeStyle = withAlpha(col, 0.9); ctx.lineWidth = 1.5; ctx.lineCap = 'round';
-    ctx.setLineDash([]);
-    ctx.beginPath(); ctx.moveTo(xOf(t.i1), yOf(t.p1)); ctx.lineTo(xOf(t.i2), yOf(t.p2)); ctx.stroke();
-    ctx.setLineDash([5, 4]);
-    ctx.beginPath(); ctx.moveTo(xOf(t.i2), yOf(t.p2)); ctx.lineTo(xOf(end), yOf(proj(t, end))); ctx.stroke();
+  /* 현재가 가는 점선 */
+  {
+    const y = Math.round(yOf(tech.last)) + 0.5;
+    ctx.setLineDash([2, 3]); ctx.strokeStyle = withAlpha(nowCol, 0.34); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke(); ctx.setLineDash([]);
+  }
+  /* 2단계 추세선 — 중장기: 굵은 실선(은은) / 단기: 선명한 점선 */
+  const drawTrend = (line, col, w, alpha, dash) => {
+    if (!line) return;
+    ctx.strokeStyle = withAlpha(col, alpha); ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.setLineDash(dash || []);
+    ctx.beginPath(); ctx.moveTo(xOf(line.i1), yOf(line.p1)); ctx.lineTo(xOf(n - 1), yOf(proj(line, n - 1))); ctx.stroke();
     ctx.setLineDash([]);
   };
-  trendLine(tech.tHi, downCol);
-  trendLine(tech.tLo, upCol);
+  if (tl) { drawTrend(tl.hi, longCol, 2.1, 0.62, []); drawTrend(tl.lo, longCol, 2.1, 0.62, []); }
+  if (ts) { drawTrend(ts.hi, shortCol, 1.6, 0.95, [4, 3]); drawTrend(ts.lo, shortCol, 1.6, 0.95, [4, 3]); }
   ctx.restore();
   /* 거래량 바 — 가격 영역 아래 17% 칸 (가격 clip 밖에서 따로 자른다) */
   let vmax = 0, hasVol = false;
@@ -15268,55 +15757,65 @@ function aiTechDraw(cv, W, H, dpr, r) {
     ctx.restore();
   }
 
-  /* ── 지지·저항·POC = 오른쪽 Y축 가격 태그 (차트 안에 글자를 띄우지 않는다) ── */
+  /* ── 지지·현재가·저항 = 오른쪽 Y축 가격 태그 (차트 안에 글자를 띄우지 않는다) ── */
   const tags = [];
-  if (isNum(tech.poc)) tags.push({ p: tech.poc, c: '#8fb0ff', bg: '#4f7cff' });
-  if (tech.sup && isNum(tech.sup.p)) tags.push({ p: tech.sup.p, c: upCol, bg: upCol });
-  if (tech.res && isNum(tech.res.p)) tags.push({ p: tech.res.p, c: downCol, bg: downCol });
+  if (tech.sup && isNum(tech.sup.p)) tags.push({ p: tech.sup.p, bg: upCol, fg: '#fff' });
+  if (tech.res && isNum(tech.res.p)) tags.push({ p: tech.res.p, bg: downCol, fg: '#fff' });
+  tags.push({ p: tech.last, bg: nowCol, fg: light ? '#ffffff' : '#0b0f17' });
   const rows = tags.map(o => ({ ...o, y: yOf(o.p) }))
     .filter(o => o.y >= padT - 1 && o.y <= padT + priceH + 1)
     .sort((a, b) => a.y - b.y);
   for (let i = 1; i < rows.length; i++) if (rows[i].y - rows[i - 1].y < 12) rows[i].y = rows[i - 1].y + 12;
   ctx.textBaseline = 'middle';
   for (const o of rows) {
-    F(8, 800);
     const txt = fmt(o.p, dp);
+    let fs = 8;
+    F(fs, 800);
+    while (fs > 6.2 && ctx.measureText(txt).width + 8 > padR - 4) { fs -= 0.4; F(fs, 800); }
     const tw = ctx.measureText(txt).width;
-    const boxW = Math.min(padR - 4, tw + 9);
-    ctx.fillStyle = withAlpha(o.bg, 0.92);
+    const boxW = Math.min(padR - 3, tw + 9);
+    ctx.fillStyle = withAlpha(o.bg, 0.94);
     roundRect(ctx, padL + plotW + 2.5, o.y - 6.5, boxW, 13, 3.5); ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
+    ctx.fillStyle = o.fg; ctx.textAlign = 'center';
     ctx.fillText(txt, padL + plotW + 2.5 + boxW / 2, o.y + 0.5);
     ctx.textAlign = 'left';
   }
-  /* ── 상단 1줄 범례 칩 — 색만 맞추면 축 태그가 무슨 선인지 바로 읽힌다 ── */
-  const chips = [];
-  chips.push({ t: 'MA20', c: '#4f7cff', k: 'dot' });
-  chips.push({ t: 'MA60', c: '#b07cf6', k: 'dot' });
-  if (isNum(tech.poc)) chips.push({ t: DT('매물대'), c: '#4f7cff', k: 'bar' });
+  /* ── 상단 1줄 범례 칩: MA20 · MA60 · 중장기 · 단기 · 지지 · 저항 ── */
+  const chips = [
+    { t: 'MA20', c: '#4f7cff', k: 'dot' },
+    { t: 'MA60', c: '#b07cf6', k: 'dot' },
+    { t: DT('중장기'), c: longCol, k: 'line' },
+    { t: DT('단기'), c: shortCol, k: 'dash' },
+  ];
   if (tech.sup && isNum(tech.sup.p)) chips.push({ t: DT('지지'), c: upCol, k: 'line' });
   if (tech.res && isNum(tech.res.p)) chips.push({ t: DT('저항'), c: downCol, k: 'line' });
-  F(8, 800);
+  let cfs = 8;
+  const chipsW = () => { F(cfs, 800); return chips.reduce((a, ch) => a + ctx.measureText(ch.t).width + 15, 0); };
+  while (cfs > 6.4 && chipsW() > plotW - 2) cfs -= 0.3;
+  F(cfs, 800);
   let cx = padL + 1;
   for (const ch of chips) {
     const tw = ctx.measureText(ch.t).width;
-    const need = tw + 16;
-    if (cx + need > padL + plotW) break;
+    const need = tw + 15;
+    if (cx + need > padL + plotW + 1) break;
     ctx.fillStyle = ch.c;
-    if (ch.k === 'dot') { ctx.beginPath(); ctx.arc(cx + 3, 6.5, 2.6, 0, Math.PI * 2); ctx.fill(); }
-    else if (ch.k === 'bar') { ctx.globalAlpha = 0.55; ctx.fillRect(cx + 0.5, 4, 5, 5.5); ctx.globalAlpha = 1; }
-    else { ctx.fillRect(cx + 0.5, 6, 6, 1.6); }
+    if (ch.k === 'dot') { ctx.beginPath(); ctx.arc(cx + 3, 6.8, 2.5, 0, Math.PI * 2); ctx.fill(); }
+    else if (ch.k === 'dash') { ctx.fillRect(cx + 0.5, 5.4, 2.4, 1.6); ctx.fillRect(cx + 4.2, 5.4, 2.4, 1.6); }
+    else { ctx.fillRect(cx + 0.5, 6, 6, 1.7); }
     ctx.fillStyle = C.tx3; ctx.textAlign = 'left';
-    ctx.fillText(ch.t, cx + 10, 7);
+    ctx.fillText(ch.t, cx + 9.5, 7.2);
     cx += need;
   }
+  ctx.textBaseline = 'alphabetic';
   return true;
 }
 function drawAiTech() {
   const cv = $('#aiTechCv');
   if (!cv || !AI.res) return;
-  const W = cv.clientWidth || 300, H = cv.clientHeight || 168;
-  try { aiTechDraw(cv, W, H, Math.min(3, window.devicePixelRatio || 1), AI.res); } catch (_) {}
+  const W = cv.clientWidth || 300, H = cv.clientHeight || 190;
+  /* v4.12.7 · 모달 차트도 최소 2배 해상도(고DPI폰은 3배까지) — 확대해도 흐림 0 */
+  const dpr = Math.min(3, Math.max(2, window.devicePixelRatio || 2));
+  try { aiTechDraw(cv, W, H, dpr, AI.res); } catch (_) {}
 }
 
 async function runAiAnalysis() {
@@ -15361,16 +15860,18 @@ function renderAiReport() {
   if (!r || !out) return;
   const T = AI_TXT;
   const g = aiGradeOf(r.overall);
-  const color = g.cls === 'good' ? 'var(--accent)' : g.cls === 'mid' ? 'var(--gold)' : 'var(--tx-3)';
-  const barCls = (s) => (s >= 70 ? '' : s >= 45 ? 'mid' : 'low');
-  const rows = AI_ITEMS.map(({ key, label }) => {
-    const d = r[key];
+  const color = g.cls === 'good' ? 'var(--accent)' : g.cls === 'mid' ? 'var(--gold)' : 'var(--warn)';
+  const rows = AI_ITEMS.map((itm) => {
+    const d = r[itm.key];
+    const band = aiBandOf(d.score);
+    const word = aiItemWord(d.score, itm);
     return `<div class="ai-item">
-      <div class="ai-l"><span>${T(label)}</span><b>${d.score}</b></div>
-      <div class="ai-bar"><i class="${barCls(d.score)}" style="width:${aiClamp(d.score, 2, 100)}%"></i></div>
+      <div class="ai-l"><span>${T(itm.label)}</span><span class="ai-r"><em class="ai-badge ${band}">${word}</em><b>${d.score}</b></span></div>
+      <div class="ai-bar"><i class="${band === 'good' ? '' : band}" style="width:${aiClamp(d.score, 2, 100)}%"></i></div>
       ${d.tip}
     </div>`;
   }).join('');
+  const core = aiCoreComment(r);
   out.innerHTML = `
     <div class="ai-top">
       <div class="ai-ring" style="--rc:${color}">
@@ -15382,16 +15883,20 @@ function renderAiReport() {
       </div>
       <div class="ai-sum">
         <div class="ai-grade ${g.cls}">${T(g.label)}</div>
-        <div class="ai-meta">${T('4개 항목 평균')} · ${capStamp()} KST<br>${r.daily ? T('일봉 기준') : tfLabel(r.range)} · ${r.bars} · ${T('참고용 분석')}</div>
+        <div class="ai-sumline">${aiSummary(r)}</div>
+        <div class="ai-meta">${T('4개 항목 평균')} · ${capStamp()} KST<br>${r.daily ? T('일봉 기준') : tfLabel(r.range)} · ${(window.ML && ML.barsLabel) ? ML.barsLabel(r.bars) : r.bars} · ${T('참고용 분석')}</div>
       </div>
     </div>
+    <div class="ai-scale"><b>${T('높을수록 유리 · 0~100점')}</b><span>${T('70+ 양호 · 45~69 보통 · 44↓ 주의')}</span></div>
     <div class="ai-items">${rows}</div>
     ${r.tech ? `<div class="ai-tech">
-      <div class="ai-tech-h"><span aria-hidden="true">📈</span> ${T('AI 기술적 차트')}<em>${T('매물대 · 추세선 · 지지/저항')}</em></div>
+      <div class="ai-tech-h"><span aria-hidden="true">📈</span> ${T('AI 기술적 차트')}<em>${T('중장기·단기 추세선 · 지지/저항')}</em></div>
       <canvas id="aiTechCv" aria-label="${T('AI 기술적 차트')}"></canvas>
     </div>` : ''}
-    ${aiStatGrid(r)}
-    ${aiOpinionHtml(r)}
+    <div class="ai-op">
+      <div class="ai-op-h"><span>💡</span> ${core.title}</div>
+      ${core.lines.map(l => `<div class="ai-op-line"><span class="ai-op-k">${l.k}</span><p>${l.t}</p></div>`).join('')}
+    </div>
     <p class="ai-warn">${T('참고용 데이터 분석이며 투자 권유가 아닙니다')}</p>
     <button class="ai-share" id="aiShare" type="button">📷 ${T('리포트 이미지로 공유')}</button>`;
   const btn = $('#aiRun');
@@ -15403,11 +15908,11 @@ function renderAiReport() {
   if ($('#aiTechCv')) requestAnimationFrame(() => drawAiTech());
 }
 
-/* ── v4.7.1 · 리포트 카드 PNG (1080px) —
-   화면에 있는 내용을 빠짐없이, **높이는 내용에 맞춰 자동**으로 늘어난다(고정 높이에 맞춰 줄이지 않음).
-   담는 것: 종합 점수 링 · 4개 항목 점수/세부 지표 · 핵심 지표 요약 그리드 ·
-   밸류/목표주가/외국인·기관 수급/동일업종 비교 · AI 기술적 차트 · AI 종합 분석 의견 전문(줄임 없음) ·
-   관련 주요 뉴스 헤드라인. 가로 540 논리 px × 2배(=1080px)로 그려 확대해도 선명하다. */
+/* ── v4.12.7 · 리포트 카드 PNG — 2160px 2× 초고화질(Retina)
+   기존 420px 논리 좌표계는 그대로 두고 캔버스 버퍼만 2160px 폭으로 키운다(S = 2160/420).
+   담는 것: 종합 점수(양호/보통/주의 + 한 줄 판단) · 4개 항목 점수/상태 배지/한 줄 지표 ·
+   AI 기술적 차트(중장기+단기 2단계 추세선 · 지지/현재가/저항 태그) · 💡 AI 핵심 코멘트 4줄.
+   군더더기(핵심 지표 그리드·밸류 표·관련 뉴스 목록·장문 3문단)는 덜어냈다. */
 function aiPlain(s) {
   return String(s == null ? '' : s)
     .replace(/<br\s*\/?>/gi, ' ')
@@ -15416,81 +15921,37 @@ function aiPlain(s) {
     .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
     .replace(/\s+/g, ' ').trim();
 }
-/* 미니 스탯 그리드 타일 — 화면(aiStatGrid)과 캔버스가 같은 값을 쓴다 */
-function aiStatTiles(r) {
+/* 캔버스용 한 줄 팁 (HTML 태그 없이) — 모달과 같은 내용을 담는다 */
+function aiTipText(r, key) {
   const T = AI_TXT;
-  const c = aiOpCtx(r);
-  const tiles = [];
-  {
-    const hasPos = c.pos52 != null;
-    const main = hasPos ? c.pos52 + '%' : c.posDay != null ? c.posDay + '%' : '–';
-    const bits = [];
-    if (isNum(c.per)) bits.push('PER ' + fmt(c.per, c.per < 10 ? 2 : 1));
-    if (isNum(c.pbr)) bits.push('PBR ' + fmt(c.pbr, 2));
-    if (!bits.length && isNum(c.divy)) bits.push(T('배당') + ' ' + fmt(c.divy, 2) + '%');
-    const dayRange = isNum(c.lo) && isNum(c.hi) ? `${fmt(c.lo, dpOf(c.it, c.lo))}~${fmt(c.hi, dpOf(c.it, c.hi))}` : T('가용 지표 없음');
-    const sub = bits.length ? bits.join(' · ') : (hasPos ? T('가용 지표 없음') : dayRange);
-    const label = hasPos ? (bits.length || isNum(c.divy) ? T('52주 위치 · PER/PBR') : T('52주 위치')) : T('당일 범위');
-    tiles.push([label, main, sub, '']);
+  const d = r[key];
+  const it = r.it || {};
+  if (key === 'val') {
+    if (!d.parts || !d.parts.length) return T('가용 지표 없음');
+    return d.parts.map(pt => `${pt.k} ${pt.v}${pt.u ? T(pt.u) : ''}`).join(' · ');
   }
-  {
-    const main = isNum(c.dev) ? pctText(c.dev) : '–';
-    const cls = isNum(c.dev) ? dirOf(c.dev) : '';
-    const sub = isNum(c.vr) ? T('거래량') + ' ' + c.vr.toFixed(1) + T('배') : (c.word ? T(c.word) : '–');
-    tiles.push([T('MA20 이격 · 거래량'), main, sub, cls]);
+  if (key === 'trend') {
+    if (!isNum(d.dev)) return T('차트 데이터 부족');
+    const pv = (v) => isNum(v) ? aopPrice(it, v) : '–';
+    const out = [`MA5 ${pv(d.m5)}`, `MA20 ${pv(d.m20)}`, `${T('20일선 이격')} ${pctText(d.dev)}`];
+    if (isNum(d.slope)) out.push(`${T('20일선 기울기')} ${pctText(d.slope)} ${T(({ up: '상승', down: '하락', flat: '보합' })[d.slopeBand] || '보합')}`);
+    return out.join(' · ');
   }
-  {
-    const main = isNum(c.rsi) ? 'RSI ' + c.rsi.toFixed(1) : 'RSI –';
-    const sub = c.macdW ? 'MACD ' + T(c.macdW) + (c.rsiW ? ' · ' + T(c.rsiW) : '') : 'MACD –';
-    tiles.push(['RSI · MACD', main, sub, '']);
+  if (key === 'heat') {
+    if (!isNum(d.rsi)) return T('차트 데이터 부족');
+    return `RSI ${d.rsi.toFixed(1)}${d.rsiW ? ' (' + T(d.rsiW) + ')' : ''} · MACD ${d.macdW ? T(d.macdW) : '–'}` +
+      `${isNum(d.pb) ? ' · ' + T('볼린저') + ' ' + Math.round(d.pb * 100) + '%' : ''}` +
+      `${isNum(d.vr) ? ' · ' + T('거래량') + ' ' + d.vr.toFixed(1) + T('배') : ''}`;
   }
-  {
-    const cls = c.nWord === '긍정' ? 'up' : c.nWord === '부정' ? 'down' : '';
-    const main = c.nN + T('건');
-    const sub = c.nN ? T('호재') + ' ' + c.nPos + ' · ' + T('악재') + ' ' + c.nNeg : T('최근 직접 기사 없음');
-    tiles.push([T('관련 기사'), main, sub, cls]);
+  if (key === 'news') {
+    const base = d.n ? `${T('관련 기사')} ${d.n} · ${T('호재')} ${d.pos} · ${T('악재')} ${d.neg}` : T('최근 직접 기사 없음');
+    const top = String((d.tops && d.tops[0]) || d.top || '').trim().slice(0, 70);
+    return top ? `${base} — ${aiHeadline(top, aiOpLang())}` : base;
   }
-  return tiles;
+  return '';
 }
-/* 밸류 · 목표주가 · 외국인/기관 수급 · 동일업종 · 기본 — 캔버스용 행 [키, 값, 부연] */
-function aiFactRows(r) {
-  const T = AI_TXT;
-  const v = r.val || {};
-  const out = [];
-  if (v.peerN) {
-    const bits = [];
-    if (isNum(v.perVs)) bits.push(`${T('업종 평균 PER')} ${fmt(v.avgPer, v.avgPer < 10 ? 2 : 1)}${T('배')} ${T('대비')} ${Math.abs(v.perVs).toFixed(0)}% ${v.perVs < 0 ? T('저평가') : T('고평가')}`);
-    if (isNum(v.pbrVs)) bits.push(`PBR ${Math.abs(v.pbrVs).toFixed(0)}% ${v.pbrVs < 0 ? T('저평가') : T('고평가')}`);
-    if (bits.length) out.push([T('동일업종'), bits.join(' · '), (v.peers || []).map(x => x.name).join(' · ')]);
-  }
-  if (isNum(v.target) && v.target > 0) {
-    const money = (x) => fmt(x, x >= 1000 ? 0 : x >= 100 ? 1 : 2) + T('원');
-    const bits = [`${T('평균')} ${money(v.target)}`];
-    if (isNum(v.upside)) bits.push(`${pctText(v.upside)} ${T('괴리')}`);
-    if (isNum(v.recomm)) bits.push(`${T('투자의견')} ${v.recomm.toFixed(2)}/5`);
-    out.push([T('목표주가'), bits.join(' · '), v.cAt ? `${v.cAt} ${T('기준')}` : '']);
-  }
-  if (v.deal && v.deal.length) {
-    const bits = [];
-    const say = (lab, x) => {
-      if (!x) return;
-      bits.push(`${lab} ${x.n}${T('일 연속')} ${x.dir === 'buy' ? T('순매수') : T('순매도')} ${x.sum > 0 ? '+' : ''}${fmt(x.sum, 0)}${T('주')}`);
-    };
-    say(T('외국인'), v.fStreak); say(T('기관'), v.oStreak);
-    if (bits.length) out.push([T('수급'), bits.join(' · '), '']);
-  } else if (isNum(v.fRate)) {
-    out.push([T('수급'), `${T('외인소진율')} ${v.fRate.toFixed(2)}%`, '']);
-  }
-  const basics = [];
-  if (isNum(v.cnsPer) && v.cnsPer > 0) basics.push(`${T('추정PER')} ${fmt(v.cnsPer, v.cnsPer < 10 ? 2 : 1)}${T('배')}`);
-  if (isNum(v.mcap) && v.mcap > 0) {
-    const jo = v.mcap / 1e12;
-    basics.push(`${T('시총')} ${jo >= 1 ? fmt(jo, jo >= 100 ? 0 : jo >= 10 ? 1 : 2) + T('조') : fmt(v.mcap / 1e8, 0) + T('억')}`);
-  }
-  if (isNum(v.fRate)) basics.push(`${T('외인소진율')} ${v.fRate.toFixed(2)}%`);
-  if (basics.length) out.push([T('기본'), basics.join(' · '), '']);
-  return out;
-}
+const AI_CAP_W = 2160;
+function aiBandColor(th, band) { return band === 'good' ? th.accent : band === 'mid' ? '#f0b90b' : (th.light ? '#d92d3f' : '#ff6b6b'); }
 function capAiImage() {
   const r = AI.res;
   if (!r) return null;
@@ -15498,48 +15959,41 @@ function capAiImage() {
   const T = AI_TXT;
   const q = state.quotes[it.id] || {};
   const ch = changePair(it, q);
-  const th = capTheme(), S = CAP.S, W = CAP.W, pad = CAP.pad, inner = W - pad * 2;
+  const th = capTheme(), W = CAP.W, pad = CAP.pad, inner = W - pad * 2;
+  const S = AI_CAP_W / W;   /* v4.12.7 · 420 논리 px × 5.142857 = 2160 px (2배 초고화질) */
 
-  /* ── 1) 먼저 재기 — 접히는 글줄 수만큼 높이가 늘어난다 ── */
+  /* ── 1) 먼저 재기 — 글줄 수만큼 높이가 늘어난다 ── */
   const mctx = document.createElement('canvas').getContext('2d');
   const wrap = (txt, w, size, weight) => {
     if (!txt) return [];
     capF(mctx, size, weight);
     return capWrap(mctx, txt, w);
   };
-  const fitOne = (txt, w, size, weight) => (txt ? capFit(mctx, txt, w, size, weight, 7.5).text : '');
-  const items = AI_ITEMS.map(({ key, label }) => {
-    const d = r[key];
-    const lines = wrap(aiTipText(r, key) || '', inner, 9.5, 650);
-    return { key, label, d, lines, h: 26 + lines.length * 13 + 10 };
+  const items = AI_ITEMS.map((itm) => {
+    const d = r[itm.key];
+    const band = aiBandOf(d.score);
+    const word = aiItemWord(d.score, itm);
+    const lines = wrap(aiTipText(r, itm.key) || '', inner, 9.5, 650);
+    return { key: itm.key, label: itm.label, d, band, word, lines, h: 40 + lines.length * 13 };
   });
-  const tiles = aiStatTiles(r);
-  const facts = aiFactRows(r).map(([k, v, sub]) => {
-    const lines = wrap(v + (sub ? `  ·  ${sub}` : ''), inner - 74, 10, 700);
-    return { k, lines, h: Math.max(14, lines.length * 13) };
+  const core = aiCoreComment(r);
+  const coreRows = core.lines.map((ln) => {
+    capF(mctx, 9.2, 800);
+    const kw = Math.max(76, mctx.measureText(ln.k).width + 12);
+    const lines = wrap(aiPlain(ln.t), inner - (10 + kw + 8 + 10), 10.2, 650);
+    return { k: ln.k, kw, lines, h: Math.max(20, lines.length * 13.5) + 9 };
   });
-  const op = (() => { try { return aiOpinion(r); } catch (_) { return null; } })();
-  const opSecs = op ? [0, 1, 2].map(i => ({
-    title: op.secs[i] || '',
-    lines: wrap(aiPlain([op.f.s1, op.f.s2, op.f.s3][i]), inner - 30, 10.2, 650),
-  })).filter(x => x.lines.length) : [];
-  const opFoot = op ? wrap(aiPlain(op.foot), inner - 30, 9.5, 650) : [];
-  const newsTops = ((r.news && r.news.tops) || []).slice(0, 3).map(t => String(t || '').trim()).filter(Boolean);
-  const newsLines = newsTops.map(t => wrap(t, inner - 20, 10, 650));
+  const coreH = coreRows.reduce((a, x) => a + x.h, 0);
+  const boxH = coreH + 12;
 
-  /* 블록별 소비 높이 — 아래 그리기의 y 증가량과 1px도 어긋나지 않게 같은 식을 쓴다 */
   const itemsH = items.reduce((a, x) => a + x.h, 0);
-  const tileW = (inner - 8) / 2, tileH = 56;
-  const opBodyH = opSecs.reduce((a, x) => a + 15 + x.lines.length * 13.5 + 9, 0);
-  const boxH = opSecs.length ? opBodyH + (opFoot.length ? 10 + opFoot.length * 13 : 0) + 14 : 0;
-  const gapStats = 4 + 18 + 10 + (2 * tileH + 8);
-  const gapFacts = facts.length ? 4 + 18 + 8 + facts.reduce((a, x) => a + x.h + 9, 0) : 0;
-  const gapTech = r.tech ? 4 + 18 + 8 + 176 + 14 : 0;
-  const gapOp = 4 + 18 + 10 + boxH;
-  const gapNews = newsLines.length ? 4 + 18 + 8 + newsLines.reduce((a, l) => a + l.length * 13 + 5, 0) + 2 : 0;
-  const headH = pad + 32 + 18 + 42 + 100;
+  const scaleH = 20;
+  const techH = 196;
+  const gapTech = r.tech ? 4 + 18 + 8 + techH + 10 : 0;
+  const gapCore = 4 + 18 + 10 + boxH;
+  const headH = pad + 32 + 18 + 42 + 96;
   const gapFoot = 8 + 22 + 20;
-  const H = Math.round(headH + itemsH + gapStats + gapFacts + gapTech + gapOp + gapNews + gapFoot);
+  const H = Math.round(headH + scaleH + itemsH + gapTech + gapCore + gapFoot);
 
   const cv = document.createElement('canvas');
   cv.width = Math.round(W * S); cv.height = Math.round(H * S);
@@ -15578,10 +16032,10 @@ function capAiImage() {
   }
   y += 42;
 
-  /* 종합 점수 링 + 등급 + 현재가 */
+  /* 종합 점수 링 + 상태(양호/보통/주의) + 한 줄 판단 + 현재가 */
   const cx = pad + 48, cy = y + 46, rad = 38;
   const g = aiGradeOf(r.overall);
-  const rc = g.cls === 'good' ? th.accent : g.cls === 'mid' ? '#f0b90b' : th.tx3;
+  const rc = aiBandColor(th, g.cls);
   ctx.save();
   ctx.lineWidth = 9; ctx.lineCap = 'round';
   ctx.strokeStyle = th.line;
@@ -15596,32 +16050,56 @@ function capAiImage() {
   ctx.fillText('/100', cx, cy + 19);
   ctx.textAlign = 'left';
   const tx = cx + rad + 16;
-  capF(ctx, 15.5, 800); ctx.fillStyle = rc;
-  ctx.fillText(T(g.label), tx, cy - 14);
-  /* v4.8.7 · 420px 폭 — 현재가·등락과 오른쪽 타임스탬프가 겹치지 않게 폭에 맞춰 축소 */
-  const tsTxt = `${T('4개 항목 평균')} · ${capStamp()}`;
-  capF(ctx, 10, 700); const tsW = ctx.measureText(tsTxt).width;
-  const prf = capFit(ctx, aopPrice(it, q.p), W - pad - tx, 20, 800, 12);
+  /* 상태 배지(양호/보통/주의) */
+  const glTxt = T(g.label);
+  capF(ctx, 11, 800);
+  const glW = ctx.measureText(glTxt).width + 16;
+  roundRect(ctx, tx, cy - 32, glW, 19, 9.5);
+  ctx.fillStyle = withAlpha(rc, 0.16); ctx.fill();
+  ctx.strokeStyle = withAlpha(rc, 0.42); ctx.lineWidth = 1; ctx.stroke();
+  ctx.fillStyle = rc; ctx.fillText(glTxt, tx + 8, cy - 19);
+  /* 한 줄 판단 — 점수 분포 반영 */
+  const sumF = capFit(ctx, aiSummary(r), W - pad - tx, 12.5, 800, 8.5);
+  capF(ctx, sumF.size, 800); ctx.fillStyle = th.tx;
+  ctx.fillText(sumF.text, tx, cy + 1);
+  /* 현재가 · 등락 한 줄 + 그 아래 작은 기준 줄 — 오른쪽 시각과 겹치지 않게 분리 */
+  const prf = capFit(ctx, aopPrice(it, q.p), W - pad - tx - 64, 17, 800, 11);
   capF(ctx, prf.size, 800); ctx.fillStyle = capColor(ch.cls, th);
-  ctx.fillText(prf.text, tx, cy + 12);
-  const chF = capFit(ctx, `${ch.abs}${ch.pct ? '  ' + ch.pct : ''}`, Math.max(40, W - pad - tx - tsW - 10), 12, 800, 8.5);
+  ctx.fillText(prf.text, tx, cy + 21);
+  const prW = ctx.measureText(prf.text).width;
+  const chF = capFit(ctx, `${ch.abs}${ch.pct ? '  ' + ch.pct : ''}`, Math.max(40, W - pad - tx - prW - 10), 11.5, 800, 8);
   capF(ctx, chF.size, 800); ctx.fillStyle = capColor(ch.cls, th);
-  ctx.fillText(chF.text, tx, cy + 29);
-  capF(ctx, 10, 700); ctx.fillStyle = th.tx3;
-  ctx.textAlign = 'right';
-  ctx.fillText(tsTxt, W - pad, cy + 29);
+  ctx.fillText(chF.text, tx + prW + 8, cy + 21);
+  capF(ctx, 9.5, 700); ctx.fillStyle = th.tx3;
+  ctx.fillText(`${T('4개 항목 평균')} · ${r.daily ? T('일봉 기준') : tfLabel(r.range)} · ${(window.ML && ML.barsLabel) ? ML.barsLabel(r.bars) : r.bars}`, tx, cy + 38);
   ctx.textAlign = 'left';
-  y += 100;
+  y += 96;
 
-  /* 4개 항목 — 점수·게이지·세부 지표(접히는 만큼 높이 사용) */
+  /* 점수 기준 1줄 — 높을수록 유리 · 0~100점 */
+  capF(ctx, 10, 800); ctx.fillStyle = th.tx2;
+  ctx.fillText(T('높을수록 유리 · 0~100점'), pad, y + 2);
+  capF(ctx, 9, 650); ctx.fillStyle = th.tx3; ctx.textAlign = 'right';
+  ctx.fillText(T('70+ 양호 · 45~69 보통 · 44↓ 주의'), W - pad, y + 2);
+  ctx.textAlign = 'left';
+  y += scaleH;
+
+  /* 4개 항목 — 상태 배지 + 점수 + 게이지 + 한 줄 지표 */
   items.forEach((x) => {
     const d = x.d;
-    const col = d.score >= 70 ? th.accent : d.score >= 45 ? '#f0b90b' : th.tx3;
+    const col = aiBandColor(th, x.band);
     capF(ctx, 12, 750); ctx.fillStyle = th.tx2;
     ctx.fillText(T(x.label), pad, y + 12);
     capF(ctx, 13, 800); ctx.fillStyle = th.tx; ctx.textAlign = 'right';
     ctx.fillText(String(d.score), W - pad, y + 12);
-    ctx.textAlign = 'left';
+    const sw = ctx.measureText(String(d.score)).width;
+    capF(ctx, 9, 800);
+    const bt = x.word, bw = ctx.measureText(bt).width + 12;
+    const bx = W - pad - sw - 8 - bw;
+    roundRect(ctx, bx, y - 1, bw, 16, 8);
+    ctx.fillStyle = withAlpha(col, 0.16); ctx.fill();
+    ctx.strokeStyle = withAlpha(col, 0.40); ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = col; ctx.textAlign = 'left';
+    ctx.fillText(bt, bx + 6, y + 10.5);
     roundRect(ctx, pad, y + 19, inner, 6, 3);
     ctx.fillStyle = th.line; ctx.fill();
     roundRect(ctx, pad, y + 19, Math.max(3, inner * aiClamp(d.score, 0, 100) / 100), 6, 3);
@@ -15631,44 +16109,6 @@ function capAiImage() {
     y += x.h;
   });
 
-  /* 핵심 지표 요약 — 2×2 타일 */
-  y += 4;
-  capDivider(ctx, th, pad, W - pad, y - 2);
-  y += 18;
-  capF(ctx, 12, 800); ctx.fillStyle = th.tx;
-  ctx.fillText(T('핵심 지표 요약'), pad, y);
-  y += 10;
-  tiles.forEach((t, i) => {
-    const gx = pad + (i % 2) * (tileW + 8), gy = y + Math.floor(i / 2) * (tileH + 8);
-    roundRect(ctx, gx, gy, tileW, tileH, 9);
-    ctx.fillStyle = th.panel; ctx.fill();
-    ctx.strokeStyle = th.line; ctx.lineWidth = 1; ctx.stroke();
-    capF(ctx, 9, 700); ctx.fillStyle = th.tx3;
-    ctx.fillText(fitOne(t[0], tileW - 20, 9, 700), gx + 10, gy + 16);
-    capF(ctx, 15, 800); ctx.fillStyle = t[3] === 'up' ? th.up : t[3] === 'down' ? th.down : th.tx;
-    ctx.fillText(fitOne(t[1], tileW - 20, 15, 800), gx + 10, gy + 34);
-    capF(ctx, 9, 650); ctx.fillStyle = th.tx2;
-    ctx.fillText(fitOne(t[2], tileW - 20, 9, 650), gx + 10, gy + 48);
-  });
-  y += 2 * tileH + 8;
-
-  /* 밸류 · 목표주가 · 수급 · 동일업종 · 기본 */
-  if (facts.length) {
-    y += 4;
-    capDivider(ctx, th, pad, W - pad, y - 2);
-    y += 18;
-    capF(ctx, 12, 800); ctx.fillStyle = th.tx;
-    ctx.fillText(T('밸류 · 수급 · 업종 비교'), pad, y);
-    y += 8;
-    facts.forEach((f) => {
-      capF(ctx, 9.5, 800); ctx.fillStyle = th.tx3;
-      ctx.fillText(f.k, pad, y + 10);
-      capF(ctx, 10, 700); ctx.fillStyle = th.tx2;
-      f.lines.forEach((ln, i) => ctx.fillText(ln, pad + 68, y + 10 + i * 13));
-      y += f.h + 9;
-    });
-  }
-
   /* 📈 AI 기술적 차트 */
   if (r.tech) {
     y += 4;
@@ -15677,10 +16117,9 @@ function capAiImage() {
     capF(ctx, 12, 800); ctx.fillStyle = th.tx;
     ctx.fillText(T('AI 기술적 차트'), pad, y);
     capF(ctx, 9.5, 650); ctx.fillStyle = th.tx3; ctx.textAlign = 'right';
-    ctx.fillText(T('매물대 · 추세선 · 지지/저항'), W - pad, y);
+    ctx.fillText(T('중장기·단기 추세선 · 지지/저항'), W - pad, y);
     ctx.textAlign = 'left';
     y += 8;
-    const techH = 176;
     roundRect(ctx, pad, y, inner, techH, 10);
     ctx.fillStyle = th.panel; ctx.fill();
     ctx.strokeStyle = th.line; ctx.lineWidth = 1; ctx.stroke();
@@ -15691,54 +16130,32 @@ function capAiImage() {
       if (aiTechDraw(tmp2, inner, techH, S, r)) ctx.drawImage(tmp2, pad, y, inner, techH);
     } catch (_) {}
     ctx.restore();
-    y += techH + 14;
+    y += techH + 10;
   }
 
-  /* 💡 AI 종합 분석 의견 — 세 문단 전체를 줄임 없이 */
+  /* 💡 AI 핵심 코멘트 — 4줄 */
   y += 4;
   capDivider(ctx, th, pad, W - pad, y - 2);
   y += 18;
   capF(ctx, 12, 800); ctx.fillStyle = th.tx;
-  ctx.fillText(T('AI 종합 분석 의견'), pad, y);
+  ctx.fillText(T('AI 핵심 코멘트'), pad, y);
   y += 10;
-  if (opSecs.length) {
-    roundRect(ctx, pad, y, inner, boxH, 9);
-    ctx.fillStyle = withAlpha(th.accent, 0.09); ctx.fill();
-    ctx.strokeStyle = withAlpha(th.accent, 0.30); ctx.lineWidth = 1; ctx.stroke();
-    let oy = y + 8;
-    opSecs.forEach((sec, si) => {
-      capF(ctx, 9.5, 800); ctx.fillStyle = th.light ? '#2b56d6' : '#9db6ff';
-      ctx.fillText(`${si + 1}. ${sec.title}`, pad + 12, oy + 9);
-      oy += 15;
-      capF(ctx, 10.2, 650); ctx.fillStyle = th.tx2;
-      sec.lines.forEach((ln) => { ctx.fillText(ln, pad + 12, oy + 9); oy += 13.5; });
-      oy += 9;
-    });
-    if (opFoot.length) {
-      oy += 2;
-      capF(ctx, 9.5, 650); ctx.fillStyle = th.tx3;
-      opFoot.forEach((ln) => { ctx.fillText(ln, pad + 12, oy + 9); oy += 13; });
-    }
-  }
+  roundRect(ctx, pad, y, inner, boxH, 9);
+  ctx.fillStyle = withAlpha(th.accent, 0.09); ctx.fill();
+  ctx.strokeStyle = withAlpha(th.accent, 0.30); ctx.lineWidth = 1; ctx.stroke();
+  let oy = y + 8;
+  coreRows.forEach((row) => {
+    capF(ctx, 9.2, 800);
+    roundRect(ctx, pad + 10, oy + 2, row.kw, 17, 5.5);
+    ctx.fillStyle = withAlpha(th.accent, 0.20); ctx.fill();
+    ctx.fillStyle = th.light ? '#2b56d6' : '#9db6ff';
+    ctx.fillText(row.k, pad + 16, oy + 14);
+    capF(ctx, 10.2, 650); ctx.fillStyle = th.tx2;
+    const lx = pad + 10 + row.kw + 8;
+    row.lines.forEach((ln, i) => ctx.fillText(ln, lx, oy + 14 + i * 13.5));
+    oy += row.h;
+  });
   y += boxH;
-
-  /* 관련 주요 뉴스 — 있는 경우 상위 3건(목록이 없으면 이 블록의 자리만 건너뛴다) */
-  if (newsLines.length) {
-    y += 4;
-    capDivider(ctx, th, pad, W - pad, y - 2);
-    y += 18;
-    capF(ctx, 12, 800); ctx.fillStyle = th.tx;
-    ctx.fillText(T('관련 주요 뉴스'), pad, y);
-    y += 8;
-    newsLines.forEach((lines) => {
-      ctx.fillStyle = th.tx3;
-      ctx.beginPath(); ctx.arc(pad + 3, y + 4, 2, 0, Math.PI * 2); ctx.fill();
-      capF(ctx, 10, 650); ctx.fillStyle = th.tx2;
-      lines.forEach((ln, i) => ctx.fillText(ln, pad + 13, y + 8 + i * 13));
-      y += lines.length * 13 + 5;
-    });
-    y += 2;
-  }
 
   /* 유의문구 · 워터마크 */
   y += 8;
@@ -15752,32 +16169,10 @@ function capAiImage() {
   return {
     cv,
     name: `market-live-ai-${it.id}-${stamp}.png`,
-    text: `${window.ML ? ML.brand() : '마켓라이브'} · ${nm(it)} ${T('AI 종합 분석')} ${r.overall}/100\n${CAP_SITE}`,
+    text: `${window.ML ? ML.brand() : '마켓라이브'} · ${nm(it)} ${T('AI 종합 분석')} ${r.overall}/100 (${T(g.label)})\n${aiSummary(r)}\n${CAP_SITE}`,
   };
 }
-/* 캔버스용 한 줄 팁 (HTML 태그 없이) */
-function aiTipText(r, key) {
-  const T = AI_TXT;
-  const d = r[key];
-  if (key === 'val') {
-    if (!d.parts || !d.parts.length) return T('가용 지표 없음');
-    return d.parts.map(pt => `${pt.k} ${pt.v}${pt.u === '배' ? 'x' : pt.u}`).join(' · ');
-  }
-  if (key === 'trend') {
-    if (!isNum(d.dev)) return T('차트 데이터 부족');
-    return `MA5 ${isNum(d.m5) ? fmt(d.m5, 2) : '–'} · MA20 ${isNum(d.m20) ? fmt(d.m20, 2) : '–'} · ${T('20일선 이격')} ${pctText(d.dev)}`;
-  }
-  if (key === 'heat') {
-    if (!isNum(d.rsi)) return T('차트 데이터 부족');
-    return `RSI ${d.rsi.toFixed(1)}${d.rsiW ? ' (' + T(d.rsiW) + ')' : ''} · MACD ${d.macdW ? T(d.macdW) : '–'}` +
-      `${isNum(d.pb) ? ' · ' + T('볼린저') + ' ' + Math.round(d.pb * 100) + '%' : ''}` +
-      `${isNum(d.vr) ? ' · ' + T('거래량') + ' ' + d.vr.toFixed(1) + 'x' : ''}`;
-  }
-  if (key === 'news') {
-    return d.n ? `${T('관련 기사')} ${d.n} · ${T('호재')} ${d.pos} · ${T('악재')} ${d.neg}` : T('최근 직접 기사 없음');
-  }
-  return '';
-}
+
 async function doAiShare() {
   if (!AI.res) { toast('먼저 AI 분석을 실행해 주세요'); return; }
   try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (_) {}
