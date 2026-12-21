@@ -42,7 +42,7 @@
 - **4) Cloudflare 무료 한도 절약** — `worker/deploy.py` 메타 `observability: {enabled: False}`(Workers Logs 적재 중단)+`worker/wrangler.toml` 참고본. AI/날씨 경로 KV 0회(Edge Cache + isolate 메모리만). 날씨 칩은 `document.hidden`이면 전환·갱신 정지 → 복귀 시 오래된 값만 즉시 갱신.
 - **5) 공지사항 v4.12.24 1건 추가**(4개국어, 개발 용어 0) · NOTICE_LATEST 4.12.24.
 - **버전 4.12.24** — app.js v4.12.24 · v480_widgets.js 4.12.24 · v483_report.js 4.12.24 · sw.js `ml-v4.12.24` · HTML/manifest `?v=4.12.24` · **워커 v1.9.29 / site 4.12.24**.
-- **검수 `tests/verify_v41224.py`** — 로컬·라이브 FAIL 0 (모바일 390×844 + PC 1280×800, JS 예외 0, 4xx/5xx 0) + 라이브 AI 실전 QA 5건.
+- **검수 `tests/verify_v41224.py`** — 로컬 **PASS 68 · FAIL 0** · 라이브 **PASS 74 · FAIL 0** (모바일 390×844 + PC 1280×800, JS 예외 0, 4xx/5xx 0) + 라이브 AI 실전 QA 5건(온도파이낸스 이유·나스닥 23시간 멀티턴·카카오·우리 점심·0ms 클리어).
 
 ## v4.12.23 🛡️ 소라 팩트체크 타당 버그 수정 · 전 공유 카드 기준·발행일시 통일 · 공지 다이어트 (2026-12-22)
 
