@@ -18,6 +18,38 @@
 ![캡처 — 상세 차트(1080px PNG)](screenshots/v423-cap-chart.png)
 ![캡처 공유 모달](screenshots/v423-modal-390x844.png)
 
+## v4.12.22 📰 리포트 가격 기준 배지(현물 마감·정규장 마감·프리마켓·애프터마켓·CFD 실시간·전일 마감) + 발행 일시 · 🏁 미장 마감 06:10 자동 발행 · 🔗 기사 공유 초단축 s.marketlive.kr (2026-12-22)
+
+![v4.12.22 라이브 — 공유 카드 PNG 1440×1890: 상단 '발행 2026.12.22 06:45 KST · 대상: 12.21(월) 미 정규장 마감 기준', 지표 박스·표 행마다 기준 배지(현물 마감 12.21 · CFD 실시간 06:42 · 정규장 마감 12.21 · 전일 마감 12.21 · 실시간 06:45 · 야간 마감 05:00)](screenshots/v41222-live-report-share.png)
+![v4.12.22 라이브 — 미장 장전 리포트 모달(390×844): 헤더 '대상: … 기준' + '발행 2026.12.22 06:45 KST', 지표 카드마다 기준 배지 + 거래일/시각](screenshots/v41222-live-report-uspre-mob.png)
+![v4.12.22 로컬 — 홈 시황 리포트 카드: '발행 12.22 06:45' + 요약 '미 증시 (현물 정규장 마감 12.21): …'](screenshots/v41222-local-home-mob.png)
+
+> 사용자 지적 4건을 한 패치에 반영: ① `"미장 장전리포트보니깐 가격이 저번거래 종가인지 현재가인지 아무표시도 없어서 엄청 헷갈려"` ② 06:37 KST `"리포트 미장장전으로 뜨네"` ③ `"리포트 언제 발행됐는지 확실히 표기하면 좋을듯"` ④ `"이런거보면 언제 마감인지 현물인지 선물인지 헷갈리잖아"`.
+
+- **1) 가격 기준 배지 — 지표 31개 전부에 `basis` + `tLabel` + `bkind`**
+  - 워커 `rptCollect` 가 CNBC `last_time`(ms)·`curmktstatus`·`ExtendedMktQuote.last_time`(ms), Naver `localTradedAt`(ms), 인베스팅 CFD `t`, KIS 선물 `ts`, 업비트 `trade_timestamp` 를 읽어 기준을 데이터로 판정:
+    미국 지수 `.DJI/.SPX/.IXIC/.NDX/.SOX/.VIX` → **`현물 마감`**(방금 마감)·**`현물 전일 종가`**(장전·장외)·**`현물 실시간`**(정규장 중) / 개별주 → `정규장 마감`·`전일 종가`·`정규장 현재가` / 시간외 → `프리마켓`·`애프터마켓` / CFD → `CFD 실시간`·`CFD 마감` /
+    국내 → `정규장 마감`·`전일 마감`·`현재가` / 코스피200 선물 → `야간 마감`(05:00 KST)·`야간선물`·`선물 현재가`·`선물 마감`(15:45 KST) / 환율·금리·달러·WTI·BTC → `실시간`·`전일 종가`.
+  - 기준 시각: 종가·마감류는 **거래일 `12.21`**, 실시간·프리/애프터류는 **`06:42 KST`**.
+  - 모달 지표 카드(`v483_report.js`)에 색 구분 배지 — live 민트(`#34d399`)·ext 시안(`#38bdf8`)·close 앰버(`#fbbf24`)·ref 회색 + 기준 시각. 공유 PNG 카드도 동일 배지(지표 박스 4×2·좌우 표 행마다 `rowWithBadge` — 숫자 폭까지 재서 겹침 0).
+  - 본문·요약: `미 증시 (현물 정규장 마감 12.21): 다우 +0.45% …`, `미국 지수 CFD (CFD 실시간 06:42 KST): …`, `시간외 시장 (정규장 → 애프터마켓) (애프터마켓 06:45 KST)`, `한국 증시 (전일 마감 12.21)` — AI 프롬프트·DATA 에도 `기준`·`기준시각`·`기준_규칙` 추가.
+- **2) 🏁 미장 마감 정기 발행 16:15 → 16:10 ET(한국 06:10·서머 05:10) + auto/latest 타임 선택 수정**
+  - 원인: `rptLatestReport` 가 `recent` **저장(갱신) 순서**의 첫 항목을 최신으로 봤는데, 06:27 KST 에 `uspre` 를 refresh 하며 recent 맨 앞으로 올라가 06:37 에도 `auto` 가 `uspre` 를 반환.
+  - 수정: `rptLatestReport` 가 `rptGuessSlot()`(지금 시각 기준 최근 타임) 리포트를 우선 보고 없으면 null → `reportDaily latest` 가 그 자리에서 생성. `rptRecent`/`rptSave` 는 `rptSlotEpoch`(정기 발행 시각 UTC 에폭) 순으로 정렬. `RPT_TYPES.usclose.ny = 16*60+10`, 프론트 `defaultTab` 도 06:10.
+  - 실측: `GET /report/daily?type=auto` → **`usclose` 2026-12-21**(이전 `uspre`) · `recent` `[usclose, us2, us1, uspre, close]`.
+- **3) 발행 일시 3곳 통일 — 실제 `generatedAt` 그대로 `발행 2026.12.22 06:45 KST`**
+  - 홈 시황 리포트 카드: 상단 `발행 12.22 06:45` · 아래 줄 `발행 2026.12.22 06:45 KST · 대상 12.21(월) 미 정규장 마감 기준 · 자동 정리`.
+  - 리포트 모달 헤더: `대상: 12.21(월) 미 정규장 마감 기준` + `발행 2026.12.22 06:45 KST · 자동 정리`(제목 바로 아래) · 하단 안내·옛 날짜 배너도 같은 문구.
+  - 공유 PNG: 우상단 `발행 2026.12.22 06:45 KST` + 부제 `발행 2026.12.22 06:45 KST · 대상: 12.21(월) 미 정규장 마감 기준 · 수집 수치 자동 정리`(기존 `한국 06:15 (서머 05:15) 발행` 제거 — 대상 거래일과 발행 시각 분리).
+- **4) 디테일 — 일정 실제 날짜·헤드라인 말줄임표·CFD 행 이름**
+  - 주요 일정 `오늘/내일 06:00` → **`12.22 06:00`**(워커 `evFmt`·모달 `parseEventLine`·PNG 칩), 헤드라인 끝 `......` → `…` 1개(`cleanHl`·`parseHeadItem`·결정형 본문), PNG CFD 행 이름 `나스닥100 (US TECH 100)` + 배지 `CFD 실시간 06:42`(겹침 0).
+- **5) 🔗 기사 공유 초단축 `https://s.marketlive.kr/{6자리}` — 연결 전 자동 폴백**
+  - 워커: 루트 `/:code` 라우트(`/s/:code` 와 공용 `shortLinkResponse`, `s.marketlive.kr` 호스트는 없는 코드도 처리) · `shortSave` 가 5분마다 `s.marketlive.kr/health` 프로브 → 연결 전엔 기존 `chartlive-proxy.chartlive.workers.dev/s/{code}` 반환, 연결 즉시 `https://s.marketlive.kr/{code}` 자동 전환(깨진 도메인 선전환 0).
+  - Cloudflare Pages 프로젝트 **`marketlive-short`**(`shortlink-pages/_worker.js` → 워커 프록시, `/` → 302 marketlive.kr) + 커스텀 도메인 `s.marketlive.kr` 등록(현재 `initializing`). `marketlive.kr` 본체 DNS(가비아 NS·GitHub Pages A)는 **변경 없음**.
+  - **가비아 DNS 추가 1줄**: `타입 CNAME` · `호스트 s` · `값 marketlive-short.pages.dev` · `TTL 600` (본체 A/NS 는 건드리지 않음). CNAME→workers.dev 직접 연결은 TLS 실패(HTTP 409/1001)라 Pages 프론트를 거친다.
+- **버전 4.12.22** — `app.js` v4.12.22 · `v480_widgets.js` 4.12.22 · `v483_report.js` 4.12.22 · `sw.js` `ml-v4.12.22` · HTML/manifest `?v=4.12.22` · 공지 4개국어(v4.12.22 2줄) · **워커 v1.9.27 · `site 4.12.22`**.
+- **검수 `tests/verify_v41222.py`** — 로컬 **PASS __LOCAL_PASS__ · FAIL 0** · 라이브 **PASS __LIVE_PASS__ · FAIL 0**.
+
 ## v4.12.21 📊 매매동향 공유 카드 — 코스피·코스닥·코스피200 선물 3단 누적 선차트 + 글씨체 앱 기본 FONT 원복 (2026-12-21)
 
 ![v4.12.21 라이브 — 매매동향 공유 이미지 1080×2520: 상단 시장 3행·거래대금 5컬럼 표 그대로 + 아래 코스피·코스닥·코스피200 선물 3단 시간대별 누적 순매수 선차트](screenshots/v41221-live-trend-share-3charts.png)

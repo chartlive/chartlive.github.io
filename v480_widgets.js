@@ -82,7 +82,7 @@ window.__ML_SVG = function (name, cls, size) {
 (function () {
   'use strict';
 
-  const VERSION = '4.12.21';
+  const VERSION = '4.12.22';
   const ICO = (n, c, s) => window.__ML_SVG(n, c, s);
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
@@ -4175,10 +4175,14 @@ window.__ML_SVG = function (name, cls, size) {
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.12.21';
+  const NOTICE_LATEST = '4.12.22';
   const NOTICE_LS = 'ml.noticeReadVer';
   /* v4.12.1 · 📢 공지사항 간소화 — 버전마다 큰 소식 2~4줄만, 쉬운 말로(개발 용어 0) · 4개국어 [한국어, English, 中文, 日本語] */
   const NOTICES = [
+    { ver: "v4.12.22", date: "2026.12.22", t: ["📰 리포트 가격 기준 배지 · 발행 일시 · 🔗 기사 공유 초단축 주소 · 🏁 미장 마감 06:10 발행", "📰 Report price-basis badges · issue time · shorter share links · 🏁 US close report at 06:10 KST", "📰 报告价格基准徽标 · 发布时间 · 更短的分享链接 · 🏁 美股收盘报告 06:10 发布", "📰 レポートの価格基準バッジ・発行日時・共有リンク短縮・🏁 米国市場クローズを06:10に発行"], it: [
+      ["리포트의 모든 숫자에 '전일 종가·정규장 마감·프리마켓·애프터마켓·CFD 실시간·실시간' 기준 배지와 기준 시각이 붙었어요. 미장 장전 리포트의 지수가 전일 종가인지 현재가인지 이제 헷갈리지 않아요.", "Every number in the report now carries a basis badge — previous close, regular-session close, premarket, after-hours, CFD real-time or live — with its reference time. No more guessing whether a pre-market report quote is a prior close or the current price.", "报告中的每个数字都附有「前收盘·正收盘·盘前·盘后·CFD实时·实时」基准徽标和基准时间，不再分不清盘前报告里是昨收还是现价。", "レポートのすべての数字に「前日終値・通常取引終了・プレマーケット・アフター・CFDリアルタイム・リアルタイム」の基準バッジと基準時刻が付きました。米国プレマーケットの数字が前日終値か現在値か、もう迷いません。"],
+      ["실제 발행 시각을 홈 카드·리포트 헤더·공유 이미지에 '발행 2026.12.22 06:10 KST'처럼 표시해요. 미장 마감 리포트는 06:10(서머 05:10)에 자동 발행되고, 기사 공유 링크는 s.marketlive.kr/6자리 초단축 주소로 바뀔 예정이에요(연결 전에는 기존 주소 그대로).", "The actual issue time now appears as '발행 2026.12.22 06:10 KST' on the home card, report header and share image. The US close report is auto-published at 06:10 KST (05:10 in summer), and article share links move to short s.marketlive.kr/•••••• addresses once connected (the old links keep working).", "实际发布时间以「발행 2026.12.22 06:10 KST」形式显示在首页卡片、报告页头和分享图片上。美股收盘报告在06:10（夏令时05:10）自动发布，文章分享链接将改为 s.marketlive.kr/6位 超短地址（接通前仍用原地址）。", "実際の発行時刻をホームカード・レポートヘッダー・共有画像に「발행 2026.12.22 06:10 KST」のように表示します。米国クローズのレポートは06:10（夏時間05:10）に自動発行され、記事の共有リンクは接続後に s.marketlive.kr/6桁 の超短縮アドレスに変わります（接続前は従来どおり）。"],
+    ] },
     { ver: "v4.12.21", date: "2026.12.21", t: ["📷 매매동향 공유 카드 — 코스피·코스닥·코스피200 선물 3단 선차트", "📷 Trading-activity share card — 3 stacked charts: KOSPI, KOSDAQ & KOSPI 200 futures", "📷 买卖动向分享卡 — KOSPI·KOSDAQ·KOSPI200期货三段折线图", "📷 売買動向シェアカード — コスピ・コスダック・コスピ200先物の3段折れ線グラフ"], it: [
       ["공유 카드 아래에 코스피·코스닥·코스피200 선물의 오늘 시간대별 누적 순매수 선차트가 3단으로 나란히 들어갔어요. 코스피·코스닥은 09:00~15:30, 선물은 08:45~15:45까지 한눈에 보여요.", "The share card now stacks today's cumulative net-buying line charts in three tiers — KOSPI, KOSDAQ and KOSPI 200 futures (09:00–15:30 for KOSPI·KOSDAQ, 08:45–15:45 for futures).", "分享卡下方新增三段折线图，从上到下依次是KOSPI、KOSDAQ、KOSPI200期货的今日各时段累计净买入（KOSPI·KOSDAQ 09:00~15:30，期货 08:45~15:45）。", "シェアカードの下に、コスピ・コスダック・コスピ200先物の本日時間帯別累積純買いの折れ線グラフが3段で並びました。コスピ・コスダックは09:00〜15:30、先物は08:45〜15:45まで一目でわかります。"],
       ["글씨체는 앱과 똑같은 기본 글씨로 되돌렸어요. 세 차트는 같은 좌우 기준선과 똑같은 간격으로 맞췄고, 데이터가 아직 없는 차트는 '데이터 준비 중' 한 줄로 표시해요.", "The typeface is back to the app's own default font. All three charts share the same left and right baselines and even spacing, and a chart with no data yet shows a single 'Preparing data' line.", "字体恢复为与应用一致的默认字体。三张图使用相同的左右基准线与等距排列，暂无数值的图表只显示一行“准备数据中”。", "文字はアプリと同じ標準フォントに戻しました。3つのグラフは左右の基準線と余白を揃え、データがまだないグラフは「データ準備中」の1行だけ表示します。"],
