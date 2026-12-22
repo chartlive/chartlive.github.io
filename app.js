@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.12.29';   /* v4.12.29 · 소라 장중 검수 P0 2건 + P1 5건 — 장중 리포트 국내 반도체 '현재가'가 전일 종가로 표시되던 매핑 수정(워커) · 코인 이상값(괴리 ±10%·스테이블 ±3%·등락 ±30% 초과)을 기본 목록에서 빼고 '가격 검증 중 N종' 접힘 영역으로 격리 · 홈 수급 요약·시장 카드 단일 소스화 · 일별 수급 장중 '장중 잠정' 라벨 · 리포트 스냅샷 '실시간' 문구 제거·미국 전일 종가 날짜(뉴욕 날짜) 수정(워커) · 주식목록 초성 검색·검색 제목 동기화 · 캘린더 12/25 KRX 휴장·해외 휴장 중복 제거·'인베스팅 기준' 문구 */   /* v4.12.23 · 🛡️ 소라 팩트체크 타당 버그 수정 — KRX 정규장 종가·NXT 최종가 분리 표기 · 지수·미국채 일봉 최신 거래일 병합 · 연말 캘린더 배지 정오표 · 코인 교차가격 괴리 격리·통화별 스테이블 판정 · ETF NAV 기준일·괴리율 · 채권 만기순 · 신규상장 배지 · 공유 카드 기준 일시·배지 통일 · 공지사항 다이어트·홈 배너/헤더 확성기 제거·알림 패널 중요 알림 */   /* v4.12.22 · 📰 리포트 가격 기준 배지·발행 일시 · 🔗 기사 공유 초단축 s.marketlive.kr · 🏁 미장 마감 16:10 ET 자동 발행 (이전) v4.12.21 · 📷 매매동향 공유 카드 — 코스피·코스닥·코스피200 선물 3단 누적 선차트 · 글씨체는 앱 기본 FONT(Pretendard) 원복 */   /* v4.11.6 · 🌃 시그니엘 60층 실사 한강 파노라마 + 창밖 모션·장중 날씨·3D 시차 + 🌃 창밖 뷰 보기 · 🔐 풀화면 관제센터(#admin) · 📷 홈 카드 미니 캡처 5곳 */   /* v4.11.4 · 🌐 marketlive.kr 전수 교체(정식 오픈 슬림 배너) · ⚙️ 설정 문의 카드 이동+관리자 숨김 · 🔠 보통 글씨 한 단계 확대 · 🛡️ P0 데이터 신뢰 수정(코스피200 선물 기준·휴장 배지·이상값 주의·뉴스 건수·추천 관심종목) */
+const VERSION = 'v4.12.30';   /* v4.12.30 · AI 3점+ 핵심 중기 추세선(주황/하늘)+돌파/이탈 · 일별 거래대금 KRX+NXT 스택 막대 · 매동 캡처버튼 강조 · PC 홈 균형 그리드 · 관심종목 통합 관리(검색 추가/선택 삭제/전체 삭제) · 차트 작도 종목코드+봉주기 자동저장 + 빈 화면 탭 선택 해제 · 헤더 로고 → 홈 맨 위 */   /* v4.12.29 · 소라 장중 검수 P0 2건 + P1 5건 — 장중 리포트 국내 반도체 '현재가'가 전일 종가로 표시되던 매핑 수정(워커) · 코인 이상값(괴리 ±10%·스테이블 ±3%·등락 ±30% 초과)을 기본 목록에서 빼고 '가격 검증 중 N종' 접힘 영역으로 격리 · 홈 수급 요약·시장 카드 단일 소스화 · 일별 수급 장중 '장중 잠정' 라벨 · 리포트 스냅샷 '실시간' 문구 제거·미국 전일 종가 날짜(뉴욕 날짜) 수정(워커) · 주식목록 초성 검색·검색 제목 동기화 · 캘린더 12/25 KRX 휴장·해외 휴장 중복 제거·'인베스팅 기준' 문구 */   /* v4.12.23 · 🛡️ 소라 팩트체크 타당 버그 수정 — KRX 정규장 종가·NXT 최종가 분리 표기 · 지수·미국채 일봉 최신 거래일 병합 · 연말 캘린더 배지 정오표 · 코인 교차가격 괴리 격리·통화별 스테이블 판정 · ETF NAV 기준일·괴리율 · 채권 만기순 · 신규상장 배지 · 공유 카드 기준 일시·배지 통일 · 공지사항 다이어트·홈 배너/헤더 확성기 제거·알림 패널 중요 알림 */   /* v4.12.22 · 📰 리포트 가격 기준 배지·발행 일시 · 🔗 기사 공유 초단축 s.marketlive.kr · 🏁 미장 마감 16:10 ET 자동 발행 (이전) v4.12.21 · 📷 매매동향 공유 카드 — 코스피·코스닥·코스피200 선물 3단 누적 선차트 · 글씨체는 앱 기본 FONT(Pretendard) 원복 */   /* v4.11.6 · 🌃 시그니엘 60층 실사 한강 파노라마 + 창밖 모션·장중 날씨·3D 시차 + 🌃 창밖 뷰 보기 · 🔐 풀화면 관제센터(#admin) · 📷 홈 카드 미니 캡처 5곳 */   /* v4.11.4 · 🌐 marketlive.kr 전수 교체(정식 오픈 슬림 배너) · ⚙️ 설정 문의 카드 이동+관리자 숨김 · 🔠 보통 글씨 한 단계 확대 · 🛡️ P0 데이터 신뢰 수정(코스피200 선물 기준·휴장 배지·이상값 주의·뉴스 건수·추천 관심종목) */
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 /* v4.12.10 · 짧은 슬롯(홈 퀵카드·상세 부제 등)용 — it.short 가 있으면 그것 (예: US 500 · CFD) */
@@ -5332,14 +5332,14 @@ function renderList() {
   if (state.tab === 'coin') coinAll.drawn = coinRows().map(it => it.id).join(',');
 
   if (!items.length && state.tab !== 'coin') {
-    host.innerHTML = `<div class="sempty">아직 관심종목이 없어요.<br><b>검색</b>에서 종목을 찾아 ⭐를 눌러 담아보세요.</div>`;
+    host.innerHTML = `<div class="sempty">아직 관심종목이 없어요.<br><b>검색</b>에서 종목을 찾아 ⭐를 눌러 담거나, 관심종목 관리에서 바로 담아보세요.<br><button class="ghost tiny" id="watchMgrOpen" type="button">⭐ 관심종목 관리</button></div>`;
     syncOrderUI();
     return;
   }
 
   const groups = [];
   if (state.tab === 'watch') {
-    groups.push({ title:'⭐ ' + watchTitle(), items });
+    groups.push({ title:'⭐ ' + watchTitle(), items, manage:true });
   } else if (state.tab === 'fut') {
     // 선물 탭은 지수·에너지/금속·농산물·국채/통화로 나눠 보여준다
     const labels = { idx:'지수 선물', eng:'에너지 · 금속', agr:'농산물', rat:'국채 · 통화' };
@@ -5376,7 +5376,7 @@ function renderList() {
     return '';
   };
   for (const g of groups) {
-    html += `<div class="sec"><span>${g.raw ? g.title : g.title + helpOfSec(g.title)}</span><em>${g.items.length}</em></div>`;
+    html += `<div class="sec"><span>${g.raw ? g.title : g.title + helpOfSec(g.title)}</span>${g.manage ? `<button class="ghost tiny sec-mng" id="watchMgrOpen" type="button">＋ 추가 · 관리</button>` : ''}<em>${g.items.length}</em></div>`;
     if (state.tab === 'coin') {
       html += `<div id="coinRows">${g.items.length ? g.items.map(it => rowHtml(it, reorder)).join('') : coinEmptyHtml()}</div>`;
       /* v4.12.29 · 기본 목록에서 격리된 이상값 코인 — '가격 검증 중 N종' 접힘 영역에 사유와 함께 */
@@ -5695,7 +5695,7 @@ function setRange(range) {
   if (CH.item && CH.item.cat === 'ovref') LS.set('ml.ov.tf', range);
   else LS.set('ml.tf', range);
   syncTfUI();
-  if (CH.item) loadChart(CH.item, range);
+  if (CH.item) { drawLoad(CH.item); loadChart(CH.item, range); }   /* v4.12.30 · 봉 주기별 작도 복원 */
 }
 function syncTfUI() {
   const sel = $('#tfSel');
@@ -6600,6 +6600,174 @@ function toggleWatch(id) {
   if (state.tab === 'watch' || state.nav !== 'market') { /* 목록은 아래에서 다시 */ }
   renderList();
   toast(state.watch.includes(id) ? '관심종목에 담았어요 ⭐' : '관심종목에서 뺐어요');
+}
+
+/* ═════════ v4.12.30 · ⭐ 관심종목 통합 관리 목록 — 검색(초성·이름·코드) 추가 · 체크 선택 삭제 · 행 ✕ · 전체 삭제(확인) ═════════ */
+const WMG = { sel: new Set(), q: '', timer: 0, krx: [], bound: false };
+function watchMgrOpen() {
+  const m = $('#wmModal'), b = $('#wmBack');
+  if (!m) return;
+  WMG.sel = new Set(); WMG.q = ''; WMG.krx = [];
+  const q = $('#wmQ'); if (q) q.value = '';
+  const res = $('#wmResults'); if (res) { res.hidden = true; res.innerHTML = ''; }
+  const cf = $('#wmConfirm'); if (cf) cf.hidden = true;
+  m.hidden = false;
+  if (b) { b.hidden = false; b.classList.add('on'); }
+  wmBind();
+  wmRenderList();
+  if (!state.krx || !state.krx.length) loadKrx().then(() => { if (!m.hidden && WMG.q) wmRenderResults(); });
+}
+function watchMgrClose() {
+  const m = $('#wmModal'), b = $('#wmBack');
+  if (!m) return;
+  m.hidden = true;
+  if (b) { b.hidden = true; b.classList.remove('on'); }
+  clearTimeout(WMG.timer);
+}
+function wmAfterChange() {
+  LS.set(KEY.watch, state.watch);
+  try { etfPersistWatch(); } catch (_) {}
+  try { krPersistWatch(); } catch (_) {}
+  syncWatchLabels();
+  if (state.nav === 'market' || state.nav === 'watch') { try { renderList(); } catch (_) {} }
+  const hw = $('#hWatch'); if (hw) { try { hw.innerHTML = homeWatchHtml(); } catch (_) {} }
+  wmRenderList();
+  if (WMG.q.trim()) wmRenderResults();
+}
+function wmAddId(id) {
+  if (!id || state.watch.includes(id)) return;
+  state.watch.unshift(id);
+  wmAfterChange();
+  toast('관심종목에 담았어요 ⭐');
+}
+function wmRemoveId(id) {
+  const i = state.watch.indexOf(id);
+  if (i < 0) return;
+  state.watch.splice(i, 1);
+  WMG.sel.delete(id);
+  wmAfterChange();
+  toast('관심종목에서 뺐어요');
+}
+function wmDeleteSelected() {
+  const n = WMG.sel.size;
+  if (!n) return;
+  state.watch = state.watch.filter((id) => !WMG.sel.has(id));
+  WMG.sel.clear();
+  wmAfterChange();
+  toast(`${n}개 종목을 관심종목에서 뺐어요`);
+}
+function wmClearAll() {
+  const n = state.watch.length;
+  state.watch = [];
+  WMG.sel.clear();
+  const cf = $('#wmConfirm'); if (cf) cf.hidden = true;
+  wmAfterChange();
+  toast(n ? `관심종목 ${n}개를 모두 비웠어요` : '관심종목이 비어 있어요');
+}
+function wmRenderList() {
+  const box = $('#wmList'); if (!box) return;
+  const list = state.tab === 'watch' ? orderedFor('watch', watched()) : watched();
+  const cnt = $('#wmCount'); if (cnt) cnt.textContent = list.length + '개';
+  /* 삭제된 항목은 선택에서도 지운다 */
+  const alive = new Set(list.map((it) => it.id));
+  for (const id of [...WMG.sel]) if (!alive.has(id)) WMG.sel.delete(id);
+  const allSel = list.length > 0 && WMG.sel.size === list.length;
+  const sa = $('#wmSelAll'); if (sa) sa.textContent = allSel ? '선택 해제' : '전체 선택';
+  const ds = $('#wmDelSel');
+  if (ds) { ds.disabled = WMG.sel.size === 0; ds.textContent = WMG.sel.size ? `선택 삭제 (${WMG.sel.size})` : '선택 삭제'; }
+  const ca = $('#wmClearAll'); if (ca) ca.disabled = list.length === 0;
+  if (!list.length) {
+    box.innerHTML = `<div class="wm-empty">아직 관심종목이 없어요.<br>위 검색에서 종목을 찾아 <b>＋ 담기</b>를 눌러보세요.</div>`;
+    const cf = $('#wmConfirm'); if (cf) cf.hidden = true;
+    return;
+  }
+  box.innerHTML = list.map((it) => {
+    const on = WMG.sel.has(it.id);
+    const nmv = nm(it), bdg = it.badge || 'ETC', tk = it.tk || '';
+    return `<div class="wm-row${on ? ' on' : ''}" data-wmid="${escAttr(it.id)}">`
+      + `<label class="wm-chk"><input type="checkbox" data-wmchk="${escAttr(it.id)}"${on ? ' checked' : ''} aria-label="${escAttr(nmv)} 선택"><i></i></label>`
+      + `<span class="wm-nm"><b>${escHtml(nmv)}</b><i>${escHtml(bdg)}${tk ? ' · ' + escHtml(tk) : ''}</i></span>`
+      + `<button class="wm-x" type="button" data-wmx="${escAttr(it.id)}" aria-label="${escAttr(nmv)} 삭제" title="관심종목에서 빼기">✕</button>`
+      + `</div>`;
+  }).join('');
+}
+function wmRenderResults() {
+  const box = $('#wmResults'); if (!box) return;
+  const q = WMG.q.trim();
+  if (!q) { box.hidden = true; box.innerHTML = ''; WMG.krx = []; return; }
+  const local = searchCatalog(q);
+  const known = new Set(local.map((i) => i.key));
+  const krx = searchKrx(q, known);
+  WMG.krx = krx;
+  let html = `<div class="wm-res-h">검색 결과 <em>${local.length + krx.length}</em></div>`;
+  html += local.map((it) => {
+    const inW = state.watch.includes(it.id);
+    return `<div class="wm-row wm-res" data-wmresid="${escAttr(it.id)}">`
+      + `<span class="wm-nm"><b>${escHtml(nm(it))}</b><i>${escHtml(it.badge || '')}${it.tk ? ' · ' + escHtml(it.tk) : ''}</i></span>`
+      + `<button class="wm-add${inW ? ' on' : ''}" type="button" data-wmadd="${escAttr(it.id)}"${inW ? ' disabled' : ''}>${inW ? '✓ 담김' : '＋ 담기'}</button></div>`;
+  }).join('');
+  html += krx.map((r, i) => {
+    const kxId = krAll.codeId[r.code] || ('kr_' + r.code);
+    const inW = state.watch.includes(kxId) || state.watch.includes('kx:' + r.code);
+    const mkLabel = r.mk === 'KS' ? '코스피' : r.mk === 'KQ' ? '코스닥' : 'ETF';
+    return `<div class="wm-row wm-res" data-wmreskrx="${i}">`
+      + `<span class="wm-nm"><b>${escHtml(r.name)}</b><i>${mkLabel} · ${escHtml(r.code)}</i></span>`
+      + `<button class="wm-add${inW ? ' on' : ''}" type="button" data-wmaddkrx="${i}"${inW ? ' disabled' : ''}>${inW ? '✓ 담김' : '＋ 담기'}</button></div>`;
+  }).join('');
+  if (!local.length && !krx.length) html += `<div class="wm-empty">검색 결과가 없어요.<br>이름 · 코드 · 초성(ㅅㅅㅈㅈ)으로 다시 찾아보세요.</div>`;
+  box.innerHTML = html; box.hidden = false;
+}
+function wmBind() {
+  const m = $('#wmModal'); if (!m || WMG.bound) return;
+  WMG.bound = true;
+  const qin = $('#wmQ');
+  if (qin) qin.addEventListener('input', () => {
+    WMG.q = qin.value || '';
+    clearTimeout(WMG.timer);
+    WMG.timer = setTimeout(wmRenderResults, 110);
+  });
+  const res = $('#wmResults');
+  if (res) res.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.wmadd) { wmAddId(b.dataset.wmadd); return; }
+    if (b.dataset.wmaddkrx != null) {
+      const r = WMG.krx[+b.dataset.wmaddkrx]; if (!r) return;
+      const mk = r.mk === 'KQ' ? 'KOSDAQ' : 'KOSPI';
+      const it = ensureKrItem(r.code, r.name, mk, '');
+      if (it) wmAddId(it.id);
+    }
+  });
+  const list = $('#wmList');
+  if (list) {
+    list.addEventListener('change', (e) => {
+      const c = e.target.closest('[data-wmchk]'); if (!c) return;
+      const id = c.dataset.wmchk;
+      if (c.checked) WMG.sel.add(id); else WMG.sel.delete(id);
+      wmRenderList();
+    });
+    list.addEventListener('click', (e) => {
+      const x = e.target.closest('[data-wmx]'); if (!x) return;
+      wmRemoveId(x.dataset.wmx);
+    });
+  }
+  const sa = $('#wmSelAll');
+  if (sa) sa.addEventListener('click', () => {
+    const ids = watched().map((it) => it.id);
+    if (WMG.sel.size === ids.length && ids.length) WMG.sel.clear(); else WMG.sel = new Set(ids);
+    wmRenderList();
+  });
+  const ds = $('#wmDelSel'); if (ds) ds.addEventListener('click', wmDeleteSelected);
+  const ca = $('#wmClearAll');
+  if (ca) ca.addEventListener('click', () => {
+    if (!state.watch.length) return;
+    const cf = $('#wmConfirm'), n = $('#wmConfirmN');
+    if (n) n.textContent = String(state.watch.length);
+    if (cf) cf.hidden = false;
+  });
+  const cno = $('#wmConfirmNo'); if (cno) cno.addEventListener('click', () => { const cf = $('#wmConfirm'); if (cf) cf.hidden = true; });
+  const cyes = $('#wmConfirmYes'); if (cyes) cyes.addEventListener('click', wmClearAll);
+  const cl = $('#wmClose'); if (cl) cl.addEventListener('click', watchMgrClose);
+  const bk = $('#wmBack'); if (bk) bk.addEventListener('click', watchMgrClose);
 }
 
 /* ── 차트 v4: 봉차트/선차트 · 줌/팬/크로스헤어 · 실시간 마지막 봉 ── */
@@ -7868,15 +8036,35 @@ const DRAW_MAX = 60;
 const DRAW_COL = { trend:'#4f7cff', hline:'#8fa6c8', vline:'#8fa6c8', quarters:'#f0b90b', fib:'#b07cf6' };
 const DT = (s) => (window.ML ? ML.t(s) : s);
 
+/* v4.12.30 · 작도 저장 키 = 종목코드(it.tk/key/id) + 봉 주기 — 예: 005930|D · NVDA|W · KRW-BTC|D
+   봉 주기를 바꾸면 그 주기에 그린 그림만 불러오고, 그린 즉시 자동 저장(초기화·전부 삭제 시 키 삭제) */
+function drawSymOf(it) {
+  if (!it) return '';
+  return String(it.tk || it.key || it.id || '').trim();
+}
+function drawKeyOf(it, range) {
+  if (!it) return '';
+  return drawSymOf(it) + '|' + (range || CH.range || 'D');
+}
 function drawSave() {
   if (!CH.item) return;
-  CH.drawings[CH.item.id] = CH.drawList.slice(-DRAW_MAX);
+  const k = drawKeyOf(CH.item, CH.range);
+  if (!k) return;
+  const list = CH.drawList.slice(-DRAW_MAX);
+  if (list.length) CH.drawings[k] = list; else delete CH.drawings[k];   /* 초기화·전부 삭제 시 저장 키 삭제 */
   try { LS.set(DRAW_KEY, CH.drawings); } catch (_) {}
   syncDrawUI();
 }
 function drawLoad(it) {
   CH.drawItemId = it ? it.id : '';
-  const v = (it && CH.drawings[it.id]) || [];
+  const k = drawKeyOf(it, CH.range);
+  /* 구버전(종목 id 하나로 저장) 데이터가 있으면 새 키(코드|주기)로 한 번 옮겨 준다 */
+  if (it && k && !CH.drawings[k] && Array.isArray(CH.drawings[it.id]) && CH.drawings[it.id].length) {
+    CH.drawings[k] = CH.drawings[it.id];
+    delete CH.drawings[it.id];
+    try { LS.set(DRAW_KEY, CH.drawings); } catch (_) {}
+  }
+  const v = (k && CH.drawings[k]) || [];
   CH.drawList = Array.isArray(v) ? v.filter(d => d && d.k).slice(-DRAW_MAX) : [];
   CH.drawTool = ''; CH.drawPts = []; CH.drawPrev = null; CH.drawing = false; CH.drawPtr = 0; CH.drawStart = null;
   CH.drawSel = null; CH.drawDrag = null;
@@ -9189,6 +9377,8 @@ function bindChartEvents() {
       const pt0 = chartPoint(e.clientX, e.clientY);
       const hit = drawHitTest(pt0.x, pt0.y);
       if (hit) { drawPick(e, pt0, hit); return; }
+      /* v4.12.30 · 빈 차트 영역을 탭하면 선택 해제(⊙──⊙ 핸들 사라짐) — 선을 다시 탭하면 재선택 */
+      if (CH.drawSel != null) { CH.drawSel = null; CH.drawDrag = null; syncDrawUI(); scheduleDraw(); }
     }
     try { cv.setPointerCapture(e.pointerId); } catch (_) {}
     const pt = chartPoint(e.clientX, e.clientY);
@@ -9874,6 +10064,9 @@ function bindSettings() {
     syncWatchLabels();
     toast('관심종목을 기본값으로 되돌렸어요');
   };
+  /* v4.12.30 · ⭐ 관심종목 관리 모달 열기 */
+  const wmb = $('#watchMgrBtn');
+  if (wmb) wmb.onclick = () => watchMgrOpen();
   /* v4.8.20 · 설정 탭 '알림 설정 열기' — v480_widgets.js 의 알림 설정 모달을 그대로 연다 */
   const ab = $('#alertSetBtn');
   if (ab) ab.onclick = () => {
@@ -10826,6 +11019,9 @@ function miniCapPayload(kind) {
       rows: rows, sel: key, selName: selName,
       date: (curD && curD.d) ? curD.d : '', badge: badge,
       turnover: trTvPayload(),
+      /* v4.12.30 · 캡처 카드 거래대금 박스 아래 일별 거래대금 막대 차트(KRX + NXT 스택) */
+      tvDaily: tvDailySeries().map((x) => ({ d: x.d, krx: x.krx, nxt: x.nxtKnown ? x.nxt : 0, live: !!x.live })),
+      tvDailyNxtOk: !!TVD.nxtOk,
       charts: charts,
       chart: charts[key === 'fut' ? 2 : key === 'kosdaq' ? 1 : 0],
       bars: bars,
@@ -10837,6 +11033,7 @@ function miniCapPayload(kind) {
    (이미 메모리에 오늘 값이 있으면 재사용, 없으면 워커에서 Promise.all 로 빠르게 보충) */
 async function ensureTrendIntraAll() {
   if (!MKT_TREND.data) { try { await loadMktTrend(true); } catch (_) {} }
+  if (!TVD.days.length || Date.now() - TVD.at > 5 * 60 * 1000) { try { await loadTurnoverDaily(true); } catch (_) {} }   /* v4.12.30 · 캡처에 일별 거래대금 차트 포함 */
   const today = kstToday();
   const miss = TR_MKTS.filter(([k]) => {
     const x = MKT_TREND.intra && MKT_TREND.intra[k];
@@ -11817,7 +12014,9 @@ function homeQuickHtml() {
   }).join('');
 }
 function homeWatchHtml() {
-  const list = orderedFor('watch', watched()).slice(0, 4);
+  /* v4.12.30 · PC(>=1024px) 홈은 관심종목을 8간 보여 우측 열 높이를 매매동향 카드와 균형(모바일은 4간 유지) */
+  const nRows = (window.matchMedia && matchMedia('(min-width:1024px)').matches) ? 8 : 4;
+  const list = orderedFor('watch', watched()).slice(0, nRows);
   if (!list.length) return `<div class="hempty">${homeT('아직 담은 종목이 없어요.')}<br>${homeT('검색에서 ⭐를 눌러 담아보세요.')}</div>`;
   return list.map((it) => {
     const has = isNum(state.quotes[it.id] && state.quotes[it.id].p);
@@ -12970,10 +13169,156 @@ function trTvRowHtml(id, nmKey) {
 function trTvInner() {
   const T = homeT;
   return trTvRowHtml('kospi', '코스피') + trTvRowHtml('kosdaq', '코스닥')
+    + trTvHistHtml()
     + `<p class="trt-note">${escHtml(T('KRX(정규+시간외+애프터) · NXT(프리+메인+애프터) 기준 · 언론 15:30 정규장 보도치와 다를 수 있어요'))}</p>`;
 }
 function trTurnoverHtml() {
   return `<div class="trt" id="hTurnover" data-sig="${escAttr(trTvSig())}">${trTvInner()}</div>`;
+}
+/* ═════════ v4.12.30 · 📊 일별 거래대금(KRX + NXT) 최근 15거래일 막대 차트 — #hTurnover 숫자 2줄 바로 아래
+   · 워커 /turnover/daily?days=15 — KRX(코스피+코스닥 · KIS 업종기간별시세) + NXT(전체 · 일별 확정, 시장 구분 없음)
+   · 오늘 막대는 state.krxTv(KRX 실시간) + state.nxt(NXT 실시간) 로 덮어 장중에도 최신
+   · NXT 일별 기록을 못 받으면 nxtOk=false 로 KRX만 그리고 그렇게 정직하게 명시한다(가짜 숫자 0) */
+const TVD = { days: [], nxtOk: false, at: 0, busy: false, err: '', sel: -1 };
+async function loadTurnoverDaily(force) {
+  if (TVD.busy) return;
+  if (!force && TVD.at && Date.now() - TVD.at < 5 * 60 * 1000 && TVD.days.length) return;
+  TVD.busy = true;
+  try {
+    const j = await getJSON(CF_PROXY + '/turnover/daily?days=15', 14000);
+    if (j && Array.isArray(j.days) && j.days.length) {
+      TVD.days = j.days; TVD.nxtOk = !!j.nxtOk; TVD.err = j.ok ? '' : String(j.note || ''); TVD.at = Date.now();
+    } else {
+      TVD.err = String((j && (j.note || j.error)) || 'turnover daily empty');
+    }
+  } catch (e) { TVD.err = String((e && e.message) || e); }
+  finally { TVD.busy = false; }
+  try { refreshTvHist(); } catch (_) {}
+}
+function tvDailySeries() {
+  const list = (TVD.days || []).map((d) => ({
+    d: String(d.d || ''),
+    krx: (isNum(d.krxK) ? d.krxK : 0) + (isNum(d.krxQ) ? d.krxQ : 0),
+    nxt: isNum(d.nxt) ? d.nxt : 0,
+    nxtKnown: isNum(d.nxt) && d.nxt > 0,
+    live: false,
+  })).filter((x) => /^\d{8}$/.test(x.d));
+  if (!list.length) return [];
+  /* 오늘 — KRX(state.krxTv) + NXT(state.nxt) 실시간으로 덮어쓴다 */
+  const today = kstToday();
+  const kk = krxTvOf('kospi'), kq = krxTvOf('kosdaq');
+  const krxLive = (kk ? kk.v : 0) + (kq ? kq.v : 0);
+  const n = (state.nxt && state.nxt.ok) ? state.nxt : null;
+  const nxtLive = n ? ((num(n.kospi) || 0) + (num(n.kosdaq) || 0)) : 0;
+  const sameDayKrx = !!(kk && trTvDate(kk.at) === today);
+  const nSame = !!(n && String(n.dd || '') === today);
+  const lastI = list.length - 1;
+  if (list[lastI].d === today) {
+    const o = list[lastI]; o.live = true;
+    if (sameDayKrx && krxLive > 0) o.krx = krxLive;
+    if (nSame && nxtLive > 0) { o.nxt = nxtLive; o.nxtKnown = true; }
+  } else if (sameDayKrx && krxLive > 0) {
+    list.push({ d: today, krx: krxLive, nxt: (nSame && nxtLive > 0) ? nxtLive : 0, nxtKnown: !!(nSame && nxtLive > 0), live: true });
+  }
+  return list;
+}
+function tvDailyCaption(sel) {
+  const el = $('#hTvDcap');
+  if (!el) return;
+  const series = tvDailySeries(); if (!series.length) return;
+  const i = (sel >= 0 && sel < series.length) ? sel : series.length - 1;
+  const o = series[i];
+  const T = homeT;
+  const jo = (v) => (v / 1e12).toFixed(2) + T('조');
+  const head = `${o.d.slice(4, 6)}.${o.d.slice(6, 8)}${o.live ? ' ' + T('오늘') : ''}`;
+  const nxtTxt = o.nxtKnown ? jo(o.nxt) : '–';
+  el.innerHTML = `<b>${head}</b> <span>KRX ${jo(o.krx)}</span><i>·</i><span>NXT ${nxtTxt}</span><i>·</i><b class="tot">${jo(o.krx + (o.nxtKnown ? o.nxt : 0))}</b>`
+    + (TVD.nxtOk ? '' : `<em>${escHtml(T('NXT 일별 기록 없음 · 오늘만 반영'))}</em>`);
+}
+function tvDailyPaint() {
+  const cv = $('#hTvDcv');
+  if (!cv) return;
+  const series = tvDailySeries();
+  if (!series.length) return;
+  const box = cv.parentElement;
+  const cssW = Math.max(180, Math.round((box && box.clientWidth) || cv.clientWidth || 320));
+  const cssH = 66;
+  const dpr = Math.min(3, window.devicePixelRatio || 2);
+  cv.width = Math.round(cssW * dpr); cv.height = Math.round(cssH * dpr);
+  cv.style.height = cssH + 'px';
+  const ctx = cv.getContext('2d'); if (!ctx) return;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, cssW, cssH);
+  const light = (document.documentElement.dataset.theme || 'dark') === 'light';
+  const colKrx = light ? '#d9930b' : '#f5c451';
+  const colNxt = light ? '#6d28d9' : '#a78bfa';
+  const colTx = light ? '#64748b' : '#8b97a8';
+  const colGrid = light ? 'rgba(15,23,42,.12)' : 'rgba(148,163,184,.20)';
+  const padL = 2, padR = 2, padT = 5, padB = 14;
+  const n = series.length;
+  const plotW = cssW - padL - padR, plotH = cssH - padT - padB;
+  const max = Math.max(1, ...series.map((x) => x.krx + x.nxt));
+  const step = plotW / n;
+  const bw = Math.max(4, Math.min(18, Math.round(step * 0.62)));
+  ctx.strokeStyle = colGrid; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(padL, padT + plotH + 0.5); ctx.lineTo(padL + plotW, padT + plotH + 0.5); ctx.stroke();
+  const sel = (TVD.sel >= 0 && TVD.sel < n) ? TVD.sel : n - 1;
+  const slots = [];
+  for (let i = 0; i < n; i++) {
+    const x0 = padL + i * step + (step - bw) / 2;
+    const kv = series[i].krx, nv = series[i].nxtKnown ? series[i].nxt : 0;
+    const hk = Math.max(0, (kv / max) * plotH), hn = Math.max(0, (nv / max) * plotH);
+    const baseY = padT + plotH;
+    if (i === sel) { ctx.fillStyle = light ? 'rgba(15,23,42,.06)' : 'rgba(148,163,184,.12)'; ctx.fillRect(padL + i * step, padT, step, plotH); }
+    if (hk >= 0.5) { ctx.fillStyle = colKrx; ctx.fillRect(x0, baseY - hk, bw, hk); }
+    if (hn >= 0.5) { ctx.fillStyle = colNxt; ctx.fillRect(x0, baseY - hk - hn, bw, hn); }
+    slots.push({ x0: padL + i * step, x1: padL + (i + 1) * step, i });
+  }
+  ctx.font = '700 8.5px Pretendard, -apple-system, sans-serif';
+  ctx.fillStyle = colTx; ctx.textBaseline = 'alphabetic';
+  const md2 = (d) => `${d.slice(4, 6)}.${d.slice(6, 8)}`;
+  const idxs = n >= 3 ? [0, Math.floor((n - 1) / 2), n - 1] : [0, n - 1];
+  for (const i of [...new Set(idxs)]) {
+    const tx = md2(series[i].d);
+    ctx.textAlign = i === 0 ? 'left' : i === n - 1 ? 'right' : 'center';
+    const x = i === 0 ? padL : i === n - 1 ? padL + plotW : padL + i * step + step / 2;
+    ctx.fillText(tx, x, cssH - 2);
+  }
+  cv.__tvSlots = slots; cv.__tvSeries = series;
+  tvDailyCaption(sel);
+}
+function tvDailyBind() {
+  const cv = $('#hTvDcv');
+  if (!cv || cv.__tvBound) return;
+  cv.__tvBound = true;
+  const pick = (e) => {
+    const r = cv.getBoundingClientRect();
+    const x = (e.touches && e.touches[0] ? e.touches[0].clientX : e.clientX) - r.left;
+    const slots = cv.__tvSlots || [];
+    for (const s of slots) if (x >= s.x0 && x < s.x1) { TVD.sel = s.i; tvDailyPaint(); break; }
+  };
+  cv.addEventListener('click', pick);
+}
+function trTvHistHtml() {
+  const T = homeT;
+  const has = (TVD.days && TVD.days.length > 0);
+  return `<div class="trth" id="hTvHist" data-tvd="${TVD.at || 0}">`
+    + `<div class="trth-h"><b>${escHtml(T('최근 15거래일 거래대금'))}</b>`
+    + `<span class="trth-lg"><i class="k"></i>KRX<i class="n"></i>NXT<em>(${escHtml(T('조'))})</em></span></div>`
+    + (has
+      ? `<canvas id="hTvDcv" aria-label="${escAttr(T('최근 15거래일 거래대금 막대 차트'))}"></canvas><div class="trth-cap" id="hTvDcap"></div>`
+      : `<div class="trth-empty">${TVD.err ? escHtml(T('일별 거래대금을 불러오지 못했어요')) : escHtml(T('일별 거래대금을 불러오는 중…'))}</div>`)
+    + `</div>`;
+}
+function refreshTvHist() {
+  const old = $('#hTvHist');
+  if (!old) return;
+  const wrap = document.createElement('div');
+  wrap.innerHTML = trTvHistHtml();
+  const nw = wrap.firstElementChild;
+  if (!nw) return;
+  old.replaceWith(nw);
+  tvDailyBind();
+  tvDailyPaint();
 }
 /* v4.12.18 · 캡처 카드용 거래대금 2줄 — 화면 #hTurnover 와 같은 state.krxTv·state.nxt 로 같은 숫자를 만든다 */
 function trTvPayload() {
@@ -13009,6 +13354,11 @@ function paintTurnover() {
   if (box.dataset.sig === sig) return;
   box.dataset.sig = sig;
   box.innerHTML = trTvInner();
+  /* v4.12.30 · 일별 거래대금 막대 차트 — 새로 그린 캔버스에 다시 붙이고 다시 그린다 */
+  tvDailyKick();
+}
+function tvDailyKick() {
+  requestAnimationFrame(() => { try { tvDailyBind(); tvDailyPaint(); } catch (_) {} });
 }
 function renderMktTrend() {
   const box = $('#hTrend');
@@ -13035,6 +13385,7 @@ function renderMktTrend() {
       + futNightBodyHtml(MKT_TREND.night, 'h') + `</div>`;
     bindMktChips();
     paintNight('h');
+    tvDailyKick();
     return;
   }
   /* v4.8.23 · 해외선물 CFTC 공식 COT 포지션 */
@@ -13048,6 +13399,7 @@ function renderMktTrend() {
       + `</div>`;
     bindMktChips();
     paintCftc('h');
+    tvDailyKick();
     if (!cd && !MKT_TREND.cftcBusy && !MKT_TREND.cftcErr) loadCftc();
     return;
   }
@@ -13093,6 +13445,7 @@ function renderMktTrend() {
     + `<p class="trnote">${homeT(noteForView())}</p>`;
   bindMktChips();
   paintHomeTrend();
+  tvDailyKick();
 }
 
 /* ═════════ v4.7.2 · 📊 국내주식 투자자별 매매동향 (한투 KIS 1순위 · 네이버 폴백) ═════════
@@ -14466,6 +14819,7 @@ function setNav(nav) {
       loadCalendar();
       loadInvCal();
       loadMktTrend();               // v4.7.1 · 매매동향은 홈에서 25초마다 갱신
+      loadTurnoverDaily();          // v4.12.30 · 일별 거래대금(KRX+NXT) 최근 15거래일 막대 차트
       if (!NEWS.items.length || Date.now() - NEWS.at > NEWS_TTL) loadNews();
     }, 40);
   } else if (nav === 'market') {
@@ -14527,7 +14881,7 @@ function appScrollBy(d) {
    모달·시트가 열려 있으면 숨긴다. */
 function overlayOpen() {
   if (document.querySelector('.w480-modal-wrap')) return true;
-  for (const sel of ['#sheet', '#modal', '#docModal', '#capModal', '#artModal', '#calModal', '#dramModal', '#reportModal', '#landOv', '#heatModal']) {
+  for (const sel of ['#sheet', '#modal', '#docModal', '#capModal', '#artModal', '#calModal', '#dramModal', '#reportModal', '#landOv', '#heatModal', '#wmModal']) {
     const el = $(sel);
     if (el && !el.hidden) return true;
   }
@@ -14879,6 +15233,8 @@ function bind() {
     }, true);
     window.addEventListener('pointercancel', () => { LIST_PTR.cur = null; }, true);
     listHost.addEventListener('click', (e) => {
+      const mb0 = e.target.closest && e.target.closest('#watchMgrOpen');
+      if (mb0) { e.preventDefault(); e.stopPropagation(); watchMgrOpen(); return; }
       const el = listRowOf(e.target);
       if (!el) return;
       const mb = e.target.closest('[data-move]');
@@ -14893,6 +15249,7 @@ function bind() {
     });
   }
   bindDocs();
+  bindBrandHome();   /* v4.12.30 · 헤더 로고 누르면 홈 맨 위로 */
   bindContact();     /* v4.11.2 · ✉️ 문의 메일 복사 · 1초 메시지 · 관리자 링크 */
   bindMiniCap();     /* v4.11.6 · 📷 홈 카드 1탭 미니 캡처 (공포·탐욕 · VIX · 매매동향) */
   bindVerTap();      /* v4.11.6 · 🔐 설정 맨 아래 버전 숫자 5번 연속 탭 → #admin 관제센터 */
@@ -15030,7 +15387,7 @@ function bind() {
     window.__bip = e;
     updateInstallUI(); installBannerPaint();
   });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (!$('#capModal').hidden) { closeCapModal(); return; } if ($('#calModal') && !$('#calModal').hidden) { closeCalModal(); return; } if ($('#artModal') && !$('#artModal').hidden) { closeNewsArticle(); return; } if ($('#dramModal') && !$('#dramModal').hidden) { closeDramChart(); return; } if (land.on) { exitLandscape(); return; } if (sheetOpen) closeSheet(); if (!$('#modal').hidden) closeModal(); } });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if ($('#wmModal') && !$('#wmModal').hidden) { watchMgrClose(); return; } if (!$('#capModal').hidden) { closeCapModal(); return; } if ($('#calModal') && !$('#calModal').hidden) { closeCalModal(); return; } if ($('#artModal') && !$('#artModal').hidden) { closeNewsArticle(); return; } if ($('#dramModal') && !$('#dramModal').hidden) { closeDramChart(); return; } if (land.on) { exitLandscape(); return; } if (sheetOpen) closeSheet(); if (!$('#modal').hidden) closeModal(); } });
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -16731,6 +17088,80 @@ function aiTechData(cs) {
     if (!trendMid.useHi && !trendMid.useLo) trendMid = null;
   }
 
+  /* ── v4.12.30 · 3점+ 터치 핵심 중기 추세선 ─────────────────────────
+     국장·미장·코인 모든 종목 공통 범용 알고리즘 — 실제 스윙 고점(저점) 3개 이상이
+     선에 터치(±1.2%)한 '핵심 중기 추세선'을 찾는다.
+     · 하락 추세선(고점 저항, k<0) → 주황 / 상승 추세선(저점 지지, k>0) → 하늘색
+     · 터치 구간 사이 캔들이 선을 0.8% 넘게 뚫으면 제외 · 마지막 터치 뒤 뚫으면 broken(돌파/이탈) + breakI 에서 멈춤
+     · 기존 장기(노란 실선)·중기·단기 채널과 같은 앵커이거나 끝값이 3% 안쪽이면 중복이라 생략 — 장기 외곽선은 그대로 유지 */
+  const keyLine = (sw, kind) => {
+    if (!sw || sw.length < 3) return null;
+    const KTOL = 0.012, KBRK = 0.008, KMIN = 20, KMAX = 140;
+    const extP = kind === 'hi' ? Math.max(...sw.map(s => s.p)) : Math.min(...sw.map(s => s.p));
+    const chs = [trendLong, trendMid, trendShort].filter(Boolean);
+    const dupOf = (A, B, kk) => {
+      const endV = A.p + kk * (W - 1 - A.i);
+      for (const ch of chs) {
+        const L = ch[kind]; if (!L) continue;
+        if (L.i1 === A.i && L.i2 === B.i) return true;
+        if (isNum(proj(L, W - 1)) && Math.abs(proj(L, W - 1) - endV) / (last || 1) < 0.03) return true;
+      }
+      return false;
+    };
+    let best = null;
+    for (let a = 0; a < sw.length; a++) {
+      const A = sw[a];
+      for (let b = a + 1; b < sw.length; b++) {
+        const B = sw[b];
+        const span = B.i - A.i;
+        if (span < KMIN || span > KMAX) continue;
+        const kk = (B.p - A.p) / span;
+        if (kind === 'hi' ? !(kk < -1e-9) : !(kk > 1e-9)) continue;   /* 하락 고점선 / 상승 저점선만 */
+        const at = (i) => A.p + kk * (i - A.i);
+        const touches = [];
+        for (const s of sw) { const v = at(s.i); if (v > 0 && Math.abs(s.p - v) / v <= KTOL) touches.push(s); }
+        if (touches.length < 3) continue;
+        let first = W, lastI = -1;
+        for (const s of touches) { if (s.i < first) first = s.i; if (s.i > lastI) lastI = s.i; }
+        if (lastI - first < KMIN) continue;   /* 실제 터치 구간이 충분히 길어야 중기 */
+        let maxExc = 0;
+        for (let i = first; i <= lastI; i++) {
+          const v = at(i); if (!(v > 0)) { maxExc = 9; break; }
+          const exc = kind === 'hi' ? win[i].h / v - 1 : 1 - win[i].l / v;
+          if (exc > maxExc) maxExc = exc;
+        }
+        if (maxExc > KBRK) continue;   /* 터치 사이에 캔들이 뚫은 선은 제외 */
+        let breakI = -1;
+        for (let i = lastI + 1; i < W; i++) {
+          const v = at(i);
+          const br = kind === 'hi' ? win[i].h > v * (1 + KBRK) : win[i].l < v * (1 - KBRK);
+          if (br) { breakI = i; break; }
+        }
+        const endV = at(W - 1);
+        if (endV < lo || endV > hi) continue;   /* 화면 밖으로 나가는 선은 생략 */
+        if (dupOf(A, B, kk)) continue;
+        let sumErr = 0; for (const s of touches) sumErr += Math.abs(s.p - at(s.i)) / at(s.i);
+        const meanErr = sumErr / touches.length;
+        const rec = touches.length * 1000 + (1 - meanErr / KTOL) * 300 + span * 0.8
+          + (kind === 'hi' ? (A.p === extP ? 40 : 0) : (A.p === extP ? 40 : 0));
+        if (!best || rec > best.rec) {
+          best = { i1: first, p1: at(first), i2: lastI, p2: at(lastI), k: kk, span,
+            touches: touches.map(s => ({ i: s.i, p: s.p })), broken: breakI >= 0, breakI, rec };
+        }
+      }
+    }
+    return best;
+  };
+  let trendKey = null;
+  if (W >= 60) {
+    const kh = keyLine(swH, 'hi'), kl = keyLine(swL, 'lo');
+    if (kh || kl) {
+      trendKey = { hi: kh, lo: kl,
+        hiLast: kh ? kh.p2 + kh.k * (W - 1 - kh.i2) : NaN,
+        loLast: kl ? kl.p2 + kl.k * (W - 1 - kl.i2) : NaN };
+    }
+  }
+
   /* 지지·저항 후보 — 최근 60봉의 스윙 + 매물대 + 20/60일선 + 중장기 추세선 경계 */
   const cands = [];
   if (isNum(poc)) cands.push({ p: poc, src: 'poc' });
@@ -16748,7 +17179,16 @@ function aiTechData(cs) {
     if (c.p < last * 0.998 && (!sup || c.p > sup.p)) sup = c;
     if (c.p > last * 1.002 && (!res || c.p < res.p)) res = c;
   }
-  return { win, lo, hi, ma20, ma60, prof, poc, sup, res, last, trendLong, trendMid, trendShort };
+  return { win, lo, hi, ma20, ma60, prof, poc, sup, res, last, trendLong, trendMid, trendShort, trendKey };
+}
+/* v4.12.30 · AI 기술적 차트 부제 — 실제로 그리는 추세선에 맞게(핵심 3점+ 추세선 포함 여부) */
+function aiTechCaption(tech) {
+  const hasMid = !!(tech && tech.trendMid);
+  const hasKey = !!(tech && tech.trendKey && (tech.trendKey.hi || tech.trendKey.lo));
+  if (hasMid && hasKey) return '장기·중기·핵심·단기 추세선 · 지지/저항';
+  if (hasKey) return '장기·핵심·단기 추세선 · 지지/저항';
+  if (hasMid) return '장기·중기·단기 추세선 · 지지/저항';
+  return '장기·단기 추세선 · 지지/저항';
 }
 /* AI 기술적 차트 그리기 — 화면 모달과 공유 PNG가 같은 코드를 쓴다
    v4.12.7 · 2단계 추세선(중장기 채널 + 단기 채널) · 오른쪽 축 지지/현재가/저항 태그
@@ -16782,9 +17222,11 @@ function aiTechDraw(cv, W, H, dpr, r) {
   const longCol = light ? '#c98200' : '#f0b90b';   // 장기 저항/접선(금색)
   const midCol = light ? '#4d7c0f' : '#a3e635';    // 중기 추세선(라임 · 보조)
   const shortCol = light ? '#0891b2' : '#22d3ee';  // 단기 채널(청록 점선)
+  const keyHiCol = light ? '#ea580c' : '#fb923c';  // v4.12.30 · 핵심 하락 추세선(3점+ 고점 저항) — 주형
+  const keyLoCol = light ? '#0284c7' : '#38bdf8';  // v4.12.30 · 핵심 상승 추세선(3점+ 저점 지지) — 하늘색
   const nowCol = light ? '#0f172a' : '#eef2f9';    // 현재가 태그(검정/흰색)
   const proj = (t, i) => (t ? t.p2 + t.k * (i - t.i2) : NaN);
-  const tl = tech.trendLong || null, ts = tech.trendShort || null, tm = tech.trendMid || null;
+  const tl = tech.trendLong || null, ts = tech.trendShort || null, tm = tech.trendMid || null, tk = tech.trendKey || null;
 
   ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
   /* v4.12.7 · 현재가 — 마지막 봉 종가 대신 실시간 시세(state.quotes)가 있으면 그걸 쓴다(헤더 현재가와 일치) */
@@ -16916,9 +17358,26 @@ function aiTechDraw(cv, W, H, dpr, r) {
   if (tl) { drawTrend(tl.hi, longCol, 2.1, 0.66, []); drawTrend(tl.lo, longCol, 2.1, 0.66, []); }
   if (tm) { if (tm.useHi) drawTrend(tm.hi, midCol, 1.7, 0.85, []); if (tm.useLo) drawTrend(tm.lo, midCol, 1.7, 0.85, []); }
   if (ts) { drawTrend(ts.hi, shortCol, 1.6, 0.95, [4, 3]); drawTrend(ts.lo, shortCol, 1.6, 0.95, [4, 3]); }
+  /* v4.12.30 · 핵심 중기 추세선(3점+ 터치) — 주황(하락·고점 저항) / 하늘색(상승·저점 지지) + 터치 지점 동그라미 */
+  const drawKeyTouches = (line, col) => {
+    if (!line || !line.touches) return;
+    const endI = (line.broken && line.breakI >= 0) ? Math.min(n - 1, line.breakI) : n - 1;
+    for (const s of line.touches) {
+      if (s.i > endI) continue;
+      const x = xOf(s.i), y = yOf(s.p);
+      ctx.beginPath(); ctx.arc(x, y, 2.6, 0, Math.PI * 2);
+      ctx.fillStyle = withAlpha(C.bg || '#0b111e', 0.9); ctx.fill();
+      ctx.strokeStyle = withAlpha(col, 0.98); ctx.lineWidth = 1.5; ctx.stroke();
+    }
+  };
+  if (tk) {
+    if (tk.hi) { drawTrend(tk.hi, keyHiCol, 2.0, 0.96, []); drawKeyTouches(tk.hi, keyHiCol); }
+    if (tk.lo) { drawTrend(tk.lo, keyLoCol, 2.0, 0.96, []); drawKeyTouches(tk.lo, keyLoCol); }
+  }
   drawBreak(tl && tl.hi, 'hi', longCol); drawBreak(tl && tl.lo, 'lo', longCol);
   if (tm) { if (tm.useHi) drawBreak(tm.hi, 'hi', midCol); if (tm.useLo) drawBreak(tm.lo, 'lo', midCol); }
   drawBreak(ts && ts.hi, 'hi', shortCol); drawBreak(ts && ts.lo, 'lo', shortCol);
+  if (tk) { drawBreak(tk.hi, 'hi', keyHiCol); drawBreak(tk.lo, 'lo', keyLoCol); }
   ctx.restore();
   /* 거래량 바 — 가격 영역 아래 17% 칸 (가격 clip 밖에서 따로 자른다) */
   let vmax = 0, hasVol = false;
@@ -16970,6 +17429,8 @@ function aiTechDraw(cv, W, H, dpr, r) {
   ];
   if (tm && (tm.useHi || tm.useLo)) chips.push({ t: DT('중기'), c: midCol, k: 'line' });
   chips.push({ t: DT('단기'), c: shortCol, k: 'dash' });
+  if (tk && tk.hi) chips.push({ t: DT('핵심하락'), c: keyHiCol, k: 'line' });
+  if (tk && tk.lo) chips.push({ t: DT('핵심상승'), c: keyLoCol, k: 'line' });
   if (tech.sup && isNum(tech.sup.p)) chips.push({ t: DT('지지'), c: upCol, k: 'line' });
   if (tech.res && isNum(tech.res.p)) chips.push({ t: DT('저항'), c: downCol, k: 'line' });
   let cfs = 8;
@@ -17073,7 +17534,7 @@ function renderAiReport() {
     <div class="ai-scale"><b>${T('높을수록 유리 · 0~100점')}</b><span>${T('70+ 양호 · 45~69 보통 · 44↓ 주의')}</span></div>
     <div class="ai-items">${rows}</div>
     ${r.tech ? `<div class="ai-tech">
-      <div class="ai-tech-h"><span aria-hidden="true">📈</span> ${T('AI 기술적 차트')}<em>${T(r.tech && r.tech.trendMid ? '장기·중기·단기 추세선 · 지지/저항' : '장기·단기 추세선 · 지지/저항')}</em></div>
+      <div class="ai-tech-h"><span aria-hidden="true">📈</span> ${T('AI 기술적 차트')}<em>${T(aiTechCaption(r.tech))}</em></div>
       <canvas id="aiTechCv" aria-label="${T('AI 기술적 차트')}"></canvas>
     </div>` : ''}
     <div class="ai-op">
@@ -17300,7 +17761,7 @@ function capAiImage() {
     capF(ctx, 12, 800); ctx.fillStyle = th.tx;
     ctx.fillText(T('AI 기술적 차트'), pad, y);
     capF(ctx, 9.5, 650); ctx.fillStyle = th.tx3; ctx.textAlign = 'right';
-    ctx.fillText(T(r.tech && r.tech.trendMid ? '장기·중기·단기 추세선 · 지지/저항' : '장기·단기 추세선 · 지지/저항'), W - pad, y);
+    ctx.fillText(T(aiTechCaption(r.tech)), W - pad, y);
     ctx.textAlign = 'left';
     y += 8;
     roundRect(ctx, pad, y, inner, techH, 10);
@@ -19759,6 +20220,8 @@ function closeTopOverlay() {
   } catch (_) {}
   /* v4.9.2 · 🗺️ 미장 히트맵 모달 — 뒤로가기하면 먼저 닫는다 */
   if (heatState.open) { closeHeat(); return true; }
+  /* v4.12.30 · ⭐ 관심종목 관리 모달 */
+  if (vis($('#wmModal'))) { watchMgrClose(); return true; }
   if (vis($('#capModal'))) { closeCapModal(); return true; }
   /* v4.8.3 · 📰 데일리 리포트 모달 — 뒤로가기하면 먼저 닫는다 */
   if (window.ML_V483 && ML_V483.isOpen && ML_V483.isOpen()) { try { ML_V483.close(); } catch (_) {} return true; }
@@ -19769,6 +20232,19 @@ function closeTopOverlay() {
   if (vis($('#modal'))) { closeModal(); return true; }
   if (sheetOpen) { closeSheet(); return true; }
   return false;
+}
+/* v4.12.30 · 헤더 좌상단 로고(마켓라이브)를 누르면 — 어느 탭·카테고리·열린 모달에 있든
+   모달을 모두 닫고 home 탭의 맨 위(스크롤 0)로 보낸다. */
+function bindBrandHome() {
+  const b = $('#brandHome');
+  if (!b) return;
+  b.addEventListener('click', () => {
+    try { for (let i = 0; i < 10 && closeTopOverlay(); i++) {} } catch (_) {}
+    try { if (typeof land !== 'undefined' && land && land.on) exitLandscape(); } catch (_) {}
+    try { setNav('home'); } catch (_) {}
+    try { appScrollTo(0, false); updateScrollTop(); } catch (_) {}
+    setTimeout(() => { try { appScrollTo(0, false); updateScrollTop(); } catch (_) {} }, 80);
+  });
 }
 function bindBackGuard() {
   if (!window.history || !history.pushState) return;

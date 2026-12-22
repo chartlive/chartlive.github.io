@@ -82,7 +82,7 @@ window.__ML_SVG = function (name, cls, size) {
 (function () {
   'use strict';
 
-  const VERSION = '4.12.29';
+  const VERSION = '4.12.30';
   const ICO = (n, c, s) => window.__ML_SVG(n, c, s);
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
@@ -5376,11 +5376,14 @@ window.__ML_SVG = function (name, cls, size) {
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.12.29';
+  const NOTICE_LATEST = '4.12.30';
   const NOTICE_LS = 'ml.noticeReadVer';
   /* v4.12.23 · 📢 공지사항 대정비(사용자 요청) — 사소한 수정·개발 용어는 다 빼고,
      일반 이용자가 체감하는 굵직한 소식 5건만 짧고 쉽게 4개국어 [한국어, English, 中文, 日本語] */
   const NOTICES = [
+    { ver: "v4.12.30", date: "2026.12.22", t: ["📈 AI 핵심 추세선 · 📊 일별 거래대금 · ⭐ 관심종목 관리 · 📝 차트 작도 저장", "📈 AI core trend line · 📊 Daily turnover · ⭐ Watchlist manager · 📝 Saved drawings", "📈 AI核心趋势线 · 📊 每日成交额 · ⭐ 自选管理 · 📝 图表画线保存", "📈 AI核心トレンドライン・📊 日別売買代金・⭐ ウォッチ管理・📝 チャート作図保存"], it: [
+      ["AI 기술적 차트에 고점을 3번 이상 잇는 ‘핵심 추세선’과 돌파·이탈 표시가 추가됐어요(장기 외곽선은 그대로). 매매동향 카드 아래에서는 최근 15거래일 거래대금을 KRX·NXT 막대로 한눈에 보고, 📷 버튼도 더 잘 보이게 바꿨어요. 관심종목 관리에서 종목명·코드·초성으로 찾아 바로 담거나 여러 개를 골라 한 번에 지울 수 있고, 차트에 그린 선은 종목과 봉 주기별로 자동 저장되고 빈 곳을 누르면 선택이 풀려요. PC에서는 홈 카드 배치가 정돈됐고, 왼쪽 위 로고를 누르면 홈 맨 위로 돌아가요.", "AI technical charts now add a 'core trend line' joining three or more highs with breakout/breakdown tags (the long-term channel stays as is). Below the investor flow card you can see 15 sessions of turnover as KRX · NXT bars, and the 📷 button is easier to spot. Manage your watchlist by name, code or initial consonants — add instantly or tick several and delete in one go. Lines drawn on the chart are saved automatically per symbol and timeframe, and tapping empty space deselects them. On PC the Home cards are balanced better, and clicking the top-left logo returns you to the top of Home.", "AI技术图表新增连接3个以上高点的“核心趋势线”和突破·跌破标记（长期外框线保持不变）。投资者交易动向卡片下方可以用 KRX·NXT 柱状图查看近15个交易日成交额，📷 按钮也更好找。在自选管理里可用名称·代码·初声搜索直接添加，或勾选多个一次删除。图表上画的线会按股票和K线周期自动保存，点击空白处即可取消选中。PC 端首页卡片布局更均衡，点击左上角标志即可回到首页顶部。", "AIテクニカルチャートに、高値を3回以上つなぐ「核心トレンドライン」とブレイク・下放れ表示が加わりました（長期の外枠線はそのまま）。投資家別売買動向カードの下では直近15営業日の売買代金をKRX・NXTの棒で確認でき、📷ボタンも見つけやすくなりました。ウォッチリスト管理では銘柄名・コード・初声で探してすぐ追加したり、複数選んで一括削除できます。チャートに描いた線は銘柄と足種別に自動保存され、空白をタップすると選択が解除されます。PCではホームのカード配置が整い、左上のロゴを押すとホーム最上部に戻ります。"],
+    ] },
     { ver: "v4.12.29", date: "2026.12.22", t: ["🛡️ 리포트·코인·수급·검색·캘린더 장중 수정", "🛡️ Report, coins, flows, search and calendar fixes", "🛡️ 报告·币种·供需·搜索·日历盘中修正", "🛡️ レポート・コイン・需給・検索・カレンダーの日中修正"], it: [
       ["장중 리포트의 삼성전자·SK하이닉스 가격이 전일 종가로 잘못 나오던 문제를 고쳤어요. 이제 발행 시각의 현재가로 나오고, 리포트의 '실시간' 문구는 '발행 시점' 기준으로 정리했어요. 가격 차이가 크게 나는 코인은 기본 순위에서 빼서 아래 '가격 검증 중'에 사유와 함께 따로 보여줘요. 홈 수급 요약과 시장 카드 숫자가 서로 다르던 문제, 일별 수급의 종가 표시(장중에는 '장중 잠정'), 주식 목록 초성 검색과 검색 제목, 12/25 휴장과 중복 휴장 일정도 고쳤어요.", "Fixed the intraday report showing Samsung Electronics and SK hynix at the previous day's close — it now uses the live price at publish time, and report labels say 'as of publish time' instead of 'live'. Coins with a large price discrepancy are moved out of the main ranking into 'Under price review' with the reason. Also fixed the Home flows summary differing from the market cards, the daily flows 'Close' label (now 'intraday, provisional' while the market is open), stock list initial-consonant search and its title, and the Dec 25 KRX holiday with duplicate holiday entries.", "修正了盘中报告中三星电子·SK海力士价格误显示为前收盘价的问题，现在按发布时间显示现价；报告中的“实时”字样改为“发布时点”。价差过大的币种已从主排名移出，在下方“价格核验中”里附原因单独显示。还修正了首页供需摘要与市场卡片数字不一致、每日供需的收盘标注（盘中为“盘中暂定”）、股票列表初声搜索与搜索标题，以及12月25日休市和重复的休市日程。", "日中レポートでサムスン電子・SKハイニックスの価格が前日終値で出ていた問題を修正し、発行時刻の現在値で表示するようにしました。レポート内の「リアルタイム」の表現も「発行時点」に整理しました。価格乖離の大きいコインはメイン順位から外し、下の「価格確認中」に理由とともに分けて表示します。ホーム需給の要約と市場カードの数字の不一致、日別需給の終値表記（日中は「日中暫定」）、株リストの初声検索と検索タイトル、12/25休場と重複する休場予定も直しました。"],
     ] },
@@ -27808,6 +27811,45 @@ window.__ML_SVG = function (name, cls, size) {
     return list.length;
   }
 
+  /* v4.12.30 · 캡처 카드용 일별 거래대금 스택 막대 — KRX(금색) 밑 + NXT(보라) 위 · 최근 10~20거래일 */
+  function miniTvDailyChart(g, x, y, w, h, days) {
+    const list = (Array.isArray(days) ? days : []).filter((d0) => d0 && /^\d{8}$/.test(String(d0.d)));
+    if (list.length < 2) return 0;
+    const n = list.length;
+    const max = Math.max(1, ...list.map((d0) => (num(d0.krx) || 0) + (num(d0.nxt) || 0)));
+    const top = 10, bottom = 12, plotH = h - top - bottom;
+    const step = w / n;
+    const bw = Math.max(4, Math.min(16, Math.round(step * 0.6)));
+    const base = y + top + plotH;
+    /* 최대값 기준선 + 라벨 */
+    g.font = '700 8px ' + FONT; g.fillStyle = '#8a7a57'; g.textAlign = 'left';
+    g.fillText((max / 1e12).toFixed(1) + T('조'), x, y + 7);
+    g.strokeStyle = 'rgba(245,196,81,0.16)'; g.lineWidth = 1; g.setLineDash([3, 3]);
+    g.beginPath(); g.moveTo(x, y + top + 0.5); g.lineTo(x + w, y + top + 0.5); g.stroke(); g.setLineDash([]);
+    g.strokeStyle = 'rgba(148,163,184,.28)'; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(x, base + 0.5); g.lineTo(x + w, base + 0.5); g.stroke();
+    for (let i = 0; i < n; i++) {
+      const d0 = list[i];
+      const kv = Math.max(0, num(d0.krx) || 0), nv = Math.max(0, num(d0.nxt) || 0);
+      const hk = (kv / max) * plotH, hn = (nv / max) * plotH;
+      const bx = x + i * step + (step - bw) / 2;
+      if (hk > 0.5) { capRound(g, bx, base - hk, bw, Math.max(1.2, hk), 1.5); g.fillStyle = '#f5c451'; g.fill(); }
+      if (hn > 0.5) { capRound(g, bx, base - hk - hn, bw, Math.max(1.2, hn), 1.5); g.fillStyle = '#a78bfa'; g.fill(); }
+    }
+    /* x 날짜 라벨 — 처음 · 가운데 · 마지막 */
+    g.font = '700 8px ' + FONT; g.fillStyle = '#8a7a57';
+    const idxs = n >= 3 ? [0, Math.floor((n - 1) / 2), n - 1] : [0, n - 1];
+    for (const i of [...new Set(idxs)]) {
+      const dd = String(list[i].d);
+      const tx = dd.slice(4, 6) + '.' + dd.slice(6, 8);
+      g.textAlign = i === 0 ? 'left' : i === n - 1 ? 'right' : 'center';
+      const px = i === 0 ? x : i === n - 1 ? x + w : x + i * step + step / 2;
+      g.fillText(tx, px, y + h - 1);
+    }
+    g.textAlign = 'left';
+    return n;
+  }
+
   /* ══════════════════════════════════════════════════════════════════
      v4.12.21 · 📊 실시간 투자자 매매동향 공유 카드 — 코스피 · 코스닥 · 코스피200 선물 3단 누적 선차트
      · 좌우 기준선 L = PAD(22) · R = W - PAD(410): 모든 섹션이 정확히 L·R 에 정렬
@@ -27930,8 +27972,17 @@ window.__ML_SVG = function (name, cls, size) {
     const boxBot = bCur + BOXPY;
     const boxH = boxBot - boxTop;
 
+    /* ── v4.12.30 · 일별 거래대금 막대 차트 계측 — 거래대금 박스 아래 · 3단 선차트 위 ── */
+    const tvDaily = Array.isArray(d.tvDaily) ? d.tvDaily.filter((x) => x && /^\d{8}$/.test(String(x.d))) : [];
+    const tvHas = tvDaily.length >= 2;
+    const TV_TITLE_H = 13, TV_GAP = 5, TV_CHART_H = 54, TV_WARN_H = 12;
+    const tvSecTop = boxBot + SEC;
+    const tvTitleBase = tvSecTop + TV_TITLE_H;
+    const tvChartTop = tvTitleBase + TV_GAP;
+    const tvH = tvHas ? (TV_TITLE_H + TV_GAP + TV_CHART_H + (d.tvDailyNxtOk ? 0 : TV_WARN_H)) : 0;
+
     /* ── 3단 선차트 섹션 계측 — 각 단: 타이틀 + 차트(110) · 단 사이 18 대칭 ── */
-    let chCur = boxBot + SEC;
+    let chCur = boxBot + SEC + (tvHas ? tvH + CHG : 0);
     const chSecs = [];
     charts.forEach((c, i) => {
       const withLeg = i === 0;                     /* 미니 범례는 1단 타이틀 우측에 1회만 */
@@ -28054,6 +28105,27 @@ window.__ML_SVG = function (name, cls, size) {
       });
     }
 
+    /* 4-b) v4.12.30 · 일별 거래대금 막대 차트 — 거래대금 박스 바로 아래 · KRX + NXT 스택 ── */
+    if (tvHas) {
+      g.textAlign = 'left'; g.fillStyle = '#ffe7b0'; g.font = fnt(800, 11);
+      g.fillText('일별 거래대금 · 최근 ' + tvDaily.length + '거래일', L, tvTitleBase);
+      /* 범례 — R 우측 */
+      let lgX = R;
+      g.textAlign = 'right'; g.font = fnt(700, 8.5);
+      [['NXT', '#a78bfa'], ['KRX', '#f5c451']].forEach(([lb, col]) => {
+        g.fillStyle = '#a89b7f'; g.fillText(lb, lgX, tvTitleBase);
+        lgX -= g.measureText(lb).width + 4;
+        g.beginPath(); g.fillStyle = col; g.arc(lgX - 3, tvTitleBase - 3, 3, 0, Math.PI * 2); g.fill();
+        lgX -= 14;
+      });
+      g.textAlign = 'left';
+      miniTvDailyChart(g, L, tvChartTop, inner, TV_CHART_H, tvDaily);
+      if (!d.tvDailyNxtOk) {
+        g.fillStyle = '#8a7a57'; g.font = fnt(650, 9);
+        g.fillText('NXT 일별 기록 없음 · 오늘만 반영', L, tvChartTop + TV_CHART_H + 10);
+      }
+    }
+
     /* 5) 3단 선차트 — 1단 코스피(타이틀 L ↔ 범례 R) · 2단 코스닥 · 3단 코스피200 선물 · 단 사이 18 */
     chSecs.forEach((s) => {
       g.textAlign = 'left'; g.fillStyle = '#ffe7b0'; g.font = fnt(800, s.fit.size);
@@ -28102,6 +28174,11 @@ window.__ML_SVG = function (name, cls, size) {
     rows.forEach((mr) => lines.push((mr.name || '') + ' ' + (mr.date || '') + ' — ' + (mr.vals || []).map((x) => x[0] + ' ' + x[1]).join(' · ')));
     tv.forEach((r) => lines.push(String(r.name || '') + ' ' + String(r.pct || '') + ' — ' + String(r.txt || '')));
     charts.forEach((c) => lines.push(c.name + ' · 오늘 시간대별 누적 순매수 ' + (c.pts.length >= 2 ? c.pts.length + '개 구간' : '데이터 준비 중')));
+    if (tvHas) {
+      const lt = tvDaily[tvDaily.length - 1];
+      lines.push('일별 거래대금 최근 ' + tvDaily.length + '거래일 — 최신 ' + String(lt.d).slice(4, 6) + '.' + String(lt.d).slice(6, 8) +
+        ' KRX ' + ((num(lt.krx) || 0) / 1e12).toFixed(2) + T('조') + ' · NXT ' + ((num(lt.nxt) || 0) / 1e12).toFixed(2) + T('조'));
+    }
     if (note) lines.push(note);
     lines.push('🌐 marketlive.kr');
     return { cv: cv, name: name, text: lines.join('\n') };

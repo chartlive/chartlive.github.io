@@ -18,6 +18,25 @@
 ![캡처 — 상세 차트(1080px PNG)](screenshots/v423-cap-chart.png)
 ![캡처 공유 모달](screenshots/v423-modal-390x844.png)
 
+## v4.12.30 🚀 AI 핵심 추세선 · 일별 거래대금 · 관심종목 관리 · 차트 작도 저장 · PC 홈 균형 · 로고→홈 (2026-12-22)
+
+![v4.12.30 라이브 — 이수페타시스(007660) AI 기술적 차트: 3점+ 터치 핵심 하락 추세선(주황) + 돌파 태그 · 장기 금색 외곽선 유지](screenshots/v41230-live-ai-isupetasys.png)
+![v4.12.30 라이브 — 삼성전자(005930) AI 기술적 차트: 3점+ 터치 핵심 상승 추세선(하늘색) + 이탈 태그](screenshots/v41230-live-ai-samsung.png)
+![v4.12.30 라이브 — SK하이닉스(000660) AI 기술적 차트: 핵심 하락(주황)+상승(하늘) · 중기 유지](screenshots/v41230-live-ai-hynix.png)
+![v4.12.30 라이브 — PC 1280×800 홈: 글로벌 지수 5열×2행 · 매매동향 카드 안 일별 거래대금 막대(KRX+NXT) · 우측 관심 8/일정/속보 바닥 정렬](screenshots/v41230-live-home-pc.png)
+![v4.12.30 라이브 — PC 홈 전체(긴 화면): 하단 슬롯 펀지수+랭킹 / 섹터강도 2행 span](screenshots/v41230-live-home-pc-full.png)
+![v4.12.30 라이브 — ⭐ 관심종목 관리 모달: 초성 'ㅅㅅㅈㅈ' 검색 결과 + 내 관심종목 체크박스·✕·전체 선택·선택 삭제·전체 삭제](screenshots/v41230-live-watchlist-mgr.png)
+![v4.12.30 라이브 — 차트 작도: 빈 화면 탭 후 선택 핸들 ⊙──⊙ 해제(선은 유지 · 종목코드|봉주기 자동 저장)](screenshots/v41230-live-chart-draw-clean.png)
+
+- **① AI 기술적 차트 — 3점+ 터치 핵심 중기 추세선 + 돌파/이탈**: `aiTechData` 에 `trendKey` 추가 — 국장·미장·코인 공통 범용 알고리즘(스윙 고점/저점 3점+, 터치 ±1.2%, 터치 사이 관통 0.8% 이하, span 20~140봉). 하락 추세선(고점 저항, k<0)은 **주황** `#fb923c`, 상승 추세선(저점 지지, k>0)은 **하늘색** `#38bdf8`, 터치 지점에 링 표시, 마지막 터치 뒤 뚫으면 `돌파`/`이탈` 태그(멈춤). **기존 장기 외곽 채널(금색 실선 · `trendLong`)은 그대로** — 같은 앵커/끝값 3% 안쪽인 중복 선은 생략. 범례 칩 `핵심하락`/`핵심상승`, 부제 `aiTechCaption`(장기·핵심·단기 / 장기·중기·핵심·단기) 4개국어. 검수: **이수페타시스 007660** 164,400(12)→135,200(58)·3점 [12,34,58]·돌파@97 · **삼성전자 005930** 189,200(77)→264,500(120)·3점 [77,110,120]·이탈@124 · **SK하이닉스 000660** 하락 3점+상승 4점 · **NVDA** 하락·상승 각 3점.
+- **② 일별 거래대금 차트 (실시간 투자자 매매동향 카드 안)**: `#hTurnover` 숫자 2줄 바로 아래 **최근 15거래일 KRX+NXT 스택 막대**(골드=KRX 코스피+코스닥 · 보라=NXT 전체) · 오늘 막대는 `state.krxTv`(KRX 실시간)+`state.nxt`(NXT 실시간)로 덮어 장중에도 최신 · 막대 탭 시 그날 값 캡션 · NXT 일별 기록이 없으면 `NXT 일별 기록 없음 · 오늘만 반영` 정직 표기. 데이터: 워커 **v1.9.33 `/turnover/daily?days=15`** = KIS 업종기간별시세(`FHKUP03500100` · `acml_tr_pbmn`, 코스피 0001·코스닥 1001) + NXT `dailyInfoList.do`(`nxtDailyList`, 10분 Edge 캐시 · KV 0). 📷 캡처 버튼은 골드 테두리·배경의 34×26 pill 로 헤더 우측 고정, **캡처 카드(`miniTrendCard`)에도 거래대금 숫자 표 + 일별 막대 차트(`miniTvDailyChart`) 포함**.
+- **③ PC 1280px+ 홈 균형 그리드**: `.home` `align-items:start; max-width:1320px; margin:0 auto` · 좌측: 글로벌 지수(행1, **1280px+ 5열×2행으로 10카드 꽉 참**) → 매매동향(행2~4 span) · 우측: 시장 심리(행1 stretch) → 관심종목(PC 8행) → 오늘 일정 → 속보 — 우측 열 바닥과 매매동향 바닥 정렬(실측 2615 vs 2615px) · 하단 슬롯: 펀지수+핫랭킹(좌) / 섹터강도(우 2행 span) · `homeWatchHtml` PC 에서 8행.
+- **④ 관심종목 통합 관리 모달 (`#wmModal`)**: 관심종목 탭 헤더 `＋ 추가 · 관리` · 빈 상태 버튼 · 설정 카드 `⭐ 관리` 에서 열림. ① 검색창에 **초성(`ㅅㅅㅈㅈ`)·이름·종목코드** → `searchCatalog`+`searchKrx` 결과에서 `＋ 담기` 즉시 추가(담긴 종목은 `✓ 담김`) ② 체크박스 선택 → `선택 삭제 (N)` · 행 우측 `✕` 개별 삭제 · `전체 선택/해제` ③ `전체 삭제` → 확인 줄(`관심종목 N개를 모두 삭제할까요?` 취소/전체 삭제) 2단 확인. `LS ml.watch.3` 저장 · `etfPersistWatch`/`krPersistWatch` 동기화 · 오버레이/뒤로가기/Escape 연동.
+- **⑤ 차트 작도 자동 저장 + 선택 핸들 해제**: `ml.drawings.1` 키를 `종목코드(it.tk|key|id) + '|' + 봉 주기` 로 분리(예 `005930|D` · `NVDA|W`) — 그린 즉시 자동 저장, `setRange` 시 해당 주기 그림 복원, 구버전 `it.id` 키는 한 번 이전, `전체 삭제`(초기화) 시 저장 키 삭제. 일반 모드에서 빈 차트 영역을 클릭/탭하면 `CH.drawSel = null; syncDrawUI(); scheduleDraw()` 로 선택 동그라미 핸들 `⊙──⊙` 깔끔하게 해제(선은 유지 · 다시 탭하면 재선택).
+- **⑥ 헤더 좌상단 로고 → 홈 맨 위**: `div.brand` → `<button type="button" class="brand" id="brandHome">` (cursor:pointer · focus-visible 링) — 어느 탭·카테고리·스크롤·열린 모달에서든 `closeTopOverlay()` 로 모달을 모두 닫고 `setNav('home')` + `appScrollTo(0)` + `updateScrollTop()`.
+- **버전 4.12.30** — app.js v4.12.30 · v480_widgets.js 4.12.30 · v483_report.js 4.12.30 · sw.js `ml-v4.12.30` · HTML/manifest `?v=4.12.30` · **워커 v1.9.33 / site 4.12.30** (`/health` 확인) · observability false 유지 · `ml_lotto_game.js` 미변경.
+- **검수 `tests/verify_v41230.py`** — 로컬 PASS 88 · FAIL 0 · 라이브 PASS 88 · FAIL 0 (실측 후 갱신 · 모바일 390×844 + PC 1280×800 · JS 예외 0 · 자사/워커 4xx·5xx 0 · `v41230-{local,live}-*.png` · `v41230-{local,live}-report.json`).
+
 ## v4.12.29 🛡️ 소라 장중 검수 P0 2건 + P1 5건 수정 (2026-12-22)
 
 ![v4.12.29 라이브 — 국장 오후 리포트 삼성전자·SK하이닉스 '현재가 14:50' · SK하이닉스 -5.69%](screenshots/v41229-live-report-pm.png)

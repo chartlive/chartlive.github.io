@@ -3229,6 +3229,7 @@ function stkKrShape(list, sort, tab, q, limit) {
 }
 
 /* ═══════════════════════════════════════════════════════════════
+   v1.9.33 · site 4.12.30 — 일별 거래대금(KRX+NXT) /turnover/daily · KIS 일별 매매동향 행에 거래대금(tv=acml_tr_pbmn) 포함 · NXT 일별 기록 여러 날(nxtDailyList)
    v1.9.32 · site 4.12.29 — 장중 리포트 국내 반도체 현재가 매핑 수정 · 리포트 스냅샷 '실시간' 문구 제거 · 미국 전일 종가 날짜(뉴욕 날짜) 수정
    v1.9.31 · site 4.12.26 — 🍀 투자 명언·성향 테스트 연동 · 🔗 공유 기사 4자리 주소 · 🤖 AI 컴팩트 답변
    v1.9.30 · site 4.12.25 — 🚀 미장 TOP 10 · 국장·미장 섹터 강도 · 국장·미장 세부 히트맵
@@ -4764,7 +4765,7 @@ function usMarketPhase(ny) {
 /* v1.9.18 · 예측·전망·전략 질문(내일 장 어때?·앞으로 오를까?·사도 돼?·물타기 언제?)에
    "예측할 수 없습니다"로 도망치지 않고 결정형 시나리오로 답하도록 프롬프트 전면 개편.
    동시에 일반 상식·공부·코딩·글쓰기·일상 잡담까지 "무엇이든" 유능하게 답하는 모드 추가. */
-const AI_PROMPT_VER = '1.9.32';
+const AI_PROMPT_VER = '1.9.33';
 /* 질문이 예측·전망·전략 질문인지 가볍게 판별해 유저 메시지 끝에 모드 힌트를 붙인다(작은 모델 보강용). */
 function aiIsForecastQ(q) {
   const s = String(q || '');
@@ -7294,6 +7295,85 @@ async function nxtDaily(endYmd) {
   if (d.total > 0) await edgePutJson(ck, d, 1800);
   return d;
 }
+/* v1.9.33 · site 4.12.30 · NXT 일별 확정 기록 여러 날(최근 20거래일) — 일별 거래대금 스택 막대 차트용.
+   dailyInfoList.do 의 pageUnit 으로 최근 영업일 rows 를 받아 [{d, pre, main, aft, total}] 로 돌려준다.
+   · 시장(코스피/코스닥) 구분 없는 NXT 전체(프리+메인+애프터) 합계 · Edge Cache 10분 · KV 0회 */
+async function nxtDailyList(n) {
+  const cnt = Math.max(5, Math.min(25, n || 20));
+  const today = kstParts().ymd;
+  const begin = rptShiftYmd(today, -45);
+  const ck = 'nxt_daily_v2_' + today + '_' + cnt;
+  const hit = await edgeGetJson(ck, 10 * 60 * 1000);
+  if (hit && hit.ok) return hit;
+  let r;
+  try { r = await nxtPost('/dailyInfo/dailyInfoList.do', 'pageIndex=1&pageUnit=' + cnt + '&scBeginDe=' + begin + '&scEndDe=' + today + '&scSecuGroup=STOCK'); }
+  catch (e) { return { ok: false, error: 'nxt daily list fetch ' + String((e && e.message) || e).slice(0, 80) }; }
+  const txt = await r.text().catch(() => '');
+  if (!r.ok) return { ok: false, error: 'nxt daily list http ' + r.status };
+  let j = null; try { j = JSON.parse(txt); } catch (_) { return { ok: false, error: 'nxt daily list parse' }; }
+  const lst = (j && Array.isArray(j.dailyInfoList)) ? j.dailyInfoList : [];
+  const rows = lst.filter((x) => x && /^\d{8}$/.test(String(x.aggDd || ''))).map((x) => ({
+    d: String(x.aggDd), pre: num(x.preAccTrval), main: num(x.mainAccTrval), aft: num(x.aftAccTrval),
+    total: num(x.totalAccTrval), isu: Math.round(num(x.totalIsuCnt) || 0),
+  })).filter((x) => x.total > 0).sort((a, b) => (a.d < b.d ? -1 : 1));
+  if (!rows.length) return { ok: false, error: 'nxt daily list empty' };
+  const d = { ok: true, src: 'nxt-daily-list', ts: Date.now(), rows };
+  await edgePutJson(ck, d, 600);
+  return d;
+}
+/* v1.9.33 · site 4.12.30 · KIS 국내지수 일별 시세 차트(거래대금 포함) — 일별 거래대금 차트의 KRX 원천.
+   inquire-daily-indexchartprice(FHKST03010200) output2: stck_bsop_date · bstp_nmix_prpr · acml_vol · acml_tr_pbmn(백만원)
+   iscd: KOSPI='0001' · KOSDAQ='1001' · Edge Cache 2분(호출부 cachedJSON) · 실패하면 빈 rows + err */
+async function kisIndexDaily(env, iscd, fromYmd, toYmd) {
+  /* TR 은 FHKUP03500100 (업종기간별시세) — FHKST03010200 은 당일 분봉 조회라 일별이 1건만 온다 */
+  const r = await kisGet(env, '/uapi/domestic-stock/v1/quotations/inquire-daily-indexchartprice', {
+    FID_COND_MRKT_DIV_CODE: 'U', FID_INPUT_ISCD: iscd,
+    FID_INPUT_DATE_1: fromYmd, FID_INPUT_DATE_2: toYmd, FID_PERIOD_DIV_CODE: 'D',
+  }, 'FHKUP03500100', 12000);
+  if (!r || r.status !== 200 || !r.json) return { rows: [], err: (r && (r.text || '').slice(0, 120)) || 'kis index daily fail' };
+  const list = Array.isArray(r.json.output2) ? r.json.output2 : (Array.isArray(r.json.output1) ? r.json.output1 : []);
+  const rows = list.map((o) => {
+    const tvRaw = num(o.acml_tr_pbmn);
+    const c = num(o.bstp_nmix_prpr != null ? o.bstp_nmix_prpr : o.stck_prpr);
+    return { d: String(o.stck_bsop_date || ''), c,
+      tv: tvRaw > 0 ? Math.round(tvRaw * 1e6) : null, v: num(o.acml_vol) };
+  }).filter((x) => /^\d{8}$/.test(x.d));
+  rows.sort((a, b) => (a.d < b.d ? -1 : 1));
+  return { rows, msg: r.json.msg1 || '', err: rows.length ? '' : ('idx empty ' + String(r.json.msg_cd || '') + ' ' + String(r.json.msg1 || '')) };
+}
+/* v1.9.33 · site 4.12.30 · 일별 거래대금(KRX + NXT) — 최근 10~20거래일 · 가장 오래된 날 → 최신 날 오름차순.
+   · KRX: KIS 국내지수 일별 시세 차트의 acml_tr_pbmn(백만원 → 원) — 코스피(0001)·코스닥(1001) 각각
+   · NXT: nxtDailyList 전체(코스피+코스닥 구분 없음) — 없으면 nxtOk:false 로 정직하게 표시하고 KRX 만 그린다 */
+async function turnoverDaily(env, days) {
+  const n = Math.max(10, Math.min(20, days || 15));
+  const today = kstParts().ymd;
+  const fromYmd = rptShiftYmd(today, -40);
+  const [mk, mq, nd] = await Promise.all([
+    kisIndexDaily(env, '0001', fromYmd, today).catch(() => null),
+    kisIndexDaily(env, '1001', fromYmd, today).catch(() => null),
+    nxtDailyList(20).catch(() => null),
+  ]);
+  const map = new Map();
+  const putRow = (rows, key) => {
+    for (const r of (rows || [])) {
+      if (!/^\d{8}$/.test(r.d)) continue;
+      if (!map.has(r.d)) map.set(r.d, { d: r.d });
+      if (isFinite(r.tv) && r.tv > 0) map.get(r.d)[key] = r.tv;
+    }
+  };
+  putRow(mk && mk.rows, 'krxK'); putRow(mq && mq.rows, 'krxQ');
+  for (const r of ((nd && nd.ok && nd.rows) || [])) {
+    if (!map.has(r.d)) map.set(r.d, { d: r.d });
+    if (r.total > 0) map.get(r.d).nxt = r.total;
+  }
+  const all = Array.from(map.values()).filter((o) => o.krxK || o.krxQ || o.nxt).sort((a, b) => (a.d < b.d ? -1 : 1));
+  const outDays = all.slice(-n).map((o) => ({ d: o.d, krxK: o.krxK || null, krxQ: o.krxQ || null, nxt: o.nxt || null }));
+  const ok = outDays.some((x) => x.krxK || x.krxQ);
+  return {
+    ok, src: 'kis+nxt', ts: Date.now(), nxtOk: !!(nd && nd.ok), nxtRows: (nd && nd.ok) ? nd.rows.length : 0,
+    days: outDays, note: ok ? '' : ((mk && mk.err) || (mq && mq.err) || 'turnover empty'),
+  };
+}
 
 /* ── 고속 프록시 화이트리스트 ── */
 const ALLOW = new Set([
@@ -8291,9 +8371,9 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders() });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.9.32', site: '4.12.29', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.9.33', site: '4.12.30', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           kv: !!env.KIS_KV, ai: !!env.AI, aiModel: AI_OK_MODEL || '', aiPromptVer: AI_PROMPT_VER, gemini: geminiKeys(env).length, plazaAdmin: !!env.PLAZA_ADMIN_PIN,
-          feats: ['hangang', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'ranking/us', 'sectors/kr', 'sectors/us', 'heatmap/kr', 'heatmap/us', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'translate', 'ai/chat', 'ai/search', 'weather/kr', 'share', 'report/daily', 'report/live', 'report/list', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'investing/calendar', 'investing/futures', 'investing/candles', 'kis/trend/market', 'nxt/market', 'krx/close', 'short/root'],
+          feats: ['hangang', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'ranking/us', 'sectors/kr', 'sectors/us', 'heatmap/kr', 'heatmap/us', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'translate', 'ai/chat', 'ai/search', 'weather/kr', 'share', 'report/daily', 'report/live', 'report/list', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'investing/calendar', 'investing/futures', 'investing/candles', 'kis/trend/market', 'nxt/market', 'turnover/daily', 'krx/close', 'short/root'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
           keyHint: String(env.KIS_APP_KEY || '').slice(-2), night: nightNow(), t: new Date().toISOString() });
       }
@@ -8519,6 +8599,13 @@ export default {
           vol: o ? num(o.vol) : null, proc: o ? ((o.proc_date || '') + ' ' + (o.proc_time || '')).trim() : '',
           raw: o ? undefined : (r.text || '').slice(0, 300),
         }, (r.status === 200 ? 200 : 502));
+      }
+
+      /* v1.9.33 · site 4.12.30 · 일별 거래대금(KRX+NXT) 최근 10~20거래일 : /turnover/daily?days=15 (2분 Edge 캐시) */
+      if (p === '/turnover/daily') {
+        const days = Math.max(10, Math.min(20, parseInt(url.searchParams.get('days') || '15', 10) || 15));
+        const d = await cachedJSON('turnover_daily_v2_' + days, 120000, () => turnoverDaily(env, days));
+        return jbody(d, 200, { 'cache-control': 'public, max-age=' + (d && d.ok ? 120 : 30) });
       }
 
       /* ── v1.9.25 · 🤝 코스피·코스닥 NXT 거래대금 : /nxt/market (30초 캐시 · 장외 180초 · 실패는 200 { ok:false })
@@ -9334,7 +9421,7 @@ export default {
           const got = await aiChat(env, query, lang, body.contextData, hist, searchQ);
           AI_CACHE.set(key, { t: Date.now(), text: got.text, model: got.model, news: got.news || [] });
           if (AI_CACHE.size > 200) AI_CACHE.delete(AI_CACHE.keys().next().value);
-          return jbody({ ok: true, text: got.text, model: got.model, news: got.news || [], ms: Date.now() - t0, lang, pv: AI_PROMPT_VER, aiVersion: '1.9.32', siteVersion: '4.12.29', noCache: '1' }, 200, { 'cache-control': 'no-store' });
+          return jbody({ ok: true, text: got.text, model: got.model, news: got.news || [], ms: Date.now() - t0, lang, pv: AI_PROMPT_VER, aiVersion: '1.9.33', siteVersion: '4.12.30', noCache: '1' }, 200, { 'cache-control': 'no-store' });
         } catch (e) {
           const em = String((e && e.message) || e);
           const code = /429|RESOURCE_EXHAUSTED/i.test(em) ? 'rate' : (/abort|timeout|timed out/i.test(em) ? 'timeout' : 'ai');
