@@ -482,8 +482,10 @@
       bk = '<span class="w483-mc-b"><em class="w483-mc-bk bk-' + kind + '">' + esc(m.basis) + '</em>'
         + (tShort ? '<i class="w483-mc-bt">' + esc(tShort) + '</i>' : '') + '</span>';
     }
+    /* v4.12.32 · 모달 지표 카드 제목도 '나스닥100 선물추종 (US TECH 100·CFD)' → '나스닥100 선물추종' (박스 폭에 맞게 괄호 티커 생략 · 배지 '선물추종 (CFD)'가 구분) */
+    var mlab = String(m.label || '').replace(/선물추종\s*\([^()]*\)\s*$/, '선물추종').trim();
     return '<div class="w483-mc' + (m.live ? ' w483-mc-live' : '') + (m.basis ? ' w483-mc-hasb' : '') + '">'
-      + '<span class="w483-mc-l">' + esc(m.label) + '</span>'
+      + '<span class="w483-mc-l">' + esc(mlab) + '</span>'
       + '<b class="w483-mc-v">' + esc(m.value) + '</b>'
       + '<span class="w483-mc-c ' + cls + '">' + esc(tail) + sub + '</span>'
       + bk
