@@ -49,7 +49,7 @@ STOCKS = [
      os.path.join(SHOTS, "v41231-local-ai-share-samsung.png"),
      os.path.join(SHOTS, "v41231-local-ai-chart-samsung.png")),
     ("isu", "이수페타시스",
-     "() => { ensureKrItem('007660','이수페타시스','KOSDAQ',''); selectTab('stk'); openSheet('kr_007660'); }",
+     "() => { ensureKrItem('007660','이수페타시스','KOSPI',''); selectTab('stk'); openSheet('kr_007660'); }",
      os.path.join(DL, "ai-share-with-investor-flow-isu.png"),
      os.path.join(SHOTS, "v41231-local-ai-share-isu.png"),
      os.path.join(SHOTS, "v41231-local-ai-chart-isu.png")),

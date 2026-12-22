@@ -562,6 +562,7 @@ window.__ML_SVG = function (name, cls, size) {
     /* 🌉 한강 */
     hgLoading: ['한강을 준비하는 중…', 'Preparing the Han River…', '正在准备汉江…', '漢江を準備中…'],
     hgFail: ['3D 한강을 불러오지 못했어요', 'Could not load the Han River', '无法加载汉江', '漢江を読み込めませんでした'],
+    hgNoRead: ['지금은 수온을 못 받아왔어요', 'Water temperature unavailable now', '暂时无法获取水温', '今は水温を取得できません'],
     hgRamen: ['한강 라면', 'Han River ramen', '汉江泡面', '漢江ラーメン'],
     hgTemp: ['물 온도 확인', 'Check water temp', '查看水温', '水温を確認'],
     hgStare: ['멍때리기', 'Zone out', '发呆', 'ぼんやり'],
@@ -3771,7 +3772,10 @@ window.__ML_SVG = function (name, cls, size) {
         if (!alive) return;
         hg.classList.add('err');
         hgTemp.textContent = '–';   /* v4.12.31 · 결측이면 0.0°C 대신 '–' (소라 마감 검수 P2) */
-        hgSub.textContent = T('hgFail');
+        hgTemp.classList.remove('on');
+        hgSub.textContent = T('hgNoRead');
+        const em = hg.querySelector('.w480-hg-meta em');
+        if (em) em.textContent = '—';
       }
     }
     async function loadKc(force) {

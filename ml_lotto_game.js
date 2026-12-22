@@ -426,7 +426,7 @@
     open: false, busy: false, skip: false, closing: false, tab: 'draw',
     sets: null, drawn: 0, count: 5, ts: 0, shareOpen: false, nsheet: false,
     ntab: 'fixed', draftFixed: [], draftExclude: [], lastFocus: null,
-    look: { loaded: false, loading: false, data: null, error: null, round: null, tried: 0 }
+    look: { loaded: false, loading: false, data: null, error: null, round: null, tried: 0, statsErr: 0 }
   };
   var els = {};
   var shareData = null;   /* { canvas, blob, url, name, text } */
@@ -674,7 +674,7 @@
     if (tab === 'look') {
       renderLookView();
       /* v4.12.31 · 탭을 처음 열면 최신 회차를 바로 불러온다(실패하면 조용히 안내만) */
-      if (!ui.look.data && !ui.look.loading && !ui.look.tried) { ui.look.tried = 1; try { fetchLatest(); } catch (_) {} }
+      if (!ui.look.data && !ui.look.loading && !ui.look.tried) { ui.look.tried = 1; try { fetchLatest(); } catch (_) {} try { if (!ui.look.stats && !ui.look.statsLoading && !ui.look.statsErr) fetchStats(); } catch (_) {} }
     }
     try { els.body.scrollTop = 0; } catch (_) {}
   }
@@ -4047,6 +4047,12 @@
       } else {
         html += '<p class="mll-store-empty" style="margin-top:8px;">번호를 탭하면 고정수·제외수로 바로 반영할 수 있어요.</p>';
       }
+    } else if (!ui.look.statsErr) {
+      /* v4.12.31 · 아직 시도 전 — 실패 문구 대신 안내 */
+      html += '<div class="mll-empty" style="padding:18px 12px;">'
+        + '<b style="font-size:13px;">번호별 출현 통계</b>'
+        + '<p><b>통계 불러오기</b>를 누르면 전체 회차 기준 <b>🔥 최다 출현 TOP 5</b>와 <b>🧊 최장 미출현 TOP 5</b>가 여기에 표시되고, 번호를 탭해 🎯 고정수·🚫 제외수로 바로 반영할 수 있어요.</p>'
+        + '</div>';
     } else {
       html += '<div class="mll-empty" style="padding:18px 12px;">'
         + '<b style="font-size:13px;">통계를 불러오지 못했어요</b>'
@@ -4114,8 +4120,8 @@
     var res = await fetchJson(lottoApiBase() + '/stats', 6500);
     ui.look.statsLoading = false;
     var norm = res.ok ? normalizeStats(res.data) : null;
-    if (norm) ui.look.stats = norm;
-    else toast('통계를 불러오지 못했어요 · 잠시 뒤 다시 시도해 주세요', 2200);
+    if (norm) { ui.look.stats = norm; ui.look.statsErr = 0; }
+    else { ui.look.statsErr = 1; toast('통계를 불러오지 못했어요 · 잠시 뒤 다시 시도해 주세요', 2200); }
     if (ui.tab === 'look') renderStatsOnly();
   }
 
