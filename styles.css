@@ -419,8 +419,8 @@ main{
 /* ───────── 도구 · 설정 · 기타 (v4.8.20) ───────── */
 .tools{ padding:12px 12px 8px; display:flex; flex-direction:column; gap:10px; }
 .extra-hd{ display:flex; align-items:baseline; justify-content:space-between; gap:8px; padding:2px 2px 0; }
-.extra-hd b{ font-size:14px; font-weight:800; letter-spacing:-.3px; }
-.extra-hd small{ font-size:10.5px; font-weight:700; color:var(--tx-3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.extra-hd b{ font-size:14px; font-weight:800; letter-spacing:-.3px; flex:0 0 auto; white-space:nowrap; }
+.extra-hd small{ font-size:10.5px; font-weight:700; color:var(--tx-3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
 .hm-sg .sg-item{ background:var(--card); border-radius:13px; }
 .hm-hint{ margin:8px 2px 0; }
 .sharecard{
@@ -443,14 +443,17 @@ main{
 .opt-lb{ display:flex; flex-direction:column; gap:1px; }
 .opt-lb b{ font-size:13.5px; font-weight:650; }
 .opt-lb small{ font-size:11px; color:var(--tx-3); }
-.seg{ display:flex; background:var(--card-2); border:1px solid var(--line); border-radius:10px; padding:2px; gap:2px; }
+/* v4.12.26 · 시안 A 골드 포인트 — 설정 세그먼트도 같은 규격(활성 #342b18 · 1.5px #e8b43e · #ffe082 700 / 비활성 투명 · #8794ae 500 / 트랙 #0d1322) */
+.seg{ display:flex; background:#0d1322; border:1px solid rgba(148,163,184,.16); border-radius:10px; padding:2px; gap:2px; }
 .seg button{
-  padding:6px 9px; border-radius:8px; font-size:11.5px; font-weight:700; color:var(--tx-2);
-  transition:background .15s, color .15s; white-space:nowrap;
+  padding:6px 9px; border-radius:8px; font-size:11.5px; font-weight:500; color:#8794ae;
+  background:transparent; border:1.5px solid transparent; transition:background .15s, color .15s, border-color .15s; white-space:nowrap;
 }
 .seg button em{ font-size:9.5px; font-weight:700; opacity:.85; margin-left:1px; }
-.seg button.on{ background:var(--bg-elev); color:var(--tx); box-shadow:0 1px 4px rgba(0,0,0,.18); }
-:root[data-theme="light"] .seg button.on{ background:#fff; box-shadow:0 1px 4px rgba(15,23,42,.1); }
+.seg button.on{ background:#342b18; border-color:#e8b43e; color:#ffe082; font-weight:700; box-shadow:none; }
+:root[data-theme="light"] .seg{ background:#eef1f7; border-color:#d9dfe9; }
+:root[data-theme="light"] .seg button{ color:#64748b; }
+:root[data-theme="light"] .seg button.on{ background:#342b18; border-color:#e8b43e; color:#ffe082; }
 .opts-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
 /* v4.10.5 · 자동 갱신 [자동 | 수동] 2버튼 */
 .opts-grid.opts-two{ grid-template-columns:repeat(2,1fr); gap:8px; }
@@ -2452,16 +2455,16 @@ main{
 .heat-ttl h2{ font-size:17px; font-weight:850; letter-spacing:-.5px; line-height:1.15; white-space:nowrap; }
 .heat-sub{ margin-top:2px; font-size:10.5px; font-weight:600; color:var(--tx-3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .heat-acts{ display:flex; align-items:center; gap:5px; flex:0 0 auto; }
-.heat-seg{ display:flex; align-items:center; gap:2px; padding:2px; border-radius:11px; background:var(--card); border:1px solid var(--line); }
+/* v4.12.26 · 시안 A 골드 포인트 — 히트맵 세그먼트 탭(국장|미장 · 미국식|한국식) */
+.heat-seg{ display:flex; align-items:center; gap:2px; padding:2px; border-radius:11px; background:#0d1322; border:1px solid rgba(148,163,184,.16); }
 .heat-seg button{
-  height:28px; padding:0 8px; border-radius:8px; font-size:10.5px; font-weight:800; letter-spacing:-.3px;
-  color:var(--tx-2); white-space:nowrap; transition:background .15s, color .15s;
+  height:28px; padding:0 8px; border-radius:8px; font-size:10.5px; font-weight:500; letter-spacing:-.3px;
+  color:#8794ae; background:transparent; border:1.5px solid transparent; white-space:nowrap; transition:background .15s, color .15s, border-color .15s;
 }
-.heat-seg button.on{
-  background:var(--accent-soft); color:color-mix(in srgb, var(--accent) 72%, #fff);
-  box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
-}
-:root[data-theme="light"] .heat-seg button.on{ color:#2b56d6; }
+.heat-seg button.on{ background:#342b18; border-color:#e8b43e; color:#ffe082; font-weight:700; box-shadow:none; }
+:root[data-theme="light"] .heat-seg{ background:#eef1f7; border-color:#d9dfe9; }
+:root[data-theme="light"] .heat-seg button{ color:#64748b; }
+:root[data-theme="light"] .heat-seg button.on{ background:#342b18; border-color:#e8b43e; color:#ffe082; }
 .heat-x{ width:32px; height:32px; border-radius:10px; display:grid; place-items:center; font-size:15px; font-weight:800; color:var(--tx-2); background:var(--card); border:1px solid var(--line); flex:0 0 auto; }
 .heat-x:active{ background:var(--card-2); }
 .heat-meta{ display:flex; align-items:center; gap:9px; padding:0 14px 8px; font-size:10.5px; font-weight:700; color:var(--tx-2); flex:0 0 auto; white-space:nowrap; overflow:hidden; }
@@ -2528,6 +2531,9 @@ main{
 .ht-tk{ display:block; font-weight:900; letter-spacing:-.3px; white-space:nowrap; max-width:100%; overflow:hidden; }
 .ht-nm{ display:block; font-weight:700; opacity:.94; white-space:nowrap; max-width:100%; overflow:hidden; text-overflow:ellipsis; }
 .ht-pc{ display:block; font-weight:850; font-variant-numeric:tabular-nums; white-space:nowrap; max-width:100%; overflow:hidden; }
+/* v4.12.26 · 국장 타일 — 한글 종목명이 메인(가장 큼·굵게), 코드는 큰 타일의 작은 보조 텍스트 */
+.ht-nm-main{ font-weight:900; letter-spacing:-.4px; opacity:1; }
+.ht-code{ font-weight:700; opacity:.62; letter-spacing:0; }
 
 @media (min-width:1024px){
   .hm-h .hm-heat{ height:28px; padding:0 11px; font-size:12px; border-radius:9px; }
@@ -3172,3 +3178,14 @@ main{
 /* v4.12.24 · ? 도움말 아래 📖 용어 사전 보기 링크 */
 .mlhelp-glo{ margin-top:10px; display:flex; justify-content:center; }
 .mlhelp-glo button{ padding:8px 14px; border-radius:999px; border:1px solid var(--accent); background:var(--accent-soft); color:var(--tx); font:inherit; font-size:12px; font-weight:800; cursor:pointer; }
+
+/* ══════════════════════════════════════════════════════════════════════
+   v4.12.26 · 정적 브랜드 소개 푸터 (#siteFoot) — JS 없이도 읽히는 소개 문단 + /about.html 링크
+   (숨김 텍스트 아님 · 키워드 도배 없음 · #main 내부 스크롤 맨 아래)
+   ══════════════════════════════════════════════════════════════════════ */
+.site-foot{ margin:18px 12px 4px; padding:14px 14px 13px; border-radius:14px; background:var(--card); border:1px solid var(--line); color:var(--tx-2); font-size:12px; line-height:1.65; letter-spacing:-.2px; word-break:keep-all; }
+.site-foot b{ color:var(--tx); font-weight:850; }
+.site-foot p{ margin:0 0 8px; }
+.site-foot a{ display:inline-flex; align-items:center; gap:4px; color:var(--accent); font-weight:800; font-size:12px; text-decoration:none; }
+.site-foot a:hover{ text-decoration:underline; }
+@media (min-width:1024px){ .site-foot{ margin:22px 24px 8px; padding:16px 18px; font-size:12.5px; } }

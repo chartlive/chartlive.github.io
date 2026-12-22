@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.12.25';   /* v4.12.23 · 🛡️ 소라 팩트체크 타당 버그 수정 — KRX 정규장 종가·NXT 최종가 분리 표기 · 지수·미국채 일봉 최신 거래일 병합 · 연말 캘린더 배지 정오표 · 코인 교차가격 괴리 격리·통화별 스테이블 판정 · ETF NAV 기준일·괴리율 · 채권 만기순 · 신규상장 배지 · 공유 카드 기준 일시·배지 통일 · 공지사항 다이어트·홈 배너/헤더 확성기 제거·알림 패널 중요 알림 */   /* v4.12.22 · 📰 리포트 가격 기준 배지·발행 일시 · 🔗 기사 공유 초단축 s.marketlive.kr · 🏁 미장 마감 16:10 ET 자동 발행 (이전) v4.12.21 · 📷 매매동향 공유 카드 — 코스피·코스닥·코스피200 선물 3단 누적 선차트 · 글씨체는 앱 기본 FONT(Pretendard) 원복 */   /* v4.11.6 · 🌃 시그니엘 60층 실사 한강 파노라마 + 창밖 모션·장중 날씨·3D 시차 + 🌃 창밖 뷰 보기 · 🔐 풀화면 관제센터(#admin) · 📷 홈 카드 미니 캡처 5곳 */   /* v4.11.4 · 🌐 marketlive.kr 전수 교체(정식 오픈 슬림 배너) · ⚙️ 설정 문의 카드 이동+관리자 숨김 · 🔠 보통 글씨 한 단계 확대 · 🛡️ P0 데이터 신뢰 수정(코스피200 선물 기준·휴장 배지·이상값 주의·뉴스 건수·추천 관심종목) */
+const VERSION = 'v4.12.26';   /* v4.12.23 · 🛡️ 소라 팩트체크 타당 버그 수정 — KRX 정규장 종가·NXT 최종가 분리 표기 · 지수·미국채 일봉 최신 거래일 병합 · 연말 캘린더 배지 정오표 · 코인 교차가격 괴리 격리·통화별 스테이블 판정 · ETF NAV 기준일·괴리율 · 채권 만기순 · 신규상장 배지 · 공유 카드 기준 일시·배지 통일 · 공지사항 다이어트·홈 배너/헤더 확성기 제거·알림 패널 중요 알림 */   /* v4.12.22 · 📰 리포트 가격 기준 배지·발행 일시 · 🔗 기사 공유 초단축 s.marketlive.kr · 🏁 미장 마감 16:10 ET 자동 발행 (이전) v4.12.21 · 📷 매매동향 공유 카드 — 코스피·코스닥·코스피200 선물 3단 누적 선차트 · 글씨체는 앱 기본 FONT(Pretendard) 원복 */   /* v4.11.6 · 🌃 시그니엘 60층 실사 한강 파노라마 + 창밖 모션·장중 날씨·3D 시차 + 🌃 창밖 뷰 보기 · 🔐 풀화면 관제센터(#admin) · 📷 홈 카드 미니 캡처 5곳 */   /* v4.11.4 · 🌐 marketlive.kr 전수 교체(정식 오픈 슬림 배너) · ⚙️ 설정 문의 카드 이동+관리자 숨김 · 🔠 보통 글씨 한 단계 확대 · 🛡️ P0 데이터 신뢰 수정(코스피200 선물 기준·휴장 배지·이상값 주의·뉴스 건수·추천 관심종목) */
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 /* v4.12.10 · 짧은 슬롯(홈 퀵카드·상세 부제 등)용 — it.short 가 있으면 그것 (예: US 500 · CFD) */
@@ -5688,7 +5688,7 @@ function closeSheet() {
 /* ══════════════════════════════════════════════════════════════
    v4.12.25 · 🗺️ 국장·미장 세부 히트맵 (Finviz 스타일 Squarified Treemap)
    · 워커 /heatmap/kr · /heatmap/us — 네이버 stockSecurity v2 · 12섹터 × 최대 12종목 = 최대 144종목
-   · 타일 면적 = 시가총액 · 색 = 등락률 — 미국식(상승 초록·하락 빨강) ↔ 한국식(상승 빨강·하락 파랑)
+   · 타일 면적 = 시가총액 기반 완만 조정(시총^0.55 · 섹터 상한 36%) · 색 = 등락률 — 미국식(상승 초록·하락 빨강) ↔ 한국식(상승 빨강·하락 파랑)
    · 상단 [🇰🇷 국장 | 🇺🇸 미장] 전환 탭 · 타일 클릭/탭 → 상세 차트 시트 (국장 openKrx · 미장 openSheet/openYahoo)
    · v4.12.24 이전의 44종 CNBC 기준 히트맵(HEAT_SECTORS)은 이 데이터로 대체됐다.
    ══════════════════════════════════════════════════════════════ */
@@ -5778,9 +5778,30 @@ function heatModel(mkt) {
     }
     if (!members.length) continue;
     let capSum = 0; for (const m of members) capSum += m.cap;
-    secs.push({ id: 's' + s.code, code: s.code, label: s.name || '', members, value: capSum, avg: isNum(s.pct) ? s.pct : NaN, secValue: s.value });
+    /* v4.12.26 · 완만한 거듭제곱 면적 스케일 — 타일 면적이 시총을 그대로 쓰면 반도체(삼성전자·SK하이닉스)가 화면 74%를 차지해 나머지 업종이 압축된다.
+       면적 가중치 = 시총^0.55 (표시되는 시총·가격·등락률은 실제 값 그대로) — 삼전·하이닉스는 여전히 1·2위로 가장 크고, 나머지 업종도 읽힌다. */
+    const HEAT_AREA_EXP = 0.55;
+    for (const m of members) m.w = Math.pow(Math.max(m.cap, 1), HEAT_AREA_EXP);
+    let wSum = 0; for (const m of members) wSum += m.w;
+    secs.push({ id: 's' + s.code, code: s.code, label: s.name || '', members, value: capSum, w: wSum, avg: isNum(s.pct) ? s.pct : NaN, secValue: s.value });
   }
   if (!secs.length) return null;
+  /* v4.12.26 · 섹터 최대 비중 상한(36%) — 한 업종(예: 반도체)이 화면을 독식하지 않게 물 채우기 방식으로 남는 섹터에 초과분을 비례 배분 */
+  (function capSectorWeights() {
+    const CAP = 0.36;
+    let total = 0; for (const s of secs) total += s.w;
+    if (!(total > 0)) return;
+    const w = secs.map((s) => s.w / total);
+    for (let it = 0; it < 12; it++) {
+      const over = []; for (let i = 0; i < w.length; i++) if (w[i] > CAP) over.push(i);
+      if (!over.length) break;
+      let excess = 0; for (const i of over) { excess += w[i] - CAP; w[i] = CAP; }
+      let restSum = 0; for (let i = 0; i < w.length; i++) if (w[i] < CAP) restSum += w[i];
+      if (!(restSum > 0)) break;
+      for (let i = 0; i < w.length; i++) if (w[i] < CAP) w[i] += excess * (w[i] / restSum);
+    }
+    secs.forEach((s, i) => { s.w = w[i]; });
+  })();
   secs.sort((a, b) => b.value - a.value);
   let count = 0; for (const s of secs) count += s.members.length;
   return { mkt, secs, count, ts: d.ts, stale: !!d.stale };
@@ -5793,6 +5814,32 @@ function heatTileHtml(m, x, y, w, h, narrow) {
   const pctTxt = isNum(pc) ? (pc > 0 ? '+' : '') + pc.toFixed(2) + '%' : '–';
   const pad = (w < 46 || h < 30) ? 1 : (narrow ? 2 : 3);
   const iw = Math.max(2, w - pad * 2), ih = Math.max(2, h - pad * 2);
+  const priceTxt = isNum(m.price) ? (m.mkt === 'kr' ? '₩' + fmt(m.price, 0) : '$' + fmt(m.price, 2)) : '–';
+  const capTxt = m.mkt === 'kr' ? heatWonBig(m.cap) : fmtUsdBig(m.cap);
+  const tip = `${name} ${tk} · ${priceTxt} · ${pctTxt} · 시총 ${capTxt}`;
+  const open = `<button type="button" class="ht-tile ${cls}" data-id="${escAttr(m.code)}" data-name="${escAttr(name)}" data-ex="${escAttr(m.ex)}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;width:${Math.max(1, w).toFixed(1)}px;height:${Math.max(1, h).toFixed(1)}px;padding:${pad}px" title="${escAttr(tip)}" aria-label="${escAttr(tip)}">`;
+  if (m.mkt === 'kr') {
+    /* v4.12.26 · 국장 타일 라벨 — 1순위 한글 종목명(가장 큰 메인 텍스트 · 자동 축소/말줄임) → 2순위 등락률 → 코드는 공간이 넉넉한 큰 타일에서만 작게·흐리게(보조) */
+    let fs = Math.sqrt(w * h) * (narrow ? 0.19 : 0.185);
+    const fitW = iw / (0.96 * Math.max(2, name.length));
+    const fitH = ih / 1.18;
+    fs = Math.min(fs, 46, fitW, fitH);
+    fs = Math.max(fs, 7.5);
+    fs = Math.min(fs, fitW, fitH);
+    const showName = fs >= 7.4;
+    let pf = Math.max(8.5, Math.min(22, fs * 0.56));
+    const pctW = pctTxt.length * 0.74;
+    if (pf > (iw - 2) / pctW) pf = (iw - 2) / pctW;
+    const showPct = showName && pf >= 7.5 && ih >= fs + pf + 1;
+    const cf = Math.max(7.5, Math.min(11, fs * 0.30));
+    const showCode = showPct && ih >= fs + pf + cf + 10 && iw >= Math.max(2, tk.length) * cf * 0.72 + 2;
+    return open
+      + (showName ? `<span class="ht-nm ht-nm-main" style="font-size:${fs.toFixed(1)}px">${escHtml(name)}</span>` : '')
+      + (showPct ? `<span class="ht-pc" style="font-size:${pf.toFixed(1)}px">${pctTxt}</span>` : '')
+      + (showCode ? `<span class="ht-tk ht-code" style="font-size:${cf.toFixed(1)}px">${escHtml(tk)}</span>` : '')
+      + `</button>`;
+  }
+  /* 미장 타일 — 기존 티커(NVDA 등) 중심 유지 */
   /* 시총 크기(=타일 면적) 비례 글씨 — 티커 > 한글명 > 등락률 · 실제 글자폭(0.70em)으로 맞춤 */
   let fs = Math.sqrt(w * h) * (narrow ? 0.165 : 0.16);
   const fitW = iw / (0.70 * Math.max(2, tk.length));
@@ -5807,10 +5854,7 @@ function heatTileHtml(m, x, y, w, h, narrow) {
   if (pf > (iw - 2) / pctW) pf = (iw - 2) / pctW;
   const showPct = showTk && pf >= 7.5 && ih >= fs + pf + 1;
   const showName = showPct && ih >= fs + nf + pf + 6 && iw >= Math.max(2, name.length) * nf * 0.96 + 2;
-  const priceTxt = isNum(m.price) ? (m.mkt === 'kr' ? '₩' + fmt(m.price, 0) : '$' + fmt(m.price, 2)) : '–';
-  const capTxt = m.mkt === 'kr' ? heatWonBig(m.cap) : fmtUsdBig(m.cap);
-  const tip = `${name} ${tk} · ${priceTxt} · ${pctTxt} · 시총 ${capTxt}`;
-  return `<button type="button" class="ht-tile ${cls}" data-id="${escAttr(m.code)}" data-name="${escAttr(name)}" data-ex="${escAttr(m.ex)}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;width:${Math.max(1, w).toFixed(1)}px;height:${Math.max(1, h).toFixed(1)}px;padding:${pad}px" title="${escAttr(tip)}" aria-label="${escAttr(tip)}">`
+  return open
     + (showTk ? `<span class="ht-tk" style="font-size:${fs.toFixed(1)}px">${escHtml(tk)}</span>` : '')
     + (showName ? `<span class="ht-nm" style="font-size:${nf.toFixed(1)}px">${escHtml(name)}</span>` : '')
     + (showPct ? `<span class="ht-pc" style="font-size:${pf.toFixed(1)}px">${pctTxt}</span>` : '')
@@ -5821,9 +5865,9 @@ function heatTexts(model) {
   const titleEl = $('#heatTitle'), subEl = $('#heatSub'), tm = $('#heatTime'), ft = $('#heatFoot');
   if (titleEl) titleEl.textContent = mkt === 'kr' ? '🇰🇷 국장 히트맵' : '🇺🇸 미장 히트맵';
   if (subEl) subEl.textContent = model
-    ? (mkt === 'kr' ? `국내 주식 ${model.secs.length}개 업종 · ${model.count}종목 · 거래대금 상위 · 면적 = 시가총액`
-                    : `미국 주식 ${model.secs.length}개 섹터 · ${model.count}종목 · 거래대금 상위 · 면적 = 시가총액`)
-    : (mkt === 'kr' ? '국내 주식 주요 업종 · 면적 = 시가총액' : '미국 주식 주요 섹터 · 면적 = 시가총액');
+    ? (mkt === 'kr' ? `국내 주식 ${model.secs.length}개 업종 · ${model.count}종목 · 거래대금 상위 · 면적 = 시가총액 기반 완만 조정`
+                    : `미국 주식 ${model.secs.length}개 섹터 · ${model.count}종목 · 거래대금 상위 · 면적 = 시가총액 기반 완만 조정`)
+    : (mkt === 'kr' ? '국내 주식 주요 업종 · 면적 = 시가총액 기반 완만 조정' : '미국 주식 주요 섹터 · 면적 = 시가총액 기반 완만 조정');
   if (ft) ft.textContent = '타일을 누르면 해당 종목의 상세 차트가 열려요 · 시세 네이버 금융 기준 · 장중 약 1분마다 갱신';
   if (tm) {
     if (!model) tm.textContent = (heatState.loading[mkt] || !heatState.err[mkt]) ? '네이버 · 불러오는 중' : '네이버 · 불러오기 실패';
@@ -5854,7 +5898,7 @@ function heatRender() {
   const narrow = W < 720;
   const SH = narrow ? 17 : 23;    // 섹터 헤더 높이
   const SP = narrow ? 2 : 3;      // 섹터 상자 안쪽 여백
-  const boxes = heatSquarify(model.secs.map((s) => ({ key: s.id, value: s.value })), 0, 0, W, H);
+  const boxes = heatSquarify(model.secs.map((s) => ({ key: s.id, value: s.w })), 0, 0, W, H);
   const byKey = {};
   for (const b of boxes) byKey[b.key] = b;
   let html = '';
@@ -5871,7 +5915,7 @@ function heatRender() {
     const avgTxt = isNum(s.avg) ? (s.avg > 0 ? '+' : '') + s.avg.toFixed(2) + '%' : '–';
     let tiles = '';
     if (innerW > 1 && innerH > 1) {
-      const tb = heatSquarify(s.members.map((m) => ({ key: m.key, value: m.cap, m })), 0, 0, innerW, innerH);
+      const tb = heatSquarify(s.members.map((m) => ({ key: m.key, value: m.w, m })), 0, 0, innerW, innerH);
       for (const t of tb) tiles += heatTileHtml(t.m, t.x, t.y, t.w, t.h, narrow);
     }
     const showAvg = sh > 0 && b.w >= (narrow ? 100 : 132) && innerH > 12;
@@ -14308,7 +14352,10 @@ function saveView() {
   try { sessionStorage.setItem(VIEW_KEY, JSON.stringify({ nav, cat: state.tab })); } catch (_) {}
   try {
     const u = new URL(location.href);
-    u.searchParams.set('nav', nav);
+    /* v4.12.26 · 메인 URL 정규화 — 홈은 주소에 ?nav=home 을 붙이지 않는다(첫 진입 https://marketlive.kr/ 유지 · canonical 신호 분산 방지).
+       다른 탭 이동·딥링크(?nav=market|calendar|news|extra|tools|report · ?nav=news&article= …)는 그대로 둔다. */
+    if (nav === 'home') u.searchParams.delete('nav');
+    else u.searchParams.set('nav', nav);
     if (nav === 'market' || nav === 'watch') u.searchParams.set('cat', state.tab);
     else u.searchParams.delete('cat');
     history.replaceState(history.state, '', u.pathname + u.search + u.hash);
@@ -18607,28 +18654,36 @@ function heatCapTile(ctx, t, P) {
   const name = nm(it) || it.ko || '';
   const pc = m.pc;
   const pctTxt = isNum(pc) ? (pc > 0 ? '+' : '') + pc.toFixed(2) + '%' : '–';
-  let fs = Math.min(Math.sqrt(w * h) * 0.16, 42, ih / 1.16);
+  const isKr = m.mkt === 'kr';
+  /* v4.12.26 · 국장 캡처 타일도 한글 종목명이 메인 → 등락률 → 큰 타일만 코드 작게(보조) */
+  const mainTxt = isKr ? name : tk;
+  let fs = Math.min(Math.sqrt(w * h) * (isKr ? 0.19 : 0.16), 42, ih / 1.16);
   capF(ctx, 100, 900);
-  fs = Math.min(fs, iw / Math.max(0.5, ctx.measureText(tk).width / 100));
+  fs = Math.min(fs, iw / Math.max(0.5, ctx.measureText(mainTxt).width / 100));
   if (fs < 8) return;                       /* 아주 작은 타일은 깔끔한 색 타일만 */
-  let pf = Math.max(8.5, Math.min(22, fs * 0.58));
+  let pf = Math.max(8.5, Math.min(22, fs * (isKr ? 0.56 : 0.58)));
   capF(ctx, 100, 800);
   pf = Math.min(pf, (iw - 2) / Math.max(0.5, ctx.measureText(pctTxt).width / 100));
   const showPct = pf >= 7.8 && ih >= fs + 3 + pf * 1.12;
   let nf = Math.max(8, Math.min(15, fs * 0.44));
   capF(ctx, 100, 700);
-  nf = Math.min(nf, iw / Math.max(0.5, ctx.measureText(name).width / 100));
-  const showName = showPct && nf >= 8 && ih >= fs + 3 + nf * 1.18 + 2 + pf * 1.12;
-  const blockH = fs + (showName ? 2 + nf * 1.18 : 3) + (showPct ? pf * 1.12 : 0);
+  nf = Math.min(nf, iw / Math.max(0.5, ctx.measureText(isKr ? tk : name).width / 100));
+  const showSec = showPct && nf >= 8 && ih >= fs + 3 + nf * 1.18 + 2 + pf * 1.12;
+  const blockH = fs + (showSec ? 2 + nf * 1.18 : 3) + (showPct ? pf * 1.12 : 0);
   const cx = t.x + w / 2;
   let cy = t.y + h / 2 - blockH / 2;
   ctx.save();
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 2; ctx.shadowOffsetY = 1;
   ctx.fillStyle = '#fff';
-  capF(ctx, fs, 900); ctx.fillText(tk, cx, cy + fs / 2); cy += fs + 3;
-  if (showName) { ctx.globalAlpha = 0.94; capF(ctx, nf, 700); ctx.fillText(name, cx, cy + nf * 0.59); ctx.globalAlpha = 1; cy += nf * 1.18 + 2; }
-  if (showPct) { capF(ctx, pf, 850); ctx.fillText(pctTxt, cx, cy + pf * 0.56); }
+  capF(ctx, fs, 900); ctx.fillText(mainTxt, cx, cy + fs / 2); cy += fs + 3;
+  if (isKr) {
+    if (showPct) { capF(ctx, pf, 850); ctx.fillText(pctTxt, cx, cy + pf * 0.56); cy += pf * 1.12 + 2; }
+    if (showSec) { ctx.globalAlpha = 0.62; capF(ctx, nf, 700); ctx.fillText(tk, cx, cy + nf * 0.59); ctx.globalAlpha = 1; }
+  } else {
+    if (showSec) { ctx.globalAlpha = 0.94; capF(ctx, nf, 700); ctx.fillText(name, cx, cy + nf * 0.59); ctx.globalAlpha = 1; cy += nf * 1.18 + 2; }
+    if (showPct) { capF(ctx, pf, 850); ctx.fillText(pctTxt, cx, cy + pf * 0.56); }
+  }
   ctx.restore();
   ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
 }
@@ -18658,8 +18713,8 @@ function capHeatImage() {
   capF(ctx, 34, 850); ctx.fillStyle = T.tx; ctx.textAlign = 'left';
   ctx.fillText(titleTxt, pad, tBase);
   const subTxt = hMkt === 'kr'
-    ? `국내 주식 ${hModel.secs.length}개 업종 · ${hModel.count}종목 · 거래대금 상위 · 면적 = 시가총액`
-    : `미국 주식 ${hModel.secs.length}개 섹터 · ${hModel.count}종목 · 거래대금 상위 · 면적 = 시가총액`;
+    ? `국내 주식 ${hModel.secs.length}개 업종 · ${hModel.count}종목 · 거래대금 상위 · 면적 = 시가총액 기반 완만 조정`
+    : `미국 주식 ${hModel.secs.length}개 섹터 · ${hModel.count}종목 · 거래대금 상위 · 면적 = 시가총액 기반 완만 조정`;
   const timeTxt = (() => { const el = $('#heatTime'); return (el && el.textContent) ? el.textContent : ('네이버 · ' + capAtTxt(new Date()) + ' 갱신'); })();
   capF(ctx, 12, 700);
   const timeW = ctx.measureText(timeTxt).width + 4;
@@ -18689,8 +18744,8 @@ function capHeatImage() {
 
   /* 트리맵 보드 — 화면과 같은 heatSquarify 로 12섹터 × 최대 12종목 */
   const boardX = pad, boardY = tBase + 46, boardW = W - pad * 2, boardH = H - 64 - boardY;
-  const secs = hModel.secs.map((s) => ({ id: s.id, label: s.label, members: s.members, value: s.value, avg: s.avg }));
-  const boxes = heatSquarify(secs.map((s) => ({ key: s.id, value: s.value })), boardX, boardY, boardW, boardH);
+  const secs = hModel.secs.map((s) => ({ id: s.id, label: s.label, members: s.members, value: s.value, w: s.w, avg: s.avg }));
+  const boxes = heatSquarify(secs.map((s) => ({ key: s.id, value: s.w })), boardX, boardY, boardW, boardH);
   const byKey = {}; for (const b of boxes) byKey[b.key] = b;
   const SH = 26, SP = 5;
   for (const s of secs) {
@@ -18712,7 +18767,7 @@ function capHeatImage() {
     /* 타일 */
     const ix = b.x + SP, iy = b.y + SH, iw = b.w - SP * 2, ih = b.h - SH - SP;
     if (iw < 10 || ih < 10) continue;
-    const tb = heatSquarify(s.members.map((m) => ({ key: m.id, value: m.cap, m })), ix, iy, iw, ih);
+    const tb = heatSquarify(s.members.map((m) => ({ key: m.id, value: m.w, m })), ix, iy, iw, ih);
     for (const t of tb) heatCapTile(ctx, t, P);
   }
 
@@ -19527,11 +19582,18 @@ function backGuardOverlayOpen() {
   return false;
 }
 function backGuardTag() { return backGuardTabHash() + (backGuardOverlayOpen() ? '-ov' : ''); }
+/* v4.12.26 · 메인 URL 정규화 — 홈(오버레이 없음)은 해시를 붙이지 않는다(첫 진입 https://marketlive.kr/ 유지 · canonical 신호 통일).
+   다른 탭(#mkt·#cal·#news·#plaza·#set)과 오버레이(-ov)는 기존처럼 해시로 히스토리 칸을 구분한다(뒤로가기 가드 유지). */
+function backGuardHashOf(tag) {
+  const t = (tag === undefined || tag === null || tag === '') ? backGuardTag() : String(tag);
+  return (!t || t === 'home') ? '' : '#' + t;
+}
 function backGuardHref(tag) {
+  const t = (tag === undefined || tag === null || tag === '') ? backGuardTag() : tag;
   try {
     const u = new URL(location.href);
-    return u.pathname + u.search + '#' + (tag || backGuardTag());
-  } catch (_) { return '#' + (tag || backGuardTag()); }
+    return u.pathname + u.search + backGuardHashOf(t);
+  } catch (_) { return backGuardHashOf(t); }
 }
 /* 사용자 활성화가 살아 있는 제스처 핸들러 안에서만 호출한다 (동기)
    v4.11.7 · 🔙 히스토리 쌓임 수정 — 탭을 옮길 때마다 pushState 로 계속 쌓지 않고,
@@ -19550,7 +19612,7 @@ function backGuardSyncHash() {
   try {
     if (BACK_GUARD.idx > 0) {
       const tag = backGuardTag();
-      if (location.hash !== '#' + tag) history.replaceState({ ml: 1, t: Date.now(), tab: tag }, '', backGuardHref(tag));
+      if (location.hash !== backGuardHashOf(tag)) history.replaceState({ ml: 1, t: Date.now(), tab: tag }, '', backGuardHref(tag));
       return true;
     }
     if (location.hash) history.replaceState(null, '', location.pathname + location.search);

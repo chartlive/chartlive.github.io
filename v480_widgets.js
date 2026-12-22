@@ -82,7 +82,7 @@ window.__ML_SVG = function (name, cls, size) {
 (function () {
   'use strict';
 
-  const VERSION = '4.12.25';
+  const VERSION = '4.12.26';
   const ICO = (n, c, s) => window.__ML_SVG(n, c, s);
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
@@ -280,6 +280,8 @@ window.__ML_SVG = function (name, cls, size) {
     ssEmpty: ['섹터 순위를 못 받았어요', 'No sector ranking right now', '暂时没有板块排名', 'セクターランキングを取得できません'],
     ssUpDn: ['상승 {u} · 하락 {d}', 'Up {u} · Down {d}', '上涨 {u} · 下跌 {d}', '上昇 {u}・下落 {d}'],
     ssLeadersNone: ['대장주 정보 없음', 'No leaders', '无龙头股信息', '先頭銘柄なし'],
+    ssCapAria: ['섹터별 강도 캡처', 'Capture sector strength', '截取板块强度', 'セクター強度をキャプチャ'],
+    ssLeader1: ['대장주', 'Leader', '龙头股', '先頭銘柄'],
     rkEmpty: ['순위를 못 받았어요', 'No ranking right now', '暂时没有排名', 'ランキングを取得できません'],
     rkValueCol: ['거래대금', 'Turnover', '成交额', '売買代金'],
     rkApprox: ['서버 순위 준비 전 — 시총 상위 종목으로 근사했어요', 'Server ranking not live yet — approximated from top caps', '服务器榜单未就绪，按市值近似', 'サーバー順位準備中 — 時価総額上位で近似'],
@@ -1042,6 +1044,14 @@ window.__ML_SVG = function (name, cls, size) {
     saySend: ['보내기', 'Send', '发送', '送信'],
     sayQuickAria: ['1초 리액션', '1-tap reactions', '一键快捷反应', '1タップリアクション'],
     miniGame: ['미니게임', 'Minigame', '小游戏', 'ミニゲーム'],
+    /* v4.12.26 · 🎮 개미놀이터 미니게임 2종 — 🍀 오늘의 투자 명언 뽑기(TCG) · 🧠 K-개미 투자 성향 테스트 */
+    mgTitle: ['개미놀이터 미니게임', 'Ant Arcade minigames', '蚂蚁乐园小游戏', 'アリ遊園地ミニゲーム'],
+    mgSub: ['오늘의 투자 명언 뽑기 · K-개미 투자 성향 테스트', 'Daily investing quote draw · K-Ant investor type test', '今日投资名言抽卡 · K-蚂蚁投资性格测试', '今日の投資格言ガチャ・K-アリ投資タイプ診断'],
+    mgQuoteTtl: ['오늘의 투자 명언 뽑기', 'Daily investing quote draw', '今日投资名言抽卡', '今日の投資格言ガチャ'],
+    mgQuoteSub: ['포켓몬 TCG 3등급 카드 · 하루 1회 무료 뽑기', 'Pokémon TCG-style 3 grades · 1 free draw a day', '宝可梦TCG三档卡 · 每日免费抽1次', 'ポケモンTCG風3段階カード・1日1回無料'],
+    mgMbtiTtl: ['K-개미 투자 성향 테스트', 'K-Ant investor type test', 'K-蚂蚁投资性格测试', 'K-アリ投資タイプ診断'],
+    mgMbtiSub: ['12문항 · 8가지 성향 · 결과 카드 공유', '12 questions · 8 types · share your card', '12题 · 8种类型 · 分享结果卡', '12問・8タイプ・結果カード共有'],
+    mgLoadFail: ['게임을 불러오는 중이에요. 잠시 후 다시 눌러 주세요', 'Loading the game — please tap again in a moment', '正在加载游戏，请稍后再点一次', 'ゲームを読み込み中です。少し後にもう一度押してください'],
     sayGaja: ['🚀 가즈아!', '🚀 To the moon!', '🚀 冲啊！', '🚀 いけー！'],
     sayHelp: ['😭 살려줘', '😭 Save me', '😭 救命', '😭 助けて'],
     sayRamen: ['🍜 라면각', '🍜 Ramen time', '🍜 该吃面了', '🍜 ラーメン時'],
@@ -3373,15 +3383,18 @@ window.__ML_SVG = function (name, cls, size) {
         return;
       }
       const qTxt = String(meB.innerText || '').trim();
-      const srcChips = Array.from(aiB.querySelectorAll('.w480-a-news a')).map((a) => String(a.innerText || '').trim()).filter(Boolean);
+      /* v4.12.26 · 공유 카드는 질문 + AI 답변 본문 + 출처 칩 1줄(최대 3개)만 — 팩트 표·가격 카드·뉴스 목록·푸터는 빼고 컴팩트하게(모당 본문은 그대로 둔다) */
+      const srcChips = Array.from(aiB.querySelectorAll('.w480-a-news a')).map((a) => String(a.innerText || '').trim()).filter(Boolean).slice(0, 3);
       let aTxt = '';
       try {
         const clone = aiB.cloneNode(true);
-        clone.querySelectorAll('[data-retryq], .w480-a-news, .w480-a-chips').forEach((x) => x.remove());
+        clone.querySelectorAll('[data-retryq], .w480-a-news, .w480-a-chips, .w480-a-foot, .w480-a-kvs, .w480-flow, .w480-rows, .w480-a-top, .w480-a-px, .w480-a-tag').forEach((x) => x.remove());
         clone.style.cssText = 'position:fixed;left:-9999px;top:0;width:320px;opacity:0;pointer-events:none';
         document.body.appendChild(clone);
         aTxt = String(clone.innerText || clone.textContent || '').trim();
         clone.remove();
+        /* 팩트 카드만 있고 본문이 비었으면 종목명 1줄로 대신한다(세로로 긴 표를 그대로 넣지 않음) */
+        if (!aTxt) aTxt = String((aiB.querySelector('.w480-a-top') || aiB).innerText || '').trim().split('\n')[0] || '';
       } catch (_) { aTxt = String(aiB.innerText || '').trim(); }
       const who = curAssist === 'leo' ? 'leo' : 'luna';
       const runCap = () => {
@@ -4211,6 +4224,69 @@ window.__ML_SVG = function (name, cls, size) {
       }
     });
   }
+  /* v4.12.26 · 📷 섹터별 강도 공유 카드 — 1080px(432×2.5) 다크&골드 · 현재 탭(국장/미장 + 등락률순/거래대금순) 리스트 */
+  function sectorCardRows(mkt, sort, data) {
+    const items = (data && data.items) || [];
+    const big = items.filter((x) => x.big);
+    if (sort === 'tradingValue') return items.slice(0, 10);
+    const pool = big.length >= 12 ? big : items;
+    return pool.slice(0, 5).concat(pool.slice(-5).reverse());
+  }
+  function sectorCardCanvas(o) {
+    const mkt = o.mkt === 'us' ? 'us' : 'kr';
+    const sort = o.sort === 'tradingValue' ? 'tradingValue' : 'changeRate';
+    const data = o.data || {};
+    const items = data.items || [];
+    const rows = sectorCardRows(mkt, sort, data).slice(0, 10);
+    const W = 432, PAD = 22, inner = W - PAD * 2, ROW = 48;
+    const topH = 132, H = topH + rows.length * ROW + 76;
+    const { cv, g } = capBase(W, H);
+    const at = o.at || Date.now();
+    capBrandRow(g, W, PAD, 38, kstStamp(at));
+    /* 캔버스는 국기 이모지(🇰🇷)가 'KR' 박스로 그려질 수 있어 제거하고 글자만 쓴다 */
+    const mktTxt = String(mkt === 'kr' ? T('rkMktKr') : T('rkMktUs')).replace(/\uD83C[\uDDE6-\uDDFF]/g, '').replace(/\s+/g, ' ').trim();
+    capGoldTitle(g, '🏭 ' + T('ssTitle') + ' · ' + mktTxt, PAD, 76, 22, inner - 12);
+    g.fillStyle = '#b9a982'; g.font = '700 10.5px ' + FONT; g.textAlign = 'left';
+    const sub = (sort === 'tradingValue' ? T('ssSortVal') : T('ssSortPct')) + ' · ' + T('ssNote') + ' · ' + items.length + (mkt === 'kr' ? '개 업종' : ' sectors');
+    g.fillText(sjFit(g, sub, inner - 4, 10.5, 700, 8).text, PAD, 96);
+    g.strokeStyle = 'rgba(245,196,81,0.22)'; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(PAD, 110); g.lineTo(W - PAD, 110); g.stroke();
+    const lines = ['🏭 ' + T('ssTitle') + ' · ' + mktTxt + ' · ' + (sort === 'tradingValue' ? T('ssSortVal') : T('ssSortPct'))];
+    const y0 = topH;
+    rows.forEach((r, i) => {
+      const yT = y0 + i * ROW;
+      const pct = isNum(r.pct) ? r.pct : NaN;
+      const dir = dirOf(pct);
+      if (i % 2 === 0) { capRound(g, PAD - 7, yT + 1, inner + 14, ROW - 2, 8); g.fillStyle = 'rgba(245,196,81,0.035)'; g.fill(); }
+      /* 순위 */
+      if (i < 3) {
+        g.beginPath(); g.arc(PAD + 9, yT + 24, 10, 0, Math.PI * 2);
+        g.fillStyle = i === 0 ? 'rgba(245,196,81,0.95)' : i === 1 ? 'rgba(211,214,222,0.9)' : 'rgba(201,140,84,0.9)'; g.fill();
+        g.fillStyle = '#1a1206'; g.font = '900 11px ' + FONT; g.textAlign = 'center';
+        g.fillText(String(i + 1), PAD + 9, yT + 28);
+      } else {
+        g.fillStyle = '#8a7a57'; g.font = '800 11px ' + FONT; g.textAlign = 'center';
+        g.fillText(String(i + 1), PAD + 9, yT + 28);
+      }
+      /* 섹터명 · 대장주 1위 */
+      g.textAlign = 'left'; g.fillStyle = '#f6eedc'; g.font = '800 13px ' + FONT;
+      const nm = sjFit(g, String(r.name || ''), 200, 13, 800, 9);
+      g.fillText(nm.text, PAD + 26, yT + 19);
+      const ld = (r.leaders && r.leaders.val && r.leaders.val[0]) || null;
+      const subTxt = ld ? (T('ssLeader1') + ' ' + ld.name) : T('ssLeadersNone');
+      g.fillStyle = '#b9a982'; g.font = '700 9px ' + FONT;
+      g.fillText(sjFit(g, subTxt, 200, 9, 700, 7).text, PAD + 26, yT + 34);
+      /* 등락률 · 거래대금(원화/달러) */
+      g.textAlign = 'right'; g.fillStyle = dir === 'up' ? CAP_UP : dir === 'down' ? CAP_DOWN : '#98a3b6'; g.font = '850 13px ' + FONT;
+      g.fillText(fmtPct(pct), W - PAD, yT + 20);
+      g.fillStyle = '#b9a982'; g.font = '700 10px ' + FONT;
+      g.fillText(sectorValTxt(mkt, r.value), W - PAD, yT + 35);
+      lines.push((i + 1) + '. ' + r.name + ' ' + fmtPct(pct) + ' · ' + sectorValTxt(mkt, r.value) + (ld ? ' · ' + ld.name : ''));
+    });
+    capFooter(g, W, PAD, H - 24);
+    lines.push('— ' + T('brand') + ' · marketlive.kr');
+    return { cv, name: 'market-live-sector-' + mkt + '-' + (sort === 'tradingValue' ? 'value' : 'pct') + '-' + kstYmdCompact() + '-' + kstHM().replace(':', '') + '.png', text: lines.join('\n') };
+  }
   function mountSectorStrength(container, ctx) {
     if (ctx) setCtx(ctx);
     syncLang();
@@ -4220,6 +4296,7 @@ window.__ML_SVG = function (name, cls, size) {
         <span class="w480-ic">🏭</span>
         <div class="w480-hd-t"><b>${esc(T('ssTitle'))}</b><small class="w480-ss-sub">${esc(T('ssNote'))}</small></div>
         <button type="button" class="ml-help-btn" data-help="sectorStrength" aria-label="${esc(T('helpAria'))}">?</button>
+        <button type="button" class="w480-ai-cap w480-ss-cap" id="ssCapBtn" aria-label="${esc(T('ssCapAria'))}" title="${esc(T('ssCapAria'))}">${ICO('cam', '', 16)}</button>
         <button type="button" class="w480-mini" aria-label="${esc(T('refresh'))}">${ICO('refresh', '', 16)}</button>
       </div>
       <div class="w480-seg w480-ss-mkt" role="tablist">
@@ -4240,6 +4317,7 @@ window.__ML_SVG = function (name, cls, size) {
     let sort = 'changeRate';
     let alive = true;
     let seq = 0;
+    let curData = null;
     bindSectorList(listEl);
     function syncTabs() {
       root.querySelectorAll('.w480-ss-mkt [data-m]').forEach((b) => { const on = b.getAttribute('data-m') === mkt; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
@@ -4255,6 +4333,7 @@ window.__ML_SVG = function (name, cls, size) {
       try {
         const d = await cached(key, 30e3, () => sectorsFetch(mkt, sort));
         if (my !== seq || !alive) return;
+        curData = d;
         const items = d.items || [];
         const big = items.filter((x) => x.big);
         let html = '';
@@ -4285,6 +4364,13 @@ window.__ML_SVG = function (name, cls, size) {
       sort = s; syncTabs(); load(false);
     }));
     root.querySelector('.w480-mini').addEventListener('click', () => load(true));
+    /* v4.12.26 · 📷 섹터별 강도 캡처 — 현재 탭(국장/미장 + 등락률순/거래대금순) 리스트를 1080px 공유 카드로 */
+    const ssCapBtn = root.querySelector('#ssCapBtn');
+    if (ssCapBtn) ssCapBtn.addEventListener('click', () => {
+      if (!curData || !curData.items || !curData.items.length) { toast(T('ssEmpty')); return; }
+      const out = sectorCardCanvas({ mkt, sort, data: curData, at: Date.now() });
+      openWidgetCap(out.cv, out.name, out.text);
+    });
     moreBtn.addEventListener('click', () => openSectorAll(mkt, sort));
     syncTabs();
     load(false);
@@ -4323,6 +4409,22 @@ window.__ML_SVG = function (name, cls, size) {
     let filt = 'all';
     let data = null;
     let seq = 0;
+    /* v4.12.26 · 📷 전체 섹터 모달 헤더에도 같은 캡처 버튼 — 현재 필터의 상위 10개 섹터를 1080px 카드로 */
+    const ssHd = m.el.querySelector('.w480-modal-hd');
+    if (ssHd) {
+      const capBtn = document.createElement('button');
+      capBtn.type = 'button'; capBtn.className = 'w480-ai-cap w480-ss-allcap';
+      capBtn.innerHTML = ICO('cam', '', 16);
+      capBtn.setAttribute('aria-label', T('ssCapAria')); capBtn.title = T('ssCapAria');
+      ssHd.insertBefore(capBtn, ssHd.querySelector('.w480-modal-x'));
+      capBtn.addEventListener('click', () => {
+        const items = (data && data.items) || [];
+        const list = filt === 'big' ? items.filter((x) => x.big) : items;
+        if (!list.length) { toast(T('ssEmpty')); return; }
+        const out = sectorCardCanvas({ mkt, sort, data: { items: list }, at: Date.now() });
+        openWidgetCap(out.cv, out.name, out.text);
+      });
+    }
     bindSectorList(listEl, () => m.close());
     function syncTabs() {
       root.querySelectorAll('.w480-ss100-m [data-m]').forEach((b) => b.classList.toggle('on', b.getAttribute('data-m') === mkt));
@@ -4806,27 +4908,39 @@ window.__ML_SVG = function (name, cls, size) {
     const W = 432, PAD = 22, inner = W - PAD * 2, S = 2.5;
     const qTxt = String((o && o.q) || '').trim() || '-';
     const aTxt = String((o && o.a) || '').trim() || '-';
-    const chips = Array.isArray(o && o.chips) ? o.chips.filter(Boolean).slice(0, 8) : [];
+    const chips = Array.isArray(o && o.chips) ? o.chips.filter(Boolean).slice(0, 3) : [];
     const mg = document.createElement('canvas').getContext('2d');
     const qFont = '800 13px ' + FONT, aFont = '600 11.8px ' + FONT;
     const qMaxW = inner - 28, aMaxW = inner - 24;
-    const qLines = aiCapWrapParas(mg, qTxt, qFont, qMaxW);
-    const aLines = aiCapWrapParas(mg, aTxt, aFont, aMaxW);
+    let qLines = aiCapWrapParas(mg, qTxt, qFont, qMaxW);
+    if (qLines.length > 4) { qLines = qLines.slice(0, 4); qLines[3] = qLines[3].replace(/\s+$/, '') + ' …'; }
+    let aLines = aiCapWrapParas(mg, aTxt, aFont, aMaxW);
+    /* v4.12.26 · 공유 카드 높이 상한 — AI 답변 본문이 아주 길면 14줄에서 줄임표로 끊어 한눈에 공유할 수 있는 컴팩트 높이 유지 */
+    const AI_CAP_MAX_LINES = 14;
+    if (aLines.length > AI_CAP_MAX_LINES) { aLines = aLines.slice(0, AI_CAP_MAX_LINES); aLines[AI_CAP_MAX_LINES - 1] = aLines[AI_CAP_MAX_LINES - 1].replace(/\s+$/, '') + ' …'; }
     const qLH = 19, aLH = 18;
     const qBoxH = 22 + qLines.length * qLH + 10;
-    /* 출처 칩 줄 계산 */
+    /* 출처 칩 줄 계산 — 1줄 최대 3개 */
     mg.font = '750 9.4px ' + FONT;
     const chipRows = [];
     let crow = [], crowW = 0;
-    const chipPad = 14, chipGap = 5;
+    const chipPad = 14, chipGap = 5, chipMaxW = inner - 26;
     for (const c of chips) {
       const t = '📰 ' + String(c).replace(/\s+/g, ' ').slice(0, 30);
-      const w = Math.min(inner - 26, mg.measureText(t).width + chipPad);
-      if (crow.length && crowW + chipGap + w > inner - 26) { chipRows.push(crow); crow = []; crowW = 0; }
+      const w = Math.min(chipMaxW, mg.measureText(t).width + chipPad);
       crow.push({ t: t, w: w }); crowW += (crow.length > 1 ? chipGap : 0) + w;
     }
-    if (crow.length) chipRows.push(crow);
-    const chipsH = chipRows.length ? (8 + chipRows.length * 19) : 0;
+    if (crow.length) {
+      /* 합이 한 줄을 넘치면 칩 너비를 비례 축소해 한 줄 유지(글자는 sjFit 이 줄임) */
+      if (crowW > chipMaxW) {
+        const avail = chipMaxW - chipGap * (crow.length - 1);
+        const sum = crow.reduce((s2, x) => s2 + x.w, 0);
+        const k = avail / sum;
+        crow.forEach((x) => { x.w = Math.max(44, Math.floor(x.w * k)); });
+      }
+      chipRows.push(crow);
+    }
+    const chipsH = chipRows.length ? (8 + 19) : 0;
     const aBoxH = 12 + 32 + 4 + aLines.length * aLH + chipsH + 12;
     const headH = 62, titleH = 40, qTop = headH + titleH - 18, aTop = qTop + qBoxH + 12;
     const footH = 50, H = Math.round(aTop + aBoxH + footH + 10);
@@ -5114,11 +5228,14 @@ window.__ML_SVG = function (name, cls, size) {
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.12.25';
+  const NOTICE_LATEST = '4.12.26';
   const NOTICE_LS = 'ml.noticeReadVer';
   /* v4.12.23 · 📢 공지사항 대정비(사용자 요청) — 사소한 수정·개발 용어는 다 빼고,
      일반 이용자가 체감하는 굵직한 소식 5건만 짧고 쉽게 4개국어 [한국어, English, 中文, 日本語] */
   const NOTICES = [
+    { ver: "v4.12.26", date: "2026.12.22", t: ["🍀 투자 명언 뽑기 · 🧠 K-개미 투자 성향 테스트 · 📷 섹터별 강도 캡처", "🍀 Investing quote draw · 🧠 K-Ant investor type test · 📷 Sector strength capture", "🍀 投资名言抽卡 · 🧠 K-蚂蚁投资性格测试 · 📷 板块强度截图", "🍀 投資格言ガチャ・🧠 K-アリ投資タイプ診断・📷 セクター強度キャプチャ"], it: [
+      ["개미놀이터에 미니게임 두 가지가 새로 들어왔어요. 🍀 오늘의 투자 명언 뽑기(포켓몬 TCG 3등급 카드 · 하루 1회 무료)와 🧠 K-개미 투자 성향 테스트(12문항 · 8가지 유형)를 해 보고 결과 카드를 바로 공유해 보세요. 홈의 🏭 섹터별 강도 카드와 전체 보기에서도 📷 버튼으로 지금 보고 있는 국장·미장 섹터 순위를 이미지로 저장할 수 있고, 히트맵 타일 크기는 반도체 쏠림 없이 골고루 보이게 다듬었어요. 공유 기사 주소도 marketlive.kr/네자리로 더 짧아졌어요.", "Two new minigames are in the Ant Arcade: 🍀 Daily investing quote draw (three Pokémon TCG-style grades, one free draw a day) and 🧠 the K-Ant investor type test (12 questions, 8 types), with a result card you can share right away. The Home 🏭 Sector strength card and its full list now have a 📷 capture button for the KR/US sector ranking you are viewing, and heatmap tile sizes are gently balanced so semiconductors no longer dominate. Shared article links are now shorter too: marketlive.kr/four characters.", "蚂蚁乐园新增两款小游戏：🍀 每日投资名言抽卡（宝可梦TCG三档卡·每日免费1次）和 🧠 K-蚂蚁投资性格测试（12题·8种类型），还能直接分享结果卡。首页的 🏭 板块强度卡片和全部列表也加上了 📷 截图按钮，可把正在看的韩股·美股板块排名保存成图片；热力图格子大小也做了柔化，半导体不再一家独大。分享文章地址缩短为 marketlive.kr/四位字符。", "アリ遊園地にミニゲームが2つ加わりました。🍀 今日の投資格言ガチャ（ポケモンTCG風3段階カード・1日1回無料）と 🧠 K-アリ投資タイプ診断（12問・8タイプ）で、結果カードをそのまま共有できます。ホームの 🏭 セクター強度カードと全体表示にも 📷 ボタンを付け、いま見ている韓国・米国セクター順位を画像として保存できるようにしました。ヒートマップのタイルサイズも半導体に偏らないようやわらかく調整しています。共有記事のアドレスも marketlive.kr/4文字 に短くなりました。"],
+    ] },
     { ver: "v4.12.25", date: "2026.12.22", t: ["🔥 국장·미장 TOP 10 · 🏭 섹터별 강도 · 🗺️ 국장·미장 세부 히트맵", "🔥 KR·US TOP 10 · 🏭 Sector strength · 🗺️ KR & US heatmaps", "🔥 韩股·美股 TOP 10 · 🏭 板块强度 · 🗺️ 韩股·美股详细热力图", "🔥 韓国・米国 TOP 10・🏭 セクター強度・🗺️ 韓国・米国ヒートマップ"], it: [
       ["홈의 랭킹을 🇰🇷 국장 / 🇺🇸 미장으로 바꿔 볼 수 있어요. 미장은 급등·하락·거래대금 TOP 10에 시간외 등락과 원화 거래대금도 함께 보여줘요. 새로 생긴 ‘섹터별 강도’ 카드에서는 국장 78개 업종·미장 138개 섹터를 등락률순·거래대금순으로 보고, 누르면 대장주 TOP 3가 펼쳐져요. 히트맵도 국장·미장 모두 12개 업종·최대 144종목으로 더 세밀해졌어요.", "Switch the Home ranking between 🇰🇷 KR and 🇺🇸 US. The US tab covers gainers, losers and turnover TOP 10, with after-hours moves and KRW turnover. The new ‘Sector strength’ card sorts 78 Korean industries and 138 US sectors by change or turnover; tap one to expand its top 3 leaders. Both KR and US heatmaps are now finer, with 12 sectors and up to 144 stocks.", "首页排名可在 🇰🇷 韩股 / 🇺🇸 美股之间切换。美股包括涨幅、跌幅、成交额 TOP 10，并显示盘后涨跌和韩元成交额。新增的“板块强度”卡片可按涨跌幅或成交额查看韩国78个行业、美国138个板块，点击即可展开龙头股 TOP 3。韩股与美股热力图也细化为12个行业、最多144只股票。", "ホームのランキングを 🇰🇷 韓国 / 🇺🇸 米国で切り替えられます。米国は上昇・下落・売買代金 TOP 10 に時間外の騰落率とウォン換算の売買代金も表示。新しく加わった「セクター強度」カードでは韓国78業種・米国138セクターを騰落率順／売買代金順で見られ、押すと先頭3銘柄が開きます。ヒートマップは韓国・米国とも12業種・最大144銘柄に細かくなりました。"],
     ] },
@@ -25148,8 +25265,46 @@ window.__ML_SVG = function (name, cls, size) {
     };
   }
 
+  /* ══ v4.12.26 · 🎮 개미놀이터 미니게임 2종 — 🍀 오늘의 투자 명언 뽑기(TCG) · 🧠 K-개미 투자 성향 테스트 ══
+     두 모듈(ml_quote_game.js · ml_invest_mbti.js)은 독립 파일로 로드된다 — 공개 함수 window.openQuoteGame / window.openInvestMbti 호출 */
+  function mountMiniGames(container, ctx) {
+    if (ctx) setCtx(ctx);
+    syncLang();
+    const root = h('section', 'w480 w480-card w480-mg');
+    root.innerHTML = `
+      <div class="w480-hd">
+        <span class="w480-ic">🎮</span>
+        <div class="w480-hd-t"><b>${esc(T('mgTitle'))}</b><small>${esc(T('mgSub'))}</small></div>
+        <span class="w480-badge">NEW</span>
+      </div>
+      <div class="w480-mg-grid">
+        <button type="button" class="w480-mg-item" id="mgQuoteBtn" data-mg="quote">
+          <span class="w480-mg-ic" aria-hidden="true">🍀</span>
+          <span class="w480-mg-tx"><b>${esc(T('mgQuoteTtl'))}</b><small>${esc(T('mgQuoteSub'))}</small></span>
+          <span class="w480-mg-go" aria-hidden="true">›</span>
+        </button>
+        <button type="button" class="w480-mg-item" id="mgMbtiBtn" data-mg="mbti">
+          <span class="w480-mg-ic" aria-hidden="true">🧠</span>
+          <span class="w480-mg-tx"><b>${esc(T('mgMbtiTtl'))}</b><small>${esc(T('mgMbtiSub'))}</small></span>
+          <span class="w480-mg-go" aria-hidden="true">›</span>
+        </button>
+      </div>`;
+    const qBtn = root.querySelector('#mgQuoteBtn'), mBtn = root.querySelector('#mgMbtiBtn');
+    if (qBtn) qBtn.addEventListener('click', () => {
+      if (typeof window.openQuoteGame === 'function') window.openQuoteGame();
+      else { try { toast(T('mgLoadFail')); } catch (_) {} }
+    });
+    if (mBtn) mBtn.addEventListener('click', () => {
+      if (typeof window.openInvestMbti === 'function') window.openInvestMbti();
+      else { try { toast(T('mgLoadFail')); } catch (_) {} }
+    });
+    box(container).appendChild(root);
+    return { el: root, refresh() { syncLang(); }, destroy() { root.remove(); } };
+  }
+
   /* 🎡 개미 놀이터 묶음 — v4.9.3b: 대나무숲 UI 제거 · ⛪ 기도예배당(기도공간)을 맨 위 메인으로 → 뇌동 브레이크 → 사주 투자운
-     v4.9.5c · 📜 오늘의 말씀 뽑기는 독립 카드에서 ⛪ 예배당 공간 안으로 이동(mountWorld 안에서 마운트) */
+     v4.9.5c · 📜 오늘의 말씀 뽑기는 독립 카드에서 ⛪ 예배당 공간 안으로 이동(mountWorld 안에서 마운트)
+     v4.12.26 · 🎮 미니게임 2종(투자 명언 뽑기 · K-개미 투자 성향 테스트)을 맨 위에 추가 */
   function mountPlaza(container, ctx) {
     if (ctx) setCtx(ctx);
     dropExtraCalCard();
@@ -25159,7 +25314,7 @@ window.__ML_SVG = function (name, cls, size) {
       if (eh && /대나무숲|bamboo/i.test(eh.textContent || '')) eh.textContent = '기도예배당 · 뇌동 브레이크 · 사주 투자운';
     } catch (_) {}
     const root = h('div', 'w480 w480-plaza');
-    const kids = [mountPrayer(root, ctx), mountBrake(root, ctx), mountSaju(root, ctx)];
+    const kids = [mountMiniGames(root, ctx), mountPrayer(root, ctx), mountBrake(root, ctx), mountSaju(root, ctx)];
     box(container).appendChild(root);
     return {
       el: root, children: kids,

@@ -18,6 +18,15 @@
 ![캡처 — 상세 차트(1080px PNG)](screenshots/v423-cap-chart.png)
 ![캡처 공유 모달](screenshots/v423-modal-390x844.png)
 
+## v4.12.26 🍀 오늘의 투자 명언 뽑기 · 🧠 K-개미 투자 성향 테스트 · 🔗 4자리 공유 URL · 🔎 SEO 5종 + 스티어링 6건 (2026-12-22)
+
+- **① 🍀 오늘의 투자 명언 뽑기 (ml_quote_game.js v2.0.0)** — 개미놀이터 맨 위 「개미놀이터 미니게임」 카드 → 포켓몬 TCG 3등급(SSR·SR·R) 카드 모달 → 캡슐 오픈 → 명언 공개 → 1080px+ 공유 카드 PNG. `k16` 문구 = "1,000원짜리 쿠폰 받으려고 앱은 세 번 여는데, 손절 버튼은 평생 못 누른다."
+- **② 🧠 K-개미 투자 성향 테스트 (ml_invest_mbti.js)** — 12문항·8유형 · 결과 카드 PNG(1080px+) · `window.openInvestMbti()`.
+- **③ 🔗 공유 기사 4자리 주소** — `POST /s` → `https://marketlive.kr/{4자리}` (영소문자+숫자 · 예약어 44종 회피 · salt 재시도 + 무작위 폴백 · 같은 URL 재사용) · 기존 6자리(`/uxpfhu`·`s.marketlive.kr/{6자리}`) 하위호환 유지 · `marketlive-short-route` 위임 실측 · 워커 **v1.9.31 / site 4.12.26**.
+- **④ 🔎 SEO 5종** — canonical `https://marketlive.kr/` 고정 · hreflang ko/en/ja/zh/x-default 상호 일치 확인 · JSON-LD Organization/WebSite `alternateName` 에 `마켓 라이브`·`MarketLive` · 메인 정적 소개 푸터(`#siteFoot`, `<noscript>` 포함) + `/about.html` 링크 · `sitemap.xml` lastmod `2026-12-22` · `chartlive.github.io` → `marketlive.kr` 301 + 호스트 리다이렉트 스크립트 · 홈 첫 진입 주소 정규화(`?nav=home`·`#home` 제거).
+- **스티어링** — 🗺️ 국장·미장 히트맵 면적 `시총^0.55` 완만 조정 + 섹터 상한 36% + 범례 `(면적 = 시가총액 기반 완만 조정)` · 국장 타일 라벨 한글 종목명 메인(등락률 → 큰 타일만 코드 작게) · 🏅 시안 A 골드 세그먼트 탭(`.w480-seg`·`.heat-seg`·`.seg`) · 📷 섹터별 강도 캡처 카드(카드 헤더 + 전체 모달) · 📷 AI 대화 캡처 컴팩트(질문+본문+출처 1줄) · 🌤️ 날씨 3×3 요약 칩 여유 · 🤖 AI 컴팩트 답변(종목: 한 줄 결론 → 핵심 3줄 불릿 → 리스크 1줄 · 180~260자) · 국장 히트맵 시총 대표주 누락 보완(삼성전자·SK하이닉스).
+- **검수** — `tests/verify_v41226.py` 로컬/라이브 (모바일 390×844 + PC 1280×800).
+
 ## v4.12.25 🔥 국장·미장 TOP 10 · 🏭 국장·미장 섹터별 강도 · 🗺️ 국장·미장 세부 히트맵 · 📖 비교표 4열 · ⚙️ 설정 위치 (2026-12-22)
 
 ![v4.12.25 라이브 — 미장 TOP 10(거래대금·시간외·원화 환산)](screenshots/v41225-live-rank-us.png)

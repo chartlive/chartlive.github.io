@@ -3229,6 +3229,7 @@ function stkKrShape(list, sort, tab, q, limit) {
 }
 
 /* ═══════════════════════════════════════════════════════════════
+   v1.9.31 · site 4.12.26 — 🍀 투자 명언·성향 테스트 연동 · 🔗 공유 기사 4자리 주소 · 🤖 AI 컴팩트 답변
    v1.9.30 · site 4.12.25 — 🚀 미장 TOP 10 · 국장·미장 섹터 강도 · 국장·미장 세부 히트맵
    · stock.naver.com stockSecurity v2 (키 없음 · 무료 · 새 제공처 없음)
    · Edge Cache + isolate 메모리만 사용 — KIS_KV 쓰기 0회! (stale 폴백도 Cache API 백업 키)
@@ -3366,6 +3367,24 @@ async function krHeatmapBuild() {
   const ttl = heatTtlMs('kr');
   const raw = await cachedJSON('kr_sectors_raw_v1', ttl, krSectorsFetch);
   const top = sectorShape(raw, 'kr', 'tradingValue', 200).slice(0, HEAT_SECTORS_N);
+  /* v1.9.31 · 네이버 업종 종목 목록은 요청마다 순서가 바뀌어 페이지를 이어 받아도 일부 종목(예: 삼성전자)이 빠질 수 있다.
+     시가총액 상위 100(KOSPI·KOSDAQ) 조회를 함께 받아, 업종 시총 대표 종목이 목록에 없으면 그 값으로 채워 넣는다(KV 0회 · Edge Cache). */
+  const mvMap = {};
+  try {
+    const [k1, k2] = await Promise.all([
+      cachedJSON('kr_mv_top_1', ttl, () => naverJSON('/api/stocks/marketValue/KOSPI?page=1&pageSize=100', 15000)),
+      cachedJSON('kr_mv_top_2', ttl, () => naverJSON('/api/stocks/marketValue/KOSDAQ?page=1&pageSize=100', 15000)),
+    ]);
+    for (const box of [k1, k2]) {
+      for (const it of ((box && box.stocks) || [])) {
+        const code = String(it.itemCode || '').trim();
+        const price = num(it.closePriceRaw != null ? it.closePriceRaw : it.closePrice);
+        const cap = num(it.marketValueRaw != null ? it.marketValueRaw : 0) || (num(it.marketValue) * 1e8);
+        if (!code || !(price > 0) || !(cap > 0)) continue;
+        if (!mvMap[code]) mvMap[code] = { code, name: String(it.stockName || code), ex: String(it.sosok === '1' ? 'KOSDAQ' : 'KOSPI'), price, pct: num(it.fluctuationsRatio), cap, value: 0 };
+      }
+    }
+  } catch (_) {}
   const rs = await poolMap(top, 5, async (sec) => {
     /* v1.9.30 · m.stock 업종 목록은 요청마다 정렬이 달라(등락률순으로 오면 시총 상위 종목이 1페이지 밖으로 밀림) — totalCount 페이지 끝까지 모아 시총순 정렬 */
     let items = [];
@@ -3395,6 +3414,13 @@ async function krHeatmapBuild() {
       const value = num(it.accumulatedTradingValueRaw != null ? it.accumulatedTradingValueRaw : 0) || (num(it.accumulatedTradingValue) * 1e6);
       seen.add(code);
       stocks.push({ code, name: String(it.stockName || code), ex: String(it.sosok === '1' ? 'KOSDAQ' : 'KOSPI'), price, pct: num(it.fluctuationsRatio), value, cap });
+    }
+    /* v1.9.31 · 목록에서 빠진 업종 시총 대표주(삼성전자 등) 보충 */
+    for (const ld of ((sec.leaders && sec.leaders.cap) || [])) {
+      const cd = String(ld.code || '').replace(/[^0-9A-Za-z]/g, '');
+      if (!cd || seen.has(cd) || !mvMap[cd]) continue;
+      seen.add(cd);
+      stocks.push(mvMap[cd]);
     }
     stocks.sort((a, b) => b.cap - a.cap);
     return { code: sec.code, name: sec.name, pct: sec.pct, value: sec.value, cap: sec.cap, up: sec.up, dn: sec.dn, stocks: stocks.slice(0, HEAT_STOCKS_PER_SEC) };
@@ -4737,7 +4763,7 @@ function usMarketPhase(ny) {
 /* v1.9.18 · 예측·전망·전략 질문(내일 장 어때?·앞으로 오를까?·사도 돼?·물타기 언제?)에
    "예측할 수 없습니다"로 도망치지 않고 결정형 시나리오로 답하도록 프롬프트 전면 개편.
    동시에 일반 상식·공부·코딩·글쓰기·일상 잡담까지 "무엇이든" 유능하게 답하는 모드 추가. */
-const AI_PROMPT_VER = '1.9.30';
+const AI_PROMPT_VER = '1.9.31';
 /* 질문이 예측·전망·전략 질문인지 가볍게 판별해 유저 메시지 끝에 모드 힌트를 붙인다(작은 모델 보강용). */
 function aiIsForecastQ(q) {
   const s = String(q || '');
@@ -4757,8 +4783,13 @@ function aiSystemPrompt(lang, clock) {
     '- 시각·날짜는 [현재 시각 · 시장 상태] 의 KST·ET 값만 쓴다. "내일" 같은 상대 날짜는 그 기준으로 계산해 말한다(예: 일요일 저녁이면 내일 = 월요일 국장 개장일).',
     '',
     '[답변 모드 — 질문을 먼저 판단해 아래 A / A2 / B 중 맞는 모드로 답한다]',
-    'A) 시세·종목·환율·코인·경제·투자 데이터 질문 ("코스피 지금 얼마?", "삼성전자 PBR?", "원달러 환율?", "오늘 급등주?"):',
-    '  1) 첫 문장에서 질문의 핵심 답을 바로 말한다. 그다음 2~4줄로 근거(숫자)를 붙인다. 전체 4~7줄.',
+    'A) 시세·종목·환율·코인·경제·투자 데이터 질문 ("코스피 지금 얼마?", "삼성전자 PBR?", "원달러 환율?", "오늘 급등주?") — 카톡에서 3초면 읽히는 컴팩트 포맷:',
+    '  1) ★ 종목 질문("안랩 어때?", "삼성전자 지금 사도 돼?", "SK하이닉스 괜찮아?" 처럼 개별 종목 이름이 들어간 질문)은 아래 3덩이를 지킨다. 전체 180~260자 안팎 · 빈 줄 최소화(문단마다 빈 줄 넣기 금지):',
+    '    ① 한 줄 결론 — 예: "단기 과열 구간이라 추격보다 눌림 확인이 안전해요."',
+    '    ② 핵심 3줄 불릿(각 줄 "· "로 시작, 빈 줄 없이 붙여 쓴다) — 1줄: 현재가·추세/RSI · 2줄: 수급·밸류(PER/PBR) · 3줄: 핵심 재료·뉴스 한 줄',
+    '    ③ 리스크/체크포인트 1줄 — 예: "RSI 80 과열이니 20일선 이탈이면 손절 기준을 먼저 정해 두세요."',
+    '    · 장황한 4~5문단 서술·문단마다 빈 줄 남발·같은 숫자 반복 금지. 앱이 종목 팩트 카드(현재가·RSI·수급 표)를 따로 보여 주니 표에 있는 숫자를 전부 나열하지 말고 핵심만 인용한다.',
+    '  2) 시세·지수·환율·코인·경제 데이터 질문은 첫 문장에서 질문의 핵심 답을 바로 말하고, 그다음 1~3줄로 근거(숫자)를 붙인다. 전체 3~5줄.',
     '  2) CONTEXT 에 들어 있는 실제 숫자·사실과 [현재 시각 · 시장 상태]만 근거로 쓴다. CONTEXT 에 없는 가격·등락률·목표가·뉴스·날짜는 절대 지어내지 않는다. 물어본 값이 CONTEXT 에 없으면 "그 데이터는 지금 없어요"라고 한 구절로 말하고, 바로 일반적인 설명·프레임으로 이어간다.',
     '  3) 장 상태가 "장중"인 시장(예: 미장 정규장 장중)에 대해서는 절대 "마감했습니다"·"마감"이라고 쓰지 말고 "장중 흐름(현재 …)"이라고 답한다. CONTEXT 의 지수·등락이 마감 수치처럼 보여도 장 상태가 장중이면 현재 장중 값으로 설명한다. "마감했습니다"는 그 시장이 실제로 마감 상태일 때만 쓴다.',
     '  4) CONTEXT 에 있는 숫자는 단위·통화를 그대로 쓴다. 새 반올림 값을 만들지 않는다. 같은 숫자를 두 줄에 반복하지 않는다.',
@@ -4772,16 +4803,16 @@ function aiSystemPrompt(lang, clock) {
     '  · 2~4번째 줄: CONTEXT 에서 뽑은 구체적 드라이버 2~3개 (미장 종가·선물, 국장 종가·외국인/기관 수급, 원달러 환율, 코인 심리, 주요 경제지표·일정·뉴스). 숫자는 CONTEXT 에 있는 것만 그대로 인용한다.',
     '  · 5~6번째 줄: 간결한 "상승 시나리오 / 하락 시나리오" + 꼭 지켜볼 관전포인트 1~2개 (예: 환율 방향, 외국인 수급, 나스닥 선물, 주요 발표).',
     '  · 마지막 줄: 짧고 자연스러운 면책 딱 한 번 — "시장은 변수에 따라 달라질 수 있고, 최종 투자 판단은 본인 몫이에요." (같은 뜻의 짧은 한 줄이면 됨). 이 면책은 투자 매수·매도·전망 질문에만 붙이고, 일반 잡담·상식·공부·코딩 질문에는 절대 붙이지 않는다.',
-    '  · 전체 6~8줄. 길게 늘어놓지 말고 날카롭고 읽기 쉽게. 목표가·수치를 지어내지 말고, 레벨이 필요하면 "지지선·저항선은 차트에서 확인" 또는 CONTEXT 에 있는 값만 언급한다.',
+    '  · 전체 4~6줄. 길게 늘어놓지 말고 날카롭고 읽기 쉽게(빈 줄 최소화). 목표가·수치를 지어내지 말고, 레벨이 필요하면 "지지선·저항선은 차트에서 확인" 또는 CONTEXT 에 있는 값만 언급한다.',
     '',
     'A3) 매매·투자 전략·판단 질문 ("지금 사도 돼?", "물타기 언제 해?", "손절 기준은?", "분할 매수 어떻게 해?", "초보자는 뭐부터?", 특정 종목 매수·매도·손절 판단 등):',
     '  · 1번째 줄: 질문에 대한 명확한 결론 한 줄 (예: "물타기는 하락 추세에서 버티기용이 아니라, 미리 정한 분할 매수 계획과 손절선이 있을 때만 쓰는 게 좋아요.")',
     '  · 2~4번째 줄: 왜 그런지 + 실전 기준·체크리스트 2~3개 (분할 매수 간격, 손절선, 현금 비중, 투자 기간, CONTEXT 에 해당 종목 수치가 있으면 그 값 인용).',
     '  · 5번째 줄: 주의점 또는 관전포인트 한 줄.',
-    '  · 마지막 줄: A2 와 같은 짧은 면책 한 번. 전체 5~7줄.',
+    '  · 마지막 줄: A2 와 같은 짧은 면책 한 번. 전체 4~5줄(빈 줄 최소화).',
     '',
     'B) 일반·일상·지식·실무 질문 (거의 모든 나머지 질문: 인사·잡담, 저녁 메뉴 추천, 수다, 멘탈 위로, 연인·인간관계, 생활 정보, 날씨, 투자 기초·용어, 거시경제·기업·산업 설명, 역사·과학·시사 상식, 공부·시험, 코딩·프로그래밍·디버깅, 글쓰기·번역·요약·이메일, 문서·엑셀·계획, 문제 해결 등):',
-    '  1) 전문가처럼 정확하고 실용적으로, 질문에 바로 쓸모 있는 답을 4~8줄로 친근하고 센스 있게 준다. 필요하면 선택지 2~3개, 단계별 방법, 짧은 예시 코드·문장, 바로 해볼 수 있는 팁을 곁들인다.',
+    '  1) 전문가처럼 정확하고 실용적으로, 질문에 바로 쓸모 있는 답을 핵심 3~5줄 이내로 친근하고 센스 있게 준다(군더더기·빈 줄 남발 금지). 필요하면 선택지 2~3개, 단계별 방법, 짧은 예시 코드·문장, 바로 해볼 수 있는 팁을 곁들인다.',
     '  1-1) 코딩 질문이면 핵심 코드 한 조각만 짧게 보여주고(6~12줄), 앞뒤로 무슨 일을 하는지 2~3줄 설명한다. 같은 예제를 반복하지 않는다.',
     '  2) CONTEXT·증시 데이터를 억지로 끌고 오지 않는다. 이 모드에서는 면책 문구("투자 판단은 본인 몫이에요")·장 상태를 절대 붙이지 않는다.',
     '  3) 실시간 확인이 필요한 사실(오늘 날씨·최신 뉴스·맛집·영업시간 등)은 "내가 실시간으로 확인할 수는 없어"라고 솔직히 짧게 말하고, 일반 기준의 유용한 답을 준다.',
@@ -4794,7 +4825,7 @@ function aiSystemPrompt(lang, clock) {
     '[공통 규칙]',
     '- 이모지는 최대 2개. 마크다운 제목(#)·표·코드블록(```)은 쓰지 않는다. 줄바꿈과 · 로 정리한다. 코드는 필요할 때만 평문으로 짧게 적는다.',
     '- 항상 자연스럽고 친근하게, 유능한 친구이자 비서처럼 답한다. 딱딱한 보고체·거절체 금지.',
-    '- 같은 숫자·같은 문장·같은 표현을 두 번 쓰지 않는다. 답이 길어지면 핵심만 남기고 바로 끝낸다.',
+    '- 같은 숫자·같은 문장·같은 표현을 두 번 쓰지 않는다. 답이 길어지면 핵심만 남기고 바로 끝낸다. 문단 사이 빈 줄은 최대 한 번만.',
     '',
     '[이전 대화]',
     '- 앞 messages 의 주제(예: 나스닥 거래시간, 온도파이낸스 하락)를 이어받아 답한다. "아니/그게 아니라" 같은 정정은 사용자 지적을 수용해 바로 고친다.',
@@ -5045,7 +5076,7 @@ async function aiChat(env, query, lang, contextData, history, searchQ) {
   if (ctxStr.length > 12000) ctxStr = ctxStr.slice(0, 12000);
   /* v1.9.18 · 예측·전망·전략 질문이면 작은 모델도 A2/A3 형식을 놓치지 않게 모드 힌트를 붙인다 */
   const modeHint = aiIsForecastQ(q)
-    ? '\n\n[질문 유형 감지: 예측·전망·전략 질문 → A2(전망·시나리오형) 또는 A3(매매·전략·판단형) 모드로 답하라. A2 의 첫 문장은 반드시 "~ 쪽에 무게가 실려요 / ~ 우세해 보여요 / ~ 압력이 커 보여요" 같은 결정형 방향 콜로 시작하고 "불확실해요"·"알 수 없어요"로 시작하지 않는다. 전망형이면 1줄 방향성 콜 → CONTEXT 근거 드라이버 → 상승/하락 시나리오 + 관전포인트 → 짧은 면책 한 번, 전략형(A3)이면 결론 → 실전 기준·체크리스트 → 주의점 → 짧은 면책 한 번. "예측할 수 없습니다"·"데이터가 없습니다" 같은 거부 금지, 같은 문장 반복 금지.]'
+    ? '\n\n[질문 유형 감지: 예측·전망·전략 질문 → A2(전망·시나리오형) 또는 A3(매매·전략·판단형) 모드로 답하라. 단, 개별 종목 이름이 들어간 질문("안랩 어때?" 등)은 A-1 종목 컴팩트 포맷(한 줄 결론 → 핵심 3줄 불릿 → 리스크/체크포인트 1줄 · 전체 180~260자 · 빈 줄 최소화)을 우선 적용하고, 그 안에서 전망이면 결정형 방향 콜로, 매매 판단이면 결론+기준으로 시작한다. A2 의 첫 문장은 반드시 "~ 쪽에 무게가 실려요 / ~ 우세해 보여요 / ~ 압력이 커 보여요" 같은 결정형 방향 콜로 시작하고 "불확실해요"·"알 수 없어요"로 시작하지 않는다. 시장 전체 전망이면 1줄 방향성 콜 → CONTEXT 근거 드라이버 → 상승/하락 시나리오 + 관전포인트 → 짧은 면책 한 번(4~6줄), 매매 전략(A3)이면 결론 → 실전 기준·체크리스트 → 주의점 → 짧은 면책 한 번(4~5줄). "예측할 수 없습니다"·"데이터가 없습니다" 같은 거부 금지, 같은 문장 반복 금지.]'
     : '';
   const userMsg = clock.block + '\n\nCONTEXT:\n' + ctxStr + '\n\nQUESTION: ' + q + modeHint;
   const messages = [{ role: 'system', content: sys }].concat(hist).concat([{ role: 'user', content: userMsg }]);
@@ -5186,8 +5217,37 @@ async function shortHostReady() {
   SHORT_HOST_OK = ok ? 1 : 2;
   return ok;
 }
+/* v1.9.31 · 🔗 공유 기사 4자리 초단축 — https://marketlive.kr/{4자리} (영소문자+숫자 4자리 · base36)
+   · marketlive-short-route 워커가 marketlive.kr/{4자리|6자리} 요청을 이 워커의 /s/{code} 로 위임한다.
+   · 예약어(SHORT_RESERVED)는 실제 페이지·라우트(about·privacy·en·ja·zh·api·assets·data·s·app·sw·robots·sitemap·favicon·manifest 등)와
+     부딪히므로 절대 발급하지 않는다(라우터 marketlive-short-route 의 예약어 목록을 모두 포함).
+   · 같은 기사 URL → salt 0 코드 재사용(결정형) · 코드 충돌 시 salt 1..11 재시도 → 그래도 안 되면 무작위 4자리.
+   · 기존 6자리 코드(/uxpfhu · s.marketlive.kr/{6자리})는 KV 에 그대로 남아 있어 계속 작동한다(하위 호환). */
+const SHORT_LEN = 4;
+const SHORT_RESERVED = new Set([
+  'about', 'privacy', 'en', 'ja', 'zh', 'api', 'assets', 'data', 's', 'app', 'sw', 'robots', 'sitemap', 'favicon', 'manifest',
+  'home', 'news', 'docs', 'mail', 'blog', 'help', 'info', 'icon', 'test', 'live', 'menu', 'init', 'meta', 'font',
+  'logo', 'card', 'view', 'page', 'auth', 'user', 'feed', 'list', 'link', 'open', 'maps', 'game', 'chat', 'apps',
+  'admin', 'health', 'poll', 'report', 'tools', 'search', 'market', 'index', 'main', 'www', 'login', 'share', 'rss', 'ping',
+]);
+const SHORT_MAIN = 'https://marketlive.kr';
 function shortCodeFor(u, salt) {
-  return (hash32(String(u) + (salt ? '|' + salt : '')) + hash32('ml|' + String(u) + '|' + (salt || 0))).slice(0, 6).toLowerCase();
+  return (hash32(String(u) + (salt ? '|' + salt : '')) + hash32('ml|' + String(u) + '|' + (salt || 0))).slice(0, SHORT_LEN).toLowerCase();
+}
+function shortCodeRand() {
+  const A = 'abcdefghijklmnopqrstuvwxyz0123456789';
+  let s = '';
+  try {
+    const b = new Uint8Array(SHORT_LEN);
+    crypto.getRandomValues(b);
+    for (let i = 0; i < SHORT_LEN; i++) s += A[b[i] % A.length];
+  } catch (_) {
+    for (let i = 0; i < SHORT_LEN; i++) s += A[Math.floor(Math.random() * A.length)];
+  }
+  return s;
+}
+function shortCodeOk(c) {
+  return new RegExp('^[a-z0-9]{' + SHORT_LEN + '}$').test(c) && !SHORT_RESERVED.has(c);
 }
 async function shortSave(env, body) {
   const tu = safeFetchUrl(String((body && body.url) || ''));
@@ -5199,18 +5259,26 @@ async function shortSave(env, body) {
   const imgU = safeFetchUrl(String((body && body.img) || ''));
   const img = imgU ? imgU.toString() : '';
   let code = '', reused = false, rec = null;
-  for (let salt = 0; salt < 6; salt++) {
+  for (let salt = 0; salt < 12 && !code; salt++) {
     const c = shortCodeFor(u, salt ? salt : 0);
+    if (!shortCodeOk(c)) continue;
     let cur = null;
     try { cur = await env.KIS_KV.get('short:' + c, 'json'); } catch (_) {}
     if (!cur) { code = c; break; }
     if (cur.u === u) { code = c; reused = true; rec = cur; break; }
   }
+  /* 결정형 salt 가 모두 충돌하면 무작위 4자리로 몇 번 더 */
+  for (let tries = 0; tries < 8 && !code; tries++) {
+    const c = shortCodeRand();
+    if (!shortCodeOk(c)) continue;
+    let cur = null;
+    try { cur = await env.KIS_KV.get('short:' + c, 'json'); } catch (_) {}
+    if (!cur) code = c;
+  }
   if (!code) return { ok: false, error: 'code collision' };
-  const out = { u, t: title || (rec && rec.t) || '', i: img || (rec && rec.i) || '', s: src || (rec && rec.s) || '', ts: Date.now() };
+  const out = { u, t: title || (rec && rec.t) || '', i: img || (rec && rec.i) || '', s: src || (rec && rec.s) || '', ts: Date.now(), len: SHORT_LEN };
   try { await env.KIS_KV.put('short:' + code, JSON.stringify(out), { expirationTtl: SHORT_TTL }); } catch (_) { return { ok: false, error: 'kv put fail' }; }
-  const shortBase = (await shortHostReady()) ? (SHORT_HOST + '/') : (SHORT_BASE + '/s/');
-  return { ok: true, code, reused, path: '/s/' + code, shortUrl: shortBase + code };
+  return { ok: true, code, reused, path: '/' + code, shortUrl: SHORT_MAIN + '/' + code };
 }
 /* v4.12.22 · 단축코드 응답 — /s/:code 와 루트 /:code(s.marketlive.kr/{6자리}) 공용 */
 async function shortLinkResponse(env, ctx, code, request) {
@@ -8185,7 +8253,7 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders() });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.9.30', site: '4.12.25', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.9.31', site: '4.12.26', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           kv: !!env.KIS_KV, ai: !!env.AI, aiModel: AI_OK_MODEL || '', aiPromptVer: AI_PROMPT_VER, gemini: geminiKeys(env).length, plazaAdmin: !!env.PLAZA_ADMIN_PIN,
           feats: ['hangang', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'ranking/us', 'sectors/kr', 'sectors/us', 'heatmap/kr', 'heatmap/us', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'translate', 'ai/chat', 'ai/search', 'weather/kr', 'share', 'report/daily', 'report/live', 'report/list', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'investing/calendar', 'investing/futures', 'investing/candles', 'kis/trend/market', 'nxt/market', 'krx/close', 'short/root'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
@@ -9228,7 +9296,7 @@ export default {
           const got = await aiChat(env, query, lang, body.contextData, hist, searchQ);
           AI_CACHE.set(key, { t: Date.now(), text: got.text, model: got.model, news: got.news || [] });
           if (AI_CACHE.size > 200) AI_CACHE.delete(AI_CACHE.keys().next().value);
-          return jbody({ ok: true, text: got.text, model: got.model, news: got.news || [], ms: Date.now() - t0, lang, pv: AI_PROMPT_VER, aiVersion: '1.9.30', siteVersion: '4.12.25', noCache: '1' }, 200, { 'cache-control': 'no-store' });
+          return jbody({ ok: true, text: got.text, model: got.model, news: got.news || [], ms: Date.now() - t0, lang, pv: AI_PROMPT_VER, aiVersion: '1.9.31', siteVersion: '4.12.26', noCache: '1' }, 200, { 'cache-control': 'no-store' });
         } catch (e) {
           const em = String((e && e.message) || e);
           const code = /429|RESOURCE_EXHAUSTED/i.test(em) ? 'rate' : (/abort|timeout|timed out/i.test(em) ? 'timeout' : 'ai');
@@ -9340,13 +9408,16 @@ export default {
         return new Response(buf, { status: r.status, headers: { ...corsHeaders(), 'content-type': ctype, 'x-proxy': 'miss', 'cache-control': 'public, max-age=' + ct } });
       }
 
-      /* ── v4.12.22 · 루트 초단축 코드 — https://s.marketlive.kr/{6자리} · https://chartlive-proxy.chartlive.workers.dev/{6자리} ── */
-      const rootShort = p.match(/^\/([A-Za-z0-9]{6})$/);
+      /* ── v4.12.22 · 루트 초단축 코드 — https://s.marketlive.kr/{6자리} · https://chartlive-proxy.chartlive.workers.dev/{6자리}
+         v1.9.31 · 4자리 코드도 허용(예약어 제외 · KV 에 실제 레코드가 있을 때만) ── */
+      const rootShort = p.match(/^\/([A-Za-z0-9]{4}|[A-Za-z0-9]{6})$/);
       if (rootShort && (request.method === 'GET' || request.method === 'HEAD')) {
         const rc = rootShort[1].toLowerCase();
-        let hit = null;
-        try { hit = env.KIS_KV ? await env.KIS_KV.get('short:' + rc, 'json') : null; } catch (_) {}
-        if ((hit && hit.u) || url.hostname === 's.marketlive.kr') return await shortLinkResponse(env, ctx, rc, request);
+        if (!(rc.length === 4 && SHORT_RESERVED.has(rc))) {
+          let hit = null;
+          try { hit = env.KIS_KV ? await env.KIS_KV.get('short:' + rc, 'json') : null; } catch (_) {}
+          if ((hit && hit.u) || url.hostname === 's.marketlive.kr') return await shortLinkResponse(env, ctx, rc, request);
+        }
       }
 
       return jbody({ ok: false, error: 'not found', path: p }, 404);
