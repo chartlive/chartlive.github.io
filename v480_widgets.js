@@ -82,7 +82,7 @@ window.__ML_SVG = function (name, cls, size) {
 (function () {
   'use strict';
 
-  const VERSION = '4.12.26';
+  const VERSION = '4.12.27';
   const ICO = (n, c, s) => window.__ML_SVG(n, c, s);
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
@@ -282,6 +282,13 @@ window.__ML_SVG = function (name, cls, size) {
     ssLeadersNone: ['대장주 정보 없음', 'No leaders', '无龙头股信息', '先頭銘柄なし'],
     ssCapAria: ['섹터별 강도 캡처', 'Capture sector strength', '截取板块强度', 'セクター強度をキャプチャ'],
     ssLeader1: ['대장주', 'Leader', '龙头股', '先頭銘柄'],
+    /* v4.12.27 · 섹터별 강도 공유 카드 통합(현재 시장 제목 · 등락률순 상승/하락 5 + 거래대금순 TOP 5 · 푸터 주소만) */
+    ssCapTitle: ['{m} 섹터별 강도', '{m} sector strength', '{m}板块强度', '{m}セクター強度'],
+    ssCapCountKr: ['{n}개 업종', '{n} industries', '{n}个行业', '{n}業種'],
+    ssCapCountUs: ['{n}개 섹터', '{n} sectors', '{n}个板块', '{n}セクター'],
+    ssCapTop5: ['상승 상위 5', 'Top gainers 5', '涨幅前5', '上昇上位5'],
+    ssCapBottom5: ['하락 하위 5', 'Top losers 5', '跌幅前5', '下落下位5'],
+    ssCapVal5: ['거래대금순 TOP 5', 'Turnover TOP 5', '成交额 TOP 5', '売買代金 TOP 5'],
     rkEmpty: ['순위를 못 받았어요', 'No ranking right now', '暂时没有排名', 'ランキングを取得できません'],
     rkValueCol: ['거래대금', 'Turnover', '成交额', '売買代金'],
     rkApprox: ['서버 순위 준비 전 — 시총 상위 종목으로 근사했어요', 'Server ranking not live yet — approximated from top caps', '服务器榜单未就绪，按市值近似', 'サーバー順位準備中 — 時価総額上位で近似'],
@@ -1050,7 +1057,7 @@ window.__ML_SVG = function (name, cls, size) {
     mgQuoteTtl: ['오늘의 투자 명언 뽑기', 'Daily investing quote draw', '今日投资名言抽卡', '今日の投資格言ガチャ'],
     mgQuoteSub: ['포켓몬 TCG 3등급 카드 · 하루 1회 무료 뽑기', 'Pokémon TCG-style 3 grades · 1 free draw a day', '宝可梦TCG三档卡 · 每日免费抽1次', 'ポケモンTCG風3段階カード・1日1回無料'],
     mgMbtiTtl: ['K-개미 투자 성향 테스트', 'K-Ant investor type test', 'K-蚂蚁投资性格测试', 'K-アリ投資タイプ診断'],
-    mgMbtiSub: ['12문항 · 8가지 성향 · 결과 카드 공유', '12 questions · 8 types · share your card', '12题 · 8种类型 · 分享结果卡', '12問・8タイプ・結果カード共有'],
+    mgMbtiSub: ['8문항 · 8가지 성향 · 결과 카드 공유', '8 questions · 8 types · share your card', '8题 · 8种类型 · 分享结果卡', '8問・8タイプ・結果カード共有'],
     mgLoadFail: ['게임을 불러오는 중이에요. 잠시 후 다시 눌러 주세요', 'Loading the game — please tap again in a moment', '正在加载游戏，请稍后再点一次', 'ゲームを読み込み中です。少し後にもう一度押してください'],
     sayGaja: ['🚀 가즈아!', '🚀 To the moon!', '🚀 冲啊！', '🚀 いけー！'],
     sayHelp: ['😭 살려줘', '😭 Save me', '😭 救命', '😭 助けて'],
@@ -4224,68 +4231,151 @@ window.__ML_SVG = function (name, cls, size) {
       }
     });
   }
-  /* v4.12.26 · 📷 섹터별 강도 공유 카드 — 1080px(432×2.5) 다크&골드 · 현재 탭(국장/미장 + 등락률순/거래대금순) 리스트 */
-  function sectorCardRows(mkt, sort, data) {
-    const items = (data && data.items) || [];
-    const big = items.filter((x) => x.big);
-    if (sort === 'tradingValue') return items.slice(0, 10);
-    const pool = big.length >= 12 ? big : items;
-    return pool.slice(0, 5).concat(pool.slice(-5).reverse());
+  /* v4.12.27 · 📷 섹터별 강도 공유 카드 — 1080px(432×2.5) 다크&골드 · 한 장 통합
+     · 제목은 현재 시장만(국장 섹터별 강도 / 미장 섹터별 강도) — '국장·미장 … · 국장' 중복 제거
+     · 위: 등락률순 — 상승 상위 5 + 하락 하위 5(서버 실제 순위 1~5 · 74~78 …)
+     · 아래: 거래대금순 TOP 5(거래대금 메인 · 등락률 보조)
+     · 하단 푸터: 헤더 시각과 중복되는 날짜·시각 제거, marketlive.kr 주소만 중앙 정렬(테두리 겹침 없음) */
+  function sectorCardRank(r, idx) {
+    const n = isNum(r && r.rank) ? Math.round(r.rank) : 0;
+    return n > 0 ? n : idx + 1;
   }
   function sectorCardCanvas(o) {
     const mkt = o.mkt === 'us' ? 'us' : 'kr';
-    const sort = o.sort === 'tradingValue' ? 'tradingValue' : 'changeRate';
-    const data = o.data || {};
-    const items = data.items || [];
-    const rows = sectorCardRows(mkt, sort, data).slice(0, 10);
-    const W = 432, PAD = 22, inner = W - PAD * 2, ROW = 48;
-    const topH = 132, H = topH + rows.length * ROW + 76;
+    const changeItems0 = (o.change && o.change.items) || [];
+    const valueItems0 = (o.value && o.value.items) || [];
+    let changeItems = changeItems0.slice();
+    let valueItems = valueItems0.slice();
+    /* 한쪽 조회가 실패해도 가진 데이터로 나머지 섹션을 직접 정렬해 카드가 비지 않게 한다 */
+    if (!changeItems.length && valueItems.length) {
+      changeItems = valueItems.slice().sort((a, b) => (num(b.pct) - num(a.pct)) || (num(b.value) - num(a.value)));
+    }
+    if (!valueItems.length && changeItems.length) {
+      valueItems = changeItems.slice().sort((a, b) => (num(b.value) - num(a.value)) || (num(b.pct) - num(a.pct)));
+    }
+    if (!changeItems.length) return null;
+    const bigOnly = !!o.bigOnly;
+    const bigC = changeItems.filter((x) => x.big);
+    const pctPool = bigOnly ? bigC : (bigC.length >= 12 ? bigC : changeItems);
+    const topN = Math.min(5, pctPool.length);
+    const top5 = pctPool.slice(0, topN);
+    const botN = Math.min(5, Math.max(0, pctPool.length - topN));
+    const bottom5 = botN ? pctPool.slice(-botN).reverse() : [];
+    const valPool = bigOnly ? valueItems.filter((x) => x.big) : valueItems;
+    const val5 = valPool.slice(0, 5);
+
+    const W = 432, PAD = 22, inner = W - PAD * 2;
+    const ROW = 42, TOP_H = 114, SEC_H = 28, GRP_H = 19, GAP_H = 10, FOOT_H = 46;
+    const H = TOP_H + SEC_H
+      + (top5.length ? GRP_H + top5.length * ROW : 0)
+      + (bottom5.length ? GRP_H + bottom5.length * ROW : 0)
+      + GAP_H + SEC_H + val5.length * ROW + FOOT_H;
     const { cv, g } = capBase(W, H);
     const at = o.at || Date.now();
     capBrandRow(g, W, PAD, 38, kstStamp(at));
     /* 캔버스는 국기 이모지(🇰🇷)가 'KR' 박스로 그려질 수 있어 제거하고 글자만 쓴다 */
     const mktTxt = String(mkt === 'kr' ? T('rkMktKr') : T('rkMktUs')).replace(/\uD83C[\uDDE6-\uDDFF]/g, '').replace(/\s+/g, ' ').trim();
-    capGoldTitle(g, '🏭 ' + T('ssTitle') + ' · ' + mktTxt, PAD, 76, 22, inner - 12);
+    const title = '🏭 ' + T('ssCapTitle', { m: mktTxt });
+    capGoldTitle(g, title, PAD, 76, 22, inner - 12);
     g.fillStyle = '#b9a982'; g.font = '700 10.5px ' + FONT; g.textAlign = 'left';
-    const sub = (sort === 'tradingValue' ? T('ssSortVal') : T('ssSortPct')) + ' · ' + T('ssNote') + ' · ' + items.length + (mkt === 'kr' ? '개 업종' : ' sectors');
+    const sub = T('ssNote') + ' · ' + T(mkt === 'kr' ? 'ssCapCountKr' : 'ssCapCountUs', { n: changeItems.length });
     g.fillText(sjFit(g, sub, inner - 4, 10.5, 700, 8).text, PAD, 96);
     g.strokeStyle = 'rgba(245,196,81,0.22)'; g.lineWidth = 1;
-    g.beginPath(); g.moveTo(PAD, 110); g.lineTo(W - PAD, 110); g.stroke();
-    const lines = ['🏭 ' + T('ssTitle') + ' · ' + mktTxt + ' · ' + (sort === 'tradingValue' ? T('ssSortVal') : T('ssSortPct'))];
-    const y0 = topH;
-    rows.forEach((r, i) => {
-      const yT = y0 + i * ROW;
+    g.beginPath(); g.moveTo(PAD, 108); g.lineTo(W - PAD, 108); g.stroke();
+
+    const lines = [title + ' · ' + kstStamp(at)];
+    let y = TOP_H;
+
+    function secBar(label) {
+      capRound(g, PAD, y + 7, 4, 13, 2); g.fillStyle = '#f1c45a'; g.fill();
+      g.textAlign = 'left'; g.fillStyle = '#f1c45a'; g.font = '850 13.5px ' + FONT;
+      g.fillText(label, PAD + 11, y + 18);
+      g.strokeStyle = 'rgba(245,196,81,0.16)'; g.lineWidth = 1;
+      g.beginPath(); g.moveTo(PAD, y + SEC_H - 2); g.lineTo(W - PAD, y + SEC_H - 2); g.stroke();
+      y += SEC_H;
+    }
+    function grpBar(label, up) {
+      const col = up ? CAP_UP : CAP_DOWN;
+      const txt = (up ? '▲ ' : '▼ ') + label;
+      g.textAlign = 'left'; g.fillStyle = col; g.font = '800 11px ' + FONT;
+      g.fillText(txt, PAD + 4, y + 13);
+      const tw = g.measureText(txt).width;
+      g.strokeStyle = up ? 'rgba(255,93,108,0.30)' : 'rgba(91,157,255,0.30)'; g.lineWidth = 1;
+      g.beginPath(); g.moveTo(PAD + 4 + tw + 8, y + 9); g.lineTo(W - PAD, y + 9); g.stroke();
+      y += GRP_H;
+    }
+    let rowIdx = 0;
+    function row(r, mode) {
+      const yT = y;
       const pct = isNum(r.pct) ? r.pct : NaN;
       const dir = dirOf(pct);
-      if (i % 2 === 0) { capRound(g, PAD - 7, yT + 1, inner + 14, ROW - 2, 8); g.fillStyle = 'rgba(245,196,81,0.035)'; g.fill(); }
-      /* 순위 */
-      if (i < 3) {
-        g.beginPath(); g.arc(PAD + 9, yT + 24, 10, 0, Math.PI * 2);
-        g.fillStyle = i === 0 ? 'rgba(245,196,81,0.95)' : i === 1 ? 'rgba(211,214,222,0.9)' : 'rgba(201,140,84,0.9)'; g.fill();
-        g.fillStyle = '#1a1206'; g.font = '900 11px ' + FONT; g.textAlign = 'center';
-        g.fillText(String(i + 1), PAD + 9, yT + 28);
+      if (rowIdx % 2 === 0) { capRound(g, PAD - 7, yT + 1, inner + 14, ROW - 2, 8); g.fillStyle = 'rgba(245,196,81,0.035)'; g.fill(); }
+      /* 실제 순위 — 1~5, 74~78 등 서버 순위 그대로 */
+      const rk = sectorCardRank(r, rowIdx);
+      const cx = PAD + 11, cy = yT + ROW / 2;
+      if (rk <= 3) {
+        g.beginPath(); g.arc(cx, cy, 10, 0, Math.PI * 2);
+        g.fillStyle = rk === 1 ? 'rgba(245,196,81,0.95)' : rk === 2 ? 'rgba(211,214,222,0.9)' : 'rgba(201,140,84,0.9)'; g.fill();
+        g.fillStyle = '#1a1206'; g.font = '900 ' + (rk >= 10 ? 9.5 : 11) + 'px ' + FONT; g.textAlign = 'center';
+        g.fillText(String(rk), cx, cy + 3.8);
       } else {
-        g.fillStyle = '#8a7a57'; g.font = '800 11px ' + FONT; g.textAlign = 'center';
-        g.fillText(String(i + 1), PAD + 9, yT + 28);
+        g.fillStyle = rk >= 10 ? '#9a8b68' : '#8a7a57'; g.font = '800 10.5px ' + FONT; g.textAlign = 'center';
+        g.fillText(String(rk), cx, cy + 3.6);
       }
       /* 섹터명 · 대장주 1위 */
       g.textAlign = 'left'; g.fillStyle = '#f6eedc'; g.font = '800 13px ' + FONT;
-      const nm = sjFit(g, String(r.name || ''), 200, 13, 800, 9);
-      g.fillText(nm.text, PAD + 26, yT + 19);
+      g.fillText(sjFit(g, String(r.name || ''), 232, 13, 800, 9.5).text, PAD + 28, yT + 18);
       const ld = (r.leaders && r.leaders.val && r.leaders.val[0]) || null;
       const subTxt = ld ? (T('ssLeader1') + ' ' + ld.name) : T('ssLeadersNone');
       g.fillStyle = '#b9a982'; g.font = '700 9px ' + FONT;
-      g.fillText(sjFit(g, subTxt, 200, 9, 700, 7).text, PAD + 26, yT + 34);
-      /* 등락률 · 거래대금(원화/달러) */
-      g.textAlign = 'right'; g.fillStyle = dir === 'up' ? CAP_UP : dir === 'down' ? CAP_DOWN : '#98a3b6'; g.font = '850 13px ' + FONT;
-      g.fillText(fmtPct(pct), W - PAD, yT + 20);
-      g.fillStyle = '#b9a982'; g.font = '700 10px ' + FONT;
-      g.fillText(sectorValTxt(mkt, r.value), W - PAD, yT + 35);
-      lines.push((i + 1) + '. ' + r.name + ' ' + fmtPct(pct) + ' · ' + sectorValTxt(mkt, r.value) + (ld ? ' · ' + ld.name : ''));
-    });
-    capFooter(g, W, PAD, H - 24);
-    lines.push('— ' + T('brand') + ' · marketlive.kr');
-    return { cv, name: 'market-live-sector-' + mkt + '-' + (sort === 'tradingValue' ? 'value' : 'pct') + '-' + kstYmdCompact() + '-' + kstHM().replace(':', '') + '.png', text: lines.join('\n') };
+      g.fillText(sjFit(g, subTxt, 232, 9.5, 700, 7).text, PAD + 28, yT + 33);
+      /* 우측 — 등락률순: 등락률 메인 + 거래대금 보조 · 거래대금순: 거래대금 메인 + 등락률 보조 */
+      g.textAlign = 'right';
+      if (mode === 'value') {
+        g.fillStyle = '#f1c45a'; g.font = '850 12.5px ' + FONT;
+        g.fillText(sectorValTxt(mkt, r.value), W - PAD, yT + 18);
+        g.fillStyle = dir === 'up' ? CAP_UP : dir === 'down' ? CAP_DOWN : '#98a3b6'; g.font = '800 10px ' + FONT;
+        g.fillText(fmtPct(pct), W - PAD, yT + 33);
+      } else {
+        g.fillStyle = dir === 'up' ? CAP_UP : dir === 'down' ? CAP_DOWN : '#98a3b6'; g.font = '850 13px ' + FONT;
+        g.fillText(fmtPct(pct), W - PAD, yT + 18);
+        g.fillStyle = '#b9a982'; g.font = '700 9.5px ' + FONT;
+        g.fillText(sectorValTxt(mkt, r.value), W - PAD, yT + 33);
+      }
+      g.textAlign = 'left';
+      lines.push(rk + '. ' + r.name + ' ' + fmtPct(pct) + ' · ' + sectorValTxt(mkt, r.value) + (ld ? ' · ' + ld.name : ''));
+      y += ROW;
+      rowIdx++;
+    }
+
+    secBar(T('ssSortPct'));
+    lines.push('[' + T('ssSortPct') + ']');
+    if (top5.length) { lines.push('▲ ' + T('ssCapTop5')); grpBar(T('ssCapTop5'), true); top5.forEach((r) => row(r, 'pct')); }
+    if (bottom5.length) { lines.push('▼ ' + T('ssCapBottom5')); grpBar(T('ssCapBottom5'), false); bottom5.forEach((r) => row(r, 'pct')); }
+    y += GAP_H;
+    secBar(T('ssCapVal5'));
+    lines.push('[' + T('ssCapVal5') + ']');
+    val5.forEach((r) => row(r, 'value'));
+
+    /* v4.12.27 · 푸터 — 우측 상단 헤더의 시각과 중복되는 날짜·시각 삭제, 주소만 중앙 정렬(테두리 겹침 없음) */
+    const fy = H - FOOT_H;
+    g.strokeStyle = 'rgba(245,196,81,0.18)'; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(PAD, fy + 2); g.lineTo(W - PAD, fy + 2); g.stroke();
+    g.textAlign = 'center'; g.fillStyle = '#f0c35a'; g.font = '850 13px ' + FONT;
+    g.fillText('marketlive.kr', W / 2, fy + 28);
+    g.textAlign = 'left';
+    lines.push('— marketlive.kr');
+    return { cv, name: 'market-live-sector-' + mkt + '-' + kstYmdCompact() + '-' + kstHM().replace(':', '') + '.png', text: lines.join('\n') };
+  }
+  /* v4.12.27 · 공유 카드는 등락률순·거래대금순 데이터가 둘 다 필요 — 캐시(30초 메모리) 우선, 없으면 캡처 시 함께 조회 */
+  async function sectorCardBoth(mkt, curData, curSort) {
+    let change = curSort === 'changeRate' ? curData : null;
+    let value = curSort === 'tradingValue' ? curData : null;
+    const jobs = [];
+    if (!change) jobs.push(cached('sectors_' + mkt + '_changeRate', 30e3, () => sectorsFetch(mkt, 'changeRate')).then((d) => { change = d; }).catch(() => {}));
+    if (!value) jobs.push(cached('sectors_' + mkt + '_tradingValue', 30e3, () => sectorsFetch(mkt, 'tradingValue')).then((d) => { value = d; }).catch(() => {}));
+    if (jobs.length) await Promise.all(jobs);
+    return { change, value };
   }
   function mountSectorStrength(container, ctx) {
     if (ctx) setCtx(ctx);
@@ -4364,12 +4454,20 @@ window.__ML_SVG = function (name, cls, size) {
       sort = s; syncTabs(); load(false);
     }));
     root.querySelector('.w480-mini').addEventListener('click', () => load(true));
-    /* v4.12.26 · 📷 섹터별 강도 캡처 — 현재 탭(국장/미장 + 등락률순/거래대금순) 리스트를 1080px 공유 카드로 */
+    /* v4.12.27 · 📷 섹터별 강도 캡처 — 등락률순(상승 5·하락 5) + 거래대금순 TOP 5 한 장 통합(현재 시장만) */
     const ssCapBtn = root.querySelector('#ssCapBtn');
-    if (ssCapBtn) ssCapBtn.addEventListener('click', () => {
+    if (ssCapBtn) ssCapBtn.addEventListener('click', async () => {
       if (!curData || !curData.items || !curData.items.length) { toast(T('ssEmpty')); return; }
-      const out = sectorCardCanvas({ mkt, sort, data: curData, at: Date.now() });
-      openWidgetCap(out.cv, out.name, out.text);
+      if (ssCapBtn.dataset.busy) return;
+      ssCapBtn.dataset.busy = '1';
+      const cm = mkt, cs = sort, cd = curData;
+      try {
+        const both = await sectorCardBoth(cm, cd, cs);
+        if (mkt !== cm) return;   /* 조회 중 탭이 바뀌면 취소 */
+        const out = sectorCardCanvas({ mkt: cm, change: both.change, value: both.value, at: Date.now() });
+        if (!out) { toast(T('ssEmpty')); return; }
+        openWidgetCap(out.cv, out.name, out.text);
+      } finally { delete ssCapBtn.dataset.busy; }
     });
     moreBtn.addEventListener('click', () => openSectorAll(mkt, sort));
     syncTabs();
@@ -4409,7 +4507,7 @@ window.__ML_SVG = function (name, cls, size) {
     let filt = 'all';
     let data = null;
     let seq = 0;
-    /* v4.12.26 · 📷 전체 섹터 모달 헤더에도 같은 캡처 버튼 — 현재 필터의 상위 10개 섹터를 1080px 카드로 */
+    /* v4.12.27 · 📷 전체 섹터 모달 헤더에도 같은 캡처 버튼 — 현재 시장·필터(전체/주요만)의 통합 카드 */
     const ssHd = m.el.querySelector('.w480-modal-hd');
     if (ssHd) {
       const capBtn = document.createElement('button');
@@ -4417,12 +4515,18 @@ window.__ML_SVG = function (name, cls, size) {
       capBtn.innerHTML = ICO('cam', '', 16);
       capBtn.setAttribute('aria-label', T('ssCapAria')); capBtn.title = T('ssCapAria');
       ssHd.insertBefore(capBtn, ssHd.querySelector('.w480-modal-x'));
-      capBtn.addEventListener('click', () => {
-        const items = (data && data.items) || [];
-        const list = filt === 'big' ? items.filter((x) => x.big) : items;
-        if (!list.length) { toast(T('ssEmpty')); return; }
-        const out = sectorCardCanvas({ mkt, sort, data: { items: list }, at: Date.now() });
-        openWidgetCap(out.cv, out.name, out.text);
+      capBtn.addEventListener('click', async () => {
+        const base = data;
+        if (!base || !base.items || !base.items.length) { toast(T('ssEmpty')); return; }
+        if (capBtn.dataset.busy) return;
+        capBtn.dataset.busy = '1';
+        const cm = mkt, cs = sort, filtBig = filt === 'big';
+        try {
+          const both = await sectorCardBoth(cm, base, cs);
+          const out = sectorCardCanvas({ mkt: cm, change: both.change, value: both.value, bigOnly: filtBig, at: Date.now() });
+          if (!out) { toast(T('ssEmpty')); return; }
+          openWidgetCap(out.cv, out.name, out.text);
+        } finally { delete capBtn.dataset.busy; }
       });
     }
     bindSectorList(listEl, () => m.close());
@@ -5228,13 +5332,16 @@ window.__ML_SVG = function (name, cls, size) {
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.12.26';
+  const NOTICE_LATEST = '4.12.27';
   const NOTICE_LS = 'ml.noticeReadVer';
   /* v4.12.23 · 📢 공지사항 대정비(사용자 요청) — 사소한 수정·개발 용어는 다 빼고,
      일반 이용자가 체감하는 굵직한 소식 5건만 짧고 쉽게 4개국어 [한국어, English, 中文, 日本語] */
   const NOTICES = [
+    { ver: "v4.12.27", date: "2026.12.22", t: ["🏭 섹터별 강도 공유 카드 한 장에 · 🧠 성향 테스트 8문항", "🏭 Sector strength in one card · 🧠 8-question investor test", "🏭 一图看全板块强度 · 🧠 性格测试8题", "🏭 セクター強度を1枚に・🧠 診断8問"], it: [
+      ["섹터별 강도 📷 공유 카드가 한 장으로 정리됐어요. 국장·미장 제목을 깔끔하게 구분하고, 위에는 등락률순(상승 상위 5·하락 하위 5), 아래에는 거래대금순 TOP 5를 이어 붙여 한 장으로 시장 전체 흐름을 볼 수 있어요. 맨 아래 주소도 marketlive.kr만 남겼어요. 🧠 K-개미 투자 성향 테스트의 문항 수도 실제와 같은 8문항으로 고쳤어요.", "The sector strength 📷 share card now fits on one page. The title shows only the market you picked, the top half lists the 5 biggest gainers and 5 biggest losers by change, and the bottom half adds the top 5 by turnover, so the whole market is visible in one share. The footer now shows only marketlive.kr. The K-Ant investor type test also correctly says 8 questions.", "板块强度 📷 分享卡片现在一页看全。标题只显示所选市场，上半部分按涨跌幅列出涨幅前5和跌幅前5，下半部分接上成交额 TOP 5，一张图就能看清整个市场；底部只保留 marketlive.kr。K-蚂蚁投资性格测试的题数也更正为8题。", "セクター強度の📷共有カードが1枚にまとまりました。タイトルは選んだ市場だけ、上段は騰落率順（上昇上位5・下落下位5）、下段は売買代金順 TOP 5 を続けて、1枚で市場全体の流れが見えます。一番下は marketlive.kr だけに整理しました。K-アリ投資タイプ診断も実際と同じ8問に直しました。"],
+    ] },
     { ver: "v4.12.26", date: "2026.12.22", t: ["🍀 투자 명언 뽑기 · 🧠 K-개미 투자 성향 테스트 · 📷 섹터별 강도 캡처", "🍀 Investing quote draw · 🧠 K-Ant investor type test · 📷 Sector strength capture", "🍀 投资名言抽卡 · 🧠 K-蚂蚁投资性格测试 · 📷 板块强度截图", "🍀 投資格言ガチャ・🧠 K-アリ投資タイプ診断・📷 セクター強度キャプチャ"], it: [
-      ["개미놀이터에 미니게임 두 가지가 새로 들어왔어요. 🍀 오늘의 투자 명언 뽑기(포켓몬 TCG 3등급 카드 · 하루 1회 무료)와 🧠 K-개미 투자 성향 테스트(12문항 · 8가지 유형)를 해 보고 결과 카드를 바로 공유해 보세요. 홈의 🏭 섹터별 강도 카드와 전체 보기에서도 📷 버튼으로 지금 보고 있는 국장·미장 섹터 순위를 이미지로 저장할 수 있고, 히트맵 타일 크기는 반도체 쏠림 없이 골고루 보이게 다듬었어요. 공유 기사 주소도 marketlive.kr/네자리로 더 짧아졌어요.", "Two new minigames are in the Ant Arcade: 🍀 Daily investing quote draw (three Pokémon TCG-style grades, one free draw a day) and 🧠 the K-Ant investor type test (12 questions, 8 types), with a result card you can share right away. The Home 🏭 Sector strength card and its full list now have a 📷 capture button for the KR/US sector ranking you are viewing, and heatmap tile sizes are gently balanced so semiconductors no longer dominate. Shared article links are now shorter too: marketlive.kr/four characters.", "蚂蚁乐园新增两款小游戏：🍀 每日投资名言抽卡（宝可梦TCG三档卡·每日免费1次）和 🧠 K-蚂蚁投资性格测试（12题·8种类型），还能直接分享结果卡。首页的 🏭 板块强度卡片和全部列表也加上了 📷 截图按钮，可把正在看的韩股·美股板块排名保存成图片；热力图格子大小也做了柔化，半导体不再一家独大。分享文章地址缩短为 marketlive.kr/四位字符。", "アリ遊園地にミニゲームが2つ加わりました。🍀 今日の投資格言ガチャ（ポケモンTCG風3段階カード・1日1回無料）と 🧠 K-アリ投資タイプ診断（12問・8タイプ）で、結果カードをそのまま共有できます。ホームの 🏭 セクター強度カードと全体表示にも 📷 ボタンを付け、いま見ている韓国・米国セクター順位を画像として保存できるようにしました。ヒートマップのタイルサイズも半導体に偏らないようやわらかく調整しています。共有記事のアドレスも marketlive.kr/4文字 に短くなりました。"],
+      ["개미놀이터에 미니게임 두 가지가 새로 들어왔어요. 🍀 오늘의 투자 명언 뽑기(포켓몬 TCG 3등급 카드 · 하루 1회 무료)와 🧠 K-개미 투자 성향 테스트(8문항 · 8가지 유형)를 해 보고 결과 카드를 바로 공유해 보세요. 홈의 🏭 섹터별 강도 카드와 전체 보기에서도 📷 버튼으로 지금 보고 있는 국장·미장 섹터 순위를 이미지로 저장할 수 있고, 히트맵 타일 크기는 반도체 쏠림 없이 골고루 보이게 다듬었어요. 공유 기사 주소도 marketlive.kr/네자리로 더 짧아졌어요.", "Two new minigames are in the Ant Arcade: 🍀 Daily investing quote draw (three Pokémon TCG-style grades, one free draw a day) and 🧠 the K-Ant investor type test (8 questions, 8 types), with a result card you can share right away. The Home 🏭 Sector strength card and its full list now have a 📷 capture button for the KR/US sector ranking you are viewing, and heatmap tile sizes are gently balanced so semiconductors no longer dominate. Shared article links are now shorter too: marketlive.kr/four characters.", "蚂蚁乐园新增两款小游戏：🍀 每日投资名言抽卡（宝可梦TCG三档卡·每日免费1次）和 🧠 K-蚂蚁投资性格测试（8题·8种类型），还能直接分享结果卡。首页的 🏭 板块强度卡片和全部列表也加上了 📷 截图按钮，可把正在看的韩股·美股板块排名保存成图片；热力图格子大小也做了柔化，半导体不再一家独大。分享文章地址缩短为 marketlive.kr/四位字符。", "アリ遊園地にミニゲームが2つ加わりました。🍀 今日の投資格言ガチャ（ポケモンTCG風3段階カード・1日1回無料）と 🧠 K-アリ投資タイプ診断（8問・8タイプ）で、結果カードをそのまま共有できます。ホームの 🏭 セクター強度カードと全体表示にも 📷 ボタンを付け、いま見ている韓国・米国セクター順位を画像として保存できるようにしました。ヒートマップのタイルサイズも半導体に偏らないようやわらかく調整しています。共有記事のアドレスも marketlive.kr/4文字 に短くなりました。"],
     ] },
     { ver: "v4.12.25", date: "2026.12.22", t: ["🔥 국장·미장 TOP 10 · 🏭 섹터별 강도 · 🗺️ 국장·미장 세부 히트맵", "🔥 KR·US TOP 10 · 🏭 Sector strength · 🗺️ KR & US heatmaps", "🔥 韩股·美股 TOP 10 · 🏭 板块强度 · 🗺️ 韩股·美股详细热力图", "🔥 韓国・米国 TOP 10・🏭 セクター強度・🗺️ 韓国・米国ヒートマップ"], it: [
       ["홈의 랭킹을 🇰🇷 국장 / 🇺🇸 미장으로 바꿔 볼 수 있어요. 미장은 급등·하락·거래대금 TOP 10에 시간외 등락과 원화 거래대금도 함께 보여줘요. 새로 생긴 ‘섹터별 강도’ 카드에서는 국장 78개 업종·미장 138개 섹터를 등락률순·거래대금순으로 보고, 누르면 대장주 TOP 3가 펼쳐져요. 히트맵도 국장·미장 모두 12개 업종·최대 144종목으로 더 세밀해졌어요.", "Switch the Home ranking between 🇰🇷 KR and 🇺🇸 US. The US tab covers gainers, losers and turnover TOP 10, with after-hours moves and KRW turnover. The new ‘Sector strength’ card sorts 78 Korean industries and 138 US sectors by change or turnover; tap one to expand its top 3 leaders. Both KR and US heatmaps are now finer, with 12 sectors and up to 144 stocks.", "首页排名可在 🇰🇷 韩股 / 🇺🇸 美股之间切换。美股包括涨幅、跌幅、成交额 TOP 10，并显示盘后涨跌和韩元成交额。新增的“板块强度”卡片可按涨跌幅或成交额查看韩国78个行业、美国138个板块，点击即可展开龙头股 TOP 3。韩股与美股热力图也细化为12个行业、最多144只股票。", "ホームのランキングを 🇰🇷 韓国 / 🇺🇸 米国で切り替えられます。米国は上昇・下落・売買代金 TOP 10 に時間外の騰落率とウォン換算の売買代金も表示。新しく加わった「セクター強度」カードでは韓国78業種・米国138セクターを騰落率順／売買代金順で見られ、押すと先頭3銘柄が開きます。ヒートマップは韓国・米国とも12業種・最大144銘柄に細かくなりました。"],

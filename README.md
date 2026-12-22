@@ -18,10 +18,21 @@
 ![캡처 — 상세 차트(1080px PNG)](screenshots/v423-cap-chart.png)
 ![캡처 공유 모달](screenshots/v423-modal-390x844.png)
 
+## v4.12.27 🏭 섹터별 강도 공유 카드 통합 · 🧠 성향 테스트 8문항 정정 (2026-12-22)
+
+![v4.12.27 라이브 — 국장 섹터별 강도 공유 카드(등락률순 상승 5·하락 5 + 거래대금순 TOP 5 한 장)](screenshots/v41227-live-sector-cap-kr.png)
+![v4.12.27 라이브 — 미장 섹터별 강도 공유 카드](screenshots/v41227-live-sector-cap-us.png)
+![v4.12.27 라이브 — 개미놀이터 K-개미 투자 성향 테스트 8문항 표기](screenshots/v41227-live-arcade.png)
+
+- **① 📷 섹터별 강도 공유 카드 한 장 통합 (`sectorCardCanvas` · `v480_widgets.js`)**: 제목 중복(`국장·미장 섹터별 강도 · 국장`) 제거 → 현재 시장만 **`국장 섹터별 강도`** / **`미장 섹터별 강도`**. 위 섹션 **등락률순** — `상승 상위 5` + `하락 하위 5` 구분선과 서버 실제 순위(1~5 · 74~78 …), 아래 섹션 **거래대금순 TOP 5**(거래대금 메인 · 등락률 보조). 캡처 시 `/sectors/{mkt}?sort=changeRate` · `?sort=tradingValue` 를 함께 조회(30초 메모리 캐시 우선 · 한쪽 실패 시 가진 데이터로 정렬 폴백). 하단 푸터는 중복 날짜·시각 삭제하고 **`marketlive.kr`** 주소만 중앙 정렬(테두리 겹침 없음). 홈 섹터 카드 · 전체 섹터 모달(전체/주요만 필터 반영) 공통.
+- **② 🧠 개미놀이터 `K-개미 투자 성향 테스트` 부제 1글자 오타 수정**: `12문항` → **`8문항`**(4개국어 동시 수정 · v4.12.26 공지·README 표기도 정정).
+- **버전 4.12.27** — app.js v4.12.27 · v480_widgets.js 4.12.27 · v483_report.js 4.12.27 · sw.js `ml-v4.12.27` · HTML/manifest `?v=4.12.27` · **워커 v1.9.31 무변경**.
+- **검수 `tests/verify_v41227.py`** — 로컬/라이브 · JS 예외 0 · 라이브 캡처 3종(`v41227-live-sector-cap-kr.png` · `v41227-live-sector-cap-us.png` · `v41227-live-arcade.png`).
+
 ## v4.12.26 🍀 오늘의 투자 명언 뽑기 · 🧠 K-개미 투자 성향 테스트 · 🔗 4자리 공유 URL · 🔎 SEO 5종 + 스티어링 6건 (2026-12-22)
 
 - **① 🍀 오늘의 투자 명언 뽑기 (ml_quote_game.js v2.0.0)** — 개미놀이터 맨 위 「개미놀이터 미니게임」 카드 → 포켓몬 TCG 3등급(SSR·SR·R) 카드 모달 → 캡슐 오픈 → 명언 공개 → 1080px+ 공유 카드 PNG. `k16` 문구 = "1,000원짜리 쿠폰 받으려고 앱은 세 번 여는데, 손절 버튼은 평생 못 누른다."
-- **② 🧠 K-개미 투자 성향 테스트 (ml_invest_mbti.js)** — 12문항·8유형 · 결과 카드 PNG(1080px+) · `window.openInvestMbti()`.
+- **② 🧠 K-개미 투자 성향 테스트 (ml_invest_mbti.js)** — 8문항·8유형 · 결과 카드 PNG(1080px+) · `window.openInvestMbti()`.
 - **③ 🔗 공유 기사 4자리 주소** — `POST /s` → `https://marketlive.kr/{4자리}` (영소문자+숫자 · 예약어 44종 회피 · salt 재시도 + 무작위 폴백 · 같은 URL 재사용) · 기존 6자리(`/uxpfhu`·`s.marketlive.kr/{6자리}`) 하위호환 유지 · `marketlive-short-route` 위임 실측 · 워커 **v1.9.31 / site 4.12.26**.
 - **④ 🔎 SEO 5종** — canonical `https://marketlive.kr/` 고정 · hreflang ko/en/ja/zh/x-default 상호 일치 확인 · JSON-LD Organization/WebSite `alternateName` 에 `마켓 라이브`·`MarketLive` · 메인 정적 소개 푸터(`#siteFoot`, `<noscript>` 포함) + `/about.html` 링크 · `sitemap.xml` lastmod `2026-12-22` · `chartlive.github.io` → `marketlive.kr` 301 + 호스트 리다이렉트 스크립트 · 홈 첫 진입 주소 정규화(`?nav=home`·`#home` 제거).
 - **스티어링** — 🗺️ 국장·미장 히트맵 면적 `시총^0.55` 완만 조정 + 섹터 상한 36% + 범례 `(면적 = 시가총액 기반 완만 조정)` · 국장 타일 라벨 한글 종목명 메인(등락률 → 큰 타일만 코드 작게) · 🏅 시안 A 골드 세그먼트 탭(`.w480-seg`·`.heat-seg`·`.seg`) · 📷 섹터별 강도 캡처 카드(카드 헤더 + 전체 모달) · 📷 AI 대화 캡처 컴팩트(질문+본문+출처 1줄) · 🌤️ 날씨 3×3 요약 칩 여유 · 🤖 AI 컴팩트 답변(종목: 한 줄 결론 → 핵심 3줄 불릿 → 리스크 1줄 · 180~260자) · 국장 히트맵 시총 대표주 누락 보완(삼성전자·SK하이닉스).
