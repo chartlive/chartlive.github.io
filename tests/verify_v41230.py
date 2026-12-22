@@ -648,7 +648,7 @@ async def draw_checks(pg, tag, env):
     await pg.mouse.move(3, 3)
     await pg.wait_for_timeout(300)
     # 캡처용 — 탭으로 핀된 크로스헤어 툴팁만 잠시 닫아 선과 핸들 해제 상태가 깔끔히 보이게
-    await pg.evaluate("() => { try { CH.pinned = false; CH.hover = null; scheduleDraw(); } catch (_) {} }")
+    await pg.evaluate("() => { try { CH.pinned = false; CH.hover = null; updateChartTip(); scheduleDraw(); } catch (_) {} }")
     await pg.wait_for_timeout(350)
     await dismiss_transient(pg)
     if env and not env.endswith("pc"):
