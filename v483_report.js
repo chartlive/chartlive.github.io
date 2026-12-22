@@ -9,7 +9,7 @@
    ══════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '4.12.30';
+  var VERSION = '4.12.31';
   var ICO = function (n, c, s) { return window.__ML_SVG ? window.__ML_SVG(n, c, s) : ''; };
   var WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
   var DEEPLINK = 'https://marketlive.kr/?nav=report';
@@ -21,7 +21,7 @@
     pre:     { label: '국장 장전', icon: '🌅', market: 'kr', short: '국장장전', at: '평일 08:25', color: '#f59e0b' },
     noon:    { label: '국장 오전', icon: '☀️', market: 'kr', short: '국장오전', at: '평일 11:30', color: '#fbbf24' },
     pm:      { label: '국장 오후', icon: '⚡', market: 'kr', short: '국장오후', at: '평일 13:30', color: '#c084fc' },
-    close:   { label: '국장 마감', icon: '🌇', market: 'kr', short: '국장마감', at: '평일 15:40', color: '#6d5efc' },
+    close:   { label: '국장 마감', icon: '🌇', market: 'kr', short: '국장마감', at: '평일 15:50', color: '#6d5efc' },
     uspre:   { label: '미장 장전', icon: '🌙', market: 'us', short: '미장장전', at: '한국 22:30 (서머 21:30)', color: '#0ea5e9' },
     us1:     { label: '미장 전반', icon: '🌃', market: 'us', short: '미장전반', at: '한국 01:30 (서머 00:30)', color: '#2563eb' },
     us2:     { label: '미장 후반', icon: '🔥', market: 'us', short: '미장후반', at: '한국 04:00 (서머 03:00)', color: '#ef4444' },

@@ -82,7 +82,7 @@ window.__ML_SVG = function (name, cls, size) {
 (function () {
   'use strict';
 
-  const VERSION = '4.12.30';
+  const VERSION = '4.12.31';
   const ICO = (n, c, s) => window.__ML_SVG(n, c, s);
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
@@ -1055,11 +1055,14 @@ window.__ML_SVG = function (name, cls, size) {
     miniGame: ['미니게임', 'Minigame', '小游戏', 'ミニゲーム'],
     /* v4.12.26 · 🎮 개미놀이터 미니게임 2종 — 🍀 오늘의 투자 명언 뽑기(TCG) · 🧠 K-개미 투자 성향 테스트 */
     mgTitle: ['개미놀이터 미니게임', 'Ant Arcade minigames', '蚂蚁乐园小游戏', 'アリ遊園地ミニゲーム'],
-    mgSub: ['오늘의 투자 명언 뽑기 · K-개미 투자 성향 테스트', 'Daily investing quote draw · K-Ant investor type test', '今日投资名言抽卡 · K-蚂蚁投资性格测试', '今日の投資格言ガチャ・K-アリ投資タイプ診断'],
+    mgSub: ['오늘의 투자 명언 뽑기 · K-개미 투자 성향 테스트 · 로또 번호 뽑기', 'Daily investing quote draw · K-Ant investor type test · Lotto number draw', '今日投资名言抽卡 · K-蚂蚁投资性格测试 · 彩票号码抽取', '今日の投資格言ガチャ・K-アリ投資タイプ診断・ロト番号抽選'],
     mgQuoteTtl: ['오늘의 투자 명언 뽑기', 'Daily investing quote draw', '今日投资名言抽卡', '今日の投資格言ガチャ'],
     mgQuoteSub: ['포켓몬 TCG 3등급 카드 · 하루 1회 무료 뽑기', 'Pokémon TCG-style 3 grades · 1 free draw a day', '宝可梦TCG三档卡 · 每日免费抽1次', 'ポケモンTCG風3段階カード・1日1回無料'],
     mgMbtiTtl: ['K-개미 투자 성향 테스트', 'K-Ant investor type test', 'K-蚂蚁投资性格测试', 'K-アリ投資タイプ診断'],
     mgMbtiSub: ['8문항 · 8가지 성향 · 결과 카드 공유', '8 questions · 8 types · share your card', '8题 · 8种类型 · 分享结果卡', '8問・8タイプ・結果カード共有'],
+    /* v4.12.31 · 🎱 로또 번호 뽑기 — ml_lotto_game.js 모듈 연동 */
+    mgLottoTtl: ['로또 번호 뽑기', 'Lotto number draw', '彩票号码抽取', 'ロト番号抽選'],
+    mgLottoSub: ['🎱 실사 추첨기 · 지난 회차·배출점·통계', '🎱 Draw machine · past rounds · stores · stats', '🎱 抽奖机 · 往期·销售点·统计', '🎱 抽選機・過去回・販売店・統計'],
     mgLoadFail: ['게임을 불러오는 중이에요. 잠시 후 다시 눌러 주세요', 'Loading the game — please tap again in a moment', '正在加载游戏，请稍后再点一次', 'ゲームを読み込み中です。少し後にもう一度押してください'],
     sayGaja: ['🚀 가즈아!', '🚀 To the moon!', '🚀 冲啊！', '🚀 いけー！'],
     sayHelp: ['😭 살려줘', '😭 Save me', '😭 救命', '😭 助けて'],
@@ -1591,18 +1594,19 @@ window.__ML_SVG = function (name, cls, size) {
   /* 🌊 한강 수온 — 워커 /hangang 1순위, 없으면 api.ivl.is 직접(CORS 열려 있음) */
   async function hangang() {
     const pre = cval('hangang', null);
-    if (pre && isNum(num(pre.temp)) && Date.now() - (pre.at || 0) < 120000) {
+    if (pre && isNum(num(pre.temp)) && num(pre.temp) > 0 && Date.now() - (pre.at || 0) < 120000) {
       return { temp: num(pre.temp), station: pre.station || '', time: pre.time || '', at: pre.at || Date.now(), src: 'ctx' };
     }
     try {
       const j = await jget(wurl('/hangang'), 9000);
       const d = (j && (j.data || j.poll || j)) || {};
       const temp = num(d.temp !== undefined ? d.temp : (d.temperature !== undefined ? d.temperature : d.waterTemp));
-      if (isNum(temp)) return { temp, station: d.station || d.location || d.place || '', time: d.time || d.observedAt || '', date: d.date || '', at: Date.now(), src: 'worker' };
+      /* v4.12.31 · 0.0℃ 는 결측(수온 못 읽음) — 소라 마감 검수 P2: 0을 진짜 온도처럼 보여주지 않는다 */
+      if (isNum(temp) && temp > 0) return { temp, station: d.station || d.location || d.place || '', time: d.time || d.observedAt || '', date: d.date || '', at: Date.now(), src: 'worker' };
     } catch (_) {}
     const j = await jget('https://api.ivl.is/hangangtemp/', 9000);
     const temp = num(j.temperature !== undefined ? j.temperature : j.temp);
-    if (!isNum(temp)) throw new Error('수온 없음');
+    if (!isNum(temp) || temp <= 0) throw new Error('수온 없음');
     return { temp, station: j.location || '', time: j.time || '', date: j.date || '', at: Date.now(), src: 'ivl' };
   }
 
@@ -3766,6 +3770,7 @@ window.__ML_SVG = function (name, cls, size) {
       } catch (_) {
         if (!alive) return;
         hg.classList.add('err');
+        hgTemp.textContent = '–';   /* v4.12.31 · 결측이면 0.0°C 대신 '–' (소라 마감 검수 P2) */
         hgSub.textContent = T('hgFail');
       }
     }
@@ -5376,11 +5381,14 @@ window.__ML_SVG = function (name, cls, size) {
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.12.30';
+  const NOTICE_LATEST = '4.12.31';
   const NOTICE_LS = 'ml.noticeReadVer';
   /* v4.12.23 · 📢 공지사항 대정비(사용자 요청) — 사소한 수정·개발 용어는 다 빼고,
      일반 이용자가 체감하는 굵직한 소식 5건만 짧고 쉽게 4개국어 [한국어, English, 中文, 日本語] */
   const NOTICES = [
+    { ver: "v4.12.31", date: "2026.12.22", t: ["🎱 로또 번호 뽑기 정식 오픈 · 📊 AI 공유 카드 수급 · 📈 추세선 확장 · 🛠️ 차트 첫 터치·시장 배지·수급 수정", "🎱 Lotto number draw is live · 📊 Investor flow on AI share card · 📈 More trend lines · 🛠️ Fixes: first-tap chart, market badges, flows", "🎱 彩票号码抽取正式上线 · 📊 AI分享卡投资者动向 · 📈 趋势线扩展 · 🛠️ 修复：图表首次点击、市场标识、供需", "🎱 ロト番号抽選が正式オープン・📊 AI共有カードに投資家別動向・📈 トレンドライン拡張・🛠️ チャート初回タップ・市場バッジ・需給の修正"], it: [
+      ["개미놀이터에 🎱 로또 번호 뽑기가 들어왔어요. 실사 추첨기에서 번호를 뽑고, 지난 회차 당첨번호·1·2등 배출점·통계까지 바로 확인할 수 있어요. 종목 AI 종합 분석 공유 카드에는 투자자별 매매동향(개인·외국인·기관)과 최근 5거래일 흐름, 세부 추세선이 함께 담겨요. 이수페타시스·에코프로처럼 시장 표시가 틀리던 문제는 국내 모든 종목의 상장 시장(KOSPI·KOSDAQ)이 정확히 나오도록 고쳤고, 종목을 처음 한 번 눌러 차트가 켜졌다 바로 꺼지던 문제도 해결했어요. 수급은 마감 직후 값이 움직이는 동안 '잠정'으로 표시하고, 국장 마감 리포트는 선물 마감 뒤인 15:50에 발행돼요. 가격 검증 중인 코인은 검색·상세에서도 경고하고, 한강 수온이 없을 땐 –로 보여주며, ETF 옆에는 괴리율을 붙였어요.", "🎱 Lotto number draw has arrived in Ant Arcade. Draw numbers with the realistic machine and check past winning numbers, 1st/2nd prize stores and statistics right away. The stock AI analysis share card now includes investor flows (retail · foreign · institutional), the last 5 sessions and extra trend lines. Market labels that were wrong (e.g. Isu Petasys, EcoPro) are fixed so every Korean stock shows its real listing market (KOSPI/KOSDAQ), and the bug where the first tap on a stock opened and instantly closed the chart is fixed. Flows stay marked 'provisional' while the source is still moving right after the close, and the Korean market close report is now published at 15:50 KST, after futures close. Coins under price review are flagged in search and detail too, Han River water temperature shows – when missing, and ETFs now label the NAV gap.", "蚂蚁游乐场上线 🎱 彩票号码抽取。用真实抽奖机抽取号码，还能直接查看往期开奖号码、1·2等奖销售点和统计。个股AI综合分析分享卡片新增投资者买卖动向（个人·外国人·机构）、近5个交易日走势和更多趋势线。已修正个股市场标识错误的问题，现在全部韩国股票的上市市场（KOSPI/KOSDAQ）都会准确显示，也修复了首次点击个股后图表一闪即关的问题。供需在收盘后数值仍在变动期间显示为“暂定”，韩国市场收盘报告改为在期货收盘之后的15:50发布。价格核验中的币种在搜索和详情里也会警示，汉江水温缺失时显示“–”，ETF 旁标注了偏离率。", "アリの広場に🎱ロト番号抽選が登場しました。実写の抽選機で番号を引き、過去回の当選番号・1・2等販売店・統計もすぐ確認できます。銘柄のAI総合分析共有カードには投資家別の売買動向（個人・外国人・機関）と直近5営業日の流れ、追加のトレンドラインが入ります。市場表示が誤っていた銘柄は、国内全銘柄の上場市場（KOSPI・KOSDAQ）が正確に出るよう修正し、銘柄を最初に1回タップするとチャートが一瞬で閉じてしまう不具合も直しました。需給は引け直後に値が動く間は「暫定」と表示し、韓国市場の引けレポートは先物引け後の15:50に発行されます。価格確認中のコインは検索・詳細でも警告し、漢江の水温がないときは「–」、ETFの横には乖離率を表示します。"]
+    ] },
     { ver: "v4.12.30", date: "2026.12.22", t: ["📈 AI 핵심 추세선 · 📊 일별 거래대금 · ⭐ 관심종목 관리 · 📝 차트 작도 저장", "📈 AI core trend line · 📊 Daily turnover · ⭐ Watchlist manager · 📝 Saved drawings", "📈 AI核心趋势线 · 📊 每日成交额 · ⭐ 自选管理 · 📝 图表画线保存", "📈 AI核心トレンドライン・📊 日別売買代金・⭐ ウォッチ管理・📝 チャート作図保存"], it: [
       ["AI 기술적 차트에 고점을 3번 이상 잇는 ‘핵심 추세선’과 돌파·이탈 표시가 추가됐어요(장기 외곽선은 그대로). 매매동향 카드 아래에서는 최근 15거래일 거래대금을 KRX·NXT 막대로 한눈에 보고, 📷 버튼도 더 잘 보이게 바꿨어요. 관심종목 관리에서 종목명·코드·초성으로 찾아 바로 담거나 여러 개를 골라 한 번에 지울 수 있고, 차트에 그린 선은 종목과 봉 주기별로 자동 저장되고 빈 곳을 누르면 선택이 풀려요. PC에서는 홈 카드 배치가 정돈됐고, 왼쪽 위 로고를 누르면 홈 맨 위로 돌아가요.", "AI technical charts now add a 'core trend line' joining three or more highs with breakout/breakdown tags (the long-term channel stays as is). Below the investor flow card you can see 15 sessions of turnover as KRX · NXT bars, and the 📷 button is easier to spot. Manage your watchlist by name, code or initial consonants — add instantly or tick several and delete in one go. Lines drawn on the chart are saved automatically per symbol and timeframe, and tapping empty space deselects them. On PC the Home cards are balanced better, and clicking the top-left logo returns you to the top of Home.", "AI技术图表新增连接3个以上高点的“核心趋势线”和突破·跌破标记（长期外框线保持不变）。投资者交易动向卡片下方可以用 KRX·NXT 柱状图查看近15个交易日成交额，📷 按钮也更好找。在自选管理里可用名称·代码·初声搜索直接添加，或勾选多个一次删除。图表上画的线会按股票和K线周期自动保存，点击空白处即可取消选中。PC 端首页卡片布局更均衡，点击左上角标志即可回到首页顶部。", "AIテクニカルチャートに、高値を3回以上つなぐ「核心トレンドライン」とブレイク・下放れ表示が加わりました（長期の外枠線はそのまま）。投資家別売買動向カードの下では直近15営業日の売買代金をKRX・NXTの棒で確認でき、📷ボタンも見つけやすくなりました。ウォッチリスト管理では銘柄名・コード・初声で探してすぐ追加したり、複数選んで一括削除できます。チャートに描いた線は銘柄と足種別に自動保存され、空白をタップすると選択が解除されます。PCではホームのカード配置が整い、左上のロゴを押すとホーム最上部に戻ります。"],
     ] },
@@ -25448,14 +25456,24 @@ window.__ML_SVG = function (name, cls, size) {
           <span class="w480-mg-tx"><b>${esc(T('mgMbtiTtl'))}</b><small>${esc(T('mgMbtiSub'))}</small></span>
           <span class="w480-mg-go" aria-hidden="true">›</span>
         </button>
+        <button type="button" class="w480-mg-item wide" id="mgLottoBtn" data-mg="lotto">
+          <span class="w480-mg-ic" aria-hidden="true">🎱</span>
+          <span class="w480-mg-tx"><b>${esc(T('mgLottoTtl'))}</b><small>${esc(T('mgLottoSub'))}</small></span>
+          <span class="w480-mg-go" aria-hidden="true">›</span>
+        </button>
       </div>`;
-    const qBtn = root.querySelector('#mgQuoteBtn'), mBtn = root.querySelector('#mgMbtiBtn');
+    const qBtn = root.querySelector('#mgQuoteBtn'), mBtn = root.querySelector('#mgMbtiBtn'), lBtn = root.querySelector('#mgLottoBtn');
     if (qBtn) qBtn.addEventListener('click', () => {
       if (typeof window.openQuoteGame === 'function') window.openQuoteGame();
       else { try { toast(T('mgLoadFail')); } catch (_) {} }
     });
     if (mBtn) mBtn.addEventListener('click', () => {
       if (typeof window.openInvestMbti === 'function') window.openInvestMbti();
+      else { try { toast(T('mgLoadFail')); } catch (_) {} }
+    });
+    /* v4.12.31 · 🎱 로또 번호 뽑기 — ml_lotto_game.js 모듈 모달 열기 */
+    if (lBtn) lBtn.addEventListener('click', () => {
+      if (typeof window.openLottoGame === 'function') window.openLottoGame();
       else { try { toast(T('mgLoadFail')); } catch (_) {} }
     });
     box(container).appendChild(root);

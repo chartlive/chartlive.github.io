@@ -1600,6 +1600,7 @@ async function dramHistory(env, sections) {
 /* ═══════════════════════════════════════════════════════════════
    v1.6.0 (사이트 v4.8.0) · 새 엔드포인트 5종
    ─ /hangang        : 한강 기온 (api.ivl.is, 5분 캐시)
+   ─ /lotto          : 로또 6/45 최신·회차·통계 (동행복권 JSON 프록시 · v1.9.34 · Edge Cache · KV 0)
    ─ /trend/futures  : 네이버 선물 매매동향 + KV 일별 60거래일 누적
    ─ /ranking/kr     : 네이버 실시간 랭킹 급등률·거래대금 TOP10 (15초 캐시 · v1.9.16)
    ─ /poll           : KV 1일 1투표 + 한줄 의견 (GET·POST)
@@ -1650,7 +1651,9 @@ async function hangangTemp() {
     try { j = JSON.parse(txt); } catch (_) {}
     if (!r.ok || !j) throw new Error('ivl ' + r.status + ' ' + txt.slice(0, 60));
     const temp = num(j.temperature != null ? j.temperature : j.temp);
-    if (!isFinite(temp)) throw new Error('no temperature');
+    /* v1.9.34 · 0.0°C 는 결측 신호다(제공처가 수온을 못 읽으면 0을 채워 보낸다 — 소라 마감 검수 P2)
+       → 오류로 처리해 직전 정상값(30분 내)으로 폴백하고, 없으면 temp:null 로 내려 앱이 '–'를 표시한다 */
+    if (!isFinite(temp) || temp <= 0) throw new Error('no temperature');
     const station = String(j.location || j.station || '중랑천');
     const time = String(j.time || '');
     const date = String(j.date || '');
@@ -1681,6 +1684,115 @@ async function hangangTemp() {
   }
   return { ok: false, src: 'ivl', temp: null, unit: '°C', station: '', time: '', text: '', err,
     message: '한강 기온을 지금은 받아올 수 없어요. 잠시 뒤 다시 확인해 주세요.', ts };
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   v1.9.34 · 🎱 로또 6/45 — 동행복권 공식 JSON 프록시 (Edge Cache · KV 0)
+   ─ GET /lotto/latest              최신 회차 (당첨번호·보너스·1∼5등·1등 배출점 1·2등 자동/수동/반자동)
+   ─ GET /lotto?round=N             N회차
+   ─ GET /lotto/stats               HOT(최다 출현 TOP 5 · 전체 회차) · COLD(최장 미출현 TOP 5 · 최신 기준 연속 미출현)
+   · 2026 사이트 개편으로 common.do(getLottoNumber) 는 메인으로 리다이렉트된다 — 지금 동행복권이 실제로 쓰는 내부 JSON:
+       GET /lt645/selectPstLt645Info.do                                  → 최신 회차 1건
+       GET /lt645/selectPstLt645Info.do?srchLtEpsd=all                    → 전 회차 (통계용 · 760KB)
+       GET /lt645/selectPstLt645InfoNew.do?srchDir=center&srchLtEpsd=N    → N회차 주변 10회차
+       GET /wnprchsplcsrch/selectLtWnShp.do?srchWnShpRnk=1|2&srchLtEpsd=N → 1·2등 배출점
+     Referer https://www.dhlottery.co.kr/lt645/result 필요 · HTML(접속 대기·점검) 응답은 Content-Type 으로 걸러 실패 처리
+   · 캐시 — 최신/회차 6h (토요일 20:30 KST 추첨 직후·일요일 새벽엔 3분) · 통계 12h · 모두 Edge Cache + isolate 메모리만 (KV 0)
+   ══════════════════════════════════════════════════════════════════ */
+const LOTTO_UA = 'Mozilla/5.0 (Linux; Android 14; SM-S926N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Mobile Safari/537.36';
+const LOTTO_REF = 'https://www.dhlottery.co.kr/lt645/result';
+async function lottoGetJSON(path, timeout) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), timeout || 9000);
+  try {
+    const r = await fetch('https://www.dhlottery.co.kr' + path, {
+      signal: ctl.signal,
+      headers: { 'user-agent': LOTTO_UA, accept: 'application/json, text/javascript, */*; q=0.01', referer: LOTTO_REF, 'accept-language': 'ko-KR,ko;q=0.9' },
+    });
+    const ct = String(r.headers.get('content-type') || '');
+    if (!r.ok) throw new Error('dhlottery ' + r.status);
+    if (!/json/i.test(ct)) throw new Error('dhlottery non-json (' + ct.slice(0, 40) + ')');
+    return await r.json();
+  } finally { clearTimeout(timer); }
+}
+function lottoNumRow(it) {
+  if (!it || typeof it !== 'object') return null;
+  const nums = [1, 2, 3, 4, 5, 6].map((i) => Math.floor(num(it['tm' + i + 'WnNo'])));
+  if (nums.some((n) => !(n >= 1 && n <= 45)) || new Set(nums).size !== 6) return null;
+  const round = Math.floor(num(it.ltEpsd));
+  if (!(round >= 1)) return null;
+  const ymd = String(it.ltRflYmd || '').replace(/[^0-9]/g, '').slice(0, 8);
+  const bonus = Math.floor(num(it.bnsWnNo));
+  return {
+    round, date: ymd.length === 8 ? `${ymd.slice(0, 4)}-${ymd.slice(4, 6)}-${ymd.slice(6, 8)}` : '',
+    numbers: nums, bonus: (bonus >= 1 && bonus <= 45) ? bonus : null,
+    prize1: Math.floor(num(it.rnk1WnAmt)), winners1: Math.floor(num(it.rnk1WnNope)),
+    prize2: Math.floor(num(it.rnk2WnAmt)), winners2: Math.floor(num(it.rnk2WnNope)),
+    winners3: Math.floor(num(it.rnk3WnNope)), winners4: Math.floor(num(it.rnk4WnNope)), winners5: Math.floor(num(it.rnk5WnNope)),
+    sumWinners: Math.floor(num(it.sumWnNope)), totalSell: Math.floor(num(it.wholEpsdSumNtslAmt)),
+    winType: { auto: Math.floor(num(it.winType1)), manual: Math.floor(num(it.winType2)), semi: Math.floor(num(it.winType3)) },
+  };
+}
+async function lottoLatestRow() {
+  const j = await lottoGetJSON('/lt645/selectPstLt645Info.do');
+  const row = j && j.data && Array.isArray(j.data.list) ? j.data.list[0] : null;
+  return lottoNumRow(row);
+}
+async function lottoRoundRow(round) {
+  const j = await lottoGetJSON('/lt645/selectPstLt645InfoNew.do?srchDir=center&srchLtEpsd=' + encodeURIComponent(String(round)));
+  const list = j && j.data && Array.isArray(j.data.list) ? j.data.list : [];
+  const hit = list.map(lottoNumRow).filter(Boolean).find((x) => x.round === round);
+  return hit || null;
+}
+async function lottoStores(round) {
+  const one = async (rank) => {
+    try {
+      const j = await lottoGetJSON('/wnprchsplcsrch/selectLtWnShp.do?srchWnShpRnk=' + rank + '&srchLtEpsd=' + encodeURIComponent(String(round)) + '&srchShpLctn=', 9000);
+      const list = j && j.data && Array.isArray(j.data.list) ? j.data.list : [];
+      return list.map((s) => ({
+        name: String(s.shpNm || s.tradNm || '').trim(),
+        type: String(s.atmtPsvYnTxt || '').trim() || '자동',
+        addr: String(s.shpAddr || s.rdnm || '').trim(),
+        region: String(s.region || '').trim(),
+      })).filter((s) => s.name);
+    } catch (_) { return []; }
+  };
+  const [first, second] = await Promise.all([one(1), one(2)]);
+  return { first, second };
+}
+async function lottoDetail(round) {
+  const r = round ? await lottoRoundRow(round) : await lottoLatestRow();
+  if (!r) return { ok: false, error: round ? 'round not found' : 'latest empty', round: round || null };
+  const stores = await lottoStores(r.round);
+  return Object.assign({ ok: true, src: 'dhlottery', ts: Date.now() }, r, { stores });
+}
+async function lottoStats() {
+  const j = await lottoGetJSON('/lt645/selectPstLt645Info.do?srchLtEpsd=all', 18000);
+  const list = j && j.data && Array.isArray(j.data.list) ? j.data.list : [];
+  const rows = list.map(lottoNumRow).filter(Boolean).sort((a, b) => a.round - b.round);
+  if (rows.length < 10) return { ok: false, error: 'stats data empty' };
+  const to = rows[rows.length - 1].round;
+  /* HOT — 전체 회차 본번호(보너스 제외) 출현 횟수 상위 5 */
+  const cnt = new Array(46).fill(0);
+  for (const r of rows) for (const n of r.numbers) cnt[n]++;
+  const hot = [];
+  for (let n = 1; n <= 45; n++) hot.push({ n, count: cnt[n] });
+  hot.sort((a, b) => b.count - a.count || a.n - b.n);
+  /* COLD — 최신 회차 기준 연속 미출현 회차 수 상위 5 */
+  const lastSeen = new Array(46).fill(-1);
+  for (let i = rows.length - 1; i >= 0; i--) for (const n of rows[i].numbers) if (lastSeen[n] < 0) lastSeen[n] = i;
+  const cold = [];
+  for (let n = 1; n <= 45; n++) cold.push({ n, miss: lastSeen[n] < 0 ? rows.length : (rows.length - 1 - lastSeen[n]) });
+  cold.sort((a, b) => b.miss - a.miss || a.n - b.n);
+  return { ok: true, src: 'dhlottery', ts: Date.now(), rounds: rows.length, from: rows[0].round, to, hot: hot.slice(0, 5), cold: cold.slice(0, 5) };
+}
+/* 토요일 추첨(20:35 KST) 직후·일요일 새벽엔 짧게, 그 밖엔 길게 — Cache API + 메모리만 (KV 0) */
+function lottoCacheTtl(isStats) {
+  if (isStats) return 12 * 3600 * 1000;
+  const p = kstParts();
+  const dow = p.date.getUTCDay();
+  if ((dow === 6 && p.mins >= 20 * 60 + 20) || (dow === 0 && p.mins < 3 * 60)) return 3 * 60 * 1000;
+  return 6 * 3600 * 1000;
 }
 
 /* ── v4.9.5 · 🌙 주말·야간 한국 주식 해외 참고가 (GET /kr/overseas-ref) ───────────
@@ -3109,7 +3221,9 @@ function stkKrMerge(mvK, mvQ, up, down, val) {
     let x = map.get(code);
     if (!x) { x = { code, name: String(name || code), market: String(market || ''), lastSrc: '' }; map.set(code, x); }
     if (name) x.name = String(name);
-    if (market) x.market = String(market);
+    /* v1.9.34 · 시장 구분은 KOSPI/KOSDAQ 만 받는다 — 빈 값·다른 문자열(예: 옛 표기)이 시장값을 덮지 못하게 */
+    const mkNorm = String(market || '').trim().toUpperCase();
+    if (mkNorm === 'KOSPI' || mkNorm === 'KOSDAQ') x.market = mkNorm;
     for (const k of ['price', 'diff', 'pct', 'volume', 'value', 'cap', 'listedAt']) {
       const v = f[k];
       if (k === 'listedAt') { if (typeof v === 'string' && v && !x.listedAt) x.listedAt = v; continue; }
@@ -3229,6 +3343,7 @@ function stkKrShape(list, sort, tab, q, limit) {
 }
 
 /* ═══════════════════════════════════════════════════════════════
+   v1.9.34 · site 4.12.31 — /lotto 로또 6/45(동행복권 JSON 프록시 · Edge Cache · KV 0) · 국장 마감 리포트 15:50 · 매크로 발행 시각 통일 · 한강 수온 0.0℃ 결측 처리 · stocks/kr 시장값 KOSPI/KOSDAQ 정규화
    v1.9.33 · site 4.12.30 — 일별 거래대금(KRX+NXT) /turnover/daily · KIS 일별 매매동향 행에 거래대금(tv=acml_tr_pbmn) 포함 · NXT 일별 기록 여러 날(nxtDailyList)
    v1.9.32 · site 4.12.29 — 장중 리포트 국내 반도체 현재가 매핑 수정 · 리포트 스냅샷 '실시간' 문구 제거 · 미국 전일 종가 날짜(뉴욕 날짜) 수정
    v1.9.31 · site 4.12.26 — 🍀 투자 명언·성향 테스트 연동 · 🔗 공유 기사 4자리 주소 · 🤖 AI 컴팩트 답변
@@ -4765,7 +4880,7 @@ function usMarketPhase(ny) {
 /* v1.9.18 · 예측·전망·전략 질문(내일 장 어때?·앞으로 오를까?·사도 돼?·물타기 언제?)에
    "예측할 수 없습니다"로 도망치지 않고 결정형 시나리오로 답하도록 프롬프트 전면 개편.
    동시에 일반 상식·공부·코딩·글쓰기·일상 잡담까지 "무엇이든" 유능하게 답하는 모드 추가. */
-const AI_PROMPT_VER = '1.9.33';
+const AI_PROMPT_VER = '1.9.34';
 /* 질문이 예측·전망·전략 질문인지 가볍게 판별해 유저 메시지 끝에 모드 힌트를 붙인다(작은 모델 보강용). */
 function aiIsForecastQ(q) {
   const s = String(q || '');
@@ -5346,7 +5461,7 @@ function shareHtml(o) {
 /* ══════════════════════════════════════════════════════════════════
    v1.8.4 (사이트 v4.8.4) · 📰 마켓라이브 데일리 시황 리포트 (장전·장마감)
    ─ GET /report/daily?type=pre|close|auto&date=YYYY-MM-DD&refresh=1
-   ─ KST 평일 08:25(장전) · 15:40(장마감) Cron → daily_report:{YYYY-MM-DD}:{type} (KV 14일)
+   ─ KST 평일 08:25(장전) · 15:50(장마감) Cron → daily_report:{YYYY-MM-DD}:{type} (KV 14일)
    ─ 무료 Cloudflare Workers AI + KIS_KV + 실시간 수집 데이터만 사용 (유료 API 0원)
    ─ 프롬프트 규칙: 제공된 실제 수치·헤드라인만 인용, 없는 숫자·발언 지어내기 금지.
      AI 실패·검증 탈락 시에도 수집 수치로 결정형 리포트를 반드시 반환한다.
@@ -5364,7 +5479,8 @@ const RPT_TYPES = {
   pre:     { label: '국장 장전', icon: '🌅', market: 'kr', kr: 8 * 60 + 25, at: '평일 08:25' },
   noon:    { label: '국장 오전', icon: '☀️', market: 'kr', kr: 11 * 60 + 30, at: '평일 11:30' },
   pm:      { label: '국장 오후', icon: '⚡', market: 'kr', kr: 13 * 60 + 30, at: '평일 13:30' },
-  close:   { label: '국장 마감', icon: '🌇', market: 'kr', kr: 15 * 60 + 40, at: '평일 15:40' },
+  /* v1.9.34 · 국장 마감 리포트 15:40 → 15:50 KST (선물 주간장 15:45 마감 이후 — 소라 마감 검수 P1-3) */
+  close:   { label: '국장 마감', icon: '🌇', market: 'kr', kr: 15 * 60 + 50, at: '평일 15:50' },
   uspre:   { label: '미장 장전', icon: '🌙', market: 'us', ny: 8 * 60 + 30, at: '개장 1시간 전(한국 22:30·서머 21:30)' },
   us1:     { label: '미장 전반', icon: '🇺🇸', market: 'us', ny: 11 * 60 + 30, at: '개장 2시간 후(한국 01:30·서머 00:30)' },
   us2:     { label: '미장 후반', icon: '🔥', market: 'us', ny: 14 * 60, at: '마감 2시간 전(한국 04:00·서머 03:00)' },
@@ -5503,7 +5619,7 @@ function rptSlotEpoch(date, type) {
     const off = rptNyOffsetAt(guess);
     return base + (mins + off) * 60000;
   }
-  const mins = meta.kr != null ? meta.kr : 15 * 60 + 40;
+  const mins = meta.kr != null ? meta.kr : 15 * 60 + 50;
   return base + (mins - 9 * 60) * 60000;
 }
 function rptSortRecent(items) {
@@ -5561,7 +5677,7 @@ function rptSlotDate(type) {
     }
     return { ymd, pending: true };
   }
-  const tgt = d.kr != null ? d.kr : 15 * 60 + 40;
+  const tgt = d.kr != null ? d.kr : 15 * 60 + 50;
   const dow = p.date.getUTCDay();
   if (dow >= 1 && dow <= 5 && p.mins >= tgt) return { ymd: p.ymd, pending: false };
   let ymd = p.ymd;
@@ -6023,6 +6139,8 @@ async function rptCollect(env, type, ymd) {
   const flow = {
     kospi: flowOf(flK), kosdaq: flowOf(flQ),
     futures: flowOf(flF ? { ok: true, bizdate: flF.d, rows: [{ d: flF.d, p: flF.p, f: flF.f, o: flF.o }] } : null),
+    /* v1.9.34 · 수급 출처·기준시각 명시 — 홈 선물 수급(네이버 FUT)과 같은 원천·같은 스냅샷 시각 */
+    src: '네이버 금융·한투 KIS', at: rptKstLabel(Date.now(), Date.now()),
   };
 
   const futDay = fut && fut.ok ? {
@@ -6047,7 +6165,9 @@ async function rptCollect(env, type, ymd) {
   }
   for (const o of [fx, us10y, wti, dxy]) if (o) {
     const mb = rptMacroBasis(o.t, nowMs);
-    rptAttachBasis(o, mb, mb.kind === 'live' ? rptKstLabel(o.t, nowMs) : rptDateMD(o.t, true));
+    /* v1.9.34 · 리포트 내부 기준시각 단일화 — 실시간(발행 시점) 매크로 값은 각 호가의 마지막 체결 시각 대신
+       리포트 발행 시점(nowMs) 하나로 통일한다(예전엔 WTI 15:30 · 달러인덱스 15:40 이 섞였다 — 소라 마감 검수 P2) */
+    rptAttachBasis(o, mb, mb.kind === 'live' ? rptKstLabel(nowMs, nowMs) : rptDateMD(o.t, true));
   }
   for (const x of usFut) {
     if (x.src === 'investing') rptAttachBasis(x, rptCfdBasis(x.t, nowMs), rptKstLabel(x.t, nowMs));
@@ -6098,7 +6218,7 @@ async function rptCollect(env, type, ymd) {
   /* ═══ v1.9.25 · 거래대금(KRX / NXT / 통합) — facts.turnover ═══
      · KRX = 네이버 지수 polling accumulatedTradingValueRaw (당일 전체: 정규+시간외+KRX 애프터마켓)
      · NXT = refreshMarketData totalAccTrval (프리+메인+애프터 합산)
-     · 15:40 마감 슬롯(close): 20:00 최종 마감 전 '진행 집계' — 기준 라벨을 중간값으로 명시
+     · 15:50 마감 슬롯(close): 20:00 최종 마감 전 '진행 집계' — 기준 라벨을 중간값으로 명시
      · 08:25 장전 슬롯(pre): NXT 프리마켓(08:00~)이 이미 시작돼 당일 nowDd 가 KRX(전일 값)와 다르다
        → NXT 일별 확정 기록(전일, 프리+메인+애프터 총계 · 시장 구분 없음)으로 전일 최종 거래대금을 싣는다 */
   const tvOf = (code) => { const a = nvIdx && nvIdx.find((x) => x.code === code); return (a && a.tv > 0) ? a : null; };
@@ -6111,8 +6231,8 @@ async function rptCollect(env, type, ymd) {
     const nxK = nxtM.kospi && nxtM.kospi.v > 0 ? nxtM.kospi.v : null, nxQ = nxtM.kosdaq && nxtM.kosdaq.v > 0 ? nxtM.kosdaq.v : null;
     const closeSlot = type === 'close';
     turnover = {
-      slot: type, date: krxDay, basis: closeSlot ? 'close-1540' : (type === 'pre' ? 'prev-close' : 'live'),
-      label: closeSlot ? '15:40 기준 · KRX(정규장 마감+시간외 진행)·NXT(프리+메인+애프터 진행) 중간 집계 — 최종 확정은 20:00 이후'
+      slot: type, date: krxDay, basis: closeSlot ? 'close-1550' : (type === 'pre' ? 'prev-close' : 'live'),
+      label: closeSlot ? '15:50 기준 · KRX(정규장 마감+시간외 진행)·NXT(프리+메인+애프터 진행) 중간 집계 — 최종 확정은 20:00 이후'
         : (type === 'pre' ? '전일(20:00) 마감 확정 — KRX(정규+시간외+애프터) · NXT(프리+메인+애프터)'
         : (type === 'noon' || type === 'pm' ? '장중 진행 집계 — KRX 정규장 · NXT 프리+메인' : '진행 집계 — KRX·NXT 같은 기준일')),
       kospi: { krx: krK, nxt: nxK, total: (krK != null && nxK != null) ? krK + nxK : null },
@@ -6576,6 +6696,7 @@ async function rptAiGenerate(env, facts, metrics) {
       SK하이닉스: facts.skhynix ? { 값: rptNum(facts.skhynix.v, 0) + '원', 등락률: rptPct(facts.skhynix.pc, 2), 상태: /PREOPEN/i.test(facts.skhynix.status) ? '개장 전(전일 종가)' : facts.skhynix.status, 기준: facts.skhynix.blong || facts.skhynix.basis || '', 기준시각: facts.skhynix.tLabel || '' } : null,
     },
     수급_억원: {
+      출처: facts.flow.src || '', 기준시각: facts.flow.at || '',
       코스피: facts.flow.kospi ? { 기준일: facts.flow.kospi.date, 외국인: rptSignedEok(facts.flow.kospi.foreign), 기관: rptSignedEok(facts.flow.kospi.institution), 개인: rptSignedEok(facts.flow.kospi.personal) } : null,
       코스닥: facts.flow.kosdaq ? { 기준일: facts.flow.kosdaq.date, 외국인: rptSignedEok(facts.flow.kosdaq.foreign), 기관: rptSignedEok(facts.flow.kosdaq.institution), 개인: rptSignedEok(facts.flow.kosdaq.personal) } : null,
       선물: facts.flow.futures ? { 기준일: facts.flow.futures.date, 외국인: rptSignedEok(facts.flow.futures.foreign), 기관: rptSignedEok(facts.flow.futures.institution), 개인: rptSignedEok(facts.flow.futures.personal) } : null,
@@ -6677,6 +6798,8 @@ function rptDeterministic(f, metrics) {
   const flK = flowLine(f.flow.kospi, '코스피');
   const flQ = flowLine(f.flow.kosdaq, '코스닥');
   const flF = flowLine(f.flow.futures, '선물');
+  /* v1.9.34 · 수급 출처·기준시각 표기 — 홈 수급 카드와 같은 원천(네이버 · 한투 KIS)·같은 스냅샷 시각 */
+  const flowTag = (f.flow && f.flow.at) ? ` (${f.flow.src || '네이버 금융'} · ${f.flow.at} 기준)` : '';
   const usFutHead = [futSym('NQ=F'), futSym('ES=F')].filter(Boolean);
   const usHead = ['.DJI', '.SPX', '.IXIC', '.SOX'].map((s) => { const x = u[s]; return x ? `${x.label} ${rptPct(x.pc, 2)}` : null; }).filter(Boolean);
   /* v4.12.22b · 일정은 상대 날짜(오늘·내일) 대신 실제 날짜 12.22 06:00 형식 — 공유 카드가 며칠 뒤 돌아다녀도 안 헷갈리게 */
@@ -6756,17 +6879,17 @@ function rptDeterministic(f, metrics) {
       if (futLine) p += `\n${f.fut.label}은 ${rptNum(f.fut.v, 2)} (${rptPct(f.fut.pc, 2)})입니다${futSuffix}.`;
       s1.push(p);
     } else if (futLine) s1.push(`${f.fut.label}은 ${rptNum(f.fut.v, 2)} (${rptPct(f.fut.pc, 2)})입니다${futSuffix}.`);
-    if (flK || flQ || flF) s1.push(bullet('투자자별 수급', [flK, flQ, flF].filter(Boolean)) + (tvBullet ? '\n' + tvBullet : ''));
+    if (flK || flQ || flF) s1.push(bullet('투자자별 수급' + flowTag, [flK, flQ, flF].filter(Boolean)) + (tvBullet ? '\n' + tvBullet : ''));
     if (usIdxItems.length) s1.push(bullet(withT('간밤 미 증시', usIdxTag), usIdxItems) + '\n간밤 미 증시는 위 수치로 마감했습니다.');
     if (usFutHead.length) s1.push(bullet(withT('미국 지수 CFD (인베스팅닷컴 기준)', cfdTag), usFutHead) + '\n현재 미국 지수 CFD는 위 수치로 거래 중입니다.');
   } else if (f.type === 'pre') {
     if (usIdxItems.length) s1.push(bullet(withT('간밤 뉴욕 증시', usIdxTag), usIdxItems) + '\n간밤 뉴욕 증시는 위 흐름으로 마감했습니다. 필라델피아 반도체지수가 이끄는 위험선호 흐름이 국내 반도체 대형주에 우호적인 출발 배경이 됩니다.');
     if (usFutHead.length) s1.push(bullet(withT('미국 지수 CFD (인베스팅닷컴 기준)', cfdTag), usFutHead) + '\n간밤 현물 지수 강세와 CFD 방향이 엇갈리는지 여부가 오늘 아침 국내 장의 출발 강도를 가늠할 첫 단서입니다.');
     if (futLine) s1.push(`${f.fut.label}은 ${rptNum(f.fut.v, 2)} (${rptPct(f.fut.pc, 2)})에 거래를 마쳤습니다${futSuffix}.${f.futDay ? ` 전일 정규장 선물 종가는 ${rptNum(f.futDay.v, 2)} (${rptPct(f.futDay.pc, 2)})입니다.` : ''}${f.kospi ? ` 코스피는 ${rptNum(f.kospi.v, 2)} (${rptPct(f.kospi.pc, 2)})입니다.` : ''}`);
-    if (flK || flQ || flF) s1.push(bullet('전일 투자자별 수급', [flK, flQ, flF].filter(Boolean)) + (tvBullet ? '\n' + tvBullet : ''));
+    if (flK || flQ || flF) s1.push(bullet('전일 투자자별 수급' + flowTag, [flK, flQ, flF].filter(Boolean)) + (tvBullet ? '\n' + tvBullet : ''));
   } else {
     if (kLabel || qLabel) s1.push(bullet(withT('오늘 국내 증시 마감', krTag), [kLabel, qLabel].filter(Boolean)));
-    if (flK || flQ || flF) s1.push(bullet('투자자별 수급', [flK, flQ, flF].filter(Boolean)) + (tvBullet ? '\n' + tvBullet : ''));
+    if (flK || flQ || flF) s1.push(bullet('투자자별 수급' + flowTag, [flK, flQ, flF].filter(Boolean)) + (tvBullet ? '\n' + tvBullet : ''));
     const p3 = [];
     if (futLine) p3.push(`${f.fut.label}은 ${rptNum(f.fut.v, 2)} (${rptPct(f.fut.pc, 2)})에 마감했습니다${futSuffix}.`);
     if (usIdxShort.length) p3.push(bullet(withT('전일 미 증시', usIdxTag), usIdxShort));
@@ -7062,7 +7185,7 @@ async function rptLiveSnapshot(env) {
   const u10F = u10 ? { v: u10.p, c: u10.c, pc: u10.pc, t: u10.t || 0 } : null;
   const dxyF = dxyQ ? { v: dxyQ.p, c: dxyQ.c, pc: dxyQ.pc, t: dxyQ.t || 0 } : null;
   const wtiF = wtiQ ? { v: wtiQ.p, c: wtiQ.c, pc: wtiQ.pc, t: wtiQ.t || 0 } : null;
-  for (const o of [fxF, u10F, dxyF, wtiF]) if (o) { const mb = rptMacroBasis(o.t, lnow); rptAttachBasis(o, mb, mb.kind === 'live' ? rptKstLabel(o.t, lnow) : rptDateMD(o.t, true)); }
+  for (const o of [fxF, u10F, dxyF, wtiF]) if (o) { const mb = rptMacroBasis(o.t, lnow); rptAttachBasis(o, mb, mb.kind === 'live' ? rptKstLabel(lnow, lnow) : rptDateMD(o.t, true)); }   /* v1.9.34 · 발행 시점 시각으로 통일 */
   if (btc) { const bb = (btc.t > 0 && lnow - btc.t <= 15 * 60e3) ? RPT_B.live() : RPT_B.prev(); rptAttachBasis(btc, bb, bb.kind === 'live' ? rptKstLabel(btc.t, lnow) : rptDateMD(btc.t, true)); }
   const usFutF = Array.isArray(usFutRaw) ? usFutRaw.filter((x) => x && x.v > 0) : [];
   for (const x of usFutF) rptAttachBasis(x, x.src === 'investing' ? rptCfdBasis(x.t, lnow) : rptBasis('CME 선물', 'CME 실물 선물', 'close'), rptKstLabel(x.t, lnow));
@@ -8371,9 +8494,9 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders() });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.9.33', site: '4.12.30', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.9.34', site: '4.12.31', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           kv: !!env.KIS_KV, ai: !!env.AI, aiModel: AI_OK_MODEL || '', aiPromptVer: AI_PROMPT_VER, gemini: geminiKeys(env).length, plazaAdmin: !!env.PLAZA_ADMIN_PIN,
-          feats: ['hangang', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'ranking/us', 'sectors/kr', 'sectors/us', 'heatmap/kr', 'heatmap/us', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'translate', 'ai/chat', 'ai/search', 'weather/kr', 'share', 'report/daily', 'report/live', 'report/list', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'investing/calendar', 'investing/futures', 'investing/candles', 'kis/trend/market', 'nxt/market', 'turnover/daily', 'krx/close', 'short/root'],
+          feats: ['hangang', 'lotto', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'ranking/us', 'sectors/kr', 'sectors/us', 'heatmap/kr', 'heatmap/us', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'translate', 'ai/chat', 'ai/search', 'weather/kr', 'share', 'report/daily', 'report/live', 'report/list', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'investing/calendar', 'investing/futures', 'investing/candles', 'kis/trend/market', 'nxt/market', 'turnover/daily', 'krx/close', 'short/root'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
           keyHint: String(env.KIS_APP_KEY || '').slice(-2), night: nightNow(), t: new Date().toISOString() });
       }
@@ -8832,6 +8955,20 @@ export default {
       if (p === '/hangang') {
         const d = await cachedJSON('hangang_v1', 5 * 60 * 1000, () => hangangTemp());
         return jbody(d, 200, { 'cache-control': 'public, max-age=' + (d && d.ok ? 60 : 20) });
+      }
+      /* ── v1.9.34 · 🎱 로또 6/45 (동행복권 공식 JSON 프록시 · Edge Cache · KV 0) ── */
+      if (p === '/lotto' || p === '/lotto/latest' || p === '/lotto/stats') {
+        if (p === '/lotto/stats') {
+          const d = await cachedJSON('lotto_stats_v1', lottoCacheTtl(true), () => lottoStats());
+          return jbody(d || { ok: false, error: 'stats failed' }, d && d.ok ? 200 : 502, { 'cache-control': 'public, max-age=' + (d && d.ok ? 3600 : 60) });
+        }
+        const rq = parseInt(url.searchParams.get('round') || '', 10);
+        const wantRound = (p === '/lotto' && rq >= 1) ? rq : 0;
+        const ttl = lottoCacheTtl(false);
+        const key = wantRound ? ('lotto_r_v1_' + wantRound) : 'lotto_latest_v1';
+        const d = await cachedJSON(key, ttl, () => lottoDetail(wantRound));
+        const st = (d && d.ok) ? 200 : (wantRound && d && d.error === 'round not found' ? 404 : 502);
+        return jbody(d || { ok: false, error: 'lotto failed' }, st, { 'cache-control': 'public, max-age=' + (d && d.ok ? Math.round(ttl / 1000) : 30) });
       }
 
       /* ── v4.8.16 · 조용한 방문자 집계 — POST /visit {clientId, path} · GET /visit ── */
@@ -9421,7 +9558,7 @@ export default {
           const got = await aiChat(env, query, lang, body.contextData, hist, searchQ);
           AI_CACHE.set(key, { t: Date.now(), text: got.text, model: got.model, news: got.news || [] });
           if (AI_CACHE.size > 200) AI_CACHE.delete(AI_CACHE.keys().next().value);
-          return jbody({ ok: true, text: got.text, model: got.model, news: got.news || [], ms: Date.now() - t0, lang, pv: AI_PROMPT_VER, aiVersion: '1.9.33', siteVersion: '4.12.30', noCache: '1' }, 200, { 'cache-control': 'no-store' });
+          return jbody({ ok: true, text: got.text, model: got.model, news: got.news || [], ms: Date.now() - t0, lang, pv: AI_PROMPT_VER, aiVersion: '1.9.34', siteVersion: '4.12.31', noCache: '1' }, 200, { 'cache-control': 'no-store' });
         } catch (e) {
           const em = String((e && e.message) || e);
           const code = /429|RESOURCE_EXHAUSTED/i.test(em) ? 'rate' : (/abort|timeout|timed out/i.test(em) ? 'timeout' : 'ai');
@@ -9554,7 +9691,7 @@ export default {
   /* ── v1.8.5 · Cron Triggers — 국장 4타임 + 미장 4타임 = 8타임 자동 생성 ──
      단일 크론(*\/5 * * * *)만 등록하고, 실행될 때마다 KST·뉴욕 시계를 읽어
      발행 시각(±4분)이 된 타임만 생성한다. 뉴욕 시계를 읽으므로 서머타임도 자동 대응.
-     · 국장: 평일 08:25 장전 · 11:30 오전 · 13:30 오후 · 15:40 마감 (KST)
+     · 국장: 평일 08:25 장전 · 11:30 오전 · 13:30 오후 · 15:50 마감 (KST)
      · 미장: 뉴욕 거래일 08:30 장전 · 11:30 전반 · 14:00 후반 · 16:15 마감 (ET)
      같은 날짜·타입이 이미 KV 에 있으면 건너뛴다. 실패해도 GET /report/daily 가 안전망. */
   async scheduled(event, env, ctx) {

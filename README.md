@@ -18,6 +18,16 @@
 ![캡처 — 상세 차트(1080px PNG)](screenshots/v423-cap-chart.png)
 ![캡처 공유 모달](screenshots/v423-modal-390x844.png)
 
+## v4.12.31 🎱 로또 번호 뽑기 정식 오픈 · 📊 AI 공유 카드 수급 · 🇰🇷 시장 배지 · 🛠️ 마감 검수 5건 (2026-12-22)
+
+- **① 🎱 개미놀이터 로또 번호 뽑기 정식 연동** — `v480_widgets.js` `mountMiniGames` 에 세 번째 카드 `#mgLottoBtn.wide`(`🎱 로또 번호 뽑기` · 4개국어 `mgLottoTtl/mgLottoSub`) → `window.openLottoGame()`(`ml_lotto_game.js`, `index.html` `ml_lotto_game.js?v=4.12.31 defer`, `sw.js` SHELL + 로또 에셋). 지난 번호 탭 첫 진입 시 최신 회차 자동 조회, 첫 진입 안내문 분리, 실패 문구를 실제 서버 오류 안내로 교체. `closeTopOverlay()`/`backGuardOverlayOpen()` 에 로또 모달 포함.
+  - **워커 v1.9.34 `/lotto`** — 동행복권 2026 JSON 프록시: `GET /lotto/latest`·`GET /lotto?round=N`(당첨번호·보너스·1~5등·1·2등 배출점 자동/수동/반자동)·`GET /lotto/stats`(HOT 최다 출현 TOP 5 전체 회차 · COLD 최장 미출현 TOP 5). Edge Cache + isolate 메모리만 사용(**KV 0**) · 최신/회차 6h(토요일 20:30 KST 추첨 직후·일요일 새벽 3분) · 통계 12h.
+- **② 🐛 종목 차트 첫 터치에 켜졌다 바로 꺼지던 버그** — 목록·카드 행은 `pointerup` 에서 `openSheet` 를 부르고, 손을 뗀 직후 브라우저가 합성한 click(고스트 클릭)이 방금 나타난 `#backdrop` 의 `onclick=closeSheet` 에 떨어져 방금 연 시트를 도로 닫았다. backdrop 닫기를 `onpointerdown` 에서만(합성 click 무시) 처리하도록 수정 — 첫 터치 1회에 열리고 유지, backdrop 을 누르면 닫힘.
+- **③ 🇰🇷 국장 시장 배지 전체 정정 (KOSPI/KOSDAQ)** — `data/krx.json`(거래소 마스터 4,345종)을 단일 소스로 `krxMktMap/krMktOf/krMktLabel/krApplyMasterMarkets` 추가, 프리셋 ITEMS·`ensureKrItem`·`openKrx`(검색 kx:)·관심종목 복원·목록/상세/검색/공유 카드 배지(`badgeCls` KOSPI/KOSDAQ)가 모두 실제 상장 시장을 표시. 신규 상장 16종 마스터 보강. 이수페타시스(007660)=KOSPI, 에코프로(086520)·알테오젠(196170)·리가켐바이오(141080)=KOSDAQ 등 샘플 검증.
+- **④ 소라 마감 검수 5건** — ① 코인 이상값(USDS·EDGE·SKY·FOLD 등): 검색·전역 검색 경고 띠(`.anom-sec`·`.r-warn`), 상세 경고 강화(`.d-anom`), 순위·김치프리미엄 계산 제외(`.kimp-off`) ② 수급: `TR_STAB`(값 5분 안정 시 '확정', 변하면 즉시 '잠정') · `잠정/잠정치/마감 잠정` 4개국어 · 리포트 수급 출처/기준시각(`src`·`at`·`flowTag`) ③ 국장 마감 리포트 `15:40 → 15:50` KST(선물 주간장 15:45 마감 이후) · 매크로(달러인덱스·WTI·환율·금리) 실시간 기준시각을 발행 시점으로 통일 ④ 한강 수온 `0.0°C` 결측 → worker `temp<=0` 오류 처리·앱 `–` ⑤ ETF 목록 행 `괴리율` 라벨.
+- **버전 4.12.31** — app.js `v4.12.31` · v480_widgets.js 4.12.31 · v483_report.js 4.12.31 · sw.js `ml-v4.12.31` · HTML/manifest `?v=4.12.31` · **워커 v1.9.34 / site 4.12.31** (`/health` feats `lotto` · schedules `*/5 * * * *` 유지 · observability false).
+- **검수** — `tests/verify_v41231.py` 로컬 PASS 103 · FAIL 0 · `tests/verify_lotto_game.py` PASS 38 · FAIL 0 · JS 예외 0.
+
 ## v4.12.30 🚀 AI 핵심 추세선 · 일별 거래대금 · 관심종목 관리 · 차트 작도 저장 · PC 홈 균형 · 로고→홈 (2026-12-22)
 
 ![v4.12.30 라이브 — 이수페타시스(007660) AI 기술적 차트: 3점+ 터치 핵심 하락 추세선(주황) + 돌파 태그 · 장기 금색 외곽선 유지](screenshots/v41230-live-ai-isupetasys.png)
