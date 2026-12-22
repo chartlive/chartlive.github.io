@@ -82,7 +82,7 @@ window.__ML_SVG = function (name, cls, size) {
 (function () {
   'use strict';
 
-  const VERSION = '4.12.27';
+  const VERSION = '4.12.28';
   const ICO = (n, c, s) => window.__ML_SVG(n, c, s);
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
@@ -282,13 +282,15 @@ window.__ML_SVG = function (name, cls, size) {
     ssLeadersNone: ['대장주 정보 없음', 'No leaders', '无龙头股信息', '先頭銘柄なし'],
     ssCapAria: ['섹터별 강도 캡처', 'Capture sector strength', '截取板块强度', 'セクター強度をキャプチャ'],
     ssLeader1: ['대장주', 'Leader', '龙头股', '先頭銘柄'],
-    /* v4.12.27 · 섹터별 강도 공유 카드 통합(현재 시장 제목 · 등락률순 상승/하락 5 + 거래대금순 TOP 5 · 푸터 주소만) */
+    /* v4.12.28 · 섹터별 강도 공유 카드 2열 10위 확장(상승/하락 상위 10 · 거래대금순 TOP 10 · 좌 1~5위 / 우 6~10위) */
     ssCapTitle: ['{m} 섹터별 강도', '{m} sector strength', '{m}板块强度', '{m}セクター強度'],
     ssCapCountKr: ['{n}개 업종', '{n} industries', '{n}个行业', '{n}業種'],
     ssCapCountUs: ['{n}개 섹터', '{n} sectors', '{n}个板块', '{n}セクター'],
-    ssCapTop5: ['상승 상위 5', 'Top gainers 5', '涨幅前5', '上昇上位5'],
-    ssCapBottom5: ['하락 하위 5', 'Top losers 5', '跌幅前5', '下落下位5'],
-    ssCapVal5: ['거래대금순 TOP 5', 'Turnover TOP 5', '成交额 TOP 5', '売買代金 TOP 5'],
+    ssCapTop10: ['상승 상위 10', 'Top gainers 10', '涨幅前10', '上昇上位10'],
+    ssCapBottom10: ['하락 하위 10', 'Top losers 10', '跌幅前10', '下落下位10'],
+    ssCapVal10: ['거래대금순 TOP 10', 'Turnover TOP 10', '成交额 TOP 10', '売買代金 TOP 10'],
+    ssCapValL: ['1~5위', 'Ranks 1–5', '第1~5名', '1〜5位'],
+    ssCapValR: ['6~10위', 'Ranks 6–10', '第6~10名', '6〜10位'],
     rkEmpty: ['순위를 못 받았어요', 'No ranking right now', '暂时没有排名', 'ランキングを取得できません'],
     rkValueCol: ['거래대금', 'Turnover', '成交额', '売買代金'],
     rkApprox: ['서버 순위 준비 전 — 시총 상위 종목으로 근사했어요', 'Server ranking not live yet — approximated from top caps', '服务器榜单未就绪，按市值近似', 'サーバー順位準備中 — 時価総額上位で近似'],
@@ -4231,14 +4233,25 @@ window.__ML_SVG = function (name, cls, size) {
       }
     });
   }
-  /* v4.12.27 · 📷 섹터별 강도 공유 카드 — 1080px(432×2.5) 다크&골드 · 한 장 통합
-     · 제목은 현재 시장만(국장 섹터별 강도 / 미장 섹터별 강도) — '국장·미장 … · 국장' 중복 제거
-     · 위: 등락률순 — 상승 상위 5 + 하락 하위 5(서버 실제 순위 1~5 · 74~78 …)
-     · 아래: 거래대금순 TOP 5(거래대금 메인 · 등락률 보조)
-     · 하단 푸터: 헤더 시각과 중복되는 날짜·시각 제거, marketlive.kr 주소만 중앙 정렬(테두리 겹침 없음) */
+  /* v4.12.28 · 📷 섹터별 강도 공유 카드 — 1080px(432×2.5) 다크&골드 · 2열 고밀도(총 30개)
+     · 헤더: [로고] 마켓라이브 ↔ 시각 · 🏭 국장/미장 섹터별 강도 · 부제(78개 업종 / 138개 섹터)
+     · 상단 등락률순 — 좌 ▲ 상승 상위 10 · 우 ▼ 하락 하위 10 (실제 r.rank · 등락률 메인 · 거래대금 보조)
+     · 하단 거래대금순 TOP 10 — 좌 1~5위 · 우 6~10위 (거래대금 골드 메인 · 등락률 보조)
+     · 가운데 1px 세로 구분선 · 좌우 기준선 L(22)·R(410) 칼정렬 · 이름은 말줄임(…)으로 숫자와 절대 안 겹침
+     · 푸터: 헤더 시각과 중복되는 날짜·시각 없이 marketlive.kr 주소만 중앙 정렬 */
   function sectorCardRank(r, idx) {
     const n = isNum(r && r.rank) ? Math.round(r.rank) : 0;
     return n > 0 ? n : idx + 1;
+  }
+  /* v4.12.28 · 한 줄 말줄임 — 폰트 크기는 고정하고 폭을 넘으면 끝을 … 로 자른다(숫자와 겹침 0) */
+  function capEllipsis(g, text, maxW, size, weight) {
+    const str = String(text == null ? '' : text);
+    g.font = weight + ' ' + size + 'px ' + FONT;
+    if (!(maxW > 0)) return '';
+    if (g.measureText(str).width <= maxW) return str;
+    let t = str;
+    while (t.length > 1 && g.measureText(t + '…').width > maxW) t = t.slice(0, -1);
+    return t ? t + '…' : '…';
   }
   function sectorCardCanvas(o) {
     const mkt = o.mkt === 'us' ? 'us' : 'kr';
@@ -4257,112 +4270,143 @@ window.__ML_SVG = function (name, cls, size) {
     const bigOnly = !!o.bigOnly;
     const bigC = changeItems.filter((x) => x.big);
     const pctPool = bigOnly ? bigC : (bigC.length >= 12 ? bigC : changeItems);
-    const topN = Math.min(5, pctPool.length);
-    const top5 = pctPool.slice(0, topN);
-    const botN = Math.min(5, Math.max(0, pctPool.length - topN));
-    const bottom5 = botN ? pctPool.slice(-botN).reverse() : [];
+    const topN = Math.min(10, pctPool.length);
+    const top10 = pctPool.slice(0, topN);
+    const botN = Math.min(10, Math.max(0, pctPool.length - topN));
+    const bottom10 = botN ? pctPool.slice(-botN).reverse() : [];
     const valPool = bigOnly ? valueItems.filter((x) => x.big) : valueItems;
-    const val5 = valPool.slice(0, 5);
+    const val10 = valPool.slice(0, 10);
+    const valL = val10.slice(0, 5);
+    const valR = val10.slice(5, 10);
+    const nRow1 = Math.max(top10.length, bottom10.length);
+    const nValRows = Math.max(valL.length, valR.length);
 
-    const W = 432, PAD = 22, inner = W - PAD * 2;
-    const ROW = 42, TOP_H = 114, SEC_H = 28, GRP_H = 19, GAP_H = 10, FOOT_H = 46;
-    const H = TOP_H + SEC_H
-      + (top5.length ? GRP_H + top5.length * ROW : 0)
-      + (bottom5.length ? GRP_H + bottom5.length * ROW : 0)
-      + GAP_H + SEC_H + val5.length * ROW + FOOT_H;
+    const W = 432, PAD = 22, L = PAD, R = W - PAD, MID = W / 2;
+    const COLGAP = 9, COLW = (R - L - COLGAP * 2) / 2;   /* 185 — 가운데 구분선 좌우 9 대칭 */
+    const XL = L, XR = R - COLW;
+    const TOP_H = 100, SEC_H = 24, GRP_H = 15, GAP_H = 8, ROW = 25.5, FOOT_H = 42;
+    const H = TOP_H + SEC_H + GRP_H + nRow1 * ROW + GAP_H + SEC_H
+      + (nValRows ? GRP_H + nValRows * ROW : 0) + FOOT_H;
     const { cv, g } = capBase(W, H);
+    try { g.letterSpacing = '0px'; g.fontKerning = 'normal'; } catch (_) {}
+    g.textBaseline = 'alphabetic';
     const at = o.at || Date.now();
-    capBrandRow(g, W, PAD, 38, kstStamp(at));
+    capBrandRow(g, W, PAD, 36, kstStamp(at));
     /* 캔버스는 국기 이모지(🇰🇷)가 'KR' 박스로 그려질 수 있어 제거하고 글자만 쓴다 */
     const mktTxt = String(mkt === 'kr' ? T('rkMktKr') : T('rkMktUs')).replace(/\uD83C[\uDDE6-\uDDFF]/g, '').replace(/\s+/g, ' ').trim();
     const title = '🏭 ' + T('ssCapTitle', { m: mktTxt });
-    capGoldTitle(g, title, PAD, 76, 22, inner - 12);
-    g.fillStyle = '#b9a982'; g.font = '700 10.5px ' + FONT; g.textAlign = 'left';
+    capGoldTitle(g, title, L, 70, 22, R - L - 12);
+    g.fillStyle = '#b9a982'; g.font = '700 10px ' + FONT; g.textAlign = 'left';
     const sub = T('ssNote') + ' · ' + T(mkt === 'kr' ? 'ssCapCountKr' : 'ssCapCountUs', { n: changeItems.length });
-    g.fillText(sjFit(g, sub, inner - 4, 10.5, 700, 8).text, PAD, 96);
+    g.fillText(sjFit(g, sub, R - L - 4, 10, 700, 8).text, L, 87);
     g.strokeStyle = 'rgba(245,196,81,0.22)'; g.lineWidth = 1;
-    g.beginPath(); g.moveTo(PAD, 108); g.lineTo(W - PAD, 108); g.stroke();
+    g.beginPath(); g.moveTo(L, 96); g.lineTo(R, 96); g.stroke();
+    /* 가운데 얇은 세로 구분선 — 좌우 2열을 가르고 푸터 구분선 앞에서 끝난다 */
+    const footY = H - FOOT_H;
+    g.strokeStyle = 'rgba(245,196,81,0.15)'; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(MID, TOP_H + 4); g.lineTo(MID, footY - 4); g.stroke();
 
     const lines = [title + ' · ' + kstStamp(at)];
     let y = TOP_H;
 
     function secBar(label) {
-      capRound(g, PAD, y + 7, 4, 13, 2); g.fillStyle = '#f1c45a'; g.fill();
-      g.textAlign = 'left'; g.fillStyle = '#f1c45a'; g.font = '850 13.5px ' + FONT;
-      g.fillText(label, PAD + 11, y + 18);
+      capRound(g, L, y + 6, 4, 12, 2); g.fillStyle = '#f1c45a'; g.fill();
+      g.textAlign = 'left'; g.fillStyle = '#f1c45a'; g.font = '850 12.5px ' + FONT;
+      g.fillText(label, L + 10, y + 16);
       g.strokeStyle = 'rgba(245,196,81,0.16)'; g.lineWidth = 1;
-      g.beginPath(); g.moveTo(PAD, y + SEC_H - 2); g.lineTo(W - PAD, y + SEC_H - 2); g.stroke();
+      g.beginPath(); g.moveTo(L, y + SEC_H - 2); g.lineTo(R, y + SEC_H - 2); g.stroke();
       y += SEC_H;
     }
-    function grpBar(label, up) {
-      const col = up ? CAP_UP : CAP_DOWN;
-      const txt = (up ? '▲ ' : '▼ ') + label;
-      g.textAlign = 'left'; g.fillStyle = col; g.font = '800 11px ' + FONT;
-      g.fillText(txt, PAD + 4, y + 13);
-      const tw = g.measureText(txt).width;
-      g.strokeStyle = up ? 'rgba(255,93,108,0.30)' : 'rgba(91,157,255,0.30)'; g.lineWidth = 1;
-      g.beginPath(); g.moveTo(PAD + 4 + tw + 8, y + 9); g.lineTo(W - PAD, y + 9); g.stroke();
+    /* 2열 열 머리 — 좌측 열 라벨 + 열 끝까지 밑줄 · 우측 열 라벨 + R까지 밑줄 */
+    function grpBar2(lTxt, lCol, lLine, rTxt, rCol, rLine) {
+      g.font = '800 10px ' + FONT; g.textAlign = 'left';
+      g.strokeStyle = lLine; g.lineWidth = 1;
+      if (lTxt) {
+        g.fillStyle = lCol; g.fillText(lTxt, XL + 2, y + 10.5);
+        const lw = g.measureText(lTxt).width;
+        g.beginPath(); g.moveTo(XL + 2 + lw + 7, y + 7.5); g.lineTo(XL + COLW, y + 7.5); g.stroke();
+      }
+      if (rTxt) {
+        g.fillStyle = rCol; g.fillText(rTxt, XR + 2, y + 10.5);
+        const rw = g.measureText(rTxt).width;
+        g.beginPath(); g.moveTo(XR + 2 + rw + 7, y + 7.5); g.lineTo(R, y + 7.5); g.stroke();
+      }
       y += GRP_H;
     }
-    let rowIdx = 0;
-    function row(r, mode) {
-      const yT = y;
+    /* 한 칸(열 안의 한 줄) — 순위 · 섹터명/대장주 1위(말줄임) · 숫자 우측 정렬(열 끝 정확히) */
+    function row(colX, r, fbRank, i, mode) {
+      const yT = y + i * ROW;
+      const rightX = colX + COLW;
       const pct = isNum(r.pct) ? r.pct : NaN;
       const dir = dirOf(pct);
-      if (rowIdx % 2 === 0) { capRound(g, PAD - 7, yT + 1, inner + 14, ROW - 2, 8); g.fillStyle = 'rgba(245,196,81,0.035)'; g.fill(); }
-      /* 실제 순위 — 1~5, 74~78 등 서버 순위 그대로 */
-      const rk = sectorCardRank(r, rowIdx);
-      const cx = PAD + 11, cy = yT + ROW / 2;
+      if (i % 2 === 0) { capRound(g, colX - 4, yT + 0.7, COLW + 8, ROW - 1.4, 6); g.fillStyle = 'rgba(245,196,81,0.035)'; g.fill(); }
+      const rk = sectorCardRank(r, fbRank - 1);
+      const cx = colX + 9, cy = yT + ROW / 2;
       if (rk <= 3) {
-        g.beginPath(); g.arc(cx, cy, 10, 0, Math.PI * 2);
+        g.beginPath(); g.arc(cx, cy, 7.5, 0, Math.PI * 2);
         g.fillStyle = rk === 1 ? 'rgba(245,196,81,0.95)' : rk === 2 ? 'rgba(211,214,222,0.9)' : 'rgba(201,140,84,0.9)'; g.fill();
-        g.fillStyle = '#1a1206'; g.font = '900 ' + (rk >= 10 ? 9.5 : 11) + 'px ' + FONT; g.textAlign = 'center';
-        g.fillText(String(rk), cx, cy + 3.8);
+        g.fillStyle = '#1a1206'; g.font = '900 9px ' + FONT; g.textAlign = 'center';
+        g.fillText(String(rk), cx, cy + 3.2);
       } else {
-        g.fillStyle = rk >= 10 ? '#9a8b68' : '#8a7a57'; g.font = '800 10.5px ' + FONT; g.textAlign = 'center';
-        g.fillText(String(rk), cx, cy + 3.6);
+        g.fillStyle = '#9a8b68'; g.font = (String(rk).length >= 3 ? '800 8.5px ' : '800 10px ') + FONT; g.textAlign = 'center';
+        g.fillText(String(rk), cx, cy + 3.4);
       }
-      /* 섹터명 · 대장주 1위 */
-      g.textAlign = 'left'; g.fillStyle = '#f6eedc'; g.font = '800 13px ' + FONT;
-      g.fillText(sjFit(g, String(r.name || ''), 232, 13, 800, 9.5).text, PAD + 28, yT + 18);
+      /* 우측 숫자(메인)의 실제 폭을 먼저 잰 뒤 — 섹터명은 남는 폭 안에서 … 말줄임 */
+      const mainTxt = mode === 'value' ? sectorValTxt(mkt, r.value) : fmtPct(pct);
+      const mainCol = mode === 'value' ? '#f1c45a' : (dir === 'up' ? CAP_UP : dir === 'down' ? CAP_DOWN : '#98a3b6');
+      g.font = '850 11.5px ' + FONT; g.textAlign = 'right'; g.fillStyle = mainCol;
+      g.fillText(mainTxt, rightX, yT + 12.8);
+      const mainW = g.measureText(mainTxt).width;
+      const nameX = colX + 20;
+      g.textAlign = 'left'; g.fillStyle = '#f6eedc';
+      g.fillText(capEllipsis(g, r.name || '', rightX - mainW - 5 - nameX, 11.5, 800), nameX, yT + 12.8);
+      /* 보조 숫자(거래대금 / 등락률) + 대장주 1위 — 대장주도 남는 폭 안에서 … 말줄임 */
+      const subTxt2 = mode === 'value' ? fmtPct(pct) : sectorValTxt(mkt, r.value);
+      const subCol2 = mode === 'value' ? (dir === 'up' ? CAP_UP : dir === 'down' ? CAP_DOWN : '#98a3b6') : '#b9a982';
+      g.font = '800 8.5px ' + FONT; g.textAlign = 'right'; g.fillStyle = subCol2;
+      g.fillText(subTxt2, rightX, yT + 22.4);
+      const subW = g.measureText(subTxt2).width;
       const ld = (r.leaders && r.leaders.val && r.leaders.val[0]) || null;
-      const subTxt = ld ? (T('ssLeader1') + ' ' + ld.name) : T('ssLeadersNone');
-      g.fillStyle = '#b9a982'; g.font = '700 9px ' + FONT;
-      g.fillText(sjFit(g, subTxt, 232, 9.5, 700, 7).text, PAD + 28, yT + 33);
-      /* 우측 — 등락률순: 등락률 메인 + 거래대금 보조 · 거래대금순: 거래대금 메인 + 등락률 보조 */
-      g.textAlign = 'right';
-      if (mode === 'value') {
-        g.fillStyle = '#f1c45a'; g.font = '850 12.5px ' + FONT;
-        g.fillText(sectorValTxt(mkt, r.value), W - PAD, yT + 18);
-        g.fillStyle = dir === 'up' ? CAP_UP : dir === 'down' ? CAP_DOWN : '#98a3b6'; g.font = '800 10px ' + FONT;
-        g.fillText(fmtPct(pct), W - PAD, yT + 33);
-      } else {
-        g.fillStyle = dir === 'up' ? CAP_UP : dir === 'down' ? CAP_DOWN : '#98a3b6'; g.font = '850 13px ' + FONT;
-        g.fillText(fmtPct(pct), W - PAD, yT + 18);
-        g.fillStyle = '#b9a982'; g.font = '700 9.5px ' + FONT;
-        g.fillText(sectorValTxt(mkt, r.value), W - PAD, yT + 33);
-      }
-      g.textAlign = 'left';
-      lines.push(rk + '. ' + r.name + ' ' + fmtPct(pct) + ' · ' + sectorValTxt(mkt, r.value) + (ld ? ' · ' + ld.name : ''));
-      y += ROW;
-      rowIdx++;
+      const ldTxt = ld ? (T('ssLeader1') + ' ' + ld.name) : T('ssLeadersNone');
+      g.textAlign = 'left'; g.fillStyle = '#b9a982';
+      g.fillText(capEllipsis(g, ldTxt, rightX - subW - 5 - nameX, 8.5, 700), nameX, yT + 22.4);
     }
 
     secBar(T('ssSortPct'));
     lines.push('[' + T('ssSortPct') + ']');
-    if (top5.length) { lines.push('▲ ' + T('ssCapTop5')); grpBar(T('ssCapTop5'), true); top5.forEach((r) => row(r, 'pct')); }
-    if (bottom5.length) { lines.push('▼ ' + T('ssCapBottom5')); grpBar(T('ssCapBottom5'), false); bottom5.forEach((r) => row(r, 'pct')); }
+    if (nRow1) {
+      grpBar2('▲ ' + T('ssCapTop10'), CAP_UP, 'rgba(255,93,108,0.30)',
+        bottom10.length ? '▼ ' + T('ssCapBottom10') : '', CAP_DOWN, 'rgba(91,157,255,0.30)');
+      lines.push('▲ ' + T('ssCapTop10'));
+      top10.forEach((r, i) => lines.push(sectorCardRank(r, i) + '. ' + r.name + ' ' + fmtPct(r.pct) + ' · ' + sectorValTxt(mkt, r.value)));
+      lines.push('▼ ' + T('ssCapBottom10'));
+      bottom10.forEach((r, i) => lines.push(sectorCardRank(r, pctPool.length - 1 - i) + '. ' + r.name + ' ' + fmtPct(r.pct) + ' · ' + sectorValTxt(mkt, r.value)));
+      for (let i = 0; i < nRow1; i++) {
+        if (top10[i]) row(XL, top10[i], i + 1, i, 'pct');
+        if (bottom10[i]) row(XR, bottom10[i], pctPool.length - i, i, 'pct');
+      }
+      y += nRow1 * ROW;
+    }
     y += GAP_H;
-    secBar(T('ssCapVal5'));
-    lines.push('[' + T('ssCapVal5') + ']');
-    val5.forEach((r) => row(r, 'value'));
+    secBar(T('ssCapVal10'));
+    lines.push('[' + T('ssCapVal10') + ']');
+    if (nValRows) {
+      grpBar2(T('ssCapValL'), '#e3c47e', 'rgba(245,196,81,0.22)',
+        valR.length ? T('ssCapValR') : '', '#e3c47e', 'rgba(245,196,81,0.22)');
+      valL.forEach((r, i) => lines.push((i + 1) + '. ' + r.name + ' ' + sectorValTxt(mkt, r.value) + ' · ' + fmtPct(r.pct)));
+      valR.forEach((r, i) => lines.push((i + 6) + '. ' + r.name + ' ' + sectorValTxt(mkt, r.value) + ' · ' + fmtPct(r.pct)));
+      for (let i = 0; i < nValRows; i++) {
+        if (valL[i]) row(XL, valL[i], i + 1, i, 'value');
+        if (valR[i]) row(XR, valR[i], i + 6, i, 'value');
+      }
+      y += nValRows * ROW;
+    }
 
-    /* v4.12.27 · 푸터 — 우측 상단 헤더의 시각과 중복되는 날짜·시각 삭제, 주소만 중앙 정렬(테두리 겹침 없음) */
-    const fy = H - FOOT_H;
+    /* v4.12.28 · 푸터 — 날짜·시각 없이 marketlive.kr 주소만 중앙 정렬(겹침 0) */
     g.strokeStyle = 'rgba(245,196,81,0.18)'; g.lineWidth = 1;
-    g.beginPath(); g.moveTo(PAD, fy + 2); g.lineTo(W - PAD, fy + 2); g.stroke();
+    g.beginPath(); g.moveTo(L, footY + 4); g.lineTo(R, footY + 4); g.stroke();
     g.textAlign = 'center'; g.fillStyle = '#f0c35a'; g.font = '850 13px ' + FONT;
-    g.fillText('marketlive.kr', W / 2, fy + 28);
+    g.fillText('marketlive.kr', W / 2, footY + 24);
     g.textAlign = 'left';
     lines.push('— marketlive.kr');
     return { cv, name: 'market-live-sector-' + mkt + '-' + kstYmdCompact() + '-' + kstHM().replace(':', '') + '.png', text: lines.join('\n') };
@@ -4454,7 +4498,7 @@ window.__ML_SVG = function (name, cls, size) {
       sort = s; syncTabs(); load(false);
     }));
     root.querySelector('.w480-mini').addEventListener('click', () => load(true));
-    /* v4.12.27 · 📷 섹터별 강도 캡처 — 등락률순(상승 5·하락 5) + 거래대금순 TOP 5 한 장 통합(현재 시장만) */
+    /* v4.12.28 · 📷 섹터별 강도 캡처 — 등락률순(상승 10·하락 10) + 거래대금순 TOP 10 2열 한 장 통합(현재 시장만) */
     const ssCapBtn = root.querySelector('#ssCapBtn');
     if (ssCapBtn) ssCapBtn.addEventListener('click', async () => {
       if (!curData || !curData.items || !curData.items.length) { toast(T('ssEmpty')); return; }
@@ -4507,7 +4551,7 @@ window.__ML_SVG = function (name, cls, size) {
     let filt = 'all';
     let data = null;
     let seq = 0;
-    /* v4.12.27 · 📷 전체 섹터 모달 헤더에도 같은 캡처 버튼 — 현재 시장·필터(전체/주요만)의 통합 카드 */
+    /* v4.12.28 · 📷 전체 섹터 모달 헤더에도 같은 캡처 버튼 — 현재 시장·필터(전체/주요만)의 2열 10위 카드 */
     const ssHd = m.el.querySelector('.w480-modal-hd');
     if (ssHd) {
       const capBtn = document.createElement('button');
@@ -5332,11 +5376,14 @@ window.__ML_SVG = function (name, cls, size) {
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.12.27';
+  const NOTICE_LATEST = '4.12.28';
   const NOTICE_LS = 'ml.noticeReadVer';
   /* v4.12.23 · 📢 공지사항 대정비(사용자 요청) — 사소한 수정·개발 용어는 다 빼고,
      일반 이용자가 체감하는 굵직한 소식 5건만 짧고 쉽게 4개국어 [한국어, English, 中文, 日本語] */
   const NOTICES = [
+    { ver: "v4.12.28", date: "2026.12.22", t: ["🏭 섹터별 강도 공유 카드 — 2열로 10위까지", "🏭 Sector strength card — two columns, top 10", "🏭 板块强度分享卡片 — 双列展示前10名", "🏭 セクター強度カード — 2列で10位まで"], it: [
+      ["섹터별 강도 📷 공유 카드가 두 열로 넓어졌어요. 위에는 상승 상위 10과 하락 하위 10, 아래에는 거래대금순 TOP 10을 좌우 두 열에 담아 한 장에 30개 업종을 볼 수 있어요. 긴 이름은 …로 줄여 숫자와 겹치지 않게 정리했어요.", "The sector strength 📷 share card now uses two columns. The top half shows the top 10 gainers and top 10 losers, and the bottom half shows the top 10 by turnover, so 30 sectors fit on one image. Long names are shortened with … so they never overlap the numbers.", "板块强度 📷 分享卡片已扩展为双列。上半部分左右分别是涨幅前10和跌幅前10，下半部分左右是成交额 TOP 10，一张图可以看30个行业。过长的名称用…省略，不会与数字重叠。", "セクター強度の📷共有カードが2列になりました。上段は上昇上位10と下落下位10、下段は売買代金順 TOP 10を左右に並べ、1枚で30業種が見られます。長い名前は…で省略し、数字と重ならないようにしました。"],
+    ] },
     { ver: "v4.12.27", date: "2026.12.22", t: ["🏭 섹터별 강도 공유 카드 한 장에 · 🧠 성향 테스트 8문항", "🏭 Sector strength in one card · 🧠 8-question investor test", "🏭 一图看全板块强度 · 🧠 性格测试8题", "🏭 セクター強度を1枚に・🧠 診断8問"], it: [
       ["섹터별 강도 📷 공유 카드가 한 장으로 정리됐어요. 국장·미장 제목을 깔끔하게 구분하고, 위에는 등락률순(상승 상위 5·하락 하위 5), 아래에는 거래대금순 TOP 5를 이어 붙여 한 장으로 시장 전체 흐름을 볼 수 있어요. 맨 아래 주소도 marketlive.kr만 남겼어요. 🧠 K-개미 투자 성향 테스트의 문항 수도 실제와 같은 8문항으로 고쳤어요.", "The sector strength 📷 share card now fits on one page. The title shows only the market you picked, the top half lists the 5 biggest gainers and 5 biggest losers by change, and the bottom half adds the top 5 by turnover, so the whole market is visible in one share. The footer now shows only marketlive.kr. The K-Ant investor type test also correctly says 8 questions.", "板块强度 📷 分享卡片现在一页看全。标题只显示所选市场，上半部分按涨跌幅列出涨幅前5和跌幅前5，下半部分接上成交额 TOP 5，一张图就能看清整个市场；底部只保留 marketlive.kr。K-蚂蚁投资性格测试的题数也更正为8题。", "セクター強度の📷共有カードが1枚にまとまりました。タイトルは選んだ市場だけ、上段は騰落率順（上昇上位5・下落下位5）、下段は売買代金順 TOP 5 を続けて、1枚で市場全体の流れが見えます。一番下は marketlive.kr だけに整理しました。K-アリ投資タイプ診断も実際と同じ8問に直しました。"],
     ] },
@@ -28508,7 +28555,7 @@ window.__ML_SVG = function (name, cls, size) {
       routeAsk, askIntent, buildAskSearchQ, needNewsFor, askCandidates, histLoad, histPush, histClear, histLast,
       GLOSSARY,
       L, T: (k, v) => T(k, v), rsi, sma, statsOf, normRank, normPoll, normPollJson: normPoll,
-      sajuPillars, sajuToday, sajuFortune, sajuShareText, jdnOf, SUPPORTED_SECTORS, BRAKE_MSGS, BRAKE_SITS, BRAKE_GRADES, brakeGradeOf, VERSES, verseCardCanvas, brakeBadgeCanvas,
+      sajuPillars, sajuToday, sajuFortune, sajuShareText, jdnOf, SUPPORTED_SECTORS, BRAKE_MSGS, BRAKE_SITS, BRAKE_GRADES, brakeGradeOf, VERSES, verseCardCanvas, brakeBadgeCanvas, sectorCardCanvas, capEllipsis,
       lhAxisTicks, lhTimeFmt, lhColTime,
       signedBy, fmt, fmtPct, fmtSigned, trimNum, num, dirOf, matchTarget, macroRe: MACRO_RE,
       kstYmd, kstMins, kstHM, dayName, highImpact, todayEvents, upcomingEvents, calNorm,
