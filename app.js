@@ -14449,7 +14449,7 @@ function closeNewsArticle() {
    봇(카카오톡 스크랩 등)에게는 OG 메타가 담긴 HTML, 사람에게는 302 로 ?nav=news&article= 딥링크.
    제목·언론사를 쿼리에 넣지 않는다 — 한글이 %EB… 로 붙어 링크가 외계어처럼 길어지던 원인. */
 /* v4.8.3 · 단축 링크(POST /s) — 기사 모달이 열릴 때 미리 받아 ART.cur.shortUrl 에 둔다.
-   같은 URL 이면 워커가 같은 6자리 코드를 재사용한다. 실패해도 기존 /s?u= 링크로 공유된다. */
+   같은 URL 이면 워커가 같은 4자리 코드를 재사용한다. 실패해도 https://marketlive.kr/?nav=news&article= 딥링크로 공유된다. */
 async function artWarmShort(A) {
   if (!A || !A.link) return '';
   const img = A.image || '';
@@ -14476,8 +14476,9 @@ async function artWarmShort(A) {
 function artDeeplink(A) {
   try {
     if (!A || !A.link) return 'https://' + CAP_SITE + '/';
-    if (A.shortUrl) return A.shortUrl;                       // v4.8.3 · /s/<6자리> 단축 링크
-    return CF_PROXY + '/s?u=' + encodeURIComponent(A.link);
+    if (A.shortUrl) return A.shortUrl;                       // v4.8.3 · 단축 링크 (https://marketlive.kr/{4자리})
+    /* v4.12.32 · 단축 링크를 못 받았을 때도 구 workers.dev/s?u= 대신 우리 도메인 딥링크로 — 열면 뉴스 탭 + 그 기사가 바로 뜬다 */
+    return 'https://' + CAP_SITE + '/?nav=news&article=' + encodeURIComponent(A.link);
   } catch (_) { return 'https://' + CAP_SITE + '/'; }
 }
 async function artShareLink() {
@@ -14486,7 +14487,7 @@ async function artShareLink() {
   let url = A.shortUrl || '';
   if (!url) {
     try {
-      url = await Promise.race([artWarmShort(A), new Promise((res) => setTimeout(() => res(''), 450))]);
+      url = await Promise.race([artWarmShort(A), new Promise((res) => setTimeout(() => res(''), 900))]);   /* v4.12.32 · 450→900ms — 단축 링크 받을 시간을 조금 더 */
     } catch (_) {}
   }
   if (!url) url = artDeeplink(A);
