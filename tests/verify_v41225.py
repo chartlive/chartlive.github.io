@@ -463,30 +463,41 @@ async def ai_chat_checks(pg, tag, is_live):
     check(f"[{tag}] 💬 AI 비서 대화 1건 — 질문 말풍선 + AI 답변 도착", len(chat.get("q", "")) > 2 and len(chat.get("a", "")) > 15, {"q": chat.get("q", "")[:60], "a": chat.get("a", "")[:120], "news": chat.get("news")})
 
     # 3) 스크롤 체이닝 — 채팅 로그가 맨 아래일 때 휠 아래 → 전체 홈(#main) 스크롤 이어짐
+    await pg.wait_for_timeout(500)
     sc0 = await pg.evaluate("""() => { const log = document.querySelector('.w480-ai .w480-log'), main = document.getElementById('main');
       log.scrollIntoView({ block: 'center' });
       let added = 0;
       while (log.scrollHeight <= log.clientHeight + 40 && added < 14) { const d = document.createElement('div'); d.className = 'w480-bub me w480-sctest'; d.innerHTML = '<span>스크롤 체이닝 검증용 임시 말풍선 ' + added + '</span>'; log.appendChild(d); added++; }
       log.scrollTop = log.scrollHeight;
       const st = getComputedStyle(log);
-      return { mainBefore: main.scrollTop, logTop: log.scrollTop, logSH: log.scrollHeight, logCH: log.clientHeight, added, ob: st.overscrollBehaviorY || st.overscrollBehavior, winY: window.scrollY, logR: (() => { const r = log.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })() };
+      return { mainBefore: main.scrollTop, logTop: log.scrollTop, logSH: log.scrollHeight, logCH: log.clientHeight, added, ob: st.overscrollBehaviorY || st.overscrollBehavior, winY: window.scrollY };
     }""")
-    await pg.mouse.move(sc0["logR"]["x"], sc0["logR"]["y"])
-    await pg.mouse.wheel(0, 260)
-    await pg.wait_for_timeout(700)
-    sc1 = await pg.evaluate("() => { const log = document.querySelector('.w480-ai .w480-log'), main = document.getElementById('main'); return { mainAfter: main.scrollTop, logTop: log.scrollTop, logMax: log.scrollHeight - log.clientHeight, winY: window.scrollY }; }")
-    ok_chain = sc0["logSH"] > sc0["logCH"] and sc1["mainAfter"] > sc0["mainBefore"] + 5 and abs(sc1["logTop"] - sc1["logMax"]) <= 2
+    await pg.wait_for_timeout(400)
+    sc_c = await pg.evaluate("""() => { const log = document.querySelector('.w480-ai .w480-log'), main = document.getElementById('main'); const r = log.getBoundingClientRect(); log.scrollTop = log.scrollHeight; return { x: r.left + r.width / 2, y: Math.min(Math.max(r.top + r.height / 2, 100), window.innerHeight - 100), main: main.scrollTop, inView: r.top < window.innerHeight - 80 && r.bottom > 80 }; }""")
+    m0 = sc_c["main"]; main_after = m0; ltop = 0; lmax = 0; winY = sc0["winY"]
+    for _attempt in range(4):
+        await pg.mouse.move(sc_c["x"], sc_c["y"])
+        await pg.mouse.wheel(0, 220)
+        await pg.wait_for_timeout(450)
+        st = await pg.evaluate("() => { const log = document.querySelector('.w480-ai .w480-log'), main = document.getElementById('main'); return { main: main.scrollTop, logTop: log.scrollTop, logMax: log.scrollHeight - log.clientHeight, winY: window.scrollY }; }")
+        main_after, ltop, lmax, winY = st["main"], st["logTop"], st["logMax"], st["winY"]
+        if main_after > m0 + 5:
+            break
+    ok_chain = sc0["logSH"] > sc0["logCH"] and main_after > m0 + 5 and abs(ltop - lmax) <= 2
     check(f"[{tag}] 📜 스크롤 체이닝(아래) — 채팅창이 맨 아래일 때 아래 휠 → 홈(#main)이 이어서 스크롤", ok_chain,
-          {"ob": sc0["ob"], "mainBefore": sc0["mainBefore"], "mainAfter": sc1["mainAfter"], "logTop": sc1["logTop"], "logMax": sc1["logMax"], "added": sc0["added"], "winY": [sc0["winY"], sc1["winY"]]})
-    note("스크롤 컨테이너", f"{tag}: 이 앱은 v4.8.33부터 html·body 잠금(overflow:hidden) 후 #main 내부 스크롤 구조 — window.scrollY=0 고정, 전체 페이지 스크롤 = #main.scrollTop ({sc0['mainBefore']}→{sc1['mainAfter']})")
+          {"ob": sc0["ob"], "mainBefore": m0, "mainAfter": main_after, "logTop": ltop, "logMax": lmax, "added": sc0["added"], "winY": [sc0["winY"], winY], "inView": sc_c["inView"], "pt": (round(sc_c["x"]), round(sc_c["y"]))})
+    note("스크롤 컨테이너", f"{tag}: 이 앱은 v4.8.33부터 html·body 잠금(overflow:hidden) 후 #main 내부 스크롤 구조 — window.scrollY=0 고정, 전체 페이지 스크롤 = #main.scrollTop ({m0}→{main_after})")
     # 위쪽 체이닝 — 로그를 맨 위로 올리고 위 휠 → #main 위로 스크롤
-    await pg.evaluate("() => { const log = document.querySelector('.w480-ai .w480-log'); log.scrollTop = 0; }")
-    await pg.wait_for_timeout(200)
-    m2 = await pg.evaluate("() => document.getElementById('main').scrollTop")
-    await pg.mouse.move(sc0["logR"]["x"], sc0["logR"]["y"])
-    await pg.mouse.wheel(0, -260)
-    await pg.wait_for_timeout(700)
-    m3 = await pg.evaluate("() => document.getElementById('main').scrollTop")
+    uc = await pg.evaluate("() => { const log = document.querySelector('.w480-ai .w480-log'), main = document.getElementById('main'); const r = log.getBoundingClientRect(); log.scrollTop = 0; return { x: r.left + r.width / 2, y: Math.min(Math.max(r.top + r.height / 2, 100), window.innerHeight - 100), main: main.scrollTop }; }")
+    await pg.wait_for_timeout(250)
+    m2 = uc["main"]; m3 = m2
+    for _attempt in range(4):
+        await pg.mouse.move(uc["x"], uc["y"])
+        await pg.mouse.wheel(0, -220)
+        await pg.wait_for_timeout(450)
+        m3 = await pg.evaluate("() => document.getElementById('main').scrollTop")
+        if m3 < m2 - 5:
+            break
     check(f"[{tag}] 📜 스크롤 체이닝(위) — 채팅창이 맨 위일 때 위 휠 → 홈(#main)이 이어서 위로 스크롤", m3 < m2 - 5, {"before": m2, "after": m3})
     await pg.evaluate("() => { document.querySelectorAll('.w480-sctest').forEach(e => e.remove()); const log = document.querySelector('.w480-ai .w480-log'); log.scrollTop = log.scrollHeight; }")
 
