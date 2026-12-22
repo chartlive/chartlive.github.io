@@ -20,6 +20,14 @@
 
 ## v4.12.29 🛡️ 소라 장중 검수 P0 2건 + P1 5건 수정 (2026-12-22)
 
+![v4.12.29 라이브 — 국장 오후 리포트 삼성전자·SK하이닉스 '현재가 14:50' · SK하이닉스 -5.69%](screenshots/v41229-live-report-pm.png)
+![v4.12.29 라이브 — 미장 마감 리포트 엔비디아 '전일 종가 12.21' · CFD 'CFD 기준 14:43' · '실시간' 0건](screenshots/v41229-live-report-usclose.png)
+![v4.12.29 라이브 — 코인 목록 하단 '⚠ 가격 검증 중 3종' 접힘 영역(인터폴드 FOLD · 유에스디에스 USDS · 디피니티브 EDGE)](screenshots/v41229-live-coin-quar.png)
+![v4.12.29 라이브 — 홈 수급 요약 == 코스피 시장 카드(15:07 기준 · +10,832 / -11,955 / -100)](screenshots/v41229-live-home-flow.png)
+![v4.12.29 라이브 — 일별 수급 12.22(화) '장중 잠정' 라벨](screenshots/v41229-live-home-flow-day.png)
+![v4.12.29 라이브 — 주식목록 초성 'ㅅㅅㅈㅈ' 검색 → 삼성전자·삼성전자우 · 제목 'ㅅㅅㅈㅈ'](screenshots/v41229-live-stk-chosung.png)
+![v4.12.29 라이브 — 캘린더 12/25(금) 휴장 배지 · 성탄절 휴장 · 미국 증시 휴장 · Bank Holiday 통화별 1건](screenshots/v41229-live-cal-1225.png)
+
 - **① P0-1 장중 리포트 국내 반도체 '현재가' 매핑 (워커 v1.9.32)**: `krxFixDom` 이 장중(`marketPhase()==='open'`)에도 KRX 종가 맵(전일 종가)으로 삼성전자·SK하이닉스 현재가를 덮어 `185,600원 +4.21%`(전일 종가)로 표시되던 버그 수정 → 장중에는 네이버 KRX 실시간 스냅샷(예: `178,600원 -3.77%`, 발행 시각 14:50 KST)을 현재가로 쓴다. 값이 없으면 비우고 전일 종가를 현재가로 표기하지 않는다.
 - **② P0-2 코인 이상값 격리 (`app.js`)**: 괴리 ±10% 초과(스테이블코인 ±3%)·등락 ±30% 초과 종목은 기본 거래대금순·시총순 목록에서 제외 → 목록 하단 접힘 영역 **`⚠ 가격 검증 중 N종`**(`details#coinQuar`)에 사유(`anomWhy`)와 함께 분리. 검색(예: USDS) 중에는 그대로 보인다. OKX 교차가격·시세 갱신으로 격리 대상이 바뀌면 목록을 다시 그린다.
 - **③ P1-1 홈 수급 단일 소스**: 요약 카드(`trBigHtml`)과 시장 카드(`trMarketHtml` 3개)가 같은 스냅샷(`trSnapView` = `trLatest`)과 같은 기준시각을 참조 → 같은 `14:41 장중`에 값·시각이 완전히 일치.
@@ -29,7 +37,7 @@
 - **⑦ P1-6 주식목록 초성 검색·제목 동기화**: 전역 검색 `choHit` 를 `applyKrList` 에도 재사용(서버 `stkChosung` 과 같은 규칙) · `syncStkTitle` 로 입력 즉시 제목을 현재 검색어로 동기화 · Enter·`search` 이벤트에서도 입력값을 다시 읽는다.
 - **⑧ P1-7 캘린더**: `data/official.json`·`data/calendar.json` 에 **12/25(금) 성탄절 휴장(KRX·NXT)**·미국 증시 휴장 추가 → 달력 셀 `휴장` 배지 · `fetch_calendar.py` 에 같은 날 같은 통화 해외 휴장(Bank Holiday) 중복 제거 추가(12/25 17건→12건) · `인베스팅 실시간` 문구를 실제 갱신 시각과 함께 **`인베스팅 HH:MM 갱신`** 로 변경.
 - **버전 4.12.29** — app.js v4.12.29 · v480_widgets.js 4.12.29 · v483_report.js 4.12.29 · sw.js `ml-v4.12.29` · HTML/manifest `?v=4.12.29` · **워커 v1.9.32 / site 4.12.29** (`/health` 확인) · observability false 유지.
-- **검수 `tests/verify_v41229.py`** — 로컬/라이브 결과는 릴리스 커밋 메시지 참조(모바일 390×844 + PC 1280×800 · JS 예외 0 · 자사/워커 4xx·5xx 0).
+- **검수 `tests/verify_v41229.py`** — 로컬 **PASS 92 · FAIL 0** · 라이브 **PASS 92 · FAIL 0**(모바일 390×844 + PC 1280×800 · JS 예외 0 · 자사/워커 4xx·5xx 0 · 코인 기본 거래대금순·시총순 이상값 0건 · 캡처 `v41229-{local,live}-*.png` · `v41229-live-report.json`).
 - **리포트 재생성** — 워커 배포 뒤 `GET /report/daily?type=pm&refresh=1` · `?type=usclose&refresh=1` 로 오늘 저장본을 새 기준으로 갱신.
 
 ## v4.12.28 🏭 섹터별 강도 공유 카드 2열 10위 확장 (2026-12-22)
