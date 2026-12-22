@@ -93,7 +93,7 @@ def static_checks():
 
     check("[정적] 버전 v4.12.32 — app/VERSION · v480 · v483 · sw(ml-v4.12.32) · index ?v=4.12.32 · html 잔여 없음",
           "const VERSION = 'v4.12.32'" in app and "const VERSION = '4.12.32'" in w480 and "var VERSION = '4.12.32'" in rpt
-          and "const VERSION = 'ml-v4.12.32'" in sw and "app.js?v=4.12.32" in html and "v=4.12.31" not in html
+          and "const VERSION = 'ml-v4.12.32" in sw and "app.js?v=4.12.32" in html and "v=4.12.31" not in html
           and "v=4.12.31" not in read("en/index.html") and "v=4.12.31" not in read("ja/index.html") and "v=4.12.31" not in read("zh/index.html"))
     check("[정적] 워커 v1.9.35 / site 4.12.32 (/health · AI_PROMPT_VER)",
           "v: '1.9.35', site: '4.12.32'" in wk and "const AI_PROMPT_VER = '1.9.35'" in wk)
@@ -266,6 +266,11 @@ async def run_page_checks(p, base, tag, live=False, shots=False):
     l0 = await pg.evaluate("""() => { const b=document.querySelector('#mllBonus'); const m=document.querySelector('#mllModal');
       return { open: MLLottoGame.isOpen(), hasBtn: !!b, on: !!(b && b.classList.contains('on')), pressed: b && b.getAttribute('aria-pressed'),
         opts: MLLottoGame.getOptions(), txt: m ? m.innerText.replace(/\\s+/g,' ').slice(0,120) : '' }; }""")
+    # 고해상도 누끼(1152×1024 SBS) → HOSTCUT 캔버스 576×1024 동적 동기화
+    await pg.wait_for_timeout(1500)
+    hc = await pg.evaluate("() => { const h = MLLottoGame._test.hostcut(); const v = document.querySelector('#mllLunaVid'); return { W: h.W, H: h.H, vw: v ? v.videoWidth : 0, vh: v ? v.videoHeight : 0, rs: v ? v.readyState : 0 }; }")
+    check(f"[{tag}] 🎱 누끼 영상·캔버스 1:1 해상도 — video {hc['vw']}×{hc['vh']} → HOSTCUT {hc['W']}×{hc['H']}",
+          hc["vw"] == 1152 and hc["vh"] == 1024 and hc["W"] == 576 and hc["H"] == 1024, hc)
     check(f"[{tag}] 🎱 로또 첫 진입 — 보너스 공 포함 토글 꺼짐(on={l0['on']} · aria-pressed={l0['pressed']}) · opts.bonus={l0['opts'].get('bonus')}",
           l0["open"] and l0["hasBtn"] and l0["on"] is False and l0["pressed"] == "false" and l0["opts"].get("bonus") is False, l0["opts"])
     if shots:

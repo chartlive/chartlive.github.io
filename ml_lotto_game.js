@@ -3191,6 +3191,7 @@
       im.onload = function () {
         if (HOSTCUT.posterWho !== name) return;
         HOSTCUT.posterImg = im;
+        hostCutResize(im.naturalWidth || HOSTCUT.W, im.naturalHeight || HOSTCUT.H);   /* v4.12.32 · 포스터 해상도(576×1024)에 맞춰 선명하게 */
         if (!HOSTCUT.hasFrame) {
           try { HOSTCUT.ctx.clearRect(0, 0, HOSTCUT.W, HOSTCUT.H); HOSTCUT.ctx.drawImage(im, 0, 0, HOSTCUT.W, HOSTCUT.H); } catch (_) {}
         }
@@ -3200,18 +3201,24 @@
   }
   /* v4.12.32 · 누끼 영상 실제 해상도에 맞춰 캔버스 크기 동적 동기화 — SBS(좌 컬러|우 알파)라 W = videoWidth/2, H = videoHeight
      · 576×512(SBS 288×512) → 288×512 그대로, 1152×1024(SBS 576×1024) → 576×1024 1:1 초선명 렌더. 안전 상한 576×1024 · 폴백 288×512 */
-  function hostCutSync(v) {
+  function hostCutResize(w, h) {
     try {
-      var vw = v.videoWidth, vh = v.videoHeight;
-      if (!vw || !vh) return;
-      var w = Math.min(576, Math.max(64, Math.round(vw / 2)));
-      var h = Math.min(1024, Math.max(64, Math.round(vh)));
+      if (!(w > 0 && h > 0)) return;
+      w = Math.min(576, Math.max(64, Math.round(w)));
+      h = Math.min(1024, Math.max(64, Math.round(h)));
       if (w === HOSTCUT.W && h === HOSTCUT.H) return;
       HOSTCUT.W = w; HOSTCUT.H = h;
       if (HOSTCUT.cv) { HOSTCUT.cv.width = w; HOSTCUT.cv.height = h; }
       if (HOSTCUT.rawCv) { HOSTCUT.rawCv.width = w * 2; HOSTCUT.rawCv.height = h; }
       if (HOSTCUT.ctx) HOSTCUT.img = HOSTCUT.ctx.createImageData(w, h);
       HOSTCUT.hasFrame = false; HOSTCUT.lastT = -1;
+    } catch (_) {}
+  }
+  function hostCutSync(v) {
+    try {
+      var vw = v.videoWidth, vh = v.videoHeight;
+      if (!vw || !vh) return;
+      hostCutResize(vw / 2, vh);   /* SBS: 좌 컬러 | 우 알파 → 절반 폭 */
     } catch (_) {}
   }
   /* 비디오 현재 프레임을 (컬러|알파)로 읽어 알파 채널을 합성한 RGBA 캔버스(HOSTCUT.cv) 갱신 */
@@ -4577,7 +4584,8 @@
       setsText: setsText,
       kstStamp: kstStamp,
       state: function () { return state; },
-      ui: function () { return ui; }
+      ui: function () { return ui; },
+      hostcut: function () { return HOSTCUT; }
     }
   };
 })();
