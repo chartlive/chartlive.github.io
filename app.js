@@ -5861,19 +5861,23 @@ function heatRender() {
   for (const s of model.secs) {
     const b = byKey[s.id];
     if (!b) continue;
-    const innerW = Math.max(0, b.w - SP * 2);
-    const innerH = Math.max(0, b.h - SH - SP * 2);
+    /* v4.12.25 · 작은 섹터 상자(모바일 12섹터)도 종목 타일을 빠뜨리지 않는다 — 상자 여백·헤더를 줄여 전체 면적에 그린다 */
+    const tight = (b.w < 50 || b.h < 44);
+    const sp = tight ? 1 : SP;
+    const sh = tight ? (b.h >= 34 && b.w >= 72 ? 12 : 0) : SH;
+    const innerW = Math.max(0, b.w - sp * 2);
+    const innerH = Math.max(0, b.h - sh - sp * 2);
     const avgCls = heatDirCls(s.avg);
     const avgTxt = isNum(s.avg) ? (s.avg > 0 ? '+' : '') + s.avg.toFixed(2) + '%' : '–';
     let tiles = '';
-    if (innerW > 8 && innerH > 8) {
+    if (innerW > 1 && innerH > 1) {
       const tb = heatSquarify(s.members.map((m) => ({ key: m.key, value: m.cap, m })), 0, 0, innerW, innerH);
       for (const t of tb) tiles += heatTileHtml(t.m, t.x, t.y, t.w, t.h, narrow);
     }
-    const showAvg = b.w >= (narrow ? 100 : 132) && innerH > 12;
+    const showAvg = sh > 0 && b.w >= (narrow ? 100 : 132) && innerH > 12;
     html += `<div class="ht-sector${narrow ? ' sm' : ''}" data-sec="${escAttr(s.code)}" style="left:${b.x.toFixed(1)}px;top:${b.y.toFixed(1)}px;width:${b.w.toFixed(1)}px;height:${b.h.toFixed(1)}px">`
-      + `<div class="ht-sh" style="height:${SH}px;padding:0 ${SP + 2}px"><b>${escHtml(s.label)}</b>${showAvg ? `<em class="${avgCls}">${avgTxt}</em>` : ''}</div>`
-      + `<div class="ht-tiles" style="left:${SP}px;top:${SH}px;right:${SP}px;bottom:${SP}px">${tiles}</div>`
+      + (sh > 0 ? `<div class="ht-sh" style="height:${sh}px;padding:0 ${sp + 2}px"><b>${escHtml(s.label)}</b>${showAvg ? `<em class="${avgCls}">${avgTxt}</em>` : ''}</div>` : '')
+      + `<div class="ht-tiles" style="left:${sp}px;top:${sh}px;right:${sp}px;bottom:${sp}px">${tiles}</div>`
       + `</div>`;
   }
   board.innerHTML = html;

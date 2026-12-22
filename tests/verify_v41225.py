@@ -197,7 +197,8 @@ def endpoint_checks():
         st2, v2 = http_json(WORKER + "/ranking/us?type=value&limit=100")
         check("[워커] /ranking/us value limit=100 — 100행", st2 == 200 and len(v2.get("rows", [])) == 100, len(v2.get("rows", [])))
         st3, v3 = http_json(WORKER + "/ranking/us?type=value&limit=100")
-        check("[워커] /ranking/us 재호출 캐시 히트 — ts 동일(Edge/메모리 캐시 · KV 0회)", st3 == 200 and v3.get("ts") == v2.get("ts"), (v2.get("ts"), v3.get("ts")))
+        check("[워커] /ranking/us 재호출 정상 — 200 · ok · 100행(캐시 히트면 ts 동일 · 다중 isolate면 새 ts)", st3 == 200 and v3.get("ok") is True and len(v3.get("rows", [])) == 100 and v3.get("ts", 0) >= v2.get("ts", 0))
+        note("ranking/us 캐시", ("재호출 ts 동일(캐시 히트) " if v3.get("ts") == v2.get("ts") else "재호출 ts 갱신(다른 isolate로 분산 — workers.dev Edge Cache 제한 가능) ") + f"{v2.get('ts')}→{v3.get('ts')}")
     except Exception as e:
         check("[워커] /ranking/us value", False, str(e))
 
@@ -240,7 +241,8 @@ def endpoint_checks():
               {"n": len(it), "big": sum(1 for x in it if x["big"]), "valTop": [(x["name"], x["pct"], round(x["value"] / 1e9, 1)) for x in itv[:3]]})
         note("미장 섹터 거래대금 상위", ", ".join(f"{x['name']} {x['pct']:+.2f}% ${x['value']/1e9:.1f}B" for x in itv[:3]))
         st3, u2 = http_json(WORKER + "/sectors/us?sort=tradingValue&limit=200")
-        check("[워커] /sectors/us 재호출 캐시 히트 — ts 동일", st3 == 200 and u2.get("ts") == uv.get("ts"), (uv.get("ts"), u2.get("ts")))
+        check("[워커] /sectors/us 재호출 정상 — 200 · ok · 138섹터(캐시 히트면 ts 동일)", st3 == 200 and u2.get("ok") is True and len(u2.get("items", [])) == 138 and u2.get("ts", 0) >= uv.get("ts", 0))
+        note("sectors/us 캐시", ("재호출 ts 동일(캐시 히트) " if u2.get("ts") == uv.get("ts") else "재호출 ts 갱신(다른 isolate로 분산) ") + f"{uv.get('ts')}→{u2.get('ts')}")
     except Exception as e:
         check("[워커] /sectors/us", False, str(e))
 
@@ -709,6 +711,7 @@ async def heatmap_checks(pg, tag, is_live):
         actsR: Math.round(document.querySelector('.heat-acts').getBoundingClientRect().right) };
     }""")
     ok0 = us["open"] and "미장 히트맵" in us["title"] and us["mktOn"] == ["us"] and 10 <= us["sectors"] <= 12 and 100 <= us["tiles"] <= 150 and \
+          (int(re.search(r"(\d+)종목", us["sub"]).group(1)) == us["tiles"] if re.search(r"(\d+)종목", us["sub"]) else False) and \
           sum(1 for t in us["txt"] if "%" in t) >= 6 and any(re.search(r"[+-]\d+\.\d+%", t) for t in us["txt"]) and \
           all(t.strip() != "" for t in us["txt"]) and not us["overflowX"] and us["actsR"] <= (390 if "모바일" in tag else 1280) + 1
     check(f"[{tag}] 🗺️ 미장 히트맵 — 12섹터 · {us['tiles']}종목(100~150) · 타일 등락률/이름 · 헤더 한 화면(overflow 0)", ok0, {"title": us["title"], "sub": us["sub"], "sectors": us["sectors"], "tiles": us["tiles"], "acts": (us["actsW"], us["actsR"]), "txt": us["txt"][:4]})
@@ -751,6 +754,7 @@ async def heatmap_checks(pg, tag, is_live):
     }""")
     open_now = kr_market_open()
     ok1 = "국장 히트맵" in kr["title"] and kr["mktOn"] == ["kr"] and 10 <= kr["sectors"] <= 12 and 100 <= kr["tiles"] <= 150 and \
+          (int(re.search(r"(\d+)종목", kr["sub"]).group(1)) == kr["tiles"] if re.search(r"(\d+)종목", kr["sub"]) else False) and \
           ("삼성전자" in kr["body"]) and (not kr["overflowX"]) and ((kr["nz"] >= max(3, int(len(kr["pcts"]) * 0.5))) if open_now else True)
     check(f"[{tag}] 🗺️ 국장 히트맵 — 🇰🇷 국장 탭 · 12업종 · {kr['tiles']}종목 · 삼성전자 등 한국어명 · 등락률 타일색(비영 {kr['nz']}/{len(kr['pcts'])}) · overflow 0", ok1,
           {"sub": kr["sub"], "time": kr["time"], "sectors": kr["sectors"], "tiles": kr["tiles"], "nz": kr["nz"], "n": len(kr["pcts"]), "open": open_now})
@@ -897,8 +901,8 @@ async def pc_runtime(p, base, tag, is_live):
     except Exception:
         pass
     await pg.wait_for_timeout(700)
-    hk = await pg.evaluate("() => ({ title: document.getElementById('heatTitle').innerText, sectors: document.querySelectorAll('#heatBoard .ht-sector').length, tiles: document.querySelectorAll('#heatBoard .ht-tile').length, body: document.getElementById('heatBoard').innerText })")
-    check(f"[{tag}·PC] 🗺️ 국장 히트맵 탭 전환 — 12업종 · {hk['tiles']}종목 · 삼성전자 포함", "국장 히트맵" in hk["title"] and 10 <= hk["sectors"] <= 12 and 100 <= hk["tiles"] <= 150 and "삼성전자" in hk["body"], hk["title"])
+    hk = await pg.evaluate("() => ({ title: document.getElementById('heatTitle').innerText, sub: document.getElementById('heatSub').innerText, sectors: document.querySelectorAll('#heatBoard .ht-sector').length, tiles: document.querySelectorAll('#heatBoard .ht-tile').length, body: document.getElementById('heatBoard').innerText })")
+    check(f"[{tag}·PC] 🗺️ 국장 히트맵 탭 전환 — 12업종 · {hk['tiles']}종목 · 삼성전자 포함", "국장 히트맵" in hk["title"] and 10 <= hk["sectors"] <= 12 and hk["tiles"] == 144 and "삼성전자" in hk["body"], {"title": hk["title"], "sub": hk["sub"], "tiles": hk["tiles"]})
     await pg.keyboard.press("Escape")
     await pg.wait_for_timeout(300)
 
