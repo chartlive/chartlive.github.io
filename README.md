@@ -27,6 +27,10 @@
 ![v4.12.25 라이브 — 국장 히트맵(12업종 · 144종목)](screenshots/v41225-live-heatmap-kr.png)
 ![v4.12.25 라이브 — 용어 사전 현물·선물·CFD 비교표 4열(390px 무잘림)](screenshots/v41225-live-glossary-compare.png)
 ![v4.12.25 라이브 — 설정 📖 용어 정리가 ✉️ 문의 바로 아래](screenshots/v41225-live-settings-glossary-pos.png)
+![v4.12.25 라이브 — 날씨 SVG 지도 + AI 기상캐스터(모바일)](screenshots/v41225-live-weather-popup.png)
+![v4.12.25 라이브 — 날씨 SVG 지도 + AI 기상캐스터(PC 나란히 배치)](screenshots/v41225-live-weather-popup-pc.png)
+![v4.12.25 라이브 — AI 비서 헤더 📷 캡처 버튼(? 도움말 옆 32×32)](screenshots/v41225-live-ai-chat-header.png)
+![v4.12.25 라이브 — AI 비서 대화 공유 카드(1080px · 높이 동적)](screenshots/v41225-live-ai-chat-card.png)
 
 - **1) 🔥 홈 랭킹 — 🇰🇷 국장 | 🇺🇸 미장 전환 탭**: 미장 TOP 10(급등·거래대금·하락). 워커 `GET /ranking/us`(네이버 `stock.naver.com` `stockSecurity` v2 `aggregate/foreignStock` · 키 없음 · 0원 · Edge Cache + 메모리 · KV 0회). 한국어 종목명 · USD 가격·거래대금 · 원화 환산(≈ …조) · 등락률 · 시간외(`overMarketPriceInfo`) 배지. 급등/하락은 서버 필터(가격≥$2 · 시총≥$3억 · Acquisition/Units/Warrant/Rights 제외). 100위 모달도 국장|미장 × 급등/거래대금/하락.
 - **2) 🏭 국장·미장 섹터별 강도 카드**: 국장 78개 업종(`rankings/v2/domestic/industries`, code 25 '기타' 제외) · 미장 138개 섹터(`rankings/v2/foreign/USA/sectors` 2페이지). 등락률순(상승 상위 5 + 하락 하위 5) / 거래대금순(상위 10), 주요 업종 필터(국장 거래대금 100억+ · 미장 $1B+). 줄을 누르면 대장주 TOP 3(`topByTradingValue`) 펼침, 종목 누르면 상세. '전체 78개 업종/138개 섹터 보기' 모달(전체 | 주요만).
@@ -34,8 +38,14 @@
 - **4) 📖 용어 사전 비교표 4열 무잘림**: `table-layout:fixed` + colgroup `22% / 26% / 26% / 26%` + 폰트/패딩 최적화 — 모바일 390px에서 `구분 · 현물 · 선물 · CFD` 4열이 잘리지 않고 한 화면에 들어온다.
 - **5) ⚙️ 설정 메뉴 순서**: `📖 용어 정리`(용어 사전) 카드를 `✉️ 문의 · 오류 제보 · 제안` 바로 아래로 이동.
 - **6) 공지사항 v4.12.25 1건 추가**(4개국어, 개발 용어 0) · NOTICE_LATEST 4.12.25.
+- **7) 🌤️ 전국 9개 도시 날씨 — 시안 B + SVG 지도 + AI 기상캐스터**
+  - 워커 `GET /weather/kr`: Open-Meteo 같은 호출에 `daily=temperature_2m_min,temperature_2m_max` 추가(호출 추가 0 · 0원 · Edge Cache 30분 · KV 0회) → 도시별 `min`·`max` 정수 반올림.
+  - 3×3 카드 대신 **대한민국 인라인 SVG 지도**(다크 네이비 + 골드/슬레이트 윤곽선 · 외부 지도 API·이미지 0회) 위에 9개 도시 배지(서울·인천·대전·대구·창원·울산·부산·광주·제주) 를 실제 지리 위치에 배치 — 도시명·날씨 아이콘·현재기온 + `최저`(파랑)/`최고`(빨강), 지시선·배지 겹침 **0px²**, 아래 3×3 요약 스트립.
+  - 선택된 AI 비서(`ml_ai_assistant` 루나/레오)가 **미니 기상캐스터**로: 기존 `luna-poster.webp`/`leo-poster.webp` 아바타 + 슬림 브리핑 카드(기온·일교차·눈/비·강추위 조건별 템플릿 멘트 · AI 호출 0). PC 1280px에서는 카드가 지도 왼쪽에 나란히(뉴스 기상도 레이아웃).
+- **8) 📜 AI 채팅 스크롤 체이닝 수정** — `.w480-log` `overscroll-behavior: contain` → `auto`. 채팅창이 맨 아래/맨 위에 닿았을 때 휠·터치가 홈 전체 스크롤로 이어짐(html·body 잠금 후 `#main` 내부 스크롤 구조라 전체 페이지 스크롤 = `#main.scrollTop`, `window.scrollY`는 v4.8.33부터 0 고정).
+- **9) 📷 AI 비서 대화 캡처** — 홈 AI 카드 헤더 `?` 도움말 옆에 32×32 골드 SVG(1.8px) 캡처 버튼(`#aiChatCap`). 최신 질문 1건 + AI 답변 1건 + 루나/레오 미니 아바타 + 뉴스 출처 칩 → **1080px 폭(432×2.5) 공유 카드 PNG**(헤더 `[로고] 마켓라이브 · AI 증시비서 루나/레오 ↔ 발행 YYYY.MM.DD HH:MM KST`, 푸터 `※ 투자 참고용 · AI 자동 정리 ↔ marketlive.kr`, 긴 답변도 높이 동적 계산) → 기존 공유/캡처 모달. 대화가 없으면 `먼저 질문을 입력해 주세요` 토스트.
 - **버전 4.12.25** — app.js v4.12.25 · v480_widgets.js 4.12.25 · v483_report.js 4.12.25 · sw.js `ml-v4.12.25` · HTML/manifest `?v=4.12.25` · **워커 v1.9.30 / site 4.12.25**.
-- **검수 `tests/verify_v41225.py`** — 결과는 아래 'v4.12.25 검수' 절 참고.
+- **검수 `tests/verify_v41225.py`** — 로컬 **PASS 91 · FAIL 0** · 라이브 **PASS 91 · FAIL 0** (모바일 390×844 + PC 1280×800 · JS 예외 0 · 자사/워커 4xx·5xx 0 · 워커 신규 엔드포인트 5종 KV 쓰기 0 · 국장 히트맵 개장 후 144종목·등락률 색상 확인 · 스크롤 체이닝 아래/위 · AI 대화 캡처 1080px PNG · 날씨 지도 배지 겹침 0px²).
 
 ## v4.12.24 🤖 AI 증시비서 완전 개편(실시간 뉴스 검색·멀티턴·0ms 전송) · 🌤️ 전국 9개 도시 날씨 · 📖 초보자 용어 사전 · Cloudflare 무료 한도 절약 (2026-12-22)
 

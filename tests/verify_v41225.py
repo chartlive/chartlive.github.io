@@ -738,7 +738,7 @@ async def heatmap_checks(pg, tag, is_live):
     await pg.wait_for_timeout(500)
     await pg.evaluate("() => { document.querySelector('#heatMktSeg [data-heatmkt=\"kr\"]').click(); }")
     try:
-        await pg.wait_for_function("() => document.getElementById('heatTitle').innerText.includes('국장') && document.querySelectorAll('#heatBoard .ht-tile').length > 100", timeout=30000)
+        await pg.wait_for_function("() => document.getElementById('heatTitle').innerText.includes('국장') && document.querySelectorAll('#heatBoard .ht-tile').length >= 130 && document.querySelector('#heatMktSeg button.on') && document.querySelector('#heatMktSeg button.on').dataset.heatmkt === 'kr'", timeout=30000)
     except Exception:
         pass
     await pg.wait_for_timeout(700)
@@ -757,7 +757,7 @@ async def heatmap_checks(pg, tag, is_live):
           (int(re.search(r"(\d+)종목", kr["sub"]).group(1)) == kr["tiles"] if re.search(r"(\d+)종목", kr["sub"]) else False) and \
           ("삼성전자" in kr["body"]) and (not kr["overflowX"]) and ((kr["nz"] >= max(3, int(len(kr["pcts"]) * 0.5))) if open_now else True)
     check(f"[{tag}] 🗺️ 국장 히트맵 — 🇰🇷 국장 탭 · 12업종 · {kr['tiles']}종목 · 삼성전자 등 한국어명 · 등락률 타일색(비영 {kr['nz']}/{len(kr['pcts'])}) · overflow 0", ok1,
-          {"sub": kr["sub"], "time": kr["time"], "sectors": kr["sectors"], "tiles": kr["tiles"], "nz": kr["nz"], "n": len(kr["pcts"]), "open": open_now})
+          {"title": kr["title"], "mktOn": kr["mktOn"], "hasSam": ("삼성전자" in kr["body"]), "overflowX": kr["overflowX"], "sub": kr["sub"], "time": kr["time"], "sectors": kr["sectors"], "tiles": kr["tiles"], "nz": kr["nz"], "n": len(kr["pcts"]), "open": open_now})
     if not open_now:
         note("국장 히트맵 장전", f"{tag}: 장전이라 타일 등락률 0.00% — 개장 후 라이브 재검수 필요")
     await dismiss_transient(pg)
@@ -897,12 +897,12 @@ async def pc_runtime(p, base, tag, is_live):
     await shot(pg, os.path.join(OUT, f"v41225-{'live' if is_live else 'local'}-heatmap-pc.png"))
     await pg.evaluate("() => { document.querySelector('#heatMktSeg [data-heatmkt=\"kr\"]').click(); }")
     try:
-        await pg.wait_for_function("() => document.getElementById('heatTitle').innerText.includes('국장') && document.querySelectorAll('#heatBoard .ht-tile').length > 100", timeout=30000)
+        await pg.wait_for_function("() => document.getElementById('heatTitle').innerText.includes('국장') && document.querySelectorAll('#heatBoard .ht-tile').length >= 130 && document.querySelector('#heatMktSeg button.on') && document.querySelector('#heatMktSeg button.on').dataset.heatmkt === 'kr'", timeout=30000)
     except Exception:
         pass
     await pg.wait_for_timeout(700)
     hk = await pg.evaluate("() => ({ title: document.getElementById('heatTitle').innerText, sub: document.getElementById('heatSub').innerText, sectors: document.querySelectorAll('#heatBoard .ht-sector').length, tiles: document.querySelectorAll('#heatBoard .ht-tile').length, body: document.getElementById('heatBoard').innerText })")
-    check(f"[{tag}·PC] 🗺️ 국장 히트맵 탭 전환 — 12업종 · {hk['tiles']}종목 · 삼성전자 포함", "국장 히트맵" in hk["title"] and 10 <= hk["sectors"] <= 12 and hk["tiles"] == 144 and "삼성전자" in hk["body"], {"title": hk["title"], "sub": hk["sub"], "tiles": hk["tiles"]})
+    check(f"[{tag}·PC] 🗺️ 국장 히트맵 탭 전환 — 12업종 · {hk['tiles']}종목 · 삼성전자 포함", "국장 히트맵" in hk["title"] and 10 <= hk["sectors"] <= 12 and hk["tiles"] == 144 and "삼성전자" in hk["body"], {"title": hk["title"], "sub": hk["sub"], "tiles": hk["tiles"], "sectors": hk["sectors"], "hasSam": ("삼성전자" in hk["body"]), "bodyHead": hk["body"][:120]})
     await pg.keyboard.press("Escape")
     await pg.wait_for_timeout(300)
 
