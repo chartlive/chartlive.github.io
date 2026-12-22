@@ -82,7 +82,7 @@ window.__ML_SVG = function (name, cls, size) {
 (function () {
   'use strict';
 
-  const VERSION = '4.12.31';
+  const VERSION = '4.12.32';
   const ICO = (n, c, s) => window.__ML_SVG(n, c, s);
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
@@ -2769,9 +2769,9 @@ window.__ML_SVG = function (name, cls, size) {
       const tsf = num(q.ts);
       let hms = '';
       if (tsf > 0) { const d = new Date(tsf + 9 * 3600e3); const p2 = (x) => String(x).padStart(2, '0'); hms = p2(d.getUTCHours()) + ':' + p2(d.getUTCMinutes()) + ':' + p2(d.getUTCSeconds()); }
-      px['출처'] = '인베스팅닷컴 CFD';
-      px['기준'] = '인베스팅닷컴 CFD 기준' + (hms ? ' · ' + hms : '');
-      px['안내'] = 'CME 실물 선물(ES·NQ)이 아닌 현물지수 기반 CFD 호가다 — 선물이라고 말하지 말고 인베스팅닷컴 US 500 / US TECH 100 (CFD) 기준이라고 밝힌다';
+      px['출처'] = '인베스팅닷컴 선물추종 (CFD)';
+      px['기준'] = '인베스팅닷컴 선물추종 (CFD)' + (hms ? ' · ' + hms : '');
+      px['안내'] = 'CME 실물 선물(ES·NQ)이 아닌 현물지수 기반 선물추종 (CFD) 호가다 — 선물이라고만 말하지 말고 인베스팅닷컴 US 500 / US TECH 100 선물추종 (CFD) 기준이라고 밝힌다';
     } else if (q.src) px['출처'] = q.src;
     if (Object.keys(px).length) out['시세'] = px;
     if (f.stats) {
@@ -5385,11 +5385,14 @@ window.__ML_SVG = function (name, cls, size) {
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.12.31';
+  const NOTICE_LATEST = '4.12.32';
   const NOTICE_LS = 'ml.noticeReadVer';
   /* v4.12.23 · 📢 공지사항 대정비(사용자 요청) — 사소한 수정·개발 용어는 다 빼고,
      일반 이용자가 체감하는 굵직한 소식 5건만 짧고 쉽게 4개국어 [한국어, English, 中文, 日本語] */
   const NOTICES = [
+    { ver: "v4.12.32", date: "2026.12.23", t: ["🛠️ 최신 리포트 바로 노출 · 🗺️ 히트맵 종목명 · 🎱 로또 기본 보너스 제외 · 💬 '선물추종 (CFD)' 표기", "🛠️ Latest report fix · 🗺️ Heatmap names · 🎱 Lotto bonus off by default · 💬 Clearer CFD wording", "🛠️ 最新报告即时显示 · 🗺️ 热力图股票名 · 🎱 乐透默认不含特别号 · 💬 更易懂的 CFD 表述", "🛠️ 最新レポートを即表示・🗺️ ヒートマップ銘柄名・🎱 ロトはボーナス球デフォルト除外・💬 わかりやすい CFD 表記"], it: [
+      ["미장 장전처럼 새 리포트가 발행돼도 '최신'에 바로 안 보이던 문제를 고쳤어요. 이제 어느 타임이든 방금 발행된 리포트가 홈과 리포트 창에 바로 나와요. 히트맵의 작은 타일에도 종목 이름이 더 많이 보이게 다듬었고, 로또 번호 뽑기는 처음에 보너스 공을 빼고 뽑아요(버튼으로 켜면 기억해요). 리포트·지표의 'CFD'는 한눈에 이해되도록 '선물추종 (CFD)'로 표기했어요.", "Fixed newly published reports (such as the US pre-market report) not showing as the latest. Now any report appears on Home and in the report window as soon as it is published. More heatmap tiles show the stock name, the lotto draw excludes the bonus ball by default (remembered when toggled on), and CFD is now labelled 'futures-tracking (CFD)' for easier reading.", "修复了新发布的报告（如美股盘前）不能立即显示为最新报告的问题。现在任何一档报告发布后都会立即出现在首页和报告窗口中。热力图的小方块也显示更多股票名称；彩票抽号默认不含特别号（开启后会记住）；报告中把CFD标为“期货追踪 (CFD)”，更方便理解。", "米国プレマーケットなど新しいレポートが発行されても「最新」に表示されなかった問題を修正しました。どの時間帯でも発行直後のレポートがホームとレポート画面にすぐ表示されます。ヒートマップの小さいタイルにも銘柄名がより多く表示され、ロト番号抽選は最初ボーナス球を除いて抽選します（ボタンでONにすると記憶）。レポートのCFDは「先物追従 (CFD)」と表記しました。"]
+    ] },
     { ver: "v4.12.31", date: "2026.12.22", t: ["🎱 로또 번호 뽑기 정식 오픈 · 📊 AI 공유 카드 수급 · 📈 추세선 확장 · 🛠️ 차트 첫 터치·시장 배지·수급 수정", "🎱 Lotto number draw is live · 📊 Investor flow on AI share card · 📈 More trend lines · 🛠️ Fixes: first-tap chart, market badges, flows", "🎱 彩票号码抽取正式上线 · 📊 AI分享卡投资者动向 · 📈 趋势线扩展 · 🛠️ 修复：图表首次点击、市场标识、供需", "🎱 ロト番号抽選が正式オープン・📊 AI共有カードに投資家別動向・📈 トレンドライン拡張・🛠️ チャート初回タップ・市場バッジ・需給の修正"], it: [
       ["개미놀이터에 🎱 로또 번호 뽑기가 들어왔어요. 실사 추첨기에서 번호를 뽑고, 지난 회차 당첨번호·1·2등 배출점·통계까지 바로 확인할 수 있어요. 종목 AI 종합 분석 공유 카드에는 투자자별 매매동향(개인·외국인·기관)과 최근 5거래일 흐름, 세부 추세선이 함께 담겨요. 이수페타시스·에코프로처럼 시장 표시가 틀리던 문제는 국내 모든 종목의 상장 시장(KOSPI·KOSDAQ)이 정확히 나오도록 고쳤고, 종목을 처음 한 번 눌러 차트가 켜졌다 바로 꺼지던 문제도 해결했어요. 수급은 마감 직후 값이 움직이는 동안 '잠정'으로 표시하고, 국장 마감 리포트는 선물 마감 뒤인 15:50에 발행돼요. 가격 검증 중인 코인은 검색·상세에서도 경고하고, 한강 수온이 없을 땐 –로 보여주며, ETF 옆에는 괴리율을 붙였어요.", "🎱 Lotto number draw has arrived in Ant Arcade. Draw numbers with the realistic machine and check past winning numbers, 1st/2nd prize stores and statistics right away. The stock AI analysis share card now includes investor flows (retail · foreign · institutional), the last 5 sessions and extra trend lines. Market labels that were wrong (e.g. Isu Petasys, EcoPro) are fixed so every Korean stock shows its real listing market (KOSPI/KOSDAQ), and the bug where the first tap on a stock opened and instantly closed the chart is fixed. Flows stay marked 'provisional' while the source is still moving right after the close, and the Korean market close report is now published at 15:50 KST, after futures close. Coins under price review are flagged in search and detail too, Han River water temperature shows – when missing, and ETFs now label the NAV gap.", "蚂蚁游乐场上线 🎱 彩票号码抽取。用真实抽奖机抽取号码，还能直接查看往期开奖号码、1·2等奖销售点和统计。个股AI综合分析分享卡片新增投资者买卖动向（个人·外国人·机构）、近5个交易日走势和更多趋势线。已修正个股市场标识错误的问题，现在全部韩国股票的上市市场（KOSPI/KOSDAQ）都会准确显示，也修复了首次点击个股后图表一闪即关的问题。供需在收盘后数值仍在变动期间显示为“暂定”，韩国市场收盘报告改为在期货收盘之后的15:50发布。价格核验中的币种在搜索和详情里也会警示，汉江水温缺失时显示“–”，ETF 旁标注了偏离率。", "アリの広場に🎱ロト番号抽選が登場しました。実写の抽選機で番号を引き、過去回の当選番号・1・2等販売店・統計もすぐ確認できます。銘柄のAI総合分析共有カードには投資家別の売買動向（個人・外国人・機関）と直近5営業日の流れ、追加のトレンドラインが入ります。市場表示が誤っていた銘柄は、国内全銘柄の上場市場（KOSPI・KOSDAQ）が正確に出るよう修正し、銘柄を最初に1回タップするとチャートが一瞬で閉じてしまう不具合も直しました。需給は引け直後に値が動く間は「暫定」と表示し、韓国市場の引けレポートは先物引け後の15:50に発行されます。価格確認中のコインは検索・詳細でも警告し、漢江の水温がないときは「–」、ETFの横には乖離率を表示します。"]
     ] },
@@ -28529,7 +28532,7 @@ window.__ML_SVG = function (name, cls, size) {
     terms: [
       { c: 'price', n: '현물', d: '주식·코인을 실제로 바로 사서 갖는 거래예요. 오늘 산 배는 오늘 내 것이 돼요.', a: '마트에서 물건을 사서 그냥 들고 오는 것.' },
       { c: 'price', n: '선물', d: '미래의 정해진 날짜에 사기로 미리 약속하는 계약이에요. 지금은 가격만 오가고 만기 날 정산해요.', a: '한 달 뒤에 배달받기로 하고 예약해 두는 것.' },
-      { c: 'price', n: 'CFD', d: '주식·지수를 실제로 사지 않고 가격 차이만으로 돈을 버는 계약이에요. 레버리지가 커서 조금만 움직여도 손익이 크게 흔들려요.', a: '집을 사지 않고 시세 차이에만 걸어보는 내기.' },
+      { c: 'price', n: 'CFD', d: '주식·지수를 실제로 사지 않고 가격 차이만으로 돈을 버는 계약이에요. 레버리지가 커서 조금만 움직여도 손익이 크게 흔들려요. 화면에는 초보자가 이해하기 쉽게 \'선물추종 (CFD)\'로 표시해요.', a: '집을 사지 않고 시세 차이에만 걸어보는 내기.' },
       { c: 'price', n: '야간선물', d: '정규장이 끝난 저녁부터 다음날 새벽까지 거래되는 국내 코스피200 선물이에요. 밤사이 해외 소식을 먼저 반영해요.', a: '자고 있는 사이에도 열려 있는 24시간 편의점.' },
       { c: 'price', n: '프리마켓·애프터마켓', d: '미국 정규장(한국시간 23:30~06:00) 전후의 시간외 거래 예요. 거래량이 적어 가격이 크게 움직일 수 있어요.', a: '문 열기 전·닫은 뒤의 임시 영업시간.' },
       { c: 'price', n: '24시간 해외가 (크립토)', d: '비트코인 같은 크립토 기반 해외 상품을 주말·밤낮 없이 볼 수 있는 코너예요. 거래소 무기한 선물 가격을 원/달러로 환산해 보여줘요.', a: '잠 안 자고 계속 켜져 있는 해외 시세 창문.' },

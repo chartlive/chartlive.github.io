@@ -2566,9 +2566,9 @@ main{
 .ht-tile:hover{ filter:brightness(1.1); z-index:2; }
 .ht-tile:active{ filter:brightness(.94); transform:scale(.985); }
 .ht-tile:focus-visible{ outline:2px solid #fff; outline-offset:-2px; z-index:3; }
-.ht-tk{ display:block; font-weight:900; letter-spacing:-.3px; white-space:nowrap; max-width:100%; overflow:hidden; }
+.ht-tk{ display:block; font-weight:900; letter-spacing:-.3px; white-space:nowrap; max-width:100%; overflow:hidden; text-overflow:ellipsis; }   /* v4.12.32 · 좁은 타일 티커 넘침 대신 말줄임 */
 .ht-nm{ display:block; font-weight:700; opacity:.94; white-space:nowrap; max-width:100%; overflow:hidden; text-overflow:ellipsis; }
-.ht-pc{ display:block; font-weight:850; font-variant-numeric:tabular-nums; white-space:nowrap; max-width:100%; overflow:hidden; }
+.ht-pc{ display:block; font-weight:850; font-variant-numeric:tabular-nums; white-space:nowrap; max-width:100%; overflow:hidden; text-overflow:ellipsis; }
 /* v4.12.26 · 국장 타일 — 한글 종목명이 메인(가장 큼·굵게), 코드는 큰 타일의 작은 보조 텍스트 */
 .ht-nm-main{ font-weight:900; letter-spacing:-.4px; opacity:1; }
 .ht-code{ font-weight:700; opacity:.62; letter-spacing:0; }

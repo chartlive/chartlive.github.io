@@ -7,8 +7,8 @@
          buildCardCanvas(sets, ts) → Promise<canvas>, getState, resetState,
          getOptions, setOptions(opts), setSound(on), EFFECTS, STORE_KEY, _test }
    ─ 저장: localStorage 키 "ml_lotto_game_v1"
-       { v:1, sound:true, opts:{count:5,bonus:true,fixed:[],exclude:[]},
-         recent:[{ ts, count, games:[{label,numbers:[6],bonus:number|null}] }] }  (최근 10세트)
+       { v:1, sound:true, opts:{count:5,bonus:false,fixed:[],exclude:[]},
+         recent:[{ ts, count, games:[{label,numbers:[6],bonus:number|null}] }] }  (최근 10세트 · v4.12.32 기본 보너스 공 제외)
    ─ 추첨기 (🎱 추첨기 탭)
        · Canvas 2D 물리 추첨기: 유리 돔 안 로또 공 45개(동행복권 공식 5색) 실시간 중력·충돌·소용돌이
        · 하단 버튼 2개: 🎲 섞기(랜덤 14종 과격 이펙트) | ✨ 기운 받기(랜덤 6종 행운 의식)
@@ -21,7 +21,7 @@
          조상님 현몽 · 네잎클로버 폭풍  (기운 충전 배지는 추첨 전까지 유지)
        · 추첨 연출: 빛나며 튜브/레일로 슈웅~ 빨려 올라와 트레이에 탕! 바운스 + 황금 스파크/컨페티
          1게임 = 공 1개씩 스릴 있게 / 5게임·10게임 = 빠른 연속 콤보 드롭 + 즉시 결과 보기(스킵)
-       · 옵션: 1게임 / 5게임(1장) / 10게임 · 보너스 공 포함 · 고정수(최대 3)/제외수(최대 10) · 효과음(WebAudio 0파일)
+       · 옵션: 1게임 / 5게임(1장) / 10게임 · 보너스 공 포함(기본 꺼짐 · 켜면 기억) · 고정수(최대 3)/제외수(최대 10) · 효과음(WebAudio 0파일)
        · 결과: A~E / 1~10 라벨 · 오름차순 정렬 · 복사(복사됨!) · 최근 기록(최대 10세트)
        · 공유 카드 PNG 1080px 폭(2x = 2160px) — 다크 네이비 + 골드 · [로고] 마켓라이브 · 행운의 로또 번호
    ─ 📜 지난 번호 탭 (온디맨드 · 실패해도 콘솔 에러 0 · 깔끔한 대기 안내)
@@ -168,10 +168,10 @@
     var exclude = cleanNums(o.exclude, EXCLUDE_MAX);
     var fset = {}; fixed.forEach(function (n) { fset[n] = 1; });
     exclude = exclude.filter(function (n) { return !fset[n]; });
-    return { count: count, bonus: o.bonus !== false, fixed: fixed, exclude: exclude };
+    return { count: count, bonus: o.bonus === true, fixed: fixed, exclude: exclude };   /* v4.12.32 · 보너스 공 포함은 기본 꺼짐 — 켠 경우(명시적 true)만 유지 */
   }
   function freshState() {
-    return { v: 1, sound: true, opts: { count: 5, bonus: true, fixed: [], exclude: [] }, recent: [] };
+    return { v: 1, sound: true, opts: { count: 5, bonus: false, fixed: [], exclude: [] }, recent: [] };   /* v4.12.32 · 첫 진입 기본 보너스 공 제외(꺼짐) */
   }
   function cloneOpts(o) { return { count: o.count, bonus: o.bonus, fixed: o.fixed.slice(), exclude: o.exclude.slice() }; }
 
@@ -224,6 +224,7 @@
       var need = 6 - o.fixed.length;
       var picked = bag.splice(0, need);
       var nums = o.fixed.concat(picked).sort(function (a, b) { return a - b; });
+      /* v4.12.32 · 보너스 공은 토글을 켰을 때만(기본 꺼짐 — 6개만) */
       var bonus = null;
       if (o.bonus && bag.length) bonus = bag.splice(rndInt(bag.length), 1)[0];
       sets.push({ label: labelOf(count, gi), numbers: nums, bonus: bonus });
@@ -481,7 +482,7 @@
       +         '<button type="button" data-mll-count="10">10게임</button>'
       +       '</div>'
       +       '<div class="mll-orow">'
-      +         '<button type="button" class="mll-otog on" id="mllBonus" aria-pressed="true">🎁 보너스 공 포함</button>'
+      +         '<button type="button" class="mll-otog" id="mllBonus" aria-pressed="false">🎁 보너스 공 포함</button>'
       +         '<button type="button" class="mll-otog" id="mllNumBtn">🎯 고정수·제외수</button>'
       +       '</div>'
       +     '</div>'
@@ -746,7 +747,7 @@
     ui.sets = sets; ui.ts = ts || Date.now(); ui.count = sets.length;
     els.res.hidden = false;
     els.resTitle.textContent = '이번 회차 결과';
-    els.resSub.textContent = sets.length + '게임 · ' + kstShort(ui.ts) + (sets[0].bonus ? ' · 보너스 포함' : '');
+    els.resSub.textContent = sets.length + '게임 · ' + kstShort(ui.ts) + (sets[0] && sets[0].bonus ? ' · 보너스 포함' : '');
     renderResultRows(sets);
     if (animate) { try { els.res.classList.remove('pop'); void els.res.offsetWidth; } catch (_) {} }
   }
@@ -3197,11 +3198,28 @@
       im.src = hostAsset(name);
     } catch (_) {}
   }
+  /* v4.12.32 · 누끼 영상 실제 해상도에 맞춰 캔버스 크기 동적 동기화 — SBS(좌 컬러|우 알파)라 W = videoWidth/2, H = videoHeight
+     · 576×512(SBS 288×512) → 288×512 그대로, 1152×1024(SBS 576×1024) → 576×1024 1:1 초선명 렌더. 안전 상한 576×1024 · 폴백 288×512 */
+  function hostCutSync(v) {
+    try {
+      var vw = v.videoWidth, vh = v.videoHeight;
+      if (!vw || !vh) return;
+      var w = Math.min(576, Math.max(64, Math.round(vw / 2)));
+      var h = Math.min(1024, Math.max(64, Math.round(vh)));
+      if (w === HOSTCUT.W && h === HOSTCUT.H) return;
+      HOSTCUT.W = w; HOSTCUT.H = h;
+      if (HOSTCUT.cv) { HOSTCUT.cv.width = w; HOSTCUT.cv.height = h; }
+      if (HOSTCUT.rawCv) { HOSTCUT.rawCv.width = w * 2; HOSTCUT.rawCv.height = h; }
+      if (HOSTCUT.ctx) HOSTCUT.img = HOSTCUT.ctx.createImageData(w, h);
+      HOSTCUT.hasFrame = false; HOSTCUT.lastT = -1;
+    } catch (_) {}
+  }
   /* 비디오 현재 프레임을 (컬러|알파)로 읽어 알파 채널을 합성한 RGBA 캔버스(HOSTCUT.cv) 갱신 */
   function hostCutUpdate() {
     var v = els.lunaVid, C = HOSTCUT;
     if (!C.cv) hostCutInit();
     if (!C.cv || !v || v.readyState < 2 || !v.videoWidth) return;
+    hostCutSync(v);
     var t = 0;
     try { t = v.currentTime; } catch (_) {}
     if (C.hasFrame && t === C.lastT) return;

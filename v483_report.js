@@ -9,7 +9,7 @@
    ══════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '4.12.31';
+  var VERSION = '4.12.32';
   var ICO = function (n, c, s) { return window.__ML_SVG ? window.__ML_SVG(n, c, s) : ''; };
   var WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
   var DEEPLINK = 'https://marketlive.kr/?nav=report';
@@ -53,6 +53,36 @@
     try { window.dispatchEvent(new CustomEvent('ml:toast', { detail: { msg: msg, ms: ms } })); } catch (_) {}
   }
   function kstNow() { return new Date(Date.now() + 9 * 3600e3); }
+  /* v4.12.32 · 'CFD' 표기 통일 — 초보자도 읽게 '선물추종 (CFD)'. 이미 새 표기인 문자열은 건드리지 않는다(멱등) */
+  function cfdKo(s) {
+    var t = String(s == null ? '' : s);
+    if (!t || t.indexOf('CFD') < 0 || t.indexOf('선물추종') >= 0) return t;
+    return t
+      .replace(/인베스팅닷컴\s*CFD\s*기준/g, '인베스팅닷컴 선물추종 (CFD)')
+      .replace(/CFD\s*기준시각/g, '선물추종 (CFD) 기준시각')
+      .replace(/CFD\s*실시간/g, '선물추종 (CFD)')
+      .replace(/CFD\s*기준/g, '선물추종 (CFD)')
+      .replace(/CFD\s*마감/g, '선물추종 (CFD) 마감')
+      .replace(/미국 지수\s*CFD\s*\(/g, '미국 지수 선물추종 (CFD) (')
+      .replace(/미국 지수\s*CFD/g, '미국 지수 선물추종 (CFD)')
+      .replace(/([가-힣A-Za-z0-9]+)\s*\(([^()]*?)\s*·\s*CFD\)/g, '$1 선물추종 ($2·CFD)')
+      .replace(/CFD\s*방향/g, '선물추종 (CFD) 방향')
+      .replace(/CFD\s*봉/g, '선물추종 (CFD) 봉');
+  }
+  /* KV 에 이미 저장된 옛 리포트(14일)도 화면·공유 문구에서 새 표기로 보이게 — 렌더 직전 문자열만 바꾼다 */
+  function normalizeReport(rep) {
+    if (!rep || typeof rep !== 'object') return rep;
+    var f = cfdKo;
+    if (Array.isArray(rep.summary)) rep.summary = rep.summary.map(f);
+    if (Array.isArray(rep.sections)) rep.sections.forEach(function (se) { if (se && typeof se === 'object') { if (se.title) se.title = f(se.title); if (Array.isArray(se.paras)) se.paras = se.paras.map(f); } });
+    if (Array.isArray(rep.metrics)) rep.metrics.forEach(function (m) { if (!m) return; if (m.label) m.label = f(m.label); if (m.basis) m.basis = f(m.basis); if (m.blong) m.blong = f(m.blong); if (m.sub) m.sub = f(m.sub); });
+    if (rep.preview) rep.preview = f(rep.preview);
+    if (rep.strategy) rep.strategy = f(rep.strategy);
+    if (rep.title) rep.title = f(rep.title);
+    if (rep.shareText) rep.shareText = f(rep.shareText);
+    if (Array.isArray(rep.headlines)) rep.headlines.forEach(function (h) { if (h && h.title) h.title = f(h.title); });
+    return rep;
+  }
   function hmOfIso(iso) {
     var t = Date.parse(iso || '');
     if (!isFinite(t)) return '';
@@ -262,7 +292,7 @@
     buildModal();
     setOpen(true);
     var t = tab || 'latest';
-    if (!state.auto) loadAuto();
+    loadAuto();   /* v4.12.32 · 열 때마다 최신 리포트 배너·이력 갱신(방금 발행된 최신 타임 즉시 반영) */
     load(t, date || '');
   }
   function openFromDeepLink() {
@@ -271,20 +301,64 @@
     loadAuto();
     load('latest', '');
   }
-  /* 지금 시각 기준으로 가장 최근에 발행됐어야 할 타임 (안내 문구용) */
-  function defaultTab() {
-    var p = kstNow();
-    var dow = p.getUTCDay(), mins = p.getUTCHours() * 60 + p.getUTCMinutes();
-    if (dow >= 1 && dow <= 5) {
-      if (mins >= 15 * 60 + 40) return 'close';
-      if (mins >= 13 * 60 + 30) return 'pm';
-      if (mins >= 11 * 60 + 30) return 'noon';
-      if (mins >= 8 * 60 + 25) return 'pre';
+  /* v4.12.32 · 8타임 정기 발행 시각(분) — 국장 KST · 미장 뉴욕(ET) */
+  var RPT_SLOT = { pre: [505, 'kr'], noon: [690, 'kr'], pm: [810, 'kr'], close: [950, 'kr'], uspre: [510, 'us'], us1: [690, 'us'], us2: [840, 'us'], usclose: [970, 'us'] };
+  function rptYmdUTC(ymd) { return Date.UTC(Math.floor(ymd / 10000), Math.floor(ymd / 100) % 100 - 1, ymd % 100); }
+  function rptPrevWeekdayYmd(ymd) {
+    var d = ymd;
+    for (var i = 0; i < 8; i++) {
+      var t = rptYmdUTC(d) - 86400000;
+      var dt = new Date(t);
+      d = dt.getUTCFullYear() * 10000 + (dt.getUTCMonth() + 1) * 100 + dt.getUTCDate();
+      var w = dt.getUTCDay();
+      if (w >= 1 && w <= 5) break;
     }
-    if (mins >= 22 * 60 + 30 || mins < 1 * 60 + 30) return 'uspre';
-    if (mins < 4 * 60) return 'us1';
-    if (mins < 6 * 60 + 10) return 'us2';
-    return 'usclose';
+    return d;
+  }
+  function rptNyNow(ms) {
+    try {
+      var f = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', weekday: 'short' });
+      var o = {};
+      f.formatToParts(new Date(ms)).forEach(function (p) { o[p.type] = p.value; });
+      var wd = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+      var h = (+o.hour) % 24;
+      return { ymd: (+o.year) * 10000 + (+o.month) * 100 + (+o.day), mins: h * 60 + (+o.minute), dow: wd[o.weekday] || 0 };
+    } catch (_) { return null; }
+  }
+  function rptNyOffMin(ms) {
+    var n = rptNyNow(ms);
+    if (!n) return -300;
+    var wall = rptYmdUTC(n.ymd) + n.mins * 60000;
+    return Math.round((ms - wall) / 60000);
+  }
+  /* 타임별 '가장 최근 정기 발행 시각'의 UTC 에폭 — 지금 시각 이전 */
+  function rptSlotEpoch(t, now) {
+    var sl = RPT_SLOT[t];
+    if (!sl) return 0;
+    if (sl[1] === 'kr') {
+      var p = kstNow();
+      var ymd = p.getUTCFullYear() * 10000 + (p.getUTCMonth() + 1) * 100 + p.getUTCDate();
+      var dow = p.getUTCDay(), mins = p.getUTCHours() * 60 + p.getUTCMinutes();
+      if (!(dow >= 1 && dow <= 5 && mins >= sl[0])) ymd = rptPrevWeekdayYmd(ymd);
+      return rptYmdUTC(ymd) + (sl[0] - 540) * 60000;
+    }
+    var n = rptNyNow(now);
+    if (!n) return 0;
+    var uymd = n.ymd;
+    if (!(n.dow >= 1 && n.dow <= 5 && n.mins >= sl[0])) uymd = rptPrevWeekdayYmd(uymd);
+    var base = rptYmdUTC(uymd);
+    var off = rptNyOffMin(base + sl[0] * 60000 + 5 * 3600000);
+    return base + (sl[0] + off) * 60000;
+  }
+  /* 지금 시각 기준으로 가장 최근에 발행됐어야 할 타임 (안내 문구용) — v4.12.32 국장·미장 8타임을 에폭으로 합쳐 비교
+     (이전: 평일 15:50 이후엔 무조건 국장 마감 → 22:30 미장 장전이 가려짐) */
+  function defaultTab() {
+    var now = Date.now(), best = 'usclose', bestE = -1;
+    Object.keys(RPT_SLOT).forEach(function (t) {
+      var e = rptSlotEpoch(t, now);
+      if (e > bestE) { bestE = e; best = t; }
+    });
+    return best;
   }
 
   function renderTabs() {
@@ -319,6 +393,7 @@
     var p = fetchJson(WORKER + '/report/daily?type=latest');
     return p.then(function (j) {
       if (!j || !j.ok) { if (j && j.message) renderBanner(j); return j; }
+      if (j.report) normalizeReport(j.report);
       state.auto = j;
       state.recent = j.recent || state.recent || [];
       renderBanner(j);
@@ -341,6 +416,8 @@
     state.metricsAll = false;
     renderTabs();
     var key = state.tab + '|' + (state.date || '');
+    /* v4.12.32 · '최신' 탭은 세션 메모리 캐시를 건너뛰고 항상 새로 받는다 — 앱을 켜 둔 사이 새 리포트가 발행돼도 바로 보이게 */
+    if (state.tab === 'latest' && !state.date) delete state.cache[key];
     var hit = state.cache[key];
     if (hit && hit.ok && hit.report) {
       state.cur = hit;
@@ -359,6 +436,7 @@
       state.loading = false;
       if (j && j.recent) { state.recent = j.recent; renderTabs(); }
       if (j && j.ok && j.report) {
+        normalizeReport(j.report);
         state.cache[key] = j;
         state.cur = j;
         renderReport(j);
@@ -1115,6 +1193,8 @@
        바로 아래 'CFD 실시간' 기준 배지가 이미 구분을 해 준다 */
     function cardLabelOf(m) {
       var s = String((m && m.label) || '');
+      /* v4.12.32 · 새 라벨 '나스닥100 선물추종 (US TECH 100·CFD)' → '나스닥100 선물추종' (박스 폭에 맞게 괄호 티커는 생략 — 바로 아래 배지 '선물추종 (CFD)'가 구분) · 옛 라벨도 동일 */
+      if (/선물추종/.test(s)) return s.replace(/\s*\([^()]*\)\s*$/, '').trim();
       return s.replace(/\s*·\s*CFD\s*\)/g, ')').replace(/\s*·\s*CFD\s*$/g, '').trim();
     }
     function mRow(k, nm, ns) {
@@ -1153,9 +1233,15 @@
     if (!extRows.length) {
       [['nvda', 'nvda_ext', '엔비디아'], ['mu', 'mu_ext', '마이크론'], ['tsla', 'tsla_ext', '테슬라']].forEach(function (t) {
         var a = M(t[0]), e = M(t[1]);
-        if (a && e) extRows.push({ name: t[2], regV: a.value, regP: a.pctText || a.chgText || '', extV: e.value, extP: e.pctText || e.chgText || '' });
+        if (a && e) {
+          extRows.push({ name: t[2], regV: a.value, regP: a.pctText || a.chgText || '', extV: e.value, extP: e.pctText || e.chgText || '' });
+          /* v4.12.32 · 시간외 라벨은 지표의 기준 배지(애프터마켓/프리마켓)를 따른다
+             — 예전엔 무조건 '프리마켓'으로 박혀 06:10 KST 미장 마감 리포트가 '프리마켓 06:10 KST'로 오표시됐다 */
+          if (!extLabel && e.blong) extLabel = e.blong;
+          if (!extLabel && e.basis) extLabel = e.basis;
+        }
       });
-      if (extRows.length && !extLabel) extLabel = '프리마켓';
+      if (extRows.length && !extLabel) extLabel = (rep.type === 'usclose' || rep.type === 'us2' || rep.type === 'us1') ? '애프터마켓' : '프리마켓';
     }
 
     var domRows = [mRow('kospi'), mRow('kosdaq'), mRow('kospi200f')].filter(Boolean);
@@ -1169,7 +1255,8 @@
     }
     var usIdx = [mRow('dji'), mRow('spx'), mRow('ixic'), mRow('sox')].filter(Boolean);
     /* v4.12.10 · 미국 지수 CFD — '선물' 표기 제거, 카드 폭에 맞는 짧은 이름 */
-    var usFut = [mRow('nqf', '나스닥100 (US TECH 100)', 20), mRow('esf', 'S&P500 (US 500)', 20)].filter(Boolean);
+    /* v4.12.32 · 배지가 '선물추종 (CFD)'로 길어져 카드 행 이름은 짧게 — 제목 '미국 지수 선물추종 (CFD)'와 배지가 구분해 준다(말줄임 … 방지) */
+    var usFut = [mRow('nqf', '나스닥100', 20), mRow('esf', 'S&P500', 20)].filter(Boolean);
     var fxRows = [mRow('usdkrw', '원/달러'), mRow('us10y', '미 10년물'), mRow('dxy', '달러인덱스'), mRow('wti', 'WTI'), mRow('btc', '비트코인')].filter(Boolean);
     var kp = '';
     var btcM = M('btc');
@@ -1334,7 +1421,7 @@
       /* 3) US 간밤 미 증시 & 선물 */
       var usRows = usIdx.concat(usFut);
       if (usRows.length) {
-        p.text(lx, ly + 28, meta.market === 'us' ? '🌙 미 증시 마감 & 미국 지수 CFD' : '🌙 간밤 미 증시 & 미국 지수 CFD', F(850, 28), BLUE); ly += 44;
+        p.text(lx, ly + 28, meta.market === 'us' ? '🌙 미 증시 마감 & 미국 지수 선물추종 (CFD)' : '🌙 간밤 미 증시 & 미국 지수 선물추종 (CFD)', F(850, 28), BLUE); ly += 44;
         var uh = usRows.length * 34 + 10;
         p.rect(lx, ly, COL, uh, 16, FILL, STROKE);
         usRows.forEach(function (r, i) {
@@ -1480,14 +1567,15 @@
 
     /* 1,900px 권장 높이 안에 들어오도록 요약·시간외·일정·헤드라인 개수를 단계적으로 줄인다 */
     var cfgs = [
-      { sumMax: 8, sumLines: 2, extMax: 6, evMax: 3, headMax: 3, dram: true },
-      { sumMax: 7, sumLines: 2, extMax: 6, evMax: 3, headMax: 3, dram: false },
-      { sumMax: 7, sumLines: 2, extMax: 5, evMax: 3, headMax: 3, dram: false },
-      { sumMax: 6, sumLines: 2, extMax: 5, evMax: 3, headMax: 3, dram: false },
-      { sumMax: 6, sumLines: 2, extMax: 5, evMax: 3, headMax: 2, dram: false },
-      { sumMax: 5, sumLines: 2, extMax: 4, evMax: 3, headMax: 2, dram: false },
-      { sumMax: 5, sumLines: 2, extMax: 4, evMax: 2, headMax: 2, dram: false },
-      { sumMax: 4, sumLines: 2, extMax: 3, evMax: 2, headMax: 2, dram: false },
+      /* v4.12.32 · 한눈에 보기 줄바꿈 2줄 → 3줄 — '코스피200…'·'마이크론…' 말줄임 절단 제거(높이는 아래 단계에서 자동 축소) */
+      { sumMax: 8, sumLines: 3, extMax: 6, evMax: 3, headMax: 3, dram: true },
+      { sumMax: 7, sumLines: 3, extMax: 6, evMax: 3, headMax: 3, dram: false },
+      { sumMax: 7, sumLines: 3, extMax: 5, evMax: 3, headMax: 3, dram: false },
+      { sumMax: 6, sumLines: 3, extMax: 5, evMax: 3, headMax: 3, dram: false },
+      { sumMax: 6, sumLines: 3, extMax: 5, evMax: 3, headMax: 2, dram: false },
+      { sumMax: 5, sumLines: 3, extMax: 4, evMax: 3, headMax: 2, dram: false },
+      { sumMax: 5, sumLines: 3, extMax: 4, evMax: 2, headMax: 2, dram: false },
+      { sumMax: 4, sumLines: 3, extMax: 3, evMax: 2, headMax: 2, dram: false },
       { sumMax: 4, sumLines: 2, extMax: 3, evMax: 1, headMax: 1, dram: false },
     ];
     var page = null;
@@ -1632,6 +1720,11 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
   else setTimeout(init, 0);
+  /* v4.12.32 · 배너 자동 갱신 — 1분마다(화면 보일 때)·탭 복귀 시 최신 리포트를 다시 받아, 발행 직후 홈에도 바로 노출 */
+  try {
+    setInterval(function () { if (!document.hidden) loadAuto(); }, 60e3);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) loadAuto(); });
+  } catch (_) {}
   // 슬롯이 나중에 채워져도 배너를 맨 앞에 다시 꽂는다
   window.addEventListener('load', function () { mountBanner(); if (!state.auto) loadAuto(); });
 
