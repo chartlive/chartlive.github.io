@@ -167,9 +167,12 @@ def static_checks():
           "if (!curK || st.finAt || km % 30 < 5)" in wk)
 
     # 7) 로또 누끼 동적 캔버스
-    check("[정적] 로또 HOSTCUT 동적 크기 — hostCutSync(videoWidth/2, videoHeight · 상한 576×1024)",
-          "function hostCutSync(v)" in lotto and "Math.min(576, Math.max(64, Math.round(vw / 2)))" in lotto
-          and "Math.min(1024, Math.max(64, Math.round(vh)))" in lotto and "hostCutSync(v);" in lotto)
+    check("[정적] 로또 HOSTCUT 동적 크기 — hostCutSync(videoWidth/2, videoHeight) → hostCutResize 상한 576×1024 · 포스터 해상도 동기화 · 고해상도 에셋 1152×1024",
+          "function hostCutSync(v)" in lotto and "hostCutResize(vw / 2, vh);" in lotto
+          and "Math.min(576, Math.max(64, Math.round(w)))" in lotto and "Math.min(1024, Math.max(64, Math.round(h)))" in lotto
+          and "hostCutResize(im.naturalWidth || HOSTCUT.W, im.naturalHeight || HOSTCUT.H);" in lotto and "hostCutSync(v);" in lotto
+          and os.path.getsize(os.path.join(ROOT, "assets", "luna-lotto-cutout.mp4")) > 900000
+          and os.path.getsize(os.path.join(ROOT, "assets", "leo-lotto-cutout.mp4")) > 900000)
     return app
 
 
