@@ -203,14 +203,14 @@ def endpoint_checks(live):
             html = b.decode("utf-8", "replace")
             check("[라이브] https://marketlive.kr/ — app.js?v=4.12.28 · ml_invest_mbti.js?v=4.12.28 · 4.12.27 잔재 0",
                   st == 200 and "app.js?v=4.12.28" in html and "ml_invest_mbti.js?v=4.12.28" in html and "4.12.27" not in html)
-            st, b, _ = http_get(LIVE + "app.js")
+            st, b, _ = http_get(LIVE + "app.js?v=4.12.28")
             check("[라이브] app.js — VERSION v4.12.28 서빙", st == 200 and "const VERSION = 'v4.12.28';" in b.decode("utf-8", "replace"))
-            st, b, _ = http_get(LIVE + "v480_widgets.js")
+            st, b, _ = http_get(LIVE + "v480_widgets.js?v=4.12.28")
             w = b.decode("utf-8", "replace")
             check("[라이브] v480_widgets.js — capEllipsis · ssCapTop10 · ssCapValL · 2열 카드 서빙",
                   st == 200 and "function capEllipsis(g, text, maxW, size, weight)" in w and "ssCapTop10:" in w
                   and "ssCapValL:" in w and "ssCapTop5:" not in w)
-            st, b, _ = http_get(LIVE + "sw.js")
+            st, b, _ = http_get(LIVE + "sw.js?v=4.12.28")
             check("[라이브] sw.js — VERSION ml-v4.12.28", st == 200 and "const VERSION = 'ml-v4.12.28';" in b.decode("utf-8", "replace"))
         except Exception as e:
             check("[라이브] 정적 서빙", False, str(e))

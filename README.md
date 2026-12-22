@@ -28,7 +28,7 @@
 - **③ 헤더·푸터**: `[로고] 마켓라이브` ↔ `YYYY.MM.DD HH:MM KST` · `🏭 국장/미장 섹터별 강도` · 부제 `네이버 금융 · 업종 등락률·거래대금 · 78개 업종 / 138개 섹터` · 푸터는 `marketlive.kr`만 중앙 정렬(날짜·시각 없음 · KST는 헤더 1회). 홈 섹터 카드 · 거래대금순 탭 · 전체 섹터 모달(전체/주요만) 캡처 모두 같은 카드.
 - **④ i18n** — `ssCapTop10` · `ssCapBottom10` · `ssCapVal10` · `ssCapValL` · `ssCapValR` 4개국어(옛 5위 키 제거) · 공지사항 v4.12.28 4개국어 · NOTICE_LATEST 4.12.28.
 - **버전 4.12.28** — app.js v4.12.28 · v480_widgets.js 4.12.28 · v483_report.js 4.12.28 · sw.js `ml-v4.12.28` · HTML/manifest `?v=4.12.28` · **워커 v1.9.31 무변경** · observability false 유지.
-- **검수 `tests/verify_v41228.py`** — 로컬/라이브 · 모바일 390×844 + PC 1280×800 · JS 예외 0 · 겹침 0 · 라이브 캡처 `v41228-live-sector-cap-kr.png` · `v41228-live-sector-cap-us.png`.
+- **검수 `tests/verify_v41228.py`** — 로컬 **PASS 79 · FAIL 0** · 라이브 **PASS 83 · FAIL 0**(모바일 390×844 + PC 1280×800 · JS 예외 0 · 자사/워커 4xx·5xx 0 · fillText 박스 실측 겹침 0 · L/R 칼정렬 · 라이브 캡처 `v41228-live-sector-cap-kr.png` · `v41228-live-sector-cap-us.png`).
 
 ## v4.12.27 🏭 섹터별 강도 공유 카드 통합 · 🧠 성향 테스트 8문항 정정 (2026-12-22)
 
