@@ -17,6 +17,7 @@
 import argparse
 import json
 import pathlib
+import re
 import sys
 import time
 import urllib.error
@@ -65,6 +66,24 @@ def kst_of(iso):
     if dt.tzinfo is None:
         dt = dt.replace(tzinfo=timezone.utc)
     return dt.astimezone(KST)
+
+
+HOLIDAY_RE = re.compile(r'bank holiday|증시 휴장|휴장', re.I)
+
+
+def dedupe_holidays(events):
+    """v4.12.29 · 같은 날 같은 통화(국가)의 휴장 일정은 한 줄로 — FF 가 국가별·시각별로 여러 번 내려준다.
+    예) 12/25 EUR: Bank Holiday 15:00 + French 16:01 + German 16:02 + Italian 16:03 → 한 줄."""
+    events = sorted(events, key=lambda e: (e.get('date') or '', e.get('time') or '00:00', e.get('country') or ''))
+    out, seen = [], set()
+    for e in events:
+        if HOLIDAY_RE.search(str(e.get('title') or '')):
+            key = (e.get('date'), e.get('country'))
+            if key in seen:
+                continue
+            seen.add(key)
+        out.append(e)
+    return out
 
 
 def norm_ff(raw):
@@ -172,6 +191,7 @@ def main():
             continue
         seen.add(key)
         events.append(e)
+    events = dedupe_holidays(events)   # v4.12.29 · 같은 날 같은 국가의 휴장 중복 제거
 
     official = []
     if OFFICIAL.exists():

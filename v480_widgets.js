@@ -82,7 +82,7 @@ window.__ML_SVG = function (name, cls, size) {
 (function () {
   'use strict';
 
-  const VERSION = '4.12.28';
+  const VERSION = '4.12.29';
   const ICO = (n, c, s) => window.__ML_SVG(n, c, s);
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
@@ -5376,11 +5376,14 @@ window.__ML_SVG = function (name, cls, size) {
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.12.28';
+  const NOTICE_LATEST = '4.12.29';
   const NOTICE_LS = 'ml.noticeReadVer';
   /* v4.12.23 · 📢 공지사항 대정비(사용자 요청) — 사소한 수정·개발 용어는 다 빼고,
      일반 이용자가 체감하는 굵직한 소식 5건만 짧고 쉽게 4개국어 [한국어, English, 中文, 日本語] */
   const NOTICES = [
+    { ver: "v4.12.29", date: "2026.12.22", t: ["🛡️ 리포트·코인·수급·검색·캘린더 장중 수정", "🛡️ Report, coins, flows, search and calendar fixes", "🛡️ 报告·币种·供需·搜索·日历盘中修正", "🛡️ レポート・コイン・需給・検索・カレンダーの日中修正"], it: [
+      ["장중 리포트의 삼성전자·SK하이닉스 가격이 전일 종가로 잘못 나오던 문제를 고쳤어요. 이제 발행 시각의 현재가로 나오고, 리포트의 '실시간' 문구는 '발행 시점' 기준으로 정리했어요. 가격 차이가 크게 나는 코인은 기본 순위에서 빼서 아래 '가격 검증 중'에 사유와 함께 따로 보여줘요. 홈 수급 요약과 시장 카드 숫자가 서로 다르던 문제, 일별 수급의 종가 표시(장중에는 '장중 잠정'), 주식 목록 초성 검색과 검색 제목, 12/25 휴장과 중복 휴장 일정도 고쳤어요.", "Fixed the intraday report showing Samsung Electronics and SK hynix at the previous day's close — it now uses the live price at publish time, and report labels say 'as of publish time' instead of 'live'. Coins with a large price discrepancy are moved out of the main ranking into 'Under price review' with the reason. Also fixed the Home flows summary differing from the market cards, the daily flows 'Close' label (now 'intraday, provisional' while the market is open), stock list initial-consonant search and its title, and the Dec 25 KRX holiday with duplicate holiday entries.", "修正了盘中报告中三星电子·SK海力士价格误显示为前收盘价的问题，现在按发布时间显示现价；报告中的“实时”字样改为“发布时点”。价差过大的币种已从主排名移出，在下方“价格核验中”里附原因单独显示。还修正了首页供需摘要与市场卡片数字不一致、每日供需的收盘标注（盘中为“盘中暂定”）、股票列表初声搜索与搜索标题，以及12月25日休市和重复的休市日程。", "日中レポートでサムスン電子・SKハイニックスの価格が前日終値で出ていた問題を修正し、発行時刻の現在値で表示するようにしました。レポート内の「リアルタイム」の表現も「発行時点」に整理しました。価格乖離の大きいコインはメイン順位から外し、下の「価格確認中」に理由とともに分けて表示します。ホーム需給の要約と市場カードの数字の不一致、日別需給の終値表記（日中は「日中暫定」）、株リストの初声検索と検索タイトル、12/25休場と重複する休場予定も直しました。"],
+    ] },
     { ver: "v4.12.28", date: "2026.12.22", t: ["🏭 섹터별 강도 공유 카드 — 2열로 10위까지", "🏭 Sector strength card — two columns, top 10", "🏭 板块强度分享卡片 — 双列展示前10名", "🏭 セクター強度カード — 2列で10位まで"], it: [
       ["섹터별 강도 📷 공유 카드가 두 열로 넓어졌어요. 위에는 상승 상위 10과 하락 하위 10, 아래에는 거래대금순 TOP 10을 좌우 두 열에 담아 한 장에 30개 업종을 볼 수 있어요. 긴 이름은 …로 줄여 숫자와 겹치지 않게 정리했어요.", "The sector strength 📷 share card now uses two columns. The top half shows the top 10 gainers and top 10 losers, and the bottom half shows the top 10 by turnover, so 30 sectors fit on one image. Long names are shortened with … so they never overlap the numbers.", "板块强度 📷 分享卡片已扩展为双列。上半部分左右分别是涨幅前10和跌幅前10，下半部分左右是成交额 TOP 10，一张图可以看30个行业。过长的名称用…省略，不会与数字重叠。", "セクター強度の📷共有カードが2列になりました。上段は上昇上位10と下落下位10、下段は売買代金順 TOP 10を左右に並べ、1枚で30業種が見られます。長い名前は…で省略し、数字と重ならないようにしました。"],
     ] },

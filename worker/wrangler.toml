@@ -1,5 +1,5 @@
 # 마켓라이브 워커 설정 참고본 — 실제 배포는 worker/deploy.py (Cloudflare Workers REST API) 가 한다.
-# v1.9.31 (site 4.12.26) · Cloudflare 무료 한도 절약
+# v1.9.32 (site 4.12.29) · Cloudflare 무료 한도 절약
 #   2026-12-22 아침 무료 한도 경고: KV 50% · Observability 75% · Workers 75%
 #   → Observability(Workers Logs) 적재 중단 · AI/날씨 경로 KV 0회(Edge Cache + isolate 메모리만)
 name = "chartlive-proxy"

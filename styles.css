@@ -268,6 +268,21 @@ main{
 }
 :root[data-theme="light"] .r-anom, :root[data-theme="light"] .anom{ color:#b3122a; background:rgba(255,77,95,.1); border-color:rgba(255,77,95,.4); }
 .r-anom[hidden]{ display:none !important; }
+/* v4.12.29 · 코인 '가격 검증 중 N종' 접힘 영역 — 괴리·등락 이상으로 기본 목록에서 격리된 코인 */
+.coinquar{ margin:10px 0 4px; border:1px solid rgba(255,77,95,.35); border-radius:12px; background:rgba(255,77,95,.06); overflow:hidden; }
+.coinquar>summary{ list-style:none; cursor:pointer; display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; padding:10px 12px; }
+.coinquar>summary::-webkit-details-marker{ display:none; }
+.coinquar .cq-t{ display:inline-flex; align-items:center; gap:4px; font-size:12px; font-weight:800; color:#ffd0d5; }
+:root[data-theme="light"] .coinquar .cq-t{ color:#b3122a; }
+.coinquar .cq-t b{ font-weight:900; }
+.coinquar .cq-s{ font-style:normal; font-size:10.5px; font-weight:600; color:var(--tx-3); flex:1 1 100%; }
+.coinquar[open] .cq-s{ display:none; }
+.coinquar .cq-list{ padding:0 8px 8px; }
+.coinquar .cq-item{ border-top:1px solid rgba(148,163,184,.16); padding:4px 0 2px; }
+.coinquar .cq-item:first-child{ border-top:0; }
+.coinquar .cq-why{ padding:0 6px 6px; font-size:10.5px; font-weight:700; line-height:1.4; color:#ffb3ba; }
+:root[data-theme="light"] .coinquar .cq-why{ color:#a30f25; }
+.coinquar .row{ background:transparent; }
 .d-anom{
   flex:1 0 100%; margin-top:2px; padding:8px 10px; border-radius:10px; font-size:10.5px; font-weight:700; line-height:1.45;
   color:#ffd6da; background:rgba(255,77,95,.14); border:1px solid rgba(255,77,95,.45);

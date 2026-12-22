@@ -3229,6 +3229,7 @@ function stkKrShape(list, sort, tab, q, limit) {
 }
 
 /* ═══════════════════════════════════════════════════════════════
+   v1.9.32 · site 4.12.29 — 장중 리포트 국내 반도체 현재가 매핑 수정 · 리포트 스냅샷 '실시간' 문구 제거 · 미국 전일 종가 날짜(뉴욕 날짜) 수정
    v1.9.31 · site 4.12.26 — 🍀 투자 명언·성향 테스트 연동 · 🔗 공유 기사 4자리 주소 · 🤖 AI 컴팩트 답변
    v1.9.30 · site 4.12.25 — 🚀 미장 TOP 10 · 국장·미장 섹터 강도 · 국장·미장 세부 히트맵
    · stock.naver.com stockSecurity v2 (키 없음 · 무료 · 새 제공처 없음)
@@ -4763,7 +4764,7 @@ function usMarketPhase(ny) {
 /* v1.9.18 · 예측·전망·전략 질문(내일 장 어때?·앞으로 오를까?·사도 돼?·물타기 언제?)에
    "예측할 수 없습니다"로 도망치지 않고 결정형 시나리오로 답하도록 프롬프트 전면 개편.
    동시에 일반 상식·공부·코딩·글쓰기·일상 잡담까지 "무엇이든" 유능하게 답하는 모드 추가. */
-const AI_PROMPT_VER = '1.9.31';
+const AI_PROMPT_VER = '1.9.32';
 /* 질문이 예측·전망·전략 질문인지 가볍게 판별해 유저 메시지 끝에 모드 힌트를 붙인다(작은 모델 보강용). */
 function aiIsForecastQ(q) {
   const s = String(q || '');
@@ -5589,6 +5590,14 @@ function rptGuessSlot() {
 }
 
 /* ── 실시간 데이터 수집 — CNBC · 네이버 · KIS · 업비트 · Yahoo · DRAMeXchange · 인베스팅 캘린더 · RSS ── */
+/* v1.9.32 · 뉴욕 날짜('YYYY-MM-DD') → 그날 뉴욕 정규장 마감 16:00 ET 의 UTC ms (서머타임 자동) */
+function rptNyDateMs(ymd) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ymd || '').trim());
+  if (!m) return NaN;
+  const wall = Date.UTC(+m[1], +m[2] - 1, +m[3], 16, 0);
+  const off = rptNyOffsetAt(wall + 5 * 3600e3);   // EST -300 / EDT -240 (분)
+  return wall + off * 60000;
+}
 async function rptCnbcQuotes(symbols) {
   const url = 'https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=' +
     encodeURIComponent(symbols.join('|')) +
@@ -5608,7 +5617,10 @@ async function rptCnbcQuotes(symbols) {
     const c = /unch/i.test(cRaw) ? 0 : num(cRaw);
     const pc = /unch/i.test(pcRaw) ? 0 : num(pcRaw.replace('%', ''));
     /* v4.12.22 · 실제 기준 시각(ms)·거래 상태 — last_time(정규장 마지막 체결) · curmktstatus(REG_MKT/POST_MKT/PRE_MKT) */
-    const pt = Date.parse(String(q.last_time || '').replace(/([+-]\d{2})(\d{2})$/, '$1:$2'));
+    /* v1.9.32 · CNBC last_time 이 날짜만('YYYY-MM-DD')이면 뉴욕 '현지 날짜'다 — UTC 00:00 으로 읽으면
+       뉴욕 시각이 전날 19:00 이 되어 '전일 종가 12.20'(실제 12.21) 같은 하루 전 날짜 오류가 났다. */
+    const ltRaw = String(q.last_time || '');
+    const pt = /^\d{4}-\d{2}-\d{2}$/.test(ltRaw.trim()) ? rptNyDateMs(ltRaw) : Date.parse(ltRaw.replace(/([+-]\d{2})(\d{2})$/, '$1:$2'));
     /* v4.8.4 · 시간외(애프터/프리마켓) — exthrs=1 응답의 ExtendedMktQuote */
     let ext = null;
     const em = q.ExtendedMktQuote;
@@ -5961,9 +5973,13 @@ async function rptCollect(env, type, ymd) {
   };
   const kospi = idxOf('KOSPI', '코스피');
   const kosdaq = idxOf('KOSDAQ', '코스닥');
-  /* v1.9.28 · 삼성전자·SK하이닉스는 KRX 정규장 종가(맵) 가 있으면 그 값을 쓴다 — 네이버 closePrice 는 NXT 최종가 */
+  /* v1.9.28 · 삼성전자·SK하이닉스는 KRX 정규장 종가(맵) 가 있으면 그 값을 쓴다 — 네이버 closePrice 는 NXT 최종가
+     v1.9.32 · 단, 장중(open)에는 쓰지 않는다. 장중에 KRX 맵은 '전일 종가'라 현재가를 덮으면 방향이 반대로 보인다
+     (12/22 13:30 국장 오후 리포트: 삼성전자 185,600원 +4.21% — 실제 장중 179,200원 -3.45%)
+     → 장중에는 네이버 KRX 실시간 스냅샷(stkOf)을 그대로 현재가로 쓰고, 실시간가가 없으면 비운다(전일 종가를 현재가로 표기 금지). */
   const krxFixDom = async (o) => {
     if (!o) return o;
+    if (marketPhase() === 'open') return o;
     try {
       const m = await krxCloseLoad(env);
       const e = m.map && m.map[o.code];
@@ -6097,7 +6113,7 @@ async function rptCollect(env, type, ymd) {
       slot: type, date: krxDay, basis: closeSlot ? 'close-1540' : (type === 'pre' ? 'prev-close' : 'live'),
       label: closeSlot ? '15:40 기준 · KRX(정규장 마감+시간외 진행)·NXT(프리+메인+애프터 진행) 중간 집계 — 최종 확정은 20:00 이후'
         : (type === 'pre' ? '전일(20:00) 마감 확정 — KRX(정규+시간외+애프터) · NXT(프리+메인+애프터)'
-        : (type === 'noon' || type === 'pm' ? '장중 진행 집계 — KRX 정규장 · NXT 프리+메인' : '실시간 진행 집계 — KRX·NXT 같은 기준일')),
+        : (type === 'noon' || type === 'pm' ? '장중 진행 집계 — KRX 정규장 · NXT 프리+메인' : '진행 집계 — KRX·NXT 같은 기준일')),
       kospi: { krx: krK, nxt: nxK, total: (krK != null && nxK != null) ? krK + nxK : null },
       kosdaq: { krx: krQ, nxt: nxQ, total: (krQ != null && nxQ != null) ? krQ + nxQ : null },
       nxtTotal: nxtM.total > 0 ? nxtM.total : ((nxK || 0) + (nxQ || 0)),
@@ -6166,10 +6182,10 @@ const RPT_B = {
   /* v4.12.22b · 미국 지수(현물 .DJI/.SPX/.IXIC/.NDX/.SOX/.VIX) — CFD·선물과 헷갈리지 않게 '현물' 명시 */
   idxPrev:   () => rptBasis('현물 전일 종가', '현물 전일 정규장 종가', 'close'),
   idxClose:  () => rptBasis('현물 마감', '현물 정규장 마감', 'close'),
-  idxLive:   () => rptBasis('현물 실시간', '현물 정규장 현재가', 'live'),
+  idxLive:   () => rptBasis('현물 현재가', '현물 정규장 현재가', 'live'),
   pre:       () => rptBasis('프리마켓', '프리마켓', 'ext'),
   post:      () => rptBasis('애프터마켓', '애프터마켓', 'ext'),
-  cfdLive:   () => rptBasis('CFD 실시간', 'CFD 실시간', 'live'),
+  cfdLive:   () => rptBasis('CFD 기준', 'CFD 기준', 'live'),
   cfdClose:  () => rptBasis('CFD 마감', 'CFD 마감', 'close'),
   nightLive: () => rptBasis('야간선물', '야간선물', 'live'),
   nightClose:() => rptBasis('야간 마감', '야간선물 마감', 'close'),
@@ -6178,7 +6194,7 @@ const RPT_B = {
   krPrev:    () => rptBasis('전일 마감', '전일 종가', 'close'),
   krLive:    () => rptBasis('현재가', '현재가', 'live'),
   krClose:   () => rptBasis('정규장 마감', '정규장 마감', 'close'),
-  live:      () => rptBasis('실시간', '실시간', 'live'),
+  live:      () => rptBasis('발행 시점', '발행 시점', 'live'),
   prev:      () => rptBasis('전일 종가', '전일 종가', 'close'),
   ref:       () => rptBasis('참고', '참고', 'ref'),
 };
@@ -6319,7 +6335,7 @@ function rptMetrics(f) {
 /* 타임별 프롬프트 가이드 — 8타임이 같은 규칙·다른 초점을 쓰도록 */
 function rptKindBrief(type) {
   switch (type) {
-    case 'pre': return '국장 장전 리포트 — 간밤 미 증시 마감·미국 지수 CFD(인베스팅닷컴 US 500·US TECH 100) 실시간 흐름·코스피200 야간선물·주요주 시간외를 중심으로, 오늘 국내 장에서 볼 포인트를 정리한다.';
+    case 'pre': return '국장 장전 리포트 — 간밤 미 증시 마감·미국 지수 CFD(인베스팅닷컴 US 500·US TECH 100) 발행 시점 흐름·코스피200 야간선물·주요주 시간외를 중심으로, 오늘 국내 장에서 볼 포인트를 정리한다.';
     case 'noon': return '국장 오전 리포트 — 오늘 개장 뒤 오전장 현재가(코스피·코스닥·수급·주도 섹터·특징주)를 중심으로, 오후장에 이어질 흐름을 정리한다. 국내 지수·종목 수치는 전일 종가가 아니라 장중 현재가다.';
     case 'pm': return '국장 오후 리포트 — 오후장 현재 수급 변화·코스피200 선물·환율 흐름과 막판(종가 동시호가 전) 관전 포인트를 정리한다. 국내 수치는 장중 현재가다.';
     case 'close': return '국장 마감 리포트 — 오늘 국내 장 마감 결과(지수·수급·선물)를 중심으로, 밤사이 미 증시 일정과 시간외 흐름을 전망한다.';
@@ -6334,7 +6350,7 @@ function rptSummaryGuide(type) {
   if (rptIsUs(type)) return [
     '· summary: 정확히 8개. 순서 고정 —',
     '  [1] 미국 4대 지수(나스닥·S&P500·다우·필라델피아 반도체) 등락률과 지수 — 괄호로 기준·기준시각까지: "나스닥 (전일 정규장 종가 12/19 06:00 KST) 25,017.28 (+0.52%)",',
-    '  [2] 미국 지수 CFD(나스닥100 (US TECH 100·CFD)·S&P500 (US 500·CFD), 인베스팅닷컴 기준 · CFD 실시간 기준시각) 실시간 등락률,',
+    '  [2] 미국 지수 CFD(나스닥100 (US TECH 100·CFD)·S&P500 (US 500·CFD), 인베스팅닷컴 기준 · CFD 기준시각) 발행 시점 등락률,',
     '  [3] 빅테크·반도체 대표주(엔비디아·마이크론·테슬라·애플 등)의 정규장 등락(기준: 전일 정규장 종가 등)과 프리/애프터마켓 등락(기준: 프리마켓·애프터마켓),',
     '  [4] 미 10년물 국채금리·달러인덱스·원/달러,',
     '  [5] 필라델피아 반도체지수와 DRAM 현물가 등 반도체 사이클 지표,',
@@ -6345,7 +6361,7 @@ function rptSummaryGuide(type) {
   return [
     '· summary: 정확히 8개. 순서 고정 —',
     '  [1] 간밤 미 증시 4대 지수(다우·S&P500·나스닥·필라델피아 반도체) 등락률과 지수(기준: 전일 정규장 종가 등 DATA의 기준),',
-    '  [2] 미국 지수 CFD(나스닥100 (US TECH 100·CFD)·S&P500 (US 500·CFD), 인베스팅닷컴 기준) 현재 시각 실시간 등락률,',
+    '  [2] 미국 지수 CFD(나스닥100 (US TECH 100·CFD)·S&P500 (US 500·CFD), 인베스팅닷컴 기준) 발행 시점 등락률,',
     '  [3] 코스피·코스닥과 코스피200 선물(장전이면 야간선물 마감, 장중이면 현재가, 장마감이면 마감가),',
     '  [4] 수급(코스피·코스닥·선물의 외국인·기관·개인, 억원),',
     '  [5] 반도체 대표주 — 엔비디아·마이크론·TSMC·브로드컴의 정규장 등락과 시간외(애프터/프리마켓) 등락, 삼성전자·SK하이닉스,',
@@ -6364,7 +6380,7 @@ function rptSecGuide(type) {
     out.push(
       '· sections[0] ' + secs[0][0] + ':',
       '  (1) 미국 4대 지수 등락과 그 배경(헤드라인에 원인이 있으면 인용),',
-      '  (2) "나스닥100 (US TECH 100·CFD) -0.83% / S&P500 (US 500·CFD) -0.42%"처럼 미국 지수 CFD의 실시간 흐름을 반드시 넣는다 — CME 실물 선물이 아니므로 \'선물\'이라는 말은 쓰지 않는다,',
+      '  (2) "나스닥100 (US TECH 100·CFD) -0.83% / S&P500 (US 500·CFD) -0.42%"처럼 미국 지수 CFD의 발행 시점 흐름을 반드시 넣는다 — CME 실물 선물이 아니므로 \'선물\'이라는 말은 쓰지 않는다,',
       '  (3) 빅테크·반도체 대표주 흐름(정규장·프리마켓·애프터마켓을 구분),',
       '  (4) 미 10년물·달러인덱스·원/달러, 코스피200 야간선물을 엮어 오늘(또는 내일) 국장 출발에 미칠 영향을 한 문장으로 전망한다.',
       '· sections[1] ' + secs[1][0] + ':',
@@ -6383,7 +6399,7 @@ function rptSecGuide(type) {
     out.push(
       '· sections[0] ' + secs[0][0] + ':',
       '  (1) 간밤 미 증시 4대 지수 등락과 그 배경(헤드라인에 원인이 있으면 인용),',
-      '  (2) "현재 시각 나스닥100 (US TECH 100·CFD) -0.83% / S&P500 (US 500·CFD) -0.42%"처럼 미국 지수 CFD의 실시간 흐름을 반드시 넣는다 — CME 실물 선물이 아니므로 \'선물\'이라는 말은 쓰지 않는다,',
+      '  (2) "발행 시점 나스닥100 (US TECH 100·CFD) -0.83% / S&P500 (US 500·CFD) -0.42%"처럼 미국 지수 CFD의 발행 시점 흐름을 반드시 넣는다 — CME 실물 선물이 아니므로 \'선물\'이라는 말은 쓰지 않는다,',
       '  (3) 코스피200 선물 — 장전이면 야간선물 마감가와 전일 정규장 종가 비교, 장중이면 현재가, 장마감이면 마감가,',
       '  (4) 코스피·코스닥·선물(코스피200 선물)의 외국인·기관·개인 수급 숫자(예: 외국인 4,259억원 순매도). 지금 흐름을 헤드라인과 연결해 다음 타임(오후장·마감·다음 날) 전망을 한 문장으로 쓴다.',
       '· sections[1] ' + secs[1][0] + ':',
@@ -6429,7 +6445,7 @@ function rptSystemPrompt(type) {
     ...rptSecGuide(type),
     '· 국내 지수·종목의 상태가 PREOPEN 이면 "전일 종가" 기준이라고 표기하고 "거래 중"이라고 쓰지 않는다. 시장상태가 "진행 중(장중)"이면 지수·종목 수치는 현재가이므로 "전일 종가"라고 쓰지 않는다.',
     '· 시간외(애프터마켓/프리마켓) 수치는 반드시 "정규장"과 "시간외"를 구분해서 쓴다.',
-    '· 모든 수치는 DATA 의 "기준"(전일 정규장 종가·정규장 마감·정규장 현재가·프리마켓·애프터마켓·CFD 실시간·야간선물·야간선물 마감·실시간 등)과 "기준시각"을 바로 뒤에 괄호로 붙여 쓴다. 예) "나스닥 (전일 정규장 종가 12/19 06:00 KST) 25,017.28 (+0.52%)", "엔비디아 (프리마켓 12/21 22:15 KST) 141.60 (+0.11%)".',
+    '· 이 리포트는 발행 시점의 고정 스냅샷이다. "실시간"이라는 표현을 쓰지 말고 DATA 의 "기준"(전일 정규장 종가·정규장 마감·정규장 현재가·프리마켓·애프터마켓·CFD 기준·야간선물·야간선물 마감·발행 시점 등)과 "기준시각"을 바로 뒤에 괄호로 붙여 쓴다. 예) "나스닥 (전일 정규장 종가 12/19 06:00 KST) 25,017.28 (+0.52%)", "엔비디아 (프리마켓 12/21 22:15 KST) 141.60 (+0.11%)".',
     '· "전일 정규장 종가" 수치를 현재가·장중 시세처럼 쓰지 않는다. 마지막 체결이 전일 종가이면 반드시 "전일 정규장 종가"라고 밝힌다.',
     '[가독성 — v4.8.6 표·항목 정리. 반드시 지킨다]',
     '· 한 문단에 여러 수치를 콤마(,)로 길게 나열하지 않는다. 설명 문장은 2~3줄 이내로 짧게 끊어 쓴다.',
@@ -6548,7 +6564,7 @@ async function rptAiGenerate(env, facts, metrics) {
       }
       return o;
     }),
-    미국_지수_CFD_실시간: (facts.usFut || []).map((x) => ({ 종목: x.label, 값: rptNum(x.v, 2), 등락: rptNum(x.c, 2), 등락률: rptPct(x.pc, 2), 기준: x.blong || x.basis || 'CFD 실시간', 기준시각: x.tLabel || '', 출처: x.src === 'investing' ? '인베스팅닷컴 CFD (CME 실물 선물 아님)' : '야후 CME 선물' })),
+    미국_지수_CFD: (facts.usFut || []).map((x) => ({ 종목: x.label, 값: rptNum(x.v, 2), 등락: rptNum(x.c, 2), 등락률: rptPct(x.pc, 2), 기준: x.blong || x.basis || 'CFD 기준', 기준시각: x.tLabel || '', 출처: x.src === 'investing' ? '인베스팅닷컴 CFD (CME 실물 선물 아님)' : '야후 CME 선물' })),
     kr: {
       코스피: facts.kospi ? { 값: rptNum(facts.kospi.v, 2), 등락률: rptPct(facts.kospi.pc, 2), 상태: /PREOPEN/i.test(facts.kospi.status) ? '개장 전(전일 종가)' : facts.kospi.status, 기준: facts.kospi.blong || facts.kospi.basis || '', 기준시각: facts.kospi.tLabel || '' } : null,
       코스닥: facts.kosdaq ? { 값: rptNum(facts.kosdaq.v, 2), 등락률: rptPct(facts.kosdaq.pc, 2), 상태: /PREOPEN/i.test(facts.kosdaq.status) ? '개장 전(전일 종가)' : facts.kosdaq.status, 기준: facts.kosdaq.blong || facts.kosdaq.basis || '', 기준시각: facts.kosdaq.tLabel || '' } : null,
@@ -6756,7 +6772,7 @@ function rptDeterministic(f, metrics) {
     if (p3.length) s1.push(p3.join('\n'));
     if (usFutHead.length) s1.push(bullet(withT('미국 지수 CFD (인베스팅닷컴 기준)', cfdTag), usFutHead) + '\n현재 시각 미국 지수 CFD는 위 수치로 거래 중입니다.');
   }
-  if (!s1.length) s1.push('오늘 시장 데이터를 일부만 불러왔습니다. 실시간 차트에서 최신 수치를 확인해 주세요.');
+  if (!s1.length) s1.push('오늘 시장 데이터를 일부만 불러왔습니다. 차트에서 최신 수치를 확인해 주세요.');
 
   /* 2. 반도체·섹터 / 빅테크 */
   const s2 = [];
@@ -6855,7 +6871,7 @@ function rptShareText(rep) {
     lines.push('');
   }
   if (rep.strategy) { lines.push(`🎯 한 줄 전략: ${rep.strategy}`); lines.push(''); }
-  const foot = '\n👉 실시간 차트·수급: ' + RPT_SITE;
+  const foot = '\n👉 시세·차트·수급: ' + RPT_SITE;
   const LIMIT = 2800;
   let text = lines.join('\n').replace(/\n{3,}/g, '\n\n');
   if (text.length + foot.length > LIMIT) text = text.slice(0, Math.max(0, LIMIT - foot.length - 2)).trimEnd() + '…';
@@ -6898,10 +6914,32 @@ async function rptBuild(env, type, ymd, opts = {}) {
       aiCheck: { ok: false, error: String((e && e.message) || e).slice(0, 300) },
     });
   }
+  /* v1.9.32 · 리포트는 발행 시점 고정 스냅샷이다 — AI 가 쓴 문장에 남은 '실시간'을 기준 표현으로 바꾼다
+     (완료 기준: 리포트 내 '실시간' 문구 0건) */
+  rep.summary = rptStripLive(rep.summary);
+  rep.sections = rptStripLive(rep.sections);
+  rep.strategy = rptStripLive(rep.strategy);
   rep.title = rptTitle(rep);
   rep.preview = rptPreviewOf(rep);
   rep.shareText = rptShareText(rep);
   return rep;
+}
+/* v1.9.32 · '실시간' 문구 정리 — 고정 스냅샷 리포트용 */
+function rptStripLive(v) {
+  if (typeof v === 'string') {
+    return v
+      .replace(/CFD\s*실시간/g, 'CFD 기준')
+      .replace(/현물\s*실시간/g, '현물 현재가')
+      .replace(/실시간\s*차트/g, '시세 차트')
+      .replace(/실시간/g, '발행 시점');
+  }
+  if (Array.isArray(v)) return v.map(rptStripLive);
+  if (v && typeof v === 'object') {
+    const o = {};
+    for (const k of Object.keys(v)) o[k] = rptStripLive(v[k]);
+    return o;
+  }
+  return v;
 }
 
 async function rptSave(env, rep) {
@@ -8253,7 +8291,7 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders() });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.9.31', site: '4.12.26', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.9.32', site: '4.12.29', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           kv: !!env.KIS_KV, ai: !!env.AI, aiModel: AI_OK_MODEL || '', aiPromptVer: AI_PROMPT_VER, gemini: geminiKeys(env).length, plazaAdmin: !!env.PLAZA_ADMIN_PIN,
           feats: ['hangang', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'ranking/us', 'sectors/kr', 'sectors/us', 'heatmap/kr', 'heatmap/us', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'translate', 'ai/chat', 'ai/search', 'weather/kr', 'share', 'report/daily', 'report/live', 'report/list', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'investing/calendar', 'investing/futures', 'investing/candles', 'kis/trend/market', 'nxt/market', 'krx/close', 'short/root'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
@@ -9296,7 +9334,7 @@ export default {
           const got = await aiChat(env, query, lang, body.contextData, hist, searchQ);
           AI_CACHE.set(key, { t: Date.now(), text: got.text, model: got.model, news: got.news || [] });
           if (AI_CACHE.size > 200) AI_CACHE.delete(AI_CACHE.keys().next().value);
-          return jbody({ ok: true, text: got.text, model: got.model, news: got.news || [], ms: Date.now() - t0, lang, pv: AI_PROMPT_VER, aiVersion: '1.9.31', siteVersion: '4.12.26', noCache: '1' }, 200, { 'cache-control': 'no-store' });
+          return jbody({ ok: true, text: got.text, model: got.model, news: got.news || [], ms: Date.now() - t0, lang, pv: AI_PROMPT_VER, aiVersion: '1.9.32', siteVersion: '4.12.29', noCache: '1' }, 200, { 'cache-control': 'no-store' });
         } catch (e) {
           const em = String((e && e.message) || e);
           const code = /429|RESOURCE_EXHAUSTED/i.test(em) ? 'rate' : (/abort|timeout|timed out/i.test(em) ? 'timeout' : 'ai');

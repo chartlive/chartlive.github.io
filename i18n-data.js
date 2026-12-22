@@ -830,7 +830,12 @@ window.ML_I18N_DATA = {
     ['주요 경제지표 일정', 'Key economic calendar', '主要经济指标日程', '主要経済指標カレンダー'],
     ['실시간 뉴스 브리핑', 'Live news briefing', '实时新闻简报', 'リアルタイムニュース'],
     ['인베스팅 실시간', 'Investing live', '英为财情实时', 'Investing ライブ'],
+    ['인베스팅 기준', 'Investing basis', '英为财情基准', 'Investing 基準'],
+    ['경제 일정 인베스팅 기준', 'Economic calendar · Investing', '经济日程 · 英为财情', '経済指標 · Investing'],
     ['경제 일정 인베스팅 실시간', 'Economic calendar · Investing live', '经济日程 · 实时', '経済指標 · リアルタイム'],
+    /* ── v4.12.29 · 장중 잠정 일별 수급 · 코인 가격 검증 중 ── */
+    ['장중 잠정', 'Intraday (provisional)', '盘中暂定', '取引中（暫定）'],
+    ['교차가격 괴리·등락 이상으로 기본 순위에서 잠시 분리했어요', 'Temporarily separated from the main ranking due to a price discrepancy or extreme move', '因价差或涨跌幅异常，暂时从主排名中分离', '価格乖離・騰落異常のため一旦メイン順位から外しています'],
     ['경제 일정 2분마다 갱신', 'Economic calendar · every 2 min', '经济日程 · 每2分钟', '経済指標 · 2分ごと'],
     ['참고용 시세예요. 투자 판단의 책임은 본인에게 있습니다.', 'For reference only. Investment decisions are your own.', '仅供参考，投资判断由本人负责。', '参考情報です。投資判断はご自身で。'],
     ['아직 담은 종목이 없어요.', 'No symbols saved yet.', '还没有自选标的。', 'まだ登録した銘柄がありません。'],

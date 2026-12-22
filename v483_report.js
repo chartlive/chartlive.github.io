@@ -9,7 +9,7 @@
    ══════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '4.12.28';
+  var VERSION = '4.12.29';
   var ICO = function (n, c, s) { return window.__ML_SVG ? window.__ML_SVG(n, c, s) : ''; };
   var WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
   var DEEPLINK = 'https://marketlive.kr/?nav=report';
@@ -991,7 +991,7 @@
     });
     var stratLines = [];
     if (rep.strategy) { stratLines.push('🎯 한 줄 전략: ' + rep.strategy); }
-    var foot = '\n👉 실시간 차트·수급: ' + DEEPLINK;
+    var foot = '\n👉 시세·차트·수급: ' + DEEPLINK;
     var LIMIT = 2800;
     var body = lines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
     var tail = (stratLines.length ? '\n\n' + stratLines.join('\n') : '') + foot;
@@ -1470,7 +1470,7 @@
       cy += 14;
       p.hline(PAD, cy, CW, 'rgba(255,255,255,0.12)');
       cy += 38;
-      p.text(PAD, cy, '실시간 차트·수급 →', F(850, 24), BLUE);
+      p.text(PAD, cy, '시세·차트·수급 →', F(850, 24), BLUE);
       p.text(W - PAD, cy, 'marketlive.kr', F(800, 24), TX, 'right');   /* v4.12.3 · 공유 카드 푸터 주소는 marketlive.kr 단독(쿼리·해시 없음) */
       cy += 30;
       p.text(PAD, cy, '마켓라이브 · 무료 공개 시세 기반 · 투자 판단의 책임은 본인에게 있습니다', F(650, 19), TX3);
