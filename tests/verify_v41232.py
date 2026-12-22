@@ -331,6 +331,19 @@ async def run_page_checks(p, base, tag, live=False, shots=False):
     # ── 4) 최신 리포트 — 홈 배너 + 모달 + 공유 카드 ──
     ban = await pg.evaluate("""() => { const b=document.querySelector('#reportBanner'); return b ? { txt: b.innerText.replace(/\\s+/g,' ').slice(0,160), badge: (document.querySelector('#reportBannerBadge')||{}).textContent||'', at: document.querySelector('#reportBannerBadge') ? (document.querySelector('#reportBannerBadge').getAttribute('data-t')||'') : '' } : null; }""")
     check(f"[{tag}] 📰 홈 리포트 배너 — 최신 리포트 노출 ({ban['badge'] if ban else '-'})", bool(ban) and len(ban["txt"]) > 10, ban and ban["txt"][:60])
+    # 최신 타임 선택 로직 — 8타임 에폭 비교(일부러 22:35 KST 등 고정 시각으로 검증): 12-22(화) 22:35 KST → uspre 가 '최신'
+    sim = await pg.evaluate("""() => { const S = ML_V483._test; const cases = [
+        ['2026-12-22T22:35:00+09:00', 'uspre'], ['2026-12-22T23:55:00+09:00', 'uspre'], ['2026-12-23T00:30:00+09:00', 'uspre'],
+        ['2026-12-23T02:00:00+09:00', 'us1'], ['2026-12-23T05:00:00+09:00', 'us2'], ['2026-12-23T06:20:00+09:00', 'usclose'],
+        ['2026-12-23T07:30:00+09:00', 'usclose'], ['2026-12-23T08:30:00+09:00', 'pre'], ['2026-12-23T11:35:00+09:00', 'noon'],
+        ['2026-12-23T13:40:00+09:00', 'pm'], ['2026-12-23T15:55:00+09:00', 'close'], ['2026-12-23T22:35:00+09:00', 'uspre'],
+        ['2026-12-26T12:00:00+09:00', 'usclose'] ];
+      const out = cases.map(c => { const now = Date.parse(c[0]); let best='', be=-1;
+        for (const t of Object.keys(S.TYPE_ORDER ? {pre:1,noon:1,pm:1,close:1,uspre:1,us1:1,us2:1,usclose:1} : {})) { const e = S.rptSlotEpoch(t, now); if (e > be) { be = e; best = t; } }
+        return { at: c[0].slice(5,16), want: c[1], got: best, ok: best === c[1] }; });
+      return out; }""")
+    check(f"[{tag}] 📰 최신 타임 로직 — 22:35 KST 는 uspre(미장 장전) · 07:30 usclose · 08:30 pre · 주말 usclose — {sum(1 for x in sim if x['ok'])}/{len(sim)}",
+          all(x["ok"] for x in sim), [x for x in sim if not x["ok"]][:4])
     await pg.evaluate("() => ML_V483.open('latest','')")
     await pg.wait_for_timeout(2500)
     rp = await pg.evaluate("""() => { const st=ML_V483.state; const r=(st.cur||{}).report||{}; const t=(document.querySelector('#reportBody')||{}).innerText||'';

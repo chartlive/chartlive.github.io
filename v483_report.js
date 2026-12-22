@@ -336,7 +336,7 @@
     var sl = RPT_SLOT[t];
     if (!sl) return 0;
     if (sl[1] === 'kr') {
-      var p = kstNow();
+      var p = new Date(now + 9 * 3600e3);   /* 전달된 시각 기준 KST (기본 now=Date.now()) */
       var ymd = p.getUTCFullYear() * 10000 + (p.getUTCMonth() + 1) * 100 + p.getUTCDate();
       var dow = p.getUTCDay(), mins = p.getUTCHours() * 60 + p.getUTCMinutes();
       if (!(dow >= 1 && dow <= 5 && mins >= sl[0])) ymd = rptPrevWeekdayYmd(ymd);
@@ -1743,6 +1743,7 @@
     _test: {
       buildCardCanvas: buildCardCanvas, buildCardCanvases: buildCardCanvases, pickCardMetrics: pickCardMetrics, wrapLines: wrapLines, esc: esc, DEEPLINK: DEEPLINK, typeMeta: typeMeta,
       parseSectionBlocks: parseSectionBlocks, parseSummaryItem: parseSummaryItem, buildShareText: buildShareText, splitSentences: splitSentences,
+      rptSlotEpoch: rptSlotEpoch, defaultTab: defaultTab,
     },
   };
   window.ML_V484 = window.ML_V483;
