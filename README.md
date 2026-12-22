@@ -18,6 +18,17 @@
 ![캡처 — 상세 차트(1080px PNG)](screenshots/v423-cap-chart.png)
 ![캡처 공유 모달](screenshots/v423-modal-390x844.png)
 
+## v4.12.32 🛠️ 최신 리포트 노출 수정(워커 v1.9.35) · 🗺️ 히트맵 종목명 · 🎱 로또 기본 보너스 공 제외 · 💬 '선물추종 (CFD)' (2026-12-23)
+
+- **① 📰 최신 리포트 노출 버그 근본 수정 (워커 v1.9.35)** — `rptGuessSlot()` 이 평일 15:50 이후엔 무조건 국장 마감(close)을 먼저 반환해, 22:30 KST 에 막 발행된 미장 장전(uspre)이 22:30~23:59 KST 동안 '최신'에서 가려졌다. 국장·미장 8타임을 정기 발행 에폭(`rptSlotEpoch`)으로 합쳐 비교하는 `rptLatestSlotCandidates()` 로 교체하고 `rptLatestReport()` 는 최신 3타임 → `recent` 최신 리포트 순으로 찾는다. `v483_report.js` 도 `rptSlotEpoch` 기반 `defaultTab()` · '최신' 탭 캐시 건너뛰기 · 열 때 `loadAuto()` · 1분 자동 갱신.
+- **② 🗺️ 히트맵 작은 타일 종목명** — `heatTileHtml` 최소 글자 8px 바닥(`fs = Math.min(Math.max(fs,8),…)`) · 최소 2글자 폭 허용 · CSS `text-overflow:ellipsis`(.ht-tk/.ht-pc). 390×844 실측: 국장 이름 47→117개(144타일) · 미장 20→101개(137타일) · 타일 밖 삐짐 0.
+- **③ 🎱 로또 '보너스 공 포함' 기본 꺼짐** — `freshState` bonus:false · `sanitizeOpts` 는 `o.bonus === true` 일 때만 포함 · 토글 버튼은 유지(켜면 7구 · localStorage 기억). 지난 번호 조회의 실제 당첨번호(6+보너스)·2등 판별 로직은 그대로.
+- **④ 💬 'CFD' → '선물추종 (CFD)' 표기 통일** — 초보자도 읽게 앱·리포트·i18n·워커 프롬프트 전반을 `선물추종 (CFD)` / 좁은 배지 `선물추종·CFD` / `미국 지수 선물추종 (CFD)` 로. 옛 KV 리포트는 `cfdKo/normalizeReport` 로 렌더 시 치환(용어사전 용어 제목 'CFD'는 유지).
+- **⑤ 🛠️ 리포트 공유 카드** — 시간외 라벨을 지표 기준 배지(애프터마켓/프리마켓)에서 가져와 06:10 KST 미장 마감 카드의 `프리마켓 06:10` 오표시 수정 · '한눈에 보기' 3줄 줄바꿈(sumLines 3, 높이 ≤1900) · CFD 지표 카드 제목 괄호 티커 생략.
+- **⑥ 🔗 단축 링크 KV 한도 폴백** — KV 무료 쓰기 1,000/일 소진(12-22 1,100회)으로 `POST /s` 가 'kv put fail' → 구 `/s?u=` 주소로 폴백하던 문제: 같은 기사 재공유는 KV 쓰기 0, KV 실패 시 Edge Cache+메모리 폴백으로 `https://marketlive.kr/{4자리}` 유지, `marketlive-short-route` v1.1(프록시 probe) · `intradaySnapshot` KV 쓰기 30분 스로틀.
+- **⑦ 🎱 로또 누끼 고해상도 대응** — `hostCutSync(v)` 로 캔버스를 `videoWidth/2 × videoHeight`(상한 576×1024, 폴백 288×512)에 동적 동기화(1152×1024 SBS 1:1).
+- **버전 4.12.32** — app.js `v4.12.32` · v480_widgets 4.12.32 · v483_report 4.12.32 · sw `ml-v4.12.32` · HTML/manifest `?v=4.12.32`(v483_report `&r=2`) · **워커 v1.9.35 / site 4.12.32**. **검수** `tests/verify_v41232.py --live` PASS 54 · FAIL 0 · JS 예외 0.
+
 ## v4.12.31 🎱 로또 번호 뽑기 정식 오픈 · 📊 AI 공유 카드 수급 · 🇰🇷 시장 배지 · 🛠️ 마감 검수 5건 (2026-12-22)
 
 - **① 🎱 개미놀이터 로또 번호 뽑기 정식 연동** — `v480_widgets.js` `mountMiniGames` 에 세 번째 카드 `#mgLottoBtn.wide`(`🎱 로또 번호 뽑기` · 4개국어 `mgLottoTtl/mgLottoSub`) → `window.openLottoGame()`(`ml_lotto_game.js`, `index.html` `ml_lotto_game.js?v=4.12.31 defer`, `sw.js` SHELL + 로또 에셋). 지난 번호 탭 첫 진입 시 최신 회차 자동 조회, 첫 진입 안내문 분리, 실패 문구를 실제 서버 오류 안내로 교체. `closeTopOverlay()`/`backGuardOverlayOpen()` 에 로또 모달 포함.
