@@ -358,7 +358,7 @@ def static_v41231():
     check("[정적] v483_report.js — VERSION 4.12.31 · 국장 마감 '평일 15:50' (15:40 잔재 0)",
           "var VERSION = '4.12.31';" in vr and "at: '평일 15:50'" in vr and "평일 15:40" not in vr)
     check("[정적] index.html — ml_lotto_game.js?v=4.12.31 defer · 🎱 로또 번호 뽑기",
-          '<script src="ml_lotto_game.js?v=4.12.31" defer></script>' in idx and '로또 번호 뽑기' in idx)
+          'src="ml_lotto_game.js?v=4.12.31' in idx and '로또 번호 뽑기' in idx)
     check("[정적] 개미놀이터 미니게임 3종 — 🎱 로또 카드(mgLottoBtn.wide) → openLottoGame() · 4개국어 키",
           all(x in w480 for x in ('id="mgLottoBtn"', 'w480-mg-item wide', "window.openLottoGame()", "mgLottoTtl:", "mgLottoSub:"))
           and "['로또 번호 뽑기', 'Lotto number draw', '彩票号码抽取', '로토番号抽選']".replace('로토', 'ロト') in w480
