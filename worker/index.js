@@ -3367,17 +3367,33 @@ async function krHeatmapBuild() {
   const raw = await cachedJSON('kr_sectors_raw_v1', ttl, krSectorsFetch);
   const top = sectorShape(raw, 'kr', 'tradingValue', 200).slice(0, HEAT_SECTORS_N);
   const rs = await poolMap(top, 5, async (sec) => {
-    let j = null;
-    try { j = await naverJSON('/api/stocks/industry/' + encodeURIComponent(sec.code) + '?page=1&pageSize=100', 15000); } catch (_) { j = null; }
-    const items = (j && Array.isArray(j.stocks)) ? j.stocks : [];
+    /* v1.9.30 · m.stock 업종 목록은 요청마다 정렬이 달라(등락률순으로 오면 시총 상위 종목이 1페이지 밖으로 밀림) — totalCount 페이지 끝까지 모아 시총순 정렬 */
+    let items = [];
+    try {
+      const base = '/api/stocks/industry/' + encodeURIComponent(sec.code) + '?pageSize=100';
+      const p1 = await naverJSON(base + '&page=1', 15000);
+      items = (p1 && Array.isArray(p1.stocks)) ? p1.stocks.slice() : [];
+      const total = num(p1 && p1.totalCount) || items.length;
+      const pageSize = num(p1 && p1.pageSize) || 100;
+      const pages = Math.min(4, Math.max(1, Math.ceil(total / pageSize)));
+      for (let pg = 2; pg <= pages; pg++) {
+        try {
+          const pn = await naverJSON(base + '&page=' + pg, 15000);
+          if (pn && Array.isArray(pn.stocks)) items = items.concat(pn.stocks);
+        } catch (_) {}
+      }
+    } catch (_) { items = []; }
     const stocks = [];
+    const seen = new Set();
     for (const it of items) {
       if (it.stockEndType && it.stockEndType !== 'stock') continue;
-      const code = String(it.itemCode || '').trim();
+      const code = String(it.itemCode || it.stockSymbol || '').trim();
+      if (!code || seen.has(code)) continue;
       const price = num(it.closePriceRaw != null ? it.closePriceRaw : it.closePrice);
-      if (!code || !(price > 0)) continue;
+      if (!(price > 0)) continue;
       const cap = num(it.marketValueRaw != null ? it.marketValueRaw : 0) || (num(it.marketValue) * 1e8);
       const value = num(it.accumulatedTradingValueRaw != null ? it.accumulatedTradingValueRaw : 0) || (num(it.accumulatedTradingValue) * 1e6);
+      seen.add(code);
       stocks.push({ code, name: String(it.stockName || code), ex: String(it.sosok === '1' ? 'KOSDAQ' : 'KOSPI'), price, pct: num(it.fluctuationsRatio), value, cap });
     }
     stocks.sort((a, b) => b.cap - a.cap);

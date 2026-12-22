@@ -126,6 +126,8 @@ def static_checks():
           "env.KIS_KV" not in seg_new and "env.KIS_KV" not in seg_rt and "edgePutJson" in seg_rt and "edgeGetJsonAny" in seg_rt and "cachedJSON" in seg_rt and "cachedJSON" in seg_new)
     check("[정적] 워커 — 미장 필터(가격≥$2·시총≥$3억·Acquisition/Units/Warrant/Rights 제외) · 국장 code 25 '기타' 제외 · 12섹터×12종목 · 장 상태별 TTL",
           all(x in wk for x in ("price < 2 || cap < 3e8", "Acquisition|Units?\\b|Warrants?\\b|Rights?\\b", "String(it.code) === '25'", "HEAT_SECTORS_N = 12", "HEAT_STOCKS_PER_SEC = 12", "function heatTtlMs(mkt)", "sortType: 'marketCap'", "stockEndType !== 'stock'")))
+    check("[정적] 워커 국장 히트맵 — 업종 종목 페이지 끝까지(totalCount−100단위) 모아 시총순 정렬(주문 변경내성) · 중복 코드 제거",
+          all(x in wk for x in ("Math.ceil(total / pageSize)", "pg = 2; pg <= pages; pg++", "seen.has(code)", "it.itemCode || it.stockSymbol")))
     check("[정적] Cloudflare 한도 절약 — deploy.py observability {\"enabled\": False} 유지 · wrangler.toml enabled = false",
           '"observability": {"enabled": False}' in dep and "enabled = false" in read("worker/wrangler.toml"))
 
