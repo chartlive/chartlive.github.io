@@ -152,6 +152,10 @@ def static_checks():
           all(x in w480 for x in ("WX_MAP_MAIN =", "WX_MAP_JEJU =", "const WX_PINS = {", "'서울': { x: 132.3", "'인천': { x: 114.3", "'대구': { x: 239.5", "'창원': { x: 244.8", "'울산': { x: 286.4", "'부산': { x: 270.8", "'광주': { x: 124.1", "'제주': { x: 102.9", "function wxMapSvgHtml(", "function wxPinHtml(", "wxcell-lh", "wx-lo", "wx-hi", "wxLo:", "wxHi:", "class=\"wxsum\"")) and all(x in css for x in (".wxmap{", ".wxpin{", ".wxcell-lh .wx-lo{", ".wxcell-lh .wx-hi{", ".wxsum{")) and "&lt;img" not in w480.split("wxMapSvgHtml")[1][:400])
     check("[정적] 🌤️ AI 기상캐스터 — 선택된 비서(ml_ai_assistant aiAssistGet) 루나/레오 · 기존 포스터(luna/leo-poster.webp) 재사용 · AI 호출 0 템플릿 멘트(눈/비·추위·일교차 10°)",
           all(x in w480 for x in ("function wxCastBrief()", "function wxCastPaint()", "aiAssistGet()", "assets/leo-poster.webp", "assets/luna-poster.webp", "기상캐스터", "snow.length", "wet.length", "maxR >= 10", "minLow <= -5")) and "/ai/chat" not in w480.split("function wxCastBrief()")[1].split("function wxInit")[0][:2500] and all(x in css for x in (".wxcast{", ".wxcast-av{", ".wxcast-line{")))
+    check("[정적] 스크롤 체이닝 — .w480-log overscroll-behavior:auto (contain/none 아님) · AI 위젯 touchmove 차단 리스너 없음",
+          ".w480-log{ display:flex; flex-direction:column; gap:8px; margin:11px 0 9px; max-height:340px; overflow-y:auto; overscroll-behavior:auto;" in css and "touchmove" not in w480.split("function mountAiAssistant(")[1].split("function ")[0])
+    check("[정적] 📷 AI 대화 캡처 — 헤더 #aiChatCap(ICO cam) · .w480-ai-cap 32×32 골드 1.8px · aiChatCardCanvas(432×2.5=1080px · 발행 kstStamp · ※ 투자 참고용 · AI 자동 정리 · marketlive.kr) · 빈 대화 토스트 · openWidgetCap",
+          all(x in w480 for x in ("id=\"aiChatCap\"", "ICO('cam', '', 16)", "function aiChatCardCanvas(o)", "const W = 432, PAD = 22, inner = W - PAD * 2, S = 2.5;", "'발행 ' + kstStamp(", "※ 투자 참고용 · AI 자동 정리", "g.fillText('marketlive.kr', W - PAD, fy);", "aiCapEmpty", "openWidgetCap(out.cv, out.name, text)", "AI_CAP_IMG", "luna-poster.webp", "leo-poster.webp", ".w480-a-news a")) and all(x in css for x in (".w480-ai-cap{", "width:32px; height:32px;", ".w480-ai-cap .ml-ic{")))
 
     # ── 용어 사전 비교표 4열 + 설정 위치
     check("[정적] 용어 비교표 — colgroup 22/26/26/26 + table-layout:fixed · min-width:0 · overflow 고정",
@@ -418,6 +422,103 @@ async def weather_checks(pg, tag, is_live, is_pc=False):
 
 
 
+async def ai_chat_checks(pg, tag, is_live):
+    await pg.evaluate("() => { try { setNav('home'); } catch (_) {} const r = document.querySelector('.w480-ai'); if (r) r.scrollIntoView({ block: 'start' }); }")
+    await pg.wait_for_timeout(700)
+    hdr = await pg.evaluate("""() => { const root = document.querySelector('.w480-ai'); if (!root) return { miss: true };
+      const hd = root.querySelector('.w480-hd'); const help = hd.querySelector('.ml-help-btn'); const cap = hd.querySelector('#aiChatCap');
+      const cr = cap ? cap.getBoundingClientRect() : null; const svg = cap ? cap.querySelector('svg') : null;
+      const kids = Array.from(hd.children).map(e => e.id || (e.className || '').split(' ')[0]);
+      const col = cap ? getComputedStyle(cap).color : ''; const brd = cap ? getComputedStyle(cap).borderColor : '';
+      return { has: !!cap, w: cr ? Math.round(cr.width) : 0, h: cr ? Math.round(cr.height) : 0, sw: svg ? svg.getAttribute('stroke-width') : '', helpIdx: kids.indexOf('ml-help-btn'), capIdx: kids.indexOf('aiChatCap'), kids,
+        capR: cr ? Math.round(cr.right) : 0, hdR: Math.round(hd.getBoundingClientRect().right), vw: window.innerWidth, col, brd, title: (hd.querySelector('.w480-hd-t b') || {}).innerText || '' };
+    }""")
+    okh = (not hdr.get("miss")) and hdr["has"] and hdr["w"] == 32 and hdr["h"] == 32 and hdr["sw"] == "1.8" and hdr["capIdx"] == hdr["helpIdx"] + 1 and hdr["capR"] <= hdr["hdR"] + 1
+    check(f"[{tag}] 📷 AI 카드 헤더 캡처 버튼 — ? 도움말 바로 뒤 · 32×32 · SVG stroke-width 1.8 · 헤더 안(넘침 0)", okh,
+          {"kids": hdr.get("kids"), "size": (hdr.get("w"), hdr.get("h")), "sw": hdr.get("sw"), "capR": hdr.get("capR"), "hdR": hdr.get("hdR"), "col": hdr.get("col"), "brd": hdr.get("brd")})
+    await dismiss_transient(pg)
+    await shot(pg, os.path.join(OUT, f"v41225-{'live' if is_live else 'local'}-ai-chat-header.png"))
+
+    # 1) 대화가 없을 때 토스트
+    await pg.evaluate("() => { const b = document.getElementById('aiChatCap'); if (b) b.click(); }")
+    await pg.wait_for_timeout(500)
+    tst = await pg.evaluate("() => { const t = document.getElementById('toast'); return t ? { txt: t.textContent || '', on: t.classList.contains('on') || getComputedStyle(t).opacity !== '0' } : { txt: '', on: false }; }")
+    check(f"[{tag}] 📷 빈 대화에서 캡처 클릭 — '먼저 질문을 입력해 주세요' 토스트 안내(공유 모달 안 열림)",
+          "먼저 질문을 입력해 주세요" in tst.get("txt", "") and await pg.evaluate("() => document.getElementById('capModal').hidden"), tst)
+    await dismiss_transient(pg)
+
+    # 2) 실제 질문 1건 → AI 답변 대기 (제안 칩 클릭)
+    await pg.evaluate("() => { const b = document.querySelector('.w480-ai .w480-chips .w480-chip:not(.w480-chip-clear)'); if (b) b.click(); }")
+    try:
+        await pg.wait_for_function("() => { const ai = Array.from(document.querySelectorAll('.w480-ai .w480-log .w480-bub.ai')).pop(); const btn = document.querySelector('.w480-ai form button'); return ai && !ai.classList.contains('on') && ai.innerText.trim().length > 15 && btn && !btn.classList.contains('w480-stop'); }", timeout=60000)
+    except Exception:
+        pass
+    await pg.wait_for_timeout(500)
+    chat = await pg.evaluate("""() => { const log = document.querySelector('.w480-ai .w480-log'); const me = Array.from(log.querySelectorAll('.w480-bub.me')).pop(); const ai = Array.from(log.querySelectorAll('.w480-bub.ai')).pop();
+      return { q: me ? me.innerText.trim() : '', a: ai ? ai.innerText.trim() : '', news: ai ? ai.querySelectorAll('.w480-a-news a').length : 0, n: log.querySelectorAll('.w480-bub').length }; }""")
+    check(f"[{tag}] 💬 AI 비서 대화 1건 — 질문 말풍선 + AI 답변 도착", len(chat.get("q", "")) > 2 and len(chat.get("a", "")) > 15, {"q": chat.get("q", "")[:60], "a": chat.get("a", "")[:120], "news": chat.get("news")})
+
+    # 3) 스크롤 체이닝 — 채팅 로그가 맨 아래일 때 휠 아래 → 전체 홈(#main) 스크롤 이어짐
+    sc0 = await pg.evaluate("""() => { const log = document.querySelector('.w480-ai .w480-log'), main = document.getElementById('main');
+      log.scrollIntoView({ block: 'center' });
+      let added = 0;
+      while (log.scrollHeight <= log.clientHeight + 40 && added < 14) { const d = document.createElement('div'); d.className = 'w480-bub me w480-sctest'; d.innerHTML = '<span>스크롤 체이닝 검증용 임시 말풍선 ' + added + '</span>'; log.appendChild(d); added++; }
+      log.scrollTop = log.scrollHeight;
+      const st = getComputedStyle(log);
+      return { mainBefore: main.scrollTop, logTop: log.scrollTop, logSH: log.scrollHeight, logCH: log.clientHeight, added, ob: st.overscrollBehaviorY || st.overscrollBehavior, winY: window.scrollY, logR: (() => { const r = log.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })() };
+    }""")
+    await pg.mouse.move(sc0["logR"]["x"], sc0["logR"]["y"])
+    await pg.mouse.wheel(0, 260)
+    await pg.wait_for_timeout(700)
+    sc1 = await pg.evaluate("() => { const log = document.querySelector('.w480-ai .w480-log'), main = document.getElementById('main'); return { mainAfter: main.scrollTop, logTop: log.scrollTop, logMax: log.scrollHeight - log.clientHeight, winY: window.scrollY }; }")
+    ok_chain = sc0["logSH"] > sc0["logCH"] and sc1["mainAfter"] > sc0["mainBefore"] + 5 and abs(sc1["logTop"] - sc1["logMax"]) <= 2
+    check(f"[{tag}] 📜 스크롤 체이닝(아래) — 채팅창이 맨 아래일 때 아래 휠 → 홈(#main)이 이어서 스크롤", ok_chain,
+          {"ob": sc0["ob"], "mainBefore": sc0["mainBefore"], "mainAfter": sc1["mainAfter"], "logTop": sc1["logTop"], "logMax": sc1["logMax"], "added": sc0["added"], "winY": [sc0["winY"], sc1["winY"]]})
+    note("스크롤 컨테이너", f"{tag}: 이 앱은 v4.8.33부터 html·body 잠금(overflow:hidden) 후 #main 내부 스크롤 구조 — window.scrollY=0 고정, 전체 페이지 스크롤 = #main.scrollTop ({sc0['mainBefore']}→{sc1['mainAfter']})")
+    # 위쪽 체이닝 — 로그를 맨 위로 올리고 위 휠 → #main 위로 스크롤
+    await pg.evaluate("() => { const log = document.querySelector('.w480-ai .w480-log'); log.scrollTop = 0; }")
+    await pg.wait_for_timeout(200)
+    m2 = await pg.evaluate("() => document.getElementById('main').scrollTop")
+    await pg.mouse.move(sc0["logR"]["x"], sc0["logR"]["y"])
+    await pg.mouse.wheel(0, -260)
+    await pg.wait_for_timeout(700)
+    m3 = await pg.evaluate("() => document.getElementById('main').scrollTop")
+    check(f"[{tag}] 📜 스크롤 체이닝(위) — 채팅창이 맨 위일 때 위 휠 → 홈(#main)이 이어서 위로 스크롤", m3 < m2 - 5, {"before": m2, "after": m3})
+    await pg.evaluate("() => { document.querySelectorAll('.w480-sctest').forEach(e => e.remove()); const log = document.querySelector('.w480-ai .w480-log'); log.scrollTop = log.scrollHeight; }")
+
+    # 4) 캡처 → 공유 카드 PNG
+    await pg.evaluate("() => { const b = document.getElementById('aiChatCap'); if (b) b.click(); }")
+    try:
+        await pg.wait_for_function("() => { const m = document.getElementById('capModal'); const im = document.getElementById('capImg'); return m && !m.hidden && im && /^data:image/.test(im.src) && im.complete && im.naturalWidth > 0; }", timeout=20000)
+    except Exception:
+        pass
+    await pg.wait_for_timeout(500)
+    cap = await pg.evaluate("""() => { const m = document.getElementById('capModal'), im = document.getElementById('capImg');
+      return { open: m && !m.hidden, src: im ? (im.src || '').slice(0, 30) : '', nw: im ? im.naturalWidth : 0, nh: im ? im.naturalHeight : 0, len: im ? (im.src || '').length : 0, name: (document.getElementById('capMeta') || {}).innerText || '' }; }""")
+    okc = cap.get("open") and cap.get("nw") == 1080 and cap.get("nh", 0) > 400 and cap.get("len", 0) > 20000
+    check(f"[{tag}] 📷 AI 대화 캡처 — 1080px 폭 고화질 공유 카드 PNG · 높이 동적({cap.get('nh')}px) · 공유/캡처 모달 열림", okc, {k: cap.get(k) for k in ("open", "src", "nw", "nh", "len")})
+    if okc:
+        data_url = await pg.evaluate("() => document.getElementById('capImg').src")
+        try:
+            import base64
+            b64 = data_url.split(",", 1)[1]
+            card_path = os.path.join(OUT, f"v41225-{'live' if is_live else 'local'}-ai-chat-card.png")
+            with open(card_path, "wb") as f:
+                f.write(base64.b64decode(b64))
+        except Exception as e:
+            note("카드 PNG 저장 실패", str(e))
+        await dismiss_transient(pg)
+        await shot(pg, os.path.join(OUT, f"v41225-{'live' if is_live else 'local'}-ai-chat-capmodal.png"))
+    await pg.evaluate("() => { const b = document.getElementById('capClose'); if (b) b.click(); }")
+    await pg.wait_for_timeout(400)
+    try:
+        await pg.evaluate("() => { const b = document.getElementById('capClose'); if (b) b.click(); }")
+    except Exception:
+        pass
+    await pg.evaluate("() => { window.scrollTo(0, 0); const m = document.getElementById('main'); if (m) m.scrollTop = 0; }")
+    await pg.wait_for_timeout(300)
+
+
 async def ranking_checks(pg, tag, is_live):
     rootinfo = await pg.evaluate("""() => {
       const root = document.querySelector('.w480-rank');
@@ -650,7 +751,7 @@ async def heatmap_checks(pg, tag, is_live):
     }""")
     open_now = kr_market_open()
     ok1 = "국장 히트맵" in kr["title"] and kr["mktOn"] == ["kr"] and 10 <= kr["sectors"] <= 12 and 100 <= kr["tiles"] <= 150 and \
-          ("삼성전자" in kr["body"]) and (not kr["overflowX"]) and ((kr["nz"] >= 20) if open_now else True)
+          ("삼성전자" in kr["body"]) and (not kr["overflowX"]) and ((kr["nz"] >= max(3, int(len(kr["pcts"]) * 0.5))) if open_now else True)
     check(f"[{tag}] 🗺️ 국장 히트맵 — 🇰🇷 국장 탭 · 12업종 · {kr['tiles']}종목 · 삼성전자 등 한국어명 · 등락률 타일색(비영 {kr['nz']}/{len(kr['pcts'])}) · overflow 0", ok1,
           {"sub": kr["sub"], "time": kr["time"], "sectors": kr["sectors"], "tiles": kr["tiles"], "nz": kr["nz"], "n": len(kr["pcts"]), "open": open_now})
     if not open_now:
@@ -686,7 +787,7 @@ async def glossary_checks(pg, tag, is_live):
     check(f"[{tag}] ⚙️ 설정 — 📖 용어 정리가 ✉️ 문의 바로 아래(다음 카드)에 위치", (not pos.get("miss")) and pos["adj"] is True and pos["below"] is True and "문의" in pos["ct"] and "용어" in pos["gt"], pos)
     # 두 카드가 함께 보이게 스크롤 후 스크린샷 (위치 증빙)
     await pg.evaluate("""() => { const g = document.getElementById('glossaryCard'); const c = document.getElementById('contactCard');
-      const m = document.getElementById('main'); if (g && m) { const top = g.offsetTop - 140; m.scrollTop = Math.max(0, top); } }""")
+      const m = document.getElementById('main'); if (g && c && m) { m.scrollTop = Math.max(0, Math.min(g.offsetTop - 140, c.offsetTop - 92)); } }""")
     await pg.wait_for_timeout(400)
     await shot(pg, os.path.join(OUT, f"v41225-{'live' if is_live else 'local'}-settings-glossary-pos.png"))
 
@@ -731,6 +832,7 @@ async def mobile_runtime(p, base, tag, is_live):
     check(f"[{tag}·모바일] 390×844 로드 — VERSION v4.12.25 · JS 예외 0", ver == "v4.12.25" and not errs, {"ver": ver, "errs": errs[:3]})
 
     await weather_checks(pg, tag + "·모바일", is_live)
+    await ai_chat_checks(pg, tag + "·모바일", is_live)
     await ranking_checks(pg, tag + "·모바일", is_live)
     await sector_checks(pg, tag + "·모바일", is_live)
     await heatmap_checks(pg, tag + "·모바일", is_live)

@@ -852,6 +852,10 @@ window.__ML_SVG = function (name, cls, size) {
     /* v4.12.25 · 🌤️ 날씨 팝업 시안 B — 최저(파랑)/최고(빨강) */
     wxLo: ['최저', 'Low', '最低', '最低'],
     wxHi: ['최고', 'High', '最高', '最高'],
+    /* v4.12.25 · 📷 AI 비서 대화 캡처 */
+    aiCapAria: ['AI 대화 캡처', 'Capture AI chat', '截取AI对话', 'AI会話をキャプチャ'],
+    aiCapEmpty: ['먼저 질문을 입력해 주세요', 'Please enter a question first', '请先输入问题', 'まず質問を入力してください'],
+    aiCapTitle: ['AI 증시비서', 'AI market assistant', 'AI股市助手', 'AI相場アシスタント'],
     wxClear: ['맑음', 'Clear', '晴', '晴れ'],
     wxRain: ['비', 'Rain', '雨', '雨'],
     wxFest: ['축제', 'Festival', '庆典', '祭り'],
@@ -3328,6 +3332,7 @@ window.__ML_SVG = function (name, cls, size) {
         <span class="w480-ic">💬</span>
         <div class="w480-hd-t"><b>${esc(T('aiTitle', { name: initNm }))}</b><small>${esc(T('aiSub'))}</small></div>
         <button type="button" class="ml-help-btn" data-help="aiBrief" aria-label="${esc(T('helpAria'))}">?</button>
+        <button type="button" class="w480-ai-cap" id="aiChatCap" aria-label="${esc(T('aiCapAria'))}" title="${esc(T('aiCapAria'))}">${ICO('cam', '', 16)}</button>
         <span class="w480-live${aiLiveInfo().cls}"><i></i>${esc(aiLiveInfo().txt)}</span>
       </div>
       <!-- v4.12.11 · AI 비서 심리스 무한 루프 히어로 — 기본은 seamless 1개 loop 재생, talk 는 상호작용 때만 0.5s 페이드인 1회 → ended 시 페이드아웃 복귀 -->
@@ -3357,6 +3362,44 @@ window.__ML_SVG = function (name, cls, size) {
     const chips = root.querySelector('.w480-chips');
     const form = root.querySelector('form');
     const input = form.querySelector('input');
+
+    /* ══ v4.12.25 · 📷 AI 대화 캡처 버튼 — 최신 질문 1건 + AI 답변 1건 → 1080px 공유 카드 ══ */
+    const aiCapBtn = root.querySelector('#aiChatCap');
+    if (aiCapBtn) aiCapBtn.addEventListener('click', () => {
+      const meB = Array.from(log.querySelectorAll('.w480-bub.me')).pop();
+      const aiB = Array.from(log.querySelectorAll('.w480-bub.ai')).pop();
+      if (!meB || !aiB || !String(meB.innerText || '').trim() || aiB.classList.contains('on') || !String(aiB.innerText || '').trim()) {
+        try { toast(T('aiCapEmpty')); } catch (_) {}
+        return;
+      }
+      const qTxt = String(meB.innerText || '').trim();
+      const srcChips = Array.from(aiB.querySelectorAll('.w480-a-news a')).map((a) => String(a.innerText || '').trim()).filter(Boolean);
+      let aTxt = '';
+      try {
+        const clone = aiB.cloneNode(true);
+        clone.querySelectorAll('[data-retryq], .w480-a-news, .w480-a-chips').forEach((x) => x.remove());
+        clone.style.cssText = 'position:fixed;left:-9999px;top:0;width:320px;opacity:0;pointer-events:none';
+        document.body.appendChild(clone);
+        aTxt = String(clone.innerText || clone.textContent || '').trim();
+        clone.remove();
+      } catch (_) { aTxt = String(aiB.innerText || '').trim(); }
+      const who = curAssist === 'leo' ? 'leo' : 'luna';
+      const runCap = () => {
+        try {
+          const out = aiChatCardCanvas({ q: qTxt, a: aTxt, chips: srcChips, who: who, at: Date.now() });
+          const text = ['💬 ' + qTxt, '', aTxt].concat(srcChips.length ? ['', srcChips.join(' ')] : []).concat(['— marketlive.kr']).join('\n');
+          openWidgetCap(out.cv, out.name, text);
+        } catch (_) { try { toast(T('capFail')); } catch (e2) {} }
+      };
+      const im = aiCapImg(who);
+      if (im && !im.complete) {
+        let done = false;
+        const fin = () => { if (done) return; done = true; runCap(); };
+        im.addEventListener('load', fin, { once: true });
+        im.addEventListener('error', fin, { once: true });
+        setTimeout(fin, 1500);
+      } else runCap();
+    });
 
     /* ══ v4.12.6 · 🤖 AI 비서 선택(루나↔레오) — 이름·영상·홀로그램 동기화 ══
        v4.12.11 · 🎞️ 심리스 무한 루프 — 기본은 seamless 1개 loop 재생, talk 오버레이만 0.5s 페이드인 1회 → ended 시 복귀 */
@@ -4731,6 +4774,157 @@ window.__ML_SVG = function (name, cls, size) {
     g.fillStyle = '#8a7a57'; g.font = '600 8.8px ' + FONT;
     g.fillText(kstStamp(), W / 2, baseY + 14);
     g.textAlign = 'left';
+  }
+
+  /* ══════════════════════════════════════════════════════════════════
+     v4.12.25 · 📷 AI 증시비서 대화 캡처 카드 — 1080px 폭(432×2.5) 다크&골드
+     최신 질문 1건 + AI 답변 1건 + 루나/레오 미니 아바타 + 출처 칩 · 긴 답변도 높이 동적
+     ══════════════════════════════════════════════════════════════════ */
+  const AI_CAP_IMG = { luna: null, leo: null };
+  function aiCapImg(who) {
+    if (AI_CAP_IMG[who]) return AI_CAP_IMG[who];
+    try {
+      const im = new Image();
+      im.src = (who === 'leo' ? 'assets/leo-poster.webp' : 'assets/luna-poster.webp') + '?v=' + VERSION;
+      AI_CAP_IMG[who] = im;
+    } catch (_) { AI_CAP_IMG[who] = null; }
+    return AI_CAP_IMG[who];
+  }
+  function aiCapWrapParas(g, text, font, maxW) {
+    g.font = font;
+    const out = [];
+    String(text || '').split(/\r?\n/).forEach((para, pi) => {
+      const t = para.replace(/\s+/g, ' ').trim();
+      if (!t) { if (pi > 0 && out.length) out.push(''); return; }
+      sjWrap(g, t, maxW).forEach((ln) => out.push(ln));
+    });
+    return out.length ? out : ['-'];
+  }
+  function aiChatCardCanvas(o) {
+    const who = o && o.who === 'leo' ? 'leo' : 'luna';
+    const nm = T(who === 'leo' ? 'leoPersonName' : 'lunaPersonName');
+    const W = 432, PAD = 22, inner = W - PAD * 2, S = 2.5;
+    const qTxt = String((o && o.q) || '').trim() || '-';
+    const aTxt = String((o && o.a) || '').trim() || '-';
+    const chips = Array.isArray(o && o.chips) ? o.chips.filter(Boolean).slice(0, 8) : [];
+    const mg = document.createElement('canvas').getContext('2d');
+    const qFont = '800 13px ' + FONT, aFont = '600 11.8px ' + FONT;
+    const qMaxW = inner - 28, aMaxW = inner - 24;
+    const qLines = aiCapWrapParas(mg, qTxt, qFont, qMaxW);
+    const aLines = aiCapWrapParas(mg, aTxt, aFont, aMaxW);
+    const qLH = 19, aLH = 18;
+    const qBoxH = 22 + qLines.length * qLH + 10;
+    /* 출처 칩 줄 계산 */
+    mg.font = '750 9.4px ' + FONT;
+    const chipRows = [];
+    let crow = [], crowW = 0;
+    const chipPad = 14, chipGap = 5;
+    for (const c of chips) {
+      const t = '📰 ' + String(c).replace(/\s+/g, ' ').slice(0, 30);
+      const w = Math.min(inner - 26, mg.measureText(t).width + chipPad);
+      if (crow.length && crowW + chipGap + w > inner - 26) { chipRows.push(crow); crow = []; crowW = 0; }
+      crow.push({ t: t, w: w }); crowW += (crow.length > 1 ? chipGap : 0) + w;
+    }
+    if (crow.length) chipRows.push(crow);
+    const chipsH = chipRows.length ? (8 + chipRows.length * 19) : 0;
+    const aBoxH = 12 + 32 + 4 + aLines.length * aLH + chipsH + 12;
+    const headH = 62, titleH = 40, qTop = headH + titleH - 18, aTop = qTop + qBoxH + 12;
+    const footH = 50, H = Math.round(aTop + aBoxH + footH + 10);
+    /* 캔버스 */
+    const cv = document.createElement('canvas');
+    cv.width = Math.round(W * S); cv.height = Math.round(H * S);
+    const g = cv.getContext('2d');
+    g.scale(S, S); g.textBaseline = 'alphabetic'; g.textAlign = 'left';
+    const bg = g.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#0c0906'); bg.addColorStop(0.5, '#151006'); bg.addColorStop(1, '#0a0806');
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    const gl = g.createRadialGradient(W - 24, 8, 8, W - 24, 8, 300);
+    gl.addColorStop(0, 'rgba(245,196,81,0.20)'); gl.addColorStop(1, 'rgba(245,196,81,0)');
+    g.fillStyle = gl; g.fillRect(0, 0, W, H);
+    const gl2 = g.createRadialGradient(10, H - 10, 8, 10, H - 10, 260);
+    gl2.addColorStop(0, 'rgba(245,196,81,0.10)'); gl2.addColorStop(1, 'rgba(245,196,81,0)');
+    g.fillStyle = gl2; g.fillRect(0, 0, W, H);
+    capRound(g, 9, 9, W - 18, H - 18, 22); g.strokeStyle = 'rgba(245,196,81,0.42)'; g.lineWidth = 1.2; g.stroke();
+    capRound(g, 15, 15, W - 30, H - 30, 17); g.strokeStyle = 'rgba(245,196,81,0.13)'; g.lineWidth = 0.8; g.stroke();
+    /* 헤더 — [로고] 마켓라이브 · AI 증시비서 루나/레오 ↔ 발행 YYYY.MM.DD HH:MM KST */
+    mlMarkCanvas(g, PAD + 8, 34, 8.2, false);
+    g.textAlign = 'left'; g.fillStyle = '#f2c45c';
+    const leftTxt = T('brand') + ' · ' + T('aiCapTitle') + ' ' + nm;
+    const lf = sjFit(g, leftTxt, inner - 122, 12.6, 850, 8.5);
+    g.fillText(lf.text, PAD + 22, 39);
+    g.fillStyle = '#b9a982'; g.font = '700 10.2px ' + FONT; g.textAlign = 'right';
+    g.fillText('발행 ' + kstStamp(o && o.at ? o.at : Date.now()), W - PAD, 39);
+    g.textAlign = 'left';
+    g.strokeStyle = 'rgba(245,196,81,0.20)'; g.lineWidth = 1; g.beginPath(); g.moveTo(PAD, 54); g.lineTo(W - PAD, 54); g.stroke();
+    /* 제목 */
+    capGoldTitle(g, '💬 ' + T('aiCapTitle') + ' ' + nm, PAD, headH + 12, 21, inner);
+    /* 질문 말풍선 */
+    capRound(g, PAD, qTop, inner, qBoxH, 12);
+    g.fillStyle = 'rgba(245,196,81,0.10)'; g.fill();
+    g.strokeStyle = 'rgba(245,196,81,0.34)'; g.lineWidth = 1; g.stroke();
+    g.fillStyle = '#d6b263'; g.font = '850 9.2px ' + FONT;
+    g.fillText('질문', PAD + 14, qTop + 16);
+    g.fillStyle = '#f8f1de'; g.font = qFont;
+    let qy = qTop + 22 + 13;
+    for (const ln of qLines) { g.fillText(ln, PAD + 14, qy); qy += qLH; }
+    /* 답변 말풍선 */
+    capRound(g, PAD, aTop, inner, aBoxH, 12);
+    g.fillStyle = 'rgba(255,255,255,0.045)'; g.fill();
+    g.strokeStyle = 'rgba(255,255,255,0.11)'; g.lineWidth = 1; g.stroke();
+    /* 루나/레오 미니 아바타 */
+    const ax = PAD + 14 + 15, ay = aTop + 12 + 15;
+    g.save(); g.beginPath(); g.arc(ax, ay, 15, 0, Math.PI * 2); g.clip();
+    const img = aiCapImg(who);
+    if (img && img.complete && img.naturalWidth > 0) {
+      const iw = img.naturalWidth, ih = img.naturalHeight;
+      const sc = Math.max(30 / iw, 30 / ih);
+      const dw = iw * sc, dh = ih * sc;
+      try { g.drawImage(img, ax - dw / 2, ay - dh * 0.36, dw, dh); } catch (_) {}
+    } else {
+      const gv = g.createLinearGradient(ax - 15, ay - 15, ax + 15, ay + 15);
+      gv.addColorStop(0, '#f5c451'); gv.addColorStop(1, '#8a5a1e');
+      g.fillStyle = gv; g.fillRect(ax - 15, ay - 15, 30, 30);
+      g.fillStyle = '#1a1206'; g.font = '900 13px ' + FONT; g.textAlign = 'center'; g.fillText('AI', ax, ay + 4.5); g.textAlign = 'left';
+    }
+    g.restore();
+    g.beginPath(); g.arc(ax, ay, 15, 0, Math.PI * 2); g.strokeStyle = 'rgba(245,196,81,0.75)'; g.lineWidth = 1.4; g.stroke();
+    /* 이름 배지 + 답변 본문 */
+    g.fillStyle = '#ffe7b0'; g.font = '850 10.8px ' + FONT;
+    g.fillText(T('aiCapTitle') + ' ' + nm, PAD + 14 + 38, aTop + 12 + 13);
+    g.fillStyle = '#8f8265'; g.font = '650 8.8px ' + FONT;
+    g.fillText('실시간 시세·뉴스 기반 자동 정리', PAD + 14 + 38, aTop + 12 + 26);
+    g.fillStyle = '#ece5d3'; g.font = aFont;
+    let ay2 = aTop + 12 + 32 + 4 + 12;
+    for (const ln of aLines) {
+      if (ln) g.fillText(ln, PAD + 13, ay2);
+      ay2 += aLH;
+    }
+    /* 출처 칩 */
+    if (chipRows.length) {
+      let cy = ay2 + 2;
+      for (const cr2 of chipRows) {
+        let cx = PAD + 13;
+        for (const ch of cr2) {
+          capRound(g, cx, cy, ch.w, 16, 8);
+          g.fillStyle = 'rgba(245,196,81,0.10)'; g.fill();
+          g.strokeStyle = 'rgba(245,196,81,0.30)'; g.lineWidth = 0.8; g.stroke();
+          g.fillStyle = '#e9d7ae';
+          const cf = sjFit(g, ch.t, ch.w - 10, 9.2, 750, 7.5);
+          g.fillText(cf.text, cx + 6, cy + 11.2);
+          cx += ch.w + chipGap;
+        }
+        cy += 19;
+      }
+    }
+    /* 푸터 — ※ 투자 참고용 · AI 자동 정리 ↔ marketlive.kr */
+    const fy = H - 24;
+    g.strokeStyle = 'rgba(245,196,81,0.18)'; g.lineWidth = 1; g.beginPath(); g.moveTo(PAD, fy - 17); g.lineTo(W - PAD, fy - 17); g.stroke();
+    g.textAlign = 'left'; g.fillStyle = '#8a7a57'; g.font = '650 9.4px ' + FONT;
+    g.fillText('※ 투자 참고용 · AI 자동 정리', PAD, fy);
+    g.textAlign = 'right'; g.fillStyle = '#f0c35a'; g.font = '850 10.4px ' + FONT;
+    g.fillText('marketlive.kr', W - PAD, fy);
+    g.textAlign = 'left';
+    return { cv: cv, name: 'market-live-ai-chat-' + kstYmdCompact() + '-' + kstHM().replace(':', '') + '.png', H: H, W: W };
   }
 
   /* 📊 랭킹 100위 캡처 카드 — 1080px 폭 · 다크&골드 · 상위 25종목 */
