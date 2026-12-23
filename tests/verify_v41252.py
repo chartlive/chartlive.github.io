@@ -593,21 +593,41 @@ async def live_checks():
         check("[live] ? 도움말 — 비교표·1억 예시 표시 · paper-sub 스택 · closeTopOverlay 1번에 팝업만 닫힘(모달 유지)",
               lh.get("open") and "교차 vs 격리" in lh.get("txt", "") and "paper-sub" in (lh.get("stack") or []) and lbk.get("r") and lbk.get("open") and lbk.get("help") is False,
               {"lh": lh, "back": lbk, "png": png_size(os.path.join(OUT, "v41252-live-paper-help.png"))})
-        # 내 계좌 배지
-        await pg.click('#mlpModal [data-mlp-tab="acct"]')
-        await pg.wait_for_timeout(600)
+        # 내 계좌 — 교차(BTC 50%) + 격리(ETH 50%) 동시 보유 상태
+        await pg.evaluate("() => { try { MLPaperTrade.resetAll(); } catch(_){} }")
+        await pg.click('#mlpModal [data-mlp-tab="coin"]')
+        await pg.wait_for_timeout(500)
+        await wait_for(pg, "() => { const q = MLPaperTrade._test.quotes(); return !!(q.btc && q.btc.real && q.btc.p > 0 && q.eth && q.eth.real && q.eth.p > 0); }", tries=30, gap=300)
+        await pg.evaluate("""() => {
+          const T = MLPaperTrade._test;
+          T.selectCoin('btc');
+          document.querySelector('[data-mlp-mode="cross"]').click();
+          document.querySelector('[data-mlp-lev="10"]').click();
+          document.querySelector('[data-mlp-weights="coin"] [data-mlp-weight="50"]').click();
+          document.querySelector('#mlpCoinLong').click();
+          T.selectCoin('eth');
+          document.querySelector('[data-mlp-mode="isolated"]').click();
+          document.querySelector('[data-mlp-lev="10"]').click();
+          document.querySelector('[data-mlp-weights="coin"] [data-mlp-weight="50"]').click();
+          document.querySelector('#mlpCoinLong').click();
+          const t = document.getElementById('mlpToast'); if (t) t.classList.remove('on');
+          document.querySelector('#mlpModal [data-mlp-tab="acct"]').click();
+        }""")
+        await pg.wait_for_timeout(450)
         acc_ui = await pg.evaluate("""() => ({
           cards: [...document.querySelectorAll('#mlpPosList [data-mlp-pos]')].map(e => ({ mode: e.getAttribute('data-mode'), txt: e.innerText.replace(/\\n/g, ' ').slice(0, 80) })),
           free: (document.getElementById('mlpCrossFree') || {}).textContent || '', pool: (document.getElementById('mlpCrossPool') || {}).textContent || '',
-          locked: (document.getElementById('mlpIsoLocked') || {}).textContent || '',
+          locked: (document.getElementById('mlpIsoLocked') || {}).textContent || '', isoN: (document.getElementById('mlpIsoCount') || {}).textContent || '',
           chips: [...document.querySelectorAll('.mlp-hchip')].map(e => e.innerText.replace(/\\n/g, ' '))
         })""")
         try:
             if el: await el.screenshot(path=os.path.join(OUT, "v41252-live-paper-acct.png"))
         except Exception: pass
-        check("[live] 내 계좌 — [교차] 배지 · 교차 여유 증거금/풀·필요 요약 · 보유 칩 배지",
-              len(acc_ui.get("cards", [])) >= 1 and acc_ui["cards"][0].get("mode") == "cross" and "교차" in acc_ui["cards"][0].get("txt", "")
-              and len(acc_ui.get("chips", [])) >= 1 and "교차" in " ".join(acc_ui.get("chips", []))
+        check("[live] 내 계좌 — [교차]·[격리] 포지션 카드 나란히 · 교차 여유 증거금/풀·필요 / 격리 묶인 증거금 요약 · 보유 칩 배지",
+              len(acc_ui.get("cards", [])) == 2 and sorted(c.get("mode") for c in acc_ui["cards"]) == ["cross", "isolated"]
+              and any("교차" in c.get("txt", "") for c in acc_ui["cards"]) and any("격리" in c.get("txt", "") for c in acc_ui["cards"])
+              and acc_ui.get("free", "").endswith("원") and acc_ui.get("locked", "").endswith("원") and acc_ui.get("isoN") == "격리 포지션 1건"
+              and len(acc_ui.get("chips", [])) >= 2 and any("교차" in c for c in acc_ui["chips"]) and any("격리" in c for c in acc_ui["chips"])
               and png_size(os.path.join(OUT, "v41252-live-paper-acct.png")) is not None, acc_ui)
         await pg.evaluate("() => { try { MLPaperTrade.close(); } catch(_){} }")
         await pg.wait_for_timeout(400)
