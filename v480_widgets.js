@@ -82,7 +82,7 @@ window.__ML_SVG = function (name, cls, size) {
 (function () {
   'use strict';
 
-  const VERSION = '4.12.38';
+  const VERSION = '4.12.39';
   const ICO = (n, c, s) => window.__ML_SVG(n, c, s);
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
@@ -5724,11 +5724,17 @@ window.__ML_SVG = function (name, cls, size) {
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.12.38';
+  const NOTICE_LATEST = '4.12.39';
   const NOTICE_LS = 'ml.noticeReadVer';
   /* v4.12.23 · 📢 공지사항 대정비(사용자 요청) — 사소한 수정·개발 용어는 다 빼고,
      일반 이용자가 체감하는 굵직한 소식 5건만 짧고 쉽게 4개국어 [한국어, English, 中文, 日本語] */
   const NOTICES = [
+    { ver: "v4.12.39", date: "2026.12.23", t: ["🔍 모의투자 '종목 검색' 버튼 위치 정리", "🔍 Paper trading 'Search' button moved", "🔍 模拟投资「搜索股票」按钮位置调整", "🔍 模擬投資「銘柄検索」ボタンの位置調整"], it: [
+      ["통합 모의투자에서 '🔍 종목 검색' 버튼이 인기 종목 칩 줄에서 빠져나와, 선택한 종목 이름과 현재가 카드의 오른쪽으로 옮겨졌어요. 인기 종목 칩 바는 화면 폭을 꽉 채우고, 검색 버튼 문구도 '전 종목 검색'에서 '종목 검색'으로 짧아졌어요.",
+       "In Paper Trading, the '🔍 Search' button has moved out of the popular-stock chip row and now sits on the right side of the selected stock's name and price card. The chip row uses the full width, and the button now reads simply 'Search'.",
+       "综合模拟投资中，「🔍 搜索股票」按钮从人气股票标签行移到了所选股票名称与现价卡片的右侧。人气股票标签栏占满整行宽度，按钮文字也由「全市场搜索」精简为「搜索股票」。",
+       "模擬投資で「🔍 銘柄検索」ボタンが人気銘柄チップの列から外れ、選択中の銘柄名と現在値カードの右側に移動しました。人気銘柄のチップバーは横幅いっぱいに広がり、ボタンの文字も「全銘柄検索」から「銘柄検索」に短くなりました。"]
+    ] },
     { ver: "v4.12.38", date: "2026.12.23", t: ["🔍 모의투자 전 종목 검색 · 🏷️ 전역 닉네임 · 🏭 섹터 관련주 전체 · ⚡ 속도 개선", "🔍 Paper trading all-stock search · 🏷️ Global nickname · 🏭 All sector stocks · ⚡ Faster", "🔍 模拟投资全市场搜索 · 🏷️ 全局昵称 · 🏭 板块关联股 · ⚡ 更快", "🔍 模擬投資の全銘柄検索・🏷️ ニックネーム共通化・🏭 セクター関連銘柄・⚡ 軽量化"], it: [
       ["통합 모의투자에서 인기 종목 칩 옆 ‘🔍 전 종목 검색’ 버튼을 누르면 국장 4,345종·코인 전 종목·미장 종목을 찾아 바로 사고팔 수 있어요. 설정 탭에서 닉네임(기본 익명개미XXXX)을 한 번 바꾸면 3D 월드 아바타·채팅, 기도 작성자, 모의투자 성적표와 로또·명언 공유 카드에 자동으로 붙어요. 홈의 섹터별 강도에서 아무 섹터나 누르면 그 섹터 관련주 전체를 등락률순·거래대금순으로 보고 차트로 바로 이동할 수 있어요. 화면을 계속 보는 동안의 불필요한 시세 요청을 줄여 앱이 더 가볍고 빨라졌어요.",
        "In Paper Trading, tap ‘🔍 Search all stocks’ beside the popular chips to find any of Korea's 4,345 stocks, every Upbit coin or any US ticker and trade it right away. Change your nickname once in Settings (default: 익명개미XXXX) and it appears on your 3D avatar and chat, prayer author, paper-trading report card and lotto/quote share cards. Tap any sector in Home's Sector strength to see all its stocks sorted by change or turnover and jump straight to the chart. Unneeded price requests while the screen is open are reduced, so the app feels lighter and faster.",

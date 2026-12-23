@@ -48,12 +48,24 @@
 ![v4.12.37 로컬 — 개미놀이터 허브(390×844)](screenshots/v41237-local-arcade-hub.png)
 ![v4.12.37 로컬 — 통합 모의투자 보유 칩 바 가로 버전(390×844)](screenshots/v41237-local-paper-holdbar.png)
 
+![v4.12.39 라이브 — 통합 모의투자 '🔍 종목 검색' 버튼이 선택 종목·현재가 카드 오른쪽에(칩 바 100% 폭 · 390×844 전체화면)](screenshots/v41239-live-paper-search-btn.png)
 ![v4.12.38 라이브 — 설정 탭 전역 닉네임 카드(익명개미XXXX · 저장/랜덤)](screenshots/v41238-live-settings-nick.png)
 ![v4.12.38 라이브 — 통합 모의투자 ⛶ 전체화면 모드(100vw×100dvh · 헤더 ⛶·📷 슬림 버튼)](screenshots/v41238-live-paper-fullscreen.png)
 ![v4.12.38 라이브 — 📷 차트 캡처 공유 카드(Netflix, Inc. · 캔들/MA5·MA20/거래량 · 보유 손익 · 테스트개미의 모의투자 차트 캡처 · marketlive.kr)](screenshots/v41238-live-paper-chart-share.png)
 ![v4.12.38 라이브 — 통합 모의투자 🔍 전 종목 검색(국장 4,345종 · 초성/종목명/코드)](screenshots/v41238-live-paper-search.png)
 ![v4.12.38 라이브 — 섹터별 강도 → 관련주 전체 모달(등락률순/거래대금순 토글 · 종목 탭 → 차트)](screenshots/v41238-live-sector-stocks.png)
 ![v4.12.38 라이브 — 3D 예배당 기도 작성 시트(작성자=전역 닉네임 · 변경 버튼 · 🕯️ 기도 독 버튼)](screenshots/v41238-live-arcade.png)
+
+## v4.12.39 🎮 모의투자 '🔍 종목 검색' 버튼 우측 배치 (2026-12-23)
+
+- **지시**: "종목검색 버튼을 한칸내리지? 전종목검색 말고 종목검색 선택된종목이랑현재가 오른쪽에 자리 남네"
+- **① '🔍 종목 검색' 버튼을 선택 종목·현재가 카드 오른쪽으로 (`ml_paper_trade.js` v1.3.1 · 워커 v1.10.1 무변경)**
+  - 인기 대표 칩 바 오른쪽에 붙어 있던 `🔍 전 종목 검색` 버튼 제거(`.mlp-symrow` 폐지) → **칩 바가 가로 100%(366px)** 사용
+  - 바로 아래 **선택 종목·현재가 카드(`.mlp-quote`)** 를 `display:flex; align-items:center; justify-content:space-between` 으로: **좌측 `.mlp-q-main` 종목정보 / 우측 `🔍 종목 검색` 버튼** — 세로 중앙 정렬(centerDiff 0px) · gap 8px · 우측 여백 11px · 다크/골드 톤 · `white-space:nowrap` · 높이 32×폭 79px
+  - 문구 `전 종목 검색` → **`종목 검색`** · 검색 오버레이 제목도 **`🔍 종목 검색`** · 입력 `aria-label="종목 검색"`
+  - **주식(국장·미장) · 코인 탭 공통** — 버튼을 `renderStockQuoteHeader`/`renderCoinQuoteHeader` 의 innerHTML 에 포함(클릭 이벤트는 기존 모달 위임 그대로)
+  - **모바일 390×844 방어**: `.mlp-q-main{flex:1 1 auto;min-width:0;overflow:hidden}` · 종목명 `.mlp-q-nm` 말줄임(37자 ETN `하나 Solactive 2X US Tech Top 10 ETN(H)`도 버튼을 밀지 않음) · `.mlp-q-px{min-width:0;overflow:hidden}` · 모달/본문 가로 넘침 0
+- **버전 4.12.39** — `app.js v4.12.39` · `v480_widgets 4.12.39`(+공지 4개국어) · `v483_report 4.12.39` · `ml_paper_trade v1.3.1` · 워커 v1.10.1 **무변경** · `sw ml-v4.12.39`(+`./ml_nickname.js?v=4.12.39b`) · HTML/manifest `?v=4.12.39` · README. **검수** `tests/verify_v41239.py` — 로컬 **PASS 28 · FAIL 0** · 라이브 PASS 대기
 
 ## v4.12.38 💸 Worker 폴링 다이어트 · 🏷️ 전역 닉네임 · 🎮 전 종목 검색 · 🏭 섹터 관련주 (2026-12-23)
 

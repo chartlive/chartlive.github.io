@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════════════════════════════════
-   마켓라이브 · 🎮 통합 모의투자 (1단계 MVP) — 독립 모듈 v1.3.0 (개미놀이터)
+   마켓라이브 · 🎮 통합 모의투자 (1단계 MVP) — 독립 모듈 v1.3.1 (개미놀이터)
    ─ 기존 파일(app.js · index.html · v480_widgets.* · sw.js · worker/*)을 전혀 건드리지 않는다.
    ─ 연동: <script src="ml_paper_trade.js?v=1"></script> 한 줄 + window.openPaperTrade() 호출
    ─ 공개 API: window.openPaperTrade() / window.closePaperTrade() / window.MLPaperTrade
@@ -8,6 +8,10 @@
    ─ 저장: localStorage "ml.paper.v1" (계좌) · "ml.paper.draw.v1" (종목·기간별 차트 작도)
    ─ 안전선: "🎮 재미용 가상 머니 · 현금화 불가 · 투자 권유 아님" 배지 항상 고정.
    ─ 기본 시드: 100,000,000원 (1억 원) · 하루 1회 무료 리필(1억 원 복구 · 리셋).
+   ─ v1.3.1 수정 (v4.12.39):
+       · 🔍 '종목 검색' 버튼을 인기 대표 칩 바에서 선택 종목·현재가 카드 오른쪽으로 이동(세로 중앙 정렬 · 칩 바 100% 폭)
+         · 문구 '전 종목 검색' → '종목 검색' (검색 오버레이 제목도 '🔍 종목 검색')
+         · 주식(국장/미장)·코인 탭 공통 · 모바일 390px 방어(min-width:0 · 말줄임)
    ─ v1.3.0 추가 (v4.12.38):
        · 🔍 전 종목 검색 매매 — 인기 대표 칩 옆 '🔍 전 종목 검색' 버튼 → 검색 오버레이(국장·미장·코인)
          · 국장: data/krx.json 4,345종 — 종목명·코드·초성 실시간 검색 → 선택 즉시 실시간 시세·차트·지정가/시장가 매매
@@ -48,7 +52,7 @@
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
   if (window.MLPaperTrade && window.MLPaperTrade.version) return;
 
-  var VERSION = '1.3.0';
+  var VERSION = '1.3.1';
   var STORE_KEY = 'ml.paper.v1';
   var DRAW_KEY = 'ml.paper.draw.v1';
   var SEED = 100000000;                 /* 기본 시드 1억 원 (2026-12-23 사용자 확정) */
@@ -2136,10 +2140,14 @@
     '.mlp-chip span{font-size:10.5px;font-weight:800;color:#fff3d6;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.15;}',
     '.mlp-chip i{font-style:normal;font-size:9.5px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.15;}',
     /* 시세 헤더 */
-    '.mlp-quote{padding:5px 10px 5px;border-radius:13px;background:linear-gradient(170deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.07);min-width:0;}',
-    '.mlp-q-name{font-size:12.5px;font-weight:850;color:#fff3d6;display:flex;align-items:center;gap:4px;white-space:nowrap;overflow:hidden;}',
-    '.mlp-q-name em{font-style:normal;font-size:10.5px;font-weight:700;color:#8e9bb0;}',
-    '.mlp-q-px{display:flex;align-items:baseline;gap:6px;margin-top:1px;white-space:nowrap;}',
+    /* v1.3.1 · 선택 종목·현재가 카드 — 좌측 종목정보 / 우측 '🔍 종목 검색' 버튼(세로 중앙 정렬) */
+    '.mlp-quote{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 10px 5px;border-radius:13px;background:linear-gradient(170deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.07);min-width:0;}',
+    '.mlp-q-main{flex:1 1 auto;min-width:0;overflow:hidden;}',
+    '.mlp-q-name{font-size:12.5px;font-weight:850;color:#fff3d6;display:flex;align-items:center;gap:4px;white-space:nowrap;overflow:hidden;min-width:0;}',
+    '.mlp-q-nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
+    '.mlp-q-name em{flex:0 0 auto;font-style:normal;font-size:10.5px;font-weight:700;color:#8e9bb0;}',
+    '.mlp-q-name i{flex:0 0 auto;}',
+    '.mlp-q-px{display:flex;align-items:baseline;gap:6px;margin-top:1px;white-space:nowrap;min-width:0;overflow:hidden;}',
     '.mlp-q-px b{font-size:21px;font-weight:900;letter-spacing:-.6px;color:#fff;font-variant-numeric:tabular-nums;line-height:1.15;}',
     '.mlp-q-px span{font-size:12.5px;font-weight:850;font-variant-numeric:tabular-nums;}',
     '.mlp-q-sub{margin-top:1px;font-size:10px;font-weight:650;color:#8e9bb0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
@@ -2271,10 +2279,8 @@
     '.mlp-share-save{flex:1 1 auto;height:46px;border-radius:13px;font-size:14px;font-weight:900;color:#1a1206!important;background:linear-gradient(135deg,#ffe7b0,#f5c451 55%,#e0a62e)!important;border:1px solid rgba(255,231,176,.72)!important;}',
     '.mlp-toast{position:absolute;left:50%;bottom:84px;z-index:40;transform:translate(-50%,10px);max-width:86%;padding:9px 14px;border-radius:12px;background:rgba(238,242,249,.95);color:#0b1120;font-size:12px;font-weight:750;letter-spacing:-.2px;text-align:center;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;box-shadow:0 10px 28px rgba(0,0,0,.45);}',
     '.mlp-toast.on{opacity:1;transform:translate(-50%,0);}',
-    /* v1.3.0 · 🔍 전 종목 검색 — 칩 바 옆 버튼 + 검색 오버레이(다크/골드) */
-    '.mlp-symrow{display:flex;align-items:stretch;gap:5px;min-width:0;}',
-    '.mlp-symrow .mlp-syms{flex:1 1 auto;min-width:0;}',
-    '.mlp-searchbtn{flex:0 0 auto;display:inline-flex;align-items:center;gap:2px;padding:0 9px;border-radius:11px;font-size:10.5px;font-weight:850;letter-spacing:-.2px;color:#ffe7b0!important;background:rgba(232,180,62,.13)!important;border:1px solid rgba(232,180,62,.5)!important;white-space:nowrap;}',
+    /* v1.3.1 · 🔍 종목 검색 버튼 — 선택 종목·현재가 카드 오른쪽(다크/골드 · 세로 중앙 정렬 · 줄바꿈 금지) */
+    '.mlp-searchbtn{flex:0 0 auto;align-self:center;display:inline-flex;align-items:center;justify-content:center;gap:2px;height:32px;padding:0 10px;border-radius:10px;font-size:11px;font-weight:850;letter-spacing:-.2px;color:#ffe7b0!important;background:rgba(232,180,62,.13)!important;border:1px solid rgba(232,180,62,.5)!important;white-space:nowrap;}',
     '.mlp-searchbtn:active{transform:scale(.96);}',
     '.mlp-search{position:absolute;inset:0;z-index:32;display:flex;flex-direction:column;gap:7px;background:linear-gradient(180deg,rgba(8,13,26,.98),rgba(6,10,20,.995));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px));overflow:hidden;}',
     '.mlp-search[hidden]{display:none!important;}',
@@ -2304,7 +2310,7 @@
 
   var ui = { open: false, tab: 'stock', stockMarket: 'KR', stockSymId: 'samsung', coinSymId: 'btc', lastStock: { KR: 'samsung', US: 'nvda' }, weights: { stock: 25, coin: 25 }, coinLev: 1, orderType: { stock: 'market', coin: 'market' }, shareOpen: false, shareKind: 'report', searchOpen: false, fs: false };
   var els = {};
-  /* v1.3.0 · 🔍 전 종목 검색 상태 */
+  /* v1.3.0 · 🔍 종목 검색 상태 */
   var SEARCH = { mkt: 'KR', q: { KR: '', US: '', COIN: '' }, seq: 0, kr: null, krP: null, coins: null, coinsAt: 0, coinsP: null, usCache: {}, timer: 0 };
   var toastT = 0, refreshT = 0, refreshAt = 0, acctAt = 0, lastTopSig = '';
 
@@ -2351,10 +2357,7 @@
       '      <div class="mlp-mkseg"><button type="button" data-mlp-mkt="KR" class="on">국장 · KR</button><button type="button" data-mlp-mkt="US">미장 · US</button></div>',
       '      <span class="mlp-mknote">현물 전용 · 레버리지 없음 (1×)</span>',
       '    </div>',
-      '    <div class="mlp-symrow">',
-      '      <div class="mlp-syms" id="mlpStockSyms"></div>',
-      '      <button type="button" class="mlp-searchbtn" id="mlpStockSearch" aria-label="전 종목 검색">🔍 전 종목 검색</button>',
-      '    </div>',
+      '    <div class="mlp-syms" id="mlpStockSyms"></div>',
       '    <div class="mlp-quote" id="mlpStockQuote"></div>',
       '    <div class="mlp-chart">',
       '      <div class="mlp-tfrow"><div class="mlp-tfs" data-mlp-tfs="stock"></div><span class="mlp-live off" id="mlpStockLive"><i></i><b>불러오는 중…</b></span></div>',
@@ -2381,10 +2384,7 @@
       '  <section class="mlp-pane" id="mlpPaneCoin" hidden>',
       '    <div class="mlp-levrow"><span class="mlp-wlb">레버리지</span><div class="mlp-levchips" data-mlp-levs="coin"></div></div>',
       '    <div class="mlp-risk" id="mlpCoinRisk" hidden>⚠️ 5배 이상은 가격이 조금만 반대로 움직여도 100% 손실·강제 청산될 수 있어요!</div>',
-      '    <div class="mlp-symrow">',
-      '      <div class="mlp-syms" id="mlpCoinSyms"></div>',
-      '      <button type="button" class="mlp-searchbtn" id="mlpCoinSearch" aria-label="전 종목 검색">🔍 전 종목 검색</button>',
-      '    </div>',
+      '    <div class="mlp-syms" id="mlpCoinSyms"></div>',
       '    <div class="mlp-quote" id="mlpCoinQuote"></div>',
       '    <div class="mlp-chart">',
       '      <div class="mlp-tfrow"><div class="mlp-tfs" data-mlp-tfs="coin"></div><span class="mlp-live off" id="mlpCoinLive"><i></i><b>연결 중…</b></span></div>',
@@ -2455,15 +2455,15 @@
       '  <div class="mlp-share-meta" id="mlpShareMeta">1080×1350 PNG · marketlive.kr</div>',
       '  <div class="mlp-share-btns"><button type="button" class="mlp-share-save" id="mlpShareSave">⬇️ 이미지 저장 (PNG)</button></div>',
       '</div>',
-      '<!-- v1.3.0 · 🔍 전 종목 검색 오버레이(국장·미장·코인) -->',
+      '<!-- v1.3.0 · 🔍 종목 검색 오버레이(국장·미장·코인) -->',
       '<div class="mlp-search" id="mlpSearch" hidden>',
-      '  <div class="mlp-search-hd"><b>🔍 전 종목 검색</b><button type="button" class="mlp-icbtn" id="mlpSearchClose" aria-label="검색 닫기">✕</button></div>',
+      '  <div class="mlp-search-hd"><b>🔍 종목 검색</b><button type="button" class="mlp-icbtn" id="mlpSearchClose" aria-label="검색 닫기">✕</button></div>',
       '  <div class="mlp-smkt" role="tablist" aria-label="검색 시장">',
       '    <button type="button" role="tab" data-mlp-smkt="KR" class="on" aria-selected="true">국장</button>',
       '    <button type="button" role="tab" data-mlp-smkt="US" aria-selected="false">미장</button>',
       '    <button type="button" role="tab" data-mlp-smkt="COIN" aria-selected="false">코인</button>',
       '  </div>',
-      '  <div class="mlp-sbox"><span aria-hidden="true">🔍</span><input id="mlpSearchInp" type="search" autocomplete="off" autocapitalize="characters" enterkeyhint="search" placeholder="종목명 · 코드 · 초성으로 검색" aria-label="전 종목 검색"></div>',
+      '  <div class="mlp-sbox"><span aria-hidden="true">🔍</span><input id="mlpSearchInp" type="search" autocomplete="off" autocapitalize="characters" enterkeyhint="search" placeholder="종목명 · 코드 · 초성으로 검색" aria-label="종목 검색"></div>',
       '  <div class="mlp-smeta" id="mlpSearchMeta"></div>',
       '  <div class="mlp-slist" id="mlpSearchList"></div>',
       '</div>',
@@ -2635,15 +2635,21 @@
     var sub = item.market === 'US'
       ? '원화 환산 <b id="mlpStockSubKrw">' + fmtWon(priceKrw(item, q.p)) + '</b> · 환율 ' + fxUsdKrw.toFixed(2) + '원'
       : '한국거래소 실시간 · 프리마켓 포함';
-    els.stockQuote.innerHTML = '<div class="mlp-q-name">' + esc(item.name) + ' <em>' + esc(item.tk) + '</em> ' + badge + ' <i class="mlp-bd spot">현물 1×</i></div>' +
+    els.stockQuote.innerHTML = '<div class="mlp-q-main">' +
+      '<div class="mlp-q-name"><span class="mlp-q-nm">' + esc(item.name) + '</span> <em>' + esc(item.tk) + '</em> ' + badge + ' <i class="mlp-bd spot">현물 1×</i></div>' +
       '<div class="mlp-q-px"><b id="mlpStockPrice">' + priceStr(item, q.p) + '</b><span id="mlpStockPct" class="' + toneCls(q.pc) + '">' + fmtPct(q.pc) + '</span></div>' +
-      '<div class="mlp-q-sub" id="mlpStockSub">' + sub + '</div>';
+      '<div class="mlp-q-sub" id="mlpStockSub">' + sub + '</div>' +
+      '</div>' +
+      '<button type="button" class="mlp-searchbtn" id="mlpStockSearch" aria-label="종목 검색">🔍 종목 검색</button>';
   }
   function renderCoinQuoteHeader() {
     var item = SYM[ui.coinSymId]; var q = quotes[item.id];
-    els.coinQuote.innerHTML = '<div class="mlp-q-name">' + esc(item.name) + ' <em>' + esc(item.tk) + '</em> <i class="mlp-bd coin">업비트 KRW</i> <i class="mlp-bd ' + (ui.coinLev >= 5 ? 'long' : 'spot') + '">' + ui.coinLev + '×</i></div>' +
+    els.coinQuote.innerHTML = '<div class="mlp-q-main">' +
+      '<div class="mlp-q-name"><span class="mlp-q-nm">' + esc(item.name) + '</span> <em>' + esc(item.tk) + '</em> <i class="mlp-bd coin">업비트 KRW</i> <i class="mlp-bd ' + (ui.coinLev >= 5 ? 'long' : 'spot') + '">' + ui.coinLev + '×</i></div>' +
       '<div class="mlp-q-px"><b id="mlpCoinPrice">' + priceStr(item, q.p) + '</b><span id="mlpCoinPct" class="' + toneCls(q.pc) + '">' + fmtPct(q.pc) + '</span></div>' +
-      '<div class="mlp-q-sub">업비트 원화 기준 · 24시간 · 실시간 체결</div>';
+      '<div class="mlp-q-sub">업비트 원화 기준 · 24시간 · 실시간 체결</div>' +
+      '</div>' +
+      '<button type="button" class="mlp-searchbtn" id="mlpCoinSearch" aria-label="종목 검색">🔍 종목 검색</button>';
   }
 
   /* ── 주문 요약 · 보유 안내 ── */
