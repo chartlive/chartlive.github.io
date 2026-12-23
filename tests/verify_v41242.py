@@ -85,16 +85,16 @@ def ffprobe(path):
 # ──────────────────────────────────────────────────────────────
 def static_checks():
     idx = read("index.html")
-    check("index.html ?v=4.12.42 전면 반영 · ?v=4.12.41 쿼리 잔존 0",
+    check("index.html ?v=4.12.42(b) 전면 반영 · ?v=4.12.41 쿼리 잔존 0",
           "?v=4.12.41" not in idx and idx.count("?v=4.12.42") >= 30, idx.count("?v=4.12.42"))
     check("en/ja/zh 랜딩 · manifest ?v=4.12.42",
           all("?v=4.12.42" in read(p) and "?v=4.12.41" not in read(p) for p in ("en/index.html", "ja/index.html", "zh/index.html"))
           and "?v=4.12.42" in read("manifest.json") and "?v=4.12.42" in read("manifest.webmanifest"))
-    check("index.html 스크립트 — ml_paper_trade.js?v=4.12.42 · ml_lotto_game.js?v=4.12.42b · ml_nickname.js?v=4.12.42b",
-          'src="ml_paper_trade.js?v=4.12.42"' in idx and 'src="ml_lotto_game.js?v=4.12.42b"' in idx and 'src="ml_nickname.js?v=4.12.42b"' in idx)
+    check("index.html 스크립트 — ml_paper_trade.js?v=4.12.42b · v480_widgets.js?v=4.12.42b · ml_lotto_game.js?v=4.12.42b · ml_nickname.js?v=4.12.42b",
+          'src="ml_paper_trade.js?v=4.12.42b"' in idx and 'src="ml_lotto_game.js?v=4.12.42b"' in idx and 'src="ml_nickname.js?v=4.12.42b"' in idx and 'src="v480_widgets.js?v=4.12.42b"' in idx)
     sw = read("sw.js")
     check("sw.js VERSION ml-v4.12.42 · v4.12.42 주석 · SHELL ml_paper_trade ?v=4.12.42 · lotto cutout 4종 ?v=4.12.42",
-          "const VERSION = 'ml-v4.12.42';" in sw and "v4.12.42:" in sw and "'./ml_paper_trade.js?v=4.12.42'" in sw
+          "const VERSION = 'ml-v4.12.42';" in sw and "v4.12.42:" in sw and "'./ml_paper_trade.js?v=4.12.42b'" in sw
           and "'./ml_lotto_game.js?v=4.12.42b'" in sw
           and all(("'./assets/%s?v=4.12.42'" % n) in sw for n in ("luna-lotto-cutout.mp4", "luna-lotto-cutout-poster.webp", "leo-lotto-cutout.mp4", "leo-lotto-cutout-poster.webp")))
     check("sw.js SHELL — 홈 AI 산타룩 seamless/poster 4종 ?v=4.12.42",
