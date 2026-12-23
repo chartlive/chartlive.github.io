@@ -9,7 +9,9 @@
    ══════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '4.12.44';
+  var VERSION = '4.12.45';
+  /* v4.12.45 · 공유 카드 하단 검색 유도 한 줄 — 구글·다음에서 "마켓라이브" 검색 */
+  var CAP_SEARCH = '🔍 구글·다음에서 "마켓라이브" 검색';
   var ICO = function (n, c, s) { return window.__ML_SVG ? window.__ML_SVG(n, c, s) : ''; };
   var WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
   var DEEPLINK = 'https://marketlive.kr/?nav=report';
@@ -1588,6 +1590,9 @@
       p.text(W - PAD, cy, 'marketlive.kr', F(800, 24), TX, 'right');   /* v4.12.3 · 공유 카드 푸터 주소는 marketlive.kr 단독(쿼리·해시 없음) */
       cy += 30;
       p.text(PAD, cy, '마켓라이브 · 무료 공개 시세 기반 · 투자 판단의 책임은 본인에게 있습니다', F(650, 19), TX3);
+      /* v4.12.45 · 구글·다음 검색 유도 한 줄 — 정중앙 */
+      cy += 32;
+      p.text(W / 2, cy, CAP_SEARCH, F(800, 22), GOLD, 'center');
       cy += PAD - 14;
       return { ops: ops, h: Math.ceil(cy), leftEnd: ly, rightEnd: ry, cfg: cfg };
     }

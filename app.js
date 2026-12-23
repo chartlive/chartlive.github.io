@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.12.44';   /* v4.12.44 · 📉 공매도 더보기 캡처 복구(상단 📷 → 종합 공매도 카드) · 📊 공매도 현황 한눈에 1080px 종합 카드(코스피·코스닥 요약 + 대금순/비중순 TOP 10 + 3색 절대 게이지 + 범례·출처) · 📷 캡처·더보기 버튼 전면 통일(캡처=헤더 우측 28px 알약 · 더보기=카드 맨 아래 36px 풀폭) · 상단 'N초 후 갱신' 카운트다운 제거 · 🎟️ 로또 사러 가기(공식 동행복권) */   /* v4.12.43 · 소라 장중 검수 알짜 6건 — 장전 리포트 정정(야간선물 06:00·전일 종가 방향·선물 수급)·24H 등락 기준(전일 종가) 통일·지연 배지·주식 초성 검색·검색 중 24H 카드 접기·원/달러 기준 통일·선물 수급 문구·합계 안내·VIX 결측 유지·ETF 전일 NAV 표기·원자재 계약 연도·뉴스 건수 의미 명확화 */   /* v4.12.42 · 🎮 통합 모의투자 P0 긴급 복구(DEMO 폐지·코인 상단 UI 복구) · 차트 타임프레임 10종 · 현재가 수평선 · 십자가 툴팁·지정가 자동 입력 · 산타룩 홈 AI 비서·로또 루나 v2 */   /* v4.12.41 · 🔥 네이버 테마 264개(자동 확장) · 테마 구성종목 편입 사유 · 공매도 상위 30 대금순·3단 색 · 📷 캡처 6곳 · ⛶ 전체화면 · PC 탭 '모의투자 · 개미놀이터' */   /* v4.12.40 · 📉 공매도 3단 풀세트(홈 TOP 5 · 시장 탭 상위 30 · 종목 상세 현황) · 🔥 수급주체별 상위 · 수급 금액·추정 평단·누적 선그래프·쌍끌이 배지 · 워커 v1.10.2 */   /* v4.12.39 · 🎮 통합 모의투자 '🔍 종목 검색' 버튼을 선택 종목·현재가 카드 오른쪽으로 이동 · 문구 '종목 검색' */   /* v4.12.38 · 💸 Worker 폴링 다이어트 · 🏷️ 전역 닉네임(ml_nickname.js) · 🎮 통합 모의투자 전 종목 검색(v1.3.0) · 🏭 섹터 클릭 관련주 전체 모달 */   /* v4.12.37 · 🎨 홈·개미놀이터 카드 간격 12px·테두리 1px·모서리 16px 전면 통일 · 통합 모의투자 보유 칩 바 가로 버전(종합 1줄 요약 + 2줄 가로 스크롤 칩) */   /* v4.12.36 · 🎮 통합 모의투자 v1.1(고정 보유 칩 바·시장가/지정가·미체결 주문) · 개미놀이터 기도매매 전광판 카드 제거 */   /* v4.12.35 · 로딩 깜빡임 3종(controllerchange 자동 reload 금지·siteFoot hidden·renderHome 시그니처 가드) · 뒤로가기 명언/모의투자 · 통합 모의투자·3D 허브 · 로또 멤트 슬램 · 특급 속보 가림방지 */   /* v4.12.34 · 🔥 차트 정합성 3대 버그(스파크 새 장 리셋·CNBC 분봉↔현재가 통일·국내주식 개장 직후 임시 봉) · 📸 급등·급락·거래대금 TOP 10 2열 통합 공유 카드 · 🧭 홈 점프 칩 바 · 📱 하단 2줄 탭 '모의투자 / 개미놀이터' · 📋 소라 장전 검수 5건+2(장전 리포트 세션·수급·코인 이상값 ±5%·상승률 정렬·청산맵 상단 잘림·-0.00%·검색 24H 접기) */   /* v4.12.33 · 🗑️ K-개미 투자 성향 테스트 삭제(개미놀이터 미니게임 2장 2열 균형) · 🛠️ 국장 장전 리포트 '전일 마감' 날짜 직전 거래일(12.22) 보정(워커 v1.9.36) */   /* v4.12.32 · 최신 리포트 노출·히트맵 종목명·로또 보너스 공 기본 제외·'선물추종 (CFD)' */   /* v4.12.30 · AI 3점+ 핵심 중기 추세선(주황/하늘)+돌파/이탈 · 일별 거래대금 KRX+NXT 스택 막대 · 매동 캡처버튼 강조 · PC 홈 균형 그리드 · 관심종목 통합 관리(검색 추가/선택 삭제/전체 삭제) · 차트 작도 종목코드+봉주기 자동저장 + 빈 화면 탭 선택 해제 · 헤더 로고 → 홈 맨 위 */   /* v4.12.29 · 소라 장중 검수 P0 2건 + P1 5건 — 장중 리포트 국내 반도체 '현재가'가 전일 종가로 표시되던 매핑 수정(워커) · 코인 이상값(괴리 ±10%·스테이블 ±3%·등락 ±30% 초과)을 기본 목록에서 빼고 '가격 검증 중 N종' 접힘 영역으로 격리 · 홈 수급 요약·시장 카드 단일 소스화 · 일별 수급 장중 '장중 잠정' 라벨 · 리포트 스냅샷 '실시간' 문구 제거·미국 전일 종가 날짜(뉴욕 날짜) 수정(워커) · 주식목록 초성 검색·검색 제목 동기화 · 캘린더 12/25 KRX 휴장·해외 휴장 중복 제거·'인베스팅 기준' 문구 */   /* v4.12.23 · 🛡️ 소라 팩트체크 타당 버그 수정 — KRX 정규장 종가·NXT 최종가 분리 표기 · 지수·미국채 일봉 최신 거래일 병합 · 연말 캘린더 배지 정오표 · 코인 교차가격 괴리 격리·통화별 스테이블 판정 · ETF NAV 기준일·괴리율 · 채권 만기순 · 신규상장 배지 · 공유 카드 기준 일시·배지 통일 · 공지사항 다이어트·홈 배너/헤더 확성기 제거·알림 패널 중요 알림 */   /* v4.12.22 · 📰 리포트 가격 기준 배지·발행 일시 · 🔗 기사 공유 초단축 s.marketlive.kr · 🏁 미장 마감 16:10 ET 자동 발행 (이전) v4.12.21 · 📷 매매동향 공유 카드 — 코스피·코스닥·코스피200 선물 3단 누적 선차트 · 글씨체는 앱 기본 FONT(Pretendard) 원복 */   /* v4.11.6 · 🌃 시그니엘 60층 실사 한강 파노라마 + 창밖 모션·장중 날씨·3D 시차 + 🌃 창밖 뷰 보기 · 🔐 풀화면 관제센터(#admin) · 📷 홈 카드 미니 캡처 5곳 */   /* v4.11.4 · 🌐 marketlive.kr 전수 교체(정식 오픈 슬림 배너) · ⚙️ 설정 문의 카드 이동+관리자 숨김 · 🔠 보통 글씨 한 단계 확대 · 🛡️ P0 데이터 신뢰 수정(코스피200 선물 기준·휴장 배지·이상값 주의·뉴스 건수·추천 관심종목) */
+const VERSION = 'v4.12.45';   /* v4.12.45 · 🔍 전 공유 카드 하단 워터마크에 구글·다음 "마켓라이브" 검색 유도 한 줄 일괄 적용(정중앙·출처 줄과 충돌 0) */   /* v4.12.44 · 📉 공매도 더보기 캡처 복구(상단 📷 → 종합 공매도 카드) · 📊 공매도 현황 한눈에 1080px 종합 카드(코스피·코스닥 요약 + 대금순/비중순 TOP 10 + 3색 절대 게이지 + 범례·출처) · 📷 캡처·더보기 버튼 전면 통일(캡처=헤더 우측 28px 알약 · 더보기=카드 맨 아래 36px 풀폭) · 상단 'N초 후 갱신' 카운트다운 제거 · 🎟️ 로또 사러 가기(공식 동행복권) */   /* v4.12.43 · 소라 장중 검수 알짜 6건 — 장전 리포트 정정(야간선물 06:00·전일 종가 방향·선물 수급)·24H 등락 기준(전일 종가) 통일·지연 배지·주식 초성 검색·검색 중 24H 카드 접기·원/달러 기준 통일·선물 수급 문구·합계 안내·VIX 결측 유지·ETF 전일 NAV 표기·원자재 계약 연도·뉴스 건수 의미 명확화 */   /* v4.12.42 · 🎮 통합 모의투자 P0 긴급 복구(DEMO 폐지·코인 상단 UI 복구) · 차트 타임프레임 10종 · 현재가 수평선 · 십자가 툴팁·지정가 자동 입력 · 산타룩 홈 AI 비서·로또 루나 v2 */   /* v4.12.41 · 🔥 네이버 테마 264개(자동 확장) · 테마 구성종목 편입 사유 · 공매도 상위 30 대금순·3단 색 · 📷 캡처 6곳 · ⛶ 전체화면 · PC 탭 '모의투자 · 개미놀이터' */   /* v4.12.40 · 📉 공매도 3단 풀세트(홈 TOP 5 · 시장 탭 상위 30 · 종목 상세 현황) · 🔥 수급주체별 상위 · 수급 금액·추정 평단·누적 선그래프·쌍끌이 배지 · 워커 v1.10.2 */   /* v4.12.39 · 🎮 통합 모의투자 '🔍 종목 검색' 버튼을 선택 종목·현재가 카드 오른쪽으로 이동 · 문구 '종목 검색' */   /* v4.12.38 · 💸 Worker 폴링 다이어트 · 🏷️ 전역 닉네임(ml_nickname.js) · 🎮 통합 모의투자 전 종목 검색(v1.3.0) · 🏭 섹터 클릭 관련주 전체 모달 */   /* v4.12.37 · 🎨 홈·개미놀이터 카드 간격 12px·테두리 1px·모서리 16px 전면 통일 · 통합 모의투자 보유 칩 바 가로 버전(종합 1줄 요약 + 2줄 가로 스크롤 칩) */   /* v4.12.36 · 🎮 통합 모의투자 v1.1(고정 보유 칩 바·시장가/지정가·미체결 주문) · 개미놀이터 기도매매 전광판 카드 제거 */   /* v4.12.35 · 로딩 깜빡임 3종(controllerchange 자동 reload 금지·siteFoot hidden·renderHome 시그니처 가드) · 뒤로가기 명언/모의투자 · 통합 모의투자·3D 허브 · 로또 멤트 슬램 · 특급 속보 가림방지 */   /* v4.12.34 · 🔥 차트 정합성 3대 버그(스파크 새 장 리셋·CNBC 분봉↔현재가 통일·국내주식 개장 직후 임시 봉) · 📸 급등·급락·거래대금 TOP 10 2열 통합 공유 카드 · 🧭 홈 점프 칩 바 · 📱 하단 2줄 탭 '모의투자 / 개미놀이터' · 📋 소라 장전 검수 5건+2(장전 리포트 세션·수급·코인 이상값 ±5%·상승률 정렬·청산맵 상단 잘림·-0.00%·검색 24H 접기) */   /* v4.12.33 · 🗑️ K-개미 투자 성향 테스트 삭제(개미놀이터 미니게임 2장 2열 균형) · 🛠️ 국장 장전 리포트 '전일 마감' 날짜 직전 거래일(12.22) 보정(워커 v1.9.36) */   /* v4.12.32 · 최신 리포트 노출·히트맵 종목명·로또 보너스 공 기본 제외·'선물추종 (CFD)' */   /* v4.12.30 · AI 3점+ 핵심 중기 추세선(주황/하늘)+돌파/이탈 · 일별 거래대금 KRX+NXT 스택 막대 · 매동 캡처버튼 강조 · PC 홈 균형 그리드 · 관심종목 통합 관리(검색 추가/선택 삭제/전체 삭제) · 차트 작도 종목코드+봉주기 자동저장 + 빈 화면 탭 선택 해제 · 헤더 로고 → 홈 맨 위 */   /* v4.12.29 · 소라 장중 검수 P0 2건 + P1 5건 — 장중 리포트 국내 반도체 '현재가'가 전일 종가로 표시되던 매핑 수정(워커) · 코인 이상값(괴리 ±10%·스테이블 ±3%·등락 ±30% 초과)을 기본 목록에서 빼고 '가격 검증 중 N종' 접힘 영역으로 격리 · 홈 수급 요약·시장 카드 단일 소스화 · 일별 수급 장중 '장중 잠정' 라벨 · 리포트 스냅샷 '실시간' 문구 제거·미국 전일 종가 날짜(뉴욕 날짜) 수정(워커) · 주식목록 초성 검색·검색 제목 동기화 · 캘린더 12/25 KRX 휴장·해외 휴장 중복 제거·'인베스팅 기준' 문구 */   /* v4.12.23 · 🛡️ 소라 팩트체크 타당 버그 수정 — KRX 정규장 종가·NXT 최종가 분리 표기 · 지수·미국채 일봉 최신 거래일 병합 · 연말 캘린더 배지 정오표 · 코인 교차가격 괴리 격리·통화별 스테이블 판정 · ETF NAV 기준일·괴리율 · 채권 만기순 · 신규상장 배지 · 공유 카드 기준 일시·배지 통일 · 공지사항 다이어트·홈 배너/헤더 확성기 제거·알림 패널 중요 알림 */   /* v4.12.22 · 📰 리포트 가격 기준 배지·발행 일시 · 🔗 기사 공유 초단축 s.marketlive.kr · 🏁 미장 마감 16:10 ET 자동 발행 (이전) v4.12.21 · 📷 매매동향 공유 카드 — 코스피·코스닥·코스피200 선물 3단 누적 선차트 · 글씨체는 앱 기본 FONT(Pretendard) 원복 */   /* v4.11.6 · 🌃 시그니엘 60층 실사 한강 파노라마 + 창밖 모션·장중 날씨·3D 시차 + 🌃 창밖 뷰 보기 · 🔐 풀화면 관제센터(#admin) · 📷 홈 카드 미니 캡처 5곳 */   /* v4.11.4 · 🌐 marketlive.kr 전수 교체(정식 오픈 슬림 배너) · ⚙️ 설정 문의 카드 이동+관리자 숨김 · 🔠 보통 글씨 한 단계 확대 · 🛡️ P0 데이터 신뢰 수정(코스피200 선물 기준·휴장 배지·이상값 주의·뉴스 건수·추천 관심종목) */
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 /* v4.12.10 · 짧은 슬롯(홈 퀵카드·상세 부제 등)용 — it.short 가 있으면 그것 (예: US 500 · CFD) */
@@ -4044,7 +4044,7 @@ function ovCapCanvas() {
   const list = ci.list;
   const W = 432, PAD = 22, S = 2.5, ROW = 40, inner = W - PAD * 2;
   const extraH = ci.extra > 0 ? 20 : 0;
-  const topH = 156, noteH = 76, footH = 46;
+  const topH = 156, noteH = 76, footH = 68;   /* v4.12.45 · 하단 검색 한 줄 여백 +22 */
   const H = topH + list.length * ROW + extraH + noteH + footH;
   const cv = document.createElement('canvas');
   cv.width = Math.round(W * S); cv.height = Math.round(H * S);
@@ -4199,7 +4199,7 @@ function ovCapCanvas() {
   g.fillText(capFit(g, ovS('cardNote2'), inner, 8.9, 600, 7).text, PAD, noteY + 26);
 
   /* 푸터 */
-  const footY = H - 26;
+  const footY = H - 48;
   g.strokeStyle = 'rgba(245,196,81,0.18)'; g.lineWidth = 1;
   g.beginPath(); g.moveTo(PAD, footY - 22); g.lineTo(W - PAD, footY - 22); g.stroke();
   g.textAlign = 'center'; g.fillStyle = '#f0c35a'; g.font = '850 13px ' + CAP_FONT;
@@ -4208,6 +4208,8 @@ function ovCapCanvas() {
   g.fillText((window.ML ? ML.brand() : '마켓라이브') + ' · marketlive.kr', W / 2, footY);
   g.fillStyle = '#8a7a57'; g.font = '600 8.8px ' + CAP_FONT;
   g.fillText(ovS('cardFoot', { t: ovStamp(Date.now()) }), W / 2, footY + 13);
+  /* v4.12.45 · 구글·다음 검색 유도 한 줄 — 정중앙 */
+  capSearchPrompt(g, W / 2, footY + 28, { size: 9.4, maxW: inner - 8 });
   g.textAlign = 'left';
 
   const shareLines = [];
@@ -4611,7 +4613,7 @@ function capOvChartImage(it) {
   const subN = chartSubCount();
   const chartH = 250 + subN * 60;
   const sumH = 44, gap = 6;
-  const H = 224 + chartH + 14 + (sumH * 2 + gap) + 60;
+  const H = 224 + chartH + 14 + (sumH * 2 + gap) + 80;   /* v4.12.45 · 하단 검색 한 줄 여백 +20 */
   const cv = document.createElement('canvas');
   cv.width = Math.round(W * S); cv.height = Math.round(H * S);
   const g = cv.getContext('2d');
@@ -4762,7 +4764,7 @@ function capOvChartImage(it) {
   });
 
   /* 푸터 */
-  const footY = H - 26;
+  const footY = H - 46;
   g.strokeStyle = 'rgba(245,196,81,0.18)'; g.lineWidth = 1;
   g.beginPath(); g.moveTo(PAD, footY - 22); g.lineTo(W - PAD, footY - 22); g.stroke();
   g.textAlign = 'center'; g.fillStyle = '#f0c35a'; g.font = '850 13px ' + CAP_FONT;
@@ -4771,6 +4773,8 @@ function capOvChartImage(it) {
   g.fillText((window.ML ? ML.brand() : '마켓라이브') + ' · marketlive.kr', W / 2, footY);
   g.fillStyle = '#8a7a57'; g.font = '600 8.8px ' + CAP_FONT;
   g.fillText(capFit(g, ovS('capFoot', { t: ovStamp(Date.now()) }), inner, 8.8, 600, 6.5).text, W / 2, footY + 13);
+  /* v4.12.45 · 구글·다음 검색 유도 한 줄 — 정중앙 */
+  capSearchPrompt(g, W / 2, footY + 28, { size: 9.4, maxW: inner - 8 });
   g.textAlign = 'left';
 
   return {
@@ -15505,7 +15509,7 @@ async function artCardImage() {
   const heroH = Math.round(inner * 0.56);   /* v4.8.7 · 대표 사진이 없어도 같은 비율의 브랜드 커버로 세로 균형 유지 */
   const titleH = titleLines.length * 36;
   const bodyH = bodyLines.length * 21;
-  const H = Math.max(CAP_MIN_H, pad + 22 + titleH + heroH + 18 + bodyH + 56 + 44);
+  const H = Math.max(CAP_MIN_H, pad + 22 + titleH + heroH + 18 + bodyH + 56 + 59);   /* v4.12.45 · 하단 검색 한 줄 여백 +15 */
   const cv = document.createElement('canvas');
   cv.width = Math.round(W * S); cv.height = Math.round(H * S);
   const ctx = cv.getContext('2d');
@@ -15572,7 +15576,7 @@ async function artCardImage() {
     for (const ln of bodyLines) { ctx.fillText(ln, pad, y); y += 21; }
   }
   /* 하단 링크 · 브랜드 (v4.6.0 규격) */
-  const base = H - 26;
+  const base = H - 41;
   capDivider(ctx, T, pad, W - pad, base - 18);
   capWatermark(ctx, T, pad, W - pad, base);
   return {
@@ -18942,7 +18946,7 @@ function capAiImage() {
   const gapFlow = flow ? (4 + 18 + 8 + CAP_FLOW.cardH + 6 + flow.boxH + 10) : 0;
   const gapCore = 4 + 18 + 10 + boxH;
   const headH = pad + 32 + 18 + 42 + 96;
-  const gapFoot = 8 + 22 + 20;
+  const gapFoot = 8 + 22 + 35;   /* v4.12.45 · 하단 검색 한 줄 여백 +15 */
   const H = Math.round(headH + scaleH + itemsH + gapTech + gapFlow + gapCore + gapFoot);
 
   const cv = document.createElement('canvas');
@@ -19223,6 +19227,19 @@ const CAP = { W:420, S:2.5, pad:20, blob:null, url:'', dataUrl:'', name:'', text
 const CAP_MIN_H = Math.ceil(CAP.W * 1.25);   /* v4.8.7 · 어떤 캡처든 가로보다 세로가 긴 세로 카드 보장 */
 const CAP_FONT = 'Pretendard, "Pretendard Variable", -apple-system, "Noto Sans KR", sans-serif';
 const CAP_SITE = 'marketlive.kr';
+/* v4.12.45 · 모든 공유 카드 하단 워터마크 아래 검색 유도 한 줄 — 구글·다음에서 "마켓라이브" 검색 */
+const CAP_SEARCH = '🔍 구글·다음에서 "마켓라이브" 검색';
+function capSearchPrompt(ctx, cx, y, opt) {
+  const o = opt || {};
+  const size = o.size || 9.4;
+  ctx.save();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  const f = capFit(ctx, CAP_SEARCH, o.maxW || 380, size, 800, 7.5);
+  ctx.font = '800 ' + f.size + 'px ' + CAP_FONT;
+  ctx.fillStyle = o.color || '#e3c47e';
+  ctx.fillText(f.text, cx, y);
+  ctx.restore();
+}
 
 function capTheme() {
   const light = (document.documentElement.dataset.theme || 'dark') === 'light';
@@ -19384,6 +19401,9 @@ function capWatermark(ctx, T, x1, x2, base) {
   ctx.strokeStyle = 'rgba(96,165,250,.9)'; ctx.lineWidth = 1;
   ctx.beginPath();
   ctx.moveTo(x2 - uw, Math.round(base + 3) + 0.5); ctx.lineTo(x2, Math.round(base + 3) + 0.5); ctx.stroke();
+  /* v4.12.45 · 검색 유도 한 줄 — marketlive.kr 바로 아래 정중앙(넓은 카드는 크게) */
+  const wideCard = (x2 - x1) > 800;
+  capSearchPrompt(ctx, (x1 + x2) / 2, base + (wideCard ? 24 : 15), { size: wideCard ? 15 : 9.4, maxW: (x2 - x1) - 8, color: T.light ? T.tx2 : '#e3c47e' });
   ctx.textAlign = 'left';
 }
 /* v4.9.9d · 캡처 카드 미니 선 그래프 — 상승=빨강 · 하락=파랑 선 + 옅은 그라데이션 채움 + 마지막 점 도트.
@@ -19453,7 +19473,7 @@ function capChartImage() {
   /* v4.8.7 · 세로 카드 — 차트 340/320px + 아래 2×2 시세 요약 카드 (420×~660, 1050×~1650) */
   const chartH = chartSubCount() ? 340 : 320;
   const SUM_H = 2 * 42 + 6;                    /* 2×2 요약 카드: 카드 42 + 간격 6 */
-  const H = pad + 30 + 16 + 34 + 46 + 30 + chartH + 10 + SUM_H + 14 + 26 + 22;
+  const H = pad + 30 + 16 + 34 + 46 + 30 + chartH + 10 + SUM_H + 14 + 26 + 37;   /* v4.12.45 · 하단 검색 한 줄 여백 +15 */
 
   const cv = document.createElement('canvas');
   cv.width = Math.round(W * S); cv.height = Math.round(H * S);
@@ -19713,7 +19733,7 @@ function capMainImage() {
   const gap = 8, cellH = 62, cw = (inner - gap) / 2;
   const rows = Math.ceil(items.length / 2);
   const gridH = rows * cellH + Math.max(0, rows - 1) * gap;
-  const H = Math.max(CAP_MIN_H, gridH + 204);
+  const H = Math.max(CAP_MIN_H, gridH + 219);   /* v4.12.45 · 하단 검색 한 줄 여백 +15 */
 
   const cv = document.createElement('canvas');
   cv.width = Math.round(W * S); cv.height = Math.round(H * S);
@@ -19754,7 +19774,7 @@ function capMainImage() {
     const col = i % 2, row = (i - col) / 2;
     capCell(ctx, T, it, pad + col * (cw + gap), y + row * (cellH + gap), cw, cellH);
   });
-  const fy = Math.max(y + gridH + 26, H - 44);
+  const fy = Math.max(y + gridH + 26, H - 59);
 
   capF(ctx, 10, 700); ctx.fillStyle = T.tx3; ctx.textAlign = 'left';
   ctx.fillText(window.ML ? ML.t('네이버 금융 · CNBC · 업비트 · Yahoo 기준') : '네이버 금융 · CNBC · 업비트 · Yahoo 기준', pad, fy);
@@ -19887,7 +19907,7 @@ function capHomeImage() {
   if (newsTop.length) est += 18 + newsTop.length * 20;
   /* v4.7.1 · 어림값(est)은 넉넉히 잡고, 다 그린 뒤 실제 높이로 잘라 낸다 — 행이 접히거나
      값 배지가 붙어 한 줄이 조금만 높아져도 글자가 하단 링크에 겹치지 않는다. */
-  const H = Math.max(CAP_MIN_H, est + 80);
+  const H = Math.max(CAP_MIN_H, est + 95);   /* v4.12.45 · 하단 검색 한 줄 여백 +15 */
   const now = new Date();
   const wd = calT().wd[now.getDay()];
   const sub = `${capAtTxt(now)} · ${tv('시세 기준')} ${capAtTxt(state.lastOk || now)}`;
@@ -19933,9 +19953,9 @@ function capHomeImage() {
       ctx.fillText(capFit(ctx, newsClean(x.title, 90), inner - 74, 11, 700, 8).text, pad + 52, y);
     }
   }
-  const realBase = Math.max(y + 26, CAP_MIN_H - 22);
+  const realBase = Math.max(y + 26, CAP_MIN_H - 37);
   capFoot(ctx, T, W, pad, realBase);
-  const finalH = Math.round(realBase + 22);
+  const finalH = Math.round(realBase + 37);   /* v4.12.45 · 하단 검색 한 줄 여백 +15 */
   let outCv = sh.cv;
   if (finalH > 40 && finalH < H) {
     outCv = document.createElement('canvas');
@@ -19962,7 +19982,7 @@ function capMarketImage() {
   const cardH = 50, cardGap = 5;
   const listH = items.length * cardH + Math.max(0, items.length - 1) * cardGap;
   const listTop = CAP.pad + 30 + 16 + 26 + 18 + 16;   /* capShell.y(110) + 16 */
-  const H = Math.max(CAP_MIN_H, listTop + listH + 24 + 22);
+  const H = Math.max(CAP_MIN_H, listTop + listH + 24 + 37);   /* v4.12.45 · 하단 검색 한 줄 여백 +15 */
   const at = state.lastOk || new Date();
   const rate = state.settings.refresh === 0 ? tv('수동 갱신') : `${Math.round(state.settings.refresh / 1000)}${ML.lang() === 'ko' ? '초 자동 갱신' : ' ' + tv('자동')}`;
   const cnt = all.length > items.length
@@ -20016,7 +20036,7 @@ function capMarketImage() {
     ctx.fillText(cf.text, rightX - (fbW ? fbW + 4 : 0), ty + 39);
     ctx.textAlign = 'left';
   });
-  const footBase = Math.max(listTop + listH + 24, H - 22);
+  const footBase = Math.max(listTop + listH + 24, H - 37);
   capFoot(ctx, T, W, pad, footBase);
   return {
     cv: sh.cv,
@@ -20109,7 +20129,7 @@ function capShortOverviewImage() {
   const TOP_H = 104, SUM_H = 58, SEC_H = 24, GRP_H = 18, ROW = 31, N = 10;
   const ySum = TOP_H, ySec = ySum + SUM_H + 10, yGrp = ySec + SEC_H, yRows = yGrp + GRP_H;
   const yLeg = yRows + N * ROW + 8;
-  const FOOT_H = 58, H = Math.round(yLeg + 18 + FOOT_H);
+  const FOOT_H = 76, H = Math.round(yLeg + 18 + FOOT_H);   /* v4.12.45 · 하단 검색 한 줄 여백 +18 */
 
   const byAmt = all.slice().sort((a, b) => (num(b.samt) - num(a.samt)) || (num(b.qty) - num(a.qty))).slice(0, N);
   const byRatio = all.slice().sort((a, b) => (num(b.rlim) - num(a.rlim)) || (num(b.samt) - num(a.samt))).slice(0, N);
@@ -20238,8 +20258,10 @@ function capShortOverviewImage() {
   g.beginPath(); g.moveTo(L, footY + 4); g.lineTo(R, footY + 4); g.stroke();
   g.textAlign = 'center'; g.fillStyle = '#f0c35a'; g.font = '850 13px ' + CAP_FONT;
   g.fillText('marketlive.kr', W / 2, footY + 23);
+  /* v4.12.45 · 구글·다음 검색 유도 한 줄 — marketlive.kr 바로 아래 정중앙(출처 줄 위) */
+  capSearchPrompt(g, W / 2, footY + 40, { size: 9.6, maxW: R - L - 8 });
   g.fillStyle = '#8a7a57'; g.font = '700 8.2px ' + CAP_FONT;
-  g.fillText(capShortEll(g, '출처 한국투자증권(KIS) · KRX 기준 · 정규장분 15:40 / 전체 20:10 공표 · 참고용 자료(투자 판단 책임은 본인)', R - L, 8.2, 700), W / 2, footY + 38);
+  g.fillText(capShortEll(g, '출처 한국투자증권(KIS) · KRX 기준 · 정규장분 15:40 / 전체 20:10 공표 · 참고용 자료(투자 판단 책임은 본인)', R - L, 8.2, 700), W / 2, footY + 56);
   g.textAlign = 'left';
 
   const lines = [title + (dateTxt ? ' · ' + dateTxt : '') + ' · ' + partsTxt + '종목'];
@@ -20272,7 +20294,7 @@ function capFlowTabImage() {
   const perLabel = FLOWTOP.period === 'DAY' ? '오늘' : FLOWTOP.period === 'WEEK' ? '1주' : '1개월';
   const perTxt = flowPeriodTxt(st);
   const ROW = est ? 34 : 40, listTop = CAP.pad + 30 + 16 + 26 + 18 + 16 + 12;
-  const H0 = listTop + n * ROW + 12 + 46;
+  const H0 = listTop + n * ROW + 12 + 61;   /* v4.12.45 · 하단 검색 한 줄 여백 +15 */
   const sub = `${whoTxt} · ${perLabel} · ${perTxt || '기준일'} · KRX · ETF 제외` + (est ? ' · 장중 추정(순매수 수량 기준)' : '');
   const sh = capShell(H0, '🔥 수급주체별 상위', sub);
   const { ctx, T, W, pad, inner } = sh;
@@ -20312,7 +20334,7 @@ function capFlowTabImage() {
     }
     ctx.textAlign = 'left';
   });
-  const footBase = Math.max(listTop + n * ROW + 34, sh.H - 22);
+  const footBase = Math.max(listTop + n * ROW + 34, sh.H - 37);
   capFoot(ctx, T, W, pad, footBase);
   return {
     cv: sh.cv, name: 'market-live-flow-' + FLOWTOP.who + '-' + FLOWTOP.period + '-' + capFileStamp() + '.png',
@@ -20335,7 +20357,7 @@ function capStockShortImage() {
   const trows = rows.slice(0, 5);
   const listTop = CAP.pad + 30 + 16 + 26 + 18 + 16;
   const bigH = 62, chartH = 84, tabH = 26 + trows.length * 22;
-  const H0 = listTop + bigH + 14 + chartH + 14 + tabH + 24 + 46;
+  const H0 = listTop + bigH + 14 + chartH + 14 + tabH + 24 + 61;   /* v4.12.45 · 하단 검색 한 줄 여백 +15 */
   const sub = `${code} · ${last.d ? trMMDD(last.d) + (trWd(last.d) ? '(' + trWd(last.d) + ')' : '') + ' 종가' : ''} · KIS 공매도 일별추이(거래 기준)` + (st.pending ? ' · 오늘은 마감 후 발표' : '');
   const sh = capShell(H0, '📉 ' + nm + ' 공매도 현황', sub);
   const { ctx, T, W, pad, inner } = sh;
@@ -20393,7 +20415,7 @@ function capStockShortImage() {
     ctx.fillText(trEokAbs(num(r.se)), W - pad, yy);
   });
   ctx.textAlign = 'left';
-  const footBase = Math.max(y + 21 + trows.length * 22 + 26, sh.H - 22);
+  const footBase = Math.max(y + 21 + trows.length * 22 + 26, sh.H - 37);
   capFoot(ctx, T, W, pad, footBase);
   return {
     cv: sh.cv, name: 'market-live-short-' + code + '-' + capFileStamp() + '.png',
@@ -20423,7 +20445,7 @@ function capSemiImage() {
   const stocksH = stocks.length ? 18 + stocks.length * stockH + Math.max(0, stocks.length - 1) * stockGap : 0;
   const dH = dRows.length ? dHeadH + dRows.length * dRowH : 0;
   const y0 = CAP.pad + 30 + 16 + 26 + 18 + 2;
-  const H = Math.max(CAP_MIN_H, y0 + stocksH + (stocks.length && dRows.length ? 12 : 0) + dH + 24 + 22);
+  const H = Math.max(CAP_MIN_H, y0 + stocksH + (stocks.length && dRows.length ? 12 : 0) + dH + 24 + 37);   /* v4.12.45 · 하단 검색 한 줄 여백 +15 */
   const at = state.lastOk || new Date();
   const dDate = (secs[0] && secs[0].date) || '';
   const dramDate = ((secs.find((s) => s.sec === 'dram') || {}).date) || dDate;
@@ -20499,7 +20521,7 @@ function capSemiImage() {
     });
     y += dRows.length * dRowH;
   }
-  const footBase = Math.max(y + 24, H - 22);
+  const footBase = Math.max(y + 24, H - 37);
   capFoot(ctx, T, W, pad, footBase);
   return {
     cv: sh.cv,
@@ -20523,7 +20545,7 @@ function capCalImage() {
   const rowH = 42;
   const listTop = CAP.pad + 30 + 16 + 26 + 18 + 6;
   const listH = picks.length * rowH;
-  const H = Math.max(CAP_MIN_H, listTop + listH + 24 + 22);
+  const H = Math.max(CAP_MIN_H, listTop + listH + 24 + 37);   /* v4.12.45 · 하단 검색 한 줄 여백 +15 */
   const upd = INV.data && INV.updated ? capFullStamp(INV.updated) : (CAL.meta && CAL.meta.updatedAt ? capFullStamp(CAL.meta.updatedAt) : '');
   const sub = `${tv('필터')} ${tv(filterLabel)} · KST · ${INV.data ? tv('인베스팅 기준') : tv('자동 수집')}${upd ? ' · ' + upd : ''}`;
   const sh = capShell(H, tv('주요 경제지표 일정'), sub);
@@ -20560,7 +20582,7 @@ function capCalImage() {
       ctx.fillText(t, sx, ty + 33); sx += ctx.measureText(t).width;
     }
   });
-  const footBase = Math.max(y + listH + 24, H - 22);
+  const footBase = Math.max(y + listH + 24, H - 37);
   capFoot(ctx, T, W, pad, footBase);
   return {
     cv: sh.cv,
@@ -20797,7 +20819,7 @@ async function capNewsImage() {
   const listTop = chipsTop + CH_H + 12;
   /* 7건이면 1850px 이상 세로 카드 — 최대 7건 2줄일 때 약 2090px */
   const minH = use.length >= 7 ? 740 : 660;
-  const H = Math.max(CAP_MIN_H, minH, listTop + listH + 22 + 34);
+  const H = Math.max(CAP_MIN_H, minH, listTop + listH + 22 + 49);   /* v4.12.45 · 하단 검색 한 줄 여백 +15 */
   const sh = capShell(H, title, '');
   const { ctx } = sh;
   /* v4.8.9 · 선별 기준 부제 — 흐린 회색 대신 기준 문구를 밝게 강조해 한눈에 읽히게 */
@@ -20910,7 +20932,7 @@ async function capNewsImage() {
     r.lines.forEach((ln, k) => ctx.fillText(ln, tx, ty0 + k * LH));
     y += r.h + CARD_GAP;
   });
-  const footBase = Math.max(listTop + listH + 22, H - 22);
+  const footBase = Math.max(listTop + listH + 22, H - 37);
   capFoot(ctx, T, W, pad, footBase);
   return {
     cv: sh.cv,
@@ -20924,7 +20946,7 @@ async function capNewsImage() {
      기존 openCapModal() 뷰어(공유·복사·저장)로 연다.
    · 히트맵은 1440×1020 가로형(1.5배 = 2160×1530 출력) — 6섹터 44종 · 색상 테마 그대로.
    ══════════════════════════════════════════════════════════════ */
-const HEAT_CAP = { W: 1440, H: 1020, S: 1.5 };
+const HEAT_CAP = { W: 1440, H: 1044, S: 1.5 };   /* v4.12.45 · 하단 검색 한 줄 여백 +24 */
 function heatCapPalette(col) {
   return col === 'kr'
     ? { up1: '#DC2626', up2: '#B91C1C', dn1: '#2563EB', dn2: '#1D4ED8', flat: '#475569' }
@@ -21042,7 +21064,7 @@ function capHeatImage() {
   capChip(ctx, T, W - pad - chipW, tBase - 19, modeTxt, 'accent');
 
   /* 트리맵 보드 — 화면과 같은 heatSquarify 로 12섹터 × 최대 12종목 */
-  const boardX = pad, boardY = tBase + 46, boardW = W - pad * 2, boardH = H - 64 - boardY;
+  const boardX = pad, boardY = tBase + 46, boardW = W - pad * 2, boardH = H - 88 - boardY;
   const secs = hModel.secs.map((s) => ({ id: s.id, label: s.label, members: s.members, value: s.value, w: s.w, avg: s.avg }));
   const boxes = heatSquarify(secs.map((s) => ({ key: s.id, value: s.w })), boardX, boardY, boardW, boardH);
   const byKey = {}; for (const b of boxes) byKey[b.key] = b;
@@ -21072,8 +21094,8 @@ function capHeatImage() {
 
   /* 하단 안내 + 출처 푸터 */
   capF(ctx, 11, 700); ctx.fillStyle = T.tx3; ctx.textAlign = 'left';
-  ctx.fillText('타일을 누르면 해당 종목의 상세 차트가 열려요 · 시세 네이버 금융 기준', pad, H - 50);
-  capFoot(ctx, T, W, pad, H - 24);
+  ctx.fillText('타일을 누르면 해당 종목의 상세 차트가 열려요 · 시세 네이버 금융 기준', pad, H - 74);
+  capFoot(ctx, T, W, pad, H - 48);
   return {
     cv,
     name: `market-live-${hMkt}-heatmap-${capFileStamp()}.png`,
@@ -21118,8 +21140,8 @@ function capDramImage() {
   const tblTop = chartTop + chartH + 16;
   const tblH = tbl.length ? 18 + tbl.length * 22 : 0;
   const noteY = tblTop + tblH + (tbl.length ? 12 : 0) + 12;
-  const footBase = Math.max(noteY + 26, CAP_MIN_H - 22);   /* 푸터 구분선(base-16)이 안내 문구를 지나지 않게 */
-  const H = Math.round(footBase + 22);
+  const footBase = Math.max(noteY + 26, CAP_MIN_H - 37);   /* 푸터 구분선(base-16)이 안내 문구를 지나지 않게 */
+  const H = Math.round(footBase + 37);   /* v4.12.45 · 하단 검색 한 줄 여백 +15 */
 
   const cv = document.createElement('canvas');
   cv.width = Math.round(W * S); cv.height = Math.round(H * S);
@@ -21308,8 +21330,8 @@ function capCalModalImage() {
   const numsTop = y + 4; if (nums.length) y += 4 + 56;
   const secsTop = y + 8; y = secsTop;
   for (const s of secLines) y += 18 + s.lines.length * 18.5 + 8;
-  const footBase = Math.max(y + 10, CAP_MIN_H - 22);
-  const H = Math.round(footBase + 22);
+  const footBase = Math.max(y + 10, CAP_MIN_H - 37);
+  const H = Math.round(footBase + 37);   /* v4.12.45 · 하단 검색 한 줄 여백 +15 */
 
   const cv = document.createElement('canvas');
   cv.width = Math.round(W * S); cv.height = Math.round(H * S);

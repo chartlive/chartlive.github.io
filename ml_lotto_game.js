@@ -3693,7 +3693,7 @@
     var rowH = D + 26;
     var gamesY = 186;
     var gamesH = cnt * rowH;
-    var footH = 210;
+    var footH = 236;   /* v4.12.45 · 하단 검색 한 줄 여백 +26 */
     var CH = Math.max(880, gamesY + gamesH + footH + 6);
     if (cnt <= 2) gamesY = Math.round((CH - footH - gamesH) / 2 + 30);
     var S = 2;
@@ -3804,22 +3804,25 @@
     }
 
     /* ── 푸터 (중앙 정렬) ── */
-    var FLY = CH - 174;
+    var FLY = CH - 200;
     var fl = g.createLinearGradient(xL, 0, xR, 0);
     fl.addColorStop(0, 'rgba(245,196,81,0)'); fl.addColorStop(.14, 'rgba(245,196,81,.5)'); fl.addColorStop(.86, 'rgba(245,196,81,.5)'); fl.addColorStop(1, 'rgba(245,196,81,0)');
     g.fillStyle = fl; g.fillRect(xL, FLY, xR - xL, 1.6);
     g.textAlign = 'center'; g.textBaseline = 'alphabetic';
     g.fillStyle = '#8e9bb0'; g.font = '600 19px ' + FONT;
-    g.fillText('※ 재미·참고용으로 뽑은 번호입니다 · 실제 당첨 번호와 무관', CW / 2, CH - 128);
+    g.fillText('※ 재미·참고용으로 뽑은 번호입니다 · 실제 당첨 번호와 무관', CW / 2, CH - 154);
     g.font = '900 30px ' + FONT;
     var url = 'marketlive.kr';
     var uw = g.measureText(url).width;
     var totW = 24 + 8 + uw, ux0 = CW / 2 - totW / 2;
-    drawLogo(g, ux0 + 12, CH - 94, 11.5);
+    drawLogo(g, ux0 + 12, CH - 120, 11.5);
     var mg = g.createLinearGradient(ux0 + 28, 0, ux0 + totW, 0);
     mg.addColorStop(0, '#fff3cf'); mg.addColorStop(.5, '#f5c451'); mg.addColorStop(1, '#d99a2b');
     g.fillStyle = mg; g.textAlign = 'left';
-    g.fillText(url, ux0 + 30, CH - 84);
+    g.fillText(url, ux0 + 30, CH - 110);
+    /* v4.12.45 · 구글·다음 검색 유도 한 줄 — marketlive.kr 바로 아래 정중앙 */
+    g.textAlign = 'center'; g.fillStyle = '#e3c47e'; g.font = '800 23px ' + FONT;
+    g.fillText('🔍 구글·다음에서 "마켓라이브" 검색', CW / 2, CH - 76);
     g.textAlign = 'left'; g.textBaseline = 'alphabetic';
     return cv2;
   }

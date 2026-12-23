@@ -1,0 +1,51 @@
+{
+ "tag": "local",
+ "ts": "2026-12-23 17:17:32",
+ "errs": [],
+ "cases": {
+  "app:공매도 종합": true,
+  "app:시장 메인": true,
+  "app:홈 요약": true,
+  "app:시장 탭": true,
+  "app:캘린더": true,
+  "app:반도체·D램": true,
+  "app:해외가 카드": true,
+  "v480:섹터별 강도": true,
+  "v480:급등·급락 TOP10": true,
+  "v480:오늘의 말씀": true,
+  "v480:뇌동 방어 배지": true,
+  "mini:공포·탐욕": true,
+  "mini:VIX": true,
+  "mini:한강 수온": true,
+  "mini:김치프리미엄": true,
+  "mini:투자자 매매동향": true,
+  "ml_lotto:로또 공유 카드": true,
+  "ml_quote:투자 명언 카드": true,
+  "ml_paper:성적표 카드": true,
+  "ml_paper:차트 캡처 카드": true
+ },
+ "theme": {
+  "wh": [
+   1080,
+   1765
+  ],
+  "bytes": 1350957,
+  "n": 1,
+  "first": {
+   "t": "🔍 구글·다음에서 \"마켓라이브\" 검색",
+   "align": "center",
+   "x": 216,
+   "y": 689,
+   "w": 135,
+   "size": 9.4,
+   "centerErr": 0,
+   "bottom": 17,
+   "left": 148.5,
+   "right": 148.5,
+   "minDy": 15
+  }
+ },
+ "pass": 38,
+ "fail": 0,
+ "failed": []
+}

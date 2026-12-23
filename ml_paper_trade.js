@@ -2854,7 +2854,7 @@
       '<div class="mlp-share" id="mlpShare" hidden>',
       '  <div class="mlp-share-hd"><b id="mlpShareTitle">📸 내 모의투자 성적표</b><button type="button" class="mlp-icbtn" id="mlpShareClose" aria-label="공유 카드 닫기">✕</button></div>',
       '  <div class="mlp-share-prev"><canvas id="mlpSharePrev"></canvas></div>',
-      '  <div class="mlp-share-meta" id="mlpShareMeta">1080×1350 PNG · marketlive.kr</div>',
+      '  <div class="mlp-share-meta" id="mlpShareMeta">1080×1420 PNG · marketlive.kr</div>',
       '  <div class="mlp-share-btns"><button type="button" class="mlp-share-save" id="mlpShareSave">⬇️ 이미지 저장 (PNG)</button></div>',
       '</div>',
       '<!-- v1.3.0 · 🔍 종목 검색 오버레이(국장·미장·코인) -->',
@@ -3713,7 +3713,7 @@
     els.share.hidden = false;
     ui.shareOpen = true;
     var meta = document.getElementById('mlpShareMeta');
-    if (meta) meta.textContent = '1080×1350 PNG · marketlive.kr · ' + ymdhm(Date.now());
+    if (meta) meta.textContent = '1080×1420 PNG · marketlive.kr · ' + ymdhm(Date.now());
   }
   function closeShare() {
     if (els.share) els.share.hidden = true;
@@ -4150,9 +4150,9 @@
     g.fillStyle = '#ffe7b0'; g.beginPath(); g.arc(xOf(snaps.length - 1), yOf(snaps[snaps.length - 1].v), 7, 0, TAU); g.fill();
   }
 
-  /* ── v4.12.38 · 📷 차트 캡처 공유 카드(1080×1350) — 현재 주식/코인 차트 탭 화면(종목명·현재가·캔들/지표·보유 손익·닉네임·marketlive.kr) ── */
+  /* ── v4.12.38 · 📷 차트 캡처 공유 카드(1080×1420 · v4.12.45 하단 검색 한 줄) — 현재 주식/코인 차트 탭 화면(종목명·현재가·캔들/지표·보유 손익·닉네임·marketlive.kr) ── */
   function buildChartShareCanvas() {
-    var W = 1080, H = 1350;
+    var W = 1080, H = 1420;   /* v4.12.45 · 1350 → 1420(하단 검색 한 줄 여백 +70) */
     var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     var g = cv.getContext('2d');
     var isCoin = ui.tab === 'coin';
@@ -4311,16 +4311,19 @@
     }
 
     /* 푸터 */
-    g.strokeStyle = 'rgba(255,255,255,.09)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x0, 1212); g.lineTo(x1, 1212); g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,.09)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x0, 1236); g.lineTo(x1, 1236); g.stroke();
     g.textAlign = 'center'; g.fillStyle = '#8e9bb0'; g.font = '750 20px ' + FONT;
-    g.fillText('🎮 재미용 가상 머니 · 현금화 불가 · 투자 권유 아님', W / 2, 1242);
+    g.fillText('🎮 재미용 가상 머니 · 현금화 불가 · 투자 권유 아님', W / 2, 1268);
     g.fillStyle = '#e8b43e'; g.font = '900 30px ' + FONT;
-    g.fillText('marketlive.kr', W / 2, 1288);
+    g.fillText('marketlive.kr', W / 2, 1322);
+    /* v4.12.45 · 구글·다음 검색 유도 한 줄 — marketlive.kr 바로 아래 정중앙 */
+    g.fillStyle = '#e3c47e'; g.font = '800 23px ' + FONT;
+    g.fillText('🔍 구글·다음에서 "마켓라이브" 검색', W / 2, 1356);
     return cv;
   }
 
   function buildShareCanvas() {
-    var W = 1080, H = 1350;
+    var W = 1080, H = 1420;   /* v4.12.45 · 1350 → 1420(하단 검색 한 줄 여백 +70) */
     var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     var g = cv.getContext('2d');
     var s = totalSummary();
@@ -4456,11 +4459,14 @@
     }
 
     /* 푸터 */
-    g.strokeStyle = 'rgba(255,255,255,.09)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x0, 1212); g.lineTo(x1, 1212); g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,.09)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x0, 1236); g.lineTo(x1, 1236); g.stroke();
     g.textAlign = 'center'; g.fillStyle = '#8e9bb0'; g.font = '750 20px ' + FONT;
-    g.fillText('🎮 재미용 가상 머니 · 현금화 불가 · 투자 권유 아님', W / 2, 1242);
+    g.fillText('🎮 재미용 가상 머니 · 현금화 불가 · 투자 권유 아님', W / 2, 1268);
     g.fillStyle = '#e8b43a'; g.fillStyle = '#e8b43e'; g.font = '900 30px ' + FONT;
-    g.fillText('marketlive.kr', W / 2, 1288);
+    g.fillText('marketlive.kr', W / 2, 1322);
+    /* v4.12.45 · 구글·다음 검색 유도 한 줄 — marketlive.kr 바로 아래 정중앙 */
+    g.fillStyle = '#e3c47e'; g.font = '800 23px ' + FONT;
+    g.fillText('🔍 구글·다음에서 "마켓라이브" 검색', W / 2, 1356);
     return cv;
   }
 

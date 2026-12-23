@@ -1907,7 +1907,7 @@
     var q = typeof qOrId === 'string' ? QUOTE_BY_ID[qOrId] : qOrId;
     if (!q) throw new Error('unknown quote');
     await ensureFonts();
-    var W = 1080, H = 1350, S = 2, PAD = 82;
+    var W = 1080, H = 1400, S = 2, PAD = 82;   /* v4.12.45 · 1350 → 1400(하단 검색 한 줄) */
     var cv = document.createElement('canvas');
     cv.width = W * S; cv.height = H * S;
     var g = cv.getContext('2d');
@@ -2068,12 +2068,12 @@
     g.textAlign = 'left';
 
     /* ── 맨 아래 푸터 바 : 날짜 ↔ marketlive.kr ─────────────────────────── */
-    var FLY = 1192;
+    var FLY = 1212;
     var fly = g.createLinearGradient(L, 0, Rr, 0);
     fly.addColorStop(0, 'rgba(' + accent + ',0)'); fly.addColorStop(.16, 'rgba(' + accent + ',.42)');
     fly.addColorStop(.84, 'rgba(' + accent + ',.42)'); fly.addColorStop(1, 'rgba(' + accent + ',0)');
     g.fillStyle = fly; g.fillRect(L, FLY, innerW, 1.5);
-    var FY = 1252;
+    var FY = 1274;
     g.textAlign = 'left'; g.fillStyle = '#8e9bb0'; g.font = '650 24px ' + FONT;
     g.fillText(kstYmdDot() + ' · KST', L, FY);
     /* v4.12.38 · 전역 닉네임 — 날짜와 marketlive.kr 사이 가운데에 작게 */
@@ -2086,6 +2086,9 @@
     else { mg2.addColorStop(0, '#eed9bb'); mg2.addColorStop(.5, '#c39a62'); mg2.addColorStop(1, '#86602f'); }
     g.fillStyle = mg2; g.font = '900 31px ' + FONT;
     g.fillText('marketlive.kr', Rr, FY);
+    /* v4.12.45 · 구글·다음 검색 유도 한 줄 — 정중앙 */
+    g.textAlign = 'center'; g.fillStyle = grade === 'SSR' ? '#e3c47e' : (grade === 'SR' ? '#cfc6f5' : '#c9b18a'); g.font = '800 23px ' + FONT;
+    g.fillText('🔍 구글·다음에서 "마켓라이브" 검색', W / 2, FY + 44);
     g.textAlign = 'left';
 
     var name = 'marketlive-quote-' + grade.toLowerCase() + '-' + kstYmdCompact() + '-' + kstHM().replace(':', '') + '.png';

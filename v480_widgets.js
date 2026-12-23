@@ -82,7 +82,7 @@ window.__ML_SVG = function (name, cls, size) {
 (function () {
   'use strict';
 
-  const VERSION = '4.12.44';
+  const VERSION = '4.12.45';
   /* v4.12.42b · 에셋(루나·레오 영상/포스터 등) URL 캐시버스팅 — 키잉 수정본을 Cloudflare 4시간 캐시 밖으로 */
   const ASSET_V = '4.12.42b';
   const ICO = (n, c, s) => window.__ML_SVG(n, c, s);
@@ -4414,7 +4414,7 @@ window.__ML_SVG = function (name, cls, size) {
     const rows = (o.items || []).slice(0, 12);
     if (!rows.length) return null;
     const W = 432, PAD = 22, inner = W - PAD * 2, ROW = 44;
-    const topH = 104, H = topH + rows.length * ROW + 50;
+    const topH = 104, H = topH + rows.length * ROW + 74;   /* v4.12.45 · 하단 검색 한 줄 여백 +24 */
     const { cv, g } = capBase(W, H);
     capBrandRow(g, W, PAD, 36, kstStamp(Date.now()));
     const title = '🔥 ' + String(o.label || T('thAllTitle')).replace(/^🔥\s*/, '');
@@ -4451,7 +4451,7 @@ window.__ML_SVG = function (name, cls, size) {
       g.fillText(capEllipsis(g, thValTxt(num(r.value)), 74, 9.2, 700), W - PAD, yT + 33);
       g.textAlign = 'left';
     });
-    capFooter(g, W, PAD, H - 22);
+    capFooter(g, W, PAD, H - 46);
     const name = 'market-live-themes-' + kstYmdCompact() + '-' + kstHM().replace(':', '') + '.png';
     const text = [title + (o.stamp ? ' · ' + o.stamp : '') + ' · ' + T('thCountN', { n: o.total || rows.length })]
       .concat(rows.slice(0, 6).map((r, i) => (i + 1) + '. ' + r.name + ' ' + fmtPct(num(r.pct)) + ' · ' + thValTxt(num(r.value))))
@@ -4463,7 +4463,7 @@ window.__ML_SVG = function (name, cls, size) {
     if (!rows.length) return null;
     const withReason = !!o.withReason;
     const W = 432, PAD = 22, inner = W - PAD * 2, ROW = withReason ? 46 : 34;
-    const topH = 104, H = topH + rows.length * ROW + 50;
+    const topH = 104, H = topH + rows.length * ROW + 74;   /* v4.12.45 · 하단 검색 한 줄 여백 +24 */
     const { cv, g } = capBase(W, H);
     capBrandRow(g, W, PAD, 36, kstStamp(Date.now()));
     capGoldTitle(g, String(o.title || ''), PAD, 70, 21, inner - 12);
@@ -4510,7 +4510,7 @@ window.__ML_SVG = function (name, cls, size) {
         g.fillText(capEllipsis(g, rs, inner - 22 - 78, 8.8, 600), PAD + 22, yT + 32);
       }
     });
-    capFooter(g, W, PAD, H - 22);
+    capFooter(g, W, PAD, H - 46);
     const name = 'market-live-' + (o.key || 'stocks') + '-' + kstYmdCompact() + '-' + kstHM().replace(':', '') + '.png';
     const text = [String(o.title || '') + ' · ' + String(o.sub || '')]
       .concat(rows.slice(0, 6).map((r, i) => (i + 1) + '. ' + r.name + ' ' + fmtPct(num(r.pct)) + (r.reason ? ' — ' + String(r.reason).slice(0, 40) : '')))
@@ -4680,7 +4680,7 @@ window.__ML_SVG = function (name, cls, size) {
     const W = 432, PAD = 22, L = PAD, R = W - PAD, MID = W / 2;
     const COLGAP = 9, COLW = (R - L - COLGAP * 2) / 2;   /* 185 — 가운데 구분선 좌우 9 대칭 */
     const XL = L, XR = R - COLW;
-    const TOP_H = 100, SEC_H = 24, GRP_H = 15, GAP_H = 8, ROW = 25.5, FOOT_H = 42;
+    const TOP_H = 100, SEC_H = 24, GRP_H = 15, GAP_H = 8, ROW = 25.5, FOOT_H = 62;   /* v4.12.45 · 하단 검색 한 줄 여백 +20 */
     const H = TOP_H + SEC_H + GRP_H + nRow1 * ROW + GAP_H + SEC_H
       + (nValRows ? GRP_H + nValRows * ROW : 0) + FOOT_H;
     const { cv, g } = capBase(W, H);
@@ -4803,6 +4803,8 @@ window.__ML_SVG = function (name, cls, size) {
     g.beginPath(); g.moveTo(L, footY + 4); g.lineTo(R, footY + 4); g.stroke();
     g.textAlign = 'center'; g.fillStyle = '#f0c35a'; g.font = '850 13px ' + FONT;
     g.fillText('marketlive.kr', W / 2, footY + 24);
+    /* v4.12.45 · 구글·다음 검색 유도 한 줄 — marketlive.kr 바로 아래 정중앙 */
+    capSearchPrompt(g, W / 2, footY + 41, 9.6, R - L - 8);
     g.textAlign = 'left';
     lines.push('— marketlive.kr');
     return { cv, name: 'market-live-sector-' + mkt + '-' + kstYmdCompact() + '-' + kstHM().replace(':', '') + '.png', text: lines.join('\n') };
@@ -4830,7 +4832,7 @@ window.__ML_SVG = function (name, cls, size) {
     if (!up.length && !down.length && !val.length) return null;
     const W = 432, PAD = 22, L = PAD, R = W - PAD, MID = W / 2;
     const COLGAP = 9, COLW = (R - L - COLGAP * 2) / 2, XL = L, XR = R - COLW;
-    const TOP_H = 100, SEC_H = 24, GRP_H = 15, GAP_H = 8, ROW = 25.5, FOOT_H = 42;
+    const TOP_H = 100, SEC_H = 24, GRP_H = 15, GAP_H = 8, ROW = 25.5, FOOT_H = 62;   /* v4.12.45 · 하단 검색 한 줄 여백 +20 */
     const nTop = Math.max(up.length, down.length);
     const valL = val.slice(0, 5), valR = val.slice(5, 10);
     const nVal = Math.max(valL.length, valR.length);
@@ -4945,6 +4947,8 @@ window.__ML_SVG = function (name, cls, size) {
     g.beginPath(); g.moveTo(L, footY + 4); g.lineTo(R, footY + 4); g.stroke();
     g.textAlign = 'center'; g.fillStyle = '#f0c35a'; g.font = '850 13px ' + FONT;
     g.fillText('marketlive.kr', W / 2, footY + 24);
+    /* v4.12.45 · 구글·다음 검색 유도 한 줄 — marketlive.kr 바로 아래 정중앙 */
+    capSearchPrompt(g, W / 2, footY + 41, 9.6, R - L - 8);
     g.textAlign = 'left';
     lines.push('— marketlive.kr');
     return { cv, name: 'market-live-top10-' + mkt + '-' + kstYmdCompact() + '-' + kstHM().replace(':', '') + '.png', text: lines.join('\n') };
@@ -6019,6 +6023,17 @@ window.__ML_SVG = function (name, cls, size) {
     g.fillText(tf.text, x, y);
     return tf.size;
   }
+  /* v4.12.45 · 모든 공유 카드 하단 워터마크 아래 검색 유도 한 줄 — 구글·다음에서 "마켓라이브" 검색 */
+  const CAP_SEARCH = '🔍 구글·다음에서 "마켓라이브" 검색';
+  function capSearchPrompt(g, cx, y, size, maxW) {
+    g.save();
+    g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    const f = sjFit(g, CAP_SEARCH, maxW || 380, size || 9.4, 800, 7.5);
+    g.font = '800 ' + f.size + 'px ' + FONT;
+    g.fillStyle = '#e3c47e';
+    g.fillText(f.text, cx, y);
+    g.restore();
+  }
   function capFooter(g, W, PAD, baseY) {
     g.strokeStyle = 'rgba(245,196,81,0.18)'; g.lineWidth = 1;
     g.beginPath(); g.moveTo(PAD, baseY - 20); g.lineTo(W - PAD, baseY - 20); g.stroke();
@@ -6028,6 +6043,8 @@ window.__ML_SVG = function (name, cls, size) {
     g.fillText(bf.text, W / 2, baseY);
     g.fillStyle = '#8a7a57'; g.font = '600 8.8px ' + FONT;
     g.fillText(kstStamp(), W / 2, baseY + 14);
+    /* v4.12.45 · 검색 유도 한 줄 — 구글·다음에서 "마켓라이브" 검색 */
+    capSearchPrompt(g, W / 2, baseY + 29, 9.4, W - PAD * 2);
     g.textAlign = 'left';
   }
 
@@ -6096,7 +6113,7 @@ window.__ML_SVG = function (name, cls, size) {
     const chipsH = chipRows.length ? (8 + 19) : 0;
     const aBoxH = 12 + 32 + 4 + aLines.length * aLH + chipsH + 12;
     const headH = 62, titleH = 40, qTop = headH + titleH - 18, aTop = qTop + qBoxH + 12;
-    const footH = 50, H = Math.round(aTop + aBoxH + footH + 10);
+    const footH = 66, H = Math.round(aTop + aBoxH + footH + 10);   /* v4.12.45 · 하단 검색 한 줄 여백 +16 */
     /* 캔버스 */
     const cv = document.createElement('canvas');
     cv.width = Math.round(W * S); cv.height = Math.round(H * S);
@@ -6184,12 +6201,14 @@ window.__ML_SVG = function (name, cls, size) {
       }
     }
     /* 푸터 — ※ 투자 참고용 · AI 자동 정리 ↔ marketlive.kr */
-    const fy = H - 24;
+    const fy = H - 40;
     g.strokeStyle = 'rgba(245,196,81,0.18)'; g.lineWidth = 1; g.beginPath(); g.moveTo(PAD, fy - 17); g.lineTo(W - PAD, fy - 17); g.stroke();
     g.textAlign = 'left'; g.fillStyle = '#8a7a57'; g.font = '650 9.4px ' + FONT;
     g.fillText('※ 투자 참고용 · AI 자동 정리', PAD, fy);
     g.textAlign = 'right'; g.fillStyle = '#f0c35a'; g.font = '850 10.4px ' + FONT;
     g.fillText('marketlive.kr', W - PAD, fy);
+    /* v4.12.45 · 구글·다음 검색 유도 한 줄 — 정중앙 */
+    capSearchPrompt(g, W / 2, fy + 15, 9.4, inner - 8);
     g.textAlign = 'left';
     return { cv: cv, name: 'market-live-ai-chat-' + kstYmdCompact() + '-' + kstHM().replace(':', '') + '.png', H: H, W: W };
   }
@@ -6198,7 +6217,7 @@ window.__ML_SVG = function (name, cls, size) {
   function rk100CardCanvas(o) {
     const rows = (o.rows || []).slice(0, 25);
     const W = 432, PAD = 22, inner = W - PAD * 2, ROW = 40;
-    const topH = 132, H = topH + rows.length * ROW + 62;
+    const topH = 132, H = topH + rows.length * ROW + 86;   /* v4.12.45 · 하단 검색 한 줄 여백 +24 */
     const { cv, g } = capBase(W, H);
     const typeLabel = o.type === 'value' ? T('rkValue') : T('rk100Up');
     const mktLabel = o.market === 'kospi' ? T('rk100Kospi') : o.market === 'kosdaq' ? T('rk100Kosdaq') : T('rk100All');
@@ -6252,7 +6271,7 @@ window.__ML_SVG = function (name, cls, size) {
       g.fillStyle = o.type === 'value' ? '#ffe7b0' : '#b9a982'; g.font = (o.type === 'value' ? '800 ' : '700 ') + vf.size + 'px ' + FONT;
       g.fillText(vf.text, W - PAD, yT + 24);
     });
-    capFooter(g, W, PAD, H - 24);
+    capFooter(g, W, PAD, H - 48);
     return { cv, name: 'market-live-rank100-' + (o.type === 'value' ? 'value' : 'up') + '-' + kstYmdCompact() + '-' + kstHM().replace(':', '') + '.png' };
   }
 
@@ -6271,7 +6290,7 @@ window.__ML_SVG = function (name, cls, size) {
     const mapTop = mapHeadTop + 20;
     const panelH = mapH + 12;
     const legendY = mapTop + panelH + 14;
-    const H = Math.round(legendY + 58);
+    const H = Math.round(legendY + 82);   /* v4.12.45 · 하단 검색 한 줄 여백 +24 */
     const { cv, g } = capBase(W, H);
     capBrandRow(g, W, PAD, 38, T('liqAsOf') + ' ' + kstHMS(ts));
     capGoldTitle(g, '💥 ' + T('liqTitle'), PAD, 76, 22, inner - 12);
@@ -6359,7 +6378,7 @@ window.__ML_SVG = function (name, cls, size) {
     lx += 13;
     g.fillStyle = '#b9a982'; g.font = '700 9px ' + FONT;
     g.fillText(T('liqLegendCandle', { src: inf.src || T('liqExAll') }), lx, legendY);
-    capFooter(g, W, PAD, H - 24);
+    capFooter(g, W, PAD, H - 48);
     return { cv, name: 'market-live-liq-' + sym.toLowerCase() + '-' + (inf.tfKey || '24h') + '-' + kstYmdCompact() + '-' + kstHM().replace(':', '') + '.png' };
   }
   function liqShareText(d, sym, tfLabel) {
@@ -6686,7 +6705,7 @@ window.__ML_SVG = function (name, cls, size) {
     const boxTop = imgTop + imgH + 14;
     const boxH = 34 + pLines.length * 18 + 8;
     const footBase = boxTop + boxH + 34;
-    const H = Math.round(footBase + 44);
+    const H = Math.round(footBase + 52);   /* v4.12.45 · 하단 검색 한 줄 여백 +8 */
     const { cv, g } = capBase(W, H);
     capBrandRow(g, W, PAD, 38, kstStamp());
     /* ⛪ 기도예배당 배지 */
@@ -11050,7 +11069,7 @@ window.__ML_SVG = function (name, cls, size) {
 
   /* ── 공간 캡처 카드 (1080px 다크&골드) ── */
   function spaceCardCanvas(snap, info) {
-    const W = 432, PAD = 24, inner = W - PAD * 2, H = 640;
+    const W = 432, PAD = 24, inner = W - PAD * 2, H = 664;   /* v4.12.45 · 하단 검색 한 줄 여백 +24 */
     const { cv, g } = capBase(W, H);
     capBrandRow(g, W, PAD, 38, kstStamp());
     capGoldTitle(g, info.title || '', PAD, 78, 21, inner);
@@ -11087,7 +11106,7 @@ window.__ML_SVG = function (name, cls, size) {
       g.fillStyle = '#a08e68'; g.font = '700 10px ' + FONT;
       g.fillText(String(info.foot).slice(0, 64), PAD + 2, H - 74);
     }
-    capFooter(g, W, PAD, H - 44);
+    capFooter(g, W, PAD, H - 49);
     return { cv, name: info.name || 'market-live-space.png', text: info.text || info.title || '' };
   }
 
@@ -25509,7 +25528,7 @@ window.__ML_SVG = function (name, cls, size) {
     const medTop = refY + 18;
     const medH = 30 + mlines.length * 19;
     const footBase = medTop + medH + 40;
-    const H = Math.round(footBase + 44);
+    const H = Math.round(footBase + 52);   /* v4.12.45 · 하단 검색 한 줄 여백 +8 */
     const { cv, g } = capBase(W, H);
     capBrandRow(g, W, PAD, 38, kstStamp());
     /* 📜 오늘의 말씀 배지 */
@@ -25710,7 +25729,7 @@ window.__ML_SVG = function (name, cls, size) {
   }
   /* 📷 방어 배지 카드 — 1080px 다크&골드 PNG */
   function brakeBadgeCanvas(info) {
-    const W = 432, PAD = 24, inner = W - PAD * 2, H = 620;
+    const W = 432, PAD = 24, inner = W - PAD * 2, H = 628;   /* v4.12.45 · 하단 검색 한 줄 여백 +8 */
     const { cv, g } = capBase(W, H);
     capBrandRow(g, W, PAD, 38, kstStamp());
     const head = '🛡️ ' + T('brBadgeT');
@@ -25757,7 +25776,7 @@ window.__ML_SVG = function (name, cls, size) {
     g.fillText(T('brBadgeQuote'), cx, 514);
     g.fillStyle = '#8a7a57'; g.font = '700 9.5px' + ' ' + FONT;
     g.fillText(T('brBadgeBest', { n: info.best || 0, t: info.total || 0 }), cx, 536);
-    capFooter(g, W, PAD, H - 46);
+    capFooter(g, W, PAD, H - 54);
     const name = 'market-live-brake-badge-' + kstYmdCompact() + '-' + kstHM().replace(':', '') + '.png';
     const lines = [
       '🛡️ ' + T('brBadgeT') + ' · ' + T('brand'),
@@ -26234,7 +26253,9 @@ window.__ML_SVG = function (name, cls, size) {
     const habitH = habitLines.length <= 1 ? 36 : 54;
     const habitBottom = habitTop + habitH;
     const divY = habitBottom + 16, brandBase2 = divY + 26, noteBase = brandBase2 + 17;
-    const H = Math.round(noteBase + (noteLines.length - 1) * 12 + 20);
+    const noteEnd = noteBase + (noteLines.length - 1) * 12;
+    const promptY = noteEnd + 15;   /* v4.12.45 · 검색 유도 한 줄 */
+    const H = Math.round(promptY + 20);
 
     const cv = document.createElement('canvas');
     cv.width = Math.round(W * S);
@@ -26411,6 +26432,8 @@ window.__ML_SVG = function (name, cls, size) {
     g.fillText(bf.text, W / 2, brandBase2);
     g.fillStyle = '#8a7a57'; g.font = '600 8.8px ' + FONT;
     noteLines.forEach((ln, i) => g.fillText(ln, W / 2, noteBase + i * 12));
+    /* v4.12.45 · 구글·다음 검색 유도 한 줄 — 정중앙 */
+    capSearchPrompt(g, W / 2, promptY, 9.4, inner - 8);
     g.textAlign = 'left';
 
     return { cv, name: 'market-live-saju-' + td.ymd.replace(/-/g, '') + '-' + kstHM().replace(':', '') + '.png', text: sajuCardText(last) };
@@ -29135,6 +29158,8 @@ window.__ML_SVG = function (name, cls, size) {
     const uw = g.measureText(url).width;
     g.strokeStyle = 'rgba(96,165,250,.9)'; g.lineWidth = 1.1;
     g.beginPath(); g.moveTo(W - PAD - uw, baseY + 3.5); g.lineTo(W - PAD, baseY + 3.5); g.stroke();
+    /* v4.12.45 · 구글·다음 검색 유도 한 줄 — 정중앙 */
+    capSearchPrompt(g, W / 2, baseY + 15, 9.4, W - PAD * 2);
     g.textAlign = 'left';
   }
   /* v4.12.18 · 투자자 매매동향 캡처용 미니 선차트 — 09:00~15:30(선물 08:45~15:45) 시간대별 누적 순매수 */
@@ -29400,7 +29425,7 @@ window.__ML_SVG = function (name, cls, size) {
     const fuI = ink(850, 13.5, '🌐 marketlive.kr');
     const footBase = footLine + DIVP + Math.max(13, fuI.a);
     const footBot = footBase + Math.max(3, fuI.d);
-    const H = Math.round(footBot + 25);             /* 위 여백(10.8) = 아래 여백(10.2) — 카드 안쪽 테두리 15px 기준 대칭 */
+    const H = Math.round(footBot + 33);             /* v4.12.45 · 위 여백 = 아래 여백 — 하단 검색 한 줄(9) 포함 */
 
     const { cv, g } = capBase(W, H);
     try { g.letterSpacing = '0px'; g.fontKerning = 'normal'; } catch (_) {}
@@ -29558,6 +29583,8 @@ window.__ML_SVG = function (name, cls, size) {
     const uw = g.measureText(url).width;
     g.strokeStyle = 'rgba(96,165,250,.9)'; g.lineWidth = 1.1;
     g.beginPath(); g.moveTo(R - uw, footBase + 3.5); g.lineTo(R, footBase + 3.5); g.stroke();
+    /* v4.12.45 · 구글·다음 검색 유도 한 줄 — 정중앙 */
+    capSearchPrompt(g, W / 2, footBase + 15, 9.4, inner);
     g.textAlign = 'left';
 
     const name = footNote + '-' + kstYmdCompact() + '-' + kstHM().replace(':', '') + '.png';
@@ -29659,7 +29686,7 @@ window.__ML_SVG = function (name, cls, size) {
     meas.font = '650 11.5px ' + FONT;
     const noteLines = note ? sjWrap(meas, note, inner - 4).slice(0, 2) : [];
     const yc = 116 + bigH + zoneH + rows.length * rowH;
-    const H = Math.round(yc + (note ? 56 : 8) + 68);
+    const H = Math.round(yc + (note ? 56 : 8) + 82);   /* v4.12.45 · 하단 검색 한 줄 여백 +14 */
     const { cv, g } = capBase(W, H);
     capBrandRow(g, W, PAD, 38, kstStamp());
     capGoldTitle(g, icon + ' ' + title, PAD, 80, 25, inner - 6);
@@ -29704,7 +29731,7 @@ window.__ML_SVG = function (name, cls, size) {
       g.fillStyle = '#b9ad93'; g.textAlign = 'left';
       nl.forEach((ln, i) => g.fillText(ln, PAD, y + 18 + i * 17)); y += nl.length * 17 + 10;
     }
-    miniCapFooter(g, W, PAD, H - 26, false);
+    miniCapFooter(g, W, PAD, H - 40, false);
     const name = footNote + '-' + kstYmdCompact() + '-' + kstHM().replace(':', '') + '.png';
     const lines = [icon + ' ' + title + ' · ' + (big || sub)];
     rows.forEach((r) => lines.push(r[0] + ': ' + r[1]));
