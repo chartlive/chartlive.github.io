@@ -22,7 +22,7 @@
   'use strict';
   if (window.MLQuoteGame && window.MLQuoteGame.version) return;
 
-  var VERSION = '2.0.0';
+  var VERSION = '2.0.1';
   var STORE_KEY = 'ml_quote_daily_v1';
   var FONT = '"Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Segoe UI", sans-serif';
   var PITY_MAX = 10;          /* 10회 연속 SSR 미출현이면 다음 뽑기 SSR 확정 */
@@ -110,7 +110,7 @@
     '.mlq-count{margin-left:auto;flex:0 1 auto;min-width:0;font-size:11px;font-weight:750;color:#8e9bb0;letter-spacing:-.1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;}',
 
     /* 본문 */
-    '.mlq-body{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;padding:0 14px 8px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;}',
+    '.mlq-body{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;padding:0 14px 8px;-webkit-overflow-scrolling:touch;overscroll-behavior:auto;}',
     '.mlq-body::-webkit-scrollbar{width:0;height:0;display:none;}',
     '.mlq-view{width:100%;}',
     '.mlq-view[data-mlq-view="play"]{flex:1 1 auto;display:flex;}',
@@ -2208,6 +2208,8 @@
     open: openModal,
     close: closeModal,
     isOpen: function () { return ui.open; },
+    isSubOpen: function () { return !!ui.shareOpen; },
+    closeSub: function () { try { closeShare(); } catch (_) {} },
     getState: function () { return loadState(); },
     resetState: resetState,
     QUOTES: QUOTES,

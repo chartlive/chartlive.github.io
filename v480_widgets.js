@@ -82,7 +82,7 @@ window.__ML_SVG = function (name, cls, size) {
 (function () {
   'use strict';
 
-  const VERSION = '4.12.49';   /* v4.12.49 · 캐시버스팅(주간 모의투자 랭킹 릴리스 · 공유 카드 by 닉네임 제거) */
+  const VERSION = '4.12.50';   /* v4.12.49 · 캐시버스팅(주간 모의투자 랭킹 릴리스 · 공유 카드 by 닉네임 제거) */
   /* v4.12.42b · 에셋(루나·레오 영상/포스터 등) URL 캐시버스팅 — 키잉 수정본을 Cloudflare 4시간 캐시 밖으로 */
   const ASSET_V = '4.12.42b';
   const ICO = (n, c, s) => window.__ML_SVG(n, c, s);
@@ -281,6 +281,12 @@ window.__ML_SVG = function (name, cls, size) {
     ssPre: ['장전이라 직전 거래일 기준이에요', 'Pre-market — previous session data', '盘前 — 为上一交易日数据', '寄り付き前のため前営業日基準です'],
     ssEmpty: ['섹터 순위를 못 받았어요', 'No sector ranking right now', '暂时没有板块排名', 'セクターランキングを取得できません'],
     ssUpDn: ['상승 {u} · 하락 {d}', 'Up {u} · Down {d}', '上涨 {u} · 下跌 {d}', '上昇 {u}・下落 {d}'],
+    /* v4.12.50 · 섹터 개선 — 전체 상승/하락 요약 바 · 78개 중 N위 · 섹션 제목 */
+    ssSumLine: ['상승 {u} · 하락 {d} · 평균 {a}', 'Up {u} · Down {d} · Avg {a}', '上涨 {u} · 下跌 {d} · 平均 {a}', '上昇 {u}・下落 {d}・平均 {a}'],
+    ssRankOf: ['{t}개 중 {n}위', 'rank {n} of {t}', '{n}/{t}名', '{t}中{n}位'],
+    ssTopN: ['▲ 상승 상위 {n}', '▲ Top gainers {n}', '▲ 涨幅前{n}', '▲ 上昇上位{n}'],
+    ssBottomN: ['▼ 하락 하위 {n}', '▼ Top losers {n}', '▼ 跌幅前{n}', '▼ 下落下位{n}'],
+    ssSumAria: ['전체 {t}개 중 상승 {u} · 하락 {d}', 'Up {u} · down {d} of {t}', '{t}个中上涨{u}·下跌{d}', '{t}中上昇{u}・下落{d}'],
     ssLeadersNone: ['대장주 정보 없음', 'No leaders', '无龙头股信息', '先頭銘柄なし'],
     ssCapAria: ['섹터별 강도 캡처', 'Capture sector strength', '截取板块强度', 'セクター強度をキャプチャ'],
     ssLeader1: ['대장주', 'Leader', '龙头股', '先頭銘柄'],
@@ -4311,13 +4317,23 @@ window.__ML_SVG = function (name, cls, size) {
     if (!ld.length) return `<span class="w480-ss-none">${esc(T('ssLeadersNone'))}</span>`;
     return ld.map((x) => `<button type="button" class="w480-ss-lead" data-code="${esc(x.code)}"><b>${esc(x.name)}</b><em>${esc(sectorValTxt(mkt, x.value))}</em></button>`).join('');
   }
-  function sectorItemHtml(mkt, r) {
+  function sectorItemHtml(mkt, r, pos, total) {
+    /* v4.12.50 · 섹터 개선 — 줄 번호는 섹션 안 순서(1~5), 실제 순위는 '78개 중 2위'로 명확히,
+       상승/하락 구성은 가느다란 비중 막대(빨강=상승·파랑=하락)로 한눈에. 이름 옆 › 로 '누르면 관련주'임을 표시 */
     const pct = isNum(r.pct) ? r.pct : NaN;
-    const sub = T('ssUpDn', { u: r.up, d: r.dn });
+    const up = Math.max(0, num(r.up) || 0), dn = Math.max(0, num(r.dn) || 0);
+    const tt = Math.max(1, up + dn);
+    const rankTxt = total ? T('ssRankOf', { n: r.rank, t: total }) : '';
+    const sub = T('ssUpDn', { u: r.up, d: r.dn }) + (rankTxt ? ' · ' + rankTxt : '');
+    const no = pos == null ? (r.rank || '') : pos;
     return `<div class="w480-ss-item" data-ss="${esc(r.code)}" data-ssn="${esc(r.name)}" data-ssp="${isNum(pct) ? pct : ''}" data-ssv="${isNum(r.value) ? r.value : ''}">
       <button type="button" class="w480-ss-row" data-stocks="1" aria-label="${esc(r.name)} ${esc(T('ssStocksAria'))}">
-        <em class="w480-ss-no">${r.rank}</em>
-        <span class="w480-ss-nm"><b>${esc(r.name)}</b><i>${esc(sub)}</i></span>
+        <em class="w480-ss-no${pos != null && pos <= 3 ? ' top' : ''}">${no}</em>
+        <span class="w480-ss-nm">
+          <b>${esc(r.name)}<i class="w480-ss-go" aria-hidden="true">›</i></b>
+          <span class="w480-ss-breadth" aria-hidden="true"><i class="u" style="width:${(up / tt * 100).toFixed(1)}%"></i><i class="d" style="flex:1"></i></span>
+          <i>${esc(sub)}</i>
+        </span>
         <span class="w480-ss-px"><b class="${dirOf(pct)}">${fmtPct(pct)}</b><i>${esc(sectorValTxt(mkt, r.value))}</i></span>
       </button>
     </div>`;
@@ -5275,6 +5291,7 @@ window.__ML_SVG = function (name, cls, size) {
           <button type="button" role="tab" data-s="changeRate" class="on">${esc(T('ssSortPct'))}</button>
           <button type="button" role="tab" data-s="tradingValue">${esc(T('ssSortVal'))}</button>
         </div>
+        <div class="w480-ss-sum" hidden></div>
         <div class="w480-ss-list"></div>
         <p class="w480-note w480-ss-note"></p>
         <button type="button" class="w480-rk-more ml-morebtn w480-ss-more" data-more="1">${esc(T('ssMoreKr'))}</button>
@@ -5291,6 +5308,7 @@ window.__ML_SVG = function (name, cls, size) {
         <button type="button" class="w480-rk-more ml-morebtn w480-th-more" data-more="1">${esc(T('thMore', { n: 264 }))}</button>
       </div>`;
     const listEl = root.querySelector('.w480-ss-list');
+    const sumEl = root.querySelector('.w480-ss-sum');
     const noteEl = root.querySelector('.w480-ss-note');
     const moreBtn = root.querySelector('.w480-ss-more');
     const indBox = root.querySelector('.w480-ss-ind');
@@ -5338,13 +5356,28 @@ window.__ML_SVG = function (name, cls, size) {
         listEl.dataset.ssmkt = mkt;
         const items = d.items || [];
         const big = items.filter((x) => x.big);
+        const totN = d.total || items.length;
+        /* v4.12.50 · 섹터 개선 — 전체 상승/하락 요약 바 (한눈에 시장 체온) */
+        if (sumEl) {
+          if (sort === 'changeRate' && items.length) {
+            const ups = items.filter((x) => num(x.pct) > 0).length;
+            const dns = items.filter((x) => num(x.pct) < 0).length;
+            const flt = Math.max(0, items.length - ups - dns);
+            const av = items.reduce((s0, x) => s0 + (isNum(x.pct) ? num(x.pct) : 0), 0) / items.length;
+            const avTxt = (av > 0 ? '+' : '') + av.toFixed(2) + '%';
+            sumEl.hidden = false;
+            sumEl.innerHTML = `<div class="w480-ss-sum-l"><b>${esc(T('ssSumLine', { u: ups, d: dns, a: avTxt }))}</b><span>${esc(T(mkt === 'kr' ? 'ssCapCountKr' : 'ssCapCountUs', { n: items.length }))}</span></div>`
+              + `<div class="w480-ss-sum-bar" role="img" aria-label="${esc(T('ssSumAria', { t: items.length, u: ups, d: dns }))}"><i class="u" style="width:${(ups / items.length * 100).toFixed(1)}%"></i><i class="f" style="width:${(flt / items.length * 100).toFixed(1)}%"></i><i class="d" style="flex:1"></i></div>`;
+          } else { sumEl.hidden = true; sumEl.innerHTML = ''; }
+        }
         let html = '';
         if (sort === 'tradingValue') {
-          html += `<div class="w480-ss-sec">${esc(T('ssTopVal'))}</div>` + items.slice(0, 10).map((r) => sectorItemHtml(mkt, r)).join('');
+          html += `<div class="w480-ss-sec">${esc(T('ssTopVal'))}</div>` + items.slice(0, 10).map((r, i) => sectorItemHtml(mkt, r, i + 1, totN)).join('');
         } else {
           const pool = big.length >= 12 ? big : items;
-          html += `<div class="w480-ss-sec">${esc(T('ssTop'))}</div>` + pool.slice(0, 5).map((r) => sectorItemHtml(mkt, r)).join('');
-          html += `<div class="w480-ss-sec">${esc(T('ssBottom'))}</div>` + pool.slice(-5).reverse().map((r) => sectorItemHtml(mkt, r)).join('');
+          const topA = pool.slice(0, 5), botA = pool.slice(-5).reverse();
+          html += `<div class="w480-ss-sec up">${esc(T('ssTopN', { n: topA.length }))}</div>` + topA.map((r, i) => sectorItemHtml(mkt, r, i + 1, totN)).join('');
+          html += `<div class="w480-ss-sec down">${esc(T('ssBottomN', { n: botA.length }))}</div>` + botA.map((r, i) => sectorItemHtml(mkt, r, i + 1, totN)).join('');
         }
         listEl.innerHTML = html;
         noteEl.textContent = d.phase === 'pre' ? T('ssPre') : ' ';
@@ -26777,7 +26810,7 @@ window.__ML_SVG = function (name, cls, size) {
   }
   function inboxMarkAllRead() { const a = inboxList(); if (!a.length) return; a.forEach((x) => { x.read = true; }); inboxSave(a); try { noticeSyncDots(); } catch (_) {} }
 
-  const HT = { cur: null, queue: [], paused: null, hideTmr: 0, watchTmr: 0 };
+  const HT = { cur: null, queue: [], paused: null, hideTmr: 0, watchTmr: 0, moved: false };
   function htOverlayOpen() {
     try {
       /* 로또·명언·모의투자·리포트·차트 상세·시트·도움말 등 — 열려 있으면 특급 속보는 자동 대기/숨김.
@@ -26814,6 +26847,29 @@ window.__ML_SVG = function (name, cls, size) {
     document.body.appendChild(host);
     const x = host.querySelector('.ht-x');
     if (x) x.addEventListener('click', (e) => { try { e.stopPropagation(); } catch (_) {} htDismissNow(); });
+    /* v4.12.50 · 🔔 특급 속보 토스트 탭 → 기사 상세 열기 (이전에는 토스트 본문에 클릭 핸들러가 없어 아무 반응 없었음)
+       · 스와이프로 날린 뒤에는 클릭 무시(HT.moved)
+       · link 가 있으면 앱 뉴스 기사 모달(openNewsArticle)을 띄우고, 없으면 🔔 알림함을 연다 */
+    host.addEventListener('click', (e) => {
+      if (e && e.target && e.target.closest && e.target.closest('.ht-x')) return;
+      if (HT.moved) { HT.moved = false; return; }
+      const cur = HT.cur;
+      if (!cur) return;
+      try {
+        const link = String(cur.link || '');
+        if (/^https?:\/\//.test(link) && typeof window.openNewsArticle === 'function') {
+          const full = String(cur.body || '');
+          const parts = full.split(' · ');
+          const src = parts.length > 1 ? parts[parts.length - 1] : '';
+          const title = parts.length > 1 ? parts.slice(0, -1).join(' · ') : full;
+          window.openNewsArticle(link, { link: link, title: title, src: src, ts: cur.at || Date.now(), cat: 'kr', desc: '' });
+          htDismissNow();
+          return;
+        }
+      } catch (_) {}
+      try { const ab = document.getElementById('alertBtn'); if (ab) ab.click(); } catch (_) {}
+      htDismissNow();
+    });
     htBindSwipe(host);
     return host;
   }
@@ -26821,13 +26877,14 @@ window.__ML_SVG = function (name, cls, size) {
     let sx = 0, sy = 0, dx = 0, dy = 0, drag = false, pid = null;
     host.addEventListener('pointerdown', (e) => {
       if (e.target && e.target.closest && e.target.closest('.ht-x')) return;
-      drag = true; pid = e.pointerId; sx = e.clientX; sy = e.clientY; dx = 0; dy = 0;
+      drag = true; pid = e.pointerId; sx = e.clientX; sy = e.clientY; dx = 0; dy = 0; HT.moved = false;
       host.style.transition = 'none';
       try { host.setPointerCapture(e.pointerId); } catch (_) {}
     });
     host.addEventListener('pointermove', (e) => {
       if (!drag || (pid !== null && e.pointerId !== pid)) return;
       dx = e.clientX - sx; dy = e.clientY - sy;
+      if (Math.abs(dx) > 7 || Math.abs(dy) > 7) HT.moved = true;
       if (Math.abs(dy) > Math.abs(dx) && dy > 0) return;   /* 아래로 미는 건 스크롤 양보 */
       host.style.transform = 'translate(' + dx.toFixed(1) + 'px,' + Math.min(0, dy).toFixed(1) + 'px) rotate(' + (dx / 32).toFixed(2) + 'deg)';
       host.style.opacity = String(Math.max(0.15, 1 - Math.max(Math.abs(dx) / 220, Math.max(0, -dy) / 120)));
@@ -29145,6 +29202,7 @@ window.__ML_SVG = function (name, cls, size) {
   function miniTrendChart(g, x, y, w, h, pts, opt) {
     opt = opt || {};
     const fut = !!opt.fut;
+    const compact = !!opt.compact;   /* v4.12.50 · 3열 미니 차트 — Y축 글씨·시각 눈금 최소화로 가로 폭을 살린다 */
     const minM = fut ? 8 * 60 + 45 : 9 * 60, maxM = fut ? 15 * 60 + 45 : 15 * 60 + 30;
     const ticks = fut ? [[525, '08:45', 'left'], [660, '11:00', 'center'], [780, '13:00', 'center'], [945, '15:45', 'right']]
       : [[540, '09:00', 'left'], [660, '11:00', 'center'], [780, '13:00', 'center'], [930, '15:30', 'right']];
@@ -29161,8 +29219,8 @@ window.__ML_SVG = function (name, cls, size) {
     /* v4.12.21 · 폰트는 앱 기본(FONT — Pretendard 우선) 그대로 */
     const yLabs = [axisTop, 0, -axisTop].map((v) => (v > 0 ? '+' : v < 0 ? '-' : '') + fmt(Math.round(Math.abs(v)), 0));
     g.font = '700 8.5px ' + FONT;
-    const labW = Math.max(...yLabs.map((t) => g.measureText(t).width));
-    const padL = Math.ceil(labW) + 6, padR = 0;
+    const labW = compact ? 0 : Math.max(...yLabs.map((t) => g.measureText(t).width));
+    const padL = compact ? 2 : Math.ceil(labW) + 6, padR = 0;
     const plotW = w - padL - padR, plotH = h - top - bottom, zero = top + plotH / 2;
     const yOf = (v) => zero - ((isNum(v) ? v : 0) / axisTop) * (plotH / 2 - 2);
     const xOf = (m) => padL + ((Math.max(minM, Math.min(maxM, m)) - minM) / (maxM - minM)) * plotW;
@@ -29173,19 +29231,20 @@ window.__ML_SVG = function (name, cls, size) {
       g.lineWidth = 1; g.setLineDash(v === 0 ? [] : [3, 3]);
       g.beginPath(); g.moveTo(x + padL, yy); g.lineTo(x + w - padR, yy); g.stroke();
       g.setLineDash([]);
-      g.fillStyle = '#6f7c92';
-      g.fillText(yLabs[vi], x, yy + 3);
+      if (!compact) { g.fillStyle = '#6f7c92'; g.fillText(yLabs[vi], x, yy + 3); }
     });
-    g.font = '700 8px ' + FONT; g.fillStyle = '#6f7c92';
-    ticks.forEach(([m, lb, al]) => {
+    g.font = (compact ? '700 7px ' : '700 8px ') + FONT; g.fillStyle = '#6f7c92';
+    ticks.forEach(([m, lb, al], ti) => {
       const tx = x + xOf(m);   /* v4.12.19 · x 오프셋 포함 — 15:30 세로선과 데이터 끝점 ● x 일치 */
       g.strokeStyle = 'rgba(148,163,184,.20)'; g.lineWidth = 1;
       g.beginPath(); g.moveTo(Math.round(tx) + 0.5, y + top); g.lineTo(Math.round(tx) + 0.5, y + h - bottom); g.stroke();
-      g.textAlign = al; g.fillText(lb, tx, y + h - 3);
+      if (!compact || ti === 0 || ti === ticks.length - 1) {
+        g.textAlign = compact ? (ti === 0 ? 'left' : 'right') : al; g.fillText(lb, tx, y + h - 3);
+      }
     });
     g.textAlign = 'left';
     [['p', cols.p], ['f', cols.f], ['o', cols.o]].forEach(([k, col]) => {
-      g.strokeStyle = col; g.lineWidth = 1.8; g.lineJoin = 'round'; g.lineCap = 'round';
+      g.strokeStyle = col; g.lineWidth = compact ? 1.4 : 1.8; g.lineJoin = 'round'; g.lineCap = 'round';
       g.beginPath();
       let started = false;
       list.forEach((q) => {
@@ -29247,10 +29306,12 @@ window.__ML_SVG = function (name, cls, size) {
      · 3단 차트: 1단 코스피(우측 상단 범례 1회) · 2단 코스닥 · 3단 코스피200 선물 (데이터 없으면 '데이터 준비 중' 1줄)
      ══════════════════════════════════════════════════════════════════ */
   function miniTrendCard(d) {
+    /* v4.12.50 · 📊 매매동향 공유 카드 — 가로 균형 고밀도 대시보드로 전면 리디자인
+       · 3시장 요약 한 줄 그리드(코스피 | 코스닥 | 코스피200 선물) — 세로 456px → 62px
+       · 거래대금 표 컴팩트 · 일별 거래대금 바 컴팩트(42px) · 시간대별 누적 순매수 선차트 3개를 한 줄 3열로
+       · 코스피200 선물 값이 주간장 / 야간선물 / 장마감 확정 중 무엇인지 기준 시각과 함께 한 줄 명시 */
     d = d || {};
     const W = 432, PAD = 22, L = PAD, R = W - PAD, inner = R - L;
-    const SEC = 24, DIVP = 14, BOXPX = 24, BOXPY = 18, GAP_IN = 5, ROW_GAP = 5;
-    const CH_H = 110, CHG = 18, CH_TITLE_GAP = 8, CH_NODATA_H = 24;
     const FF = FONT;
     const fnt = (w, s) => w + ' ' + s + 'px ' + FF;
     const mc = document.createElement('canvas').getContext('2d');
@@ -29278,18 +29339,17 @@ window.__ML_SVG = function (name, cls, size) {
     const sub = '(억원)' + (meta.length ? ' · ' + meta.join(' · ') : '');
     const rows = Array.isArray(d.rows) ? d.rows : [];
     const tv = Array.isArray(d.turnover) ? d.turnover.slice(0, 2) : [];
-    const selName = String(d.selName || '코스피');
     const note = '0선 위 + 순매수 · 아래 − 순매도. 개인 · 외국인 · 기관 순매수 금액이에요.';
     const footNote = 'market-live-trend';
     const cUp = '#ff6b7a', cDown = '#6aa8ff', cFlat = '#c9c1ad';
+    const mkCols = [['개인', '#FBBF24'], ['외국인', '#F6465D'], ['기관', '#38BDF8']];
 
-    /* ── 3단 선차트 데이터 — 코스피 · 코스닥 · 코스피200 선물 ── */
+    /* ── 3개 시간대별 누적 순매수 선차트 데이터 ── */
     const CH_DEFS = [['kospi', '코스피', false], ['kosdaq', '코스닥', false], ['fut', '코스피200 선물', true]];
     const chIn = d.charts || {};
     const chSrc = (key) => {
       if (Array.isArray(chIn)) { const f = chIn.find((x) => x && x.key === key); if (f) return f; }
       else if (chIn && chIn[key]) return chIn[key];
-      /* 구버전 payload(선택 시장 chart 하나) 호환 — 그 시장 자리에만 */
       if (d.chart && String(d.sel || 'kospi') === key) return d.chart;
       return null;
     };
@@ -29299,111 +29359,80 @@ window.__ML_SVG = function (name, cls, size) {
       return { key: key, name: String(src.name || nm2), fut: isFut, pts: pts };
     });
 
-    /* ── 헤더 계측 (브랜드 기준 y=38 · 제목 80 · 부제 102) ── */
-    const HDR_BRAND_Y = 38, HDR_TITLE_Y = 80, HDR_SUB_Y = 102;
+    const tvDaily = Array.isArray(d.tvDaily) ? d.tvDaily.filter((x) => x && /^\d{8}$/.test(String(x.d))) : [];
+    const tvHas = tvDaily.length >= 2;
+
+    /* ── 헤더 (컴팩트: 브랜드 34 · 제목 72 · 부제 92) ── */
+    const HDR_BRAND_Y = 34, HDR_TITLE_Y = 72, HDR_SUB_Y = 92;
     const timeTxt = kstStamp();
-    const subFit = fit(sub, inner, 11.5, 700, 8.5);
+    const subFit = fit(sub, inner, 11, 700, 8.5);
     const subInk = ink(700, subFit.size, subFit.text);
-    let yCur = HDR_SUB_Y + subInk.d;                 /* 헤더 끝(잉크 하단) */
+    let y = HDR_SUB_Y + subInk.d + 9;
 
-    /* ── 시장 3행 계측 — 이름·라벨·수치의 잉크 높이를 합쳐 행 블록 높이를 정한다 ── */
-    let na = 0, nd = 0, la = 0, ld = 0, va = 0, vd = 0;
-    rows.forEach((mr) => {
-      const i1 = ink(850, 15, (mr && mr.name) || ' ');
-      na = Math.max(na, i1.a); nd = Math.max(nd, i1.d);
-      const vv = Array.isArray(mr && mr.vals) ? mr.vals : [];
-      for (let j = 0; j < 3; j++) {
-        const li = ink(750, 11, (vv[j] && vv[j][0]) || ' ');
-        la = Math.max(la, li.a); ld = Math.max(ld, li.d);
-        const vi = ink(850, 15, (vv[j] && vv[j][1]) || ' ');
-        va = Math.max(va, vi.a); vd = Math.max(vd, vi.d);
+    /* ── ① 3시장 요약 한 줄 그리드 ── */
+    const GRID_TOP = y;
+    const colW = inner / 3;
+    const COLX = [L, L + colW, L + colW * 2];
+    const GRID_ROW = 15.5;
+    const maxVals = rows.length ? Math.max(...rows.map((r) => (Array.isArray(r && r.vals) ? r.vals.length : 3)), 0) : 3;
+    const gridH = 15 + Math.max(3, maxVals) * GRID_ROW + 2;
+    const gridBot = GRID_TOP + gridH;
+    /* 코스피200 선물 값의 기준(주간장/야간선물/장마감 확정 + 기준 시각) 한 줄 */
+    const futRow = rows.find((r) => r && /선물/.test(String(r.name || '')));
+    let futNoteTxt = '';
+    if (futRow) {
+      if (futRow.note) futNoteTxt = '코스피200 선물: ' + futRow.note;
+      else if (d.futNote) {
+        const fst = String(d.futBasis || '');
+        futNoteTxt = '코스피200 선물: ' + d.futNote + (d.futDt ? ' · ' + d.futDt + (fst && fst !== 'day_live' ? ' 기준' : '') : '');
       }
-    });
-    if (!rows.length) { na = 12; nd = 3; la = 9; ld = 2; va = 10; vd = 3; }
-    const rowBlockH = DIVP + (na + nd) + GAP_IN + (la + ld) + GAP_IN + (va + vd) + DIVP;
-    const firstD = yCur + DIVP;                      /* 첫 구분선: 부제 ink 하단 + 14 */
-    const rowsBot = firstD + rows.length * rowBlockH;
+    }
+    const fnFit = futNoteTxt ? fit(futNoteTxt, inner - 10, 8.9, 700, 7.4) : null;
+    const fnH = futNoteTxt ? 14 : 0;
 
-    /* ── 거래대금 5컬럼 표 계측 ── */
+    /* ── ② 거래대금 박스 (컴팩트) ── */
     const title0 = (tv[0] && tv[0].unitTitle) || '거래대금 (단위: 조원)';
     const chg0 = (tv[0] && tv[0].lblChg) || '등락';
     const tot0 = (tv[0] && tv[0].lblTot) || '통합';
-    const tvTitleFit = fit(title0, inner - BOXPX * 2 - 22, 11, 800, 8.5);
-    const rt = ink(800, tvTitleFit.size, tvTitleFit.text);
+    const tvTitleFit = fit(title0, inner - 44, 10, 800, 8.2);
     const heads = [chg0, (tv[0] && tv[0].lblKrx) || 'KRX', (tv[0] && tv[0].lblNxt) || 'NXT', tot0];
-    let ha = 0, hd = 0;
-    heads.forEach((s) => { const i = ink(750, 9.5, s); ha = Math.max(ha, i.a); hd = Math.max(hd, i.d); });
-    let ra = 0, rd = 0;
-    tv.forEach((r) => {
-      const cells = [[800, 12.5, (r && r.name) || ' '], [800, 11.5, (r && r.pct) || '–']];
-      if (r && r.krx) cells.push([800, 12.5, r.krx]);
-      if (r && r.nxt) cells.push([800, 12.5, r.nxt]);
-      if (r && r.tot) cells.push([850, 13, r.tot]);
-      cells.push([800, 12.5, '—']);
-      cells.forEach(([w0, s0, t0]) => { const i = ink(w0, s0, t0); ra = Math.max(ra, i.a); rd = Math.max(rd, i.d); });
-    });
-    if (!tv.length) { ra = 10; rd = 2; }
+    const BOXPX = 14, BOXPY = 8;
+    const boxH = tv.length ? (BOXPY + 10 + 4 + 9 + 3 + tv.length * 14 + 2 + BOXPY - 2) : 0;   /* ≈ 60 */
+    const boxTop = gridBot + fnH + (fnH ? 3 : 0) + 10;
 
-    const boxTop = rowsBot - DIVP + SEC;          /* 마지막 시장 행 잉크 하단 + 24 (섹션 간) — 구분선 뒤 14 를 이중으로 더하지 않는다 */
-    const bTitleTop = boxTop + BOXPY;
-    const bTitleBase = bTitleTop + rt.a, bTitleBot = bTitleBase + rt.d;
-    const HEAD_GAP = 8;
-    const bHeadTop = bTitleBot + HEAD_GAP;
-    const bHeadBase = bHeadTop + ha, bHeadBot = bHeadBase + hd;
-    const bRowBase = [];
-    let bCur = bHeadBot;
-    tv.forEach((r, i) => {
-      const top = bCur + (i === 0 ? HEAD_GAP : ROW_GAP);
-      const base = top + ra;
-      bRowBase.push(base); bCur = base + rd;
-    });
-    const boxBot = bCur + BOXPY;
-    const boxH = boxBot - boxTop;
+    /* ── ③ 일별 거래대금 바 (컴팩트) ── */
+    const TV_TITLE_H = 11, TV_GAP = 4, TV_CHART_H = 42, TV_WARN_H = 10;
+    const tvTop = boxTop + boxH + (boxH ? 10 : 0);
+    const tvH = tvHas ? (TV_TITLE_H + TV_GAP + TV_CHART_H + (d.tvDailyNxtOnly ? 0 : (d.tvDailyNxtOk ? 0 : TV_WARN_H))) : 0;
+    const tvBot = tvTop + tvH;
 
-    /* ── v4.12.30 · 일별 거래대금 막대 차트 계측 — 거래대금 박스 아래 · 3단 선차트 위 ── */
-    const tvDaily = Array.isArray(d.tvDaily) ? d.tvDaily.filter((x) => x && /^\d{8}$/.test(String(x.d))) : [];
-    const tvHas = tvDaily.length >= 2;
-    const TV_TITLE_H = 13, TV_GAP = 5, TV_CHART_H = 54, TV_WARN_H = 12;
-    const tvSecTop = boxBot + SEC;
-    const tvTitleBase = tvSecTop + TV_TITLE_H;
-    const tvChartTop = tvTitleBase + TV_GAP;
-    const tvH = tvHas ? (TV_TITLE_H + TV_GAP + TV_CHART_H + (d.tvDailyNxtOk ? 0 : TV_WARN_H)) : 0;
+    /* ── ④ 3열 미니 선차트 ── */
+    const chSecTop = tvBot + (tvH ? 10 : 0);
+    const CH_T_H = 11, CH_GAP = 4, CH_H = 54, COL_GAP = 8;
+    const cw = (inner - COL_GAP * 2) / 3;
+    const chTop = chSecTop + CH_T_H + CH_GAP;
+    const chBot = chTop + CH_H;
 
-    /* ── 3단 선차트 섹션 계측 — 각 단: 타이틀 + 차트(110) · 단 사이 18 대칭 ── */
-    let chCur = boxBot + SEC + (tvHas ? tvH + CHG : 0);
-    const chSecs = [];
-    charts.forEach((c, i) => {
-      const withLeg = i === 0;                     /* 미니 범례는 1단 타이틀 우측에 1회만 */
-      const tf2 = fit(c.name + ' · 오늘 시간대별 누적 순매수', inner - (withLeg ? 100 : 0), 11, 800, 8.5);
-      const cti = ink(800, tf2.size, tf2.text);
-      const tBase = chCur + cti.a, tBot = tBase + cti.d;
-      const has = c.pts.length >= 2;
-      const cTop = tBot + CH_TITLE_GAP;
-      const cBot = cTop + (has ? CH_H : CH_NODATA_H);
-      chSecs.push({ c: c, fit: tf2, base: tBase, top: cTop, bot: cBot, has: has, withLeg: withLeg });
-      chCur = cBot + CHG;
-    });
-    const chBot = chSecs[chSecs.length - 1].bot;
-
-    /* ── 안내문 계측 ── */
-    const nl = (note ? wrapLines(note, inner, 650, 11.5) : []).slice(0, 2);
-    const ni = ink(650, 11.5, nl[0] || ' ');
-    const noteTop = chBot + 12;
+    /* ── ⑤ 안내문 ── */
+    const nl = (note ? wrapLines(note, inner, 650, 10) : []).slice(0, 2);
+    const ni = ink(650, 10, nl[0] || ' ');
+    const noteTop = chBot + 9;
     const noteBase = noteTop + ni.a;
-    const noteBot = nl.length ? (noteBase + (nl.length - 1) * 17 + ni.d) : (chBot + 10);
+    const noteBot = nl.length ? (noteBase + (nl.length - 1) * 13 + ni.d) : (chBot + 8);
 
-    /* ── 푸터 — 구분선 위/아래 14 대칭 · 좌우 L/R ── */
+    /* ── 푸터 ── */
+    const DIVP = 12;
     const footLine = noteBot + DIVP;
     const fuI = ink(850, 13.5, '🌐 marketlive.kr');
     const footBase = footLine + DIVP + Math.max(13, fuI.a);
     const footBot = footBase + Math.max(3, fuI.d);
-    const H = Math.round(footBot + 33);             /* v4.12.45 · 위 여백 = 아래 여백 — 하단 검색 한 줄(9) 포함 */
+    const H = Math.round(footBot + 33);
 
     const { cv, g } = capBase(W, H);
     try { g.letterSpacing = '0px'; g.fontKerning = 'normal'; } catch (_) {}
     g.textBaseline = 'alphabetic';
 
-    /* 1) 브랜드 행 — L: 로고+브랜드 · R: 시각 */
+    /* 1) 브랜드 행 */
     mlMarkCanvas(g, L + 8, HDR_BRAND_Y - 5, 8.2, false);
     g.textAlign = 'left'; g.fillStyle = '#f2c45c'; g.font = fnt(850, 12.5);
     g.fillText(T('brand'), L + 22, HDR_BRAND_Y);
@@ -29411,8 +29440,8 @@ window.__ML_SVG = function (name, cls, size) {
     g.fillText(timeTxt, R, HDR_BRAND_Y);
     g.textAlign = 'left';
 
-    /* 2) 골드 제목 + 부제 — L */
-    const tf = fit(icon + ' ' + title, inner - 6, 25, 900, 14);
+    /* 2) 골드 제목 + 부제 */
+    const tf = fit(icon + ' ' + title, inner - 6, 23, 900, 14);
     const tg = g.createLinearGradient(L, HDR_TITLE_Y - tf.size, L + 260, HDR_TITLE_Y + 4);
     tg.addColorStop(0, '#fff4d6'); tg.addColorStop(0.55, '#f5c451'); tg.addColorStop(1, '#d99a2b');
     g.fillStyle = tg; g.font = fnt(900, tf.size);
@@ -29420,130 +29449,114 @@ window.__ML_SVG = function (name, cls, size) {
     g.fillStyle = '#b9ad93'; g.font = fnt(700, subFit.size);
     g.fillText(subFit.text, L, HDR_SUB_Y);
 
-    /* 3) 시장 3행 — L: 시장명 · 3열은 L~R 3등분 지점 left 고정 · 구분선 위/아래 14 대칭 */
-    const mkCols = [['개인', '#FBBF24'], ['외국인', '#F6465D'], ['기관', '#38BDF8']];
-    const col3 = [L, L + inner / 3, L + inner * 2 / 3];
-    let D = firstD;
-    for (let i = 0; i < rows.length; i++) {
-      const mr = rows[i] || {};
-      g.strokeStyle = 'rgba(245,196,81,0.14)'; g.lineWidth = 1;
-      g.beginPath(); g.moveTo(L, D); g.lineTo(R, D); g.stroke();
-      const nameBase = D + DIVP + na;
-      const labBase = nameBase + nd + GAP_IN + la;
-      const valBase = labBase + ld + GAP_IN + va;
-      const nm = fit(String(mr.name || ''), inner / 3 - 8, 15, 850, 9);
+    /* 3) 3시장 요약 그리드 — 각 열: 시장명 + 개인/외국인/기관 3줄(라벨 왼쪽 색 · 값 오른쪽) */
+    for (let i = 0; i < 3; i++) {
+      const r = rows[i] || null;
+      const cx0 = COLX[i];
+      if (i > 0) { g.strokeStyle = 'rgba(245,196,81,0.14)'; g.lineWidth = 1; g.beginPath(); g.moveTo(Math.round(cx0 - 4) + 0.5, GRID_TOP + 1); g.lineTo(Math.round(cx0 - 4) + 0.5, gridBot - 3); g.stroke(); }
+      if (!r) continue;
+      const nm = fit(String(r.name || ''), colW - 8, 12, 850, 8.5);
       g.textAlign = 'left'; g.fillStyle = '#ffe7b0'; g.font = fnt(850, nm.size);
-      g.fillText(nm.text, L, nameBase);
-      const vals = Array.isArray(mr.vals) ? mr.vals : [];
+      g.fillText(nm.text, cx0, GRID_TOP + 11);
+      const vals = Array.isArray(r.vals) ? r.vals : [];
       for (let j = 0; j < 3; j++) {
-        const cx = col3[j];
+        const ry = GRID_TOP + 11 + (j + 1) * GRID_ROW;
         const lb = String((vals[j] && vals[j][0]) || mkCols[j][0]);
-        const tv2 = String((vals[j] && vals[j][1]) || '–');
-        g.font = fnt(750, 11); g.fillStyle = mkCols[j][1];
-        g.fillText(lb, cx, labBase);
-        const vf2 = fit(tv2, inner / 3 - 8, 15, 850, 9);
-        g.font = fnt(850, vf2.size);
-        const s2 = tv2.trim();
+        const tval = String((vals[j] && vals[j][1]) || '–');
+        g.textAlign = 'left'; g.font = fnt(750, 9.2); g.fillStyle = mkCols[j][1];
+        g.fillText(lb, cx0, ry);
+        const vf = fit(tval, colW - 34, 11.5, 850, 8.2);
+        g.textAlign = 'right'; g.font = fnt(850, vf.size);
+        const s2 = tval.trim();
         g.fillStyle = s2.startsWith('-') ? cDown : (s2.startsWith('+') ? cUp : '#f7efdd');
-        g.fillText(vf2.text, cx, valBase);
+        g.fillText(vf.text, cx0 + colW - 7, ry);
       }
-      D += rowBlockH;
+    }
+    g.textAlign = 'left';
+
+    /* 3-b) 코스피200 선물(야선) 값 기준 한 줄 — 주간장 / 야간선물 / 장마감 확정 + 기준 시각 */
+    if (fnFit) {
+      const fy = gridBot + 9;
+      g.font = fnt(700, fnFit.size); g.fillStyle = '#e3c47e'; g.textAlign = 'left';
+      g.fillText('🌙 ' + fnFit.text, L, fy);
     }
 
-    /* 4) 거래대금 박스 — 외곽 L~R · 내부 좌우 24 대칭 · 등간격 5컬럼 표 */
+    /* 4) 거래대금 박스 (컴팩트 표) */
     if (tv.length) {
-      capRound(g, L + 0.5, boxTop + 0.5, inner - 1, boxH - 1, 10);
+      capRound(g, L + 0.5, boxTop + 0.5, inner - 1, boxH - 1, 9);
       g.fillStyle = 'rgba(245,196,81,0.07)'; g.fill();
       g.strokeStyle = 'rgba(245,196,81,0.30)'; g.lineWidth = 1; g.stroke();
-      /* 골드 3바 마크 + 타이틀 */
-      [3.0, 5.4, 8.0].forEach((bh, bi) => {
-        capRound(g, L + BOXPX + bi * 4.3, bTitleBase + 2 - bh, 2.7, bh, 1.2);
+      const bTitleBase = boxTop + BOXPY + 9;
+      [2.6, 4.6, 6.8].forEach((bh, bi) => {
+        capRound(g, L + BOXPX + bi * 3.8, bTitleBase + 1 - bh, 2.4, bh, 1.1);
         g.fillStyle = '#f5c451'; g.fill();
       });
       g.textAlign = 'left'; g.fillStyle = '#e3c47e'; g.font = fnt(800, tvTitleFit.size);
-      g.fillText(tvTitleFit.text, L + BOXPX + 18, bTitleBase);
-      /* 5컬럼: col0 이름(left) · col1~4 우측 정렬 — 컬럼 폭 (R-L-2*24)/5 = 68 */
+      g.fillText(tvTitleFit.text, L + BOXPX + 16, bTitleBase);
       const x0 = L + BOXPX;
-      const colW = (inner - BOXPX * 2) / 5;
-      const anchors = [x0 + colW * 2, x0 + colW * 3, x0 + colW * 4, x0 + colW * 5];
-      g.textAlign = 'right'; g.font = fnt(750, 9.5);
-      heads.forEach((s, k) => { g.fillStyle = k === 3 ? '#e3c47e' : '#8a7a57'; g.fillText(s, anchors[k], bHeadBase); });
+      const cW = (inner - BOXPX * 2) / 5;
+      const anchors = [x0 + cW * 2, x0 + cW * 3, x0 + cW * 4, x0 + cW * 5];
+      const hBase = bTitleBase + 11;
+      g.textAlign = 'right'; g.font = fnt(750, 8.4);
+      heads.forEach((s, k) => { g.fillStyle = k === 3 ? '#e3c47e' : '#8a7a57'; g.fillText(s, anchors[k], hBase); });
       tv.forEach((r, i) => {
-        const ry = bRowBase[i];
-        const nf = fit(String((r && r.name) || ''), colW - 4, 12.5, 800, 8.5);
+        const ry = hBase + 13 + i * 14;
+        const nf = fit(String((r && r.name) || ''), cW - 4, 11, 800, 8.2);
         g.textAlign = 'left'; g.fillStyle = '#ffe7b0'; g.font = fnt(800, nf.size);
         g.fillText(nf.text, x0, ry);
         g.textAlign = 'right';
         const pc = String((r && r.pct) || '–');
-        const pf = fit(pc, colW - 4, 11.5, 800, 8.5);
+        const pf = fit(pc, cW - 4, 10.2, 800, 8);
         g.font = fnt(800, pf.size);
         g.fillStyle = r && r.cls === 'up' ? cUp : (r && r.cls === 'down' ? cDown : cFlat);
         g.fillText(pf.text, anchors[0], ry);
         const k1 = String((r && r.krx) || ''), k2 = String((r && r.nxt) || ''), k3 = String((r && r.tot) || '');
-        const f1 = fit(k1 || '—', colW - 4, 12.5, 800, 8.5);
-        g.font = fnt(800, f1.size);
-        g.fillStyle = k1 ? '#f7efdd' : '#6f6148'; g.fillText(f1.text, anchors[1], ry);
-        const f2 = fit(k2 || '—', colW - 4, 12.5, 800, 8.5);
-        g.font = fnt(800, f2.size);
-        g.fillStyle = k2 ? '#f7efdd' : '#6f6148'; g.fillText(f2.text, anchors[2], ry);
-        const f3 = fit(k3 || '—', colW - 4, 13, 850, 8.5);
-        g.font = fnt(850, f3.size);
-        g.fillStyle = k3 ? '#f1c45a' : '#6f6148'; g.fillText(f3.text, anchors[3], ry);
+        const f1 = fit(k1 || '—', cW - 4, 11, 800, 8.2); g.font = fnt(800, f1.size); g.fillStyle = k1 ? '#f7efdd' : '#6f6148'; g.fillText(f1.text, anchors[1], ry);
+        const f2 = fit(k2 || '—', cW - 4, 11, 800, 8.2); g.font = fnt(800, f2.size); g.fillStyle = k2 ? '#f7efdd' : '#6f6148'; g.fillText(f2.text, anchors[2], ry);
+        const f3 = fit(k3 || '—', cW - 4, 11.6, 850, 8.2); g.font = fnt(850, f3.size); g.fillStyle = k3 ? '#f1c45a' : '#6f6148'; g.fillText(f3.text, anchors[3], ry);
         g.textAlign = 'left';
       });
     }
 
-    /* 4-b) v4.12.30 · 일별 거래대금 막대 차트 — 거래대금 박스 바로 아래 · KRX + NXT 스택 ── */
+    /* 5) 일별 거래대금 막대 (컴팩트 42px) */
     if (tvHas) {
-      g.textAlign = 'left'; g.fillStyle = '#ffe7b0'; g.font = fnt(800, 11);
-      g.fillText('일별 거래대금 · 최근 ' + tvDaily.length + '거래일', L, tvTitleBase);
-      /* 범례 — R 우측 */
+      const ttlBase = tvTop + TV_TITLE_H;
+      g.textAlign = 'left'; g.fillStyle = '#ffe7b0'; g.font = fnt(800, 10);
+      g.fillText('일별 거래대금 · 최근 ' + tvDaily.length + '거래일', L, ttlBase);
       let lgX = R;
-      g.textAlign = 'right'; g.font = fnt(700, 8.5);
+      g.textAlign = 'right'; g.font = fnt(700, 8);
       [['NXT', '#a78bfa'], ['KRX', '#f5c451']].forEach(([lb, col]) => {
-        g.fillStyle = '#a89b7f'; g.fillText(lb, lgX, tvTitleBase);
+        g.fillStyle = '#a89b7f'; g.fillText(lb, lgX, ttlBase);
         lgX -= g.measureText(lb).width + 4;
-        g.beginPath(); g.fillStyle = col; g.arc(lgX - 3, tvTitleBase - 3, 3, 0, Math.PI * 2); g.fill();
-        lgX -= 14;
+        g.beginPath(); g.fillStyle = col; g.arc(lgX - 3, ttlBase - 3, 2.6, 0, Math.PI * 2); g.fill();
+        lgX -= 12;
       });
       g.textAlign = 'left';
-      miniTvDailyChart(g, L, tvChartTop, inner, TV_CHART_H, tvDaily);
+      miniTvDailyChart(g, L, tvTop + TV_TITLE_H + TV_GAP, inner, TV_CHART_H, tvDaily);
       if (!d.tvDailyNxtOk) {
-        g.fillStyle = '#8a7a57'; g.font = fnt(650, 9);
-        g.fillText('NXT 일별 기록 없음 · 오늘만 반영', L, tvChartTop + TV_CHART_H + 10);
+        g.fillStyle = '#8a7a57'; g.font = fnt(650, 8.2);
+        g.fillText('NXT 일별 기록 없음 · 오늘만 반영', L, tvTop + TV_TITLE_H + TV_GAP + TV_CHART_H + 9);
       }
     }
 
-    /* 5) 3단 선차트 — 1단 코스피(타이틀 L ↔ 범례 R) · 2단 코스닥 · 3단 코스피200 선물 · 단 사이 18 */
-    chSecs.forEach((s) => {
-      g.textAlign = 'left'; g.fillStyle = '#ffe7b0'; g.font = fnt(800, s.fit.size);
-      g.fillText(s.fit.text, L, s.base);
-      if (s.withLeg) {
-        let lgX = R;
-        g.textAlign = 'right'; g.font = fnt(700, 8.5);
-        [['기관', '#38BDF8'], ['외국인', '#F6465D'], ['개인', '#FBBF24']].forEach(([lb, col]) => {
-          g.fillStyle = '#a89b7f'; g.fillText(lb, lgX, s.base);
-          lgX -= g.measureText(lb).width + 4;
-          g.beginPath(); g.fillStyle = col; g.arc(lgX - 3, s.base - 3, 3, 0, Math.PI * 2); g.fill();
-          lgX -= 14;
-        });
-        g.textAlign = 'left';
-      }
-      if (s.has) {
-        miniTrendChart(g, L, s.top, inner, CH_H, s.c.pts, { fut: s.c.fut });
-      } else {
-        g.textAlign = 'left'; g.fillStyle = '#8a7a57'; g.font = fnt(650, 11);
-        g.fillText('데이터 준비 중', L, s.top + 12);
-      }
+    /* 6) 3열 미니 선차트 — 제목(짧게) + 컴팩트 축(라벨 생략) */
+    charts.forEach((c, i) => {
+      const cx0 = COLX[i];
+      const shortNm = c.key === 'kospi' ? '코스피' : c.key === 'kosdaq' ? '코스닥' : '코스피200 선물';
+      const ttl = fit(shortNm, cw - 2, 9.4, 800, 7.6);
+      g.textAlign = 'left'; g.fillStyle = '#ffe7b0'; g.font = fnt(800, ttl.size);
+      g.fillText(ttl.text, cx0, chSecTop + CH_T_H - 1);
+      if (c.pts.length >= 2) miniTrendChart(g, cx0, chTop, cw, CH_H, c.pts, { fut: c.fut, compact: true });
+      else { g.textAlign = 'left'; g.fillStyle = '#8a7a57'; g.font = fnt(650, 9); g.fillText('데이터 준비 중', cx0, chTop + 24); }
     });
 
-    /* 6) 안내문 — L */
+    /* 7) 안내문 */
     if (nl.length) {
-      g.fillStyle = '#b9ad93'; g.textAlign = 'left'; g.font = fnt(650, 11.5);
-      nl.forEach((ln, i) => g.fillText(ln, L, noteBase + i * 17));
+      g.fillStyle = '#b9ad93'; g.textAlign = 'left'; g.font = fnt(650, 10);
+      nl.forEach((ln, i) => g.fillText(ln, L, noteBase + i * 13));
     }
 
-    /* 7) 푸터 — 구분선 L~R · 브랜드 L ↔ marketlive.kr R */
+    /* 8) 푸터 */
     g.strokeStyle = 'rgba(245,196,81,0.18)'; g.lineWidth = 1;
     g.beginPath(); g.moveTo(L, footLine); g.lineTo(R, footLine); g.stroke();
     mlMarkCanvas(g, L + 8, footBase - 5, 8.0, false);
@@ -29555,13 +29568,12 @@ window.__ML_SVG = function (name, cls, size) {
     const uw = g.measureText(url).width;
     g.strokeStyle = 'rgba(96,165,250,.9)'; g.lineWidth = 1.1;
     g.beginPath(); g.moveTo(R - uw, footBase + 3.5); g.lineTo(R, footBase + 3.5); g.stroke();
-    /* v4.12.45 · 구글·다음 검색 유도 한 줄 — 정중앙 */
     capSearchPrompt(g, W / 2, footBase + 15, 9.4, inner);
     g.textAlign = 'left';
 
     const name = footNote + '-' + kstYmdCompact() + '-' + kstHM().replace(':', '') + '.png';
     const lines = [icon + ' ' + title + ' · ' + sub];
-    rows.forEach((mr) => lines.push((mr.name || '') + ' ' + (mr.date || '') + ' — ' + (mr.vals || []).map((x) => x[0] + ' ' + x[1]).join(' · ')));
+    rows.forEach((mr) => lines.push((mr.name || '') + ' ' + (mr.date || '') + ' — ' + (mr.vals || []).map((x) => x[0] + ' ' + x[1]).join(' · ') + (mr.note ? ' (' + mr.note + ')' : '')));
     tv.forEach((r) => lines.push(String(r.name || '') + ' ' + String(r.pct || '') + ' — ' + String(r.txt || '')));
     charts.forEach((c) => lines.push(c.name + ' · 오늘 시간대별 누적 순매수 ' + (c.pts.length >= 2 ? c.pts.length + '개 구간' : '데이터 준비 중')));
     if (tvHas) {

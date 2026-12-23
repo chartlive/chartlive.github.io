@@ -76,6 +76,47 @@
 ![v4.12.42 라이브 — 🎅 홈 AI 증시비서 산타룩 루나 (키잉 알파구멍 수정본 · 가슴·퍼 껌뻑임 0 · 390×844)](screenshots/v41242-live-home-santa.png)
 ![v4.12.42 로컬 — 업비트·바이낸스·워커·WS 전부 차단(강제 429) 모의: DEMO 0 · '시세 재연결 중' 오버레이 · 가짜 손익 보호](screenshots/v41242-local-coin-reconnect.png)
 
+## v4.12.50 🛠️ 핵심버그·뒤로가기 스택·캡처·차트·스크롤·번역·섹터 (2026-12-24 · 워커 v1.10.8 · sw ml-v4.12.50)
+
+![v4.12.50 캡처 — 📊 실시간 투자자 매매동향 고밀도 대시보드(1080×1260 · 기존 ~2700px의 절반) · 3시장 한 줄 그리드 · 코스피200 선물 기준 한 줄(야간장 마감 · 주간장 마감 기준 · 12.23 15:45)](screenshots/v41250-live-cap-flow.png)
+![v4.12.50 캡처 — 더보기 조건별 공유 카드: 코스닥 · 거래대금순 상위 16종목(선택한 조건만 꽉 차게 · 1050×2298)](screenshots/v41250-live-cap-more-kosdaq.png)
+![v4.12.50 차트 — POC 97,190 라벨을 캔들 위가 아니라 우측 가격축 알약 배지로(현재가 배지와 15px 충돌 오프셋 · 캔들 가림 0)](screenshots/v41250-live-chart-labels.png)
+![v4.12.50 모의투자 — 20× 선택 · 예상 청산가 갱신 · 가용 현금 0원이면 '가용 현금 0원 · 보유 포지션 정리(청산) 또는 리필 후 이용'으로 정확히 안내](screenshots/v41250-live-paper-lev.png)
+![v4.12.50 섹터 카드 개선 — 상승/하락 요약 바 · ▲ 상승 상위 5 / ▼ 하락 하위 5 · 상승/하락 비중 막대 · '78개 중 N위' 순위 표기 · › 관련주 힌트](screenshots/v41250-live-sector.png)
+
+사용자 원문 12건(2026-12-24 새벽) — "특급 속보 눌러도 안 열림 · 카톡 뉴스 뒤로가기 시 사이트 종료 · 더보기→캡처/로또→QR 뒤로가기 스택 · 번역 너무 느림 · 더보기 전/후 캡처 분리 · 캡처 이미지 저장이 공유가 뜸 · 매매동향 캡처 한눈에 리디자인+야선 표기 · 차트 숫자 가림 · 새벽 코스피선물 마지막 봉 널뛰기 · 모의투자 배율↔증거금 · 내부 스크롤 끝단 페이지 스크롤 · 섹터 개선". 메타버스(트레이딩룸 3D/말풍선)와 로또 D1 당첨 집계는 제외(다음 v4.12.51).
+
+- **① 🔔 특급 속보 토스트 탭 → 기사 상세** (`v480_widgets.js` `htEnsure`)
+  - 원인: 토스트 본문에 **클릭 핸들러가 없었다** (✕ 닫기 · 스와이프만 바인딩). → `host.click`에서 `cur.link`가 있으면 `openNewsArticle(link, seed)`로 기사 모달(`#artModal`)을 열고 `htDismissNow()`. 스와이프(HT.moved) 뒤에는 무시 · 링크 없으면 🔔 알림함.
+- **② 🧱 통합 LIFO 뒤로가기 스택 + 카톡 뉴스 딥링크** (`app.js` `ML_OV` · `mlOverlayTokens` · `mlOverlayStack` · `closeTopOverlay` · `BACK_GUARD` · `styles.css`)
+  - 원인 A: 카톡 딥링크(`?nav=news&article=`)는 **뉴스창 열기 전 boot 가드 1칸뿐**이라 뒤로가기 1번에 그 1칸을 소비하며 문서 밖(=사이트 전체 종료)으로 나갔다. → `backGuardInit`에서 `BACK_GUARD.deepArticle`이면 **base 홈 엔트리 `replaceState('/')` + 뉴스창 `pushState('?…&article=…#news-ov')`**. 뒤로가기 1번에 뉴스창만 닫히고 `marketlive.kr` 화면 유지(로컬 실측: 히스토리 len 3 · idx 1 · 뒤로가기 후 artModal 닫힘 · path `/` 생존).
+  - 원인 B: `closeTopOverlay()`가 **고정 우선순위**라 겹친 창에서 뒤의 창이 먼저 닫혔고, `#capModal`(z90)이 `.w480-modal-wrap`(z120) **아래**여서 더보기 모달 안 캡처가 뒤에 깔렸다. → 그려진 창을 `MutationObserver`로 감지해 **열린 순번(ord)**을 붙이는 단일 LIFO 스택(도움말 · 로또/QR/공유/고정수 · 명언/공유 · 모투/검색/공유/전체화면 · 위젯 모달(복수) · 3D/미니게임/아바타 · 청산 히트맵 · 알림함 설정 · 캡처 · 리포트 · 캘린더 · DRAM · 기사 · 문서 · 범용 모달 · 종목 상세 · 날씨/한강/용어사전). `closeTopOverlay()`는 **스택의 마지막 1개만** 닫고 `backGuardNeed() = 1 + 스택 길이 + (홈 아닌 탭)`으로 겹친 만큼 가드를 쌓는다. `#capBack/#capModal` z-index **300/301**(모든 모달·전체화면 위).
+  - 검증: 더보기 섹터 모달 → 📷 캡처 → 뒤로가기 1번=캡처만 닫힘(모달 유지) · 2번=모달 닫힘. 로또 → QR 카메라 → 1번=QR만 닫힘(로또 유지) · 2번=로또 닫힘. (로또 `isQrOpen/closeQr/isSubOpen/closeSub`, 명언·모투 `isSubOpen/closeSub` API 추가.)
+- **③ 🌐 기사 번역 속도 (실측 7.7s → 1~3s)** (`app.js` · `worker/index.js` v1.10.8)
+  - 원인: 워커 egress가 구글 gtx에 429를 맞으면 **3초 대기 후 재시도 → 그다음 Workers AI(m2m100)를 문단마다 순차 호출**(8문단이면 1~2초×8) → 실측 7.74s. 그리고 번역 캐시가 Edge 1시간뿐이라 다른 문단/사용자에선 반복 계산.
+  - 워커: gtx는 1회만(429면 이 isolate에서 **5분 스킵**) → **Workers AI 문단 병렬(`Promise.all`)** 과 clients5 를 **동시 레이스**로 먼저 오는 쪽 채택 · **D1 `translate_cache` 7일 캐시**(성공분만 · Edge 캐시보다 먼저 조회) · 응답 `cache-control`.
+  - 앱: **기기 캐시(localStorage `ml.tr.cache.v2`)** · 영문 기사 본문이 받아지면 **백그라운드 미리번역** → 누를 때 즉시 · 클라이언트 폴백은 **gtx 배치 1회(줄바꿈 구분)** + 실패 문단만 MyMemory 병렬 · 타임아웃 20s→12s.
+  - 라이브 실측: 새 문장 계산 **2.15s**(이전 7.74s) · 같은 문장 재호출 **0.19s** · 클라이언트 배치 폴백 0.06~1.25s.
+- **④ 📷 모든 캡처 '이미지 저장' = 직접 다운로드** (`app.js` `capSave` · `capDirectDownload`)
+  - 원인: `capSave()`가 인앱/설치앱에서 `navigator.share({files})`를 먼저 띄웠다 → "저장 눌렀는데 공유가 뜸". → **공유 시트 분기 완전 제거**, `dataUrl` 우선 + `<a download>`(Blob URL 폴백) 직다운로드만. `공유하기`(capShare)·`이미지 복사`는 유지. 로컬 실측: 클릭 즉시 `market-live-sector-kr-*.png` 다운로드 · `navigator.share` 호출 0.
+- **⑤ 📊 매매동향 캡처 리디자인 + 더보기 조건별 캡처** (`v480_widgets.js` `miniTrendCard`/`miniTrendChart(compact)` · `app.js` `capListCard`·`capStkViewImage`·`capEtfViewImage`·`capCoinViewImage`·`capShortTabImage`)
+  - 1080×**1260**(기존 ~2700): 3시장 한 줄 그리드(코스피 | 코스닥 | 코스피200 선물) + 거래대금 컴팩트 표 + 일별 막대 42px + 미니 선차트 3열(compact) + 안내 2줄.
+  - **코스피200 선물 값 기준**을 카드·앱 UI 양쪽에 명시: `day_live` 주간장 실시간 / `night_live` 야간선물 · 주간장 마감 기준 / `day_close` 주간장 마감 확정 / `night_close` 야간장 마감 · 주간장 마감 기준 + `12.23 주간장 마감(15:45)` 기준 시각.
+  - 더보기(시장 탭) 캡처 = 지금 고른 조건 그대로: 주식(국장/미장 · 탭 · 시총/거래대금/상승/하락 · 검색) / ETF(탭·정렬·검색) / 코인(정렬·검색) / 공매도(시장·대금/비중/거래량순) → `capListCard` 16~20행. 예: 코스닥+거래대금순 → `market-live-stk-KR-kosdaq-value-*.png` 상위 16종목(거래대금·시총·현재가·등락률). 홈(더보기 전)은 기존 요약 캡처 유지.
+- **⑥ 📈 차트 숫자 가림 해결** (`app.js` `paintProfile` · `drawChart` · `refAxisTags`)
+  - 원인: POC 라벨을 차트 안 우측(`padL+plotW-tw-6`)에, 전일 라벨을 좌상단(`padL+2`)에 그려 캔들/매물대 위에 겹쳤다. → 두 라벨을 **우측 가격축 알약 배지**로 이동 · 현재가 배지와 15px 이내면 위/아래로 비켜(클램프) · 배지 폭에 맞춰 `padR` 최대 108. 실측: `POC 97,190` x=292/336(우측 축) · 캔들 영역 기록 0.
+- **⑦ 🌙 새벽 코스피200 선물 마지막 봉 널뛰기** (`app.js` `futSessionStateApp`·`futSessActive`·`maybeLiveTick` · `worker/index.js` `minuteChart`)
+  - 원인: 프론트 세션 분류가 06:00~08:45을 `day`로 봐서 **직전 야간장(06:00 종료) 대신 어제 주간장 차트**를 불러왔고, 실시간 틱이 세션 무관하게 마지막 봉 고/저/종에 덮여(802.7 vs 790.2) 널뛰었다. → 워커 `futSessionState`와 같은 4국면(`day_live 08:45–15:45` / `night_live 18:00–06:00` / `day_close` / `night_close`)로 정렬 — **06:00~08:45=night**. `maybeLiveTick`에 차트 세션(`futSessActive`) vs 시세 세션(`q.sess`) 불일치 차단 + **이상치 틱 가드(선물 2% · 그 밖 5%)** · 새 봉 구간이면 조용한 새로고침. 워커 `/kis/chart` 마지막 봉이 직전 봉 대비 5% 넘게 튀면 버림. 라이브 실측: 새벽 차트 마지막 봉 점프 <5%.
+- **⑧ 🎮 모의투자 배율↔증거금** (`ml_paper_trade.js` v1.6.1 · `coinMarginErr`·`updateOrderPanel`·`openCoin`·`placeCoinLimit`)
+  - 계산식은 원래 맞았다: `증거금 = 가용 현금 × 비중%` · `총 포지션 = 증거금 × 배율` · `수량 = 총 포지션 ÷ 가격` (수수료 없음). **버그는 안내 문구** — 첫 주문으로 가용 현금이 0이 되면 배율을 올려도 "주문가능 현금이 없어요"만 뜨거나 증거금 부족과 구분이 안 됐다.
+  - 수정: 일봉(1차) `가용 현금 0원 · 보유 포지션 정리(청산) 또는 리필 후 이용할 수 있어요` / `가용 현금 1만 원 미만` / `필요 증거금 X (비중 N%) · 최소 1만 원 미만` / 정상 `필요 증거금 X (가용 현금의 N%) · M× → 총 포지션 Y · 가용 현금 Z`. 배율 변경 즉시(재계산) 예상 청산가·총 포지션·문구 갱신 · `#mlpCoinSum` dataset(`margin/lev/notional/cash`). 실측: 1×→20× 증거금 25,000,000원 동일 · 총 포지션 25M→500M · 가용 0원 안내 정확.
+- **⑨ 🖱️ 내부 스크롤 끝단 → 페이지 스크롤 체이닝** (`v480_widgets.css`·`styles.css`·`ml_*_game.js`)
+  - 청산맵 강제청산목록 `.w480-liq-feed`를 비롯해 `overscroll-behavior:contain`이 걸려 있던 내부 스크롤(캡처 모달 · 시트 · 도움말 · 로또/명언/모투 본문 · v483 리포트 · `.w480-log/pl-list/al-ilist/rk100-list/ssx-list/thx-list/mon-list/luna-log/wxcard/glocard` 등)을 **`auto`** 로 전환 → 끝에 닿으면 바깥(`#main`)으로 이어 스크롤. 차트 핀치·십자가(`touch-action:none`)와 3D 조이스틱은 그대로 보호. `#main` `overscroll-behavior-y:auto`.
+- **⑩ 🏭 섹터 개선** (`v480_widgets.js` `mountSectorStrength`·`sectorItemHtml` · `v480_widgets.css`)
+  - 상단에 **상승/하락 요약 바**(`상승 64 · 하락 14 · 평균 +1.42%` · 78개 업종 · 비중 막대) 추가 · 섹션 제목 `▲ 상승 상위 5` / `▼ 하락 상위 5` 색 구분 · 줄 번호는 섹션 안 순서(배지)로 바꾸고 실제 순위는 `상승 7 · 하락 0 · 78개 중 1위`로 명확히(기존 1,2,3,4,6 건너뜀 혼란 해소) · **상승/하락 비중 미니 막대**(빨강/파랑) · 이름 옆 `›`로 "누르면 관련주 전체"임을 표시. 업종 78 + 테마 264 데이터·관련주 클릭→상세 연결 유지.
+- **버전**: `app.js v4.12.50` · `v480_widgets 4.12.50` · `v483_report 4.12.50` · `ml_paper_trade 1.6.1` · `ml_lotto_game 1.0.1` · `ml_quote_game 2.0.1` · **워커 v1.10.8(site 4.12.50)** · `sw.js ml-v4.12.50` · `?v=4.12.50`(index·en/ja/zh·SEO 6장·manifest·manifest.webmanifest) · i18n 키 추가(확정/시간/야간선물 시간/주간장 마감 확정/야간선물 마감 확정 · ssSumLine/ssRankOf/ssTopN/ssBottomN/ssSumAria).
+- **검증** (`tests/verify_v41250.py`): 로컬 **33/33 PASS** · 라이브 **LIVE_PLACEHOLDER** · 리포트 `v41250-local-report.json` / `v41250-live-report.json` · 스크린샷 `screenshots/v41250-live-*.png` 5장. 남은 한계: 장전/주말 시간대엔 매매동향 시간대별 선이 아직 없어 카드에 `데이터 준비 중`으로 표시(장 시작 후 5분 단위 자동 누적) · 번역은 무료 경로(구글 429 시 Workers AI m2m100)라 품질이 구글보다 낮을 수 있음.
+
 ## v4.12.49 🚀 3대장 풀세트 — 홈 3단계 반응형(폰 1열 · 폴드 2열 · PC 3열 1440px) · 히트맵 2트랙(8초 가격 덧칠) · 모의투자 v1.6.0 UI 대다이어트 · [추가] 차트 십자가 바깥 터치 해제 · 로또 게이지 추첨 완료 후 차감 (2026-12-23 · 워커 v1.10.7 · sw ml-v4.12.49)
 
 ![v4.12.49 라이브 — 📖 폴드 840px 2열 대시보드: 시황 리포트 | AI 루나(우측에 추천 질문 칩·입력창) 2열 나란히 · 24H 풀폭 · 아래 2열 짝 배치 · 좌우 14px 여백만(찌그러짐 0)](screenshots/v41249-live-fold-840.png)

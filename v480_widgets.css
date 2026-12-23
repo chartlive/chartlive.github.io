@@ -1079,7 +1079,7 @@ body:has(.w480-rk100-wrap) #capModal{ z-index:260 !important; }
 .w480-liq-est td.short b{ color:#22c55e; }
 .w480-liq-est td small{ display:block; font-size:8.5px; font-weight:700; color:var(--w480-tx3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .w480-liq-estna{ text-align:center !important; font-size:10px !important; color:var(--w480-tx3); padding:10px 0 !important; }
-.w480-liq-feed{ display:flex; flex-direction:column; margin-top:4px; max-height:236px; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; }
+.w480-liq-feed{ display:flex; flex-direction:column; margin-top:4px; max-height:236px; overflow-y:auto; overscroll-behavior:auto; -webkit-overflow-scrolling:touch; scrollbar-width:thin; }
 .w480-liq-feed::-webkit-scrollbar{ width:3px; }
 .w480-liq-feed::-webkit-scrollbar-thumb{ background:var(--w480-line2); border-radius:3px; }
 .w480-liq-fr{ display:grid; grid-template-columns:52px 30px minmax(0,1fr) 62px 54px; align-items:center; gap:5px; padding:4px 2px; border-bottom:1px solid color-mix(in srgb, var(--w480-line) 55%, transparent); font-size:10px; min-width:0; }
@@ -2902,3 +2902,37 @@ html.w480-pr-fslock .w480-luna-panel{ max-width:480px; border-radius:16px; borde
 .w480-liqlink-tx b{ font-size:13.5px; font-weight:800; letter-spacing:-.3px; }
 .w480-liqlink-tx small{ font-size:10.5px; font-weight:700; color:var(--w480-tx3,var(--tx-3)); }
 .w480-liqlink-go{ flex:0 0 auto; color:var(--w480-tx3,var(--tx-3)); display:inline-flex; align-items:center; }
+
+/* ═════════ v4.12.50 · 내부 스크롤 끝단 → 바깥 페이지 스크롤 체이닝 (overscroll-behavior:auto)
+   청산맵 강제청산목록(.w480-liq-feed)을 포함해 앱 안쪽에 따로 스크롤되는 목록은
+   끝에 닿으면 더 이상 막지 않고 바깥(#main)으로 자연스럽게 이어 스크롤된다.
+   (차트 핀치/십자가 캔버스·3D 조이스틱의 touch-action:none 은 그대로 보호 — 건드리지 않는다) */
+.w480-liq-feed, .w480-pl-list, .w480-log, .w480-al-ilist, .acon-list, .w480-mon-list,
+.w480-bm-list, .w480-pr-list, .w480-luna-log, .w480-rk100-list, .w480-ssx-list, .w480-thx-list,
+.w480-modal-body, .w480-luna-panel, .w480-mon-panel, .wxcard, .glocard,
+.wxbody, .globody, .w480-al-inbox-list {
+  overscroll-behavior: auto !important;
+}
+
+/* ═════════ v4.12.50 · 🏭 섹터별 강도 카드 개선 */
+.w480-ss-sum{ margin:0 0 8px; padding:8px 10px 7px; border-radius:10px; background:var(--w480-card2); border:1px solid var(--w480-line); }
+.w480-ss-sum-l{ display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin-bottom:6px; }
+.w480-ss-sum-l b{ font-size:11.5px; font-weight:850; color:var(--w480-tx); letter-spacing:-.2px; font-variant-numeric:tabular-nums; }
+.w480-ss-sum-l span{ flex:0 0 auto; font-size:9.5px; font-weight:750; color:var(--w480-tx3); }
+.w480-ss-sum-bar{ display:flex; height:5px; border-radius:3px; overflow:hidden; background:var(--w480-line); }
+.w480-ss-sum-bar i{ display:block; height:100%; }
+.w480-ss-sum-bar i.u{ background:var(--w480-up); }
+.w480-ss-sum-bar i.f{ background:color-mix(in srgb, var(--w480-tx3) 55%, transparent); }
+.w480-ss-sum-bar i.d{ background:var(--w480-down); }
+.w480-ss-list .w480-ss-sec.up{ color:var(--w480-up); }
+.w480-ss-list .w480-ss-sec.down{ color:var(--w480-down); }
+.w480-ss-list .w480-ss-sec{ margin:8px 0 2px; }
+.w480-ss-row{ padding:6px 0; }
+.w480-ss-no{ width:20px; height:20px; line-height:20px; border-radius:6px; background:var(--w480-card2); font-size:10px; }
+.w480-ss-no.top{ background:color-mix(in srgb, var(--w480-up) 22%, var(--w480-card2)); color:var(--w480-tx); font-weight:850; }
+.w480-ss-nm b{ display:flex; align-items:center; gap:3px; min-width:0; }
+.w480-ss-go{ font-style:normal; font-size:12px; font-weight:800; color:var(--w480-tx3); opacity:.7; line-height:1; flex:0 0 auto; }
+.w480-ss-breadth{ display:flex; height:3px; width:100%; max-width:120px; border-radius:2px; overflow:hidden; background:color-mix(in srgb, var(--w480-down) 35%, transparent); margin:2px 0 2px; }
+.w480-ss-breadth i{ display:block; height:100%; }
+.w480-ss-breadth i.u{ background:var(--w480-up); }
+.w480-ss-breadth i.d{ background:color-mix(in srgb, var(--w480-down) 70%, transparent); }

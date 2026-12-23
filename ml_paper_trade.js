@@ -78,7 +78,7 @@
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
   if (window.MLPaperTrade && window.MLPaperTrade.version) return;
 
-  var VERSION = '1.6.0';
+  var VERSION = '1.6.1';
   var STORE_KEY = 'ml.paper.v1';
   var DRAW_KEY = 'ml.paper.draw.v1';
   var SEED = 100000000;                 /* 기본 시드 1억 원 (2026-12-23 사용자 확정) */
@@ -733,8 +733,9 @@
     if (!(limit > 0)) return { ok: false, msg: '지정가를 입력해 주세요' };
     limit = Math.round(limit);
     if (!(limit > 0)) return { ok: false, msg: '지정가를 올바르게 입력해 주세요' };
-    var margin = Math.floor(acc.cash * clamp(weightPct, 1, 100) / 100);
-    if (margin < 10000) return { ok: false, msg: '증거금이 부족해요 (최소 1만 원)' };
+    var ck = coinMarginErr(weightPct);
+    if (!ck.ok) return { ok: false, msg: ck.msg };
+    var margin = ck.margin;
     var qty = margin * lev / limit;
     var liq = calcLiq(side, limit, lev);
     acc.cash -= margin;                       /* 증거금 예약 차감(취소 시 100% 환불) */
@@ -837,8 +838,9 @@
     var q = quotes[item.id];
     if (!q || !q.real || !(q.p > 0) || !quoteFresh(item.id)) return { ok: false, msg: '📡 시세 재연결 중이에요. 잠시 후 다시 시도해 주세요' };
     lev = LEVERAGES.indexOf(lev) >= 0 ? lev : 1;
-    var margin = Math.floor(acc.cash * clamp(weightPct, 1, 100) / 100);
-    if (margin < 10000) return { ok: false, msg: '증거금이 부족해요 (최소 1만 원)' };
+    var ck = coinMarginErr(weightPct);
+    if (!ck.ok) return { ok: false, msg: ck.msg };
+    var margin = ck.margin;
     var price = q.p;
     var notional = margin * lev;
     var qty = notional / price;
@@ -2613,7 +2615,7 @@
     '.mlp-prow .pamt{flex:0 0 auto;font-weight:750;color:#93a0b8;white-space:nowrap;font-variant-numeric:tabular-nums;}',
     '.mlp-prow button{flex:0 0 auto;height:22px;padding:0 7px;border-radius:6px;font-size:9.5px;font-weight:850;color:#ff9aa6!important;background:rgba(246,70,93,.12)!important;border:1px solid rgba(246,70,93,.4)!important;white-space:nowrap;}',
     /* 본문 */
-    '.mlp-body{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding:0 12px 12px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;}',
+    '.mlp-body{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding:0 12px 12px;-webkit-overflow-scrolling:touch;overscroll-behavior:auto;}',
     '.mlp-body::-webkit-scrollbar{width:0;height:0;display:none;}',
     '.mlp-pane{display:flex;flex-direction:column;gap:5px;min-width:0;}',
     /* 시장 행 */
@@ -3285,6 +3287,21 @@
   }
 
   /* ── 주문 요약 · 보유 안내 ── */
+  /* v4.12.50 · 코인 배율↔증거금 안내 정리 — 필요 증거금 = 가용 현금 × 비중%, 총 포지션 = 증거금 × 배율.
+     배율을 올리면 '총 포지션·예상 청산가'가 바뀌고 증거금은 그대로(증거금 비중 기준)임을 문장으로 명확히.
+     가용 현금 0원 / 1만 원 미만은 원인으로 구분해 안내한다(예전: 둘 다 '증거금이 부족해요'로 뭉뚱그려 배율 올려도 안내가 똑같았다). */
+  function coinMarginOf(weightPct) {
+    var w = clamp(weightPct, 1, 100);
+    var margin = Math.floor(acc.cash * w / 100);
+    return { w: w, margin: margin, cash: acc.cash };
+  }
+  function coinMarginErr(weightPct) {
+    var r = coinMarginOf(weightPct);
+    if (!(acc.cash > 0)) return { ok: false, margin: 0, msg: '가용 현금 0원 · 보유 포지션 정리(청산) 또는 리필 후 이용할 수 있어요' };
+    if (acc.cash < 10000) return { ok: false, margin: r.margin, msg: '가용 현금 ' + fmtWon(acc.cash) + ' · 최소 증거금 1만 원보다 적어요 — 리필 후 이용' };
+    if (r.margin < 10000) return { ok: false, margin: r.margin, msg: '필요 증거금 ' + fmtWon(r.margin) + ' (비중 ' + r.w + '%) · 최소 1만 원 미만이에요 — 비중을 높이거나 리필하세요' };
+    return { ok: true, margin: r.margin, w: r.w };
+  }
   function updateOrderPanel() {
     /* 주식 */
     var sItem = SYM[ui.stockSymId] || STOCK_KR[0], sq = quotes[sItem.id] || { p: 0, pc: 0 };
@@ -3311,22 +3328,33 @@
     /* 코인 */
     var cItem = SYM[ui.coinSymId] || COINS[0], cq = quotes[cItem.id] || { p: 0, pc: 0 };
     var lev = ui.coinLev;
-    var margin = Math.floor(acc.cash * ui.weights.coin / 100);
+    var cm = coinMarginOf(ui.weights.coin);
+    var margin = cm.margin;
     var liqL = calcLiq('long', cq.p, lev), liqS = calcLiq('short', cq.p, lev);
     var pctMove = Math.round(100 / lev);
     if (els.coinLiq) {
       els.coinLiq.textContent = '예상 청산가 · 롱 ' + (liqL > 0 ? fmtWon(liqL) : '없음(1×)') + ' / 숏 ' + fmtWon(liqS) + '  (−' + pctMove + '% / +' + pctMove + '%)';
     }
     if (els.coinSum) {
-      if (coinStale(cItem.id)) els.coinSum.textContent = '📡 시세 재연결 중… · 복구되면 주문할 수 있어요';
+      var notional = margin * lev;
+      els.coinSum.dataset.margin = String(margin);
+      els.coinSum.dataset.lev = String(lev);
+      els.coinSum.dataset.notional = String(notional);
+      els.coinSum.dataset.cash = String(acc.cash);
+      if (coinStale(cItem.id)) { els.coinSum.textContent = '📡 시세 재연결 중… · 복구되면 주문할 수 있어요'; }
       else if (ui.orderType.coin === 'limit') {
         var clInp = limitEl('coin'), clv = clInp ? num(clInp.value) : NaN;
-        els.coinSum.textContent = (clv > 0)
-          ? ('지정가 ' + priceStr(cItem, clv) + '에 증거금 ' + fmtWon(margin) + ' 주문 대기 · 도달 시 자동 체결')
-          : '지정가를 입력해 주세요 · -1% / 현재가 / +1% 퀵 버튼';
-      } else if (margin <= 0) els.coinSum.textContent = '주문가능 현금이 없어요 · 보유 청산 또는 리필 후 주문할 수 있어요';
-      else if (margin < 10000) els.coinSum.textContent = '증거금이 부족해요 (최소 1만 원) · 현재 ' + fmtWon(margin);
-      else els.coinSum.textContent = '증거금 ' + fmtWon(margin) + ' · ' + lev + '배 · 총 ' + fmtWon(margin * lev) + '어치 베팅';
+        if (clv > 0) els.coinSum.textContent = '지정가 ' + priceStr(cItem, clv) + ' · 필요 증거금 ' + fmtWon(margin) + ' · ' + lev + '× 총 포지션 ' + fmtWon(notional) + ' · 도달 시 자동 체결';
+        else els.coinSum.textContent = '지정가를 입력해 주세요 · -1% / 현재가 / +1% 퀵 버튼';
+      } else if (!(acc.cash > 0)) {
+        els.coinSum.textContent = '가용 현금 0원 · 보유 포지션 정리(청산) 또는 리필 후 이용할 수 있어요';
+      } else if (acc.cash < 10000) {
+        els.coinSum.textContent = '가용 현금 ' + fmtWon(acc.cash) + ' · 최소 증거금 1만 원보다 적어요 — 리필 후 이용';
+      } else if (margin < 10000) {
+        els.coinSum.textContent = '필요 증거금 ' + fmtWon(margin) + ' (가용 현금의 ' + cm.w + '%) · 최소 1만 원 미만 — 비중을 높이거나 리필하세요';
+      } else {
+        els.coinSum.textContent = '필요 증거금 ' + fmtWon(margin) + ' (가용 현금의 ' + cm.w + '%) · ' + lev + '× → 총 포지션 ' + fmtWon(notional) + ' · 가용 현금 ' + fmtWon(acc.cash);
+      }
     }
     var cps = acc.positions.filter(function (p) { return p.kind === 'coin' && p.symId === cItem.id; });
     if (els.coinHold) {
@@ -4980,6 +5008,8 @@
     open: openModal,
     close: closeModal,
     isOpen: function () { return ui.open; },
+    isSubOpen: function () { return !!(ui.searchOpen || ui.shareOpen); },
+    closeSub: function () { if (ui.searchOpen) closeSearch(); else if (ui.shareOpen) closeShare(); },
     getState: getState,
     getAccount: function () { return acc; },
     refill: tryRefill,

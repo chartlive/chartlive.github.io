@@ -42,7 +42,7 @@
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
   if (window.MLLottoGame && window.MLLottoGame.version) return;
 
-  var VERSION = '1.0.0';
+  var VERSION = '1.0.1';
   var STORE_KEY = 'ml_lotto_game_v1';
   var FONT = '"Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", Roboto, "Segoe UI", sans-serif';
   var EMOJI_FONT = '"Apple Color Emoji", "Noto Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", sans-serif';
@@ -292,7 +292,7 @@
     '.mll-otog:active{transform:scale(.985);}',
 
     /* 본문 · 무대 */
-    '.mll-body{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;padding:0 14px 6px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;}',
+    '.mll-body{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;padding:0 14px 6px;-webkit-overflow-scrolling:touch;overscroll-behavior:auto;}',
     '.mll-body::-webkit-scrollbar{width:0;height:0;display:none;}',
     '.mll-stage{position:relative;width:100%;flex:0 0 auto;margin-top:2px;}',
     '.mll-stage canvas{display:block;width:100%;height:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer;}',
@@ -4644,6 +4644,11 @@
     close: closeModal,
     isOpen: function () { return ui.open; },
     isBusy: function () { return ui.busy; },
+    /* v4.12.50 · 뒤로가기 LIFO 스택 — QR 카메라·공유 카드·고정수 시트는 모달보다 먼저 한 단계씩 닫힌다 */
+    isQrOpen: function () { return !!(els.qr && !els.qr.hidden); },
+    closeQr: function () { closeQr(); },
+    isSubOpen: function () { return !!(ui.shareOpen || ui.nsheet); },
+    closeSub: function () { if (ui.shareOpen) closeShare(); else if (ui.nsheet) closeNumSheet(); },
     drawBatch: function (count, opts) {
       if (!ui.open) openModal();
       if (ui.busy) return null;

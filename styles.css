@@ -201,7 +201,7 @@ main{
   flex:1 1 auto; min-height:0;
   overflow-y:auto; overflow-x:hidden;
   -webkit-overflow-scrolling:touch;
-  overscroll-behavior-y:contain;
+  overscroll-behavior-y:auto;   /* v4.12.50 · 내부 스크롤(청산맵 강제청산목록 등)이 끝에 닿으면 #main 스크롤로 이어짐 */
   padding-bottom:calc(var(--nav-h) + 26px + env(safe-area-inset-bottom));
 }
 .view{ animation:fade .18s ease; }
@@ -551,7 +551,7 @@ main{
 .grab{ height:22px; display:grid; place-items:center; flex:0 0 auto; cursor:grab; touch-action:none; }
 .grab span{ width:38px; height:4px; border-radius:2px; background:var(--line-2); }
 .sheet-scroll{
-  overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain;
+  overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:auto;   /* v4.12.50 · 내부 스크롤 끝단에서 바깥으로 자연스럽게 이어짐 */
   padding:0 16px calc(24px + env(safe-area-inset-bottom));
 }
 
@@ -1839,12 +1839,13 @@ main{
 /* v4.7.2 · 모달 적층 — 기사/DRAM 모달 위로 캡처(공유) 모달이 올라온다 */
 #artBack, #dramBack{ z-index:72; }
 #artModal, #dramModal{ z-index:74; }
-#capBack{ z-index:88; }
-#capModal{ z-index:90; }
+/* v4.12.50 · 캡처 미리보기는 어떤 모달 위에서도 맨 위 — 섹터/테마/랭킹100/전체화면 모달 안에서 📷 를 눌러도 뒤에 깔리지 않는다 */
+#capBack{ z-index:300; }
+#capModal{ z-index:301; }
 /* v4.8.7 · 세로 캡처 미리보기 — 모달이 화면보다 길어지면 모달 안에서 스크롤되고,
    하단 공유·복사·저장 버튼은 어떤 높이의 폰에서도 화면 밖으로 밀리지 않는다 */
 #capModal{
-  max-height:calc(100dvh - 16px); overflow-y:auto; overscroll-behavior:contain;
+  max-height:calc(100dvh - 16px); overflow-y:auto; overscroll-behavior:auto;
   -webkit-overflow-scrolling:touch; padding:14px 16px;
 }
 #capModal .cap-top{ position:sticky; top:-14px; z-index:1; background:var(--bg-elev); padding:4px 0 2px; margin:-4px 0 0; }
@@ -3042,7 +3043,7 @@ main{
 }
 .mlhelp-x:active{ background:var(--card-2); }
 .mlhelp-body{
-  padding:0 16px 4px; overflow:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain;
+  padding:0 16px 4px; overflow:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:auto;
   display:flex; flex-direction:column; gap:8px;
 }
 .mlhelp-sec{ background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 12px; flex:0 0 auto; }

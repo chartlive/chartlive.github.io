@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.12.49';   /* v4.12.49 · 3대장 풀세트 — 폴드(2열)·PC(3열, 최대 1440px) 반응형 홈 · 🗺️ 히트맵 2트랙(구조 15분 캐시 + 8초 가격 덧칠) · 모의투자 UI 대다이어트 · 차트 십자가 바깥 터치 해제 */   /* v4.12.48 · 🏆 주간 모의투자 랭킹(ml_paper_trade v1.5.0 · 워커 v1.10.6 D1) + 회귀 안정화 + 공유 카드 by 닉네임 제거·중앙 marketlive.kr 정렬 + ?v=4.12.48 전면 반영 */   /* v4.12.46 · 🏠 홈 4층 재배치(리포트→AI→지수→관심 / 수급→TOP10→섹터→공매도→심리 / 속보→일정 / 24H→김프·청산) + 점프 칩 1:1 동기화 + 24H 장마감·주말 자동 승격 + 🌊 한강 수온 헤더 미니 칩(카드 제거·워커 서울 열린데이터광장 복구) */   /* v4.12.45 · 🔍 전 공유 카드 하단 워터마크에 구글·다음 "마켓라이브" 검색 유도 한 줄 일괄 적용(정중앙·출처 줄과 충돌 0) */   /* v4.12.44 · 📉 공매도 더보기 캡처 복구(상단 📷 → 종합 공매도 카드) · 📊 공매도 현황 한눈에 1080px 종합 카드(코스피·코스닥 요약 + 대금순/비중순 TOP 10 + 3색 절대 게이지 + 범례·출처) · 📷 캡처·더보기 버튼 전면 통일(캡처=헤더 우측 28px 알약 · 더보기=카드 맨 아래 36px 풀폭) · 상단 'N초 후 갱신' 카운트다운 제거 · 🎟️ 로또 사러 가기(공식 동행복권) */   /* v4.12.43 · 소라 장중 검수 알짜 6건 — 장전 리포트 정정(야간선물 06:00·전일 종가 방향·선물 수급)·24H 등락 기준(전일 종가) 통일·지연 배지·주식 초성 검색·검색 중 24H 카드 접기·원/달러 기준 통일·선물 수급 문구·합계 안내·VIX 결측 유지·ETF 전일 NAV 표기·원자재 계약 연도·뉴스 건수 의미 명확화 */   /* v4.12.42 · 🎮 통합 모의투자 P0 긴급 복구(DEMO 폐지·코인 상단 UI 복구) · 차트 타임프레임 10종 · 현재가 수평선 · 십자가 툴팁·지정가 자동 입력 · 산타룩 홈 AI 비서·로또 루나 v2 */   /* v4.12.41 · 🔥 네이버 테마 264개(자동 확장) · 테마 구성종목 편입 사유 · 공매도 상위 30 대금순·3단 색 · 📷 캡처 6곳 · ⛶ 전체화면 · PC 탭 '모의투자 · 개미놀이터' */   /* v4.12.40 · 📉 공매도 3단 풀세트(홈 TOP 5 · 시장 탭 상위 30 · 종목 상세 현황) · 🔥 수급주체별 상위 · 수급 금액·추정 평단·누적 선그래프·쌍끌이 배지 · 워커 v1.10.2 */   /* v4.12.39 · 🎮 통합 모의투자 '🔍 종목 검색' 버튼을 선택 종목·현재가 카드 오른쪽으로 이동 · 문구 '종목 검색' */   /* v4.12.38 · 💸 Worker 폴링 다이어트 · 🏷️ 전역 닉네임(ml_nickname.js) · 🎮 통합 모의투자 전 종목 검색(v1.3.0) · 🏭 섹터 클릭 관련주 전체 모달 */   /* v4.12.37 · 🎨 홈·개미놀이터 카드 간격 12px·테두리 1px·모서리 16px 전면 통일 · 통합 모의투자 보유 칩 바 가로 버전(종합 1줄 요약 + 2줄 가로 스크롤 칩) */   /* v4.12.36 · 🎮 통합 모의투자 v1.1(고정 보유 칩 바·시장가/지정가·미체결 주문) · 개미놀이터 기도매매 전광판 카드 제거 */   /* v4.12.35 · 로딩 깜빡임 3종(controllerchange 자동 reload 금지·siteFoot hidden·renderHome 시그니처 가드) · 뒤로가기 명언/모의투자 · 통합 모의투자·3D 허브 · 로또 멤트 슬램 · 특급 속보 가림방지 */   /* v4.12.34 · 🔥 차트 정합성 3대 버그(스파크 새 장 리셋·CNBC 분봉↔현재가 통일·국내주식 개장 직후 임시 봉) · 📸 급등·급락·거래대금 TOP 10 2열 통합 공유 카드 · 🧭 홈 점프 칩 바 · 📱 하단 2줄 탭 '모의투자 / 개미놀이터' · 📋 소라 장전 검수 5건+2(장전 리포트 세션·수급·코인 이상값 ±5%·상승률 정렬·청산맵 상단 잘림·-0.00%·검색 24H 접기) */   /* v4.12.33 · 🗑️ K-개미 투자 성향 테스트 삭제(개미놀이터 미니게임 2장 2열 균형) · 🛠️ 국장 장전 리포트 '전일 마감' 날짜 직전 거래일(12.22) 보정(워커 v1.9.36) */   /* v4.12.32 · 최신 리포트 노출·히트맵 종목명·로또 보너스 공 기본 제외·'선물추종 (CFD)' */   /* v4.12.30 · AI 3점+ 핵심 중기 추세선(주황/하늘)+돌파/이탈 · 일별 거래대금 KRX+NXT 스택 막대 · 매동 캡처버튼 강조 · PC 홈 균형 그리드 · 관심종목 통합 관리(검색 추가/선택 삭제/전체 삭제) · 차트 작도 종목코드+봉주기 자동저장 + 빈 화면 탭 선택 해제 · 헤더 로고 → 홈 맨 위 */   /* v4.12.29 · 소라 장중 검수 P0 2건 + P1 5건 — 장중 리포트 국내 반도체 '현재가'가 전일 종가로 표시되던 매핑 수정(워커) · 코인 이상값(괴리 ±10%·스테이블 ±3%·등락 ±30% 초과)을 기본 목록에서 빼고 '가격 검증 중 N종' 접힘 영역으로 격리 · 홈 수급 요약·시장 카드 단일 소스화 · 일별 수급 장중 '장중 잠정' 라벨 · 리포트 스냅샷 '실시간' 문구 제거·미국 전일 종가 날짜(뉴욕 날짜) 수정(워커) · 주식목록 초성 검색·검색 제목 동기화 · 캘린더 12/25 KRX 휴장·해외 휴장 중복 제거·'인베스팅 기준' 문구 */   /* v4.12.23 · 🛡️ 소라 팩트체크 타당 버그 수정 — KRX 정규장 종가·NXT 최종가 분리 표기 · 지수·미국채 일봉 최신 거래일 병합 · 연말 캘린더 배지 정오표 · 코인 교차가격 괴리 격리·통화별 스테이블 판정 · ETF NAV 기준일·괴리율 · 채권 만기순 · 신규상장 배지 · 공유 카드 기준 일시·배지 통일 · 공지사항 다이어트·홈 배너/헤더 확성기 제거·알림 패널 중요 알림 */   /* v4.12.22 · 📰 리포트 가격 기준 배지·발행 일시 · 🔗 기사 공유 초단축 s.marketlive.kr · 🏁 미장 마감 16:10 ET 자동 발행 (이전) v4.12.21 · 📷 매매동향 공유 카드 — 코스피·코스닥·코스피200 선물 3단 누적 선차트 · 글씨체는 앱 기본 FONT(Pretendard) 원복 */   /* v4.11.6 · 🌃 시그니엘 60층 실사 한강 파노라마 + 창밖 모션·장중 날씨·3D 시차 + 🌃 창밖 뷰 보기 · 🔐 풀화면 관제센터(#admin) · 📷 홈 카드 미니 캡처 5곳 */   /* v4.11.4 · 🌐 marketlive.kr 전수 교체(정식 오픈 슬림 배너) · ⚙️ 설정 문의 카드 이동+관리자 숨김 · 🔠 보통 글씨 한 단계 확대 · 🛡️ P0 데이터 신뢰 수정(코스피200 선물 기준·휴장 배지·이상값 주의·뉴스 건수·추천 관심종목) */
+const VERSION = 'v4.12.50';   /* v4.12.49 · 3대장 풀세트 — 폴드(2열)·PC(3열, 최대 1440px) 반응형 홈 · 🗺️ 히트맵 2트랙(구조 15분 캐시 + 8초 가격 덧칠) · 모의투자 UI 대다이어트 · 차트 십자가 바깥 터치 해제 */   /* v4.12.48 · 🏆 주간 모의투자 랭킹(ml_paper_trade v1.5.0 · 워커 v1.10.6 D1) + 회귀 안정화 + 공유 카드 by 닉네임 제거·중앙 marketlive.kr 정렬 + ?v=4.12.48 전면 반영 */   /* v4.12.46 · 🏠 홈 4층 재배치(리포트→AI→지수→관심 / 수급→TOP10→섹터→공매도→심리 / 속보→일정 / 24H→김프·청산) + 점프 칩 1:1 동기화 + 24H 장마감·주말 자동 승격 + 🌊 한강 수온 헤더 미니 칩(카드 제거·워커 서울 열린데이터광장 복구) */   /* v4.12.45 · 🔍 전 공유 카드 하단 워터마크에 구글·다음 "마켓라이브" 검색 유도 한 줄 일괄 적용(정중앙·출처 줄과 충돌 0) */   /* v4.12.44 · 📉 공매도 더보기 캡처 복구(상단 📷 → 종합 공매도 카드) · 📊 공매도 현황 한눈에 1080px 종합 카드(코스피·코스닥 요약 + 대금순/비중순 TOP 10 + 3색 절대 게이지 + 범례·출처) · 📷 캡처·더보기 버튼 전면 통일(캡처=헤더 우측 28px 알약 · 더보기=카드 맨 아래 36px 풀폭) · 상단 'N초 후 갱신' 카운트다운 제거 · 🎟️ 로또 사러 가기(공식 동행복권) */   /* v4.12.43 · 소라 장중 검수 알짜 6건 — 장전 리포트 정정(야간선물 06:00·전일 종가 방향·선물 수급)·24H 등락 기준(전일 종가) 통일·지연 배지·주식 초성 검색·검색 중 24H 카드 접기·원/달러 기준 통일·선물 수급 문구·합계 안내·VIX 결측 유지·ETF 전일 NAV 표기·원자재 계약 연도·뉴스 건수 의미 명확화 */   /* v4.12.42 · 🎮 통합 모의투자 P0 긴급 복구(DEMO 폐지·코인 상단 UI 복구) · 차트 타임프레임 10종 · 현재가 수평선 · 십자가 툴팁·지정가 자동 입력 · 산타룩 홈 AI 비서·로또 루나 v2 */   /* v4.12.41 · 🔥 네이버 테마 264개(자동 확장) · 테마 구성종목 편입 사유 · 공매도 상위 30 대금순·3단 색 · 📷 캡처 6곳 · ⛶ 전체화면 · PC 탭 '모의투자 · 개미놀이터' */   /* v4.12.40 · 📉 공매도 3단 풀세트(홈 TOP 5 · 시장 탭 상위 30 · 종목 상세 현황) · 🔥 수급주체별 상위 · 수급 금액·추정 평단·누적 선그래프·쌍끌이 배지 · 워커 v1.10.2 */   /* v4.12.39 · 🎮 통합 모의투자 '🔍 종목 검색' 버튼을 선택 종목·현재가 카드 오른쪽으로 이동 · 문구 '종목 검색' */   /* v4.12.38 · 💸 Worker 폴링 다이어트 · 🏷️ 전역 닉네임(ml_nickname.js) · 🎮 통합 모의투자 전 종목 검색(v1.3.0) · 🏭 섹터 클릭 관련주 전체 모달 */   /* v4.12.37 · 🎨 홈·개미놀이터 카드 간격 12px·테두리 1px·모서리 16px 전면 통일 · 통합 모의투자 보유 칩 바 가로 버전(종합 1줄 요약 + 2줄 가로 스크롤 칩) */   /* v4.12.36 · 🎮 통합 모의투자 v1.1(고정 보유 칩 바·시장가/지정가·미체결 주문) · 개미놀이터 기도매매 전광판 카드 제거 */   /* v4.12.35 · 로딩 깜빡임 3종(controllerchange 자동 reload 금지·siteFoot hidden·renderHome 시그니처 가드) · 뒤로가기 명언/모의투자 · 통합 모의투자·3D 허브 · 로또 멤트 슬램 · 특급 속보 가림방지 */   /* v4.12.34 · 🔥 차트 정합성 3대 버그(스파크 새 장 리셋·CNBC 분봉↔현재가 통일·국내주식 개장 직후 임시 봉) · 📸 급등·급락·거래대금 TOP 10 2열 통합 공유 카드 · 🧭 홈 점프 칩 바 · 📱 하단 2줄 탭 '모의투자 / 개미놀이터' · 📋 소라 장전 검수 5건+2(장전 리포트 세션·수급·코인 이상값 ±5%·상승률 정렬·청산맵 상단 잘림·-0.00%·검색 24H 접기) */   /* v4.12.33 · 🗑️ K-개미 투자 성향 테스트 삭제(개미놀이터 미니게임 2장 2열 균형) · 🛠️ 국장 장전 리포트 '전일 마감' 날짜 직전 거래일(12.22) 보정(워커 v1.9.36) */   /* v4.12.32 · 최신 리포트 노출·히트맵 종목명·로또 보너스 공 기본 제외·'선물추종 (CFD)' */   /* v4.12.30 · AI 3점+ 핵심 중기 추세선(주황/하늘)+돌파/이탈 · 일별 거래대금 KRX+NXT 스택 막대 · 매동 캡처버튼 강조 · PC 홈 균형 그리드 · 관심종목 통합 관리(검색 추가/선택 삭제/전체 삭제) · 차트 작도 종목코드+봉주기 자동저장 + 빈 화면 탭 선택 해제 · 헤더 로고 → 홈 맨 위 */   /* v4.12.29 · 소라 장중 검수 P0 2건 + P1 5건 — 장중 리포트 국내 반도체 '현재가'가 전일 종가로 표시되던 매핑 수정(워커) · 코인 이상값(괴리 ±10%·스테이블 ±3%·등락 ±30% 초과)을 기본 목록에서 빼고 '가격 검증 중 N종' 접힘 영역으로 격리 · 홈 수급 요약·시장 카드 단일 소스화 · 일별 수급 장중 '장중 잠정' 라벨 · 리포트 스냅샷 '실시간' 문구 제거·미국 전일 종가 날짜(뉴욕 날짜) 수정(워커) · 주식목록 초성 검색·검색 제목 동기화 · 캘린더 12/25 KRX 휴장·해외 휴장 중복 제거·'인베스팅 기준' 문구 */   /* v4.12.23 · 🛡️ 소라 팩트체크 타당 버그 수정 — KRX 정규장 종가·NXT 최종가 분리 표기 · 지수·미국채 일봉 최신 거래일 병합 · 연말 캘린더 배지 정오표 · 코인 교차가격 괴리 격리·통화별 스테이블 판정 · ETF NAV 기준일·괴리율 · 채권 만기순 · 신규상장 배지 · 공유 카드 기준 일시·배지 통일 · 공지사항 다이어트·홈 배너/헤더 확성기 제거·알림 패널 중요 알림 */   /* v4.12.22 · 📰 리포트 가격 기준 배지·발행 일시 · 🔗 기사 공유 초단축 s.marketlive.kr · 🏁 미장 마감 16:10 ET 자동 발행 (이전) v4.12.21 · 📷 매매동향 공유 카드 — 코스피·코스닥·코스피200 선물 3단 누적 선차트 · 글씨체는 앱 기본 FONT(Pretendard) 원복 */   /* v4.11.6 · 🌃 시그니엘 60층 실사 한강 파노라마 + 창밖 모션·장중 날씨·3D 시차 + 🌃 창밖 뷰 보기 · 🔐 풀화면 관제센터(#admin) · 📷 홈 카드 미니 캡처 5곳 */   /* v4.11.4 · 🌐 marketlive.kr 전수 교체(정식 오픈 슬림 배너) · ⚙️ 설정 문의 카드 이동+관리자 숨김 · 🔠 보통 글씨 한 단계 확대 · 🛡️ P0 데이터 신뢰 수정(코스피200 선물 기준·휴장 배지·이상값 주의·뉴스 건수·추천 관심종목) */
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 /* v4.12.10 · 짧은 슬롯(홈 퀵카드·상세 부제 등)용 — it.short 가 있으면 그것 (예: US 500 · CFD) */
@@ -5938,7 +5938,8 @@ function syncTfUI() {
 /* v4.8.23 · 코스피200 선물 가격 차트 세션 토글(주간 08:45~15:45 / 야간 18:00~06:00 / 전체) */
 function futSessActive() {
   if (CH.futSess) return CH.futSess;
-  return futSessionNow().s === 'night' ? 'night' : 'day';
+  /* v4.12.50 · 06:00~08:45 은 직전 야간장(06:00 종료)이 마지막 거래 세션 — 예전엔 'day'(어제 주간장)로 가 마지막 봉이 널뛰었다 */
+  return futSessionStateApp().indexOf('day') === 0 ? 'day' : 'night';
 }
 function syncFutSessUI() {
   const box = $('#chartSess');
@@ -7409,7 +7410,22 @@ function maybeLiveTick() {
   /* v4.12.2 · 인베스팅 CFD 상단 시세는 같은 출처의 인베스팅 봉(CH.qsrc==='inv')에만 반영한다.
      다른 출처 봉(CNBC 실물 근월물 등)에 인베스팅 가격을 덮으면 기준 차이로 가짜 폭락·폭등 장대음봉이 생긴다 */
   if (it.src === 'inv' && CH.qsrc !== 'inv') return;
+  /* v4.12.50 · 🌙 코스피200 선물 — 차트 세션(주간/야간)과 시세 세션이 다르면 절대 덮지 않는다.
+     (06:00~08:45 에 야간 종가 802.7 을 어제 주간장 차트 790.2 마지막 봉에 덮어 '마지막 봉 널뛰기'가 났다) */
+  if (it.id === 'kospi200f' && isIntra(CH.range) && q && q.sess) {
+    const cs = futSessActive();
+    const qs = String(q.sess || '');
+    const qNight = qs.indexOf('night') === 0;
+    const qDay = qs.indexOf('day') === 0;
+    if ((cs === 'night' && !qNight) || (cs === 'day' && !qDay)) return;
+  }
   const last = CH.candles[CH.candles.length - 1];
+  /* v4.12.50 · 이상치 틱 가드 — 마지막 봉 종가에서 2%(선물) / 5%(그 밖) 넘게 튀는 한 틱은 버린다.
+     예전에는 그 틱이 last.h/last.l 에 영구히 박혀 마지막 봉이 널뛰는 고리가 됐다 */
+  if (last && isNum(last.c) && last.c > 0) {
+    const maxJump = it.id === 'kospi200f' ? 0.02 : 0.05;
+    if (Math.abs(p - last.c) / last.c > maxJump) { try { scheduleQuietRefresh(); } catch (_) {} return; }
+  }
   if (CH.lineOnly) {
     const pl = (it.src === 'nstk' && isIntra(CH.range)) ? nxtLastPrice(it, last.t) : p;
     const pv = (it.src === 'nstk' && isIntra(CH.range) && isNum(pl) && pl > 0) ? pl : p;
@@ -8981,16 +8997,8 @@ function paintProfile(ctx, g, yOf, prof, dp, cmk, C, pfx) {
   ctx.setLineDash([4, 3]); ctx.strokeStyle = withAlpha('#4f7cff', 0.55); ctx.lineWidth = 1;
   ctx.beginPath(); ctx.moveTo(g.padL, y); ctx.lineTo(g.padL + maxW + 12, y); ctx.stroke();
   ctx.restore();
-  ctx.save();
-  ctx.font = '700 8.5px Pretendard, -apple-system, sans-serif';
-  const txt = `POC ${pfx || ''}${fmt(pocP, dp)}${cmk}`;
-  const tw = ctx.measureText(txt).width;
-  const lx = g.padL + g.plotW - tw - 6;
-  ctx.fillStyle = withAlpha(C.card || '#111823', 0.9);
-  roundRect(ctx, lx, y - 13, tw + 8, 12, 3); ctx.fill();
-  ctx.fillStyle = withAlpha('#8fb0ff', 1); ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-  ctx.fillText(txt, lx + 4, y - 7);
-  ctx.restore();
+  /* v4.12.50 · POC 가격 라벨은 여기서 그리지 않는다 — 캔들·매물대 위를 가리지 않도록 우측 가격축 알약 배지(refAxisTags)로 이동 */
+  return pocP;
 }
 function fmtXTime(t, range, multiDay) {
   const k = tfMeta(range).kind;
@@ -9063,11 +9071,22 @@ function drawChart(t) {
   const dp = chartDp(it, hi);
   const cmk = centMark(it);
   const pfx = chartPrefix(it);
+  /* v4.12.50 · 매물대(POC)와 전일 라벨을 우측 가격축 알약 배지로 옮기면서, 배지 글씨가 들어갈 만큼 축을 넓힌다 */
+  const prof = CH.ind.profile ? volumeProfile(cs, vi0, vi1, lo, hi, 22) : null;
+  const pocRefP = prof ? (prof.lo + (prof.poc + 0.5) * prof.step) : NaN;
+  const prevRefLbl = (showPrev && isNum(CH.prev) && CH.prev > 0)
+    ? ((it.cat === 'ovref' ? ovPrevLabel(ovRowOf(it.key) || {}, ovPhase()) : '전일') + ' ' + chartPrice(it, CH.prev)) : '';
   ctx.font = '600 9.5px Pretendard, -apple-system, sans-serif';
   const ticks = niceTicks(lo, hi, 4);
   let maxTw = 0;
   for (const tv of ticks) maxTw = Math.max(maxTw, ctx.measureText(pfx + fmt(tv, dp) + cmk).width);
-  g.padR = Math.max(44, Math.min(84, Math.ceil(maxTw) + 10));
+  let tagTw = 0;
+  ctx.save();
+  ctx.font = '700 8px Pretendard, -apple-system, sans-serif';
+  if (prevRefLbl) tagTw = Math.max(tagTw, ctx.measureText(prevRefLbl).width);
+  if (isNum(pocRefP)) tagTw = Math.max(tagTw, ctx.measureText('POC ' + pfx + fmt(pocRefP, dp) + cmk).width);
+  ctx.restore();
+  g.padR = Math.max(44, Math.min(108, Math.ceil(Math.max(maxTw + 10, tagTw + 12))));
   g.plotW = g.W - g.padL - g.padR;
   g.plotH = g.H - g.padT - g.padB;
   // 하단 서브패널(거래량 · RSI · MACD)을 세로로 고르게 분배 — 켜진 것만, 1·2·3개일 때 높이를 조정
@@ -9110,8 +9129,11 @@ function drawChart(t) {
   }
 
   /* v4.6.0 · 매물대 — 봉 뒤쪽에 반투명 가로 히스토그램 (POC 강조) */
-  const prof = CH.ind.profile ? volumeProfile(cs, vi0, vi1, lo, hi, 22) : null;
-  if (prof) paintProfile(ctx, Object.assign({}, g, { priceH }), yOf, prof, dp, cmk, C, pfx);
+  const profPocP = prof ? paintProfile(ctx, Object.assign({}, g, { priceH }), yOf, prof, dp, cmk, C, pfx) : NaN;
+  /* v4.12.50 · 참조 라벨(전일·POC)은 캔들 위에 박지 않고 우측 가격축 알약 배지로 — 나중에 현재가 배지와 겹침 방지 오프셋 */
+  const refAxisTags = [];
+  if (prevRefLbl) refAxisTags.push({ y: Math.round(yOf(CH.prev)) + 0.5, lbl: prevRefLbl, key: 'prev' });
+  if (isNum(profPocP)) refAxisTags.push({ y: Math.round(yOf(profPocP)) + 0.5, lbl: 'POC ' + pfx + fmt(profPocP, dp) + cmk, key: 'poc' });
 
   // 볼린저밴드 (봉 뒤쪽)
   if (ind.bb) {
@@ -9220,7 +9242,7 @@ function drawChart(t) {
     }
   }
 
-  // 전일 종가 기준선 (분봉에서만)
+  // 전일 종가 기준선 (분봉에서만) — v4.12.50 · 가격 라벨은 우측 가격축 알약 배지(refAxisTags)로 이동(캔들 위 가림 0)
   if (showPrev) {
     const y = Math.round(yOf(CH.prev)) + 0.5;
     if (y > g.padT && y < g.padT + priceH) {
@@ -9228,13 +9250,6 @@ function drawChart(t) {
       ctx.setLineDash([3, 3]); ctx.strokeStyle = C.tx3; ctx.globalAlpha = 0.6; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(g.padL, y); ctx.lineTo(g.padL + g.plotW, y); ctx.stroke();
       ctx.restore();
-      const lbl = (it.cat === 'ovref' ? ovPrevLabel(ovRowOf(it.key) || {}, ovPhase()) : '전일') + ' ' + chartPrice(it, CH.prev);
-      ctx.font = '600 8.5px Pretendard, -apple-system, sans-serif';
-      const tw = ctx.measureText(lbl).width + 8;
-      ctx.fillStyle = withAlpha(C.bg, 0.86);
-      roundRect(ctx, g.padL + 2, y - 15, tw, 12, 3); ctx.fill();
-      ctx.fillStyle = C.tx3; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-      ctx.fillText(lbl, g.padL + 6, y - 9);
     }
   }
 
@@ -9440,6 +9455,33 @@ function drawChart(t) {
       }
       ctx.restore();
     }
+  }
+
+  /* v4.12.50 · 참조 라벨(전일·POC) 우측 가격축 알약 배지 — 캔들·매물대 위에 그리지 않는다.
+     현재가 배지·서로 간 15px 이하로 겹치면 위/아래로 비켜 그리고 차트 영역 밖으로 나가지 않게 클램프 */
+  if (refAxisTags.length) {
+    ctx.save();
+    ctx.font = '700 8px Pretendard, -apple-system, sans-serif';
+    ctx.textBaseline = 'middle';
+    const placed = lastPriceGuide ? [lastPriceGuide.y] : [];
+    for (const tg of refAxisTags) {
+      if (!(tg.y > g.padT - 1 && tg.y < g.padT + priceH + 1)) continue;
+      let ty = Math.round(tg.y);
+      for (let pass = 0; pass < 3; pass++) {
+        for (const py of placed) if (Math.abs(ty - py) < 15) ty = ty <= py ? py - 15 : py + 15;
+      }
+      ty = Math.max(g.padT + 8, Math.min(g.padT + priceH - 8, ty));
+      placed.push(ty);
+      const col = tg.key === 'poc' ? '#8fb0ff' : (C.tx3 || '#9aa4b2');
+      const pw = Math.max(20, g.padR - 4);
+      ctx.fillStyle = withAlpha(C.card || '#111823', 0.9);
+      roundRect(ctx, g.padL + g.plotW + 3, ty - 7.5, pw, 15, 4); ctx.fill();
+      ctx.strokeStyle = withAlpha(col, 0.7); ctx.lineWidth = 1;
+      roundRect(ctx, g.padL + g.plotW + 3.5, ty - 7, pw - 1, 14, 4); ctx.stroke();
+      ctx.fillStyle = col; ctx.textAlign = 'left';
+      ctx.fillText(tg.lbl, g.padL + g.plotW + 7, ty);
+    }
+    ctx.restore();
   }
 
   /* v4.12.4 · 현재가 수평 점선 + Y축 현재가 배지 — 십자가보다 위(마지막)에 항상 그려 가려지지 않게 한다 */
@@ -11452,13 +11494,21 @@ function miniCapPayload(kind) {
         pts: (pts || []).map((x) => ({ hm: String(x.hm || String(x.t || '').replace(':', '')).padStart(4, '0'), p: x.p, f: x.f, o: x.o })),
       };
     });
-    const futS = futSessionNow().s;
-    const badge = key === 'fut' ? (futS === 'day' ? '실시간' : futS === 'night' ? '야간장' : '주간장 마감')
-      : (MKT_TREND.phase === 'open' ? '실시간' : MKT_TREND.phase === 'pre' ? '장전' : '장마감');
+    const fst = futSessionStateApp();
+    const futNote = fst === 'day_live' ? homeT('주간장') + ' ' + homeT('실시간')
+      : fst === 'night_live' ? homeT('야간선물') + ' · ' + homeT('주간장 마감') + ' ' + homeT('기준')
+      : fst === 'day_close' ? homeT('주간장 마감') + ' ' + homeT('확정')
+      : homeT('야간장 마감') + ' · ' + homeT('주간장 마감') + ' ' + homeT('기준');
+    const futDt = D.fut && D.fut.d ? trMMDD(D.fut.d) + ' ' + homeT('주간장 마감') + '(15:45)' : '';
+    const rowsWithNote = rows.map((r) => (r && r.name === '코스피200 선물')
+      ? Object.assign({}, r, { note: futNote + (fst !== 'day_live' && futDt ? ' · ' + futDt : '') })
+      : r);
+    const badge = key === 'fut' ? futNote
+      : (MKT_TREND.phase === 'open' ? homeT('실시간') : MKT_TREND.phase === 'pre' ? homeT('장전') : homeT('장마감'));
     const bars = ['kospi', 'kosdaq', 'fut'].map((k) => { const x = D[k]; return x ? { key: k, p: x.p, f: x.f, o: x.o } : null; }).filter(Boolean);
     return {
-      rows: rows, sel: key, selName: selName,
-      date: (curD && curD.d) ? curD.d : '', badge: badge,
+      rows: rowsWithNote, sel: key, selName: selName,
+      date: (curD && curD.d) ? curD.d : '', badge: badge, futBasis: fst, futNote: futNote, futDt: futDt,
       turnover: trTvPayload(),
       /* v4.12.30 · 캡처 카드 거래대금 박스 아래 일별 거래대금 막대 차트(KRX + NXT 스택) */
       tvDaily: tvDailySeries().map((x) => ({ d: x.d, krx: x.krx, nxt: x.nxtKnown ? x.nxt : 0, live: !!x.live })),
@@ -12859,14 +12909,21 @@ function trBadge(phase, isToday, hm) {
 /* ═════════ v4.8.4 · 코스피200 선물 매매동향 — 주간장 / 야간장 구분 ═════════
    야간선물(18:00~06:00)은 KRX·네이버가 장중 투자자별 매매동향을 주지 않아
    직전 주간 정규장 마감 수치가 그대로 온다 — 배지·기준 시각으로 구분해 보여 준다. */
-function futSessionNow() {
+/* v4.12.50 · 워커 futSessionState 와 같은 4국면 — 06:00~08:45 을 '마감'으로 두면 차트가 직전 야간장(06:00 종료) 대신
+   어제 주간장(15:45 종가 790.2 vs 야간 802.7)을 보여줘 마지막 봉이 널뛰는 것처럼 보였다. */
+function futSessionStateApp() {
   const d = new Date(Date.now() + 9 * 3600 * 1000);
   const dow = d.getUTCDay(), mins = d.getUTCHours() * 60 + d.getUTCMinutes();
+  if (dow >= 1 && dow <= 5 && mins >= 525 && mins < 945) return 'day_live';
+  if ((dow >= 1 && dow <= 5 && mins >= 1080) || (dow >= 2 && dow <= 6 && mins < 360)) return 'night_live';
+  if (dow >= 1 && dow <= 5 && mins >= 945 && mins < 1080) return 'day_close';
+  return 'night_close';
+}
+function futSessionNow() {
+  const st = futSessionStateApp();
+  const d = new Date(Date.now() + 9 * 3600 * 1000);
   const hm = String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0');
-  const weekday = dow >= 1 && dow <= 5;
-  if (weekday && mins >= 8 * 60 + 45 && mins <= 15 * 60 + 45) return { s: 'day', hm };
-  if (weekday && (mins >= 18 * 60 || mins < 6 * 60)) return { s: 'night', hm };
-  return { s: 'closed', hm };
+  return { s: st === 'day_live' ? 'day' : st === 'night_live' ? 'night' : 'closed', hm, st };
 }
 function trKstHM(ts) {
   const t = (isNum(ts) && ts > 0) ? ts : Date.now();
@@ -12880,18 +12937,26 @@ function trMDHM(ts) {
 }
 function futBadgeHtml(sess) {
   const T = homeT;
-  /* v4.12.43 · 장중(08:45~15:45)에는 어떤 경로로 넘어와도 마감 배지를 내지 않는다 */
-  if (futSessionNow().s === 'day') sess = 'day';
-  if (sess === 'day') return `<span class="trbadge live fut"><i></i>☀️ ${T('주간장')} · ● ${T('실시간')}</span>`;
-  if (sess === 'night') return `<span class="trbadge night fut">🌙 ${T('야간장 (주간 마감 기준)')}</span>`;
-  return `<span class="trbadge shut fut">${T('주간장 마감')}</span>`;
+  const st = futSessionStateApp();
+  if (st === 'day_live') return `<span class="trbadge live fut"><i></i>☀️ ${T('주간장')} · ● ${T('실시간')}</span>`;
+  if (st === 'night_live') return `<span class="trbadge live fut"><i></i>🌙 ${T('야간선물')} · ● ${T('실시간')}</span>`;
+  if (st === 'day_close') return `<span class="trbadge shut fut">☀️ ${T('주간장 마감')}</span>`;
+  return `<span class="trbadge night fut">🌙 ${T('야간장 마감')}</span>`;
+}
+/* 코스피200 선물 (야선) 이 지금 어떤 값인지 — 카드·앱 UI 공통 문구 (기준 시각 포함) */
+function futValueBasis(sess) {
+  const st = futSessionStateApp();
+  if (st === 'day_live') return { tag: '주간장 실시간', short: '주간장', live: true };
+  if (st === 'night_live') return { tag: '야간선물(주간장 마감 기준)', short: '야간선물', live: true };
+  if (st === 'day_close') return { tag: '주간장 마감 확정', short: '주간장 마감 확정', live: false };
+  return { tag: '야간선물 마감 확정(주간장 마감 기준)', short: '야간선물 마감 확정', live: false };
 }
 function futNoteText(sess) {
-  /* v4.12.43 · 장중에는 '마감' 문구가 병존하지 않게 현재 세션으로 강제 */
-  if (futSessionNow().s === 'day') sess = 'day';
-  if (sess === 'night') return '야간선물은 실시간 투자자별 매매동향이 제공되지 않아 직전 주간 정규장 마감 수치예요.';
-  if (sess === 'day') return '주간 정규장(08:45~15:45) 실시간 투자자별 순매수 금액이에요(억원, 네이버 금융).';
-  return '주간 정규장 마감 기준 투자자별 순매수 금액이에요(억원, 네이버 금융).';
+  const st = futSessionStateApp();
+  if (st === 'night_live') return '야간선물은 실시간 투자자별 매매동향이 제공되지 않아 직전 주간 정규장 마감 수치예요.';
+  if (st === 'day_live') return '주간 정규장(08:45~15:45) 실시간 투자자별 순매수 금액이에요(억원, 네이버 금융).';
+  if (st === 'day_close') return '주간 정규장 마감 확정 수치예요(15:45 기준 · 억원, 네이버 금융).';
+  return '야간선물 시간대라 직전 주간 정규장 마감(15:45) 확정 수치예요(억원, 네이버 금융).';
 }
 function mktNum(v) {
   const n = parseFloat(String(v == null ? '' : v).replace(/[+,%\s]/g, ''));
@@ -13736,9 +13801,13 @@ function trMarketHtml(name, code, d, phase) {
   const today = kstToday();
   const hmTxt = v.hm || (v.ts ? trKstHM(v.ts) : '');
   const bad = isFut ? futBadgeHtml(sess.s) : trBadge(phase || MKT_TREND.phase, v.d === today, hmTxt);
+  const fst = isFut ? futSessionStateApp() : '';
   const stampTxt = v.hm ? `${trMMDD(v.d)} ${v.hm} ${T('기준')}` : '';
+  const futStamp = fst === 'day_live'
+    ? (stampTxt || trMDHM(v.ts || Date.now()))
+    : (escHtml(trMMDD(v.d)) + ' ' + T('주간장 마감') + '(15:45) ' + T('확정') + ' · ' + (fst === 'night_live' ? T('야간선물') + ' ' + T('시간') : fst === 'night_close' ? T('야간장 마감') : T('주간장 마감')));
   const stamp = isFut
-    ? (sess.s === 'day' ? `<span class="trm-d">${stampTxt || trMDHM(v.ts || Date.now())}</span>` : `<span class="trm-d">${sess.s === 'night' ? trMMDD(v.d) + ' ' + T('주간장 마감 기준') : trDate(v.d)}</span>`)
+    ? `<span class="trm-d" data-futbasis="${fst}">${futStamp}</span>`
     : (stampTxt ? `<span class="trm-d">${stampTxt}</span>` : (v.ts && (phase || MKT_TREND.phase) === 'open' ? `<span class="trm-d">${trMDHM(v.ts)}</span>` : ''));
   const sel = String(code).toLowerCase() === MKT_TREND.sel ? ' on' : '';
   const rows = [['p', T('개인'), v.p], ['f', T('외국인'), v.f], ['o', T('기관'), v.o]].map(([k, label, n]) =>
@@ -15415,80 +15484,151 @@ function artPaint() {
       : (A.note || ''));
   }
 }
+/* v4.12.50 · 🌐 기사 번역 속도 개선 — ① 기기 캐시(한 번 번역한 문단은 즉시) ② 기사 본문이 열리면 백그라운드 미리번역
+   (누를 때 즉시 표시) ③ 워커가 실패·일부만 번역하면 남은 문단만 클라이언트 폴백(병렬 1회 배치) */
+const TR_CACHE_KEY = 'ml.tr.cache.v2';
+const TR_CACHE = (() => { try { const o = JSON.parse(localStorage.getItem(TR_CACHE_KEY) || '{}'); return (o && typeof o === 'object') ? o : {}; } catch (_) { return {}; } })();
+function trCacheHash(s) { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + '_' + s.length; }
+function trCacheGet(texts) {
+  try { const v = TR_CACHE[trCacheHash(texts.join('\u0001'))]; return (v && Array.isArray(v.t) && v.t.length === texts.length) ? v : null; } catch (_) { return null; }
+}
+function trCacheSet(texts, translated, src) {
+  try {
+    TR_CACHE[trCacheHash(texts.join('\u0001'))] = { t: translated, src: src || '', at: Date.now() };
+    const ks = Object.keys(TR_CACHE);
+    if (ks.length > 60) { ks.sort((a, b) => (TR_CACHE[a].at || 0) - (TR_CACHE[b].at || 0)); for (const x of ks.slice(0, ks.length - 60)) delete TR_CACHE[x]; }
+    localStorage.setItem(TR_CACHE_KEY, JSON.stringify(TR_CACHE));
+  } catch (_) {}
+}
+async function trFetchJson(url, ms) {
+  const ctl = new AbortController(); const tim = setTimeout(() => { try { ctl.abort(); } catch (_) {} }, ms || 5500);
+  try { const r = await fetch(url, { signal: ctl.signal }); if (!r.ok) return null; return await r.json(); } catch (_) { return null; } finally { clearTimeout(tim); }
+}
 async function translateClientFallback(texts) {
   const out = new Array(texts.length).fill('');
-  for (let i = 0; i < texts.length; i++) {
-    const s = String(texts[i] || '').replace(/\r?\n+/g, ' ').trim();
-    if (!s) continue;
-    try {
-      const r = await fetch('https://translate.googleapis.com/translate_a/single?' +
-        new URLSearchParams({ client: 'gtx', sl: 'en', tl: 'ko', dt: 't', q: s.slice(0, 1400) }));
-      if (r.ok) {
-        const j = await r.json();
-        const segs = Array.isArray(j) && Array.isArray(j[0]) ? j[0] : [];
-        const t = segs.map((x) => (x && x[0]) || '').join('').trim();
-        if (t) { out[i] = t; continue; }
+  const clean = texts.map((t) => String(t || '').replace(/\r?\n+/g, ' ').trim());
+  const idxs = clean.map((s, i) => (s ? i : -1)).filter((i) => i >= 0);
+  if (!idxs.length) return out;
+  /* 1) 여러 문단을 한 번에 gtx 1회(줄바꿈 구분) — 왕복 1번으로 끝내는 빠른 길 */
+  try {
+    const q = idxs.map((i) => clean[i]).join('\n');
+    if (q.length <= 4500) {
+      const j = await trFetchJson('https://translate.googleapis.com/translate_a/single?' +
+        new URLSearchParams({ client: 'gtx', sl: 'en', tl: 'ko', dt: 't', q }).toString(), 4500);
+      const segs = (j && Array.isArray(j[0])) ? j[0] : [];
+      const text = segs.map((x) => (x && x[0]) || '').join('');
+      if (text) {
+        if (idxs.length === 1) { out[idxs[0]] = text.trim(); return out; }
+        const parts = text.split(/\n+/).map((x) => x.trim()).filter(Boolean);
+        if (parts.length === idxs.length) { idxs.forEach((i, k) => { out[i] = parts[k]; }); return out; }
       }
+    }
+  } catch (_) {}
+  /* 2) 남은 문단만 병렬 — gtx 단건 → 안 되면 MyMemory 440자 병렬 */
+  await Promise.all(idxs.filter((i) => !out[i]).map(async (i) => {
+    const s = clean[i];
+    try {
+      const r = await trFetchJson('https://translate.googleapis.com/translate_a/single?' +
+        new URLSearchParams({ client: 'gtx', sl: 'en', tl: 'ko', dt: 't', q: s.slice(0, 1400) }).toString(), 5000);
+      const segs = (r && Array.isArray(r[0])) ? r[0] : [];
+      const t = segs.map((x) => (x && x[0]) || '').join('').trim();
+      if (t) { out[i] = t; return; }
     } catch (_) {}
     try {
       const parts = [];
       for (let pos = 0; pos < s.length; pos += 440) parts.push(s.slice(pos, pos + 440));
-      const resParts = [];
-      for (const p of parts.slice(0, 4)) {
-        const mr = await fetch('https://api.mymemory.translated.net/get?' +
-          new URLSearchParams({ q: p, langpair: 'en|ko' }));
-        if (!mr.ok) break;
-        const mj = await mr.json();
+      const got = await Promise.all(parts.slice(0, 4).map(async (p) => {
+        const mj = await trFetchJson('https://api.mymemory.translated.net/get?' +
+          new URLSearchParams({ q: p, langpair: 'en|ko' }).toString(), 5000);
         const mt = mj && mj.responseData && mj.responseData.translatedText;
-        if (!mt || /QUERY LENGTH LIMIT|INVALID|MYMEMORY WARNING/i.test(mt)) break;
-        resParts.push(String(mt).trim());
-      }
-      if (resParts.length) out[i] = resParts.join(' ');
+        return (mt && !/QUERY LENGTH LIMIT|INVALID|MYMEMORY WARNING/i.test(mt)) ? String(mt).trim() : '';
+      }));
+      const joined = got.filter(Boolean).join(' ');
+      if (joined) out[i] = joined;
     } catch (_) {}
-  }
+  }));
   return out;
+}
+function artTranslateTexts(A) {
+  const texts = [];
+  const hasTitle = !!(A && A.title && A.title.trim());
+  if (hasTitle) texts.push(A.title);
+  const srcParas = (A && A.paragraphs && A.paragraphs.length) ? A.paragraphs : ((A && A.desc) ? [A.desc] : []);
+  srcParas.slice(0, 14).forEach((p) => { if (String(p || '').trim()) texts.push(String(p)); });
+  return { texts, hasTitle };
+}
+function artApplyTranslation(A, out, hasTitle) {
+  let title = A.title, rest = out;
+  if (hasTitle) { title = String(out[0] || '').trim() || A.title; rest = out.slice(1); }
+  const paras = rest.map((x) => String(x || '').trim()).filter(Boolean);
+  return { title, paras, desc: paras[0] || '' };
+}
+async function artTranslateRun(A, silent) {
+  if (!A || ART.trBusy) return false;
+  const { texts, hasTitle } = artTranslateTexts(A);
+  if (!texts.length) { if (!silent) toast(homeT('번역할 본문이 없어요')); return false; }
+  /* ① 기기 캐시 — 한 번 번역한 기사는 클릭 즉시 */
+  const cached = trCacheGet(texts);
+  if (cached) {
+    if (ART.cur !== A) return false;
+    ART.tr = artApplyTranslation(A, cached.t, hasTitle);
+    ART.trBusy = false;
+    if (!silent) { ART.trOn = true; artPaint(); toast(homeT('한국어로 번역했어요')); }
+    artSyncTrBtn();
+    return true;
+  }
+  ART.trBusy = true;
+  artSyncTrBtn();
+  const noteEl = $('#artNote');
+  if (!silent && ART.cur === A && noteEl) noteEl.textContent = homeT('한국어로 번역하는 중…');
+  try {
+    let j = null;
+    try { j = await mlApiPost('/translate', { texts, target: 'ko' }, 12000); } catch (_) { j = null; }
+    let out = (j && Array.isArray(j.translated)) ? j.translated.slice() : [];
+    while (out.length < texts.length) out.push('');
+    let live = out.filter((t) => String(t || '').trim()).length;
+    /* ② 워커가 비었거나·실패했거나·일부만 옮겼으면 — 빠진 문단만 병렬 폴백으로 채운다 */
+    const missIdx = texts.map((t, i) => (String(out[i] || '').trim() ? -1 : i)).filter((i) => i >= 0);
+    if (missIdx.length && (!j || j.ok === false || j.partial || live === 0)) {
+      try {
+        const fb = await translateClientFallback(missIdx.map((i) => texts[i]));
+        missIdx.forEach((idx, k) => { if (String(fb[k] || '').trim()) out[idx] = fb[k]; });
+        live = out.filter((t) => String(t || '').trim()).length;
+      } catch (_) {}
+    }
+    if (!live) throw new Error('empty');
+    const partial = live < texts.length;
+    trCacheSet(texts, out, (j && j.src) || 'client');
+    if (ART.cur !== A) return false;
+    ART.tr = artApplyTranslation(A, out, hasTitle);
+    if (!silent) {
+      ART.trOn = true;
+      artPaint();
+      toast(homeT(partial ? '일부 문단만 번역했어요 · 원문 보기로 확인' : '한국어로 번역했어요'));
+    } else if (ART.trOn) { artPaint(); }
+    return true;
+  } catch (e) {
+    if (!silent) {
+      if (ART.cur === A && noteEl) artPaint();
+      toast(homeT('번역을 지금은 할 수 없어요. 잠시 뒤 다시 눌러주세요.'));
+    }
+    return false;
+  } finally {
+    ART.trBusy = false;
+    artSyncTrBtn();
+  }
+}
+function artPrefetchTranslate(A) {
+  if (!A || ART.cur !== A || ART.tr || ART.trBusy || !artNeedTranslate(A)) return;
+  setTimeout(() => { try { if (ART.cur === A && !ART.tr && !ART.trBusy) artTranslateRun(A, true); } catch (_) {} }, 60);
 }
 async function artToggleTranslate() {
   const A = ART.cur;
   if (!A) return;
   if (ART.trBusy) return;
   if (ART.trOn) { ART.trOn = false; artPaint(); artSyncTrBtn(); return; }   // 원문으로
-  if (ART.tr) { ART.trOn = true; artPaint(); artSyncTrBtn(); return; }      // 이미 받아둔 번역
-  const hasTitle = !!(A.title && A.title.trim());
-  const texts = [];
-  if (hasTitle) texts.push(A.title);
-  const srcParas = (A.paragraphs && A.paragraphs.length)
-    ? A.paragraphs
-    : (A.desc ? [A.desc] : []);
-  srcParas.slice(0, 14).forEach((p) => { if (String(p || '').trim()) texts.push(String(p)); });
-  if (!texts.length) { toast(homeT('번역할 본문이 없어요')); return; }
-  ART.trBusy = true;
-  artSyncTrBtn();
-  try {
-    let j = null;
-    try { j = await mlApiPost('/translate', { texts, target: 'ko' }, 20000); } catch (_) { j = null; }
-    let out = (j && Array.isArray(j.translated)) ? j.translated : [];
-    let live = out.filter((t) => String(t || '').trim()).length;
-    if (!live) {
-      out = await translateClientFallback(texts);
-      live = out.filter((t) => String(t || '').trim()).length;
-      if (live) j = { ok: true, partial: live < texts.length };
-    }
-    if (!live) throw new Error('empty');
-    let title = A.title, rest = out;
-    if (hasTitle) { title = String(out[0] || '').trim() || A.title; rest = out.slice(1); }
-    const paras = rest.map((x) => String(x || '').trim()).filter(Boolean);
-    ART.tr = { title, paras, desc: paras[0] || '' };
-    if (ART.cur !== A) return;          // 그새 다른 기사를 열었다면 버린다
-    ART.trOn = true;
-    artPaint();
-    toast(homeT((j && j.partial) ? '일부 문단만 번역했어요 · 원문 보기로 확인' : '한국어로 번역했어요'));
-  } catch (e) {
-    toast(homeT('번역을 지금은 할 수 없어요. 잠시 뒤 다시 눌러주세요.'));
-  } finally {
-    ART.trBusy = false;
-    artSyncTrBtn();
-  }
+  if (ART.tr) { ART.trOn = true; artPaint(); artSyncTrBtn(); return; }      // 이미 받아둔 번역(미리번역·캐시)
+  await artTranslateRun(A, false);
 }
 async function loadNewsArticleBody(A) {
   if (!A || ART.busy) return;
@@ -15522,14 +15662,16 @@ async function loadNewsArticleBody(A) {
       ART.tr = null; ART.trOn = false;
       artPaint();
       artWarmShort(A);      /* v4.8.3 · 제목·대표사진이 확정된 뒤 단축 링크 메타 갱신 */
+      artPrefetchTranslate(A);   /* v4.12.50 · 영문 기사는 뒤에서 미리 번역 — 누를 때 즉시 */
     } else {
       A.note = '원문이 열리지 않아 요약으로 보여드려요. 아래 `원문 보기`를 눌러주세요.';
       artPaint();
+      artPrefetchTranslate(A);
     }
     artSyncTrBtn();
   } catch (_) {
     if (A && A.note !== undefined) A.note = '원문이 열리지 않아 요약으로 보여드려요. 아래 `원문 보기`를 눌러주세요.';
-    if (ART.cur === A) { artPaint(); artSyncTrBtn(); }
+    if (ART.cur === A) { artPaint(); artSyncTrBtn(); artPrefetchTranslate(A); }
   } finally {
     ART.busy = false;
   }
@@ -20118,7 +20260,136 @@ function capHomeImage() {
 }
 
 /* ── 📊 시장 — 지금 보고 있는 카테고리의 상위 8~10종목 시세판 (v4.8.7 · 1열 컴팩트 카드) ── */
+/* ═════════ v4.12.50 · 📷 더보기(시장 탭) 조건별 공유 카드
+   "더보기 누르고 선택하는 거에 따라서 선택하는 거 위주의 공유 캡처 이미지" — 홈(더보기 전)의 종합 요약 카드와 달리,
+   시장 탭에서 지금 고른 시장·분류·정렬·검색을 그대로 반영해 그 목록만 최대한 꽉 차게(최대 16~20행) 그린다. */
+function capListCard(opt) {
+  const list = (opt.rows || []).slice(0, opt.max || 16);
+  if (!list.length) return null;
+  const cardH = opt.cardH || 42, cardGap = 4;
+  const listTop = CAP.pad + 30 + 16 + 26 + 18 + 16;
+  const listH = list.length * cardH + Math.max(0, list.length - 1) * cardGap;
+  const H = Math.max(CAP_MIN_H, listTop + listH + 24 + 37);
+  const sh = capShell(H, opt.title, opt.sub);
+  const { ctx, T, W, pad, inner } = sh;
+  let y = sh.y + 10;
+  capF(ctx, 9, 700); ctx.fillStyle = T.tx3; ctx.textAlign = 'left';
+  ctx.fillText(opt.colName || '종목', pad + 28, y);
+  ctx.textAlign = 'right'; ctx.fillText(opt.colRight || '현재가 · 등락', W - pad - 12, y);
+  ctx.textAlign = 'left';
+  const rightX = W - pad - 12, priceW = 88, nameX = pad + 26;
+  const nameMaxW = inner - 26 - priceW - 8;
+  list.forEach((r, i) => {
+    const ty = listTop + i * (cardH + cardGap);
+    roundRect(ctx, pad + 0.5, ty + 0.5, inner - 1, cardH - 1, 10);
+    ctx.fillStyle = T.panel; ctx.fill(); ctx.strokeStyle = T.line; ctx.lineWidth = 1; ctx.stroke();
+    capF(ctx, 9.5, 800); ctx.fillStyle = i < 3 ? T.accent : T.tx3; ctx.textAlign = 'center';
+    ctx.fillText(String(i + 1), pad + 13, ty + (r.sub ? 22 : 26));
+    ctx.textAlign = 'left';
+    const nf = capFit(ctx, r.name || '', nameMaxW, 12.5, 800, 9.5);
+    ctx.font = `800 ${nf.size}px ${CAP_FONT}`; ctx.fillStyle = T.tx;
+    ctx.fillText(nf.text, nameX, ty + (r.sub ? 18 : 26));
+    if (r.sub) {
+      const sf = capFit(ctx, r.sub, nameMaxW, 9, 700, 7.5);
+      ctx.font = `700 ${sf.size}px ${CAP_FONT}`; ctx.fillStyle = T.tx3;
+      ctx.fillText(sf.text, nameX, ty + 32);
+    }
+    const pf = capFit(ctx, r.price || '–', priceW, 13.5, 800, 9.5);
+    ctx.font = `800 ${pf.size}px ${CAP_FONT}`;
+    ctx.fillStyle = r.pcls ? capColor(r.pcls, T) : T.tx;
+    ctx.textAlign = 'right'; ctx.fillText(pf.text, rightX, ty + (r.right2 ? 18 : 25));
+    if (r.right2) {
+      const rf = capFit(ctx, r.right2, priceW, 10, 800, 8);
+      ctx.font = `800 ${rf.size}px ${CAP_FONT}`; ctx.fillStyle = capColor(r.cls || 'flat', T);
+      ctx.fillText(rf.text, rightX, ty + 32);
+    }
+    ctx.textAlign = 'left';
+  });
+  const footBase = Math.max(listTop + listH + 24, H - 37);
+  capFoot(ctx, T, W, pad, footBase);
+  return { cv: sh.cv, name: opt.name || ('market-live-list-' + capFileStamp() + '.png'), text: opt.text || ('마켓라이브 · ' + opt.title + '\n' + CAP_SITE) };
+}
+function capPriceOf(it, q) {
+  if (!q || !isNum(q.p)) return '–';
+  return (PRE[it.unit] || '') + fmt(q.p, dpOf(it, q.p)) + (SUF[it.unit] || '');
+}
+function capStkViewImage() {
+  const mk = stkView.market === 'US' ? 'US' : 'KR';
+  let arr;
+  if (mk === 'US') arr = usStkSorted();
+  else { if (krAll.sig !== krSigOf()) return null; arr = krAll.items.slice(); }
+  if (!arr.length) return null;
+  const sortLb = (STK_SORTS.find((x) => x[0] === stkView.sort) || ['', '시총순'])[1];
+  const tabLb = ((mk === 'US' ? STK_US_TABS : STK_KR_TABS).find((x) => x[0] === stkView.tab) || ['all', '전체'])[1];
+  const qq = String(stkView.q || '').trim();
+  const rows = arr.map((it) => {
+    const q = state.quotes[it.id] || {};
+    const ch = changePair(it, q);
+    const m = mk === 'KR' ? (krAll.meta[it.id] || {}) : {};
+    const capT = mk === 'KR' ? (m.capText || '–') : fmtUsdBig(usCap(it));
+    const valT = mk === 'KR' ? krValTxt(it) : fmtUsdBig(usVal(it));
+    const bits = [];
+    bits.push(mk === 'KR' ? (m.market || krMktLabel(it) || 'KOSPI') : 'US');
+    if (it.key || it.tk) bits.push(it.key || it.tk);
+    bits.push('거래대금 ' + valT);
+    if (stkView.sort !== 'cap') bits.push('시총 ' + capT);
+    return { name: nm(it), sub: bits.join(' · '), price: capPriceOf(it, q), right2: ch.pct || ch.abs || '–', cls: ch.cls };
+  });
+  const n = Math.min(rows.length, 16);
+  const title = `주식 · ${mk === 'US' ? '미장' : '국장'} · ${tabLb} · ${sortLb}${qq ? ' · ' + qq : ''}`;
+  const sub = `상위 ${n}종목 / 전체 ${arr.length} · ${trDate(kstToday())} ${trKstHM(Date.now())} 기준 · 네이버 금융`;
+  const text = ['🏢 ' + title].concat(rows.slice(0, 10).map((r, i) => (i + 1) + '. ' + r.name + ' ' + r.price + ' ' + r.right2 + ' · ' + r.sub)).concat(['— marketlive.kr']).join('\n');
+  return capListCard({ rows, max: 16, title, sub, name: `market-live-stk-${mk}-${stkView.tab}-${stkView.sort}-${capFileStamp()}.png`, text });
+}
+function capEtfViewImage() {
+  if (etfAll.sig !== etfSigOf()) return null;
+  const arr = etfAll.items.slice();
+  if (!arr.length) return null;
+  const sortLb = (ETF_SORTS.find((x) => x[0] === etfView.sort) || ['', '시총순'])[1];
+  const tabLb = (ETF_TABS.find((x) => x[0] === etfView.tab) || ['0', '전체'])[1];
+  const qq = String(etfView.q || '').trim();
+  const rows = arr.map((it) => {
+    const q = state.quotes[it.id] || {};
+    const ch = changePair(it, q);
+    const m = etfAll.meta[it.id] || {};
+    const bits = ['ETF', it.key || ''];
+    bits.push('거래대금 ' + (m.valText || '–'));
+    bits.push('시총 ' + (m.capText || '–'));
+    if (isNum(m.r3m)) bits.push('3개월 ' + (m.r3m > 0 ? '+' : '') + m.r3m.toFixed(1) + '%');
+    return { name: nm(it), sub: bits.join(' · '), price: capPriceOf(it, q), right2: ch.pct || ch.abs || '–', cls: ch.cls };
+  });
+  const n = Math.min(rows.length, 16);
+  const title = `국내 ETF · ${tabLb} · ${sortLb}${qq ? ' · ' + qq : ''}`;
+  const sub = `상위 ${n}개 / 전체 ${arr.length} · ${trDate(kstToday())} ${trKstHM(Date.now())} 기준 · 네이버 금융`;
+  const text = ['📈 ' + title].concat(rows.slice(0, 10).map((r, i) => (i + 1) + '. ' + r.name + ' ' + r.price + ' ' + r.right2 + ' · ' + r.sub)).concat(['— marketlive.kr']).join('\n');
+  return capListCard({ rows, max: 16, title, sub, name: `market-live-etf-${etfView.tab}-${etfView.sort}-${capFileStamp()}.png`, text });
+}
+function capCoinViewImage() {
+  const arr = coinViewRows();
+  if (!arr.length) return null;
+  const sortLb = COIN_SORT_TITLE[coinView.sort] || '거래대금 순';
+  const qq = String(coinView.q || '').trim();
+  const rows = arr.map((it) => {
+    const q = state.quotes[it.id] || {};
+    const pct = coinPctOf(it);
+    const bits = ['업비트', it.tk || it.key || ''];
+    bits.push('거래대금 ' + wonEokTxt(it.cvol || 0));
+    if (coinView.sort === 'cap' || isNum(coinCapOf(it))) bits.push('시총 ' + (coinCapTxt(it) || '–'));
+    return { name: nm(it), sub: bits.join(' · '), price: isNum(q.p) ? fmt(q.p, dpOf(it, q.p)) + '원' : '–', right2: (isNum(pct) ? (pct > 0 ? '+' : '') + pct.toFixed(2) + '%' : '–'), cls: dirOf(pct) };
+  });
+  const n = Math.min(rows.length, 16);
+  const title = `암호화폐 · 업비트 · ${sortLb}${qq ? ' · ' + qq : ''}`;
+  const sub = `상위 ${n}종목 / 전체 ${arr.length} · KRW 마켓 · ${trDate(kstToday())} ${trKstHM(Date.now())} 기준`;
+  const text = ['🪙 ' + title].concat(rows.slice(0, 10).map((r, i) => (i + 1) + '. ' + r.name + ' ' + r.price + ' ' + r.right2 + ' · ' + r.sub)).concat(['— marketlive.kr']).join('\n');
+  return capListCard({ rows, max: 16, title, sub, name: `market-live-coin-${coinView.sort}-${capFileStamp()}.png`, text });
+}
 function capMarketImage() {
+  /* v4.12.50 · 시장 탭은 지금 고른 조건(시장·분류·정렬·검색)을 그대로 반영한 전용 리스트 카드로 */
+  try {
+    if (state.tab === 'stk') { const o = capStkViewImage(); if (o) return o; }
+    if (state.tab === 'etf') { const o = capEtfViewImage(); if (o) return o; }
+    if (state.tab === 'coin') { const o = capCoinViewImage(); if (o) return o; }
+  } catch (_) {}
   const all = visibleItems();
   if (!all.length) return null;
   /* v4.8.7 · 420px 세로 카드 — 2열 그리드 대신 1열 컴팩트 카드(최대 10개). 종목명·스파크·현재가·등락이 한 카드에 */
@@ -20426,9 +20697,27 @@ function capShortOverviewImage() {
   lines.push('🌐 marketlive.kr');
   return { cv, name: 'market-live-short-overview-' + capFileStamp() + '.png', text: lines.join('\n') };
 }
-/* 홈 공매도 TOP 5 캡처 · 시장 탭 공매도 상위 30 캡처 → 같은 종합 카드 */
+/* 홈 공매도 TOP 5 캡처 → 종합 요약 카드(더보기 전) */
 function capShortHomeImage() { return capShortOverviewImage(); }
-function capShortTabImage() { return capShortOverviewImage(); }
+/* v4.12.50 · 더보기(시장 탭) 공매도 캡처 → 지금 고른 시장(코스피|코스닥)과 정렬(대금순|비중순|거래량순)만 최대 20행 */
+function capShortTabImage() {
+  const st = SHORT.top[SHORT.mkt];
+  const all = shortSortedRows();
+  if (!all || !all.length) return null;
+  const rows = all.slice(0, 20).map((r) => {
+    const pct = num(r.pct);
+    return {
+      name: String(r.name || ''), sub: `${r.code || ''} · 공매도 ${trQtyAbs(r.qty)}주 · ${trEokAbs(shortAmtEok(r.samt))} · 거래량 ${trQtyAbs(r.vol)}주`,
+      price: shortPct(r.rlim), pcls: shortBarCol(r.rlim) === 'hi' ? 'up' : shortBarCol(r.rlim) === 'mid' ? 'flat' : 'down',
+      right2: shortChgTxt(r) + (isNum(r.price) && r.price > 0 ? ' · ' + fmt(r.price, 0) + '원' : ''), cls: pct > 0 ? 'up' : pct < 0 ? 'down' : 'flat',
+    };
+  });
+  const d1 = (st && st.d1) ? trMMDD(st.d1) + '(' + (trWd(st.d1) || '') + ') 종가' : '';
+  const title = `공매도 상위 · ${shortMktLabel(SHORT.mkt)} · ${shortSortLabel(SHORT.sort)}`;
+  const sub = `${d1 ? d1 + ' 기준 · ' : ''}상위 ${rows.length}종목 / ${all.length} · KIS 공매도 상위종목 · 정규장 마감 기준 · 비중 = 총 거래량 대비`;
+  const text = ['📉 ' + title].concat(rows.slice(0, 10).map((r, i) => (i + 1) + '. ' + r.name + ' ' + r.price + ' · ' + r.sub + ' · ' + r.right2)).concat(['— marketlive.kr']).join('\n');
+  return capListCard({ rows, max: 20, title, sub, name: `market-live-short-${SHORT.mkt}-${SHORT.sort}-${capFileStamp()}.png`, text, colRight: '비중 · 등락·현재가' });
+}
 
 function capFlowTabImage() {
   const st = FLOWTOP.data[flowKey()];
@@ -20883,7 +21172,7 @@ async function capNewsTranslate(rows) {
   let out = [];
   try {
     const j = await Promise.race([
-      mlApiPost('/translate', { texts, target: 'ko' }, 2000),
+      mlApiPost('/translate', { texts, target: 'ko' }, 3500),
       new Promise((res) => setTimeout(() => res(null), 2100)),
     ]);
     if (j && Array.isArray(j.translated)) out = j.translated;
@@ -21878,7 +22167,7 @@ async function capCopy() {
   }
 }
 function capDownload() {
-  const href = CAP.url || CAP.dataUrl;
+  const href = CAP.dataUrl || CAP.url;
   if (!href) return false;
   try {
     const a = document.createElement('a');
@@ -21911,64 +22200,74 @@ function capSaveItem(i) {
   const it = (CAP.items || [])[i];
   if (!it) return;
   const go = () => {
-    if (capDownloadItem(i)) toast(`${i + 1}번째 장을 저장했어요`, 2200);
+    if (capDirectDownload(it)) toast(`${i + 1}번째 장을 저장했어요`, 2200);
     else toast('저장하지 못했어요 · 이미지를 꾹 눌러 저장해 주세요', 2600);
   };
   if (it.dataUrl || it.url) { go(); return; }
   capEnsureItemBlob(it).then(() => { if (it.blob && !it.url) { try { it.url = URL.createObjectURL(it.blob); } catch (_) {} } go(); });
 }
+function capDirectDownload(it) {
+  /* v4.12.50 · 이미지 저장 = 실제 파일 다운로드만 — 어떤 브라우저에서도 공유 시트를 띄우지 않는다.
+     · iOS/Android 모두에서 안전하게: dataURL(가장 호환) 우선 → 없으면 Blob URL
+     · <a download> 를 화면에 잠깐 붙였다 떼어 클릭 */
+  if (!it) return false;
+  let href = it.dataUrl || '';
+  if (!href && it.blob) { try { href = URL.createObjectURL(it.blob); it.url = href; } catch (_) { href = ''; } }
+  if (!href) href = it.url || '';
+  if (!href) return false;
+  try {
+    const a = document.createElement('a');
+    a.href = href;
+    a.download = it.name || 'market-live.png';
+    a.rel = 'noopener';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    return true;
+  } catch (_) { return false; }
+}
 async function capSave() {
   const items = CAP.items || [];
   if (!items.length) return;
-  /* v4.8.8 · 안드로이드 PWA·카카오톡/인앱 브라우저는 blob: URL 에 <a download> 를 걸어도
-     저장이 무시되는 경우가 많다 — 인앱이면 공유 시트(사진 저장)를 먼저 열고,
-     일반 브라우저는 다운로드를 시도한 뒤 "꾹 눌러 저장" 안내를 함께 보여준다. */
-  const ua = navigator.userAgent || '';
-  const inApp = /KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\/|; wv\)/i.test(ua);
-  let standalone = false;
-  try { standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true; } catch (_) {}
-  if (items.length > 1) {
-    /* v4.8.10 · 분할 카드 — 모든 장을 순차 저장(인앱은 공유 시트로 전체 저장 시도) */
-    await Promise.all(items.map(capEnsureItemBlob));
-    items.forEach((it) => { if (!it.url && it.blob) { try { it.url = URL.createObjectURL(it.blob); } catch (_) {} } });
-    const files = capShareFiles(items);
-    if ((inApp || standalone) && capCanShareFiles(files) && typeof navigator.share === 'function') {
+  /* v4.12.50 · 모든 캡처 모달의 '이미지 저장' — 공유 시트를 절대 호출하지 않는다.
+     이전에는 카톡/인앱/설치앱에서 파일 공유 시트로 "저장을 누르면 공유가 뜬다"는 불만이 있었다.
+     → dataURL 우선 + <a download> 로 바로 저장(인앱은 안 되면 꾹 눌러 저장 안내). ‘공유하기’ 버튼만 공유 유지. */
+  await Promise.all(items.map(capEnsureItemBlob));
+  items.forEach((it) => {
+    if (!it.dataUrl && it.blob) {
       try {
-        await navigator.share({ files, title: '마켓라이브 이미지', text: CAP.text || '' });
-        toast('저장 창에서 사진 저장을 골라주세요 · 안 뜨면 각 이미지를 꾹 눌러 저장해 주세요', 3600);
-        return;
-      } catch (e) { if (e && e.name === 'AbortError') return; }
+        const fr = new FileReader();
+        fr.onload = () => { it.dataUrl = String(fr.result || ''); };
+        fr.readAsDataURL(it.blob);
+      } catch (_) {}
     }
+    if (!it.url && it.blob) { try { it.url = URL.createObjectURL(it.blob); } catch (_) {} }
+  });
+  /* dataURL 비동기 채움을 잠깐 기다린다(최대 400ms) — 그래야 인앱에서도 지금 바로 저장이 된다 */
+  await new Promise((res) => {
+    const t0 = Date.now();
+    const tick = () => {
+      if (items.every((it) => it.dataUrl || it.url) || Date.now() - t0 > 400) return res();
+      setTimeout(tick, 40);
+    };
+    tick();
+  });
+  if (items.length > 1) {
     let saved = 0;
     for (let i = 0; i < items.length; i++) {
-      if (capDownloadItem(i)) saved++;
-      await new Promise((res) => setTimeout(res, 320));
+      if (capDirectDownload(items[i])) saved++;
+      await new Promise((res) => setTimeout(res, 260));
     }
     toast(saved
       ? `총 ${items.length}장을 순서대로 저장했어요 · 안 되면 각 이미지를 꾹 눌러 저장해 주세요`
       : '저장하지 못했어요 · 각 이미지를 꾹 눌러 저장해 주세요', 3600);
     return;
   }
-  if (!CAP.blob && !CAP.dataUrl) return;
-  let file = null;
-  try { if (CAP.blob) file = new File([CAP.blob], CAP.name || 'market-live.png', { type: 'image/png' }); } catch (_) {}
-  const canShare = !!(file && navigator.canShare && navigator.canShare({ files: [file] }));
-  if ((inApp || standalone) && canShare && typeof navigator.share === 'function') {
-    try {
-      navigator.share({ files: [file], title: '마켓라이브 이미지', text: CAP.text || '' })
-        .then(() => toast('저장 창에서 사진 저장을 골라주세요 · 안 뜨면 이미지를 꾹 눌러 저장해 주세요', 3600))
-        .catch((e) => {
-          if (e && e.name === 'AbortError') return;
-          capDownload();
-          toast('저장 창이 안 뜨면 위 이미지를 꾹 눌러 저장해 주세요', 3600);
-        });
-      return;
-    } catch (_) {}
-  }
-  capDownload();
-  toast((inApp || standalone)
-    ? '저장 창이 안 뜨면 위 이미지를 꾹 눌러 사진첩에 저장해 주세요'
-    : '이미지를 저장했어요 · 안 되면 위 이미지를 꾹 눌러 저장해 주세요', 3400);
+  const ok = capDirectDownload(items[0]);
+  toast(ok
+    ? '이미지를 저장했어요 · 안 되면 위 이미지를 꾹 눌러 저장해 주세요'
+    : '저장하지 못했어요 · 위 이미지를 꾹 눌러 저장해 주세요', 3400);
 }
 
 /* 헤더·차트·전체화면의 📷 는 모두 data-cap으로 한 곳에서 받는다 */
@@ -22029,7 +22328,7 @@ function startClock() {
         (캡처에서 동기 장전 + 버블에서 한 번 더 맞춤)에서만 장전한다.
    우선순위는 그대로 — ① 열린 모달/시트/미니게임 닫기 → ② 홈이 아닌 탭이면 홈으로 → ③ 홈에서 2초 내 재클릭 시 종료 토스트. */
 /* v4.12.1 · idx = 지금 위치에서 뒤로가기로 소비할 수 있는 가드 항목 수(홈 1 + 오버레이 1 + 홈이 아닌 탭 1, 최대 3) */
-const BACK_GUARD = { lastBackAt: 0, gesturing: false, gTmr: 0, idx: 0 };
+const BACK_GUARD = { lastBackAt: 0, gesturing: false, gTmr: 0, idx: 0, deepArticle: false };
 function backGuardState() {
   try { return !!(history.state && history.state.ml === 1); } catch (_) { return false; }
 }
@@ -22043,22 +22342,81 @@ function backGuardTabHash(nav) {
   if (n === 'tools') return 'set';
   return 'home';
 }
-function backGuardOverlayOpen() {
+/* ═════════ v4.12.50 · 🧱 통합 LIFO 오버레이 스택 — 열린 창을 '열린 순서'대로 추적해 뒤로가기 1번에 가장 위 1개만 닫는다
+   (더보기 모달 → 그 안의 📷 캡처 미리보기 → 로또 → QR 카메라 → 모의투자 → 검색 등 겹친 창 전부 해당)
+   · DOM 변경(MutationObserver)마다 현재 열린 창 목록을 다시 읽어, 새로 열린 창에만 순번(ord)을 붙인다
+   · backGuardNeed() 의 오버레이 개수는 이 스택 길이 — 겹친 창 수만큼 가드 항목을 미리 쌓아 둔다 */
+const ML_OV = { uid: 0, seq: 0, ord: new Map(), mo: null };
+function mlOvVis(el) { return !!(el && !el.hidden); }
+function mlOverlayTokens() {
+  const out = [];
+  const add = (key, close) => out.push({ key, close });
+  try { if (window.ML_HELP && ML_HELP.open) add('help', () => { try { mlHelpClose(); } catch (_) {} }); } catch (_) {}
+  /* 로또 내부 서브 오버레이(QR 카메라 → 공유 카드 → 고정수/제외수 시트)가 모달보다 먼저 */
   try {
-    if (window.ML_HELP && ML_HELP.open) return true;
-    if (window.MLLottoGame && MLLottoGame.isOpen && MLLottoGame.isOpen()) return true;   /* v4.12.31 · 🎱 로또 번호 뽑기 모달 */
-    if (window.MLQuoteGame && MLQuoteGame.isOpen && MLQuoteGame.isOpen()) return true;   /* v4.12.35 · 🍀 오늘의 투자 명언 모달(뒤로가기 누락 수정) */
-    if (window.MLPaperTrade && MLPaperTrade.isOpen && MLPaperTrade.isOpen()) return true; /* v4.12.35 · 🎮 통합 모의투자 모달 */
-    if (document.querySelector('.w480-modal-wrap')) return true;
-    const w = document.querySelector('.w480-sp-world');
-    if (w && w.classList.contains('fs')) return true;
-    if (document.querySelector('.w480-sp-pane.on .w480-game:not([hidden])')) return true;
-    if (document.querySelector('.w480-av-panel:not([hidden])')) return true;
-    if (heatState.open) return true;
-    for (const sel of ['#capModal', '#calModal', '#dramModal', '#artModal', '#docModal', '#modal']) { const el = $(sel); if (el && !el.hidden) return true; }
-    if (window.ML_V483 && ML_V483.isOpen && ML_V483.isOpen()) return true;
-    if (sheetOpen) return true;
+    if (window.MLLottoGame && MLLottoGame.isQrOpen && MLLottoGame.isQrOpen()) add('lotto-qr', () => { try { MLLottoGame.closeQr(); } catch (_) {} });
+    if (window.MLLottoGame && MLLottoGame.isSubOpen && MLLottoGame.isSubOpen()) add('lotto-sub', () => { try { MLLottoGame.closeSub(); } catch (_) {} });
+    if (window.MLLottoGame && MLLottoGame.isOpen && MLLottoGame.isOpen()) add('lotto', () => { try { MLLottoGame.close(); } catch (_) {} });
   } catch (_) {}
+  try {
+    if (window.MLQuoteGame && MLQuoteGame.isSubOpen && MLQuoteGame.isSubOpen()) add('quote-sub', () => { try { MLQuoteGame.closeSub(); } catch (_) {} });
+    if (window.MLQuoteGame && MLQuoteGame.isOpen && MLQuoteGame.isOpen()) add('quote', () => { try { MLQuoteGame.close(); } catch (_) {} });
+  } catch (_) {}
+  try {
+    if (window.MLPaperTrade && MLPaperTrade.isSubOpen && MLPaperTrade.isSubOpen()) add('paper-sub', () => { try { MLPaperTrade.closeSub(); } catch (_) {} });
+    if (window.MLPaperTrade && MLPaperTrade.isFs && MLPaperTrade.isFs()) add('paper-fs', () => { try { MLPaperTrade.setFs(false, true); } catch (_) {} });
+    if (window.MLPaperTrade && MLPaperTrade.isOpen && MLPaperTrade.isOpen()) add('paper', () => { try { MLPaperTrade.close(); } catch (_) {} });
+  } catch (_) {}
+  /* 위젯(v480) 모달 — 겹쳐 열리면 각각 따로 센다 */
+  document.querySelectorAll('.w480-modal-wrap').forEach((el) => {
+    if (!el.__ovKey) el.__ovKey = 'w480m:' + (++ML_OV.uid);
+    add(el.__ovKey, () => {
+      if (el.classList.contains('fs')) { const fb = el.querySelector('.w480-fsbtn'); if (fb) fb.click(); else el.classList.remove('fs'); return; }
+      const x = el.querySelector('[data-close]'); if (x) x.click(); else el.remove();
+    });
+  });
+  try {
+    const w = document.querySelector('.w480-sp-world');
+    if (w && w.classList.contains('fs')) add('3d-fs', () => { try { if (window.__ML_SPACES && window.__ML_SPACES.setFull) window.__ML_SPACES.setFull(false); } catch (_) {} });
+    const gm = document.querySelector('.w480-sp-pane.on .w480-game:not([hidden])');
+    if (gm) add('3d-game', () => { const x = gm.querySelector('.w480-game-x, .w480-rocket-x, .w480-rhythm-x'); if (x) x.click(); else gm.hidden = true; });
+    const av = document.querySelector('.w480-av-panel:not([hidden])');
+    if (av) add('3d-avatar', () => { const c = av.querySelector('.w480-av-close'); if (c) c.click(); else av.hidden = true; });
+  } catch (_) {}
+  /* 날씨·한강 수온·용어사전 팝업 */
+  for (const [key, sel] of [['wx', '#mlWxModal'], ['hg', '#mlHgModal'], ['glo', '#mlGloModal']]) {
+    const el = document.querySelector(sel);
+    if (el) add(key, () => { try { el.remove(); } catch (_) {} });
+  }
+  if (heatState.open) add('heat', () => { try { closeHeat(); } catch (_) {} });
+  if (mlOvVis($('#wmModal'))) add('wm', () => { try { watchMgrClose(); } catch (_) {} });
+  if (mlOvVis($('#capModal'))) add('cap', () => { try { closeCapModal(); } catch (_) {} });
+  try { if (window.ML_V483 && ML_V483.isOpen && ML_V483.isOpen()) add('report', () => { try { ML_V483.close(); } catch (_) {} }); } catch (_) {}
+  if (mlOvVis($('#calModal'))) add('cal', () => { try { closeCalModal(); } catch (_) {} });
+  if (mlOvVis($('#dramModal'))) add('dram', () => { try { closeDramChart(); } catch (_) {} });
+  if (mlOvVis($('#artModal'))) add('art', () => { try { closeNewsArticle(); } catch (_) {} });
+  if (mlOvVis($('#docModal'))) add('doc', () => { try { closeDoc(); } catch (_) {} });
+  if (mlOvVis($('#modal'))) add('modal', () => { try { closeModal(); } catch (_) {} });
+  if (sheetOpen) add('sheet', () => { try { closeSheet(); } catch (_) {} });
+  return out;
+}
+/* 지금 열린 창 목록을 연 순서(오래된 → 최신)로 — 새 창은 여기서 순번이 붙는다 */
+function mlOverlayStack() {
+  const toks = mlOverlayTokens();
+  const keys = new Set(toks.map((t) => t.key));
+  for (const k of Array.from(ML_OV.ord.keys())) if (!keys.has(k)) ML_OV.ord.delete(k);
+  for (const t of toks) if (!ML_OV.ord.has(t.key)) ML_OV.ord.set(t.key, ++ML_OV.seq);
+  return toks.sort((a, b) => (ML_OV.ord.get(a.key) || 0) - (ML_OV.ord.get(b.key) || 0));
+}
+function mlOverlayWatch() {
+  if (ML_OV.mo || typeof MutationObserver !== 'function') return;
+  try {
+    ML_OV.mo = new MutationObserver(() => { try { mlOverlayStack(); } catch (_) {} });
+    ML_OV.mo.observe(document.body || document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden', 'class', 'style', 'open'] });
+  } catch (_) {}
+}
+function backGuardOverlayOpen() {
+  try { if (mlOverlayStack().length > 0) return true; } catch (_) {}
   return false;
 }
 function backGuardTag() { return backGuardTabHash() + (backGuardOverlayOpen() ? '-ov' : ''); }
@@ -22080,10 +22438,10 @@ function backGuardHref(tag) {
    활성 항목이 이미 있으면 history.replaceState 로 해시만 바꿔 끼운다(뒤에 가드 항목 1개만 유지).
    · 뒤로가기 1번(다른 탭) → 홈 · 홈에서 1번 → ‘한 번 더 누르면 종료’ 토스트 · 2초 안에 또 누르면 종료
    · 활성 항목은 오직 ‘진짜 사용자 제스처’ 안에서 딱 1번만 pushState (Chrome 히스토리 개입 규칙 준수 · 타이머/popstate 에서는 절대 pushState 금지) */
-/* 지금 화면 단계만큼 필요한 가드 항목 수 — 홈 1 + (오버레이 열림 ? 1 : 0) + (홈이 아닌 탭 ? 1 : 0) */
+/* 지금 화면 단계만큼 필요한 가드 항목 수 — 홈 1 + 열린 창 개수(겹친 만큼) + (홈이 아닌 탭 ? 1 : 0) */
 function backGuardNeed() {
   let n = 1;
-  try { if (backGuardOverlayOpen()) n++; } catch (_) {}
+  try { n += mlOverlayStack().length; } catch (_) {}
   try { if (state.nav !== 'home') n++; } catch (_) {}
   return n;
 }
@@ -22142,12 +22500,31 @@ function backGuardInit() {
   try {
     backGuardBoot();
     if (String(location.hash || '').toLowerCase() === '#admin') { BACK_GUARD.idx = 0; return; }
+    /* v4.12.50 · 카톡 뉴스 딥링크 — base(홈) 엔트리를 replaceState 로 깔고 뉴스창 엔트리를 pushState.
+       뒤로가기 1번에 뉴스창만 닫히고 마켓라이브 화면이 남는다(카톡 인앱에서 사이트 전체 종료되던 버그). */
+    if (BACK_GUARD.deepArticle) {
+      const cleanBase = location.pathname || '/';
+      const artUrl = location.pathname + location.search;
+      try { history.replaceState({ mlBase: 1, t: Date.now() }, '', cleanBase); } catch (_) {}
+      try { history.pushState({ ml: 1, t: Date.now(), tab: 'news-ov' }, '', artUrl + '#news-ov'); } catch (_) {}
+      BACK_GUARD.idx = 1;
+      return;
+    }
     if (!backGuardState()) history.pushState({ ml: 1, t: Date.now(), tab: backGuardTag() }, '', backGuardHref(backGuardTag()));
     BACK_GUARD.idx = 1;
   } catch (_) { BACK_GUARD.idx = 0; }
 }
-/* 열려 있는 가장 위 오버레이 하나만 닫는다 — 닫았으면 true */
+/* v4.12.50 · 통합 LIFO 스택 — 열린 창 중 가장 나중에 열린 '딱 1개'만 닫는다.
+   (이전: 고정 우선순위라 더보기 모달 → 캡처 미리보기처럼 겹치면 뒤의 창이 먼저 닫혔다) */
 function closeTopOverlay() {
+  let st = [];
+  try { st = mlOverlayStack(); } catch (_) {}
+  if (st.length) {
+    const top = st[st.length - 1];
+    try { top.close(); } catch (_) {}
+    try { mlOverlayStack(); } catch (_) {}
+    return true;
+  }
   const vis = (el) => !!el && !el.hidden;
   /* v4.10.2 · ❓ 도움말 팝오버가 가장 위 — 먼저 닫는다 */
   if (window.ML_HELP && ML_HELP.open) { try { mlHelpClose(); } catch (_) {} return true; }
@@ -22205,6 +22582,7 @@ function bindBrandHome() {
 function bindBackGuard() {
   if (!window.history || !history.pushState) return;
   backGuardInit();
+  mlOverlayWatch();
   /* ① 진짜 사용자 제스처 — 캡처(핸들러보다 먼저)에서 표시를 켜고 동기로 한 번 장전,
      버블(그 클릭의 모든 핸들러가 끝난 뒤)에서 탭 이동·오버레이 열림/닫힘을 반영해 한 번 더 맞춘다.
      둘 다 '그 제스처 이벤트 안'에서 동기로 실행되므로 사용자 활성화가 살아 있다. */
@@ -23143,6 +23521,7 @@ function init() {
   /* v4.7.2 · 공유 링크(?nav=news&article=…)로 들어오면 뉴스 탭 + 그 기사 상세를 바로 연다 */
   const artParam = p.get('article') || '';
   if (artParam && /^https?:\/\//.test(artParam)) {
+    BACK_GUARD.deepArticle = true;   /* v4.12.50 · 딥링크 뉴스창 — base 홈 엔트리 + 뉴스창 엔트리 */
     state.nav = 'news';
     setNav('news');
     setTimeout(() => {

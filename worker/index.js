@@ -483,6 +483,11 @@ async function minuteChart(env, code, mkt, barSec, pages) {
   const seen = new Set();
   let uniq = all.filter((b) => (seen.has(b.t) ? false : (seen.add(b.t), true)));
   if (night) uniq = uniq.filter(nightBarOnly);
+  /* v4.12.50 · 이상치 마지막 봉 가드 — 직전 봉 종가보다 5% 넘게 튀는 단일 봉(체결 오류·다른 세션 값)은 버린다 */
+  if (uniq.length > 2) {
+    const lb = uniq[uniq.length - 1], pb = uniq[uniq.length - 2];
+    if (pb && pb.c > 0 && Math.abs(lb.c - pb.c) / pb.c > 0.05) uniq = uniq.slice(0, -1);
+  }
   /* 최근 30시간만 남긴다 — 주간장에 이어지는 야간장 봉까지 한 번에 보이게 */
   if (!uniq.length) return { bars: uniq, err };
   const lastMs = Date.parse(uniq[uniq.length - 1].t.replace(' ', 'T') + ':00Z');
@@ -5162,6 +5167,52 @@ async function trWorkersAI(env, items) {
   }
   return out;
 }
+/* v4.12.50 · Workers AI 문단 병렬 — 문단 8개를 순서대로 1..2초씩 기다려 번역이 7초 넘게 걸리던 것을 동시 호출로 단축 */
+async function trWorkersAIParallel(env, items) {
+  if (!env || !env.AI) throw new Error('no ai');
+  const out = await Promise.all(items.map(async (s0) => {
+    const s = String(s0 || '');
+    if (!s.trim()) return '';
+    let lastE = null;
+    for (let a = 0; a < 2; a++) {
+      try {
+        const r = await env.AI.run('@cf/meta/m2m100-1.2b', { text: s.slice(0, 900), source_lang: 'en', target_lang: 'ko' });
+        const t = r && (r.translated_text || r.translations && r.translations[0] && r.translations[0].text);
+        if (t) return String(t);
+      } catch (e) { lastE = e; }
+    }
+    throw lastE || new Error('ai empty');
+  }));
+  if (!out.some((x) => String(x || '').trim())) throw new Error('ai empty');
+  return out;
+}
+/* v4.12.50 · 번역 D1 장기 캐시 — 한 번 번역한 문단 묶음은 모든 사용자에게 즉시(재호출 0)
+   실패해도 번역 자체는 Edge/메모리 캐시로 계속 동작한다. */
+let TR_DB_READY = false;
+async function trDbEnsure(env) {
+  if (!env || !env.DB || TR_DB_READY) return !!(env && env.DB);
+  try {
+    await env.DB.prepare('CREATE TABLE IF NOT EXISTS translate_cache (k TEXT PRIMARY KEY, v TEXT NOT NULL, ts INTEGER NOT NULL)').run();
+    TR_DB_READY = true; return true;
+  } catch (_) { return false; }
+}
+async function trDbGet(env, key) {
+  if (!env || !env.DB) return null;
+  if (!TR_DB_READY) await trDbEnsure(env);
+  try {
+    const row = await env.DB.prepare('SELECT v, ts FROM translate_cache WHERE k=?1').bind(key).first();
+    if (!row || Date.now() - num(row.ts) > 7 * 86400 * 1000) return null;
+    const d = JSON.parse(row.v);
+    return (d && d.ok) ? d : null;
+  } catch (_) { return null; }
+}
+async function trDbSet(env, key, d) {
+  if (!env || !env.DB || !d || !d.ok) return;
+  if (!TR_DB_READY) await trDbEnsure(env);
+  try {
+    await env.DB.prepare('INSERT INTO translate_cache (k, v, ts) VALUES (?1, ?2, ?3) ON CONFLICT(k) DO UPDATE SET v=?2, ts=?3').bind(key, JSON.stringify(d), Date.now()).run();
+  } catch (_) {}
+}
 /* MyMemory — 구글 경로가 전부 막혔을 때의 마지막 시도 (영어→한국어) */
 async function trMyMemory(items) {
   const out = [];
@@ -5208,33 +5259,26 @@ async function translateTexts(texts, tl, env) {
       if (!grp.latin) { for (const i of grp.idxs) out[i] = src[i].trim(); continue; }
       const items = grp.idxs.map((i) => src[i]);
       let got = null;
-      /* 구글 호스트들은 같은 쿼터를 함께 쓰므로, 429 면 다른 호스트를 두드리지 않고 3초 뒤 같은 곳에 한 번 더.
-         그래도 안 되면 클라이언트 쪽(clients5)을 한 번만 시도한다 — 요청을 아껴 쿼터를 태우지 않는다. */
       const gtxV = TR_VARIANTS[0];
       const multiV = TR_VARIANTS[TR_VARIANTS.length - 1];
-      if (Date.now() >= trDownUntil) {
-        for (let a = 0; a < 2 && !got; a++) {
-          if (a) await new Promise((r) => setTimeout(r, 3000));
-          try { got = { arr: await trTry(gtxV, items, tl), mode: gtxV.name }; break; } catch (e) {
-            const m = String((e && e.message) || e);
-            errs.push(gtxV.name + ':' + m.slice(0, 30));
-            if (!/429/.test(m)) break;                       // 429 가 아니면 다른 경로로
-          }
-        }
-        if (!got && !/429/.test(errs[errs.length - 1] || '')) {
-          try { got = { arr: await trTry(multiV, items, tl), mode: multiV.name }; } catch (e) {
-            errs.push(multiV.name + ':' + String((e && e.message) || e).slice(0, 30));
-          }
-        }
-        if (!got && errs.length && /429/.test(errs[errs.length - 1] || '')) trDownUntil = Date.now() + 20 * 1000;
-      } else {
-        try { got = { arr: await trTry(multiV, items, tl), mode: multiV.name }; } catch (e) {
-          errs.push(multiV.name + ':' + String((e && e.message) || e).slice(0, 30));
+      /* v4.12.50 · 429 로 막힌 구글을 3초 기다렸다 재시도하던 것을 없앴다.
+         구글을 먼저 4초 한도로 1번만(429면 이 isolate 에서 5분간 건너뛰고) → 실패 시
+         Workers AI(문단 병렬) 와 clients5 를 동시에 레이스해 먼저 오는 쪽으로 — 실측 7.7s → 1~2s대. */
+      const gtxDown = Date.now() < trDownUntil;
+      if (!gtxDown) {
+        try { got = { arr: await trTry(gtxV, items, tl), mode: gtxV.name }; }
+        catch (e) {
+          const m = String((e && e.message) || e);
+          errs.push(gtxV.name + ':' + m.slice(0, 30));
+          if (/429/.test(m)) trDownUntil = Date.now() + 5 * 60 * 1000;
         }
       }
       if (!got) {
-        try { got = { arr: await trWorkersAI(env, items), mode: 'cf-ai' }; }
-        catch (e) { errs.push('cf-ai:' + String((e && e.message) || e).slice(0, 30)); }
+        const races = [];
+        races.push(trWorkersAIParallel(env, items).then((arr) => ({ arr, mode: 'cf-ai' })).catch((e) => { errs.push('cf-ai:' + String((e && e.message) || e).slice(0, 30)); return null; }));
+        if (!gtxDown) races.push(trTry(multiV, items, tl).then((arr) => ({ arr, mode: multiV.name })).catch((e) => { errs.push(multiV.name + ':' + String((e && e.message) || e).slice(0, 30)); return null; }));
+        const rr = await Promise.all(races);
+        got = rr.find(Boolean) || null;
       }
       if (!got) {
         try { got = { arr: await trMyMemory(items), mode: 'mymemory' }; }
@@ -9363,7 +9407,7 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders() });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.10.7', site: '4.12.49', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.10.8', site: '4.12.50', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           kv: !!env.KIS_KV, d1: !!env.DB, ai: !!env.AI, aiModel: AI_OK_MODEL || '', aiPromptVer: AI_PROMPT_VER, gemini: geminiKeys(env).length, plazaAdmin: !!env.PLAZA_ADMIN_PIN,
           feats: ['hangang', 'lotto', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'ranking/us', 'sectors/kr', 'sectors/us', 'sectors/stocks', 'heatmap/kr', 'heatmap/us', 'heatmap/quotes', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'translate', 'ai/chat', 'ai/search', 'weather/kr', 'share', 'report/daily', 'report/live', 'report/list', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'investing/calendar', 'investing/futures', 'investing/candles', 'kis/trend/market', 'kis/trend/stock', 'nxt/market', 'turnover/daily', 'krx/close', 'short/root', 'short/top', 'short/stock', 'supply/top', 'themes/kr', 'themes/kr/{no}', 'paper/rank'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
@@ -10506,17 +10550,24 @@ export default {
         if (texts.length > TR_MAX_ITEMS) texts = texts.slice(0, TR_MAX_ITEMS);
         if (!texts.length || !texts.some((t) => t.trim())) return jbody({ ok: false, error: 'texts required' }, 400);
         const key = 'tr3_' + target + '_' + texts.length + '_' + hash32(texts.join('\u0001'));
+        /* v4.12.50 · D1 장기 캐시 먼저 — 이미 번역한 문단 묶음은 즉시(외부 호출 0) */
+        try {
+          const d1h = await trDbGet(env, key);
+          if (d1h) return jbody(d1h, 200, { 'cache-control': 'public, max-age=3600' });
+        } catch (_) {}
         const d = await cachedJSONOk(key, 3600 * 1000, async () => {
           try {
             const r = await translateTexts(texts, target, env);
             /* 영어 문단이 비어 있으면 부분 실패 — 앱이 '번역 실패' 를 알아챌 수 있게 ok 를 내린다 */
             const missing = r.inputs.filter((t, i) => t && mostlyLatin(t) && !r.translated[i]).length;
             const done = r.inputs.filter((t, i) => t && r.translated[i]).length;
-            return {
+            const out = {
               ok: missing === 0 && done > 0, partial: missing > 0 && done > 0,
               target, src: r.src, texts: r.inputs, translated: r.translated, missing,
               note: missing ? (r.errs || []).join(' | ') : '', ts: Date.now(),
             };
+            if (out.ok) trDbSet(env, key, out);   /* v4.12.50 · 성공분만 D1 장기 캐시에 저장 */
+            return out;
           } catch (e) {
             return {
               ok: false, target, src: '', texts, translated: texts.map(() => ''),
