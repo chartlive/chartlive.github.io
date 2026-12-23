@@ -82,7 +82,7 @@ window.__ML_SVG = function (name, cls, size) {
 (function () {
   'use strict';
 
-  const VERSION = '4.12.52';   /* v4.12.49 · 캐시버스팅(주간 모의투자 랭킹 릴리스 · 공유 카드 by 닉네임 제거) */
+  const VERSION = '4.12.53';   /* v4.12.49 · 캐시버스팅(주간 모의투자 랭킹 릴리스 · 공유 카드 by 닉네임 제거) */
   /* v4.12.42b · 에셋(루나·레오 영상/포스터 등) URL 캐시버스팅 — 키잉 수정본을 Cloudflare 4시간 캐시 밖으로 */
   const ASSET_V = '4.12.42b';
   const ICO = (n, c, s) => window.__ML_SVG(n, c, s);
@@ -1111,12 +1111,17 @@ window.__ML_SVG = function (name, cls, size) {
     miniGame: ['미니게임', 'Minigame', '小游戏', 'ミニゲーム'],
     /* v4.12.26 · 🎮 개미놀이터 미니게임 — 🍀 오늘의 투자 명언 뽑기(TCG) · 🎱 로또 번호 뽑기 (v4.12.33 🧠 투자 성향 테스트 삭제) */
     mgTitle: ['개미놀이터 미니게임', 'Ant Arcade minigames', '蚂蚁乐园小游戏', 'アリ遊園地ミニゲーム'],
-    mgSub: ['오늘의 투자 명언 뽑기 · 로또 번호 뽑기', 'Daily investing quote draw · Lotto number draw', '今日投资名言抽卡 · 彩票号码抽取', '今日の投資格言ガチャ・ロト番号抽選'],
+    mgSub: ['명언 · 로또 · 스트레스 풀기 · 띠별 운세', 'Quote · Lotto · Stress relief · Fortune', '名言 · 彩票 · 压力释放 · 运势', '格言・ロト・ストレス発散・運勢'],
     mgQuoteTtl: ['오늘의 투자 명언 뽑기', 'Daily investing quote draw', '今日投资名言抽卡', '今日の投資格言ガチャ'],
     mgQuoteSub: ['포켓몬 TCG 3등급 · 하루 1회 무료 뽑기', 'Pokémon TCG-style 3 grades · 1 free draw a day', '宝可梦TCG三档卡 · 每日免费抽1次', 'ポケモンTCG風3段階カード・1日1回無料'],
     /* v4.12.31 · 🎱 로또 번호 뽑기 — ml_lotto_game.js 모듈 연동 */
     mgLottoTtl: ['로또 번호 뽑기', 'Lotto number draw', '彩票号码抽取', 'ロト番号抽選'],
     mgLottoSub: ['실사 추첨기 · 지난 회차·배출점·통계', 'Draw machine · past rounds · stores · stats', '抽奖机 · 往期·销售点·统计', '抽選機・過去回・販売店・統計'],
+    /* v4.12.53 · 🥊 스트레스 풀기 10종 · 🔮 오늘의 투자 띠별 운세 — ml_stress_game.js / ml_fortune.js 모듈 연동 */
+    mgStressTtl: ['스트레스 풀기', 'Stress relief', '压力释放', 'ストレス発散'],
+    mgStressSub: ['파란봉·유리창·고래 샌드백 등 10종', '10 games — crash candles, glass, whale bag and more', '10款小游戏 — 暴跌K线·玻璃窗·鲸鱼沙袋等', '暴落ローソク・ガラス窓・クジラサンドバッグなど10種'],
+    mgFortuneTtl: ['오늘의 투자 띠별 운세', 'Daily investing fortune', '今日投资生肖运势', '今日の投資干支運勢'],
+    mgFortuneSub: ['매일 자동 갱신 · 단톡방 카드 & 로또 연동', 'Auto daily · chat card & lotto link', '每日自动更新 · 群聊卡片与彩票联动', '毎日自動更新・グループカード＆ロト連携'],
     mgLoadFail: ['게임을 불러오는 중이에요. 잠시 후 다시 눌러 주세요', 'Loading the game — please tap again in a moment', '正在加载游戏，请稍后再点一次', 'ゲームを読み込み中です。少し後にもう一度押してください'],
     /* v4.12.35 · 🎮 통합 모의투자 대표 버튼 + 3D 입장 허브 */
     hubTitle: ['통합 모의투자 · 3D 입장', 'Paper trading · 3D worlds', '综合模拟投资 · 3D入口', '模擬投資・3D入場'],
@@ -3526,7 +3531,16 @@ window.__ML_SVG = function (name, cls, size) {
       const runCap = () => {
         try {
           const out = aiChatCardCanvas({ q: qTxt, a: aTxt, chips: srcChips, who: who, at: Date.now() });
-          const text = ['💬 ' + qTxt, '', aTxt].concat(srcChips.length ? ['', srcChips.join(' ')] : []).concat(['— marketlive.kr']).join('\n');
+          /* v4.12.53 · AI 채팅 캡처 동반 텍스트 — 카톡 1말풍선 한도 대비 1,500자 상한(문장/줄 단위) + 이중 괄호 평탄화 + 공통 푸터(링크·검색) */
+          let aCap = String(aTxt || '');
+          try { aCap = aCap.replace(/(\([^()]*\))\s*\(([^()]*)\)/g, (m, a1, a2) => (a1 === '(' + a2 + ')' ? a1 : a1.slice(0, -1) + '·' + a2 + ')')); } catch (_) {}
+          if (aCap.length > 1500) {
+            aCap = aCap.slice(0, 1500);
+            const cut = Math.max(aCap.lastIndexOf('\n'), aCap.lastIndexOf('. '), aCap.lastIndexOf('다. '), aCap.lastIndexOf('요. '));
+            if (cut > 600) aCap = aCap.slice(0, cut + 1);
+            aCap = aCap.replace(/\s+$/, '') + ' …';
+          }
+          const text = ['💬 ' + qTxt, '', aCap].concat(srcChips.length ? ['', srcChips.join(' ')] : []).concat(['👉 https://marketlive.kr', '🔍 구글·다음에서 "마켓라이브" 검색']).join('\n');
           openWidgetCap(out.cv, out.name, text);
         } catch (_) { try { toast(T('capFail')); } catch (e2) {} }
       };
@@ -6485,7 +6499,7 @@ window.__ML_SVG = function (name, cls, size) {
       ["국내 주식은 장 마감 후 KRX 정규장 종가와 NXT 애프터마켓 최종가를 나눠서 보여줘요. 지수·미국채 일봉 차트에 빠져 있던 최신 거래일도 채워지고, 코인 목록에서는 시세가 이상한 종목을 아래로 따로 모았어요.", "After the close, Korean stocks show the KRX regular-session close and the NXT after-hours final price separately. Daily charts for indices and US Treasuries now include the latest trading day, and unusual coin quotes are moved to the bottom of the list.", "收盘后，韩国股票会分别显示 KRX 正场收盘价与 NXT 盘后最终价。指数与美国国债的日线图补齐了最新交易日，币种列表中异常报价移到列表底部。", "韓国株は取引終了後、KRX 通常取引の終値と NXT アフターの最終値を分けて表示します。指数・米国債の日足にも最新の取引日が入り、コイン一覧では価格が不自然な銘柄を下にまとめました。"],
     ] },
     { ver: "v4.12.22", date: "2026.12.22", t: ["📰 시황 리포트가 더 믿음직해졌어요", "📰 Market reports you can trust more", "📰 行情报告更值得信赖", "📰 相場レポートがより信頼できるようになりました"], it: [
-      ["리포트의 모든 숫자에 '전일 종가·정규장 마감·CFD 실시간' 같은 기준과 기준 시각을 붙였어요. 실제 발행 시각(예: 발행 2026.12.22 06:10 KST)도 함께 보여주고, 미장 마감 리포트는 06:10에 자동으로 발행돼요.", "Every number in the report now shows its basis (previous close, regular-session close, CFD real-time and so on) with the reference time, plus the actual publish time (e.g. 2026.12.22 06:10 KST). The US close report is published automatically at 06:10 KST.", "报告中的每个数字都附上了“前收盘·正场收盘·CFD实时”等基准和基准时间，并显示实际发布时间（例：2026.12.22 06:10 KST）。美股收盘报告在 06:10 自动发布。", "レポートのすべての数字に「前日終値・通常取引終値・CFDリアルタイム」などの基準と基準時刻を付けました。実際の発行時刻（例：2026.12.22 06:10 KST）も表示し、米国クローズのレポートは06:10に自動で発行されます。"],
+      ["리포트의 모든 숫자에 '전일 종가·정규장 마감·선물추종 (CFD) 실시간' 같은 기준과 기준 시각을 붙였어요. 실제 발행 시각(예: 발행 2026.12.22 06:10 KST)도 함께 보여주고, 미장 마감 리포트는 06:10에 자동으로 발행돼요.", "Every number in the report now shows its basis (previous close, regular-session close, CFD real-time and so on) with the reference time, plus the actual publish time (e.g. 2026.12.22 06:10 KST). The US close report is published automatically at 06:10 KST.", "报告中的每个数字都附上了“前收盘·正场收盘·CFD实时”等基准和基准时间，并显示实际发布时间（例：2026.12.22 06:10 KST）。美股收盘报告在 06:10 自动发布。", "レポートのすべての数字に「前日終値・通常取引終値・CFDリアルタイム」などの基準と基準時刻を付けました。実際の発行時刻（例：2026.12.22 06:10 KST）も表示し、米国クローズのレポートは06:10に自動で発行されます。"],
     ] },
     { ver: "v4.12.18", date: "2026.12.21", t: ["🤝 KRX·NXT 통합 거래대금 · 🌐 24시간 해외가", "🤝 KRX + NXT combined turnover · 🌐 24H Global", "🤝 KRX·NXT 合计成交额 · 🌐 24小时海外行情", "🤝 KRX・NXT 合計売買代金 · 🌐 24時間海外価格"], it: [
       ["코스피·코스닥 거래대금을 KRX와 NXT를 합친 '통합 거래대금'으로도 볼 수 있어요. '24시간 해외가 (크립토)'에서는 평일·주말 상관없이 24시간 움직이는 해외 주요 종목 시세를 볼 수 있어요.", "See KOSPI·KOSDAQ turnover as a combined KRX + NXT total. In '24H Global (Crypto)' you can follow major overseas items around the clock, weekdays and weekends.", "KOSPI·KOSDAQ 成交额可查看 KRX 与 NXT 合计的“合计成交额”。“24小时海外行情（加密）”可查看工作日、周末 24 小时波动的主要海外品种行情。", "コスピ・コスダックの売買代金を KRX と NXT を合わせた「合計売買代金」でも見られます。「24時間海外価格（暗号）」では平日・週末問わず24時間動く海外の主要銘柄の相場を確認できます。"],
@@ -26566,6 +26580,16 @@ window.__ML_SVG = function (name, cls, size) {
           <span class="w480-mg-tx"><b>${esc(T('mgLottoTtl'))}</b><small>${esc(T('mgLottoSub'))}</small></span>
           <span class="w480-mg-go" aria-hidden="true">›</span>
         </button>
+        <button type="button" class="w480-mg-item" id="mgStressBtn" data-mg="stress">
+          <span class="w480-mg-ic" aria-hidden="true">🥊</span>
+          <span class="w480-mg-tx"><b>${esc(T('mgStressTtl'))}</b><small>${esc(T('mgStressSub'))}</small></span>
+          <span class="w480-mg-go" aria-hidden="true">›</span>
+        </button>
+        <button type="button" class="w480-mg-item" id="mgFortuneBtn" data-mg="fortune">
+          <span class="w480-mg-ic" aria-hidden="true">🔮</span>
+          <span class="w480-mg-tx"><b>${esc(T('mgFortuneTtl'))}</b><small>${esc(T('mgFortuneSub'))}</small></span>
+          <span class="w480-mg-go" aria-hidden="true">›</span>
+        </button>
       </div>`;
     const qBtn = root.querySelector('#mgQuoteBtn'), lBtn = root.querySelector('#mgLottoBtn');
     if (qBtn) qBtn.addEventListener('click', () => {
@@ -26575,6 +26599,17 @@ window.__ML_SVG = function (name, cls, size) {
     /* v4.12.31 · 🎱 로또 번호 뽑기 — ml_lotto_game.js 모듈 모달 열기 */
     if (lBtn) lBtn.addEventListener('click', () => {
       if (typeof window.openLottoGame === 'function') window.openLottoGame();
+      else { try { toast(T('mgLoadFail')); } catch (_) {} }
+    });
+    /* v4.12.53 · 🥊 스트레스 풀기 — ml_stress_game.js 모듈 모달 열기 */
+    const stBtn = root.querySelector('#mgStressBtn'), foBtn = root.querySelector('#mgFortuneBtn');
+    if (stBtn) stBtn.addEventListener('click', () => {
+      if (window.MLStressGame && typeof MLStressGame.open === 'function') { try { MLStressGame.open(); } catch (_) {} }
+      else { try { toast(T('mgLoadFail')); } catch (_) {} }
+    });
+    /* v4.12.53 · 🔮 오늘의 투자 띠별 운세 — ml_fortune.js 모듈 모달 열기 */
+    if (foBtn) foBtn.addEventListener('click', () => {
+      if (window.MLFortune && typeof MLFortune.open === 'function') { try { MLFortune.open(); } catch (_) {} }
       else { try { toast(T('mgLoadFail')); } catch (_) {} }
     });
     box(container).appendChild(root);

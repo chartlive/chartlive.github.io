@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.12.52';   /* v4.12.49 · 3대장 풀세트 — 폴드(2열)·PC(3열, 최대 1440px) 반응형 홈 · 🗺️ 히트맵 2트랙(구조 15분 캐시 + 8초 가격 덧칠) · 모의투자 UI 대다이어트 · 차트 십자가 바깥 터치 해제 */   /* v4.12.48 · 🏆 주간 모의투자 랭킹(ml_paper_trade v1.5.0 · 워커 v1.10.6 D1) + 회귀 안정화 + 공유 카드 by 닉네임 제거·중앙 marketlive.kr 정렬 + ?v=4.12.48 전면 반영 */   /* v4.12.46 · 🏠 홈 4층 재배치(리포트→AI→지수→관심 / 수급→TOP10→섹터→공매도→심리 / 속보→일정 / 24H→김프·청산) + 점프 칩 1:1 동기화 + 24H 장마감·주말 자동 승격 + 🌊 한강 수온 헤더 미니 칩(카드 제거·워커 서울 열린데이터광장 복구) */   /* v4.12.45 · 🔍 전 공유 카드 하단 워터마크에 구글·다음 "마켓라이브" 검색 유도 한 줄 일괄 적용(정중앙·출처 줄과 충돌 0) */   /* v4.12.44 · 📉 공매도 더보기 캡처 복구(상단 📷 → 종합 공매도 카드) · 📊 공매도 현황 한눈에 1080px 종합 카드(코스피·코스닥 요약 + 대금순/비중순 TOP 10 + 3색 절대 게이지 + 범례·출처) · 📷 캡처·더보기 버튼 전면 통일(캡처=헤더 우측 28px 알약 · 더보기=카드 맨 아래 36px 풀폭) · 상단 'N초 후 갱신' 카운트다운 제거 · 🎟️ 로또 사러 가기(공식 동행복권) */   /* v4.12.43 · 소라 장중 검수 알짜 6건 — 장전 리포트 정정(야간선물 06:00·전일 종가 방향·선물 수급)·24H 등락 기준(전일 종가) 통일·지연 배지·주식 초성 검색·검색 중 24H 카드 접기·원/달러 기준 통일·선물 수급 문구·합계 안내·VIX 결측 유지·ETF 전일 NAV 표기·원자재 계약 연도·뉴스 건수 의미 명확화 */   /* v4.12.42 · 🎮 통합 모의투자 P0 긴급 복구(DEMO 폐지·코인 상단 UI 복구) · 차트 타임프레임 10종 · 현재가 수평선 · 십자가 툴팁·지정가 자동 입력 · 산타룩 홈 AI 비서·로또 루나 v2 */   /* v4.12.41 · 🔥 네이버 테마 264개(자동 확장) · 테마 구성종목 편입 사유 · 공매도 상위 30 대금순·3단 색 · 📷 캡처 6곳 · ⛶ 전체화면 · PC 탭 '모의투자 · 개미놀이터' */   /* v4.12.40 · 📉 공매도 3단 풀세트(홈 TOP 5 · 시장 탭 상위 30 · 종목 상세 현황) · 🔥 수급주체별 상위 · 수급 금액·추정 평단·누적 선그래프·쌍끌이 배지 · 워커 v1.10.2 */   /* v4.12.39 · 🎮 통합 모의투자 '🔍 종목 검색' 버튼을 선택 종목·현재가 카드 오른쪽으로 이동 · 문구 '종목 검색' */   /* v4.12.38 · 💸 Worker 폴링 다이어트 · 🏷️ 전역 닉네임(ml_nickname.js) · 🎮 통합 모의투자 전 종목 검색(v1.3.0) · 🏭 섹터 클릭 관련주 전체 모달 */   /* v4.12.37 · 🎨 홈·개미놀이터 카드 간격 12px·테두리 1px·모서리 16px 전면 통일 · 통합 모의투자 보유 칩 바 가로 버전(종합 1줄 요약 + 2줄 가로 스크롤 칩) */   /* v4.12.36 · 🎮 통합 모의투자 v1.1(고정 보유 칩 바·시장가/지정가·미체결 주문) · 개미놀이터 기도매매 전광판 카드 제거 */   /* v4.12.35 · 로딩 깜빡임 3종(controllerchange 자동 reload 금지·siteFoot hidden·renderHome 시그니처 가드) · 뒤로가기 명언/모의투자 · 통합 모의투자·3D 허브 · 로또 멤트 슬램 · 특급 속보 가림방지 */   /* v4.12.34 · 🔥 차트 정합성 3대 버그(스파크 새 장 리셋·CNBC 분봉↔현재가 통일·국내주식 개장 직후 임시 봉) · 📸 급등·급락·거래대금 TOP 10 2열 통합 공유 카드 · 🧭 홈 점프 칩 바 · 📱 하단 2줄 탭 '모의투자 / 개미놀이터' · 📋 소라 장전 검수 5건+2(장전 리포트 세션·수급·코인 이상값 ±5%·상승률 정렬·청산맵 상단 잘림·-0.00%·검색 24H 접기) */   /* v4.12.33 · 🗑️ K-개미 투자 성향 테스트 삭제(개미놀이터 미니게임 2장 2열 균형) · 🛠️ 국장 장전 리포트 '전일 마감' 날짜 직전 거래일(12.22) 보정(워커 v1.9.36) */   /* v4.12.32 · 최신 리포트 노출·히트맵 종목명·로또 보너스 공 기본 제외·'선물추종 (CFD)' */   /* v4.12.30 · AI 3점+ 핵심 중기 추세선(주황/하늘)+돌파/이탈 · 일별 거래대금 KRX+NXT 스택 막대 · 매동 캡처버튼 강조 · PC 홈 균형 그리드 · 관심종목 통합 관리(검색 추가/선택 삭제/전체 삭제) · 차트 작도 종목코드+봉주기 자동저장 + 빈 화면 탭 선택 해제 · 헤더 로고 → 홈 맨 위 */   /* v4.12.29 · 소라 장중 검수 P0 2건 + P1 5건 — 장중 리포트 국내 반도체 '현재가'가 전일 종가로 표시되던 매핑 수정(워커) · 코인 이상값(괴리 ±10%·스테이블 ±3%·등락 ±30% 초과)을 기본 목록에서 빼고 '가격 검증 중 N종' 접힘 영역으로 격리 · 홈 수급 요약·시장 카드 단일 소스화 · 일별 수급 장중 '장중 잠정' 라벨 · 리포트 스냅샷 '실시간' 문구 제거·미국 전일 종가 날짜(뉴욕 날짜) 수정(워커) · 주식목록 초성 검색·검색 제목 동기화 · 캘린더 12/25 KRX 휴장·해외 휴장 중복 제거·'인베스팅 기준' 문구 */   /* v4.12.23 · 🛡️ 소라 팩트체크 타당 버그 수정 — KRX 정규장 종가·NXT 최종가 분리 표기 · 지수·미국채 일봉 최신 거래일 병합 · 연말 캘린더 배지 정오표 · 코인 교차가격 괴리 격리·통화별 스테이블 판정 · ETF NAV 기준일·괴리율 · 채권 만기순 · 신규상장 배지 · 공유 카드 기준 일시·배지 통일 · 공지사항 다이어트·홈 배너/헤더 확성기 제거·알림 패널 중요 알림 */   /* v4.12.22 · 📰 리포트 가격 기준 배지·발행 일시 · 🔗 기사 공유 초단축 s.marketlive.kr · 🏁 미장 마감 16:10 ET 자동 발행 (이전) v4.12.21 · 📷 매매동향 공유 카드 — 코스피·코스닥·코스피200 선물 3단 누적 선차트 · 글씨체는 앱 기본 FONT(Pretendard) 원복 */   /* v4.11.6 · 🌃 시그니엘 60층 실사 한강 파노라마 + 창밖 모션·장중 날씨·3D 시차 + 🌃 창밖 뷰 보기 · 🔐 풀화면 관제센터(#admin) · 📷 홈 카드 미니 캡처 5곳 */   /* v4.11.4 · 🌐 marketlive.kr 전수 교체(정식 오픈 슬림 배너) · ⚙️ 설정 문의 카드 이동+관리자 숨김 · 🔠 보통 글씨 한 단계 확대 · 🛡️ P0 데이터 신뢰 수정(코스피200 선물 기준·휴장 배지·이상값 주의·뉴스 건수·추천 관심종목) */
+const VERSION = 'v4.12.53';   /* v4.12.49 · 3대장 풀세트 — 폴드(2열)·PC(3열, 최대 1440px) 반응형 홈 · 🗺️ 히트맵 2트랙(구조 15분 캐시 + 8초 가격 덧칠) · 모의투자 UI 대다이어트 · 차트 십자가 바깥 터치 해제 */   /* v4.12.48 · 🏆 주간 모의투자 랭킹(ml_paper_trade v1.5.0 · 워커 v1.10.6 D1) + 회귀 안정화 + 공유 카드 by 닉네임 제거·중앙 marketlive.kr 정렬 + ?v=4.12.48 전면 반영 */   /* v4.12.46 · 🏠 홈 4층 재배치(리포트→AI→지수→관심 / 수급→TOP10→섹터→공매도→심리 / 속보→일정 / 24H→김프·청산) + 점프 칩 1:1 동기화 + 24H 장마감·주말 자동 승격 + 🌊 한강 수온 헤더 미니 칩(카드 제거·워커 서울 열린데이터광장 복구) */   /* v4.12.45 · 🔍 전 공유 카드 하단 워터마크에 구글·다음 "마켓라이브" 검색 유도 한 줄 일괄 적용(정중앙·출처 줄과 충돌 0) */   /* v4.12.44 · 📉 공매도 더보기 캡처 복구(상단 📷 → 종합 공매도 카드) · 📊 공매도 현황 한눈에 1080px 종합 카드(코스피·코스닥 요약 + 대금순/비중순 TOP 10 + 3색 절대 게이지 + 범례·출처) · 📷 캡처·더보기 버튼 전면 통일(캡처=헤더 우측 28px 알약 · 더보기=카드 맨 아래 36px 풀폭) · 상단 'N초 후 갱신' 카운트다운 제거 · 🎟️ 로또 사러 가기(공식 동행복권) */   /* v4.12.43 · 소라 장중 검수 알짜 6건 — 장전 리포트 정정(야간선물 06:00·전일 종가 방향·선물 수급)·24H 등락 기준(전일 종가) 통일·지연 배지·주식 초성 검색·검색 중 24H 카드 접기·원/달러 기준 통일·선물 수급 문구·합계 안내·VIX 결측 유지·ETF 전일 NAV 표기·원자재 계약 연도·뉴스 건수 의미 명확화 */   /* v4.12.42 · 🎮 통합 모의투자 P0 긴급 복구(DEMO 폐지·코인 상단 UI 복구) · 차트 타임프레임 10종 · 현재가 수평선 · 십자가 툴팁·지정가 자동 입력 · 산타룩 홈 AI 비서·로또 루나 v2 */   /* v4.12.41 · 🔥 네이버 테마 264개(자동 확장) · 테마 구성종목 편입 사유 · 공매도 상위 30 대금순·3단 색 · 📷 캡처 6곳 · ⛶ 전체화면 · PC 탭 '모의투자 · 개미놀이터' */   /* v4.12.40 · 📉 공매도 3단 풀세트(홈 TOP 5 · 시장 탭 상위 30 · 종목 상세 현황) · 🔥 수급주체별 상위 · 수급 금액·추정 평단·누적 선그래프·쌍끌이 배지 · 워커 v1.10.2 */   /* v4.12.39 · 🎮 통합 모의투자 '🔍 종목 검색' 버튼을 선택 종목·현재가 카드 오른쪽으로 이동 · 문구 '종목 검색' */   /* v4.12.38 · 💸 Worker 폴링 다이어트 · 🏷️ 전역 닉네임(ml_nickname.js) · 🎮 통합 모의투자 전 종목 검색(v1.3.0) · 🏭 섹터 클릭 관련주 전체 모달 */   /* v4.12.37 · 🎨 홈·개미놀이터 카드 간격 12px·테두리 1px·모서리 16px 전면 통일 · 통합 모의투자 보유 칩 바 가로 버전(종합 1줄 요약 + 2줄 가로 스크롤 칩) */   /* v4.12.36 · 🎮 통합 모의투자 v1.1(고정 보유 칩 바·시장가/지정가·미체결 주문) · 개미놀이터 기도매매 전광판 카드 제거 */   /* v4.12.35 · 로딩 깜빡임 3종(controllerchange 자동 reload 금지·siteFoot hidden·renderHome 시그니처 가드) · 뒤로가기 명언/모의투자 · 통합 모의투자·3D 허브 · 로또 멤트 슬램 · 특급 속보 가림방지 */   /* v4.12.34 · 🔥 차트 정합성 3대 버그(스파크 새 장 리셋·CNBC 분봉↔현재가 통일·국내주식 개장 직후 임시 봉) · 📸 급등·급락·거래대금 TOP 10 2열 통합 공유 카드 · 🧭 홈 점프 칩 바 · 📱 하단 2줄 탭 '모의투자 / 개미놀이터' · 📋 소라 장전 검수 5건+2(장전 리포트 세션·수급·코인 이상값 ±5%·상승률 정렬·청산맵 상단 잘림·-0.00%·검색 24H 접기) */   /* v4.12.33 · 🗑️ K-개미 투자 성향 테스트 삭제(개미놀이터 미니게임 2장 2열 균형) · 🛠️ 국장 장전 리포트 '전일 마감' 날짜 직전 거래일(12.22) 보정(워커 v1.9.36) */   /* v4.12.32 · 최신 리포트 노출·히트맵 종목명·로또 보너스 공 기본 제외·'선물추종 (CFD)' */   /* v4.12.30 · AI 3점+ 핵심 중기 추세선(주황/하늘)+돌파/이탈 · 일별 거래대금 KRX+NXT 스택 막대 · 매동 캡처버튼 강조 · PC 홈 균형 그리드 · 관심종목 통합 관리(검색 추가/선택 삭제/전체 삭제) · 차트 작도 종목코드+봉주기 자동저장 + 빈 화면 탭 선택 해제 · 헤더 로고 → 홈 맨 위 */   /* v4.12.29 · 소라 장중 검수 P0 2건 + P1 5건 — 장중 리포트 국내 반도체 '현재가'가 전일 종가로 표시되던 매핑 수정(워커) · 코인 이상값(괴리 ±10%·스테이블 ±3%·등락 ±30% 초과)을 기본 목록에서 빼고 '가격 검증 중 N종' 접힘 영역으로 격리 · 홈 수급 요약·시장 카드 단일 소스화 · 일별 수급 장중 '장중 잠정' 라벨 · 리포트 스냅샷 '실시간' 문구 제거·미국 전일 종가 날짜(뉴욕 날짜) 수정(워커) · 주식목록 초성 검색·검색 제목 동기화 · 캘린더 12/25 KRX 휴장·해외 휴장 중복 제거·'인베스팅 기준' 문구 */   /* v4.12.23 · 🛡️ 소라 팩트체크 타당 버그 수정 — KRX 정규장 종가·NXT 최종가 분리 표기 · 지수·미국채 일봉 최신 거래일 병합 · 연말 캘린더 배지 정오표 · 코인 교차가격 괴리 격리·통화별 스테이블 판정 · ETF NAV 기준일·괴리율 · 채권 만기순 · 신규상장 배지 · 공유 카드 기준 일시·배지 통일 · 공지사항 다이어트·홈 배너/헤더 확성기 제거·알림 패널 중요 알림 */   /* v4.12.22 · 📰 리포트 가격 기준 배지·발행 일시 · 🔗 기사 공유 초단축 s.marketlive.kr · 🏁 미장 마감 16:10 ET 자동 발행 (이전) v4.12.21 · 📷 매매동향 공유 카드 — 코스피·코스닥·코스피200 선물 3단 누적 선차트 · 글씨체는 앱 기본 FONT(Pretendard) 원복 */   /* v4.11.6 · 🌃 시그니엘 60층 실사 한강 파노라마 + 창밖 모션·장중 날씨·3D 시차 + 🌃 창밖 뷰 보기 · 🔐 풀화면 관제센터(#admin) · 📷 홈 카드 미니 캡처 5곳 */   /* v4.11.4 · 🌐 marketlive.kr 전수 교체(정식 오픈 슬림 배너) · ⚙️ 설정 문의 카드 이동+관리자 숨김 · 🔠 보통 글씨 한 단계 확대 · 🛡️ P0 데이터 신뢰 수정(코스피200 선물 기준·휴장 배지·이상값 주의·뉴스 건수·추천 관심종목) */
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 /* v4.12.10 · 짧은 슬롯(홈 퀵카드·상세 부제 등)용 — it.short 가 있으면 그것 (예: US 500 · CFD) */
@@ -3095,7 +3095,7 @@ const OV_SAY = {
     cardNote1: '해외 거래소 24시간 무기한 선물(OKX·Gate) 기준 해외가 · 국내는 원/달러 환율 환산.',
     cardNote2: '해외 종목은 UTC 0시(한국 09:00) 또는 24시간 변동 기준. KRX 공식 시세가 아닙니다.',
     cardFoot: '{t} KST · 해외가', srcLbl: '출처 {s}',
-    shareTitle: '🌐 24시간 해외가 (크립토) (KRX 공식 시세 아님)',
+    shareTitle: '🌐 24시간 해외가 (크립토·KRX 공식 시세 아님)',
     shareBasis: '기준 {b} · 해외 무기한 선물',
     sheetEst: '해외가', statKrw: '원화 환산', statPt: '코스피200 포인트', usdEst: '달러 환산', unitPt: '포인트',
     statPts: '포인트', statUsd: '달러 가격', statFx: '환율', unitUsd: 'USD', unitFx: '환율',
@@ -3135,7 +3135,7 @@ const OV_SAY = {
     cardNote1: '24h perpetual futures (OKX·Gate) · Korean items converted at the USD/KRW rate.',
     cardNote2: 'Global items use 00:00 UTC (09:00 KST) or the 24h change. Not an official KRX quote.',
     cardFoot: '{t} KST · 24h price', srcLbl: 'source {s}',
-    shareTitle: '🌐 24H Global (Crypto) (not an official KRX quote)',
+    shareTitle: '🌐 24H Global (Crypto · not an official KRX quote)',
     shareBasis: 'basis {b} · perpetual futures',
     sheetEst: '24h price', statKrw: 'KRW converted', statPt: 'KOSPI 200 points', usdEst: 'USD eq.', unitPt: 'points',
     statPts: 'points', statUsd: 'USD price', statFx: 'FX rate', unitUsd: 'USD', unitFx: 'FX',
@@ -3175,7 +3175,7 @@ const OV_SAY = {
     cardNote1: '海外交易所24小时永续合约(OKX·Gate)基准海外价 · 韩国标的按韩元/美元汇率换算。',
     cardNote2: '海外标的：UTC 0点（韩国09:00）或24小时变动基准。并非KRX官方行情。',
     cardFoot: '{t} KST · 海外价', srcLbl: '来源 {s}',
-    shareTitle: '🌐 24小时海外价 (加密) (非 KRX 官方行情)',
+    shareTitle: '🌐 24小时海外价 (加密·非 KRX 官方行情)',
     shareBasis: '基准 {b} · 永续合约',
     sheetEst: '海外价', statKrw: '韩元换算', statPt: 'KOSPI 200 点位', usdEst: '美元折算', unitPt: '点',
     statPts: '点位', statUsd: '美元价格', statFx: '汇率', unitUsd: 'USD', unitFx: '汇率',
@@ -3215,7 +3215,7 @@ const OV_SAY = {
     cardNote1: '海外取引所の24時間無期限先物(OKX·Gate)基準の海外価格・韓国銘柄はウォン/ドル為替で換算。',
     cardNote2: '海外銘柄はUTC 0時（韓国09:00）または24時間変動基準。KRX 公式価格ではありません。',
     cardFoot: '{t} KST · 海外価格', srcLbl: '出典 {s}',
-    shareTitle: '🌐 24時間海外価格 (暗号) (KRX 公式価格ではありません)',
+    shareTitle: '🌐 24時間海外価格 (暗号·KRX 公式価格ではありません)',
     shareBasis: '基準 {b} · 無期限先物',
     sheetEst: '海外価格', statKrw: 'ウォン換算', statPt: 'KOSPI 200 ポイント', usdEst: 'ドル換算', unitPt: 'ポイント',
     statPts: 'ポイント', statUsd: 'ドル価格', statFx: '為替レート', unitUsd: 'USD', unitFx: '為替',
@@ -10347,7 +10347,7 @@ function buildShareText() {
     line('sox','반도체(SOX)'), line('vix','VIX'),
   ]);
   block('📈 선물', [ line('nkf','닛케이 선물') ]);
-  block('📈 미국 지수 선물추종 (CFD) (인베스팅닷컴)', [
+  block('🌏 미국 지수 선물추종 (CFD·인베스팅닷컴)', [
     line('nqf','나스닥100 선물추종 (US TECH 100·CFD)'), line('esf','S&P500 선물추종 (US 500·CFD)'), line('ymf','다우 선물추종 (US 30·CFD)'),
   ]);
   block('일본 · 중국 · 대만', [ line('n225','닛케이225'), line('hsi','항셍'), line('twii','대만 가권'), line('ssec','상해종합') ]);
@@ -22398,6 +22398,21 @@ function mlOverlayTokens() {
     if (window.MLPaperTrade && MLPaperTrade.isFs && MLPaperTrade.isFs()) add('paper-fs', () => { try { MLPaperTrade.setFs(false, true); } catch (_) {} });
     if (window.MLPaperTrade && MLPaperTrade.isOpen && MLPaperTrade.isOpen()) add('paper', () => { try { MLPaperTrade.close(); } catch (_) {} });
   } catch (_) {}
+  /* v4.12.53 · 🥊 스트레스 풀기 — 공유 카드 → 플레이(← 허브) → 허브 닫기 순으로 1단계씩 */
+  try {
+    if (window.MLStressGame && MLStressGame.isOpen && MLStressGame.isOpen()) {
+      if (MLStressGame.isShareOpen && MLStressGame.isShareOpen()) add('stress-share', () => { try { MLStressGame.closeShare(); } catch (_) {} });
+      else if (MLStressGame.isGameView && MLStressGame.isGameView()) add('stress-game', () => { try { MLStressGame.backToHub(); } catch (_) {} });
+      else add('stress', () => { try { MLStressGame.close(); } catch (_) {} });
+    }
+  } catch (_) {}
+  /* v4.12.53 · 🔮 오늘의 투자 띠별 운세 — 상세 시트 → 운세 모달 순으로 1단계씩 */
+  try {
+    if (window.MLFortune && MLFortune.isOpen && MLFortune.isOpen()) {
+      if (MLFortune.isDetailOpen && MLFortune.isDetailOpen()) add('fortune-detail', () => { try { MLFortune.closeDetail(); } catch (_) {} });
+      else add('fortune', () => { try { MLFortune.close(); } catch (_) {} });
+    }
+  } catch (_) {}
   /* 위젯(v480) 모달 — 겹쳐 열리면 각각 따로 센다 */
   document.querySelectorAll('.w480-modal-wrap').forEach((el) => {
     if (!el.__ovKey) el.__ovKey = 'w480m:' + (++ML_OV.uid);
@@ -23523,6 +23538,7 @@ function init() {
   const pnav = p.get('nav') || sv.nav || '';
   const pcat = p.get('cat') || sv.cat || '';
   if (pnav === 'search' || pnav === 'calendar' || pnav === 'news' || pnav === 'tools' || pnav === 'extra' || pnav === 'home') setNav(pnav);
+  else if (pnav === 'fortune') { setNav('extra'); }   /* v4.12.53 · /fortune/ 랜딩 CTA — 개미놀이터 탭 위에 운세 모달 자동 오픈 */
   else if (pnav === 'watch' || pcat === 'watch') { state.tab = 'watch'; buildTabs(); setNav('watch'); }
   else if (pnav === 'market') {
     if (pcat && catOf(pcat)) state.tab = pcat;
@@ -23566,6 +23582,23 @@ function init() {
   if (p.get('nav') === 'report') {
     setTimeout(() => { try { if (window.ML_V483 && ML_V483.openFromDeepLink) ML_V483.openFromDeepLink(); } catch (_) {} }, 320);
   }
+
+  /* v4.12.53 · 🔮 오늘의 투자 띠별 운세 딥링크 — ?nav=fortune 또는 #fortune → 운세 모달 자동 오픈 */
+  const wantFortune = p.get('nav') === 'fortune' || String(location.hash || '').toLowerCase() === '#fortune';
+  if (wantFortune) {
+    setTimeout(() => { try { if (window.MLFortune && MLFortune.open) MLFortune.open(); } catch (_) {} }, 360);
+  }
+  /* v4.12.53 · 🔮 운세 상세 시트 [🍀 행운 숫자로 로또 뽑기] → 로또 고정수 전달 + 운세 닫고 로또 모달 */
+  try {
+    window.addEventListener('ml:fortune-lotto', (e) => {
+      try {
+        const nums = (e && e.detail && e.detail.numbers) || [];
+        if (window.MLLottoGame && MLLottoGame.setOptions) MLLottoGame.setOptions({ fixed: nums });
+        try { if (window.MLFortune && MLFortune.close) MLFortune.close(); } catch (_) {}
+        if (typeof window.openLottoGame === 'function') window.openLottoGame();
+      } catch (_) {}
+    });
+  } catch (_) {}
 
   window.__ml = state;
   window.__CH = CH;   // 검증용(차트 상태 열람) — 화면에는 영향 없음

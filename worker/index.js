@@ -6381,6 +6381,23 @@ function rptPct(v, dp = 2) {
   if (!isFinite(n)) return '';
   return (n > 0 ? '+' : '') + n.toFixed(dp) + '%';
 }
+/* v4.12.53 · DRAMeXchange 현물가 등락 표기 — 방향(+/-)과 폭(달러·%)을 항상 붙인다.
+   chg 0 → 보합 · chg 누락 → '등락 미제공'(지어내기 금지). pct = chg / (avg − chg) × 100. */
+function rptDramChgStr(d) {
+  if (!d || d.avg == null || !isFinite(Number(d.avg))) return '';
+  if (d.chg == null || d.chg === '' || !isFinite(Number(d.chg))) return ' (등락 미제공)';
+  const chg = Number(d.chg), avg = Number(d.avg);
+  if (chg === 0) return ' (0.000, 보합)';
+  const prev = avg - chg;
+  const pct = prev > 0 ? (chg / prev * 100) : null;
+  const sgn = chg > 0 ? '+' : '-';
+  const pctS = pct == null ? '' : ', ' + (pct > 0 ? '+' : pct < 0 ? '-' : '±') + rptNum(Math.abs(pct), 2) + '%';
+  return ' (' + sgn + rptNum(Math.abs(chg), 3) + pctS + ')';
+}
+function rptDramDateShort(s) {
+  const v = String(s || '');
+  return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v.slice(5).replace('-', '.') : v;
+}
 function rptDir(v) { const n = Number(v); return !isFinite(n) || n === 0 ? 'flat' : (n > 0 ? 'up' : 'down'); }
 function rptEok(v) {
   const n = Number(v);
@@ -7036,25 +7053,52 @@ async function rptCollect(env, type, ymd) {
     if (x.ext) rptAttachBasis(x.ext, (x.ext.type === 'pre' ? RPT_B.pre() : RPT_B.post()), rptKstLabel(x.ext.t, nowMs));
   }
   const krPhase = marketPhase();
-  /* v4.12.43 · 장전(pre) 지수 0.00% 평탄 보정 — 개장 전 네이버 지수 시세는 등락 0.00% 로 들어와
-     '전일 종가가 보합'처럼 보였다(방향 미상). 직전 거래일 일별 시세로 종가·등락률을 채워 방향을 정확히 한다. */
+  /* v4.12.53 · 장전(pre) 지수 0.00% 평탄 보정 — 개장 전 네이버 지수 시세는 등락 0.00%(보합 code 3)로 들어와
+     '전일 종가가 보합'처럼 보였다(방향 미상). 실제 직전 거래일 종가·등락률로 채운다.
+     ① 직전 'close' 리포트(15:40 · closed 단계)가 KV(rpt_idx_close_v1)에 저장한 확정 종가로 먼저 채움(네트워크 0)
+     ② 없을 때만 /api/index/{code}/price 직전 거래일 행을 한 개씩 차례로(재시도 1회) 조회 — 병렬 폭주·서브리퀘스트 한도로
+        KOSDAQ 한 건이 조용히 실패하던 문제(2026-12-24 08:25 pre 코스닥 0.00%) 차단 */
   if (krPhase === 'pre') {
-    const fixIdx = async (o, code) => {
+    let idxSaved = null;
+    try { idxSaved = env.KIS_KV ? await env.KIS_KV.get('rpt_idx_close_v1', 'json') : null; } catch (_) {}
+    const todayYmd = kstParts().ymd;
+    const useSaved = (o, key) => {
       if (!o || num(o.pc) !== 0) return;
-      try {
-        const arr = await naverJSON('/api/index/' + code + '/price?page=1&pageSize=3');
-        const rows = Array.isArray(arr) ? arr : [];
-        const today = kstParts().ymd;
-        const r = rows.find((x) => String(x.localTradedAt || '').replace(/[^0-9]/g, '').slice(0, 8) < today) || rows[0];
-        if (!r) return;
-        const p2 = num(r.closePrice), pc2 = Math.abs(num(r.fluctuationsRatio));
-        const c2 = Math.abs(num(r.compareToPreviousClosePrice));
-        const sgn = String((r.compareToPreviousPrice && r.compareToPreviousPrice.code) || '');
-        const dir = (sgn === '4' || sgn === '5') ? -1 : (sgn === '3' ? 0 : 1);
-        if (p2 > 0) { o.v = p2; o.c = dir * c2; o.pc = dir * pc2; }
-      } catch (_) {}
+      const s = idxSaved && idxSaved[key];
+      const sd = String((idxSaved && idxSaved.d) || '').replace(/[^0-9]/g, '');
+      if (s && num(s.v) > 0 && /^\d{8}$/.test(sd) && sd < todayYmd && sd >= rptShiftYmd(todayYmd, -10)
+          && (num(s.pc) !== 0 || num(s.c) !== 0)) {
+        o.v = num(s.v); o.c = num(s.c); o.pc = num(s.pc);
+      }
     };
-    await Promise.all([fixIdx(kospi, 'KOSPI'), fixIdx(kosdaq, 'KOSDAQ')]);
+    useSaved(kospi, 'kospi'); useSaved(kosdaq, 'kosdaq');
+    for (const [o, code] of [[kospi, 'KOSPI'], [kosdaq, 'KOSDAQ']]) {
+      if (!o || num(o.pc) !== 0) continue;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          const arr = await naverJSON('/api/index/' + code + '/price?page=1&pageSize=5');
+          const rows = Array.isArray(arr) ? arr : [];
+          const r = rows.find((x) => String(x.localTradedAt || '').replace(/[^0-9]/g, '').slice(0, 8) < todayYmd) || rows[0];
+          if (!r) throw new Error('no rows');
+          const p2 = num(r.closePrice), pc2 = Math.abs(num(r.fluctuationsRatio));
+          const c2 = Math.abs(num(r.compareToPreviousClosePrice));
+          const sgn = String((r.compareToPreviousPrice && r.compareToPreviousPrice.code) || '');
+          const dir = (sgn === '4' || sgn === '5') ? -1 : (sgn === '3' ? 0 : 1);
+          if (p2 > 0 && dir !== 0) { o.v = p2; o.c = dir * c2; o.pc = dir * pc2; break; }
+          if (p2 > 0 && dir === 0) break;   /* 보합이 실제 값이면 그대로 둔다 */
+        } catch (_) {}
+        await new Promise((res) => setTimeout(res, 150));
+      }
+    }
+  } else if (krPhase === 'closed' && kospi && kosdaq && num(kospi.pc) !== 0 && num(kosdaq.pc) !== 0) {
+    /* 15:40 'close' 리포트의 KRX 정규장 확정 종가를 저장 — 다음 거래일 장전(pre)의 0.00% 보정에 재사용(네트워크 0) */
+    try {
+      if (env.KIS_KV) await env.KIS_KV.put('rpt_idx_close_v1', JSON.stringify({
+        d: kstParts().ymd,
+        kospi: { v: num(kospi.v), c: num(kospi.c), pc: num(kospi.pc) },
+        kosdaq: { v: num(kosdaq.v), c: num(kosdaq.c), pc: num(kosdaq.pc) },
+      }), { expirationTtl: 10 * 86400 });
+    } catch (_) {}
   }
   /* v1.9.36 · 국내 '전일 마감' 라벨의 기준 거래일 — 장전·휴장에는 네이버 localTradedAt 이 오늘 스냅샷 시각(08:25 등)이라
      그대로 쓰면 '전일 마감 12.23'처럼 발행 당일이 찍혔다. 실제 직전 거래일(수급 확정일 → 직전 평일)을 쓴다. */
@@ -7488,9 +7532,25 @@ function rptSystemPrompt(type) {
     '1) DATA 에 없는 숫자·등락률·목표주가·컨퍼런스콜·발언·애널리스트 이름·날짜를 절대 지어내지 않는다. 모든 숫자는 DATA 에 적힌 표기(쉼표·소수 자리 포함)를 그대로 옮긴다. 새로 계산·반올림·추정하지 않는다.',
     '2) DATA 에 값이 없는 항목은 언급하지 않는다. "데이터 없음"이라고 적지 말고 그냥 빼라.',
     '3) 매수·매도·목표가·손절 추천 금지. 4번 섹션은 "관전 포인트"로만 쓴다.',
-    '4) 헤드라인에 나온 사실(실적·가이던스·수출규제·시간외 반응·특징주 등)은 제목과 요약에 적힌 범위 안에서만 이유와 배경을 설명한다. 요약에 없는 원인을 추측해서 단정하지 않는다.',
+    '4) 헤드라인에 나온 사실(실적·가이던스·수출규제·시간외 반응·특징주 등)은 제목과 요약에 적힌 범위 안에서만 이유와 배경을 설명한다. 요약에 없는 원인을 추측해서 단정하지 않는다. "실적 발표 후 반등이 예상된다", "가이던스 상향이 기대된다" 같은 전망·추측 문장을 DATA 근거 없이 쓰지 않는다.',
     '5) 과장·밈·이모지 남발 금지. 종목·지수·수치는 한 문단에 한 번씩만 인용한다.',
     '6) 출력은 JSON 객체 하나만. 코드블록(```)이나 앞뒤 설명 문장 금지.',
+    '',
+    '[중복·반복 금지 — 반드시 지킨다]',
+    '· 같은 문장·같은 수치 나열 문단을 두 번 쓰지 않는다. 앞 섹션에서 쓴 문장을 다른 섹션에 다시 쓰지 않는다.',
+    '· "▸ 시간외 시장 (애프터마켓)" 같은 소제목은 리포트 전체에서 한 번만 쓰고, 종목은 그 아래 "• " 불릿으로 한 번에 모아 쓴다. 소제목을 문단마다 반복하지 않는다.',
+    '· 시간외(애프터마켓·프리마켓) 종목은 섹션 1과 섹션 2 중 한 곳에만 쓴다. 두 섹션에 같은 종목의 정규장→시간외 수치를 겹쳐 쓰지 않는다.',
+    '· "• 상승 마감했다.", "• 하락했다.", "• 마감했다." 처럼 주어와 수치가 없는 파편 불릿을 만들지 않는다. 모든 불릿은 "종목·지표 이름 + 수치 + 방향"을 갖춘 완전한 문장이어야 한다.',
+    '· summary 8개와 본문에서 같은 문장을 복사해 쓰지 않는다.',
+    '· 같은 종목을 여러 줄에 나눠 적지 않는다. 시간외가 있으면 "• 마이크론: 정규장 771.03 (-0.37%) → 애프터마켓 771.30 (+0.04%)" 한 줄로 합친다.',
+    '',
+    '[방향·사실 일치 — 반드시 지킨다]',
+    '· 정규장 등락과 시간외 등락의 방향을 섞지 않는다. "정규장 -0.37% → 애프터마켓 +0.04%" 이면 시간외는 "상승"이며 절대 "하락했다"고 쓰지 않는다. 시간외 문장은 시간외 등락률(%)의 부호를 그대로 따라간다.',
+    '· "+" 수치에는 상승·강세·반등, "-" 수치에는 하락·약세·조정만 쓴다. "0.00%"는 "보합"이다.',
+    '· 같은 리포트 안에서 달러인덱스·금리·환율의 같은 방향(상승/하락)을 두고 한 곳에서 "긍정적"이라 하고 다른 곳에서 "부정적"이라고 쓰지 않는다. 한 가지 해석으로 통일하고, 다른 변수(예: 야간선물 상승)는 따로 구분해 쓴다.',
+    '· 괄호는 한 겹만 쓴다. "선물추종 (CFD) 마감"처럼 이미 괄호가 든 말을 또 괄호로 감싸지 않는다 — 바깥 괄호 안에 넣을 때는 "(선물추종·CFD 마감 04:58 KST)"처럼 한 겹으로 평탄화한다.',
+    '· DATA 에 없는 실적·가이던스·수출규제·컨퍼런스콜 내용을 추측하지 않는다. 헤드라인 제목·요약에 적힌 범위만 인용한다.',
+    '· 지표를 나열할 때 같은 종목의 정규장과 시간외를 따로 두 줄로 중복 나열하지 않는다.',
     '',
     '출력 JSON 형식:',
     '{"summary":["핵심 요약 8개(각 한 문장, 핵심 숫자 포함)"],',
@@ -7507,14 +7567,14 @@ function rptSystemPrompt(type) {
     '· 투자자별 수급 합계는 개인·외국인·기관 3주체만 합산한 값이다(기타법인 제외) — 합계를 말할 때는 그대로 옮기고 임의로 재계산하지 않는다.',
     '· 이 리포트는 발행 시점의 고정 스냅샷이다. "실시간"이라는 표현을 쓰지 말고 DATA 의 "기준"(전일 정규장 종가·정규장 마감·정규장 현재가·프리마켓·애프터마켓·선물추종 (CFD)·야간선물·야간선물 마감·발행 시점 등)과 "기준시각"을 바로 뒤에 괄호로 붙여 쓴다. 예) "나스닥 (전일 정규장 종가 12/19 06:00 KST) 25,017.28 (+0.52%)", "엔비디아 (프리마켓 12/21 22:15 KST) 141.60 (+0.11%)".',
     '· "전일 정규장 종가" 수치를 현재가·장중 시세처럼 쓰지 않는다. 마지막 체결이 전일 종가이면 반드시 "전일 정규장 종가"라고 밝힌다.',
-    '[가독성 — v4.8.6 표·항목 정리. 반드시 지킨다]',
+    '[가독성 — 표·항목 정리. 반드시 지킨다]',
     '· 한 문단에 여러 수치를 콤마(,)로 길게 나열하지 않는다. 설명 문장은 2~3줄 이내로 짧게 끊어 쓴다.',
     '· 수치 목록은 첫 줄에 짧은 제목을 쓰고, 다음 줄부터 항목마다 "• " 로 한 줄씩 나눈다. 줄바꿈은 JSON 문자열 안의 \\n 이스케이프로 표기한다.',
     '  예) "주요 반도체주 정규장 마감\\n• 엔비디아 137.77 (+11.75%)\\n• 마이크론 859.81 (+7.24%)"',
     '· 시간외 흐름은 종목당 한 줄로 "• 마이크론: 정규장 859.81 (+7.24%) → 프리마켓 799.30 (-7.04%)" 형식으로 쓴다.',
     '· 수급은 "• 코스피: 외국인 2,582억원 순매도 · 기관 2,238억원 순매수 · 개인 37억원 순매수" 형식으로 한 줄에 정리한다. 코스피·코스닥에 이어 선물 수급도 "• 선물: 외국인 ... · 기관 ... · 개인 ..." 한 줄로 넣는다.',
     '· 일정은 "• 12:00 Japan 일본 금리결정 (예상 1.50%, 이전 1.25%)" 형식으로 나라 이름은 DATA 표기 그대로 두고 한 줄에 쓴다.',
-    '· 헤드라인은 "• [언론사] 제목 — 요약" 형식으로 항목마다 한 줄씩 쓴다.',
+    '· 헤드라인은 "• [언론사] 제목 — 요약" 형식으로 항목마다 한 줄씩 쓴다. 요약에는 DATA 의 요약을 그대로 쓰고 다른 내용을 지어 넣지 않는다.',
     '종류: ' + rptKindBrief(type),
     '문체: 담백한 증권사 모닝노트 톤. 존댓말. 문단 첫 줄은 "·" 기호로 시작하지 않는다(항목 나열 줄은 "• " 사용). 각 문단은 완전한 문장으로 끝낸다.',
   ].join('\n');
@@ -7578,6 +7638,383 @@ function rptNumberAudit(rep, facts, dataStr) {
   }
   return bad;
 }
+/* ══════════════════════════════════════════════════════════════════
+   v1.10.10 · 리포트 품질 가드 — rptSanitizeAi · rptDirectionAudit · rptServeReport
+   ─ AI 출력(또는 KV에 남은 옛 리포트)의 중복 문장·파편 불릿·반복 소제목·
+     이중 괄호·방향 불일치·근거 없는 추측·자기모순을 저장·조회 직전에 걷어낸다.
+   ══════════════════════════════════════════════════════════════════ */
+function rptSplitSentences(text) {
+  const s = String(text == null ? '' : text).replace(/\r/g, '').trim();
+  if (!s) return [];
+  return s.replace(/([.!?。])\s+/g, '$1\u0001').split('\u0001').map((x) => x.trim()).filter(Boolean);
+}
+function rptSanFlattenParens(s) {
+  let out = String(s == null ? '' : s), guard = 0;
+  while (guard++ < 6) {
+    const prev = out;
+    out = out.replace(/\(([^()]*)\(([^()]*)\)([^()]*)\)/g, (m, a, b, c) => {
+      const inner = String(b || '').trim();
+      const left = String(a || '').replace(/\s+$/, '');
+      const right = String(c || '').replace(/^\s+/, '');
+      if (!inner) return '(' + left + (right ? ' ' + right : '') + ')';
+      if (!left) return '(' + inner + (right ? ' ' + right : '') + ')';
+      return '(' + left + '·' + inner + (right ? ' ' + right : '') + ')';
+    });
+    if (out === prev) break;
+  }
+  return out;
+}
+function rptSanTidyText(s) {
+  let t = String(s == null ? '' : s);
+  t = t.replace(/\r\n?/g, '\n').replace(/[\u200B-\u200D\uFEFF]/g, '');
+  t = rptSanFlattenParens(t);
+  t = t.replace(/대니|danny/gi, '마켓라이브');
+  t = t.replace(/[ \t]+/g, ' ').replace(/ *\n */g, '\n').replace(/\n{2,}/g, '\n').trim();
+  return t;
+}
+function rptSanNormKey(s) {
+  return String(s == null ? '' : s).replace(/^[\s•·▪▸▶►\-–]+/, '').replace(/[\s\p{P}\p{S}]/gu, '').toLowerCase().slice(0, 240);
+}
+/* "• 상승 마감했다." "• 하락했다." "• 마감했다." 같은 주어·수치 없는 파편 불릿 */
+function rptIsFragmentLine(line) {
+  const s = String(line == null ? '' : line).replace(/^[\s•·▪▸▶►\-–]+/, '').replace(/\s+/g, ' ').trim();
+  if (!s) return true;
+  if (/\d/.test(s)) return false;
+  if (s.length > 28) return false;
+  const DIR = '(?:상승|하락|보합|강세|약세|혼조|급등|급락|반등|조정|횡보|강보합|약보합|상승세|하락세|오름세|내림세)';
+  const VERB = '(?:마감(?:했다|했습니다|하며|한)?|했다|마쳤(?:다|습니다)|거래를\\s*마쳤(?:다|습니다)|나타났(?:다|습니다)|보였(?:다|습니다)|기록했(?:다|습니다)|이어졌(?:다|습니다)|출발(?:했다|했습니다))';
+  if (new RegExp('^' + DIR + '\\s*(?:를|으로|로|세|장|흐름)?\\s*' + VERB + '?\\.?$').test(s)) return true;
+  if (/^(?:마감(?:했다|했습니다)|마쳤(?:다|습니다)|거래를\s*마쳤(?:다|습니다))\.?$/.test(s)) return true;
+  return false;
+}
+/* ── 방향 감사용 사실 표 — 종목·지표 별칭 → 실제 등락 부호 ── */
+function rptAuditSubjects(f) {
+  const S = [];
+  const numOr = (v) => (v === null || v === undefined || v === '' || !isFinite(Number(v))) ? null : Number(v);
+  const add = (names, pc, extPc) => { const p = numOr(pc); if (p === null) return; S.push({ names: names.filter(Boolean), pc: p, extPc: numOr(extPc) }); };
+  const usBy = {}; (f.us || []).forEach((x) => { if (x && x.key) usBy[x.key] = x; });
+  const futBy = {}; (f.usFut || []).forEach((x) => { if (x && x.key) futBy[x.key] = x; });
+  const u = (k) => usBy[k];
+  const fu = (k) => futBy[k];
+  if (fu('NQ=F')) add(['나스닥100 선물추종', '나스닥100선물추종', 'US TECH 100', '나스닥100 선물', '나스닥 선물'], fu('NQ=F').pc);
+  if (fu('ES=F')) add(['S&P500 선물추종', 'S&P500선물추종', 'S&P 500 선물추종', 'US 500', 'S&P500 선물'], fu('ES=F').pc);
+  if (fu('YM=F')) add(['다우 선물추종', 'US 30', '다우 선물'], fu('YM=F').pc);
+  if (fu('RTY=F')) add(['러셀2000 선물추종', '러셀2000 선물', 'US 2000'], fu('RTY=F').pc);
+  if (u('.NDX')) add(['나스닥100', '나스닥 100'], u('.NDX').pc);
+  if (u('.IXIC')) add(['나스닥'], u('.IXIC').pc);
+  if (u('.SPX')) add(['S&P500', 'S&P 500'], u('.SPX').pc);
+  if (u('.DJI')) add(['다우'], u('.DJI').pc);
+  if (u('.SOX')) add(['필라델피아 반도체지수', '필라델피아 반도체', '필라델피아반도체'], u('.SOX').pc);
+  if (u('.VIX')) add(['VIX', '공포지수'], u('.VIX').pc);
+  const stocks = [['NVDA', ['엔비디아', 'NVIDIA', 'Nvidia']], ['MU', ['마이크론', 'Micron']], ['TSLA', ['테슬라']], ['AAPL', ['애플']], ['MSFT', ['마이크로소프트']], ['AMZN', ['아마존']], ['META', ['메타']], ['GOOGL', ['알파벳', '구글']], ['AMD', ['AMD']], ['TSM', ['TSMC']], ['AVGO', ['브로드컴']]];
+  for (const [k, names] of stocks) { const x = u(k); if (x) add(names, x.pc, x.ext ? x.ext.pc : null); }
+  if (f.kospi) add(['코스피'], f.kospi.pc);
+  if (f.kosdaq) add(['코스닥'], f.kosdaq.pc);
+  if (f.fut) add([f.fut.label || '코스피200 선물', '코스피200 야간선물', '코스피200 선물', '코스피200선물'], f.fut.pc);
+  if (f.samsung) add(['삼성전자'], f.samsung.pc);
+  if (f.skhynix) add(['SK하이닉스', 'SK 하이닉스', '하이닉스'], f.skhynix.pc);
+  if (f.fx) add(['원/달러 환율', '원/달러', '원달러', '원·달러'], f.fx.pc);
+  if (f.us10y) add(['미 10년물', '미10년물', '미국 10년물', '국채금리', '10년물 금리'], f.us10y.c != null ? f.us10y.c : f.us10y.pc);
+  if (f.dxy) add(['달러인덱스', '달러 인덱스'], f.dxy.c != null ? f.dxy.c : f.dxy.pc);
+  if (f.wti) add(['WTI 유가', 'WTI', '원유'], f.wti.pc);
+  if (f.btc) add(['비트코인', 'BTC'], f.btc.pc);
+  if (f.btc) add(['가상자산 시장', '가상자산', '코인 시장'], f.btc.pc);
+  return S.filter((x) => x.names.length);
+}
+function rptMatchSubjects(clause, subjects) {
+  let text = ' ' + String(clause || '') + ' ';
+  const flat = [];
+  for (const s of subjects) for (const n of s.names) flat.push([n, s]);
+  flat.sort((a, b) => b[0].length - a[0].length);
+  const hits = [];
+  for (const [name, subj] of flat) {
+    if (!name) continue;
+    let idx = text.toLowerCase().indexOf(name.toLowerCase());
+    while (idx >= 0) {
+      const before = text.slice(Math.max(0, idx - 10), idx);
+      const after = text.slice(idx + name.length, idx + name.length + 12);
+      const isExt = /애프터|프리마켓|시간외|프리\s*마켓/.test(after) || /애프터|프리마켓|시간외/.test(before);
+      hits.push({ subj, idx, end: idx + name.length, isExt, name });
+      text = text.slice(0, idx) + ' '.repeat(name.length) + text.slice(idx + name.length);
+      idx = text.toLowerCase().indexOf(name.toLowerCase());
+    }
+  }
+  hits.sort((a, b) => a.idx - b.idx);
+  return hits;
+}
+const RPT_DIR_UP_RE = /(상승|급등|반등|강세|올랐|올라|오른|상승세|우상향|치솟|신고가|최고치)/g;
+const RPT_DIR_DOWN_RE = /(하락|급락|약세|내렸|내려|내린|떨어|밀렸|밀림|후퇴|하락세|신저가|최저치)/g;
+function rptDirTokens(clause) {
+  const s = String(clause || '');
+  const out = [];
+  const scan = (re, sign) => {
+    re.lastIndex = 0; let m;
+    while ((m = re.exec(s))) {
+      const tail = s.slice(m.index + m[0].length, m.index + m[0].length + 8);
+      if (/^\s*(?:하지|못하|하진|치\s*못|할\s*수\s*없|되지는|되진)/.test(tail)) continue;
+      out.push({ idx: m.index, sign, word: m[0] });
+    }
+  };
+  scan(RPT_DIR_UP_RE, 1); scan(RPT_DIR_DOWN_RE, -1);
+  out.sort((a, b) => a.idx - b.idx);
+  return out;
+}
+function rptPctTokens(clause) {
+  const s = String(clause || '');
+  const out = [];
+  const re = /\(([+-]\d[\d,.]*%?)\)|([+-]\d[\d,.]*%)/g;
+  let m;
+  while ((m = re.exec(s))) {
+    const raw = (m[1] || m[2] || '').replace(/[,%]/g, '');
+    const v = Number(raw);
+    if (!isFinite(v)) continue;
+    out.push({ idx: m.index, end: re.lastIndex, v, raw: m[0] });
+  }
+  return out;
+}
+/* 문장 하나의 방향 불일치 — 예: "마이크론 ... (+0.04%)로 하락했다", "마이크론의 애프터마켓 하락은 …" */
+function rptDirectionIssuesOfSentence(sentence, subjects) {
+  const issues = [];
+  const s = String(sentence || '').trim();
+  if (!s) return issues;
+  const clauses = s.split(/,\s+|\s+·\s+|\s+\/\s+|\s+—\s+|\s+[–-]\s+/).map((x) => x.trim()).filter(Boolean);
+  for (const c of clauses) {
+    const dirs = rptDirTokens(c);
+    if (!dirs.length) continue;
+    const pcts = rptPctTokens(c);
+    const hits = rptMatchSubjects(c, subjects);
+    for (const d of dirs) {
+      let best = null, bd = 1e9;
+      for (const p of pcts) { const dist = d.idx >= p.end ? d.idx - p.end : (p.idx - d.idx); if (dist < bd) { bd = dist; best = p; } }
+      const nearHits = hits.filter((h) => h.end <= d.idx && d.idx - h.end <= 30);
+      const hit = nearHits.length ? nearHits[nearHits.length - 1] : null;
+      let src = null;
+      if (hit) {
+        const hitsAfterPct = best ? hits.filter((h2) => h2.idx >= best.end && h2.end <= d.idx) : [];
+        if (!best) {
+          const vals = nearHits.map((h) => (h.isExt && h.subj.extPc != null) ? h.subj.extPc : h.subj.pc);
+          const contrad = vals.every((v) => (v > 0 && d.sign < 0) || (v < 0 && d.sign > 0) || (v === 0 && d.sign !== 0));
+          if (contrad) issues.push({ type: 'direction', text: c, detail: nearHits[0].name + ' ' + vals.join('/') + ' → ' + d.word });
+        } else if (hit.idx >= best.idx || hitsAfterPct.length || bd > 12) {
+          const h2 = hitsAfterPct.length ? hitsAfterPct[hitsAfterPct.length - 1] : hit;
+          src = { v: (h2.isExt && h2.subj.extPc != null) ? h2.subj.extPc : h2.subj.pc, label: h2.name };
+        } else src = { v: best.v, label: best.raw };
+      } else if (best) src = { v: best.v, label: best.raw };
+      if (!src) continue;
+      if (src.v > 0 && d.sign < 0) issues.push({ type: 'direction', text: c, detail: src.label + ' → ' + d.word });
+      else if (src.v < 0 && d.sign > 0) issues.push({ type: 'direction', text: c, detail: src.label + ' → ' + d.word });
+      else if (src.v === 0 && d.sign !== 0) issues.push({ type: 'direction', text: c, detail: src.label + ' → ' + d.word });
+    }
+  }
+  return issues;
+}
+/* 근거 없는 추측·환각 패턴 — 예: "실적 발표 후의 반등이 예상된다" */
+const RPT_HALLU_RES = [
+  /(?:실적|가이던스|컨퍼런스콜|어닝|수주|신제품|수출규제)\s*(?:발표|공개|상향|하향|조정|서프라이즈)?\s*(?:후|이후|여파로|덕분에|에\s*따른|기대감?으로)[^.\n]{0,16}(?:반등|재반등|상승\s*반전|급등|상승|하락|조정)[^.\n]{0,8}(?:이|을)?\s*(?:예상|전망|기대)/,
+  /(?:반등|재반등|상승\s*반전)\s*(?:이|을)?\s*(?:예상|전망|기대)\s*(?:된다|됩니다|한다|하는\s*분위기)/,
+  /(?:목표주가|투자의견|컨퍼런스콜에서)\s*(?:는|를|가)?\s*[^.\n]{0,12}(?:제시|상향|하향|밝혔|전망했|예상)/,
+];
+function rptHallucinationIssues(sentence, factsJson) {
+  const s = String(sentence || '');
+  const out = [];
+  for (const re of RPT_HALLU_RES) {
+    const m = re.exec(s);
+    if (!m) continue;
+    const hit = m[0].replace(/\s+/g, ' ').trim();
+    const fj = String(factsJson || '');
+    if (fj && (fj.indexOf(hit.toLowerCase()) >= 0 || fj.indexOf(hit.replace(/\s+/g, '').toLowerCase()) >= 0)) continue;
+    out.push({ type: 'hallucination', text: hit });
+  }
+  return out;
+}
+/* 자기모순 — 같은 변수(달러인덱스·금리·원/달러)의 같은 방향을 두고 긍정↔부정을 번갈아 쓰는 경우 */
+function rptPolarityClaims(sentence) {
+  const s = String(sentence || '');
+  const out = [];
+  const drivers = [['달러인덱스', /달러인덱스|달러 인덱스/], ['금리', /미\s*10년물|국채금리|10년물/], ['원/달러', /원\/달러|원달러/]];
+  for (const [k, re] of drivers) {
+    if (!re.test(s)) continue;
+    let dir = null;
+    if (/상승|오르|올랐|강세/.test(s)) dir = 'up'; else if (/하락|내리|내렸|약세/.test(s)) dir = 'down';
+    if (!dir) continue;
+    let pol = null;
+    if (/긍정|우호|호재|유리|도움/.test(s)) pol = 'pos'; else if (/부정|부담|악재|불리|위축|압박/.test(s)) pol = 'neg';
+    if (pol) out.push({ driver: k, dir, pol });
+  }
+  return out;
+}
+/* 보고서 전체 방향 감사 — 비어 있으면 통과, 하나라도 있으면 AI 출력 폐기(재시도/결정형 폴백) */
+function rptDirectionAudit(rep, facts) {
+  const f = facts || (rep && rep.facts) || {};
+  const subjects = rptAuditSubjects(f);
+  let factsJson = '';
+  try { factsJson = JSON.stringify(f).toLowerCase(); } catch (_) {}
+  const issues = [];
+  const polMap = new Map();
+  const scanText = (text, opts) => {
+    const o = opts || {};
+    const lines = String(text || '').replace(/\r/g, '').split('\n').map((x) => x.trim()).filter(Boolean);
+    for (const ln of lines) {
+      const isHeadline = o.headline || /^[•·]?\s*\[[^\]]{1,24}\]/.test(ln);
+      for (const sent of rptSplitSentences(ln.replace(/^[•·]\s*/, ''))) {
+        for (const h of rptHallucinationIssues(sent, factsJson)) issues.push('[hallucination] ' + h.text.slice(0, 80));
+        if (!isHeadline) {
+          for (const d of rptDirectionIssuesOfSentence(sent, subjects)) issues.push('[direction] ' + d.text.slice(0, 90) + ' :: ' + d.detail);
+          for (const p of rptPolarityClaims(sent)) {
+            const key = p.driver + ':' + p.dir;
+            const prev = polMap.get(key);
+            if (prev && prev !== p.pol) issues.push('[contradiction] ' + key + ' ' + prev + ' ↔ ' + p.pol + ' :: ' + sent.slice(0, 70));
+            if (!polMap.has(key)) polMap.set(key, p.pol);
+          }
+        }
+      }
+    }
+  };
+  (rep && rep.summary || []).forEach((s) => scanText(s));
+  (rep && rep.sections || []).forEach((sec) => { (sec && sec.paras || []).forEach((p) => scanText(p)); });
+  if (rep && rep.strategy) scanText(rep.strategy);
+  return issues.slice(0, 12);
+}
+/* 저장·조회 직전 정제 — 원문을 파괴하지 않도록 얕은 복제 후 처리 */
+function rptSanitizeAi(rep, facts) {
+  if (!rep || typeof rep !== 'object') return rep;
+  const f = facts || rep.facts || {};
+  const subjects = rptAuditSubjects(f);
+  let factsJson = '';
+  try { factsJson = JSON.stringify(f).toLowerCase(); } catch (_) {}
+  const seenSent = new Set();
+  const seenHead = new Set();
+  const seenExt = new Set();
+  const polMap = new Map();
+  const extLabels = (f.us || []).filter((x) => x && x.ext && x.ext.p > 0 && x.label).map((x) => String(x.label));
+  const extKeyOf = (sentence) => {
+    if (!/(→|->)/.test(sentence) || !/정규장/.test(sentence)) return null;
+    if (!/프리마켓|애프터마켓|시간외/.test(sentence)) return null;
+    for (const lb of extLabels) { if (sentence.indexOf(lb) >= 0) return lb; }
+    return null;
+  };
+  const rejectSentence = (sentence, isHeadline, trackExt, seenSet) => {
+    if (rptHallucinationIssues(sentence, factsJson).length) return true;
+    if (!isHeadline) {
+      if (rptDirectionIssuesOfSentence(sentence, subjects).length) return true;
+      const pols = rptPolarityClaims(sentence);
+      for (const p of pols) {
+        const prev = polMap.get(p.driver + ':' + p.dir);
+        if (prev && prev !== p.pol) return true;
+      }
+      for (const p of pols) if (!polMap.has(p.driver + ':' + p.dir)) polMap.set(p.driver + ':' + p.dir, p.pol);
+    }
+    if (trackExt) {
+      const ek = extKeyOf(sentence);
+      if (ek) { if (seenExt.has(ek)) return true; seenExt.add(ek); }
+    }
+    const nk = rptSanNormKey(sentence);
+    if (!nk) return true;
+    if (seenSet.has(nk)) return true;
+    seenSet.add(nk);
+    return false;
+  };
+  const cleanPara = (para, seenSet) => {
+    const txt = String(para == null ? '' : para).replace(/\r/g, '').trim();
+    if (!txt) return '';
+    const rawLines = txt.split('\n').map((x) => x.trim()).filter(Boolean);
+    const out = [];   /* { line, heading } */
+    for (let li = 0; li < rawLines.length; li++) {
+      let line = rawLines[li];
+      const isHeading = /^[▸▶►]/.test(line) || (!/^[•·]/.test(line) && li + 1 < rawLines.length && /^[•·]/.test(rawLines[li + 1]) && line.length <= 40 && !/[.!?]$/.test(line));
+      line = rptSanTidyText(line);
+      if (!line) continue;
+      if (isHeading) {
+        const hk = rptSanNormKey(line);
+        if (!hk || seenHead.has(hk)) continue;          /* 반복 소제목은 첫 한 번만 */
+        seenHead.add(hk);
+        out.push({ line: line, heading: true });
+        continue;
+      }
+      if (rptIsFragmentLine(line)) continue;
+      const bullet = /^[•·]/.test(line);
+      const body = line.replace(/^[•·]\s*/, '').trim();
+      const isHeadline = bullet && /^\[[^\]]{1,24}\]/.test(body);
+      const kept = [];
+      for (const sent of rptSplitSentences(body)) {
+        let s2 = sent.trim();
+        if (!s2) continue;
+        if (rejectSentence(s2, isHeadline, true, seenSet)) continue;
+        kept.push(s2);
+      }
+      if (!kept.length) continue;
+      out.push({ line: (bullet ? '• ' : '') + kept.join(' '), heading: false });
+    }
+    /* 소제목만 남고 뒤가 비었으면 소제목 제거 */
+    while (out.length && out[out.length - 1].heading) out.pop();
+    return out.map((x) => x.line).join('\n').trim();
+  };
+  /* 1) metrics — 같은 key 중복 제거 + 문자열 정리(이중 괄호 평탄화) */
+  if (Array.isArray(rep.metrics)) {
+    const mk = new Set();
+    rep.metrics = rep.metrics.filter((m) => {
+      if (!m || typeof m !== 'object') return false;
+      if (m.key) { if (mk.has(m.key)) return false; mk.add(m.key); }
+      ['label', 'basis', 'blong', 'sub', 'value', 'chgText', 'pctText'].forEach((k) => { if (typeof m[k] === 'string') m[k] = rptSanTidyText(m[k]).replace(/\n/g, ' ').trim(); });
+      return true;
+    });
+  }
+  /* 2) summary — 문장 중복·방향오류·환각 제거 (섹션과 별도 중복집합) */
+  if (Array.isArray(rep.summary)) {
+    const seenS = new Set();
+    const out = [];
+    for (const item of rep.summary) {
+      const txt = rptSanTidyText(item);
+      if (!txt) continue;
+      const kept = [];
+      for (const s of rptSplitSentences(txt)) {
+        if (rejectSentence(s, false, false, seenS)) continue;
+        kept.push(s);
+      }
+      const j = kept.join(' ').trim();
+      if (!j) continue;
+      if (out.some((x) => rptSanNormKey(x) === rptSanNormKey(j))) continue;
+      out.push(j);
+    }
+    rep.summary = out.slice(0, 8);
+  }
+  /* 3) sections — 문단/불릿/소제목 정제 + 섹션 간 시간외 종목 중복 제거 */
+  if (Array.isArray(rep.sections)) {
+    for (const sec of rep.sections) {
+      if (!sec || typeof sec !== 'object') continue;
+      if (typeof sec.title === 'string') sec.title = rptSanTidyText(sec.title).replace(/\n/g, ' ');
+      const paras = Array.isArray(sec.paras) ? sec.paras : [];
+      const next = [];
+      for (const p of paras) { const c = cleanPara(p, seenSent); if (c) next.push(c); }
+      sec.paras = next.slice(0, 5);
+    }
+  }
+  /* 4) strategy — 최대 2문장, 중복·방향·환각 제거 */
+  if (typeof rep.strategy === 'string') {
+    const st = rptSanTidyText(rep.strategy).replace(/\n/g, ' ');
+    const kept = [];
+    for (const s of rptSplitSentences(st)) {
+      if (rejectSentence(s, false, false, seenSent)) continue;
+      kept.push(s);
+      if (kept.length >= 2) break;
+    }
+    rep.strategy = kept.join(' ').trim();
+  }
+  return rep;
+}
+/* KV 에 이미 저장된 옛 리포트도 조회 시 가볍게 방어 — 복제본을 정제하고 공유문구를 새로 만든다 */
+function rptServeReport(rep) {
+  if (!rep || typeof rep !== 'object') return rep;
+  let out;
+  try { out = JSON.parse(JSON.stringify(rep)); } catch (_) { return rep; }
+  try {
+    if (typeof rptFixPrePrevLabel === 'function') rptFixPrePrevLabel(out);
+    rptSanitizeAi(out, out.facts || {});
+    out.shareText = rptShareText(out);
+  } catch (_) {}
+  return out;
+}
+
 /* AI 문단이 핵심 항목을 빠뜨렸으면 수집 수치로 만든 결정형 문단을 한 줄 덧붙인다 */
 function rptEnsureSections(rep, f) {
   const textOf = (s) => (s.paras || []).join(' ');
@@ -7586,7 +8023,7 @@ function rptEnsureSections(rep, f) {
   const futS = f.fut ? `${f.fut.label} ${rptNum(f.fut.v, 2)} (${rptPct(f.fut.pc, 2)}).` : '';
   const usFutS = (f.usFut || []).length ? `미국 지수 선물추종 (CFD) · 인베스팅닷컴 기준${f.usFut[0].tLabel ? ' · ' + f.usFut[0].tLabel : ''}): ${f.usFut.map((x) => `${x.label} ${rptNum(x.v, 2)} (${rptPct(x.pc, 2)})`).join(' · ')}.` : '';
   const extS = (f.us || []).filter((x) => x.ext && x.ext.p > 0).map((x) => `${x.label} 정규장 ${rptNum(x.v, 2)} (${rptPct(x.pc, 2)}) → ${x.ext.type === 'pre' ? '프리마켓' : '애프터마켓'} ${rptNum(x.ext.p, 2)} (${rptPct(x.ext.pc, 2)})${x.ext.basis ? ` (${x.ext.blong || x.ext.basis}${x.ext.tLabel ? ' ' + x.ext.tLabel : ''})` : ''}`).join(' · ');
-  const dramS = (f.dram || []).length ? `DRAMeXchange 현물가: ${f.dram.map((d) => `${d.name} 평균 $${rptNum(d.avg, 3)} (${d.date})`).join(', ')}.` : '';
+  const dramS = (f.dram || []).length ? `DRAMeXchange 현물가: ${f.dram.map((d) => `${d.name} 평균 $${rptNum(d.avg, 3)}${rptDramChgStr(d)} (${rptDramDateShort(d.date)})`).join(', ')}.` : '';
   const btcS = f.btc ? `비트코인 ${rptNum(f.btc.krw, 0)}원 (${rptPct(f.btc.pc, 2)})${f.btc.kimchi != null ? `, 김치프리미엄 ${rptPct(f.btc.kimchi, 2)}` : ''}.` : '';
   const evS = (f.events || []).length ? `오늘 일정: ${f.events.slice(0, 4).map((e) => `${e.time} ${e.country} ${e.event}${e.forecast ? ' (예상 ' + e.forecast + ')' : ''}${e.actual ? ' (실제 ' + e.actual + ')' : ''}`).join(' · ')}.` : '';
   const s0 = rep.sections[0], s1 = rep.sections[1], s2 = rep.sections[2], s3 = rep.sections[3];
@@ -7708,7 +8145,11 @@ async function rptAiGenerate(env, facts, metrics) {
     const cand = { summary, sections, strategy: String(j.strategy || '').replace(/\s+/g, ' ').trim().slice(0, 200) };
     const bad = rptNumberAudit(cand, facts, dataStr);
     if (bad.length) { errs.push(model.split('/').pop() + ':numbers ' + bad.slice(0, 6).join(',')); continue; }
+    /* v1.10.10 · 방향 불일치·근거 없는 추측·자기모순이 하나라도 있으면 이 모델 출력은 폐기(다음 모델 → 결정형 폴백) */
+    const badDir = rptDirectionAudit(cand, facts);
+    if (badDir.length) { errs.push(model.split('/').pop() + ':direction ' + badDir.slice(0, 4).join(' / ')); continue; }
     rptEnsureSections(cand, facts);
+    rptSanitizeAi(cand, facts);
     return { ok: true, model, summary, sections: cand.sections, strategy: cand.strategy, attempts: errs };
   }
   throw new Error('AI 리포트 실패 — ' + errs.join(' | ').slice(0, 320));
@@ -7793,7 +8234,7 @@ function rptDeterministic(f, metrics) {
     if (fxRate.length) summary.push(withT(fxRate.join(' · '), bt(f.fx) || bt(f.us10y)));
     if (f.wti) summary.push(withT(`WTI $${rptNum(f.wti.v, 2)} (${rptPct(f.wti.pc, 2)})${f.dxy ? ` · 달러인덱스 ${rptNum(f.dxy.v, 3)}` : ''}`, bt(f.wti) || bt(f.dxy)));
     if (f.btc) summary.push(withT(`비트코인 ${rptNum(f.btc.krw, 0)}원 (${rptPct(f.btc.pc, 2)})${f.btc.kimchi != null ? ` · 김치프리미엄 ${rptPct(f.btc.kimchi, 2)}` : ''}`, bt(f.btc)));
-    const dramLine = (f.dram || []).map((d) => `${d.name} $${rptNum(d.avg, 3)}`).join(' · ');
+    const dramLine = (f.dram || []).map((d) => `${d.name} $${rptNum(d.avg, 3)}${rptDramChgStr(d)}`).join(' · ');
     if (dramLine) summary.push(`DRAMeXchange 현물가: ${dramLine}`);
   }
 
@@ -7850,10 +8291,16 @@ function rptDeterministic(f, metrics) {
   if (usSemi.length) s2.push(bullet(withT(usType ? '빅테크·반도체 주요 종목' : '주요 반도체주 정규장 마감', usType ? semiTag : (tagOf('nvda') || tagOf('mu'))), usSemi));
   if (extAll.length) {
     const extWord = extAll[0].includes('프리마켓') ? '프리마켓' : '애프터마켓';
-    s2.push(bullet(withT(`시간외 시장 (정규장 → ${extWord})`, extTag), extAll) + '\n시간외 시장에서는 정규장과 다른 방향이 나타났습니다. 정규장 마감 뒤 나온 실적·가이던스·수출규제 소식이 국내 반도체 대형주의 개장 심리에 영향을 줄 수 있습니다.');
+    /* v4.12.53 · 정규장 ↔ 시간외 부호가 실제로 반대인 종목만 언급 — 모두 같으면 '같은 방향' 문장으로 분기 */
+    const extRaw = ['MU', 'NVDA', 'TSLA', 'TSM', 'AAPL', 'AMD'].map((s) => u[s]).filter((x) => x && x.ext && x.ext.p > 0);
+    const extOpp = extRaw.filter((x) => Number(x.pc) !== 0 && Number(x.ext.pc) !== 0 && (Number(x.pc) > 0) !== (Number(x.ext.pc) > 0)).map((x) => x.label);
+    const extNote = extOpp.length
+      ? `시간외 시장에서는 ${extOpp.join('·')}이(가) 정규장과 다른 방향이 나타났습니다. 정규장 마감 뒤 나온 실적·가이던스·수출규제 소식이 국내 반도체 대형주의 개장 심리에 영향을 줄 수 있습니다.`
+      : '시간외에서도 정규장과 같은 방향이 이어졌습니다.';
+    s2.push(bullet(withT(`시간외 시장 (정규장 → ${extWord})`, extTag), extAll) + '\n' + extNote);
   }
   const krSemi = [f.samsung ? `삼성전자 ${rptNum(f.samsung.v, 0)}원 (${rptPct(f.samsung.pc, 2)})` : null, f.skhynix ? `SK하이닉스 ${rptNum(f.skhynix.v, 0)}원 (${rptPct(f.skhynix.pc, 2)})` : null].filter(Boolean);
-  const dramItems = (f.dram || []).map((d) => `${d.name} 평균가 $${rptNum(d.avg, 3)} (${d.date})`);
+  const dramItems = (f.dram || []).map((d) => `${d.name} 평균가 $${rptNum(d.avg, 3)}${rptDramChgStr(d)} (${rptDramDateShort(d.date)})`);
   if (krSemi.length || dramItems.length) {
     let p = '';
     if (krSemi.length) p += bullet(withT('국내 반도체 대형주', tagOf('samsung') || tagOf('skhynix')), krSemi);
@@ -7918,42 +8365,258 @@ function rptDeterministic(f, metrics) {
     strategy,
   };
 }
-/* ── 단톡방 복사용 텍스트 (v4.8.6 · 항목별 불릿·줄바꿈 + 2,800자 — 링크는 항상 보존) ── */
+/* ── 단톡방 복사용 텍스트 (v1.10.10 · facts·metrics 구조화 기반 8타임+urgent / 2,000자 이내 / 잘림 0%) ── */
+const RPT_SHARE_SITE = 'https://marketlive.kr/?nav=report';
+const RPT_SHARE_SEARCH = '🔍 구글·다음에서 "마켓라이브" 검색';
+const RPT_SHARE_TITLE = {
+  pre: '국장 장전 브리핑', noon: '국장 오전 브리핑', pm: '국장 오후 브리핑', close: '국장 마감 브리핑',
+  uspre: '미장 장전 브리핑', us1: '미장 전반 브리핑', us2: '미장 후반 브리핑', usclose: '미장 마감 브리핑', urgent: '국장 급변 브리핑',
+};
+const RPT_SHARE_BASIS = {
+  pre: '국장 개장 전 기준', noon: '오전장 기준', pm: '오후장 기준', close: '정규장 마감 기준',
+  uspre: '미장 개장 전 기준', us1: '미장 전반 기준', us2: '미장 후반 기준', usclose: '정규장 마감 기준', urgent: '장중 급변 기준',
+};
+const RPT_SHARE_TAIL = {
+  pre: '개장 직후 외국인·기관 수급과 반도체 대형주 방향, 시간외 약세 종목의 국내 반영 여부를 함께 확인하세요.',
+  noon: '오후장에서 오전 강세 업종에 수급이 이어지는지, 선물·환율이 지수를 받쳐 주는지 확인하세요.',
+  pm: '종가 동시호가 전 외국인·기관 순매수 방향과 코스피200 선물, 환율 흐름을 함께 확인하세요.',
+  close: '다음 거래일 외국인 수급 지속 여부와 반도체·환율 흐름을 함께 확인하세요.',
+  uspre: '개장 직후 빅테크·반도체 방향과 미 10년물·달러 흐름, 오늘 밤 지표 발표를 함께 확인하세요.',
+  us1: '장 후반 빅테크·반도체로 수급이 이어지는지, 금리·달러가 기술주를 압박하는지 확인하세요.',
+  us2: '마감까지 지수 방향과 미 10년물·달러, 애프터마켓 실적 반응을 함께 확인하세요.',
+  usclose: '애프터마켓 반응과 코스피200 야간선물 마감을 함께 보며 오늘 국장 반도체·수출주 방향을 확인하세요.',
+  urgent: '급변 원인이 수급인지 재료인지 구분하고, 남은 장에서 되돌림 여부를 확인하세요.',
+};
+function rptShareNumOr(v) { return (v === null || v === undefined || v === '' || !isFinite(Number(v))) ? null : Number(v); }
+function rptShareAllowedNums(f, metrics) {
+  const allowed = new Set();
+  const add = (x) => { (String(x || '').match(/\d[\d,]*(?:\.\d+)?/g) || []).forEach((n) => allowed.add(n.replace(/,/g, ''))); };
+  try { add(JSON.stringify(f || {})); } catch (_) {}
+  try { add(JSON.stringify(metrics || [])); } catch (_) {}
+  return allowed;
+}
+function rptShareTextHasForeignNumber(s, f, metrics) {
+  const toks = String(s || '').match(/\d[\d,]*(?:\.\d+)?/g) || [];
+  if (!toks.length) return false;
+  const allowed = rptShareAllowedNums(f, metrics);
+  addDate: for (const tk of toks) {
+    const c = tk.replace(/,/g, '');
+    if (/^\d{1,2}$/.test(c) && +c <= 12) continue;
+    if (/^(19|20)\d\d$/.test(c)) continue;
+    if (allowed.has(c)) continue;
+    return true;
+  }
+  return false;
+}
+/* AI strategy 는 방향·환각·숫자 검증을 통과한 1~2문장만 사용, 실패하면 타임별 안전 문구 */
+function rptShareSafeStrategy(rep, f) {
+  const type = rep && rep.type;
+  const tail = RPT_SHARE_TAIL[type] || RPT_SHARE_TAIL.pm;
+  let s = rptSanTidyText(rep && rep.strategy);
+  if (!s) return tail;
+  s = s.replace(/\s+/g, ' ').trim();
+  if (s.indexOf('…') >= 0) return tail;
+  const subjects = rptAuditSubjects(f || {});
+  let factsJson = '';
+  try { factsJson = JSON.stringify(f || {}).toLowerCase(); } catch (_) {}
+  const sents = rptSplitSentences(s).filter((x) => {
+    if (rptHallucinationIssues(x, factsJson).length) return false;
+    if (rptDirectionIssuesOfSentence(x, subjects).length) return false;
+    if (rptShareTextHasForeignNumber(x, f, rep && rep.metrics)) return false;
+    return true;
+  });
+  if (!sents.length) return tail;
+  let out = '';
+  for (const x of sents) {
+    if (out && (out + ' ' + x).length > 150) break;
+    out = out ? out + ' ' + x : x;
+    if (out.length > 100) break;
+  }
+  out = out.trim();
+  return out || tail;
+}
 function rptShareText(rep) {
-  const lines = [];
-  const meta = rptMeta(rep.type);
-  lines.push(`📰 마켓라이브 ${rep.typeLabel || meta.label} 리포트 | ${rep.date.replace(/-/g, '.')} (${rep.dow})`);
-  lines.push(`${meta.icon} ${meta.market === 'us' ? '미국 증시' : '국내 증시'} · ${rep.dateLabel || rep.date}`);
-  lines.push('━━━━━━━━━━━━━━━━');
-  const ms = (rep.metrics || []).slice(0, 12);
-  if (ms.length) {
-    lines.push('📊 핵심 지표');
-    for (const m of ms) {
-      const tail = m.pctText || (m.chgText ? `(${m.chgText})` : '');
-      /* v4.12.22 · 기준 배지(예: 전일 정규장 종가 12/19 06:00 KST)를 지표마다 표시 */
-      const btxt = (m.blong || m.basis) ? ` (${(m.blong || m.basis)}${m.tLabel ? ' ' + m.tLabel : ''})` : '';
-      const sub = m.sub && m.sub !== '美 전일' && m.sub !== '국내' && m.sub !== '실시간' && m.sub !== '美' ? ` [${m.sub}]` : '';
-      lines.push(`• ${m.label}${btxt}${sub} ${m.value}${tail ? ' ' + tail : ''}`);
+  const type = rep && rep.type;
+  const meta = rptMeta(type);
+  const f = (rep && rep.facts) || {};
+  const usType = meta.market === 'us';
+  const mm = {};
+  ((rep && rep.metrics) || []).forEach((m) => { if (m && m.key && !mm[m.key]) mm[m.key] = m; });
+  const numOr = rptShareNumOr;
+  const usBy = {}; (f.us || []).forEach((x) => { if (x && x.key) usBy[x.key] = x; });
+  const futBy = {}; (f.usFut || []).forEach((x) => { if (x && x.key) futBy[x.key] = x; });
+  const dateDot = String((rep && rep.date) || '').replace(/-/g, '.');
+  const dow = (rep && rep.dow) || RPT_DOW[rptDow((rep && rep.date) || '')] || '';
+  const title = RPT_SHARE_TITLE[type] || (meta.label + ' 브리핑');
+  const basis = RPT_SHARE_BASIS[type] || '발행 시점 기준';
+  const lineIdx = (label, v, pc, dp) => { const n = numOr(v); if (n === null) return null; return '· ' + label + ' ' + rptNum(n, dp == null ? 2 : dp) + ' (' + rptPct(pc, 2) + ')'; };
+  const metricRow = (mk, label, unit) => {
+    const m = mm[mk]; if (!m || !m.value) return null;
+    return '· ' + (label || m.label) + ' ' + m.value + (m.pctText ? ' (' + m.pctText + ')' : (m.chgText && /^[+-]/.test(String(m.chgText)) ? ' (' + m.chgText + ')' : ''));
+  };
+  const idxRow = (sym, mk, label) => {
+    const x = usBy[sym];
+    if (x && numOr(x.v) !== null) return lineIdx(label || x.label, x.v, x.pc, 2);
+    return metricRow(mk, label, '');
+  };
+  const showExt = !((type === 'us1' || type === 'us2'));
+  const stockRow = (sym, mk, label) => {
+    const x = usBy[sym];
+    if (x && numOr(x.v) !== null) {
+      const lb = label || x.label || sym;
+      const base = rptNum(x.v, 2) + ' (' + rptPct(x.pc, 2) + ')';
+      if (showExt && x.ext && numOr(x.ext.p) !== null) return '· ' + lb + ' ' + base + ' → ' + rptNum(x.ext.p, 2) + ' (' + rptPct(x.ext.pc, 2) + ')';
+      return '· ' + lb + ' ' + base;
     }
-    lines.push('');
-  }
-  for (const s of (rep.sections || [])) {
-    lines.push(`${s.no}. ${String(s.title || '').replace(/^\d+\.\s*/, '')}`);
-    for (const p of (s.paras || [])) {
-      const pl = String(p || '').replace(/\r/g, '').split('\n').map((x) => x.trim()).filter(Boolean);
-      for (const ln of pl) {
-        if (/^•/.test(ln)) lines.push('  ' + ln.replace(/\s+/g, ' ').trim());
-        else lines.push('• ' + ln.replace(/\s+/g, ' ').trim());
+    return metricRow(mk, label, '');
+  };
+  const krStockRow = (o, label) => (o && numOr(o.v) !== null) ? ('· ' + label + ' ' + rptNum(o.v, 0) + '원 (' + rptPct(o.pc, 2) + ')') : null;
+  const macroLines = () => {
+    const L = [];
+    if (f.us10y && numOr(f.us10y.v) !== null) L.push('· 미 10년물 ' + rptNum(f.us10y.v, 3) + '% (' + (Number(f.us10y.c) > 0 ? '+' : '') + rptNum(f.us10y.c, 3) + ')');
+    else if (mm.us10y && mm.us10y.value) L.push('· 미 10년물 ' + mm.us10y.value + (mm.us10y.chgText ? ' (' + mm.us10y.chgText + ')' : ''));
+    if (f.dxy && numOr(f.dxy.v) !== null) L.push('· 달러인덱스 ' + rptNum(f.dxy.v, 3));
+    else if (mm.dxy && mm.dxy.value) L.push('· 달러인덱스 ' + mm.dxy.value);
+    if (f.fx && numOr(f.fx.v) !== null) L.push('· 원/달러 ' + rptNum(f.fx.v, 2) + '원 (' + rptPct(f.fx.pc, 2) + ')');
+    else if (mm.usdkrw && mm.usdkrw.value) L.push('· 원/달러 ' + mm.usdkrw.value + (mm.usdkrw.pctText ? ' (' + mm.usdkrw.pctText + ')' : ''));
+    if (f.wti && numOr(f.wti.v) !== null) L.push('· WTI 유가 $' + rptNum(f.wti.v, 2) + ' (' + rptPct(f.wti.pc, 2) + ')');
+    else if (mm.wti && mm.wti.value) L.push('· WTI 유가 ' + mm.wti.value + (mm.wti.pctText ? ' (' + mm.wti.pctText + ')' : ''));
+    if (f.btc && numOr(f.btc.krw) !== null) L.push('· 비트코인 ' + rptNum(f.btc.krw, 0) + '원 (' + rptPct(f.btc.pc, 2) + ')');
+    else if (mm.btc && mm.btc.value) L.push('· 비트코인 ' + mm.btc.value + (mm.btc.pctText ? ' (' + mm.btc.pctText + ')' : ''));
+    if (f.btc && numOr(f.btc.kimchi) !== null) L.push('· 김치프리미엄 ' + rptPct(f.btc.kimchi, 2));
+    else if (mm.btc && mm.btc.sub && /김프/.test(mm.btc.sub)) L.push('· 김치프리미엄 ' + String(mm.btc.sub).replace(/김프\s*/, ''));
+    return L;
+  };
+  const krCheck = () => {
+    const L = [];
+    const futName = () => (f.fut ? ((f.fut.night && !/야간/.test(String(f.fut.label || ''))) ? String(f.fut.label || '코스피200 선물').replace('선물', '야간선물') : (f.fut.label || '코스피200 야간선물')) : '코스피200 야간선물');
+    const kfl = f.flow && f.flow.kospi;
+    if (usType) {
+      if (type === 'uspre') {
+        if (f.kospi) L.push('· 코스피 ' + rptNum(f.kospi.v, 2) + ' (' + rptPct(f.kospi.pc, 2) + ')' + (f.kosdaq ? ' · 코스닥 ' + rptNum(f.kosdaq.v, 2) + ' (' + rptPct(f.kosdaq.pc, 2) + ')' : ''));
+        if (f.fut) L.push('· ' + futName() + ' ' + rptNum(f.fut.v, 2) + ' (' + rptPct(f.fut.pc, 2) + ')');
+        if (kfl) L.push('· 코스피 수급: 외국인 ' + rptSignedEok(kfl.foreign) + ' · 기관 ' + rptSignedEok(kfl.institution));
+        return { heading: '🇰🇷 오늘 국장 마감', lines: L };
       }
+      if (f.fut) L.push('· ' + futName() + ' ' + rptNum(f.fut.v, 2) + ' (' + rptPct(f.fut.pc, 2) + ')');
+      if (f.kospi) L.push('· 코스피 ' + rptNum(f.kospi.v, 2) + ' (' + rptPct(f.kospi.pc, 2) + ')' + (f.kosdaq ? ' · 코스닥 ' + rptNum(f.kosdaq.v, 2) + ' (' + rptPct(f.kosdaq.pc, 2) + ')' : '') + ' (전일 종가' + (f.kospi.tLabel ? ' ' + f.kospi.tLabel : '') + ')');
+      if (kfl) L.push('· 전일 수급: 코스피 외국인 ' + rptSignedEok(kfl.foreign) + ' · 기관 ' + rptSignedEok(kfl.institution));
+      return { heading: '🇰🇷 국장 출발 체크', lines: L };
     }
-    lines.push('');
+    const flK = f.flow && f.flow.kospi, flQ = f.flow && f.flow.kosdaq;
+    if (type === 'pre') {
+      if (flK) L.push('· 전일 수급: 코스피 외국인 ' + rptSignedEok(flK.foreign) + ' · 기관 ' + rptSignedEok(flK.institution) + ' · 개인 ' + rptSignedEok(flK.personal));
+      return { heading: '🇰🇷 오늘 국장 출발 체크', lines: L };
+    }
+    if (flK) L.push('· 코스피: 외국인 ' + rptSignedEok(flK.foreign) + ' · 기관 ' + rptSignedEok(flK.institution) + ' · 개인 ' + rptSignedEok(flK.personal));
+    if (flQ) L.push('· 코스닥: 외국인 ' + rptSignedEok(flQ.foreign) + ' · 기관 ' + rptSignedEok(flQ.institution) + ' · 개인 ' + rptSignedEok(flQ.personal));
+    const tv = (f.turnover && !f.turnover.stale) ? rptTurnoverStr(f.turnover) : '';
+    if (tv && tv.length <= 120) L.push('· 거래대금: ' + tv);
+    const hd = ({ noon: '🇰🇷 오전장 수급 체크', pm: '🇰🇷 오후장 수급 체크', close: '🇰🇷 국장 마감 수급', urgent: '🇰🇷 급변 수급 체크' })[type] || '🇰🇷 국내 수급 체크';
+    return { heading: hd, lines: L };
+  };
+  const eventLine = () => {
+    const raw = ((f.events && f.events.length) ? f.events : (f.nextEvents || [])).slice(0);
+    const seen = [];
+    const picked = [];
+    for (const e of raw) {
+      if (!e) continue;
+      const nm = String(e.event || '').replace(/\s*\(MoM\)\s*/ig, '').trim();
+      if (seen.some((x) => x && (nm === x || nm.indexOf(x) === 0 || x.indexOf(nm) === 0))) continue;
+      seen.push(nm); picked.push(e);
+      if (picked.length >= 2) break;
+    }
+    if (!picked.length) return null;
+    const evStr = (e) => {
+      if (!e) return '';
+      const meta = e.forecast ? ' (예상 ' + e.forecast + (e.actual ? ', 실제 ' + e.actual : '') + ')' : (e.actual ? ' (실제 ' + e.actual + ')' : '');
+      return (e.time ? e.time + ' ' : '') + (e.country ? e.country + ' ' : '') + (e.event || '') + meta;
+    };
+    const one = picked.map(evStr).filter(Boolean);
+    if (!one.length) return null;
+    let line = '· 일정: ' + one.join(' · ');
+    if (line.length > 130) line = '· 일정: ' + one[0];
+    return line;
+  };
+  const assemble = (opt) => {
+    const o = Object.assign({ maxStock: 9, event: true }, opt || {});
+    const L = [];
+    L.push(meta.icon + ' [마켓라이브] ' + title);
+    L.push(dateDot + ' (' + dow + ') · ' + basis);
+    const block = (head, lines) => {
+      const arr = lines.filter(Boolean);
+      if (!arr.length) return;
+      L.push(''); L.push(head);
+      arr.forEach((x) => L.push(x));
+    };
+    if (!usType) {
+      const krTop = [];
+      if (f.kospi) krTop.push(lineIdx('코스피', f.kospi.v, f.kospi.pc, 2));
+      if (f.kosdaq) krTop.push(lineIdx('코스닥', f.kosdaq.v, f.kosdaq.pc, 2));
+      if (f.fut) krTop.push(lineIdx(f.fut.label || '코스피200 선물', f.fut.v, f.fut.pc, 2));
+      if (!krTop.length) { krTop.push(metricRow('kospi', '코스피'), metricRow('kosdaq', '코스닥'), metricRow('kospi200f')); }
+      block('📌 국내 증시', krTop);
+    }
+    block(usType ? '📌 4대 지수 · 공포지수' : '📌 간밤 미 증시 · 공포지수', [
+      idxRow('.IXIC', 'ixic', '나스닥'), idxRow('.SPX', 'spx', 'S&P500'), idxRow('.DJI', 'dji', '다우'),
+      idxRow('.NDX', 'ndx', '나스닥100'), idxRow('.SOX', 'sox', '필라델피아 반도체'), idxRow('.VIX', 'vix', 'VIX'),
+    ]);
+    const cfdTime = (futBy['NQ=F'] && futBy['NQ=F'].tLabel) || (f.usFut && f.usFut[0] && f.usFut[0].tLabel) || (mm.nqf && mm.nqf.tLabel) || '';
+    const cfdLines = [];
+    [['NQ=F', 'nqf', '나스닥100'], ['ES=F', 'esf', 'S&P500']].forEach((p) => {
+      const x = futBy[p[0]];
+      if (x && numOr(x.v) !== null) cfdLines.push(lineIdx(p[2], x.v, x.pc, 2));
+      else cfdLines.push(metricRow(p[1], p[2]));
+    });
+    block(cfdTime ? ('📈 지수 선물추종 (CFD · ' + cfdTime + ')') : '📈 지수 선물추종 (CFD)', cfdLines);
+    const semiHead = (usType && (type === 'us1' || type === 'us2')) ? '💾 반도체 · 빅테크 (정규장 현재가)' : '💾 반도체 · 빅테크 (정규장 → 시간외)';
+    const syms = usType
+      ? [['NVDA', 'nvda', '엔비디아'], ['MU', 'mu', '마이크론'], ['AVGO', '', '브로드컴'], ['TSLA', 'tsla', '테슬라'], ['AAPL', 'aapl', '애플'], ['MSFT', 'msft', '마이크로소프트'], ['AMZN', 'amzn', '아마존'], ['META', 'meta', '메타'], ['GOOGL', 'googl', '알파벳'], ['AMD', 'amd', 'AMD'], ['TSM', 'tsm', 'TSMC']]
+      : [['NVDA', 'nvda', '엔비디아'], ['MU', 'mu', '마이크론'], ['AVGO', '', '브로드컴'], ['TSM', 'tsm', 'TSMC'], ['AMD', 'amd', 'AMD'], ['AMZN', 'amzn', '아마존'], ['META', 'meta', '메타']];
+    let semiLines = syms.map((p) => stockRow(p[0], p[1], p[2]));
+    if (!usType) semiLines.push(krStockRow(f.samsung, '삼성전자'), krStockRow(f.skhynix, 'SK하이닉스'));
+    semiLines = semiLines.filter(Boolean).slice(0, o.maxStock);
+    for (const d of (f.dram || []).slice(0, 2)) {
+      if (d.avg == null) continue;
+      const nmShort = String(d.name || '').replace(/\s*\(.*$/, '').trim() || 'DRAM';
+      semiLines.push('· ' + nmShort + ' 현물 $' + rptNum(d.avg, 3) + rptDramChgStr(d) + (d.date ? ' (' + rptDramDateShort(d.date) + ')' : ''));
+    }
+    block(semiHead, semiLines);
+    block('🌍 금리 · 환율 · 원자재 · 코인', macroLines());
+    const kc = krCheck();
+    block(kc.heading, kc.lines);
+    const watch = ['· ' + rptShareSafeStrategy(rep, f)];
+    if (o.event) { const el = eventLine(); if (el) watch.push(el); }
+    block('🎯 오늘 관전 포인트', watch);
+    L.push('');
+    L.push('👉 실시간 시세·차트·수급');
+    L.push(RPT_SHARE_SITE);
+    L.push(RPT_SHARE_SEARCH);
+    return L.join('\n').replace(/\n{3,}/g, '\n\n');
+  };
+  const CAP = 2000;
+  const tries = [
+    { maxStock: 12, event: true }, { maxStock: 11, event: true }, { maxStock: 10, event: true }, { maxStock: 9, event: true }, { maxStock: 8, event: true },
+    { maxStock: 8, event: false }, { maxStock: 7, event: false }, { maxStock: 6, event: false }, { maxStock: 5, event: false }, { maxStock: 4, event: false }, { maxStock: 3, event: false },
+  ];
+  let text = '';
+  for (const t of tries) { text = assemble(t); if (text.length <= CAP) break; }
+  /* 최종 안전장치 — '…' 잘림·브랜드 누출 0건. 길이는 줄 단위로만 줄인다 */
+  text = text.replace(/…+/g, '').replace(/대니|danny/gi, '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+  if (text.length > CAP) {
+    const footer = '👉 실시간 시세·차트·수급\n' + RPT_SHARE_SITE + '\n' + RPT_SHARE_SEARCH;
+    const budget = CAP - footer.length - 2;
+    const arr = text.split('\n');
+    const out = []; let used = 0;
+    for (const ln of arr) {
+      if (/^👉|^https:\/\/marketlive|^🔍/.test(ln)) continue;
+      if (used + ln.length + 1 > budget) break;
+      out.push(ln); used += ln.length + 1;
+    }
+    while (out.length && (!out[out.length - 1].trim() || /^[\p{Extended_Pictographic}]/u.test(out[out.length - 1].trim()))) out.pop();
+    text = out.join('\n').trim() + '\n\n' + footer;
   }
-  if (rep.strategy) { lines.push(`🎯 한 줄 전략: ${rep.strategy}`); lines.push(''); }
-  const foot = '\n👉 시세·차트·수급: ' + RPT_SITE;
-  const LIMIT = 2800;
-  let text = lines.join('\n').replace(/\n{3,}/g, '\n\n');
-  if (text.length + foot.length > LIMIT) text = text.slice(0, Math.max(0, LIMIT - foot.length - 2)).trimEnd() + '…';
-  return text + foot;
+  return text;
 }
 
 function rptTitle(rep) {
@@ -7994,6 +8657,11 @@ async function rptBuild(env, type, ymd, opts = {}) {
   }
   /* v1.9.32 · 리포트는 발행 시점 고정 스냅샷이다 — AI 가 쓴 문장에 남은 '실시간'을 기준 표현으로 바꾼다
      (완료 기준: 리포트 내 '실시간' 문구 0건) */
+  rep.summary = rptStripLive(rep.summary);
+  rep.sections = rptStripLive(rep.sections);
+  rep.strategy = rptStripLive(rep.strategy);
+  /* v1.10.10 · KV 저장 직전 자동 정제 — 중복·파편·반복 소제목·이중 괄호·방향오류·환각 문장 제거 */
+  rptSanitizeAi(rep, facts);
   rep.summary = rptStripLive(rep.summary);
   rep.sections = rptStripLive(rep.sections);
   rep.strategy = rptStripLive(rep.strategy);
@@ -8049,14 +8717,14 @@ async function rptGetOrCreate(env, type, ymd, opts = {}) {
   }
   if (!opts.refresh) {
     const hit = await rptKVGet(env, key);
-    if (hit && hit.ok) return { ok: true, type, date: dash, cached: true, tookMs: Date.now() - t0, recent: await rptRecent(env), report: hit, shareText: hit.shareText };
+    if (hit && hit.ok) { const sv = rptServeReport(hit); return { ok: true, type, date: dash, cached: true, tookMs: Date.now() - t0, recent: await rptRecent(env), report: sv, shareText: sv.shareText }; }
   }
   const fk = dash + ':' + type;
   if (RPT_FLIGHT.has(fk)) {
     /* 같은 isolate 의 진행 중 생성에 합류 — 단, 그 요청이 이미 끝나 promise 가 정착할 수 없으면 새로 만든다 */
     try {
       const rep = await RPT_FLIGHT.get(fk);
-      if (rep && rep.ok) return { ok: true, type, date: dash, cached: true, singleflight: true, tookMs: Date.now() - t0, recent: await rptRecent(env), report: rep, shareText: rep.shareText };
+      if (rep && rep.ok) { const sv = rptServeReport(rep); return { ok: true, type, date: dash, cached: true, singleflight: true, tookMs: Date.now() - t0, recent: await rptRecent(env), report: sv, shareText: sv.shareText }; }
     } catch (_) {
       RPT_FLIGHT.delete(fk);
     }
@@ -8190,7 +8858,7 @@ async function reportDaily(env, qType, qDate, refresh, dry) {
   if (typeIn === 'latest') {
     if (!refresh && !dry) {
       const l = await rptLatestReport(env);
-      if (l) { rptFixPrePrevLabel(l); return { ok: true, type: l.type, date: l.date, resolved: 'latest', cached: true, tookMs: 0, recent, report: l, shareText: l.shareText }; }
+      if (l) { const sv = rptServeReport(l); return { ok: true, type: l.type, date: l.date, resolved: 'latest', cached: true, tookMs: 0, recent, report: sv, shareText: sv.shareText }; }
     }
     const g = rptGuessSlot();
     const out = await rptGetOrCreate(env, g.type, g.ymd, { refresh: true, source: 'latest', dry: !!dry });
@@ -8207,7 +8875,7 @@ async function reportDaily(env, qType, qDate, refresh, dry) {
     const dash = rptDash(wantDate);
     if (!refresh && !dry) {
       const hit = await rptKVGet(env, `daily_report:${dash}:${type}`);
-      if (hit && hit.ok) { rptFixPrePrevLabel(hit); return { ok: true, type, date: dash, resolved: 'date', cached: true, tookMs: 0, recent, report: hit, shareText: hit.shareText }; }
+      if (hit && hit.ok) { const sv = rptServeReport(hit); return { ok: true, type, date: dash, resolved: 'date', cached: true, tookMs: 0, recent, report: sv, shareText: sv.shareText }; }
       return { ok: false, error: 'no report for date', type, date: dash, recent, report: null, status: 404 };
     }
     const out = await rptGetOrCreate(env, type, dash, { refresh: !!refresh, source: 'explicit', dry: !!dry });
@@ -8219,10 +8887,10 @@ async function reportDaily(env, qType, qDate, refresh, dry) {
   if (!refresh && !dry) {
     const latest = await rptKVGet(env, `daily_report:latest:${type}`);
     if (latest && latest.ok) {
-      rptFixPrePrevLabel(latest);
+      const sv = rptServeReport(latest);
       return {
         ok: true, type, date: latest.date, resolved: 'latest-type', cached: true, pending: slot.pending, tookMs: 0, recent,
-        report: latest, shareText: latest.shareText,
+        report: sv, shareText: sv.shareText,
         message: slot.pending ? `${meta.label} 리포트는 ${meta.at}에 자동 발행돼요. 지금은 가장 최근 리포트를 보시는 거예요.` : '',
       };
     }
@@ -9567,7 +10235,7 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders() });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.10.9', site: '4.12.51', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.10.10', site: '4.12.53', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           kv: !!env.KIS_KV, d1: !!env.DB, ai: !!env.AI, aiModel: AI_OK_MODEL || '', aiPromptVer: AI_PROMPT_VER, gemini: geminiKeys(env).length, plazaAdmin: !!env.PLAZA_ADMIN_PIN,
           feats: ['hangang', 'lotto', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'ranking/us', 'sectors/kr', 'sectors/us', 'sectors/stocks', 'heatmap/kr', 'heatmap/us', 'heatmap/quotes', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'translate', 'ai/chat', 'ai/search', 'weather/kr', 'share', 'report/daily', 'report/live', 'report/list', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'investing/calendar', 'investing/futures', 'investing/candles', 'kis/trend/market', 'kis/trend/stock', 'nxt/market', 'turnover/daily', 'krx/close', 'short/root', 'short/top', 'short/stock', 'supply/top', 'themes/kr', 'themes/kr/{no}', 'paper/rank', 'lotto/log', 'lotto/hits'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,

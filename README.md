@@ -76,6 +76,36 @@
 ![v4.12.42 라이브 — 🎅 홈 AI 증시비서 산타룩 루나 (키잉 알파구멍 수정본 · 가슴·퍼 껌뻑임 0 · 390×844)](screenshots/v41242-live-home-santa.png)
 ![v4.12.42 로컬 — 업비트·바이낸스·워커·WS 전부 차단(강제 429) 모의: DEMO 0 · '시세 재연결 중' 오버레이 · 가짜 손익 보호](screenshots/v41242-local-coin-reconnect.png)
 
+## v4.12.53 📰 리포트 공유문구 전면 개선(워커 v1.10.10) · 🥊 스트레스 풀기 10종 · 🔮 오늘의 투자 띠별 운세 · /fortune/ SEO 랜딩 (2026-12-24 · 워커 v1.10.10 · sw ml-v4.12.53)
+
+![v4.12.53 개미놀이터 — 미니게임 4장(오늘의 투자 명언 뽑기 · 로또 번호 뽑기 · 🥊 스트레스 풀기 · 🔮 오늘의 투자 띠별 운세) 2열 균형](screenshots/v41253-live-arcade-hub.png)
+![v4.12.53 🥊 스트레스 풀기 — 10종 허브(파란봉 때려부수기 · 책상·키보드 박살내기 · 공매도 고래 샌드백 …) · marketlive.kr + 검색 문구](screenshots/v41253-live-stress-hub.png)
+![v4.12.53 🔮 오늘의 투자 띠별 운세 — 12띠 카드 그리드 · 오늘의 전체 기운 · 내 띠 칩 · 📸 12띠 카드 저장 / 📋 카톡 복사](screenshots/v41253-live-fortune.png)
+![v4.12.53 /fortune/ SEO 랜딩 — 다크골드 템플릿 · 한글 3,003자 · WebApplication·FAQPage JSON-LD · CTA /?nav=fortune · 스크롤 0(닉네임 노출)](screenshots/v41253-live-seo-fortune.png)
+
+- **① 📰 리포트 8종+긴급 공유문구 전면 개선** (`work_report_fix/apply_patch.mjs --write --with-client` · 워커 `v1.10.10` `site 4.12.53`)
+  - 워커: `rptSanitizeAi`(문장 정제·이중 괄호 평탄화) · `rptDirectionAudit`(방향·자기모순 감사) · `rptServeReport`(모든 서빙 경로 정제본) · `rptSystemPrompt`/`rptShareText` 교체 · `rptAiGenerate` 숫자/방향 게이트 · `rptBuild` 저장 직전 정제.
+  - 클라: `v483_report.js shareTextOf()` — 서버 `shareText` 우선(구 재조합은 폴백).
+  - 2026-12-23 `usclose` · 2026-12-24 `pre` `refresh=1` 재생성: `shareText` 1,396자(usclose·AI mistral 통과) · 1,428자(pre·결정형) · `…` 0 · 이중 괄호 0 · 파편 불릿 0 · `▸ 시간외 시장` 반복 0 · 방향 오류 0 · 검색 문구 포함 · `대니` 0.
+  - **장전 3건 즉시 수정**: ① DRAMeXchange 현물가 `rptDramChgStr` — `DDR5 16Gb`·`DDR5 UDIMM` 모두 `$49.500 (-1.330, -2.62%) (12.23)`처럼 방향·폭·%·날짜 필수(0이면 `보합`, 누락은 `등락 미제공`) ② 장전 `코스닥 0.00%` — 15:40 `close` 리포트가 KV `rpt_idx_close_v1`에 저장한 확정 종가로 우선 보정 + `/api/index/{code}/price` 직전 거래일 행을 순차·재시도(서브리퀘스트 한도로 KOSDAQ만 실패하던 문제 차단) → `코스닥 740.53 (-0.50%)` ③ `rptDeterministic` 시간외 문장 — 실제 부호가 반대인 종목만 이름 언급(예: `AMD이(가)`), 모두 같은 방향이면 `시간외에서도 정규장과 같은 방향이 이어졌습니다.`
+- **② OTHER_SHARE_AUDIT 빠른 저위험 개선**
+  - 이중 괄호 정리: 시세 스냅샷 `🌏 미국 지수 선물추종 (CFD·인베스팅닷컴)`(📈 헤딩 중복 해소) · 해외가 `shareTitle` 4개 언어 단일 괄호.
+  - 구표기: 패치노트 `CFD 실시간` → `선물추종 (CFD) 실시간`.
+  - 공통 푸터 `👉 https://marketlive.kr` + `🔍 구글·다음에서 "마켓라이브" 검색`: AI 채팅 캡처(1,500자 상한·문장 단위·이중 괄호 평탄화 포함) · 로또 `setsText` · 명언 공유문구 (공유 시 중복 링크 덧붙임 제거).
+- **③ 🥊 스트레스 풀기 10종 통합** (`ml_stress_game.js` v1.0.0)
+  - 개미놀이터 미니게임에 `🥊 스트레스 풀기` 카드(부제 `파란봉·유리창·고래 샌드백 등 10종`) → `MLStressGame.open()` · 10종 Canvas 물리·콤보·점수·합성 SFX·1080×1350 공유 카드(`<a download>`).
+  - LIFO 뒤로가기 스택: `stress-share`(공유 카드) → `stress-game`(← 허브) → `stress`(닫기) 1단계씩.
+- **④ 🔮 오늘의 투자 띠별 운세 통합** (`ml_fortune.js` v1.0.0)
+  - 개미놀이터에 `🔮 오늘의 투자 띠별 운세` 카드(부제 `매일 자동 갱신 · 단톡방 카드 & 로또 연동`) → `MLFortune.open()` · 12띠 결정론(KST 날짜 시드) · 내 띠 저장 · 1080×1350 카드 저장.
+  - **카톡 복사 2줄 `└` 구조**: 헤더 2줄(`🔮 오늘의 투자 띠별 운세` / `2026.12.24 (목) · 임신일(壬申) · ★ 4.1`) · 띠마다 `🥇 🐵 원숭이띠 · 98점` + `└ 문장`(▫️ 제거) · `👶 오늘 1위 한마디 (1992년생 원숭이띠)` / `└` · `⚠️ 오늘의 주의` / `└` · `※ 재미용 · 투자 판단은 본인 몫` / `👉 marketlive.kr/fortune/`.
+  - **로또 고정수 연동**: 상세 시트 `🍀 행운 숫자로 로또 뽑기` → `ml:fortune-lotto` → `MLLottoGame.setOptions({ fixed: [n1,n2] })` + 운세 닫고 로또 모달(`🎯 고정 2 · 제외 0`).
+  - LIFO: `fortune-detail`(상세 시트) → `fortune`(모달) · 딥링크 `?nav=fortune` / `#fortune`.
+  - **SEO 랜딩 `/fortune/` 신규**: 다크골드 템플릿 · 한글 3,003자 · `WebApplication`+`FAQPage` JSON-LD · CTA `/?nav=fortune` · 내부 링크 5 · `대니` 0 · `sitemap.xml` 13 URL · `sw.js LANDING_RE`+SHELL · IndexNow 제출.
+- **⑤ 소라 QA 알짜 2건** — P2-1 하단 버전 표기 `verLine v4.5.4` → `v4.12.53` · P2-2 `/paper-trade/` 랜딩에 `[교차 | 격리]` 2모드(기본값 교차 · 교차 풀 · 10×→20× · 강제청산) 본문·용어·FAQ·JSON-LD 반영(격리 단독 서술 교체).
+- **버전**: `app.js v4.12.53` · `v480_widgets 4.12.53` · `v483_report 4.12.53` · `ml_stress_game 1.0.0` · `ml_fortune 1.0.0` · **워커 v1.10.10 (`site 4.12.53`)** · `sw.js ml-v4.12.53` · `?v=4.12.53`(index·en/ja/zh·SEO 7장·manifest).
+- **검증** (`tests/verify_v41253.py`): 로컬 **39/39 PASS** · 라이브 **16/16 PASS** · 리포트 `v41253-local-report.json` · `v41253-live-report.json`.
+- **참고**: 2026-12-24 08:4x 기준 무료 플랜 서브리퀘스트 한도(50/호출)로 `pre` 리포트 AI 호출이 실패해 결정형(4섹션·2,700자+)으로 저장됨(내용·수치 동일 검증). `usclose`는 mistral AI로 발행됨.
+
 ## v4.12.52 ⚖️ 모의투자 코인 선물 [교차 | 격리] 2모드 + ? 비교 도움말 · 더보기 캡처 20종목 2열 · 슬림 다크/골드 토스트 (2026-12-24 · 워커 v1.10.9 유지 · sw ml-v4.12.52)
 
 ![v4.12.52 모의투자 교차 모드 — 배율 줄 아래 [교차 | 격리] 세그먼트 + ? 도움말 버튼 · 1억 BTC 10× 전액 매수 후 상단 20× 클릭만으로 '여유 +5,000만원' (청산가 그대로) · 슬림 다크/골드 2줄 토스트](screenshots/v41252-live-paper-mode.png)

@@ -9,7 +9,7 @@
    ══════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '4.12.52';   /* v4.12.49 · 캐시버스팅(주간 모의투자 랭킹 릴리스) */
+  var VERSION = '4.12.53';   /* v4.12.49 · 캐시버스팅(주간 모의투자 랭킹 릴리스) */
   /* v4.12.45 · 공유 카드 하단 검색 유도 한 줄 — 구글·다음에서 "마켓라이브" 검색 */
   var CAP_SEARCH = '🔍 구글·다음에서 "마켓라이브" 검색';
   var ICO = function (n, c, s) { return window.__ML_SVG ? window.__ML_SVG(n, c, s) : ''; };
@@ -1114,11 +1114,15 @@
     }
     return body + tail;
   }
+  /* v4.12.52 · 서버가 정제한 공유문구(shareText)를 최우선 사용 — 없을 때만 클라이언트 재조합 */
   function shareTextOf() {
     var j = state.cur;
-    if (!j || !j.report) return '';
+    if (!j) return '';
+    var srv = j.shareText || (j.report && j.report.shareText) || '';
+    if (srv && srv.length > 200) return srv;
+    if (!j.report) return srv;
     try { var t = buildShareText(j.report); if (t) return t; } catch (_) {}
-    return j.shareText || j.report.shareText || '';
+    return srv;
   }
   function onCopy() {
     var text = shareTextOf();

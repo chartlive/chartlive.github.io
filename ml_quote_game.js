@@ -2091,7 +2091,7 @@
     g.textAlign = 'left';
 
     var name = 'marketlive-quote-' + grade.toLowerCase() + '-' + kstYmdCompact() + '-' + kstHM().replace(':', '') + '.png';
-    var text = ['🍀 오늘의 투자 명언 · ' + gm.label, '"' + q.text + '" — ' + q.author, '💡 ' + q.tip, '— marketlive.kr'].join('\n');
+    var text = ['🍀 오늘의 투자 명언 · ' + gm.label, '"' + q.text + '" — ' + q.author, '💡 ' + q.tip, '👉 https://marketlive.kr', '🔍 구글·다음에서 "마켓라이브" 검색'].join('\n');
     return { canvas: cv, name: name, text: text };
   }
 
@@ -2152,7 +2152,7 @@
     try { if (d.blob && typeof File !== 'undefined') file = new File([d.blob], d.name, { type: 'image/png' }); } catch (_) {}
     if (!navigator.share) {
       try {
-        if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(d.text + '\nhttps://marketlive.kr/'); toast('공유 문구를 복사했어요'); return; }
+        if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(d.text); toast('공유 문구를 복사했어요'); return; }
       } catch (_) {}
       toast('이 브라우저는 공유를 지원하지 않아요 · 저장을 눌러주세요');
       return;
@@ -2163,7 +2163,7 @@
         toast('공유 창을 열었어요');
         return;
       }
-      await navigator.share({ title: '🍀 오늘의 투자 명언', text: d.text + '\nhttps://marketlive.kr/' });
+      await navigator.share({ title: '🍀 오늘의 투자 명언', text: d.text });
     } catch (e) {
       if (e && e.name === 'AbortError') return;
       toast('공유를 열지 못했어요 · 저장을 눌러주세요');

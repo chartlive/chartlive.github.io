@@ -244,7 +244,9 @@
     });
     var sh = lastHitForShare();
     if (sh) lines.push('※ 생성 번호 중 일치 ' + sh.text + ' (제 ' + sh.round + '회)');
-    lines.push('※ 재미로 뽑는 번호 · marketlive.kr');
+    lines.push('※ 재미로 뽑는 번호');
+    lines.push('👉 https://marketlive.kr');
+    lines.push('🔍 구글·다음에서 "마켓라이브" 검색');
     return lines.join('\n');
   }
   /* ────────────────────────────────────────────────────────────────
@@ -3903,7 +3905,7 @@
     var d = shareData, file = null;
     try { if (d.blob && typeof File !== 'undefined') file = new File([d.blob], d.name, { type: 'image/png' }); } catch (_) {}
     if (!navigator.share) {
-      try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(d.text + '\nhttps://marketlive.kr/'); toast('공유 문구를 복사했어요'); return; } } catch (_) {}
+      try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(d.text); toast('공유 문구를 복사했어요'); return; } } catch (_) {}
       toast('이 브라우저는 공유를 지원하지 않아요 · 저장을 눌러주세요'); return;
     }
     try {
@@ -3911,7 +3913,7 @@
         await navigator.share({ files: [file], title: '🎱 마켓라이브 행운의 로또 번호', text: d.text });
         toast('공유 창을 열었어요'); return;
       }
-      await navigator.share({ title: '🎱 마켓라이브 행운의 로또 번호', text: d.text + '\nhttps://marketlive.kr/' });
+      await navigator.share({ title: '🎱 마켓라이브 행운의 로또 번호', text: d.text });
     } catch (e) { if (e && e.name === 'AbortError') return; toast('공유를 열지 못했어요 · 저장을 눌러주세요'); }
   }
   function saveCurrent() {
