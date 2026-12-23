@@ -1,7 +1,7 @@
 {
   "tag": "local",
   "mode": "local",
-  "at": "2026-12-23 12:38:05",
+  "at": "2026-12-23 12:54:12",
   "pass": 85,
   "fail": 0,
   "failed": [],
@@ -13,8 +13,8 @@
     "v480_widgets VERSION 4.12.38 · NOTICE_LATEST 4.12.38",
     "v483_report VERSION 4.12.38",
     "sw.js VERSION ml-v4.12.38",
-    "index.html ml_nickname.js 로드 (?v=4.12.38)",
-    "sw.js SHELL 에 ./ml_nickname.js",
+    "index.html ml_nickname.js 로드 (?v=4.12.38b)",
+    "sw.js SHELL 에 ./ml_nickname.js?v=4.12.38b",
     "app.js 설정 탭 MLNick.renderSettingsCard 연동",
     "공지 NOTICES v4.12.38 4개국어 항목",
     "① loadKisAll 나머지 5종 1회 배치",
@@ -44,7 +44,7 @@
     "헤더 ⛶ 전체화면 · 📷 캡처 버튼 · 차트 공유 카드 · 뒤로가기 연동",
     "기도 수동 닉네임 입력칸 제거 · 변경 버튼",
     "워커 /health 라이브 v1.10.1 · site 4.12.38 · sectors/stocks feat",
-    "라이브 /sectors/stocks mkt=kr code=299 — 105종 · 필드 정상 · cache-control",
+    "라이브 /sectors/stocks mkt=kr code=299 — 104종 · 필드 정상 · cache-control",
     "라이브 /sectors/stocks mkt=us code=50102020 — 86종 · 필드 정상 · cache-control",
     "worker /kis/hkfront cache-control public, max-age=2",
     "[local] ml_nickname.js 로드 · 기본 닉네임 익명개미XXXX 자동 생성",
@@ -76,7 +76,7 @@
     "[local] 국장 전 종목 지정가 주문 대기 (미체결 1)",
     "[local] 코인 검색 오버레이 · 업비트 원화마켓 307종",
     "[local] 코인 종목명 '체인링크' 검색 → LINK",
-    "[local] 코인 전 종목 선택 → 업비트 공개 WS 실시간 틱",
+    "[local] 코인 전 종목 선택 → 업비트 실시간 틱(공개 WS · 429 시 1.5초 폴링 폴백) · 업비트 캔들",
     "[local] 코인 전 종목 롱 매수 체결",
     "[local] 미장 검색(현재 시장 US) 'NFLX' → 종목 결과",
     "[local] 미장 전 종목 선택 → $ 시세·차트",
@@ -91,5 +91,6 @@
     "[local] 관련주 탭 → 해당 종목 상세 차트 시트 열림",
     "[local] 전체 섹터 모달에서도 섹터 클릭 → 관련주 모달 (8종목)",
     "[local] JS 페이지 예외 0"
-  ]
+  ],
+  "notes": []
 }

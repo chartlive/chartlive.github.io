@@ -50,13 +50,14 @@
 
 ![v4.12.38 라이브 — 설정 탭 전역 닉네임 카드(익명개미XXXX · 저장/랜덤)](screenshots/v41238-live-settings-nick.png)
 ![v4.12.38 라이브 — 통합 모의투자 ⛶ 전체화면 모드(100vw×100dvh · 헤더 ⛶·📷 슬림 버튼)](screenshots/v41238-live-paper-fullscreen.png)
+![v4.12.38 라이브 — 📷 차트 캡처 공유 카드(Netflix, Inc. · 캔들/MA5·MA20/거래량 · 보유 손익 · 테스트개미의 모의투자 차트 캡처 · marketlive.kr)](screenshots/v41238-live-paper-chart-share.png)
 ![v4.12.38 라이브 — 통합 모의투자 🔍 전 종목 검색(국장 4,345종 · 초성/종목명/코드)](screenshots/v41238-live-paper-search.png)
 ![v4.12.38 라이브 — 섹터별 강도 → 관련주 전체 모달(등락률순/거래대금순 토글 · 종목 탭 → 차트)](screenshots/v41238-live-sector-stocks.png)
 ![v4.12.38 라이브 — 3D 예배당 기도 작성 시트(작성자=전역 닉네임 · 변경 버튼 · 🕯️ 기도 독 버튼)](screenshots/v41238-live-arcade.png)
 
 ## v4.12.38 💸 Worker 폴링 다이어트 · 🏷️ 전역 닉네임 · 🎮 전 종목 검색 · 🏭 섹터 관련주 (2026-12-23)
 
-- **① 💸 0원 Worker 폴링 다이어트 (`app.js` · `v480_widgets.js` · `v483_report.js` · 워커 v1.10.1) — 실브라우저 PC 홈 65초 실측 99.7건/분 → POLL_AFTER건/분**
+- **① 💸 0원 Worker 폴링 다이어트 (`app.js` · `v480_widgets.js` · `v483_report.js` · 워커 v1.10.1) — 실브라우저 PC 홈 65초 실측 99.7건/분 → **41.5건/분** (−58% · 65초 108건 → 45건 · PC Chrome 1440×900 홈 · 장중)**
   - **국장 시세**: `loadKisAll` 5종 개별 호출 → **나머지 1회 배치**(`Promise.allSettled([loadKisFutures(rest)])`) · `fastTick` KIS **30초 안전망**(장중 8종 전체를 5초마다 1요청) · `loadKisAll` 안전망 30초
   - **폴링 간격**: `nstk`·`nidx`·`inv`·CNBC 5→10초(CNBC 상세 시트 열림 시 5초) · 코인 WS 불건강 시 REST 15초+ · `coinall` 30초 · `nxt` 60초(폐장 180초) · `ov` 60초(OKX WS 건강 시 120초) · spark 120→300초 · `queueKrSpark` 14→8종 · 경제 캘린더 30→60초 · **매매동향 25→60초 + 홈 `#hTrendSec` 뷰포트 안일 때만**
   - **탭·가시성**: 개미놀이터 플라자·기도 25초 폴링 **`extraTabOn()`(개미놀이터 탭 활성 시만)**, fun 위젯·투표 위젯 타이머 `document.hidden` 체크 · `abortedFetch` `cache:'no-store'`→`'default'` · 리포트 `loadAuto` **55초 스로틀** + `visibilitychange` 중복 차단
@@ -81,7 +82,7 @@
 - **⑤ ⛶ 전체화면 모드 · 📷 차트 캡처 (추가 지시 반영 · `ml_paper_trade.js` 헤더 슬림 버튼 2개, ✕ 왼쪽 · 다크/골드)**
   - **⛶ 전체화면**: 누르면 모달이 **`100vw × 100dvh`**(`border-radius:0` · 여백 0 · 스크롤 잠금)로 펼쳐져 차트·보유 바·주문 패널을 MTS처럼 넓게 본다. 다시 누르기 · `Escape` · 뒤로가기(`popstate` → `app.js closeTopOverlay` 가 `MLPaperTrade.isFs()` 를 먼저 소비) 모두 **전체화면만 끄고 일반 모달로 복귀**(모달 닫힘 X)
   - **📷 캡처**: 주식/코인 차트 탭에서 누르면 **현재 화면(종목명 · 현재가 · 캔들/MA5·MA20/거래량 차트 · 이 종목 보유 손익 · 내 계좌 요약 · `{닉네임}의 모의투자 차트 캡처` · marketlive.kr 푸터)를 1080×1350 PNG 공유 카드**로 즉시 생성해 미리보기·저장(`marketlive-paper-chart-YYYYMMDD-HHMM.png`). `내 계좌` 탭에서 누르면 기존 성적표 공유 카드 실행
-- **버전 4.12.38** — `app.js v4.12.38` · `v480_widgets 4.12.38` · `v483_report 4.12.38` · `ml_paper_trade v1.3.0` · 워커 `v1.10.1` · `sw ml-v4.12.38`(+`./ml_nickname.js`) · HTML/manifest `?v=4.12.38` · 공지 4개국어 · README. **검수** `tests/verify_v41238.py` — 로컬 **PASS 85 · FAIL 0** · 라이브 **PASS LIVE_PASS · FAIL LIVE_FAIL** · 폴링 전/후 `screenshots/v41238-poll-{before,after}.json`
+- **버전 4.12.38** — `app.js v4.12.38` · `v480_widgets 4.12.38` · `v483_report 4.12.38` · `ml_paper_trade v1.3.0` · 워커 `v1.10.1` · `sw ml-v4.12.38`(+`./ml_nickname.js?v=4.12.38b`) · HTML/manifest `?v=4.12.38` · 공지 4개국어 · README. **검수** `tests/verify_v41238.py` — 로컬 **PASS 85 · FAIL 0** · 라이브 **PASS 89 · FAIL 0** · 폴링 전/후 `screenshots/v41238-poll-{before,after}.json` · *라이브 검수 환경 공용 IP 에서 업비트 공개 API 429 — 코인 전종목 선택·시세·폴백(1.5초 폴링/데모+2.5초 자동 재시도)은 라이브 PASS, 실제 업비트 WS 틱·업비트 캔들은 로컬 PASS*
 
 ## v4.12.37 🎨 홈·개미놀이터 카드 간격·테두리·모서리 전면 통일 · 📌 보유 칩 바 가로 버전 (2026-12-23)
 

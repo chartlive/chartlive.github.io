@@ -1,0 +1,24 @@
+{
+  "tag": "after",
+  "url": "https://marketlive.kr/?cb=v41238-1797997850",
+  "at": "2026-12-23 12:52:06",
+  "seconds": 65.0,
+  "total": 45,
+  "per_min": 41.5,
+  "version": {
+    "app": "https://marketlive.kr/app.js?v=4.12.38",
+    "title": "마켓라이브 · 실시간 코스피·야간선물·나스닥 선물·코인"
+  },
+  "dist": {
+    "/kis/futures": 16,
+    "proxy:polling.finance.naver.com": 12,
+    "/investing": 7,
+    "/ranking/kr": 2,
+    "/kis/hkfront": 2,
+    "/coin/tickers": 2,
+    "/report/daily": 1,
+    "/hangang": 1,
+    "/sectors/kr": 1,
+    "/nxt": 1
+  }
+}

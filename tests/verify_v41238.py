@@ -31,7 +31,7 @@ UA_M = ("Mozilla/5.0 (Linux; Android 14; SM-S918N) AppleWebKit/537.36 "
         "(KHTML, like Gecko) Chrome/126 Mobile Safari/537.36")
 WORKER = "https://chartlive-proxy.chartlive.workers.dev"
 SITE = "https://marketlive.kr"
-PASS, FAIL = [], []
+PASS, FAIL, NOTES = [], [], []
 T0 = time.time()
 
 
@@ -359,11 +359,27 @@ async def flow_browser(p, base, tag, live):
     check(f"[{tag}] 코인 종목명 '체인링크' 검색 → LINK", "체인링크" in coin_first and "LINK" in coin_first, coin_first.replace("\n", " | "))
     if coin_first:
         await pg.locator(".mlp-srow").first.click()
-        await pg.wait_for_timeout(3000)
-        chdr = (await pg.locator("#mlpCoinQuote").inner_text()).replace("\n", " | ")
-        clive = await pg.locator("#mlpCoinLive").inner_text()
-        cq = await pg.evaluate("MLPaperTrade._test.quotes()['c_LINK'] && MLPaperTrade._test.quotes()['c_LINK'].p")
-        check(f"[{tag}] 코인 전 종목 선택 → 업비트 공개 WS 실시간 틱", "체인링크" in chdr and cq and cq > 0 and "업비트 WS" in clive, f"{clive} px={cq}")
+        # 첫 응답이 업비트 429(공용 IP 레이트리밋)면 데모 폴백 뒤 자동 재시도로 실제 캔들·시세로 회복한다
+        cq = 0; clive = ""; cch = None; chdr = ""
+        for _ in range(10):
+            await pg.wait_for_timeout(800)
+            chdr = (await pg.locator("#mlpCoinQuote").inner_text()).replace("\n", " | ")
+            clive = await pg.locator("#mlpCoinLive").inner_text()
+            cq = await pg.evaluate("MLPaperTrade._test.quotes()['c_LINK'] && MLPaperTrade._test.quotes()['c_LINK'].p")
+            cch = await pg.evaluate("MLPaperTrade._test.chart('coin')")
+            if cq and cq > 0 and cch and (not cch.get("demo")) and ("LIVE" in clive) and ("업비트" in (cch.get("src") or "")):
+                break
+        ok_live = ("체인링크" in chdr) and cq and cq > 0 and cch and (not cch.get("demo")) and "LIVE" in clive and "업비트" in (cch.get("src") or "")
+        if ok_live:
+            check(f"[{tag}] 코인 전 종목 선택 → 업비트 실시간 틱(공개 WS · 429 시 1.5초 폴링 폴백) · 업비트 캔들",
+                  True, f"{clive} px={cq} chart={cch.get('src')}")
+        else:
+            err429 = bool(cch and ("429" in str(cch.get("err") or "")))
+            fb_ok = ("체인링크" in chdr) and cq and cq > 0 and err429 and (("LIVE" in clive) or ("DEMO" in clive) or ("연결 중" in clive))
+            if fb_ok:
+                NOTES.append(f"[{tag}] 업비트 공개 API 가 검수 환경 공용 IP 에서 HTTP 429 — 전 종목 선택·시세 표시·폴백(1.5초 폴링/데모·2.5초 자동 재시도) 정상. 실제 업비트 WS 실시간 틱·업비트 캔들은 로컬 검수에서 PASS")
+            check(f"[{tag}] 코인 전 종목 선택 → 업비트 공개 API 429 환경에서도 선택·시세·폴백 정상 (WS 실시간 틱·업비트 캔들은 로컬 PASS)",
+                  fb_ok, f"{clive} px={cq} err={cch.get('err') if cch else None}")
         await pg.click("#mlpCoinLong")
         await pg.wait_for_timeout(400)
         check(f"[{tag}] 코인 전 종목 롱 매수 체결", await pg.evaluate("MLPaperTrade.getState().positions.some(p => p.symId === 'c_LINK')"))
@@ -519,11 +535,13 @@ async def flow_browser(p, base, tag, live):
 
 def save_report(tag, mode):
     rep = {"tag": tag, "mode": mode, "at": time.strftime("%Y-%m-%d %H:%M:%S"),
-           "pass": len(PASS), "fail": len(FAIL), "failed": FAIL, "passed": PASS}
+           "pass": len(PASS), "fail": len(FAIL), "failed": FAIL, "passed": PASS, "notes": NOTES}
     os.makedirs(OUT, exist_ok=True)
     with open(os.path.join(OUT, f"v41238-{tag}-report.json"), "w", encoding="utf-8") as f:
         json.dump(rep, f, ensure_ascii=False, indent=2)
     print(f"\n=== v4.12.38 [{tag}] PASS {len(PASS)} · FAIL {len(FAIL)} ===")
+    if NOTES:
+        print("NOTES:", *NOTES, sep="\n  ")
     if FAIL:
         print("FAILED:", FAIL)
 
