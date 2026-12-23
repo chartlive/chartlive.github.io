@@ -82,7 +82,7 @@ window.__ML_SVG = function (name, cls, size) {
 (function () {
   'use strict';
 
-  const VERSION = '4.12.50';   /* v4.12.49 · 캐시버스팅(주간 모의투자 랭킹 릴리스 · 공유 카드 by 닉네임 제거) */
+  const VERSION = '4.12.51';   /* v4.12.49 · 캐시버스팅(주간 모의투자 랭킹 릴리스 · 공유 카드 by 닉네임 제거) */
   /* v4.12.42b · 에셋(루나·레오 영상/포스터 등) URL 캐시버스팅 — 키잉 수정본을 Cloudflare 4시간 캐시 밖으로 */
   const ASSET_V = '4.12.42b';
   const ICO = (n, c, s) => window.__ML_SVG(n, c, s);
@@ -281,7 +281,7 @@ window.__ML_SVG = function (name, cls, size) {
     ssPre: ['장전이라 직전 거래일 기준이에요', 'Pre-market — previous session data', '盘前 — 为上一交易日数据', '寄り付き前のため前営業日基準です'],
     ssEmpty: ['섹터 순위를 못 받았어요', 'No sector ranking right now', '暂时没有板块排名', 'セクターランキングを取得できません'],
     ssUpDn: ['상승 {u} · 하락 {d}', 'Up {u} · Down {d}', '上涨 {u} · 下跌 {d}', '上昇 {u}・下落 {d}'],
-    /* v4.12.50 · 섹터 개선 — 전체 상승/하락 요약 바 · 78개 중 N위 · 섹션 제목 */
+    /* v4.12.51 · 섹터 개선 — 전체 상승/하락 요약 바 · 78개 중 N위 · 섹션 제목 */
     ssSumLine: ['상승 {u} · 하락 {d} · 평균 {a}', 'Up {u} · Down {d} · Avg {a}', '上涨 {u} · 下跌 {d} · 平均 {a}', '上昇 {u}・下落 {d}・平均 {a}'],
     ssRankOf: ['{t}개 중 {n}위', 'rank {n} of {t}', '{n}/{t}名', '{t}中{n}位'],
     ssTopN: ['▲ 상승 상위 {n}', '▲ Top gainers {n}', '▲ 涨幅前{n}', '▲ 上昇上位{n}'],
@@ -4318,7 +4318,7 @@ window.__ML_SVG = function (name, cls, size) {
     return ld.map((x) => `<button type="button" class="w480-ss-lead" data-code="${esc(x.code)}"><b>${esc(x.name)}</b><em>${esc(sectorValTxt(mkt, x.value))}</em></button>`).join('');
   }
   function sectorItemHtml(mkt, r, pos, total) {
-    /* v4.12.50 · 섹터 개선 — 줄 번호는 섹션 안 순서(1~5), 실제 순위는 '78개 중 2위'로 명확히,
+    /* v4.12.51 · 섹터 개선 — 줄 번호는 섹션 안 순서(1~5), 실제 순위는 '78개 중 2위'로 명확히,
        상승/하락 구성은 가느다란 비중 막대(빨강=상승·파랑=하락)로 한눈에. 이름 옆 › 로 '누르면 관련주'임을 표시 */
     const pct = isNum(r.pct) ? r.pct : NaN;
     const up = Math.max(0, num(r.up) || 0), dn = Math.max(0, num(r.dn) || 0);
@@ -5357,7 +5357,7 @@ window.__ML_SVG = function (name, cls, size) {
         const items = d.items || [];
         const big = items.filter((x) => x.big);
         const totN = d.total || items.length;
-        /* v4.12.50 · 섹터 개선 — 전체 상승/하락 요약 바 (한눈에 시장 체온) */
+        /* v4.12.51 · 섹터 개선 — 전체 상승/하락 요약 바 (한눈에 시장 체온) */
         if (sumEl) {
           if (sort === 'changeRate' && items.length) {
             const ups = items.filter((x) => num(x.pct) > 0).length;
@@ -6656,11 +6656,16 @@ window.__ML_SVG = function (name, cls, size) {
     })();
     return SP_STAMP.busy;
   }
-  async function spEnsureStamp() {
+  /* v4.12.51 · 시세 스탬프 대기 상한 160ms(기본) — 있으면 즉시, 없으면 마지막 값/플레이스홀더로 캡처를 막지 않는다.
+     budgetMs === 0 이면 발사 후 망각(다음 캡처부터 반영) */
+  async function spEnsureStamp(budgetMs) {
     if (SP_STAMP.at && Date.now() - SP_STAMP.at < 25000 && isNum(SP_STAMP.kospi) && isNum(SP_STAMP.btc)) return SP_STAMP;
-    try {
-      await Promise.race([spLoadStampQuotes(true), new Promise((res) => setTimeout(res, 1400))]);
-    } catch (_) {}
+    const b = budgetMs === undefined ? 160 : Math.max(0, Number(budgetMs) || 0);
+    if (b > 0) {
+      try { await Promise.race([spLoadStampQuotes(true), new Promise((res) => setTimeout(res, b))]); } catch (_) {}
+    } else {
+      try { spLoadStampQuotes(true); } catch (_) {}
+    }
     return SP_STAMP;
   }
   function spStampLines(spaceName) {
@@ -11068,9 +11073,26 @@ window.__ML_SVG = function (name, cls, size) {
     g.restore();
   }
 
-  /* ── 공간 캡처 카드 (1080px 다크&골드) ── */
+  /* v4.12.51 · 비율 보존 cover 크롭 — 원본이 슬롯보다 길면 위·아래, 넓으면 좌·우를 잘라 꽉 채운다.
+     focusX/focusY(0~1) = 잘라낼 창이 원본의 어디를 중심으로 볼지 (기본 0.5) */
+  function spDrawCover(g, src, dx, dy, dw, dh, fx, fy) {
+    const sw = (src && (src.videoWidth || src.width)) || 1, sh = (src && (src.videoHeight || src.height)) || 1;
+    if (!sw || !sh) return false;
+    const sAsp = sw / sh, dAsp = dw / dh;
+    let cw = sw, ch = sh, sx = 0, sy = 0;
+    if (Math.abs(sAsp - dAsp) < 0.012) { /* 비율 같음 → 그대로 */ }
+    else if (sAsp > dAsp) { cw = sh * dAsp; sx = (sw - cw) * (fx === undefined ? 0.5 : fx); }
+    else { ch = sw / dAsp; sy = (sh - ch) * (fy === undefined ? 0.5 : fy); }
+    try { g.drawImage(src, sx, sy, cw, ch, dx, dy, dw, dh); return true; } catch (_) { return false; }
+  }
+  /* ── 공간 캡처 카드 (1080px 다크&골드) — v4.12.51 · 그린 줄 수에 맞춘 동적 높이(빈 공간 0) + cover 크롭 ── */
   function spaceCardCanvas(snap, info) {
-    const W = 432, PAD = 24, inner = W - PAD * 2, H = 664;   /* v4.12.45 · 하단 검색 한 줄 여백 +24 */
+    const W = 432, PAD = 24, inner = W - PAD * 2;
+    const iw = inner, ih = Math.round(inner * 0.75), iy = 128;   /* 384×288 = 4:3 슬롯 */
+    const lines = (info.lines || []).slice(0, 3);
+    const foot = info.foot ? String(info.foot).slice(0, 64) : '';
+    const n = lines.length;
+    const H = Math.max(480, info.H || (n ? 560 + (n - 1) * 24 + (foot ? 14 : 0) : 536 + (foot ? 14 : 0)));
     const { cv, g } = capBase(W, H);
     capBrandRow(g, W, PAD, 38, kstStamp());
     capGoldTitle(g, info.title || '', PAD, 78, 21, inner);
@@ -11083,29 +11105,28 @@ window.__ML_SVG = function (name, cls, size) {
     g.fillStyle = '#ffe7b0'; g.textAlign = 'left'; g.textBaseline = 'middle';
     g.fillText(badge, PAD + 12, 102);
     g.textBaseline = 'alphabetic';
-    /* 장면 */
-    const iw = inner, ih = Math.round(inner * 0.75), iy = 128;
+    /* 장면 — cover 크롭(찌그러짐 0 · 4:3 원본이면 크롭 0) */
     if (snap && snap.width) {
       g.save();
       spRound(g, PAD, iy, iw, ih, 14); g.clip();
-      g.drawImage(snap, PAD, iy, iw, ih);
+      if (!spDrawCover(g, snap, PAD, iy, iw, ih, info.cropX, info.cropY)) { try { g.drawImage(snap, PAD, iy, iw, ih); } catch (_) {} }
       g.restore();
       spRound(g, PAD, iy, iw, ih, 14);
       g.strokeStyle = 'rgba(245,196,81,0.42)'; g.lineWidth = 1.2; g.stroke();
-      /* v4.10.2 · 📸 포토모드 스탬프 — 캡처 이미지 하단 액자 */
-      try { spDrawPhotoStamp(g, PAD, iy, iw, ih, (info && info.stampSpace) || T('spNameChurch')); } catch (_) {}
+      /* v4.10.2 · 📸 포토모드 스탬프 — info.noStamp 면 생략(트레이딩룸 v4.12.51) */
+      if (!info.noStamp) { try { spDrawPhotoStamp(g, PAD, iy, iw, ih, (info && info.stampSpace) || T('spNameChurch')); } catch (_) {} }
     }
     /* 설명 */
     let y = iy + ih + 34;
-    (info.lines || []).slice(0, 3).forEach((ln) => {
+    lines.forEach((ln) => {
       const f = sjFit(g, String(ln), inner - 10, 13, 800, 10);
       g.fillStyle = '#f0e2c2'; g.font = '800 ' + f.size + 'px ' + FONT; g.textAlign = 'left';
       g.fillText(f.text, PAD + 2, y);
       y += 24;
     });
-    if (info.foot) {
+    if (foot) {
       g.fillStyle = '#a08e68'; g.font = '700 10px ' + FONT;
-      g.fillText(String(info.foot).slice(0, 64), PAD + 2, H - 74);
+      g.fillText(foot, PAD + 2, H - 74);
     }
     capFooter(g, W, PAD, H - 49);
     return { cv, name: info.name || 'market-live-space.png', text: info.text || info.title || '' };
@@ -14683,298 +14704,169 @@ window.__ML_SVG = function (name, cls, size) {
   }
 
   /* ══════════════════════════════════════════════════════════════════
-     v4.12.6 · 🤖 트레이딩룸 AI 비서 '루나(LUNA)' — 실사 홀로그램 (아이보리 트위드 투피스)
-     assets/luna-seamless.mp4(480×854 · 19.9s · 무음 심리스 루프, v4.12.14) → VideoTexture 곡면 홀로그램 패널
-     · 알파 마스크로 가장자리·상하를 부드럽게 지워 사각 스티커 느낌 0
-     · 골드·시안 네온 프레임 + 발광 베이스 + 빛기둥 + 떠다니는 홀로그램 차트 + 발밑 링
-     · 포스터 폴백(영상 첫 프레임 전 · prefers-reduced-motion) · 동전(던지기) · 하트(리액션)
-     · 방을 나가면 pause + src 제거 + VideoTexture/포스터/마스크 dispose (spKillGl)
+     v4.12.51 · 🤖 트레이딩룸 AI 비서 '루나(LUNA)' — 입체 3D 보행 캐릭터 (주인공과 같은 키 ≈1.78m)
+     · tr3BuildAvatar 여성 골격·긴 웨이브 헤어 그대로 재사용 → 주인공과 같은 보행 포즈·충돌 규칙
+     · 12/1~12/25 KST 산타 룩(레드 벨벳 미니드레스 · 화이트 퍼 · 블랙 니하이 · 토끼귀 머리띠)
+       12/26~ 자동으로 기본 정장(아이보리 트위드 재킷 · 네이비 펜슬 스커트 · 블랙 힐) 전환
+     · 홀로그램 영상(luna-seamless.mp4 / luna-talk.mp4) 미사용 — 자산은 홈 AI 카드·로또 MC 용으로 유지
      ══════════════════════════════════════════════════════════════════ */
-  function tr3BuildLuna(THREE, parent, opt) {
+  function lunaOutfitKind() {          /* KST 기준 · 12/1~12/25 산타, 그 외 정장. 수동 override: localStorage ml.v480.lunaOutfit = 'santa'|'suit' */
+    try { const v = store('lunaOutfit'); if (v === 'santa' || v === 'suit') return v; } catch (_) {}
+    const d = kst();
+    const md = (d.getUTCMonth() + 1) * 100 + d.getUTCDate();
+    return (md >= 1201 && md <= 1225) ? 'santa' : 'suit';
+  }
+  function lunaSetOutfit(rig, kind) {
+    if (!rig) return;
+    const k = kind === 'suit' ? 'suit' : 'santa';
+    try {
+      rig.santaOnly.forEach((m) => { m.visible = k === 'santa'; });
+      rig.suitOnly.forEach((m) => { m.visible = k === 'suit'; });
+      rig.outfit = k;
+    } catch (_) {}
+  }
+  function tr3BuildLunaChar(THREE, parent, opt) {
     const o2 = opt || {};
-    const envTex = o2.envMap || null;
-    const RM = !!o2.reducedMotion;
-    let curCfg = o2.assist || aiAssistCfg(aiAssistGet());   /* v4.12.6 · 비서 선택 — 루나/레오 */
-    const C = (rt, rb, h, seg) => new THREE.CylinderGeometry(rt, rb, h, seg || 14);
-    const g = new THREE.Group();            /* 월드 위치·방향 */
-    const spin = new THREE.Group();         /* 춤·동전 빙글 + 시선 */
-    g.add(spin);
-    const float = new THREE.Group();        /* 호버·점프 */
-    spin.add(float);
-    const MM = {
-      metal: new THREE.MeshStandardMaterial({ color: 0x1a2334, roughness: 0.4, metalness: 0.6 }),
-      gold: new THREE.MeshStandardMaterial({ color: 0xf2c45c, roughness: 0.26, metalness: 0.82, emissive: 0x5c3d0a, emissiveIntensity: 0.55 }),
-      pearl: new THREE.MeshStandardMaterial({ color: 0xf4f7fd, roughness: 0.22, metalness: 0.3, emissive: 0x243450, emissiveIntensity: 0.55 }),
+    const SP = (r, a, b) => new THREE.SphereGeometry(r, a || 18, b || 12);
+    const C = (rt, rb, h, seg) => new THREE.CylinderGeometry(rt, rb, h, seg || 16);
+    const B = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+    const g = new THREE.Group();
+    const body = new THREE.Group(); body.position.y = 0.56; g.add(body);
+    const M = {
+      skin: new THREE.MeshStandardMaterial({ color: 0xffd8b8, roughness: 0.62, emissive: 0x3a2010, emissiveIntensity: 0.55 }),
+      skinD: new THREE.MeshStandardMaterial({ color: 0xf2bb96, roughness: 0.7, emissive: 0x2a160a, emissiveIntensity: 0.45 }),
+      hair: new THREE.MeshStandardMaterial({ color: 0x2b1b12, roughness: 0.48 }),
+      hairHi: new THREE.MeshStandardMaterial({ color: 0x3f2a1c, roughness: 0.42 }),
+      velvet: new THREE.MeshStandardMaterial({ color: 0x8f1424, roughness: 0.52, emissive: 0x25060a, emissiveIntensity: 0.35 }),
+      velvetD: new THREE.MeshStandardMaterial({ color: 0x6f0f1c, roughness: 0.56, emissive: 0x1c0407, emissiveIntensity: 0.3 }),
+      red: new THREE.MeshStandardMaterial({ color: 0xb01424, roughness: 0.75 }),
+      fur: new THREE.MeshStandardMaterial({ color: 0xf7f2ea, roughness: 0.95 }),
+      boot: new THREE.MeshStandardMaterial({ color: 0x15151a, roughness: 0.36 }),
+      heel: new THREE.MeshStandardMaterial({ color: 0x0c0c10, roughness: 0.4 }),
+      tweed: new THREE.MeshStandardMaterial({ color: 0xf3ecdd, roughness: 0.85 }),
+      tweedD: new THREE.MeshStandardMaterial({ color: 0xe0d5c0, roughness: 0.88 }),
+      navy: new THREE.MeshStandardMaterial({ color: 0x232838, roughness: 0.8 }),
+      navyL: new THREE.MeshStandardMaterial({ color: 0x2d3347, roughness: 0.82 }),
+      gold: new THREE.MeshStandardMaterial({ color: 0xe9c169, metalness: 0.7, roughness: 0.3, emissive: 0x5a3e10, emissiveIntensity: 0.45 }),
+      white: new THREE.MeshStandardMaterial({ color: 0xf7f5f0, roughness: 0.55 }),
+      eyeW: new THREE.MeshBasicMaterial({ color: 0xffffff }),
+      iris: new THREE.MeshBasicMaterial({ color: 0x6b3d1c }),
+      irisD: new THREE.MeshBasicMaterial({ color: 0x2e1a0c }),
+      pupil: new THREE.MeshBasicMaterial({ color: 0x140a05 }),
+      brow: new THREE.MeshBasicMaterial({ color: 0x4a2f1e }),
+      mouth: new THREE.MeshBasicMaterial({ color: 0x94493d }),
+      blush: new THREE.MeshBasicMaterial({ color: 0xff9a9a, transparent: true, opacity: 0.45, depthWrite: false }),
+      lash: new THREE.MeshBasicMaterial({ color: 0x24140c }),
     };
-    if (envTex) {
-      ['metal', 'gold', 'pearl'].forEach((k) => { try { MM[k].envMap = envTex; MM[k].envMapIntensity = 0.85; MM[k].needsUpdate = true; } catch (_) {} });
-    }
-    const mk = (geo, mat, x, y, z, par) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); (par || float).add(m); return m; };
-    const basMat = (o) => { const m = new THREE.MeshBasicMaterial(o); m.fog = false; try { m.toneMapped = false; } catch (_) {} return m; };
-
-    /* ── 곡면 홀로그램 패널 (CylinderGeometry 아크 + UV 그대로 → 영상 좌우/상하 정방향) ── */
-    const PANEL = { R: 1.52, ARC: 0.6, H: 1.58, CY: 0.95 };
-    const arcGeo = (rad, h, a0, a1) => {
-      const gg = new THREE.CylinderGeometry(rad, rad, h, 24, 1, true, a0, a1 - a0);
-      gg.translate(0, 0, -rad);
-      return gg;
+    const santaOnly = [], suitOnly = [];
+    const mk = (geo, mat, x, y, z, rx, ry, rz, par, list) => {
+      const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z);
+      if (rx) m.rotation.x = rx; if (ry) m.rotation.y = ry; if (rz) m.rotation.z = rz;
+      (par || body).add(m); if (list) list.push(m); return m;
     };
-    /* 알파 마스크 — 둥근 모서리 + 상하 페이드 (사각 스티커 느낌 0) · alphaMap 은 초록 채널 사용 */
-    const maskCv = document.createElement('canvas'); maskCv.width = 128; maskCv.height = 256;
-    (function drawMask() {
-      try {
-        const x = maskCv.getContext('2d'); if (!x) return;
-        x.fillStyle = '#000'; x.fillRect(0, 0, 128, 256);
-        const rr = (r) => { x.beginPath(); x.moveTo(r, 0); x.lineTo(128 - r, 0); x.quadraticCurveTo(128, 0, 128, r); x.lineTo(128, 256 - r); x.quadraticCurveTo(128, 256, 128 - r, 256); x.lineTo(r, 256); x.quadraticCurveTo(0, 256, 0, 256 - r); x.lineTo(0, r); x.quadraticCurveTo(0, 0, r, 0); x.closePath(); };
-        x.shadowColor = '#fff'; x.shadowBlur = 20; x.fillStyle = '#fff'; rr(44); x.fill();
-        x.shadowBlur = 0; rr(44); x.fill();
-        x.globalCompositeOperation = 'destination-in';
-        const vg = x.createLinearGradient(0, 0, 0, 256);
-        vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(0.05, '#000'); vg.addColorStop(0.86, '#000'); vg.addColorStop(1, 'rgba(0,0,0,0)');
-        x.fillStyle = vg; x.fillRect(0, 0, 128, 256); x.globalCompositeOperation = 'source-over';
-      } catch (_) {}
-    })();
-    const maskTex = new THREE.CanvasTexture(maskCv);
-    maskTex.minFilter = THREE.LinearFilter; maskTex.magFilter = THREE.LinearFilter; maskTex.generateMipmaps = false;
-    maskTex.wrapS = maskTex.wrapT = THREE.ClampToEdgeWrapping;
 
-    /* 포스터(첫 프레임 · reduced-motion 폴백) — NPOT 480×854 안전 설정(밉맵 끔·Clamp·Linear) */
-    let posterTex = new THREE.TextureLoader().load(curCfg.poster + '?v=' + ASSET_V, () => {
-      try { if (panelMat.map === posterTex) panelMat.needsUpdate = true; } catch (_) {}
-    }, undefined, () => {});
-    try { if (THREE.SRGBColorSpace) posterTex.colorSpace = THREE.SRGBColorSpace; } catch (_) {}
-    posterTex.minFilter = THREE.LinearFilter; posterTex.magFilter = THREE.LinearFilter; posterTex.generateMipmaps = false;
-    posterTex.wrapS = posterTex.wrapT = THREE.ClampToEdgeWrapping;
+    /* ── 다리 (엉덩이 피벗 y=0.56) — 산타: 블랙 니하이 부츠 / 정장: 블랙 힐 펌프스 ── */
+    function buildLeg(side) {
+      const leg = new THREE.Group(); leg.position.set(side * 0.145, 0.56, 0); g.add(leg);
+      const shaft = new THREE.Mesh(new THREE.CapsuleGeometry(0.098, 0.30, 4, 10), M.boot); shaft.position.y = -0.20; leg.add(shaft); santaOnly.push(shaft);
+      const bFoot = new THREE.Mesh(new THREE.CapsuleGeometry(0.092, 0.13, 4, 10), M.boot); bFoot.rotation.x = Math.PI / 2; bFoot.position.set(0, -0.505, 0.07); leg.add(bFoot); santaOnly.push(bFoot);
+      const bSole = new THREE.Mesh(B(0.19, 0.035, 0.30), M.heel); bSole.position.set(0, -0.545, 0.07); leg.add(bSole); santaOnly.push(bSole);
+      const bHeel = new THREE.Mesh(B(0.055, 0.09, 0.055), M.heel); bHeel.position.set(0, -0.50, -0.055); leg.add(bHeel); santaOnly.push(bHeel);
+      const skinLeg = new THREE.Mesh(new THREE.CapsuleGeometry(0.092, 0.25, 4, 10), M.skin); skinLeg.position.y = -0.20; leg.add(skinLeg); suitOnly.push(skinLeg);
+      const pFoot = new THREE.Mesh(new THREE.CapsuleGeometry(0.09, 0.13, 4, 10), M.heel); pFoot.rotation.x = Math.PI / 2; pFoot.position.set(0, -0.505, 0.07); leg.add(pFoot); suitOnly.push(pFoot);
+      const pHeel = new THREE.Mesh(B(0.05, 0.085, 0.05), M.heel); pHeel.position.set(0, -0.50, -0.04); leg.add(pHeel); suitOnly.push(pHeel);
+      return leg;
+    }
+    const legL = buildLeg(-1), legR = buildLeg(1);
 
-    const panelMat = basMat({ map: posterTex, alphaMap: maskTex, transparent: true, opacity: 1, depthWrite: false, side: THREE.DoubleSide });
-    const panelMesh = new THREE.Mesh(arcGeo(PANEL.R, PANEL.H, -PANEL.ARC / 2, PANEL.ARC / 2), panelMat);
-    panelMesh.position.set(0, PANEL.CY, 0); panelMesh.renderOrder = 4; float.add(panelMesh);
+    /* ── 몸통: 스타일 A = 산타 벨벳 미니드레스 / 스타일 B = 아이보리 트위드 + 네이비 펜슬 스커트 ── */
+    /* A — 산타 */
+    const dressTop = mk(new THREE.CapsuleGeometry(0.268, 0.16, 4, 14), M.velvet, 0, 0.22, 0, 0, 0, 0, body, santaOnly); dressTop.scale.set(1.02, 1, 0.84);
+    const furSh = mk(new THREE.TorusGeometry(0.30, 0.055, 10, 26), M.fur, 0, 0.40, 0, Math.PI / 2, 0, 0, body, santaOnly); furSh.scale.set(1.02, 0.86, 1);
+    mk(C(0.235, 0.41, 0.34, 24), M.velvet, 0, -0.06, 0, 0, 0, 0, body, santaOnly);
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2;
+      mk(B(0.018, 0.33, 0.02), M.velvetD, Math.sin(a) * 0.33, -0.075, Math.cos(a) * 0.33, 0.16, a, 0, body, santaOnly);
+    }
+    mk(new THREE.TorusGeometry(0.405, 0.03, 8, 28), M.fur, 0, -0.235, 0, Math.PI / 2, 0, 0, body, santaOnly);
+    /* B — 기본 정장 */
+    const jacket = mk(C(0.27, 0.285, 0.30, 16), M.tweed, 0, 0.20, 0, 0, 0, 0, body, suitOnly); jacket.scale.set(1.0, 1, 0.84);
+    [-1, 1].forEach((s) => { mk(B(0.06, 0.22, 0.03), M.tweedD, s * 0.085, 0.31, 0.205, 0, 0, s * 0.35, body, suitOnly); });
+    for (let i = 0; i < 3; i++) mk(C(0.022, 0.022, 0.02, 10), M.gold, 0, 0.27 - i * 0.08, 0.232, Math.PI / 2, 0, 0, body, suitOnly);
+    const blouse = mk(SP(0.115, 12, 8), M.white, 0, 0.37, 0.1, 0, 0, 0, body, suitOnly); blouse.scale.set(1.1, 0.5, 0.7);
+    mk(C(0.235, 0.33, 0.30, 24), M.navy, 0, -0.06, 0, 0, 0, 0, body, suitOnly);
+    mk(C(0.328, 0.333, 0.045, 24), M.navyL, 0, -0.235, 0, 0, 0, 0, body, suitOnly);
 
-    /* ══ v4.12.11 · 🎞️ 3D 홀로그램 심리스 무한 루프 — 기본은 seamless 1개(loop)만 계속 재생 ══
-       · 곡면 패널 2장(같은 알파 마스크): slot0 = 심리스 루프 베이스(항상 opacity 1) · slot1 = talk 오버레이(loop 없음)
-       · talk 는 질문 입력·AI 답변·장 보고 클릭·댄스 리액션 때만 0.5s 페이드인 1회 재생 → ended 시 0.5s 페이드아웃 복귀
-       · 방을 나가면 두 <video> 모두 pause + src 제거 + VideoTexture 2개·재질 dispose */
-    const CLIP_FADE = 0.5;
-    let lunaDisposed = false;
-    const slots = [0, 1].map((i) => {
-      if (i === 0) return { i: 0, role: 'seamless', mat: panelMat, mesh: panelMesh, video: null, tex: null, kind: 'seamless', ready: false };
-      const m = basMat({ map: posterTex, alphaMap: maskTex, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
-      const mesh = new THREE.Mesh(arcGeo(PANEL.R, PANEL.H, -PANEL.ARC / 2, PANEL.ARC / 2), m);
-      mesh.position.set(0, PANEL.CY, 0); mesh.renderOrder = 5; float.add(mesh);
-      return { i: 1, role: 'talk', mat: m, mesh: mesh, video: null, tex: null, kind: '', ready: false };
-    });
-    const vhost = o2.videoHost || document.body;
-    const SEQ = { kind: 'seamless', trans: 0, log: ['seamless'], fade: null, talk: { active: false, ending: false, plays: 0, ends: 0, at: 0, fallback: 0 } };
-    function seqLog(kind) { SEQ.log.push(kind); if (SEQ.log.length > 40) SEQ.log.shift(); }
-    function clipUrl(kind) { return (kind === 'talk' ? curCfg.talk : curCfg.seamless) + '?v=' + ASSET_V; }
-    function seqNow() { try { return (window.performance && performance.now) ? performance.now() : Date.now(); } catch (_) { return Date.now(); } }
-    function makeSlotVideo(slot) {
-      try {
-        const video = document.createElement('video');
-        video.className = 'w480-tr3-vidsrc';
-        video.muted = true; video.defaultMuted = true; video.playsInline = true;
-        video.loop = slot.role === 'seamless';   /* 기본 심리스만 loop — talk 오버레이는 1회 재생 */
-        if (video.loop) video.setAttribute('loop', '');
-        video.setAttribute('muted', ''); video.setAttribute('playsinline', ''); video.setAttribute('webkit-playsinline', '');
-        video.setAttribute('disablepictureinpicture', '');
-        video.preload = 'auto';
-        video.poster = curCfg.poster + '?v=' + ASSET_V;
-        vhost.appendChild(video);
-        const vtex = new THREE.VideoTexture(video);
-        try { if (THREE.SRGBColorSpace) vtex.colorSpace = THREE.SRGBColorSpace; } catch (_) {}
-        vtex.minFilter = THREE.LinearFilter; vtex.magFilter = THREE.LinearFilter; vtex.generateMipmaps = false;
-        vtex.wrapS = vtex.wrapT = THREE.ClampToEdgeWrapping;
-        slot.video = video; slot.tex = vtex;
-        const markReady = () => {
-          try {
-            if (video.videoWidth > 0) {
-              slot.ready = true;
-              if (slot.tex && slot.mat.map !== slot.tex) { slot.mat.map = slot.tex; slot.mat.needsUpdate = true; }
-            }
-          } catch (_) {}
-        };
-        video.addEventListener('loadeddata', markReady);
-        video.addEventListener('canplay', markReady);
-        video.addEventListener('playing', markReady);
-        if (slot.role === 'talk') video.addEventListener('ended', onTalkEnded);
-        return video;
-      } catch (_) { slot.video = null; slot.tex = null; return null; }
+    /* ── 팔 (어깨 피벗 y=0.98 → body 기준 0.42) ── */
+    function buildArm(side) {
+      const arm = new THREE.Group(); arm.position.set(side * 0.33, 0.42, 0); body.add(arm);
+      const sArm = new THREE.Mesh(new THREE.CapsuleGeometry(0.09, 0.2, 4, 10), M.skin); sArm.position.y = -0.17; arm.add(sArm); santaOnly.push(sArm);
+      const sCuf = new THREE.Mesh(new THREE.TorusGeometry(0.088, 0.024, 8, 16), M.fur); sCuf.rotation.x = Math.PI / 2; sCuf.position.y = -0.31; arm.add(sCuf); santaOnly.push(sCuf);
+      const jSl = new THREE.Mesh(new THREE.CapsuleGeometry(0.1, 0.2, 4, 10), M.tweed); jSl.position.y = -0.17; arm.add(jSl); suitOnly.push(jSl);
+      const jCu = new THREE.Mesh(C(0.078, 0.078, 0.055, 12), M.tweedD); jCu.position.y = -0.33; arm.add(jCu); suitOnly.push(jCu);
+      const hand = new THREE.Mesh(SP(0.085, 12, 10), M.skin); hand.position.y = -0.4; arm.add(hand);
+      return { arm, hand };
     }
-    function slotPlay(slot) { try { if (!slot || !slot.video) return; const p = slot.video.play(); if (p && p.catch) p.catch(() => {}); } catch (_) {} }
-    function slotLoad(slot, kind, play) {
-      if (!slot || !slot.video) return;
-      try {
-        let changed = false;
-        if (slot.kind !== kind || !slot.video.getAttribute('src')) {
-          slot.video.pause();
-          slot.video.poster = curCfg.poster + '?v=' + ASSET_V;
-          slot.video.loop = slot.role === 'seamless';
-          slot.video.src = clipUrl(kind);
-          slot.kind = kind; slot.ready = false; changed = true;
-          try { slot.video.load(); } catch (_) {}
-        }
-        if (!changed) slot.ready = !!(slot.video.videoWidth > 0);
-        if (slot.ready && slot.tex) { try { if (slot.mat.map !== slot.tex) { slot.mat.map = slot.tex; slot.mat.needsUpdate = true; } } catch (_) {} }
-        if (play) {
-          if (kind === 'talk') { try { slot.video.currentTime = 0; } catch (_) {} }
-          slotPlay(slot);
-        }
-      } catch (_) {}
-    }
-    /* 유휴 시간에 talk 클립을 미리 받아 둔다(심리스는 이미 재생 중) */
-    function warmClips() {
-      if (RM || lunaDisposed || !slots[1] || !slots[1].video) return;
-      const run = () => {
-        if (RM || lunaDisposed || SEQ.talk.active) return;
-        if (slots[1].kind === 'talk' && slots[1].video.getAttribute('src')) return;
-        try {
-          slots[1].video.pause();
-          slots[1].kind = 'talk'; slots[1].ready = false;
-          slots[1].video.poster = curCfg.poster + '?v=' + ASSET_V;
-          slots[1].video.src = clipUrl('talk');
-          try { slots[1].video.load(); } catch (_) {}
-        } catch (_) {}
-      };
-      try { if (window.requestIdleCallback) window.requestIdleCallback(run, { timeout: 3000 }); else setTimeout(run, 1200); } catch (_) { setTimeout(run, 1200); }
-    }
-    /* talk 0.5s 페이드인 1회 재생 → ended 시 0.5s 페이드아웃 복귀 (심리스 베이스는 계속 loop 재생 중) */
-    function startTalk() {
-      if (RM || lunaDisposed || !slots[0].video || !slots[1] || !slots[1].video) return;
-      if (SEQ.talk.active && !SEQ.talk.ending) return;   /* 이미 말하는 중이면 유지 */
-      const now = seqNow();
-      clearTimeout(SEQ.talk.fallback);
-      SEQ.talk.active = true; SEQ.talk.ending = false; SEQ.talk.at = now; SEQ.talk.plays++;
-      SEQ.kind = 'talk'; SEQ.trans++; seqLog('talk');
-      slotLoad(slots[1], 'talk', true);
-      const from = (slots[1].mat && slots[1].mat.opacity) || 0;
-      SEQ.fade = { dir: 'in', t0: now, dur: CLIP_FADE * 1000, from: from };
-      SEQ.talk.fallback = setTimeout(function () { try { if (SEQ.talk.active) endTalk(); } catch (_) {} }, 7000);
-    }
-    function endTalk() {
-      if (RM || lunaDisposed) return;
-      if (!SEQ.talk.active || SEQ.talk.ending) return;
-      SEQ.talk.ending = true; SEQ.talk.ends = seqNow();
-      clearTimeout(SEQ.talk.fallback);
-      SEQ.kind = 'seamless'; seqLog('seamless');
-      const from = (slots[1].mat && slots[1].mat.opacity) || 1;
-      SEQ.fade = { dir: 'out', t0: seqNow(), dur: CLIP_FADE * 1000, from: from };
-    }
-    function onTalkEnded() { try { if (SEQ.talk.active && !SEQ.talk.ending) endTalk(); } catch (_) {} }
-    function updateSeq(now) {
-      if (RM || lunaDisposed) return;
-      if (SEQ.fade) {
-        const f = SEQ.fade;
-        const k = clamp((now - f.t0) / f.dur, 0, 1);
-        try {
-          if (f.dir === 'in') slots[1].mat.opacity = f.from + (1 - f.from) * k;
-          else slots[1].mat.opacity = f.from * (1 - k);
-        } catch (_) {}
-        if (k >= 1) {
-          try { slots[1].mat.opacity = f.dir === 'in' ? 1 : 0; } catch (_) {}
-          SEQ.fade = null;
-          if (f.dir === 'out') {
-            try { if (slots[1].video) { slots[1].video.pause(); slots[1].video.currentTime = 0; } } catch (_) {}
-            SEQ.talk.active = false; SEQ.talk.ending = false;
-          }
-        }
-      }
-      /* 심리스 베이스 — 항상 opacity 1 · 항상 재생 (loop) */
-      const base = slots[0];
-      if (base && base.video) {
-        if (base.ready && base.tex && base.mat.map !== base.tex) { try { base.mat.map = base.tex; base.mat.needsUpdate = true; } catch (_) {} }
-        try { if (base.mat.opacity !== 1) base.mat.opacity = 1; } catch (_) {}
-        if (base.video.paused) slotPlay(base);
-      }
-      /* talk 오버레이가 재생 중인데 멈춰 있으면 다시 재생 */
-      if (SEQ.talk.active && !SEQ.talk.ending && slots[1] && slots[1].video) {
-        try { if (slots[1].video.paused && !slots[1].video.ended) slotPlay(slots[1]); } catch (_) {}
-      }
-    }
-    /* 이벤트 연동 API — talk 만 오버레이 재생 (나머지 종류는 무시: 기본 심리스 루프 유지) */
-    function setClip(kind) {
-      if (kind !== 'talk') return;
-      startTalk();
-    }
-    if (!RM) { makeSlotVideo(slots[0]); makeSlotVideo(slots[1]); }
-    if (!RM && slots[0].video) {
-      slotLoad(slots[0], 'seamless', true);
-      SEQ.kind = 'seamless';
-      try { slots[0].mat.opacity = 1; slots[1].mat.opacity = 0; } catch (_) {}
-      warmClips();
-    }
+    const AL = buildArm(-1), AR = buildArm(1);
 
-    /* ── 네온 프레임 (골드 상·하 · 시안 좌·우) ── */
-    const goldMat = basMat({ color: 0xffd27a, transparent: true, opacity: 0.92 });
-    const cyanMat = basMat({ color: 0x6fe8ff, transparent: true, opacity: 0.86 });
-    mk(arcGeo(PANEL.R + 0.01, 0.026, -PANEL.ARC / 2, PANEL.ARC / 2), goldMat, 0, PANEL.CY + PANEL.H / 2, 0);
-    mk(arcGeo(PANEL.R + 0.01, 0.02, -PANEL.ARC / 2, PANEL.ARC / 2), goldMat, 0, PANEL.CY - PANEL.H / 2, 0);
-    mk(arcGeo(PANEL.R + 0.01, PANEL.H, -PANEL.ARC / 2, -PANEL.ARC / 2 + 0.016), cyanMat, 0, PANEL.CY, 0);
-    mk(arcGeo(PANEL.R + 0.01, PANEL.H, PANEL.ARC / 2 - 0.016, PANEL.ARC / 2), cyanMat, 0, PANEL.CY, 0);
-    /* 뒤쪽 은은한 홀로그램 광채 */
-    const haloMat = new THREE.SpriteMaterial({ map: sp3GlowTex(THREE), color: 0x6fe8ff, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false });
-    haloMat.fog = false; try { haloMat.toneMapped = false; } catch (_) {}
-    const halo = new THREE.Sprite(haloMat); halo.position.set(0, PANEL.CY, -0.16); halo.scale.set(2.15, 2.55, 1); float.add(halo);
+    /* ── 머리 (목 피벗 y=0.5 → world 1.06 · 주인공과 동일 좌표) ── */
+    const head = new THREE.Group(); head.position.set(0, 0.5, 0); body.add(head);
+    const skull = new THREE.Mesh(SP(0.345, 26, 20), M.skin); skull.position.set(0, 0.27, 0); skull.scale.set(1.02, 0.98, 0.96); head.add(skull);
+    [-1, 1].forEach((s) => { const ear = new THREE.Mesh(SP(0.068, 10, 8), M.skinD); ear.position.set(s * 0.335, 0.26, 0.0); ear.scale.set(0.5, 1, 0.85); head.add(ear); });
+    const eyes = [];
+    [-1, 1].forEach((s) => {
+      const eg = new THREE.Group(); eg.position.set(s * 0.138, 0.295, 0.305); eg.rotation.y = s * 0.3; head.add(eg);
+      const W = new THREE.Mesh(new THREE.CircleGeometry(0.092, 24), M.eyeW); W.scale.set(1, 1.14, 1); eg.add(W);
+      const ir2 = new THREE.Mesh(new THREE.CircleGeometry(0.07, 22), M.iris); ir2.position.z = 0.005; ir2.scale.set(1, 1.12, 1); eg.add(ir2);
+      const irD = new THREE.Mesh(new THREE.CircleGeometry(0.042, 18), M.irisD); irD.position.set(0, -0.008, 0.009); eg.add(irD);
+      const pu = new THREE.Mesh(new THREE.CircleGeometry(0.026, 16), M.pupil); pu.position.set(0, -0.008, 0.012); eg.add(pu);
+      const sh1 = new THREE.Mesh(new THREE.CircleGeometry(0.022, 12), M.eyeW); sh1.position.set(0.026, 0.036, 0.016); eg.add(sh1);
+      const sh2 = new THREE.Mesh(new THREE.CircleGeometry(0.011, 10), M.eyeW); sh2.position.set(-0.022, -0.026, 0.016); eg.add(sh2);
+      eyes.push(eg);
+      const lash = new THREE.Mesh(B(0.17, 0.026, 0.02), M.lash); lash.position.set(s * 0.142, 0.405, 0.297); lash.rotation.y = s * 0.3; lash.rotation.z = -s * 0.1; head.add(lash);
+      const brow = new THREE.Mesh(B(0.066, 0.013, 0.014), M.brow); brow.position.set(s * 0.142, 0.418, 0.292); brow.rotation.y = s * 0.3; brow.rotation.z = -s * 0.12; head.add(brow);
+    });
+    const nose = new THREE.Mesh(SP(0.026, 8, 8), M.skinD); nose.position.set(0, 0.205, 0.335); head.add(nose);
+    const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.046, 0.013, 6, 16, Math.PI * 0.82), M.mouth); mouth.position.set(0, 0.165, 0.322); mouth.rotation.z = Math.PI * 1.09; head.add(mouth);
+    const blushes = [];
+    [-1, 1].forEach((s) => { const bl = new THREE.Mesh(new THREE.CircleGeometry(0.052, 16), M.blush); bl.position.set(s * 0.238, 0.185, 0.243); bl.rotation.y = s * 0.62; head.add(bl); blushes.push(bl); });
 
-    /* ── 베이스 이미터 + 빛기둥 (발밑) ── */
-    mk(C(0.42, 0.46, 0.08, 24), MM.metal, 0, 0.04, 0, g);
-    const bRing = mk(new THREE.TorusGeometry(0.4, 0.022, 8, 32), MM.gold, 0, 0.083, 0, g); bRing.rotation.x = Math.PI / 2;
-    const bRingC = mk(new THREE.TorusGeometry(0.3, 0.012, 6, 28), basMat({ color: 0x6fe8ff }), 0, 0.086, 0, g); bRingC.rotation.x = Math.PI / 2;
-    const beamTex = sp3Tex(THREE, 16, 128, (x) => {
-      const lg = x.createLinearGradient(0, 128, 0, 0);
-      lg.addColorStop(0, 'rgba(110,232,255,.42)'); lg.addColorStop(0.5, 'rgba(110,232,255,.13)'); lg.addColorStop(1, 'rgba(110,232,255,0)');
-      x.fillStyle = lg; x.fillRect(0, 0, 16, 128);
+    /* ── 머리카락: 여성 긴 웨이브 다크브라운 (tr3BuildAvatar 여성 파츠 그대로) ── */
+    const hairF = new THREE.Group(); head.add(hairF);
+    const hfCap = new THREE.Mesh(SP(0.378, 20, 14), M.hair); hfCap.position.set(0, 0.345, -0.08); hfCap.scale.set(1.05, 0.94, 0.96); hairF.add(hfCap);
+    const hfBack = new THREE.Mesh(SP(0.33, 18, 14), M.hair); hfBack.position.set(0, 0.02, -0.19); hfBack.scale.set(1.2, 1.64, 0.7); hairF.add(hfBack);
+    const hfTopCap = new THREE.Mesh(SP(0.348, 18, 12), M.hair); hfTopCap.position.set(0, 0.5, -0.03); hfTopCap.scale.set(1.08, 0.64, 1.04); hairF.add(hfTopCap);
+    [[-0.12, 0.535, 0.185, 0.28, 0.13], [0.12, 0.535, 0.185, -0.28, 0.13], [-0.24, 0.49, 0.115, 0.5, 0.115], [0.24, 0.49, 0.115, -0.5, 0.115], [0, 0.565, 0.165, 0, 0.12]].forEach((a, i) => {
+      const b = new THREE.Mesh(SP(a[4], 12, 10), i % 2 ? M.hairHi : M.hair); b.position.set(a[0], a[1], a[2]); b.scale.set(1.05, 0.78, 0.6); b.rotation.z = a[3]; hairF.add(b);
     });
-    const beamMat = basMat({ map: beamTex, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
-    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.32, 1.5, 20, 1, true), beamMat);
-    beam.position.y = 0.07 + 0.75; beam.renderOrder = 2; g.add(beam);
+    [-1, 1].forEach((s) => {
+      const sw = new THREE.Mesh(SP(0.11, 12, 10), M.hairHi); sw.position.set(s * 0.31, 0.42, 0.02); sw.scale.set(0.6, 1.1, 0.85); sw.rotation.z = s * 0.1; hairF.add(sw);
+    });
+    [-1, 1].forEach((s) => {
+      const l1 = new THREE.Mesh(new THREE.CapsuleGeometry(0.098, 0.42, 4, 10), M.hair); l1.position.set(s * 0.335, -0.02, 0.0); l1.rotation.z = s * 0.08; hairF.add(l1);
+      const l2 = new THREE.Mesh(new THREE.CapsuleGeometry(0.088, 0.32, 4, 10), M.hairHi); l2.position.set(s * 0.355, -0.33, -0.02); l2.rotation.z = -s * 0.1; hairF.add(l2);
+      const l3 = new THREE.Mesh(SP(0.085, 10, 8), M.hair); l3.position.set(s * 0.32, -0.5, -0.02); l3.scale.set(1, 1.1, 0.9); hairF.add(l3);
+      const wv = new THREE.Mesh(SP(0.13, 12, 10), M.hair); wv.position.set(s * 0.22, -0.2, -0.12); wv.scale.set(1.0, 1.15, 0.8); hairF.add(wv);
+    });
+    const hfTip = new THREE.Mesh(SP(0.17, 14, 10), M.hairHi); hfTip.position.set(0, -0.42, -0.16); hfTip.scale.set(1.55, 0.8, 0.7); hairF.add(hfTip);
 
-    /* ── 발밑 VIP 비서석 링 (골드 + 회전하는 시안 아크) + 소프트 섀도 ── */
-    const ringMat = new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.72, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
-    ringMat.fog = false; try { ringMat.toneMapped = false; } catch (_) {}
-    const ringG = new THREE.Group(); ringG.position.y = 0.02; g.add(ringG);
-    const ring1 = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.016, 6, 40), ringMat); ring1.rotation.x = -Math.PI / 2; ringG.add(ring1);
-    const ringMat2 = new THREE.MeshBasicMaterial({ color: 0x6fe8ff, transparent: true, opacity: 0.62, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
-    ringMat2.fog = false; try { ringMat2.toneMapped = false; } catch (_) {}
-    const ring2 = new THREE.Mesh(new THREE.TorusGeometry(0.41, 0.009, 6, 36, Math.PI * 1.5), ringMat2); ring2.rotation.x = -Math.PI / 2; ringG.add(ring2);
-    const discTex = sp3Tex(THREE, 64, 64, (x) => {
-      const rg = x.createRadialGradient(32, 32, 2, 32, 32, 31);
-      rg.addColorStop(0, 'rgba(110,232,255,.30)'); rg.addColorStop(0.6, 'rgba(110,232,255,.09)'); rg.addColorStop(1, 'rgba(110,232,255,0)');
-      x.fillStyle = rg; x.fillRect(0, 0, 64, 64);
+    /* ── 산타 토끼귀 머리띠 (산타 룩 전용) ── */
+    mk(new THREE.TorusGeometry(0.20, 0.018, 8, 24), M.red, 0, 0.56, 0, Math.PI / 2, 0, 0, head, santaOnly);
+    [-1, 1].forEach((s) => {
+      const ear = mk(SP(0.07, 12, 10), M.red, s * 0.14, 0.80, 0.02, 0, 0, s * 0.28, head, santaOnly); ear.scale.set(0.7, 1.5, 0.35);
+      const inn = mk(SP(0.038, 10, 8), M.fur, s * 0.14, 0.80, 0.052, 0, 0, s * 0.28, head, santaOnly); inn.scale.set(0.55, 1.25, 0.25);
     });
-    const glowDiscMat = new THREE.MeshBasicMaterial({ map: discTex, transparent: true, opacity: 0.75, depthWrite: false, blending: THREE.AdditiveBlending });
-    glowDiscMat.fog = false; try { glowDiscMat.toneMapped = false; } catch (_) {}
-    const glowDisc = new THREE.Mesh(new THREE.CircleGeometry(0.8, 24), glowDiscMat); glowDisc.rotation.x = -Math.PI / 2; glowDisc.position.y = 0.017; g.add(glowDisc);
-    const shTex = sp3Tex(THREE, 64, 64, (x) => { const rg = x.createRadialGradient(32, 32, 2, 32, 32, 30); rg.addColorStop(0, 'rgba(0,0,0,.5)'); rg.addColorStop(0.6, 'rgba(0,0,0,.25)'); rg.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = rg; x.fillRect(0, 0, 64, 64); });
-    const shM = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 1.3), new THREE.MeshBasicMaterial({ map: shTex, transparent: true, opacity: 0.55, depthWrite: false })); shM.rotation.x = -Math.PI / 2; shM.position.y = 0.014; g.add(shM);
 
-    /* ── 떠다니는 작은 홀로그램 차트 아이콘 3개 ── */
-    const chartTex = sp3Tex(THREE, 64, 64, (x) => {
-      x.clearRect(0, 0, 64, 64);
-      x.fillStyle = 'rgba(110,232,255,.85)';
-      [14, 24, 34, 44].forEach((cx, i) => { const h = 10 + (i % 2 ? 12 : 20); x.fillRect(cx, 46 - h, 6, h); x.fillRect(cx + 1.5, 42 - h - 4, 3, h + 8); });
-      x.strokeStyle = 'rgba(255,214,130,.95)'; x.lineWidth = 3; x.beginPath(); x.moveTo(10, 44); x.lineTo(24, 30); x.lineTo(36, 36); x.lineTo(54, 12); x.stroke();
-      x.fillStyle = 'rgba(255,214,130,.95)'; x.beginPath(); x.moveTo(54, 6); x.lineTo(62, 14); x.lineTo(52, 18); x.closePath(); x.fill();
+    /* ── 그림자 · 발밑 시안 링 (주인공 골드 링과 구분) ── */
+    const shadowTex = sp3Tex(THREE, 64, 64, (x) => {
+      const gr = x.createRadialGradient(32, 32, 2, 32, 32, 32);
+      gr.addColorStop(0, 'rgba(0,0,0,.55)'); gr.addColorStop(0.6, 'rgba(0,0,0,.28)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      x.fillStyle = gr; x.fillRect(0, 0, 64, 64);
     });
-    const sparkTexL = sp3Tex(THREE, 64, 64, (x) => {
-      x.clearRect(0, 0, 64, 64);
-      x.strokeStyle = 'rgba(110,232,255,.95)'; x.lineWidth = 4; x.beginPath(); x.moveTo(8, 50); x.lineTo(24, 38); x.lineTo(36, 44); x.lineTo(54, 14); x.stroke();
-      x.fillStyle = 'rgba(255,214,130,.95)'; x.beginPath(); x.arc(54, 14, 6, 0, 7); x.fill();
-    });
-    const aiTex = sp3Tex(THREE, 64, 64, (x) => {
-      x.clearRect(0, 0, 64, 64);
-      x.strokeStyle = 'rgba(255,214,130,.95)'; x.lineWidth = 3; x.beginPath(); x.arc(32, 32, 25, 0, 7); x.stroke();
-      x.fillStyle = 'rgba(110,232,255,.95)'; x.font = '900 26px ' + FONT; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('AI', 32, 34);
-    });
-    const holos = [
-      { tex: chartTex, color: 0x8feeff, r: 0.7, y: 1.78, ph: 0.3, sc: 0.3, dirn: 1 },
-      { tex: sparkTexL, color: 0x9ff0ff, r: 0.62, y: 1.18, ph: 2.4, sc: 0.26, dirn: -1 },
-      { tex: aiTex, color: 0xffe2a0, r: 0.64, y: 2.02, ph: 4.3, sc: 0.24, dirn: 1 },
-    ].map((h) => {
-      const mat = new THREE.SpriteMaterial({ map: h.tex, color: h.color, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false });
-      mat.fog = false; try { mat.toneMapped = false; } catch (_) {}
-      const sp = new THREE.Sprite(mat); sp.scale.set(h.sc, h.sc, 1); g.add(sp);
-      return Object.assign({ sp, mat }, h);
-    });
+    const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.0), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }));
+    shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.015; g.add(shadow);
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.44, 0.54, 32), new THREE.MeshBasicMaterial({ color: 0x6fe8ff, transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthWrite: false }));
+    ring.rotation.x = -Math.PI / 2; ring.position.y = 0.02; g.add(ring);
 
     /* ── 동전 (롱·숏 던지기 연출) ── */
     const coinG = new THREE.Group(); coinG.visible = false; g.add(coinG);
@@ -15011,97 +14903,32 @@ window.__ML_SVG = function (name, cls, size) {
       hearts.push(sp);
     }
 
-    /* ── 정리: 영상·텍스처 완전 해제 (방을 나갈 때) — <video> 2장 모두 pause + src 제거 + VideoTexture/재질 dispose ── */
-    function disposeLuna() {
-      lunaDisposed = true;
-      try { SEQ.fade = null; SEQ.talk.active = false; SEQ.talk.ending = false; clearTimeout(SEQ.talk.fallback); } catch (_) {}
+    function disposeLunaChar() {
       try {
-        slots.forEach((s) => {
-          try { if (s.video) { s.video.pause(); s.video.removeAttribute('src'); s.video.load(); } } catch (_) {}
-          try { if (s.video && s.video.parentNode) s.video.parentNode.removeChild(s.video); } catch (_) {}
-          try { if (s.tex) s.tex.dispose(); } catch (_) {}
-          try { if (s.mat) s.mat.dispose(); } catch (_) {}
-          s.video = null; s.tex = null; s.ready = false;
+        g.traverse((o) => {
+          try { if (o.geometry) o.geometry.dispose(); } catch (_) {}
+          try {
+            const mats = Array.isArray(o.material) ? o.material : (o.material ? [o.material] : []);
+            mats.forEach((m) => { try { if (m.map && m.map.dispose) m.map.dispose(); } catch (_) {} try { m.dispose(); } catch (_) {} });
+          } catch (_) {}
         });
       } catch (_) {}
-      try { if (posterTex) posterTex.dispose(); } catch (_) {}
-      try { if (maskTex) maskTex.dispose(); } catch (_) {}
-    }
-    function playVideo() {
-      if (lunaDisposed || RM) return;
-      const base = slots[0];
-      try { if (base && base.video && base.video.paused) { const p = base.video.play(); if (p && p.catch) p.catch(() => {}); } } catch (_) {}
-      try { if (base && base.ready && base.video && base.video.videoWidth > 0 && base.mat.map !== base.tex) { base.mat.map = base.tex; base.mat.needsUpdate = true; } } catch (_) {}
-      if (SEQ.talk.active && !SEQ.talk.ending && slots[1] && slots[1].video && slots[1].video.paused && !slots[1].video.ended) {
-        try { const p2 = slots[1].video.play(); if (p2 && p2.catch) p2.catch(() => {}); } catch (_) {}
-      }
-    }
-    /* v4.12.11 · 비서 전환(루나↔레오) — talk 오버레이 정리 후 새 인물의 심리스 루프로 교체 */
-    function setAssistant(cfg) {
-      const next = cfg || aiAssistCfg(aiAssistGet());
-      if (curCfg && next.kind === curCfg.kind && next.poster === curCfg.poster) return curCfg.kind;
-      const changed = !curCfg || next.kind !== curCfg.kind;
-      curCfg = next;
-      try {
-        const oldPoster = posterTex;
-        const ld = new THREE.TextureLoader().load(curCfg.poster + '?v=' + ASSET_V, () => {
-          try { slots.forEach((s) => { if (s.mat.map === posterTex) s.mat.needsUpdate = true; }); } catch (_) {}
-        }, undefined, () => {});
-        try { if (THREE.SRGBColorSpace) ld.colorSpace = THREE.SRGBColorSpace; } catch (_) {}
-        ld.minFilter = THREE.LinearFilter; ld.magFilter = THREE.LinearFilter; ld.generateMipmaps = false;
-        ld.wrapS = ld.wrapT = THREE.ClampToEdgeWrapping;
-        posterTex = ld;
-        slots.forEach((s) => { try { if (s.mat.map === oldPoster) { s.mat.map = posterTex; s.mat.needsUpdate = true; } } catch (_) {} });
-        try { if (oldPoster && oldPoster.dispose) oldPoster.dispose(); } catch (_) {}
-      } catch (_) {}
-      if (changed && !RM && !lunaDisposed) {
-        try {
-          clearTimeout(SEQ.talk.fallback);
-          SEQ.fade = null; SEQ.talk.active = false; SEQ.talk.ending = false;
-          if (slots[1]) {
-            try { if (slots[1].video) slots[1].video.pause(); } catch (_) {}
-            try { slots[1].mat.opacity = 0; slots[1].mat.map = posterTex; slots[1].mat.needsUpdate = true; } catch (_) {}
-            slots[1].kind = ''; slots[1].ready = false;
-          }
-          if (slots[0]) { slots[0].kind = ''; slots[0].ready = false; }
-          SEQ.kind = 'seamless'; seqLog('seamless');
-          slotLoad(slots[0], 'seamless', true);
-          try { slots[0].mat.opacity = 1; } catch (_) {}
-          warmClips();
-        } catch (_) {}
-      }
-      return curCfg.kind;
-    }
-    function assistKind() { return curCfg ? curCfg.kind : 'luna'; }
-    function videoSrc() { try { const base = slots[0]; return base && base.video ? String(base.video.src || base.video.currentSrc || '') : ''; } catch (_) { return ''; } }
-    function usingVideoTex() { try { const base = slots[0]; return !!(base && base.tex && base.mat.map === base.tex); } catch (_) { return false; } }
-    function videoInfo() {
-      const base = slots[0] || {}; const v = base.video || null;
-      const talkS = slots[1] || {}; const tv = talkS.video || null;
-      return {
-        has: !!(slots[0] && slots[0].video), reducedMotion: RM,
-        playing: !!(v && !v.paused && !v.ended), readyState: v ? v.readyState : 0,
-        vw: v ? v.videoWidth : 0, vh: v ? v.videoHeight : 0,
-        useVideoTex: usingVideoTex(), assist: assistKind(), vsrc: videoSrc(),
-        clip: SEQ.kind || '', trans: SEQ.trans, log: SEQ.log.slice(-12),
-        clips: slots.map((s) => s.role + ':' + (s.kind || '')),
-        vids: slots.filter((s) => !!s.video).length,
-        ready: slots.map((s) => !!s.ready),
-        baseLoop: !!(v && v.loop), talkLoop: !!(tv && tv.loop),
-        talkSrc: tv ? String(tv.src || tv.currentSrc || '') : '',
-        talkActive: !!SEQ.talk.active, talkEnding: !!SEQ.talk.ending,
-        talkPlays: SEQ.talk.plays, talkEnds: SEQ.talk.ends,
-        talkTime: tv ? Math.round((tv.currentTime || 0) * 100) / 100 : 0,
-        talkPaused: tv ? !!tv.paused : true,
-        talkEnded: tv ? !!tv.ended : false,
-        fade: SEQ.fade ? Math.round(clamp((seqNow() - SEQ.fade.t0) / SEQ.fade.dur, 0, 1) * 100) / 100 : 0,
-        fadeDir: SEQ.fade ? SEQ.fade.dir : '',
-        opac: slots.map((s) => Math.round(((s.mat && s.mat.opacity) || 0) * 100) / 100),
-      };
+      try { if (shadowTex && shadowTex.dispose) shadowTex.dispose(); } catch (_) {}
+      try { if (coinFaceTex && coinFaceTex.dispose) coinFaceTex.dispose(); } catch (_) {}
+      try { if (heartTex && heartTex.dispose) heartTex.dispose(); } catch (_) {}
     }
 
     parent.add(g);
-    return { g, spin, float, panelMat, panelMesh, posterTex, maskTex, videoTex: slots[0] ? slots[0].tex : null, slots, SEQ, goldMat, cyanMat, haloMat, beamMat, ringG, ring1, ring2, ringMat, ringMat2, glowDiscMat, holos, coinG, coinSpin, coinMesh, coinGlowMat, hearts, disposeLuna, playVideo, videoInfo, setAssistant, assistKind, setClip, updateSeq };
+    const rig = {
+      g, body, head, eyes, mouth, blushes, armL: AL.arm, armR: AR.arm, legL, legR, hairF, shadow, ring,
+      santaOnly, suitOnly, outfit: 'santa', isMe: false, sex: 'female',
+      coinG, coinSpin, coinMesh, coinGlowMat, hearts, disposeLunaChar,
+      playVideo() {},
+      videoInfo() { return { has: false, reducedMotion: !!o2.reducedMotion, useVideoTex: false, assist: 'luna', vids: 0, source: '3d-char' }; },
+      setOutfit(kind) { lunaSetOutfit(rig, kind); return rig.outfit; },
+    };
+    lunaSetOutfit(rig, lunaOutfitKind());
+    return rig;
   }
 
   /* ── v4.10.0 · 3D 펜트하우스 트레이딩룸 — Three.js 뷰 (장면·카메라·아바타·파티클) ── */
@@ -15940,98 +15767,88 @@ window.__ML_SVG = function (name, cls, size) {
       box(0.2, 0.05, 1.54, M.gold, 8.25, 1.52, 6.6);
     })();
 
-    /* ══════════ v4.12.6 · 🤖 루나(LUNA) — 6모니터 데스크 오른쪽 옆 VIP 비서석 실사 홀로그램 ══════════
-       · assets/luna-seamless.mp4 → VideoTexture 곡면 홀로그램 패널(알파 마스크·네온 프레임·빔·차트·동전·하트)
-       · 근접 배지 · 터치/클릭(레이캐스트) → 인터랙션 시트 (mountTrading 이 S.luna 상태를 읽어 함께 움직인다) ══════════ */
-    const LUNA = { x: 3.62, z: 4.12, dir: -0.72 };
+    /* ══════════ v4.12.51 · 🤖 루나(LUNA) — 입체 3D 보행 캐릭터 (주인공과 같은 키 ≈1.78m)
+       · tr3BuildLunaChar — 산타 룩(12/1~12/25) ↔ 기본 정장(12/26~) 자동 전환 · 홀로그램 영상 미사용
+       · 10개 스팟 자유 보행(tr3FindPath · 1.55 m/s) · 탭 레이캐스트 → 인터랙션 시트 ══════════ */
+    const LUNA = { x: 3.62, z: 4.12, dir: -0.72 };   /* 홈(비서석) 초기 좌표 */
     const lunaRM = (function () { try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (_) { return false; } })();
-    const luna = tr3BuildLuna(THREE, scene, { assist: aiAssistCfg(aiAssistGet()), envMap: tr3EnvTex, videoHost: canvas.parentNode || document.body, reducedMotion: lunaRM });
-    luna.g.position.set(LUNA.x, 0, LUNA.z);
-    luna.g.rotation.y = LUNA.dir;
-    /* 터치/클릭 판정 — 보이지 않는 구 2개 (상체·하체) */
+    const luna = tr3BuildLunaChar(THREE, scene, { reducedMotion: lunaRM });
+    const LU = S.luna || (S.luna = {});
+    if (!isNum(LU.x) || !isNum(LU.z)) { LU.x = LUNA.x; LU.z = LUNA.z; LU.dir = LUNA.dir; }
+    if (!LU.home) LU.home = { x: LUNA.x, z: LUNA.z };
+    if (!isNum(LU.walk)) LU.walk = 0;
+    if (!isNum(LU.nextAt)) LU.nextAt = 0;
+    if (!isNum(LU.pausedUntil)) LU.pausedUntil = 0;
+    if (!isNum(LU.halt)) LU.halt = 0;
+    if (LU.moving === undefined) LU.moving = false;
+    if (LU.path === undefined) LU.path = null;
+    luna.g.position.set(LU.x, 0, LU.z);
+    luna.g.rotation.y = LU.dir;
+    const LUNA_SPOTS = [
+      { x: 3.62, z: 4.12 }, { x: 3.70, z: 5.60 }, { x: 0.00, z: 0.00 }, { x: -0.10, z: 6.90 }, { x: -4.40, z: -7.55 },
+      { x: 1.15, z: -3.70 }, { x: -4.35, z: -1.20 }, { x: 5.85, z: 5.10 }, { x: 6.60, z: 6.60 }, { x: -2.20, z: 1.80 },
+    ];
+    /* 터치/클릭 판정 — 보이지 않는 구 2개 (상체·하체) — rig.g 자식이라 자동 추적 */
     const lunaHit = [];
     {
       const hm = bas({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false });
-      [[0.5, 0.5], [1.32, 0.56]].forEach(([hy, hr]) => {
-        const m = new THREE.Mesh(Sg(hr, 8, 6), hm); m.position.set(LUNA.x, hy, LUNA.z); scene.add(m); lunaHit.push(m);
+      [[0.62, 0.42], [1.32, 0.44]].forEach(([hy, hr]) => {
+        const m = new THREE.Mesh(Sg(hr, 8, 6), hm); m.position.set(0, hy, 0); luna.g.add(m); lunaHit.push(m);
       });
     }
-    const lunaCur = { face: 0, tilt: 0, rotX: 0, sc: 1 };
-    let lunaTryAt = 0;
+    const lunaCur = { face: 0 };
     function poseLuna(t, dt) {
-      const L = S.luna || {};
-      const act = L.act || '';
-      const at = L.actAt === undefined ? -99 : L.actAt;
-      const dur = L.actDur || 2;
-      const el = t - at;
-      const inAct = !!act && el >= 0 && el < dur;
-      const prog = inAct ? clamp(el / dur, 0, 1) : 0;
-      /* 시선: 플레이어가 가까우면 그쪽을 살짝 바라본다 */
-      let faceT = Math.sin(t * 0.42) * 0.11;
-      try {
-        const pl = S.player; const dx = pl.x - LUNA.x, dz = pl.z - LUNA.z; const dist = Math.hypot(dx, dz);
-        if (dist < 3.4) { let w = Math.atan2(dx, dz) - LUNA.dir; w = Math.atan2(Math.sin(w), Math.cos(w)); faceT += clamp(w, -0.5, 0.5) * 0.62; }
-      } catch (_) {}
-      let y = Math.sin(t * 1.45) * 0.022 + Math.sin(t * 0.63) * 0.008;
-      let tilt = Math.sin(t * 0.6) * 0.012;
-      let rotX = 0;
-      let sc = 1;
-      let spinY = 0;
-      const easeInOut = (p) => (p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2);
-      if (inAct) {
-        if (act === 'wave' || act === 'greet') {
-          const e = Math.sin(Math.min(1, el / 0.28) * Math.PI / 2) * Math.sin(Math.min(1, (dur - el) / 0.25) * Math.PI / 2);
-          y += Math.sin(prog * Math.PI) * 0.07;
-          tilt += Math.sin(t * 11) * 0.045 * e;
-          rotX += 0.05 * e;
-          sc *= 1 + 0.02 * Math.sin(prog * Math.PI);
-        } else if (act === 'dance') {
-          spinY = easeInOut(prog) * Math.PI * 2;
-          y += Math.abs(Math.sin(prog * Math.PI * 4)) * 0.11;
-          tilt += Math.sin(prog * Math.PI * 8) * 0.14;
-          sc *= 1 + 0.03 * Math.sin(prog * Math.PI * 8);
-        } else if (act === 'heart') {
-          sc *= 1 + 0.03 * Math.sin(prog * Math.PI * 6);
-          y += Math.sin(prog * Math.PI) * 0.04;
-          tilt += Math.sin(t * 5.5) * 0.03;
-        } else if (act === 'coin') {
-          const sp = clamp(el / (dur * 0.5), 0, 1);
-          spinY = (1 - Math.pow(1 - sp, 3)) * Math.PI * 2;
-          y += Math.sin(prog * Math.PI) * 0.05;
-          sc *= 1 + 0.02 * Math.sin(prog * Math.PI * 6);
-        } else if (act === 'jump') {
-          y += Math.sin(prog * Math.PI) * 0.4;
-          sc *= 1 + 0.03 * Math.sin(prog * Math.PI);
+      const L = LU;
+      const act = L.act || ''; const actAt = L.actAt === undefined ? -99 : L.actAt;
+      const actDur = L.actDur || 2; const el = t - actAt; const inAct = !!act && el >= 0 && el < actDur; const prog = inAct ? clamp(el / actDur, 0, 1) : 0;
+      const pl = S.player; const distP = Math.hypot(pl.x - L.x, pl.z - L.z);
+      /* 1) 보행 목표 결정: 행동 중·플레이어 근접·시트 열림·정지 시 멈춤 */
+      if (L.path && L.path.length) {
+        if (inAct || L.open || distP < 0.9 || S.outside) { L.path = null; L.moving = false; }
+        else {
+          const wp = L.path[0]; const dx = wp.x - L.x, dz = wp.z - L.z; const d = Math.hypot(dx, dz);
+          const step = 1.55 * (dt || 0.016);
+          if (d <= step) { L.x = wp.x; L.z = wp.z; L.path.shift(); if (!L.path.length) { L.moving = false; L.nextAt = t + 5 + Math.random() * 7; } }
+          else {
+            const nx = L.x + (dx / d) * step, nz = L.z + (dz / d) * step;
+            if (!tr3Blocked(nx, L.z, 0.22) && Math.hypot(nx - pl.x, L.z - pl.z) > 0.48) L.x = nx;
+            if (!tr3Blocked(L.x, nz, 0.22) && Math.hypot(L.x - pl.x, nz - pl.z) > 0.48) L.z = nz;
+            const want = Math.atan2(dx, dz);
+            L.dir += chAngleDelta(want, L.dir) * Math.min(1, (dt || 0.016) * 5.5);
+            L.walk += (dt || 0.016) * 7.2; L.moving = true;
+          }
         }
+      } else if (!inAct && !L.open && t >= L.nextAt && distP > 1.3 && !S.outside) {
+        /* 2) 새 목적지 고르기 — 홈 포함 무작위, 현재 위치·플레이어와 1.2m 이상 떨어진 곳 */
+        const cands = LUNA_SPOTS.filter((p) => Math.hypot(p.x - L.x, p.z - L.z) > 1.2 && Math.hypot(p.x - pl.x, p.z - pl.z) > 1.2);
+        const tgt = cands[Math.floor(Math.random() * cands.length)] || L.home;
+        L.path = tr3FindPath(L.x, L.z, tgt.x, tgt.z); L.tx = tgt.x; L.tz = tgt.z;
+        L.moving = !!(L.path && L.path.length);
       }
-      const k = Math.min(1, (dt || 0.016) * 9);
-      lunaCur.face += (faceT - lunaCur.face) * k;
-      lunaCur.tilt += (tilt - lunaCur.tilt) * k;
-      lunaCur.rotX += (rotX - lunaCur.rotX) * k;
-      lunaCur.sc += (sc - lunaCur.sc) * Math.min(1, (dt || 0.016) * 12);
-      luna.float.position.y = y;
-      luna.float.rotation.z = lunaCur.tilt;
-      luna.float.rotation.x = lunaCur.rotX;
-      luna.float.scale.set(lunaCur.sc, lunaCur.sc, 1);
-      luna.spin.rotation.y = lunaCur.face + (inAct ? spinY : 0);
-      /* 네온 프레임 · 글로우 박동 */
-      const pulse = 0.5 + 0.5 * Math.sin(t * 2.1);
-      luna.haloMat.opacity = 0.18 + 0.10 * pulse + (inAct ? 0.12 : 0);
-      luna.goldMat.opacity = 0.82 + 0.16 * pulse;
-      luna.cyanMat.opacity = 0.74 + 0.22 * (1 - pulse);
-      luna.beamMat.opacity = 0.62 + 0.22 * pulse + (inAct ? 0.16 : 0);
-      luna.ringG.rotation.y = t * 0.55;
-      luna.ringMat.opacity = 0.5 + 0.3 * Math.abs(Math.sin(t * 1.8));
-      luna.ringMat2.opacity = 0.42 + 0.35 * Math.abs(Math.sin(t * 1.3 + 1));
-      luna.glowDiscMat.opacity = 0.55 + 0.25 * pulse;
-      /* 떠다니는 홀로그램 차트 아이콘 — 궤도 회전 */
-      for (let i = 0; i < luna.holos.length; i++) {
-        const h = luna.holos[i];
-        const a = t * 0.5 * h.dirn + h.ph;
-        h.sp.position.set(Math.cos(a) * h.r, h.y + Math.sin(t * 1.3 + i * 1.7) * 0.08 + (inAct ? 0.05 : 0), Math.sin(a) * h.r * 0.82);
-        h.mat.opacity = 0.58 + 0.34 * Math.abs(Math.sin(t * 1.7 + i * 1.1));
+      /* 3) 포즈 — 보행 스윙(플레이어와 같은 규칙) + 리액션 */
+      const legSw = L.moving ? Math.sin(L.walk) * 0.55 : 0;
+      let aL = L.moving ? -legSw * 0.7 : Math.sin(t * 1.15) * 0.04 + 0.05, aR = L.moving ? legSw * 0.7 : -Math.sin(t * 1.15) * 0.04 - 0.05;
+      let aLz = 0.07, aRz = -0.07, lean = L.moving ? 0.05 : 0, headY = L.moving ? 0 : Math.sin(t * 0.5) * 0.18, headX = 0, y = 0, spin = 0;
+      if (inAct) {
+        if (act === 'wave' || act === 'greet') { aR = -2.5 + Math.sin(t * 9.5) * 0.28; aRz = -0.55; headY = 0.12; y = Math.abs(Math.sin(prog * Math.PI)) * 0.03; }
+        else if (act === 'dance') { spin = (prog < 0.5 ? 1 : -1) * Math.sin(prog * Math.PI * 2) * 0.55; aL = -1.9; aR = -1.9; aLz = 0.5; aRz = -0.5; y = Math.abs(Math.sin(prog * Math.PI * 4)) * 0.10; }
+        else if (act === 'heart') { aL = -2.35; aR = -2.35; aLz = 0.42; aRz = -0.42; y = Math.sin(prog * Math.PI) * 0.04; headY = Math.sin(t * 4) * 0.08; }
+        else if (act === 'coin') { aR = -2.1 - Math.sin(prog * Math.PI) * 0.6; aRz = -0.35; }
+        else if (act === 'jump') { y = Math.sin(prog * Math.PI) * 0.34; aL = -2.0; aR = -2.0; }
       }
-      /* 동전 (coin 리액션) */
+      /* 4) 근접 시 플레이어 쪽으로 고개 */
+      if (!L.moving && distP < 3.4) { const w = Math.atan2(pl.x - L.x, pl.z - L.z); headY = clamp(chAngleDelta(w, L.dir + spin), -0.75, 0.75) * 0.7; }
+      const k = Math.min(1, (dt || 0.016) * 11);
+      lunaCur.face += (headY - lunaCur.face) * k;
+      luna.body.rotation.x += (lean - luna.body.rotation.x) * k;
+      luna.armL.rotation.x += (aL - luna.armL.rotation.x) * k; luna.armL.rotation.z += (aLz - luna.armL.rotation.z) * k;
+      luna.armR.rotation.x += (aR - luna.armR.rotation.x) * k; luna.armR.rotation.z += (aRz - luna.armR.rotation.z) * k;
+      luna.legL.rotation.x = legSw; luna.legR.rotation.x = -legSw;
+      luna.head.rotation.y += (headY - luna.head.rotation.y) * k; luna.head.rotation.x += (headX - luna.head.rotation.x) * k;
+      luna.g.position.set(L.x, y + (L.moving ? Math.abs(Math.sin(L.walk)) * 0.045 : 0), L.z);
+      luna.g.rotation.y = L.dir + spin;
+      if (luna.ring) luna.ring.rotation.z = t * 0.6;
+      /* 5) 동전/하트 이펙트 + 말하는 모션 */
       const cOn = inAct && act === 'coin' && el < 2.3;
       if (luna.coinG.visible !== cOn) luna.coinG.visible = cOn;
       if (cOn) {
@@ -16041,22 +15858,24 @@ window.__ML_SVG = function (name, cls, size) {
         luna.coinSpin.rotation.y += (dt || 0.016) * (el < 1.05 ? 17 : 2.4);
         luna.coinGlowMat.opacity = 0.4 + 0.3 * Math.abs(Math.sin(el * 7));
       }
-      /* 하트 (heart 리액션) — 패널 앞으로 떠오름 */
       const hOn = inAct && act === 'heart';
       for (let i = 0; i < luna.hearts.length; i++) {
         const sp = luna.hearts[i];
         if (!hOn) { if (sp.visible) sp.visible = false; continue; }
-        const kk = clamp((el - i * 0.12) / (dur * 0.95), 0, 1);
+        const kk = clamp((el - i * 0.12) / (actDur * 0.95), 0, 1);
         if (kk <= 0 || kk >= 1) { if (sp.visible) sp.visible = false; continue; }
         sp.visible = true;
         sp.position.set((i - (luna.hearts.length - 1) / 2) * 0.16 + Math.sin(kk * 6 + i) * 0.07, 0.85 + kk * 1.15, 0.32 + (i % 2) * 0.1);
         const s = 0.13 + kk * 0.2; sp.scale.set(s, s, 1);
         sp.material.opacity = Math.sin(Math.min(1, kk * 1.15) * Math.PI) * 0.95;
       }
-      /* ══ v4.12.11 · 심리스 무한 루프 + talk 오버레이 페이드 진행 ══ */
-      try { luna.updateSeq((window.performance && performance.now) ? performance.now() : Date.now()); } catch (_) {}
-      /* 영상이 아직 재생 전(포스터 폴백)이면 3초마다 재생 재시도 — 자동재생 차단 환경 구제 */
-      if (!lunaRM && t > lunaTryAt) { lunaTryAt = t + 3; try { luna.playVideo(); } catch (_) {} }
+      /* 말하는 모션 — lunaClip('talk') → talkUntil 0.95초 동안 고개·손 제스처 */
+      if (L.talkUntil && t < L.talkUntil) {
+        luna.head.rotation.x += Math.sin(t * 14) * 0.05;
+        luna.armR.rotation.x += Math.sin(t * 9) * 0.12;
+      }
+      /* 12/25 지나면 자동 정장 — 방을 오래 열어둬도 날짜가 바뀌면 전환 */
+      if (!poseLuna._oc || t - poseLuna._oc > 5) { poseLuna._oc = t; try { const ok = lunaOutfitKind(); if (luna.outfit !== ok) lunaSetOutfit(luna, ok); } catch (_) {} }
     }
 
     /* ══════════ 아바타 (내 캐릭터 — 남/여 공유) ══════════ */
@@ -16599,17 +16418,17 @@ window.__ML_SVG = function (name, cls, size) {
       auraInfo() { return aura.info(); },
       npcAuraInfo() { return []; },
       fireworks() { try { fwSpawn(3.25, 4.4, FW_COLS[1], 24); fwSpawn(3.75, 4.8, FW_COLS[0], 24); fwSpawn(4.05, 4.1, FW_COLS[2], 24); } catch (_) {} },
-      /* v4.12.6 · 🤖 루나 홀로그램 상태(검수·디버그용) */
+      /* v4.12.51 · 🤖 루나 3D 캐릭터 상태(검수·디버그용) — 기존 테스트 키(hearts·coinVisible·act·assist) 유지 */
       lunaInfo() {
         try {
           const L = S.luna || {}; const vi = luna.videoInfo ? luna.videoInfo() : {};
-          return Object.assign({ x: LUNA.x, z: LUNA.z, dir: LUNA.dir, act: L.act || '', actDur: L.actDur || 0, actEl: Math.round(Math.max(0, S.time - (L.actAt === undefined ? -99 : L.actAt)) * 100) / 100, coinVisible: !!luna.coinG.visible, face: Math.round(lunaCur.face * 100) / 100, hearts: luna.hearts.filter((s) => s.visible).length }, vi);
+          return Object.assign({ x: LU.x, z: LU.z, dir: LU.dir, act: L.act || '', actDur: L.actDur || 0, actEl: Math.round(Math.max(0, S.time - (L.actAt === undefined ? -99 : L.actAt)) * 100) / 100, coinVisible: !!luna.coinG.visible, face: Math.round((lunaCur.face || 0) * 100) / 100, hearts: luna.hearts.filter((s) => s.visible).length, moving: !!LU.moving, outfit: luna.outfit, walk: Math.round((LU.walk || 0) * 100) / 100, assist: L.assist || 'luna' }, vi);
         } catch (_) { return null; }
       },
-      lunaPlayVideo() { try { luna.playVideo(); } catch (_) {} },
-      lunaSetAssistant(kind) { try { return luna.setAssistant(aiAssistCfg(kind)); } catch (_) { return aiAssistGet(); } },
-      lunaClip(kind) { try { luna.setClip(kind); return true; } catch (_) { return false; } },
-      lunaPos() { return { x: LUNA.x, z: LUNA.z, dir: LUNA.dir }; },
+      lunaPlayVideo() {},
+      lunaSetAssistant(kind) { try { LU.assist = (kind === 'leo' || kind === 'luna') ? kind : aiAssistGet(); return LU.assist; } catch (_) { return aiAssistGet(); } },
+      lunaClip(kind) { if (kind !== 'talk') return false; try { LU.talkUntil = S.time + 0.95; return true; } catch (_) { return false; } },
+      lunaPos() { return { x: LU.x, z: LU.z, dir: LU.dir, moving: !!LU.moving }; },
       /* v4.11.6 · 🌃 창밖 파노라마·모션·날씨·시차 상태 (검수·디버그용) */
       outInfo() {
         return {
@@ -16636,8 +16455,33 @@ window.__ML_SVG = function (name, cls, size) {
       remoteClear() { remotes.clear(); },
       remoteList() { return remotes.list(); },
       onZone() {},
-      dispose() { try { if (luna.disposeLuna) luna.disposeLuna(); } catch (_) {} spKillGl(renderer, scene); },
-      snap() { try { api.render(0.016); } catch (_) {} return canvas; },
+      dispose() { try { if (luna.disposeLunaChar) luna.disposeLunaChar(); } catch (_) {} spKillGl(renderer, scene); },
+      snap() { try { renderer.render(scene, camera); } catch (_) {} return canvas; },
+      /* v4.12.51 · 📷 공유 카드용 4:3 스냅 — 캡처 순간에만 4:3으로 재렌더(스트레치 0 · 960×720 1:1) */
+      snapCard(w, h) {
+        const W = Math.max(120, w | 0), H = Math.max(120, h | 0);
+        const sW = D.w, sH = D.h;
+        const sCam = { tx: cam.tx, ty: cam.ty, tz: cam.tz, az: cam.az, el: cam.el, dist: cam.dist, fov: cam.fov };
+        const sFov = camera.fov, sPR = renderer.getPixelRatio();
+        try {
+          D.w = W; D.h = H;
+          const tg = qaCam ? { tx: qaCam.tx, ty: qaCam.ty, tz: qaCam.tz, az: qaCam.az, el: qaCam.el, dist: qaCam.dist, fov: qaCam.fov || 30 } : fitCam();
+          cam.tx = tg.tx; cam.ty = tg.ty; cam.tz = tg.tz; cam.az = tg.az; cam.el = tg.el; cam.dist = tg.dist; cam.fov = tg.fov;
+          applyCam();
+          try { fcCam.update(0.016); fcCam.apply(camera, fbPos, fbTgt); } catch (_) {}
+          renderer.setPixelRatio(1); renderer.setSize(W, H, false);
+          renderer.render(scene, camera);
+          const out = document.createElement('canvas'); out.width = W; out.height = H;
+          out.getContext('2d').drawImage(canvas, 0, 0, W, H);
+          return out;
+        } catch (_) {
+          return canvas;
+        } finally {
+          D.w = sW; D.h = sH;
+          cam.tx = sCam.tx; cam.ty = sCam.ty; cam.tz = sCam.tz; cam.az = sCam.az; cam.el = sCam.el; cam.dist = sCam.dist; cam.fov = sCam.fov;
+          try { camera.fov = sFov; camera.aspect = sW / Math.max(1, sH); camera.updateProjectionMatrix(); applyCam(); fcCam.apply(camera, fbPos, fbTgt); renderer.setPixelRatio(sPR); renderer.setSize(sW, sH, false); renderer.render(scene, camera); } catch (_) {}
+        }
+      },
       render,
       camInfo() { return { goal: S.camGoal, dist: tr3Meas.r, el: tr3Meas.el, fov: Math.round(cam.fov * 10) / 10, pos: camera.position.toArray().map((v) => Math.round(v * 100) / 100), tgt: [cam.tx, cam.ty, cam.tz].map((v) => Math.round(v * 100) / 100), yaw: Math.round((fcCam.yaw || 0) * 1000) / 1000, pitch: Math.round((fcCam.pitch || 0) * 1000) / 1000, zoom: Math.round((fcCam.zoom || 1) * 100) / 100, heading: Math.round(((S.outside ? TR3_CAM.outside.az + Math.PI : camHead) + fcCam.yaw) * 1000) / 1000, camHead: Math.round(camHead * 1000) / 1000, follow: true }; },
       qa(o) { qaCam = o ? Object.assign({}, o) : null; },
@@ -16670,6 +16514,16 @@ window.__ML_SVG = function (name, cls, size) {
         drawTrading(g, { w: D.w, h: D.h, t: S.time || 0 }, st2);
       },
       snap() { try { this.render(0.016); } catch (_) {} return canvas; },
+      /* v4.12.51 · 📷 공유 카드용 4:3 스냅 (2D 폴백) */
+      snapCard(w, h) {
+        const sw = D.w, sh = D.h;
+        try {
+          D.w = w; D.h = h; canvas.width = w; canvas.height = h;
+          drawTrading(g, { w: w, h: h, t: S.time || 0 }, st2);
+          const out = document.createElement('canvas'); out.width = w; out.height = h; out.getContext('2d').drawImage(canvas, 0, 0); return out;
+        } catch (_) { return canvas; }
+        finally { D.w = sw; D.h = sh; this.resize(sw, sh); try { this.render(0.016); } catch (_) {} }
+      },
       dispose() {},
       camInfo() { return { goal: S.camGoal, mode: '2d' }; },
     };
@@ -16940,6 +16794,8 @@ window.__ML_SVG = function (name, cls, size) {
     const LUNA = { x: 3.62, z: 4.12, dir: -0.72 };
     const LST = {
       open: false, view: 'main', seq: 0,
+      /* v4.12.51 · 3D 보행 루나 상태(뷰와 공유) — 홈(비서석)에서 시작해 방 안 10개 스팟을 산책 */
+      x: 3.62, z: 4.12, dir: -0.72, home: { x: 3.62, z: 4.12 }, walk: 0, moving: false, path: null, nextAt: 0, pausedUntil: 0, halt: 0, talkUntil: 0,
       act: '', actAt: -99, actDur: 0,
       bub: '', bubUntil: -1,
       card: null, cardAt: 0, cardUntil: -1,
@@ -17246,7 +17102,8 @@ window.__ML_SVG = function (name, cls, size) {
       /* v4.12.9 · 이름표·말풍선 Y 오프셋 상향 — 홀로그램 패널 위(이름표 2.26 · 말풍선 2.96)로 올리고,
          근접 배지(‘말 걸기’, 2.62)가 보일 때는 이름표를 숨겨 캐릭터 닉네임·버튼과 겹치지 않게 한다 */
       const poiOn = (function () { try { return poi && poi.active === 'luna'; } catch (_) { return false; } })();
-      const tp = view.project(LUNA.x, 2.26, LUNA.z);
+      const lx = isNum(LST.x) ? LST.x : LUNA.x, lz = isNum(LST.z) ? LST.z : LUNA.z;
+      const tp = view.project(lx, 2.04, lz);
       if (lunaTagEl) {
         if (tp && tp.visible && !poiOn) {
           /* 무대 좌우 밖으로 잘리지 않게 살짝 클램프 */
@@ -17267,7 +17124,7 @@ window.__ML_SVG = function (name, cls, size) {
           lunaTagEl.style.transform = 'translate3d(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px,0) translate(-50%,-100%)';
         } else lunaTagEl.style.visibility = 'hidden';
       }
-      const lbp = view.project(LUNA.x, 2.96, LUNA.z);
+      const lbp = view.project(lx, 2.62, lz);
       const showBub = !!(LST.bub && S.time < LST.bubUntil);
       const cardOn = !!(LST.card && S.time >= LST.cardAt && S.time < LST.cardUntil);
       if (lunaBubEl) {
@@ -17900,8 +17757,9 @@ window.__ML_SVG = function (name, cls, size) {
         const iw = spJoyToWorld(jx / jm, jy / jm, head - Math.PI);
         const sp2 = 3.4 * dt * Math.min(1, jm);
         const nx = p.x + iw.x * sp2, nz2 = p.z + iw.z * sp2;
-        if (!tr3Blocked(nx, p.z, 0.2)) p.x = nx;
-        if (!tr3Blocked(p.x, nz2, 0.2)) p.z = nz2;
+        const lx0 = isNum(LST.x) ? LST.x : 99, lz0 = isNum(LST.z) ? LST.z : 99;
+        if (!tr3Blocked(nx, p.z, 0.2) && Math.hypot(nx - lx0, p.z - lz0) > 0.48) p.x = nx;
+        if (!tr3Blocked(p.x, nz2, 0.2) && Math.hypot(p.x - lx0, nz2 - lz0) > 0.48) p.z = nz2;
         p.dir += chAngleDelta(Math.atan2(iw.x, iw.z), p.dir) * Math.min(1, dt * TR3_TURN);
         p.walk += dt * 10; p.moving = true; p.drive = 'joy'; p.pose = 'walk'; p.path = []; p.nextZone = '';
       }
@@ -17918,8 +17776,9 @@ window.__ML_SVG = function (name, cls, size) {
         } else {
           const sp = 3.4 * dt, k = Math.min(1, sp / d);
           const nx = p.x + dx * k, nz2 = p.z + dz * k;
-          if (!tr3Blocked(nx, p.z, 0.02)) p.x = nx;
-          if (!tr3Blocked(p.x, nz2, 0.02)) p.z = nz2;
+          const lx1 = isNum(LST.x) ? LST.x : 99, lz1 = isNum(LST.z) ? LST.z : 99;
+          if (!tr3Blocked(nx, p.z, 0.02) && Math.hypot(nx - lx1, p.z - lz1) > 0.48) p.x = nx;
+          if (!tr3Blocked(p.x, nz2, 0.02) && Math.hypot(p.x - lx1, nz2 - lz1) > 0.48) p.z = nz2;
           p.dir += chAngleDelta(Math.atan2(dx, dz), p.dir) * Math.min(1, dt * TR3_TURN);
           p.walk += dt * 10; p.moving = true; p.drive = 'path';
         }
@@ -17946,6 +17805,8 @@ window.__ML_SVG = function (name, cls, size) {
     }
     /* v4.10.1 · 근접 상호작용 플로팅 배지 (트레이딩룸) */
     const poi = spMakePois(tagsEl);
+    /* v4.12.51 · 🤖 루나 근접 배지 — 걷는 위치를 따라간다(루프에서 x·z 갱신) · 키 1.78 기준 y 2.02 */
+    const lunaPoi = { id: 'luna', x: LUNA.x, z: LUNA.z, y: 2.02, r: 2.35, label: function () { return T('lunaPoi', { name: lunaNm() }); }, run: function () { lunaOpen('main'); }, off: function () { return LST.open || !!(LST.bub && S.time < LST.bubUntil && !(LST.card && S.time >= LST.cardAt)); } };
     poi.set([
       { id: 'desk', x: TR3_ZONE.desk.x, z: TR3_ZONE.desk.z, y: 1.45, r: 1.9, label: function () { return T('envDesk'); }, run: function () { goZone('desk'); }, off: function () { return S.zone === 'desk' && S.player.pose !== 'walk'; } },
       { id: 'bed', x: TR3_ZONE.bed.x, z: TR3_ZONE.bed.z, y: 1.35, r: 1.9, label: function () { return T('envBed'); }, run: function () { goZone('bed'); }, off: function () { return S.zone === 'bed' && S.player.pose !== 'walk'; } },
@@ -17953,7 +17814,7 @@ window.__ML_SVG = function (name, cls, size) {
       { id: 'bar', x: TR3_ZONE.bar.x, z: TR3_ZONE.bar.z, y: 1.45, r: 1.8, label: function () { return T('envBar'); }, run: function () { goZone('bar'); }, off: function () { return S.zone === 'bar' && S.player.pose !== 'walk'; } },
       { id: 'window', x: TR3_ZONE.window.x, z: TR3_ZONE.window.z, y: 1.7, r: 1.9, label: function () { return T('envWindow'); }, run: function () { goZone('window'); }, off: function () { return S.zone === 'window' && S.player.pose !== 'walk'; } },
       /* v4.12.6 · 🤖 루나 근접 배지 — 다가가면 뜨고, 누르면 인터랙션 시트 */
-      { id: 'luna', x: LUNA.x, z: LUNA.z, y: 2.62, r: 2.35, label: function () { return T('lunaPoi', { name: lunaNm() }); }, run: function () { lunaOpen('main'); }, off: function () { return LST.open || !!(LST.bub && S.time < LST.bubUntil && !(LST.card && S.time >= LST.cardAt)); } },
+      lunaPoi,
     ]);
     function updateLabels() {
       if (!view || !view.project) { return; }
@@ -18006,10 +17867,12 @@ window.__ML_SVG = function (name, cls, size) {
       updateLunaUI();
       /* v4.12.6 · 🤖 루나 근접 인사 — 가까이 오면 한 번 반갑게 인사 + 한 줄 장 보고 말풍선 */
       try {
-        const ld = Math.hypot(S.player.x - LUNA.x, S.player.z - LUNA.z);
+        const lax = isNum(LST.x) ? LST.x : LUNA.x, laz = isNum(LST.z) ? LST.z : LUNA.z;
+        const ld = Math.hypot(S.player.x - lax, S.player.z - laz);
         const lnear = ld < 2.35 && !S.outside;
         if (lnear && !LST.near && !LST.open && S.player.pose !== 'walk' && S.time - LST.greetAt > 9) {
           LST.greetAt = S.time;
+          try { LST.path = null; LST.moving = false; LST.nextAt = S.time + 6; } catch (_) {}
           lunaPlay('greet');
           const dd = lunaBriefData();
           lunaSay(T('lunaGreet', { name: lunaNm() }) + ' ' + lunaBriefOne(dd), 4.8);
@@ -18017,6 +17880,7 @@ window.__ML_SVG = function (name, cls, size) {
         }
         LST.near = lnear;
       } catch (_) {}
+      try { lunaPoi.x = isNum(LST.x) ? LST.x : LUNA.x; lunaPoi.z = isNum(LST.z) ? LST.z : LUNA.z; } catch (_) {}
       try { poi.update(S.player.x, S.player.z, view); } catch (_) {}
       const sec = Math.floor(st.liveAt / 1000);
       if (sec !== lastSec) {
@@ -18099,24 +17963,34 @@ window.__ML_SVG = function (name, cls, size) {
     }
 
     /* 📷 캡처 — renderer.render 동기 호출로 검은 화면 없이 1080px 다크&골드 카드 */
+    /* v4.12.51 · 📷 트레이딩룸 캡처 — 스탬프(증시 액자) 제거 → 시세 네트워크 대기 0ms · 4:3 snapCard · 닉네임+말풍선 1줄 */
     async function capture() {
       if (!view) { toast(T('tr3Fail')); return null; }
-      try { await spEnsureStamp(); } catch (_) {}
+      const _t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+      /* 스탬프(증시 액자) 제거 → 시세 네트워크 대기 0ms */
       let snap = null;
-      try { snap = view.snap ? view.snap() : null; } catch (_) { snap = null; }
-      if (!snap || !snap.width || !snap.height) { toast(T('capFail')); return null; }
-      const top = st.rows.slice(0, 3).map((r) => r.name + ' ' + spPriceText(r) + (isNum(r.pc) ? ' ' + (r.pc > 0 ? '+' : '') + fmt(r.pc, 2) + '%' : '')).join(' · ');
+      try { snap = (view.snapCard ? view.snapCard(960, 720) : (view.snap ? view.snap() : null)); } catch (_) { snap = null; }
+      const _t1 = (window.performance && performance.now) ? performance.now() : Date.now();
+      /* 폴백: snapCard 실패 시 세로 캔버스 → spaceCardCanvas 가 cover 크롭 */
+      let snap2 = snap;
+      if (!snap2 || !snap2.width || !snap2.height) { try { snap2 = view.snap ? view.snap() : null; } catch (_) { snap2 = null; } }
+      else if (Math.abs((snap2.width / Math.max(1, snap2.height)) - 4 / 3) > 0.05) { try { snap2 = view.snap ? view.snap() : snap2; } catch (_) {} }
+      if (!snap2 || !snap2.width || !snap2.height) { toast(T('capFail')); return null; }
+      const nick = String((o.getNick && o.getNick()) || '').trim() || T('chMe');
+      const bub = (st.bub && S.time < st.bubUntil) ? String(st.bub)
+                : ((LST.bub && S.time < LST.bubUntil) ? String(LST.bub) : '');
+      const one = '🏷️ ' + nick + (bub ? ' · "' + bub.replace(/\s+/g, ' ').slice(0, 22) + '"' : '');
       let out = null;
       try {
-        out = spaceCardCanvas(snap, {
-          title: '🖥️ ' + T('spTradingTtl'), badge: T('spCapBadge'), stampSpace: T('spNameTrading'),
-          lines: [T(st.mode === 'coin' ? 'trCoin' : 'trStock') + ' · ' + T('trNote'), top],
-          foot: T('trCapFoot'),
+        out = spaceCardCanvas(snap2, {
+          title: T('spTradingTtl'), badge: T('spCapBadge'),
+          noStamp: true, lines: [one], foot: '',
           name: 'market-live-trading-' + kstYmdCompact() + '-' + kstHM().replace(':', '') + '.png',
-          text: '🖥️ ' + T('spTradingTtl') + '\n' + top + '\n— marketlive.kr',
+          text: T('spTradingTtl') + '\n' + one + '\n— marketlive.kr',
         });
       } catch (_) { out = null; }
       if (!out) { toast(T('capFail')); return null; }
+      try { const _t2 = (window.performance && performance.now) ? performance.now() : Date.now(); window.__ML_CAP_STAT = { at: Date.now(), snapMs: Math.round(_t1 - _t0), cardMs: Math.round(_t2 - _t1), workMs: Math.round(_t2 - _t0), w: out.cv.width, h: out.cv.height }; } catch (_) {}
       openWidgetCap(out.cv, out.name, out.text);
       return out;
     }
@@ -18157,7 +18031,7 @@ window.__ML_SVG = function (name, cls, size) {
           guess: { on: !!GS.on, phase: GS.phase, pick: GS.pick, dir: GS.dir, streak: GS.streak, result: GS.result, startP: GS.startP, curP: GS.curP, n: GS.hist.length, msg: gsMsg ? gsMsg.textContent : '' },
           camOrbit: (view && view.camState) ? view.camState() : null, poi: poi.active, style: avLoadStyle(),
           pet: view && view.petInfo ? view.petInfo() : null, aura: view && view.auraInfo ? view.auraInfo() : null, chorus: chorusInfo(S),
-          luna: { x: LUNA.x, z: LUNA.z, dir: LUNA.dir, open: LST.open, view: LST.view, act: LST.act, actDur: LST.actDur, actEl: Math.round(Math.max(0, S.time - LST.actAt) * 100) / 100, bub: LST.bub, bubOn: !!(LST.bub && S.time < LST.bubUntil), card: LST.card ? LST.card.result : '', cardOn: !!(LST.card && S.time >= LST.cardAt && S.time < LST.cardUntil), coin: LST.coin ? LST.coin.result : '', fortuneShown: !!LST.fortuneShown, near: !!LST.near },
+          luna: { x: isNum(LST.x) ? LST.x : LUNA.x, z: isNum(LST.z) ? LST.z : LUNA.z, dir: LST.dir, moving: !!LST.moving, open: LST.open, view: LST.view, act: LST.act, actDur: LST.actDur, actEl: Math.round(Math.max(0, S.time - LST.actAt) * 100) / 100, bub: LST.bub, bubOn: !!(LST.bub && S.time < LST.bubUntil), card: LST.card ? LST.card.result : '', cardOn: !!(LST.card && S.time >= LST.cardAt && S.time < LST.cardUntil), coin: LST.coin ? LST.coin.result : '', fortuneShown: !!LST.fortuneShown, near: !!LST.near },
         };
       },
       openGuess() { gsOpen(); },
@@ -18233,6 +18107,8 @@ window.__ML_SVG = function (name, cls, size) {
       lunaState() { return { open: LST.open, view: LST.view, act: LST.act, actDur: LST.actDur, actEl: Math.round(Math.max(0, S.time - LST.actAt) * 100) / 100, bub: LST.bub, bubOn: !!(LST.bub && S.time < LST.bubUntil), card: LST.card ? LST.card.result : '', cardOn: !!(LST.card && S.time >= LST.cardAt && S.time < LST.cardUntil), coin: LST.coin ? LST.coin.result : '', fortuneShown: !!LST.fortuneShown, near: !!LST.near, vv: LST.vv ? Object.assign({}, LST.vv) : null, clipReq: LST.clipReq ? Object.assign({}, LST.clipReq) : null }; },
       lunaVideoPlay() { try { if (view && view.lunaPlayVideo) view.lunaPlayVideo(); } catch (_) {} },
       lunaInfo() { try { return view && view.lunaInfo ? view.lunaInfo() : null; } catch (_) { return null; } },
+      lunaPos() { try { return view && view.lunaPos ? view.lunaPos() : null; } catch (_) { return null; } },
+      lunaWarp(x, z, dir) { try { if (isNum(x)) LST.x = x; if (isNum(z)) LST.z = z; if (isNum(dir)) LST.dir = dir; LST.path = null; LST.moving = false; LST.nextAt = S.time + 10; return { x: LST.x, z: LST.z, dir: LST.dir }; } catch (_) { return null; } },
       /* v4.12.11 · 🎞️ talk 오버레이 트리거 — 'talk' 만 1회 재생 후 ended 시 심리스 복귀 */
       lunaClip(kind) { lunaClip(kind); return true; },
       refresh() {
@@ -23749,10 +23625,10 @@ window.__ML_SVG = function (name, cls, size) {
       let out = null;
       try {
         out = spaceCardCanvas(snap, {
-          title: '🚀 ' + T('spMarsTtl'), badge: T('spCapBadge'), stampSpace: T('spNameMars'),
+          title: T('spMarsTtl'), badge: T('spCapBadge'), stampSpace: T('spNameMars'),
           lines: [T('marsJump'), '· ' + T('marsLaunch')], foot: T('spMarsSub'),
           name: 'market-live-mars-' + kstYmdCompact() + '-' + kstHM().replace(':', '') + '.png',
-          text: '🚀 ' + T('spMarsTtl') + '\n— marketlive.kr',
+          text: T('spMarsTtl') + '\n— marketlive.kr',
         });
       } catch (_) { out = null; }
       if (!out) { toast(T('capFail')); return null; }
@@ -24244,6 +24120,8 @@ window.__ML_SVG = function (name, cls, size) {
       paintBar();
       /* v4.11.5 · 선택한 장소 탭이 가로 스크롤 밖이면 보이게 끌어온다 */
       try { const tb = host.querySelector('.w480-sp-tabs'); const ab = tb && tb.querySelector('button.on'); if (tb && ab && tb.scrollWidth > tb.clientWidth + 2) { const l0 = ab.offsetLeft - 8, r0 = l0 + ab.offsetWidth + 16; if (l0 < tb.scrollLeft) tb.scrollLeft = l0; else if (r0 > tb.scrollLeft + tb.clientWidth) tb.scrollLeft = r0 - tb.clientWidth; } } catch (_) {}
+      try { spLoadStampQuotes(); } catch (_) {}   /* v4.12.51 · 캡처 스탬프 미리 받기(prewarm 160ms 예산) */
+      try { KB.base = 0; if (KB.on || host.classList.contains('kb-open')) kbApply(); } catch (_) {}
       requestAnimationFrame(relayout);
       setTimeout(relayout, 120);
       setTimeout(relayout, 420);
@@ -24255,6 +24133,7 @@ window.__ML_SVG = function (name, cls, size) {
       host.classList.toggle('fs', on);
       try { document.documentElement.classList.toggle('w480-pr-fslock', on); } catch (_) {}
       if (!on) { try { fsDocks.forEach((d) => { if (d.pane._fsClose) d.pane._fsClose(); }); } catch (_) {} if (spTabsOpen) spTabsSet(false); }
+      try { KB.base = 0; if (KB.on || host.classList.contains('kb-open')) kbApply(); } catch (_) {}
       paintBar();
       requestAnimationFrame(relayout);
       setTimeout(relayout, 160);
@@ -24274,7 +24153,21 @@ window.__ML_SVG = function (name, cls, size) {
       syncMute();
       try { computeWx(); } catch (_) {}
     });
-    capBtn.addEventListener('click', () => { try { acts[W.cur].capture(); } catch (_) {} });
+    let capBusy = false;
+    function capRun() {
+      if (capBusy) return Promise.resolve(null);
+      const a = acts[W.cur]; if (!a || !a.capture) return Promise.resolve(null);
+      capBusy = true;
+      try { capBtn.classList.add('is-busy'); capBtn.setAttribute('aria-busy', 'true'); } catch (_) {}
+      return Promise.resolve().then(() => a.capture()).catch(() => null).then((res) => {
+        const rel = () => { capBusy = false; try { capBtn.classList.remove('is-busy'); capBtn.setAttribute('aria-busy', 'false'); } catch (_) {} };
+        const t0 = Date.now();
+        const wait = () => { let m = null; try { m = document.getElementById('capModal'); } catch (_) {} if ((m && !m.hidden) || Date.now() - t0 > 900) { rel(); return; } setTimeout(wait, 40); };
+        wait();
+        return res;
+      });
+    }
+    capBtn.addEventListener('click', () => { try { capRun(); } catch (_) {} });
     fsBtn.addEventListener('click', () => setFull(!W.full));
     /* v4.12.3 · 📍 예배당 ▾ — 평소·전체화면 모두에서 7개 공간 목록 팝오버를 연다 · 다시 탭하면 닫힘 */
     if (placeLb) placeLb.addEventListener('click', () => {
@@ -24381,7 +24274,7 @@ window.__ML_SVG = function (name, cls, size) {
       zoneLbs.push(actLb);
       const form = bar.querySelector('.w480-sayform');
       const inp = bar.querySelector('.w480-sayinp');
-      form.addEventListener('submit', (e) => { e.preventDefault(); const tx = sendSpeech(inp.value); if (tx) { inp.value = ''; const ck = chorusFromText(tx); if (ck) triggerChorus(ck); } });
+      form.addEventListener('submit', (e) => { e.preventDefault(); const tx = sendSpeech(inp.value); if (tx) { inp.value = ''; const ck = chorusFromText(tx); if (ck) triggerChorus(ck); try { inp.blur(); } catch (_) {} try { kbPing(); } catch (_) {} } });
       Array.prototype.forEach.call(bar.querySelectorAll('[data-sayq]'), (b) => b.addEventListener('click', () => {
         const k = b.getAttribute('data-sayq');
         sendSpeech(T(k));
@@ -24470,6 +24363,61 @@ window.__ML_SVG = function (name, cls, size) {
       });
     }
     try { buildFsDock(); } catch (err) { try { console.error('fs dock build fail: ' + err); } catch (_) {} }
+    /* ══ v4.12.51 · 💬 말풍선 입력 — 키보드가 올라오면 슬림 1줄 바만 키보드 위에 ══
+       · .kb-open 클래스 1개로 CSS가 전환(조이스틱·독·상단바·빠른바·퀵칩 숨김 → 무대·캐릭터가 훤히)
+       · 실제 보이는 영역(visualViewport)에 host를 맞춰 A(리사이즈형)·B(비주얼형) 두 기기 모델 모두 대응 */
+    const KB = { on: false, armAt: 0, base: 0, tmr: 0 };
+    function kbInp() { const a = document.activeElement; return (a && a.classList && a.classList.contains('w480-sayinp')) ? a : null; }
+    function kbMetrics() {
+      let vv = null; try { vv = window.visualViewport || null; } catch (_) { vv = null; }
+      const vh = Math.max(120, Math.round(vv && vv.height ? vv.height : (window.innerHeight || 0)));
+      const ot = Math.max(0, Math.round(vv && vv.offsetTop ? vv.offsetTop : 0));
+      const base = KB.base || (KB.base = Math.round(window.innerHeight || vh));
+      const kbH = Math.max(0, Math.round(base - vh - ot));
+      return { vh: vh, ot: ot, kbH: kbH };
+    }
+    function kbApply() {
+      const m0 = kbMetrics();
+      const on = !!kbInp() && (m0.kbH > 80 || Date.now() - KB.armAt < 900);
+      if (on) {
+        host.style.setProperty('--vvh', m0.vh + 'px');
+        host.style.setProperty('--vv-top', m0.ot + 'px');
+        host.style.setProperty('--kb-h', m0.kbH + 'px');
+      }
+      if (on === KB.on) return;
+      KB.on = on;
+      host.classList.toggle('kb-open', on);
+      if (!on) {
+        host.style.removeProperty('--vvh'); host.style.removeProperty('--vv-top'); host.style.removeProperty('--kb-h');
+        try { relayout(); } catch (_) {}
+      }
+    }
+    function kbPing() { clearTimeout(KB.tmr); KB.tmr = setTimeout(kbApply, 40); }
+    function kbOnFocusIn(e) {
+      const t = e.target; if (!t || !t.classList || !t.classList.contains('w480-sayinp')) return;
+      KB.armAt = Date.now();
+      if (!KB.base) KB.base = Math.round(window.innerHeight || 0);
+      kbApply(); setTimeout(kbApply, 120); setTimeout(kbApply, 300); setTimeout(kbApply, 650);
+    }
+    function kbOnFocusOut(e) {
+      const t = e.target; if (!t || !t.classList || !t.classList.contains('w480-sayinp')) return;
+      setTimeout(kbApply, 140);
+    }
+    function kbOnResize() { if (!kbInp()) KB.base = Math.round(window.innerHeight || 0); kbPing(); }
+    host.addEventListener('focusin', kbOnFocusIn);
+    host.addEventListener('focusout', kbOnFocusOut);
+    try {
+      const vv = window.visualViewport;
+      if (vv) { vv.addEventListener('resize', kbPing); vv.addEventListener('scroll', kbPing); }
+      window.addEventListener('resize', kbOnResize);
+    } catch (_) {}
+    function kbTeardown() {
+      try { clearTimeout(KB.tmr); } catch (_) {}
+      try { host.removeEventListener('focusin', kbOnFocusIn); host.removeEventListener('focusout', kbOnFocusOut); } catch (_) {}
+      try { const vv = window.visualViewport; if (vv) { vv.removeEventListener('resize', kbPing); vv.removeEventListener('scroll', kbPing); } window.removeEventListener('resize', kbOnResize); } catch (_) {}
+      try { host.classList.remove('kb-open'); } catch (_) {}
+    }
+    try { window.__ML_KB = kbMetrics; } catch (_) {}
     /* v4.12.3 · 전체화면 3D 무대를 짧게 탭하면 열린 하단 시트를 닫고 독 버튼 활성도 해제 · 시트가 없으면 📍 장소 팝오버 닫기 */
     SP3D_TAP.fn = function () {
       if (!W.full) return;
@@ -24981,7 +24929,7 @@ window.__ML_SVG = function (name, cls, size) {
         const msg = T('prDoneBub');
         try { SPEECH.txt = msg; SPEECH.at = Date.now(); SPEECH.space = W.cur; const a = acts[W.cur]; if (a && a.say) a.say(msg, 3.4); } catch (_) {}
       },
-      capture() { return acts[W.cur].capture(); },
+      capture() { return capRun(); },
       relayout,
       refresh() {
         paintBar();
@@ -25071,6 +25019,7 @@ window.__ML_SVG = function (name, cls, size) {
         try { window.removeEventListener('ml-clear', paintStars); } catch (_) {}
         try { spRainAmbience(false); } catch (_) {}
         try { window.removeEventListener('keydown', onKey); } catch (_) {}
+        try { kbTeardown(); } catch (_) {}
         Object.keys(acts).forEach((k) => { try { acts[k].destroy && acts[k].destroy(); } catch (_) {} });
         try { host.innerHTML = ''; } catch (_) {}
       },
@@ -26847,7 +26796,7 @@ window.__ML_SVG = function (name, cls, size) {
     document.body.appendChild(host);
     const x = host.querySelector('.ht-x');
     if (x) x.addEventListener('click', (e) => { try { e.stopPropagation(); } catch (_) {} htDismissNow(); });
-    /* v4.12.50 · 🔔 특급 속보 토스트 탭 → 기사 상세 열기 (이전에는 토스트 본문에 클릭 핸들러가 없어 아무 반응 없었음)
+    /* v4.12.51 · 🔔 특급 속보 토스트 탭 → 기사 상세 열기 (이전에는 토스트 본문에 클릭 핸들러가 없어 아무 반응 없었음)
        · 스와이프로 날린 뒤에는 클릭 무시(HT.moved)
        · link 가 있으면 앱 뉴스 기사 모달(openNewsArticle)을 띄우고, 없으면 🔔 알림함을 연다 */
     host.addEventListener('click', (e) => {
@@ -28806,6 +28755,7 @@ window.__ML_SVG = function (name, cls, size) {
       `<section class="acon-card acon-c-visit"><div class="acon-ch"><b>📊 실시간 방문자 현황</b><span class="acon-sub acon-vis-note"></span><button type="button" class="acon-rf" data-rf="visit">${ICO('refresh', '', 14)} 새로고침</button></div><div class="acon-visits"><div class="acon-empty">불러오는 중…</div></div><div class="acon-7d"></div></section>` +
       `<section class="acon-card acon-c-inbox"><div class="acon-ch"><b>💌 1초 메시지 인박스</b><span class="acon-sub acon-count"></span><button type="button" class="acon-rf" data-rf="fb">${ICO('refresh', '', 14)} 새로고침</button></div><ul class="w480-ad-list acon-list"><li class="w480-ad-empty">불러오는 중…</li></ul></section>` +
       `<section class="acon-card acon-c-health"><div class="acon-ch"><b>⚙️ 시스템 헬스 체크</b><span class="acon-sub acon-h-note">원탭 실시간 점검</span><button type="button" class="acon-rf" data-rf="health">⚡ 전체 검사</button></div><div class="acon-hrows">${hrows}</div></section>` +
+      `<section class="acon-card acon-c-lotto"><div class="acon-ch"><b>🎱 로또 생성 번호 중 일치</b><span class="acon-sub acon-lotto-note">지난 추첨 기준</span><button type="button" class="acon-rf" data-rf="lotto">${ICO('refresh', '', 14)} 새로고침</button></div><div class="acon-lotto-box"><div class="acon-empty">불러오는 중…</div></div></section>` +
       `<section class="acon-card acon-c-links"><div class="acon-ch"><b>🚀 관리자 빠른 바로가기</b><span class="acon-sub">새 탭으로 열려요</span></div><div class="acon-links">${links}</div></section>` +
       `</div>`;
   }
@@ -28838,6 +28788,7 @@ window.__ML_SVG = function (name, cls, size) {
     body.innerHTML = aconDashHtml();
     aconWireDash(el);
     aconLoadVisit();
+    aconLoadLotto();
     aconLoadFb();
     aconRunHealth();
   }
@@ -28882,6 +28833,7 @@ window.__ML_SVG = function (name, cls, size) {
     Array.prototype.forEach.call(el.querySelectorAll('.acon-rf'), (b) => b.addEventListener('click', () => {
       const k = b.getAttribute('data-rf');
       if (k === 'visit') aconLoadVisit();
+      else if (k === 'lotto') aconLoadLotto();
       else if (k === 'fb') aconLoadFb();
       else if (k === 'health') { ACON.h = {}; aconPaintHealth(); aconRunHealth(); }
     }));
@@ -28904,6 +28856,22 @@ window.__ML_SVG = function (name, cls, size) {
     ACON.el = null;
     if (ACON.timer) { clearInterval(ACON.timer); ACON.timer = 0; }
     if (ACON.onKey) { try { document.removeEventListener('keydown', ACON.onKey, true); } catch (_) {} ACON.onKey = null; }
+  }
+
+  /* ── 🎱 v4.12.51 · 로또 "생성 번호 중 일치" 요약 카드 — 워커 GET /lotto/hits (D1 lotto_round_stats) ── */
+  async function aconLoadLotto() {
+    const el = ACON.el; if (!el) return;
+    const box = el.querySelector('.acon-lotto-box'); if (!box) return;
+    try {
+      const r = await fetch(ACON_WORKER + '/lotto/hits', { cache: 'no-store' });
+      const j = await r.json();
+      if (!(r.ok && j && j.ok)) throw new Error((j && j.error) || ('HTTP ' + r.status));
+      const L = j.latest || null, C = j.cumulative || null;
+      const rk = (o) => ['1', '2', '3', '4', '5'].map((k) => '<div class="acon-lt-rk"><span>' + k + '등</span><b>' + aconNum(o && o.ranks ? o.ranks[k] : 0) + '</b></div>').join('');
+      box.innerHTML = (L ? '<p class="acon-lt-head">제 ' + L.round + '회 (' + esc(L.date) + ') · 대조 <b>' + aconNum(L.totalSets) + '</b>세트</p><div class="acon-lt-rks">' + rk(L) + '</div>' : '<div class="acon-empty">아직 대조 기록이 없어요 (첫 추첨 후 자동 집계)</div>') +
+        (C && C.rounds ? '<p class="acon-lt-cum">누적 ' + C.rounds + '회 · ' + aconNum(C.totalSets) + '세트 · 1등 ' + aconNum(C.ranks['1']) + ' · 2등 ' + aconNum(C.ranks['2']) + ' · 3등 ' + aconNum(C.ranks['3']) + ' · 4등 ' + aconNum(C.ranks['4']) + ' · 5등 ' + aconNum(C.ranks['5']) + '</p>' : '') +
+        '<p class="acon-lt-note">생성 번호 중 일치 기준 · 개인정보 0</p>';
+    } catch (e) { box.innerHTML = '<div class="acon-empty">⚠ 불러오지 못했어요<br><small>' + esc(String((e && e.message) || e).slice(0, 80)) + '</small></div>'; }
   }
 
   /* ── 📊 1) 실시간 방문자 현황 — 워커 /visit 직결 ── */
@@ -29202,7 +29170,7 @@ window.__ML_SVG = function (name, cls, size) {
   function miniTrendChart(g, x, y, w, h, pts, opt) {
     opt = opt || {};
     const fut = !!opt.fut;
-    const compact = !!opt.compact;   /* v4.12.50 · 3열 미니 차트 — Y축 글씨·시각 눈금 최소화로 가로 폭을 살린다 */
+    const compact = !!opt.compact;   /* v4.12.51 · 3열 미니 차트 — Y축 글씨·시각 눈금 최소화로 가로 폭을 살린다 */
     const minM = fut ? 8 * 60 + 45 : 9 * 60, maxM = fut ? 15 * 60 + 45 : 15 * 60 + 30;
     const ticks = fut ? [[525, '08:45', 'left'], [660, '11:00', 'center'], [780, '13:00', 'center'], [945, '15:45', 'right']]
       : [[540, '09:00', 'left'], [660, '11:00', 'center'], [780, '13:00', 'center'], [930, '15:30', 'right']];
@@ -29306,7 +29274,7 @@ window.__ML_SVG = function (name, cls, size) {
      · 3단 차트: 1단 코스피(우측 상단 범례 1회) · 2단 코스닥 · 3단 코스피200 선물 (데이터 없으면 '데이터 준비 중' 1줄)
      ══════════════════════════════════════════════════════════════════ */
   function miniTrendCard(d) {
-    /* v4.12.50 · 📊 매매동향 공유 카드 — 가로 균형 고밀도 대시보드로 전면 리디자인
+    /* v4.12.51 · 📊 매매동향 공유 카드 — 가로 균형 고밀도 대시보드로 전면 리디자인
        · 3시장 요약 한 줄 그리드(코스피 | 코스닥 | 코스피200 선물) — 세로 456px → 62px
        · 거래대금 표 컴팩트 · 일별 거래대금 바 컴팩트(42px) · 시간대별 누적 순매수 선차트 3개를 한 줄 3열로
        · 코스피200 선물 값이 주간장 / 야간선물 / 장마감 확정 중 무엇인지 기준 시각과 함께 한 줄 명시 */

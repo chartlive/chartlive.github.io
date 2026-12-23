@@ -76,6 +76,52 @@
 ![v4.12.42 라이브 — 🎅 홈 AI 증시비서 산타룩 루나 (키잉 알파구멍 수정본 · 가슴·퍼 껌뻑임 0 · 390×844)](screenshots/v41242-live-home-santa.png)
 ![v4.12.42 로컬 — 업비트·바이낸스·워커·WS 전부 차단(강제 429) 모의: DEMO 0 · '시세 재연결 중' 오버레이 · 가짜 손익 보호](screenshots/v41242-local-coin-reconnect.png)
 
+## v4.12.51 🚀 메타버스 캡처 속도·찌그러짐·정리 · 루나 3D 캐릭터 · 말풍선 키보드 · 로또 D1 일치 집계 · 더보기 2열 캡처 · 모투 배율 자동 변경 (2026-12-24 · 워커 v1.10.9 · sw ml-v4.12.51)
+
+![v4.12.51 트레이딩룸 — 루나가 홀로그램 패널에서 3D 보행 캐릭터로! 주인공과 같은 키(≈1.78m) · 12/1~12/25 산타 룩(레드 벨벳 미니드레스·화이트 퍼·블랙 니하이·토끼귀 머리띠) → 12/26 자동 기본 정장](screenshots/v41251-live-trading-luna3d.png)
+![v4.12.51 트레이딩룸 공유 카드 — 4:3 snapCard 재렌더로 찌그러짐 0 · 제목 중복 이모지 0 · 증시 액자·시세 3줄 제거 · 닉네임+말풍선 1줄 · 1080×1400(동적 높이)](screenshots/v41251-live-cap-trading.png)
+![v4.12.51 말풍선 키보드 — 키보드가 올라오면 상단바·빠른바·독·조이스틱·힌트·퀵칩을 숨기고 키보드 바로 위 슬림 1줄 입력바(40px·16px)만 남겨 무대·캐릭터가 훤히 (390×480 실측 · 무대 480px)](screenshots/v41251-live-bubble-kb.png)
+![v4.12.51 로또 — 상단 배지 '🎯 생성 번호 중 일치 · 아직 없음 (제 1255회 · 1,234세트 대조)' (0건은 은은한 회색 · 1건 이상이면 🏆 황금)](screenshots/v41251-live-lotto-hits.png)
+![v4.12.51 더보기 조건별 캡처(capListCard) — 세로 1열 장형(1050×2298) → 한눈에 2열 그리드(좌 1~8위 | 우 9~16위 · 1050×1313)](screenshots/v41251-live-cap-more-2col.png)
+![v4.12.51 모의투자 — 1억 BTC 10× 전액 매수 후 상단 20× 버튼만 누르면 기존 포지션 증거금 5천만원 자동 반환(청산가 재계산 · 총자산 불변식 유지) → 20× 추가 매수 즉시 가능](screenshots/v41251-live-paper-lev.png)
+
+- **① 메타버스 캡처 속도 (0.4~2.6s → 0.15~0.45s 목표 · 실측 캡처 작업 241ms)**
+  - 원인: `capture()`가 네트워크 시세 스탬프를 **최대 1.4초 await** · `openCapModal`이 PNG를 **두 번 인코딩**(`toBlob` + 동기 `toDataURL`) · 캡처 버튼 무피드백.
+  - 수정: `spEnsureStamp(budgetMs)` — 기본 **160ms 예산**, 스탬프가 있으면 즉시 · 없으면 마지막 값으로 진행 · `switchTo()`에서 `spLoadStampQuotes()` **prewarm** · 트레이딩룸은 스탬프 자체 제거(0ms).
+  - 캡처 버튼: 탭 즉시 `.is-busy` 회전 스피너 + `aria-busy` + **재진입 잠금**(`capRun`) — 클릭 처리 0.4ms.
+  - app.js: blob이 있으면 `dataUrl` **동기 재인코딩 생략**(FileReader 백그라운드) · 미리보기·복사·다운로드는 `blob:` URL 우선. `view.snap()` → `renderer.render()` 1회.
+  - 실측(헤드리스): `snapCard 228ms + 카드 13ms = 241ms` · PNG toBlob 1.45MB(헤드리스 인코더 특성상 ~1.8s → 모달 ~2.0s · 실기기는 더 빠름).
+- **② 트레이딩룸 캡처 찌그러짐 박멸** (`v480_widgets.js` `snapCard` · `spDrawCover` · `spaceCardCanvas`)
+  - 원인: 전체화면 무대(세로 ≈0.67)를 **4:3 슬롯(384×288)에 비율 무시 스트레치** → 가로 2배 뚱뚱.
+  - 수정: 캡처 순간에만 **`view.snapCard(960,720)` 4:3 재렌더**(카메라 dist 6.9 복원, 상태·스무딩 복원 · 화면 깜빡임 0 · 2D 폴백도 동일) + 공통 방어 `spDrawCover` **cover 크롭**(다른 공간의 세로 캔버스 왜곡도 함께 방지).
+- **③ 캡처 불필요 정보·중복 이모지 제거**
+  - `🖥️ 🖥️ 개인 트레이딩룸` → 단일(`T('spTradingTtl')`) · `🚀 🚀 화성 가즈아 기지`도 같이 수정.
+  - 이미지 위 KOSPI/BTC 액자 스탬프 제거(`noStamp`) · `💰 코인 모드…`·시세 3줄·`모니터 6대…` 제거 → **`🏷️ 닉네임 · "말풍선"` 1줄** + 공간 사진(4:3) + 공간명 + `마켓라이브·marketlive.kr`·KST·`🔍 구글·다음에서 "마켓라이브" 검색`.
+  - `spaceCardCanvas` **동적 높이**(그린 줄 수에 맞춤 · 빈 공간 0) → 트레이딩 카드 1080×**1400**(기존 1660).
+- **④ 트레이딩룸 루나: 홀로그램 → 입체 3D 보행 캐릭터** (`tr3BuildLunaChar` · `lunaOutfitKind` · `LUNA_SPOTS`)
+  - `tr3BuildAvatar` 여성 골격·긴 웨이브 헤어 그대로 → **주인공과 같은 키 ≈1.78m**(body 0.56 · head 0.5).
+  - 12/1~12/25 KST **산타 룩**(레드 벨벳 미니드레스·화이트 퍼 트림·블랙 니하이 부츠·토끼귀 머리띠) → **12/26 자동 기본 정장**(아이보리 트위드 재킷·네이비 펜슬 스커트·블랙 힐 · `localStorage ml.v480.lunaOutfit`로 수동 전환 가능).
+  - `tr3FindPath`/`tr3Blocked`로 10개 스팟 자유 보행(1.55m/s · 플레이어와 0.48m 소프트 분리 · 근접 2.35m 인사·이름표 2.04·말풍선 2.62·탭 레이캐스트·시트·리액션 wave/dance/heart/coin/jump 유지).
+  - 트레이딩룸 내 `luna-seamless.mp4`(1.21MB)·`luna-talk.mp4` 로딩 **제거**(홈 AI 카드·로또 MC용 자산은 유지) · 12/25 지나면 시트 이름/포스터는 기존 로직 그대로.
+- **⑤ 말풍선 키보드 화면 가림 해결** (`v480_widgets.js` `KB` · `v480_widgets.css` EOF)
+  - `focusin/focusout` + `visualViewport` resize/scroll → `.kb-open` 클래스 + `--vvh/--vv-top`.
+  - 키보드 열리면 상단바·빠른바·독·조이스틱·힌트·촬영버튼·LIVE/칩·장소라벨 숨김, 키보드 바로 위 **슬림 1줄 입력바(40px · 16px iOS 줌 방지)**만 · 발송 후 `blur()`로 자연 복귀.
+  - 실측(390×480): 무대 **480px**(기존 키보드 300px일 때 ≈260px) · 독 `display:none` · 입력바 40px.
+- **⑥ 로또 "생성 번호 중 일치" 자동 집계 (Cloudflare 무료 D1 `marketlive-db` · 워커 v1.10.9)**
+  - D1 `lotto_draws`(개인정보 0: `id, draw_no, nums, bonus, created_at`) · `lotto_round_stats(round PK, m1~m5, total_sets…)` — 첫 요청/크론에서 자동 `CREATE TABLE IF NOT EXISTS`.
+  - `POST /lotto/log`(fire-and-forget `keepalive` · 뽑기 속도 0ms · IP 분20/일300세트 · uid 60초 10세트 · 전역 일 4,000세트 상한) · `GET /lotto/hits`(60초 Edge 캐시 · 60초 스로틀 lazy 보강) · 토요일 20:45~ cron 멱등 대조(일·월 새벽 재시도 창).
+  - `ml_lotto_game.js`: 상단 배지(**0건도 은은한 회색 상시** `🎯 생성 번호 중 일치 · 아직 없음 (제 N회 · N세트 대조)`, 1건 이상 `🏆 4등 1건 · 5등 3건`) · 지난 번호 카드 1줄 · 공유 카드·공유 텍스트 조건부 1줄 · `#admin` 새 카드 `🎱 로또 생성 번호 중 일치`.
+  - 문구는 항상 **"생성 번호 중 일치"**(과장 문구 금지) · `GET /lotto/stats`(HOT/COLD) 무변경.
+- **⑦ 더보기 조건별 캡처(`capListCard`) 2열 그리드** — 세로 1열 장형 → **좌 1~ceil(n/2)위 | 우 나머지** 2열(1050×**1313** · 16종목 기준) · 항목 ≤6이면 1열 · 2열에선 뒤 핵심 지표(거래대금·시총·비중)가 잘리지 않게 앞 토막을 덜어냄.
+- **⑧ 모의투자 — 기존 포지션 배율 자동 변경(증거금 반환)** (`ml_paper_trade.js` `levChangePlan`·`changeCoinLev`·`setLev`)
+  - 상단 배율 버튼(`1×…20×`)을 누르는 순간 현재 코인 보유 포지션이 있으면 **자동 적용**: `newMargin = qty×entry ÷ newLev` · `freed = oldMargin − newMargin`.
+  - **상향(10×→20×)**: `freed` 즉시 `cash +=` 반환(1억 전액 10× → 20× 클릭만으로 **5천만원 반환** → 바로 추가 매수 가능) · `pos.liq` 재계산 · 토스트 `10× → 20× 변경 · 증거금 +50,000,000원 반환 · 청산가 …`.
+  - **하향**: 추가 증거금이 가용 현금 이내면 자동 차감, 부족하면 기존 유지 + `추가 증거금 X원이 필요해요 · 가용 현금 Y원 부족` · 변경 즉시 청산되는 가격이면 차단.
+  - 불변식 `총자산 = cash + Σ(margin + pnl)` 유지(로컬 실측 1억 → 1억 유지). 레버리지 아래 `🔒 기존 포지션 롱 20× · 묶인 증거금 50,000,000원` 1줄 + 차단 시에만 변경 버튼.
+  - 390px 잘림 수정: `.mlp-sum` `white-space:normal`(말줄임 제거 · 2줄) · `.mlp-ohlc` flex-wrap 가운데 정렬.
+- **버전**: `app.js v4.12.51` · `v480_widgets 4.12.51` · `v483_report 4.12.51` · `ml_paper_trade 1.6.1` · `ml_lotto_game 1.0.1` · **워커 v1.10.9(site 4.12.51)** · `sw.js ml-v4.12.51` · `?v=4.12.51`(index·en/ja/zh·SEO 6장·manifest).
+- **검증** (`tests/verify_v41251.py`): 로컬 **34/34 PASS** · 라이브 __LIVE_LINE__ · 리포트 `v41251-local-report.json`.
+
 ## v4.12.50 🛠️ 핵심버그·뒤로가기 스택·캡처·차트·스크롤·번역·섹터 (2026-12-24 · 워커 v1.10.8 · sw ml-v4.12.50)
 
 ![v4.12.50 캡처 — 📊 실시간 투자자 매매동향 고밀도 대시보드(1080×1260 · 기존 ~2700px의 절반) · 3시장 한 줄 그리드 · 코스피200 선물 기준 한 줄(야간장 마감 · 주간장 마감 기준 · 12.23 15:45)](screenshots/v41250-live-cap-flow.png)

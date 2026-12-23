@@ -242,6 +242,8 @@
     sets.forEach(function (g) {
       lines.push(g.label + ': ' + fmtNums(g.numbers) + (g.bonus ? ' + ' + pad2(g.bonus) : ''));
     });
+    var sh = lastHitForShare();
+    if (sh) lines.push('※ 생성 번호 중 일치 ' + sh.text + ' (제 ' + sh.round + '회)');
     lines.push('※ 재미로 뽑는 번호 · marketlive.kr');
     return lines.join('\n');
   }
@@ -505,6 +507,7 @@
       +   '<span class="mll-tabs-note" id="mllTabsNote">6/45 · 재미용</span>'
       + '</nav>'
       + '<div class="mll-body" id="mllBody">'
+      +   '<button type="button" class="mll-hitbar" id="mllHitBar" hidden></button>'
       +   '<div class="mll-view" id="mllViewDraw">'
       +     '<div class="mll-opts">'
       +       '<div class="mll-seg" role="group" aria-label="게임 수">'
@@ -604,7 +607,7 @@
       snd: $('#mllSnd', m), closeBtn: $('#mllClose', m),
       tabs: Array.prototype.slice.call(m.querySelectorAll('[data-mll-tab]')),
       tabsNote: $('#mllTabsNote', m),
-      body: $('#mllBody', m), foot: $('#mllFoot', m),
+      body: $('#mllBody', m), foot: $('#mllFoot', m), hitBar: $('#mllHitBar', m),
       viewDraw: $('#mllViewDraw', m), viewLook: $('#mllViewLook', m),
       countBtns: Array.prototype.slice.call(m.querySelectorAll('[data-mll-count]')),
       bonus: $('#mllBonus', m), numBtn: $('#mllNumBtn', m),
@@ -659,6 +662,8 @@
     });
     syncAllUI();
     if (state.recent.length && !ui.sets) showRecentResult(0, true);
+    try { flushPendingLotto(); } catch (_) {}
+    try { loadHitStats(); } catch (_) {}
     layoutCanvas();
     startLoop();
     initFrameImg();
@@ -710,6 +715,7 @@
       renderLookView();
       /* v4.12.31 · 탭을 처음 열면 최신 회차를 바로 불러온다(실패하면 조용히 안내만) */
       if (!ui.look.data && !ui.look.loading && !ui.look.tried) { ui.look.tried = 1; try { fetchLatest(); } catch (_) {} try { if (!ui.look.stats && !ui.look.statsLoading && !ui.look.statsErr) fetchStats(); } catch (_) {} }
+      try { loadHitStats(); } catch (_) {}
     }
     try { els.body.scrollTop = 0; } catch (_) {}
   }
@@ -3486,6 +3492,8 @@
     if (state.recent.length > RECENT_MAX) state.recent.length = RECENT_MAX;
     saveState();
     renderHistory();
+    /* v4.12.51 · 🎱 생성 번호 비동기 기록 — await 없음(추첨 속도 0ms 영향 · fire-and-forget) */
+    try { logLottoDraws(rec); } catch (_) {}
     /* 추첨 직전 14종 중 랜덤 1개 화려하게 터짐! */
     ensureAudio();
     fireEffect('random', { badge: true });
@@ -3534,6 +3542,7 @@
     syncDrawBtn(); syncOptionsUI();
     /* v4.12.49 · 결과 공개 직후에만 게이지 차감 시작(추첨 도중 차감 금지) */
     beginGaugeDrain();
+    setTimeout(function () { try { loadHitStats(true); } catch (_) {} }, 400);
     if (!ui.closing && ui.open) {
       sndFanfare();
       try { if (state.sound && navigator.vibrate) navigator.vibrate([12, 30, 16]); } catch (_) {}
@@ -3833,7 +3842,9 @@
     g.fillStyle = fl; g.fillRect(xL, FLY, xR - xL, 1.6);
     g.textAlign = 'center'; g.textBaseline = 'alphabetic';
     g.fillStyle = '#8e9bb0'; g.font = '600 19px ' + FONT;
-    g.fillText('※ 재미·참고용으로 뽑은 번호입니다 · 실제 당첨 번호와 무관', CW / 2, CH - 154);
+    var shareHit = lastHitForShare();
+    if (shareHit) g.fillText('※ 생성 번호 중 일치 ' + shareHit.text + ' (제 ' + shareHit.round + '회) · 재미·참고용', CW / 2, CH - 154);
+    else g.fillText('※ 재미·참고용으로 뽑은 번호입니다 · 실제 당첨 번호와 무관', CW / 2, CH - 154);
     g.font = '900 30px ' + FONT;
     var url = 'marketlive.kr';
     var uw = g.measureText(url).width;
@@ -3923,6 +3934,80 @@
   /* ────────────────────────────────────────────────────────────────
      13) 📜 지난 번호 조회 · 📷 QR 당첨 확인 · 🏪 배출점 · 📊 통계
      ──────────────────────────────────────────────────────────────── */
+  /* ────────────────────────────────────────────────────────────────
+     v4.12.51 · 🎯 "생성 번호 중 일치" 자동 집계 — 뽑은 세트를 비동기 기록(POST /lotto/log)하고
+     회차별 대조 요약(GET /lotto/hits)을 상단 배지·지난 번호 카드·공유 카드에 반영
+     · 문구는 항상 "생성 번호 중 일치" (과장 문구(당첨…자 표현) 금지)
+     · 개인정보 0: 익명 uid(기기 랜덤)만 · 서버는 uid·IP·닉 저장 안 함 · 세트 단위 집계
+     ──────────────────────────────────────────────────────────────── */
+  var HIT_KEY = 'ml_lotto_hits_v1';
+  var LOTTO_UID_KEY = 'ml.lotto.uid.v1', PEND_KEY = 'ml_lotto_pending_v1';
+  function lottoUid() {
+    try {
+      var v = localStorage.getItem(LOTTO_UID_KEY);
+      if (v && /^u[0-9a-f]{8,40}$/.test(v)) return v;
+      var a = new Uint8Array(15); (window.crypto || window.msCrypto).getRandomValues(a);
+      v = 'u' + Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+      localStorage.setItem(LOTTO_UID_KEY, v); return v;
+    } catch (_) { return ''; }
+  }
+  function hitSumOf(ranks) { var s = 0; ['1', '2', '3', '4', '5'].forEach(function (k) { s += Number(ranks && ranks[k]) || 0; }); return s; }
+  function hitListOf(ranks) {
+    var out = [];
+    ['1', '2', '3', '4', '5'].forEach(function (k) { var n = Number(ranks && ranks[k]) || 0; if (n > 0) out.push(k + '등 ' + n.toLocaleString('ko-KR') + '건'); });
+    return out.join(' · ');
+  }
+  function hitCache() { try { return JSON.parse(localStorage.getItem(HIT_KEY) || 'null'); } catch (_) { return null; } }
+  function paintHitBar(d) {
+    var el = els && els.hitBar; if (!el) return;
+    var L = d && d.latest;
+    if (!L) { el.hidden = true; return; }
+    var total = Number(L.totalSets) || 0, hits = hitListOf(L.ranks);
+    if (hits) {
+      el.textContent = '🏆 생성 번호 중 일치 · ' + hits + ' (제 ' + L.round + '회)';
+      el.classList.remove('zero');
+    } else {
+      el.textContent = '🎯 생성 번호 중 일치 · 아직 없음 (제 ' + L.round + '회 · ' + total.toLocaleString('ko-KR') + '세트 대조)';
+      el.classList.add('zero');
+    }
+    el.hidden = false;
+  }
+  function loadHitStats(force) {
+    try {
+      if (!force) { var c = hitCache(); if (c && c.ts && Date.now() - c.ts < 5 * 60000) { paintHitBar(c); return; } }
+    } catch (_) {}
+    fetchJson(lottoApiBase() + '/hits', 6000).then(function (r) {
+      if (!r || !r.ok || !r.data || !r.data.ok) return;
+      var d = r.data; d.ts = Date.now();
+      try { localStorage.setItem(HIT_KEY, JSON.stringify(d)); } catch (_) {}
+      paintHitBar(d);
+    });
+  }
+  function logLottoDraws(rec) {
+    if (!rec || !rec.games || !rec.games.length) return;
+    var sets = rec.games.slice(0, 10).map(function (g) { return { n: g.numbers.slice(0, 6), b: (g.bonus >= 1 && g.bonus <= 45) ? g.bonus : null }; });
+    var body = JSON.stringify({ uid: lottoUid(), sets: sets });
+    var url = lottoApiBase() + '/log';
+    var done = function (ok) { if (!ok) { try { var q = JSON.parse(localStorage.getItem(PEND_KEY) || '[]'); q.push(body); localStorage.setItem(PEND_KEY, JSON.stringify(q.slice(-5))); } catch (_) {} } };
+    try {
+      fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: body, keepalive: true, cache: 'no-store', mode: 'cors' })
+        .then(function (r) { done(!!r.ok); }, function () { done(false); });
+    } catch (_) { done(false); }
+  }
+  function flushPendingLotto() {
+    try {
+      var q = JSON.parse(localStorage.getItem(PEND_KEY) || '[]'); if (!q.length) return;
+      localStorage.removeItem(PEND_KEY);
+      q.forEach(function (b) { fetch(lottoApiBase() + '/log', { method: 'POST', headers: { 'content-type': 'application/json' }, body: b, keepalive: true, cache: 'no-store', mode: 'cors' }).catch(function () {}); });
+    } catch (_) {}
+  }
+  function lastHitForShare() {
+    var c = hitCache(); var L = c && c.latest;
+    if (!L) return null;
+    var txt = hitListOf(L.ranks);
+    if (!txt) return null;
+    return { round: L.round, text: txt, total: Number(L.totalSets) || 0 };
+  }
   function lottoApiBase() {
     try { var b = window.ML_LOTTO_API_BASE; if (typeof b === 'string' && b) return b.replace(/\/+$/, ''); } catch (_) {}
     return 'https://chartlive-proxy.chartlive.workers.dev/lotto';
@@ -4093,6 +4178,19 @@
       + '<div><span>1등 당첨금</span><b>' + (w.prize1 != null ? esc(fmtWon(w.prize1)) : '-') + '</b></div>'
       + '<div><span>1등 당첨자</span><b>' + (w.winners1 != null ? esc(w.winners1.toLocaleString('ko-KR')) + '명' : '-') + '</b></div>'
       + '</div>';
+    /* v4.12.51 · 🎯 이 회차 생성 번호 중 일치 (생성 세트 전체 대조 요약) */
+    try {
+      var hc = hitCache();
+      var hr = null;
+      if (hc && hc.recent) { for (var hi = 0; hi < hc.recent.length; hi++) { if (Number(hc.recent[hi].round) === Number(w.round)) { hr = hc.recent[hi]; break; } } }
+      if (!hr && hc && hc.latest && Number(hc.latest.round) === Number(w.round)) hr = hc.latest;
+      if (hr) {
+        var hlist = hitListOf(hr.ranks), htot = Number(hr.totalSets) || 0;
+        html += '<div class="mll-hitagg">📊 이 회차 <b>생성 번호 중 일치</b> — 전체 <b>' + htot.toLocaleString('ko-KR') + '세트</b> 대조'
+          + (hlist ? ' · <b>' + esc(hlist) + '</b>' : ' · 아직 없음')
+          + '<i>※ 마켓라이브에서 생성된 번호 중 동행복권 당첨번호와 일치한 건수 (실제 구매·당첨과 무관)</i></div>';
+      }
+    } catch (_) {}
     /* 내 최근 번호 대조 */
     var rec = state.recent && state.recent[0];
     if (rec && rec.games && rec.games.length) {
@@ -4376,6 +4474,13 @@
      14) 추가 CSS (탭 · 기운 배지 · 지난 번호 · QR · 통계) · 이벤트 바인딩
      ──────────────────────────────────────────────────────────────── */
   var CSS_EXTRA = [
+    /* v4.12.51 · 🎯 생성 번호 중 일치 배지(상단 슬림 바) — 0건이면 은은한 회색 */
+    '.mll-hitbar{display:flex;align-items:center;justify-content:center;gap:5px;flex:0 0 auto;margin:0 14px 6px;padding:5px 10px;border-radius:10px;font-family:inherit;font-size:11px;font-weight:800;letter-spacing:-.2px;color:#ffe7b0;background:linear-gradient(180deg,rgba(245,196,81,.12),rgba(245,196,81,.05));border:1px solid rgba(245,196,81,.34);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+    '.mll-hitbar.zero{color:#9aa7bd;background:rgba(255,255,255,.035);border-color:rgba(255,255,255,.09);}',
+    '.mll-hitbar[hidden]{display:none!important;}',
+    '.mll-hitagg{margin:8px 0 0;padding:7px 9px;border-radius:9px;font-size:10.5px;font-weight:750;line-height:1.5;color:#c7d0e2;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.075);word-break:keep-all;}',
+    '.mll-hitagg b{color:#ffe7b0;font-weight:850;}',
+    '.mll-hitagg i{display:block;font-style:normal;font-size:9.5px;font-weight:700;color:#7d8aa0;margin-top:3px;}',
     '.mll-tabs{display:flex;align-items:center;gap:6px;padding:0 14px 5px;flex:0 0 auto;min-width:0;}',
     '.mll-tab{height:30px;padding:0 12px;border-radius:11px;font-size:12px;font-weight:800;letter-spacing:-.3px;color:#9aa7bd!important;background:rgba(255,255,255,.045)!important;border:1px solid rgba(255,255,255,.085)!important;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;flex:0 0 auto;}',
     '.mll-tab.on{color:#1a1206!important;background:linear-gradient(135deg,#ffe7b0,#f5c451 55%,#e0a62e)!important;border-color:rgba(255,231,176,.7)!important;box-shadow:0 6px 16px rgba(245,196,81,.22);}',
@@ -4556,6 +4661,7 @@
       if (state.sound) { ensureAudio(); sndTick(); }
     });
     els.tabs.forEach(function (b) { b.addEventListener('click', function () { switchTab(b.getAttribute('data-mll-tab')); }); });
+    if (els.hitBar) els.hitBar.addEventListener('click', function () { try { switchTab('look'); } catch (_) {} });
     els.countBtns.forEach(function (b) {
       b.addEventListener('click', function () {
         if (ui.busy) return;
@@ -4644,7 +4750,7 @@
     close: closeModal,
     isOpen: function () { return ui.open; },
     isBusy: function () { return ui.busy; },
-    /* v4.12.50 · 뒤로가기 LIFO 스택 — QR 카메라·공유 카드·고정수 시트는 모달보다 먼저 한 단계씩 닫힌다 */
+    /* v4.12.51 · 뒤로가기 LIFO 스택 — QR 카메라·공유 카드·고정수 시트는 모달보다 먼저 한 단계씩 닫힌다 */
     isQrOpen: function () { return !!(els.qr && !els.qr.hidden); },
     closeQr: function () { closeQr(); },
     isSubOpen: function () { return !!(ui.shareOpen || ui.nsheet); },
@@ -4690,6 +4796,7 @@
       ui: function () { return ui; },
       heat: function () { return heat; },
       gaugeDrain: function () { return gaugeDrain; },
+      loadHitStats: loadHitStats, hitCache: hitCache, logLottoDraws: logLottoDraws,
       hostcut: function () { return HOSTCUT; }
     }
   };

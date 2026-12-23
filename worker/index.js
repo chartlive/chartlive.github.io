@@ -2069,6 +2069,164 @@ function lottoCacheTtl(isStats) {
   return 6 * 3600 * 1000;
 }
 
+/* ══════════════════════════════════════════════════════════════════
+   v1.10.9 · 🎯 로또 "생성 번호 중 일치" 자동 집계 (Cloudflare D1 marketlive-db · 개인정보 0)
+   ─ POST /lotto/log   뽑은 번호 세트 기록 (fire-and-forget · uid·IP·닉 저장 0 · 세트 단위)
+   ─ GET  /lotto/hits  회차별 대조 요약 (60초 Edge 캐시 · 문구는 항상 "생성 번호 중 일치")
+   · 문장 규칙: 과장 문구(당첨…자 표현) 금지 — "생성 번호 중 일치"만 사용.
+   · D1 테이블 lotto_draws(id, draw_no, nums, bonus, created_at) · lotto_round_stats(round PK, m1~m5, total_sets…)
+   · 토요일 추첨(20:35 KST) 뒤 5분 크론이 자동 멱등 대조 + GET /lotto/hits 미스 시 lazy 보강.
+   ══════════════════════════════════════════════════════════════════ */
+const LOTTO_EPOCH_MS = Date.UTC(2002, 11, 7, 11, 35, 0);   /* 1회 추첨 2002-12-07 20:35 KST (=11:35 UTC) */
+const LOTTO_WEEK_MS = 7 * 86400000;
+function lottoDrawRound(nowMs) { return 1 + Math.ceil((num(nowMs === undefined ? Date.now() : nowMs) - LOTTO_EPOCH_MS) / LOTTO_WEEK_MS); }   /* 다음(또는 진행 중인) 추첨 회차 */
+function lottoDrawAt(round) { return LOTTO_EPOCH_MS + (num(round) - 1) * LOTTO_WEEK_MS; }
+let LOTTO_TABLES_READY = false;
+async function lottoHitsEnsureTables(env) {
+  if (!env.DB) return false;
+  if (LOTTO_TABLES_READY) return true;
+  try {
+    await env.DB.batch([
+      env.DB.prepare('CREATE TABLE IF NOT EXISTS lotto_draws (id INTEGER PRIMARY KEY AUTOINCREMENT, draw_no INTEGER NOT NULL, nums TEXT NOT NULL, bonus INTEGER, created_at INTEGER NOT NULL)'),
+      env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_lotto_draws_round ON lotto_draws (draw_no, id)'),
+      env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_lotto_draws_created ON lotto_draws (created_at)'),
+      env.DB.prepare('CREATE TABLE IF NOT EXISTS lotto_round_stats (round INTEGER PRIMARY KEY, draw_date TEXT NOT NULL DEFAULT \'\', win_nums TEXT NOT NULL, bonus INTEGER, total_sets INTEGER NOT NULL DEFAULT 0, m1 INTEGER NOT NULL DEFAULT 0, m2 INTEGER NOT NULL DEFAULT 0, m3 INTEGER NOT NULL DEFAULT 0, m4 INTEGER NOT NULL DEFAULT 0, m5 INTEGER NOT NULL DEFAULT 0, checked_at INTEGER NOT NULL, src TEXT NOT NULL DEFAULT \'cron\')'),
+    ]);
+    LOTTO_TABLES_READY = true;
+    return true;
+  } catch (_) { return false; }
+}
+const LOTTO_LOG = globalThis.__mlLottoLog || (globalThis.__mlLottoLog = { byIp: new Map(), byUid: new Map(), day: { ymd: '', sets: 0 } });
+function lottoLogGate(ip, uid, nSets) {
+  const now = Date.now(); const p = kstParts();
+  if (LOTTO_LOG.day.ymd !== p.ymd) LOTTO_LOG.day = { ymd: p.ymd, sets: 0 };
+  /* ① 전역 일 상한 4,000세트 — 대량 조합 깔기(어뷰징) 원천 차단 */
+  if (LOTTO_LOG.day.sets + nSets > 4000) return { ok: false, reason: 'cap' };
+  /* ② IP: 분당 20요청 · 일 300세트 */
+  const k = hash32('ip:' + (ip || 'anon')); const a = LOTTO_LOG.byIp.get(k);
+  if (a && now - a.t < 60000 && a.req >= 20) return { ok: false, reason: 'rate' };
+  if (a && now - a.dayT < 86400000 && a.sets + nSets > 300) return { ok: false, reason: 'rate' };
+  /* ③ uid(있으면): 60초 창에 10세트 초과 시 차단 (중복 연타 방지) */
+  if (uid) { const u = LOTTO_LOG.byUid.get(uid); if (u && now - u.t < 60000 && u.sets + nSets > 10) return { ok: false, reason: 'cool' }; }
+  const rec = (a && now - a.dayT < 86400000) ? a : { t: now, req: 0, sets: 0, dayT: now };
+  if (now - rec.t >= 60000) { rec.t = now; rec.req = 0; }
+  rec.req += 1; rec.sets += nSets; LOTTO_LOG.byIp.set(k, rec);
+  if (uid) { const u = (LOTTO_LOG.byUid.get(uid) && now - LOTTO_LOG.byUid.get(uid).t < 60000) ? LOTTO_LOG.byUid.get(uid) : { t: now, sets: 0 }; u.t = now; u.sets += nSets; LOTTO_LOG.byUid.set(uid, u); }
+  LOTTO_LOG.day.sets += nSets;
+  if (LOTTO_LOG.byIp.size > 2000) LOTTO_LOG.byIp.delete(LOTTO_LOG.byIp.keys().next().value);
+  if (LOTTO_LOG.byUid.size > 2000) LOTTO_LOG.byUid.delete(LOTTO_LOG.byUid.keys().next().value);
+  return { ok: true };
+}
+async function lottoLogHandle(env, body, ip) {
+  if (!env.DB) return { status: 503, body: { ok: false, error: 'storage unavailable' } };
+  const okT = await lottoHitsEnsureTables(env);
+  if (!okT) return { status: 503, body: { ok: false, error: 'storage unavailable' } };
+  if (!body || typeof body !== 'object') return { status: 400, body: { ok: false, error: 'invalid json' } };
+  const uid = (typeof body.uid === 'string' && /^[A-Za-z0-9_-]{8,64}$/.test(body.uid)) ? body.uid : '';
+  const raw = Array.isArray(body.sets) ? body.sets.slice(0, 10) : [];
+  const rows = [];
+  for (const g of raw) {
+    if (!g || !Array.isArray(g.n) || g.n.length !== 6) continue;
+    const ns = g.n.map((x) => Number(x));
+    if (ns.some((n) => !(Number.isInteger(n) && n >= 1 && n <= 45)) || new Set(ns).size !== 6) continue;
+    ns.sort((a, b) => a - b);
+    let b = (g.b == null) ? null : Number(g.b);
+    if (b != null && !(Number.isInteger(b) && b >= 1 && b <= 45 && ns.indexOf(b) < 0)) b = null;
+    rows.push({ csv: ns.map((n) => pad2(n)).join(','), b: b });
+  }
+  if (!rows.length) return { status: 400, body: { ok: false, error: 'no valid sets' } };
+  const now = Date.now();
+  let drawNo = lottoDrawRound(now);
+  /* 방어: 서버 시계 이상 등으로 최신 회차와 1 이상 벌어지면 latest+1 로 보정 */
+  try {
+    const latest = await edgeGetJson('lotto_latest_row_v1', 3 * 60000);
+    if (latest && latest.round && Math.abs(drawNo - latest.round) > 1) drawNo = latest.round + 1;
+  } catch (_) {}
+  const gate = lottoLogGate(ip, uid, rows.length);
+  if (!gate.ok) {
+    if (gate.reason === 'cap') return { status: 200, body: { ok: true, capped: true, n: 0 } };
+    return { status: 429, body: { ok: false, error: gate.reason === 'cool' ? 'rate' : 'rate', retry: 60 } };
+  }
+  try {
+    const stmts = rows.map((r) => env.DB.prepare('INSERT INTO lotto_draws(draw_no,nums,bonus,created_at) VALUES (?1,?2,?3,?4)').bind(drawNo, r.csv, r.b, now));
+    await env.DB.batch(stmts);
+  } catch (_) { return { status: 503, body: { ok: false, error: 'write failed' } }; }
+  return { status: 200, body: { ok: true, drawNo: drawNo, n: rows.length } };
+}
+/* 판정표 — ml_lotto_game.js judgeGame 미러 (보너스 미저장 세트는 2등으로 세지 않고 3등 보수 집계) */
+function lottoRankOf(nums6, bonusSet, winNums, winBonus) {
+  let m = 0; for (const n of nums6) if (winNums.indexOf(n) >= 0) m++;
+  if (m === 6) return 1;
+  if (m === 5) return (winBonus && num(bonusSet) === winBonus) ? 2 : 3;
+  if (m === 4) return 4;
+  if (m === 3) return 5;
+  return 0;
+}
+async function lottoAggregateRound(env, draw, src) {
+  const win = draw.numbers.map(Number), bonus = num(draw.bonus) || 0;
+  const r = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }; let total = 0, lastId = 0;
+  for (let guard = 0; guard < 40; guard++) {                 /* 최대 20,000세트 */
+    const res = await env.DB.prepare('SELECT id, nums, bonus FROM lotto_draws WHERE draw_no=?1 AND id>?2 ORDER BY id LIMIT 500').bind(draw.round, lastId).all();
+    const rows = (res && res.results) || [];
+    if (!rows.length) break;
+    for (const row of rows) {
+      const ns = String(row.nums || '').split(',').map((x) => parseInt(x, 10)).filter((n) => n >= 1 && n <= 45);
+      if (ns.length !== 6 || new Set(ns).size !== 6) continue;
+      total++;
+      const rk = lottoRankOf(ns, row.bonus, win, bonus);
+      if (rk) r[rk]++;
+    }
+    lastId = num(rows[rows.length - 1].id);
+    if (rows.length < 500) break;
+  }
+  await env.DB.prepare(
+    'INSERT INTO lotto_round_stats(round,draw_date,win_nums,bonus,total_sets,m1,m2,m3,m4,m5,checked_at,src) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12) ' +
+    'ON CONFLICT(round) DO UPDATE SET draw_date=excluded.draw_date, win_nums=excluded.win_nums, bonus=excluded.bonus, total_sets=excluded.total_sets, ' +
+    'm1=excluded.m1, m2=excluded.m2, m3=excluded.m3, m4=excluded.m4, m5=excluded.m5, checked_at=excluded.checked_at, src=excluded.src'
+  ).bind(draw.round, draw.date || '', win.slice().sort((a, b) => a - b).join(','), bonus || null, total, r[1], r[2], r[3], r[4], r[5], Date.now(), src || 'cron').run();
+  return { round: draw.round, total: total, ranks: r };
+}
+/* 토요일 20:35 추첨 → 20:45부터 대조. 실패 대비 일요일 00:00~03:00·월요일 00:00~00:30 재시도 창 */
+function lottoAggWindow(p) {
+  const dow = p.date.getUTCDay(), m = p.mins;
+  return (dow === 6 && m >= 20 * 60 + 45) || (dow === 0 && m < 180) || (dow === 1 && m < 30);
+}
+async function lottoHitsEnsure(env, src) {                 /* 멱등: 이미 있으면 아무것도 안 함 */
+  if (!env.DB) return null;
+  if (!(await lottoHitsEnsureTables(env))) return null;
+  const guard = GMEM.get('lotto_agg_try');
+  if (guard && Date.now() - guard.t < 60000) return null;   /* cron 5분 마다 반복 쿼리 방지(1분 스로틀) */
+  GMEM.set('lotto_agg_try', { t: Date.now(), d: 1 });
+  let latest = await edgeGetJson('lotto_latest_row_v1', 3 * 60000);
+  if (!latest) { try { latest = await lottoLatestRow(); } catch (_) { latest = null; } if (latest) await edgePutJson('lotto_latest_row_v1', latest, 180); }
+  if (!latest || !latest.round) return null;
+  /* 오늘(아직 추첨 전)이면 latest 는 지난 회차 — 이미 집계됐는지 확인 */
+  const have = await d1First(env, 'SELECT round FROM lotto_round_stats WHERE round=?1', latest.round);
+  if (have) return null;
+  const stats = await lottoAggregateRound(env, latest, src || 'cron');
+  try { await edgeStore().delete(edgeReq('lotto_hits_v1')); } catch (_) {}
+  return stats;
+}
+function lottoHitsRow(r) {
+  return { round: Math.round(num(r.round)), date: String(r.draw_date || ''), checkedAt: Math.round(num(r.checked_at)), totalSets: Math.round(num(r.total_sets)), ranks: { '1': Math.round(num(r.m1)), '2': Math.round(num(r.m2)), '3': Math.round(num(r.m3)), '4': Math.round(num(r.m4)), '5': Math.round(num(r.m5)) } };
+}
+async function lottoHitsPayload(env) {
+  if (!env.DB) return null;
+  if (!(await lottoHitsEnsureTables(env))) return null;
+  try {
+    const res = await env.DB.prepare('SELECT round, draw_date, total_sets, m1, m2, m3, m4, m5, checked_at FROM lotto_round_stats ORDER BY round DESC LIMIT 8').all();
+    const rows = (res && res.results) || [];
+    const recent = rows.map(lottoHitsRow);
+    const latest = recent[0] || null;
+    const agg = await env.DB.prepare('SELECT COUNT(*) AS rounds, MIN(round) AS frm, MAX(round) AS too, SUM(total_sets) AS ts, SUM(m1) AS s1, SUM(m2) AS s2, SUM(m3) AS s3, SUM(m4) AS s4, SUM(m5) AS s5 FROM lotto_round_stats').first();
+    const cumulative = agg && num(agg.rounds) > 0 ? {
+      rounds: Math.round(num(agg.rounds)), from: Math.round(num(agg.frm)), to: Math.round(num(agg.too)), totalSets: Math.round(num(agg.ts)),
+      ranks: { '1': Math.round(num(agg.s1)), '2': Math.round(num(agg.s2)), '3': Math.round(num(agg.s3)), '4': Math.round(num(agg.s4)), '5': Math.round(num(agg.s5)) },
+    } : { rounds: 0, from: 0, to: 0, totalSets: 0, ranks: { '1': 0, '2': 0, '3': 0, '4': 0, '5': 0 } };
+    return { ok: true, src: 'd1', label: '생성 번호 중 일치', latest: latest, cumulative: cumulative, recent: recent.slice(0, 5), ts: Date.now() };
+  } catch (_) { return null; }
+}
+
 /* ── v4.9.5 · 🌙 주말·야간 한국 주식 해외 참고가 (GET /kr/overseas-ref) ───────────
    · 국내 정규장이 닫힌 주말·야간에도 해외 거래소에서 24시간 돌아가는 한국 주식 무기한 선물
      (OKX · KuCoin · Gate 공개 API) 가격 × 실시간 원/달러 환율 = 원화 환산 '추정가'.
@@ -9407,9 +9565,9 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders() });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.10.8', site: '4.12.50', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.10.9', site: '4.12.51', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           kv: !!env.KIS_KV, d1: !!env.DB, ai: !!env.AI, aiModel: AI_OK_MODEL || '', aiPromptVer: AI_PROMPT_VER, gemini: geminiKeys(env).length, plazaAdmin: !!env.PLAZA_ADMIN_PIN,
-          feats: ['hangang', 'lotto', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'ranking/us', 'sectors/kr', 'sectors/us', 'sectors/stocks', 'heatmap/kr', 'heatmap/us', 'heatmap/quotes', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'translate', 'ai/chat', 'ai/search', 'weather/kr', 'share', 'report/daily', 'report/live', 'report/list', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'investing/calendar', 'investing/futures', 'investing/candles', 'kis/trend/market', 'kis/trend/stock', 'nxt/market', 'turnover/daily', 'krx/close', 'short/root', 'short/top', 'short/stock', 'supply/top', 'themes/kr', 'themes/kr/{no}', 'paper/rank'],
+          feats: ['hangang', 'lotto', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'ranking/us', 'sectors/kr', 'sectors/us', 'sectors/stocks', 'heatmap/kr', 'heatmap/us', 'heatmap/quotes', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'translate', 'ai/chat', 'ai/search', 'weather/kr', 'share', 'report/daily', 'report/live', 'report/list', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'investing/calendar', 'investing/futures', 'investing/candles', 'kis/trend/market', 'kis/trend/stock', 'nxt/market', 'turnover/daily', 'krx/close', 'short/root', 'short/top', 'short/stock', 'supply/top', 'themes/kr', 'themes/kr/{no}', 'paper/rank', 'lotto/log', 'lotto/hits'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
           keyHint: String(env.KIS_APP_KEY || '').slice(-2), night: nightNow(), t: new Date().toISOString() });
       }
@@ -9898,6 +10056,28 @@ export default {
         }
         const d = await cachedJSON('hangang_v2', 5 * 60 * 1000, () => hangangTemp(env));
         return jbody(d, 200, { 'cache-control': 'public, max-age=' + (d && d.ok ? 60 : 20) });
+      }
+      /* ── v1.10.9 · 🎯 로또 "생성 번호 중 일치" — POST /lotto/log · GET /lotto/hits (기존 /lotto/stats HOT/COLD 와 분리) ── */
+      if (p === '/lotto/log' || p === '/lotto/hits') {
+        if (p === '/lotto/log') {
+          if (request.method !== 'POST') return jbody({ ok: false, error: 'method not allowed' }, 405);
+          const clen = parseInt(request.headers.get('content-length') || '0', 10) || 0;
+          if (clen > 4096) return jbody({ ok: false, error: 'payload too large' }, 413);
+          let body = null;
+          try { const raw = await request.text(); if (raw.length > 4096) return jbody({ ok: false, error: 'payload too large' }, 413); body = raw ? JSON.parse(raw) : null; } catch (_) { body = null; }
+          const ip = request.headers.get('cf-connecting-ip') || request.headers.get('x-forwarded-for') || '';
+          const out = await lottoLogHandle(env, body, ip);
+          return jbody(out.body, out.status, { 'cache-control': 'no-store' });
+        }
+        if (request.method !== 'GET') return jbody({ ok: false, error: 'method not allowed' }, 405);
+        const cached = await edgeGetJson('lotto_hits_v1', 60000);
+        if (cached && cached.ok) return jbody(cached, 200, { 'cache-control': 'public, max-age=60' });
+        if (!env.DB) return jbody({ ok: false, error: 'storage unavailable' }, 503);
+        try { await lottoHitsEnsure(env, 'lazy'); } catch (_) {}
+        const d = await lottoHitsPayload(env);
+        if (!d) return jbody({ ok: false, error: 'storage unavailable' }, 503);
+        try { await edgePutJson('lotto_hits_v1', d, 90); } catch (_) {}
+        return jbody(d, 200, { 'cache-control': 'public, max-age=60' });
       }
       /* ── v1.9.34 · 🎱 로또 6/45 (동행복권 공식 JSON 프록시 · Edge Cache · KV 0) ── */
       if (p === '/lotto' || p === '/lotto/latest' || p === '/lotto/stats') {
@@ -10832,6 +11012,8 @@ export default {
     const due = rptDueSlots();
     const job = (async () => {
       const p = kstParts();
+      /* v1.10.9 · 🎯 로또 생성 번호 대조 — 토요일 추첨(20:45~) 뒤 자동 멱등 집계(일·월 새벽 재시도 창) */
+      try { if (env.DB && lottoAggWindow(p)) await lottoHitsEnsure(env, 'cron'); } catch (_) {}
       /* v4.8.16 · 선물 장중 5분 꺾은선 누적 — 크론마다 조용히 갱신(장중일 때만) */
       try {
         if (futIntraWindow(p) || futFinalWindow(p)) {

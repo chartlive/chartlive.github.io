@@ -85,7 +85,7 @@ window.ML_I18N_DATA = {
     ['지금은 야간장 마감 후라 직전 야간장 마지막 거래(06:00) 종가를 보여주고, 등락률은 직전 주간장 마감가 대비예요.', 'The night session is closed, so this is the last night trade (06:00) close and the change is versus the previous day-session close.', '夜盘已收盘，显示上一夜盘最后成交（06:00）收盘价，涨跌幅以之前的日间收盘价为基准。', 'ナイトセッション終了後のため、直前のナイト最終約定（06:00）終値と、直前のデイセッション終値比の騰落率を表示します。'],
     ['지금은 주간 정규장이 끝나 주간장 마감가를 보여줘요(야간장 18:00~06:00).', 'The day session has closed, so the day-session close is shown (night session 18:00~06:00).', '日间正规交易已结束，显示日间收盘价（夜盘18:00~06:00）。', 'デイセッションが終了したためデイ終値を表示します（ナイトセッション18:00〜06:00）。'],
     ['주간장 마감 기준', 'as of day-session close', '以日间收盘为基准', 'デイセッション終値基準'],
-    /* v4.12.50 · 코스피200 선물 값 기준 시각·세션 표기 */
+    /* v4.12.51 · 코스피200 선물 값 기준 시각·세션 표기 */
     ['확정', 'final', '确定', '確定'],
     ['시간', 'session', '时段', '時間帯'],
     ['야간선물 시간', 'night futures session', '夜盘期货时段', 'ナイト先物時間帯'],

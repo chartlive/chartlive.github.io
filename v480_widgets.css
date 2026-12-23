@@ -2936,3 +2936,66 @@ html.w480-pr-fslock .w480-luna-panel{ max-width:480px; border-radius:16px; borde
 .w480-ss-breadth i{ display:block; height:100%; }
 .w480-ss-breadth i.u{ background:var(--w480-up); }
 .w480-ss-breadth i.d{ background:color-mix(in srgb, var(--w480-down) 70%, transparent); }
+
+/* ══════════════════════════════════════════════════════════════════════
+   v4.12.51 · 💬 말풍선 입력 — 키보드 열림: 슬림 1줄 플로팅 바만 키보드 위에
+   숨김: 상단바 · 트레이딩 빠른바 · 하단 독 · 조이스틱 · 힌트 · 촬영버튼 · LIVE/칩 · 장소 라벨
+   ══════════════════════════════════════════════════════════════════════ */
+.w480-sp-world.fs.kb-open{ top:var(--vv-top, 0px); bottom:auto; height:var(--vvh, 100dvh); overflow:hidden; }
+.w480-sp-world.fs.kb-open .w480-sp-bar,
+.w480-sp-world.fs.kb-open .w480-tr3-quickbar,
+.w480-sp-world.fs.kb-open .w480-fs-dock,
+.w480-sp-world.fs.kb-open .w480-pr-joy,
+.w480-sp-world.fs.kb-open .w480-pr-3dhint,
+.w480-sp-world.fs.kb-open .w480-pr-capbtn,
+.w480-sp-world.fs.kb-open .w480-tr3-live,
+.w480-sp-world.fs.kb-open .w480-tr3-chip,
+.w480-sp-world.fs.kb-open .w480-sp-placelb{ display:none !important; }
+/* 시트 → 화면 맨 아래 1줄 바(키보드 바로 위) */
+.w480-sp-world.fs.kb-open .w480-fs-sheet{
+  position:absolute; left:0; right:0; bottom:0; z-index:60; margin:0;
+  max-height:none; overflow:visible; padding:0; border-radius:14px 14px 0 0;
+  border-top:1px solid rgba(255,214,130,.42);
+  background:linear-gradient(180deg, rgba(14,10,24,.94), rgba(8,6,14,.99));
+}
+.w480-sp-world.fs.kb-open .w480-fs-sec:not([data-fs-sec="say"]){ display:none !important; }
+.w480-sp-world.fs.kb-open .w480-fs-sec.on[data-fs-sec="say"]{ display:block !important; }
+.w480-sp-world.fs.kb-open .w480-fs-sec > .w480-saybar{
+  margin:0; padding:7px 8px calc(7px + env(safe-area-inset-bottom, 0px));
+  border:0; border-radius:14px 14px 0 0; box-shadow:none; gap:0;
+}
+.w480-sp-world.fs.kb-open .w480-saybar > .w480-zone-lb{ display:none; }
+.w480-sp-world.fs.kb-open .w480-sayquick{ display:none; }            /* 기본: 퀵칩 접기 */
+.w480-sp-world.fs.kb-open .w480-sayform{ gap:6px; }
+.w480-sp-world.fs.kb-open .w480-sayinp{ height:40px; font-size:16px; padding:0 12px; }   /* 16px = iOS 자동줌 방지 */
+.w480-sp-world.fs.kb-open .w480-saysend{ height:40px; font-size:12.5px; padding:0 14px; }
+/* (옵션) 퀵칩 유지: host 에 .kb-chips 를 주면 1줄 가로 스크롤로 */
+.w480-sp-world.fs.kb-open.kb-chips .w480-sayquick{
+  display:flex; gap:4px; margin-top:5px; overflow-x:auto; -webkit-overflow-scrolling:touch; padding-bottom:1px;
+  scrollbar-width:none;
+}
+.w480-sp-world.fs.kb-open.kb-chips .w480-sayquick::-webkit-scrollbar{ display:none; }
+.w480-sp-world.fs.kb-open.kb-chips .w480-sayquick button{ flex:0 0 auto; height:27px; padding:0 10px; }
+.w480-sp-world.fs.kb-open .w480-pr-3d{ min-height:120px; }
+/* 비전체화면(허브 인라인) — 입력 중 퀵칩만 접고 스크롤로 보이게 */
+.w480-sp-world:not(.fs).kb-open .w480-sayquick{ display:none; }
+
+/* ══ v4.12.51 · 📷 캡처 버튼 즉시 반응 스피너 (0ms 피드백 + 재진입 잠금) ══ */
+.w480-pr-capbtn.is-busy{ position:relative; pointer-events:none; }
+.w480-pr-capbtn.is-busy .ml-ic, .w480-pr-capbtn.is-busy svg{ opacity:.22; }
+.w480-pr-capbtn.is-busy::after{
+  content:''; position:absolute; inset:6px; border:2px solid rgba(255,231,176,.32);
+  border-top-color:#ffe08a; border-radius:50%; animation:w480Spin .7s linear infinite;
+}
+@keyframes w480Spin{ to{ transform:rotate(360deg); } }
+
+/* ══ v4.12.51 · #admin 🎱 로또 생성 번호 중 일치 카드 ══ */
+.acon-lt-head{ margin:0 0 6px; font-size:11.5px; font-weight:800; color:#c7d0e2; }
+.acon-lt-head b{ color:#fff3d6; }
+.acon-lt-rks{ display:grid; grid-template-columns:repeat(5, 1fr); gap:4px; }
+.acon-lt-rk{ display:flex; flex-direction:column; align-items:center; gap:1px; padding:4px 0; border-radius:8px; background:rgba(245,196,81,.08); border:1px solid rgba(245,196,81,.22); }
+.acon-lt-rk span{ font-size:9.5px; font-weight:700; color:#9aa7bd; }
+.acon-lt-rk b{ font-size:12px; font-weight:900; color:#ffe7b0; }
+.acon-lt-cum{ margin:6px 0 0; font-size:10px; font-weight:700; color:#8e9bb0; line-height:1.4; }
+.acon-lt-note{ margin:4px 0 0; font-size:9.5px; font-weight:700; color:#6f7b90; }
+.acon-c-lotto{ grid-column:span 1; }
