@@ -148,11 +148,10 @@ def static_checks():
                                   "news: '#hNewsSec'", "rank: '#v480HomeBottomSlot .w480-rank'", "sector: '#v480HomeBottomSlot .w480-ss'")))
 
     # 4 하단 2줄 탭
-    check("[정적] 📱 하단 탭 2줄 '모의투자 / 오락실' — .tab2 · 아이콘↔글씨 밀착 CSS · i18n('모의투자'·'오락실')",
-          'data-nav="extra" class="tab2"' in html and "<span class=\"tab2-l\"><b>모의투자</b><em>오락실</em></span>" in html
+    check("[정적] 📱 하단 탭 2줄 '모의투자 / 개미놀이터' — .tab2 · 아이콘↔글씨 밀착 CSS · i18n('모의투자')",
+          'data-nav="extra" class="tab2"' in html and "<span class=\"tab2-l\"><b>모의투자</b><em>개미놀이터</em></span>" in html
           and ".tabbar button.tab2{ gap:0; }" in css and ".tabbar button.tab2 svg{ margin-bottom:-1px; }" in css
-          and "['모의투자', 'Paper trading', '模拟投资', '模擬投資']" in read("i18n-data.js")
-          and "['오락실', 'Arcade', '游戏厅', 'ゲームセンター']" in read("i18n-data.js"))
+          and "['모의투자', 'Paper trading', '模拟投资', '模擬投資']" in read("i18n-data.js"))
 
     # 5 소라 검수
     check("[정적] P1-1 코인 이상값 — 괴리 임계 ±10% → ±5% + 등락 방향 반대 검사 · 안내 문구",
@@ -348,7 +347,7 @@ async def run_page_checks(p, base, tag, live=False, shots=False):
 
     # ── 4) 하단 2줄 탭 ──
     check(f"[{tag}] 📱 하단 탭 2줄 — '{mi['tabExtra']}' · 높이 {mi['tabH']}px(홈 탭 {mi['homeH']}px) · 아이콘↔글씨 간격 {mi['iconGap']}px · 줄 간격 {mi['lineGap']}px · 내용높이 {mi['contentH']}px(홈 탭 {mi['homeContentH']}px)",
-          mi["tabExtra"] == "모의투자|오락실" and mi["tabH"] == mi["homeH"]
+          mi["tabExtra"] == "모의투자|개미놀이터" and mi["tabH"] == mi["homeH"]
           and mi["iconGap"] is not None and mi["iconGap"] <= 1 and mi["lineGap"] <= 1
           and mi["contentH"] is not None and abs(mi["contentH"] - mi["homeContentH"]) <= 4,
           {k: mi[k] for k in ("tabExtra", "tabH", "homeH", "iconGap", "lineGap", "contentH", "homeContentH")})
