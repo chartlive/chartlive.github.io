@@ -1,6 +1,13 @@
 /* ══════════════════════════════════════════════════════════════════════
-   마켓라이브 · 🎮 통합 모의투자 — 독립 모듈 v1.5.1 (개미놀이터)
+   마켓라이브 · 🎮 통합 모의투자 — 독립 모듈 v1.6.0 (개미놀이터)
    ─ 기존 파일(app.js · index.html · v480_widgets.* · sw.js · worker/*)을 전혀 건드리지 않는다.
+   ─ v1.6.0 (v4.12.49) — 🎮 UI 대다이어트 + 주간 랭킹 TOP 10:
+       · 총 평가손익 중복 줄 제거(내 계좌 탭에 그대로) · 보유종목 실시간 가로 칩 바 유지
+       · 국장·미장 버튼 줄 제거 → 선택 종목 옆 'KRX · 현물 1×' / 'US · 현물 1×' 배지 하나로 (검색 모달 안 국장·미장·코인 탭 유지)
+       · 차트 툴바 2줄 → 타임프레임 1줄 + [📐 지표·도구(N)] 접기 토글(스르륵 펼침 · 활성 지표 개수 배지)
+       · 주문 박스: [시장가|지정가] + [주문 비중] 같은 1줄 칼정렬 · 지정가 선택 시 '지정가 [−] [금액] [+]' 슬림 1줄 (지정가 탭은 딱 2줄) · 중복 안내 문구 정리 · 모서리통일
+       · 🏆 랭킹: TOP 1~3 포디움 크게 · 4~10위 리스트만 (TOP 10 밖은 내 순위 1줄)
+       · 차트 바깥 터치/클릭 시 십자가·툴팁 즉시 해제(원래 버튼 동작은 그대로)
    ─ v1.5.1 (v4.12.48b) — 실폰 버그 수정 + 차트 최대 축소 확장 + UI 정리:
        · 시세 재연결 중 표시 슬림화 — 차트 중앙 오버레이 제거, 상단 1줄 상태 칩(장 마감 땐 '장 마감 · 마지막 체결 기준')
        · 국장 1분봉 폴백(오늘만 먼저 → 이틀 범위) · 일시 실패는 조용히 백오프 재시도(2회 연속 실패부터 표시)
@@ -71,7 +78,7 @@
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
   if (window.MLPaperTrade && window.MLPaperTrade.version) return;
 
-  var VERSION = '1.5.1';
+  var VERSION = '1.6.0';
   var STORE_KEY = 'ml.paper.v1';
   var DRAW_KEY = 'ml.paper.draw.v1';
   var SEED = 100000000;                 /* 기본 시드 1억 원 (2026-12-23 사용자 확정) */
@@ -2309,8 +2316,30 @@
     view.scheduleRender();
   }
 
+  /* v1.6.0 · 차트 래퍼(.mlp-cvwrap) 바깥을 터치/클릭하면 십자가·툴팁 즉시 해제.
+     document pointerdown(capture) — preventDefault() 절대 금지! 누른 버튼·탭·지표 등 원래 동작은 그대로 간다. */
+  var crossOutsideBound = false;
+  function bindCrossOutside() {
+    if (crossOutsideBound) return;
+    crossOutsideBound = true;
+    document.addEventListener('pointerdown', function (ev) {
+      var t = ev.target;
+      var wrap = (t && t.closest) ? t.closest('.mlp-cvwrap') : null;
+      if (wrap) return;                      /* 차트 안쪽 터치는 십자가 생성·이동(기존 동작) */
+      if (!ui.open) return;
+      ['stock', 'coin'].forEach(function (kind) {
+        var v = VIEWS[kind]; if (!v) return;
+        if (v.hover || v.crossTip) {
+          v.hover = null; v.crossTip = null; v.dragging = null;
+          v.scheduleRender(); updateCrossBtn(v);
+        }
+      });
+    }, true);
+  }
+
   function bindChartEvents(view) {
     var cv = view.cv;
+    bindCrossOutside();
     /* v1.4.0 · 차트 위 제스처는 차트가 직접 처리 — 브라우저 화면 확대·축소(핀치 줌)를 막고 캔들 줌으로 쓴다 */
     cv.style.touchAction = 'none';
     view._ptrs = {};
@@ -2554,16 +2583,23 @@
     '.mlp-hchip .hl2{display:inline-flex;align-items:baseline;gap:6px;font-size:11px;font-weight:850;font-variant-numeric:tabular-nums;letter-spacing:-.2px;}',
     '.mlp-hchip.cur{border-color:#e8b43e!important;background:rgba(232,180,62,.14)!important;box-shadow:0 0 0 1px rgba(232,180,62,.32);}',
     /* v1.1.0 · 시장가 | 지정가 토글 · 지정가 입력 · 미체결 컴팩트 목록 */
-    '.mlp-otype{display:flex;align-self:flex-start;height:26px;border-radius:8px;overflow:hidden;border:1px solid rgba(255,255,255,.1);}',
-    '.mlp-otype button{height:24px!important;padding:0 12px!important;font-size:10.5px;font-weight:850;color:#9aa7bd!important;background:rgba(255,255,255,.04)!important;border:0!important;border-radius:0!important;white-space:nowrap;}',
+    /* v1.6.0 · 주문 박스 1줄 칼정렬 — [시장가|지정가] + [25|50|75|전액] 같은 줄 · 지정가일 때만 2번째 줄 */
+    '.mlp-orow{display:flex;align-items:center;gap:6px;min-width:0;}',
+    '.mlp-otype{display:flex;flex:0 0 auto;height:30px;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);}',
+    '.mlp-otype button{height:28px!important;padding:0 10px!important;font-size:11px;font-weight:850;color:#9aa7bd!important;background:transparent!important;border:0!important;border-radius:0!important;white-space:nowrap;}',
     '.mlp-otype button.on{color:#1a1206!important;background:linear-gradient(135deg,#ffe7b0,#f5c451 55%,#e0a62e)!important;}',
-    '.mlp-limitrow{display:flex;align-items:center;gap:4px;min-width:0;}',
+    '.mlp-orow .mlp-wchips{flex:1 1 auto;display:flex;gap:4px;min-width:0;}',
+    '.mlp-orow .mlp-wchips button{flex:1 1 0;height:30px;border-radius:10px;font-size:11px;font-weight:850;color:#9aa7bd!important;background:rgba(255,255,255,.05)!important;border:1px solid rgba(255,255,255,.09)!important;white-space:nowrap;min-width:0;padding:0;}',
+    '.mlp-orow .mlp-wchips button.on{color:#1a1206!important;background:linear-gradient(135deg,#ffe7b0,#f5c451 55%,#e0a62e)!important;border-color:rgba(255,231,176,.7)!important;}',
+    '.mlp-limitrow{display:flex;align-items:center;gap:5px;min-width:0;}',
     '.mlp-limitrow[hidden]{display:none!important;}',
-    '.mlp-limit{flex:1 1 auto;min-width:0;height:30px;padding:0 9px;border-radius:9px;border:1px solid rgba(232,180,62,.35);background:rgba(8,12,24,.6);color:#fff3d6;font-size:12px;font-weight:800;font-family:inherit;font-variant-numeric:tabular-nums;text-align:right;}',
+    '.mlp-limitlb{flex:0 0 auto;height:30px;padding:0 9px;border-radius:10px;font-size:10.5px;font-weight:850;letter-spacing:-.2px;color:#ffe7b0!important;background:rgba(232,180,62,.12)!important;border:1px solid rgba(232,180,62,.4)!important;white-space:nowrap;}',
+    '.mlp-limitlb:active{transform:scale(.96);}',
+    '.mlp-step{flex:0 0 auto;width:34px;height:30px;padding:0;border-radius:10px;font-size:15px;font-weight:850;line-height:1;color:#ffe7b0!important;background:rgba(232,180,62,.12)!important;border:1px solid rgba(232,180,62,.4)!important;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;}',
+    '.mlp-step:active{transform:scale(.95);}',
+    '.mlp-limit{flex:1 1 auto;min-width:0;height:30px;padding:0 9px;border-radius:10px;border:1px solid rgba(232,180,62,.35);background:rgba(8,12,24,.6);color:#fff3d6;font-size:12px;font-weight:800;font-family:inherit;font-variant-numeric:tabular-nums;text-align:center;}',
     '.mlp-limit:focus{outline:none;border-color:rgba(232,180,62,.8);}',
     '.mlp-limit::placeholder{color:#6b7890;font-weight:700;}',
-    '.mlp-limitrow button{flex:0 0 auto;height:30px;padding:0 8px;border-radius:9px;font-size:10.5px;font-weight:850;color:#ffe7b0!important;background:rgba(232,180,62,.12)!important;border:1px solid rgba(232,180,62,.4)!important;white-space:nowrap;}',
-    '.mlp-limitrow button:active{transform:scale(.95);}',
     '.mlp-pendmini{display:flex;flex-direction:column;gap:4px;max-height:64px;overflow-y:auto;scrollbar-width:none;}',
     '.mlp-pendmini::-webkit-scrollbar{display:none;}',
     '.mlp-pendmini[hidden]{display:none!important;}',
@@ -2635,7 +2671,13 @@
     '.mlp-live.warn i{background:#ffb86b;box-shadow:0 0 6px #ffb86b;}',
     '.mlp-live.off{color:#8e9bb0;}',
     '.mlp-live.off i{background:#8e9bb0;box-shadow:none;}',
-    '.mlp-indrow{display:flex;align-items:center;gap:5px;padding:0 1px 4px;min-width:0;}',
+    /* v1.6.0 · 툴바 접기 — 평소엔 타임프레임 1줄만, [📐 지표·도구]를 누를 때만 스르륵 펼침 */
+    '.mlp-idxbtn{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;height:25px;padding:0 8px;border-radius:8px;font-size:10.5px;font-weight:850;letter-spacing:-.2px;color:#ffe7b0!important;background:rgba(232,180,62,.10)!important;border:1px solid rgba(232,180,62,.42)!important;white-space:nowrap;}',
+    '.mlp-idxbtn.on{color:#1a1206!important;background:linear-gradient(135deg,#ffe7b0,#f5c451 55%,#e0a62e)!important;border-color:rgba(255,231,176,.7)!important;}',
+    '.mlp-idxbtn:active{transform:scale(.96);}',
+    '.mlp-idxbtn i{font-style:normal;font-weight:900;}',
+    '.mlp-indrow{display:flex;align-items:center;gap:5px;padding:0 1px;min-width:0;max-height:0;opacity:0;overflow:hidden;pointer-events:none;transition:max-height .22s ease,opacity .16s ease,padding .2s ease;}',
+    '.mlp-indrow.on{max-height:40px;opacity:1;padding:2px 1px 4px;pointer-events:auto;overflow:visible;}',
     '.mlp-inds{display:flex;gap:4px;flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none;}',
     '.mlp-inds::-webkit-scrollbar{display:none;}',
     '.mlp-tools{display:flex;gap:4px;flex:0 0 auto;}',
@@ -2651,7 +2693,7 @@
     '.mlp-ohlc b{font-weight:800;color:#c7d0e2;}',
     '.mlp-drawhint{padding:3px 4px 0;font-size:10px;font-weight:750;color:#ffe7b0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
     /* 주문 패널 — 모바일에서 항상 하단 고정(3초 매수) */
-    '.mlp-order{position:sticky;bottom:-10px;z-index:6;display:flex;flex-direction:column;gap:5px;margin:0 -3px;padding:8px 3px 6px;background:linear-gradient(180deg,rgba(10,16,31,0) 0,#0a101f 12px,#0a101f 100%);min-width:0;}',
+    '.mlp-order{position:sticky;bottom:-10px;z-index:6;display:flex;flex-direction:column;gap:6px;margin:0 -3px;padding:8px 3px 6px;background:linear-gradient(180deg,rgba(10,16,31,0) 0,#0a101f 12px,#0a101f 100%);min-width:0;}',
     '.mlp-wrow{display:flex;align-items:center;gap:7px;min-width:0;}',
     '.mlp-wlb{flex:0 0 auto;font-size:10.5px;font-weight:800;color:#93a0b8;white-space:nowrap;}',
     '.mlp-wchips{flex:1 1 auto;display:flex;gap:4px;min-width:0;}',
@@ -2789,7 +2831,8 @@
     '.mlp-rk-note{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;}',
     '.mlp-rk-note span{font-size:9.5px;font-weight:650;color:#8e9bb0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}',
     '.mlp-rk-nicklink{flex:0 0 auto;padding:2px 0;font-size:10.5px;font-weight:850;color:#ffe7b0!important;background:transparent!important;border:0!important;text-decoration:underline;text-underline-offset:2px;white-space:nowrap;}',
-    '.mlp-rk-podium{display:grid;grid-template-columns:1fr 1.1fr 1fr;gap:5px;align-items:end;min-width:0;}',
+    /* v1.6.0 · TOP 1~3 포디움 확대(존재감 있게) · 4~10위만 */
+    '.mlp-rk-podium{display:grid;grid-template-columns:1fr 1.12fr 1fr;gap:6px;align-items:end;min-width:0;}',
     '.mlp-rk-podium[data-n="0"]{display:none;}',
     '.mlp-rk-podium[data-n="1"]{grid-template-columns:1fr 1.05fr 1fr;}',
     '.mlp-rk-podium[data-n="1"] .mlp-rk-pod{grid-column:2;}',
@@ -2797,17 +2840,25 @@
     '.mlp-rk-podium[data-n="3"] .mlp-rk-pod.p1{order:2;}',
     '.mlp-rk-podium[data-n="3"] .mlp-rk-pod.p2{order:1;}',
     '.mlp-rk-podium[data-n="3"] .mlp-rk-pod.p3{order:3;}',
-    '.mlp-rk-pod{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 5px 7px;border-radius:13px;text-align:center;min-width:0;border:1px solid rgba(255,255,255,.1);background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));}',
-    '.mlp-rk-pod.p1{border-color:rgba(245,196,81,.62);background:linear-gradient(180deg,rgba(245,196,81,.22),rgba(245,196,81,.04));box-shadow:0 8px 20px rgba(232,180,62,.16);padding-top:11px;padding-bottom:10px;}',
-    '.mlp-rk-pod.p2{border-color:rgba(203,213,225,.5);background:linear-gradient(180deg,rgba(203,213,225,.16),rgba(203,213,225,.03));}',
-    '.mlp-rk-pod.p3{border-color:rgba(205,127,50,.5);background:linear-gradient(180deg,rgba(205,127,50,.17),rgba(205,127,50,.03));}',
-    '.mlp-rk-pod.me{outline:1.5px solid rgba(255,231,176,.85);outline-offset:-2px;}',
-    '.mlp-rk-pod .md{font-size:20px;line-height:1;}',
-    '.mlp-rk-pod.p1 .md{font-size:25px;}',
-    '.mlp-rk-pod .nm{max-width:100%;font-size:10.5px;font-weight:850;color:#eef2f9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
-    '.mlp-rk-pod .rt{font-size:13.5px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap;}',
-    '.mlp-rk-pod.p1 .rt{font-size:15px;}',
-    '.mlp-rk-pod .sb{max-width:100%;font-size:8.5px;font-weight:700;color:#93a0b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;}',
+    '.mlp-rk-pod{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;min-height:132px;padding:14px 6px 12px;border-radius:16px;text-align:center;min-width:0;border:1px solid rgba(255,255,255,.1);background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));}',
+    '.mlp-rk-pod.p1{min-height:162px;border-color:rgba(245,196,81,.72);background:linear-gradient(180deg,rgba(245,196,81,.26),rgba(245,196,81,.05));box-shadow:0 10px 26px rgba(232,180,62,.22);padding-top:18px;padding-bottom:16px;}',
+    '.mlp-rk-pod.p2{min-height:146px;border-color:rgba(203,213,225,.55);background:linear-gradient(180deg,rgba(203,213,225,.18),rgba(203,213,225,.03));}',
+    '.mlp-rk-pod.p3{min-height:146px;border-color:rgba(205,127,50,.55);background:linear-gradient(180deg,rgba(205,127,50,.18),rgba(205,127,50,.03));}',
+    '.mlp-rk-pod.me{outline:2px solid rgba(255,231,176,.9);outline-offset:-2px;}',
+    '.mlp-rk-pod.empty{border-style:dashed;border-color:rgba(255,255,255,.2);background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));}',
+    '.mlp-rk-pod.empty .md{opacity:.5;filter:grayscale(.35);}',
+    '.mlp-rk-pod.empty .nm{color:#93a0b8;}',
+    '.mlp-rk-pod.empty.p1{border-color:rgba(245,196,81,.42);}',
+    '.mlp-rk-pod.empty.p2{border-color:rgba(203,213,225,.36);}',
+    '.mlp-rk-pod.empty.p3{border-color:rgba(205,127,50,.36);}',
+    '.mlp-rk-pod .md{font-size:30px;line-height:1;}',
+    '.mlp-rk-pod.p1 .md{font-size:44px;}',
+    '.mlp-rk-pod .nm{max-width:100%;font-size:12.5px;font-weight:850;color:#eef2f9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+    '.mlp-rk-pod.p1 .nm{font-size:14.5px;}',
+    '.mlp-rk-pod .rt{font-size:19px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.4px;}',
+    '.mlp-rk-pod.p1 .rt{font-size:26px;}',
+    '.mlp-rk-pod .sb{max-width:100%;font-size:10px;font-weight:700;color:#93a0b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;}',
+    '.mlp-rk-pod.p1 .sb{font-size:11px;}',
     '.mlp-rk-list{display:flex;flex-direction:column;gap:4px;min-width:0;}',
     '.mlp-rk-row{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:11px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06);min-width:0;}',
     '.mlp-rk-row.me{border-color:rgba(232,180,62,.6);background:rgba(232,180,62,.1);}',
@@ -2826,7 +2877,7 @@
     '.mlp-rk-hd[hidden]{display:none!important;}'
   ].join('\n');
 
-  var ui = { open: false, tab: 'stock', stockMarket: 'KR', stockSymId: 'samsung', coinSymId: 'btc', lastStock: { KR: 'samsung', US: 'nvda' }, weights: { stock: 25, coin: 25 }, coinLev: 1, orderType: { stock: 'market', coin: 'market' }, shareOpen: false, shareKind: 'report', searchOpen: false, fs: false };
+  var ui = { open: false, tab: 'stock', stockMarket: 'KR', stockSymId: 'samsung', coinSymId: 'btc', lastStock: { KR: 'samsung', US: 'nvda' }, weights: { stock: 25, coin: 25 }, coinLev: 1, orderType: { stock: 'market', coin: 'market' }, indOpen: { stock: false, coin: false }, shareOpen: false, shareKind: 'report', searchOpen: false, fs: false };
   var els = {};
   /* v1.3.0 · 🔍 종목 검색 상태 */
   var SEARCH = { mkt: 'KR', q: { KR: '', US: '', COIN: '' }, seq: 0, kr: null, krP: null, coins: null, coinsAt: 0, coinsP: null, usCache: {}, timer: 0 };
@@ -2872,28 +2923,28 @@
       '<div class="mlp-hbar" id="mlpHoldBar" aria-label="내 보유 종목"></div>',
       '<div class="mlp-body" id="mlpBody">',
       '  <section class="mlp-pane" id="mlpPaneStock">',
-      '    <div class="mlp-mkrow">',
-      '      <div class="mlp-mkseg"><button type="button" data-mlp-mkt="KR" class="on">국장 · KR</button><button type="button" data-mlp-mkt="US">미장 · US</button></div>',
-      '      <span class="mlp-mknote">현물 전용 · 레버리지 없음 (1×)</span>',
-      '    </div>',
       '    <div class="mlp-quote" id="mlpStockQuote"></div>',
       '    <div class="mlp-statrow"><span class="mlp-stchip" id="mlpStockChip" hidden></span><span class="mlp-live off" id="mlpStockLive"><i></i><b>불러오는 중…</b></span></div>',
       '    <div class="mlp-chart">',
-      '      <div class="mlp-tfrow"><div class="mlp-tfs" data-mlp-tfs="stock"></div></div>',
-      '      <div class="mlp-indrow"><div class="mlp-inds" data-mlp-inds="stock"></div><div class="mlp-tools" data-mlp-tools="stock"></div></div>',
+      '      <div class="mlp-tfrow"><div class="mlp-tfs" data-mlp-tfs="stock"></div><button type="button" class="mlp-idxbtn" data-mlp-idxtoggle="stock" aria-expanded="false" aria-label="지표·도구 펼치기">📐 지표·도구<i></i></button></div>',
+      '      <div class="mlp-indrow" data-mlp-indrow="stock"><div class="mlp-inds" data-mlp-inds="stock"></div><div class="mlp-tools" data-mlp-tools="stock"></div></div>',
       '      <div class="mlp-cvwrap"><canvas id="mlpStockCv" aria-label="주식 실시간 차트"></canvas><button type="button" class="mlp-crossbtn" id="mlpStockCrossBtn" hidden>이 가격으로 지정가</button></div>',
       '      <div class="mlp-ohlc" id="mlpStockOhlc"></div>',
       '      <div class="mlp-drawhint" id="mlpStockDrawHint" hidden></div>',
       '    </div>',
       '    <div class="mlp-order">',
-      '      <div class="mlp-otype" data-mlp-otype="stock" role="group" aria-label="주식 주문 유형">',
-      '        <button type="button" data-mlp-ot="market" class="on">시장가</button><button type="button" data-mlp-ot="limit">지정가</button>',
+      '      <div class="mlp-orow">',
+      '        <div class="mlp-otype" data-mlp-otype="stock" role="group" aria-label="주식 주문 유형">',
+      '          <button type="button" data-mlp-ot="market" class="on">시장가</button><button type="button" data-mlp-ot="limit">지정가</button>',
+      '        </div>',
+      '        <div class="mlp-wchips" data-mlp-weights="stock" role="group" aria-label="주문 비중"></div>',
       '      </div>',
-      '      <div class="mlp-limitrow" id="mlpStockLimitRow" hidden>',
-      '        <input class="mlp-limit" id="mlpStockLimit" type="text" inputmode="decimal" autocomplete="off" placeholder="지정가 입력" aria-label="주식 지정가">',
-      '        <button type="button" data-mlp-qp="-1">-1%</button><button type="button" data-mlp-qp="0">현재가</button><button type="button" data-mlp-qp="1">+1%</button>',
+      '      <div class="mlp-limitrow" id="mlpStockLimitRow" data-mlp-qkind="stock" hidden>',
+      '        <button type="button" class="mlp-limitlb" data-mlp-qp="0" title="현재가로 채우기" aria-label="현재가로 채우기">지정가</button>',
+      '        <button type="button" class="mlp-step" data-mlp-qp="-1" aria-label="1% 낮게">−</button>',
+      '        <input class="mlp-limit" id="mlpStockLimit" type="text" inputmode="decimal" autocomplete="off" placeholder="가격 입력" aria-label="주식 지정가">',
+      '        <button type="button" class="mlp-step" data-mlp-qp="1" aria-label="1% 높게">+</button>',
       '      </div>',
-      '      <div class="mlp-wrow"><span class="mlp-wlb">주문 비중</span><div class="mlp-wchips" data-mlp-weights="stock"></div></div>',
       '      <div class="mlp-sum" id="mlpStockSum"></div>',
       '      <div class="mlp-big2"><button type="button" class="mlp-bbuy" id="mlpStockBuy">🔴 사기<em>(매수)</em></button><button type="button" class="mlp-bsell" id="mlpStockSell">🔵 팔기<em>(매도)</em></button></div>',
       '      <div class="mlp-hold" id="mlpStockHold"></div>',
@@ -2906,21 +2957,25 @@
       '    <div class="mlp-quote" id="mlpCoinQuote"></div>',
       '    <div class="mlp-statrow"><span class="mlp-stchip" id="mlpCoinChip" hidden></span><span class="mlp-live off" id="mlpCoinLive"><i></i><b>연결 중…</b></span></div>',
       '    <div class="mlp-chart">',
-      '      <div class="mlp-tfrow"><div class="mlp-tfs" data-mlp-tfs="coin"></div></div>',
-      '      <div class="mlp-indrow"><div class="mlp-inds" data-mlp-inds="coin"></div><div class="mlp-tools" data-mlp-tools="coin"></div></div>',
+      '      <div class="mlp-tfrow"><div class="mlp-tfs" data-mlp-tfs="coin"></div><button type="button" class="mlp-idxbtn" data-mlp-idxtoggle="coin" aria-expanded="false" aria-label="지표·도구 펼치기">📐 지표·도구<i></i></button></div>',
+      '      <div class="mlp-indrow" data-mlp-indrow="coin"><div class="mlp-inds" data-mlp-inds="coin"></div><div class="mlp-tools" data-mlp-tools="coin"></div></div>',
       '      <div class="mlp-cvwrap"><canvas id="mlpCoinCv" aria-label="코인 실시간 차트"></canvas><button type="button" class="mlp-crossbtn" id="mlpCoinCrossBtn" hidden>이 가격으로 지정가</button></div>',
       '      <div class="mlp-ohlc" id="mlpCoinOhlc"></div>',
       '      <div class="mlp-drawhint" id="mlpCoinDrawHint" hidden></div>',
       '    </div>',
       '    <div class="mlp-order">',
-      '      <div class="mlp-otype" data-mlp-otype="coin" role="group" aria-label="코인 주문 유형">',
-      '        <button type="button" data-mlp-ot="market" class="on">시장가</button><button type="button" data-mlp-ot="limit">지정가</button>',
+      '      <div class="mlp-orow">',
+      '        <div class="mlp-otype" data-mlp-otype="coin" role="group" aria-label="코인 주문 유형">',
+      '          <button type="button" data-mlp-ot="market" class="on">시장가</button><button type="button" data-mlp-ot="limit">지정가</button>',
+      '        </div>',
+      '        <div class="mlp-wchips" data-mlp-weights="coin" role="group" aria-label="증거금 비중"></div>',
       '      </div>',
-      '      <div class="mlp-limitrow" id="mlpCoinLimitRow" hidden>',
-      '        <input class="mlp-limit" id="mlpCoinLimit" type="text" inputmode="decimal" autocomplete="off" placeholder="지정가 입력" aria-label="코인 지정가">',
-      '        <button type="button" data-mlp-qp="-1">-1%</button><button type="button" data-mlp-qp="0">현재가</button><button type="button" data-mlp-qp="1">+1%</button>',
+      '      <div class="mlp-limitrow" id="mlpCoinLimitRow" data-mlp-qkind="coin" hidden>',
+      '        <button type="button" class="mlp-limitlb" data-mlp-qp="0" title="현재가로 채우기" aria-label="현재가로 채우기">지정가</button>',
+      '        <button type="button" class="mlp-step" data-mlp-qp="-1" aria-label="1% 낮게">−</button>',
+      '        <input class="mlp-limit" id="mlpCoinLimit" type="text" inputmode="decimal" autocomplete="off" placeholder="가격 입력" aria-label="코인 지정가">',
+      '        <button type="button" class="mlp-step" data-mlp-qp="1" aria-label="1% 높게">+</button>',
       '      </div>',
-      '      <div class="mlp-wrow"><span class="mlp-wlb">증거금 비중</span><div class="mlp-wchips" data-mlp-weights="coin"></div></div>',
       '      <div class="mlp-liq" id="mlpCoinLiq"></div>',
       '      <div class="mlp-sum" id="mlpCoinSum"></div>',
       '      <div class="mlp-big2"><button type="button" class="mlp-bbuy" id="mlpCoinLong">🔴 상승에 베팅<em>(롱)</em></button><button type="button" class="mlp-bsell" id="mlpCoinShort">🔵 하락에 베팅<em>(숏)</em></button></div>',
@@ -2979,7 +3034,7 @@
       '    </div>',
       '    <div class="mlp-sechd mlp-rk-hd" id="mlpRkPodHd"><b>TOP 3</b><span>이번 주 수익률</span></div>',
       '    <div class="mlp-rk-podium" id="mlpRkPodium" data-n="0"></div>',
-      '    <div class="mlp-sechd mlp-rk-hd" id="mlpRkListHd"><b>TOP 30</b><span>수익률순</span></div>',
+      '    <div class="mlp-sechd mlp-rk-hd" id="mlpRkListHd"><b>TOP 10</b><span>수익률순</span></div>',
       '    <div class="mlp-rk-list" id="mlpRkList"></div>',
       '    <div class="mlp-rk-msg" id="mlpRkMsg" hidden></div>',
       '    <div class="mlp-rk-foot">※ 재미·모의투자 랭킹 (매주 월요일 00:00 KST 초기화 · 현금화 불가)</div>',
@@ -3069,6 +3124,29 @@
       return '<button type="button" data-mlp-ind="' + p[0] + '"' + (view.flags[p[0]] ? ' class="on"' : '') + '>' + p[1] + '</button>';
     }).join('');
     renderToolButtons(view);
+    /* v1.6.0 · [📐 지표·도구(N)] 토글 버튼 — 활성 지표 개수 배지 · 접힘/펌침 상태 반영 */
+    updateIndToggle(view);
+  }
+  function updateIndToggle(view) {
+    if (!view) return;
+    var row = $('[data-mlp-indrow="' + view.kind + '"]', els.modal);
+    var btn = $('[data-mlp-idxtoggle="' + view.kind + '"]', els.modal);
+    var open = !!ui.indOpen[view.kind];
+    if (row) row.classList.toggle('on', open);
+    if (btn) {
+      var n = 0; ['ma', 'bb', 'vol', 'rsi', 'macd'].forEach(function (k) { if (view.flags[k]) n++; });
+      btn.classList.toggle('on', open);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      btn.setAttribute('aria-label', (open ? '지표·도구 접기' : '지표·도구 펼치기') + (n ? ' · 활성 지표 ' + n + '개' : ''));
+      btn.innerHTML = '📐 지표·도구' + (n ? '<i>(' + n + ')</i>' : '');
+    }
+  }
+  function toggleIndOpen(kind) {
+    kind = kind === 'coin' ? 'coin' : 'stock';
+    ui.indOpen[kind] = !ui.indOpen[kind];
+    var v = VIEWS[kind] || (kind === 'coin' ? VIEWS.coin : VIEWS.stock);
+    updateIndToggle(v || { kind: kind, flags: {} });
+    if (v) v.scheduleRender();
   }
   function renderToolButtons(view) {
     var host = $('[data-mlp-tools="' + view.kind + '"]', els.modal);
@@ -3183,12 +3261,13 @@
   }
   function renderStockQuoteHeader() {
     var item = SYM[ui.stockSymId] || STOCK_KR[0]; var q = quotes[item.id] || { p: 0, pc: 0 };
-    var badge = item.market === 'US' ? '<i class="mlp-bd us">US</i>' : '<i class="mlp-bd kr">KRX</i>';
+    /* v1.6.0 · 시장 전환 버튼 줄·“현물 전용 · 레버리지 없음 (1×)” 문구 삭제 → 선택 종목 옆 배지 하나('KRX · 현물 1×' / 'US · 현물 1×')로 통합 */
+    var badge = item.market === 'US' ? '<i class="mlp-bd us">US · 현물 1×</i>' : '<i class="mlp-bd kr">KRX · 현물 1×</i>';
     var sub = item.market === 'US'
       ? '원화 환산 <b id="mlpStockSubKrw">' + fmtWon(priceKrw(item, q.p)) + '</b> · 환율 ' + fxUsdKrw.toFixed(2) + '원'
       : '한국거래소 실시간 · 프리마켓 포함';
     els.stockQuote.innerHTML = '<div class="mlp-q-main">' +
-      '<div class="mlp-q-name"><span class="mlp-q-nm">' + esc(item.name) + '</span> <em>' + esc(item.tk) + '</em> ' + badge + ' <i class="mlp-bd spot">현물 1×</i></div>' +
+      '<div class="mlp-q-name"><span class="mlp-q-nm">' + esc(item.name) + '</span> <em>' + esc(item.tk) + '</em> ' + badge + '</div>' +
       '<div class="mlp-q-px"><b id="mlpStockPrice">' + priceStr(item, q.p) + '</b><span id="mlpStockPct" class="' + toneCls(q.pc) + '">' + fmtPct(q.pc) + '</span></div>' +
       '<div class="mlp-q-sub" id="mlpStockSub">' + sub + '</div>' +
       '</div>' +
@@ -3225,8 +3304,9 @@
     if (els.stockHold) {
       if (sp) {
         var pnl = posPnl(sp), pct = posPnlPct(sp);
+        els.stockHold.hidden = false;
         els.stockHold.innerHTML = '보유 <b>' + fmtQty(sp.qty) + '주</b> · 평단 ' + priceStr(sItem, sp.entry) + ' · 평가손익 <b class="' + toneCls(pnl) + '">' + fmtSignedWon(pnl) + ' (' + fmtPct(pct) + ')</b>';
-      } else els.stockHold.textContent = '아직 ' + sItem.name + ' 보유 없음 · 25%부터 소액으로 시작해 보세요';
+      } else { els.stockHold.hidden = true; els.stockHold.textContent = ''; }   /* v1.6.0 · 중복 안내 문구 정리 — 보유 없을 땐 숨김 */
     }
     /* 코인 */
     var cItem = SYM[ui.coinSymId] || COINS[0], cq = quotes[cItem.id] || { p: 0, pc: 0 };
@@ -3252,8 +3332,9 @@
     if (els.coinHold) {
       if (cps.length) {
         var sumPnl = cps.reduce(function (s, p) { return s + posPnl(p); }, 0);
+        els.coinHold.hidden = false;
         els.coinHold.innerHTML = cItem.name + ' 보유 <b>' + cps.length + '건</b> · 평가손익 <b class="' + toneCls(sumPnl) + '">' + fmtSignedWon(sumPnl) + '</b> · 내 계좌에서 1터치 청산';
-      } else els.coinHold.textContent = '아직 ' + cItem.name + ' 포지션 없음 · 1×가 가장 안전해요';
+      } else { els.coinHold.hidden = true; els.coinHold.textContent = ''; }
     }
   }
 
@@ -3271,14 +3352,8 @@
       '<span class="hl2"><span data-mlp-hpct class="' + pcls + '">' + fmtPct(pct) + '</span><span data-mlp-hpnl class="' + cls + '">' + fmtSignedWon(pnl) + '</span></span></button>';
   }
   function holdSummaryHtml() {
-    var s = totalSummary(), cls = toneCls(s.pnl), pcls = toneCls(s.pnlPct);
-    return '<div class="mlp-hsum">' +
-      '<span class="mlp-hsum-l"><em class="hlbl">총 평가손익</em>' +
-      '<b data-mlp-hsum class="' + cls + '">' + fmtSignedWon(s.pnl) + '</b>' +
-      '<em class="hpct ' + pcls + '" data-mlp-hsumpct>(' + fmtPct(s.pnlPct) + ')</em></span>' +
-      '<button type="button" class="mlp-hacct" data-mlp-htab="acct"><span data-mlp-hcnt>' + acc.positions.length + '종목</span> · 내 계좌' + HOLD_CHEV + '</button>' +
-      '</div>' +
-      '<div class="mlp-hchips" role="group" aria-label="내 보유 종목">' + acc.positions.map(holdChipHtml).join('') + '</div>';
+    /* v1.6.0 · 총 평가손익 중복 줄 삭제(내 계좌 탭에 그대로) — 보유종목 실시간 가로 스크롤 칩 바만 유지 */
+    return '<div class="mlp-hchips" role="group" aria-label="내 보유 종목">' + acc.positions.map(holdChipHtml).join('') + '</div>';
   }
   function updateHoldBar(force) {
     var el = document.getElementById('mlpHoldBar');
@@ -3290,25 +3365,6 @@
       else el.innerHTML = holdSummaryHtml();
     }
     if (!acc.positions.length) return;
-    /* 위 줄 · 종합 1줄 요약 — 실시간 틱마다 금액·수익률 갱신(빨강/파랑) */
-    var anyStale = false;
-    for (var si = 0; si < acc.positions.length; si++) { if (acc.positions[si].kind === 'coin' && coinStale(acc.positions[si].symId)) { anyStale = true; break; } }
-    var s = totalSummary(), scls = toneCls(s.pnl), spcls = toneCls(s.pnlPct);
-    var se = el.querySelector('[data-mlp-hsum]');
-    if (se) {
-      var stxt = anyStale ? '📡 시세 재연결 중…' : fmtSignedWon(s.pnl);
-      var scls2 = anyStale ? 'flat' : scls;
-      if (se.textContent !== stxt) se.textContent = stxt;
-      if (se.className !== scls2) se.className = scls2;
-    }
-    var spe = el.querySelector('[data-mlp-hsumpct]');
-    if (spe) {
-      var spt = anyStale ? '' : '(' + fmtPct(s.pnlPct) + ')';
-      if (spe.textContent !== spt) spe.textContent = spt;
-      if (!anyStale) { var spc = 'hpct ' + spcls; if (spe.className !== spc) spe.className = spc; }
-    }
-    var ce = el.querySelector('[data-mlp-hcnt]');
-    if (ce) { var ctxt = acc.positions.length + '종목'; if (ce.textContent !== ctxt) ce.textContent = ctxt; }
     var curSid = ui.tab === 'stock' ? ui.stockSymId : (ui.tab === 'coin' ? ui.coinSymId : '');
     for (var i = 0; i < acc.positions.length; i++) {
       var p = acc.positions[i];
@@ -3989,6 +4045,15 @@
       '<span class="sb">' + rankShortAsset(o.totalAsset) + '원 · ' + (o.trades || 0) + '회</span>' +
       '<span class="sb">' + (o.bestSymbol ? '주력 ' + esc(o.bestSymbol) : '주력 -') + '</span></div>';
   }
+  /* v1.6.0 · 빈 포디움 자리표시자 — 참가자가 0~2명이어도 절대 휑하지 않게(가짜 봇 데이터는 넣지 않는다) */
+  function rankPodEmptyHtml(rank) {
+    var md = rank === 1 ? '🥇' : (rank === 2 ? '🥈' : '🥉');
+    return '<div class="mlp-rk-pod p' + rank + ' empty" data-mlp-rk-pod="' + rank + '" data-empty="1">' +
+      '<span class="md">' + md + '</span>' +
+      '<span class="nm">' + rank + '위 대기</span>' +
+      '<span class="rt flat" style="opacity:.5">—</span>' +
+      '<span class="sb">👑 도전하기</span></div>';
+  }
   function renderRank() {
     if (!els.modal) return;
     var pane = document.getElementById('mlpPaneRank');
@@ -4017,19 +4082,29 @@
     }
     var top = RANK.top || [];
     var top3 = top.filter(function (o) { return o.rank <= 3; });
-    var rest = top.filter(function (o) { return o.rank > 3; });
+    var rest = top.filter(function (o) { return o.rank > 3 && o.rank <= 10; });   /* v1.6.0 · 4~10위만 노출 */
     var pod = document.getElementById('mlpRkPodium');
     if (pod) {
-      pod.setAttribute('data-n', String(Math.min(3, top3.length)));
-      pod.innerHTML = top3.map(function (o) { return rankPodHtml(o, !!(me && me.rank === o.rank)); }).join('');
+      /* v1.6.0 · 참가자가 적어도 1·2·3위 포디움을 빈 자리표시자로 꽉 채운다(실제 D1 유저 데이터만 · 가짜 봇 없음) */
+      var byRank = {};
+      top3.forEach(function (o) { byRank[o.rank] = o; });
+      var showPod = top.length > 0 || RANK.loadedOnce;
+      pod.setAttribute('data-n', showPod ? '3' : '0');
+      var podHtml = '';
+      if (showPod) {
+        for (var pr = 1; pr <= 3; pr++) podHtml += byRank[pr] ? rankPodHtml(byRank[pr], !!(me && me.rank === byRank[pr].rank)) : rankPodEmptyHtml(pr);
+      }
+      pod.innerHTML = podHtml;
     }
     var podHd = document.getElementById('mlpRkPodHd'), listHd = document.getElementById('mlpRkListHd');
-    if (podHd) podHd.hidden = top.length === 0;
-    if (listHd) listHd.hidden = top.length === 0;
+    var showPod2 = top.length > 0 || RANK.loadedOnce;
+    var showList = rest.length > 0;
+    if (podHd) podHd.hidden = !showPod2;
+    if (listHd) listHd.hidden = !showList;
     var listEl = document.getElementById('mlpRkList');
     if (listEl) {
       var html = rest.map(function (o) { return rankRowHtml(o, !!(me && me.rank === o.rank)); }).join('');
-      if (me && me.rank > 30) html += '<div class="mlp-rk-split"><b>내 순위</b><span>TOP 30 밖</span></div>' + rankRowHtml(me, true);
+      if (me && me.rank > 10) html += '<div class="mlp-rk-split"><b>내 순위</b><span>TOP 10 밖</span></div>' + rankRowHtml(me, true);
       listEl.innerHTML = html;
     }
     var msgEl = document.getElementById('mlpRkMsg');
@@ -4037,11 +4112,11 @@
       var msg = '';
       if (RANK.loading && !RANK.loadedOnce) msg = '랭킹을 불러오는 중…';
       else if (RANK.err && !RANK.loadedOnce) msg = RANK.err + '\n잠시 후 🏆 랭킹 탭을 다시 열어 주세요.';
-      else if (RANK.loadedOnce && top.length === 0) msg = '아직 이번 주 참가자가 없어요.\n첫 번째 🏆 주인공이 되어 보세요!';
+      else if (RANK.loadedOnce && top.length <= 3) msg = '👑 지금 바로 이번 주 첫 TOP 3에 도전해 보세요!';
       msgEl.hidden = !msg;
       msgEl.textContent = msg;
     }
-    /* TOP 3 안의 '나'는 포디움에, 4~30위 '나'는 리스트에, 30위 밖 '나'는 리스트 끝에 별도 행으로 표시된다 */
+    /* TOP 3 안의 '나'는 포디움에, 4~10위 '나'는 리스트에, 10위 밖 '나'는 리스트 끝에 별도 행으로 표시된다 */
   }
   function updateRankMeLive() {
     if (ui.tab !== 'rank') return;
@@ -4385,7 +4460,8 @@
         if (id === 'mlpCoinLong') { doCoinOpen('long'); return; }
         if (id === 'mlpCoinShort') { doCoinOpen('short'); return; }
         var ot = t.getAttribute('data-mlp-ot'); if (ot) { var og = t.closest('[data-mlp-otype]'); setOrderType(og ? og.getAttribute('data-mlp-otype') : 'stock', ot); return; }
-        var qp = t.getAttribute('data-mlp-qp'); if (qp !== null) { var qg = t.closest('[data-mlp-otype]'); applyLimitQuick(qg ? qg.getAttribute('data-mlp-otype') : 'stock', qp); return; }
+        var qp = t.getAttribute('data-mlp-qp'); if (qp !== null) { var qg = t.closest('[data-mlp-qkind]'); applyLimitQuick(qg ? qg.getAttribute('data-mlp-qkind') : 'stock', qp); return; }
+        var idxt = t.getAttribute('data-mlp-idxtoggle'); if (idxt) { toggleIndOpen(idxt); return; }
         var cn = t.getAttribute('data-mlp-cancel'); if (cn) { cancelPending(cn); return; }
         var htab = t.getAttribute('data-mlp-htab'); if (htab) { setTab(htab); return; }
         var hj = t.getAttribute('data-mlp-hjump'); if (hj) { jumpToSymbol(hj); return; }
@@ -4451,6 +4527,8 @@
     });
     ui.open = true; ui.shareOpen = false; els.share.hidden = true;
     ui.searchOpen = false; if (els.search) els.search.hidden = true;
+    /* v1.6.0 · 열 때는 지표·도구 툴바 접힘(타임프레임 1줄만 보이게) */
+    ui.indOpen = { stock: false, coin: false };
     /* v1.4.0 · 열 때는 항상 본문 맨 위 + 십자가 초기화 */
     if (els.body) els.body.scrollTop = 0;
     try { if (VIEWS.stock) { VIEWS.stock.hover = null; VIEWS.stock.crossTip = null; } if (VIEWS.coin) { VIEWS.coin.hover = null; VIEWS.coin.crossTip = null; } } catch (_) {}
@@ -4462,6 +4540,7 @@
     /* 현재 탭/종목 초기화 */
     if (!VIEWS.stock._ready) selectStock(ui.stockMarket === 'US' ? (ui.lastStock.US || 'nvda') : (ui.lastStock.KR || 'samsung'), true);
     setTab(ui.tab);
+    try { updateIndToggle(VIEWS.stock); updateIndToggle(VIEWS.coin); } catch (_) {}
     startFeeds();
     scheduleUiRefresh(true); updateLiveBadges();
     return window.MLPaperTrade;

@@ -18,8 +18,8 @@ import re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = "https://marketlive.kr"
-OG_IMG = "https://marketlive.kr/icons/og-share.png?v=4.12.48"
-VER = "4.12.48"
+OG_IMG = "https://marketlive.kr/icons/og-share.png?v=4.12.49"
+VER = "4.12.49"
 CTA_TEXT = "🚀 마켓라이브에서 실시간으로 열기 →"
 
 SLUGS = ["lotto", "kimp", "liquidation", "night-futures", "paper-trade", "heatmap"]
@@ -933,9 +933,9 @@ def build_page(slug, p):
 <link rel="canonical" href="{url}" />
 <link rel="alternate" hreflang="ko" href="{url}" />
 <link rel="alternate" hreflang="x-default" href="{url}" />
-<link rel="icon" href="/favicon.ico?v=4.12.48" sizes="any" />
-<link rel="icon" type="image/png" sizes="48x48" href="/icons/icon-48.png?v=4.12.48" />
-<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png?v=4.12.48" />
+<link rel="icon" href="/favicon.ico?v=4.12.49" sizes="any" />
+<link rel="icon" type="image/png" sizes="48x48" href="/icons/icon-48.png?v=4.12.49" />
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png?v=4.12.49" />
 <meta property="og:type" content="website" />
 <meta property="og:locale" content="ko_KR" />
 <meta property="og:site_name" content="마켓라이브" />
@@ -962,7 +962,7 @@ def build_page(slug, p):
 <a class="skip" href="#main">본문 바로가기</a>
 <header class="hd">
   <div class="wrap">
-    <a class="brand" href="/"><img src="/icons/icon-192.png?v=4.12.48" width="32" height="32" alt="마켓라이브 로고" /><span>마켓<i>라이브</i></span></a>
+    <a class="brand" href="/"><img src="/icons/icon-192.png?v=4.12.49" width="32" height="32" alt="마켓라이브 로고" /><span>마켓<i>라이브</i></span></a>
     <span class="tag">무료 도구</span>
     <nav aria-label="도구 메뉴">
       <a class="lnk" href="#tools">다른 도구</a>

@@ -3639,17 +3639,41 @@ const SECTORS_MAIN_MIN_US = 1e9;       /* 주요 섹터 기준: 거래대금 $1B
 const HEAT_SECTORS_N = 12;             /* 히트맵 섹터 수 (12 × 12 = 최대 144종목) */
 const HEAT_STOCKS_PER_SEC = 12;
 function nvSym(code) { return String(code || '').trim().replace(/\.(O|N|A|K|P)$/i, ''); }
-/* 장 상태별 캐시 TTL — 미장 정규장 45초 · 시간외 2분 · 마감 5분 · 주말 30분 / 국장 정규장 60초 · 그 밖 5분 · 주말 6시간 */
+/* ── v1.10.7 · 2트랙 히트맵 — 트랙 1(구조)은 길게, 트랙 2(가격·등락률 덧칠)는 5~10초로 짧게 ──
+   · 트랙 1 구조(12섹터·144종목·시총·한국어명): 국장 장중 15분 · 주말 6시간 · 그 밖 30분 / 미장 정규장 15분 · 시간외 30분 · 주말 6시간
+     (예전에는 45~60초마다 네이버를 ~13번 다시 긁어 무거웠다 → 네이버 무거운 호출 10분의 1 이하로 절감)
+   · 트랙 2 가격·등락률: 장중 8초(Edge Cache TTL) · 장외 60초 저전력 · 주말 5분 */
+const HEAT_STRUCT_OPEN_MS = 15 * 60e3;
+const HEAT_STRUCT_OFF_MS = 30 * 60e3;
+const HEAT_STRUCT_WEEKEND_MS = 6 * 3600e3;
+const HEAT_Q_LIVE_MS = 8e3;
+const HEAT_Q_OFF_MS = 60e3;
+const HEAT_Q_WEEKEND_MS = 300e3;
 function heatTtlMs(mkt) {
   if (mkt === 'kr') {
     const ph = marketPhase();
-    return ph === 'open' ? 60e3 : (ph === 'weekend' ? 6 * 3600e3 : 300e3);
+    if (ph === 'open') return HEAT_STRUCT_OPEN_MS;
+    return ph === 'weekend' ? HEAT_STRUCT_WEEKEND_MS : HEAT_STRUCT_OFF_MS;
   }
   const ny = nyParts();
   const s = usMarketPhase(ny);
-  if (s.session === 'regular') return 45e3;
-  if (s.open) return 120e3;
-  return (ny.dow === 0 || ny.dow === 6) ? 30 * 60e3 : 5 * 60e3;
+  if (s.session === 'regular') return HEAT_STRUCT_OPEN_MS;
+  if (ny.dow === 0 || ny.dow === 6) return HEAT_STRUCT_WEEKEND_MS;
+  return HEAT_STRUCT_OFF_MS;
+}
+/* 트랙 2 — 지금 '장중'인지(live: 8초) 와 권장 갱신 간격(ms) */
+function heatQuotePlan(mkt) {
+  if (mkt === 'kr') {
+    const ph = marketPhase();
+    if (ph === 'open') return { live: true, ttl: HEAT_Q_LIVE_MS, phase: ph };
+    if (ph === 'weekend') return { live: false, ttl: HEAT_Q_WEEKEND_MS, phase: ph };
+    return { live: false, ttl: HEAT_Q_OFF_MS, phase: ph };
+  }
+  const ny = nyParts();
+  const s = usMarketPhase(ny);
+  if (s.session === 'regular') return { live: true, ttl: HEAT_Q_LIVE_MS, phase: s.session };
+  if (!s.open && (ny.dow === 0 || ny.dow === 6)) return { live: false, ttl: HEAT_Q_WEEKEND_MS, phase: s.session };
+  return { live: false, ttl: HEAT_Q_OFF_MS, phase: s.session };
 }
 async function poolMap(arr, concurrency, fn) {
   const out = new Array(arr.length);
@@ -4028,6 +4052,57 @@ async function usHeatmapBuild() {
   const sectors = rs.filter((s) => s && s.stocks && s.stocks.length);
   let count = 0; for (const s of sectors) count += s.stocks.length;
   return { ok: sectors.length > 0, src: 'naver', ts: Date.now(), market: 'us', sectors, count, phase: usMarketPhase(nyParts()).phase };
+}
+
+/* ── v1.10.7 · 🗺️ 히트맵 트랙 2 — 가벼운 가격·등락률 덧칠 (/heatmap/quotes/{kr|us}) ───────────
+   구조(섹터·종목·시총·한국어명)는 트랙 1(/heatmap/{mkt}, 15분 캐시) 그대로 두고,
+   여기서는 현재가·등락률만 한 번의 배치 호출로 가볍게 덧칠한다(Edge Cache 8초 · KV 0).
+   · 국장: polling.finance.naver.com/api/realtime/domestic/stock/{코드,코드,…} — 144종목 1회(~1초)
+   · 미장: quote.cnbc.com restQuote — 137심볼 1회(~0.3초) · change_pct는 "-4.60%" 문자열
+   · 응답 quotes: { 코드: [현재가, 등락률%] } — 144종목 약 4KB. */
+async function heatQuotesBuild(mkt, struct) {
+  const codes = [], seen = new Set();
+  for (const s of ((struct && struct.sectors) || [])) {
+    for (const x of (s.stocks || [])) {
+      const c = String(x && x.code || '').trim();
+      if (c && !seen.has(c)) { seen.add(c); codes.push(c); }
+    }
+  }
+  if (!codes.length) return { ok: false, error: 'no structure', quotes: {} };
+  const quotes = {};
+  if (mkt === 'kr') {
+    const url = 'https://polling.finance.naver.com/api/realtime/domestic/stock/' + codes.join(',');
+    const r = await fetch(url, { headers: { 'user-agent': NAVER_UA, accept: 'application/json', referer: 'https://m.stock.naver.com/' } });
+    if (!r.ok) throw new Error('naver polling ' + r.status);
+    const j = await r.json();
+    for (const d of ((j && j.datas) || [])) {
+      const code = String(d.itemCode || '').trim();
+      if (!code) continue;
+      const p = num(d.closePrice != null ? d.closePrice : d.closePriceRaw);
+      if (!(p > 0)) continue;
+      let pc = Math.abs(num(d.fluctuationsRatio != null ? d.fluctuationsRatio : d.fluctuationsRatioRaw));
+      const cmp = String((d.compareToPreviousPrice && d.compareToPreviousPrice.code) || '');
+      if (cmp === '4' || cmp === '5') pc = -pc;       /* 4·5=하락 · 3=보합 · 1·2=상승 */
+      else if (cmp === '3') pc = 0;
+      quotes[code] = [p, pc];
+    }
+    return { ok: Object.keys(quotes).length > 0, src: 'naver-polling', quotes };
+  }
+  const url = 'https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=' +
+    encodeURIComponent(codes.join('|')) + '&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&events=1';
+  const r = await fetch(url, { headers: { 'user-agent': NAVER_UA, accept: 'application/json' } });
+  if (!r.ok) throw new Error('cnbc ' + r.status);
+  const j = await r.json();
+  const raw = j && j.FormattedQuoteResult && j.FormattedQuoteResult.FormattedQuote;
+  const list = Array.isArray(raw) ? raw : (raw ? [raw] : []);
+  for (const q of list) {
+    if (!q || q.code !== 0) continue;
+    const p = num(q.last);
+    if (!(p > 0)) continue;
+    const pc = num(String(q.change_pct == null ? '' : q.change_pct).replace('%', ''));
+    quotes[String(q.symbol || '').trim()] = [p, pc];
+  }
+  return { ok: Object.keys(quotes).length > 0, src: 'cnbc', quotes };
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -9288,9 +9363,9 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders() });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.10.6', site: '4.12.48', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.10.7', site: '4.12.49', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           kv: !!env.KIS_KV, d1: !!env.DB, ai: !!env.AI, aiModel: AI_OK_MODEL || '', aiPromptVer: AI_PROMPT_VER, gemini: geminiKeys(env).length, plazaAdmin: !!env.PLAZA_ADMIN_PIN,
-          feats: ['hangang', 'lotto', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'ranking/us', 'sectors/kr', 'sectors/us', 'sectors/stocks', 'heatmap/kr', 'heatmap/us', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'translate', 'ai/chat', 'ai/search', 'weather/kr', 'share', 'report/daily', 'report/live', 'report/list', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'investing/calendar', 'investing/futures', 'investing/candles', 'kis/trend/market', 'kis/trend/stock', 'nxt/market', 'turnover/daily', 'krx/close', 'short/root', 'short/top', 'short/stock', 'supply/top', 'themes/kr', 'themes/kr/{no}', 'paper/rank'],
+          feats: ['hangang', 'lotto', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'ranking/us', 'sectors/kr', 'sectors/us', 'sectors/stocks', 'heatmap/kr', 'heatmap/us', 'heatmap/quotes', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'translate', 'ai/chat', 'ai/search', 'weather/kr', 'share', 'report/daily', 'report/live', 'report/list', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'investing/calendar', 'investing/futures', 'investing/candles', 'kis/trend/market', 'kis/trend/stock', 'nxt/market', 'turnover/daily', 'krx/close', 'short/root', 'short/top', 'short/stock', 'supply/top', 'themes/kr', 'themes/kr/{no}', 'paper/rank'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
           keyHint: String(env.KIS_APP_KEY || '').slice(-2), night: nightNow(), t: new Date().toISOString() });
       }
@@ -10001,11 +10076,12 @@ export default {
         return jbody(d || { ok: false, no, stocks: [] }, (d && d.ok) ? 200 : 404, { 'cache-control': 'public, max-age=' + (d && d.ok ? Math.max(5, Math.round(ttl / 1000)) : 15) });
       }
 
-      /* ── v1.9.30 (site 4.12.25) · 국장·미장 세부 히트맵 : /heatmap/kr · /heatmap/us (12섹터 × 최대 12종목) ── */
+      /* ── v1.9.30 (site 4.12.25) · 국장·미장 세부 히트맵 : /heatmap/kr · /heatmap/us (12섹터 × 최대 12종목)
+         v1.10.7 · 2트랙 — 구조(트랙 1) 캐시를 장중 15분 · 주말 6시간으로 늘리고, 가격·등락률은 /heatmap/quotes/{mkt}로 8초마다 덧칠 */
       if (p === '/heatmap/kr' || p === '/heatmap/us') {
         const mkt = p === '/heatmap/kr' ? 'kr' : 'us';
         const ttl = heatTtlMs(mkt);
-        const d = await cachedJSON('heatmap_' + mkt + '_v1', ttl, async () => {
+        const d = await cachedJSON('heatmap_' + mkt + '_v2', ttl, async () => {
           try {
             const out = mkt === 'kr' ? await krHeatmapBuild() : await usHeatmapBuild();
             if (out && out.ok) { try { await edgePutJson('heatmap_' + mkt + '_bak_v1', out, 86400); } catch (_) {} }
@@ -10019,7 +10095,35 @@ export default {
             return { ok: false, src: 'none', ts: Date.now(), market: mkt, sectors: [], count: 0, note: msg };
           }
         });
-        return jbody(d, 200, { 'cache-control': 'public, max-age=' + (d && d.ok ? Math.max(5, Math.round(ttl / 1000)) : 5) });
+        const out = d ? Object.assign({}, d, { track: 1, structTtlMs: ttl }) : d;
+        return jbody(out, 200, { 'cache-control': 'public, max-age=' + (d && d.ok ? Math.max(5, Math.round(Math.min(ttl, 300000) / 1000)) : 5) });
+      }
+
+      /* ── v1.10.7 · 🗺️ 히트맵 트랙 2 — 가격·등락률 덧칠 (/heatmap/quotes/kr · /heatmap/quotes/us)
+         Edge Cache 8초(장중) / 60초(장외) / 300초(주말) · KV 0 · 무거운 구조 캐시(heatmap_{mkt}_v2) 재사용 */
+      if (p === '/heatmap/quotes/kr' || p === '/heatmap/quotes/us') {
+        const mkt = p === '/heatmap/quotes/kr' ? 'kr' : 'us';
+        const plan = heatQuotePlan(mkt);
+        const struct = await cachedJSON('heatmap_' + mkt + '_v2', heatTtlMs(mkt), async () => {
+          try {
+            const out = mkt === 'kr' ? await krHeatmapBuild() : await usHeatmapBuild();
+            if (out && out.ok) { try { await edgePutJson('heatmap_' + mkt + '_bak_v1', out, 86400); } catch (_) {} }
+            return out;
+          } catch (e) {
+            const bak = await edgeGetJsonAny('heatmap_' + mkt + '_bak_v1');
+            return (bak && bak.ok) ? Object.assign({}, bak, { stale: true }) : { ok: false, sectors: [] };
+          }
+        });
+        const q = await cachedJSON('heatmap_quotes_' + mkt + '_v1', plan.ttl, async () => {
+          try {
+            const out = await heatQuotesBuild(mkt, struct);
+            return out && out.ok ? Object.assign(out, { ok: true, market: mkt, ts: Date.now(), track: 2, live: plan.live, phase: plan.phase, ttl: plan.ttl }) : out;
+          } catch (e) {
+            return { ok: false, market: mkt, ts: Date.now(), error: String((e && e.message) || e).slice(0, 120), quotes: {} };
+          }
+        });
+        if (q && q.ok) return jbody(q, 200, { 'cache-control': 'public, max-age=' + Math.max(4, Math.round(plan.ttl / 1000)) });
+        return jbody(q || { ok: false, quotes: {} }, 503, { 'cache-control': 'no-store' });
       }
 
       /* ── v1.9.28 · KRX 정규장 종가 — /krx/close?codes=005930,000660 ──

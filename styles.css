@@ -3577,3 +3577,163 @@ main{
 .trsum-note{ margin-top:2px; }
 /* 뉴스 랭킹 건수 의미(이슈 N건 · 기사 M건) */
 .nrk-cnt{ margin-left:6px; font-size:10px; font-weight:700; color:var(--tx-3,#8b95a7); white-space:nowrap; }
+
+/* ══════════════════════════════════════════════════════════════════════════════════
+   v4.12.49 · 📱📖🖥️ 홈 3단계 반응형 대시보드 — 폰(1열 ~639) · 폴드·태블릿(2열 640~1099) · PC 와이드(3열 1100~, 최대 1440px)
+   · 폰은 기존 1열 그대로 (터치 최적화) — 아래 규칙은 ≥640px 에서만 적용
+   · 폴드·태블릿: 좌우 14px 패딩만 두고 max-width:100%로 해제, 정통 2열 짝 배치
+   · PC: 컨테이너 1440px · 시황 리포트(2칸)+AI 루나(1칸) · 글로벌 마켓(3칸 풀폭) · 그 아래 3열 대시보드
+   ══════════════════════════════════════════════════════════════════════════════════ */
+/* 🗺️ 히트맵 슬림 배지 — LIVE · 8초 자동 */
+.heat-time.live{ color:#7ee0a0; font-weight:800; }
+:root[data-theme="light"] .heat-time.live{ color:#15803d; }
+
+/* ── 1) 폴드·태블릿 (640px ~ 1099px) : 2열 ── */
+@media (min-width:640px) and (max-width:1099px){
+  body{ max-width:100%; }
+  .hdr-in{ padding:0 14px; }
+  .instb{ margin:12px 14px 0; }
+  .hjump{ padding:6px 14px; }
+  .hjump-track{ max-width:100%; }
+  #view-home{ padding:0 0 18px; }
+  #view-home > .hm-floor{ padding:0 14px; margin:8px 0 0; }
+  #homeTicker{ margin-top:10px; }
+  .site-foot{ margin:16px 14px 6px; }
+  /* 1층 — 시황 리포트 | AI 증시비서 루나 2열 나란히, 24H(승격 시) · 글로벌 마켓 풀폭 */
+  #view-home #v480HomeTopSlot{
+    display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px 14px;
+    align-items:start; padding:12px 14px 0; max-width:none;
+  }
+  #view-home #v480HomeTopSlot > :only-child{ grid-column:1 / -1; }
+  #view-home #v480HomeTopSlot > .w483-banner{ margin:0; display:flex; flex-direction:column; padding:14px 15px 12px; }
+  #view-home #v480HomeTopSlot > .w483-banner .w483-bn-t{ font-size:15px; }
+  #view-home > #hOvWrap.ovwrap{ padding:12px 14px 0; }
+  .home{
+    display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px 14px;
+    padding:14px 14px 4px; align-items:start; max-width:none; margin:0;
+  }
+  .home > .hm-sec{ display:flex; flex-direction:column; margin:0; min-width:0; }
+  .home > .hm-sec > .hlist, .home > .hm-sec > .qgrid,
+  .home > .hm-sec > .trcard, .home > .hm-sec > .sg{ flex:0 0 auto; }
+  .home > .hm-floor{ grid-column:1 / -1; margin:6px 2px 0; }
+  .home > #hMktSec{ grid-column:1 / -1; grid-row:1; }
+  .home > #hmFloor2{ grid-row:2; }
+  .home > #hWatchSec{ grid-column:1; grid-row:3; }
+  .home > #hTrendSec{ grid-column:2; grid-row:3; }
+  .home > #v480HomeBottomSlot{
+    grid-column:1 / -1; grid-row:4; display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,1.05fr); gap:12px 14px; align-items:start;
+  }
+  .home > #v480HomeBottomSlot > .w480-rank{ grid-column:1; grid-row:1; }
+  .home > #v480HomeBottomSlot > .w480-ss{ grid-column:2; grid-row:1; }
+  .home > #hShortSec{ grid-column:1; grid-row:5; }
+  .home > #hSentSec{ grid-column:2; grid-row:5; align-self:stretch; }
+  .home > #hSentSec > .sg{ flex:1 1 auto; }
+  .home > #hmFloor3{ grid-row:6; }
+  .home > #hNewsSec{ grid-column:1; grid-row:7; }
+  .home > #hCalSec{ grid-column:2; grid-row:7; }
+  .home > #hmFloor4{ grid-row:8; }
+  .home > #hOvWrap{ grid-column:1 / -1; grid-row:9; padding:0; }
+  .home > #v480HomeFunSlot{ grid-column:1 / -1; grid-row:10; }
+  .home > #v480HomeFunSlot .w480-funs{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px 14px; align-items:stretch; }
+  .home > #v480HomeFunSlot .w480-liqlink{ height:100%; }
+  .home > .hfine{ grid-column:1 / -1; grid-row:11; margin:0; }
+  /* 글로벌 마켓 지수 카드 — 2열 풀폭에선 4열 */
+  #hMktSec .qgrid{ grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; }
+  #hMktSec .qc{ padding:12px 13px 11px; }
+  .home .hrow{ padding:12px 13px; }
+  .home .hlist{ border-radius:14px; }
+  /* 루나 카드 — 우측 빈 공간에 추천 질문 칩 + 입력창 배치 */
+  #view-home #v480HomeTopSlot .w480-ai{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.05fr); column-gap:10px; row-gap:6px; align-items:start; }
+  #view-home #v480HomeTopSlot .w480-ai > .w480-hd{ grid-column:1 / -1; }
+  #view-home #v480HomeTopSlot .w480-ai > .w480-ai-luna{ grid-column:1; grid-row:2 / span 2; margin:8px 0 0; gap:8px; }
+  #view-home #v480HomeTopSlot .w480-ai .w480-ai-lv{ width:60px; height:106px; }
+  #view-home #v480HomeTopSlot .w480-ai .w480-ai-lname{ font-size:12.5px; }
+  #view-home #v480HomeTopSlot .w480-ai .w480-ai-lsub{ font-size:10px; }
+  #view-home #v480HomeTopSlot .w480-ai .w480-ai-lpick{ max-width:100%; overflow:hidden; }
+  #view-home #v480HomeTopSlot .w480-ai .w480-ai-lpb{ padding:0 4px; font-size:9px; gap:0; }
+  #view-home #v480HomeTopSlot .w480-ai .w480-ai-lpick{ gap:0; padding:1.5px; }
+  #view-home #v480HomeTopSlot .w480-ai .w480-ai-luna{ padding:6px 6px; }
+  #view-home #v480HomeTopSlot .w480-ai > .w480-chips{ grid-column:2; grid-row:2; flex-wrap:wrap; overflow:visible; margin:8px 0 0; padding:0; align-self:end; }
+  #view-home #v480HomeTopSlot .w480-ai > .w480-form{ grid-column:2; grid-row:3; align-self:start; }
+  #view-home #v480HomeTopSlot .w480-ai > .w480-log{ grid-column:1 / -1; grid-row:4; }
+  #view-home #v480HomeTopSlot .w480-ai .w480-ai-ltip{ display:none; }
+  #view-home #v480HomeTopSlot .w480-ai .w480-chips > .w480-chip:nth-child(n+4){ display:none; }
+}
+
+/* ── 2) PC 와이드 (1100px ~) : 3열 대시보드 · 컨테이너 최대 1440px ── */
+@media (min-width:1100px){
+  body{ max-width:1440px; }
+  .hdr-in{ padding:0 24px; }
+  #view-home{ padding:0 0 24px; }
+  .instb{ margin:16px 24px 0; }
+  #view-home > .hm-floor{ margin:2px 24px 0; padding:0; }
+  #view-home #v480HomeTopSlot{
+    display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:16px 18px;
+    align-items:start; padding:16px 24px 0; max-width:1440px; margin:0 auto;
+  }
+  #view-home #v480HomeTopSlot > :only-child{ grid-column:1 / -1; }
+  #view-home #v480HomeTopSlot > .w483-banner{ margin:0; display:flex; flex-direction:column; padding:18px 20px 15px; }
+  #homeTicker{ margin-top:14px; }
+  #view-home > #hOvWrap.ovwrap{ max-width:1440px; margin:0 auto; }
+  .home{
+    display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:16px 18px;
+    padding:18px 24px 4px; align-items:start; max-width:1440px; margin:0 auto;
+  }
+  .home > .hm-sec{ display:flex; flex-direction:column; margin:0; min-width:0; }
+  .home > .hm-sec > .hlist, .home > .hm-sec > .qgrid,
+  .home > .hm-sec > .trcard, .home > .hm-sec > .sg{ flex:0 0 auto; }
+  .home > .hm-floor{ grid-column:1 / -1; margin:8px 2px 0; }
+  .home > #hMktSec{ grid-column:1 / -1; grid-row:1; }
+  .home > #hmFloor2{ grid-row:2; }
+  .home > #hWatchSec{ grid-column:1; grid-row:3; }
+  .home > #hTrendSec{ grid-column:2; grid-row:3; }
+  .home > #hSentSec{ grid-column:3; grid-row:3; align-self:stretch; }
+  .home > #hSentSec > .sg{ flex:1 1 auto; }
+  .home > #v480HomeBottomSlot{ display:contents; }
+  .home > #v480HomeBottomSlot > .w480-rank{ grid-column:1; grid-row:4; }
+  .home > #v480HomeBottomSlot > .w480-ss{ grid-column:2; grid-row:4; }
+  .home > #hShortSec{ grid-column:3; grid-row:4; }
+  .home > #hmFloor3{ grid-row:5; }
+  .home > #hNewsSec{ grid-column:1; grid-row:6; }
+  .home > #hCalSec{ grid-column:2; grid-row:6; }
+  .home > #v480HomeFunSlot{ grid-column:3; grid-row:6; }
+  .home > #v480HomeFunSlot .w480-funs{ display:flex; flex-direction:column; gap:12px; }
+  .home > #v480HomeFunSlot .w480-liqlink{ height:auto; }
+  .home > #hmFloor4{ grid-row:7; }
+  .home > #hOvWrap{ grid-column:1 / -1; grid-row:8; padding:0; }
+  .home > .hfine{ grid-column:1 / -1; grid-row:9; margin:0; }
+  /* 24H 가 1층 상단으로 승격된 시간대엔 4층 소제목이 빈 껍데기가 되므로 숨긴다 (김프·청산맵은 3층 속보|일정 옆 3번째 열) */
+  #view-home.ovprom #hmFloor4{ display:none; }
+  /* 글로벌 마켓 지수 카드 — 3칸 풀폭 5열 */
+  #hMktSec .qgrid{ grid-template-columns:repeat(5, minmax(0,1fr)); gap:10px; }
+  #hMktSec .qc{ padding:13px 14px 12px; border-radius:14px; }
+  #hMktSec .hm-h b, #hSentSec .hm-h b, #hTrendSec .hm-h b,
+  #hWatchSec .hm-h b, #hCalSec .hm-h b, #hNewsSec .hm-h b{ font-size:14.5px; }
+  #hSentSec .sg.hm-sg{ gap:10px; }
+  #hSentSec .sg-item{ padding:12px 14px 10px; }
+  #hTrendSec .trcard{ gap:10px; }
+  #hTrendSec .trm{ padding:12px 14px; }
+  #hTrendSec .trgraph canvas{ height:140px; }
+  #hTrendSec .trbig b{ font-size:17px; }
+  .home .hrow{ padding:13px 14px; }
+  .home .hrow:hover{ background:var(--card-2); }
+  .home .hrow .h-nm{ font-size:13.5px; }
+  .home .hlist{ border-radius:14px; }
+  /* 루나 카드 — 1칸(≈450px) 안 우측 빈 공간에 추천 질문 칩 + 입력창 */
+  #view-home #v480HomeTopSlot .w480-ai{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.05fr); column-gap:12px; row-gap:6px; align-items:start; }
+  #view-home #v480HomeTopSlot .w480-ai > .w480-hd{ grid-column:1 / -1; }
+  #view-home #v480HomeTopSlot .w480-ai > .w480-ai-luna{ grid-column:1; grid-row:2 / span 2; margin:8px 0 0; gap:9px; }
+  #view-home #v480HomeTopSlot .w480-ai .w480-ai-lv{ width:72px; height:128px; }
+  #view-home #v480HomeTopSlot .w480-ai .w480-ai-lsub{ font-size:10.5px; }
+  #view-home #v480HomeTopSlot .w480-ai .w480-ai-lpick{ max-width:100%; overflow:hidden; }
+  #view-home #v480HomeTopSlot .w480-ai .w480-ai-lpb{ padding:0 4px; font-size:9px; gap:0; }
+  #view-home #v480HomeTopSlot .w480-ai .w480-ai-lpick{ gap:0; padding:1.5px; }
+  #view-home #v480HomeTopSlot .w480-ai .w480-ai-luna{ padding:6px 6px; }
+  #view-home #v480HomeTopSlot .w480-ai > .w480-chips{ grid-column:2; grid-row:2; flex-wrap:wrap; overflow:visible; margin:8px 0 0; padding:0; align-self:end; }
+  #view-home #v480HomeTopSlot .w480-ai > .w480-form{ grid-column:2; grid-row:3; align-self:start; }
+  #view-home #v480HomeTopSlot .w480-ai > .w480-log{ grid-column:1 / -1; grid-row:4; }
+  #view-home #v480HomeTopSlot .w480-ai .w480-ai-ltip{ display:none; }
+  #view-home #v480HomeTopSlot .w480-ai .w480-chips > .w480-chip:nth-child(n+6){ display:none; }
+  #view-home #v480HomeTopSlot .w480-ai .w480-chips{ overflow:visible; }
+}

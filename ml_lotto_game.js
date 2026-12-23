@@ -1113,6 +1113,8 @@
   var mod = { gmul: 1, wallRest: 0.6, ballRest: 0.86, wallSpark: 0, sparkColor: '245,196,81', dropColor: null, noSpark: false };
   var shakeMag = 0, tilt = 0, tiltVel = 0, flashA = 0, flashCol = '255,255,255';
   var heat = 0, combo = 0, lastActAt = 0, lastMixId = '', boilT = 0;
+  /* v4.12.49 · 게이지(과열·기운) 차감 타이밍 — 추첨 중에는 깎지 않고, 모든 공이 나오고 결과가 공개된 직후 beginGaugeDrain() 으로 0.42초 부드럽게 감소 */
+  var gaugeDrain = null;   /* { from, t, dur } */
   var gradCache = {};
   var GFX = {};                       /* 레이아웃 시점 정적 그라디언트 캐시 */
   var tSec = 0, fanAngle = 0, fanSpeed = 0.10;   /* 에어 블레이드 회전 · 점멸 시계 */
@@ -1496,7 +1498,16 @@
     else if (flights.length) fanTarget = 0.74;
     fanSpeed += (fanTarget - fanSpeed) * Math.min(1, dt * 5.5);
     fanAngle += dt * (1.2 + fanSpeed * 19);
-    heat = Math.max(0, heat - 13 * dt);
+    /* v4.12.49 · 🔥 과열/기운 게이지 — 추첨 중(ui.busy)에는 깎지 않는다. 결과 공개 직후 0.42초 smoothstep 감소 후 0 */
+    if (gaugeDrain) {
+      gaugeDrain.t += dt;
+      var gdk = Math.min(1, gaugeDrain.t / gaugeDrain.dur);
+      var gde = gdk * gdk * (3 - 2 * gdk);
+      heat = Math.max(0, gaugeDrain.from * (1 - gde));
+      if (gdk >= 1) { heat = 0; gaugeDrain = null; }
+    } else if (!ui.busy) {
+      heat = Math.max(0, heat - 13 * dt);
+    }
     shakeMag *= Math.exp(-6.5 * dt); if (shakeMag < 0.08) shakeMag = 0;
     flashA *= Math.exp(-8.5 * dt); if (flashA < 0.004) flashA = 0;
     tiltVel += (-90 * tilt - 10 * tiltVel) * dt; tilt += tiltVel * dt;
@@ -3461,7 +3472,8 @@
     var count = sets.length;
     ui.busy = true; ui.skip = false; ui.sets = sets; ui.count = count; ui.drawn = 0;
     ui.ts = Date.now();
-    ui.aura = null; renderAura();
+    /* v4.12.49 · 기운 배지·게이지 초기화를 추첨 시작 → 추첨 완료 직후(finishDraw)로 이동 — 뽑는 도중에 게이지가 빠지지 않는다 */
+    gaugeDrain = null;
     clearTray();
     els.res.hidden = true; els.games.innerHTML = '';
     if (ui.tab !== 'draw') switchTab('draw');
@@ -3500,6 +3512,11 @@
     }
     finishDraw(ui.skip);
   }
+  function beginGaugeDrain() {
+    /* v4.12.49 · 마지막 공 낙하·결과 세트 확정 뒤 ~0.42초 부드러운 감소 + 기운 배지 소진 */
+    gaugeDrain = { from: Math.max(0, heat), t: 0, dur: 0.42 };
+    if (ui.aura) { ui.aura = null; renderAura(); }
+  }
   function finishDraw(skipped) {
     if (flights.length) {
       for (var i = flights.length - 1; i >= 0; i--) {
@@ -3515,6 +3532,8 @@
     els.resSub.textContent = ui.sets.length + '게임 · ' + kstShort(ui.ts) + (ui.sets[0].bonus ? ' · 보너스 포함' : '');
     ui.busy = false; ui.skip = false; ui.drawn = ui.sets.length;
     syncDrawBtn(); syncOptionsUI();
+    /* v4.12.49 · 결과 공개 직후에만 게이지 차감 시작(추첨 도중 차감 금지) */
+    beginGaugeDrain();
     if (!ui.closing && ui.open) {
       sndFanfare();
       try { if (state.sound && navigator.vibrate) navigator.vibrate([12, 30, 16]); } catch (_) {}
@@ -3529,7 +3548,13 @@
     var count = (countOverride === 1 || countOverride === 5 || countOverride === 10) ? countOverride : state.opts.count;
     var sets = genSets(count, state.opts);
     lunaSay(hostDef(hostNow).start, 1400);
-    runDraw(sets);
+    /* v4.12.49 · 추첨 중 오류·중단 시에도 게이지는 날아가지 않는다(beginGaugeDrain 은 finishDraw 에서만) */
+    Promise.resolve(runDraw(sets)).catch(function () {
+      try {
+        ui.busy = false; ui.skip = false;
+        syncDrawBtn(); syncOptionsUI();
+      } catch (_) {}
+    });
     return sets;
   }
 
@@ -4625,7 +4650,7 @@
       var c = (count === 1 || count === 5 || count === 10) ? count : state.opts.count;
       var o = opts ? sanitizeOpts(Object.assign({}, state.opts, opts)) : state.opts;
       var sets = genSets(c, o);
-      runDraw(sets);
+      Promise.resolve(runDraw(sets)).catch(function () { try { ui.busy = false; ui.skip = false; syncDrawBtn(); syncOptionsUI(); } catch (_) {} });
       return sets;
     },
     buildCardCanvas: function (sets, ts) { return buildCardCanvas(sets, ts); },
@@ -4658,6 +4683,8 @@
       kstStamp: kstStamp,
       state: function () { return state; },
       ui: function () { return ui; },
+      heat: function () { return heat; },
+      gaugeDrain: function () { return gaugeDrain; },
       hostcut: function () { return HOSTCUT; }
     }
   };
