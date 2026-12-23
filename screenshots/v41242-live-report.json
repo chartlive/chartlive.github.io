@@ -1,0 +1,106 @@
+{
+ "tag": "live",
+ "ts": "2026-12-23 15:48:00",
+ "errs": [],
+ "home": {
+  "src": "assets/luna-seamless.mp4?v=4.12.42b",
+  "poster": "assets/luna-poster.webp?v=4.12.42b",
+  "rs": 4,
+  "t": 6.3754,
+  "loop": true,
+  "w": 480,
+  "h": 854,
+  "vis": true,
+  "host": "luna"
+ },
+ "home2": {
+  "src": "assets/leo-seamless.mp4?v=4.12.42b",
+  "poster": "assets/leo-poster.webp?v=4.12.42b",
+  "w": 480,
+  "h": 854
+ },
+ "coin": {
+  "scroll": 0,
+  "chips": 5,
+  "lev": 6,
+  "quote": "비트코인 BTC 업비트 KRW 1× 63,820,000원 -1.50% 업비트 원화 기준 · 24시간 · 실시간 체결 🔍 종목 검색",
+  "search": true,
+  "tf": 10,
+  "sum": "증거금 25,000,000원 · 1배 · 총 25,000,000원어치 베팅",
+  "live": "연결 중…",
+  "chart": {
+   "n": 200,
+   "src": "업비트 캔들 · 1분",
+   "demo": false,
+   "stale": false,
+   "err": ""
+  },
+  "h": 298,
+  "vw": 390,
+  "ov": 0,
+  "ver": "1.4.0",
+  "tfTxts": [
+   "1분",
+   "5분",
+   "15분",
+   "1시간",
+   "2시간",
+   "4시간",
+   "일봉",
+   "주봉",
+   "월봉",
+   "년봉"
+  ]
+ },
+ "px": {
+  "inRange": true,
+  "gold": 302,
+  "y": 130,
+  "tf": "1d",
+  "n": 200,
+  "src": "업비트 캔들 · 일봉",
+  "p": 63820000,
+  "minP": 52753750,
+  "maxP": 117096250,
+  "dpr": 2
+ },
+ "cross": {
+  "hover": {
+   "x": 175,
+   "y": 85
+  },
+  "tip": {
+   "x": 48.125,
+   "y": 40,
+   "w": 118,
+   "h": 90
+  },
+  "cp": 63759000,
+  "val": "63759000",
+  "rowHidden": false,
+  "sum": "지정가 63,759,000원에 증거금 25,000,000원 주문 대기 · 도달 시 자동 체결",
+  "otype": {
+   "stock": "market",
+   "coin": "limit"
+  }
+ },
+ "lot": {
+  "src": "https://marketlive.kr/assets/luna-lotto-cutout.mp4?v=4.12.42b",
+  "poster": null,
+  "w": 1152,
+  "h": 1024
+ },
+ "bubble": {
+  "bx": 107,
+  "by": 214,
+  "bw": 85,
+  "bh": 24,
+  "lx": 20,
+  "ly": 214,
+  "dir": "row"
+ },
+ "pass": 31,
+ "fail": 0,
+ "failed": [],
+ "notes": []
+}
