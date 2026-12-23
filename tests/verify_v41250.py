@@ -610,18 +610,39 @@ async def live_checks():
         await pg.evaluate("() => { try { setNav('home'); } catch(_){} }")
         await pg.wait_for_timeout(600)
         await hide_flash(pg)
-        # 종목 상세 차트
+        # 종목 상세 차트 — 1분봉 + 매물대(POC) 켜고 라벨이 우측 가격축에만 그려지는지 라이브 계측 + 스크린샷
+        await pg.evaluate("""() => { window.__ft = []; const orig = CanvasRenderingContext2D.prototype.fillText;
+          CanvasRenderingContext2D.prototype.fillText = function(t, x, y) { try { if (String(t).startsWith('POC') || String(t).startsWith('전일 ')) window.__ft.push({t: String(t), x: Math.round(x), y: Math.round(y), w: this.canvas.clientWidth || this.canvas.width}); } catch(_){} return orig.apply(this, arguments); }; }""")
         try:
             await pg.click('.tabbar [data-nav="market"]', timeout=3000)
-            await pg.wait_for_timeout(600)
+            await pg.wait_for_timeout(700)
+            try: await pg.click('#list [data-tab="stk"]', timeout=2000)
+            except Exception: pass
+            await pg.wait_for_timeout(800)
             await pg.click('#list .row[data-id]', timeout=3000)
         except Exception:
             pass
-        await pg.wait_for_timeout(2200)
-        ce = await pg.query_selector("#sheet .chart-wrap, #sheet canvas, #chartWrap")
+        await wait_for(pg, "() => { const s0 = document.getElementById('sheet'); return !!(s0 && !s0.hidden); }", tries=20, gap=250)
+        await pg.wait_for_timeout(1000)
+        try: await pg.select_option("#tfSel", "1m", timeout=3000)
+        except Exception:
+            try: await pg.click("#periods [data-r='1m']", timeout=2000)
+            except Exception: pass
+        await pg.wait_for_timeout(900)
+        try: await pg.click('#chartInd [data-ind="profile"]', timeout=2500)
+        except Exception: pass
+        await pg.wait_for_timeout(2800)
+        try: await pg.evaluate("() => { const c = document.querySelector('#sheet #chartWrap, #sheet canvas'); if (c) c.scrollIntoView({block:'center'}); }")
+        except Exception: pass
+        await pg.wait_for_timeout(900)
+        ftl = await pg.evaluate("() => window.__ft || []")
+        inplotl = [f for f in ftl if f["x"] <= f["w"] * 0.5]
+        ce = await pg.query_selector("#sheet #chartWrap, #sheet canvas, #chartWrap")
         if ce:
             try: await ce.screenshot(path=os.path.join(OUT, "v41250-live-chart-labels.png"))
             except Exception: pass
+        check("[live] 차트 POC·전일 라벨 — 우측 가격축 배지에만(캔들 영역 x≤50% 기록 0)",
+              len(ftl) >= 1 and len(inplotl) == 0, {"n": len(ftl), "inPlot": len(inplotl), "sample": ftl[:2]})
         check("[live] JS 예외 0 · 네트워크 4xx/5xx 0", len(errs) == 0 and len(bad) == 0, {"errs": errs[:3], "bad": bad[:4]})
         await b.close()
 
