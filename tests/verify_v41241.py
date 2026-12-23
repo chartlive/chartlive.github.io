@@ -96,6 +96,21 @@ def static_checks():
     check("en/ja/zh 랜딩 ?v=4.12.41", all("4.12.41" in read(p) and "4.12.40" not in read(p) for p in ("en/index.html", "ja/index.html", "zh/index.html")))
     check("manifest ?v=4.12.41", "4.12.41" in read("manifest.json") and "4.12.41" in read("manifest.webmanifest"))
     check("index.html ml_nickname.js ?v=4.12.41b", 'src="ml_nickname.js?v=4.12.41b"' in idx)
+    check("PC 상단 탭 이름 통일 — '개미놀이터'→pcnav-l1 '모의투자 · 개미놀이터'(1줄) · pcnav-l2 2줄 폴백 · i18n 4개국어 · CSS 미디어쿼리",
+          all(x in idx for x in ('<span class="pcnav-l1">모의투자 · 개미놀이터</span>', '<span class="pcnav-l2"><b>모의투자</b><em>개미놀이터</em></span>', 'class="pcnav-extra"'))
+          and "<span>개미놀이터</span>" not in idx
+          and "['모의투자 · 개미놀이터', 'Paper trading · Playground', '模拟投资 · 散户游乐场', '模擬投資・個人投資家の広場']" in read("i18n-data.js")
+          and ".pcnav .pcnav-extra .pcnav-l2" in read("styles.css") and "@media (min-width:1024px) and (max-width:1199px)" in read("styles.css"))
+    check("🎅 산타룩 캐시버스팅 — hostAsset ?v=4.12.41 · ml_lotto_game.js ?v=4.12.41b · sw SHELL 에셋 4종 ?v=4.12.41",
+          "'assets/' + name + '?v=4.12.41'" in read("ml_lotto_game.js") and 'src="ml_lotto_game.js?v=4.12.41b"' in idx
+          and "'./ml_lotto_game.js?v=4.12.41b'" in read("sw.js")
+          and all(("'./assets/%s?v=4.12.41'" % n) in read("sw.js") for n in ("luna-lotto-cutout.mp4", "luna-lotto-cutout-poster.webp", "leo-lotto-cutout.mp4", "leo-lotto-cutout-poster.webp")))
+    bk = os.path.join(ROOT, "assets", "backup_normal")
+    check("🎅 산타룩 에셋 교체 + 일반 복장 백업(assets/backup_normal/ 4종)",
+          all(os.path.exists(os.path.join(bk, n)) for n in ("luna-lotto-cutout.mp4", "luna-lotto-cutout-poster.webp", "leo-lotto-cutout.mp4", "leo-lotto-cutout-poster.webp"))
+          and os.path.getsize(os.path.join(ROOT, "assets", "luna-lotto-cutout.mp4")) > 1800000 and os.path.getsize(os.path.join(ROOT, "assets", "leo-lotto-cutout.mp4")) > 1800000
+          and os.path.getsize(os.path.join(bk, "luna-lotto-cutout.mp4")) < 1600000 and os.path.getsize(os.path.join(bk, "leo-lotto-cutout.mp4")) < 1600000,
+          f"santa luna {os.path.getsize(os.path.join(ROOT, 'assets', 'luna-lotto-cutout.mp4'))} · leo {os.path.getsize(os.path.join(ROOT, 'assets', 'leo-lotto-cutout.mp4'))}")
     app = read("app.js"); w480 = read("v480_widgets.js"); r483 = read("v483_report.js"); sw = read("sw.js"); wk = read("worker/index.js"); css = read("v480_widgets.css")
     check("app.js VERSION v4.12.41 · 도움말 sectorStrength에 테마 안내", "const VERSION = 'v4.12.41';" in app and "네이버 금융 테마 264개" in app)
     check("v480_widgets VERSION 4.12.41 · NOTICE_LATEST 4.12.41 · 공지 4개국어 항목",
@@ -293,6 +308,16 @@ async def flow_browser(p, base, tag, live):
     check(f"[{tag}] 테마 기준 시각·출처 각주 + '전체 264개 테마 보기 →'",
           "네이버 금융" in th["note"] and "기준" in th["note"] and "264" in th["more"], f"{th['note']} / {th['more']}")
     await pg.screenshot(path=os.path.join(OUT, f"v41241-{tag}-themes-top.png"))
+    # 카테고리 칩 + 인기 20 테마 20행이 한 장에 — 390×2000 세로 캡처 (themes-list)
+    await pg.set_viewport_size({"width": 390, "height": 2000})
+    await pg.wait_for_timeout(500)
+    await scroll_main_to(pg, ".w480-ss")
+    await pg.wait_for_timeout(500)
+    await pg.screenshot(path=os.path.join(OUT, f"v41241-{tag}-themes-list.png"))
+    NOTES.append(f"themes-list tall viewport 390x2000 · rows={th['n']}")
+    await pg.set_viewport_size({"width": 390, "height": 844})
+    await pg.wait_for_timeout(400)
+    await scroll_main_to(pg, ".w480-ss")
     # 카테고리 칩: 에너지·원전
     await pg.click('.w480-ss-th .w480-th-chip[data-tc="energy"]')
     await pg.wait_for_timeout(400)
@@ -447,6 +472,23 @@ async def flow_browser(p, base, tag, live):
     await pg.evaluate("setNav('home')")
     await pg.wait_for_timeout(600)
 
+    # ── 🎅 크리스마스 산타룩 로또 MC (루나) ──
+    try:
+        await pg.evaluate("() => { try { window.openLottoGame(); } catch (_) {} }")
+        ok_lot = await wait_for(pg, "!!(window.MLLottoGame && MLLottoGame.isOpen() && document.querySelector('#mllLunaVid') && (document.querySelector('#mllLunaVid').currentSrc || '').indexOf('luna-lotto-cutout.mp4') >= 0)", tries=30, gap=500)
+        await pg.wait_for_timeout(3200)
+        lot = await pg.evaluate("""() => { const v = document.querySelector('#mllLunaVid');
+            return { open: !!(window.MLLottoGame && MLLottoGame.isOpen()), src: v ? (v.currentSrc || v.src || '') : '', ready: v ? v.readyState : -1,
+              host: document.querySelector('#mllLuna')?.getAttribute('data-host') || '', cv: !!document.querySelector('#mllCanvas'),
+              ov: document.documentElement.scrollWidth - document.documentElement.clientWidth }; }""")
+        check(f"[{tag}] 🎅 로또 모달 산타룩 루나 — 영상 URL ?v=4.12.41 · video readyState {lot['ready']} · 캔버스 합성 · 넘침 0",
+              bool(ok_lot) and lot["open"] and "luna-lotto-cutout.mp4?v=4.12.41" in lot["src"] and lot["ready"] >= 1 and lot["host"] == "luna" and lot["cv"] and lot["ov"] <= 0, lot)
+        await pg.screenshot(path=os.path.join(OUT, f"v41241-{tag}-lotto-santa.png"))
+    except Exception as e:
+        check(f"[{tag}] 🎅 로또 모달 산타룩 루나", False, str(e)[:200])
+    await pg.evaluate("() => { try { MLLottoGame.close(); } catch (_) {} }")
+    await pg.wait_for_timeout(300)
+
     check(f"[{tag}] 모바일 JS 페이지 예외 0", len(errs) == 0, errs[:4])
     check(f"[{tag}] 모바일 자사/워커 4xx·5xx 0", len(bad) == 0, bad[:6])
     await ctx.close()
@@ -459,6 +501,32 @@ async def flow_browser(p, base, tag, live):
     await pg2.wait_for_timeout(1500)
     await pg2.evaluate("setNav('home')")
     await pg2.wait_for_timeout(3000)
+
+    # ── v4.12.41 · PC 상단 탭 이름 통일 — '모의투자 · 개미놀이터' ──
+    nav = await pg2.evaluate("""() => { const ex=document.querySelector('#pcNav [data-nav="extra"]'); const l1=ex?.querySelector('.pcnav-l1'), l2=ex?.querySelector('.pcnav-l2');
+        const bs=[...document.querySelectorAll('#pcNav button')].map(b=>{const q=b.getBoundingClientRect(); return Math.round(q.top)+':'+Math.round(q.height);});
+        const r=ex.getBoundingClientRect();
+        return { txt: ex.innerText.replace(/\\n/g,'/'), l1d: getComputedStyle(l1).display, l1h: Math.round(l1.getBoundingClientRect().height), l2d: getComputedStyle(l2).display,
+          btnH: Math.round(r.height), btnW: Math.round(r.width), bh: [...new Set(bs)], hdr: Math.round(document.querySelector('.hdr-row').getBoundingClientRect().height),
+          ov: document.documentElement.scrollWidth - document.documentElement.clientWidth }; }""")
+    check(f"[{tag}] PC 1280×800 상단 탭 이름 통일 — '모의투자 · 개미놀이터' 1줄 · 버튼 38px·상단 정렬 일치 · 머리글 58px · 넘침 0",
+          nav["txt"].strip() == "모의투자 · 개미놀이터" and nav["l1d"] != "none" and nav["l1h"] <= 22 and nav["l2d"] == "none"
+          and len(nav["bh"]) == 1 and nav["btnH"] == 38 and nav["hdr"] == 58 and nav["ov"] <= 0, nav)
+    await pg2.screenshot(path=os.path.join(OUT, f"v41241-{tag}-pc-nav.png"))
+    await pg2.set_viewport_size({"width": 1024, "height": 768})
+    await pg2.wait_for_timeout(600)
+    nav2 = await pg2.evaluate("""() => { const ex=document.querySelector('#pcNav [data-nav="extra"]'); const l1=ex?.querySelector('.pcnav-l1'), l2=ex?.querySelector('.pcnav-l2');
+        const bs=[...document.querySelectorAll('#pcNav button')].map(b=>Math.round(b.getBoundingClientRect().top)+':'+Math.round(b.getBoundingClientRect().height));
+        const r=ex.getBoundingClientRect(); const b2=l2?l2.querySelector('b').getBoundingClientRect():null; const e2=l2?l2.querySelector('em').getBoundingClientRect():null;
+        const mid=(q)=>Math.round((q.left+q.right)/2), cx=Math.round((r.left+r.right)/2);
+        return { l1d: getComputedStyle(l1).display, l2d: getComputedStyle(l2).display, l2h: l2?Math.round(l2.getBoundingClientRect().height):0,
+          btnH: Math.round(r.height), bh: [...new Set(bs)], hdr: Math.round(document.querySelector('.hdr-row').getBoundingClientRect().height),
+          centered: !!(b2 && e2 && Math.abs(mid(b2)-mid(e2)) <= 2 && mid(b2) > r.left && mid(b2) < r.right), ov: document.documentElement.scrollWidth - document.documentElement.clientWidth }; }""")
+    check(f"[{tag}] PC 1024px(좁은 PC) 상단 탭 — 2줄 중앙 정렬('모의투자'/'개미놀이터') · 버튼 38px·상단 일치 · 넘침 0",
+          nav2["l1d"] == "none" and nav2["l2d"] == "flex" and nav2["btnH"] == 38 and len(nav2["bh"]) == 1 and nav2["hdr"] == 58 and nav2["centered"] and nav2["ov"] <= 0, nav2)
+    await pg2.set_viewport_size({"width": 1280, "height": 800})
+    await pg2.wait_for_timeout(500)
+
     await pg2.evaluate("() => { const m=document.querySelector('#main'), el=document.querySelector('.w480-ss'); if (m && el) m.scrollTop = el.getBoundingClientRect().top - m.getBoundingClientRect().top + m.scrollTop - 56; }")
     await pg2.wait_for_timeout(500)
     pc_ind = await pg2.evaluate("() => document.querySelectorAll('.w480-ss-list .w480-ss-item').length")

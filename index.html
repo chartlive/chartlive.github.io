@@ -180,7 +180,7 @@ window.addEventListener('appinstalled', function () {
         "시장",
         "캘린더",
         "뉴스",
-        "개미놀이터",
+        "모의투자 · 개미놀이터",
         "시황 리포트"
       ],
       "url": [
@@ -252,9 +252,10 @@ window.addEventListener('appinstalled', function () {
           <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><rect x="4" y="5" width="13" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M17 8h2.2a.8.8 0 01.8.8V17a2 2 0 01-2 2H6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M7.5 9h6M7.5 12h6M7.5 15h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
           <span>뉴스</span>
         </button>
-        <button type="button" data-nav="extra">
+        <button type="button" data-nav="extra" class="pcnav-extra">
           <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><rect x="4.2" y="4.2" width="6.4" height="6.4" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13.4" y="4.2" width="6.4" height="6.4" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="4.2" y="13.4" width="6.4" height="6.4" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13.4" y="13.4" width="6.4" height="6.4" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
-          <span>개미놀이터</span>
+          <!-- v4.12.41 · PC 상단 탭 이름 통일 — 모바일 하단 2줄 탭(모의투자 / 개미놀이터)과 같은 이름 -->
+          <span class="pcnav-l1">모의투자 · 개미놀이터</span><span class="pcnav-l2"><b>모의투자</b><em>개미놀이터</em></span>
         </button>
         <button type="button" data-nav="tools">
           <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="12" cy="12" r="3.1" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M19.4 15a1.7 1.7 0 00.33 1.87l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.7 1.7 0 00-1.87-.33 1.7 1.7 0 00-1.03 1.56V21a2 2 0 11-4 0v-.1A1.7 1.7 0 006.8 19.3a1.7 1.7 0 00-1.87.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.7 1.7 0 002.4 15a1.7 1.7 0 00-1.56-1.03H.8a2 2 0 110-4h.1A1.7 1.7 0 002.4 8.9a1.7 1.7 0 00-.33-1.87l-.06-.06a2 2 0 112.83-2.83l.06.06A1.7 1.7 0 006.8 4.5h.1a1.7 1.7 0 001.03-1.56V2.8a2 2 0 114 0v.1a1.7 1.7 0 001.03 1.56 1.7 1.7 0 001.87-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.7 1.7 0 00-.33 1.87v.1a1.7 1.7 0 001.56 1.03h.1a2 2 0 110 4h-.1a1.7 1.7 0 00-1.56 1.03z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
@@ -876,7 +877,7 @@ window.addEventListener('appinstalled', function () {
 <script src="v486_news_rank.js?v=4.12.41"></script>
 <!-- v4.12.31 · 🍀 오늘의 투자 명언 뽑기(포켓몬 TCG 카드) · 🎱 로또 번호 뽑기 · v4.12.35 🎮 통합 모의투자(1억 가상머니·주식 1×·코인 20×) — 독립 모듈(개미놀이터에서 호출) -->
 <script src="ml_quote_game.js?v=4.12.41" defer></script>
-<script src="ml_lotto_game.js?v=4.12.41" defer></script>
+<script src="ml_lotto_game.js?v=4.12.41b" defer></script>
 <script src="ml_paper_trade.js?v=4.12.41" defer></script>
 <script src="app.js?v=4.12.41"></script>
 <!-- v4.8.28 슬롯 · 위젯은 #v480HomeTopSlot · #v480HomeBottomSlot · #v480PlazaSlot · #alertBtn 에만 붙고

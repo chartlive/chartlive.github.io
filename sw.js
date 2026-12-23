@@ -270,7 +270,7 @@
  * v4.12.26: 🍀 오늘의 투자 명언 뽑기(포켓몬 TCG 3등급·k16 1,000원 쿠폰 문구) · 🧠 K-개미 투자 성향 테스트(8문항·8유형) — 개미놀이터 미니게임 2종 통합 · 🔗 공유 기사 4자리 주소 marketlive.kr/{4자리}(기존 6자리 호환) · 🎨 국장·미장 히트맵 면적 시총^0.55 완만 조정+섹터 상한 36% · 📷 섹터별 강도 캡처 카드 · 📷 AI 대화 캡처 카드 컴팩트(질문+본문+출처 1줄) · 🌤️ 날씨 3×3 요약 칩 넘침 수정 · 🔎 SEO(canonical·hreflang·JSON-LD 마켓 라이브·정적 소개 푸터·홈 URL 정규화 ?nav=home 제거·구 주소 리다이렉트) · 🤖 AI 비서 컴팩트 답변 프롬프트 · 워커 v1.9.31 / site 4.12.26 · 캐시 ml-v4.12.26
  * v4.12.25: 🔥 국장·미장 TOP 10(급등·거래대금·하락 · 시간외 · USD/원화) · 🏭 국장·미장 섹터별 강도(국장 78업종·미장 138섹터 · 등락률순/거래대금순 · 대장주 TOP 3) · 🗺️ 국장·미장 세부 히트맵(12섹터×최대12종목=144종목 · 국장|미장 전환 탭) · 📖 용어 사전 비교표 모바일 4열 무잘림 · 설정 용어 사전을 문의 바로 아래로 이동 · 워커 v1.9.30 / site 4.12.25 · 캐시 ml-v4.12.25
  * v4.12.24: 🤖 AI 증시비서 완전 개편(실시간 뉴스 검색 RAG·멀티턴 대화 기억·0ms 전송 UX·취소/재시도·미국장 23시간 시계·오답 원천 차단) · 🌤️ 전국 9개 도시 미니 날씨 칩(창원 포함) · 📖 초보자 용어 사전 · Cloudflare 무료 한도 절약(Observability 끄기·AI/날씨 KV 0회·백그라운드 폴링 일시정지) · 워커 v1.9.29 / site 4.12.24 · 캐시 ml-v4.12.24
- * v4.12.41: 🔥 네이버 테마 264개(자동 확장 · 7분류 카테고리 · 인기 20 · 초성 검색) · 테마 구성종목 + 편입 사유 모달 · 업종 78개 그대로 유지 · 캐시 ml-v4.12.41 · 워커 v1.10.3
+ * v4.12.41: 🔥 네이버 테마 264개(자동 확장 · 7분류 카테고리 · 인기 20 · 초성 검색) · 테마 구성종목 + 편입 사유 모달 · 업종 78개 그대로 유지 · 캐시 ml-v4.12.41 · 워커 v1.10.3 · 🎅 로또 MC 루나·레오 크리스마스 산타룩 에셋 교체(에셋 URL ?v=4.12.41 · 일반 복장은 assets/backup_normal/ 백업)
  * v4.12.40: 📉 공매도 3단 풀세트(홈 TOP 5 · 시장 탭 상위 30 · 종목 상세 현황) · 🔥 수급주체별 상위(외인|기관) · 수익 수급 금액·추정 평단·쌍끌이 배지 · 캐시 ml-v4.12.40 · 워커 v1.10.2
  * v4.12.39: 🎮 통합 모의투자 '🔍 종목 검색' 버튼을 인기 종목 칩 바에서 선택 종목·현재가 카드 오른쪽으로 이동(문구 '전 종목 검색' → '종목 검색' · 검색 오버레이 제목도 '🔍 종목 검색') · 주식(국장/미장)·코인 공통 · 캐시 ml-v4.12.39
  * v4.12.38: 🔍 통합 모의투자 전 종목 검색 매매(국장 4,345종·업비트 코인 전 종목·미장 Yahoo 검색) · 🏷️ 전역 닉네임(ml_nickname.js — 설정 카드·3D 아바타/채팅·기도 작성자·성적표·로또/명언 카드) · 🏭 섹터 클릭 → 관련주 전체 모달(등락률순/거래대금순) · 💸 Worker 폴링 다이어트(app.js/v480_widgets/v483_report · worker cache-control·/sectors/stocks) · 캐시 ml-v4.12.38
@@ -297,14 +297,14 @@ const SHELL = [
   './v486_news_rank.js',
   './v486_news_rank.css',
   './ml_quote_game.js',
-  './ml_lotto_game.js',
+  './ml_lotto_game.js?v=4.12.41b',
   './ml_paper_trade.js',
   './ml_nickname.js?v=4.12.41b',
   './assets/lotto-b-frame.webp',
-  './assets/luna-lotto-cutout.mp4',
-  './assets/luna-lotto-cutout-poster.webp',
-  './assets/leo-lotto-cutout.mp4',
-  './assets/leo-lotto-cutout-poster.webp',
+  './assets/luna-lotto-cutout.mp4?v=4.12.41',
+  './assets/luna-lotto-cutout-poster.webp?v=4.12.41',
+  './assets/leo-lotto-cutout.mp4?v=4.12.41',
+  './assets/leo-lotto-cutout-poster.webp?v=4.12.41',
   './data/calendar.json',
   './i18n.js',
   './i18n-data.js',

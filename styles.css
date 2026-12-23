@@ -3481,3 +3481,17 @@ main{
   .shlist .shrow:nth-child(2n){ border-left:1px solid color-mix(in srgb, var(--line) 55%, transparent); }
   .hs-mkt{ max-width:220px; }
 }
+
+/* ══════════════════════════════════════════════════════════════════
+   v4.12.41 · PC 상단 탭 이름 통일 — '개미놀이터' → '모의투자 · 개미놀이터'
+   (모바일 하단 2줄 탭과 같은 이름 · 넓으면 1줄 · 1200px 미만은 2줄 중앙 정렬)
+   ══════════════════════════════════════════════════════════════════ */
+.pcnav .pcnav-extra .pcnav-l2{ display:none; }
+.pcnav .pcnav-extra .pcnav-l1{ display:inline; white-space:nowrap; }
+@media (min-width:1024px) and (max-width:1199px){
+  .pcnav .pcnav-extra{ padding:0 10px; }
+  .pcnav .pcnav-extra .pcnav-l1{ display:none; }
+  .pcnav .pcnav-extra .pcnav-l2{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0; line-height:1.05; text-align:center; }
+  .pcnav .pcnav-extra .pcnav-l2 b{ font-size:11.5px; font-weight:800; letter-spacing:-.2px; }
+  .pcnav .pcnav-extra .pcnav-l2 em{ font-style:normal; font-size:9.5px; font-weight:700; letter-spacing:-.1px; opacity:.92; }
+}

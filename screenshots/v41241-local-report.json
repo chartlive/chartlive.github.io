@@ -1,8 +1,8 @@
 {
   "tag": "local",
   "mode": "local",
-  "at": "2026-12-23 14:08:02",
-  "pass": 62,
+  "at": "2026-12-23 14:18:57",
+  "pass": 68,
   "fail": 0,
   "failed": [],
   "passed": [
@@ -10,6 +10,9 @@
     "en/ja/zh 랜딩 ?v=4.12.41",
     "manifest ?v=4.12.41",
     "index.html ml_nickname.js ?v=4.12.41b",
+    "PC 상단 탭 이름 통일 — '개미놀이터'→pcnav-l1 '모의투자 · 개미놀이터'(1줄) · pcnav-l2 2줄 폴백 · i18n 4개국어 · CSS 미디어쿼리",
+    "🎅 산타룩 캐시버스팅 — hostAsset ?v=4.12.41 · ml_lotto_game.js ?v=4.12.41b · sw SHELL 에셋 4종 ?v=4.12.41",
+    "🎅 산타룩 에셋 교체 + 일반 복장 백업(assets/backup_normal/ 4종)",
     "app.js VERSION v4.12.41 · 도움말 sectorStrength에 테마 안내",
     "v480_widgets VERSION 4.12.41 · NOTICE_LATEST 4.12.41 · 공지 4개국어 항목",
     "v483_report VERSION 4.12.41",
@@ -29,13 +32,13 @@
     "[local] 워커 /health v1.10.3 · site 4.12.41 · feats themes/kr·themes/kr/{no} (+기존 short/top·supply/top 유지)",
     "[local] /themes/kr ok · 200 via Cloudflare · src naver · total 264 · items == total · 중복 0",
     "[local] /themes/kr 항목 필드 · 카테고리 7분류(51/23/21/29/9/36/95) · 인기 20 · 주도주 2개",
-    "[local] /themes/kr 등락률 내림차순 정렬 · updatedAt 존재 · 1위 귀금속(금/은) 9.04%",
-    "[local] /themes/kr 2회 호출 Edge Cache 적중 (첫 0.07s → 0.06s) · cache-control max-age",
+    "[local] /themes/kr 등락률 내림차순 정렬 · updatedAt 존재 · 1위 귀금속(금/은) 8.85%",
+    "[local] /themes/kr 2회 호출 Edge Cache 적중 (첫 1.37s → 0.05s) · cache-control max-age",
     "[local] /themes/kr/401 ok · name 원자력발전소 해체 · 구성종목 15 == total · 편입 사유 매핑",
     "[local] /themes/kr/401 테마 설명(desc)·상승/하락 수(up/dn)·기준시각(updatedAt) · 종목 reason 1~2줄 분량",
     "[local] /themes/kr/27 대형 테마(147종목) page 2 루프 포함 전부 수신 · 편입 사유",
     "[local] /themes/kr/999999 없는 테마 → 404 ok false",
-    "[local] /themes/kr/401 2회 호출 Edge Cache 적중 (0.05s) · cache-control max-age",
+    "[local] /themes/kr/401 2회 호출 Edge Cache 적중 (0.06s) · cache-control max-age",
     "[local] 기존 업종 78개 그대로 유지 — 10행 · 국장·등락률순 · 더보기 '전체 78개 업종 보기 →' · 업종|테마 탭",
     "[local] 🔥 테마 (264) 탭 진입 · 카테고리 칩 9개(가로 스크롤) · 기본 ⭐ 인기 20",
     "[local] 인기 20 테마 목록 — 20행 · 테마명·등락률·상승/하락 수·주도주 2개 · 등락률 내림차순 · 넘침 0",
@@ -47,7 +50,7 @@
     "[local] 검색 초성 'ㅇㅈㄹ' → '원자력발전' 포함 (3건)",
     "[local] 검색 공백 무시 '유리기판' → '유리 기판' 포함 (1건)",
     "[local] 검색 'HBM' → 'HBM(고대역폭메모리)' 포함 (1건)",
-    "[local] 테마 행 클릭(원자력발전소 해체) → '원자력발전소 해체 관련주 전체' 모달 · 목록 등락률(+8.27%)과 헤더 등락률 일치",
+    "[local] 테마 행 클릭(원자력발전소 해체) → '원자력발전소 해체 관련주 전체' 모달 · 목록 등락률(+7.97%)과 헤더 등락률 일치",
     "[local] 모달 구성 — 테마 설명 2줄 · 정렬 토글(등락률순|거래대금순) · 메타(N종목·상승·하락)",
     "[local] 구성 종목 전부 + 편입 사유 1~2줄 — 15행 · 사유 15개 · 현재가·등락률·거래대금 전 행 표시 · 가로 넘침 0",
     "[local] 모달 기본 등락률 내림차순",
@@ -62,12 +65,17 @@
     "[local] 회귀: 섹터 행 클릭 → 기존 '섹터 관련주 전체' 모달 정상 (8종목)",
     "[local] 회귀(v4.12.40): 홈 📉 공매도 상위 TOP 5 — 5행 유지",
     "[local] 회귀(v4.12.40): 시장 탭 공매도 상위 30(30행) · 수급주체별 상위(30행) 정상",
+    "[local] 🎅 로또 모달 산타룩 루나 — 영상 URL ?v=4.12.41 · video readyState 4 · 캔버스 합성 · 넘침 0",
     "[local] 모바일 JS 페이지 예외 0",
     "[local] 모바일 자사/워커 4xx·5xx 0",
+    "[local] PC 1280×800 상단 탭 이름 통일 — '모의투자 · 개미놀이터' 1줄 · 버튼 38px·상단 정렬 일치 · 머리글 58px · 넘침 0",
+    "[local] PC 1024px(좁은 PC) 상단 탭 — 2줄 중앙 정렬('모의투자'/'개미놀이터') · 버튼 38px·상단 일치 · 넘침 0",
     "[local] PC 홈 — 업종 10행 유지 · 테마 탭 20행 · 카드 폭 622px(>=600) · 가로 넘침 0",
     "[local] PC 테마 상세 모달 — 15종목 · 사유 15개 · 모달 폭 720px",
     "[local] PC JS 페이지 예외 0",
     "[local] PC 자사/워커 4xx·5xx 0"
   ],
-  "notes": []
+  "notes": [
+    "themes-list tall viewport 390x2000 · rows=20"
+  ]
 }

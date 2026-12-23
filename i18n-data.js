@@ -993,6 +993,7 @@ window.ML_I18N_DATA = {
     ['크게', 'Large', '大', '大'],
     ['아주 크게', 'Extra large', '特大', '特大'],
     ['개미놀이터', 'Playground', '散户游乐场', '個人投資家の広場'],
+    ['모의투자 · 개미놀이터', 'Paper trading · Playground', '模拟投资 · 散户游乐场', '模擬投資・個人投資家の広場'],
     ['모의투자', 'Paper trading', '模拟投资', '模擬投資'],
     ['예정된 주요 일정이 없어요', 'No major events scheduled', '当天没有重要日程', '予定されている主な日程はありません'],
     ['전체 다가오는 일정 보기', 'View all upcoming events', '查看全部即将到来的日程', '今後の日程をすべて見る'],
