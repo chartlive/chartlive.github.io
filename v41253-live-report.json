@@ -1,0 +1,26 @@
+{
+ "tag": "live",
+ "pass": [
+  "[live] 워커 /health — v1.10.10 · site 4.12.53 · kv/d1/ai 정상",
+  "[live] report/daily usclose 2026-12-23 — shareText ≤2,000자 · … 0 · 이중 괄호 0 · 파편 불릿 0 · ▸ 시간외 시장 반복 0 · 방향 오류 0 · 검색 문구 · '대니' 0",
+  "[live] 재생성 리포트 — KV 갱신(date 2026-12-23 · source·sections 4 · summary 8줄 이상 · shareText 서버 응답)",
+  "[live] pre 2026-12-24 — 코스닥 740.53 (-0.50%) 전일 종가 보존(0.00% 아님) · 코스피 +0.97%",
+  "[live] pre 2026-12-24 — DRAMeXchange 현물가 2종 등락 방향·폭·%·날짜 (본문 + 공유문구) · 공유문구 정제(≤2,000 · … 0 · 검색문구)",
+  "[live] pre 2026-12-24 — 시간외 방향 문장 정확(부호 반대 종목만 이름 언급 · 모두 같으면 같은 방향 문장)",
+  "[live] https://marketlive.kr/fortune/ HTTP 200 · 제목/JSON-LD(WebApplication·FAQPage) · '대니' 0",
+  "[live] sitemap.xml 13 URL · https://marketlive.kr/fortune/ 포함",
+  "[live] /paper-trade/ — P2-2 [교차 | 격리] 2모드 · 기본값 교차 · FAQ 반영",
+  "[live] index.html — ?v=4.12.53 · ml_stress_game/ml_fortune 로드 · verLine v4.12.53 (v4.5.4 0)",
+  "[live] 라이브 사이트 — app.js/ml_stress_game.js/ml_fortune.js ?v=4.12.53 · 스트레스 1.0.0 · 운세 1.0.0",
+  "[live] 개미놀이터 허브 — 4장(🥊 스트레스 풀기 · 🔮 오늘의 투자 띠별 운세 포함) 2열 · 스크린샷",
+  "[live] 🥊 스트레스 풀기 — 10종 허브 · g1 타격 점수 상승 · LIFO 2단(게임→허브→닫힘) · 스크린샷",
+  "[live] 🔮 오늘의 투자 띠별 운세 — 12띠 · getDailyText() 2줄 └ 규격 통과 · 스크린샷",
+  "[live] 상세 시트 LIFO — 'fortune-detail' → 1번에 상세만 닫힘(모달 유지)",
+  "[live] 🍀 행운 숫자로 로또 뽑기 — 고정수 2개 전달 · 운세 닫힘 · 로또 열림 · '🎯 고정 2'",
+  "[live] /fortune/ 라이브 랜딩 — 제목·h1·CTA /?nav=fortune · 390px 가로 넘침 0 · 스크린샷 v41253-live-seo-fortune.png",
+  "[live] 라이브 JS 예외 0 · 4xx/5xx 0"
+ ],
+ "fail": [],
+ "notes": [],
+ "ts": 1798070003
+}
