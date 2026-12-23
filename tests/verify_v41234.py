@@ -510,7 +510,7 @@ async def run_page_checks(p, base, tag, live=False, shots=False):
         const before = (() => { const o = document.querySelector('#stkOvWrap'); return o ? o.hidden : null; })();
         const inp = document.querySelector('#stkQ');
         if (inp) { inp.value = '삼성'; inp.dispatchEvent(new Event('input', { bubbles: true })); }
-        await new Promise(r => setTimeout(r, 900));
+        for (let i = 0; i < 12; i++) { await new Promise(r => setTimeout(r, 250)); const o = document.querySelector('#stkOvWrap'); if (o && o.hidden) break; }
         const during = (() => { const o = document.querySelector('#stkOvWrap'); return o ? o.hidden : null; })();
         if (inp) { inp.value = ''; inp.dispatchEvent(new Event('input', { bubbles: true })); }
         await new Promise(r => setTimeout(r, 1600));
