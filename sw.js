@@ -282,7 +282,8 @@
  * v4.12.32: 🛠️ 최신 리포트 노출 버그 근본 수정(워커 v1.9.35 8타임 에폭 통합) · 🗺️ 히트맵 종목명 최소 8px 말줄임 · 🎱 로또 기본 보너스 공 제외 · 💬 '선물추종 (CFD)' 표기 통일 · 리포트 시간외 라벨 애프터마켓 · 단축 링크 KV한도 폴백 · 캐시 ml-v4.12.32
  * v4.12.23: 🛡️ 소라 팩트체크 타당 버그 수정 — KRX 정규장 종가(KIS stck_clpr)·NXT 최종가 분리 표기(워커 v1.9.28 /krx/close·krxClose) · 지수(네이버 일봉 우선)·미국 지수·미국채·원자재 일봉 최신 거래일 병합 · 연말 캘린더 배지(12/28 배당매수 · 12/29 배당락 · 12/30 마지막거래 · 12/31 휴장 · 1/4 개장) · 코인 통화별 스테이블(EURC·JPYC)과 교차가격 괴리(±5%) 하단 격리 · ETF NAV 기준일·괴리율 · 채권 만기순 · 신규상장 배지 · 공유 카드 기준 일시(YYYY.MM.DD HH:MM KST)·자산 배지 통일 · 리포트 카드 나스닥100 제목 잘림 수정 · 공지사항 다이어트(5건)·홈 정식 오픈 배너 제거·헤더 확성기 제거·🔔 알림 패널 '중요 알림' · 캐시 ml-v4.12.23
  */
-const VERSION = 'ml-v4.12.41';   /* v4.12.41 · 네이버 테마 264개·카테고리 7분류·편입 사유 */
+const VERSION = 'ml-v4.12.42';   /* v4.12.42 · 🎮 통합 모의투자 P0 긴급 복구 + 차트 10종 타임프레임·현재가 선·십자가 지정가 · 🎅 홈 AI 산타룩 + 로또 루나 v2 */
+/* v4.12.42: 🎮 통합 모의투자 v1.4.0 — 가짜 DEMO 폴백 폐지(업비트→바이낸스×환율→워커 캐시→'시세 재연결 중…' 보호 오버레이) · 코인 탭 상단 칩·현재가·레버리지 복구(탭 전환 시 스크롤 맨 위·항상 재렌더) · 타임프레임 10종(1분~년봉 · 가로 스크롤) · 현재가 수평 점선 + 가격축 배지 · 터치 십자가 + 시고저종·등락률·거래량 툴팁 · 십자가 가격 → 지정가 자동 입력 + '이 가격으로 지정가' 칩 · 🎅 홈 AI 증시비서 산타룩(루나·레오 seamless/poster 교체 · 이전 일반 복장 assets/backup_normal/) · 로또 MC 루나 v2(가슴 깨짐 0% 손인사) · 캐시 ml-v4.12.42 */
 const SHELL = [
   './',
   './index.html',
@@ -297,14 +298,14 @@ const SHELL = [
   './v486_news_rank.js',
   './v486_news_rank.css',
   './ml_quote_game.js',
-  './ml_lotto_game.js?v=4.12.41b',
-  './ml_paper_trade.js',
-  './ml_nickname.js?v=4.12.41b',
+  './ml_lotto_game.js?v=4.12.42b',
+  './ml_paper_trade.js?v=4.12.42',
+  './ml_nickname.js?v=4.12.42b',
   './assets/lotto-b-frame.webp',
-  './assets/luna-lotto-cutout.mp4?v=4.12.41',
-  './assets/luna-lotto-cutout-poster.webp?v=4.12.41',
-  './assets/leo-lotto-cutout.mp4?v=4.12.41',
-  './assets/leo-lotto-cutout-poster.webp?v=4.12.41',
+  './assets/luna-lotto-cutout.mp4?v=4.12.42',
+  './assets/luna-lotto-cutout-poster.webp?v=4.12.42',
+  './assets/leo-lotto-cutout.mp4?v=4.12.42',
+  './assets/leo-lotto-cutout-poster.webp?v=4.12.42',
   './data/calendar.json',
   './i18n.js',
   './i18n-data.js',
@@ -315,15 +316,15 @@ const SHELL = [
   './assets/penthouse-seoul-night.webp',
   './assets/penthouse-seoul-day.webp',
   './assets/luna-idle.mp4',
-  './assets/luna-poster.webp',
+  './assets/luna-poster.webp?v=4.12.42',
   './assets/leo-idle.mp4',
-  './assets/leo-poster.webp',
+  './assets/leo-poster.webp?v=4.12.42',
   './assets/luna-calm.mp4',
   './assets/luna-talk.mp4',
   './assets/leo-calm.mp4',
   './assets/leo-talk.mp4',
-  './assets/luna-seamless.mp4',
-  './assets/leo-seamless.mp4',
+  './assets/luna-seamless.mp4?v=4.12.42',
+  './assets/leo-seamless.mp4?v=4.12.42',
   './icons/icon-16.png',
   './icons/icon-32.png',
   './icons/icon-48.png',

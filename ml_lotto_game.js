@@ -323,7 +323,8 @@
     '@keyframes mllSlamSpark{0%{opacity:1;transform:translate(-50%,-50%) scale(1);}100%{opacity:0;transform:translate(calc(-50% + var(--dx,0px)),calc(-50% + var(--dy,0px))) scale(.2);}}',
 
     /* 🎤 진행자(루나/레오) — 크로마키 누끼를 캔버스에 실시간 알파 합성(네모 박스 0%) · 미니 토글 + 플로팅 말풍선만 */
-    '.mll-luna{position:absolute;left:5px;top:5px;z-index:6;display:flex;flex-direction:column;align-items:flex-start;gap:4px;max-width:76%;pointer-events:none;}',
+    /* v4.12.42 · 말풍선을 진행자 선택 버튼 오른쪽으로 살짝 피워(위·오른쪽) — 산타 루나 토끼귀 머리띠를 가리지 않는다 */
+    '.mll-luna{position:absolute;left:5px;top:5px;z-index:6;display:flex;flex-direction:row;align-items:flex-start;gap:4px;max-width:92%;pointer-events:none;}',
     '.mll-luna-bub{position:relative;flex:0 0 auto;max-width:160px;min-width:0;padding:4px 8px 5px;border-radius:12px;border-top-left-radius:4px;background:linear-gradient(180deg,rgba(16,36,58,.95),rgba(8,20,36,.95));border:1px solid rgba(110,232,255,.58);box-shadow:0 5px 14px rgba(0,0,0,.44),0 0 12px rgba(70,170,255,.14);color:#e9f6ff;font-size:10px;font-weight:800;letter-spacing:-.3px;line-height:1.28;text-align:left;word-break:keep-all;}',
     '.mll-luna-bub::after{content:"";position:absolute;left:15px;bottom:-5px;width:8px;height:8px;transform:rotate(45deg);background:rgba(9,22,39,.95);border-right:1px solid rgba(110,232,255,.58);border-bottom:1px solid rgba(110,232,255,.58);}',
     '.mll-luna-bub b{font-weight:800;color:#e9f6ff;}',
@@ -3229,7 +3230,7 @@
   function getHost() {
     try { var h = localStorage.getItem(HOST_KEY); return HOSTS[h] ? h : 'luna'; } catch (_) { return 'luna'; }
   }
-  function hostAsset(name) { return (BASE || '') + 'assets/' + name + '?v=4.12.41'; }   /* v4.12.41 · 🎅 크리스마스 산타룩 에셋 캐시버스팅(일반 복장 캐시 무효화) */
+  function hostAsset(name) { return (BASE || '') + 'assets/' + name + '?v=4.12.42'; }   /* v4.12.41 · 🎅 크리스마스 산타룩 에셋 캐시버스팅(일반 복장 캐시 무효화) */
   /* ── 크로마키 누끼 합성: Side-by-Side(좌 컬러 288×512 | 우 그레이스케일 알파 288×512) MP4 → 캔버스 알파 합성 ──
      iOS Safari(WebM VP9 알파 미지원)·안드로이드·PC 전부 호환: H.264 yuv420p 컬러 영상 하나만으로 진짜 누끼 합성 */
   var HOSTCUT = { W: 288, H: 512, cv: null, ctx: null, rawCv: null, rawCtx: null, img: null, lastT: -1, hasFrame: false, posterWho: '', posterImg: null };
