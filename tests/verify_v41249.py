@@ -100,6 +100,14 @@ def http_json(method, url, body=None, timeout=30):
         return st, {"_raw": raw[:300]}, hdr
 
 
+async def hide_flash(pg):
+    """대표 스크린샷 정리 — 실시간 속보 플래시 토스트(#mlHotToast) 가 화면을 가리지 않게 숨긴다"""
+    try:
+        await pg.evaluate("() => { const t = document.getElementById('mlHotToast'); if (t) { t.classList.remove('on'); t.style.display = 'none'; } }")
+    except Exception:
+        pass
+
+
 async def wait_for(pg, expr, tries=40, gap=300):
     for _ in range(tries):
         try:
@@ -804,6 +812,8 @@ async def live_browser(p):
           and abs(pc["news"]["y"] - pc["cal"]["y"]) <= 2 and abs(pc["cal"]["y"] - pc["fun"]["y"]) <= 2
           and pc["rep"]["w"] > pc["ai"]["w"] * 1.7,
           {k: pc[k] for k in ("homeCols", "homeW", "docSW", "watch", "trend", "sent", "rank", "ss", "short", "news", "cal", "fun")})
+    await hide_flash(pg)
+    await pg.wait_for_timeout(200)
     await pg.screenshot(path=os.path.join(OUT, "v41249-live-pc-1440.png"))
     res["pc"] = {"cols": pc["homeCols"], "homeW": pc["homeW"], "errs": errs[:3]}
     await ctx.close()
@@ -823,6 +833,8 @@ async def live_browser(p):
           and abs(fd["short"]["y"] - fd["sent"]["y"]) <= 2 and abs(fd["news"]["y"] - fd["cal"]["y"]) <= 2
           and fd["aiChips"]["x"] > fd["aiLuna"]["x"] and fd["visibleChips"] >= 3,
           {k: fd[k] for k in ("bodyW", "homePadL", "homeCols", "docSW", "rep", "ai", "watch", "trend", "short", "sent", "news", "cal", "visibleChips")})
+    await hide_flash(pg)
+    await pg.wait_for_timeout(200)
     await pg.screenshot(path=os.path.join(OUT, "v41249-live-fold-840.png"))
     # 히트맵 라이브 열기 — 2트랙 실측 (요청 수·배지·타일)
     hreq = {"struct": 0, "quotes": 0}
@@ -862,6 +874,8 @@ async def live_browser(p):
     check("[live] 폰 390 — 기존 1열 유지(block) · padding 12px · 리포트<AI<글로벌 · 가로 넘침 0",
           ph["homeDisp"] == "block" and ph["homeCols"] == 1 and ph["homePadL"] == "12px" and ph["docSW"] <= 391
           and ph["rep"]["y"] < ph["ai"]["y"] < ph["mkt"]["y"], {k: ph[k] for k in ("homeDisp", "homeCols", "homePadL", "docSW", "rep", "ai", "mkt")})
+    await hide_flash(pg)
+    await pg.wait_for_timeout(200)
     await pg.screenshot(path=os.path.join(OUT, "v41249-live-phone-390.png"))
     # 모의투자 라이브 — 다이어트 UI + 십자가 안/밖
     await pg.evaluate("() => window.openPaperTrade()")
@@ -942,7 +956,9 @@ def main():
     async def run():
         async with async_playwright() as p:
             if args.live:
-                return await live_browser(p)
+                out = {"worker": live_worker_checks()}
+                out.update(await live_browser(p) or {})
+                return out
             out = {}
             outs = args.only.split(",") if args.only else ["layout", "heatmap", "paper", "detail", "lotto"]
             if "layout" in outs:

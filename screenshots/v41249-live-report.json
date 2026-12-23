@@ -1,0 +1,43 @@
+{
+ "tag": "live",
+ "ts": "2026-12-23 19:14:44",
+ "worker": {
+  "kr": {
+   "n": 144,
+   "ttl": 60000,
+   "live": false,
+   "sec": 0.65,
+   "structTtl": 1800000
+  },
+  "us": {
+   "n": 137,
+   "ttl": 60000,
+   "live": false
+  }
+ },
+ "pc": {
+  "cols": 3,
+  "homeW": 1440,
+  "errs": []
+ },
+ "fold": {
+  "cols": 2,
+  "pad": "14px",
+  "req": {
+   "struct": 1,
+   "quotes": 2
+  },
+  "time": "장 마감 기준 · 19:15 갱신",
+  "errs": []
+ },
+ "phone": {
+  "errs": []
+ },
+ "bad": [],
+ "paper": {
+  "ver": "1.6.0"
+ },
+ "pass": 42,
+ "fail": 0,
+ "failed": []
+}
