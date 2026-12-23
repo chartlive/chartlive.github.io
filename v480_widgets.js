@@ -82,7 +82,7 @@ window.__ML_SVG = function (name, cls, size) {
 (function () {
   'use strict';
 
-  const VERSION = '4.12.43';
+  const VERSION = '4.12.44';
   /* v4.12.42b · 에셋(루나·레오 영상/포스터 등) URL 캐시버스팅 — 키잉 수정본을 Cloudflare 4시간 캐시 밖으로 */
   const ASSET_V = '4.12.42b';
   const ICO = (n, c, s) => window.__ML_SVG(n, c, s);
@@ -3458,8 +3458,8 @@ window.__ML_SVG = function (name, cls, size) {
         <span class="w480-ic">💬</span>
         <div class="w480-hd-t"><b>${esc(T('aiTitle', { name: initNm }))}</b><small>${esc(T('aiSub'))}</small></div>
         <button type="button" class="ml-help-btn" data-help="aiBrief" aria-label="${esc(T('helpAria'))}">?</button>
-        <button type="button" class="w480-ai-cap" id="aiChatCap" aria-label="${esc(T('aiCapAria'))}" title="${esc(T('aiCapAria'))}">${ICO('cam', '', 16)}</button>
         <span class="w480-live${aiLiveInfo().cls}"><i></i>${esc(aiLiveInfo().txt)}</span>
+        <button type="button" class="ml-capbtn" id="aiChatCap" aria-label="${esc(T('aiCapAria'))}" title="${esc(T('aiCapAria'))}">${ICO('cam', '', 14)} ${esc(T('capBtn'))}</button>
       </div>
       <!-- v4.12.11 · AI 비서 심리스 무한 루프 히어로 — 기본은 seamless 1개 loop 재생, talk 는 상호작용 때만 0.5s 페이드인 1회 → ended 시 페이드아웃 복귀 -->
       <div class="w480-ai-luna">
@@ -3821,8 +3821,8 @@ window.__ML_SVG = function (name, cls, size) {
         <span class="w480-ic">🌊</span>
         <div class="w480-hd-t"><b>${esc(T('hgTitle'))}</b><small class="w480-hg-sub">${esc(T('asof'))} —</small></div>
         <button type="button" class="ml-help-btn" data-help="hangangTemp" aria-label="${esc(T('helpAria'))}">?</button>
-        <button type="button" class="w480-mini w480-minicap" data-minicap="hangang" aria-label="${esc(T('capBtn'))}" title="${esc(T('capBtn'))}">${ICO('cam', '', 16)}</button>
         <button type="button" class="w480-mini" aria-label="${esc(T('refresh'))}">${ICO('refresh', '', 16)}</button>
+        <button type="button" class="ml-capbtn w480-minicap" data-minicap="hangang" aria-label="${esc(T('capBtn'))}" title="${esc(T('capBtn'))}">${ICO('cam', '', 14)} ${esc(T('capBtn'))}</button>
       </div>
       <div class="w480-hg-body">
         <b class="w480-hg-temp">–</b>
@@ -3837,8 +3837,8 @@ window.__ML_SVG = function (name, cls, size) {
       <div class="w480-hd">
         <span class="w480-ic"><span class="ml-i ml-i-coin" aria-hidden="true"></span></span>
         <div class="w480-hd-t"><div class="w480-hd-b"><b>${esc(T('kcTitle'))}</b><button type="button" class="ml-help-btn" data-help="kimchi" aria-label="${esc(T('helpAria'))}">?</button></div><small>${esc(T('kcNote'))}</small></div>
-        <button type="button" class="w480-mini w480-minicap" data-minicap="kimchi" aria-label="${esc(T('capBtn'))}" title="${esc(T('capBtn'))}">${ICO('cam', '', 16)}</button>
         <span class="w480-badge w480-kc-badge">—</span>
+        <button type="button" class="ml-capbtn w480-minicap" data-minicap="kimchi" aria-label="${esc(T('capBtn'))}" title="${esc(T('capBtn'))}">${ICO('cam', '', 14)} ${esc(T('capBtn'))}</button>
       </div>
       <div class="w480-kc-body">
         <b class="w480-kc-val">–</b>
@@ -3970,8 +3970,8 @@ window.__ML_SVG = function (name, cls, size) {
         <div class="w480-hd-t"><b>${esc(T('rkTitle'))}</b><small class="w480-rk-sub">${esc(T('rkNote'))}</small></div>
         <button type="button" class="ml-help-btn" data-help="hotRank" aria-label="${esc(T('helpAria'))}">?</button>
         <!-- v4.12.34 · 📸 급등·급락·거래대금 TOP 10 통합 공유 카드 버튼 (섹터 강도와 같은 골드 캠 아이콘) -->
-        <button type="button" class="w480-ai-cap w480-rk-cap" id="rkCapBtn" aria-label="${esc(T('rkCapAria'))}" title="${esc(T('rkCapAria'))}">${ICO('cam', '', 16)}</button>
         <button type="button" class="w480-mini" aria-label="${esc(T('refresh'))}">${ICO('refresh', '', 16)}</button>
+        <button type="button" class="ml-capbtn w480-rk-cap" id="rkCapBtn" aria-label="${esc(T('rkCapAria'))}" title="${esc(T('rkCapAria'))}">${ICO('cam', '', 14)} ${esc(T('capBtn'))}</button>
       </div>
       <div class="w480-seg w480-rk-mkt" role="tablist">
         <button type="button" role="tab" data-m="kr" class="on" aria-selected="true">${esc(T('rkMktKr'))}</button>
@@ -3984,7 +3984,7 @@ window.__ML_SVG = function (name, cls, size) {
       </div>
       <div class="w480-rk-list"></div>
       <p class="w480-note w480-rk-note"></p>
-      <button type="button" class="w480-rk-more" data-more="1">${esc(T('rkMore'))}</button>`;
+      <button type="button" class="w480-rk-more ml-morebtn" data-more="1">${esc(T('rkMore'))}</button>`;
     const list = root.querySelector('.w480-rk-list');
     const note = root.querySelector('.w480-rk-note');
     const subEl = root.querySelector('.w480-rk-sub');
@@ -4387,7 +4387,7 @@ window.__ML_SVG = function (name, cls, size) {
     if (!hd) return null;
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'w480-ai-cap ' + cls;
+    btn.className = 'ml-capbtn ic ' + cls;
     btn.innerHTML = ICO(icon, '', 16);
     btn.setAttribute('aria-label', label); btn.title = label;
     const x = hd.querySelector('.w480-modal-x');
@@ -5287,8 +5287,8 @@ window.__ML_SVG = function (name, cls, size) {
         <span class="w480-ic">🏭</span>
         <div class="w480-hd-t"><b>${esc(T('ssTitle'))}</b><small class="w480-ss-sub">${esc(T('ssNote'))}</small></div>
         <button type="button" class="ml-help-btn" data-help="sectorStrength" aria-label="${esc(T('helpAria'))}">?</button>
-        <button type="button" class="w480-ai-cap w480-ss-cap" id="ssCapBtn" aria-label="${esc(T('ssCapAria'))}" title="${esc(T('ssCapAria'))}">${ICO('cam', '', 16)}</button>
         <button type="button" class="w480-mini" aria-label="${esc(T('refresh'))}">${ICO('refresh', '', 16)}</button>
+        <button type="button" class="ml-capbtn w480-ss-cap" id="ssCapBtn" aria-label="${esc(T('ssCapAria'))}" title="${esc(T('ssCapAria'))}">${ICO('cam', '', 14)} ${esc(T('capBtn'))}</button>
       </div>
       <div class="w480-seg w480-ss-mode" role="tablist">
         <button type="button" role="tab" data-v="ind" class="on" aria-selected="true">${esc(T('ssModeInd'))}</button>
@@ -5305,7 +5305,7 @@ window.__ML_SVG = function (name, cls, size) {
         </div>
         <div class="w480-ss-list"></div>
         <p class="w480-note w480-ss-note"></p>
-        <button type="button" class="w480-rk-more w480-ss-more" data-more="1">${esc(T('ssMoreKr'))}</button>
+        <button type="button" class="w480-rk-more ml-morebtn w480-ss-more" data-more="1">${esc(T('ssMoreKr'))}</button>
       </div>
       <div class="w480-ss-th" hidden>
         <div class="w480-th-cats" role="tablist"></div>
@@ -5316,7 +5316,7 @@ window.__ML_SVG = function (name, cls, size) {
         </div>
         <div class="w480-th-list"></div>
         <p class="w480-note w480-th-note"></p>
-        <button type="button" class="w480-rk-more w480-th-more" data-more="1">${esc(T('thMore', { n: 264 }))}</button>
+        <button type="button" class="w480-rk-more ml-morebtn w480-th-more" data-more="1">${esc(T('thMore', { n: 264 }))}</button>
       </div>`;
     const listEl = root.querySelector('.w480-ss-list');
     const noteEl = root.querySelector('.w480-ss-note');
@@ -5559,7 +5559,7 @@ window.__ML_SVG = function (name, cls, size) {
     const ssHd = m.el.querySelector('.w480-modal-hd');
     if (ssHd) {
       const capBtn = document.createElement('button');
-      capBtn.type = 'button'; capBtn.className = 'w480-ai-cap w480-ss-allcap';
+      capBtn.type = 'button'; capBtn.className = 'ml-capbtn ic w480-ss-allcap';
       capBtn.innerHTML = ICO('cam', '', 16);
       capBtn.setAttribute('aria-label', T('ssCapAria')); capBtn.title = T('ssCapAria');
       ssHd.insertBefore(capBtn, ssHd.querySelector('.w480-modal-x'));
@@ -27533,8 +27533,8 @@ window.__ML_SVG = function (name, cls, size) {
             <small><span class="w480-liq-pair">BTC/USDT</span> · ${esc(T('liqSub'))} · <span class="w480-liq-asof">—</span></small>
           </div>
           <span class="w480-live"><i></i>LIVE</span>
-          <button type="button" class="w480-mini w480-liq-capbtn" data-liq-cap aria-label="${esc(T('capAria'))}" title="${esc(T('capAria'))}">${ICO('cam', '', 16)}</button>
           <button type="button" class="w480-mini" data-liq-refresh aria-label="${esc(T('refresh'))}">${ICO('refresh', '', 16)}</button>
+          <button type="button" class="ml-capbtn w480-liq-capbtn" data-liq-cap aria-label="${esc(T('capAria'))}" title="${esc(T('capAria'))}">${ICO('cam', '', 14)} ${esc(T('capBtn'))}</button>
         </div>
         <div class="w480-liq-tools">
           <div class="w480-seg w480-liq-seg" role="tablist">
@@ -29647,10 +29647,18 @@ window.__ML_SVG = function (name, cls, size) {
     }
     const rowH = 34;
     const bigH = big ? 74 : 12;
+    /* v4.12.44 · 기타 홈 캡처 보강 — 공포·탐욕(0~100) · VIX(0~40)는 구간 눈금 바에 현재 위치를 찍어 한눈에 */
+    let zoneG = null;
+    if (kind === 'fng' && isNum(d.v)) {
+      zoneG = { max: 100, v: d.v, segs: [[0, 25, '#2f6ff6'], [25, 45, '#3f9be0'], [45, 55, '#8b95a7'], [55, 75, '#f0a90b'], [75, 100, '#f6465d']], ticks: [0, 25, 45, 55, 75, 100] };
+    } else if (kind === 'vix' && isNum(d.p)) {
+      zoneG = { max: 40, v: d.p, segs: [[0, 13, '#3f9be0'], [13, 17, '#4fb0d8'], [17, 21, '#f5c451'], [21, 26, '#f0a90b'], [26, 33, '#ff8a5c'], [33, 40, '#f6465d']], ticks: [0, 13, 17, 21, 26, 33, 40] };
+    }
+    const zoneH = zoneG ? 34 : 0;
     const meas = document.createElement('canvas').getContext('2d');
     meas.font = '650 11.5px ' + FONT;
     const noteLines = note ? sjWrap(meas, note, inner - 4).slice(0, 2) : [];
-    const yc = 116 + bigH + rows.length * rowH;
+    const yc = 116 + bigH + zoneH + rows.length * rowH;
     const H = Math.round(yc + (note ? 56 : 8) + 68);
     const { cv, g } = capBase(W, H);
     capBrandRow(g, W, PAD, 38, kstStamp());
@@ -29664,6 +29672,19 @@ window.__ML_SVG = function (name, cls, size) {
       g.fillText(bf.text, PAD, y + bf.size * 0.86 + 6);
       y += bigH;
     } else { y += 12; }
+    if (zoneG) {
+      const zx = PAD, zw = inner, zy = y + 12, zh = 9;
+      g.save(); capRound(g, zx, zy, zw, zh, zh / 2); g.clip();
+      zoneG.segs.forEach((sg) => { g.fillStyle = sg[2]; g.fillRect(zx + zw * sg[0] / zoneG.max, zy, zw * (sg[1] - sg[0]) / zoneG.max + 0.6, zh); });
+      g.restore();
+      g.font = '700 8px ' + FONT; g.fillStyle = '#8a7a57'; g.textAlign = 'center';
+      zoneG.ticks.forEach((t) => g.fillText(String(t), zx + Math.min(zw - 8, Math.max(8, zw * t / zoneG.max)), zy + zh + 11));
+      const mx = zx + zw * Math.min(1, Math.max(0, zoneG.v / zoneG.max));
+      g.beginPath(); g.moveTo(mx, zy - 1.5); g.lineTo(mx - 4.6, zy - 8); g.lineTo(mx + 4.6, zy - 8); g.closePath(); g.fillStyle = '#f6eedc'; g.fill();
+      g.fillStyle = 'rgba(12,9,6,0.75)'; g.fillRect(mx - 0.8, zy, 1.6, zh);
+      g.textAlign = 'left';
+      y += zoneH;
+    }
     for (let i = 0; i < rows.length; i++) {
       const r = rows[i];
       g.strokeStyle = 'rgba(245,196,81,0.10)'; g.lineWidth = 1;

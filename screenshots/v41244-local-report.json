@@ -1,0 +1,79 @@
+{
+ "tag": "local",
+ "ts": "2026-12-23 16:51:27",
+ "errs": [],
+ "status": {
+  "cdHidden": true,
+  "cdTxt": "",
+  "cdH": 0,
+  "stx": "16:51:36 갱신 · 자동",
+  "hasCount": false,
+  "wxRightGap": 0,
+  "stxW": 286,
+  "refreshBtn": true
+ },
+ "buttons": {
+  "nCaps": 11,
+  "nMores": 8,
+  "capH": [
+   28
+  ],
+  "capFs": [
+   12.31
+  ],
+  "capFw": [
+   "700"
+  ],
+  "badLast": [],
+  "badEdge": [],
+  "moreH": [
+   36
+  ],
+  "moreFs": [
+   12.31
+  ],
+  "moreBr": [
+   "12px"
+  ],
+  "morePosBad": []
+ },
+ "homeCap": {
+  "cls": "modal capmodal",
+  "open": true,
+  "items": 1,
+  "w": 1080,
+  "h": 1520,
+  "name": "market-live-short-overview-20261223-1651.png",
+  "toast": ""
+ },
+ "moreCap": {
+  "cls": "modal capmodal",
+  "open": true,
+  "items": 1,
+  "w": 1080,
+  "h": 1520,
+  "name": "market-live-short-overview-20261223-1651.png",
+  "toast": ""
+ },
+ "trcap": {
+  "h": 28,
+  "br": "999px",
+  "cls": "ml-capbtn trcap",
+  "last": true,
+  "gapRight": 13
+ },
+ "lotto": {
+  "href": "https://www.dhlottery.co.kr/",
+  "target": "_blank",
+  "rel": "noopener noreferrer",
+  "txt": "🎟️ 로또 사러 가기 공식 동행복권 ↗",
+  "w": 360,
+  "h": 38,
+  "inFoot": true,
+  "hitSelf": true,
+  "afterDraw": true
+ },
+ "pass": 24,
+ "fail": 0,
+ "failed": []
+}

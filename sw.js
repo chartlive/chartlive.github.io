@@ -282,14 +282,14 @@
  * v4.12.32: 🛠️ 최신 리포트 노출 버그 근본 수정(워커 v1.9.35 8타임 에폭 통합) · 🗺️ 히트맵 종목명 최소 8px 말줄임 · 🎱 로또 기본 보너스 공 제외 · 💬 '선물추종 (CFD)' 표기 통일 · 리포트 시간외 라벨 애프터마켓 · 단축 링크 KV한도 폴백 · 캐시 ml-v4.12.32
  * v4.12.23: 🛡️ 소라 팩트체크 타당 버그 수정 — KRX 정규장 종가(KIS stck_clpr)·NXT 최종가 분리 표기(워커 v1.9.28 /krx/close·krxClose) · 지수(네이버 일봉 우선)·미국 지수·미국채·원자재 일봉 최신 거래일 병합 · 연말 캘린더 배지(12/28 배당매수 · 12/29 배당락 · 12/30 마지막거래 · 12/31 휴장 · 1/4 개장) · 코인 통화별 스테이블(EURC·JPYC)과 교차가격 괴리(±5%) 하단 격리 · ETF NAV 기준일·괴리율 · 채권 만기순 · 신규상장 배지 · 공유 카드 기준 일시(YYYY.MM.DD HH:MM KST)·자산 배지 통일 · 리포트 카드 나스닥100 제목 잘림 수정 · 공지사항 다이어트(5건)·홈 정식 오픈 배너 제거·헤더 확성기 제거·🔔 알림 패널 '중요 알림' · 캐시 ml-v4.12.23
  */
-const VERSION = 'ml-v4.12.43b';   /* v4.12.43 · 소라 장중 검수 알짜 6건 수정 — 장전 리포트 정정 · 24H 등락 기준(전일 종가) 통일·지연 배지 · 초성 검색·검색 중 24H 카드 접기 · 원/달러 기준 통일·기준명 · 선물 수급 마감 문구·합계 안내 · VIX 결측 유지·ETF 전일 NAV·원자재 계약 연도·뉴스 건수 의미 */
+const VERSION = 'ml-v4.12.44';   /* v4.12.43 · 소라 장중 검수 알짜 6건 수정 — 장전 리포트 정정 · 24H 등락 기준(전일 종가) 통일·지연 배지 · 초성 검색·검색 중 24H 카드 접기 · 원/달러 기준 통일·기준명 · 선물 수급 마감 문구·합계 안내 · VIX 결측 유지·ETF 전일 NAV·원자재 계약 연도·뉴스 건수 의미 */
 const SHELL = [
   './',
   './index.html',
   './about.html',
   './privacy.html',
   './styles.css',
-  './app.js?v=4.12.43b',
+  './app.js?v=4.12.44',
   './v480_widgets.js',
   './v480_widgets.css',
   './v483_report.js',
@@ -297,9 +297,9 @@ const SHELL = [
   './v486_news_rank.js',
   './v486_news_rank.css',
   './ml_quote_game.js',
-  './ml_lotto_game.js?v=4.12.43c',
-  './ml_paper_trade.js?v=4.12.43c',
-  './ml_nickname.js?v=4.12.43b',
+  './ml_lotto_game.js?v=4.12.44',
+  './ml_paper_trade.js?v=4.12.44',
+  './ml_nickname.js?v=4.12.44',
   './assets/lotto-b-frame.webp',
   './assets/luna-lotto-cutout.mp4?v=4.12.42b',
   './assets/luna-lotto-cutout-poster.webp?v=4.12.42b',

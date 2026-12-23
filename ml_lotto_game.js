@@ -382,6 +382,10 @@
     '.mll-btn.primary{width:100%;height:48px;font-size:15px;color:#1a1206!important;background:linear-gradient(135deg,#ffe7b0,#f5c451 55%,#e0a62e)!important;border:1px solid rgba(255,231,176,.72)!important;box-shadow:0 10px 24px rgba(245,196,81,.28);}',
     '.mll-btn.ghost{color:#dbe3f2!important;background:rgba(255,255,255,.055)!important;border:1px solid rgba(255,255,255,.11)!important;}',
     '.mll-btn[disabled]{opacity:.62;pointer-events:none;}',
+    /* v4.12.44 · 🎟️ 로또 사러 가기 — 공식 동행복권 이동(과도한 베팅 유도 문구 없이 안내 뉘앙스) */
+    '.mll-buy{width:100%;height:38px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px;font-weight:850;letter-spacing:-.25px;text-decoration:none!important;color:#dbe3f2!important;background:rgba(255,255,255,.045)!important;border:1px solid rgba(255,255,255,.13)!important;box-sizing:border-box;}',
+    '.mll-buy small{font-size:10px;font-weight:700;color:#8e9bb0;}',
+    '.mll-buy:active{transform:scale(.985);}',
 
     /* 숫자 선택 미니 시트 (고정수 · 제외수) */
     '.mll-nsheet{position:absolute;inset:0;z-index:26;display:flex;flex-direction:column;background:linear-gradient(180deg,rgba(8,13,26,.985),rgba(6,10,20,.995));padding:12px 14px calc(14px + env(safe-area-inset-bottom,0px));}',
@@ -561,6 +565,7 @@
       +       '<button type="button" class="mll-btn aura" id="mllAuraBtn">✨ 기운 받기</button>'
       +     '</div>'
       +     '<button type="button" class="mll-btn primary" id="mllDraw">🎱 번호 추첨하기</button>'
+      +     '<a class="mll-buy" id="mllBuy" href="https://www.dhlottery.co.kr/" target="_blank" rel="noopener noreferrer" aria-label="공식 동행복권에서 로또 구매 안내 보기">🎟️ 로또 사러 가기 <small>공식 동행복권 ↗</small></a>'
       +   '</div>'
       + '</footer>'
       + '<div class="mll-nsheet" id="mllNumSheet" hidden>'

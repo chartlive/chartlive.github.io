@@ -211,8 +211,8 @@
 .w480-rk-px span{ font-size:9.5px; font-weight:800; font-variant-numeric:tabular-nums; }
 .w480-rk-note{ margin-top:6px; }
 /* v4.8.26 · 100위 더보기 버튼 · 100위 모달 (전체 화면에 가까운 큰 모달) */
-.w480-rk-more{ display:block; width:100%; margin-top:8px; height:34px; border-radius:10px; background:var(--w480-card2); border:1px solid var(--w480-line); color:var(--w480-accent); font-size:11.5px; font-weight:800; letter-spacing:-.2px; }
-.w480-rk-more:active{ transform:scale(.99); }
+.w480-rk-more{ display:flex; align-items:center; justify-content:center; width:100%; margin-top:8px; height:36px; border-radius:12px; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.12); color:var(--w480-tx2); font-size:11.5px; font-weight:800; letter-spacing:-.2px; }
+.w480-rk-more:active{ background:rgba(255,255,255,.09); }
 .w480-rk100-wrap{ align-items:stretch; }
 .w480-rk100-wrap .w480-modal{ max-width:720px; width:100%; height:100dvh; max-height:100dvh; border-radius:0; border-left:0; border-right:0; }
 .w480-rk100-wrap .w480-modal-body{ display:flex; flex-direction:column; min-height:0; overflow:hidden; padding:10px 12px calc(10px + env(safe-area-inset-bottom)); }
@@ -1986,12 +1986,12 @@ html[data-lang="ja"] .w480-sp-tabs button span{ word-break:break-all; overflow-w
 .w480-tr3-host[data-tr3view="1"] .w480-tr3-bub{ opacity:0 !important; pointer-events:none !important; }
 .w480-tr3-host[data-tr3view="1"] .w480-pr-3dhint{ display:none !important; }
 
-/* 📷 홈 카드 미니 캡처 버튼 — 한강 수온 · 김치프리미엄 · 공포·탐욕 · VIX · 투자자 매매동향 */
-.w480-minicap{ font-size:13px; }
-.capbtn.mini{ padding:0 7px; gap:2px; }
-.sg-h .sg-cap{ margin-left:auto; height:22px; padding:0 6px; font-size:10.5px; line-height:1; }
+/* 📷 홈 카드 미니 캡처 버튼 — 한강 수온 · 김치프리미엄 · 공포·탐욕 · VIX · 투자자 매매동향
+   v4.12.44 · 캡처 버튼 전면 통일 — 모두 공용 .ml-capbtn 규격(높이 28px · 11.5px Bold · 알약 999px)을 따른다 */
+.w480-minicap{ font-size:11.5px; }
+.sg-h .sg-cap{ margin-left:auto; height:28px; padding:0; font-size:11.5px; line-height:1; }
 .sg-h .sg-cap + *{ margin-left:0; }
-.hm-h .capbtn.mini{ height:24px; padding:0 7px; margin-left:2px; }
+.hm-h .capbtn.mini{ height:28px; padding:0 10px; margin-left:2px; font-size:11.5px; }
 
 /* 🔐 풀화면 마켓라이브 관제센터 (#admin) */
 html.acon-lock, html.acon-lock body{ overflow:hidden; }
@@ -2854,3 +2854,15 @@ html.w480-pr-fslock .w480-luna-panel{ max-width:480px; border-radius:16px; borde
   .w480-rk100-wrap.fs{ padding:0; }
   .w480-rk100-wrap.fs .w480-modal{ max-width:none; width:100vw; height:100dvh; max-height:100dvh; border-radius:0; border-left:0; border-right:0; }
 }
+
+
+/* ══════════════════════════════════════════════════════════════════
+   v4.12.44 · 📷 캡처 · 더보기 버튼 전면 통일 — 위젯 카드도 공용 .ml-capbtn / .ml-morebtn 사용
+   (헤더 우측 상단 끝 = 캡처 · 맨 아래 풀폭 = 더보기 · 모달은 ⛶ · 📷 · ✕ 순서)
+   ══════════════════════════════════════════════════════════════════ */
+.w480-hd .ml-capbtn{ margin-left:0; }
+.w480-card .ml-morebtn{ margin-top:8px; }
+.w480-modal-hd .w480-fsbtn{ margin-left:auto; }
+.w480-modal-hd .ml-capbtn{ margin-left:0; }
+.w480-modal-hd .w480-fsbtn + .ml-capbtn{ margin-left:2px; }
+.w480-modal-hd .ml-capbtn + .w480-modal-x{ margin-left:6px; }
