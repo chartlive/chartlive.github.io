@@ -123,6 +123,8 @@ def static_checks():
     lot = read("ml_lotto_game.js"); quo = read("ml_quote_game.js")
     check("로또/명언 공유 카드 닉네임 훅", "function mLNick()" in lot and "function mLNick()" in quo and "by ' + nkLot" in lot and "by ' + nkQuote" in quo)
     check("섹터 관련주 모달 · i18n · CSS", "function openSectorStocks" in w480 and "ssStocksTitle" in w480 and ".w480-ssx-row" in read("v480_widgets.css") and "data-ssn=" in w480)
+    check("헤더 ⛶ 전체화면 · 📷 캡처 버튼 · 차트 공유 카드 · 뒤로가기 연동",
+          all(s in pt for s in ('id="mlpFs"', 'id="mlpCap"', 'function buildChartShareCanvas', '.mlp.mlp-fs', 'function setFs', 'function isFs')) and "MLPaperTrade.isFs" in app)
     check("기도 수동 닉네임 입력칸 제거 · 변경 버튼", 'class="w480-pr-nickchg"' in w480 and 'class="w480-pr-nick"' not in w480.split("function mountPrayer")[1][:8000])
 
 
@@ -268,6 +270,40 @@ async def flow_browser(p, base, tag, live):
     await pg.wait_for_timeout(2600)
     await pg.evaluate("window.openPaperTrade()")
     await pg.wait_for_timeout(1400)
+    # ── 4a) v4.12.38 · 헤더 ⛶ 전체화면 모드 · 📷 캡처 버튼 ──
+    hbtns = await pg.evaluate("Array.from(document.querySelectorAll('.mlp-hd .mlp-hbtn')).map(b => b.id)")
+    fs_vis = await pg.locator("#mlpFs").is_visible() and await pg.locator("#mlpCap").is_visible()
+    check(f"[{tag}] 헤더에 슬림 버튼 2개(⛶ 전체화면 · 📷 캡처)가 ✕ 왼쪽에 표시", fs_vis and hbtns == ["mlpFs", "mlpCap"], hbtns)
+    b0 = await pg.locator("#mlpModal").bounding_box()
+    await pg.click("#mlpFs")
+    await pg.wait_for_timeout(550)
+    b1 = await pg.locator("#mlpModal").bounding_box()
+    fs_state = await pg.evaluate("({fs: MLPaperTrade.getState().fs, cls: document.getElementById('mlpModal').classList.contains('mlp-fs'), on: document.getElementById('mlpFs').classList.contains('on'), pressed: document.getElementById('mlpFs').getAttribute('aria-pressed')})")
+    check(f"[{tag}] ⛶ 전체화면 → 모달 390×844(100vw×100dvh · 모서리 0 · 상하 여백 0)",
+          b1 and abs(b1["width"] - 390) <= 1 and abs(b1["height"] - 844) <= 1 and abs(b1["y"]) <= 1 and fs_state["fs"] and fs_state["cls"] and fs_state["on"] and fs_state["pressed"] == "true",
+          f"normal={b0} fs={b1} state={fs_state}")
+    await shot("paper-fullscreen")
+    await pg.click("#mlpFs")
+    await pg.wait_for_timeout(550)
+    b2 = await pg.locator("#mlpModal").bounding_box()
+    fs2 = await pg.evaluate("MLPaperTrade.getState().fs")
+    check(f"[{tag}] ⛶ 다시 누르면 일반 모달 복귀", (not fs2) and b2 and b2["height"] < 844 and b2["y"] > 1, b2)
+    # Escape → 전체화면만 끄고 모달 유지
+    await pg.click("#mlpFs")
+    await pg.wait_for_timeout(400)
+    await pg.keyboard.press("Escape")
+    await pg.wait_for_timeout(450)
+    esc_st = await pg.evaluate("({fs: MLPaperTrade.getState().fs, open: MLPaperTrade.isOpen()})")
+    check(f"[{tag}] 전체화면에서 Escape → 전체화면만 끄고 일반 모달 유지", (not esc_st["fs"]) and esc_st["open"], esc_st)
+    # 뒤로가기(popstate) → 전체화면만 끄고 모달 유지
+    await pg.click("#mlpFs")
+    await pg.wait_for_timeout(400)
+    await pg.evaluate("history.pushState({ mlpTestBack: 1 }, ''); history.back()")
+    await pg.wait_for_timeout(900)
+    back_st = await pg.evaluate("({fs: MLPaperTrade.getState().fs, open: MLPaperTrade.isOpen()})")
+    b3 = await pg.locator("#mlpModal").bounding_box()
+    check(f"[{tag}] 전체화면에서 뒤로가기(popstate) → 전체화면만 끄고 일반 모달 유지", (not back_st["fs"]) and back_st["open"] and b3 and b3["height"] < 844, f"{back_st} box={b3}")
+
     btn = pg.locator("#mlpStockSearch")
     btn_ok = await btn.is_visible() and "전 종목 검색" in (await btn.inner_text())
     layout = await pg.evaluate("""() => { const b = document.getElementById('mlpStockSearch'); const w = document.getElementById('mlpStockSyms'); if (!b || !w) return null;
@@ -364,6 +400,37 @@ async def flow_browser(p, base, tag, live):
         try { MLPaperTrade.buildShareCanvas(); } catch (_) {}
         CanvasRenderingContext2D.prototype.fillText = orig; return arr.filter(x => x.indexOf('테스트개미') >= 0); })()""")
     check(f"[{tag}] 모의투자 성적표 공유 카드 '테스트개미의 1억 모의투자 성적표'", any("테스트개미의 1억 모의투자 성적표" in x for x in share_txt), share_txt[:2])
+    # 📷 캡처 버튼 — 주식 차트 탭(에코프로비엠 · 보유 중) → 차트 캡처 카드
+    await pg.click('[data-mlp-tab="stock"]')
+    await pg.wait_for_timeout(350)
+    await pg.click("#mlpCap")
+    await pg.wait_for_timeout(550)
+    cap_title = await pg.locator("#mlpShareTitle").inner_text()
+    cap_meta = await pg.locator("#mlpShareMeta").inner_text()
+    cap_txt = await pg.evaluate("""(() => { const orig = CanvasRenderingContext2D.prototype.fillText; const arr = [];
+        CanvasRenderingContext2D.prototype.fillText = function (t) { arr.push(String(t)); return orig.apply(this, arguments); };
+        try { MLPaperTrade.buildChartShareCanvas(); } catch (e) { arr.push('ERR:' + e.message); }
+        CanvasRenderingContext2D.prototype.fillText = orig; return arr; })()""")
+    need = {"닉네임": "테스트개미의 모의투자 차트 캡처", "종목명": "Netflix", "현재가": "$", "차트": "캔들 차트", "보유손익": "이 종목 보유 손익", "푸터": "marketlive.kr", "보유행": "현물 1×"}
+    cap_ok = all(any(k in x for x in cap_txt) for k in need.values()) and "Netflix, Inc. 차트 캡처" in cap_title and "보유 없음" not in cap_txt
+    check(f"[{tag}] 📷 캡처(주식 차트 탭) → 1080×1350 차트 공유 카드(종목·현재가·캔들/이동평균·보유 손익·닉네임·푸터)",
+          cap_ok and "1080×1350 PNG" in cap_meta, f"title={cap_title} hits={[k for k, v in need.items() if any(v in x for x in cap_txt)]}")
+    if await pg.locator("#mlpShare").is_visible():
+        await shot("paper-chart-share")
+    await pg.click("#mlpShareClose")
+    await pg.wait_for_timeout(250)
+    # 내 계좌 탭에서 📷 → 기존 성적표 공유 카드
+    await pg.click('[data-mlp-tab="acct"]')
+    await pg.wait_for_timeout(400)
+    await pg.click("#mlpCap")
+    await pg.wait_for_timeout(450)
+    rep_title = await pg.locator("#mlpShareTitle").inner_text()
+    rep_kind = await pg.evaluate("MLPaperTrade.getState().shareKind")
+    check(f"[{tag}] 📷 캡처(내 계좌 탭) → 기존 성적표 공유 카드 실행", "성적표" in rep_title and rep_kind == "report", f"{rep_title} {rep_kind}")
+    await pg.click("#mlpShareClose")
+    await pg.wait_for_timeout(200)
+    await pg.click('[data-mlp-tab="stock"]')
+    await pg.wait_for_timeout(300)
     # 새로고침 유지
     await pg.evaluate("window.closePaperTrade()")
     await pg.wait_for_timeout(500)

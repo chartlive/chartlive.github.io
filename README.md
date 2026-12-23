@@ -49,6 +49,7 @@
 ![v4.12.37 로컬 — 통합 모의투자 보유 칩 바 가로 버전(390×844)](screenshots/v41237-local-paper-holdbar.png)
 
 ![v4.12.38 라이브 — 설정 탭 전역 닉네임 카드(익명개미XXXX · 저장/랜덤)](screenshots/v41238-live-settings-nick.png)
+![v4.12.38 라이브 — 통합 모의투자 ⛶ 전체화면 모드(100vw×100dvh · 헤더 ⛶·📷 슬림 버튼)](screenshots/v41238-live-paper-fullscreen.png)
 ![v4.12.38 라이브 — 통합 모의투자 🔍 전 종목 검색(국장 4,345종 · 초성/종목명/코드)](screenshots/v41238-live-paper-search.png)
 ![v4.12.38 라이브 — 섹터별 강도 → 관련주 전체 모달(등락률순/거래대금순 토글 · 종목 탭 → 차트)](screenshots/v41238-live-sector-stocks.png)
 ![v4.12.38 라이브 — 3D 예배당 기도 작성 시트(작성자=전역 닉네임 · 변경 버튼 · 🕯️ 기도 독 버튼)](screenshots/v41238-live-arcade.png)
@@ -77,7 +78,10 @@
   - 홈 `섹터별 강도`(국장 78업종·미장 138섹터)에서 **아무 섹터 행이나 탭**(리더 펼침 제거) → 다크/골드 모달에 **관련주 전체**(예: 기계 105종목 · US 에너지 86종목)
   - **`등락률순 | 거래대금순`** 세그먼트 즉시 로컬 재정렬(추가 호출 0) · 각 종목: 순번 · 이름 · 코드/시장 · 현재가·등락률 · 거래대금 · **탭 → 해당 종목 상세 차트 시트**
   - 데이터: 국장 네이버 업종 종목 API(100개×최대 5p) / 미장 stock.naver 섹터 items(100개 커서, 실패 시 20개×8p) · **Edge Cache**(국장 장중 60초·장외 300초 / 미장 120초 등)·KV 0·실패 시 직전 성공본 → **0원 추가 비용** · 전체 섹터 모달에서도 동일 동작
-- **버전 4.12.38** — `app.js v4.12.38` · `v480_widgets 4.12.38` · `v483_report 4.12.38` · `ml_paper_trade v1.3.0` · 워커 `v1.10.1` · `sw ml-v4.12.38`(+`./ml_nickname.js`) · HTML/manifest `?v=4.12.38` · 공지 4개국어 · README. **검수** `tests/verify_v41238.py` — 로컬 **PASS 77 · FAIL 0** · 라이브 **PASS LIVE_PASS · FAIL LIVE_FAIL** · 폴링 전/후 `screenshots/v41238-poll-{before,after}.json`
+- **⑤ ⛶ 전체화면 모드 · 📷 차트 캡처 (추가 지시 반영 · `ml_paper_trade.js` 헤더 슬림 버튼 2개, ✕ 왼쪽 · 다크/골드)**
+  - **⛶ 전체화면**: 누르면 모달이 **`100vw × 100dvh`**(`border-radius:0` · 여백 0 · 스크롤 잠금)로 펼쳐져 차트·보유 바·주문 패널을 MTS처럼 넓게 본다. 다시 누르기 · `Escape` · 뒤로가기(`popstate` → `app.js closeTopOverlay` 가 `MLPaperTrade.isFs()` 를 먼저 소비) 모두 **전체화면만 끄고 일반 모달로 복귀**(모달 닫힘 X)
+  - **📷 캡처**: 주식/코인 차트 탭에서 누르면 **현재 화면(종목명 · 현재가 · 캔들/MA5·MA20/거래량 차트 · 이 종목 보유 손익 · 내 계좌 요약 · `{닉네임}의 모의투자 차트 캡처` · marketlive.kr 푸터)를 1080×1350 PNG 공유 카드**로 즉시 생성해 미리보기·저장(`marketlive-paper-chart-YYYYMMDD-HHMM.png`). `내 계좌` 탭에서 누르면 기존 성적표 공유 카드 실행
+- **버전 4.12.38** — `app.js v4.12.38` · `v480_widgets 4.12.38` · `v483_report 4.12.38` · `ml_paper_trade v1.3.0` · 워커 `v1.10.1` · `sw ml-v4.12.38`(+`./ml_nickname.js`) · HTML/manifest `?v=4.12.38` · 공지 4개국어 · README. **검수** `tests/verify_v41238.py` — 로컬 **PASS 85 · FAIL 0** · 라이브 **PASS LIVE_PASS · FAIL LIVE_FAIL** · 폴링 전/후 `screenshots/v41238-poll-{before,after}.json`
 
 ## v4.12.37 🎨 홈·개미놀이터 카드 간격·테두리·모서리 전면 통일 · 📌 보유 칩 바 가로 버전 (2026-12-23)
 

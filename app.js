@@ -20911,6 +20911,8 @@ function closeTopOverlay() {
   if (window.MLLottoGame && MLLottoGame.isOpen && MLLottoGame.isOpen()) { try { MLLottoGame.close(); } catch (_) {} return true; }
   /* v4.12.35 · 🍀 오늘의 투자 명언 모달 · 🎮 통합 모의투자 모달 — 뒤로가기하면 먼저 닫는다 */
   if (window.MLQuoteGame && MLQuoteGame.isOpen && MLQuoteGame.isOpen()) { try { MLQuoteGame.close(); } catch (_) {} return true; }
+  /* v4.12.38 · 🎮 통합 모의투자 전체화면 모드면 뒤로가기 1번은 전체화면만 끄고 일반 모달로 복귀 */
+  if (window.MLPaperTrade && MLPaperTrade.isFs && MLPaperTrade.isFs()) { try { MLPaperTrade.setFs(false, true); } catch (_) {} return true; }
   if (window.MLPaperTrade && MLPaperTrade.isOpen && MLPaperTrade.isOpen()) { try { MLPaperTrade.close(); } catch (_) {} return true; }
   /* v4.8.1 · 위젯(v480) 모달 — 알림 설정·계산기·100위 랭킹·AI 비서 카드·📢 공지사항 등 (z-index 120 으로 가장 위) */
   const wm = document.querySelector('.w480-modal-wrap');
