@@ -232,12 +232,17 @@
     return sets;
   }
   function fmtNums(nums) { return nums.map(pad2).join(' '); }
+  /* v4.12.38 · 전역 닉네임(ml_nickname.js) — 공유 카드에 작게 'by 닉네임'으로 표시 */
+  function mLNick() {
+    try { if (window.MLNick && typeof window.MLNick.get === 'function') return String(window.MLNick.get() || '').trim(); } catch (_) {}
+    return '';
+  }
   function setsText(sets, ts) {
     var lines = ['🎱 마켓라이브 행운의 로또 번호 (' + kstYmdDot(ts) + ' ' + kstHM(ts) + ')'];
     sets.forEach(function (g) {
       lines.push(g.label + ': ' + fmtNums(g.numbers) + (g.bonus ? ' + ' + pad2(g.bonus) : ''));
     });
-    lines.push('※ 재미로 뽑는 번호 · marketlive.kr');
+    lines.push('※ 재미로 뽑는 번호 · marketlive.kr' + (mLNick() ? ' · by ' + mLNick() : ''));
     return lines.join('\n');
   }
   /* ────────────────────────────────────────────────────────────────
@@ -3744,6 +3749,10 @@
     g.fillText('행운의 로또 번호', xL + 50 + w1 + 35, HY + 4);
     g.textAlign = 'right'; g.fillStyle = '#8e9bb0'; g.font = '650 20px ' + FONT;
     g.fillText(kstStamp(tsUse), xR, HY + 2);
+    /* v4.12.38 · 전역 닉네임 — 헤더 오른쪽 날짜 아래에 작게 */
+    var nkLot = mLNick();
+    if (nkLot) { g.fillStyle = '#e8b43e'; g.font = '700 17px ' + FONT; g.fillText('by ' + nkLot, xR, HY + 30); }
+    g.textAlign = 'left';
     var dl = g.createLinearGradient(xL, 0, xR, 0);
     dl.addColorStop(0, 'rgba(245,196,81,0)'); dl.addColorStop(.14, 'rgba(245,196,81,.55)'); dl.addColorStop(.86, 'rgba(245,196,81,.55)'); dl.addColorStop(1, 'rgba(245,196,81,0)');
     g.fillStyle = dl; g.fillRect(xL, 146, xR - xL, 1.6);

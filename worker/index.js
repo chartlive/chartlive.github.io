@@ -3488,6 +3488,66 @@ function sectorShape(list, market, sort, limit) {
   return rows.slice(0, lim).map((x, i) => Object.assign({ rank: i + 1 }, x));
 }
 
+/* ── v4.12.38 (site 4.12.38) · 섹터 클릭 → 관련주 전체 : /sectors/stocks?mkt=kr|us&code= ──
+   · 국장: m.stock 업종 종목 API(100개/페이지 · 최대 5페이지) 전체를 모아 등락률·거래대금·시총까지
+   · 미장: stock.naver 섹터 items(큰 페이지 시도 → 안 되면 20개 커서 페이지로 끝까지)
+   · 정렬은 클라이언트가 즉시 토글(등락률순/거래대금순) — 워커는 한 번만 받아 Edge Cache(KV 0) → 0원 */
+async function krSectorStocks(code) {
+  const base = '/api/stocks/industry/' + encodeURIComponent(code) + '?pageSize=100';
+  const p1 = await naverJSON(base + '&page=1', 15000);
+  let items = (p1 && Array.isArray(p1.stocks)) ? p1.stocks.slice() : [];
+  const total = num(p1 && p1.totalCount) || items.length;
+  const pageSize = num(p1 && p1.pageSize) || 100;
+  const pages = Math.min(5, Math.max(1, Math.ceil(total / pageSize)));
+  for (let pg = 2; pg <= pages; pg++) {
+    try { const pn = await naverJSON(base + '&page=' + pg, 15000); if (pn && Array.isArray(pn.stocks)) items = items.concat(pn.stocks); } catch (_) {}
+  }
+  const out = [], seen = new Set();
+  for (const it of items) {
+    if (it.stockEndType && it.stockEndType !== 'stock' && it.stockEndType !== 'konex') continue;
+    const cd = String(it.itemCode || it.stockSymbol || '').trim();
+    if (!cd || seen.has(cd)) continue;
+    const price = num(it.closePriceRaw != null ? it.closePriceRaw : it.closePrice);
+    if (!(price > 0)) continue;
+    const cap = num(it.marketValueRaw != null ? it.marketValueRaw : 0) || (num(it.marketValue) * 1e8);
+    const value = num(it.accumulatedTradingValueRaw != null ? it.accumulatedTradingValueRaw : 0) || (num(it.accumulatedTradingValue) * 1e6);
+    seen.add(cd);
+    out.push({ code: cd, name: String(it.stockName || cd), ex: String(it.stockEndType === 'konex' ? 'KONEX' : (it.sosok === '1' ? 'KOSDAQ' : 'KOSPI')), price, pct: num(it.fluctuationsRatio), value, cap });
+  }
+  return out;
+}
+async function usSectorStocks(code) {
+  const base = 'https://stock.naver.com/api/stockSecurity/sectors/v2/foreign/USA/' + encodeURIComponent(code) + '/items?';
+  async function grab(size, maxPages) {
+    const got = [];
+    let cursor = '';
+    for (let pg = 0; pg < maxPages; pg++) {
+      const qs = new URLSearchParams({ sortType: 'marketCap', sortDirection: 'desc', size: String(size), includeOverMarket: 'true' });
+      if (cursor) qs.set('cursor', cursor);
+      let j = null;
+      try { j = await naverJsonGet(base + qs.toString(), 'https://stock.naver.com/', 15000); } catch (_) { j = null; }
+      const arr = (j && Array.isArray(j.items)) ? j.items : [];
+      if (!arr.length) break;
+      for (const it of arr) got.push(it);
+      if (!j.hasNext || !j.cursor || j.cursor === cursor) break;
+      cursor = j.cursor;
+    }
+    return got;
+  }
+  let items = await grab(100, 4);
+  if (!items.length) items = await grab(20, 8);
+  const out = [], seen = new Set();
+  for (const it of items) {
+    if (it.itemEndType && it.itemEndType !== 'stock') continue;
+    const cd = String(it.symbolCode || '').trim();
+    const price = num(it.currentPrice);
+    if (!cd || seen.has(cd) || !(price > 0)) continue;
+    seen.add(cd);
+    out.push({ code: cd, name: String(it.itemName || cd), ex: String(it.exchangeCode || ''), price, pct: num(it.changeRate), value: num(it.tradingValue), cap: num(it.marketCap) });
+  }
+  return out;
+}
+
 /* ── 세부 히트맵 (/heatmap/kr · /heatmap/us) ─────────────────────────
    12섹터 × 최대 12종목 = 최대 144종목. 섹터는 거래대금 상위 12개.
    · 미장: sectors/v2/foreign/USA/{code}/items?sortType=marketCap&size=20 (itemEndType==='stock')
@@ -8709,9 +8769,9 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders() });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.10.0', site: '4.12.35', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.10.1', site: '4.12.38', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           kv: !!env.KIS_KV, d1: !!env.DB, ai: !!env.AI, aiModel: AI_OK_MODEL || '', aiPromptVer: AI_PROMPT_VER, gemini: geminiKeys(env).length, plazaAdmin: !!env.PLAZA_ADMIN_PIN,
-          feats: ['hangang', 'lotto', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'ranking/us', 'sectors/kr', 'sectors/us', 'heatmap/kr', 'heatmap/us', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'translate', 'ai/chat', 'ai/search', 'weather/kr', 'share', 'report/daily', 'report/live', 'report/list', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'investing/calendar', 'investing/futures', 'investing/candles', 'kis/trend/market', 'nxt/market', 'turnover/daily', 'krx/close', 'short/root'],
+          feats: ['hangang', 'lotto', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'ranking/us', 'sectors/kr', 'sectors/us', 'sectors/stocks', 'heatmap/kr', 'heatmap/us', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'translate', 'ai/chat', 'ai/search', 'weather/kr', 'share', 'report/daily', 'report/live', 'report/list', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'investing/calendar', 'investing/futures', 'investing/candles', 'kis/trend/market', 'nxt/market', 'turnover/daily', 'krx/close', 'short/root'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
           keyHint: String(env.KIS_APP_KEY || '').slice(-2), night: nightNow(), t: new Date().toISOString() });
       }
@@ -8754,15 +8814,15 @@ export default {
       /* 국내선물 현재가 : /kis/future?id=kospi200 또는 ?id=A01703&product=kospi200 */
       if (p === '/kis/future' || p === '/kis/price') {
         const id = url.searchParams.get('id') || 'kospi200';
-        if (PRODUCTS[id]) return jbody(await priceOf(env, id));
+        if (PRODUCTS[id]) return jbody(await priceOf(env, id), 200, { 'cache-control': 'public, max-age=2' });
         const prod = PRODUCTS[url.searchParams.get('product') || 'kospi200'];
         const r = await kisGet(env, '/uapi/domestic-futureoption/v1/quotations/inquire-price',
           { FID_COND_MRKT_DIV_CODE: prod.mkt, FID_INPUT_ISCD: id }, 'FHMIF10000000');
-        if (r.status !== 200 || !r.json) return jbody({ ok: false, code: id, error: (r.text || '').slice(0, 160) }, 502);
-        return jbody(mapPrice(prod, prod.ko, id, r.json.output1 || {}));
+        if (r.status !== 200 || !r.json) return jbody({ ok: false, code: id, error: (r.text || '').slice(0, 160) }, 502, { 'cache-control': 'public, max-age=2' });
+        return jbody(mapPrice(prod, prod.ko, id, r.json.output1 || {}), 200, { 'cache-control': 'public, max-age=2' });
       }
 
-      if (p === '/kis/kospi200f') return jbody(await priceOf(env, 'kospi200'));
+      if (p === '/kis/kospi200f') return jbody(await priceOf(env, 'kospi200'), 200, { 'cache-control': 'public, max-age=2' });
 
       /* 차트 : /kis/chart?id=kospi200&interval=D|W|M|Y|1|3|5|15|30|60|120|240&mkt=auto|F|CM */
       if (p === '/kis/chart' || p === '/kis/kospi200f/chart') {
@@ -8908,7 +8968,7 @@ export default {
               const spark = await sparkP;
               const q = (spark && spark.length > 2) ? Object.assign({}, r, { spark }) : r;
               lastQuote[memKey] = { q: Object.assign({}, q, { id: 'hsif' }), t: Date.now(), night: true };
-              return jbody(q);
+              return jbody(q, 200, { 'cache-control': 'public, max-age=2' });
             }
           } catch (_) { /* 다음 월물 시도 */ }
           await new Promise((res) => setTimeout(res, 300));
@@ -8917,9 +8977,9 @@ export default {
         if (c && Date.now() - c.t < 20 * 60 * 1000) {
           const spark = await sparkP;
           const q = (spark && spark.length > 2) ? Object.assign({}, c.q, { spark }) : c.q;
-          return jbody(Object.assign({}, q, { stale: true }));
+          return jbody(Object.assign({}, q, { stale: true }), 200, { 'cache-control': 'public, max-age=2' });
         }
-        return jbody({ ok: false, id: base, symbols: cands, error: 'no quote' });
+        return jbody({ ok: false, id: base, symbols: cands, error: 'no quote' }, 200, { 'cache-control': 'public, max-age=2' });
       }
 
       /* 해외선물 : /kis/overseas?id=HSIZ26 */
@@ -8936,7 +8996,7 @@ export default {
           open: o ? num(o.open_price) : null, high: o ? num(o.high_price) : null, low: o ? num(o.low_price) : null,
           vol: o ? num(o.vol) : null, proc: o ? ((o.proc_date || '') + ' ' + (o.proc_time || '')).trim() : '',
           raw: o ? undefined : (r.text || '').slice(0, 300),
-        }, (r.status === 200 ? 200 : 502));
+        }, (r.status === 200 ? 200 : 502), { 'cache-control': 'public, max-age=5' });
       }
 
       /* v1.9.33 · site 4.12.30 · 일별 거래대금(KRX+NXT) 최근 10~20거래일 : /turnover/daily?days=15 (2분 Edge 캐시) */
@@ -9093,10 +9153,10 @@ export default {
         }
         const H = (hist && hist.items) || {};
         const it = key ? H[key] : null;
-        if (!it) return jbody({ ok: false, item: key, days, error: 'no history yet', ts: Date.now() });
+        if (!it) return jbody({ ok: false, item: key, days, error: 'no history yet', ts: Date.now() }, 200, { 'cache-control': 'public, max-age=30' });
         const from = shiftYmd(kstParts().ymd, -days).replace(/^(\d{4})(\d{2})(\d{2})$/, '$1-$2-$3');
         const pts = (it.pts || []).filter((x) => x[0] >= from);
-        return jbody({ ok: pts.length > 0, item: key, name: it.n, sec: it.sec, days, src: 'kv-daily', pts, ts: Date.now() });
+        return jbody({ ok: pts.length > 0, item: key, name: it.n, sec: it.sec, days, src: 'kv-daily', pts, ts: Date.now() }, 200, { 'cache-control': 'public, max-age=300' });
       }
 
       if (p === '/kis/trend/debug') {
@@ -9116,7 +9176,7 @@ export default {
             out.stock.push({ back, status: rr.status, msg: rr.json && (rr.json.msg1 || rr.json.msg_cd), n: a.length, first: a[0] || null, text: a.length ? '' : (rr.text || '').slice(0, 300) });
             await new Promise((res) => setTimeout(res, 400));
           }
-          return jbody(out);
+          return jbody(out, 200, { 'cache-control': 'no-store' });
         }
         const r1 = await kisGet(env, '/uapi/domestic-stock/v1/quotations/inquire-investor-daily-by-market', {
           FID_COND_MRKT_DIV_CODE: 'U', FID_INPUT_ISCD: M.iscd, FID_INPUT_DATE_1: today,
@@ -9149,7 +9209,7 @@ export default {
           out.tries.push({ p: vv, status: rr.status, msg: rr.json && (rr.json.msg1 || rr.json.msg_cd), n: a.length, sample: a[0] || null, text: (rr.text || '').slice(0, 1200) });
           await new Promise((res) => setTimeout(res, 400));
         }
-        return jbody(out);
+        return jbody(out, 200, { 'cache-control': 'no-store' });
       }
 
       /* ── v4.9.5 · 🌙 주말·야간 한국 주식 해외 참고가 (OKX·KuCoin·Gate 무기한 선물 × 원/달러) ── */
@@ -9329,6 +9389,30 @@ export default {
           return out;
         });
         return jbody(d, 200, { 'cache-control': 'public, max-age=' + (d && d.ok ? Math.max(5, Math.round(ttl / 1000)) : 5) });
+      }
+
+      /* ── v4.12.38 · 섹터 관련주 전체 : /sectors/stocks?mkt=kr|us&code=299 (섹터 클릭 모달용 · KV 0 · Edge Cache) ── */
+      if (p === '/sectors/stocks') {
+        const mkt = String(url.searchParams.get('mkt') || 'kr').toLowerCase() === 'us' ? 'us' : 'kr';
+        const code = String(url.searchParams.get('code') || '').trim().slice(0, 24);
+        if (!code) return jbody({ ok: false, error: 'code required' }, 400, { 'cache-control': 'public, max-age=30' });
+        const ttl = Math.max(60e3, heatTtlMs(mkt));
+        const d = await cachedJSON('sector_stocks_' + mkt + '_' + code + '_v1', ttl, async () => {
+          let items = [];
+          try { items = mkt === 'kr' ? await krSectorStocks(code) : await usSectorStocks(code); } catch (_) { items = []; }
+          return {
+            ok: items.length > 0, mkt, code, ts: Date.now(), count: items.length,
+            phase: mkt === 'kr' ? marketPhase() : usMarketPhase(nyParts()).phase,
+            items, note: items.length ? '' : 'sector stocks empty',
+          };
+        });
+        let out = d;
+        if (!out || !out.ok) {
+          try { const bak = await edgeGetJsonAny('sector_stocks_' + mkt + '_' + code + '_bak_v1'); if (bak && bak.ok) out = Object.assign({}, bak, { stale: true }); } catch (_) {}
+        } else {
+          try { await edgePutJson('sector_stocks_' + mkt + '_' + code + '_bak_v1', out, 86400); } catch (_) {}
+        }
+        return jbody(out || { ok: false, mkt, code, count: 0, items: [] }, 200, { 'cache-control': 'public, max-age=' + (out && out.ok ? Math.max(30, Math.round(ttl / 1000)) : 15) });
       }
 
       /* ── v1.9.30 (site 4.12.25) · 국장·미장 세부 히트맵 : /heatmap/kr · /heatmap/us (12섹터 × 최대 12종목) ── */
@@ -9792,7 +9876,7 @@ export default {
           const got = await aiChat(env, query, lang, body.contextData, hist, searchQ);
           AI_CACHE.set(key, { t: Date.now(), text: got.text, model: got.model, news: got.news || [] });
           if (AI_CACHE.size > 200) AI_CACHE.delete(AI_CACHE.keys().next().value);
-          return jbody({ ok: true, text: got.text, model: got.model, news: got.news || [], ms: Date.now() - t0, lang, pv: AI_PROMPT_VER, aiVersion: '1.10.0', siteVersion: '4.12.35', noCache: '1' }, 200, { 'cache-control': 'no-store' });
+          return jbody({ ok: true, text: got.text, model: got.model, news: got.news || [], ms: Date.now() - t0, lang, pv: AI_PROMPT_VER, aiVersion: '1.10.1', siteVersion: '4.12.38', noCache: '1' }, 200, { 'cache-control': 'no-store' });
         } catch (e) {
           const em = String((e && e.message) || e);
           const code = /429|RESOURCE_EXHAUSTED/i.test(em) ? 'rate' : (/abort|timeout|timed out/i.test(em) ? 'timeout' : 'ai');

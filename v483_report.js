@@ -9,7 +9,7 @@
    ══════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '4.12.37';
+  var VERSION = '4.12.38';
   var ICO = function (n, c, s) { return window.__ML_SVG ? window.__ML_SVG(n, c, s) : ''; };
   var WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
   var DEEPLINK = 'https://marketlive.kr/?nav=report';
@@ -314,13 +314,13 @@
     buildModal();
     setOpen(true);
     var t = tab || 'latest';
-    loadAuto();   /* v4.12.32 · 열 때마다 최신 리포트 배너·이력 갱신(방금 발행된 최신 타임 즉시 반영) */
+    loadAuto(true);   /* v4.12.32 · 열 때마다 최신 리포트 배너·이력 갱신(방금 발행된 최신 타임 즉시 반영) */
     load(t, date || '');
   }
   function openFromDeepLink() {
     buildModal();
     setOpen(true);
-    loadAuto();
+    loadAuto(true);
     load('latest', '');
   }
   /* v4.12.32 · 8타임 정기 발행 시각(분) — 국장 KST · 미장 뉴욕(ET) */
@@ -411,12 +411,15 @@
     return '<div class="w483-skel" aria-label="리포트 불러오는 중"><i class="big"></i><i></i><i></i><i></i><i></i><i></i><i></i><i style="width:60%"></i></div>';
   }
 
-  function loadAuto() {
+  function loadAuto(force) {
+    /* v4.12.38 · Worker 폴링 다이어트 — 분당 1회로 제한(탭 복귀가 겹쳐도 최소 55초 간격) */
+    if (!force && state.autoAt && Date.now() - state.autoAt < 55000) return Promise.resolve(state.auto);
+    state.autoAt = Date.now();
     var p = fetchJson(WORKER + '/report/daily?type=latest');
     return p.then(function (j) {
       if (!j || !j.ok) { if (j && j.message) renderBanner(j); return j; }
       if (j.report) normalizeReport(j.report);
-      state.auto = j;
+      state.auto = j; state.autoAt = Date.now();
       state.recent = j.recent || state.recent || [];
       renderBanner(j);
       try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), j: j })); } catch (_) {}
@@ -425,7 +428,7 @@
   }
 
   function fetchJson(url) {
-    return fetch(url, { cache: 'no-store', mode: 'cors' }).then(function (r) {
+    return fetch(url, { cache: 'default', mode: 'cors' }).then(function (r) {
       return r.json().catch(function () { return { ok: false, error: 'HTTP ' + r.status }; });
     });
   }
@@ -1748,8 +1751,7 @@
   try {
     setInterval(function () { if (!document.hidden) loadAuto(); }, 60e3);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) loadAuto(); });
-  } catch (_) {}
-  // 슬롯이 나중에 채워져도 배너를 맨 앞에 다시 꽂는다
+  } catch (_) {}  // 슬롯이 나중에 채워져도 배너를 맨 앞에 다시 꽂는다
   window.addEventListener('load', function () { mountBanner(); if (!state.auto) loadAuto(); });
 
   window.ML_V483 = {

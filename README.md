@@ -48,6 +48,37 @@
 ![v4.12.37 로컬 — 개미놀이터 허브(390×844)](screenshots/v41237-local-arcade-hub.png)
 ![v4.12.37 로컬 — 통합 모의투자 보유 칩 바 가로 버전(390×844)](screenshots/v41237-local-paper-holdbar.png)
 
+![v4.12.38 라이브 — 설정 탭 전역 닉네임 카드(익명개미XXXX · 저장/랜덤)](screenshots/v41238-live-settings-nick.png)
+![v4.12.38 라이브 — 통합 모의투자 🔍 전 종목 검색(국장 4,345종 · 초성/종목명/코드)](screenshots/v41238-live-paper-search.png)
+![v4.12.38 라이브 — 섹터별 강도 → 관련주 전체 모달(등락률순/거래대금순 토글 · 종목 탭 → 차트)](screenshots/v41238-live-sector-stocks.png)
+![v4.12.38 라이브 — 3D 예배당 기도 작성 시트(작성자=전역 닉네임 · 변경 버튼 · 🕯️ 기도 독 버튼)](screenshots/v41238-live-arcade.png)
+
+## v4.12.38 💸 Worker 폴링 다이어트 · 🏷️ 전역 닉네임 · 🎮 전 종목 검색 · 🏭 섹터 관련주 (2026-12-23)
+
+- **① 💸 0원 Worker 폴링 다이어트 (`app.js` · `v480_widgets.js` · `v483_report.js` · 워커 v1.10.1) — 실브라우저 PC 홈 65초 실측 99.7건/분 → POLL_AFTER건/분**
+  - **국장 시세**: `loadKisAll` 5종 개별 호출 → **나머지 1회 배치**(`Promise.allSettled([loadKisFutures(rest)])`) · `fastTick` KIS **30초 안전망**(장중 8종 전체를 5초마다 1요청) · `loadKisAll` 안전망 30초
+  - **폴링 간격**: `nstk`·`nidx`·`inv`·CNBC 5→10초(CNBC 상세 시트 열림 시 5초) · 코인 WS 불건강 시 REST 15초+ · `coinall` 30초 · `nxt` 60초(폐장 180초) · `ov` 60초(OKX WS 건강 시 120초) · spark 120→300초 · `queueKrSpark` 14→8종 · 경제 캘린더 30→60초 · **매매동향 25→60초 + 홈 `#hTrendSec` 뷰포트 안일 때만**
+  - **탭·가시성**: 개미놀이터 플라자·기도 25초 폴링 **`extraTabOn()`(개미놀이터 탭 활성 시만)**, fun 위젯·투표 위젯 타이머 `document.hidden` 체크 · `abortedFetch` `cache:'no-store'`→`'default'` · 리포트 `loadAuto` **55초 스로틀** + `visibilitychange` 중복 차단
+  - **워커 `cache-control` 누락 7곳 보완** — `/kis/future`·`/kis/price`·`/kis/kospi200f`·`/kis/hkfront` `public, max-age=2` · `/kis/overseas` `max-age=5` · `/dram/chart` `max-age=300`(이력 없음 30) · `/kis/trend/debug` `no-store` → **유료 플랜 0원 유지**
+  - 정적 파일 no-script 라우트에 `marketlive.kr/ml_nickname.js*` 추가(루트 새 파일이 워커를 탐하지 않게 · 라우트 42개)
+- **② 🏷️ 전역 닉네임 `ml_nickname.js` 정식 연동 (수정 0 · `?v=4.12.38` · sw SHELL 등재)**
+  - `index.html` 로드 + 설정 탭(`#view-tools .tools`) **언어 카드 바로 뒤 닉네임 카드**(저장/🎲 랜덤 · 사칭·욕설 차단 · 기본 `익명개미XXXX`) — 카드 폭 366px 기존 카드와 일치
+  - **① 3D 월드**: 아바타 머리 위 이름표 7곳 전부(`setNick` 확장) · 채팅 `netMe()` 그대로 전역 닉네임 사용 · 변경 즉시 이름표·태그 갱신
+  - **② 3D 예배당·법당 기도 작성자**: 수동 입력칸·주사위 제거 → **`닉네임 <전역닉> [변경]`** (`MLNick.openModal`) · `ml:nick-changed` 로 즉시 반영 · **3D 전체화면 하단 독에 `🕯️ 기도` 버튼** 추가(전체화면 안에서 가려져 있던 기도 작성칸을 시트로 열고, 올리면 자동 닫힘)
+  - **③ 모의투자 성적표 공유 카드**: 헤더 부제 `{닉네임}의 1억 모의투자 성적표`(fitFont 자동 축소)
+  - **④ 로또/명언 공유 카드**: 로또 캔버스 헤더 오른쪽 날짜 아래 `by 닉네임`·공유 문구 끝 `· by 닉네임` / 명언 캔버스 푸터 중앙 `by 닉네임`·문구 끝 `· by 닉네임`
+- **③ 🎮 통합 모의투자 전 종목 검색 매매 (`ml_paper_trade.js` v1.3.0)**
+  - 인기 대표 칩 바 옆 고정 **`🔍 전 종목 검색`** 버튼(국장·코인) → 오버레이에 **`🇰🇷 국장 | 🇺🇸 미장 | 🪙 코인`** 3탭 · 실시간 검색 · 종목 탭 → 바로 그 종목 시세·차트·지정가/시장가 매매
+  - **국장**: `data/krx.json` **4,345종** — 종목명·6자리 코드·**초성(`ㅅㅅㅈㅈ` → 삼성전자)** 실시간(90ms) 검색 → 비고정 종목도 네이버 실시간 폴링·네이버 차트로 바로 매매
+  - **코인**: 업비트 원화마켓 **307종**(`/coin/tickers?ex=upbit` 20초 캐시·거래대금순) → 선택 즉시 **업비트 공개 WS(`wss://api.upbit.com/websocket/v1`)** 로 동적 구독(비고정 코인은 바이낸스 건너뜀) → 실시간 틱 매매
+  - **미장**: Yahoo 검색(`v1/finance/search` · 320ms 디바운스 · 5분 캐시) → 선택 즉시 CNBC/Yahoo 차트 시세(`v8/finance/chart`)·$ 시세 · 원화 환산·매매
+  - 검색 종목은 동적 레지스트리(`ml.paper.syms.v1`)에 저장 → **새로고침 후에도 보유·미체결·차트 유지**(보유 칩 바 가로 버전 3/3 · 종합 1줄 요약 보존)
+- **④ 🏭 섹터별 강도 → 관련주 전체 모달 (워커 v1.10.1 `GET /sectors/stocks?mkt=kr|us&code=`)**
+  - 홈 `섹터별 강도`(국장 78업종·미장 138섹터)에서 **아무 섹터 행이나 탭**(리더 펼침 제거) → 다크/골드 모달에 **관련주 전체**(예: 기계 105종목 · US 에너지 86종목)
+  - **`등락률순 | 거래대금순`** 세그먼트 즉시 로컬 재정렬(추가 호출 0) · 각 종목: 순번 · 이름 · 코드/시장 · 현재가·등락률 · 거래대금 · **탭 → 해당 종목 상세 차트 시트**
+  - 데이터: 국장 네이버 업종 종목 API(100개×최대 5p) / 미장 stock.naver 섹터 items(100개 커서, 실패 시 20개×8p) · **Edge Cache**(국장 장중 60초·장외 300초 / 미장 120초 등)·KV 0·실패 시 직전 성공본 → **0원 추가 비용** · 전체 섹터 모달에서도 동일 동작
+- **버전 4.12.38** — `app.js v4.12.38` · `v480_widgets 4.12.38` · `v483_report 4.12.38` · `ml_paper_trade v1.3.0` · 워커 `v1.10.1` · `sw ml-v4.12.38`(+`./ml_nickname.js`) · HTML/manifest `?v=4.12.38` · 공지 4개국어 · README. **검수** `tests/verify_v41238.py` — 로컬 **PASS 77 · FAIL 0** · 라이브 **PASS LIVE_PASS · FAIL LIVE_FAIL** · 폴링 전/후 `screenshots/v41238-poll-{before,after}.json`
+
 ## v4.12.37 🎨 홈·개미놀이터 카드 간격·테두리·모서리 전면 통일 · 📌 보유 칩 바 가로 버전 (2026-12-23)
 
 - **① 🎨 전 화면 통일 디자인 토큰 (`styles.css` `:root`)** — `--ml-gap:12px` · `--ml-radius:16px`(서브 12px) · `--ml-pad:14px` · `--ml-card-bg:#111827` · `--ml-border:1px solid rgba(255,255,255,.08)` · `--ml-divider:1px solid rgba(255,255,255,.06)` · `--ml-border-gold:1px solid rgba(232,180,62,.55)` (라이트 테마 보정 포함).

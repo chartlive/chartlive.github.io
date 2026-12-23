@@ -82,7 +82,7 @@ window.__ML_SVG = function (name, cls, size) {
 (function () {
   'use strict';
 
-  const VERSION = '4.12.37';
+  const VERSION = '4.12.38';
   const ICO = (n, c, s) => window.__ML_SVG(n, c, s);
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
@@ -282,6 +282,16 @@ window.__ML_SVG = function (name, cls, size) {
     ssLeadersNone: ['대장주 정보 없음', 'No leaders', '无龙头股信息', '先頭銘柄なし'],
     ssCapAria: ['섹터별 강도 캡처', 'Capture sector strength', '截取板块强度', 'セクター強度をキャプチャ'],
     ssLeader1: ['대장주', 'Leader', '龙头股', '先頭銘柄'],
+    /* v4.12.38 · 섹터 클릭 → 관련주 전체 모달 */
+    ssStocksTitle: ['{n} 관련주 전체', 'All {n} stocks', '{n} 关联股全部', '{n} 関連銘柄すべて'],
+    ssStocksSortPct: ['등락률순', 'By change', '按涨跌幅', '騰落率順'],
+    ssStocksSortVal: ['거래대금순', 'By turnover', '按成交额', '売買代金順'],
+    ssStocksCount: ['{n}종목', '{n} stocks', '{n}只股票', '{n}銘柄'],
+    ssStocksPx: ['현재가 · 등락률', 'Price · Change', '现价 · 涨跌幅', '現在値・騰落率'],
+    ssStocksVal: ['거래대금', 'Turnover', '成交额', '売買代金'],
+    ssStocksNote: ['종목을 누르면 바로 차트가 열려요 · 네이버 금융 기준', 'Tap a stock to open its chart · Naver Finance', '点击股票即可打开图表 · Naver金融', '銘柄を押すとチャートが開きます・Naver金融基準'],
+    ssStocksAria: ['관련주 전체 보기', 'View all stocks', '查看全部关联股', '関連銘柄をすべて見る'],
+    ssStocksEmpty: ['관련주 목록을 못 받았어요', 'Could not load the stock list', '无法获取关联股列表', '関連銘柄を取得できません'],
     /* v4.12.28 · 섹터별 강도 공유 카드 2열 10위 확장(상승/하락 상위 10 · 거래대금순 TOP 10 · 좌 1~5위 / 우 6~10위) */
     ssCapTitle: ['{m} 섹터별 강도', '{m} sector strength', '{m}板块强度', '{m}セクター強度'],
     ssCapCountKr: ['{n}개 업종', '{n} industries', '{n}个行业', '{n}業種'],
@@ -383,6 +393,8 @@ window.__ML_SVG = function (name, cls, size) {
     prSub: ['개미들의 간절한 기도를 촛불 삼아 하늘로', 'Lift your prayer like a candle to the sky', '把诚挚的祈祷化作烛光升向天空', '切実な祈りを灯火にして空へ'],
     prTickerEmpty: ['첫 기도를 올리면 이 전광판으로 흐릅니다', 'Your first prayer will flow across this board', '第一个祈祷会在这里滚动', '最初の祈りがここを流れます'],
     prNick: ['닉네임', 'Nickname', '昵称', 'ニックネーム'],
+    prNickChg: ['변경', 'Change', '更改', '変更'],
+    prWriteBtn: ['기도', 'Pray', '祈祷', '祈り'],
     prNickPh: ['닉네임 (수정 가능)', 'Nickname (editable)', '昵称（可修改）', 'ニックネーム（変更可）'],
     prDice: ['랜덤 닉네임', 'Random nickname', '随机昵称', 'ランダム名'],
     prPh: ['기도 제목을 적어주세요 (최대 120자)', 'Write your prayer (max 120)', '写下你的祈祷（最多120字）', '祈りを書いてください（120字まで）'],
@@ -1436,6 +1448,16 @@ window.__ML_SVG = function (name, cls, size) {
     if (isEl(container)) return container;
     if (typeof container === 'string') { const n = document.querySelector(container); if (n) return n; }
     return document.body;
+  }
+  /* v4.12.38 · Worker 폴링 다이어트 — 개미놀이터(#view-extra) 탭이 실제로 보일 때만 폴링한다 */
+  function extraTabOn() {
+    const v = document.getElementById('view-extra');
+    return v ? !v.hidden : true;
+  }
+  /* v4.12.38 · 전역 닉네임(ml_nickname.js) — 로드 안 되었으면 빈 문자열(호출부가 기존 값으로 안전 폴백) */
+  function globalNick() {
+    try { if (window.MLNick && typeof window.MLNick.get === 'function') return String(window.MLNick.get() || '').trim(); } catch (_) {}
+    return '';
   }
   function h(tag, cls, txt) {
     const n = document.createElement(tag);
@@ -3864,7 +3886,7 @@ window.__ML_SVG = function (name, cls, size) {
     kcRefresh.setAttribute('aria-label', T('refresh'));
     kcRefresh.addEventListener('click', () => all(true));
     all(false);
-    const timer = setInterval(() => all(false), 60e3);
+    const timer = setInterval(() => { if (document.hidden) return; all(false); }, 60e3);
     const offVis = onVisible(() => all(false));
 
     const host = box(container);
@@ -4286,16 +4308,12 @@ window.__ML_SVG = function (name, cls, size) {
   function sectorItemHtml(mkt, r) {
     const pct = isNum(r.pct) ? r.pct : NaN;
     const sub = T('ssUpDn', { u: r.up, d: r.dn });
-    return `<div class="w480-ss-item" data-ss="${esc(r.code)}">
-      <button type="button" class="w480-ss-row" data-toggle="1" aria-expanded="false">
+    return `<div class="w480-ss-item" data-ss="${esc(r.code)}" data-ssn="${esc(r.name)}" data-ssp="${isNum(pct) ? pct : ''}" data-ssv="${isNum(r.value) ? r.value : ''}">
+      <button type="button" class="w480-ss-row" data-stocks="1" aria-label="${esc(r.name)} ${esc(T('ssStocksAria'))}">
         <em class="w480-ss-no">${r.rank}</em>
         <span class="w480-ss-nm"><b>${esc(r.name)}</b><i>${esc(sub)}</i></span>
         <span class="w480-ss-px"><b class="${dirOf(pct)}">${fmtPct(pct)}</b><i>${esc(sectorValTxt(mkt, r.value))}</i></span>
       </button>
-      <div class="w480-ss-leads" hidden>
-        <span class="w480-ss-ldh">${esc(T('ssLeaders'))} · ${esc(T('ssLeadersVal'))}</span>
-        <div class="w480-ss-lds">${sectorLeadsHtml(mkt, r)}</div>
-      </div>
     </div>`;
   }
   function bindSectorList(listEl, onClose) {
@@ -4304,12 +4322,14 @@ window.__ML_SVG = function (name, cls, size) {
     listEl.addEventListener('click', (e) => {
       const t = e.target && e.target.closest ? e.target.closest('.w480-ss-row') : null;
       if (t) {
+        /* v4.12.38 · 섹터 행을 누르면 관련주 전체 모달(등락률순/거래대금순 토글 · 종목 탭 → 차트) */
         const item = t.closest('.w480-ss-item');
-        const panel = item.querySelector('.w480-ss-leads');
-        const open = panel.hasAttribute('hidden');
-        if (open) panel.removeAttribute('hidden'); else panel.setAttribute('hidden', '');
-        t.setAttribute('aria-expanded', open ? 'true' : 'false');
-        item.classList.toggle('open', open);
+        const code = item ? item.getAttribute('data-ss') : '';
+        if (!code) return;
+        const mkt = listEl.getAttribute('data-ssmkt') === 'us' ? 'us' : 'kr';
+        const sec = { code, name: item.getAttribute('data-ssn') || code, pct: num(item.getAttribute('data-ssp')), value: num(item.getAttribute('data-ssv')) };
+        const go = () => { try { openSectorStocks(mkt, sec); } catch (_) {} };
+        if (typeof onClose === 'function') { onClose(); setTimeout(go, 60); } else go();
         return;
       }
       const ld = e.target && e.target.closest ? e.target.closest('.w480-ss-lead') : null;
@@ -4319,6 +4339,103 @@ window.__ML_SVG = function (name, cls, size) {
         setTimeout(() => openDetail(code), typeof onClose === 'function' ? 30 : 0);
       }
     });
+  }
+  /* v4.12.38 · 🏭 섹터 관련주 전체 모달 — 섹터 행을 누르면 그 섹터 종목이 쫙(등락률순/거래대금순 토글 · 종목 탭 → 차트)
+     · 워커 /sectors/stocks?mkt=kr|us&code=… (Naver 업종·섹터 종목 목록 · Edge Cache · KV 0 · 0원)
+     · 정렬은 받아 온 목록을 클라이언트에서 즉시 토글 → 추가 네트워크 호출 0 */
+  function openSectorStocks(mkt, sec) {
+    mkt = mkt === 'us' ? 'us' : 'kr';
+    sec = sec || {};
+    const code = String(sec.code || '').trim();
+    if (!code) return null;
+    const sName = String(sec.name || code);
+    const body = `
+      <div class="w480-ssx">
+        <div class="w480-ssx-hd">
+          <div class="w480-ssx-name">
+            <b>${esc(sName)}</b>
+            <span class="w480-ssx-pct ${dirOf(num(sec.pct))}">${esc(fmtPct(num(sec.pct)))}</span>
+            <span class="w480-ssx-val">${esc(T('ssStocksVal'))} ${esc(sectorValTxt(mkt, num(sec.value)))}</span>
+          </div>
+          <div class="w480-seg sm w480-ssx-sort" role="tablist">
+            <button type="button" role="tab" data-sx="pct" class="on" aria-selected="true">${esc(T('ssStocksSortPct'))}</button>
+            <button type="button" role="tab" data-sx="value" aria-selected="false">${esc(T('ssStocksSortVal'))}</button>
+          </div>
+        </div>
+        <div class="w480-rk100-cols"><span class="w480-ssx-meta">${esc(T('loading'))}</span><span>${esc(T('ssStocksPx'))}</span></div>
+        <div class="w480-ssx-list"></div>
+        <p class="w480-note w480-ssx-note">${esc(T('ssStocksNote'))}</p>
+      </div>`;
+    const m = modal(body, { title: T('ssStocksTitle', { n: sName }) });
+    m.el.classList.add('w480-rk100-wrap');
+    const root = m.el.querySelector('.w480-ssx');
+    const listEl = root.querySelector('.w480-ssx-list');
+    const metaEl = root.querySelector('.w480-ssx-meta');
+    let sort = 'pct';
+    let items = [];
+    let seq = 0;
+    let alive = true;
+    function pctOf(r) { return isNum(r.pct) ? r.pct : -1e9; }
+    function valOf(r) { return isNum(r.value) ? r.value : -1; }
+    function syncSort() {
+      root.querySelectorAll('.w480-ssx-sort [data-sx]').forEach((b) => {
+        const on = b.getAttribute('data-sx') === sort;
+        b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+    }
+    function rowHtml(r, i) {
+      const pct = isNum(r.pct) ? r.pct : NaN;
+      const px = mkt === 'us' ? ('$' + fmt(num(r.price), 2)) : money(num(r.price), Math.abs(num(r.price)) >= 1000 ? 0 : 2);
+      const sub = [r.code, r.ex].filter(Boolean).map(esc).join(' · ');
+      return `<button type="button" class="w480-ssx-row" data-code="${esc(r.code)}">
+        <em class="w480-ssx-no">${i + 1}</em>
+        <span class="w480-ssx-nm"><b>${esc(r.name)}</b><i>${sub}</i></span>
+        <span class="w480-ssx-px"><b>${px}</b><i class="${dirOf(pct)}">${esc(fmtPct(pct))}</i></span>
+        <span class="w480-ssx-val">${esc(sectorValTxt(mkt, num(r.value)))}</span>
+      </button>`;
+    }
+    function paint() {
+      const arr = items.slice().sort((a, b) => (sort === 'value'
+        ? (valOf(b) - valOf(a)) || (pctOf(b) - pctOf(a))
+        : (pctOf(b) - pctOf(a)) || (valOf(b) - valOf(a))));
+      if (!arr.length) { listEl.innerHTML = `<div class="w480-empty">${esc(T('ssStocksEmpty'))}</div>`; return; }
+      listEl.innerHTML = arr.map(rowHtml).join('');
+    }
+    async function load() {
+      const my = ++seq;
+      listEl.innerHTML = `<div class="w480-empty">${esc(T('loading'))}</div>`;
+      metaEl.textContent = T('loading');
+      try {
+        const d = await cached('sector_stocks_' + mkt + '_' + code, 60e3, () =>
+          jget(wurl('/sectors/stocks?mkt=' + mkt + '&code=' + encodeURIComponent(code)), 16000));
+        if (my !== seq || !alive || !document.body.contains(m.el)) return;
+        items = (d && Array.isArray(d.items)) ? d.items : [];
+        metaEl.textContent = T('ssStocksCount', { n: items.length }) + ((d && d.phase === 'pre') ? ' · ' + T('ssPre') : '');
+        paint();
+      } catch (e) {
+        if (my !== seq || !alive || !document.body.contains(m.el)) return;
+        listEl.innerHTML = `<div class="w480-empty">${esc(T('ssStocksEmpty'))}<button type="button" class="w480-link" data-retry="1">${esc(T('retry'))}</button></div>`;
+        const b = listEl.querySelector('[data-retry]');
+        if (b) b.addEventListener('click', () => load());
+      }
+    }
+    root.querySelectorAll('.w480-ssx-sort [data-sx]').forEach((b) => b.addEventListener('click', () => {
+      const v = b.getAttribute('data-sx') === 'value' ? 'value' : 'pct';
+      if (v === sort) return;
+      sort = v; syncSort(); paint();
+    }));
+    listEl.addEventListener('click', (e) => {
+      const row = e.target && e.target.closest ? e.target.closest('.w480-ssx-row') : null;
+      if (!row) return;
+      const cd = row.getAttribute('data-code');
+      if (!cd) return;
+      alive = false;
+      m.close();
+      setTimeout(() => openDetail(cd), 30);
+    });
+    syncSort();
+    load();
+    return m;
   }
   /* v4.12.28 · 📷 섹터별 강도 공유 카드 — 1080px(432×2.5) 다크&골드 · 2열 고밀도(총 30개)
      · 헤더: [로고] 마켓라이브 ↔ 시각 · 🏭 국장/미장 섹터별 강도 · 부제(78개 업종 / 138개 섹터)
@@ -4697,6 +4814,7 @@ window.__ML_SVG = function (name, cls, size) {
         const d = await cached(key, 30e3, () => sectorsFetch(mkt, sort));
         if (my !== seq || !alive) return;
         curData = d;
+        listEl.dataset.ssmkt = mkt;
         const items = d.items || [];
         const big = items.filter((x) => x.big);
         let html = '';
@@ -4815,6 +4933,7 @@ window.__ML_SVG = function (name, cls, size) {
     function paint() {
       const all = (data && data.items) || [];
       const items = filt === 'big' ? all.filter((x) => x.big) : all;
+      listEl.dataset.ssmkt = mkt;
       if (metaEl) metaEl.textContent = T('ssAll') + ' ' + items.length + (mkt === 'kr' ? ' · 업종' : ' · 섹터');
       if (!items.length) { listEl.innerHTML = `<div class="w480-empty">${esc(T('ssEmpty'))}</div>`; return; }
       listEl.innerHTML = items.map((r) => sectorItemHtml(mkt, r)).join('');
@@ -5046,7 +5165,7 @@ window.__ML_SVG = function (name, cls, size) {
     form.querySelector('button').addEventListener('click', (e) => { e.preventDefault(); comment(input.value); });
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); comment(input.value); } });
     load();
-    const timer = setInterval(load, 60e3);
+    const timer = setInterval(() => { if (document.hidden) return; load(); }, 60e3);
 
     box(container).appendChild(root);
     return {
@@ -5605,11 +5724,17 @@ window.__ML_SVG = function (name, cls, size) {
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.12.37';
+  const NOTICE_LATEST = '4.12.38';
   const NOTICE_LS = 'ml.noticeReadVer';
   /* v4.12.23 · 📢 공지사항 대정비(사용자 요청) — 사소한 수정·개발 용어는 다 빼고,
      일반 이용자가 체감하는 굵직한 소식 5건만 짧고 쉽게 4개국어 [한국어, English, 中文, 日本語] */
   const NOTICES = [
+    { ver: "v4.12.38", date: "2026.12.23", t: ["🔍 모의투자 전 종목 검색 · 🏷️ 전역 닉네임 · 🏭 섹터 관련주 전체 · ⚡ 속도 개선", "🔍 Paper trading all-stock search · 🏷️ Global nickname · 🏭 All sector stocks · ⚡ Faster", "🔍 模拟投资全市场搜索 · 🏷️ 全局昵称 · 🏭 板块关联股 · ⚡ 更快", "🔍 模擬投資の全銘柄検索・🏷️ ニックネーム共通化・🏭 セクター関連銘柄・⚡ 軽量化"], it: [
+      ["통합 모의투자에서 인기 종목 칩 옆 ‘🔍 전 종목 검색’ 버튼을 누르면 국장 4,345종·코인 전 종목·미장 종목을 찾아 바로 사고팔 수 있어요. 설정 탭에서 닉네임(기본 익명개미XXXX)을 한 번 바꾸면 3D 월드 아바타·채팅, 기도 작성자, 모의투자 성적표와 로또·명언 공유 카드에 자동으로 붙어요. 홈의 섹터별 강도에서 아무 섹터나 누르면 그 섹터 관련주 전체를 등락률순·거래대금순으로 보고 차트로 바로 이동할 수 있어요. 화면을 계속 보는 동안의 불필요한 시세 요청을 줄여 앱이 더 가볍고 빨라졌어요.",
+       "In Paper Trading, tap ‘🔍 Search all stocks’ beside the popular chips to find any of Korea's 4,345 stocks, every Upbit coin or any US ticker and trade it right away. Change your nickname once in Settings (default: 익명개미XXXX) and it appears on your 3D avatar and chat, prayer author, paper-trading report card and lotto/quote share cards. Tap any sector in Home's Sector strength to see all its stocks sorted by change or turnover and jump straight to the chart. Unneeded price requests while the screen is open are reduced, so the app feels lighter and faster.",
+       "在综合模拟投资中，点击人气股票旁的‘🔍 全市场搜索’按钮，就能找到韩国4,345只股票、全部币种或美股并立即买卖。在设置里修改一次昵称（默认 익명개미XXXX），它会自动显示在3D角色与聊天、祈祷作者、模拟投资成绩单和彩票·名言分享卡片上。点击首页板块强度中的任意板块，可按涨跌幅或成交额查看全部关联股并直达图表。同时减少了页面开启期间的冗余行情请求，应用更轻更快。",
+       "模擬投資で人気銘柄チップの横にある「🔍 全銘柄検索」を押すと、韓国株4,345銘柄・コイン全銘柄・米国株を探してそのまま売買できます。設定でニックネーム（基本 익명개미XXXX）を一度変えると、3Dアバターとチャット・祈りの作成者・模擬投資の成績表・ロト/格言の共有カードに自動で入ります。ホームのセクター強度でセクターを押すと、関連銘柄を騰落率順・売買代金順ですべて見てチャートへすぐ移動できます。画面を開いている間の不要な相場リクエストを減らし、アプリが軽く速くなりました。"]
+    ] },
     { ver: "v4.12.37", date: "2026.12.23", t: ["🎨 홈·개미놀이터 카드 간격·테두리 정리 · 📌 보유 칩 바 가로 버전", "🎨 Home & Playground cards tidied · 📌 Holdings bar in horizontal layout", "🎨 首页·蚂蚁乐园卡片间距与边框整理 · 📌 持仓快捷栏横向版", "🎨 ホーム・アリ遊園地のカード余白と枠線を整理 · 📌 保有チップバー横型版"], it: [
       ["홈과 개미놀이터 화면의 카드 사이 간격을 모두 12px로 맞추고, 모서리(16px)와 은은한 1px 테두리, 안쪽 여백(14px)을 하나로 통일했어요. 개미놀이터 카드 제목에 두 번 겹쳐 있던 이모지를 정리하고 미니게임 두 장의 제목·부제 줄을 나란히 맞췄어요. 통합 모의투자의 내 보유 종목 칩 바는 위에 총 평가손익·종목 수·내 계좌 이동을 한 줄로 요약하고, 아래에 두 줄 가로 스크롤 칩으로 바뀌었어요.",
        "Card spacing on Home and the Playground is now a uniform 12px, with the same 16px rounding, a soft 1px border and 14px inner padding everywhere. The doubled emoji in the Playground card title is gone, and the two minigame cards' title and subtitle lines line up. The Paper Trading holdings bar now shows a one-line summary of total P&L, position count and a My Account shortcut on top, with two-line horizontal-scroll chips underneath.",
@@ -6360,8 +6485,8 @@ window.__ML_SVG = function (name, cls, size) {
     });
     refreshBtn.addEventListener('click', manualRefresh);
     load();
-    const timer = setInterval(() => { if (document.visibilityState !== 'hidden') load(); }, 25000);
-    const offVis = onVisible(() => load());
+    const timer = setInterval(() => { if (document.hidden || !extraTabOn()) return; load(); }, 25000);
+    const offVis = onVisible(() => { if (extraTabOn()) load(); });
 
     box(container).appendChild(root);
     return {
@@ -24130,7 +24255,17 @@ window.__ML_SVG = function (name, cls, size) {
       /* v4.11.7 · 검수용 — 서울 실제 날씨 코드(WMO) 직접 주입 */
       wxSetReal(code, isDay) { if (wxRealApply({ code: code, isDay: isDay !== false, t: Date.now() })) { computeWx(); return true; } return false; },
       wxRealInfo() { return WX.real ? { code: WX.real.code, isDay: !!WX.real.isDay, mode: wxCodeToMode(WX.real.code) } : null; },
-      setNick(nick) { try { acts.church.setNick(nick); } catch (_) {} },
+      setNick(nick) {
+        const t = String(nick || '').trim() || T('chMe');
+        try { acts.church.setNick(t); } catch (_) {}
+        /* v4.12.38 · 전역 닉네임 — 모든 공간(교회·법당·트레이딩룸·화성 등)의 내 아바타 머리 위 이름표를 한 번에 바꾼다 */
+        try {
+          Array.prototype.forEach.call(host.querySelectorAll('.w480-pr-tag-me'), (tg) => {
+            const sp = tg.querySelector('span:not(.w480-pr-stars)');
+            if (sp) sp.textContent = t;
+          });
+        } catch (_) {}
+      },
       setSex(v) {
         const sx = spSetSex(v);
         paintBar();
@@ -24203,6 +24338,7 @@ window.__ML_SVG = function (name, cls, size) {
         const church = (() => { try { return acts.church.getState(); } catch (_) { return null; } })();
         return {
           space: W.cur, full: W.full, placeTabsOpen: spTabsOpen,
+          nick: (() => { try { return String((o.getNick && o.getNick()) || ''); } catch (_) { return ''; } })(),
           net: netSnapshot(),
           speech: { txt: SPEECH.txt, at: SPEECH.at, space: SPEECH.space },
           fx: { ripple: FX.ripple, dust: FX.dust, shake: FX.shake },
@@ -24275,8 +24411,8 @@ window.__ML_SVG = function (name, cls, size) {
       <div class="w480-pr-write">
         <div class="w480-pr-nickrow">
           <span class="w480-pr-nicklb">${esc(T('prNick'))}</span>
-          <input class="w480-pr-nick" type="text" maxlength="14" autocomplete="off" placeholder="${esc(T('prNickPh'))}" aria-label="${esc(T('prNick'))}">
-          <button type="button" class="w480-pr-dice" aria-label="${esc(T('prDice'))}" title="${esc(T('prDice'))}">${ICO('dice', '', 16)}</button>
+          <b class="w480-pr-nickcur">…</b>
+          <button type="button" class="w480-pr-nickchg">${esc(T('prNickChg'))}</button>
         </div>
         <form class="w480-pr-form">
           <input class="w480-pr-text" type="text" maxlength="120" autocomplete="off" enterkeyhint="send" placeholder="${esc(T('prPh'))}" aria-label="${esc(T('prPh'))}">
@@ -24286,7 +24422,8 @@ window.__ML_SVG = function (name, cls, size) {
       </div>
       <ul class="w480-pr-list"></ul>
       <p class="w480-note w480-pr-note"></p>`;
-    const nickEl = root.querySelector('.w480-pr-nick');
+    const nickCur = root.querySelector('.w480-pr-nickcur');
+    const nickChg = root.querySelector('.w480-pr-nickchg');
     const textEl = root.querySelector('.w480-pr-text');
     const cntEl = root.querySelector('.w480-pr-cnt');
     const form = root.querySelector('.w480-pr-form');
@@ -24294,7 +24431,6 @@ window.__ML_SVG = function (name, cls, size) {
     const listEl = root.querySelector('.w480-pr-list');
     const noteEl = root.querySelector('.w480-pr-note');
     const refreshBtn = root.querySelector('.w480-pr-refresh');
-    const diceBtn = root.querySelector('.w480-pr-dice');
     const adminBtn = root.querySelector('.w480-pr-adminbtn');
     const adminBar = root.querySelector('.w480-pr-adminbar');
     const adminOut = root.querySelector('.w480-pr-adminout');
@@ -24311,20 +24447,44 @@ window.__ML_SVG = function (name, cls, size) {
     const amBusy = {};
 
     let church = null;
-    let nick = store('prayerNick');
-    if (!nick || typeof nick !== 'string') { nick = prayerNick(); store('prayerNick', nick); }
-    nickEl.value = nick;
+    /* v4.12.38 · 전역 닉네임(익명개미XXXX) — 기도 작성자·3D 아바타·채팅이 한 곳(설정/모달)에서 바뀐다. 수동 입력칸 제거 */
+    let nick = globalNick() || store('prayerNick') || prayerNick();
+    function paintNick() { try { if (nickCur) nickCur.textContent = nick || T('chMe'); } catch (_) {} }
+    paintNick();
     /* v4.12.35 · 3D 월드 지연 부팅 — 개미놀이터가 열릴 때 무거운 3D 캔버스를 자동으로 만들지 않는다.
        허브의 3D 입장 버튼(💻 트레이딩룸 대표 · ⛪ 예배당 · ☸️ 법당 …)을 누를 때만 그 맵으로 3D 진입한다. */
     const worldHost = root.querySelector('.w480-sp-world');
     if (worldHost) worldHost.hidden = true;
+    /* v4.12.38 · 3D 전체화면(예배당·법당 등) 하단 독에 '🕯️ 기도' 버튼을 붙여 기도 작성 시트를 연다.
+       카드는 v4.12.36부터 전체화면 안에서만 보이므로, 그 안에서 작성칸을 열어 준다. */
+    let fsWriteBtns = [];
+    function attachWriteDock() {
+      try {
+        if (!worldHost) return;
+        Array.prototype.forEach.call(worldHost.querySelectorAll('.w480-fs-dock'), (dk) => {
+          if (dk.querySelector('.w480-pr-fswbtn')) return;
+          const b = document.createElement('button'); b.type = 'button';
+          b.className = 'w480-fs-dockbtn w480-pr-fswbtn';
+          b.innerHTML = '<i>🕯️</i><span>' + esc(T('prWriteBtn')) + '</span>';
+          b.setAttribute('aria-expanded', 'false');
+          b.addEventListener('click', () => {
+            const open = !root.classList.contains('w480-pr-write-open');
+            root.classList.toggle('w480-pr-write-open', open);
+            fsWriteBtns.forEach((x) => { x.classList.toggle('on', open); x.setAttribute('aria-expanded', open ? 'true' : 'false'); });
+            if (open) setTimeout(() => { try { textEl.focus(); } catch (_) {} }, 80);
+          });
+          dk.insertBefore(b, dk.firstChild);
+          fsWriteBtns.push(b);
+        });
+      } catch (_) {}
+    }
     function ensureWorld(startSpace) {
       if (!alive) return null;
       if (worldHost) worldHost.hidden = false;
       if (!church) {
         try { church = mountWorld(worldHost, { getPool: () => items, getNick: () => nick, startSpace: startSpace || 'trading' }); }
         catch (_) { church = null; }
-        if (church) { try { church.setNick(nick); } catch (_) {} }
+        if (church) { try { church.setNick(nick); } catch (_) {} try { attachWriteDock(); } catch (_) {} }
       } else if (startSpace) {
         try { church.switchTo(startSpace); } catch (_) {}
       }
@@ -24338,10 +24498,22 @@ window.__ML_SVG = function (name, cls, size) {
       return wdl;
     }
     function saveNick() {
-      const v = String(nickEl.value || '').replace(/[<>&]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14) || prayerNick();
-      nickEl.value = v; nick = v; store('prayerNick', v);
-      if (church) church.setNick(v);
+      /* v4.12.38 · 전역 닉네임이 있으면 그 값을 쓴다(수동 입력칸 제거). 없을 때만 예전 저장값/랜덤 폴백 */
+      const g = globalNick();
+      if (g) nick = g;
+      if (!nick || typeof nick !== 'string') nick = prayerNick();
+      try { store('prayerNick', nick); } catch (_) {}
+      paintNick();
+      if (church) church.setNick(nick);
     }
+    function onGlobalNick(e) {
+      const v = String((e && e.detail && e.detail.nick) || globalNick() || '').trim();
+      if (!v) return;
+      nick = v; try { store('prayerNick', v); } catch (_) {}
+      paintNick();
+      if (church) church.setNick(nick);
+    }
+    window.addEventListener('ml:nick-changed', onGlobalNick);
 
     /* 🛡️ 관리자 토큰 — 대나무숲과 공유(adminTokenHub) */
     let adminToken = adminTokenGet();
@@ -24479,6 +24651,9 @@ window.__ML_SVG = function (name, cls, size) {
             setTimeout(() => { try { tickerEl.classList.remove('flash'); } catch (_) {} }, 1800);
           }
           toast(T('prSent'));
+          /* v4.12.38 · 올린 뒤엔 작성 시트를 닫는다 */
+          root.classList.remove('w480-pr-write-open');
+          fsWriteBtns.forEach((x) => { x.classList.remove('on'); x.setAttribute('aria-expanded', 'false'); });
           paint();
         } else if (r.status === 429) {
           const retry = num(r.j.retry) || 15;
@@ -24570,9 +24745,12 @@ window.__ML_SVG = function (name, cls, size) {
     });
     if (adminOut) adminOut.addEventListener('click', () => { setAdmin(''); toast(T('bmAdminOut')); if (alive) paint(); });
     syncAdmin();
-    nickEl.addEventListener('change', saveNick);
-    nickEl.addEventListener('blur', saveNick);
-    diceBtn.addEventListener('click', () => { nickEl.value = prayerNick(); saveNick(); });
+    if (nickChg) nickChg.addEventListener('click', () => {
+      /* v4.12.38 · 전역 닉네임 모달 — 저장하면 ml:nick-changed 가 모든 화면에 전파된다 */
+      if (window.MLNick && typeof window.MLNick.openModal === 'function') {
+        window.MLNick.openModal({ onSaved: (v) => { const g = String(v || '').trim(); if (g) { nick = g; paintNick(); if (church) church.setNick(nick); } } });
+      } else { nick = prayerNick(); saveNick(); }
+    });
     textEl.addEventListener('input', () => { cntEl.textContent = textEl.value.length + '/120'; });
     form.addEventListener('submit', (e) => { e.preventDefault(); send(); });
     listEl.addEventListener('click', (e) => {
@@ -24585,8 +24763,8 @@ window.__ML_SVG = function (name, cls, size) {
     });
     refreshBtn.addEventListener('click', manualRefresh);
     load();
-    const timer = setInterval(() => { if (document.visibilityState !== 'hidden') load(); }, 25000);
-    const offVis = onVisible(() => load());
+    const timer = setInterval(() => { if (document.hidden || !extraTabOn()) return; load(); }, 25000);
+    const offVis = onVisible(() => { if (extraTabOn()) load(); });
 
     box(container).appendChild(root);
     return {
@@ -24596,7 +24774,7 @@ window.__ML_SVG = function (name, cls, size) {
       enterWorld,
       ensureWorld,
       refresh() { syncLang(); load(); if (church) church.refresh(); },
-      destroy() { alive = false; clearInterval(timer); clearInterval(coolTimer); offVis(); offAdminSub(); if (church) church.destroy(); root.remove(); },
+      destroy() { alive = false; clearInterval(timer); clearInterval(coolTimer); offVis(); offAdminSub(); try { window.removeEventListener('ml:nick-changed', onGlobalNick); } catch (_) {} if (church) church.destroy(); root.remove(); },
     };
   }
 
@@ -25804,7 +25982,13 @@ window.__ML_SVG = function (name, cls, size) {
        카드 root 는 3D 전체화면(.w480-sp-world.fs)이 열렸을 때만 보이고, 전체화면을 닫으면 다시 숨긴다. */
     const prayerEl = prayer.el, prayerWorld = prayerEl.querySelector('.w480-sp-world');
     prayerEl.classList.add('w480-pr-arcade-off');
-    const syncPrayerCard = () => { prayerEl.hidden = !(prayerWorld && prayerWorld.classList.contains('fs')); };
+    const syncPrayerCard = () => { prayerEl.hidden = !(prayerWorld && prayerWorld.classList.contains('fs'));
+      /* v4.12.38 · 3D 전체화면을 나가면 기도 작성 시트도 닫는다 */
+      if (prayerEl.hidden) {
+        prayerEl.classList.remove('w480-pr-write-open');
+        Array.prototype.forEach.call(prayerEl.querySelectorAll('.w480-pr-fswbtn'), (b) => { b.classList.remove('on'); b.setAttribute('aria-expanded', 'false'); });
+      }
+    };
     syncPrayerCard();
     if (prayerWorld) { try { new MutationObserver(syncPrayerCard).observe(prayerWorld, { attributes: true, attributeFilter: ['class'] }); } catch (_) {} }
     const brake = mountBrake(root, ctx);
