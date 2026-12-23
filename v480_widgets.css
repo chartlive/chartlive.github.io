@@ -668,6 +668,10 @@
     0 12px 28px rgba(0,0,0,.32),
     0 0 22px rgba(255,190,80,.07);
 }
+/* v4.12.36 · 개미놀이터 메인 목록에서 숨긴 기도매매 전광판 카드(3D 전체화면이 열렸을 때만 표시되므로 카드 장식을 중화) */
+.w480-pr.w480-pr-arcade-off{ margin:0; padding:0; border:0; background:none; box-shadow:none; }
+.w480-pr.w480-pr-arcade-off > .w480-pr-glow{ display:none; }
+.w480-pr.w480-pr-arcade-off[hidden]{ display:none !important; }
 .w480-pr::before{
   content:''; position:absolute; inset:0; pointer-events:none; z-index:0; opacity:.55;
   background:

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>🎮 마켓라이브 통합 모의투자 — 임시 하니스</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<style>
+  html,body{margin:0;min-height:100%;background:radial-gradient(80% 50% at 50% 0%,#121e38 0%,#070b15 70%);color:#e8eefb;font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;}
+  .harness{max-width:560px;margin:0 auto;padding:30px 18px;}
+  .harness h1{font-size:20px;margin:0 0 8px;letter-spacing:-.4px;}
+  .harness p{font-size:13px;color:#93a0b8;line-height:1.6;margin:0 0 16px;}
+  .harness button{height:48px;padding:0 20px;border-radius:13px;border:0;background:linear-gradient(135deg,#ffe7b0,#f5c451 55%,#e0a62e);color:#1a1206;font-weight:900;font-size:14px;font-family:inherit;cursor:pointer;}
+</style>
+</head>
+<body>
+<div class="harness">
+  <h1>🎮 마켓라이브 통합 모의투자 — 임시 하니스</h1>
+  <p>ml_paper_trade.js 단독 검수용 페이지입니다. 기존 app.js / index.html / sw.js 는 사용하지 않습니다.</p>
+  <button id="openBtn" type="button">열기 (openPaperTrade)</button>
+</div>
+<script src="../ml_paper_trade.js"></script>
+<script>
+  document.getElementById('openBtn').addEventListener('click', function () { window.openPaperTrade(); });
+</script>
+</body>
+</html>

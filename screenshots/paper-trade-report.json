@@ -1,0 +1,582 @@
+{
+ "base": "http://127.0.0.1:8987/tests/paper_trade_harness.html",
+ "api": {
+  "v": "1.1.0",
+  "hasOpen": true,
+  "hasClose": true,
+  "seed": 100000000,
+  "store": "ml.paper.v1",
+  "drawKey": "ml.paper.draw.v1",
+  "levs": [
+   1,
+   2,
+   3,
+   5,
+   10,
+   20
+  ],
+  "weights": [
+   25,
+   50,
+   75,
+   100
+  ],
+  "tfs": [
+   "1m",
+   "5m",
+   "15m",
+   "1h",
+   "1d"
+  ],
+  "hasCard": true,
+  "hasRefill": true,
+  "tests": 40
+ },
+ "open": {
+  "open": true,
+  "rect": {
+   "w": 390,
+   "h": 793
+  },
+  "overflowX": 0,
+  "lock": true,
+  "safety": "재미용 가상 머니 · 현금화 불가 · 투자 권유 아님",
+  "safetyVisible": true,
+  "tabs": [
+   "📈 주식",
+   "🪙 코인",
+   "📊 내 계좌"
+  ],
+  "cash": 100000000,
+  "total": 100000000,
+  "seed": 100000000
+ },
+ "stock_init": {
+  "chart": {
+   "symId": "samsung",
+   "tf": "1m",
+   "n": 420,
+   "last": {
+    "t": 1797992580000,
+    "o": 179500,
+    "h": 179500,
+    "l": 179500,
+    "c": 179500,
+    "v": 0
+   },
+   "src": "네이버 차트 · 1분",
+   "demo": false,
+   "loading": false,
+   "err": "",
+   "flags": {
+    "ma": true,
+    "bb": false,
+    "vol": true,
+    "rsi": false,
+    "macd": false
+   },
+   "tool": null,
+   "drawings": [],
+   "sel": null,
+   "bars": 68,
+   "offset": 0,
+   "canvasW": 700,
+   "canvasH": 410,
+   "ready": true
+  },
+  "q": {
+   "p": 179500,
+   "prev": 178900,
+   "pc": 0.34,
+   "ts": 1797992622413,
+   "src": "네이버",
+   "live": true,
+   "sessionOpen": true,
+   "mst": "REGULAR_MARKET"
+  },
+  "market": "KR",
+  "sym": "samsung",
+  "note": "현물 전용 · 레버리지 없음 (1×)",
+  "name": "삼성전자 005930 KRX 현물 1×",
+  "price": "179,500원",
+  "sum": "이 가격으로 25,000,000원어치 주문 · 주문가능 100,000,000원",
+  "hasLev": false,
+  "lead": "LIVE · 네이버"
+ },
+ "stock_pixels": {
+  "n": 6243,
+  "bright": 2977,
+  "w": 700,
+  "h": 410
+ },
+ "coin_init": {
+  "chart": {
+   "symId": "btc",
+   "tf": "1m",
+   "n": 200,
+   "last": {
+    "t": 1797992580000,
+    "o": 63481000,
+    "h": 63481000,
+    "l": 63400000,
+    "c": 63401000,
+    "v": 2.21813179
+   },
+   "src": "업비트 캔들 · 1분",
+   "demo": false,
+   "loading": false,
+   "err": "",
+   "flags": {
+    "ma": true,
+    "bb": false,
+    "vol": true,
+    "rsi": false,
+    "macd": false
+   },
+   "tool": null,
+   "drawings": [],
+   "sel": null,
+   "bars": 64,
+   "offset": 0,
+   "canvasW": 700,
+   "canvasH": 410,
+   "ready": true
+  },
+  "rt": {
+   "mode": "upbit-ws",
+   "ticks": 0,
+   "symId": "btc",
+   "lastTickAt": 0,
+   "ratio": 1
+  },
+  "q": {
+   "p": 63401000,
+   "prev": 64795000,
+   "pc": -2.1514005700000003,
+   "ts": 1797992634462,
+   "src": "업비트",
+   "live": true,
+   "sessionOpen": true,
+   "mst": "24H"
+  },
+  "lev": 1,
+  "riskHidden": true,
+  "lead": "LIVE · 업비트 WS",
+  "onLev": "1×",
+  "liq": "예상 청산가 · 롱 없음(1×) / 숏 126,802,000원  (−100% / +100%)",
+  "sum": "증거금 18,750,000원 · 1배 · 총 18,750,000원어치 베팅"
+ },
+ "coin_shot": {
+  "st": {
+   "total": 81251109.02996844,
+   "cash": 42187500,
+   "stockVal": 24999999.999999996,
+   "coinVal": 14063609.029968454,
+   "cost": 39062500,
+   "evalSum": 39063609.02996845,
+   "pnl": 1109.0299684479833,
+   "pnlPct": 0.002839116719226837,
+   "retPct": -18.74889097003156,
+   "realized": -18750000.000000004,
+   "alloc": {
+    "stock": 30.768810787282995,
+    "coin": 17.30882100917696,
+    "cash": 51.92236820354006
+   },
+   "positions": [
+    {
+     "pid": "pmxzie1rd8hhm",
+     "kind": "stock",
+     "symId": "samsung",
+     "side": "long",
+     "qty": 139.27576601671308,
+     "entry": 179500,
+     "cost": 25000000,
+     "fxAtOpen": 1,
+     "leverage": 1,
+     "openedAt": 1797992631913
+    },
+    {
+     "pid": "pmxzie76ovrws",
+     "kind": "coin",
+     "symId": "btc",
+     "side": "long",
+     "qty": 1.1090299684542586,
+     "entry": 63400000,
+     "leverage": 5,
+     "margin": 14062500,
+     "liq": 50720000,
+     "openedAt": 1797992638944
+    }
+   ],
+   "trades": 9,
+   "snapshots": 6,
+   "pendingCount": 0,
+   "pending": [],
+   "orderType": {
+    "stock": "market",
+    "coin": "market"
+   },
+   "refillDate": "",
+   "canRefill": true,
+   "seed": 100000000,
+   "fx": 1338.1,
+   "tab": "coin",
+   "weight": 100,
+   "weights": {
+    "stock": 100,
+    "coin": 25
+   },
+   "coinLev": 5,
+   "stockMarket": "KR",
+   "stockSymId": "samsung",
+   "coinSymId": "btc",
+   "shareOpen": false
+  },
+  "chart": {
+   "symId": "btc",
+   "tf": "1m",
+   "n": 201,
+   "last": {
+    "t": 1797992640000,
+    "o": 63401000,
+    "h": 63401000,
+    "l": 63401000,
+    "c": 63401000,
+    "v": 0
+   },
+   "src": "업비트 캔들 · 1분",
+   "demo": false,
+   "loading": false,
+   "err": "",
+   "flags": {
+    "ma": true,
+    "bb": true,
+    "vol": true,
+    "rsi": true,
+    "macd": true
+   },
+   "tool": null,
+   "drawings": [
+    {
+     "id": "dmxzie5kbekk",
+     "type": "trend",
+     "t1": 1797990120000,
+     "p1": 63932898.68176804,
+     "t2": 1797992280000,
+     "p2": 63429427.96376009
+    },
+    {
+     "id": "dmxzie5p4bv8",
+     "type": "hline",
+     "p": 63169012.07513529,
+     "t": 1797990960000
+    }
+   ],
+   "sel": "dmxzie5p4bv8",
+   "bars": 64,
+   "offset": 0,
+   "canvasW": 700,
+   "canvasH": 630,
+   "ready": true
+  },
+  "rt": {
+   "mode": "upbit-ws",
+   "ticks": 31,
+   "symId": "btc",
+   "lastTickAt": 1797992640890,
+   "ratio": 1
+  }
+ },
+ "stock_fit": {
+  "ohlcBottom": 665,
+  "orderTop": 674,
+  "chartBottom": 687,
+  "overflow": 64
+ },
+ "stock_shot": {
+  "chart": {
+   "symId": "samsung",
+   "tf": "1m",
+   "n": 420,
+   "last": {
+    "t": 1797992640000,
+    "o": 179500,
+    "h": 179500,
+    "l": 179500,
+    "c": 179500,
+    "v": 0
+   },
+   "src": "네이버 차트 · 1분",
+   "demo": false,
+   "loading": false,
+   "err": "",
+   "flags": {
+    "ma": true,
+    "bb": false,
+    "vol": true,
+    "rsi": false,
+    "macd": false
+   },
+   "tool": null,
+   "drawings": [
+    {
+     "id": "dmxzie0cepf3",
+     "type": "trend",
+     "t1": 1797989940000,
+     "p1": 182565.10252192983,
+     "t2": 1797991680000,
+     "p2": 180964.47149122806
+    },
+    {
+     "id": "dmxzie0h2ay2",
+     "type": "hline",
+     "p": 180338.13760964913,
+     "t": 1797990900000
+    }
+   ],
+   "sel": null,
+   "bars": 68,
+   "offset": 0,
+   "canvasW": 700,
+   "canvasH": 410,
+   "ready": true
+  },
+  "total": 81251109.02996844
+ },
+ "acct": {
+  "st": {
+   "total": 81251109.02996844,
+   "cash": 42187500,
+   "stockVal": 24999999.999999996,
+   "coinVal": 14063609.029968454,
+   "cost": 39062500,
+   "evalSum": 39063609.02996845,
+   "pnl": 1109.0299684479833,
+   "pnlPct": 0.002839116719226837,
+   "retPct": -18.74889097003156,
+   "realized": -18750000.000000004,
+   "alloc": {
+    "stock": 30.768810787282995,
+    "coin": 17.30882100917696,
+    "cash": 51.92236820354006
+   },
+   "positions": [
+    {
+     "pid": "pmxzie1rd8hhm",
+     "kind": "stock",
+     "symId": "samsung",
+     "side": "long",
+     "qty": 139.27576601671308,
+     "entry": 179500,
+     "cost": 25000000,
+     "fxAtOpen": 1,
+     "leverage": 1,
+     "openedAt": 1797992631913
+    },
+    {
+     "pid": "pmxzie76ovrws",
+     "kind": "coin",
+     "symId": "btc",
+     "side": "long",
+     "qty": 1.1090299684542586,
+     "entry": 63400000,
+     "leverage": 5,
+     "margin": 14062500,
+     "liq": 50720000,
+     "openedAt": 1797992638944
+    }
+   ],
+   "trades": 9,
+   "snapshots": 6,
+   "pendingCount": 0,
+   "pending": [],
+   "orderType": {
+    "stock": "market",
+    "coin": "market"
+   },
+   "refillDate": "",
+   "canRefill": true,
+   "seed": 100000000,
+   "fx": 1338.1,
+   "tab": "acct",
+   "weight": 100,
+   "weights": {
+    "stock": 100,
+    "coin": 25
+   },
+   "coinLev": 5,
+   "stockMarket": "KR",
+   "stockSymId": "samsung",
+   "coinSymId": "btc",
+   "shareOpen": false
+  },
+  "total": "81,251,109원",
+  "ret": "-18.75%",
+  "pnl": "+1,109원",
+  "cash": "42,187,500원",
+  "cost": "39,062,500원",
+  "eval": "39,063,609원",
+  "real": "-18,750,000원",
+  "allocW": [
+   30.77,
+   17.31,
+   51.92
+  ],
+  "allocT": [
+   "31%",
+   "17%",
+   "52%"
+  ],
+  "statN": "9회",
+  "statWin": "0%",
+  "statBest": "0원",
+  "statWorst": "-1,875만원",
+  "rows": [
+   {
+    "txt": "삼성전자현물 1×0원0.00%보유수량139.276주매입평균가179,500원현재가179,500원비중30.8%매입금액25,000,000원평가금액25,000,000원시장국장 현물전량 매도",
+    "pid": "pmxzie1rd8hhm",
+    "jump": "samsung",
+    "close": "전량 매도"
+   },
+   {
+    "txt": "비트코인롱 5×+1,109원+0.01%보유수량1.109 BTC매입평균가63,400,000원현재가63,401,000원비중17.3%매입금액14,062,500원평가금액14,063,609원예상 청산가50,720,000원전량 청산",
+    "pid": "pmxzie76ovrws",
+    "jump": "btc",
+    "close": "전량 청산"
+   }
+  ],
+  "trades": [
+   "12.23 11:23롱 5×비트코인1.109 BTC @ 63,400,000원증거금 14,062,500원",
+   "12.23 11:23강제청산비트코인1.479 BTC @ 50,720,000원-18,750,000원 (-100.00%)",
+   "12.23 11:23롱 5×비트코인1.479 BTC @ 63,400,000원증거금 18,750,000원",
+   "12.23 11:23매도엔비디아103.849주 @ $134.93+18,750,000원",
+   "12.23 11:23매수엔비디아103.849주 @ $134.93-18,750,000원",
+   "12.23 11:23매수삼성전자139.276주 @ 179,500원-25,000,000원",
+   "12.23 11:23매도삼성전자69.638주 @ 179,500원+12,500,000원",
+   "12.23 11:23매도삼성전자69.638주 @ 179,500원+12,500,000원",
+   "12.23 11:23매수삼성전자139.276주 @ 179,500원-25,000,000원"
+  ],
+  "overflowX": 0
+ },
+ "share": {
+  "w": 1080,
+  "h": 1350,
+  "open": true,
+  "bytes": 997095
+ },
+ "v11": {
+  "hb0": {
+   "exists": true,
+   "txt": "보유 종목 없음 · 아래에서 첫 주문을 넣어보세요",
+   "h": 32,
+   "overflowX": "auto",
+   "overflowY": "hidden",
+   "chips": 0
+  },
+  "hb1": {
+   "chips": [
+    {
+     "jump": "samsung",
+     "cur": false,
+     "txt": "현물삼성전자0.00%",
+     "pct": "0.00%",
+     "cls": "flat"
+    },
+    {
+     "jump": "btc",
+     "cur": true,
+     "txt": "롱 1×비트코인0.00%",
+     "pct": "0.00%",
+     "cls": "flat"
+    }
+   ],
+   "n": 2,
+   "scrollOk": true
+  },
+  "live_chip": {
+   "up": {
+    "txt": "+5.00%",
+    "cls": "up"
+   },
+   "dn": {
+    "txt": "-3.00%",
+    "cls": "down"
+   },
+   "entry": 63401000
+  },
+  "ot1": {
+   "type": "limit",
+   "hidden": false,
+   "val": "179500",
+   "p": 179500,
+   "btns": [
+    "-1%",
+    "현재가",
+    "+1%"
+   ],
+   "sum": "지정가 179,500원에 14,062,500원어치 주문 대기 · 도달 시 자동 체결"
+  },
+  "pend1": {
+   "pending": [
+    {
+     "id": "omxziemspwb5h",
+     "ts": 1797992659177,
+     "kind": "stock",
+     "symId": "samsung",
+     "name": "삼성전자",
+     "side": "buy",
+     "leverage": 1,
+     "limit": 174115,
+     "qty": 80.76558596330011,
+     "reserve": 14062500,
+     "fx": 1,
+     "weightPct": 25
+    }
+   ],
+   "pendingCount": 1,
+   "cash": 42187500,
+   "total": 100000000,
+   "accPending": 1,
+   "lsPending": 1,
+   "miniHidden": false,
+   "miniTxt": "지정매수삼성전자지정가 174,115원14,062,500원취소",
+   "toast": "⏳ 지정가 매수 접수 · 삼성전자 174,115원 · 14,062,500원어치"
+  },
+  "fill1": {
+   "pendingCount": 0,
+   "cash": 42187500,
+   "trades": 3,
+   "tr": {
+    "type": "buy",
+    "limit": true,
+    "price": 174115,
+    "amount": 14062500,
+    "qty": 80.76558596330011
+   },
+   "pos": {
+    "qty": 220.0413519800132,
+    "entry": 177523.45024469818,
+    "cost": 39062500
+   },
+   "toast": "🎯 지정가 체결! 삼성전자 174,115원",
+   "miniHidden": true
+  },
+  "shot1": {
+   "chips": [
+    "현물삼성전자+1.11%",
+    "롱 1×비트코인0.00%",
+    "롱 3×비트코인+6.12%"
+   ],
+   "chipsVisible": true,
+   "limitVisible": true,
+   "rows": 3
+  }
+ },
+ "pageerrors": [],
+ "console_net": [
+  "WebSocket connection to 'wss://stream.binance.com:9443/ws/btcusdt@trade' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED",
+  "WebSocket connection to 'wss://stream.binance.com:9443/ws/btcusdt@trade' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED"
+ ],
+ "console_other": []
+}

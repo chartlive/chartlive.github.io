@@ -82,7 +82,7 @@ window.__ML_SVG = function (name, cls, size) {
 (function () {
   'use strict';
 
-  const VERSION = '4.12.35';
+  const VERSION = '4.12.36';
   const ICO = (n, c, s) => window.__ML_SVG(n, c, s);
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
@@ -5605,11 +5605,17 @@ window.__ML_SVG = function (name, cls, size) {
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.12.35';
+  const NOTICE_LATEST = '4.12.36';
   const NOTICE_LS = 'ml.noticeReadVer';
   /* v4.12.23 · 📢 공지사항 대정비(사용자 요청) — 사소한 수정·개발 용어는 다 빼고,
      일반 이용자가 체감하는 굵직한 소식 5건만 짧고 쉽게 4개국어 [한국어, English, 中文, 日本語] */
   const NOTICES = [
+    { ver: "v4.12.36", date: "2026.12.23", t: ["📌 보유 종목 칩 바 · 🎯 지정가 주문 · ⏳ 미체결 주문", "📌 Holdings chip bar · 🎯 Limit orders · ⏳ Pending orders", "📌 持仓快捷栏 · 🎯 限价委托 · ⏳ 未成交订单", "📌 保有銘柄チップバー・🎯 指値注文・⏳ 未約定注文"], it: [
+      ["통합 모의투자에 세 가지가 새로 생겼어요. 화면 위 고정 칩 바에서 보유 종목의 수익률을 실시간으로 보고, 한 번 누르면 그 종목 차트로 바로 이동해요. 주문할 때 시장가 대신 지정가를 고르면 원하는 가격을 넣어 대기할 수 있고, 가격이 닿으면 자동으로 체결돼요. 미체결 주문을 취소하면 예약해 둔 금액이 100% 돌아와요.",
+       "Three additions to Paper Trading. A pinned chip bar at the top shows your holdings' live returns — tap one to jump straight to its chart. Choose a limit order instead of a market order to wait at your price, and it fills automatically when the price reaches it. Cancel a pending order and the reserved amount is refunded in full.",
+       "综合模拟投资新增三项功能。顶部固定的持仓快捷栏实时显示持仓收益率，点击即可跳转到相应图表。下单时选择限价委托并输入期望价格即可挂单，价格达到后自动成交。取消未成交订单后，预留金额将全额退回。",
+       "模擬投資に3つの新機能が加わりました。画面上部の固定チップバーで保有銘柄の損益率をリアルタイムに確認でき、一度タップするとそのチャートへ移動します。注文時に成行の代わりに指値を選び希望価格を入力すると、価格が達したときに自動で約定します。未約定注文を取り消すと予約した金額は100%戻ります。"]
+    ] },
     { ver: "v4.12.35", date: "2026.12.23", t: ["⚡ 로딩 깜빡임 수정 · 🎮 통합 모의투자·3D 허브 · 🔔 특급 속보 · 🎱 로또 멘트", "⚡ Loading flicker fixed · 🎮 Paper trading & 3D hub · 🔔 Top-breaking toasts · 🎱 Lotto slam text", "⚡ 修复加载闪烁 · 🎮 综合模拟投资·3D中心 · 🔔 特级快讯 · 🎱 彩票台词", "⚡ 読み込みのチラつき修正・🎮 模擬投資＆3Dハブ・🔔 特級速報・🎱 ロトのセリフ"], it: [
       ["처음 접속할 때 화면이 깜빡이던 원인 세 가지를 모두 고쳤어요. 개미놀이터 맨 위에 1억 가상머니로 주식(1배)·코인(최대 20배)을 해 보는 🎮 통합 모의투자가 생겼고, 3D 월드는 💻 트레이딩룸을 대표로 버튼을 눌러야만 들어가요. 로또는 섞기·기운 받기 멘트가 추첨기 몸통 위에 큼직하게 떠요. 속보는 진짜 특급 속보만 헤더 아래에 살짝 떴다가 좌우로 밀면 사라져요.",
        "Fixed all three causes of the loading flicker. The Playground now opens with 🎮 Paper Trading on top — 100 million in virtual cash, stocks 1× and coins up to 20× — and the 3D worlds only start when you tap a button, led by the 💻 Trading Room. Lotto mix and luck lines now slam over the draw machine body. Only truly breaking headlines pop up below the header, and a swipe dismisses them.",
@@ -25749,10 +25755,10 @@ window.__ML_SVG = function (name, cls, size) {
   function mountPlaza(container, ctx) {
     if (ctx) setCtx(ctx);
     dropExtraCalCard();
-    /* v4.9.3b · 개미놀이터 머리말 안내문에서 '대나무숲' 문구를 기도예배당으로 교체 (index.html 은 건드리지 않는다) */
+    /* v4.9.3b · 개미놀이터 머리말 안내문에서 '대나무숲' 문구를 3D 월드로 교체 (index.html 은 건드리지 않는다) */
     try {
       const eh = document.querySelector('#view-extra .extra-hd small');
-      if (eh && /대나무숲|bamboo/i.test(eh.textContent || '')) eh.textContent = '기도예배당 · 뇌동 브레이크 · 사주 투자운';
+      if (eh && /대나무숲|bamboo/i.test(eh.textContent || '')) eh.textContent = '3D 월드 · 뇌동 브레이크 · 사주 투자운';
     } catch (_) {}
     const root = h('div', 'w480 w480-plaza');
     /* v4.12.35 · 🎮 개미놀이터 상단 허브 — 통합 모의투자 대표 버튼 + 3D 월드 입장 버튼(💻 트레이딩룸이 1번 대표) */
@@ -25787,6 +25793,14 @@ window.__ML_SVG = function (name, cls, size) {
     root.appendChild(hub);
     const mini = mountMiniGames(root, ctx);
     const prayer = mountPrayer(root, ctx);
+    /* v4.12.36 · 개미놀이터 메인 목록에서 '🕯️ 기도매매 전광판' 카드 UI 를 숨긴다(사용자 지시 — 3D 예배당·법당 등 메타버스와 중복).
+       모듈은 그대로 살아 있다: 허브 3D 입장 버튼의 worldHost·기도 데이터·window.__ML_SPACES API 는 건드리지 않는다.
+       카드 root 는 3D 전체화면(.w480-sp-world.fs)이 열렸을 때만 보이고, 전체화면을 닫으면 다시 숨긴다. */
+    const prayerEl = prayer.el, prayerWorld = prayerEl.querySelector('.w480-sp-world');
+    prayerEl.classList.add('w480-pr-arcade-off');
+    const syncPrayerCard = () => { prayerEl.hidden = !(prayerWorld && prayerWorld.classList.contains('fs')); };
+    syncPrayerCard();
+    if (prayerWorld) { try { new MutationObserver(syncPrayerCard).observe(prayerWorld, { attributes: true, attributeFilter: ['class'] }); } catch (_) {} }
     const brake = mountBrake(root, ctx);
     const saju = mountSaju(root, ctx);
     const kids = [mini, prayer, brake, saju];
@@ -25796,7 +25810,9 @@ window.__ML_SVG = function (name, cls, size) {
       else { try { toast(T('hubPaperFail')); } catch (_) {} }
     });
     Array.prototype.forEach.call(hub.querySelectorAll('[data-hub3d]'), (b) => b.addEventListener('click', () => {
+      prayerEl.hidden = false;   /* 전체화면이 열리기 전에 부모 섹션이 보여야 layout 이 잡힌다 */
       try { prayer.enterWorld(b.getAttribute('data-hub3d')); } catch (_) {}
+      if (!(prayerWorld && prayerWorld.classList.contains('fs'))) syncPrayerCard();
       try { spClack(0.08); } catch (_) {}
     }));
     box(container).appendChild(root);

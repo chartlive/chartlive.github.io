@@ -1,0 +1,26 @@
+{
+ "pass": [
+  "[정적] 버전 v4.12.36 — app VERSION · v480 · v483 · sw(ml-v4.12.36) · index/manifest ?v=4.12.36",
+  "[정적] sw.js — v4.12.36 로그 1줄 · ml_paper_trade.js SHELL 유지",
+  "[정적] 공지 4개국어 v4.12.36 — NOTICE_LATEST 4.12.36 · NOTICES[0] ver v4.12.36 (ko/en/zh/ja)",
+  "[정적] ml_paper_trade.js v1.1.0 — 고정 보유종목 칩 바(.mlp-hbar · mlpHoldBar · data-mlp-hjump · overflow-x:auto · .cur 골드)",
+  "[정적] 시장가/지정가 토글 · 지정가 입력 · -1%/현재가/+1% 퀵 버튼 · 한 줄 요약(주문 대기 · 도달 시 자동 체결)",
+  "[정적] 미체결 pending[] 저장·호환 · 예약 차감 · 자동 체결(매수/롱 ≤ · 매도/숏 ≥) · 취소 환불 · 토스트",
+  "[정적] 미체결 주문 UI — 주문 패널 컴팩트(#mlpStockPend/#mlpCoinPend) + 내 계좌 '미체결 주문' 섹션(#mlpPendList · 취소 버튼)",
+  "[정적] 개미놀이터 — 기도매매 전광판 카드 숨김(w480-pr-arcade-off · syncPrayerCard · 3D 전체화면 fs 일 때만 표시)",
+  "[정적] 3D 월드·기도 데이터 로직 보존 — worldHost·ensureWorld/enterWorld · getPool · __ML_SPACES API 그대로",
+  "[정적] 개미놀이터 머리말 — 기도예배당 문구 제거 → '통합 모의투자 · 3D 입장 · 미니게임'",
+  "[local] 🕯️ 기도매매 전광판 카드 제거 — hidden=True · 높이 0px · 개미놀이터 목록에 '기도매매 전광판' 문구 없음(True)",
+  "[local] 🎮 개미놀이터 메인 = 통합 모의투자 · 3D 입장(7개) · 미니게임(2장) · 넘침 0px · 머리말 '통합 모의투자 · 3D 입장 · 미니게임'",
+  "[local] 3D 지연 부팅 유지 — worldHidden=True · worldKids=0 · __ML_SPACES 없음(False)",
+  "[local] 🖥️ 3D 입장(트레이딩룸) — 전체화면 fs=True · {'w': 390, 'h': 844, 'top': 0, 'left': 0} (화면 390×844) · space=trading · 월드 kids 2 · church API 유지=True",
+  "[local] ↩️ 뒤로가기 — 3D 전체화면 닫힘(fs=False) · 기도 카드 컨테이너 다시 숨김(hidden=True) · 개미놀이터 유지(nav=extra)",
+  "[local] ⛪ 3D 입장(예배당) — 전체화면 fs=True · space=church · 탭 ['church*', 'temple', 'trading', 'mars', 'hangang', 'hawaii', 'street'] · 기도 카드 컨테이너 표시(hidden=False)",
+  "[local] JS 예외 0 · 자사 4xx·5xx 0",
+  "[local·PC] PC 1280 개미놀이터 — 3D 버튼 7개(3열 3) · 미니게임 2장 · 넘침 0px · 기도 카드 hidden=True · 월드 지연 hidden=True",
+  "[local·PC] PC JS 예외 0"
+ ],
+ "fail": [],
+ "time": "2026-12-23 11:23:36",
+ "mode": "local"
+}
