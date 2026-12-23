@@ -3230,7 +3230,7 @@
   function getHost() {
     try { var h = localStorage.getItem(HOST_KEY); return HOSTS[h] ? h : 'luna'; } catch (_) { return 'luna'; }
   }
-  function hostAsset(name) { return (BASE || '') + 'assets/' + name + '?v=4.12.42'; }   /* v4.12.41 · 🎅 크리스마스 산타룩 에셋 캐시버스팅(일반 복장 캐시 무효화) */
+  function hostAsset(name) { return (BASE || '') + 'assets/' + name + '?v=4.12.42b'; }   /* v4.12.42b · 키잉 수정본 캐시버스팅 */   /* v4.12.41 · 🎅 크리스마스 산타룩 에셋 캐시버스팅(일반 복장 캐시 무효화) */
   /* ── 크로마키 누끼 합성: Side-by-Side(좌 컬러 288×512 | 우 그레이스케일 알파 288×512) MP4 → 캔버스 알파 합성 ──
      iOS Safari(WebM VP9 알파 미지원)·안드로이드·PC 전부 호환: H.264 yuv420p 컬러 영상 하나만으로 진짜 누끼 합성 */
   var HOSTCUT = { W: 288, H: 512, cv: null, ctx: null, rawCv: null, rawCtx: null, img: null, lastT: -1, hasFrame: false, posterWho: '', posterImg: null };

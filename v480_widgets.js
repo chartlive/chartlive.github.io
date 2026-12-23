@@ -83,6 +83,8 @@ window.__ML_SVG = function (name, cls, size) {
   'use strict';
 
   const VERSION = '4.12.42';
+  /* v4.12.42b · 에셋(루나·레오 영상/포스터 등) URL 캐시버스팅 — 키잉 수정본을 Cloudflare 4시간 캐시 밖으로 */
+  const ASSET_V = '4.12.42b';
   const ICO = (n, c, s) => window.__ML_SVG(n, c, s);
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
@@ -3457,9 +3459,9 @@ window.__ML_SVG = function (name, cls, size) {
       <!-- v4.12.11 · AI 비서 심리스 무한 루프 히어로 — 기본은 seamless 1개 loop 재생, talk 는 상호작용 때만 0.5s 페이드인 1회 → ended 시 페이드아웃 복귀 -->
       <div class="w480-ai-luna">
         <div class="w480-ai-lv" data-clip="seamless">
-          <video class="w480-ai-lvid w480-ai-lseam on" data-slot="0" data-clip="${esc(initAssist.seamless)}?v=${VERSION}" src="${esc(initAssist.seamless)}?v=${VERSION}" poster="${esc(initAssist.poster)}?v=${VERSION}" autoplay loop muted playsinline preload="auto" disablepictureinpicture></video>
+          <video class="w480-ai-lvid w480-ai-lseam on" data-slot="0" data-clip="${esc(initAssist.seamless)}?v=${ASSET_V}" src="${esc(initAssist.seamless)}?v=${ASSET_V}" poster="${esc(initAssist.poster)}?v=${ASSET_V}" autoplay loop muted playsinline preload="auto" disablepictureinpicture></video>
           <video class="w480-ai-lvid w480-ai-ltalk" data-slot="1" muted playsinline preload="none" disablepictureinpicture></video>
-          <img class="w480-ai-limg" src="${esc(initAssist.poster)}?v=${VERSION}" alt="" aria-hidden="true" loading="lazy" />
+          <img class="w480-ai-limg" src="${esc(initAssist.poster)}?v=${ASSET_V}" alt="" aria-hidden="true" loading="lazy" />
         </div>
         <div class="w480-ai-ltx">
           <div class="w480-ai-ltop"><b class="w480-ai-lname">${esc(T('lunaHeroName', { name: initNm }))}</b><span class="w480-ai-lrole">${esc(T('lunaHeroRole'))}</span></div>
@@ -3539,7 +3541,7 @@ window.__ML_SVG = function (name, cls, size) {
       talk: { active: false, ending: false, plays: 0, ends: 0, at: 0, fades: 0, fadeAt: 0, begin: 0, timer: 0, fallback: 0 } };
     try { root.__aiSeq = AI_SEQ; } catch (_) {}
     function aiSeqNow() { try { return (window.performance && performance.now) ? performance.now() : Date.now(); } catch (_) { return Date.now(); } }
-    function aiSeqUrl(cfg, kind) { return (kind === 'talk' ? cfg.talk : cfg.seamless) + '?v=' + VERSION; }
+    function aiSeqUrl(cfg, kind) { return (kind === 'talk' ? cfg.talk : cfg.seamless) + '?v=' + ASSET_V; }
     function aiSeqLog(kind) { AI_SEQ.log.push(kind); if (AI_SEQ.log.length > 40) AI_SEQ.log.shift(); }
     /* 기본 심리스 영상 — loop 유지, 소스가 다를 때만 교체 */
     function aiHeroSeamless(cfg, force) {
@@ -3548,7 +3550,7 @@ window.__ML_SVG = function (name, cls, size) {
       try {
         aiLseam.loop = true; aiLseam.muted = true;
         /* v4.12.42 · 루나↔레오 전환 시 포스터(산타룩)도 같이 교체 */
-        try { aiLseam.poster = cfg.poster + '?v=' + VERSION; } catch (_) {}
+        try { aiLseam.poster = cfg.poster + '?v=' + ASSET_V; } catch (_) {}
         if (force || aiLseam.getAttribute('data-clip') !== url || !aiLseam.getAttribute('src')) {
           aiLseam.setAttribute('data-clip', url);
           aiLseam.preload = 'auto';
@@ -3656,7 +3658,7 @@ window.__ML_SVG = function (name, cls, size) {
       try { if (aiHdTitle) aiHdTitle.textContent = T('aiTitle', { name: nm }); } catch (_) {}
       if (aiLname) aiLname.textContent = T('lunaHeroName', { name: nm });
       if (input) input.setAttribute('aria-label', T('aiTitle', { name: nm }));
-      if (aiLimg) aiLimg.src = cfg.poster + '?v=' + VERSION;
+      if (aiLimg) aiLimg.src = cfg.poster + '?v=' + ASSET_V;
       try {
         if (aiReducedMotion()) { aiLvids.forEach(function (v) { try { v.pause(); } catch (_) {} }); }
         else if (!force && prevKind && prevKind !== cfg.kind) {
@@ -6033,7 +6035,7 @@ window.__ML_SVG = function (name, cls, size) {
     if (AI_CAP_IMG[who]) return AI_CAP_IMG[who];
     try {
       const im = new Image();
-      im.src = (who === 'leo' ? 'assets/leo-poster.webp' : 'assets/luna-poster.webp') + '?v=' + VERSION;
+      im.src = (who === 'leo' ? 'assets/leo-poster.webp' : 'assets/luna-poster.webp') + '?v=' + ASSET_V;
       AI_CAP_IMG[who] = im;
     } catch (_) { AI_CAP_IMG[who] = null; }
     return AI_CAP_IMG[who];
@@ -14712,7 +14714,7 @@ window.__ML_SVG = function (name, cls, size) {
     maskTex.wrapS = maskTex.wrapT = THREE.ClampToEdgeWrapping;
 
     /* 포스터(첫 프레임 · reduced-motion 폴백) — NPOT 480×854 안전 설정(밉맵 끔·Clamp·Linear) */
-    let posterTex = new THREE.TextureLoader().load(curCfg.poster + '?v=' + VERSION, () => {
+    let posterTex = new THREE.TextureLoader().load(curCfg.poster + '?v=' + ASSET_V, () => {
       try { if (panelMat.map === posterTex) panelMat.needsUpdate = true; } catch (_) {}
     }, undefined, () => {});
     try { if (THREE.SRGBColorSpace) posterTex.colorSpace = THREE.SRGBColorSpace; } catch (_) {}
@@ -14739,7 +14741,7 @@ window.__ML_SVG = function (name, cls, size) {
     const vhost = o2.videoHost || document.body;
     const SEQ = { kind: 'seamless', trans: 0, log: ['seamless'], fade: null, talk: { active: false, ending: false, plays: 0, ends: 0, at: 0, fallback: 0 } };
     function seqLog(kind) { SEQ.log.push(kind); if (SEQ.log.length > 40) SEQ.log.shift(); }
-    function clipUrl(kind) { return (kind === 'talk' ? curCfg.talk : curCfg.seamless) + '?v=' + VERSION; }
+    function clipUrl(kind) { return (kind === 'talk' ? curCfg.talk : curCfg.seamless) + '?v=' + ASSET_V; }
     function seqNow() { try { return (window.performance && performance.now) ? performance.now() : Date.now(); } catch (_) { return Date.now(); } }
     function makeSlotVideo(slot) {
       try {
@@ -14751,7 +14753,7 @@ window.__ML_SVG = function (name, cls, size) {
         video.setAttribute('muted', ''); video.setAttribute('playsinline', ''); video.setAttribute('webkit-playsinline', '');
         video.setAttribute('disablepictureinpicture', '');
         video.preload = 'auto';
-        video.poster = curCfg.poster + '?v=' + VERSION;
+        video.poster = curCfg.poster + '?v=' + ASSET_V;
         vhost.appendChild(video);
         const vtex = new THREE.VideoTexture(video);
         try { if (THREE.SRGBColorSpace) vtex.colorSpace = THREE.SRGBColorSpace; } catch (_) {}
@@ -14780,7 +14782,7 @@ window.__ML_SVG = function (name, cls, size) {
         let changed = false;
         if (slot.kind !== kind || !slot.video.getAttribute('src')) {
           slot.video.pause();
-          slot.video.poster = curCfg.poster + '?v=' + VERSION;
+          slot.video.poster = curCfg.poster + '?v=' + ASSET_V;
           slot.video.loop = slot.role === 'seamless';
           slot.video.src = clipUrl(kind);
           slot.kind = kind; slot.ready = false; changed = true;
@@ -14803,7 +14805,7 @@ window.__ML_SVG = function (name, cls, size) {
         try {
           slots[1].video.pause();
           slots[1].kind = 'talk'; slots[1].ready = false;
-          slots[1].video.poster = curCfg.poster + '?v=' + VERSION;
+          slots[1].video.poster = curCfg.poster + '?v=' + ASSET_V;
           slots[1].video.src = clipUrl('talk');
           try { slots[1].video.load(); } catch (_) {}
         } catch (_) {}
@@ -15017,7 +15019,7 @@ window.__ML_SVG = function (name, cls, size) {
       curCfg = next;
       try {
         const oldPoster = posterTex;
-        const ld = new THREE.TextureLoader().load(curCfg.poster + '?v=' + VERSION, () => {
+        const ld = new THREE.TextureLoader().load(curCfg.poster + '?v=' + ASSET_V, () => {
           try { slots.forEach((s) => { if (s.mat.map === posterTex) s.mat.needsUpdate = true; }); } catch (_) {}
         }, undefined, () => {});
         try { if (THREE.SRGBColorSpace) ld.colorSpace = THREE.SRGBColorSpace; } catch (_) {}
@@ -15455,8 +15457,8 @@ window.__ML_SVG = function (name, cls, size) {
         }, undefined, () => {});
       } catch (_) {}
     }
-    outLoadPano('assets/penthouse-seoul-night.webp?v=' + VERSION, false);
-    outLoadPano('assets/penthouse-seoul-day.webp?v=' + VERSION, true);
+    outLoadPano('assets/penthouse-seoul-night.webp?v=' + ASSET_V, false);
+    outLoadPano('assets/penthouse-seoul-day.webp?v=' + ASSET_V, true);
 
     /* 2) 강물 윤슬 — 반짝 패턴이 흐르는 원호 띠 */
     const shimTex = sp3Tex(THREE, 128, 128, (x) => {
@@ -16769,7 +16771,7 @@ window.__ML_SVG = function (name, cls, size) {
             <!-- v4.12.9 · 헤더 1줄 통합 — AI 보기에서만 뒤로가기 ‹ 가 헤더 왼쪽에 나타난다(중복 2줄 헤더 제거) -->
             <button type="button" class="w480-luna-back" data-lunaback="1" aria-label="${esc(T('lunaAiBack'))}" hidden>${ICO('chev-left', '', 15)}</button>
             <div class="w480-luna-id">
-              <span class="w480-luna-av"><img src="assets/${esc(aiAssistGet() === 'leo' ? 'leo' : 'luna')}-poster.webp?v=${VERSION}" alt="" aria-hidden="true" loading="lazy" /></span>
+              <span class="w480-luna-av"><img src="assets/${esc(aiAssistGet() === 'leo' ? 'leo' : 'luna')}-poster.webp?v=${ASSET_V}" alt="" aria-hidden="true" loading="lazy" /></span>
               <div class="w480-luna-idt"><b class="w480-luna-ttl">${esc(T('lunaTtl', { name: aiAssistName() }))}</b><small class="w480-luna-sub">${esc(T('lunaLive'))}</small></div>
             </div>
             <div class="w480-luna-pick" role="group" aria-label="${esc(T('lunaPickAria'))}">
@@ -17016,7 +17018,7 @@ window.__ML_SVG = function (name, cls, size) {
       const chipKeys = ['lunaChip1', 'lunaChip2', 'lunaChip3', 'lunaChip4'];
       Array.prototype.forEach.call(lunaSheet ? lunaSheet.querySelectorAll('.w480-luna-aichips .w480-chip') : [], (c, i) => { if (chipKeys[i]) c.textContent = T(chipKeys[i]); });
       if (lunaBtnOpen) { const spl = lunaBtnOpen.querySelector('span'); if (spl) spl.textContent = T('lunaBtn', { name: nm }); }
-      Array.prototype.forEach.call(lunaSheet ? lunaSheet.querySelectorAll('.w480-luna-av img') : [], (im) => { try { im.src = cfg.poster + '?v=' + VERSION; } catch (_) {} });
+      Array.prototype.forEach.call(lunaSheet ? lunaSheet.querySelectorAll('.w480-luna-av img') : [], (im) => { try { im.src = cfg.poster + '?v=' + ASSET_V; } catch (_) {} });
       Array.prototype.forEach.call(lunaSheet ? lunaSheet.querySelectorAll('.w480-luna-pb') : [], (b) => { const on = b.getAttribute('data-assist') === cfg.kind; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
       try { if (lunaPanel) lunaPanel.setAttribute('aria-label', T('lunaTtl', { name: nm })); } catch (_) {}
       try { if (view && view.lunaSetAssistant) view.lunaSetAssistant(cfg.kind); } catch (_) {}
@@ -29815,7 +29817,7 @@ window.__ML_SVG = function (name, cls, size) {
     const who = (typeof aiAssistGet === 'function' ? aiAssistGet() : 'luna') === 'leo' ? 'leo' : 'luna';
     const nm = who === 'leo' ? '레오' : '루나';
     const av = who === 'leo' ? 'assets/leo-poster.webp' : 'assets/luna-poster.webp';
-    el.innerHTML = `<img class="wxcast-av" src="${av}?v=${VERSION}" alt="" loading="lazy" decoding="async" />
+    el.innerHTML = `<img class="wxcast-av" src="${av}?v=${ASSET_V}" alt="" loading="lazy" decoding="async" />
       <div class="wxcast-tx"><em class="wxcast-badge">🎙️ 기상캐스터 ${esc(nm)}</em><p class="wxcast-line">${esc(brief)}</p></div>`;
   }
   function wxPaintModal() {

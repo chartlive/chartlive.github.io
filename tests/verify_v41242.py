@@ -21,6 +21,8 @@ import re
 import socketserver
 import subprocess
 import sys
+import numpy as np
+import cv2
 import threading
 import time
 from playwright.async_api import async_playwright
@@ -90,18 +92,19 @@ def static_checks():
     check("en/ja/zh 랜딩 · manifest ?v=4.12.42",
           all("?v=4.12.42" in read(p) and "?v=4.12.41" not in read(p) for p in ("en/index.html", "ja/index.html", "zh/index.html"))
           and "?v=4.12.42" in read("manifest.json") and "?v=4.12.42" in read("manifest.webmanifest"))
-    check("index.html 스크립트 — ml_paper_trade.js?v=4.12.42c · v480_widgets.js?v=4.12.42b · ml_lotto_game.js?v=4.12.42b · ml_nickname.js?v=4.12.42b",
-          'src="ml_paper_trade.js?v=4.12.42c"' in idx and 'src="ml_lotto_game.js?v=4.12.42b"' in idx and 'src="ml_nickname.js?v=4.12.42b"' in idx and 'src="v480_widgets.js?v=4.12.42b"' in idx)
+    check("index.html 스크립트 — ml_paper_trade.js?v=4.12.42c · v480_widgets.js?v=4.12.42c · ml_lotto_game.js?v=4.12.42c · ml_nickname.js?v=4.12.42b",
+          'src="ml_paper_trade.js?v=4.12.42c"' in idx and 'src="ml_lotto_game.js?v=4.12.42c"' in idx and 'src="ml_nickname.js?v=4.12.42b"' in idx and 'src="v480_widgets.js?v=4.12.42c"' in idx)
     sw = read("sw.js")
-    check("sw.js VERSION ml-v4.12.42 · v4.12.42 주석 · SHELL ml_paper_trade ?v=4.12.42 · lotto cutout 4종 ?v=4.12.42",
+    check("sw.js VERSION ml-v4.12.42 · v4.12.42 주석 · SHELL ml_paper_trade ?v=4.12.42c · ml_lotto_game ?v=4.12.42c · lotto cutout 4종 ?v=4.12.42b",
           "const VERSION = 'ml-v4.12.42';" in sw and "v4.12.42:" in sw and "'./ml_paper_trade.js?v=4.12.42c'" in sw
-          and "'./ml_lotto_game.js?v=4.12.42b'" in sw
-          and all(("'./assets/%s?v=4.12.42'" % n) in sw for n in ("luna-lotto-cutout.mp4", "luna-lotto-cutout-poster.webp", "leo-lotto-cutout.mp4", "leo-lotto-cutout-poster.webp")))
-    check("sw.js SHELL — 홈 AI 산타룩 seamless/poster 4종 ?v=4.12.42",
-          all(("'./assets/%s?v=4.12.42'" % n) in sw for n in ("luna-seamless.mp4", "leo-seamless.mp4", "luna-poster.webp", "leo-poster.webp")))
-    check("app.js VERSION v4.12.42 · v480_widgets VERSION 4.12.42 · v483_report 4.12.42 · ml_lotto_game hostAsset ?v=4.12.42",
+          and "'./ml_lotto_game.js?v=4.12.42c'" in sw
+          and all(("'./assets/%s?v=4.12.42b'" % n) in sw for n in ("luna-lotto-cutout.mp4", "luna-lotto-cutout-poster.webp", "leo-lotto-cutout.mp4", "leo-lotto-cutout-poster.webp")))
+    check("sw.js SHELL — 홈 AI 산타룩 seamless/poster 4종 ?v=4.12.42b",
+          all(("'./assets/%s?v=4.12.42b'" % n) in sw for n in ("luna-seamless.mp4", "leo-seamless.mp4", "luna-poster.webp", "leo-poster.webp")))
+    check("app.js VERSION v4.12.42 · v480_widgets VERSION 4.12.42 · ASSET_V 4.12.42b · v483_report 4.12.42 · ml_lotto_game hostAsset ?v=4.12.42b",
           "const VERSION = 'v4.12.42';" in read("app.js") and "const VERSION = '4.12.42';" in read("v480_widgets.js")
-          and "var VERSION = '4.12.42';" in read("v483_report.js") and "'assets/' + name + '?v=4.12.42'" in read("ml_lotto_game.js"))
+          and "const ASSET_V = '4.12.42b';" in read("v480_widgets.js")
+          and "var VERSION = '4.12.42';" in read("v483_report.js") and "'assets/' + name + '?v=4.12.42b'" in read("ml_lotto_game.js"))
     pt = read("ml_paper_trade.js")
     check("ml_paper_trade.js VERSION 1.4.0 · 타임프레임 10종 상수",
           "var VERSION = '1.4.0';" in pt and all(("{ k: '%s'" % k) in pt for k in TF_KEYS) and all(("label: '%s'" % l) in pt for l in TF_LABELS))
@@ -137,6 +140,28 @@ def static_checks():
                                                              "luna-lotto-cutout.mp4", "luna-lotto-cutout-poster.webp", "leo-lotto-cutout.mp4", "leo-lotto-cutout-poster.webp"))
           and os.path.getsize(os.path.join(bk, "luna-seamless.mp4")) < 500000 and os.path.getsize(os.path.join(bk, "leo-seamless.mp4")) < 400000,
           f"backup luna-seamless {os.path.getsize(os.path.join(bk, 'luna-seamless.mp4'))}B")
+    # v4.12.42b · 키잉 알파 구멍(가슴·퍼 1프레임 껌뻑) 수정 검증 — 실제 배포 에셋 디코드
+    def blink_scan(mp4, box, sbs=False, axis=0):
+        cap = cv2.VideoCapture(mp4); d = []; al = []
+        for i in range(144):
+            ok, f = cap.read()
+            if not ok: break
+            y0, y1, x0, x1 = box
+            if sbs:
+                al.append(int((f[y0:y1, 576 + x0:576 + x1, 0] < 128).sum()))
+            else:
+                g = cv2.cvtColor(f[y0:y1, x0:x1], cv2.COLOR_BGR2GRAY).astype(np.float32)
+                d.append(g)
+        cap.release()
+        if sbs:
+            return al
+        Y = np.stack(d); dr = 0.5 * (Y[:-2] + Y[2:]) - Y[1:-1]
+        return [int((dr[i] > 90).sum()) for i in range(len(dr))]
+    home_drops = blink_scan(os.path.join(a, "luna-seamless.mp4"), (240, 330, 140, 330))
+    lotto_holes = blink_scan(os.path.join(a, "luna-lotto-cutout.mp4"), (379, 414, 216, 360), sbs=True)
+    spike = max(lotto_holes[90:92] + lotto_holes[104:106] + lotto_holes[117:119] + lotto_holes[124:126] + lotto_holes[139:141])
+    check("🔧 키잉 알파구멍 수정 — 홈 luna-seamless 가슴·퍼 박스 1프레임 급락(>90 luma) 0 · 로또 cutout 과거 깜빡 프레임(91·105·118·125·140) 알파구멍 최대 190px 미만",
+          max(home_drops) < 30 and sum(home_drops) < 120 and spike < 190, {"home_max_drop_px": max(home_drops), "lotto_spike_holes": spike})
     pr = ffprobe(os.path.join(a, "luna-seamless.mp4"))
     check("🎅 홈 산타 영상 규격 — 480×854 · 24fps · 288f/12.0s · H.264 Main",
           pr.get("width") == 480 and pr.get("height") == 854 and pr.get("r_frame_rate") == "24/1" and int(pr.get("nb_frames", 0)) == 288 and pr.get("profile") == "Main", pr)
@@ -316,7 +341,40 @@ async def paper_local(p):
     dr = await pg.evaluate("(()=>{const c=MLPaperTrade._test.chart('coin'); return {tool:c.tool, drawings:c.drawings.length}})()")
     check("[local] 작도 도구(수평선) 활성 시 작도 우선 — 탭하면 수평선 1개 추가", dr["tool"] == "hline" and dr["drawings"] == 1, dr)
     await pg.evaluate("document.querySelector('[data-mlp-tools=\"coin\"] [data-mlp-tool=\"hline\"]').click(); MLPaperTrade._test.setTimeframe('1h')")
-    await pg.wait_for_timeout(300)
+    await pg.wait_for_timeout(600)
+
+    # v4.12.42 보강 — 핀치 줌(두 손가락) = 차트 캔들 확대/축소 · 브라우저 화면 확대 금지(touch-action none)
+    ta = await pg.evaluate("getComputedStyle(document.getElementById('mlpCoinCv')).touchAction")
+    pin = await pg.evaluate("""() => {
+      const cv = document.getElementById('mlpCoinCv'); const r = cv.getBoundingClientRect();
+      const mkT = (id, x, y) => new Touch({ identifier: id, target: cv, clientX: r.left + x, clientY: r.top + y, pageX: r.left + x, pageY: r.top + y });
+      const fire = (type, t) => { const ev = new TouchEvent(type, { bubbles: true, cancelable: true, touches: t, targetTouches: t, changedTouches: t }); cv.dispatchEvent(ev); return ev.defaultPrevented; };
+      const before = MLPaperTrade._test.chart('coin');
+      const bars0 = before.bars;
+      let pd1 = fire('touchstart', [mkT(1, 100, 90), mkT(2, 220, 90)]);
+      let pd2 = fire('touchmove', [mkT(1, 60, 90), mkT(2, 260, 90)]);
+      const mid = MLPaperTrade._test.chart('coin');
+      fire('touchend', []);
+      // 축소 (벌렸다가 다시 오므림)
+      fire('touchstart', [mkT(1, 40, 90), mkT(2, 280, 90)]);
+      fire('touchmove', [mkT(1, 130, 90), mkT(2, 190, 90)]);
+      const out = MLPaperTrade._test.chart('coin');
+      fire('touchend', []);
+      return { bars0, barsIn: mid.bars, offIn: mid.offset, barsOut: out.bars, pd1, pd2 };
+    }""")
+    check("[local] 핀치 줌 — touch-action:none · 두 손가락 벌리면 캔들 확대(bars 64→~40) · 오므리면 축소 · touchstart/move preventDefault",
+          ta == "none" and pin["bars0"] == 64 and abs(pin["barsIn"] - 40) <= 2 and pin["barsOut"] >= 80 and pin["pd1"] and pin["pd2"], {"touchAction": ta, **pin})
+    # PC 휠 줌
+    wh = await pg.evaluate("""() => {
+      const cv = document.getElementById('mlpCoinCv'); const r = cv.getBoundingClientRect();
+      const b0 = MLPaperTrade._test.chart('coin').bars;
+      cv.dispatchEvent(new WheelEvent('wheel', { bubbles: true, cancelable: true, deltaY: -120, clientX: r.left + 120, clientY: r.top + 90 }));
+      const b1 = MLPaperTrade._test.chart('coin').bars;
+      cv.dispatchEvent(new WheelEvent('wheel', { bubbles: true, cancelable: true, deltaY: 120, clientX: r.left + 120, clientY: r.top + 90 }));
+      const b2 = MLPaperTrade._test.chart('coin').bars;
+      return { b0, b1, b2 };
+    }""")
+    check("[local] PC 마우스 휠 줌 — 위로 굴리면 확대(bars 감소) · 아래로 굴리면 축소(bars 증가)", wh["b1"] < wh["b0"] and wh["b2"] > wh["b1"], wh)
 
     # 코인 실세 끊김 강제 모의 — 업비트·바이낸스·워커 차단 + WebSocket 차단
     await b.close()
@@ -392,7 +450,7 @@ async def live_flow(p):
     await pg.goto(SITE + "/" + sep, wait_until="domcontentloaded")
     await pg.wait_for_timeout(2500)
 
-    # 홈 화면 — AI 증시비서 산타룩 (luna-seamless.mp4?v=4.12.42)
+    # 홈 화면 — AI 증시비서 산타룩 (luna-seamless.mp4?v=4.12.42b)
     await pg.evaluate("(()=>{ try{ setNav('home'); }catch(_){} })()")
     await pg.wait_for_timeout(1500)
     await pg.evaluate("""(el)=>{ try{ el.scrollIntoView({block:'center'}); }catch(_){} }""", None)
@@ -401,16 +459,16 @@ async def live_flow(p):
     hom = await pg.evaluate("""()=>{ const v=document.querySelector('.w480-ai-lvid'); if(!v) return null;
         return {src:v.getAttribute('src')||v.currentSrc, poster:v.getAttribute('poster'), rs:v.readyState, t:v.currentTime, loop:v.loop, w:v.videoWidth, h:v.videoHeight,
                 vis:!!(v.offsetWidth||v.offsetHeight), host:(localStorage.getItem('ml_ai_assistant')||'luna')}; }""")
-    check("[live] 홈 AI 증시비서 산타룩 — video src/poster ?v=4.12.42 · 480×854 · 재생 중",
-          bool(hom) and "luna-seamless.mp4?v=4.12.42" in (hom["src"] or "") and "luna-poster.webp?v=4.12.42" in (hom["poster"] or "")
+    check("[live] 홈 AI 증시비서 산타룩 — video src/poster ?v=4.12.42b · 480×854 · 재생 중",
+          bool(hom) and "luna-seamless.mp4?v=4.12.42b" in (hom["src"] or "") and "luna-poster.webp?v=4.12.42b" in (hom["poster"] or "")
           and hom["rs"] >= 2 and hom["w"] == 480 and hom["h"] == 854 and hom["loop"] is True, hom)
     await pg.screenshot(path=os.path.join(OUT, "v41242-live-home-santa.png"))
     # 레오로 바꿔 산타룩 확인 후 루나로 복귀
     await pg.evaluate("()=>{ try{ localStorage.setItem('ml_ai_assistant','leo'); window.dispatchEvent(new CustomEvent('ml:assistant-change',{detail:{kind:'leo'}})); }catch(_){} }")
     await pg.wait_for_timeout(2200)
     hom2 = await pg.evaluate("""()=>{ const v=document.querySelector('.w480-ai-lvid'); return v?{src:v.getAttribute('src')||v.currentSrc, poster:v.getAttribute('poster'), w:v.videoWidth, h:v.videoHeight}:null; }""")
-    check("[live] 홈 AI 비서 레오 산타룩 — leo-seamless.mp4?v=4.12.42 · leo-poster.webp?v=4.12.42",
-          bool(hom2) and "leo-seamless.mp4?v=4.12.42" in (hom2["src"] or "") and "leo-poster.webp?v=4.12.42" in (hom2["poster"] or ""), hom2)
+    check("[live] 홈 AI 비서 레오 산타룩 — leo-seamless.mp4?v=4.12.42b · leo-poster.webp?v=4.12.42b",
+          bool(hom2) and "leo-seamless.mp4?v=4.12.42b" in (hom2["src"] or "") and "leo-poster.webp?v=4.12.42b" in (hom2["poster"] or ""), hom2)
     await pg.evaluate("()=>{ try{ localStorage.setItem('ml_ai_assistant','luna'); window.dispatchEvent(new CustomEvent('ml:assistant-change',{detail:{kind:'luna'}})); }catch(_){} }")
     await pg.wait_for_timeout(800)
 
@@ -510,9 +568,9 @@ async def live_flow(p):
         await pg.evaluate("window.openLottoGame && window.openLottoGame()")
         await pg.wait_for_timeout(2200)
         lot = await pg.evaluate("(()=>{ const v=document.querySelector('#mllLunaVid'); return v?{src:v.getAttribute('src'), poster:v.getAttribute('poster'), w:v.videoWidth, h:v.videoHeight}:null; })()")
-    poster_ok = any(("luna-lotto-cutout-poster.webp?v=4.12.42" in u and st == 200) for u, st in resps)
-    check("[live] 로또 MC — 루나 v2 산타룩 에셋 ?v=4.12.42 로드 (1152×1024 SBS + 포스터 요청 200)",
-          bool(lot) and "luna-lotto-cutout.mp4?v=4.12.42" in (lot.get("src") or "") and lot.get("w") == 1152 and lot.get("h") == 1024 and poster_ok,
+    poster_ok = any(("luna-lotto-cutout-poster.webp?v=4.12.42b" in u and st == 200) for u, st in resps)
+    check("[live] 로또 MC — 루나 v2 산타룩 에셋 ?v=4.12.42b 로드 (1152×1024 SBS + 포스터 요청 200)",
+          bool(lot) and "luna-lotto-cutout.mp4?v=4.12.42b" in (lot.get("src") or "") and lot.get("w") == 1152 and lot.get("h") == 1024 and poster_ok,
           {"lot": lot, "poster200": poster_ok})
     bub = await pg.evaluate("""()=>{ const b=document.getElementById('mllLunaBub'); const l=document.getElementById('mllLuna'); if(!b||!l) return null;
         const rb=b.getBoundingClientRect(), rl=l.getBoundingClientRect(); return {bx:Math.round(rb.x), by:Math.round(rb.y), bw:Math.round(rb.width), bh:Math.round(rb.height), lx:Math.round(rl.x), ly:Math.round(rl.y), dir:getComputedStyle(l).flexDirection}; }""")

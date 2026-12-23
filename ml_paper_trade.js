@@ -2252,12 +2252,16 @@
 
   function bindChartEvents(view) {
     var cv = view.cv;
-    cv.style.touchAction = 'pan-y';
+    /* v1.4.0 · 차트 위 제스처는 차트가 직접 처리 — 브라우저 화면 확대·축소(핀치 줌)를 막고 캔들 줌으로 쓴다 */
+    cv.style.touchAction = 'none';
+    view._ptrs = {};
     function local(ev) { var r = cv.getBoundingClientRect(); return { x: ev.clientX - r.left, y: ev.clientY - r.top }; }
     cv.addEventListener('pointerdown', function (ev) {
       var g = view.geom; if (!g || !g.vis.length) return;
       var p = local(ev);
       view._ptType = ev.pointerType || 'mouse';
+      view._ptrs[ev.pointerId] = 1;
+      if (Object.keys(view._ptrs).length > 1) { view.dragging = null; view.anchor = null; view.preview = null; return; }
       var inMain = p.y >= g.main.top && p.y <= g.main.bottom && p.x >= g.plotL - 4 && p.x <= g.plotR + 4;
       if (view.tool === 'hline') {
         if (!inMain) return;
@@ -2267,7 +2271,6 @@
       }
       if (view.tool === 'trend') {
         if (!inMain) return;
-        cv.style.touchAction = 'none';
         var d2 = pxToData(view, g, p.x, p.y);
         if (view.anchor) {
           addDrawing(view, { type: 'trend', t1: view.anchor.t, p1: view.anchor.p, t2: d2.t, p2: d2.p });
@@ -2295,6 +2298,7 @@
     });
     cv.addEventListener('pointermove', function (ev) {
       var g = view.geom; if (!g) return;
+      if (Object.keys(view._ptrs).length > 1) return;   /* 핀치 줌 중에는 십자가·팬을 멈춘다 */
       var p = local(ev);
       view._ptType = ev.pointerType || view._ptType || 'mouse';
       var dr = view.dragging;
@@ -2329,7 +2333,9 @@
       if (ev.pointerType !== 'touch') setCross(view, g, p.x, p.y, true);
     });
     function finishPointer(ev) {
-      var g = view.geom; if (!g) return;
+      var g = view.geom;
+      try { delete view._ptrs[ev.pointerId]; } catch (_) {}
+      if (!g) return;
       var p = local(ev);
       var dr = view.dragging; view.dragging = null;
       if (!dr) return;
@@ -2340,7 +2346,6 @@
         return;
       }
       if (dr.kind === 'trend') {
-        cv.style.touchAction = 'pan-y';
         if (dr.moved && view.anchor) {
           var d = pxToData(view, g, clamp(p.x, g.plotL, g.plotR), clamp(p.y, g.main.top, g.main.bottom));
           addDrawing(view, { type: 'trend', t1: view.anchor.t, p1: view.anchor.p, t2: d.t, p2: d.p });
@@ -2356,10 +2361,41 @@
       }
     }
     cv.addEventListener('pointerup', finishPointer);
-    cv.addEventListener('pointercancel', function () {
-      cv.style.touchAction = view.tool === 'trend' ? 'none' : 'pan-y';
+    cv.addEventListener('pointercancel', function (ev) {
+      try { if (ev && ev.pointerId != null) delete view._ptrs[ev.pointerId]; } catch (_) {}
       view.dragging = null; view.anchor = null; view.preview = null; view.scheduleRender();
     });
+    /* ══ v1.4.0 · 두 손가락 핀치 줌 — 브라우저 화면 확대 대신 차트 캔들 확대·축소 ══ */
+    var pinch = null;
+    function tdist(t) { var dx = t[0].clientX - t[1].clientX, dy = t[0].clientY - t[1].clientY; return Math.hypot(dx, dy) || 1; }
+    cv.addEventListener('touchstart', function (ev) {
+      if (ev.touches && ev.touches.length >= 2) {
+        ev.preventDefault();
+        var g = view.geom; if (!g) return;
+        view.dragging = null; view.preview = null; view.anchor = null; view._ptrs = {};
+        var r = cv.getBoundingClientRect();
+        var midX = (ev.touches[0].clientX + ev.touches[1].clientX) / 2 - r.left;
+        pinch = { d0: tdist(ev.touches), bars0: view.vb.bars, off0: view.vb.offset, f: clamp((midX - g.plotL) / Math.max(1, g.plotW), 0, 1) };
+      }
+    }, { passive: false });
+    cv.addEventListener('touchmove', function (ev) {
+      if (ev.touches && ev.touches.length >= 2) {
+        ev.preventDefault();
+        if (!pinch) return;
+        var d = tdist(ev.touches);
+        var nb = clamp(Math.round(pinch.bars0 * pinch.d0 / d), 24, 140);
+        if (nb !== view.vb.bars) {
+          var maxOff = Math.max(0, view.candles.length - 15);
+          view.vb.bars = nb;
+          view.vb.offset = clamp(Math.round(pinch.off0 + (pinch.bars0 - nb) * (1 - pinch.f)), 0, maxOff);
+          view.scheduleRender();
+        }
+      }
+    }, { passive: false });
+    cv.addEventListener('touchend', function (ev) { if (!ev.touches || ev.touches.length < 2) pinch = null; }, { passive: false });
+    cv.addEventListener('touchcancel', function () { pinch = null; }, { passive: false });
+    /* iOS Safari 페이지 핀치 줌(gesturestart) 차단 */
+    cv.addEventListener('gesturestart', function (ev) { ev.preventDefault(); }, { passive: false });
     cv.addEventListener('pointerleave', function (ev) {
       if ((ev && ev.pointerType === 'touch') || view._ptType === 'touch') return;
       /* 툴팁 옆 '이 가격으로 지정가' 칩으로 마우스가 옮겨간 경우에는 십자가를 유지한다 */
@@ -2542,7 +2578,7 @@
     '.mlp-inds button,.mlp-tools button{flex:0 0 auto;height:24px;padding:0 7px;border-radius:7px;font-size:10px;font-weight:800;letter-spacing:-.2px;color:#9aa7bd!important;background:rgba(255,255,255,.045)!important;border:1px solid rgba(255,255,255,.08)!important;white-space:nowrap;}',
     '.mlp-inds button.on,.mlp-tools button.on{color:#1a1206!important;background:linear-gradient(135deg,#ffe7b0,#f5c451 55%,#e0a62e)!important;border-color:rgba(255,231,176,.7)!important;}',
     '.mlp-cvwrap{position:relative;width:100%;border-radius:9px;overflow:hidden;background:#090f1e;}',
-    '.mlp-cvwrap canvas{display:block;width:100%;height:auto;-webkit-tap-highlight-color:transparent;cursor:crosshair;}',
+    '.mlp-cvwrap canvas{display:block;width:100%;height:auto;-webkit-tap-highlight-color:transparent;cursor:crosshair;touch-action:none;}',
     /* v1.4.0 · 십자가 툴팁 옆 원터치 '이 가격으로 지정가' 칩 */
     '.mlp-crossbtn{position:absolute;z-index:6;height:26px;padding:0 10px;border-radius:8px;font-size:10.5px;font-weight:850;letter-spacing:-.2px;white-space:nowrap;color:#1a1206!important;background:linear-gradient(135deg,#ffe7b0,#f5c451 55%,#e0a62e)!important;border:1px solid rgba(255,231,176,.9)!important;box-shadow:0 6px 16px rgba(0,0,0,.5);}',
     '.mlp-crossbtn[hidden]{display:none!important;}',
@@ -3471,7 +3507,7 @@
     var v = activeView(); if (!v) return;
     v.tool = (v.tool === tool) ? null : tool;
     v.anchor = null; v.preview = null;
-    v.cv.style.touchAction = v.tool === 'trend' ? 'none' : 'pan-y';
+    v.cv.style.touchAction = 'none';   /* v1.4.0 · 작도 중에도 항상 none — 브라우저 핀치 줌 금지 */
     renderToolButtons(v);
     updateDrawCount(v);
     v.scheduleRender();
