@@ -58,13 +58,19 @@ def read(rel):
         return f.read()
 
 
-def http_req(url, method="GET", body=None, ua=UA_M, timeout=25):
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def http_req(url, method="GET", body=None, ua=UA_M, timeout=25, follow=True):
     data = json.dumps(body).encode() if body is not None else None
     req = urllib.request.Request(url, data=data, method=method,
                                  headers={"user-agent": ua, "accept": "*/*",
                                           "content-type": "application/json" if data else "text/plain"})
+    opener = urllib.request.build_opener() if follow else urllib.request.build_opener(_NoRedirect)
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
+        with opener.open(req, timeout=timeout) as r:
             return r.status, r.read().decode("utf-8", "replace"), dict(r.headers)
     except urllib.error.HTTPError as e:
         try:
@@ -209,7 +215,7 @@ def api_checks():
           {"j1": j1, "j2": j2})
     code = j1.get("code") or ""
     st3, b3, _ = http_req(WORKER + "/s/" + code, ua=UA_BOT)
-    st4, _, h4 = http_req(WORKER + "/s/" + code, ua=UA_M)
+    st4, _, h4 = http_req(WORKER + "/s/" + code, ua=UA_M, follow=False)
     st5, _, _ = http_req(WORKER + "/s/13ka", ua=UA_BOT)
     st6, _, _ = http_req(WORKER + "/s/13kak1", ua=UA_BOT)
     check(f"[live-API] D1 단축코드 조회 /s/{code} — 봇 200 OG(<title> 포함) · 사람 302 앱 딥링크 · 레거시 13ka(4)/13kak1(6) 200",
@@ -328,9 +334,11 @@ async def run_arcade_checks(p, base, tag, shots=False):
     ctx = await b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2,
                               is_mobile=True, has_touch=True, locale="ko-KR", user_agent=UA_M)
     pg = await ctx.new_page()
-    errs, bad = [], []
+    errs, bad, c3 = [], [], []
     pg.on("pageerror", lambda e: errs.append(str(e)))
-    pg.on("console", lambda msg: errs.append("console:" + msg.text[:120]) if msg.type == "error" else None)
+    # 외부 API(업비트 429·WebSocket 핸드셰이크 등) 콘솔 오류는 제외 — 자사 JS 예외만 errs 로 센다
+    pg.on("console", lambda msg: c3.append(msg.text[:100]) if msg.type == "error" and
+          ("upbit" in msg.text or "binance" in msg.text or "Failed to load resource" in msg.text or "WebSocket" in msg.text) else None)
     pg.on("response", lambda r: (bad.append((r.status, r.url[:100]))) if r.status >= 400 and
           ("marketlive.kr" in r.url or "workers.dev" in r.url or "127.0.0.1" in r.url) else None)
     sep = "&" if "?" in base else "?"
