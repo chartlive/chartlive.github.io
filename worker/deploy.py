@@ -151,6 +151,9 @@ def main():
     # 번역 폴백용 Workers AI 바인딩 (키를 저장하지 않는다). 없으면 워커가 그냥 건너뛴다.
     if not a.no_ai:
         bindings.append({"type": "ai", "name": "AI"})
+    # v1.10.0 · 단축 링크 D1 (marketlive-db) — REST metadata 의 d1 바인딩은 database_id 필드 사용(id 는 deprecated)
+    D1_ID = "9d8583de-354a-4f5f-99ef-e1af9756734c"
+    bindings.append({"type": "d1", "name": "DB", "database_id": D1_ID})
 
     # v1.9.30 (site 4.12.25) · Cloudflare 무료 한도 절약 — Observability(Workers Logs) 적재 중단.
     #   2026-12-22 아침 무료 한도 경고(Observability 75% · Workers 75% · KV 50%) 대응.

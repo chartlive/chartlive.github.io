@@ -15,3 +15,9 @@ head_sampling_rate = 0
 # 무료 플랜 고정(유료 금지) — 크론은 */5 1개만 사용
 [triggers]
 crons = ["*/5 * * * *"]
+
+# v1.10.0 (site 4.12.35) · 단축 링크 D1 저장소 — KV 무료 쓰기 1,000/일 → D1 100,000/일
+[[d1_databases]]
+binding = "DB"
+database_name = "marketlive-db"
+database_id = "9d8583de-354a-4f5f-99ef-e1af9756734c"

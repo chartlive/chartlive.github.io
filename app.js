@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.12.34';   /* v4.12.34 · 🔥 차트 정합성 3대 버그(스파크 새 장 리셋·CNBC 분봉↔현재가 통일·국내주식 개장 직후 임시 봉) · 📸 급등·급락·거래대금 TOP 10 2열 통합 공유 카드 · 🧭 홈 점프 칩 바 · 📱 하단 2줄 탭 '모의투자 / 개미놀이터' · 📋 소라 장전 검수 5건+2(장전 리포트 세션·수급·코인 이상값 ±5%·상승률 정렬·청산맵 상단 잘림·-0.00%·검색 24H 접기) */   /* v4.12.33 · 🗑️ K-개미 투자 성향 테스트 삭제(개미놀이터 미니게임 2장 2열 균형) · 🛠️ 국장 장전 리포트 '전일 마감' 날짜 직전 거래일(12.22) 보정(워커 v1.9.36) */   /* v4.12.32 · 최신 리포트 노출·히트맵 종목명·로또 보너스 공 기본 제외·'선물추종 (CFD)' */   /* v4.12.30 · AI 3점+ 핵심 중기 추세선(주황/하늘)+돌파/이탈 · 일별 거래대금 KRX+NXT 스택 막대 · 매동 캡처버튼 강조 · PC 홈 균형 그리드 · 관심종목 통합 관리(검색 추가/선택 삭제/전체 삭제) · 차트 작도 종목코드+봉주기 자동저장 + 빈 화면 탭 선택 해제 · 헤더 로고 → 홈 맨 위 */   /* v4.12.29 · 소라 장중 검수 P0 2건 + P1 5건 — 장중 리포트 국내 반도체 '현재가'가 전일 종가로 표시되던 매핑 수정(워커) · 코인 이상값(괴리 ±10%·스테이블 ±3%·등락 ±30% 초과)을 기본 목록에서 빼고 '가격 검증 중 N종' 접힘 영역으로 격리 · 홈 수급 요약·시장 카드 단일 소스화 · 일별 수급 장중 '장중 잠정' 라벨 · 리포트 스냅샷 '실시간' 문구 제거·미국 전일 종가 날짜(뉴욕 날짜) 수정(워커) · 주식목록 초성 검색·검색 제목 동기화 · 캘린더 12/25 KRX 휴장·해외 휴장 중복 제거·'인베스팅 기준' 문구 */   /* v4.12.23 · 🛡️ 소라 팩트체크 타당 버그 수정 — KRX 정규장 종가·NXT 최종가 분리 표기 · 지수·미국채 일봉 최신 거래일 병합 · 연말 캘린더 배지 정오표 · 코인 교차가격 괴리 격리·통화별 스테이블 판정 · ETF NAV 기준일·괴리율 · 채권 만기순 · 신규상장 배지 · 공유 카드 기준 일시·배지 통일 · 공지사항 다이어트·홈 배너/헤더 확성기 제거·알림 패널 중요 알림 */   /* v4.12.22 · 📰 리포트 가격 기준 배지·발행 일시 · 🔗 기사 공유 초단축 s.marketlive.kr · 🏁 미장 마감 16:10 ET 자동 발행 (이전) v4.12.21 · 📷 매매동향 공유 카드 — 코스피·코스닥·코스피200 선물 3단 누적 선차트 · 글씨체는 앱 기본 FONT(Pretendard) 원복 */   /* v4.11.6 · 🌃 시그니엘 60층 실사 한강 파노라마 + 창밖 모션·장중 날씨·3D 시차 + 🌃 창밖 뷰 보기 · 🔐 풀화면 관제센터(#admin) · 📷 홈 카드 미니 캡처 5곳 */   /* v4.11.4 · 🌐 marketlive.kr 전수 교체(정식 오픈 슬림 배너) · ⚙️ 설정 문의 카드 이동+관리자 숨김 · 🔠 보통 글씨 한 단계 확대 · 🛡️ P0 데이터 신뢰 수정(코스피200 선물 기준·휴장 배지·이상값 주의·뉴스 건수·추천 관심종목) */
+const VERSION = 'v4.12.35';   /* v4.12.35 · 로딩 깜빡임 3종(controllerchange 자동 reload 금지·siteFoot hidden·renderHome 시그니처 가드) · 뒤로가기 명언/모의투자 · 통합 모의투자·3D 허브 · 로또 멤트 슬램 · 특급 속보 가림방지 */   /* v4.12.34 · 🔥 차트 정합성 3대 버그(스파크 새 장 리셋·CNBC 분봉↔현재가 통일·국내주식 개장 직후 임시 봉) · 📸 급등·급락·거래대금 TOP 10 2열 통합 공유 카드 · 🧭 홈 점프 칩 바 · 📱 하단 2줄 탭 '모의투자 / 개미놀이터' · 📋 소라 장전 검수 5건+2(장전 리포트 세션·수급·코인 이상값 ±5%·상승률 정렬·청산맵 상단 잘림·-0.00%·검색 24H 접기) */   /* v4.12.33 · 🗑️ K-개미 투자 성향 테스트 삭제(개미놀이터 미니게임 2장 2열 균형) · 🛠️ 국장 장전 리포트 '전일 마감' 날짜 직전 거래일(12.22) 보정(워커 v1.9.36) */   /* v4.12.32 · 최신 리포트 노출·히트맵 종목명·로또 보너스 공 기본 제외·'선물추종 (CFD)' */   /* v4.12.30 · AI 3점+ 핵심 중기 추세선(주황/하늘)+돌파/이탈 · 일별 거래대금 KRX+NXT 스택 막대 · 매동 캡처버튼 강조 · PC 홈 균형 그리드 · 관심종목 통합 관리(검색 추가/선택 삭제/전체 삭제) · 차트 작도 종목코드+봉주기 자동저장 + 빈 화면 탭 선택 해제 · 헤더 로고 → 홈 맨 위 */   /* v4.12.29 · 소라 장중 검수 P0 2건 + P1 5건 — 장중 리포트 국내 반도체 '현재가'가 전일 종가로 표시되던 매핑 수정(워커) · 코인 이상값(괴리 ±10%·스테이블 ±3%·등락 ±30% 초과)을 기본 목록에서 빼고 '가격 검증 중 N종' 접힘 영역으로 격리 · 홈 수급 요약·시장 카드 단일 소스화 · 일별 수급 장중 '장중 잠정' 라벨 · 리포트 스냅샷 '실시간' 문구 제거·미국 전일 종가 날짜(뉴욕 날짜) 수정(워커) · 주식목록 초성 검색·검색 제목 동기화 · 캘린더 12/25 KRX 휴장·해외 휴장 중복 제거·'인베스팅 기준' 문구 */   /* v4.12.23 · 🛡️ 소라 팩트체크 타당 버그 수정 — KRX 정규장 종가·NXT 최종가 분리 표기 · 지수·미국채 일봉 최신 거래일 병합 · 연말 캘린더 배지 정오표 · 코인 교차가격 괴리 격리·통화별 스테이블 판정 · ETF NAV 기준일·괴리율 · 채권 만기순 · 신규상장 배지 · 공유 카드 기준 일시·배지 통일 · 공지사항 다이어트·홈 배너/헤더 확성기 제거·알림 패널 중요 알림 */   /* v4.12.22 · 📰 리포트 가격 기준 배지·발행 일시 · 🔗 기사 공유 초단축 s.marketlive.kr · 🏁 미장 마감 16:10 ET 자동 발행 (이전) v4.12.21 · 📷 매매동향 공유 카드 — 코스피·코스닥·코스피200 선물 3단 누적 선차트 · 글씨체는 앱 기본 FONT(Pretendard) 원복 */   /* v4.11.6 · 🌃 시그니엘 60층 실사 한강 파노라마 + 창밖 모션·장중 날씨·3D 시차 + 🌃 창밖 뷰 보기 · 🔐 풀화면 관제센터(#admin) · 📷 홈 카드 미니 캡처 5곳 */   /* v4.11.4 · 🌐 marketlive.kr 전수 교체(정식 오픈 슬림 배너) · ⚙️ 설정 문의 카드 이동+관리자 숨김 · 🔠 보통 글씨 한 단계 확대 · 🛡️ P0 데이터 신뢰 수정(코스피200 선물 기준·휴장 배지·이상값 주의·뉴스 건수·추천 관심종목) */
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 /* v4.12.10 · 짧은 슬롯(홈 퀵카드·상세 부제 등)용 — it.short 가 있으면 그것 (예: US 500 · CFD) */
@@ -12400,21 +12400,45 @@ function renderHome() {
   /* v4.9.5 · 🌙 24시간 해외가 (크립토) — 글로벌 마켓 위. 첫 진입이면 데이터도 여기서 당긴다 */
   const ovh = $('#hOvWrap');
   if (ovh) {
-    ovh.innerHTML = ovCardHtml();
+    /* v4.12.35 · P2 — 데이터가 그대로면 innerHTML 재생성 금지(첫 1.7초 5회·25~30초 주기 전체 교체 = 깜빡임 제거) */
+    const ovSig = [OV.ts, OV.items.length, ovIsOpen() ? 1 : 0, ovPhase().key, OV.usdkrw, OV.err, ovCur(), OV.more ? 1 : 0].join('|');
+    if (ovh.dataset.sig !== ovSig) { ovh.dataset.sig = ovSig; ovh.innerHTML = ovCardHtml(); }
     ovh.hidden = false;
     if (!OV.at && !OV.busy) loadOvRef();
     ovTileSparkSync();
   }
   const q = $('#hQuick');
   if (q) { const qSig = HOME_BOARD.join(','); if (q.dataset.sig !== qSig) { q.dataset.sig = qSig; q.innerHTML = homeQuickHtml(); } }
-  const w = $('#hWatch'); if (w) w.innerHTML = homeWatchHtml();
+  const w = $('#hWatch');
+  if (w) {
+    const wN = (window.matchMedia && matchMedia('(min-width:1024px)').matches) ? 8 : 4;
+    const wList = orderedFor('watch', watched()).slice(0, wN);
+    const wSig = wN + '|' + wList.map((it) => [it.id, it.badge || '', it.tk || ''].join(':')).join(',');
+    if (w.dataset.sig !== wSig) { w.dataset.sig = wSig; w.innerHTML = homeWatchHtml(); }
+  }
   const c = $('#hCal');
   if (c) {
-    c.innerHTML = homeCalHtml();
-    c.querySelectorAll('[data-hcal]').forEach((el) => { el.__ev = HOME_CAL_ROWS[+el.dataset.hcal] || null; });
+    const calSig = CAL.data
+      ? homeCalTop().map((e) => [e.date, e.time || '', calTitle(e), e.actual == null ? '' : String(e.actual), e.forecast == null ? '' : String(e.forecast), impOf(e)].join('~')).join('|')
+      : 'none';
+    const cSig = (CAL.data ? 1 : 0) + '|' + (CAL.invHit || 0) + '|' + calSig;
+    if (c.dataset.sig !== cSig) {
+      c.dataset.sig = cSig;
+      c.innerHTML = homeCalHtml();
+      c.querySelectorAll('[data-hcal]').forEach((el) => { el.__ev = HOME_CAL_ROWS[+el.dataset.hcal] || null; });
+    }
   }
-  const n = $('#hNews'); if (n) n.innerHTML = homeNewsHtml();
-  renderMktTrend();                 // v4.7.1 · 코스피·코스닥 투자자 매매동향
+  const n = $('#hNews');
+  if (n) {
+    const nSig = homeNewsTop().map((x) => [(x.link || ''), (x.title || ''), (x.cat || '')].join('|')).join('~');
+    if (n.dataset.sig !== nSig) { n.dataset.sig = nSig; n.innerHTML = homeNewsHtml(); }
+  }
+  {
+    /* v4.12.35 · P2 — 매매동향 카드도 같은 데이터면 다시 그리지 않는다 */
+    const tb0 = $('#hTrend');
+    const tsig = (typeof mkTrendSig === 'function') ? mkTrendSig() : '';
+    if (tb0 && tb0.dataset.sig !== tsig) { renderMktTrend(); /* v4.7.1 · 코스피·코스닥 투자자 매매동향 */ tb0.dataset.sig = tsig; }
+  }
   /* v4.8.0 · 무거운 후속 데이터(매동·캘린더·뉴스)는 첫 화면을 그린 뒤에 채운다 — setNav('home') 가 예약한다 */
   const f = $('#hFine');
   if (f) {
@@ -13727,6 +13751,10 @@ function paintTurnover() {
 }
 function tvDailyKick() {
   requestAnimationFrame(() => { try { tvDailyBind(); tvDailyPaint(); } catch (_) {} });
+}
+/* v4.12.35 · P2 — 매매동향 카드 시그니처(같은 데이터로 innerHTML 전체 재생성 금지) */
+function mkTrendSig() {
+  return [MKT_TREND.at || 0, MKT_TREND.sel || '', MKT_TREND.view || '', MKT_TREND.futMode || '', MKT_TREND.cftcSel || '', MKT_TREND.cftcAt || 0, MKT_TREND.phase || '', MKT_TREND.data ? 1 : 0, MKT_TREND.err ? 1 : 0, (window.ML && ML.lang && ML.lang()) || 'ko'].join('|');
 }
 function renderMktTrend() {
   const box = $('#hTrend');
@@ -20773,6 +20801,8 @@ function backGuardOverlayOpen() {
   try {
     if (window.ML_HELP && ML_HELP.open) return true;
     if (window.MLLottoGame && MLLottoGame.isOpen && MLLottoGame.isOpen()) return true;   /* v4.12.31 · 🎱 로또 번호 뽑기 모달 */
+    if (window.MLQuoteGame && MLQuoteGame.isOpen && MLQuoteGame.isOpen()) return true;   /* v4.12.35 · 🍀 오늘의 투자 명언 모달(뒤로가기 누락 수정) */
+    if (window.MLPaperTrade && MLPaperTrade.isOpen && MLPaperTrade.isOpen()) return true; /* v4.12.35 · 🎮 통합 모의투자 모달 */
     if (document.querySelector('.w480-modal-wrap')) return true;
     const w = document.querySelector('.w480-sp-world');
     if (w && w.classList.contains('fs')) return true;
@@ -20877,6 +20907,9 @@ function closeTopOverlay() {
   if (window.ML_HELP && ML_HELP.open) { try { mlHelpClose(); } catch (_) {} return true; }
   /* v4.12.31 · 🎱 로또 번호 뽑기 모달(ml_lotto_game.js, z-index 190) */
   if (window.MLLottoGame && MLLottoGame.isOpen && MLLottoGame.isOpen()) { try { MLLottoGame.close(); } catch (_) {} return true; }
+  /* v4.12.35 · 🍀 오늘의 투자 명언 모달 · 🎮 통합 모의투자 모달 — 뒤로가기하면 먼저 닫는다 */
+  if (window.MLQuoteGame && MLQuoteGame.isOpen && MLQuoteGame.isOpen()) { try { MLQuoteGame.close(); } catch (_) {} return true; }
+  if (window.MLPaperTrade && MLPaperTrade.isOpen && MLPaperTrade.isOpen()) { try { MLPaperTrade.close(); } catch (_) {} return true; }
   /* v4.8.1 · 위젯(v480) 모달 — 알림 설정·계산기·100위 랭킹·AI 비서 카드·📢 공지사항 등 (z-index 120 으로 가장 위) */
   const wm = document.querySelector('.w480-modal-wrap');
   if (wm) { const x = wm.querySelector('[data-close]'); if (x) x.click(); else wm.remove(); return true; }
@@ -21840,6 +21873,11 @@ function init() {
     setNav('home');
   }
   if (p.get('lang') && window.ML) document.documentElement.dataset.lang = ML.lang();
+  /* v4.12.35 · P1 — 소개 푸터는 setNav 로 화면을 정한 뒤에 보인다. 첫 페인트에 푸터(소개 카드)만 먼저 떴다가
+     홈으로 통째 교체되며 CLS 1.03(PC)·0.96(모바일) 이 나던 문제 제거(index.html 도 hidden). */
+  { const sf = $('#siteFoot'); if (sf) sf.hidden = false; }
+  /* v4.12.35 · 부팅 스켈레톤 숨김 — setNav 로 홈(또는 복원한 탭)을 그린 순간부터 실제 화면만 보인다 */
+  { const bs = $('#bootSkel'); if (bs) bs.hidden = true; }
 
   /* v4.7.2 · 공유 링크(?nav=news&article=…)로 들어오면 뉴스 탭 + 그 기사 상세를 바로 연다 */
   const artParam = p.get('article') || '';
@@ -21894,16 +21932,31 @@ function init() {
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     const hadCtrl = !!navigator.serviceWorker.controller;
     let swReloading = false;
+    /* v4.12.35 · P0 — 새 배포 직후 서비스워커 교체(controllerchange) 때 보이는 중 자동 location.reload() 금지.
+       로딩이 끝나갈 무렵(측정 3.3~3.5초) 화면이 통째로 비었다가 다시 그려지던 '로딩 깜빡임'의 1순위 원인이었다.
+       ─ 화면이 꺼져 있을 때(hidden)만 조용히 새로고침하고, 보이는 중이면 아무것도 하지 않는다 —
+         다음에 앱을 숨기는 순간(탭 전환·앱 백그라운드) 조용히 적용된다. (sw.js 의 clients.claim 제거와 세트) */
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       if (!hadCtrl || swReloading) return;
       swReloading = true;
-      try {
-        const k = 'ml.sw.reload';
-        const last = +sessionStorage.getItem(k) || 0;
-        if (Date.now() - last < 15000) return;      // 15초 안 반복 금지
-        sessionStorage.setItem(k, String(Date.now()));
-      } catch (_) {}
-      location.reload();
+      const swReloadNow = () => {
+        try {
+          const k = 'ml.sw.reload';
+          const last = +sessionStorage.getItem(k) || 0;
+          if (Date.now() - last < 15000) return;      // 15초 안 반복 금지
+          sessionStorage.setItem(k, String(Date.now()));
+        } catch (_) {}
+        location.reload();
+      };
+      if (document.visibilityState === 'hidden') { swReloadNow(); return; }
+      swReloading = false;
+      const onHideOnce = () => {
+        if (document.visibilityState !== 'hidden') return;
+        document.removeEventListener('visibilitychange', onHideOnce);
+        try { sessionStorage.setItem('ml.sw.reload.pending', '1'); } catch (_) {}
+        swReloadNow();
+      };
+      document.addEventListener('visibilitychange', onHideOnce);
     });
     navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
       try { reg.update(); } catch (_) {}
@@ -21913,8 +21966,12 @@ function init() {
     }).catch(() => {});
   }
   setTimeout(() => loadKrx(), 1200);
-  setTimeout(() => loadCalendar(), 900);   // v4.5.0 · 증시 캘린더(도구 탭 요약에도 쓰인다)
-  setTimeout(() => loadInvCal(), 1600);    // v4.7.0 · 인베스팅 실시간 실제 값(30초 캐시)
+  /* v4.12.35 · P2 — 중복 예약 정리: 홈으로 시작하면 setNav('home') afterPaint 가 이미 loadCalendar·loadInvCal 을 부른다.
+     다른 탭으로 시작했을 때만 한 번 불러 둔다(캘린더 탭은 setNav 에서 자체 호출). */
+  if (state.nav !== 'home') {
+    setTimeout(() => loadCalendar(), 900);   // v4.5.0 · 증시 캘린더(도구 탭 요약에도 쓰인다)
+    setTimeout(() => loadInvCal(), 1600);    // v4.7.0 · 인베스팅 실시간 실제 값(30초 캐시)
+  }
 }
 
 document.addEventListener('DOMContentLoaded', init);

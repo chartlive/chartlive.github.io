@@ -27,6 +27,27 @@
 ![v4.12.34 라이브 — WTI 1분봉 ↔ 헤더 현재가 일치(같은 CNBC 분봉 기준)](screenshots/v41234-live-04-wti-sheet.png)
 ![v4.12.34 라이브 — 코인 청산맵 상단 무잘림(현재가까지 가격축 자동 확장)](screenshots/v41234-live-05-liqmap-top.png)
 
+![v4.12.35 라이브 — 개미놀이터 허브(통합 모의투자 대표 버튼 + 3D 입장 버튼 · 트레이딩룸 대표 · 모바일 390)](screenshots/v41235-live-01-arcade-hub.png)
+![v4.12.35 라이브 — 통합 모의투자 라이브 모달(1억 가상머니 · 주식 1× · 코인 20×)](screenshots/v41235-live-02-paper-trade.png)
+![v4.12.35 라이브 — 로또 섞기 기계 몸통 멘트 슬램(네온 시안)](screenshots/v41235-live-03-lotto-mix-slam.png)
+![v4.12.35 라이브 — 로또 기운 받기 기계 몸통 멘트 슬램(황금 골드)](screenshots/v41235-live-03b-lotto-aura-slam.png)
+![v4.12.35 라이브 — 특급 속보 토스트(헤더 바로 아래 · 겹침 0%)](screenshots/v41235-live-04-hot-toast.png)
+![v4.12.35 라이브 — 🔔 알림함(일반 거시 기사는 여기에만 조용히 저장)](screenshots/v41235-live-05-alert-inbox.png)
+
+## v4.12.35 ⚡ 로딩 깜빡임 3종 수정 · 🎮 통합 모의투자·3D 허브 · 🔔 특급 속보 가림방지 · 🎱 로또 멘트 슬램 · 🗄️ D1 단축링크(워커 v1.10.0) (2026-12-23)
+
+- **① ⚡ 로딩 깜빡임(폰·PC) 3종 근본 수정 + 부팅 스켈레톤** (`handoffs/🔍-로딩-깜빡임-폰-pc-뒤로가기-종료-정밀-진단/diagnosis.md` 기반 · 실측 CLS PC 1.03 → 0.07 · 모바일 0.96 → 0.00)
+  - **P0 서비스워커 자동 새로고침 금지** — `app.js` `controllerchange`: 보이는 중 `location.reload()` 금지(화면이 `hidden` 일 때만 조용히 새로고침 · 다음 숨김 때 적용) · `sw.js` activate `clients.claim()` 제거(다음 내비게이션부터 새 SW 제어) → 새 배포 직후 3.3초 지점 전체 깜빡임(리로드) 0%.
+  - **P1 소개 푸터 선노출 제거** — `index.html` `<footer id="siteFoot" hidden>` · `init()` setNav 완료 뒤 `hidden=false` → 매 방문 0.5초 지점 '소개 카드 → 홈' 통째 교체(CLS 1.03) 0%.
+  - **P2 `renderHome()` 시그니처 가드** — `hOvWrap`·`hWatch`·`hCal`·`hNews`·매매동향(`mkTrendSig`) 은 데이터(시그니처)가 그대로면 `innerHTML` 재생성 안 함 · `init` 의 중복 `setTimeout(loadCalendar/loadInvCal)` 정리(홈 시작 시 setNav afterPaint 와 겹침 제거) → 첫 1.7초 5회·25~30초 주기 재생성 깜빡임 0%.
+  - **부팅 스켈레톤(사용자 실폰 제보)** — 스크립트 파싱·초기 로딩이 느리거나 멈칫할 때 `캡처·순서 편집` 버튼 + `소개 푸터`가 덩그러니 남던 화면 제거: `#view-market` 은 `hidden` 으로 시작 · `<main>` 맨 위 `#bootSkel`(전광판·카드 골격 + '시세를 불러오고 있어요…' shimmer) 이 첫 페인트를 채우고 `init()` 이 setNav 로 홈을 그리는 순간 숨김(앱은 캐시 데이터로 홈을 먼저 그리고 시세는 비동기로 채움).
+- **② ↩️ 뒤로가기 — 명언·모의투자 모달 추가** — `backGuardOverlayOpen()`·`closeTopOverlay()` 에 `MLQuoteGame`(기존 FAIL) · `MLPaperTrade` 추가 → 뒤로가기 1번 = 열린 모달만 닫고 탭 유지(로또·명언·모의투자 동일).
+- **③ 🗄️ Cloudflare 무료 D1 단축링크 전환 (`marketlive-db`) — 워커 v1.10.0** — `wrangler.toml` `[[d1_databases]]` + `deploy.py` `{"type":"d1","name":"DB","database_id":"9d8583de-…"}` · `/health` `d1: true` · `shortLookup/shortStore/shortSave` = D1 `short_links` 정본 → KV 하위호환(1회 읽고 D1 자동 백필) → Edge 폴백 · 같은 URL 재공유 `wrote:false` · 레거시 4/6자리 코드 그대로 · 만료 정리 크론(06시 KST). KV 쓰기 1,000/일 → D1 100,000/일.
+- **④ 🎮 통합 모의투자 정식 연동 + 개미놀이터 3D 입장 허브(트레이딩룸 대표)** — `ml_paper_trade.js` 를 `index.html`(`?v=4.12.35 defer`)·`sw.js` SHELL 에 정식 등록 · 개미놀이터 맨 위 `.w480-hub`: **🎮 통합 모의투자 (1억 가상머니 · 주식 1× · 코인 20×)** 대표 버튼 → `window.openPaperTrade()` · **🕹️ 3D 월드 입장** 버튼 7개(💻 트레이딩룸 1번·대표 / ⛪ 예배당 / ☸️ 법당 / 🌉 한강 / 🌴 하와이 / 🚀 화성 / 📦 길바닥). 무거운 3D 캔버스는 페이지 열림 때 자동 구동하지 않고 **버튼을 누를 때만** 그 맵으로 전체화면 3D 진입(`mountWorld` 지연 부팅 · `startSpace` · 예배당만 `deferBoot`) → 첫 진입이 가볍고 빠름.
+- **⑤ 🎱 로또 섞기/기운 받기 멘트 기계 몸통 슬램 (`ml_lotto_game.js`)** — 사용자 승인 샘플 그대로: 유리 돔 공 45개 · 하단 트레이 7구 · 루나/레오 전신 **0% 가림** · 기계 몸통 위(돔 아래 ~ 트레이 위) 정중앙에 이름 + 칩(🎲 섞기 이펙트 / ✨ 기운 받기 이펙트) + 서브. **섞기 = 네온 시안 글로우 / 기운 받기 = 황금 골드 글로우** · 스케일 `쾅!` 슬램(`mllSlamPop`) + 스파클 12개 + 1.45초 자동 페이드 · 옛 상단 이름 배지는 숨김.
+- **⑥ 🔔 특급 속보 선별 + 가림방지 3종 + 좌우/위 스와이프 닫기** — 일반 거시·종목 기사는 **🔔 알림함**(`alertInbox` 최대 40 · 알림 설정 상단 목록)에만 조용히 저장(토스트·OS알림 0) · **진짜 특급 속보**(FOMC·기준금리·CPI·PCE·서킷브레이커·사이드카·전쟁·미사일·지수 급락/급등 등 `HOT_BREAK_RE`)와 급변·목표가·일정·마감 알림만 토스트 `.w480-hot-toast` → **① 헤더 바로 아래**(header bottom + 6px · 겹침 0%) **② 모달(로또·명언·모의투자·차트 상세·리포트·시트) 열려 있으면 자동 대기/숨김** **③ 좌우·위 터치 드래그 스와이프로 즉시 날려 닫기 + 4.5초 자동 닫힘** · 🔔 버튼 안 읽음 점 연동.
+- **버전 4.12.35** — app.js `v4.12.35` · v480_widgets 4.12.35 · v483_report 4.12.35 · sw `ml-v4.12.35` · HTML/manifest `?v=4.12.35` · **워커 v1.10.0 / site 4.12.35**. **검수** `tests/verify_v41235.py` (로컬·라이브 Playwright) + `screenshots/v41235-live-*.png` · `screenshots/v41235-live-report.json`.
+
 ## v4.12.34 🔥 차트 정합성 3대 버그 · 📸 TOP10 통합 카드 · 🧭 홈 점프 칩 · 📱 2줄 탭 '모의투자 / 개미놀이터' · 소라 장전 검수 5건+2 (워커 v1.9.37) (2026-12-23)
 
 - **① 🔥 차트 정합성 3대 버그 근본 수정**

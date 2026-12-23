@@ -295,6 +295,27 @@
     '.mll-badge.on{opacity:1;transform:translate(-50%,0) scale(1);}',
     '.mll-badge b{display:block;font-size:13.5px;font-weight:900;color:#ffe7b0;letter-spacing:-.3px;line-height:1.2;}',
     '.mll-badge em{display:block;font-style:normal;font-size:11px;font-weight:750;color:#9aa7bd;letter-spacing:-.2px;line-height:1.2;}',
+    /* v4.12.35 · 옛 상단 이름 배지는 숨김 — 같은 멘트를 이제 기계 몸통 슬램이 크게 보여 준다(요소·클래스는 그대로 두어 기존 검수 호환) */
+    '.mll-badge{display:none!important;}',
+    /* v4.12.35 · 🎱 섞기/기운 받기 멘트 슬램 — 기계 몸통 위(돔 아래 ~ 트레이 위) 정중앙 · 공 45개/트레이/진행자 0% 가림 */
+    '.mll-slam{position:absolute;left:50%;top:65%;transform:translate(-50%,-50%) scale(.4);z-index:5;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:13px 14px 10px;border-radius:14px;opacity:0;text-align:center;white-space:nowrap;isolation:isolate;}',
+    '.mll-slam.mix{border:1.5px solid rgba(110,232,255,.92);background:linear-gradient(180deg,rgba(8,22,40,.93),rgba(5,13,26,.93));box-shadow:inset 0 0 0 1px rgba(110,232,255,.22),0 0 26px rgba(56,200,255,.55),0 14px 32px rgba(0,0,0,.55);}',
+    '.mll-slam.aura{border:1.5px solid rgba(255,215,110,.94);background:linear-gradient(180deg,rgba(42,30,8,.93),rgba(22,15,5,.93));box-shadow:inset 0 0 0 1px rgba(255,225,140,.22),0 0 28px rgba(255,196,64,.55),0 14px 32px rgba(0,0,0,.55);}',
+    '.mll-slam .mll-slam-chip{position:absolute;left:50%;top:-10px;transform:translateX(-50%);font-style:normal;font-size:9.5px;font-weight:900;letter-spacing:-.1px;padding:3px 10px;border-radius:999px;line-height:1.25;z-index:2;}',
+    '.mll-slam.mix .mll-slam-chip{color:#04141f;background:linear-gradient(135deg,#a8f4ff,#3fd3ff);box-shadow:0 0 14px rgba(70,210,255,.65);}',
+    '.mll-slam.aura .mll-slam-chip{color:#1a1206;background:linear-gradient(135deg,#fff0c0,#f5c451 60%,#e0a62e);box-shadow:0 0 14px rgba(255,200,70,.65);}',
+    '.mll-slam-t{display:block;font-size:20px;font-weight:900;letter-spacing:-.7px;line-height:1.16;}',
+    '.mll-slam.mix .mll-slam-t{color:#8cecff;text-shadow:0 0 10px rgba(90,220,255,.95),0 0 24px rgba(40,160,255,.75),0 2px 0 rgba(0,0,0,.6);}',
+    '.mll-slam.aura .mll-slam-t{color:#ffe78f;text-shadow:0 0 10px rgba(255,205,80,.95),0 0 24px rgba(255,150,30,.75),0 2px 0 rgba(0,0,0,.6);}',
+    '.mll-slam-s{display:block;font-style:normal;font-size:10px;font-weight:800;letter-spacing:-.15px;line-height:1.3;}',
+    '.mll-slam.mix .mll-slam-s{color:#bfeaff;}',
+    '.mll-slam.aura .mll-slam-s{color:#ffe2a8;}',
+    '.mll-slam-sparks{position:absolute;inset:0;pointer-events:none;z-index:1;}',
+    '.mll-slam .mll-slam-sp{position:absolute;left:50%;top:50%;width:5px;height:5px;border-radius:50%;background:var(--c,#7ee9ff);box-shadow:0 0 8px var(--c,#7ee9ff);opacity:0;pointer-events:none;animation:mllSlamSpark .9s ease-out forwards;}',
+    '.mll-stage.pc .mll-slam-t{font-size:23px;}',
+    '.mll-slam.on{animation:mllSlamPop 1.45s cubic-bezier(.16,1.3,.3,1) both;}',
+    '@keyframes mllSlamPop{0%{opacity:0;transform:translate(-50%,-50%) scale(2.15) rotate(-4deg);}14%{opacity:1;transform:translate(-50%,-50%) scale(.9) rotate(1.6deg);}24%{transform:translate(-50%,-50%) scale(1.06) rotate(-.8deg);}34%{transform:translate(-50%,-50%) scale(1) rotate(0);}78%{opacity:1;transform:translate(-50%,-50%) scale(1);}100%{opacity:0;transform:translate(-50%,-50%) scale(1.08) translateY(-4px);}}',
+    '@keyframes mllSlamSpark{0%{opacity:1;transform:translate(-50%,-50%) scale(1);}100%{opacity:0;transform:translate(calc(-50% + var(--dx,0px)),calc(-50% + var(--dy,0px))) scale(.2);}}',
 
     /* 🎤 진행자(루나/레오) — 크로마키 누끼를 캔버스에 실시간 알파 합성(네모 박스 0%) · 미니 토글 + 플로팅 말풍선만 */
     '.mll-luna{position:absolute;left:5px;top:5px;z-index:6;display:flex;flex-direction:column;align-items:flex-start;gap:4px;max-width:76%;pointer-events:none;}',
@@ -497,6 +518,7 @@
       +       '</div>'
       +       '<video id="mllLunaVid" class="mll-hostvid" muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>'
       +       '<div class="mll-badge" id="mllBadge" aria-live="polite"><b id="mllBadgeT"></b><em id="mllBadgeS"></em></div>'
+      +       '<div class="mll-slam" id="mllSlam" aria-live="polite"><em class="mll-slam-chip" id="mllSlamChip"></em><b class="mll-slam-t" id="mllSlamT"></b><small class="mll-slam-s" id="mllSlamS"></small><span class="mll-slam-sparks" id="mllSlamSparks" aria-hidden="true"></span></div>'
       +     '</div>'
       +     '<div class="mll-aura" id="mllAura" hidden></div>'
       +     '<div class="mll-res" id="mllRes" hidden>'
@@ -579,6 +601,7 @@
       luna: $('#mllLuna', m), lunaVid: $('#mllLunaVid', m), lunaBub: $('#mllLunaBub', m), lunaTxt: $('#mllLunaTxt', m),
       hostBtns: Array.prototype.slice.call(m.querySelectorAll('[data-mll-host]')),
       badge: $('#mllBadge', m), badgeT: $('#mllBadgeT', m), badgeS: $('#mllBadgeS', m),
+      slam: $('#mllSlam', m), slamChip: $('#mllSlamChip', m), slamT: $('#mllSlamT', m), slamS: $('#mllSlamS', m), slamSparks: $('#mllSlamSparks', m),
       res: $('#mllRes', m), resTitle: $('#mllResTitle', m), resSub: $('#mllResSub', m), games: $('#mllGames', m),
       copy: $('#mllCopy', m), shareOpen: $('#mllShareOpen', m), redraw: $('#mllRedraw', m),
       hist: $('#mllHist', m), histToggle: $('#mllHistToggle', m), histCnt: $('#mllHistCnt', m),
@@ -1168,6 +1191,14 @@
       els.badge.style.left = Math.round(GEO.cx) + 'px';
       els.badge.style.top = '6px';
       els.badge.style.maxWidth = Math.round(Math.min(GEO.FW - 4, 2 * Math.min(GEO.cx, GEO.W - GEO.cx) - 4)) + 'px';
+    }
+    /* v4.12.35 · 멘트 슬램 위치 — 기계 몸통(돔 아랫부분 ~ 트레이 위) 정중앙, 폭은 기계 폭의 92% (공·트레이·진행자 가림 0%) */
+    if (els.slam) {
+      const domeBot = GEO.cy + GEO.R;
+      const bodyMid = (domeBot + GEO.trayTop) / 2;
+      els.slam.style.left = Math.round(GEO.cx) + 'px';
+      els.slam.style.top = Math.round(bodyMid) + 'px';
+      els.slam.style.width = Math.round(Math.max(140, Math.min(GEO.FW * 0.92, 2 * Math.min(GEO.cx, GEO.W - GEO.cx) - 8))) + 'px';
     }
     if (!balls.length || Math.abs(GEO.R - GEO.lastR) > 0.5) { initBalls(); GEO.lastR = GEO.R; }
     else { for (var bi = 0; bi < balls.length; bi++) balls[bi].r = GEO.BR; }
@@ -3080,6 +3111,32 @@
     clearTimeout(showFxBadge.tm);
     showFxBadge.tm = setTimeout(function () { if (els.badge) els.badge.classList.remove('on'); }, 1250);
   }
+  /* v4.12.35 · 🎱 멘트 슬램 — 섞기(네온 시안) / 기운 받기(황금 골드) 글로우 + 스케일 슬램 + 스파클 + 자동 페이드.
+     위치는 layoutCanvas 가 기계 몸통(돔 아래 ~ 트레이 위) 정중앙에 잡는다 — 유리 돔 공 45개·트레이 7구·진행자 전신 0% 가림. */
+  function showSlamFx(def, comboN) {
+    if (!els.slam) return;
+    var t = String(def.name || '').replace(/^[^0-9A-Za-z\uAC00-\uD7A3]+/, '');
+    var isAura = def.group === 'aura';
+    els.slam.className = 'mll-slam ' + (isAura ? 'aura' : 'mix');
+    els.slamChip.textContent = isAura ? '✨ 기운 받기 이펙트' : '🎲 섞기 이펙트';
+    els.slamT.textContent = t;
+    var sub = isAura && def.aura ? ('✨ 기운 충전 · ' + def.aura.label + ' ' + def.aura.pct) : (def.sub || '');
+    if (comboN >= 2) sub = (sub ? sub + ' · ' : '') + comboN + '콤보!';
+    els.slamS.textContent = sub;
+    els.slamS.hidden = !sub;
+    if (els.slamSparks) {
+      var html = '';
+      for (var i = 0; i < 12; i++) {
+        var a = (i / 12) * Math.PI * 2 + (Math.random() - 0.5) * 0.4;
+        var d = 40 + Math.random() * 58;
+        html += '<i class="mll-slam-sp" style="--dx:' + Math.round(Math.cos(a) * d) + 'px;--dy:' + Math.round(Math.sin(a) * d * 0.68) + 'px;--c:' + (isAura ? '#ffd75e' : '#7ee9ff') + ';animation-delay:' + (Math.random() * 0.12).toFixed(2) + 's"></i>';
+      }
+      els.slamSparks.innerHTML = html;
+    }
+    els.slam.classList.remove('on'); void els.slam.offsetWidth; els.slam.classList.add('on');
+    clearTimeout(showSlamFx.tm);
+    showSlamFx.tm = setTimeout(function () { if (els.slam) els.slam.classList.remove('on'); }, 1500);
+  }
   function pickEffectId(pool) {
     var arr = pool === 'aura' ? AURA_EFFECTS : MIX_EFFECTS;
     if (!arr.length) return null;
@@ -3102,7 +3159,7 @@
     fxList.push(inst);
     var hfx = hostDef(hostNow).fx;
     if (hfx[def.id]) lunaSay(hfx[def.id], 1500);
-    if (opts.badge !== false) showFxBadge(def, combo);
+    if (opts.badge !== false) { showFxBadge(def, combo); showSlamFx(def, combo); }
     try { if (state.sound && def.snd) def.snd(str); } catch (_) {}
     try { if (def.start) def.start(inst); } catch (_) {}
     return inst;

@@ -4892,7 +4892,7 @@ function usMarketPhase(ny) {
 /* v1.9.18 · 예측·전망·전략 질문(내일 장 어때?·앞으로 오를까?·사도 돼?·물타기 언제?)에
    "예측할 수 없습니다"로 도망치지 않고 결정형 시나리오로 답하도록 프롬프트 전면 개편.
    동시에 일반 상식·공부·코딩·글쓰기·일상 잡담까지 "무엇이든" 유능하게 답하는 모드 추가. */
-const AI_PROMPT_VER = '1.9.37';
+const AI_PROMPT_VER = '1.10.0';
 /* 질문이 예측·전망·전략 질문인지 가볍게 판별해 유저 메시지 끝에 모드 힌트를 붙인다(작은 모델 보강용). */
 function aiIsForecastQ(q) {
   const s = String(q || '');
@@ -5378,18 +5378,44 @@ function shortCodeRand() {
 function shortCodeOk(c) {
   return new RegExp('^[a-z0-9]{' + SHORT_LEN + '}$').test(c) && !SHORT_RESERVED.has(c);
 }
-/* v1.9.35 · 단축 링크 저장소 3단 — KV(전역) → Edge Cache(콜로) → isolate 메모리.
-   · KV 무료 쓰기 한도(1,000/일)를 다 쓰면 KV put 이 실패해 'kv put fail' → 앱이 구 /s?u= 주소로 폴백했다(12-23 08:16 실측).
-   · 이제 KV put 이 실패해도 4자리 코드를 Edge Cache + 메모리에 보관해 https://marketlive.kr/{4자리} 링크를 그대로 발급한다. */
+/* v1.10.0 · 단축 링크 저장소 = Cloudflare D1 `marketlive-db` (short_links) — 무료 쓰기 10만 행/일 (KV 1천/일의 100배)
+   ─ D1 정본 → KV `short:{code}` 하위호환(읽기 + D1 미스 시 1행 자동 백필) → Edge Cache(콜로) 폴백 → isolate 메모리.
+   ─ D1 바인딩이 없거나(D1 장애·한도 소진) 쿼리가 실패해도 Edge/메모리(없으면 KV) 폴백으로 링크는 계속 발급·조회된다.
+   ─ 같은 URL 재공유: D1 url 인덱스 역조회 → 있으면 쓰기 0(제목·사진·출처가 바뀐 경우에만 1행 UPDATE). */
 const SHORT_MEM = new Map();
 function shortMemSet(code, rec) { try { SHORT_MEM.set(code, rec); if (SHORT_MEM.size > 600) SHORT_MEM.delete(SHORT_MEM.keys().next().value); } catch (_) {} }
 function shortEdgeReq(code) { return new Request('https://chartlive-proxy.chartlive.workers.dev/__short-store/' + code); }
+async function d1First(env, sql, ...args) {
+  if (!env.DB) return null;
+  try { return (await env.DB.prepare(sql).bind(...args).first()) || null; } catch (_) { return null; }
+}
+async function d1Run(env, sql, ...args) {
+  if (!env.DB) return null;
+  try { return await env.DB.prepare(sql).bind(...args).run(); } catch (_) { return null; }
+}
+const SHORT_COLS = 'code,url,title,img,src,created_at';
+function shortRecOf(row) {
+  return { u: row.url, t: row.title || '', i: row.img || '', s: row.src || '', ts: num(row.created_at) || 0, len: String(row.code || '').length };
+}
 async function shortLookup(env, code) {
   const m = SHORT_MEM.get(code);
   if (m && m.u) return m;
+  /* 1) D1 정본 — PK 인덱스 1행 조회 */
+  const row = await d1First(env, 'SELECT ' + SHORT_COLS + ', expires_at FROM short_links WHERE code=?1', code);
+  if (row && row.url && !(row.expires_at && num(row.expires_at) < Date.now())) {
+    const rec = shortRecOf(row); shortMemSet(code, rec); return rec;
+  }
+  /* 2) KV 하위호환 — D1에 없으면 KV short:{code} 1회 읽고, 있으면 D1에 1행 자동 백필(이후 D1이 정본) */
   let rec = null;
   try { rec = env.KIS_KV ? await env.KIS_KV.get('short:' + code, 'json') : null; } catch (_) { rec = null; }
-  if (rec && rec.u) { shortMemSet(code, rec); return rec; }
+  if (rec && rec.u) {
+    shortMemSet(code, rec);
+    await d1Run(env,
+      'INSERT OR IGNORE INTO short_links(code,url,title,img,src,created_at,updated_at,expires_at) VALUES (?1,?2,?3,?4,?5,?6,?7,NULL)',
+      code, rec.u, rec.t || '', rec.i || '', rec.s || '', num(rec.ts) || Date.now(), Date.now());
+    return rec;
+  }
+  /* 3) Edge Cache(콜로) 폴백 — D1·KV에 없는 보관분도 조회 */
   try {
     const hit = await caches.default.match(shortEdgeReq(code));
     if (hit) { const j = await hit.json(); if (j && j.u) { shortMemSet(code, j); return j; } }
@@ -5397,7 +5423,17 @@ async function shortLookup(env, code) {
   return null;
 }
 async function shortStore(env, code, rec) {
-  try { await env.KIS_KV.put('short:' + code, JSON.stringify(rec), { expirationTtl: SHORT_TTL }); shortMemSet(code, rec); return 'kv'; } catch (_) {}
+  const now = Date.now();
+  if (env.DB) {
+    const r = await d1Run(env,
+      'INSERT OR IGNORE INTO short_links(code,url,title,img,src,created_at,updated_at,expires_at) VALUES (?1,?2,?3,?4,?5,?6,?7,NULL)',
+      code, rec.u, rec.t || '', rec.i || '', rec.s || '', num(rec.ts) || now, now);
+    if (r && r.success && r.meta && r.meta.changes > 0) { shortMemSet(code, rec); return 'd1'; }
+    if (r && r.success && r.meta && r.meta.changes === 0) return 'd1-collision';   /* code 충돌 → 호출부에서 다음 후보 */
+    /* D1 불가(오류·한도) → Edge/메모리 폴백 */
+  } else if (env.KIS_KV) {
+    try { await env.KIS_KV.put('short:' + code, JSON.stringify(rec), { expirationTtl: SHORT_TTL }); shortMemSet(code, rec); return 'kv'; } catch (_) {}
+  }
   shortMemSet(code, rec);
   try {
     await caches.default.put(shortEdgeReq(code), new Response(JSON.stringify(rec), {
@@ -5409,40 +5445,57 @@ async function shortStore(env, code, rec) {
 async function shortSave(env, body) {
   const tu = safeFetchUrl(String((body && body.url) || ''));
   if (!tu) return { ok: false, error: 'bad url' };
-  if (!env.KIS_KV) return { ok: false, error: 'kv unavailable' };
+  if (!env.DB && !env.KIS_KV) return { ok: false, error: 'storage unavailable' };
   const u = tu.toString();
   const title = String((body && body.title) || '').replace(/\s+/g, ' ').trim().slice(0, 140);
   const src = String((body && body.src) || '').replace(/\s+/g, ' ').trim().slice(0, 40);
   const imgU = safeFetchUrl(String((body && body.img) || ''));
   const img = imgU ? imgU.toString() : '';
-  let code = '', reused = false, rec = null;
+  const now = Date.now();
+
+  /* 0) 같은 URL 역조회 — 있으면 쓰기 0(제목·사진·출처가 다를 때만 1행 UPDATE). 레거시 중복(6+4자리)은 4자리 우선 */
+  const hit = await d1First(env, 'SELECT ' + SHORT_COLS + ' FROM short_links WHERE url=?1 ORDER BY (length(code)=4) DESC, created_at ASC LIMIT 1', u);
+  if (hit && hit.code) {
+    const rt = hit.title || '', ri = hit.img || '', rs = hit.src || '';
+    const nt = title || rt, ni = img || ri, ns = src || rs;
+    const same = nt === rt && ni === ri && ns === rs;
+    const rec = { u, t: nt, i: ni, s: ns, ts: num(hit.created_at) || now, len: hit.code.length };
+    shortMemSet(hit.code, rec);
+    if (same) return { ok: true, code: hit.code, reused: true, wrote: false, path: '/' + hit.code, shortUrl: SHORT_MAIN + '/' + hit.code, store: 'd1' };
+    const up = await d1Run(env, 'UPDATE short_links SET title=?1, img=?2, src=?3, updated_at=?4 WHERE code=?5', nt, ni, ns, now, hit.code);
+    return { ok: true, code: hit.code, reused: true, wrote: !!(up && up.success), path: '/' + hit.code, shortUrl: SHORT_MAIN + '/' + hit.code, store: 'd1' };
+  }
+
+  /* 1) 새 코드 — 결정형 salt 0..11 → 무작위 4자리 */
+  let code = '', rec = null, reused = false;
   for (let salt = 0; salt < 12 && !code; salt++) {
     const c = shortCodeFor(u, salt ? salt : 0);
     if (!shortCodeOk(c)) continue;
-    let cur = null;
-    try { cur = await env.KIS_KV.get('short:' + c, 'json'); } catch (_) {}
-    if (!cur) { cur = await shortLookup(env, c); }   /* KV 한도 소진 중 Edge 보관분도 재사용 */
+    const cur = await shortLookup(env, c);
     if (!cur) { code = c; break; }
     if (cur.u === u) { code = c; reused = true; rec = cur; break; }
   }
-  /* 결정형 salt 가 모두 충돌하면 무작위 4자리로 몇 번 더 */
   for (let tries = 0; tries < 8 && !code; tries++) {
     const c = shortCodeRand();
     if (!shortCodeOk(c)) continue;
-    let cur = null;
-    try { cur = await env.KIS_KV.get('short:' + c, 'json'); } catch (_) {}
-    if (!cur) { cur = await shortLookup(env, c); }
+    const cur = await shortLookup(env, c);
     if (!cur) code = c;
   }
   if (!code) return { ok: false, error: 'code collision' };
-  const out = { u, t: title || (rec && rec.t) || '', i: img || (rec && rec.i) || '', s: src || (rec && rec.s) || '', ts: Date.now(), len: SHORT_LEN };
-  /* v1.9.35 · 같은 기사 재공유로 제목·사진·출처가 그대로면 KV 쓰기 0 — 기사 모달을 열 때마다 1회씩 쓰던 낭비 제거 */
+  const out = { u, t: title || (rec && rec.t) || '', i: img || (rec && rec.i) || '', s: src || (rec && rec.s) || '', ts: (rec && rec.ts) || now, len: SHORT_LEN };
+  /* 같은 기사 재공유로 제목·사진·출처가 그대로면 쓰기 0 */
   if (reused && rec && rec.u === u && (rec.t || '') === out.t && (rec.i || '') === out.i && (rec.s || '') === out.s) {
     shortMemSet(code, rec);
-    return { ok: true, code, reused: true, wrote: false, path: '/' + code, shortUrl: SHORT_MAIN + '/' + code, store: 'kv' };
+    return { ok: true, code, reused: true, wrote: false, path: '/' + code, shortUrl: SHORT_MAIN + '/' + code, store: env.DB ? 'd1' : 'kv' };
+  }
+  if (reused && rec && env.DB) {
+    const up = await d1Run(env, 'UPDATE short_links SET title=?1, img=?2, src=?3, updated_at=?4 WHERE code=?5', out.t, out.i, out.s, now, code);
+    shortMemSet(code, out);
+    return { ok: true, code, reused: true, wrote: !!(up && up.success), path: '/' + code, shortUrl: SHORT_MAIN + '/' + code, store: 'd1' };
   }
   const store = await shortStore(env, code, out);
-  return { ok: true, code, reused, wrote: true, path: '/' + code, shortUrl: SHORT_MAIN + '/' + code, store };
+  if (store === 'd1-collision') return { ok: false, error: 'code collision' };
+  return { ok: true, code, reused: false, wrote: true, path: '/' + code, shortUrl: SHORT_MAIN + '/' + code, store };
 }
 /* v4.12.22 · 단축코드 응답 — /s/:code 와 루트 /:code(s.marketlive.kr/{6자리}) 공용 */
 async function shortLinkResponse(env, ctx, code, request) {
@@ -8656,8 +8709,8 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders() });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.9.37', site: '4.12.34', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
-          kv: !!env.KIS_KV, ai: !!env.AI, aiModel: AI_OK_MODEL || '', aiPromptVer: AI_PROMPT_VER, gemini: geminiKeys(env).length, plazaAdmin: !!env.PLAZA_ADMIN_PIN,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.10.0', site: '4.12.35', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+          kv: !!env.KIS_KV, d1: !!env.DB, ai: !!env.AI, aiModel: AI_OK_MODEL || '', aiPromptVer: AI_PROMPT_VER, gemini: geminiKeys(env).length, plazaAdmin: !!env.PLAZA_ADMIN_PIN,
           feats: ['hangang', 'lotto', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'ranking/us', 'sectors/kr', 'sectors/us', 'heatmap/kr', 'heatmap/us', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'translate', 'ai/chat', 'ai/search', 'weather/kr', 'share', 'report/daily', 'report/live', 'report/list', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'investing/calendar', 'investing/futures', 'investing/candles', 'kis/trend/market', 'nxt/market', 'turnover/daily', 'krx/close', 'short/root'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
           keyHint: String(env.KIS_APP_KEY || '').slice(-2), night: nightNow(), t: new Date().toISOString() });
@@ -9739,7 +9792,7 @@ export default {
           const got = await aiChat(env, query, lang, body.contextData, hist, searchQ);
           AI_CACHE.set(key, { t: Date.now(), text: got.text, model: got.model, news: got.news || [] });
           if (AI_CACHE.size > 200) AI_CACHE.delete(AI_CACHE.keys().next().value);
-          return jbody({ ok: true, text: got.text, model: got.model, news: got.news || [], ms: Date.now() - t0, lang, pv: AI_PROMPT_VER, aiVersion: '1.9.37', siteVersion: '4.12.34', noCache: '1' }, 200, { 'cache-control': 'no-store' });
+          return jbody({ ok: true, text: got.text, model: got.model, news: got.news || [], ms: Date.now() - t0, lang, pv: AI_PROMPT_VER, aiVersion: '1.10.0', siteVersion: '4.12.35', noCache: '1' }, 200, { 'cache-control': 'no-store' });
         } catch (e) {
           const em = String((e && e.message) || e);
           const code = /429|RESOURCE_EXHAUSTED/i.test(em) ? 'rate' : (/abort|timeout|timed out/i.test(em) ? 'timeout' : 'ai');
@@ -9895,6 +9948,12 @@ export default {
           for (const mk of ['KOSPI', 'KOSDAQ']) {
             try { await intradaySnapshot(env, mk, null); } catch (_) {}
           }
+        }
+      } catch (_) {}
+      /* v1.10.0 · 만료 단축링크 정리(하루 한 번 06:00~06:04 KST, 최대 500행) — expires_at 이 채워진 행만 지운다 */
+      try {
+        if (env.DB && p.mins >= 6 * 60 && p.mins < 6 * 60 + 5) {
+          await env.DB.prepare('DELETE FROM short_links WHERE code IN (SELECT code FROM short_links WHERE expires_at IS NOT NULL AND expires_at < ?1 LIMIT 500)').bind(Date.now()).run();
         }
       } catch (_) {}
       /* v1.9.28 · KRX 정규장 종가 캐시 워밍 — 장 마감 후(15:35~)와 아침에 비어 있는 종목을 조금씩 채운다 */

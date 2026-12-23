@@ -82,7 +82,7 @@ window.__ML_SVG = function (name, cls, size) {
 (function () {
   'use strict';
 
-  const VERSION = '4.12.34';
+  const VERSION = '4.12.35';
   const ICO = (n, c, s) => window.__ML_SVG(n, c, s);
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
@@ -1069,6 +1069,32 @@ window.__ML_SVG = function (name, cls, size) {
     mgLottoTtl: ['로또 번호 뽑기', 'Lotto number draw', '彩票号码抽取', 'ロト番号抽選'],
     mgLottoSub: ['실사 추첨기 · 지난 회차·배출점·통계', 'Draw machine · past rounds · stores · stats', '抽奖机 · 往期·销售点·统计', '抽選機・過去回・販売店・統計'],
     mgLoadFail: ['게임을 불러오는 중이에요. 잠시 후 다시 눌러 주세요', 'Loading the game — please tap again in a moment', '正在加载游戏，请稍后再点一次', 'ゲームを読み込み中です。少し後にもう一度押してください'],
+    /* v4.12.35 · 🎮 통합 모의투자 대표 버튼 + 3D 입장 허브 */
+    hubTitle: ['🎮 통합 모의투자 · 3D 입장', '🎮 Paper trading · 3D worlds', '🎮 综合模拟投资 · 3D入口', '🎮 模擬投資・3D入場'],
+    hubSub: ['1억 가상머니 모의투자와 7대 3D 월드를 골라서 들어가요', 'Play with 100M virtual cash or enter one of seven 3D worlds', '用1亿虚拟资金模拟交易，或进入七大3D世界', '1億の仮想資金で模擬投資、または7大3Dワールドへ'],
+    hubPaperTtl: ['통합 모의투자', 'Paper trading', '综合模拟投资', '模擬投資'],
+    hubPaperSub: ['1억 가상머니 · 주식 1× · 코인 20×', '100M virtual cash · stocks 1× · coins 20×', '1亿虚拟资金 · 股票1× · 币种20×', '1億仮想資金・株1×・コイン20×'],
+    hubPaperGo: ['시작하기', 'Open', '开始', 'はじめる'],
+    hub3dTitle: ['🕹️ 3D 월드 입장', '🕹️ Enter a 3D world', '🕹️ 进入3D世界', '🕹️ 3Dワールドに入る'],
+    hub3dSub: ['버튼을 누를 때만 3D로 들어가요 · 💻 트레이딩룸이 대표 맵', '3D starts only when you tap · 💻 Trading Room is the main map', '只有按下按钮才进入3D · 💻交易室为主地图', 'ボタンを押したときだけ3Dへ・💻トレードルームが代表マップ'],
+    hub3dMain: ['대표', 'Main', '主推', '代表'],
+    hub3dTrading: ['펜트하우스 · 모니터 6대', 'Penthouse · six monitors', '顶层豪宅 · 6块屏幕', 'ペントハウス・モニター6台'],
+    hub3dChurch: ['기도예배당 · 황금 말씀 함', 'Prayer chapel · golden verse box', '祈祷礼拜堂 · 黄金圣言盒', '祈り礼拝堂・黄金みことば箱'],
+    hub3dTemple: ['108배 · 목탁 리듬', '108 bows · moktak rhythm', '108拜 · 木鱼节奏', '108拝・木魚リズム'],
+    hub3dMars: ['로켓 발사 · 화성 기지', 'Rocket launch · Mars base', '火箭发射 · 火星基地', 'ロケット発射・火星基地'],
+    hub3dHangang: ['한강 수온 · 라면', 'River temp · ramen', '汉江水温 · 拉面', '漢江水温・ラーメン'],
+    hub3dHawaii: ['익절 해변 · 서핑', 'Take-profit beach · surf', '止盈海滩 · 冲浪', '利確ビーチ・サーフィン'],
+    hub3dStreet: ['깡통촌 · 동전 줍기', 'Shanty town · coin grab', '穷窝 · 捡硬币', 'ボロ村・コイン拾い'],
+    hub3dFail: ['3D 월드를 불러오지 못했어요', 'Could not load the 3D world', '无法加载3D世界', '3Dワールドを読み込めませんでした'],
+    hubPaperFail: ['모의투자를 불러오는 중이에요. 잠시 후 다시 눌러 주세요', 'Paper trading is still loading — tap again in a moment', '模拟投资正在加载，请稍后再点', '模擬投資を読み込み中です。少ししてからもう一度押してください'],
+    /* v4.12.35 · 🔔 특급 속보 토스트 + 알림함 */
+    alHot: ['특급 속보', 'Top breaking', '特级快讯', '特級速報'],
+    inboxTtl: ['🔔 받은 알림', '🔔 Alerts inbox', '🔔 已收提醒', '🔔 受信した通知'],
+    inboxEmpty: ['받은 알림이 없어요. 거시·종목 기사는 여기에 조용히 모여요.', 'No alerts yet. Macro and stock headlines gather here quietly.', '暂无提醒。宏观·个股新闻会安静地收在这里。', '通知はまだありません。マクロ・個別ニュースは静かにここへ集まります。'],
+    inboxClear: ['알림 비우기', 'Clear', '清空', 'クリア'],
+    inboxKindHot: ['특급', 'Top', '特级', '特級'],
+    inboxKindMacro: ['거시', 'Macro', '宏观', 'マクロ'],
+    inboxKindAlert: ['알림', 'Alert', '提醒', '通知'],
     sayGaja: ['🚀 가즈아!', '🚀 To the moon!', '🚀 冲啊！', '🚀 いけー！'],
     sayHelp: ['😭 살려줘', '😭 Save me', '😭 救命', '😭 助けて'],
     sayRamen: ['🍜 라면각', '🍜 Ramen time', '🍜 该吃面了', '🍜 ラーメン時'],
@@ -2043,6 +2069,10 @@ window.__ML_SVG = function (name, cls, size) {
       .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
   }
   const MACRO_RE = /(FOMC|연준|파월|기준금리|금통위|한국은행|금리\s*(인상|인하|동결)|CPI|소비자물가|PCE|비농업|고용보고서|실업률|GDP|연방공개시장|국채\s*금리|Fed\b|rate\s*(hike|cut)|inflation|payroll)/i;
+  /* v4.12.35 · 🔔 특급 속보 선별 — 이 핵심 키워드/중대 속보만 토스트로 띄운다.
+     일반 거시·종목 기사는 토스트 없이 알림함(🔔)에만 조용히 저장. */
+  const HOT_BREAK_RE = /(?:\[|【)?\s*속보\s*(?:\]|】)|긴급\s*(?:속보|뉴스|발령)|BREAKING|서킷\s*브레이커|circuit\s*breaker|사이드카|FOMC|연방공개시장위원회|기준금리\s*(?:인상|인하|동결|발표|결정)|금리\s*(?:인상|인하|동결)|금통위|소비자물가|CPI|PCE\s*(?:물가|발표)?|비농업\s*(?:고용|일자리)|고용보고서|전쟁\s*(?:발발|확전|종전)|미사일\s*(?:발사|도발)|핵실험|계엄|탄핵\s*(?:소추|가결)|(?:코스피|코스닥|나스닥|다우|S&P\s?500|지수).{0,14}(?:급락|급등|폭락|폭등|패닉)|(?:급락|폭락|급등|폭등)\s*(?:장|매도|셀오프)|환율\s*(?:급등|급락|폭등)|유가\s*(?:급등|폭등)|파업\s*(?:돌입|확대)|정전\s*(?:사태|발생)|(?:Fed|연준).{0,14}(?:rate|금리)|rate\s*(?:hike|cut)|war\b|market\s*crash|plunge/i;
+  function isHotBreaking(title) { return HOT_BREAK_RE.test(String(title || '')); }
 
   /* ── 지표 ─────────────────────────────────────────────── */
   function sma(arr, n) {
@@ -5575,11 +5605,17 @@ window.__ML_SVG = function (name, cls, size) {
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.12.34';
+  const NOTICE_LATEST = '4.12.35';
   const NOTICE_LS = 'ml.noticeReadVer';
   /* v4.12.23 · 📢 공지사항 대정비(사용자 요청) — 사소한 수정·개발 용어는 다 빼고,
      일반 이용자가 체감하는 굵직한 소식 5건만 짧고 쉽게 4개국어 [한국어, English, 中文, 日本語] */
   const NOTICES = [
+    { ver: "v4.12.35", date: "2026.12.23", t: ["⚡ 로딩 깜빡임 수정 · 🎮 통합 모의투자·3D 허브 · 🔔 특급 속보 · 🎱 로또 멘트", "⚡ Loading flicker fixed · 🎮 Paper trading & 3D hub · 🔔 Top-breaking toasts · 🎱 Lotto slam text", "⚡ 修复加载闪烁 · 🎮 综合模拟投资·3D中心 · 🔔 特级快讯 · 🎱 彩票台词", "⚡ 読み込みのチラつき修正・🎮 模擬投資＆3Dハブ・🔔 特級速報・🎱 ロトのセリフ"], it: [
+      ["처음 접속할 때 화면이 깜빡이던 원인 세 가지를 모두 고쳤어요. 개미놀이터 맨 위에 1억 가상머니로 주식(1배)·코인(최대 20배)을 해 보는 🎮 통합 모의투자가 생겼고, 3D 월드는 💻 트레이딩룸을 대표로 버튼을 눌러야만 들어가요. 로또는 섞기·기운 받기 멘트가 추첨기 몸통 위에 큼직하게 떠요. 속보는 진짜 특급 속보만 헤더 아래에 살짝 떴다가 좌우로 밀면 사라져요.",
+       "Fixed all three causes of the loading flicker. The Playground now opens with 🎮 Paper Trading on top — 100 million in virtual cash, stocks 1× and coins up to 20× — and the 3D worlds only start when you tap a button, led by the 💻 Trading Room. Lotto mix and luck lines now slam over the draw machine body. Only truly breaking headlines pop up below the header, and a swipe dismisses them.",
+       "修复了首次进入时画面闪烁的三个原因。散户游乐场顶部新增🎮综合模拟投资，用1亿虚拟资金交易股票(1倍)·币种(最高20倍)；3D世界只有按下按钮才会进入，以💻交易室为代表。彩票的搅拌·接运势台词会大字出现在抽奖机机身上。快讯只有真正的特级速报才会在顶栏下方短暂出现，左右滑动即可关闭。",
+       "初回アクセス時のチラつきの原因3つをすべて直しました。アリ遊園地の上部に1億の仮想資金で株(1倍)・コイン(最大20倍)を試せる🎮模擬投資が加わり、3Dワールドはボタンを押したときだけ、💻トレードルームを代表に入ります。ロトは混ぜる・運を授かるセリフが抽選機の胴体に大きく出ます。速報は本当の特級速報だけがヘッダー下に少し出て、左右にスワイプで消せます。"]
+    ] },
     { ver: "v4.12.34", date: "2026.12.23", t: ["📈 장 시작 차트 정합성 수정 · 🧭 홈 점프 칩 · 📸 TOP 10 한 장 카드 · 📱 모의투자/개미놀이터 2줄 탭", "📈 Session-start chart fixes · 🧭 Home jump chips · 📸 TOP 10 card · 📱 Two-line Paper trading tab", "📈 开盘图表一致性修正 · 🧭 首页跳转快捷栏 · 📸 TOP 10 一图卡片 · 📱 模擬投資两行标签", "📈 寄り付きのチャート整合性修正・🧭 ホームジャンプチップ・📸 TOP 10 カード・📱 2行タブ"], it: [
       ["장이 시작된 직후 관심종목 미니 그래프가 어제 흐름을 그대로 보여주던 문제, WTI 같은 선물 1분봉과 현재가가 따로 놀던 문제, 국내주식 분봉이 어제 봉 위에 현재가만 덮어 그려지던 문제를 고쳤어요. 홈 맨 위에는 섹션으로 스르륵 이동하는 점프 칩 바가 생겼고, 급등·급락·거래대금 TOP 10을 📷 버튼 한 번으로 한 장 카드로 저장할 수 있어요. 하단 탭은 '모의투자 / 개미놀이터' 두 줄로 바뀌었어요. 장전 리포트의 세션·기준일 서술과 수급 표기, 코인이상값 경고도 더 정확해졌어요.", "Fixed the watchlist mini charts showing yesterday's move right after the open, futures like WTI showing a 1-minute chart that did not match the live price, and Korean stock charts drawing today's price over yesterday's candle. A jump chip bar at the top of Home now scrolls smoothly to each section, and one 📷 tap saves the gainers, losers and turnover TOP 10 as a single share card. The bottom tab now reads 'Paper trading / Playground' on two lines, and pre-market report wording, flow labels and coin anomaly warnings are more accurate.", "修正了开盘后自选股小走势图仍显示昨日走势、WTI等期货1分钟K线与现价不一致、韩国股票K线把现价叠在昨日K线上的问题。首页顶部新增可平滑跳转到各区块的快捷标签栏，按一次 📷 即可把涨幅·跌幅·成交额 TOP 10 保存为一张卡片。底部标签改为“模拟投资 / 散户游乐场”两行。盘前报告的时段·基准日表述、供需标注和币种异常警示也更准确了。", "寄り付き直後にウォッチリストのミニチャートが前日の動きのままだった問題、WTIなどの先物1分足と現在値がずれる問題、韓国株のローソク足が前日の足に現在値を重ねて描いていた問題を直しました。ホーム最上部に各セクションへなめらかに移動するジャンプチップバーが加わり、上昇・下落・売買代金 TOP 10 を 📷 1回で1枚のカードとして保存できます。下部タブは「模擬投資 / アリ遊園地」の2行になり、寄り付き前レポートの表現・需給表記・コイン異常値の警告もより正確になりました。"]
     ] },
@@ -5634,12 +5670,17 @@ window.__ML_SVG = function (name, cls, size) {
   function noticeSyncDots() {
     const un = noticeUnread();
     /* v4.12.23 · 헷더 흫성기 제거 → 설정의 공지사항 행 + 알림(🔔) 버튼에 안 읽은 표시 연동 */
-    const ids = ['noticeDot', 'noticeRowNew', 'alertDot'];
+    const ids = ['noticeDot', 'noticeRowNew'];
     ids.forEach((id) => { const el = document.getElementById(id); if (el) el.hidden = !un; });
     const btn = document.getElementById('noticeBtn');
     if (btn) btn.classList.toggle('hasnew', un);
+    /* v4.12.35 · 🔔 버튼 점 = 안 읽은 공지 또는 알림함에 새로 쌓인 알림 */
+    let inboxUn = 0; try { inboxUn = inboxUnread(); } catch (_) {}
+    const alertUn = un || inboxUn > 0;
+    const ad = document.getElementById('alertDot');
+    if (ad) ad.hidden = !alertUn;
     const ab = document.getElementById('alertBtn');
-    if (ab) ab.classList.toggle('hasnew', un);
+    if (ab) ab.classList.toggle('hasnew', alertUn);
   }
   function noticeRefreshLabels() {
     const btn = document.getElementById('noticeBtn');
@@ -9641,8 +9682,9 @@ window.__ML_SVG = function (name, cls, size) {
       } catch (_) {}
     }
 
-    /* v4.11.7 · 첫 화면(예배당) 부팅 — 나머지 6개 공간은 activate() 때만 WebGL 컨텍스트를 만든다 */
-    bootView();
+    /* v4.11.7 · 첫 화면(예배당) 부팅 — 나머지 6개 공간은 activate() 때만 WebGL 컨텍스트를 만든다
+       v4.12.35 · o.deferBoot 면 다른 맵(트레이딩룸 등)으로 먼저 입장하므로 만들지 않는다 — activate() 때 bootView() */
+    if (!(o && o.deferBoot)) bootView();
 
     /* v4.9.3b · 📷 기도예배당 캡처 — 같은 프레임 render 재호출 뒤 3D/2D 화면 + 배지 + 내 닉네임/기도문 카드 */
     async function captureChurch() {
@@ -23085,7 +23127,9 @@ window.__ML_SVG = function (name, cls, size) {
     const codyBtn = host.querySelector('.w480-codybtn');
     const avPanel = host.querySelector('.w480-av-panel');
     const acts = {};
-    acts.church = mountPrayerChurch(host.querySelector('[data-pane="church"] .w480-pr-church'), Object.assign({}, o, { flat: true }));
+    /* v4.12.35 · 시작 맵 선택(기본 예배당) — 허브에서 💻 트레이딩룸 등 다른 맵으로 바로 입장하면 그 맵만 3D 를 부팅한다 */
+    const startKey0 = (o && o.startSpace && SP_SPACES.some((sp) => sp.key === o.startSpace)) ? o.startSpace : 'church';
+    acts.church = mountPrayerChurch(host.querySelector('[data-pane="church"] .w480-pr-church'), Object.assign({}, o, { flat: true, deferBoot: startKey0 !== 'church' }));
     /* v4.10.1 · 📜 오늘의 말씀은 예배당 아래 독립 박스에서 메타버스 안 3D 황금 말씀 함으로 통합 (mountPrayerChurch 내부) */
     acts.temple = mountTemple(host.querySelector('[data-pane="temple"]'), o);
     acts.trading = mountTrading(host.querySelector('[data-pane="trading"]'), o);
@@ -23093,7 +23137,7 @@ window.__ML_SVG = function (name, cls, size) {
     acts.hangang = mountHangang(host.querySelector('[data-pane="hangang"]'), o);
     acts.hawaii = mountHawaii(host.querySelector('[data-pane="hawaii"]'), o);
     acts.street = mountStreet(host.querySelector('[data-pane="street"]'), o);
-    const W = { cur: 'church', full: false, alive: true };
+    const W = { cur: startKey0, full: false, alive: true };
     /* v4.10.6 · 🔥 일일 출석 불꽃 — ml.v480.streak (하루 1회 방문 시 연속 일수 자동 누적) */
     const STREAK = streakLoad();
     const SP_SUB = { church: 'chSub', temple: 'spTempleSub', trading: 'spTradingSub', hangang: 'spHangangSub', mars: 'spMarsSub', hawaii: 'spHawaiiSub', street: 'spStreetSub' };
@@ -23684,9 +23728,10 @@ window.__ML_SVG = function (name, cls, size) {
     const stampTmr = setInterval(() => { if (W.alive && !document.hidden) { try { spLoadStampQuotes(false); } catch (_) {} } }, 30000);
     window.addEventListener('ml-clear', paintStars);
     paintStars();
-    /* 처음엔 예배당 — 나머지 공간은 숨긴 채 멈춰 둔다 */
-    paneEls.forEach((p) => p.classList.toggle('on', p.getAttribute('data-pane') === 'church'));
-    Object.keys(acts).forEach((k) => { if (k !== 'church') { try { acts[k].deactivate(); } catch (_) {} } });
+    /* 시작 맵(기본 예배당) — 나머지 공간은 숨긴 채 멈춰 둔다 */
+    paneEls.forEach((p) => p.classList.toggle('on', p.getAttribute('data-pane') === W.cur));
+    Object.keys(acts).forEach((k) => { if (k !== W.cur) { try { acts[k].deactivate(); } catch (_) {} } });
+    if (W.cur !== 'church') { try { acts[W.cur].activate(); } catch (_) {} }
     computeWx();
     loadWx(true);
     try { wxRealLoad(); } catch (_) {}
@@ -24257,8 +24302,29 @@ window.__ML_SVG = function (name, cls, size) {
     let nick = store('prayerNick');
     if (!nick || typeof nick !== 'string') { nick = prayerNick(); store('prayerNick', nick); }
     nickEl.value = nick;
-    /* v4.9.5 · 4대 성지 — 예배당 + 법당 + 트레이딩룸 + 한강(공통 스위처·전체화면·캡처) */
-    church = mountWorld(root.querySelector('.w480-sp-world'), { getPool: () => items, getNick: () => nick });
+    /* v4.12.35 · 3D 월드 지연 부팅 — 개미놀이터가 열릴 때 무거운 3D 캔버스를 자동으로 만들지 않는다.
+       허브의 3D 입장 버튼(💻 트레이딩룸 대표 · ⛪ 예배당 · ☸️ 법당 …)을 누를 때만 그 맵으로 3D 진입한다. */
+    const worldHost = root.querySelector('.w480-sp-world');
+    if (worldHost) worldHost.hidden = true;
+    function ensureWorld(startSpace) {
+      if (!alive) return null;
+      if (worldHost) worldHost.hidden = false;
+      if (!church) {
+        try { church = mountWorld(worldHost, { getPool: () => items, getNick: () => nick, startSpace: startSpace || 'trading' }); }
+        catch (_) { church = null; }
+        if (church) { try { church.setNick(nick); } catch (_) {} }
+      } else if (startSpace) {
+        try { church.switchTo(startSpace); } catch (_) {}
+      }
+      return church;
+    }
+    function enterWorld(space) {
+      const wdl = ensureWorld(space || 'trading');
+      if (!wdl) { try { toast(T('hub3dFail')); } catch (_) {} return null; }
+      try { wdl.setFull(true); } catch (_) {}
+      try { wdl.relayout && wdl.relayout(); } catch (_) {}
+      return wdl;
+    }
     function saveNick() {
       const v = String(nickEl.value || '').replace(/[<>&]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14) || prayerNick();
       nickEl.value = v; nick = v; store('prayerNick', v);
@@ -24515,6 +24581,8 @@ window.__ML_SVG = function (name, cls, size) {
       el: root,
       get church() { return church; },
       get world() { return church; },
+      enterWorld,
+      ensureWorld,
       refresh() { syncLang(); load(); if (church) church.refresh(); },
       destroy() { alive = false; clearInterval(timer); clearInterval(coolTimer); offVis(); offAdminSub(); if (church) church.destroy(); root.remove(); },
     };
@@ -25687,10 +25755,54 @@ window.__ML_SVG = function (name, cls, size) {
       if (eh && /대나무숲|bamboo/i.test(eh.textContent || '')) eh.textContent = '기도예배당 · 뇌동 브레이크 · 사주 투자운';
     } catch (_) {}
     const root = h('div', 'w480 w480-plaza');
-    const kids = [mountMiniGames(root, ctx), mountPrayer(root, ctx), mountBrake(root, ctx), mountSaju(root, ctx)];
+    /* v4.12.35 · 🎮 개미놀이터 상단 허브 — 통합 모의투자 대표 버튼 + 3D 월드 입장 버튼(💻 트레이딩룸이 1번 대표) */
+    const hub = h('section', 'w480 w480-card w480-hub');
+    const HUB_3D = [
+      { key: 'trading', ic: '💻', name: 'spNameTrading', sub: 'hub3dTrading', main: true },
+      { key: 'church', ic: '⛪', name: 'spNameChurch', sub: 'hub3dChurch' },
+      { key: 'temple', ic: '☸️', name: 'spNameTemple', sub: 'hub3dTemple' },
+      { key: 'hangang', ic: '🌉', name: 'spNameHangang', sub: 'hub3dHangang' },
+      { key: 'hawaii', ic: '🌴', name: 'spNameHawaii', sub: 'hub3dHawaii' },
+      { key: 'mars', ic: '🚀', name: 'spNameMars', sub: 'hub3dMars' },
+      { key: 'street', ic: '📦', name: 'spNameStreet', sub: 'hub3dStreet' },
+    ];
+    hub.innerHTML = `
+      <div class="w480-hd">
+        <span class="w480-ic">🎮</span>
+        <div class="w480-hd-t"><b>${esc(T('hubTitle'))}</b><small>${esc(T('hubSub'))}</small></div>
+      </div>
+      <button type="button" class="w480-paper-hero" id="paperHeroBtn" data-hub-paper="1">
+        <span class="ph-ic" aria-hidden="true">🎮</span>
+        <span class="ph-tx"><b>${esc(T('hubPaperTtl'))}</b><small>${esc(T('hubPaperSub'))}</small></span>
+        <span class="ph-go" aria-hidden="true">${esc(T('hubPaperGo'))} ›</span>
+      </button>
+      <div class="w480-hub3d-hd"><b>${esc(T('hub3dTitle'))}</b><small>${esc(T('hub3dSub'))}</small></div>
+      <div class="w480-hub3d-grid" role="group" aria-label="${esc(T('hub3dTitle'))}">
+        ${HUB_3D.map((m) => `<button type="button" class="w480-hub3d-btn${m.main ? ' main' : ''}" data-hub3d="${m.key}">
+          <i class="h3-ic" aria-hidden="true">${m.ic}</i>
+          <span class="h3-tx"><b>${esc(T(m.name))}</b><small>${esc(T(m.sub))}</small></span>
+          ${m.main ? `<em class="h3-main">${esc(T('hub3dMain'))}</em>` : ''}
+        </button>`).join('')}
+      </div>`;
+    root.appendChild(hub);
+    const mini = mountMiniGames(root, ctx);
+    const prayer = mountPrayer(root, ctx);
+    const brake = mountBrake(root, ctx);
+    const saju = mountSaju(root, ctx);
+    const kids = [mini, prayer, brake, saju];
+    const pbtn = hub.querySelector('#paperHeroBtn');
+    if (pbtn) pbtn.addEventListener('click', () => {
+      if (typeof window.openPaperTrade === 'function') { try { window.openPaperTrade(); } catch (_) {} }
+      else { try { toast(T('hubPaperFail')); } catch (_) {} }
+    });
+    Array.prototype.forEach.call(hub.querySelectorAll('[data-hub3d]'), (b) => b.addEventListener('click', () => {
+      try { prayer.enterWorld(b.getAttribute('data-hub3d')); } catch (_) {}
+      try { spClack(0.08); } catch (_) {}
+    }));
     box(container).appendChild(root);
     return {
-      el: root, children: kids,
+      el: root, hub, children: kids,
+      enterWorld(sp) { return prayer.enterWorld(sp); },
       refresh() { kids.forEach((k) => k.refresh && k.refresh()); },
       destroy() { kids.forEach((k) => k.destroy && k.destroy()); root.remove(); },
     };
@@ -25762,33 +25874,184 @@ window.__ML_SVG = function (name, cls, size) {
       } catch (_) { finish('denied'); }
     });
   }
-  /* v4.8.26 · 인앱 알림 배너 + 진동 — OS Notification 권한과 무관하게 모달(.w480-modal-wrap 120·.toast 220) 위 최상단(z-index 230) */
-  let AL_BANNER_TIMER = 0;
+  /* v4.8.26 · 진동 */
   function vibrateAlert() {
     try { if (navigator && typeof navigator.vibrate === 'function') navigator.vibrate([100, 50, 100]); } catch (_) {}
   }
-  function alertBanner(title, body, opts) {
-    const o = opts || {};
-    let host = document.querySelector('.w480-albanner');
-    if (!host) {
-      host = h('div', 'w480-albanner');
-      host.setAttribute('role', 'alert');
-      document.body.appendChild(host);
-    }
-    host.innerHTML = `<button type="button" class="w480-albanner-x" aria-label="${esc(T('close'))}">${ICO('close', '', 15)}</button>
-      <b class="w480-albanner-t">🔔 ${esc(title || T('alTitle'))}</b>
-      <span class="w480-albanner-b">${esc(body || '')}</span>`;
-    host.classList.toggle('hot', o.kind === 'hot');
-    host.classList.add('on');
-    const x = host.querySelector('.w480-albanner-x');
-    if (x) x.addEventListener('click', () => host.classList.remove('on'));
-    clearTimeout(AL_BANNER_TIMER);
-    AL_BANNER_TIMER = setTimeout(() => host.classList.remove('on'), o.ms || 6000);
+  /* ══════════════════════════════════════════════════════════════════
+     v4.12.35 · 🔔 알림함(inbox) + 🔔 특급 속보 토스트 (기존 상단 파란 배너 대체)
+     ─ 일반 거시/종목 기사는 알림함에만 조용히 저장(토스트·OS알림 0).
+     ─ 진짜 특급 속보(FOMC·금리·CPI·서킷브레이커·전쟁·지수 급변 등)와
+       사용자가 켜 둔 급변·목표가·일정·마감 알림만 토스트로 띄운다.
+     ─ 가림방지 3종: ① 상단 헤더 바로 아래(top = 헤더 하단 + 6px · 겹침 0%)
+       ② 모달(로또·명언·모의투자·차트 상세·리포트 등) 열려 있으면 자동 대기/숨김
+       ③ 좌우·위 터치 드래그 스와이프로 즉시 닫기 + 4.5초 자동 닫힘.
+     ══════════════════════════════════════════════════════════════════ */
+  const INBOX_LS = 'alertInbox';
+  const INBOX_MAX = 40;
+  function inboxList() {
+    try { const a = JSON.parse(localStorage.getItem(INBOX_LS) || '[]'); return Array.isArray(a) ? a : []; } catch (_) { return []; }
+  }
+  function inboxSave(a) { try { localStorage.setItem(INBOX_LS, JSON.stringify((a || []).slice(0, INBOX_MAX))); } catch (_) {} }
+  function inboxUnread() { let n = 0; const a = inboxList(); for (let i = 0; i < a.length; i++) if (!a[i].read) n++; return n; }
+  function inboxAdd(item) {
+    if (!item) return null;
+    const it = { id: 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), at: Date.now(), kind: item.kind || 'macro', title: String(item.title || '').slice(0, 120), body: String(item.body || '').slice(0, 240), link: String(item.link || ''), read: false };
+    const a = inboxList();
+    if (a[0] && a[0].title === it.title && a[0].body === it.body) return a[0];   /* 같은 알림 중복 저장 0 */
+    a.unshift(it); inboxSave(a);
+    try { noticeSyncDots(); } catch (_) {}
+    return it;
+  }
+  function inboxMarkAllRead() { const a = inboxList(); if (!a.length) return; a.forEach((x) => { x.read = true; }); inboxSave(a); try { noticeSyncDots(); } catch (_) {} }
+
+  const HT = { cur: null, queue: [], paused: null, hideTmr: 0, watchTmr: 0 };
+  function htOverlayOpen() {
+    try {
+      /* 로또·명언·모의투자·리포트·차트 상세·시트·도움말 등 — 열려 있으면 특급 속보는 자동 대기/숨김.
+         (🔔 알림 설정 창은 '테스트 알림' 버튼 결과를 바로 보여야 해서 제외) */
+      if (window.MLLottoGame && MLLottoGame.isOpen && MLLottoGame.isOpen()) return true;
+      if (window.MLQuoteGame && MLQuoteGame.isOpen && MLQuoteGame.isOpen()) return true;
+      if (window.MLPaperTrade && MLPaperTrade.isOpen && MLPaperTrade.isOpen()) return true;
+      if (window.ML_V483 && ML_V483.isOpen && ML_V483.isOpen()) return true;
+      if (window.ML_HELP && ML_HELP.open) return true;
+      const wm = document.querySelector('.w480-modal-wrap');
+      if (wm && !wm.classList.contains('w480-alset-wrap')) return true;
+      for (const sel of ['.w480-sp-world.fs', '#sheet:not([hidden])', '#capModal:not([hidden])', '#calModal:not([hidden])', '#dramModal:not([hidden])', '#artModal:not([hidden])', '#docModal:not([hidden])', '#modal:not([hidden])']) {
+        if (document.querySelector(sel)) return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+  function htPos(host) {
+    if (!host) return;
+    let top = 52;
+    try {
+      const hd = document.getElementById('hdr') || document.querySelector('header.hdr, .hdr');
+      if (hd) { const r = hd.getBoundingClientRect(); if (r && r.height) top = Math.round(Math.max(0, r.bottom) + 6); }
+    } catch (_) {}
+    host.style.top = top + 'px';
+  }
+  function htEnsure() {
+    let host = document.getElementById('mlHotToast');
+    if (host) return host;
+    host = h('div', 'w480-hot-toast');
+    host.id = 'mlHotToast'; host.setAttribute('role', 'alert'); host.setAttribute('aria-live', 'assertive');
+    host.innerHTML = '<i class="ht-ic" aria-hidden="true">⚡</i><div class="ht-tx"><b class="ht-t"></b><span class="ht-b"></span></div>'
+      + '<button type="button" class="ht-x" aria-label="' + esc(T('close')) + '">' + ICO('close', '', 14) + '</button>';
+    document.body.appendChild(host);
+    const x = host.querySelector('.ht-x');
+    if (x) x.addEventListener('click', (e) => { try { e.stopPropagation(); } catch (_) {} htDismissNow(); });
+    htBindSwipe(host);
     return host;
   }
+  function htBindSwipe(host) {
+    let sx = 0, sy = 0, dx = 0, dy = 0, drag = false, pid = null;
+    host.addEventListener('pointerdown', (e) => {
+      if (e.target && e.target.closest && e.target.closest('.ht-x')) return;
+      drag = true; pid = e.pointerId; sx = e.clientX; sy = e.clientY; dx = 0; dy = 0;
+      host.style.transition = 'none';
+      try { host.setPointerCapture(e.pointerId); } catch (_) {}
+    });
+    host.addEventListener('pointermove', (e) => {
+      if (!drag || (pid !== null && e.pointerId !== pid)) return;
+      dx = e.clientX - sx; dy = e.clientY - sy;
+      if (Math.abs(dy) > Math.abs(dx) && dy > 0) return;   /* 아래로 미는 건 스크롤 양보 */
+      host.style.transform = 'translate(' + dx.toFixed(1) + 'px,' + Math.min(0, dy).toFixed(1) + 'px) rotate(' + (dx / 32).toFixed(2) + 'deg)';
+      host.style.opacity = String(Math.max(0.15, 1 - Math.max(Math.abs(dx) / 220, Math.max(0, -dy) / 120)));
+    });
+    const end = () => {
+      if (!drag) return;
+      drag = false; pid = null;
+      const fdx = dx, fdy = dy;
+      const ok = Math.abs(fdx) > 56 || fdy < -42;
+      if (ok) {
+        /* 좌우/위로 날려 닫기 */
+        const outX = fdx >= 0 ? Math.max(280, fdx + 140) : Math.min(-280, fdx - 140);
+        const outY = fdy < -42 && Math.abs(fdx) <= 56 ? Math.min(-160, fdy - 60) : Math.min(0, fdy);
+        host.style.transition = 'transform .18s ease-in, opacity .18s ease-in';
+        host.style.transform = 'translate(' + outX + 'px,' + outY + 'px) rotate(' + (outX / 30) + 'deg)';
+        host.style.opacity = '0';
+        htFinishDismiss(190);
+      } else {
+        host.style.transition = 'transform .16s cubic-bezier(.2,.9,.25,1), opacity .16s';
+        host.style.transform = ''; host.style.opacity = '';
+        setTimeout(() => { if (!drag) host.style.transition = ''; }, 200);
+      }
+    };
+    host.addEventListener('pointerup', end);
+    host.addEventListener('pointercancel', end);
+  }
+  function htShow(item) {
+    if (!item) return;
+    const host = htEnsure();
+    HT.cur = item;
+    htPos(host);
+    const ttl0 = item.title || T('alTitle');
+    host.querySelector('.ht-t').textContent = item.kind === 'hot'
+      ? (ttl0 === T('alHot') || ttl0 === '⚡ ' + T('alHot') ? '⚡ ' + T('alHot') : '⚡ ' + T('alHot') + ' · ' + ttl0)
+      : '🔔 ' + ttl0;
+    host.querySelector('.ht-b').textContent = item.body || '';
+    host.classList.toggle('hot', item.kind === 'hot');
+    host.classList.remove('on'); void host.offsetWidth;
+    host.style.transition = ''; host.style.transform = ''; host.style.opacity = '';
+    host.classList.add('on');
+    clearTimeout(HT.hideTmr);
+    HT.hideTmr = setTimeout(() => htDismissNow(), 4500);   /* ~4.5초 자동 닫힘 */
+    htWatchStart();
+    try { vibrateAlert(); } catch (_) {}
+  }
+  function htResetStyle() {
+    const host = document.getElementById('mlHotToast'); if (!host) return;
+    host.classList.remove('on');
+    host.style.transition = ''; host.style.transform = ''; host.style.opacity = '';
+  }
+  function htFinishDismiss(ms) {
+    clearTimeout(HT.hideTmr);
+    HT.cur = null;
+    setTimeout(() => {
+      htResetStyle();
+      setTimeout(htPump, 240);
+    }, ms || 0);
+  }
+  function htDismissNow() { htFinishDismiss(0); }
+  function htPump() {
+    if (HT.cur) return;
+    if (htOverlayOpen()) return;           /* 모달 열려 있으면 대기 */
+    if (HT.paused) { const it = HT.paused; HT.paused = null; htShow(it); return; }
+    const next = HT.queue.shift();
+    if (next) htShow(next);
+  }
+  function htQueue(item) {
+    if (!item) return;
+    if (!HT.cur && !htOverlayOpen()) { htShow(item); return; }
+    HT.queue = HT.queue.slice(-2);
+    HT.queue.push(item);
+    htWatchStart();
+  }
+  function htWatchStart() {
+    if (HT.watchTmr) return;
+    HT.watchTmr = setInterval(() => {
+      if (htOverlayOpen()) {
+        /* 모달이 열리면 즉시 숨기고(대기), 닫히면 이어서 다시 보여 준다 */
+        if (HT.cur) { clearTimeout(HT.hideTmr); HT.paused = HT.cur; HT.cur = null; htResetStyle(); }
+        return;
+      }
+      if (!HT.cur) {
+        if (HT.paused) { const it = HT.paused; HT.paused = null; htShow(it); return; }
+        const next = HT.queue.shift();
+        if (next) { htShow(next); return; }
+        clearInterval(HT.watchTmr); HT.watchTmr = 0;
+      }
+    }, 400);
+  }
+  /* v4.12.35 · notify — 알림함에 저장. silent 면 조용히(토스트·OS 알림 없음), 아니면 OS 알림 + 특급 속보 토스트 */
   async function notify(title, body, opts) {
     const o = opts || {};
     let shown = false;
+    const item = { kind: o.kind || 'notice', title: title || T('alTitle'), body: body || '', link: o.link || '' };
+    try { inboxAdd(item); } catch (_) {}
+    if (o.silent) return false;
     try {
       if (permission() === 'granted') {
         let reg = null;
@@ -25808,10 +26071,8 @@ window.__ML_SVG = function (name, cls, size) {
         }
       }
     } catch (_) {}
-    /* v4.8.26 · OS 알림 권한 여부와 무관하게 화면 상단 인앱 배너 + 진동은 항상 작동.
-       (이전의 하단 토스트는 상단 배너로 대체 — 모달 위에서도 가장 눈에 띄게) */
-    alertBanner(title, body, { kind: o.kind, ms: o.ms || 6000 });
-    vibrateAlert();
+    /* v4.12.35 · 헤더 아래 특급 속보 토스트(모달 열려 있으면 대기, 스와이프 닫기, 4.5초 자동 닫힘) */
+    htQueue(item);
     return shown;
   }
   const inKrSession = () => !isWeekend() && kstMins() >= 535 && kstMins() <= 936;   // 08:55~15:36
@@ -25856,7 +26117,11 @@ window.__ML_SVG = function (name, cls, size) {
     for (const n of take) {
       alMark('news_' + n.title.slice(0, 28));
       const l = alLog(); l.news = (l.news || 0) + 1; store('alertLog', l);
-      await notify(T('alMacro'), n.title + (n.source ? ' · ' + n.source : ''), { tag: 'ml480-macro' });
+      const body = n.title + (n.source ? ' · ' + n.source : '');
+      /* v4.12.35 · 선별 — 진짜 특급 속보(FOMC·금리·CPI·서킷브레이커·전쟁·지수 급변 등)만 토스트로.
+         일반 거시·종목 기사는 토스트 없이 알림함(🔔)에만 조용히 저장. */
+      if (isHotBreaking(n.title)) await notify(T('alHot'), body, { tag: 'ml480-hot', kind: 'hot', link: n.link || '' });
+      else { try { inboxAdd({ kind: 'macro', title: n.title, body: (n.source || 'T') + ' · 거시 속보', link: n.link || '' }); } catch (_) {} }
     }
     return take.length;
   }
@@ -26015,9 +26280,21 @@ window.__ML_SVG = function (name, cls, size) {
         '<div class="w480-al-nlist">' + rows + '</div>' +
         '</div>';
     };
+    /* v4.12.35 · 🔔 받은 알림(알림함) — 일반 거시·종목 기사도 여기에 조용히 저장된다 */
+    const inboxColHtml = () => {
+      const arr = inboxList();
+      const rows = arr.length ? arr.slice(0, 20).map((n) => {
+        const t = new Date(n.at || Date.now());
+        const hm = (t.getMonth() + 1) + '.' + t.getDate() + ' ' + String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0');
+        const kk = n.kind === 'hot' ? ['inboxKindHot', 'hot'] : (n.kind === 'macro' ? ['inboxKindMacro', ''] : ['inboxKindAlert', '']);
+        return '<li class="w480-al-irow' + (n.kind === 'hot' ? ' hot' : '') + '"><span class="w480-al-ik ' + kk[1] + '">' + esc(T(kk[0])) + '</span><div class="w480-al-itx"><b>' + esc(n.title || '') + '</b>' + (n.body ? '<small>' + esc(n.body) + '</small>' : '') + '</div><i class="w480-al-iat">' + esc(hm) + '</i></li>';
+      }).join('') : '<li class="w480-empty">' + esc(T('inboxEmpty')) + '</li>';
+      return '<div class="w480-al-inbox" id="alertInboxBox"><div class="w480-al-nh"><b>' + esc(T('inboxTtl')) + ' <i class="w480-al-icnt">' + arr.length + '</i></b>' + (arr.length ? '<button type="button" class="w480-al-inclear">' + esc(T('inboxClear')) + '</button>' : '') + '</div><ul class="w480-al-ilist">' + rows + '</ul></div>';
+    };
     const body = `
       <div class="w480-alset">
         ${noticeColHtml()}
+        ${inboxColHtml()}
         <div class="w480-al-guide">
           <b>🔔 ${esc(T('alGuideT'))}</b>
           <p>${esc(T('alGuideB'))}</p>
@@ -26058,6 +26335,9 @@ window.__ML_SVG = function (name, cls, size) {
     const m = modal(body, { title: T('alTitle') });
     m.el.classList.add('w480-alset-wrap');
     const root = m.el.querySelector('.w480-alset');
+    try { inboxMarkAllRead(); } catch (_) {}
+    const iclr = root.querySelector('.w480-al-inclear');
+    if (iclr) iclr.addEventListener('click', () => { inboxSave([]); const box = root.querySelector('#alertInboxBox'); if (box) box.outerHTML = inboxColHtml(); try { noticeSyncDots(); } catch (_) {} });
     /* v4.12.23 · 중요 알림 항목을 누르면 전체 공지사항 모달로 전환 */
     root.querySelectorAll('[data-alnotice]').forEach((b) => b.addEventListener('click', () => {
       m.close();
@@ -28868,6 +29148,7 @@ window.__ML_SVG = function (name, cls, size) {
       sajuPillars, sajuToday, sajuFortune, sajuShareText, jdnOf, SUPPORTED_SECTORS, BRAKE_MSGS, BRAKE_SITS, BRAKE_GRADES, brakeGradeOf, VERSES, verseCardCanvas, brakeBadgeCanvas, sectorCardCanvas, rankCardCanvas, capEllipsis,
       lhAxisTicks, lhTimeFmt, lhColTime,
       signedBy, fmt, fmtPct, fmtSigned, trimNum, num, dirOf, matchTarget, macroRe: MACRO_RE,
+      /* v4.12.35 · 특급 속보 선별·알림함 검수용 */ hotBreakRe: HOT_BREAK_RE, isHotBreaking, inboxList, inboxAdd, inboxUnread, htOverlayOpen,
       kstYmd, kstMins, kstHM, dayName, highImpact, todayEvents, upcomingEvents, calNorm,
       /* v4.12.3 · AI 컨텍스트 시점 표기(장전 예상·수급 기준일) 검수용 */
       flowDateLabel, gatherMarketFacts, gatherFactsForTarget, aiContextOf,
