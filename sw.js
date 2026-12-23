@@ -296,7 +296,7 @@ const SHELL = [
   './ml_quote_game.js',
   './ml_lotto_game.js',
   './ml_paper_trade.js',
-  './ml_nickname.js',
+  './ml_nickname.js?v=4.12.38b',
   './assets/lotto-b-frame.webp',
   './assets/luna-lotto-cutout.mp4',
   './assets/luna-lotto-cutout-poster.webp',

@@ -82,8 +82,8 @@ def static_checks():
     check("v480_widgets VERSION 4.12.38 · NOTICE_LATEST 4.12.38", "const VERSION = '4.12.38';" in w480 and "const NOTICE_LATEST = '4.12.38';" in w480)
     check("v483_report VERSION 4.12.38", "var VERSION = '4.12.38';" in r483)
     check("sw.js VERSION ml-v4.12.38", "const VERSION = 'ml-v4.12.38';" in sw)
-    check("index.html ml_nickname.js 로드 (?v=4.12.38)", 'src="ml_nickname.js?v=4.12.38"' in idx)
-    check("sw.js SHELL 에 ./ml_nickname.js", "'./ml_nickname.js'" in sw)
+    check("index.html ml_nickname.js 로드 (?v=4.12.38b)", 'src="ml_nickname.js?v=4.12.38b"' in idx)
+    check("sw.js SHELL 에 ./ml_nickname.js?v=4.12.38b", "'./ml_nickname.js?v=4.12.38b'" in sw)
     check("app.js 설정 탭 MLNick.renderSettingsCard 연동", "MLNick.renderSettingsCard" in app and "#view-tools .tools" in app)
     # 공지 4개국어
     m = re.search(r'ver: "v4\.12\.38".*?\n    \] \},', w480, re.S)

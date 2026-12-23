@@ -62,7 +62,7 @@
   - **탭·가시성**: 개미놀이터 플라자·기도 25초 폴링 **`extraTabOn()`(개미놀이터 탭 활성 시만)**, fun 위젯·투표 위젯 타이머 `document.hidden` 체크 · `abortedFetch` `cache:'no-store'`→`'default'` · 리포트 `loadAuto` **55초 스로틀** + `visibilitychange` 중복 차단
   - **워커 `cache-control` 누락 7곳 보완** — `/kis/future`·`/kis/price`·`/kis/kospi200f`·`/kis/hkfront` `public, max-age=2` · `/kis/overseas` `max-age=5` · `/dram/chart` `max-age=300`(이력 없음 30) · `/kis/trend/debug` `no-store` → **유료 플랜 0원 유지**
   - 정적 파일 no-script 라우트에 `marketlive.kr/ml_nickname.js*` 추가(루트 새 파일이 워커를 탐하지 않게 · 라우트 42개)
-- **② 🏷️ 전역 닉네임 `ml_nickname.js` 정식 연동 (수정 0 · `?v=4.12.38` · sw SHELL 등재)**
+- **② 🏷️ 전역 닉네임 `ml_nickname.js` 정식 연동 (수정 0 · `?v=4.12.38b` · sw SHELL 등재)**
   - `index.html` 로드 + 설정 탭(`#view-tools .tools`) **언어 카드 바로 뒤 닉네임 카드**(저장/🎲 랜덤 · 사칭·욕설 차단 · 기본 `익명개미XXXX`) — 카드 폭 366px 기존 카드와 일치
   - **① 3D 월드**: 아바타 머리 위 이름표 7곳 전부(`setNick` 확장) · 채팅 `netMe()` 그대로 전역 닉네임 사용 · 변경 즉시 이름표·태그 갱신
   - **② 3D 예배당·법당 기도 작성자**: 수동 입력칸·주사위 제거 → **`닉네임 <전역닉> [변경]`** (`MLNick.openModal`) · `ml:nick-changed` 로 즉시 반영 · **3D 전체화면 하단 독에 `🕯️ 기도` 버튼** 추가(전체화면 안에서 가려져 있던 기도 작성칸을 시트로 열고, 올리면 자동 닫힘)
