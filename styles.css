@@ -3495,3 +3495,16 @@ main{
   .pcnav .pcnav-extra .pcnav-l2 b{ font-size:11.5px; font-weight:800; letter-spacing:-.2px; }
   .pcnav .pcnav-extra .pcnav-l2 em{ font-style:normal; font-size:9.5px; font-weight:700; letter-spacing:-.1px; opacity:.92; }
 }
+
+/* ══ v4.12.41 · trsec 헤더 📷 캡처 버튼 (공매도 상위 30 · 수급주체별 상위 · 종목 공매도 현황) ══ */
+.trsec-h .capbtn.mini.trcap{ height:22px; padding:0 7px; font-size:10px; gap:4px; align-self:center; margin-left:0; }
+.trsec-h .capbtn.mini.trcap .ml-ic{ width:13px; height:13px; }
+
+/* ══ v4.12.41 · 공매도 비중 게이지 — 총 거래량 대비 절대 스케일(0~100%) · 3단 색(10% 미만 파랑 / 10~20% 골드 / 20%↑ 빨강) ══ */
+.sh-bar i.lv-lo{ background:linear-gradient(90deg, color-mix(in srgb, #6cc4ff 50%, transparent), #6cc4ff); }
+.sh-bar i.lv-mid{ background:linear-gradient(90deg, color-mix(in srgb, #f5c451 50%, transparent), #f5c451); }
+.sh-bar i.lv-hi{ background:linear-gradient(90deg, color-mix(in srgb, #ff5d6c 50%, transparent), #ff5d6c); }
+.sh-pct.lv-lo{ color:#6cc4ff; } .sh-pct.lv-mid{ color:#f5c451; } .sh-pct.lv-hi{ color:#ff5d6c; }
+.sh-legend{ display:flex; align-items:center; flex-wrap:wrap; gap:3px 7px; margin:0 1px 8px; font-size:9.5px; font-weight:700; color:var(--tx-3); letter-spacing:-.1px; }
+.sh-legend .lg{ display:inline-block; width:10px; height:5px; border-radius:99px; margin-right:3px; vertical-align:1px; }
+.sh-legend .lg.lo{ background:#6cc4ff; } .sh-legend .lg.mid{ background:#f5c451; } .sh-legend .lg.hi{ background:#ff5d6c; }

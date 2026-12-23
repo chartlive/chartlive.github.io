@@ -312,6 +312,9 @@ window.__ML_SVG = function (name, cls, size) {
     thAllTitle: ['🔥 국장 테마 전체', '🔥 All KR themes', '🔥 韩股主题全部', '🔥 韓国テーマ全体'],
     thCountN: ['{n}개 테마', '{n} themes', '{n}个主题', '{n}テーマ'],
     thLeadersH: ['주도주', 'Leaders', '领涨股', '主力株'],
+    thCapAria: ['테마 목록 캡처', 'Capture theme list', '截取主题列表', 'テーマ一覧をキャプチャ'],
+    thCapStocksAria: ['테마 관련주 캡처', 'Capture theme stocks', '截取主题关联股', 'テーマ関連銘柄をキャプチャ'],
+    ssCapStocksAria: ['섹터 관련주 캡처', 'Capture sector stocks', '截取板块关联股', 'セクター関連銘柄をキャプチャ'],
     thNote: ['네이버 금융 테마 · 시총가중 등락률', 'Naver Finance themes · cap-weighted change', 'Naver金融主题 · 市值加权涨跌幅', 'Naver金融テーマ・時価総額加重騰落率'],
     thAsOf: ['{t} 기준', 'as of {t}', '{t} 基准', '{t} 基準'],
     thStocksPxCol: ['현재가 · 등락률 · 거래대금', 'Price · Change · Turnover', '现价 · 涨跌幅 · 成交额', '現在値・騰落率・売買代金'],
@@ -4369,6 +4372,142 @@ window.__ML_SVG = function (name, cls, size) {
   /* v4.12.38 · 🏭 섹터 관련주 전체 모달 — 섹터 행을 누르면 그 섹터 종목이 쫙(등락률순/거래대금순 토글 · 종목 탭 → 차트)
      · 워커 /sectors/stocks?mkt=kr|us&code=… (Naver 업종·섹터 종목 목록 · Edge Cache · KV 0 · 0원)
      · 정렬은 받아 온 목록을 클라이언트에서 즉시 토글 → 추가 네트워크 호출 0 */
+  /* ══ v4.12.41 · 모달 헤더 도구 버튼 — 📷 캡처 · ⛶ 전체화면 (관련주 전체 모달 전용) ══ */
+  function modalHeadBtn(m, cls, icon, label) {
+    const hd = m && m.el ? m.el.querySelector('.w480-modal-hd') : null;
+    if (!hd) return null;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'w480-ai-cap ' + cls;
+    btn.innerHTML = ICO(icon, '', 16);
+    btn.setAttribute('aria-label', label); btn.title = label;
+    const x = hd.querySelector('.w480-modal-x');
+    if (x) hd.insertBefore(btn, x); else hd.appendChild(btn);
+    return btn;
+  }
+  function modalFsToggle(m) {
+    const btn = modalHeadBtn(m, 'w480-fsbtn', 'full', T('chFull'));
+    if (!btn) return null;
+    const set = (on) => {
+      m.el.classList.toggle('fs', on);
+      btn.innerHTML = ICO(on ? 'close' : 'full', '', 16);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      const lb = on ? T('chClose') : T('chFull');
+      btn.setAttribute('aria-label', lb); btn.title = lb;
+    };
+    btn.addEventListener('click', () => set(!m.el.classList.contains('fs')));
+    return btn;
+  }
+  /* ══ v4.12.41 · 🔥 테마 공유 카드 2종 (1080px 다크·골드 · marketlive.kr 푸터) ══
+     ① 테마 목록 카드 — 현재 칩·검색·정렬 결과 상위 12개 (테마명 · 등락률 · 상승/하락·주도주 · 거래대금)
+     ② 테마·섹터 관련주 카드 — 종목명 · 현재가 · 등락률 · 거래대금 + (테마는) 편입 사유 1줄 */
+  function themeListCardCanvas(o) {
+    const rows = (o.items || []).slice(0, 12);
+    if (!rows.length) return null;
+    const W = 432, PAD = 22, inner = W - PAD * 2, ROW = 44;
+    const topH = 104, H = topH + rows.length * ROW + 50;
+    const { cv, g } = capBase(W, H);
+    capBrandRow(g, W, PAD, 36, kstStamp(Date.now()));
+    const title = '🔥 ' + String(o.label || T('thAllTitle')).replace(/^🔥\s*/, '');
+    capGoldTitle(g, title, PAD, 70, 22, inner - 12);
+    g.fillStyle = '#b9a982'; g.font = '700 10px ' + FONT; g.textAlign = 'left';
+    const sub = T('thCountN', { n: o.total || rows.length }) + ' · ' + (o.sort === 'value' ? T('ssSortVal') : T('ssSortPct')) + (o.stamp ? ' · ' + o.stamp : '');
+    g.fillText(capEllipsis(g, sub, inner, 10, 700), PAD, 89);
+    g.strokeStyle = 'rgba(245,196,81,0.22)'; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(PAD, 97); g.lineTo(W - PAD, 97); g.stroke();
+    rows.forEach((r, i) => {
+      const yT = topH + i * ROW;
+      const pct = num(r.pct), dir = dirOf(pct);
+      if (i % 2 === 0) { capRound(g, PAD - 6, yT + 1, inner + 12, ROW - 2, 7); g.fillStyle = 'rgba(245,196,81,0.035)'; g.fill(); }
+      if (i < 3) {
+        g.beginPath(); g.arc(PAD + 9, yT + 21, 9.3, 0, Math.PI * 2);
+        g.fillStyle = i === 0 ? 'rgba(245,196,81,0.95)' : i === 1 ? 'rgba(211,214,222,0.9)' : 'rgba(201,140,84,0.9)'; g.fill();
+        g.fillStyle = '#1a1206'; g.font = '900 10.2px ' + FONT; g.textAlign = 'center';
+        g.fillText(String(i + 1), PAD + 9, yT + 24.5);
+      } else {
+        g.fillStyle = '#9a8b68'; g.font = '800 10.5px ' + FONT; g.textAlign = 'center';
+        g.fillText(String(i + 1), PAD + 9, yT + 24.5);
+      }
+      g.textAlign = 'left'; g.fillStyle = '#f6eedc'; g.font = '800 12.5px ' + FONT;
+      g.fillText(capEllipsis(g, String(r.name || ''), inner - 24 - 10, 12.5, 800), PAD + 24, yT + 17);
+      const ld = (Array.isArray(r.leaders) ? r.leaders : []).map((x) => x.name + ' ' + fmtPct(num(x.pct))).join(' · ');
+      const up = isNum(num(r.up)) ? num(r.up) : 0, dn = isNum(num(r.dn)) ? num(r.dn) : 0;
+      const meta = T('ssUpDn', { u: up, d: dn }) + (ld ? ' · ' + T('thLeadersH') + ' ' + ld : '');
+      g.fillStyle = '#8a7a57'; g.font = '700 8.8px ' + FONT;
+      g.fillText(capEllipsis(g, meta, inner - 24 - 76, 8.8, 700), PAD + 24, yT + 32);
+      g.textAlign = 'right'; g.fillStyle = dir === 'up' ? CAP_UP : dir === 'down' ? CAP_DOWN : '#98a3b6';
+      g.font = '850 13px ' + FONT;
+      g.fillText(fmtPct(pct), W - PAD, yT + 19);
+      g.fillStyle = '#b9a982'; g.font = '700 9.2px ' + FONT;
+      g.fillText(capEllipsis(g, thValTxt(num(r.value)), 74, 9.2, 700), W - PAD, yT + 33);
+      g.textAlign = 'left';
+    });
+    capFooter(g, W, PAD, H - 22);
+    const name = 'market-live-themes-' + kstYmdCompact() + '-' + kstHM().replace(':', '') + '.png';
+    const text = [title + (o.stamp ? ' · ' + o.stamp : '') + ' · ' + T('thCountN', { n: o.total || rows.length })]
+      .concat(rows.slice(0, 6).map((r, i) => (i + 1) + '. ' + r.name + ' ' + fmtPct(num(r.pct)) + ' · ' + thValTxt(num(r.value))))
+      .concat(['— ' + T('brand') + ' · marketlive.kr']).join('\n');
+    return { cv, name, text };
+  }
+  function stocksCardCanvas(o) {
+    const rows = (o.items || []).slice(0, 10);
+    if (!rows.length) return null;
+    const withReason = !!o.withReason;
+    const W = 432, PAD = 22, inner = W - PAD * 2, ROW = withReason ? 46 : 34;
+    const topH = 104, H = topH + rows.length * ROW + 50;
+    const { cv, g } = capBase(W, H);
+    capBrandRow(g, W, PAD, 36, kstStamp(Date.now()));
+    capGoldTitle(g, String(o.title || ''), PAD, 70, 21, inner - 12);
+    g.fillStyle = '#b9a982'; g.font = '700 10px ' + FONT; g.textAlign = 'left';
+    g.fillText(capEllipsis(g, String(o.sub || ''), inner, 10, 700), PAD, 89);
+    g.strokeStyle = 'rgba(245,196,81,0.22)'; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(PAD, 97); g.lineTo(W - PAD, 97); g.stroke();
+    rows.forEach((r, i) => {
+      const yT = topH + i * ROW;
+      const pct = num(r.pct), dir = dirOf(pct);
+      if (i % 2 === 0) { capRound(g, PAD - 6, yT + 1, inner + 12, ROW - 2, 7); g.fillStyle = 'rgba(245,196,81,0.035)'; g.fill(); }
+      if (i < 3) {
+        g.beginPath(); g.arc(PAD + 9, yT + 16, 8.6, 0, Math.PI * 2);
+        g.fillStyle = i === 0 ? 'rgba(245,196,81,0.95)' : i === 1 ? 'rgba(211,214,222,0.9)' : 'rgba(201,140,84,0.9)'; g.fill();
+        g.fillStyle = '#1a1206'; g.font = '900 9.6px ' + FONT; g.textAlign = 'center';
+        g.fillText(String(i + 1), PAD + 9, yT + 19.3);
+      } else {
+        g.fillStyle = '#9a8b68'; g.font = '800 10px ' + FONT; g.textAlign = 'center';
+        g.fillText(String(i + 1), PAD + 9, yT + 19.3);
+      }
+      g.textAlign = 'right'; g.fillStyle = dir === 'up' ? CAP_UP : dir === 'down' ? CAP_DOWN : '#98a3b6';
+      g.font = '850 12px ' + FONT;
+      g.fillText(fmtPct(pct), W - PAD, yT + 16);
+      g.fillStyle = '#e9dec2'; g.font = '750 10.2px ' + FONT;
+      const pxW = (W - PAD - 58) - (PAD + 22 + 104);
+      g.fillText(capEllipsis(g, o.fmtPrice ? o.fmtPrice(num(r.price)) : (isNum(num(r.price)) ? money(num(r.price), Math.abs(num(r.price)) >= 1000 ? 0 : 2) : '–'), Math.max(30, pxW), 10.2, 750), W - PAD - 58, yT + 16);
+      g.fillStyle = '#b9a982'; g.font = '700 9.2px ' + FONT;
+      g.fillText(capEllipsis(g, o.fmtValue ? o.fmtValue(num(r.value)) : thValTxt(num(r.value)), 62, 9.2, 700), W - PAD, yT + 30);
+      const subT = [r.code, r.ex].filter(Boolean).join(' · ');
+      g.font = '700 8.4px ' + FONT;
+      const subW = subT ? Math.min(86, g.measureText(subT).width + 5) : 0;
+      const maxN = inner - 22 - 104 - subW;
+      g.textAlign = 'left'; g.fillStyle = '#f6eedc'; g.font = '800 12px ' + FONT;
+      const nmTxt = capEllipsis(g, String(r.name || ''), Math.max(50, maxN), 12, 800);
+      g.fillText(nmTxt, PAD + 22, yT + 16);
+      if (subT) {
+        const nw = g.measureText(nmTxt).width;
+        g.fillStyle = '#8a7a57'; g.font = '700 8.4px ' + FONT;
+        g.fillText(capEllipsis(g, subT, Math.max(24, subW - 5), 8.4, 700), PAD + 22 + nw + 5, yT + 16);
+      }
+      if (withReason) {
+        const rs = String(r.reason || '').trim() || '–';
+        g.fillStyle = '#9a8b68'; g.font = '600 8.8px ' + FONT;
+        g.fillText(capEllipsis(g, rs, inner - 22 - 78, 8.8, 600), PAD + 22, yT + 32);
+      }
+    });
+    capFooter(g, W, PAD, H - 22);
+    const name = 'market-live-' + (o.key || 'stocks') + '-' + kstYmdCompact() + '-' + kstHM().replace(':', '') + '.png';
+    const text = [String(o.title || '') + ' · ' + String(o.sub || '')]
+      .concat(rows.slice(0, 6).map((r, i) => (i + 1) + '. ' + r.name + ' ' + fmtPct(num(r.pct)) + (r.reason ? ' — ' + String(r.reason).slice(0, 40) : '')))
+      .concat(['— ' + T('brand') + ' · marketlive.kr']).join('\n');
+    return { cv, name, text };
+  }
   function openSectorStocks(mkt, sec) {
     mkt = mkt === 'us' ? 'us' : 'kr';
     sec = sec || {};
@@ -4401,6 +4540,24 @@ window.__ML_SVG = function (name, cls, size) {
     let items = [];
     let seq = 0;
     let alive = true;
+    /* v4.12.41 · ⛶ 전체화면 + 📷 캡처 (섹터 관련주 전체) */
+    modalFsToggle(m);
+    const ssxCap = modalHeadBtn(m, 'w480-ssx-cap', 'cam', T('ssCapStocksAria'));
+    if (ssxCap) ssxCap.addEventListener('click', () => {
+      if (!items.length) { toast(T('ssStocksEmpty')); return; }
+      const arr = items.slice().sort((a, b) => (sort === 'value'
+        ? (valOf(b) - valOf(a)) || (pctOf(b) - pctOf(a))
+        : (pctOf(b) - pctOf(a)) || (valOf(b) - valOf(a))));
+      const out = stocksCardCanvas({
+        title: '🏭 ' + sName + ' 관련주',
+        sub: fmtPct(num(sec.pct)) + ' · ' + T('ssStocksVal') + ' ' + sectorValTxt(mkt, num(sec.value)) + ' · ' + T('ssStocksCount', { n: arr.length }),
+        items: arr, withReason: false, key: 'sector-' + (mkt === 'us' ? 'us' : 'kr') + '-' + code,
+        fmtPrice: (v) => mkt === 'us' ? ('$' + fmt(v, 2)) : money(v, Math.abs(v) >= 1000 ? 0 : 2),
+        fmtValue: (v) => sectorValTxt(mkt, v),
+      });
+      if (!out) { toast(T('ssStocksEmpty')); return; }
+      openWidgetCap(out.cv, out.name, out.text);
+    });
     function pctOf(r) { return isNum(r.pct) ? r.pct : -1e9; }
     function valOf(r) { return isNum(r.value) ? r.value : -1; }
     function syncSort() {
@@ -4928,6 +5085,23 @@ window.__ML_SVG = function (name, cls, size) {
     let items = [];
     let seq = 0;
     let alive = true;
+    /* v4.12.41 · ⛶ 전체화면 + 📷 캡처 (테마 관련주 전체 + 편입 사유 1줄) */
+    modalFsToggle(m);
+    const thxCap = modalHeadBtn(m, 'w480-thx-cap', 'cam', T('thCapStocksAria'));
+    if (thxCap) thxCap.addEventListener('click', () => {
+      if (!items.length) { toast(T('thStocksEmpty')); return; }
+      const arr = items.slice().sort((a, b) => (sort === 'value'
+        ? (valOf(b) - valOf(a)) || (pctOf(b) - pctOf(a))
+        : (pctOf(b) - pctOf(a)) || (valOf(b) - valOf(a))));
+      const up = arr.filter((x) => num(x.pct) > 0).length, dn = arr.filter((x) => num(x.pct) < 0).length;
+      const out = stocksCardCanvas({
+        title: '🔥 ' + tName + ' 관련주',
+        sub: fmtPct(thPct) + ' · ' + T('ssStocksVal') + ' ' + thValTxt(thVal) + ' · ' + T('ssStocksCount', { n: arr.length }) + ' · ' + T('ssUpDn', { u: up, d: dn }),
+        items: arr, withReason: true, key: 'theme-' + no,
+      });
+      if (!out) { toast(T('thStocksEmpty')); return; }
+      openWidgetCap(out.cv, out.name, out.text);
+    });
     function pctOf(r) { return isNum(num(r.pct)) ? num(r.pct) : -1e9; }
     function valOf(r) { return isNum(num(r.value)) ? num(r.value) : -1; }
     function syncSort() {
@@ -5255,7 +5429,11 @@ window.__ML_SVG = function (name, cls, size) {
       modeBtns.forEach((b) => { const on = b.getAttribute('data-v') === mode; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
       indBox.hidden = mode !== 'ind';
       thBox.hidden = mode !== 'theme';
-      if (ssCapBtn) ssCapBtn.hidden = mode === 'theme';
+      if (ssCapBtn) {
+        ssCapBtn.hidden = false;
+        const lb = mode === 'theme' ? T('thCapAria') : T('ssCapAria');
+        ssCapBtn.setAttribute('aria-label', lb); ssCapBtn.title = lb;
+      }
     }
     modeBtns.forEach((b) => b.addEventListener('click', () => {
       const v = b.getAttribute('data-v') === 'theme' ? 'theme' : 'ind';
@@ -5301,9 +5479,20 @@ window.__ML_SVG = function (name, cls, size) {
     root.querySelector('.w480-mini').addEventListener('click', () => { if (mode === 'theme') loadThemes(true); else load(true); });
     /* v4.12.28 · 📷 섹터별 강도 캡처 — 등락률순(상승 10·하락 10) + 거래대금순 TOP 10 2열 한 장 통합(현재 시장만) */
     if (ssCapBtn) ssCapBtn.addEventListener('click', async () => {
-      if (mode !== 'ind') return;
-      if (!curData || !curData.items || !curData.items.length) { toast(T('ssEmpty')); return; }
       if (ssCapBtn.dataset.busy) return;
+      /* v4.12.41 · 🔥 테마 모드 — 현재 칩·검색·정렬 결과 상위 12개 테마 카드 */
+      if (mode === 'theme') {
+        if (!thAll.length) { toast(T('thEmpty')); return; }
+        const tarr = thApply(thAll, thCat, thQ, thSort);
+        if (!tarr.length) { toast(T('thSearchEmpty')); return; }
+        const qTxt = thQ.trim();
+        const label = qTxt ? T('thSearchRes', { q: qTxt, n: tarr.length }) : thChipLabel(thCat, thCounts(thAll));
+        const tout = themeListCardCanvas({ label, items: tarr, sort: thSort, total: tarr.length, stamp: thStamp(thAsOf) });
+        if (!tout) { toast(T('thEmpty')); return; }
+        openWidgetCap(tout.cv, tout.name, tout.text);
+        return;
+      }
+      if (!curData || !curData.items || !curData.items.length) { toast(T('ssEmpty')); return; }
       ssCapBtn.dataset.busy = '1';
       const cm = mkt, cs = sort, cd = curData;
       try {

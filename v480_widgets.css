@@ -2845,3 +2845,12 @@ html.w480-pr-fslock .w480-luna-panel{ max-width:480px; border-radius:16px; borde
 /* flex 자식 고정 — 스크롤 목록(.w480-thx-list/.w480-rk100-list)만 줄어들게 (헤더·칩·검색·정렬 잘림 방지) */
 .w480-thx-hd, .w480-thx > .w480-rk100-cols, .w480-thx-note,
 .w480-th100-cats, .w480-th100-q, .w480-th100-top, .w480-th100 > .w480-rk100-cols, .w480-th100-note{ flex:0 0 auto; }
+
+/* ══ v4.12.41 · ⛶ 관련주 모달 전체화면 토글(넓은 화면 전용) + 모달 헤더 도구 버튼 ══ */
+.w480-modal-hd .w480-fsbtn{ display:none; margin-left:auto; }
+.w480-modal-hd .w480-fsbtn + .w480-ai-cap{ margin-left:2px; }
+@media (min-width:561px){
+  .w480-modal-hd .w480-fsbtn{ display:inline-flex; }
+  .w480-rk100-wrap.fs{ padding:0; }
+  .w480-rk100-wrap.fs .w480-modal{ max-width:none; width:100vw; height:100dvh; max-height:100dvh; border-radius:0; border-left:0; border-right:0; }
+}

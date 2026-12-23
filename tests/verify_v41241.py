@@ -112,6 +112,18 @@ def static_checks():
           and os.path.getsize(os.path.join(bk, "luna-lotto-cutout.mp4")) < 1600000 and os.path.getsize(os.path.join(bk, "leo-lotto-cutout.mp4")) < 1600000,
           f"santa luna {os.path.getsize(os.path.join(ROOT, 'assets', 'luna-lotto-cutout.mp4'))} · leo {os.path.getsize(os.path.join(ROOT, 'assets', 'leo-lotto-cutout.mp4'))}")
     app = read("app.js"); w480 = read("v480_widgets.js"); r483 = read("v483_report.js"); sw = read("sw.js"); wk = read("worker/index.js"); css = read("v480_widgets.css")
+    ap = read("app.js"); v4 = read("v480_widgets.js"); v4c = read("v480_widgets.css"); stc = read("styles.css")
+    check("📷 캡처 버튼 누락분 보강 — 홈 공매도 TOP 5 · 시장 공매도 상위 30 · 수급주체별 상위 · 종목 상세 공매도 현황 · 테마 목록 · 테마/섹터 관련주 모달",
+          all(x in idx for x in ('data-minicap="short"', 'aria-label="공매도 상위 TOP 5 캡처"'))
+          and all(x in ap for x in ('data-trcap="shortTab"', 'data-trcap="flowTab"', 'data-trcap="stockShort"', 'function capShortHomeImage(', 'function capShortTabImage(', 'function capFlowTabImage(', 'function capStockShortImage(', 'function bindTrCapBtns('))
+          and all(x in v4 for x in ('function themeListCardCanvas(', 'function stocksCardCanvas(', 'w480-thx-cap', 'w480-ssx-cap', "if (mode === 'theme') {", 'function modalHeadBtn(', 'function modalFsToggle(')))
+    check("⛶ 전체화면 — 테마/섹터 관련주 모달 전용(슬림 헤더 버튼 · 561px↑ 노출) · 뒤로가기 전체화면 먼저 해제",
+          '.w480-rk100-wrap.fs .w480-modal' in v4c and '.w480-modal-hd .w480-fsbtn' in v4c and "wm.classList.contains('fs')" in ap and 'w480-fsbtn' in ap)
+    check("공매도 상위 30 게이지 절대 스케일(0~100%) · 3단 색 · 범례 · 정렬 3종(대금순 기본|비중순|거래량순)",
+          "sort: 'amt'" in ap and 'function shortSortLabel(' in ap and 'function shortBarCol(' in ap
+          and 'Math.max(0, Math.min(100, rl))' in ap and 'sh-bar-abs' in ap and '총 거래량 대비 공매도 비중' in ap
+          and all(('data-shsort="%s"' % k) in ap for k in ('amt', 'ratio', 'vol'))
+          and '.sh-bar i.lv-hi' in stc and '.sh-legend' in stc)
     check("app.js VERSION v4.12.41 · 도움말 sectorStrength에 테마 안내", "const VERSION = 'v4.12.41';" in app and "네이버 금융 테마 264개" in app)
     check("v480_widgets VERSION 4.12.41 · NOTICE_LATEST 4.12.41 · 공지 4개국어 항목",
           "const VERSION = '4.12.41';" in w480 and "const NOTICE_LATEST = '4.12.41';" in w480 and 'ver: "v4.12.41"' in w480 and all(k in w480[w480.index('ver: "v4.12.41"'):w480.index('ver: "v4.12.41"') + 3000] for k in ("테마", "themes", "主题", "テーマ")))
@@ -243,6 +255,22 @@ async def scroll_main_to(pg, sel, tries=8):
             return y2
 
 
+async def cap_wait(pg, tries=24):
+    st = {}
+    for _ in range(tries):
+        st = await pg.evaluate("""() => { const m = document.getElementById('capModal'); const img = m ? m.querySelector('img') : null;
+            return { open: !!(m && !m.hidden), src: img ? String(img.src || '').slice(0, 22) : '', tw: img ? img.naturalWidth : 0, th: img ? img.naturalHeight : 0 }; }""")
+        if st.get("open") and st.get("src", "").startswith("data:image/png"):
+            return st
+        await pg.wait_for_timeout(250)
+    return st
+
+
+async def cap_close(pg):
+    await pg.evaluate("() => { try { closeCapModal(); } catch (_) {} }")
+    await pg.wait_for_timeout(200)
+
+
 def attach_err(pg):
     errs, bad = [], []
 
@@ -308,6 +336,12 @@ async def flow_browser(p, base, tag, live):
     check(f"[{tag}] 테마 기준 시각·출처 각주 + '전체 264개 테마 보기 →'",
           "네이버 금융" in th["note"] and "기준" in th["note"] and "264" in th["more"], f"{th['note']} / {th['more']}")
     await pg.screenshot(path=os.path.join(OUT, f"v41241-{tag}-themes-top.png"))
+    # v4.12.41 · 🔥 테마 목록 📷 캡처 (테마 모드에서도 캡처 버튼 유지)
+    await pg.click("#ssCapBtn")
+    tc0 = await cap_wait(pg)
+    check(f"[{tag}] 🔥 테마 목록 📷 캡처 — 캡처 모달 + PNG (테마 모드에서도 버튼 유지)", tc0["open"] and tc0["tw"] >= 1000, tc0)
+    await pg.screenshot(path=os.path.join(OUT, f"v41241-{tag}-cap-theme-list.png"))
+    await cap_close(pg)
     # 카테고리 칩 + 인기 20 테마 20행이 한 장에 — 390×2000 세로 캡처 (themes-list)
     await pg.set_viewport_size({"width": 390, "height": 2000})
     await pg.wait_for_timeout(500)
@@ -389,6 +423,15 @@ async def flow_browser(p, base, tag, live):
           md["first"][:160])
     check(f"[{tag}] 모달 기본 등락률 내림차순", all(md["pcts"][i] >= md["pcts"][i + 1] for i in range(len(md["pcts"]) - 1)), md["pcts"][:6])
     await pg.screenshot(path=os.path.join(OUT, f"v41241-{tag}-theme-stocks.png"))
+    # v4.12.41 · 모달 헤더 📷 캡처 · ⛶ 전체화면 버튼(모바일 숨김) + 캡처
+    thtools = await pg.evaluate("""() => { const w = document.querySelector('.w480-modal-wrap'); const cap = w.querySelector('.w480-thx-cap'); const fs = w.querySelector('.w480-fsbtn');
+        return { cap: !!cap, fs: !!fs, fsDisp: fs ? getComputedStyle(fs).display : '', capDisp: cap ? getComputedStyle(cap).display : '' }; }""")
+    check(f"[{tag}] 테마 관련주 모달 헤더 — 📷 캡처 버튼 · ⛶ 전체화면 버튼(모바일 390px 숨김)", thtools["cap"] and thtools["fs"] and thtools["fsDisp"] == "none" and thtools["capDisp"] != "none", thtools)
+    await pg.click(".w480-thx-cap")
+    tc1 = await cap_wait(pg)
+    check(f"[{tag}] 🔥 테마 관련주 모달 📷 캡처 — 캡처 모달 + PNG (편입 사유 카드)", tc1["open"] and tc1["tw"] >= 1000, tc1)
+    await pg.screenshot(path=os.path.join(OUT, f"v41241-{tag}-cap-theme-stocks.png"))
+    await cap_close(pg)
     # 거래대금순 토글
     await pg.click('.w480-thx-sort [data-tx="value"]')
     await pg.wait_for_timeout(500)
@@ -449,26 +492,80 @@ async def flow_browser(p, base, tag, live):
     await pg.wait_for_timeout(600)
     back = await pg.evaluate("""() => ({ rows: document.querySelectorAll('.w480-ss-list .w480-ss-item').length, indHidden: document.querySelector('.w480-ss-ind')?.hidden,
         thHidden: document.querySelector('.w480-ss-th')?.hidden, capHidden: document.querySelector('#ssCapBtn')?.hidden, on: document.querySelector('.w480-ss-mode .on')?.dataset.v })""")
-    check(f"[{tag}] 업종 탭 복귀 — 업종 10행 · 테마 숨김 · 캡처 버튼 복귀", back["rows"] == 10 and back["indHidden"] is False and back["thHidden"] is True and back["capHidden"] is False and back["on"] == "ind", back)
+    check(f"[{tag}] 업종 탭 복귀 — 업종 10행 · 테마 숨김 · 캡처 버튼 유지", back["rows"] == 10 and back["indHidden"] is False and back["thHidden"] is True and back["capHidden"] is False and back["on"] == "ind", back)
     await pg.click(".w480-ss-list .w480-ss-row")
     ok_sec = await wait_for(pg, "document.querySelectorAll('.w480-ssx-list .w480-ssx-row').length >= 3", tries=30, gap=500)
     await pg.wait_for_timeout(500)
     secm = await pg.evaluate("() => ({ title: document.querySelector('.w480-modal-hd b')?.textContent || '', n: document.querySelectorAll('.w480-ssx-row').length })")
     check(f"[{tag}] 회귀: 섹터 행 클릭 → 기존 '섹터 관련주 전체' 모달 정상 ({secm['n']}종목)", bool(ok_sec) and "관련주 전체" in secm["title"] and secm["n"] >= 3, secm)
+    sct = await pg.evaluate("() => { const w = document.querySelector('.w480-modal-wrap'); return { cap: !!w.querySelector('.w480-ssx-cap'), fs: !!w.querySelector('.w480-fsbtn') }; }")
+    await pg.click(".w480-ssx-cap")
+    tc2 = await cap_wait(pg)
+    check(f"[{tag}] 🏭 섹터 관련주 모달 — 📷 캡처 · ⛶ 전체화면 버튼 + 캡처 모달 + PNG", sct["cap"] and sct["fs"] and tc2["open"] and tc2["tw"] >= 1000, tc2)
+    await pg.screenshot(path=os.path.join(OUT, f"v41241-{tag}-cap-sector-stocks.png"))
+    await cap_close(pg)
     await pg.evaluate("document.querySelector('.w480-modal-x')?.click()")
     await pg.wait_for_timeout(350)
 
-    # ── 6) v4.12.40 회귀 — 공매도 TOP 5 · 시장 탭 공매도/수급 ──
+    # ── 6) v4.12.40 회귀 + 📷 캡처 · 게이지 절대 스케일 · 정렬 3종 ──
     ok_sh = await wait_for(pg, "document.querySelectorAll('#hShort .hrow').length >= 5", tries=30, gap=500)
     shn = await pg.evaluate("() => document.querySelectorAll('#hShort .hrow').length")
-    check(f"[{tag}] 회귀(v4.12.40): 홈 📉 공매도 상위 TOP 5 — 5행 유지", bool(ok_sh) and shn == 5, f"{shn}행")
+    shdate = await pg.evaluate("() => document.querySelector('#hShortDate')?.textContent || ''")
+    check(f"[{tag}] 회귀(v4.12.40): 홈 📉 공매도 상위 TOP 5 — 5행 · 정렬 라벨 대금순", bool(ok_sh) and shn == 5 and "대금순" in shdate, f"{shn}행 · {shdate}")
+    await pg.click('#hShortSec [data-minicap="short"]')
+    tc3 = await cap_wait(pg)
+    check(f"[{tag}] 📷 홈 공매도 TOP 5 캡처 (신규) — 캡처 모달 + PNG", tc3["open"] and tc3["tw"] >= 1000, tc3)
+    await pg.screenshot(path=os.path.join(OUT, f"v41241-{tag}-cap-short-home.png"))
+    await cap_close(pg)
     await pg.evaluate("selectTab('short')")
     ok_s30 = await wait_for(pg, "document.querySelectorAll('#shList .shrow').length >= 10", tries=30, gap=500)
+    await pg.wait_for_timeout(400)
     n30 = await pg.evaluate("() => document.querySelectorAll('#shList .shrow').length")
+    gs = await pg.evaluate("""() => { const rows = [...document.querySelectorAll('#shList .shrow')].slice(0, 30);
+        const pcts = rows.map((r) => parseFloat(r.querySelector('.sh-pct').textContent));
+        const ws = rows.map((r) => parseFloat(r.querySelector('.sh-bar i').style.width));
+        const colorOk = rows.every((r, i) => { const v = pcts[i]; const want = v >= 20 ? 'lv-hi' : v >= 10 ? 'lv-mid' : 'lv-lo';
+          return (r.querySelector('.sh-bar i').className || '').includes(want) && (r.querySelector('.sh-pct').className || '').includes(want); });
+        const sorts = [...document.querySelectorAll('#shSec [data-shsort]')].map((b) => b.getAttribute('data-shsort') + ':' + (b.classList.contains('on') ? '1' : '0') + ':' + b.innerText.trim());
+        const leg = (document.querySelector('#shSec .sh-legend') || {}).innerText || '';
+        return { n: rows.length, maxPct: Math.max(...pcts), maxW: Math.max(...ws), absOk: rows.every((r, i) => Math.abs(ws[i] - Math.min(100, Math.max(0, pcts[i]))) < 0.11), colorOk, sorts, leg }; }""")
+    check(f"[{tag}] 📉 공매도 상위 30 게이지 절대 스케일(0~100%) — 막대 폭 == 비중% 그대로 · 최대 {gs['maxPct']}% → {gs['maxW']}%",
+          bool(ok_s30) and n30 == 30 and gs["absOk"] and gs["maxW"] == gs["maxPct"] and gs["maxPct"] < 100, f"{gs['maxPct']} → {gs['maxW']}")
+    check(f"[{tag}] 게이지 3단 색(<10% 파랑·10~20% 골드·20%↑ 빨강) + 범례 '총 거래량 대비 공매도 비중'", gs["colorOk"] and "총 거래량 대비 공매도 비중" in gs["leg"], gs["leg"][:90])
+    check(f"[{tag}] 정렬 3종 대금순(기본)|비중순|거래량순", gs["sorts"] == ["amt:1:대금순", "ratio:0:비중순", "vol:0:거래량순"], gs["sorts"])
+    await pg.screenshot(path=os.path.join(OUT, f"v41241-{tag}-short-tab.png"))
+    await pg.click('#shSec [data-trcap="shortTab"]')
+    tc4 = await cap_wait(pg)
+    check(f"[{tag}] 📷 시장 공매도 상위 30 캡처 — 캡처 모달 + PNG", tc4["open"] and tc4["tw"] >= 1000, tc4)
+    await pg.screenshot(path=os.path.join(OUT, f"v41241-{tag}-cap-short-tab.png"))
+    await cap_close(pg)
+    await pg.click('#shSec [data-shsort="ratio"]')
+    await pg.wait_for_timeout(400)
+    gr = await pg.evaluate("""() => { const rows = [...document.querySelectorAll('#shList .shrow')]; const p2 = rows.map((r) => parseFloat(r.querySelector('.sh-pct').textContent));
+        return { sorted: p2.every((v, i) => i === 0 || p2[i - 1] >= v - 1e-9), on: document.querySelector('#shSec [data-shsort].on')?.dataset.shsort }; }""")
+    check(f"[{tag}] 비중순 전환 — 내림차순 정렬", gr["sorted"] and gr["on"] == "ratio", gr)
+    await pg.click('#shSec [data-shsort="amt"]')
+    await pg.wait_for_timeout(300)
+    # 종목 상세 📉 공매도 현황 📷 캡처
+    await pg.click("#shList .shrow")
+    ok_dsh = await wait_for(pg, "!!document.querySelector('#dShortSec [data-trcap=\"stockShort\"]')", tries=30, gap=500)
+    await pg.wait_for_timeout(500)
+    await pg.click('#dShortSec [data-trcap="stockShort"]')
+    tc5 = await cap_wait(pg)
+    check(f"[{tag}] 📷 종목 상세 공매도 현황 캡처 — 캡처 모달 + PNG", bool(ok_dsh) and tc5["open"] and tc5["tw"] >= 1000, tc5)
+    await pg.screenshot(path=os.path.join(OUT, f"v41241-{tag}-cap-stock-short.png"))
+    await cap_close(pg)
+    await pg.evaluate("() => { try { closeSheet(); } catch (_) {} }")
+    await pg.wait_for_timeout(350)
     await pg.evaluate("selectTab('flow')")
     ok_fl = await wait_for(pg, "document.querySelectorAll('#flList .shrow').length >= 10", tries=30, gap=500)
     nf = await pg.evaluate("() => document.querySelectorAll('#flList .shrow').length")
-    check(f"[{tag}] 회귀(v4.12.40): 시장 탭 공매도 상위 30({n30}행) · 수급주체별 상위({nf}행) 정상", bool(ok_s30) and n30 == 30 and bool(ok_fl) and nf >= 10, f"short {n30} · flow {nf}")
+    check(f"[{tag}] 회귀(v4.12.40): 수급주체별 상위({nf}행) 정상", bool(ok_fl) and nf >= 10, f"{nf}행")
+    await pg.click('#flSec [data-trcap="flowTab"]')
+    tc6 = await cap_wait(pg)
+    check(f"[{tag}] 📷 수급주체별 상위 캡처 — 캡처 모달 + PNG", tc6["open"] and tc6["tw"] >= 1000, tc6)
+    await pg.screenshot(path=os.path.join(OUT, f"v41241-{tag}-cap-flow-tab.png"))
+    await cap_close(pg)
     await pg.evaluate("setNav('home')")
     await pg.wait_for_timeout(600)
 
@@ -546,6 +643,25 @@ async def flow_browser(p, base, tag, live):
         rs: document.querySelectorAll('.w480-thx-rs').length, w: Math.round(document.querySelector('.w480-modal')?.getBoundingClientRect().width || 0) })""")
     check(f"[{tag}] PC 테마 상세 모달 — {pcm['n']}종목 · 사유 {pcm['rs']}개 · 모달 폭 {pcm['w']}px", bool(ok_pcm) and pcm["rs"] == pcm["n"] and pcm["w"] >= 600 and pcm["w"] <= 720, pcm)
     await pg2.screenshot(path=os.path.join(OUT, f"v41241-{tag}-pc-theme-stocks.png"))
+    # v4.12.41 · ⛶ 전체화면 토글 (테마 관련주 모달 — PC 561px↑ 노출)
+    pfs = await pg2.evaluate("""() => { const w = document.querySelector('.w480-modal-wrap'); const b = w.querySelector('.w480-fsbtn'); const m = w.querySelector('.w480-modal').getBoundingClientRect();
+        return { disp: b ? getComputedStyle(b).display : '', mw: Math.round(m.width), mh: Math.round(m.height) }; }""")
+    check(f"[{tag}] PC ⛶ 전체화면 버튼 노출(visible) · 기본 모달 폭 {pfs['mw']}px(<=720)", pfs["disp"] != "none" and 600 <= pfs["mw"] <= 722, pfs)
+    await pg2.click(".w480-fsbtn")
+    await pg2.wait_for_timeout(500)
+    pfs2 = await pg2.evaluate("""() => { const w = document.querySelector('.w480-modal-wrap'); const m = w.querySelector('.w480-modal').getBoundingClientRect(); const b = w.querySelector('.w480-fsbtn');
+        return { fs: w.classList.contains('fs'), mw: Math.round(m.width), mh: Math.round(m.height), mx: Math.round(m.x), my: Math.round(m.y), pressed: b.getAttribute('aria-pressed'), ov: document.documentElement.scrollWidth - document.documentElement.clientWidth }; }""")
+    check(f"[{tag}] ⛶ 전체화면 토글 — 모달 1280×800 꽉 채움 · aria-pressed=true · 넘침 0", pfs2["fs"] and pfs2["mw"] == 1280 and pfs2["mh"] == 800 and pfs2["mx"] == 0 and pfs2["my"] == 0 and pfs2["pressed"] == "true" and pfs2["ov"] <= 0, pfs2)
+    await pg2.screenshot(path=os.path.join(OUT, f"v41241-{tag}-pc-fs-modal.png"))
+    pback1 = await pg2.evaluate("() => { const r = closeTopOverlay(); const w = document.querySelector('.w480-modal-wrap'); return { r, still: !!w, fs: w ? w.classList.contains('fs') : null }; }")
+    check(f"[{tag}] 뒤로가기 1번 — 전체화면만 해제(모달 유지)", pback1["r"] and pback1["still"] and pback1["fs"] is False, pback1)
+    pback2 = await pg2.evaluate("() => { const r = closeTopOverlay(); return { r, gone: !document.querySelector('.w480-modal-wrap') }; }")
+    check(f"[{tag}] 뒤로가기 2번 — 모달 닫힘", pback2["r"] and pback2["gone"], pback2)
+    # PC 테마 목록 📷 캡처
+    await pg2.click("#ssCapBtn")
+    tc7 = await cap_wait(pg2)
+    check(f"[{tag}] PC 🔥 테마 목록 📷 캡처 — 캡처 모달 + PNG", tc7["open"] and tc7["tw"] >= 1000, tc7)
+    await cap_close(pg2)
     check(f"[{tag}] PC JS 페이지 예외 0", len(errs2) == 0, errs2[:4])
     check(f"[{tag}] PC 자사/워커 4xx·5xx 0", len(bad2) == 0, bad2[:6])
     await ctx2.close()
