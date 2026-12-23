@@ -283,10 +283,11 @@
   };
   function contractMonth(m, y) {
     if (!m) return { label: '', title: '' };
-    if (cur === 'en') return { label: MON.en[m - 1] || String(m), title: `${MON.en[m - 1] || m} ${y || ''}`.trim() };
-    if (cur === 'zh') return { label: `${m}月`, title: `${y || ''}年 ${m}月`.trim() };
-    if (cur === 'ja') return { label: `${m}月限`, title: `${y || ''}年${m}月限` };
-    return { label: `${m}월물`, title: `${y || ''}년 ${m}월물`.trim() };
+    /* v4.12.43 · 계약 연도까지 화면 표기(예: 2027년 1월물) — 연도가 툴팁에만 있던 것 */
+    if (cur === 'en') return { label: `${y ? y + ' ' : ''}${MON.en[m - 1] || String(m)}`, title: `${MON.en[m - 1] || m} ${y || ''}`.trim() };
+    if (cur === 'zh') return { label: `${y || ''}年${m}月`.trim(), title: `${y || ''}年 ${m}月`.trim() };
+    if (cur === 'ja') return { label: `${y ? y + '年' : ''}${m}月限`, title: `${y || ''}年${m}月限` };
+    return { label: `${y ? y + '년 ' : ''}${m}월물`, title: `${y || ''}년 ${m}월물`.trim() };
   }
   const TF_LABEL = {
     ko: { '1m': '1분', '3m': '3분', '5m': '5분', '15m': '15분', '30m': '30분', '60m': '60분', '120m': '120분', '240m': '240분', D: '일봉', W: '주봉', MO: '월봉', Y: '년봉' },

@@ -82,7 +82,7 @@ window.__ML_SVG = function (name, cls, size) {
 (function () {
   'use strict';
 
-  const VERSION = '4.12.42';
+  const VERSION = '4.12.43';
   /* v4.12.42b · 에셋(루나·레오 영상/포스터 등) URL 캐시버스팅 — 키잉 수정본을 Cloudflare 4시간 캐시 밖으로 */
   const ASSET_V = '4.12.42b';
   const ICO = (n, c, s) => window.__ML_SVG(n, c, s);
@@ -1783,7 +1783,12 @@ window.__ML_SVG = function (name, cls, size) {
     const d = Array.isArray(q) ? q[0] : null;
     if (!d) throw new Error('CNBC 응답 없음');
     const p = num(d.last);
-    const prev = num(d.previous_day_closing);
+    const cRaw = String(d.change == null ? '' : d.change);
+    const chg = /unch/i.test(cRaw) ? 0 : num(cRaw);
+    const prevD = num(d.previous_day_closing);
+    /* v4.12.43 · 앱(app.js)·환율 탭과 같은 전일 종가 기준 — CNBC previous_day_closing 은 어긋날 때가 있어
+       등락폭(last − change)으로 역산한다(원/달러 홈 vs 환율 화면 등락 반대 해소) */
+    const prev = (isNum(chg) && chg !== 0) ? p - chg : (prevD > 0 ? prevD : NaN);
     return { p, prev, pc: isNum(prev) && prev ? (p / prev - 1) * 100 : num(String(d.change_pct || '').replace('%', '')), src: 'CNBC' };
   }
   async function usdkrw() {

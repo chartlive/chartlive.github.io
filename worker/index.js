@@ -68,7 +68,7 @@ function kstParts() {
     date: d, mins: d.getUTCHours() * 60 + d.getUTCMinutes(),
   };
 }
-/* 야간선물(18:00~05:00) 여부 */
+/* 야간선물(18:00~06:00) 여부 */
 function nightNow() { const m = kstParts().mins; return m >= 1080 || m < 510; }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -2116,7 +2116,12 @@ async function krOvCloses() {
     rptNaverQuotes('stock', stocks).catch(() => []),
     rptNaverQuotes('index', ['KPI200']).catch(() => []),
   ]);
-  for (const a of stk.concat(idx)) if (a && a.code && a.p > 0) out[a.code] = { p: a.p, at: Date.now() };
+  for (const a of stk.concat(idx)) if (a && a.code && a.p > 0) {
+    /* v4.12.43 · 24H 등락 기준가 = 직전 거래일 종가(전일 종가) — 장중 현재가(a.p)를 기준가로 쓰면
+       라벨('종가=직전 종가 대비')과 계산이 어긋났다(삼성/SK 방향 반대). 전일 종가 = 현재가(a.p) − 등락(a.c). */
+    const pv = a.p - num(a.c);
+    out[a.code] = { p: pv > 0 ? pv : a.p, cur: a.p, at: Date.now() };
+  }
   try {
     const j = await krOvFetchJSON('https://query1.finance.yahoo.com/v8/finance/chart/EWY?range=1d&interval=1d&includePrePost=false', 9000);
     const meta = j && j.chart && j.chart.result && j.chart.result[0] && j.chart.result[0].meta;
@@ -5200,7 +5205,7 @@ function aiMarketClock() {
      거래 주간 ET 일 21:00 ~ 금 20:00 = KST 월 11:00 ~ 토 10:00(동절기), 정비 휴장 ET 월~금 20:00~21:00 = KST 화~토 10:00~11:00 */
   const us = usMarketPhase(ny);
   const usPhase = us.phase, usOpen = us.open, usSession = us.session;
-  /* 한국 야간선물: KST 평일 18:00~다음날 05:00 (futNightWindow 와 같은 기준) */
+  /* 한국 야간선물: KST 평일 18:00~다음날 06:00 (futNightWindow 와 같은 기준) */
   const nfOpen = !!futNightWindow(p).on;
   const nfPhase = nfOpen ? '장중' : '마감';
   const sig = p.ymd + Math.floor(p.mins / 60) + '|' + krPhase + '|' + usPhase + '|' + nfPhase;   // 정시 단위 캐시 분리
@@ -5211,7 +5216,7 @@ function aiMarketClock() {
     '- 국장(한국 정규장): ' + krPhase + ' · 평일 09:00~15:30 KST 만 장중, 그 외 시간·주말은 마감',
     '- 미장(나스닥·NYSE Arca·Cboe EDGX·MEMX·24X): 2026-12-07부터 주 5일 23시간 거래 — KST 월 11:00~토 10:00(동절기), 정비 휴장 KST 화~토 10:00~11:00, 정규장 09:30~16:00 ET는 그대로(동절기 KST 23:30~06:00). 24시간 거래가 아니다.',
     '- 지금 미장 상태: ' + usPhase + ' · 세션(ET): 오버나이트 20:00~04:00 / 프리마켓 04:00~09:30 / 정규장 09:30~16:00 / 애프터마켓 16:00~20:00',
-    '- 야간선물(한국): ' + nfPhase + ' · KST 평일 18:00~다음날 05:00 장중',
+    '- 야간선물(한국): ' + nfPhase + ' · KST 평일 18:00~다음날 06:00 장중',
   ].join('\n');
   return { kstDate, kstHM, nyDate, nyHM: ny.hm, krPhase, krOpen, usPhase, usOpen, usSession, nfPhase, nfOpen, sig, block };
 }
@@ -6627,6 +6632,8 @@ async function rptCollect(env, type, ymd) {
       if (it && /^\d{8}$/.test(String(it.d || ''))) flF = { d: it.d, p: it.p, f: it.f, o: it.o };
     } catch (_) {}
   }
+  /* v4.12.43 · KV 폴백까지 0이면 선물 수급을 내보내지 않는다(0억 보합 오표기 금지 — '신규 거래일 미집계') */
+  if (flF && (Math.abs(num(flF.p)) + Math.abs(num(flF.f)) + Math.abs(num(flF.o))) === 0) flF = null;
   /* v1.9.37 · P0-1 — 장전(국장 pre)에는 KRX 전일 종가와 NXT 프리마켓 현재가를 라벨 분리해 보여준다 */
   let nxtPre = null;
   if (type === 'pre' && marketPhase() === 'pre') {
@@ -6637,7 +6644,8 @@ async function rptCollect(env, type, ymd) {
   }
   const flow = {
     kospi: flowOf(flK), kosdaq: flowOf(flQ),
-    futures: flowOf(flF ? { ok: true, bizdate: flF.d, rows: [{ d: flF.d, p: flF.p, f: flF.f, o: flF.o }] } : null),
+    futures: (() => { const ff = flowOf(flF ? { ok: true, bizdate: flF.d, rows: [{ d: flF.d, p: flF.p, f: flF.f, o: flF.o }] } : null);
+      return (ff && (Math.abs(ff.personal) + Math.abs(ff.foreign) + Math.abs(ff.institution)) > 0) ? ff : null; })(),
     /* v1.9.34 · 수급 출처·기준시각 명시 — 홈 선물 수급(네이버 FUT)과 같은 원천·같은 스냅샷 시각 */
     src: '네이버 금융·한투 KIS', at: rptKstLabel(Date.now(), Date.now()),
   };
@@ -6658,6 +6666,26 @@ async function rptCollect(env, type, ymd) {
     if (x.ext) rptAttachBasis(x.ext, (x.ext.type === 'pre' ? RPT_B.pre() : RPT_B.post()), rptKstLabel(x.ext.t, nowMs));
   }
   const krPhase = marketPhase();
+  /* v4.12.43 · 장전(pre) 지수 0.00% 평탄 보정 — 개장 전 네이버 지수 시세는 등락 0.00% 로 들어와
+     '전일 종가가 보합'처럼 보였다(방향 미상). 직전 거래일 일별 시세로 종가·등락률을 채워 방향을 정확히 한다. */
+  if (krPhase === 'pre') {
+    const fixIdx = async (o, code) => {
+      if (!o || num(o.pc) !== 0) return;
+      try {
+        const arr = await naverJSON('/api/index/' + code + '/price?page=1&pageSize=3');
+        const rows = Array.isArray(arr) ? arr : [];
+        const today = kstParts().ymd;
+        const r = rows.find((x) => String(x.localTradedAt || '').replace(/[^0-9]/g, '').slice(0, 8) < today) || rows[0];
+        if (!r) return;
+        const p2 = num(r.closePrice), pc2 = Math.abs(num(r.fluctuationsRatio));
+        const c2 = Math.abs(num(r.compareToPreviousClosePrice));
+        const sgn = String((r.compareToPreviousPrice && r.compareToPreviousPrice.code) || '');
+        const dir = (sgn === '4' || sgn === '5') ? -1 : (sgn === '3' ? 0 : 1);
+        if (p2 > 0) { o.v = p2; o.c = dir * c2; o.pc = dir * pc2; }
+      } catch (_) {}
+    };
+    await Promise.all([fixIdx(kospi, 'KOSPI'), fixIdx(kosdaq, 'KOSDAQ')]);
+  }
   /* v1.9.36 · 국내 '전일 마감' 라벨의 기준 거래일 — 장전·휴장에는 네이버 localTradedAt 이 오늘 스냅샷 시각(08:25 등)이라
      그대로 쓰면 '전일 마감 12.23'처럼 발행 당일이 찍혔다. 실제 직전 거래일(수급 확정일 → 직전 평일)을 쓴다. */
   const krPrevYmd = (() => {
@@ -6878,11 +6906,12 @@ function rptKrBasis(phase) {
   if (phase === 'closed') return RPT_B.krClose();
   return RPT_B.krPrev();
 }
-/* 코스피200 선물 — 야간선물(18:00~05:00 KST)이면 진행/마감, 주간이면 현재가/마감 */
+/* 코스피200 선물 — 야간선물(18:00~06:00 KST)이면 진행/마감, 주간이면 현재가/마감 */
 function rptFutBasis(night, nowMs) {
   const k = new Date(nowMs + 9 * 3600e3);
   const mins = k.getUTCHours() * 60 + k.getUTCMinutes();
-  if (night) return (mins >= 18 * 60 || mins < 5 * 60) ? RPT_B.nightLive() : RPT_B.nightClose();
+  /* v4.12.43 · 야간선물 마감은 06:00 KST (05:00 으로 쓰던 것 정정 — 티커·futNightWindow 와 일치) */
+  if (night) return (mins >= 18 * 60 || mins < 6 * 60) ? RPT_B.nightLive() : RPT_B.nightClose();
   const dow = k.getUTCDay();
   const open = dow >= 1 && dow <= 5 && mins >= 9 * 60 && mins <= 15 * 60 + 45;
   return open ? RPT_B.futLive() : RPT_B.futClose();
@@ -9059,7 +9088,7 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders() });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.10.3', site: '4.12.41', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.10.4', site: '4.12.43', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           kv: !!env.KIS_KV, d1: !!env.DB, ai: !!env.AI, aiModel: AI_OK_MODEL || '', aiPromptVer: AI_PROMPT_VER, gemini: geminiKeys(env).length, plazaAdmin: !!env.PLAZA_ADMIN_PIN,
           feats: ['hangang', 'lotto', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'ranking/us', 'sectors/kr', 'sectors/us', 'sectors/stocks', 'heatmap/kr', 'heatmap/us', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'translate', 'ai/chat', 'ai/search', 'weather/kr', 'share', 'report/daily', 'report/live', 'report/list', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'investing/calendar', 'investing/futures', 'investing/candles', 'kis/trend/market', 'kis/trend/stock', 'nxt/market', 'turnover/daily', 'krx/close', 'short/root', 'short/top', 'short/stock', 'supply/top', 'themes/kr', 'themes/kr/{no}'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
@@ -10229,7 +10258,7 @@ export default {
           const got = await aiChat(env, query, lang, body.contextData, hist, searchQ);
           AI_CACHE.set(key, { t: Date.now(), text: got.text, model: got.model, news: got.news || [] });
           if (AI_CACHE.size > 200) AI_CACHE.delete(AI_CACHE.keys().next().value);
-          return jbody({ ok: true, text: got.text, model: got.model, news: got.news || [], ms: Date.now() - t0, lang, pv: AI_PROMPT_VER, aiVersion: '1.10.3', siteVersion: '4.12.41', noCache: '1' }, 200, { 'cache-control': 'no-store' });
+          return jbody({ ok: true, text: got.text, model: got.model, news: got.news || [], ms: Date.now() - t0, lang, pv: AI_PROMPT_VER, aiVersion: '1.10.4', siteVersion: '4.12.43', noCache: '1' }, 200, { 'cache-control': 'no-store' });
         } catch (e) {
           const em = String((e && e.message) || e);
           const code = /429|RESOURCE_EXHAUSTED/i.test(em) ? 'rate' : (/abort|timeout|timed out/i.test(em) ? 'timeout' : 'ai');

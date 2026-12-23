@@ -570,6 +570,9 @@
     ttl.appendChild(el('span', 'nrk-fire', '🔥'));
     ttl.appendChild(el('b', null, '지금 핫한 뉴스'));
     ttl.appendChild(el('span', 'nrk-ten', 'TOP 10'));
+    /* v4.12.43 · 건수 의미 명확화 — 기사 N건을 같은 사건으로 묶은 이슈 M건(랭킹은 상위 10이슈) */
+    const nIssue = state.clusters.filter((c) => c.news).length;
+    ttl.appendChild(el('span', 'nrk-cnt', '이슈 ' + nIssue + '건 · 기사 ' + (items || []).length + '건'));
     head.appendChild(ttl);
     const when = (ctx.getAt && ctx.getAt()) || state.at;
     head.appendChild(el('span', 'nrk-clock', when ? clockText(when) + ' 기준' : ''));
@@ -596,7 +599,7 @@
       b.type = 'button';
       b.dataset.sec = s.id;
       b.setAttribute('aria-pressed', String(state.sec === s.id));
-      b.title = s.label + ' 관련 이슈 ' + n + '건';
+      b.title = s.label + ' 이슈 ' + n + '건 (기사 ' + (items || []).length + '건을 같은 사건끼리 묶은 수)';
       b.addEventListener('click', () => {
         if (state.sec === s.id) return;
         state.sec = s.id;

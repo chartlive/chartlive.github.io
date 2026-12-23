@@ -3508,3 +3508,15 @@ main{
 .sh-legend{ display:flex; align-items:center; flex-wrap:wrap; gap:3px 7px; margin:0 1px 8px; font-size:9.5px; font-weight:700; color:var(--tx-3); letter-spacing:-.1px; }
 .sh-legend .lg{ display:inline-block; width:10px; height:5px; border-radius:99px; margin-right:3px; vertical-align:1px; }
 .sh-legend .lg.lo{ background:#6cc4ff; } .sh-legend .lg.mid{ background:#f5c451; } .sh-legend .lg.hi{ background:#ff5d6c; }
+
+/* ══════════ v4.12.43 · 소라 장중 검수 알짜 6건 ══════════ */
+/* 24H 기준시각 지연 배지 */
+.ov-lag{ background:rgba(245,196,81,.16); color:#f5c451; border:1px solid rgba(245,196,81,.45); font-weight:800; letter-spacing:-.1px; white-space:nowrap; }
+.ov-lag[hidden]{ display:none !important; }
+/* 환율 탭 등락 기준 안내 */
+.fxbasis{ margin:2px 2px 8px; padding:8px 10px; border-radius:10px; background:rgba(148,163,184,.09); border:1px solid rgba(148,163,184,.22); font-size:11px; font-weight:650; line-height:1.45; color:var(--tx-2,#b9c7e0); letter-spacing:-.1px; }
+.fxbasis b{ color:var(--tx,#e8eefc); font-weight:800; }
+/* 수급 합계 안내 한 줄 */
+.trsum-note{ margin-top:2px; }
+/* 뉴스 랭킹 건수 의미(이슈 N건 · 기사 M건) */
+.nrk-cnt{ margin-left:6px; font-size:10px; font-weight:700; color:var(--tx-3,#8b95a7); white-space:nowrap; }
