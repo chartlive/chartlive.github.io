@@ -82,7 +82,7 @@ window.__ML_SVG = function (name, cls, size) {
 (function () {
   'use strict';
 
-  const VERSION = '4.12.33';
+  const VERSION = '4.12.34';
   const ICO = (n, c, s) => window.__ML_SVG(n, c, s);
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
@@ -291,6 +291,12 @@ window.__ML_SVG = function (name, cls, size) {
     ssCapVal10: ['거래대금순 TOP 10', 'Turnover TOP 10', '成交额 TOP 10', '売買代金 TOP 10'],
     ssCapValL: ['1~5위', 'Ranks 1–5', '第1~5名', '1〜5位'],
     ssCapValR: ['6~10위', 'Ranks 6–10', '第6~10名', '6〜10位'],
+    rkCapAria: ['급등·급락·거래대금 TOP 10 캡처', 'Capture movers & turnover TOP 10', '截取涨幅·跌幅·成交额 TOP 10', '上昇・下落・売買代金 TOP 10 をキャプチャ'],
+    rkCapTitle: ['{m} TOP 10 한눈에', '{m} TOP 10 at a glance', '{m} TOP 10 一图看清', '{m} TOP 10 を一覧で'],
+    rkCapUp10: ['급등 TOP 10', 'Gainers TOP 10', '涨幅 TOP 10', '上昇 TOP 10'],
+    rkCapDown10: ['급락 TOP 10', 'Losers TOP 10', '跌幅 TOP 10', '下落 TOP 10'],
+    rkCapValSec: ['거래대금 TOP 10', 'Turnover TOP 10', '成交额 TOP 10', '売買代金 TOP 10'],
+    rkCapSubPre: ['장전 · 직전 거래일({d}) 기준', 'Pre-market · previous session ({d})', '盘前 · 上一交易日({d})基准', '寄り付き前 · 前営業日({d})基準'],
     rkEmpty: ['순위를 못 받았어요', 'No ranking right now', '暂时没有排名', 'ランキングを取得できません'],
     rkValueCol: ['거래대금', 'Turnover', '成交额', '売買代金'],
     rkApprox: ['서버 순위 준비 전 — 시총 상위 종목으로 근사했어요', 'Server ranking not live yet — approximated from top caps', '服务器榜单未就绪，按市值近似', 'サーバー順位準備中 — 時価総額上位で近似'],
@@ -1747,13 +1753,13 @@ window.__ML_SVG = function (name, cls, size) {
     return ((j && j.stocks) || []).map(normRank).filter(Boolean);
   }
   async function ranking(type) {
-    const want = type === 'value' ? 'value' : 'up';
+    const want = type === 'value' ? 'value' : (type === 'down' ? 'down' : 'up');
     try {
       const j = await jget(wurl('/ranking/kr?type=' + want), 12000);
       const arr = (j && (j.items || j.list || j.rows || j.data)) || (Array.isArray(j) ? j : null);
       if (Array.isArray(arr) && arr.length) {
         const items = arr.map(normRank).filter(Boolean);
-        if (items.length) return { items: items.slice(0, 10), src: 'worker', type: want, approx: false, prevDay: !!(j && j.prevDay) };
+        if (items.length) return { items: items.slice(0, 10), src: 'worker', type: want, approx: false, prevDay: !!(j && j.prevDay), prevDate: String((j && j.prevDate) || ''), note: String((j && j.note) || ''), fbUsed: !!(j && j.fbUsed) };
       }
     } catch (_) {}
     if (want === 'up') {
@@ -1763,7 +1769,17 @@ window.__ML_SVG = function (name, cls, size) {
       ]);
       const items = a.concat(b).sort((x, y) => (isNum(y.pct) ? y.pct : -999) - (isNum(x.pct) ? x.pct : -999)).slice(0, 10);
       if (!items.length) throw new Error(isPreMarketKst() ? 'pre' : '랭킹 없음');
-      return { items, src: 'naver', type: 'up', approx: false, prevDay: false };
+      return { items, src: 'naver', type: 'up', approx: false, prevDay: false, prevDate: '', note: '' };
+    }
+    if (want === 'down') {
+      /* v4.12.34 · 급락 폴백 — 시총 상위 목록의 등락률 오름차순 */
+      const [a, b] = await Promise.all([
+        naverRankList('marketValue/KOSPI').catch(() => []),
+        naverRankList('marketValue/KOSDAQ').catch(() => []),
+      ]);
+      const items = a.concat(b).filter((x) => isNum(x.pct)).sort((x, y) => x.pct - y.pct).slice(0, 10);
+      if (!items.length) throw new Error(isPreMarketKst() ? 'pre' : '랭킹 없음');
+      return { items, src: 'naver', type: 'down', approx: false, prevDay: false, prevDate: '', note: '' };
     }
     /* 거래대금: 워커 순위가 준비되기 전엔 시총 상위 종목의 거래대금으로 근사한다 */
     const [a, b] = await Promise.all([
@@ -1772,7 +1788,7 @@ window.__ML_SVG = function (name, cls, size) {
     ]);
     const items = a.concat(b).filter((x) => isNum(x.value)).sort((x, y) => y.value - x.value).slice(0, 10);
     if (!items.length) throw new Error('랭킹 없음');
-    return { items, src: 'naver', type: 'value', approx: true, prevDay: false };
+    return { items, src: 'naver', type: 'value', approx: true, prevDay: false, prevDate: '', note: '' };
   }
   /* v4.12.3 · 평일 09:00 전(장전)인지 — 빈 급등 랭킹 안내에 쓴다 */
   function isPreMarketKst(t) {
@@ -1782,14 +1798,14 @@ window.__ML_SVG = function (name, cls, size) {
   }
   /* v4.8.26 · 100위 모달 — 워커 /ranking/kr?limit=100 (전체/코스피/코스닥 × 급등률/거래대금) */
   async function rankingList(type, market) {
-    const want = type === 'value' ? 'value' : 'up';
+    const want = type === 'value' ? 'value' : (type === 'down' ? 'down' : 'up');
     const mk = (market === 'kospi' || market === 'kosdaq') ? market : 'all';
     const j = await jget(wurl('/ranking/kr?type=' + want + '&market=' + mk + '&limit=100'), 14000);
     const arr = (j && (j.items || j.list || j.rows || j.data)) || (Array.isArray(j) ? j : null);
     if (!Array.isArray(arr) || !arr.length) throw new Error(isPreMarketKst() ? 'pre' : '랭킹 없음');
     const items = arr.map(normRank).filter(Boolean).slice(0, 100);
     if (!items.length) throw new Error(isPreMarketKst() ? 'pre' : '랭킹 없음');
-    return { items, src: 'worker', type: want, market: mk, approx: false, prevDay: !!(j && j.prevDay) };
+    return { items, src: 'worker', type: want, market: mk, approx: false, prevDay: !!(j && j.prevDay), prevDate: String((j && j.prevDate) || ''), note: String((j && j.note) || '') };
   }
 
   /* v4.12.25 · 🇺🇸 미장 TOP 10/100 — 워커 /ranking/us (네이버 stockSecurity v2 · 0원) */
@@ -3863,6 +3879,8 @@ window.__ML_SVG = function (name, cls, size) {
         <span class="w480-ic">🔥</span>
         <div class="w480-hd-t"><b>${esc(T('rkTitle'))}</b><small class="w480-rk-sub">${esc(T('rkNote'))}</small></div>
         <button type="button" class="ml-help-btn" data-help="hotRank" aria-label="${esc(T('helpAria'))}">?</button>
+        <!-- v4.12.34 · 📸 급등·급락·거래대금 TOP 10 통합 공유 카드 버튼 (섹터 강도와 같은 골드 캠 아이콘) -->
+        <button type="button" class="w480-ai-cap w480-rk-cap" id="rkCapBtn" aria-label="${esc(T('rkCapAria'))}" title="${esc(T('rkCapAria'))}">${ICO('cam', '', 16)}</button>
         <button type="button" class="w480-mini" aria-label="${esc(T('refresh'))}">${ICO('refresh', '', 16)}</button>
       </div>
       <div class="w480-seg w480-rk-mkt" role="tablist">
@@ -3884,6 +3902,8 @@ window.__ML_SVG = function (name, cls, size) {
     let type = 'up';
     let alive = true;
     let seq = 0;
+    /* v4.12.34 · 통합 공유 카드용 — 타입별 마지막 응답을 기억(캡처 시 없는 타입만 추가조회) */
+    const cur = { kr: {}, us: {} };
 
     function krRow(r, i, t) {
       const pct = isNum(r.pct) ? r.pct : NaN;
@@ -3924,8 +3944,8 @@ window.__ML_SVG = function (name, cls, size) {
         b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false');
       });
       const downBtn = root.querySelector('.w480-rk-type [data-t="down"]');
-      if (downBtn) downBtn.hidden = market !== 'us';
-      if (market !== 'us' && type === 'down') type = 'up';
+      /* v4.12.34 · 국장도 급락 TOP 10 지원(워커 /ranking/kr?type=down) — 두 시장 모두 하락 탭 표시 */
+      if (downBtn) downBtn.hidden = false;
       root.querySelectorAll('.w480-rk-type [data-t]').forEach((b) => {
         const on = b.getAttribute('data-t') === type;
         b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false');
@@ -3941,17 +3961,22 @@ window.__ML_SVG = function (name, cls, size) {
       try {
         let items = [];
         let meta = '';
+        let kd = null;
         if (market === 'us') {
           const d = await cached(key, 25e3, () => usRanking(type, 10));
           if (my !== seq || !alive) return;
+          kd = d;
           items = d.items;
           meta = d.stale ? (d.note || '') : '';
         } else {
           const d = await cached(key, 25e3, () => ranking(type));
           if (my !== seq || !alive) return;
+          kd = d;
           items = d.items;
-          meta = d.approx ? T('rkApprox') : (d.prevDay ? T('rkPreNote') : '');
+          /* v4.12.34 · 장전에는 직전 거래일 기준 + 날짜를 그대로 보여준다(예: 장전이라 직전 거래일(12.22) 기준 상승률이에요) */
+          meta = d.approx ? T('rkApprox') : (d.note ? d.note : (d.prevDay ? T('rkPreNote') : ''));
         }
+        cur[market][type] = { items, note: meta, prevDay: !!(kd && kd.prevDay), prevDate: String((kd && kd.prevDate) || '') };
         if (!items.length) throw new Error(market === 'kr' && type === 'up' && isPreMarketKst() ? 'pre' : 'empty');
         list.innerHTML = items.map((r, i) => (market === 'us' ? usRow(r, i, type) : krRow(r, i, type))).join('');
         note.textContent = meta || ' ';
@@ -3970,7 +3995,6 @@ window.__ML_SVG = function (name, cls, size) {
         const m = b.getAttribute('data-m');
         if (m === market) return;
         market = m;
-        if (market !== 'us' && type === 'down') type = 'up';
         syncTabs();
         load(false);
       });
@@ -3985,6 +4009,29 @@ window.__ML_SVG = function (name, cls, size) {
       });
     });
     root.querySelector('.w480-mini').addEventListener('click', () => load(true));
+    /* v4.12.34 · 📸 급등·급락·거래대금 TOP 10 2열 1장 통합 공유 카드 — 현재 시장(국장/미장) 3타입을 모아 캡처 */
+    const rkCapBtn = root.querySelector('#rkCapBtn');
+    if (rkCapBtn) rkCapBtn.addEventListener('click', async () => {
+      if (rkCapBtn.dataset.busy) return;
+      rkCapBtn.dataset.busy = '1';
+      const cm = market;
+      try {
+        const out = {};
+        await Promise.all(['up', 'down', 'value'].map(async (t) => {
+          const have = cur[cm][t];
+          if (have && have.items && have.items.length) { out[t] = have; return; }
+          try {
+            const d = cm === 'us' ? await cached('rank_us_' + t, 25e3, () => usRanking(t, 10))
+              : await cached('rank_kr_' + t, 25e3, () => ranking(t));
+            out[t] = Object.assign({}, d, { prevDay: !!(d && d.prevDay), prevDate: String((d && d.prevDate) || '') });
+          } catch (_) {}
+        }));
+        if (market !== cm) return;
+        const card = rankCardCanvas({ mkt: cm, up: out.up, down: out.down, value: out.value, prevDay: !!(out.up && out.up.prevDay), prevDate: (out.up && out.up.prevDate) || '', at: Date.now() });
+        if (!card) { toast(T('rkEmpty')); return; }
+        openWidgetCap(card.cv, card.name, card.text);
+      } finally { delete rkCapBtn.dataset.busy; }
+    });
     root.querySelector('.w480-rk-more').addEventListener('click', () => openRank100(type, market));
     syncTabs();
     load(false);
@@ -4075,8 +4122,8 @@ window.__ML_SVG = function (name, cls, size) {
 
     function syncRkHead() {
       const downBtn = root.querySelector('.w480-rk100-t [data-rt="down"]');
-      if (downBtn) downBtn.hidden = rMkt !== 'us';
-      if (rMkt !== 'us' && rType === 'down') rType = 'up';
+      /* v4.12.34 · 국장도 급락 100위 지원 */
+      if (downBtn) downBtn.hidden = false;
       if (mSeg) mSeg.hidden = rMkt === 'us';
       root.querySelectorAll('.w480-rk100-mk [data-rmk]').forEach((b) => b.classList.toggle('on', b.getAttribute('data-rmk') === rMkt));
       root.querySelectorAll('.w480-rk100-t [data-rt]').forEach((b) => b.classList.toggle('on', b.getAttribute('data-rt') === rType));
@@ -4417,6 +4464,146 @@ window.__ML_SVG = function (name, cls, size) {
     g.textAlign = 'left';
     lines.push('— marketlive.kr');
     return { cv, name: 'market-live-sector-' + mkt + '-' + kstYmdCompact() + '-' + kstHM().replace(':', '') + '.png', text: lines.join('\n') };
+  }
+  /* ══════════════════════════════════════════════════════════════════
+     v4.12.34 · 📸 급등 · 급락 · 거래대금 TOP 10 — 2열 1장 통합 공유 카드 (1080px · 432×2.5)
+     · 헤더: [로고] 마켓라이브 ↔ YYYY.MM.DD HH:MM KST · 🏆 국장/미장 TOP 10 한눈에 + 기준
+     · 상단: 좌 ▲ 급등 TOP 10 | 우 ▼ 급락 TOP 10
+     · 하단: 좌 거래대금 1~5위 | 우 거래대금 6~10위
+     · 푸터: marketlive.kr 깔끔 중앙 정렬 (섹터별 강도 카드와 같은 규격 · L/R 칼정렬 · 말줄임)
+     ══════════════════════════════════════════════════════════════════ */
+  function rkCardValTxt(mkt, r) {
+    if (!isNum(r.value)) return r.valueText || '–';
+    return mkt === 'kr' ? (r.valueText || wonBig(r.value)) : usdShort(r.value);
+  }
+  function rkCardPxTxt(mkt, r) {
+    if (mkt === 'kr') return isNum(r.p) ? fmt(r.p, 0) + '원' : '–';
+    return isNum(r.price) ? '$' + fmt(r.price, 2) : '–';
+  }
+  function rankCardCanvas(o) {
+    const mkt = o.mkt === 'us' ? 'us' : 'kr';
+    const up = ((o.up && o.up.items) || []).slice(0, 10);
+    const down = ((o.down && o.down.items) || []).slice(0, 10);
+    const val = ((o.value && o.value.items) || []).slice(0, 10);
+    if (!up.length && !down.length && !val.length) return null;
+    const W = 432, PAD = 22, L = PAD, R = W - PAD, MID = W / 2;
+    const COLGAP = 9, COLW = (R - L - COLGAP * 2) / 2, XL = L, XR = R - COLW;
+    const TOP_H = 100, SEC_H = 24, GRP_H = 15, GAP_H = 8, ROW = 25.5, FOOT_H = 42;
+    const nTop = Math.max(up.length, down.length);
+    const valL = val.slice(0, 5), valR = val.slice(5, 10);
+    const nVal = Math.max(valL.length, valR.length);
+    const H = TOP_H + SEC_H + GRP_H + nTop * ROW + GAP_H + SEC_H + (nVal ? GRP_H + nVal * ROW : 0) + FOOT_H;
+    const { cv, g } = capBase(W, H);
+    try { g.letterSpacing = '0px'; g.fontKerning = 'normal'; } catch (_) {}
+    g.textBaseline = 'alphabetic';
+    const at = o.at || Date.now();
+    capBrandRow(g, W, PAD, 36, kstStamp(at));
+    const mktTxt = String(mkt === 'kr' ? T('rkMktKr') : T('rkMktUs')).replace(/\uD83C[\uDDE6-\uDDFF]/g, '').replace(/\s+/g, ' ').trim();
+    const title = '🏆 ' + T('rkCapTitle', { m: mktTxt });
+    capGoldTitle(g, title, L, 70, 22, R - L - 12);
+    g.fillStyle = '#b9a982'; g.font = '700 10px ' + FONT; g.textAlign = 'left';
+    const prevMd = String(o.prevDate || '');
+    const sub = (mkt === 'kr')
+      ? (o.prevDay ? T('rkCapSubPre', { d: prevMd.length === 8 ? prevMd.slice(4, 6) + '.' + prevMd.slice(6, 8) : '' }) : T('rkNote'))
+      : T('rkNoteUs');
+    g.fillText(sjFit(g, sub, R - L - 4, 10, 700, 8).text, L, 87);
+    g.strokeStyle = 'rgba(245,196,81,0.22)'; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(L, 96); g.lineTo(R, 96); g.stroke();
+    const footY = H - FOOT_H;
+    g.strokeStyle = 'rgba(245,196,81,0.15)'; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(MID, TOP_H + 4); g.lineTo(MID, footY - 4); g.stroke();
+    const lines = [title + ' · ' + kstStamp(at)];
+    let y = TOP_H;
+    function secBar(label) {
+      capRound(g, L, y + 6, 4, 12, 2); g.fillStyle = '#f1c45a'; g.fill();
+      g.textAlign = 'left'; g.fillStyle = '#f1c45a'; g.font = '850 12.5px ' + FONT;
+      g.fillText(label, L + 10, y + 16);
+      g.strokeStyle = 'rgba(245,196,81,0.16)'; g.lineWidth = 1;
+      g.beginPath(); g.moveTo(L, y + SEC_H - 2); g.lineTo(R, y + SEC_H - 2); g.stroke();
+      y += SEC_H;
+    }
+    function grpBar2(lTxt, lCol, lLine, rTxt, rCol, rLine) {
+      g.font = '800 10px ' + FONT; g.textAlign = 'left';
+      g.strokeStyle = lLine; g.lineWidth = 1;
+      if (lTxt) {
+        g.fillStyle = lCol; g.fillText(lTxt, XL + 2, y + 10.5);
+        const lw = g.measureText(lTxt).width;
+        g.beginPath(); g.moveTo(XL + 2 + lw + 7, y + 7.5); g.lineTo(XL + COLW, y + 7.5); g.stroke();
+      }
+      if (rTxt) {
+        g.fillStyle = rCol; g.fillText(rTxt, XR + 2, y + 10.5);
+        const rw = g.measureText(rTxt).width;
+        g.beginPath(); g.moveTo(XR + 2 + rw + 7, y + 7.5); g.lineTo(R, y + 7.5); g.stroke();
+      }
+      y += GRP_H;
+    }
+    function row(colX, r, rk, i, mode) {
+      const yT = y + i * ROW;
+      const rightX = colX + COLW;
+      const pct = isNum(r.pct) ? r.pct : NaN;
+      const dir = dirOf(pct);
+      if (i % 2 === 0) { capRound(g, colX - 4, yT + 0.7, COLW + 8, ROW - 1.4, 6); g.fillStyle = 'rgba(245,196,81,0.035)'; g.fill(); }
+      const cx = colX + 9, cy = yT + ROW / 2;
+      if (rk <= 3) {
+        g.beginPath(); g.arc(cx, cy, 7.5, 0, Math.PI * 2);
+        g.fillStyle = rk === 1 ? 'rgba(245,196,81,0.95)' : rk === 2 ? 'rgba(211,214,222,0.9)' : 'rgba(201,140,84,0.9)'; g.fill();
+        g.fillStyle = '#1a1206'; g.font = '900 9px ' + FONT; g.textAlign = 'center';
+        g.fillText(String(rk), cx, cy + 3.2);
+      } else {
+        g.fillStyle = '#9a8b68'; g.font = '800 10px ' + FONT; g.textAlign = 'center';
+        g.fillText(String(rk), cx, cy + 3.4);
+      }
+      const mainTxt = mode === 'value' ? rkCardValTxt(mkt, r) : fmtPct(pct);
+      const mainCol = mode === 'value' ? '#f1c45a' : (dir === 'up' ? CAP_UP : dir === 'down' ? CAP_DOWN : '#98a3b6');
+      g.font = '850 11.5px ' + FONT; g.textAlign = 'right'; g.fillStyle = mainCol;
+      g.fillText(mainTxt, rightX, yT + 12.8);
+      const mainW = g.measureText(mainTxt).width;
+      const nameX = colX + 20;
+      g.textAlign = 'left'; g.fillStyle = '#f6eedc';
+      g.fillText(capEllipsis(g, r.name || '', rightX - mainW - 5 - nameX, 11.5, 800), nameX, yT + 12.8);
+      const mkTxt = /^(1|KOSDAQ)$/i.test(String(r.market || '')) ? 'KOSDAQ' : (/^(0|KOSPI)$/i.test(String(r.market || '')) ? 'KOSPI' : String(r.ex || ''));
+      const codeTxt = [String(r.code || ''), mkTxt].filter(Boolean).join(' · ');
+      g.font = '700 8.5px ' + FONT; g.textAlign = 'left'; g.fillStyle = '#8a7a57';
+      g.fillText(capEllipsis(g, codeTxt, COLW - 86, 8.5, 700), nameX, yT + 22.4);
+      const sub2 = mode === 'value' ? fmtPct(pct) : rkCardPxTxt(mkt, r);
+      g.font = '800 8.5px ' + FONT; g.textAlign = 'right';
+      g.fillStyle = mode === 'value' ? (dir === 'up' ? CAP_UP : dir === 'down' ? CAP_DOWN : '#98a3b6') : '#b9a982';
+      g.fillText(sub2, rightX, yT + 22.4);
+    }
+    secBar('▲▼ ' + T('rkUp') + ' · ' + T('rkDown') + ' TOP 10');
+    lines.push('[' + T('rkUp') + ' · ' + T('rkDown') + ']');
+    if (nTop) {
+      grpBar2('▲ ' + T('rkCapUp10'), CAP_UP, 'rgba(255,93,108,0.30)', down.length ? '▼ ' + T('rkCapDown10') : '', CAP_DOWN, 'rgba(91,157,255,0.30)');
+      lines.push('▲ ' + T('rkCapUp10'));
+      up.forEach((r, i) => lines.push((i + 1) + '. ' + r.name + ' ' + fmtPct(r.pct) + ' · ' + rkCardPxTxt(mkt, r)));
+      lines.push('▼ ' + T('rkCapDown10'));
+      down.forEach((r, i) => lines.push((i + 1) + '. ' + r.name + ' ' + fmtPct(r.pct) + ' · ' + rkCardPxTxt(mkt, r)));
+      for (let i = 0; i < nTop; i++) {
+        if (up[i]) row(XL, up[i], i + 1, i, 'pct');
+        if (down[i]) row(XR, down[i], i + 1, i, 'pct');
+      }
+      y += nTop * ROW;
+    }
+    y += GAP_H;
+    secBar(T('rkCapValSec'));
+    lines.push('[' + T('rkCapValSec') + ']');
+    if (nVal) {
+      grpBar2(T('ssCapValL'), '#e3c47e', 'rgba(245,196,81,0.22)', valR.length ? T('ssCapValR') : '', '#e3c47e', 'rgba(245,196,81,0.22)');
+      valL.forEach((r, i) => lines.push((i + 1) + '. ' + r.name + ' ' + rkCardValTxt(mkt, r) + ' · ' + fmtPct(r.pct)));
+      valR.forEach((r, i) => lines.push((i + 6) + '. ' + r.name + ' ' + rkCardValTxt(mkt, r) + ' · ' + fmtPct(r.pct)));
+      for (let i = 0; i < nVal; i++) {
+        if (valL[i]) row(XL, valL[i], i + 1, i, 'value');
+        if (valR[i]) row(XR, valR[i], i + 6, i, 'value');
+      }
+      y += nVal * ROW;
+    }
+    g.strokeStyle = 'rgba(245,196,81,0.18)'; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(L, footY + 4); g.lineTo(R, footY + 4); g.stroke();
+    g.textAlign = 'center'; g.fillStyle = '#f0c35a'; g.font = '850 13px ' + FONT;
+    g.fillText('marketlive.kr', W / 2, footY + 24);
+    g.textAlign = 'left';
+    lines.push('— marketlive.kr');
+    return { cv, name: 'market-live-top10-' + mkt + '-' + kstYmdCompact() + '-' + kstHM().replace(':', '') + '.png', text: lines.join('\n') };
   }
   /* v4.12.27 · 공유 카드는 등락률순·거래대금순 데이터가 둘 다 필요 — 캐시(30초 메모리) 우선, 없으면 캡처 시 함께 조회 */
   async function sectorCardBoth(mkt, curData, curSort) {
@@ -5383,11 +5570,14 @@ window.__ML_SVG = function (name, cls, size) {
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.12.33';
+  const NOTICE_LATEST = '4.12.34';
   const NOTICE_LS = 'ml.noticeReadVer';
   /* v4.12.23 · 📢 공지사항 대정비(사용자 요청) — 사소한 수정·개발 용어는 다 빼고,
      일반 이용자가 체감하는 굵직한 소식 5건만 짧고 쉽게 4개국어 [한국어, English, 中文, 日本語] */
   const NOTICES = [
+    { ver: "v4.12.34", date: "2026.12.23", t: ["📈 장 시작 차트 정합성 수정 · 🧭 홈 점프 칩 · 📸 TOP 10 한 장 카드 · 📱 모의투자/개미놀이터 2줄 탭", "📈 Session-start chart fixes · 🧭 Home jump chips · 📸 TOP 10 card · 📱 Two-line Paper trading tab", "📈 开盘图表一致性修正 · 🧭 首页跳转快捷栏 · 📸 TOP 10 一图卡片 · 📱 模擬投資两行标签", "📈 寄り付きのチャート整合性修正・🧭 ホームジャンプチップ・📸 TOP 10 カード・📱 2行タブ"], it: [
+      ["장이 시작된 직후 관심종목 미니 그래프가 어제 흐름을 그대로 보여주던 문제, WTI 같은 선물 1분봉과 현재가가 따로 놀던 문제, 국내주식 분봉이 어제 봉 위에 현재가만 덮어 그려지던 문제를 고쳤어요. 홈 맨 위에는 섹션으로 스르륵 이동하는 점프 칩 바가 생겼고, 급등·급락·거래대금 TOP 10을 📷 버튼 한 번으로 한 장 카드로 저장할 수 있어요. 하단 탭은 '모의투자 / 개미놀이터' 두 줄로 바뀌었어요. 장전 리포트의 세션·기준일 서술과 수급 표기, 코인이상값 경고도 더 정확해졌어요.", "Fixed the watchlist mini charts showing yesterday's move right after the open, futures like WTI showing a 1-minute chart that did not match the live price, and Korean stock charts drawing today's price over yesterday's candle. A jump chip bar at the top of Home now scrolls smoothly to each section, and one 📷 tap saves the gainers, losers and turnover TOP 10 as a single share card. The bottom tab now reads 'Paper trading / Playground' on two lines, and pre-market report wording, flow labels and coin anomaly warnings are more accurate.", "修正了开盘后自选股小走势图仍显示昨日走势、WTI等期货1分钟K线与现价不一致、韩国股票K线把现价叠在昨日K线上的问题。首页顶部新增可平滑跳转到各区块的快捷标签栏，按一次 📷 即可把涨幅·跌幅·成交额 TOP 10 保存为一张卡片。底部标签改为“模拟投资 / 散户游乐场”两行。盘前报告的时段·基准日表述、供需标注和币种异常警示也更准确了。", "寄り付き直後にウォッチリストのミニチャートが前日の動きのままだった問題、WTIなどの先物1分足と現在値がずれる問題、韓国株のローソク足が前日の足に現在値を重ねて描いていた問題を直しました。ホーム最上部に各セクションへなめらかに移動するジャンプチップバーが加わり、上昇・下落・売買代金 TOP 10 を 📷 1回で1枚のカードとして保存できます。下部タブは「模擬投資 / アリ遊園地」の2行になり、寄り付き前レポートの表現・需給表記・コイン異常値の警告もより正確になりました。"]
+    ] },
     { ver: "v4.12.33", date: "2026.12.23", t: ["🛠️ 리포트 '전일 마감' 날짜 표기 수정 · 🎮 미니게임 정리", "🛠️ Report previous-close date fix · 🎮 Minigames tidied", "🛠️ 修正报告“前一交易日”日期标注 · 🎮 小游戏整顿", "🛠️ レポート「前日終値」の日付表記を修正・🎮 ミニゲーム整理"], it: [
       ["국장 장전 리포트에서 코스피·코스닥·삼성전자·SK하이닉스의 '전일 마감' 날짜가 발행 당일로 보이던 문제를 고쳤어요. 이제 실제 직전 거래일(예: 12.22)이 표시돼요. 개미놀이터 미니게임은 오늘의 투자 명언 뽑기와 로또 번호 뽑기 두 가지로 깔끔하게 정리했어요.", "Fixed the Korean pre-market report showing the publish date for the previous close of KOSPI, KOSDAQ, Samsung Electronics and SK hynix — it now shows the actual last trading day (e.g. 12.22). The Ant Arcade minigames are now tidied into two cards: the daily investing quote draw and the lotto number draw.", "修正了韩国盘前报告中 KOSPI·KOSDAQ·三星电子·SK海力士的“前一交易日”日期显示为发布当日的问题，现在会显示实际上一交易日（如 12.22）。蚂蚁乐园小游戏整理为“投资名言抽卡”和“彩票号码抽取”两张卡片。", "韓国市場の寄り前レポートで、KOSPI・KOSDAQ・サムスン電子・SKハイニックスの「前日終値」の日付が発行当日と表示されていた問題を修正しました。これからは実際の直前取引日（例：12.22）が表示されます。アリ遊園地のミニゲームは投資格言ガチャとロト番号抽選の2つに整理しました。"]
     ] },
@@ -26600,6 +26790,10 @@ window.__ML_SVG = function (name, cls, size) {
       const iA = Math.max(0, Math.floor(f0)), iB = Math.min(NT - 1, Math.ceil(f1) - 1);
       const candles = hdat.candles || [];
       /* 확대 상태에서는 보이는 봉들의 고가·저가로 세로 가격 범위를 다시 잡아 우측 Y축도 자연스럽게 맞춘다 */
+      /* v4.12.34 · P1-8 청산맵 상단 잘림 — 현재가(/crypto/liq)가 히트맵 캔들 범위(pMax) 위에 있어도
+         가격축을 현재가까지 자동 확장해 현재가 배지·상방 구간이 축 안에 들어오게 한다 */
+      const liveP = (() => { try { const a = data && data.assets && data.assets[sym]; return (a && isNum(a.price) && a.price > 0) ? a.price : 0; } catch (_) { return 0; } })();
+      const curP = liveP > 0 ? liveP : (hdat.price > 0 ? hdat.price : (hdat.candles[NT - 1] ? hdat.candles[NT - 1][4] : 0));
       let pMin = hdat.pMin, pMax = hdat.pMax;
       if (zoomZ > 1.0001) {
         let vLo = Infinity, vHi = -Infinity;
@@ -26610,9 +26804,13 @@ window.__ML_SVG = function (name, cls, size) {
           pMax = Math.min(hdat.pMax, vHi + padV);
         }
       }
+      if (curP > 0) {
+        const padC = Math.max((pMax - pMin) * 0.03, curP * 0.004);
+        if (curP > pMax) pMax = curP + padC;
+        if (curP < pMin) pMin = curP - padC;
+      }
       const span = (pMax - pMin) || 1;
       const compact = w < 480;
-      const curP = hdat.price > 0 ? hdat.price : (hdat.candles[NT - 1] ? hdat.candles[NT - 1][4] : 0);
       if (mapDescEl) mapDescEl.textContent = T('liqMapS', { n: bins });
       /* v4.9.9f · 오른쪽 가격축·현재가 배지 폭을 글자 폭에 맞춰 넉넉히 — $104,998 같은 6~7자리도 절대 안 잘리게 */
       const fTick = '700 ' + (compact ? 7.4 : 8.8) + 'px ' + LIQ_FONT;
@@ -26628,6 +26826,7 @@ window.__ML_SVG = function (name, cls, size) {
       const bh2 = compact ? 14 : 16;
       const colW = pw / visN;
       geo = { x0: x0, x1: x1, y0: y0, y1: y1, pw: pw, ph: ph, T: NT, bins: bins, pMin: pMin, pMax: pMax, f0: f0, f1: f1, iA: iA, iB: iB, colW: colW };
+      try { root.__geo = Object.assign({ curP: curP, curInView: (curP >= pMin && curP <= pMax), hMin: hdat.pMin, hMax: hdat.pMax }, geo); } catch (_) {}
       const yOf = (p) => y0 + ((pMax - p) / span) * ph;
       const xOf = (i) => x0 + (i - f0) * colW;   /* i번 봉의 왼쪽 가장자리 */
       const yCur = yOf(curP);
@@ -26635,12 +26834,20 @@ window.__ML_SVG = function (name, cls, size) {
       const curInView = curP > 0 && yCur >= y0 - 0.5 && yCur <= y1 + 0.5;
       if (candleTxtEl) candleTxtEl.textContent = T('liqLegendCandle', { src: exNameOf(hdat) });
 
-      /* 1) 히트맵 픽셀 (시간×가격) — 원본 160구간 매트릭스에서 보이는 [f0,f1)×[pMin,pMax]만 잘라 그린다 */
+      /* 1) 히트맵 픽셀 (시간×가격) — 원본 160구간 매트릭스에서 보이는 [f0,f1)×[pMin,pMax]만 잘라 그린다
+         v4.12.34 · 가격축이 히트맵 범위 밖(현재가 확장)까지 넓어졌으면 겹치는 구간만 비례해 그린다(상단 빈칸 = 배경색) */
       g.imageSmoothingEnabled = false;
       const fullSpan = (hdat.pMax - hdat.pMin) || 1;
-      const srcY = Math.max(0, Math.min(bins, ((hdat.pMax - pMax) / fullSpan) * bins));
-      const srcH = Math.max(0.01, Math.min(bins - srcY, ((pMax - pMin) / fullSpan) * bins));
-      g.drawImage(hdat._cv, f0, srcY, Math.min(NT - f0, visN), srcH, x0, y0, pw, ph);
+      const oMin = Math.max(pMin, hdat.pMin), oMax = Math.min(pMax, hdat.pMax);
+      if (oMax > oMin) {
+        const sy0 = Math.max(0, Math.min(bins, ((hdat.pMax - oMax) / fullSpan) * bins));
+        const sy1 = Math.max(0, Math.min(bins, ((hdat.pMax - oMin) / fullSpan) * bins));
+        const sh = sy1 - sy0;
+        if (sh > 0.01) {
+          const dy0 = yOf(oMax), dy1 = yOf(oMin);
+          g.drawImage(hdat._cv, f0, sy0, Math.min(NT - f0, visN), sh, x0, dy0, pw, Math.max(1, dy1 - dy0));
+        }
+      }
       g.imageSmoothingEnabled = true;
       g.strokeStyle = 'rgba(190,150,255,0.24)'; g.lineWidth = 1;
       g.strokeRect(Math.round(x0) + 0.5, Math.round(y0) + 0.5, Math.round(pw) - 1, Math.round(ph) - 1);
@@ -28653,7 +28860,7 @@ window.__ML_SVG = function (name, cls, size) {
       routeAsk, askIntent, buildAskSearchQ, needNewsFor, askCandidates, histLoad, histPush, histClear, histLast,
       GLOSSARY,
       L, T: (k, v) => T(k, v), rsi, sma, statsOf, normRank, normPoll, normPollJson: normPoll,
-      sajuPillars, sajuToday, sajuFortune, sajuShareText, jdnOf, SUPPORTED_SECTORS, BRAKE_MSGS, BRAKE_SITS, BRAKE_GRADES, brakeGradeOf, VERSES, verseCardCanvas, brakeBadgeCanvas, sectorCardCanvas, capEllipsis,
+      sajuPillars, sajuToday, sajuFortune, sajuShareText, jdnOf, SUPPORTED_SECTORS, BRAKE_MSGS, BRAKE_SITS, BRAKE_GRADES, brakeGradeOf, VERSES, verseCardCanvas, brakeBadgeCanvas, sectorCardCanvas, rankCardCanvas, capEllipsis,
       lhAxisTicks, lhTimeFmt, lhColTime,
       signedBy, fmt, fmtPct, fmtSigned, trimNum, num, dirOf, matchTarget, macroRe: MACRO_RE,
       kstYmd, kstMins, kstHM, dayName, highImpact, todayEvents, upcomingEvents, calNorm,

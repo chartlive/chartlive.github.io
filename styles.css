@@ -3314,3 +3314,55 @@ main{
   #hMktSec .qc .q-p{ font-size:16px; }
   #hMktSec .qc .q-c{ font-size:11px; }
 }
+
+/* ═════════ v4.12.34 · 🧭 홈 상단 슬림 점프 칩 바 (스크롤해도 따라오며 현재 섹션 골드 활성) ═════════ */
+.hjump{
+  position:sticky; top:0; z-index:36;
+  margin:0; padding:6px 10px;
+  background:color-mix(in srgb, var(--bg) 86%, transparent);
+  backdrop-filter:saturate(170%) blur(14px); -webkit-backdrop-filter:saturate(170%) blur(14px);
+  border-bottom:1px solid var(--line);
+}
+.hjump-track{
+  display:flex; align-items:center; gap:6px;
+  overflow-x:auto; overflow-y:hidden; scrollbar-width:none; -ms-overflow-style:none;
+  max-width:1320px; margin:0 auto;
+  padding:0 1px;
+  -webkit-overflow-scrolling:touch;
+}
+.hjump-track::-webkit-scrollbar{ display:none; }
+.hj-chip{
+  flex:0 0 auto; display:inline-flex; align-items:center; gap:3px;
+  height:28px; padding:0 10px; border-radius:999px;
+  border:1px solid var(--line-2); background:var(--card);
+  color:var(--tx-2); font-size:11.5px; font-weight:750; letter-spacing:-.2px;
+  white-space:nowrap; cursor:pointer; -webkit-tap-highlight-color:transparent;
+  transition:background .15s, color .15s, border-color .15s;
+}
+.hj-chip.on{
+  background:#342b18; border-color:#e8b43e; color:#ffe082; font-weight:850;
+  box-shadow:0 0 0 2px rgba(232,180,62,.16);
+}
+.hj-chip:active{ transform:scale(.96); }
+:root[data-theme="light"] .hjump{ background:color-mix(in srgb, #ffffff 88%, transparent); }
+:root[data-theme="light"] .hj-chip{ background:#f1f4f9; color:#525d70; }
+:root[data-theme="light"] .hj-chip.on{ background:#342b18; border-color:#e8b43e; color:#ffe082; }
+@media (min-width:1024px){
+  .hjump{ padding:7px 24px; }
+  .hj-chip{ height:30px; font-size:12px; padding:0 12px; }
+}
+
+/* ═════════ v4.12.34 · 📱 하단 탭 2줄 (모의투자 / 개미놀이터) — 아이콘↔글씨 밀착 ═════════ */
+.tabbar button.tab2{ gap:0; }
+.tabbar button.tab2 svg{ margin-bottom:-1px; }
+.tabbar button.tab2 .tab2-l{
+  display:flex; flex-direction:column; align-items:center; justify-content:flex-start;
+  gap:0; margin-top:-1px; line-height:1.04; max-width:100%; min-width:0;
+}
+.tabbar button.tab2 .tab2-l b,
+.tabbar button.tab2 .tab2-l em{
+  display:block; font-style:normal; white-space:nowrap; max-width:100%;
+  overflow:hidden; text-overflow:ellipsis; letter-spacing:-.3px;
+}
+.tabbar button.tab2 .tab2-l b{ font-size:9px; font-weight:850; color:inherit; }
+.tabbar button.tab2 .tab2-l em{ font-size:8.8px; font-weight:700; color:inherit; opacity:.9; }

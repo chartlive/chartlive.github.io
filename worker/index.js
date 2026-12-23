@@ -2859,7 +2859,7 @@ async function futuresTrend(env) {
 
 /* ── /ranking/kr · 네이버 실시간 랭킹 ─────────────────────────── */
 const RANK_URL = 'https://stock.naver.com/api/domestic/market/stock/ranking';
-const RANK_TYPES = { up: 'changeRateDescUpAll', value: 'tradingValueDesc' };
+const RANK_TYPES = { up: 'changeRateDescUpAll', down: 'changeRateDescDownAll', value: 'tradingValueDesc' };
 const RANK_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 const RANK_MKT = { all: '', kospi: 'KOSPI', kosdaq: 'KOSDAQ' };
 
@@ -2941,8 +2941,9 @@ async function naverUpFallback(marketType, limit) {
   return out;
 }
 
-/* v1.9.22 · 장전 등으로 급등 랭킹이 비면 시총 상위 100종목(직전 거래일 등락률)으로 대체 순위를 만든다 */
-async function naverUpPrevFallback(marketType, limit) {
+/* v1.9.22 · 장전 등으로 급등 랭킹이 비면 시총 상위 100종목(직전 거래일 등락률)으로 대체 순위를 만든다
+   v1.9.37 · dir — 'up'(급등) · 'down'(급락) 모두 지원(장전 급등 TOP 10 이 전부 0.00% 로 오는 문제) */
+async function naverUpPrevFallback(marketType, limit, dir) {
   const want = rankLimit(limit, 20);
   const mkts = marketType ? [marketType] : ['KOSPI', 'KOSDAQ'];
   const out = [];
@@ -2967,7 +2968,7 @@ async function naverUpPrevFallback(marketType, limit) {
       });
     }
   }
-  out.sort((a, b) => num(b.krx.changeRate) - num(a.krx.changeRate));
+  out.sort((a, b) => dir === 'down' ? num(a.krx.changeRate) - num(b.krx.changeRate) : num(b.krx.changeRate) - num(a.krx.changeRate));
   return out.slice(0, want);
 }
 
@@ -3217,7 +3218,7 @@ async function naverStkRanking(listingType) {
   return arr;
 }
 /* 네이버 목록 3출처(시총·랭킹)를 코드 기준 1개 목록으로 합친다 */
-function stkKrMerge(mvK, mvQ, up, down, val) {
+function stkKrMerge(mvK, mvQ, up, down, val, preMkt) {
   const map = new Map();
   const put = (code, name, market, f, src) => {
     code = String(code || '').trim();
@@ -3231,7 +3232,12 @@ function stkKrMerge(mvK, mvQ, up, down, val) {
     for (const k of ['price', 'diff', 'pct', 'volume', 'value', 'cap', 'listedAt']) {
       const v = f[k];
       if (k === 'listedAt') { if (typeof v === 'string' && v && !x.listedAt) x.listedAt = v; continue; }
-      if (typeof v === 'number' && Number.isFinite(v) && (x[k] === undefined || src !== 'mv' || x.lastSrc === '')) x[k] = v;
+      if (typeof v === 'number' && Number.isFinite(v) && (x[k] === undefined || src !== 'mv' || x.lastSrc === '')) {
+        /* v1.9.37 · 장전에는 네이버 랭킹이 전 종목 changeRate 0.00 을 준다 — 시총 목록의 직전 거래일 등락률(mv)을 0 이 덮지 않게
+           (소라 P1-2: 상승률 정렬을 눌러도 전 종목 0% → 시총순으로 보이던 문제의 근본 원인) */
+        if (preMkt && src === 'rk' && (k === 'pct' || k === 'diff') && v === 0 && typeof x[k] === 'number' && x[k] !== 0) continue;
+        x[k] = v;
+      }
     }
     x.lastSrc = src;
   };
@@ -3285,7 +3291,7 @@ async function stkKrRaw(env) {
       naverStkRanking('changeRateDescUpAll'), naverStkRanking('changeRateDescDownAll'), naverStkRanking('tradingValueDesc'),
     ]);
     const r = rs.map((x) => (x.status === 'fulfilled' && Array.isArray(x.value)) ? x.value : []);
-    const list = stkKrMerge(r[0], r[1], r[2], r[3], r[4]);
+    const list = stkKrMerge(r[0], r[1], r[2], r[3], r[4], marketPhase() === 'pre');
     if (!list.length) throw new Error('naver stocks empty');
     const ts = Date.now();
     memStkKr = { ts, list, src: 'naver' };
@@ -3347,6 +3353,7 @@ function stkKrShape(list, sort, tab, q, limit) {
 }
 
 /* ═══════════════════════════════════════════════════════════════
+   v1.9.37 · site 4.12.34 — 장전 리포트 P0-1/P0-2(세션 서술·NXT 프리마켓 분리·야간선물 마감 06:00 · 선물 수급 직전 거래일 확정치·수급 합계 안내) · /ranking/kr?type=down + 장전 0.00% 랭킹 직전 거래일 대체(prevDate) · stkKrMerge 장전 랭킹 0 이 시총 목록 등락률 덮지 않게 ·
    v1.9.36 · site 4.12.33 — 국장 장전(pre) 리포트 '전일 마감' 라벨 날짜 보정(발행 당일 → 실제 직전 거래일) · 저장된 옛 리포트도 조회 시 보정 · 투자 성향 테스트 삭제
    v1.9.34 · site 4.12.31 — /lotto 로또 6/45(동행복권 JSON 프록시 · Edge Cache · KV 0) · 국장 마감 리포트 15:50 · 매크로 발행 시각 통일 · 한강 수온 0.0℃ 결측 처리 · stocks/kr 시장값 KOSPI/KOSDAQ 정규화
    v1.9.33 · site 4.12.30 — 일별 거래대금(KRX+NXT) /turnover/daily · KIS 일별 매매동향 행에 거래대금(tv=acml_tr_pbmn) 포함 · NXT 일별 기록 여러 날(nxtDailyList)
@@ -4885,7 +4892,7 @@ function usMarketPhase(ny) {
 /* v1.9.18 · 예측·전망·전략 질문(내일 장 어때?·앞으로 오를까?·사도 돼?·물타기 언제?)에
    "예측할 수 없습니다"로 도망치지 않고 결정형 시나리오로 답하도록 프롬프트 전면 개편.
    동시에 일반 상식·공부·코딩·글쓰기·일상 잡담까지 "무엇이든" 유능하게 답하는 모드 추가. */
-const AI_PROMPT_VER = '1.9.36';
+const AI_PROMPT_VER = '1.9.37';
 /* 질문이 예측·전망·전략 질문인지 가볍게 판별해 유저 메시지 끝에 모드 힌트를 붙인다(작은 모델 보강용). */
 function aiIsForecastQ(q) {
   const s = String(q || '');
@@ -6096,6 +6103,30 @@ async function rptHeadlines() {
 }
 
 /* ── 수집 → 사실(facts) ── */
+/* v1.9.37 · P0-1 — 장전 NXT 프리마켓 시세(네이버 basic 의 overMarketPriceInfo) — 전일 종가와 분리 표기용 */
+async function rptNxtPreQuote(code) {
+  try {
+    const r = await rptFetch('https://m.stock.naver.com/api/stock/' + code + '/basic', {
+      headers: { 'user-agent': RANK_UA, accept: 'application/json', 'accept-language': 'ko-KR,ko;q=0.9', referer: 'https://m.stock.naver.com/' },
+    }, 6000);
+    if (!r.ok) return null;
+    const j = await r.json();
+    const om = j && j.overMarketPriceInfo;
+    if (!om) return null;
+    const p = num(om.overPrice);
+    if (!(p > 0)) return null;
+    const ttype = String(om.tradingSessionType || '');
+    const st = String(om.overMarketStatus || '');
+    if (!/PRE/i.test(ttype) || !/OPEN/i.test(st)) return null;
+    const cmp = om.compareToPreviousPrice || {};
+    const cRaw = num(String(om.compareToPreviousClosePriceRaw != null ? om.compareToPreviousClosePriceRaw : om.compareToPreviousClosePrice || '').replace(/,/g, ''));
+    const sgn = (String(cmp.code) === '4' || String(cmp.code) === '5' || /LOWER|FALLING/i.test(String(cmp.name))) ? -1 : (String(cmp.code) === '3' || /STEADY/i.test(String(cmp.name)) ? 0 : 1);
+    const c = isFinite(cRaw) ? sgn * Math.abs(cRaw) : 0;
+    const pc = sgn * Math.abs(num(om.fluctuationsRatio));
+    const lt = om.localTradedAt ? Date.parse(om.localTradedAt) : Date.now();
+    return { p, c, pc, t: isNaN(lt) ? Date.now() : lt, status: st, sess: ttype };
+  } catch (_) { return null; }
+}
 async function rptCollect(env, type, ymd) {
   const dash = rptDash(ymd);
   const p = kstParts();
@@ -6182,12 +6213,23 @@ async function rptCollect(env, type, ymd) {
   };
   /* 선물 수급 — 네이버 FUT 최신값, 비면 KV fut_hist_v1 의 최신 일별로 폴백 */
   let flF = (flFraw && /^\d{8}$/.test(String(flFraw.d || ''))) ? flFraw : null;
+  /* v1.9.37 · P0-2 — 장전에는 네이버 FUT 가 오늘 날짜(12/23)에 전부 0을 준다 → 0이면 오늘 행으로 쓰지 않고
+     KV 의 직전 거래일(12/22) 확정치로 폴백한다(선물 수급 날짜가 하루 앞서던 문제) */
+  if (flF && (Math.abs(num(flF.p)) + Math.abs(num(flF.f)) + Math.abs(num(flF.o))) === 0) flF = null;
   if (!flF) {
     try {
       const raw = env.KIS_KV ? await env.KIS_KV.get(FUT_HIST_KEY, 'json') : null;
       const it = (raw && Array.isArray(raw.items) && raw.items.length)
         ? raw.items.slice().sort((a, b) => (a.d < b.d ? 1 : -1))[0] : null;
       if (it && /^\d{8}$/.test(String(it.d || ''))) flF = { d: it.d, p: it.p, f: it.f, o: it.o };
+    } catch (_) {}
+  }
+  /* v1.9.37 · P0-1 — 장전(국장 pre)에는 KRX 전일 종가와 NXT 프리마켓 현재가를 라벨 분리해 보여준다 */
+  let nxtPre = null;
+  if (type === 'pre' && marketPhase() === 'pre') {
+    try {
+      const [nS, nH] = await Promise.all([rptNxtPreQuote('005930'), rptNxtPreQuote('000660')]);
+      if (nS || nH) nxtPre = { samsung: nS, skhynix: nH };
     } catch (_) {}
   }
   const flow = {
@@ -6245,7 +6287,7 @@ async function rptCollect(env, type, ymd) {
   if (futRec) {
     const fb = rptFutBasis(!!futRec.night, nowMs);
     const fts = futRec.ts || futRec.t || nowMs;
-    const ft = fb.kind === 'live' ? rptKstLabel(nowMs, nowMs) : (futRec.night ? '05:00 KST' : '15:45 KST');
+    const ft = fb.kind === 'live' ? rptKstLabel(nowMs, nowMs) : (futRec.night ? '06:00 KST' : '15:45 KST');
     rptAttachBasis(futRec, fb, ft);
   }
 
@@ -6344,7 +6386,7 @@ async function rptCollect(env, type, ymd) {
     nyNow: (() => { const n = nyParts(); return n.ymd.slice(0, 4) + '-' + n.ymd.slice(4, 6) + '-' + n.ymd.slice(6, 8) + ' ' + n.hm + ' ET'; })(),
     marketPhase: marketPhase(),
     us, usFut, kospi, kosdaq, samsung, skhynix, fut: futRec, futDay: ((type === 'pre' || type === 'usclose') && futDay && futDay.night !== true) ? futDay : null,
-    flow, fx, us10y, wti, dxy, btc, turnover,
+    flow, fx, us10y, wti, dxy, btc, turnover, nxtPre,
     dram: dramOut, events, nextEvents,
     headlines: Array.isArray(heads) ? heads : [],
     coverage: {
@@ -6657,8 +6699,10 @@ function rptSystemPrompt(type) {
     '[구성 — 반드시 지킨다]',
     ...rptSummaryGuide(type),
     ...rptSecGuide(type),
-    '· 국내 지수·종목의 상태가 PREOPEN 이면 "전일 종가" 기준이라고 표기하고 "거래 중"이라고 쓰지 않는다. 시장상태가 "진행 중(장중)"이면 지수·종목 수치는 현재가이므로 "전일 종가"라고 쓰지 않는다.',
+    '· 국내 지수·종목의 상태가 PREOPEN(장전)이면 반드시 "(전일 종가 12.22)" 처럼 전일 종가 기준이라고 밝히고 "거래되고 있습니다·거래 중·현재가" 같은 현재 거래 서술을 절대 쓰지 않는다. 장전에 NXT_프리마켓 수치가 DATA 에 있으면 "(NXT 프리마켓 HH:MM KST)" 라벨로 전일 종가와 분리해 따로 적는다. 시장상태가 "진행 중(장중)"이면 지수·종목 수치는 현재가이므로 "전일 종가"라고 쓰지 않는다.',
     '· 시간외(애프터마켓/프리마켓) 수치는 반드시 "정규장"과 "시간외"를 구분해서 쓴다.',
+    '· 야간 코스피200 선물 마감 시각은 06:00 KST 다(05:00 이라고 쓰지 않는다).',
+    '· 투자자별 수급 합계는 개인·외국인·기관 3주체만 합산한 값이다(기타법인 제외) — 합계를 말할 때는 그대로 옮기고 임의로 재계산하지 않는다.',
     '· 이 리포트는 발행 시점의 고정 스냅샷이다. "실시간"이라는 표현을 쓰지 말고 DATA 의 "기준"(전일 정규장 종가·정규장 마감·정규장 현재가·프리마켓·애프터마켓·선물추종 (CFD)·야간선물·야간선물 마감·발행 시점 등)과 "기준시각"을 바로 뒤에 괄호로 붙여 쓴다. 예) "나스닥 (전일 정규장 종가 12/19 06:00 KST) 25,017.28 (+0.52%)", "엔비디아 (프리마켓 12/21 22:15 KST) 141.60 (+0.11%)".',
     '· "전일 정규장 종가" 수치를 현재가·장중 시세처럼 쓰지 않는다. 마지막 체결이 전일 종가이면 반드시 "전일 정규장 종가"라고 밝힌다.',
     '[가독성 — v4.8.6 표·항목 정리. 반드시 지킨다]',
@@ -6793,7 +6837,13 @@ async function rptAiGenerate(env, facts, metrics) {
       코스피: facts.flow.kospi ? { 기준일: facts.flow.kospi.date, 외국인: rptSignedEok(facts.flow.kospi.foreign), 기관: rptSignedEok(facts.flow.kospi.institution), 개인: rptSignedEok(facts.flow.kospi.personal) } : null,
       코스닥: facts.flow.kosdaq ? { 기준일: facts.flow.kosdaq.date, 외국인: rptSignedEok(facts.flow.kosdaq.foreign), 기관: rptSignedEok(facts.flow.kosdaq.institution), 개인: rptSignedEok(facts.flow.kosdaq.personal) } : null,
       선물: facts.flow.futures ? { 기준일: facts.flow.futures.date, 외국인: rptSignedEok(facts.flow.futures.foreign), 기관: rptSignedEok(facts.flow.futures.institution), 개인: rptSignedEok(facts.flow.futures.personal) } : null,
+      합계_안내: '개인·외국인·기관 3주체만 합산하며 기타법인·세계인 등 기타 주체는 포함하지 않는다(합계가 코스피·코스닥 총계와 다를 수 있음)',
     },
+    NXT_프리마켓: facts.nxtPre ? {
+      안내: 'NXT(넥스트레이드) 프리마켓 현재가 — KRX 전일 종가와 별개다',
+      삼성전자: facts.nxtPre.samsung ? { 값: rptNum(facts.nxtPre.samsung.p, 0) + '원', 등락률: rptPct(facts.nxtPre.samsung.pc, 2), 기준: 'NXT 프리마켓', 기준시각: rptKstLabel(facts.nxtPre.samsung.t, Date.now()) } : null,
+      SK하이닉스: facts.nxtPre.skhynix ? { 값: rptNum(facts.nxtPre.skhynix.p, 0) + '원', 등락률: rptPct(facts.nxtPre.skhynix.pc, 2), 기준: 'NXT 프리마켓', 기준시각: rptKstLabel(facts.nxtPre.skhynix.t, Date.now()) } : null,
+    } : null,
     거래대금_KRX_NXT_통합: facts.turnover ? {
       기준: facts.turnover.label, 기준일: facts.turnover.date, 한줄: rptTurnoverStr(facts.turnover),
       코스피: facts.turnover.kospi ? { KRX: rptJo(facts.turnover.kospi.krx) || '—', NXT: rptJo(facts.turnover.kospi.nxt) || '—', 통합: rptJo(facts.turnover.kospi.total) || '—' } : null,
@@ -7007,6 +7057,15 @@ function rptDeterministic(f, metrics) {
     if (krSemi.length) p += bullet(withT('국내 반도체 대형주', tagOf('samsung') || tagOf('skhynix')), krSemi);
     if (dramItems.length) p += (p ? '\n' : '') + bullet('DRAMeXchange 현물가', dramItems);
     s2.push(p);
+  }
+  /* v1.9.37 · P0-1 — 장전에는 NXT 프리마켓 현재가를 KRX 전일 종가와 분리해 따로 적는다 */
+  if (f.nxtPre && (f.nxtPre.samsung || f.nxtPre.skhynix)) {
+    const nxtItems = [
+      f.nxtPre.samsung ? `삼성전자 ${rptNum(f.nxtPre.samsung.p, 0)}원 (${rptPct(f.nxtPre.samsung.pc, 2)})` : null,
+      f.nxtPre.skhynix ? `SK하이닉스 ${rptNum(f.nxtPre.skhynix.p, 0)}원 (${rptPct(f.nxtPre.skhynix.pc, 2)})` : null,
+    ].filter(Boolean);
+    const nt = [f.nxtPre.samsung, f.nxtPre.skhynix].filter(Boolean)[0];
+    if (nxtItems.length) s2.push(bullet(withT('NXT 프리마켓 (현재가)', rptKstLabel(nt.t, Date.now()) + ' 기준'), nxtItems));
   }
   if (!s2.length) s2.push('반도체 지표를 불러오지 못했습니다. 반도체 탭에서 현물가와 지수를 확인해 주세요.');
 
@@ -7292,7 +7351,7 @@ async function rptLiveSnapshot(env) {
   const usFutF = Array.isArray(usFutRaw) ? usFutRaw.filter((x) => x && x.v > 0) : [];
   for (const x of usFutF) rptAttachBasis(x, x.src === 'investing' ? rptCfdBasis(x.t, lnow) : rptBasis('CME 선물', 'CME 실물 선물', 'close'), rptKstLabel(x.t, lnow));
   const futF = (fut && fut.ok) ? { label: '코스피200 선물', v: fut.price, c: fut.change, pc: fut.changePct, night: !!fut.night, ts: fut.ts } : null;
-  if (futF) { const fb = rptFutBasis(!!fut.night, lnow); rptAttachBasis(futF, fb, fb.kind === 'live' ? rptKstLabel(lnow, lnow) : (fut.night ? '05:00 KST' : '15:45 KST')); }
+  if (futF) { const fb = rptFutBasis(!!fut.night, lnow); rptAttachBasis(futF, fb, fb.kind === 'live' ? rptKstLabel(lnow, lnow) : (fut.night ? '06:00 KST' : '15:45 KST')); }
   const facts = {
     type: '', market: 'kr',
     us,
@@ -8597,7 +8656,7 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders() });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.9.36', site: '4.12.33', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.9.37', site: '4.12.34', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           kv: !!env.KIS_KV, ai: !!env.AI, aiModel: AI_OK_MODEL || '', aiPromptVer: AI_PROMPT_VER, gemini: geminiKeys(env).length, plazaAdmin: !!env.PLAZA_ADMIN_PIN,
           feats: ['hangang', 'lotto', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'ranking/us', 'sectors/kr', 'sectors/us', 'heatmap/kr', 'heatmap/us', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'translate', 'ai/chat', 'ai/search', 'weather/kr', 'share', 'report/daily', 'report/live', 'report/list', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'investing/calendar', 'investing/futures', 'investing/candles', 'kis/trend/market', 'nxt/market', 'turnover/daily', 'krx/close', 'short/root'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
@@ -9101,9 +9160,10 @@ export default {
         return jbody(d, 200, { 'cache-control': 'public, max-age=' + (d && d.ok ? 600 : 60) });
       }
 
-      /* ── v1.6.0 · 국내 실시간 랭킹 : /ranking/kr?type=up|value&market=all|kospi|kosdaq ── */
+      /* ── v1.6.0 · 국내 실시간 랭킹 : /ranking/kr?type=up|down|value&market=all|kospi|kosdaq ── */
       if (p === '/ranking/kr') {
-        const type = (url.searchParams.get('type') || 'up').toLowerCase() === 'value' ? 'value' : 'up';
+        const tq0 = String(url.searchParams.get('type') || 'up').toLowerCase();
+        const type = tq0 === 'value' ? 'value' : (tq0 === 'down' ? 'down' : 'up');
         const mkey = (url.searchParams.get('market') || 'all').toLowerCase();
         const market = RANK_MKT[mkey] != null ? RANK_MKT[mkey] : '';
         /* v4.8.26 · limit: 기본 10(홈 위젯) · 100위 모달은 limit=100 */
@@ -9113,22 +9173,31 @@ export default {
           let list = null;
           let err = '';
           let prevDay = false;
+          let fbUsed = false;
           try { list = await naverRanking(RANK_TYPES[type], market, lim); } catch (e) { err = String((e && e.message) || e); }
           if ((!list || !list.length) && type === 'up') {
             try { list = await naverUpFallback(market, lim); } catch (e2) { err += ' | ' + String((e2 && e2.message) || e2); }
           }
-          /* v1.9.22 · 장전 등으로 급등 랭킹이 비면 직전 거래일 기준(시총 상위 100종목)으로 대체 */
-          if ((!list || !list.length) && type === 'up') {
+          /* v1.9.37 · 장전(09:00 전)에는 네이버 급등·급락 랭킹이 전 종목 0.00% 로 온다 —
+             소라 P1-2: '급등TOP 전 종목 0.00%인데 실시간' → 0.00% 뿐이면 직전 거래일 기준(시총 상위 100)으로 대체하고 기준일을 붙인다.
+             급락(down)은 네이버가 정렬을 무시해 급등 목록을 돌려주는 경우까지 걸러낸다(오름차순이 아니면 대체) */
+          const pctOf = (it) => num((it.krx || it.nxt || {}).changeRate);
+          const allZeroPct = (arr) => !arr || !arr.length || arr.every((it) => Math.abs(pctOf(it)) < 1e-9);
+          const badDownOrder = type === 'down' && list && list.length > 1 && pctOf(list[0]) > pctOf(list[list.length - 1]);
+          if ((type === 'up' || type === 'down') && (allZeroPct(list) || badDownOrder)) {
             try {
-              list = await naverUpPrevFallback(market, lim);
-              if (list && list.length) { prevDay = true; err = ''; }
+              const pv = await naverUpPrevFallback(market, lim, type);
+              if (pv && pv.length) { list = pv; prevDay = marketPhase() === 'pre'; fbUsed = true; err = ''; }
             } catch (e3) { err += ' | ' + String((e3 && e3.message) || e3); }
           }
           const shaped = rankShape(list, type, mkey, lim);
-          const note = prevDay ? '장전이라 직전 거래일 기준(시총 상위 종목)' : (err ? String(err).slice(0, 120) : '');
+          const pDate = prevDay ? krxExpectedDate() : '';
+          const dirTxt = type === 'down' ? '하락률' : '상승률';
+          const note = prevDay ? ('장전이라 직전 거래일(' + pDate.slice(4, 6) + '.' + pDate.slice(6, 8) + ') 기준 ' + dirTxt + '이에요(시총 상위 종목)')
+            : (fbUsed ? ('시총 상위 100종목 ' + dirTxt + ' 기준이에요') : (err ? String(err).slice(0, 120) : ''));
           return Object.assign({
             ok: shaped.rows.length > 0, src: list ? 'naver' : 'none', ts: Date.now(),
-            phase: marketPhase(), today: kstParts().ymd, unit: '원', limit: lim, prevDay,
+            phase: marketPhase(), today: kstParts().ymd, unit: '원', limit: lim, prevDay, prevDate: pDate, fbUsed,
           }, shaped, { note });
         });
         return jbody(d, 200, { 'cache-control': 'public, max-age=' + (d && d.ok ? 15 : 5) });
@@ -9661,7 +9730,7 @@ export default {
           const got = await aiChat(env, query, lang, body.contextData, hist, searchQ);
           AI_CACHE.set(key, { t: Date.now(), text: got.text, model: got.model, news: got.news || [] });
           if (AI_CACHE.size > 200) AI_CACHE.delete(AI_CACHE.keys().next().value);
-          return jbody({ ok: true, text: got.text, model: got.model, news: got.news || [], ms: Date.now() - t0, lang, pv: AI_PROMPT_VER, aiVersion: '1.9.36', siteVersion: '4.12.33', noCache: '1' }, 200, { 'cache-control': 'no-store' });
+          return jbody({ ok: true, text: got.text, model: got.model, news: got.news || [], ms: Date.now() - t0, lang, pv: AI_PROMPT_VER, aiVersion: '1.9.37', siteVersion: '4.12.34', noCache: '1' }, 200, { 'cache-control': 'no-store' });
         } catch (e) {
           const em = String((e && e.message) || e);
           const code = /429|RESOURCE_EXHAUSTED/i.test(em) ? 'rate' : (/abort|timeout|timed out/i.test(em) ? 'timeout' : 'ai');
