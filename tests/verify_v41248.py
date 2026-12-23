@@ -910,6 +910,9 @@ async def live_flow(p):
           not any(t.strip().lower().startswith("by ") or "by 대니" in t for t in lts) and "대니" not in " ".join(lts)
           and " by " not in lc["text"] and "대니" not in lc["text"] and "marketlive.kr" in lts and SEARCH_LINE in lts,
           {"by": [t for t in lts if "by" in t.lower()][:5], "text": lc["text"][-40:]})
+    # 카드 검증용으로 넣은 닉네임 '대니' 초기화 → 이후 랭킹 플로우는 기본 익명개미XXXX로 검증
+    await pg.evaluate("() => { try { MLNick.reset(); } catch(_) {} }")
+    await pg.wait_for_timeout(200)
 
     # ── 🏆 주간 모의투자 랭킹 — 라이브 실동작 (D1 실제 쓰기 → UI → 스크린샷 → 정리) ──
     tag = str(int(time.time()))[-7:]
@@ -1014,6 +1017,8 @@ async def live_flow(p):
     await pg.evaluate("() => window.openPaperTrade()")
     await wait_for(pg, "() => !!document.querySelector('#mlpModal.on')", tries=20, gap=200)
     await pg.wait_for_timeout(600)
+    await pg.click('[data-mlp-tab="stock"]')   # 직전 랭킹 탭이 기억돼 있을 수 있어 주식 탭을 명시적으로 연다
+    await pg.wait_for_timeout(900)
     ok_c = await wait_for(pg, "() => { const c = MLPaperTrade._test.chart('stock'); return c && c.n >= 60 && !c.loading && c.src.indexOf('네이버') >= 0; }", tries=40, gap=400)
     chinfo = await pg.evaluate("""() => {
       const q = s => document.querySelector(s);
@@ -1085,11 +1090,12 @@ async def live_flow(p):
     dz = await pg.evaluate("""() => { try {
       for (let i = 0; i < 60; i++) zoomAt(0.5, 1.2);
       return new Promise(res => { let d = false; const fin = () => { if (d) return; d = true; try {
-        const n = CH.candles.length; const span = CH.view.b - CH.view.a; const m = chartMetrics();
+        const n = CH.candles.length; const span = CH.view.b - CH.view.a; const g = chartGeom();
+        const plotW = g.plotW; const barStep = plotW / Math.max(1, span);
         const cv = document.getElementById('chartCanvas'); const dpr = Math.min(2, window.devicePixelRatio || 1);
-        const ctx2 = cv.getContext('2d'); const plotW = m.plotW; const barStep = plotW / Math.max(1, span);
-        const img = ctx2.getImageData(Math.round(m.padL * dpr), Math.round(m.padT * dpr), Math.round(plotW * dpr), Math.round(m.priceH * dpr)).data;
-        const w0 = Math.round(plotW * dpr), h0 = Math.round(m.priceH * dpr); let cols = 0;
+        const ctx2 = cv.getContext('2d');
+        const x0 = Math.round(g.padL * dpr), y0 = Math.round(g.padT * dpr), w0 = Math.round(plotW * dpr), h0 = Math.round(g.plotH * dpr);
+        const img = ctx2.getImageData(x0, y0, w0, h0).data; let cols = 0;
         for (let px = 0; px < w0; px++) { let hit = false; for (let py = 0; py < h0; py += 2) { const k = (py * w0 + px) * 4; const R = img[k], G = img[k+1], B = img[k+2]; if ((R > 140 && G < 120 && B < 135) || (B > 150 && R < 120)) { hit = true; break; } } if (hit) cols++; }
         res({ n, span: Math.round(span * 10) / 10, a: Math.round(CH.view.a * 100) / 100, b: Math.round(CH.view.b * 100) / 100, barStep: Math.round(barStep * 100) / 100, thin: barStep < 2.2, cols, plotW: Math.round(plotW), maxBars: chartBarRange(n).maxBars });
       } catch (e) { res({ err: String(e) }); } }; setTimeout(fin, 350); });
@@ -1101,8 +1107,9 @@ async def live_flow(p):
     await pg.evaluate("() => { try { closeSheet && closeSheet(); } catch(_) {} }")
     await pg.wait_for_timeout(300)
 
-    check("[live] 라이브 브라우저 JS 예외 0 · marketlive.kr·워커 4xx/5xx 0",
-          not errs and not bad, {"errs": errs[:4], "bad": bad[:4]})
+    check("[live] 라이브 브라우저 JS 예외 0 · marketlive.kr·워커 4xx/5xx 0 (외부 업스트림 순간 502 제외)",
+          not errs and not [x for x in bad if "/kr/overseas-candles" not in x[1]],
+          {"errs": errs[:4], "bad": [x for x in bad if "/kr/overseas-candles" not in x[1]][:4], "overseas502": len([x for x in bad if "/kr/overseas-candles" in x[1]])})
     await b.close()
 
 
