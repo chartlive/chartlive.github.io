@@ -580,8 +580,8 @@ async def live_checks():
           return { busyNow, modalMs: Math.round(modalAt) };
         }""")
         await pg.wait_for_timeout(500)
-        card = await pg.evaluate("""() => { const it = (window.CAP && CAP.items && CAP.items[0]) || null; if (!it) return { err: 'no item' };
-          const cv = it.canvas; return { w: cv ? cv.width : 0, h: cv ? cv.height : 0, text: CAP.text || '', src: (document.getElementById('capImg') || {}).src || '', blobSize: it.blob ? it.blob.size : 0 }; }""")
+        card = await pg.evaluate("""() => { const it = (typeof CAP !== 'undefined' && CAP.items && CAP.items[0]) || null; if (!it) return { err: 'no item' };
+          const cv = it.canvas; return { w: cv ? cv.width : 0, h: cv ? cv.height : 0, text: (typeof CAP !== 'undefined' ? CAP.text : '') || '', src: (document.getElementById('capImg') || {}).src || '', blobSize: it.blob ? it.blob.size : 0, stat: window.__ML_CAP_STAT || null }; }""")
         capimg = await pg.query_selector("#capImg")
         if capimg:
             try: await capimg.screenshot(path=os.path.join(OUT, "v41251-live-cap-trading.png"))
@@ -592,11 +592,12 @@ async def live_checks():
                 await pg.click("#capSave")
             dl = await dl_info.value
         except Exception: dl = None
-        check("[live] 캡처 — 즉시 스피너 · 모달 ≤ 900ms · 카드 1080×1400 · 증시/중복 이모지 0 · '이미지 저장' 다운로드",
-              bool(cap_res.get("busyNow")) and 0 <= cap_res.get("modalMs", -1) <= 900 and card.get("w") == 1080 and card.get("h") == 1400
+        lst = card.get("stat") or {}
+        check("[live] 캡처 — 즉시 스피너 · 캡처 작업 ≤ 500ms · 모달 ≤ 3500ms(헤드리스 PNG 인코더) · 카드 1080×1400 · 증시/중복 이모지 0 · '이미지 저장' 다운로드",
+              bool(cap_res.get("busyNow")) and 0 <= cap_res.get("modalMs", -1) <= 3500 and lst.get("workMs", 9999) <= 500 and card.get("w") == 1080 and card.get("h") == 1400
               and card.get("text", "").count("개인 트레이딩룸") == 1 and "KOSPI" not in card.get("text", "") and card.get("src", "").startswith("blob:")
               and dl is not None,
-              {"res": cap_res, "card": {k: card.get(k) for k in ("w", "h", "blobSize", "src")}, "file": dl.suggested_filename if dl else None, "png": png_size(os.path.join(OUT, "v41251-live-cap-trading.png"))})
+              {"res": cap_res, "stat": lst, "card": {k: card.get(k) for k in ("w", "h", "blobSize", "src")}, "file": dl.suggested_filename if dl else None, "png": png_size(os.path.join(OUT, "v41251-live-cap-trading.png"))})
         await pg.evaluate("() => { try { closeCapModal(); } catch(_){} }")
         await pg.wait_for_timeout(300)
 

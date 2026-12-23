@@ -2123,7 +2123,9 @@ async function lottoLogHandle(env, body, ip) {
   if (!okT) return { status: 503, body: { ok: false, error: 'storage unavailable' } };
   if (!body || typeof body !== 'object') return { status: 400, body: { ok: false, error: 'invalid json' } };
   const uid = (typeof body.uid === 'string' && /^[A-Za-z0-9_-]{8,64}$/.test(body.uid)) ? body.uid : '';
-  const raw = Array.isArray(body.sets) ? body.sets.slice(0, 10) : [];
+  const inSets = Array.isArray(body.sets) ? body.sets : [];
+  if (inSets.length > 10) return { status: 400, body: { ok: false, error: 'too many sets' } };
+  const raw = inSets.slice(0, 10);
   const rows = [];
   for (const g of raw) {
     if (!g || !Array.isArray(g.n) || g.n.length !== 6) continue;

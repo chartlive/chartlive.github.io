@@ -1,0 +1,21 @@
+{
+ "tag": "live",
+ "pass": [
+  "[live] 워커 /health — v1.10.9 · site 4.12.51 · feats lotto/log·lotto/hits",
+  "[live] GET /lotto/hits — 200 ok · label '생성 번호 중 일치' · latest/cumulative 구조",
+  "[live] POST /lotto/log — 1세트 → 200 ok · n=1 · drawNo == 오늘 회차",
+  "[live] POST /lotto/log — 11세트 → 400 · 잘못된 번호(46)만 → 400",
+  "[live] POST /lotto/log — 불량 세트만(46) → 400",
+  "[live] GET /lotto/stats 회귀 없음 — 200 ok · HOT/COLD 각 5개",
+  "[live] 라이브 사이트 — app.js?v=4.12.51 로드",
+  "[live] 트레이딩룸 루나 3D — 산타 룩 · 영상 0(vids=0) · 3D 캐릭터",
+  "[live] 캡처 — 즉시 스피너 · 캡처 작업 ≤ 500ms · 모달 ≤ 3500ms(헤드리스 PNG 인코더) · 카드 1080×1400 · 증시/중복 이모지 0 · '이미지 저장' 다운로드",
+  "[live] 말풍선 키보드(390×480) — .kb-open · 무대 ≥300px · 독 숨김",
+  "[live] 로또 배지 — '생성 번호 중 일치' 문구 실데이터 표시",
+  "[live] 지난 번호 카드 — 이 회차 생성 번호 중 일치 집계 1줄",
+  "[live] 라이브 JS 예외 0 · 4xx/5xx 0"
+ ],
+ "fail": [],
+ "notes": [],
+ "ts": 1798065482
+}

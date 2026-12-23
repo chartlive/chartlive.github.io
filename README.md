@@ -120,7 +120,7 @@
   - 불변식 `총자산 = cash + Σ(margin + pnl)` 유지(로컬 실측 1억 → 1억 유지). 레버리지 아래 `🔒 기존 포지션 롱 20× · 묶인 증거금 50,000,000원` 1줄 + 차단 시에만 변경 버튼.
   - 390px 잘림 수정: `.mlp-sum` `white-space:normal`(말줄임 제거 · 2줄) · `.mlp-ohlc` flex-wrap 가운데 정렬.
 - **버전**: `app.js v4.12.51` · `v480_widgets 4.12.51` · `v483_report 4.12.51` · `ml_paper_trade 1.6.1` · `ml_lotto_game 1.0.1` · **워커 v1.10.9(site 4.12.51)** · `sw.js ml-v4.12.51` · `?v=4.12.51`(index·en/ja/zh·SEO 6장·manifest).
-- **검증** (`tests/verify_v41251.py`): 로컬 **34/34 PASS** · 라이브 __LIVE_LINE__ · 리포트 `v41251-local-report.json`.
+- **검증** (`tests/verify_v41251.py`): 로컬 **34/34 PASS** · 라이브 라이브 **13/13 PASS**(워커 v1.10.9 · /lotto/log·/lotto/hits·회차식 · /lotto/stats 회귀 없음 · 라이브 산타 루나 3D · 캡처 카드 1080×1400+다운로드 · 말풍선 키보드 · 로또 배지) · 리포트 `v41251-local-report.json`.
 
 ## v4.12.50 🛠️ 핵심버그·뒤로가기 스택·캡처·차트·스크롤·번역·섹터 (2026-12-24 · 워커 v1.10.8 · sw ml-v4.12.50)
 
