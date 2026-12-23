@@ -18,6 +18,17 @@
 ![캡처 — 상세 차트(1080px PNG)](screenshots/v423-cap-chart.png)
 ![캡처 공유 모달](screenshots/v423-modal-390x844.png)
 
+![v4.12.33 라이브 — 개미놀이터 미니게임 2장(오늘의 투자 명언 뽑기 · 로또 번호 뽑기) 2열 균형 · 성향 테스트 삭제](screenshots/v41233-live-arcade.png)
+![v4.12.33 라이브 — 국장 장전 리포트 공유 카드 '국내 반도체 대형주' 삼성전자·SK하이닉스 '전일 마감 12.22'](screenshots/v41233-live-report-card.png)
+
+## v4.12.33 🗑️ 투자 성향 테스트 삭제 · 📰 국장 장전 리포트 '전일 마감' 날짜 보정(워커 v1.9.36) (2026-12-23)
+
+- **① 🗑️ `K-개미 투자 성향 테스트` 완전 삭제** (사용자 지시 `"투자 성향 테스트는 삭제하자. 별로더라."`) — `ml_invest_mbti.js` 파일 삭제 · `index.html` 스크립트·`sw.js` SHELL 에서 제거 · `v480_widgets.js` 의 `mgMbtiBtn` 카드·핸들러·i18n(`mgMbtiTtl/mgMbtiSub`)·`mgSub` 문구를 깨끗하게 제거. `ml_quote_game.js`·`ml_lotto_game.js` 는 그대로.
+- **② 🎮 개미놀이터 미니게임 2장 2열 균형** — 남은 `🍀 오늘의 투자 명언 뽑기`·`🎱 로또 번호 뽑기` 를 로또 `wide`(한 줄 전체) 대신 같은 행 2열(모바일 164px·PC 285px 동일 폭)로 배치, 부제를 `오늘의 투자 명언 뽑기 · 로또 번호 뽑기` 로 다듬고 로또 부제 앞 중복 🎱 제거.
+- **③ 🛠️ 국장 장전(pre) 리포트 '전일 마감' 날짜 보정 (워커 v1.9.36)** — 장전에는 네이버 `localTradedAt` 이 오늘 스냅샷 시각(08:25)이라 코스피·코스닥·삼성전자·SK하이닉스 배지가 `전일 마감 12.23`(발행 당일)으로 찍혔다 → 실제 직전 거래일(수급 확정일 `facts.flow.kospi.date` → 직전 평일)로 `12.22` 표시. `rptCollect` 생성 경로 + `/report/live` 스냅샷 + 저장된 KV 리포트 조회(`rptFixPrePrevLabel`·`rptPrePrevMd`)까지 보정.
+- **④ 🛠️ v483 클라이언트 보정** — `normalizeReport` 에서 `type==='pre'` 의 `basis==='전일 마감'` 라벨이 발행 당일에 찍힌 옛 캐시 리포트를 직전 거래일로 고치고 `shareText` 도 `전일 종가 12.22` 로 교체.
+- **버전 4.12.33** — app.js `v4.12.33` · v480_widgets 4.12.33 · v483_report 4.12.33 · sw `ml-v4.12.33` · HTML/manifest `?v=4.12.33` · **워커 v1.9.36 / site 4.12.33**. **검수** `tests/verify_v41233.py --live` PASS 47 · FAIL 0 · JS 예외 0 · ml_invest_mbti 요청 0 · 404 0.
+
 ## v4.12.32 🛠️ 최신 리포트 노출 수정(워커 v1.9.35) · 🗺️ 히트맵 종목명 · 🎱 로또 기본 보너스 공 제외 · 💬 '선물추종 (CFD)' (2026-12-23)
 
 - **① 📰 최신 리포트 노출 버그 근본 수정 (워커 v1.9.35)** — `rptGuessSlot()` 이 평일 15:50 이후엔 무조건 국장 마감(close)을 먼저 반환해, 22:30 KST 에 막 발행된 미장 장전(uspre)이 22:30~23:59 KST 동안 '최신'에서 가려졌다. 국장·미장 8타임을 정기 발행 에폭(`rptSlotEpoch`)으로 합쳐 비교하는 `rptLatestSlotCandidates()` 로 교체하고 `rptLatestReport()` 는 최신 3타임 → `recent` 최신 리포트 순으로 찾는다. `v483_report.js` 도 `rptSlotEpoch` 기반 `defaultTab()` · '최신' 탭 캐시 건너뛰기 · 열 때 `loadAuto()` · 1분 자동 갱신.
