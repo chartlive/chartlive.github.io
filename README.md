@@ -65,7 +65,7 @@
   - 문구 `전 종목 검색` → **`종목 검색`** · 검색 오버레이 제목도 **`🔍 종목 검색`** · 입력 `aria-label="종목 검색"`
   - **주식(국장·미장) · 코인 탭 공통** — 버튼을 `renderStockQuoteHeader`/`renderCoinQuoteHeader` 의 innerHTML 에 포함(클릭 이벤트는 기존 모달 위임 그대로)
   - **모바일 390×844 방어**: `.mlp-q-main{flex:1 1 auto;min-width:0;overflow:hidden}` · 종목명 `.mlp-q-nm` 말줄임(37자 ETN `하나 Solactive 2X US Tech Top 10 ETN(H)`도 버튼을 밀지 않음) · `.mlp-q-px{min-width:0;overflow:hidden}` · 모달/본문 가로 넘침 0
-- **버전 4.12.39** — `app.js v4.12.39` · `v480_widgets 4.12.39`(+공지 4개국어) · `v483_report 4.12.39` · `ml_paper_trade v1.3.1` · 워커 v1.10.1 **무변경** · `sw ml-v4.12.39`(+`./ml_nickname.js?v=4.12.39b`) · HTML/manifest `?v=4.12.39` · README. **검수** `tests/verify_v41239.py` — 로컬 **PASS 28 · FAIL 0** · 라이브 PASS 대기
+- **버전 4.12.39** — `app.js v4.12.39` · `v480_widgets 4.12.39`(+공지 4개국어) · `v483_report 4.12.39` · `ml_paper_trade v1.3.1` · 워커 v1.10.1 **무변경** · `sw ml-v4.12.39`(+`./ml_nickname.js?v=4.12.39b`) · HTML/manifest `?v=4.12.39` · README. **검수** `tests/verify_v41239.py` — 로컬 **PASS 28 · FAIL 0** · 라이브 **PASS 31 · FAIL 0**
 
 ## v4.12.38 💸 Worker 폴링 다이어트 · 🏷️ 전역 닉네임 · 🎮 전 종목 검색 · 🏭 섹터 관련주 (2026-12-23)
 

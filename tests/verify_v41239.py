@@ -141,6 +141,16 @@ async def flow_browser(p, base, tag, live):
         return v
 
     v0 = stock_ok(await pg.evaluate(MEASURE), "국장 삼성전자")
+    # 차트가 실제로 그려진 화면으로 대표 컷을 찍는다(라이브 지연 대비 최대 8초 대기)
+    for _ in range(16):
+        try:
+            lv = (await pg.locator("#mlpStockLive").inner_text()).strip()
+        except Exception:
+            lv = ""
+        if lv and "불러오는" not in lv and "대기" not in lv and "연결" not in lv:
+            break
+        await pg.wait_for_timeout(500)
+    await pg.wait_for_timeout(350)
     await pg.screenshot(path=os.path.join(OUT, f"v41239-{tag}-paper-search-btn.png"))
 
     # 버튼 클릭 → 검색 오버레이 (제목 '🔍 종목 검색' · 국장 4,345종)
@@ -204,7 +214,7 @@ async def flow_browser(p, base, tag, live):
 def live_static_checks():
     for p, must, notmust in (("/index.html", "4.12.39", "4.12.38"),
                              ("/ml_paper_trade.js", "var VERSION = '1.3.1';", "🔍 전 종목 검색</button>"),
-                             ("/sw.js", "ml-v4.12.39", "ml-v4.12.38")):
+                             ("/sw.js", "const VERSION = 'ml-v4.12.39';", "const VERSION = 'ml-v4.12.38';")):
         st, hd, body = http_req(SITE + p + "?cb=v41239chk" + str(int(time.time())))
         check(f"라이브 정적 {p} 200 · 4.12.39", st == 200 and must in body and notmust not in body, f"status={st}")
 
