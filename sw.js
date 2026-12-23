@@ -299,7 +299,7 @@ const SHELL = [
   './v486_news_rank.css',
   './ml_quote_game.js',
   './ml_lotto_game.js?v=4.12.42b',
-  './ml_paper_trade.js?v=4.12.42b',
+  './ml_paper_trade.js?v=4.12.42c',
   './ml_nickname.js?v=4.12.42b',
   './assets/lotto-b-frame.webp',
   './assets/luna-lotto-cutout.mp4?v=4.12.42',

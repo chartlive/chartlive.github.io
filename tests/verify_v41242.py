@@ -90,11 +90,11 @@ def static_checks():
     check("en/ja/zh 랜딩 · manifest ?v=4.12.42",
           all("?v=4.12.42" in read(p) and "?v=4.12.41" not in read(p) for p in ("en/index.html", "ja/index.html", "zh/index.html"))
           and "?v=4.12.42" in read("manifest.json") and "?v=4.12.42" in read("manifest.webmanifest"))
-    check("index.html 스크립트 — ml_paper_trade.js?v=4.12.42b · v480_widgets.js?v=4.12.42b · ml_lotto_game.js?v=4.12.42b · ml_nickname.js?v=4.12.42b",
-          'src="ml_paper_trade.js?v=4.12.42b"' in idx and 'src="ml_lotto_game.js?v=4.12.42b"' in idx and 'src="ml_nickname.js?v=4.12.42b"' in idx and 'src="v480_widgets.js?v=4.12.42b"' in idx)
+    check("index.html 스크립트 — ml_paper_trade.js?v=4.12.42c · v480_widgets.js?v=4.12.42b · ml_lotto_game.js?v=4.12.42b · ml_nickname.js?v=4.12.42b",
+          'src="ml_paper_trade.js?v=4.12.42c"' in idx and 'src="ml_lotto_game.js?v=4.12.42b"' in idx and 'src="ml_nickname.js?v=4.12.42b"' in idx and 'src="v480_widgets.js?v=4.12.42b"' in idx)
     sw = read("sw.js")
     check("sw.js VERSION ml-v4.12.42 · v4.12.42 주석 · SHELL ml_paper_trade ?v=4.12.42 · lotto cutout 4종 ?v=4.12.42",
-          "const VERSION = 'ml-v4.12.42';" in sw and "v4.12.42:" in sw and "'./ml_paper_trade.js?v=4.12.42b'" in sw
+          "const VERSION = 'ml-v4.12.42';" in sw and "v4.12.42:" in sw and "'./ml_paper_trade.js?v=4.12.42c'" in sw
           and "'./ml_lotto_game.js?v=4.12.42b'" in sw
           and all(("'./assets/%s?v=4.12.42'" % n) in sw for n in ("luna-lotto-cutout.mp4", "luna-lotto-cutout-poster.webp", "leo-lotto-cutout.mp4", "leo-lotto-cutout-poster.webp")))
     check("sw.js SHELL — 홈 AI 산타룩 seamless/poster 4종 ?v=4.12.42",
@@ -242,9 +242,10 @@ async def paper_local(p):
           cinfo["scroll"] == 0 and cinfo["chips"] == 5 and cinfo["lev"] == 6 and "종목 검색" in cinfo["quote"] and cinfo["search"]
           and all(x > 0 for x in (cinfo["levR"]["h"], cinfo["symsR"]["h"], cinfo["quoteR"]["h"])),
           {k: cinfo[k] for k in ("scroll", "chips", "lev", "quote")})
-    check("[local] 코인 탭 — 타임프레임 10종 · 실세 캔들(업비트) · DEMO 0 · 주문 요약 정상(증거금 25,000,000원)",
-          cinfo["tf"] == 10 and bool(ok_coin) and cinfo["chart"]["demo"] is False and "업비트" in cinfo["chart"]["src"] and "25,000,000원" in cinfo["sum"],
-          cinfo["chart"])
+    check("[local] 코인 탭 — 타임프레임 10종 · 실세 캔들(업비트) · DEMO 0 · 주문 요약 정상(증거금 25,000,000원) · LIVE 배지(재연결 아님)",
+          cinfo["tf"] == 10 and bool(ok_coin) and cinfo["chart"]["demo"] is False and "업비트" in cinfo["chart"]["src"] and "25,000,000원" in cinfo["sum"]
+          and "재연결" not in cinfo["live"],
+          {"chart": cinfo["chart"], "live": cinfo["live"]})
 
     # 코인 10종 타임프레임 로드
     for k in TF_KEYS:
@@ -418,6 +419,8 @@ async def live_flow(p):
     await pg.wait_for_timeout(1500)
     await pg.click('[data-mlp-tab="coin"]')
     ok_coin = await wait_for(pg, "(()=>{const c=MLPaperTrade._test.chart('coin'); return c && c.n>=30 && !c.loading && !c.demo && !c.stale && !c.err && MLPaperTrade._test.quoteFresh('btc')})()", tries=40, gap=500)
+    await wait_for(pg, "MLPaperTrade._test.quoteFresh('btc')", tries=24, gap=250)
+    await pg.wait_for_timeout(500)
     info = await pg.evaluate("""()=>{const q=s=>document.querySelector(s); const r=e=>{const b=e.getBoundingClientRect(); return Math.round(b.height)};
       const c=MLPaperTrade._test.chart('coin');
       return {scroll:q('#mlpBody').scrollTop, chips:q('#mlpCoinSyms').children.length, lev:q('[data-mlp-levs="coin"]').children.length,
@@ -438,17 +441,28 @@ async def live_flow(p):
     await pg.evaluate("document.querySelector('[data-mlp-tfs=\"coin\"] [data-mlp-tf=\"1d\"]').click()")
     ok_d = await wait_for(pg, "(()=>{const c=MLPaperTrade._test.chart('coin'); return c.tf==='1d' && !c.loading && c.n>=30 && !c.stale && !c.err})()", tries=60, gap=500)
     await pg.wait_for_timeout(700)
-    px = await pg.evaluate("""() => {
-      const v = MLPaperTrade._test.chart('coin'); const q = MLPaperTrade._test.quotes()[v.symId];
-      const cv = document.getElementById('mlpCoinCv'); const ctx = cv.getContext('2d');
-      const dpr = Math.min(2, window.devicePixelRatio || 1); const g = v.geom;
-      const y = g.mainTop + (g.maxP - q.p) / (g.maxP - q.minP) * (g.mainBottom - g.mainTop);
-      if (!(y >= g.mainTop && y <= g.mainBottom)) return { inRange: false };
-      const row = Math.round(y * dpr);
-      const data = ctx.getImageData(Math.round((g.plotL + 4) * dpr), row, Math.round((g.plotR - g.plotL - 8) * dpr), 1).data;
-      let gold = 0; for (let i = 0; i < data.length; i += 4) { if (data[i] > 170 && data[i+1] > 120 && data[i+2] < 130) gold++; }
-      return { inRange: true, gold, y: Math.round(y), tf: v.tf, n: v.n, src: v.src };
-    }""")
+    px = {}
+    for _ in range(14):
+        px = await pg.evaluate("""() => {
+          const v = MLPaperTrade._test.chart('coin'); const q = MLPaperTrade._test.quotes()[v.symId];
+          const cv = document.getElementById('mlpCoinCv'); const ctx = cv.getContext('2d');
+          const dpr = Math.min(2, window.devicePixelRatio || 1); const g = v.geom;
+          if (!g) return { inRange: false, why: 'no-geom', tf: v.tf, n: v.n };
+          if (!(g.maxP > g.minP)) return { inRange: false, why: 'empty-range', tf: v.tf, n: v.n, minP: g.minP, maxP: g.maxP };
+          const y = g.mainTop + (g.maxP - q.p) / (g.maxP - g.minP) * (g.mainBottom - g.mainTop);
+          if (!(y >= g.mainTop && y <= g.mainBottom)) return { inRange: false, tf: v.tf, n: v.n, p: q.p, minP: g.minP, maxP: g.maxP, y: Math.round(y), top: g.mainTop, bot: g.mainBottom };
+          const row0 = Math.round(y * dpr);
+          let gold = 0;
+          for (let ro = row0 - 2; ro <= row0 + 2; ro++) {
+            const data = ctx.getImageData(Math.round((g.plotL + 4) * dpr), ro, Math.round((g.plotR - g.plotL - 8) * dpr), 1).data;
+            let g1 = 0; for (let i = 0; i < data.length; i += 4) { if (data[i] > 170 && data[i+1] > 120 && data[i+2] < 130) g1++; }
+            if (g1 > gold) gold = g1;
+          }
+          return { inRange: true, gold, y: Math.round(y), tf: v.tf, n: v.n, src: v.src, p: q.p, minP: g.minP, maxP: g.maxP, dpr };
+        }""")
+        if px.get("inRange") and px.get("gold", 0) > 20:
+            break
+        await pg.wait_for_timeout(500)
     check("[live] 타임프레임 10종 — 일봉 전환 + 현재가 수평 점선·가격축 배지 픽셀 확인", bool(ok_d) and px.get("inRange") and px.get("gold", 0) > 20, px)
     await pg.evaluate("document.querySelector('[data-mlp-tfs=\"coin\"]').scrollLeft = 400")
     await pg.wait_for_timeout(200)

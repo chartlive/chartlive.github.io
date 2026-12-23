@@ -3280,6 +3280,8 @@
     }
     if (ui.tab === 'stock' || ui.tab === 'coin') updateOrderPanel();
     try { updateHoldBar(); renderPendingMini('stock'); renderPendingMini('coin'); } catch (_) {}
+    /* v1.4.0 · 실시간 시세가 들어오면 LIVE/재연결 배지도 같이 갱신 */
+    try { updateLiveBadges(); } catch (_) {}
     if (ui.tab === 'acct') {
       if (Date.now() - acctAt > 450) { acctAt = Date.now(); renderAccount(); }
     }
