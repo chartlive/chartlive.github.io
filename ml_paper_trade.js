@@ -1,6 +1,13 @@
 /* ══════════════════════════════════════════════════════════════════════
    마켓라이브 · 🎮 통합 모의투자 — 독립 모듈 v1.6.0 (개미놀이터)
    ─ 기존 파일(app.js · index.html · v480_widgets.* · sw.js · worker/*)을 전혀 건드리지 않는다.
+   ─ v1.6.2 (v4.12.52) — ⚖️ 모의투자 코인 선물 [교차 | 격리] 2모드 + ? 초보자 한눈에 비교 도움말:
+       · 주문 영역 배율 줄 아래 슬림 세그먼트 [교차 | 격리] + ? 원형 버튼 (기본값 교차 · 기존 저장 포지션은 격리로 안전 승계)
+       · 교차: 교차 풀 = 가용 현금 + 모든 교차 포지션 증거금 + 교차 미실현 손익(주식 보유분 제외) ·
+         여유 증거금 = max(0, 풀 − Σ 필요증거금) · 배율 변경 시 필요 한도만 갱신(청산가·현금 불변) · 풀 소진 시 일괄 [교차 강제청산]
+       · 격리: 기존 그대로(그 포지션에 묶인 증거금만 담보 · 배율 상향 시 차액 현금 반환 · 청산가 재계산)
+       · 보유 칩·내 계좌 포지션 카드·공유 성적표 카드 [교차]/[격리] 배지 · 내 계좌에 교차 여유 증거금/격리 묶인 증거금 요약
+       · ? 도움말: 통장 한 개/봉투 비유 + 1억 BTC 예시 + 2열 비교표 · LIFO 뒤로가기 1번에 팝업만 닫힘
    ─ v1.6.0 (v4.12.49) — 🎮 UI 대다이어트 + 주간 랭킹 TOP 10:
        · 총 평가손익 중복 줄 제거(내 계좌 탭에 그대로) · 보유종목 실시간 가로 칩 바 유지
        · 국장·미장 버튼 줄 제거 → 선택 종목 옆 'KRX · 현물 1×' / 'US · 현물 1×' 배지 하나로 (검색 모달 안 국장·미장·코인 탭 유지)
@@ -78,7 +85,7 @@
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
   if (window.MLPaperTrade && window.MLPaperTrade.version) return;
 
-  var VERSION = '1.6.1';
+  var VERSION = '1.6.2';
   var STORE_KEY = 'ml.paper.v1';
   var DRAW_KEY = 'ml.paper.draw.v1';
   var SEED = 100000000;                 /* 기본 시드 1억 원 (2026-12-23 사용자 확정) */
@@ -465,6 +472,9 @@
       return o && o.id && SYM[o.symId] && isNum(o.limit) && o.limit > 0 && (o.kind === 'stock' || o.kind === 'coin')
         && (o.side === 'buy' || o.side === 'sell' || o.side === 'long' || o.side === 'short') && isNum(o.qty) && o.qty > 0;
     });
+    /* v4.12.52 · 증거금 모드 마이그레이션 — 기존 저장 포지션·미체결 주문은 격리(isolated)로 안전 승계(교차는 신규 주문부터) */
+    a.positions.forEach(function (p) { if (p && p.kind === 'coin' && p.marginMode !== 'cross' && p.marginMode !== 'isolated') p.marginMode = 'isolated'; });
+    a.pending.forEach(function (o) { if (o && o.kind === 'coin' && o.marginMode !== 'cross' && o.marginMode !== 'isolated') o.marginMode = 'isolated'; });
     return a;
   }
   restoreDynSyms();
@@ -517,9 +527,99 @@
       return p.qty * priceKrw(item, q.p);
     }
     var price = (q && q.real && q.p > 0) ? q.p : p.entry;
+    if (posMode(p) === 'cross') return p.margin + coinPnl(p, price);   /* 교차는 손실이 자기 증거금을 넘을 수 있다 — 풀 전체가 담보 */
     return Math.max(0, p.margin + coinPnl(p, price));
   }
   function posCost(p) { return p.kind === 'stock' ? p.cost : p.margin; }
+  /* ── v4.12.52 · [교차 | 격리] 2모드 증거금 ─────────────────────
+     · 격리(isolated): 기존 로직 그대로 — 그 포지션에 묶인 margin 만 담보 · 개별 청산가 · 배율 변경 시 차액 현금 반환/차감
+     · 교차(cross): 가용 현금 + 모든 교차 포지션의 묶인 증거금 + 교차 미실현 손익 = '교차 풀' 전체가 담보(주식 보유분 제외)
+       - 배율 변경은 '필요 증거금 한도'만 갱신 → 여유 증거금만 늘고 청산가·현금은 그대로(추가 주문 전까지)
+       - 교차 풀이 0 이하로 소진되면 교차 포지션 전부 강제청산(격리 포지션·현금·주식은 무사) */
+  function posMode(p) { return p && p.marginMode === 'cross' ? 'cross' : 'isolated'; }
+  function modeLabel(m) { return m === 'cross' ? '교차' : '격리'; }
+  function curPriceOf(p) { var q = quotes[p.symId]; return (q && q.real && q.p > 0) ? q.p : p.entry; }
+  function pendingCrossReserve() {
+    var r = 0;
+    for (var i = 0; i < acc.pending.length; i++) {
+      var o = acc.pending[i];
+      if (o && o.kind === 'coin' && o.marginMode === 'cross') r += (o.margin || 0);
+    }
+    return r;
+  }
+  /* 교차 풀 = 주문가능 현금 + 모든 교차 포지션 미실현 손익 − 미체결 교차 주문 예약분 (교차 증거금은 현금에서 빼지 않고 '필요 증거금 한도'로만 잡는다) */
+  function crossPoolOf() {
+    var pool = acc.cash - pendingCrossReserve();
+    for (var i = 0; i < acc.positions.length; i++) {
+      var p = acc.positions[i];
+      if (p.kind === 'coin' && posMode(p) === 'cross') pool += coinPnl(p, curPriceOf(p));
+    }
+    return pool;
+  }
+  function crossReqOf(p) { var lev = p.leverage > 0 ? p.leverage : 1; return p.qty * p.entry / lev; }
+  function crossInfo() {
+    var pool = acc.cash - pendingCrossReserve(), req = 0, locked = 0, n = 0, isoN = 0;
+    for (var i = 0; i < acc.positions.length; i++) {
+      var p = acc.positions[i];
+      if (p.kind !== 'coin') continue;
+      if (posMode(p) === 'cross') { pool += coinPnl(p, curPriceOf(p)); req += crossReqOf(p); n++; }
+      else { locked += p.margin; isoN++; }
+    }
+    var free = Math.max(0, pool - req);
+    return { pool: pool, req: req, free: free, locked: locked, n: n, isoN: isoN, net: pool - req };
+  }
+  function crossFree() { return crossInfo().free; }
+  function orderBaseCash() {
+    /* 격리 주문도 교차 필요 증거금을 깨지 않는 한도 안에서만 — 교차 포지션이 없으면 그대로 가용 현금 */
+    var cf = crossFree();
+    return ui.marginMode === 'cross' ? cf : Math.min(acc.cash, cf);
+  }
+  /* 이 코인의 교차 청산가 — 다른 코인 손익은 고정하고 '이 코인 가격'만 움직여 교차 풀이 0이 되는 가격.
+     풀(price) = B + Q·price − C · B = 주문가능 현금 − 교차 예약 + (다른 코인 교차 손익) · Q = Σ롱 qty − Σ숏 qty · C = Σ롱 qty·entry − Σ숏 qty·entry */
+  function crossLiqForCoin(symId) {
+    var B = acc.cash - pendingCrossReserve(), Q = 0, C = 0, any = false;
+    for (var i = 0; i < acc.positions.length; i++) {
+      var p = acc.positions[i];
+      if (p.kind !== 'coin' || posMode(p) !== 'cross') continue;
+      any = true;
+      if (p.symId === symId) {
+        if (p.side === 'long') { Q += p.qty; C += p.qty * p.entry; }
+        else { Q -= p.qty; C -= p.qty * p.entry; }
+      } else { B += coinPnl(p, curPriceOf(p)); }
+    }
+    if (!any || Math.abs(Q) < 1e-12) return 0;
+    var lp = (C - B) / Q;
+    return (isFinite(lp) && lp > 0) ? lp : 0;
+  }
+  function syncCrossLiq() {
+    for (var i = 0; i < acc.positions.length; i++) {
+      var p = acc.positions[i];
+      if (p.kind === 'coin' && posMode(p) === 'cross') p.liq = crossLiqForCoin(p.symId);
+    }
+  }
+  function posLiqPrice(p) {
+    if (!p || p.kind !== 'coin') return 0;
+    if (posMode(p) === 'cross') return crossLiqForCoin(p.symId);
+    return p.liq;
+  }
+  /* 새 교차 주문을 넣는다고 가정했을 때의 합산 청산가(이 코인 기존 교차 포지션 + 새 주문) */
+  function crossPreviewLiq(symId, side, lev, margin, price) {
+    if (!(price > 0) || !(margin > 0)) return 0;
+    var B = acc.cash - pendingCrossReserve(), Q = 0, C = 0;
+    for (var i = 0; i < acc.positions.length; i++) {
+      var p = acc.positions[i];
+      if (p.kind !== 'coin' || posMode(p) !== 'cross') continue;
+      if (p.symId === symId) {
+        if (p.side === 'long') { Q += p.qty; C += p.qty * p.entry; }
+        else { Q -= p.qty; C -= p.qty * p.entry; }
+      } else { B += coinPnl(p, curPriceOf(p)); }
+    }
+    var qty = margin * lev / price;
+    if (side === 'long') { Q += qty; C += qty * price; } else { Q -= qty; C -= qty * price; }
+    if (Math.abs(Q) < 1e-12) return 0;
+    var lp = (C - B) / Q;
+    return (isFinite(lp) && lp > 0) ? lp : 0;
+  }
   function posPnl(p) {
     if (p.kind === 'stock') return posValue(p) - p.cost;
     var q = quotes[p.symId]; var price = (q && q.real && q.p > 0) ? q.p : p.entry;
@@ -535,24 +635,30 @@
     return posPnl(p) / c * 100;
   }
   function totalSummary() {
-    var stockVal = 0, coinVal = 0, cost = 0;
+    var stockVal = 0, isoVal = 0, crossPnl = 0, crossM = 0, cost = 0;
     for (var i = 0; i < acc.positions.length; i++) {
       var p = acc.positions[i];
       if (p.kind === 'stock') { stockVal += posValue(p); cost += p.cost; }
-      else { coinVal += posValue(p); cost += p.margin; }
+      else if (posMode(p) === 'cross') { crossPnl += posPnl(p); crossM += p.margin; cost += p.margin; }   /* 교차: 증거금은 현금에서 안 빠지고 필요 한도로만 — 평가손익만 반영 */
+      else { isoVal += posValue(p); cost += p.margin; }
     }
-    /* v1.1.0 · 지정가 미체결 주문 예약분 — 현금 예약(매수·코인 증거금)은 현금성으로, 매도 예약 주식은 평가액·매입으로 */
+    /* v1.1.0 · 지정가 미체결 주문 예약분 — 현금 예약(매수·코인 증거금)은 현금성으로, 매도 예약 주식은 평가액·매입으로
+       v4.12.52 · 교차 미체결 주문은 현금을 예약 차감하지 않는다(여유 증거금에서만 예약) */
     var lockedCash = 0;
     for (var j = 0; j < acc.pending.length; j++) {
       var o = acc.pending[j];
       if (o.kind === 'stock' && o.side === 'sell') {
         stockVal += pendingLockValue(o); cost += (o.costPart || 0);
+      } else if (o.kind === 'coin' && o.marginMode === 'cross') {
+        /* 현금 차감 없음 */
       } else {
         lockedCash += (o.reserve || o.margin || 0);
       }
     }
+    var coinVal = isoVal + crossM + crossPnl;          /* 코인 평가금액 표시(교차 = 증거금 + 손익) */
     var evalSum = stockVal + coinVal;
-    var total = acc.cash + lockedCash + evalSum;
+    var cashPart = Math.max(0, acc.cash + lockedCash - crossM);   /* 교차 증거금 몫은 코인으로 분류 */
+    var total = acc.cash + lockedCash + stockVal + isoVal + crossPnl;
     var pnl = evalSum - cost;
     var retPct = SEED > 0 ? (total - SEED) / SEED * 100 : 0;
     return {
@@ -561,7 +667,7 @@
       alloc: {
         stock: total > 0 ? stockVal / total * 100 : 0,
         coin: total > 0 ? coinVal / total * 100 : 0,
-        cash: total > 0 ? (acc.cash + lockedCash) / total * 100 : 100
+        cash: total > 0 ? cashPart / total * 100 : 100
       }
     };
   }
@@ -644,14 +750,18 @@
         });
       }
     } else {
-      var liq = calcLiq(o.side, o.limit, o.leverage);
-      acc.positions.push({
+      var pmode = o.marginMode === 'cross' ? 'cross' : 'isolated';
+      var liq = pmode === 'isolated' ? calcLiq(o.side, o.limit, o.leverage) : 0;
+      var np = {
         pid: newPid(), kind: 'coin', symId: o.symId, side: o.side, qty: o.qty, entry: o.limit,
-        leverage: o.leverage, margin: o.margin, liq: liq, openedAt: Date.now()
-      });
+        leverage: o.leverage, margin: o.margin, liq: liq, marginMode: pmode, openedAt: Date.now()
+      };
+      acc.positions.push(np);
+      if (pmode === 'cross') { syncCrossLiq(); liq = np.liq; }
       addTrade({
         ts: Date.now(), type: 'open', kind: 'coin', symId: o.symId, name: item.name, side: o.side, leverage: o.leverage,
-        qty: o.qty, price: o.limit, amount: o.margin, notional: o.margin * o.leverage, liq: liq, limit: true
+        qty: o.qty, price: o.limit, amount: o.margin, notional: o.margin * o.leverage, liq: liq, limit: true,
+        marginMode: pmode, mode: modeLabel(pmode)
       });
     }
     return { ok: true, msg: pendingFillText(o), id: o.id };
@@ -737,11 +847,13 @@
     if (!ck.ok) return { ok: false, msg: ck.msg };
     var margin = ck.margin;
     var qty = margin * lev / limit;
-    var liq = calcLiq(side, limit, lev);
-    acc.cash -= margin;                       /* 증거금 예약 차감(취소 시 100% 환불) */
+    var pmode = ui.marginMode === 'isolated' ? 'isolated' : 'cross';
+    var liq = pmode === 'isolated' ? calcLiq(side, limit, lev) : 0;
+    if (pmode === 'isolated') acc.cash -= margin;   /* 격리만 현금 예약 차감(취소 시 100% 환불) · 교차는 여유 증거금 예약만 */
     var o = {
       id: newOid(), ts: Date.now(), kind: 'coin', symId: item.id, name: item.name, side: side, leverage: lev,
-      limit: limit, qty: qty, margin: margin, reserve: margin, liq: liq, weightPct: weightPct
+      limit: limit, qty: qty, margin: margin, reserve: pmode === 'isolated' ? margin : 0, liq: liq, weightPct: weightPct,
+      marginMode: pmode, mode: modeLabel(pmode)
     };
     acc.pending.push(o);
     if (pendingHit(o)) {
@@ -759,7 +871,10 @@
     var item = SYM[o.symId];
     var refundTxt;
     if (o.kind === 'stock' && o.side === 'buy') { acc.cash += o.reserve; refundTxt = fmtWon(o.reserve) + ' 환불'; }
-    else if (o.kind === 'coin') { acc.cash += o.margin; refundTxt = '증거금 ' + fmtWon(o.margin) + ' 환불'; }
+    else if (o.kind === 'coin') {
+      if (o.marginMode === 'cross') refundTxt = '교차 여유 증거금 ' + fmtWon(o.margin) + ' 예약 해제';
+      else { acc.cash += o.margin; refundTxt = '증거금 ' + fmtWon(o.margin) + ' 환불'; }
+    }
     else {
       /* 주식 매도 예약 — 수량·매입 원금 환원 */
       var ex = null;
@@ -844,43 +959,49 @@
     var price = q.p;
     var notional = margin * lev;
     var qty = notional / price;
-    var liq = calcLiq(side, price, lev);
-    acc.cash -= margin;
-    acc.positions.push({
+    var pmode = ui.marginMode === 'isolated' ? 'isolated' : 'cross';
+    var liq = pmode === 'isolated' ? calcLiq(side, price, lev) : 0;
+    if (pmode === 'isolated') acc.cash -= margin;   /* 격리만 현금 차감 · 교차는 현금을 그대로 두고 필요 증거금 한도로만 잡는다 */
+    var np = {
       pid: newPid(), kind: 'coin', symId: item.id, side: side, qty: qty, entry: price,
-      leverage: lev, margin: margin, liq: liq, openedAt: Date.now()
-    });
+      leverage: lev, margin: margin, liq: liq, marginMode: pmode, openedAt: Date.now()
+    };
+    acc.positions.push(np);
+    if (pmode === 'cross') { syncCrossLiq(); liq = np.liq; }
     addTrade({
       ts: Date.now(), type: 'open', kind: 'coin', symId: item.id, name: item.name, side: side, leverage: lev,
-      qty: qty, price: price, amount: margin, notional: notional, liq: liq
+      qty: qty, price: price, amount: margin, notional: notional, liq: liq, marginMode: pmode, mode: modeLabel(pmode)
     });
     afterOrderChange();
     return {
-      ok: true, margin: margin, lev: lev, notional: notional, liq: liq,
-      msg: '✅ ' + item.name + ' ' + lev + '배 ' + (side === 'long' ? '상승(롱)' : '하락(숏)') + ' ' + fmtWon(margin) + ' 베팅!'
+      ok: true, margin: margin, lev: lev, notional: notional, liq: liq, marginMode: pmode,
+      msg: '✅ ' + item.name + ' ' + lev + '배 [' + modeLabel(pmode) + '] ' + (side === 'long' ? '상승(롱)' : '하락(숏)') + ' ' + fmtWon(margin) + ' 베팅!'
     };
   }
   function closeCoinPosition(p, pct, reason) {
     pct = pct == null ? 100 : clamp(pct, 1, 100);
+    var pmode = posMode(p);
     var item = SYM[p.symId], q = quotes[p.symId];
     var price = (q && q.real && q.p > 0) ? q.p : p.entry;
-    if (reason === 'liquidation') price = p.liq;
+    if (reason === 'liquidation' && pmode === 'isolated') price = p.liq;
     var w = pct / 100;
     var qtyPart = p.qty * w, marginPart = p.margin * w;
-    var pnl = (p.side === 'long' ? (price - p.entry) : (p.entry - price)) * qtyPart;
-    if (reason === 'liquidation') pnl = -marginPart;
+    var pnl = coinPnl({ side: p.side, qty: qtyPart, entry: p.entry }, price);
+    if (reason === 'liquidation' && pmode === 'isolated') pnl = -marginPart;   /* 격리: 묶인 증거금까지만 손실 */
     var pnlPct = marginPart > 0 ? pnl / marginPart * 100 : 0;
-    acc.cash += marginPart + pnl;
+    acc.cash += (pmode === 'isolated' ? marginPart : 0) + pnl;   /* 교차 증거금은 현금에서 안 뺐으므로 손익만 정산 */
+    if (acc.cash < 0) acc.cash = 0;
     acc.realized += pnl;
     if (pct >= 100 || p.qty - qtyPart <= 1e-12) {
       acc.positions = acc.positions.filter(function (x) { return x.pid !== p.pid; });
     } else {
       p.qty -= qtyPart; p.margin -= marginPart;
     }
+    if (pmode === 'cross') syncCrossLiq();
     addTrade({
       ts: Date.now(), type: reason === 'liquidation' ? 'liquidation' : 'close', kind: 'coin', symId: p.symId, name: item.name,
       side: p.side, leverage: p.leverage, qty: qtyPart, price: price, amount: marginPart, pnl: pnl, pnlPct: pnlPct,
-      reason: reason || 'manual'
+      reason: reason || 'manual', marginMode: pmode, mode: modeLabel(pmode)
     });
     return { ok: true, pnl: pnl, pnlPct: pnlPct, price: price, margin: marginPart };
   }
@@ -896,10 +1017,13 @@
   }
   function checkLiquidations() {
     var hit = [];
+    syncCrossLiq();
     var list = acc.positions.slice();
+    var crossList = [];
     for (var i = 0; i < list.length; i++) {
       var p = list[i];
       if (p.kind !== 'coin') continue;
+      if (posMode(p) === 'cross') { crossList.push(p); continue; }   /* 격리 — 개별 청산가 · 교차는 아래에서 풀 단위로 판단 */
       var q = quotes[p.symId]; if (!q || !q.real || !(q.p > 0)) continue;
       if (!quoteFresh(p.symId)) continue;   /* v1.4.0 · 시세 재연결 중에는 강제 청산 판단을 미룬다 */
       if (p.leverage <= 1 && p.side === 'long') continue;     /* 1× 롱은 현물처럼 청산 없음 */
@@ -912,11 +1036,42 @@
       hit.push({ p: p, r: r });
       addTradeNote(p, r);
     }
+    /* v4.12.52 · 교차 — 교차 풀이 0 이하로 소진되면 모든 교차 포지션 일괄 강제청산 (격리·현금·주식은 그대로) */
+    if (crossList.length) {
+      var fresh = true;
+      for (var ci = 0; ci < crossList.length; ci++) {
+        var cp = crossList[ci]; var cq2 = quotes[cp.symId];
+        if (!cq2 || !cq2.real || !(cq2.p > 0) || !quoteFresh(cp.symId)) { fresh = false; break; }
+      }
+      if (fresh && crossPoolOf() <= 0) {
+        var cps = acc.positions.filter(function (x) { return x.kind === 'coin' && posMode(x) === 'cross'; });
+        for (var cj = 0; cj < cps.length; cj++) {
+          var cpos = cps[cj];
+          var cq = quotes[cpos.symId];
+          var cprice = (cq && cq.real && cq.p > 0) ? cq.p : cpos.entry;
+          var cpPnl = coinPnl(cpos, cprice);
+          var cpPct = cpos.margin > 0 ? cpPnl / cpos.margin * 100 : 0;
+          acc.cash += cpPnl;   /* 교차 증거금은 현금에서 안 뺐다 — 손익만 정산(풀 소진 → 현금 0) */
+          acc.realized += cpPnl;
+          acc.positions = acc.positions.filter(function (x) { return x.pid !== cpos.pid; });
+          addTrade({
+            ts: Date.now(), type: 'liquidation', kind: 'coin', symId: cpos.symId, name: SYM[cpos.symId].name,
+            side: cpos.side, leverage: cpos.leverage, qty: cpos.qty, price: cprice, amount: cpos.margin,
+            pnl: cpPnl, pnlPct: cpPct, reason: 'cross_liquidation', cross: true, marginMode: 'cross',
+            note: '[교차 강제청산]'
+          });
+          hit.push({ p: cpos, r: { pnl: cpPnl, pnlPct: cpPct, price: cprice, margin: cpos.margin }, cross: true });
+        }
+        if (acc.cash < 0) acc.cash = 0;
+        syncCrossLiq();
+      }
+    }
     if (hit.length) {
       afterOrderChange(true);
       for (var k = 0; k < hit.length; k++) {
         var h = hit[k];
-        toast('💥 ' + SYM[h.p.symId].name + ' ' + h.p.leverage + '배 ' + (h.p.side === 'long' ? '롱' : '숏') + ' 강제 청산 · 증거금 ' + fmtWon(h.p.margin) + ' 손실');
+        if (h.cross) toast('💥 [교차 강제청산] ' + SYM[h.p.symId].name + ' ' + h.p.leverage + '배 ' + (h.p.side === 'long' ? '롱' : '숏') + ' · 교차 풀 소진 (증거금 ' + fmtWon(h.p.margin) + ' 손실)');
+        else toast('💥 ' + SYM[h.p.symId].name + ' ' + h.p.leverage + '배 ' + (h.p.side === 'long' ? '롱' : '숏') + ' 강제 청산 · 증거금 ' + fmtWon(h.p.margin) + ' 손실');
       }
     }
     return hit.length;
@@ -2796,7 +2951,8 @@
     '.mlp-share-meta{flex:0 0 auto;text-align:center;font-size:10.5px;font-weight:700;color:#8e9bb0;padding:6px 0 8px;}',
     '.mlp-share-btns{flex:0 0 auto;display:flex;gap:6px;}',
     '.mlp-share-save{flex:1 1 auto;height:46px;border-radius:13px;font-size:14px;font-weight:900;color:#1a1206!important;background:linear-gradient(135deg,#ffe7b0,#f5c451 55%,#e0a62e)!important;border:1px solid rgba(255,231,176,.72)!important;}',
-    '.mlp-toast{position:absolute;left:50%;bottom:84px;z-index:40;transform:translate(-50%,10px);max-width:86%;padding:9px 14px;border-radius:12px;background:rgba(238,242,249,.95);color:#0b1120;font-size:12px;font-weight:750;letter-spacing:-.2px;text-align:center;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;box-shadow:0 10px 28px rgba(0,0,0,.45);}',
+    /* v4.12.52 · 슬림 다크/골드 1~2줄 토스트 — 상단 고정(주문 요약 가림 0) · 예: 🔁 10×→20× · +5,000만원 반환 · 청산가 … */
+    '.mlp-toast{position:absolute;left:50%;top:6px;z-index:40;transform:translate(-50%,-8px);max-width:94%;padding:6px 12px;border-radius:11px;background:linear-gradient(135deg,rgba(20,27,46,.94),rgba(8,12,22,.96));color:#ffe7b0;border:1px solid rgba(232,180,62,.55);font-size:10.5px;font-weight:800;letter-spacing:-.3px;line-height:1.3;text-align:center;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;box-shadow:0 8px 22px rgba(0,0,0,.5);white-space:normal;word-break:keep-all;}',
     '.mlp-toast.on{opacity:1;transform:translate(-50%,0);}',
     /* v1.3.1 · 🔍 종목 검색 버튼 — 선택 종목·현재가 카드 오른쪽(다크/골드 · 세로 중앙 정렬 · 줄바꿈 금지) */
     '.mlp-searchbtn{flex:0 0 auto;align-self:center;display:inline-flex;align-items:center;justify-content:center;gap:2px;height:32px;padding:0 10px;border-radius:10px;font-size:11px;font-weight:850;letter-spacing:-.2px;color:#ffe7b0!important;background:rgba(232,180,62,.13)!important;border:1px solid rgba(232,180,62,.5)!important;white-space:nowrap;}',
@@ -2885,10 +3041,59 @@
     '.mlp-rk-msg{padding:10px 8px;border-radius:11px;border:1px dashed rgba(255,255,255,.14);text-align:center;font-size:11px;font-weight:700;color:#8e9bb0;line-height:1.55;white-space:pre-line;}',
     '.mlp-rk-msg[hidden]{display:none!important;}',
     '.mlp-rk-foot{padding:2px 4px 4px;text-align:center;font-size:9.5px;font-weight:650;color:rgba(160,174,198,.62);line-height:1.5;}',
-    '.mlp-rk-hd[hidden]{display:none!important;}'
+    '.mlp-rk-hd[hidden]{display:none!important;}',
+    /* ══ v4.12.52 · [교차 | 격리] 2모드 + ? 도움말 ══ */
+    '.mlp-modrow{display:flex;align-items:center;gap:6px;min-width:0;margin:0 0 1px;}',
+    '.mlp-modseg{flex:0 0 auto;display:inline-flex;gap:2px;padding:2px;border-radius:10px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.1);}',
+    '.mlp-modseg button{height:25px;padding:0 12px;border-radius:8px;font-size:11px;font-weight:850;color:#93a0b8!important;background:transparent!important;border:1px solid transparent!important;white-space:nowrap;line-height:1;}',
+    '.mlp-modseg button.on{color:#1a1206!important;background:linear-gradient(135deg,#ffe7b0,#f5c451 55%,#e0a62e)!important;border-color:rgba(255,231,176,.7)!important;}',
+    '.mlp-qbtn{flex:0 0 auto;width:24px;height:24px;padding:0;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:900;color:#ffe7b0!important;background:rgba(232,180,62,.14)!important;border:1px solid rgba(232,180,62,.55)!important;line-height:1;}',
+    '.mlp-qbtn:active{transform:scale(.92);}',
+    '.mlp-modnote{flex:1 1 auto;min-width:0;font-size:9.5px;font-weight:750;color:#8e9bb0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right;}',
+    '.mlp-hchip em.hb-mode{font-size:8px;padding:1px 4px;}',
+    '.mlp-hchip em.hb-cross{background:rgba(232,180,62,.22);color:#ffe7b0;}',
+    '.mlp-hchip em.hb-iso{background:rgba(147,160,184,.18);color:#c7d0e2;}',
+    '.mlp-bd.cross{background:rgba(232,180,62,.22);color:#ffe7b0;border:1px solid rgba(232,180,62,.55);}',
+    '.mlp-bd.iso{background:rgba(147,160,184,.16);color:#c7d0e2;border:1px solid rgba(147,160,184,.4);}',
+    '.mlp-msum{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:6px;}',
+    '.mlp-msum>div{padding:5px 8px;border-radius:9px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);min-width:0;}',
+    '.mlp-msum em{display:block;font-style:normal;font-size:8.5px;font-weight:700;color:#8e9bb0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+    '.mlp-msum b{display:block;font-size:11.5px;font-weight:850;color:#fff3d6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;}',
+    '.mlp-msum i{display:block;font-style:normal;font-size:8.5px;font-weight:700;color:#8e9bb0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;}',
+    '.mlp-help{position:absolute;inset:0;z-index:34;display:flex;flex-direction:column;background:linear-gradient(180deg,rgba(8,13,26,.985),rgba(6,10,20,.995));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);}',
+    '.mlp-help-hd{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:12px 12px 8px;}',
+    '.mlp-help-hd b{font-size:15px;font-weight:900;color:#fff3d6;letter-spacing:-.2px;}',
+    '.mlp-help-body{flex:1 1 auto;overflow-y:auto;padding:0 12px calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px;}',
+    '.mlp-help-lead{margin:0;font-size:12px;font-weight:700;color:#c7d0e2;line-height:1.5;word-break:keep-all;}',
+    '.mlp-help-lead b{color:#ffe7b0;}',
+    '.mlp-help-cards{display:grid;grid-template-columns:1fr 1fr;gap:7px;}',
+    '.mlp-hcard{padding:9px 10px;border-radius:13px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);min-width:0;}',
+    '.mlp-hcard.cross{border-color:rgba(232,180,62,.5);background:rgba(232,180,62,.08);}',
+    '.mlp-hcard.iso{border-color:rgba(106,169,255,.4);background:rgba(106,169,255,.07);}',
+    '.mlp-hcard-t{display:flex;flex-direction:column;gap:2px;margin-bottom:5px;}',
+    '.mlp-hcard-t b{font-size:14px;font-weight:900;color:#ffe7b0;}',
+    '.mlp-hcard.iso .mlp-hcard-t b{color:#9cc4ff;}',
+    '.mlp-hcard-t em{font-style:normal;font-size:9.5px;font-weight:800;color:#93a0b8;}',
+    '.mlp-hcard p{margin:0 0 4px;font-size:10px;font-weight:700;color:#c7d0e2;line-height:1.45;word-break:keep-all;}',
+    '.mlp-hcard p b{color:#fff3d6;}',
+    '.mlp-hcard p.warn{color:#ffb3bc;}',
+    '.mlp-hcard p.warn b{color:#ff9aa6;}',
+    '.mlp-hcmp{width:100%;border-collapse:collapse;font-size:10px;table-layout:fixed;}',
+    '.mlp-hcmp th,.mlp-hcmp td{padding:6px 5px;border-bottom:1px solid rgba(255,255,255,.07);text-align:left;vertical-align:top;line-height:1.35;word-break:keep-all;}',
+    '.mlp-hcmp thead th{font-size:10.5px;font-weight:900;color:#93a0b8;border-bottom:1px solid rgba(255,255,255,.16);}',
+    '.mlp-hcmp thead th.c{color:#ffe7b0;}','.mlp-hcmp thead th.i{color:#9cc4ff;}',
+    '.mlp-hcmp tbody th{width:24%;font-weight:850;color:#8e9bb0;font-size:9.5px;}',
+    '.mlp-hcmp td{font-weight:750;color:#dbe4f3;}',
+    '.mlp-hex{padding:8px 10px;border-radius:12px;background:rgba(232,180,62,.07);border:1px dashed rgba(232,180,62,.4);font-size:10px;font-weight:700;color:#dbe4f3;line-height:1.5;word-break:keep-all;}',
+    '.mlp-hex>b{display:block;color:#ffe7b0;font-size:10.5px;margin-bottom:3px;}',
+    '.mlp-hex .r{display:flex;gap:6px;margin-top:2px;}',
+    '.mlp-hex .r em{flex:0 0 30px;font-style:normal;font-weight:900;}',
+    '.mlp-hex .r em.c{color:#ffe7b0;}','.mlp-hex .r em.i{color:#9cc4ff;}',
+    '.mlp-hfoot{margin:0;font-size:9px;font-weight:650;color:rgba(160,174,198,.7);line-height:1.5;word-break:keep-all;}',
+    '.mlp-hok{flex:0 0 auto;height:42px;border-radius:12px;font-size:13px;font-weight:900;color:#1a1206!important;background:linear-gradient(135deg,#ffe7b0,#f5c451 55%,#e0a62e)!important;border:1px solid rgba(255,231,176,.72)!important;margin-top:4px;}'
   ].join('\n');
 
-  var ui = { open: false, tab: 'stock', stockMarket: 'KR', stockSymId: 'samsung', coinSymId: 'btc', lastStock: { KR: 'samsung', US: 'nvda' }, weights: { stock: 25, coin: 25 }, coinLev: 1, orderType: { stock: 'market', coin: 'market' }, indOpen: { stock: false, coin: false }, shareOpen: false, shareKind: 'report', searchOpen: false, fs: false };
+  var ui = { open: false, tab: 'stock', stockMarket: 'KR', stockSymId: 'samsung', coinSymId: 'btc', lastStock: { KR: 'samsung', US: 'nvda' }, weights: { stock: 25, coin: 25 }, coinLev: 1, marginMode: 'cross', helpOpen: false, orderType: { stock: 'market', coin: 'market' }, indOpen: { stock: false, coin: false }, shareOpen: false, shareKind: 'report', searchOpen: false, fs: false };
   var els = {};
   /* v1.3.0 · 🔍 종목 검색 상태 */
   var SEARCH = { mkt: 'KR', q: { KR: '', US: '', COIN: '' }, seq: 0, kr: null, krP: null, coins: null, coinsAt: 0, coinsP: null, usCache: {}, timer: 0 };
@@ -2964,6 +3169,15 @@
       '  </section>',
       '  <section class="mlp-pane" id="mlpPaneCoin" hidden>',
       '    <div class="mlp-levrow"><span class="mlp-wlb">레버리지</span><div class="mlp-levchips" data-mlp-levs="coin"></div></div>',
+      '    <!-- v4.12.52 · [교차 | 격리] 증거금 모드 + ? 초보자 도움말 -->',
+      '    <div class="mlp-modrow">',
+      '      <div class="mlp-modseg" role="group" aria-label="증거금 모드">',
+      '        <button type="button" data-mlp-mode="cross" class="on" aria-pressed="true">교차</button>',
+      '        <button type="button" data-mlp-mode="isolated" aria-pressed="false">격리</button>',
+      '      </div>',
+      '      <button type="button" class="mlp-qbtn" id="mlpModeHelpBtn" aria-label="교차·격리 도움말" title="교차·격리 도움말">?</button>',
+      '      <span class="mlp-modnote" id="mlpModeNote">통장 전체가 같이 버팀 · 기본</span>',
+      '    </div>',
       '    <div class="mlp-levchg" id="mlpCoinLevChg" hidden></div>',
       '    <div class="mlp-risk" id="mlpCoinRisk" hidden>⚠️ 5배 이상은 가격이 조금만 반대로 움직여도 100% 손실·강제 청산될 수 있어요!</div>',
       '    <div class="mlp-quote" id="mlpCoinQuote"></div>',
@@ -3008,6 +3222,10 @@
       '        <div><em>총 매입</em><b id="mlpAcctCost">-</b></div>',
       '        <div><em>총 평가</em><b id="mlpAcctEval">-</b></div>',
       '        <div><em>실현손익</em><b id="mlpAcctReal">-</b></div>',
+      '      </div>',
+      '      <div class="mlp-msum" id="mlpMarginSum">',
+      '        <div><em>교차 여유 증거금</em><b id="mlpCrossFree">-</b><i id="mlpCrossPool">풀 -</i></div>',
+      '        <div><em>격리 묶인 증거금</em><b id="mlpIsoLocked">-</b><i id="mlpIsoCount">격리 포지션 0건</i></div>',
       '      </div>',
       '      <div class="mlp-alloc">',
       '        <div class="mlp-allocbar"><i class="stk" id="mlpAllocStk"></i><i class="coin" id="mlpAllocCoin"></i><i class="cash" id="mlpAllocCash"></i></div>',
@@ -3071,6 +3289,36 @@
       '  <div class="mlp-smeta" id="mlpSearchMeta"></div>',
       '  <div class="mlp-slist" id="mlpSearchList"></div>',
       '</div>',
+      '<!-- v4.12.52 · ? 교차 vs 격리 초보자 한눈에 비교 도움말 (LIFO 뒤로가기 1번으로 닫힘) -->',
+      '<div class="mlp-help" id="mlpModeHelp" hidden>',
+      '  <div class="mlp-help-hd"><b>⚖️ 교차 vs 격리 — 뭐가 달라요?</b><button type="button" class="mlp-icbtn" id="mlpModeHelpClose" aria-label="도움말 닫기">✕</button></div>',
+      '  <div class="mlp-help-body">',
+      '    <p class="mlp-help-lead">둘 다 레버리지로 베팅하는 건 같아요. <b>터질 때 내 어느 돈까지 걸리느냐</b>가 달라요!</p>',
+      '    <div class="mlp-help-cards">',
+      '      <div class="mlp-hcard cross"><div class="mlp-hcard-t"><b>교차</b><em>통장 한 개 같이 쓰기 · 기본</em></div>',
+      '        <p>내 계좌 돈 <b>전체</b>가 같이 버텨 줘서 <b>청산이 느림</b>.<br>배율(10×→20×) 올려도 <b>추가 주문 안 넣는 한 청산가는 그대로!</b></p>',
+      '        <p class="warn">진짜 터지면 계좌의 코인 포지션·현금 <b>전체 위험</b></p></div>',
+      '      <div class="mlp-hcard iso"><div class="mlp-hcard-t"><b>격리</b><em>봉투 따로 떼어 두기</em></div>',
+      '        <p><b>그 주문에 넣은 돈만</b> 걸림. 청산은 <b>더 빠르지만</b>, 터져도 <b>다른 현금·종목은 안전!</b></p>',
+      '        <p>배율(10×→20×) 올리면 남는 증거금이 <b>현금으로 즉시 반환</b>되며 청산가 당겨짐</p></div>',
+      '    </div>',
+      '    <table class="mlp-hcmp">',
+      '      <thead><tr><th></th><th class="c">교차</th><th class="i">격리</th></tr></thead>',
+      '      <tbody>',
+      '        <tr><th>담보 범위</th><td>내 현금 + 모든 교차 포지션</td><td>그 주문에 넣은 돈만</td></tr>',
+      '        <tr><th>청산 속도</th><td>느림 (같이 버텨 줌)</td><td>빠름</td></tr>',
+      '        <tr><th>10×→20× 올릴 때</th><td>청산가 그대로 · 추가 매수 여력↑</td><td>증거금 즉시 반환 · 청산가 당겨짐</td></tr>',
+      '        <tr><th>터졌을 때</th><td>교차 포지션·현금 전체 위험</td><td>그 봉투만 손실 · 나머지 안전</td></tr>',
+      '      </tbody>',
+      '    </table>',
+      '    <div class="mlp-hex"><b>예: 1억 원 BTC 10× 전액 매수 → 20×로 올리면?</b>',
+      '      <div class="r"><em class="c">교차</em><span>청산가 그대로 · 5,000만 원 추가 매수 여력 생김</span></div>',
+      '      <div class="r"><em class="i">격리</em><span>5,000만 원 현금 즉시 반환 · 청산가 0.90억 → 0.95억으로 당겨짐</span></div>',
+      '    </div>',
+      '    <p class="mlp-hfoot">교차 풀 = 주문가능 현금 + 교차 미실현 손익 · 여유 증거금 = 풀 − 필요 증거금(Σ 수량×평단÷배율) · 주식 보유분은 교차 담보에서 제외 · 재미용 가상 머니</p>',
+      '    <button type="button" class="mlp-hok" id="mlpModeHelpOk">확인했어요</button>',
+      '  </div>',
+      '</div>',
       '<div class="mlp-toast" id="mlpToast"></div>'
     ].join('');
     wrap.appendChild(modal);
@@ -3093,6 +3341,7 @@
     els.stockSum = $('#mlpStockSum', modal); els.coinSum = $('#mlpCoinSum', modal); els.coinLevChg = $('#mlpCoinLevChg', modal);
     els.stockHold = $('#mlpStockHold', modal); els.coinHold = $('#mlpCoinHold', modal);
     els.coinLiq = $('#mlpCoinLiq', modal); els.coinRisk = $('#mlpCoinRisk', modal);
+    els.modeHelp = $('#mlpModeHelp', modal); els.modeNote = $('#mlpModeNote', modal);
     els.all = modal;
 
     if (!VIEWS.stock) {
@@ -3301,16 +3550,19 @@
      배율을 올리면 '총 포지션·예상 청산가'가 바뀌고 증거금은 그대로(증거금 비중 기준)임을 문장으로 명확히.
      가용 현금 0원 / 1만 원 미만은 원인으로 구분해 안내한다(예전: 둘 다 '증거금이 부족해요'로 뭉뚱그려 배율 올려도 안내가 똑같았다). */
   function coinMarginOf(weightPct) {
+    /* v4.12.52 · 격리 = 가용 현금 그대로 · 교차 = 교차 여유 증거금(max(0, 교차 풀 − 교차 필요 증거금)) 안에서만 새로 베팅 */
     var w = clamp(weightPct, 1, 100);
-    var margin = Math.floor(acc.cash * w / 100);
-    return { w: w, margin: margin, cash: acc.cash };
+    var base = orderBaseCash();
+    var margin = Math.floor(base * w / 100);
+    return { w: w, margin: margin, cash: base, mode: ui.marginMode === 'isolated' ? 'isolated' : 'cross' };
   }
   function coinMarginErr(weightPct) {
     var r = coinMarginOf(weightPct);
-    if (!(acc.cash > 0)) return { ok: false, margin: 0, msg: '가용 현금 0원 · 보유 포지션 정리(청산) 또는 리필 후 이용할 수 있어요' };
-    if (acc.cash < 10000) return { ok: false, margin: r.margin, msg: '가용 현금 ' + fmtWon(acc.cash) + ' · 최소 증거금 1만 원보다 적어요 — 리필 후 이용' };
+    var lb = r.mode === 'cross' ? '교차 여유 증거금' : '가용 현금';
+    if (!(r.cash > 0)) return { ok: false, margin: 0, msg: lb + ' 0원 · 보유 포지션 정리(청산) 또는 리필 후 이용할 수 있어요' };
+    if (r.cash < 10000) return { ok: false, margin: r.margin, msg: lb + ' ' + fmtWon(r.cash) + ' · 최소 증거금 1만 원보다 적어요 — 리필 후 이용' };
     if (r.margin < 10000) return { ok: false, margin: r.margin, msg: '필요 증거금 ' + fmtWon(r.margin) + ' (비중 ' + r.w + '%) · 최소 1만 원 미만이에요 — 비중을 높이거나 리필하세요' };
-    return { ok: true, margin: r.margin, w: r.w };
+    return { ok: true, margin: r.margin, w: r.w, mode: r.mode };
   }
   /* ── v4.12.51 · 🔁 기존 포지션 배율 변경 — 선물 거래소 방식(상향=증거금 반환 · 하향=추가 증거금) ──
      · notional = qty × entry 고정 · newMargin = notional ÷ newLev · freed = oldMargin − newMargin
@@ -3326,14 +3578,19 @@
   function levChangePlan(item, side, newLev) {
     var ps = levPositions(item, side, newLev);
     var oldM = 0, newM = 0, levs = [];
+    var isoFreed = 0, isoNeed = 0, crossDelta = 0, crossN = 0, isoN = 0;
     for (var i = 0; i < ps.length; i++) {
       var p = ps[i];
       var notional = p.qty * p.entry;
-      oldM += p.margin; newM += notional / newLev;
+      var nm = notional / newLev;
+      oldM += p.margin; newM += nm;
+      if (posMode(p) === 'cross') { crossDelta += nm - crossReqOf(p); crossN++; }   /* 교차: 필요 증거금 한도 변화량만 */
+      else { isoFreed += p.margin - nm; isoNeed += Math.max(0, nm - p.margin); isoN++; }
       if (levs.indexOf(p.leverage) < 0) levs.push(p.leverage);
     }
-    var freed = oldM - newM;   /* >0 반환 · <0 추가 필요 */
-    return { n: ps.length, oldM: oldM, newM: newM, freed: freed, need: Math.max(0, -freed), levs: levs, ps: ps };
+    var freed = oldM - newM;   /* 격리=실제 현금 반환/차감 · 교차=필요 증거금 한도 변화(현금 이동 없음) */
+    return { n: ps.length, oldM: oldM, newM: newM, freed: freed, need: Math.max(0, -freed), levs: levs, ps: ps,
+      isoFreed: isoFreed, isoNeed: isoNeed, crossDelta: crossDelta, crossN: crossN, isoN: isoN };
   }
   function changeCoinLev(side, newLev) {
     var item = SYM[ui.coinSymId]; if (!item) return { ok: false, msg: '종목을 먼저 골라 주세요' };
@@ -3344,31 +3601,53 @@
     if (price > 0) {
       for (var i = 0; i < plan.ps.length; i++) {
         var p2 = plan.ps[i];
+        if (posMode(p2) === 'cross') continue;   /* 교차는 배율을 바꿔도 청산가·현금 불변 → 즉시 청산 가드 해당 없음 */
         var nl = calcLiq(p2.side, p2.entry, newLev);
         if ((p2.side === 'long' && price <= nl) || (p2.side === 'short' && price >= nl)) {
           return { ok: false, msg: '⚠️ 현재가에서 ' + newLev + '×로 바꾸면 즉시 청산되는 가격이에요 — 증거금을 더 넣거나 다른 배율을 골라 주세요' };
         }
       }
     }
-    if (plan.need > acc.cash + 0.001) return { ok: false, msg: '추가 증거금 ' + fmtWon(Math.ceil(plan.need)) + '이 필요해요 · 가용 현금 ' + fmtWon(acc.cash) + ' 부족' };
+    var ciNow = crossInfo();
+    var availIso = ciNow.n ? Math.min(acc.cash, ciNow.free) : acc.cash;
+    if (plan.isoNeed > availIso + 0.001) return { ok: false, msg: '추가 증거금 ' + fmtWon(Math.ceil(plan.isoNeed)) + '이 필요해요 · 가용 현금 ' + fmtWon(availIso) + ' 부족' };
+    if (plan.crossN) {
+      var ci = crossInfo();
+      var freeAfter = (ci.pool + plan.isoFreed) - (ci.req + plan.crossDelta);
+      if (freeAfter < -0.001) return { ok: false, msg: '추가 증거금 ' + fmtWon(Math.ceil(-freeAfter)) + '이 필요해요 · 교차 여유 증거금 ' + fmtWon(Math.max(0, ci.free)) + ' 부족' };
+    }
     for (var j = 0; j < plan.ps.length; j++) {
       var p = plan.ps[j];
       var notional = p.qty * p.entry;
-      p.margin = notional / newLev;
-      p.leverage = newLev;
-      p.liq = calcLiq(p.side, p.entry, newLev);
+      if (posMode(p) === 'cross') {
+        /* 교차 — 필요 증거금 한도(notional ÷ 배율)만 갱신 · 묶인 증거금·현금·청산가 불변(추가 주문 전까지) */
+        p.leverage = newLev;
+      } else {
+        p.margin = notional / newLev;
+        p.leverage = newLev;
+        p.liq = calcLiq(p.side, p.entry, newLev);
+      }
     }
-    acc.cash += plan.freed;   /* 상향이면 + 반환 · 하향이면 − 추가 증거금 */
-    addTrade({ ts: Date.now(), type: 'lev', kind: 'coin', symId: item.id, name: item.name, side: side, leverage: newLev, fromLev: plan.levs.join('/'), amount: plan.freed, qty: 0, price: price || 0 });
-    afterOrderChange();
-    var lb = plan.levs.join('/') + '× → ' + newLev + '×';
-    var liqTxt = plan.ps[0] && plan.ps[0].liq > 0 ? ' · 청산가 ' + fmtWon(plan.ps[0].liq) : '';
-    return { ok: true, freed: plan.freed, newLev: newLev, msg: plan.freed >= 0
-      ? ('🔁 ' + item.name + ' ' + lb + ' 변경 · 증거금 +' + fmtWon(plan.freed) + ' 반환' + liqTxt)
-      : ('🔁 ' + item.name + ' ' + lb + ' 변경 · 추가 증거금 ' + fmtWon(-plan.freed) + ' 차감' + liqTxt) };
+    acc.cash += plan.isoFreed;   /* 격리만: 상향이면 + 반환 · 하향이면 − 추가 증거금 */
+    syncCrossLiq();
+    var mMode = plan.crossN && !plan.isoN ? 'cross' : (plan.isoN && !plan.crossN ? 'isolated' : '');
+    addTrade({ ts: Date.now(), type: 'lev', kind: 'coin', symId: item.id, name: item.name, side: side, leverage: newLev, fromLev: plan.levs.join('/'), amount: plan.isoFreed, qty: 0, price: price || 0, marginMode: mMode, mode: mMode ? modeLabel(mMode) : '혼합' });
+    afterOrderChange(true);
+    var lb = plan.levs.join('/') + '×→' + newLev + '×';
+    var liqP = plan.ps[0] ? posLiqPrice(plan.ps[0]) : 0;
+    var liqTxt = liqP > 0 ? ' · 청산가 ' + fmtWon(liqP) : '';
+    var deltaTxt;
+    if (plan.crossN && !plan.isoN) {
+      var cf = -plan.crossDelta;   /* >0 여유 증거금 증가 · <0 감소 */
+      deltaTxt = '여유 ' + (cf >= 0 ? '+' : '-') + fmtShortWon(Math.abs(cf)).replace('+', '');
+    } else {
+      deltaTxt = plan.isoFreed >= 0 ? ('+' + fmtShortWon(plan.isoFreed).replace('+', '') + ' 반환') : ('-' + fmtShortWon(-plan.isoFreed).replace('+', '') + ' 추가');
+    }
+    return { ok: true, freed: plan.isoFreed, freeDelta: -plan.crossDelta, newLev: newLev, msg: '🔁 ' + lb + ' · ' + deltaTxt + liqTxt };
   }
 
   function updateOrderPanel() {
+    syncCrossLiq();
     /* 주식 */
     var sItem = SYM[ui.stockSymId] || STOCK_KR[0], sq = quotes[sItem.id] || { p: 0, pc: 0 };
     var spend = Math.floor(acc.cash * ui.weights.stock / 100);
@@ -3394,32 +3673,45 @@
     /* 코인 */
     var cItem = SYM[ui.coinSymId] || COINS[0], cq = quotes[cItem.id] || { p: 0, pc: 0 };
     var lev = ui.coinLev;
+    var mode = ui.marginMode === 'isolated' ? 'isolated' : 'cross';
+    var modeLb = mode === 'cross' ? '교차' : '격리';
+    var baseLb = mode === 'cross' ? '교차 여유 증거금' : '가용 현금';
     var cm = coinMarginOf(ui.weights.coin);
     var margin = cm.margin;
-    var liqL = calcLiq('long', cq.p, lev), liqS = calcLiq('short', cq.p, lev);
-    var pctMove = Math.round(100 / lev);
+    var liqL, liqS;
+    if (mode === 'cross') {
+      liqL = crossPreviewLiq(cItem.id, 'long', lev, margin, cq.p); liqS = crossPreviewLiq(cItem.id, 'short', lev, margin, cq.p);
+    } else { liqL = calcLiq('long', cq.p, lev); liqS = calcLiq('short', cq.p, lev); }
     if (els.coinLiq) {
-      els.coinLiq.textContent = '예상 청산가 · 롱 ' + (liqL > 0 ? fmtWon(liqL) : '없음(1×)') + ' / 숏 ' + fmtWon(liqS) + '  (−' + pctMove + '% / +' + pctMove + '%)';
+      if (mode === 'cross') {
+        var lpL = liqL > 0 && cq.p > 0 ? ((liqL / cq.p) - 1) * 100 : NaN;
+        var lpS = liqS > 0 && cq.p > 0 ? ((liqS / cq.p) - 1) * 100 : NaN;
+        els.coinLiq.textContent = '[교차] 합산 청산가 · 롱 ' + (liqL > 0 ? (fmtWon(liqL) + (isFinite(lpL) ? ' (' + fmtPct(lpL, 1) + ')' : '')) : '없음') + ' / 숏 ' + (liqS > 0 ? (fmtWon(liqS) + (isFinite(lpS) ? ' (' + fmtPct(lpS, 1) + ')' : '')) : '없음');
+      } else {
+        var pctMove = Math.round(100 / lev);
+        els.coinLiq.textContent = '[격리] 예상 청산가 · 롱 ' + (liqL > 0 ? fmtWon(liqL) : '없음(1×)') + ' / 숏 ' + fmtWon(liqS) + '  (−' + pctMove + '% / +' + pctMove + '%)';
+      }
     }
     if (els.coinSum) {
       var notional = margin * lev;
       els.coinSum.dataset.margin = String(margin);
       els.coinSum.dataset.lev = String(lev);
       els.coinSum.dataset.notional = String(notional);
-      els.coinSum.dataset.cash = String(acc.cash);
+      els.coinSum.dataset.cash = String(cm.cash);
+      els.coinSum.dataset.mode = mode;
       if (coinStale(cItem.id)) { els.coinSum.textContent = '📡 시세 재연결 중… · 복구되면 주문할 수 있어요'; }
       else if (ui.orderType.coin === 'limit') {
         var clInp = limitEl('coin'), clv = clInp ? num(clInp.value) : NaN;
-        if (clv > 0) els.coinSum.textContent = '지정가 ' + priceStr(cItem, clv) + ' · 필요 증거금 ' + fmtWon(margin) + ' · ' + lev + '× 총 포지션 ' + fmtWon(notional) + ' · 도달 시 자동 체결';
+        if (clv > 0) els.coinSum.textContent = '[' + modeLb + '] 지정가 ' + priceStr(cItem, clv) + ' · 필요 증거금 ' + fmtWon(margin) + ' · ' + lev + '× 총 포지션 ' + fmtWon(notional) + ' · 도달 시 자동 체결';
         else els.coinSum.textContent = '지정가를 입력해 주세요 · -1% / 현재가 / +1% 퀵 버튼';
-      } else if (!(acc.cash > 0)) {
-        els.coinSum.textContent = '가용 현금 0원 · 보유 포지션 정리(청산) 또는 리필 후 이용할 수 있어요';
-      } else if (acc.cash < 10000) {
-        els.coinSum.textContent = '가용 현금 ' + fmtWon(acc.cash) + ' · 최소 증거금 1만 원보다 적어요 — 리필 후 이용';
+      } else if (!(cm.cash > 0)) {
+        els.coinSum.textContent = baseLb + ' 0원 · 보유 포지션 정리(청산) 또는 리필 후 이용할 수 있어요';
+      } else if (cm.cash < 10000) {
+        els.coinSum.textContent = baseLb + ' ' + fmtWon(cm.cash) + ' · 최소 증거금 1만 원보다 적어요 — 리필 후 이용';
       } else if (margin < 10000) {
-        els.coinSum.textContent = '필요 증거금 ' + fmtWon(margin) + ' (가용 현금의 ' + cm.w + '%) · 최소 1만 원 미만 — 비중을 높이거나 리필하세요';
+        els.coinSum.textContent = '필요 증거금 ' + fmtWon(margin) + ' (' + baseLb + '의 ' + cm.w + '%) · 최소 1만 원 미만 — 비중을 높이거나 리필하세요';
       } else {
-        els.coinSum.textContent = '필요 증거금 ' + fmtWon(margin) + ' (가용 현금의 ' + cm.w + '%) · ' + lev + '× → 총 포지션 ' + fmtWon(notional) + ' · 가용 현금 ' + fmtWon(acc.cash);
+        els.coinSum.textContent = '[' + modeLb + '] 필요 증거금 ' + fmtWon(margin) + ' (' + baseLb + '의 ' + cm.w + '%) · ' + lev + '× → 총 포지션 ' + fmtWon(notional) + ' · ' + baseLb + ' ' + fmtWon(cm.cash);
       }
     }
     if (els.coinLevChg) {
@@ -3429,17 +3721,33 @@
         var csd = chgSides[ci];
         var cAll = acc.positions.filter(function (p) { return p.kind === 'coin' && p.symId === cItem.id && p.side === csd; });
         if (!cAll.length) continue;
-        var cL = [], cM = 0;
-        for (var ck = 0; ck < cAll.length; ck++) { cM += cAll[ck].margin; var cv = cAll[ck].leverage + '×'; if (cL.indexOf(cv) < 0) cL.push(cv); }
+        var cL = [], cM = 0, cReq = 0, cMd = {};
+        for (var ck = 0; ck < cAll.length; ck++) {
+          cM += cAll[ck].margin; var cv = cAll[ck].leverage + '×'; if (cL.indexOf(cv) < 0) cL.push(cv);
+          cMd[posMode(cAll[ck])] = 1;
+          if (posMode(cAll[ck]) === 'cross') cReq += crossReqOf(cAll[ck]);
+        }
         var cDir = csd === 'long' ? '롱' : '숏';
-        chgHtml += '<div class="mlp-lc-row"><p class="mlp-lc-info">🔒 기존 포지션 ' + cDir + ' ' + cL.join('/') + ' · 묶인 증거금 ' + fmtWon(Math.round(cM)) + '</p>';
+        var cMdKeys = Object.keys(cMd);
+        var cMdTxt = cMdKeys.length === 1 ? (' · ' + modeLabel(cMdKeys[0])) : '';
+        var cDepTxt = cMdKeys.length === 1 && cMdKeys[0] === 'cross'
+          ? ('필요 증거금 ' + fmtWon(Math.round(cReq)) + ' · 풀 ' + fmtWon(Math.round(crossInfo().pool)))
+          : ('묶인 증거금 ' + fmtWon(Math.round(cM)));
+        chgHtml += '<div class="mlp-lc-row"><p class="mlp-lc-info">🔒 기존 포지션 ' + cDir + ' ' + cL.join('/') + cMdTxt + ' · ' + cDepTxt + '</p>';
         var cpl = levChangePlan(cItem, csd, lev);
         if (cpl.n) {
           var cOld = cpl.levs.join('/') + '×';
-          var cTxt = cpl.freed >= 0
-            ? ('기존 ' + cOld + ' → ' + lev + '× 변경 · 증거금 +' + fmtWon(Math.round(cpl.freed)) + ' 반환')
-            : ('기존 ' + cOld + ' → ' + lev + '× 변경 · 추가 증거금 ' + fmtWon(Math.ceil(cpl.need)) + ' 필요');
-          chgHtml += '<button type="button" class="mlp-lc-btn' + (cpl.freed < 0 ? ' need' : '') + '" data-mlp-levchg="' + csd + '" data-mlp-levnew="' + lev + '">🔁 ' + cTxt + '</button>';
+          var cTxt;
+          if (cpl.crossN && !cpl.isoN) {
+            var cFreeDelta = -cpl.crossDelta;
+            cTxt = '기존 ' + cOld + ' → ' + lev + '× 변경 · 여유 증거금 ' + (cFreeDelta >= 0 ? '+' : '-') + fmtShortWon(Math.abs(cFreeDelta)).replace('+', '') + (cFreeDelta >= 0 ? ' 증가' : ' 필요');
+          } else {
+            cTxt = cpl.freed >= 0
+              ? ('기존 ' + cOld + ' → ' + lev + '× 변경 · 증거금 +' + fmtWon(Math.round(cpl.freed)) + ' 반환')
+              : ('기존 ' + cOld + ' → ' + lev + '× 변경 · 추가 증거금 ' + fmtWon(Math.ceil(cpl.need)) + ' 필요');
+          }
+          var cBlocked = (cpl.isoNeed > acc.cash + 0.001) || (cpl.crossN && ((crossInfo().pool + cpl.isoFreed) - (crossInfo().req + cpl.crossDelta) < -0.001));
+          chgHtml += '<button type="button" class="mlp-lc-btn' + (cBlocked ? ' need' : '') + '" data-mlp-levchg="' + csd + '" data-mlp-levnew="' + lev + '">🔁 ' + cTxt + '</button>';
         }
         chgHtml += '</div>';
       }
@@ -3464,9 +3772,10 @@
     var item = SYM[p.symId]; if (!item) return '';
     var badgeCls = p.kind === 'coin' ? (p.side === 'long' ? 'hb-long' : 'hb-short') : 'hb-spot';
     var badgeTxt = p.kind === 'coin' ? ((p.side === 'long' ? '롱' : '숏') + ' ' + p.leverage + '×') : '현물';
+    var modeBd = p.kind === 'coin' ? '<em class="hb-mode ' + (posMode(p) === 'cross' ? 'hb-cross' : 'hb-iso') + '">' + modeLabel(posMode(p)) + '</em>' : '';
     var pct = posPnlPct(p), pnl = posPnl(p), cls = toneCls(pnl), pcls = toneCls(pct);
-    return '<button type="button" class="mlp-hchip" data-mlp-hchip="' + p.pid + '" data-mlp-hjump="' + p.symId + '" aria-label="' + esc(item.name) + ' 차트 보기">' +
-      '<span class="hl1"><em class="' + badgeCls + '">' + badgeTxt + '</em><b>' + esc(item.name) + '</b></span>' +
+    return '<button type="button" class="mlp-hchip" data-mlp-hchip="' + p.pid + '" data-mlp-hjump="' + p.symId + '" data-mode="' + posMode(p) + '" aria-label="' + esc(item.name) + ' 차트 보기">' +
+      '<span class="hl1"><em class="' + badgeCls + '">' + badgeTxt + '</em>' + modeBd + '<b>' + esc(item.name) + '</b></span>' +
       '<span class="hl2"><span data-mlp-hpct class="' + pcls + '">' + fmtPct(pct) + '</span><span data-mlp-hpnl class="' + cls + '">' + fmtSignedWon(pnl) + '</span></span></button>';
   }
   function holdSummaryHtml() {
@@ -3476,7 +3785,8 @@
   function updateHoldBar(force) {
     var el = document.getElementById('mlpHoldBar');
     if (!el) return;
-    var sig = acc.positions.map(function (p) { return p.pid + ':' + p.symId + ':' + p.kind + ':' + (p.side || '') + ':' + (p.leverage || 1); }).join('|');
+    syncCrossLiq();
+    var sig = acc.positions.map(function (p) { return p.pid + ':' + p.symId + ':' + p.kind + ':' + (p.side || '') + ':' + (p.leverage || 1) + ':' + posMode(p); }).join('|');
     if (force || sig !== holdSig || !el.children.length) {
       holdSig = sig;
       if (!acc.positions.length) el.innerHTML = '<span class="mlp-hbar-empty">보유 종목 없음 · 아래에서 첫 주문을 넣어보세요</span>';
@@ -3933,6 +4243,7 @@
   var posSig = '';
   function renderAccount() {
     if (!els.modal) return;
+    syncCrossLiq();
     var s = totalSummary();
     var set = function (id, txt, cls) { var el = document.getElementById(id); if (!el) return; el.textContent = txt; if (cls != null) el.className = cls; };
     set('mlpAcctTotal', fmtWon(s.total));
@@ -3953,6 +4264,13 @@
     set('mlpAllocStkT', a.stock.toFixed(a.stock >= 10 ? 0 : 1) + '%');
     set('mlpAllocCoinT', a.coin.toFixed(a.coin >= 10 ? 0 : 1) + '%');
     set('mlpAllocCashT', a.cash.toFixed(a.cash >= 10 ? 0 : 1) + '%');
+    /* v4.12.52 · 교차 여유 증거금 / 격리 묶인 증거금 분리 요약 */
+    var ci = crossInfo();
+    set('mlpCrossFree', fmtWon(ci.free));
+    var shortW = function (v) { return fmtShortWon(Math.max(0, Math.round(v))).replace('+', ''); };
+    set('mlpCrossPool', '풀 ' + shortW(ci.pool) + ' · 필요 ' + shortW(Math.ceil(ci.req)) + ' · ' + ci.n + '건');
+    set('mlpIsoLocked', fmtWon(ci.locked));
+    set('mlpIsoCount', '격리 포지션 ' + ci.isoN + '건');
     /* 수익 곡선 */
     drawEquityCurve(document.getElementById('mlpCurveCv'), acc.snapshots);
     /* 통계 */
@@ -3966,7 +4284,7 @@
     set('mlpHoldCount', acc.positions.length + '건');
     /* 보유 종목 */
     var listEl = document.getElementById('mlpPosList');
-    var sig = acc.positions.map(function (p) { return p.pid + ':' + p.side + ':' + p.leverage + ':' + p.qty + ':' + p.cost; }).join('|');
+    var sig = acc.positions.map(function (p) { return p.pid + ':' + p.side + ':' + p.leverage + ':' + p.qty + ':' + p.cost + ':' + p.margin + ':' + posMode(p); }).join('|');
     if (sig !== posSig || !listEl.children.length) {
       posSig = sig;
       if (!acc.positions.length) listEl.innerHTML = '<div class="mlp-empty">아직 보유 중인 종목이 없어요.<br>📈 주식 · 🪙 코인 탭에서 첫 거래를 해 보세요!</div>';
@@ -3980,12 +4298,13 @@
         var staleP = (p.kind === 'coin' && coinStale(p.symId));
         var pnl = posPnl(p), pct = posPnlPct(p), val = posValue(p);
         var wt = s.total > 0 ? val / s.total * 100 : 0;
-        var f1 = row.querySelector('[data-f="pnl"]'), f2 = row.querySelector('[data-f="pct"]'), f3 = row.querySelector('[data-f="cur"]'), f4 = row.querySelector('[data-f="val"]'), f5 = row.querySelector('[data-f="wt"]');
+        var f1 = row.querySelector('[data-f="pnl"]'), f2 = row.querySelector('[data-f="pct"]'), f3 = row.querySelector('[data-f="cur"]'), f4 = row.querySelector('[data-f="val"]'), f5 = row.querySelector('[data-f="wt"]'), f6 = row.querySelector('[data-f="liq"]');
         if (f1) { f1.textContent = staleP ? '—' : fmtSignedWon(pnl); f1.className = staleP ? 'flat' : toneCls(pnl); }
         if (f2) { f2.textContent = staleP ? '재연결 중' : fmtPct(pct); f2.className = staleP ? 'flat' : toneCls(pct); }
         if (f3) f3.textContent = staleP ? '—' : priceStr(item, q.p);
         if (f4) f4.textContent = fmtWon(val);
         if (f5) f5.textContent = wt.toFixed(1) + '%';
+        if (f6 && p.kind === 'coin') { var lq = posLiqPrice(p); f6.textContent = lq > 0 ? fmtWon(lq) : '청산 없음'; }
       }
     }
     /* v1.1.0 · 미체결 주문 */
@@ -4017,12 +4336,19 @@
     var staleCard = (p.kind === 'coin' && coinStale(p.symId));
     var badgeCls = p.kind === 'coin' ? (p.side === 'long' ? 'long' : 'short') : 'spot';
     var badgeTxt = p.kind === 'coin' ? ((p.side === 'long' ? '롱' : '숏') + ' ' + p.leverage + '×') : '현물 1×';
+    var pMode = posMode(p);
+    var modeBd = p.kind === 'coin' ? '<i class="mlp-bd ' + (pMode === 'cross' ? 'cross' : 'iso') + '" data-mode="' + pMode + '">' + modeLabel(pMode) + '</i>' : '';
     var col3label, col3val;
-    if (p.kind === 'coin') { col3label = '예상 청산가'; col3val = (p.leverage <= 1 && p.side === 'long') ? '청산 없음' : fmtWon(p.liq); }
+    if (p.kind === 'coin') {
+      col3label = pMode === 'cross' ? '교차 청산가' : '예상 청산가';
+      var lq3 = posLiqPrice(p);
+      col3val = lq3 > 0 ? fmtWon(lq3) : '청산 없음';
+      if (pMode === 'isolated' && p.leverage <= 1 && p.side === 'long') col3val = '청산 없음';
+    }
     else if (item.market === 'US') { col3label = '원화 현재가'; col3val = fmtWon(priceKrw(item, q.p)); }
     else { col3label = '시장'; col3val = '국장 현물'; }
-    return '<div class="mlp-pos" data-mlp-pos="' + p.pid + '" data-mlp-jump="' + p.symId + '">' +
-      '<div class="mlp-pos-hd"><div class="mlp-pos-nm"><b>' + esc(item.name) + '</b><i class="mlp-bd ' + badgeCls + '">' + badgeTxt + '</i></div>' +
+    return '<div class="mlp-pos" data-mlp-pos="' + p.pid + '" data-mlp-jump="' + p.symId + '" data-mode="' + pMode + '">' +
+      '<div class="mlp-pos-hd"><div class="mlp-pos-nm"><b>' + esc(item.name) + '</b><i class="mlp-bd ' + badgeCls + '">' + badgeTxt + '</i>' + modeBd + '</div>' +
       '<div class="mlp-pos-pnl"><b data-f="pnl" class="' + (staleCard ? 'flat' : toneCls(pnl)) + '">' + (staleCard ? '—' : fmtSignedWon(pnl)) + '</b><span data-f="pct" class="' + (staleCard ? 'flat' : toneCls(pct)) + '">' + (staleCard ? '재연결 중' : fmtPct(pct)) + '</span></div></div>' +
       '<div class="mlp-pos-g">' +
       '<div><em>보유수량</em><span>' + fmtQty(p.qty) + (p.kind === 'coin' ? ' ' + esc(item.tk) : '주') + '</span></div>' +
@@ -4032,7 +4358,7 @@
       '<div class="mlp-pos-g mlp-pos-g2">' +
       '<div><em>매입금액</em><span>' + fmtWon(cost) + '</span></div>' +
       '<div><em>평가금액</em><span data-f="val">' + fmtWon(val) + '</span></div>' +
-      '<div><em>' + col3label + '</em><span>' + col3val + '</span></div>' +
+      '<div><em>' + col3label + '</em><span data-f="liq">' + col3val + '</span></div>' +
       '<div class="mlp-pos-btn"><button type="button" data-mlp-close="' + p.pid + '">' + (p.kind === 'coin' ? '전량 청산' : '전량 매도') + '</button></div></div></div>';
   }
   function tradeRowHtml(t) {
@@ -4041,15 +4367,21 @@
     if (t.type === 'buy') { tagCls = 'buy'; tagTxt = '매수'; }
     else if (t.type === 'sell') { tagCls = 'sell'; tagTxt = '매도'; }
     else if (t.type === 'open') { tagCls = t.side === 'long' ? 'long' : 'short'; tagTxt = (t.side === 'long' ? '롱' : '숏') + ' ' + t.leverage + '×'; }
-    else if (t.type === 'liquidation') { tagCls = 'liq'; tagTxt = '강제청산'; }
+    else if (t.type === 'liquidation') { tagCls = 'liq'; tagTxt = t.cross ? '교차청산' : '강제청산'; }
     else if (t.type === 'lev') { tagCls = t.side === 'long' ? 'long' : 'short'; tagTxt = '배율 ' + (t.fromLev || '') + '→' + t.leverage + '×'; }
     else { tagCls = 'close'; tagTxt = '청산'; }
     var amtTxt, amtCls = '';
     if (t.type === 'buy' || t.type === 'sell') { amtTxt = (t.type === 'buy' ? '-' : '+') + fmtWon(t.amount); amtCls = t.type === 'buy' ? 'flat' : 'flat'; }
     else if (t.type === 'open') { amtTxt = '증거금 ' + fmtWon(t.amount); amtCls = 'flat'; }
-    else if (t.type === 'lev') { amtTxt = (t.amount >= 0 ? '+' : '') + fmtWon(t.amount) + (t.amount >= 0 ? ' 반환' : ' 추가'); amtCls = 'flat'; }
+    else if (t.type === 'lev') { amtTxt = t.marginMode === 'cross' ? ('여유 ' + (t.amount >= 0 ? '+' : '') + fmtWon(t.amount)) : ((t.amount >= 0 ? '+' : '') + fmtWon(t.amount) + (t.amount >= 0 ? ' 반환' : ' 추가')); amtCls = 'flat'; }
     else { amtTxt = fmtSignedWon(t.pnl) + ' (' + fmtPct(t.pnlPct) + ')'; amtCls = toneCls(t.pnl); }
-    var sub = t.type === 'lev' ? ('기존 ' + (t.fromLev || '') + '× → ' + t.leverage + '× · 증거금 재계산') : (fmtQty(t.qty) + (t.kind === 'coin' ? ' ' + esc(item.tk || '') : '주') + ' @ ' + priceStr(item, t.price) + (t.limit ? ' 지정' : ''));
+    var modeNote = (t.kind === 'coin' && t.mode) ? (' · ' + t.mode) : '';
+    var sub;
+    if (t.type === 'lev') sub = '기존 ' + (t.fromLev || '') + '× → ' + t.leverage + '× · ' + (t.marginMode === 'cross' ? '교차 필요증거금 한도 갱신' : '증거금 재계산') + modeNote;
+    else {
+      sub = fmtQty(t.qty) + (t.kind === 'coin' ? ' ' + esc(item.tk || '') : '주') + ' @ ' + priceStr(item, t.price) + (t.limit ? ' 지정' : '') + modeNote;
+      if (t.cross) sub = '[교차 강제청산] ' + sub;
+    }
     return '<div class="mlp-trade"><span class="tm">' + mdhm(t.ts) + '</span><span class="tag ' + tagCls + '">' + tagTxt + '</span>' +
       '<span class="nm">' + esc(t.name) + '<i>' + sub + '</i></span><span class="amt ' + amtCls + '">' + amtTxt + '</span></div>';
   }
@@ -4566,6 +4898,37 @@
     try { els.body.scrollTop = 0; } catch (_) {}
   }
 
+  /* ── v4.12.52 · [교차 | 격리] 모드 전환 + ? 도움말 ── */
+  function syncModeUI() {
+    if (!els.modal) return;
+    var m = ui.marginMode === 'isolated' ? 'isolated' : 'cross';
+    $$('[data-mlp-mode]', els.modal).forEach(function (b) {
+      var on = b.getAttribute('data-mlp-mode') === m;
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    if (els.modeNote) els.modeNote.textContent = m === 'cross' ? '통장 전체가 같이 버팀 · 기본' : '봉투 따로 떼어 두기';
+  }
+  function setMarginMode(m, silent) {
+    m = m === 'isolated' ? 'isolated' : 'cross';
+    var changed = ui.marginMode !== m;
+    ui.marginMode = m;
+    syncModeUI();
+    updateOrderPanel();
+    if (!silent && changed) toast(m === 'cross' ? '⚖️ 교차 모드 · 내 계좌 전체가 같이 담보' : '⚖️ 격리 모드 · 그 주문에 넣은 돈만 담보');
+    return ui.marginMode;
+  }
+  function openModeHelp() {
+    if (!els.modeHelp) return;
+    try { if (ui.searchOpen) closeSearch(); if (ui.shareOpen) closeShare(); } catch (_) {}
+    els.modeHelp.hidden = false; ui.helpOpen = true;
+    try { if (els.toast) els.toast.classList.remove('on'); } catch (_) {}
+    try { els.modeHelp.scrollTop = 0; } catch (_) {}
+  }
+  function closeModeHelp() {
+    if (els.modeHelp) els.modeHelp.hidden = true;
+    ui.helpOpen = false;
+  }
+
   /* ── 이벤트 바인딩 ── */
   function bindModalEvents() {
     els.modal.addEventListener('click', function (ev) {
@@ -4576,6 +4939,8 @@
         if (id === 'mlpFs') { toggleFs(); return; }
         if (id === 'mlpCap') { if (ui.tab === 'acct') openShare('report'); else openShare('chart'); return; }
         if (id === 'mlpShareClose') { closeShare(); return; }
+        if (id === 'mlpModeHelpBtn') { openModeHelp(); return; }
+        if (id === 'mlpModeHelpClose' || id === 'mlpModeHelpOk') { closeModeHelp(); return; }
         if (id === 'mlpShareSave') { saveSharePng(); return; }
         if (id === 'mlpShareBtn') { openShare('report'); return; }
         if (id === 'mlpStockSearch') { openSearch(ui.stockMarket === 'US' ? 'US' : 'KR'); return; }
@@ -4606,11 +4971,13 @@
         if (t.hasAttribute('data-mlp-clear')) { var av2 = activeView(); if (av2) clearDrawings(av2); return; }
         var w = t.getAttribute('data-mlp-weight'); if (w) { var wh = t.closest('[data-mlp-weights]'); setWeight(Number(w), wh ? wh.getAttribute('data-mlp-weights') : null); return; }
         var lev = t.getAttribute('data-mlp-lev'); if (lev) { setLev(Number(lev)); return; }
+        var md = t.getAttribute('data-mlp-mode'); if (md) { setMarginMode(md); return; }
         var lc = t.getAttribute('data-mlp-levchg'); if (lc) { var rlc = changeCoinLev(lc, Number(t.getAttribute('data-mlp-levnew'))); if (rlc && rlc.msg) toast(rlc.msg); return; }
         var cp = t.getAttribute('data-mlp-close'); if (cp) { ev.stopPropagation(); closePositionByPid(cp); return; }
         var smk = t.getAttribute('data-mlp-smkt'); if (smk) { if (smk !== SEARCH.mkt) setSearchMkt(smk); return; }
         var pk = t.getAttribute('data-mlp-pick'); if (pk) { pickSearchResult(t); return; }
       }
+      if (ev.target && ev.target.id === 'mlpModeHelp') { closeModeHelp(); return; }
       var row = ev.target && ev.target.closest ? ev.target.closest('[data-mlp-jump]') : null;
       if (row) jumpToSymbol(row.getAttribute('data-mlp-jump'));
     });
@@ -4629,6 +4996,7 @@
     document.addEventListener('keydown', function (ev) {
       if (!ui.open) return;
       if (ev.key === 'Escape' || ev.key === 'Esc') {
+        if (ui.helpOpen) { closeModeHelp(); return; }
         if (ui.searchOpen) { closeSearch(); return; }
         if (ui.shareOpen) { closeShare(); return; }
         if (ui.fs) { setFs(false); return; }
@@ -4669,6 +5037,7 @@
     try { document.documentElement.classList.add('mlp-open'); } catch (_) {}
     renderWeightButtons(); renderLevButtons();
     renderOrderTypeUI('stock'); renderOrderTypeUI('coin');
+    syncModeUI();
     /* 현재 탭/종목 초기화 */
     if (!VIEWS.stock._ready) selectStock(ui.stockMarket === 'US' ? (ui.lastStock.US || 'nvda') : (ui.lastStock.KR || 'samsung'), true);
     setTab(ui.tab);
@@ -4680,6 +5049,7 @@
   function closeModal() {
     if (!ui.open) return;
     ui.open = false;
+    try { closeModeHelp(); } catch (_) {}
     try { closeSearch(); } catch (_) {}
     try { if (ui.fs) setFs(false, true); } catch (_) {}
     stopFeeds(); stopRealtime();
@@ -4742,6 +5112,7 @@
     var W = 1080, H = 1420;   /* v4.12.45 · 1350 → 1420(하단 검색 한 줄 여백 +70) */
     var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     var g = cv.getContext('2d');
+    syncCrossLiq();
     var isCoin = ui.tab === 'coin';
     var view = isCoin ? VIEWS.coin : VIEWS.stock;
     var item = SYM[isCoin ? ui.coinSymId : ui.stockSymId] || (isCoin ? COINS[0] : STOCK_KR[0]);
@@ -4878,7 +5249,7 @@
       for (var mi = 0; mi < rowsShown.length; mi++) {
         var pp = rowsShown[mi], ry = hy + 56 + mi * 30;
         g.textAlign = 'left'; g.fillStyle = '#eef2f9'; g.font = '800 18px ' + FONT;
-        var tag = pp.kind === 'coin' ? ((pp.side === 'long' ? '롱' : '숏') + ' ' + pp.leverage + '× · 수량 ' + fmtQty(pp.qty)) : ('현물 1× · ' + fmtQty(pp.qty) + '주');
+        var tag = pp.kind === 'coin' ? ((pp.side === 'long' ? '롱' : '숏') + ' ' + pp.leverage + '× [' + modeLabel(posMode(pp)) + '] · 수량 ' + fmtQty(pp.qty)) : ('현물 1× · ' + fmtQty(pp.qty) + '주');
         g.fillText(tag + ' · 평단 ' + priceStr(item, pp.entry), x0 + 24, ry);
         g.textAlign = 'right'; g.fillStyle = toneCol(posPnl(pp)); g.font = '850 18px ' + FONT;
         g.fillText(fmtPct(posPnlPct(pp)) + '  ' + fmtSignedWon(posPnl(pp)), x1 - 24, ry);
@@ -4913,6 +5284,7 @@
     var W = 1080, H = 1420;   /* v4.12.45 · 1350 → 1420(하단 검색 한 줄 여백 +70) */
     var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     var g = cv.getContext('2d');
+    syncCrossLiq();
     var s = totalSummary();
     var st = closedTradeStats();
     var now = Date.now();
@@ -5039,7 +5411,7 @@
         var ry = posY + 22 + p * 44;
         g.fillStyle = 'rgba(255,255,255,.04)'; roundRect(g, x0, ry, innerW, 38, 12); g.fill();
         g.textAlign = 'left'; g.fillStyle = '#eef2f9'; g.font = '800 19px ' + FONT;
-        g.fillText(item.name + '  ' + (pp.kind === 'coin' ? ((pp.side === 'long' ? '롱' : '숏') + ' ' + pp.leverage + '×') : '현물 1×'), x0 + 14, ry + 19);
+        g.fillText(item.name + '  ' + (pp.kind === 'coin' ? ((pp.side === 'long' ? '롱' : '숏') + ' ' + pp.leverage + '× [' + modeLabel(posMode(pp)) + ']') : '현물 1×'), x0 + 14, ry + 19);
         g.textAlign = 'right'; g.fillStyle = toneCol(pct); g.font = '850 20px ' + FONT;
         g.fillText(fmtPct(pct) + '   ' + fmtSignedWon(pnl), x1 - 14, ry + 19);
       }
@@ -5071,6 +5443,7 @@
       orderType: Object.assign({}, ui.orderType),
       refillDate: acc.refillDate, canRefill: canRefill(), seed: SEED, fx: fxUsdKrw,
       tab: ui.tab, weight: ui.weights.stock, weights: Object.assign({}, ui.weights), coinLev: ui.coinLev, stockMarket: ui.stockMarket,
+      marginMode: ui.marginMode, helpOpen: !!ui.helpOpen, cross: crossInfo(),
       stockSymId: ui.stockSymId, coinSymId: ui.coinSymId, shareOpen: ui.shareOpen, shareKind: ui.shareKind,
       fs: !!ui.fs,
       nick: mLNick(), searchOpen: !!ui.searchOpen, searchMkt: SEARCH.mkt,
@@ -5086,6 +5459,7 @@
     ui.weights = { stock: 25, coin: 25 }; ui.coinLev = 1; ui.tab = 'stock'; ui.stockMarket = 'KR'; ui.stockSymId = 'samsung'; ui.coinSymId = 'btc';
     ui.lastStock = { KR: 'samsung', US: 'nvda' };
     ui.orderType = { stock: 'market', coin: 'market' };
+    ui.marginMode = 'cross'; ui.helpOpen = false;
     posSig = ''; lastOhlc.stock = ''; lastOhlc.coin = ''; holdSig = null; pendMiniSig.stock = null; pendMiniSig.coin = null;
     var resetView = function (v, symId, bars) {
       if (!v) return;
@@ -5099,6 +5473,8 @@
       $$('[data-mlp-mkt]', els.modal).forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-mlp-mkt') === 'KR'); });
       renderWeightButtons(); renderLevButtons();
       renderOrderTypeUI('stock'); renderOrderTypeUI('coin');
+      if (els.modeHelp) els.modeHelp.hidden = true;
+      syncModeUI();
       ['mlpStockLimit', 'mlpCoinLimit'].forEach(function (id) { var el = document.getElementById(id); if (el) el.value = ''; });
     }
     if (ui.open) { setTab('stock'); selectStock('samsung'); startFeeds(); scheduleUiRefresh(true); }
@@ -5112,8 +5488,8 @@
     open: openModal,
     close: closeModal,
     isOpen: function () { return ui.open; },
-    isSubOpen: function () { return !!(ui.searchOpen || ui.shareOpen); },
-    closeSub: function () { if (ui.searchOpen) closeSearch(); else if (ui.shareOpen) closeShare(); },
+    isSubOpen: function () { return !!(ui.searchOpen || ui.shareOpen || ui.helpOpen); },
+    closeSub: function () { if (ui.helpOpen) closeModeHelp(); else if (ui.searchOpen) closeSearch(); else if (ui.shareOpen) closeShare(); },
     getState: getState,
     getAccount: function () { return acc; },
     refill: tryRefill,
@@ -5187,6 +5563,10 @@
       shareSize: function () { var c = buildShareCanvas(); return { w: c.width, h: c.height }; },
       toggleFs: toggleFs, setFs: setFs, openShare: openShare, shareCanvasFor: shareCanvasFor,
       calcLiq: calcLiq,
+      crossInfo: crossInfo, crossPoolOf: crossPoolOf, crossLiqForCoin: crossLiqForCoin, crossPreviewLiq: crossPreviewLiq,
+      levChangePlan: levChangePlan, changeCoinLev: changeCoinLev, posLiqPrice: posLiqPrice, posMode: posMode,
+      setMarginMode: setMarginMode, openModeHelp: openModeHelp, closeModeHelp: closeModeHelp,
+      isHelpOpen: function () { return !!ui.helpOpen; }, closeSub: function () { if (ui.helpOpen) closeModeHelp(); else if (ui.searchOpen) closeSearch(); else if (ui.shareOpen) closeShare(); },
       computeIndicators: computeIndicators,
       demoCandles: demoCandles,
       tickSize: tickSize, tickRound: tickRound, tfBucketStart: tfBucketStart, aggCandlesTf: aggCandlesTf,
