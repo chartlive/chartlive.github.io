@@ -470,7 +470,8 @@ async def live_flow(p):
     lp3 = os.path.join(OUT, "v41245-live-cap-lotto.png")
     n3 = save_dataurl(lot.get("png", ""), lp3)
     wh3 = png_size(lp3)
-    ok3, det3 = prompt_ok(lot.get("an") if "an" in lot else None, 2160)
+    ok3, det3 = prompt_ok({"prompts": (lot.get("an") or {}).get("prompts"), "n": (lot.get("an") or {}).get("n"),
+                           "w": lot.get("w"), "null": lot.get("err")}, 2160)
     check("[live] 🎱 로또 공유 카드 → v41245-live-cap-lotto.png(2160px) · marketlive.kr 바로 아래 검색 유도 한 줄",
           ok3 and wh3 is not None and wh3[0] == 2160 and n3 > 100000 and wh3[1] >= 1700,
           {"wh": wh3, "bytes": n3, "det": det3})
@@ -489,16 +490,25 @@ async def live_flow(p):
       window.__probe.end();
       return out;
     }""")
-    q_ok = prompt_ok({"prompts": extra.get("quote"), "w": extra.get("quoteW"), "null": extra.get("quoteErr")}, 2160)[0]
-    p_ok = prompt_ok({"prompts": extra.get("paper"), "w": extra.get("paperW"), "null": extra.get("paperErr")}, 1080)[0]
-    pc_ok = prompt_ok({"prompts": extra.get("pchart"), "w": extra.get("pchartW"), "null": extra.get("pchartErr")}, 1080)[0]
+    qa = extra.get("quote") or {}
+    pa = extra.get("paper") or {}
+    pca = extra.get("pchart") or {}
+    q_ok = prompt_ok({"prompts": qa.get("prompts"), "n": qa.get("n"), "w": extra.get("quoteW"), "null": extra.get("quoteErr")}, 2160)[0]
+    p_ok = prompt_ok({"prompts": pa.get("prompts"), "n": pa.get("n"), "w": extra.get("paperW"), "null": extra.get("paperErr")}, 1080)[0]
+    pc_ok = prompt_ok({"prompts": pca.get("prompts"), "n": pca.get("n"), "w": extra.get("pchartW"), "null": extra.get("pchartErr")}, 1080)[0]
     check("[live] 🍀 명언(2160) · 🎮 모의투자 성적표(1080×1420) · 차트 캡처(1080×1420) 카드 — 하단 검색 유도 한 줄 정중앙",
           q_ok and p_ok and pc_ok,
           {"quote": (extra.get("quoteW"), extra.get("quoteH"), extra.get("quote")),
            "paper": (extra.get("paperW"), extra.get("paperH"), extra.get("paper")),
            "pchart": (extra.get("pchartW"), extra.get("pchartH"), extra.get("pchart")), "err": [extra.get("quoteErr"), extra.get("paperErr"), extra.get("pchartErr")]})
 
-    # 5) 리포트 공유 카드 ops (리포트가 열려 있으면)
+    # 5) 리포트 공유 카드 ops (리포트 열어 데이터 확보 후)
+    if not await pg.evaluate("() => !!(typeof ML_V483 !== 'undefined' && ML_V483.state && ML_V483.state.cur && ML_V483.state.cur.report)"):
+        try:
+            await pg.evaluate("async () => { try { await ML_V483.open(); } catch (_) {} }")
+            await wait_for(pg, "() => !!(typeof ML_V483 !== 'undefined' && ML_V483.state && ML_V483.state.cur && ML_V483.state.cur.report)", tries=16, gap=500)
+        except Exception:
+            pass
     rpt = await pg.evaluate("""async () => {
       try { if (typeof ML_V483 === 'undefined') return { skip: 'no ML_V483' };
         if (!(ML_V483.state && ML_V483.state.cur && ML_V483.state.cur.report)) return { skip: 'no report loaded' };
@@ -511,6 +521,10 @@ async def live_flow(p):
                  dy: (hits[0] && disclaimer[0]) ? (hits[0].y - disclaimer[0].y) : null };
       } catch (e) { return { err: String(e).slice(0, 200) }; }
     }""")
+    try:
+        await pg.evaluate("() => { try { ML_V483.close(); } catch (_) {} }")
+    except Exception:
+        pass
     if rpt.get("skip"):
         check("[live] 📰 시황 리포트 공유 카드 — (스킵: " + str(rpt.get("skip")) + ")", True, rpt)
     else:

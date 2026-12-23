@@ -76,6 +76,25 @@
 ![v4.12.42 라이브 — 🎅 홈 AI 증시비서 산타룩 루나 (키잉 알파구멍 수정본 · 가슴·퍼 껌뻑임 0 · 390×844)](screenshots/v41242-live-home-santa.png)
 ![v4.12.42 로컬 — 업비트·바이낸스·워커·WS 전부 차단(강제 429) 모의: DEMO 0 · '시세 재연결 중' 오버레이 · 가짜 손익 보호](screenshots/v41242-local-coin-reconnect.png)
 
+## v4.12.45 🔍 전 공유 카드 하단 "구글·다음에서 마켓라이브 검색" 일괄 적용 (2026-12-23)
+
+![v4.12.45 라이브 — 📊 공매도 현황 한눈에 종합 카드: marketlive.kr 바로 아래 🔍 구글·다음에서 "마켓라이브" 검색 · 출처 줄과 충돌 0](screenshots/v41245-live-cap-short.png)
+![v4.12.45 라이브 — 🏆 국장 TOP 10 한눈에 카드: 하단 워터마크 아래 검색 유도 한 줄 정중앙](screenshots/v41245-live-cap-top10.png)
+![v4.12.45 라이브 — 🎱 로또 번호 공유 카드(2160px): marketlive.kr 로고+주소 바로 아래 검색 유도 한 줄](screenshots/v41245-live-cap-lotto.png)
+
+사용자 확정(17:04): 모든 공유 카드(📷 캡처 버튼으로 생성되는 이미지)의 하단 워터마크 영역에 `marketlive.kr` 와 함께 **`🔍 구글·다음에서 "마켓라이브" 검색`** 문구를 깔끔하게 일괄 추가했다. 네이버는 아직 색인 반영 중이라 `구글·다음` 으로 표기.
+
+- **공통 문구·헬퍼** — `CAP_SEARCH = '🔍 구글·다음에서 "마켓라이브" 검색'` · `capSearchPrompt(ctx, cx, y, opt)`(app.js 전역 · v480_widgets 내부 동명 헬퍼). 다크 카드용 골드 `#e3c47e` / 라이트 테마는 `T.tx2` · `textAlign='center'` · 폭에 안 들어가면 자동 축소(`capFit`/`sjFit`) · 1080px 기준 23~24px(420/432 논리 px 카드 9.4~9.6px · 로또·모의투자·명언 23px · 리포트 22px · 히트맵 15논리 px=22.5px@2160).
+- **① app.js 공용 워터마크 `capWatermark`** — 좌 `마켓라이브 · 실시간 증시` ↔ 우 `🌐 marketlive.kr` 바로 아래 `base + 15` 정중앙(넓은 히트맵 카드는 `base + 24`·15px). 이 공용 푸터를 쓰는 **14개 카드**: `artCardImage`(📰 기사) · `capAiImage`(AI 종합 분석) · `capChartImage`(차트) · `capMainImage`(시장/관심) · `capHomeImage`(홈 요약) · `capMarketImage`(시장 탭) · `capFlowTabImage`(수급주체별 상위) · `capStockShortImage`(종목 공매도) · `capSemiImage`(반도체·D램) · `capCalImage`(경제지표) · `capNewsImage`(뉴스) · `capHeatImage`(히트맵) · `capDramImage`(D램 현물가) · `capCalModalImage`(지표 상세).
+- **② app.js 자체 푸터 3종** — `ovCapCanvas`(🌐 해외가 카드, `footY+28`) · `capOvChartImage`(24H 해외가 차트, `footY+28`) · `capShortOverviewImage`(📊 공매도 현황 한눈에, `marketlive.kr` `footY+23` 아래 `footY+40` · 출처(KIS·KRX) 줄은 `footY+56` 로 내려 충돌 0).
+- **③ v480_widgets.js 공용 `capFooter`** — `마켓라이브 · marketlive.kr`(baseY) → 시각(baseY+14) → **검색 한 줄(baseY+29)** 3줄 센터 정렬. 사용 **8개 카드**: `themeListCardCanvas`(🔥 테마 목록) · `stocksCardCanvas`(테마·섹터 관련주) · `rk100CardCanvas`(랭킹 100위) · `liqCardCanvas`(💥 청산 히트맵) · `churchCardCanvas`(⛪ 기도예배당) · `spaceCardCanvas`(3D 공간 캡처 — 법당·한강·하와이·거리·화성 등) · `verseCardCanvas`(📜 오늘의 말씀) · `brakeBadgeCanvas`(🛡️ 뇌동 방어 배지).
+- **④ v480_widgets.js 자체 푸터 5종** — `sectorCardCanvas`(🏭 섹터별 강도)·`rankCardCanvas`(🏆 급등·급락·거래대금 TOP 10): `marketlive.kr` `footY+24` 아래 `footY+41`(FOOT_H 42→62) · `aiChatCardCanvas`(💬 AI 증시비서): 좌우 푸터 아래 `fy+15`(footH 50→66) · `sajuCardCanvas`(사주 투자운): 각주 아래 `noteEnd+15` · `miniCapFooter`(홈 미니 캡처 — 한강 수온 · 김치프리미엄 · 공포·탐욕 · VIX): `baseY+15` · `miniTrendCard`(📊 투자자 매매동향): `footBase+15`.
+- **⑤ 리포트 · 미니게임 4모듈** — `v483_report.js buildCardCanvases`: 책임 문구 아래 32px 정중앙 `🔍 … 검색` 22px GOLD(ops 정렬 `center`, x=720) · `ml_lotto_game.js buildCardCanvas`: 로고+`marketlive.kr`(CH-110) 아래 `CH-76` 23px · `ml_paper_trade.js buildChartShareCanvas`·`buildShareCanvas`: 카드 높이 1080×1350→**1080×1420**, `marketlive.kr`(1322) 아래 1356 23px · `ml_quote_game.js buildShareCard`: 1080×1350→**1080×1400**, 날짜·닉·주소 줄(FY 1274) 아래 `FY+44` 23px.
+- **⑥ 여백·겹침 0** — 검색 줄이 들어갈 만큼 각 카드 하단 여백을 15~24px(로또 +26 · 모의투자 +70 · 명언 +50) 늘려 잘림 0 · 출처 줄과 baseline 간격 14~44px · 모든 카드 정확히 가로 정중앙(오차 0px).
+- **검증** `tests/verify_v41245.py` — 정적 + 로컬 + 라이브: 로컬 **PASS 38 · FAIL 0** · 라이브 **PASS 23 · FAIL 0** (JS 예외 0 · 주요 요청 4xx/5xx 0). 캔버스 `fillText` 가로채기로 22개 카드 실렌더 문구·정렬·여백·줄 충돌(≥11px)·잘림을 수치 검증. 스크린샷 `v41245-live-cap-short.png`(1080×1565) · `v41245-live-cap-top10.png`(1080×1576) · `v41245-live-cap-lotto.png`(2160×1760) · 로컬 `v41245-local-cap-short.png` · `v41245-local-cap-theme-list.png`(capFooter 3줄).
+- **버전 4.12.45** — `app.js v4.12.45` · `v480_widgets 4.12.45` · `v483_report 4.12.45` · `sw.js ml-v4.12.45` · HTML/manifest `?v=4.12.45`(에셋 `4.12.42b` 유지) · 워커 변경 없음(v1.10.4 유지).
+- **솔직한 한계**: 검색 문구는 사용자 지정 한국어 문구를 모든 언어 모드 카드에 공통 적용했다(브랜드 검색 키워드가 '마켓라이브'라 유지). 모의투자 카드 두 장은 높이가 1350→1420 으로 커져 UI 메타 문구도 `1080×1420 PNG` 로 함께 갱신했다. 일부 희소 카드(AI 비서 대화·사주·법당 등)는 UI 플로우 대신 같은 푸터 함수(`capFooter`/`capSearchPrompt`) 호출과 로컬 실렌더 3종(테마 목록·TOP10·섭터/랭크)으로 확인했다.
+
 ## v4.12.44 📉 공매도 더보기 캡처 복구 · 📊 공매도 현황 한눈에 종합 카드 · 📷 캡처/더보기 버튼 전면 통일 · ⏱ 카운트다운 제거 · 🎟️ 로또 사러 가기 (2026-12-23)
 
 ![v4.12.44 라이브 — 홈 공매도 캡처: 📊 공매도 현황 한눈에 1080×1520 종합 카드(코스피·코스닥 요약 · 대금순/비중순 TOP 10 · 3색 절대 게이지 · 범례 · KIS/KRX · marketlive.kr)](screenshots/v41244-live-short-home-cap.png)
