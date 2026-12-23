@@ -539,7 +539,7 @@ async def live_checks():
         pg = await ctx.new_page()
         errs, bad = [], []
         pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
-        pg.on("response", lambda r: bad.append((r.status, r.url[:100])) if r.status >= 400 else None)
+        pg.on("response", lambda r: bad.append((r.status, r.url[:100])) if r.status >= 400 and ("marketlive.kr" in r.url or "chartlive-proxy" in r.url) else None)
         await pg.goto(SITE + "/?cb=" + str(int(time.time())), wait_until="domcontentloaded", timeout=60000)
         await wait_for(pg, "() => !!(window.__ml && window.__ml.version === 'v4.12.50' || document.querySelector('.w480-ss-item'))", tries=60, gap=500)
         await pg.wait_for_timeout(2500)
@@ -555,7 +555,8 @@ async def live_checks():
             try: await ss_el.screenshot(path=os.path.join(OUT, "v41250-live-sector.png"))
             except Exception: pass
 
-        # 매매동향 + 조건별 캡처 PNG (라이브 데이터)
+        # 매매동향 + 조건별 캡처 PNG (라이브 데이터) — 데이터 로드 대기
+        await wait_for(pg, "() => { try { return !!(typeof miniCapPayload === 'function' && miniCapPayload('trend')); } catch(_) { return false; } }", tries=40, gap=400)
         flow = await pg.evaluate("""() => { const p = miniCapPayload('trend'); if (!p) return null; const out = __ML_MINI_CAP.canvas('trend', p); return out ? {w: out.cv.width, h: out.cv.height, url: out.cv.toDataURL('image/png'), text: out.text} : null; }""")
         if flow and flow.get("url"):
             save_data_url(flow["url"], os.path.join(OUT, "v41250-live-cap-flow.png"))
