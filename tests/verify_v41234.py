@@ -444,11 +444,13 @@ async def run_page_checks(p, base, tag, live=False, shots=False):
     if card.get("ok"):
         txt = card["text"]
         upP, downP = card.get("upP", []), card.get("downP", [])
-        ok_text = all(s in txt for s in ("국장 TOP 10 한눈에", "▲ 급등 TOP 10", "▼ 급락 TOP 10", "거래대금 TOP 10", "1~5위", "6~10위", "marketlive.kr"))
+        need = ("국장 TOP 10 한눈에", "▲ 급등 TOP 10", "▼ 급락 TOP 10", "거래대금 TOP 10", "1~5위", "6~10위", "marketlive.kr")
+        miss = [s for s in need if s not in txt]
+        ok_text = not miss
         ok_sort = len(upP) == 10 and len(downP) == 10 and all(upP[i] >= upP[i + 1] - 1e-9 for i in range(9)) \
             and all(downP[i] <= downP[i + 1] + 1e-9 for i in range(9)) and downP[0] < 0
         check(f"[{tag}] 📸 국장 TOP 10 통합 카드 — {card['w']}×{card['h']} · 헤더/급등·급락/거래대금/푸터 문구 · 급등↓ {upP[0]}%~{upP[-1]}% · 급락↑ {downP[0]}%~{downP[-1]}%",
-              card["w"] == 1080 and card["h"] > 900 and ok_text and ok_sort, {"w": card["w"], "h": card["h"], "up0": upP[:2], "dn0": downP[:2], "text": txt[:120]})
+              card["w"] == 1080 and card["h"] > 900 and ok_text and ok_sort, {"w": card["w"], "h": card["h"], "up0": upP[:2], "dn0": downP[:2], "miss": miss, "ok_sort": ok_sort, "text": txt[:120]})
         png = await pg.evaluate("() => window.__card.cv.toDataURL('image/png')")
         open(os.path.join(OUT, "v41234-" + ("live-" if live else "local-") + "03-top10-card.png"), "wb").write(base64.b64decode(png.split(",")[1]))
     else:

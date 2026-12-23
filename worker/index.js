@@ -9190,6 +9190,15 @@ export default {
               if (pv && pv.length) { list = pv; prevDay = marketPhase() === 'pre'; fbUsed = true; err = ''; }
             } catch (e3) { err += ' | ' + String((e3 && e3.message) || e3); }
           }
+          /* v1.9.37 · 네이버 랭킹이 등락률을 반올림해서 살짝 뒤섞어 오는 경우가 있어(-12.07 다음 -12.13)
+             표시값 기준 정렬을 한 번 더 보장한다 — 급등·급락·거래대금 모두. */
+          if (Array.isArray(list) && list.length > 1) {
+            const vOf = (it) => type === 'value' ? num((it.krx || it.nxt || {}).tradingValue) : pctOf(it);
+            list = list.map((it, i) => ({ it, i, v: vOf(it) })).sort((a, b) => {
+              const d = type === 'down' ? (a.v - b.v) : (b.v - a.v);
+              return d || (a.i - b.i);
+            }).map((x) => x.it);
+          }
           const shaped = rankShape(list, type, mkey, lim);
           const pDate = prevDay ? krxExpectedDate() : '';
           const dirTxt = type === 'down' ? '하락률' : '상승률';
