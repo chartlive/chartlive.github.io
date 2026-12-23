@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0b111e" />
+<meta name="color-scheme" content="dark" />
+<title>국내주식 히트맵 · 미국주식 히트맵 — 코스피·코스닥 섹터 | 마켓라이브</title>
+<meta name="description" content="국장·미장 주요 주식을 12개 섹터 사각형 타일로 한눈에 보는 무료 주식 히트맵. 타일 크기는 시가총액, 색은 등락률. 코스피·코스닥과 미국 섹터 히트맵을 로그인 없이 무료로 확인하세요." />
+<meta name="robots" content="index,follow,max-image-preview:large" />
+<link rel="canonical" href="https://marketlive.kr/heatmap/" />
+<link rel="alternate" hreflang="ko" href="https://marketlive.kr/heatmap/" />
+<link rel="alternate" hreflang="x-default" href="https://marketlive.kr/heatmap/" />
+<link rel="icon" href="/favicon.ico?v=4.12.46" sizes="any" />
+<link rel="icon" type="image/png" sizes="48x48" href="/icons/icon-48.png?v=4.12.46" />
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png?v=4.12.46" />
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="ko_KR" />
+<meta property="og:site_name" content="마켓라이브" />
+<meta property="og:url" content="https://marketlive.kr/heatmap/" />
+<meta property="og:title" content="국내주식 히트맵 · 미국주식 히트맵 | 마켓라이브" />
+<meta property="og:description" content="코스피·코스닥·미국 주요 종목을 섹터별 타일로. 타일 크기 = 시가총액, 색 = 등락률. 무료 주식 히트맵." />
+<meta property="og:image" content="https://marketlive.kr/icons/og-share.png?v=4.12.46" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="마켓라이브 — 실시간 코스피·야간선물·나스닥 선물·코인 시세" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:site" content="@marketlive_kr" />
+<meta name="twitter:creator" content="@marketlive_kr" />
+<meta name="twitter:title" content="국내주식 히트맵 · 미국주식 히트맵 | 마켓라이브" />
+<meta name="twitter:description" content="코스피·코스닥·미국 주요 종목을 섹터별 타일로. 타일 크기 = 시가총액, 색 = 등락률. 무료 주식 히트맵." />
+<meta name="twitter:image" content="https://marketlive.kr/icons/og-share.png?v=4.12.46" />
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebPage",
+   "@id": "https://marketlive.kr/heatmap/#webpage",
+   "url": "https://marketlive.kr/heatmap/",
+   "name": "국내주식 히트맵 · 미국주식 히트맵 — 코스피·코스닥 섹터 | 마켓라이브",
+   "description": "국장·미장 주요 주식을 12개 섹터 사각형 타일로 한눈에 보는 무료 주식 히트맵. 타일 크기는 시가총액, 색은 등락률. 코스피·코스닥과 미국 섹터 히트맵을 로그인 없이 무료로 확인하세요.",
+   "inLanguage": "ko-KR",
+   "isPartOf": {
+    "@id": "https://marketlive.kr/#website"
+   },
+   "about": {
+    "@id": "https://marketlive.kr/heatmap/#webapp"
+   },
+   "breadcrumb": {
+    "@id": "https://marketlive.kr/heatmap/#breadcrumb"
+   },
+   "primaryImageOfPage": {
+    "@type": "ImageObject",
+    "url": "https://marketlive.kr/icons/og-share.png?v=4.12.46"
+   }
+  },
+  {
+   "@type": "WebApplication",
+   "@id": "https://marketlive.kr/heatmap/#webapp",
+   "url": "https://marketlive.kr/heatmap/",
+   "name": "마켓라이브 국내주식·미국주식 히트맵",
+   "description": "국장·미장 주요 주식을 12개 섹터, 최대 144종목의 사각형 타일로 보여 주는 무료 주식 히트맵. 타일 크기=시가총액 기반, 색=등락률, 국장·미장 전환과 한국식·미국식 색상 지원.",
+   "applicationCategory": "FinanceApplication",
+   "operatingSystem": "Web",
+   "browserRequirements": "JavaScript",
+   "inLanguage": "ko-KR",
+   "isAccessibleForFree": true,
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "KRW"
+   },
+   "image": "https://marketlive.kr/icons/og-share.png?v=4.12.46",
+   "featureList": [
+    "국내주식 히트맵 · 미국주식 히트맵 (국장/미장 전환)",
+    "12섹터 × 최대 12종목 = 최대 144종목",
+    "타일 크기 = 시가총액 기반, 색 = 등락률 3단계",
+    "한국식(빨강↑·파랑↓) · 미국식(초록↑·빨강↓) 색상",
+    "타일 탭 → 상세 차트 · 히트맵 캡처 공유 카드"
+   ],
+   "publisher": {
+    "@id": "https://marketlive.kr/#organization"
+   },
+   "isPartOf": {
+    "@id": "https://marketlive.kr/#website"
+   }
+  },
+  {
+   "@type": "FAQPage",
+   "@id": "https://marketlive.kr/heatmap/#faq",
+   "inLanguage": "ko-KR",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "국내주식 히트맵은 어디서 보나요?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "마켓라이브 홈의 글로벌 마켓 오른쪽 🗺️ 히트맵 버튼으로 열 수 있습니다. 창 상단의 국장·미장 탭에서 국장을 선택하면 코스피·코스닥 주요 업종의 국내주식 히트맵을 볼 수 있어요."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "히트맵 타일의 크기와 색은 무엇을 뜻하나요?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "타일 크기는 시가총액을 기반으로 완만하게 조정한 값(시총^0.55, 섹터 상한 36%)이고, 색은 등락률을 나타냅니다. 등락률 ±0.8%, ±2.5%를 기준으로 3단계 농도로 표시하며, 미국식·한국식 색상 기준을 선택할 수 있어요."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "히트맵에는 어떤 종목이 나오나요?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "거래대금 상위 12개 섹터에서 최대 12종목씩, 모두 합쳐 최대 144종목이 나옵니다. 국장·미장 모두 네이버 금융의 주요 종목 데이터를 기준으로 구성해요."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "주식 히트맵은 무료인가요? 데이터 출처는 어디인가요?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "네. 회원가입·로그인 없이 무료로 볼 수 있습니다. 국내외 주요 종목 시세는 네이버 금융의 공개 데이터를 기준으로 하며, 참고용 정보로 투자 권유가 아닙니다."
+     }
+    }
+   ]
+  },
+  {
+   "@type": "BreadcrumbList",
+   "@id": "https://marketlive.kr/heatmap/#breadcrumb",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "마켓라이브",
+     "item": "https://marketlive.kr/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "국내주식 · 미국주식 히트맵",
+     "item": "https://marketlive.kr/heatmap/"
+    }
+   ]
+  }
+ ]
+}
+</script>
+<style>
+:root{color-scheme:dark;--gold:#f5c451;--gold2:#ffe08a;--amber:#f59e0b;--txt:#eef2f9;--sub:#b9c4d8;--mut:#8491a6;--line:rgba(245,196,81,.22);--up:#f6465d;--down:#2f7cf6}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;background:radial-gradient(120% 60% at 50% 0%,#162038 0%,#0b111e 52%,#070b14 100%) no-repeat;background-color:#0b111e;color:var(--txt);font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;line-height:1.7;word-break:keep-all;overflow-x:hidden}
+a{color:var(--gold)}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wrap{width:min(1120px,100%);margin:0 auto;padding:0 18px}
+.skip{position:absolute;left:-9999px;top:0;background:#f5c451;color:#1a1206;padding:8px 12px;border-radius:0 0 10px 0;font-weight:800;z-index:99}
+.skip:focus{left:0}
+/* ── 헤더 ── */
+.hd{position:sticky;top:0;z-index:30;background:rgba(9,14,25,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid rgba(245,196,81,.14)}
+.hd .wrap{display:flex;align-items:center;gap:9px;height:58px}
+.hd .brand{display:flex;align-items:center;gap:9px;color:#fff;font-weight:800;font-size:17px;letter-spacing:-.3px;text-decoration:none;white-space:nowrap}
+.hd .brand img{width:32px;height:32px;border-radius:9px;box-shadow:0 0 0 1px rgba(245,196,81,.35)}
+.hd .brand i{font-style:normal;color:var(--gold)}
+.hd .tag{font-size:10.5px;font-weight:700;color:#ffe2a0;border:1px solid rgba(245,196,81,.4);border-radius:999px;padding:2px 8px;white-space:nowrap}
+.hd nav{margin-left:auto;display:flex;align-items:center;gap:12px;font-size:13px}
+.hd nav a{color:#c9d3e4;text-decoration:none;font-weight:600;white-space:nowrap}
+.hd nav a.go{color:#1a1206;background:linear-gradient(120deg,#ffe08a,#f0b94a);padding:7px 13px;border-radius:999px;font-weight:800}
+@media(max-width:560px){.hd .tag{display:none}.hd nav a.lnk{display:none}}
+/* ── 히어로 ── */
+.hero{display:grid;gap:22px;padding:24px 0 8px}
+@media(min-width:920px){.hero{grid-template-columns:1.06fr .94fr;align-items:center;gap:36px;padding:44px 0 14px}}
+.crumb{display:flex;flex-wrap:wrap;gap:7px;font-size:12px;color:var(--mut);margin-bottom:12px}
+.crumb a{color:#b9c4d8;text-decoration:none}
+.crumb a:hover{color:var(--gold)}
+.eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#ffe2a0;background:rgba(245,196,81,.1);border:1px solid rgba(245,196,81,.32);border-radius:999px;padding:4px 11px;margin-bottom:14px}
+h1{margin:0;font-size:clamp(27px,5.2vw,41px);line-height:1.24;letter-spacing:-1px;color:#fff;font-weight:800}
+h1 .ac{color:var(--gold2)}
+h1 .h1s{display:block;margin-top:10px;font-size:clamp(15px,2.5vw,20px);line-height:1.48;letter-spacing:-.3px;font-weight:700;color:#ffd98a}
+.lead{margin:14px 0 0;font-size:15.5px;line-height:1.78;color:#d3dcea;max-width:640px}
+.lead b{color:#fff}
+.cta{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:54px;padding:0 22px;margin-top:20px;border-radius:14px;background:linear-gradient(120deg,#ffe08a,#f0b94a);color:#1a1206!important;font-size:16.5px;font-weight:800;text-decoration:none;letter-spacing:-.2px;border:1px solid rgba(255,236,180,.85);box-shadow:0 10px 26px rgba(245,180,70,.26);transition:transform .15s ease}
+.cta:hover{transform:translateY(-1px)}
+.cta:active{transform:scale(.985)}
+.ctanote{margin:9px 0 0;font-size:12.5px;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px;padding:0;list-style:none}
+.chips li{font-size:12px;font-weight:600;color:#c9d3e4;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:4px 10px}
+/* ── 화면 예시(목업) 카드 ── */
+.mock{background:linear-gradient(180deg,rgba(22,30,50,.96),rgba(11,17,30,.98));border:1px solid rgba(245,196,81,.32);border-radius:20px;padding:14px 14px 12px;box-shadow:0 22px 54px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,232,170,.08);min-width:0}
+.mock-top{display:flex;align-items:center;gap:8px;font-size:11.5px;color:#8f9db2;margin-bottom:12px}
+.mock-top .dots{display:inline-flex;gap:4px}
+.mock-top .dots i{width:7px;height:7px;border-radius:50%;background:#3a4560;display:block}
+.mock-top .live{margin-left:auto;font-size:10.5px;font-weight:700;color:#ffe2a0;border:1px solid rgba(245,196,81,.35);border-radius:999px;padding:1px 7px;white-space:nowrap}
+.mock-note{margin-top:10px;font-size:11px;color:#7f8ca1;text-align:center;line-height:1.6}
+/* ── 섹션 ── */
+section.blk{padding:34px 0 4px}
+.kick{display:inline-flex;font-size:12px;font-weight:700;color:var(--gold);letter-spacing:.2px;margin-bottom:6px}
+h2{margin:0;font-size:clamp(20px,3.2vw,26px);line-height:1.35;letter-spacing:-.6px;color:#fff;font-weight:800}
+.sub{margin:8px 0 0;font-size:14.5px;color:var(--sub);max-width:740px}
+.grid{display:grid;gap:12px;margin-top:16px}
+@media(min-width:600px){.g2{grid-template-columns:1fr 1fr}}
+@media(min-width:920px){.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}}
+.card{background:linear-gradient(180deg,rgba(22,30,50,.9),rgba(12,18,32,.95));border:1px solid rgba(245,196,81,.18);border-radius:16px;padding:16px 16px 15px;min-width:0}
+.card .em{font-size:20px;display:block;margin-bottom:6px;line-height:1.2}
+.card h3{margin:0;font-size:15.5px;color:#fff;letter-spacing:-.3px;line-height:1.45}
+.card p{margin:6px 0 0;font-size:13.5px;color:var(--sub);line-height:1.72}
+.card a{font-weight:700}
+.steps{display:grid;gap:10px;margin-top:16px}
+@media(min-width:800px){.steps{grid-template-columns:repeat(2,1fr)}}
+.step{display:flex;gap:12px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:13px 14px;min-width:0}
+.step .n{flex:0 0 auto;width:26px;height:26px;border-radius:9px;display:grid;place-items:center;background:rgba(245,196,81,.16);border:1px solid rgba(245,196,81,.4);color:#ffe2a0;font-weight:800;font-size:13px}
+.step b{display:block;font-size:14.5px;color:#fff;line-height:1.5}
+.step p{margin:3px 0 0;font-size:13px;color:var(--sub);line-height:1.68}
+.terms{margin:14px 0 0;background:linear-gradient(180deg,rgba(22,30,50,.72),rgba(12,18,32,.82));border:1px solid rgba(245,196,81,.18);border-radius:16px;padding:4px 16px}
+.terms > div{padding:11px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.terms > div:last-child{border-bottom:0}
+.terms dt{margin:0;font-size:14px;font-weight:800;color:#ffe2a0}
+.terms dd{margin:3px 0 0;font-size:13.5px;color:var(--sub);line-height:1.7}
+.faq{display:grid;gap:8px;margin-top:14px}
+details{background:rgba(255,255,255,.03);border:1px solid rgba(245,196,81,.18);border-radius:14px}
+summary{cursor:pointer;list-style:none;padding:13px 15px;font-size:14.5px;font-weight:700;color:#eef2f9;line-height:1.55;display:flex;gap:8px}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"Q";flex:0 0 auto;color:var(--gold);font-weight:800}
+details[open] summary{color:#ffe2a0}
+.ans{padding:0 15px 14px 33px;font-size:13.5px;color:var(--sub);line-height:1.78}
+.ans b{color:#eef2f9}
+.caution{margin-top:16px;padding:14px 16px;border-radius:16px;background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.32)}
+.caution b{display:block;color:#ffdc9a;font-size:14px;margin-bottom:6px}
+.caution ul{margin:0;padding:0;list-style:none;display:grid;gap:5px}
+.caution li{position:relative;padding-left:14px;font-size:13px;color:#c9d3e4;line-height:1.68}
+.caution li::before{content:"•";position:absolute;left:0;color:#f59e0b}
+.band{margin-top:36px;padding:26px 18px;border-radius:22px;text-align:center;background:radial-gradient(90% 140% at 50% 0%,rgba(245,196,81,.16),rgba(15,22,38,.96) 62%);border:1px solid rgba(245,196,81,.4)}
+.band h2{font-size:clamp(19px,3vw,25px)}
+.band p{margin:8px auto 0;font-size:13.5px;color:var(--sub);max-width:580px}
+.band .cta{margin-top:16px}
+.rel{display:grid;gap:10px;margin-top:16px}
+@media(min-width:600px){.rel{grid-template-columns:1fr 1fr}}
+@media(min-width:960px){.rel{grid-template-columns:repeat(3,1fr)}}
+.rel a{display:block;text-decoration:none;background:linear-gradient(180deg,rgba(22,30,50,.9),rgba(12,18,32,.95));border:1px solid rgba(245,196,81,.18);border-radius:16px;padding:15px;transition:border-color .15s,transform .15s}
+.rel a:hover{border-color:rgba(245,196,81,.5);transform:translateY(-1px)}
+.rel .re{font-size:19px;line-height:1.2}
+.rel b{display:block;margin-top:6px;font-size:15px;color:#fff;line-height:1.45}
+.rel span{display:block;margin-top:4px;font-size:12.5px;color:var(--sub);line-height:1.65}
+.rel em{display:inline-block;margin-top:8px;font-style:normal;font-size:12px;font-weight:700;color:var(--gold)}
+footer.ft{margin-top:40px;border-top:1px solid rgba(245,196,81,.16);padding:22px 0 34px;font-size:12px;color:var(--mut)}
+.ft .wrap{display:grid;gap:10px;text-align:center}
+.ft nav{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+.ft a{color:#c9d3e4;text-decoration:none}
+.ft a:hover{color:var(--gold)}
+.ft small{line-height:1.7}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+.hm-seg{display:flex;gap:4px;font-size:10.5px;margin-bottom:8px;flex-wrap:wrap}
+.hm-seg span{padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.05);color:#9aa8bd;font-weight:700}
+.hm-seg span.on{background:rgba(245,196,81,.2);color:#ffe2a0}
+.hm-tree{display:grid;grid-template-columns:1.35fr 1fr 1fr 1fr;grid-template-rows:62px 52px 52px;gap:4px}
+.hm-t{border-radius:8px;padding:6px 8px;min-width:0;border:1px solid rgba(255,255,255,.08);overflow:hidden}
+.hm-t b{display:block;font-size:11px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
+.hm-t span{display:block;font-size:10.5px;font-weight:800;margin-top:1px}
+.hm-t.u1{background:rgba(246,70,93,.24);border-color:rgba(246,70,93,.45)}
+.hm-t.u2{background:rgba(246,70,93,.44);border-color:rgba(246,70,93,.62)}
+.hm-t.d1{background:rgba(47,124,246,.24);border-color:rgba(47,124,246,.45)}
+.hm-t.d2{background:rgba(47,124,246,.44);border-color:rgba(47,124,246,.62)}
+.hm-t.f0{background:rgba(140,150,170,.16)}
+.hm-t.u1 span,.hm-t.u2 span{color:#ffd0d8}.hm-t.d1 span,.hm-t.d2 span{color:#cfe0ff}.hm-t.f0 span{color:#c9d3e4}
+.hm-t.a{grid-column:1;grid-row:1/3}.hm-t.b{grid-column:2;grid-row:1}.hm-t.c{grid-column:3;grid-row:1}.hm-t.d{grid-column:4;grid-row:1}
+.hm-t.e{grid-column:2;grid-row:2}.hm-t.f{grid-column:3/5;grid-row:2}.hm-t.g{grid-column:1;grid-row:3}.hm-t.h{grid-column:2;grid-row:3}
+.hm-t.i{grid-column:3;grid-row:3}.hm-t.j{grid-column:4;grid-row:3}
+.hm-legend{display:flex;justify-content:space-between;margin-top:8px;font-size:10px;color:#8f9db2}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문 바로가기</a>
+<header class="hd">
+  <div class="wrap">
+    <a class="brand" href="/"><img src="/icons/icon-192.png?v=4.12.46" width="32" height="32" alt="마켓라이브 로고" /><span>마켓<i>라이브</i></span></a>
+    <span class="tag">무료 도구</span>
+    <nav aria-label="도구 메뉴">
+      <a class="lnk" href="#tools">다른 도구</a>
+      <a class="go" href="/?nav=home">열기 →</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <section class="hero">
+      <div>
+        <nav class="crumb" aria-label="현재 위치"><a href="/">마켓라이브</a><span aria-hidden="true">›</span><span>국내주식 · 미국주식 히트맵</span></nav>
+        <div class="eyebrow">🗺️ 무료 도구 · 로그인 없음 · 국장·미장 전환</div>
+        <h1>국내주식 <span class="ac">히트맵</span> · 미국주식 히트맵<span class="h1s">코스피·코스닥 섹터 히트맵 한눈에</span></h1>
+        <p class="lead">오늘 시장에서 어느 섹터가 강하고 약한지, 큰 종목이 오르는지 내리는지 타일 색으로 3초 만에 읽는 <b>주식 히트맵(트리맵)</b>이에요. <b>국내주식 히트맵</b>과 <b>미국주식 히트맵</b>을 탭 한 번으로 전환하고, 타일 크기는 시가총액, 색은 등락률을 나타내요.</p>
+        <a class="cta" href="/?nav=home">🚀 마켓라이브에서 실시간으로 열기 →</a>
+        <p class="ctanote">마켓라이브 홈 🌐 글로벌 마켓 오른쪽의 🗺️ 히트맵 버튼을 누르면 열려요.</p>
+        <ul class="chips" aria-label="주요 특징"><li>무료 · 0원</li><li>국장·미장 전환</li><li>최대 144종목</li><li>한국식·미국식 색상</li></ul>
+      </div>
+      <div>
+<div class="mock" role="img" aria-label="국내주식 히트맵 화면 예시">
+  <div class="mock-top"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span>🗺️ 국장 히트맵</span><b class="live">화면 예시</b></div>
+  <div class="hm-seg"><span class="on">🇰🇷 국장</span><span>🇺🇸 미장</span><span style="margin-left:auto">한국식 빨강↑ · 파랑↓</span></div>
+  <div class="hm-tree">
+    <div class="hm-t a u2"><b>삼성전자</b><span>+2.1%</span></div>
+    <div class="hm-t b u2"><b>SK하이닉스</b><span>+3.4%</span></div>
+    <div class="hm-t c u1"><b>한미반도체</b><span>+0.9%</span></div>
+    <div class="hm-t d u1"><b>리노공업</b><span>+0.8%</span></div>
+    <div class="hm-t e d1"><b>LG에너지솔루션</b><span>−1.2%</span></div>
+    <div class="hm-t f d2"><b>POSCO홀딩스</b><span>−2.6%</span></div>
+    <div class="hm-t g u1"><b>KB금융</b><span>+0.9%</span></div>
+    <div class="hm-t h f0"><b>신한지주</b><span>+0.0%</span></div>
+    <div class="hm-t i d1"><b>셀트리온</b><span>−0.7%</span></div>
+    <div class="hm-t j u1"><b>현대차</b><span>+0.5%</span></div>
+  </div>
+  <div class="hm-legend"><span>타일 크기 = 시가총액 기반</span><span>색 = 등락률</span></div>
+  <div class="mock-note">12섹터 × 최대 12종목(최대 144종목) · 타일 탭 → 상세 차트 · 화면 예시</div>
+</div></div>
+    </section>
+
+    <section class="blk" id="features">
+      <span class="kick">무엇을 할 수 있나요</span>
+      <h2>주요 기능</h2>
+      <p class="sub">국내주식 · 미국주식 히트맵 기능을 표로 정리했어요. 아래 기능은 모두 마켓라이브에서 무료·로그인 없이 쓸 수 있어요.</p>
+      <div class="grid g3">
+<article class="card"><span class="em" aria-hidden="true">🗺️</span><h3>Finviz 스타일 트리맵</h3><p>국장·미장 주요 종목을 <b>12개 섹터 × 최대 12종목 = 최대 144종목</b>으로 묶어 사각형 타일로 그려요. 타일 면적은 시가총액 기반(시총^0.55·섹터 상한 36%), 색은 등락률이에요.</p></article>
+<article class="card"><span class="em" aria-hidden="true">🇰🇷🇺🇸</span><h3>국장 · 미장 전환 탭</h3><p>상단의 <b>🇰🇷 국장 | 🇺🇸 미장</b> 버튼으로 코스피·코스닥 주요 업종과 미국 주요 섹터를 번갈아 볼 수 있어요. 거래대금 상위 섹터를 기준으로 구성해요.</p></article>
+<article class="card"><span class="em" aria-hidden="true">🎨</span><h3>미국식 · 한국식 색상 기준</h3><p>미국식(상승 초록·하락 빨강)과 한국식(상승 빨강·하락 파랑)을 토글할 수 있어요. 등락률 크기에 따라 3단계 농도로 표시하고, 선택한 색상 기준은 기억돼요.</p></article>
+<article class="card"><span class="em" aria-hidden="true">👆</span><h3>타일 탭 → 상세 차트</h3><p>궁금한 종목 타일을 누르면 상세 차트 시트가 열려 분봉~년봉 차트와 수급·정보를 확인할 수 있어요. <b>📷 캡처</b>로 히트맵을 공유 카드로 저장할 수도 있어요.</p></article>
+      </div>
+
+    </section>
+
+    <section class="blk" id="how">
+      <span class="kick">이렇게 사용해요</span>
+      <h2>사용 방법</h2>
+      <div class="steps">
+<div class="step"><span class="n" aria-hidden="true">1</span><div><b>홈에서 🗺️ 히트맵 버튼 누르기</b><p>위 버튼으로 마켓라이브 홈을 열고 🌐 글로벌 마켓 오른쪽의 <b>🗺️ 히트맵</b> 버튼을 누르거나, 시장 탭 주식의 히트맵 버튼으로 열어요.</p></div></div>
+<div class="step"><span class="n" aria-hidden="true">2</span><div><b>🇰🇷 국장 / 🇺🇸 미장 선택</b><p>보고 싶은 시장을 상단 탭에서 고릅니다. 국장은 코스피·코스닥 주요 업종, 미장은 미국 주요 섹터로 구성돼요.</p></div></div>
+<div class="step"><span class="n" aria-hidden="true">3</span><div><b>색상 기준 고르기</b><p>미국식(초록↑·빨강↓)과 한국식(빨강↑·파랑↓) 중 익숙한 기준을 선택해요.</p></div></div>
+<div class="step"><span class="n" aria-hidden="true">4</span><div><b>타일을 눌러 종목 자세히 보기</b><p>큰 면적으로 강하게 빨갛거나 파란 타일이 오늘 시장을 이끈 섹터·종목이에요. 탭하면 상세 차트로 이어져요.</p></div></div>
+      </div>
+
+    </section>
+
+    <section class="blk" id="terms">
+      <span class="kick">용어 설명</span>
+      <h2>알아두면 좋은 용어</h2>
+      <dl class="terms">
+<div><dt>히트맵 (트리맵)</dt><dd>여러 종목을 크기와 색이 다른 사각형 타일로 배치해 한 화면에서 시장 전체를 읽는 차트예요. '열지도'라는 뜻이지만 시각적으로 열이 아니라 등락 색으로 표시해요.</dd></div>
+<div><dt>시가총액</dt><dd>주가 × 상장 주식 수로 계산한 기업 가치예요. 히트맵에서는 타일의 면적이 대략 시가총액을 반영해, 큰 타일이 시장에 미치는 영향이 큰 종목이에요.</dd></div>
+<div><dt>섹터 (업종)</dt><dd>반도체·2차전지·은행·바이오처럼 비슷한 사업을 하는 종목을 묶은 분류예요. 섹터별로 색을 보면 오늘 어느 업종으로 자금이 몰리는지 보여요.</dd></div>
+<div><dt>코스피 · 코스닥</dt><dd>코스피는 유가증권시장 대형주 중심, 코스닥은 기술·중소형주 중심 시장이에요. 국내주식 히트맵은 두 시장의 주요 종목을 섹터별로 담아요.</dd></div>
+<div><dt>한국식 · 미국식 색상</dt><dd>한국 증시는 관행상 상승을 빨강, 하락을 파랑으로, 미국은 상승 초록, 하락 빨강으로 표시해요. 마켓라이브는 두 기준을 모두 제공하고 선택을 기억해요.</dd></div>
+<div><dt>등락률 3단계 농도</dt><dd>타일 색은 등락률 ±0.8%와 ±2.5%를 기준으로 3단계로 나눠, 움직임이 작은 종목과 큰 종목을 구분해요.</dd></div>
+      </dl>
+    </section>
+
+    <section class="blk" id="guide">
+      <span class="kick">더 자세히 알아보기</span>
+      <h2>알아두면 도움이 되는 이야기</h2>
+      <div class="grid g3">
+<article class="card"><h3>히트맵에서 시장 분위기 읽기</h3><p>화면에서 큰 타일이 빨갛다면 시가총액 상위 대형주가 강하다는 뜻이고, 여러 섹터 타일이 한 색으로 칠해지면 업종 전체에 자금이 쏠리거나 빠지고 있다는 신호예요. 반대로 빨강과 파랑이 섞여 있으면 종목 장세(순환매)일 수 있어요. 타일 크기와 색만 훑어도 오늘 시장의 주도 섹터와 소외 섹터가 한눈에 들어와요.</p></article>
+<article class="card"><h3>국내주식 히트맵과 코스피·코스닥</h3><p>국내주식 히트맵은 거래대금 상위 12개 업종에서 각각 최대 12종목을 골라요. 코스피 대형주와 코스닥 성장주가 섞여 나오므로, 섹터를 가로질러 같은 색이 번지는지 보면 오늘의 주도 업종을 빠르게 찾을 수 있어요. 홈의 섹터·테마 강도 카드와 함께 보면 업종 78개와 테마 264개의 흐름까지 이어서 볼 수 있어요. 강한 업종의 대표 타일을 눌러 상세 차트에서 거래량·수급과 함께 확인해 보세요.</p></article>
+<article class="card"><h3>미국주식 히트맵과 시간대</h3><p>미국주식 히트맵은 한국 시간 밤~새벽에 움직이는 미국 시장을 반영해요. 한국 장중에는 직전 미국장 마감 결과가 보이므로, 국내주식 히트맵과 미국주식 히트맵을 번갈아 보며 밤사이 어떤 섹터가 강했는지 확인해 보세요. 궁금한 타일을 누르면 상세 차트로 이어져요. 미국주식 히트맵은 미국식(초록↑·빨강↓) 색상이 익숙하니, 상단 색상 토글로 한국식·미국식 기준을 바꿔 보며 익혀 보세요.</p></article>
+      </div>
+    </section>
+
+    <section class="blk" id="faq">
+      <span class="kick">자주 묻는 질문</span>
+      <h2>FAQ</h2>
+      <div class="faq">
+<details><summary>국내주식 히트맵은 어디서 보나요?</summary><div class="ans">마켓라이브 홈의 글로벌 마켓 오른쪽 🗺️ 히트맵 버튼으로 열 수 있습니다. 창 상단의 국장·미장 탭에서 국장을 선택하면 코스피·코스닥 주요 업종의 국내주식 히트맵을 볼 수 있어요.</div></details>
+<details><summary>히트맵 타일의 크기와 색은 무엇을 뜻하나요?</summary><div class="ans">타일 크기는 시가총액을 기반으로 완만하게 조정한 값(시총^0.55, 섹터 상한 36%)이고, 색은 등락률을 나타냅니다. 등락률 ±0.8%, ±2.5%를 기준으로 3단계 농도로 표시하며, 미국식·한국식 색상 기준을 선택할 수 있어요.</div></details>
+<details><summary>히트맵에는 어떤 종목이 나오나요?</summary><div class="ans">거래대금 상위 12개 섹터에서 최대 12종목씩, 모두 합쳐 최대 144종목이 나옵니다. 국장·미장 모두 네이버 금융의 주요 종목 데이터를 기준으로 구성해요.</div></details>
+<details><summary>주식 히트맵은 무료인가요? 데이터 출처는 어디인가요?</summary><div class="ans">네. 회원가입·로그인 없이 무료로 볼 수 있습니다. 국내외 주요 종목 시세는 네이버 금융의 공개 데이터를 기준으로 하며, 참고용 정보로 투자 권유가 아닙니다.</div></details>
+      </div>
+      <div class="caution" id="caution">
+        <b>⚠️ 꼭 확인해 주세요</b>
+        <ul>
+<li>히트맵의 시세·등락률은 공개 데이터 기준으로 지연되거나 일시적으로 비어 있을 수 있으니 실제 매매 전 거래소·증권사 시세를 확인해 주세요.</li>
+<li>타일 면적은 시가총액을 완만하게 조정한 값(시총^0.55·섹터 상한 36%)으로 실제 시가총액 비율과 똑같지는 않습니다.</li>
+<li>마켓라이브의 모든 정보는 참고용이며 투자 권유가 아닙니다. 투자 판단과 결과의 책임은 본인에게 있어요.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="band" aria-label="마켓라이브 열기">
+      <h2>지금 마켓라이브에서 무료로 열어 보세요</h2>
+      <p>마켓라이브 홈 🌐 글로벌 마켓 오른쪽의 🗺️ 히트맵 버튼을 누르면 열려요. 회원가입·로그인·앱 설치 없이 바로 쓸 수 있어요.</p>
+      <a class="cta" href="/?nav=home">🚀 마켓라이브에서 실시간으로 열기 →</a>
+    </section>
+
+    <section class="blk" id="tools">
+      <span class="kick">다른 무료 도구</span>
+      <h2>함께 보면 좋은 도구</h2>
+      <div class="rel">
+<a href="/lotto/"><span class="re">🍀</span><b>로또 번호 생성기</b><span>무료 로또 번호 추천, 당첨 번호·명당 배출점·번호별 통계까지.</span><em>열어 보기 →</em></a>
+<a href="/kimp/"><span class="re">💰</span><b>김치프리미엄 · 김프 계산기</b><span>업비트·해외 시세·환율로 실시간 김프 확인과 직접 계산.</span><em>열어 보기 →</em></a>
+<a href="/liquidation/"><span class="re">💥</span><b>코인 청산맵</b><span>비트코인·이더리움 청산 히트맵, 실청산·롱숏비율·OI.</span><em>열어 보기 →</em></a>
+<a href="/night-futures/"><span class="re">🌙</span><b>코스피200 야간선물</b><span>야간선물 18:00~06:00, 나스닥·S&amp;P500·다우 선물 실시간.</span><em>열어 보기 →</em></a>
+<a href="/paper-trade/"><span class="re">🎮</span><b>무료 주식·코인 모의투자</b><span>1억 가상머니, 로그인 없이 주식·코인 선물 연습.</span><em>열어 보기 →</em></a>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="ft">
+  <div class="wrap">
+    <nav aria-label="사이트 안내">
+      <a href="/">마켓라이브 홈</a>
+      <a href="/about.html">서비스 소개</a>
+      <a href="/privacy.html">개인정보처리방침</a>
+      <a href="mailto:marketlive.kr@gmail.com">문의</a>
+    </nav>
+    <small>© 2026 마켓라이브 · https://marketlive.kr/ · 문의 marketlive.kr@gmail.com<br />
+    마켓라이브의 모든 시세·통계·수치는 참고용 정보이며 투자 권유가 아닙니다. 투자 판단과 결과의 책임은 본인에게 있습니다.<br />
+    페이지 버전 v4.12.47</small>
+  </div>
+</footer>
+</body>
+</html>
