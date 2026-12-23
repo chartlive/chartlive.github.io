@@ -26255,7 +26255,7 @@ window.__ML_SVG = function (name, cls, size) {
     const divY = habitBottom + 16, brandBase2 = divY + 26, noteBase = brandBase2 + 17;
     const noteEnd = noteBase + (noteLines.length - 1) * 12;
     const promptY = noteEnd + 15;   /* v4.12.45 · 검색 유도 한 줄 */
-    const H = Math.round(promptY + 20);
+    const H = Math.round(promptY + 30);   /* v4.12.45 · 검색 한 줄이 안쪽 테두리위로 15px 띄우게 */
 
     const cv = document.createElement('canvas');
     cv.width = Math.round(W * S);

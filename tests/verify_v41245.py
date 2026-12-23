@@ -175,7 +175,8 @@ def static_checks():
           and "inner = W - PAD * 2, H = 664;" in wj and "inner = W - PAD * 2, H = 628;" in wj
           and "footBot + 33" in wj and wj.count("footY + 41") == 2 and "baseY + 29" in wj
           and "fy + 15" in wj and "footBase + 15" in wj and "baseY + 15" in wj
-          and "const footH = 66, H = Math.round(aTop + aBoxH + footH + 10);" in wj and "const fy = H - 40;" in wj)
+          and "const footH = 66, H = Math.round(aTop + aBoxH + footH + 10);" in wj and "const fy = H - 40;" in wj
+          and "const H = Math.round(promptY + 30);" in wj)
 
     # ④ 리포트 · 로또 · 모의투자 · 명언
     check("[정적] v483_report.js — 푸터 아래 정중앙 22px GOLD 로 CAP_SEARCH",
