@@ -427,7 +427,7 @@ async def live_flow(p):
     pg = await ctx.new_page()
     await pg.goto(SITE + "/?cb=" + str(int(time.time())), wait_until="domcontentloaded", timeout=60000)
     await pg.wait_for_timeout(3000)
-    ready = await wait_for(pg, "() => navigator.serviceWorker && navigator.serviceWorker.ready.then(r => r.active && r.active.scriptURL) ? true : false", tries=30, gap=500)
+    ready = await wait_for(pg, "async () => { if (!navigator.serviceWorker) return false; const r = await navigator.serviceWorker.ready; return !!(r && r.active && r.active.scriptURL); }", tries=30, gap=500)
     await pg.reload(wait_until="domcontentloaded")
     await pg.wait_for_timeout(2500)
     keys = await pg.evaluate("async () => (await caches.keys())")

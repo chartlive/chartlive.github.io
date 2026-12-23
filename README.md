@@ -76,6 +76,44 @@
 ![v4.12.42 라이브 — 🎅 홈 AI 증시비서 산타룩 루나 (키잉 알파구멍 수정본 · 가슴·퍼 껌뻑임 0 · 390×844)](screenshots/v41242-live-home-santa.png)
 ![v4.12.42 로컬 — 업비트·바이낸스·워커·WS 전부 차단(강제 429) 모의: DEMO 0 · '시세 재연결 중' 오버레이 · 가짜 손익 보호](screenshots/v41242-local-coin-reconnect.png)
 
+## v4.12.47 🔎 SEO 전용 랜딩 페이지 6장 + sitemap.xml + sw.js 랜딩 예외 (2026-12-23 · sw ml-v4.12.47)
+
+![v4.12.47 라이브 — /lotto/ 로또 번호 생성기 랜딩(390px 모바일): 다크 네이비&골드 · 무료 로또 번호 추천·명당 배출점·당첨 번호 통계 h1 · CTA · 5색 공 화면 예시](screenshots/v41247-live-seo-lotto.png)
+![v4.12.47 라이브 — /kimp/ 김치프리미엄 실시간·김프 계산기 랜딩(1280px PC): 히어로 2단 + 김치프리미엄 카드 화면 예시(+5.26%)](screenshots/v41247-live-seo-kimp-pc.png)
+
+사용자 확정(2026-12-23): 메타태그 키워드 나열 대신, 사람들이 **구글·다음·네이버**에 실제로 검색하는 핵심 키워드별 **고품질 독립 SEO 랜딩 페이지 6장**을 확장자 없는 클린 URL(`/{slug}/index.html`)로 구축. 기존 앱 파일 `app.js`·`index.html`은 건드리지 않고 독립 랜딩 HTML + `sitemap.xml` + `sw.js` 버전/예외만 손댔다.
+
+- **① 6개 랜딩 페이지 (`/{slug}/index.html` · 모두 고유 title·description·canonical·OG·Twitter·JSON-LD)**
+  | URL | 타겟 키워드 | CTA 딥링크 | 본문(공백 제외) |
+  |---|---|---|---|
+  | `/lotto/` | 로또 번호 생성기 · 무료 로또 번호 추천 · 로또 명당 배출점 · 로또 당첨 번호 통계 | `/?nav=extra` (개미놀이터) | 3,269자 |
+  | `/kimp/` | 김치프리미엄 실시간 · 김프 계산기 · 업비트·바이낸스 · 비트코인 김프 | `/?nav=home` (홈 4층 김프 카드) | 3,431자 |
+  | `/liquidation/` | 코인 청산맵 · 비트코인 청산 히트맵 · 선물 청산 지도 | `/?nav=market&cat=coin` (시장 탭 암호화폐 청산맵) | 3,179자 |
+  | `/night-futures/` | 코스피200 야간선물 · 나스닥 선물추종 · 해외선물 실시간 시세 | `/?nav=market&cat=fut` (시장 탭 선물 → 야간) | 3,325자 |
+  | `/paper-trade/` | 무료 주식 모의투자 · 코인 선물 모의투자 · 로그인 없는 모의투자 | `/?nav=extra` (개미놀이터 → 통합 모의투자) | 3,130자 |
+  | `/heatmap/` | 국내주식 히트맵 · 미국주식 히트맵 · 코스피·코스닥 섹터 히트맵 | `/?nav=home` (홈 글로벌 마켓 🗺️ 히트맵 버튼) | 3,070자 |
+  - **디자인**: `marketlive.kr` 다크 네이비(`#0b111e`) & 골드(`#f5c451`) 통일 · 기존 로고 `/icons/icon-192.png` 재사용 · 390px 모바일 / 1280px PC 완벽 반응형(가로 넘침 0) · 페이지마다 도구별 CSS 목업을 넣고 전부 **`화면 예시`** 배지로 실제 시세와 구분 · K-Pretendard 시스템 폰트(외부 요청 0)
+  - **구조**: 히어로(브레드크럼·eyebrow·h1·리드·CTA·특징 칩) → 주요 기능 카드 4~6 → 사용 방법 4단계 → 용어 설명 6개 → 더 자세히 알아보기 3블록 → FAQ 4문항(접기/펼치기) → ⚠️ 주의사항/면책 → 하단 CTA 밴드 → 다른 5개 도구 내부 링크 그리드 → 푸터(홈·소개·개인정보·문의)
+  - **SEO 메타**: 고유 `<title>` · `<meta name="description">`(60자+) · `<link rel="canonical">` = `https://marketlive.kr/{slug}/` · `hreflang ko/x-default` · OpenGraph(`og:title`·`og:description`·`og:image` 1200×630 기존 `og-share.png`·`og:url`) · Twitter `summary_large_image` · `robots index,follow` · **meta keywords 없음**(브리프: 키워드 나열 대신 본문 품질로 승부)
+  - **JSON-LD(`@graph`)**: `WebPage` + `WebApplication`(applicationCategory FinanceApplication, lotto는 UtilitiesApplication · `isAccessibleForFree:true` · `offers price 0 KRW` · `featureList`) + **`FAQPage`(4문항 — 본문 FAQ 문구와 100% 일치)** + `BreadcrumbList` · Organization/WebSite는 `/`의 `@id` 참조
+  - **전환 CTA**: 상단·하단 2곳에 **`🚀 마켓라이브에서 실시간으로 열기 →`** · 도구별 `?nav=` 딥링크로 해당 탭이 바로 열림(라이브에서 `state.nav`·`state.tab` 일치 확인) · 버튼 아래에 어디를 누르는지 한 줄 안내
+  - **내부 링크**: 6개 페이지 하단에 자기 자신을 뺀 **다른 5개 도구 카드 그리드**(크롤러 순환 유입)
+  - **추가 기능**: `/kimp/`에 **실제 동작하는 김프 계산기**(업비트 원화가·해외 달러가·원/달러 환율 입력 → 김프/역프 %·색상·문구 즉시 계산 · 1,000단위 콤마 · 빈 값 가드 · 예시 복원 · 전부 브라우저 내 계산, 서버 전송 0)
+- **② sitemap.xml** — 6개 신규 URL 모두 `lastmod=2026-12-23` · `changefreq=weekly` · `priority=0.8` 추가(총 12 URL)
+- **③ sw.js (`ml-v4.12.47`)**
+  - `SHELL`에 `./lotto/`·`./kimp/`·`./liquidation/`·`./night-futures/`·`./paper-trade/`·`./heatmap/` 사전 캐시
+  - `LANDING_RE = /^\/(lotto|kimp|liquidation|night-futures|paper-trade|heatmap)\/?$/` — 네트워크 실패 시 navigate 폴백에서 랜딩 페이지를 **앱 홈(`index.html`)으로 덮지 않고** 자기 페이지 캐시 → 없으면 503 오프라인 안내 반환
+  - 캐시 이름 `ml-v4.12.46` → **`ml-v4.12.47`**(활성화 시 구 캐시 정리) · 라이브에서 새 SW 활성 후 `/lotto/` 이동 시 랜딩 유지 실측
+- **④ 생성기 `tools/build_seo_landings.py`** — 공통 CSS·헤더·푸터·관련 도구 그리드·JSON-LD 빌더 + 페이지별 데이터(기능·단계·용어·추가 가이드·FAQ·주의)로 6장 일괄 생성(재생성: `python3 tools/build_seo_landings.py`)
+- **검증 `tests/verify_v41247.py`** — 정적 + 로컬 + 라이브
+  - **로컬 PASS 112 · FAIL 0** / **라이브 PASS 124 · FAIL 0** (JS 예외 0 · 랜딩 4xx/5xx 0)
+  - 정적: 6장 고유 title/desc/canonical · OG/Twitter · JSON-LD WebApplication+FAQPage(본문 FAQ와 문구 100%) · 내부 링크 5개 · CTA 문구/링크 · 타겟 키워드 본문 반영 · 본문 3,000자+ · sitemap 6 URL · sw.js 버전/가드 · 기존 앱 파일(v4.12.46) 미변경
+  - 로컬·라이브 브라우저: 6장 × 390/1280 = 12회 로드 전부 HTTP 200 · title/canonical · h1 · CTA 2곳(첫 화면 포함) · 가로 넘침 0 · 이미지 정상 · FAQ 4 · 본문 3,000자+ · 김프 계산기 4케이스(기본 +5.26% → -2.26% 역프 → 빈 값 – → 복원)
+  - 라이브: sitemap.xml/sw.js 배포 확인 · 서비스워커 `ml-v4.12.47` 캐시 생성 + `/lotto/` 홈 덮개 방지 · **CTA 딥링크 6개** 모두 앱 해당 탭(`extra` / `home` / `market·coin` / `market·fut` / `extra` / `home`)으로 열림 확인
+- **스크린샷**: `screenshots/v41247-live-seo-lotto.png`(390×844@2x) · `screenshots/v41247-live-seo-kimp-pc.png`(1280×800) · 리포트 `v41247-local-report.json` / `v41247-live-report.json`
+- **버전 4.12.47** — `sw.js ml-v4.12.47` · 랜딩 6장 · `sitemap.xml` 갱신 · **`app.js`·`index.html`·manifest `?v=4.12.46` 유지(미변경)** · 워커 변경 없음(v1.10.5 유지) · 커밋 `d213255`(기능) + 이 문서 커밋.
+- **솔직한 한계**: ① 목업 숫자·차트·타일은 전부 `화면 예시` 라벨을 단 설명용 디자인이며 실시간 데이터가 아니다(실제 값은 앱에서). ② `/lotto/`의 타겟 키워드 중 '로또 명당 배출점·당첨 번호 통계'는 앱의 회차별 1·2등 배출점·HOT/COLD 통계 기능을 안내하는 것이고, 공식 통계청·복권위원회의 별도 통계 자료를 새로 수집하진 않는다. ③ 랜딩의 CTA 딥링크는 `?nav=` 쿼리로 탭을 여는 방식이라 히트맵·통합 모의투자·청산맵처럼 탭 안의 **모달/버튼**은 페이지 안내 문구대로 한 번 더 눌러야 한다(해시 딥링크는 앱 부팅 가드가 지우는 구조라 쿼리 방식 사용). ④ 검색엔진 색인 반영에는 시간이 걸린다 — 배포 직후 `tools/indexnow_ping.py`로 6개 URL을 IndexNow(Bing·Naver)에 제출해 **200 접수(6개)** 확인했다.
+
 ## v4.12.46 🏠 홈 4층 재배치 · 점프 칩 1:1 동기화 · 🌙 24H 자동 승격 · 🌊 한강 수온 헤더 미니 칩 (2026-12-23 · 워커 v1.10.5)
 
 ![v4.12.46 라이브 — 홈 4층 순서 전체(390폭 풀 스크롤): 1층 리포트→AI 루나→(장 마감 승격 24H)→글로벌 마켓→관심 / 2층 수급→TOP 10→섹터→공매도→심리 / 3층 속보 3줄→일정 / 4층 김치프리미엄→청산 히트맵](screenshots/v41246-live-home-order.png)
