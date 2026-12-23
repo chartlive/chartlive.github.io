@@ -1352,6 +1352,21 @@
     return out;
   }
 
+  function parseUpbitCandles(arr, tf) {
+    if (!Array.isArray(arr) || arr.length < 2) throw new Error('업비트 캔들 없음');
+    var bars = arr.slice().reverse().map(function (d) {
+      var utc = String(d.candle_date_time_utc || '').replace(' ', 'T') + 'Z';
+      var t = Date.parse(utc);
+      if (!isFinite(t)) t = Date.parse(String(d.candle_date_time_kst || '').replace(' ', 'T') + '+09:00');
+      return {
+        t: t, o: num(d.opening_price), h: num(d.high_price), l: num(d.low_price), c: num(d.trade_price),
+        v: num(d.candle_acc_trade_volume) || 0
+      };
+    }).filter(function (b) { return isFinite(b.t) && b.c > 0; });
+    if (TF_HIGH[tf] || tf === '2h') bars = aggCandlesTf(bars, tf);
+    if (bars.length < 2) throw new Error('업비트 캔들 형식 오류');
+    return { candles: bars.slice(-MAX_CANDLES), src: '업비트 캔들 · ' + TF_BY_K[tf].label, demo: false };
+  }
   /* 업비트 캔들 (KRW · 원화 기준 통일 · Workers 요청 0) */
   function fetchUpbitCandles(item, tf) {
     var path, cnt = 200;
@@ -1362,20 +1377,9 @@
     else if (tf === '2h') path = 'minutes/60';          /* 1시간 캔들 → 2시간으로 집계 */
     else path = 'minutes/' + parseInt(tf, 10);
     var url = 'https://api.upbit.com/v1/candles/' + path + '?market=KRW-' + item.tk + '&count=' + cnt;
-    return fetchJson(url, 7000).then(function (arr) {
-      if (!Array.isArray(arr) || arr.length < 2) throw new Error('업비트 캔들 없음');
-      var bars = arr.slice().reverse().map(function (d) {
-        var utc = String(d.candle_date_time_utc || '').replace(' ', 'T') + 'Z';
-        var t = Date.parse(utc);
-        if (!isFinite(t)) t = Date.parse(String(d.candle_date_time_kst || '').replace(' ', 'T') + '+09:00');
-        return {
-          t: t, o: num(d.opening_price), h: num(d.high_price), l: num(d.low_price), c: num(d.trade_price),
-          v: num(d.candle_acc_trade_volume) || 0
-        };
-      }).filter(function (b) { return isFinite(b.t) && b.c > 0; });
-      if (TF_HIGH[tf] || tf === '2h') bars = aggCandlesTf(bars, tf);
-      if (bars.length < 2) throw new Error('업비트 캔들 형식 오류');
-      return { candles: bars.slice(-MAX_CANDLES), src: '업비트 캔들 · ' + TF_BY_K[tf].label, demo: false };
+    return fetchJson(url, 7000).then(function (arr) { return parseUpbitCandles(arr, tf); }).catch(function (e1) {
+      /* v1.4.0 · 기기 IP 가 업비트 429 를 받아도 워커(Cloudflare) 경유 업비트 캔들로 이어 간다 */
+      return fetchJson(proxyUrl(url), 9000).then(function (arr) { return parseUpbitCandles(arr, tf); }).catch(function () { throw e1; });
     });
   }
 

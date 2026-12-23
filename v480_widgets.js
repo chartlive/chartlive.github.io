@@ -3547,6 +3547,8 @@ window.__ML_SVG = function (name, cls, size) {
       const url = aiSeqUrl(cfg, 'seamless');
       try {
         aiLseam.loop = true; aiLseam.muted = true;
+        /* v4.12.42 · 루나↔레오 전환 시 포스터(산타룩)도 같이 교체 */
+        try { aiLseam.poster = cfg.poster + '?v=' + VERSION; } catch (_) {}
         if (force || aiLseam.getAttribute('data-clip') !== url || !aiLseam.getAttribute('src')) {
           aiLseam.setAttribute('data-clip', url);
           aiLseam.preload = 'auto';

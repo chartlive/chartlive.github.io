@@ -384,7 +384,9 @@ async def live_flow(p):
     ctx = await b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True, locale="ko-KR", user_agent=UA_M)
     pg = await ctx.new_page()
     errs = []
+    resps = []
     pg.on("pageerror", lambda e: errs.append(str(e)[:240]))
+    pg.on("response", lambda r: resps.append((r.url, r.status)))
     sep = "?cb=" + str(int(time.time()))
     await pg.goto(SITE + "/" + sep, wait_until="domcontentloaded")
     await pg.wait_for_timeout(2500)
@@ -434,7 +436,7 @@ async def live_flow(p):
 
     # 타임프레임 10종 + 현재가 수평선 — 일봉으로 전환 후 스크린샷
     await pg.evaluate("document.querySelector('[data-mlp-tfs=\"coin\"] [data-mlp-tf=\"1d\"]').click()")
-    ok_d = await wait_for(pg, "(()=>{const c=MLPaperTrade._test.chart('coin'); return c.tf==='1d' && !c.loading && c.n>=30 && !c.stale})()", tries=40, gap=500)
+    ok_d = await wait_for(pg, "(()=>{const c=MLPaperTrade._test.chart('coin'); return c.tf==='1d' && !c.loading && c.n>=30 && !c.stale && !c.err})()", tries=60, gap=500)
     await pg.wait_for_timeout(700)
     px = await pg.evaluate("""() => {
       const v = MLPaperTrade._test.chart('coin'); const q = MLPaperTrade._test.quotes()[v.symId];
@@ -454,7 +456,7 @@ async def live_flow(p):
 
     # 십자가 + 지정가 자동 입력
     await pg.evaluate("document.querySelector('[data-mlp-tfs=\"coin\"] [data-mlp-tf=\"1h\"]').click()")
-    await wait_for(pg, "(()=>{const c=MLPaperTrade._test.chart('coin'); return c.tf==='1h' && !c.loading && c.n>10})()", tries=40, gap=400)
+    await wait_for(pg, "(()=>{const c=MLPaperTrade._test.chart('coin'); return c.tf==='1h' && !c.loading && c.n>10 && !c.stale && !c.err})()", tries=60, gap=500)
     await pg.wait_for_timeout(500)
     await pg.evaluate("document.querySelector('[data-mlp-otype=\"coin\"] [data-mlp-ot=\"limit\"]').click()")
     await pg.wait_for_timeout(250)
@@ -494,14 +496,18 @@ async def live_flow(p):
         await pg.evaluate("window.openLottoGame && window.openLottoGame()")
         await pg.wait_for_timeout(2200)
         lot = await pg.evaluate("(()=>{ const v=document.querySelector('#mllLunaVid'); return v?{src:v.getAttribute('src'), poster:v.getAttribute('poster'), w:v.videoWidth, h:v.videoHeight}:null; })()")
-    check("[live] 로또 MC — 루나 v2 산타룩 에셋 ?v=4.12.42 로드 (1152×1024 SBS)",
-          bool(lot) and "luna-lotto-cutout.mp4?v=4.12.42" in (lot.get("src") or "") and "luna-lotto-cutout-poster.webp?v=4.12.42" in (lot.get("poster") or "")
-          and lot.get("w") == 1152 and lot.get("h") == 1024, lot)
+    poster_ok = any(("luna-lotto-cutout-poster.webp?v=4.12.42" in u and st == 200) for u, st in resps)
+    check("[live] 로또 MC — 루나 v2 산타룩 에셋 ?v=4.12.42 로드 (1152×1024 SBS + 포스터 요청 200)",
+          bool(lot) and "luna-lotto-cutout.mp4?v=4.12.42" in (lot.get("src") or "") and lot.get("w") == 1152 and lot.get("h") == 1024 and poster_ok,
+          {"lot": lot, "poster200": poster_ok})
     bub = await pg.evaluate("""()=>{ const b=document.getElementById('mllLunaBub'); const l=document.getElementById('mllLuna'); if(!b||!l) return null;
         const rb=b.getBoundingClientRect(), rl=l.getBoundingClientRect(); return {bx:Math.round(rb.x), by:Math.round(rb.y), bw:Math.round(rb.width), bh:Math.round(rb.height), lx:Math.round(rl.x), ly:Math.round(rl.y), dir:getComputedStyle(l).flexDirection}; }""")
     check("[live] 로또 MC 말풍선 — 가로 배치(row) · 진행자 버튼 오른쪽·위로 이동해 루나 토끼귀를 가리지 않음",
           bool(bub) and bub["dir"] == "row" and bub["bx"] >= bub["lx"] + 70 and bub["by"] == bub["ly"], bub)
 
+    check("[live] v4.12.42 에셋 응답 200 — 감시 목록(홈 seamless 4 · 로또 cutout 4 · paper) 에 4xx/5xx 0",
+          not [x for x in resps if ("/assets/luna-" in x[0] or "/assets/leo-" in x[0] or "ml_paper_trade.js" in x[0]) and x[1] >= 400],
+          [x for x in resps if ("/assets/luna-" in x[0] or "ml_paper_trade.js" in x[0])][:6])
     check("[live] JS 페이지 예외 0", len(errs) == 0, errs[:3])
     await b.close()
     return {"errs": errs, "home": hom, "home2": hom2, "coin": info, "px": px, "cross": cx, "lot": lot, "bubble": bub}
