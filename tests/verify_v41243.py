@@ -74,9 +74,10 @@ def static_checks():
           all("?v=4.12.43" in read(p) and "?v=4.12.42" not in read(p) for p in ("en/index.html", "ja/index.html", "zh/index.html"))
           and "?v=4.12.43" in read("manifest.json") and "?v=4.12.43" in read("manifest.webmanifest"))
     sw = read("sw.js")
-    check("sw.js VERSION ml-v4.12.43 · 에셋 4.12.42b 유지 · ml_nickname 43b · lotto/paper 43c",
-          "const VERSION = 'ml-v4.12.43';" in sw and "'./assets/luna-seamless.mp4?v=4.12.42b'" in sw
-          and "'./ml_nickname.js?v=4.12.43b'" in sw and "'./ml_paper_trade.js?v=4.12.43c'" in sw)
+    check("sw.js VERSION ml-v4.12.43b · SHELL app.js?v=4.12.43b · 에셋 4.12.42b 유지 · ml_nickname 43b · lotto/paper 43c",
+          "const VERSION = 'ml-v4.12.43b';" in sw and "'./app.js?v=4.12.43b'" in sw and "'./assets/luna-seamless.mp4?v=4.12.42b'" in sw
+          and "'./ml_nickname.js?v=4.12.43b'" in sw and "'./ml_paper_trade.js?v=4.12.43c'" in sw
+          and 'app.js?v=4.12.43b' in idx)
     app = read("app.js")
     check("app.js VERSION v4.12.43 · v480_widgets 4.12.43 · v483_report 4.12.43",
           "const VERSION = 'v4.12.43';" in app and "const VERSION = '4.12.43';" in read("v480_widgets.js")
