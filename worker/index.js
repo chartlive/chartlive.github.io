@@ -3722,6 +3722,122 @@ async function usSectorStocks(code) {
   return out;
 }
 
+/* ═══════════════════════════════════════════════════════════════
+   v1.10.3 (site 4.12.41) · 🔥 네이버 테마 264개(자동 확장) + 테마 구성종목·편입 사유
+   · GET /themes/kr       — stock.naver.com rankings/v2/domestic/themes (cursor 루프 · size 100 · 무중복·무누락)
+                            시총가중 등락률 · 거래대금 · 상승/보합/하락 수 · 주도주(topByChangeRate 상위 2)
+                            카테고리 7분류·인기 20 = 아래 코드 매핑(THEME_CATS/THEME_POP) · 매핑에 없는 신설 코드는 industry(산업·소재) 자동 편입
+   · GET /themes/kr/{no}  — m.stock.naver.com/api/stocks/theme/{no} (pageSize 100 · 전 페이지 루프 — 100종목 초과 3개 테마 지원)
+                            구성 종목 전체 + themeItemInfoMap 편입 사유 매핑
+   · 0원 · KV 쓰기 0 — caches.default + isolate 메모리 + 실패 시 Edge stale 폴백(_bak_v1)
+   ═══════════════════════════════════════════════════════════════ */
+const THEME_CATS = {
+  ai: '614,388,545,173,307,536,599,547,533,155,404,393,373,279,9,321,382,33,104,352,390,556,55,619,426,276,608,12,287,41,480,557,405,92,17,529,14,560,302,566,269,586,106,126,576,288,534,234,289,56,28',
+  energy: '205,386,188,123,329,401,184,323,191,187,381,559,178,229,180,595,537,152,177,185,176,313,197',
+  battery: '362,227,472,64,462,159,500,27,514,446,579,501,449,523,511,332,503,445,167,564,525',
+  bio: '175,311,241,376,172,540,436,543,377,513,389,149,597,448,467,493,108,506,470,487,66,174,447,397,468,285,124,546,452',
+  defense: '587,200,379,144,99,505,517,584,349',
+  finance: '568,567,348,492,571,111,387,582,342,343,31,531,165,489,121,119,325,507,422,151,283,164,482,272,331,497,575,324,8,521,421,398,316,310,139,284',
+  industry: '615,112,328,113,392,270,298,154,110,237,592,79,32,44,250,524,30,265,42,488,171,94,483,317,49,600,181,62,166,128,378,98,136,527,18,481,593,322,76,380,591,266,318,400,213,72,326,435,242,504,141,36,59,407,474,297,385,223,13,127,19,384,520,319,330,38,86,581,335,464,48,496,580,206,16,47,90,415,147,417,105,45,52,232,63,204,290,228,82,402,60,170,598,210,585',
+};
+const THEME_POP = '536,155,307,619,557,426,205,401,187,123,64,472,362,587,144,200,540,582,568,331';
+const THEME_CAT_OF = (() => {
+  const cat = {};
+  for (const k of Object.keys(THEME_CATS)) for (const c of THEME_CATS[k].split(',')) cat[c] = k;
+  const pop = {};
+  for (const c of THEME_POP.split(',')) pop[c] = 1;
+  return { cat, pop };
+})();
+function themeCatOf(no) { return THEME_CAT_OF.cat[String(no)] || 'industry'; }   /* 매핑에 없는 신설 테마 → 산업·소재 */
+function themeTtlMs(kind) {
+  const ph = marketPhase();
+  if (ph === 'weekend') return 6 * 3600e3;
+  if (ph === 'open') return kind === 'detail' ? 120e3 : 60e3;
+  return 600e3;              /* 장 마감·개장 전: 10분 */
+}
+async function krThemesFetch() {
+  let items = [];
+  const seen = new Set();
+  let cursor = '';
+  for (let pg = 0; pg < 8; pg++) {
+    const qs = new URLSearchParams({ sortType: 'changeRate', sortDirection: 'desc', size: '100', period: 'daily' });
+    if (cursor) qs.set('cursor', cursor);
+    const j = await naverJsonGet('https://stock.naver.com/api/stockSecurity/rankings/v2/domestic/themes?' + qs.toString(), 'https://stock.naver.com/', 15000);
+    const arr = (j && Array.isArray(j.items)) ? j.items : [];
+    for (const it of arr) {
+      const no = String(it.code || '').trim();
+      if (!no || seen.has(no)) continue;
+      seen.add(no);
+      items.push(it);
+    }
+    if (!arr.length || !j.hasNext || !j.cursor || j.cursor === cursor) break;
+    cursor = j.cursor;
+  }
+  if (!items.length) throw new Error('kr themes empty');
+  return items;
+}
+function themeLeaders(list) {
+  return (Array.isArray(list) ? list : []).slice(0, 2).map((x) => ({ code: nvSym(x.code), name: String(x.name || ''), pct: num(x.value) }));
+}
+function themeShape(list) {
+  const out = [];
+  let maxAt = '';
+  for (const it of (list || [])) {
+    const no = String(it.code || '').trim();
+    const name = String(it.name || '');
+    if (!no || !name) continue;
+    const up = num(it.risingCount), dn = num(it.fallingCount), fl = num(it.unchangedCount);
+    const at = String(it.updatedAt || '');
+    if (at > maxAt) maxAt = at;
+    out.push({
+      no, name, cat: themeCatOf(no), pop: THEME_CAT_OF.pop[no] ? 1 : 0,
+      pct: num(it.changeRate), value: num(it.totalTradingValue),
+      up, dn, fl, total: up + dn + fl,
+      leaders: themeLeaders(it.topByChangeRate),
+    });
+  }
+  out.sort((a, b) => (b.pct - a.pct) || (b.value - a.value));
+  out.forEach((x, i) => { x.rank = i + 1; });
+  out.updatedAt = maxAt;
+  return out;
+}
+async function krThemeDetail(no) {
+  let stocks = [], map = {}, info = null, desc = '', total = 0, updatedAt = '';
+  for (let pg = 1; pg <= 6; pg++) {
+    const j = await naverJSON('/api/stocks/theme/' + encodeURIComponent(no) + '?page=' + pg + '&pageSize=100', 15000);
+    if (!j) break;
+    if (!info && j.groupInfo) info = j.groupInfo;
+    if (!desc && j.themeDescription) desc = String(j.themeDescription);
+    const mp = j.themeItemInfoMap;
+    if (mp && typeof mp === 'object') for (const k of Object.keys(mp)) if (mp[k]) map[k] = String(mp[k]);
+    const arr = Array.isArray(j.stocks) ? j.stocks : [];
+    total = num(j.totalCount) || total;
+    stocks = stocks.concat(arr);
+    if (!arr.length || stocks.length >= total) break;
+  }
+  const out = [], seen = new Set();
+  for (const it of stocks) {
+    if (it.stockEndType && it.stockEndType !== 'stock' && it.stockEndType !== 'konex') continue;
+    const cd = String(it.itemCode || '').trim();
+    if (!cd || seen.has(cd)) continue;
+    const price = num(it.closePriceRaw != null ? it.closePriceRaw : it.closePrice);
+    if (!(price > 0)) continue;
+    const cap = num(it.marketValueRaw != null ? it.marketValueRaw : 0) || (num(it.marketValue) * 1e8);
+    const value = num(it.accumulatedTradingValueRaw != null ? it.accumulatedTradingValueRaw : 0) || (num(it.accumulatedTradingValue) * 1e6);
+    const ex = String((it.stockExchangeType && it.stockExchangeType.name) || (it.sosok === '1' ? 'KOSDAQ' : 'KOSPI'));
+    const at = String(it.localTradedAt || '');
+    if (at > updatedAt) updatedAt = at;
+    seen.add(cd);
+    out.push({ code: cd, name: String(it.stockName || cd), ex, price, pct: num(it.fluctuationsRatio), value, cap, reason: map[cd] || '', at });
+  }
+  return {
+    ok: out.length > 0, src: 'naver', no: String(no), ts: Date.now(), phase: marketPhase(),
+    name: String((info && info.name) || ''), desc,
+    avgPct: num(info && info.changeRate), up: num(info && info.riseCount), dn: num(info && info.fallCount), flat: num(info && info.steadyCount),
+    total: out.length, stocks: out, updatedAt,
+  };
+}
+
 /* ── 세부 히트맵 (/heatmap/kr · /heatmap/us) ─────────────────────────
    12섹터 × 최대 12종목 = 최대 144종목. 섹터는 거래대금 상위 12개.
    · 미장: sectors/v2/foreign/USA/{code}/items?sortType=marketCap&size=20 (itemEndType==='stock')
@@ -8943,9 +9059,9 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders() });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.10.2', site: '4.12.40', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.10.3', site: '4.12.41', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           kv: !!env.KIS_KV, d1: !!env.DB, ai: !!env.AI, aiModel: AI_OK_MODEL || '', aiPromptVer: AI_PROMPT_VER, gemini: geminiKeys(env).length, plazaAdmin: !!env.PLAZA_ADMIN_PIN,
-          feats: ['hangang', 'lotto', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'ranking/us', 'sectors/kr', 'sectors/us', 'sectors/stocks', 'heatmap/kr', 'heatmap/us', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'translate', 'ai/chat', 'ai/search', 'weather/kr', 'share', 'report/daily', 'report/live', 'report/list', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'investing/calendar', 'investing/futures', 'investing/candles', 'kis/trend/market', 'kis/trend/stock', 'nxt/market', 'turnover/daily', 'krx/close', 'short/root', 'short/top', 'short/stock', 'supply/top'],
+          feats: ['hangang', 'lotto', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'ranking/us', 'sectors/kr', 'sectors/us', 'sectors/stocks', 'heatmap/kr', 'heatmap/us', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'translate', 'ai/chat', 'ai/search', 'weather/kr', 'share', 'report/daily', 'report/live', 'report/list', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'investing/calendar', 'investing/futures', 'investing/candles', 'kis/trend/market', 'kis/trend/stock', 'nxt/market', 'turnover/daily', 'krx/close', 'short/root', 'short/top', 'short/stock', 'supply/top', 'themes/kr', 'themes/kr/{no}'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
           keyHint: String(env.KIS_APP_KEY || '').slice(-2), night: nightNow(), t: new Date().toISOString() });
       }
@@ -9615,6 +9731,43 @@ export default {
         return jbody(out || { ok: false, mkt, code, count: 0, items: [] }, 200, { 'cache-control': 'public, max-age=' + (out && out.ok ? Math.max(30, Math.round(ttl / 1000)) : 15) });
       }
 
+      /* ── v1.10.3 (site 4.12.41) · 🔥 네이버 테마 264개(자동 확장) + 테마 구성종목·편입 사유 (0원 · Edge Cache · KV 0) ── */
+      if (p === '/themes/kr') {
+        const ttl = themeTtlMs('list');
+        const d = await cachedJSON('themes_kr_list_v1', ttl, async () => {
+          try {
+            const items = themeShape(await krThemesFetch());
+            const out = { ok: items.length > 0, src: 'naver', ts: Date.now(), market: 'kr', phase: marketPhase(),
+              total: items.length, updatedAt: items.updatedAt || '', items: items.slice() };
+            if (out.ok) { try { await edgePutJson('themes_kr_list_bak_v1', out, 86400); } catch (_) {} }
+            return out;
+          } catch (e) {
+            const note = String((e && e.message) || e).slice(0, 120);
+            try { const bak = await edgeGetJsonAny('themes_kr_list_bak_v1'); if (bak && bak.ok && Array.isArray(bak.items) && bak.items.length) return Object.assign({}, bak, { stale: true, note }); } catch (_) {}
+            return { ok: false, src: 'none', ts: Date.now(), market: 'kr', phase: marketPhase(), total: 0, items: [], note };
+          }
+        });
+        return jbody(d, 200, { 'cache-control': 'public, max-age=' + (d && d.ok ? Math.max(5, Math.round(ttl / 1000)) : 5) });
+      }
+      if (p.startsWith('/themes/kr/')) {
+        const no = p.slice('/themes/kr/'.length).replace(/[^0-9]/g, '').slice(0, 8);
+        if (!no) return jbody({ ok: false, error: 'theme no required' }, 400, { 'cache-control': 'public, max-age=30' });
+        const ttl = themeTtlMs('detail');
+        const d = await cachedJSON('themes_kr_item_v1_' + no, ttl, async () => {
+          try {
+            const det = await krThemeDetail(no);
+            if (det.ok) { try { await edgePutJson('themes_kr_item_bak_v1_' + no, det, 86400); } catch (_) {} return det; }
+            try { const bak = await edgeGetJsonAny('themes_kr_item_bak_v1_' + no); if (bak && bak.ok && Array.isArray(bak.stocks) && bak.stocks.length) return Object.assign({}, bak, { stale: true }); } catch (_) {}
+            return det;
+          } catch (e) {
+            const note = String((e && e.message) || e).slice(0, 120);
+            try { const bak = await edgeGetJsonAny('themes_kr_item_bak_v1_' + no); if (bak && bak.ok && Array.isArray(bak.stocks) && bak.stocks.length) return Object.assign({}, bak, { stale: true, note }); } catch (_) {}
+            return { ok: false, no, src: 'none', ts: Date.now(), phase: marketPhase(), total: 0, stocks: [], note };
+          }
+        });
+        return jbody(d || { ok: false, no, stocks: [] }, (d && d.ok) ? 200 : 404, { 'cache-control': 'public, max-age=' + (d && d.ok ? Math.max(5, Math.round(ttl / 1000)) : 15) });
+      }
+
       /* ── v1.9.30 (site 4.12.25) · 국장·미장 세부 히트맵 : /heatmap/kr · /heatmap/us (12섹터 × 최대 12종목) ── */
       if (p === '/heatmap/kr' || p === '/heatmap/us') {
         const mkt = p === '/heatmap/kr' ? 'kr' : 'us';
@@ -10076,7 +10229,7 @@ export default {
           const got = await aiChat(env, query, lang, body.contextData, hist, searchQ);
           AI_CACHE.set(key, { t: Date.now(), text: got.text, model: got.model, news: got.news || [] });
           if (AI_CACHE.size > 200) AI_CACHE.delete(AI_CACHE.keys().next().value);
-          return jbody({ ok: true, text: got.text, model: got.model, news: got.news || [], ms: Date.now() - t0, lang, pv: AI_PROMPT_VER, aiVersion: '1.10.2', siteVersion: '4.12.40', noCache: '1' }, 200, { 'cache-control': 'no-store' });
+          return jbody({ ok: true, text: got.text, model: got.model, news: got.news || [], ms: Date.now() - t0, lang, pv: AI_PROMPT_VER, aiVersion: '1.10.3', siteVersion: '4.12.41', noCache: '1' }, 200, { 'cache-control': 'no-store' });
         } catch (e) {
           const em = String((e && e.message) || e);
           const code = /429|RESOURCE_EXHAUSTED/i.test(em) ? 'rate' : (/abort|timeout|timed out/i.test(em) ? 'timeout' : 'ai');

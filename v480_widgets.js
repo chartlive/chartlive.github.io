@@ -82,7 +82,7 @@ window.__ML_SVG = function (name, cls, size) {
 (function () {
   'use strict';
 
-  const VERSION = '4.12.40';
+  const VERSION = '4.12.41';
   const ICO = (n, c, s) => window.__ML_SVG(n, c, s);
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
@@ -292,6 +292,32 @@ window.__ML_SVG = function (name, cls, size) {
     ssStocksNote: ['종목을 누르면 바로 차트가 열려요 · 네이버 금융 기준', 'Tap a stock to open its chart · Naver Finance', '点击股票即可打开图表 · Naver金融', '銘柄を押すとチャートが開きます・Naver金融基準'],
     ssStocksAria: ['관련주 전체 보기', 'View all stocks', '查看全部关联股', '関連銘柄をすべて見る'],
     ssStocksEmpty: ['관련주 목록을 못 받았어요', 'Could not load the stock list', '无法获取关联股列表', '関連銘柄を取得できません'],
+    /* v4.12.41 · 🔥 테마 264개 — 업종|테마 전환 · 카테고리 7분류 + 인기 20 · 검색(초성) · 편입 사유 */
+    ssModeInd: ['🏭 업종 78', '🏭 Industries 78', '🏭 行业 78', '🏭 業種 78'],
+    thModeTheme: ['🔥 테마 ({n})', '🔥 Themes ({n})', '🔥 主题 ({n})', '🔥 テーマ ({n})'],
+    thCatPop: ['⭐ 인기 {n}', '⭐ Popular {n}', '⭐ 热门 {n}', '⭐ 人気 {n}'],
+    thCatAi: ['AI·반도체', 'AI·Semis', 'AI·半导体', 'AI・半導体'],
+    thCatEnergy: ['에너지·원전', 'Energy·Nuclear', '能源·核电', 'エネルギー・原発'],
+    thCatBattery: ['2차전지·자동차', 'Battery·Auto', '二次电池·汽车', '電池・自動車'],
+    thCatBio: ['바이오·헬스', 'Bio·Health', '生物·医疗', 'バイオ・ヘルス'],
+    thCatDefense: ['방산·우주·로봇', 'Defense·Space·Robot', '国防·航天·机器人', '防衛・宇宙・ロボット'],
+    thCatFinance: ['금융·정책', 'Finance·Policy', '金融·政策', '金融・政策'],
+    thCatIndustry: ['산업·소재', 'Industry·Materials', '产业·材料', '産業・素材'],
+    thCatAll: ['전체 {n}', 'All {n}', '全部 {n}', '全体 {n}'],
+    thSearchPh: ['테마 검색 (원전, 로봇, HBM, 유리기판…)', 'Search themes (원전, 로봇, HBM…)', '搜索主题（원전·로봇·HBM…）', 'テーマ検索（원전・ロボット・HBM…）'],
+    thSearchRes: ["'{q}' 검색 결과 {n}개", "'{q}' · {n} results", "“{q}”搜索结果 {n}个", "「{q}」検索結果 {n}件"],
+    thSearchEmpty: ['검색 결과가 없어요. 다른 말이나 초성(예: ㅇㅈㄹ)으로 찾아보세요', 'No matches — try another word or initials', '没有搜索结果，换个词或首字母试试', '該当なし。別の言葉や初声で探してみて'],
+    thEmpty: ['테마 목록을 못 받았어요', 'Could not load themes', '无法加载主题列表', 'テーマ一覧を取得できません'],
+    thMore: ['전체 {n}개 테마 보기 →', 'All {n} themes →', '查看全部{n}个主题 →', '全{n}テーマを見る →'],
+    thAllTitle: ['🔥 국장 테마 전체', '🔥 All KR themes', '🔥 韩股主题全部', '🔥 韓国テーマ全体'],
+    thCountN: ['{n}개 테마', '{n} themes', '{n}个主题', '{n}テーマ'],
+    thLeadersH: ['주도주', 'Leaders', '领涨股', '主力株'],
+    thNote: ['네이버 금융 테마 · 시총가중 등락률', 'Naver Finance themes · cap-weighted change', 'Naver金融主题 · 市值加权涨跌幅', 'Naver金融テーマ・時価総額加重騰落率'],
+    thAsOf: ['{t} 기준', 'as of {t}', '{t} 基准', '{t} 基準'],
+    thStocksPxCol: ['현재가 · 등락률 · 거래대금', 'Price · Change · Turnover', '现价 · 涨跌幅 · 成交额', '現在値・騰落率・売買代金'],
+    thListCol: ['등락률 · 거래대금', 'Change · Turnover', '涨跌幅 · 成交额', '騰落率・売買代金'],
+    thStocksNote: ['종목을 누르면 차트가 열려요 · 편입 사유는 네이버 금융 테마 기준', 'Tap a stock to open its chart · Reasons from Naver Finance', '点击股票打开图表 · 入选理由来自Naver金融主题', '銘柄を押すとチャート・編入理由はNaver金融テーマ基準'],
+    thStocksEmpty: ['관련주 목록을 못 받았어요', 'Could not load the stock list', '无法获取关联股列表', '関連銘柄を取得できません'],
     /* v4.12.28 · 섹터별 강도 공유 카드 2열 10위 확장(상승/하락 상위 10 · 거래대금순 TOP 10 · 좌 1~5위 / 우 6~10위) */
     ssCapTitle: ['{m} 섹터별 강도', '{m} sector strength', '{m}板块强度', '{m}セクター強度'],
     ssCapCountKr: ['{n}개 업종', '{n} industries', '{n}个行业', '{n}業種'],
@@ -4767,6 +4793,308 @@ window.__ML_SVG = function (name, cls, size) {
     if (jobs.length) await Promise.all(jobs);
     return { change, value };
   }
+  /* ══════════════════════════════════════════════════════════════════
+     v4.12.41 · 🔥 네이버 테마 264개 — 카테고리 7분류 + 인기 20 + 실시간 검색(초성·키워드) + 편입 사유
+     · 워커 /themes/kr (목록 264개 · 시총가중 등락률 · 상승/보합/하락 · 주도주 2) · /themes/kr/{no} (구성 종목 + 편입 사유)
+     · 0원 · KV 0 · 목록 클라이언트 캐시 60초 · 상세는 테마 클릭 시 온디맨드(120초 캐시)
+     ══════════════════════════════════════════════════════════════════ */
+  const TH_CAT_ORDER = ['popular', 'ai', 'energy', 'battery', 'bio', 'defense', 'finance', 'industry', 'all'];
+  const TH_CAT_I18N = { ai: 'thCatAi', energy: 'thCatEnergy', battery: 'thCatBattery', bio: 'thCatBio', defense: 'thCatDefense', finance: 'thCatFinance', industry: 'thCatIndustry' };
+  const TH_CHOSEONG = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+  /* 검색 별칭 — 시장에서 통하는 줄임말(원전→원자력/핵융합, 방산→방위산업 등)은 테마명 낱말로 풀어서 찾는다 */
+  const TH_ALIAS = {
+    '원전': ['원자력', '핵융합'], '원자력': ['원전'], '방산': ['방위산업'], '방위산업': ['방산'],
+    '인공지능': ['ai'], 'ai': ['인공지능'], '코인': ['가상화폐', '스테이블코인', '블록체인', '두나무', 'nft'],
+    '가상화폐': ['코인', '비트코인', '스테이블코인', '블록체인'], '비트코인': ['가상화폐'],
+    '이차전지': ['2차전지'], '2차전지': ['이차전지'], '엔터': ['엔터테인먼트'], '배터리': ['2차전지', '폐배터리'],
+    '액침': ['냉각시스템'], '피지컬': ['휴머노이드', '로봇'], '휴머노이드': ['피지컬'], '전력': ['전력설비', '스마트그리드', '전력반도체'],
+  };
+  function thValTxt(v) { return isNum(v) ? wonBig(v) : '–'; }
+  function thNorm(s) { return String(s == null ? '' : s).toLowerCase().replace(/\s+/g, ''); }
+  function thChoseong(s) {
+    let out = '';
+    for (const ch of String(s == null ? '' : s)) {
+      const c = ch.charCodeAt(0);
+      if (c >= 0xAC00 && c <= 0xD7A3) out += TH_CHOSEONG.charAt(Math.floor((c - 0xAC00) / 588));
+      else out += ch.toLowerCase();
+    }
+    return out;
+  }
+  /* 검색어 한 낱말 매칭 — ① 테마명 부분일치(공백 무시) ② 별칭 확장 ③ 초성(ㅇㅈㄹ 등) */
+  function thTokenHit(name, tok) {
+    const n = thNorm(name), t = thNorm(tok);
+    if (!t) return true;
+    const vars = [t].concat((TH_ALIAS[t] || []).map(thNorm));
+    for (const v of vars) {
+      if (n.includes(v)) return true;
+      if (/[ㄱ-ㅎ]/.test(v)) { const ch = thChoseong(v); if (ch && thChoseong(name).includes(ch)) return true; }
+    }
+    return false;
+  }
+  function thApply(all, cat, q, sort) {
+    const qq = String(q || '').trim();
+    let arr;
+    if (qq) {
+      const toks = qq.toLowerCase().split(/\s+/).filter(Boolean);
+      arr = (all || []).filter((r) => toks.every((tok) => thTokenHit(r.name, tok)));
+    } else if (cat === 'all') arr = (all || []).slice();
+    else if (cat === 'popular') arr = (all || []).filter((r) => r.pop);
+    else arr = (all || []).filter((r) => r.cat === cat);
+    arr.sort(sort === 'value'
+      ? ((a, b) => (num(b.value) - num(a.value)) || (num(b.pct) - num(a.pct)))
+      : ((a, b) => (num(b.pct) - num(a.pct)) || (num(b.value) - num(a.value))));
+    return arr;
+  }
+  function thCounts(all) {
+    const c = { popular: 0, ai: 0, energy: 0, battery: 0, bio: 0, defense: 0, finance: 0, industry: 0, all: (all || []).length };
+    for (const r of (all || [])) {
+      if (r.pop) c.popular++;
+      if (c[r.cat] != null && r.cat !== 'popular' && r.cat !== 'all') c[r.cat]++;
+    }
+    return c;
+  }
+  function thChipLabel(key, counts) {
+    if (key === 'popular') return T('thCatPop', { n: (counts && counts.popular) || 20 });
+    if (key === 'all') return T('thCatAll', { n: (counts && counts.all) || 0 });
+    return T(TH_CAT_I18N[key] || 'thCatIndustry');
+  }
+  function thChipsHtml(activeKey, counts) {
+    return TH_CAT_ORDER.map((k) => {
+      const on = k === activeKey;
+      return `<button type="button" role="tab" class="w480-th-chip${on ? ' on' : ''}" data-tc="${k}" aria-selected="${on ? 'true' : 'false'}">${esc(thChipLabel(k, counts))}</button>`;
+    }).join('');
+  }
+  function thStamp(asOf) {
+    const m = String(asOf || '').match(/T(\d{2}:\d{2})/);
+    return m ? T('thAsOf', { t: m[1] }) : '';
+  }
+  async function themesFetch() {
+    const j = await jget(wurl('/themes/kr'), 16000);
+    const items = (j && Array.isArray(j.items)) ? j.items : [];
+    if (!items.length) throw new Error((j && j.note) || 'empty');
+    return { items, total: num(j.total) || items.length, phase: String((j && j.phase) || ''), updatedAt: String((j && j.updatedAt) || ''), stale: !!(j && j.stale) };
+  }
+  function thLeadersHtml(r) {
+    const ld = Array.isArray(r.leaders) ? r.leaders : [];
+    if (!ld.length) return '';
+    return `<div class="w480-th-lds"><span class="w480-th-ldh">${esc(T('thLeadersH'))}</span>${ld.map((x) => `<button type="button" class="w480-th-lead" data-code="${esc(x.code)}"><b>${esc(x.name)}</b><em class="${dirOf(num(x.pct))}">${esc(fmtPct(num(x.pct)))}</em></button>`).join('')}</div>`;
+  }
+  function thItemHtml(r, i) {
+    const pct = num(r.pct);
+    return `<div class="w480-th-item" data-th="${esc(r.no)}" data-thn="${esc(r.name)}" data-thp="${isNum(pct) ? pct : ''}" data-thv="${isNum(num(r.value)) ? num(r.value) : ''}">
+      <div class="w480-th-row" role="button" tabindex="0" data-throw="1" aria-label="${esc(r.name)} ${esc(T('ssStocksAria'))}">
+        <em class="w480-th-no">${i + 1}</em>
+        <span class="w480-th-nm"><b>${esc(r.name)}</b><i>${esc(T('ssUpDn', { u: num(r.up) || 0, d: num(r.dn) || 0 }))}</i></span>
+        <span class="w480-th-px"><b class="${dirOf(pct)}">${esc(fmtPct(pct))}</b><i>${esc(thValTxt(num(r.value)))}</i></span>
+      </div>
+      ${thLeadersHtml(r)}
+    </div>`;
+  }
+  /* 🔥 테마 관련주 전체 모달 — 테마 행을 누르면 구성 종목 + 짧은 편입 사유(1~2줄)
+     · 워커 /themes/kr/{no} (네이버 테마 상세 · 온디맨드 · 클라이언트 120초 캐시 · KV 0)
+     · 정렬(등락률순/거래대금순)은 받아 온 목록을 클라이언트에서 즉시 토글 · 행 누르면 상세 차트 */
+  function openThemeStocks(theme) {
+    theme = theme || {};
+    const no = String(theme.no || '').trim();
+    if (!no) return null;
+    const tName = String(theme.name || no);
+    const thPct = num(theme.pct), thVal = num(theme.value);
+    const body = `
+      <div class="w480-thx">
+        <div class="w480-thx-hd">
+          <div class="w480-thx-name">
+            <b>${esc(tName)}</b>
+            <span class="w480-thx-pct ${dirOf(thPct)}">${esc(fmtPct(thPct))}</span>
+            <span class="w480-thx-val">${esc(T('ssStocksVal'))} ${esc(thValTxt(thVal))}</span>
+          </div>
+          <p class="w480-thx-desc" hidden></p>
+          <div class="w480-seg sm w480-ssx-sort w480-thx-sort" role="tablist">
+            <button type="button" role="tab" data-tx="pct" class="on" aria-selected="true">${esc(T('ssStocksSortPct'))}</button>
+            <button type="button" role="tab" data-tx="value" aria-selected="false">${esc(T('ssStocksSortVal'))}</button>
+          </div>
+        </div>
+        <div class="w480-rk100-cols"><span class="w480-thx-meta">${esc(T('loading'))}</span><span>${esc(T('thStocksPxCol'))}</span></div>
+        <div class="w480-thx-list"></div>
+        <p class="w480-note w480-thx-note">${esc(T('thStocksNote'))}</p>
+      </div>`;
+    const m = modal(body, { title: T('ssStocksTitle', { n: tName }) });
+    m.el.classList.add('w480-rk100-wrap');
+    const root = m.el.querySelector('.w480-thx');
+    const listEl = root.querySelector('.w480-thx-list');
+    const metaEl = root.querySelector('.w480-thx-meta');
+    const descEl = root.querySelector('.w480-thx-desc');
+    const pctEl = root.querySelector('.w480-thx-pct');
+    let sort = 'pct';
+    let items = [];
+    let seq = 0;
+    let alive = true;
+    function pctOf(r) { return isNum(num(r.pct)) ? num(r.pct) : -1e9; }
+    function valOf(r) { return isNum(num(r.value)) ? num(r.value) : -1; }
+    function syncSort() {
+      root.querySelectorAll('.w480-thx-sort [data-tx]').forEach((b) => {
+        const on = b.getAttribute('data-tx') === sort;
+        b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+    }
+    function rowHtml(r, i) {
+      const pct = num(r.pct);
+      const px = money(num(r.price), Math.abs(num(r.price)) >= 1000 ? 0 : 2);
+      const sub = [r.code, r.ex].filter(Boolean).map(esc).join(' · ');
+      const reason = String(r.reason || '').trim();
+      return `<button type="button" class="w480-thx-row" data-code="${esc(r.code)}">
+        <em class="w480-thx-no">${i + 1}</em>
+        <span class="w480-thx-nm">
+          <span class="w480-thx-ttl"><b>${esc(r.name)}</b><i>${sub}</i></span>
+          ${reason ? `<span class="w480-thx-rs">${esc(reason)}</span>` : ''}
+        </span>
+        <span class="w480-thx-px"><b>${esc(px)}</b><i class="${dirOf(pct)}">${esc(fmtPct(pct))}</i><em>${esc(thValTxt(num(r.value)))}</em></span>
+      </button>`;
+    }
+    function paint() {
+      const arr = items.slice().sort((a, b) => (sort === 'value'
+        ? (valOf(b) - valOf(a)) || (pctOf(b) - pctOf(a))
+        : (pctOf(b) - pctOf(a)) || (valOf(b) - valOf(a))));
+      if (!arr.length) { listEl.innerHTML = `<div class="w480-empty">${esc(T('thStocksEmpty'))}</div>`; return; }
+      listEl.innerHTML = arr.map(rowHtml).join('');
+    }
+    async function load() {
+      const my = ++seq;
+      listEl.innerHTML = `<div class="w480-empty">${esc(T('loading'))}</div>`;
+      metaEl.textContent = T('loading');
+      try {
+        const d = await cached('theme_stocks_' + no, 120e3, () => jget(wurl('/themes/kr/' + encodeURIComponent(no)), 16000));
+        if (my !== seq || !alive || !document.body.contains(m.el)) return;
+        items = (d && Array.isArray(d.stocks)) ? d.stocks : [];
+        if (!isNum(thPct) && d && isNum(num(d.avgPct))) {
+          pctEl.textContent = fmtPct(num(d.avgPct));
+          pctEl.className = 'w480-thx-pct ' + dirOf(num(d.avgPct));
+        }
+        const desc = String((d && d.desc) || '').trim();
+        if (desc) { descEl.textContent = desc; descEl.title = desc; descEl.hidden = false; }
+        const up = isNum(num(d && d.up)) ? num(d.up) : items.filter((x) => num(x.pct) > 0).length;
+        const dn = isNum(num(d && d.dn)) ? num(d.dn) : items.filter((x) => num(x.pct) < 0).length;
+        metaEl.textContent = T('ssStocksCount', { n: items.length }) + ' · ' + T('ssUpDn', { u: up, d: dn }) + ((d && d.phase === 'pre') ? ' · ' + T('ssPre') : '');
+        paint();
+      } catch (e) {
+        if (my !== seq || !alive || !document.body.contains(m.el)) return;
+        listEl.innerHTML = `<div class="w480-empty">${esc(T('thStocksEmpty'))}<button type="button" class="w480-link" data-retry="1">${esc(T('retry'))}</button></div>`;
+        const b = listEl.querySelector('[data-retry]');
+        if (b) b.addEventListener('click', () => load());
+      }
+    }
+    root.querySelectorAll('.w480-thx-sort [data-tx]').forEach((b) => b.addEventListener('click', () => {
+      const v = b.getAttribute('data-tx') === 'value' ? 'value' : 'pct';
+      if (v === sort) return;
+      sort = v; syncSort(); paint();
+    }));
+    listEl.addEventListener('click', (e) => {
+      const row = e.target && e.target.closest ? e.target.closest('.w480-thx-row') : null;
+      if (!row) return;
+      const cd = row.getAttribute('data-code');
+      if (!cd) return;
+      alive = false;
+      m.close();
+      setTimeout(() => openDetail(cd), 30);
+    });
+    syncSort();
+    load();
+    return m;
+  }
+  /* 🔥 테마 전체 모달 — 카테고리 칩 · 검색 · 정렬 + 현재 카테고리의 테마 전체(인기 20 → 20개 전부) */
+  function openThemeAll(initCat, initSort, initQ) {
+    const body = `
+      <div class="w480-th100">
+        <div class="w480-th-cats w480-th100-cats" role="tablist"></div>
+        <div class="w480-th-search w480-th100-q"><input type="search" autocomplete="off" enterkeyhint="search" placeholder="${esc(T('thSearchPh'))}" aria-label="${esc(T('thSearchPh'))}"></div>
+        <div class="w480-th100-top">
+          <div class="w480-seg sm w480-th-sort w480-th100-s" role="tablist">
+            <button type="button" role="tab" data-ts="pct" class="on">${esc(T('ssSortPct'))}</button>
+            <button type="button" role="tab" data-ts="value">${esc(T('ssSortVal'))}</button>
+          </div>
+        </div>
+        <div class="w480-rk100-cols"><span class="w480-th100-meta"></span><span>${esc(T('thListCol'))}</span></div>
+        <div class="w480-rk100-list w480-th100-list"></div>
+        <p class="w480-note w480-th100-note">${esc(T('thNote'))}</p>
+      </div>`;
+    const m = modal(body, { title: T('thAllTitle') });
+    m.el.classList.add('w480-rk100-wrap');
+    const root = m.el.querySelector('.w480-th100');
+    const catsEl = root.querySelector('.w480-th100-cats');
+    const listEl = root.querySelector('.w480-th100-list');
+    const metaEl = root.querySelector('.w480-th100-meta');
+    const qInput = root.querySelector('.w480-th100-q input');
+    let cat = TH_CAT_ORDER.includes(initCat) ? initCat : 'popular';
+    let sort = initSort === 'value' ? 'value' : 'pct';
+    let q = String(initQ || '');
+    let all = [], total = 0, phase = '', asOf = '';
+    qInput.value = q;
+    function syncSort() {
+      root.querySelectorAll('.w480-th100-s [data-ts]').forEach((b) => {
+        const on = b.getAttribute('data-ts') === sort;
+        b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+    }
+    function paint() {
+      const counts = thCounts(all);
+      const qTxt = q.trim();
+      catsEl.innerHTML = thChipsHtml(qTxt ? '' : cat, counts);
+      const arr = thApply(all, cat, q, sort);
+      const stamp = thStamp(asOf);
+      metaEl.textContent = (qTxt
+        ? T('thSearchRes', { q: qTxt, n: arr.length })
+        : thChipLabel(cat, counts) + ' · ' + T('thCountN', { n: arr.length })) + (stamp ? ' · ' + stamp : '') + (phase === 'pre' ? ' · ' + T('ssPre') : '');
+      if (!arr.length) { listEl.innerHTML = `<div class="w480-empty">${esc(qTxt ? T('thSearchEmpty') : T('thEmpty'))}</div>`; return; }
+      listEl.innerHTML = arr.map((r, i) => thItemHtml(r, i)).join('');
+    }
+    async function load() {
+      listEl.innerHTML = `<div class="w480-empty">${esc(T('loading'))}</div>`;
+      try {
+        const d = await cached('themes_kr_list', 60e3, themesFetch);
+        if (!document.body.contains(m.el)) return;
+        all = d.items || []; total = d.total || all.length; phase = d.phase || ''; asOf = d.updatedAt || '';
+        paint();
+      } catch (e) {
+        if (!document.body.contains(m.el)) return;
+        listEl.innerHTML = `<div class="w480-empty">${esc(T('thEmpty'))}<button type="button" class="w480-link" data-retry="1">${esc(T('retry'))}</button></div>`;
+        const b = listEl.querySelector('[data-retry]');
+        if (b) b.addEventListener('click', () => load());
+      }
+    }
+    catsEl.addEventListener('click', (e) => {
+      const b = e.target && e.target.closest ? e.target.closest('.w480-th-chip') : null;
+      if (!b) return;
+      cat = b.getAttribute('data-tc') || 'popular';
+      if (q) { q = ''; qInput.value = ''; }
+      paint();
+    });
+    qInput.addEventListener('input', debounce(() => { q = qInput.value || ''; paint(); }, 90));
+    root.querySelectorAll('.w480-th100-s [data-ts]').forEach((b) => b.addEventListener('click', () => {
+      const v = b.getAttribute('data-ts') === 'value' ? 'value' : 'pct';
+      if (v === sort) return;
+      sort = v; syncSort(); paint();
+    }));
+    listEl.addEventListener('click', (e) => {
+      const t = e.target;
+      const ld = t && t.closest ? t.closest('.w480-th-lead') : null;
+      if (ld) {
+        const cd = ld.getAttribute('data-code');
+        m.close();
+        if (cd) setTimeout(() => openDetail(cd), 30);
+        return;
+      }
+      const row = t && t.closest ? t.closest('.w480-th-row') : null;
+      if (!row) return;
+      const it = row.closest('.w480-th-item');
+      const no = it ? it.getAttribute('data-th') : '';
+      const src = all.find((x) => String(x.no) === String(no));
+      if (!src) return;
+      m.close();
+      setTimeout(() => openThemeStocks(src), 30);
+    });
+    syncSort();
+    load();
+    return m;
+  }
   function mountSectorStrength(container, ctx) {
     if (ctx) setCtx(ctx);
     syncLang();
@@ -4779,25 +5107,63 @@ window.__ML_SVG = function (name, cls, size) {
         <button type="button" class="w480-ai-cap w480-ss-cap" id="ssCapBtn" aria-label="${esc(T('ssCapAria'))}" title="${esc(T('ssCapAria'))}">${ICO('cam', '', 16)}</button>
         <button type="button" class="w480-mini" aria-label="${esc(T('refresh'))}">${ICO('refresh', '', 16)}</button>
       </div>
-      <div class="w480-seg w480-ss-mkt" role="tablist">
-        <button type="button" role="tab" data-m="kr" class="on">${esc(T('rkMktKr'))}</button>
-        <button type="button" role="tab" data-m="us">${esc(T('rkMktUs'))}</button>
+      <div class="w480-seg w480-ss-mode" role="tablist">
+        <button type="button" role="tab" data-v="ind" class="on" aria-selected="true">${esc(T('ssModeInd'))}</button>
+        <button type="button" role="tab" data-v="theme" aria-selected="false">${esc(T('thModeTheme', { n: 264 }))}</button>
       </div>
-      <div class="w480-seg sm w480-ss-sort" role="tablist">
-        <button type="button" role="tab" data-s="changeRate" class="on">${esc(T('ssSortPct'))}</button>
-        <button type="button" role="tab" data-s="tradingValue">${esc(T('ssSortVal'))}</button>
+      <div class="w480-ss-ind">
+        <div class="w480-seg w480-ss-mkt" role="tablist">
+          <button type="button" role="tab" data-m="kr" class="on">${esc(T('rkMktKr'))}</button>
+          <button type="button" role="tab" data-m="us">${esc(T('rkMktUs'))}</button>
+        </div>
+        <div class="w480-seg sm w480-ss-sort" role="tablist">
+          <button type="button" role="tab" data-s="changeRate" class="on">${esc(T('ssSortPct'))}</button>
+          <button type="button" role="tab" data-s="tradingValue">${esc(T('ssSortVal'))}</button>
+        </div>
+        <div class="w480-ss-list"></div>
+        <p class="w480-note w480-ss-note"></p>
+        <button type="button" class="w480-rk-more w480-ss-more" data-more="1">${esc(T('ssMoreKr'))}</button>
       </div>
-      <div class="w480-ss-list"></div>
-      <p class="w480-note w480-ss-note"></p>
-      <button type="button" class="w480-rk-more w480-ss-more" data-more="1">${esc(T('ssMoreKr'))}</button>`;
+      <div class="w480-ss-th" hidden>
+        <div class="w480-th-cats" role="tablist"></div>
+        <div class="w480-th-search"><input type="search" autocomplete="off" enterkeyhint="search" placeholder="${esc(T('thSearchPh'))}" aria-label="${esc(T('thSearchPh'))}"></div>
+        <div class="w480-seg sm w480-th-sort" role="tablist">
+          <button type="button" role="tab" data-ts="pct" class="on" aria-selected="true">${esc(T('ssSortPct'))}</button>
+          <button type="button" role="tab" data-ts="value" aria-selected="false">${esc(T('ssSortVal'))}</button>
+        </div>
+        <div class="w480-th-list"></div>
+        <p class="w480-note w480-th-note"></p>
+        <button type="button" class="w480-rk-more w480-th-more" data-more="1">${esc(T('thMore', { n: 264 }))}</button>
+      </div>`;
     const listEl = root.querySelector('.w480-ss-list');
     const noteEl = root.querySelector('.w480-ss-note');
     const moreBtn = root.querySelector('.w480-ss-more');
+    const indBox = root.querySelector('.w480-ss-ind');
+    const thBox = root.querySelector('.w480-ss-th');
+    const thCatsEl = root.querySelector('.w480-th-cats');
+    const thListEl = root.querySelector('.w480-th-list');
+    const thNoteEl = root.querySelector('.w480-th-note');
+    const thMoreBtn = root.querySelector('.w480-th-more');
+    const thQInput = root.querySelector('.w480-ss-th .w480-th-search input');
+    const thSortEl = root.querySelector('.w480-ss-th .w480-th-sort');
+    const modeBtns = Array.from(root.querySelectorAll('.w480-ss-mode [data-v]'));
+    const ssCapBtn = root.querySelector('#ssCapBtn');
+    let mode = 'ind';
     let mkt = 'kr';
     let sort = 'changeRate';
     let alive = true;
     let seq = 0;
     let curData = null;
+    /* 🔥 테마 탭 상태 */
+    let thCat = 'popular';
+    let thSort = 'pct';
+    let thQ = '';
+    let thAll = [];
+    let thTotal = 264;
+    let thPhase = '';
+    let thAsOf = '';
+    let thLoaded = false;
+    let thSeq = 0;
     bindSectorList(listEl);
     function syncTabs() {
       root.querySelectorAll('.w480-ss-mkt [data-m]').forEach((b) => { const on = b.getAttribute('data-m') === mkt; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
@@ -4844,10 +5210,98 @@ window.__ML_SVG = function (name, cls, size) {
       if (s === sort) return;
       sort = s; syncTabs(); load(false);
     }));
-    root.querySelector('.w480-mini').addEventListener('click', () => load(true));
+    /* v4.12.41 · 🔥 테마 탭 — 카테고리 칩 + 검색(초성) + 정렬 + 테마 목록(상위 20) */
+    function thSyncSort() {
+      thSortEl.querySelectorAll('[data-ts]').forEach((b) => { const on = b.getAttribute('data-ts') === thSort; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+    }
+    function thPaint() {
+      const counts = thCounts(thAll);
+      const qTxt = thQ.trim();
+      thCatsEl.innerHTML = thChipsHtml(qTxt ? '' : thCat, counts);
+      const arr = thApply(thAll, thCat, thQ, thSort);
+      const shown = arr.slice(0, 20);
+      if (!shown.length) thListEl.innerHTML = `<div class="w480-empty">${esc(qTxt ? T('thSearchEmpty') : T('thEmpty'))}</div>`;
+      else thListEl.innerHTML = shown.map((r, i) => thItemHtml(r, i)).join('');
+      const stamp = thStamp(thAsOf);
+      let note = qTxt ? T('thSearchRes', { q: qTxt, n: arr.length }) : T('thNote');
+      if (stamp) note += ' · ' + stamp;
+      if (thPhase === 'pre') note += ' · ' + T('ssPre');
+      thNoteEl.textContent = note;
+    }
+    async function loadThemes(force) {
+      const my = ++thSeq;
+      if (force) mem.delete('themes_kr_list');
+      thListEl.innerHTML = `<div class="w480-empty">${esc(T('loading'))}</div>`;
+      thNoteEl.textContent = ' ';
+      try {
+        const d = await cached('themes_kr_list', 60e3, themesFetch);
+        if (my !== thSeq || !alive) return;
+        thAll = d.items || [];
+        thTotal = d.total || thAll.length;
+        thPhase = d.phase || '';
+        thAsOf = d.updatedAt || '';
+        thLoaded = true;
+        if (modeBtns[1]) modeBtns[1].textContent = T('thModeTheme', { n: thTotal });
+        thMoreBtn.textContent = T('thMore', { n: thTotal });
+        thPaint();
+      } catch (e) {
+        if (my !== thSeq || !alive) return;
+        thListEl.innerHTML = `<div class="w480-empty">${esc(T('thEmpty'))}<button type="button" class="w480-link" data-retry="1">${esc(T('retry'))}</button></div>`;
+        const r = thListEl.querySelector('[data-retry]');
+        if (r) r.addEventListener('click', () => loadThemes(true));
+      }
+    }
+    function syncMode() {
+      modeBtns.forEach((b) => { const on = b.getAttribute('data-v') === mode; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+      indBox.hidden = mode !== 'ind';
+      thBox.hidden = mode !== 'theme';
+      if (ssCapBtn) ssCapBtn.hidden = mode === 'theme';
+    }
+    modeBtns.forEach((b) => b.addEventListener('click', () => {
+      const v = b.getAttribute('data-v') === 'theme' ? 'theme' : 'ind';
+      if (v === mode) return;
+      mode = v; syncMode();
+      if (mode === 'theme' && !thLoaded) loadThemes(false);
+    }));
+    thCatsEl.addEventListener('click', (e) => {
+      const b = e.target && e.target.closest ? e.target.closest('.w480-th-chip') : null;
+      if (!b) return;
+      thCat = b.getAttribute('data-tc') || 'popular';
+      if (thQ) { thQ = ''; thQInput.value = ''; }
+      thPaint();
+    });
+    thQInput.addEventListener('input', debounce(() => { thQ = thQInput.value || ''; thPaint(); }, 90));
+    thSortEl.querySelectorAll('[data-ts]').forEach((b) => b.addEventListener('click', () => {
+      const v = b.getAttribute('data-ts') === 'value' ? 'value' : 'pct';
+      if (v === thSort) return;
+      thSort = v; thSyncSort(); thPaint();
+    }));
+    thListEl.addEventListener('click', (e) => {
+      const t = e.target;
+      const ld = t && t.closest ? t.closest('.w480-th-lead') : null;
+      if (ld) { const cd = ld.getAttribute('data-code'); if (cd) openDetail(cd); return; }
+      const row = t && t.closest ? t.closest('.w480-th-row') : null;
+      if (!row) return;
+      const it = row.closest('.w480-th-item');
+      const no = it ? it.getAttribute('data-th') : '';
+      const src = thAll.find((x) => String(x.no) === String(no));
+      if (src) openThemeStocks(src);
+    });
+    thListEl.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const row = e.target && e.target.closest ? e.target.closest('.w480-th-row') : null;
+      if (!row) return;
+      e.preventDefault();
+      const it = row.closest('.w480-th-item');
+      const no = it ? it.getAttribute('data-th') : '';
+      const src = thAll.find((x) => String(x.no) === String(no));
+      if (src) openThemeStocks(src);
+    });
+    thMoreBtn.addEventListener('click', () => openThemeAll(thCat, thSort, thQ));
+    root.querySelector('.w480-mini').addEventListener('click', () => { if (mode === 'theme') loadThemes(true); else load(true); });
     /* v4.12.28 · 📷 섹터별 강도 캡처 — 등락률순(상승 10·하락 10) + 거래대금순 TOP 10 2열 한 장 통합(현재 시장만) */
-    const ssCapBtn = root.querySelector('#ssCapBtn');
     if (ssCapBtn) ssCapBtn.addEventListener('click', async () => {
+      if (mode !== 'ind') return;
       if (!curData || !curData.items || !curData.items.length) { toast(T('ssEmpty')); return; }
       if (ssCapBtn.dataset.busy) return;
       ssCapBtn.dataset.busy = '1';
@@ -4862,10 +5316,15 @@ window.__ML_SVG = function (name, cls, size) {
     });
     moreBtn.addEventListener('click', () => openSectorAll(mkt, sort));
     syncTabs();
+    syncMode();
+    thSyncSort();
     load(false);
-    const timer = setInterval(() => { if (document.visibilityState !== 'hidden') load(false); }, 60e3);
+    const timer = setInterval(() => {
+      if (document.visibilityState === 'hidden') return;
+      if (mode === 'theme') loadThemes(false); else load(false);
+    }, 60e3);
     box(container).appendChild(root);
-    return { el: root, market: () => mkt, sort: () => sort, refresh() { load(true); }, destroy() { alive = false; clearInterval(timer); root.remove(); } };
+    return { el: root, market: () => mkt, sort: () => sort, mode: () => mode, refresh() { if (mode === 'theme') loadThemes(true); else load(true); }, destroy() { alive = false; clearInterval(timer); root.remove(); } };
   }
   /* v4.12.25 · 🏭 전체 업종·섹터 모달 — 전체(78/138) | 주요만 토글 + 줄 펼침 대장주 TOP 3 */
   function openSectorAll(initMkt, initSort) {
@@ -5724,11 +6183,17 @@ window.__ML_SVG = function (name, cls, size) {
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.12.40';
+  const NOTICE_LATEST = '4.12.41';
   const NOTICE_LS = 'ml.noticeReadVer';
   /* v4.12.23 · 📢 공지사항 대정비(사용자 요청) — 사소한 수정·개발 용어는 다 빼고,
      일반 이용자가 체감하는 굵직한 소식 5건만 짧고 쉽게 4개국어 [한국어, English, 中文, 日本語] */
   const NOTICES = [
+    { ver: "v4.12.41", date: "2026.12.23", t: ["🔥 네이버 테마 264개 · 카테고리 · 편입 사유", "🔥 264 Naver themes · categories · inclusion reasons", "🔥 Naver主题264个 · 分类 · 入选理由", "🔥 Naverテーマ264・カテゴリ・編入理由"], it: [
+      ["홈의 섹터별 강도 카드에 [🏭 업종 78 | 🔥 테마 (264)] 탭이 새로 생겼어요. 테마 탭에서는 네이버 금융 테마 264개를 ⭐ 인기 20·AI·반도체·에너지·원전 등 7개 카테고리 칩과 검색(초성·키워드)으로 찾고, 등락률순·거래대금순으로 정렬해 볼 수 있어요. 테마를 누르면 구성 종목 전체와 함께 현재가·등락률·거래대금, 그리고 왜 이 테마에 들어갔는지 짧은 편입 사유가 보여요. 새 테마가 생기면 자동으로 추가돼요.",
+       "The Sector strength card on Home now has a [🏭 Industries 78 | 🔥 Themes (264)] tab. In the Themes tab you can browse 264 Naver Finance themes with category chips — Popular 20, AI & Semis, Energy & Nuclear and more — or search by keyword or Korean initials, sorted by change or turnover. Tap a theme to see every stock in it with price, change, turnover and a short note on why it belongs to that theme. New themes are added automatically.",
+       "首页板块强度卡片新增了 [🏭 行业 78 | 🔥 主题 (264)] 标签。主题标签汇集Naver金融的264个主题，可用热门20、AI·半导体、能源·核电等7个分类标签或搜索（首字母·关键词）查找，并按涨跌幅或成交额排序。点击主题即可查看全部成分股及现价、涨跌幅、成交额和简短的入选理由。新主题会自动加入。",
+       "ホームのセクター強度カードに [🏭 業種 78 | 🔥 テーマ (264)] タブができました。テーマタブではNaver金融の264テーマを人気20・AI・半導体・エネルギー・原発など7つのカテゴリチップや検索（初声・キーワード）で探し、騰落率順・売買代金順で並べられます。テーマを押すと構成銘柄すべてと現在値・騰落率・売買代金、さらに編入理由が短く表示されます。新しいテーマは自動で追加されます。"]
+    ] },
     { ver: "v4.12.40", date: "2026.12.23", t: ["📉 공매도 상위 · 🔥 수급주체별 상위 · 📐 추정 평단", "📉 Short-selling leaders · 🔥 Top investors by flow · 📐 Estimated average price", "📉 做空排行 · 🔥 按资金主体排行 · 📐 估算均价", "📉 空売り上位・🔥 主体別需給上位・📐 推定平均価格"], it: [
       ["홈에 공매도 상위 5종목이 생겼어요. 시장 탭에서는 코스피·코스닥 공매도 상위 30종목(거래량순·비중순)과 외국인·기관 순매수 비중 상위를 볼 수 있어요. 종목 상세에는 최근 10거래일 공매도 거래량·비중·대금 그래프가 추가됐고, 투자자별 매매동향에는 금액(억) 환산·추정 평단(현재가 대비 괴리율)·누적 금액 선그래프와 외인·기관 쌍끌이 배지가 붙었어요. 공매도 잔고와 과열종목은 거래소 개방(12.25) 후 추가할게요.",
        "Home now shows the top 5 short-selling stocks. In the Market tab you can see the top 30 shorted stocks on KOSPI and KOSDAQ (by volume or by ratio) and the leaders in foreign and institutional net buying. Stock details now include a 10-day chart of short-selling volume, ratio and value, and the investor trading panel adds amounts in 100 million won, an estimated average price with its gap to the current price, a cumulative amount line chart and a badge when foreigners and institutions buy or sell together.",
