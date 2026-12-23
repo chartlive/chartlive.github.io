@@ -86,10 +86,13 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 
 
 def serve(directory):
+    if getattr(serve, "_s", None) is not None:
+        return serve._s
     handler = functools.partial(Quiet, directory=directory)
     socketserver.ThreadingTCPServer.allow_reuse_address = True
     httpd = socketserver.ThreadingTCPServer(("127.0.0.1", PORT), handler)
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    serve._s = httpd
     return httpd
 
 
@@ -160,19 +163,19 @@ def static_checks():
     idx = read("index.html")
     check("index.html ?v=4.12.48 전면 반영 · ?v=4.12.46 쿼리 잔존 0",
           "?v=4.12.46" not in idx and idx.count("?v=4.12.48") >= 28, idx.count("?v=4.12.48"))
-    check("index.html 스크립트 — ml_paper_trade.js?v=4.12.48 · ml_quote_game.js?v=4.12.48 · ml_nickname.js?v=4.12.48 · app.js?v=4.12.48",
-          'src="ml_paper_trade.js?v=4.12.48"' in idx and 'src="ml_quote_game.js?v=4.12.48"' in idx
-          and 'src="ml_nickname.js?v=4.12.48"' in idx and 'src="app.js?v=4.12.48"' in idx)
+    check("index.html 스크립트 — ml_paper_trade.js?v=4.12.48b · app.js?v=4.12.48b · ml_quote_game.js?v=4.12.48 · ml_nickname.js?v=4.12.48",
+          'src="ml_paper_trade.js?v=4.12.48b"' in idx and 'src="app.js?v=4.12.48b"' in idx
+          and 'src="ml_quote_game.js?v=4.12.48"' in idx and 'src="ml_nickname.js?v=4.12.48"' in idx)
     check("en/ja/zh 랜딩 · manifest ?v=4.12.48",
           all("?v=4.12.48" in read(p) and "?v=4.12.46" not in read(p) for p in ("en/index.html", "ja/index.html", "zh/index.html"))
           and "?v=4.12.48" in read("manifest.json") and "?v=4.12.48" in read("manifest.webmanifest"))
     check("SEO 6장 — ?v=4.12.48 · 페이지 버전 v4.12.48",
           all("?v=4.12.48" in read(f"{s}/index.html") and "페이지 버전 v4.12.48" in read(f"{s}/index.html") for s in LANDING_SLUGS))
     sw = read("sw.js")
-    check("sw.js VERSION ml-v4.12.48 · SHELL app/ml_quote/ml_lotto/ml_paper/ml_nickname ?v=4.12.48",
-          "const VERSION = 'ml-v4.12.48';" in sw and "'./app.js?v=4.12.48'" in sw
+    check("sw.js VERSION ml-v4.12.48b · SHELL app/ml_paper ?v=4.12.48b · ml_quote/ml_lotto/ml_nickname ?v=4.12.48",
+          "const VERSION = 'ml-v4.12.48b';" in sw and "'./app.js?v=4.12.48b'" in sw
           and "'./ml_quote_game.js?v=4.12.48'" in sw and "'./ml_lotto_game.js?v=4.12.48'" in sw
-          and "'./ml_paper_trade.js?v=4.12.48'" in sw and "'./ml_nickname.js?v=4.12.48'" in sw)
+          and "'./ml_paper_trade.js?v=4.12.48b'" in sw and "'./ml_nickname.js?v=4.12.48'" in sw)
     check("sw.js LANDING_RE 6장 예외 유지 · SHELL 랜딩 6장 사전 캐시 유지",
           r"/^\/(lotto|kimp|liquidation|night-futures|paper-trade|heatmap)\/?$/" in sw
           and all(f"'./{s}/'" in sw for s in LANDING_SLUGS))
@@ -181,9 +184,38 @@ def static_checks():
           "const VERSION = 'v4.12.48';" in app and "const VERSION = '4.12.48';" in read("v480_widgets.js")
           and "var VERSION = '4.12.48';" in read("v483_report.js"))
 
+    # v4.12.48b — 차트 축소 확장(모의투자·종목 상세 공통) + 1px 얇은 봉
     pt = read("ml_paper_trade.js")
-    check("ml_paper_trade.js VERSION 1.5.0 · 🏆 랭킹 탭(4번째)·RANK_API·D1 랭킹 구현",
-          "var VERSION = '1.5.0';" in pt and 'data-mlp-tab="rank"' in pt and "/paper/rank" in pt
+    check("[v4.12.48b] 모의투자 차트 최대 축소 = 로드된 전체 봉 — maxBarsOf·maxOffsetOf·핀치/휠 clamp, 140봉 제한 제거",
+          "function maxBarsOf(view)" in pt and "function maxOffsetOf(view)" in pt
+          and "clamp(Math.round(pinch.bars0 * pinch.d0 / d), 24, maxBarsOf(view))" in pt
+          and "clamp(view.vb.bars + delta, 24, maxBarsOf(view))" in pt and ", 24, 140)" not in pt
+          and "var thin = g.bw < 2.2;" in pt and "var bodyW = thin ? 1 : Math.max(1.5" in pt)
+    check("[v4.12.48b] app.js 종목 상세 차트 최대 축소 = 로드된 전체 봉 + 1px 얇은 봉(thinBar)",
+          "const maxBars = Math.max(minBars, n);" in app and "const thinBar = barStep < 2.2;" in app
+          and "const bodyW = thinBar ? 1 :" in app and "const bx = thinBar ? Math.round(x) :" in app)
+
+    # v4.12.48b — 실폰 버그(재연결 중 고착·오버레이 가림) + 칩 바 제거 + LIVE 배지 위치
+    check("[v4.12.48b] 재연결 표시 슬림화 — 중앙 오버레이 no-op · 얇은 상태 칩(#mlpStockChip/#mlpCoinChip) · 장 마감 '장 마감 · 마지막 체결 기준'",
+          "function drawReconnectOverlay(view, g) { /* no-op */ }" in pt and "function updateChartStatus(view)" in pt
+          and "function krMarketClosedNow()" in pt and "장 마감 · 마지막 체결 기준" in pt
+          and "rgba(6,10,20,.58)" not in pt and "id=\"mlpStockChip\"" in pt and "id=\"mlpCoinChip\"" in pt)
+    check("[v4.12.48b] 국장 1분봉 — 오늘만 먼저 요청 + 이틀 폴백 · 일시 실패 1회는 조용히, 2회 연속부터 stale · 백오프 재시도(2.5→5→10→15초)",
+          "var back = tf === '1m' ? 0 :" in pt and "var fb = tf === '1m' ? 2 : back + 1;" in pt
+          and "view.failN = view.failN >= 2;" not in pt and "view.stale = view.failN >= 2;" in pt
+          and "[2500, 5000, 10000, 15000]" in pt)
+    check("[v4.12.48b] 기본 종목 가로 칩 바 제거(mlpStockSyms·mlpCoinSyms 0) · 내 보유종목 칩 바(#mlpHoldBar)·🔍 종목 검색은 유지",
+          'id="mlpStockSyms"' not in pt and 'id="mlpCoinSyms"' not in pt
+          and 'id="mlpHoldBar"' in pt and "id=\"mlpStockSearch\"" in pt and "id=\"mlpCoinSearch\"" in pt)
+    check("[v4.12.48b] LIVE 배지 타임프레임 밖(statrow)으로 이동 — .mlp-tfrow 안에 mlpStockLive/mlpCoinLive 없음",
+          '<div class="mlp-tfrow"><div class="mlp-tfs" data-mlp-tfs="stock"></div></div>' in pt
+          and '<div class="mlp-tfrow"><div class="mlp-tfs" data-mlp-tfs="coin"></div></div>' in pt
+          and '<div class="mlp-statrow"><span class="mlp-stchip" id="mlpStockChip" hidden></span><span class="mlp-live off" id="mlpStockLive">' in pt
+          and '<div class="mlp-statrow"><span class="mlp-stchip" id="mlpCoinChip" hidden></span><span class="mlp-live off" id="mlpCoinLive">' in pt)
+
+    pt = read("ml_paper_trade.js")
+    check("ml_paper_trade.js VERSION 1.5.1 · 🏆 랭킹 탭(4번째)·RANK_API·D1 랭킹 구현",
+          "var VERSION = '1.5.1';" in pt and 'data-mlp-tab="rank"' in pt and "/paper/rank" in pt
           and "ml.paper.uid.v1" in pt and "ml.paper.rank.auto.v1" in pt)
     check("랭킹 UI 문구 — 이번 주 라벨·참가자 수·내 수익률/순위/닉네임·등록/갱신·닉네임 변경·TOP 3/30·하단 안내",
           all(x in pt for x in ["내 수익률", "내 순위", "내 닉네임", "🏆 랭킹 등록", "랭킹 갱신", "✏️ 닉네임 변경",
@@ -299,7 +331,7 @@ async def local_rank_flow(p):
     await pg.reload(wait_until="domcontentloaded")
     await pg.wait_for_timeout(500)
     ver = await pg.evaluate("window.MLPaperTrade.version")
-    check("[local] ml_paper_trade.js 로드 · version 1.5.0", ver == "1.5.0", ver)
+    check("[local] ml_paper_trade.js 로드 · version 1.5.1", ver == "1.5.1", ver)
     await pg.evaluate("window.openPaperTrade()")
     await wait_for(pg, "() => !!document.querySelector('#mlpModal.on')", tries=20, gap=200)
     await pg.wait_for_timeout(500)
@@ -510,6 +542,128 @@ async def local_rank_flow(p):
 
 
 # ──────────────────────────────────────────────────────────────
+# 2b) 로컬 브라우저 — v4.12.48b 실폰 버그 수정·UI 정리·차트 확대/축소 (실제 네이버 캔들)
+# ──────────────────────────────────────────────────────────────
+async def local_chart_flow(p):
+    serve(ROOT)
+    b = await p.chromium.launch()
+    ctx = await b.new_context(viewport={"width": 390, "height": 844}, has_touch=True, locale="ko-KR", user_agent=UA_M)
+    pg = await ctx.new_page()
+    pg.set_default_timeout(45000)
+    errs = []; bad = []
+    pg.on("pageerror", lambda e: errs.append(str(e)[:240]))
+    pg.on("response", lambda r: bad.append((r.status, r.url[:120])) if r.status >= 400 and "127.0.0.1" in r.url else None)
+    BLOCK = {"minute": False}
+
+    async def proxy_route(route):
+        u = route.request.url
+        if BLOCK["minute"] and ("minute" in u and "005930" in u):
+            await route.fulfill(status=200, content_type="application/json", body="[]")   # 200 빈 배열 — HTTP 오류 없이 '분봉 없음' 오류 재현
+            return
+        await route.continue_()
+
+    await pg.route("**/proxy?**", proxy_route)
+    await pg.goto(f"http://127.0.0.1:{PORT}/tests/paper_trade_harness.html", wait_until="domcontentloaded")
+    await pg.wait_for_timeout(500)
+    await pg.evaluate("localStorage.clear()")
+    await pg.reload(wait_until="domcontentloaded")
+    await pg.wait_for_timeout(400)
+    await pg.evaluate("window.openPaperTrade()")
+    await pg.wait_for_timeout(1200)
+    ok = await wait_for(pg, "() => { const c = MLPaperTrade._test.chart('stock'); return c && c.n >= 60 && !c.loading && c.src.indexOf('네이버') >= 0; }", tries=40, gap=400)
+    info = await pg.evaluate("""() => {
+      const q = s => document.querySelector(s);
+      const r = e => { if (!e) return null; const b = e.getBoundingClientRect(); return {x:Math.round(b.left), y:Math.round(b.top), w:Math.round(b.width), h:Math.round(b.height), r:Math.round(b.right), b:Math.round(b.bottom)}; };
+      const live = q('#mlpStockLive'), tfrow = q('#mlpPaneStock .mlp-tfrow'), tf = [...document.querySelectorAll('[data-mlp-tfs="stock"] button')];
+      const chipsGone = !q('#mlpStockSyms') && document.querySelectorAll('.mlp-syms').length === 0;
+      let ov = 0;
+      if (live) { const lb = live.getBoundingClientRect(); for (const btn of tf) { const br = btn.getBoundingClientRect(); const w = Math.min(lb.right, br.right) - Math.max(lb.left, br.left); const h = Math.min(lb.bottom, br.bottom) - Math.max(lb.top, br.top); if (w > 0 && h > 0) ov += w * h; } }
+      return { chipsGone, holdbar: !!q('#mlpHoldBar'), search: !!q('#mlpStockSearch'), tfCount: tf.length,
+        tfrow: r(tfrow), live: r(live), liveTxt: live ? live.innerText.trim() : '', overlap: Math.round(ov),
+        lastTfR: Math.round(tf[tf.length - 1].getBoundingClientRect().right), tfrowR: Math.round(tfrow.getBoundingClientRect().right),
+        chipHidden: q('#mlpStockChip').hidden, chipTxt: q('#mlpStockChip').textContent, chart: MLPaperTrade._test.chart('stock'),
+        fixedExtra: q('#mlpStockFixed') ? 1 : 0 };
+    }""")
+    check("[local][v4.12.48b] 기본 종목 가로 칩 바 제거 — #mlpStockSyms·.mlp-syms 0 · 내 보유종목 칩 바(#mlpHoldBar) · 🔍 종목 검색 유지",
+          info["chipsGone"] and info["holdbar"] and info["search"], {k: info[k] for k in ("chipsGone", "holdbar", "search")})
+    check("[local][v4.12.48b] LIVE 배지 타임프레임 밖(statrow) — 배지 겹침 면적 0px² · 배지 하단 ≤ 타임프레임 스크롤 바 상단 · 타임프레임 10개 모두 배지 가림 없음",
+          info["live"] is not None and info["overlap"] == 0 and info["live"]["b"] <= info["tfrow"]["y"] + 1
+          and info["tfCount"] == 10, {"live": info["live"], "tfrow_y": info["tfrow"]["y"], "overlap": info["overlap"], "tfCount": info["tfCount"]})
+    check("[local][v4.12.48b] 삼성전자 1분봉 정상 로드 — 실제 네이버 캔들 n≥60 · stale false · 상태 칩 숨김 · LIVE · 네이버",
+          bool(ok) and info["chart"]["stale"] is False and info["chipHidden"] is True and "LIVE · 네이버" in info["liveTxt"] and info["chart"]["n"] >= 60,
+          {"n": info["chart"]["n"], "src": info["chart"]["src"], "live": info["liveTxt"]})
+
+    # ── 차트 최대 축소 — 휠 줌아웃으로 로드된 전체 봉(420)까지 한 화면 ──
+    zo = await pg.evaluate("""() => {
+      const cv = document.getElementById('mlpStockCv');
+      for (let i = 0; i < 60; i++) cv.dispatchEvent(new WheelEvent('wheel', { deltaY: 120, bubbles: true, cancelable: true }));
+      return new Promise(res => {
+        let done = false;
+        const fin = () => {
+          if (done) return; done = true;
+          try {
+            const c = MLPaperTrade._test.chart('stock');
+            const g = c.geom; const dpr = Math.min(2, window.devicePixelRatio || 1);
+            const ctx = cv.getContext('2d');
+            const plotW = g.plotR - g.plotL; const visN = Math.max(1, Math.min(c.n, c.bars)); const bw = plotW / visN;
+            const w0 = Math.round((g.plotR + 2) * dpr), h0 = Math.round((g.mainBottom - g.mainTop) * dpr);
+            const img = ctx.getImageData(0, Math.round(g.mainTop * dpr), w0, h0).data;
+            let cols = 0;
+            for (let px = 0; px < w0; px++) {
+              let hit = false;
+              for (let py = 0; py < h0; py += 2) {
+                const k = (py * w0 + px) * 4; const R = img[k], G = img[k+1], B = img[k+2];
+                if ((R > 140 && G < 120 && B < 135) || (B > 150 && R < 120)) { hit = true; break; }
+              }
+              if (hit) cols++;
+            }
+            res({ n: c.n, bars: c.bars, offset: c.offset, bw: Math.round(bw * 100) / 100, thin: bw < 2.2, drawnCols: cols, plotW: Math.round(plotW) });
+          } catch (e) { res({ err: String(e) }); }
+        };
+        requestAnimationFrame(() => requestAnimationFrame(fin));
+        setTimeout(fin, 400);
+      });
+    }""")
+    await pg.evaluate("() => MLPaperTrade._test.setCrossAt('stock', 160, 90)")
+    await pg.wait_for_timeout(400)
+    zc = await pg.evaluate("""() => { const c = MLPaperTrade._test.chart('stock'); const ind = MLPaperTrade._test.indicators('stock');
+      return { crossTip: !!c.crossTip, ma5: ind.ma5, ma20: ind.ma20, bbUp: ind.bbUp }; }""")
+    check("[local][v4.12.48b] 최대 축소 — 휠 줌아웃 60회 → 보이는 봉 = 로드된 전체(420봉) · offset 0 · bw<2.2px · 1px 얇은 봉 렌더링(색 컬럼 ≥ plotW×0.9)",
+          zo.get("err") is None and zo.get("bars") == zo.get("n") and zo.get("n", 0) >= 200 and zo.get("offset") == 0 and zo.get("thin") is True
+          and zo.get("drawnCols", 0) >= zo.get("plotW", 999) * 0.9, zo)
+    check("[local][v4.12.48b] 최대 축소 상태 십자가 툴팁·MA/볼린저 지표 정상", bool(zc.get("crossTip")) and isinstance(zc.get("ma5"), (int, float)) and isinstance(zc.get("bbUp"), (int, float)), zc)
+    await pg.screenshot(path=os.path.join(OUT, "v41248-local-zoomout.png"))
+
+    # ── 실패 1회는 조용히 · 2회 연속 실패부터 얇은 상태 칩(장 마감 → '장 마감 · 마지막 체결 기준') · 복구되면 자동 해제 ──
+    BLOCK["minute"] = True
+    await pg.evaluate("() => { MLPaperTrade._test.selectStock('samsung'); }")
+    await pg.wait_for_timeout(1300)
+    f1 = await pg.evaluate("""() => { const c = MLPaperTrade._test.chart('stock'); const ch = document.getElementById('mlpStockChip');
+      return { failN: c.stale, chipHidden: ch.hidden, chip: ch.textContent, live: document.getElementById('mlpStockLive').innerText.trim() }; }""")
+    check("[local][v4.12.48b] 일시 실패 1회 — stale 미표시(조용히 재시도) · 상태 칩 숨김",
+          f1["failN"] is False and f1["chipHidden"] is True, f1)
+    await pg.wait_for_timeout(3400)
+    f2 = await pg.evaluate("""() => { const c = MLPaperTrade._test.chart('stock'); const ch = document.getElementById('mlpStockChip'); const tfrow = document.querySelector('#mlpPaneStock .mlp-tfrow').getBoundingClientRect();
+      const cr = ch.getBoundingClientRect();
+      return { stale: c.stale, chipHidden: ch.hidden, chip: ch.textContent, chipCls: ch.className, chipH: Math.round(cr.height), chipBottom: Math.round(cr.bottom), tfTop: Math.round(tfrow.top),
+        live: document.getElementById('mlpStockLive').innerText.trim(), liveCls: document.getElementById('mlpStockLive').className,
+        n: c.n }; }""")
+    check("[local][v4.12.48b] 2회 연속 실패 — 상태 칩 '장 마감 · 마지막 체결 기준'(calm·1줄 ≤22px) · 배지도 같은 문구 · 타임프레임 미가림 · 캔들 유지",
+          f2["stale"] is True and f2["chipHidden"] is False and f2["chip"] == "장 마감 · 마지막 체결 기준"
+          and "calm" in f2["chipCls"] and f2["chipH"] <= 22 and f2["chipBottom"] <= f2["tfTop"] + 1
+          and f2["live"] == "장 마감 · 마지막 체결 기준" and f2["n"] >= 60, f2)
+    await pg.screenshot(path=os.path.join(OUT, "v41248-local-stale-chip.png"))
+    BLOCK["minute"] = False
+    await pg.wait_for_timeout(6500)
+    f3 = await pg.evaluate("""() => { const c = MLPaperTrade._test.chart('stock'); const ch = document.getElementById('mlpStockChip');
+      return { stale: c.stale, chipHidden: ch.hidden, n: c.n, live: document.getElementById('mlpStockLive').innerText.trim(), err: c.err }; }""")
+    check("[local][v4.12.48b] 복구 — 백오프 재시도 성공 → stale false · 상태 칩 자동 숨김 · LIVE · 네이버 복귀",
+          f3["stale"] is False and f3["chipHidden"] is True and "LIVE · 네이버" in f3["live"] and f3["n"] >= 60, f3)
+    check("[local][v4.12.48b] 로컬 차트 흐름 JS 예외 0 · 4xx/5xx 0", not errs and not bad, {"errs": errs[:3], "bad": bad[:3]})
+    await b.close()
+
+
+# ──────────────────────────────────────────────────────────────
 # 3) 라이브 — D1 실제 읽기/쓰기 + UI + 회귀 + 스크린샷
 # ──────────────────────────────────────────────────────────────
 def live_api_checks():
@@ -621,10 +775,11 @@ async def live_flow(p):
     await pg.wait_for_timeout(1200)
 
     ver = await pg.evaluate("() => ({ app: (typeof VERSION !== 'undefined' ? VERSION : ''), pt: (window.MLPaperTrade || {}).version, quote: (window.MLQuoteGame || {}).version, lotto: (window.MLLottoGame || {}).version, sw: !!(navigator.serviceWorker && navigator.serviceWorker.controller) })")
-    check("[live] 라이브 버전 — app v4.12.48 · ml_paper_trade 1.5.0 · ml_quote_game/ml_lotto_game 로드 · ?v=4.12.48 요청 확인",
-          ver.get("app") == "v4.12.48" and ver.get("pt") == "1.5.0" and bool(ver.get("quote")) and bool(ver.get("lotto"))
-          and any("?v=4.12.48" in u for u in loaded) and not any("?v=4.12.46" in u for u in loaded),
-          {"ver": ver, "v48": len([u for u in loaded if "?v=4.12.48" in u]), "v46": [u for u in loaded if "?v=4.12.46" in u][:3]})
+    check("[live] 라이브 버전 — app v4.12.48 · ml_paper_trade 1.5.1 · ml_quote_game/ml_lotto_game 로드 · ?v=4.12.48(b) 요청 확인",
+          ver.get("app") == "v4.12.48" and ver.get("pt") == "1.5.1" and bool(ver.get("quote")) and bool(ver.get("lotto"))
+          and any("ml_paper_trade.js?v=4.12.48b" in u for u in loaded) and any("app.js?v=4.12.48b" in u for u in loaded)
+          and not any("ml_paper_trade.js?v=4.12.48\"" in u for u in loaded) and not any("?v=4.12.46" in u for u in loaded),
+          {"ver": ver, "v48b": len([u for u in loaded if "?v=4.12.48b" in u]), "v46": [u for u in loaded if "?v=4.12.46" in u][:3]})
 
     # ── 회귀 ①: 홈 4층 순서 (+24H 자동 승격) ──
     dem = await pg.evaluate("""() => { homeApplyFloorOrder(Date.parse('2026-12-23T10:30:00+09:00'));
@@ -847,6 +1002,105 @@ async def live_flow(p):
                 except Exception:
                     pass
 
+    # ── v4.12.48b · 실폰 버그 수정 + UI 정리 + 차트 최대 축소(모의투자·종목 상세) — 라이브 실측 ──
+    BLOCK = {"minute": False}
+    async def live_proxy(route):
+        u = route.request.url
+        if BLOCK["minute"] and ("minute" in u and "005930" in u):
+            await route.fulfill(status=200, content_type="application/json", body="[]")
+            return
+        await route.continue_()
+    await pg.route("**/proxy?**", live_proxy)
+    await pg.evaluate("() => window.openPaperTrade()")
+    await wait_for(pg, "() => !!document.querySelector('#mlpModal.on')", tries=20, gap=200)
+    await pg.wait_for_timeout(600)
+    ok_c = await wait_for(pg, "() => { const c = MLPaperTrade._test.chart('stock'); return c && c.n >= 60 && !c.loading && c.src.indexOf('네이버') >= 0; }", tries=40, gap=400)
+    chinfo = await pg.evaluate("""() => {
+      const q = s => document.querySelector(s);
+      const r = e => { if (!e) return null; const b = e.getBoundingClientRect(); return {x:Math.round(b.left), y:Math.round(b.top), w:Math.round(b.width), h:Math.round(b.height), r:Math.round(b.right), b:Math.round(b.bottom)}; };
+      const live = q('#mlpStockLive'), tfrow = q('#mlpPaneStock .mlp-tfrow'), tf = [...document.querySelectorAll('[data-mlp-tfs="stock"] button')];
+      let ov = 0;
+      if (live) { const lb = live.getBoundingClientRect(); for (const btn of tf) { const br = btn.getBoundingClientRect(); const w = Math.min(lb.right, br.right) - Math.max(lb.left, br.left); const h = Math.min(lb.bottom, br.bottom) - Math.max(lb.top, br.top); if (w > 0 && h > 0) ov += w * h; } }
+      return { chipsGone: !q('#mlpStockSyms') && document.querySelectorAll('.mlp-syms').length === 0, holdbar: !!q('#mlpHoldBar'), search: !!q('#mlpStockSearch'),
+        tfCount: tf.length, tfrow: r(tfrow), live: r(live), liveTxt: live ? live.innerText.trim() : '', overlap: Math.round(ov),
+        chipHidden: q('#mlpStockChip').hidden, chart: MLPaperTrade._test.chart('stock') };
+    }""")
+    check("[live][v4.12.48b] 삼성전자 1분봉 정상 — 실제 네이버 캔들 n≥60 · stale false · 상태 칩 숨김 · LIVE · 네이버 · 기본 종목 칩 바 0 · 보유 칩 바·종목 검색 유지",
+          bool(ok_c) and chinfo["chart"]["stale"] is False and chinfo["chipHidden"] is True and "LIVE · 네이버" in chinfo["liveTxt"]
+          and chinfo["chipsGone"] and chinfo["holdbar"] and chinfo["search"] and chinfo["chart"]["n"] >= 60,
+          {"n": chinfo["chart"]["n"], "src": chinfo["chart"]["src"], "live": chinfo["liveTxt"], "chipsGone": chinfo["chipsGone"]})
+    check("[live][v4.12.48b] LIVE 배지 타임프레임 밖 — 배지 겹침 0px² · 배지 하단 ≤ 타임프레임 스크롤 바 상단 · 타임프레임 10개",
+          chinfo["live"] is not None and chinfo["overlap"] == 0 and chinfo["live"]["b"] <= chinfo["tfrow"]["y"] + 1 and chinfo["tfCount"] == 10,
+          {"live": chinfo["live"], "tfrow_y": chinfo["tfrow"]["y"], "overlap": chinfo["overlap"]})
+    await pg.screenshot(path=os.path.join(OUT, "v41248-live-paper-stock-chart.png"))
+
+    zo2 = await pg.evaluate("""() => {
+      const cv = document.getElementById('mlpStockCv');
+      for (let i = 0; i < 60; i++) cv.dispatchEvent(new WheelEvent('wheel', { deltaY: 120, bubbles: true, cancelable: true }));
+      return new Promise(res => { let done = false; const fin = () => { if (done) return; done = true; try {
+        const c = MLPaperTrade._test.chart('stock'); const g = c.geom; const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const ctx2 = cv.getContext('2d'); const plotW = g.plotR - g.plotL; const visN = Math.max(1, Math.min(c.n, c.bars)); const bw = plotW / visN;
+        const w0 = Math.round((g.plotR + 2) * dpr), h0 = Math.round((g.mainBottom - g.mainTop) * dpr);
+        const img = ctx2.getImageData(0, Math.round(g.mainTop * dpr), w0, h0).data; let cols = 0;
+        for (let px = 0; px < w0; px++) { let hit = false; for (let py = 0; py < h0; py += 2) { const k = (py * w0 + px) * 4; const R = img[k], G = img[k+1], B = img[k+2]; if ((R > 140 && G < 120 && B < 135) || (B > 150 && R < 120)) { hit = true; break; } } if (hit) cols++; }
+        res({ n: c.n, bars: c.bars, offset: c.offset, bw: Math.round(bw * 100) / 100, thin: bw < 2.2, drawnCols: cols, plotW: Math.round(plotW), plotR: Math.round(g.plotR) });
+      } catch (e) { res({ err: String(e) }); } }; requestAnimationFrame(() => requestAnimationFrame(fin)); setTimeout(fin, 400); });
+    }""")
+    check("[live][v4.12.48b] 모의투자 차트 최대 축소 — 420봉 전체 한 화면 · offset 0 · bw<2.2px · 1px 얇은 봉 렌더링(색 컬럼 ≥ plotW×0.9)",
+          zo2.get("err") is None and zo2.get("bars") == zo2.get("n") and zo2.get("n", 0) >= 200 and zo2.get("offset") == 0 and zo2.get("thin") is True
+          and zo2.get("drawnCols", 0) >= zo2.get("plotW", 999) * 0.9, zo2)
+    await pg.screenshot(path=os.path.join(OUT, "v41248-live-paper-zoomout.png"))
+
+    # 실패 시뮬레이션(200 빈 배열) — 1회는 조용히 · 2회 연속부터 얇은 상태 칩 · 중앙 오버레이 0 · 복구 확인
+    BLOCK["minute"] = True
+    await pg.evaluate("() => MLPaperTrade._test.selectStock('samsung')")
+    await pg.wait_for_timeout(1300)
+    lf1 = await pg.evaluate("""() => { const c = MLPaperTrade._test.chart('stock'); const ch = document.getElementById('mlpStockChip');
+      return { stale: c.stale, chipHidden: ch.hidden }; }""")
+    await pg.wait_for_timeout(3400)
+    lf2 = await pg.evaluate("""() => { const c = MLPaperTrade._test.chart('stock'); const ch = document.getElementById('mlpStockChip'); const tfrow = document.querySelector('#mlpPaneStock .mlp-tfrow').getBoundingClientRect(); const cr = ch.getBoundingClientRect();
+      const tf = [...document.querySelectorAll('[data-mlp-tfs="stock"] button')]; let ov = 0; for (const b of tf) { const br = b.getBoundingClientRect(); const w = Math.min(cr.right, br.right) - Math.max(cr.left, br.left); const h = Math.min(cr.bottom, br.bottom) - Math.max(cr.top, br.top); if (w > 0 && h > 0) ov += w * h; }
+      return { stale: c.stale, chipHidden: ch.hidden, chip: ch.textContent, cls: ch.className, chipH: Math.round(cr.height), chipBottom: Math.round(cr.bottom), tfTop: Math.round(tfrow.top), ovChip: Math.round(ov),
+        live: document.getElementById('mlpStockLive').innerText.trim(), n: c.n }; }""")
+    check("[live][v4.12.48b] 재연결 표시 슬림 — 1회 실패 조용히 · 2회 연속 → 1줄 상태 칩 '장 마감 · 마지막 체결 기준'(calm·≤22px·타임프레임 미가림) · 배지 같은 문구 · 캔들 유지",
+          lf1["stale"] is False and lf1["chipHidden"] is True and lf2["stale"] is True and lf2["chipHidden"] is False
+          and lf2["chip"] == "장 마감 · 마지막 체결 기준" and "calm" in lf2["cls"] and lf2["chipH"] <= 22 and lf2["chipBottom"] <= lf2["tfTop"] + 1
+          and lf2["ovChip"] == 0 and lf2["live"] == "장 마감 · 마지막 체결 기준" and lf2["n"] >= 60, {**lf1, **lf2})
+    await pg.screenshot(path=os.path.join(OUT, "v41248-live-paper-stale-chip.png"))
+    BLOCK["minute"] = False
+    await pg.wait_for_timeout(6500)
+    lf3 = await pg.evaluate("""() => { const c = MLPaperTrade._test.chart('stock'); const ch = document.getElementById('mlpStockChip');
+      return { stale: c.stale, chipHidden: ch.hidden, n: c.n, live: document.getElementById('mlpStockLive').innerText.trim() }; }""")
+    check("[live][v4.12.48b] 복구 — 백오프 재시도 성공 → stale false · 상태 칩 숨김 · LIVE · 네이버 복귀",
+          lf3["stale"] is False and lf3["chipHidden"] is True and "LIVE · 네이버" in lf3["live"] and lf3["n"] >= 60, lf3)
+    await pg.evaluate("() => { try { MLPaperTrade.close(); } catch(_) {} }")
+    await pg.wait_for_timeout(700)
+
+    # ── app.js 종목 상세 차트 최대 축소(전체 봉) + 1px 얇은 봉 ──
+    await pg.evaluate("() => { try { setNav('market'); } catch(_) {} }")
+    await pg.wait_for_timeout(500)
+    await pg.evaluate("() => { try { openSheet('samsung'); } catch(_) {} }")
+    ok_dc = await wait_for(pg, "() => typeof CH !== 'undefined' && CH.candles && CH.candles.length >= 50 && !!CH.view", tries=30, gap=400)
+    await pg.wait_for_timeout(600)
+    dz = await pg.evaluate("""() => { try {
+      for (let i = 0; i < 60; i++) zoomAt(0.5, 1.2);
+      return new Promise(res => { let d = false; const fin = () => { if (d) return; d = true; try {
+        const n = CH.candles.length; const span = CH.view.b - CH.view.a; const m = chartMetrics();
+        const cv = document.getElementById('chartCanvas'); const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const ctx2 = cv.getContext('2d'); const plotW = m.plotW; const barStep = plotW / Math.max(1, span);
+        const img = ctx2.getImageData(Math.round(m.padL * dpr), Math.round(m.padT * dpr), Math.round(plotW * dpr), Math.round(m.priceH * dpr)).data;
+        const w0 = Math.round(plotW * dpr), h0 = Math.round(m.priceH * dpr); let cols = 0;
+        for (let px = 0; px < w0; px++) { let hit = false; for (let py = 0; py < h0; py += 2) { const k = (py * w0 + px) * 4; const R = img[k], G = img[k+1], B = img[k+2]; if ((R > 140 && G < 120 && B < 135) || (B > 150 && R < 120)) { hit = true; break; } } if (hit) cols++; }
+        res({ n, span: Math.round(span * 10) / 10, a: Math.round(CH.view.a * 100) / 100, b: Math.round(CH.view.b * 100) / 100, barStep: Math.round(barStep * 100) / 100, thin: barStep < 2.2, cols, plotW: Math.round(plotW), maxBars: chartBarRange(n).maxBars });
+      } catch (e) { res({ err: String(e) }); } }; setTimeout(fin, 350); });
+    } catch (e) { return { err: String(e) }; } }""")
+    check("[live][v4.12.48b] 종목 상세 차트(app.js) 최대 축소 — 로드된 전체 봉(n) 한 화면 · barStep<2.2px · 1px 얇은 봉 렌더링 · chartBarRange maxBars=n",
+          bool(ok_dc) and dz.get("err") is None and dz.get("span", 0) >= dz.get("n", 99999) - 0.6 and dz.get("maxBars") == dz.get("n")
+          and dz.get("thin") is True and dz.get("cols", 0) >= dz.get("plotW", 999) * 0.85, dz)
+    await pg.screenshot(path=os.path.join(OUT, "v41248-live-detail-zoomout.png"))
+    await pg.evaluate("() => { try { closeSheet && closeSheet(); } catch(_) {} }")
+    await pg.wait_for_timeout(300)
+
     check("[live] 라이브 브라우저 JS 예외 0 · marketlive.kr·워커 4xx/5xx 0",
           not errs and not bad, {"errs": errs[:4], "bad": bad[:4]})
     await b.close()
@@ -868,6 +1122,8 @@ async def main():
         else:
             print("== 로컬 브라우저(모의 API) ==")
             await local_rank_flow(p)
+            print("== 로컬 브라우저(실폰 버그 수정 · 차트 확대/축소) ==")
+            await local_chart_flow(p)
     tag = "live" if a.live else "local"
     rep = {"version": "4.12.48", "mode": tag, "passed": len(PASS), "failed": len(FAIL), "pass": PASS, "fail": FAIL, "ts": time.strftime("%Y-%m-%d %H:%M:%S")}
     with open(os.path.join(OUT, f"v41248-{tag}-report.json"), "w", encoding="utf-8") as f:

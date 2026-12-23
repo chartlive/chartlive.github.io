@@ -8094,12 +8094,11 @@ function defaultView(n, range) {
   }
   return full;
 }
-/* 확대·축소 시 보이는 봉 수 범위 — 최대 확대 10봉, 최대 축소는 봉 한 칸이 1.2px보다 좁아지지 않는 선까지(겹침 방지) */
+/* 확대·축소 시 보이는 봉 수 범위 — 최대 확대 10봉, 최대 축소는 로드된 전체 봉(n)까지 한 화면에
+   (v4.12.48b · 차트 최대 축소 확장 — 봉이 아주 얇으면 1px 수직 라인으로 선명하게 그린다) */
 function chartBarRange(n) {
-  const g = chartGeom();
-  const plotW = g ? Math.max(140, g.W - g.padL - 56) : 280;
   const minBars = Math.min(n, 10);
-  const maxBars = Math.max(minBars, Math.min(n, Math.floor(plotW / 1.2)));
+  const maxBars = Math.max(minBars, n);
   return { minBars, maxBars };
 }
 /* 하단 보조지표 패널 수(거래량·RSI·MACD)에 맞춰 차트 높이 조정 — 가로 채움 모드에서는 CSS가 높이를 꽉 채운다 */
@@ -9041,9 +9040,11 @@ function drawChart(t) {
   }
 
   // 시리즈 (봉·선) — 봉 너비·심지 굵기는 화면에 보이는 봉 수(barStep)에 비례해 확대/축소 때마다 다시 계산
+  // v4.12.48b · 최대 축소(barStep<2.2px)에선 1px 수직 라인으로 선명하게(몸통·꼬리 사라짐 방지)
   const barStep = g.plotW / span;                       // 봉 한 칸의 픽셀 폭
-  const bodyW = Math.max(1, Math.min(28, Math.round(barStep * 0.68)));
-  const wickW = barStep >= 16 ? 2 : barStep >= 5 ? 1.4 : 1;
+  const thinBar = barStep < 2.2;
+  const bodyW = thinBar ? 1 : Math.max(1, Math.min(28, Math.round(barStep * 0.68)));
+  const wickW = thinBar ? 1 : (barStep >= 16 ? 2 : barStep >= 5 ? 1.4 : 1);
   const iStart = Math.max(0, Math.floor(a) - 1);
   const iEnd = Math.min(n - 1, Math.ceil(b) + 1);
   if (!isLine) {
@@ -9056,7 +9057,7 @@ function drawChart(t) {
       const col = up ? C.up : C.down;
       const yH = yOf(c.h), yL = yOf(c.l), yO = yOf(c.o), yC = yOf(c.c);
       const cx = Math.round(x) + 0.5;
-      const bx = Math.round(x - bodyW / 2);
+      const bx = thinBar ? Math.round(x) : Math.round(x - bodyW / 2);
       ctx.strokeStyle = col; ctx.fillStyle = col;
       ctx.lineWidth = wickW;
       ctx.beginPath(); ctx.moveTo(cx, yH); ctx.lineTo(cx, yL); ctx.stroke();
@@ -9170,7 +9171,7 @@ function drawChart(t) {
         const h = Math.max(1, (v / maxV) * (volH - 2));
         const up = isNum(c.o) ? c.c >= c.o : (i > 0 ? c.c >= cs[i - 1].c : true);
         ctx.fillStyle = withAlpha(up ? C.up : C.down, 0.5);
-        ctx.fillRect(Math.round(x - bodyW / 2), volTop + volH - h, bodyW, h);
+        ctx.fillRect(thinBar ? Math.round(x) : Math.round(x - bodyW / 2), volTop + volH - h, bodyW, h);
       }
       ctx.restore();
     }

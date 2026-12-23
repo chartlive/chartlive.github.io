@@ -1,6 +1,12 @@
 /* ══════════════════════════════════════════════════════════════════════
-   마켓라이브 · 🎮 통합 모의투자 — 독립 모듈 v1.5.0 (개미놀이터)
+   마켓라이브 · 🎮 통합 모의투자 — 독립 모듈 v1.5.1 (개미놀이터)
    ─ 기존 파일(app.js · index.html · v480_widgets.* · sw.js · worker/*)을 전혀 건드리지 않는다.
+   ─ v1.5.1 (v4.12.48b) — 실폰 버그 수정 + 차트 최대 축소 확장 + UI 정리:
+       · 시세 재연결 중 표시 슬림화 — 차트 중앙 오버레이 제거, 상단 1줄 상태 칩(장 마감 땐 '장 마감 · 마지막 체결 기준')
+       · 국장 1분봉 폴백(오늘만 먼저 → 이틀 범위) · 일시 실패는 조용히 백오프 재시도(2회 연속 실패부터 표시)
+       · LIVE 배지 타임프레임 바 → 선택 종목 설명 줄 바로 위 우측으로 이동(타임프레임 10종 가림 0)
+       · 국장·코인 기본 종목 가로 칩 바 제거(🔍 종목 검색 유지 · 내 보유종목 칩 바는 유지)
+       · 차트 최대 축소 = 로드된 전체 봉(420봉)까지 한 화면 · 얇은 봉 1px 수직 라인 선명 렌더링
    ─ v1.5.0 (v4.12.48) — 🏆 주간 모의투자 랭킹 (전역 닉네임 + Cloudflare 무료 D1):
        · 4번째 탭 `🏆 랭킹` (📈 주식 | 🪙 코인 | 📊 내 계좌 | 🏆 랭킹 · 390px 4탭 균등)
        · 이번 주(YYYY년 M월 N주차) 참가자 수 · 내 수익률·내 순위·내 닉네임 · [🏆 랭킹 등록·갱신] · [✏️ 닉네임 변경 → 설정 탭]
@@ -65,7 +71,7 @@
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
   if (window.MLPaperTrade && window.MLPaperTrade.version) return;
 
-  var VERSION = '1.5.0';
+  var VERSION = '1.5.1';
   var STORE_KEY = 'ml.paper.v1';
   var DRAW_KEY = 'ml.paper.draw.v1';
   var SEED = 100000000;                 /* 기본 시드 1억 원 (2026-12-23 사용자 확정) */
@@ -1513,35 +1519,42 @@
         return { candles: bars.slice(-MAX_CANDLES), src: '네이버 차트 · ' + TF_BY_K[tf].label, demo: false };
       });
     }
-    var back = tf === '1m' ? 1 : tf === '5m' ? 2 : tf === '15m' ? 3 : tf === '2h' ? 8 : tf === '4h' ? 10 : 6;
-    var u2 = 'https://api.stock.naver.com/chart/domestic/item/' + item.tk + '/minute?startDateTime=' + dayBack(back) + '0800&endDateTime=' + endYmd + '2005';
-    return fetchText(proxyUrl(u2), 12000).then(function (txt) {
-      var arr = parseLooseJson(txt);
-      if (!Array.isArray(arr) || arr.length < 2) throw new Error('네이버 분봉 없음');
-      /* accumulatedTradingVolume 이 누적치인지 봉별 값인지 자동 판별 */
-      var accVals = arr.map(function (x) { return num(x.accumulatedTradingVolume); });
-      var inc = 0, cmpN = 0;
-      for (var i = 1; i < accVals.length; i++) { if (isFinite(accVals[i]) && isFinite(accVals[i - 1])) { cmpN++; if (accVals[i] >= accVals[i - 1]) inc++; } }
-      var cumulative = cmpN > 5 && inc / cmpN > 0.85;
-      var dayKey = '', acc0 = 0;
-      var bars = [];
-      for (var k = 0; k < arr.length; k++) {
-        var x = arr[k];
-        var s = String(x.localDateTime || '');
-        if (s.length < 12) continue;
-        var day = s.slice(0, 8);
-        if (day !== dayKey) { dayKey = day; acc0 = 0; }
-        var acc = num(x.accumulatedTradingVolume);
-        var v = 0;
-        if (isFinite(acc)) { if (cumulative) { v = Math.max(0, acc - acc0); acc0 = acc; } else v = Math.max(0, acc); }
-        var t = msKst(+s.slice(0, 4), +s.slice(4, 6), +s.slice(6, 8), +s.slice(8, 10), +s.slice(10, 12));
-        var b = { t: t, o: num(x.openPrice), h: num(x.highPrice), l: num(x.lowPrice), c: num(x.currentPrice), v: v };
-        if (b.c > 0) bars.push(b);
-      }
-      if (bars.length < 2) throw new Error('네이버 분봉 형식 오류');
-      var out = tf === '1m' ? bars : aggCandlesTf(bars, tf);
-      out = out.slice(-MAX_CANDLES);
-      return { candles: out, src: '네이버 차트 · ' + TF_BY_K[tf].label, demo: false };
+    var back = tf === '1m' ? 0 : tf === '5m' ? 2 : tf === '15m' ? 3 : tf === '2h' ? 8 : tf === '4h' ? 10 : 6;
+    var fetchOnce = function (backDays) {
+      var u2 = 'https://api.stock.naver.com/chart/domestic/item/' + item.tk + '/minute?startDateTime=' + dayBack(backDays) + '0800&endDateTime=' + endYmd + '2005';
+      return fetchText(proxyUrl(u2), 15000).then(function (txt) {
+        var arr = parseLooseJson(txt);
+        if (!Array.isArray(arr) || arr.length < 2) throw new Error('네이버 분봉 없음');
+        /* accumulatedTradingVolume 이 누적치인지 봉별 값인지 자동 판별 */
+        var accVals = arr.map(function (x) { return num(x.accumulatedTradingVolume); });
+        var inc = 0, cmpN = 0;
+        for (var i = 1; i < accVals.length; i++) { if (isFinite(accVals[i]) && isFinite(accVals[i - 1])) { cmpN++; if (accVals[i] >= accVals[i - 1]) inc++; } }
+        var cumulative = cmpN > 5 && inc / cmpN > 0.85;
+        var dayKey = '', acc0 = 0;
+        var bars = [];
+        for (var k = 0; k < arr.length; k++) {
+          var x = arr[k];
+          var s = String(x.localDateTime || '');
+          if (s.length < 12) continue;
+          var day = s.slice(0, 8);
+          if (day !== dayKey) { dayKey = day; acc0 = 0; }
+          var acc = num(x.accumulatedTradingVolume);
+          var v = 0;
+          if (isFinite(acc)) { if (cumulative) { v = Math.max(0, acc - acc0); acc0 = acc; } else v = Math.max(0, acc); }
+          var t = msKst(+s.slice(0, 4), +s.slice(4, 6), +s.slice(6, 8), +s.slice(8, 10), +s.slice(10, 12));
+          var b = { t: t, o: num(x.openPrice), h: num(x.highPrice), l: num(x.lowPrice), c: num(x.currentPrice), v: v };
+          if (b.c > 0) bars.push(b);
+        }
+        if (bars.length < 2) throw new Error('네이버 분봉 형식 오류');
+        var out = tf === '1m' ? bars : aggCandlesTf(bars, tf);
+        out = out.slice(-MAX_CANDLES);
+        return { candles: out, src: '네이버 차트 · ' + TF_BY_K[tf].label, demo: false };
+      });
+    };
+    /* v1.5.1 · 1분봉은 '오늘만' 먼저(응답 절반 → 장 마감·야간 타임아웃·고착 예방) · 실패/빈 응답이면 이틀 범위로 폴백 */
+    return fetchOnce(back).catch(function (e1) {
+      var fb = tf === '1m' ? 2 : back + 1;
+      return fetchOnce(fb).catch(function () { throw e1; });
     });
   }
 
@@ -1624,6 +1637,7 @@
     return p.then(function (res) {
       if (seq !== view.loadSeq) return;
       view.loading = false;
+      view.failN = 0;
       clearTimeout(view.retryT); view.retryT = 0;
       view.err = '';
       view.stale = !!res.stale;
@@ -1637,21 +1651,24 @@
       if (seq !== view.loadSeq) return;
       view.loading = false;
       view.err = String((err && err.message) || err || '');
-      /* v1.4.0 · 가짜 DEMO 캔들 폴백 완전 폐지 — 실제 캔들 캐시가 있으면 그대로 두고(재연결 중 표시),
-         없으면 캔들 없이 차트 위에 '시세 재연결 중…' 오버레이를 띄우고 3초마다 조용히 재시도한다 */
+      view.failN = (view.failN || 0) + 1;
+      /* v1.4.0 · 가짜 DEMO 캔들 폴백 완전 폐지 — 실제 캔들 캐시가 있으면 그대로 두고 다시 시도한다.
+         v1.5.1 · 일시적 실패 1회로 '재연결 중'에 고착하지 않는다 — 2회 연속 실패부터 stale(아주 얇은 1줄 칩),
+         재시도 간격은 2.5→5→10→15초 백오프 · 장 마감 시간대엔 칩에 '장 마감 · 마지막 체결 기준' 표기 */
       var c = chartCache[cacheKey(view.symId, tf)];
       if (!view.candles.length && c && !c.demo && c.candles && c.candles.length) {
         view.setData(c.candles, c.src, false); view.stale = true;
       } else if (view.candles.length) {
-        view.stale = true;
+        view.stale = view.failN >= 2;
       } else {
         view.candles = []; view.stale = false; view._ready = true;
       }
       if (!view.retryT) {
+        var delay = [2500, 5000, 10000, 15000][Math.min(3, Math.max(0, view.failN - 1))] || 15000;
         view.retryT = setTimeout(function () {
           view.retryT = 0;
           if (ui.open && view.symId === item.id && view.tf === tf) loadChartData(view, true);
-        }, 3000);
+        }, delay);
       }
       view.scheduleRender();
       updateLiveBadges(); scheduleUiRefresh(true);
@@ -1752,7 +1769,7 @@
       tool: null, anchor: null, dragging: null, preview: null,
       drawings: [], sel: null, hover: null, crossTip: null, crossBtnPos: null,
       vb: { bars: kind === 'coin' ? 64 : 68, offset: 0 },
-      geom: null, raf: 0, onInfo: null, retryT: 0
+      geom: null, raf: 0, onInfo: null, retryT: 0, failN: 0
     };
     view.scheduleRender = function () {
       if (view.raf) return;
@@ -1814,6 +1831,14 @@
     /* 장 마감 상태에선 마지막 봉을 건드리지 않고 헤더 가격만 실시간으로 보여 준다 */
   }
 
+  /* v1.5.1 · 최대 축소 = 로드된 전체 봉(candles.length, 최대 420봉)까지 한 화면에 */
+  function maxBarsOf(view) { return Math.max(24, (view.candles && view.candles.length) || 24); }
+  function maxOffsetOf(view) {
+    var len = (view.candles || []).length;
+    if (!len) return 0;
+    var b = clamp(view.vb.bars || 24, 15, Math.max(15, len));
+    return Math.max(0, len - b);
+  }
   function computeGeom(view) {
     var W = Math.max(240, view.cv.clientWidth || (view.cv.parentElement && view.cv.parentElement.clientWidth) || 344);
     var dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -1834,8 +1859,9 @@
     var rsi = null; if (rsiH) { rsi = { top: y + gap, h: rsiH, bottom: y + gap + rsiH }; y = rsi.bottom; }
     var macd = null; if (macdH) { macd = { top: y + gap, h: macdH, bottom: y + gap + macdH }; y = macd.bottom; }
     var data = view.candles, len = data.length;
+    if (len) view.vb.bars = clamp(view.vb.bars || 68, 24, Math.max(24, len));   /* 데이터 로드 전에는 기본 bars 유지(24로 깎이지 않게) */
     var bars = view.vb.bars;
-    var maxOff = Math.max(0, len - 15);
+    var maxOff = len ? Math.max(0, len - clamp(bars, 15, Math.max(15, len))) : 0;
     view.vb.offset = clamp(view.vb.offset, 0, maxOff);
     var end = Math.max(1, len - view.vb.offset);
     var start = Math.max(0, end - bars);
@@ -1876,10 +1902,8 @@
     ctx.fillStyle = bg; ctx.fillRect(0, 0, g.W, g.H);
     ctx.textBaseline = 'middle';
     if (!g.vis.length) {
-      var overlaying = !view.loading && (view.err || (view.kind === 'coin' && coinStale(view.symId)));
       ctx.fillStyle = '#7f8ca3'; ctx.font = '600 12px ' + FONT; ctx.textAlign = 'center';
-      if (!overlaying) ctx.fillText(view.loading ? '차트 불러오는 중…' : '차트 데이터가 없어요', g.W / 2, g.H / 2);
-      if (overlaying) drawReconnectOverlay(view, g);
+      ctx.fillText(view.loading ? '차트 불러오는 중…' : '차트 데이터가 없어요', g.W / 2, g.H / 2);
       if (view.onInfo) view.onInfo(view, null, false);
       return;
     }
@@ -1916,11 +1940,12 @@
       ctx.beginPath(); ctx.moveTo(Math.round(vx) + 0.5, g.main.top); ctx.lineTo(Math.round(vx) + 0.5, g.main.bottom); ctx.stroke();
     }
 
-    /* 캔들 */
-    var bodyW = Math.max(1.5, Math.min(11, g.bw * 0.62));
+    /* 캔들 — v1.5.1 · 아주 얇을 때(bw<2.2px)는 1px 수직 라인으로 또렷하게(몸통·꼬리 뭉개짐 방지) */
+    var thin = g.bw < 2.2;
+    var bodyW = thin ? 1 : Math.max(1.5, Math.min(11, g.bw * 0.62));
     for (var k = 0; k < g.vis.length; k++) {
       var c = g.vis[k];
-      var cx = xIdx(g, k);
+      var cx = thin ? Math.round(xIdx(g, k)) + 0.5 : xIdx(g, k);
       var up = c.c >= c.o;
       var col = up ? COL.up : COL.down;
       ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 1;
@@ -1980,7 +2005,7 @@
         var vc = g.vis[vk]; var vh = Math.min(1, (vc.v || 0) / vmax) * g.vol.h;
         if (vh > 0.5) {
           ctx.fillStyle = vc.c >= vc.o ? 'rgba(246,70,93,.55)' : 'rgba(61,139,255,.55)';
-          ctx.fillRect(xIdx(g, vk) - bodyW / 2, g.vol.bottom - vh, bodyW, vh);
+          ctx.fillRect(thin ? Math.round(xIdx(g, vk)) : (xIdx(g, vk) - bodyW / 2), g.vol.bottom - vh, bodyW, vh);
         }
       }
       ctx.fillStyle = '#66738a'; ctx.font = '700 9px ' + FONT; ctx.textAlign = 'left';
@@ -2118,32 +2143,13 @@
       ctx.restore();
     }
 
-    /* 시세 재연결 중 오버레이 (v1.4.0 — 코인이 끊겼거나 실제 캔들에 아직 못 붙었을 때) */
-    if ((view.kind === 'coin' && coinStale(view.symId)) || view.stale) drawReconnectOverlay(view, g);
-
+    /* v1.4.0 · 구멍 오버레이 제거(v1.5.1) — 재연결·지연 상태는 차트 위 1줄 상태 칩(#mlpStockChip/#mlpCoinChip)으로만 표시 */
     updateCrossBtn(view);
     if (view.onInfo) view.onInfo(view, hb || g.vis[g.vis.length - 1], !!hb);
   }
 
-  /* v1.4.0 · '시세 재연결 중…' 오버레이 — 가짜 데이터 대신 느끼게 하고, 복구되면 자동으로 지워진다 */
-  function drawReconnectOverlay(view, g) {
-    var ctx = view.ctx;
-    ctx.save();
-    ctx.fillStyle = 'rgba(6,10,20,.58)'; ctx.fillRect(g.plotL, g.main.top, g.plotW, g.main.h);
-    var bx = g.plotL + g.plotW / 2, by = g.main.top + g.main.h / 2;
-    var t1 = '📡 시세 재연결 중…';
-    var t2 = view.candles.length ? '마지막 실제 시세 · 복구되면 자동으로 이어져요' : '복구되면 자동으로 차트를 불러와요';
-    ctx.font = '800 11.5px ' + FONT; var w1 = ctx.measureText(t1).width;
-    ctx.font = '700 8.5px ' + FONT; var w2 = ctx.measureText(t2).width;
-    var boxW = Math.min(g.plotW - 4, Math.max(w1 + 26, w2 + 18, 140));
-    ctx.fillStyle = 'rgba(9,15,30,.94)'; roundRect(ctx, bx - boxW / 2, by - 26, boxW, 42, 10); ctx.fill();
-    ctx.strokeStyle = 'rgba(232,180,62,.55)'; ctx.lineWidth = 1; roundRect(ctx, bx - boxW / 2 + 0.5, by - 25.5, boxW - 1, 41, 10); ctx.stroke();
-    ctx.fillStyle = '#ffe7b0'; ctx.textAlign = 'center'; ctx.font = '800 11.5px ' + FONT;
-    ctx.fillText(t1, bx, by - 11);
-    ctx.fillStyle = '#9aa7bd'; ctx.font = '700 8.5px ' + FONT;
-    ctx.fillText(t2, bx, by + 5);
-    ctx.restore();
-  }
+  /* v1.5.1 · '시세 재연결 중…' 차트 중앙 오버레이 — 폐지(캔들을 가리지 않음) · 상태 칩으로 대체 */
+  function drawReconnectOverlay(view, g) { /* no-op */ }
 
   function drawDrawings(view, g) {
     var ctx = view.ctx;
@@ -2377,7 +2383,7 @@
           if (dr.panning) {
             dr.moved = true;
             var barsDelta = Math.round(dx2 / g.bw);
-            view.vb.offset = clamp(dr.startOffset + barsDelta, 0, Math.max(0, view.candles.length - 15));
+            view.vb.offset = clamp(dr.startOffset + barsDelta, 0, maxOffsetOf(view));
             view.scheduleRender();
           }
           return;
@@ -2436,10 +2442,10 @@
         ev.preventDefault();
         if (!pinch) return;
         var d = tdist(ev.touches);
-        var nb = clamp(Math.round(pinch.bars0 * pinch.d0 / d), 24, 140);
+        var nb = clamp(Math.round(pinch.bars0 * pinch.d0 / d), 24, maxBarsOf(view));
         if (nb !== view.vb.bars) {
-          var maxOff = Math.max(0, view.candles.length - 15);
           view.vb.bars = nb;
+          var maxOff = maxOffsetOf(view);
           view.vb.offset = clamp(Math.round(pinch.off0 + (pinch.bars0 - nb) * (1 - pinch.f)), 0, maxOff);
           view.scheduleRender();
         }
@@ -2459,8 +2465,8 @@
     cv.addEventListener('wheel', function (ev) {
       ev.preventDefault();
       var delta = ev.deltaY > 0 ? 6 : -6;
-      view.vb.bars = clamp(view.vb.bars + delta, 24, 140);
-      view.vb.offset = clamp(view.vb.offset, 0, Math.max(0, view.candles.length - 15));
+      view.vb.bars = clamp(view.vb.bars + delta, 24, maxBarsOf(view));
+      view.vb.offset = clamp(view.vb.offset, 0, maxOffsetOf(view));
       view.scheduleRender();
     }, { passive: false });
   }
@@ -2611,6 +2617,11 @@
     /* 차트 카드 */
     '.mlp-chart{border-radius:13px;background:linear-gradient(180deg,rgba(12,19,36,.92),rgba(8,13,25,.92));border:1px solid rgba(255,255,255,.08);padding:5px 6px 4px;min-width:0;}',
     '.mlp-tfrow{display:flex;align-items:center;gap:6px;padding:0 1px 4px;}',
+    /* v1.5.1 · 상태 줄(차트 위) — 왼쪽 얇은 상태 칩(시세 재연결/장 마감) · 오른쪽 LIVE 배지(타임프레임 가림 0) */
+    '.mlp-statrow{display:flex;align-items:center;justify-content:flex-end;gap:6px;padding:0 3px 3px;min-height:15px;min-width:0;}',
+    '.mlp-stchip{flex:0 1 auto;margin-right:auto;min-width:0;display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:6px;font-size:9px;font-weight:800;letter-spacing:-.1px;color:#ffb86b;background:rgba(255,184,107,.09);border:1px solid rgba(255,184,107,.34);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+    '.mlp-stchip.calm{color:#e8b43e;background:rgba(232,180,62,.07);border-color:rgba(232,180,62,.3);}',
+    '.mlp-stchip[hidden]{display:none!important;}',
     '.mlp-tfs{display:flex;gap:4px;flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none;}',
     '.mlp-tfs::-webkit-scrollbar{display:none;}',
     '.mlp-tfs button{flex:0 0 auto;height:25px;padding:0 8px;border-radius:8px;font-size:10.5px;font-weight:800;color:#9aa7bd!important;background:rgba(255,255,255,.05)!important;border:1px solid rgba(255,255,255,.08)!important;white-space:nowrap;}',
@@ -2865,10 +2876,10 @@
       '      <div class="mlp-mkseg"><button type="button" data-mlp-mkt="KR" class="on">국장 · KR</button><button type="button" data-mlp-mkt="US">미장 · US</button></div>',
       '      <span class="mlp-mknote">현물 전용 · 레버리지 없음 (1×)</span>',
       '    </div>',
-      '    <div class="mlp-syms" id="mlpStockSyms"></div>',
       '    <div class="mlp-quote" id="mlpStockQuote"></div>',
+      '    <div class="mlp-statrow"><span class="mlp-stchip" id="mlpStockChip" hidden></span><span class="mlp-live off" id="mlpStockLive"><i></i><b>불러오는 중…</b></span></div>',
       '    <div class="mlp-chart">',
-      '      <div class="mlp-tfrow"><div class="mlp-tfs" data-mlp-tfs="stock"></div><span class="mlp-live off" id="mlpStockLive"><i></i><b>불러오는 중…</b></span></div>',
+      '      <div class="mlp-tfrow"><div class="mlp-tfs" data-mlp-tfs="stock"></div></div>',
       '      <div class="mlp-indrow"><div class="mlp-inds" data-mlp-inds="stock"></div><div class="mlp-tools" data-mlp-tools="stock"></div></div>',
       '      <div class="mlp-cvwrap"><canvas id="mlpStockCv" aria-label="주식 실시간 차트"></canvas><button type="button" class="mlp-crossbtn" id="mlpStockCrossBtn" hidden>이 가격으로 지정가</button></div>',
       '      <div class="mlp-ohlc" id="mlpStockOhlc"></div>',
@@ -2892,10 +2903,10 @@
       '  <section class="mlp-pane" id="mlpPaneCoin" hidden>',
       '    <div class="mlp-levrow"><span class="mlp-wlb">레버리지</span><div class="mlp-levchips" data-mlp-levs="coin"></div></div>',
       '    <div class="mlp-risk" id="mlpCoinRisk" hidden>⚠️ 5배 이상은 가격이 조금만 반대로 움직여도 100% 손실·강제 청산될 수 있어요!</div>',
-      '    <div class="mlp-syms" id="mlpCoinSyms"></div>',
       '    <div class="mlp-quote" id="mlpCoinQuote"></div>',
+      '    <div class="mlp-statrow"><span class="mlp-stchip" id="mlpCoinChip" hidden></span><span class="mlp-live off" id="mlpCoinLive"><i></i><b>연결 중…</b></span></div>',
       '    <div class="mlp-chart">',
-      '      <div class="mlp-tfrow"><div class="mlp-tfs" data-mlp-tfs="coin"></div><span class="mlp-live off" id="mlpCoinLive"><i></i><b>연결 중…</b></span></div>',
+      '      <div class="mlp-tfrow"><div class="mlp-tfs" data-mlp-tfs="coin"></div></div>',
       '      <div class="mlp-indrow"><div class="mlp-inds" data-mlp-inds="coin"></div><div class="mlp-tools" data-mlp-tools="coin"></div></div>',
       '      <div class="mlp-cvwrap"><canvas id="mlpCoinCv" aria-label="코인 실시간 차트"></canvas><button type="button" class="mlp-crossbtn" id="mlpCoinCrossBtn" hidden>이 가격으로 지정가</button></div>',
       '      <div class="mlp-ohlc" id="mlpCoinOhlc"></div>',
@@ -3008,7 +3019,7 @@
     els.stockCv = $('#mlpStockCv', modal); els.coinCv = $('#mlpCoinCv', modal);
     els.stockCrossBtn = $('#mlpStockCrossBtn', modal); els.coinCrossBtn = $('#mlpCoinCrossBtn', modal);
     els.stockQuote = $('#mlpStockQuote', modal); els.coinQuote = $('#mlpCoinQuote', modal);
-    els.stockSyms = $('#mlpStockSyms', modal); els.coinSyms = $('#mlpCoinSyms', modal);
+    els.stockSyms = null; els.coinSyms = null;   /* v1.5.1 · 기본 종목 가로 칩 바 제거(종목 검색으로 대체) */
     els.stockOhlc = $('#mlpStockOhlc', modal); els.coinOhlc = $('#mlpCoinOhlc', modal);
     els.stockHint = $('#mlpStockDrawHint', modal); els.coinHint = $('#mlpCoinDrawHint', modal);
     els.stockLive = $('#mlpStockLive', modal); els.coinLive = $('#mlpCoinLive', modal);
@@ -3144,6 +3155,7 @@
 
   /* ── 종목 칩/시세 헤더 ── */
   function renderStockChips() {
+    if (!els.stockSyms) return;   /* v1.5.1 · 칩 바 제거 — 🔍 종목 검색 버튼이 대신한다 */
     var list = (ui.stockMarket === 'KR' ? STOCK_KR : STOCK_US).slice();
     /* v1.3.0 · 검색으로 고른 비고정 종목은 현재 칩 바 끝에 하나 더 보여 준다 */
     var cur = SYM[ui.stockSymId];
@@ -3157,6 +3169,7 @@
     }).join('');
   }
   function renderCoinChips() {
+    if (!els.coinSyms) return;   /* v1.5.1 · 칩 바 제거 — 🔍 종목 검색 버튼이 대신한다 */
     var list = COINS.slice();
     var cur = SYM[ui.coinSymId];
     if (cur && cur.kind === 'coin' && list.indexOf(cur) < 0) list.push(cur);
@@ -3454,13 +3467,46 @@
     refreshT = setTimeout(function () { refreshT = 0; refreshAt = Date.now(); refreshLiveDOM(); }, 110);
   }
 
+  /* v1.5.1 · 국장 정규장 마감 여부(KST) — 평일 08:00 이전· 15:45 이후 · 주말 */
+  function krMarketClosedNow() {
+    var d = kstDate(Date.now()), day = d.getUTCDay(), mins = d.getUTCHours() * 60 + d.getUTCMinutes();
+    if (day === 0 || day === 6) return true;
+    return mins < 8 * 60 || mins >= 15 * 60 + 45;
+  }
+  /* v1.5.1 · 아주 얇은 1줄 상태 칩 — 중앙 오버레이 대신 차트 위 상태 줄 왼쪽에만 표시
+     · 장 마감 시간대에 캔들 갱신이 잠시 안 되면 '장 마감 · 마지막 체결 기준'으로 명확하게 */
+  function updateChartStatus(view) {
+    if (!view) return;
+    var chip = document.getElementById(view.kind === 'coin' ? 'mlpCoinChip' : 'mlpStockChip');
+    if (!chip) return;
+    var item = SYM[view.symId] || {};
+    var closed = view.kind === 'stock' && item.market === 'KR' && krMarketClosedNow();
+    var t = '', calm = false;
+    if (view.kind === 'coin' && coinStale(view.symId)) t = '📡 시세 재연결 중… ' + (view.candles.length ? '마지막 실제 시세' : '다시 시도 중');
+    else if (view.stale) {
+      if (closed) { t = '장 마감 · 마지막 체결 기준'; calm = true; }
+      else t = '📡 시세 지연 · 마지막 실제 시세';
+    } else if (view.err && !view.loading && !view.candles.length) {
+      /* 캔들이 아직 없을 때만 표시 — 캔들이 있는 일시 실패 1회는 조용히 재시도 */
+      if (closed) { t = '장 마감 · 마지막 체결 기준'; calm = true; }
+      else t = '📡 시세 재연결 중… 다시 시도 중';
+    }
+    if (!t) { chip.hidden = true; chip.textContent = ''; chip.className = 'mlp-stchip'; return; }
+    chip.hidden = false; chip.textContent = t; chip.className = 'mlp-stchip' + (calm ? ' calm' : '');
+  }
   function updateLiveBadges() {
     var sv = VIEWS.stock, cv = VIEWS.coin;
     if (els.stockLive) {
       var b = els.stockLive.querySelector('b'); var cls = 'mlp-live';
       var txt;
+      var sIt = sv && SYM[sv.symId];
+      var sClosed = krMarketClosedNow() && !(sIt && sIt.market === 'US');
       if (sv && sv.loading && !sv.candles.length) { txt = '불러오는 중…'; cls += ' off'; }
-      else if (sv && sv.stale) { txt = '📡 재연결 중…'; cls += ' warn'; }
+      else if (sv && sv.stale) {
+        if (sClosed) { txt = '장 마감 · 마지막 체결 기준'; cls += ' off'; }
+        else { txt = '📡 재연결 중…'; cls += ' warn'; }
+      }
+      else if (sv && sv.err && !sv.candles.length) { txt = sClosed ? '장 마감 · 마지막 체결 기준' : '📡 재연결 중…'; cls += sClosed ? ' off' : ' warn'; }
       else if (sv && sv.src) { txt = 'LIVE · ' + (sv.src.indexOf('Yahoo') >= 0 ? 'Yahoo' : sv.src.indexOf('네이버') >= 0 ? '네이버' : '실시간'); }
       else { txt = '대기'; cls += ' off'; }
       els.stockLive.className = cls; if (b) b.textContent = txt;
@@ -3477,6 +3523,7 @@
       else { txt2 = '실시간 대기'; cls2 += ' off'; }
       els.coinLive.className = cls2; if (b2) b2.textContent = txt2;
     }
+    updateChartStatus(sv); updateChartStatus(cv);
   }
 
   /* ── OHLC 정보줄 ── */
@@ -4832,7 +4879,7 @@
     var resetView = function (v, symId, bars) {
       if (!v) return;
       v.symId = symId; v.tf = '1m'; v.candles = []; v._ready = false; v.tool = null; v.drawings = []; v.sel = null; v.anchor = null; v.preview = null;
-      v.flags = { ma: true, bb: false, vol: true, rsi: false, macd: false }; v.vb = { bars: bars, offset: 0 }; v.indDirty = true; v.src = ''; v.demo = false; v.loading = false; v.stale = false; v.lastLoadAt = 0; v.hover = null; v.crossTip = null;
+      v.flags = { ma: true, bb: false, vol: true, rsi: false, macd: false }; v.vb = { bars: bars, offset: 0 }; v.indDirty = true; v.src = ''; v.demo = false; v.loading = false; v.stale = false; v.lastLoadAt = 0; v.hover = null; v.crossTip = null; v.failN = 0;
       v.scheduleRender();
     };
     resetView(VIEWS.stock, 'samsung', 68);
