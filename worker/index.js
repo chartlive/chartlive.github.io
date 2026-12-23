@@ -3347,6 +3347,7 @@ function stkKrShape(list, sort, tab, q, limit) {
 }
 
 /* ═══════════════════════════════════════════════════════════════
+   v1.9.36 · site 4.12.33 — 국장 장전(pre) 리포트 '전일 마감' 라벨 날짜 보정(발행 당일 → 실제 직전 거래일) · 저장된 옛 리포트도 조회 시 보정 · 투자 성향 테스트 삭제
    v1.9.34 · site 4.12.31 — /lotto 로또 6/45(동행복권 JSON 프록시 · Edge Cache · KV 0) · 국장 마감 리포트 15:50 · 매크로 발행 시각 통일 · 한강 수온 0.0℃ 결측 처리 · stocks/kr 시장값 KOSPI/KOSDAQ 정규화
    v1.9.33 · site 4.12.30 — 일별 거래대금(KRX+NXT) /turnover/daily · KIS 일별 매매동향 행에 거래대금(tv=acml_tr_pbmn) 포함 · NXT 일별 기록 여러 날(nxtDailyList)
    v1.9.32 · site 4.12.29 — 장중 리포트 국내 반도체 현재가 매핑 수정 · 리포트 스냅샷 '실시간' 문구 제거 · 미국 전일 종가 날짜(뉴욕 날짜) 수정
@@ -4884,7 +4885,7 @@ function usMarketPhase(ny) {
 /* v1.9.18 · 예측·전망·전략 질문(내일 장 어때?·앞으로 오를까?·사도 돼?·물타기 언제?)에
    "예측할 수 없습니다"로 도망치지 않고 결정형 시나리오로 답하도록 프롬프트 전면 개편.
    동시에 일반 상식·공부·코딩·글쓰기·일상 잡담까지 "무엇이든" 유능하게 답하는 모드 추가. */
-const AI_PROMPT_VER = '1.9.35';
+const AI_PROMPT_VER = '1.9.36';
 /* 질문이 예측·전망·전략 질문인지 가볍게 판별해 유저 메시지 끝에 모드 힌트를 붙인다(작은 모델 보강용). */
 function aiIsForecastQ(q) {
   const s = String(q || '');
@@ -6212,9 +6213,23 @@ async function rptCollect(env, type, ymd) {
     if (x.ext) rptAttachBasis(x.ext, (x.ext.type === 'pre' ? RPT_B.pre() : RPT_B.post()), rptKstLabel(x.ext.t, nowMs));
   }
   const krPhase = marketPhase();
+  /* v1.9.36 · 국내 '전일 마감' 라벨의 기준 거래일 — 장전·휴장에는 네이버 localTradedAt 이 오늘 스냅샷 시각(08:25 등)이라
+     그대로 쓰면 '전일 마감 12.23'처럼 발행 당일이 찍혔다. 실제 직전 거래일(수급 확정일 → 직전 평일)을 쓴다. */
+  const krPrevYmd = (() => {
+    const ddC = rptCompact(ymd);
+    const fk = flow.kospi && String(flow.kospi.date || '');
+    const fq = flow.kosdaq && String(flow.kosdaq.date || '');
+    if (/^\d{8}$/.test(fk) && fk < ddC) return fk;
+    if (/^\d{8}$/.test(fq) && fq < ddC) return fq;
+    return krxExpectedDate();
+  })();
+  const krPrevMd = krPrevYmd.slice(4, 6) + '.' + krPrevYmd.slice(6, 8);
   for (const o of [kospi, kosdaq, samsung, skhynix]) if (o) {
     const kb = rptKrBasis(krPhase);
-    rptAttachBasis(o, kb, kb.kind === 'live' ? rptKstLabel(o.atMs, nowMs) : rptDateMD(o.atMs, false));
+    /* 장전·휴장(전일 마감)은 직전 거래일 날짜, 장중은 시각, 장 마감 후(정규장 마감)는 오늘 날짜 */
+    const ktl = kb.kind === 'live' ? rptKstLabel(o.atMs, nowMs)
+      : (krPhase === 'closed' ? rptDateMD(o.atMs, false) : krPrevMd);
+    rptAttachBasis(o, kb, ktl);
   }
   for (const o of [fx, us10y, wti, dxy]) if (o) {
     const mb = rptMacroBasis(o.t, nowMs);
@@ -6430,6 +6445,31 @@ function rptFutBasis(night, nowMs) {
 /* 선물추종 (CFD)(인베스팅닷컴) — 30분 내 시세면 선물추종 (CFD) */
 function rptCfdBasis(tMs, nowMs) { return (tMs > 0 && nowMs - tMs <= 30 * 60e3) ? RPT_B.cfdLive() : RPT_B.cfdClose(); }
 function rptAttachBasis(o, b, tLabel) { if (o && b) { o.basis = b.basis; o.blong = b.blong; o.bkind = b.kind; o.tLabel = tLabel || ''; } return o; }
+/* v1.9.36 · 국장 장전(pre) 리포트의 '전일 마감' 라벨 날짜 — 이미 KV 에 저장된 리포트(발행 당일이 찍힌 것)도
+   조회할 때 직전 거래일로 고친다. 우선순위: 수급 확정일(facts.flow) → 직전 평일. */
+function rptPrePrevMd(rep) {
+  const dd = String((rep && rep.date) || '').replace(/-/g, '');
+  if (!/^\d{8}$/.test(dd)) return '';
+  const f = rep.facts || {};
+  const fk = String((f.flow && f.flow.kospi && f.flow.kospi.date) || '');
+  const fq = String((f.flow && f.flow.kosdaq && f.flow.kosdaq.date) || '');
+  let ymd = '';
+  if (/^\d{8}$/.test(fk) && fk < dd) ymd = fk;
+  else if (/^\d{8}$/.test(fq) && fq < dd) ymd = fq;
+  else ymd = krxPrevWeekday(dd);
+  return ymd.slice(4, 6) + '.' + ymd.slice(6, 8);
+}
+function rptFixPrePrevLabel(rep) {
+  if (!rep || rep.type !== 'pre') return rep;
+  const same = String(rep.date || '').slice(5).replace('-', '.');
+  const md = rptPrePrevMd(rep);
+  if (!md || md === same) return rep;
+  const hit = (o) => o && o.basis === '전일 마감' && o.tLabel === same;
+  if (Array.isArray(rep.metrics)) rep.metrics.forEach((m) => { if (hit(m)) m.tLabel = md; });
+  if (rep.facts) ['kospi', 'kosdaq', 'samsung', 'skhynix'].forEach((k) => { if (hit(rep.facts[k])) rep.facts[k].tLabel = md; });
+  if (typeof rep.shareText === 'string') rep.shareText = rep.shareText.split('전일 종가 ' + same).join('전일 종가 ' + md);
+  return rep;
+}
 
 /* ── 지표 칩 (UI 상단 그리드용) — v4.8.5 · 타임(시장)별 우선순위로 정렬 ── */
 function rptMetrics(f) {
@@ -7237,7 +7277,12 @@ async function rptLiveSnapshot(env) {
   }
   const lPhase = marketPhase();
   const kospiF = idx('KOSPI', '코스피'), kosdaqF = idx('KOSDAQ', '코스닥');
-  for (const o of [kospiF, kosdaqF]) if (o) { const kb = rptKrBasis(lPhase); rptAttachBasis(o, kb, kb.kind === 'live' ? rptKstLabel(o.atMs, lnow) : rptDateMD(o.atMs, false)); }
+  /* v1.9.36 · 장전·휴장의 '전일 마감' 날짜 — 네이버 localTradedAt(오늘 스냅샷 시각) 대신 직전 평일 거래일 */
+  const lPrevMd = (() => { const y = krxExpectedDate(); return y.slice(4, 6) + '.' + y.slice(6, 8); })();
+  for (const o of [kospiF, kosdaqF]) if (o) {
+    const kb = rptKrBasis(lPhase);
+    rptAttachBasis(o, kb, kb.kind === 'live' ? rptKstLabel(o.atMs, lnow) : (lPhase === 'closed' ? rptDateMD(o.atMs, false) : lPrevMd));
+  }
   const fxF = fxQ ? { v: fxQ.p, c: fxQ.c, pc: fxQ.pc, t: fxQ.t || 0 } : null;
   const u10F = u10 ? { v: u10.p, c: u10.c, pc: u10.pc, t: u10.t || 0 } : null;
   const dxyF = dxyQ ? { v: dxyQ.p, c: dxyQ.c, pc: dxyQ.pc, t: dxyQ.t || 0 } : null;
@@ -7284,7 +7329,7 @@ async function reportDaily(env, qType, qDate, refresh, dry) {
   if (typeIn === 'latest') {
     if (!refresh && !dry) {
       const l = await rptLatestReport(env);
-      if (l) return { ok: true, type: l.type, date: l.date, resolved: 'latest', cached: true, tookMs: 0, recent, report: l, shareText: l.shareText };
+      if (l) { rptFixPrePrevLabel(l); return { ok: true, type: l.type, date: l.date, resolved: 'latest', cached: true, tookMs: 0, recent, report: l, shareText: l.shareText }; }
     }
     const g = rptGuessSlot();
     const out = await rptGetOrCreate(env, g.type, g.ymd, { refresh: true, source: 'latest', dry: !!dry });
@@ -7301,7 +7346,7 @@ async function reportDaily(env, qType, qDate, refresh, dry) {
     const dash = rptDash(wantDate);
     if (!refresh && !dry) {
       const hit = await rptKVGet(env, `daily_report:${dash}:${type}`);
-      if (hit && hit.ok) return { ok: true, type, date: dash, resolved: 'date', cached: true, tookMs: 0, recent, report: hit, shareText: hit.shareText };
+      if (hit && hit.ok) { rptFixPrePrevLabel(hit); return { ok: true, type, date: dash, resolved: 'date', cached: true, tookMs: 0, recent, report: hit, shareText: hit.shareText }; }
       return { ok: false, error: 'no report for date', type, date: dash, recent, report: null, status: 404 };
     }
     const out = await rptGetOrCreate(env, type, dash, { refresh: !!refresh, source: 'explicit', dry: !!dry });
@@ -7313,6 +7358,7 @@ async function reportDaily(env, qType, qDate, refresh, dry) {
   if (!refresh && !dry) {
     const latest = await rptKVGet(env, `daily_report:latest:${type}`);
     if (latest && latest.ok) {
+      rptFixPrePrevLabel(latest);
       return {
         ok: true, type, date: latest.date, resolved: 'latest-type', cached: true, pending: slot.pending, tookMs: 0, recent,
         report: latest, shareText: latest.shareText,
@@ -8551,7 +8597,7 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders() });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.9.35', site: '4.12.32', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.9.36', site: '4.12.33', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           kv: !!env.KIS_KV, ai: !!env.AI, aiModel: AI_OK_MODEL || '', aiPromptVer: AI_PROMPT_VER, gemini: geminiKeys(env).length, plazaAdmin: !!env.PLAZA_ADMIN_PIN,
           feats: ['hangang', 'lotto', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'ranking/us', 'sectors/kr', 'sectors/us', 'heatmap/kr', 'heatmap/us', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'translate', 'ai/chat', 'ai/search', 'weather/kr', 'share', 'report/daily', 'report/live', 'report/list', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'investing/calendar', 'investing/futures', 'investing/candles', 'kis/trend/market', 'nxt/market', 'turnover/daily', 'krx/close', 'short/root'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
@@ -9615,7 +9661,7 @@ export default {
           const got = await aiChat(env, query, lang, body.contextData, hist, searchQ);
           AI_CACHE.set(key, { t: Date.now(), text: got.text, model: got.model, news: got.news || [] });
           if (AI_CACHE.size > 200) AI_CACHE.delete(AI_CACHE.keys().next().value);
-          return jbody({ ok: true, text: got.text, model: got.model, news: got.news || [], ms: Date.now() - t0, lang, pv: AI_PROMPT_VER, aiVersion: '1.9.35', siteVersion: '4.12.32', noCache: '1' }, 200, { 'cache-control': 'no-store' });
+          return jbody({ ok: true, text: got.text, model: got.model, news: got.news || [], ms: Date.now() - t0, lang, pv: AI_PROMPT_VER, aiVersion: '1.9.36', siteVersion: '4.12.33', noCache: '1' }, 200, { 'cache-control': 'no-store' });
         } catch (e) {
           const em = String((e && e.message) || e);
           const code = /429|RESOURCE_EXHAUSTED/i.test(em) ? 'rate' : (/abort|timeout|timed out/i.test(em) ? 'timeout' : 'ai');

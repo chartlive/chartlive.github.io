@@ -9,7 +9,7 @@
    ══════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '4.12.32';
+  var VERSION = '4.12.33';
   var ICO = function (n, c, s) { return window.__ML_SVG ? window.__ML_SVG(n, c, s) : ''; };
   var WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
   var DEEPLINK = 'https://marketlive.kr/?nav=report';
@@ -69,6 +69,17 @@
       .replace(/CFD\s*방향/g, '선물추종 (CFD) 방향')
       .replace(/CFD\s*봉/g, '선물추종 (CFD) 봉');
   }
+  /* v4.12.33 · 국장 장전(pre) 리포트 '전일 마감' 라벨 날짜 보정 — 발행 당시 당일(12.23)이 찍힌 옛 저장 리포트도
+     실제 직전 거래일(12.22)로 보이게. 우선순위: 수급 확정일(facts.flow) → 직전 평일. */
+  function prevCloseMdOf(rep) {
+    var dd = String((rep && rep.date) || '').replace(/-/g, '');
+    if (!/^\d{8}$/.test(dd)) return '';
+    var f = (rep && rep.facts) || {};
+    var fk = String((f.flow && f.flow.kospi && f.flow.kospi.date) || '');
+    var fq = String((f.flow && f.flow.kosdaq && f.flow.kosdaq.date) || '');
+    var ymd = (/^\d{8}$/.test(fk) && fk < dd) ? fk : ((/^\d{8}$/.test(fq) && fq < dd) ? fq : String(rptPrevWeekdayYmd(+dd)));
+    return ymd.slice(4, 6) + '.' + ymd.slice(6, 8);
+  }
   /* KV 에 이미 저장된 옛 리포트(14일)도 화면·공유 문구에서 새 표기로 보이게 — 렌더 직전 문자열만 바꾼다 */
   function normalizeReport(rep) {
     if (!rep || typeof rep !== 'object') return rep;
@@ -81,6 +92,17 @@
     if (rep.title) rep.title = f(rep.title);
     if (rep.shareText) rep.shareText = f(rep.shareText);
     if (Array.isArray(rep.headlines)) rep.headlines.forEach(function (h) { if (h && h.title) h.title = f(h.title); });
+    /* v4.12.33 · 국장 장전(pre)의 '전일 마감' 라벨 — 발행 당일이 찍힌 옛 리포트를 실제 직전 거래일로 보정 */
+    if (rep.type === 'pre') {
+      var sameMd = String(rep.date || '').slice(5).replace('-', '.');
+      var pmd = prevCloseMdOf(rep);
+      if (pmd && pmd !== sameMd) {
+        var fixPrev = function (o) { if (o && o.basis === '전일 마감' && o.tLabel === sameMd) o.tLabel = pmd; };
+        if (Array.isArray(rep.metrics)) rep.metrics.forEach(fixPrev);
+        if (rep.facts) ['kospi', 'kosdaq', 'samsung', 'skhynix'].forEach(function (k) { fixPrev(rep.facts[k]); });
+        if (typeof rep.shareText === 'string') rep.shareText = rep.shareText.split('전일 종가 ' + sameMd).join('전일 종가 ' + pmd);
+      }
+    }
     return rep;
   }
   function hmOfIso(iso) {

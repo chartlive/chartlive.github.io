@@ -486,17 +486,16 @@
    ══════════════════════════════════════════════════════════════════════ */
 .w480-plaza{ gap:10px; }
 /* ══════════════════════════════════════════════════════════════════════
-   v4.12.26 · 🎮 개미놀이터 미니게임 2종 — 🍀 오늘의 투자 명언 뽑기 · 🧠 K-개미 투자 성향 테스트
+   v4.12.26 · 🎮 개미놀이터 미니게임 — 🍀 오늘의 투자 명언 뽑기 · 🎱 로또 번호 뽑기 (v4.12.33 성향 테스트 삭제 · 2열 균형)
    ══════════════════════════════════════════════════════════════════════ */
-.w480-mg-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:10px; }
-.w480-mg-item{ display:flex; align-items:center; gap:8px; min-width:0; text-align:left; padding:10px 9px; border-radius:12px; background:linear-gradient(135deg, color-mix(in srgb, var(--w480-accent) 11%, var(--w480-card2)), var(--w480-card2)); border:1px solid color-mix(in srgb, var(--w480-accent) 32%, var(--w480-line)); min-height:64px; }
+.w480-mg-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:10px; align-items:stretch; }
+.w480-mg-item{ display:flex; align-items:center; gap:8px; min-width:0; text-align:left; padding:10px 9px; border-radius:12px; background:linear-gradient(135deg, color-mix(in srgb, var(--w480-accent) 11%, var(--w480-card2)), var(--w480-card2)); border:1px solid color-mix(in srgb, var(--w480-accent) 32%, var(--w480-line)); min-height:64px; height:100%; }
 .w480-mg-item:active{ transform:scale(.985); }
 .w480-mg-ic{ flex:0 0 auto; width:34px; height:34px; border-radius:10px; display:grid; place-items:center; font-size:19px; line-height:1; background:var(--w480-card); border:1px solid var(--w480-line); }
 .w480-mg-tx{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:1px; }
 .w480-mg-tx b{ font-size:11.5px; font-weight:850; letter-spacing:-.35px; color:var(--w480-tx); line-height:1.25; word-break:keep-all; }
 .w480-mg-tx small{ font-size:9px; font-weight:700; color:var(--w480-tx3); line-height:1.3; word-break:keep-all; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
 .w480-mg-go{ flex:0 0 auto; font-size:15px; font-weight:800; color:var(--w480-accent); line-height:1; }
-.w480-mg-item.wide{ grid-column:1 / -1; }   /* v4.12.31 · 🎱 로또 번호 뽑기 카드 — 한 줄 전체 */
 @media (max-width:360px){ .w480-mg-ic{ width:28px; height:28px; font-size:16px; } .w480-mg-tx b{ font-size:10.5px; } }
 
 /* 🔥 실시간 한줄 대나무숲 */

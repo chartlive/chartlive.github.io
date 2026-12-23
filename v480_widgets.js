@@ -82,7 +82,7 @@ window.__ML_SVG = function (name, cls, size) {
 (function () {
   'use strict';
 
-  const VERSION = '4.12.32';
+  const VERSION = '4.12.33';
   const ICO = (n, c, s) => window.__ML_SVG(n, c, s);
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
@@ -1054,16 +1054,14 @@ window.__ML_SVG = function (name, cls, size) {
     saySend: ['보내기', 'Send', '发送', '送信'],
     sayQuickAria: ['1초 리액션', '1-tap reactions', '一键快捷反应', '1タップリアクション'],
     miniGame: ['미니게임', 'Minigame', '小游戏', 'ミニゲーム'],
-    /* v4.12.26 · 🎮 개미놀이터 미니게임 2종 — 🍀 오늘의 투자 명언 뽑기(TCG) · 🧠 K-개미 투자 성향 테스트 */
+    /* v4.12.26 · 🎮 개미놀이터 미니게임 — 🍀 오늘의 투자 명언 뽑기(TCG) · 🎱 로또 번호 뽑기 (v4.12.33 🧠 투자 성향 테스트 삭제) */
     mgTitle: ['개미놀이터 미니게임', 'Ant Arcade minigames', '蚂蚁乐园小游戏', 'アリ遊園地ミニゲーム'],
-    mgSub: ['오늘의 투자 명언 뽑기 · K-개미 투자 성향 테스트 · 로또 번호 뽑기', 'Daily investing quote draw · K-Ant investor type test · Lotto number draw', '今日投资名言抽卡 · K-蚂蚁投资性格测试 · 彩票号码抽取', '今日の投資格言ガチャ・K-アリ投資タイプ診断・ロト番号抽選'],
+    mgSub: ['오늘의 투자 명언 뽑기 · 로또 번호 뽑기', 'Daily investing quote draw · Lotto number draw', '今日投资名言抽卡 · 彩票号码抽取', '今日の投資格言ガチャ・ロト番号抽選'],
     mgQuoteTtl: ['오늘의 투자 명언 뽑기', 'Daily investing quote draw', '今日投资名言抽卡', '今日の投資格言ガチャ'],
     mgQuoteSub: ['포켓몬 TCG 3등급 카드 · 하루 1회 무료 뽑기', 'Pokémon TCG-style 3 grades · 1 free draw a day', '宝可梦TCG三档卡 · 每日免费抽1次', 'ポケモンTCG風3段階カード・1日1回無料'],
-    mgMbtiTtl: ['K-개미 투자 성향 테스트', 'K-Ant investor type test', 'K-蚂蚁投资性格测试', 'K-アリ投資タイプ診断'],
-    mgMbtiSub: ['8문항 · 8가지 성향 · 결과 카드 공유', '8 questions · 8 types · share your card', '8题 · 8种类型 · 分享结果卡', '8問・8タイプ・結果カード共有'],
     /* v4.12.31 · 🎱 로또 번호 뽑기 — ml_lotto_game.js 모듈 연동 */
     mgLottoTtl: ['로또 번호 뽑기', 'Lotto number draw', '彩票号码抽取', 'ロト番号抽選'],
-    mgLottoSub: ['🎱 실사 추첨기 · 지난 회차·배출점·통계', '🎱 Draw machine · past rounds · stores · stats', '🎱 抽奖机 · 往期·销售点·统计', '🎱 抽選機・過去回・販売店・統計'],
+    mgLottoSub: ['실사 추첨기 · 지난 회차·배출점·통계', 'Draw machine · past rounds · stores · stats', '抽奖机 · 往期·销售点·统计', '抽選機・過去回・販売店・統計'],
     mgLoadFail: ['게임을 불러오는 중이에요. 잠시 후 다시 눌러 주세요', 'Loading the game — please tap again in a moment', '正在加载游戏，请稍后再点一次', 'ゲームを読み込み中です。少し後にもう一度押してください'],
     sayGaja: ['🚀 가즈아!', '🚀 To the moon!', '🚀 冲啊！', '🚀 いけー！'],
     sayHelp: ['😭 살려줘', '😭 Save me', '😭 救命', '😭 助けて'],
@@ -5385,11 +5383,14 @@ window.__ML_SVG = function (name, cls, size) {
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.12.32';
+  const NOTICE_LATEST = '4.12.33';
   const NOTICE_LS = 'ml.noticeReadVer';
   /* v4.12.23 · 📢 공지사항 대정비(사용자 요청) — 사소한 수정·개발 용어는 다 빼고,
      일반 이용자가 체감하는 굵직한 소식 5건만 짧고 쉽게 4개국어 [한국어, English, 中文, 日本語] */
   const NOTICES = [
+    { ver: "v4.12.33", date: "2026.12.23", t: ["🛠️ 리포트 '전일 마감' 날짜 표기 수정 · 🎮 미니게임 정리", "🛠️ Report previous-close date fix · 🎮 Minigames tidied", "🛠️ 修正报告“前一交易日”日期标注 · 🎮 小游戏整顿", "🛠️ レポート「前日終値」の日付表記を修正・🎮 ミニゲーム整理"], it: [
+      ["국장 장전 리포트에서 코스피·코스닥·삼성전자·SK하이닉스의 '전일 마감' 날짜가 발행 당일로 보이던 문제를 고쳤어요. 이제 실제 직전 거래일(예: 12.22)이 표시돼요. 개미놀이터 미니게임은 오늘의 투자 명언 뽑기와 로또 번호 뽑기 두 가지로 깔끔하게 정리했어요.", "Fixed the Korean pre-market report showing the publish date for the previous close of KOSPI, KOSDAQ, Samsung Electronics and SK hynix — it now shows the actual last trading day (e.g. 12.22). The Ant Arcade minigames are now tidied into two cards: the daily investing quote draw and the lotto number draw.", "修正了韩国盘前报告中 KOSPI·KOSDAQ·三星电子·SK海力士的“前一交易日”日期显示为发布当日的问题，现在会显示实际上一交易日（如 12.22）。蚂蚁乐园小游戏整理为“投资名言抽卡”和“彩票号码抽取”两张卡片。", "韓国市場の寄り前レポートで、KOSPI・KOSDAQ・サムスン電子・SKハイニックスの「前日終値」の日付が発行当日と表示されていた問題を修正しました。これからは実際の直前取引日（例：12.22）が表示されます。アリ遊園地のミニゲームは投資格言ガチャとロト番号抽選の2つに整理しました。"]
+    ] },
     { ver: "v4.12.32", date: "2026.12.23", t: ["🛠️ 최신 리포트 바로 노출 · 🗺️ 히트맵 종목명 · 🎱 로또 기본 보너스 제외 · 💬 '선물추종 (CFD)' 표기", "🛠️ Latest report fix · 🗺️ Heatmap names · 🎱 Lotto bonus off by default · 💬 Clearer CFD wording", "🛠️ 最新报告即时显示 · 🗺️ 热力图股票名 · 🎱 乐透默认不含特别号 · 💬 更易懂的 CFD 表述", "🛠️ 最新レポートを即表示・🗺️ ヒートマップ銘柄名・🎱 ロトはボーナス球デフォルト除外・💬 わかりやすい CFD 表記"], it: [
       ["미장 장전처럼 새 리포트가 발행돼도 '최신'에 바로 안 보이던 문제를 고쳤어요. 이제 어느 타임이든 방금 발행된 리포트가 홈과 리포트 창에 바로 나와요. 히트맵의 작은 타일에도 종목 이름이 더 많이 보이게 다듬었고, 로또 번호 뽑기는 처음에 보너스 공을 빼고 뽑아요(버튼으로 켜면 기억해요). 리포트·지표의 'CFD'는 한눈에 이해되도록 '선물추종 (CFD)'로 표기했어요.", "Fixed newly published reports (such as the US pre-market report) not showing as the latest. Now any report appears on Home and in the report window as soon as it is published. More heatmap tiles show the stock name, the lotto draw excludes the bonus ball by default (remembered when toggled on), and CFD is now labelled 'futures-tracking (CFD)' for easier reading.", "修复了新发布的报告（如美股盘前）不能立即显示为最新报告的问题。现在任何一档报告发布后都会立即出现在首页和报告窗口中。热力图的小方块也显示更多股票名称；彩票抽号默认不含特别号（开启后会记住）；报告中把CFD标为“期货追踪 (CFD)”，更方便理解。", "米国プレマーケットなど新しいレポートが発行されても「最新」に表示されなかった問題を修正しました。どの時間帯でも発行直後のレポートがホームとレポート画面にすぐ表示されます。ヒートマップの小さいタイルにも銘柄名がより多く表示され、ロト番号抽選は最初ボーナス球を除いて抽選します（ボタンでONにすると記憶）。レポートのCFDは「先物追従 (CFD)」と表記しました。"]
     ] },
@@ -25440,8 +25441,9 @@ window.__ML_SVG = function (name, cls, size) {
     };
   }
 
-  /* ══ v4.12.26 · 🎮 개미놀이터 미니게임 2종 — 🍀 오늘의 투자 명언 뽑기(TCG) · 🧠 K-개미 투자 성향 테스트 ══
-     두 모듈(ml_quote_game.js · ml_invest_mbti.js)은 독립 파일로 로드된다 — 공개 함수 window.openQuoteGame / window.openInvestMbti 호출 */
+  /* ══ v4.12.26 · 🎮 개미놀이터 미니게임 — 🍀 오늘의 투자 명언 뽑기(TCG) · 🎱 로또 번호 뽑기 ══
+     두 모듈(ml_quote_game.js · ml_lotto_game.js)은 독립 파일로 로드된다 — 공개 함수 window.openQuoteGame / window.openLottoGame 호출
+     v4.12.33 · 🧠 K-개미 투자 성향 테스트 삭제(사용자 지시) — 남은 2장은 2열 균형 그리드 */
   function mountMiniGames(container, ctx) {
     if (ctx) setCtx(ctx);
     syncLang();
@@ -25458,24 +25460,15 @@ window.__ML_SVG = function (name, cls, size) {
           <span class="w480-mg-tx"><b>${esc(T('mgQuoteTtl'))}</b><small>${esc(T('mgQuoteSub'))}</small></span>
           <span class="w480-mg-go" aria-hidden="true">›</span>
         </button>
-        <button type="button" class="w480-mg-item" id="mgMbtiBtn" data-mg="mbti">
-          <span class="w480-mg-ic" aria-hidden="true">🧠</span>
-          <span class="w480-mg-tx"><b>${esc(T('mgMbtiTtl'))}</b><small>${esc(T('mgMbtiSub'))}</small></span>
-          <span class="w480-mg-go" aria-hidden="true">›</span>
-        </button>
-        <button type="button" class="w480-mg-item wide" id="mgLottoBtn" data-mg="lotto">
+        <button type="button" class="w480-mg-item" id="mgLottoBtn" data-mg="lotto">
           <span class="w480-mg-ic" aria-hidden="true">🎱</span>
           <span class="w480-mg-tx"><b>${esc(T('mgLottoTtl'))}</b><small>${esc(T('mgLottoSub'))}</small></span>
           <span class="w480-mg-go" aria-hidden="true">›</span>
         </button>
       </div>`;
-    const qBtn = root.querySelector('#mgQuoteBtn'), mBtn = root.querySelector('#mgMbtiBtn'), lBtn = root.querySelector('#mgLottoBtn');
+    const qBtn = root.querySelector('#mgQuoteBtn'), lBtn = root.querySelector('#mgLottoBtn');
     if (qBtn) qBtn.addEventListener('click', () => {
       if (typeof window.openQuoteGame === 'function') window.openQuoteGame();
-      else { try { toast(T('mgLoadFail')); } catch (_) {} }
-    });
-    if (mBtn) mBtn.addEventListener('click', () => {
-      if (typeof window.openInvestMbti === 'function') window.openInvestMbti();
       else { try { toast(T('mgLoadFail')); } catch (_) {} }
     });
     /* v4.12.31 · 🎱 로또 번호 뽑기 — ml_lotto_game.js 모듈 모달 열기 */
@@ -25489,7 +25482,7 @@ window.__ML_SVG = function (name, cls, size) {
 
   /* 🎡 개미 놀이터 묶음 — v4.9.3b: 대나무숲 UI 제거 · ⛪ 기도예배당(기도공간)을 맨 위 메인으로 → 뇌동 브레이크 → 사주 투자운
      v4.9.5c · 📜 오늘의 말씀 뽑기는 독립 카드에서 ⛪ 예배당 공간 안으로 이동(mountWorld 안에서 마운트)
-     v4.12.26 · 🎮 미니게임 2종(투자 명언 뽑기 · K-개미 투자 성향 테스트)을 맨 위에 추가 */
+     v4.12.26 · 🎮 미니게임(투자 명언 뽑기 · 로또 번호 뽑기)을 맨 위에 추가 (v4.12.33 투자 성향 테스트 삭제) */
   function mountPlaza(container, ctx) {
     if (ctx) setCtx(ctx);
     dropExtraCalCard();
