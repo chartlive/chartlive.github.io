@@ -66,6 +66,9 @@
 ![v4.12.41 라이브 — 테마 상세 모달: 구성 종목 전체 + 현재가·등락률·거래대금 + 편입 사유 1~2줄 (원자력발전소 해체 15종목)](screenshots/v41241-live-theme-stocks.png)
 ![v4.12.41 라이브 — 🎅 크리스마스 산타룩 로또 MC 루나 (로또 번호 뽑기 모달 · 390×844)](screenshots/v41241-live-lotto-santa.png)
 ![v4.12.41 라이브 — 🖥️ PC 1280×800 상단 탭 이름 통일 '모의투자 · 개미놀이터' (1줄)](screenshots/v41241-live-pc-nav.png)
+![v4.12.41 라이브 — 📉 공매도 상위 30: 게이지 절대 스케일(0~100%) · 3단 색 · 범례 · 정렬 3종(대금순 기본)](screenshots/v41241-live-short-tab.png)
+![v4.12.41 라이브 — 📷 캡처 버튼 보강: 홈 공매도 TOP 5 · 공매도 상위 30 · 수급주체별 상위 · 종목 공매도 현황 · 테마 목록 · 테마/섹터 관련주 모달 → 1080px 공유 카드](screenshots/v41241-live-cap-short-tab.png)
+![v4.12.41 라이브 — ⛶ 테마 관련주 모달 전체화면 (PC 1280×800)](screenshots/v41241-live-pc-fs-modal.png)
 
 ## v4.12.41 🔥 네이버 테마 264개 · 카테고리 7분류 · 편입 사유 (2026-12-23 · 워커 v1.10.3)
 
@@ -93,7 +96,19 @@
 - **⑤ 🖥️ PC 상단 탭 이름 통일 — `개미놀이터` → `모의투자 · 개미놀이터` (사용자 추가 지시 14:15)**
   - `index.html` `#pcNav [data-nav=extra]`: 넓은 PC(≥1200px)에선 **1줄 `모의투자 · 개미놀이터`**(1280×800 버튼 167×38px), 좁은 PC(1024~1199px)에선 모바일처럼 **2줄 중앙 정렬**(`모의투자`/`개미놀이터`) 폴백 — 줄바꿈·높이 어긋남 0px(버튼 6개 모두 top 10 · 38px, 머리글 58px, 가로 넘침 0), 1024px 실측 2줄 중앙 정렬 확인
   - `i18n-data.js` 4개국어 `모의투자 · 개미놀이터` → `Paper trading · Playground` / `模拟投资 · 散户游乐场` / `模擬投資・個人投資家の広場` · JSON-LD 사이트 내비 이름도 갱신 · `v41241-live-pc-nav.png`
-- **버전 4.12.41** — `app.js v4.12.41`(+도움말 섹터 강도에 테마 안내) · `v480_widgets 4.12.41`(+공지 4개국어) · `v483_report 4.12.41` · `ml_lotto_game.js`(`?v=4.12.41b` · 산타룩 에셋 `?v=4.12.41`) · `i18n-data.js` · `styles.css` · 워커 **v1.10.3** · `sw ml-v4.12.41`(+`./ml_nickname.js?v=4.12.41b`) · HTML/manifest `?v=4.12.41` · README. **검수** `tests/verify_v41241.py` — 로컬 **PASS 68 · FAIL 0** · 라이브 **PASS 72 · FAIL 0**
+- **⑥ 📷 캡처 버튼 누락분 보강 (사용자 지시 14:22 · 14:24 "공매도는 왜 캡쳐안되냐" · 14:29)**
+  - 누락 6곳에 기존 다크/골드 통일 **1080px 공유 카드(marketlive.kr 푸터)** + 📷 캡처 버튼 추가 · 이미 있던 곳(업종·테마 캡처, 전체 섹터 모달, 홈 미니 캡처 등)은 유지
+  - `app.js` 새 캡처 카드 4종: `capShortHomeImage`(홈 📉 공매도 TOP 5 · `[data-minicap="short"]`) · `capShortTabImage`(시장 공매도 상위 30 · `[data-trcap="shortTab"]`) · `capFlowTabImage`(수급주체별 상위 · `[data-trcap="flowTab"]`) · `capStockShortImage`(종목 상세 📉 공매도 현황 · `[data-trcap="stockShort"]`, 10일 막대+5일 표) · 공용 위임 `bindTrCapBtns()`
+  - `v480_widgets.js` 새 카드 2종: `themeListCardCanvas`(🔥 테마 목록 — 테마 모드에서 숨겨 뒀던 `#ssCapBtn` 유지·연결) · `stocksCardCanvas`(🔥 테마 관련주 = **편입 사유 1줄** 포함 / 🏭 섹터 관련주) → `openThemeStocks` 헤더 `w480-thx-cap` · `openSectorStocks` 헤더 `w480-ssx-cap`
+  - 말줄임은 `capEllipsis`(고정 크기 + `…`)로 처리해 편입 사유가 거래대금과 겹치지 않음 · 검수 실측: 6곳 모두 클릭 → `#capModal` + `data:image/png`(1050/1080px) · JS 예외 0
+- **⑦ 📉 공매도 상위 30 게이지 절대 스케일 · 3단 색 · 정렬 3종 (사용자 지시 14:29)**
+  - 게이지 바 = `width: Math.min(100, Math.max(0, rlim))%` **총 거래량 대비 절대 스케일** (예: 한미반도체 29.6% → 막대 29.6% · 나머지 어두운 트랙) — 최대값 기준 상대 스케일 착시 제거
+  - 색: `<10%` 연한 블루(`#6cc4ff`) · `10~20%` 골드(`#f5c451`) · `20%↑` 빨강(`#ff5d6c`) — 막대·비중 숫자 동일 색 · 범례 `10% 미만 / 10~20% / 20%↑ · 막대 = 총 거래량 대비 공매도 비중(0~100%)` · 막대 aria-label
+  - 정렬 3종 **대금순(기본) · 비중순 · 거래량순** — `SHORT.sort = 'amt'` 기본 · `shortSortedRows()` 3종 · 홈 카드도 같은 정렬 반영(날짜 옆 `· 대금순`) · 캡처 카드 `capShortTabImage`도 절대 스케일·3단 색·정렬 라벨
+- **⑧ ⛶ 전체화면 토글 — 테마 관련주 전체 모달 · 섹터 관련주 전체 모달 (사용자 지시 14:23)**
+  - `modalFsToggle()` 슬림 헤더 버튼 `w480-fsbtn` (PC 561px↑ 노출 · 모바일은 이미 전체 높이라 숨김) · `.w480-rk100-wrap.fs .w480-modal` = 100vw×100dvh (1280×800 실측 mx/my 0 · 넘침 0) · `aria-pressed` + 아이콘 full↔close
+  - 뒤로가기 규칙 유지: `closeTopOverlay()` — 전체화면이면 먼저 해제(1번) → 다시 뒤로가기면 닫힘(2번) · 종목 상세(PC 1080×92dvh 2단)·홈 카드·설정 등 불필요한 곳엔 넣지 않음
+- **버전 4.12.41** — `app.js v4.12.41`(+공매도 캡처 4종·게이지 절대 스케일·정렬 3종) · `v480_widgets 4.12.41`(+테마/섹터 캡처 카드·⛶ 전체화면·공지 4개국어) · `v480_widgets.css` · `v483_report 4.12.41` · `ml_lotto_game.js`(`?v=4.12.41b` · 산타룩 에셋 `?v=4.12.41`) · `i18n-data.js` · `styles.css` · 워커 **v1.10.3** · `sw ml-v4.12.41`(+`./ml_nickname.js?v=4.12.41b`) · HTML/manifest `?v=4.12.41` · README. **검수** `tests/verify_v41241.py` — 로컬 **PASS 88 · FAIL 0** · 라이브 **PASS 92 · FAIL 0**
 
 ## v4.12.40 📉 공매도 3단 풀세트 · 🔥 수급주체별 상위 · 📐 추정 평단 (2026-12-23 · 워커 v1.10.2)
 
