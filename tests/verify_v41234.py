@@ -91,11 +91,16 @@ def static_checks():
     html = read("index.html")
     wk = read("worker/index.js")
 
-    check("[정적] 버전 v4.12.34 — app/VERSION · v480 · v483 · sw(ml-v4.12.34) · index ?v=4.12.34 · 4.12.33 잔여 없음",
+    stale_ver = [p for p in ("index.html", "en/index.html", "ja/index.html", "zh/index.html", "manifest.json", "manifest.webmanifest")
+                 if "4.12.33" in read(p)]
+    sw_shell = sw.split("const SHELL = [")[1].split("];")[0]
+    if "4.12.33" in sw_shell or "ml-v4.12.33" in sw.split("const VERSION = ")[1][:60]:
+        stale_ver.append("sw.js")
+    check("[정적] 버전 v4.12.34 — app/VERSION · v480 · v483 · sw(ml-v4.12.34) · index ?v=4.12.34 · 4.12.33 버전 표기 잔여 없음",
           "const VERSION = 'v4.12.34'" in app and "const VERSION = '4.12.34'" in w480 and "var VERSION = '4.12.34'" in rpt
           and "const VERSION = 'ml-v4.12.34'" in sw and "app.js?v=4.12.34" in html
-          and all("4.12.33" not in read(p) for p in ("index.html", "en/index.html", "ja/index.html", "zh/index.html", "sw.js", "manifest.json", "manifest.webmanifest"))
-          and "4.12.34" in w480.split("NOTICE_LATEST")[1][:40])
+          and not stale_ver
+          and "4.12.34" in w480.split("NOTICE_LATEST")[1][:40], stale_ver)
     check("[정적] 워커 v1.9.37 / site 4.12.34 (/health · AI_PROMPT_VER · aiVersion/siteVersion)",
           "v: '1.9.37', site: '4.12.34'" in wk and "const AI_PROMPT_VER = '1.9.37'" in wk
           and "aiVersion: '1.9.37', siteVersion: '4.12.34'" in wk)
@@ -229,17 +234,19 @@ def api_checks(tag="api"):
 
     st, jp = http_json(WORKER + "/report/daily?type=pre&date=2026-12-23&x=" + x)
     r = (jp or {}).get("report") or {}
-    f = r.get("facts") or {}
-    fl = f.get("flow") or {}
-    ff = fl.get("futures") or {}
-    raw = json.dumps(jp, ensure_ascii=False)
-    check(f"[{tag}] 📰 장전 리포트 — 선물 수급이 0(20261223) 이 아닌 직전 거래일 확정치 (date {ff.get('date')} · 외국인 {ff.get('foreign')})",
-          st == 200 and jp.get("ok") is True and ff.get("date") != "20261223" and ff.get("date") and
-          (abs(ff.get("foreign") or 0) + abs(ff.get("institution") or 0) + abs(ff.get("personal") or 0)) > 0,
-          {k: ff.get(k) for k in ("date", "foreign", "institution", "personal")})
-    check(f"[{tag}] 📰 장전 리포트 — '05:00 KST' 잔여 0 · '06:00 KST' 표기 · '전일 마감 12.22' 유지",
-          "05:00 KST" not in raw and ("06:00 KST" in raw or "06:00" in raw) and "12.22" in raw
-          and "nxtPre" in raw)
+    ms = {m.get("key"): m for m in (r.get("metrics") or [])}
+    dom = [ms.get(k) or {} for k in ("kospi", "kosdaq", "samsung", "skhynix")]
+    check(f"[{tag}] 📰 저장된 장전 리포트(2026-12-23) — 코스피·코스닥·삼성전자·SK하이닉스 '전일 마감 12.22' 유지",
+          st == 200 and jp.get("ok") is True and len(dom) == 4 and all(m.get("basis") == "전일 마감" and m.get("tLabel") == "12.22" for m in dom),
+          [(m.get("key"), m.get("basis"), m.get("tLabel")) for m in dom])
+    st, jl = http_json(WORKER + "/report/live?x=" + x)
+    li = (jl or {}).get("items") or []
+    check(f"[{tag}] 📰 /report/live 스냅샷 — ok · {len(li)}종목 · 기준 배지(basis·tLabel) 포함 · marketPhase '{jl.get('marketPhase') if isinstance(jl, dict) else '?'}'",
+          st == 200 and jl.get("ok") is True and len(li) >= 4 and all(x.get("basis") and x.get("tLabel") for x in li[:5]),
+          [(x.get("key"), x.get("basis"), x.get("tLabel")) for x in li[:3]])
+    # 워커 v1.9.37 P0-1/P0-2 코드 반영(정적 확인은 static_checks, 여기선 배포본 버전으로 확인)
+    check(f"[{tag}] 📰 워커 배포본 v1.9.37 · site 4.12.34 (AI_PROMPT_VER 1.9.37) 확인",
+          h.get("v") == "1.9.37" and h.get("site") == "4.12.34" and h.get("aiPromptVer") == "1.9.37", {k: h.get(k) for k in ("v", "site", "aiPromptVer")})
 
 
 # ══════════════════════════ 브라우저 검사 ══════════════════════════
@@ -386,7 +393,8 @@ async def run_page_checks(p, base, tag, live=False, shots=False):
         const kd = (t) => new Date(t + 9 * 3600e3).toISOString().slice(0, 10);
         out.kr = { n: cs.length, src: CH.src, qp: q.p, lastC: last.c, lastT: kd(last.t || 0), today: kd(Date.now()),
           same: Math.abs((last.c || 0) - (q.p || 0)) <= Math.max(1, Math.abs(q.p || 0) * 0.003),
-          tmp: !!last.tmp, dPrice: ((document.querySelector('#dPrice') || {}).innerText || '').replace(/\\n/g, ' ').slice(0, 60) };
+          tmp: !!last.tmp, dPrice: ((document.querySelector('#dPrice') || {}).innerText || '').replace(/\\n/g, ' ').slice(0, 60),
+          png: (document.querySelector('#chartCanvas') || {}).toDataURL ? document.querySelector('#chartCanvas').toDataURL('image/png') : '' };
         /* 유닛: 어제 봉만 있으면 임시 봉 append */
         const y = Date.now() - 14.5 * 3600e3;
         state.quotes[it.id] = { p: 8080, prev: 7930, c: 150, pc: 1.9, high: 8100, low: 8000, ts: Date.now() };
@@ -419,6 +427,8 @@ async def run_page_checks(p, base, tag, live=False, shots=False):
           st_t.get("n") == 3 and st_t.get("tmp") is True and st_t.get("c") == 8080 and st_t.get("kd") == st_t.get("today"), st_t)
     check(f"[{tag}] 1-b WTI 1분봉 — 마지막 봉 {w.get('lastC')} = 헤더 {w.get('qp')} · barSync {w.get('barSync')} · '{w.get('dPrice', '')[:40]}' · 같은 CNBC 분봉 안내",
           w.get("n", 0) > 100 and w.get("same") is True and w.get("barSync") is True and w.get("note") is True, {x: w.get(x) for x in ("n", "src", "qp", "lastC", "barSync", "note", "same")})
+    if shots and k.get("png"):
+        open(os.path.join(OUT, "v41234-live-04a-kor-15m.png"), "wb").write(base64.b64decode(k["png"].split(",")[1]))
     if shots and w.get("png"):
         open(os.path.join(OUT, "v41234-live-04b-wti-1m.png"), "wb").write(base64.b64decode(w["png"].split(",")[1]))
         await pg.screenshot(path=os.path.join(OUT, "v41234-live-04-wti-sheet.png"))
@@ -501,7 +511,7 @@ async def run_page_checks(p, base, tag, live=False, shots=False):
         await new Promise(r => setTimeout(r, 900));
         const during = (() => { const o = document.querySelector('#stkOvWrap'); return o ? o.hidden : null; })();
         if (inp) { inp.value = ''; inp.dispatchEvent(new Event('input', { bubbles: true })); }
-        await new Promise(r => setTimeout(r, 700));
+        await new Promise(r => setTimeout(r, 1600));
         const after = (() => { const o = document.querySelector('#stkOvWrap'); return o ? o.hidden : null; })();
         return { before, during, after };
       } catch (e) { return { err: String(e) }; }

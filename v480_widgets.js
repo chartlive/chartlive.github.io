@@ -4020,11 +4020,14 @@ window.__ML_SVG = function (name, cls, size) {
         await Promise.all(['up', 'down', 'value'].map(async (t) => {
           const have = cur[cm][t];
           if (have && have.items && have.items.length) { out[t] = have; return; }
-          try {
-            const d = cm === 'us' ? await cached('rank_us_' + t, 25e3, () => usRanking(t, 10))
-              : await cached('rank_kr_' + t, 25e3, () => ranking(t));
-            out[t] = Object.assign({}, d, { prevDay: !!(d && d.prevDay), prevDate: String((d && d.prevDate) || '') });
-          } catch (_) {}
+          /* v4.12.34 · 일시적 네트워크 호흡 실패에 대비해 한 번 더 시도 */
+          for (let attempt = 0; attempt < 2 && !out[t]; attempt++) {
+            try {
+              const d = cm === 'us' ? await cached('rank_us_' + t, 25e3, () => usRanking(t, 10))
+                : await cached('rank_kr_' + t, 25e3, () => ranking(t));
+              out[t] = Object.assign({}, d, { prevDay: !!(d && d.prevDay), prevDate: String((d && d.prevDate) || '') });
+            } catch (_) { if (attempt === 0) await new Promise((r) => setTimeout(r, 700)); }
+          }
         }));
         if (market !== cm) return;
         const card = rankCardCanvas({ mkt: cm, up: out.up, down: out.down, value: out.value, prevDay: !!(out.up && out.up.prevDay), prevDate: (out.up && out.up.prevDate) || '', at: Date.now() });
@@ -4589,7 +4592,9 @@ window.__ML_SVG = function (name, cls, size) {
     lines.push('[' + T('rkCapValSec') + ']');
     if (nVal) {
       grpBar2(T('ssCapValL'), '#e3c47e', 'rgba(245,196,81,0.22)', valR.length ? T('ssCapValR') : '', '#e3c47e', 'rgba(245,196,81,0.22)');
+      lines.push(T('ssCapValL'));
       valL.forEach((r, i) => lines.push((i + 1) + '. ' + r.name + ' ' + rkCardValTxt(mkt, r) + ' · ' + fmtPct(r.pct)));
+      lines.push(T('ssCapValR'));
       valR.forEach((r, i) => lines.push((i + 6) + '. ' + r.name + ' ' + rkCardValTxt(mkt, r) + ' · ' + fmtPct(r.pct)));
       for (let i = 0; i < nVal; i++) {
         if (valL[i]) row(XL, valL[i], i + 1, i, 'value');
