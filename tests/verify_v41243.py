@@ -247,8 +247,8 @@ async def live_flow(p):
     rtxt = await pg.evaluate("() => document.querySelector('#reportModal').innerText")
     check("[live] 국장 장전 리포트 — 야간선물 마감 '06:00 KST' · '05:00' 0 · 전일 종가 12.22",
           "06:00 KST" in rtxt and "05:00" not in rtxt and "12.22" in rtxt, rtxt[:200])
-    check("[live] 국장 장전 리포트 — 코스피/코스닥 전일 등락(-2.21%/-1.97%) · 선물 수급 '0억원 보합' 0 · 12/22 확정 수급",
-          "-2.21%" in rtxt and "-1.97%" in rtxt and "0억원 보합" not in rtxt and "외국인 234억원" in rtxt, "")
+    check("[live] 국장 장전 리포트 — 코스피/코스닥 전일 등락(-2.21%/-1.97%) · 선물 수급 '0억원 보합' 0 · 12/22 확정 수급(234/1,434/885억원)",
+          "-2.21%" in rtxt and "-1.97%" in rtxt and "0억원 보합" not in rtxt and "234억원" in rtxt and "1,434억원" in rtxt and "885억원" in rtxt, "")
     await pg.screenshot(path=os.path.join(OUT, "v41243-live-report-krpre.png"))
 
     # B) 24H 카드 + 환율 화면
@@ -269,11 +269,16 @@ async def live_flow(p):
     check("[live] 환율 화면 — 기준 안내(전일 종가·출처·기준시각) · 표시 등락 = 현재가 − 기준(=전일 종가)",
           "전일 종가" in fx["note"] and prevTxt in fx["note"] and fx["q"]["p"] > 0 and abs((fx["q"]["p"] - fx["q"]["c"]) - fx["q"]["prev"]) < 0.05, fx["note"][:160])
     # 24H 카드가 보이는 홈 화면과 환율 화면 사이에서 기준이 같은지 — 홈 전광판 usdkrw == 환율 탭 usdkrw
+    await pg.screenshot(path=os.path.join(OUT, "v41243-live-fx-basis.png"))
     await pg.evaluate("() => { try { setNav('home'); } catch(_){} }")
     await pg.wait_for_timeout(1200)
     home_quote = await pg.evaluate("() => { const q=state.quotes.usdkrw; return q ? {p:q.p, c:q.c, prev:q.prev} : null; }")
     check("[live] 홈·환율 화면 원/달러 기준가 동일(같은 state.quotes.usdkrw — 홈 −0.91 vs 환율 +0.35 방향 반대 해소)",
           bool(home_quote) and home_quote["p"] == fx["q"]["p"] and home_quote["c"] == fx["q"]["c"] and home_quote["prev"] == fx["q"]["prev"])
+    await pg.evaluate("() => { const el=document.querySelector('#hOvWrap'); if (el) el.scrollIntoView({block:'start'}); }")
+    await pg.wait_for_timeout(1200)
+    lagtxt = await pg.evaluate("() => { const old=OV.ts; OV.ts = Date.now()-3*60*1000; ovPaintLive(); const el=document.querySelector('[data-ovlag]'); const r=el?{hidden:el.hidden, txt:el.innerText}:null; OV.ts=old; ovPaintLive(); return r; }")
+    check("[live] 24H 지연 배지 — 기준시각 3분 전으로 돌리면 '3분 지연' 노출", bool(lagtxt) and lagtxt["hidden"] is False and "지연" in lagtxt["txt"], lagtxt)
     await pg.screenshot(path=os.path.join(OUT, "v41243-live-24h-fx.png"))
 
     # C) 주식 초성 검색 + 24H 카드 가림

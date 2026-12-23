@@ -5606,6 +5606,8 @@ function renderList() {
   };
   for (const g of groups) {
     html += `<div class="sec"><span>${g.raw ? g.title : g.title + helpOfSec(g.title)}</span>${g.manage ? `<button class="ghost tiny sec-mng" id="watchMgrOpen" type="button">＋ 추가 · 관리</button>` : ''}<em>${g.items.length}</em></div>`;
+    /* v4.12.43 · 환율 탭 기준 안내 — 홈과 같은 state.quotes.usdkrw(전일 종가 기준) 한 곳에서 계산 · 첫 제목 바로 아래에 */
+    if (state.tab === 'fx' && g === groups[0]) html += fxBasisNoteHtml();
     if (state.tab === 'coin') {
       /* v4.12.31 · 검색 중 가격 검증 중 종목이 있으면 경고 띄 표시 */
       html += `<div id="coinWarnWrap">${coinAnomWarnHtml(g.items)}</div>`;
@@ -5616,8 +5618,6 @@ function renderList() {
       html += g.items.map(it => rowHtml(it, reorder)).join('');
     }
   }
-  /* v4.12.43 · 환율 탭 기준 안내 — 홈과 같은 state.quotes.usdkrw(전일 종가 기준) 한 곳에서 계산 */
-  if (state.tab === 'fx') html += fxBasisNoteHtml();
   html += `<div class="listfoot">국내는 네이버 금융(한국거래소), 해외는 CNBC, 코인은 업비트 기준이에요.<br>시세는 참고용이며 투자 판단의 책임은 본인에게 있습니다.</div>`;
   host.innerHTML = html;
   if (state.tab === 'semi') { bindDramRows(); loadDramSpot(); }
