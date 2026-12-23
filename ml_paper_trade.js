@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════════════════════════════════
-   마켓라이브 · 🎮 통합 모의투자 (1단계 MVP) — 독립 모듈 v1.1.0 (개미놀이터)
+   마켓라이브 · 🎮 통합 모의투자 (1단계 MVP) — 독립 모듈 v1.2.0 (개미놀이터)
    ─ 기존 파일(app.js · index.html · v480_widgets.* · sw.js · worker/*)을 전혀 건드리지 않는다.
    ─ 연동: <script src="ml_paper_trade.js?v=1"></script> 한 줄 + window.openPaperTrade() 호출
    ─ 공개 API: window.openPaperTrade() / window.closePaperTrade() / window.MLPaperTrade
@@ -41,7 +41,7 @@
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
   if (window.MLPaperTrade && window.MLPaperTrade.version) return;
 
-  var VERSION = '1.1.0';
+  var VERSION = '1.2.0';
   var STORE_KEY = 'ml.paper.v1';
   var DRAW_KEY = 'ml.paper.draw.v1';
   var SEED = 100000000;                 /* 기본 시드 1억 원 (2026-12-23 사용자 확정) */
@@ -1929,18 +1929,30 @@
     '.mlp-tabs{flex:0 0 auto;display:flex;gap:5px;padding:0 12px 6px;}',
     '.mlp-tabs button{flex:1 1 0;height:33px;border-radius:11px;font-size:12.5px;font-weight:850;letter-spacing:-.3px;color:#9aa7bd!important;background:rgba(255,255,255,.045)!important;border:1px solid rgba(255,255,255,.08)!important;white-space:nowrap;}',
     '.mlp-tabs button.on{color:#1a1206!important;background:linear-gradient(135deg,#ffe7b0,#f5c451 55%,#e0a62e)!important;border-color:rgba(255,231,176,.7)!important;box-shadow:0 6px 16px rgba(232,180,62,.22);}',
-    /* v1.1.0 · 고정 내 보유 종목 미니 칩 바 (가로 스크롤 · 스크롤바 숨김) */
-    '.mlp-hbar{flex:0 0 auto;display:flex;align-items:center;gap:5px;height:32px;margin:0 12px 5px;padding:0 2px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain;}',
-    '.mlp-hbar::-webkit-scrollbar{display:none;}',
-    '.mlp-hbar-empty{font-size:10.5px;font-weight:700;color:#7f8ca3;white-space:nowrap;padding:0 4px;}',
-    '.mlp-hchip{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;height:27px;padding:0 8px;border-radius:9px;background:rgba(255,255,255,.05)!important;border:1px solid rgba(255,255,255,.09)!important;white-space:nowrap;}',
+    /* v1.1.0 · 고정 내 보유 종목 미니 칩 바 (가로 스크롤 · 스크롤바 숨김)
+       v1.2.0 · 가로 버전 — 종합 1줄 요약(총 평가손익 · N종목 · 내 계좌 ›) + 얇은 구분선 + 아래 가로 스크롤 2줄 칩 */
+    '.mlp-hbar{flex:0 0 auto;display:flex;flex-direction:column;gap:6px;margin:0 12px 6px;padding:0;min-width:0;overflow:visible;}',
+    '.mlp-hbar-empty{font-size:10.5px;font-weight:700;color:#7f8ca3;white-space:nowrap;padding:2px 4px;}',
+    '.mlp-hsum{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px 7px;border-bottom:1px solid rgba(255,255,255,.06);min-width:0;}',
+    '.mlp-hsum-l{display:inline-flex;align-items:baseline;gap:6px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+    '.mlp-hsum-l .hlbl{font-style:normal;flex:0 0 auto;font-size:10.5px;font-weight:800;color:#8794ae;letter-spacing:-.1px;}',
+    '.mlp-hsum-l b{font-size:12.5px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-.3px;}',
+    '.mlp-hsum-l .hpct{font-style:normal;font-size:11px;font-weight:850;font-variant-numeric:tabular-nums;letter-spacing:-.2px;}',
+    '.mlp-hacct{flex:0 0 auto;display:inline-flex;align-items:center;gap:1px;padding:2px 0 2px 4px;background:none!important;border:0!important;color:#f5cf79!important;font-size:10.5px;font-weight:850;letter-spacing:-.1px;white-space:nowrap;}',
+    '.mlp-hacct:active{opacity:.7;}',
+    '.mlp-hacct svg{display:block;margin-left:1px;}',
+    '.mlp-hchips{display:flex;align-items:stretch;gap:6px;width:100%;min-width:0;padding:2px 2px 3px 0;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain;}',
+    '.mlp-hchips::-webkit-scrollbar{display:none;}',
+    '.mlp-hchip{flex:0 0 auto;width:max-content;display:inline-flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;padding:7px 11px 7px;border-radius:11px;background:rgba(255,255,255,.05)!important;border:1px solid rgba(255,255,255,.09)!important;white-space:nowrap;text-align:left;line-height:1.15;}',
+    '.mlp-hchip:active{transform:scale(.98);}',
+    '.mlp-hchip .hl1{display:inline-flex;align-items:center;gap:4px;}',
     '.mlp-hchip em{font-style:normal;font-size:8.5px;font-weight:850;padding:1px 4px;border-radius:4px;letter-spacing:-.1px;}',
     '.mlp-hchip em.hb-spot{background:rgba(120,200,140,.16);color:#9de3b0;}',
     '.mlp-hchip em.hb-long{background:rgba(246,70,93,.2);color:#ff9aa6;}',
     '.mlp-hchip em.hb-short{background:rgba(61,139,255,.2);color:#9cc4ff;}',
-    '.mlp-hchip b{font-size:11px;font-weight:800;color:#e7edf8;}',
-    '.mlp-hchip span{font-size:11px;font-weight:850;font-variant-numeric:tabular-nums;}',
-    '.mlp-hchip.cur{border-color:rgba(232,180,62,.85)!important;background:rgba(232,180,62,.14)!important;box-shadow:0 0 0 1px rgba(232,180,62,.32);}',
+    '.mlp-hchip b{font-size:11.5px;font-weight:800;color:#e7edf8;}',
+    '.mlp-hchip .hl2{display:inline-flex;align-items:baseline;gap:6px;font-size:11px;font-weight:850;font-variant-numeric:tabular-nums;letter-spacing:-.2px;}',
+    '.mlp-hchip.cur{border-color:#e8b43e!important;background:rgba(232,180,62,.14)!important;box-shadow:0 0 0 1px rgba(232,180,62,.32);}',
     /* v1.1.0 · 시장가 | 지정가 토글 · 지정가 입력 · 미체결 컴팩트 목록 */
     '.mlp-otype{display:flex;align-self:flex-start;height:26px;border-radius:8px;overflow:hidden;border:1px solid rgba(255,255,255,.1);}',
     '.mlp-otype button{height:24px!important;padding:0 12px!important;font-size:10.5px;font-weight:850;color:#9aa7bd!important;background:rgba(255,255,255,.04)!important;border:0!important;border-radius:0!important;white-space:nowrap;}',
@@ -2157,7 +2169,7 @@
       '  <button type="button" data-mlp-tab="coin" role="tab">🪙 코인</button>',
       '  <button type="button" data-mlp-tab="acct" role="tab">📊 내 계좌</button>',
       '</nav>',
-      '<!-- v1.1.0 · 📌 고정 내 보유 종목 미니 칩 바 (탭 아래 · 실시간 수익률 · 1터치 차트 이동) -->',
+      '<!-- v1.1.0 · 📌 고정 내 보유 종목 미니 칩 바 (탭 아래 · 실시간 수익률 · 1터치 차트 이동) · v1.2.0 가로 버전(종합 1줄 요약 + 아래 가로 스크롤 칩) -->',
       '<div class="mlp-hbar" id="mlpHoldBar" aria-label="내 보유 종목"></div>',
       '<div class="mlp-body" id="mlpBody">',
       '  <section class="mlp-pane" id="mlpPaneStock">',
@@ -2479,17 +2491,28 @@
     }
   }
 
-  /* ── v1.1.0 · 📌 고정 내 보유 종목 미니 칩 바 ── */
+  /* ── v1.1.0 · 📌 고정 내 보유 종목 미니 칩 바 → v1.2.0 가로 버전(종합 1줄 요약 + 아래 가로 스크롤 2줄 칩) ── */
   var holdSig = '';
   var pendMiniSig = { stock: '', coin: '' };
+  var HOLD_CHEV = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
   function holdChipHtml(p) {
     var item = SYM[p.symId]; if (!item) return '';
     var badgeCls = p.kind === 'coin' ? (p.side === 'long' ? 'hb-long' : 'hb-short') : 'hb-spot';
     var badgeTxt = p.kind === 'coin' ? ((p.side === 'long' ? '롱' : '숏') + ' ' + p.leverage + '×') : '현물';
-    var pct = posPnlPct(p);
+    var pct = posPnlPct(p), pnl = posPnl(p), cls = toneCls(pnl), pcls = toneCls(pct);
     return '<button type="button" class="mlp-hchip" data-mlp-hchip="' + p.pid + '" data-mlp-hjump="' + p.symId + '" aria-label="' + esc(item.name) + ' 차트 보기">' +
-      '<em class="' + badgeCls + '">' + badgeTxt + '</em><b>' + esc(item.name) + '</b>' +
-      '<span data-mlp-hpct class="' + toneCls(pct) + '">' + fmtPct(pct) + '</span></button>';
+      '<span class="hl1"><em class="' + badgeCls + '">' + badgeTxt + '</em><b>' + esc(item.name) + '</b></span>' +
+      '<span class="hl2"><span data-mlp-hpct class="' + pcls + '">' + fmtPct(pct) + '</span><span data-mlp-hpnl class="' + cls + '">' + fmtSignedWon(pnl) + '</span></span></button>';
+  }
+  function holdSummaryHtml() {
+    var s = totalSummary(), cls = toneCls(s.pnl), pcls = toneCls(s.pnlPct);
+    return '<div class="mlp-hsum">' +
+      '<span class="mlp-hsum-l"><em class="hlbl">총 평가손익</em>' +
+      '<b data-mlp-hsum class="' + cls + '">' + fmtSignedWon(s.pnl) + '</b>' +
+      '<em class="hpct ' + pcls + '" data-mlp-hsumpct>(' + fmtPct(s.pnlPct) + ')</em></span>' +
+      '<button type="button" class="mlp-hacct" data-mlp-htab="acct"><span data-mlp-hcnt>' + acc.positions.length + '종목</span> · 내 계좌' + HOLD_CHEV + '</button>' +
+      '</div>' +
+      '<div class="mlp-hchips" role="group" aria-label="내 보유 종목">' + acc.positions.map(holdChipHtml).join('') + '</div>';
   }
   function updateHoldBar(force) {
     var el = document.getElementById('mlpHoldBar');
@@ -2498,15 +2521,27 @@
     if (force || sig !== holdSig || !el.children.length) {
       holdSig = sig;
       if (!acc.positions.length) el.innerHTML = '<span class="mlp-hbar-empty">보유 종목 없음 · 아래에서 첫 주문을 넣어보세요</span>';
-      else el.innerHTML = acc.positions.map(holdChipHtml).join('');
+      else el.innerHTML = holdSummaryHtml();
     }
+    if (!acc.positions.length) return;
+    /* 위 줄 · 종합 1줄 요약 — 실시간 틱마다 금액·수익률 갱신(빨강/파랑) */
+    var s = totalSummary(), scls = toneCls(s.pnl), spcls = toneCls(s.pnlPct);
+    var se = el.querySelector('[data-mlp-hsum]');
+    if (se) { var stxt = fmtSignedWon(s.pnl); if (se.textContent !== stxt) se.textContent = stxt; if (se.className !== scls) se.className = scls; }
+    var spe = el.querySelector('[data-mlp-hsumpct]');
+    if (spe) { var spt = '(' + fmtPct(s.pnlPct) + ')'; if (spe.textContent !== spt) spe.textContent = spt; var spc = 'hpct ' + spcls; if (spe.className !== spc) spe.className = spc; }
+    var ce = el.querySelector('[data-mlp-hcnt]');
+    if (ce) { var ctxt = acc.positions.length + '종목'; if (ce.textContent !== ctxt) ce.textContent = ctxt; }
     var curSid = ui.tab === 'stock' ? ui.stockSymId : (ui.tab === 'coin' ? ui.coinSymId : '');
     for (var i = 0; i < acc.positions.length; i++) {
       var p = acc.positions[i];
       var chip = el.querySelector('[data-mlp-hchip="' + p.pid + '"]');
       if (!chip) continue;
+      var pc = posPnlPct(p), pn = posPnl(p), cls = toneCls(pn), pcls = toneCls(pc);
       var pe = chip.querySelector('[data-mlp-hpct]');
-      if (pe) { var pc = posPnlPct(p); var s = fmtPct(pc); if (pe.textContent !== s) pe.textContent = s; pe.className = toneCls(pc); }
+      if (pe) { var ps = fmtPct(pc); if (pe.textContent !== ps) pe.textContent = ps; if (pe.className !== pcls) pe.className = pcls; }
+      var ne = chip.querySelector('[data-mlp-hpnl]');
+      if (ne) { var ns = fmtSignedWon(pn); if (ne.textContent !== ns) ne.textContent = ns; if (ne.className !== cls) ne.className = cls; }
       var isCur = !!curSid && p.symId === curSid && ((p.kind === 'stock' && ui.tab === 'stock') || (p.kind === 'coin' && ui.tab === 'coin'));
       chip.classList.toggle('cur', isCur);
     }
@@ -3025,6 +3060,7 @@
         var ot = t.getAttribute('data-mlp-ot'); if (ot) { var og = t.closest('[data-mlp-otype]'); setOrderType(og ? og.getAttribute('data-mlp-otype') : 'stock', ot); return; }
         var qp = t.getAttribute('data-mlp-qp'); if (qp !== null) { var qg = t.closest('[data-mlp-otype]'); applyLimitQuick(qg ? qg.getAttribute('data-mlp-otype') : 'stock', qp); return; }
         var cn = t.getAttribute('data-mlp-cancel'); if (cn) { cancelPending(cn); return; }
+        var htab = t.getAttribute('data-mlp-htab'); if (htab) { setTab(htab); return; }
         var hj = t.getAttribute('data-mlp-hjump'); if (hj) { jumpToSymbol(hj); return; }
         var tab = t.getAttribute('data-mlp-tab'); if (tab) { setTab(tab); return; }
         var mkt = t.getAttribute('data-mlp-mkt'); if (mkt) { setStockMarket(mkt); return; }

@@ -122,7 +122,7 @@ async def main():
         }""")
         R["api"] = api
         check("모듈 로드 · window.openPaperTrade/closePaperTrade · MLPaperTrade API 노출",
-              bool(api) and api.get("hasOpen") and api.get("hasClose") and api.get("hasCard") and api.get("v") == "1.1.0", api)
+              bool(api) and api.get("hasOpen") and api.get("hasClose") and api.get("hasCard") and api.get("v") == "1.2.0", api)
         check("기본 시드 1억 원(100,000,000) · localStorage 키 ml.paper.v1 · 작도 ml.paper.draw.v1",
               bool(api) and api.get("seed") == 100000000 and api.get("store") == "ml.paper.v1" and api.get("drawKey") == "ml.paper.draw.v1", api and {k: api[k] for k in ("seed", "store", "drawKey")})
         check("레버리지 1×~20× 6종 · 비중 25/50/75/전액 · 타임프레임 1분/5분/15분/1시간/일봉",
@@ -400,9 +400,11 @@ async def main():
         check("코인 차트 보조지표 — 볼린저 · RSI · MACD 서브패널 렌더 · 캔버스 높이 증가",
               all(ci["flags"][k] for k in ("ma", "bb", "vol", "rsi", "macd")) and ind_c_ok and ci["canvasH"] > hc0 + 80,
               {"h": (hc0, ci["canvasH"]), "ind": ci["ind"]})
+        await pg.click('[data-mlp-tools="coin"] [data-mlp-tool="trend"]')
+        await pg.evaluate("() => { const c = document.getElementById('mlpCoinCv'); c.scrollIntoView({ block: 'center' }); }")
+        await pg.wait_for_timeout(250)
         cbox = await pg.locator("#mlpCoinCv").bounding_box()
         CW, CH = cbox["width"], cbox["height"]
-        await pg.click('[data-mlp-tools="coin"] [data-mlp-tool="trend"]')
         cax, cay = cbox["x"] + CW * 0.28, cbox["y"] + 50
         cbx, cby = cbox["x"] + CW * 0.72, cbox["y"] + 108
         await pg.mouse.move(cax, cay); await pg.mouse.down(); await pg.mouse.move(cbx, cby, steps=8); await pg.mouse.up()
@@ -581,11 +583,12 @@ async def main():
         # ── 11b) v1.1.0 — 고정 보유종목 칩 바 · 시장가/지정가 · 미체결 주문 ──
         await pg.evaluate("() => { MLPaperTrade.resetAll(); window.openPaperTrade(); }")
         await pg.wait_for_timeout(1200)
-        hb0 = await pg.evaluate("""() => { const h = document.getElementById('mlpHoldBar'); const cs = getComputedStyle(h); const r = h.getBoundingClientRect();
-            return { exists: !!h, txt: h.textContent.trim(), h: Math.round(r.height), overflowX: cs.overflowX, overflowY: cs.overflowY, chips: h.querySelectorAll('.mlp-hchip').length }; }""")
-        check("v1.1.0 보유 칩 바 — 0건이면 '보유 종목 없음 · 아래에서 첫 주문을 넣어보세요' 안내 · 32px 슬림 가로 스크롤(overflow-x auto)",
-              hb0["exists"] and hb0["chips"] == 0 and "보유 종목 없음" in hb0["txt"] and "첫 주문" in hb0["txt"]
-              and 28 <= hb0["h"] <= 40 and hb0["overflowX"] == "auto" and hb0["overflowY"] == "hidden", hb0)
+        hb0 = await pg.evaluate("""() => { const h = document.getElementById('mlpHoldBar'); const r = h.getBoundingClientRect();
+            return { exists: !!h, txt: h.textContent.trim(), h: Math.round(r.height), empty: !!h.querySelector('.mlp-hbar-empty'),
+                     sum: !!h.querySelector('.mlp-hsum'), chips: h.querySelectorAll('.mlp-hchip').length }; }""")
+        check("v1.2.0 보유 칩 바 — 0건이면 '보유 종목 없음 · 아래에서 첫 주문을 넣어보세요' 안내 1줄만(종합 요약·칩 없음)",
+              hb0["exists"] and hb0["chips"] == 0 and hb0["empty"] and hb0["sum"] is False
+              and "보유 종목 없음" in hb0["txt"] and "첫 주문" in hb0["txt"], hb0)
 
         await pg.click('#mlpStockBuy'); await pg.wait_for_timeout(400)
         await pg.click('[data-mlp-tab="coin"]'); await pg.wait_for_timeout(700)
@@ -594,18 +597,22 @@ async def main():
         await pg.click('#mlpCoinLong'); await pg.wait_for_timeout(450)
         hb1 = await pg.evaluate("""() => { const h = document.getElementById('mlpHoldBar');
             const chips = [...h.querySelectorAll('.mlp-hchip')].map(c => ({ jump: c.getAttribute('data-mlp-hjump'), cur: c.classList.contains('cur'),
-              txt: c.textContent.replace(/\\s+/g, ' ').trim(), pct: (c.querySelector('[data-mlp-hpct]') || {}).textContent, cls: (c.querySelector('[data-mlp-hpct]') || {}).className }));
-            const cs = getComputedStyle(h);
-            return { chips, n: chips.length, scrollOk: cs.overflowX === 'auto' && cs.overflowY === 'hidden' }; }""")
+              txt: c.textContent.replace(/\\s+/g, ' ').trim(), pct: (c.querySelector('[data-mlp-hpct]') || {}).textContent, cls: (c.querySelector('[data-mlp-hpct]') || {}).className,
+              pnl: (c.querySelector('[data-mlp-hpnl]') || {}).textContent }));
+            const sc = h.querySelector('.mlp-hchips'); const cs = sc ? getComputedStyle(sc) : null;
+            return { chips, n: chips.length, scrollOk: !!cs && cs.overflowX === 'auto' && cs.overflowY === 'hidden',
+                     sum: (h.querySelector('.mlp-hsum') || {}).textContent.replace(/\\s+/g, ' ').trim() }; }""")
         stock_chip = next((c for c in hb1["chips"] if c["jump"] == "samsung"), None)
         coin_chip = next((c for c in hb1["chips"] if c["jump"] == "btc"), None)
         def pct_cls_ok(c):
             return ((c["cls"] == "up" and c["pct"].startswith("+")) or (c["cls"] == "down" and c["pct"].startswith("-"))
                     or (c["cls"] == "flat" and c["pct"] == "0.00%"))
-        check("v1.1.0 보유 칩 바 — 보유 2건: [현물] 삼성전자 +N% · [롱 1×] 비트코인 +N% (수익 빨강 / 손실 파랑) · 현재 보고 있는 코인 칩만 골드 강조",
+        check("v1.2.0 보유 칩 바 — 보유 2건: [현물] 삼성전자 +N% +N원 · [롱 1×] 비트코인 +N% +N원 (수익 빨강 / 손실 파랑) · 현재 보고 있는 코인 칩만 골드 강조 · 종합 1줄 요약",
               hb1["n"] == 2 and stock_chip and coin_chip and "현물" in stock_chip["txt"] and "삼성전자" in stock_chip["txt"]
               and "롱 1×" in coin_chip["txt"] and "비트코인" in coin_chip["txt"]
               and stock_chip["pct"].endswith("%") and coin_chip["pct"].endswith("%")
+              and stock_chip["pnl"].endswith("원") and coin_chip["pnl"].endswith("원")
+              and "총 평가손익" in hb1["sum"] and "2종목" in hb1["sum"] and "내 계좌" in hb1["sum"]
               and pct_cls_ok(stock_chip) and pct_cls_ok(coin_chip)
               and coin_chip["cur"] is True and stock_chip["cur"] is False and hb1["scrollOk"], hb1)
 

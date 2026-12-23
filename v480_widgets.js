@@ -82,7 +82,7 @@ window.__ML_SVG = function (name, cls, size) {
 (function () {
   'use strict';
 
-  const VERSION = '4.12.36';
+  const VERSION = '4.12.37';
   const ICO = (n, c, s) => window.__ML_SVG(n, c, s);
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
@@ -1064,13 +1064,13 @@ window.__ML_SVG = function (name, cls, size) {
     mgTitle: ['개미놀이터 미니게임', 'Ant Arcade minigames', '蚂蚁乐园小游戏', 'アリ遊園地ミニゲーム'],
     mgSub: ['오늘의 투자 명언 뽑기 · 로또 번호 뽑기', 'Daily investing quote draw · Lotto number draw', '今日投资名言抽卡 · 彩票号码抽取', '今日の投資格言ガチャ・ロト番号抽選'],
     mgQuoteTtl: ['오늘의 투자 명언 뽑기', 'Daily investing quote draw', '今日投资名言抽卡', '今日の投資格言ガチャ'],
-    mgQuoteSub: ['포켓몬 TCG 3등급 카드 · 하루 1회 무료 뽑기', 'Pokémon TCG-style 3 grades · 1 free draw a day', '宝可梦TCG三档卡 · 每日免费抽1次', 'ポケモンTCG風3段階カード・1日1回無料'],
+    mgQuoteSub: ['포켓몬 TCG 3등급 · 하루 1회 무료 뽑기', 'Pokémon TCG-style 3 grades · 1 free draw a day', '宝可梦TCG三档卡 · 每日免费抽1次', 'ポケモンTCG風3段階カード・1日1回無料'],
     /* v4.12.31 · 🎱 로또 번호 뽑기 — ml_lotto_game.js 모듈 연동 */
     mgLottoTtl: ['로또 번호 뽑기', 'Lotto number draw', '彩票号码抽取', 'ロト番号抽選'],
     mgLottoSub: ['실사 추첨기 · 지난 회차·배출점·통계', 'Draw machine · past rounds · stores · stats', '抽奖机 · 往期·销售点·统计', '抽選機・過去回・販売店・統計'],
     mgLoadFail: ['게임을 불러오는 중이에요. 잠시 후 다시 눌러 주세요', 'Loading the game — please tap again in a moment', '正在加载游戏，请稍后再点一次', 'ゲームを読み込み中です。少し後にもう一度押してください'],
     /* v4.12.35 · 🎮 통합 모의투자 대표 버튼 + 3D 입장 허브 */
-    hubTitle: ['🎮 통합 모의투자 · 3D 입장', '🎮 Paper trading · 3D worlds', '🎮 综合模拟投资 · 3D入口', '🎮 模擬投資・3D入場'],
+    hubTitle: ['통합 모의투자 · 3D 입장', 'Paper trading · 3D worlds', '综合模拟投资 · 3D入口', '模擬投資・3D入場'],
     hubSub: ['1억 가상머니 모의투자와 7대 3D 월드를 골라서 들어가요', 'Play with 100M virtual cash or enter one of seven 3D worlds', '用1亿虚拟资金模拟交易，或进入七大3D世界', '1億の仮想資金で模擬投資、または7大3Dワールドへ'],
     hubPaperTtl: ['통합 모의투자', 'Paper trading', '综合模拟投资', '模擬投資'],
     hubPaperSub: ['1억 가상머니 · 주식 1× · 코인 20×', '100M virtual cash · stocks 1× · coins 20×', '1亿虚拟资金 · 股票1× · 币种20×', '1億仮想資金・株1×・コイン20×'],
@@ -5605,11 +5605,17 @@ window.__ML_SVG = function (name, cls, size) {
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.12.36';
+  const NOTICE_LATEST = '4.12.37';
   const NOTICE_LS = 'ml.noticeReadVer';
   /* v4.12.23 · 📢 공지사항 대정비(사용자 요청) — 사소한 수정·개발 용어는 다 빼고,
      일반 이용자가 체감하는 굵직한 소식 5건만 짧고 쉽게 4개국어 [한국어, English, 中文, 日本語] */
   const NOTICES = [
+    { ver: "v4.12.37", date: "2026.12.23", t: ["🎨 홈·개미놀이터 카드 간격·테두리 정리 · 📌 보유 칩 바 가로 버전", "🎨 Home & Playground cards tidied · 📌 Holdings bar in horizontal layout", "🎨 首页·蚂蚁乐园卡片间距与边框整理 · 📌 持仓快捷栏横向版", "🎨 ホーム・アリ遊園地のカード余白と枠線を整理 · 📌 保有チップバー横型版"], it: [
+      ["홈과 개미놀이터 화면의 카드 사이 간격을 모두 12px로 맞추고, 모서리(16px)와 은은한 1px 테두리, 안쪽 여백(14px)을 하나로 통일했어요. 개미놀이터 카드 제목에 두 번 겹쳐 있던 이모지를 정리하고 미니게임 두 장의 제목·부제 줄을 나란히 맞췄어요. 통합 모의투자의 내 보유 종목 칩 바는 위에 총 평가손익·종목 수·내 계좌 이동을 한 줄로 요약하고, 아래에 두 줄 가로 스크롤 칩으로 바뀌었어요.",
+       "Card spacing on Home and the Playground is now a uniform 12px, with the same 16px rounding, a soft 1px border and 14px inner padding everywhere. The doubled emoji in the Playground card title is gone, and the two minigame cards' title and subtitle lines line up. The Paper Trading holdings bar now shows a one-line summary of total P&L, position count and a My Account shortcut on top, with two-line horizontal-scroll chips underneath.",
+       "首页与散户乐园的卡片间距统一为12px，圆角16px、柔和1px边框与14px内边距也全部统一。去掉了散户乐园卡片标题里重复的表情，并让两张小游戏卡的标题与副标题对齐。综合模拟投资的持仓快捷栏改为上方一行汇总总评估损益、持仓数与“我的账户”入口，下方为两行横向滚动持仓卡片。",
+       "ホームとアリ遊園地のカードの間隔をすべて12pxに揃え、角丸16px・控えめな1px枠線・内側余白14pxを統一しました。アリ遊園地のカード見出しで重なっていた絵文字を整理し、ミニゲーム2枚の見出しと副題の行を揃えました。模擬投資の保有チップバーは、上に総評価損益・銘柄数・「マイ口座」への移動を1行でまとめ、下に2行の横スクロールチップを並べる形になりました。"]
+    ] },
     { ver: "v4.12.36", date: "2026.12.23", t: ["📌 보유 종목 칩 바 · 🎯 지정가 주문 · ⏳ 미체결 주문", "📌 Holdings chip bar · 🎯 Limit orders · ⏳ Pending orders", "📌 持仓快捷栏 · 🎯 限价委托 · ⏳ 未成交订单", "📌 保有銘柄チップバー・🎯 指値注文・⏳ 未約定注文"], it: [
       ["통합 모의투자에 세 가지가 새로 생겼어요. 화면 위 고정 칩 바에서 보유 종목의 수익률을 실시간으로 보고, 한 번 누르면 그 종목 차트로 바로 이동해요. 주문할 때 시장가 대신 지정가를 고르면 원하는 가격을 넣어 대기할 수 있고, 가격이 닿으면 자동으로 체결돼요. 미체결 주문을 취소하면 예약해 둔 금액이 100% 돌아와요.",
        "Three additions to Paper Trading. A pinned chip bar at the top shows your holdings' live returns — tap one to jump straight to its chart. Choose a limit order instead of a market order to wait at your price, and it fills automatically when the price reaches it. Cancel a pending order and the reserved amount is refunded in full.",
