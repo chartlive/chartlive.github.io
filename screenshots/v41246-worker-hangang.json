@@ -1,0 +1,44 @@
+{
+ "ok": true,
+ "src": "seoul",
+ "temp": 7,
+ "unit": "°C",
+ "station": "선유",
+ "time": "17:00",
+ "date": "20261223",
+ "stations": [
+  {
+   "name": "탄천",
+   "temp": null,
+   "text": "점검중"
+  },
+  {
+   "name": "중랑천",
+   "temp": 9.1,
+   "text": "9.1"
+  },
+  {
+   "name": "안양천",
+   "temp": 12.2,
+   "text": "12.2"
+  },
+  {
+   "name": "선유",
+   "temp": 7,
+   "text": "7.0"
+  }
+ ],
+ "text": "7.0°C",
+ "desc": "선유 17:00 기준",
+ "stale": false,
+ "ageMin": 46,
+ "ts": 1798015531390,
+ "dbg": [
+  {
+   "s": "seoul",
+   "status": 200,
+   "rows": 5,
+   "head": "{\"WPOSInformationTime\":{\"list_total_count\":2541,\"RESULT\":{\"CODE\":\"INFO-000\",\"MESSAGE\":\"정상 처리되었습니다\"},\"row\":[{\"YMD\":\"20261223\",\"HR\":\"17:00\",\"MSRSTN_NM\":\"탄천\",\"WATT"
+  }
+ ]
+}

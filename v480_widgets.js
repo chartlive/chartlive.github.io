@@ -82,7 +82,7 @@ window.__ML_SVG = function (name, cls, size) {
 (function () {
   'use strict';
 
-  const VERSION = '4.12.45';
+  const VERSION = '4.12.46';
   /* v4.12.42b · 에셋(루나·레오 영상/포스터 등) URL 캐시버스팅 — 키잉 수정본을 Cloudflare 4시간 캐시 밖으로 */
   const ASSET_V = '4.12.42b';
   const ICO = (n, c, s) => window.__ML_SVG(n, c, s);
@@ -1675,23 +1675,27 @@ window.__ML_SVG = function (name, cls, size) {
     return v;
   }
 
-  /* 🌊 한강 수온 — 워커 /hangang 1순위, 없으면 api.ivl.is 직접(CORS 열려 있음) */
+  /* 🌊 한강 수온 — 워커 /hangang 1순위(서울 열린데이터광장 WPOSInformationTime · 워커 v1.10.5), 없으면 api.ivl.is 직접 */
   async function hangang() {
     const pre = cval('hangang', null);
     if (pre && isNum(num(pre.temp)) && num(pre.temp) > 0 && Date.now() - (pre.at || 0) < 120000) {
-      return { temp: num(pre.temp), station: pre.station || '', time: pre.time || '', at: pre.at || Date.now(), src: 'ctx' };
+      return { temp: num(pre.temp), station: pre.station || '', time: pre.time || '', date: pre.date || '', at: pre.at || Date.now(), src: pre.src || 'ctx', stations: Array.isArray(pre.stations) ? pre.stations : [] };
     }
     try {
       const j = await jget(wurl('/hangang'), 9000);
       const d = (j && (j.data || j.poll || j)) || {};
       const temp = num(d.temp !== undefined ? d.temp : (d.temperature !== undefined ? d.temperature : d.waterTemp));
       /* v4.12.31 · 0.0℃ 는 결측(수온 못 읽음) — 소라 마감 검수 P2: 0을 진짜 온도처럼 보여주지 않는다 */
-      if (isNum(temp) && temp > 0) return { temp, station: d.station || d.location || d.place || '', time: d.time || d.observedAt || '', date: d.date || '', at: Date.now(), src: 'worker' };
+      if (isNum(temp) && temp > 0) {
+        return { temp, station: d.station || d.location || d.place || '', time: d.time || d.observedAt || '', date: d.date || '', at: Date.now(), src: d.src || 'worker',
+          stations: Array.isArray(d.stations) ? d.stations : [], stale: !!d.stale, ageMin: d.ageMin == null ? null : d.ageMin };
+      }
     } catch (_) {}
-    const j = await jget('https://api.ivl.is/hangangtemp/', 9000);
-    const temp = num(j.temperature !== undefined ? j.temperature : j.temp);
+    let j = null;
+    try { j = await jget('https://api.ivl.is/hangangtemp/', 9000); } catch (_) { j = null; }
+    const temp = num(j && (j.temperature !== undefined ? j.temperature : j.temp));
     if (!isNum(temp) || temp <= 0) throw new Error('수온 없음');
-    return { temp, station: j.location || '', time: j.time || '', date: j.date || '', at: Date.now(), src: 'ivl' };
+    return { temp, station: (j && j.location) || '', time: (j && j.time) || '', date: (j && j.date) || '', at: Date.now(), src: 'ivl', stations: [] };
   }
 
   /* 네이버 실시간 시세 (지수/종목) — 프록시 경유 */
@@ -2344,7 +2348,7 @@ window.__ML_SVG = function (name, cls, size) {
       html: `<div class="w480-a-top"><b>${esc(T('hgTitle'))}</b><em>${esc(g.station || '')}</em></div>
         <div class="w480-a-px"><b>${fmt(g.temp, 1)}°C</b><span class="flat">${esc(g.time || kstHM())}</span></div>
         <p class="w480-a-say">${esc(T('hgLine', { v: fmt(g.temp, 1) }))}</p>`,
-      foot: (g.src === 'ivl' ? 'ivl.is' : '마켓라이브 워커') + ' · ' + (g.time || kstHM()),
+      foot: (g.src === 'seoul' || g.src === 'mirror' ? '서울 열린데이터광장' : g.src === 'ivl' ? 'ivl.is' : '마켓라이브 워커') + ' · ' + (g.time || kstHM()),
       code: '',
     };
   }
@@ -3813,24 +3817,7 @@ window.__ML_SVG = function (name, cls, size) {
     syncLang();
     const root = h('div', 'w480 w480-funs');
 
-    /* 한강 */
-    const hg = document.createElement('section');
-    hg.className = 'w480-card w480-hg';
-    hg.innerHTML = `
-      <div class="w480-hd">
-        <span class="w480-ic">🌊</span>
-        <div class="w480-hd-t"><b>${esc(T('hgTitle'))}</b><small class="w480-hg-sub">${esc(T('asof'))} —</small></div>
-        <button type="button" class="ml-help-btn" data-help="hangangTemp" aria-label="${esc(T('helpAria'))}">?</button>
-        <button type="button" class="w480-mini" aria-label="${esc(T('refresh'))}">${ICO('refresh', '', 16)}</button>
-        <button type="button" class="ml-capbtn w480-minicap" data-minicap="hangang" aria-label="${esc(T('capBtn'))}" title="${esc(T('capBtn'))}">${ICO('cam', '', 14)} ${esc(T('capBtn'))}</button>
-      </div>
-      <div class="w480-hg-body">
-        <b class="w480-hg-temp">–</b>
-        <div class="w480-hg-meta"><span class="w480-hg-st">${esc(T('hgStation'))} —</span><em>${esc(T('loading'))}</em></div>
-      </div>`;
-    root.appendChild(hg);
-
-    /* 김프 */
+    /* 💰 김치프리미엄 — v4.12.46 · 홈 4층. (🌊 한강 수온 카드는 헤더 날씨 옆 미니 칩으로 이동 → 홈 큰 카드 0) */
     const kc = document.createElement('section');
     kc.className = 'w480-card w480-kc';
     kc.innerHTML = `
@@ -3848,40 +3835,26 @@ window.__ML_SVG = function (name, cls, size) {
           <div><span>${esc(T('kcFx'))}</span><b class="w480-kc-fx">–</b></div>
         </div>
       </div>`;
+    root.appendChild(kc);
 
-    const hgTemp = hg.querySelector('.w480-hg-temp');
-    const hgSt = hg.querySelector('.w480-hg-st');
-    const hgSub = hg.querySelector('.w480-hg-sub');
+    /* 💥 청산 히트맵 바로가기 (4층) — 시장 탭 암호화폐의 거래소 종합 청산맵으로 이동 (홈 중복 없이 발견만) */
+    const lq = document.createElement('section');
+    lq.className = 'w480-card w480-liqlink';
+    lq.innerHTML = `
+      <button type="button" class="w480-liqlink-btn" data-liqgo="1">
+        <span class="w480-ic">💥</span>
+        <span class="w480-liqlink-tx"><b>${esc(T('liqMapT'))}</b><small>BTC · ETH · ${esc(T('liqSub'))} · 4대 거래소</small></span>
+        <span class="w480-liqlink-go">${ICO('chev-right', '', 16)}</span>
+      </button>`;
+    root.appendChild(lq);
+
     const kcVal = kc.querySelector('.w480-kc-val');
     const kcBadge = kc.querySelector('.w480-kc-badge');
     const kcUpbit = kc.querySelector('.w480-kc-upbit');
     const kcGlobal = kc.querySelector('.w480-kc-global');
     const kcFx = kc.querySelector('.w480-kc-fx');
 
-    let alive = true, lastHg = null, lastKc = null;
-    async function loadHg(force) {
-      if (force) mem.delete('hg');
-      try {
-        const g = await cached('hg', 120e3, hangang);
-        if (!alive) return;
-        lastHg = g;
-        hgTemp.textContent = fmt(g.temp, 1) + '°C';
-        hgTemp.classList.add('on');
-        hgSt.textContent = g.station || T('hgStation');
-        hgSub.textContent = T('asof') + ' ' + (g.time || kstHM());
-        const em = hg.querySelector('.w480-hg-meta em');
-        if (em) { em.textContent = g.src === 'ivl' ? 'ivl.is' : T('live'); }
-        hg.classList.remove('err');
-      } catch (_) {
-        if (!alive) return;
-        hg.classList.add('err');
-        hgTemp.textContent = '–';   /* v4.12.31 · 결측이면 0.0°C 대신 '–' (소라 마감 검수 P2) */
-        hgTemp.classList.remove('on');
-        hgSub.textContent = T('hgNoRead');
-        const em = hg.querySelector('.w480-hg-meta em');
-        if (em) em.textContent = '—';
-      }
-    }
+    let alive = true, lastKc = null;
     async function loadKc(force) {
       if (force) mem.delete('kc');
       try {
@@ -3905,15 +3878,6 @@ window.__ML_SVG = function (name, cls, size) {
         kcBadge.className = 'w480-badge w480-kc-badge';
       }
     }
-    const all = (f) => { loadHg(f); loadKc(f); };
-    root.appendChild(kc);
-    hg.querySelector('.w480-mini:not(.w480-minicap)').addEventListener('click', () => all(true));
-    /* v4.11.6 · 📷 미니 캡처 — 한강 수온 · 김치프리미엄 카드만 깔끔하게 캡처 카드로 */
-    const hgCapBtn = hg.querySelector('.w480-minicap');
-    if (hgCapBtn) hgCapBtn.addEventListener('click', () => {
-      if (!lastHg || !isNum(lastHg.temp)) { try { toast(T('capFail')); } catch (_) {} return; }
-      showMiniCap('hangang', { temp: lastHg.temp, station: lastHg.station, time: lastHg.time, date: lastHg.date, at: lastHg.at, src: lastHg.src });
-    });
     const kcCapBtn = kc.querySelector('.w480-minicap');
     if (kcCapBtn) kcCapBtn.addEventListener('click', () => {
       if (!lastKc || !isNum(lastKc.premium)) { try { toast(T('capFail')); } catch (_) {} return; }
@@ -3922,16 +3886,20 @@ window.__ML_SVG = function (name, cls, size) {
     const kcRefresh = h('button', 'w480-mini'); kcRefresh.innerHTML = ICO('refresh', '', 16);
     kc.querySelector('.w480-badge').before(kcRefresh);
     kcRefresh.setAttribute('aria-label', T('refresh'));
-    kcRefresh.addEventListener('click', () => all(true));
-    all(false);
-    const timer = setInterval(() => { if (document.hidden) return; all(false); }, 60e3);
-    const offVis = onVisible(() => all(false));
+    kcRefresh.addEventListener('click', () => loadKc(true));
+    lq.querySelector('[data-liqgo]').addEventListener('click', () => {
+      try { if (typeof window.selectTab === 'function') { window.selectTab('coin'); return; } } catch (_) {}
+      try { window.dispatchEvent(new CustomEvent('ml:nav', { detail: { nav: 'market', tab: 'coin' } })); } catch (_) {}
+    });
+    loadKc(false);
+    const timer = setInterval(() => { if (document.hidden) return; loadKc(false); }, 60e3);
+    const offVis = onVisible(() => loadKc(false));
 
     const host = box(container);
     host.appendChild(root);
     return {
       el: root,
-      refresh() { all(true); },
+      refresh() { loadKc(true); },
       destroy() { alive = false; clearInterval(timer); offVis(); root.remove(); },
     };
   }
@@ -29102,14 +29070,16 @@ window.__ML_SVG = function (name, cls, size) {
     const out = {};
     const top = document.getElementById('v480HomeTopSlot');
     const bottom = document.getElementById('v480HomeBottomSlot');
+    const funslot = document.getElementById('v480HomeFunSlot');
     if (top && !top.dataset.w480) { top.dataset.w480 = '1'; out.ai = mountAiAssistant(top, ctx); }
     if (bottom && !bottom.dataset.w480) {
       bottom.dataset.w480 = '1';
-      out.fun = mountFunWidgets(bottom, ctx);
       out.rank = mountHotRanking(bottom, ctx);
       out.sectors = mountSectorStrength(bottom, ctx);   /* v4.12.25 · 🏭 국장·미장 섹터별 강도 */
       /* v4.8.29b · '내일 증시 1초 투표' 카드는 홈 하단에서 제거 (사용자 요청) — mountMarketPoll 은 API 로만 남겨 둔다 */
     }
+    /* v4.12.46 · 4층 — 💰 김치프리미엄 + 💥 청산 히트맵 바로가기 (🌊 한강 수온 카드는 헤더 미니 칩으로 이동) */
+    if (funslot && !funslot.dataset.w480) { funslot.dataset.w480 = '1'; out.fun = mountFunWidgets(funslot, ctx); }
     /* v4.8.28 · 🎡 개미 놀이터 (기타 탭) — 대나무숲 · 뇌동 브레이크 · 사주 투자운 */
     const plaza = document.getElementById('v480PlazaSlot');
     if (plaza && !plaza.dataset.w480) { plaza.dataset.w480 = '1'; out.plaza = mountPlaza(plaza, ctx); }
@@ -29118,6 +29088,7 @@ window.__ML_SVG = function (name, cls, size) {
     out.alertBtn = bindAlertButton(ctx);
     out.alerts = initAlerts(ctx);
     try { out.wx = initKrWeather(); } catch (_) {}
+    try { out.hg = initHangangChip(); } catch (_) {}
     try { bindGlossary(); } catch (_) {}
     return out;
   }
@@ -29129,6 +29100,7 @@ window.__ML_SVG = function (name, cls, size) {
     try { initNotice(); } catch (_) {}
     try { bindGlossary(); } catch (_) {}
     try { initKrWeather(); } catch (_) {}
+    try { initHangangChip(); } catch (_) {}
     /* v4.9.2 · 청산맵 호스트 — app.js 가 mountV480 을 부르기 전에도 #view-market 에 미리 꽂아 둔다 */
     setTimeout(() => { try { if (!LIQ) mountLiqMap(null); } catch (_) {} }, 500);
   }
@@ -29615,11 +29587,12 @@ window.__ML_SVG = function (name, cls, size) {
       const hgAt = `${hgDate} ${hgTime} KST`;
       sub = (d.station || T('hgStation')) + ' · ' + T('asof') + ' ' + hgAt;
       big = (isNum(d.temp) ? fmt(d.temp, 1) : '–') + '°C'; bigCol = '#7fd8ff';
+      const hgSrc = d.src === 'seoul' ? '서울 열린데이터광장 (서울시 수질자동측정망)' : d.src === 'mirror' ? '서울 열린데이터광장 (미러)' : d.src === 'hanganglife' ? 'hangang.life' : d.src === 'ivl' ? 'ivl.is' : '마켓라이브 워커';
       rows = [
         [T('hgStation'), d.station || '–', cGold],
         ['기준 시각', hgAt, cFlat],
-        ['구분', '실시간 수온 · 하천 관측', cFlat],
-        ['출처', d.src === 'ivl' ? 'ivl.is' : '마켓라이브 워커', cFlat],
+        ['구분', '한강 본류 · 수질자동측정망', cFlat],
+        ['출처', hgSrc, cFlat],
       ];
       note = isNum(d.temp) ? T('hgLine', { v: fmt(d.temp, 1) }) : '';
       footNote = 'market-live-hangang';
@@ -29912,6 +29885,123 @@ window.__ML_SVG = function (name, cls, size) {
     wxPaintModal();
     if (!WX.cities.length) wxFetch().then(() => wxPaintModal());
   }
+  /* ══════════════════════════════════════════════════════════════════
+     v4.12.46 · 🌊 한강 수온 미니 칩 — 상태표 우측 날씨 칩 바로 옆 (홈 큰 카드 제거)
+     · 데이터: 워커 /hangang → 서울 열린데이터광장 WPOSInformationTime (서울시 수질자동측정망 · 1시간 단위)
+     · 표시: `🌊 한강 7.0°C` / 결측 시 `🌊 한강 –` (가짜 숫자 0)
+     · 탭 → 상세 팝업(측정소·기준시각·측정소별 수온·📷 캡처) · 5분마다 갱신
+     ══════════════════════════════════════════════════════════════════ */
+  const HG = { data: null, at: 0, err: '', init: false, busy: false };
+  function hgChipEls() {
+    const chip = document.getElementById('hgChip');
+    return chip ? { chip: chip, t: chip.querySelector('.wx-t') } : null;
+  }
+  function hgChipPaint() {
+    const el = hgChipEls();
+    if (!el) return;
+    const g = HG.data, ok = !!(g && isNum(g.temp) && g.temp > 0);
+    el.t.textContent = '한강 ' + (ok ? fmt(g.temp, 1) + '°C' : '–');
+    el.chip.setAttribute('aria-label', ok ? ('한강 수온 ' + fmt(g.temp, 1) + '도 · ' + (g.station || '') + ' ' + (g.time || '') + ' 기준 · 상세 보기') : '한강 수온 상세 보기 (결측)');
+    el.chip.setAttribute('title', ok ? ('한강 수온 ' + fmt(g.temp, 1) + '°C · ' + (g.station || '') + ' ' + (g.time || '') + ' 기준') : '한강 수온 –');
+    el.chip.classList.toggle('err', !ok);
+    el.chip.hidden = false;
+  }
+  async function hgChipFetch(force) {
+    if (HG.busy) return;
+    HG.busy = true;
+    try {
+      if (force) mem.delete('hg');
+      const g = await cached('hg', 120e3, hangang);
+      HG.data = g; HG.at = Date.now(); HG.err = '';
+    } catch (e) {
+      HG.err = String((e && e.message) || e);
+    } finally { HG.busy = false; }
+    hgChipPaint();
+    if (document.getElementById('mlHgModal')) hgPaintModal();
+  }
+  function hgSrcLabel(g) {
+    const s = g && g.src;
+    if (s === 'seoul' || s === 'mirror') return '서울 열린데이터광장';
+    if (s === 'hanganglife') return 'hangang.life';
+    if (s === 'ivl') return 'ivl.is';
+    return '마켓라이브 워커';
+  }
+  function hgModalHtml() {
+    return `<div class="wxov-back" data-hgclose></div>
+      <section class="wxcard hgcard" role="dialog" aria-modal="true" aria-label="한강 수온 상세">
+        <div class="wxcard-hd"><b>🌊 한강 수온</b><button type="button" class="wxcard-x" data-hgclose aria-label="닫기">✕</button></div>
+        <div class="hgcard-hero"><b class="hgcard-temp">–</b><span class="hgcard-st"></span></div>
+        <div class="hgcard-rows">
+          <div><span>측정소</span><b class="hg-r-station">–</b></div>
+          <div><span>기준 시각</span><b class="hg-r-at">–</b></div>
+          <div><span>구분</span><b>한강 본류 · 서울시 수질자동측정망</b></div>
+          <div><span>출처</span><b class="hg-r-src">–</b></div>
+        </div>
+        <div class="hgcard-sts"><div class="hgcard-sts-h">측정소별 수온</div><div class="hgcard-sts-l"></div></div>
+        <div class="hgcard-btns">
+          <button type="button" class="hgcard-cap">${ICO('cam', '', 14)} 캡처 카드 만들기</button>
+          <button type="button" class="hgcard-re">${ICO('refresh', '', 14)} 새로고침</button>
+        </div>
+        <p class="wxcard-ft">서울 열린데이터광장 — 서울시 한강 및 주요지천 수질 측정 자료 · 1시간 단위</p>
+      </section>`;
+  }
+  function hgPaintModal() {
+    const card = document.querySelector('#mlHgModal .hgcard'); if (!card) return;
+    const g = HG.data, ok = !!(g && isNum(g.temp) && g.temp > 0);
+    const tmp = card.querySelector('.hgcard-temp');
+    tmp.textContent = ok ? (fmt(g.temp, 1) + '°C') : '–';
+    tmp.classList.toggle('on', ok);
+    const dt = g && g.date && /^\d{8}$/.test(String(g.date)) ? `${String(g.date).slice(0, 4)}.${String(g.date).slice(4, 6)}.${String(g.date).slice(6, 8)}` : '';
+    card.querySelector('.hgcard-st').textContent = ok ? ((g.station || '') + ' · ' + (dt ? dt + ' ' : '') + (g.time || '') + ' KST') : '수온을 받아오지 못했어요';
+    card.querySelector('.hg-r-station').textContent = ok ? (g.station || '–') : '–';
+    card.querySelector('.hg-r-at').textContent = ok ? ((dt ? dt + ' ' : '') + (g.time || '') + ' KST') : '–';
+    card.querySelector('.hg-r-src').textContent = ok ? hgSrcLabel(g) : '–';
+    const sts = (g && Array.isArray(g.stations) ? g.stations : []);
+    card.querySelector('.hgcard-sts-l').innerHTML = sts.length
+      ? sts.map((s) => `<span class="hg-st ${isNum(s.temp) ? '' : 'off'}"><b>${esc(s.name)}</b><em>${isNum(s.temp) ? fmt(s.temp, 1) + '°C' : '점검중'}</em></span>`).join('')
+      : '<span class="hg-st off"><b>측정소 정보 없음</b></span>';
+    const cb = card.querySelector('.hgcard-cap');
+    if (cb) cb.disabled = !ok;
+  }
+  function hgOpenModal() {
+    let ov = document.getElementById('mlHgModal');
+    if (!ov) {
+      ov = document.createElement('div');
+      ov.id = 'mlHgModal'; ov.className = 'wxov';
+      ov.innerHTML = hgModalHtml();
+      document.body.appendChild(ov);
+      ov.addEventListener('click', (e) => {
+        const t = e.target && e.target.closest ? e.target : null;
+        if (!t) return;
+        if (t.closest('[data-hgclose]')) { ov.remove(); return; }
+        if (t.closest('.hgcard-re')) { hgChipFetch(true); return; }
+        if (t.closest('.hgcard-cap')) {
+          const g = HG.data;
+          if (g && isNum(g.temp) && g.temp > 0) { ov.remove(); showMiniCap('hangang', { temp: g.temp, station: g.station, time: g.time, date: g.date, at: g.at || Date.now(), src: g.src }); }
+          return;
+        }
+      });
+      const onKey = (e) => { if (e.key === 'Escape' && document.getElementById('mlHgModal')) { ov.remove(); document.removeEventListener('keydown', onKey); } };
+      document.addEventListener('keydown', onKey);
+    }
+    hgPaintModal();
+    if (!HG.data || Date.now() - HG.at > 120e3) hgChipFetch(false);
+  }
+  function initHangangChip() {
+    const chip = document.getElementById('hgChip');
+    if (!chip) return null;
+    if (HG.init) return HG;
+    HG.init = true;
+    chip.addEventListener('click', hgOpenModal);
+    hgChipFetch(false);
+    setInterval(() => { if (document.hidden) return; hgChipFetch(false); }, 5 * 60 * 1000);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && (!HG.data || Date.now() - HG.at > 120e3)) hgChipFetch(false);
+    });
+    return HG;
+  }
+  try { window.__ML_HANGANG = { get: () => HG.data, refresh: () => hgChipFetch(true), open: hgOpenModal }; } catch (_) {}
+
   function initKrWeather() {
     const chip = document.getElementById('wxChip');
     if (!chip) return null;

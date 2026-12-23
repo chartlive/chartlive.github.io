@@ -1811,57 +1811,148 @@ function wonText(v) {
   return comma(n);
 }
 
-/* ── /hangang · 한강 기온 ──────────────────────────────────────── */
+/* ── /hangang · 한강 수온 ─────────────────────────────────────────
+   v1.10.5 (사이트 v4.12.46) — 2026-12-23 실측: 1순위 api.ivl.is/hangangtemp/ 가
+   {"error":"JSON 디코딩 오류 …"} 로 깨져 수온이 '–' 로 떨어졌다.
+   → 서울 열린데이터광장 '서울시 한강 및 주요지천 수질 측정 자료'(WPOSInformationTime ·
+     서울시 수질자동측정망 · 1시간 단위)를 1순위로 두고, 미러 → 구 소스 순으로 시도한다.
+   · 1) openapi.seoul.go.kr:8088/{KEY}/json/WPOSInformationTime/1/24/  (KEY: env.SEOUL_API_KEY || 'sample')
+   · 2) 미러 한강물온도.com — 같은 WPOSInformationTime JSON 이 SSR HTML 에 그대로 실려 옴
+   · 3) api.hangang.life (캐시 API) · 4) api.ivl.is (구 · 현재 고장)
+   대표값: 한강 본류 '선유' 우선 → 없으면 같은 시각 유효 측정소 → 0℃ 이하·'점검중'은 결측(–) */
 const HANGANG_URL = 'https://api.ivl.is/hangangtemp/';
+const HANGANG_MIRROR = 'https://xn--939at9l4tgt7l6ps.com/';
+const HANGANG_LIFE = 'https://api.hangang.life/';
 let hangangLast = null;      // 마지막 성공값 — 제공처가 잠깐 막혀도 이 값을 유지
-async function hangangTemp() {
-  const ts = Date.now();
-  const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), 8000);
-  let err = '';
+
+/* 서울시 WPOSInformationTime 응답에서 측정 행만 꺼낸다 (필드명은 2026-01 W_TEMP→WATT 통합) */
+function hgRowsOfSeoul(j) {
+  const box = j && (j.WPOSInformationTime || j.wposInformationTime || j.WposInformationTime);
+  let raw = box && (Array.isArray(box) ? box : (box.row !== undefined ? box.row : null));
+  if (raw && !Array.isArray(raw) && Array.isArray(raw.row)) raw = raw.row;
+  const list = Array.isArray(raw) ? raw : [];
+  return list.map((r) => ({
+    ymd: String((r && (r.YMD || r.ymd)) || '').replace(/[^0-9]/g, ''),
+    hr: String((r && (r.HR || r.hr)) || '').slice(0, 5),
+    name: String((r && (r.MSRSTN_NM || r.MSRSTN || r.name)) || '').trim(),
+    watt: r && (r.WATT !== undefined ? r.WATT : (r.W_TEMP !== undefined ? r.W_TEMP : r.watt)),
+  })).filter((r) => /^\d{8}$/.test(r.ymd) && /^\d{2}:\d{2}$/.test(r.hr) && r.name);
+}
+/* 미러(한강물온도.com) HTML 에 이스케이프되어 실린 WPOSInformationTime 행을 정규식으로 읽는다 */
+function hgRowsOfMirror(html) {
+  const s = String(html || '').replace(/\\/g, '');
+  const re = /"YMD":"(\d{8})","HR":"(\d{2}:\d{2})","MSRSTN_NM":"([^"]+)","WATT":"([^"]+)"/g;
+  const out = []; let m;
+  while ((m = re.exec(s)) && out.length < 60) out.push({ ymd: m[1], hr: m[2], name: m[3], watt: m[4] });
+  return out;
+}
+function hgBuild(rows, src, ts) {
+  if (!rows || !rows.length) return null;
+  const keyOf = (r) => r.ymd + ' ' + r.hr;
+  const sorted = rows.slice().sort((a, b) => (b.ymd + b.hr).localeCompare(a.ymd + a.hr));
+  const latestKey = keyOf(sorted[0]);
+  const latest = sorted.filter((r) => keyOf(r) === latestKey);
+  const okT = (r) => { const v = num(r.watt); return isFinite(v) && v > 0 && v < 60; };
+  const seen = {};
+  const stations = [];
+  latest.forEach((r) => {
+    if (seen[r.name]) return; seen[r.name] = 1;
+    const v = num(r.watt);
+    stations.push({ name: r.name, temp: okT(r) ? Math.round(v * 10) / 10 : null, text: String(r.watt) });
+  });
+  const pick = latest.find((r) => /선유/.test(r.name) && okT(r)) || latest.find(okT) || sorted.find(okT);
+  if (!pick) return null;
+  const temp = Math.round(num(pick.watt) * 10) / 10;
+  const ymd = pick.ymd, hr = pick.hr;
+  let stale = false, ageMin = null;
   try {
-    const r = await fetch(HANGANG_URL, {
+    const at = Date.UTC(+ymd.slice(0, 4), +ymd.slice(4, 6) - 1, +ymd.slice(6, 8),
+      +hr.slice(0, 2), +hr.slice(3, 5)) - 9 * 3600 * 1000;
+    ageMin = Math.max(0, Math.round((Date.now() - at) / 60000));
+    stale = ageMin > 180;
+  } catch (_) {}
+  return {
+    ok: true, src, temp, unit: '°C', station: pick.name, time: hr, date: ymd, stations,
+    text: temp.toFixed(1) + '°C',
+    desc: pick.name + ' ' + hr + ' 기준',
+    stale, ageMin, ts,
+  };
+}
+async function hgFetchText(url, timeout) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), timeout || 8000);
+  try {
+    const r = await fetch(url, {
       signal: ctl.signal, redirect: 'follow',
-      headers: { 'user-agent': NAVER_UA, accept: 'application/json' },
+      headers: { 'user-agent': NAVER_UA, accept: 'application/json,text/html;q=0.9,*/*;q=0.8' },
     });
-    const txt = await r.text();
-    let j = null;
-    try { j = JSON.parse(txt); } catch (_) {}
-    if (!r.ok || !j) throw new Error('ivl ' + r.status + ' ' + txt.slice(0, 60));
-    const temp = num(j.temperature != null ? j.temperature : j.temp);
-    /* v1.9.34 · 0.0°C 는 결측 신호다(제공처가 수온을 못 읽으면 0을 채워 보낸다 — 소라 마감 검수 P2)
-       → 오류로 처리해 직전 정상값(30분 내)으로 폴백하고, 없으면 temp:null 로 내려 앱이 '–'를 표시한다 */
-    if (!isFinite(temp) || temp <= 0) throw new Error('no temperature');
-    const station = String(j.location || j.station || '중랑천');
-    const time = String(j.time || '');
-    const date = String(j.date || '');
-    /* 갱신 지연 판정 — date+time(KST) 이 2시간 넘게 과거면 stale */
-    let stale = false;
-    let ageMin = null;
-    try {
-      if (/^\d{8}$/.test(date) && /^\d{2}:\d{2}$/.test(time)) {
-        const at = Date.UTC(+date.slice(0, 4), +date.slice(4, 6) - 1, +date.slice(6, 8),
-          +time.slice(0, 2), +time.slice(3, 5)) - 9 * 3600 * 1000;
-        ageMin = Math.max(0, Math.round((Date.now() - at) / 60000));
-        stale = ageMin > 180;
-      }
-    } catch (_) {}
-    const d = {
-      ok: true, src: 'ivl', temp: Math.round(temp * 10) / 10, unit: '°C', station, time, date,
-      text: (Math.round(temp * 10) / 10).toFixed(1) + '°C',
-      desc: station + (time ? ' ' + time : '') + ' 기준',
-      stale, ageMin, ts,
-    };
-    hangangLast = { d, t: ts };
-    return d;
-  } catch (e) {
-    err = String((e && e.message) || e);
+    return { status: r.status, ok: r.ok, text: await r.text() };
   } finally { clearTimeout(timer); }
+}
+async function hangangTemp(env, dbg) {
+  const ts = Date.now();
+  const errs = [];
+  /* 1) 서울 열린데이터광장 WPOSInformationTime (공식 · 수질자동측정망) */
+  try {
+    const key = (env && env.SEOUL_API_KEY) || 'sample';
+    /* 샘플키는 한 번에 최대 5건만 허용(ERROR-335) — 최신 1시간 4개 측정소를 덮는 5건으로 요청.
+       실제 발급키(SEOUL_API_KEY)가 있으면 24건(최근 6시간)을 받아 결측 시 직전 시각까지 내려간다. */
+    const u = 'http://openapi.seoul.go.kr:8088/' + encodeURIComponent(key) + '/json/WPOSInformationTime/1/' + (key === 'sample' ? 5 : 24) + '/';
+    const r = await hgFetchText(u, 8000);
+    let j = null; try { j = JSON.parse(r.text); } catch (_) {}
+    const rows = hgRowsOfSeoul(j);
+    if (dbg) errs.push({ s: 'seoul', status: r.status, rows: rows.length, head: String(r.text || '').slice(0, 160) });
+    const d = hgBuild(rows, 'seoul', ts);
+    if (d) { hangangLast = { d, t: ts }; if (dbg) d.dbg = errs; return d; }
+  } catch (e) { if (dbg) errs.push({ s: 'seoul', err: String((e && e.message) || e) }); }
+
+  /* 2) 미러 한강물온도.com — 같은 서울시 응답이 SSR HTML 에 실려 온다 */
+  try {
+    const r = await hgFetchText(HANGANG_MIRROR, 8000);
+    const rows = hgRowsOfMirror(r.text);
+    if (dbg) errs.push({ s: 'mirror', status: r.status, rows: rows.length });
+    const d = hgBuild(rows, 'mirror', ts);
+    if (d) { hangangLast = { d, t: ts }; if (dbg) d.dbg = errs; return d; }
+  } catch (e) { if (dbg) errs.push({ s: 'mirror', err: String((e && e.message) || e) }); }
+
+  /* 3) api.hangang.life (캐시 API) */
+  try {
+    const r = await hgFetchText(HANGANG_LIFE, 8000);
+    let j = null; try { j = JSON.parse(r.text); } catch (_) {}
+    if (dbg) errs.push({ s: 'hangang.life', status: r.status, head: String(r.text || '').slice(0, 160) });
+    const t0 = num(j && (j.TEMP !== undefined ? j.TEMP : (j.temp !== undefined ? j.temp : (j.temperature !== undefined ? j.temperature : (j.WATT !== undefined ? j.WATT : NaN)))));
+    if (j && String(j.STATUS || '').toUpperCase() === 'OK' && isFinite(t0) && t0 > 0) {
+      const kp = kstParts();
+      const hr = (String(j.TIME || j.time || '').slice(0, 5) || (pad2(kp.date.getUTCHours()) + ':' + pad2(kp.date.getUTCMinutes())));
+      const dt = (String(j.DATE || j.date || '').replace(/[^0-9]/g, '') || kp.ymd);
+      const rows = dt.length === 8 && /^\d{2}:\d{2}$/.test(hr)
+        ? [{ ymd: dt, hr, name: String(j.LOCATION || j.location || '선유'), watt: t0 }] : [];
+      const d = rows.length ? hgBuild(rows, 'hanganglife', ts) : null;
+      if (d) { hangangLast = { d, t: ts }; if (dbg) d.dbg = errs; return d; }
+    }
+  } catch (e) { if (dbg) errs.push({ s: 'hangang.life', err: String((e && e.message) || e) }); }
+
+  /* 4) api.ivl.is (구 · 현재 고장) */
+  try {
+    const r = await hgFetchText(HANGANG_URL, 8000);
+    let j = null; try { j = JSON.parse(r.text); } catch (_) {}
+    if (dbg) errs.push({ s: 'ivl', status: r.status, head: String(r.text || '').slice(0, 160) });
+    const temp = num(j && (j.temperature !== undefined ? j.temperature : j.temp));
+    if (isFinite(temp) && temp > 0) {
+      const dt = String((j && j.date) || '').replace(/[^0-9]/g, '');
+      const hr = String((j && j.time) || '').slice(0, 5);
+      const rows = dt.length === 8 && /^\d{2}:\d{2}$/.test(hr)
+        ? [{ ymd: dt, hr, name: String(j.location || j.station || '중랑천'), watt: temp }] : [];
+      const d = rows.length ? hgBuild(rows, 'ivl', ts) : null;
+      if (d) { hangangLast = { d, t: ts }; if (dbg) d.dbg = errs; return d; }
+    }
+  } catch (e) { if (dbg) errs.push({ s: 'ivl', err: String((e && e.message) || e) }); }
+
   if (hangangLast && ts - hangangLast.t < 30 * 60 * 1000) {
-    return Object.assign({}, hangangLast.d, { stale: true, ts, note: '제공처 응답 지연 — 직전 값을 보여줍니다', error: err });
+    return Object.assign({}, hangangLast.d, { stale: true, ts, note: '제공처 응답 지연 — 직전 값을 보여줍니다', error: errs.map((x) => x.s + ':' + (x.err || x.status)).join(' ') });
   }
-  return { ok: false, src: 'ivl', temp: null, unit: '°C', station: '', time: '', text: '', err,
-    message: '한강 기온을 지금은 받아올 수 없어요. 잠시 뒤 다시 확인해 주세요.', ts };
+  return { ok: false, src: 'seoul', temp: null, unit: '°C', station: '', time: '', stations: [], text: '', err: errs.map((x) => x.s + ':' + (x.err || x.status)).join(' '),
+    message: '한강 수온을 지금은 받아올 수 없어요. 잠시 뒤 다시 확인해 주세요.', ts, ...(dbg ? { dbg: errs } : {}) };
 }
 
 /* ══════════════════════════════════════════════════════════════════
@@ -9088,7 +9179,7 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders() });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.10.4', site: '4.12.43', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.10.5', site: '4.12.46', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           kv: !!env.KIS_KV, d1: !!env.DB, ai: !!env.AI, aiModel: AI_OK_MODEL || '', aiPromptVer: AI_PROMPT_VER, gemini: geminiKeys(env).length, plazaAdmin: !!env.PLAZA_ADMIN_PIN,
           feats: ['hangang', 'lotto', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'ranking/us', 'sectors/kr', 'sectors/us', 'sectors/stocks', 'heatmap/kr', 'heatmap/us', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'translate', 'ai/chat', 'ai/search', 'weather/kr', 'share', 'report/daily', 'report/live', 'report/list', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'investing/calendar', 'investing/futures', 'investing/candles', 'kis/trend/market', 'kis/trend/stock', 'nxt/market', 'turnover/daily', 'krx/close', 'short/root', 'short/top', 'short/stock', 'supply/top', 'themes/kr', 'themes/kr/{no}'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
@@ -9573,7 +9664,11 @@ export default {
 
       /* ── v1.6.0 · 한강 기온 (api.ivl.is · 5분 캐시) ── */
       if (p === '/hangang') {
-        const d = await cachedJSON('hangang_v1', 5 * 60 * 1000, () => hangangTemp());
+        if (url.searchParams.get('dbg') === '1') {
+          const dd = await hangangTemp(env, true);
+          return jbody(dd, 200, { 'cache-control': 'no-store' });
+        }
+        const d = await cachedJSON('hangang_v2', 5 * 60 * 1000, () => hangangTemp(env));
         return jbody(d, 200, { 'cache-control': 'public, max-age=' + (d && d.ok ? 60 : 20) });
       }
       /* ── v1.9.34 · 🎱 로또 6/45 (동행복권 공식 JSON 프록시 · Edge Cache · KV 0) ── */
