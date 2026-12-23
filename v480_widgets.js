@@ -82,7 +82,7 @@ window.__ML_SVG = function (name, cls, size) {
 (function () {
   'use strict';
 
-  const VERSION = '4.12.39';
+  const VERSION = '4.12.40';
   const ICO = (n, c, s) => window.__ML_SVG(n, c, s);
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
@@ -5724,11 +5724,17 @@ window.__ML_SVG = function (name, cls, size) {
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.12.39';
+  const NOTICE_LATEST = '4.12.40';
   const NOTICE_LS = 'ml.noticeReadVer';
   /* v4.12.23 · 📢 공지사항 대정비(사용자 요청) — 사소한 수정·개발 용어는 다 빼고,
      일반 이용자가 체감하는 굵직한 소식 5건만 짧고 쉽게 4개국어 [한국어, English, 中文, 日本語] */
   const NOTICES = [
+    { ver: "v4.12.40", date: "2026.12.23", t: ["📉 공매도 상위 · 🔥 수급주체별 상위 · 📐 추정 평단", "📉 Short-selling leaders · 🔥 Top investors by flow · 📐 Estimated average price", "📉 做空排行 · 🔥 按资金主体排行 · 📐 估算均价", "📉 空売り上位・🔥 主体別需給上位・📐 推定平均価格"], it: [
+      ["홈에 공매도 상위 5종목이 생겼어요. 시장 탭에서는 코스피·코스닥 공매도 상위 30종목(거래량순·비중순)과 외국인·기관 순매수 비중 상위를 볼 수 있어요. 종목 상세에는 최근 10거래일 공매도 거래량·비중·대금 그래프가 추가됐고, 투자자별 매매동향에는 금액(억) 환산·추정 평단(현재가 대비 괴리율)·누적 금액 선그래프와 외인·기관 쌍끌이 배지가 붙었어요. 공매도 잔고와 과열종목은 거래소 개방(12.25) 후 추가할게요.",
+       "Home now shows the top 5 short-selling stocks. In the Market tab you can see the top 30 shorted stocks on KOSPI and KOSDAQ (by volume or by ratio) and the leaders in foreign and institutional net buying. Stock details now include a 10-day chart of short-selling volume, ratio and value, and the investor trading panel adds amounts in 100 million won, an estimated average price with its gap to the current price, a cumulative amount line chart and a badge when foreigners and institutions buy or sell together.",
+       "首页新增做空排行前5只股票。市场标签页可查看韩国主板与创业板的做空前30（按成交量·按占比）以及外资·机构净买入占比排行。个股详情新增最近10个交易日的做空成交量·占比·金额图表，投资者交易动向中加入了金额换算、估算均价（与现价偏离率）、累计金额折线图和外资·机构同步买卖徽章。做空余额与过热股票将在交易所开放（12.25）后补充。",
+       "ホームに空売り上位5銘柄が加わりました。市場タブではKOSPI・KOSDAQの空売り上位30銘柄（出来高順・比率順）と、外国人・機関の買い越し比率上位を見られます。銘柄詳細には直近10営業日の空売り出来高・比率・金額グラフが追加され、投資者別売買動向には金額換算・推定平均価格（現在値との乖離率）・累計金額の折れ線グラフと、外国人・機関の同時買い／同時売りのバッジが付きました。空売り残高と過熱銘柄は取引所の開放（12.25）後に追加します。"]
+    ] },
     { ver: "v4.12.39", date: "2026.12.23", t: ["🔍 모의투자 '종목 검색' 버튼 위치 정리", "🔍 Paper trading 'Search' button moved", "🔍 模拟投资「搜索股票」按钮位置调整", "🔍 模擬投資「銘柄検索」ボタンの位置調整"], it: [
       ["통합 모의투자에서 '🔍 종목 검색' 버튼이 인기 종목 칩 줄에서 빠져나와, 선택한 종목 이름과 현재가 카드의 오른쪽으로 옮겨졌어요. 인기 종목 칩 바는 화면 폭을 꽉 채우고, 검색 버튼 문구도 '전 종목 검색'에서 '종목 검색'으로 짧아졌어요.",
        "In Paper Trading, the '🔍 Search' button has moved out of the popular-stock chip row and now sits on the right side of the selected stock's name and price card. The chip row uses the full width, and the button now reads simply 'Search'.",

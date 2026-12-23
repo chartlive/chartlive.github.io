@@ -1130,11 +1130,23 @@ async function kisStockDaily(env, code, days) {
   const rows = out.filter((x) => (seen.has(x.d) ? false : (seen.add(x.d), true))).sort((a, b) => (a.d < b.d ? 1 : -1));
   return { rows, err: rows.length ? '' : err };
 }
+/* v1.10.2 (site 4.12.40) · 금액·매수/매도 수량·대금 필드 추가 — 신규 KIS 호출 0 (같은 FHPTJ04160001 응답에 이미 있음)
+   단위: *_ntby/shnu/seln_tr_pbmn = 백만원 → 억원(소수 1자리, Math.round(v/10)/10). acml_tr_pbmn = 원 → 억원.
+   앱은 이 값으로 금액(억) 환산 · 누적 선그래프 · 추정 평단(매수대금÷매수수량) · 쌍끌이 배지를 만든다. */
 function pushStockRows(out, got) {
+  const eok = (v) => Math.round(num(v) / 10) / 10;          // 백만원 → 억원 (소수 1자리)
   for (const o of got) {
     const d = String(o.stck_bsop_date || '');
     if (!/^\d{8}$/.test(d)) continue;
-    out.push({ d, c: num(o.stck_clpr), p: num(o.prsn_ntby_qty), f: num(o.frgn_ntby_qty), o: num(o.orgn_ntby_qty) });
+    out.push({
+      d, c: num(o.stck_clpr), p: num(o.prsn_ntby_qty), f: num(o.frgn_ntby_qty), o: num(o.orgn_ntby_qty),
+      pa: eok(o.prsn_ntby_tr_pbmn), fa: eok(o.frgn_ntby_tr_pbmn), oa: eok(o.orgn_ntby_tr_pbmn),
+      pb: num(o.prsn_shnu_vol), fb: num(o.frgn_shnu_vol), ob: num(o.orgn_shnu_vol),
+      ps: num(o.prsn_seln_vol), fs: num(o.frgn_seln_vol), os: num(o.orgn_seln_vol),
+      pba: eok(o.prsn_shnu_tr_pbmn), fba: eok(o.frgn_shnu_tr_pbmn), oba: eok(o.orgn_shnu_tr_pbmn),
+      psa: eok(o.prsn_seln_tr_pbmn), fsa: eok(o.frgn_seln_tr_pbmn), osa: eok(o.orgn_seln_tr_pbmn),
+      tv: num(o.acml_vol), ta: Math.round(num(o.acml_tr_pbmn) / 1e7) / 10,
+    });
   }
 }
 
@@ -1311,6 +1323,168 @@ async function stockTrend(env, code, days) {
   return { ok: rows.length > 0, code, src: src || 'none', ts: Date.now(), phase: marketPhase(), today: kstParts().ymd, rows: rows.slice(0, Math.max(12, days || 12)),
     krxClose: krxTop ? krxTop.c : null, krxDate: krxTop ? krxTop.d : '', krxPrevClose: krows.length > 1 ? krows[1].c : null,
     note: err ? String(err).slice(0, 120) : '' };
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   v1.10.2 (site 4.12.40) · 📉 공매도 3단 + 수급주체별 상위 (0원 · Edge Cache · KV 쓰기 0)
+   ─ /short/top?mkt=kr|kospi|kosdaq  : KIS FHPST04820000 공매도 상위종목 (최대 30 · 시장별)
+   ─ /short/stock?code=005930        : KIS FHPST04830000 공매도 일별추이 (거래량·비중·대금)
+   ─ /supply/top?who=foreign|org&market=ALL|KOSPI|KOSDAQ&period=DAY|WEEK|MONTH
+                                       : 네이버 trendForeignOrg (외국인·기관 순매수 비중 상위 · ST만 · >100% 이상치 제외)
+   ⚠️ 공매도 '잔고(순보유잔고)'·'과열종목 목록'은 KRX 데이터마켓 전용(KIS 없음).
+      2026-12-25 KRX 통계 화면 로그인 해제 후 재실측 → 추가 예정. 없는 값을 지어내지 않는다. */
+const SHORT_MKT = { kr: '0000', kospi: '0001', kosdaq: '1001' };
+const shortTtl = () => (marketPhase() === 'open' ? 120000 : 600000);
+function shortSign(o) { const s = String(o && o.prdy_vrss_sign || '3'); return (s === '4' || s === '5') ? -1 : 1; }
+
+async function shortTopRaw(env, mkt) {
+  const iscd = SHORT_MKT[mkt] || '0000';
+  const r = await kisGet(env, '/uapi/domestic-stock/v1/ranking/short-sale', {
+    fid_cond_mrkt_div_code: 'J', fid_cond_scr_div_code: '20482', fid_input_iscd: iscd,
+    fid_period_div_code: 'D', fid_input_cnt_1: '0',
+    fid_aply_rang_vol: '', fid_trgt_exls_cls_code: '', fid_trgt_cls_code: '',
+    fid_aply_rang_prc_1: '', fid_aply_rang_prc_2: '',
+  }, 'FHPST04820000', 12000);
+  const j = r && r.json ? r.json : null;
+  const out = j && Array.isArray(j.output) ? j.output : [];
+  const rows = out.map((o) => ({
+    code: String(o.mksc_shrn_iscd || '').trim(),
+    name: String(o.hts_kor_isnm || '').trim(),
+    price: num(o.stck_prpr),
+    diff: shortSign(o) * num(o.prdy_vrss),
+    pct: shortSign(o) * num(o.prdy_ctrt),
+    vol: num(o.acml_vol), tradAmt: num(o.acml_tr_pbmn),
+    qty: num(o.ssts_cntg_qty), rlim: num(o.ssts_vol_rlim),
+    samt: num(o.ssts_tr_pbmn), arlim: num(o.ssts_tr_pbmn_rlim),
+    avgPrice: num(o.avrg_prc),
+    d1: (/^\d{8}$/.test(String(o.stnd_date1 || '')) && Number(o.stnd_date1) > 19000000) ? String(o.stnd_date1) : '',
+    d2: (/^\d{8}$/.test(String(o.stnd_date2 || '')) && Number(o.stnd_date2) > 19000000) ? String(o.stnd_date2) : '',
+  })).filter((x) => x.code && (x.qty || x.rlim || x.samt));
+  return { rows, msg: (j && (j.msg1 || j.msg_cd)) || (r ? ('HTTP ' + r.status + ' ' + String(r.text || '').slice(0, 120)) : 'no response') };
+}
+
+async function shortTop(env, mkt) {
+  const key = 'short_top_v1_' + mkt;
+  const ttl = shortTtl();
+  const d = await cachedJSON(key, ttl, async () => {
+    try {
+      const got = await shortTopRaw(env, mkt);
+      if (got.rows.length) {
+        const rows = got.rows.slice(0, 30);
+        const res = { ok: true, mkt, src: 'kis', ts: Date.now(), phase: marketPhase(), today: kstParts().ymd,
+          d1: rows[0].d1 || '', d2: rows[0].d2 || '', rows, note: '' };
+        try { await edgePutJson('short_top_stale_' + mkt, res, 6 * 3600); } catch (_) {}
+        return res;
+      }
+      const old = await edgeGetJsonAny('short_top_stale_' + mkt);
+      if (old && old.ok && Array.isArray(old.rows) && old.rows.length) return Object.assign({}, old, { ok: true, stale: 1, ts: Date.now() });
+      return { ok: false, mkt, src: 'kis', ts: Date.now(), phase: marketPhase(), rows: [], error: String(got.msg || '').slice(0, 160) };
+    } catch (e) {
+      const old = await edgeGetJsonAny('short_top_stale_' + mkt);
+      if (old && old.ok && Array.isArray(old.rows) && old.rows.length) return Object.assign({}, old, { ok: true, stale: 1, ts: Date.now() });
+      return { ok: false, mkt, ts: Date.now(), rows: [], error: String((e && e.message) || e).slice(0, 160) };
+    }
+  });
+  return d || { ok: false, mkt, ts: Date.now(), rows: [], error: 'empty' };
+}
+
+async function shortStock(env, code, days) {
+  const want = Math.max(5, Math.min(30, days || 10));
+  const today = kstParts().ymd;
+  let rows = [], err = '', todayPending = false;
+  for (let back = 0; back < 5 && !rows.length; back++) {
+    const end = shiftYmd(today, -back);
+    const start = shiftYmd(end, -(want * 2 + 10));
+    const r = await kisGet(env, '/uapi/domestic-stock/v1/quotations/daily-short-sale', {
+      fid_cond_mrkt_div_code: 'J', fid_input_iscd: code, fid_input_date_1: start, fid_input_date_2: end,
+    }, 'FHPST04830000', 12000);
+    const j = r && r.json ? r.json : null;
+    const out = j && Array.isArray(j.output2) ? j.output2 : (j && Array.isArray(j.output) ? j.output : []);
+    if (out.length) {
+      rows = out.map((o) => ({
+        d: String(o.stck_bsop_date || '').slice(0, 8), c: num(o.stck_clpr),
+        vol: num(o.acml_vol), amt: num(o.acml_tr_pbmn),
+        qty: num(o.ssts_cntg_qty), rlim: num(o.ssts_vol_rlim),
+        samt: num(o.ssts_tr_pbmn), se: Math.round(num(o.ssts_tr_pbmn) / 1e7) / 10, arlim: num(o.ssts_tr_pbmn_rlim),
+        avg: num(o.avrg_prc),
+      })).filter((x) => /^\d{8}$/.test(x.d));
+      rows.sort((a, b) => (a.d < b.d ? 1 : -1));
+      /* 오늘(진행 중) 행은 공매도가 아직 발표되지 않아 0 으로 온다 — 빠고 '발표 대기'로 표시 */
+      if (rows.length && rows[0].d === today && !(rows[0].qty || rows[0].rlim || rows[0].samt)) {
+        rows.shift();
+        todayPending = true;
+      }
+      rows = rows.slice(0, want);
+      if (rows.length) break;
+    }
+    if (!rows.length) err = (j && (j.msg1 || j.msg_cd)) || (r ? ('HTTP ' + r.status + ' ' + String(r.text || '').slice(0, 120)) : '');
+    await new Promise((res) => setTimeout(res, 100));
+  }
+  if (rows.length) {
+    const res = { ok: true, code, src: 'kis', ts: Date.now(), phase: marketPhase(), today, todayPending, unit: '%', rows,
+      note: 'KIS 공매도 일별추이(거래) · 정규장분 15:40 / 전체 20:10 공표 · 잔고(T+2)는 KRX 개방 후 추가' };
+    try { await edgePutJson('short_stock_stale_' + code, res, 6 * 3600); } catch (_) {}
+    return res;
+  }
+  const old = await edgeGetJsonAny('short_stock_stale_' + code);
+  if (old && old.ok && Array.isArray(old.rows) && old.rows.length) return Object.assign({}, old, { ok: true, stale: 1, ts: Date.now() });
+  return { ok: false, code, src: 'kis', ts: Date.now(), phase: marketPhase(), today, rows: [], error: String(err || '').slice(0, 160) };
+}
+
+const SUPPLY_PERIODS = { DAY: 'DAY', WEEK: 'WEEK', MONTH: 'MONTH' };
+const SUPPLY_MKTS = { ALL: 'ALL', KOSPI: 'KOSPI', KOSDAQ: 'KOSDAQ' };
+async function supplyTop(env, who, market, period) {
+  const W = who === 'org' ? 'org' : 'foreign';
+  const inv = W === 'org' ? 'ORGANIZATION' : 'FOREIGNER';
+  const mkt = SUPPLY_MKTS[market] || 'ALL';
+  const per = SUPPLY_PERIODS[period] || 'DAY';
+  const key = 'supply_top_v1_' + W + '_' + mkt + '_' + per;
+  const ttl = shortTtl();
+  return await cachedJSON(key, ttl, async () => {
+    try {
+      const qs = new URLSearchParams({ investorType: inv, tradeType: 'KRX', marketType: mkt, periodType: per, startIdx: '0', pageSize: '100' });
+      const j = await naverJsonGet('https://stock.naver.com/api/domestic/market/trend/trendForeignOrg?' + qs.toString(), 'https://stock.naver.com/', 12000);
+      const sec = (j && j.sections) || {};
+      const raw = [].concat(Array.isArray(sec.buyRankList) ? sec.buyRankList : [], Array.isArray(sec.sellRankList) ? sec.sellRankList : []);
+      const seen = new Set(); const rows = []; let dropped = 0, biz = '', bizTo = '', est = false;
+      for (const x of raw) {
+        const code = String(x.itemcode || '').trim();
+        if (!code || seen.has(code)) continue;
+        if (String(x.type || '').toUpperCase() !== 'ST') continue;            // ETF(EF) 제외 — 주식만
+        const vol = num(x.dailyTradeVolume), net = num(x.accTradeVolume);
+        const isEst = x.estimated === true || x.estimated === 'true';
+        if (isEst) {
+          /* 장중 추정: dailyTradeVolume = |순매수| 로 오고 accTradeAmount = 0 → 비중·금액 없음(순매수 수량 기준). */
+          if (!net) continue;
+          if (!biz) biz = String(x.bizdateFrom || '').replace(/[^0-9]/g, '').slice(0, 8);
+          if (!bizTo) bizTo = String(x.bizdateTo || '').replace(/[^0-9]/g, '').slice(0, 8);
+          est = true; seen.add(code);
+          rows.push({ code, name: String(x.itemname || '').trim(), net, netEok: null, vol: null, sharePct: null,
+            price: num(x.nowPrice), pct: num(x.prevChangeRate), est: 1 });
+          continue;
+        }
+        if (!(vol > 0)) continue;
+        const sharePct = Math.abs(net) / vol * 100;
+        if (sharePct > 100) { dropped++; continue; }                          // 원천 이상치(>100%) 제외
+        seen.add(code);
+        if (!biz) biz = String(x.bizdateFrom || '').replace(/[^0-9]/g, '').slice(0, 8);
+        if (!bizTo) bizTo = String(x.bizdateTo || '').replace(/[^0-9]/g, '').slice(0, 8);
+        rows.push({ code, name: String(x.itemname || '').trim(), net, netEok: Math.round(num(x.accTradeAmount) / 1e7) / 10,
+          vol, sharePct: Math.round(sharePct * 10) / 10, price: num(x.nowPrice), pct: num(x.prevChangeRate) });
+      }
+      if (est) rows.sort((a, b) => Math.abs(b.net) - Math.abs(a.net));
+      else rows.sort((a, b) => b.sharePct - a.sharePct);
+      const res = { ok: rows.length > 0, who: W, market: mkt, period: per, src: 'naver', ts: Date.now(), phase: marketPhase(),
+        bizdate: biz, bizdateTo: bizTo, dropped, estimated: est, unit: '%', rows: rows.slice(0, 30),
+        note: est ? '장중에는 금액·비중이 공표되지 않아 순매수 수량 기준 상위(추정)' : 'KRX 기준 · 거래량 대비 |순매수| 비중' };
+      if (res.ok) { try { await edgePutJson('supply_top_stale_' + W + '_' + mkt + '_' + per, res, 6 * 3600); } catch (_) {} }
+      return res;
+    } catch (e) {
+      const old = await edgeGetJsonAny('supply_top_stale_' + W + '_' + mkt + '_' + per);
+      if (old && old.ok) return Object.assign({}, old, { ok: true, stale: 1, ts: Date.now() });
+      return { ok: false, who: W, market: mkt, period: per, ts: Date.now(), rows: [], error: String((e && e.message) || e).slice(0, 160) };
+    }
+  });
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -8769,9 +8943,9 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders() });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.10.1', site: '4.12.38', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.10.2', site: '4.12.40', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           kv: !!env.KIS_KV, d1: !!env.DB, ai: !!env.AI, aiModel: AI_OK_MODEL || '', aiPromptVer: AI_PROMPT_VER, gemini: geminiKeys(env).length, plazaAdmin: !!env.PLAZA_ADMIN_PIN,
-          feats: ['hangang', 'lotto', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'ranking/us', 'sectors/kr', 'sectors/us', 'sectors/stocks', 'heatmap/kr', 'heatmap/us', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'translate', 'ai/chat', 'ai/search', 'weather/kr', 'share', 'report/daily', 'report/live', 'report/list', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'investing/calendar', 'investing/futures', 'investing/candles', 'kis/trend/market', 'nxt/market', 'turnover/daily', 'krx/close', 'short/root'],
+          feats: ['hangang', 'lotto', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'ranking/us', 'sectors/kr', 'sectors/us', 'sectors/stocks', 'heatmap/kr', 'heatmap/us', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'translate', 'ai/chat', 'ai/search', 'weather/kr', 'share', 'report/daily', 'report/live', 'report/list', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'investing/calendar', 'investing/futures', 'investing/candles', 'kis/trend/market', 'kis/trend/stock', 'nxt/market', 'turnover/daily', 'krx/close', 'short/root', 'short/top', 'short/stock', 'supply/top'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
           keyHint: String(env.KIS_APP_KEY || '').slice(-2), night: nightNow(), t: new Date().toISOString() });
       }
@@ -9097,6 +9271,32 @@ export default {
         /* v1.9.28 · KIS 일별 종가를 KRX 정규장 종가 맵에도 넣어 둔다 */
         if (d && d.krxClose > 0 && d.krxDate && ctx && ctx.waitUntil) ctx.waitUntil(krxClosePut(env, code, d.krxClose, d.krxDate, d.krxPrevClose).catch(() => {}));
         return jbody(d, 200, { 'cache-control': 'public, max-age=' + Math.round(ttl / 1000) });
+      }
+
+      /* ── v1.10.2 (site 4.12.40) · 📉 공매도 상위 30 + 종목별 일별 공매도 (KIS TR · Edge Cache 장중 120s / 마감 600s · KV 0) ── */
+      if (p === '/short/top') {
+        const mq = String(url.searchParams.get('mkt') || url.searchParams.get('market') || 'kospi').toLowerCase();
+        const mkt = SHORT_MKT[mq] ? mq : 'kospi';
+        const ttls = shortTtl();
+        const d = await shortTop(env, mkt);
+        return jbody(d, 200, { 'cache-control': 'public, max-age=' + Math.round(ttls / 1000) });
+      }
+      if (p === '/short/stock') {
+        const code = String(url.searchParams.get('code') || '').replace(/[^0-9A-Za-z]/g, '');
+        if (!code) return jbody({ ok: false, error: 'code required' }, 400);
+        const days = Math.max(5, Math.min(30, parseInt(url.searchParams.get('days') || '10', 10) || 10));
+        const ttls = shortTtl();
+        const d = await cachedJSON('short_stock_v1_' + code + '_' + days, ttls, () => shortStock(env, code, days));
+        return jbody(d, 200, { 'cache-control': 'public, max-age=' + Math.round(ttls / 1000) });
+      }
+      /* ── v1.10.2 · 🔥 수급주체별 상위 (네이버 trendForeignOrg · 외국인|기관 · ST만 · >100% 이상치 제외 · Edge Cache · KV 0) ── */
+      if (p === '/supply/top') {
+        const who = String(url.searchParams.get('who') || 'foreign').toLowerCase() === 'org' ? 'org' : 'foreign';
+        const market = String(url.searchParams.get('market') || 'ALL').toUpperCase();
+        const period = String(url.searchParams.get('period') || 'DAY').toUpperCase();
+        const ttls = shortTtl();
+        const d = await supplyTop(env, who, market, period);
+        return jbody(d, 200, { 'cache-control': 'public, max-age=' + Math.round(ttls / 1000) });
       }
 
       /* ── v1.5.0 · 뉴스 기사 상세/대표 이미지 프록시 (캔버스용 CORS) ── */
@@ -9876,7 +10076,7 @@ export default {
           const got = await aiChat(env, query, lang, body.contextData, hist, searchQ);
           AI_CACHE.set(key, { t: Date.now(), text: got.text, model: got.model, news: got.news || [] });
           if (AI_CACHE.size > 200) AI_CACHE.delete(AI_CACHE.keys().next().value);
-          return jbody({ ok: true, text: got.text, model: got.model, news: got.news || [], ms: Date.now() - t0, lang, pv: AI_PROMPT_VER, aiVersion: '1.10.1', siteVersion: '4.12.38', noCache: '1' }, 200, { 'cache-control': 'no-store' });
+          return jbody({ ok: true, text: got.text, model: got.model, news: got.news || [], ms: Date.now() - t0, lang, pv: AI_PROMPT_VER, aiVersion: '1.10.2', siteVersion: '4.12.40', noCache: '1' }, 200, { 'cache-control': 'no-store' });
         } catch (e) {
           const em = String((e && e.message) || e);
           const code = /429|RESOURCE_EXHAUSTED/i.test(em) ? 'rate' : (/abort|timeout|timed out/i.test(em) ? 'timeout' : 'ai');
