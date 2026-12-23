@@ -520,7 +520,8 @@ async def live_checks():
     smst, smhtml = http_get(SITE + "/sitemap.xml", timeout=40)
     locs = re.findall(r"<loc>(.*?)</loc>", smhtml)
     check("[live] https://marketlive.kr/fortune/ HTTP 200 · 제목/JSON-LD(WebApplication·FAQPage) · '대니' 0",
-          fst == 200 and "오늘의 투자 띠별 운세" in fhtml and '"WebApplication"' in fhtml and '"FAQPage"' in fhtml and "대니" not in fhtml,
+          fst == 200 and "오늘의 투자 띠별 운세" in fhtml and '"WebApplication"' in fhtml and '"FAQPage"' in fhtml and "대니" not in fhtml
+          and ".hero > div{min-width:0}" in fhtml,
           {"st": fst, "bytes": len(fhtml)})
     check("[live] sitemap.xml 13 URL · https://marketlive.kr/fortune/ 포함", len(locs) == 13 and "https://marketlive.kr/fortune/" in locs, len(locs))
     pst, phtml = http_get(SITE + "/paper-trade/", timeout=40)
@@ -586,10 +587,10 @@ async def live_checks():
             ls1 = await pg.evaluate("() => MLStressGame._test.state()")
             lhit = ls1.get("score", 0) > 0 and ls1.get("hits", 0) >= 1
         else: ls1 = {}
-        lbk = await pg.evaluate("() => { const r1 = closeTopOverlay(); const v1 = MLStressGame._test.state().view; const r2 = closeTopOverlay(); const v2 = MLStressGame._test.state().view; const r3 = closeTopOverlay(); return { r1, v1, r2, v2, r3, open: MLStressGame.isOpen(), stack: mlOverlayTokens().map(t => t.key) }; }")
-        check("[live] 🥊 스트레스 풀기 — 10종 허브 · g1 타격 점수 상승 · LIFO 3단(게임→허브→닫힘) · 스크린샷",
+        lbk = await pg.evaluate("() => { const r1 = closeTopOverlay(); const v1 = MLStressGame._test.state().view; const o1 = MLStressGame.isOpen(); const r2 = closeTopOverlay(); return { r1, v1, o1, r2, open: MLStressGame.isOpen(), stack: mlOverlayTokens().map(t => t.key) }; }")
+        check("[live] 🥊 스트레스 풀기 — 10종 허브 · g1 타격 점수 상승 · LIFO 2단(게임→허브→닫힘) · 스크린샷",
               ls["open"] and ls["cards"] == 10 and ls["stack"] == ["stress"] and lt.get("key") == "g1" and lhit
-              and lbk["r1"] and lbk["v1"] == "hub" and lbk["r2"] and lbk["v2"] == "hub" and lbk["r3"] and not lbk["open"] and lbk["stack"] == []
+              and lbk["r1"] and lbk["v1"] == "hub" and lbk["o1"] and lbk["r2"] and not lbk["open"] and lbk["stack"] == []
               and png_size(os.path.join(OUT, "v41253-live-stress-hub.png")) is not None,
               {"ls": ls, "score": (ls1 or {}).get("score"), "hits": (ls1 or {}).get("hits"), "bk": lbk})
 
@@ -632,9 +633,10 @@ async def live_checks():
         await hide_flash(pg)
         try: await pg.screenshot(path=os.path.join(OUT, "v41253-live-seo-fortune.png"), full_page=False)
         except Exception: pass
-        fseo = await pg.evaluate("() => ({title: document.title, h1: (document.querySelector('h1')||{}).innerText||'', cta: [...document.querySelectorAll('a.cta')].map(a => a.getAttribute('href'))})")
-        check("[live] /fortune/ 라이브 랜딩 — 제목·h1·CTA /?nav=fortune · 스크린샷 v41253-live-seo-fortune.png",
+        fseo = await pg.evaluate("() => ({title: document.title, h1: (document.querySelector('h1')||{}).innerText||'', cta: [...document.querySelectorAll('a.cta')].map(a => a.getAttribute('href')), sw: document.documentElement.scrollWidth, vw: document.documentElement.clientWidth})")
+        check("[live] /fortune/ 라이브 랜딩 — 제목·h1·CTA /?nav=fortune · 390px 가로 넘침 0 · 스크린샷 v41253-live-seo-fortune.png",
               "오늘의 투자 띠별 운세" in fseo["title"] and "띠별 운세" in fseo["h1"] and "/?nav=fortune" in fseo["cta"]
+              and fseo["sw"] <= fseo["vw"] + 1
               and png_size(os.path.join(OUT, "v41253-live-seo-fortune.png")) is not None, fseo)
 
         await hide_flash(pg)

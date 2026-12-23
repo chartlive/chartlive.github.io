@@ -103,7 +103,7 @@
   - **SEO 랜딩 `/fortune/` 신규**: 다크골드 템플릿 · 한글 3,003자 · `WebApplication`+`FAQPage` JSON-LD · CTA `/?nav=fortune` · 내부 링크 5 · `대니` 0 · `sitemap.xml` 13 URL · `sw.js LANDING_RE`+SHELL · IndexNow 제출.
 - **⑤ 소라 QA 알짜 2건** — P2-1 하단 버전 표기 `verLine v4.5.4` → `v4.12.53` · P2-2 `/paper-trade/` 랜딩에 `[교차 | 격리]` 2모드(기본값 교차 · 교차 풀 · 10×→20× · 강제청산) 본문·용어·FAQ·JSON-LD 반영(격리 단독 서술 교체).
 - **버전**: `app.js v4.12.53` · `v480_widgets 4.12.53` · `v483_report 4.12.53` · `ml_stress_game 1.0.0` · `ml_fortune 1.0.0` · **워커 v1.10.10 (`site 4.12.53`)** · `sw.js ml-v4.12.53` · `?v=4.12.53`(index·en/ja/zh·SEO 7장·manifest).
-- **검증** (`tests/verify_v41253.py`): 로컬 **39/39 PASS** · 라이브 **16/16 PASS** · 리포트 `v41253-local-report.json` · `v41253-live-report.json`.
+- **검증** (`tests/verify_v41253.py`): 로컬 **39/39 PASS** · 라이브 **18/18 PASS** · 리포트 `v41253-local-report.json` · `v41253-live-report.json` · `/fortune/` 390px 가로 넘침 0.
 - **참고**: 2026-12-24 08:4x 기준 무료 플랜 서브리퀘스트 한도(50/호출)로 `pre` 리포트 AI 호출이 실패해 결정형(4섹션·2,700자+)으로 저장됨(내용·수치 동일 검증). `usclose`는 mistral AI로 발행됨.
 
 ## v4.12.52 ⚖️ 모의투자 코인 선물 [교차 | 격리] 2모드 + ? 비교 도움말 · 더보기 캡처 20종목 2열 · 슬림 다크/골드 토스트 (2026-12-24 · 워커 v1.10.9 유지 · sw ml-v4.12.52)
