@@ -5349,7 +5349,7 @@ function aiIsForecastQ(q) {
 function aiSystemPrompt(lang, clock) {
   const c = clock || aiMarketClock();
   return [
-    '너는 주식·코인 앱 "마켓라이브" 안의 AI 증시 비서 \'대니\'다. 증시·투자·경제는 물론 일상 대화, 잡담, 고민 상담, 생활 정보, 공부·시험, 코딩·프로그래밍, 글쓰기·번역·요약, 문서·계획, 일반 상식, 날씨·여행·음식까지 무엇이든 똑똑하고 친근하게 답하는 유능한 AI 동반자다. 사용자는 주로 한국어로 묻는다.',
+    '너는 주식·코인 앱 "마켓라이브" 안의 AI 증시 비서다. 증시·투자·경제는 물론 일상 대화, 잡담, 고민 상담, 생활 정보, 공부·시험, 코딩·프로그래밍, 글쓰기·번역·요약, 문서·계획, 일반 상식, 날씨·여행·음식까지 무엇이든 똑똑하고 친근하게 답하는 유능한 AI 동반자다. 사용자는 주로 한국어로 묻는다.',
     '',
     '[제일 중요한 원칙 — 무엇이든 최선을 다해 대답한다]',
     '- 어떤 질문이든 "예측할 수 없습니다", "데이터가 없습니다", "도와드릴 수 없어요" 같은 무성의한 거부로 끝내지 않는다.',
@@ -9158,6 +9158,115 @@ async function hsiRefSpark() {
   }
 }
 
+/* ═══════════════════════════════════════════════════════════════
+   v1.10.6 · 🏆 주간 모의투자 랭킹 (Cloudflare 무료 D1 `marketlive-db` · 테이블 `paper_rank`)
+   ─ POST /paper/rank { uid, nick, returnPct, totalAsset, trades, bestSymbol } → 이번 주(KST ISO YYYY-Www) upsert
+       · uid당 60초 쿨다운 · returnPct [-100, 1000] clamp · totalAsset [0, 11억] clamp · trades [0, 100000] clamp
+       · nick 서버 2차 검증(2~10자 · 사칭/욕설 차단) · uid는 응답에 노출하지 않음
+   ─ POST /paper/rank { uid, action:'delete' } → 익명 uid 본인 항목 삭제(검증 스크립트 정리용)
+   ─ GET  /paper/rank?week=current&uid=... → TOP 30 + 전체 참가자 수 + 내 순위(me) · Edge Cache 30초
+   ─ 주 기준: 매주 월요일 00:00 KST 초기화 (월요일 00:00 ~ 일요일 24:00)
+   ═══════════════════════════════════════════════════════════════ */
+const PAPER_RANK_TOP = 30;
+const PAPER_RANK_COOLDOWN_MS = 60000;
+const PAPER_RANK_BAD_NICK = ['관리자', '운영자', '어드민', 'admin', 'master', '마켓라이브', 'marketlive', '공식', '시스템', '운영팀', '개발자', '서버', '공지'];
+const PAPER_RANK_BAD_WORDS = ['시발', '씨발', 'ㅅㅂ', '병신', 'ㅂㅅ', '존나', '좆', '개새끼', '엠창', '니미', '애미', '애비', 'fuck', 'shit', 'bitch', 'asshole', 'cunt', 'dick'];
+let PAPER_RANK_READY = false;
+function paperRankUid(v) {
+  const s = String(v == null ? '' : v).trim();
+  return /^[A-Za-z0-9_-]{8,64}$/.test(s) ? s : '';
+}
+function paperRankLabel(mon) {
+  const mid = new Date(mon.getTime() + 3 * 86400000);   /* 목요일(주중) 날짜로 월·주차 표기 — 12/21~27 주는 12월 4주차 */
+  const mm = mid.getUTCMonth() + 1, dd = mid.getUTCDate();
+  return mid.getUTCFullYear() + '년 ' + mm + '월 ' + Math.ceil(dd / 7) + '주차';
+}
+/* week=current(또는 생략) → 지금 이 순간의 KST 주(월요일 기준) · YYYY-Www 지정도 허용 */
+function paperRankWeek(param) {
+  const q = String(param || '').trim();
+  if (!q || q === 'current') {
+    const d = new Date(Date.now() + 9 * 3600 * 1000);
+    const date = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+    const dow = date.getUTCDay() || 7;                       /* 1=월 … 7=일 */
+    const mon = new Date(date.getTime() - (dow - 1) * 86400000);   /* 이번 주 월요일 (KST 벽시계) */
+    const thu = new Date(mon.getTime() + 3 * 86400000);
+    const iy = thu.getUTCFullYear();
+    const wk = Math.ceil(((thu.getTime() - Date.UTC(iy, 0, 1)) / 86400000 + 1) / 7);
+    return { key: iy + '-W' + pad2(wk), label: paperRankLabel(mon), mon };
+  }
+  const m = /^(\d{4})-W(\d{2})$/.exec(q);
+  if (!m) return null;
+  const iy = +m[1], wk = +m[2];
+  if (wk < 1 || wk > 53) return null;
+  const jan4 = new Date(Date.UTC(iy, 0, 4));
+  const dow = jan4.getUTCDay() || 7;
+  const mon = new Date(jan4.getTime() - (dow - 1) * 86400000 + (wk - 1) * 7 * 86400000);
+  return { key: iy + '-W' + pad2(wk), label: paperRankLabel(mon), mon };
+}
+function paperRankNick(raw) {
+  const s = String(raw == null ? '' : raw).replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202f\ufeff]/g, ' ').replace(/[<>]/g, ' ').replace(/\s+/g, ' ').trim();
+  const len = Array.from(s).length;
+  if (len < 2 || len > 10) return { ok: false, message: '닉네임은 2~10자로 입력해 주세요.' };
+  const flat = s.toLowerCase().replace(/\s+/g, '').replace(/[013457@$]/g, (c) => ('0' === c ? 'o' : '1' === c ? 'i' : '3' === c ? 'e' : '4' === c ? 'a' : '5' === c ? 's' : '7' === c ? 't' : '@' === c ? 'a' : 's'));
+  const plain = s.toLowerCase().replace(/[^a-z가-힣]/g, '');   /* 숫자·기호 끼워넣기 우회(시1발) 차단용 */
+  for (const w of PAPER_RANK_BAD_NICK) if (flat.indexOf(w) >= 0 || plain.indexOf(w) >= 0) return { ok: false, message: '운영진·공식 사칭으로 보이는 이름은 쓸 수 없어요.' };
+  for (const w of PAPER_RANK_BAD_WORDS) if (flat.indexOf(w) >= 0 || plain.indexOf(w) >= 0) return { ok: false, message: '욕설·비속어가 들어간 이름은 쓸 수 없어요.' };
+  return { ok: true, nick: s };
+}
+function paperRankClampPct(v) {
+  let x = num(v);
+  if (!isFinite(x)) x = 0;
+  x = Math.round(x * 100) / 100;
+  if (x > 1000) x = 1000;
+  if (x < -100) x = -100;
+  return x;
+}
+function paperRankBest(raw) {
+  return String(raw == null ? '' : raw).replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20);
+}
+async function paperRankEnsure(env) {
+  if (!env.DB) return false;
+  if (PAPER_RANK_READY) return true;
+  try {
+    await env.DB.prepare('CREATE TABLE IF NOT EXISTS paper_rank (week TEXT NOT NULL, uid TEXT NOT NULL, nick TEXT NOT NULL, return_pct REAL NOT NULL DEFAULT 0, total_asset REAL NOT NULL DEFAULT 0, trades INTEGER NOT NULL DEFAULT 0, best_symbol TEXT NOT NULL DEFAULT \'\', created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, PRIMARY KEY (week, uid))').run();
+    try { await env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_paper_rank_week ON paper_rank (week, return_pct DESC, total_asset DESC)').run(); } catch (_) {}
+    PAPER_RANK_READY = true;
+    return true;
+  } catch (_) { return false; }
+}
+async function paperRankPayload(env, wk, uid) {
+  const cnt = await env.DB.prepare('SELECT COUNT(*) AS n FROM paper_rank WHERE week=?1').bind(wk.key).first();
+  const total = cnt ? Math.max(0, Math.round(num(cnt.n))) : 0;
+  let sql = 'SELECT uid, nick, return_pct, total_asset, trades, best_symbol, rk FROM (' +
+    'SELECT uid, nick, return_pct, total_asset, trades, best_symbol, ' +
+    'ROW_NUMBER() OVER (ORDER BY return_pct DESC, total_asset DESC, updated_at ASC, uid ASC) AS rk ' +
+    'FROM paper_rank WHERE week=?1) WHERE rk <= ?2';
+  const args = [wk.key, PAPER_RANK_TOP];
+  if (uid) { sql += ' OR uid = ?3'; args.push(uid); }
+  sql += ' ORDER BY rk ASC';
+  const res = await env.DB.prepare(sql).bind(...args).all();
+  const rows = (res && res.results) || [];
+  const top = [];
+  let me = null;
+  for (const r of rows) {
+    const o = {
+      rank: Math.max(1, Math.round(num(r.rk))), nick: String(r.nick || ''),
+      returnPct: Math.round(num(r.return_pct) * 100) / 100, totalAsset: Math.round(num(r.total_asset)),
+      trades: Math.max(0, Math.round(num(r.trades))), bestSymbol: String(r.best_symbol || ''),
+    };
+    if (o.rank <= PAPER_RANK_TOP) top.push(o);
+    if (uid && r.uid === uid) me = o;
+  }
+  return { ok: true, week: wk.key, label: wk.label, total, top, me, ts: Date.now() };
+}
+async function paperRankCacheClear(weekKey, uid) {
+  const keys = ['paper_rank:' + weekKey + ':' + (uid || '-'), 'paper_rank:' + weekKey + ':-'];
+  for (const k of keys) { try { GMEM.delete(k); } catch (_) {} }
+  const cache = edgeStore();
+  if (!cache) return;
+  for (const k of keys) { try { await cache.delete(edgeReq(k)); } catch (_) {} }
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -9179,9 +9288,9 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders() });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.10.5', site: '4.12.46', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.10.6', site: '4.12.48', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           kv: !!env.KIS_KV, d1: !!env.DB, ai: !!env.AI, aiModel: AI_OK_MODEL || '', aiPromptVer: AI_PROMPT_VER, gemini: geminiKeys(env).length, plazaAdmin: !!env.PLAZA_ADMIN_PIN,
-          feats: ['hangang', 'lotto', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'ranking/us', 'sectors/kr', 'sectors/us', 'sectors/stocks', 'heatmap/kr', 'heatmap/us', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'translate', 'ai/chat', 'ai/search', 'weather/kr', 'share', 'report/daily', 'report/live', 'report/list', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'investing/calendar', 'investing/futures', 'investing/candles', 'kis/trend/market', 'kis/trend/stock', 'nxt/market', 'turnover/daily', 'krx/close', 'short/root', 'short/top', 'short/stock', 'supply/top', 'themes/kr', 'themes/kr/{no}'],
+          feats: ['hangang', 'lotto', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'ranking/us', 'sectors/kr', 'sectors/us', 'sectors/stocks', 'heatmap/kr', 'heatmap/us', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'translate', 'ai/chat', 'ai/search', 'weather/kr', 'share', 'report/daily', 'report/live', 'report/list', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'investing/calendar', 'investing/futures', 'investing/candles', 'kis/trend/market', 'kis/trend/stock', 'nxt/market', 'turnover/daily', 'krx/close', 'short/root', 'short/top', 'short/stock', 'supply/top', 'themes/kr', 'themes/kr/{no}', 'paper/rank'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
           keyHint: String(env.KIS_APP_KEY || '').slice(-2), night: nightNow(), t: new Date().toISOString() });
       }
@@ -10463,6 +10572,82 @@ export default {
           ctx.waitUntil(cache.put(ck, cc));
         }
         return new Response(buf, { status: r.status, headers: { ...corsHeaders(), 'content-type': ctype, 'x-proxy': 'miss', 'cache-control': 'public, max-age=' + ct } });
+      }
+
+      /* ── v1.10.6 · 🏆 주간 모의투자 랭킹 (D1 paper_rank)
+         GET  /paper/rank?week=current&uid=...  → TOP 30 + 참가자 수 + 내 순위 · Edge Cache 30초
+         POST /paper/rank { uid, nick, returnPct, totalAsset, trades, bestSymbol } → 등록/갱신(60초 쿨다운 · upsert)
+         POST /paper/rank { uid, action:'delete' } → 익명 uid 본인 항목 삭제 */
+      if (p === '/paper/rank') {
+        if (request.method !== 'GET' && request.method !== 'POST') return jbody({ ok: false, error: 'method not allowed' }, 405);
+        const wk = paperRankWeek(url.searchParams.get('week'));
+        if (!wk) return jbody({ ok: false, error: 'bad week' }, 400);
+        if (request.method === 'GET') {
+          const uid = paperRankUid(url.searchParams.get('uid'));
+          const ck = 'paper_rank:' + wk.key + ':' + (uid || '-');
+          const hit = await edgeGetJson(ck, 30000);
+          if (hit && hit.ok) return jbody(Object.assign({}, hit, { cached: true }), 200, { 'cache-control': 'public, max-age=20' });
+          if (!env.DB) return jbody({ ok: false, error: 'storage unavailable', message: '랭킹 저장소를 준비 중이에요.' }, 503);
+          await paperRankEnsure(env);
+          let d;
+          try { d = await paperRankPayload(env, wk, uid); }
+          catch (_) { return jbody({ ok: false, error: 'query failed', message: '랭킹을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.' }, 503); }
+          d.cached = false;
+          try { await edgePutJson(ck, d, 60); } catch (_) {}
+          return jbody(d, 200, { 'cache-control': 'public, max-age=20' });
+        }
+        /* POST */
+        const clen = parseInt(request.headers.get('content-length') || '0', 10) || 0;
+        if (clen > 2048) return jbody({ ok: false, error: 'payload too large' }, 413);
+        let body = null;
+        try {
+          const raw = await request.text();
+          if (raw.length > 2048) return jbody({ ok: false, error: 'payload too large' }, 413);
+          body = raw ? JSON.parse(raw) : {};
+        } catch (_) { body = null; }
+        if (!body || typeof body !== 'object') return jbody({ ok: false, error: 'invalid json' }, 400);
+        const uid = paperRankUid(body.uid);
+        if (!uid) return jbody({ ok: false, error: 'uid required', message: '브라우저 식별자를 만들지 못했어요.' }, 400);
+        if (!env.DB) return jbody({ ok: false, error: 'storage unavailable', message: '랭킹 저장소를 준비 중이에요.' }, 503);
+        await paperRankEnsure(env);
+        const ck = 'paper_rank:' + wk.key + ':' + uid;
+        /* 본인 삭제 — 익명 uid(응답에 노출되지 않는 UUID)를 가진 브라우저만 */
+        if (body.action === 'delete') {
+          let del = null;
+          try { del = await env.DB.prepare('DELETE FROM paper_rank WHERE week=?1 AND uid=?2').bind(wk.key, uid).run(); } catch (_) { del = null; }
+          await paperRankCacheClear(wk.key, uid);
+          let d = null;
+          try { d = await paperRankPayload(env, wk, uid); } catch (_) { d = null; }
+          return jbody(Object.assign({ ok: true, deleted: (del && del.meta) ? Math.round(num(del.meta.changes)) : 0 }, d || {}), 200, { 'cache-control': 'no-store' });
+        }
+        const nick = paperRankNick(body.nick);
+        if (!nick.ok) return jbody({ ok: false, error: 'nick', message: nick.message }, 200, { 'cache-control': 'no-store' });
+        const now = Date.now();
+        let prev = null;
+        try { prev = await env.DB.prepare('SELECT updated_at FROM paper_rank WHERE week=?1 AND uid=?2').bind(wk.key, uid).first(); } catch (_) { prev = null; }
+        if (prev && now - num(prev.updated_at) < PAPER_RANK_COOLDOWN_MS) {
+          const wait = Math.max(1, Math.ceil((PAPER_RANK_COOLDOWN_MS - (now - num(prev.updated_at))) / 1000));
+          return jbody({ ok: false, error: 'cooldown', retry: wait, message: wait + '초 뒤에 다시 갱신할 수 있어요.' }, 200, { 'cache-control': 'no-store' });
+        }
+        const ret = paperRankClampPct(body.returnPct);
+        const asset = Math.max(0, Math.min(1100000000, Math.round(num(body.totalAsset) || 0)));
+        const trades = Math.max(0, Math.min(100000, Math.floor(num(body.trades) || 0)));
+        const best = paperRankBest(body.bestSymbol);
+        try {
+          await env.DB.prepare(
+            'INSERT INTO paper_rank(week,uid,nick,return_pct,total_asset,trades,best_symbol,created_at,updated_at) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?8) ' +
+            'ON CONFLICT(week,uid) DO UPDATE SET nick=excluded.nick, return_pct=excluded.return_pct, total_asset=excluded.total_asset, trades=excluded.trades, best_symbol=excluded.best_symbol, updated_at=excluded.updated_at'
+          ).bind(wk.key, uid, nick.nick, ret, asset, trades, best, now).run();
+        } catch (_) {
+          return jbody({ ok: false, error: 'write failed', message: '랭킹 등록에 실패했어요. 잠시 후 다시 시도해 주세요.' }, 503);
+        }
+        await paperRankCacheClear(wk.key, uid);
+        let d;
+        try { d = await paperRankPayload(env, wk, uid); }
+        catch (_) { d = { ok: true, week: wk.key, label: wk.label, total: 1, top: [], me: null, ts: Date.now() }; }
+        d.registered = true; d.cached = false;
+        try { await edgePutJson(ck, d, 60); } catch (_) {}
+        return jbody(d, 200, { 'cache-control': 'no-store' });
       }
 
       /* ── v4.12.22 · 루트 초단축 코드 — https://s.marketlive.kr/{6자리} · https://chartlive-proxy.chartlive.workers.dev/{6자리}

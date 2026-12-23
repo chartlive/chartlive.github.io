@@ -58,7 +58,7 @@
     try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (_) { return false; }
   }
   function repeatChar(ch, n) { var s = ''; for (var i = 0; i < n; i++) s += ch; return s; }
-  /* v4.12.38 · 전역 닉네임(ml_nickname.js) — 공유 카드 푸터에 작게 'by 닉네임'으로 표시 */
+  /* v4.12.48 · 공유 카드 푸터에서 제작자 크레딧('by 닉네임') 제거 — 그 자리에 marketlive.kr 주소를 중앙 정렬 */
   function mLNick() {
     try { if (window.MLNick && typeof window.MLNick.get === 'function') return String(window.MLNick.get() || '').trim(); } catch (_) {}
     return '';
@@ -2067,7 +2067,8 @@
     g.fillText('타입: ', Rr - tvw - 2, MB);
     g.textAlign = 'left';
 
-    /* ── 맨 아래 푸터 바 : 날짜 ↔ marketlive.kr ─────────────────────────── */
+    /* ── 맨 아래 푸터 바 : 날짜 ↔ marketlive.kr(중앙)  + 아래 검색 유도 한 줄 ───────────────────────────
+       v4.12.48 · 'by 닉네임' 크레딧 제거 → 그 자리 중앙에 marketlive.kr 주소를 등급별 그라데이션으로 당겨 정렬 */
     var FLY = 1212;
     var fly = g.createLinearGradient(L, 0, Rr, 0);
     fly.addColorStop(0, 'rgba(' + accent + ',0)'); fly.addColorStop(.16, 'rgba(' + accent + ',.42)');
@@ -2076,23 +2077,21 @@
     var FY = 1274;
     g.textAlign = 'left'; g.fillStyle = '#8e9bb0'; g.font = '650 24px ' + FONT;
     g.fillText(kstYmdDot() + ' · KST', L, FY);
-    /* v4.12.38 · 전역 닉네임 — 날짜와 marketlive.kr 사이 가운데에 작게 */
-    var nkQuote = mLNick();
-    if (nkQuote) { g.textAlign = 'center'; g.fillStyle = '#8e9bb0'; g.font = '700 21px ' + FONT; g.fillText('by ' + nkQuote, W / 2, FY); }
-    g.textAlign = 'right';
-    var mg2 = g.createLinearGradient(Rr - 210, 0, Rr, 0);
+    /* v4.12.48 · 중앙 marketlive.kr — 예전 'by 닉네임' 자리 */
+    g.textAlign = 'center';
+    var mg2 = g.createLinearGradient(W / 2 - 120, 0, W / 2 + 120, 0);
     if (grade === 'SSR') { mg2.addColorStop(0, '#fff3cf'); mg2.addColorStop(.5, '#f5c451'); mg2.addColorStop(1, '#d99a2b'); }
     else if (grade === 'SR') { mg2.addColorStop(0, '#f1edff'); mg2.addColorStop(.5, '#c7baff'); mg2.addColorStop(1, '#8b7bd8'); }
     else { mg2.addColorStop(0, '#eed9bb'); mg2.addColorStop(.5, '#c39a62'); mg2.addColorStop(1, '#86602f'); }
     g.fillStyle = mg2; g.font = '900 31px ' + FONT;
-    g.fillText('marketlive.kr', Rr, FY);
+    g.fillText('marketlive.kr', W / 2, FY);
     /* v4.12.45 · 구글·다음 검색 유도 한 줄 — 정중앙 */
     g.textAlign = 'center'; g.fillStyle = grade === 'SSR' ? '#e3c47e' : (grade === 'SR' ? '#cfc6f5' : '#c9b18a'); g.font = '800 23px ' + FONT;
     g.fillText('🔍 구글·다음에서 "마켓라이브" 검색', W / 2, FY + 44);
     g.textAlign = 'left';
 
     var name = 'marketlive-quote-' + grade.toLowerCase() + '-' + kstYmdCompact() + '-' + kstHM().replace(':', '') + '.png';
-    var text = ['🍀 오늘의 투자 명언 · ' + gm.label, '"' + q.text + '" — ' + q.author, '💡 ' + q.tip, '— marketlive.kr' + (nkQuote ? ' · by ' + nkQuote : '')].join('\n');
+    var text = ['🍀 오늘의 투자 명언 · ' + gm.label, '"' + q.text + '" — ' + q.author, '💡 ' + q.tip, '— marketlive.kr'].join('\n');
     return { canvas: cv, name: name, text: text };
   }
 

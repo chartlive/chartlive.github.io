@@ -1,6 +1,12 @@
 /* ══════════════════════════════════════════════════════════════════════
-   마켓라이브 · 🎮 통합 모의투자 (1단계 MVP) — 독립 모듈 v1.4.0 (개미놀이터)
+   마켓라이브 · 🎮 통합 모의투자 — 독립 모듈 v1.5.0 (개미놀이터)
    ─ 기존 파일(app.js · index.html · v480_widgets.* · sw.js · worker/*)을 전혀 건드리지 않는다.
+   ─ v1.5.0 (v4.12.48) — 🏆 주간 모의투자 랭킹 (전역 닉네임 + Cloudflare 무료 D1):
+       · 4번째 탭 `🏆 랭킹` (📈 주식 | 🪙 코인 | 📊 내 계좌 | 🏆 랭킹 · 390px 4탭 균등)
+       · 이번 주(YYYY년 M월 N주차) 참가자 수 · 내 수익률·내 순위·내 닉네임 · [🏆 랭킹 등록·갱신] · [✏️ 닉네임 변경 → 설정 탭]
+       · TOP 1~3위 금·은·동 포디움 + 4~30위 리스트 (닉네임 · 수익률% · 총자산 · 거래 횟수 · 주력 종목)
+       · API: GET/POST https://chartlive-proxy.chartlive.workers.dev/paper/rank (워커 v1.10.6 · D1 paper_rank · Edge Cache 30초)
+       · 탭을 열 때만 1회 조회(폴링 없음) · 거래 체결·리필 때 첫 등록 뒤엔 60초 간격 자동 갱신 · 서버 60초 쿨다운
    ─ 연동: <script src="ml_paper_trade.js?v=1"></script> 한 줄 + window.openPaperTrade() 호출
    ─ 공개 API: window.openPaperTrade() / window.closePaperTrade() / window.MLPaperTrade
        { version, open, close, isOpen, getState, resetAll, refill, buildShareCanvas,
@@ -59,11 +65,16 @@
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
   if (window.MLPaperTrade && window.MLPaperTrade.version) return;
 
-  var VERSION = '1.4.0';
+  var VERSION = '1.5.0';
   var STORE_KEY = 'ml.paper.v1';
   var DRAW_KEY = 'ml.paper.draw.v1';
   var SEED = 100000000;                 /* 기본 시드 1억 원 (2026-12-23 사용자 확정) */
   var CF_PROXY = 'https://chartlive-proxy.chartlive.workers.dev';
+  /* v1.5.0 · 🏆 주간 모의투자 랭킹 (워커 /paper/rank · D1) */
+  var RANK_API = CF_PROXY + '/paper/rank';
+  var RANK_UID_KEY = 'ml.paper.uid.v1';
+  var RANK_NICK_KEY = 'ml.paper.rank.nick.v1';
+  var RANK_AUTO_KEY = 'ml.paper.rank.auto.v1';
   var KST = 9 * 3600e3;
   var FONT = '"Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", Roboto, "Segoe UI", sans-serif';
   var EMOJI_FONT = '"Apple Color Emoji", "Noto Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", sans-serif';
@@ -236,6 +247,47 @@
   function mLNick() {
     try { if (window.MLNick && typeof window.MLNick.get === 'function') return String(window.MLNick.get() || '').trim(); } catch (_) {}
     return '';
+  }
+  /* v1.5.0 · 🏆 주간 랭킹 — 익명 브라우저 UUID · 닉네임(전역 MLNick, 없으면 익명개미XXXX) · 주차 라벨 */
+  function rankUid() {
+    var u = '';
+    try { u = String(localStorage.getItem(RANK_UID_KEY) || ''); } catch (_) {}
+    if (/^[A-Za-z0-9_-]{8,64}$/.test(u)) return u;
+    var g = '';
+    try { if (window.crypto && typeof window.crypto.randomUUID === 'function') g = window.crypto.randomUUID().replace(/-/g, ''); } catch (_) {}
+    if (!g) { g = ''; for (var i = 0; i < 32; i++) g += Math.floor(Math.random() * 16).toString(16); }
+    u = 'u' + g.slice(0, 31);
+    try { localStorage.setItem(RANK_UID_KEY, u); } catch (_) {}
+    return u;
+  }
+  function rankNick() {
+    var n = mLNick();
+    if (n) return n;
+    var f = '';
+    try { f = String(localStorage.getItem(RANK_NICK_KEY) || ''); } catch (_) {}
+    if (!/^익명개미\d{4}$/.test(f)) {
+      f = '익명개미' + ('000' + Math.floor(Math.random() * 10000)).slice(-4);
+      try { localStorage.setItem(RANK_NICK_KEY, f); } catch (_) {}
+    }
+    return f;
+  }
+  function rankWeekLocal() {
+    /* 서버 paperRankLabel 과 같은 규칙 — 이번 주 월요일 기준 ISO 주(YYYY-Www) + 목요일 날짜로 월·주차 라벨 */
+    var d = kstDate(Date.now());
+    var date = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+    var dow = date.getUTCDay() || 7;
+    var mon = new Date(date.getTime() - (dow - 1) * 86400000);
+    var thu = new Date(mon.getTime() + 3 * 86400000);
+    var y = thu.getUTCFullYear();
+    var wk = Math.ceil(((thu.getTime() - Date.UTC(y, 0, 1)) / 86400000 + 1) / 7);
+    return { key: y + '-W' + pad2(wk), label: y + '년 ' + (thu.getUTCMonth() + 1) + '월 ' + Math.ceil(thu.getUTCDate() / 7) + '주차' };
+  }
+  function rankTone(v) { var x = Math.round((v || 0) * 100) / 100; if (x === 0) x = 0; return x > 0 ? 'up' : (x < 0 ? 'down' : 'flat'); }
+  function rankShortAsset(v) {
+    if (!isFinite(v) || v <= 0) return '-';
+    if (v >= 1e8) return (v / 1e8).toFixed(2) + '억';
+    if (v >= 1e4) return Math.round(v / 1e4).toLocaleString('ko-KR') + '만';
+    return Math.round(v).toLocaleString('ko-KR');
   }
 
   /* ────────────────────────────────────────────────────────────────
@@ -875,6 +927,7 @@
     saveAcc(true);
     try { scheduleUiRefresh(true); } catch (_) {}
     try { if (ui.open && ui.tab === 'acct') renderAccount(); } catch (_) {}
+    try { rankMaybeAuto(); } catch (_) {}   /* v1.5.0 · 첫 랭킹 등록 뒤엔 체결·리필 때만 조용히 자동 갱신 */
   }
 
   /* ────────────────────────────────────────────────────────────────
@@ -2707,7 +2760,59 @@
     '.mlp-sr-pv{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:1px;white-space:nowrap;}',
     '.mlp-sr-pv b{font-size:11.5px;font-weight:850;color:#fff3d6;font-variant-numeric:tabular-nums;}',
     '.mlp-sr-pv em{font-style:normal;font-size:10px;font-weight:800;font-variant-numeric:tabular-nums;}',
-    '.mlp-sempty{padding:26px 12px;text-align:center;font-size:11.5px;font-weight:700;color:#8e9bb0;line-height:1.65;}'
+    '.mlp-sempty{padding:26px 12px;text-align:center;font-size:11.5px;font-weight:700;color:#8e9bb0;line-height:1.65;}',
+    /* v1.5.0 · 🏆 주간 모의투자 랭킹 (4탭 균등 · 390px 가로 넘침 0) */
+    '.mlp-tabs button{min-width:0;padding:0 4px;font-size:12px;letter-spacing:-.45px;}',
+    '.mlp-rk-hero{display:flex;flex-direction:column;gap:7px;padding:9px 10px;border-radius:14px;background:linear-gradient(160deg,rgba(232,180,62,.14),rgba(255,255,255,.03));border:1px solid rgba(232,180,62,.32);min-width:0;}',
+    '.mlp-rk-hero-top{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;}',
+    '.mlp-rk-week{min-width:0;display:flex;flex-direction:column;gap:1px;overflow:hidden;}',
+    '.mlp-rk-week b{font-size:14px;font-weight:900;color:#fff3d6;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+    '.mlp-rk-week span{font-size:10px;font-weight:700;color:#93a0b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+    '.mlp-rk-badge{flex:0 0 auto;padding:3px 8px;border-radius:999px;font-size:10px;font-weight:850;color:#1a1206;background:linear-gradient(135deg,#ffe7b0,#f5c451 55%,#e0a62e);white-space:nowrap;}',
+    '.mlp-rk-me{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:5px;min-width:0;}',
+    '.mlp-rk-me div{min-width:0;padding:6px 7px;border-radius:10px;background:rgba(8,12,24,.45);border:1px solid rgba(255,255,255,.07);}',
+    '.mlp-rk-me em{display:block;font-style:normal;font-size:9px;font-weight:700;color:#8e9bb0;white-space:nowrap;}',
+    '.mlp-rk-me b{display:block;margin-top:2px;font-size:12.5px;font-weight:900;color:#fff3d6;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+    '.mlp-rk-regbtn{width:100%;height:38px;border-radius:11px;font-size:12.5px;font-weight:900;color:#1a1206!important;background:linear-gradient(135deg,#ffe7b0,#f5c451 55%,#e0a62e)!important;border:1px solid rgba(255,231,176,.72)!important;box-shadow:0 6px 16px rgba(232,180,62,.2);}',
+    '.mlp-rk-regbtn:disabled{opacity:.55;}',
+    '.mlp-rk-note{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;}',
+    '.mlp-rk-note span{font-size:9.5px;font-weight:650;color:#8e9bb0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}',
+    '.mlp-rk-nicklink{flex:0 0 auto;padding:2px 0;font-size:10.5px;font-weight:850;color:#ffe7b0!important;background:transparent!important;border:0!important;text-decoration:underline;text-underline-offset:2px;white-space:nowrap;}',
+    '.mlp-rk-podium{display:grid;grid-template-columns:1fr 1.1fr 1fr;gap:5px;align-items:end;min-width:0;}',
+    '.mlp-rk-podium[data-n="0"]{display:none;}',
+    '.mlp-rk-podium[data-n="1"]{grid-template-columns:1fr 1.05fr 1fr;}',
+    '.mlp-rk-podium[data-n="1"] .mlp-rk-pod{grid-column:2;}',
+    '.mlp-rk-podium[data-n="2"]{grid-template-columns:1fr 1fr;}',
+    '.mlp-rk-podium[data-n="3"] .mlp-rk-pod.p1{order:2;}',
+    '.mlp-rk-podium[data-n="3"] .mlp-rk-pod.p2{order:1;}',
+    '.mlp-rk-podium[data-n="3"] .mlp-rk-pod.p3{order:3;}',
+    '.mlp-rk-pod{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 5px 7px;border-radius:13px;text-align:center;min-width:0;border:1px solid rgba(255,255,255,.1);background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));}',
+    '.mlp-rk-pod.p1{border-color:rgba(245,196,81,.62);background:linear-gradient(180deg,rgba(245,196,81,.22),rgba(245,196,81,.04));box-shadow:0 8px 20px rgba(232,180,62,.16);padding-top:11px;padding-bottom:10px;}',
+    '.mlp-rk-pod.p2{border-color:rgba(203,213,225,.5);background:linear-gradient(180deg,rgba(203,213,225,.16),rgba(203,213,225,.03));}',
+    '.mlp-rk-pod.p3{border-color:rgba(205,127,50,.5);background:linear-gradient(180deg,rgba(205,127,50,.17),rgba(205,127,50,.03));}',
+    '.mlp-rk-pod.me{outline:1.5px solid rgba(255,231,176,.85);outline-offset:-2px;}',
+    '.mlp-rk-pod .md{font-size:20px;line-height:1;}',
+    '.mlp-rk-pod.p1 .md{font-size:25px;}',
+    '.mlp-rk-pod .nm{max-width:100%;font-size:10.5px;font-weight:850;color:#eef2f9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+    '.mlp-rk-pod .rt{font-size:13.5px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap;}',
+    '.mlp-rk-pod.p1 .rt{font-size:15px;}',
+    '.mlp-rk-pod .sb{max-width:100%;font-size:8.5px;font-weight:700;color:#93a0b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;}',
+    '.mlp-rk-list{display:flex;flex-direction:column;gap:4px;min-width:0;}',
+    '.mlp-rk-row{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:11px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06);min-width:0;}',
+    '.mlp-rk-row.me{border-color:rgba(232,180,62,.6);background:rgba(232,180,62,.1);}',
+    '.mlp-rk-row .no{flex:0 0 22px;text-align:center;font-size:11.5px;font-weight:900;color:#93a0b8;font-variant-numeric:tabular-nums;}',
+    '.mlp-rk-row.top3 .no{color:#ffe7b0;}',
+    '.mlp-rk-row .mid{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px;}',
+    '.mlp-rk-row .mid b{font-size:12px;font-weight:850;color:#eef2f9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+    '.mlp-rk-row .mid i{font-style:normal;font-size:9.5px;font-weight:700;color:#8e9bb0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;}',
+    '.mlp-rk-row .rt{flex:0 0 auto;font-size:13px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap;}',
+    '.mlp-rk-split{display:flex;align-items:center;gap:6px;padding:2px 2px 0;}',
+    '.mlp-rk-split b{font-size:11.5px;font-weight:850;color:#fff3d6;}',
+    '.mlp-rk-split span{font-size:9.5px;font-weight:700;color:#8e9bb0;}',
+    '.mlp-rk-msg{padding:10px 8px;border-radius:11px;border:1px dashed rgba(255,255,255,.14);text-align:center;font-size:11px;font-weight:700;color:#8e9bb0;line-height:1.55;white-space:pre-line;}',
+    '.mlp-rk-msg[hidden]{display:none!important;}',
+    '.mlp-rk-foot{padding:2px 4px 4px;text-align:center;font-size:9.5px;font-weight:650;color:rgba(160,174,198,.62);line-height:1.5;}',
+    '.mlp-rk-hd[hidden]{display:none!important;}'
   ].join('\n');
 
   var ui = { open: false, tab: 'stock', stockMarket: 'KR', stockSymId: 'samsung', coinSymId: 'btc', lastStock: { KR: 'samsung', US: 'nvda' }, weights: { stock: 25, coin: 25 }, coinLev: 1, orderType: { stock: 'market', coin: 'market' }, shareOpen: false, shareKind: 'report', searchOpen: false, fs: false };
@@ -2750,6 +2855,7 @@
       '  <button type="button" data-mlp-tab="stock" class="on" role="tab">📈 주식</button>',
       '  <button type="button" data-mlp-tab="coin" role="tab">🪙 코인</button>',
       '  <button type="button" data-mlp-tab="acct" role="tab">📊 내 계좌</button>',
+      '  <button type="button" data-mlp-tab="rank" role="tab">🏆 랭킹</button>',
       '</nav>',
       '<!-- v1.1.0 · 📌 고정 내 보유 종목 미니 칩 바 (탭 아래 · 실시간 수익률 · 1터치 차트 이동) · v1.2.0 가로 버전(종합 1줄 요약 + 아래 가로 스크롤 칩) -->',
       '<div class="mlp-hbar" id="mlpHoldBar" aria-label="내 보유 종목"></div>',
@@ -2848,6 +2954,24 @@
       '      <button type="button" class="mlp-refillbtn" id="mlpRefillBtn">🔄 오늘의 무료 리필 (1억 원 복구)</button>',
       '      <p>하루 1회 · 계좌가 1억 원으로 초기화되고 보유 포지션·거래 기록이 정리돼요.</p>',
       '    </div>',
+      '  </section>',
+      '  <section class="mlp-pane" id="mlpPaneRank" hidden>',
+      '    <div class="mlp-rk-hero">',
+      '      <div class="mlp-rk-hero-top"><div class="mlp-rk-week"><b id="mlpRkWeek">-</b><span id="mlpRkCount">참가자 -명</span></div><span class="mlp-rk-badge">🏆 주간 랭킹</span></div>',
+      '      <div class="mlp-rk-me">',
+      '        <div><em>내 수익률</em><b id="mlpRkMyRet">-</b></div>',
+      '        <div><em>내 순위</em><b id="mlpRkMyRank">-</b></div>',
+      '        <div><em>내 닉네임</em><b id="mlpRkMyNick">-</b></div>',
+      '      </div>',
+      '      <button type="button" class="mlp-rk-regbtn" id="mlpRkRegBtn">🏆 랭킹 등록</button>',
+      '      <div class="mlp-rk-note"><span id="mlpRkStatus">이번 주 내 성적을 랭킹에 올려 보세요</span><button type="button" class="mlp-rk-nicklink" id="mlpRkNickBtn">✏️ 닉네임 변경</button></div>',
+      '    </div>',
+      '    <div class="mlp-sechd mlp-rk-hd" id="mlpRkPodHd"><b>TOP 3</b><span>이번 주 수익률</span></div>',
+      '    <div class="mlp-rk-podium" id="mlpRkPodium" data-n="0"></div>',
+      '    <div class="mlp-sechd mlp-rk-hd" id="mlpRkListHd"><b>TOP 30</b><span>수익률순</span></div>',
+      '    <div class="mlp-rk-list" id="mlpRkList"></div>',
+      '    <div class="mlp-rk-msg" id="mlpRkMsg" hidden></div>',
+      '    <div class="mlp-rk-foot">※ 재미·모의투자 랭킹 (매주 월요일 00:00 KST 초기화 · 현금화 불가)</div>',
       '  </section>',
       '  <div class="mlp-safety" id="mlpSafety">재미용 가상 머니 · 현금화 불가 · 투자 권유 아님</div>',
       '</div>',
@@ -3321,6 +3445,7 @@
     if (ui.tab === 'acct') {
       if (Date.now() - acctAt > 450) { acctAt = Date.now(); renderAccount(); }
     }
+    if (ui.tab === 'rank') { try { updateRankMeLive(); } catch (_) {} }
   }
   function scheduleUiRefresh(force) {
     if (!ui.open || !els.modal) return;
@@ -3391,12 +3516,13 @@
     return null;
   }
   function setTab(tab) {
-    if (tab !== 'stock' && tab !== 'coin' && tab !== 'acct') return;
+    if (tab !== 'stock' && tab !== 'coin' && tab !== 'acct' && tab !== 'rank') return;
     ui.tab = tab;
     $$('[data-mlp-tab]', els.modal).forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-mlp-tab') === tab); });
     $('#mlpPaneStock', els.modal).hidden = tab !== 'stock';
     $('#mlpPaneCoin', els.modal).hidden = tab !== 'coin';
     $('#mlpPaneAcct', els.modal).hidden = tab !== 'acct';
+    $('#mlpPaneRank', els.modal).hidden = tab !== 'rank';
     /* v1.4.0 · 탭을 바꿀 때 본문을 맨 위로 — 스크롤 때문에 칩·현재가·레버리지가 가려지는 일 방지 */
     if (els.body) els.body.scrollTop = 0;
     if (tab === 'stock') {
@@ -3426,6 +3552,10 @@
       }
       startCoinRealtime(cid);
       fetchCoinQuotes().catch(function () {});
+    } else if (tab === 'rank') {
+      /* v1.5.0 · 🏆 랭킹 — 탭을 열 때만 1회 조회(30초 내 재열람은 캐시 사용 · 폴링 없음) */
+      renderRank();
+      rankFetch(false);
     } else {
       renderAccount();
       requestAnimationFrame(function () { renderAccount(); });
@@ -3688,6 +3818,201 @@
     var sub = fmtQty(t.qty) + (t.kind === 'coin' ? ' ' + esc(item.tk || '') : '주') + ' @ ' + priceStr(item, t.price) + (t.limit ? ' 지정' : '');
     return '<div class="mlp-trade"><span class="tm">' + mdhm(t.ts) + '</span><span class="tag ' + tagCls + '">' + tagTxt + '</span>' +
       '<span class="nm">' + esc(t.name) + '<i>' + sub + '</i></span><span class="amt ' + amtCls + '">' + amtTxt + '</span></div>';
+  }
+
+  /* ══ v1.5.0 · 🏆 주간 모의투자 랭킹 (워커 /paper/rank · D1 paper_rank) ══
+     · 탭을 열 때만 1회 GET(Edge Cache 30초) · 백그라운드 폴링 없음
+     · [🏆 랭킹 등록·갱신] → POST(서버 60초 쿨다운 · upsert) → 응답의 fresh payload로 즉시 갱신
+     · 첫 등록 뒤에는 거래 체결·리필 때만 60초 간격으로 조용히 자동 갱신 */
+  var RANK = { loadedAt: 0, loadedOnce: false, weekKey: '', label: '', total: 0, top: [], me: null, loading: false, posting: false, err: '', lastAutoAt: 0 };
+
+  function rankApiUrl() { return RANK_API + '?week=current&uid=' + encodeURIComponent(rankUid()); }
+  function rankMyReturn() { try { return totalSummary().retPct; } catch (_) { return 0; } }
+  function rankMyAsset() { try { return totalSummary().total; } catch (_) { return SEED; } }
+  function rankAutoOn() { try { return localStorage.getItem(RANK_AUTO_KEY) === '1'; } catch (_) { return false; } }
+  function rankSetAuto(on) { try { if (on) localStorage.setItem(RANK_AUTO_KEY, '1'); else localStorage.removeItem(RANK_AUTO_KEY); } catch (_) {} }
+  function rankBestSymbol() {
+    /* 주력 종목 — 실현손익 합계 최고 → 없으면 거래 횟수 최다 → 없으면 보유 1순위 */
+    var byPnl = {}, byCnt = {};
+    for (var i = 0; i < acc.trades.length; i++) {
+      var t = acc.trades[i];
+      var nm = (SYM[t.symId] && SYM[t.symId].name) || t.name || '';
+      if (!nm) continue;
+      byCnt[nm] = (byCnt[nm] || 0) + 1;
+      if (t.pnl != null && isFinite(t.pnl)) byPnl[nm] = (byPnl[nm] || 0) + t.pnl;
+    }
+    var best = '', bv = -Infinity, k;
+    for (k in byPnl) { if (Object.prototype.hasOwnProperty.call(byPnl, k) && byPnl[k] > bv) { bv = byPnl[k]; best = k; } }
+    if (!best) { var bc = 0; for (k in byCnt) { if (Object.prototype.hasOwnProperty.call(byCnt, k) && byCnt[k] > bc) { bc = byCnt[k]; best = k; } } }
+    if (!best && acc.positions.length) { var p0 = acc.positions[0]; best = (SYM[p0.symId] && SYM[p0.symId].name) || ''; }
+    return best;
+  }
+  function rankSetData(d) {
+    if (!d || !d.ok) return false;
+    RANK.weekKey = String(d.week || '');
+    RANK.label = String(d.label || rankWeekLocal().label);
+    RANK.total = Math.max(0, Math.round(num(d.total) || 0));
+    RANK.top = Array.isArray(d.top) ? d.top : [];
+    RANK.me = (d.me && typeof d.me === 'object') ? d.me : null;
+    RANK.loadedAt = Date.now();
+    RANK.loadedOnce = true;
+    RANK.err = '';
+    return true;
+  }
+  function rankFetch(force) {
+    if (RANK.loading) return Promise.resolve();
+    if (!force && RANK.loadedOnce && Date.now() - RANK.loadedAt < 30000) { renderRank(); return Promise.resolve(); }
+    RANK.loading = true; RANK.err = '';
+    renderRank();
+    return fetch(rankApiUrl(), { method: 'GET', cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        RANK.loading = false;
+        if (!rankSetData(d)) RANK.err = (d && d.message) || '랭킹을 불러오지 못했어요.';
+        renderRank();
+      })
+      .catch(function () {
+        RANK.loading = false;
+        RANK.err = '랭킹 서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.';
+        renderRank();
+      });
+  }
+  function rankPost(silent) {
+    if (RANK.posting) return Promise.resolve(false);
+    RANK.posting = true;
+    if (!silent) { RANK.err = ''; renderRank(); }
+    var payload = {
+      uid: rankUid(), nick: rankNick(),
+      returnPct: Math.round(rankMyReturn() * 100) / 100,
+      totalAsset: Math.round(rankMyAsset()),
+      trades: acc.trades.length,
+      bestSymbol: rankBestSymbol()
+    };
+    return fetch(RANK_API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        RANK.posting = false;
+        if (d && d.ok) {
+          rankSetData(d);
+          RANK.lastAutoAt = Date.now();   /* 자동 갱신 60초 간격 기준 — 방금 갱신했으니 바로 또 보내지 않는다 */
+          if (!silent) {
+            rankSetAuto(true);
+            toast('🏆 랭킹에 등록됐어요!' + (RANK.me ? ' 내 순위 ' + RANK.me.rank + '위' : '') + ' · 이제 거래할 때마다 자동 갱신돼요');
+          }
+          if (ui.tab === 'rank') renderRank();
+          return true;
+        }
+        if (d && d.error === 'cooldown') {
+          if (!silent) toast('⏳ ' + (d.message || '잠시 뒤에 다시 갱신할 수 있어요.'));
+        } else {
+          if (!silent) toast((d && d.message) || '랭킹 등록에 실패했어요. 잠시 후 다시 시도해 주세요.');
+          RANK.err = (d && d.message) || '랭킹 등록에 실패했어요.';
+        }
+        if (ui.tab === 'rank') renderRank();
+        return false;
+      })
+      .catch(function () {
+        RANK.posting = false;
+        if (!silent) toast('랭킹 서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.');
+        if (ui.tab === 'rank') renderRank();
+        return false;
+      });
+  }
+  function rankMaybeAuto() {
+    /* 첫 등록(자동 모드) 뒤 · 거래 체결·리필 때만 조용히 1회 · 60초 간격(폴링 없음) */
+    if (!rankAutoOn() || RANK.posting) return;
+    if (Date.now() - (RANK.lastAutoAt || 0) < 61000) return;
+    RANK.lastAutoAt = Date.now();
+    rankPost(true);
+  }
+  function rankRowHtml(o, mine) {
+    var t = rankTone(o.returnPct);
+    var sub = '총자산 ' + rankShortAsset(o.totalAsset) + '원 · 거래 ' + (o.trades || 0) + '회' + (o.bestSymbol ? ' · 주력 ' + esc(o.bestSymbol) : '');
+    return '<div class="mlp-rk-row' + (o.rank <= 3 ? ' top3' : '') + (mine ? ' me' : '') + '" data-mlp-rk-row="' + o.rank + '">' +
+      '<span class="no">' + o.rank + '</span>' +
+      '<span class="mid"><b>' + esc(o.nick) + (mine ? ' <em style="font-style:normal;color:#ffe7b0;font-size:9px;font-weight:850">나</em>' : '') + '</b><i>' + sub + '</i></span>' +
+      '<span class="rt ' + t + '">' + fmtPct(o.returnPct) + '</span></div>';
+  }
+  function rankPodHtml(o, mine) {
+    var md = o.rank === 1 ? '🥇' : (o.rank === 2 ? '🥈' : '🥉');
+    var t = rankTone(o.returnPct);
+    return '<div class="mlp-rk-pod p' + o.rank + (mine ? ' me' : '') + '" data-mlp-rk-pod="' + o.rank + '">' +
+      '<span class="md">' + md + '</span><span class="nm">' + esc(o.nick) + (mine ? ' <em style="font-style:normal;color:#ffe7b0;font-size:8.5px;font-weight:850">나</em>' : '') + '</span>' +
+      '<span class="rt ' + t + '">' + fmtPct(o.returnPct) + '</span>' +
+      '<span class="sb">' + rankShortAsset(o.totalAsset) + '원 · ' + (o.trades || 0) + '회</span>' +
+      '<span class="sb">' + (o.bestSymbol ? '주력 ' + esc(o.bestSymbol) : '주력 -') + '</span></div>';
+  }
+  function renderRank() {
+    if (!els.modal) return;
+    var pane = document.getElementById('mlpPaneRank');
+    if (!pane) return;
+    var lw = rankWeekLocal();
+    var set = function (id, txt, cls) { var el = document.getElementById(id); if (!el) return; el.textContent = txt; if (cls != null) el.className = cls; };
+    set('mlpRkWeek', RANK.label || lw.label);
+    set('mlpRkCount', RANK.loadedOnce ? ('참가자 ' + RANK.total + '명') : (RANK.loading ? '불러오는 중…' : '참가자 -명'));
+    var myRet = rankMyReturn();
+    set('mlpRkMyRet', fmtPct(myRet), rankTone(myRet));
+    var me = RANK.me;
+    var rankTxt = (me && me.rank) ? (me.rank + '위 / ' + Math.max(RANK.total, me.rank) + '명') : (RANK.loadedOnce ? '미등록' : '-');
+    set('mlpRkMyRank', rankTxt, null);
+    set('mlpRkMyNick', rankNick(), null);
+    var btn = document.getElementById('mlpRkRegBtn');
+    if (btn) {
+      btn.disabled = RANK.posting;
+      btn.textContent = RANK.posting ? '등록 중…' : (me ? '🏆 랭킹 갱신' : '🏆 랭킹 등록');
+    }
+    var stEl = document.getElementById('mlpRkStatus');
+    if (stEl) {
+      if (RANK.posting) stEl.textContent = '이번 주 성적을 랭킹에 올리는 중…';
+      else if (RANK.err) stEl.textContent = RANK.err;
+      else if (me && me.rank) stEl.textContent = (me.nick || rankNick()) + ' · ' + (me.bestSymbol ? '주력 ' + me.bestSymbol + ' · ' : '') + '랭킹 반영됨';
+      else stEl.textContent = '이번 주 내 성적을 랭킹에 올려 보세요';
+    }
+    var top = RANK.top || [];
+    var top3 = top.filter(function (o) { return o.rank <= 3; });
+    var rest = top.filter(function (o) { return o.rank > 3; });
+    var pod = document.getElementById('mlpRkPodium');
+    if (pod) {
+      pod.setAttribute('data-n', String(Math.min(3, top3.length)));
+      pod.innerHTML = top3.map(function (o) { return rankPodHtml(o, !!(me && me.rank === o.rank)); }).join('');
+    }
+    var podHd = document.getElementById('mlpRkPodHd'), listHd = document.getElementById('mlpRkListHd');
+    if (podHd) podHd.hidden = top.length === 0;
+    if (listHd) listHd.hidden = top.length === 0;
+    var listEl = document.getElementById('mlpRkList');
+    if (listEl) {
+      var html = rest.map(function (o) { return rankRowHtml(o, !!(me && me.rank === o.rank)); }).join('');
+      if (me && me.rank > 30) html += '<div class="mlp-rk-split"><b>내 순위</b><span>TOP 30 밖</span></div>' + rankRowHtml(me, true);
+      listEl.innerHTML = html;
+    }
+    var msgEl = document.getElementById('mlpRkMsg');
+    if (msgEl) {
+      var msg = '';
+      if (RANK.loading && !RANK.loadedOnce) msg = '랭킹을 불러오는 중…';
+      else if (RANK.err && !RANK.loadedOnce) msg = RANK.err + '\n잠시 후 🏆 랭킹 탭을 다시 열어 주세요.';
+      else if (RANK.loadedOnce && top.length === 0) msg = '아직 이번 주 참가자가 없어요.\n첫 번째 🏆 주인공이 되어 보세요!';
+      msgEl.hidden = !msg;
+      msgEl.textContent = msg;
+    }
+    /* TOP 3 안의 '나'는 포디움에, 4~30위 '나'는 리스트에, 30위 밖 '나'는 리스트 끝에 별도 행으로 표시된다 */
+  }
+  function updateRankMeLive() {
+    if (ui.tab !== 'rank') return;
+    var el = document.getElementById('mlpRkMyRet');
+    if (!el) return;
+    var r = rankMyReturn();
+    var txt = fmtPct(r);
+    if (el.textContent !== txt) { el.textContent = txt; el.className = rankTone(r); }
+  }
+  function goNickSettings() {
+    /* 닉네임 변경 → 모의투자 모달을 닫고 앱 설정 탭(전역 닉네임 카드)으로 이동 */
+    closeModal();
+    setTimeout(function () {
+      try {
+        var b = document.querySelector('#tabbar [data-nav="tools"], #pcNav [data-nav="tools"]');
+        if (b && typeof b.click === 'function') b.click();
+      } catch (_) {}
+    }, 80);
   }
 
   /* ── 공유 카드 오버레이 — v4.12.38: '성적표(report)' · '차트 캡처(chart)' 2종 ── */
@@ -4006,6 +4331,8 @@
         if (id === 'mlpCoinCrossBtn') { applyCrossBtn('coin'); return; }
         if (id === 'mlpSearchClose') { closeSearch(); return; }
         if (id === 'mlpRefillBtn' || id === 'mlpTopRefill') { tryRefill(); if (ui.tab === 'acct') renderAccount(); scheduleUiRefresh(true); return; }
+        if (id === 'mlpRkRegBtn') { rankPost(false); return; }          /* v1.5.0 · 🏆 랭킹 등록·갱신 */
+        if (id === 'mlpRkNickBtn') { goNickSettings(); return; }        /* ✏️ 닉네임 변경 → 설정 탭 */
         if (id === 'mlpStockBuy') { doStockBuy(); return; }
         if (id === 'mlpStockSell') { doStockSell(); return; }
         if (id === 'mlpCoinLong') { doCoinOpen('long'); return; }
@@ -4042,6 +4369,8 @@
       }
     });
     els.backdrop.addEventListener('click', function () { closeModal(); });
+    /* v1.5.0 · 전역 닉네임 변경 시 랭킹 내 닉네임 즉시 반영 */
+    window.addEventListener('ml:nick-changed', function () { try { if (ui.open && ui.tab === 'rank') renderRank(); } catch (_) {} });
     document.addEventListener('keydown', function (ev) {
       if (!ui.open) return;
       if (ev.key === 'Escape' || ev.key === 'Esc') {
@@ -4495,6 +4824,7 @@
     acc = defaultAccount(); lsSet(STORE_KEY, acc);
     drawStore = {}; lsDel(DRAW_KEY);
     chartCache = {};
+    RANK.loadedOnce = false; RANK.loadedAt = 0; RANK.top = []; RANK.me = null; RANK.err = ''; RANK.total = 0; RANK.label = ''; RANK.lastAutoAt = 0;
     ui.weights = { stock: 25, coin: 25 }; ui.coinLev = 1; ui.tab = 'stock'; ui.stockMarket = 'KR'; ui.stockSymId = 'samsung'; ui.coinSymId = 'btc';
     ui.lastStock = { KR: 'samsung', US: 'nvda' };
     ui.orderType = { stock: 'market', coin: 'market' };
@@ -4528,6 +4858,7 @@
     getAccount: function () { return acc; },
     refill: tryRefill,
     resetAll: resetAll,
+    rankPost: rankPost, rankFetch: rankFetch, rank: function () { return RANK; },
     buildShareCanvas: buildShareCanvas,
     buildChartShareCanvas: buildChartShareCanvas,
     setFs: setFs, isFs: isFs, toggleFs: toggleFs,
@@ -4603,6 +4934,9 @@
       crossLimitPrice: function (which) { return crossLimitPrice(VIEWS[which]); },
       applyCrossBtn: applyCrossBtn,
       setCrossAt: function (which, x, y) { var v = VIEWS[which]; if (v && v.geom) setCross(v, v.geom, x, y); },
+      rank: function () { return { loadedOnce: RANK.loadedOnce, loadedAt: RANK.loadedAt, weekKey: RANK.weekKey, label: RANK.label, total: RANK.total, top: RANK.top.slice(), me: RANK.me ? Object.assign({}, RANK.me) : null, loading: RANK.loading, posting: RANK.posting, err: RANK.err, auto: rankAutoOn(), uid: rankUid(), nick: rankNick() }; },
+      rankFetch: rankFetch, rankPost: rankPost, rankSetAuto: rankSetAuto, rankBestSymbol: rankBestSymbol, rankWeekLocal: rankWeekLocal, rankNick: rankNick, rankUid: rankUid,
+      rankMaybeAuto: rankMaybeAuto, rankResetAutoClock: function () { RANK.lastAutoAt = 0; },
       refresh: function () { scheduleUiRefresh(true); }
     }
   };
