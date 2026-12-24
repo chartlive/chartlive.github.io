@@ -138,7 +138,7 @@
     '#' + ID.ribbon + '{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;height:26px;padding:0 78px 0 10px;box-sizing:border-box;font-family:inherit;font-size:11.5px;font-weight:750;letter-spacing:-.2px;line-height:1;color:#ffe2a8;white-space:nowrap;overflow:hidden;background:linear-gradient(90deg,rgba(245,184,65,.07) 0%,rgba(217,45,58,.20) 50%,rgba(245,184,65,.07) 100%);border-top:1px solid rgba(245,184,65,.24);text-shadow:0 1px 2px rgba(0,0,0,.45);}',
     '@media (max-width:410px){#' + ID.ribbon + '{font-size:11px;padding:0 74px 0 6px;gap:4px;}#' + ID.ribbon + ' .mlx-rb-e{font-size:12px;}}',
     '@media (max-width:375px){#' + ID.ribbon + '{font-size:10.2px;padding:0 72px 0 4px;}}',
-    '@media (max-width:345px){#' + ID.ribbon + '{font-size:9.2px;padding:0 68px 0 3px;letter-spacing:-.3px;}}',
+    '@media (max-width:345px){#' + ID.ribbon + '{font-size:9.2px;padding:0 75px 0 3px;letter-spacing:-.3px;}}',   /* v4.12.59e · 320px 에서 리본 글자 ↔ ❄️/🎵 도크 겹침 0 (도크 왼쪽 = 248px) */
     '#' + ID.ribbon + '::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,215,130,.65) 50%,transparent);opacity:.8;pointer-events:none;}',
     '#' + ID.ribbon + ' .mlx-rb-e{font-size:13px;line-height:1;flex:0 0 auto;}',
     '#' + ID.ribbon + ' .mlx-rb-t{overflow:hidden;text-overflow:ellipsis;}',
