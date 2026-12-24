@@ -24,6 +24,14 @@
   var SLOW_RETRY_MS = 60000;                              /* 6회 연속 실패 뒤엔 60초 간격으로만 */
   var HIDDEN_PAUSE_MS = 20000;                            /* 탭 숨김 20초 초과 → 연결 정리 */
   var SILENT_MS = 25000;                                  /* 서버 ping 15초 × 2 미수신 → 끊긴 것으로 판정 */
+  /* 릴레이는 값이 바뀐 항목이 있을 때만 delta 를 보낸다 — 시장이 잠잠하거나 장 마감 뒤에는
+     채널 이벤트가 오래 안 올 수 있다. 그래서 이벤트가 끊긴 채널은 /snapshot(릴레이 자체 HTTP · CF 0)으로
+     그 채널이 서버에서 정상 폴링 중인지(ok:true · ageMs 작음) 확인한 뒤에만 CF 폴링 생략을 이어 간다.
+     서버가 고장이면 ok:false · ageMs 급증 → 바로 CF 폴백. */
+  var CONFIRM_CH = ['futures', 'inv', 'kr_stk', 'kr_idx'];
+  var CONFIRM_MS = 25000;
+  var quiet = {};          /* ch -> { until, ageMs, pushSeq } */
+  var confirmAt = 0, confirming = false;
 
   var es = null, bridge = null;
   var mode = 'idle';        /* idle | sse | fallback | paused | off */
@@ -74,6 +82,7 @@
   function closeEs() {
     if (es) { try { es.close(); } catch (_) {} }
     es = null; alive = false;
+    quiet = {};
   }
 
   function connect(fresh) {
@@ -118,6 +127,7 @@
         try { msg = JSON.parse(e.data); } catch (_) { stats.badJson++; return; }
         var now = Date.now();
         alive = true; lastAny = now; lastCh[ch] = now;
+        delete quiet[ch];
         if (msg && msg.seq) seq = msg.seq;
         stats.frames++; stats.byCh[ch] = (stats.byCh[ch] || 0) + 1;
         dispatch(ch, msg);
@@ -159,7 +169,44 @@
       scheduleRetry();
       return;
     }
+    if (alive && !confirming && now >= confirmAt) {
+      var sil = [];
+      for (var i = 0; i < CONFIRM_CH.length; i++) {
+        var c = CONFIRM_CH[i];
+        if (now - (lastCh[c] || 0) >= (STALE[c] || 15000)) sil.push(c);
+      }
+      if (sil.length) confirmQuiet(sil);
+    }
     if (!es && now >= nextAt) connect(false);
+  }
+
+  /* 잠잠한 채널이 릴레이에서 정상 폴링 중인지 /snapshot 으로 확인(릴레이 자체 HTTP · CF 요청 0) */
+  function confirmQuiet(list) {
+    confirming = true; confirmAt = Date.now() + CONFIRM_MS;
+    var done = false;
+    var finish = function (okFetch, j) {
+      if (done) return; done = true; confirming = false;
+      var now = Date.now();
+      var nq = {};
+      for (var k in quiet) { if (quiet[k] && now < quiet[k].until) nq[k] = quiet[k]; }
+      if (!okFetch || !j || !j.channels) { quiet = nq; lastErr = 'snapshot confirm 실패'; return; }
+      for (var i = 0; i < list.length; i++) {
+        var c = list[i], x = j.channels[c];
+        if (!x || x.ok !== true) continue;
+        var lim = Math.max(90000, (STALE[c] || 15000) * 4);
+        if (typeof x.ageMs === 'number' && x.ageMs <= lim) nq[c] = { until: now + CONFIRM_MS + 8000, ageMs: x.ageMs, pushSeq: x.pushSeq };
+      }
+      quiet = nq;
+      stats.confirms = (stats.confirms || 0) + 1;
+    };
+    try {
+      var ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+      var tmr = ctl ? setTimeout(function () { try { ctl.abort(); } catch (_) {} }, 8000) : 0;
+      fetch(BASE + '/snapshot?ch=' + list.join(','), { mode: 'cors', cache: 'no-store', signal: ctl ? ctl.signal : undefined })
+        .then(function (r) { return r.json(); })
+        .then(function (j) { if (tmr) clearTimeout(tmr); finish(true, j); })
+        .catch(function () { if (tmr) clearTimeout(tmr); finish(false, null); });
+    } catch (_) { finish(false, null); }
   }
 
   /* 채널 최신성 — 이 채널의 CF 폴링을 건너뛰어도 되는가 */
@@ -169,17 +216,24 @@
     if (now - lastAny > SILENT_MS) return false;
     var t = lastCh[ch] || 0;
     var lim = staleMs || STALE[ch] || 15000;
-    return !!t && (now - t) < lim;
+    if (t && (now - t) < lim) return true;
+    var q = quiet[ch];
+    return !!(q && now < q.until);
   }
 
   function status() {
-    var now = Date.now(), ages = {}, fresh = {};
-    CH.forEach(function (c) { ages[c] = lastCh[c] ? now - lastCh[c] : null; fresh[c] = ok(c); });
+    var now = Date.now(), ages = {}, fresh = {}, recent = {}, quietNow = [];
+    CH.forEach(function (c) {
+      ages[c] = lastCh[c] ? now - lastCh[c] : null;
+      fresh[c] = ok(c);
+      recent[c] = !!lastCh[c] && (now - lastCh[c]) < (STALE[c] || 15000);
+      if (quiet[c] && now < quiet[c].until) quietNow.push(c);
+    });
     return {
       v: VERSION, mode: mode, alive: alive, on: on(), url: lastUrl, freshConnect: lastFresh,
       tries: tries, nextInMs: nextAt ? Math.max(0, nextAt - now) : 0,
       lastAnyAgeMs: lastAny ? now - lastAny : null, seq: seq, paused: paused, lastErr: lastErr,
-      lastChAgeMs: ages, fresh: fresh, stats: JSON.parse(JSON.stringify(stats)),
+      lastChAgeMs: ages, fresh: fresh, recent: recent, quiet: quietNow, stats: JSON.parse(JSON.stringify(stats)),
     };
   }
 
