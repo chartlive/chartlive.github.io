@@ -1,4 +1,5 @@
-/*! ml_stock_brief.js — 마켓라이브 v4.12.63 『🤖 종목 AI 분석』 통합 1장 독립 모듈 v1.1.0
+/*! ml_stock_brief.js — 마켓라이브 v4.12.64 『🤖 종목 AI 분석』 통합 1장 독립 모듈 v1.1.1
+ * ─ v1.1.1 · v4.12.64 · 상세 헤더와 같은 라이브 가격·등락률로 AI 카드 가격을 즉시 맞춤(syncQuote · 마운트 뒤 틱이 지나도 어긋나지 않게)
  * ─ v1.1.0 · v4.12.63 · 이름 복구(🤖 종목 AI 분석) · 이유 한 줄 카드 삭제 · 빈 '주의할 점' 숨김 · 소형 테마(제습기 등) 필터
  *   · 📉 공매도 현황(당일 비중·거래량·대금 · 평단 vs 현재가 · 10일 평균 · 전일 대비 %p · 10일 미니 막대)을 카드·공유 이미지에 통합
  *   · 공유 이미지(1080×1350) 제목 '삼성전자 (005930)' + 현재가·등락률 · 출처 한국거래소(KRX)
@@ -22,7 +23,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (root) {
   'use strict';
 
-  var VERSION = '1.1.0';
+  var VERSION = '1.1.1';
   var DOC = (typeof document !== 'undefined') ? document : null;
   var FONT = '"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
 
@@ -391,6 +392,8 @@
       metrics.marketCap = mm.marketValue ? mm.marketValue.v : '';
       metrics.foreignRate = mm.foreignRate ? num(mm.foreignRate.v) : NaN;
     }
+    /* v4.12.64 · 시가총액은 20초마다 갱신되는 목록 시총이 더 신선 — 있으면 그 값으로 맞춘다(상세 요약 카드와 같은 값) */
+    if (ctx.liveCap && String(ctx.liveCap).trim()) metrics.marketCap = String(ctx.liveCap).trim();
 
     /* 실적 요약 */
     var financials = { market: market, annual: null, quarter: null, estimate: null, quarterYoY: null, hasAny: false };
@@ -598,6 +601,12 @@
     }).join('');
     return '<div class="mlbr-bars" role="img" aria-label="최근 ' + rows.length + '거래일 공매도 비중 막대">' + bars + '</div>';
   }
+  /* v4.12.64 · 가격 헤더 블록 — mount 와 syncQuote 가 같은 함수로 그린다(헤더·AI 카드 가격 100% 일치) */
+  function pxHtml(m) {
+    return '<div class="mlbr-px"><b>' + esc(priceTxt(m)) + '</b>' +
+      (isNum(m.pc) ? '<span class="mlbr-chg ' + toneCls(m.pc) + '">' + (m.pc > 0 ? '▲ ' : m.pc < 0 ? '▼ ' : '') + fmtPct(m.pc) + '</span>' : '<span class="mlbr-chg mlbr-flat">등락 –</span>') +
+      (m.quoteSrc ? '<span class="mlbr-sym">' + esc(m.quoteSrc) + '</span>' : '') + '</div>';
+  }
   function renderHtml(m) {
     if (!m) return '';
     var html = '<div class="mlbr">';
@@ -608,9 +617,7 @@
     html += '<div class="mlbr-top"><span class="mlbr-mk">' + (m.market === 'us' ? '미장' : m.market === 'coin' ? '코인' : '국장') + '</span>' +
       '<span class="mlbr-name">' + esc(m.name) + '</span><span class="mlbr-sym">' + esc(m.symbol) + '</span>' +
       '<span class="mlbr-basis">' + esc(m.basisTxt) + '</span></div>';
-    html += '<div class="mlbr-px"><b>' + esc(priceTxt(m)) + '</b>' +
-      (isNum(m.pc) ? '<span class="mlbr-chg ' + toneCls(m.pc) + '">' + (m.pc > 0 ? '▲ ' : m.pc < 0 ? '▼ ' : '') + fmtPct(m.pc) + '</span>' : '<span class="mlbr-chg mlbr-flat">등락 –</span>') +
-      (m.quoteSrc ? '<span class="mlbr-sym">' + esc(m.quoteSrc) + '</span>' : '') + '</div>';
+    html += pxHtml(m);
     html += '</section>';
 
     /* ② 뭐 하는 회사 · 밸류 */
@@ -642,7 +649,7 @@
       var up = isNum(c.targetMean) && isNum(m.price) ? pctChange(c.targetMean, m.price) : NaN;
       var tv = isNum(c.targetMean) ? (c.currency === 'USD' ? fmtUsd(c.targetMean) : fmtKrw(c.targetMean)) : '–';
       html += '<div class="mlbr-cons">🎯 증권사 목표주가 ' + esc(tv) +
-        (isNum(up) ? '<small>현재가 대비 ' + fmtPct(up) + '</small>' : '') +
+        (isNum(up) ? '<small data-mlbr-up>현재가 대비 ' + fmtPct(up) + '</small>' : '') +
         (isNum(c.recommMean) ? '<small>· 투자의견 ' + c.recommMean.toFixed(2) + '/5</small>' : '') +
         (c.date ? '<small>· ' + esc(c.date) + '</small>' : '') + '</div>';
     }
@@ -1077,6 +1084,7 @@
     ctx = ctx || {};
     var model = buildBrief(item, ctx);
     container.classList.add('mlbr');
+    container.__mlbrModel = model;
     container.innerHTML = renderHtml(model);
     var oldHandler = container.__mlbrHandler;
     if (oldHandler) container.removeEventListener('click', oldHandler);
@@ -1104,11 +1112,29 @@
     return model;
   }
 
+  /* v4.12.64 · 헤더와 같은 라이브 시세로 AI 카드의 현재가·등락률·목표가 괴리율만 즉시 패치 (재렌더 없이 DOM 두 곳만) */
+  function syncQuote(container, item, q) {
+    if (!container || !q) return false;
+    var m = container.__mlbrModel;
+    if (!m) return false;
+    var p = num(q.p); if (!isNum(p)) return false;
+    var pc = num(q.pc); if (!isNum(pc)) pc = m.pc;
+    var c = num(q.c);
+    if (isNum(m.price) && Math.abs(m.price - p) < 1e-9 && (m.pc === pc || (isNum(m.pc) && Math.abs(m.pc - pc) < 1e-9))) return false;
+    m.price = p; m.pc = pc; if (isNum(c)) m.c = c;
+    var node = container.querySelector('.mlbr-px');
+    if (node) node.outerHTML = pxHtml(m);
+    var upEl = container.querySelector('[data-mlbr-up]');
+    if (upEl && m.consensus && isNum(m.consensus.targetMean) && p > 0) upEl.textContent = '현재가 대비 ' + fmtPct(pctChange(m.consensus.targetMean, p));
+    return true;
+  }
+
   var api = {
     version: VERSION,
     buildBrief: buildBrief,
     renderHtml: renderHtml,
     mount: mount,
+    syncQuote: syncQuote,
     summaryText: summaryText,
     copySummary: copySummary,
     buildShareCanvas: buildShareCanvas,

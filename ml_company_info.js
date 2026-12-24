@@ -29,7 +29,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (root) {
   'use strict';
 
-  var VERSION = '1.0.0';
+  var VERSION = '1.0.1';
   var CACHE_PREFIX = 'ml_company_v1:';
   var CFG = { proxyBase: 'https://chartlive-proxy.chartlive.workers.dev/company', ttlMs: 6 * 3600 * 1000 };
   var DOC = (typeof document !== 'undefined') ? document : null;
@@ -121,7 +121,7 @@
   }
 
   function metricListFromTotalInfos(infos) {
-    var wanted = { marketValue: 1, per: 1, cnsPer: 1, cnsEps: 1, pbr: 1, dividendYieldRatio: 1, dividend: 1, eps: 1, bps: 1, highPriceOf52Weeks: 1, lowPriceOf52Weeks: 1, foreignRate: 1, industryGroupKor: 1, accumulatedTradingValue: 1 };
+    var wanted = { marketValue: 1, per: 1, cnsPer: 1, cnsEps: 1, pbr: 1, dividendYieldRatio: 1, dividend: 1, dividendAt: 1, exDividendAt: 1, faceValueDivisionRate: 1, eps: 1, bps: 1, highPriceOf52Weeks: 1, lowPriceOf52Weeks: 1, foreignRate: 1, industryGroupKor: 1, accumulatedTradingValue: 1 };   /* v4.12.64 · 미국 주식 배당일·배당락일·액면분할 추가 */
     var out = [], map = {};
     (infos || []).forEach(function (x) {
       if (!x || !wanted[x.code]) return;
@@ -510,6 +510,12 @@
     return html;
   }
 
+  /* v4.12.64 · 탭이 숨겨진 동안 그린 차트(폭 0 → 340px 고정)를 탭을 열 때 실제 폭으로 다시 그린다 */
+  function repaint(host) {
+    if (!host) return;
+    if (typeof host.__mlciPaint === 'function') { try { host.__mlciPaint(); } catch (_) {} }
+  }
+
   function wirePanel(host, model, opts) {
     if (!host) return;
     opts = opts || {};
@@ -532,6 +538,7 @@
       });
     });
     paint();
+    host.__mlciPaint = paint;   /* v4.12.64 · repaint() 훅 */
   }
 
   function mountInline(container, itemOrModel, opts) {
@@ -657,6 +664,7 @@
     buildUsModel: buildUsModel,
     renderPanel: renderPanel,
     mountInline: mountInline,
+    repaint: repaint,
     openModal: openModal,
     closeModal: closeModal,
     paintChart: paintChart,

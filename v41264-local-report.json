@@ -1,0 +1,25 @@
+{
+ "tag": "local",
+ "pass": [
+  "[1] index.html v4.12.64 — ?v=4.12.64 전면 · verLine v4.12.64 · 4.12.63 잔존 0 · #dramSum",
+  "[1] sw.js ml-v4.12.64 · SHELL ?v=4.12.64 · 체인지로그 v4.12.64 · 4.12.63 쿼리 0",
+  "[1] app.js v4.12.64 · 4탭 — sheetTabsFor(국장 4 · 미장 3 · ETF/선물 수급) · setSheetTab · bindSheetTabs · syncSheetSticky",
+  "[1] app.js 핵심 요약 카드 — 52주 게이지(w52PillTxt) · 2열 지표 · 목표가 괴리 · 배당 100만 원 계산 · 시총 목록값 우선",
+  "[1] app.js 요약 지표 항목 — KR(외인소진율·추정PER·추정EPS·거래대금) · US(배당일·배당락일·업종·액면분할) · KR 배당락일 미조작",
+  "[1] app.js 용어 ⓘ 팝오버 — sheetTermInfo 11용어(PER·추정PER·PBR·EPS·추정EPS·BPS·배당수익률·주당배당금·배당일·배당락일·외인소진율·목표주가·52w) · 바깥 탭/Esc/✕",
+  "[1] app.js AI 카드 가격 동기화 — syncSheetLive → MLStockBrief.syncQuote · liveCap ctx(목록 시총)",
+  "[1] app.js 탭 전환 캔버스 재그리기 — 차트 복귀(syncChartHeight·drawChart) · 수급 캐시 재렌더 · 기업 MLCompanyInfo.repaint",
+  "[1] app.js 원/달러 1분봉 유령 꼬리 — fxFixPhantomWicks(FX_SPOT_SYMS · 반복값 · KRW= 첫 등장 1회) · cnbcRawBars 에서 적용",
+  "[1] app.js 전체화면 헤더 중복 📷 제거 — updateFsHead 에 fs-cap 0",
+  "[1] app.js 반도체 현물가 차트 — padR 54 · 고점/저점 마커 · 현재가 알약(점 옆) · #dramSum 요약줄",
+  "[1] styles.css v4.12.64 블록 — .d-tabs 고정 · .d-pane[hidden] · .dsum/.dc-grid/.d52 · .termpop · .dram-sum · PC 2열",
+  "[1] ml_stock_brief.js v1.1.1 — syncQuote · pxHtml · data-mlbr-up · liveCap · 가격 헤더 동일 함수",
+  "[1] ml_company_info.js v1.0.1 — repaint 훅 · 배당일/배당락일/액면분할 수집",
+  "[1] v480_widgets.js 4.12.64 · 패치노트 v4.12.64 4개국어 · 금지어 0 · v4.12.63 유지",
+  "[1] 패치노트 v4.12.64 — 4개국어 중첩 it · 금지어 0",
+  "[1] ml_xmas.js 리본 문구 그대로 · 워커 v1.10.15 유지(무변경)"
+ ],
+ "fail": [],
+ "notes": [],
+ "ts": 1798117816
+}
