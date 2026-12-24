@@ -76,6 +76,27 @@
 ![v4.12.42 라이브 — 🎅 홈 AI 증시비서 산타룩 루나 (키잉 알파구멍 수정본 · 가슴·퍼 껌뻑임 0 · 390×844)](screenshots/v41242-live-home-santa.png)
 ![v4.12.42 로컬 — 업비트·바이낸스·워커·WS 전부 차단(강제 429) 모의: DEMO 0 · '시세 재연결 중' 오버레이 · 가짜 손익 보호](screenshots/v41242-local-coin-reconnect.png)
 
+## v4.12.60 🧍‍♀️ 트레이딩룸 실사 루나 키 확대(몸 높이 2.56) + 생활 포즈 4종 · 생활 루틴(침대·소파 TV·한강 창가·데스크 + 인사 대사) + 뉴스 점·AI 증시비서 헤더 다듬기 (2026-12-24 · 워커 v1.10.15 유지 · sw ml-v4.12.60c)
+
+![v4.12.60 라이브 — 트레이딩룸 실사 루나 확대(몸 높이 2.56 · 발밑 시안 링 · 390×844)](screenshots/v41260-live-luna-standing.png)
+![v4.12.60 라이브 — 생활 포즈 '소파 TV' — 다리 접고 쿠션(0.535)에 앉아 '넷플 틀려다가 차트 틀어 버림...'](screenshots/v41260-live-luna-pose-tv.png)
+![v4.12.60 라이브 — 생활 포즈 '침대 눕기' — y 0.90 평평히 '라면 먹을까... 계좌 보니까 계란도 사치네'](screenshots/v41260-live-luna-pose-bed.png)
+![v4.12.60 라이브 — 생활 포즈 '한강 창가' — 등 3/4 뷰로 야경 보기 '한강 야경 예쁘네... 편의점 라면 땡긴다'](screenshots/v41260-live-luna-pose-window.png)
+![v4.12.60 라이브 — PC 1440×900 트레이딩룸 실사 루나 확대(planeH 2.83)](screenshots/v41260-live-luna-pc.png)
+![v4.12.60 라이브 — 뉴스 탭 '3분 자동 갱신 · 18:50 업데이트' 옆 점 7×7 정원(dot on)](screenshots/v41260-live-news-dot.png)
+![v4.12.60 라이브 — 홈 AI 증시비서 헤더 'AI 증시비서 루나'·'무료 · 실시간 데이터' 잘림 0(gap 5px)](screenshots/v41260-live-home-header.png)
+
+- **① Block 1 · 실사 루나 키 확대** — `LUNA_SPR` planeH santa 1.90→**2.830** · suit 1.934→**2.677**(사람 몸 높이 = 2.56 world units로 통일 · 알파 bbox 실측 · 뿔 제외 눈높이 동일) · suit footGap 9/350→**22/1050**(발바닥 y=0 밀착) · 탭 판정 구 0.95/1.85 · `lunaPoi` y 2.70(r 2.60) · 이름표·말풍선 앵커는 루틴이 주는 `LST.headY`(포즈별 머리끝).
+- **② Block 2 · 생활 포즈 4종** — `assets/luna-pose-{window,tv,desk,bed}.webp`(45~60KB · 투명 크로마 컷아웃 · 알파 스필 0): 한강 창가(등 3/4 뷰) · 소파 TV(다리 접고 앉기 · 엉덩이 쿠션 0.535) · 데스크(태블릿 들고 모니터 체크) · 침대 눕기(평면 데칼 `rotation.x=-π/2` · **y 0.90** — 0.86에선 베개 상면(0.86)이 얼굴을 가려서 0.04 올림). 저각 추격 카메라에서 `-1.25rad` 기울기와 비교 후 평평히 유지(기울이면 오히려 눌려 보임).
+- **③ Block 3 · 생활 루틴 `luna_routine.js`(v1.0.0 · 의존성 0 · 25.6KB)** — `window.ML_LUNA_ROUTINE`: 유휴 → 4곳 중 직전 제외 랜덤 순회 → `tr3FindPath` 경로 1.55u/s → (tv·bed) 0.34s 크로스페이드 → 체류 12~20s → 말풍선 4줄 순환(라면·장 농담 · 위험 문구 0) → 유휴. 탭/근접 인사는 소파·침대에서 **즉시 일어나** `wave` + greet 대사. 플레이어가 쓰는 가구는 회피 · `prefers-reduced-motion` 자동 순회 0 · 12/26 정장 전환 시 자동 양보(`onSuspend` → 기존 정장 스프라이트·산책) · QuickJS 상태머신 테스트 **27/27 PASS**.
+  - `sw.js` SHELL `./luna_routine.js?v=4.12.60c` + 포즈 4종 · Cloudflare **no-script 라우트 1줄 `marketlive.kr/luna_routine.js*`** 추가(총 **58** = no-script 57 + `marketlive.kr/*` 1 → 새 루트 파일이 워커 요청 0).
+  - `work_luna_life/INTEGRATION_luna_life.md` 의 `lunaRT` 스코프 오류 교정: `lunaRT` 는 `createTrading3DView` 안에서 생성 → **view 훅**(`lunaGreet/lunaRoutine/lunaRoutineForce`) 추가 + `mountTrading` api 는 view 로 위임 + view `dispose()` 에서 `lunaRT.dispose()`.
+- **④ Block 4 · 뉴스 점 · AI 증시비서 헤더 다듬기** — `newsStatus()` 점을 `dot live`→**`dot on`**(전역 `.live` 칩의 padding 6px 이 상속돼 11×5 타원이 되던 것) + `.news-status .dot` **7×7**(padding 0 · flex-shrink 0 · border-radius 50% · box-sizing border-box) · `.w480-ai > .w480-hd` gap 9→**5px** + 헤더 부제 전용 `aiSubS`('무료 · 실시간 데이터') → 390px 에서 'AI 증시비서 루나'(96px/102px)·부제(89.6px/102px) 잘림 0.
+- **⑤ 패치노트 v4.12.60(4개국어)** — 상단 리본·공지와 별개로 설정 공지에 v4.12.60 추가 · v4.12.59 항목 `it` 평면 배열 → 4개국어 중첩 배열로 교정(글자 1개씩 표시되던 문제) · 금지어('2초'·개통·검수·워커·Cloudflare) 0.
+- **버전** — 사이트 **v4.12.60**(`index.html` ?v=4.12.60 · `luna_routine.js?v=4.12.60c` · `sw.js ml-v4.12.60c` · `app.js` VERSION v4.12.60 · `v480 VERSION/ASSET_V/NOTICE_LATEST 4.12.60` · `verLine v4.12.60`) · 워커 **v1.10.15 유지**(`worker/index.js`·`ml_rt_client.js`·`ml_xmas.js` 무변경 — 상단 리본 문구 그대로).
+- **검증** — 정적 **15/15 PASS** + CF 라우트 58(`tests/verify_v41260.py`) · 라이브 **22/22 PASS**(FAIL 0): SSE `mode sse` · CF 2~4건/분 · JS 예외 0 · 자사 4xx 0 · 루나 planeH 2.83/planeW 1.20/footY 1.38 · 포즈 tv·bed·window·desk `op=1` + headY + 대사 뱅크 + 링 숨김 · 탭 인사 즉시 기상(greet→wave · 침대 발치) · PC 1440×900. 리포트 `v41260-live-report.json`·`v41260-local-report.json`.
+- **알아둘 점** — 빌드 중 먼저 찍힌 404(`luna_routine.js?v=4.12.60`)가 Cloudflare 엣지에 4h 캐시돼 `?v=4.12.60b` 로 분리 → 침대 y 수정 때 내용이 바뀌어 **`?v=4.12.60c`**. 포즈 4종은 산타 룩(12/25까지)이며 12/26 정장 전환 시 루틴은 자동 양보(수트 포즈 4종은 후속).
+
 ## v4.12.59 🚀 신기능 4종(왜 움직였나 · 내 포트폴리오 · 기업·재무(E) · 점수 없는 AI 브리핑) + 산타 모자 맞춤 로고 + ● LIVE · 장 상태 칩 + 뉴스 3분 갱신 + 소라 16:20 마감 검수 7건 전수 수정 (2026-12-24 · 워커 v1.10.15 · sw ml-v4.12.59g)
 
 ![v4.12.59 라이브 — 홈 머리: 산타 모자 맞춤 로고 · ● LIVE · 국장 마감(초록 점) · 상단 리본 '🔧 이용자 증가로 실시간 서버 교체 중 · 잠시 불안정할 수 있어요' (390×844)](screenshots/v41259-live-home-header.png)

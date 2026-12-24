@@ -31,7 +31,7 @@
   LD_LIBRARY_PATH=/workspace/.chromeruntime/lib python3 tests/verify_v41260.py            # 정적 + CF 라우트
   LD_LIBRARY_PATH=/workspace/.chromeruntime/lib python3 tests/verify_v41260.py --live   # 라이브
 """
-import argparse, asyncio, json, os, re, time, urllib.request, urllib.error
+import argparse, asyncio, json, math, os, re, time, urllib.request, urllib.error
 from playwright.async_api import async_playwright
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
@@ -236,11 +236,16 @@ LINES = {
 }
 SPOT_APPROACH = {"tv": (5.85, 5.10), "bed": (-4.35, -1.20), "window": (-3.00, -7.55), "desk": (1.55, 5.15)}
 QA_CAM = {
-    "tv": "{tx:6.17, ty:1.2, tz:3.62, az:3.25, el:0.42, dist:4.6, fov:42}",
-    "bed": "{tx:-6.05, ty:0.85, tz:-1.30, az:0.85, el:0.40, dist:5.2, fov:42}",
-    "window": "{tx:-3.00, ty:1.45, tz:-7.55, az:-0.35, el:0.36, dist:5.4, fov:42}",
-    "desk": "{tx:1.55, ty:1.35, tz:5.15, az:-0.5, el:0.34, dist:5.0, fov:42}",
+    "tv": {"tx": 6.17, "ty": 1.05, "tz": 3.62, "az": 3.35, "el": 0.46, "dist": 5.4, "fov": 42},
+    "bed": {"tx": -6.05, "ty": 0.85, "tz": -1.30, "az": 0.85, "el": 0.40, "dist": 5.2, "fov": 42},
+    "window": {"tx": -3.00, "ty": 1.45, "tz": -7.55, "az": -0.35, "el": 0.36, "dist": 5.4, "fov": 42},
+    "desk": {"tx": 1.55, "ty": 1.35, "tz": 5.15, "az": -0.5, "el": 0.34, "dist": 5.0, "fov": 42},
 }
+
+
+def cam_expect(c):
+    ce = math.cos(c["el"])
+    return [c["tx"] + math.sin(c["az"]) * ce * c["dist"], c["ty"] + math.sin(c["el"]) * c["dist"], c["tz"] + math.cos(c["az"]) * ce * c["dist"]]
 
 
 async def enter_trading(pg):
@@ -254,6 +259,74 @@ async def enter_trading(pg):
 
 async def wait_pose(pg, act, tries=140, gap=300):
     return await wait_for(pg, "() => { const t=window.__ML_TRADING3D; const s=t && t.lunaRoutine(); return s && s.want==='%s' && s.mode==='action' && s.op['%s'] >= 0.9 ? s : null; }" % (act, act), tries=tries, gap=gap)
+
+
+WAIT_ROOM_JS = """() => new Promise((resolve) => {
+  const t0 = performance.now();
+  const chk = () => {
+    let ok = false;
+    try {
+      const t = window.__ML_TRADING3D; const g = t && t.getState();
+      const o = document.querySelector('.w480-sp-pane.on .w480-gl-lost');
+      ok = !!(g && g.ready && g.three) && !(o && !o.hidden);
+    } catch (_) {}
+    if (ok) return resolve(1);
+    if (performance.now() - t0 > 16000) return resolve(0);
+    setTimeout(chk, 150);
+  };
+  chk();
+})"""
+
+SET_CAM_JS = """(c) => new Promise((resolve) => {
+  const e = c._e || [0, 0, 0];
+  const t0 = performance.now();
+  const chk = () => {
+    let v = -1;
+    try {
+      const t = window.__ML_TRADING3D; const g = t && t.getState();
+      const o = document.querySelector('.w480-sp-pane.on .w480-gl-lost');
+      const lost = !!(o && !o.hidden);
+      if (g && g.ready && g.three && !lost && g.cam && g.cam.pos) {
+        const p = g.cam.pos;
+        v = (Math.abs(p[0] - e[0]) < 0.12 && Math.abs(p[1] - e[1]) < 0.12 && Math.abs(p[2] - e[2]) < 0.12) ? 1 : 0;
+      }
+    } catch (_) {}
+    if (v === 1) return resolve(1);
+    if (performance.now() - t0 > 30000) return resolve(0);
+    if (v === -1) { try { window.__ML_TRADING3D.qa(c); } catch (_) {} }   /* 뷰 재부팅으로 qaCam 이 초기화되면 다시 건다 */
+    setTimeout(chk, 150);
+  };
+  try { window.__ML_TRADING3D.qa(c); } catch (_) {}
+  chk();
+})"""
+
+
+async def wait_room_ok(pg, tries=1, gap=0):
+    try:
+        return bool(await pg.evaluate(WAIT_ROOM_JS))
+    except Exception:
+        return False
+
+
+async def set_cam(pg, c):
+    """qa 카메라를 걸고 추격 카메라 lerp 가 목표 위치(카메라 좌표 0.12 이내)에 수렴할 때까지 페이지 안에서 기다린다.
+       헤드리스 WebGL 컨텍스트가 재부팅되면 새 view 의 qaCam 이 초기화되므로, 미수렴 시 qa 를 다시 건다."""
+    cc = dict(c)
+    cc["_e"] = [round(x, 3) for x in cam_expect(c)]
+    try:
+        okv = await pg.evaluate(SET_CAM_JS, cc)
+    except Exception:
+        okv = 0
+    await pg.wait_for_timeout(300)
+    return bool(okv)
+
+
+async def shot_gl(pg, name):
+    await wait_room_ok(pg)
+    ok = await shot(pg, name)
+    if not ok:
+        return False
+    return await wait_room_ok(pg)
 
 
 async def shot(pg, name, path=None, clip=None):
@@ -370,9 +443,12 @@ async def live_checks(only_pc=False):
         await pg.wait_for_timeout(600)
         st_home = await pg.evaluate("() => window.__ML_TRADING3D.lunaRoutine()")
         lx, lz = (st_home or {}).get("x", 3.62), (st_home or {}).get("z", 4.12)
-        await pg.evaluate("([x,z]) => window.__ML_TRADING3D.qa({ tx:x, ty:1.45, tz:z, az:0.25, el:0.32, dist:5.2, fov:42 })", [lx, lz])
-        await pg.wait_for_timeout(900)
-        ok_st = await shot(pg, "v41260-live-luna-standing.png")
+        ok_st = False
+        for _attempt in range(2):
+            await set_cam(pg, {"tx": lx, "ty": 1.45, "tz": lz, "az": 0.25, "el": 0.32, "dist": 5.2, "fov": 42})
+            ok_st = await shot_gl(pg, "v41260-live-luna-standing.png")
+            if ok_st:
+                break
         st_stand = await pg.evaluate(LUNA_POSES_JS)
         op_stand = ((st_stand or {}).get("s") or {}).get("op") or {}
         check("[3] 스크린샷 v41260-live-luna-standing.png — 확대된 실사 루나 서 있기(모바일 390 · 2x)",
@@ -399,10 +475,13 @@ async def live_checks(only_pc=False):
                   and st.get("headY") in (1.8, 1.25, 2.76, 2.72)
                   and (st.get("bubble") in LINES[act]), pose_res[act]["state"])
             if act in ("tv", "bed", "window"):
-                await pg.evaluate(f"() => window.__ML_TRADING3D.qa({QA_CAM[act]})")
-                await pg.wait_for_timeout(900)
                 nm = f"v41260-live-luna-pose-{act}.png"
-                ok_p = await shot(pg, nm)
+                ok_p = False
+                for _attempt in range(2):
+                    await set_cam(pg, QA_CAM[act])
+                    ok_p = await shot_gl(pg, nm)
+                    if ok_p:
+                        break
                 pose_res[act]["shot"] = {"ok": ok_p, "bytes": os.path.getsize(os.path.join(OUT, nm)) if ok_p else 0}
                 check(f"[3] 스크린샷 {nm} — 실사 루나 '{act}' 포즈(가구 위 착석/눕기/창가)",
                       ok_p and os.path.getsize(os.path.join(OUT, nm)) > 60000, pose_res[act]["shot"])
@@ -448,9 +527,13 @@ async def live_checks(only_pc=False):
         await pg2.wait_for_timeout(700)
         sh = await pg2.evaluate("() => window.__ML_TRADING3D.lunaRoutine()")
         lx2, lz2 = (sh or {}).get("x", 3.62), (sh or {}).get("z", 4.12)
-        await pg2.evaluate("([x,z]) => window.__ML_TRADING3D.qa({ tx:x, ty:1.45, tz:z, az:0.3, el:0.34, dist:5.8, fov:42 })", [lx2, lz2])
-        await pg2.wait_for_timeout(900)
-        ok_pc = await shot(pg2, "v41260-live-luna-pc.png")
+        await wait_room_ok(pg2, tries=60)
+        ok_pc = False
+        for _attempt in range(2):
+            await set_cam(pg2, {"tx": lx2, "ty": 1.45, "tz": lz2, "az": 0.3, "el": 0.34, "dist": 5.8, "fov": 42})
+            ok_pc = await shot_gl(pg2, "v41260-live-luna-pc.png")
+            if ok_pc:
+                break
         pcstate = await pg2.evaluate(LUNA_POSES_JS)
         pcspr = ((pcstate or {}).get("i") or {}).get("sprite") or {}
         check("[3] PC 1440×900 — 트레이딩룸 3D · 실사 루나 확대(2.83) · JS 예외 0 · 자사 4xx 0",
