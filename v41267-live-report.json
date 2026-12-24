@@ -1,8 +1,8 @@
 {
  "pass": [
-  "[1] index.html ?v=4.12.67b 전면 · 4.12.66 잔존 0 · verLine v4.12.67b",
-  "[1] sw.js ml-v4.12.67b · SHELL ?v=4.12.67b",
-  "[1] app.js VERSION v4.12.67b",
+  "[1] index.html ?v=4.12.67c 전면 · 4.12.66 잔존 0 · verLine v4.12.67c",
+  "[1] sw.js ml-v4.12.67c · SHELL ?v=4.12.67c",
+  "[1] app.js VERSION v4.12.67c",
   "[1] 🧍 360° 루나 — 12/25부터 즉시 정장(lunaOutfitKind md<=1224) + 루틴 fallback suit",
   "[1] 정장 루나 머리 위 이름표 (lunaHeadTop = 2.62)",
   "[1] ⚡ ML_RT.setCodes — RT_CODE_CAP=64 · rtCodesSync · setCodes · coin 채널",
@@ -20,8 +20,8 @@
   "[1] P2-2 P2-3(스켈레톤) P2-7(주봉 캡) P2-9 P2-19 P2-25",
   "[1] P2-4/P2-5 건수 기준 한 줄 · P2-22 공지 카드 문구",
   "[1] P0-3 EN 잔여(리포트·관심·3s Briefing·US Late)",
-  "[LIVE] HTML · app.js v4.12.67b · self-applied",
-  "[LIVE] ?codes= 15초 SSE 바이트 — 무필터 275,105B → 필터 20,544B (−92.5%)",
+  "[LIVE] HTML · app.js v4.12.67c · self-applied",
+  "[LIVE] ?codes= 15초 SSE 바이트 — 무필터 274,224B → 필터 19,130B (−93.0%)",
   "[LIVE] ML_RT v2 직결 · ?codes= 부착 · 채널 12개 · coin 포함",
   "[LIVE] 홈 — '대니'/'Danny' 0 · 스크린샷 v41267-live-home.png",
   "[LIVE] P1-15 홈 공매도 TOP5 — 제목 1줄(≤34px) · 기준 설명 별도 줄",
@@ -43,16 +43,16 @@
  "extra": {
   "sse": {
    "unfiltered": {
-    "bytes": 275105,
-    "frames": 39,
-    "secs": 15.1
+    "bytes": 274224,
+    "frames": 38,
+    "secs": 15.5
    },
    "filtered": {
-    "bytes": 20544,
-    "frames": 38,
-    "secs": 15.8
+    "bytes": 19130,
+    "frames": 35,
+    "secs": 15.3
    },
-   "pct": 92.5
+   "pct": 93.0
   },
   "mobile": {
    "rt": {
@@ -119,7 +119,7 @@
      ],
      "suit": true,
      "loaded": true,
-     "url": "assets/luna_turn16_ivory.webp?v=4.12.67b"
+     "url": "assets/luna_turn16_ivory.webp?v=4.12.67c"
     },
     "idxs": {
      "0": 7,
@@ -141,7 +141,7 @@
     }
    },
    "coin": {
-    "subTxt": "BTC/USDT · 청산 추정 · 08:06:23",
+    "subTxt": "BTC/USDT · 청산 추정 · 08:13:56",
     "ws": "normal",
     "clipped": 0,
     "cvH": 320,
@@ -190,7 +190,7 @@
      "ts": null
     },
     "eurusd": {
-     "p": 1.0703,
+     "p": 1.0702,
      "high": 1.0703,
      "low": 1.0705,
      "w52h": 1.21,
@@ -201,8 +201,8 @@
      "low": 3626.27
     },
     "silver": {
-     "high": NaN,
-     "low": NaN
+     "high": 42.115,
+     "low": 40.69
     }
    },
    "factsShot": "v41267-live-esf-eurusd-dax.png",
