@@ -9,7 +9,7 @@
    ══════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '4.12.54';   /* v4.12.49 · 캐시버스팅(주간 모의투자 랭킹 릴리스) */
+  var VERSION = '4.12.54b';   /* v4.12.49 · 캐시버스팅(주간 모의투자 랭킹 릴리스) */
   /* v4.12.45 · 공유 카드 하단 검색 유도 한 줄 — 구글·다음에서 "마켓라이브" 검색 */
   var CAP_SEARCH = '🔍 구글·다음에서 "마켓라이브" 검색';
   var ICO = function (n, c, s) { return window.__ML_SVG ? window.__ML_SVG(n, c, s) : ''; };
@@ -86,7 +86,8 @@
   /* KV 에 이미 저장된 옛 리포트(14일)도 화면·공유 문구에서 새 표기로 보이게 — 렌더 직전 문자열만 바꾼다 */
   function normalizeReport(rep) {
     if (!rep || typeof rep !== 'object') return rep;
-    var f = cfdKo;
+    /* v4.12.54b · 저장된 옛 리포트의 중복 괄호도 렌더 전에 한 번에 정리 (요약·상세·공유·복사 전부 같은 문자열) */
+    var f = function (s) { return flatSumParens(cfdKo(s)); };
     if (Array.isArray(rep.summary)) rep.summary = rep.summary.map(f);
     if (Array.isArray(rep.sections)) rep.sections.forEach(function (se) { if (se && typeof se === 'object') { if (se.title) se.title = f(se.title); if (Array.isArray(se.paras)) se.paras = se.paras.map(f); } });
     if (Array.isArray(rep.metrics)) rep.metrics.forEach(function (m) { if (!m) return; if (m.label) m.label = f(m.label); if (m.basis) m.basis = f(m.basis); if (m.blong) m.blong = f(m.blong); if (m.sub) m.sub = f(m.sub); });
@@ -943,13 +944,15 @@
   }
   function pctStr(p) { var n = num2(p); return isFinite(n) ? ((n > 0 ? '+' : '') + n.toFixed(2) + '%') : (String(p == null ? '' : p) || ''); }
   function dcls(p) { var n = num2(p); return n > 0 ? 'up' : n < 0 ? 'down' : 'flat'; }
-  /* 중복 괄호 정리 — '미국 지수 선물추종 (CFD) (선물추종·CFD 08:38 KST)' → '미국 지수 선물추종 (CFD · 08:38 KST)' */
+  /* 중복 괄호 정리 — '미국 지수 선물추종 (CFD) (선물추종·CFD 08:38 KST)' → '미국 지수 선물추종 (CFD · 08:38 KST)'
+     v4.12.54b · 바로 붙은 '(야간) (야간선물 마감 06:00 KST)' 같은 반복 괄호도 한 겹으로 */
   function flatSumParens(s) {
     var t = String(s == null ? '' : s);
     t = t.replace(/\s*\(([^()]*)\)\s*\(\s*선물추종\s*[·,]?\s*CFD\s*([^()]*)\)/g, function (m, a, b) {
       var tt = String(b || '').trim();
       return ' (' + String(a || '').trim().replace(/\s*[·,]\s*$/, '') + (tt ? ' · ' + tt : '') + ')';
     });
+    t = t.replace(/\s*\(([^()]{1,12})\)\s*\((\1[^()]*)\)/g, function (m, a, b) { return ' (' + b + ')'; });
     return t;
   }
   function metricMap(rep) { var m = {}; (rep && rep.metrics || []).forEach(function (x) { if (x && x.key && !m[x.key]) m[x.key] = x; }); return m; }

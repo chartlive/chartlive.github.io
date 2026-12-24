@@ -3849,6 +3849,7 @@ function stkKrShape(list, sort, tab, q, limit) {
 }
 
 /* ═══════════════════════════════════════════════════════════════
+   v1.10.12 · site 4.12.54b — 리포트 요약·본문 중복 괄호 정리(rptSanFlattenParens 인접 괄호 · 야간선물 '(야간)' 접미 중복 제거) · 저장 리포트는 클라 normalizeReport 가 같은 규칙으로 정리
    v1.10.11 · site 4.12.54 — KRX 정규장 종가 krx_close_v2(오염 v1 폐기·KIS 일별 재적재) + 저장 리포트 rptErrata 정정(12/24 SK 1,177,000·12/23 삼성 178,900) · 모의투자 교차/내 계좌 단일 진실 소스(사이트 측) · 선물 수급 장전 0/0/0 폐기(FUT_HIST 직전 확정일 폴백+todayPending) · 랭킹 rank_prev_v1 직전 거래일 스냅샷 · 히트맵 개장 전 미집계 표식 ·
    v1.9.37 · site 4.12.34 — 장전 리포트 P0-1/P0-2(세션 서술·NXT 프리마켓 분리·야간선물 마감 06:00 · 선물 수급 직전 거래일 확정치·수급 합계 안내) · /ranking/kr?type=down + 장전 0.00% 랭킹 직전 거래일 대체(prevDate) · stkKrMerge 장전 랭킹 0 이 시총 목록 등락률 덮지 않게 ·
    v1.9.36 · site 4.12.33 — 국장 장전(pre) 리포트 '전일 마감' 라벨 날짜 보정(발행 당일 → 실제 직전 거래일) · 저장된 옛 리포트도 조회 시 보정 · 투자 성향 테스트 삭제
@@ -7728,6 +7729,13 @@ function rptSanFlattenParens(s) {
     });
     if (out === prev) break;
   }
+  /* v1.10.12 · 바로 붙은 두 괄호 정리 — '(야간) (야간선물 마감 06:00 KST)' → '(야간선물 마감 06:00 KST)',
+     '(CFD) (선물추종·CFD 08:38 KST)' → '(CFD · 08:38 KST)' (저장 전 요약·본문·공유문구 전부) */
+  out = out.replace(/\s*\(([^()]*)\)\s*\(\s*선물추종\s*[·,]?\s*CFD\s*([^()]*)\)/g, (m, a, b) => {
+    const tt = String(b || '').trim();
+    return ' (' + String(a || '').trim().replace(/\s*[·,]\s*$/, '') + (tt ? ' · ' + tt : '') + ')';
+  });
+  out = out.replace(/\s*\(([^()]{1,12})\)\s*\((\1[^()]*)\)/g, (m, a, b) => ' (' + b + ')');
   return out;
 }
 function rptSanTidyText(s) {
@@ -8320,7 +8328,8 @@ function rptDeterministic(f, metrics) {
     const out = [];
     if (kLabel) out.push(withT(kLabel, krTag));
     if (qLabel) out.push(withT(qLabel, tagOf('kosdaq') || krTag));
-    if (futLine) out.push(withT(`${futLine}${f.fut.night ? ' (야간)' : ''}`, futTag));
+    /* v1.10.12 · futTag('야간선물 마감 06:00 KST')에 이미 '야간'이 있어 '(야간) (야간선물 마감…)' 이중 괄호가 됐다 → 별도 '(야간)' 접미 제거 */
+    if (futLine) out.push(withT(futLine, futTag));
     return out;
   };
 
@@ -10353,7 +10362,7 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders() });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.10.11', site: '4.12.54', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.10.12', site: '4.12.54b', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           kv: !!env.KIS_KV, d1: !!env.DB, ai: !!env.AI, aiModel: AI_OK_MODEL || '', aiPromptVer: AI_PROMPT_VER, gemini: geminiKeys(env).length, plazaAdmin: !!env.PLAZA_ADMIN_PIN,
           feats: ['hangang', 'lotto', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'ranking/us', 'sectors/kr', 'sectors/us', 'sectors/stocks', 'heatmap/kr', 'heatmap/us', 'heatmap/quotes', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'translate', 'ai/chat', 'ai/search', 'weather/kr', 'share', 'report/daily', 'report/live', 'report/list', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'investing/calendar', 'investing/futures', 'investing/candles', 'kis/trend/market', 'kis/trend/stock', 'nxt/market', 'turnover/daily', 'krx/close', 'short/root', 'short/top', 'short/stock', 'supply/top', 'themes/kr', 'themes/kr/{no}', 'paper/rank', 'lotto/log', 'lotto/hits'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,

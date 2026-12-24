@@ -82,7 +82,7 @@ window.__ML_SVG = function (name, cls, size) {
 (function () {
   'use strict';
 
-  const VERSION = '4.12.54';   /* v4.12.49 · 캐시버스팅(주간 모의투자 랭킹 릴리스 · 공유 카드 by 닉네임 제거) */
+  const VERSION = '4.12.54b';   /* v4.12.49 · 캐시버스팅(주간 모의투자 랭킹 릴리스 · 공유 카드 by 닉네임 제거) */
   /* v4.12.42b · 에셋(루나·레오 영상/포스터 등) URL 캐시버스팅 — 키잉 수정본을 Cloudflare 4시간 캐시 밖으로 */
   const ASSET_V = '4.12.42b';
   const ICO = (n, c, s) => window.__ML_SVG(n, c, s);
@@ -304,6 +304,7 @@ window.__ML_SVG = function (name, cls, size) {
     ssStocksEmpty: ['관련주 목록을 못 받았어요', 'Could not load the stock list', '无法获取关联股列表', '関連銘柄を取得できません'],
     /* v4.12.41 · 🔥 테마 264개 — 업종|테마 전환 · 카테고리 7분류 + 인기 20 · 검색(초성) · 편입 사유 */
     ssModeInd: ['🏭 업종 78', '🏭 Industries 78', '🏭 行业 78', '🏭 業種 78'],
+    ssModeIndN: ['🏭 업종 {n}', '🏭 Industries {n}', '🏭 行业 {n}', '🏭 業種 {n}'],
     thModeTheme: ['🔥 테마 ({n})', '🔥 Themes ({n})', '🔥 主题 ({n})', '🔥 テーマ ({n})'],
     thCatPop: ['⭐ 인기 {n}', '⭐ Popular {n}', '⭐ 热门 {n}', '⭐ 人気 {n}'],
     thCatAi: ['AI·반도체', 'AI·Semis', 'AI·半导体', 'AI・半導体'],
@@ -5492,6 +5493,9 @@ window.__ML_SVG = function (name, cls, size) {
         const items = d.items || [];
         const big = items.filter((x) => x.big);
         const totN = d.total || items.length;
+        /* v4.12.54b · 업종 탭 라벨 = 실제 업종 개수 (테마 탭 라벨은 loadThemes 가 따로 갱신 — modeBtns[1] 덮어쓰기 버그 수정) */
+        { const indBtn = modeBtns.find((b) => b.getAttribute('data-v') === 'ind');
+          if (indBtn && mkt === 'kr' && isNum(d.total)) indBtn.textContent = T('ssModeIndN', { n: d.total }); }
         /* v4.12.51 · 섹터 개선 — 전체 상승/하락 요약 바 (한눈에 시장 체온) */
         if (sumEl) {
           if (sort === 'changeRate' && items.length) {
@@ -5564,7 +5568,9 @@ window.__ML_SVG = function (name, cls, size) {
         thPhase = d.phase || '';
         thAsOf = d.updatedAt || '';
         thLoaded = true;
-        if (modeBtns[1]) modeBtns[1].textContent = T('thModeTheme', { n: thTotal });
+        /* v4.12.54b · 🔥 테마 탭(data-v="theme", modeBtns[0])만 갱신 — 예전엔 modeBtns[1]을 덮어써 두 번째 탭이 🏭 업종 대신 🔥 테마로 바뀌었다 */
+        { const thBtn = modeBtns.find((b) => b.getAttribute('data-v') === 'theme');
+          if (thBtn) thBtn.textContent = T('thModeTheme', { n: thTotal }); }
         thMoreBtn.textContent = T('thMore', { n: thTotal });
         thPaint();
       } catch (e) {

@@ -85,7 +85,7 @@
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
   if (window.MLPaperTrade && window.MLPaperTrade.version) return;
 
-  var VERSION = '1.6.3';
+  var VERSION = '1.6.4';
   var STORE_KEY = 'ml.paper.v1';
   var DRAW_KEY = 'ml.paper.draw.v1';
   var SEED = 100000000;                 /* 기본 시드 1억 원 (2026-12-23 사용자 확정) */
@@ -2717,6 +2717,7 @@
     '.mlp.mlp-fs{width:100vw!important;max-width:none!important;height:100dvh!important;max-height:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;transform:none!important;opacity:1!important;padding-top:env(safe-area-inset-top,0px);}',
     '.mlp.mlp-fs .mlp-grab{display:none!important;}',
     '.mlp.mlp-fs .mlp-hd{padding-top:8px;}',
+    '.mlp.mlp-fs .mlp-toast{top:calc(58px + env(safe-area-inset-top,0px));}',
     '.mlp.mlp-fs .mlp-share-prev canvas{max-height:72dvh;}',
     /* 안전 배지 */
     '.mlp-safety{flex:0 0 auto;margin:8px 12px 10px;padding:4px 6px 0;font-size:9.5px;font-weight:600;letter-spacing:-.1px;text-align:center;color:rgba(160,174,198,.52);border-top:1px solid rgba(255,255,255,.06);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
@@ -2971,7 +2972,8 @@
     '.mlp-share-btns{flex:0 0 auto;display:flex;gap:6px;}',
     '.mlp-share-save{flex:1 1 auto;height:46px;border-radius:13px;font-size:14px;font-weight:900;color:#1a1206!important;background:linear-gradient(135deg,#ffe7b0,#f5c451 55%,#e0a62e)!important;border:1px solid rgba(255,231,176,.72)!important;}',
     /* v4.12.52 · 슬림 다크/골드 1~2줄 토스트 — 상단 고정(주문 요약 가림 0) · 예: 🔁 10×→20× · +5,000만원 반환 · 청산가 … */
-    '.mlp-toast{position:absolute;left:50%;top:6px;z-index:40;transform:translate(-50%,-8px);max-width:94%;padding:6px 12px;border-radius:11px;background:linear-gradient(135deg,rgba(20,27,46,.94),rgba(8,12,22,.96));color:#ffe7b0;border:1px solid rgba(232,180,62,.55);font-size:10.5px;font-weight:800;letter-spacing:-.3px;line-height:1.3;text-align:center;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;box-shadow:0 8px 22px rgba(0,0,0,.5);white-space:normal;word-break:keep-all;}',
+    /* v4.12.54b · 토스트를 모달 헤더("통합 모의투자"·닫기) 아래로 내려 제목 가림 0건 (예전 top:6px 가 헤더를 덮었다) */
+    '.mlp-toast{position:absolute;left:50%;top:58px;z-index:40;transform:translate(-50%,-8px);max-width:94%;padding:6px 12px;border-radius:11px;background:linear-gradient(135deg,rgba(20,27,46,.94),rgba(8,12,22,.96));color:#ffe7b0;border:1px solid rgba(232,180,62,.55);font-size:10.5px;font-weight:800;letter-spacing:-.3px;line-height:1.3;text-align:center;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;box-shadow:0 8px 22px rgba(0,0,0,.5);white-space:normal;word-break:keep-all;}',
     '.mlp-toast.on{opacity:1;transform:translate(-50%,0);}',
     /* v1.3.1 · 🔍 종목 검색 버튼 — 선택 종목·현재가 카드 오른쪽(다크/골드 · 세로 중앙 정렬 · 줄바꿈 금지) */
     '.mlp-searchbtn{flex:0 0 auto;align-self:center;display:inline-flex;align-items:center;justify-content:center;gap:2px;height:32px;padding:0 10px;border-radius:10px;font-size:11px;font-weight:850;letter-spacing:-.2px;color:#ffe7b0!important;background:rgba(232,180,62,.13)!important;border:1px solid rgba(232,180,62,.5)!important;white-space:nowrap;}',
