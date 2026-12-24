@@ -1,0 +1,22 @@
+{
+ "tag": "local",
+ "pass": [
+  "[1] index.html v4.12.61 — ?v=4.12.61 전면 · verLine v4.12.61 · 4.12.60 잔존 0",
+  "[1] index.html — luna_routine.js?v=4.12.61 이 v480_widgets.js?v=4.12.61 바로 앞 · VIX 힌트 갱신",
+  "[1] sw.js ml-v4.12.61 · SHELL ?v=4.12.61 (luna_routine·app·ml_why_moved·v480) · 체인지로그 v4.12.61",
+  "[1] app.js VERSION v4.12.61 · 목록 .mlwm-rowslot 0 · mlWhyAfterList/mlWhyDecorateSoon no-op(decorate 호출 0)",
+  "[1] app.js — Ostium 라벨(cfdOstium · CFD_OST_TXT · marketState '실시간 · Ostium'/'인베스팅 CFD' · VIX 실시간)",
+  "[1] app.js — 상세 기준 행·안내문·공유 카드도 Ostium 구분",
+  "[1] ml_why_moved.js v1.0.1 — decorate no-op(0) · renderCard/openTimeline/pillHtml 유지 · rowslot 생성 코드 0",
+  "[1] luna_routine.js v1.0.1 — tv base 0.50 · bed base 0.94 · HEAD_Y.tv 2.03 · SPOTS 좌표 유지",
+  "[1] work_luna_life/luna_routine.js 사본이 사이트본과 완전히 동일(회귀 방지)",
+  "[1] v480_widgets.js — VERSION/ASSET_V/NOTICE_LATEST 4.12.61 · aiQ4 '🌙 오늘 야간선물 어때?' · '한강 물 온도' 0",
+  "[1] v480_widgets.js — AI 컨텍스트 Ostium 구분(q.source === 'ostium')",
+  "[1] i18n-data.js — 새 라벨 4개국어(실시간 · Ostium · 인베스팅 CFD · Ostium 실시간 오라클 · CFD 기준 · 안내문 · 힌트) · esf/nqf/ymf desc 인베스팅 제거(rtyf 유지)",
+  "[1] 패치노트 v4.12.61 — 4개국어 중첩 it 배열 · 금지어('2초'·개통·검수·워커·Cloudflare·대니·오라클) 0 · v4.12.60 유지",
+  "[1] 워커·SSE·Xmas 변경 없음 — worker v1.10.15 / site 4.12.59 유지 · ml_xmas 리본 문구 그대로 · ml_rt_client 그대로"
+ ],
+ "fail": [],
+ "notes": [],
+ "ts": 1798108277
+}

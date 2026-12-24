@@ -82,9 +82,9 @@ window.__ML_SVG = function (name, cls, size) {
 (function () {
   'use strict';
 
-  const VERSION = '4.12.60';   /* v4.12.60 · 트레이딩룸 실사 루나 확대(몸 높이 2.56) + 생활 포즈 4종·생활 루틴(침대·소파 TV·데스크·한강 창가) + 뉴스 점·AI 증시비서 헤더 다듬기 */
+  const VERSION = '4.12.61';   /* v4.12.61 · 목록 '왜 움직였나?' pill 제거(상세 카드 유지) · 루나 소파 TV·침대 클리핑 교정 · 미국 지수선물 실시간 Ostium / US 2000 인베스팅 CFD · 홈 AI 추천칩 '오늘 야간선물 어때?' */
   /* v4.12.42b · 에셋(루나·레오 영상/포스터 등) URL 캐시버스팅 — 키잉 수정본을 Cloudflare 4시간 캐시 밖으로 */
-  const ASSET_V = '4.12.60';
+  const ASSET_V = '4.12.61';
   const ICO = (n, c, s) => window.__ML_SVG(n, c, s);
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
@@ -168,7 +168,8 @@ window.__ML_SVG = function (name, cls, size) {
     aiQ1: ['안랩 어때?', 'How is AhnLab?', '安랩怎么样？', 'アンラップはどう？'],
     aiQ2: ['코스피 수급 어때?', 'KOSPI investor flows?', '韩综指供需如何？', 'コスピの需給は？'],
     aiQ3: ['오늘 주요 일정', "Today's key events", '今日主要日程', '今日の主な予定'],
-    aiQ4: ['한강 물 온도 몇도야?', 'Han river water temp?', '汉江水温多少？', '漢江の水温は？'],
+    /* v4.12.61 · 홈 AI 추천 질문 — 한강 수온 질문을 '🌙 오늘 야간선물 어때?'(야간 선물 수급 카드)로 교체 */
+    aiQ4: ['🌙 오늘 야간선물 어때?', '🌙 Night futures today?', '🌙 今夜夜盘期货如何？', '🌙 今夜の夜間先物は？'],
     /* v4.8.1 · 추천 칩 확장 (12개) */
     aiQ5: ['🔥 오늘 급등 TOP 5', '🔥 Top 5 gainers', '🔥 今日涨幅 Top 5', '🔥 本日の上昇 Top 5'],
     aiQ6: ['💰 거래대금 TOP 5', '💰 Top 5 by turnover', '💰 成交额 Top 5', '💰 売買代金 Top 5'],
@@ -2941,14 +2942,18 @@ window.__ML_SVG = function (name, cls, size) {
     if (preOpen) px['시점'] = '장전 예상(PREOPEN) — 정규장 개장 전 예상 체결가, 현재 시세처럼 단정하지 말고 “장전 예상”이라고 말한다';
     if (q.at) px['기준시각'] = String(q.at).replace('T', ' ').slice(0, 16);
     else px['기준'] = kstStamp();
-    if (f.cfd || q.src === '인베스팅') {
-      /* v4.12.10 · 인베스팅닷컴 CFD — 출처·기준 시각을 컨텍스트에 명시, CME 실물 선물과 구분 */
+    if (f.cfd || q.src === '인베스팅' || q.source === 'ostium') {
+      /* v4.12.10 · 인베스팅닷컴 CFD — 출처·기준 시각을 컨텍스트에 명시, CME 실물 선물과 구분
+         v4.12.61 · 실시간 서버가 덮어쓴 Ostium 오라클(q.source==='ostium')이면 Ostium 기준이라고 밝힌다 */
       const tsf = num(q.ts);
+      const isOst = q.source === 'ostium';
       let hms = '';
       if (tsf > 0) { const d = new Date(tsf + 9 * 3600e3); const p2 = (x) => String(x).padStart(2, '0'); hms = p2(d.getUTCHours()) + ':' + p2(d.getUTCMinutes()) + ':' + p2(d.getUTCSeconds()); }
-      px['출처'] = '인베스팅닷컴 선물추종 (CFD)';
-      px['기준'] = '인베스팅닷컴 선물추종 (CFD)' + (hms ? ' · ' + hms : '');
-      px['안내'] = 'CME 실물 선물(ES·NQ)이 아닌 현물지수 기반 선물추종 (CFD) 호가다 — 선물이라고만 말하지 말고 인베스팅닷컴 US 500 / US TECH 100 선물추종 (CFD) 기준이라고 밝힌다';
+      px['출처'] = isOst ? 'Ostium 실시간 오라클' : '인베스팅닷컴 선물추종 (CFD)';
+      px['기준'] = (isOst ? 'Ostium 실시간 오라클 · CFD 기준' : '인베스팅닷컴 선물추종 (CFD)') + (hms ? ' · ' + hms : '');
+      px['안내'] = isOst
+        ? 'CME 실물 선물(ES·NQ)이 아닌 현물지수 기반 선물추종 (CFD) 호가다 — 선물이라고만 말하지 말고 Ostium 실시간 오라클 · CFD 기준이라고 밝힌다'
+        : 'CME 실물 선물(ES·NQ)이 아닌 현물지수 기반 선물추종 (CFD) 호가다 — 선물이라고만 말하지 말고 인베스팅닷컴 US 500 / US TECH 100 선물추종 (CFD) 기준이라고 밝힌다';
     } else if (q.src) px['출처'] = q.src;
     if (Object.keys(px).length) out['시세'] = px;
     if (f.stats) {
@@ -6792,11 +6797,12 @@ window.__ML_SVG = function (name, cls, size) {
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.12.60';
+  const NOTICE_LATEST = '4.12.61';
   const NOTICE_LS = 'ml.noticeReadVer';
   /* v4.12.23 · 📢 공지사항 대정비(사용자 요청) — 사소한 수정·개발 용어는 다 빼고,
      일반 이용자가 체감하는 굵직한 소식 5건만 짧고 쉽게 4개국어 [한국어, English, 中文, 日本語] */
   const NOTICES = [
+    {"ver": "v4.12.61", "date": "2026.12.24", "t": ["🧹 목록 정리 · 루나 포즈 다듬기 · 미국 지수선물 실시간 표기 (Ostium · VIX)", "🧹 Cleaner lists · Luna pose polish · US index futures live labels (Ostium · VIX)", "🧹 列表更清爽 · 露娜姿势精修 · 美股指数期货实时标注（Ostium · VIX）", "🧹 リストをすっきり・ルナのポーズ調整・米国指数先物のリアルタイム表記（Ostium・VIX）"], "it": [["종목 목록에서 시세가 바뀔 때마다 깜빡이던 '왜 움직였나?' 줄을 없애 목록을 깔끔하게 정리했어요. 종목을 눌러 연 상세 화면의 '왜 움직였나' 카드와 타임라인은 그대로 볼 수 있어요. 트레이딩룸의 루나가 소파에 앉을 때 다리가 쿠션에 가려지거나, 침대에서 어깨가 베개에 가려지던 부분도 고쳤어요. 미국 S&P500·나스닥100·다우 지수선물은 실시간 Ostium 기준으로 표시하고, 러셀2000은 인베스팅 CFD로 남겨 두었어요. VIX도 실시간으로 갱신될 땐 '실시간'이라고 표시해요. 홈 AI 증시비서의 추천 질문 하나는 '오늘 야간선물 어때?'로 바꿨어요.", "Removed the 'why did it move?' line that made the stock list flicker on every tick. The 'why it moved' card and timeline inside the stock detail screen are still there. Fixed Luna's sofa and bed poses in the trading room so her legs are no longer cut off by the cushion and her shoulder is no longer hidden by the pillow. US S&P 500, Nasdaq 100 and Dow index futures now show as live Ostium quotes, while Russell 2000 stays labeled Investing CFD. VIX now says 'live' when it is updating in real time. One of the home AI assistant's suggested questions is now 'How are night futures today?'.", "去掉了股票列表里每次行情跳动都会闪烁的“为什么波动？”一行，列表更清爽。点开个股详情里的“为什么波动”卡片和时间线仍然保留。修正了交易室露娜坐在沙发上时双腿被坐垫遮住、躺在床上时肩膀被枕头遮住的问题。美股标普500、纳斯达克100、道琼斯指数期货改为标注为 Ostium 实时行情，罗素2000仍标注为 Investing CFD。VIX 在实时更新时会显示“实时”。首页 AI 助手的推荐问题之一改成了“今晚夜盘期货怎么样？”。", "銘柄リストで価格が動くたびにちらついていた「なぜ動いた？」の行を削除し、リストをすっきりさせました。銘柄を開いた詳細画面の「なぜ動いたか」カードとタイムラインはそのまま見られます。トレーディングルームのルナがソファに座るときに脚がクッションに隠れたり、ベッドで肩が枕に隠れたりする部分も直しました。米国 S&P500・ナスダック100・ダウの指数先物は Ostium のリアルタイム基準として表示し、ラッセル2000は Investing CFD のままです。VIX もリアルタイム更新時は「リアルタイム」と表示します。ホームのAI相場アシスタントの質問候補の一つは「今夜の夜間先物は？」に変えました。"]]},
     {"ver": "v4.12.60", "date": "2026.12.24", "t": ["🧍‍♀️ 트레이딩룸 루나 — 키가 커지고 방 안에서 생활해요 (침대·소파 TV·한강 창가·데스크)", "🧍‍♀️ Trading-room Luna — taller and living around the room (bed, sofa TV, Han River window, desk)", "🧍‍♀️ 交易室露娜——长高了，还会在房间里四处生活（床·沙发看电视·汉江窗边·书桌）", "🧍‍♀️ トレーディングルームのルナ——背が伸びて、部屋の中で暮らすように（ベッド・ソファでTV・漢江の窓辺・デスク）"], "it": [["트레이딩룸의 루나가 성인 여성 비율에 맞게 훨씬 커졌어요. 이제 방 안을 돌아다니며 침대에 눕거나 소파에 앉아 TV도 보고, 한강 야경이 보이는 창가에 서거나 데스크에서 태블릿을 들고 있기도 해요. 걷다가 자세를 바꿀 때도 자연스럽게 이어지고, 머리 위 말풍선으로 라면·장 이야기를 속삭여요. 루나를 누르거나 가까이 가면 일어나서 손을 흔들며 인사해요. 뉴스의 '3분 자동 갱신' 옆 빨간 점도 동그랗게 다듬고, 홈 AI 증시비서 제목이 잘리지 않게 정리했어요.", "Luna in the trading room is much taller now, in a natural adult proportion. She wanders the room — lying on the bed, sitting on the sofa to watch TV, standing by the Han River window, or holding a tablet at the desk. Poses blend smoothly as she moves, and a speech bubble above her head shares her thoughts on ramen and the market. Tap her or walk close and she gets up to wave hello. The red dot next to 'auto-refresh every 3 minutes' on the news tab is now a crisp circle, and the home AI assistant title no longer gets cut off.", "交易室的露娜按成年女性比例明显长高了。她现在会在房间里走动：躺在床上、坐在沙发上看电视、站在能看到汉江夜景的窗边，或是在书桌前拿着平板。切换姿势时过渡自然，头顶气泡会聊些拉面和行情的小话。点她或走近，她会起身挥手打招呼。新闻页“每3分钟自动刷新”旁边的红点也修成了正圆，首页AI股市助手的标题不再被截断。", "トレーディングルームのルナが大人の女性らしい比率でぐっと大きくなりました。部屋の中を歩き回って、ベッドに寝そべったり、ソファに座ってTVを見たり、漢江の夜景が見える窓辺に立ったり、デスクでタブレットを持ったりします。姿勢の切り替えも自然につながり、頭上の吹き出しでラーメンや相場のひとりごとを話します。ルナをタップするか近づくと、立ち上がって手を振って挨拶します。ニュースの「3分ごとに自動更新」の赤い点も丸く整え、ホームのAI相場アシスタントのタイトルも切れないようにしました。"]]},
     {"ver": "v4.12.59", "date": "2026.12.24", "t": ["🚀 새 기능 4종 · 산타 모자 로고 · 실시간 서버 교체 진행 중 · 뉴스 3분 갱신", "🚀 Four new features · Santa logo · live server replacement in progress · 3-minute news refresh", "🚀 四项新功能 · 圣诞帽徽标 · 实时服务器更换进行中 · 新闻3分钟刷新", "🚀 新機能4種・サンタ帽ロゴ・リアルタイムサーバー交換中・ニュース3分更新"], "it": [["상단 리본을 누르면 새 기능을 한눈에 볼 수 있어요 — 빠른 실시간 시세, 급등·급락 종목의 ‘왜 움직였나’ 한 줄과 타임라인, 보유 종목을 기록해 수익률을 보고 금액을 숨긴 채 공유하는 ‘내 포트폴리오’, 회사 소개와 재무제표·증권사 예상치를 담은 ‘기업·재무’, 점수를 없앤 ‘종목 AI 브리핑’이 추가됐어요. 홈 로고는 연말까지 산타 모자를 쓴 맞춤 로고로 바뀌고, 좌측 상단은 실시간 서버에 바로 연결되면 초록 점과 함께 ‘LIVE · 장 상태’를 보여줘요. 뉴스는 3분마다 자동 갱신되고, 반도체 화면의 KRX/NXT 배지·수급 확정/잠정 표시·VIX 등락률·ETF NAV 기준일도 정리했어요.", "Tap the ribbon at the top to see what is new — faster live quotes, a one-line ‘Why it moved’ with a timeline for big movers, a personal portfolio that tracks returns and shares a card with amounts hidden, company profiles with financials and analyst estimates, and a score-free AI stock briefing. The home logo wears a fitted Santa hat until the end of the year, and the top-left status shows a green dot and ‘LIVE · market state’ when the live server is connected. News auto-refreshes every 3 minutes, and the KRX/NXT badges, confirmed/preliminary investor flows, VIX change and ETF NAV date labels were cleaned up.", "点击顶部横条即可查看新功能：更快的实时行情、涨跌幅较大个股的“为何波动”一句话与时间线、记录持仓并隐藏金额分享收益卡的“我的投资组合”、包含公司介绍与财报及券商预测的“企业·财务”，以及去掉评分的“个股AI简报”。首页徽标在年底前戴上圣诞帽，左上角连接实时服务器后会显示绿点和“LIVE · 市场状态”。新闻每3分钟自动刷新，并整理了半导体页面的KRX/NXT标签、资金流确定/暂定显示、VIX涨跌幅与ETF NAV基准日。", "上部のリボンを押すと新機能を一覧で確認できます — 速いリアルタイム相場、急騰・急落銘柄の「なぜ動いたか」一行とタイムライン、保有銘柄を記録して収益率を見て金額を隠したまま共有する「マイポートフォリオ」、会社紹介と財務諸表・証券会社の予想を載せた「企業・財務」、点数をなくした「銘柄AIブリーフィング」が加わりました。ホームのロゴは年末までサンタ帽をかぶった専用ロゴに変わり、左上はリアルタイムサーバーに接続すると緑の点と「LIVE · 市場状態」を表示します。ニュースは3分ごとに自動更新され、半導体画面のKRX/NXTバッジ・需給の確定/暫定表示・VIXの変動率・ETF NAV基準日も整理しました。"]]},
     {"ver": "v4.12.58", "date": "2026.12.24", "t": ["⚡ 2초 실시간 시세 직결 · 가격 변동 플래시 · 서버 요청 대폭 절감", "⚡ 2-second live quotes · price-change flash · far fewer server requests", "⚡ 直连2秒实时行情 · 价格变动闪烁 · 服务器请求大幅减少", "⚡ 2秒リアルタイム相場に直結・価格変動フラッシュ・通信を大幅削減"], "it": [["시세가 2초마다 실시간으로 흘러 들어와요. 선물·국장 주식·지수·환율·해외 지수가 바뀌면 해당 가격 칸이 0.35초 빨강(상승)/파랑(하락)으로 살짝 반짝여서 실시간으로 움직이는 걸 바로 느낄 수 있어요. 새 실시간 서버와 연결되면 앱이 서버를 덜 불러도 돼서 더 가볍고 빠르게 돌아가고, 연결이 끊겨도 자동으로 기존 방식으로 돌아가 시세 공백은 없어요. 리포트 요약의 원/달러 등락도 %로 깔끔하게 표시하고, VIX 카드 기준 표기도 한 줄로 정리했어요.", "Quotes now stream in live every 2 seconds. When futures, Korean stocks, indices, FX or US indices move, the price cell briefly flashes red (up) or blue (down) for 0.35s so you can feel the live heartbeat. With the new live server connected, the app makes far fewer requests and runs lighter and faster — and if the connection drops it falls back automatically with no blank prices. Report summaries now show USD/KRW change as a percentage, and the VIX card basis label is cleaned up to a single line.", "行情现在每2秒实时推送。期货、韩股、指数、汇率或美股指数变动时，价格格会短暂闪烁0.35秒红色(上涨)/蓝色(下跌)，实时波动一眼可见。接入新的实时服务器后，应用请求更少、运行更轻更快；连接断开时也会自动回到原有方式，不会出现价格空白。报告摘要中美元/韩元的涨跌改为百分比显示，VIX卡片基准标注也整理为一行。", "相場が2秒ごとにリアルタイムで届くようになりました。先物・韓国株・指数・為替・海外指数が動くと、価格欄が0.35秒だけ赤(上昇)・青(下落)にちらっと光り、リアルタイムの動きがすぐ伝わります。新しいリアルタイムサーバーに接続している間はアプリの通信がぐっと減って軽く速くなり、接続が切れても自動的に従来の方式へ戻るので価格が空くことはありません。レポート要約のウォン/ドル騰落率も%表示に整え、VIXカードの基準表示も1行にまとめました。"]]},

@@ -1,4 +1,6 @@
-/*! ml_why_moved.js — 마켓라이브 v4.12.58 『왜 움직였나』 독립 모듈 v1.0.0
+/*! ml_why_moved.js — 마켓라이브 v4.12.61 『왜 움직였나』 독립 모듈 v1.0.1
+ * ─ v1.0.1 · v4.12.61 · 목록 행 pill 부착(decorate) 중단 — 시세 틱마다 깜빡이던 목록 '💬 왜 움직였나? ›' 제거
+ *           상세 시트 안 카드(renderCard) · 타임라인(openTimeline)은 그대로 사용
  * ─ 기존 파일(app.js · index.html · styles.css · sw.js) 수정 0 · 외부 의존성 0
  * ─ 연동: <script src="ml_why_moved.js?v=4.12.58" defer></script> 한 줄
  * ─ 원칙: 실제로 수집한 뉴스 제목·수급·테마 데이터만 매칭한다. 근거가 없으면 null.
@@ -6,7 +8,7 @@
  * ─ 공개 API: window.MLWhyMoved
  *     matchWhyMoved(item, ctx) → null | { kind, kinds, headline, meta, link, ts, events, count, direction }
  *     pillHtml(res, item)      → 1줄 pill HTML (<span class="mlwm-pill" role="button">)
- *     decorate(root, ctxOrFn)  → 목록 행 아래에 pill 부착(변경분만 갱신)
+ *     decorate(root, ctxOrFn)  → v4.12.61 부터 목록 부착 안 함(no-op · 0 반환) — 상세 카드만
  *     bind(root, ctxOrFn)      → [data-mlwm-open] 클릭 위임
  *     renderCard(container, item, ctx) → 종목 상세 안 인라인 카드
  *     openTimeline(item, ctx) / closeTimeline() → LIFO 히스토리 타임라인 시트
@@ -33,7 +35,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (root) {
   'use strict';
 
-  var VERSION = '1.0.0';
+  var VERSION = '1.0.1';
   var MAX_AGE_H = 72;                 /* 뉴스 유효 시간(시간) — 이보다 오래된 기사는 '지금'의 이유로 쓰지 않는다 */
   var FLOW_MIN_EOK = 1;               /* 종목 수급 최소 표시(억원) */
   var MKT_FLOW_MIN_EOK = 50;          /* 시장 전체 수급 최소 표시(억원) */
@@ -560,7 +562,6 @@
     '.mlwm-pill .mlwm-tx{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
     '.mlwm-pill .mlwm-meta{flex:none;color:var(--tx-3,#7b8799);font-weight:600;font-size:10.5px;white-space:nowrap}',
     '.mlwm-pill .mlwm-go{flex:none;margin-left:auto;color:var(--tx-3,#7b8799);font-weight:800}',
-    '.mlwm-rowslot{display:block}',
     '.mlwm-card{margin:10px 14px 0;padding:10px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.08);background:var(--card,#111827)}',
     '.mlwm-card-h{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;color:var(--tx-2,#a6b2c5);margin-bottom:2px}',
     '.mlwm-card-h b{color:var(--gold,#f0b90b)}',
@@ -631,30 +632,11 @@
     return null;
   }
 
+  /* v4.12.61 · 목록 행 pill 부착 중단(사용자 #114804 — 시세 틱마다 깜빡임 + 목록이 지저분)
+     · 상세 시트 안 '왜 움직였나' 카드는 renderCard() 가 그대로 그린다.
+     · 예전처럼 자동 부착이 필요해지면 이 함수를 되돌리면 된다(호출부는 app.js mlWhyAfterList/Soon). */
   function decorate(rootEl, ctxOrFn) {
-    if (!DOC || !rootEl) return 0;
-    var ctx = resolveCtx(ctxOrFn);
-    var rows = rootEl.querySelectorAll('[data-id]');
-    var n = 0;
-    for (var i = 0; i < rows.length; i++) {
-      var row = rows[i];
-      var id = row.getAttribute('data-id');
-      var item = findItem(id, ctx);
-      if (!item) continue;
-      var slot = row.querySelector('[data-mlwm-slot]') || row.querySelector('.mlwm-rowslot');
-      if (!slot) {
-        slot = DOC.createElement('span'); slot.className = 'mlwm-rowslot';
-        var main = row.querySelector('.r-main') || row;
-        main.appendChild(slot);
-      }
-      var res = matchWhyMoved(item, ctx);
-      var sig = res ? (res.kind + '|' + res.headline + '|' + res.meta + '|' + res.count) : 'none';
-      if (slot.getAttribute('data-mlwm-sig') === sig) continue;
-      slot.setAttribute('data-mlwm-sig', sig);
-      slot.innerHTML = pillHtml(res, item);
-      n++;
-    }
-    return n;
+    return 0;
   }
 
   /* ── LIFO 시트 스택 ── */

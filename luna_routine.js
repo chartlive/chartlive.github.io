@@ -1,5 +1,7 @@
 /*! =====================================================================
- *  work_luna_life/luna_routine.js  ·  v1.0.0  (2026-12-24 KST)
+ *  work_luna_life/luna_routine.js  ·  v1.0.1  (2026-12-24 KST)
+ *  ─ v1.0.1 · v4.12.61 · 자세 클리핑 교정 — tv base 0.266→0.50(쿠션 0.535 위에 엉덩이·부츠 전체) ·
+ *            bed base 0.90→0.94(베개 상면 0.878 위 → 어깨·팔 잘림 0) · HEAD_Y.tv 1.80→2.03
  *  트레이딩룸 실사 루나 「생활 루틴」 상태머신 + 포즈 4종 크로스페이드
  *  ─────────────────────────────────────────────────────────────────────
  *  · 방 안의 실제 가구 좌표(침대·소파/TV·트레이딩 데스크·한강 통유리)를 돌며
@@ -31,7 +33,7 @@
 (function (root) {
   'use strict';
 
-  var VERSION = '1.0.0';
+  var VERSION = '1.0.1';
 
   /* ── 1. 스프라이트 정의 (world unit) ─────────────────────────────── */
   var POSES = {
@@ -39,11 +41,13 @@
     wave:   { file: 'assets/luna-tr-santa-wave.webp', w: 280,  h: 660,  planeH: 2.830, planeW: 1.2006, footGap: 7 / 660,  base: 'floor' },
     window: { file: 'assets/luna-pose-window.webp',   w: 255,  h: 1000, planeH: 2.798, planeW: 0.713,  footGap: 6 / 1000, base: 'floor' },
     desk:   { file: 'assets/luna-pose-desk.webp',     w: 336,  h: 1040, planeH: 2.773, planeW: 0.896,  footGap: 6 / 1040, base: 'floor' },
-    /* tv: 좌면(엉덩이 밑면) y=640/760 지점이 소파 쿠션 상면 0.535 에 닿도록
-       plane 아래변 = 0.535 - (760-640)/760*1.704 = 0.266  (불투명 최하단 0.286) */
-    tv:     { file: 'assets/luna-pose-tv.webp',       w: 659,  h: 760,  planeH: 1.704, planeW: 1.478,  footGap: 0,        base: 0.266 },
-    /* bed: 눕는 자세 — 바닥에 평평하게(rotation.x=-90°) 눕히는 별도 월드 메시. base = y 높이(베개 상면 0.86 위 0.90) */
-    bed:    { file: 'assets/luna-pose-bed.webp',      w: 1000, h: 430,  planeH: 1.162, planeW: 2.703,  flat: true, base: 0.90 },
+    /* v4.12.61 · tv: 쿠션 상면(0.535) 위로 스프라이트 불투명 최하단(부츠 끝)이 딱 닿도록 base 0.50
+       (v4.12.60 은 base 0.266 — 엉덩이만 맞춰서 쿠션 앞면이 다리·부츠를 가로질러 잘랐다)
+       plane 아래변 = 0.50 · 불투명 최하단 = 0.50 + (760-751)/760*1.704 = 0.520 (쿠션 상면 0.535 바로 위) */
+    tv:     { file: 'assets/luna-pose-tv.webp',       w: 659,  h: 760,  planeH: 1.704, planeW: 1.478,  footGap: 0,        base: 0.50 },
+    /* v4.12.61 · bed: 눕는 자세 — 바닥에 평평하게(rotation.x=-90°) 눕히는 별도 월드 메시. base = y 높이
+       베개 상면(기울기 포함 최대 0.878) 엄격히 위 0.94 — v4.12.60 은 0.90 이라 베개 옆면이 왼쪽 어깨·팔을 가로질러 잘랐다 */
+    bed:    { file: 'assets/luna-pose-bed.webp',      w: 1000, h: 430,  planeH: 1.162, planeW: 2.703,  flat: true, base: 0.94 },
   };
 
   /* ── 2. 방 안 실제 좌표 ────────────────────────────────────────── */
@@ -115,7 +119,7 @@
     var sayFn = typeof opts.say === 'function' ? opts.say : null;
     var onSuspend = typeof opts.onSuspend === 'function' ? opts.onSuspend : null;
     var speed = opts.speed || WALK_SPEED;             /* units/s */
-    var HEAD_Y = { idle: 2.72, wave: 2.72, window: 2.76, desk: 2.72, tv: 1.80, bed: 1.25 };   /* 포즈별 머리끝 world y — 이름표·말풍선 앵커 */
+    var HEAD_Y = { idle: 2.72, wave: 2.72, window: 2.76, desk: 2.72, tv: 2.03, bed: 1.25 };   /* 포즈별 머리끝 world y — 이름표·말풍선 앵커 (tv 1.80→2.03 · v4.12.61 base 0.50 보정) */
 
     var LU = (S && S.luna) || opts.lunaState || (S ? (S.luna = {}) : {});
     if (typeof LU.x !== 'number') LU.x = HOME.x;
