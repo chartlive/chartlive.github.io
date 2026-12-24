@@ -15,12 +15,13 @@
   if (global.MLXmas && global.MLXmas.__mlx) return;   /* 중복 로드 방지 */
 
   /* ───────────── 상수 ───────────── */
-  var VERSION = '1.1.0';
+  var VERSION = '1.1.1';
   var TZ_KST = 9 * 3600 * 1000;
   var X_START = Date.parse('2026-12-24T00:00:00+09:00');
   var X_END   = Date.parse('2027-01-01T00:00:00+09:00');   /* exclusive — 2027-01-01 00:00 KST 자동 해제 */
   var LS_SNOW = 'mlx.snow';                 /* '1' | '0' (기본 ON) */
-  var LS_RIBBON = 'mlx.ribbonDismissed';    /* 닫은 날짜 'YYYY-MM-DD' (KST) — 그날만 유지, 다음 날 다시 표시 */
+  /* v4.12.58b · 리본을 '실시간 서버 교체 안내'로 바꿔 닫기 키를 올린다 — 오늘 이미 닫은 사용자에게도 새 공지가 다시 보이게 */
+  var LS_RIBBON = 'mlx.ribbonDismissed.srv1';    /* 닫은 날짜 'YYYY-MM-DD' (KST) — 그날만 유지, 다음 날 다시 표시 */
   var DEFAULT_AUDIO = './assets/xmas-cafe-jazz.mp3?v=4.12.54';
   var MP3_VOL = 0.38;
   var MP3_FADE_IN = 500, MP3_FADE_OUT = 400;
@@ -113,17 +114,13 @@
     return t >= X_START && t < X_END;
   }
 
-  /* 시즌 리본 문구 — 날짜에 따라 자동 분기 */
+  /* v4.12.58b · 🔧 상단 리본 = 실시간 서버 교체 안내(사용자 지시 2026-12-24 15:59 KST)
+     기존 성탄절·연말 문구는 아래 주석으로 보관 — 서버 안정화 뒤 다시 쓰면 된다.
+     · 12/24~25: 🎄 'Merry Christmas · 12/25(금) 성탄절 휴장'
+     · 12/26~31: ❄️ 'Happy Winter · 12/31(목) 연말 휴장 / 오늘 휴장' */
+  var SERVER_NOTICE_RIBBON = { emoji: '🔧', text: '이용자 증가로 실시간 서버 교체 중 · 잠시 불안정할 수 있어요' };
   function ribbonContent(ms) {
-    var md = kstMonthDay(ms);
-    if (md === 1224 || md === 1225) {
-      return { emoji: '🎄', text: 'Merry Christmas · 12/25(금) 성탄절 휴장' };
-    }
-    if (md >= 1226 && md <= 1231) {
-      var tail = (md === 1231) ? '오늘 휴장' : '연말 휴장';
-      return { emoji: '❄️', text: 'Happy Winter · 12/31(목) ' + tail };
-    }
-    return { emoji: '🎄', text: 'Merry Christmas · 12/25(금) 성탄절 휴장' }; /* ?xmas=1 기간 외 미리보기용 */
+    return SERVER_NOTICE_RIBBON;
   }
 
   /* ───────────── 스타일 (한 번만 주입 · unmount 시 제거) ───────────── */
@@ -140,7 +137,11 @@
     '@keyframes mlxTwinkle{0%,100%{opacity:.42;transform:scale(.82);}50%{opacity:1;transform:scale(1);}}',
 
     /* 시즌 리본 — 헤더 맨 아래 한 줄 (높이 26px · 헤더 높이 변수는 ResizeObserver 가 자동 갱신) */
-    '#' + ID.ribbon + '{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;height:26px;padding:0 32px 0 12px;box-sizing:border-box;font-family:inherit;font-size:11.5px;font-weight:750;letter-spacing:-.2px;line-height:1;color:#ffe2a8;white-space:nowrap;overflow:hidden;background:linear-gradient(90deg,rgba(245,184,65,.07) 0%,rgba(217,45,58,.20) 50%,rgba(245,184,65,.07) 100%);border-top:1px solid rgba(245,184,65,.24);text-shadow:0 1px 2px rgba(0,0,0,.45);}',
+    /* v4.12.58b · 긴 서버 교체 안내 문구가 오른쪽 ❄️/🎵 버튼과 겹치지 않게 오른쪽 여백을 도크(76px)만큼 확보 */
+    '#' + ID.ribbon + '{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;height:26px;padding:0 78px 0 10px;box-sizing:border-box;font-family:inherit;font-size:11.5px;font-weight:750;letter-spacing:-.2px;line-height:1;color:#ffe2a8;white-space:nowrap;overflow:hidden;background:linear-gradient(90deg,rgba(245,184,65,.07) 0%,rgba(217,45,58,.20) 50%,rgba(245,184,65,.07) 100%);border-top:1px solid rgba(245,184,65,.24);text-shadow:0 1px 2px rgba(0,0,0,.45);}',
+    '@media (max-width:410px){#' + ID.ribbon + '{font-size:11px;padding:0 74px 0 6px;gap:4px;}#' + ID.ribbon + ' .mlx-rb-e{font-size:12px;}}',
+    '@media (max-width:375px){#' + ID.ribbon + '{font-size:10.2px;padding:0 72px 0 4px;}}',
+    '@media (max-width:345px){#' + ID.ribbon + '{font-size:9.2px;padding:0 68px 0 3px;letter-spacing:-.3px;}}',
     '#' + ID.ribbon + '::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,215,130,.65) 50%,transparent);opacity:.8;pointer-events:none;}',
     '#' + ID.ribbon + ' .mlx-rb-e{font-size:13px;line-height:1;flex:0 0 auto;}',
     '#' + ID.ribbon + ' .mlx-rb-t{overflow:hidden;text-overflow:ellipsis;}',
@@ -245,7 +246,7 @@
     el.id = ID.ribbon;
     el.className = 'mlx-ribbon';
     el.setAttribute('role', 'note');
-    el.setAttribute('aria-label', '겨울 시즌 안내');
+    el.setAttribute('aria-label', '실시간 서버 교체 안내');
     el.innerHTML = '<span class="mlx-rb-e" aria-hidden="true">' + c.emoji + '</span>'
       + '<span class="mlx-rb-t">' + c.text.replace(' · ', ' <span class="mlx-rb-d">·</span> ') + '</span>'
       + '<button type="button" class="mlx-rb-x" aria-label="시즌 안내 닫기" title="오늘 하루 닫기">✕</button>';
