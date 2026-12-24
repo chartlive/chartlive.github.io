@@ -4,3 +4,5 @@
 .tmp/
 __pycache__/
 .scratch/
+# v4.12.58 · verify_v41258.py 모의 HTTPS SSE 서버가 실행 시 자체 생성하는 임시 인증서
+tests/_mock_rt_*.pem

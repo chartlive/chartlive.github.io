@@ -2,8 +2,8 @@
  "tag": "local",
  "pass": [
   "index.html v4.12.58 — ?v=4.12.58 전면 · verLine v4.12.58 · 4.12.57 0",
-  "index.html v4.12.58b — ml_rt_client.js?v=4.12.58d 가 app.js 바로 앞 · ml_xmas.js?v=4.12.58b",
-  "sw.js ml-v4.12.58b · SHELL ml_rt_client ?v=4.12.58b · app ?v=4.12.58 · ml_xmas ?v=4.12.58b",
+  "index.html v4.12.58b — ml_rt_client.js?v=4.12.58e 가 app.js 바로 앞 · ml_xmas.js?v=4.12.58b",
+  "sw.js ml-v4.12.58b · SHELL ml_rt_client ?v=4.12.58e · app ?v=4.12.58 · ml_xmas ?v=4.12.58b",
   "버전 — app v4.12.58 · v480 4.12.58 · ASSET_V 4.12.58 · v483 4.12.58 · ml_xmas 1.1.1 · 워커 v1.10.14/site 4.12.58",
   "ml_rt_client.js — rt.marketlive.kr/stream · 채널 7개(coin 제외) · 채널별 기준(futures 15s · KR 30s)",
   "ml_rt_client.js — 지수 백오프 1→30s(그 뒤 60s) · 탭 숨김 20초 일시정지 · ping 25초 워치독 · Last-Event-ID",
@@ -36,5 +36,5 @@
  ],
  "fail": [],
  "notes": [],
- "ts": 1798097644
+ "ts": 1798098586
 }

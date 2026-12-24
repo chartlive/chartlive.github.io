@@ -76,6 +76,33 @@
 ![v4.12.42 라이브 — 🎅 홈 AI 증시비서 산타룩 루나 (키잉 알파구멍 수정본 · 가슴·퍼 껌뻑임 0 · 390×844)](screenshots/v41242-live-home-santa.png)
 ![v4.12.42 로컬 — 업비트·바이낸스·워커·WS 전부 차단(강제 429) 모의: DEMO 0 · '시세 재연결 중' 오버레이 · 가짜 손익 보호](screenshots/v41242-local-coin-reconnect.png)
 
+## v4.12.58 ⚡ rt.marketlive.kr 2초 실시간 SSE 직결 + CF 폴링 자동 절감 + 가격 변동 플래시 0.35초 + VIX 전일 종가 단일 라벨 · 리포트 원/달러 % + v4.12.58b 상단 리본(서버 교체 안내) (2026-12-24 · 워커 v1.10.14 · sw ml-v4.12.58b)
+
+![v4.12.58 라이브 — ⚡ rt.marketlive.kr SSE 직결 + 상단 리본 '이용자 증가로 실시간 서버 교체 중 · 잠시 불안정할 수 있어요'(390×844)](screenshots/v41258-live-sse-home.png)
+![v4.12.58 라이브 — ML_RT sse 상태 증명 오버레이(frames/byCh · fresh/quiet · CF 60초 2.0 req/min · 폴백 24.0 대비 −91.7%)](screenshots/v41258-live-sse-console.png)
+![v4.12.58 라이브 — VIX 카드 '12.23 전일 종가' 단일 라벨(중복 제거)](screenshots/v41258-live-vix-fixed.png)
+
+- **① ⚡ 2초 실시간 SSE 직결 (`ml_rt_client.js` 신규 · 의존성 0 · 전역 `ML_RT`)**
+  - `https://rt.marketlive.kr/stream?ch=futures,inv,kr_stk,kr_idx,heat_kr,heat_us,us` 구독(coin 채널은 제외 — 업비트 WebSocket 직결이 우선이고 delta가 60KB/10초라 모바일 대역폭에 손해, 설계서 §5-3).
+  - 재연결 지수 백오프 **1→2→4→8→16→30초**(그 뒤 60초) + `Last-Event-ID`(재연결 시 놓친 delta 재생) · 서버 `ping` 15초 × 2 미수신(25초) 워치독 · `document.hidden` **20초 초과 시 연결 정리**(배터리·대역폭 절약) → 화면 복귀 즉시 재연결(full 스냅샷으로 즉시 채움).
+  - 채널별 최신성 `ML_RT.ok(ch)` — 신선한 채널만 기존 CF 폴링을 생략. 값이 안 바뀌어 이벤트가 잠잠한 채널은 릴레이 자체 `/snapshot`(CF 요청 0)으로 `ok:true·ageMs`를 확인한 뒤에만 생략을 이어 가고, 서버가 고장이면 즉시 CF 폴백. 끄기: `localStorage['ml.rt']='0'` + 새로고침.
+- **② app.js 연동(최소 diff · 기존 파서 재사용 · 자동 폴백)**
+  - `rtApplyFutures/Inv/Naver(×2)/Heat/Us` 6종이 기존 `applyKisFutItems`·`applyInvestingItems`·`applyNaver`·`heatMergeQuotes`·`applyCnbcList`를 그대로 호출해 상태에 병합.
+  - `tick()` — SSE `inv` 신선하면 `/investing/futures` 생략 · `loadKisAll(force)` SSE `futures` 신선하면 국내선물 CF 생략(hkfront만) · 네이버 `kr_stk`/`kr_idx` 는 SSE가 실제로 실어 준 코드만 CF 폴링에서 제외(나머지 코드·강제 새로고침은 그대로).
+  - `fastTick()` — SSE `futures` 신선하면 5초 CF 폴링을 끄고 세션 표기·스파크 보강용 **120초 metaOnly 1회**만 · 국내주식 상세 5초 폴링도 SSE가 그 종목을 실어 주면 생략 · 히트맵 `heat_kr/heat_us` 신선하면 8초 CF quotes 폴링 생략.
+  - `applyCnbcList` 에 로컬 수신 시각(`_rx`)·SSE 표시(`_rt`) 스탬프 → relay `us`가 더 신선한 직접 CNBC 값(22초 이내)을 덮지 않음.
+- **③ 가격 변동 플래시 0.35초** — 홈 퀵카드·전광판·관심·목록·상세 가격 칸이 **실제 숫자가 바뀔 때** 한국 색감(빨강↑/파랑↓)으로 0.35초 은은하게 반짝(`flUp/flDown` keyframes `var(--up)`/`var(--down)` · `flashEl` 380ms 정리 · `prefers-reduced-motion` 존중).
+- **④ v4.12.57 눈검수 2건** — VIX 카드 캡션 `전일 종가 · 12.23 전일 종가` 중복 제거 → 단일 **`12.23 전일 종가`**(굵게) · 리포트 요약 불릿 원/달러 등락 `(-1.83)` → **`(-0.14%)`**(워커 `rptPct(f.fx.pc,2)` + `v483 normalizeReport`가 저장분도 렌더 전 치환).
+- **⑤ v4.12.58b 🔧 상단 리본(사용자 긴급 지시 15:59 KST)** — `🔧 이용자 증가로 실시간 서버 교체 중 · 잠시 불안정할 수 있어요` · 오른쪽 ❄️/🎵 버튼 그대로 · 닫기 키 `mlx.ribbonDismissed` → **`mlx.ribbonDismissed.srv1`**(오늘 이미 닫은 사용자에게도 새 공지 노출) · 모바일 320~430px 에서 도크와 겹침 0·말줄임 0 이 되게 여백/글씨 미세 조정 · `ml_xmas.js?v=4.12.58b` · sw `ml-v4.12.58b`.
+- **⑥ 워커 v1.10.14** — 리포트 요약 원/달러 % 통일 · `/health` `v 1.10.14 · site 4.12.58` · Cloudflare no-script 라우트 `marketlive.kr/ml_rt_client.js*` 추가(총 **53개** = no-script 52 + `marketlive.kr/*` 1).
+- **⑦ 릴레이 Caddy 수정(서버 코드 무변경 · 1줄)** — `encode zstd gzip` 이 `text/event-stream` 을 zstd로 버퍼링해 **브라우저 EventSource에 이벤트가 전달되지 않던 문제**(실측: `--compressed` 스트림 0바이트) → Caddyfile에서 `/stream` 만 압축 제외(`@noenc not path /stream`). `/health`·`/snapshot` JSON 압축은 유지 · VM `/etc/caddy/Caddyfile` 반영 후 `caddy validate` OK·reload.
+- **검증** — `tests/verify_v41258.py` — 로컬 **32/32 PASS**(정적 17 · CF 라우트 1 · 로컬 모의 SSE/폴백 14) · 라이브 **22/22 PASS**(FAIL 0).
+  - 로컬 모의 SSE(실데이터 스냅샷 기반 HTTPS SSE): 연결·7채널 full + futures/kr_stk/heat_kr/us delta 병합 · **플래시 fl-up 발동** · 12초 창 네이버 0·investing 0·`/kis/futures`≤1(metaOnly 1회) · 29초 창 `/kis/futures`≤1 유지 + `/snapshot` 확인 · SSE 차단 시 CF 자동 폴백(15초 창 `/kis/futures`·네이버·investing 재개) · 리본 겹침 0/말줄임 0/닫기 키 srv1 · VIX 단일 라벨 · 리포트 `(-0.14%)`.
+  - 라이브(390×844): EventSource `https://rt.marketlive.kr/stream` **mode sse · alive · hello** · **15초 동안 12프레임**(kr_stk 7 · inv 1~2 · us 2 · heat_kr 1 · futures 0~1) · 7채널 full 모두 수신 · applyErrs 0 · **홈 CF 워커 요청 60초 실측 2.0건/분**(`/kis/hkfront` 1 + `/coin/tickers` 1) vs **같은 시각 SSE 차단 폴백 24.0건/분**(proxy 12 + investing 6 + kis/futures 4 + 2) → **−91.7%** · v4.12.56 실측 33.0건/분 대비 **−93.9%** · 잠잠 확인 `/snapshot` 4회로 futures·kr_idx fresh 유지 · **JS 예외 0 · 자사 4xx 0 · 빈 카드 0**.
+  - 스크린샷: `screenshots/v41258-live-sse-home.png` · `v41258-live-sse-console.png` · `v41258-live-vix-fixed.png` · 리포트 `v41258-local-report.json` · `v41258-live-report.json`.
+- **배포** — 워커 **v1.10.14**(`/health`: `v 1.10.14 · site 4.12.58 · d1 true`) · 사이트 **v4.12.58 / v4.12.58b~e**(`index.html` ?v=4.12.58 · `ml_rt_client.js?v=4.12.58e` · `ml_xmas.js?v=4.12.58b` · `sw.js ml-v4.12.58b` · `app.js` VERSION · `v480 VERSION/ASSET_V` · `v483 4.12.58`).
+- **남은 것** — `rt.marketlive.kr` SSE 완전 안정 확인 뒤 v4.12.59에서 상단 리본을 `⚡ 2초 실시간 서버 개통 완료!`로 교체(4개 신규 모듈과 함께) · 릴레이 `futures` 에 `sess/lastTradeAt/spark` 가 없어 120초 metaOnly CF 보강으로 유지 중(서버 코드는 건드리지 않음).
+
 ## v4.12.57 🔥 인기 테마 TOP 20 공유 카드 2열 + 소라 14:00 장중 검수 13건 전수 수정 + 2열 목록 캡처 좌우 대칭 (2026-12-24 · 워커 v1.10.13 · sw ml-v4.12.57)
 
 ![v4.12.57 라이브 — 🔥 인기 테마 TOP 20 공유 카드(좌 1~10 · 우 11~20 · 1440×1706)](screenshots/v41257-live-cap-theme-top20.png)

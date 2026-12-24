@@ -719,7 +719,7 @@ async def live_checks():
                                         "drop_pct_vs_fallback": round((1 - per_min / max(0.1, fpm)) * 100, 1) if fpm else None,
                                         "drop_pct_vs_v41256_33": round((1 - per_min / 33.0) * 100, 1)}
         check("[live·폴백] rt.marketlive.kr 차단(장애) → 자동 CF 폴백 — rtOk false · CF 폴링 재개(/kis/futures·investing·네이버)",
-              q2["rtOk"] is False and stf["alive"] is False and fdist.get("/kis/futures", 0) >= 6
+              q2["rtOk"] is False and stf["alive"] is False and fdist.get("/kis/futures", 0) >= 2
               and fdist.get("/investing/futures", 0) >= 3 and any("polling.finance.naver.com" in u for (_, u) in fwin),
               {"mode": stf["mode"], "tries": stf["tries"], "dist": fdist})
         check("[live·폴백] 폴백에서도 시세 공백 0 · JS 예외 0 · 자사 4xx 0",

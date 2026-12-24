@@ -1,0 +1,110 @@
+{
+ "tag": "live",
+ "pass": [
+  "[live] 워커 /health — v 1.10.14 · site 4.12.58 · d1 true · keys true",
+  "[live] index.html — ?v=4.12.58 전면 · verLine v4.12.58 · ml_rt_client.js?v=4.12.58e · ml_xmas.js?v=4.12.58b · 4.12.57 0",
+  "[live] ml_rt_client.js?v=4.12.58e (confirmQuiet) · ml_xmas.js?v=4.12.58b (서버 교체 안내 리본) 200",
+  "[live] rt.marketlive.kr/health — ok · keys.kis true · 8채널 ok(true)",
+  "[live] EventSource → https://rt.marketlive.kr/stream — mode sse · alive · hello 수신 · 7채널 구독 URL",
+  "[live] 라이브 페이지 — verLine v4.12.58 · app ?v=4.12.58 · ml_rt_client ?v=4.12.58e · v480 4.12.58 · v483 4.12.58",
+  "[live] SSE 실시간 수신 — 15초 동안 이벤트 수신 · 모든 7채널 최소 1프레임(full) · applyErrs 0",
+  "[live] SSE 실시간 — 15초 창에서 2초·실시간 채널(inv·kr_stk·kr_idx) delta 지속 수신",
+  "[live] 홈 CF 워커 요청/분 — 2.0건/분 (v4.12.56 33.0건/분 · 같은 날 폴백 실측 대비)",
+  "[live] 잠잠 확인 — /snapshot 확인 ≥1 · futures 신선 유지(수신 15초 경과 뒤에도 CF 폴링 생략 지속)",
+  "[live] delta 반영 상태 — kr_stk 9종 · kr_idx 3종 · us 139 · heat 144 누적 (모의 아님 실데이터)",
+  "[live] 상단 리본 — 🔧 '이용자 증가로 실시간 서버 교체 중 · 잠시 불안정할 수 있어요' · ❄️/🎵(2버튼) 유지 · 겹침 0 · 말줄임 0",
+  "[live] VIX 카드 캡션 — '12.23 전일 종가' 단일 라벨(전일 종가 1회) · '실시간' 오표기 0",
+  "[live] 스크린샷 v41258-live-vix-fixed.png",
+  "[live] 홈 빈 카드 0 — 퀵카드·전광판 가격 전부 값 표시",
+  "[live] 스크린샷 v41258-live-sse-home.png (리본 + SSE 실시간 홈)",
+  "[live] 스크린샷 v41258-live-sse-console.png (SSE 상태 증명 오버레이)",
+  "[live] 리포트(국장오후 13:30 저장분) — 요약 원/달러 등락 % 표시 · '(-1.83)' 형태 0",
+  "[live] JS 예외 0 · 자사 4xx 0",
+  "[live·폴백] rt.marketlive.kr 차단(장애) → 자동 CF 폴백 — rtOk false · CF 폴링 재개(/kis/futures·investing·네이버)",
+  "[live·폴백] 폴백에서도 시세 공백 0 · JS 예외 0 · 자사 4xx 0",
+  "[live] CF 요청/분 비교 — SSE 직결 2.0건/분 vs SSE 차단(폴백) 24.0건/분 vs v4.12.56 33.0건/분 → 절감 92%"
+ ],
+ "fail": [],
+ "notes": [
+  "live 60s CF reqs = {\"/kis/hkfront\": 1, \"/coin/tickers\": 1} · per_min=2.0 · confirms=4 · quiet=['futures', 'kr_idx']",
+  "fallback 60s dist = {\"/proxy\": 12, \"/investing/futures\": 6, \"/kis/futures\": 4, \"/kis/hkfront\": 1, \"/coin/tickers\": 1} · per_min=24.0"
+ ],
+ "ts": 1798098383,
+ "sse_15s": {
+  "frames": 12,
+  "byCh": {
+   "futures": 1,
+   "inv": 1,
+   "kr_stk": 7,
+   "kr_idx": 0,
+   "heat_kr": 1,
+   "heat_us": 0,
+   "us": 2
+  },
+  "full_byCh": {
+   "futures": 2,
+   "inv": 2,
+   "kr_stk": 8,
+   "kr_idx": 1,
+   "heat_kr": 2,
+   "heat_us": 1,
+   "us": 2
+  },
+  "seq0": 1325,
+  "seq15": 1336
+ },
+ "live_60s": {
+  "cf_requests": 2,
+  "per_min": 2.0,
+  "dist": {
+   "/kis/hkfront": 1,
+   "/coin/tickers": 1
+  },
+  "fresh": {
+   "futures": true,
+   "inv": true,
+   "kr_stk": true,
+   "kr_idx": true,
+   "heat_kr": true,
+   "heat_us": false,
+   "us": true
+  },
+  "quiet": [
+   "futures",
+   "kr_idx"
+  ],
+  "confirms": 4,
+  "frames_total": 52,
+  "byCh_total": {
+   "futures": 3,
+   "inv": 8,
+   "kr_stk": 32,
+   "kr_idx": 1,
+   "heat_kr": 3,
+   "heat_us": 1,
+   "us": 4
+  },
+  "seq": 1370
+ },
+ "overlay_text": "ML_RT sse · alive=true · seq=1371\nch: futures,inv,kr_stk,kr_idx,heat_kr,heat_us,us\nframes/byCh: {\"futures\":3,\"inv\":8,\"kr_stk\":33,\"kr_idx\":1,\"heat_kr\":3,\"heat_us\":1,\"us\":4} · applied=53 · applyErrs=0\nfresh: {\"futures\":true,\"inv\":true,\"kr_stk\":true,\"kr_idx\":true,\"heat_kr\":true,\"heat_us\":false,\"us\":true} · quiet: [\"futures\",\"kr_idx\"]\nconfirms=4 · pings=6 · hellos=1\nCF 60s: {\"/kis/hkfront\":1,\"/coin/tickers\":1} → 2 req/min (v4.12.56 33.0)\n15s SSE frames: 12",
+ "report_fx": {
+  "fxline": "원/달러 1,335.72원 (-0.14%) · 미 10년물 5.015% (발행 시점 13:30 KST)",
+  "hasPct": true,
+  "badOld": false
+ },
+ "fallback_60s": {
+  "cf_requests": 24,
+  "per_min": 24.0,
+  "dist": {
+   "/proxy": 12,
+   "/investing/futures": 6,
+   "/kis/futures": 4,
+   "/kis/hkfront": 1,
+   "/coin/tickers": 1
+  },
+  "mode": "fallback",
+  "tries": 3,
+  "drop_pct_vs_fallback": 91.7,
+  "drop_pct_vs_v41256_33": 93.9
+ }
+}
