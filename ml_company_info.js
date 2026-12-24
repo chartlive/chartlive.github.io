@@ -125,7 +125,8 @@
     var out = [], map = {};
     (infos || []).forEach(function (x) {
       if (!x || !wanted[x.code]) return;
-      var sub = String(x.valueDesc || x.keyDesc || '');
+      /* v4.12.66 · P2-21 — '2026.09.' 처럼 끝에 마침표가 붙는 기준일 표기 정리 */
+      var sub = String(x.valueDesc || x.keyDesc || '').replace(/(\d{4}\.\d{2})\.$/, '$1').replace(/(\d{4})\.(\d{2})\.$/, '$1.$2');
       var item = { code: x.code, k: String(x.key || ''), v: String(x.value == null ? '–' : x.value), sub: sub };
       out.push(item);
       map[x.code] = item;

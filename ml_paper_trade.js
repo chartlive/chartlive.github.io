@@ -3292,8 +3292,8 @@
       '        <div><em>내 순위</em><b id="mlpRkMyRank">-</b></div>',
       '        <div><em>내 닉네임</em><b id="mlpRkMyNick">-</b></div>',
       '      </div>',
-      '      <button type="button" class="mlp-rk-regbtn" id="mlpRkRegBtn">🏆 랭킹 등록</button>',
-      '      <div class="mlp-rk-note"><span id="mlpRkStatus">이번 주 내 성적을 랭킹에 올려 보세요</span><button type="button" class="mlp-rk-nicklink" id="mlpRkNickBtn">✏️ 닉네임 변경</button></div>',
+      '      <button type="button" class="mlp-rk-regbtn" id="mlpRkRegBtn">🔄 지금 반영</button>',
+      '      <div class="mlp-rk-note"><span id="mlpRkStatus">거래 후 자동 반영 (약 1분 주기)</span><button type="button" class="mlp-rk-nicklink" id="mlpRkNickBtn">✏️ 닉네임 변경</button></div>',
       '    </div>',
       '    <div class="mlp-sechd mlp-rk-hd" id="mlpRkPodHd"><b>TOP 3</b><span>이번 주 수익률</span></div>',
       '    <div class="mlp-rk-podium" id="mlpRkPodium" data-n="0"></div>',
@@ -4141,9 +4141,11 @@
       startCoinRealtime(cid);
       fetchCoinQuotes().catch(function () {});
     } else if (tab === 'rank') {
-      /* v1.5.0 · 🏆 랭킹 — 탭을 열 때만 1회 조회(30초 내 재열람은 캐시 사용 · 폴링 없음) */
+      /* v1.5.0 · 🏆 랭킹 — 탭을 열 때만 1회 조회(30초 내 재열람은 캐시 사용 · 폴링 없음)
+         v1.12.66 · 거래 1건+ 인데 아직 서버에 없으면 진입 즉시 자동 전송(60초 쿨다운) */
       renderRank();
       rankFetch(false);
+      try { rankMaybeAuto({ cooldownMs: 60000 }); } catch (_) {}
     } else {
       renderAccount();
       requestAnimationFrame(function () { renderAccount(); });
@@ -4452,7 +4454,8 @@
   function rankApiUrl() { return RANK_API + '?week=current&uid=' + encodeURIComponent(rankUid()); }
   function rankMyReturn() { try { return totalSummary().retPct; } catch (_) { return 0; } }
   function rankMyAsset() { try { return totalSummary().total; } catch (_) { return SEED; } }
-  function rankAutoOn() { try { return localStorage.getItem(RANK_AUTO_KEY) === '1'; } catch (_) { return false; } }
+  /* v1.12.66 · 모투랭킹 자동 등록/갱신 — 수동 [등록] 버튼 게이트(RANK_AUTO_KEY) 폐지: 거래 횟수(배율 변경 제외) ≥ 1건이면 자동 */
+  function rankAutoOn() { try { return tradeCount() >= 1; } catch (_) { return false; } }
   function rankSetAuto(on) { try { if (on) localStorage.setItem(RANK_AUTO_KEY, '1'); else localStorage.removeItem(RANK_AUTO_KEY); } catch (_) {} }
   function rankBestSymbol() {
     /* 주력 종목 — 실현손익 합계 최고 → 없으면 거래 횟수 최다 → 없으면 보유 1순위 */
@@ -4491,6 +4494,7 @@
       .then(function (r) { return r.json(); })
       .then(function (d) {
         RANK.loading = false;
+        if (RANK.posting) { renderRank(); return; }   /* v1.12.66 · 자동 등록 POST 가 진행 중이면 더 신선한 POST 응답으로 덮는다(Edge 30초 캐시 구값 방지) */
         if (!rankSetData(d)) RANK.err = (d && d.message) || '랭킹을 불러오지 못했어요.';
         renderRank();
       })
@@ -4520,7 +4524,7 @@
           RANK.lastAutoAt = Date.now();   /* 자동 갱신 60초 간격 기준 — 방금 갱신했으니 바로 또 보내지 않는다 */
           if (!silent) {
             rankSetAuto(true);
-            toast('🏆 랭킹에 등록됐어요!' + (RANK.me ? ' 내 순위 ' + RANK.me.rank + '위' : '') + ' · 이제 거래할 때마다 자동 갱신돼요');
+            toast('🏆 랭킹에 반영됐어요!' + (RANK.me ? ' 내 순위 ' + RANK.me.rank + '위' : '') + ' · 거래 후 자동 반영 (약 1분 주기)');
           }
           if (ui.tab === 'rank') renderRank();
           return true;
@@ -4541,12 +4545,21 @@
         return false;
       });
   }
-  function rankMaybeAuto() {
-    /* 첫 등록(자동 모드) 뒤 · 거래 체결·리필 때만 조용히 1회 · 60초 간격(폴링 없음) */
-    if (!rankAutoOn() || RANK.posting) return;
-    if (Date.now() - (RANK.lastAutoAt || 0) < 61000) return;
+  /* v1.12.66 · 자동 등록 — 사용자 지시 "모투랭킹은 자동 등록되게 하자" + "무리 안 가는 선에서" (최종 60초 쿨다운)
+     · 폴링 0 — 체결·리필·닉네임 변경·랭킹 탭 오픈 때만 호출된다.
+     · 거래 0건이면 아직 등록하지 않는다(1회 체결하는 순간부터 자동 진입 · 0.00%로 채우지 않음).
+     · 최초 1회는 즉시, 이후 자동 갱신은 60초 쿨다운(서버 60초 쿨다운과 일치) — Worker/D1 쓰기 절약. */
+  var RANK_AUTO_CD_MS = 60000;
+  function rankMaybeAuto(opts) {
+    if (RANK.posting) return false;
+    if (tradeCount() < 1) return false;
+    var o = opts || {};
+    var cd = (o.cooldownMs != null) ? Math.max(0, o.cooldownMs) : RANK_AUTO_CD_MS;
+    var last = RANK.lastAutoAt || 0;
+    if (last && Date.now() - last < cd) return false;
     RANK.lastAutoAt = Date.now();
     rankPost(true);
+    return true;
   }
   function rankRowHtml(o, mine) {
     var t = rankTone(o.returnPct);
@@ -4589,16 +4602,18 @@
     set('mlpRkMyRank', rankTxt, null);
     set('mlpRkMyNick', rankNick(), null);
     var btn = document.getElementById('mlpRkRegBtn');
+    var tc = tradeCount();
     if (btn) {
-      btn.disabled = RANK.posting;
-      btn.textContent = RANK.posting ? '등록 중…' : (me ? '🏆 랭킹 갱신' : '🏆 랭킹 등록');
+      btn.disabled = RANK.posting || tc < 1;
+      btn.textContent = RANK.posting ? '반영 중…' : (tc < 1 ? '거래하면 자동 등록' : (me ? '🔄 지금 갱신' : '🔄 지금 등록'));
     }
     var stEl = document.getElementById('mlpRkStatus');
     if (stEl) {
-      if (RANK.posting) stEl.textContent = '이번 주 성적을 랭킹에 올리는 중…';
+      if (RANK.posting) stEl.textContent = '이번 주 성적을 랭킹에 반영하는 중…';
       else if (RANK.err) stEl.textContent = RANK.err;
-      else if (me && me.rank) stEl.textContent = (me.nick || rankNick()) + ' · ' + (me.bestSymbol ? '주력 ' + me.bestSymbol + ' · ' : '') + '랭킹 반영됨';
-      else stEl.textContent = '이번 주 내 성적을 랭킹에 올려 보세요';
+      else if (me && me.rank) stEl.textContent = (me.nick || rankNick()) + ' · ' + (me.bestSymbol ? '주력 ' + me.bestSymbol + ' · ' : '') + '랭킹 반영됨 · 거래 후 자동 반영 (약 1분 주기)';
+      else if (tc < 1) stEl.textContent = '첫 거래를 하면 자동으로 랭킹에 등록돼요 · 거래 후 자동 반영 (약 1분 주기)';
+      else stEl.textContent = '거래 후 자동 반영 (약 1분 주기)';
     }
     var top = RANK.top || [];
     var top3 = top.filter(function (o) { return o.rank <= 3; });
@@ -5052,7 +5067,7 @@
     });
     els.backdrop.addEventListener('click', function () { closeModal(); });
     /* v1.5.0 · 전역 닉네임 변경 시 랭킹 내 닉네임 즉시 반영 */
-    window.addEventListener('ml:nick-changed', function () { try { if (ui.open && ui.tab === 'rank') renderRank(); } catch (_) {} });
+    window.addEventListener('ml:nick-changed', function () { try { if (ui.open && ui.tab === 'rank') renderRank(); try { rankMaybeAuto({ cooldownMs: 60000 }); } catch (_) {} } catch (_) {} });
     document.addEventListener('keydown', function (ev) {
       if (!ui.open) return;
       if (ev.key === 'Escape' || ev.key === 'Esc') {

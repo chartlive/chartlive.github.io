@@ -267,9 +267,10 @@
  * v4.12.29: 🛡️ 소라 장중 검수 P0 2건+P1 5건 — 장중 리포트 국내 반도체 현재가 매핑 수정(워커 v1.9.32) · 코인 이상값 '가격 검증 중' 격리(±10%/스테이블 ±3%) · 홈 수급 단일 소스 · 일별 수급 '장중 잠정' · 리포트 스냅샷 '실시간' 제거·미국 전일 종가 날짜 수정 · 주식목록 초성 검색·제목 동기화 · 캘린더 12/25 KRX 휴장·휴장 중복 제거 · site 4.12.29 · 캐시 ml-v4.12.29
  * v4.12.28: 📷 섹터별 강도 공유 카드 2열 10위 확장(좌 ▲ 상승 상위 10 / 우 ▼ 하락 하위 10 · 아래 거래대금순 TOP 10 좌 1~5위·우 6~10위 · 총 30개 · 가운데 1px 세로 구분선 · L/R 칼정렬 · … 말줄임 · 1080×1526px · 푸터 marketlive.kr만) · 워커 v1.9.31 무변경 / site 4.12.28 · 캐시 ml-v4.12.28
  * v4.12.27: 📷 섹터별 강도 공유 카드 통합(국장/미장 제목만 · 등락률순 상승 5+하락 5(실제 순위) + 거래대금순 TOP 5 한 장 · 하단 푸터 marketlive.kr만) · 🧠 K-개미 투자 성향 테스트 부제 12문항→8문항 · 워커 v1.9.31 무변경 / site 4.12.27 · 캐시 ml-v4.12.27
+ * v4.12.66: 🔔 종=공지+속보만 · 속보 기사 클릭 복구 · 코인 KRW 첫 진입 즉시 시드 · 캡처→뒤로가기 종료 방지 · Relay v2.1/v2.2(fx_live·fx_krw·kw_us) · 🔥 리포트 2.0 · F01~F03 · P0/P1/P2 · 모의투자 자동 랭킹
  * v4.12.65: 🔄 트레이딩룸 정장 루나 16방향 360° 턴테이블 아틀라스(4×4 · 22.5° · 로더 0 · 번들 0 · assets/luna_turn16_ivory.webp) · 홈 지수 카드 정리(원/달러 기준 박스 제거 → 상세 노트로 · 지연 배지 10분 이상만 · 스파크라인 겹침 0) · 시가총액 조 콤마(1,075조 1,306억) · 리포트 공유 카드 좌우 칼럼 균형 배치 · 캐시 ml-v4.12.65
  * v4.12.64: 📑 종목 상세 4탭(차트|AI 분석|수급·공매도|기업·재무) · 핵심 요약 카드(52주 위치 게이지 · 2열 지표 · 목표가 괴리 · 배당 계산 · 가격 헤더 아래 1줄 하이라이트) · 초보자 용어 ⓘ 팝오버(그 종목 실제 숫자) · AI 카드 가격 헤더 동기화(syncQuote) · 시총 목록값 우선 · 반도체 현물가 차트(현재가 점 밀착 · 고점/저점 마커 · 고점 대비 요약줄) · 캐시 ml-v4.12.64
- * v4.12.63b: 📉 공유 이미지 공매도 (거래대금 기준일 표시 · 지표 상자 여백) 다듬기 · ml_stock_brief.js?v=4.12.65 · 캐시 ml-v4.12.63b
+ * v4.12.63b: 📉 공유 이미지 공매도 (거래대금 기준일 표시 · 지표 상자 여백) 다듬기 · ml_stock_brief.js?v=4.12.63b · 캐시 ml-v4.12.63b
  * v4.12.63: 🤖 종목 AI 분석 통일(왜 움직였나 제거 · 공매도 현황 내장 · 빈 주의할 점 숨김 · 소형 테마 필터) · copyBtn 번역키 수정 · 선물/원자재 푸터 · rtyf 부제 중복 제거 · KR/US 휴장일 가드 · fastTick CNBC 중복 폴링 차단 · ExtendedMktQuote/uslive 실시간 미국주식 · 캐시 ml-v4.12.63
  * v4.12.62: 📈 미국 지수선물 3종(esf·nqf·ymf) 차트를 Ostium 실시간 오라클 봉으로 통일(현재가 점선과 봉 간격 0 · 인베스팅 혼기 제거 · 실패 시 인베스팅 폴백) · 상세 제목 잘림('(US TE…') 교정 · 설명 고아줄('요') 교정 · 기업·재무 '불러오는 중…' 로딩 표시 · 캐시 ml-v4.12.62
  * v4.12.62: 🧹 목록 '왜 움직였나?' pill 제거(상세 카드 유지) · 루나 소파 TV base 0.50·침대 base 0.94 클리핑 교정 · 미국 지수선물 실시간 Ostium / US 2000 인베스팅 CFD 라벨 · VIX 실시간 표기 · 홈 AI 추천칩 '오늘 야간선물 어때?' · 캐시 ml-v4.12.62
@@ -302,7 +303,7 @@
  * v4.12.32: 🛠️ 최신 리포트 노출 버그 근본 수정(워커 v1.9.35 8타임 에폭 통합) · 🗺️ 히트맵 종목명 최소 8px 말줄임 · 🎱 로또 기본 보너스 공 제외 · 💬 '선물추종 (CFD)' 표기 통일 · 리포트 시간외 라벨 애프터마켓 · 단축 링크 KV한도 폴백 · 캐시 ml-v4.12.32
  * v4.12.23: 🛡️ 소라 팩트체크 타당 버그 수정 — KRX 정규장 종가(KIS stck_clpr)·NXT 최종가 분리 표기(워커 v1.9.28 /krx/close·krxClose) · 지수(네이버 일봉 우선)·미국 지수·미국채·원자재 일봉 최신 거래일 병합 · 연말 캘린더 배지(12/28 배당매수 · 12/29 배당락 · 12/30 마지막거래 · 12/31 휴장 · 1/4 개장) · 코인 통화별 스테이블(EURC·JPYC)과 교차가격 괴리(±5%) 하단 격리 · ETF NAV 기준일·괴리율 · 채권 만기순 · 신규상장 배지 · 공유 카드 기준 일시(YYYY.MM.DD HH:MM KST)·자산 배지 통일 · 리포트 카드 나스닥100 제목 잘림 수정 · 공지사항 다이어트(5건)·홈 정식 오픈 배너 제거·헤더 확성기 제거·🔔 알림 패널 '중요 알림' · 캐시 ml-v4.12.23
  */
-const VERSION = 'ml-v4.12.65';   /* v4.12.60 · 트레이딩룸 실사 루나 확대(몸 높이 2.56) + 생활 포즈 4종·생활 루틴(창가·소파 TV·데스크·침대 눕기) + 뉴스 점·AI 증시비서 헤더 다듬기 */   /* v4.12.59 · 신기능 4종(왜 움직였나·내 포트폴리오·기업·재무·종목 AI 브리핑) + 산타 로고·LIVE 칩·뉴스 3분·소라 7건(반도체 배지·수급 확정·VIX 0.00%·ETF NAV·마감 라벨·미장 시간외 배지·US TECH 100) */   /* v4.12.58 · ⚡ 2초 실시간 SSE 직결(rt.marketlive.kr · ml_rt_client.js) + CF 폴링 자동 절감 + 가격 변동 플래시 0.35초 */   /* v4.12.57 · 인기 테마 TOP 20 2열 카드+소라 검수 13건(장중 리포트 라벨·VIX 전일 종가·환율 단일 스냅샷·USDS/SKY 격리·CFD 출처·뉴스/캘린더/채권/공매도/DRAM/김프 라벨·지연 배지) */   /* v4.12.55 · 트레이딩룸 실사 루나 컷아웃 빌보드 복귀(투명 WebP 스프라이트) · 24H 해외가 초기 stale 캐시 격리(로딩 중/직전 참고) */ /*    /* v4.12.48b · 통합 모의투자 재연결 표시 슬림화·LIVE 배지 이동·칩 바 제거·차트 최대 축소 확장(app.js 포함) · */ /* v4.12.48 · 🏆 주간 모의투자 랭킹(ml_paper_trade v1.5.0) + 공유 카드 by 닉네임 제거·중앙 marketlive.kr 정렬 · */ /* v4.12.47 · 🔎 SEO 랜딩 6장 SHELL 캐시 + 오프라인 navigate 폴백에서 랜딩을 홈으로 덮지 않음 · */ /* v4.12.46 · 🔍 전 공유 카드 하단 워터마크에 "구글·다음에서 마켓라이브 검색" 일괄 적용 · */ /* v4.12.43 · 소라 장중 검수 알짜 6건 수정 — 장전 리포트 정정 · 24H 등락 기준(전일 종가) 통일·지연 배지 · 초성 검색·검색 중 24H 카드 접기 · 원/달러 기준 통일·기준명 · 선물 수급 마감 문구·합계 안내 · VIX 결측 유지·ETF 전일 NAV·원자재 계약 연도·뉴스 건수 의미 */
+const VERSION = 'ml-v4.12.66';   /* v4.12.60 · 트레이딩룸 실사 루나 확대(몸 높이 2.56) + 생활 포즈 4종·생활 루틴(창가·소파 TV·데스크·침대 눕기) + 뉴스 점·AI 증시비서 헤더 다듬기 */   /* v4.12.59 · 신기능 4종(왜 움직였나·내 포트폴리오·기업·재무·종목 AI 브리핑) + 산타 로고·LIVE 칩·뉴스 3분·소라 7건(반도체 배지·수급 확정·VIX 0.00%·ETF NAV·마감 라벨·미장 시간외 배지·US TECH 100) */   /* v4.12.58 · ⚡ 2초 실시간 SSE 직결(rt.marketlive.kr · ml_rt_client.js) + CF 폴링 자동 절감 + 가격 변동 플래시 0.35초 */   /* v4.12.57 · 인기 테마 TOP 20 2열 카드+소라 검수 13건(장중 리포트 라벨·VIX 전일 종가·환율 단일 스냅샷·USDS/SKY 격리·CFD 출처·뉴스/캘린더/채권/공매도/DRAM/김프 라벨·지연 배지) */   /* v4.12.55 · 트레이딩룸 실사 루나 컷아웃 빌보드 복귀(투명 WebP 스프라이트) · 24H 해외가 초기 stale 캐시 격리(로딩 중/직전 참고) */ /*    /* v4.12.48b · 통합 모의투자 재연결 표시 슬림화·LIVE 배지 이동·칩 바 제거·차트 최대 축소 확장(app.js 포함) · */ /* v4.12.48 · 🏆 주간 모의투자 랭킹(ml_paper_trade v1.5.0) + 공유 카드 by 닉네임 제거·중앙 marketlive.kr 정렬 · */ /* v4.12.47 · 🔎 SEO 랜딩 6장 SHELL 캐시 + 오프라인 navigate 폴백에서 랜딩을 홈으로 덮지 않음 · */ /* v4.12.46 · 🔍 전 공유 카드 하단 워터마크에 "구글·다음에서 마켓라이브 검색" 일괄 적용 · */ /* v4.12.43 · 소라 장중 검수 알짜 6건 수정 — 장전 리포트 정정 · 24H 등락 기준(전일 종가) 통일·지연 배지 · 초성 검색·검색 중 24H 카드 접기 · 원/달러 기준 통일·기준명 · 선물 수급 마감 문구·합계 안내 · VIX 결측 유지·ETF 전일 NAV·원자재 계약 연도·뉴스 건수 의미 */
 const SHELL = [
   './',
   './index.html',
@@ -316,27 +317,27 @@ const SHELL = [
   './heatmap/',
   './fortune/',
   './styles.css',
-  './ml_rt_client.js?v=4.12.65',
-  './app.js?v=4.12.65',
-  './luna_routine.js?v=4.12.65',
-  './v480_widgets.js?v=4.12.65',
+  './ml_rt_client.js?v=4.12.66',
+  './app.js?v=4.12.66',
+  './luna_routine.js?v=4.12.66',
+  './v480_widgets.js?v=4.12.66',
   './v480_widgets.css',
-  './v483_report.js?v=4.12.65',
+  './v483_report.js?v=4.12.66',
   './v483_report.css',
   './v486_news_rank.js',
   './v486_news_rank.css',
-  './ml_quote_game.js?v=4.12.65',
-  './ml_lotto_game.js?v=4.12.65',
-  './ml_paper_trade.js?v=4.12.65',
-  './ml_nickname.js?v=4.12.65',
-  './ml_stress_game.js?v=4.12.65',
-  './ml_fortune.js?v=4.12.65',
-  './ml_why_moved.js?v=4.12.65',
-  './ml_company_info.js?v=4.12.65',
-  './ml_portfolio.js?v=4.12.65',
-  './ml_stock_brief.js?v=4.12.65',
-  './ml_xmas.js?v=4.12.65',
-  './assets/logo-santa-2026.webp?v=4.12.65',
+  './ml_quote_game.js?v=4.12.66',
+  './ml_lotto_game.js?v=4.12.66',
+  './ml_paper_trade.js?v=4.12.66',
+  './ml_nickname.js?v=4.12.66',
+  './ml_stress_game.js?v=4.12.66',
+  './ml_fortune.js?v=4.12.66',
+  './ml_why_moved.js?v=4.12.66',
+  './ml_company_info.js?v=4.12.66',
+  './ml_portfolio.js?v=4.12.66',
+  './ml_stock_brief.js?v=4.12.66',
+  './ml_xmas.js?v=4.12.66',
+  './assets/logo-santa-2026.webp?v=4.12.66',
   './assets/lotto-b-frame.webp',
   './assets/luna-lotto-cutout.mp4?v=4.12.42b',
   './assets/luna-lotto-cutout-poster.webp?v=4.12.42b',
@@ -360,14 +361,14 @@ const SHELL = [
   './assets/leo-calm.mp4',
   './assets/leo-talk.mp4',
   './assets/luna-seamless.mp4?v=4.12.42b',
-  './assets/luna-tr-santa.webp?v=4.12.65',
-  './assets/luna-tr-santa-wave.webp?v=4.12.65',
-  './assets/luna-tr-suit.webp?v=4.12.65',
-  './assets/luna_turn16_ivory.webp?v=4.12.65',
-  './assets/luna-pose-window.webp?v=4.12.65',
-  './assets/luna-pose-tv.webp?v=4.12.65',
-  './assets/luna-pose-desk.webp?v=4.12.65',
-  './assets/luna-pose-bed.webp?v=4.12.65',
+  './assets/luna-tr-santa.webp?v=4.12.66',
+  './assets/luna-tr-santa-wave.webp?v=4.12.66',
+  './assets/luna-tr-suit.webp?v=4.12.66',
+  './assets/luna_turn16_ivory.webp?v=4.12.66',
+  './assets/luna-pose-window.webp?v=4.12.66',
+  './assets/luna-pose-tv.webp?v=4.12.66',
+  './assets/luna-pose-desk.webp?v=4.12.66',
+  './assets/luna-pose-bed.webp?v=4.12.66',
   './assets/leo-seamless.mp4?v=4.12.42b',
   './icons/icon-16.png',
   './icons/icon-32.png',

@@ -126,8 +126,12 @@
 .w480-ev b{ font-variant-numeric:tabular-nums; color:var(--w480-tx2); font-weight:800; }
 .w480-ev span{ font-size:9px; font-weight:800; color:var(--w480-tx3); background:var(--w480-card); border:1px solid var(--w480-line); border-radius:5px; text-align:center; padding:1px 0; }
 .w480-ev i{ font-style:normal; color:var(--w480-tx); font-weight:650; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.w480-chips{ display:flex; flex-wrap:nowrap; gap:5px; margin-bottom:8px; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; -webkit-overflow-scrolling:touch; padding-bottom:2px; }
+.w480-chips{ display:flex; flex-wrap:nowrap; gap:5px; margin-bottom:8px; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; -webkit-overflow-scrolling:touch; padding:0 22px 2px 0; scroll-padding-right:22px; }
 .w480-chips::-webkit-scrollbar{ display:none; }
+/* v4.12.66 · F03 — AI 추천칩 오른쪽이 뚝 잘려 보이던 문제: 넘치는 방향을 페이드 마스크로 알려 주고 끝에 닿으면 끈다 */
+.w480-chips.fade-r{ -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent 100%); mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent 100%); }
+.w480-chips.fade-l{ -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 26px,#000 100%); mask-image:linear-gradient(90deg,transparent 0,#000 26px,#000 100%); }
+.w480-chips.fade-l.fade-r{ -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 26px,#000 calc(100% - 30px),transparent 100%); mask-image:linear-gradient(90deg,transparent 0,#000 26px,#000 calc(100% - 30px),transparent 100%); }
 .w480-chip{ flex:0 0 auto; height:27px; padding:0 10px; border-radius:999px; background:var(--w480-card2); border:1px solid var(--w480-line); color:var(--w480-tx2); font-size:11px; font-weight:700; white-space:nowrap; }
 .w480-chip:active{ background:var(--w480-line); color:var(--w480-tx); }
 /* v4.8.1 · AI 비서 확장 명령 — 목록 줄 · 뉴스 줄 · 도움말 */
@@ -3008,3 +3012,9 @@ html.w480-pr-fslock .w480-luna-panel{ max-width:480px; border-radius:16px; borde
 
 /* v4.12.54 · 5초 급등/급락 게임 자산 라벨 */
 .w480-guess-asset{display:block;font-size:10px;font-weight:700;color:rgba(230,235,255,.66);margin:1px 0 2px;}
+
+/* v4.12.66 · P0-3 EN 모드 — AI 카드 제목·부제·추천칩이 'L…' 처럼 잘리지 않게 줄바꿈 허용 */
+html[lang="en"] .w480-hd-t{ min-width:0; overflow:visible; }
+html[lang="en"] .w480-hd-t b{ font-size:12.5px; letter-spacing:-.2px; white-space:normal; line-height:1.18; }
+html[lang="en"] .w480-hd-t small{ font-size:9.5px; white-space:normal; line-height:1.2; }
+html[lang="en"] .w480-chip{ font-size:10.5px; height:28px; }

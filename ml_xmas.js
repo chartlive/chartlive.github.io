@@ -21,7 +21,7 @@
   var X_END   = Date.parse('2027-01-01T00:00:00+09:00');   /* exclusive — 2027-01-01 00:00 KST 자동 해제 */
   var LS_SNOW = 'mlx.snow';                 /* '1' | '0' (기본 ON) */
   /* v4.12.59c · 리본 문구를 '교체 중'으로 되돌리고 닫기 키를 srv3로 올린다 — 이전 문구를 캐시·닫기 상태로 못 본 사용자에게도 다시 보이게 */
-  var LS_RIBBON = 'mlx.ribbonDismissed.srv3';    /* 닫은 날짜 'YYYY-MM-DD' (KST) — 그날만 유지, 다음 날 다시 표시 */
+  var LS_RIBBON = 'mlx.ribbonDismissed.srv4';   /* v4.12.66 · 문구 '업그레이드 중' 교체와 함께 키 갱신 */    /* 닫은 날짜 'YYYY-MM-DD' (KST) — 그날만 유지, 다음 날 다시 표시 */
   var DEFAULT_AUDIO = './assets/xmas-cafe-jazz.mp3?v=4.12.54';
   var MP3_VOL = 0.38;
   var MP3_FADE_IN = 500, MP3_FADE_OUT = 400;
@@ -121,7 +121,7 @@
      · 12/24~25: 🎄 'Merry Christmas · 12/25(금) 성탄절 휴장'
      · 12/26~31: ❄️ 'Happy Winter · 12/31(목) 연말 휴장 / 오늘 휴장' */
   /* v4.12.59c · 리본 = 실시간 서버 교체 중 안내(이전 문구 그대로 · 숫자 약속·내부 이름 없음) — 누르면 진행 상황 모달 */
-  var SERVER_NOTICE_RIBBON = { emoji: '🔧', text: '이용자 증가로 실시간 서버 교체 중 · 잠시 불안정할 수 있어요' };
+  var SERVER_NOTICE_RIBBON = { emoji: '🔧', text: '이용자 증가로 실시간 서버 업그레이드 중 · 잠시 불안정할 수 있어요' };   /* v4.12.66 · 교체→업그레이드 */
   function ribbonContent(ms) {
     return SERVER_NOTICE_RIBBON;
   }
@@ -248,7 +248,7 @@
     el.id = ID.ribbon;
     el.className = 'mlx-ribbon';
     el.setAttribute('role', 'note');
-    el.setAttribute('aria-label', '실시간 서버 교체 중 안내 — 눌러서 새 기능 보기');
+    el.setAttribute('aria-label', '실시간 서버 업그레이드 중 안내 — 눌러서 새 기능 보기');
     el.innerHTML = '<span class="mlx-rb-e" aria-hidden="true">' + c.emoji + '</span>'
       + '<span class="mlx-rb-t">' + c.text.replace(' · ', ' <span class="mlx-rb-d">·</span> ') + '</span>'
       + '<button type="button" class="mlx-rb-x" aria-label="시즌 안내 닫기" title="오늘 하루 닫기">✕</button>';
@@ -264,7 +264,7 @@
 
   /* ───────────── 업그레이드 진행 안내 모달 (v4.12.59c) — 리본을 누르면 새 기능 요약 ───────────── */
   var NOTICE_ITEMS = [
-    ['⚡', '빠른 실시간 시세', '시세 서버를 교체하는 중이에요. 교체가 끝나면 움직임을 더 빠르게 보여 줘요.'],
+    ['⚡', '빠른 실시간 시세', '시세 서버를 업그레이드하고 있어요. 업그레이드가 끝나면 움직임을 더 빠르게 보여 줘요.'],
     ['💼', '내 포트폴리오', '보유 종목을 기록해 수익률을 보고, 금액 숨김 카드로 공유해요.'],
     ['🏢', '기업·재무 (E)', '회사 소개·재무제표와 증권사 예상치를 한눈에 봐요.'],
     ['🤖', '종목 AI 분석', '점수 대신 사실과 숫자만 정리한 종목 1장 분석 — 공매도 현황까지 함께 보여 줘요.']
@@ -283,10 +283,10 @@
     bd.id = ID.notice;
     bd.setAttribute('role', 'dialog');
     bd.setAttribute('aria-modal', 'true');
-    bd.setAttribute('aria-label', '실시간 서버 교체 진행 중 안내');
+    bd.setAttribute('aria-label', '실시간 서버 업그레이드 중 안내');
     bd.innerHTML = '<div class="mlx-nt-card" role="document">'
-      + '<div class="mlx-nt-h"><b>🔧 실시간 서버 교체 진행 중 · 잠시 불안정할 수 있어요</b></div>'
-      + '<p class="mlx-nt-sub">이용자 증가에 맞춰 시세 서버를 교체하고 있어요. 작업 중에는 잠시 불안정할 수 있어요. 새로 생긴 기능도 함께 챙겨 보세요.</p>'
+      + '<div class="mlx-nt-h"><b>🔧 실시간 서버 업그레이드 중 · 잠시 불안정할 수 있어요</b></div>'
+      + '<p class="mlx-nt-sub">이용자 증가에 맞춰 실시간 시세 서버를 업그레이드하고 있어요. 작업 중에는 잠시 불안정할 수 있어요. 새로 생긴 기능도 함께 챙겨 보세요.</p>'
       + '<ul>' + NOTICE_ITEMS.map(function (x) { return '<li><i aria-hidden="true">' + x[0] + '</i><span><b>' + x[1] + '</b><em>' + x[2] + '</em></span></li>'; }).join('') + '</ul>'
       + '<button type="button" class="mlx-nt-ok" data-mlx-nt-ok>확인</button></div>';
     bd.addEventListener('click', function (e) { if (e.target === bd || (e.target && e.target.closest && e.target.closest('[data-mlx-nt-ok]'))) closeNotice(); });

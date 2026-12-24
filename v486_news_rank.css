@@ -22,8 +22,10 @@
 }
 
 /* ── 헤드 ── */
-.nrk-head{ display:flex; align-items:center; gap:7px; padding:0 2px 8px; min-width:0; }
-.nrk-ttl{ display:flex; align-items:center; gap:5px; min-width:0; font-size:13.5px; letter-spacing:-.35px; }
+.nrk-head{ display:flex; align-items:center; flex-wrap:wrap; gap:4px 7px; padding:0 2px 8px; min-width:0; }
+.nrk-ttl{ display:flex; align-items:center; flex-wrap:wrap; gap:2px 5px; min-width:0; flex:1 1 auto; font-size:13.5px; letter-spacing:-.35px; }
+/* v4.12.66 · P1-4 — 부제가 '접기 ▴' 버튼과 33px 겹치던 문제: 건수 줄을 한 줄 아래로 내린다 */
+.nrk-cnt{ flex:1 1 100%; min-width:0; font-size:10px; font-weight:650; color:var(--tx-3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .nrk-ttl b{ font-weight:850; color:var(--tx); white-space:nowrap; }
 .nrk-fire{ font-size:14px; line-height:1; }
 .nrk-ten{

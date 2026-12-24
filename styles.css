@@ -195,9 +195,12 @@ button.brand:focus-visible{ outline:2px solid var(--accent); outline-offset:3px;
 /* v4.12.59 · 좌측 상단 상태 필 — 실시간 서버 직결 LIVE(초록) / 폴링 폴백 자동(호박) */
 .sdot.sse{ background:#22c55e; box-shadow:0 0 0 3px rgba(34,197,94,.18); }
 .sdot.poll{ background:var(--gold); box-shadow:0 0 0 3px rgba(240,185,11,.14); }
-.stx.live{ color:#7ee2a0; font-weight:750; letter-spacing:-.1px; }
-:root[data-theme="light"] .stx.live{ color:#15803d; }
-.stx{ flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.stx.live{ color:#7ee2a0; font-weight:750; letter-spacing:-.1px; flex:0 0 auto; width:fit-content; max-width:100%; padding:2px 8px 2px 7px; border-radius:999px; background:rgba(34,197,94,.12); box-shadow:inset 0 0 0 1px rgba(34,197,94,.28); line-height:1.15; }
+:root[data-theme="light"] .stx.live{ color:#15803d; background:rgba(21,128,61,.10); box-shadow:inset 0 0 0 1px rgba(21,128,61,.24); }
+/* v4.12.66 · F01 — 상태 글씨가 남는 폭을 통째로 차지해 빈 막대처럼 늘어나던 문제: fit-content 폭 + 오른쪽 칩과 나란히 */
+.stx{ flex:0 0 auto; width:fit-content; min-width:0; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-right:auto; }
+.statusbar{ flex-wrap:nowrap; }
+.statusbar .wxchip,.statusbar .hgchip,.statusbar .scd{ margin-left:0; }
 .scd{ flex:0 0 auto; font-variant-numeric:tabular-nums; }
 
 /* ───────── 본문 ───────── */
@@ -3293,8 +3296,8 @@ main{
 .r-nxtc em{ font-style:normal; font-weight:800; }
 .r-nxtc em.up{ color:var(--up); } .r-nxtc em.down{ color:var(--down); }
 .r-nxtc[hidden]{ display:none !important; }
-.etf-dis{ font-style:normal; font-size:9.5px; font-weight:750; margin-left:3px; }
-.etf-dis i{ font-style:normal; font-weight:700; font-size:9px; color:var(--tx-3); margin-right:2px; }   /* v4.12.31 · 괴리율 라벨 */
+.etf-dis{ font-style:normal; font-size:9.5px; font-weight:750; margin-left:3px; white-space:nowrap; }
+.etf-dis i{ font-style:normal; font-weight:700; font-size:9px; color:var(--tx-3); margin-right:2px; white-space:nowrap; word-break:keep-all; }   /* v4.12.31 · 괴리율 라벨 */
 .etf-dis.up{ color:var(--up); } .etf-dis.down{ color:var(--down); }
 .etf-s .navd{ font-style:normal; font-size:9px; font-weight:700; color:var(--tx-3); }
 .badge.new{ color:#34d399; border-color:rgba(52,211,153,.4); background:rgba(16,185,129,.14); }
@@ -3393,6 +3396,10 @@ main{
   -webkit-overflow-scrolling:touch;
 }
 .hjump-track::-webkit-scrollbar{ display:none; }
+/* v4.12.66 · F03 — 홈 상단 점프 칩 줄도 같은 오른쪽 페이드 마스크(scroll 힌트) */
+.hjump-track.fade-r{ -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent 100%); mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent 100%); }
+.hjump-track.fade-l{ -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 26px,#000 100%); mask-image:linear-gradient(90deg,transparent 0,#000 26px,#000 100%); }
+.hjump-track.fade-l.fade-r{ -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 26px,#000 calc(100% - 30px),transparent 100%); mask-image:linear-gradient(90deg,transparent 0,#000 26px,#000 calc(100% - 30px),transparent 100%); }
 .hj-chip{
   flex:0 0 auto; display:inline-flex; align-items:center; gap:3px;
   height:28px; padding:0 10px; border-radius:999px;
@@ -3892,3 +3899,16 @@ main{
   .d-pane[data-pane="company"]{ max-width:880px; margin-left:auto; margin-right:auto; }
   .d-pane[data-pane="flow"] > .trsec{ margin-top:12px; }
 }
+
+/* v4.12.66 · P0-3 EN 모드 레이아웃 완충 — 긴 영어 문구로 하단 탭·헤더 칩이 '…' 로 잘리지 않게 */
+html[lang="en"] .tabbar button span{ font-size:9.3px; letter-spacing:-.15px; white-space:normal; line-height:1.1; overflow:visible; text-overflow:clip; max-height:2.3em; }
+html[lang="en"] .tabbar button{ gap:1px; }
+html[lang="en"] .tabs .tab{ font-size:11px; letter-spacing:-.3px; }
+html[lang="en"] .hj-chip{ font-size:11px; }
+
+/* v4.12.66 · P2-1 — 떠 있는 ↑ 버튼이 우측 가격·순위 숫자를 가리지 않게 보이는 동안 본문 오른쪽 여백 */
+body.st-on #main{ padding-right:54px; }
+@media (min-width:1024px){ body.st-on #main{ padding-right:56px; } }
+
+/* v4.12.66 · P2-13 — '24HLIVE' 붙어 보이던 24H LIVE 배지 간격 */
+.ov-badge.ov-live-badge, .ovs-state.ov-live, .fs-state.ov-live{ word-spacing:3px; letter-spacing:.15px; }

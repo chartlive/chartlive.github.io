@@ -82,9 +82,9 @@ window.__ML_SVG = function (name, cls, size) {
 (function () {
   'use strict';
 
-  const VERSION = '4.12.65';   /* v4.12.65 · 🔄 트레이딩룸 정장 루나 16방향 360° 턴테이블 아틀라스(4×4·22.5°·로더 0·번들 0) + 홈 지수 카드 정리(원/달러 기준 박스 제거 · 지연 배지 ≥10분) + 시가총액 조 콤마 */   /* v4.12.62 · 미국 지수선물 차트까지 Ostium 봉으로 통일 · 인베스팅 혼기 제거 · 상세 제목 잘림·설명 고아줄 교정 · 기업·재무 '불러오는 중' 표시 */
+  const VERSION = '4.12.66';   /* v4.12.66 · 🔔 종 알림=공지+속보만 · 정장 루나 이름표 머리 위 · EN 문구 조정 */   /* v4.12.65 · 🔄 트레이딩룸 정장 루나 16방향 360° 턴테이블 아틀라스(4×4·22.5°·로더 0·번들 0) + 홈 지수 카드 정리(원/달러 기준 박스 제거 · 지연 배지 ≥10분) + 시가총액 조 콤마 */   /* v4.12.62 · 미국 지수선물 차트까지 Ostium 봉으로 통일 · 인베스팅 혼기 제거 · 상세 제목 잘림·설명 고아줄 교정 · 기업·재무 '불러오는 중' 표시 */
   /* v4.12.42b · 에셋(루나·레오 영상/포스터 등) URL 캐시버스팅 — 키잉 수정본을 Cloudflare 4시간 캐시 밖으로 */
-  const ASSET_V = '4.12.65';
+  const ASSET_V = '4.12.66';
   const ICO = (n, c, s) => window.__ML_SVG(n, c, s);
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
@@ -1114,7 +1114,7 @@ window.__ML_SVG = function (name, cls, size) {
     noticeHint: ['마켓라이브 업데이트 소식을 모아 두었어요.', 'All MarketLive update news in one place.', '这里汇总了 MarketLive 的更新消息。', 'MarketLive の更新情報をまとめました。'],
     noticeNew: ['NEW', 'NEW', 'NEW', 'NEW'],
     noticeLatest: ['최신', 'Latest', '最新', '最新'],
-    alNoticeTitle: ['중요 알림', 'Key notices', '重要公告', '重要なお知らせ'],
+    alNoticeTitle: ['공지사항', 'Notices', '公告', 'お知らせ'],
     sayPh: ['내 캐릭터 머리 위에 한 줄 말풍선…', 'One-line bubble above my avatar…', '在我的角色头上说一句话…', '自分のキャラの頭上にひとこと…'],
     saySend: ['보내기', 'Send', '发送', '送信'],
     sayQuickAria: ['1초 리액션', '1-tap reactions', '一键快捷反应', '1タップリアクション'],
@@ -1154,6 +1154,8 @@ window.__ML_SVG = function (name, cls, size) {
     /* v4.12.35 · 🔔 특급 속보 토스트 + 알림함 */
     alHot: ['특급 속보', 'Top breaking', '特级快讯', '特級速報'],
     inboxTtl: ['🔔 받은 알림', '🔔 Alerts inbox', '🔔 已收提醒', '🔔 受信した通知'],
+    inboxHotTtl: ['⚡ 속보', '⚡ Breaking', '⚡ 快讯', '⚡ 速報'],
+    inboxHotEmpty: ['아직 속보가 없어요. 중요한 속보만 여기에 모여요.', 'No breaking news yet. Only major breaking headlines gather here.', '暂无快讯。只有重要快讯会收在这里。', '速報はまだありません。重要な速報だけがここに集まります。'],
     inboxEmpty: ['받은 알림이 없어요. 거시·종목 기사는 여기에 조용히 모여요.', 'No alerts yet. Macro and stock headlines gather here quietly.', '暂无提醒。宏观·个股新闻会安静地收在这里。', '通知はまだありません。マクロ・個別ニュースは静かにここへ集まります。'],
     inboxClear: ['알림 비우기', 'Clear', '清空', 'クリア'],
     inboxKindHot: ['특급', 'Top', '特级', '特級'],
@@ -6799,11 +6801,12 @@ window.__ML_SVG = function (name, cls, size) {
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.12.65';
+  const NOTICE_LATEST = '4.12.66';
   const NOTICE_LS = 'ml.noticeReadVer';
   /* v4.12.23 · 📢 공지사항 대정비(사용자 요청) — 사소한 수정·개발 용어는 다 빼고,
      일반 이용자가 체감하는 굵직한 소식 5건만 짧고 쉽게 4개국어 [한국어, English, 中文, 日本語] */
   const NOTICES = [
+    {"ver": "v4.12.66", "date": "2026.12.25", "t": ["🔔 알림·속보·코인 가격·뒤로가기 4건 수정 + 🔥 시황 리포트 2.0 + UI 다듬기", "🔔 Fixed 4 phone bugs (notifications, breaking news, crypto-startup, Back button) + 🔥 Report 2.0 + UI polish", "🔔 修复4个手机问题（通知·快讯·加密货币启动·返回键）+ 🔥 行情报告2.0 + 界面优化", "🔔 スマホ不具合4件を修正（通知・速報・暗号資産の起動・戻るボタン）+ 🔥 相場レポート2.0 + UI調整"], "it": [["상단 종(🔔) 알림에는 이제 '공지사항 + 속보'만 보여요. 패치노트는 설정의 공지사항·패치노트 메뉴에서 그대로 볼 수 있어요. 속보 알림을 눌러 들어간 목록에서 속보 기사를 바로 눌러 열 수 있게 고쳤고, 암호화폐 원화 가격이 처음 열 때 멈춰 보이던 문제(첫 화면 즉시 반영), 캡처한 뒤 뒤로가기를 누르면 앱이 한 번에 꺼지던 문제를 고쳤어요. 시황 리포트는 VIX·공포탐욕지수, 인기 테마 TOP 3, 공매도 상위, DRAM 고점 대비, 다가올 일정과 휴장 안내를 좌우대칭 카드로 한눈에 보이게 새로 정리했어요. 미국 주식 AI 분석 공유 카드도 내용이 비지 않게 채웠어요."], ["The bell (🔔) notifications now show only notices and breaking news; patch notes stay in Settings. Fixed: tapping a breaking-news item now opens the article; KRW crypto prices update right away on first open; pressing Back after a capture no longer closes the app. The market report now shows VIX and Fear & Greed, top 3 themes, top short-selling stocks, DRAM vs its high, upcoming events and holiday closures in a balanced two-column layout. US stock AI share cards are filled out too."], ["顶部铃铛(🔔)通知现在只显示公告和快讯，更新日志仍在设置的公告·更新日志菜单中。修复了：快讯提醒里点击快讯可正常打开文章；首次打开时加密货币韩元价格立即更新；截图后按返回键不再直接关闭应用。行情报告改为左右对称卡片，一屏看清 VIX·恐慌贪婪指数、热门主题 TOP 3、卖空前列、DRAM 距高点、 upcoming 日程与休市。美股 AI 分析分享卡也补齐了内容。"], ["上部の鐘(🔔)通知は「お知らせ＋速報」だけになりました。パッチノートは設定内にそのまま。速報通知から入った速報記事が押して開くようになり、暗号資産のウォン価格が最初に開いたとき止まって見える問題、キャプチャ後に戻るを押すとアプリが一気に閉じる問題を修正しました。相場レポートはVIX·恐怖貪欲指数、人気テーマTOP3、空売り上位、DRAMの高値比、今後の日程と休場案内を左右対称のカードで一覧できるようにしました。米国株のAI分析共有カードも充実させました。"]]},
     {"ver": "v4.12.65", "date": "2026.12.24", "t": ["🔄 트레이딩룸 실사 루나 360° 회전(정장) + 홈 지수 카드 정리 + 시가총액 콤마", "🔄 Real-photo Luna rotates 360° in the trading room (suit) + cleaner Home index cards + market-cap commas", "🔄 交易室真人露娜360°旋转（正装）+ 首页指数卡片更清爽 + 市值逗号", "🔄 トレーディングルームの実写ルナが360°回転（スーツ）+ ホーム指数カード整理 + 時価総額のカンマ"], "it": [["트레이딩룸의 정장 루나가 이제 카메라를 도는 각도에 맞춰 16방향 360° 턴테이블로 자연스럽게 보여요. 뒤에서 보면 뒷모습, 옆에서 보면 옆모습까지 실제 사진처럼 이어집니다(산타 기간에는 기존 산타 루나 그대로). 홈 글로벌 마켓 아래에 길게 붙어 있던 원/달러 기준 안내는 지수 카드에서 빼고 원/달러 상세 화면 안으로 옮겼어요. 1~5분 늦다는 '지연' 배지도 10분 이상 크게 늦을 때만 보이도록 정리했고, 시가총액 숫자에도 천 단위 콤마(1,075조 1,306억)를 넣었어요.", "Luna in her suit in the trading room now shows a smooth 16-direction 360° turntable as you move the camera around her — back view from behind and side view from the side, just like real photos (during the Santa period she stays in her Santa look). The long USD/KRW basis note under the Home global market grid has been removed from the index cards and tucked into the USD/KRW detail screen. Delay badges now appear only when a quote is 10 minutes or more behind, and market cap figures get thousands commas (1,075조 1,306억).", "交易室中穿着正装的露娜现在会随着镜头角度以 16 个方向的 360° 转台自然呈现，从后面看是背影，从侧面看是侧影，像真实照片一样连贯（圣诞期间仍显示圣诞造型）。首页全球市场网格下方长长的美元/韩元基准说明已从指数卡片中移出，放进美元/韩元详情页；“延迟”徽章只在落后 10 分钟以上时才显示；市值数字也加上千位逗号（1,075조 1,306억）。", "トレーディングルームのスーツ姿のルナが、カメラの角度に合わせて16方向の360°ターンテーブルで自然に回って見えるようになりました。後ろから見れば後ろ姿、横から見れば横顔まで実写写真のように続きます（サンタ期間は従来のサンタ姿のまま）。ホームのグローバルマーケット下に長く付いていたドル/ウォン基準の案内は指数カードから外し、ドル/ウォンの詳細画面に移しました。「遅延」バッジも10分以上大きく遅れたときだけ表示するように整理し、時価総額の数字にも桁区切りのカンマ（1,075조 1,306억）を入れました。"]]},
     {"ver": "v4.12.64", "date": "2026.12.24", "t": ["📑 종목 상세 4탭 + 핵심 요약 카드(52주 위치·PER·PBR·배당 계산) + 용어 ⓘ + 반도체 현물가 차트 수정", "📑 Stock detail in 4 tabs + key summary card (52-week gauge, PER, PBR, dividend math) + ⓘ term tips + DRAM spot chart fix", "📑 个股详情 4 个标签页 + 核心摘要卡（52周位置·PER·PBR·股息计算）+ 术语 ⓘ + 半导体现货价图表修正", "📑 銘柄詳細を4タブ化 + 重要サマリーカード（52週位置・PER・PBR・配当計算）+ 用語 ⓘ + 半導体スポット価格チャート修正"], "it": [["종목을 누르면 이제 상단에 핵심 요약 카드가 먼저 보여요. 52주 최저~최고 사이에서 지금 주가가 어디쯤인지 막대 게이지와 '52주 중 하위 27%' 같은 표시로 한눈에 알려 주고, 시가총액·PER·추정PER·PBR·EPS·BPS·배당수익률·주당배당금 같은 숫자를 2열 표로 가지런히 정리했어요. 그 아래에는 목표주가까지 남은 여력과 '100만 원 투자 시 연 배당 약 3만 2,700원' 같은 쉬운 계산도 함께 보여 줘요. 미국 주식은 배당일·배당락일까지 표시해요. PER·PBR·배당락일·외인소진율처럼 어려운 말 옆의 ⓘ를 누르면 그 종목의 실제 숫자로 뜻을 풀어서 알려 줘요. 상세 화면은 차트 | AI 분석 | 수급·공매도 | 기업·재무 4개 탭으로 나뉘고, 미국 주식은 수급 탭 없이 3개 탭만 보여 줘요. 반도체 현물가 차트에서는 현재가가 오른쪽 점 옆에 붙어 있고, 기간 고점·저점과 고점 대비 하락률도 함께 표시돼요. 원/달러 1분봉 차트에서 15분마다 하늘로 솟던 유령 꼬리(1,336.79)도 없앴고, 전체화면 차트 헤더에 겹쳐 있던 카메라 버튼도 정리했어요.", "Opening a stock now shows a key summary card right at the top. A bar gauge and a label such as 'lower 27% of its 52-week range' tell you at a glance where the price sits between the 52-week low and high, and market cap, PER, forward PER, PBR, EPS, BPS, dividend yield and dividend per share are laid out in a clean two-column table. Below that you get plain-language math like how far the price is from the analysts' target and 'about 32,700 won a year in dividends on a 1 million won investment'. US stocks also show the dividend and ex-dividend dates. Tap the ⓘ next to terms like PER, PBR, ex-dividend date or foreign ownership and it explains them using that stock's own numbers. The detail screen is now split into four tabs — Chart, AI Analysis, Flow & Shorts, and Company & Financials — and US stocks show three tabs, without Flow & Shorts. In the DRAM spot price chart the current price now sits right beside the dot, with the period high and low and the drop from the high also marked. Phantom wicks that shot up to 1,336.79 every 15 minutes on the USD/KRW 1-minute chart are gone, and the overlapping camera button in the full-screen chart header is cleaned up.", "点开个股后，顶部会先显示一张核心摘要卡。条形刻度与“52周区间下位 27%”这样的标记让你一眼看出当前股价在 52 周最低与最高之间处于什么位置，市值、PER、预估PER、PBR、EPS、BPS、股息率、每股股息等数字整齐排列成两列表格。下方还用“目标价还有多少空间”“投入 100 万韩元年股息约 3.27 万韩元”这样好懂的方式计算给你看，美股还会显示派息日与除息日。点按 PER、PBR、除息日、外资持股比例等难懂术语旁的 ⓘ，就会用这只股票的实际数字为你解释。详情页分为图表、AI 分析、供需·卖空、企业与财务四个标签页，美股只显示三个标签页（不含供需·卖空）。半导体现货价图表中，现价已紧贴右侧圆点，并标出区间最高、最低以及较高点的跌幅。美元/韩元 1 分钟图每 15 分钟出现的幽灵影线（1,336.79）也已消除，全屏图表页头重叠的相机按钮也已整理。", "銘柄を開くと、上部に重要サマリーカードが先に表示されるようになりました。52週の最安値〜最高値の中で今の株価がどこにいるのかをバーゲージと「52週中 下位27%」のような表示でひと目で分かるようにし、時価総額・PER・予想PER・PBR・EPS・BPS・配当利回り・1株配当などを2列の表にきれいにまとめました。その下には目標株価までの余力や「100万ウォン投資で年間配当 約3万2700ウォン」といった分かりやすい計算も表示します。米国株は配当日・配当落ち日まで表示します。PER・PBR・配当落ち日・外国人持株比率のような難しい言葉の横にある ⓘ を押すと、その銘柄の実際の数字で意味を説明します。詳細画面はチャート｜AI分析｜需給・空売り｜企業・財務の4タブに分かれ、米国株は需給タブなしの3タブです。半導体スポット価格チャートでは現在値が右の点のすぐ横に付き、期間の高値・安値と高値からの下落率も表示されます。ドル/ウォン1分足で15分ごとに跳ね上がっていた幽霊ヒゲ（1,336.79）も解消し、全画面チャートヘッダーに重なっていたカメラボタンも整理しました。"]]},
     {"ver": "v4.12.63", "date": "2026.12.24", "t": ["🤖 '종목 AI 분석' 이름 복구 · 공매도 현황 내장 · 미국 주식 프리마켓 실시간 · 휴장일 표시", "🤖 'Stock AI Analysis' is back · short-sale info built in · live US pre-market quotes · holiday labels", "🤖 恢复“个股 AI 分析”名称 · 内置卖空现况 · 美股盘前实时行情 · 休市日标注", "🤖 「銘柄AI分析」の名前を復活・空売り状況を内蔵・米国株プレマーケットをリアルタイム表示・休場日表記"], "it": [["종목 상세의 '종목 AI 분석' 이름을 되돌리고, 따로 있던 '왜 움직였나'는 없앴어요. 대신 공매도 현황(당일 비중·거래량·거래대금, 공매도 평단과 현재가 비교, 최근 10거래일 평균과 전일 대비 변화)을 종목 AI 분석 안에 합쳐 화면 카드와 공유 이미지 모두에서 볼 수 있어요. 공유 이미지 제목에는 종목 이름과 코드(예: 삼성전자 (005930))와 현재가·등락률이 크게 들어가고, 내용이 없을 때 비어 있던 '주의할 점' 제목은 보이지 않게 했어요. 삼성전자에 붙던 '제습기'처럼 작은 테마는 걸러냈어요. 미국 주식은 프리마켓·애프터 시간에도 실제 거래 가격으로 보여 주고, 성탄절·연말·신정처럼 쉬는 날에는 '휴장'으로 정확히 표시해요. 선물·원자재 탭의 오래된 출처 안내도 실제 기준으로 다듬었어요.", "The 'Stock AI Analysis' title is back on the stock detail screen, and the separate 'Why it moved' line is gone. Instead, short-sale info — daily short ratio, volume and value, the average short price compared with the current price, the 10-day average and the change from the prior day — is now built into Stock AI Analysis, both on screen and in the share image. The share image headline shows the stock name and code (for example Samsung Electronics (005930)) with the price and change in large type, empty 'Points to watch' headings no longer appear, and tiny themes attached to large stocks are filtered out. US stocks now show real trades during pre-market and after-hours, and holidays such as Christmas, year-end and New Year's Day are labeled as closed. Outdated source notes on the futures and commodities tabs were corrected too.", "个股详情页恢复了“个股 AI 分析”的名称，并移除了单独的“为什么波动”。卖空现况（当日卖空比重、成交量与成交额，卖空均价与现价对比，最近10个交易日平均值及较前一日变化）已并入个股 AI 分析，屏幕卡片和分享图片中都能看到。分享图片标题用大字显示股票名称与代码（如三星电子 (005930)）及现价、涨跌幅；没有内容时不再显示空的“注意事项”标题，并过滤掉了大型股上附带的细小主题。美股在盘前和盘后时段也显示真实成交价格，圣诞节、年末、元旦等休市日会准确标注为“休市”。期货和大宗商品标签上过时的来源说明也已修正。", "銘柄詳細画面の「銘柄AI分析」の名前を復活させ、別れていた「なぜ動いたか」は削除しました。代わりに空売り状況（当日の空売り比率・出来高・売買代金、空売り平均価格と現在値の比較、直近10取引日の平均と前日比の変化）を銘柄AI分析の中に統合し、画面カードと共有画像の両方で見られます。共有画像の見出しには銘柄名とコード（例：サムスン電子 (005930)）と現在値・騰落率を大きく入れ、内容がないときに空いていた「注意点」の見出しは表示しないようにしました。サムスン電子に付いていた「除湿機」のような小さなテーマは除外しています。米国株はプレマーケット・アフターアワーズでも実際の取引価格で表示し、クリスマス・年末・元日などの休場日は「休場」と正しく表示します。先物・商品タブの古い出典注記も実際の基準に合わせて整理しました。"]]},
@@ -6913,6 +6916,15 @@ window.__ML_SVG = function (name, cls, size) {
     { ver: "v4.11.4", date: "2026.12.20", t: ["🎉 marketlive.kr 정식 오픈", "🎉 marketlive.kr is now open", "🎉 marketlive.kr 正式上线", "🎉 marketlive.kr 正式オープン"], it: [
       ["공식 주소 https://marketlive.kr 로 정식 오픈했어요. 3D 기도성전·법당·한강 공간과 한국어·영어·중국어·일본어 4개국어를 지원해요.", "We officially opened at https://marketlive.kr — with 3D Chapel, Temple and Han River rooms, in Korean, English, Chinese and Japanese.", "正式启用官方网址 https://marketlive.kr 。设有 3D 祈祷圣殿·佛堂·汉江场景，支持韩语·英语·中文·日语四种语言。", "公式アドレス https://marketlive.kr で正式オープンしました。3D 祈祷聖殿・仏堂・漢江の空間と、韓国語・英語・中国語・日本語の4言語に対応しています。"],
     ] },
+  ];
+  /* v4.12.66 · 📢 공지사항 — 상단 🔔 알림 패널에는 패치노트 대신 이 짧은 운영 공지만 보여 준다(패치노트는 설정 › 공지사항·패치노트 그대로). */
+  const ANNOUNCE = [
+    { date: '2026.12.25', t: ['🔧 실시간 서버 업그레이드 안내', '🔧 Live server upgrade', '🔧 实时服务器升级通知', '🔧 リアルタイムサーバーアップグレードのお知らせ'],
+      b: ['이용자 증가로 실시간 서버를 업그레이드하고 있어요. 잠시 불안정할 수 있어요.', 'The live server is being upgraded as traffic grows. Things may be briefly unstable.', '因用户增加，正在升级实时服务器，可能短暂不稳定。', '利用者増加に伴いリアルタイムサーバーをアップグレード中です。しばらく不安定な場合があります。'] },
+    { date: '2026.12.25', t: ['🎄 크리스마스 휴장 안내', '🎄 Christmas holiday', '🎄 圣诞休市通知', '🎄 クリスマス休場のお知らせ'],
+      b: ['12/25(금) 한국·미국 증시가 휴장해요. 12/28(월)부터 정상 운영해요.', 'Korean and US markets are closed on Fri, Dec 25. Normal trading resumes Mon, Dec 28.', '12/25(周五)韩美股市休市，12/28(周一)恢复交易。', '12/25(金)は韓国・米国株式が休場です。12/28(月)から通常どおりです。'] },
+    { date: '2026.12.25', t: ['⏰ 연말·신정 휴장 안내', '⏰ Year-end & New Year holidays', '⏰ 岁末·新年休市通知', '⏰ 年末・元日の休場のお知らせ'],
+      b: ['12/31(목) 국내 증시 휴장 · 1/1(금) 한국·미국 증시 휴장이에요.', 'Korean market closed Thu, Dec 31; Korean and US markets closed Fri, Jan 1.', '12/31(周四)韩国股市休市，1/1(周五)韩美股市休市。', '12/31(木)韓国株式休場・1/1(金)韓国・米国株式休場です。'] },
   ];
   function noticeReadVer() { try { return localStorage.getItem(NOTICE_LS) || ''; } catch (_) { return ''; } }
   function noticeUnread() { return noticeReadVer() !== NOTICE_LATEST; }
@@ -17512,7 +17524,11 @@ window.__ML_SVG = function (name, cls, size) {
          근접 배지(‘말 걸기’, 2.62)가 보일 때는 이름표를 숨겨 캐릭터 닉네임·버튼과 겹치지 않게 한다 */
       const poiOn = (function () { try { return poi && poi.active === 'luna'; } catch (_) { return false; } })();
       const lx = isNum(LST.x) ? LST.x : LUNA.x, lz = isNum(LST.z) ? LST.z : LUNA.z;
-      const tp = view.project(lx, (isNum(LST.headY) ? LST.headY + 0.04 : 2.04), lz);
+      /* v4.12.66 · 정장 360° 루나 이름표 위치 — 생활 루틴(산타)이 쉬는 정장 모드에서는 LU.headY 가 없거나 옛 포즈 값(tv 2.03 등)이라
+         이름표가 가슴·어깨에떴다. 정장 대기 자세의 머리끝(월드 y 2.56) 위로 고정한다. */
+      const lunaSuitNow = !!(luna && luna.outfit === 'suit');
+      const lunaHeadTop = lunaSuitNow ? 2.62 : (isNum(LST.headY) ? LST.headY + 0.04 : 2.76);
+      const tp = view.project(lx, lunaHeadTop, lz);
       if (lunaTagEl) {
         if (tp && tp.visible && !poiOn) {
           /* 무대 좌우 밖으로 잘리지 않게 살짝 클램프 */
@@ -17533,7 +17549,7 @@ window.__ML_SVG = function (name, cls, size) {
           lunaTagEl.style.transform = 'translate3d(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px,0) translate(-50%,-100%)';
         } else lunaTagEl.style.visibility = 'hidden';
       }
-      const lbp = view.project(lx, (isNum(LST.headY) ? LST.headY + 0.30 : 2.62), lz);
+      const lbp = view.project(lx, (lunaSuitNow ? 2.94 : (isNum(LST.headY) ? LST.headY + 0.30 : 2.98)), lz);
       const showBub = !!(LST.bub && S.time < LST.bubUntil);
       const cardOn = !!(LST.card && S.time >= LST.cardAt && S.time < LST.cardUntil);
       if (lunaBubEl) {
@@ -27195,13 +27211,15 @@ window.__ML_SVG = function (name, cls, size) {
   const INBOX_LS = 'alertInbox';
   const INBOX_MAX = 40;
   function inboxList() {
-    try { const a = JSON.parse(localStorage.getItem(INBOX_LS) || '[]'); return Array.isArray(a) ? a : []; } catch (_) { return []; }
+    try { const a = JSON.parse(localStorage.getItem(INBOX_LS) || '[]'); return Array.isArray(a) ? a.filter((x) => x && x.kind === 'hot') : []; } catch (_) { return []; }
   }
   function inboxSave(a) { try { localStorage.setItem(INBOX_LS, JSON.stringify((a || []).slice(0, INBOX_MAX))); } catch (_) {} }
   function inboxUnread() { let n = 0; const a = inboxList(); for (let i = 0; i < a.length; i++) if (!a[i].read) n++; return n; }
   function inboxAdd(item) {
     if (!item) return null;
-    const it = { id: 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), at: Date.now(), kind: item.kind || 'macro', title: String(item.title || '').slice(0, 120), body: String(item.body || '').slice(0, 240), link: String(item.link || ''), read: false };
+    /* v4.12.66 · 🔔 알림 패널 = 공지사항 + 속보만. 일반 거시 기사·기타 알림은 알림함에 넣지 않는다(OS 알림·토스트는 그대로). */
+    if ((item.kind || '') !== 'hot') return null;
+    const it = { id: 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), at: Date.now(), kind: 'hot', title: String(item.title || '').slice(0, 120), body: String(item.body || '').slice(0, 240), link: String(item.link || ''), read: false };
     const a = inboxList();
     if (a[0] && a[0].title === it.title && a[0].body === it.body) return a[0];   /* 같은 알림 중복 저장 0 */
     a.unshift(it); inboxSave(a);
@@ -27641,30 +27659,28 @@ window.__ML_SVG = function (name, cls, size) {
       ['brief', 'alA5', 'alA5d'],
     ];
     const li = LI();
-    /* v4.12.23 · 🔔 알림 패널 맨 위 '중요 알림' — 다이어트된 핵심 공지를 바로 보고 탭하면 전체 공지사항이 열린다 */
+    /* v4.12.66 · 🔔 알림 패널 맨 위 '공지사항' — 패치노트(긴 변경 이력)는 빼고 짧은 운영 공지만. 전체 패치노트는 설정 › 공지사항·패치노트. */
     const noticeColHtml = () => {
-      const rows = NOTICES.slice(0, 5).map((n, i) =>
-        '<button type="button" class="w480-al-nrow" data-alnotice="' + i + '">' +
+      const rowsA = ANNOUNCE.slice(0, 4).map((n, i) =>
+        '<div class="w480-al-nrow">' +
           '<span class="w480-al-ndate">' + esc(n.date) + '</span>' +
           '<span class="w480-al-ntx"><b>' + esc(n.t[li] || n.t[0]) + '</b>' +
-            (n.it && n.it[0] ? '<small>' + esc(n.it[0][li] || n.it[0][0]) + '</small>' : '') + '</span>' +
-          (i === 0 && noticeUnread() ? '<em class="w480-al-nnew">' + esc(T('noticeNew')) + '</em>' : '') +
-        '</button>').join('');
+            (n.b && n.b[0] ? '<small>' + esc(n.b[li] || n.b[0]) + '</small>' : '') + '</span>' +
+        '</div>').join('');
       return '<div class="w480-al-notice" id="alertNoticeBox">' +
-        '<div class="w480-al-nh"><b>📢 ' + esc(T('alNoticeTitle') || '중요 알림') + '</b><button type="button" class="w480-al-nmore" data-alnotice="all">' + esc(T('noticeRow') || '공지사항') + ' ›</button></div>' +
-        '<div class="w480-al-nlist">' + rows + '</div>' +
+        '<div class="w480-al-nh"><b>📢 ' + esc(T('alNoticeTitle') || '공지사항') + '</b><button type="button" class="w480-al-nmore" data-alnotice="all">' + esc(T('noticeRow') || '공지사항·패치노트') + ' ›</button></div>' +
+        '<div class="w480-al-nlist">' + rowsA + '</div>' +
         '</div>';
     };
-    /* v4.12.35 · 🔔 받은 알림(알림함) — 일반 거시·종목 기사도 여기에 조용히 저장된다 */
+    /* v4.12.66 · 🔔 속보함 — 속보(kind 'hot')만 보여 주고, 누르면 기사 상세가 열린다(이전에는 클릭 핸들러가 없어 먹통이었다) */
     const inboxColHtml = () => {
       const arr = inboxList();
-      const rows = arr.length ? arr.slice(0, 20).map((n) => {
+      const rows = arr.length ? arr.slice(0, 20).map((n, i) => {
         const t = new Date(n.at || Date.now());
         const hm = (t.getMonth() + 1) + '.' + t.getDate() + ' ' + String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0');
-        const kk = n.kind === 'hot' ? ['inboxKindHot', 'hot'] : (n.kind === 'macro' ? ['inboxKindMacro', ''] : ['inboxKindAlert', '']);
-        return '<li class="w480-al-irow' + (n.kind === 'hot' ? ' hot' : '') + '"><span class="w480-al-ik ' + kk[1] + '">' + esc(T(kk[0])) + '</span><div class="w480-al-itx"><b>' + esc(n.title || '') + '</b>' + (n.body ? '<small>' + esc(n.body) + '</small>' : '') + '</div><i class="w480-al-iat">' + esc(hm) + '</i></li>';
-      }).join('') : '<li class="w480-empty">' + esc(T('inboxEmpty')) + '</li>';
-      return '<div class="w480-al-inbox" id="alertInboxBox"><div class="w480-al-nh"><b>' + esc(T('inboxTtl')) + ' <i class="w480-al-icnt">' + arr.length + '</i></b>' + (arr.length ? '<button type="button" class="w480-al-inclear">' + esc(T('inboxClear')) + '</button>' : '') + '</div><ul class="w480-al-ilist">' + rows + '</ul></div>';
+        return '<li class="w480-al-irow hot" data-inboxi="' + i + '" role="button" tabindex="0"><span class="w480-al-ik hot">' + esc(T('inboxKindHot')) + '</span><div class="w480-al-itx"><b>' + esc(n.title || '') + '</b>' + (n.body ? '<small>' + esc(n.body) + '</small>' : '') + '</div><i class="w480-al-iat">' + esc(hm) + '</i></li>';
+      }).join('') : '<li class="w480-empty">' + esc(T('inboxHotEmpty')) + '</li>';
+      return '<div class="w480-al-inbox" id="alertInboxBox"><div class="w480-al-nh"><b>' + esc(T('inboxHotTtl')) + ' <i class="w480-al-icnt">' + arr.length + '</i></b>' + (arr.length ? '<button type="button" class="w480-al-inclear">' + esc(T('inboxClear')) + '</button>' : '') + '</div><ul class="w480-al-ilist">' + rows + '</ul></div>';
     };
     const body = `
       <div class="w480-alset">
@@ -27711,13 +27727,44 @@ window.__ML_SVG = function (name, cls, size) {
     m.el.classList.add('w480-alset-wrap');
     const root = m.el.querySelector('.w480-alset');
     try { inboxMarkAllRead(); } catch (_) {}
-    const iclr = root.querySelector('.w480-al-inclear');
-    if (iclr) iclr.addEventListener('click', () => { inboxSave([]); const box = root.querySelector('#alertInboxBox'); if (box) box.outerHTML = inboxColHtml(); try { noticeSyncDots(); } catch (_) {} });
-    /* v4.12.23 · 중요 알림 항목을 누르면 전체 공지사항 모달로 전환 */
-    root.querySelectorAll('[data-alnotice]').forEach((b) => b.addEventListener('click', () => {
-      m.close();
-      try { openNoticeModal(); } catch (_) {}
-    }));
+    /* v4.12.66 · 🔔 패널 — 속보 줄을 누르면 앱 내부 기사 상세(openNewsArticle)를 열고, '전체 공지'만 공지사항·패치노트 모달로 */
+    const openInboxHot = (el) => {
+      const arr = inboxList();
+      const n = arr[+el.getAttribute('data-inboxi')];
+      if (!n) return;
+      const link = String(n.link || '');
+      try { n.read = true; inboxSave(arr); } catch (_) {}
+      try { m.close(); } catch (_) {}
+      if (!/^https?:\/\//.test(link)) { if (link) try { window.open(link, '_blank', 'noopener'); } catch (_) {} return; }
+      try {
+        const parts = String(n.body || '').split(' · ');
+        const src = parts.length > 1 ? parts[parts.length - 1] : '';
+        const title = parts.length > 1 ? parts.slice(0, -1).join(' · ') : String(n.body || n.title || '');
+        const OP = (typeof window.openNewsArticle === 'function') ? window.openNewsArticle : null;
+        if (OP) OP(link, { link: link, title: title, src: src, ts: n.at || Date.now(), cat: 'kr', desc: '' });
+        else window.open(link, '_blank', 'noopener');
+      } catch (_) { try { window.open(link, '_blank', 'noopener'); } catch (__) {} }
+      try { noticeSyncDots(); } catch (_) {}
+    };
+    root.addEventListener('click', (e) => {
+      const t = e.target && e.target.closest ? e.target : (e.target && e.target.parentElement);
+      if (!t || !t.closest) return;
+      const more = t.closest('[data-alnotice="all"]');
+      if (more) { try { m.close(); } catch (_) {} try { openNoticeModal(); } catch (_) {} return; }
+      const hot = t.closest('[data-inboxi]');
+      if (hot) { openInboxHot(hot); return; }
+      if (t.closest('.w480-al-inclear')) {
+        inboxSave([]);
+        const box = root.querySelector('#alertInboxBox');
+        if (box) box.innerHTML = '<div class="w480-al-nh"><b>' + esc(T('inboxHotTtl')) + ' <i class="w480-al-icnt">0</i></b></div><ul class="w480-al-ilist"><li class="w480-empty">' + esc(T('inboxHotEmpty')) + '</li></ul>';
+        try { noticeSyncDots(); } catch (_) {}
+      }
+    });
+    root.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const hot = e.target && e.target.closest ? e.target.closest('[data-inboxi]') : null;
+      if (hot) { e.preventDefault(); openInboxHot(hot); }
+    });
     const pstat = root.querySelector('.w480-al-pstat');
 
     function paintPerm() {

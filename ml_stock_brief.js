@@ -103,12 +103,25 @@
         est: est ? valOf(r, est.key) : NaN
       };
     });
+    /* v4.12.66 · P0-2 — 최근 확정 분기 추이(최대 5개) + 예상 1개 — 공유 카드가 빈 판이 되지 않게 채우는 재료 */
+    var tRow = rowOf(fin, '매출액');
+    var pRow = rowOf(fin, '영업이익') || rowOf(fin, 'EBIT') || rowOf(fin, '당기순이익');
+    var trend = [];
+    if (tRow) {
+      lc.actual.slice(-5).forEach(function (c) {
+        var v = valOf(tRow, c.key);
+        if (isNum(v)) trend.push({ title: c.title, rev: v, profit: pRow ? valOf(pRow, c.key) : NaN, est: false });
+      });
+      var e0 = lc.est[0];
+      if (e0) { var ev = valOf(tRow, e0.key); if (isNum(ev)) trend.push({ title: e0.title, rev: ev, profit: pRow ? valOf(pRow, e0.key) : NaN, est: true }); }
+    }
     return {
       lastCol: last, prevCol: prev, estCol: est,
       actual: lc.actual[lc.actual.length - 1] ? lc.actual[lc.actual.length - 1].key : '',
       prevKey: lc.actual[lc.actual.length - 2] ? lc.actual[lc.actual.length - 2].key : '',
       estKey: est ? est.key : '',
-      picks: picks, market: fin.market, unit: fin.unit, cols: fin.cols
+      picks: picks, market: fin.market, unit: fin.unit, cols: fin.cols,
+      trend: trend, profitKey: pRow ? pRow.title : ''
     };
   }
   /* 같은 분기 전년 대비(YoY)를 찾는다 — KR 분기는 6분기(전년 동기 포함)가 온다 */
@@ -402,6 +415,8 @@
       financials.quarter = pickFin(company.quarter);
       var qEst = financials.quarter && financials.quarter.estCol ? financials.quarter : (financials.annual && financials.annual.estCol ? financials.annual : null);
       financials.estimate = qEst;
+      /* v4.12.66 · P1-17 — 컨센서스 (E) 가 분기 추정인지 연간 추정인지 명시(217.9조(분기) vs 718.5조(연간) 혼동 방지) */
+      financials.estKind = (financials.quarter && financials.quarter.estCol) ? '분기' : '연간';
       financials.quarterYoY = quarterYoY(company.quarter);
       financials.hasAny = !!(financials.annual || financials.quarter);
     }
@@ -670,7 +685,7 @@
         html += renderFinBlock('최근 연간 실적' + (f.annual.lastCol ? ' · ' + f.annual.lastCol.title : ''), f.annual.lastCol, f.annual.picks, f.market, false);
       }
       if (f.estimate && f.estimate.estCol) {
-        html += renderFinBlock('컨센서스 ' + f.estimate.estCol.title, null, f.estimate.picks, f.market, true);
+        html += renderFinBlock('컨센서스 (' + (f.estKind || '분기') + ' E) ' + f.estimate.estCol.title, null, f.estimate.picks, f.market, true);
       }
       html += '</div>';
       html += '<p class="mlbr-note">실적 = 확정 공시 · <b>(E) 예상</b> = 증권사 컨센서스(FnGuide 등), 변동 가능 · 단위 ' + esc(f.market === 'us' ? 'USD' : '억원') + '</p>';
@@ -785,7 +800,7 @@
     if (m.financials.hasAny) {
       var f = m.financials, bits = [];
       if (f.quarter && f.quarter.picks['매출액']) bits.push('최근 분기 매출 ' + fmtFinAmt(f.quarter.picks['매출액'].last, f.market) + ' / 영업이익 ' + fmtFinAmt(f.quarter.picks['영업이익'] ? f.quarter.picks['영업이익'].last : NaN, f.market));
-      if (f.estimate && f.estimate.estCol) bits.push(f.estimate.estCol.title + '(E) 예상 영업이익 ' + fmtFinAmt(f.estimate.picks['영업이익'] ? f.estimate.picks['영업이익'].est : NaN, f.market));
+      if (f.estimate && f.estimate.estCol) bits.push(f.estimate.estCol.title + '(' + (f.estKind || '분기') + ' E) 예상 영업이익 ' + fmtFinAmt(f.estimate.picks['영업이익'] ? f.estimate.picks['영업이익'].est : NaN, f.market));
       L.push('📊 ' + bits.join(' · '));
     }
     if (m.flow) L.push('🧲 외국인 ' + fmtEok(m.flow.f) + ' · 기관 ' + fmtEok(m.flow.o) + ' · 개인 ' + fmtEok(m.flow.p));
@@ -849,22 +864,46 @@
       price: priceTxt(m) + (isNum(m.pc) ? '  ' + (m.pc > 0 ? '▲ ' : m.pc < 0 ? '▼ ' : '') + fmtPct(m.pc) : ''),
       due: m.basisTxt + ' 기준 · 시세 지연 가능 · 투자 권유 아님',
       foot1: 'marketlive.kr', foot2: '🔍 구글·다음에서 "마켓라이브" 검색',
-      tiles: [], fin: [], flow: [], pros: [], risks: [], short: null
+      tiles: [], fin: [], flow: [], pros: [], risks: [], short: null, w52: null, target: null, trend: [], profitKey: '', finUnit: '', usFill: false
     };
     if (isNum(m.metrics.per)) L.tiles.push(['PER', m.metrics.per.toFixed(2) + '배']);
     if (isNum(m.metrics.pbr)) L.tiles.push(['PBR', m.metrics.pbr.toFixed(2) + '배']);
     if (m.consensus && isNum(m.consensus.targetMean)) L.tiles.push(['목표주가', m.consensus.currency === 'USD' ? fmtUsd(m.consensus.targetMean) : fmtKrw(m.consensus.targetMean)]);
     if (m.consensus && isNum(m.consensus.recommMean)) L.tiles.push(['투자의견', m.consensus.recommMean.toFixed(2) + '/5']);
+    /* v4.12.66 · P0-2 — 미국 주식(AI 공유 카드가 60% 빈 판이던 NVDA·TSLA)은 시총·52주 위치·배당까지 타일로 채운다 */
+    L.usFill = (m.market === 'us');
+    if (L.usFill) {
+      if (m.metrics.marketCap) L.tiles.push(['시가총액', String(m.metrics.marketCap)]);
+      if (isNum(m.metrics.w52h) && isNum(m.metrics.w52l) && isNum(m.price) && m.metrics.w52h > m.metrics.w52l) {
+        var posU = Math.max(0, Math.min(100, (m.price - m.metrics.w52l) / (m.metrics.w52h - m.metrics.w52l) * 100));
+        L.tiles.push(['52주 위치', Math.round(posU) + '%']);
+      }
+      if (isNum(m.metrics.divy)) L.tiles.push(['배당수익률', m.metrics.divy.toFixed(2) + '%']);
+    }
+    if (isNum(m.metrics.w52h) && isNum(m.metrics.w52l) && isNum(m.price) && m.metrics.w52h > m.metrics.w52l) {
+      L.w52 = { hi: m.metrics.w52h, lo: m.metrics.w52l, cur: m.price };
+    }
+    if (m.consensus && isNum(m.consensus.targetMean) && isNum(m.price)) {
+      L.target = { t: m.consensus.targetMean, cur: m.price, up: pctChange(m.consensus.targetMean, m.price), ccy: m.consensus.currency };
+    }
+    if (m.financials && m.financials.quarter) {
+      L.trend = m.financials.quarter.trend || [];
+      L.profitKey = m.financials.quarter.profitKey || '';
+      L.finUnit = m.financials.quarter.unit || '';
+    }
     if (m.financials.hasAny) {
       var f = m.financials;
       if (f.quarter && f.quarter.lastCol) {
-        ['매출액', '영업이익'].forEach(function (t) {
-          if (f.quarter.picks[t]) L.fin.push(['분기 ' + t + ' (' + f.quarter.lastCol.title + ')', fmtFinAmt(f.quarter.picks[t].last, f.market)]);
+        var qKeys = (f.quarter.picks['영업이익'] ? ['매출액', '영업이익'] : ['매출액', '당기순이익']);
+        qKeys.forEach(function (t) {
+          if (f.quarter.picks[t] && isNum(f.quarter.picks[t].last)) L.fin.push(['분기 ' + t + ' (' + f.quarter.lastCol.title + ')', fmtFinAmt(f.quarter.picks[t].last, f.market)]);
         });
       }
       if (f.estimate && f.estimate.estCol) {
-        ['매출액', '영업이익'].forEach(function (t) {
-          if (f.estimate.picks[t] && isNum(f.estimate.picks[t].est)) L.fin.push(['(E) ' + f.estimate.estCol.title + ' ' + t, fmtFinAmt(f.estimate.picks[t].est, f.market)]);
+        var ek = '(' + (f.estKind || '분기') + ' E) ';
+        var estKeys = (f.estimate.picks['영업이익'] ? ['매출액', '영업이익'] : ['매출액', '당기순이익']);
+        estKeys.forEach(function (t) {
+          if (f.estimate.picks[t] && isNum(f.estimate.picks[t].est)) L.fin.push([ek + f.estimate.estCol.title + ' ' + t, fmtFinAmt(f.estimate.picks[t].est, f.market)]);
         });
       }
     }
@@ -921,7 +960,7 @@
     var y = 262, tw = (innerW - 14) / 2;
     /* 지표 타일 (2×2) */
     if (L.tiles.length) {
-      var th = 70, tn = Math.min(4, L.tiles.length), trows = Math.ceil(tn / 2);
+      var th = 70, tn = Math.min(L.usFill ? 6 : 4, L.tiles.length), trows = Math.ceil(tn / 2);
       for (var i = 0; i < tn; i++) {
         var tx = x0 + (i % 2) * (tw + 14), yy = y + Math.floor(i / 2) * (th + 8);
         g.fillStyle = 'rgba(255,255,255,.05)'; roundRect(g, tx, yy, tw, th, 16); g.fill();
@@ -1037,6 +1076,55 @@
       g.fillStyle = '#7b8799'; g.font = '650 18px ' + FONT; g.fillText('확인된 수치에서 뚜렷한 신호를 찾지 못했어요.', x0, py); py += 27;
     }
 
+    /* ── v4.12.66 · P0-2 · 남는 공간 채우기 — 52주 가격 범위 · 목표주가 · 최근 분기 실적 추이 (팩트가 적은 카드) ── */
+    var absPx = function (v) { return m.market === 'us' ? fmtUsd(v) : fmtKrw(v); };
+    if (py <= 1060 && (L.w52 || L.target)) {
+      g.strokeStyle = 'rgba(255,255,255,.09)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x0, py + 4); g.lineTo(x1, py + 4); g.stroke();
+      g.textAlign = 'left'; g.fillStyle = '#eef2f9'; g.font = '850 21px ' + FONT;
+      g.fillText('📈 52주 가격 범위' + (L.target ? ' · 목표주가' : ''), x0, py + 32);
+      var fby = py + 64;
+      if (L.w52) {
+        var fpos = Math.max(0, Math.min(1, (L.w52.cur - L.w52.lo) / (L.w52.hi - L.w52.lo)));
+        g.fillStyle = 'rgba(255,255,255,.08)'; roundRect(g, x0, fby, innerW, 12, 6); g.fill();
+        var fgrd = g.createLinearGradient(x0, 0, x0 + innerW, 0); fgrd.addColorStop(0, '#3d8bff'); fgrd.addColorStop(1, '#f6465d');
+        g.fillStyle = fgrd; roundRect(g, x0, fby, Math.max(14, innerW * (0.03 + fpos * 0.97)), 12, 6); g.fill();
+        g.fillStyle = '#ffffff'; g.beginPath(); g.arc(x0 + innerW * fpos, fby + 6, 12, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#0c1630'; g.beginPath(); g.arc(x0 + innerW * fpos, fby + 6, 5.5, 0, Math.PI * 2); g.fill();
+        g.textAlign = 'left'; g.fillStyle = '#93a0b8'; g.font = '700 17px ' + FONT; g.fillText('저 ' + absPx(L.w52.lo), x0, fby + 36);
+        g.textAlign = 'right'; g.fillText('고 ' + absPx(L.w52.hi), x1, fby + 36);
+        g.textAlign = 'center'; g.fillStyle = '#ffe7b0'; g.font = '800 17px ' + FONT;
+        g.fillText('현재 ' + absPx(L.w52.cur) + ' · 52주 위치 ' + Math.round(fpos * 100) + '%', x0 + innerW * 0.5, fby + 36);
+        fby += 54;
+      }
+      if (L.target) {
+        var tup = L.target.up;
+        g.textAlign = 'left'; g.fillStyle = '#93a0b8'; g.font = '700 18px ' + FONT;
+        g.fillText('증권사 목표주가 평균 ' + (L.target.ccy === 'USD' ? fmtUsd(L.target.t) : fmtKrw(L.target.t)), x0, fby + 16);
+        g.textAlign = 'right'; g.fillStyle = tup >= 0 ? '#ff9aa5' : '#8fb4ff'; g.font = '850 20px ' + FONT;
+        g.fillText('현재가 대비 ' + fmtPct(tup), x1, fby + 16);
+        fby += 32;
+      }
+      py = fby + 4;
+    }
+    if (py <= 1030 && L.trend && L.trend.length >= 2) {
+      g.strokeStyle = 'rgba(255,255,255,.09)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x0, py + 4); g.lineTo(x1, py + 4); g.stroke();
+      g.textAlign = 'left'; g.fillStyle = '#eef2f9'; g.font = '850 21px ' + FONT;
+      g.fillText('📊 최근 분기 매출액 추이' + (L.profitKey ? ' · ' + L.profitKey : ''), x0, py + 32);
+      if (L.finUnit) { g.textAlign = 'right'; g.fillStyle = '#8e9bb0'; g.font = '700 15px ' + FONT; g.fillText(String(L.finUnit).split('(')[0] + (String(L.finUnit).indexOf('백만') >= 0 ? '(백만)' : ''), x1, py + 32); }
+      var tn2 = L.trend.length, slotT = innerW / tn2, baseT = py + 168, maxHT = 76, mxT = 1;
+      L.trend.forEach(function (t2) { if (isNum(t2.rev) && Math.abs(t2.rev) > mxT) mxT = Math.abs(t2.rev); });
+      for (var ti = 0; ti < tn2; ti++) {
+        var tr2 = L.trend[ti], vv = isNum(tr2.rev) ? tr2.rev : 0, bhT = Math.max(3, Math.abs(vv) / mxT * maxHT);
+        var cxT = x0 + slotT * (ti + 0.5), wT = Math.min(66, slotT * 0.52);
+        g.fillStyle = tr2.est ? 'rgba(240,185,11,.6)' : '#4f7cff';
+        roundRect(g, cxT - wT / 2, baseT - bhT, wT, bhT, 6); g.fill();
+        g.textAlign = 'center'; g.fillStyle = tr2.est ? '#ffe7b0' : '#eef2f9'; g.font = '800 16px ' + FONT;
+        g.fillText(fmtFinAmt(vv, m.market), cxT, baseT - bhT - 13);
+        g.fillStyle = '#7b8799'; g.font = '700 14px ' + FONT;
+        g.fillText((tr2.est ? '(E) ' : '') + String(tr2.title || '').replace(/^\d{4}\./, ''), cxT, baseT + 18);
+      }
+      py = baseT + 34;
+    }
     /* 푸터 */
     g.textAlign = 'center'; g.fillStyle = '#8e9bb0'; g.font = '700 17px ' + FONT;
     g.fillText(L.due, W / 2, 1256);

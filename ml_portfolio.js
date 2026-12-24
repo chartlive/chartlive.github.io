@@ -466,8 +466,9 @@
     opts = opts || {};
     var c = calc();
     var html = '';
+    /* v4.12.66 · P0-4 — 보유 0종목이면 공유 카드 버튼을 비활성(빈 판 공유 차단) */
     html += '<div class="mlpf-hd"><div><h3>📊 내 포트폴리오</h3><p class="mlpf-sub">실시간 시세로 평가손익 자동 계산</p></div>' +
-      '<button type="button" class="mlpf-btn sm gold" data-mlpf-act="share">🖼️ 공유 카드</button></div>';
+      (c.count ? '<button type="button" class="mlpf-btn sm gold" data-mlpf-act="share">🖼️ 공유 카드</button>' : '<button type="button" class="mlpf-btn sm" disabled aria-disabled="true" title="종목을 추가하면 공유 카드를 만들 수 있어요">🖼️ 공유 카드</button>') + '</div>';
     html += '<div class="mlpf-privacy" data-mlpf-privacy="1">🔒 내 폰에만 저장됨 · 서버 전송·계좌 연동 없음</div>';
     if (!c.count) {
       html += '<div class="mlpf-empty"><b>아직 담은 종목이 없어요</b><p>국장·미장·코인을 검색해 평균단가와 수량만 넣으면<br>평가금액·수익률·비중을 실시간 시세로 계산해 드려요.</p>' +
@@ -919,6 +920,8 @@
     SM.bd.setAttribute('data-masked', chk.checked ? '1' : '0');
   }
   function openShareModal() {
+    /* v4.12.66 · P0-4 — 보유 종목이 없으면 빈 카드 대신 안내 */
+    if (!state.holdings || !state.holdings.length) { toast('아직 담은 종목이 없어요 · 첫 종목을 추가하면 공유 카드를 만들 수 있어요'); return null; }
     ensureShareModal();
     SM.bd.hidden = false;
     requestAnimationFrame(function () { SM.bd.classList.add('on'); redrawShare(); });

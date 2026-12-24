@@ -16,6 +16,15 @@ window.ML_I18N_DATA = {
 
 
   ui: [
+    /* ── v4.12.66 · EN 모드 괴이한 혼용·오역 수정 (불Calm ← '안정' 부분치환 버그 등) ── */
+    ['불안정', 'unstable', '不稳定', '不安定'],
+    ['이용자 증가로 실시간 서버 업그레이드 중 · 잠시 불안정할 수 있어요', 'Live server upgrade for growing traffic · may be briefly unstable', '因用户增加，正在升级实时服务器 · 可能短暂不稳定', '利用者増加に伴いリアルタイムサーバーをアップグレード中 · しばらく不安定な場合があります'],
+    ['실시간 서버 업그레이드 중 · 잠시 불안정할 수 있어요', 'Live server upgrade in progress · may be briefly unstable', '实时服务器升级中 · 可能短暂不稳定', 'リアルタイムサーバーアップグレード中 · しばらく不安定な場合があります'],
+    ['마켓라이브 시황 리포트', 'MarketLive Report', '市场直播 行情报告', 'マーケットライブ 相場レポート'],
+    ['실시간 서버 업그레이드 중 안내 — 눌러서 새 기능 보기', 'Live server upgrade notice — tap to see what is new', '实时服务器升级通知 — 点击查看新功能', 'リアルタイムサーバーアップグレードのお知らせ — タップで新機能を見る'],
+    ['실시간 서버 업그레이드 중 안내', 'Live server upgrade notice', '实时服务器升级通知', 'リアルタイムサーバーアップグレードのお知らせ'],
+    ['📢 공지사항 · 패치노트', '📢 Notices · Patch notes', '📢 公告 · 更新日志', '📢 お知らせ · パッチノート'],
+    ['공지사항 · 패치노트', 'Notices · Patch notes', '公告 · 更新日志', 'お知らせ · パッチノート'],
     /* ── v4.8.23 · 선물 야간 미결제(ΔOI) 수급 · 해외 CFTC 포지션 · 가격 차트 세션 토글 ── */
     ['주간', 'Day', '日间', 'デイ'],
     ['야간', 'Night', '夜间', 'ナイト'],
@@ -1387,7 +1396,7 @@ window.ML_I18N_DATA = {
     ['esf', 'S&P500 선물추종 (US 500·CFD) · 실시간 선물추종 (CFD) 호가(현물지수 기반 파생) · CME 실물 선물과 값이 달라요', 'S&P 500 futures-tracking (US 500·CFD) · real-time futures-tracking (CFD) quote (spot-index based) — differs from CME futures', '标普500 期货追踪 (US 500·CFD) · 实时期货追踪 (CFD)报价（基于现货指数衍生）· 与CME实物期货价格不同', 'S&P500 先物追従 (US 500·CFD) · リアルタイム先物追従 (CFD)気配（現物指数ベース）· CME先物とは値が異なります'],
     ['nqf', '나스닥100 선물추종 (US TECH 100·CFD) · 실시간 선물추종 (CFD) 호가(현물지수 기반 파생) · CME 실물 선물과 값이 달라요', 'Nasdaq 100 futures-tracking (US TECH 100·CFD) · real-time futures-tracking (CFD) quote (spot-index based) — differs from CME futures', '纳斯达克100 期货追踪 (US TECH 100·CFD) · 实时期货追踪 (CFD)报价（基于现货指数衍生）· 与CME实物期货价格不同', 'ナスダック100 先物追従 (US TECH 100·CFD) · リアルタイム先物追従 (CFD)気配（現物指数ベース）· CME先物とは値が異なります'],
     ['ymf', '다우 선물추종 (US 30·CFD) · 실시간 선물추종 (CFD) 호가(현물지수 기반 파생) · CME 실물 선물과 값이 달라요', 'Dow futures-tracking (US 30·CFD) · real-time futures-tracking (CFD) quote (spot-index based) — differs from CME futures', '道琼斯 期货追踪 (US 30·CFD) · 实时期货追踪 (CFD)报价（基于现货指数衍生）· 与CME实物期货价格不同', 'ダウ 先物追従 (US 30·CFD) · リアルタイム先物追従 (CFD)気配（現物指数ベース）· CME先物とは値が異なります'],
-    ['rtyf', '러셀2000 선물추종 (US 2000·CFD) · 인베스팅닷컴 실시간 선물추종 (CFD) 호가(현물지수 기반 파생) · CME 실물 선물과 값이 달라요', 'Russell 2000 futures-tracking (US 2000·CFD) · Investing.com real-time futures-tracking (CFD) quote (spot-index based) — differs from CME futures', '罗素2000 期货追踪 (US 2000·CFD) · Investing实时期货追踪 (CFD)报价（基于现货指数衍生）· 与CME实物期货价格不同', 'ラッセル2000 先物追従 (US 2000·CFD) · Investingのリアルタイム先物追従 (CFD)気配（現物指数ベース）· CME先物とは値が異なります'],
+    ['rtyf', '러셀2000 선물추종 (US 2000·CFD) · 인베스팅닷컴 호가(2~5분 지연될 수 있는 현물지수 기반 파생) · CME 실물 선물과 값이 달라요', 'Russell 2000 futures-tracking (US 2000·CFD) · Investing.com real-time futures-tracking (CFD) quote (spot-index based) — differs from CME futures', '罗素2000 期货追踪 (US 2000·CFD) · Investing实时期货追踪 (CFD)报价（基于现货指数衍生）· 与CME实物期货价格不同', 'ラッセル2000 先物追従 (US 2000·CFD) · Investingのリアルタイム先物追従 (CFD)気配（現物指数ベース）· CME先物とは値が異なります'],
     ['nkf', '닛케이225 최근월물 선물', 'Front-month Nikkei 225 future', '日经225最近月期货', '日経225の直近限月先物'],
     ['wti', '미국 서부텍사스 원유 선물', 'US crude oil benchmark', '美国西德克萨斯原油期货', '米国WTI原油先物'],
     ['brent', '북해산 브렌트 원유 선물', 'North Sea Brent crude future', '布伦特原油期货', '北海ブレント原油先物'],

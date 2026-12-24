@@ -3851,6 +3851,7 @@ function stkKrShape(list, sort, tab, q, limit) {
 }
 
 /* ═══════════════════════════════════════════════════════════════
+   v1.10.16 · site 4.12.66 — 리포트 미장 마감 06:00 KST 하루 어긋남 보정(rptFixCloseTimes) · 한국 지수 06:00 KST 오표기 제거 · /proxy ct=0 버그 수정 · CFD 출처 문구 중립화
    v1.10.15 · site 4.12.59 — /company/{kr|us}/{code} 기업·재무 합본(네이버 금융 · Edge 6시간 캐시 · KV 0 · US 리우터스 코드 자동 해석) · 사이트 v4.12.59(신기능 4종·산타 로고·LIVE 칩·뉴스 3분·소라 7건) 헬스 버전 표기
    v1.10.14 · site 4.12.58 — 리포트 요약 불릿 원/달러 등락을 (-1.83) → (-0.14%) 등락률로 통일(rptPct) · 사이트 v4.12.58(rt.marketlive.kr 2초 SSE 직결) 헬스 버전 표기
    v1.10.13 · site 4.12.57 — 소라 14:00 검수 13건: 장중 리포트 라벨(rptFixPhaseLabels·'잠정 (13:30 기준)'·'현재가 (KRX 장중)'·수급 문단 '(잠정)') · 일별 수급 스냅샷 60초 샘플(4분 스로틀 제거) · /ranking/kr 신규상장 listedAt 주입 · DRAM 'N일 지연 발표' 라벨 · AI 프롬프트 장중 라벨 규칙
@@ -7469,7 +7470,8 @@ function rptMetrics(f) {
   addIdx('sox', '필라델피아 반도체', usMap['.SOX']);
   addIdx('vix', 'VIX', usMap['.VIX'], { sub: '공포지수' });
   /* 미국 지수 선물추종 (CFD) — 인베스팅닷컴 선물추종 (CFD) + 기준 시각 */
-  const cfdSub = (o) => o && o.src === 'investing' ? '인베스팅' : '야후 CME';
+  /* v4.12.66 · P1-22 — 리포트 스냅샷의 CFD 출처 표기를 앱 라이브(Ostium)와 충돌 없는 중립 표기로 */
+  const cfdSub = (o) => o && o.src === 'investing' ? '선물추종 CFD' : '야후 CME';
   if (usFutMap['NQ=F']) addIdx('nqf', '나스닥100 선물추종 (US TECH 100·CFD)', usFutMap['NQ=F'], { sub: cfdSub(usFutMap['NQ=F']) });
   if (usFutMap['ES=F']) addIdx('esf', 'S&P500 선물추종 (US 500·CFD)', usFutMap['ES=F'], { sub: cfdSub(usFutMap['ES=F']) });
   /* 빅테크·반도체 */
@@ -7513,7 +7515,7 @@ function rptMetrics(f) {
 /* 타임별 프롬프트 가이드 — 8타임이 같은 규칙·다른 초점을 쓰도록 */
 function rptKindBrief(type) {
   switch (type) {
-    case 'pre': return '국장 장전 리포트 — 간밤 미 증시 마감·미국 지수 선물추종 (CFD)(인베스팅닷컴 US 500·US TECH 100) 발행 시점 흐름·코스피200 야간선물·주요주 시간외를 중심으로, 오늘 국내 장에서 볼 포인트를 정리한다.';
+    case 'pre': return '국장 장전 리포트 — 간밤 미 증시 마감·미국 지수 선물추종 (CFD)(US 500·US TECH 100) 발행 시점 흐름·코스피200 야간선물·주요주 시간외를 중심으로, 오늘 국내 장에서 볼 포인트를 정리한다.';
     case 'noon': return '국장 오전 리포트 — 오늘 개장 뒤 오전장 현재가(코스피·코스닥·수급·주도 섹터·특징주)를 중심으로, 오후장에 이어질 흐름을 정리한다. 국내 지수·종목 수치는 전일 종가가 아니라 장중 현재가다.';
     case 'pm': return '국장 오후 리포트 — 오후장 현재 수급 변화·코스피200 선물·환율 흐름과 막판(종가 동시호가 전) 관전 포인트를 정리한다. 국내 수치는 장중 현재가다.';
     case 'close': return '국장 마감 리포트 — 오늘 국내 장 마감 결과(지수·수급·선물)를 중심으로, 밤사이 미 증시 일정과 시간외 흐름을 전망한다.';
@@ -7527,8 +7529,8 @@ function rptKindBrief(type) {
 function rptSummaryGuide(type) {
   if (rptIsUs(type)) return [
     '· summary: 정확히 8개. 순서 고정 —',
-    '  [1] 미국 4대 지수(나스닥·S&P500·다우·필라델피아 반도체) 등락률과 지수 — 괄호로 기준·기준시각까지: "나스닥 (전일 정규장 종가 12/19 06:00 KST) 25,017.28 (+0.52%)",',
-    '  [2] 미국 지수 선물추종 (CFD)(나스닥100 선물추종 (US TECH 100·CFD)·S&P500 선물추종 (US 500·CFD), 인베스팅닷컴 기준 · 기준시각) 발행 시점 등락률,',
+    '  [1] 미국 4대 지수(나스닥·S&P500·다우·필라델피아 반도체) 등락률과 지수 — 괄호로 기준·기준 날짜까지: "나스닥 (전일 정규장 종가 12.19) 25,017.28 (+0.52%)", (거래일 날짜 뒤에 06:00 KST 를 붙이지 않는다 · 06:00 KST 는 그 다음 날 한국 시각이라 하루 어긋난다)',
+    '  [2] 미국 지수 선물추종 (CFD)(나스닥100 선물추종 (US TECH 100·CFD)·S&P500 선물추종 (US 500·CFD), 선물추종 (CFD) 기준 · 기준시각) 발행 시점 등락률,',
     '  [3] 빅테크·반도체 대표주(엔비디아·마이크론·테슬라·애플 등)의 정규장 등락(기준: 전일 정규장 종가 등)과 프리/애프터마켓 등락(기준: 프리마켓·애프터마켓),',
     '  [4] 미 10년물 국채금리·달러인덱스·원/달러,',
     '  [5] 필라델피아 반도체지수와 DRAM 현물가 등 반도체 사이클 지표,',
@@ -7640,8 +7642,10 @@ function rptSystemPrompt(type) {
     '· 국내 지수·종목의 상태가 PREOPEN(장전)이면 반드시 "(전일 종가 12.22)" 처럼 전일 종가 기준이라고 밝히고 "거래되고 있습니다·거래 중·현재가" 같은 현재 거래 서술을 절대 쓰지 않는다. 장전에 NXT_프리마켓 수치가 DATA 에 있으면 "(NXT 프리마켓 HH:MM KST)" 라벨로 전일 종가와 분리해 따로 적는다. 시장상태가 "진행 중(장중)"이면 지수·종목 수치는 현재가이므로 "전일 종가"라고 쓰지 않는다.',
     '· 시간외(애프터마켓/프리마켓) 수치는 반드시 "정규장"과 "시간외"를 구분해서 쓴다.',
     '· 야간 코스피200 선물 마감 시각은 06:00 KST 다(05:00 이라고 쓰지 않는다).',
+    '· 미국 정규장 마감은 한국 시간 다음 날 06:00 이지만, 지수·종목 종가의 날짜는 미국 거래일(예: 12.23)로만 적는다. "전일 정규장 종가 12/23 06:00 KST"처럼 거래일+06:00 KST 를 붙이면 하루 전 날짜가 돼 틀린다. 06:00 KST 는 야간 코스피200 선물 마감에만 쓴다.',
+    '· 코스피·코스닥(한국 지수)의 종가는 15:30 KST 정규장 마감이다. 한국 지수에 "06:00 KST"를 절대 붙이지 않는다.',
     '· 투자자별 수급 합계는 개인·외국인·기관 3주체만 합산한 값이다(기타법인 제외) — 합계를 말할 때는 그대로 옮기고 임의로 재계산하지 않는다.',
-    '· 이 리포트는 발행 시점의 고정 스냅샷이다. "실시간"이라는 표현을 쓰지 말고 DATA 의 "기준"(전일 정규장 종가·정규장 마감·정규장 현재가·프리마켓·애프터마켓·선물추종 (CFD)·야간선물·야간선물 마감·발행 시점 등)과 "기준시각"을 바로 뒤에 괄호로 붙여 쓴다. 예) "나스닥 (전일 정규장 종가 12/19 06:00 KST) 25,017.28 (+0.52%)", "엔비디아 (프리마켓 12/21 22:15 KST) 141.60 (+0.11%)".',
+    '· 이 리포트는 발행 시점의 고정 스냅샷이다. "실시간"이라는 표현을 쓰지 말고 DATA 의 "기준"(전일 정규장 종가·정규장 마감·정규장 현재가·프리마켓·애프터마켓·선물추종 (CFD)·야간선물·야간선물 마감·발행 시점 등)과 "기준시각"을 바로 뒤에 괄호로 붙여 쓴다. 예) "나스닥 (전일 정규장 종가 12.19) 25,017.28 (+0.52%)", "엔비디아 (프리마켓 12/21 22:15 KST) 141.60 (+0.11%)".',
     '· "전일 정규장 종가" 수치를 현재가·장중 시세처럼 쓰지 않는다. 마지막 체결이 전일 종가이면 반드시 "전일 정규장 종가"라고 밝힌다.',
     '[가독성 — 표·항목 정리. 반드시 지킨다]',
     '· 한 문단에 여러 수치를 콤마(,)로 길게 나열하지 않는다. 설명 문장은 2~3줄 이내로 짧게 끊어 쓴다.',
@@ -7959,6 +7963,29 @@ function rptDirectionAudit(rep, facts) {
   return issues.slice(0, 12);
 }
 /* 저장·조회 직전 정제 — 원문을 파괴하지 않도록 얕은 복제 후 처리 */
+/* v4.12.66 · P0-1 — AI 편집 리포트의 종가 시각 하루 어긋남 교정 + 한국 지수 06:00 KST 오표기 제거.
+   · "전일 정규장 종가 12/23 06:00 KST" → "전일 정규장 종가 12.23" (미 정규장 마감은 KST 다음 날 06:00 이라 거래일+06:00 KST 는 하루 전 날짜가 된다)
+   · "(전일 종가 12/22 06:00 KST)" 같은 괄호 안 종가 표기의 06:00 KST 제거(국장은 15:30 마감)
+   · '야간선물 마감 06:00 KST'는 정상이라 건드리지 않는다. */
+function rptFixCloseTimes(s) {
+  if (typeof s !== 'string' || s.indexOf('06:00') < 0) return s;
+  let t = s;
+  t = t.replace(/((?:전일\s*)?(?:현물\s*)?(?:정규장|정규)\s*(?:종가|마감)\s*)(\d{1,2})[\/.](\d{1,2})\s*(?:06:00|6:00)\s*KST/g, (m, p, a, b) => p + String(a).padStart(2, '0') + '.' + String(b).padStart(2, '0'));
+  t = t.replace(/(\((?:[^()]{0,48}?)(?:전일\s*종가|정규장\s*종가|정규장\s*마감|현물\s*종가)(?:[^()]{0,30}?))\s*(?:06:00|6:00)\s*KST(\s*\))/g, '$1$2');
+  t = t.replace(/((?:코스피|코스닥)(?!\s*(?:200|선물))[^()\n]{0,24}?)\s*(?:06:00|6:00)\s*KST/g, (m, p, off, str) => {
+    const ctx = String(str || '').slice(Math.max(0, off - 14), off + 24);
+    return /야간|선물\s*마감/.test(ctx) ? m : p;
+  });
+  return t;
+}
+function rptFixCloseTimesDeep(rep) {
+  if (!rep || typeof rep !== 'object') return rep;
+  if (Array.isArray(rep.summary)) rep.summary = rep.summary.map((x) => rptFixCloseTimes(String(x == null ? '' : x)));
+  if (Array.isArray(rep.sections)) rep.sections.forEach((se) => { if (se && Array.isArray(se.paras)) se.paras = se.paras.map((x) => rptFixCloseTimes(String(x == null ? '' : x))); });
+  if (typeof rep.strategy === 'string') rep.strategy = rptFixCloseTimes(rep.strategy);
+  if (typeof rep.preview === 'string') rep.preview = rptFixCloseTimes(rep.preview);
+  return rep;
+}
 function rptSanitizeAi(rep, facts) {
   if (!rep || typeof rep !== 'object') return rep;
   const f = facts || rep.facts || {};
@@ -8083,6 +8110,7 @@ function rptSanitizeAi(rep, facts) {
     }
     rep.strategy = kept.join(' ').trim();
   }
+  try { rptFixCloseTimesDeep(rep); } catch (_) {}
   return rep;
 }
 /* ══ v1.10.11 · 저장 리포트 정정(errata) — 12/23 KRX 종가 캐시 오염으로 장전 리포트가 SK하이닉스를
@@ -8213,7 +8241,7 @@ async function rptAiGenerate(env, facts, metrics) {
   const dataForAi = {
     date: facts.date, dateLabel: facts.dateLabel, type: facts.typeLabel, asOf: facts.asOf, marketPhase: facts.marketPhase,
     시장상태: (facts.marketPhase === 'pre' || (facts.kospi && /PREOPEN/.test(facts.kospi.status))) ? '국내 정규장 개장 전 — 국내 지수·종목 수치는 전일 종가' : (facts.marketPhase === 'open' ? '국내 정규장 진행 중(장중) — 국내 지수·종목 수치는 현재가' : (facts.marketPhase === 'closed' ? '국내 정규장 마감' : '휴장')),
-    기준_규칙: '모든 수치 옆에 (기준 기준시각)을 괄호로 붙여 쓴다. 예: "나스닥 (전일 정규장 종가 12/19 06:00 KST)". 전일 종가를 현재가처럼 쓰지 않는다. 장중(시장상태=장중)에는 수급을 "잠정 (HH:MM 기준)"으로, 국내 주가는 "HH:MM 현재가 (KRX 장중)"으로 쓰고 "확정"·"KRX 정규장 종가" 같은 마감 표현을 쓰지 않는다.',
+    기준_규칙: '모든 수치 옆에 (기준 기준시각)을 괄호로 붙여 쓴다. 예: "나스닥 (전일 정규장 종가 12.19)". 미 정규장 종가 날짜는 미국 거래일로만 적고 06:00 KST 를 붙이지 않는다(코스피·코스닥에는 06:00 KST 금지). 전일 종가를 현재가처럼 쓰지 않는다. 장중(시장상태=장중)에는 수급을 "잠정 (HH:MM 기준)"으로, 국내 주가는 "HH:MM 현재가 (KRX 장중)"으로 쓰고 "확정"·"KRX 정규장 종가" 같은 마감 표현을 쓰지 않는다.',
     us: facts.us.map((x) => {
       const o = { 종목: x.label, 값: rptNum(x.v, x.dp), 등락: rptNum(x.c, x.dp), 등락률: rptPct(x.pc, 2), 기준: x.blong || x.basis || '', 기준시각: x.tLabel || '' };
       if (x.ext && x.ext.p > 0) {
@@ -10446,7 +10474,7 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders() });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.10.15', site: '4.12.59', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.10.16', site: '4.12.66', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           kv: !!env.KIS_KV, d1: !!env.DB, ai: !!env.AI, aiModel: AI_OK_MODEL || '', aiPromptVer: AI_PROMPT_VER, gemini: geminiKeys(env).length, plazaAdmin: !!env.PLAZA_ADMIN_PIN,
           feats: ['hangang', 'lotto', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'ranking/us', 'sectors/kr', 'sectors/us', 'sectors/stocks', 'heatmap/kr', 'heatmap/us', 'heatmap/quotes', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'translate', 'ai/chat', 'ai/search', 'weather/kr', 'share', 'report/daily', 'report/live', 'report/list', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'investing/calendar', 'investing/futures', 'investing/candles', 'kis/trend/market', 'kis/trend/stock', 'nxt/market', 'turnover/daily', 'krx/close', 'short/root', 'short/top', 'short/stock', 'supply/top', 'themes/kr', 'themes/kr/{no}', 'company/kr/{code}', 'company/us/{ticker}', 'paper/rank', 'lotto/log', 'lotto/hits'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
@@ -11779,7 +11807,10 @@ export default {
         try { tu = new URL(target); } catch (_) { return jbody({ ok: false, error: 'bad url' }, 400); }
         if (!ALLOW.has(tu.hostname) || !/^https?:$/.test(tu.protocol)) return jbody({ ok: false, error: 'host not allowed', host: tu.hostname }, 403);
         if (privateHost(tu.hostname)) return jbody({ ok: false, error: 'private host blocked', host: tu.hostname }, 403);
-        const ct = Math.min(300, Math.max(0, parseInt(url.searchParams.get('ct') || '20', 10) || 20));
+        /* v4.12.66 · ct=0 이 '0 || 20' 으로 20 이 되던 버그 수정 — ct=0 이면 캐시를 읽지도 쓰지도 않는다 */
+        const ctRaw = url.searchParams.get('ct');
+        const ctParsed = (ctRaw === null || ctRaw === '') ? 20 : parseInt(ctRaw, 10);
+        const ct = Number.isFinite(ctParsed) ? Math.min(300, Math.max(0, ctParsed)) : 20;
         const ck = new Request('https://proxy-cache.internal/' + encodeURIComponent(tu.toString()));
         const cache = caches.default;
         const hit = ct > 0 ? await cache.match(ck) : null;

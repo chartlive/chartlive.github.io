@@ -15,15 +15,19 @@
   'use strict';
   if (typeof window === 'undefined') return;
 
-  var VERSION = '1.1.0';
+  var VERSION = '1.2.0';
   var BASE = 'https://rt.marketlive.kr';
   /* coin 채널은 일부러 구독하지 않는다 — 앱은 업비트 WebSocket 으로 코인 시세를 직접 받고,
      릴레이 coin delta 는 한 번에 ~60KB(10초마다)라 모바일 대역폭에 손해가 크다(설계서 §5-3). */
   var CH_BASE = ['futures', 'inv', 'kr_stk', 'kr_idx', 'heat_kr', 'heat_us', 'us'];
+  /* v1.2.0 · Relay v2.1/v2.2 선택 채널 — /snapshot 으로 존재하는 것만 구독한다(구 릴레이면 무시).
+     fx_live(Ostium 1Hz FX·금·은) · fx_krw(CNBC 경량 17심볼 2초) · kw_us(키움 나스닥 토탈뷰 미장 체결) · uslive(HL 1.05초) */
+  var OPT_CH = ['uslive', 'fx_live', 'fx_krw', 'kw_us'];
   var CH = CH_BASE.slice();
-  var v2Probed = false, v2Probing = false, v2HasLive = false, v2ProbeAt = 0;
+  var v2Probed = false, v2Probing = false, v2HasLive = false, v2ProbeAt = 0, v2Have = {}, v2Waiters = [];
+  var codesQs = '';                                       /* v1.2.0 · 연결별 종목 필터(?codes=…) — 서버 미지원이면 무시된다 */
   /* 채널별 '살아 있는 데이터' 기준(ms) — 이 시간 안에 이벤트가 왔을 때만 그 채널 CF 폴링을 생략한다. */
-  var STALE = { futures: 15000, inv: 20000, kr_stk: 30000, kr_idx: 30000, heat_kr: 30000, heat_us: 30000, us: 35000, uslive: 8000 };
+  var STALE = { futures: 15000, inv: 20000, kr_stk: 30000, kr_idx: 30000, heat_kr: 30000, heat_us: 30000, us: 35000, uslive: 8000, fx_live: 8000, fx_krw: 6000, kw_us: 8000 };
   var BACKOFF = [1000, 2000, 4000, 8000, 16000, 30000];   /* 1→2→4→8→16→30s */
   var SLOW_RETRY_MS = 60000;                              /* 6회 연속 실패 뒤엔 60초 간격으로만 */
   var HIDDEN_PAUSE_MS = 20000;                            /* 탭 숨김 20초 초과 → 연결 정리 */
@@ -32,7 +36,7 @@
      채널 이벤트가 오래 안 올 수 있다. 그래서 이벤트가 끊긴 채널은 /snapshot(릴레이 자체 HTTP · CF 0)으로
      그 채널이 서버에서 정상 폴링 중인지(ok:true · ageMs 작음) 확인한 뒤에만 CF 폴링 생략을 이어 간다.
      서버가 고장이면 ok:false · ageMs 급증 → 바로 CF 폴백. */
-  var CONFIRM_CH = ['futures', 'inv', 'kr_stk', 'kr_idx', 'us'];
+  var CONFIRM_CH = ['futures', 'inv', 'kr_stk', 'kr_idx', 'us', 'fx_krw'];
   var CONFIRM_MS = 25000;
   var quiet = {};          /* ch -> { until, ageMs, pushSeq } */
   var confirmAt = 0, confirming = false;
@@ -89,30 +93,42 @@
     quiet = {};
   }
 
-  /* Relay v2 선택 채널(uslive) 지원 확인 — 구 릴레이(400)면 기존 7채널만으로 연결한다 */
+  /* Relay v2 선택 채널(uslive·fx_live·fx_krw·kw_us) 지원 확인 — 구 릴레이(400)면 기존 7채널만으로 연결한다 */
   function probeV2(cb) {
-    if (v2Probed) { if (cb) cb(); return; }
-    if (v2Probing) return;
+    if (v2Probed) { if (cb) cb(false); return; }
+    if (v2Probing) { if (cb) v2Waiters.push(cb); return; }
     v2Probing = true; v2ProbeAt = Date.now();
-    var done = function (has) {
+    var done = function (has, changed) {
       v2Probing = false; v2Probed = true;
-      if (has) { v2HasLive = true; CH = CH_BASE.concat(['uslive']); }
-      if (cb) cb();
+      if (has) {
+        v2HasLive = true;
+        CH = CH_BASE.concat(OPT_CH.filter(function (c) { return v2Have[c]; }));
+      }
+      var ws = v2Waiters.slice(); v2Waiters.length = 0;
+      if (cb) ws.unshift(cb);
+      for (var i = 0; i < ws.length; i++) { try { ws[i](!!changed); } catch (_) {} }
     };
     try {
       var ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
       var tmr = ctl ? setTimeout(function () { try { ctl.abort(); } catch (_) {} }, 6000) : 0;
-      fetch(BASE + '/snapshot?ch=uslive', { mode: 'cors', cache: 'no-store', signal: ctl ? ctl.signal : undefined })
+      fetch(BASE + '/snapshot?ch=' + OPT_CH.join(','), { mode: 'cors', cache: 'no-store', signal: ctl ? ctl.signal : undefined })
         .then(function (r) { if (!r.ok) return null; return r.json(); })
-        .then(function (j) { if (tmr) clearTimeout(tmr); done(!!(j && j.ok && j.channels && j.channels.uslive)); })
-        .catch(function () { if (tmr) clearTimeout(tmr); done(false); });
-    } catch (_) { done(false); }
+        .then(function (j) {
+          if (tmr) clearTimeout(tmr);
+          var chs = (j && j.ok && j.channels) || null;
+          var prev = CH.join(',');
+          if (chs) { for (var i = 0; i < OPT_CH.length; i++) { if (chs[OPT_CH[i]]) v2Have[OPT_CH[i]] = true; } }
+          done(!!(chs && (chs.uslive || chs.fx_live || chs.fx_krw || chs.kw_us)), CH.join(',') !== prev);
+        })
+        .catch(function () { if (tmr) clearTimeout(tmr); done(false, false); });
+    } catch (_) { done(false, false); }
   }
 
   function connect(fresh) {
     if (!on()) { mode = 'off'; return false; }
     closeEs();
     var qs = 'ch=' + CH.join(',');
+    if (codesQs) qs += '&codes=' + encodeURIComponent(codesQs);
     if (!fresh && seq > 0) qs += '&lastEventId=' + seq;
     var url = BASE + '/stream?' + qs;
     lastUrl = url; lastFresh = !!fresh;
@@ -210,10 +226,13 @@
       if (!v2Probed) { if (!v2Probing) probeV2(function () { if (on() && !es && !document.hidden) { tries = 0; nextAt = 0; connect(true); } }); }
       else connect(false);
     }
-    /* uslive 가 없다고 확인됐을 때도 60초마다 재확인 — 릴레이가 v2 로 올라가면 자동으로 붙는다 */
-    if (v2Probed && !v2HasLive && !v2Probing && alive && now - v2ProbeAt > 60000) {
-      v2ProbeAt = now;
-      probeV2(function () { if (v2HasLive && on() && !document.hidden) { tries = 0; nextAt = 0; connect(true); } });
+    /* v1.2.0 · 아직 못 본 선택 채널이 있으면 60초마다 재확인 — 릴레이가 v2.1/v2.2 로 올라가면 자동으로 붙는다 */
+    if (v2Probed && !v2Probing && alive && now - v2ProbeAt > 60000) {
+      var missing = false;
+      for (var mi = 0; mi < OPT_CH.length; mi++) { if (!v2Have[OPT_CH[mi]]) { missing = true; break; } }
+      if (missing) {
+        probeV2(function (changed) { if (changed && on() && !document.hidden) { tries = 0; nextAt = 0; connect(true); } });
+      }
     }
   }
 
@@ -267,7 +286,7 @@
       if (quiet[c] && now < quiet[c].until) quietNow.push(c);
     });
     return {
-      v: VERSION, mode: mode, alive: alive, on: on(), url: lastUrl, freshConnect: lastFresh, ch: CH.slice(), uslive: v2HasLive,
+      v: VERSION, mode: mode, alive: alive, on: on(), url: lastUrl, freshConnect: lastFresh, ch: CH.slice(), uslive: v2HasLive, have: JSON.parse(JSON.stringify(v2Have)),
       tries: tries, nextInMs: nextAt ? Math.max(0, nextAt - now) : 0,
       lastAnyAgeMs: lastAny ? now - lastAny : null, seq: seq, paused: paused, lastErr: lastErr,
       lastChAgeMs: ages, fresh: fresh, recent: recent, quiet: quietNow, stats: JSON.parse(JSON.stringify(stats)),
@@ -285,11 +304,17 @@
   });
   window.addEventListener('offline', function () { closeEs(); mode = 'fallback'; nextAt = Date.now() + 30000; });
 
+  function setCodes(qs) {
+    var v = String(qs || '');
+    if (v === codesQs) return;
+    codesQs = v;
+    if (es && alive && on() && !document.hidden) { tries = 0; nextAt = 0; connect(true); }
+  }
   window.ML_RT = {
     version: VERSION, BASE: BASE, CH: CH, STALE: STALE,
     attach: function (b) { bridge = b || null; },
     on: on, start: start, stop: stop, tick: tick, ok: ok, status: status,
-    probeV2: probeV2,
+    probeV2: probeV2, setCodes: setCodes,
     get mode() { return mode; },
     get alive() { return alive; },
   };

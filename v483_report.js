@@ -43,6 +43,7 @@
     view: 'summary',   // v4.12.54 · [한눈에 요약 | 상세 리포트] — 기본값 한눈에 요약
     live: null,        // /report/live 응답
     liveT: 0,
+    x: { at: 0, busy: false, fng: null, themes: [], short: [], shortD1: '', dram: null },   /* v4.12.66 · 리포트 2.0 추가 데이터(공탐·테마·공매도·DRAM 고점) */
   };
 
   function $(sel) { return document.querySelector(sel); }
@@ -61,7 +62,9 @@
     var t = String(s == null ? '' : s);
     if (!t || t.indexOf('CFD') < 0 || t.indexOf('선물추종') >= 0) return t;
     return t
-      .replace(/인베스팅닷컴\s*CFD\s*기준/g, '인베스팅닷컴 선물추종 (CFD)')
+      /* v4.12.66 · P1-22 — 리포트 스냅샷 출처가 앱 라이브(Ostium)와 달라 보이던 '인베스팅' 문구 → 중립 표기 '선물추종 (CFD)' */
+      .replace(/인베스팅닷컴\s*선물추종\s*\(CFD\)/g, '선물추종 (CFD)')
+      .replace(/인베스팅닷컴\s*CFD\s*기준/g, '선물추종 (CFD) 기준')
       .replace(/CFD\s*기준시각/g, '선물추종 (CFD) 기준시각')
       .replace(/CFD\s*실시간/g, '선물추종 (CFD)')
       .replace(/CFD\s*기준/g, '선물추종 (CFD)')
@@ -417,10 +420,14 @@
     if (!host) return;
     var list = (state.recent || []).slice(0, 14);
     var html = '';
+    /* v4.12.66 · P2-17 — '최신'으로 열었을 때도 지금 보고 있는 리포트의 날짜칩이 선택(.on) 표시되게 */
+    var curRep = state.cur && state.cur.report;
+    var curDate = state.date || (curRep && curRep.date) || '';
+    var curType = state.date ? state.tab : ((curRep && curRep.type) || state.tab);
     if (list.length) {
       list.forEach(function (x) {
         var meta = typeMeta(x.type);
-        var on = state.date === x.date && state.tab === x.type;
+        var on = curDate === x.date && curType === x.type;
         html += '<button type="button" class="w483-dchip' + (on ? ' on' : '') + '" data-rdate="' + esc(x.date) + '" data-rtype="' + esc(x.type) + '">'
           + esc(String(x.date || '').slice(5).replace('-', '.')) + ' ' + meta.icon + ' ' + esc(meta.short) + '</button>';
       });
@@ -1141,7 +1148,10 @@
           var md = String(d.date || '').slice(5).replace('-', '.');
           var old = /^\d{4}-\d{2}-\d{2}$/.test(String(d.date || '')) && (Date.parse(d.date + 'T00:00:00+09:00') < Date.now() - 4 * 86400e3);
           var dAge = old ? Math.round((Date.now() - Date.parse(d.date + 'T00:00:00+09:00') - 9 * 3600e3) / 86400000) : 0;
-          return dRowHtml(String(d.name || '').split(' (')[0].replace(/\s+\d+G.*$/, ''), '$' + fmt2(num2(d.avg), 3), isFinite(pc) ? pctStr(pc) : '보합', md + (old ? ' 발표 · ' + (dAge > 0 ? dAge + '일 지연' : '지연') : ''));
+          /* v4.12.66 · 리포트 2.0 — DRAM 기간 고점 대비 % (DRAMeXchange 표 h=고점) */
+          var dHi = dramHighOf(d);
+          var offTxt = (isFinite(dHi) && dHi > 0) ? ('고점比 ' + ((num2(d.avg) / dHi - 1) * 100).toFixed(1) + '% · ') : '';
+          return dRowHtml(String(d.name || '').split(' (')[0].replace(/\s+\d+G.*$/, ''), '$' + fmt2(num2(d.avg), 3), isFinite(pc) ? pctStr(pc) : '보합', offTxt + md + (old ? ' 발표 · ' + (dAge > 0 ? dAge + '일 지연' : '지연') : ''));
         }).join('') + '</div>';
     }
     return dCard('💾 반도체 · 시간외 · DRAM 현물', parts, 'w483-dsemi');
@@ -1156,42 +1166,164 @@
     if (!parts) return '';
     return dCard('💱 환율 · 금리 · 원자재 · 코인', '<div class="w483-drows">' + parts + '</div>', 'w483-dmacro w483-dons');
   }
+  /* ═══ v4.12.66 · 🔥 시황 리포트 2.0 — VIX·공탐 + 인기테마 TOP3 + 수급·공매도 + DRAM 고점대비% + 다가올 일정·휴장 + 좌우 대칭 ═══ */
+  function dx() { return (state.x = state.x || { at: 0, busy: false, fng: null, themes: [], short: [], shortD1: '', dram: null }); }
+  function fngKo(cls) {
+    var c = String(cls || '').toLowerCase();
+    if (c.indexOf('extreme fear') >= 0) return '극단적 공포';
+    if (c.indexOf('fear') >= 0) return '공포';
+    if (c.indexOf('extreme greed') >= 0) return '극단적 탐욕';
+    if (c.indexOf('greed') >= 0) return '탐욕';
+    return '중립';
+  }
+  function dramHighOf(d) {
+    var x = dx();
+    if (!x.dram || !d || !d.name) return NaN;
+    var nm = String(d.name).replace(/\s+/g, ' ').trim().toLowerCase();
+    var best = NaN;
+    for (var i = 0; i < x.dram.length; i++) {
+      var rows = (x.dram[i] && x.dram[i].rows) || [];
+      for (var j = 0; j < rows.length; j++) {
+        var rn = String(rows[j].n || '').replace(/\s+/g, ' ').trim().toLowerCase();
+        if (rn === nm || rn.indexOf(nm.slice(0, 12)) === 0 || nm.indexOf(rn.slice(0, 12)) === 0) { if (isNum(num2(rows[j].h)) && num2(rows[j].h) > 0) return num2(rows[j].h); }
+      }
+    }
+    return best;
+  }
+  /* 추가 데이터(공탐·테마·공매도·DRAM) — 2분 캐시 · 실패해도 리포트는 기본 데이터로 그대로 보인다 */
+  function loadExtras(rep) {
+    var x = dx();
+    if (x.busy) return;
+    if (x.at && Date.now() - x.at < 120000) return;
+    x.busy = true;
+    var jf = function (u) { return fetch(u, { cache: 'no-store', mode: 'cors' }).then(function (r) { return r.json(); }).catch(function () { return null; }); };
+    Promise.all([
+      jf(WORKER + '/themes/kr'),
+      jf(WORKER + '/short/top?mkt=kr'),
+      jf(WORKER + '/dram/spot'),
+      jf('https://api.alternative.me/fng/?limit=1')
+    ]).then(function (arr) {
+      x.busy = false; x.at = Date.now();
+      try {
+        x.themes = (arr[0] && arr[0].ok && arr[0].items) ? arr[0].items.slice() : [];
+        x.short = (arr[1] && arr[1].ok && arr[1].rows) ? arr[1].rows.slice() : [];
+        x.shortD1 = (arr[1] && arr[1].d1) ? String(arr[1].d1) : '';
+        x.dram = (arr[2] && arr[2].ok && arr[2].sections) ? arr[2].sections : null;
+        var fg = arr[3] && arr[3].data && arr[3].data[0];
+        x.fng = fg ? { v: num2(fg.value), cls: fg.value_classification || '' } : null;
+      } catch (_) {}
+      try { if (state.open && state.cur && state.cur.report && state.view !== 'detail') renderReport(state.cur); } catch (_) {}
+    });
+  }
+  function dashSentHtml(rep) {
+    var ms = metricMap(rep), x = dx(), rows = '';
+    var v = ms.vix;
+    if (v) rows += dRowHtml('VIX', v.value, v.pctText || v.chgText || '', (v.blong || v.basis || '') + (v.tLabel ? ' ' + v.tLabel : ''));
+    if (x.fng && isFinite(x.fng.v)) rows += dRowHtml('공포·탐욕', String(Math.round(x.fng.v)), fngKo(x.fng.cls), '크립토 · alternative.me');
+    if (!rows) return '';
+    return dCard('😱 시장 심리 · VIX · 공포탐욕', '<div class="w483-drows">' + rows + '</div>', 'w483-dsent');
+  }
+  function dashThemesHtml(rep) {
+    var x = dx();
+    var items = (x.themes || []).slice().sort(function (a, b) { return (num2(b.value) || 0) - (num2(a.value) || 0); }).slice(0, 3);
+    if (!items.length) return '';
+    var rows = items.map(function (t, i) {
+      var ld = (t.leaders || [])[0];
+      return '<div class="w483-drow"><span class="w483-dn">' + (i + 1) + '. ' + esc(t.name) + (ld ? ' <i class="w483-dex">' + esc(ld.name) + ' ' + esc(pctStr(ld.pct)) + '</i>' : '') + '</span>'
+        + '<em class="w483-dp w483-t' + dcls(t.pct) + '">' + esc(pctStr(t.pct)) + '</em></div>';
+    }).join('');
+    return dCard('🔥 인기 테마 TOP 3', '<div class="w483-dcap"><span>거래대금순 · 네이버 테마</span><span>현재</span></div><div class="w483-drows">' + rows + '</div>', 'w483-dthemes');
+  }
+  function dashShortHtml(rep) {
+    var x = dx();
+    var rows = (x.short || []).slice().sort(function (a, b) { return (num2(b.rlim) || 0) - (num2(a.rlim) || 0); }).slice(0, 3);
+    if (!rows.length) return '';
+    var d1 = String(x.shortD1 || '').slice(4);
+    var inner = '<div class="w483-dcap"><span>공매도 거래 비중 상위' + (d1 ? ' · ' + d1.slice(0, 2) + '.' + d1.slice(2) : '') + '</span><span>비중 · 등락</span></div><div class="w483-drows">'
+      + rows.map(function (r) { return dRowHtml(String(r.name || ''), (num2(r.rlim) || 0).toFixed(2) + '%', pctStr(r.pct), (num2(r.tradAmt) ? fmt2(num2(r.tradAmt) / 1e8, 0) + '억' : '')); }).join('') + '</div>';
+    return dCard('📉 공매도 상위', inner, 'w483-dshort');
+  }
+  function dashHeadsHtml(rep) {
+    var hds = (rep.headlines || []).slice(0, 4);
+    if (!hds.length) return '';
+    var inner = '<div class="w483-dcap"><span>주요 헤드라인</span><span>TOP ' + hds.length + '</span></div><div class="w483-dhlist">'
+      + hds.map(function (h2) {
+        var tt = esc(String(h2.title || '').replace(/(?:\.{2,}|…)+\s*$/, '').trim());
+        return h2.link ? '<a href="' + esc(h2.link) + '" target="_blank" rel="noopener noreferrer"><em>' + esc(h2.src || '') + '</em><span>' + tt + '</span></a>'
+          : '<div class="w483-dhl"><em>' + esc(h2.src || '') + '</em><span>' + tt + '</span></div>';
+      }).join('') + '</div>';
+    return dCard('📰 주요 헤드라인', inner, 'w483-dheads');
+  }
   function dashEventsHtml(rep) {
-    var evs = (rep.events || []).filter(function (e) { return e && e.time && e.event; }).slice(0, 3);
-    var hds = (rep.headlines || []).slice(0, 3);
-    if (!evs.length && !hds.length) return '';
+    /* v4.12.66 · 리포트 2.0 — 지나간 일정은 빼고 '다가올 일정'만 + 연말 휴장 안내 */
+    var now = Date.now();
+    var evs = (rep.events || []).filter(function (e) {
+      if (!e || !e.time || !e.event) return false;
+      if (/^\d{1,2}:\d{2}/.test(String(e.time))) {
+        var dt = String(e.date || '') + 'T' + String(e.time).slice(0, 5) + ':00+09:00';
+        var t = Date.parse(dt);
+        if (isFinite(t) && t < now - 20 * 60000) return false;
+      }
+      return true;
+    }).slice(0, 4);
+    var hol = [];
+    try {
+      var today = kstTodayYmd();
+      var addH = function (set, nm) {
+        if (typeof set === 'undefined' || !set) return;
+        set.forEach(function (d) {
+          if (String(d).replace(/-/g, '') >= String(today)) hol.push({ d: d, nm: nm });
+        });
+      };
+      addH(typeof KR_HOLIDAYS !== 'undefined' ? KR_HOLIDAYS : null, '한국');
+      addH(typeof US_HOLIDAYS !== 'undefined' ? US_HOLIDAYS : null, '미국');
+    } catch (_) {}
+    var holMap = {};
+    hol.forEach(function (o) { holMap[o.d] = (holMap[o.d] ? holMap[o.d] + '·' : '') + o.nm; });
+    var holRows = Object.keys(holMap).sort().slice(0, 3).map(function (d) {
+      return '<div class="w483-dev"><span class="w483-devt">' + esc(d.slice(5).replace('-', '.')) + '</span><span class="w483-devc">휴장</span><b>' + esc(holMap[d]) + ' 증시 휴장</b></div>';
+    }).join('');
+    if (!evs.length && !holRows) return '';
     var inner = '';
     if (evs.length) {
-      inner += '<div class="w483-dcap"><span>주요 일정</span><span>KST</span></div><div class="w483-drows">'
+      inner += '<div class="w483-dcap"><span>다가올 일정</span><span>KST</span></div><div class="w483-drows">'
         + evs.map(function (e) {
           var md = String(e.date || '').slice(5).replace('-', '.');
           return '<div class="w483-dev"><span class="w483-devt">' + esc((md ? md + ' ' : '') + e.time) + '</span><span class="w483-devc">' + esc(KR_COUNTRY[e.country] || e.country || '') + '</span><b>' + esc(e.event) + '</b></div>';
         }).join('') + '</div>';
     }
-    if (hds.length) {
-      inner += '<div class="w483-dcap"><span>주요 헤드라인</span><span>TOP 3</span></div><div class="w483-dhlist">'
-        + hds.map(function (h2) {
-          var tt = esc(String(h2.title || '').replace(/(?:\.{2,}|…)+\s*$/, '').trim());
-          return h2.link ? '<a href="' + esc(h2.link) + '" target="_blank" rel="noopener noreferrer"><em>' + esc(h2.src || '') + '</em><span>' + tt + '</span></a>'
-            : '<div class="w483-dhl"><em>' + esc(h2.src || '') + '</em><span>' + tt + '</span></div>';
-        }).join('') + '</div>';
-    }
-    return dCard('📅 주요 일정 &amp; 헤드라인', inner, 'w483-dev2 w483-dons');
+    if (holRows) inner += '<div class="w483-dcap"><span>휴장 안내</span><span>한국 · 미국</span></div><div class="w483-drows">' + holRows + '</div>';
+    return dCard('📅 다가올 일정 · 휴장', inner, 'w483-dev2');
   }
   function dashHtml(rep) {
     var ms = metricMap(rep);
     var kpi = dashKpiKeys(rep).map(function (k) { return ms[k]; }).filter(Boolean).map(function (m) {
       return '<div data-dk="' + esc(m.key) + '">' + metricHtml(m) + '</div>';
     }).join('');
-    var left = dashSummaryHtml(rep) + dashKrHtml(rep) + dashUsHtml(rep);
-    var right = dashSemiHtml(rep) + dashMacroHtml(rep) + dashEventsHtml(rep);
+    var usFirst = typeMeta(rep.type).market === 'us';
+    var pair1 = usFirst ? [dashUsHtml(rep), dashKrHtml(rep)] : [dashKrHtml(rep), dashUsHtml(rep)];
+    var pairs = [
+      pair1,
+      [dashSemiHtml(rep), dashThemesHtml(rep)],
+      [dashShortHtml(rep), dashSentHtml(rep)],
+      [dashMacroHtml(rep), dashEventsHtml(rep)],
+      [dashHeadsHtml(rep), '']
+    ];
+    var grid = '';
+    pairs.forEach(function (pr) {
+      var l = pr[0] || '', r = pr[1] || '';
+      if (!l && !r) return;
+      if (!l || !r) { grid += '<div class="w483-dpair solo">' + (l || r) + '</div>'; return; }
+      grid += '<div class="w483-dpair">' + l + r + '</div>';
+    });
     var strat = rep.strategy ? '<div class="w483-strat w483-dstrat"><b>🎯 한 줄 전략</b><span>' + fmtInline(flatSumParens(rep.strategy)) + '</span></div>' : '';
     var note = '<p class="w483-note">' + (rep.source === 'ai' ? '🤖 Workers AI 편집 · ' : '⚙️ 수집 수치 자동 정리 · ')
       + esc((pubFull(rep) ? pubFull(rep) + ' · ' : '') + (rep.date ? rep.date.replace(/-/g, '.') + ' 기준' : '')) + ' · 수치는 발행 시점 수집 기준이며 투자 판단의 책임은 본인에게 있습니다.</p>';
     return '<div class="w483-dash" id="reportDash">'
       + corrHtml(rep)
       + '<div class="w483-dkpi" id="reportKpi">' + kpi + '</div>'
-      + '<div class="w483-dcols"><div class="w483-dcol">' + left + '</div><div class="w483-dcol">' + right + '</div></div>'
+      + dashSummaryHtml(rep)
+      + '<div class="w483-dpairs">' + grid + '</div>'
       + strat + note + '</div>';
   }
   function viewBarHtml(view) {
@@ -1242,6 +1374,7 @@
       body.innerHTML = bar + dashHtml(r);
       body.scrollTop = 0;
       setActionsEnabled(true);
+      try { loadExtras(r); } catch (_) {}
       return;
     }
     var html = bar;
@@ -2135,6 +2268,12 @@
     if (inited) return;
     inited = true;
     try { buildModal(); } catch (_) {}
+    /* v4.12.66 · P2-16 — 리포트 모달 Escape 로 닫기 */
+    try {
+      document.addEventListener('keydown', function (e) {
+        if (state.open && (e.key === 'Escape' || e.key === 'Esc')) { try { e.preventDefault(); } catch (_) {} close(); }
+      });
+    } catch (_) {}
     mountBanner();
     // 이전 방문의 최신 리포트를 먼저 그려 배너 깜빡임을 없앤다
     try {

@@ -63,6 +63,10 @@
   display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
 }
 .w483-bn-foot{ display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:10px; font-weight:650; color:var(--w483-tx3); }
+/* v4.12.66 · F02 — 리포트 미리보기 부제가 '개/장'·'(프/리마켓)'처럼 단어 중간에서 끊기던 문제(keep-all) + 버튼 여백 확보 */
+.w483-bn-foot > span:first-child{ min-width:0; word-break:keep-all; overflow-wrap:break-word; line-height:1.45; }
+.w483-bn-foot .w483-bn-go{ flex:0 0 auto; margin-left:4px; }
+.w483-bn-sum{ word-break:keep-all; overflow-wrap:break-word; }
 .w483-bn-go{ color:var(--w483-accent); font-weight:850; font-size:11px; white-space:nowrap; }
 /* v4.12.12 · PC 넓은 화면 전용 핵심 지표 칩 · 추가 요약 줄 — 기본(모바일)은 숨김, styles.css PC 블록에서만 표시 */
 .w483-banner .w483-bn-chips,
@@ -344,9 +348,18 @@
 .w483-dhlist span{ min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .w483-dstrat{ margin-top:2px; }
 
-/* 모바일(390px): 핵심 KPI 2×3 · 한눈에 보기 · 반도체/DRAM · 한 줄 전략만 (나머지는 상세 리포트 탭) */
+/* v4.12.66 · 리포트 2.0 — 모바일에서도 모든 카드를 보여 준다(이전: .w483-dons 숨김) */
 @media (max-width: 839px){
-  .w483-dons{ display:none !important; }
+  .w483-dons{ display:block; }
+}
+/* v4.12.66 · 리포트 2.0 — 좌우 대칭 카드 쌍(모바일 1열 · 640px+ 2열) */
+.w483-dpairs{ display:block; }
+.w483-dpair{ display:grid; grid-template-columns:minmax(0,1fr); gap:8px; margin:0 0 8px; align-items:stretch; }
+.w483-dpair > .w483-dcard{ margin:0; height:100%; box-sizing:border-box; }
+.w483-dpair.solo{ grid-template-columns:minmax(0,1fr); }
+@media (min-width: 640px){
+  .w483-dpair{ grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+  .w483-dpair.solo{ grid-template-columns:minmax(0,1fr); }
 }
 /* 폴드·PC(840~1440px): 4×2 KPI + 2컬럼 프로 대시보드 + 전체 폭 전략 */
 @media (min-width: 840px){
@@ -362,3 +375,7 @@
   .w483-dkpi .w483-mc{ padding:10px 12px; }
   .w483-dstrat{ grid-column:1 / -1; }
 }
+
+/* v4.12.66 · P0-3 EN 모드 — 리포트 카드 제목 'Mar…' 잘림: 두 줄 허용 */
+html[lang="en"] .w483-bn-t{ white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; line-height:1.25; overflow:hidden; }
+html[lang="en"] .w483-bn-foot > span:first-child{ font-size:9.5px; }
