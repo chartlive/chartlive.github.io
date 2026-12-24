@@ -8,7 +8,7 @@
   "[live] index.html — ?v=4.12.59 · verLine v4.12.59 · 모듈 4줄 · pfSec · 4.12.58 0",
   "[live] 4모듈 + ml_xmas ?v=4.12.59 + 산타 로고 webp 모두 200",
   "[live] SSE — mode sse · alive · EventSource rt.marketlive.kr/stream(7채널)",
-  "[live] CF 워커 요청/분 — 1.0건/분 (<= 5건/분)",
+  "[live] CF 워커 요청/분 — 2.0건/분 (<= 5건/분)",
   "[live] 좌측 상단 상태 필 — 초록 점 + 'LIVE · {장 상태}' (SSE 직결) · 중복 시계 없음",
   "[live] 산타 모자 맞춤 로고 — brand img src=assets/logo-santa-2026.webp · 192 로드 · 옛 .mlx-hat 없음",
   "[live] 상단 리본 — '🔧 이용자 증가로 실시간 서버 교체 중 · 잠시 불안정할 수 있어요' · '완료'·'검수'·'개통' 없음 · ❄️/🎵 2버튼 + ✕ 유지 · '2초' 없음",
@@ -33,14 +33,15 @@
  ],
  "fail": [],
  "notes": [
-  "live 60s CF = 1건 → 1.0건/분 · dist={'/coin/tickers': 1}"
+  "live 60s CF = 2건 → 2.0건/분 · dist={'/coin/tickers': 1, '/proxy': 1}"
  ],
- "ts": 1798101990,
+ "ts": 1798102294,
  "cf_60s": {
-  "requests": 1,
-  "per_min": 1.0,
+  "requests": 2,
+  "per_min": 2.0,
   "dist": {
-   "/coin/tickers": 1
+   "/coin/tickers": 1,
+   "/proxy": 1
   }
  }
 }

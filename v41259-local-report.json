@@ -13,9 +13,10 @@
   "ml_portfolio.js — 공유 카드 박스 라벨 중복 접두 제거 (최대 비중/최고 수익률 접두 없이 값만)",
   "v483_report.js 4.12.59 — flowStateOf/flowTagOf/applyLiveFlow · 잠정 (HH:MM 기준) · _flowRefresh",
   "v480_widgets.js 4.12.59 — __MLWM_THEMES · rkNoteClosed · 패치노트 v4.12.59(2초 없음)",
-  "worker v1.10.15 — /company/:mkt/:code · Edge 6h cachedJSON · US 리우터스 코드 해석 · KV 쓰기 0 · health site 4.12.59"
+  "worker v1.10.15 — /company/:mkt/:code · Edge 6h cachedJSON · US 리우터스 코드 해석 · KV 쓰기 0 · health site 4.12.59",
+  "Cloudflare routes 57 = no-script 56 + marketlive.kr/* 1 · 모듈 4개 no-script 라우트 추가 · 기존 유지"
  ],
  "fail": [],
  "notes": [],
- "ts": 1798101125
+ "ts": 1798102295
 }
