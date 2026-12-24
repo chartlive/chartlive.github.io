@@ -173,7 +173,8 @@
       var sil = [];
       for (var i = 0; i < CONFIRM_CH.length; i++) {
         var c = CONFIRM_CH[i];
-        if (now - (lastCh[c] || 0) >= (STALE[c] || 15000)) sil.push(c);
+        if (!lastCh[c]) continue;   /* 첫 프레임도 아직 안 온 채널은 '잠잠'이 아니라 '대기' */
+        if (now - lastCh[c] >= (STALE[c] || 15000)) sil.push(c);
       }
       if (sil.length) confirmQuiet(sil);
     }
