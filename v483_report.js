@@ -9,7 +9,7 @@
    ══════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '4.12.58';   /* v4.12.58 · 요약 불릿 원/달러 등락을 (-1.83) → (-0.14%)로 정리 */
+  var VERSION = '4.12.59';   /* v4.12.59 · 소라 P1-2 — 수급 확정/잠정·값을 홈 카드와 같은 단일 기준(mlFlowSnap)으로 통일 */
   /* v4.12.45 · 공유 카드 하단 검색 유도 한 줄 — 구글·다음에서 "마켓라이브" 검색 */
   var CAP_SEARCH = '🔍 구글·다음에서 "마켓라이브" 검색';
   var ICO = function (n, c, s) { return window.__ML_SVG ? window.__ML_SVG(n, c, s) : ''; };
@@ -975,6 +975,69 @@
     var closed = (ph === 'close' || ph === 'closed' || ph === 'after');
     return { ph: ph, open: open, closed: closed, hm: m ? m[1] : '' };
   }
+  /* ═════════ v4.12.59 · 소라 P1-2 — 수급 확정/잠정·값을 홈 카드와 같은 단일 기준으로 ═════════
+     · 오늘 수급이 '확정'인 것은 장 마감 뒤 값이 5분 이상 그대로일 때뿐 (app.js mlFlowConfirmed)
+     · 확정 전에는 리포트도 홈 카드와 같은 최신 스냅샷(app.js mlFlowSnap) 값 + '잠정 (HH:MM 기준)'
+     · 지난 거래일 리포트는 저장된 값을 그대로 확정치로 둔다 */
+  function flowStateOf(rep) {
+    var f = (rep && rep.facts) || {}, fl = f.flow || {};
+    var dd = String((fl.kospi && fl.kospi.date) || (fl.kosdaq && fl.kosdaq.date) || '').replace(/[^0-9]/g, '').slice(0, 8);
+    var ph = rptPhase(rep);
+    var snap = null, today = '';
+    try { if (typeof window !== 'undefined' && typeof window.mlFlowSnap === 'function') snap = window.mlFlowSnap(); } catch (_) {}
+    try { if (typeof window !== 'undefined' && typeof window.kstToday === 'function') today = window.kstToday(); } catch (_) {}
+    var sameDay = !!(dd && today && dd === today);
+    var confirmed = sameDay ? !!(snap && snap.confirmed && snap.date === dd) : !ph.open;
+    var hm = (sameDay && snap && snap.hm) || ph.hm || '';
+    return { dd: dd, sameDay: sameDay, ph: ph, confirmed: confirmed, snap: snap, rep: fl, hm: hm };
+  }
+  function flowRowOf(fs, key) {
+    if (fs.sameDay && fs.snap && fs.snap[key]) { var x = fs.snap[key]; return { foreign: num2(x.f), institution: num2(x.o), personal: num2(x.p) }; }
+    var r = fs.rep && fs.rep[key];
+    return r ? { foreign: num2(r.foreign), institution: num2(r.institution), personal: num2(r.personal) } : null;
+  }
+  function flowTagOf(fs) {
+    var t = /^[0-9]{8}$/.test(fs.dd) ? fs.dd.slice(4, 6) + '.' + fs.dd.slice(6, 8) : '';
+    if (!t) return '';
+    if (!fs.sameDay) return t + (fs.ph.closed ? ' 확정' : ' 전일 마감');
+    if (fs.confirmed) return t + ' 확정';
+    return t + ' 잠정' + (fs.hm ? ' (' + fs.hm + ' 기준)' : '');
+  }
+  function applyLiveFlow(rep) {
+    if (!rep || typeof rep !== 'object') return rep;
+    var fs = flowStateOf(rep);
+    try { rep.__flow = { dd: fs.dd, hm: fs.hm, confirmed: fs.confirmed, sameDay: fs.sameDay }; } catch (_) {}
+    if (fs.sameDay && !fs.snap) {
+      try {
+        if (!window.__mlRptFlowQ && typeof window.loadMktTrend === 'function') {
+          window.__mlRptFlowQ = true;
+          Promise.resolve(window.loadMktTrend()).catch(function () {}).then(function () { window.__mlRptFlowQ = false; });
+        }
+      } catch (_) {}
+    }
+    if (!fs.sameDay || !fs.snap) return rep;
+    var fmtE = function (n) { return Math.abs(Math.round(Number(n) || 0)).toLocaleString('en-US'); };
+    var word = function (n) { return n > 0 ? '순매수' : n < 0 ? '순매도' : '보합'; };
+    var rowTxt = function (mk, x) { return mk + ' 외국인 ' + fmtE(x.foreign) + '억원 ' + word(x.foreign) + ' · 기관 ' + fmtE(x.institution) + '억원 ' + word(x.institution) + ' · 개인 ' + fmtE(x.personal) + '억원 ' + word(x.personal); };
+    var fixLine = function (s) {
+      var t = String(s == null ? '' : s);
+      t = t.replace(/(코스피|코스닥|선물)\s*외국인\s*[0-9,]+억원?\s*(?:순매수|순매도|보합)?\s*·\s*기관\s*[0-9,]+억원?\s*(?:순매수|순매도|보합)?\s*·\s*개인\s*[0-9,]+억원?\s*(?:순매수|순매도|보합)?/g, function (all, mk) {
+        var key = mk === '코스피' ? 'kospi' : mk === '코스닥' ? 'kosdaq' : 'futures';
+        var x = flowRowOf(fs, key);
+        return x ? rowTxt(mk, x) : all;
+      });
+      if (!fs.confirmed) {
+        t = t.replace(/(\d{1,2}\.\d{1,2})([^\n]{0,8})확정(?!치)/g, function (all, d, mid) { return d + mid + '잠정' + (fs.hm ? ' (' + fs.hm + ' 기준)' : ''); });
+        t = t.replace(/(투자자별 수급)\s*\(([^()]{0,80}?)\s*(\d{1,2}:\d{2})\s*KST\s*기준\)/g, function (all, h, a, tm) { return h + ' (' + a + ' ' + (fs.hm || tm) + ' KST 기준 · 잠정)'; });
+      }
+      return t;
+    };
+    if (Array.isArray(rep.summary)) rep.summary = rep.summary.map(fixLine);
+    if (Array.isArray(rep.sections)) rep.sections.forEach(function (se) { if (se && Array.isArray(se.paras)) se.paras = se.paras.map(fixLine); });
+    if (typeof rep.strategy === 'string') rep.strategy = fixLine(rep.strategy);
+    if (typeof rep.preview === 'string') rep.preview = fixLine(rep.preview);
+    return rep;
+  }
   function dashKpiKeys(rep) {
     var us = typeMeta(rep.type).market === 'us';
     return us ? ['ixic', 'spx', 'dji', 'sox', 'nqf', 'esf', 'nvda', 'mu']
@@ -1006,17 +1069,15 @@
     }).join('');
     if (rows) parts += '<div class="w483-drows">' + rows + '</div>';
     var f = rep.facts || {}, fl = f.flow || {};
-    var fr = [['kospi', '코스피'], ['kosdaq', '코스닥'], ['futures', '선물']].map(function (p) { return fl[p[0]] ? { nm: p[1], d: fl[p[0]] } : null; }).filter(Boolean);
+    /* v4.12.59 · 소라 P1-2 — 홈 카드와 같은 스냅샷·같은 확정 판정 (확정 전엔 잠정 (HH:MM 기준)) */
+    var fs = flowStateOf(rep);
+    var fr = [['kospi', '코스피'], ['kosdaq', '코스닥'], ['futures', '선물']].map(function (p) { var r = flowRowOf(fs, p[0]); return r ? { nm: p[1], d: r } : null; }).filter(Boolean);
     if (fr.length) {
       var cell = function (x) {
         var v = num2(x); var c = v > 0 ? 'up' : v < 0 ? 'down' : 'flat';
         return '<td class="r"><b class="' + c + '">' + (v > 0 ? '+' : '') + fmt2(v, 0) + '</b><small>' + (v > 0 ? '순매수' : v < 0 ? '순매도' : '보합') + '</small></td>';
       };
-      var dd = String(fr[0].d.date || '');
-      var ph = rptPhase(rep);
-      var flowTag = /^\d{8}$/.test(dd) ? dd.slice(4, 6) + '.' + dd.slice(6, 8) : '';
-      /* 장중 스냅샷이면 '잠정 (13:30 기준)' · 마감 뒤에만 '확정' */
-      if (flowTag) flowTag += ph.open ? ' 잠정' + (ph.hm ? ' (' + ph.hm + ' 기준)' : '') : (ph.closed ? ' 확정' : ' 전일 마감');
+      var flowTag = flowTagOf(fs);
       parts += '<div class="w483-dcap"><span>투자자별 수급' + (flowTag ? ' · ' + flowTag : '') + '</span><span>단위 억원</span></div>'
         + '<div class="w483-dtblwrap"><table class="w483-dtbl"><thead><tr><th>시장</th><th class="r">외국인</th><th class="r">기관</th><th class="r">개인</th></tr></thead><tbody>'
         + fr.map(function (r) { return '<tr><td>' + esc(r.nm) + '</td>' + cell(r.d.foreign) + cell(r.d.institution) + cell(r.d.personal) + '</tr>'; }).join('')
@@ -1165,6 +1226,7 @@
   function renderReport(j) {
     var r = j.report;
     state.cur = j;
+    try { applyLiveFlow(r); } catch (_) {}   /* v4.12.59 · 수급 스냅샷·잠정 라벨 반영 */
     var dateLbl = $('#reportDateLbl');
     /* v4.12.22b · 대상 거래일(기준)과 발행 일시를 분리 — '대상: 12.21(월) 미 정규장 마감 기준' / '발행 2026.12.22 06:40 KST' */
     if (dateLbl) dateLbl.textContent = '대상: ' + targetLine(r);
@@ -2046,6 +2108,13 @@
   window.ML_V483 = {
     version: VERSION,
     open: open,
+    _flowRefresh: function () {
+      try {
+        if (!state.cur || !state.cur.report) return;
+        var fs = flowStateOf(state.cur.report);
+        if (fs.sameDay && state.view === 'summary' && typeof renderReport === 'function') renderReport(state.cur);
+      } catch (_) {}
+    },
     close: close,
     isOpen: isOpen,
     openFromDeepLink: function () { try { openFromDeepLink(); } catch (_) { open(null, null); } },

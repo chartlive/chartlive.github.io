@@ -82,9 +82,9 @@ window.__ML_SVG = function (name, cls, size) {
 (function () {
   'use strict';
 
-  const VERSION = '4.12.58';   /* v4.12.58 · ⚡ 2초 실시간 SSE 직결(체감 실시간) + CF 폴링 자동 절감 · 가격 변동 플래시 0.35초 */
+  const VERSION = '4.12.59';   /* v4.12.59 · 신기능 4종(왜 움직였나·포트폴리오·기업·재무·AI 브리핑) + 산타 로고·LIVE 칩·뉴스 3분·소라 7건 */
   /* v4.12.42b · 에셋(루나·레오 영상/포스터 등) URL 캐시버스팅 — 키잉 수정본을 Cloudflare 4시간 캐시 밖으로 */
-  const ASSET_V = '4.12.58';
+  const ASSET_V = '4.12.59';
   const ICO = (n, c, s) => window.__ML_SVG(n, c, s);
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
@@ -356,6 +356,7 @@ window.__ML_SVG = function (name, cls, size) {
     rkPreNote: ['장전이라 직전 거래일 기준 상승률이에요(시총 상위 100종목)', 'Pre-market — showing the previous session change (top 100 by market cap)', '盘前 — 显示上一交易日涨幅（市值前100）', '寄り付き前のため前営業日基準の上昇率です（時価総額上位100銘柄）'],
     rkPreWait: ['장전에는 급등 순위가 없어요 · 09:00 개장 후 제공돼요', 'No gainers ranking before the open · available after 09:00', '开盘前暂无涨幅榜 · 09:00开盘后提供', '寄り付き前は上昇率ランキングがありません・09:00の開始後に表示'],
     rkNote: ['실시간 · 네이버·한투', 'Live · Naver/KIS', '实时 · Naver/KIS', 'リアルタイム · Naver/KIS'],
+    rkNoteClosed: ['마감 기준 · 네이버·한투', 'At the close · Naver/KIS', '收盘基准 · Naver/KIS', '取引終了基準 · Naver/KIS'],
     lagMinN: ['{n}분 지연', '{n}m delayed', '延迟{n}分钟', '{n}分遅延'],
     /* v4.8.26 · 100위 더보기 모달 */
     rkMore: ['더보기 (100위까지 보기) →', 'See all 100 →', '查看全部 100 名 →', '100位まで見る →'],
@@ -4131,8 +4132,16 @@ window.__ML_SVG = function (name, cls, size) {
       });
     }
     /* v4.12.57 · 기준 시각 + 60초 이상 경과 시 '지연 N분' 배지 */
+    function krRankRegularOpen() {
+      try {
+        const x = new Date(Date.now() + 9 * 3600 * 1000);
+        const dow = x.getUTCDay(), m = x.getUTCHours() * 60 + x.getUTCMinutes();
+        return dow >= 1 && dow <= 5 && m >= 540 && m < 930;   /* 09:00~15:30 KST */
+      } catch (_) { return true; }
+    }
     function rkSubTxt(d) {
-      const base = market === 'us' ? T('rkNoteUs') : T('rkNote');
+      /* v4.12.59 · 소라 P2-5 — 국내 마감 후에는 '실시간'이 아니라 '마감 기준' (미장 카드는 기존 문구 유지) */
+      const base = market === 'us' ? T('rkNoteUs') : (krRankRegularOpen() ? T('rkNote') : (T('rkNoteClosed') || T('rkNote')));
       const ts = num(d && d.ts);
       if (!ts) return base;
       const hmt = kstHM(ts), lag = Math.floor((Date.now() - ts) / 60000);
@@ -5712,6 +5721,7 @@ window.__ML_SVG = function (name, cls, size) {
         const d = await cached('themes_kr_list', 60e3, themesFetch);
         if (my !== thSeq || !alive) return;
         thAll = d.items || [];
+        window.__MLWM_THEMES = thAll;   /* v4.12.59 · 왜 움직였나·AI 브리핑이 같은 테마 데이터 재사용 (추가 요청 0) */
         thTotal = d.total || thAll.length;
         thPhase = d.phase || '';
         thAsOf = d.updatedAt || '';
@@ -6781,11 +6791,12 @@ window.__ML_SVG = function (name, cls, size) {
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.12.58';
+  const NOTICE_LATEST = '4.12.59';
   const NOTICE_LS = 'ml.noticeReadVer';
   /* v4.12.23 · 📢 공지사항 대정비(사용자 요청) — 사소한 수정·개발 용어는 다 빼고,
      일반 이용자가 체감하는 굵직한 소식 5건만 짧고 쉽게 4개국어 [한국어, English, 中文, 日本語] */
   const NOTICES = [
+    {"ver": "v4.12.59", "date": "2026.12.24", "t": ["🚀 새 기능 4종 · 산타 모자 로고 · 실시간 서버 개통 · 뉴스 3분 갱신", "🚀 Four new features · Santa logo · faster live server · 3-minute news refresh", "🚀 四项新功能 · 圣诞帽徽标 · 实时服务器开通 · 新闻3分钟刷新", "🚀 新機能4種・サンタ帽ロゴ・リアルタイムサーバー開通・ニュース3分更新"], "it": ["상단 리본을 누르면 새 기능을 한눈에 볼 수 있어요 — 빠른 실시간 시세, 급등·급락 종목의 ‘왜 움직였나’ 한 줄과 타임라인, 보유 종목을 기록해 수익률을 보고 금액을 숨긴 채 공유하는 ‘내 포트폴리오’, 회사 소개와 재무제표·증권사 예상치를 담은 ‘기업·재무’, 점수를 없앤 ‘종목 AI 브리핑’이 추가됐어요. 홈 로고는 연말까지 산타 모자를 쓴 맞춤 로고로 바뀌고, 좌측 상단은 실시간 서버에 바로 연결되면 초록 점과 함께 ‘LIVE · 장 상태’를 보여줘요. 뉴스는 3분마다 자동 갱신되고, 반도체 화면의 KRX/NXT 배지·수급 확정/잠정 표시·VIX 등락률·ETF NAV 기준일도 정리했어요.", "Tap the ribbon at the top to see what is new — faster live quotes, a one-line ‘Why it moved’ with a timeline for big movers, a personal portfolio that tracks returns and shares a card with amounts hidden, company profiles with financials and analyst estimates, and a score-free AI stock briefing. The home logo wears a fitted Santa hat until the end of the year, and the top-left status shows a green dot and ‘LIVE · market state’ when the live server is connected. News auto-refreshes every 3 minutes, and the KRX/NXT badges, confirmed/preliminary investor flows, VIX change and ETF NAV date labels were cleaned up.", "点击顶部横条即可查看新功能：更快的实时行情、涨跌幅较大个股的“为何波动”一句话与时间线、记录持仓并隐藏金额分享收益卡的“我的投资组合”、包含公司介绍与财报及券商预测的“企业·财务”，以及去掉评分的“个股AI简报”。首页徽标在年底前戴上圣诞帽，左上角连接实时服务器后会显示绿点和“LIVE · 市场状态”。新闻每3分钟自动刷新，并整理了半导体页面的KRX/NXT标签、资金流确定/暂定显示、VIX涨跌幅与ETF NAV基准日。", "上部のリボンを押すと新機能を一覧で確認できます — 速いリアルタイム相場、急騰・急落銘柄の「なぜ動いたか」一行とタイムライン、保有銘柄を記録して収益率を見て金額を隠したまま共有する「マイポートフォリオ」、会社紹介と財務諸表・証券会社の予想を載せた「企業・財務」、点数をなくした「銘柄AIブリーフィング」が加わりました。ホームのロゴは年末までサンタ帽をかぶった専用ロゴに変わり、左上はリアルタイムサーバーに接続すると緑の点と「LIVE · 市場状態」を表示します。ニュースは3分ごとに自動更新され、半導体画面のKRX/NXTバッジ・需給の確定/暫定表示・VIXの変動率・ETF NAV基準日も整理しました。"]},
     {"ver": "v4.12.58", "date": "2026.12.24", "t": ["⚡ 2초 실시간 시세 직결 · 가격 변동 플래시 · 서버 요청 대폭 절감", "⚡ 2-second live quotes · price-change flash · far fewer server requests", "⚡ 直连2秒实时行情 · 价格变动闪烁 · 服务器请求大幅减少", "⚡ 2秒リアルタイム相場に直結・価格変動フラッシュ・通信を大幅削減"], "it": [["시세가 2초마다 실시간으로 흘러 들어와요. 선물·국장 주식·지수·환율·해외 지수가 바뀌면 해당 가격 칸이 0.35초 빨강(상승)/파랑(하락)으로 살짝 반짝여서 실시간으로 움직이는 걸 바로 느낄 수 있어요. 새 실시간 서버와 연결되면 앱이 서버를 덜 불러도 돼서 더 가볍고 빠르게 돌아가고, 연결이 끊겨도 자동으로 기존 방식으로 돌아가 시세 공백은 없어요. 리포트 요약의 원/달러 등락도 %로 깔끔하게 표시하고, VIX 카드 기준 표기도 한 줄로 정리했어요.", "Quotes now stream in live every 2 seconds. When futures, Korean stocks, indices, FX or US indices move, the price cell briefly flashes red (up) or blue (down) for 0.35s so you can feel the live heartbeat. With the new live server connected, the app makes far fewer requests and runs lighter and faster — and if the connection drops it falls back automatically with no blank prices. Report summaries now show USD/KRW change as a percentage, and the VIX card basis label is cleaned up to a single line.", "行情现在每2秒实时推送。期货、韩股、指数、汇率或美股指数变动时，价格格会短暂闪烁0.35秒红色(上涨)/蓝色(下跌)，实时波动一眼可见。接入新的实时服务器后，应用请求更少、运行更轻更快；连接断开时也会自动回到原有方式，不会出现价格空白。报告摘要中美元/韩元的涨跌改为百分比显示，VIX卡片基准标注也整理为一行。", "相場が2秒ごとにリアルタイムで届くようになりました。先物・韓国株・指数・為替・海外指数が動くと、価格欄が0.35秒だけ赤(上昇)・青(下落)にちらっと光り、リアルタイムの動きがすぐ伝わります。新しいリアルタイムサーバーに接続している間はアプリの通信がぐっと減って軽く速くなり、接続が切れても自動的に従来の方式へ戻るので価格が空くことはありません。レポート要約のウォン/ドル騰落率も%表示に整え、VIXカードの基準表示も1行にまとめました。"]]},
     {"ver": "v4.12.57", "date": "2026.12.24", "t": ["🔥 인기 테마 TOP 20 공유 카드 2열 · 장중 리포트 라벨 · 기준시각 정리", "🔥 Popular themes TOP 20 share card in 2 columns · intraday report labels · time stamps", "🔥 人气主题TOP 20分享卡两栏 · 盘中报告标签 · 基准时间整理", "🔥 人気テーマTOP 20シェアカード2列・場中レポートのラベル・基準時刻整理"], "it": [["🔥 인기 테마 공유 카드가 좌 1~10위·우 11~20위 두 열로 20개 테마를 모두 보여 주고, 제목도 '🔥 인기 테마 TOP 20'으로 바뀌었어요. 급등·급락·거래대금·더보기 캡처 카드도 좌우 같은 행 수의 두 열로 정리했어요. 국장오후 리포트는 장중엔 수급 '잠정 (13:30 기준)'·국내 반도체 '13:30 현재가 (KRX 장중)'로 표시하고, VIX 카드는 '12.23 전일 종가' 기준을 밝혀요. 원/달러는 홈·환율·관심·김프가 같은 스냅샷을 쓰고, 검증이 끝나지 않은 코인(USDS·SKY)은 '검증 중'으로 격리했어요. 뉴스 건수·미국 증시 조기종료 일정·채권 실시간 배지·공매도/거래대금/DRAM 라벨·신규상장 배지·60초 지연 배지도 함께 정리했어요.", "🔥 The Popular themes share card now shows all 20 themes in two columns (1–10 left, 11–20 right) with the title '🔥 인기 테마 TOP 20'. Gainers, losers, turnover and more-list capture cards use two columns with an equal number of rows per side. Intraday reports now label fund flows as 'preliminary (as of 13:30)' and Korean chip stocks as '13:30 current price (KRX session)', while the VIX card states its '12.23 previous close' basis. USD/KRW uses one shared snapshot across Home, FX, Watchlist and Kimchi premium, and coins still under verification (USDS, SKY) are moved to 'verifying'. News counts, the US early-close calendar entry, bond status badges, short-selling/turnover/DRAM labels, new-listing badges and 60-second delay badges were also cleaned up.", "🔥 人气主题分享卡改为左右两栏(左1~10、右11~20)展示全部20个主题，标题也变为“🔥 人气主题 TOP 20”。涨幅·跌幅·成交额·更多列表分享卡同样改为左右行数相同的两栏。盘中报告把资金流标为“暂定(13:30基准)”、韩国半导体标为“13:30现价(KRX盘中)”，VIX卡片标明“12.23前收盘价”基准。美元/韩元在首页·汇率·自选·泡菜溢价共用同一快照，尚未完成验证的币种(USDS·SKY)移入“验证中”。还整理了新闻条数、美股提前收盘日程、债券实时徽章、做空/成交额/DRAM标签、新上市徽章和60秒延迟徽章。", "🔥 人気テーマのシェアカードが左1〜10位・右11〜20位の2列で20テーマをすべて表示し、タイトルも「🔥 인기 테마 TOP 20」になりました。上昇・下落・売買代金・もっと見るカードも左右同数行の2列に整理しました。場中レポートは需給を「暫定(13:30基準)」、韓国半導体を「13:30現在値(KRX場中)」と表示し、VIXカードは「12.23前日終値」基準を明記します。ウォン/ドルはホーム・為替・ウォッチリスト・キムチプレミアムで同じスナップショットを共有し、検証中のコイン(USDS・SKY)は「検証中」に隔離しました。ニュース件数、米国株の早期閉場日程、債券のリアルタイムバッジ、空売り/売買代金/DRAMのラベル、新規上場バッジ、60秒遅延バッジも整理しました。"]]},
     {"ver": "v4.12.56", "date": "2026.12.24", "t": ["🥊 스트레스 풀기 최신본 · 💸 0원 다이어트(체감 변화 0)", "🥊 Stress relief update · 💸 Zero-cost slimming", "🥊 解压小游戏最新版 · 💸 零成本瘦身", "🥊 ストレス解消ゲーム最新版・💸 ゼロ円ダイエット"], "it": [["스트레스 풀기 10종을 최신본으로 바꿔 물리·연속 입력이 끊기지 않게 했어요. 선물·주식·코인의 실시간 시세 주기는 그대로 두고, 화면 밖 위젯을 잠시 멈추는 식으로 불필요한 요청만 줄여 앱이 가벼워졌어요.", "Stress Relief's 10 games were updated for solid physics and continuous input. Live price intervals for futures, stocks and coins are unchanged; only wasteful requests are reduced by pausing widgets off-screen.", "解压小游戏10款更新为最新版，物理反馈与连续操作更顺畅。期货、股票、币种的实时行情周期保持不变，只暂停屏幕外的组件以减少无用请求。", "ストレス解消ゲーム10種を最新版に更新し、物理挙動と連続入力の途切れをなくしました。先物・株式・コインのリアルタイム配信間隔はそのまま、画面外のウィジェットを止めて不要な通信だけを減らしました。"]]},

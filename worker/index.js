@@ -3851,6 +3851,7 @@ function stkKrShape(list, sort, tab, q, limit) {
 }
 
 /* ═══════════════════════════════════════════════════════════════
+   v1.10.15 · site 4.12.59 — /company/{kr|us}/{code} 기업·재무 합본(네이버 금융 · Edge 6시간 캐시 · KV 0 · US 리우터스 코드 자동 해석) · 사이트 v4.12.59(신기능 4종·산타 로고·LIVE 칩·뉴스 3분·소라 7건) 헬스 버전 표기
    v1.10.14 · site 4.12.58 — 리포트 요약 불릿 원/달러 등락을 (-1.83) → (-0.14%) 등락률로 통일(rptPct) · 사이트 v4.12.58(rt.marketlive.kr 2초 SSE 직결) 헬스 버전 표기
    v1.10.13 · site 4.12.57 — 소라 14:00 검수 13건: 장중 리포트 라벨(rptFixPhaseLabels·'잠정 (13:30 기준)'·'현재가 (KRX 장중)'·수급 문단 '(잠정)') · 일별 수급 스냅샷 60초 샘플(4분 스로틀 제거) · /ranking/kr 신규상장 listedAt 주입 · DRAM 'N일 지연 발표' 라벨 · AI 프롬프트 장중 라벨 규칙
    v1.10.12 · site 4.12.54b — 리포트 요약·본문 중복 괄호 정리(rptSanFlattenParens 인접 괄호 · 야간선물 '(야간)' 접미 중복 제거) · 저장 리포트는 클라 normalizeReport 가 같은 규칙으로 정리
@@ -10375,6 +10376,55 @@ async function paperRankCacheClear(weekKey, uid) {
   for (const k of keys) { try { await cache.delete(edgeReq(k)); } catch (_) {} }
 }
 
+
+/* ══ v1.10.15 · site 4.12.59 — 🏢 기업·재무 합본 : /company/{kr|us}/{code} (0원 · Edge 6시간 캐시 · KV 쓰기 0)
+   네이버 금융 공개 API는 CORS 헤더가 없어 브라우저에서 직접 호출이 막힌다 → 워커가 한 JSON으로 합쳐 준다.
+   KR: finance/annual(+예상) · finance/quarter · integration(밸류·컨센서스·리서치·업종비교)
+   US: basic(리우터스 코드 자동 해석: 티커+.O → 티커 → 티커+.N) · overview · integration(컨센서스만 추림) · finance/annual·quarter */
+const COMPANY_UA = 'Mozilla/5.0 (Linux; Android 14; SM-S918N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Mobile Safari/537.36';
+async function companyFetchJson(u) {
+  try {
+    const r = await fetch(u, { headers: { 'user-agent': COMPANY_UA, accept: 'application/json', referer: 'https://m.stock.naver.com/' } });
+    if (!r.ok) return null;
+    return await r.json();
+  } catch (_) { return null; }
+}
+async function companyBundle(mkt, rawCode) {
+  const market = String(mkt || '').toLowerCase();
+  const code0 = (() => { try { return decodeURIComponent(String(rawCode || '')).trim(); } catch (_) { return String(rawCode || '').trim(); } })();
+  if (market !== 'kr' && market !== 'us') return { status: 400, body: { ok: false, error: '지원하지 않는 시장' } };
+  if (!/^[A-Za-z0-9.\-]{1,16}$/.test(code0)) return { status: 400, body: { ok: false, error: '종목 코드 오류' } };
+  const cacheKey = 'company_v1_' + market + '_' + code0.toUpperCase();
+  const out = await cachedJSON(cacheKey, 6 * 3600 * 1000, async () => {
+    const ts = Date.now();
+    if (market === 'kr') {
+      const B = 'https://m.stock.naver.com/api/stock/' + encodeURIComponent(code0);
+      const [annual, quarter, integration] = await Promise.all([
+        companyFetchJson(B + '/finance/annual'), companyFetchJson(B + '/finance/quarter'), companyFetchJson(B + '/integration')]);
+      if (!annual && !quarter && !integration) return { ok: false, market, code: code0, ts, error: '데이터 없음' };
+      return { ok: true, market, code: code0, ts, fetchedAt: ts, annual, quarter, integration };
+    }
+    const C = code0.toUpperCase();
+    let rc = null, basic = null;
+    for (const cand of [C + '.O', C, C + '.N']) {
+      const b = await companyFetchJson('https://api.stock.naver.com/stock/' + encodeURIComponent(cand) + '/basic');
+      if (b && b.reutersCode) { rc = b.reutersCode; basic = b; break; }
+    }
+    if (!rc) return { ok: false, market, code: C, ts, notFound: true, error: '종목 없음' };
+    const B = 'https://api.stock.naver.com/stock/' + encodeURIComponent(rc);
+    const [annual, quarter, overview, integration] = await Promise.all([
+      companyFetchJson(B + '/finance/annual'), companyFetchJson(B + '/finance/quarter'),
+      companyFetchJson(B + '/overview'), companyFetchJson(B + '/integration')]);
+    const slim = integration ? { stockName: integration.stockName, consensusInfo: integration.consensusInfo || null, corporateOverview: integration.corporateOverview || '' } : null;
+    return { ok: true, market, code: C, reutersCode: rc, ts, fetchedAt: ts, basic, annual, quarter, overview, integration: slim };
+  });
+  if (!out || !out.ok) {
+    const st = (out && out.notFound) ? 404 : 502;
+    return { status: st, body: out || { ok: false, error: '데이터 없음' } };
+  }
+  return { status: 200, body: out };
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -10396,9 +10446,9 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders() });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.10.14', site: '4.12.58', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.10.15', site: '4.12.59', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           kv: !!env.KIS_KV, d1: !!env.DB, ai: !!env.AI, aiModel: AI_OK_MODEL || '', aiPromptVer: AI_PROMPT_VER, gemini: geminiKeys(env).length, plazaAdmin: !!env.PLAZA_ADMIN_PIN,
-          feats: ['hangang', 'lotto', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'ranking/us', 'sectors/kr', 'sectors/us', 'sectors/stocks', 'heatmap/kr', 'heatmap/us', 'heatmap/quotes', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'translate', 'ai/chat', 'ai/search', 'weather/kr', 'share', 'report/daily', 'report/live', 'report/list', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'investing/calendar', 'investing/futures', 'investing/candles', 'kis/trend/market', 'kis/trend/stock', 'nxt/market', 'turnover/daily', 'krx/close', 'short/root', 'short/top', 'short/stock', 'supply/top', 'themes/kr', 'themes/kr/{no}', 'paper/rank', 'lotto/log', 'lotto/hits'],
+          feats: ['hangang', 'lotto', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'ranking/us', 'sectors/kr', 'sectors/us', 'sectors/stocks', 'heatmap/kr', 'heatmap/us', 'heatmap/quotes', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'translate', 'ai/chat', 'ai/search', 'weather/kr', 'share', 'report/daily', 'report/live', 'report/list', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'investing/calendar', 'investing/futures', 'investing/candles', 'kis/trend/market', 'kis/trend/stock', 'nxt/market', 'turnover/daily', 'krx/close', 'short/root', 'short/top', 'short/stock', 'supply/top', 'themes/kr', 'themes/kr/{no}', 'company/kr/{code}', 'company/us/{ticker}', 'paper/rank', 'lotto/log', 'lotto/hits'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
           keyHint: String(env.KIS_APP_KEY || '').slice(-2), night: nightNow(), t: new Date().toISOString() });
       }
@@ -11101,6 +11151,15 @@ export default {
           try { await edgePutJson('sector_stocks_' + mkt + '_' + code + '_bak_v1', out, 86400); } catch (_) {}
         }
         return jbody(out || { ok: false, mkt, code, count: 0, items: [] }, 200, { 'cache-control': 'public, max-age=' + (out && out.ok ? Math.max(30, Math.round(ttl / 1000)) : 15) });
+      }
+
+      /* ── v1.10.15 (site 4.12.59) · 🏢 기업·재무 합본 : /company/{kr|us}/{code} (0원 · Edge 6시간 · KV 0) ── */
+      if (p.startsWith('/company/')) {
+        const seg = p.split('/');
+        const cr = await companyBundle(seg[2], seg.slice(3).join('/'));
+        const d = cr.body;
+        const cc = (cr.status === 200) ? 'public, max-age=' + (6 * 3600) : 'public, max-age=30';
+        return jbody(d, cr.status, { 'cache-control': cc });
       }
 
       /* ── v1.10.3 (site 4.12.41) · 🔥 네이버 테마 264개(자동 확장) + 테마 구성종목·편입 사유 (0원 · Edge Cache · KV 0) ── */

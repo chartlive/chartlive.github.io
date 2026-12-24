@@ -15,13 +15,13 @@
   if (global.MLXmas && global.MLXmas.__mlx) return;   /* 중복 로드 방지 */
 
   /* ───────────── 상수 ───────────── */
-  var VERSION = '1.1.1';
+  var VERSION = '1.2.0';   /* v4.12.59 · 상단 리본 = 실시간 서버 개통 완료 공지(누르면 업그레이드 안내) · 헤더 로고 = 맞춤 산타 모자 로고(12/31까지 · 1/1 자동 복원) */
   var TZ_KST = 9 * 3600 * 1000;
   var X_START = Date.parse('2026-12-24T00:00:00+09:00');
   var X_END   = Date.parse('2027-01-01T00:00:00+09:00');   /* exclusive — 2027-01-01 00:00 KST 자동 해제 */
   var LS_SNOW = 'mlx.snow';                 /* '1' | '0' (기본 ON) */
-  /* v4.12.58b · 리본을 '실시간 서버 교체 안내'로 바꿔 닫기 키를 올린다 — 오늘 이미 닫은 사용자에게도 새 공지가 다시 보이게 */
-  var LS_RIBBON = 'mlx.ribbonDismissed.srv1';    /* 닫은 날짜 'YYYY-MM-DD' (KST) — 그날만 유지, 다음 날 다시 표시 */
+  /* v4.12.59 · 리본을 '실시간 서버 개통 완료' 공지로 바꿔 닫기 키를 한 번 더 올린다 — 오늘 이미 닫은 사용자에게도 개통 소식이 다시 보이게 */
+  var LS_RIBBON = 'mlx.ribbonDismissed.srv2';    /* 닫은 날짜 'YYYY-MM-DD' (KST) — 그날만 유지, 다음 날 다시 표시 */
   var DEFAULT_AUDIO = './assets/xmas-cafe-jazz.mp3?v=4.12.54';
   var MP3_VOL = 0.38;
   var MP3_FADE_IN = 500, MP3_FADE_OUT = 400;
@@ -30,10 +30,11 @@
   var SNOW_PC = 52;        /* PC 48~58개 */
 
   var ID = {
-    snow: 'mlx-snow', style: 'mlx-style', hat: 'mlx-hat', spark: 'mlx-spark',
+    snow: 'mlx-snow', style: 'mlx-style',
     ribbon: 'mlx-ribbon', dock: 'mlx-dock', snowBtn: 'mlx-snowBtn', musicBtn: 'mlx-musicBtn',
-    audio: 'mlx-audio'
+    audio: 'mlx-audio', notice: 'mlx-notice'
   };
+  var LOGO_ASSET = './assets/logo-santa-2026.webp?v=4.12.59';
   /* 이 스크립트 자신의 주소 — 하위 경로(/en/ 등) 페이지에서도 assets/ 가 사이트 루트를 가리키게 */
   var SELF_SRC = '';
   try { SELF_SRC = (document.currentScript && document.currentScript.src) || ''; } catch (_) {}
@@ -46,6 +47,7 @@
     } catch (_) {}
     return u;
   }
+  function resolveLocal(u) { return resolveAudioUrl(u); }
 
   /* ───────────── 상태 ───────────── */
   var S = {
@@ -118,7 +120,8 @@
      기존 성탄절·연말 문구는 아래 주석으로 보관 — 서버 안정화 뒤 다시 쓰면 된다.
      · 12/24~25: 🎄 'Merry Christmas · 12/25(금) 성탄절 휴장'
      · 12/26~31: ❄️ 'Happy Winter · 12/31(목) 연말 휴장 / 오늘 휴장' */
-  var SERVER_NOTICE_RIBBON = { emoji: '🔧', text: '이용자 증가로 실시간 서버 교체 중 · 잠시 불안정할 수 있어요' };
+  /* v4.12.59 · 리본 = 개통 완료 공지(공개 문구에 숫자 약속·내부 이름 없음) — 누르면 업그레이드 안내 모달 */
+  var SERVER_NOTICE_RIBBON = { emoji: '⚡', text: '이용자 증가로 더 빠른 실시간 서버 개통 완료!' };
   function ribbonContent(ms) {
     return SERVER_NOTICE_RIBBON;
   }
@@ -128,13 +131,7 @@
     /* 눈송이 캔버스 — 포인터 차단 0 · 헤더(40)/탭바(50)/모달(55+) 아래 레이어 */
     '#' + ID.snow + '{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30;display:block;}',
 
-    /* 로고 위 미니 산타모자 + 골드 스파클 (레이아웃 밀림 0 · 클릭 방해 0) */
-    '.mlx-brand-host{position:relative !important;}',
-    '.mlx-hat{position:absolute;left:12px;top:-7px;width:20px;height:19px;pointer-events:none;z-index:3;overflow:visible;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.6));transform-origin:26% 92%;animation:mlxHatSway 6.5s ease-in-out infinite;will-change:transform;}',
-    '.mlx-spark{position:absolute;left:-3px;top:-4px;width:10px;height:10px;pointer-events:none;z-index:3;overflow:visible;filter:drop-shadow(0 0 3px rgba(245,200,110,.75));animation:mlxTwinkle 3.8s ease-in-out infinite;}',
-    '@media (min-width:1024px){.mlx-hat{left:15px;top:-8px;width:23px;height:21px;}.mlx-spark{left:-4px;top:-5px;width:11px;height:11px;}}',
-    '@keyframes mlxHatSway{0%,100%{transform:rotate(-7deg);}50%{transform:rotate(2deg);}}',
-    '@keyframes mlxTwinkle{0%,100%{opacity:.42;transform:scale(.82);}50%{opacity:1;transform:scale(1);}}',
+    /* v4.12.59 · 산타 모자는 로고 그림 자체에 맞춰 그린 맞춤 로고로 교체 — 떠 있는 SVG 모자·스파클 제거 */
 
     /* 시즌 리본 — 헤더 맨 아래 한 줄 (높이 26px · 헤더 높이 변수는 ResizeObserver 가 자동 갱신) */
     /* v4.12.58b · 긴 서버 교체 안내 문구가 오른쪽 ❄️/🎵 버튼과 겹치지 않게 오른쪽 여백을 도크(76px)만큼 확보 */
@@ -168,7 +165,27 @@
     '#' + ID.snowBtn + '[aria-pressed="true"]{background:rgba(120,170,255,.13);box-shadow:0 0 0 1px rgba(140,190,255,.38),0 0 10px rgba(140,190,255,.26);}',
     '#' + ID.musicBtn + '[aria-pressed="true"]{background:rgba(245,184,65,.17);box-shadow:0 0 0 1px rgba(245,184,65,.6),0 0 12px rgba(245,184,65,.5);animation:mlxMusicGlow 2.2s ease-in-out infinite;}',
     '@keyframes mlxMusicGlow{0%,100%{box-shadow:0 0 0 1px rgba(245,184,65,.5),0 0 8px rgba(245,184,65,.32);}50%{box-shadow:0 0 0 1px rgba(245,184,65,.8),0 0 16px rgba(245,184,65,.62);}}',
-    '@media (prefers-reduced-motion:reduce){.mlx-hat,.mlx-spark,#' + ID.musicBtn + '[aria-pressed="true"]{animation:none !important;}}'
+    '@media (prefers-reduced-motion:reduce){#' + ID.musicBtn + '[aria-pressed="true"]{animation:none !important;}}',
+    /* v4.12.59 · 리본 누르면 열리는 개통 안내 모달 */
+    '#' + ID.ribbon + '{cursor:pointer;}',
+    '#' + ID.dock + ',#' + ID.dock + ' .mlx-pill,#' + ID.ribbon + ' .mlx-rb-x{cursor:pointer;}',
+    '#' + ID.notice + '{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(4,8,16,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-sizing:border-box;}',
+    '#' + ID.notice + ' .mlx-nt-card{width:min(360px,100%);max-height:84vh;overflow:auto;border-radius:20px;background:linear-gradient(180deg,#151c2b,#0d121c);border:1px solid rgba(245,184,65,.42);box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.04) inset;color:#eef2f9;font-family:inherit;padding:18px 18px 14px;box-sizing:border-box;}',
+    '#' + ID.notice + ' .mlx-nt-h{display:flex;align-items:center;gap:8px;margin:0 0 4px;}',
+    '#' + ID.notice + ' .mlx-nt-h b{font-size:16px;font-weight:850;letter-spacing:-.3px;color:#ffe2a8;}',
+    '#' + ID.notice + ' .mlx-nt-sub{font-size:12px;color:#9aa7bb;margin:0 0 12px;line-height:1.45;}',
+    '#' + ID.notice + ' ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;}',
+    '#' + ID.notice + ' li{display:flex;gap:9px;align-items:flex-start;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:13px;padding:9px 11px;}',
+    '#' + ID.notice + ' li i{font-style:normal;font-size:16px;line-height:1.25;flex:0 0 auto;}',
+    '#' + ID.notice + ' li span{display:flex;flex-direction:column;gap:2px;min-width:0;}',
+    '#' + ID.notice + ' li b{font-size:13px;font-weight:800;color:#eef2f9;}',
+    '#' + ID.notice + ' li em{font-style:normal;font-size:11.5px;color:#9aa7bb;line-height:1.4;}',
+    '#' + ID.notice + ' .mlx-nt-ok{display:block;width:100%;margin-top:14px;height:42px;border-radius:13px;border:0;background:linear-gradient(180deg,#f6c65a,#e2a52c);color:#1b1507;font-weight:850;font-size:14px;cursor:pointer;font-family:inherit;}',
+    ':root[data-theme="light"] #' + ID.notice + ' .mlx-nt-card{background:linear-gradient(180deg,#ffffff,#f4f6fa);border-color:rgba(200,140,30,.45);color:#18202c;}',
+    ':root[data-theme="light"] #' + ID.notice + ' .mlx-nt-h b{color:#8a4a12;}',
+    ':root[data-theme="light"] #' + ID.notice + ' .mlx-nt-sub,:root[data-theme="light"] #' + ID.notice + ' li em{color:#5a6577;}',
+    ':root[data-theme="light"] #' + ID.notice + ' li{background:rgba(0,0,0,.03);border-color:rgba(0,0,0,.06);}',
+    ':root[data-theme="light"] #' + ID.notice + ' li b{color:#18202c;}'
   ].join('\n');
 
   function injectStyle() {
@@ -181,55 +198,40 @@
     S.dom.style = st;
   }
 
-  /* ───────────── SVG (오리지널) ───────────── */
-  var HAT_SVG = (function () {
-    var gid = 'mlxHatG' + VERSION.replace(/\./g, '');
-    return '<svg viewBox="0 0 32 26" width="100%" height="100%" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">'
-      + '<defs>'
-      + '<linearGradient id="' + gid + 'a" x1="0" y1="0" x2="1" y2="1">'
-      + '<stop offset="0" stop-color="#f2545a"/><stop offset=".55" stop-color="#cf2533"/><stop offset="1" stop-color="#961424"/>'
-      + '</linearGradient>'
-      + '<linearGradient id="' + gid + 'b" x1="0" y1="0" x2="0" y2="1">'
-      + '<stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e9dccf"/>'
-      + '</linearGradient>'
-      + '<radialGradient id="' + gid + 'c" cx=".36" cy=".32" r=".8">'
-      + '<stop offset="0" stop-color="#ffe9a8"/><stop offset=".55" stop-color="#f5b841"/><stop offset="1" stop-color="#c98a12"/>'
-      + '</radialGradient>'
-      + '</defs>'
-      /* 모자 몸체 — 오른쪽으로 살짝 늘어진 캡 */
-      + '<path d="M5.4 18.8 C5.5 11.8 10.2 5.1 18.5 4.4 C22.1 4.1 24.9 5.7 26.7 8.2 C27.4 9.2 27 10.5 25.8 10.7 C24.6 10.9 23.7 10.1 22.9 9.4 C21.2 8.1 19.3 8.1 17.4 8.9 C11.5 11.5 7.8 14.5 6.7 19 Z" fill="url(#' + gid + 'a)"/>'
-      /* 캡 하이라이트 */
-      + '<path d="M8.6 13.6 C10.2 9.8 13.2 7.3 16.8 6.3" fill="none" stroke="rgba(255,255,255,.38)" stroke-width="1.25" stroke-linecap="round"/>'
-      /* 골드 방울 */
-      + '<circle cx="27.7" cy="8.2" r="3.35" fill="url(#' + gid + 'c)"/>'
-      + '<circle cx="26.7" cy="7.1" r=".95" fill="rgba(255,255,255,.8)"/>'
-      /* 흰 털 단 */
-      + '<rect x="2.8" y="16.9" width="17.6" height="6.7" rx="3.35" fill="url(#' + gid + 'b)"/>'
-      + '<path d="M6 21.6 H17.2" stroke="rgba(150,128,108,.42)" stroke-width=".9" stroke-linecap="round"/>'
-      + '<path d="M8 18.7 H15.2" stroke="rgba(255,255,255,.95)" stroke-width="1.05" stroke-linecap="round" opacity=".85"/>'
-      + '</svg>';
-  })();
-
-  var SPARK_SVG = '<svg viewBox="0 0 12 12" width="100%" height="100%" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">'
-    + '<path d="M6 .4 C6.5 3.3 8.7 5.5 11.6 6 C8.7 6.5 6.5 8.7 6 11.6 C5.5 8.7 3.3 6.5 .4 6 C3.3 5.5 5.5 3.3 6 .4 Z" fill="#f7d488"/>'
-    + '<circle cx="6" cy="6" r="1.15" fill="#fff6dc"/></svg>';
-
-  /* ───────────── 로고 산타모자 + 스파클 ───────────── */
-  function buildHat() {
+  /* ───────────── 헤더 로고 — 맞춤 산타 모자 로고 (v4.12.59) ─────────────
+     디자이너가 로고 곡선에 맞춰 그린 logo-santa-2026 (192×192 webp) 를 헤더 로고 이미지에 갈아 끼운다.
+     원래 로고 주소는 img.dataset 에 보관해 두었다가 unmount(2027-01-01 00:00 KST) 때 그대로 되돌린다. */
+  var LOGO_ATTR = 'mlxOrigSrc';
+  function brandImg() {
     var brand = byId('brandHome') || $('.brand');
-    if (!brand) return false;
-    if (byId(ID.hat)) return true;
-    brand.classList.add('mlx-brand-host');
-    var hat = document.createElement('span');
-    hat.id = ID.hat; hat.className = 'mlx-hat'; hat.setAttribute('aria-hidden', 'true');
-    hat.innerHTML = HAT_SVG;
-    var sp = document.createElement('span');
-    sp.id = ID.spark; sp.className = 'mlx-spark'; sp.setAttribute('aria-hidden', 'true');
-    sp.innerHTML = SPARK_SVG;
-    brand.appendChild(sp);
-    brand.appendChild(hat);
-    S.dom.hat = hat; S.dom.spark = sp; S.dom.brand = brand;
+    if (!brand) return null;
+    return brand.querySelector('.brand-mark img') || brand.querySelector('img');
+  }
+  function buildHat() {
+    var img = brandImg();
+    if (!img) return false;
+    if (img.getAttribute('data-mlx-santa') === '1') return true;
+    var cur = img.getAttribute('src') || '';
+    img.setAttribute(LOGO_ATTR, cur);
+    img.setAttribute('data-mlx-santa', '1');
+    img.setAttribute('src', resolveLocal(LOGO_ASSET));
+    S.dom.brandImg = img;
+    S.dom.brandOrig = cur;
     return true;
+  }
+  function restoreHat() {
+    var img = S.dom.brandImg || brandImg();
+    if (!img) return;
+    if (img.getAttribute('data-mlx-santa') === '1') {
+      var orig = S.dom.brandOrig || img.getAttribute(LOGO_ATTR) || '';
+      if (orig) { try { img.setAttribute('src', orig); } catch (_) {} }
+      try { img.removeAttribute('data-mlx-santa'); img.removeAttribute(LOGO_ATTR); } catch (_) {}
+    }
+    S.dom.brandImg = null; S.dom.brandOrig = '';
+  }
+  function santaOn() {
+    var img = S.dom.brandImg || brandImg();
+    return !!(img && img.getAttribute('data-mlx-santa') === '1');
   }
 
   /* ───────────── 시즌 리본 ───────────── */
@@ -246,14 +248,59 @@
     el.id = ID.ribbon;
     el.className = 'mlx-ribbon';
     el.setAttribute('role', 'note');
-    el.setAttribute('aria-label', '실시간 서버 교체 안내');
+    el.setAttribute('aria-label', '실시간 서버 개통 완료 안내 — 눌러서 새 기능 보기');
     el.innerHTML = '<span class="mlx-rb-e" aria-hidden="true">' + c.emoji + '</span>'
       + '<span class="mlx-rb-t">' + c.text.replace(' · ', ' <span class="mlx-rb-d">·</span> ') + '</span>'
       + '<button type="button" class="mlx-rb-x" aria-label="시즌 안내 닫기" title="오늘 하루 닫기">✕</button>';
     hdr.appendChild(el);
     el.querySelector('.mlx-rb-x').addEventListener('click', onRibbonClose);
+    el.addEventListener('click', function (e) {
+      if (e && e.target && e.target.closest && (e.target.closest('.mlx-rb-x') || e.target.closest('#' + ID.dock))) return;
+      openNotice();
+    });
     S.dom.ribbon = el;
     return true;
+  }
+
+  /* ───────────── 개통 안내 모달 (v4.12.59) — 리본을 누르면 새 기능 요약 ───────────── */
+  var NOTICE_ITEMS = [
+    ['⚡', '빠른 실시간 시세', '시세 서버를 바로 연결해 움직임을 더 빠르게 보여 줘요.'],
+    ['🔎', '왜 움직였나', '급등·급락 종목 아래 한 줄 이유와 타임라인을 보여 줘요.'],
+    ['💼', '내 포트폴리오', '보유 종목을 기록해 수익률을 보고, 금액 숨김 카드로 공유해요.'],
+    ['🏢', '기업·재무 (E)', '회사 소개·재무제표와 증권사 예상치를 한눈에 봐요.'],
+    ['🤖', '점수 없는 AI 브리핑', '점수 대신 사실과 숫자만 정리한 종목 1장 브리핑이에요.']
+  ];
+  function onNoticeKey(e) {
+    if (!e) return;
+    if (e.key === 'Escape' || e.key === 'Esc') {
+      if (e.stopPropagation) e.stopPropagation();
+      if (e.preventDefault) e.preventDefault();
+      closeNotice();
+    }
+  }
+  function openNotice() {
+    if (byId(ID.notice)) return true;
+    var bd = document.createElement('div');
+    bd.id = ID.notice;
+    bd.setAttribute('role', 'dialog');
+    bd.setAttribute('aria-modal', 'true');
+    bd.setAttribute('aria-label', '실시간 서버 개통 완료 안내');
+    bd.innerHTML = '<div class="mlx-nt-card" role="document">'
+      + '<div class="mlx-nt-h"><b>⚡ 더 빠른 실시간 서버 개통 완료!</b></div>'
+      + '<p class="mlx-nt-sub">이용자 증가에 맞춰 시세 서버를 바로 연결했어요. 이번에 새로 생긴 기능도 함께 챙겨 보세요.</p>'
+      + '<ul>' + NOTICE_ITEMS.map(function (x) { return '<li><i aria-hidden="true">' + x[0] + '</i><span><b>' + x[1] + '</b><em>' + x[2] + '</em></span></li>'; }).join('') + '</ul>'
+      + '<button type="button" class="mlx-nt-ok" data-mlx-nt-ok>확인</button></div>';
+    bd.addEventListener('click', function (e) { if (e.target === bd || (e.target && e.target.closest && e.target.closest('[data-mlx-nt-ok]'))) closeNotice(); });
+    (document.body || document.documentElement).appendChild(bd);
+    S.dom.notice = bd;
+    document.addEventListener('keydown', onNoticeKey, true);
+    return true;
+  }
+  function closeNotice() {
+    var el = byId(ID.notice);
+    removeEl(el);
+    if (S.dom.notice === el) S.dom.notice = null;
+    document.removeEventListener('keydown', onNoticeKey, true);
   }
   function onRibbonClose(e) {
     if (e && e.stopPropagation) e.stopPropagation();
@@ -930,10 +977,11 @@
     cancelAnimationFrame(S.raf); S.raf = 0; S.animating = false; S.snowOn = false; S.flakes = [];
     unbindGlobals();
 
+    /* 헤더 로고 원복 + 모달 닫기 */
+    restoreHat();
+    try { closeNotice(); } catch (_) {}
     /* DOM 완전 제거 */
-    [ID.snow, ID.hat, ID.spark, ID.ribbon, ID.dock, ID.audio, ID.style].forEach(function (id) { removeEl(byId(id)); });
-    var hosts = document.querySelectorAll('.mlx-brand-host');
-    for (var i = 0; i < hosts.length; i++) hosts[i].classList.remove('mlx-brand-host');
+    [ID.snow, ID.ribbon, ID.dock, ID.audio, ID.style, ID.notice, 'mlx-hat', 'mlx-spark'].forEach(function (id) { removeEl(byId(id)); });
     S.dom = {};
     S.mounted = false;
     return true;
@@ -953,7 +1001,9 @@
       music: S.musicOn,
       mode: S.audioMode || 'none',
       ribbon: !!byId(ID.ribbon),
-      hat: !!byId(ID.hat),
+      hat: santaOn(),
+      logo: (brandImg() && brandImg().getAttribute('src')) || '',
+      notice: !!byId(ID.notice),
       dock: !!byId(ID.dock),
       audioSrc: S.audioEl ? (S.audioEl.getAttribute('src') || '') : '',
       audioPreload: S.audioEl ? S.audioEl.preload : '',
@@ -971,7 +1021,9 @@
     toggleSnow: toggleSnow,
     toggleMusic: toggleMusic,
     isActive: isActive,
-    getState: getState
+    getState: getState,
+    openNotice: openNotice,
+    closeNotice: closeNotice
   };
   global.MLXmas = api;
 

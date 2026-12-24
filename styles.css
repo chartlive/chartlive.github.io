@@ -192,6 +192,11 @@ button.brand:focus-visible{ outline:2px solid var(--accent); outline-offset:3px;
 .ws-live.off i{ animation:none; }
 .sdot.warn{ background:var(--gold); box-shadow:0 0 0 3px rgba(240,185,11,.14); }
 .sdot.err{ background:var(--tx-3); box-shadow:0 0 0 3px rgba(139,149,167,.12); }
+/* v4.12.59 · 좌측 상단 상태 필 — 실시간 서버 직결 LIVE(초록) / 폴링 폴백 자동(호박) */
+.sdot.sse{ background:#22c55e; box-shadow:0 0 0 3px rgba(34,197,94,.18); }
+.sdot.poll{ background:var(--gold); box-shadow:0 0 0 3px rgba(240,185,11,.14); }
+.stx.live{ color:#7ee2a0; font-weight:750; letter-spacing:-.1px; }
+:root[data-theme="light"] .stx.live{ color:#15803d; }
 .stx{ flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .scd{ flex:0 0 auto; font-variant-numeric:tabular-nums; }
 
@@ -570,6 +575,11 @@ main{
 .jongto-tx{ flex:0 0 auto; white-space:nowrap; font-size:11.5px; font-weight:800; letter-spacing:-.3px; line-height:1; }
 
 .d-price{ display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:10px; padding:6px 0 2px; }
+/* v4.12.59 · 미장 종목 상세 헤더 시간외 배지 (프리마켓 · 시간외 · 24H) */
+.d-ext{ display:inline-flex; align-items:center; align-self:center; height:18px; padding:0 7px; border-radius:6px; font-size:10.5px; font-weight:800; letter-spacing:-.1px; color:#f3d48b; background:rgba(240,185,11,.14); border:1px solid rgba(240,185,11,.45); flex:0 0 auto; }
+:root[data-theme="light"] .d-ext{ color:#8a5a00; background:rgba(240,185,11,.14); border-color:rgba(240,185,11,.5); }
+.d-state.pre{ color:#f3d48b; border-color:rgba(240,185,11,.45); background:rgba(240,185,11,.14); }
+:root[data-theme="light"] .d-state.pre{ color:#8a5a00; border-color:rgba(240,185,11,.5); background:rgba(240,185,11,.14); }
 .d-px-row{ display:flex; align-items:baseline; gap:4px; }
 .d-px{ font-size:29px; font-weight:800; letter-spacing:-1.2px; font-variant-numeric:tabular-nums; line-height:1.1; }
 .d-cur{ font-size:13px; font-weight:700; color:var(--tx-2); }
