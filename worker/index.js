@@ -3851,6 +3851,7 @@ function stkKrShape(list, sort, tab, q, limit) {
 }
 
 /* ═══════════════════════════════════════════════════════════════
+   v1.10.14 · site 4.12.58 — 리포트 요약 불릿 원/달러 등락을 (-1.83) → (-0.14%) 등락률로 통일(rptPct) · 사이트 v4.12.58(rt.marketlive.kr 2초 SSE 직결) 헬스 버전 표기
    v1.10.13 · site 4.12.57 — 소라 14:00 검수 13건: 장중 리포트 라벨(rptFixPhaseLabels·'잠정 (13:30 기준)'·'현재가 (KRX 장중)'·수급 문단 '(잠정)') · 일별 수급 스냅샷 60초 샘플(4분 스로틀 제거) · /ranking/kr 신규상장 listedAt 주입 · DRAM 'N일 지연 발표' 라벨 · AI 프롬프트 장중 라벨 규칙
    v1.10.12 · site 4.12.54b — 리포트 요약·본문 중복 괄호 정리(rptSanFlattenParens 인접 괄호 · 야간선물 '(야간)' 접미 중복 제거) · 저장 리포트는 클라 normalizeReport 가 같은 규칙으로 정리
    v1.10.11 · site 4.12.54 — KRX 정규장 종가 krx_close_v2(오염 v1 폐기·KIS 일별 재적재) + 저장 리포트 rptErrata 정정(12/24 SK 1,177,000·12/23 삼성 178,900) · 모의투자 교차/내 계좌 단일 진실 소스(사이트 측) · 선물 수급 장전 0/0/0 폐기(FUT_HIST 직전 확정일 폴백+todayPending) · 랭킹 rank_prev_v1 직전 거래일 스냅샷 · 히트맵 개장 전 미집계 표식 ·
@@ -8389,7 +8390,7 @@ function rptDeterministic(f, metrics) {
     if (flK) summary.push(flK);
     const semi = [lineUs('NVDA'), extLine('MU') || lineUs('MU'), f.samsung ? `삼성전자 ${rptNum(f.samsung.v, 0)}원 (${rptPct(f.samsung.pc, 2)})` : null, f.skhynix ? `SK하이닉스 ${rptNum(f.skhynix.v, 0)}원 (${rptPct(f.skhynix.pc, 2)})` : null].filter(Boolean);
     if (semi.length) summary.push(withT('반도체', semiTag) + `: ${semi.join(' · ')}`);
-    const fxRate = [f.fx ? `원/달러 ${rptNum(f.fx.v, 2)}원 (${rptNum(f.fx.c, 2)})` : null, f.us10y ? `미 10년물 ${rptNum(f.us10y.v, 3)}%` : null].filter(Boolean);
+    const fxRate = [f.fx ? `원/달러 ${rptNum(f.fx.v, 2)}원 (${rptPct(f.fx.pc, 2)})` : null, f.us10y ? `미 10년물 ${rptNum(f.us10y.v, 3)}%` : null].filter(Boolean);
     if (fxRate.length) summary.push(withT(fxRate.join(' · '), bt(f.fx) || bt(f.us10y)));
     if (f.wti) summary.push(withT(`WTI $${rptNum(f.wti.v, 2)} (${rptPct(f.wti.pc, 2)})${f.dxy ? ` · 달러인덱스 ${rptNum(f.dxy.v, 3)}` : ''}`, bt(f.wti) || bt(f.dxy)));
     if (f.btc) summary.push(withT(`비트코인 ${rptNum(f.btc.krw, 0)}원 (${rptPct(f.btc.pc, 2)})${f.btc.kimchi != null ? ` · 김치프리미엄 ${rptPct(f.btc.kimchi, 2)}` : ''}`, bt(f.btc)));
@@ -10395,7 +10396,7 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders() });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.10.13', site: '4.12.57', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.10.14', site: '4.12.58', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           kv: !!env.KIS_KV, d1: !!env.DB, ai: !!env.AI, aiModel: AI_OK_MODEL || '', aiPromptVer: AI_PROMPT_VER, gemini: geminiKeys(env).length, plazaAdmin: !!env.PLAZA_ADMIN_PIN,
           feats: ['hangang', 'lotto', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'ranking/us', 'sectors/kr', 'sectors/us', 'sectors/stocks', 'heatmap/kr', 'heatmap/us', 'heatmap/quotes', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'translate', 'ai/chat', 'ai/search', 'weather/kr', 'share', 'report/daily', 'report/live', 'report/list', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'investing/calendar', 'investing/futures', 'investing/candles', 'kis/trend/market', 'kis/trend/stock', 'nxt/market', 'turnover/daily', 'krx/close', 'short/root', 'short/top', 'short/stock', 'supply/top', 'themes/kr', 'themes/kr/{no}', 'paper/rank', 'lotto/log', 'lotto/hits'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,

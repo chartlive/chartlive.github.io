@@ -9,7 +9,7 @@
    ══════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '4.12.57';   /* v4.12.49 · 캐시버스팅(주간 모의투자 랭킹 릴리스) */
+  var VERSION = '4.12.58';   /* v4.12.58 · 요약 불릿 원/달러 등락을 (-1.83) → (-0.14%)로 정리 */
   /* v4.12.45 · 공유 카드 하단 검색 유도 한 줄 — 구글·다음에서 "마켓라이브" 검색 */
   var CAP_SEARCH = '🔍 구글·다음에서 "마켓라이브" 검색';
   var ICO = function (n, c, s) { return window.__ML_SVG ? window.__ML_SVG(n, c, s) : ''; };
@@ -89,6 +89,15 @@
     /* v4.12.54b · 저장된 옛 리포트의 중복 괄호도 렌더 전에 한 번에 정리 (요약·상세·공유·복사 전부 같은 문자열) */
     var f = function (s) { return flatSumParens(cfdKo(s)); };
     if (Array.isArray(rep.summary)) rep.summary = rep.summary.map(f);
+    /* v4.12.58 · 소라 검수 — 요약 불릿 '원/달러 1,335.72원 (-1.83)' → 등락률 '(-0.14%)'로 (워커 수정 전 저장 리포트도 동일) */
+    var fx = (rep.facts && rep.facts.fx) || null;
+    if (fx && isFinite(Number(fx.pc)) && isFinite(Number(fx.v))) {
+      var fxv = String(fx.v).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      var fxp = (Number(fx.pc) > 0 ? '+' : '') + Number(fx.pc).toFixed(2) + '%';
+      var fxRe = /원\/달러\s*[\d,]+(?:\.\d+)?원\s*\(\s*[+-]?[\d,]+(?:\.\d+)?\s*\)/g;
+      var fxF = function (s) { return String(s == null ? '' : s).replace(fxRe, '원/달러 ' + fxv + '원 (' + fxp + ')'); };
+      if (Array.isArray(rep.summary)) rep.summary = rep.summary.map(fxF);
+    }
     if (Array.isArray(rep.sections)) rep.sections.forEach(function (se) { if (se && typeof se === 'object') { if (se.title) se.title = f(se.title); if (Array.isArray(se.paras)) se.paras = se.paras.map(f); } });
     if (Array.isArray(rep.metrics)) rep.metrics.forEach(function (m) { if (!m) return; if (m.label) m.label = f(m.label); if (m.basis) m.basis = f(m.basis); if (m.blong) m.blong = f(m.blong); if (m.sub) m.sub = f(m.sub); });
     if (rep.preview) rep.preview = f(rep.preview);

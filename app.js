@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.12.57';   /* v4.12.57 · 🔥 인기 테마 TOP 20 공유 카드 2열(1~10·11~20) + 소라 14:00 검수 13건(장중 리포트 라벨·VIX 전일 종가·환율 단일 스냅샷·USDS/SKY 격리·CFD 출처·뉴스/캘린더/채권/공매도/거래대금/DRAM/김프 라벨·60초 지연 배지·신규상장 배지) + 2열 목록 캡처 좌우 대칭 상한 30 */   /* v4.12.49 · 3대장 풀세트 — 폴드(2열)·PC(3열, 최대 1440px) 반응형 홈 · 🗺️ 히트맵 2트랙(구조 15분 캐시 + 8초 가격 덧칠) · 모의투자 UI 대다이어트 · 차트 십자가 바깥 터치 해제 */   /* v4.12.48 · 🏆 주간 모의투자 랭킹(ml_paper_trade v1.5.0 · 워커 v1.10.6 D1) + 회귀 안정화 + 공유 카드 by 닉네임 제거·중앙 marketlive.kr 정렬 + ?v=4.12.48 전면 반영 */   /* v4.12.46 · 🏠 홈 4층 재배치(리포트→AI→지수→관심 / 수급→TOP10→섹터→공매도→심리 / 속보→일정 / 24H→김프·청산) + 점프 칩 1:1 동기화 + 24H 장마감·주말 자동 승격 + 🌊 한강 수온 헤더 미니 칩(카드 제거·워커 서울 열린데이터광장 복구) */   /* v4.12.45 · 🔍 전 공유 카드 하단 워터마크에 구글·다음 "마켓라이브" 검색 유도 한 줄 일괄 적용(정중앙·출처 줄과 충돌 0) */   /* v4.12.44 · 📉 공매도 더보기 캡처 복구(상단 📷 → 종합 공매도 카드) · 📊 공매도 현황 한눈에 1080px 종합 카드(코스피·코스닥 요약 + 대금순/비중순 TOP 10 + 3색 절대 게이지 + 범례·출처) · 📷 캡처·더보기 버튼 전면 통일(캡처=헤더 우측 28px 알약 · 더보기=카드 맨 아래 36px 풀폭) · 상단 'N초 후 갱신' 카운트다운 제거 · 🎟️ 로또 사러 가기(공식 동행복권) */   /* v4.12.43 · 소라 장중 검수 알짜 6건 — 장전 리포트 정정(야간선물 06:00·전일 종가 방향·선물 수급)·24H 등락 기준(전일 종가) 통일·지연 배지·주식 초성 검색·검색 중 24H 카드 접기·원/달러 기준 통일·선물 수급 문구·합계 안내·VIX 결측 유지·ETF 전일 NAV 표기·원자재 계약 연도·뉴스 건수 의미 명확화 */   /* v4.12.42 · 🎮 통합 모의투자 P0 긴급 복구(DEMO 폐지·코인 상단 UI 복구) · 차트 타임프레임 10종 · 현재가 수평선 · 십자가 툴팁·지정가 자동 입력 · 산타룩 홈 AI 비서·로또 루나 v2 */   /* v4.12.41 · 🔥 네이버 테마 264개(자동 확장) · 테마 구성종목 편입 사유 · 공매도 상위 30 대금순·3단 색 · 📷 캡처 6곳 · ⛶ 전체화면 · PC 탭 '모의투자 · 개미놀이터' */   /* v4.12.40 · 📉 공매도 3단 풀세트(홈 TOP 5 · 시장 탭 상위 30 · 종목 상세 현황) · 🔥 수급주체별 상위 · 수급 금액·추정 평단·누적 선그래프·쌍끌이 배지 · 워커 v1.10.2 */   /* v4.12.39 · 🎮 통합 모의투자 '🔍 종목 검색' 버튼을 선택 종목·현재가 카드 오른쪽으로 이동 · 문구 '종목 검색' */   /* v4.12.38 · 💸 Worker 폴링 다이어트 · 🏷️ 전역 닉네임(ml_nickname.js) · 🎮 통합 모의투자 전 종목 검색(v1.3.0) · 🏭 섹터 클릭 관련주 전체 모달 */   /* v4.12.37 · 🎨 홈·개미놀이터 카드 간격 12px·테두리 1px·모서리 16px 전면 통일 · 통합 모의투자 보유 칩 바 가로 버전(종합 1줄 요약 + 2줄 가로 스크롤 칩) */   /* v4.12.36 · 🎮 통합 모의투자 v1.1(고정 보유 칩 바·시장가/지정가·미체결 주문) · 개미놀이터 기도매매 전광판 카드 제거 */   /* v4.12.35 · 로딩 깜빡임 3종(controllerchange 자동 reload 금지·siteFoot hidden·renderHome 시그니처 가드) · 뒤로가기 명언/모의투자 · 통합 모의투자·3D 허브 · 로또 멤트 슬램 · 특급 속보 가림방지 */   /* v4.12.34 · 🔥 차트 정합성 3대 버그(스파크 새 장 리셋·CNBC 분봉↔현재가 통일·국내주식 개장 직후 임시 봉) · 📸 급등·급락·거래대금 TOP 10 2열 통합 공유 카드 · 🧭 홈 점프 칩 바 · 📱 하단 2줄 탭 '모의투자 / 개미놀이터' · 📋 소라 장전 검수 5건+2(장전 리포트 세션·수급·코인 이상값 ±5%·상승률 정렬·청산맵 상단 잘림·-0.00%·검색 24H 접기) */   /* v4.12.33 · 🗑️ K-개미 투자 성향 테스트 삭제(개미놀이터 미니게임 2장 2열 균형) · 🛠️ 국장 장전 리포트 '전일 마감' 날짜 직전 거래일(12.22) 보정(워커 v1.9.36) */   /* v4.12.32 · 최신 리포트 노출·히트맵 종목명·로또 보너스 공 기본 제외·'선물추종 (CFD)' */   /* v4.12.30 · AI 3점+ 핵심 중기 추세선(주황/하늘)+돌파/이탈 · 일별 거래대금 KRX+NXT 스택 막대 · 매동 캡처버튼 강조 · PC 홈 균형 그리드 · 관심종목 통합 관리(검색 추가/선택 삭제/전체 삭제) · 차트 작도 종목코드+봉주기 자동저장 + 빈 화면 탭 선택 해제 · 헤더 로고 → 홈 맨 위 */   /* v4.12.29 · 소라 장중 검수 P0 2건 + P1 5건 — 장중 리포트 국내 반도체 '현재가'가 전일 종가로 표시되던 매핑 수정(워커) · 코인 이상값(괴리 ±10%·스테이블 ±3%·등락 ±30% 초과)을 기본 목록에서 빼고 '가격 검증 중 N종' 접힘 영역으로 격리 · 홈 수급 요약·시장 카드 단일 소스화 · 일별 수급 장중 '장중 잠정' 라벨 · 리포트 스냅샷 '실시간' 문구 제거·미국 전일 종가 날짜(뉴욕 날짜) 수정(워커) · 주식목록 초성 검색·검색 제목 동기화 · 캘린더 12/25 KRX 휴장·해외 휴장 중복 제거·'인베스팅 기준' 문구 */   /* v4.12.23 · 🛡️ 소라 팩트체크 타당 버그 수정 — KRX 정규장 종가·NXT 최종가 분리 표기 · 지수·미국채 일봉 최신 거래일 병합 · 연말 캘린더 배지 정오표 · 코인 교차가격 괴리 격리·통화별 스테이블 판정 · ETF NAV 기준일·괴리율 · 채권 만기순 · 신규상장 배지 · 공유 카드 기준 일시·배지 통일 · 공지사항 다이어트·홈 배너/헤더 확성기 제거·알림 패널 중요 알림 */   /* v4.12.22 · 📰 리포트 가격 기준 배지·발행 일시 · 🔗 기사 공유 초단축 s.marketlive.kr · 🏁 미장 마감 16:10 ET 자동 발행 (이전) v4.12.21 · 📷 매매동향 공유 카드 — 코스피·코스닥·코스피200 선물 3단 누적 선차트 · 글씨체는 앱 기본 FONT(Pretendard) 원복 */   /* v4.11.6 · 🌃 시그니엘 60층 실사 한강 파노라마 + 창밖 모션·장중 날씨·3D 시차 + 🌃 창밖 뷰 보기 · 🔐 풀화면 관제센터(#admin) · 📷 홈 카드 미니 캡처 5곳 */   /* v4.11.4 · 🌐 marketlive.kr 전수 교체(정식 오픈 슬림 배너) · ⚙️ 설정 문의 카드 이동+관리자 숨김 · 🔠 보통 글씨 한 단계 확대 · 🛡️ P0 데이터 신뢰 수정(코스피200 선물 기준·휴장 배지·이상값 주의·뉴스 건수·추천 관심종목) */
+const VERSION = 'v4.12.58';   /* v4.12.58 · ⚡ rt.marketlive.kr 2초 실시간 SSE 직결(ml_rt_client.js) + CF 폴링 자동 절감 + 가격 변동 플래시 0.35초 + VIX 전일 종가 단일 라벨 · 리포트 원/달러 % 표기 */   /* v4.12.57 · 🔥 인기 테마 TOP 20 공유 카드 2열(1~10·11~20) + 소라 14:00 검수 13건(장중 리포트 라벨·VIX 전일 종가·환율 단일 스냅샷·USDS/SKY 격리·CFD 출처·뉴스/캘린더/채권/공매도/거래대금/DRAM/김프 라벨·60초 지연 배지·신규상장 배지) + 2열 목록 캡처 좌우 대칭 상한 30 */   /* v4.12.49 · 3대장 풀세트 — 폴드(2열)·PC(3열, 최대 1440px) 반응형 홈 · 🗺️ 히트맵 2트랙(구조 15분 캐시 + 8초 가격 덧칠) · 모의투자 UI 대다이어트 · 차트 십자가 바깥 터치 해제 */   /* v4.12.48 · 🏆 주간 모의투자 랭킹(ml_paper_trade v1.5.0 · 워커 v1.10.6 D1) + 회귀 안정화 + 공유 카드 by 닉네임 제거·중앙 marketlive.kr 정렬 + ?v=4.12.48 전면 반영 */   /* v4.12.46 · 🏠 홈 4층 재배치(리포트→AI→지수→관심 / 수급→TOP10→섹터→공매도→심리 / 속보→일정 / 24H→김프·청산) + 점프 칩 1:1 동기화 + 24H 장마감·주말 자동 승격 + 🌊 한강 수온 헤더 미니 칩(카드 제거·워커 서울 열린데이터광장 복구) */   /* v4.12.45 · 🔍 전 공유 카드 하단 워터마크에 구글·다음 "마켓라이브" 검색 유도 한 줄 일괄 적용(정중앙·출처 줄과 충돌 0) */   /* v4.12.44 · 📉 공매도 더보기 캡처 복구(상단 📷 → 종합 공매도 카드) · 📊 공매도 현황 한눈에 1080px 종합 카드(코스피·코스닥 요약 + 대금순/비중순 TOP 10 + 3색 절대 게이지 + 범례·출처) · 📷 캡처·더보기 버튼 전면 통일(캡처=헤더 우측 28px 알약 · 더보기=카드 맨 아래 36px 풀폭) · 상단 'N초 후 갱신' 카운트다운 제거 · 🎟️ 로또 사러 가기(공식 동행복권) */   /* v4.12.43 · 소라 장중 검수 알짜 6건 — 장전 리포트 정정(야간선물 06:00·전일 종가 방향·선물 수급)·24H 등락 기준(전일 종가) 통일·지연 배지·주식 초성 검색·검색 중 24H 카드 접기·원/달러 기준 통일·선물 수급 문구·합계 안내·VIX 결측 유지·ETF 전일 NAV 표기·원자재 계약 연도·뉴스 건수 의미 명확화 */   /* v4.12.42 · 🎮 통합 모의투자 P0 긴급 복구(DEMO 폐지·코인 상단 UI 복구) · 차트 타임프레임 10종 · 현재가 수평선 · 십자가 툴팁·지정가 자동 입력 · 산타룩 홈 AI 비서·로또 루나 v2 */   /* v4.12.41 · 🔥 네이버 테마 264개(자동 확장) · 테마 구성종목 편입 사유 · 공매도 상위 30 대금순·3단 색 · 📷 캡처 6곳 · ⛶ 전체화면 · PC 탭 '모의투자 · 개미놀이터' */   /* v4.12.40 · 📉 공매도 3단 풀세트(홈 TOP 5 · 시장 탭 상위 30 · 종목 상세 현황) · 🔥 수급주체별 상위 · 수급 금액·추정 평단·누적 선그래프·쌍끌이 배지 · 워커 v1.10.2 */   /* v4.12.39 · 🎮 통합 모의투자 '🔍 종목 검색' 버튼을 선택 종목·현재가 카드 오른쪽으로 이동 · 문구 '종목 검색' */   /* v4.12.38 · 💸 Worker 폴링 다이어트 · 🏷️ 전역 닉네임(ml_nickname.js) · 🎮 통합 모의투자 전 종목 검색(v1.3.0) · 🏭 섹터 클릭 관련주 전체 모달 */   /* v4.12.37 · 🎨 홈·개미놀이터 카드 간격 12px·테두리 1px·모서리 16px 전면 통일 · 통합 모의투자 보유 칩 바 가로 버전(종합 1줄 요약 + 2줄 가로 스크롤 칩) */   /* v4.12.36 · 🎮 통합 모의투자 v1.1(고정 보유 칩 바·시장가/지정가·미체결 주문) · 개미놀이터 기도매매 전광판 카드 제거 */   /* v4.12.35 · 로딩 깜빡임 3종(controllerchange 자동 reload 금지·siteFoot hidden·renderHome 시그니처 가드) · 뒤로가기 명언/모의투자 · 통합 모의투자·3D 허브 · 로또 멤트 슬램 · 특급 속보 가림방지 */   /* v4.12.34 · 🔥 차트 정합성 3대 버그(스파크 새 장 리셋·CNBC 분봉↔현재가 통일·국내주식 개장 직후 임시 봉) · 📸 급등·급락·거래대금 TOP 10 2열 통합 공유 카드 · 🧭 홈 점프 칩 바 · 📱 하단 2줄 탭 '모의투자 / 개미놀이터' · 📋 소라 장전 검수 5건+2(장전 리포트 세션·수급·코인 이상값 ±5%·상승률 정렬·청산맵 상단 잘림·-0.00%·검색 24H 접기) */   /* v4.12.33 · 🗑️ K-개미 투자 성향 테스트 삭제(개미놀이터 미니게임 2장 2열 균형) · 🛠️ 국장 장전 리포트 '전일 마감' 날짜 직전 거래일(12.22) 보정(워커 v1.9.36) */   /* v4.12.32 · 최신 리포트 노출·히트맵 종목명·로또 보너스 공 기본 제외·'선물추종 (CFD)' */   /* v4.12.30 · AI 3점+ 핵심 중기 추세선(주황/하늘)+돌파/이탈 · 일별 거래대금 KRX+NXT 스택 막대 · 매동 캡처버튼 강조 · PC 홈 균형 그리드 · 관심종목 통합 관리(검색 추가/선택 삭제/전체 삭제) · 차트 작도 종목코드+봉주기 자동저장 + 빈 화면 탭 선택 해제 · 헤더 로고 → 홈 맨 위 */   /* v4.12.29 · 소라 장중 검수 P0 2건 + P1 5건 — 장중 리포트 국내 반도체 '현재가'가 전일 종가로 표시되던 매핑 수정(워커) · 코인 이상값(괴리 ±10%·스테이블 ±3%·등락 ±30% 초과)을 기본 목록에서 빼고 '가격 검증 중 N종' 접힘 영역으로 격리 · 홈 수급 요약·시장 카드 단일 소스화 · 일별 수급 장중 '장중 잠정' 라벨 · 리포트 스냅샷 '실시간' 문구 제거·미국 전일 종가 날짜(뉴욕 날짜) 수정(워커) · 주식목록 초성 검색·검색 제목 동기화 · 캘린더 12/25 KRX 휴장·해외 휴장 중복 제거·'인베스팅 기준' 문구 */   /* v4.12.23 · 🛡️ 소라 팩트체크 타당 버그 수정 — KRX 정규장 종가·NXT 최종가 분리 표기 · 지수·미국채 일봉 최신 거래일 병합 · 연말 캘린더 배지 정오표 · 코인 교차가격 괴리 격리·통화별 스테이블 판정 · ETF NAV 기준일·괴리율 · 채권 만기순 · 신규상장 배지 · 공유 카드 기준 일시·배지 통일 · 공지사항 다이어트·홈 배너/헤더 확성기 제거·알림 패널 중요 알림 */   /* v4.12.22 · 📰 리포트 가격 기준 배지·발행 일시 · 🔗 기사 공유 초단축 s.marketlive.kr · 🏁 미장 마감 16:10 ET 자동 발행 (이전) v4.12.21 · 📷 매매동향 공유 카드 — 코스피·코스닥·코스피200 선물 3단 누적 선차트 · 글씨체는 앱 기본 FONT(Pretendard) 원복 */   /* v4.11.6 · 🌃 시그니엘 60층 실사 한강 파노라마 + 창밖 모션·장중 날씨·3D 시차 + 🌃 창밖 뷰 보기 · 🔐 풀화면 관제센터(#admin) · 📷 홈 카드 미니 캡처 5곳 */   /* v4.11.4 · 🌐 marketlive.kr 전수 교체(정식 오픈 슬림 배너) · ⚙️ 설정 문의 카드 이동+관리자 숨김 · 🔠 보통 글씨 한 단계 확대 · 🛡️ P0 데이터 신뢰 수정(코스피200 선물 기준·휴장 배지·이상값 주의·뉴스 건수·추천 관심종목) */
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 /* v4.12.10 · 짧은 슬롯(홈 퀵카드·상세 부제 등)용 — it.short 가 있으면 그것 (예: US 500 · CFD) */
@@ -984,6 +984,8 @@ function applyCnbcList(j) {
       loOut = Math.min(loOut > 0 ? loOut : bs.p, bs.low || bs.p);
     }
     state.quotes[id] = {
+      /* v4.12.58 · 로컬 수신 시각(_rx) · SSE 수신 표시(_rt) — 직접 CNBC 폴링이 더 신선하면 SSE 가 덮지 않는다 */
+      _rx: Date.now(), _rt: 0,
       p: pOut, prev: isNum(prev) ? prev : NaN,
       c: cOut, pc: pcOut,
       open: pos(q.open), high: hiOut, low: loOut,
@@ -1130,14 +1132,8 @@ async function invCnbcFallback() {
   }
   return ok > 0;
 }
-async function loadInvestingFutures() {
-  if (Date.now() < invSleepUntil) throw new Error('인베스팅 잠시 대기');
-  let j = null;
-  try {
-    j = await getJSON(CF_PROXY + '/investing/futures', 9000);
-  } catch (e) {
-    invSleepUntil = Date.now() + 25000;          // 워커·인베스팅 동시 장애 — 25초 쉼
-  }
+/* v4.12.58 · ⚡ 인베스팅 선물 items → state.quotes (기존 for 루프 본문을 함수로 분리 — CF·SSE 공용) */
+function applyInvestingItems(j) {
   let ok = 0;
   if (j && j.ok && j.items) {
     for (const it of invList()) {
@@ -1161,6 +1157,17 @@ async function loadInvestingFutures() {
       ok++;
     }
   }
+  return ok;
+}
+async function loadInvestingFutures() {
+  if (Date.now() < invSleepUntil) throw new Error('인베스팅 잠시 대기');
+  let j = null;
+  try {
+    j = await getJSON(CF_PROXY + '/investing/futures', 9000);
+  } catch (e) {
+    invSleepUntil = Date.now() + 25000;          // 워커·인베스팅 동시 장애 — 25초 쉼
+  }
+  const ok = applyInvestingItems(j);
   if (!ok) {
     /* 실패 — 이미 값이 있으면 직전값을 그대로 두고(깜박임 방지), 한 번도 못 받았으면 CNBC 폴백 */
     if (invList().some(it => isNum((state.quotes[it.id] || {}).p))) return;
@@ -4931,7 +4938,73 @@ function cmLabelOf(expiry) {
    in-flight 락 + 직전 요청 시각을 공유한다(직전 요청 1.5초 이내면 skip). fastTick 의 5초 주기 자체는 그대로. */
 const KIS_FUT_DEDUP_MS = 1500;
 const kisFutDedup = { at: 0, keys: null, busy: 0 };
-async function loadKisFutures(keys) {
+/* v4.12.58 · ⚡ 한투 KIS 선물 한 항목 → state.quotes 형식 (기존 루프 본문을 함수로 분리 — CF·SSE 공용).
+   prevQ 를 넘기면 SSE 가 채워 둔 세션 표기(sess)·스파크·기준값을 지우지 않고 덮어쓴다. */
+function kisFutQuoteOf(d, prevQ) {
+  const p = num(d && d.price);
+  if (!(p > 0)) return null;
+  const prev = num(d.prevClose) > 0 ? num(d.prevClose) : (isNum(d.change) ? p - num(d.change) : NaN);
+  const o = prevQ || {};
+  const exp = d.expiry || o.expiry || '';
+  return Object.assign({}, o, {
+    p, prev,
+    c: isNum(d.change) ? num(d.change) : (isNum(prev) ? p - prev : NaN),
+    pc: isNum(d.changePct) ? num(d.changePct) : (isNum(prev) && prev ? (p / prev - 1) * 100 : NaN),
+    open: num(d.open) > 0 ? num(d.open) : NaN,
+    high: num(d.high) > 0 ? num(d.high) : NaN,
+    low: num(d.low) > 0 ? num(d.low) : NaN,
+    vol: num(d.volume) > 0 ? num(d.volume) : NaN,
+    contract: d.code || o.contract || '', expiry: String(exp).replace(/-/g, '.'), cm: cmLabelOf(exp), cmT: '',
+    ts: d.ts || Date.now(), src: '한투 KIS', delayed: false, mst: '', stale: !!d.stale,
+    night: d.night != null ? !!d.night : !!o.night,
+    nightClosed: d.nightClosed != null ? !!d.nightClosed : !!o.nightClosed,
+    sess: d.sess || o.sess || '',
+    dayClose: num(d.dayClose) > 0 ? num(d.dayClose) : (isNum(o.dayClose) ? o.dayClose : NaN),
+    lastTradeAt: d.lastTradeAt || o.lastTradeAt || '',
+    lastTradeMs: num(d.lastTradeMs) > 0 ? num(d.lastTradeMs) : (isNum(o.lastTradeMs) ? o.lastTradeMs : NaN),
+  });
+}
+/* v4.9.9g · 선물 스파크라인 — 워커가 /kis/futures 응답에 실어 준 5분봉 종가(32점)를 그대로 쓴다 */
+function kisFutApplySpark(it, d) {
+  if (Array.isArray(d.spark) && d.spark.length > 2) {
+    const sv = d.spark.map(num).filter(isNum);
+    if (sv.length > 2) {
+      state.sparks[it.id] = downsample(sv, 40);
+      state.sparkAt = state.sparkAt || {};
+      state.sparkAt[it.id] = Date.now();
+    }
+  }
+}
+/* arr(CF·SSE 공용) → state.quotes.  opts.metaOnly: 실시간 SSE 가 가격을 맡는 동안 세션·거래시각·스파크만 보강(가격은 안 건드림) */
+function applyKisFutItems(arr, opts) {
+  const metaOnly = !!(opts && opts.metaOnly);
+  const items = kisItems();
+  let ok = 0;
+  for (const d of (arr || [])) {
+    const it = items.find(x => x.key === (d && d.id));
+    if (!it) continue;
+    const old = state.quotes[it.id];
+    if (metaOnly) {
+      if (!old || !(num(old.p) > 0)) { const q0 = kisFutQuoteOf(d, old); if (q0) state.quotes[it.id] = q0; kisFutApplySpark(it, d); if (q0) ok++; continue; }
+      if (d.sess) old.sess = d.sess;
+      if (d.lastTradeAt) old.lastTradeAt = d.lastTradeAt;
+      if (num(d.lastTradeMs) > 0) old.lastTradeMs = num(d.lastTradeMs);
+      if (num(d.dayClose) > 0) old.dayClose = num(d.dayClose);
+      if (d.nightClosed != null) old.nightClosed = !!d.nightClosed;
+      if (d.night != null) old.night = !!d.night;
+      kisFutApplySpark(it, d);
+      ok++;
+      continue;
+    }
+    const q = kisFutQuoteOf(d, old);
+    if (!q) continue;
+    state.quotes[it.id] = q;
+    kisFutApplySpark(it, d);
+    ok++;
+  }
+  return ok;
+}
+async function loadKisFutures(keys, opts) {
   const list = (keys && keys.length ? keys : kisItems().map(it => it.key));
   if (!list.length) return;
   const __kfNow = Date.now();
@@ -4941,40 +5014,7 @@ async function loadKisFutures(keys) {
   kisFutDedup.at = __kfNow; kisFutDedup.keys = new Set(list); kisFutDedup.busy++;
   try {
   const j = await getJSON(CF_PROXY + '/kis/futures?ids=' + encodeURIComponent(list.join(',')), 15000);
-  const arr = (j && j.items) || [];
-  const items = kisItems();
-  let ok = 0;
-  for (const d of arr) {
-    const p = num(d && d.price);
-    if (!(p > 0)) continue;
-    const it = items.find(x => x.key === d.id);
-    if (!it) continue;
-    const prev = num(d.prevClose) > 0 ? num(d.prevClose) : (isNum(d.change) ? p - num(d.change) : NaN);
-    state.quotes[it.id] = {
-      p, prev,
-      c: isNum(d.change) ? num(d.change) : (isNum(prev) ? p - prev : NaN),
-      pc: isNum(d.changePct) ? num(d.changePct) : (isNum(prev) && prev ? (p / prev - 1) * 100 : NaN),
-      open: num(d.open) > 0 ? num(d.open) : NaN,
-      high: num(d.high) > 0 ? num(d.high) : NaN,
-      low: num(d.low) > 0 ? num(d.low) : NaN,
-      vol: num(d.volume) > 0 ? num(d.volume) : NaN,
-      contract: d.code || '', expiry: String(d.expiry || '').replace(/-/g, '.'), cm: cmLabelOf(d.expiry), cmT: '',
-      ts: d.ts || Date.now(), src: '한투 KIS', delayed: false, mst: '', stale: !!d.stale, night: !!d.night,
-      nightClosed: !!d.nightClosed, sess: d.sess || '',
-      dayClose: num(d.dayClose) > 0 ? num(d.dayClose) : NaN,
-      lastTradeAt: d.lastTradeAt || '', lastTradeMs: num(d.lastTradeMs) > 0 ? num(d.lastTradeMs) : NaN,
-    };
-    /* v4.9.9g · 선물 스파크라인 — 워커가 /kis/futures 응답에 실어 준 5분봉 종가(32점)를 그대로 쓴다 */
-    if (Array.isArray(d.spark) && d.spark.length > 2) {
-      const sv = d.spark.map(num).filter(isNum);
-      if (sv.length > 2) {
-        state.sparks[it.id] = downsample(sv, 40);
-        state.sparkAt = state.sparkAt || {};
-        state.sparkAt[it.id] = Date.now();
-      }
-    }
-    ok++;
-  }
+  const ok = applyKisFutItems((j && j.items) || [], opts);
   if (!ok) throw new Error('KIS 선물 시세 없음');
   } finally { kisFutDedup.busy = Math.max(0, kisFutDedup.busy - 1); }
 }
@@ -5017,12 +5057,14 @@ async function loadKisOverseas() {
   }
 }
 const KIS_FAST_KEYS = ['kospi200', 'kosdaq150', 'usdfut'];
-async function loadKisAll() {
+async function loadKisAll(force) {
   /* 화면에 먼저 보이는 3종을 먼저 받고, 나머지(국채·통화)는 이어서 받는다 — 첫 화면이 늦게 비지 않게 */
-  const r = await Promise.allSettled([loadKisFutures(KIS_FAST_KEYS), loadKisOverseas()]);
+  /* v4.12.58 · ⚡ SSE futures 가 신선하면 국내선물 CF 호출은 건너뛰고 해외선물(hkfront)만 갱신한다 */
+  const rtFut = !force && rtOk('futures');
+  const r = await Promise.allSettled([rtFut ? Promise.resolve() : loadKisFutures(KIS_FAST_KEYS), loadKisOverseas()]);
   const rest = kisItems().map(it => it.key).filter(k => !KIS_FAST_KEYS.includes(k));
   /* v4.12.38 · Worker 폴링 다이어트 — 나머지 5종을 종목별 5회 호출 대신 한 번의 배치 호출로 받는다(워커 내부 동시성 2). */
-  const r2 = rest.length ? await Promise.allSettled([loadKisFutures(rest)]) : [{ status: 'fulfilled' }];
+  const r2 = (!rtFut && rest.length) ? await Promise.allSettled([loadKisFutures(rest)]) : [{ status: 'fulfilled' }];
   if (!r.some(x => x.status === 'fulfilled') && !(r2[0] && r2[0].status === 'fulfilled')) {
     throw (r[0] && r[0].reason) || new Error('KIS 시세 없음');
   }
@@ -5395,8 +5437,9 @@ async function tick(force) {
   // 자동 모드에선 CNBC는 5초 빠른 폴링이 담당 (수동 모드·강제 새로고침은 여기서)
   if (force || !fastOn) run('cnbc', () => loadCnbc(), force);
   /* v4.10.5 · 휴장(주말)엔 선물·국내주식 폴링을 멈춰 절전 */
-  if (force || futOpen) run('inv', () => loadInvestingFutures(), force);
-  if (force || kisAnyOpen()) run('kis', () => loadKisAll(), force);
+  /* v4.12.58 · ⚡ SSE inv 가 신선하면 인베스팅 CF 폴링 생략(강제 새로고침 force 는 항상 CF) */
+  if ((force || futOpen) && (force || !rtOk('inv'))) run('inv', () => loadInvestingFutures(), force);
+  if (force || kisAnyOpen()) run('kis', () => loadKisAll(force), force);
   run('coin', () => loadCoins(), force);
   run('coinall', () => loadCoinAll(), force);
   /* v4.10.4 · 💰 OKX 현물 USDT 보조 시세 — 코인 탭·홈 카드·코인 상세를 보고 있을 때만 */
@@ -5423,10 +5466,13 @@ async function tick(force) {
     const wKr = state.watch.filter((id) => id.indexOf('kr_') === 0).map((id) => id.slice(3));
     /* v4.12.3 · 국장 탭에 보이는 목록 상위 18종목도 실시간(NXT 포함) 폴링에 합친다 (중복 제거 · 최대 24종) */
     const listCodes = (state.tab === 'stk' && stkView.market === 'KR') ? krAll.items.slice(0, 18).map(it => it.key) : [];
-    const pollKr = Array.from(new Set([].concat(listCodes, krCodes, wEtf, wKr))).slice(0, 24);
+    const pollKrAll = Array.from(new Set([].concat(listCodes, krCodes, wEtf, wKr))).slice(0, 24);
+    /* v4.12.58 · ⚡ SSE kr_stk/kr_idx 가 신선하면 그 채널이 실제로 실어 주는 코드는 CF 폴링에서 뺀다(나머지 코드·강제 새로고침은 그대로) */
+    const pollKr = (!force && rtOk('kr_stk')) ? pollKrAll.filter((c) => !RT_SEEN.kr_stk[c]) : pollKrAll;
     if (pollKr.length) run('nstk', () => loadNaverStocks(pollKr), force);
     const krIdx = allItems().filter(it => it.src === 'nidx').map(it => it.key);
-    if (krIdx.length) run('nidx', () => loadNaverIdx(krIdx), force);
+    const pollIdx = (!force && rtOk('kr_idx')) ? krIdx.filter((c) => !RT_SEEN.kr_idx[c]) : krIdx;
+    if (pollIdx.length) run('nidx', () => loadNaverIdx(pollIdx), force);
     if (force || Date.now() - sparkFetched.at > SRC.spark.min) run('spark', () => loadSparks(), force);
     // 보이는 국내 종목 스파크라인 (천천히 채움)
     const list = state.tab === 'stk' ? [] : visibleItems();   /* v4.8.29 · 주식 전용 뷰는 스파크라인 없음 */
@@ -5471,8 +5517,10 @@ function fastTick() {
          배경 tick 의 loadKisAll 은 30초 안전망으로만 남는다. */
       const need = kisItems().filter(it => fastMarketOpen(it));
       if (need.length) {
-        fast.kisBusy = true; fast.kisNext = now + 5000;
-        loadKisFutures(need.map(it => it.key))
+        /* v4.12.58 · ⚡ SSE futures 가 신선하면 5초 CF 폴링을 멈추고, 세션 표기·스파크 보강용으로만 120초에 1번 받는다 */
+        const rtFut = rtOk('futures');
+        fast.kisBusy = true; fast.kisNext = now + (rtFut ? RT_KIS_META_MS : 5000);
+        loadKisFutures(need.map(it => it.key), rtFut ? { metaOnly: true } : null)
           .then(() => queuePaint()).catch(() => {})
           .finally(() => { fast.kisBusy = false; });
         if (kisOsItems().some(it => fastMarketOpen(it) && ((CH.item && CH.item.id === it.id) || state.tab === 'fut' || state.watch.includes(it.id)))) {
@@ -5485,17 +5533,116 @@ function fastTick() {
   if (!fast.naverBusy && naverDetailOpen() && now >= fast.naverNext) {
     const it = CH.item;
     const live = naverFastActive();
-    if (!live && !krStockOpen()) fast.naverNext = now + 30000;     // v4.10.5 · 휴장엔 상세 폴링 절전
+    const kind = it.src === 'nidx' ? 'idx' : 'stk';
+    /* v4.12.58 · ⚡ SSE kr_stk/kr_idx 가 이 종목을 실시간으로 실어 주면 상세 5초 CF 폴링 생략 */
+    if (rtOk(kind === 'idx' ? 'kr_idx' : 'kr_stk') && RT_SEEN[kind === 'idx' ? 'kr_idx' : 'kr_stk'][it.key]) {
+      fast.naverNext = now + 5000;
+    } else if (!live && !krStockOpen()) fast.naverNext = now + 30000;     // v4.10.5 · 휴장엔 상세 폴링 절전
     else {
       const interval = live ? 5000 : 12000;
       fast.naverBusy = true; fast.naverNext = now + interval;
-      const kind = it.src === 'nidx' ? 'idx' : 'stk';
       jinaFetch(naverUrl(kind, [it.key]), 20000, true).then(txt => {
         const n = applyNaver(parseNaver(txt), kind);
         if (n) { state.lastOk = new Date(); queuePaint(); }
       }).catch(() => {}).finally(() => { fast.naverBusy = false; });
     }
   }
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   v4.12.58 · ⚡ rt.marketlive.kr 2초 실시간 SSE 직결 (ml_rt_client.js)
+   · ML_RT.ok(ch) 가 참이면 그 채널의 기존 CF 폴링을 건너뛴다 — 거짓이면 기존 코드가 그대로 돈다(자동 폴백).
+   · 수신분은 기존 파서(applyNaver·applyCnbcList·heatMergeQuotes)를 그대로 재사용해 상태에 병합한다.
+   · 끄기: localStorage['ml.rt'] = '0' + 새로고침 → 즉시 기존 폴링 경로.
+   ══════════════════════════════════════════════════════════════════════ */
+function rtOk(ch, staleMs) { try { return !!(window.ML_RT && ML_RT.ok(ch, staleMs)); } catch (_) { return false; } }
+const RT_SEEN = { kr_stk: {}, kr_idx: {} };          /* SSE kr_stk/kr_idx 가 실제로 실어 준 코드 */
+const RT_HEAT = { kr: { quotes: {}, ts: 0, live: false, ttl: 0 }, us: { quotes: {}, ts: 0, live: false, ttl: 0 } };
+const RT_US = { quotes: {} };                        /* CNBC 심볼별 병합 누적(delta 는 변동 6필드만 옴) */
+const RT_KIS_META_MS = 120000;                       /* SSE가 선물 가격을 실시간으로 주는 동안 CF 메타(세션·스파크) 보강 주기 */
+
+/* futures — 릴레이 items(바뀐 상품만 오는 delta 포함)를 기존 한투 KIS 파서로 반영 */
+function rtApplyFutures(msg) {
+  const d = (msg && msg.data) || {};
+  const arr = Array.isArray(d.items) ? d.items : [];
+  const n = applyKisFutItems(arr, null);
+  if (n && d.night != null) { for (const it of kisItems()) { const q = state.quotes[it.id]; if (q) q.night = !!d.night; } }
+  if (n) { state.lastOk = new Date(); queuePaint(); saveCache(); }
+  return n;
+}
+/* inv — 인베스팅 지수선물(바뀐 key만 오는 delta 포함) */
+function rtApplyInv(msg) {
+  const d = (msg && msg.data) || {};
+  const n = applyInvestingItems({ ok: d.ok !== false, items: d.items, stale: !!d.stale });
+  if (n) { state.lastOk = new Date(); queuePaint(); saveCache(); }
+  return n;
+}
+/* kr_stk / kr_idx — 네이버 폴링 응답과 같은 형식(바뀐 종목만 오는 delta 포함) → 기존 applyNaver 그대로 */
+function rtApplyNaver(msg, kind) {
+  const d = (msg && msg.data) || {};
+  const datas = Array.isArray(d.datas) ? d.datas : [];
+  const key = kind === 'idx' ? 'kr_idx' : 'kr_stk';
+  if (msg && msg.full) RT_SEEN[key] = {};
+  for (const x of datas) { const code = x && (x.itemCode || x.symbolCode); if (code) RT_SEEN[key][String(code)] = 1; }
+  const n = applyNaver(datas, kind);
+  if (n) { state.lastOk = new Date(); queuePaint(); saveCache(); }
+  return n;
+}
+/* heat_kr / heat_us — 구조 타일은 heatMergeQuotes 그대로, 바뀐 코드만 누적해 덧칠 */
+function rtApplyHeat(mkt, msg) {
+  const d = (msg && msg.data) || {};
+  const acc = RT_HEAT[mkt] || (RT_HEAT[mkt] = { quotes: {}, ts: 0, live: false, ttl: 0 });
+  if (msg && msg.full) acc.quotes = {};
+  if (d.quotes && typeof d.quotes === 'object') Object.assign(acc.quotes, d.quotes);
+  if (Array.isArray(d.removed)) for (const k of d.removed) delete acc.quotes[k];
+  acc.ts = (msg && msg.ts) || Date.now();
+  if (d.live != null) acc.live = !!d.live;
+  if (d.ttl != null) acc.ttl = num(d.ttl) || acc.ttl;
+  return rtHeatReapply(mkt);
+}
+/* SSE 가 모아 둔 heat quotes 를 현재 히트맵 구조에 덧칠(구조가 늦게 오면 heatOpen 에서 다시 호출) */
+function rtHeatReapply(mkt) {
+  const acc = RT_HEAT[mkt];
+  if (!acc || !Object.keys(acc.quotes).length) return 0;
+  const n = heatMergeQuotes(mkt, { quotes: acc.quotes, ts: acc.ts, live: acc.live, ttl: acc.ttl, ok: true });
+  if (!n) return 0;
+  heatState.qAt[mkt] = Date.now(); heatState.qErr[mkt] = ''; heatState.qLive[mkt] = !!acc.live; heatState.qSrc[mkt] = 'rt';
+  if (acc.ttl) heatState.qTtl[mkt] = Math.max(4000, Math.min(600000, acc.ttl));
+  if (heatState.open && heatState.mkt === mkt) { if (heatModel(mkt)) heatPatchQuotes(); heatTexts(heatModel(mkt)); }
+  return n;
+}
+/* us — CNBC 미장 시세: delta(변동 6필드)를 누적 병합 → 기존 applyCnbcList. 직접 CNBC 폴링이 더 새 값이면 덮지 않음 */
+function rtApplyUs(msg) {
+  const d = (msg && msg.data) || {};
+  const list = (d.FormattedQuoteResult && d.FormattedQuoteResult.FormattedQuote) || [];
+  if (msg && msg.full) RT_US.quotes = {};
+  let touched = 0;
+  for (const q of (Array.isArray(list) ? list : [])) {
+    if (!q || !q.symbol) continue;
+    RT_US.quotes[q.symbol] = (msg && msg.full) ? Object.assign({}, q) : Object.assign({}, RT_US.quotes[q.symbol] || {}, q);
+    touched++;
+  }
+  if (Array.isArray(d.removed)) for (const s of d.removed) delete RT_US.quotes[s];
+  if (!touched && !(msg && msg.full)) return 0;
+  const now = Date.now();
+  const out = [];
+  for (const s of Object.keys(RT_US.quotes)) {
+    const q = RT_US.quotes[s];
+    const id = CNBC_MAP[s];
+    if (!id) continue;
+    const cur = state.quotes[id];
+    /* 직접 CNBC 폴링이 22초 안에 더 새 값을 넣었으면 덮지 않는다(SSE 는 미장 확장시간 3초 · 평시 30초 간격) */
+    if (cur && !cur._rt && cur._rx && (now - cur._rx) < 22000) continue;
+    out.push(q);
+  }
+  if (!out.length) return 0;
+  const n = applyCnbcList({ FormattedQuoteResult: { FormattedQuote: out } });
+  if (n) {
+    for (const q of out) { const id = CNBC_MAP[q.symbol]; const cq = state.quotes[id]; if (cq) { cq._rt = 1; cq._rx = now; } }
+    state.lastOk = new Date();
+    queuePaint(); saveCache();
+  }
+  return n;
 }
 
 /* ── 렌더: 탭 ─────────────────────────────────────────── */
@@ -6343,6 +6490,8 @@ function heatMergeQuotes(mkt, d) {
 }
 async function heatFetchQuotes(mkt) {
   if (!heatState.open || heatState.qBusy[mkt] || document.hidden) return;
+  /* v4.12.58 · ⚡ SSE heat_kr/heat_us 가 신선하면 CF 8초 폴링 생략(장중 5초 실시간) */
+  if (rtOk('heat_' + mkt) && RT_HEAT[mkt] && Object.keys(RT_HEAT[mkt].quotes).length) return;
   heatState.qBusy[mkt] = true;
   try {
     const d = await getJSON(CF_PROXY + '/heatmap/quotes/' + mkt, 12000);
@@ -6395,7 +6544,7 @@ function heatQuickTick() {
     return;
   }
   if (now - (heatState.fetchedAt[mkt] || 0) > 300000 && !heatState.loading[mkt]) {
-    heatFetch(mkt, true).then(() => { if (heatState.open && heatState.mkt === mkt) heatRender(); }).catch(() => {});
+    heatFetch(mkt, true).then(() => { try { if (rtOk('heat_' + mkt)) rtHeatReapply(mkt); } catch (_) {} if (heatState.open && heatState.mkt === mkt) heatRender(); }).catch(() => {});
   }
   if (!heatState.qBusy[mkt] && now >= (heatState.qNext[mkt] || 0)) {
     heatState.qNext[mkt] = now + (heatState.qTtl[mkt] || 8000);
@@ -6473,6 +6622,7 @@ async function heatOpen(mkt, force) {
   heatRender();
   await heatFetch(mkt, force);
   if (!heatState.open || heatState.mkt !== mkt) return;
+  try { if (rtOk('heat_' + mkt)) rtHeatReapply(mkt); } catch (_) {}   /* v4.12.58 · 구조 도착 직후 SSE 가 모은 가격을 바로 덮칠 */
   heatRender();
   heatState.qNext[mkt] = 0;
   if (!heatState.qBusy[mkt]) heatFetchQuotes(mkt);
@@ -7448,7 +7598,7 @@ function flashEl(el, dir) {
   void el.offsetWidth;
   el.classList.add(cls);
   clearTimeout(el._flT);
-  el._flT = setTimeout(() => el.classList.remove(cls), 480);   /* v4.10.5 · 0.45초 미세 플래시 */
+  el._flT = setTimeout(() => el.classList.remove(cls), 380);   /* v4.12.58 · 0.35초 미세 플래시(한국 색감 빨강↑/파랑↓) */
 }
 let paintRaf = 0;
 function queuePaint() {
@@ -10810,7 +10960,8 @@ function renderSentiment() {
     vb.innerHTML = `<div class="sg-h">증시 변동성 (VIX)${mlHelpBtn('vix')}${miniCapBtn('vix')}</div>` +
       `<div class="vix-val"><b class="${z.cls}">${q ? fmt(q.p, 2) : '–'}</b><em class="${z.cls}">${q ? z.txt : '불러오는 중…'}</em></div>` +
       `<div class="vix-bar"><span style="left:${q ? Math.max(0, Math.min(100, (q.p / 40) * 100)).toFixed(0) : 0}%"></span></div>` +
-      `<div class="sg-f">${q && isNum(q.pc) ? pctText(q.pc) + ' · ' : ''}${q && q.stale ? '⏱ 직전값 ' : ''}${q && q.live ? '' : '<b>전일 종가</b> · '}${escHtml(tTxt)}${tTxt ? ' · ' : ''}CBOE·CNBC · 0~40 구간</div>`;
+      /* v4.12.58 · VIX 캡션 중복 제거 — '전일 종가 · 12.23 전일 종가' → '12.23 전일 종가' 한 라벨 */
+      `<div class="sg-f">${q && isNum(q.pc) ? pctText(q.pc) + ' · ' : ''}${q && q.stale ? '⏱ 직전값 ' : ''}${q && q.live ? escHtml(tTxt) : '<b>' + escHtml(tTxt || '전일 종가') + '</b>'}${(q && q.live ? tTxt : (tTxt || '전일 종가')) ? ' · ' : ''}CBOE·CNBC · 0~40 구간</div>`;
   }
 }
 
@@ -23942,6 +24093,21 @@ function init() {
   kickCoinRealtime(1800);
   kickOkxRealtime(2200);
   setInterval(fastTick, 450);
+  /* v4.12.58 · ⚡ 2초 실시간 SSE 직결 — 수신분을 앱 상태·렌더로 넘기는 브리지 등록 + 연결 시작 + 1초 워치독 */
+  try {
+    if (window.ML_RT) {
+      ML_RT.attach({
+        futures: (m) => rtApplyFutures(m),
+        inv: (m) => rtApplyInv(m),
+        kr_stk: (m) => rtApplyNaver(m, 'stk'),
+        kr_idx: (m) => rtApplyNaver(m, 'idx'),
+        heat: (mkt, m) => rtApplyHeat(mkt, m),
+        us: (m) => rtApplyUs(m),
+      });
+      ML_RT.start();
+      setInterval(() => { try { ML_RT.tick(); } catch (_) {} }, 1000);
+    }
+  } catch (_) {}
   const openId = p.get('open');
   if (openId) setTimeout(() => openSheet(openId), 900);
   scheduleTick();   /* v4.10.5 · 자동 5초 주기 (수동이면 시작 안 함) */

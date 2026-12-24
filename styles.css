@@ -639,8 +639,8 @@ main{
 @keyframes flDown{ 0%{ background:color-mix(in srgb, var(--down) 30%, transparent); } 55%{ background:color-mix(in srgb, var(--down) 14%, transparent); } 100%{ background:transparent; } }
 /* v4.10.5 · 가격 변동 미세 플래시 — 한국 증시 색감(오르면 은은한 빨강 / 내리면 은은한 파랑) 0.45초, 너무 번쩍이지 않게 배경만 */
 /* 플래시는 배경색만 바꾼다 — display·폭·높이를 건드리면 행 정렬이 깨지므로 금지(v4.0.1) */
-.fl-up{ animation:flUp .45s ease-out; border-radius:5px; }
-.fl-down{ animation:flDown .45s ease-out; border-radius:5px; }
+.fl-up{ animation:flUp .35s ease-out; border-radius:5px; }   /* v4.12.58 · 0.45→0.35초 — 한국 색감(빨강↑·파랑↓) 미세 플래시 */
+.fl-down{ animation:flDown .35s ease-out; border-radius:5px; }
 @media (prefers-reduced-motion: reduce){ .fl-up, .fl-down{ animation:none; } }
 /* 플래시 클래스가 붙어도 가격 칸의 세로 2줄 배치를 그대로 유지 */
 .r-price .px.fl-up, .r-price .px.fl-down, .px.fl-up, .px.fl-down{ display:block; }
