@@ -1,12 +1,15 @@
-/*! ml_stock_brief.js — 마켓라이브 v4.12.62 『종목 AI 브리핑』 통합 1장 독립 모듈 v1.0.1
+/*! ml_stock_brief.js — 마켓라이브 v4.12.63 『🤖 종목 AI 분석』 통합 1장 독립 모듈 v1.1.0
+ * ─ v1.1.0 · v4.12.63 · 이름 복구(🤖 종목 AI 분석) · 이유 한 줄 카드 삭제 · 빈 '주의할 점' 숨김 · 소형 테마(제습기 등) 필터
+ *   · 📉 공매도 현황(당일 비중·거래량·대금 · 평단 vs 현재가 · 10일 평균 · 전일 대비 %p · 10일 미니 막대)을 카드·공유 이미지에 통합
+ *   · 공유 이미지(1080×1350) 제목 '삼성전자 (005930)' + 현재가·등락률 · 출처 한국거래소(KRX)
  * ─ v1.0.1 · v4.12.62 · 기업·재무 응답을 기다리는 동안 '불러오는 중…'을 보여 주고, '자료 없음'은 응답이 온 뒤에만 표시
  * ─ 기존 '종목 AI 분석'의 애매한 숫자 점수(○○/100)를 없애고,
- *   실제 데이터(시세·왜 움직였나·기업개요·재무/예상·수급·공매도·테마·뉴스)를 한 화면에 정리한 1페이지 브리핑.
+ *   실제 데이터(시세·기업개요·재무/예상·수급·공매도·테마·뉴스)를 한 화면에 정리한 1페이지 분석.
  * ─ 점수 없음 · 매수/매도 추천 없음 · 사실 숫자만. 외부 의존성 0 · 기존 파일 수정 0
- * ─ 연동: <script src="ml_stock_brief.js?v=4.12.58" defer></script>
+ * ─ 연동: <script src="ml_stock_brief.js?v=4.12.63" defer></script>
  *         MLStockBrief.mount(container, item, ctx)
  * ─ ctx (모두 선택):
- *     { now, quotes, quote, why, news, themes, stockFlow, flow, short, supply,
+ *     { now, quotes, quote, news, themes, stockFlow, flow, short, supply,
  *       company (MLCompanyInfo 모델 또는 raw bundle), onOpenFinancials: fn(item, tab) }
  * ─ 공개 API: window.MLStockBrief
  *     buildBrief(item, ctx) → model, renderHtml(model) → HTML, mount(container, item, ctx)
@@ -19,7 +22,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (root) {
   'use strict';
 
-  var VERSION = '1.0.1';
+  var VERSION = '1.1.0';
   var DOC = (typeof document !== 'undefined') ? document : null;
   var FONT = '"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
 
@@ -158,7 +161,7 @@
     };
   }
 
-  /* 공매도 */
+  /* 공매도 — 최근 10거래일(최신순) + 당일/전일/10일 평균 계산 */
   function shortOf(item, ctx) {
     var sh = ctx.short;
     if (!sh) return null;
@@ -167,17 +170,62 @@
     var sorted = rows.slice().sort(function (a, b) { return String(b.d || '') < String(a.d || '') ? -1 : String(b.d || '') > String(a.d || '') ? 1 : 0; });
     var last = sorted[0] || {};
     if (!isNum(num(last.rlim)) && !isNum(num(last.qty))) return null;
-    return { d: String(last.d || ''), rlim: num(last.rlim), qty: num(last.qty), vol: num(last.vol), se: num(last.se), avg: num(last.avg), pending: !!sh.pending };
+    var lim = sorted.slice(0, 10);
+    var vals = lim.map(function (r) { return num(r.rlim); }).filter(isNum);
+    var avg10 = vals.length ? vals.reduce(function (s, v) { return s + v; }, 0) / vals.length : NaN;
+    var prev = sorted[1] || null;
+    var prevR = prev ? num(prev.rlim) : NaN;
+    var rlim = num(last.rlim);
+    return {
+      d: String(last.d || ''), rlim: rlim, qty: num(last.qty), vol: num(last.vol), se: num(last.se), avg: num(last.avg), pending: !!sh.pending,
+      close: num(last.c), rows: lim, avg10: avg10, prevR: prevR, prevD: prev ? String(prev.d || '') : '',
+      chgPp: (isNum(rlim) && isNum(prevR)) ? rlim - prevR : NaN
+    };
   }
   function fmtEokShort(v) { if (!isNum(v)) return '–'; var a = Math.abs(v); if (a >= 10000) return (v / 10000).toFixed(1) + '조원'; if (a >= 1) return Math.round(a).toLocaleString('en-US') + '억원'; return Math.round(a * 10000).toLocaleString('en-US') + '만원'; }
+  function fmtShortPct(v) { if (!isNum(v)) return '–'; return v.toFixed(2) + '%'; }
+  function fmtPp(v) { if (!isNum(v)) return '–'; return (v > 0 ? '+' : '') + v.toFixed(2) + '%p'; }
+  function fmtQtyShort(v) {
+    if (!isNum(v)) return '–';
+    var a = Math.abs(v);
+    if (a >= 1e8) return (v / 1e8).toFixed(1) + '억주';
+    if (a >= 1e4) return (v / 1e4).toLocaleString('en-US', { maximumFractionDigits: 1 }) + '만주';
+    return Math.round(v).toLocaleString('en-US') + '주';
+  }
+  /* 공매도 평단 vs 현재가 괴리 — 현재가가 평단보다 높으면 공매도 세력 손실 구간 */
+  function shortZone(price, avg) {
+    if (!isNum(price) || !isNum(avg) || avg <= 0 || price <= 0) return null;
+    var gap = (price / avg - 1) * 100;
+    return { gap: gap, loss: gap >= 0, label: gap >= 0 ? '공매도 손실 구간' : '공매도 이익 구간' };
+  }
+  /* 한 줄 해석 — '전일 2.09% → 0.75% (-1.34%p) · 10일 평균(1.48%) 하회' */
+  function shortComment(s) {
+    if (!s) return '';
+    var bits = [];
+    if (isNum(s.prevR) && isNum(s.rlim)) bits.push('전일 ' + fmtShortPct(s.prevR) + ' → ' + fmtShortPct(s.rlim) + ' (' + fmtPp(s.chgPp) + ')');
+    else if (isNum(s.rlim)) bits.push('당일 ' + fmtShortPct(s.rlim));
+    if (isNum(s.avg10) && isNum(s.rlim)) {
+      var t = s.avg10;
+      bits.push('10일 평균(' + fmtShortPct(t) + ') ' + (s.rlim < t - 0.005 ? '하회' : s.rlim > t + 0.005 ? '상회' : '부합'));
+    }
+    return bits.join(' · ');
+  }
 
-  /* 테마 매칭 */
+  /* 테마 매칭 — v4.12.63 · 소형·비주력 테마 제외(제습기 8종목·27위 같은 우연 매칭이 대형주에 붙지 않게)
+     · 상위(1~15위)이면서 종목 수 10개 이상인 테마만 표시한다. 해당 테마가 없으면 테마 줄 자체를 숨긴다. */
+  var THEME_TOP_RANK = 15, THEME_MIN_TOTAL = 10;
+  function themeIsMajor(th) {
+    var total = num(th.total), rank = num(th.rank);
+    if (isNum(total) && total > 0 && total < THEME_MIN_TOTAL) return false;
+    if (isNum(rank) && rank > THEME_TOP_RANK) return false;
+    return true;
+  }
   function themesOf(item, ctx) {
     var out = [];
     var code = String(item.tk || item.key || '').replace(/[^0-9A-Za-z]/g, '');
     var nm = String(item.ko || item.name || '');
     (ctx.themes || []).forEach(function (th) {
-      if (!th) return;
+      if (!th || !themeIsMajor(th)) return;
       var ld = th.leaders || [];
       for (var i = 0; i < ld.length; i++) {
         var L = ld[i] || {};
@@ -188,7 +236,7 @@
       }
     });
     out.sort(function (a, b) { return Math.abs(b.pct) - Math.abs(a.pct); });
-    return out.slice(0, 3);
+    return out.slice(0, 2);
   }
 
   /* 뉴스 */
@@ -319,7 +367,7 @@
     var price = num(q.p), pc = num(q.pc);
     var market = item.cat === 'coin' ? 'coin' : (item.mk === 'US' ? 'us' : 'kr');
 
-    /* 왜 움직였나 */
+    /* 이유(why) — 뉴스 추출에만 쓰고 화면에는 그리지 않는다 */
     var why = ctx.why || null;
     if (!why && root.MLWhyMoved) { try { why = root.MLWhyMoved.matchWhyMoved(item, ctx); } catch (_) { why = null; } }
 
@@ -357,6 +405,11 @@
 
     var flow = flowOf(item, ctx);
     var shrt = shortOf(item, ctx);
+    if (shrt) {
+      shrt.px = isNum(price) && price > 0 ? price : shrt.close;
+      shrt.zone = shortZone(shrt.px, shrt.avg);
+      shrt.comment = shortComment(shrt);
+    }
     var themes = themesOf(item, ctx);
     var news = newsOf(item, ctx, why);
 
@@ -393,6 +446,24 @@
     '.mlbr *{box-sizing:border-box}',
     '.mlbr-card{border-radius:16px;border:1px solid rgba(255,255,255,.08);background:var(--card,#111827);padding:13px 14px;margin-bottom:10px}',
     '.mlbr-hd{border-color:rgba(240,185,11,.30);background:linear-gradient(160deg,rgba(240,185,11,.09),rgba(17,24,39,1) 55%)}',
+    '.mlbr-title{display:flex;align-items:baseline;gap:6px;margin-bottom:8px;padding-bottom:7px;border-bottom:1px solid rgba(240,185,11,.18)}',
+    '.mlbr-title .mlbr-ti{font-size:15px;line-height:1}',
+    '.mlbr-title b{font-size:15px;font-weight:900;letter-spacing:-.3px;color:#ffe7b0}',
+    '.mlbr-title small{font-size:10.5px;font-weight:700;color:var(--tx-3,#7b8799);margin-left:auto;text-align:right}',
+    '.mlbr-grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}',
+    '.mlbr-short-zone{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);font-size:11.5px;font-weight:650;color:var(--tx-2,#a6b2c5)}',
+    '.mlbr-short-zone b{color:var(--tx,#eef2f9);font-weight:850}',
+    '.mlbr-zone{font-style:normal;font-size:10px;font-weight:850;padding:2px 6px;border-radius:6px;margin-left:auto}',
+    '.mlbr-zone.loss{background:rgba(246,70,93,.16);color:#ffb0b8}',
+    '.mlbr-zone.profit{background:rgba(47,124,246,.18);color:#a9c6ff}',
+    '.mlbr-short-comment{margin-top:6px;font-size:12px;font-weight:750;color:var(--tx,#eef2f9);line-height:1.4}',
+    '.mlbr-bars{display:flex;align-items:flex-end;gap:3px;height:76px;margin-top:8px;padding:0 1px}',
+    '.mlbr-bar{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;height:100%}',
+    '.mlbr-bar b{font-size:8.5px;font-weight:750;color:var(--tx-2,#a6b2c5);line-height:1}',
+    '.mlbr-bar i{display:block;width:100%;max-width:18px;border-radius:3px 3px 0 0;background:var(--down,#2f7cf6);min-height:2px}',
+    '.mlbr-bar.hot i{background:var(--up,#f6465d)}',
+    '.mlbr-bar.cur i{box-shadow:0 0 0 1.5px rgba(240,185,11,.65) inset}',
+    '.mlbr-bar span{font-size:8px;font-weight:650;color:var(--tx-3,#7b8799);line-height:1;white-space:nowrap}',
     '.mlbr-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}',
     '.mlbr-mk{font-size:10px;font-weight:800;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.08);color:var(--tx-2,#a6b2c5)}',
     '.mlbr-name{font-size:17px;font-weight:900;letter-spacing:-.4px}',
@@ -512,23 +583,34 @@
     return '<div class="mlbr-finblk' + (est ? ' est' : '') + '"><div class="mlbr-finblk-h">' +
       (est ? '<span class="mlbr-estpill">(E) 예상</span>' : '') + esc(title) + '</div>' + rows + '</div>';
   }
+  function shortBarsHtml(sh) {
+    var rows = (sh.rows || []).slice().reverse();   /* 오래된 날 → 최신 날 왼쪽→오른쪽 */
+    if (!rows.length) return '';
+    var max = 1; rows.forEach(function (r) { var v = num(r.rlim); if (isNum(v) && v > max) max = v; });
+    var bars = rows.map(function (r, i) {
+      var v = num(r.rlim); if (!isNum(v)) v = 0;
+      var h = Math.max(3, Math.round(v / max * 100));
+      var d = String(r.d || '');
+      var lbl = d.length === 8 ? (+d.slice(4, 6)) + '.' + d.slice(6, 8) : d;
+      var isCur = i === rows.length - 1;
+      return '<div class="mlbr-bar' + (v >= 30 ? ' hot' : '') + (isCur ? ' cur' : '') + '"><b>' + (v >= 10 ? v.toFixed(1) : v.toFixed(2)) + '</b>' +
+        '<i style="height:' + h + '%"></i><span>' + esc(lbl) + '</span></div>';
+    }).join('');
+    return '<div class="mlbr-bars" role="img" aria-label="최근 ' + rows.length + '거래일 공매도 비중 막대">' + bars + '</div>';
+  }
   function renderHtml(m) {
     if (!m) return '';
     var html = '<div class="mlbr">';
 
-    /* ① 핵심 한 줄 + 왜 움직였나 */
+    /* ① 🤖 종목 AI 분석 헤더 */
     html += '<section class="mlbr-card mlbr-hd">';
+    html += '<div class="mlbr-title"><span class="mlbr-ti" aria-hidden="true">🤖</span><b>종목 AI 분석</b><small>점수 없이 핵심 사실만 · 한눈에 요약</small></div>';
     html += '<div class="mlbr-top"><span class="mlbr-mk">' + (m.market === 'us' ? '미장' : m.market === 'coin' ? '코인' : '국장') + '</span>' +
       '<span class="mlbr-name">' + esc(m.name) + '</span><span class="mlbr-sym">' + esc(m.symbol) + '</span>' +
       '<span class="mlbr-basis">' + esc(m.basisTxt) + '</span></div>';
     html += '<div class="mlbr-px"><b>' + esc(priceTxt(m)) + '</b>' +
       (isNum(m.pc) ? '<span class="mlbr-chg ' + toneCls(m.pc) + '">' + (m.pc > 0 ? '▲ ' : m.pc < 0 ? '▼ ' : '') + fmtPct(m.pc) + '</span>' : '<span class="mlbr-chg mlbr-flat">등락 –</span>') +
       (m.quoteSrc ? '<span class="mlbr-sym">' + esc(m.quoteSrc) + '</span>' : '') + '</div>';
-    if (m.why) {
-      html += '<button type="button" class="mlbr-why" data-mlbr-why="1"><span>💬</span><span class="mlbr-why-t"><b>왜 움직였나</b> ' + esc(m.why.headline) + '</span><small>' + esc(m.why.meta || '') + ' ›</small></button>';
-    } else {
-      html += '<button type="button" class="mlbr-why mlbr-why-none" data-mlbr-why="1"><span>💬</span><span class="mlbr-why-t"><b>왜 움직였나</b> 이유 뉴스 수집 전</span><small>근거 없음 ›</small></button>';
-    }
     html += '</section>';
 
     /* ② 뭐 하는 회사 · 밸류 */
@@ -592,36 +674,54 @@
     }
     html += '</section>';
 
-    /* ④ 수급 · 공매도 */
+    /* ④ 수급 */
     html += '<section class="mlbr-card" data-mlbr-sec="flow">';
-    html += '<div class="mlbr-h"><span class="mlbr-hi">🧲</span> 수급 · 공매도' + (m.flow && m.flow.date ? '<small>' + esc(m.flow.date.slice(4, 6) + '.' + m.flow.date.slice(6, 8)) + ' 기준</small>' : '') + '</div>';
+    html += '<div class="mlbr-h"><span class="mlbr-hi">🧲</span> 수급' + (m.flow && m.flow.date ? '<small>' + esc(m.flow.date.slice(4, 6) + '.' + m.flow.date.slice(6, 8)) + ' 기준</small>' : '') + '</div>';
     if (m.flow) {
-      html += '<div class="mlbr-grid2">' +
+      html += '<div class="mlbr-grid3">' +
         '<div class="mlbr-stat"><em>외국인</em><b class="' + toneCls(m.flow.f) + '">' + esc(fmtEok(m.flow.f)) + '</b><small>' + (isNum(m.flow.r) ? '보유 ' + m.flow.r.toFixed(2) + '%' : '순매수 기준') + '</small></div>' +
         '<div class="mlbr-stat"><em>기관</em><b class="' + toneCls(m.flow.o) + '">' + esc(fmtEok(m.flow.o)) + '</b><small>순매수 기준</small></div>' +
         '<div class="mlbr-stat"><em>개인</em><b class="' + toneCls(m.flow.p) + '">' + esc(fmtEok(m.flow.p)) + '</b><small>순매수 기준</small></div>' +
-        '<div class="mlbr-stat"><em>공매도 비중</em><b class="' + (isNum(m.short && m.short.rlim) && m.short.rlim >= 10 ? 'mlbr-up' : '') + '">' + (m.short && isNum(m.short.rlim) ? m.short.rlim.toFixed(2) + '%' : '–') + '</b><small>' + (m.short && m.short.d ? m.short.d.slice(4, 6) + '.' + m.short.d.slice(6, 8) + ' 거래량 대비' : (m.market === 'kr' ? '공매도 자료 없음' : '국장 전용 자료')) + '</small></div>' +
         '</div>';
       var streaks = [];
       if (m.flow.fs && m.flow.fs.n >= 2) streaks.push('<span class="mlbr-streak ' + (m.flow.fs.dir === 'buy' ? 'up' : 'down') + '">외국인 ' + m.flow.fs.n + '일 연속 ' + (m.flow.fs.dir === 'buy' ? '순매수' : '순매도') + '</span>');
       if (m.flow.os && m.flow.os.n >= 2) streaks.push('<span class="mlbr-streak ' + (m.flow.os.dir === 'buy' ? 'up' : 'down') + '">기관 ' + m.flow.os.n + '일 연속 ' + (m.flow.os.dir === 'buy' ? '순매수' : '순매도') + '</span>');
       if (m.flow.ps && m.flow.ps.n >= 2) streaks.push('<span class="mlbr-streak ' + (m.flow.ps.dir === 'buy' ? 'up' : 'down') + '">개인 ' + m.flow.ps.n + '일 연속 ' + (m.flow.ps.dir === 'buy' ? '순매수' : '순매도') + '</span>');
       if (streaks.length) html += '<div class="mlbr-streaks">' + streaks.join('') + '</div>';
-      if (m.short && isNum(m.short.se)) {
-        html += '<p class="mlbr-note">공매도 대금 ' + esc(fmtEokShort(m.short.se)) + (isNum(m.short.qty) ? ' · ' + Math.round(m.short.qty).toLocaleString('en-US') + '주' : '') +
-          (m.short.pending ? ' · 오늘 공매도는 장 마감 후 발표돼요' : '') + ' · 장중 수치는 잠정치예요</p>';
-      } else if (m.market !== 'kr') {
-        html += '<p class="mlbr-note">수급·공매도는 국장(KRX·KIS) 종목에서 제공돼요.</p>';
-      }
+      if (!m.short && m.market === 'kr') html += '<p class="mlbr-note">📉 공매도 자료를 아직 못 불러왔어요.</p>';
     } else {
-      html += '<div class="mlbr-none">' + (m.market === 'kr' ? '수급 데이터를 아직 못 불러왔어요.' : '수급·공매도 자료는 국장(KRX·KIS) 종목에서 제공돼요.') + '</div>';
+      html += '<div class="mlbr-none">' + (m.market === 'kr' ? '수급 데이터를 아직 못 불러왔어요.' : '수급·공매도 자료는 국장(KRX) 종목에서 제공돼요.') + '</div>';
     }
     html += '</section>';
 
-    /* ⑤ 테마 · 뉴스 */
+    /* ⑤ 📉 공매도 현황 (국장 · 최근 10거래일) — 카드와 공유 이미지에 함께 들어간다 */
+    if (m.short) {
+      var sh = m.short;
+      var sdt = sh.d && sh.d.length === 8 ? (+sh.d.slice(4, 6)) + '.' + sh.d.slice(6, 8) : '';
+      html += '<section class="mlbr-card" data-mlbr-sec="short">';
+      html += '<div class="mlbr-h"><span class="mlbr-hi">📉</span> 공매도 현황 <small>한국거래소(KRX) · 공매도 거래 기준</small></div>';
+      html += '<div class="mlbr-grid3">' +
+        '<div class="mlbr-stat"><em>당일 공매도 비중</em><b class="' + (isNum(sh.rlim) && sh.rlim >= 10 ? 'mlbr-up' : '') + '">' + esc(fmtShortPct(sh.rlim)) + '</b><small>거래량 대비</small></div>' +
+        '<div class="mlbr-stat"><em>공매도 거래량</em><b>' + esc(fmtQtyShort(sh.qty)) + '</b><small>전체 ' + esc(fmtQtyShort(sh.vol)) + '</small></div>' +
+        '<div class="mlbr-stat"><em>공매도 거래대금</em><b>' + esc(fmtEokShort(sh.se)) + '</b><small>' + (sdt ? esc(sdt) + ' 기준' : '거래 기준') + '</small></div>' +
+        '</div>';
+      if (sh.zone) {
+        html += '<div class="mlbr-short-zone"><span>공매도 평단 <b>' + esc(fmtKrw(sh.avg)) + '</b></span>' +
+          '<span>현재가 대비 <b class="' + (sh.zone.loss ? 'mlbr-up' : 'mlbr-down') + '">' + (sh.zone.gap > 0 ? '+' : '') + sh.zone.gap.toFixed(2) + '%</b></span>' +
+          '<em class="mlbr-zone ' + (sh.zone.loss ? 'loss' : 'profit') + '">' + esc(sh.zone.label) + '</em></div>';
+      }
+      if (sh.comment) html += '<div class="mlbr-short-comment">' + esc(sh.comment) + '</div>';
+      html += shortBarsHtml(sh);
+      html += '<p class="mlbr-note">한국거래소(KRX) · 공매도 거래 기준 · 비중 = 공매도 체결수량 ÷ 거래량' +
+        (sh.pending ? ' · 오늘 공매도는 장 마감 후 발표돼요' : '') + ' · 장중 수치는 잠정치예요</p>';
+      html += '</section>';
+    }
+
+    /* ⑥ 테마 · 뉴스 */
     if ((m.themes && m.themes.length) || (m.news && m.news.length)) {
+      var thHd = (m.themes && m.themes.length) ? (m.news && m.news.length ? '소속 테마 · 최근 뉴스' : '소속 테마') : '최근 뉴스';
       html += '<section class="mlbr-card" data-mlbr-sec="theme">';
-      html += '<div class="mlbr-h"><span class="mlbr-hi">🔥</span> 소속 테마 · 최근 뉴스</div>';
+      html += '<div class="mlbr-h"><span class="mlbr-hi">🔥</span> ' + thHd + '</div>';
       if (m.themes && m.themes.length) {
         html += '<div class="mlbr-tags">' + m.themes.map(function (t) {
           return '<span class="mlbr-tag ' + toneTag(t.pct) + '">' + esc(t.name) + ' ' + fmtPct(t.pct) + '</span>';
@@ -637,7 +737,7 @@
       html += '</section>';
     }
 
-    /* ⑥ 팩트 체크포인트 */
+    /* ⑦ 팩트 체크포인트 */
     html += '<section class="mlbr-card" data-mlbr-sec="checks">';
     html += '<div class="mlbr-h"><span class="mlbr-hi">✅</span> 팩트 체크포인트 <small>점수·추천 없음 · 사실만</small></div>';
     var pros = (m.checks && m.checks.pros) || [], risks = (m.checks && m.checks.risks) || [];
@@ -654,8 +754,8 @@
     html += '</section>';
 
     /* 버튼 */
-    html += '<div class="mlbr-acts"><button type="button" class="mlbr-btn" data-mlbr-copy="1">📋 요약 복사</button><button type="button" class="mlbr-btn gold" data-mlbr-share="1">🖼️ 이미지 공유 (1080×1350)</button></div>';
-    html += '<p class="mlbr-foot">출처: 네이버 금융 · KRX · KIS · MarketLive 수집 뉴스/테마 · 기준 ' + esc(m.basisTxt) + '<br>시세 지연 가능 · 투자 권유 아님</p>';
+    html += '<div class="mlbr-acts"><button type="button" class="mlbr-btn" data-mlbr-copy="1">📋 요약 복사</button><button type="button" class="mlbr-btn gold" data-mlbr-share="1">🖼️ 이미지 공유</button></div>';
+    html += '<p class="mlbr-foot">출처: 네이버 금융 · 한국거래소(KRX) · MarketLive 수집 뉴스/테마 · 기준 ' + esc(m.basisTxt) + '<br>시세 지연 가능 · 투자 권유 아님</p>';
     html += '</div>';
     return html;
   }
@@ -664,9 +764,8 @@
   function summaryText(m) {
     if (!m) return '';
     var L = [];
-    L.push('📊 ' + m.name + ' (' + m.symbol + ') 종목 브리핑 · ' + m.basisTxt);
+    L.push('🤖 ' + m.name + ' (' + m.symbol + ') 종목 AI 분석 · ' + m.basisTxt);
     L.push('현재가 ' + priceTxt(m) + (isNum(m.pc) ? ' (' + fmtPct(m.pc) + ')' : ''));
-    L.push('💬 왜 움직였나: ' + (m.why ? m.why.headline + ' · ' + (m.why.meta || '') : '이유 뉴스 수집 전'));
     if (m.company && m.company.summaryLines && m.company.summaryLines.length) L.push('🏢 ' + m.company.summaryLines.join(' '));
     if (isNum(m.metrics.per) || isNum(m.metrics.pbr) || m.consensus && isNum(m.consensus.targetMean)) {
       var vs = [];
@@ -682,7 +781,14 @@
       if (f.estimate && f.estimate.estCol) bits.push(f.estimate.estCol.title + '(E) 예상 영업이익 ' + fmtFinAmt(f.estimate.picks['영업이익'] ? f.estimate.picks['영업이익'].est : NaN, f.market));
       L.push('📊 ' + bits.join(' · '));
     }
-    if (m.flow) L.push('🧲 외국인 ' + fmtEok(m.flow.f) + ' · 기관 ' + fmtEok(m.flow.o) + (m.short && isNum(m.short.rlim) ? ' · 공매도 비중 ' + m.short.rlim.toFixed(2) + '%' : ''));
+    if (m.flow) L.push('🧲 외국인 ' + fmtEok(m.flow.f) + ' · 기관 ' + fmtEok(m.flow.o) + ' · 개인 ' + fmtEok(m.flow.p));
+    if (m.short) {
+      var sh = m.short;
+      var sbits = ['비중 ' + fmtShortPct(sh.rlim), '거래량 ' + fmtQtyShort(sh.qty), '거래대금 ' + fmtEokShort(sh.se)];
+      if (isNum(sh.avg)) sbits.push('평단 ' + fmtKrw(sh.avg) + (sh.zone ? ' (현재가 대비 ' + (sh.zone.gap > 0 ? '+' : '') + sh.zone.gap.toFixed(2) + '% · ' + sh.zone.label + ')' : ''));
+      L.push('📉 공매도 현황(한국거래소 KRX) ' + sbits.join(' · '));
+      if (sh.comment) L.push('   ' + sh.comment);
+    }
     if (m.checks.pros.length) L.push('✔ ' + m.checks.pros.map(function (x) { return x.text; }).join(' / '));
     if (m.checks.risks.length) L.push('⚠ ' + m.checks.risks.map(function (x) { return x.text; }).join(' / '));
     L.push('marketlive.kr · 투자 권유 아님 · 점수 없음');
@@ -731,19 +837,17 @@
   }
   function shareLines(m) {
     var L = {
-      brand: '마켓라이브', title: '종목 브리핑', name: m.name + ' (' + m.symbol + ')',
-      price: priceTxt(m) + (isNum(m.pc) ? '  ' + fmtPct(m.pc) : ''),
-      why: m.why ? m.why.headline : '이유 뉴스 수집 전',
+      brand: '마켓라이브', title: '종목 AI 분석', sub: '🤖 종목 AI 분석 · 점수 없이 핵심 사실만 · 한눈에 요약',
+      name: m.name + ' (' + m.symbol + ')',
+      price: priceTxt(m) + (isNum(m.pc) ? '  ' + (m.pc > 0 ? '▲ ' : m.pc < 0 ? '▼ ' : '') + fmtPct(m.pc) : ''),
       due: m.basisTxt + ' 기준 · 시세 지연 가능 · 투자 권유 아님',
       foot1: 'marketlive.kr', foot2: '🔍 구글·다음에서 "마켓라이브" 검색',
-      tiles: [], fin: [], flow: [], pros: [], risks: []
+      tiles: [], fin: [], flow: [], pros: [], risks: [], short: null
     };
     if (isNum(m.metrics.per)) L.tiles.push(['PER', m.metrics.per.toFixed(2) + '배']);
     if (isNum(m.metrics.pbr)) L.tiles.push(['PBR', m.metrics.pbr.toFixed(2) + '배']);
     if (m.consensus && isNum(m.consensus.targetMean)) L.tiles.push(['목표주가', m.consensus.currency === 'USD' ? fmtUsd(m.consensus.targetMean) : fmtKrw(m.consensus.targetMean)]);
     if (m.consensus && isNum(m.consensus.recommMean)) L.tiles.push(['투자의견', m.consensus.recommMean.toFixed(2) + '/5']);
-    if (m.short && isNum(m.short.rlim)) L.tiles.push(['공매도 비중', m.short.rlim.toFixed(2) + '%']);
-    if (m.flow) L.tiles.push(['외국인 수급', fmtEok(m.flow.f)]);
     if (m.financials.hasAny) {
       var f = m.financials;
       if (f.quarter && f.quarter.lastCol) {
@@ -758,7 +862,21 @@
       }
     }
     if (m.themes && m.themes.length) L.flow.push('🔥 ' + m.themes.slice(0, 2).map(function (t) { return t.name + ' ' + fmtPct(t.pct); }).join(' · '));
-    L.pros = (m.checks.pros || []).slice(0, 3).map(function (x) { return x.text; });
+    if (m.short) {
+      var sh = m.short;
+      L.short = {
+        rlim: fmtShortPct(sh.rlim), qty: fmtQtyShort(sh.qty), vol: fmtQtyShort(sh.vol), se: fmtEokShort(sh.se),
+        avg: fmtKrw(sh.avg), px: isNum(sh.px) ? fmtKrw(sh.px) : '–',
+        gapTxt: sh.zone ? ((sh.zone.gap > 0 ? '+' : '') + sh.zone.gap.toFixed(2) + '%') : '',
+        zoneTxt: sh.zone ? sh.zone.label : '', loss: !!(sh.zone && sh.zone.loss),
+        comment: sh.comment || '',
+        bars: (sh.rows || []).slice().reverse().map(function (r) {
+          var d = String(r.d || '');
+          return { v: num(r.rlim), lbl: d.length === 8 ? (+d.slice(4, 6)) + '.' + d.slice(6, 8) : d };
+        })
+      };
+    }
+    L.pros = (m.checks.pros || []).slice(0, 4).map(function (x) { return x.text; });
     L.risks = (m.checks.risks || []).slice(0, 3).map(function (x) { return x.text; });
     return L;
   }
@@ -780,66 +898,135 @@
     var x0 = 72, x1 = W - 72, innerW = x1 - x0;
     g.textBaseline = 'middle';
 
+    /* 헤더 — 마켓라이브 · 🤖 종목 AI 분석 · 점수 없이 핵심 사실만 · 한눈에 요약 */
     drawBrandMark(g, x0 + 26, 104, 24);
     g.textAlign = 'left'; g.fillStyle = '#ffe7b0'; g.font = '900 32px ' + FONT; g.fillText(L.brand, x0 + 66, 94);
-    g.fillStyle = '#93a0b8'; g.font = '700 21px ' + FONT; g.fillText('종목 브리핑 · 점수 없이 사실만', x0 + 66, 126);
+    g.fillStyle = '#93a0b8'; var subS = fitFont(g, L.sub, 700, 20, innerW - 66 - 250); g.fillText(L.sub, x0 + 66, 126);
     g.textAlign = 'right'; g.fillStyle = '#8e9bb0'; g.font = '700 19px ' + FONT; g.fillText(m.basisTxt, x1, 108);
     g.strokeStyle = 'rgba(255,255,255,.10)'; g.lineWidth = 2; g.beginPath(); g.moveTo(x0, 164); g.lineTo(x1, 164); g.stroke();
 
-    /* 종목·현재가 */
+    /* 종목·현재가 — 삼성전자 (005930) 183,900원 ▲ +1.71% */
     g.textAlign = 'left'; fitFont(g, L.name, 900, 50, innerW - 330); g.fillStyle = '#ffffff'; g.fillText(L.name, x0, 220);
-    g.font = '900 44px ' + FONT; g.fillStyle = isNum(m.pc) && m.pc > 0 ? '#f6465d' : isNum(m.pc) && m.pc < 0 ? '#3d8bff' : '#ffffff';
-    g.textAlign = 'right'; fitFont(g, L.price.replace(/\s+/g, ' '), 900, 40, 400); g.fillText(L.price.replace(/\s+/g, ' '), x1, 220);
+    g.font = '900 42px ' + FONT; g.fillStyle = isNum(m.pc) && m.pc > 0 ? '#f6465d' : isNum(m.pc) && m.pc < 0 ? '#3d8bff' : '#ffffff';
+    g.textAlign = 'right'; var pTxt = L.price.replace(/\s+/g, ' '); fitFont(g, pTxt, 900, 40, 420); g.fillText(pTxt, x1, 220);
 
-    /* 왜 움직였나 */
-    g.textAlign = 'left'; g.fillStyle = 'rgba(79,124,255,.16)'; roundRect(g, x0, 264, innerW, 76, 18); g.fill();
-    g.strokeStyle = 'rgba(79,124,255,.42)'; g.lineWidth = 1.5; roundRect(g, x0, 264, innerW, 76, 18); g.stroke();
-    g.fillStyle = '#b9c9ff'; g.font = '800 18px ' + FONT; g.fillText('💬 왜 움직였나', x0 + 20, 288);
-    fitFont(g, L.why, 750, 25, innerW - 40); g.fillStyle = '#eef2f9'; g.fillText(L.why, x0 + 20, 318);
-
-    /* 지표 타일 4개 (2×2) */
-    var ty = 366, tw = (innerW - 14) / 2, th = 74;
-    for (var i = 0; i < Math.min(4, L.tiles.length); i++) {
-      var tx = x0 + (i % 2) * (tw + 14), yy = ty + Math.floor(i / 2) * (th + 8);
-      g.fillStyle = 'rgba(255,255,255,.05)'; roundRect(g, tx, yy, tw, th, 16); g.fill();
-      g.strokeStyle = 'rgba(255,255,255,.08)'; g.lineWidth = 1.5; roundRect(g, tx, yy, tw, th, 16); g.stroke();
-      g.textAlign = 'left'; g.fillStyle = '#93a0b8'; g.font = '700 18px ' + FONT; g.fillText(L.tiles[i][0], tx + 18, yy + 24);
-      fitFont(g, L.tiles[i][1], 850, 30, tw - 36); g.fillStyle = '#ffffff'; g.fillText(L.tiles[i][1], tx + 18, yy + 52);
+    var y = 262, tw = (innerW - 14) / 2;
+    /* 지표 타일 (2×2) */
+    if (L.tiles.length) {
+      var th = 70, tn = Math.min(4, L.tiles.length), trows = Math.ceil(tn / 2);
+      for (var i = 0; i < tn; i++) {
+        var tx = x0 + (i % 2) * (tw + 14), yy = y + Math.floor(i / 2) * (th + 8);
+        g.fillStyle = 'rgba(255,255,255,.05)'; roundRect(g, tx, yy, tw, th, 16); g.fill();
+        g.strokeStyle = 'rgba(255,255,255,.08)'; g.lineWidth = 1.5; roundRect(g, tx, yy, tw, th, 16); g.stroke();
+        g.textAlign = 'left'; g.fillStyle = '#93a0b8'; g.font = '700 17px ' + FONT; g.fillText(L.tiles[i][0], tx + 18, yy + 23);
+        fitFont(g, L.tiles[i][1], 850, 29, tw - 36); g.fillStyle = '#ffffff'; g.fillText(L.tiles[i][1], tx + 18, yy + 50);
+      }
+      y += trows * (th + 8) + 10;
     }
 
     /* 실적 4줄 (2×2) */
-    var fy = ty + 2 * (th + 8) + 14;
     if (L.fin.length) {
-      g.textAlign = 'left'; g.fillStyle = '#ffe7b0'; g.font = '800 20px ' + FONT; g.fillText('📊 실적 요약 · (E) 예상 분리', x0, fy + 4);
-      for (var j = 0; j < Math.min(4, L.fin.length); j++) {
-        var fx2 = x0 + (j % 2) * (tw + 14), fy2 = fy + 22 + Math.floor(j / 2) * 66;
+      g.textAlign = 'left'; g.fillStyle = '#ffe7b0'; g.font = '800 20px ' + FONT; g.fillText('📊 실적 요약 · (E) 예상 분리', x0, y + 12);
+      var fn = Math.min(4, L.fin.length);
+      for (var j = 0; j < fn; j++) {
+        var fx2 = x0 + (j % 2) * (tw + 14), fy2 = y + 28 + Math.floor(j / 2) * 66;
         var isEst = /^\(E\)/.test(L.fin[j][0]);
         g.fillStyle = isEst ? 'rgba(240,185,11,.10)' : 'rgba(255,255,255,.04)'; roundRect(g, fx2, fy2, tw, 58, 14); g.fill();
         g.strokeStyle = isEst ? 'rgba(240,185,11,.4)' : 'rgba(255,255,255,.07)'; g.lineWidth = 1.5; roundRect(g, fx2, fy2, tw, 58, 14); g.stroke();
         g.fillStyle = isEst ? '#ffe7b0' : '#93a0b8'; g.font = '700 17px ' + FONT; fitFont(g, L.fin[j][0], 700, 17, tw - 30); g.fillText(L.fin[j][0], fx2 + 16, fy2 + 20);
         g.fillStyle = isEst ? '#f3e3bd' : '#ffffff'; g.font = (isEst ? 'italic 850 ' : '850 ') + '26px ' + FONT; g.fillText(L.fin[j][1], fx2 + 16, fy2 + 42);
       }
-    }
-    var cy = fy + 22 + 2 * 66 + 10;
-    if (L.flow.length) {
-      g.textAlign = 'left'; g.fillStyle = '#b9c9ff'; g.font = '750 20px ' + FONT; fitFont(g, L.flow.join('  ·  '), 750, 20, innerW); g.fillText(L.flow.join('  ·  '), x0, cy + 6);
-      cy += 34;
+      y += 28 + Math.ceil(fn / 2) * 66 + 8;
     }
 
-    /* 팩트 체크포인트 */
-    g.strokeStyle = 'rgba(255,255,255,.09)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x0, cy + 6); g.lineTo(x1, cy + 6); g.stroke();
-    g.textAlign = 'left'; g.fillStyle = '#eef2f9'; g.font = '850 21px ' + FONT; g.fillText('✅ 팩트 체크포인트', x0, cy + 34);
-    var py = cy + 62;
-    g.fillStyle = '#ff9aa5'; g.font = '850 18px ' + FONT; g.fillText('긍정 근거', x0, py); py += 28;
-    for (var p = 0; p < L.pros.length && py < 1120; p++) {
-      g.fillStyle = '#ff7b8a'; g.font = '900 19px ' + FONT; g.fillText('✔', x0, py);
-      fitFont(g, L.pros[p], 650, 19, innerW - 30); g.fillStyle = '#eef2f9'; g.fillText(L.pros[p], x0 + 26, py); py += 28;
+    /* 소속 테마 (상위 테마만 — 없으면 줄 자체가 없다) */
+    if (L.flow.length) {
+      g.textAlign = 'left'; g.fillStyle = '#b9c9ff'; g.font = '750 19px ' + FONT; fitFont(g, L.flow.join('  ·  '), 750, 19, innerW);
+      g.fillText(L.flow.join('  ·  '), x0, y + 10); y += 32;
     }
-    py += 6;
-    g.fillStyle = '#9fc0ff'; g.font = '850 18px ' + FONT; g.fillText('주의할 점', x0, py); py += 28;
-    for (var r = 0; r < L.risks.length && py < 1214; r++) {
-      g.fillStyle = '#ffc04d'; g.font = '900 19px ' + FONT; g.fillText('⚠', x0, py);
-      fitFont(g, L.risks[r], 650, 19, innerW - 30); g.fillStyle = '#eef2f9'; g.fillText(L.risks[r], x0 + 26, py); py += 28;
+
+    /* 📉 공매도 현황 (한국거래소 KRX · 공매도 거래 기준) */
+    if (L.short) {
+      var S = L.short;
+      g.strokeStyle = 'rgba(255,255,255,.09)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x0, y + 4); g.lineTo(x1, y + 4); g.stroke();
+      g.textAlign = 'left'; g.fillStyle = '#eef2f9'; g.font = '850 21px ' + FONT; g.fillText('📉 공매도 현황', x0, y + 30);
+      g.textAlign = 'right'; g.fillStyle = '#8e9bb0'; g.font = '700 16px ' + FONT; g.fillText('한국거래소(KRX) · 공매도 거래 기준', x1, y + 30);
+      var sy = y + 48, sw3 = (innerW - 24) / 3, sh3 = 76;
+      var sBox = [
+        ['당일 공매도 비중', S.rlim, '거래량 대비'],
+        ['공매도 거래량', S.qty, '전체 ' + S.vol],
+        ['공매도 거래대금', S.se, '거래 기준']
+      ];
+      for (var k = 0; k < 3; k++) {
+        var bx = x0 + k * (sw3 + 12);
+        g.fillStyle = 'rgba(255,255,255,.05)'; roundRect(g, bx, sy, sw3, sh3, 14); g.fill();
+        g.strokeStyle = 'rgba(255,255,255,.08)'; g.lineWidth = 1.5; roundRect(g, bx, sy, sw3, sh3, 14); g.stroke();
+        g.textAlign = 'left'; g.fillStyle = '#93a0b8'; g.font = '700 16px ' + FONT; g.fillText(sBox[k][0], bx + 16, sy + 22);
+        fitFont(g, sBox[k][1], 850, 28, sw3 - 32); g.fillStyle = '#ffffff'; g.fillText(sBox[k][1], bx + 16, sy + 46);
+        g.fillStyle = '#7b8799'; g.font = '650 14px ' + FONT; fitFont(g, sBox[k][2], 650, 14, sw3 - 32); g.fillText(sBox[k][2], bx + 16, sy + 64);
+      }
+      y = sy + sh3 + 10;
+      /* 공매도 평단 vs 현재가 · 누가 손실/이익 구간인지 */
+      if (S.zoneTxt) {
+        g.textAlign = 'left'; g.fillStyle = '#a6b2c5'; g.font = '700 19px ' + FONT;
+        var zL = '공매도 평단 ', zA = S.avg, zB = ' · 현재가 대비 ', zG = S.gapTxt, zC = ' · ', zZ = S.zoneTxt;
+        var cx = x0;
+        g.fillStyle = '#93a0b8'; g.fillText(zL, cx, y + 12); cx += g.measureText(zL).width;
+        g.fillStyle = '#ffffff'; g.font = '850 19px ' + FONT; g.fillText(zA, cx, y + 12); cx += g.measureText(zA).width;
+        g.fillStyle = '#93a0b8'; g.font = '700 19px ' + FONT; g.fillText(zB, cx, y + 12); cx += g.measureText(zB).width;
+        g.fillStyle = S.loss ? '#ff9aa5' : '#8fb4ff'; g.font = '850 19px ' + FONT; g.fillText(zG, cx, y + 12); cx += g.measureText(zG).width;
+        g.fillStyle = '#93a0b8'; g.font = '700 19px ' + FONT; g.fillText(zC, cx, y + 12); cx += g.measureText(zC).width;
+        g.fillStyle = S.loss ? '#ff9aa5' : '#8fb4ff'; g.font = '850 19px ' + FONT; g.fillText(zZ, cx, y + 12);
+        y += 32;
+      }
+      /* 한 줄 해석 — 전일 2.09% → 0.75% (-1.34%p) · 10일 평균(1.48%) 하회 */
+      if (S.comment) {
+        g.textAlign = 'left'; fitFont(g, S.comment, 800, 20, innerW); g.fillStyle = '#eef2f9'; g.fillText(S.comment, x0, y + 10);
+        y += 30;
+      }
+      /* 최근 10거래일 공매도 비중 미니 막대 */
+      if (S.bars && S.bars.length) {
+        var slot = innerW / S.bars.length, bMax = 1;
+        S.bars.forEach(function (b) { if (isNum(b.v) && b.v > bMax) bMax = b.v; });
+        var base = y + 84, maxH = 52;
+        g.textAlign = 'left'; g.fillStyle = '#7b8799'; g.font = '700 14px ' + FONT; g.fillText('최근 ' + S.bars.length + '거래일 공매도 비중(%)', x0, y + 8);
+        for (var bi = 0; bi < S.bars.length; bi++) {
+          var b = S.bars[bi], bv = isNum(b.v) ? b.v : 0;
+          var bh = Math.max(3, bv / bMax * maxH);
+          var bcx = x0 + slot * (bi + 0.5), bw = Math.min(42, slot * 0.56);
+          g.fillStyle = bv >= 30 ? '#f6465d' : (bi === S.bars.length - 1 ? '#5b8def' : '#3d7bf0');
+          roundRect(g, bcx - bw / 2, base - bh, bw, bh, 5); g.fill();
+          g.textAlign = 'center'; g.fillStyle = '#a6b2c5'; g.font = '700 13px ' + FONT;
+          g.fillText(bv >= 10 ? bv.toFixed(1) : bv.toFixed(2), bcx, base - bh - 11);
+          g.fillStyle = '#7b8799'; g.font = '650 12px ' + FONT; g.fillText(b.lbl, bcx, base + 15);
+        }
+        y = base + 30;
+      }
+    }
+
+    /* ✅ 팩트 체크포인트 — 빈 제목은 그리지 않는다 (긍정 근거/주의할 점 각각 내용 있을 때만) */
+    g.strokeStyle = 'rgba(255,255,255,.09)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x0, y + 4); g.lineTo(x1, y + 4); g.stroke();
+    g.textAlign = 'left'; g.fillStyle = '#eef2f9'; g.font = '850 21px ' + FONT; g.fillText('✅ 팩트 체크포인트', x0, y + 32);
+    var py = y + 60, limitY = 1206;
+    if (L.pros.length) {
+      g.fillStyle = '#ff9aa5'; g.font = '850 18px ' + FONT; g.fillText('긍정 근거', x0, py); py += 27;
+      for (var p = 0; p < L.pros.length && py < limitY; p++) {
+        g.fillStyle = '#ff7b8a'; g.font = '900 19px ' + FONT; g.fillText('✔', x0, py);
+        fitFont(g, L.pros[p], 650, 19, innerW - 30); g.fillStyle = '#eef2f9'; g.fillText(L.pros[p], x0 + 27, py); py += 27;
+      }
+    }
+    if (L.risks.length) {
+      if (L.pros.length) py += 4;
+      if (py + 27 < limitY + 27) {
+        g.fillStyle = '#9fc0ff'; g.font = '850 18px ' + FONT; g.fillText('주의할 점', x0, py); py += 27;
+        for (var r = 0; r < L.risks.length && py < limitY + 27; r++) {
+          g.fillStyle = '#ffc04d'; g.font = '900 19px ' + FONT; g.fillText('⚠', x0, py);
+          fitFont(g, L.risks[r], 650, 19, innerW - 30); g.fillStyle = '#eef2f9'; g.fillText(L.risks[r], x0 + 27, py); py += 27;
+        }
+      }
+    }
+    if (!L.pros.length && !L.risks.length) {
+      g.fillStyle = '#7b8799'; g.font = '650 18px ' + FONT; g.fillText('확인된 수치에서 뚜렷한 신호를 찾지 못했어요.', x0, py); py += 27;
     }
 
     /* 푸터 */
@@ -849,12 +1036,11 @@
     g.fillStyle = '#e3c47e'; g.font = '800 18px ' + FONT; g.fillText(L.foot2, W / 2, 1324);
     return cv;
   }
-
   var SH = null;
   function ensureShareModal() {
     if (SH || !DOC) return SH;
     var bd = DOC.createElement('div'); bd.className = 'mlbr-bd'; bd.id = 'mlbrShareBd'; bd.hidden = true;
-    bd.innerHTML = '<div class="mlbr-modal" role="dialog" aria-modal="true" aria-label="종목 브리핑 공유"><div class="mlbr-mh"><b>🖼️ 종목 브리핑 공유 카드</b><button type="button" class="mlbr-mx" data-mlbr-shclose="1">✕</button></div><div class="mlbr-mb"><canvas class="mlbr-cv" id="mlbrShareCv" width="1080" height="1350"></canvas></div><div class="mlbr-mf"><button type="button" class="mlbr-btn" data-mlbr-shclose="1">닫기</button><button type="button" class="mlbr-btn gold" id="mlbrShareSave">💾 이미지 저장</button></div></div>';
+    bd.innerHTML = '<div class="mlbr-modal" role="dialog" aria-modal="true" aria-label="종목 AI 분석 공유"><div class="mlbr-mh"><b>🖼️ 종목 AI 분석 공유 카드</b><button type="button" class="mlbr-mx" data-mlbr-shclose="1">✕</button></div><div class="mlbr-mb"><canvas class="mlbr-cv" id="mlbrShareCv" width="1080" height="1350"></canvas></div><div class="mlbr-mf"><button type="button" class="mlbr-btn" data-mlbr-shclose="1">닫기</button><button type="button" class="mlbr-btn gold" id="mlbrShareSave">💾 이미지 저장</button></div></div>';
     DOC.body.appendChild(bd);
     SH = { bd: bd };
     bd.addEventListener('click', function (e) { if (e.target === bd || (e.target.closest && e.target.closest('[data-mlbr-shclose]'))) { bd.classList.remove('on'); setTimeout(function () { if (!bd.classList.contains('on')) bd.hidden = true; }, 160); } });
@@ -866,7 +1052,7 @@
         a.href = url; a.download = 'marketlive-brief-' + (SH.model ? SH.model.symbol : 'stock') + '.png';
         DOC.body.appendChild(a); a.click(); a.remove();
         setTimeout(function () { URL.revokeObjectURL(url); }, 3000);
-        toast('브리핑 카드 저장 완료');
+        toast('종목 AI 분석 카드 저장 완료');
       }, 'image/png');
     });
     return SH;
@@ -896,10 +1082,6 @@
     var handler = function (e) {
       var t = e.target;
       if (!t || !t.closest) return;
-      if (t.closest('[data-mlbr-why]')) {
-        if (root.MLWhyMoved) root.MLWhyMoved.openTimeline(item, ctx);
-        return;
-      }
       var finBtn = t.closest('[data-mlbr-fin]');
       if (finBtn) {
         var tab = finBtn.getAttribute('data-mlbr-fin') === 'financials' ? 'quarter' : 'annual';
@@ -911,7 +1093,7 @@
         return;
       }
       if (t.closest('[data-mlbr-copy]')) {
-        copySummary(model).then(function (ok) { toast(ok ? '브리핑 요약을 복사했어요' : '복사가 안 됐어요'); });
+        copySummary(model).then(function (ok) { toast(ok ? '종목 AI 분석 요약을 복사했어요' : '복사가 안 됐어요'); });
         return;
       }
       if (t.closest('[data-mlbr-share]')) { openShare(model); return; }

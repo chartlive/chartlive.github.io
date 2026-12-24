@@ -1,7 +1,9 @@
 /* ═══════════════════════════════════════════════════════════════════════════
  * ml_rt_client.js — v4.12.58 · ⚡ rt.marketlive.kr 2초 실시간 SSE 직결 클라이언트
+ *   · v1.1.0 · v4.12.63 · Relay v2 uslive(Hyperliquid xyz 1.05초 미장 개별주) 선택 구독 —
+ *     서버 /snapshot?ch=uslive 로 채널 지원을 먼저 확인하고, 없으면(구 릴레이) 기존 7채널로만 연결한다(무중단).
  *   · 의존성 0 · 전역 하나(ML_RT)만 쓴다.
- *   · 연결: https://rt.marketlive.kr/stream?ch=futures,inv,kr_stk,kr_idx,heat_kr,heat_us,us
+ *   · 연결: https://rt.marketlive.kr/stream?ch=futures,inv,kr_stk,kr_idx,heat_kr,heat_us,us[,uslive]
  *   · 재연결: 지수 백오프 1s → 2s → 4s → 8s → 16s → 30s (그 뒤 60s) + Last-Event-ID 재생
  *   · 탭 숨김 20초 초과 → 연결 정리(배터리·대역폭 절약) · 화면 복귀 즉시 재연결(full 스냅샷으로 즉시 채움)
  *   · 채널별 최신성 추적(ok(ch)) — 신선한 채널만 app.js 가 기존 CF 폴링을 건너뛴다.
@@ -13,13 +15,15 @@
   'use strict';
   if (typeof window === 'undefined') return;
 
-  var VERSION = '1.0.0';
+  var VERSION = '1.1.0';
   var BASE = 'https://rt.marketlive.kr';
   /* coin 채널은 일부러 구독하지 않는다 — 앱은 업비트 WebSocket 으로 코인 시세를 직접 받고,
      릴레이 coin delta 는 한 번에 ~60KB(10초마다)라 모바일 대역폭에 손해가 크다(설계서 §5-3). */
-  var CH = ['futures', 'inv', 'kr_stk', 'kr_idx', 'heat_kr', 'heat_us', 'us'];
+  var CH_BASE = ['futures', 'inv', 'kr_stk', 'kr_idx', 'heat_kr', 'heat_us', 'us'];
+  var CH = CH_BASE.slice();
+  var v2Probed = false, v2Probing = false, v2HasLive = false, v2ProbeAt = 0;
   /* 채널별 '살아 있는 데이터' 기준(ms) — 이 시간 안에 이벤트가 왔을 때만 그 채널 CF 폴링을 생략한다. */
-  var STALE = { futures: 15000, inv: 20000, kr_stk: 30000, kr_idx: 30000, heat_kr: 30000, heat_us: 30000, us: 35000 };
+  var STALE = { futures: 15000, inv: 20000, kr_stk: 30000, kr_idx: 30000, heat_kr: 30000, heat_us: 30000, us: 35000, uslive: 8000 };
   var BACKOFF = [1000, 2000, 4000, 8000, 16000, 30000];   /* 1→2→4→8→16→30s */
   var SLOW_RETRY_MS = 60000;                              /* 6회 연속 실패 뒤엔 60초 간격으로만 */
   var HIDDEN_PAUSE_MS = 20000;                            /* 탭 숨김 20초 초과 → 연결 정리 */
@@ -28,7 +32,7 @@
      채널 이벤트가 오래 안 올 수 있다. 그래서 이벤트가 끊긴 채널은 /snapshot(릴레이 자체 HTTP · CF 0)으로
      그 채널이 서버에서 정상 폴링 중인지(ok:true · ageMs 작음) 확인한 뒤에만 CF 폴링 생략을 이어 간다.
      서버가 고장이면 ok:false · ageMs 급증 → 바로 CF 폴백. */
-  var CONFIRM_CH = ['futures', 'inv', 'kr_stk', 'kr_idx'];
+  var CONFIRM_CH = ['futures', 'inv', 'kr_stk', 'kr_idx', 'us'];
   var CONFIRM_MS = 25000;
   var quiet = {};          /* ch -> { until, ageMs, pushSeq } */
   var confirmAt = 0, confirming = false;
@@ -83,6 +87,26 @@
     if (es) { try { es.close(); } catch (_) {} }
     es = null; alive = false;
     quiet = {};
+  }
+
+  /* Relay v2 선택 채널(uslive) 지원 확인 — 구 릴레이(400)면 기존 7채널만으로 연결한다 */
+  function probeV2(cb) {
+    if (v2Probed) { if (cb) cb(); return; }
+    if (v2Probing) return;
+    v2Probing = true; v2ProbeAt = Date.now();
+    var done = function (has) {
+      v2Probing = false; v2Probed = true;
+      if (has) { v2HasLive = true; CH = CH_BASE.concat(['uslive']); }
+      if (cb) cb();
+    };
+    try {
+      var ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+      var tmr = ctl ? setTimeout(function () { try { ctl.abort(); } catch (_) {} }, 6000) : 0;
+      fetch(BASE + '/snapshot?ch=uslive', { mode: 'cors', cache: 'no-store', signal: ctl ? ctl.signal : undefined })
+        .then(function (r) { if (!r.ok) return null; return r.json(); })
+        .then(function (j) { if (tmr) clearTimeout(tmr); done(!!(j && j.ok && j.channels && j.channels.uslive)); })
+        .catch(function () { if (tmr) clearTimeout(tmr); done(false); });
+    } catch (_) { done(false); }
   }
 
   function connect(fresh) {
@@ -151,7 +175,8 @@
     if (!on()) { mode = 'off'; return false; }
     if (es && alive) return true;
     tries = 0; nextAt = 0;
-    return connect(true);   /* 첫 연결·숨김 복귀는 full 스냅샷으로 즉시 채운다 */
+    if (!v2Probed) { probeV2(function () { connect(true); }); return true; }   /* 첫 연결·숨김 복귀는 full 스냅샷으로 즉시 채운다 */
+    return connect(true);
   }
 
   /* 1초 워치독 — app.js 가 setInterval 로 부른다 */
@@ -181,7 +206,15 @@
       }
       if (sil.length) confirmQuiet(sil);
     }
-    if (!es && now >= nextAt) connect(false);
+    if (!es && now >= nextAt) {
+      if (!v2Probed) { if (!v2Probing) probeV2(function () { if (on() && !es && !document.hidden) { tries = 0; nextAt = 0; connect(true); } }); }
+      else connect(false);
+    }
+    /* uslive 가 없다고 확인됐을 때도 60초마다 재확인 — 릴레이가 v2 로 올라가면 자동으로 붙는다 */
+    if (v2Probed && !v2HasLive && !v2Probing && alive && now - v2ProbeAt > 60000) {
+      v2ProbeAt = now;
+      probeV2(function () { if (v2HasLive && on() && !document.hidden) { tries = 0; nextAt = 0; connect(true); } });
+    }
   }
 
   /* 잠잠한 채널이 릴레이에서 정상 폴링 중인지 /snapshot 으로 확인(릴레이 자체 HTTP · CF 요청 0) */
@@ -234,7 +267,7 @@
       if (quiet[c] && now < quiet[c].until) quietNow.push(c);
     });
     return {
-      v: VERSION, mode: mode, alive: alive, on: on(), url: lastUrl, freshConnect: lastFresh,
+      v: VERSION, mode: mode, alive: alive, on: on(), url: lastUrl, freshConnect: lastFresh, ch: CH.slice(), uslive: v2HasLive,
       tries: tries, nextInMs: nextAt ? Math.max(0, nextAt - now) : 0,
       lastAnyAgeMs: lastAny ? now - lastAny : null, seq: seq, paused: paused, lastErr: lastErr,
       lastChAgeMs: ages, fresh: fresh, recent: recent, quiet: quietNow, stats: JSON.parse(JSON.stringify(stats)),
@@ -256,6 +289,7 @@
     version: VERSION, BASE: BASE, CH: CH, STALE: STALE,
     attach: function (b) { bridge = b || null; },
     on: on, start: start, stop: stop, tick: tick, ok: ok, status: status,
+    probeV2: probeV2,
     get mode() { return mode; },
     get alive() { return alive; },
   };

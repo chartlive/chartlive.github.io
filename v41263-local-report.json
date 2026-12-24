@@ -1,0 +1,24 @@
+{
+ "tag": "local",
+ "pass": [
+  "[1] index.html v4.12.63 — ?v=4.12.63 전면 · verLine v4.12.63 · 4.12.62 잔존 0",
+  "[1] sw.js ml-v4.12.63 · SHELL ?v=4.12.63(app·ml_stock_brief·ml_rt_client·ml_xmas) · 체인지로그 v4.12.63",
+  "[1] app.js v4.12.63 — mountSheetModules 왜 움직였나 마운트 제거 · stockShort 캡처 버튼 제거 · KRX 표기",
+  "[1] app.js ExtendedMktQuote — 프리·애프터 기준 종가 = 직전 정규장 종가(top.last) · ext/prevOut · overlayUsLive",
+  "[1] app.js fastTick — rtOk('us') 신선하면 CF CNBC 직접 폴링 스킵 · ML_RT uslive 브리지 등록",
+  "[1] app.js 푸터 — 선물(Ostium 실시간 / US 2000 인베스팅) · 원자재(CNBC XAU=·XAG=) · rtyf 부제 중복 제거",
+  "[1] app.js KR/US 휴장일 가드 — 12/25·12/31(KR)·1/1 · marketState/futOpenNow/krStockOpen/krStatusSession/usExtBadge/nxtLive",
+  "[1] ml_rt_client.js v1.1.0 — uslive 선택 구독(probeV2) · STALE.uslive 8000 · CONFIRM_CH us · 구 릴레이 폴백",
+  "[1] ml_stock_brief.js v1.1.0 — '🤖 종목 AI 분석' · '점수 없이 핵심 사실만 · 한눈에 요약' · '왜 움직였나' 0 · KIS 0",
+  "[1] ml_stock_brief.js — 공매도 현황 내장(shortBarsHtml·shortZone·shortComment·평단 vs 현재가·10일 평균·%p) · 소형 테마 필터",
+  "[1] v480_widgets.js — 4.12.63 상수 · copyBtn 4개국어 키 + 폴백",
+  "[1] 패치노트 v4.12.63 — 4개국어 중첩 it 배열 · 금지어 0 · v4.12.62 유지",
+  "[1] ml_xmas.js v1.2.2 — 상단 리본 문구 그대로 · 안내 모달 '왜 움직였나' 0 · '종목 AI 분석'",
+  "[1] i18n-data.js — v4.12.63 새 문구 4개국어(종목 AI 분석 · 공매도 현황 · KRX 기준 등)",
+  "[1] 워커 변경 없음 — v1.10.15 / site 4.12.59 유지",
+  "[2] Cloudflare routes 58 = no-script 57 + marketlive.kr/* 1 · 새 JS 파일 없음(기존 라우트 그대로)"
+ ],
+ "fail": [],
+ "notes": [],
+ "ts": 1798115587
+}
