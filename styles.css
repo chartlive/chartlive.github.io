@@ -3722,11 +3722,20 @@ main{
   .home > .hm-floor{ grid-column:1 / -1; margin:8px 2px 0; }
   .home > #hMktSec{ grid-column:1 / -1; grid-row:1; }
   .home > #hmFloor2{ grid-row:2; }
-  .home > #hWatchSec{ grid-column:1; grid-row:3; }
+  /* v4.12.67 · P1-6 — PC 3열 빈 기둥 해소: 3행 카드(관심·매매동향·심리)는 행 높이에 맞춰 늘리고,
+     4행의 섹터·테마 강도는 목록만 스크롤(높이 상한)해 옆 카드와 키를 맞춘다 */
+  .home > #hWatchSec{ grid-column:1; grid-row:3; align-self:stretch; }
+  .home > #hWatchSec > .hlist{ flex:1 1 auto; display:flex; flex-direction:column; }
+  .home > #hWatchSec > .hlist > .hrow{ flex:1 1 auto; }
   .home > #hTrendSec{ grid-column:2; grid-row:3; }
   .home > #hSentSec{ grid-column:3; grid-row:3; align-self:stretch; }
   .home > #hSentSec > .sg{ flex:1 1 auto; }
   .home > #v480HomeBottomSlot{ display:contents; }
+  .home > #v480HomeBottomSlot > .w480-ss .w480-ss-list,
+  .home > #v480HomeBottomSlot > .w480-ss .w480-th-list{ max-height:560px; overflow-y:auto; overscroll-behavior:contain; }
+  .home > #hShortSec{ align-self:stretch; }
+  .home > #hShortSec > .hlist{ flex:1 1 auto; display:flex; flex-direction:column; }
+  .home > #hShortSec > .hlist > .hrow{ flex:1 1 auto; }
   .home > #v480HomeBottomSlot > .w480-rank{ grid-column:1; grid-row:4; }
   .home > #v480HomeBottomSlot > .w480-ss{ grid-column:2; grid-row:4; }
   .home > #hShortSec{ grid-column:3; grid-row:4; }
@@ -3912,3 +3921,27 @@ body.st-on #main{ padding-right:54px; }
 
 /* v4.12.66 · P2-13 — '24HLIVE' 붙어 보이던 24H LIVE 배지 간격 */
 .ov-badge.ov-live-badge, .ovs-state.ov-live, .fs-state.ov-live{ word-spacing:3px; letter-spacing:.15px; }
+
+/* ═════════ v4.12.67 · P1/P2 마감 + EN 잔여 ═════════ */
+/* P1-14 · 주식 탭 헤더 '🏢 국내 주식 · 시총순' 말줄임 여유 확보 — 제목은 줄바꿈 없이, 건수는 줄이면 다음 줄로 */
+.etfview #stkSec{ flex-wrap:wrap; row-gap:2px; }
+.etfview #stkSec span{ flex:0 0 auto; min-width:max-content; overflow:visible; text-overflow:clip; white-space:nowrap; }
+.etfview #stkSec em{ flex:0 1 auto; margin-left:auto; white-space:normal; }
+/* P1-15 · 홈 공매도 상위 TOP 5 — 기준 설명을 제목과 분리한 별도 줄 */
+.hm-crit{ margin:-4px 2px 8px; font-size:10px; font-weight:700; color:var(--tx-3); line-height:1.3; word-break:keep-all; }
+/* P2-9 · 선물 상세 푸터 — '시각'만 다음 줄로 떨어지지 않게 */
+.chart-foot span{ white-space:nowrap; }
+.chart-foot #chartSrc{ overflow:hidden; text-overflow:ellipsis; min-width:0; }
+/* P2-19 · 종목코드 숫자 등폭(tabular-nums) — 005930 간격이 벌어져 보이는 현상 정리 */
+.r-meta .r-tk{ font-variant-numeric:tabular-nums; }
+/* P2-3 · 히트맵 첫 로딩 스켈레톤(0.00% 회색 깜빡임 대신) */
+#heatBoard.heat-loading .ht-tile{ background:rgba(120,130,150,.20) !important; border-color:rgba(120,130,150,.25) !important; animation:htPulse 1.1s ease-in-out infinite; }
+#heatBoard.heat-loading .ht-tile .ht-pc, #heatBoard.heat-loading .ht-sector .ht-sh em{ visibility:hidden; }
+@keyframes htPulse{ 0%,100%{ opacity:.6 } 50%{ opacity:1 } }
+/* P1-12 · 상세 시세 지연 배지 */
+.d-lag{ margin-left:6px; vertical-align:middle; }
+/* P0-3 EN 잔여 — 설치 배너·2줄 탭 긴 영어 문구 줄바꿈 허용 */
+html[lang="en"] .instb-tx b{ white-space:normal; line-height:1.2; }
+html[lang="en"] .instb-tx small{ white-space:normal; line-height:1.25; }
+html[lang="en"] .tabbar button.tab2 .tab2-l b,
+html[lang="en"] .tabbar button.tab2 .tab2-l em{ white-space:normal; overflow:visible; text-overflow:clip; font-size:8px; line-height:1.02; }

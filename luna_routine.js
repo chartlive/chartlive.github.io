@@ -183,7 +183,7 @@
     };
 
     function rnd(a, b) { return a + rand() * (b - a); }
-    function currentOutfit() { try { return outfitFn ? outfitFn() : 'santa'; } catch (_) { return 'santa'; } }
+    function currentOutfit() { try { return outfitFn ? outfitFn() : 'suit'; } catch (_) { return 'suit'; } }
     function isSuit() { return currentOutfit() !== 'santa'; }
 
     function pickLine(act) {

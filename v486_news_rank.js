@@ -580,7 +580,9 @@
        v4.12.57 · 소라 P2-1 — 핫이슈 보드의 기사 수는 뉴스 목록(48시간)보다 넓은 풀(종목 뉴스 포함)이라 범위를 명시 */
     const nIssue = state.clusters.filter((c) => c.news).length;
     const listN = (ctx.getItems && ctx.getItems() ? ctx.getItems().length : 0);
-    const cntEl = el('span', 'nrk-cnt', '이슈 ' + nIssue + '건 · 기사 ' + (items || []).length + '건(종목 뉴스 포함)');
+    /* v4.12.67 · P2-4 — 건수 기준을 한 줄에 명확히: 뉴스 목록 N건 + 종목 뉴스 M건 = 기사 K건 */
+    const otherN = Math.max(0, (items || []).length - listN);
+    const cntEl = el('span', 'nrk-cnt', '이슈 ' + nIssue + '건 · 기사 ' + (items || []).length + '건 (뉴스목록 ' + listN + '건 + 종목뉴스 ' + otherN + '건)');
     cntEl.title = '핫이슈 보드는 뉴스 목록 ' + listN + '건(48시간) + 종목별 뉴스 ' + Math.max(0, (items || []).length - listN) + '건을 합친 풀에서 묶어요 (뉴스 목록 ' + listN + '건과 집계 범위가 달라요)';
     ttl.appendChild(cntEl);
     head.appendChild(ttl);

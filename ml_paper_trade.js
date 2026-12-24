@@ -2124,7 +2124,8 @@
       ctx.beginPath(); ctx.moveTo(g.plotL, Math.round(gy) + 0.5); ctx.lineTo(g.plotR, Math.round(gy) + 0.5); ctx.stroke();
       var pv = maxP - (maxP - minP) * r / 4;
       ctx.fillStyle = '#7f8ca3'; ctx.textAlign = 'right';
-      ctx.fillText(axisStr(item, pv), g.W - 3, gy);
+      /* v4.12.67 · P2-25 — 가격축 눈금을 호가 단위로 반올림(184,038 → 184,000) */
+      ctx.fillText(axisStr(item, tickRound(item, pv)), g.W - 3, gy);
     }
     /* 세로 그리드 희미하게 */
     ctx.strokeStyle = 'rgba(255,255,255,.03)';

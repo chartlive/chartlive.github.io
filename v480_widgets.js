@@ -82,9 +82,9 @@ window.__ML_SVG = function (name, cls, size) {
 (function () {
   'use strict';
 
-  const VERSION = '4.12.66d';   /* v4.12.66 · 🔔 종 알림=공지+속보만 · 정장 루나 이름표 머리 위 · EN 문구 조정 */   /* v4.12.65 · 🔄 트레이딩룸 정장 루나 16방향 360° 턴테이블 아틀라스(4×4·22.5°·로더 0·번들 0) + 홈 지수 카드 정리(원/달러 기준 박스 제거 · 지연 배지 ≥10분) + 시가총액 조 콤마 */   /* v4.12.62 · 미국 지수선물 차트까지 Ostium 봉으로 통일 · 인베스팅 혼기 제거 · 상세 제목 잘림·설명 고아줄 교정 · 기업·재무 '불러오는 중' 표시 */
+  const VERSION = '4.12.67';   /* v4.12.67 · 360° 정장 루나 즉시 · ?codes= 데이터 절감 · P1/P2/EN 마감 */   /* v4.12.65 · 🔄 트레이딩룸 정장 루나 16방향 360° 턴테이블 아틀라스(4×4·22.5°·로더 0·번들 0) + 홈 지수 카드 정리(원/달러 기준 박스 제거 · 지연 배지 ≥10분) + 시가총액 조 콤마 */   /* v4.12.62 · 미국 지수선물 차트까지 Ostium 봉으로 통일 · 인베스팅 혼기 제거 · 상세 제목 잘림·설명 고아줄 교정 · 기업·재무 '불러오는 중' 표시 */
   /* v4.12.42b · 에셋(루나·레오 영상/포스터 등) URL 캐시버스팅 — 키잉 수정본을 Cloudflare 4시간 캐시 밖으로 */
-  const ASSET_V = '4.12.66d';
+  const ASSET_V = '4.12.67';
   const ICO = (n, c, s) => window.__ML_SVG(n, c, s);
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
@@ -1115,6 +1115,7 @@ window.__ML_SVG = function (name, cls, size) {
     noticeNew: ['NEW', 'NEW', 'NEW', 'NEW'],
     noticeLatest: ['최신', 'Latest', '最新', '最新'],
     alNoticeTitle: ['공지사항', 'Notices', '公告', 'お知らせ'],
+    alNoticeAll: ['전체 보기', 'View all', '查看全部', 'すべて見る'],
     sayPh: ['내 캐릭터 머리 위에 한 줄 말풍선…', 'One-line bubble above my avatar…', '在我的角色头上说一句话…', '自分のキャラの頭上にひとこと…'],
     saySend: ['보내기', 'Send', '发送', '送信'],
     sayQuickAria: ['1초 리액션', '1-tap reactions', '一键快捷反应', '1タップリアクション'],
@@ -6801,11 +6802,12 @@ window.__ML_SVG = function (name, cls, size) {
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.12.66';
+  const NOTICE_LATEST = '4.12.67';
   const NOTICE_LS = 'ml.noticeReadVer';
   /* v4.12.23 · 📢 공지사항 대정비(사용자 요청) — 사소한 수정·개발 용어는 다 빼고,
      일반 이용자가 체감하는 굵직한 소식 5건만 짧고 쉽게 4개국어 [한국어, English, 中文, 日本語] */
   const NOTICES = [
+    {"ver": "v4.12.67", "date": "2026.12.25", "t": ["🧍‍♀️ 트레이딩룸 360° 실사 루나 즉시 적용 · 데이터 사용량 대폭 절감 · 지수 휴장 표기·차트·목록 정리", "🧍‍♀️ Trading-room Luna 360° live now · much less mobile data · cleaner holiday labels, charts and lists", "🧍‍♀️ 交易室露娜360°实拍立即可用 · 手机流量大幅减少 · 休市标注·图表·列表整理", "🧍‍♀️ トレーディングルームのルナ360°実写を即適用 · 通信量を大幅削減 · 休場表記・チャート・リスト整理"], "it": [["트레이딩룸의 루나가 이제 정장 모습으로 카메라를 도는 어느 각도에서도 16방향 360° 실사로 자연스럽게 보여요. 실시간 시세는 지금 보고 있는 화면의 종목만 받아 오도록 바꿔 모바일 데이터 사용이 크게 줄었어요(같은 화면 기준 약 92% 절감). 미국 지수선물은 '실시간 · 선물추종'처럼 쉬운 말로 바꿨고, 휴장일·장마감 뒤 멈춘 해외 지수의 시세에 '장중'이라고 잘못 뜨던 표기를 '휴장·마감'으로 바로잡았어요. 주식 탭 제목·코인 청산맵·홈 빈 열·설정의 데이터 출처 안내도 최신 구조에 맞게 다듬었어요."], ["Luna in the trading room now shows her suit with a smooth 16-direction 360° live look from every camera angle. Live quotes now load only the symbols on the screen you are watching, which cuts mobile data use sharply (about 92% less on the same screen). US index futures are labeled in plain words ('live · futures-tracking'), and overseas indices that stopped on a holiday or after the close no longer say 'open' — they now say 'closed'. The stock tab title, coin liquidation map, empty Home column and the data-sources list in Settings were tidied up too."], ["交易室的露娜现在以正装造型，从任何镜头角度都能看到16方向360°实拍效果。实时行情改为只接收当前画面上的股票，手机流量大幅减少（同一画面约省92%）。美股指数期货改用通俗说法“实时·期货追踪”，休市或收盘后停止更新的海外指数不再误标“交易中”，改为“休市·收盘”。股票标签标题、币种爆仓图、首页空列以及设置中的数据来源说明也按最新结构整理好了。"], ["トレーディングルームのルナがスーツ姿で、カメラを回すどの角度からも16方向360°の実写で自然に見えます。リアルタイム相場は今見ている画面の銘柄だけを受け取るようになり、モバイル通信量が大きく減りました（同じ画面で約92%削減）。米国指数先物は「リアルタイム・先物追従」のような分かりやすい言葉に変え、休場日や取引終了後に止まった海外指数が「取引中」と誤って出ていたのを「休場・終了」に直しました。株式タブの見出し・コインの清算マップ・ホームの空いた列・設定のデータ出典案内も最新の構成に合わせて整えました。"]]},
     {"ver": "v4.12.66", "date": "2026.12.25", "t": ["🔔 알림·속보·코인 가격·뒤로가기 4건 수정 + 🔥 시황 리포트 2.0 + UI 다듬기", "🔔 Fixed 4 phone bugs (notifications, breaking news, crypto-startup, Back button) + 🔥 Report 2.0 + UI polish", "🔔 修复4个手机问题（通知·快讯·加密货币启动·返回键）+ 🔥 行情报告2.0 + 界面优化", "🔔 スマホ不具合4件を修正（通知・速報・暗号資産の起動・戻るボタン）+ 🔥 相場レポート2.0 + UI調整"], "it": [["상단 종(🔔) 알림에는 이제 '공지사항 + 속보'만 보여요. 패치노트는 설정의 공지사항·패치노트 메뉴에서 그대로 볼 수 있어요. 속보 알림을 눌러 들어간 목록에서 속보 기사를 바로 눌러 열 수 있게 고쳤고, 암호화폐 원화 가격이 처음 열 때 멈춰 보이던 문제(첫 화면 즉시 반영), 캡처한 뒤 뒤로가기를 누르면 앱이 한 번에 꺼지던 문제를 고쳤어요. 시황 리포트는 VIX·공포탐욕지수, 인기 테마 TOP 3, 공매도 상위, DRAM 고점 대비, 다가올 일정과 휴장 안내를 좌우대칭 카드로 한눈에 보이게 새로 정리했어요. 미국 주식 AI 분석 공유 카드도 내용이 비지 않게 채웠어요."], ["The bell (🔔) notifications now show only notices and breaking news; patch notes stay in Settings. Fixed: tapping a breaking-news item now opens the article; KRW crypto prices update right away on first open; pressing Back after a capture no longer closes the app. The market report now shows VIX and Fear & Greed, top 3 themes, top short-selling stocks, DRAM vs its high, upcoming events and holiday closures in a balanced two-column layout. US stock AI share cards are filled out too."], ["顶部铃铛(🔔)通知现在只显示公告和快讯，更新日志仍在设置的公告·更新日志菜单中。修复了：快讯提醒里点击快讯可正常打开文章；首次打开时加密货币韩元价格立即更新；截图后按返回键不再直接关闭应用。行情报告改为左右对称卡片，一屏看清 VIX·恐慌贪婪指数、热门主题 TOP 3、卖空前列、DRAM 距高点、 upcoming 日程与休市。美股 AI 分析分享卡也补齐了内容。"], ["上部の鐘(🔔)通知は「お知らせ＋速報」だけになりました。パッチノートは設定内にそのまま。速報通知から入った速報記事が押して開くようになり、暗号資産のウォン価格が最初に開いたとき止まって見える問題、キャプチャ後に戻るを押すとアプリが一気に閉じる問題を修正しました。相場レポートはVIX·恐怖貪欲指数、人気テーマTOP3、空売り上位、DRAMの高値比、今後の日程と休場案内を左右対称のカードで一覧できるようにしました。米国株のAI分析共有カードも充実させました。"]]},
     {"ver": "v4.12.65", "date": "2026.12.24", "t": ["🔄 트레이딩룸 실사 루나 360° 회전(정장) + 홈 지수 카드 정리 + 시가총액 콤마", "🔄 Real-photo Luna rotates 360° in the trading room (suit) + cleaner Home index cards + market-cap commas", "🔄 交易室真人露娜360°旋转（正装）+ 首页指数卡片更清爽 + 市值逗号", "🔄 トレーディングルームの実写ルナが360°回転（スーツ）+ ホーム指数カード整理 + 時価総額のカンマ"], "it": [["트레이딩룸의 정장 루나가 이제 카메라를 도는 각도에 맞춰 16방향 360° 턴테이블로 자연스럽게 보여요. 뒤에서 보면 뒷모습, 옆에서 보면 옆모습까지 실제 사진처럼 이어집니다(산타 기간에는 기존 산타 루나 그대로). 홈 글로벌 마켓 아래에 길게 붙어 있던 원/달러 기준 안내는 지수 카드에서 빼고 원/달러 상세 화면 안으로 옮겼어요. 1~5분 늦다는 '지연' 배지도 10분 이상 크게 늦을 때만 보이도록 정리했고, 시가총액 숫자에도 천 단위 콤마(1,075조 1,306억)를 넣었어요.", "Luna in her suit in the trading room now shows a smooth 16-direction 360° turntable as you move the camera around her — back view from behind and side view from the side, just like real photos (during the Santa period she stays in her Santa look). The long USD/KRW basis note under the Home global market grid has been removed from the index cards and tucked into the USD/KRW detail screen. Delay badges now appear only when a quote is 10 minutes or more behind, and market cap figures get thousands commas (1,075조 1,306억).", "交易室中穿着正装的露娜现在会随着镜头角度以 16 个方向的 360° 转台自然呈现，从后面看是背影，从侧面看是侧影，像真实照片一样连贯（圣诞期间仍显示圣诞造型）。首页全球市场网格下方长长的美元/韩元基准说明已从指数卡片中移出，放进美元/韩元详情页；“延迟”徽章只在落后 10 分钟以上时才显示；市值数字也加上千位逗号（1,075조 1,306억）。", "トレーディングルームのスーツ姿のルナが、カメラの角度に合わせて16方向の360°ターンテーブルで自然に回って見えるようになりました。後ろから見れば後ろ姿、横から見れば横顔まで実写写真のように続きます（サンタ期間は従来のサンタ姿のまま）。ホームのグローバルマーケット下に長く付いていたドル/ウォン基準の案内は指数カードから外し、ドル/ウォンの詳細画面に移しました。「遅延」バッジも10分以上大きく遅れたときだけ表示するように整理し、時価総額の数字にも桁区切りのカンマ（1,075조 1,306억）を入れました。"]]},
     {"ver": "v4.12.64", "date": "2026.12.24", "t": ["📑 종목 상세 4탭 + 핵심 요약 카드(52주 위치·PER·PBR·배당 계산) + 용어 ⓘ + 반도체 현물가 차트 수정", "📑 Stock detail in 4 tabs + key summary card (52-week gauge, PER, PBR, dividend math) + ⓘ term tips + DRAM spot chart fix", "📑 个股详情 4 个标签页 + 核心摘要卡（52周位置·PER·PBR·股息计算）+ 术语 ⓘ + 半导体现货价图表修正", "📑 銘柄詳細を4タブ化 + 重要サマリーカード（52週位置・PER・PBR・配当計算）+ 用語 ⓘ + 半導体スポット価格チャート修正"], "it": [["종목을 누르면 이제 상단에 핵심 요약 카드가 먼저 보여요. 52주 최저~최고 사이에서 지금 주가가 어디쯤인지 막대 게이지와 '52주 중 하위 27%' 같은 표시로 한눈에 알려 주고, 시가총액·PER·추정PER·PBR·EPS·BPS·배당수익률·주당배당금 같은 숫자를 2열 표로 가지런히 정리했어요. 그 아래에는 목표주가까지 남은 여력과 '100만 원 투자 시 연 배당 약 3만 2,700원' 같은 쉬운 계산도 함께 보여 줘요. 미국 주식은 배당일·배당락일까지 표시해요. PER·PBR·배당락일·외인소진율처럼 어려운 말 옆의 ⓘ를 누르면 그 종목의 실제 숫자로 뜻을 풀어서 알려 줘요. 상세 화면은 차트 | AI 분석 | 수급·공매도 | 기업·재무 4개 탭으로 나뉘고, 미국 주식은 수급 탭 없이 3개 탭만 보여 줘요. 반도체 현물가 차트에서는 현재가가 오른쪽 점 옆에 붙어 있고, 기간 고점·저점과 고점 대비 하락률도 함께 표시돼요. 원/달러 1분봉 차트에서 15분마다 하늘로 솟던 유령 꼬리(1,336.79)도 없앴고, 전체화면 차트 헤더에 겹쳐 있던 카메라 버튼도 정리했어요.", "Opening a stock now shows a key summary card right at the top. A bar gauge and a label such as 'lower 27% of its 52-week range' tell you at a glance where the price sits between the 52-week low and high, and market cap, PER, forward PER, PBR, EPS, BPS, dividend yield and dividend per share are laid out in a clean two-column table. Below that you get plain-language math like how far the price is from the analysts' target and 'about 32,700 won a year in dividends on a 1 million won investment'. US stocks also show the dividend and ex-dividend dates. Tap the ⓘ next to terms like PER, PBR, ex-dividend date or foreign ownership and it explains them using that stock's own numbers. The detail screen is now split into four tabs — Chart, AI Analysis, Flow & Shorts, and Company & Financials — and US stocks show three tabs, without Flow & Shorts. In the DRAM spot price chart the current price now sits right beside the dot, with the period high and low and the drop from the high also marked. Phantom wicks that shot up to 1,336.79 every 15 minutes on the USD/KRW 1-minute chart are gone, and the overlapping camera button in the full-screen chart header is cleaned up.", "点开个股后，顶部会先显示一张核心摘要卡。条形刻度与“52周区间下位 27%”这样的标记让你一眼看出当前股价在 52 周最低与最高之间处于什么位置，市值、PER、预估PER、PBR、EPS、BPS、股息率、每股股息等数字整齐排列成两列表格。下方还用“目标价还有多少空间”“投入 100 万韩元年股息约 3.27 万韩元”这样好懂的方式计算给你看，美股还会显示派息日与除息日。点按 PER、PBR、除息日、外资持股比例等难懂术语旁的 ⓘ，就会用这只股票的实际数字为你解释。详情页分为图表、AI 分析、供需·卖空、企业与财务四个标签页，美股只显示三个标签页（不含供需·卖空）。半导体现货价图表中，现价已紧贴右侧圆点，并标出区间最高、最低以及较高点的跌幅。美元/韩元 1 分钟图每 15 分钟出现的幽灵影线（1,336.79）也已消除，全屏图表页头重叠的相机按钮也已整理。", "銘柄を開くと、上部に重要サマリーカードが先に表示されるようになりました。52週の最安値〜最高値の中で今の株価がどこにいるのかをバーゲージと「52週中 下位27%」のような表示でひと目で分かるようにし、時価総額・PER・予想PER・PBR・EPS・BPS・配当利回り・1株配当などを2列の表にきれいにまとめました。その下には目標株価までの余力や「100万ウォン投資で年間配当 約3万2700ウォン」といった分かりやすい計算も表示します。米国株は配当日・配当落ち日まで表示します。PER・PBR・配当落ち日・外国人持株比率のような難しい言葉の横にある ⓘ を押すと、その銘柄の実際の数字で意味を説明します。詳細画面はチャート｜AI分析｜需給・空売り｜企業・財務の4タブに分かれ、米国株は需給タブなしの3タブです。半導体スポット価格チャートでは現在値が右の点のすぐ横に付き、期間の高値・安値と高値からの下落率も表示されます。ドル/ウォン1分足で15分ごとに跳ね上がっていた幽霊ヒゲ（1,336.79）も解消し、全画面チャートヘッダーに重なっていたカメラボタンも整理しました。"]]},
@@ -13236,11 +13238,16 @@ window.__ML_SVG = function (name, cls, size) {
       if (c === 'KOSPI') put('kospi', q);
       else if (c === 'KOSDAQ') put('kosdaq', q);
     });
+    /* v4.12.67 · P1-18 — 트레이딩룸 모니터는 앱 리스트와 같은 KRX 기준 시세(state.quotes)를 우선 사용
+       (네이버 stock 폴링은 NXT 시간외가까지 섞여 1,175,000원처럼 리스트 1,178,000원과 달라 보였다) */
+    const appFresh = (id) => { const q = qs[id]; return q && isNum(num(q.p)) && num(q.p) > 0 && (!isNum(num(q.ts)) || Math.abs(Date.now() - num(q.ts)) < 15 * 60000); };
     stk.forEach((q) => {
       const c = String((q && q.code) || '');
-      if (c === '005930') put('samsung', q);
-      else if (c === '000660') put('hynix', q);
+      if (c === '005930') { if (!appFresh('samsung')) put('samsung', q); }
+      else if (c === '000660') { if (!appFresh('hynix')) put('hynix', q); }
     });
+    if (appFresh('samsung')) put('samsung', qs.samsung);
+    if (appFresh('hynix')) put('hynix', qs.hynix);
     put('ndx', cn['.NDX'] || cn['NDX']);
     put('usdkrw', cn['KRW=']);
     /* 직접 조회가 비었으면 앱 state.quotes 로 보완 */
@@ -15149,11 +15156,12 @@ window.__ML_SVG = function (name, cls, size) {
     santa: { idle: 'assets/luna-tr-santa.webp', wave: 'assets/luna-tr-santa-wave.webp', w: 280, h: 660, planeH: 2.830, footGap: 7 / 660 },
     suit:  { idle: 'assets/luna-tr-suit.webp',  wave: '',                                     w: 420, h: 1050, planeH: 2.677, footGap: 22 / 1050 },
   };
-  function lunaOutfitKind() {          /* KST 기준 · 12/1~12/25 산타, 그 외 정장. 수동 override: localStorage ml.v480.lunaOutfit = 'santa'|'suit' */
+  function lunaOutfitKind() {          /* KST 기준 · 12/1~12/24 산타, 12/25부터 정장(16방향 360° 턴테이블). 수동 override: localStorage ml.v480.lunaOutfit = 'santa'|'suit' */
     try { const v = store('lunaOutfit'); if (v === 'santa' || v === 'suit') return v; } catch (_) {}
     const d = kst();
     const md = (d.getUTCMonth() + 1) * 100 + d.getUTCDate();
-    return (md >= 1201 && md <= 1225) ? 'santa' : 'suit';
+    /* v4.12.67 · 크리스마스 당일(12/25)부터 즉시 정장 — 종이인간(평면 산타 컷아웃) 해소 */
+    return (md >= 1201 && md <= 1224) ? 'santa' : 'suit';
   }
   function lunaSetOutfit(rig, kind) {
     if (!rig) return;
@@ -27668,7 +27676,7 @@ window.__ML_SVG = function (name, cls, size) {
             (n.b && n.b[0] ? '<small>' + esc(n.b[li] || n.b[0]) + '</small>' : '') + '</span>' +
         '</div>').join('');
       return '<div class="w480-al-notice" id="alertNoticeBox">' +
-        '<div class="w480-al-nh"><b>📢 ' + esc(T('alNoticeTitle') || '공지사항') + '</b><button type="button" class="w480-al-nmore" data-alnotice="all">' + esc(T('noticeRow') || '공지사항·패치노트') + ' ›</button></div>' +
+        '<div class="w480-al-nh"><b>📢 ' + esc(T('alNoticeTitle') || '공지사항') + '</b><button type="button" class="w480-al-nmore" data-alnotice="all">' + esc(T('alNoticeAll')) + ' ›</button></div>' +
         '<div class="w480-al-nlist">' + rowsA + '</div>' +
         '</div>';
     };
@@ -28234,8 +28242,8 @@ window.__ML_SVG = function (name, cls, size) {
     /* v4.9.9p · 가로(시간축) 확대·축소 — zoomZ 1×~4× · zoomL = 보이는 구간 왼쪽 인덱스(소수) */
     const ZMAX = 4;
     let zoomZ = 1, zoomL = 0;
-    /* v4.9.4 · 기본 접힘 — 사용자가 명시적으로 펼침(false) 선택한 경우만 기억 */
-    let fold = store('liq.fold') !== false;
+    /* v4.12.67 · P1-19 — 코인 탭 종합 청산맵 카드는 기본 펼침(첫 진입에 차트가 바로 보임). 사용자가 접은 경우만 기억 */
+    let fold = store('liq.fold') === true;
     let data = null, fetchedAt = 0, loading = false, alive = true;
     let hov = null, geo = null, heatErr = '', heatLoading = '';
     const heatByKey = {};   /* 'BTC|24h' → { j, at } (디코드·픽셀 캔버스 포함) */

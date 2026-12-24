@@ -17,18 +17,18 @@
 
   var VERSION = '1.2.1';
   var BASE = 'https://rt.marketlive.kr';
-  /* coin 채널은 일부러 구독하지 않는다 — 앱은 업비트 WebSocket 으로 코인 시세를 직접 받고,
-     릴레이 coin delta 는 한 번에 ~60KB(10초마다)라 모바일 대역폭에 손해가 크다(설계서 §5-3). */
+  /* coin 채널은 v4.12.67 부터 선택 채널(OPT_CH) — ?codes=coin:BTC,ETH,… 필터로 화면 종목만 받는다(≤64 · 2초 delta).
+     필터 없이 308종목 전체를 받으면 델타가 수십 KB라 위험 — app.js 가 항상 coin: 필터를 붙인다. */
   var CH_BASE = ['futures', 'inv', 'kr_stk', 'kr_idx', 'heat_kr', 'heat_us', 'us'];
   /* v1.2.0 · Relay v2.1/v2.2 선택 채널 — /snapshot 으로 존재하는 것만 구독한다(구 릴레이면 무시).
-     fx_live(Ostium 1Hz FX·금·은) · fx_krw(CNBC 경량 17심볼 2초) · kw_us(키움 나스닥 토탈뷰 미장 체결) · uslive(HL 1.05초) */
-  var OPT_CH = ['uslive', 'fx_live', 'fx_krw', 'kw_us'];
+     fx_live(Ostium 1Hz FX·금·은) · fx_krw(CNBC 경량 17심볼 2초) · kw_us(키움 나스닥 토탈뷰 미장 체결) · uslive(HL 1.05초) · coin(업비트 2초 필터) */
+  var OPT_CH = ['uslive', 'fx_live', 'fx_krw', 'kw_us', 'coin'];
   var CH = CH_BASE.slice();
   var v2Probed = false, v2Probing = false, v2HasLive = false, v2ProbeAt = 0, v2Have = {}, v2Waiters = [];
   var v2Skip = {}, v2SkipAt = 0;   /* v4.12.66b · 구 Relay(v2.1)가 모르는 옵션 채널(400) — 지원 확인 전까지 프로브에서 빼고 5분에 한 번 재확인 */
   var codesQs = '';                                       /* v1.2.0 · 연결별 종목 필터(?codes=…) — 서버 미지원이면 무시된다 */
   /* 채널별 '살아 있는 데이터' 기준(ms) — 이 시간 안에 이벤트가 왔을 때만 그 채널 CF 폴링을 생략한다. */
-  var STALE = { futures: 15000, inv: 20000, kr_stk: 30000, kr_idx: 30000, heat_kr: 30000, heat_us: 30000, us: 35000, uslive: 8000, fx_live: 8000, fx_krw: 6000, kw_us: 8000 };
+  var STALE = { futures: 15000, inv: 20000, kr_stk: 30000, kr_idx: 30000, heat_kr: 30000, heat_us: 30000, us: 35000, uslive: 8000, fx_live: 8000, fx_krw: 6000, kw_us: 8000, coin: 15000 };
   var BACKOFF = [1000, 2000, 4000, 8000, 16000, 30000];   /* 1→2→4→8→16→30s */
   var SLOW_RETRY_MS = 60000;                              /* 6회 연속 실패 뒤엔 60초 간격으로만 */
   var HIDDEN_PAUSE_MS = 20000;                            /* 탭 숨김 20초 초과 → 연결 정리 */

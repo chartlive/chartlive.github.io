@@ -3019,3 +3019,11 @@ html[lang="en"] .w480-hd-t{ min-width:0; overflow:visible; }
 html[lang="en"] .w480-hd-t b{ font-size:13px; letter-spacing:-.2px; white-space:normal; line-height:1.18; }
 html[lang="en"] .w480-hd-t small{ font-size:9.5px; white-space:normal; line-height:1.2; }
 html[lang="en"] .w480-chip{ font-size:10.5px; height:28px; }
+
+/* ═════════ v4.12.67 ═════════ */
+/* P1-16 · 특급 속보 토스트가 홈 리포트 카드 제목·설정 공지 카드를 덮지 않도록 하단 탭바 위로 이동 */
+.w480-hot-toast{ top:auto; bottom:calc(var(--nav-h, 58px) + env(safe-area-inset-bottom, 0px) + 10px); transform:translate(-50%, 14px) scale(.98); }
+.w480-hot-toast.on{ transform:translate(-50%, 0) scale(1); }
+@media (min-width:1024px){ .w480-hot-toast{ bottom:22px; } }
+/* P1-13 · 코인 탭 청산맵 부제 '… · 2…' 말줄임 해소 — 줄바꿈 허용 */
+.w480-liq-card .w480-hd-t small{ white-space:normal; overflow:visible; text-overflow:clip; line-height:1.35; word-break:keep-all; }
