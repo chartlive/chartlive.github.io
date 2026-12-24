@@ -308,7 +308,7 @@ const SHELL = [
   './heatmap/',
   './fortune/',
   './styles.css',
-  './ml_rt_client.js?v=4.12.58c',
+  './ml_rt_client.js?v=4.12.58d',
   './app.js?v=4.12.58',
   './v480_widgets.js?v=4.12.58',
   './v480_widgets.css',

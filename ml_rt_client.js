@@ -174,7 +174,10 @@
       for (var i = 0; i < CONFIRM_CH.length; i++) {
         var c = CONFIRM_CH[i];
         if (!lastCh[c]) continue;   /* 첫 프레임도 아직 안 온 채널은 '잠잠'이 아니라 '대기' */
-        if (now - lastCh[c] >= (STALE[c] || 15000)) sil.push(c);
+        if (now - lastCh[c] < (STALE[c] || 15000)) continue;
+        var qn = quiet[c];
+        if (qn && now < qn.until - 1500) continue;   /* 아직 유효한 확인이 남아 있음 */
+        sil.push(c);
       }
       if (sil.length) confirmQuiet(sil);
     }
@@ -183,7 +186,7 @@
 
   /* 잠잠한 채널이 릴레이에서 정상 폴링 중인지 /snapshot 으로 확인(릴레이 자체 HTTP · CF 요청 0) */
   function confirmQuiet(list) {
-    confirming = true; confirmAt = Date.now() + CONFIRM_MS;
+    confirming = true; confirmAt = Date.now() + 5000;   /* 새로 잠자기는 채널은 5초 안에 바로 확인 */
     var done = false;
     var finish = function (okFetch, j) {
       if (done) return; done = true; confirming = false;

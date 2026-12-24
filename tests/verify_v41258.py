@@ -114,11 +114,11 @@ def static_checks():
     check("index.html v4.12.58 — ?v=4.12.58 전면 · verLine v4.12.58 · 4.12.57 0",
           "?v=4.12.57" not in idx and '<p class="fine dim" id="verLine">v4.12.58</p>' in idx
           and all(f'src="{f}?v=4.12.58"' in idx for f in ("v480_widgets.js", "v483_report.js", "app.js")), "")
-    check("index.html v4.12.58b — ml_rt_client.js?v=4.12.58c 가 app.js 바로 앞 · ml_xmas.js?v=4.12.58b",
-          '<script src="ml_rt_client.js?v=4.12.58c"></script>\n<script src="app.js?v=4.12.58"></script>' in idx
+    check("index.html v4.12.58b — ml_rt_client.js?v=4.12.58d 가 app.js 바로 앞 · ml_xmas.js?v=4.12.58b",
+          '<script src="ml_rt_client.js?v=4.12.58d"></script>\n<script src="app.js?v=4.12.58"></script>' in idx
           and '<script src="ml_xmas.js?v=4.12.58b" defer></script>' in idx, "")
     check("sw.js ml-v4.12.58b · SHELL ml_rt_client ?v=4.12.58b · app ?v=4.12.58 · ml_xmas ?v=4.12.58b",
-          "const VERSION = 'ml-v4.12.58b';" in sw and "'./ml_rt_client.js?v=4.12.58c'," in sw
+          "const VERSION = 'ml-v4.12.58b';" in sw and "'./ml_rt_client.js?v=4.12.58d'," in sw
           and "'./app.js?v=4.12.58'," in sw and "'./ml_xmas.js?v=4.12.58b'," in sw and " * v4.12.58:" in sw, "")
     app = read("app.js"); v4 = read("v480_widgets.js"); rpt = read("v483_report.js"); wr = read("worker/index.js"); rt = read("ml_rt_client.js"); xm = read("ml_xmas.js"); css = read("styles.css")
     check("버전 — app v4.12.58 · v480 4.12.58 · ASSET_V 4.12.58 · v483 4.12.58 · ml_xmas 1.1.1 · 워커 v1.10.14/site 4.12.58",
@@ -317,11 +317,39 @@ class MockSSE(http.server.BaseHTTPRequestHandler):
                         time.sleep(min(0.2, max(0.01, at - (time.time() - t0))))
                     MOCK["seq"] += 1
                     wr(f"id: {MOCK['seq']}\nevent: {ch}\ndata: " + json.dumps({"ch": ch, "full": False, "ts": int(time.time() * 1000), "seq": MOCK["seq"], "data": data}) + "\n\n")
-                n_ping = 0
-                while n_ping < 60:
-                    time.sleep(4.5)
-                    n_ping += 1
-                    wr(": hb " + str(int(time.time() * 1000)) + "\n\nevent: ping\ndata: {\"ts\":" + str(int(time.time() * 1000)) + "}\n\n")
+                n_loop = 0
+                stk_code = None
+                if "kr_stk" in chs and "kr_stk" in snap:
+                    stk_code = next((x for x in snap["kr_stk"]["datas"] if x.get("itemCode") == "000660"), None)
+                idx_code = None
+                if "kr_idx" in chs and "kr_idx" in snap:
+                    idx_code = snap["kr_idx"]["datas"][0]
+                while n_loop < 80:
+                    time.sleep(2.5)
+                    n_loop += 1
+                    tnow = int(time.time() * 1000)
+                    if "kr_stk" in chs and stk_code is not None:
+                        d1 = json.loads(json.dumps(stk_code))
+                        om1 = d1.get("overMarketPriceInfo") or {}
+                        base1 = str(om1.get("overPrice") or d1.get("closePriceRaw") or "0").replace(",", "")
+                        nv1 = float(base1) + (10 if n_loop % 2 else -10)
+                        if om1.get("overPrice"):
+                            om1["overPrice"] = "%d" % nv1; d1["overMarketPriceInfo"] = om1
+                        d1["closePriceRaw"] = "%d" % nv1
+                        MOCK["seq"] += 1
+                        wr(f"id: {MOCK['seq']}\nevent: kr_stk\ndata: " + json.dumps({"ch": "kr_stk", "full": False, "ts": tnow, "seq": MOCK["seq"], "data": {"pollingInterval": 10000, "ts": tnow, "datas": [d1], "removed": []}}) + "\n\n")
+                    if "kr_idx" in chs and idx_code is not None:
+                        d2 = json.loads(json.dumps(idx_code))
+                        try:
+                            cp = float(str(d2.get("closePriceRaw") or d2.get("closePrice") or 0).replace(",", ""))
+                            cp += 0.01 if n_loop % 2 else -0.01
+                            d2["closePriceRaw"] = "%.2f" % cp; d2["closePrice"] = "%.2f" % cp
+                        except Exception:
+                            pass
+                        MOCK["seq"] += 1
+                        wr(f"id: {MOCK['seq']}\nevent: kr_idx\ndata: " + json.dumps({"ch": "kr_idx", "full": False, "ts": tnow, "seq": MOCK["seq"], "data": {"pollingInterval": 10000, "ts": tnow, "datas": [d2], "removed": []}}) + "\n\n")
+                    if n_loop % 2 == 0:
+                        wr(": hb " + str(tnow) + "\n\nevent: ping\ndata: {\"ts\":" + str(tnow) + "}\n\n")
             except Exception as _e:
                 import traceback; MOCK['err'] = traceback.format_exc()[-600:]
             return
@@ -443,9 +471,9 @@ async def local_checks():
         cconf = [p for (_, p) in MOCK["log"] if p.startswith("/snapshot")]
         check("[local·모의SSE] CF 폴링 생략 — 12초 창 네이버 0 · investing 0 · /kis/futures ≤1(120초 메타 1회만)",
               len(cnaver) == 0 and len(cinv) == 0 and len(ckis) <= 1, {"cf_win": path_dist(cwin)})
-        check("[local·모의SSE] 잠잠 확인 — 29초 창 /kis/futures ≤1 유지(미생략이면 5초×6회) · /snapshot 확인 호출 · futures fresh 유지",
+        check("[local·모의SSE] 잠잠 확인 — 29초 창 /kis/futures ≤1 유지(미생략이면 5초×6회) · 네이버 0 · /snapshot 확인 ≥1 · futures fresh 유지",
               len(ckis2) <= 1 and len(cnaver2) == 0 and len(cconf) >= 1 and st2["fresh"].get("futures") is True,
-              {"kis": len(ckis2), "confirms": st2["stats"].get("confirms"), "snapshot_req": len(cconf), "fresh": st2["fresh"]})
+              {"kis": len(ckis2), "naver": len(cnaver2), "confirms": st2["stats"].get("confirms"), "snapshot_req": len(cconf), "fresh": st2["fresh"]})
 
         # ─ 리본(실측) + 닫기 키
         rb = await pg.evaluate("""() => { const r=document.getElementById('mlx-ribbon'); if(!r) return null; const t=r.querySelector('.mlx-rb-t'); const d=document.getElementById('mlx-dock');
@@ -529,12 +557,12 @@ async def live_checks():
           st == 200 and hj.get("v") == "1.10.14" and hj.get("site") == "4.12.58" and hj.get("d1") is True and hj.get("keys") is True, hj)
 
     ist, ihtml = http_get(SITE + "/index.html", timeout=40)
-    check("[live] index.html — ?v=4.12.58 전면 · verLine v4.12.58 · ml_rt_client.js?v=4.12.58c · ml_xmas.js?v=4.12.58b · 4.12.57 0",
+    check("[live] index.html — ?v=4.12.58 전면 · verLine v4.12.58 · ml_rt_client.js?v=4.12.58d · ml_xmas.js?v=4.12.58b · 4.12.57 0",
           ist == 200 and "?v=4.12.58" in ihtml and 'id="verLine">v4.12.58<' in ihtml
-          and 'src="ml_rt_client.js?v=4.12.58c"' in ihtml and 'src="ml_xmas.js?v=4.12.58b"' in ihtml and "4.12.57" not in ihtml, {"st": ist})
-    st1, t1 = http_get(SITE + "/ml_rt_client.js?v=4.12.58c", timeout=30)
+          and 'src="ml_rt_client.js?v=4.12.58d"' in ihtml and 'src="ml_xmas.js?v=4.12.58b"' in ihtml and "4.12.57" not in ihtml, {"st": ist})
+    st1, t1 = http_get(SITE + "/ml_rt_client.js?v=4.12.58d", timeout=30)
     st2, t2 = http_get(SITE + "/ml_xmas.js?v=4.12.58b", timeout=30)
-    check("[live] ml_rt_client.js?v=4.12.58c (confirmQuiet) · ml_xmas.js?v=4.12.58b (서버 교체 안내 리본) 200",
+    check("[live] ml_rt_client.js?v=4.12.58d (confirmQuiet) · ml_xmas.js?v=4.12.58b (서버 교체 안내 리본) 200",
           st1 == 200 and "confirmQuiet" in t1 and st2 == 200 and "이용자 증가로 실시간 서버 교체 중 · 잠시 불안정할 수 있어요" in t2, {"rt": st1, "xmas": st2})
 
     rhst, rh = http_get(RT + "/health", timeout=30)
