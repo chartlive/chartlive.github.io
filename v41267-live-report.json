@@ -1,0 +1,309 @@
+{
+ "pass": [
+  "[1] index.html ?v=4.12.67b 전면 · 4.12.66 잔존 0 · verLine v4.12.67b",
+  "[1] sw.js ml-v4.12.67b · SHELL ?v=4.12.67b",
+  "[1] app.js VERSION v4.12.67b",
+  "[1] 🧍 360° 루나 — 12/25부터 즉시 정장(lunaOutfitKind md<=1224) + 루틴 fallback suit",
+  "[1] 정장 루나 머리 위 이름표 (lunaHeadTop = 2.62)",
+  "[1] ⚡ ML_RT.setCodes — RT_CODE_CAP=64 · rtCodesSync · setCodes · coin 채널",
+  "[1] 사용자 지시 — Ostium/CFD 약어 대신 '실시간 · 선물추종' · 셔틀 배지 '선물추종'",
+  "[1] P1-9 고가·저가 동적 확장",
+  "[1] P1-10 해외지수 휴장/마감 정직 표기(staleSess)",
+  "[1] P1-11 OHLC 역전 보정 + 52주 동적",
+  "[1] P1-12 10분 이상 스테일 지연 배지",
+  "[1] P1-13/14/15/16 CSS·HTML",
+  "[1] P1-18 KRX/NXT 라벨 · 3D 모니터 KRX 우선",
+  "[1] P1-19 청산맵 기본 펼침(fold === true)",
+  "[1] P1-20 데이터 출처 최신화",
+  "[1] P1-21 국내선물 년봉 없음 안내 · 버튼 숨김",
+  "[1] 배드틱 방어 일반화(유령 꼬리·단발 배드틱)",
+  "[1] P2-2 P2-3(스켈레톤) P2-7(주봉 캡) P2-9 P2-19 P2-25",
+  "[1] P2-4/P2-5 건수 기준 한 줄 · P2-22 공지 카드 문구",
+  "[1] P0-3 EN 잔여(리포트·관심·3s Briefing·US Late)",
+  "[LIVE] HTML · app.js v4.12.67b · self-applied",
+  "[LIVE] ?codes= 15초 SSE 바이트 — 무필터 275,105B → 필터 20,544B (−92.5%)",
+  "[LIVE] ML_RT v2 직결 · ?codes= 부착 · 채널 12개 · coin 포함",
+  "[LIVE] 홈 — '대니'/'Danny' 0 · 스크린샷 v41267-live-home.png",
+  "[LIVE] P1-15 홈 공매도 TOP5 — 제목 1줄(≤34px) · 기준 설명 별도 줄",
+  "[LIVE·Luna] 저장값 주입 없이 기본 의상 = suit(정장) · 16방향 turn16 로드",
+  "[LIVE·Luna] 16방향 360° — 0/90/180/270° 에서 프레임 idx 실제 회전(서로 다름)",
+  "[LIVE·Luna] 머리 위 이름표 '루나 · AI 비서' 실제 표시(visibility visible · 화면 안)",
+  "[LIVE·Luna] 트레이딩룸 pageerror 0",
+  "[LIVE] P1-19/P1-13 코인 청산맵 — 기본 펼침(캔버스 높이>120) · 부제 말줄임 0 · 스크린샷 v41267-live-coin-liq.png",
+  "[LIVE] P1-14 주식 탭 헤더 — '국내 주식 · 시총순' 말줄임 0 · 스크린샷 v41267-live-stk-header.png",
+  "[LIVE] P1-7/P2-6 삼성전자 시총 — 목록·상세 동일 기준 · 스크린샷 v41267-live-samsung-cap.png",
+  "[LIVE] P1-20 데이터 출처 최신화 — rt.marketlive.kr·KIS·Ostium·뉴시스 · 스크린샷 v41267-live-sources.png",
+  "[LIVE] P2-3 히트맵 — 타일 144개 · 로딩 중 0.00% 노출 없음 · 스크린샷 v41267-live-heatmap.png",
+  "[LIVE] P1-9/P1-10/P1-11 esf 고가·저가 확장 · DAX 휴장 표기 · EUR/USD OHLC · 스크린샷 v41267-live-esf-eurusd-dax.png",
+  "[LIVE] JS 예외 0 · 자사 4xx 0",
+  "[PC 1440] P1-6 3열 균형 — 3행(관심·매매동향·심리) 동일 높이 · 4행(섹터·공매도) 동일 높이",
+  "[EN] P0-3 홈 — 잔여 한국어 0([]) · 배너·탭 잘림 0 · lang=en · 스크린샷 v41267-live-en-home.png"
+ ],
+ "fail": [],
+ "extra": {
+  "sse": {
+   "unfiltered": {
+    "bytes": 275105,
+    "frames": 39,
+    "secs": 15.1
+   },
+   "filtered": {
+    "bytes": 20544,
+    "frames": 38,
+    "secs": 15.8
+   },
+   "pct": 92.5
+  },
+  "mobile": {
+   "rt": {
+    "v": "1.2.1",
+    "mode": "sse",
+    "alive": true,
+    "ch": [
+     "futures",
+     "inv",
+     "kr_stk",
+     "kr_idx",
+     "heat_kr",
+     "heat_us",
+     "us",
+     "uslive",
+     "fx_live",
+     "fx_krw",
+     "kw_us",
+     "coin"
+    ],
+    "url": "https://rt.marketlive.kr/stream?ch=futures,inv,kr_stk,kr_idx,heat_kr,heat_us,us,uslive,fx_live,fx_krw,kw_us,coin&codes=kr%3A005930%3Bus%3A.IXIC%2CNVDA%2C.SPX%2C.NDX%2C.VIX%2C.DJI%2C.SOX%2C.RUT%2C.N225%2C.HSI%2C.GDAXI%2C.FTSE%3Bkw%3ANVDA%3Bheat%3A005930%2CNVDA%3Bkr_idx%3AKOSPI%2CKOSDAQ%3Bfutures%3AKOSPI200%3Binv%3AUS500%2CUSTECH100%3Bfx_krw%3AKRW%3D%2CXAU%3D%2CUS10Y%3Bfx_live%3AXAU%3D%3Bcoin%3ABTC%2CETH",
+    "qs": "kr:005930;us:.IXIC,NVDA,.SPX,.NDX,.VIX,.DJI,.SOX,.RUT,.N225,.HSI,.GDAXI,.FTSE;kw:NVDA;heat:005930,NVDA;kr_idx:KOSPI,KOSDAQ;futures:KOSPI200;inv:US500,USTECH100;fx_krw:KRW=,XAU=,US10Y;fx_live:XAU=;coin:BTC,ETH",
+    "counts": {
+     "kr": 1,
+     "us": 12,
+     "kw": 1,
+     "heat": 2,
+     "kr_idx": 2,
+     "futures": 1,
+     "inv": 2,
+     "fx_krw": 3,
+     "fx_live": 1,
+     "coin": 2
+    },
+    "coin": 3
+   },
+   "home": {
+    "hasDanny": false,
+    "txt": "마켓라이브 — 실시간 증시 한눈에\n\n마켓라이브는 실시간 증시·시세를 무료로 보여 주는 웹앱입니다. 국내 증시"
+   },
+   "homeShot": "v41267-live-home.png",
+   "short": {
+    "hdH": 28,
+    "crit": "공매도 12.24 거래일 기준 · 대금순 · 등락은 현재가",
+    "critTop": 5618,
+    "hdTop": 5586
+   },
+   "luna": {
+    "outfit": "suit",
+    "turn": {
+     "idx": 1,
+     "deg": 22.5,
+     "step": 22.5,
+     "planeH": 2.7307,
+     "planeW": 1.3654,
+     "meshY": 1.33548,
+     "repeat": [
+      0.25,
+      0.25
+     ],
+     "offset": [
+      0.25,
+      0.75
+     ],
+     "suit": true,
+     "loaded": true,
+     "url": "assets/luna_turn16_ivory.webp?v=4.12.67b"
+    },
+    "idxs": {
+     "0": 7,
+     "90": 3,
+     "180": 6,
+     "270": 11
+    },
+    "tagEl": {
+     "txt": "루나 · AI 비서",
+     "vis": "visible",
+     "op": "1",
+     "tr": "translate3d(195px, 76.4px, 0px) translate(-50%, -100%)",
+     "rect": [
+      159,
+      173,
+      71,
+      22
+     ]
+    }
+   },
+   "coin": {
+    "subTxt": "BTC/USDT · 청산 추정 · 08:06:23",
+    "ws": "normal",
+    "clipped": 0,
+    "cvH": 320,
+    "fold": false
+   },
+   "coinShot": "v41267-live-coin-liq.png",
+   "stk": {
+    "txt": "🏢 국내 주식 · 시총순 60 / 387 · 전체 387종 중 상위 60종 표시",
+    "sw": 8,
+    "ws": "nowrap",
+    "wrap": "wrap"
+   },
+   "stkShot": "v41267-live-stk-header.png",
+   "cap": {
+    "listCap": "1,075조 1,306억",
+    "sheetCap": "1,075조",
+    "sheetHead": "마켓라이브 — 실시간 증시 한눈에\n\n마켓라이브는 실시간 증시·시세를 무료로 보여 주는 웹앱입니다. 국내 증시(코스피·코스닥),"
+   },
+   "capShot": "v41267-live-samsung-cap.png",
+   "sources": {
+    "has": true,
+    "txt": " 실시간 시세 서버 rt.marketlive.kr SSE — 지금 보는 화면의 종목만 골라 2초 주기로 받아요 국내 주식·지수 네이버 금융 · 한국투자증권(KIS) WebSocket 실시간 · 키움증권 실시간(200종목) 해외 지수·선물·환율·금리·미국 주식 CNBC Quote · 키움 미국주식 실시간 체결 · Hyperliquid (실시간 서버 경유) 미국 지수 선물추종 S&P500·나스닥100·다우 실시간(Ostium 제공) · 러셀2000 인베스팅닷컴 기준",
+    "hasRt": true,
+    "hasKis": true,
+    "hasOst": true
+   },
+   "sourcesShot": "v41267-live-sources.png",
+   "heat": {
+    "open": true,
+    "tiles": 144,
+    "pc": "+0.72%",
+    "loading": false
+   },
+   "heatShot": "v41267-live-heatmap.png",
+   "facts": {
+    "esf": {
+     "p": 7434.4,
+     "high": 7437.6,
+     "low": 7377,
+     "okHi": true,
+     "okLo": true
+    },
+    "dax": {
+     "label": "마감",
+     "on": false,
+     "ts": null
+    },
+    "eurusd": {
+     "p": 1.0703,
+     "high": 1.0703,
+     "low": 1.0705,
+     "w52h": 1.21,
+     "w52l": 1.07
+    },
+    "gold": {
+     "high": 3661.89,
+     "low": 3626.27
+    },
+    "silver": {
+     "high": NaN,
+     "low": NaN
+    }
+   },
+   "factsShot": "v41267-live-esf-eurusd-dax.png",
+   "errs": [],
+   "bad4xx": []
+  },
+  "pc": {
+   "hMktSec": {
+    "top": 555,
+    "h": 438,
+    "left": 24,
+    "w": 1392
+   },
+   "hWatchSec": {
+    "top": 1052,
+    "h": 1124,
+    "left": 24,
+    "w": 452
+   },
+   "hmFloor2": {
+    "top": 1017,
+    "h": 19,
+    "left": 26,
+    "w": 1388
+   },
+   "hTrendSec": {
+    "top": 1052,
+    "h": 1124,
+    "left": 494,
+    "w": 452
+   },
+   "rank": {
+    "top": 2192,
+    "h": 757,
+    "left": 24
+   },
+   "ss": {
+    "top": 2192,
+    "h": 882,
+    "left": 494
+   },
+   "hShortSec": {
+    "top": 2192,
+    "h": 882,
+    "left": 964,
+    "w": 452
+   },
+   "hSentSec": {
+    "top": 1052,
+    "h": 1124,
+    "left": 964,
+    "w": 452
+   },
+   "hmFloor3": {
+    "top": 3097,
+    "h": 19,
+    "left": 26,
+    "w": 1388
+   },
+   "hNewsSec": {
+    "top": 3132,
+    "h": 272,
+    "left": 24,
+    "w": 452
+   },
+   "hCalSec": {
+    "top": 3132,
+    "h": 273,
+    "left": 494,
+    "w": 452
+   },
+   "hmFloor4": {
+    "top": 3429,
+    "h": 19,
+    "left": 26,
+    "w": 1388
+   },
+   "hOvWrap": {
+    "top": 3464,
+    "h": 662,
+    "left": 24,
+    "w": 1392
+   },
+   "v480HomeFunSlot": {
+    "top": 3132,
+    "h": 253,
+    "left": 964,
+    "w": 452
+   },
+   "pfSec": {
+    "top": 4175,
+    "h": 348,
+    "left": 24,
+    "w": 452
+   },
+   "hFine": {
+    "top": 4142,
+    "h": 17,
+    "left": 24,
+    "w": 1392
+   }
+  }
+ }
+}
