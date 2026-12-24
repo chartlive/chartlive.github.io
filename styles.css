@@ -3853,11 +3853,15 @@ main{
 .dc-s{ margin-top:2px; font-size:9.5px; font-weight:650; color:var(--tx-3); font-variant-numeric:tabular-nums; white-space:nowrap; }
 .dc-bar{ margin-top:6px; height:4px; border-radius:3px; background:var(--line); overflow:hidden; }
 .dc-bar i{ display:block; height:100%; border-radius:3px; background:#a78bfa; }
+/* v4.12.68 · 종목 상세 ⓘ → 섹션 ? 와 똑같은 원형 ? 버튼(ml-help-btn)으로 통일 */
 .dsum-i{
-  display:inline-grid; place-items:center; width:15px; height:15px; padding:0; border:0; border-radius:50%;
-  background:none; color:var(--tx-3); font-family:inherit; font-size:11px; line-height:1; cursor:pointer; vertical-align:-1px;
+  display:inline-flex; align-items:center; justify-content:center; width:16px; height:16px; min-width:16px; padding:0; margin:5px 0 0;
+  border-radius:50%; border:1px solid color-mix(in srgb, var(--tx-3) 50%, transparent);
+  background:color-mix(in srgb, var(--tx-3) 12%, transparent); color:var(--tx-3); line-height:1; vertical-align:middle;
+  cursor:pointer; flex:0 0 auto; box-sizing:border-box; -webkit-tap-highlight-color:transparent;
 }
-.dsum-i:hover, .dsum-i:active{ color:var(--gold, #f0b90b); }
+.dsum-i .ml-ic{ width:60%; height:60%; }
+.dsum-i:hover, .dsum-i:active{ color:var(--gold, #f0b90b); border-color:var(--gold, #f0b90b); }
 .dsum-read{ display:grid; gap:5px; margin-top:10px; padding-top:9px; border-top:1px dashed var(--line); }
 .dsum-line{ display:flex; align-items:flex-start; gap:6px; font-size:11.5px; font-weight:650; color:var(--tx-2); line-height:1.45; letter-spacing:-.15px; }
 .dsum-ic{ flex:0 0 auto; font-size:12px; line-height:1.35; }
@@ -3915,9 +3919,10 @@ html[lang="en"] .tabbar button{ gap:1px; padding-left:1px; padding-right:1px; }
 html[lang="en"] .tabs .tab{ font-size:11px; letter-spacing:-.3px; }
 html[lang="en"] .hj-chip{ font-size:11px; }
 
-/* v4.12.66 · P2-1 — 떠 있는 ↑ 버튼이 우측 가격·순위 숫자를 가리지 않게 보이는 동안 본문 오른쪽 여백 */
-body.st-on #main{ padding-right:54px; }
-@media (min-width:1024px){ body.st-on #main{ padding-right:56px; } }
+/* v4.12.66 · P2-1 — 떠 있는 ↑ 버튼이 우측 가격·순위 숫자를 가리지 않게 보이는 동안 본문 오른쪽 여백
+   v4.12.68 · 🚨 P0 실폰 제보(뉴스·암호화폐 등 스크롤하면 화면 오른쪽이 쪼그라듦) — 스크롤할 때마다 모든 탭 본문을 54px 좁히던
+   원인이라 여백 제거. 본문은 항상 100% 폭을 유지하고 ↑ 버튼만 위에 뜬다. */
+body.st-on #main{ padding-right:0 !important; }
 
 /* v4.12.66 · P2-13 — '24HLIVE' 붙어 보이던 24H LIVE 배지 간격 */
 .ov-badge.ov-live-badge, .ovs-state.ov-live, .fs-state.ov-live{ word-spacing:3px; letter-spacing:.15px; }
@@ -3945,3 +3950,66 @@ html[lang="en"] .instb-tx b{ white-space:normal; line-height:1.2; }
 html[lang="en"] .instb-tx small{ white-space:normal; line-height:1.25; }
 html[lang="en"] .tabbar button.tab2 .tab2-l b,
 html[lang="en"] .tabbar button.tab2 .tab2-l em{ white-space:normal; overflow:visible; text-overflow:clip; font-size:8px; line-height:1.02; }
+
+/* ═════════════════ v4.12.68 · 시안 B 상단 상태바 + 상단 보드 + 목록 초심플 ═════════════════ */
+/* P0 · 스크롤 중 본문 폭 유지(위 st-on 여백 제거) + ↑ 버튼은 작게만 */
+.scrolltop{ width:38px; height:38px; }
+
+/* 시안 B · 3칩 상태바 (390px 한 줄 · 잘림 0) */
+.statusbar.sb-b{ gap:5px; height:26px; padding-bottom:4px; }
+.sb-chips{ display:flex; align-items:center; gap:4px; min-width:0; flex:0 1 auto; overflow:hidden; }
+.sb-chip{ display:inline-flex; align-items:center; gap:4px; flex:0 0 auto; height:22px; padding:0 8px; border-radius:999px;
+  border:1px solid var(--line-2, var(--line)); background:var(--card-2, var(--card)); color:var(--tx-3);
+  font-family:inherit; font-size:10.5px; font-weight:750; letter-spacing:-.2px; line-height:1; white-space:nowrap; cursor:pointer;
+  -webkit-tap-highlight-color:transparent; transition:background .15s, color .15s, border-color .15s; }
+.sb-chip:active{ transform:scale(.97); }
+.sb-chip .sb-dot{ width:6px; height:6px; border-radius:50%; background:currentColor; flex:0 0 auto; }
+.sb-chip .sb-night{ width:5px; height:5px; border-radius:50%; background:#a78bfa; flex:0 0 auto; }
+.sb-chip .sb-night[hidden]{ display:none; }
+.sb-chip.sb-kr.on{ color:#34d399; border-color:rgba(52,211,153,.62); background:rgba(52,211,153,.13); box-shadow:inset 0 0 0 1px rgba(52,211,153,.16); }
+.sb-chip.sb-kr.on .sb-night{ background:#c4b5fd; }
+.sb-chip.sb-us.on{ color:#60a5fa; border-color:rgba(96,165,250,.62); background:rgba(96,165,250,.13); }
+.sb-chip.sb-ov.on{ color:#ffd76a; border-color:rgba(240,185,11,.8); background:rgba(240,185,11,.15);
+  box-shadow:0 0 10px rgba(240,185,11,.20), inset 0 0 0 1px rgba(240,185,11,.30); }
+.sb-chip.sb-ov.on .sb-dot{ background:#ffd76a; box-shadow:0 0 0 2.5px rgba(255,215,106,.22); animation:pulse 1.5s infinite; }
+.sb-chip.sb-ov:not(.on) .sb-dot{ background:var(--tx-3); }
+/* 날씨·한강 한 알약 (5° | 6.5°) — 오른쪽 컴팩트 */
+.sb-wx{ display:inline-flex; align-items:center; gap:0; flex:0 0 auto; height:22px; padding:0 7px; border-radius:999px;
+  border:1px solid var(--line-2, var(--line)); background:var(--card); color:var(--tx-2); font-size:10px; font-weight:750; font-variant-numeric:tabular-nums; }
+.statusbar .sb-wx .wxchip{ border:0; background:none; height:auto; padding:0 2px; margin:0; font-size:10px; font-weight:750; color:inherit; min-width:0; gap:0; }
+.statusbar .sb-wx .wxchip .wx-e{ display:none; }
+.sb-wxsep{ color:var(--tx-3); opacity:.6; font-weight:600; margin:0 1px; }
+.statusbar .sb-wx .wxchip:hover{ border:0; color:var(--tx); }
+@media (max-width:360px){ .sb-chip{ font-size:9.5px; padding:0 6px; } .sb-wx{ font-size:9.5px; padding:0 5px; } }
+
+/* 시안 B · 상단 보드 (국장/미장 지수 qgrid 또는 24시간 해외가 3카드) */
+.sb-board{ margin:8px 12px 2px; }
+.sb-board[hidden]{ display:none; }
+.sb-bcap{ display:flex; align-items:center; gap:6px; margin:2px 2px 7px; min-height:20px; font-size:11px; font-weight:750; color:var(--tx-2); letter-spacing:-.2px; }
+.sb-bcap em{ font-style:normal; font-weight:650; color:var(--tx-3); font-size:10px; }
+.sb-bcap .sb-more{ margin-left:auto; border:0; background:none; color:var(--tx-3); font-family:inherit; font-size:10.5px; font-weight:750; padding:2px 2px; cursor:pointer; white-space:nowrap; }
+.sb-bcap .hm-heat{ margin-left:auto; }
+.sb-board .qgrid{ margin:0; }
+.sb-ovgrid{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; }
+.sb-ovc{ display:flex; flex-direction:column; align-items:flex-start; gap:4px; min-width:0; padding:10px 10px 9px; border-radius:14px;
+  border:1px solid var(--line-2, var(--line)); background:linear-gradient(180deg, var(--card-2) 0%, var(--card) 100%); color:var(--tx); text-align:left; font-family:inherit; cursor:pointer; }
+.sb-ovc:active{ transform:scale(.98); }
+.sb-ovc .sb-ovn{ font-size:11px; font-weight:750; color:var(--tx-2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
+.sb-ovc .sb-ovp{ font-size:17px; font-weight:850; letter-spacing:-.4px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.sb-ovc .sb-ovchg{ font-size:11px; font-weight:800; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.sb-ovc .up{ color:var(--up); }
+.sb-ovc .down{ color:var(--down); }
+.sb-ovc .flat{ color:var(--tx-2); }
+/* 목록 초심플 — 계약월은 '3월물'만 · 마감/휴장만 작게 */
+.r-cm.r-cm-short{ font-size:9.5px; font-weight:750; color:var(--tx-3); background:none; padding:0 1px; }
+.r-meta .r-state{ font-size:9.5px; font-weight:750; }
+.r-meta .r-state.closed{ color:var(--tx-3); }
+.r-meta .r-state[hidden]{ display:none !important; }
+.sb-chip.sb-ov.off .sb-dot{ animation:none; opacity:.55; }
+@media (min-width:1024px){
+  .sb-board{ margin:10px 24px 2px; }
+  .sb-board .qgrid{ grid-template-columns:repeat(5, minmax(0, 1fr)); gap:10px; }
+  .sb-ovgrid{ grid-template-columns:repeat(3, minmax(0, 280px)); }
+  .sb-ovc .sb-ovp{ font-size:20px; }
+}
+.r-meta .r-state.nightc{ padding:0 4px; border-radius:5px; line-height:14px; font-size:9.5px; }

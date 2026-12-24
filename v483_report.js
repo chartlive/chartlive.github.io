@@ -1222,7 +1222,7 @@
     var ms = metricMap(rep), x = dx(), rows = '';
     var v = ms.vix;
     if (v) rows += dRowHtml('VIX', v.value, v.pctText || v.chgText || '', (v.blong || v.basis || '') + (v.tLabel ? ' ' + v.tLabel : ''));
-    if (x.fng && isFinite(x.fng.v)) rows += dRowHtml('공포·탐욕', String(Math.round(x.fng.v)), fngKo(x.fng.cls), '크립토 · alternative.me');
+    if (x.fng && isFinite(x.fng.v)) rows += dRowHtml('공포·탐욕', String(Math.round(x.fng.v)), fngKo(x.fng.cls), 'alternative.me · 코인');
     if (!rows) return '';
     return dCard('😱 시장 심리 · VIX · 공포탐욕', '<div class="w483-drows">' + rows + '</div>', 'w483-dsent');
   }

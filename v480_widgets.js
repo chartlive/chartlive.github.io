@@ -82,9 +82,9 @@ window.__ML_SVG = function (name, cls, size) {
 (function () {
   'use strict';
 
-  const VERSION = '4.12.67c';   /* v4.12.67 · 360° 정장 루나 즉시 · ?codes= 데이터 절감 · P1/P2/EN 마감 */   /* v4.12.65 · 🔄 트레이딩룸 정장 루나 16방향 360° 턴테이블 아틀라스(4×4·22.5°·로더 0·번들 0) + 홈 지수 카드 정리(원/달러 기준 박스 제거 · 지연 배지 ≥10분) + 시가총액 조 콤마 */   /* v4.12.62 · 미국 지수선물 차트까지 Ostium 봉으로 통일 · 인베스팅 혼기 제거 · 상세 제목 잘림·설명 고아줄 교정 · 기업·재무 '불러오는 중' 표시 */
+  const VERSION = '4.12.68';   /* v4.12.67 · 360° 정장 루나 즉시 · ?codes= 데이터 절감 · P1/P2/EN 마감 */   /* v4.12.65 · 🔄 트레이딩룸 정장 루나 16방향 360° 턴테이블 아틀라스(4×4·22.5°·로더 0·번들 0) + 홈 지수 카드 정리(원/달러 기준 박스 제거 · 지연 배지 ≥10분) + 시가총액 조 콤마 */   /* v4.12.62 · 미국 지수선물 차트까지 Ostium 봉으로 통일 · 인베스팅 혼기 제거 · 상세 제목 잘림·설명 고아줄 교정 · 기업·재무 '불러오는 중' 표시 */
   /* v4.12.42b · 에셋(루나·레오 영상/포스터 등) URL 캐시버스팅 — 키잉 수정본을 Cloudflare 4시간 캐시 밖으로 */
-  const ASSET_V = '4.12.67c';
+  const ASSET_V = '4.12.68';
   const ICO = (n, c, s) => window.__ML_SVG(n, c, s);
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
@@ -6802,11 +6802,12 @@ window.__ML_SVG = function (name, cls, size) {
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.12.67';
+  const NOTICE_LATEST = '4.12.68';
   const NOTICE_LS = 'ml.noticeReadVer';
   /* v4.12.23 · 📢 공지사항 대정비(사용자 요청) — 사소한 수정·개발 용어는 다 빼고,
      일반 이용자가 체감하는 굵직한 소식 5건만 짧고 쉽게 4개국어 [한국어, English, 中文, 日本語] */
   const NOTICES = [
+    {"ver": "v4.12.68", "date": "2026.12.25", "t": ["🚨 스크롤하면 화면이 쪼그라들던 버그 수정 · 국장/미장/24시간 해외가 3칩 상태바 · 목록 초심플 · 휴장 중 주문은 장 열리면 체결", "🚨 Fixed the page shrinking when scrolled · 3-chip status bar (KR / US / 24H Global) · cleaner lists · holiday stock orders fill at next open", "🚨 修复滚动后画面变窄的问题 · 韩股/美股/24小时海外价三标签状态栏 · 列表更清爽 · 休市时订单开盘成交", "🚨 スクロールで画面が縮む不具合を修正 · 韓国/米国/24時間海外価格の3チップ状態バー · リストをすっきり · 休場中の注文は開場時に約定"]},
     {"ver": "v4.12.67", "date": "2026.12.25", "t": ["🧍‍♀️ 트레이딩룸 360° 실사 루나 즉시 적용 · 데이터 사용량 대폭 절감 · 지수 휴장 표기·차트·목록 정리", "🧍‍♀️ Trading-room Luna 360° live now · much less mobile data · cleaner holiday labels, charts and lists", "🧍‍♀️ 交易室露娜360°实拍立即可用 · 手机流量大幅减少 · 休市标注·图表·列表整理", "🧍‍♀️ トレーディングルームのルナ360°実写を即適用 · 通信量を大幅削減 · 休場表記・チャート・リスト整理"], "it": [["트레이딩룸의 루나가 이제 정장 모습으로 카메라를 도는 어느 각도에서도 16방향 360° 실사로 자연스럽게 보여요. 실시간 시세는 지금 보고 있는 화면의 종목만 받아 오도록 바꿔 모바일 데이터 사용이 크게 줄었어요(같은 화면 기준 약 92% 절감). 미국 지수선물은 '실시간 · 선물추종'처럼 쉬운 말로 바꿨고, 휴장일·장마감 뒤 멈춘 해외 지수의 시세에 '장중'이라고 잘못 뜨던 표기를 '휴장·마감'으로 바로잡았어요. 주식 탭 제목·코인 청산맵·홈 빈 열·설정의 데이터 출처 안내도 최신 구조에 맞게 다듬었어요."], ["Luna in the trading room now shows her suit with a smooth 16-direction 360° live look from every camera angle. Live quotes now load only the symbols on the screen you are watching, which cuts mobile data use sharply (about 92% less on the same screen). US index futures are labeled in plain words ('live · futures-tracking'), and overseas indices that stopped on a holiday or after the close no longer say 'open' — they now say 'closed'. The stock tab title, coin liquidation map, empty Home column and the data-sources list in Settings were tidied up too."], ["交易室的露娜现在以正装造型，从任何镜头角度都能看到16方向360°实拍效果。实时行情改为只接收当前画面上的股票，手机流量大幅减少（同一画面约省92%）。美股指数期货改用通俗说法“实时·期货追踪”，休市或收盘后停止更新的海外指数不再误标“交易中”，改为“休市·收盘”。股票标签标题、币种爆仓图、首页空列以及设置中的数据来源说明也按最新结构整理好了。"], ["トレーディングルームのルナがスーツ姿で、カメラを回すどの角度からも16方向360°の実写で自然に見えます。リアルタイム相場は今見ている画面の銘柄だけを受け取るようになり、モバイル通信量が大きく減りました（同じ画面で約92%削減）。米国指数先物は「リアルタイム・先物追従」のような分かりやすい言葉に変え、休場日や取引終了後に止まった海外指数が「取引中」と誤って出ていたのを「休場・終了」に直しました。株式タブの見出し・コインの清算マップ・ホームの空いた列・設定のデータ出典案内も最新の構成に合わせて整えました。"]]},
     {"ver": "v4.12.66", "date": "2026.12.25", "t": ["🔔 알림·속보·코인 가격·뒤로가기 4건 수정 + 🔥 시황 리포트 2.0 + UI 다듬기", "🔔 Fixed 4 phone bugs (notifications, breaking news, crypto-startup, Back button) + 🔥 Report 2.0 + UI polish", "🔔 修复4个手机问题（通知·快讯·加密货币启动·返回键）+ 🔥 行情报告2.0 + 界面优化", "🔔 スマホ不具合4件を修正（通知・速報・暗号資産の起動・戻るボタン）+ 🔥 相場レポート2.0 + UI調整"], "it": [["상단 종(🔔) 알림에는 이제 '공지사항 + 속보'만 보여요. 패치노트는 설정의 공지사항·패치노트 메뉴에서 그대로 볼 수 있어요. 속보 알림을 눌러 들어간 목록에서 속보 기사를 바로 눌러 열 수 있게 고쳤고, 암호화폐 원화 가격이 처음 열 때 멈춰 보이던 문제(첫 화면 즉시 반영), 캡처한 뒤 뒤로가기를 누르면 앱이 한 번에 꺼지던 문제를 고쳤어요. 시황 리포트는 VIX·공포탐욕지수, 인기 테마 TOP 3, 공매도 상위, DRAM 고점 대비, 다가올 일정과 휴장 안내를 좌우대칭 카드로 한눈에 보이게 새로 정리했어요. 미국 주식 AI 분석 공유 카드도 내용이 비지 않게 채웠어요."], ["The bell (🔔) notifications now show only notices and breaking news; patch notes stay in Settings. Fixed: tapping a breaking-news item now opens the article; KRW crypto prices update right away on first open; pressing Back after a capture no longer closes the app. The market report now shows VIX and Fear & Greed, top 3 themes, top short-selling stocks, DRAM vs its high, upcoming events and holiday closures in a balanced two-column layout. US stock AI share cards are filled out too."], ["顶部铃铛(🔔)通知现在只显示公告和快讯，更新日志仍在设置的公告·更新日志菜单中。修复了：快讯提醒里点击快讯可正常打开文章；首次打开时加密货币韩元价格立即更新；截图后按返回键不再直接关闭应用。行情报告改为左右对称卡片，一屏看清 VIX·恐慌贪婪指数、热门主题 TOP 3、卖空前列、DRAM 距高点、 upcoming 日程与休市。美股 AI 分析分享卡也补齐了内容。"], ["上部の鐘(🔔)通知は「お知らせ＋速報」だけになりました。パッチノートは設定内にそのまま。速報通知から入った速報記事が押して開くようになり、暗号資産のウォン価格が最初に開いたとき止まって見える問題、キャプチャ後に戻るを押すとアプリが一気に閉じる問題を修正しました。相場レポートはVIX·恐怖貪欲指数、人気テーマTOP3、空売り上位、DRAMの高値比、今後の日程と休場案内を左右対称のカードで一覧できるようにしました。米国株のAI分析共有カードも充実させました。"]]},
     {"ver": "v4.12.65", "date": "2026.12.24", "t": ["🔄 트레이딩룸 실사 루나 360° 회전(정장) + 홈 지수 카드 정리 + 시가총액 콤마", "🔄 Real-photo Luna rotates 360° in the trading room (suit) + cleaner Home index cards + market-cap commas", "🔄 交易室真人露娜360°旋转（正装）+ 首页指数卡片更清爽 + 市值逗号", "🔄 トレーディングルームの実写ルナが360°回転（スーツ）+ ホーム指数カード整理 + 時価総額のカンマ"], "it": [["트레이딩룸의 정장 루나가 이제 카메라를 도는 각도에 맞춰 16방향 360° 턴테이블로 자연스럽게 보여요. 뒤에서 보면 뒷모습, 옆에서 보면 옆모습까지 실제 사진처럼 이어집니다(산타 기간에는 기존 산타 루나 그대로). 홈 글로벌 마켓 아래에 길게 붙어 있던 원/달러 기준 안내는 지수 카드에서 빼고 원/달러 상세 화면 안으로 옮겼어요. 1~5분 늦다는 '지연' 배지도 10분 이상 크게 늦을 때만 보이도록 정리했고, 시가총액 숫자에도 천 단위 콤마(1,075조 1,306억)를 넣었어요.", "Luna in her suit in the trading room now shows a smooth 16-direction 360° turntable as you move the camera around her — back view from behind and side view from the side, just like real photos (during the Santa period she stays in her Santa look). The long USD/KRW basis note under the Home global market grid has been removed from the index cards and tucked into the USD/KRW detail screen. Delay badges now appear only when a quote is 10 minutes or more behind, and market cap figures get thousands commas (1,075조 1,306억).", "交易室中穿着正装的露娜现在会随着镜头角度以 16 个方向的 360° 转台自然呈现，从后面看是背影，从侧面看是侧影，像真实照片一样连贯（圣诞期间仍显示圣诞造型）。首页全球市场网格下方长长的美元/韩元基准说明已从指数卡片中移出，放进美元/韩元详情页；“延迟”徽章只在落后 10 分钟以上时才显示；市值数字也加上千位逗号（1,075조 1,306억）。", "トレーディングルームのスーツ姿のルナが、カメラの角度に合わせて16方向の360°ターンテーブルで自然に回って見えるようになりました。後ろから見れば後ろ姿、横から見れば横顔まで実写写真のように続きます（サンタ期間は従来のサンタ姿のまま）。ホームのグローバルマーケット下に長く付いていたドル/ウォン基準の案内は指数カードから外し、ドル/ウォンの詳細画面に移しました。「遅延」バッジも10分以上大きく遅れたときだけ表示するように整理し、時価総額の数字にも桁区切りのカンマ（1,075조 1,306억）を入れました。"]]},
@@ -6910,7 +6911,7 @@ window.__ML_SVG = function (name, cls, size) {
       ["리포트의 모든 숫자에 '전일 종가·정규장 마감·선물추종 (CFD) 실시간' 같은 기준과 기준 시각을 붙였어요. 실제 발행 시각(예: 발행 2026.12.22 06:10 KST)도 함께 보여주고, 미장 마감 리포트는 06:10에 자동으로 발행돼요.", "Every number in the report now shows its basis (previous close, regular-session close, CFD real-time and so on) with the reference time, plus the actual publish time (e.g. 2026.12.22 06:10 KST). The US close report is published automatically at 06:10 KST.", "报告中的每个数字都附上了“前收盘·正场收盘·CFD实时”等基准和基准时间，并显示实际发布时间（例：2026.12.22 06:10 KST）。美股收盘报告在 06:10 自动发布。", "レポートのすべての数字に「前日終値・通常取引終値・CFDリアルタイム」などの基準と基準時刻を付けました。実際の発行時刻（例：2026.12.22 06:10 KST）も表示し、米国クローズのレポートは06:10に自動で発行されます。"],
     ] },
     { ver: "v4.12.18", date: "2026.12.21", t: ["🤝 KRX·NXT 통합 거래대금 · 🌐 24시간 해외가", "🤝 KRX + NXT combined turnover · 🌐 24H Global", "🤝 KRX·NXT 合计成交额 · 🌐 24小时海外行情", "🤝 KRX・NXT 合計売買代金 · 🌐 24時間海外価格"], it: [
-      ["코스피·코스닥 거래대금을 KRX와 NXT를 합친 '통합 거래대금'으로도 볼 수 있어요. '24시간 해외가 (크립토)'에서는 평일·주말 상관없이 24시간 움직이는 해외 주요 종목 시세를 볼 수 있어요.", "See KOSPI·KOSDAQ turnover as a combined KRX + NXT total. In '24H Global (Crypto)' you can follow major overseas items around the clock, weekdays and weekends.", "KOSPI·KOSDAQ 成交额可查看 KRX 与 NXT 合计的“合计成交额”。“24小时海外行情（加密）”可查看工作日、周末 24 小时波动的主要海外品种行情。", "コスピ・コスダックの売買代金を KRX と NXT を合わせた「合計売買代金」でも見られます。「24時間海外価格（暗号）」では平日・週末問わず24時間動く海外の主要銘柄の相場を確認できます。"],
+      ["코스피·코스닥 거래대금을 KRX와 NXT를 합친 '통합 거래대금'으로도 볼 수 있어요. '24시간 해외가'에서는 평일·주말 상관없이 24시간 움직이는 해외 주요 종목 시세를 볼 수 있어요.", "See KOSPI·KOSDAQ turnover as a combined KRX + NXT total. In '24H Global' you can follow major overseas items around the clock, weekdays and weekends.", "KOSPI·KOSDAQ 成交额可查看 KRX 与 NXT 合计的“合计成交额”。“24小时海外行情（加密）”可查看工作日、周末 24 小时波动的主要海外品种行情。", "コスピ・コスダックの売買代金を KRX と NXT を合わせた「合計売買代金」でも見られます。「24時間海外価格（暗号）」では平日・週末問わず24時間動く海外の主要銘柄の相場を確認できます。"],
     ] },
     { ver: "v4.12.6~7", date: "2026.12.21", t: ["🤖 AI 증시비서 루나·레오 · AI 종목 분석", "🤖 AI market assistants Luna & Leo · AI stock analysis", "🤖 AI股市助手露娜·莱奥 · AI个股分析", "🤖 AIアシスタント「ルナ・レオ」· AI銘柄分析"], it: [
       ["트레이딩룸 3D 공간에 AI 증시비서 '루나·레오'가 등장했어요. 한 줄 장 보고와 종목별 AI 분석(점수 뜻·핵심 4줄·추세선)도 더 쉽게 읽을 수 있게 다듬었어요.", "Meet Luna & Leo, the AI market assistants in the 3D Trading Room — plus one-line market briefs and easier-to-read AI stock analysis (score meaning, 4-line takeaway, trend lines).", "3D交易室迎来了AI股市助手“露娜·莱奥”。一句话行情播报和个股AI分析（分数含义·4行核心点评·趋势线）也改得更易读了。", "3DトレーディングルームにAIアシスタント「ルナ・レオ」が登場しました。ひとこと相場速報と銘柄ごとのAI分析（点数の意味・要点4行・トレンドライン）も読みやすく整えました。"],
@@ -27257,18 +27258,9 @@ window.__ML_SVG = function (name, cls, size) {
   }
   function htPos(host) {
     if (!host) return;
-    let top = 52;
-    try {
-      const hd = document.getElementById('hdr') || document.querySelector('header.hdr, .hdr');
-      if (hd) { const r = hd.getBoundingClientRect(); if (r && r.height) top = Math.round(Math.max(0, r.bottom) + 6); }
-      /* v4.12.54 · 점프 칩 바(.hjump)가 화면 위쪽에 붙어 있으면 그 아래로 내려서 가리지 않는다 */
-      const jp = document.querySelector('.hjump');
-      if (jp) {
-        const jr = jp.getBoundingClientRect();
-        if (jr && jr.height > 0 && jr.top < top + 40 && jr.bottom > 0) top = Math.round(jr.bottom + 6);
-      }
-    } catch (_) {}
-    host.style.top = top + 'px';
+    /* v4.12.68 · 🚨 토스트가 화면 전체를 덮던 버그 — v4.12.67 P1-16 에서 CSS 를 top:auto + bottom 고정(하단 탭바 위)으로 바꿨는데
+       여기서 inline top 까지 넣어 top+bottom 이 동시에 잡혀 높이가 화면만큼 늘어났다. → inline top 을 지우고 CSS(bottom) 위치를 따른다. */
+    try { host.style.top = ''; } catch (_) {}
   }
   /* v4.12.54 · 특급 속보 토스트 중복 차단 — 같은 사건(PCE·CPI·FOMC 등) 기사가 여러 언론사로 반복돼도 한 번만 */
   function hotSeenList() {
@@ -30134,7 +30126,7 @@ window.__ML_SVG = function (name, cls, size) {
       const pr = isNum(d.premium) ? d.premium : NaN;
       const up = !(pr < 0);
       const kcAt = kstStamp(d.at);
-      sub = '크립토 · 업비트·글로벌·원/달러 · 기준 ' + kcAt;
+      sub = '업비트·글로벌·원/달러 · 기준 ' + kcAt;
       big = isNum(pr) ? fmtPct(pr) : '–'; bigCol = isNum(pr) ? (pr > 0 ? cUp : pr < 0 ? cDown : cFlat) : cFlat;
       rows = [
         [T('kcUpbit'), isNum(d.krp) ? money(d.krp, 0) : '–', '#f7efdd'],
@@ -30145,10 +30137,10 @@ window.__ML_SVG = function (name, cls, size) {
       note = T('kcNote');
       footNote = 'market-live-kimchi';
     } else if (kind === 'fng') {
-      icon = '😨'; title = '크립토 공포·탐욕';
+      icon = '😨'; title = '코인 공포·탐욕';
       const v = isNum(d.v) ? d.v : NaN;
       const fngAt = d.tsMs ? kstStamp(d.tsMs) : (d.ts ? String(d.ts) : kstStamp());
-      sub = '크립토 · alternative.me · 기준 ' + fngAt;
+      sub = 'alternative.me · 기준 ' + fngAt;
       big = isNum(v) ? (String(Math.round(v)) + ' · ' + (d.label || '')) : '–';
       bigCol = d.col || (isNum(v) ? (v < 25 ? '#2f6ff6' : v < 45 ? '#3f9be0' : v < 55 ? '#8b95a7' : v < 75 ? '#f0a90b' : '#f6465d') : cFlat);
       rows = [
@@ -30289,7 +30281,9 @@ window.__ML_SVG = function (name, cls, size) {
     const c = WX.cities[WX.idx % WX.cities.length];
     const apply = () => {
       el.e.textContent = c.emoji || '🌤️';
-      el.t.textContent = c.name + ' ' + (c.temp === null || c.temp === undefined ? '–' : c.temp + '°');
+      /* v4.12.68 · 시안 B 컴팩트 — 칩에는 온도만(3°), 도시 이름은 aria-label·title 에 */
+      el.t.textContent = (c.temp === null || c.temp === undefined ? '–' : c.temp + '°');
+      { const sep = document.getElementById('sbWxSep'); if (sep) sep.hidden = false; }
       /* v4.12.54 · 도시 로테이션 안내 — 칩이 몇 초마다 도시를 바꿔 보여준다는 걸 툴팁으로 알려준다 */
       el.chip.setAttribute('aria-label', c.name + ' ' + (c.temp === null || c.temp === undefined ? '' : c.temp + '도 ') + c.txt + ' · 전국 날씨 보기 (칩은 도시를 순서대로 돌아가며 보여줘요)');
       el.chip.setAttribute('title', c.name + ' ' + (c.temp === null || c.temp === undefined ? '' : c.temp + '도 ') + ' ' + c.txt + ' · 도시 순환 표시');
@@ -30438,7 +30432,9 @@ window.__ML_SVG = function (name, cls, size) {
     const el = hgChipEls();
     if (!el) return;
     const g = HG.data, ok = !!(g && isNum(g.temp) && g.temp > 0);
-    el.t.textContent = '한강 ' + (ok ? fmt(g.temp, 1) + '°C' : '–');
+    /* v4.12.68 · 시안 B 컴팩트 — 온도만(6.5°) · '한강' 은 title·aria-label 에 */
+    el.t.textContent = ok ? fmt(g.temp, 1) + '°' : '–';
+    { const sep = document.getElementById('sbWxSep'); if (sep) sep.hidden = false; }
     el.chip.setAttribute('aria-label', ok ? ('한강 수온 ' + fmt(g.temp, 1) + '도 · ' + (g.station || '') + ' ' + (g.time || '') + ' 기준 · 상세 보기') : '한강 수온 상세 보기 (결측)');
     el.chip.setAttribute('title', ok ? ('한강 수온 ' + fmt(g.temp, 1) + '°C · ' + (g.station || '') + ' ' + (g.time || '') + ' 기준') : '한강 수온 –');
     el.chip.classList.toggle('err', !ok);
@@ -30577,7 +30573,7 @@ window.__ML_SVG = function (name, cls, size) {
       { c: 'price', n: 'CFD', d: '주식·지수를 실제로 사지 않고 가격 차이만으로 돈을 버는 계약이에요. 레버리지가 커서 조금만 움직여도 손익이 크게 흔들려요. 화면에는 초보자가 이해하기 쉽게 \'선물추종 (CFD)\'로 표시해요.', a: '집을 사지 않고 시세 차이에만 걸어보는 내기.' },
       { c: 'price', n: '야간선물', d: '정규장이 끝난 저녁부터 다음날 새벽까지 거래되는 국내 코스피200 선물이에요. 밤사이 해외 소식을 먼저 반영해요.', a: '자고 있는 사이에도 열려 있는 24시간 편의점.' },
       { c: 'price', n: '프리마켓·애프터마켓', d: '미국 정규장(한국시간 23:30~06:00) 전후의 시간외 거래 예요. 거래량이 적어 가격이 크게 움직일 수 있어요.', a: '문 열기 전·닫은 뒤의 임시 영업시간.' },
-      { c: 'price', n: '24시간 해외가 (크립토)', d: '비트코인 같은 크립토 기반 해외 상품을 주말·밤낮 없이 볼 수 있는 코너예요. 거래소 무기한 선물 가격을 원/달러로 환산해 보여줘요.', a: '잠 안 자고 계속 켜져 있는 해외 시세 창문.' },
+      { c: 'price', n: '24시간 해외가', d: '비트코인 같은 해외 거래소 무기한 선물을 기반으로 한 해외 상품을 주말·밤낮 없이 볼 수 있는 코너예요. 거래소 무기한 선물 가격을 원/달러로 환산해 보여줘요.', a: '잠 안 자고 계속 켜져 있는 해외 시세 창문.' },
       { c: 'flow', n: 'KRX / NXT', d: 'KRX는 한국거래소 정규시장(09:00~15:30), NXT는 넥스트레이드 대체거래소예요. 같은 종목이 시간외에도 NXT에서 늦게까지 거래돼요.', a: '같은 가게를 두 계산대에서 따로 계산하는 것.' },
       { c: 'flow', n: '통합 거래대금', d: 'KRX 정규장과 NXT 거래대금을 합친 오늘 하루 동안 실제로 오간 돈이에요.', a: '여러 계산대 매출을 전부 더한 하루 매출.' },
       { c: 'flow', n: '순매수·순매도', d: '산 금액에서 판 금액을 뺀 값이에요. 순매수면 그 주체가 그만큼 더 많이 샀다는 뜻이에요.', a: '사온 것 빼기 판 것 = 남은 장바구니.' },

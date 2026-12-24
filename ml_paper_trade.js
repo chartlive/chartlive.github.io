@@ -726,13 +726,14 @@
     return q.p >= o.limit;
   }
   function pendingTag(o) {
-    if (o.side === 'buy') return { cls: 'buy', txt: '지정매수' };
-    if (o.side === 'sell') return { cls: 'sell', txt: '지정매도' };
+    if (o.side === 'buy') return { cls: 'buy', txt: o.mkt ? '예약매수' : '지정매수' };
+    if (o.side === 'sell') return { cls: 'sell', txt: o.mkt ? '예약매도' : '지정매도' };
     if (o.side === 'long') return { cls: 'long', txt: '롱 ' + o.leverage + '×' };
     return { cls: 'short', txt: '숏 ' + o.leverage + '×' };
   }
   function pendingFillText(o) {
     var item = SYM[o.symId] || { kind: o.kind, market: '', name: o.name, tk: '' };
+    if (o.mkt) return '🎯 장 열림 체결! ' + item.name + ' ' + priceStr(item, o.limit) + (o.kind === 'coin' ? ' · ' + (o.side === 'long' ? '롱' : '숏') + ' ' + o.leverage + '×' : '');
     return '🎯 지정가 체결! ' + item.name + ' ' + priceStr(item, o.limit) + (o.kind === 'coin' ? ' · ' + (o.side === 'long' ? '롱' : '숏') + ' ' + o.leverage + '×' : '');
   }
   /* 예약해 둔 주문을 실제 포지션·거래 내역으로 반영한다(체결 시점 기준, 지정가로 체결). */
@@ -791,6 +792,16 @@
     for (var i = 0; i < list.length; i++) {
       var o = list[i];
       if (o.kind === 'coin' && !quoteFresh(o.symId)) continue;   /* v1.4.0 · 시세 재연결 중에는 지정가 체결을 미룬다 */
+      /* v4.12.68 · 주식은 그 시장이 지금 열려 있을 때만 체결 — 장 마감·휴장 중에 쌓인 '예약' 주문은 장이 열린 뒤 현재가로 */
+      if (o.kind === 'stock') {
+        if (!stockMarketOpenNow(SYM[o.symId])) continue;
+        if (o.mkt) {
+          var mq = quotes[o.symId];
+          if (!mq || !(mq.p > 0)) continue;
+          o.limit = mq.p;
+          if (o.side === 'buy') { var pk2 = priceKrw(SYM[o.symId], mq.p); if (pk2 > 0) o.qty = o.reserve / pk2; }
+        }
+      }
       if (!pendingHit(o)) continue;
       var still = acc.pending.some(function (x) { return x.id === o.id; });
       if (!still) continue;
@@ -823,6 +834,11 @@
         limit: limit, qty: qty, reserve: spend, fx: fx, weightPct: weightPct
       };
       acc.pending.push(o);
+      /* v4.12.68 · 장 마감·휴장 중이면 즉시 체결하지 않고 '장 열리면 체결(예약)' */
+      if (!stockMarketOpenNow(item)) {
+        afterOrderChange(true);
+        return { ok: true, filled: false, reserved: true, id: o.id, msg: '⏳ 장 열리면 체결(예약) · ' + item.name + ' 지정가 ' + priceStr(item, limit) + ' · ' + fmtWon(spend) + '어치' };
+      }
       if (pendingHit(o)) {
         var r = fillPending(o); afterOrderChange(true);
         return { ok: true, filled: true, id: o.id, msg: r.msg };
@@ -846,6 +862,10 @@
       entry: snap.entry, fxAtOpen: snap.fxAtOpen, openedAt: snap.openedAt
     };
     acc.pending.push(o2);
+    if (!stockMarketOpenNow(item)) {
+      afterOrderChange(true);
+      return { ok: true, filled: false, reserved: true, id: o2.id, msg: '⏳ 장 열리면 체결(예약) · ' + item.name + ' 지정가 ' + priceStr(item, limit) + ' · ' + fmtQty(sellQty) + '주' };
+    }
     if (pendingHit(o2)) {
       var r2 = fillPending(o2); afterOrderChange(true);
       return { ok: true, filled: true, id: o2.id, msg: r2.msg };
@@ -909,14 +929,17 @@
       refundTxt = fmtQty(o.qty) + '주 환원';
     }
     afterOrderChange(true);
-    toast('↩️ 지정가 주문 취소 · ' + (item ? item.name + ' ' : '') + refundTxt);
-    return { ok: true, id: id, msg: '지정가 주문 취소 · ' + refundTxt };
+    var clbl = o.mkt ? '예약 주문 취소' : '지정가 주문 취소';   /* v4.12.68 · 휴장 예약 주문 취소 문구 */
+    toast('↩️ ' + clbl + ' · ' + (item ? item.name + ' ' : '') + refundTxt);
+    return { ok: true, id: id, msg: clbl + ' · ' + refundTxt };
   }
 
   /* ── 주문 — 주식 (현물 1×) ───────────────────────────────────── */
   function buyStock(item, weightPct) {
     var q = quotes[item.id];
     if (!q || !(q.p > 0)) return { ok: false, msg: '시세를 불러오는 중이에요. 잠시만요!' };
+    /* v4.12.68 · 장 마감·휴장 중 주식 즉시 체결 금지 → 장 열리면 체결(예약) */
+    if (!stockMarketOpenNow(item)) return reserveStockOrder(item, 'buy', weightPct);
     var spend = Math.floor(acc.cash * clamp(weightPct, 1, 100) / 100);
     if (spend < 1000) return { ok: false, msg: '주문 가능한 현금이 부족해요' };
     var pk = priceKrw(item, q.p);
@@ -944,6 +967,8 @@
   function sellStock(item, weightPct) {
     var q = quotes[item.id];
     if (!q || !(q.p > 0)) return { ok: false, msg: '시세를 불러오는 중이에요. 잠시만요!' };
+    /* v4.12.68 · 장 마감·휴장 중 주식 즉시 체결 금지 → 장 열리면 체결(예약) */
+    if (!stockMarketOpenNow(item)) return reserveStockOrder(item, 'sell', weightPct);
     var p = null;
     for (var i = 0; i < acc.positions.length; i++) { if (acc.positions[i].kind === 'stock' && acc.positions[i].symId === item.id) { p = acc.positions[i]; break; } }
     if (!p) return { ok: false, msg: '보유 중인 ' + item.name + ' 이(가) 없어요' };
@@ -964,6 +989,70 @@
     });
     afterOrderChange();
     return { ok: true, msg: '✅ ' + item.name + ' ' + fmtWon(proceeds) + '어치 팔았어요 (' + fmtSignedWon(pnl) + ')', qty: sellQty, proceeds: proceeds, pnl: pnl };
+  }
+
+  /* ── v4.12.68 · 장 마감·휴장 중 주식 주문 → '장 열리면 체결(예약)' ──────────────
+     · 국장: 평일 09:00~15:30 KST · 주말·KRX 휴장일 휴장 · 미장: 평일 09:30~16:00 ET · 주말·미국 휴장일 · 크리스마스 이브 13:00 ET 조기 마감
+     · 현금(매수)·수량(매도)은 예약해 두고 장이 열리면 현재가로 체결한다. 미체결 목록에서 취소 가능 · 코인은 24시간 즉시 체결 그대로 */
+  var KR_HOL = { '2026-12-25': 1, '2026-12-31': 1, '2027-01-01': 1 };
+  var US_HOL = { '2026-12-25': 1, '2027-01-01': 1 };
+  function kstYmd(ms) {
+    var d = new Date((ms || Date.now()) + 9 * 3600 * 1000); var p = function (n) { return (n < 10 ? '0' : '') + n; };
+    return d.getUTCFullYear() + '-' + p(d.getUTCMonth() + 1) + '-' + p(d.getUTCDate());
+  }
+  function etParts(ms) {
+    try {
+      var f = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false });
+      var o = {}; f.formatToParts(new Date(ms || Date.now())).forEach(function (x) { o[x.type] = x.value; });
+      var dow = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(o.weekday);
+      return { dow: dow, mins: (parseInt(o.hour, 10) % 24) * 60 + parseInt(o.minute, 10), ymd: o.year + '-' + o.month + '-' + o.day, m: +o.month, d: +o.day };
+    } catch (_) { return { dow: 1, mins: 0, ymd: '', m: 0, d: 0 }; }
+  }
+  function stockMarketOpenNow(item) {
+    if (!item || item.kind !== 'stock') return true;   /* 코인은 24시간 */
+    var now = Date.now();
+    if (item.market === 'US') {
+      var e = etParts(now);
+      if (e.dow === 0 || e.dow === 6) return false;
+      if (US_HOL[e.ymd]) return false;
+      if (e.m === 12 && e.d === 24 && e.mins >= 13 * 60) return false;
+      return e.mins >= 570 && e.mins < 960;
+    }
+    var d = kstDate(now), day = d.getUTCDay(), mins = d.getUTCHours() * 60 + d.getUTCMinutes();
+    if (day === 0 || day === 6) return false;
+    if (KR_HOL[kstYmd(now)]) return false;
+    return mins >= 540 && mins < 930;   /* 09:00~15:30 KST */
+  }
+  function reserveStockOrder(item, action, weightPct) {
+    var q = quotes[item.id];
+    if (!q || !(q.p > 0)) return { ok: false, msg: '시세를 불러오는 중이에요. 잠시만요!' };
+    var px = q.p;
+    var fx = item.market === 'US' ? fxUsdKrw : 1;
+    if (item.market === 'US' && !(fx > 0)) return { ok: false, msg: '환율을 불러오는 중이에요' };
+    if (action === 'buy') {
+      var spend = Math.floor(acc.cash * clamp(weightPct, 1, 100) / 100);
+      if (spend < 1000) return { ok: false, msg: '주문 가능한 현금이 부족해요' };
+      var pk = priceKrw(item, px);
+      if (!(pk > 0)) return { ok: false, msg: '환율을 불러오는 중이에요' };
+      acc.cash -= spend;
+      var o = { id: newOid(), ts: Date.now(), kind: 'stock', symId: item.id, name: item.name, side: 'buy', leverage: 1, limit: px, qty: spend / pk, reserve: spend, fx: fx, weightPct: weightPct, mkt: true, queued: true };
+      acc.pending.push(o);
+      afterOrderChange(true);
+      return { ok: true, filled: false, reserved: true, id: o.id, msg: '⏳ 장 열리면 체결(예약) · ' + item.name + ' ' + fmtWon(spend) + '어치' };
+    }
+    var p = null;
+    for (var i = 0; i < acc.positions.length; i++) { if (acc.positions[i].kind === 'stock' && acc.positions[i].symId === item.id) { p = acc.positions[i]; break; } }
+    if (!p) return { ok: false, msg: '보유 중인 ' + item.name + ' 이(가) 없어요' };
+    var w = clamp(weightPct, 1, 100) / 100;
+    var sellQty = p.qty * w, costPart = p.cost * w;
+    if (!(sellQty > 1e-12)) return { ok: false, msg: '매도할 수량이 부족해요' };
+    var snap = { entry: p.entry, fxAtOpen: p.fxAtOpen || 1, openedAt: p.openedAt || Date.now() };
+    p.qty -= sellQty; p.cost -= costPart;
+    if (p.qty <= 1e-9 || p.cost <= 0.5) acc.positions = acc.positions.filter(function (x) { return x.pid !== p.pid; });
+    var o2 = { id: newOid(), ts: Date.now(), kind: 'stock', symId: item.id, name: item.name, side: 'sell', leverage: 1, limit: px, qty: sellQty, costPart: costPart, reserve: 0, fx: fx, weightPct: weightPct, entry: snap.entry, fxAtOpen: snap.fxAtOpen, openedAt: snap.openedAt, mkt: true, queued: true };
+    acc.pending.push(o2);
+    afterOrderChange(true);
+    return { ok: true, filled: false, reserved: true, id: o2.id, msg: '⏳ 장 열리면 체결(예약) · ' + item.name + ' ' + fmtQty(sellQty) + '주' };
   }
 
   /* ── 주문 — 코인 (레버리지 1×~20× · 격리 마진) ──────────────── */
@@ -3701,7 +3790,13 @@
     var sItem = SYM[ui.stockSymId] || STOCK_KR[0], sq = quotes[sItem.id] || { p: 0, pc: 0 };
     var spend = Math.floor(acc.cash * ui.weights.stock / 100);
     if (els.stockSum) {
-      if (ui.orderType.stock === 'limit') {
+      if (!stockMarketOpenNow(sItem)) {
+        /* v4.12.68 · 장 마감·휴장 안내 — 지금 주문하면 장이 열릴 때 체결(예약)된다는 걸 분명하게 */
+        var slInp0 = limitEl('stock'), slv0 = slInp0 ? num(slInp0.value) : NaN;
+        els.stockSum.textContent = (ui.orderType.stock === 'limit' && slv0 > 0)
+          ? ('⏳ 장 마감 · 장 열리면 체결(예약) · 지정가 ' + priceStr(sItem, slv0) + ' · ' + fmtWon(spend) + '어치')
+          : ('⏳ 장 마감 · 주문하면 장 열리면 체결돼요 (예약 · ' + fmtWon(spend) + '어치)');
+      } else if (ui.orderType.stock === 'limit') {
         var slInp = limitEl('stock'), slv = slInp ? num(slInp.value) : NaN;
         els.stockSum.textContent = (slv > 0)
           ? ('지정가 ' + priceStr(sItem, slv) + '에 ' + fmtWon(spend) + '어치 주문 대기 · 도달 시 자동 체결')
@@ -3880,7 +3975,7 @@
     var item = SYM[o.symId] || { name: o.name || '', tk: '', kind: o.kind, market: '' };
     var tg = pendingTag(o);
     var amt = (o.kind === 'stock' && o.side === 'buy') ? fmtWon(o.reserve) : (o.kind === 'coin' ? '증거금 ' + fmtWon(o.margin) : fmtWon(o.costPart || 0));
-    var info = '지정가 ' + priceStr(item, o.limit);
+    var info = o.mkt ? ('장 열리면 체결(예약) · 현재가 ' + priceStr(item, o.limit)) : ('지정가 ' + priceStr(item, o.limit));
     return '<div class="mlp-prow" data-mlp-pend="' + o.id + '">' +
       '<span class="ptag ' + tg.cls + '">' + tg.txt + '</span>' +
       '<span class="pnm">' + esc(item.name) + '</span>' +
@@ -5581,6 +5676,7 @@
     WEIGHTS: WEIGHTS.slice(),
     TIMEFRAMES: TIMEFRAMES.map(function (t) { return { k: t.k, label: t.label, ms: t.ms }; }),
     _test: {
+      sym: function (id) { return SYM[id]; },   /* v4.12.68 · 휴장 주문 예약 검수용 */
       quotes: function () { return quotes; },
       account: function () { return acc; },
       total: function () { return totalSummary(); },
@@ -5618,6 +5714,7 @@
         return applyQuote(it, price, prev, prev > 0 ? (price / prev - 1) * 100 : 0, Date.now(), 'test', !!q0.sessionOpen, q0.mst || '');
       },
       checkPendingOrders: checkPendingOrders,
+      stockMarketOpenNow: stockMarketOpenNow,   /* v4.12.68 · 휴장 중 주문 → 장 열리면 체결(예약) 검수용 */
       placeStockLimit: placeStockLimit, placeCoinLimit: placeCoinLimit, cancelPending: cancelPending,
       pending: function () { return acc.pending; },
       updateHoldBar: updateHoldBar,

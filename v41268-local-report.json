@@ -1,0 +1,295 @@
+{
+ "pass": [
+  "[1] index.html ?v=4.12.68 전면 · 4.12.67c 잔존 0 · verLine v4.12.68",
+  "[1] sw.js ml-v4.12.68 · SHELL ?v=4.12.68",
+  "[1] app.js VERSION v4.12.68 · v480_widgets VERSION/ASSET_V 4.12.68 · NOTICE_LATEST 4.12.68 + 공지 v4.12.68",
+  "[2] 🚨 P0 쪼그라듦 — body.st-on #main padding-right:54px 제거 · 0 !important",
+  "[2] 시안 B 상태바 마크업 — sbKr/sbUs/sbOv 3칩 + sbBoard + 날씨 알약(sbWx)",
+  "[2] 시안 B CSS — .sb-chip/.sb-ov.on/.sb-ovgrid/.sb-board",
+  "[2] NXT 포함 시간표 · 자동 기본 ON · SB_BOARDS",
+  "[2] 위 3칩 누르면 상단 보드 전환(추가 토글줄·탭 없음) · 24시간 해외가 3카드(나스닥/S&P500/비트코인)",
+  "[2] 홈 쌍둥이 제거 — HOME_BOARD 에서 esf·nqf 제거(공식 spx·ndx 유지)",
+  "[2] '크립토' 라벨 제거 — 24시간 해외가 · 코인 라벨만",
+  "[3] 지연 배지 금지 — quoteSessLive + 마감/휴장 시 '지연' 0 (홈 카드·상세)",
+  "[3] 미국 조기 마감(12/24 13:00 ET)·CME 13:15 ET·외환 성탄 휴장·호가 얼면 마감",
+  "[4] 카톡 공유 링크 콜드 오픈 뒤로가기 — deepOpen 바닥 엔트리(replaceState+pushState) · 기사 딥링크 유지",
+  "[5] 모의투자 휴장 중 주문 가드 — stockMarketOpenNow · reserveStockOrder · '장 열리면 체결(예약)'",
+  "[5] 모의투자 가드 본문(국장 09:00~15:30 · KR/US 휴장 · 예약 · 코인 즉시 유지)",
+  "[5] 목록 초심플 — cmShort(3월물) · rowStateShortOf · 목록 행 badge/r-tk 제거",
+  "[5] ⓘ → 섹션 ? 와 같은 원형 ? (ml-help-btn dsum-i · mlSvg('help')) · 'ⓘ' 잔존 0",
+  "[5] US 2000 지연 오표기 제거 — '2~5분 지연' 문구 삭제",
+  "[6] EN Auto Auto summary — '자동 정리' 정확 항목 추가",
+  "[LOCAL] 시안 B 3칩 — 국장/미장/24시간 해외가 · 국장 라벨 '국장 휴장'(12/25 KRX 휴장)",
+  "[LOCAL] 12/25 자동 기본 ON = 24시간 해외가 · 보드 첫 화면 노출(0스크롤) · 쌍둥이 esf/nqf 0 · 스크린샷 v41268-live-home-mobile.png",
+  "[LOCAL] 24시간 해외가 중복 0(하단 큰 24H 카드 숨김) · 글로벌 마켓 섹션 대체",
+  "[LOCAL] 홈 '지연' 배지 0 · '크립토' 0 · 상태바 390px 한 줄(넘침 0) · 날씨 컴팩트 · 특급 속보 토스트가 화면 덮지 않음",
+  "[LOCAL] 국장 칩 → 국장 지수(코스피·코스닥·코스피200·선물·원달러) · 쌍둥이/24H 없음 · 스크린샷 v41268-live-home-kr-closed.png",
+  "[LOCAL] 미장 칩 → 공식 S&P 500 · 나스닥 100 (US 500/US TECH 100 아님)",
+  "[LOCAL] 24시간 해외가 칩으로 복귀",
+  "[LOCAL] 🚨 전 시장 탭(12개) 390px — top·스크롤 모두 가로 넘침 0 · 본문 폭 390 유지(padding-right 0)",
+  "[LOCAL] 선물 목록 초심플 — 배지/티커 0 · 계약월 '3월물' · 잡음 라벨(인베스팅 CFD·선물추종·CFD·NIY) 0 · 지연 0 · 스크린샷 v41268-live-futures-clean.png",
+  "[LOCAL] 종목 상세 ? 버튼 통일 — ⓘ 0 · ml-help-btn+SVG 11/11 · 스크린샷 v41268-live-stock-detail-q.png",
+  "[LOCAL] 📰 뉴스 탭 스크롤 후 쪼그라듦 0 — view/헤더/TOP10/피드 모두 390 · 카드 우측 여백 정상 · 스크린샷 v41268-live-news-scrolled.png",
+  "[LOCAL] 캘린더·개미놀이터·설정·홈 스크롤 폭 390 · 넘침 0",
+  "[LOCAL] 모의투자 휴장 중 주식 매수 → '장 열리면 체결(예약)' · 즉시 체결 아님 · 미체결 예약 저장 · 취소 환불 · 코인은 즉시",
+  "[LOCAL] JS 예외 0 · 자사 4xx 0",
+  "[LOCAL] 카톡 콜드 오픈 뒤로가기 1번 — 기사/종목상세/리포트 모달만 닫히고 MarketLive 유지",
+  "[PC 1440] 홈 — '273분 지연'·'299분 지연' 등 마감·휴장 지연 배지 0 · 시안 B 3칩 한 줄 · 넘침 0",
+  "[PC 1440] JS 예외 0",
+  "[EN] 홈 — 시안 B 3칩·보드 영문 · 'Auto Auto summary' 0 · 한국어 잔여 0 · 스크린샷 v41268-live-en-home.png"
+ ],
+ "fail": [],
+ "extra": {
+  "mobile": {
+   "home": {
+    "ver": "v4.12.68 · 2026.12 배포",
+    "kr": "국장 휴장",
+    "us": "미장 마감",
+    "ov": "자동 · 24시간 해외가",
+    "chipCls": {
+     "kr": "sb-chip sb-kr",
+     "us": "sb-chip sb-us",
+     "ov": "sb-chip sb-ov on off"
+    },
+    "mode": "ov",
+    "boardTxt": "24시간 해외가 · 연중무휴 실시간 (위 칩 누르면 국장/미장 전환) 전체 보기 › 나스닥 24H 27,979 +0.15% S&P500 24H 7,421 +0.43% 비트코인 6,634만 +4.33%",
+    "boardTop": 150,
+    "boardBottom": 264,
+    "boardHidden": false,
+    "ovHidden": true,
+    "mktHidden": true,
+    "inView": true,
+    "lag": [],
+    "hasCrypto": false,
+    "sbW": "366/366",
+    "docW": "390/390",
+    "wx": "5° | 6.5°",
+    "mitem": true,
+    "hasEsfNqf": false,
+    "toastH": 67
+   },
+   "homeShot": "v41268-live-home-mobile.png",
+   "kr": {
+    "cards": [
+     {
+      "id": "kospi",
+      "t": "코스피 5,246.43 ▲ 22.99 +0.44%"
+     },
+     {
+      "id": "kosdaq",
+      "t": "코스닥 737.23 ▼ 3.30 -0.45%"
+     },
+     {
+      "id": "kospi200",
+      "t": "코스피200 803.61 ▲ 5.05 +0.63%"
+     },
+     {
+      "id": "kospi200f",
+      "t": "코스피200 선물 795.00 ▼ 1.75 -0.22% 야간 마감"
+     },
+     {
+      "id": "usdkrw",
+      "t": "원/달러 1,333.00원 ▼ 0.45 -0.03%"
+     }
+    ],
+    "mode": "kr",
+    "top": 150,
+    "boardH": 313,
+    "ovHidden": false,
+    "head": "🌐 국장 지수 NXT 포함 · 정규장 종가 (위 칩 누르면 전환) 🗺️ 히트맵 전체 보기 ›"
+   },
+   "krShot": "v41268-live-home-kr-closed.png",
+   "us": {
+    "ids": [
+     "spx",
+     "ndx",
+     "dji",
+     "ixic",
+     "usdkrw"
+    ],
+    "mode": "us",
+    "head": "🌐 미장 지수 정규장 종가 · ET (위 칩 누르면 전환) 🗺️ 히트맵 전체 보기 ›"
+   },
+   "futShot": "v41268-live-futures-clean.png",
+   "stkShot": "v41268-live-stk-scrolled.png",
+   "coinShot": "v41268-live-coin-scrolled.png",
+   "fut": {
+    "n": 42,
+    "badges": 0,
+    "rtk": 0,
+    "cmSample": [
+     "3월물",
+     "3월물",
+     "3월물",
+     "12월물",
+     "2월물",
+     "3월물",
+     "2월물",
+     "2월물"
+    ],
+    "cmLong": 0,
+    "states": [
+     "휴장",
+     "휴장",
+     "마감",
+     "마감",
+     "마감",
+     "마감",
+     "마감",
+     "마감",
+     "마감",
+     "마감"
+    ],
+    "hasNoisy": false,
+    "hasLag": false,
+    "firstRow": "코스피200 선물 3월물 휴장 795.00 ▼ 1.75 -0.22%"
+   },
+   "detailQ": {
+    "n": 11,
+    "styled": 11,
+    "txtI": false,
+    "sample": [
+     {
+      "t": "52w",
+      "cls": "ml-help-btn dsum-i",
+      "svg": true,
+      "w": 16,
+      "h": 16
+     },
+     {
+      "t": "PER",
+      "cls": "ml-help-btn dsum-i",
+      "svg": true,
+      "w": 16,
+      "h": 16
+     },
+     {
+      "t": "추정PER",
+      "cls": "ml-help-btn dsum-i",
+      "svg": true,
+      "w": 16,
+      "h": 16
+     },
+     {
+      "t": "PBR",
+      "cls": "ml-help-btn dsum-i",
+      "svg": true,
+      "w": 16,
+      "h": 16
+     }
+    ]
+   },
+   "detailShot": "v41268-live-stock-detail-q.png",
+   "news": {
+    "viewW": 390,
+    "headW": 390,
+    "listW": 390,
+    "cardW": 366,
+    "cardRight": 378,
+    "padR": "0px",
+    "docW": 390,
+    "inner": 390
+   },
+   "newsShot": "v41268-live-news-scrolled.png",
+   "otherTabs": {
+    "calendar": {
+     "viewW": 390,
+     "docW": 390,
+     "inner": 390,
+     "padR": "0px"
+    },
+    "extra": {
+     "viewW": 390,
+     "docW": 390,
+     "inner": 390,
+     "padR": "0px"
+    },
+    "tools": {
+     "viewW": 390,
+     "docW": 390,
+     "inner": 390,
+     "padR": "0px"
+    },
+    "home": {
+     "viewW": 390,
+     "docW": 390,
+     "inner": 390,
+     "padR": "0px"
+    }
+   },
+   "paper": {
+    "open": false,
+    "us": false,
+    "r": {
+     "ok": true,
+     "filled": false,
+     "reserved": true,
+     "id": "omy27kjbn9ha2",
+     "msg": "⏳ 장 열리면 체결(예약) · 삼성전자 10,000,000원어치"
+    },
+    "pending": 1,
+    "mkt": true,
+    "cancel": {
+     "ok": true,
+     "id": "omy27kjbn9ha2",
+     "msg": "예약 주문 취소 · 10,000,000원 환불"
+    },
+    "cashBack": true,
+    "coinOk": false
+   },
+   "paperShot": "v41268-live-paper-closed.png",
+   "errs": [],
+   "bad4xx": []
+  },
+  "deep": {
+   "article": {
+    "opened": true,
+    "histLen": 3,
+    "alive": true,
+    "url": "http://127.0.0.1:8996/",
+    "closed": true,
+    "errs": []
+   },
+   "open": {
+    "opened": true,
+    "histLen": 3,
+    "alive": true,
+    "url": "http://127.0.0.1:8996/",
+    "closed": true,
+    "errs": []
+   },
+   "report": {
+    "opened": true,
+    "histLen": 3,
+    "alive": true,
+    "url": "http://127.0.0.1:8996/",
+    "closed": true,
+    "errs": []
+   }
+  },
+  "pc": {
+   "lag": [],
+   "has273": false,
+   "mode": "ov",
+   "board": "24시간 해외가 · 연중무휴 실시간 (위 칩 누르면 국장/미장 전환) 전체 보기 › 나스닥 24H 27,981 +0.21% S&P500 24H 7,421 +0.43% 비트코인 6,637만 +4.37%",
+   "w": 1392,
+   "inner": 1440,
+   "docW": 1440,
+   "row": 26,
+   "chips": [
+    {
+     "t": "국장 휴장",
+     "on": false
+    },
+    {
+     "t": "미장 마감",
+     "on": false
+    },
+    {
+     "t": "자동 · 24시간 해외가",
+     "on": true
+    }
+   ]
+  }
+ }
+}
