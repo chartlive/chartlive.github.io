@@ -273,3 +273,92 @@
   display:grid; place-items:center; font-size:10px; font-weight:850; color:#fff; background:var(--accent, #4f7cff);
 }
 .docbody .ih-safe{ margin:2px 0 0; font-size:11.5px; font-weight:700; color:#22c55e; }
+
+/* ══════ v4.12.54 · [한눈에 요약 | 상세 리포트] + 📷 이미지 저장 — 공유 카드와 같은 1장 대시보드 ══════ */
+.w483-viewbar{ display:flex; align-items:center; gap:8px; margin:0 0 10px; padding:2px 0 4px; position:sticky; top:-2px; z-index:4; background:var(--bg-elev, #0d121b); }
+.w483-seg{ flex:1 1 auto; min-width:0; display:flex; gap:3px; padding:3px; border-radius:13px; background:var(--w483-card); border:1px solid var(--w483-line); }
+.w483-seg button{ flex:1 1 0; min-width:0; height:34px; border-radius:10px; border:0; background:transparent; color:var(--w483-tx2); font-size:12px; font-weight:850; letter-spacing:-.25px; white-space:nowrap; cursor:pointer; }
+.w483-seg button.on{ color:#1c1305; background:linear-gradient(135deg, #f8c455, #f59e0b); box-shadow:0 3px 12px rgba(246,183,60,.30); }
+.w483-imgsave{ flex:0 0 auto; height:40px; padding:0 11px; border-radius:12px; border:1px solid color-mix(in srgb, var(--w483-gold) 55%, var(--w483-line)); background:color-mix(in srgb, var(--w483-gold) 16%, var(--w483-card)); color:var(--w483-gold); font-size:11.5px; font-weight:850; letter-spacing:-.2px; white-space:nowrap; cursor:pointer; }
+.w483-imgsave:active{ transform:scale(.98); }
+.w483-imgsave[disabled]{ opacity:.45; }
+.w483-corr{ margin:0 0 9px; padding:8px 10px; border-radius:10px; font-size:11px; font-weight:750; line-height:1.5; color:#ffe3a8; background:rgba(240,185,11,.12); border:1px solid rgba(240,185,11,.42); }
+.w483-corr b{ font-weight:850; }
+:root[data-theme="light"] .w483-corr{ color:#7a5200; background:rgba(240,185,11,.14); }
+
+.w483-dash{ display:block; }
+.w483-dkpi{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:6px; margin:0 0 10px; }
+.w483-dkpi > div{ min-width:0; }
+.w483-dkpi .w483-mc{ padding:9px 10px 8px; border-radius:12px; }
+.w483-dkpi .w483-mc-l{ font-size:10.5px; }
+.w483-dkpi .w483-mc-v{ margin-top:2px; font-size:17px; letter-spacing:-.45px; }
+.w483-dkpi .w483-mc-c{ margin-top:2px; font-size:12px; }
+.w483-dkpi .w483-mc-b{ height:16px; }
+.w483-dkpi .w483-mc-bk, .w483-dkpi .w483-mc-bt{ font-size:8.5px; }
+/* 모바일 2×3 — 5번(esf)·8번(mu) 은 숨겨 코스피·코스닥·선물·나스닥100 CFD·반도체·엔비디아 6칸 */
+.w483-dkpi > div:nth-child(5), .w483-dkpi > div:nth-child(8){ display:none; }
+
+.w483-dcols{ display:block; }
+.w483-dcol{ min-width:0; }
+.w483-dcard{ background:var(--w483-card); border:1px solid var(--w483-line); border-radius:14px; padding:10px 12px 9px; margin:0 0 8px; }
+.w483-dcard h4{ margin:0 0 6px; font-size:12.5px; font-weight:850; letter-spacing:-.3px; color:#9db6ff; }
+.w483-dsum{ background:color-mix(in srgb, var(--w483-accent) 9%, var(--w483-card)); border-color:color-mix(in srgb, var(--w483-accent) 26%, var(--w483-line)); }
+.w483-dbul{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px; }
+.w483-dbul li{ position:relative; padding-left:12px; font-size:12.6px; font-weight:600; line-height:1.55; color:var(--w483-tx); letter-spacing:-.2px; }
+.w483-dbul li::before{ content:""; position:absolute; left:1px; top:7px; width:5px; height:5px; border-radius:50%; background:#6b8cff; }
+.w483-drows{ display:flex; flex-direction:column; }
+.w483-drow{ display:flex; align-items:baseline; gap:6px; padding:6px 0; border-top:1px solid color-mix(in srgb, var(--w483-line) 70%, transparent); font-size:12.3px; line-height:1.35; }
+.w483-drow:first-child{ border-top:0; padding-top:1px; }
+.w483-dn{ flex:1 1 auto; min-width:0; font-weight:700; color:var(--w483-tx); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; letter-spacing:-.2px; }
+.w483-dex{ flex:0 0 auto; font-style:normal; font-size:9.5px; font-weight:750; color:var(--w483-tx3); white-space:nowrap; }
+.w483-dv{ flex:0 0 auto; font-weight:850; color:var(--w483-tx); font-variant-numeric:tabular-nums; letter-spacing:-.2px; white-space:nowrap; }
+.w483-dp{ flex:0 0 62px; text-align:right; font-style:normal; font-weight:800; font-size:11.5px; font-variant-numeric:tabular-nums; letter-spacing:-.2px; white-space:nowrap; }
+.w483-dcap{ display:flex; justify-content:space-between; align-items:baseline; gap:6px; margin:9px 0 1px; font-size:10.5px; font-weight:850; color:var(--w483-tx2); letter-spacing:-.2px; }
+.w483-dcard > h4 + .w483-dcap{ margin-top:2px; }
+.w483-dcap span:last-child{ color:var(--w483-tx3); font-weight:700; font-size:9.5px; white-space:nowrap; }
+.w483-dtblwrap{ border:1px solid var(--w483-line); border-radius:10px; overflow:hidden; background:color-mix(in srgb, var(--w483-card2) 62%, transparent); }
+.w483-dtbl{ width:100%; border-collapse:collapse; table-layout:fixed; }
+.w483-dtbl th{ font-size:9.5px; font-weight:800; color:var(--w483-tx3); padding:5px 6px; background:rgba(255,255,255,.035); text-align:right; white-space:nowrap; }
+.w483-dtbl th:first-child{ text-align:left; }
+.w483-dtbl th.r{ text-align:right; }
+.w483-dtbl td{ padding:5px 6px; font-size:11.5px; border-top:1px solid color-mix(in srgb, var(--w483-line) 70%, transparent); }
+.w483-dtbl td:first-child{ font-weight:800; white-space:nowrap; }
+.w483-dtbl td.r{ text-align:right; font-variant-numeric:tabular-nums; }
+.w483-dtbl td b{ display:block; font-size:11.7px; font-weight:850; letter-spacing:-.2px; }
+.w483-dtbl td small{ display:block; font-size:9px; font-weight:700; color:var(--w483-tx3); }
+.w483-dxrow{ display:grid; grid-template-columns:minmax(64px,1fr) auto auto; align-items:baseline; gap:8px; padding:6px 0; border-top:1px solid color-mix(in srgb, var(--w483-line) 70%, transparent); font-size:12px; }
+.w483-dxrow:first-child{ border-top:0; padding-top:1px; }
+.w483-dx2, .w483-dx3{ display:inline-flex; align-items:baseline; gap:4px; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.w483-dx2 b, .w483-dx3 b{ font-weight:850; }
+.w483-dx2 em, .w483-dx3 em{ font-style:normal; font-weight:800; font-size:11px; }
+.w483-dx3 i{ font-style:normal; font-size:9px; font-weight:750; color:var(--w483-tx3); }
+.w483-dev{ display:flex; align-items:center; gap:5px; padding:5px 0; border-top:1px solid color-mix(in srgb, var(--w483-line) 70%, transparent); font-size:11.5px; min-width:0; }
+.w483-dev:first-child{ border-top:0; }
+.w483-devt{ flex:0 0 auto; font-size:10px; font-weight:850; color:#9db6ff; background:rgba(79,124,255,.16); padding:2px 5px; border-radius:6px; font-variant-numeric:tabular-nums; }
+.w483-devc{ flex:0 0 auto; font-size:9.5px; font-weight:800; color:var(--w483-tx2); background:rgba(255,255,255,.05); padding:2px 5px; border-radius:6px; }
+.w483-dev b{ min-width:0; font-weight:750; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.w483-dhlist{ display:flex; flex-direction:column; }
+.w483-dhlist a, .w483-dhl{ display:flex; gap:6px; align-items:baseline; padding:5px 0; border-top:1px solid color-mix(in srgb, var(--w483-line) 70%, transparent); color:var(--w483-tx); text-decoration:none; font-size:11.6px; font-weight:650; line-height:1.4; }
+.w483-dhlist a:first-child, .w483-dhl:first-child{ border-top:0; }
+.w483-dhlist em{ flex:0 0 62px; font-style:normal; font-size:9.5px; font-weight:800; color:var(--w483-accent); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.w483-dhlist span{ min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.w483-dstrat{ margin-top:2px; }
+
+/* 모바일(390px): 핵심 KPI 2×3 · 한눈에 보기 · 반도체/DRAM · 한 줄 전략만 (나머지는 상세 리포트 탭) */
+@media (max-width: 839px){
+  .w483-dons{ display:none !important; }
+}
+/* 폴드·PC(840~1440px): 4×2 KPI + 2컬럼 프로 대시보드 + 전체 폭 전략 */
+@media (min-width: 840px){
+  .w483-modal{ width:min(calc(100% - 48px), 1180px); }
+  .w483-dkpi{ grid-template-columns:repeat(4, minmax(0,1fr)); gap:8px; margin-bottom:12px; }
+  .w483-dkpi > div:nth-child(5), .w483-dkpi > div:nth-child(8){ display:block; }
+  .w483-dkpi .w483-mc-v{ font-size:19px; }
+  .w483-dcols{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; align-items:start; }
+  .w483-dcol{ display:flex; flex-direction:column; gap:0; }
+  .w483-dcard{ padding:12px 14px 11px; }
+  .w483-dbul li{ font-size:13px; }
+  .w483-drow{ font-size:12.8px; }
+  .w483-dkpi .w483-mc{ padding:10px 12px; }
+  .w483-dstrat{ grid-column:1 / -1; }
+}

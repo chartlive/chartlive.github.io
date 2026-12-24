@@ -1192,6 +1192,21 @@ async function marketTrend(env, market, days, forceIntra) {
       if (nv.d >= rows[0].d) { rows.unshift({ d: nv.d, p: nv.p, f: nv.f, o: nv.o, nv: 1 }); src = 'kis+naver'; }
     }
   }
+  /* v1.10.11 · 선물(FUT) 장 개장 전(08:45 이전)에는 네이버가 오늘 날짜에 0/0/0을 준다 —
+     그 0을 '오늘 확정치'로 내보내면 홈·상세가 '야간장 마감 확정 · 0억'을 띄운다(리포트는 +2,680/-3,158/+753).
+     값이 전부 0인 오늘 행은 버리고 KV FUT_HIST_KEY 의 직전 확정일 행으로 폴백한다. */
+  let futZeroToday = false;
+  if (isFut && rows[0] && rows[0].d === today && (Math.abs(num(rows[0].p)) + Math.abs(num(rows[0].f)) + Math.abs(num(rows[0].o))) === 0) {
+    futZeroToday = true;
+    let histRows = [];
+    try {
+      const raw = env.KIS_KV ? await env.KIS_KV.get(FUT_HIST_KEY, 'json') : null;
+      const items = (raw && Array.isArray(raw.items) ? raw.items : []).filter((x) => x && /^\d{8}$/.test(String(x.d || '')) && (Math.abs(num(x.p)) + Math.abs(num(x.f)) + Math.abs(num(x.o))) > 0);
+      items.sort((a, b) => (a.d < b.d ? 1 : -1));
+      histRows = items.slice(0, Math.max(10, Math.min(160, days || 30))).map((x) => ({ d: x.d, p: x.p, f: x.f, o: x.o }));
+    } catch (_) {}
+    if (histRows.length) { rows = histRows; src = 'kv'; }
+  }
   /* v4.8.16 · 선물(FUT)도 장중 5분 꺾은선을 KV 에 누적해 내려준다 */
   if (isFut) {
     const st = await futIntradayUpdate(env, nv).catch(() => null);
@@ -1209,7 +1224,7 @@ async function marketTrend(env, market, days, forceIntra) {
     unit: '억원',
     rows: rows.slice(0, Math.max(10, Math.min(160, days || 30))),
     intraday: { date: today, src: intra.src || 'none', pts: intra.pts || [] },
-    ...(isFut ? { night: night || { date: '', pts: [], latest: null, session: '', live: false } } : {}),
+    ...(isFut ? { todayPending: futZeroToday, night: night || { date: '', pts: [], latest: null, session: '', live: false } } : {}),
     note: kisErr ? String(kisErr).slice(0, 120) : '',
   };
 }
@@ -3259,8 +3274,8 @@ async function futuresTrend(env) {
   try { raw = env.KIS_KV ? await env.KIS_KV.get(FUT_HIST_KEY, 'json') : null; } catch (_) {}
   const H = raw && Array.isArray(raw.items) ? raw : { v: 1, items: [], at: 0 };
   let changed = false;
-  if (nv && /^\d{8}$/.test(String(nv.d || ''))) {
-    const row = { d: nv.d, p: nv.p, f: nv.f, o: nv.o };
+  if (nv && /^\d{8}$/.test(String(nv.d || '')) && (Math.abs(num(nv.p)) + Math.abs(num(nv.f)) + Math.abs(num(nv.o))) > 0) {
+    const row = { d: nv.d, p: nv.p, f: nv.f, o: nv.o };   /* v1.10.11 · 장전 0/0/0 행은 이력에 넣지 않는다 */
     const i = H.items.findIndex((x) => x && x.d === row.d);
     if (i >= 0) {
       const cur = H.items[i];
@@ -3407,6 +3422,52 @@ async function naverUpPrevFallback(marketType, limit, dir) {
   return out.slice(0, want);
 }
 
+/* v1.10.11 · 장전 급등·급락 대체 순위의 진짜 '직전 거래일 등락률' — 장중·장마감 구간에 시총 상위 등락률을
+   KV rank_prev_v1 에 하루 한 번 저장해 두고, 개장 전(네이버가 전 종목 0.00% 로 리셋)에 그 스냅샷을 그대로 보여준다.
+   (이전 v1.9.37 은 개장 전 시총 목록의 0.00% 를 '직전 거래일 기준' 각주와 함께 그대로 보여주는 모순이 있었다) */
+const RANK_PREV_KEY = 'rank_prev_v1';
+async function rankPrevSnapshot(env) {
+  const today = kstParts().ymd;
+  let stored = null;
+  try { stored = env.KIS_KV ? await env.KIS_KV.get(RANK_PREV_KEY, 'json') : null; } catch (_) {}
+  const phase = marketPhase();
+  if (phase !== 'pre') {
+    const nz = (stored && Array.isArray(stored.items) ? stored.items : []).filter((it) => it && Math.abs(num((it.krx || {}).changeRate)) > 1e-9).length;
+    if ((!stored || stored.date !== today) || nz < 40) {
+      try {
+        const arr = await naverUpPrevFallback('', 120, 'up');
+        if (arr && arr.filter((it) => Math.abs(num((it.krx || {}).changeRate)) > 1e-9).length >= 40) {
+          const body = { v: 1, date: today, at: Date.now(), items: arr.slice(0, 120) };
+          if (env.KIS_KV) await env.KIS_KV.put(RANK_PREV_KEY, JSON.stringify(body));
+          return { date: today, items: body.items };
+        }
+      } catch (_) {}
+    }
+  }
+  return (stored && Array.isArray(stored.items)) ? { date: String(stored.date || ''), items: stored.items } : { date: '', items: [] };
+}
+async function rankPrevFallback(env, market, lim, type) {
+  const snap = await rankPrevSnapshot(env).catch(() => ({ date: '', items: [] }));
+  const today = kstParts().ymd;
+  const fresh = marketPhase() !== 'pre' && snap.date === today;
+  if (fresh) {
+    /* 장중·장마감 — 방금 만든 오늘 스냅샷(=현재 등락률)을 그대로 쓴다 */
+    let arr = snap.items.slice();
+    if (market) arr = arr.filter((it) => String(it.marketType || '') === market);
+    arr.sort(type === 'down' ? ((a, b) => num(a.krx.changeRate) - num(b.krx.changeRate)) : ((a, b) => num(b.krx.changeRate) - num(a.krx.changeRate)));
+    if (arr.length >= 5) return { list: arr.slice(0, rankLimit(lim, 20)), prevDay: false };
+  }
+  if (snap.date && snap.date !== today && snap.items.length) {
+    /* 개장 전 — 어제(직전 거래일) 저장본 */
+    let arr = snap.items.slice();
+    if (market) arr = arr.filter((it) => String(it.marketType || '') === market);
+    if (!arr.length) arr = snap.items.slice();
+    arr.sort(type === 'down' ? ((a, b) => num(a.krx.changeRate) - num(b.krx.changeRate)) : ((a, b) => num(b.krx.changeRate) - num(a.krx.changeRate)));
+    return { list: arr.slice(0, rankLimit(lim, 20)), prevDay: true };
+  }
+  const arr = await naverUpPrevFallback(market, lim, type).catch(() => []);
+  return { list: arr, prevDay: marketPhase() === 'pre' && arr.some((it) => Math.abs(num((it.krx || {}).changeRate)) > 1e-9) };
+}
 function rankShape(list, type, market, limit) {
   const cap = rankLimit(limit, 10);
   const rows = [];
@@ -3788,6 +3849,7 @@ function stkKrShape(list, sort, tab, q, limit) {
 }
 
 /* ═══════════════════════════════════════════════════════════════
+   v1.10.11 · site 4.12.54 — KRX 정규장 종가 krx_close_v2(오염 v1 폐기·KIS 일별 재적재) + 저장 리포트 rptErrata 정정(12/24 SK 1,177,000·12/23 삼성 178,900) · 모의투자 교차/내 계좌 단일 진실 소스(사이트 측) · 선물 수급 장전 0/0/0 폐기(FUT_HIST 직전 확정일 폴백+todayPending) · 랭킹 rank_prev_v1 직전 거래일 스냅샷 · 히트맵 개장 전 미집계 표식 ·
    v1.9.37 · site 4.12.34 — 장전 리포트 P0-1/P0-2(세션 서술·NXT 프리마켓 분리·야간선물 마감 06:00 · 선물 수급 직전 거래일 확정치·수급 합계 안내) · /ranking/kr?type=down + 장전 0.00% 랭킹 직전 거래일 대체(prevDate) · stkKrMerge 장전 랭킹 0 이 시총 목록 등락률 덮지 않게 ·
    v1.9.36 · site 4.12.33 — 국장 장전(pre) 리포트 '전일 마감' 라벨 날짜 보정(발행 당일 → 실제 직전 거래일) · 저장된 옛 리포트도 조회 시 보정 · 투자 성향 테스트 삭제
    v1.9.34 · site 4.12.31 — /lotto 로또 6/45(동행복권 JSON 프록시 · Edge Cache · KV 0) · 국장 마감 리포트 15:50 · 매크로 발행 시각 통일 · 한강 수온 0.0℃ 결측 처리 · stocks/kr 시장값 KOSPI/KOSDAQ 정규화
@@ -4191,7 +4253,9 @@ async function krHeatmapBuild() {
   });
   const sectors = rs.filter((s) => s && s.stocks && s.stocks.length);
   let count = 0; for (const s of sectors) count += s.stocks.length;
-  return { ok: sectors.length > 0, src: 'naver', ts: Date.now(), market: 'kr', sectors, count, phase: marketPhase() };
+  /* v1.10.11 · 개장 전에는 네이버가 전 종목 등락률을 0.00% 로 리셋 — '0.00% 평탄'을 실시간처럼 보여주지 않게 표식 */
+  const preOpen = marketPhase() === 'pre' && sectors.every((sec) => (sec.stocks || []).every((st) => Math.abs(num(st.pct)) < 1e-9));
+  return { ok: sectors.length > 0, src: 'naver', ts: Date.now(), market: 'kr', sectors, count, phase: marketPhase(), preOpen, note: preOpen ? '개장 전 미집계 — 09:00 개장 후 실시간 등락률이 표시돼요' : '' };
 }
 async function usHeatmapBuild() {
   const ttl = heatTtlMs('us');
@@ -4276,7 +4340,9 @@ async function heatQuotesBuild(mkt, struct) {
    · app.js 는 /stocks/kr · /kis/trend/stock · /krx/close 로 이 값을 받아
      정규장 마감 뒤 'KRX 정규장 종가'와 'NXT 애프터마켓 최종가'를 나눠 보여준다.
    · 1회 요청에서 KIS 호출을 너무 많이 하지 않게 최대 KRX_FILL_MAX 종목만 채운다. */
-const KRX_CLOSE_KV = 'krx_close_v1';
+/* v1.10.11 · 키 v2 — v1 맵에 12/23 SK하이닉스 NXT 애프터 최종가(1,187,000원)가 KRX 정규장 종가로 섞여 들어가
+   리포트·상세·일봉이 모두 오염됐다(실제 KRX 종가 1,177,000원 -0.42%). 새 키로 비우고 KIS 일별(stck_clpr)만으로 다시 채운다. */
+const KRX_CLOSE_KV = 'krx_close_v2';
 const KRX_FILL_MAX = 12;
 function krxPrevWeekday(ymd) {
   let y = ymd;
@@ -8002,6 +8068,57 @@ function rptSanitizeAi(rep, facts) {
   }
   return rep;
 }
+/* ══ v1.10.11 · 저장 리포트 정정(errata) — 12/23 KRX 종가 캐시 오염으로 장전 리포트가 SK하이닉스를
+   NXT 애프터 최종가(1,187,000원 +0.42%)로 적었다 → 조회 시점에 KRX 정규장 종가(1,177,000원 -0.42%)로 교정한다.
+   KV 원문은 그대로 두고 서빙 사본만 고친다(데이터 손실 0) · corrected[] 에 정정 내역을 남겨 화면에 '정정 안내' 배지. */
+const RPT_ERRATA = [
+  { date: '2026-12-24', types: ['pre'],
+    note: 'SK하이닉스 1,187,000원 (+0.42%) → 1,177,000원 (-0.42%) · 12.23 KRX 정규장 종가 기준',
+    subs: [['1,187,000원 (+0.42%)', '1,177,000원 (-0.42%)'], ['1,187,000', '1,177,000'], ['+0.42%', '-0.42%']],
+    facts: [{ key: 'skhynix', from: 1187000, to: { v: 1177000, c: -5000, pc: -0.4230118443316444 } }],
+    metrics: [{ key: 'skhynix', from: '1,187,000', to: '1,177,000', chgText: '-5,000', pctText: '-0.42%', pct: -0.4230118443316444, dir: 'down' }] },
+  { date: '2026-12-23', types: ['pre'],
+    note: '삼성전자 177,600원 (-4.31%) → 178,900원 (-3.61%) · SK하이닉스 1,175,000원 (-5.77%) → 1,182,000원 (-5.21%) · 12.22 KRX 정규장 종가 기준',
+    subs: [['177,600원', '178,900원'], ['1,175,000원', '1,182,000원'], ['-4.31%', '-3.61%'], ['-5.77%', '-5.21%']],
+    facts: [{ key: 'samsung', from: 177600, to: { v: 178900, c: -6700, pc: -3.609913793103448 } }, { key: 'skhynix', from: 1175000, to: { v: 1182000, c: -65000, pc: -5.212510024056936 } }],
+    metrics: [{ key: 'samsung', from: '177,600', to: '178,900', chgText: '-6,700', pctText: '-3.61%', pct: -3.609913793103448, dir: 'down' },
+              { key: 'skhynix', from: '1,175,000', to: '1,182,000', chgText: '-65,000', pctText: '-5.21%', pct: -5.212510024056936, dir: 'down' }] },
+];
+function rptErrata(rep) {
+  if (!rep || !Array.isArray(RPT_ERRATA)) return rep;
+  const hit = RPT_ERRATA.filter((e) => e.date === String(rep.date || '') && (e.types || []).indexOf(String(rep.type || '')) >= 0);
+  if (!hit.length) return rep;
+  let any = false;
+  const fixStr = (s) => {
+    let t = String(s);
+    for (const e of hit) for (const p of (e.subs || [])) { if (p[0] && t.indexOf(p[0]) >= 0) { t = t.split(p[0]).join(p[1]); any = true; } }
+    return t;
+  };
+  const walk = (o) => {
+    if (Array.isArray(o)) { for (let i = 0; i < o.length; i++) { if (typeof o[i] === 'string') o[i] = fixStr(o[i]); else walk(o[i]); } return; }
+    if (o && typeof o === 'object') { for (const k of Object.keys(o)) { if (typeof o[k] === 'string') o[k] = fixStr(o[k]); else walk(o[k]); } }
+  };
+  for (const e of hit) {
+    for (const fx of (e.facts || [])) {
+      const f = rep.facts && rep.facts[fx.key];
+      if (f && num(f.v) === fx.from) { f.v = fx.to.v; f.c = fx.to.c; f.pc = fx.to.pc; f.dir = 'down'; any = true; }
+    }
+    for (const mx of (e.metrics || [])) {
+      for (const m of (rep.metrics || [])) {
+        if (!m || m.key !== mx.key) continue;
+        if (String(m.value || '').indexOf(mx.from) >= 0 || num(String(m.value || '').replace(/[^0-9.-]/g, '')) === num(mx.from.replace(/,/g, ''))) {
+          m.value = String(m.value || '').replace(mx.from, mx.to);
+          m.chgText = mx.chgText; m.pctText = mx.pctText; m.pct = mx.pct; m.dir = mx.dir; any = true;
+        }
+      }
+    }
+  }
+  walk(rep.summary); walk(rep.sections); walk(rep.strategy); walk(rep.preview); walk(rep.title); walk(rep.headlines);
+  if (any) {
+    rep.corrected = (Array.isArray(rep.corrected) ? rep.corrected : []).concat(hit.map((e) => ({ label: 'KRX 정규장 종가 정정', note: e.note })));
+  }
+  return rep;
+}
 /* KV 에 이미 저장된 옛 리포트도 조회 시 가볍게 방어 — 복제본을 정제하고 공유문구를 새로 만든다 */
 function rptServeReport(rep) {
   if (!rep || typeof rep !== 'object') return rep;
@@ -8009,6 +8126,7 @@ function rptServeReport(rep) {
   try { out = JSON.parse(JSON.stringify(rep)); } catch (_) { return rep; }
   try {
     if (typeof rptFixPrePrevLabel === 'function') rptFixPrePrevLabel(out);
+    rptErrata(out);
     rptSanitizeAi(out, out.facts || {});
     out.shareText = rptShareText(out);
   } catch (_) {}
@@ -10235,7 +10353,7 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders() });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.10.10', site: '4.12.53', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.10.11', site: '4.12.54', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           kv: !!env.KIS_KV, d1: !!env.DB, ai: !!env.AI, aiModel: AI_OK_MODEL || '', aiPromptVer: AI_PROMPT_VER, gemini: geminiKeys(env).length, plazaAdmin: !!env.PLAZA_ADMIN_PIN,
           feats: ['hangang', 'lotto', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'ranking/us', 'sectors/kr', 'sectors/us', 'sectors/stocks', 'heatmap/kr', 'heatmap/us', 'heatmap/quotes', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'translate', 'ai/chat', 'ai/search', 'weather/kr', 'share', 'report/daily', 'report/live', 'report/list', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'investing/calendar', 'investing/futures', 'investing/candles', 'kis/trend/market', 'kis/trend/stock', 'nxt/market', 'turnover/daily', 'krx/close', 'short/root', 'short/top', 'short/stock', 'supply/top', 'themes/kr', 'themes/kr/{no}', 'paper/rank', 'lotto/log', 'lotto/hits'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
@@ -10817,8 +10935,10 @@ export default {
           const badDownOrder = type === 'down' && list && list.length > 1 && pctOf(list[0]) > pctOf(list[list.length - 1]);
           if ((type === 'up' || type === 'down') && (allZeroPct(list) || badDownOrder)) {
             try {
-              const pv = await naverUpPrevFallback(market, lim, type);
-              if (pv && pv.length) { list = pv; prevDay = marketPhase() === 'pre'; fbUsed = true; err = ''; }
+              const pv = await rankPrevFallback(env, market, lim, type);
+              if (pv && Array.isArray(pv.list) && pv.list.length && (marketPhase() !== 'pre' || pv.list.some((it) => Math.abs(pctOf(it)) > 1e-9))) {
+                list = pv.list; prevDay = !!pv.prevDay; fbUsed = true; err = '';
+              }
             } catch (e3) { err += ' | ' + String((e3 && e3.message) || e3); }
           }
           /* v1.9.37 · 네이버 랭킹이 등락률을 반올림해서 살짝 뒤섞어 오는 경우가 있어(-12.07 다음 -12.13)

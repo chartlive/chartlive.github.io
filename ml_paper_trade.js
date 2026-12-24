@@ -85,7 +85,7 @@
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
   if (window.MLPaperTrade && window.MLPaperTrade.version) return;
 
-  var VERSION = '1.6.2';
+  var VERSION = '1.6.3';
   var STORE_KEY = 'ml.paper.v1';
   var DRAW_KEY = 'ml.paper.draw.v1';
   var SEED = 100000000;                 /* 기본 시드 1억 원 (2026-12-23 사용자 확정) */
@@ -597,6 +597,14 @@
       if (p.kind === 'coin' && posMode(p) === 'cross') p.liq = crossLiqForCoin(p.symId);
     }
   }
+  /* v4.12.54 · 이 코인·이 방향에 실제로 있는 교차 포지션의 합산 청산가 (없으면 0) — 주문 패널의 단일 진실 */
+  function crossSideLiq(symId, side) {
+    for (var i = 0; i < acc.positions.length; i++) {
+      var p = acc.positions[i];
+      if (p.kind === 'coin' && posMode(p) === 'cross' && p.symId === symId && p.side === side && p.qty > 0) return crossLiqForCoin(symId);
+    }
+    return 0;
+  }
   function posLiqPrice(p) {
     if (!p || p.kind !== 'coin') return 0;
     if (posMode(p) === 'cross') return crossLiqForCoin(p.symId);
@@ -661,8 +669,12 @@
     var total = acc.cash + lockedCash + stockVal + isoVal + crossPnl;
     var pnl = evalSum - cost;
     var retPct = SEED > 0 ? (total - SEED) / SEED * 100 : 0;
+    /* v4.12.54 · 주문가능 = 지금 실제로 새 주문에 쓸 수 있는 돈 = min(예수금, 교차 여유 증거금).
+       교차 증거금은 현금에서 빠지지 않지만 필요 한도가 잡혀 있어, 전액 베팅 뒤에는 예수금 1억이어도 주문가능은 0원이다. */
+    var ciForOrd = crossInfo();
+    var orderable = Math.max(0, Math.min(acc.cash, ciForOrd.free));
     return {
-      total: total, cash: acc.cash, locked: lockedCash, stockVal: stockVal, coinVal: coinVal, cost: cost, evalSum: evalSum,
+      total: total, cash: acc.cash, orderable: orderable, locked: lockedCash, stockVal: stockVal, coinVal: coinVal, cost: cost, evalSum: evalSum,
       pnl: pnl, pnlPct: cost > 0 ? pnl / cost * 100 : 0, retPct: retPct, realized: acc.realized,
       alloc: {
         stock: total > 0 ? stockVal / total * 100 : 0,
@@ -680,10 +692,16 @@
       if (!worst || closed[i].pnl < worst.pnl) worst = closed[i];
     }
     return {
-      count: acc.trades.length, closedN: closed.length, wins: wins,
+      count: tradeCount(), closedN: closed.length, wins: wins,
       winRate: closed.length ? wins / closed.length * 100 : NaN,
       best: best, worst: worst, sumPnl: closed.reduce(function (s, t) { return s + t.pnl; }, 0)
     };
+  }
+  /* v4.12.54 · 총 거래 횟수 — 배율 변경(lev) 기록은 거래 횟수에 넣지 않는다(내역에는 남기되 횟수·랭킹에서 제외) */
+  function tradeCount() {
+    var n = 0;
+    for (var i = 0; i < acc.trades.length; i++) { var t = acc.trades[i]; if (t && t.type !== 'lev') n++; }
+    return n;
   }
 
   /* ── v1.1.0 · 지정가 주문(미체결 예약 → 자동 체결 · 취소 환불) ─────
@@ -2871,7 +2889,8 @@
     '.mlp-levchips button.hi.on{color:#fff!important;background:linear-gradient(135deg,#ff5c70,#f6465d 55%,#d92e46)!important;border-color:rgba(255,140,152,.65)!important;}',
     '.mlp-sum{font-size:11px;font-weight:750;color:#c7d0e2;text-align:center;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.42;word-break:keep-all;padding:2px 4px 0;font-variant-numeric:tabular-nums;}',
     '#mlpCoinSum{white-space:normal;}',
-    '.mlp-liq{padding:5px 9px;border-radius:9px;font-size:10.5px;font-weight:800;color:#ffe7b0;text-align:center;background:rgba(232,180,62,.09);border:1px solid rgba(232,180,62,.3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;}',
+    '.mlp-liq{padding:5px 9px;border-radius:9px;font-size:10.5px;font-weight:800;color:#ffe7b0;text-align:center;background:rgba(232,180,62,.09);border:1px solid rgba(232,180,62,.3);white-space:normal;overflow:visible;line-height:1.5;font-variant-numeric:tabular-nums;}',
+    '.mlp-liq .mlp-liq2{display:block;font-weight:700;color:#c9d4e8;font-size:10px;}',
     '.mlp-big2{display:flex;gap:6px;}',
     '.mlp-big2 button{flex:1 1 0;height:48px;border-radius:13px;font-size:14px;font-weight:900;letter-spacing:-.3px;display:inline-flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap;min-width:0;}',
     '.mlp-big2 button em{font-style:normal;font-size:11.5px;font-weight:800;opacity:.92;}',
@@ -2980,6 +2999,7 @@
     '.mlp-sr-pv{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:1px;white-space:nowrap;}',
     '.mlp-sr-pv b{font-size:11.5px;font-weight:850;color:#fff3d6;font-variant-numeric:tabular-nums;}',
     '.mlp-sr-pv em{font-style:normal;font-size:10px;font-weight:800;font-variant-numeric:tabular-nums;}',
+    '.mlp-sr-pv .mlp-sr-b{font-style:normal;font-size:8.5px;font-weight:800;color:#9cc4ff;background:rgba(106,169,255,.14);border:1px solid rgba(106,169,255,.32);border-radius:6px;padding:0 4px;line-height:1.35;}',
     '.mlp-sempty{padding:26px 12px;text-align:center;font-size:11.5px;font-weight:700;color:#8e9bb0;line-height:1.65;}',
     /* v1.5.0 · 🏆 주간 모의투자 랭킹 (4탭 균등 · 390px 가로 넘침 0) */
     '.mlp-tabs button{min-width:0;padding:0 4px;font-size:12px;letter-spacing:-.45px;}',
@@ -3218,7 +3238,7 @@
       '      <div class="mlp-kg">',
       '        <div><em>총 평가손익</em><b id="mlpAcctPnl">-</b></div>',
       '        <div><em>총 수익률</em><b id="mlpAcctRet2">-</b></div>',
-      '        <div><em>주문가능 (현금)</em><b id="mlpAcctCash">-</b></div>',
+      '        <div title="지금 새 주문에 쓸 수 있는 돈 = 예수금과 교차 여유 증거금 중 작은 값"><em>주문가능</em><b id="mlpAcctCash">-</b></div>',
       '        <div><em>총 매입</em><b id="mlpAcctCost">-</b></div>',
       '        <div><em>총 평가</em><b id="mlpAcctEval">-</b></div>',
       '        <div><em>실현손익</em><b id="mlpAcctReal">-</b></div>',
@@ -3520,13 +3540,26 @@
         '<i data-mlp-chip-pct="' + it.id + '" class="' + toneCls(q.pc) + '">' + fmtPct(q.pc) + '</i></button>';
     }).join('');
   }
+  /* v4.12.54 · 국장 시세 기준 라벨 — 지금 받은 값이 KRX 정규장 / NXT 프리·애프터 / 전일 종가 중 무엇인지 화면에 명시 */
+  function krSessInfo(q) {
+    var mst = String((q && q.mst) || '').toUpperCase();
+    var open = !!(q && q.sessionOpen);
+    if (open && /PRE/.test(mst)) return { key: 'pre', badge: 'NXT 프리', sub: 'NXT 프리마켓 실시간 · KRX 정규장 09:00 전' };
+    if (open && /AFTER/.test(mst)) return { key: 'after', badge: 'NXT 애프터', sub: 'NXT 애프터마켓 실시간 · KRX 정규장 마감(15:30)' };
+    if (open) return { key: 'krx', badge: 'KRX 정규장', sub: '한국거래소 정규장 실시간 (09:00~15:30)' };
+    if (/PRE/.test(mst)) return { key: 'preopen', badge: '전일 종가', sub: '개장 전 · 직전 KRX 정규장 종가 기준' };
+    if (/CLOSE/.test(mst)) return { key: 'close', badge: 'NXT 최종', sub: '정규장 마감 뒤 NXT 최종 체결가 기준' };
+    return { key: 'none', badge: 'KRX', sub: '한국거래소 시세' };
+  }
   function renderStockQuoteHeader() {
     var item = SYM[ui.stockSymId] || STOCK_KR[0]; var q = quotes[item.id] || { p: 0, pc: 0 };
-    /* v1.6.0 · 시장 전환 버튼 줄·“현물 전용 · 레버리지 없음 (1×)” 문구 삭제 → 선택 종목 옆 배지 하나('KRX · 현물 1×' / 'US · 현물 1×')로 통합 */
-    var badge = item.market === 'US' ? '<i class="mlp-bd us">US · 현물 1×</i>' : '<i class="mlp-bd kr">KRX · 현물 1×</i>';
+    /* v4.12.54 · 국장은 지금 세션(NXT 프리·KRX 정규장·NXT 애프터·전일 종가)을 배지·설명에 정확히 표기 — 예전에는 NXT 프리 가격을 'KRX · 현물 1×'로 내보냈다 */
+    var ks = item.market === 'US' ? null : krSessInfo(q);
+    var badge = item.market === 'US' ? '<i class="mlp-bd us">US · 현물 1×</i>'
+      : '<i class="mlp-bd kr" data-krsess="' + ks.key + '">' + esc(ks.badge) + ' · 현물 1×</i>';
     var sub = item.market === 'US'
       ? '원화 환산 <b id="mlpStockSubKrw">' + fmtWon(priceKrw(item, q.p)) + '</b> · 환율 ' + fxUsdKrw.toFixed(2) + '원'
-      : '한국거래소 실시간 · 프리마켓 포함';
+      : esc(ks.sub);
     els.stockQuote.innerHTML = '<div class="mlp-q-main">' +
       '<div class="mlp-q-name"><span class="mlp-q-nm">' + esc(item.name) + '</span> <em>' + esc(item.tk) + '</em> ' + badge + '</div>' +
       '<div class="mlp-q-px"><b id="mlpStockPrice">' + priceStr(item, q.p) + '</b><span id="mlpStockPct" class="' + toneCls(q.pc) + '">' + fmtPct(q.pc) + '</span></div>' +
@@ -3631,10 +3664,12 @@
     acc.cash += plan.isoFreed;   /* 격리만: 상향이면 + 반환 · 하향이면 − 추가 증거금 */
     syncCrossLiq();
     var mMode = plan.crossN && !plan.isoN ? 'cross' : (plan.isoN && !plan.crossN ? 'isolated' : '');
-    addTrade({ ts: Date.now(), type: 'lev', kind: 'coin', symId: item.id, name: item.name, side: side, leverage: newLev, fromLev: plan.levs.join('/'), amount: plan.isoFreed, qty: 0, price: price || 0, marginMode: mMode, mode: mMode ? modeLabel(mMode) : '혼합' });
-    afterOrderChange(true);
     var lb = plan.levs.join('/') + '×→' + newLev + '×';
     var liqP = plan.ps[0] ? posLiqPrice(plan.ps[0]) : 0;
+    /* v4.12.54 · 거래 내역의 금액도 토스트와 같은 값(교차 = 여유 증거금 변화량)으로 기록 — 예전에는 교차도 isoFreed(0)를 적어 '+0원' 충돌 */
+    var levAmt = (plan.crossN && !plan.isoN) ? -plan.crossDelta : plan.isoFreed;
+    addTrade({ ts: Date.now(), type: 'lev', kind: 'coin', symId: item.id, name: item.name, side: side, leverage: newLev, fromLev: plan.levs.join('/'), amount: levAmt, qty: 0, price: price || 0, marginMode: mMode, mode: mMode ? modeLabel(mMode) : '혼합', liqAfter: liqP || 0 });
+    afterOrderChange(true);
     var liqTxt = liqP > 0 ? ' · 청산가 ' + fmtWon(liqP) : '';
     var deltaTxt;
     if (plan.crossN && !plan.isoN) {
@@ -3684,9 +3719,18 @@
     } else { liqL = calcLiq('long', cq.p, lev); liqS = calcLiq('short', cq.p, lev); }
     if (els.coinLiq) {
       if (mode === 'cross') {
-        var lpL = liqL > 0 && cq.p > 0 ? ((liqL / cq.p) - 1) * 100 : NaN;
-        var lpS = liqS > 0 && cq.p > 0 ? ((liqS / cq.p) - 1) * 100 : NaN;
-        els.coinLiq.textContent = '[교차] 합산 청산가 · 롱 ' + (liqL > 0 ? (fmtWon(liqL) + (isFinite(lpL) ? ' (' + fmtPct(lpL, 1) + ')' : '')) : '없음') + ' / 숏 ' + (liqS > 0 ? (fmtWon(liqS) + (isFinite(lpS) ? ' (' + fmtPct(lpS, 1) + ')' : '')) : '없음');
+        /* v4.12.54 · 교차 청산가 SSOT — ① 보유 교차 포지션이 있으면 그 합산 청산가(내 계좌·토스트와 같은 값)를 먼저,
+           ② 실제로 낼 수 있는 주문이 있을 때만 '이 주문까지 넣으면' 값을 아랬줄에 따로 보여준다.
+           (예전에는 보유만 있으면 새 주문 0원 기준으로 계산돼 '롱 없음 / 숏 없음', 20× 변경 뒤에는 예상값이 청산가인 척해 토스트와 충돌) */
+        var lqTxt = function (v) { return v > 0 ? (fmtWon(v) + (cq.p > 0 ? ' (' + fmtPct((v / cq.p - 1) * 100, 1) + ')' : '')) : '없음'; };
+        var exL = crossSideLiq(cItem.id, 'long'), exS = crossSideLiq(cItem.id, 'short');
+        var hasEx = exL > 0 || exS > 0;
+        var prevOk = hasEx && margin >= 10000 && cq.p > 0 && cm.cash > 0;
+        var mainTxt = hasEx
+          ? ('[교차] 합산 청산가 · 롱 ' + lqTxt(exL) + ' / 숏 ' + lqTxt(exS))
+          : ('[교차] 주문 예상 청산가 · 롱 ' + lqTxt(liqL) + ' / 숏 ' + lqTxt(liqS));
+        var subTxt = prevOk ? ('이 주문까지 넣으면 · 롱 ' + lqTxt(liqL) + ' / 숏 ' + lqTxt(liqS) + ' · 증거금 ' + fmtWon(margin)) : '';
+        els.coinLiq.innerHTML = esc(mainTxt) + (subTxt ? '<span class="mlp-liq2" id="mlpCoinLiq2">' + esc(subTxt) + '</span>' : '');
       } else {
         var pctMove = Math.round(100 / lev);
         els.coinLiq.textContent = '[격리] 예상 청산가 · 롱 ' + (liqL > 0 ? fmtWon(liqL) : '없음(1×)') + ' / 숏 ' + fmtWon(liqS) + '  (−' + pctMove + '% / +' + pctMove + '%)';
@@ -4251,7 +4295,7 @@
     set('mlpAcctRet', fmtPct(s.retPct), retCls);
     set('mlpAcctPnl', fmtSignedWon(s.pnl), toneCls(s.pnl));
     set('mlpAcctRet2', fmtPct(s.retPct), retCls);
-    set('mlpAcctCash', fmtWon(s.cash));
+    set('mlpAcctCash', fmtWon(s.orderable));
     set('mlpAcctCost', fmtWon(s.cost));
     set('mlpAcctEval', fmtWon(s.evalSum));
     set('mlpAcctReal', fmtSignedWon(s.realized), toneCls(s.realized));
@@ -4373,11 +4417,11 @@
     var amtTxt, amtCls = '';
     if (t.type === 'buy' || t.type === 'sell') { amtTxt = (t.type === 'buy' ? '-' : '+') + fmtWon(t.amount); amtCls = t.type === 'buy' ? 'flat' : 'flat'; }
     else if (t.type === 'open') { amtTxt = '증거금 ' + fmtWon(t.amount); amtCls = 'flat'; }
-    else if (t.type === 'lev') { amtTxt = t.marginMode === 'cross' ? ('여유 ' + (t.amount >= 0 ? '+' : '') + fmtWon(t.amount)) : ((t.amount >= 0 ? '+' : '') + fmtWon(t.amount) + (t.amount >= 0 ? ' 반환' : ' 추가')); amtCls = 'flat'; }
+    else if (t.type === 'lev') { amtTxt = t.marginMode === 'cross' ? ('여유 ' + (t.amount >= 0 ? '+' : '-') + fmtShortWon(Math.abs(t.amount)).replace('+', '')) : ((t.amount >= 0 ? '+' : '') + fmtWon(t.amount) + (t.amount >= 0 ? ' 반환' : ' 추가')); amtCls = 'flat'; }
     else { amtTxt = fmtSignedWon(t.pnl) + ' (' + fmtPct(t.pnlPct) + ')'; amtCls = toneCls(t.pnl); }
-    var modeNote = (t.kind === 'coin' && t.mode) ? (' · ' + t.mode) : '';
+    var modeNote = (t.kind === 'coin' && t.mode && t.type !== 'lev') ? (' · ' + t.mode) : '';
     var sub;
-    if (t.type === 'lev') sub = '기존 ' + (t.fromLev || '') + '× → ' + t.leverage + '× · ' + (t.marginMode === 'cross' ? '교차 필요증거금 한도 갱신' : '증거금 재계산') + modeNote;
+    if (t.type === 'lev') sub = '기존 ' + (t.fromLev || '') + '× → ' + t.leverage + '× · ' + (t.marginMode === 'cross' ? '교차 필요증거금 한도 갱신' : '증거금 재계산') + (t.marginMode === 'cross' ? ' · 교차' : '') + (t.liqAfter > 0 ? ' · 청산가 ' + fmtWon(t.liqAfter) : '');
     else {
       sub = fmtQty(t.qty) + (t.kind === 'coin' ? ' ' + esc(item.tk || '') : '주') + ' @ ' + priceStr(item, t.price) + (t.limit ? ' 지정' : '') + modeNote;
       if (t.cross) sub = '[교차 강제청산] ' + sub;
@@ -4451,7 +4495,7 @@
       uid: rankUid(), nick: rankNick(),
       returnPct: Math.round(rankMyReturn() * 100) / 100,
       totalAsset: Math.round(rankMyAsset()),
-      trades: acc.trades.length,
+      trades: tradeCount(),
       bestSymbol: rankBestSymbol()
     };
     return fetch(RANK_API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) })
@@ -4738,7 +4782,10 @@
     if (!it) return '';
     var q = quotes[it.id];
     if (!q || !(q.p > 0)) return '';
-    return '<span class="mlp-sr-pv"><b>' + esc(priceStr(it, q.p)) + '</b><em class="' + toneCls(q.pc) + '">' + fmtPct(q.pc) + '</em></span>';
+    /* v4.12.54 · 검색 결과에도 기준 라벨 — 국장만 (NXT 프리 / KRX 정규장 / 전일 종가 …) */
+    var tag = '';
+    if (it.market === 'KR') { var ks = krSessInfo(q); tag = '<i class="mlp-sr-b" data-krsess="' + ks.key + '">' + esc(ks.badge) + '</i>'; }
+    return '<span class="mlp-sr-pv"><b>' + esc(priceStr(it, q.p)) + '</b>' + tag + '<em class="' + toneCls(q.pc) + '">' + fmtPct(q.pc) + '</em></span>';
   }
   function srowHtml(kind, code, name, ex, subTxt, id, rightHtml) {
     return '<button type="button" class="mlp-srow" data-mlp-pick="' + esc(id) + '" data-mlp-k="' + kind + '" data-mlp-nm="' + esc(name) + '" data-mlp-tk="' + esc(code) + '" data-mlp-ex="' + esc(ex || '') + '">' +
@@ -5338,7 +5385,7 @@
       ['총 평가손익', fmtSignedWon(s.pnl), toneCol(s.pnl)],
       ['총 수익률', fmtPct(s.retPct), toneCol(s.retPct)],
       ['실현손익', fmtSignedWon(s.realized), toneCol(s.realized)],
-      ['주문가능 (현금)', fmtWon(s.cash), '#eef2f9'],
+      ['주문가능', fmtWon(s.orderable), '#eef2f9'],
       ['총 매입', fmtWon(s.cost), '#eef2f9'],
       ['총 평가', fmtWon(s.evalSum), '#eef2f9']
     ];
@@ -5438,7 +5485,7 @@
       total: s.total, cash: s.cash, stockVal: s.stockVal, coinVal: s.coinVal, cost: s.cost, evalSum: s.evalSum,
       pnl: s.pnl, pnlPct: s.pnlPct, retPct: s.retPct, realized: s.realized, alloc: s.alloc,
       positions: acc.positions.map(function (p) { return Object.assign({}, p); }),
-      trades: acc.trades.length, snapshots: acc.snapshots.length,
+      trades: tradeCount(), snapshots: acc.snapshots.length,
       pendingCount: acc.pending.length, pending: acc.pending.map(function (o) { return Object.assign({}, o); }),
       orderType: Object.assign({}, ui.orderType),
       refillDate: acc.refillDate, canRefill: canRefill(), seed: SEED, fx: fxUsdKrw,

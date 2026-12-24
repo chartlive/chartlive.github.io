@@ -82,7 +82,7 @@ window.__ML_SVG = function (name, cls, size) {
 (function () {
   'use strict';
 
-  const VERSION = '4.12.53';   /* v4.12.49 · 캐시버스팅(주간 모의투자 랭킹 릴리스 · 공유 카드 by 닉네임 제거) */
+  const VERSION = '4.12.54';   /* v4.12.49 · 캐시버스팅(주간 모의투자 랭킹 릴리스 · 공유 카드 by 닉네임 제거) */
   /* v4.12.42b · 에셋(루나·레오 영상/포스터 등) URL 캐시버스팅 — 키잉 수정본을 Cloudflare 4시간 캐시 밖으로 */
   const ASSET_V = '4.12.42b';
   const ICO = (n, c, s) => window.__ML_SVG(n, c, s);
@@ -129,6 +129,8 @@ window.__ML_SVG = function (name, cls, size) {
     brand: ['마켓라이브', 'MarketLive', 'MarketLive', 'マーケットライブ'],
     live: ['실시간', 'LIVE', '实时', 'リアルタイム'],
     shut: ['마감', 'Closed', '休市', '終了'],
+    aiWeekend: ['주말 · 휴장', 'Weekend · market closed', '周末 · 休市', '週末・休場'],
+    aiAfterClose: ['장 마감 · 전일 종가 기준', 'Market closed · last close', '收盘 · 前收盘价', '場終了・終値ベース'],
     free: ['무료', 'Free', '免费', '無料'],
     asof: ['기준', 'as of', '截至', '時点'],
     src: ['출처', 'source', '来源', '出典'],
@@ -3389,10 +3391,13 @@ window.__ML_SVG = function (name, cls, size) {
   }
   /* v4.11.4 · 휴장·주말엔 AI 비서 헤더 배지를 '실시간' 대신 '마감' 으로 (KRX 정규장 09:00~15:30 KST 평일만 실시간) */
   function aiLiveInfo() {
+    /* v4.12.54 · 마감 배지 문구 자연화 — '마감' 대신 지금 무엇 기준인지 한 줄로 */
     const d = new Date(Date.now() + 9 * 3600 * 1000);
     const dow = d.getUTCDay(), mins = d.getUTCHours() * 60 + d.getUTCMinutes();
     const open = dow >= 1 && dow <= 5 && mins >= 540 && mins < 930;
-    return open ? { cls: '', txt: T('live') } : { cls: ' shut', txt: T('shut') };
+    if (open) return { cls: '', txt: T('live') };
+    const wk = dow === 0 || dow === 6;
+    return { cls: ' shut', txt: wk ? T('aiWeekend') : T('aiAfterClose') };
   }
   /* ══════════════════════════════════════════════════════════════════
      v4.12.24 · ① 0ms 전송 UX 공용 오케스트레이터 — 홈 위젯·3D 홀로그램 공용
@@ -3414,7 +3419,9 @@ window.__ML_SVG = function (name, cls, size) {
       errLine = `<p class="w480-a-say">${ans.err.code === 'aborted' ? '🛑 ' : '⚠️ '}${esc(aiErrText(ans.err))}</p>`;
     } else if (ans.cancelled) errLine = `<p class="w480-a-say">🛑 ${esc(T('aiCancel'))}</p>`;
     const retryBtn = (ans.err || ans.cancelled) ? `<button type="button" class="w480-link" data-retryq="1">↻ ${esc(T('retry'))}</button>` : '';
-    const foot = (ans.foot || retryBtn) ? `<div class="w480-a-foot"><span>${esc(ans.foot || '')}</span>${retryBtn}</div>` : '';
+    /* v4.12.54 · 답변 복사 버튼 — 본문 + 출처 + 공통 푸터(marketlive.kr · 검색 유도)를 카톡에 바로 붙여넣기 좋게 */
+    const copyBtn = ans.err || ans.cancelled ? '' : `<button type="button" class="w480-link" data-aicopy="1">📋 ${esc(T('copyBtn') || '복사')}</button>`;
+    const foot = (ans.foot || retryBtn || copyBtn) ? `<div class="w480-a-foot"><span>${esc(ans.foot || '')}</span>${retryBtn}${copyBtn}</div>` : '';
     return (ans.html || '') + errLine + chips + news + foot;
   }
   async function askRun(text, ui) {
@@ -3765,6 +3772,19 @@ window.__ML_SVG = function (name, cls, size) {
         wait.querySelectorAll('[data-retryq]').forEach((b) => b.addEventListener('click', () => { try { aiSeqTalk(); } catch (_) {} askRun(q, ui); }));
         wait.querySelectorAll('[data-askq]').forEach((b) => b.addEventListener('click', () => { try { aiSeqTalk(); } catch (_) {} askRun(b.getAttribute('data-askq'), ui); }));
         log.scrollTop = log.scrollHeight;
+        /* v4.12.54 · 📋 답변 복사 — 질문 + 답변 본문(링크 제외) + 출처 + 공통 푸터 */
+        wait.querySelectorAll('[data-aicopy]').forEach((b) => b.addEventListener('click', async () => {
+          try {
+            const clone = wait.cloneNode(true);
+            clone.querySelectorAll('[data-aicopy], [data-retryq], .w480-a-news, .w480-a-chips, .w480-a-foot, .w480-a-kvs, .w480-flow, .w480-rows, .w480-a-top, .w480-a-px, .w480-a-tag').forEach((x) => x.remove());
+            const body = String(clone.innerText || clone.textContent || '').replace(/\n{2,}/g, '\n').trim();
+            const srcs = Array.from(wait.querySelectorAll('.w480-a-news a')).map((a) => String(a.innerText || '').trim()).filter(Boolean).slice(0, 3);
+            const txt = ['💬 ' + String(q || ''), '', body].concat(srcs.length ? ['', srcs.join(' ')] : []).concat(['👉 https://marketlive.kr', '🔍 구글·다음에서 "마켓라이브" 검색']).join('\n');
+            const okc = (typeof copyTextToClipboard === 'function') ? await copyTextToClipboard(txt) : false;
+            if (okc) { try { toast('복사했어요'); } catch (_) {} }
+            else { try { toast('복사에 실패했어요 · 다시 눌러 주세요'); } catch (_) {} }
+          } catch (_) { try { toast('복사에 실패했어요'); } catch (_) {} }
+        }));
       },
       done() { try { aiSeqTalk(); } catch (_) {} log.scrollTop = log.scrollHeight; },
     };
@@ -3801,6 +3821,26 @@ window.__ML_SVG = function (name, cls, size) {
       if (ASK_STATE.busy) { askStop(); return; }
       submitAsk();
     });
+
+    /* v4.12.54 · 화면 이동 후 복귀 — sessionStorage 대화(최근 12메시지)를 로그에 복원 */
+    try {
+      const hist0 = histLoad();
+      if (hist0.length && !log.firstChild) {
+        const frag = document.createDocumentFragment();
+        for (const m of hist0.slice(-10)) {
+          const b = document.createElement('div');
+          b.className = 'w480-bub ' + (m.role === 'user' ? 'me' : 'ai');
+          b.innerHTML = m.role === 'user' ? `<span>${esc(m.content)}</span>` : `<span class="w480-a-say">${esc(m.content)}</span>`;
+          frag.appendChild(b);
+        }
+        const note = document.createElement('div');
+        note.className = 'w480-bub ai';
+        note.innerHTML = '<span class="w480-a-say">↩︎ 화면을 이동했다 와서 최근 대화를 이어서 보여드려요.</span>';
+        frag.appendChild(note);
+        log.appendChild(frag);
+        log.scrollTop = log.scrollHeight;
+      }
+    } catch (_) {}
 
     const host = box(container);
     host.appendChild(root);
@@ -4316,6 +4356,35 @@ window.__ML_SVG = function (name, cls, size) {
      · 워커 /sectors/kr|us?sort=changeRate|tradingValue (네이버 stockSecurity v2 · 0원 · KV 0회)
      · 등락률순: 상승 상위 5 + 하락 하위 5 · 거래대금순: 상위 10 · 줄을 누르면 대장주 TOP 3 펼침
      ══════════════════════════════════════════════════════════════════ */
+  /* v4.12.54 · 🏭 개미 친화 업종 별칭 — 교과서 KRX 업종명('무선통신서비스')보다 시장에서 통하는 말('통신·이통주')로.
+     원본 공식 업종명은 data-ssn(검색·관련주 모달 전달)과 상세 모달 부제에 그대로 보존한다. */
+  const SECTOR_SHORT = {
+    '전자제품': '전자·가전주', '무선통신서비스': '통신·이통주', '통신장비': '통신장비주', '다각화된통신서비스': '통신서비스',
+    '창업투자': '창투·벤처', '자동차': '자동차주', '자동차부품': '자동차부품', 'IT서비스': 'IT서비스',
+    '반도체와반도체장비': '반도체·장비', '디스플레이패널': '디스플레이', '전자장비와기기': '전자장비', '사무용전자제품': '사무기기',
+    '디스플레이장비및부품': '디스플레이 부품', '가구': '가구·가정', '항공화물운송과물류': '물류·항공화물',
+    '양방향미디어와서비스': '포털·플랫폼', '복합기업': '지주·복합기업', '식품과기본식료품소매': '식품소매', '증권': '증권주',
+    '출판': '출판·콘텐츠', '소프트웨어': '소프트웨어', '은행': '은행주', '가정용품': '생활용품', '핸드셋': '스마트폰·부품',
+    '가스유틸리티': '가스주', '레저용장비와제품': '레저·스포츠', '섬유,의류,신발,호화품': '섬유·패션',
+    '운송인프라': '운송인프라', '에너지장비및서비스': '에너지장비', '컴퓨터와주변기기': '컴퓨터·주변기기',
+    '상업서비스와공급품': '상업서비스', '전기유틸리티': '전력·전기주', '방송과엔터테인먼트': '방송·엔터',
+    '화학': '화학주', '전기장비': '전기장비주', '손해보험': '손해보험', '가정용기기와용품': '가전·생활용품',
+    '철강': '철강주', '건축자재': '건자재', '건축제품': '건축제품', '도로와철도운송': '도로·철도',
+    '전기제품': '2차전지·전기', '다각화된소비자서비스': '교육·생활서비스', '판매업체': '유통·커머스',
+    '전문소매': '전문소매', '우주항공과국방': '우주항공·방산', '기타금융': '기타금융', '교육서비스': '교육주',
+    '건강관리업체및서비스': '병원·헬스케어', '호텔,레스토랑,레저': '호텔·레저', '건설': '건설주', '복합유틸리티': '복합유틸',
+    '항공사': '항공주', '조선': '조선주', '기계': '기계·원전·로봇', '게임엔터테인먼트': '게임주',
+    '백화점과일반상점': '백화점·유통', '제약': '제약주', '포장재': '포장재', '생명보험': '생명보험',
+    '문구류': '문구·인쇄', '부동산': '부동산·리츠', '생물공학': '백신·바이오', '석유와가스': '정유·가스',
+    '광고': '광고주', '종이와목재': '제지·목재', '카드': '카드주', '식품': '식품주', '해운사': '해운주',
+    '음료': '음료주', '건강관리장비와용품': '의료기기', '담배': '담배주', '생명과학도구및서비스': '바이오소재·장비',
+    '화장품': '화장품·뷰티', '인터넷과카탈로그소매': '온라인쇼핑', '무역회사와판매업체': '상사·무역',
+    '비철금속': '비철금속', '건강관리기술': '디지털헬스',
+  };
+  function sectorShortName(name) {
+    const raw = String(name == null ? '' : name).trim();
+    return SECTOR_SHORT[raw] || raw;
+  }
   function sectorValTxt(mkt, v) {
     if (!isNum(v)) return '–';
     return mkt === 'kr' ? wonBig(v) : usdShort(v);
@@ -4340,11 +4409,12 @@ window.__ML_SVG = function (name, cls, size) {
     const rankTxt = total ? T('ssRankOf', { n: r.rank, t: total }) : '';
     const sub = T('ssUpDn', { u: r.up, d: r.dn }) + (rankTxt ? ' · ' + rankTxt : '');
     const no = pos == null ? (r.rank || '') : pos;
+    const sNm = sectorShortName(r.name);
     return `<div class="w480-ss-item" data-ss="${esc(r.code)}" data-ssn="${esc(r.name)}" data-ssp="${isNum(pct) ? pct : ''}" data-ssv="${isNum(r.value) ? r.value : ''}">
-      <button type="button" class="w480-ss-row" data-stocks="1" aria-label="${esc(r.name)} ${esc(T('ssStocksAria'))}">
+      <button type="button" class="w480-ss-row" data-stocks="1" aria-label="${esc(sNm)} ${esc(T('ssStocksAria'))}" title="${esc(r.name)}">
         <em class="w480-ss-no${pos != null && pos <= 3 ? ' top' : ''}">${no}</em>
         <span class="w480-ss-nm">
-          <b>${esc(r.name)}<i class="w480-ss-go" aria-hidden="true">›</i></b>
+          <b>${esc(sNm)}<i class="w480-ss-go" aria-hidden="true">›</i></b>
           <span class="w480-ss-breadth" aria-hidden="true"><i class="u" style="width:${(up / tt * 100).toFixed(1)}%"></i><i class="d" style="flex:1"></i></span>
           <i>${esc(sub)}</i>
         </span>
@@ -4436,7 +4506,7 @@ window.__ML_SVG = function (name, cls, size) {
         g.fillText(String(i + 1), PAD + 9, yT + 24.5);
       }
       g.textAlign = 'left'; g.fillStyle = '#f6eedc'; g.font = '800 12.5px ' + FONT;
-      g.fillText(capEllipsis(g, String(r.name || ''), inner - 24 - 10, 12.5, 800), PAD + 24, yT + 17);
+      g.fillText(capEllipsis(g, themeShortName(r.name), inner - 24 - 10, 12.5, 800), PAD + 24, yT + 17);
       const ld = (Array.isArray(r.leaders) ? r.leaders : []).map((x) => x.name + ' ' + fmtPct(num(x.pct))).join(' · ');
       const up = isNum(num(r.up)) ? num(r.up) : 0, dn = isNum(num(r.dn)) ? num(r.dn) : 0;
       const meta = T('ssUpDn', { u: up, d: dn }) + (ld ? ' · ' + T('thLeadersH') + ' ' + ld : '');
@@ -4520,12 +4590,13 @@ window.__ML_SVG = function (name, cls, size) {
     sec = sec || {};
     const code = String(sec.code || '').trim();
     if (!code) return null;
-    const sName = String(sec.name || code);
+    const sFull = String(sec.name || code);
+    const sName = sectorShortName(sFull);
     const body = `
       <div class="w480-ssx">
         <div class="w480-ssx-hd">
           <div class="w480-ssx-name">
-            <b>${esc(sName)}</b>
+            <b>${esc(sName)}</b>${sName !== sFull ? `<em class="w480-thx-orig">${esc(sFull)}</em>` : ''}
             <span class="w480-ssx-pct ${dirOf(num(sec.pct))}">${esc(fmtPct(num(sec.pct)))}</span>
             <span class="w480-ssx-val">${esc(T('ssStocksVal'))} ${esc(sectorValTxt(mkt, num(sec.value)))}</span>
           </div>
@@ -4977,6 +5048,54 @@ window.__ML_SVG = function (name, cls, size) {
     '이차전지': ['2차전지'], '2차전지': ['이차전지'], '엔터': ['엔터테인먼트'], '배터리': ['2차전지', '폐배터리'],
     '액침': ['냉각시스템'], '피지컬': ['휴머노이드', '로봇'], '휴머노이드': ['피지컬'], '전력': ['전력설비', '스마트그리드', '전력반도체'],
   };
+  /* v4.12.54 · 🔥 개미 친화 짧은 테마 이름 — 긴 괄호·수식어는 덜어내고 시장에서 통하는 말로 (원전·방산·로봇·보안 …)
+     원본 네이버 테마명은 data-thn·상세 모달 부제·검색 인덱스에 그대로 보존한다. */
+  const THEME_SHORT = {
+    '원자력발전': '원전', '원자력발전소 해체': '원전 해체', '핵융합에너지': '핵융합',
+    '방위산업/전쟁 및 테러': '방산', '우주항공산업(누리호/인공위성 등)': '우주항공',
+    '가상화폐(비트코인 등)': '코인·가상화폐', '피지컬 AI/휴머노이드 로봇': '로봇·피지컬AI',
+    '코리아 밸류업 지수(Korea Value-up Index)': '밸류업', 'HBM(고대역폭메모리)': 'HBM',
+    '정보보안': '보안', '보안주(정보)': '보안주', '보안주(물리)': '물리보안',
+    '2차전지(전고체)': '전고체', '2차전지(나트륨이온)': '나트륨이온', '2차전지(LFP/리튬인산철)': 'LFP 배터리',
+    '2차전지(장비)': '2차전지 장비', '2차전지(생산)': '2차전지 생산', '2차전지(소재/부품)': '2차전지 소재', '2차전지': '2차전지',
+    '양자암호/양자컴퓨팅': '양자컴퓨팅', '지능형로봇/인공지능(AI)': '로봇·AI', 'AI 챗봇(챗GPT 등)': 'AI 챗봇',
+    '모바일콘텐츠(스마트폰/태블릿PC)': '모바일콘텐츠', '고체산화물 연료전지(SOFC)': 'SOFC 연료전지',
+    'GTX(수도권 광역급행철도)': 'GTX', 'UAM(도심항공모빌리티)': 'UAM', '스마트카(SMART CAR)': '스마트카',
+    '스마트그리드(지능형전력망)': '스마트그리드', 'PCB(FPCB 등)': 'PCB', '반도체 기판(FC-BGA/PCB/MLB 등)': '반도체 기판',
+    'SNS(소셜네트워크서비스)': 'SNS', 'CXL(컴퓨트익스프레스링크)': 'CXL', '스마트홈(홈네트워크)': '스마트홈',
+    '5G(5세대 이동통신)': '5G', 'OLED(유기 발광 다이오드)': 'OLED', 'NFT(대체불가토큰)': 'NFT',
+    '우주태양광(페로브스카이트 등)': '우주태양광', '가상현실(VR)': 'VR', '증강현실(AR)': 'AR',
+    'S7(삼성전자/SK하이닉스 등)': 'S7', '고령화 사회(노인복지)': '고령화', 'MLCC(적층세라믹콘덴서)': 'MLCC',
+    '메타버스(Metaverse)': '메타버스', '전력저장장치(ESS)': 'ESS', '기업인수목적회사(SPAC)': 'SPAC',
+    '온실가스(탄소배출권)/탄소 포집·활용·저장(CCUS)': '탄소포집(CCUS)', '화폐/금융자동화기기(디지털화폐 등)': '금융자동화기기',
+    '백신/진단시약/방역(신종플루, AI 등)': '백신·방역', '냉각시스템(액침냉각 등)': '액침냉각',
+    '아프리카 돼지열병(ASF)': '돼지열병', '구제역/광우병 수혜': '구제역·광우병', '전기차 화재 방지(배터리 열폭주 등)': '전기차 화재방지',
+    '스포츠행사 수혜(올림픽, 월드컵 등)': '스포츠행사', '日 수출 규제(국산화 등)': '日 수출규제', '日제품 불매운동(수혜)': '日 불매운동',
+    '해저터널(지하화/지하도로 등)': '해저터널', '수자원(양적/질적 개선)': '수자원', '강관업체(Steel pipe)': '강관',
+    '유전자 치료제/분석': '유전자치료', '항공/저가 항공사(LCC)': '항공·LCC', '리모델링/인테리어': '리모델링·인테리어',
+    '코로나19(치료제/백신 개발 등)': '코로나19 치료제', '코로나19(진단/치료제/백신 개발 등)': '코로나19 백신',
+    '코로나19(진단키트)': '코로나19 진단키트', '코로나19(음압병실/음압구급차)': '코로나19 음압병실',
+    '서울고속버스터미널 재개발 수혜': '서울고속터미널', '남-북-러 가스관사업': '가스관', '2026 하반기 신규상장': '신규상장',
+    '스마트팩토리(스마트공장)': '스마트팩토리', '전기차(충전소/충전기)': '전기차 충전', '전기차': '전기차',
+    '로봇(산업용/협동로봇 등)': '로봇', '수소에너지(수소차/연료전지 등)': '수소에너지', '탈 플라스틱(친환경/생분해성 등)': '탈 플라스틱',
+    '전후 재건(우크라/중동 전쟁 등)': '전후 재건', '모바일게임(스마트폰)': '모바일게임', '미디어(방송/신문)': '미디어',
+    '원격진료/비대면진료(U-Healthcare)': '원격진료', '치아 치료(임플란트 등)': '임플란트', '재택근무/스마트워크': '재택근무',
+    '희귀금속(희토류 등)': '희귀금속', '귀금속(금/은)': '귀금속', '핀테크(FinTech)': '핀테크', '드론(Drone)': '드론',
+    'mRNA(메신저 리보핵산)': 'mRNA', '바이오시밀러(복제 바이오의약품)': '바이오시밀러', '마이코플라스마 폐렴': '마이코플라스마',
+  };
+  function themeShortName(name) {
+    const raw = String(name == null ? '' : name).trim();
+    if (!raw) return '';
+    if (THEME_SHORT[raw]) return THEME_SHORT[raw];
+    let s = raw.replace(/\s*\([^()]*\)\s*/g, ' ').replace(/\s+/g, ' ').trim();   /* 괄호 수식어 제거 */
+    if (!s) s = raw;
+    if (s.indexOf('/') >= 0) {
+      const parts = s.split('/').map((x) => x.trim()).filter(Boolean);
+      if (parts.length && parts[0].length <= 9) s = parts[0];                        /* '항공/저가 항공사' → '항공' */
+    }
+    if (s.length > 12) s = s.replace(/\s*(?:수혜|관련주|테마)$/, '').trim();
+    return s || raw;
+  }
   function thValTxt(v) { return isNum(v) ? wonBig(v) : '–'; }
   function thNorm(s) { return String(s == null ? '' : s).toLowerCase().replace(/\s+/g, ''); }
   function thChoseong(s) {
@@ -5004,7 +5123,7 @@ window.__ML_SVG = function (name, cls, size) {
     let arr;
     if (qq) {
       const toks = qq.toLowerCase().split(/\s+/).filter(Boolean);
-      arr = (all || []).filter((r) => toks.every((tok) => thTokenHit(r.name, tok)));
+      arr = (all || []).filter((r) => toks.every((tok) => thTokenHit(r.name, tok) || thTokenHit(themeShortName(r.name), tok)));
     } else if (cat === 'all') arr = (all || []).slice();
     else if (cat === 'popular') arr = (all || []).filter((r) => r.pop);
     else arr = (all || []).filter((r) => r.cat === cat);
@@ -5049,10 +5168,11 @@ window.__ML_SVG = function (name, cls, size) {
   }
   function thItemHtml(r, i) {
     const pct = num(r.pct);
-    return `<div class="w480-th-item" data-th="${esc(r.no)}" data-thn="${esc(r.name)}" data-thp="${isNum(pct) ? pct : ''}" data-thv="${isNum(num(r.value)) ? num(r.value) : ''}">
-      <div class="w480-th-row" role="button" tabindex="0" data-throw="1" aria-label="${esc(r.name)} ${esc(T('ssStocksAria'))}">
+    const sNm = themeShortName(r.name);
+    return `<div class="w480-th-item" data-th="${esc(r.no)}" data-thn="${esc(r.name)}" data-ths="${esc(sNm)}" data-thp="${isNum(pct) ? pct : ''}" data-thv="${isNum(num(r.value)) ? num(r.value) : ''}">
+      <div class="w480-th-row" role="button" tabindex="0" data-throw="1" aria-label="${esc(sNm)} ${esc(T('ssStocksAria'))}" title="${esc(r.name)}">
         <em class="w480-th-no">${i + 1}</em>
-        <span class="w480-th-nm"><b>${esc(r.name)}</b><i>${esc(T('ssUpDn', { u: num(r.up) || 0, d: num(r.dn) || 0 }))}</i></span>
+        <span class="w480-th-nm"><b>${esc(sNm)}</b><i>${esc(T('ssUpDn', { u: num(r.up) || 0, d: num(r.dn) || 0 }))}</i></span>
         <span class="w480-th-px"><b class="${dirOf(pct)}">${esc(fmtPct(pct))}</b><i>${esc(thValTxt(num(r.value)))}</i></span>
       </div>
       ${thLeadersHtml(r)}
@@ -5065,13 +5185,14 @@ window.__ML_SVG = function (name, cls, size) {
     theme = theme || {};
     const no = String(theme.no || '').trim();
     if (!no) return null;
-    const tName = String(theme.name || no);
+    const tFull = String(theme.name || no);
+    const tName = themeShortName(tFull);
     const thPct = num(theme.pct), thVal = num(theme.value);
     const body = `
       <div class="w480-thx">
         <div class="w480-thx-hd">
           <div class="w480-thx-name">
-            <b>${esc(tName)}</b>
+            <b>${esc(tName)}</b>${tName !== tFull ? `<em class="w480-thx-orig">${esc(tFull)}</em>` : ''}
             <span class="w480-thx-pct ${dirOf(thPct)}">${esc(fmtPct(thPct))}</span>
             <span class="w480-thx-val">${esc(T('ssStocksVal'))} ${esc(thValTxt(thVal))}</span>
           </div>
@@ -5293,8 +5414,8 @@ window.__ML_SVG = function (name, cls, size) {
         <button type="button" class="ml-capbtn w480-ss-cap" id="ssCapBtn" aria-label="${esc(T('ssCapAria'))}" title="${esc(T('ssCapAria'))}">${ICO('cam', '', 14)} ${esc(T('capBtn'))}</button>
       </div>
       <div class="w480-seg w480-ss-mode" role="tablist">
-        <button type="button" role="tab" data-v="ind" class="on" aria-selected="true">${esc(T('ssModeInd'))}</button>
-        <button type="button" role="tab" data-v="theme" aria-selected="false">${esc(T('thModeTheme', { n: 264 }))}</button>
+        <button type="button" role="tab" data-v="theme" class="on" aria-selected="true">${esc(T('thModeTheme', { n: 264 }))}</button>
+        <button type="button" role="tab" data-v="ind" aria-selected="false">${esc(T('ssModeInd'))}</button>
       </div>
       <div class="w480-ss-ind">
         <div class="w480-seg w480-ss-mkt" role="tablist">
@@ -5335,7 +5456,7 @@ window.__ML_SVG = function (name, cls, size) {
     const thSortEl = root.querySelector('.w480-ss-th .w480-th-sort');
     const modeBtns = Array.from(root.querySelectorAll('.w480-ss-mode [data-v]'));
     const ssCapBtn = root.querySelector('#ssCapBtn');
-    let mode = 'ind';
+    let mode = 'theme';   /* v4.12.54 · 기본 탭 [🔥 테마] — 업종 78은 바로 옆 두 번째 탭 */
     let mkt = 'kr';
     let sort = 'changeRate';
     let alive = true;
@@ -5536,6 +5657,7 @@ window.__ML_SVG = function (name, cls, size) {
     syncMode();
     thSyncSort();
     load(false);
+    if (mode === 'theme') loadThemes(false);
     const timer = setInterval(() => {
       if (document.visibilityState === 'hidden') return;
       if (mode === 'theme') loadThemes(false); else load(false);
@@ -7063,7 +7185,7 @@ window.__ML_SVG = function (name, cls, size) {
       if (busy) return;
       const left = Math.ceil((coolUntil - Date.now()) / 1000);
       if (left > 0) { toast(T('bmCool', { s: left })); return; }
-      const text = String(textEl.value || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+      const text = String(textEl.value || '').replace(/[\r\n]+/g, ' ').trim().slice(0, 120);   /* v4.12.54 · 원문 보존 — 줄바꿈만 공백화, 연속 공백은 그대로 */
       if (!text) { toast(T('bmNeed')); return; }
       saveNick();
       busy = true; syncCool();
@@ -17592,8 +17714,18 @@ window.__ML_SVG = function (name, cls, size) {
       const lx = W2 - 8, ly = H2 - 10 - ((h[h.length - 1] - mn) / (mx - mn)) * (H2 - 24);
       g.fillStyle = col; g.beginPath(); g.arc(lx, ly, 4, 0, Math.PI * 2); g.fill();
     }
+    /* v4.12.54 · 5초 게임 자산 라벨 — 무엇의 차트를 맞추는지(비트코인 → 코스피) 게임 안에 표시 */
+    function gsAssetLabel() {
+      const r = gsRow();
+      const nmv = String((r && (r.name || r.ko || r.label)) || '');
+      const keyv = String((r && r.key) || '');
+      if (/BTC/i.test(keyv) || /비트코인/.test(nmv)) return '₿ 비트코인 실시간 차트';
+      if (/kospi/i.test(keyv) || /코스피/.test(nmv)) return '🇰🇷 코스피 실시간 차트';
+      return nmv ? '📈 ' + nmv + ' 실시간 차트' : '📈 실시간 차트';
+    }
     function gsPaint() {
       if (gsStreak) gsStreak.textContent = GS.streak > 0 ? T('tr3GuessStreak', { n: GS.streak }) : '';
+      try { if (gsEl) { let lab = gsEl.querySelector('.w480-guess-asset'); if (!lab) { lab = document.createElement('span'); lab.className = 'w480-guess-asset'; const ttl = gsEl.querySelector('.w480-guess-ttl'); if (ttl && ttl.parentNode) ttl.parentNode.insertBefore(lab, ttl.nextSibling); else gsEl.appendChild(lab); } const tx = gsAssetLabel(); if (lab.textContent !== tx) lab.textContent = tx; } } catch (_) {}
       if (gsUp) { gsUp.hidden = GS.phase !== 'pick'; gsUp.classList.toggle('on', GS.phase === 'run' && GS.pick === 1); }
       if (gsDown) { gsDown.hidden = GS.phase !== 'pick'; gsDown.classList.toggle('on', GS.phase === 'run' && GS.pick === -1); }
       if (gsAgain) gsAgain.hidden = GS.phase !== 'result';
@@ -25290,7 +25422,7 @@ window.__ML_SVG = function (name, cls, size) {
       if (busy) return;
       const left = Math.ceil((coolUntil - Date.now()) / 1000);
       if (left > 0) { toast(T('prCool', { s: left })); return; }
-      const text = String(textEl.value || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+      const text = String(textEl.value || '').replace(/[\r\n]+/g, ' ').trim().slice(0, 120);   /* v4.12.54 · 원문 보존 — 줄바꿈만 공백화, 연속 공백은 그대로 */
       if (!text) { toast(T('prNeed')); return; }
       saveNick();
       busy = true; syncCool();
@@ -26818,8 +26950,47 @@ window.__ML_SVG = function (name, cls, size) {
     try {
       const hd = document.getElementById('hdr') || document.querySelector('header.hdr, .hdr');
       if (hd) { const r = hd.getBoundingClientRect(); if (r && r.height) top = Math.round(Math.max(0, r.bottom) + 6); }
+      /* v4.12.54 · 점프 칩 바(.hjump)가 화면 위쪽에 붙어 있으면 그 아래로 내려서 가리지 않는다 */
+      const jp = document.querySelector('.hjump');
+      if (jp) {
+        const jr = jp.getBoundingClientRect();
+        if (jr && jr.height > 0 && jr.top < top + 40 && jr.bottom > 0) top = Math.round(jr.bottom + 6);
+      }
     } catch (_) {}
     host.style.top = top + 'px';
+  }
+  /* v4.12.54 · 특급 속보 토스트 중복 차단 — 같은 사건(PCE·CPI·FOMC 등) 기사가 여러 언론사로 반복돼도 한 번만 */
+  function hotSeenList() {
+    try { const a = JSON.parse(localStorage.getItem('mlHotSeen') || '[]'); return Array.isArray(a) ? a : []; } catch (_) { return []; }
+  }
+  function hotTopicKeys(title) {
+    const t = String(title || '').toLowerCase().replace(/\[[^\]]*\]|\([^)]*\)/g, ' ').replace(/[^0-9a-z가-힣 ]/g, ' ').replace(/\s+/g, ' ').trim();
+    const toks = t.split(' ').filter((w) => w.length >= 2);
+    return { key: t.slice(0, 40), toks: toks.slice(0, 8) };
+  }
+  function hotIsDup(title, body) {
+    const now = Date.now();
+    const list = hotSeenList().filter((x) => x && now - (x.ts || 0) < 6 * 3600e3);
+    const a = hotTopicKeys(title);
+    const b = hotTopicKeys(body || '');
+    for (const x of list) {
+      if (x.key === a.key) return true;
+      const ox = new Set(x.toks || []);
+      const hitA = a.toks.filter((w) => ox.has(w)).length;
+      const hitB = b.toks.filter((w) => ox.has(w)).length;
+      if (hitA >= 2 || hitB >= 2) return true;
+    }
+    return false;
+  }
+  function hotMarkSeen(title, body) {
+    try {
+      const now = Date.now();
+      const list = hotSeenList().filter((x) => x && now - (x.ts || 0) < 6 * 3600e3).slice(0, 40);
+      const a = hotTopicKeys(title), b = hotTopicKeys(body || '');
+      const toks = Array.from(new Set(a.toks.concat(b.toks))).slice(0, 14);
+      list.unshift({ key: a.key, toks: toks, ts: now });
+      localStorage.setItem('mlHotSeen', JSON.stringify(list.slice(0, 40)));
+    } catch (_) {}
   }
   function htEnsure() {
     let host = document.getElementById('mlHotToast');
@@ -26841,15 +27012,17 @@ window.__ML_SVG = function (name, cls, size) {
       if (!cur) return;
       try {
         const link = String(cur.link || '');
-        if (/^https?:\/\//.test(link) && typeof window.openNewsArticle === 'function') {
+        const OP = (typeof window.openNewsArticle === 'function') ? window.openNewsArticle : (typeof globalThis.openNewsArticle === 'function' ? globalThis.openNewsArticle : null);
+        if (/^https?:\/\//.test(link) && OP) {
           const full = String(cur.body || '');
           const parts = full.split(' · ');
           const src = parts.length > 1 ? parts[parts.length - 1] : '';
           const title = parts.length > 1 ? parts.slice(0, -1).join(' · ') : full;
-          window.openNewsArticle(link, { link: link, title: title, src: src, ts: cur.at || Date.now(), cat: 'kr', desc: '' });
           htDismissNow();
+          try { OP(link, { link: link, title: title, src: src, ts: cur.at || Date.now(), cat: 'kr', desc: '' }); } catch (_) { window.open(link, '_blank', 'noopener'); }
           return;
         }
+        if (/^https?:\/\//.test(link)) { htDismissNow(); window.open(link, '_blank', 'noopener'); return; }
       } catch (_) {}
       try { const ab = document.getElementById('alertBtn'); if (ab) ab.click(); } catch (_) {}
       htDismissNow();
@@ -26965,6 +27138,11 @@ window.__ML_SVG = function (name, cls, size) {
     const item = { kind: o.kind || 'notice', title: title || T('alTitle'), body: body || '', link: o.link || '' };
     try { inboxAdd(item); } catch (_) {}
     if (o.silent) return false;
+    /* v4.12.54 · 특급 속보 중복 토스트 차단 — 같은 사건이면 토스트만 건너뛴다(알림함에는 남음) */
+    if (item.kind === 'hot' && o.tag !== 'ml480-test') {
+      if (hotIsDup(item.title + ' ' + item.body, item.body)) return shown;
+      hotMarkSeen(item.title + ' ' + item.body, item.body);
+    }
     try {
       if (permission() === 'granted') {
         let reg = null;
@@ -29768,8 +29946,9 @@ window.__ML_SVG = function (name, cls, size) {
     const apply = () => {
       el.e.textContent = c.emoji || '🌤️';
       el.t.textContent = c.name + ' ' + (c.temp === null || c.temp === undefined ? '–' : c.temp + '°');
-      el.chip.setAttribute('aria-label', c.name + ' ' + (c.temp === null || c.temp === undefined ? '' : c.temp + '도 ') + c.txt + ' · 전국 날씨 보기');
-      el.chip.setAttribute('title', c.name + ' ' + (c.temp === null || c.temp === undefined ? '' : c.temp + '도 ') + ' ' + c.txt);
+      /* v4.12.54 · 도시 로테이션 안내 — 칩이 몇 초마다 도시를 바꿔 보여준다는 걸 툴팁으로 알려준다 */
+      el.chip.setAttribute('aria-label', c.name + ' ' + (c.temp === null || c.temp === undefined ? '' : c.temp + '도 ') + c.txt + ' · 전국 날씨 보기 (칩은 도시를 순서대로 돌아가며 보여줘요)');
+      el.chip.setAttribute('title', c.name + ' ' + (c.temp === null || c.temp === undefined ? '' : c.temp + '도 ') + ' ' + c.txt + ' · 도시 순환 표시');
     };
     if (!fade) { apply(); return; }
     el.chip.classList.add('fade');

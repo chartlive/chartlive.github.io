@@ -2999,3 +2999,10 @@ html.w480-pr-fslock .w480-luna-panel{ max-width:480px; border-radius:16px; borde
 .acon-lt-cum{ margin:6px 0 0; font-size:10px; font-weight:700; color:#8e9bb0; line-height:1.4; }
 .acon-lt-note{ margin:4px 0 0; font-size:9.5px; font-weight:700; color:#6f7b90; }
 .acon-c-lotto{ grid-column:span 1; }
+
+/* v4.12.54 · 짧은 테마·업종 이름 아래 원본 공식명 (테마 상세·업종 관련주 모달) */
+.w480-thx-orig{display:block;font-size:10px;font-weight:600;color:var(--tx3,#8a94a6);letter-spacing:-.2px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+
+/* v4.12.54 · 5초 급등/급락 게임 자산 라벨 */
+.w480-guess-asset{display:block;font-size:10px;font-weight:700;color:rgba(230,235,255,.66);margin:1px 0 2px;}
