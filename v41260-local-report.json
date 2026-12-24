@@ -1,0 +1,57 @@
+{
+ "tag": "local",
+ "pass": [
+  "[1] index.html v4.12.60 — ?v=4.12.60 전면 · verLine v4.12.60 · 4.12.59 잔존 0",
+  "[1] index.html — luna_routine.js?v=4.12.60b 이 v480_widgets.js?v=4.12.60 바로 앞",
+  "[1] sw.js ml-v4.12.60b · SHELL 에 luna_routine.js + luna-pose 4종(?v=4.12.60) · 체인지로그 v4.12.60",
+  "[1] v480_widgets.js — VERSION/ASSET_V/NOTICE_LATEST 4.12.60 · LUNA_SPR planeH 2.830/2.677 · footGap 22/1050",
+  "[1] v480_widgets.js — LUNA_SPOTS 뒤 lunaRT 생성(ML_LUNA_ROUTINE.create · findPath/blocked/assetV/outfit/onSuspend)",
+  "[1] v480_widgets.js — rtOn 가드(걷기 루틴 교체 · setWave · 그림자 투영) · 탭 구체 0.95/1.85 · lunaPoi y 2.70",
+  "[1] v480_widgets.js — 이름표·말풍선 앵커 LST.headY · onLunaTap/근접 인사 → lunaGreet · view 스코프 훅 + 위임 + dispose",
+  "[1] 패치노트 v4.12.60 — 4개국어 · 금지어('2초'·개통·검수·워커·Cloudflare·대니·오라클) 0 · v4.12.59 it 중첩 형식 교정",
+  "[1] luna_routine.js v1.0.0 — POSES 6종(키 보정) · LINES 4종+greet(위험 문구 0) · bed flat -π/2 · 수트 양보",
+  "[1] app.js VERSION v4.12.60 · newsStatus 점 = 'dot on'(전역 .live 칩에서 분리) · 'dot live' 0",
+  "[1] styles.css — .news-status .dot 7×7 정원(padding 0 · flex-shrink 0 · border-radius 50%) · .dot.on",
+  "[1] v480_widgets.css — .w480-ai > .w480-hd gap 5px · v480_widgets.js aiSubS '무료 · 실시간 데이터' · 헤더 부제 T('aiSubS')",
+  "[1] 워커·SSE·Xmas 변경 없음 — worker v1.10.15 / site 4.12.59 유지 · ml_xmas 리본 문구 그대로 · ml_rt_client 그대로",
+  "[1] 포즈 WebP 4종 — 알파 채널 · 첫 픽셀 투명(누끼) · ≤ 62KB",
+  "[2] Cloudflare routes 58 = no-script 57 + marketlive.kr/* 1 · marketlive.kr/luna_routine.js* 추가 · 기존 유지"
+ ],
+ "fail": [],
+ "notes": [],
+ "ts": 1798103884,
+ "poses": {
+  "window": {
+   "size": [
+    255,
+    1000
+   ],
+   "bytes": 45662,
+   "mode": "RGBA"
+  },
+  "tv": {
+   "size": [
+    659,
+    760
+   ],
+   "bytes": 59754,
+   "mode": "RGBA"
+  },
+  "desk": {
+   "size": [
+    336,
+    1040
+   ],
+   "bytes": 49896,
+   "mode": "RGBA"
+  },
+  "bed": {
+   "size": [
+    1000,
+    430
+   ],
+   "bytes": 54766,
+   "mode": "RGBA"
+  }
+ }
+}
