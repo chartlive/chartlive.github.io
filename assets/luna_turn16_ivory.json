@@ -1,0 +1,388 @@
+{
+  "file": "luna_turn16_ivory.webp",
+  "cols": 4,
+  "rows": 4,
+  "cellW": 320,
+  "cellH": 640,
+  "count": 16,
+  "angleStepDeg": 22.5,
+  "angleOrder": [
+    0.0,
+    22.5,
+    45.0,
+    67.5,
+    90.0,
+    112.5,
+    135.0,
+    157.5,
+    180.0,
+    202.5,
+    225.0,
+    247.5,
+    270.0,
+    292.5,
+    315.0,
+    337.5
+  ],
+  "angles": [
+    {
+      "index": 0,
+      "deg": 0.0,
+      "col": 0,
+      "row": 0,
+      "mirrored": false
+    },
+    {
+      "index": 1,
+      "deg": 22.5,
+      "col": 1,
+      "row": 0,
+      "mirrored": false
+    },
+    {
+      "index": 2,
+      "deg": 45.0,
+      "col": 2,
+      "row": 0,
+      "mirrored": false
+    },
+    {
+      "index": 3,
+      "deg": 67.5,
+      "col": 3,
+      "row": 0,
+      "mirrored": false
+    },
+    {
+      "index": 4,
+      "deg": 90.0,
+      "col": 0,
+      "row": 1,
+      "mirrored": false
+    },
+    {
+      "index": 5,
+      "deg": 112.5,
+      "col": 1,
+      "row": 1,
+      "mirrored": false
+    },
+    {
+      "index": 6,
+      "deg": 135.0,
+      "col": 2,
+      "row": 1,
+      "mirrored": false
+    },
+    {
+      "index": 7,
+      "deg": 157.5,
+      "col": 3,
+      "row": 1,
+      "mirrored": false
+    },
+    {
+      "index": 8,
+      "deg": 180.0,
+      "col": 0,
+      "row": 2,
+      "mirrored": false
+    },
+    {
+      "index": 9,
+      "deg": 202.5,
+      "col": 1,
+      "row": 2,
+      "mirrored": true
+    },
+    {
+      "index": 10,
+      "deg": 225.0,
+      "col": 2,
+      "row": 2,
+      "mirrored": true
+    },
+    {
+      "index": 11,
+      "deg": 247.5,
+      "col": 3,
+      "row": 2,
+      "mirrored": true
+    },
+    {
+      "index": 12,
+      "deg": 270.0,
+      "col": 0,
+      "row": 3,
+      "mirrored": true
+    },
+    {
+      "index": 13,
+      "deg": 292.5,
+      "col": 1,
+      "row": 3,
+      "mirrored": true
+    },
+    {
+      "index": 14,
+      "deg": 315.0,
+      "col": 2,
+      "row": 3,
+      "mirrored": true
+    },
+    {
+      "index": 15,
+      "deg": 337.5,
+      "col": 3,
+      "row": 3,
+      "mirrored": true
+    }
+  ],
+  "feetAnchorY": 632,
+  "feetAnchorFrac": 0.98906,
+  "crownY": 33,
+  "crownFrac": 0.05156,
+  "subjectHeightPx": 600,
+  "subjectHeightFrac": 0.9375,
+  "anchorX": 160,
+  "aspect": 0.5,
+  "lunaHeightPx": 600,
+  "lunaHeightFrac": 0.9375,
+  "pixelDims": {
+    "width": 1280,
+    "height": 2560
+  },
+  "webpBytes": 441762,
+  "webpQuality": 95,
+  "world": {
+    "lunaBodyHeight": 2.56,
+    "planeH": 2.7307,
+    "planeW": 1.3654,
+    "meshY": 1.33548,
+    "note": "PlaneGeometry(planeW, planeH); mesh.position.y = meshY → 머리끝~힐 바닥 = 2.56 world units, 힐 바닥 = y 0"
+  },
+  "convention": {
+    "angle": "deg = camAz - rotY  (camAz = atan2(cam.x - luna.x, cam.z - luna.z) toward camera; rotY = luna.g.rotation.y = atan2(faceX, faceZ) facing yaw in three.js)",
+    "index": "i = ((Math.round((camAz - rotY) / (Math.PI/8)) % 16) + 16) % 16",
+    "uv": "repeat(0.25, 0.25); offset((i % 4)/4, 0.75 - Math.floor(i/4)/4)",
+    "views": "0=front, 22.5..67.5=front-left turning (faces viewer-left), 90=left profile(faces viewer-left), 112.5..157.5=back-left, 180=back, 202.5..337.5=mirrored right side"
+  },
+  "noteMirror": "135°/225°: downloads/luna-turn-probe-135.png 원본은 얼굴이 화면 오른쪽을 보는 후면 우측 3/4(좌회전 궤도의 225°)이라 225° 슬롯에 원본, 135° 슬롯에 좌우반전본을 배치함. 나머지 미러 6장도 동일 규칙.",
+  "sourceAngles": [
+    {
+      "deg": 0.0,
+      "scale": 0.5102,
+      "src_h": 1178,
+      "src_w": 361,
+      "cell_bbox": [
+        54,
+        33,
+        237,
+        632
+      ],
+      "hip_px": 159.6825696895241
+    },
+    {
+      "deg": 22.5,
+      "scale": 0.5168,
+      "src_h": 1163,
+      "src_w": 334,
+      "cell_bbox": [
+        64,
+        33,
+        236,
+        632
+      ],
+      "hip_px": 160.04900428611754
+    },
+    {
+      "deg": 45.0,
+      "scale": 0.515,
+      "src_h": 1165,
+      "src_w": 281,
+      "cell_bbox": [
+        90,
+        33,
+        235,
+        632
+      ],
+      "hip_px": 160.06543077238896
+    },
+    {
+      "deg": 67.5,
+      "scale": 0.5146,
+      "src_h": 1168,
+      "src_w": 288,
+      "cell_bbox": [
+        89,
+        33,
+        236,
+        632
+      ],
+      "hip_px": 160.3219375319843
+    },
+    {
+      "deg": 90.0,
+      "scale": 0.5208,
+      "src_h": 1154,
+      "src_w": 227,
+      "cell_bbox": [
+        106,
+        33,
+        224,
+        632
+      ],
+      "hip_px": 160.39282826765273
+    },
+    {
+      "deg": 112.5,
+      "scale": 0.5141,
+      "src_h": 1169,
+      "src_w": 281,
+      "cell_bbox": [
+        89,
+        33,
+        234,
+        632
+      ],
+      "hip_px": 159.64857864629369
+    },
+    {
+      "deg": 135.0,
+      "scale": 0.5124,
+      "src_h": 1171,
+      "src_w": 294,
+      "cell_bbox": [
+        86,
+        33,
+        237,
+        632
+      ],
+      "hip_px": 160.41052610655504
+    },
+    {
+      "deg": 157.5,
+      "scale": 0.5132,
+      "src_h": 1171,
+      "src_w": 311,
+      "cell_bbox": [
+        79,
+        33,
+        238,
+        632
+      ],
+      "hip_px": 159.51712992092934
+    },
+    {
+      "deg": 180.0,
+      "scale": 0.5115,
+      "src_h": 1175,
+      "src_w": 315,
+      "cell_bbox": [
+        80,
+        33,
+        240,
+        632
+      ],
+      "hip_px": 160.40901360566212
+    },
+    {
+      "deg": 202.5,
+      "scale": 0.5132,
+      "src_h": 1171,
+      "src_w": 311,
+      "cell_bbox": [
+        79,
+        33,
+        238,
+        632
+      ],
+      "hip_px": 159.51712992092934,
+      "mirrored_from": 157.5
+    },
+    {
+      "deg": 225.0,
+      "scale": 0.5124,
+      "src_h": 1171,
+      "src_w": 294,
+      "cell_bbox": [
+        86,
+        33,
+        237,
+        632
+      ],
+      "hip_px": 160.41052610655504,
+      "mirrored_from": 135.0
+    },
+    {
+      "deg": 247.5,
+      "scale": 0.5141,
+      "src_h": 1169,
+      "src_w": 281,
+      "cell_bbox": [
+        89,
+        33,
+        234,
+        632
+      ],
+      "hip_px": 159.64857864629369,
+      "mirrored_from": 112.5
+    },
+    {
+      "deg": 270.0,
+      "scale": 0.5208,
+      "src_h": 1154,
+      "src_w": 227,
+      "cell_bbox": [
+        106,
+        33,
+        224,
+        632
+      ],
+      "hip_px": 160.39282826765273,
+      "mirrored_from": 90.0
+    },
+    {
+      "deg": 292.5,
+      "scale": 0.5146,
+      "src_h": 1168,
+      "src_w": 288,
+      "cell_bbox": [
+        89,
+        33,
+        236,
+        632
+      ],
+      "hip_px": 160.3219375319843,
+      "mirrored_from": 67.5
+    },
+    {
+      "deg": 315.0,
+      "scale": 0.515,
+      "src_h": 1165,
+      "src_w": 281,
+      "cell_bbox": [
+        90,
+        33,
+        235,
+        632
+      ],
+      "hip_px": 160.06543077238896,
+      "mirrored_from": 45.0
+    },
+    {
+      "deg": 337.5,
+      "scale": 0.5168,
+      "src_h": 1163,
+      "src_w": 334,
+      "cell_bbox": [
+        64,
+        33,
+        236,
+        632
+      ],
+      "hip_px": 160.04900428611754,
+      "mirrored_from": 22.5
+    }
+  ]
+}

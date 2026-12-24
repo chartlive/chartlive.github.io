@@ -82,9 +82,9 @@ window.__ML_SVG = function (name, cls, size) {
 (function () {
   'use strict';
 
-  const VERSION = '4.12.64';   /* v4.12.62 · 미국 지수선물 차트까지 Ostium 봉으로 통일 · 인베스팅 혼기 제거 · 상세 제목 잘림·설명 고아줄 교정 · 기업·재무 '불러오는 중' 표시 */
+  const VERSION = '4.12.65';   /* v4.12.65 · 🔄 트레이딩룸 정장 루나 16방향 360° 턴테이블 아틀라스(4×4·22.5°·로더 0·번들 0) + 홈 지수 카드 정리(원/달러 기준 박스 제거 · 지연 배지 ≥10분) + 시가총액 조 콤마 */   /* v4.12.62 · 미국 지수선물 차트까지 Ostium 봉으로 통일 · 인베스팅 혼기 제거 · 상세 제목 잘림·설명 고아줄 교정 · 기업·재무 '불러오는 중' 표시 */
   /* v4.12.42b · 에셋(루나·레오 영상/포스터 등) URL 캐시버스팅 — 키잉 수정본을 Cloudflare 4시간 캐시 밖으로 */
-  const ASSET_V = '4.12.64';
+  const ASSET_V = '4.12.65';
   const ICO = (n, c, s) => window.__ML_SVG(n, c, s);
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
@@ -4153,7 +4153,7 @@ window.__ML_SVG = function (name, cls, size) {
       const ts = num(d && d.ts);
       if (!ts) return base;
       const hmt = kstHM(ts), lag = Math.floor((Date.now() - ts) / 60000);
-      return base + ' · ' + hmt + ' 기준' + (lag >= 1 ? ' · ⏱ ' + T('lagMinN', { n: lag }) : '');
+      return base + ' · ' + hmt + ' 기준' + (lag >= 10 ? ' · ⏱ ' + T('lagMinN', { n: lag }) : '');   /* v4.12.65 · 1~9분 늦는 건 정상 피드 간격 — 10분 이상 얼었을 때만 표시 */
     }
     async function load(force) {
       const my = ++seq;
@@ -6799,11 +6799,12 @@ window.__ML_SVG = function (name, cls, size) {
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.12.64';
+  const NOTICE_LATEST = '4.12.65';
   const NOTICE_LS = 'ml.noticeReadVer';
   /* v4.12.23 · 📢 공지사항 대정비(사용자 요청) — 사소한 수정·개발 용어는 다 빼고,
      일반 이용자가 체감하는 굵직한 소식 5건만 짧고 쉽게 4개국어 [한국어, English, 中文, 日本語] */
   const NOTICES = [
+    {"ver": "v4.12.65", "date": "2026.12.24", "t": ["🔄 트레이딩룸 실사 루나 360° 회전(정장) + 홈 지수 카드 정리 + 시가총액 콤마", "🔄 Real-photo Luna rotates 360° in the trading room (suit) + cleaner Home index cards + market-cap commas", "🔄 交易室真人露娜360°旋转（正装）+ 首页指数卡片更清爽 + 市值逗号", "🔄 トレーディングルームの実写ルナが360°回転（スーツ）+ ホーム指数カード整理 + 時価総額のカンマ"], "it": [["트레이딩룸의 정장 루나가 이제 카메라를 도는 각도에 맞춰 16방향 360° 턴테이블로 자연스럽게 보여요. 뒤에서 보면 뒷모습, 옆에서 보면 옆모습까지 실제 사진처럼 이어집니다(산타 기간에는 기존 산타 루나 그대로). 홈 글로벌 마켓 아래에 길게 붙어 있던 원/달러 기준 안내는 지수 카드에서 빼고 원/달러 상세 화면 안으로 옮겼어요. 1~5분 늦다는 '지연' 배지도 10분 이상 크게 늦을 때만 보이도록 정리했고, 시가총액 숫자에도 천 단위 콤마(1,075조 1,306억)를 넣었어요.", "Luna in her suit in the trading room now shows a smooth 16-direction 360° turntable as you move the camera around her — back view from behind and side view from the side, just like real photos (during the Santa period she stays in her Santa look). The long USD/KRW basis note under the Home global market grid has been removed from the index cards and tucked into the USD/KRW detail screen. Delay badges now appear only when a quote is 10 minutes or more behind, and market cap figures get thousands commas (1,075조 1,306억).", "交易室中穿着正装的露娜现在会随着镜头角度以 16 个方向的 360° 转台自然呈现，从后面看是背影，从侧面看是侧影，像真实照片一样连贯（圣诞期间仍显示圣诞造型）。首页全球市场网格下方长长的美元/韩元基准说明已从指数卡片中移出，放进美元/韩元详情页；“延迟”徽章只在落后 10 分钟以上时才显示；市值数字也加上千位逗号（1,075조 1,306억）。", "トレーディングルームのスーツ姿のルナが、カメラの角度に合わせて16方向の360°ターンテーブルで自然に回って見えるようになりました。後ろから見れば後ろ姿、横から見れば横顔まで実写写真のように続きます（サンタ期間は従来のサンタ姿のまま）。ホームのグローバルマーケット下に長く付いていたドル/ウォン基準の案内は指数カードから外し、ドル/ウォンの詳細画面に移しました。「遅延」バッジも10分以上大きく遅れたときだけ表示するように整理し、時価総額の数字にも桁区切りのカンマ（1,075조 1,306억）を入れました。"]]},
     {"ver": "v4.12.64", "date": "2026.12.24", "t": ["📑 종목 상세 4탭 + 핵심 요약 카드(52주 위치·PER·PBR·배당 계산) + 용어 ⓘ + 반도체 현물가 차트 수정", "📑 Stock detail in 4 tabs + key summary card (52-week gauge, PER, PBR, dividend math) + ⓘ term tips + DRAM spot chart fix", "📑 个股详情 4 个标签页 + 核心摘要卡（52周位置·PER·PBR·股息计算）+ 术语 ⓘ + 半导体现货价图表修正", "📑 銘柄詳細を4タブ化 + 重要サマリーカード（52週位置・PER・PBR・配当計算）+ 用語 ⓘ + 半導体スポット価格チャート修正"], "it": [["종목을 누르면 이제 상단에 핵심 요약 카드가 먼저 보여요. 52주 최저~최고 사이에서 지금 주가가 어디쯤인지 막대 게이지와 '52주 중 하위 27%' 같은 표시로 한눈에 알려 주고, 시가총액·PER·추정PER·PBR·EPS·BPS·배당수익률·주당배당금 같은 숫자를 2열 표로 가지런히 정리했어요. 그 아래에는 목표주가까지 남은 여력과 '100만 원 투자 시 연 배당 약 3만 2,700원' 같은 쉬운 계산도 함께 보여 줘요. 미국 주식은 배당일·배당락일까지 표시해요. PER·PBR·배당락일·외인소진율처럼 어려운 말 옆의 ⓘ를 누르면 그 종목의 실제 숫자로 뜻을 풀어서 알려 줘요. 상세 화면은 차트 | AI 분석 | 수급·공매도 | 기업·재무 4개 탭으로 나뉘고, 미국 주식은 수급 탭 없이 3개 탭만 보여 줘요. 반도체 현물가 차트에서는 현재가가 오른쪽 점 옆에 붙어 있고, 기간 고점·저점과 고점 대비 하락률도 함께 표시돼요. 원/달러 1분봉 차트에서 15분마다 하늘로 솟던 유령 꼬리(1,336.79)도 없앴고, 전체화면 차트 헤더에 겹쳐 있던 카메라 버튼도 정리했어요.", "Opening a stock now shows a key summary card right at the top. A bar gauge and a label such as 'lower 27% of its 52-week range' tell you at a glance where the price sits between the 52-week low and high, and market cap, PER, forward PER, PBR, EPS, BPS, dividend yield and dividend per share are laid out in a clean two-column table. Below that you get plain-language math like how far the price is from the analysts' target and 'about 32,700 won a year in dividends on a 1 million won investment'. US stocks also show the dividend and ex-dividend dates. Tap the ⓘ next to terms like PER, PBR, ex-dividend date or foreign ownership and it explains them using that stock's own numbers. The detail screen is now split into four tabs — Chart, AI Analysis, Flow & Shorts, and Company & Financials — and US stocks show three tabs, without Flow & Shorts. In the DRAM spot price chart the current price now sits right beside the dot, with the period high and low and the drop from the high also marked. Phantom wicks that shot up to 1,336.79 every 15 minutes on the USD/KRW 1-minute chart are gone, and the overlapping camera button in the full-screen chart header is cleaned up.", "点开个股后，顶部会先显示一张核心摘要卡。条形刻度与“52周区间下位 27%”这样的标记让你一眼看出当前股价在 52 周最低与最高之间处于什么位置，市值、PER、预估PER、PBR、EPS、BPS、股息率、每股股息等数字整齐排列成两列表格。下方还用“目标价还有多少空间”“投入 100 万韩元年股息约 3.27 万韩元”这样好懂的方式计算给你看，美股还会显示派息日与除息日。点按 PER、PBR、除息日、外资持股比例等难懂术语旁的 ⓘ，就会用这只股票的实际数字为你解释。详情页分为图表、AI 分析、供需·卖空、企业与财务四个标签页，美股只显示三个标签页（不含供需·卖空）。半导体现货价图表中，现价已紧贴右侧圆点，并标出区间最高、最低以及较高点的跌幅。美元/韩元 1 分钟图每 15 分钟出现的幽灵影线（1,336.79）也已消除，全屏图表页头重叠的相机按钮也已整理。", "銘柄を開くと、上部に重要サマリーカードが先に表示されるようになりました。52週の最安値〜最高値の中で今の株価がどこにいるのかをバーゲージと「52週中 下位27%」のような表示でひと目で分かるようにし、時価総額・PER・予想PER・PBR・EPS・BPS・配当利回り・1株配当などを2列の表にきれいにまとめました。その下には目標株価までの余力や「100万ウォン投資で年間配当 約3万2700ウォン」といった分かりやすい計算も表示します。米国株は配当日・配当落ち日まで表示します。PER・PBR・配当落ち日・外国人持株比率のような難しい言葉の横にある ⓘ を押すと、その銘柄の実際の数字で意味を説明します。詳細画面はチャート｜AI分析｜需給・空売り｜企業・財務の4タブに分かれ、米国株は需給タブなしの3タブです。半導体スポット価格チャートでは現在値が右の点のすぐ横に付き、期間の高値・安値と高値からの下落率も表示されます。ドル/ウォン1分足で15分ごとに跳ね上がっていた幽霊ヒゲ（1,336.79）も解消し、全画面チャートヘッダーに重なっていたカメラボタンも整理しました。"]]},
     {"ver": "v4.12.63", "date": "2026.12.24", "t": ["🤖 '종목 AI 분석' 이름 복구 · 공매도 현황 내장 · 미국 주식 프리마켓 실시간 · 휴장일 표시", "🤖 'Stock AI Analysis' is back · short-sale info built in · live US pre-market quotes · holiday labels", "🤖 恢复“个股 AI 分析”名称 · 内置卖空现况 · 美股盘前实时行情 · 休市日标注", "🤖 「銘柄AI分析」の名前を復活・空売り状況を内蔵・米国株プレマーケットをリアルタイム表示・休場日表記"], "it": [["종목 상세의 '종목 AI 분석' 이름을 되돌리고, 따로 있던 '왜 움직였나'는 없앴어요. 대신 공매도 현황(당일 비중·거래량·거래대금, 공매도 평단과 현재가 비교, 최근 10거래일 평균과 전일 대비 변화)을 종목 AI 분석 안에 합쳐 화면 카드와 공유 이미지 모두에서 볼 수 있어요. 공유 이미지 제목에는 종목 이름과 코드(예: 삼성전자 (005930))와 현재가·등락률이 크게 들어가고, 내용이 없을 때 비어 있던 '주의할 점' 제목은 보이지 않게 했어요. 삼성전자에 붙던 '제습기'처럼 작은 테마는 걸러냈어요. 미국 주식은 프리마켓·애프터 시간에도 실제 거래 가격으로 보여 주고, 성탄절·연말·신정처럼 쉬는 날에는 '휴장'으로 정확히 표시해요. 선물·원자재 탭의 오래된 출처 안내도 실제 기준으로 다듬었어요.", "The 'Stock AI Analysis' title is back on the stock detail screen, and the separate 'Why it moved' line is gone. Instead, short-sale info — daily short ratio, volume and value, the average short price compared with the current price, the 10-day average and the change from the prior day — is now built into Stock AI Analysis, both on screen and in the share image. The share image headline shows the stock name and code (for example Samsung Electronics (005930)) with the price and change in large type, empty 'Points to watch' headings no longer appear, and tiny themes attached to large stocks are filtered out. US stocks now show real trades during pre-market and after-hours, and holidays such as Christmas, year-end and New Year's Day are labeled as closed. Outdated source notes on the futures and commodities tabs were corrected too.", "个股详情页恢复了“个股 AI 分析”的名称，并移除了单独的“为什么波动”。卖空现况（当日卖空比重、成交量与成交额，卖空均价与现价对比，最近10个交易日平均值及较前一日变化）已并入个股 AI 分析，屏幕卡片和分享图片中都能看到。分享图片标题用大字显示股票名称与代码（如三星电子 (005930)）及现价、涨跌幅；没有内容时不再显示空的“注意事项”标题，并过滤掉了大型股上附带的细小主题。美股在盘前和盘后时段也显示真实成交价格，圣诞节、年末、元旦等休市日会准确标注为“休市”。期货和大宗商品标签上过时的来源说明也已修正。", "銘柄詳細画面の「銘柄AI分析」の名前を復活させ、別れていた「なぜ動いたか」は削除しました。代わりに空売り状況（当日の空売り比率・出来高・売買代金、空売り平均価格と現在値の比較、直近10取引日の平均と前日比の変化）を銘柄AI分析の中に統合し、画面カードと共有画像の両方で見られます。共有画像の見出しには銘柄名とコード（例：サムスン電子 (005930)）と現在値・騰落率を大きく入れ、内容がないときに空いていた「注意点」の見出しは表示しないようにしました。サムスン電子に付いていた「除湿機」のような小さなテーマは除外しています。米国株はプレマーケット・アフターアワーズでも実際の取引価格で表示し、クリスマス・年末・元日などの休場日は「休場」と正しく表示します。先物・商品タブの古い出典注記も実際の基準に合わせて整理しました。"]]},
     {"ver": "v4.12.62", "date": "2026.12.24", "t": ["📈 미국 지수선물 차트까지 Ostium 기준으로 통일 · 상세 화면 다듬기", "📈 US index futures charts now use Ostium too · detail polish", "📈 美股指数期货图表统一为 Ostium 基准 · 详情页优化", "📈 米国指数先物チャートもOstium基準に統一・詳細画面を調整"], "it": [["미국 S&P500·나스닥100·다우 지수선물의 차트가 이제 현재 시세와 같은 Ostium 실시간 기준으로 그려져, 현재가 선과 마지막 봉이 어긋나지 않아요. 차트 아래 출처 문구도 Ostium 하나로 통일했어요. 종목 상세 화면에서는 '나스닥100 선물추종'처럼 종목 이름이 잘리지 않고 온전히 보이고, 긴 설명이 한 글자만 다음 줄로 떨어지던 부분도 정리했어요. 삼성전자 같은 종목을 열었을 때 기업 개요·재무 자료가 아직 오는 중인데도 '자료 없음'이 잠깐 보이던 것을 '불러오는 중' 표시로 바꿨어요.", "Charts for the US S&P 500, Nasdaq 100 and Dow index futures now draw from the same Ostium live feed as the current quote, so the price line and the latest candle no longer drift apart. The source caption under the chart now says Ostium consistently. In the stock detail screen the title — for example 'Nasdaq 100 futures-tracking' — is no longer cut off, and long descriptions no longer leave a single character alone on the last line. When opening a stock such as Samsung Electronics, a brief 'no data' message that appeared while company and financial data were still loading is now replaced with a loading indicator.", "美股标普500、纳斯达克100、道琼斯指数期货的图表现在与实时行情一样以 Ostium 为准绘制，现价线与最新K线不再错位。图表下方的来源说明也统一为 Ostium。个股详情页中，标题（如“纳斯达克100期货追踪”）不再被截断，长说明也不会只剩一个字掉到下一行。打开三星电子等个股时，公司概要与财务数据加载期间不再短暂显示“无数据”，而是显示“加载中”。", "米国S&P500・ナスダック100・ダウ指数先物のチャートが、現在値と同じOstiumのリアルタイム基準で描かれるようになり、現在値の線と最新のローソク足がずれなくなりました。チャート下の出典表記もOstiumに統一。銘柄詳細画面では「ナスダック100先物追従」のような名称が途中で切れずに表示され、長い説明が1文字だけ次の行に落ちることもなくなりました。サムスン電子などを開いたとき、企業概要・財務データの読み込み中に一瞬表示されていた「データなし」は「読み込み中」の表示に変わりました。"]]},
@@ -16121,6 +16122,40 @@ window.__ML_SVG = function (name, cls, size) {
     const LUNA = { x: 3.62, z: 4.12, dir: -0.72 };   /* 홈(비서석) 초기 좌표 */
     const lunaRM = (function () { try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (_) { return false; } })();
     const luna = tr3BuildLunaBillboard(THREE, scene, { reducedMotion: lunaRM });
+    /* ══════════ v4.12.65 · 🔄 실사 루나 16방향 360° 턴테이블 아틀라스 (아이보리 정장 대기 자세 · three r160 · 로더 추가 0 · 번들 증가 0)
+       · assets/luna_turn16_ivory.webp = 4×4 아틀라스(320×640 셀 ×16방향 · 22.5° 간격) · 규격 JSON 은 assets/luna_turn16_ivory.json
+       · PlaneGeometry UV offset 만 매 프레임 바꾼다(texture matrix 자동 갱신 · 드로우콜·메시 추가 0) · 힐 바닥 y=0 · 머리끝~힐 2.56 world
+       · 정장(outfit==='suit') 기간에만 16방향 · 산타 기간은 기존 빌보드(lunaCur.yaw + spin) 그대로 · 생활 포즈(luna_routine.js)는 poseG 가 따로 그린다 */
+    const T16 = { url: 'assets/luna_turn16_ivory.webp?v=' + ASSET_V, step: Math.PI / 8, planeH: 2.7307, anchorY: 0.48906, idx: 0 };
+    const t16 = new THREE.TextureLoader().load(T16.url, (tx) => { try { tx.needsUpdate = true; } catch (_) {} }, undefined, () => {});
+    try { if (THREE.SRGBColorSpace) t16.colorSpace = THREE.SRGBColorSpace; } catch (_) {}
+    t16.wrapS = t16.wrapT = THREE.ClampToEdgeWrapping;
+    t16.repeat.set(0.25, 0.25); t16.offset.set(0, 0.75); t16.anisotropy = 4;
+    t16.minFilter = THREE.LinearFilter; t16.magFilter = THREE.LinearFilter; t16.generateMipmaps = false;
+    const sm = luna.meshes.suit;
+    luna.mats.suit.map = t16; luna.mats.suit.needsUpdate = true;
+    sm.geometry.dispose(); sm.geometry = new THREE.PlaneGeometry(T16.planeH * 0.5, T16.planeH);
+    sm.position.y = T16.planeH * T16.anchorY;           /* 힐 바닥 = 월드 y 0 · 머리끝~힐 2.56 (기존 키 보정 유지) */
+    luna.turn16 = function (L, cam, billYaw, spin) {   /* poseLuna() 매 프레임 호출 — 기존 빌보드 회전 줄 대체 */
+      const camAz = Math.atan2(cam.position.x - L.x, cam.position.z - L.z);
+      const suit = luna.outfit === 'suit';
+      /* v4.12.65 · 평면 빌보드 자체는 기존처럼 항상 카메라 쪽 — rotation.y 를 L.dir 로 두면 90°/270° 에서 평면이 엣지온(안 보임)
+         → 16방향 프레임은 카메라 방위 ↔ 루나가 보는 방향(L.dir) 차이로 UV 만 고른다(deg = camAz − face) */
+      luna.g.rotation.y = billYaw + (spin || 0);
+      if (!suit) return;                                /* 산타·생활 포즈 기간엔 기존 빌보드 동작 그대로 */
+      const face = L.dir + (spin || 0);                 /* 댄스 한 바퀴 스핀도 프레임으로 반영 */
+      const i = ((Math.round((camAz - face) / T16.step) % 16) + 16) % 16;
+      T16.idx = i;
+      t16.offset.set((i % 4) / 4, 0.75 - Math.floor(i / 4) / 4);   /* (col/4, (3-row)/4) */
+    };
+    luna.turn16Info = function () {
+      return { idx: T16.idx, deg: T16.idx * 22.5, step: 22.5, planeH: T16.planeH, planeW: Math.round(T16.planeH * 0.5 * 10000) / 10000,
+        meshY: Math.round(sm.position.y * 100000) / 100000, repeat: [Math.round(t16.repeat.x * 100) / 100, Math.round(t16.repeat.y * 100) / 100],
+        offset: [Math.round(t16.offset.x * 1000) / 1000, Math.round(t16.offset.y * 1000) / 1000], suit: luna.outfit === 'suit',
+        loaded: !!(t16.image && t16.image.width), url: T16.url };
+    };
+    const _disposeLuna0 = luna.disposeLunaChar;
+    luna.disposeLunaChar = function () { try { t16.dispose(); } catch (_) {} try { _disposeLuna0(); } catch (_) {} };
     const LU = S.luna || (S.luna = {});
     if (!isNum(LU.x) || !isNum(LU.z)) { LU.x = LUNA.x; LU.z = LUNA.z; LU.dir = LUNA.dir; }
     if (!LU.home) LU.home = { x: LUNA.x, z: LUNA.z };
@@ -16213,7 +16248,7 @@ window.__ML_SVG = function (name, cls, size) {
       lunaCur.sway += (sway - lunaCur.sway) * k;
       lunaCur.y += ((y + (talk ? Math.abs(Math.sin(t * 11)) * 0.012 : 0)) - lunaCur.y) * Math.min(1, (dt || 0.016) * 12);
       luna.g.position.set(L.x, 0, L.z);
-      luna.g.rotation.y = lunaCur.yaw + spin;
+      luna.turn16(L, camera, lunaCur.yaw, spin);          /* v4.12.65 · 16방향 아틀라스: 회전 + UV 오프셋 한 번에 (정장) / 산타는 기존 빌보드 그대로 */
       luna.lift.position.y = lunaCur.y;
       luna.tilt.rotation.z = lunaCur.sway;
       const br = 1 + Math.sin(t * 1.7) * 0.007;            /* 고정 자세에서도 미세한 호흡 */
@@ -16791,7 +16826,7 @@ window.__ML_SVG = function (name, cls, size) {
           const L = S.luna || {}; const vi = luna.videoInfo ? luna.videoInfo() : {};
           const camYaw = Math.atan2(camera.position.x - LU.x, camera.position.z - LU.z);
           const sp = luna.spriteInfo ? luna.spriteInfo() : {};
-          return Object.assign({ x: LU.x, z: LU.z, dir: LU.dir, act: L.act || '', actDur: L.actDur || 0, actEl: Math.round(Math.max(0, S.time - (L.actAt === undefined ? -99 : L.actAt)) * 100) / 100, coinVisible: !!luna.coinG.visible, face: Math.round((lunaCur.yaw || 0) * 100) / 100, yaw: Math.round((luna.g.rotation.y || 0) * 100) / 100, camYaw: Math.round(camYaw * 100) / 100, billYawErr: Math.round(Math.abs(chAngleDelta(camYaw, luna.g.rotation.y || 0)) * 1000) / 1000, bounce: Math.round((luna.lift.position.y || 0) * 1000) / 1000, hearts: luna.hearts.filter((s) => s.visible).length, moving: !!LU.moving, outfit: luna.outfit, walk: Math.round((LU.walk || 0) * 100) / 100, assist: L.assist || 'luna', sprite: sp }, vi);
+          return Object.assign({ x: LU.x, z: LU.z, dir: LU.dir, act: L.act || '', actDur: L.actDur || 0, actEl: Math.round(Math.max(0, S.time - (L.actAt === undefined ? -99 : L.actAt)) * 100) / 100, coinVisible: !!luna.coinG.visible, face: Math.round((lunaCur.yaw || 0) * 100) / 100, yaw: Math.round((luna.g.rotation.y || 0) * 100) / 100, camYaw: Math.round(camYaw * 100) / 100, billYawErr: Math.round(Math.abs(chAngleDelta(camYaw, luna.g.rotation.y || 0)) * 1000) / 1000, bounce: Math.round((luna.lift.position.y || 0) * 1000) / 1000, hearts: luna.hearts.filter((s) => s.visible).length, moving: !!LU.moving, outfit: luna.outfit, walk: Math.round((LU.walk || 0) * 100) / 100, assist: L.assist || 'luna', sprite: sp, turn: (luna.turn16Info ? luna.turn16Info() : null) }, vi);
         } catch (_) { return null; }
       },
       lunaOutfit(kind) { try { lunaSetOutfit(luna, kind); return luna.outfit; } catch (_) { return null; } },

@@ -1653,14 +1653,25 @@
         var md = String((e && e.date) || '').slice(5).replace('-', '.');
         return { md: md, time: e.time, country: KR_COUNTRY[e.country] || e.country || '', event: e.event || '', day: day };
       }
-      var today = (rep.events || []).filter(function (e) { return e && e.time && e.event; });
+      var todayAll = (rep.events || []).filter(function (e) { return e && e.time && e.event; });
       var next = (rep.nextEvents || []).filter(function (e) { return e && e.time && e.event; });
+      /* v4.12.65 · 발행 시점에 이미 지난 오늘 일정(예: 12.24 00:00 — 22:30 발행이면 22시간 전)은 빼고 뒤 일정으로 채운다 — 지난 아침 일정이 박스를 부풀리지 않게 */
+      function pastEv(e) {
+        var m = String((e && e.date) || '').match(/^(\d{4})-(\d{2})-(\d{2})$/), t = String((e && e.time) || '').match(/^(\d{1,2}):(\d{2})/);
+        if (!m || !t) return false;
+        return (Date.UTC(+m[1], +m[2] - 1, +m[3], +t[1], +t[2]) - 9 * 3600e3) < Date.now() - 20 * 60e3;
+      }
+      var todayFut = todayAll.filter(function (e) { return !pastEv(e); });
+      /* v4.12.65 · 장전 리포트는 앞으로 있을 일정만 — 오늘 일정이 이미 다 지났고 다음 일정도 없으면 일정 칸을 통으로 생략한다(지난 아침 일정으로 박스가 부풀지 않게) */
+      var preType = rep.type === 'pre' || rep.type === 'uspre';
+      var today = todayFut.length ? todayFut : ((next.length || preType) ? [] : todayAll);
       if (today.length || next.length) {
         today.slice(0, Math.min(2, max)).forEach(function (e) { out.push(mkEv(e, '오늘')); });
         next.forEach(function (e) { if (out.length < max) out.push(mkEv(e, '내일')); });
         today.forEach(function (e, i) { if (i >= 2 && out.length < max) out.push(mkEv(e, '오늘')); });
         return out.slice(0, max);
       }
+      if (preType) return out.slice(0, max);   /* v4.12.65 · 장전 리포트는 본문에서 지난 일정을 다시 긁어오지 않는다 */
       blocks.forEach(function (b) {
         if (b.type !== 'events') return;
         (b.rows || []).forEach(function (e) { if (out.length < max) out.push({ md: String(e.date || '').slice(5).replace('-', '.'), time: e.time, country: e.country || '', event: e.event || '', day: /내일/.test(b.caption || '') ? '내일' : '오늘' }); });
@@ -1881,37 +1892,76 @@
         ry += xh + 14;
       }
 
-      /* 3) 📅 주요 일정 & 헤드라인 TOP 3 */
+      /* 3) 📅 주요 일정 & 헤드라인 TOP 3 — v4.12.65 · 좌·우 칼럼 끝 높이를 재서 가장 균형 잡히는 칸에 그린다
+         (한 덩어리로 오른쪽/왼쪽, 또는 '일정'과 '헤드라인'을 좌우로 나눠 배치 — 한쪽 아래만 크게 비는 공백 방지) */
       var evs = eventsFor(cfg.evMax);
       var hds = headsFor(cfg.headMax);
       if (evs.length || hds.length) {
-        p.text(rx, ry + 28, '📅 주요 일정 & 헤드라인 TOP 3', F(850, 28), BLUE); ry += 44;
-        if (evs.length) {
-          p.text(rx, ry + 20, '주요 일정', F(750, 21), TX3); ry += 28;
-          var evh = evs.length * 44 + 8;
-          p.rect(rx, ry, COL, evh, 16, FILL, STROKE);
+        var evh0 = evs.length ? evs.length * 44 + 8 : 0, hh0 = hds.length ? hds.length * 44 + 8 : 0;
+        var combH = 44 + (evs.length ? 28 + evh0 + 12 : 0) + (hds.length ? 28 + hh0 + 12 : 0);
+        var evAloneH = evs.length ? 44 + evh0 + 12 : 0, hdAloneH = hds.length ? 44 + hh0 + 12 : 0;
+        var cand = [
+          { id: 'R', aL: 0, aR: combH },
+          { id: 'splitRL', aL: evAloneH, aR: hdAloneH },
+          { id: 'splitLR', aL: hdAloneH, aR: evAloneH },
+          { id: 'L', aL: combH, aR: 0 },
+        ];
+        var best = null;
+        cand.forEach(function (o, oi) {
+          if (!o.aL && !o.aR) return;
+          var diff = Math.abs((ly + o.aL) - (ry + o.aR));
+          var sc = diff + oi * 0.5;   /* 차이가 거의 같으면 기존 배치(오른쪽 한 덩어리) 우선 */
+          if (!best || sc < best.sc) best = { id: o.id, sc: sc, diff: diff };
+        });
+        var evBox = function (x, y) {
+          var h = evs.length * 44 + 8;
+          p.rect(x, y, COL, h, 16, FILL, STROKE);
           evs.forEach(function (e, i) {
-            var vy = ry + 4 + i * 44;
-            if (i > 0) p.hline(rx + 14, vy, COL - 28, LINES);
+            var vy = y + 4 + i * 44;
+            if (i > 0) p.hline(x + 14, vy, COL - 28, LINES);
             var chip = ((e.md || e.day || '') + ' ' + e.time).trim();
-            p.rect(rx + 14, vy + 8, 104, 28, 9, e.day === '내일' ? 'rgba(168,85,247,0.30)' : 'rgba(79,124,255,0.28)', null);
-            p.text(rx + 14 + 52, vy + 28, chip, F(800, 16), BLUE, 'center');
-            p.text(rx + 120, vy + 29, fit(e.country || '', F(750, 19), 84), F(750, 19), TX2);
-            p.text(rx + 210, vy + 29, fit(e.event, F(700, 22), COL - 226), F(700, 22), TX);
+            p.rect(x + 14, vy + 8, 104, 28, 9, e.day === '내일' ? 'rgba(168,85,247,0.30)' : 'rgba(79,124,255,0.28)', null);
+            p.text(x + 14 + 52, vy + 28, chip, F(800, 16), BLUE, 'center');
+            p.text(x + 120, vy + 29, fit(e.country || '', F(750, 19), 84), F(750, 19), TX2);
+            p.text(x + 210, vy + 29, fit(e.event, F(700, 22), COL - 226), F(700, 22), TX);
           });
-          ry += evh + 12;
-        }
-        if (hds.length) {
-          p.text(rx, ry + 20, '주요 헤드라인', F(750, 21), TX3); ry += 28;
-          var hh = hds.length * 44 + 8;
-          p.rect(rx, ry, COL, hh, 16, FILL, STROKE);
-          hds.forEach(function (h, i) {
-            var hy = ry + 4 + i * 44;
-            if (i > 0) p.hline(rx + 14, hy, COL - 28, LINES);
-            p.text(rx + 18, hy + 29, fit(h.src || '', F(750, 18), 100), F(750, 18), BLUE);
-            p.text(rx + 126, hy + 29, fit(h.title || '', F(700, 21), COL - 142), F(700, 21), TX);
+          return y + h + 12;
+        };
+        var hdBox = function (x, y) {
+          var h = hds.length * 44 + 8;
+          p.rect(x, y, COL, h, 16, FILL, STROKE);
+          hds.forEach(function (h2, i) {
+            var hy = y + 4 + i * 44;
+            if (i > 0) p.hline(x + 14, hy, COL - 28, LINES);
+            p.text(x + 18, hy + 29, fit(h2.src || '', F(750, 18), 100), F(750, 18), BLUE);
+            p.text(x + 126, hy + 29, fit(h2.title || '', F(700, 21), COL - 142), F(700, 21), TX);
           });
-          ry += hh + 12;
+          return y + h + 12;
+        };
+        var evSec = function (x, y, head) {   /* head=true → 단독 섹션 제목, false → '주요 일정' 소제목 */
+          if (head) { p.text(x, y + 28, '📅 주요 일정', F(850, 28), BLUE); y += 44; }
+          else { p.text(x, y + 20, '주요 일정', F(750, 21), TX3); y += 28; }
+          return evBox(x, y);
+        };
+        var hdSec = function (x, y, head) {
+          if (head) { p.text(x, y + 28, '📰 주요 헤드라인 TOP ' + hds.length, F(850, 28), BLUE); y += 44; }
+          else { p.text(x, y + 20, '주요 헤드라인', F(750, 21), TX3); y += 28; }
+          return hdBox(x, y);
+        };
+        if (best.id === 'R') {
+          p.text(rx, ry + 28, '📅 주요 일정 & 헤드라인 TOP 3', F(850, 28), BLUE); ry += 44;
+          if (evs.length) ry = evSec(rx, ry, false);
+          if (hds.length) ry = hdSec(rx, ry, false);
+        } else if (best.id === 'L') {
+          p.text(lx, ly + 28, '📅 주요 일정 & 헤드라인 TOP 3', F(850, 28), BLUE); ly += 44;
+          if (evs.length) ly = evSec(lx, ly, false);
+          if (hds.length) ly = hdSec(lx, ly, false);
+        } else if (best.id === 'splitRL') {
+          if (evs.length) ly = evSec(lx, ly, true);
+          if (hds.length) ry = hdSec(rx, ry, true);
+        } else {
+          if (hds.length) ly = hdSec(lx, ly, true);
+          if (evs.length) ry = evSec(rx, ry, true);
         }
       }
 

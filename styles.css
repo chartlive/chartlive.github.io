@@ -1767,7 +1767,8 @@ main{
 .trbadge.fut{ font-size:9px !important; letter-spacing:-.2px; }
 .trbadge.lag{ color:#ffd27a; background:color-mix(in srgb,#f5c451 16%, transparent); border:1px solid color-mix(in srgb,#f5c451 38%, transparent); }
 .qc{ position:relative; }
-.qc .q-lag{ position:absolute; top:2px; right:4px; font-size:8.5px; font-weight:800; line-height:1.3; padding:1px 4px; border-radius:5px; color:#ffd27a; background:color-mix(in srgb,#f5c451 16%, transparent); border:1px solid color-mix(in srgb,#f5c451 34%, transparent); letter-spacing:-.1px; white-space:nowrap; }
+/* v4.12.65 · 지연 배지 — 스파크라인(위 오른쪽)을 가리지 않게 등락줄 아래 흐름 배치 · 10분 이상 얼었을 때만 표시 */
+.qc .q-lag{ align-self:flex-start; margin-top:3px; font-size:8.5px; font-weight:800; line-height:1.3; padding:1px 4px; border-radius:5px; color:#ffd27a; background:color-mix(in srgb,#f5c451 16%, transparent); border:1px solid color-mix(in srgb,#f5c451 34%, transparent); letter-spacing:-.1px; white-space:nowrap; }
 .qc .q-lag[hidden]{ display:none; }
 .trm-h .trm-d{ margin-left:auto; flex:0 0 auto; font-size:9.5px; font-weight:750; color:var(--tx-3); letter-spacing:-.1px; font-variant-numeric:tabular-nums; white-space:nowrap; }
 .trm-note{ margin:5px 0 0; font-size:9.5px; font-weight:650; line-height:1.45; color:var(--tx-3); letter-spacing:-.15px; }

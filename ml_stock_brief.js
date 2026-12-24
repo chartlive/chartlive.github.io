@@ -23,7 +23,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (root) {
   'use strict';
 
-  var VERSION = '1.1.1';
+  var VERSION = '1.1.2';   /* v4.12.65 · 조 금액 천 단위 콤마(1,075.0조) */
   var DOC = (typeof document !== 'undefined') ? document : null;
   var FONT = '"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
 
@@ -134,7 +134,7 @@
     if (!isNum(v)) return '–';
     if (market === 'us') return Math.abs(v) >= 1000 ? '$' + (v / 1000).toFixed(1) + 'B' : '$' + Math.round(v) + 'M';
     var a = Math.abs(v), s = v < 0 ? '-' : '';
-    if (a >= 10000) return s + (a / 10000).toFixed(1) + '조';
+    if (a >= 10000) return s + (a / 10000).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '조';
     return s + Math.round(a).toLocaleString('en-US') + '억';
   }
 

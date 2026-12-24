@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.12.64';   /* v4.12.64 · 종목 상세 4탭(차트|AI 분석|수급·공매도|기업·재무) + 핵심 요약 카드(52주 게이지·2열 지표·목표가 괴리·배당 계산) + 초보자 용어 ⓘ 팝오버 + AI 카드 가격 헤더 동기화 + 반도체 현물가 차트(현재가 밀착·고점/저점 마커·요약줄) */   /* v4.12.63 · 🤖 종목 AI 분석 통일(왜 움직였나 제거 · 공매도 현황 내장 · 빈 주의할 점 숨김 · 소형 테마 필터) + 전수검사 P0(copyBtn · 옛 푸터 · rtyf 부제 중복 · 휴장 캘린더 · fastTick CNBC 중복 폴링 차단 · ExtendedMktQuote/uslive 실시간 미국주식) */   /* v4.12.62 · 미국 지수선물 3종(esf·nqf·ymf) 차트를 Ostium 실시간 봉으로 통일(인베스팅 혼기 제거·0pt 간격) · 상세 제목 잘림·설명 고아줄 교정 · 기업·재무 불러오는 중 표시 */   /* v4.12.61 · 목록 '왜 움직였나?' pill 제거(상세 카드 유지) · 루나 소파 TV·침대 포즈 클리핑 교정 · 미국 지수선물 실시간 Ostium / US 2000 인베스팅 CFD 라벨 · VIX 실시간 표기 · 홈 AI 추천칩 '오늘 야간선물 어때?' */   /* v4.12.60 · 🧍‍♀️ 트레이딩룸 실사 루나 확대(몸 높이 2.56) + 생활 포즈 4종·생활 루틴(침대·소파 TV·데스크·한강 창가 + 인사 대사) + 뉴스 '3분 자동 갱신' 점 원형 다듬기 + AI 증시비서 헤더 제목 안 잘리게 */   /* v4.12.59 · 🚀 v4.12.59 — 신기능 4종(왜 움직였나·내 포트폴리오·기업·재무(E)·점수 없는 AI 종합 브리핑) + 산타 로고·● LIVE 칩·뉴스 3분·소라 7건(반도체 값-배지 일치·수급 확정/잠정 단일·VIX 0.00% 제거·ETF 당일/전일 NAV·마감 후 라벨·미장 시간외 배지·US TECH 100 홈 카드) */   /* v4.12.58 · ⚡ rt.marketlive.kr 2초 실시간 SSE 직결(ml_rt_client.js) + CF 폴링 자동 절감 + 가격 변동 플래시 0.35초 + VIX 전일 종가 단일 라벨 · 리포트 원/달러 % 표기 */   /* v4.12.57 · 🔥 인기 테마 TOP 20 공유 카드 2열(1~10·11~20) + 소라 14:00 검수 13건(장중 리포트 라벨·VIX 전일 종가·환율 단일 스냅샷·USDS/SKY 격리·CFD 출처·뉴스/캘린더/채권/공매도/거래대금/DRAM/김프 라벨·60초 지연 배지·신규상장 배지) + 2열 목록 캡처 좌우 대칭 상한 30 */   /* v4.12.49 · 3대장 풀세트 — 폴드(2열)·PC(3열, 최대 1440px) 반응형 홈 · 🗺️ 히트맵 2트랙(구조 15분 캐시 + 8초 가격 덧칠) · 모의투자 UI 대다이어트 · 차트 십자가 바깥 터치 해제 */   /* v4.12.48 · 🏆 주간 모의투자 랭킹(ml_paper_trade v1.5.0 · 워커 v1.10.6 D1) + 회귀 안정화 + 공유 카드 by 닉네임 제거·중앙 marketlive.kr 정렬 + ?v=4.12.48 전면 반영 */   /* v4.12.46 · 🏠 홈 4층 재배치(리포트→AI→지수→관심 / 수급→TOP10→섹터→공매도→심리 / 속보→일정 / 24H→김프·청산) + 점프 칩 1:1 동기화 + 24H 장마감·주말 자동 승격 + 🌊 한강 수온 헤더 미니 칩(카드 제거·워커 서울 열린데이터광장 복구) */   /* v4.12.45 · 🔍 전 공유 카드 하단 워터마크에 구글·다음 "마켓라이브" 검색 유도 한 줄 일괄 적용(정중앙·출처 줄과 충돌 0) */   /* v4.12.44 · 📉 공매도 더보기 캡처 복구(상단 📷 → 종합 공매도 카드) · 📊 공매도 현황 한눈에 1080px 종합 카드(코스피·코스닥 요약 + 대금순/비중순 TOP 10 + 3색 절대 게이지 + 범례·출처) · 📷 캡처·더보기 버튼 전면 통일(캡처=헤더 우측 28px 알약 · 더보기=카드 맨 아래 36px 풀폭) · 상단 'N초 후 갱신' 카운트다운 제거 · 🎟️ 로또 사러 가기(공식 동행복권) */   /* v4.12.43 · 소라 장중 검수 알짜 6건 — 장전 리포트 정정(야간선물 06:00·전일 종가 방향·선물 수급)·24H 등락 기준(전일 종가) 통일·지연 배지·주식 초성 검색·검색 중 24H 카드 접기·원/달러 기준 통일·선물 수급 문구·합계 안내·VIX 결측 유지·ETF 전일 NAV 표기·원자재 계약 연도·뉴스 건수 의미 명확화 */   /* v4.12.42 · 🎮 통합 모의투자 P0 긴급 복구(DEMO 폐지·코인 상단 UI 복구) · 차트 타임프레임 10종 · 현재가 수평선 · 십자가 툴팁·지정가 자동 입력 · 산타룩 홈 AI 비서·로또 루나 v2 */   /* v4.12.41 · 🔥 네이버 테마 264개(자동 확장) · 테마 구성종목 편입 사유 · 공매도 상위 30 대금순·3단 색 · 📷 캡처 6곳 · ⛶ 전체화면 · PC 탭 '모의투자 · 개미놀이터' */   /* v4.12.40 · 📉 공매도 3단 풀세트(홈 TOP 5 · 시장 탭 상위 30 · 종목 상세 현황) · 🔥 수급주체별 상위 · 수급 금액·추정 평단·누적 선그래프·쌍끌이 배지 · 워커 v1.10.2 */   /* v4.12.39 · 🎮 통합 모의투자 '🔍 종목 검색' 버튼을 선택 종목·현재가 카드 오른쪽으로 이동 · 문구 '종목 검색' */   /* v4.12.38 · 💸 Worker 폴링 다이어트 · 🏷️ 전역 닉네임(ml_nickname.js) · 🎮 통합 모의투자 전 종목 검색(v1.3.0) · 🏭 섹터 클릭 관련주 전체 모달 */   /* v4.12.37 · 🎨 홈·개미놀이터 카드 간격 12px·테두리 1px·모서리 16px 전면 통일 · 통합 모의투자 보유 칩 바 가로 버전(종합 1줄 요약 + 2줄 가로 스크롤 칩) */   /* v4.12.36 · 🎮 통합 모의투자 v1.1(고정 보유 칩 바·시장가/지정가·미체결 주문) · 개미놀이터 기도매매 전광판 카드 제거 */   /* v4.12.35 · 로딩 깜빡임 3종(controllerchange 자동 reload 금지·siteFoot hidden·renderHome 시그니처 가드) · 뒤로가기 명언/모의투자 · 통합 모의투자·3D 허브 · 로또 멤트 슬램 · 특급 속보 가림방지 */   /* v4.12.34 · 🔥 차트 정합성 3대 버그(스파크 새 장 리셋·CNBC 분봉↔현재가 통일·국내주식 개장 직후 임시 봉) · 📸 급등·급락·거래대금 TOP 10 2열 통합 공유 카드 · 🧭 홈 점프 칩 바 · 📱 하단 2줄 탭 '모의투자 / 개미놀이터' · 📋 소라 장전 검수 5건+2(장전 리포트 세션·수급·코인 이상값 ±5%·상승률 정렬·청산맵 상단 잘림·-0.00%·검색 24H 접기) */   /* v4.12.33 · 🗑️ K-개미 투자 성향 테스트 삭제(개미놀이터 미니게임 2장 2열 균형) · 🛠️ 국장 장전 리포트 '전일 마감' 날짜 직전 거래일(12.22) 보정(워커 v1.9.36) */   /* v4.12.32 · 최신 리포트 노출·히트맵 종목명·로또 보너스 공 기본 제외·'선물추종 (CFD)' */   /* v4.12.30 · AI 3점+ 핵심 중기 추세선(주황/하늘)+돌파/이탈 · 일별 거래대금 KRX+NXT 스택 막대 · 매동 캡처버튼 강조 · PC 홈 균형 그리드 · 관심종목 통합 관리(검색 추가/선택 삭제/전체 삭제) · 차트 작도 종목코드+봉주기 자동저장 + 빈 화면 탭 선택 해제 · 헤더 로고 → 홈 맨 위 */   /* v4.12.29 · 소라 장중 검수 P0 2건 + P1 5건 — 장중 리포트 국내 반도체 '현재가'가 전일 종가로 표시되던 매핑 수정(워커) · 코인 이상값(괴리 ±10%·스테이블 ±3%·등락 ±30% 초과)을 기본 목록에서 빼고 '가격 검증 중 N종' 접힘 영역으로 격리 · 홈 수급 요약·시장 카드 단일 소스화 · 일별 수급 장중 '장중 잠정' 라벨 · 리포트 스냅샷 '실시간' 문구 제거·미국 전일 종가 날짜(뉴욕 날짜) 수정(워커) · 주식목록 초성 검색·검색 제목 동기화 · 캘린더 12/25 KRX 휴장·해외 휴장 중복 제거·'인베스팅 기준' 문구 */   /* v4.12.23 · 🛡️ 소라 팩트체크 타당 버그 수정 — KRX 정규장 종가·NXT 최종가 분리 표기 · 지수·미국채 일봉 최신 거래일 병합 · 연말 캘린더 배지 정오표 · 코인 교차가격 괴리 격리·통화별 스테이블 판정 · ETF NAV 기준일·괴리율 · 채권 만기순 · 신규상장 배지 · 공유 카드 기준 일시·배지 통일 · 공지사항 다이어트·홈 배너/헤더 확성기 제거·알림 패널 중요 알림 */   /* v4.12.22 · 📰 리포트 가격 기준 배지·발행 일시 · 🔗 기사 공유 초단축 s.marketlive.kr · 🏁 미장 마감 16:10 ET 자동 발행 (이전) v4.12.21 · 📷 매매동향 공유 카드 — 코스피·코스닥·코스피200 선물 3단 누적 선차트 · 글씨체는 앱 기본 FONT(Pretendard) 원복 */   /* v4.11.6 · 🌃 시그니엘 60층 실사 한강 파노라마 + 창밖 모션·장중 날씨·3D 시차 + 🌃 창밖 뷰 보기 · 🔐 풀화면 관제센터(#admin) · 📷 홈 카드 미니 캡처 5곳 */   /* v4.11.4 · 🌐 marketlive.kr 전수 교체(정식 오픈 슬림 배너) · ⚙️ 설정 문의 카드 이동+관리자 숨김 · 🔠 보통 글씨 한 단계 확대 · 🛡️ P0 데이터 신뢰 수정(코스피200 선물 기준·휴장 배지·이상값 주의·뉴스 건수·추천 관심종목) */
+const VERSION = 'v4.12.65';   /* v4.12.65 · 🔄 트레이딩룸 루나 16방향 360°(정장) + 홈 지수 카드 정리(원/달러 기준 박스 → 상세로 이동 · 지연 배지 ≥10분) + 시가총액 조 콤마 */   /* v4.12.64 · 종목 상세 4탭(차트|AI 분석|수급·공매도|기업·재무) + 핵심 요약 카드(52주 게이지·2열 지표·목표가 괴리·배당 계산) + 초보자 용어 ⓘ 팝오버 + AI 카드 가격 헤더 동기화 + 반도체 현물가 차트(현재가 밀착·고점/저점 마커·요약줄) */   /* v4.12.63 · 🤖 종목 AI 분석 통일(왜 움직였나 제거 · 공매도 현황 내장 · 빈 주의할 점 숨김 · 소형 테마 필터) + 전수검사 P0(copyBtn · 옛 푸터 · rtyf 부제 중복 · 휴장 캘린더 · fastTick CNBC 중복 폴링 차단 · ExtendedMktQuote/uslive 실시간 미국주식) */   /* v4.12.62 · 미국 지수선물 3종(esf·nqf·ymf) 차트를 Ostium 실시간 봉으로 통일(인베스팅 혼기 제거·0pt 간격) · 상세 제목 잘림·설명 고아줄 교정 · 기업·재무 불러오는 중 표시 */   /* v4.12.61 · 목록 '왜 움직였나?' pill 제거(상세 카드 유지) · 루나 소파 TV·침대 포즈 클리핑 교정 · 미국 지수선물 실시간 Ostium / US 2000 인베스팅 CFD 라벨 · VIX 실시간 표기 · 홈 AI 추천칩 '오늘 야간선물 어때?' */   /* v4.12.60 · 🧍‍♀️ 트레이딩룸 실사 루나 확대(몸 높이 2.56) + 생활 포즈 4종·생활 루틴(침대·소파 TV·데스크·한강 창가 + 인사 대사) + 뉴스 '3분 자동 갱신' 점 원형 다듬기 + AI 증시비서 헤더 제목 안 잘리게 */   /* v4.12.59 · 🚀 v4.12.59 — 신기능 4종(왜 움직였나·내 포트폴리오·기업·재무(E)·점수 없는 AI 종합 브리핑) + 산타 로고·● LIVE 칩·뉴스 3분·소라 7건(반도체 값-배지 일치·수급 확정/잠정 단일·VIX 0.00% 제거·ETF 당일/전일 NAV·마감 후 라벨·미장 시간외 배지·US TECH 100 홈 카드) */   /* v4.12.58 · ⚡ rt.marketlive.kr 2초 실시간 SSE 직결(ml_rt_client.js) + CF 폴링 자동 절감 + 가격 변동 플래시 0.35초 + VIX 전일 종가 단일 라벨 · 리포트 원/달러 % 표기 */   /* v4.12.57 · 🔥 인기 테마 TOP 20 공유 카드 2열(1~10·11~20) + 소라 14:00 검수 13건(장중 리포트 라벨·VIX 전일 종가·환율 단일 스냅샷·USDS/SKY 격리·CFD 출처·뉴스/캘린더/채권/공매도/거래대금/DRAM/김프 라벨·60초 지연 배지·신규상장 배지) + 2열 목록 캡처 좌우 대칭 상한 30 */   /* v4.12.49 · 3대장 풀세트 — 폴드(2열)·PC(3열, 최대 1440px) 반응형 홈 · 🗺️ 히트맵 2트랙(구조 15분 캐시 + 8초 가격 덧칠) · 모의투자 UI 대다이어트 · 차트 십자가 바깥 터치 해제 */   /* v4.12.48 · 🏆 주간 모의투자 랭킹(ml_paper_trade v1.5.0 · 워커 v1.10.6 D1) + 회귀 안정화 + 공유 카드 by 닉네임 제거·중앙 marketlive.kr 정렬 + ?v=4.12.48 전면 반영 */   /* v4.12.46 · 🏠 홈 4층 재배치(리포트→AI→지수→관심 / 수급→TOP10→섹터→공매도→심리 / 속보→일정 / 24H→김프·청산) + 점프 칩 1:1 동기화 + 24H 장마감·주말 자동 승격 + 🌊 한강 수온 헤더 미니 칩(카드 제거·워커 서울 열린데이터광장 복구) */   /* v4.12.45 · 🔍 전 공유 카드 하단 워터마크에 구글·다음 "마켓라이브" 검색 유도 한 줄 일괄 적용(정중앙·출처 줄과 충돌 0) */   /* v4.12.44 · 📉 공매도 더보기 캡처 복구(상단 📷 → 종합 공매도 카드) · 📊 공매도 현황 한눈에 1080px 종합 카드(코스피·코스닥 요약 + 대금순/비중순 TOP 10 + 3색 절대 게이지 + 범례·출처) · 📷 캡처·더보기 버튼 전면 통일(캡처=헤더 우측 28px 알약 · 더보기=카드 맨 아래 36px 풀폭) · 상단 'N초 후 갱신' 카운트다운 제거 · 🎟️ 로또 사러 가기(공식 동행복권) */   /* v4.12.43 · 소라 장중 검수 알짜 6건 — 장전 리포트 정정(야간선물 06:00·전일 종가 방향·선물 수급)·24H 등락 기준(전일 종가) 통일·지연 배지·주식 초성 검색·검색 중 24H 카드 접기·원/달러 기준 통일·선물 수급 문구·합계 안내·VIX 결측 유지·ETF 전일 NAV 표기·원자재 계약 연도·뉴스 건수 의미 명확화 */   /* v4.12.42 · 🎮 통합 모의투자 P0 긴급 복구(DEMO 폐지·코인 상단 UI 복구) · 차트 타임프레임 10종 · 현재가 수평선 · 십자가 툴팁·지정가 자동 입력 · 산타룩 홈 AI 비서·로또 루나 v2 */   /* v4.12.41 · 🔥 네이버 테마 264개(자동 확장) · 테마 구성종목 편입 사유 · 공매도 상위 30 대금순·3단 색 · 📷 캡처 6곳 · ⛶ 전체화면 · PC 탭 '모의투자 · 개미놀이터' */   /* v4.12.40 · 📉 공매도 3단 풀세트(홈 TOP 5 · 시장 탭 상위 30 · 종목 상세 현황) · 🔥 수급주체별 상위 · 수급 금액·추정 평단·누적 선그래프·쌍끌이 배지 · 워커 v1.10.2 */   /* v4.12.39 · 🎮 통합 모의투자 '🔍 종목 검색' 버튼을 선택 종목·현재가 카드 오른쪽으로 이동 · 문구 '종목 검색' */   /* v4.12.38 · 💸 Worker 폴링 다이어트 · 🏷️ 전역 닉네임(ml_nickname.js) · 🎮 통합 모의투자 전 종목 검색(v1.3.0) · 🏭 섹터 클릭 관련주 전체 모달 */   /* v4.12.37 · 🎨 홈·개미놀이터 카드 간격 12px·테두리 1px·모서리 16px 전면 통일 · 통합 모의투자 보유 칩 바 가로 버전(종합 1줄 요약 + 2줄 가로 스크롤 칩) */   /* v4.12.36 · 🎮 통합 모의투자 v1.1(고정 보유 칩 바·시장가/지정가·미체결 주문) · 개미놀이터 기도매매 전광판 카드 제거 */   /* v4.12.35 · 로딩 깜빡임 3종(controllerchange 자동 reload 금지·siteFoot hidden·renderHome 시그니처 가드) · 뒤로가기 명언/모의투자 · 통합 모의투자·3D 허브 · 로또 멤트 슬램 · 특급 속보 가림방지 */   /* v4.12.34 · 🔥 차트 정합성 3대 버그(스파크 새 장 리셋·CNBC 분봉↔현재가 통일·국내주식 개장 직후 임시 봉) · 📸 급등·급락·거래대금 TOP 10 2열 통합 공유 카드 · 🧭 홈 점프 칩 바 · 📱 하단 2줄 탭 '모의투자 / 개미놀이터' · 📋 소라 장전 검수 5건+2(장전 리포트 세션·수급·코인 이상값 ±5%·상승률 정렬·청산맵 상단 잘림·-0.00%·검색 24H 접기) */   /* v4.12.33 · 🗑️ K-개미 투자 성향 테스트 삭제(개미놀이터 미니게임 2장 2열 균형) · 🛠️ 국장 장전 리포트 '전일 마감' 날짜 직전 거래일(12.22) 보정(워커 v1.9.36) */   /* v4.12.32 · 최신 리포트 노출·히트맵 종목명·로또 보너스 공 기본 제외·'선물추종 (CFD)' */   /* v4.12.30 · AI 3점+ 핵심 중기 추세선(주황/하늘)+돌파/이탈 · 일별 거래대금 KRX+NXT 스택 막대 · 매동 캡처버튼 강조 · PC 홈 균형 그리드 · 관심종목 통합 관리(검색 추가/선택 삭제/전체 삭제) · 차트 작도 종목코드+봉주기 자동저장 + 빈 화면 탭 선택 해제 · 헤더 로고 → 홈 맨 위 */   /* v4.12.29 · 소라 장중 검수 P0 2건 + P1 5건 — 장중 리포트 국내 반도체 '현재가'가 전일 종가로 표시되던 매핑 수정(워커) · 코인 이상값(괴리 ±10%·스테이블 ±3%·등락 ±30% 초과)을 기본 목록에서 빼고 '가격 검증 중 N종' 접힘 영역으로 격리 · 홈 수급 요약·시장 카드 단일 소스화 · 일별 수급 장중 '장중 잠정' 라벨 · 리포트 스냅샷 '실시간' 문구 제거·미국 전일 종가 날짜(뉴욕 날짜) 수정(워커) · 주식목록 초성 검색·검색 제목 동기화 · 캘린더 12/25 KRX 휴장·해외 휴장 중복 제거·'인베스팅 기준' 문구 */   /* v4.12.23 · 🛡️ 소라 팩트체크 타당 버그 수정 — KRX 정규장 종가·NXT 최종가 분리 표기 · 지수·미국채 일봉 최신 거래일 병합 · 연말 캘린더 배지 정오표 · 코인 교차가격 괴리 격리·통화별 스테이블 판정 · ETF NAV 기준일·괴리율 · 채권 만기순 · 신규상장 배지 · 공유 카드 기준 일시·배지 통일 · 공지사항 다이어트·홈 배너/헤더 확성기 제거·알림 패널 중요 알림 */   /* v4.12.22 · 📰 리포트 가격 기준 배지·발행 일시 · 🔗 기사 공유 초단축 s.marketlive.kr · 🏁 미장 마감 16:10 ET 자동 발행 (이전) v4.12.21 · 📷 매매동향 공유 카드 — 코스피·코스닥·코스피200 선물 3단 누적 선차트 · 글씨체는 앱 기본 FONT(Pretendard) 원복 */   /* v4.11.6 · 🌃 시그니엘 60층 실사 한강 파노라마 + 창밖 모션·장중 날씨·3D 시차 + 🌃 창밖 뷰 보기 · 🔐 풀화면 관제센터(#admin) · 📷 홈 카드 미니 캡처 5곳 */   /* v4.11.4 · 🌐 marketlive.kr 전수 교체(정식 오픈 슬림 배너) · ⚙️ 설정 문의 카드 이동+관리자 숨김 · 🔠 보통 글씨 한 단계 확대 · 🛡️ P0 데이터 신뢰 수정(코스피200 선물 기준·휴장 배지·이상값 주의·뉴스 건수·추천 관심종목) */
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 /* v4.12.10 · 짧은 슬롯(홈 퀵카드·상세 부제 등)용 — it.short 가 있으면 그것 (예: US 500 · CFD) */
@@ -2454,7 +2454,7 @@ function etfRowHtml(it) {
       <div class="r-name"><span>${escHtml(nm(it))}</span></div>
       <div class="r-meta"><span class="badge etf">ETF</span><span class="r-tk">${escHtml(it.key)}</span><span class="etf-cat">${escHtml(ETF_TAB_NAME[m.tab] || '')}</span></div>
       <div class="etf-s"><span>NAV${navD ? ` <i class="navd">(${navD})</i>` : ''} <b>${navTxt}</b>${disTxt}</span><span>3개월 <b class="${dirOf(r3m)}">${r3mTxt}</b></span></div>
-      <div class="etf-s"><span>거래대금 <b>${escHtml(m.valText || '–')}</b></span><span>시총 <b>${escHtml(m.capText || '–')}</b></span></div>
+      <div class="etf-s"><span>거래대금 <b>${escHtml(wonCommaTxt(m.valText) || '–')}</b></span><span>시총 <b>${escHtml(wonCommaTxt(m.capText) || '–')}</b></span></div>
     </div>
     <div class="r-price">
       <span class="px ${ch.cls}">${pricePlainHTML(it, q)}</span>
@@ -2861,15 +2861,19 @@ function fmtUsdBig(v) {
 function wonEokTxt(v) {
   const n = Math.abs(num(v));
   if (!(n > 0)) return '–';
-  if (n >= 1e12) { const jo = Math.floor(n / 1e12); const eok = Math.round((n % 1e12) / 1e8); return jo + '조' + (eok ? ' ' + fmt(eok, 0) + '억' : ''); }
+  if (n >= 1e12) { const jo = Math.floor(n / 1e12); const eok = Math.round((n % 1e12) / 1e8); return fmt(jo, 0) + '조' + (eok ? ' ' + fmt(eok, 0) + '억' : ''); }
   if (n >= 1e8) return fmt(Math.round(n / 1e8), 0) + '억';
   if (n >= 1e4) return fmt(Math.round(n / 1e4), 0) + '만';
   return fmt(Math.round(n), 0);
 }
+/* v4.12.65 · 목록 시가총액·거래대금 문자열 ‘1075조 1,306억’ → ‘1,075조 1,306억’ — 조 숫자에도 천 단위 콤마(표시 전용 보정) */
+function wonCommaTxt(t) {
+  return String(t == null ? '' : t).replace(/(\d{4,})(?=조)/g, (m) => m.replace(/\B(?=(\d{3})+(?!\d))/g, ','));
+}
 function krValTxt(it) {
   const m = krAll.meta[it.id] || {};
   const q = state.quotes[it.id] || {};
-  if (isNum(m.value) && m.value > 0 && m.valueText) return m.valueText;
+  if (isNum(m.value) && m.value > 0 && m.valueText) return wonCommaTxt(m.valueText);
   const nxv = q.nx && isNum(q.nx.value) ? q.nx.value : NaN;
   if (isNum(nxv) && nxv > 0) return wonEokTxt(nxv);
   const t = tzClock(TZ.KR);
@@ -2903,7 +2907,7 @@ function krStkRowHtml(it) {
     <div class="r-main">
       <div class="r-name"><span>${escHtml(nm(it))}</span></div>
       <div class="r-meta"><span class="badge ${mk === 'KOSDAQ' ? 'kosdaq' : 'kr'}">${mk}</span><span class="r-tk">${escHtml(it.key)}</span>${secLb ? `<span class="etf-cat">${escHtml(secLb)}</span>` : ''}${newListingBadgeHtml(it)}<span class="badge nxt" data-nxtb${nx ? '' : ' hidden'}>${escHtml(nx ? nxtLabel(nx) : 'NXT 프리')}</span><span class="r-basis ${kb ? kb.cls : ''}" data-krxb${kb ? '' : ' hidden'} title="${escAttr(kb ? kb.title : '')}">${kb ? escHtml(kb.label) : ''}</span></div>
-      <div class="etf-s"><span>시총 <b data-stkcap>${escHtml(m.capText || '–')}</b></span><span title="네이버 주식 목록의 KRX 정규장 누적 거래대금 — NXT(넥스트레이드) 거래분은 제외">${(isNum(m.value) && m.value > 0) ? '거래대금(KRX 단독)' : '거래대금'} <b data-stkval>${escHtml(krValTxt(it))}</b></span></div>
+      <div class="etf-s"><span>시총 <b data-stkcap>${escHtml(wonCommaTxt(m.capText) || '–')}</b></span><span title="네이버 주식 목록의 KRX 정규장 누적 거래대금 — NXT(넥스트레이드) 거래분은 제외">${(isNum(m.value) && m.value > 0) ? '거래대금(KRX 단독)' : '거래대금'} <b data-stkval>${escHtml(krValTxt(it))}</b></span></div>
     </div>
     <div class="r-price">
       <span class="px ${ch.cls}">${pricePlainHTML(it, q)}</span>
@@ -3149,7 +3153,7 @@ function stkPaintQuotes() {
     } else if (it.mk === 'KR') {
       const m = krAll.meta[it.id] || {};
       const capEl = el.querySelector('[data-stkcap]'), valEl = el.querySelector('[data-stkval]');
-      if (capEl) capEl.textContent = m.capText || '–';
+      if (capEl) capEl.textContent = wonCommaTxt(m.capText) || '–';
       if (valEl) valEl.textContent = krValTxt(it);
       /* v4.12.3 · NXT 프리·애프터 배지 제자리 갱신 (v4.12.59 · 값 출처가 NXT 일 때만) */
       const nxEl = el.querySelector('[data-nxtb]');
@@ -3453,7 +3457,8 @@ function ovLagMin() {
 }
 function ovLagHtml() {
   const m = ovLagMin();
-  return `<span class="ov-badge ov-lag" data-ovlag${m ? '' : ' hidden'} title="${escAttr(ovS('lagTip', { n: m }))}">⏱ ${escHtml(ovS('lag', { n: m }))}</span>`;
+  const on = m >= 10;   /* v4.12.65 · 1~9분 늦는 건 정상 피드 간격 — 10분 이상 얼었을 때만 */
+  return `<span class="ov-badge ov-lag" data-ovlag${on ? '' : ' hidden'} title="${escAttr(ovS('lagTip', { n: m }))}">⏱ ${escHtml(ovS('lag', { n: m }))}</span>`;
 }
 function ovPaintLive() {
   const k = ovFeedKey();
@@ -3465,9 +3470,10 @@ function ovPaintLive() {
     el.innerHTML = '<i aria-hidden="true"></i>' + escHtml(ovLiveLabel(k));
   });
   const lm = ovLagMin();
+  const lmOn = lm >= 10;   /* v4.12.65 · 10분 이상 얼었을 때만 표시 */
   document.querySelectorAll('[data-ovlag]').forEach((el) => {
-    el.hidden = !lm;
-    if (lm) { el.textContent = '⏱ ' + ovS('lag', { n: lm }); el.title = ovS('lagTip', { n: lm }); }
+    el.hidden = !lmOn;
+    if (lmOn) { el.textContent = '⏱ ' + ovS('lag', { n: lm }); el.title = ovS('lagTip', { n: lm }); }
   });
 }
 function ovName(x) {
@@ -5961,7 +5967,7 @@ function fxBasisText() {
   const prevTxt = isNum(q.prev) ? fmt(q.prev, 2) + '원' : '–';
   const atTxt = q.ts ? mdhm(q.ts) + ' 기준' : '';
   const lag = q.ts ? Math.floor((Date.now() - q.ts) / 60000) : 0;
-  return `💱 원/달러 등락 기준: <b>전일 종가 ${escHtml(prevTxt)}</b> 대비 · 기준가 = ${escHtml(q.src)} 전일 종가(서울외국환 고시와 ±1원 차이 가능)${atTxt ? ' · ' + escHtml(atTxt) : ''}${lag >= 1 ? ' · <b>⏱ ' + lag + '분 지연</b>' : ''}`;
+  return `💱 원/달러 등락 기준: <b>전일 종가 ${escHtml(prevTxt)}</b> 대비 · 기준가 = ${escHtml(q.src)} 전일 종가(서울외국환 고시와 ±1원 차이 가능)${atTxt ? ' · ' + escHtml(atTxt) : ''}${lag >= 10 ? ' · <b>⏱ ' + lag + '분 지연</b>' : ''}`;
 }
 function fxBasisNoteHtml() {
   const t = fxBasisText();
@@ -7195,8 +7201,8 @@ function sumCapTxt(it, model) {
     return sumValOf(mm, 'marketValue');
   }
   const meta = krAll.meta[it.id] || {};
-  if (meta.capText) return meta.capText;
-  return sumValOf(mm, 'marketValue');
+  if (meta.capText) return wonCommaTxt(meta.capText);
+  return wonCommaTxt(sumValOf(mm, 'marketValue'));
 }
 function sumValTxt(it, model) {
   const mm = (model && model.metricMap) || {};
@@ -7204,7 +7210,7 @@ function sumValTxt(it, model) {
     const uv = usVal(it);
     if (isNum(uv) && uv > 0) return fmtUsdBig(uv);
   }
-  return sumValOf(mm, 'accumulatedTradingValue');
+  return wonCommaTxt(sumValOf(mm, 'accumulatedTradingValue'));
 }
 function sumCellHtml(lb, term, val, sub, cls) {
   if (!val || val === '–') return '';
@@ -7878,8 +7884,8 @@ function updateSheet() {
         add('괴리율 (시세 vs ' + navBasisTxt(m.navDate) + (m.navDate ? '' : ' 기준') + ')', `<span class="${dirOf(dis)}">${dis > 0 ? '+' : ''}${dis.toFixed(2)}%</span>`);
       }
       if (isNum(m.r3m)) add('3개월 수익률', (m.r3m > 0 ? '+' : '') + m.r3m.toFixed(2) + '%');
-      if (m.valText) add('거래대금', m.valText);
-      if (m.capText) add('시총', m.capText);
+      if (m.valText) add('거래대금', wonCommaTxt(m.valText));
+      if (m.capText) add('시총', wonCommaTxt(m.capText));
       if (ETF_TAB_NAME[m.tab]) add('분류', ETF_TAB_NAME[m.tab]);
     }
     if (it.cfd) {
@@ -7937,6 +7943,8 @@ function updateSheet() {
       if (usdtOn) parts.push(`USDT 시세·차트는 <b>OKX 현물(${okxSymOf(it)}-USDT)</b> 기준이고 등락률은 09:00 KST(UTC 0시) 시세 대비예요.`);
       else parts.push('코인 원화 시세는 업비트 기준(전일 종가 09:00 KST), 김치프리미엄은 <b>OKX BTC/USDT(없으면 Coinbase) 달러 × 원/달러</b>(CNBC 전일 종가 기준 · 홈·환율·김프 카드와 같은 스냅샷)로 계산해요.');
     }
+    /* v4.12.65 · 원/달러 등락 기준(전일 종가·출처·기준시각)을 상세 노트에 한 줄로 — 홈 지수 카드 아래 박스는 제거 */
+    if (it.id === 'usdkrw') { const fbT = fxBasisText(); if (fbT) parts.push(fbT); }
     if (nxtLive(it)) parts.push('프리·애프터 시세는 <b>넥스트레이드(NXT)</b> 기준이고, 정규장 종가는 <b>한국거래소(KRX)</b> 기준이에요.');
     if (!usdtOn && it.mk === 'KR' && it.src === 'nstk' && krAfterFinal(q)) {
       parts.push(q.krxMain
@@ -13804,6 +13812,7 @@ function homeQuickHtml() {
     </button>`;
   }).join('');
 }
+/* v4.12.65 · 홈 카드 지연 배지([data-hlag])는 스파크라인을 가리지 않게 등락줄 아래에 두고, 10분 이상 얼었을 때만 보여준다(1~5분은 정상 피드 간격) */
 function homeWatchHtml() {
   /* v4.12.30 · PC(>=1024px) 홈은 관심종목을 8간 보여 우측 열 높이를 매매동향 카드와 균형(모바일은 4간 유지) */
   const nRows = (window.matchMedia && matchMedia('(min-width:1024px)').matches) ? 8 : 4;
@@ -14048,13 +14057,7 @@ function paintHome() {
   try { homeApplyFloorOrder(); } catch (_) {}
   try { mlPortfolioSync(); } catch (_) {}
   try { paintTurnover(); } catch (_) {}   /* v4.12.17 · 거래대금 스트립 — KRX 는 5초마다 제자리 갱신 */
-  /* v4.12.57 · 홈에도 환율 기준가(전일 종가·출처·기준시각) 한 줄 — 환율 탭과 같은 단일 스냅샷 */ 
-  { const hfb = $('#hFxBasis');
-    if (hfb) {
-      const t = fxBasisText();
-      if (hfb.dataset.t !== t) { hfb.dataset.t = t; hfb.innerHTML = t; hfb.hidden = !t; }
-    }
-  }
+  /* v4.12.65 · 홈 원/달러 기준 박스(#hFxBasis) 제거 — 기준 안내는 원/달러 상세 시트 노트(#dNote)로 옮겼다(지수 카드 그리드를 가리지 않게) */
   const ovd = $$('.ov-diff');
   if (ovd.length) { const dt = ovDiffFutTxt(); ovd.forEach((el) => { if (el.textContent !== dt) el.textContent = dt; }); }
   $$('#hTkTrack .tk-i').forEach((el) => {
@@ -14098,13 +14101,13 @@ function paintHome() {
         ? `<i>${ch.abs}</i>${ch.pct ? `<span class="pc">${ch.pct}</span>` : ''}${fb ? `<span class="q-sess ${fb.cls}" title="${escAttr(futSessTip(it, q))}">${fb.label}</span>` : ''}`
         : (p && p.classList.contains('skel') ? '' : '–');
     }
-    /* v4.12.57 · 소라 P1-2 — 카드 기준시각(시세 ts)이 60초 이상 지났으면 '⏱ N분 지연' 배지 (장중일 때만) */
+    /* v4.12.65 · 지연 배지 — 10분 이상 얼었을 때만 (1~5분 늦는 건 정상 피드 간격이라 홈 카드에 띄우지 않는다) */
     const lagEl = el.querySelector('[data-hlag]');
     if (lagEl) {
       const tsq = num(q && q.ts);
       const mktOn = isNum(q && q.p) ? marketState(it).on : false;
       const lag = (mktOn && tsq) ? Math.floor((Date.now() - tsq) / 60000) : 0;
-      if (lag >= 1) { lagEl.textContent = '⏱ ' + lag + '분 지연'; lagEl.title = '시세 기준시각이 ' + lag + '분 지났어요'; lagEl.hidden = false; }
+      if (lag >= 10) { lagEl.textContent = '⏱ ' + lag + '분 지연'; lagEl.title = '시세 기준시각이 ' + lag + '분 지났어요'; lagEl.hidden = false; }
       else { lagEl.hidden = true; }
     }
     if (sp) {
@@ -14209,7 +14212,8 @@ function trHmAgeMin(hm) {
 }
 function trLagSpan(hm) {
   const lag = trHmAgeMin(hm);
-  return lag ? `<span class="trbadge lag" title="기준시각이 ${lag}분 지났어요">⏱ ${lag}분 지연</span>` : '';
+  /* v4.12.65 · 10분 이상 얼었을 때만 배지 — 1~9분은 정상 피드 간격 */
+  return lag >= 10 ? `<span class="trbadge lag" title="기준시각이 ${lag}분 지났어요">⏱ ${lag}분 지연</span>` : '';
 }
 /* 배지 — 당일 데이터에만 붙는다. 장중이면 빨강 `● 실시간 (HH:MM 기준)`, 그 밖엔 회색 `장마감` */
 function trBadge(phase, isToday, hm) {
@@ -15077,7 +15081,7 @@ function trBigCaption(key) {
       const sv = trSnapView(key); const hmNow = (sv && isNum(sv.ts) && sv.ts > 0) ? trKstHM(sv.ts) : '';
       return `${v.label} ${T('장마감')} · ${T('잠정')}` + (hmNow ? ` (${hmNow} ${T('기준')})` : '');   /* v4.12.59 · 소라 P1-2 */
     }
-    if (v.intra) { const lag = trHmAgeMin(v.label); return `${v.label} ${T('장중')} ${T('잠정')}` + (lag ? ` · ⏱ ${lag}분 지연` : ''); }   /* v4.12.57 · 소라 P0-1 — 장중 수급은 '잠정' 라벨 통일 */
+    if (v.intra) { const lag = trHmAgeMin(v.label); return `${v.label} ${T('장중')} ${T('잠정')}` + (lag >= 10 ? ` · ⏱ ${lag}분 지연` : ''); }   /* v4.12.57 · 소라 P0-1 — 장중 수급은 '잠정' 라벨 통일 · v4.12.65 지연 배지 ≥10분 */
     return `${T('오늘')} ${T(trFinalSettled(key) ? '확정치' : '잠정치')}`;
   }
   if (MKT_TREND.view === 'day') {
@@ -15130,7 +15134,7 @@ function trMarketHtml(name, code, d, phase) {
   const hmTxt = v.hm || (v.ts ? trKstHM(v.ts) : '');
   const bad = isFut ? futBadgeHtml(sess.s) : trBadge(phase || MKT_TREND.phase, v.d === today, hmTxt);
   const fst = isFut ? futSessionStateApp() : '';
-  const stampTxt = v.hm ? `${trMMDD(v.d)} ${v.hm} ${T('기준')}` + ((phase || MKT_TREND.phase) === 'open' && v.d === today && trHmAgeMin(v.hm) ? ` · ⏱ ${trHmAgeMin(v.hm)}분 지연` : '') : '';
+  const stampTxt = v.hm ? `${trMMDD(v.d)} ${v.hm} ${T('기준')}` + ((phase || MKT_TREND.phase) === 'open' && v.d === today && trHmAgeMin(v.hm) >= 10 ? ` · ⏱ ${trHmAgeMin(v.hm)}분 지연` : '') : '';
   const futStamp = fst === 'day_live'
     ? (stampTxt || trMDHM(v.ts || Date.now()))
     : (escHtml(trMMDD(v.d)) + ' ' + T('주간장 마감') + '(15:45) ' + T('확정') + ' · ' + (fst === 'night_live' ? T('야간선물') + ' ' + T('시간') : fst === 'night_close' ? T('야간장 마감') : T('주간장 마감')));
@@ -21786,7 +21790,7 @@ function capStkViewImage() {
     const q = state.quotes[it.id] || {};
     const ch = changePair(it, q);
     const m = mk === 'KR' ? (krAll.meta[it.id] || {}) : {};
-    const capT = mk === 'KR' ? (m.capText || '–') : fmtUsdBig(usCap(it));
+    const capT = mk === 'KR' ? (wonCommaTxt(m.capText) || '–') : fmtUsdBig(usCap(it));
     const valT = mk === 'KR' ? krValTxt(it) : fmtUsdBig(usVal(it));
     const bits = [];
     bits.push(mk === 'KR' ? (m.market || krMktLabel(it) || 'KOSPI') : 'US');
@@ -21813,8 +21817,8 @@ function capEtfViewImage() {
     const ch = changePair(it, q);
     const m = etfAll.meta[it.id] || {};
     const bits = ['ETF', it.key || ''];
-    bits.push('거래대금 ' + (m.valText || '–'));
-    bits.push('시총 ' + (m.capText || '–'));
+    bits.push('거래대금 ' + (wonCommaTxt(m.valText) || '–'));
+    bits.push('시총 ' + (wonCommaTxt(m.capText) || '–'));
     if (isNum(m.r3m)) bits.push('3개월 ' + (m.r3m > 0 ? '+' : '') + m.r3m.toFixed(1) + '%');
     return { name: nm(it), sub: bits.join(' · '), price: capPriceOf(it, q), right2: ch.pct || ch.abs || '–', cls: ch.cls };
   });

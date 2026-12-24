@@ -29,7 +29,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (root) {
   'use strict';
 
-  var VERSION = '1.0.1';
+  var VERSION = '1.0.2';   /* v4.12.65 · 조 금액 천 단위 콤마(1,075.0조) */
   var CACHE_PREFIX = 'ml_company_v1:';
   var CFG = { proxyBase: 'https://chartlive-proxy.chartlive.workers.dev/company', ttlMs: 6 * 3600 * 1000 };
   var DOC = (typeof document !== 'undefined') ? document : null;
@@ -241,9 +241,9 @@
       if (Math.abs(v) >= 1000) return '$' + (v / 1000).toFixed(1) + 'B';
       return '$' + Math.round(v).toLocaleString('en-US') + 'M';
     }
-    /* 억원 → 조/억 */
+    /* 억원 → 조/억 (v4.12.65 · 1,000조 이상도 천 단위 콤마 — 1075.0조 → 1,075.0조) */
     var a = Math.abs(v), s = v < 0 ? '-' : '';
-    if (a >= 10000) return s + (a / 10000).toFixed(1) + '조';
+    if (a >= 10000) return s + (a / 10000).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '조';
     return s + Math.round(a).toLocaleString('en-US') + '억';
   }
   function rowKind(title) {
