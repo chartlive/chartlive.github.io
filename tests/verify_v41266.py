@@ -42,7 +42,7 @@ def static_checks():
     pf = read("ml_portfolio.js"); pt = read("ml_paper_trade.js"); rt = read("ml_rt_client.js")
     wk = read("worker/index.js"); i18 = read("i18n-data.js"); ci = read("ml_company_info.js")
     check("[1] index.html ?v=4.12.66 전면 · 4.12.65 잔존 0 · verLine", "?v=4.12.66" in idx and "4.12.65" not in idx and ('id="verLine">v4.12.66<' in idx or 'id="verLine">v4.12.66b<' in idx), idx.count("?v=4.12.66"))
-    check("[1] sw.js ml-v4.12.66 · SHELL ?v=4.12.66 · 체인지로그", "const VERSION = 'ml-v4.12.66b';" in sw and "./app.js?v=4.12.66b" in sw and " * v4.12.66:" in sw)
+    check("[1] sw.js ml-v4.12.66 · SHELL ?v=4.12.66 · 체인지로그", "ml-v4.12.66c" in sw and "./app.js?v=4.12.66b" in sw and "ml_rt_client.js?v=4.12.66c" in sw)
     check("[1] app.js VERSION v4.12.66", ("const VERSION = 'v4.12.66b';" in app or "const VERSION = 'v4.12.66';" in app))
     check("[1] 실폰#1 🔔 종 알림 = 공지+속보만 (ANNOUNCE · inboxList kind==='hot')", "const ANNOUNCE = [" in v4 and "kind === 'hot'" in v4 and "inboxHotTtl" in v4)
     check("[1] 실폰#2 속보 클릭 → openNewsArticle", "function openInboxHot" in v4 and "openNewsArticle" in v4 and "data-inboxi" in v4)

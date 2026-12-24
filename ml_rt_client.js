@@ -25,6 +25,7 @@
   var OPT_CH = ['uslive', 'fx_live', 'fx_krw', 'kw_us'];
   var CH = CH_BASE.slice();
   var v2Probed = false, v2Probing = false, v2HasLive = false, v2ProbeAt = 0, v2Have = {}, v2Waiters = [];
+  var v2Skip = {}, v2SkipAt = 0;   /* v4.12.66b · 구 Relay(v2.1)가 모르는 옵션 채널(400) — 지원 확인 전까지 프로브에서 빼고 5분에 한 번 재확인 */
   var codesQs = '';                                       /* v1.2.0 · 연결별 종목 필터(?codes=…) — 서버 미지원이면 무시된다 */
   /* 채널별 '살아 있는 데이터' 기준(ms) — 이 시간 안에 이벤트가 왔을 때만 그 채널 CF 폴링을 생략한다. */
   var STALE = { futures: 15000, inv: 20000, kr_stk: 30000, kr_idx: 30000, heat_kr: 30000, heat_us: 30000, us: 35000, uslive: 8000, fx_live: 8000, fx_krw: 6000, kw_us: 8000 };
@@ -114,15 +115,24 @@
       var prevCh = CH.join(',');
       /* v4.12.66b · Relay v2.2(kw_us) 배포 전 구버전은 모르는 채널이 섞이면 400 + {ok:false, channels:[지원 목록]} →
          그 목록과 교집합만 켠다(uslive·fx_live·fx_krw 는 바로 살고 kw_us 는 v2.2 배포 후 60초 재프로브에서 자동 합류). */
-      fetch(BASE + '/snapshot?ch=' + OPT_CH.join(','), { mode: 'cors', cache: 'no-store', signal: ctl ? ctl.signal : undefined })
+      var fullProbe = !Object.keys(v2Skip).length || (Date.now() - v2SkipAt > 300000);
+      var probeCh = fullProbe ? OPT_CH : OPT_CH.filter(function (c) { return !v2Skip[c]; });
+      if (!probeCh.length) probeCh = OPT_CH;
+      fetch(BASE + '/snapshot?ch=' + probeCh.join(','), { mode: 'cors', cache: 'no-store', signal: ctl ? ctl.signal : undefined })
         .then(function (r) { return r.json().catch(function () { return null; }); })
         .then(function (j) {
           if (tmr) clearTimeout(tmr);
           var chs = (j && j.ok && j.channels && !Array.isArray(j.channels)) ? j.channels : null;
           var sup = (j && Array.isArray(j.channels)) ? j.channels : null;
           var has = false;
-          if (chs) { for (var i = 0; i < OPT_CH.length; i++) { if (chs[OPT_CH[i]]) v2Have[OPT_CH[i]] = true; } }
-          else if (sup) { for (var k = 0; k < OPT_CH.length; k++) { if (sup.indexOf(OPT_CH[k]) >= 0) v2Have[OPT_CH[k]] = true; } }
+          if (chs) { for (var i = 0; i < OPT_CH.length; i++) { if (chs[OPT_CH[i]]) { v2Have[OPT_CH[i]] = true; delete v2Skip[OPT_CH[i]]; } } }
+          else if (sup) {
+            v2SkipAt = Date.now();
+            for (var k = 0; k < OPT_CH.length; k++) {
+              if (sup.indexOf(OPT_CH[k]) >= 0) { v2Have[OPT_CH[k]] = true; delete v2Skip[OPT_CH[k]]; }
+              else v2Skip[OPT_CH[k]] = 1;
+            }
+          }
           for (var m = 0; m < OPT_CH.length; m++) { if (v2Have[OPT_CH[m]]) has = true; }
           done(has, CH.join(',') !== prevCh);
         })
