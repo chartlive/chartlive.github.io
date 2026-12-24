@@ -1,0 +1,23 @@
+{
+ "tag": "local",
+ "pass": [
+  "[1] index.html v4.12.62 — ?v=4.12.62 전면 · verLine v4.12.62 · 4.12.61 잔존 0",
+  "[1] sw.js ml-v4.12.62 · SHELL ?v=4.12.62(app·ml_stock_brief) · 체인지로그 v4.12.62",
+  "[1] app.js VERSION v4.12.62 · OST_PAIR(esf→SPX-USD · nqf→NDX-USD · ymf→DJI-USD) · OST_URL · ostiumCandles",
+  "[1] app.js chartData inv 분기 — Ostium 1순위(ostOn) + 실패 시 인베스팅 폴백(qsrc inv · '인베스팅 봉 · 주기') · rtyf 는 인베스팅 유지",
+  "[1] app.js maybeLiveTick — CH.qsrc 'ost' 는 Ostium 시세로만 마지막 봉 갱신 · 인베스팅 폴백(inv+Ostium 시세)엔 덮지 않음",
+  "[1] app.js 상세 — 제목 꼬리 괄호 제거(nmTitle) · cfdDesc(둘 다 Ostium/폴백) · #dDesc 갱신 · 안내문 3갈래",
+  "[1] app.js syncChartFooter — Ostium 봉 'Ostium 실시간 오라클 (CFD) · 주기 · N개 · 시각' / 폴백 '현재가 Ostium' / 인베스팅은 시각·지연만(cfdTimeTxt)",
+  "[1] app.js mountStockBrief — companyLoading:true → fetchCompany 뒤 false (응답 전 '자료 없음' 금지)",
+  "[1] i18n-data.js — 새 문구 4개국어 9종(Ostium (CFD) · 인베스팅 봉 · 현재가 Ostium · 설명 2 · 안내문 · 로딩 2)",
+  "[1] ml_stock_brief.js v1.0.1 — companyLoading 모델 · '기업 개요·재무 불러오는 중…' · '실적 요약 불러오는 중…' · .mlbr-loading 스피너",
+  "[1] styles.css .d-desc text-wrap:balance (고아줄 방지)",
+  "[1] v480_widgets.js — VERSION/ASSET_V/NOTICE_LATEST 4.12.62 · v4.12.61 상수 잔존 0",
+  "[1] 패치노트 v4.12.62 — 4개국어 중첩 it 배열 · 금지어('2초'·개통·검수·워커·Cloudflare·대니·오라클) 0 · v4.12.61 유지",
+  "[1] 워커·SSE·Xmas 변경 없음 — worker v1.10.15 / site 4.12.59 유지 · ml_xmas 리본 문구 그대로 · ml_rt_client 그대로",
+  "[2] Cloudflare routes 58 = no-script 57 + marketlive.kr/* 1 · 새 JS 파일 없음(기존 라우트 그대로)"
+ ],
+ "fail": [],
+ "notes": [],
+ "ts": 1798112607
+}

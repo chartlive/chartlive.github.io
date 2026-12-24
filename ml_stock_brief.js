@@ -1,4 +1,5 @@
-/*! ml_stock_brief.js — 마켓라이브 v4.12.58 『종목 AI 브리핑』 통합 1장 독립 모듈 v1.0.0
+/*! ml_stock_brief.js — 마켓라이브 v4.12.62 『종목 AI 브리핑』 통합 1장 독립 모듈 v1.0.1
+ * ─ v1.0.1 · v4.12.62 · 기업·재무 응답을 기다리는 동안 '불러오는 중…'을 보여 주고, '자료 없음'은 응답이 온 뒤에만 표시
  * ─ 기존 '종목 AI 분석'의 애매한 숫자 점수(○○/100)를 없애고,
  *   실제 데이터(시세·왜 움직였나·기업개요·재무/예상·수급·공매도·테마·뉴스)를 한 화면에 정리한 1페이지 브리핑.
  * ─ 점수 없음 · 매수/매도 추천 없음 · 사실 숫자만. 외부 의존성 0 · 기존 파일 수정 0
@@ -18,7 +19,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (root) {
   'use strict';
 
-  var VERSION = '1.0.0';
+  var VERSION = '1.0.1';
   var DOC = (typeof document !== 'undefined') ? document : null;
   var FONT = '"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
 
@@ -377,6 +378,8 @@
       researches: company && company.researches ? company.researches.slice(0, 2) : [],
       financials: financials,
       flow: flow, short: shrt, themes: themes, news: news,
+      /* v4.12.62 · 당일 기업·재무 요청이 아직 진행 중인지 — 응답 전 '자료 없음'을 보여주지 않기 위해 */
+      companyLoading: !company && !!ctx.companyLoading,
       noScore: true
     };
     model.checks = buildChecks(model);
@@ -452,6 +455,9 @@
     '.mlbr-fact li i{font-style:normal;flex:none;font-weight:900}',
     '.mlbr-fact li.pro i{color:#ff7b8a} .mlbr-fact li.risk i{color:#ffc04d}',
     '.mlbr-none{font-size:11.5px;color:var(--tx-3,#7b8799);padding:4px 0}',
+    '.mlbr-loading{display:flex;align-items:center;gap:7px;color:var(--tx-2,#a6b2c5)}',
+    '.mlbr-loading::before{content:"";flex:0 0 auto;width:11px;height:11px;border-radius:50%;border:2px solid rgba(255,255,255,.16);border-top-color:var(--gold,#f0b90b);animation:mlbrSpin .8s linear infinite}',
+    '@keyframes mlbrSpin{to{transform:rotate(360deg)}}',
     '.mlbr-acts{display:flex;gap:6px;margin-top:2px}',
     '.mlbr-btn{flex:1;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:var(--tx,#eef2f9);font:750 12px ' + FONT + ';padding:10px 8px;border-radius:11px;cursor:pointer}',
     '.mlbr-btn.gold{background:rgba(240,185,11,.16);border-color:rgba(240,185,11,.42);color:#ffe7b0}',
@@ -533,6 +539,8 @@
       html += '<ul class="mlbr-sum">' + m.company.summaryLines.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul>';
     } else if (m.company) {
       html += '<div class="mlbr-none">회사 소개 글은 아직 없어요.</div>';
+    } else if (m.companyLoading) {
+      html += '<div class="mlbr-none mlbr-loading">기업 개요·재무 불러오는 중…</div>';
     } else {
       html += '<div class="mlbr-none">기업 개요·재무 자료가 없는 종목이에요 (코인·ETF·신규상장 등).</div>';
     }
@@ -577,6 +585,8 @@
       }
       html += '</div>';
       html += '<p class="mlbr-note">실적 = 확정 공시 · <b>(E) 예상</b> = 증권사 컨센서스(FnGuide 등), 변동 가능 · 단위 ' + esc(f.market === 'us' ? 'USD' : '억원') + '</p>';
+    } else if (m.companyLoading) {
+      html += '<div class="mlbr-none mlbr-loading">실적 요약 불러오는 중…</div>';
     } else {
       html += '<div class="mlbr-none">재무제표 데이터가 없어요 (ETF·신규상장·코인 등은 기업 실적이 없어요).</div>';
     }

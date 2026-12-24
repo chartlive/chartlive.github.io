@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.12.61';   /* v4.12.61 · 목록 '왜 움직였나?' pill 제거(상세 카드 유지) · 루나 소파 TV·침대 포즈 클리핑 교정 · 미국 지수선물 실시간 Ostium / US 2000 인베스팅 CFD 라벨 · VIX 실시간 표기 · 홈 AI 추천칩 '오늘 야간선물 어때?' */   /* v4.12.60 · 🧍‍♀️ 트레이딩룸 실사 루나 확대(몸 높이 2.56) + 생활 포즈 4종·생활 루틴(침대·소파 TV·데스크·한강 창가 + 인사 대사) + 뉴스 '3분 자동 갱신' 점 원형 다듬기 + AI 증시비서 헤더 제목 안 잘리게 */   /* v4.12.59 · 🚀 v4.12.59 — 신기능 4종(왜 움직였나·내 포트폴리오·기업·재무(E)·점수 없는 AI 종합 브리핑) + 산타 로고·● LIVE 칩·뉴스 3분·소라 7건(반도체 값-배지 일치·수급 확정/잠정 단일·VIX 0.00% 제거·ETF 당일/전일 NAV·마감 후 라벨·미장 시간외 배지·US TECH 100 홈 카드) */   /* v4.12.58 · ⚡ rt.marketlive.kr 2초 실시간 SSE 직결(ml_rt_client.js) + CF 폴링 자동 절감 + 가격 변동 플래시 0.35초 + VIX 전일 종가 단일 라벨 · 리포트 원/달러 % 표기 */   /* v4.12.57 · 🔥 인기 테마 TOP 20 공유 카드 2열(1~10·11~20) + 소라 14:00 검수 13건(장중 리포트 라벨·VIX 전일 종가·환율 단일 스냅샷·USDS/SKY 격리·CFD 출처·뉴스/캘린더/채권/공매도/거래대금/DRAM/김프 라벨·60초 지연 배지·신규상장 배지) + 2열 목록 캡처 좌우 대칭 상한 30 */   /* v4.12.49 · 3대장 풀세트 — 폴드(2열)·PC(3열, 최대 1440px) 반응형 홈 · 🗺️ 히트맵 2트랙(구조 15분 캐시 + 8초 가격 덧칠) · 모의투자 UI 대다이어트 · 차트 십자가 바깥 터치 해제 */   /* v4.12.48 · 🏆 주간 모의투자 랭킹(ml_paper_trade v1.5.0 · 워커 v1.10.6 D1) + 회귀 안정화 + 공유 카드 by 닉네임 제거·중앙 marketlive.kr 정렬 + ?v=4.12.48 전면 반영 */   /* v4.12.46 · 🏠 홈 4층 재배치(리포트→AI→지수→관심 / 수급→TOP10→섹터→공매도→심리 / 속보→일정 / 24H→김프·청산) + 점프 칩 1:1 동기화 + 24H 장마감·주말 자동 승격 + 🌊 한강 수온 헤더 미니 칩(카드 제거·워커 서울 열린데이터광장 복구) */   /* v4.12.45 · 🔍 전 공유 카드 하단 워터마크에 구글·다음 "마켓라이브" 검색 유도 한 줄 일괄 적용(정중앙·출처 줄과 충돌 0) */   /* v4.12.44 · 📉 공매도 더보기 캡처 복구(상단 📷 → 종합 공매도 카드) · 📊 공매도 현황 한눈에 1080px 종합 카드(코스피·코스닥 요약 + 대금순/비중순 TOP 10 + 3색 절대 게이지 + 범례·출처) · 📷 캡처·더보기 버튼 전면 통일(캡처=헤더 우측 28px 알약 · 더보기=카드 맨 아래 36px 풀폭) · 상단 'N초 후 갱신' 카운트다운 제거 · 🎟️ 로또 사러 가기(공식 동행복권) */   /* v4.12.43 · 소라 장중 검수 알짜 6건 — 장전 리포트 정정(야간선물 06:00·전일 종가 방향·선물 수급)·24H 등락 기준(전일 종가) 통일·지연 배지·주식 초성 검색·검색 중 24H 카드 접기·원/달러 기준 통일·선물 수급 문구·합계 안내·VIX 결측 유지·ETF 전일 NAV 표기·원자재 계약 연도·뉴스 건수 의미 명확화 */   /* v4.12.42 · 🎮 통합 모의투자 P0 긴급 복구(DEMO 폐지·코인 상단 UI 복구) · 차트 타임프레임 10종 · 현재가 수평선 · 십자가 툴팁·지정가 자동 입력 · 산타룩 홈 AI 비서·로또 루나 v2 */   /* v4.12.41 · 🔥 네이버 테마 264개(자동 확장) · 테마 구성종목 편입 사유 · 공매도 상위 30 대금순·3단 색 · 📷 캡처 6곳 · ⛶ 전체화면 · PC 탭 '모의투자 · 개미놀이터' */   /* v4.12.40 · 📉 공매도 3단 풀세트(홈 TOP 5 · 시장 탭 상위 30 · 종목 상세 현황) · 🔥 수급주체별 상위 · 수급 금액·추정 평단·누적 선그래프·쌍끌이 배지 · 워커 v1.10.2 */   /* v4.12.39 · 🎮 통합 모의투자 '🔍 종목 검색' 버튼을 선택 종목·현재가 카드 오른쪽으로 이동 · 문구 '종목 검색' */   /* v4.12.38 · 💸 Worker 폴링 다이어트 · 🏷️ 전역 닉네임(ml_nickname.js) · 🎮 통합 모의투자 전 종목 검색(v1.3.0) · 🏭 섹터 클릭 관련주 전체 모달 */   /* v4.12.37 · 🎨 홈·개미놀이터 카드 간격 12px·테두리 1px·모서리 16px 전면 통일 · 통합 모의투자 보유 칩 바 가로 버전(종합 1줄 요약 + 2줄 가로 스크롤 칩) */   /* v4.12.36 · 🎮 통합 모의투자 v1.1(고정 보유 칩 바·시장가/지정가·미체결 주문) · 개미놀이터 기도매매 전광판 카드 제거 */   /* v4.12.35 · 로딩 깜빡임 3종(controllerchange 자동 reload 금지·siteFoot hidden·renderHome 시그니처 가드) · 뒤로가기 명언/모의투자 · 통합 모의투자·3D 허브 · 로또 멤트 슬램 · 특급 속보 가림방지 */   /* v4.12.34 · 🔥 차트 정합성 3대 버그(스파크 새 장 리셋·CNBC 분봉↔현재가 통일·국내주식 개장 직후 임시 봉) · 📸 급등·급락·거래대금 TOP 10 2열 통합 공유 카드 · 🧭 홈 점프 칩 바 · 📱 하단 2줄 탭 '모의투자 / 개미놀이터' · 📋 소라 장전 검수 5건+2(장전 리포트 세션·수급·코인 이상값 ±5%·상승률 정렬·청산맵 상단 잘림·-0.00%·검색 24H 접기) */   /* v4.12.33 · 🗑️ K-개미 투자 성향 테스트 삭제(개미놀이터 미니게임 2장 2열 균형) · 🛠️ 국장 장전 리포트 '전일 마감' 날짜 직전 거래일(12.22) 보정(워커 v1.9.36) */   /* v4.12.32 · 최신 리포트 노출·히트맵 종목명·로또 보너스 공 기본 제외·'선물추종 (CFD)' */   /* v4.12.30 · AI 3점+ 핵심 중기 추세선(주황/하늘)+돌파/이탈 · 일별 거래대금 KRX+NXT 스택 막대 · 매동 캡처버튼 강조 · PC 홈 균형 그리드 · 관심종목 통합 관리(검색 추가/선택 삭제/전체 삭제) · 차트 작도 종목코드+봉주기 자동저장 + 빈 화면 탭 선택 해제 · 헤더 로고 → 홈 맨 위 */   /* v4.12.29 · 소라 장중 검수 P0 2건 + P1 5건 — 장중 리포트 국내 반도체 '현재가'가 전일 종가로 표시되던 매핑 수정(워커) · 코인 이상값(괴리 ±10%·스테이블 ±3%·등락 ±30% 초과)을 기본 목록에서 빼고 '가격 검증 중 N종' 접힘 영역으로 격리 · 홈 수급 요약·시장 카드 단일 소스화 · 일별 수급 장중 '장중 잠정' 라벨 · 리포트 스냅샷 '실시간' 문구 제거·미국 전일 종가 날짜(뉴욕 날짜) 수정(워커) · 주식목록 초성 검색·검색 제목 동기화 · 캘린더 12/25 KRX 휴장·해외 휴장 중복 제거·'인베스팅 기준' 문구 */   /* v4.12.23 · 🛡️ 소라 팩트체크 타당 버그 수정 — KRX 정규장 종가·NXT 최종가 분리 표기 · 지수·미국채 일봉 최신 거래일 병합 · 연말 캘린더 배지 정오표 · 코인 교차가격 괴리 격리·통화별 스테이블 판정 · ETF NAV 기준일·괴리율 · 채권 만기순 · 신규상장 배지 · 공유 카드 기준 일시·배지 통일 · 공지사항 다이어트·홈 배너/헤더 확성기 제거·알림 패널 중요 알림 */   /* v4.12.22 · 📰 리포트 가격 기준 배지·발행 일시 · 🔗 기사 공유 초단축 s.marketlive.kr · 🏁 미장 마감 16:10 ET 자동 발행 (이전) v4.12.21 · 📷 매매동향 공유 카드 — 코스피·코스닥·코스피200 선물 3단 누적 선차트 · 글씨체는 앱 기본 FONT(Pretendard) 원복 */   /* v4.11.6 · 🌃 시그니엘 60층 실사 한강 파노라마 + 창밖 모션·장중 날씨·3D 시차 + 🌃 창밖 뷰 보기 · 🔐 풀화면 관제센터(#admin) · 📷 홈 카드 미니 캡처 5곳 */   /* v4.11.4 · 🌐 marketlive.kr 전수 교체(정식 오픈 슬림 배너) · ⚙️ 설정 문의 카드 이동+관리자 숨김 · 🔠 보통 글씨 한 단계 확대 · 🛡️ P0 데이터 신뢰 수정(코스피200 선물 기준·휴장 배지·이상값 주의·뉴스 건수·추천 관심종목) */
+const VERSION = 'v4.12.62';   /* v4.12.62 · 미국 지수선물 3종(esf·nqf·ymf) 차트를 Ostium 실시간 봉으로 통일(인베스팅 혼기 제거·0pt 간격) · 상세 제목 잘림·설명 고아줄 교정 · 기업·재무 불러오는 중 표시 */   /* v4.12.61 · 목록 '왜 움직였나?' pill 제거(상세 카드 유지) · 루나 소파 TV·침대 포즈 클리핑 교정 · 미국 지수선물 실시간 Ostium / US 2000 인베스팅 CFD 라벨 · VIX 실시간 표기 · 홈 AI 추천칩 '오늘 야간선물 어때?' */   /* v4.12.60 · 🧍‍♀️ 트레이딩룸 실사 루나 확대(몸 높이 2.56) + 생활 포즈 4종·생활 루틴(침대·소파 TV·데스크·한강 창가 + 인사 대사) + 뉴스 '3분 자동 갱신' 점 원형 다듬기 + AI 증시비서 헤더 제목 안 잘리게 */   /* v4.12.59 · 🚀 v4.12.59 — 신기능 4종(왜 움직였나·내 포트폴리오·기업·재무(E)·점수 없는 AI 종합 브리핑) + 산타 로고·● LIVE 칩·뉴스 3분·소라 7건(반도체 값-배지 일치·수급 확정/잠정 단일·VIX 0.00% 제거·ETF 당일/전일 NAV·마감 후 라벨·미장 시간외 배지·US TECH 100 홈 카드) */   /* v4.12.58 · ⚡ rt.marketlive.kr 2초 실시간 SSE 직결(ml_rt_client.js) + CF 폴링 자동 절감 + 가격 변동 플래시 0.35초 + VIX 전일 종가 단일 라벨 · 리포트 원/달러 % 표기 */   /* v4.12.57 · 🔥 인기 테마 TOP 20 공유 카드 2열(1~10·11~20) + 소라 14:00 검수 13건(장중 리포트 라벨·VIX 전일 종가·환율 단일 스냅샷·USDS/SKY 격리·CFD 출처·뉴스/캘린더/채권/공매도/거래대금/DRAM/김프 라벨·60초 지연 배지·신규상장 배지) + 2열 목록 캡처 좌우 대칭 상한 30 */   /* v4.12.49 · 3대장 풀세트 — 폴드(2열)·PC(3열, 최대 1440px) 반응형 홈 · 🗺️ 히트맵 2트랙(구조 15분 캐시 + 8초 가격 덧칠) · 모의투자 UI 대다이어트 · 차트 십자가 바깥 터치 해제 */   /* v4.12.48 · 🏆 주간 모의투자 랭킹(ml_paper_trade v1.5.0 · 워커 v1.10.6 D1) + 회귀 안정화 + 공유 카드 by 닉네임 제거·중앙 marketlive.kr 정렬 + ?v=4.12.48 전면 반영 */   /* v4.12.46 · 🏠 홈 4층 재배치(리포트→AI→지수→관심 / 수급→TOP10→섹터→공매도→심리 / 속보→일정 / 24H→김프·청산) + 점프 칩 1:1 동기화 + 24H 장마감·주말 자동 승격 + 🌊 한강 수온 헤더 미니 칩(카드 제거·워커 서울 열린데이터광장 복구) */   /* v4.12.45 · 🔍 전 공유 카드 하단 워터마크에 구글·다음 "마켓라이브" 검색 유도 한 줄 일괄 적용(정중앙·출처 줄과 충돌 0) */   /* v4.12.44 · 📉 공매도 더보기 캡처 복구(상단 📷 → 종합 공매도 카드) · 📊 공매도 현황 한눈에 1080px 종합 카드(코스피·코스닥 요약 + 대금순/비중순 TOP 10 + 3색 절대 게이지 + 범례·출처) · 📷 캡처·더보기 버튼 전면 통일(캡처=헤더 우측 28px 알약 · 더보기=카드 맨 아래 36px 풀폭) · 상단 'N초 후 갱신' 카운트다운 제거 · 🎟️ 로또 사러 가기(공식 동행복권) */   /* v4.12.43 · 소라 장중 검수 알짜 6건 — 장전 리포트 정정(야간선물 06:00·전일 종가 방향·선물 수급)·24H 등락 기준(전일 종가) 통일·지연 배지·주식 초성 검색·검색 중 24H 카드 접기·원/달러 기준 통일·선물 수급 문구·합계 안내·VIX 결측 유지·ETF 전일 NAV 표기·원자재 계약 연도·뉴스 건수 의미 명확화 */   /* v4.12.42 · 🎮 통합 모의투자 P0 긴급 복구(DEMO 폐지·코인 상단 UI 복구) · 차트 타임프레임 10종 · 현재가 수평선 · 십자가 툴팁·지정가 자동 입력 · 산타룩 홈 AI 비서·로또 루나 v2 */   /* v4.12.41 · 🔥 네이버 테마 264개(자동 확장) · 테마 구성종목 편입 사유 · 공매도 상위 30 대금순·3단 색 · 📷 캡처 6곳 · ⛶ 전체화면 · PC 탭 '모의투자 · 개미놀이터' */   /* v4.12.40 · 📉 공매도 3단 풀세트(홈 TOP 5 · 시장 탭 상위 30 · 종목 상세 현황) · 🔥 수급주체별 상위 · 수급 금액·추정 평단·누적 선그래프·쌍끌이 배지 · 워커 v1.10.2 */   /* v4.12.39 · 🎮 통합 모의투자 '🔍 종목 검색' 버튼을 선택 종목·현재가 카드 오른쪽으로 이동 · 문구 '종목 검색' */   /* v4.12.38 · 💸 Worker 폴링 다이어트 · 🏷️ 전역 닉네임(ml_nickname.js) · 🎮 통합 모의투자 전 종목 검색(v1.3.0) · 🏭 섹터 클릭 관련주 전체 모달 */   /* v4.12.37 · 🎨 홈·개미놀이터 카드 간격 12px·테두리 1px·모서리 16px 전면 통일 · 통합 모의투자 보유 칩 바 가로 버전(종합 1줄 요약 + 2줄 가로 스크롤 칩) */   /* v4.12.36 · 🎮 통합 모의투자 v1.1(고정 보유 칩 바·시장가/지정가·미체결 주문) · 개미놀이터 기도매매 전광판 카드 제거 */   /* v4.12.35 · 로딩 깜빡임 3종(controllerchange 자동 reload 금지·siteFoot hidden·renderHome 시그니처 가드) · 뒤로가기 명언/모의투자 · 통합 모의투자·3D 허브 · 로또 멤트 슬램 · 특급 속보 가림방지 */   /* v4.12.34 · 🔥 차트 정합성 3대 버그(스파크 새 장 리셋·CNBC 분봉↔현재가 통일·국내주식 개장 직후 임시 봉) · 📸 급등·급락·거래대금 TOP 10 2열 통합 공유 카드 · 🧭 홈 점프 칩 바 · 📱 하단 2줄 탭 '모의투자 / 개미놀이터' · 📋 소라 장전 검수 5건+2(장전 리포트 세션·수급·코인 이상값 ±5%·상승률 정렬·청산맵 상단 잘림·-0.00%·검색 24H 접기) */   /* v4.12.33 · 🗑️ K-개미 투자 성향 테스트 삭제(개미놀이터 미니게임 2장 2열 균형) · 🛠️ 국장 장전 리포트 '전일 마감' 날짜 직전 거래일(12.22) 보정(워커 v1.9.36) */   /* v4.12.32 · 최신 리포트 노출·히트맵 종목명·로또 보너스 공 기본 제외·'선물추종 (CFD)' */   /* v4.12.30 · AI 3점+ 핵심 중기 추세선(주황/하늘)+돌파/이탈 · 일별 거래대금 KRX+NXT 스택 막대 · 매동 캡처버튼 강조 · PC 홈 균형 그리드 · 관심종목 통합 관리(검색 추가/선택 삭제/전체 삭제) · 차트 작도 종목코드+봉주기 자동저장 + 빈 화면 탭 선택 해제 · 헤더 로고 → 홈 맨 위 */   /* v4.12.29 · 소라 장중 검수 P0 2건 + P1 5건 — 장중 리포트 국내 반도체 '현재가'가 전일 종가로 표시되던 매핑 수정(워커) · 코인 이상값(괴리 ±10%·스테이블 ±3%·등락 ±30% 초과)을 기본 목록에서 빼고 '가격 검증 중 N종' 접힘 영역으로 격리 · 홈 수급 요약·시장 카드 단일 소스화 · 일별 수급 장중 '장중 잠정' 라벨 · 리포트 스냅샷 '실시간' 문구 제거·미국 전일 종가 날짜(뉴욕 날짜) 수정(워커) · 주식목록 초성 검색·검색 제목 동기화 · 캘린더 12/25 KRX 휴장·해외 휴장 중복 제거·'인베스팅 기준' 문구 */   /* v4.12.23 · 🛡️ 소라 팩트체크 타당 버그 수정 — KRX 정규장 종가·NXT 최종가 분리 표기 · 지수·미국채 일봉 최신 거래일 병합 · 연말 캘린더 배지 정오표 · 코인 교차가격 괴리 격리·통화별 스테이블 판정 · ETF NAV 기준일·괴리율 · 채권 만기순 · 신규상장 배지 · 공유 카드 기준 일시·배지 통일 · 공지사항 다이어트·홈 배너/헤더 확성기 제거·알림 패널 중요 알림 */   /* v4.12.22 · 📰 리포트 가격 기준 배지·발행 일시 · 🔗 기사 공유 초단축 s.marketlive.kr · 🏁 미장 마감 16:10 ET 자동 발행 (이전) v4.12.21 · 📷 매매동향 공유 카드 — 코스피·코스닥·코스피200 선물 3단 누적 선차트 · 글씨체는 앱 기본 FONT(Pretendard) 원복 */   /* v4.11.6 · 🌃 시그니엘 60층 실사 한강 파노라마 + 창밖 모션·장중 날씨·3D 시차 + 🌃 창밖 뷰 보기 · 🔐 풀화면 관제센터(#admin) · 📷 홈 카드 미니 캡처 5곳 */   /* v4.11.4 · 🌐 marketlive.kr 전수 교체(정식 오픈 슬림 배너) · ⚙️ 설정 문의 카드 이동+관리자 숨김 · 🔠 보통 글씨 한 단계 확대 · 🛡️ P0 데이터 신뢰 수정(코스피200 선물 기준·휴장 배지·이상값 주의·뉴스 건수·추천 관심종목) */
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 /* v4.12.10 · 짧은 슬롯(홈 퀵카드·상세 부제 등)용 — it.short 가 있으면 그것 (예: US 500 · CFD) */
@@ -48,7 +48,16 @@ const CFD_TXT = () => (window.ML ? ML.t('인베스팅닷컴 선물추종 (CFD)')
 /* v4.12.61 · 미국 지수선물 실시간 공급원 — 실시간 서버가 us500·ustech100·us30 에 덮어쓰는 Ostium 오라클(1~2초)
    us2000 은 기존 인베스팅닷컴 CFD 그대로. source 필드가 없거나 다르면 자동으로 인베스팅 라벨로 돌아간다. */
 function cfdOstium(q) { return !!(q && (q.source === 'ostium' || q.src === 'Ostium')); }
+/* v4.12.62 · 지수선물 CFD 차트용 Ostium OHLC 페어 — rtyf(US 2000)는 Ostium 에 없어 인베스팅 차트 유지 */
+const OST_PAIR = { esf: 'SPX-USD', nqf: 'NDX-USD', ymf: 'DJI-USD' };
 const CFD_OST_TXT = () => (window.ML ? ML.t('Ostium 실시간 오라클 · CFD 기준') : 'Ostium 실시간 오라클 · CFD 기준');
+/* v4.12.62 · 기준 시각(초) + 지연 여부만 — 차트 캡션처럼 출처를 이미 앞에 적은 곳에서 중복 없이 덧붙일 때 */
+function cfdTimeTxt(q) {
+  const ts = q && isNum(q.ts) ? q.ts : 0;
+  const lag = ts ? Math.max(0, Math.floor((Date.now() - ts) / 60000)) : 0;
+  const delayed = !!(q && (q.stale || !ts || lag >= 1));
+  return `${ts ? hmsKst(ts) : '–'}${delayed ? ' · 지연' + (lag >= 1 ? ' ' + lag + '분' : '') : ' · 실시간'}`;
+}
 function cfdSrcTxt(q) {
   /* v4.12.57 · 소라 P1-5 — 실제 공급원 + 기준시각 + 지연 여부 */
   const ts = q && isNum(q.ts) ? q.ts : 0;
@@ -59,6 +68,16 @@ function cfdSrcTxt(q) {
   return `${CFD_TXT()} · ${ts ? hmsKst(ts) : '–'}${delayed ? ' · 지연' + (lag >= 1 ? ' ' + lag + '분' : '') : ' · 실시간'}`;
 }
 const nmDesc = (it) => (window.ML && it ? ML.itemDesc(it) : '');
+/* v4.12.62 · CFD 상세 한 줄 설명 — esf·nqf·ymf 가 Ostium 실시간이면 시세·차트 모두 Ostium 기준이라고 밝힌다.
+   Ostium 봉이 실패해 인베스팅 봉으로 폴백했을 때만 '차트는 인베스팅 봉'으로 짧게 정직하게. */
+function cfdDesc(it, q) {
+  if (it && it.cfd && OST_PAIR[it.id] && cfdOstium(q)) {
+    const chartInv = CH.item && CH.item.id === it.id && CH.qsrc === 'inv';
+    const ko = chartInv ? '시세는 Ostium 실시간 오라클, 차트는 인베스팅 봉이에요' : '시세·차트 모두 Ostium 기준 · CME 실물 선물과 달라요';
+    return window.ML ? ML.t(ko) : ko;
+  }
+  return nmDesc(it);
+}
 /* v4.12.4 · PC 엑스박스(미지원 이모지) 전수 수정 — 인라인 SVG 아이콘·국기 배지 */
 const mlIco = (name) => `<span class="ml-i ml-i-${name}" aria-hidden="true"></span>`;
 /* v4.12.13 · 공용 인라인 SVG 아이콘 — 단일 굵기 1.8px (v480_widgets.js 의 window.__ML_SVG) */
@@ -6416,10 +6435,11 @@ async function mountStockBrief(it) {
   const host = document.getElementById('mlBriefSlot');
   if (!host || !window.MLStockBrief || it.cat !== 'stk') { if (host) host.innerHTML = ''; return; }
   const q = state.quotes[it.id] || {};
-  const ctx = { now: Date.now(), quotes: state.quotes, news: (typeof NEWS !== 'undefined' ? NEWS.items : []), themes: mlThemesCache(), stockFlow: {}, short: null, company: null,
+  const ctx = { now: Date.now(), quotes: state.quotes, news: (typeof NEWS !== 'undefined' ? NEWS.items : []), themes: mlThemesCache(), stockFlow: {}, short: null, company: null, companyLoading: true,
                 onOpenFinancials: (item, tab) => { try { if (window.MLCompanyInfo) MLCompanyInfo.openModal(item || it, { tab, price: isNum(q.p) ? q.p : undefined }); } catch (_) {} } };
-  try { MLStockBrief.mount(host, it, ctx); } catch (_) {}           /* 1차: 즉시(뉴스·테마·왜움직였나·시세) */
+  try { MLStockBrief.mount(host, it, ctx); } catch (_) {}           /* 1차: 즉시(뉴스·테마·왜움직였나·시세) — v4.12.62 기업·재무는 '불러오는 중' 상태로 먼저 그린다 */
   try { if (window.MLCompanyInfo) ctx.company = await MLCompanyInfo.fetchCompany(it); } catch (_) {}
+  ctx.companyLoading = false;                                      /* v4.12.62 · 응답이 온 뒤에만 '자료 없음'을 보여준다 */
   try { if (it.src === 'nstk') { const rows = await ensureStkFlow(it); const eok = rows ? mlFlowRowsEok(rows) : []; if (eok.length) ctx.stockFlow[String(it.key)] = { rows: eok }; } } catch (_) {}
   try { if (it.src === 'nstk') { const sh = await loadShortStock(String(it.key)); if (sh && sh.rows) ctx.short = sh; } } catch (_) {}
   if (sheetOpen && sheetId === it.id) { try { MLStockBrief.mount(host, it, ctx); } catch (_) {} }   /* 2차: 재무·수급·공매도 채워 다시 그림 */
@@ -6991,12 +7011,16 @@ function buildSheet(it) {
   const dSubHtml = it.cfd
     ? `<span data-i18n-skip>${escHtml(it.short || it.tk)}</span> · <span class="d-cfd" id="dCfd">${escHtml(cfdSrcTxt(q))}</span>`
     : `${it.tk}${it.en && it.en !== it.tk ? ' · ' + it.en : ''}${it.custom ? ' · 검색으로 추가' : ''}`;
+  /* v4.12.62 · 지수선물 CFD 상세 제목 — 꼬리 괄호(US TECH 100·CFD 등)는 바로 아래 부제에 그대로 있으니 제목에서는 덜어
+     '나스닥100 선물추종 · S&P500 선물추종 · 다우 선물추종'이 390px 에서 잘리지 않고 읽히게 한다 */
+  const nmTitle = it.cfd ? String(nm(it)).replace(/\s*\([^()]*\)\s*$/, '') : nm(it);
+  const descTxt = cfdDesc(it, q);
   $('#sheetScroll').innerHTML = `
     <div class="d-head">
       <div class="d-title">
-        <div class="d-name"><span class="d-nm">${nm(it)}</span> <span class="badge ${badgeCls}">${badge}</span>${newListingBadgeHtml(it)}</div>
+        <div class="d-name"><span class="d-nm">${escHtml(nmTitle)}</span> <span class="badge ${badgeCls}">${badge}</span>${newListingBadgeHtml(it)}</div>
         <div class="d-sub">${dSubHtml}</div>
-        ${nmDesc(it) ? `<p class="d-desc">${nmDesc(it)}</p>` : ''}
+        ${descTxt ? `<p class="d-desc" id="dDesc">${escHtml(descTxt)}</p>` : ''}
       </div>
       <div class="d-acts">
         ${jongtoBtnHtml(it)}
@@ -7257,6 +7281,8 @@ function updateSheet() {
 
   const dCfd = $('#dCfd');
   if (dCfd && it.cfd) dCfd.textContent = cfdSrcTxt(q);
+  const dDesc = $('#dDesc');
+  if (dDesc && it.cfd) { const dt = cfdDesc(it, q); if (dt) dDesc.textContent = dt; }
   const stEl = $('#dStats');
   if (stEl) {
     const cells = [];
@@ -7396,9 +7422,13 @@ function updateSheet() {
         : futSessOf(q) === 'day_close' ? ' 지금은 주간 정규장이 끝나 <b>주간장 마감가</b>를 보여줘요(야간장 18:00~06:00).'
         : (q && q.night ? ' 지금은 <b>야간선물</b> 시간대라 야간 체결가를 보여줘요(주간장은 08:45~15:45).' : '')));
     if (it.src === 'cf_kis_os') parts.push('항셍 선물은 <b>한국투자증권 KIS 해외선물 시세</b> 기준이에요. 이 종목은 KIS가 OHLC 차트를 제공하지 않아 시세만 보여줘요.');
-    if (it.cfd) parts.push(cfdOstium(q)
-      ? '미국 지수 선물추종 (CFD) 시세는 Ostium 실시간 오라클(현물지수 기반 CFD) 기준이고, 차트는 인베스팅닷컴 선물추종 (CFD) 봉이에요. CME 실물 선물(ES·NQ)과 값이 달라요.'
-      : '미국 지수 선물추종 (CFD)은 인베스팅닷컴의 현물지수 기반 파생 상품이고, 차트도 인베스팅닷컴 선물추종 (CFD) 봉이에요. CME 실물 선물(ES·NQ)과 값이 달라요.');
+    if (it.cfd) {
+      /* v4.12.62 · Ostium 봉이 차트에 올라와 있으면 시세·차트 모두 Ostium. 인베스팅 봉 폴백일 때만 차트 출처를 따로 밝힌다 */
+      const chartInv = CH.item && CH.item.id === it.id && CH.qsrc === 'inv';
+      if (cfdOstium(q) && !chartInv) parts.push('미국 지수 선물추종 (CFD) 시세·차트 모두 Ostium 실시간 오라클(현물지수 기반 CFD) 기준이에요. CME 실물 선물(ES·NQ)과 값이 달라요.');
+      else if (cfdOstium(q)) parts.push('미국 지수 선물추종 (CFD) 시세는 Ostium 실시간 오라클(현물지수 기반 CFD) 기준이고, 차트는 인베스팅닷컴 선물추종 (CFD) 봉이에요. CME 실물 선물(ES·NQ)과 값이 달라요.');
+      else parts.push('미국 지수 선물추종 (CFD)은 인베스팅닷컴의 현물지수 기반 파생 상품이고, 차트도 인베스팅닷컴 선물추종 (CFD) 봉이에요. CME 실물 선물(ES·NQ)과 값이 달라요.');
+    }
     else if (it.cat === 'fut' && it.src !== 'cf_kis' && it.src !== 'cf_kis_os') parts.push('선물은 CNBC·Yahoo 최근월물 기준이고, 차트는 같은 심볼의 실제 OHLC 봉이에요. 목록의 1월물·3월물 배지는 실제 계약월이에요.'
       + ((it.id === 'wti' || it.id === 'brent') ? ' 유가는 계약월·기준 시각에 따라 등락률이 제공처마다 다르게 계산될 수 있어요(리포트는 현물·지수 기준 별도 집계).' : ''));
     if (isCentUnit(it.unit)) parts.push(`농산물 선물은 달러가 아닌 센트(¢) 호가예요. 이 종목은 ${SUF[it.unit]}(${it.unit === 'USDxbu' ? '부셸당 센트' : '파운드당 센트'}) 기준이에요.`);
@@ -7899,8 +7929,14 @@ function maybeLiveTick() {
   if (!isNum(p) || p <= 0) return;
   if (q && q.stale) return;          // 직전 값 유지 중(일시 실패)이면 봉을 건드리지 않는다
   /* v4.12.2 · 인베스팅 CFD 상단 시세는 같은 출처의 인베스팅 봉(CH.qsrc==='inv')에만 반영한다.
-     다른 출처 봉(CNBC 실물 근월물 등)에 인베스팅 가격을 덮으면 기준 차이로 가짜 폭락·폭등 장대음봉이 생긴다 */
-  if (it.src === 'inv' && CH.qsrc !== 'inv') return;
+     다른 출처 봉(CNBC 실물 근월물 등)에 인베스팅 가격을 덮으면 기준 차이로 가짜 폭락·폭등 장대음봉이 생긴다.
+     v4.12.62 · Ostium 봉(CH.qsrc==='ost')은 Ostium 실시간 시세로만 마지막 봉을 갱신하고,
+     Ostium 봉이 인베스팅으로 폴백한 경우(qsrc inv + Ostium 시세)엔 다른 출처 시세로 인베스팅 봉을 덮지 않는다 */
+  if (it.src === 'inv') {
+    if (CH.qsrc === 'ost') { if (!cfdOstium(q)) return; }
+    else if (CH.qsrc !== 'inv') return;
+    else if (it.cfd && cfdOstium(q)) return;
+  }
   /* v4.12.51 · 🌙 코스피200 선물 — 차트 세션(주간/야간)과 시세 세션이 다르면 절대 덮지 않는다.
      (06:00~08:45 에 야간 종가 802.7 을 어제 주간장 차트 790.2 마지막 봉에 덮어 '마지막 봉 널뛰기'가 났다) */
   if (it.id === 'kospi200f' && isIntra(CH.range) && q && q.sess) {
@@ -8551,6 +8587,61 @@ async function invCandles(it, range, sig) {
   };
 }
 
+/* ── v4.12.62 · Ostium 실시간 오라클 OHLC 차트 — esf(SPX-USD) · nqf(NDX-USD) · ymf(DJI-USD) ──
+   POST https://builder.prod.bedrock.ostium.io/v1/ohlc — marketlive.kr 로 직접 CORS · 무료 · 키 없음.
+   상단 시세(Ostium 실시간 오라클)와 같은 공급원이라 현재가 점선과 봉이 100% 일치한다(인베스팅 봉과 ~8pt 차이 제거).
+   실패·빈 응답이면 chartData 가 기존 인베스팅 차트로 조용히 폴백한다. rtyf(US 2000)는 Ostium 에 없어 늘 인베스팅. */
+const OST_URL = 'https://builder.prod.bedrock.ostium.io/v1/ohlc';
+/* range → [Ostium resolution, 조회 창(초)] — API 1회 10,000봉 한도 안쪽. 3분봉은 1분봉을 3개씩 병합, 년봉은 월봉을 해로 병합 */
+const OST_REQ = {
+  '1m':  ['1', 600 * 60],      '3m':  ['1', 600 * 180],
+  '5m':  ['5', 600 * 300],     '15m': ['15', 600 * 900],
+  '30m': ['30', 600 * 1800],   '60m': ['60', 600 * 3600],
+  '120m':['120', 600 * 7200],  '240m':['240', 600 * 14400],
+  'D':   ['1D', 0], 'W': ['1W', 0], 'MO': ['1M', 0], 'Y': ['1M', 0],
+};
+async function ostiumCandles(it, range, sig) {
+  const pair = OST_PAIR[it.id];
+  const spec = OST_REQ[range];
+  if (!pair || !spec) throw new Error('Ostium 차트 미지원');
+  const t = tfMeta(range);
+  const nowS = Math.floor(Date.now() / 1000);
+  const fromS = spec[1] ? nowS - spec[1] : nowS - 86400 * 3000;   /* D·W·MO·Y — Ostium 이력 전체(2025-02~) */
+  const res = await fetch(OST_URL, {
+    method: 'POST', cache: 'no-store', signal: sig,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ pair, fromTimestampSeconds: fromS, toTimestampSeconds: nowS + 60, resolution: spec[0] }),
+  });
+  if (!res.ok) throw new Error('Ostium 차트 HTTP ' + res.status);
+  const j = await res.json();
+  const arr = (j && Array.isArray(j.data)) ? j.data : [];
+  const raw = arr.map(x => ({
+    t: num(x.time), o: num(x.open), h: num(x.high), l: num(x.low), c: num(x.close), v: 0,
+  })).filter(x => isNum(x.t) && x.o > 0 && x.h > 0 && x.l > 0 && x.c > 0 && x.h >= x.l);
+  let candles = mkCandles(raw);
+  if (range === '3m') candles = aggTo(candles, 180000, it, 'tz');          /* 1분봉 3개 → 3분봉(UTC 정렬) */
+  else if (range === 'Y') {
+    /* 월봉을 해 단위로 합친다 — 연도는 KST 날짜 기준 */
+    const map = new Map();
+    for (const c of candles) {
+      const b = msKst(tzParts(c.t, 'Asia/Seoul').y, 1, 1);
+      const cur = map.get(b);
+      if (!cur) map.set(b, { t: b, o: c.o, h: c.h, l: c.l, c: c.c, v: 0 });
+      else { cur.h = Math.max(cur.h, c.h); cur.l = Math.min(cur.l, c.l); cur.c = c.c; }
+    }
+    candles = Array.from(map.values()).sort((a, b) => a.t - b.t);
+  }
+  if (candles.length < 2) throw new Error('Ostium 캔들 없음');
+  const unitMs = t.kind === 'min' ? t.unit : t.kind === 'day' ? 86400000 : t.kind === 'week' ? 7 * 86400000 : 0;
+  return {
+    candles,
+    prev: isIntra(range) ? (state.quotes[it.id]?.prev ?? null) : null,
+    /* v4.12.62 · 'Ostium 실시간 오라클 (CFD) · 주기' — 이 종목 차트에는 '인베스팅닷컴' 문구가 남지 않는다 */
+    src: `${window.ML ? ML.t('Ostium 실시간 오라클 (CFD)') : 'Ostium 실시간 오라클 (CFD)'} · ${tfLabel(range)}`,
+    unitMs, bucketMode: 'upbit', qsrc: 'ost',
+  };
+}
+
 async function chartData(it, range, force) {
   const sessOn = it.id === 'kospi200f' && isIntra(range);
   const key = `${it.id}|${range}` + (it.cat === 'coin' && CH.coinCur === 'USDT' ? '|USDT' : '') + (sessOn ? '|' + futSessActive() : '');
@@ -8611,11 +8702,24 @@ async function chartData(it, range, force) {
     if (!out) out = await tryStep((s) => yahooCandles(it, range, s), 'Yahoo');
   } else if (it.src === 'inv') {
     /* v4.12.2 · 지수 선물 4종 차트 = 상단 시세와 같은 인베스팅 CFD OHLC.
-       다른 출처(CNBC·Yahoo)로 대체하면 위·아래 가격이 어긋나므로 대체하지 않는다 */
-    out = await tryStep((s) => invCandles(it, range, s), '인베스팅 차트');
+       v4.12.62 · esf·nqf·ymf 는 Ostium 실시간 시세가 살아 있으면 Ostium 오라클 봉이 1순위 — 현재가와 같은 출처라 간격 0.
+       Ostium 이 실패·빈 응답이면 아래에서 기존 인베스팅 차트로 조용히 넘어간다. rtyf(US 2000)는 Ostium 에 없어 늘 인베스팅. */
+    const qq = state.quotes[it.id];
+    const ostOn = !!OST_PAIR[it.id] && (!qq || !isNum(qq.p) || cfdOstium(qq));
+    if (ostOn) out = await tryStep((s) => ostiumCandles(it, range, s), 'Ostium 차트');
     if (!out) {
-      await new Promise((res) => setTimeout(res, 500));
       out = await tryStep((s) => invCandles(it, range, s), '인베스팅 차트');
+      if (!out) {
+        await new Promise((res) => setTimeout(res, 500));
+        out = await tryStep((s) => invCandles(it, range, s), '인베스팅 차트');
+      }
+      /* Ostium 시세인데 봉만 인베스팅으로 내려온 폴백 — 캡션이 정직하게 '인베스팅 봉 · 현재가 Ostium' 이 되도록 */
+      if (out && ostOn) {
+        out = Object.assign({}, out, {
+          qsrc: 'inv', fallback: true,
+          src: `${window.ML ? ML.t('인베스팅 봉') : '인베스팅 봉'} · ${tfLabel(range)}`,
+        });
+      }
     }
   } else if (it.src === 'cnbc' || it.src === 'gold') {
     out = await tryStep((s) => cnbcCandles(it, range, null, s), 'CNBC');
@@ -10081,10 +10185,22 @@ function updateChartLegend() {
 function syncChartFooter() {
   const src = $('#chartSrc'), rl = $('#chartRange');
   if (src) {
-    /* v4.12.10 · 인베스팅 CFD 차트 — 출처·기준 시각(초) 함께 표시 */
-    const cfd = CH.qsrc === 'inv' ? (CH.item && CH.item.cfd ? state.quotes[CH.item.id] : null) : null;
-    src.textContent = CH.src ? `${CH.src} · ${CH.candles.length}개${cfd ? ' · ' + cfdSrcTxt(cfd) : ''}` : '';
+    /* v4.12.62 · CFD 차트 캡션 — Ostium 봉이면 'Ostium 실시간 오라클 (CFD) · 주기 · N개 · HH:MM:SS'(인베스팅닷컴 없음).
+       Ostium 봉이 실패해 인베스팅 봉으로 내려온 경우에만 '인베스팅 봉 · 주기 · N개 · 현재가 Ostium'.
+       rtyf(US 2000)는 시세·봉이 같은 인베스팅이라 출처를 한 번만 쓰고 시각·실시간만 덧붙인다 */
+    const it = CH.item, q = it && it.cfd ? state.quotes[it.id] : null;
+    let txt = CH.src ? `${CH.src} · ${CH.candles.length}개` : '';
+    if (txt && q) {
+      const ts = isNum(q.ts) ? hmsKst(q.ts) : '–';
+      if (CH.qsrc === 'ost') txt += ` · ${ts}`;
+      else if (it.cfd && cfdOstium(q)) txt += ` · ${window.ML ? ML.t('현재가 Ostium') : '현재가 Ostium'} · ${ts}`;
+      else if (CH.qsrc === 'inv') txt += ' · ' + cfdTimeTxt(q);
+    }
+    src.textContent = txt;
   }
+  /* v4.12.62 · 차트 출처가 정해지면 상세 설명도 다시 맞춘다(Ostium 봉 / 인베스팅 폴백) */
+  const dd = $('#dDesc');
+  if (dd && CH.item && CH.item.cfd) { const dt = cfdDesc(CH.item, state.quotes[CH.item.id] || {}); if (dt) dd.textContent = dt; }
   if (rl && CH.candles.length) {
     const a = CH.candles[0].t, b = CH.candles[CH.candles.length - 1].t;
     const k = tfMeta(CH.range).kind;

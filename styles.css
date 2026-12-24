@@ -1074,7 +1074,7 @@ main{
 .d-nm{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .d-name{ overflow:hidden; }
 .d-name .badge{ flex:0 0 auto; }
-.d-desc{ margin:3px 0 0; font-size:11.5px; color:var(--tx-3); line-height:1.45; }
+.d-desc{ margin:3px 0 0; font-size:11.5px; color:var(--tx-3); line-height:1.45; text-wrap:balance; }   /* v4.12.62 · 긴 설명이 줄 끝 한 글자('요')로 떨어지는 고아줄 방지 */
 /* 크로스헤어 정보 카드 — 차트를 최소한만 가리는 반투명 카드 */
 .chart-tip{
   position:absolute; z-index:4; min-width:104px; max-width:158px;

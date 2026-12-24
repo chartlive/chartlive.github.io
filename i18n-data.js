@@ -1060,6 +1060,15 @@ window.ML_I18N_DATA = {
     ['Ostium 실시간 오라클 · CFD 기준', 'Ostium live oracle · CFD basis', 'Ostium 实时报价 · CFD基准', 'Ostium リアルタイム・CFD基準'],
     ['Ostium 실시간 CFD', 'Ostium live CFD', 'Ostium 实时 CFD', 'Ostium リアルタイム CFD'],
     ['미국 지수 선물추종 (CFD) 시세는 Ostium 실시간 오라클(현물지수 기반 CFD) 기준이고, 차트는 인베스팅닷컴 선물추종 (CFD) 봉이에요. CME 실물 선물(ES·NQ)과 값이 달라요.', 'US index futures-tracking (CFD) quotes come from the Ostium live oracle (derived from spot indices), and the chart uses Investing.com futures-tracking (CFD) candles. Values differ from CME futures (ES·NQ).', '美股指数期货追踪 (CFD)行情以 Ostium 实时报价（基于现货指数衍生）为准，图表为Investing.com CFD K线，与CME实物期货（ES·NQ）价格不同。', '米国指数CFDの相場はOstiumリアルタイム（現物指数ベース）基準で、チャートはInvesting.com CFDのローソク足です。CME先物（ES・NQ）とは値が異なります。'],
+    /* ── v4.12.62 · 미국 지수선물 차트까지 Ostium 봉으로 통일 · 인베스팅 혼기 제거 · 기업·재무 로딩 ── */
+    ['Ostium 실시간 오라클 (CFD)', 'Ostium live oracle (CFD)', 'Ostium 实时报价 (CFD)', 'Ostium リアルタイム (CFD)'],
+    ['인베스팅 봉', 'Investing.com candles', 'Investing.com K线', 'Investing.com ローソク足'],
+    ['현재가 Ostium', 'Price · Ostium', '现价 Ostium', '現在値 Ostium'],
+    ['시세·차트 모두 Ostium 기준 · CME 실물 선물과 달라요', 'Quotes and chart both from Ostium · differs from CME futures', '行情与图表均以 Ostium 为准 · 与CME实物期货不同', '相場・チャートともOstium基準・CME先物とは異なります'],
+    ['시세는 Ostium 실시간 오라클, 차트는 인베스팅 봉이에요', 'Quote from the Ostium live oracle, chart from Investing.com candles', '行情来自Ostium实时报价，图表为Investing.com K线', '相場はOstiumリアルタイム、チャートはInvesting.comのローソク足'],
+    ['미국 지수 선물추종 (CFD) 시세·차트 모두 Ostium 실시간 오라클(현물지수 기반 CFD) 기준이에요. CME 실물 선물(ES·NQ)과 값이 달라요.', 'US index futures-tracking (CFD) quotes and chart both use the Ostium live oracle (spot-index-based CFD). Values differ from CME futures (ES·NQ).', '美股指数期货追踪 (CFD)行情与图表均以 Ostium 实时报价（基于现货指数衍生）为准，与CME实物期货（ES·NQ）价格不同。', '米国指数CFDの相場・チャートともOstiumリアルタイム（現物指数ベース）基準です。CME先物（ES・NQ）とは値が異なります。'],
+    ['기업 개요·재무 불러오는 중…', 'Loading company profile and financials…', '正在加载公司概要与财务…', '企業概要・財務を読み込み中…'],
+    ['실적 요약 불러오는 중…', 'Loading earnings summary…', '正在加载业绩摘要…', '業績サマリーを読み込み中…'],
     ['크립토 공포·탐욕은 alternative.me, VIX는 CBOE·CNBC 기준이에요(미국 정규장 중엔 실시간, 마감 중엔 전일 종가).', 'Crypto Fear & Greed comes from alternative.me, and VIX from CBOE·CNBC (live during the US session, previous close when closed).', '加密恐惧与贪婪来自alternative.me，VIX以CBOE·CNBC为准（美股交易时段实时，休市为前收盘）。', '暗号資産の恐怖・強欲指数はalternative.me、VIXはCBOE·CNBC基準です（米国取引時間中はリアルタイム、閉場中は前日終値）。'],
     /* ── v4.12.17 · 코스피·코스닥 거래대금 (KRX / NXT / 통합) ── */
     ['통합', 'Total', '合计', '合計'],
