@@ -297,7 +297,11 @@ async def make_ctx(b, w, h, dsf=1):
 def attach_errs(pg):
     errs, bad4 = [], []
     pg.on("pageerror", lambda e: errs.append(str(e)[:180]))
-    pg.on("response", lambda r: bad4.append((r.status, r.url[:110])) if r.status >= 400 else None)
+    # 4xx는 자사 응답만 센다 — 업비트·바이낸스 등 외부 API 의 429(유량 제한)는 이번 변경과 무관
+    def _on_resp(r):
+        if r.status >= 400 and ("marketlive.kr" in r.url or "chartlive-proxy" in r.url or "127.0.0.1" in r.url or "github.io" in r.url):
+            bad4.append((r.status, r.url[:110]))
+    pg.on("response", _on_resp)
     return errs, bad4
 
 
