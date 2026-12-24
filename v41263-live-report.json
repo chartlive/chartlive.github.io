@@ -1,0 +1,219 @@
+{
+ "tag": "live",
+ "pass": [
+  "[3] index.html 라이브 — ?v=4.12.63 · verLine v4.12.63 · 4.12.62 0",
+  "[3] app.js·i18n-data.js·ml_stock_brief.js·styles.css·v480_widgets.js·ml_rt_client.js·ml_xmas.js (?v=4.12.63) 라이브 200",
+  "[3] 라이브 sw.js(캐시버스트) ml-v4.12.63b · SHELL ./app.js?v=4.12.63",
+  "[3] SSE — mode sse · alive · Relay v2 uslive 구독(url ch=...us,uslive)",
+  "[3] uslive 프레임 수신(1초틱) · us 프레임 수신 · fresh.us/fresh.uslive",
+  "[3] CF 요청/분 — 2.0건/분 (<= 4건/분) · CNBC 프록시 직접 폴링 0건(fastTick 스킵)",
+  "[3] 상단 리본 — '🔧 이용자 증가로 실시간 서버 교체 중 · 잠시 불안정할 수 있어요' 그대로",
+  "[3] 삼성전자 — 제목 '🤖 종목 AI 분석' + 부제 '점수 없이 핵심 사실만 · 한눈에 요약'",
+  "[3] 삼성전자 — '왜 움직였나' 0 (상세 시트·AI 카드·요소) · stockShort 캡처 버튼 0",
+  "[3] 삼성전자 — 📉 공매도 현황이 종목 AI 분석 안에(당일 비중·거래량·대금 · 평단 vs 현재가 · 10일 평균 · 전일 대비 %p · 미니 막대) · KIS 0",
+  "[3] 삼성전자 — '제습기' 소형 테마 0 · 빈 '주의할 점' 제목 없음(위험 0이면 머리글 0) · 요약 복사/이미지 공유 버튼",
+  "[3] 스크린샷 v41263-live-samsung-ai.png · v41263-live-samsung-short.png 저장",
+  "[3] 삼성전자 공유 이미지 — 1080×1350 PNG 저장 · 모달 제목 '종목 AI 분석 공유 카드'",
+  "[3] NVDA 프리마켓 — 실제 확장시간 가격(uslive/ExtendedMktQuote) · 등락률 기준 = 직전 정규장 종가(top.last)",
+  "[3] 스크린샷 v41263-live-nvda-premarket.png 저장",
+  "[3] 선물 탭 푸터 — Ostium 실시간(US 500·US TECH 100·US 30) / US 2000 인베스팅 CFD · 옛 '인베스팅 기준' 0",
+  "[3] rtyf(US 2000) 부제 — 'US 2000 · 인베스팅 CFD · 시각 · 지연' · '선물추종·CFD'/'인베스팅닷컴 선물추종' 중복 0 · 제목 '러셀2000 선물추종'",
+  "[3] 원자재 탭 푸터 — '금·은 현물은 CNBC(XAU=·XAG=) 기준' · gold-api 기준 문구 0",
+  "[3] AI 증시비서 답변 — copyBtn 원문 키 0 · 복사 버튼 '📋 복사'",
+  "[3] 스크린샷 v41263-live-ai-assistant.png 저장",
+  "[3] JS 예외 0 · 자사 4xx 0",
+  "[3] 12/25 휴장 가드(시계 모의) — 국장·국내선물 '휴장' · 상태 필 '휴장' · krStockOpen false · 12/25·12/31·1/1 달력"
+ ],
+ "fail": [],
+ "notes": [
+  "live 60s CF = 2건 → 2.0건/분 · CNBC proxy 0건 · dist={'/kis/hkfront': 1, '/coin/tickers': 1}"
+ ],
+ "ts": 1798116344,
+ "rt0": {
+  "v": "1.1.0",
+  "mode": "sse",
+  "alive": true,
+  "uslive": true,
+  "ch": [
+   "futures",
+   "inv",
+   "kr_stk",
+   "kr_idx",
+   "heat_kr",
+   "heat_us",
+   "us",
+   "uslive"
+  ],
+  "url": "https://rt.marketlive.kr/stream?ch=futures,inv,kr_stk,kr_idx,heat_kr,heat_us,us,uslive",
+  "fresh": {
+   "futures": true,
+   "inv": true,
+   "kr_stk": true,
+   "kr_idx": true,
+   "heat_kr": true,
+   "heat_us": true,
+   "us": true,
+   "uslive": true
+  },
+  "lastChAgeMs": {
+   "futures": 3507,
+   "inv": 440,
+   "kr_stk": 4506,
+   "kr_idx": 4421,
+   "heat_kr": 4420,
+   "heat_us": 4420,
+   "us": 4332,
+   "uslive": 743
+  }
+ },
+ "rt1": {
+  "byCh": {
+   "futures": 2,
+   "inv": 11,
+   "kr_stk": 1,
+   "kr_idx": 1,
+   "heat_kr": 1,
+   "heat_us": 1,
+   "us": 2,
+   "uslive": 14
+  },
+  "fresh": {
+   "futures": true,
+   "inv": true,
+   "kr_stk": true,
+   "kr_idx": true,
+   "heat_kr": true,
+   "heat_us": true,
+   "us": true,
+   "uslive": true
+  }
+ },
+ "cf_60s": {
+  "requests": 2,
+  "per_min": 2.0,
+  "dist": {
+   "/kis/hkfront": 1,
+   "/coin/tickers": 1
+  },
+  "cnbc_proxy": 0
+ },
+ "samsung": {
+  "version": "1.1.0",
+  "title": "🤖\n종목 AI 분석\n점수 없이 핵심 사실만 · 한눈에 요약",
+  "sheetWhy": 0,
+  "cardWhy": 0,
+  "mlbrWhyEls": 0,
+  "stockShortBtns": 0,
+  "dShortCapBtn": 0,
+  "shortText": "📉\n공매도 현황\n한국거래소(KRX) · 공매도 거래 기준\n당일 공매도 비중\n0.75%\n거래량 대비\n공매도 거래량\n9.1만주\n전체 1,222.3만주\n공매도 거래대금\n168억원\n12.24 기준\n공매도 평단 183,789원\n현재가 대비 +0.06%\n공매도 손실 구간\n전일 2.09% → 0.75% (-1.34%p) · 10일 평균(1.48%) 하회\n2.65\n12.11\n0.32\n12.14\n1.25\n12.15\n1.34\n12.16\n0.27\n12.17\n2.98\n12.18\n1.90\n12.21\n1.23\n12.22\n2.09\n12.23\n0.75\n12.24\n\n한국거래소(KRX) · 공매도 거래 기준 · 비중 = 공매도 체결수량 ÷ 거래량 · 장중 수치는 잠정치예요",
+  "bars": 10,
+  "riskH": [
+   "긍정 근거 4"
+  ],
+  "riskItems": 0,
+  "prosItems": 4,
+  "briefText": "🤖\n종목 AI 분석\n점수 없이 핵심 사실만 · 한눈에 요약\n국장\n삼성전자\n005930\n2026.12.24 21:45 KST\n183,900원\n▲ +1.71%\n네이버\n🏢\n뭐 하는 회사 · 밸류\n기업·재무 자세히 ›\n동사는 1969년 설립된 글로벌 전자 기업으로, DX 부문과 DS 부문 산하에 여러 해외 지역 총괄과 SDC, Harman 등 309개 종속기업으로 구성되어 있음.\n사업 부문은 TV, 냉장고, 스마트폰의 DX, DRAM, NAND Flash의 DS, ",
+  "hasKIS": false,
+  "hasJeseupgi": false,
+  "hasKRX": true,
+  "shareBtn": "🖼️ 이미지 공유",
+  "copyBtn": "📋 요약 복사",
+  "docW": 390
+ },
+ "share_size": 1045800,
+ "nvda": {
+  "app": {
+   "p": 140.155,
+   "c": -0.6550000000000011,
+   "pc": -0.46516582629074765,
+   "prev": 140.81,
+   "mst": "PRE_MKT",
+   "ext": 1,
+   "extP": 140.16,
+   "hl": 1,
+   "ts": 1798116321138,
+   "src": "CNBC",
+   "px": "$140.16 | 달러 | 프리마켓 | ▼ 0.66 | -0.47% | 프리마켓",
+   "stat": "전일 종가 | $140.81 | 전일 대비 | -$0.66 | 고가 | – | 저가 | – | 거래량 | 1.78억 | 52주 최고 | $243.37 | 52주 최저 | $118.25 | 출처 | CNBC | 갱신 | 12/24 21:45"
+  },
+  "relay": {
+   "top": {
+    "symbol": "NVDA",
+    "code": 0,
+    "last": "140.81",
+    "change": "+5.88",
+    "change_pct": "+4.36%",
+    "previous_day_closing": "140.81",
+    "open": "0.00",
+    "high": "0.00",
+    "low": "0.00",
+    "volume": "178,458,173",
+    "curmktstatus": "PRE_MKT",
+    "last_time": "2026-12-23",
+    "realTime": "true",
+    "name": "Nvidia Corp",
+    "onAirName": "Nvidia Corp",
+    "exchange": "NASDAQ",
+    "pe": "15.13",
+    "dividendyield": "0.71%",
+    "mktcapView": "3.379T",
+    "yrhiprice": "243.37",
+    "yrloprice": "118.25",
+    "ExtendedMktQuote": {
+     "last": "140.16",
+     "last_time": "2026-12-24T07:45:11.255-0500",
+     "last_timedate": "7:45 AM EST",
+     "change": "-0.65",
+     "change_pct": "-0.46%",
+     "changetype": "DOWN",
+     "type": "PRE_MKT",
+     "volume": "4,907,762"
+    }
+   },
+   "hl": {
+    "sym": "NVDA",
+    "mid": 140.155,
+    "mark": 140.19,
+    "oracle": 140.15,
+    "ts": 1798116321138
+   }
+  }
+ },
+ "rtyf": {
+  "sub": "US 2000 · 인베스팅 CFD · 21:38:49 · 지연 6분",
+  "nm": "러셀2000 선물추종"
+ },
+ "ai": {
+  "btn": "📋 복사",
+  "foot": "네이버 · AI\n📋 복사\n📊 안랩 상세 차트 →",
+  "raw": 0
+ },
+ "holiday": {
+  "kr": {
+   "on": false,
+   "label": "휴장",
+   "cls": "closed"
+  },
+  "krx": {
+   "on": false,
+   "label": "휴장",
+   "cls": "closed"
+  },
+  "kospi": {
+   "on": false,
+   "label": "휴장",
+   "cls": "closed"
+  },
+  "status": "LIVE · 휴장",
+  "sess": "휴장",
+  "krOpen": false,
+  "days": {
+   "kr25": true,
+   "kr31": true,
+   "kr0101": true,
+   "us25": true,
+   "us31": false,
+   "us0101": true
+  }
+ }
+}

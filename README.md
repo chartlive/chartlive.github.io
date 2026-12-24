@@ -76,6 +76,38 @@
 ![v4.12.42 라이브 — 🎅 홈 AI 증시비서 산타룩 루나 (키잉 알파구멍 수정본 · 가슴·퍼 껌뻑임 0 · 390×844)](screenshots/v41242-live-home-santa.png)
 ![v4.12.42 로컬 — 업비트·바이낸스·워커·WS 전부 차단(강제 429) 모의: DEMO 0 · '시세 재연결 중' 오버레이 · 가짜 손익 보호](screenshots/v41242-local-coin-reconnect.png)
 
+## v4.12.63 🤖 종목 AI 분석 통일(왜 움직였나 삭제 · 공매도 현황 내장 · 빈 주의할 점 숨김) + 전수검사 P0 + Relay v2 직결 (2026-12-24 · 워커 v1.10.15 유지 · sw ml-v4.12.63b)
+
+![v4.12.63 라이브 — 삼성전자 상세 '🤖 종목 AI 분석' (점수 없이 핵심 사실만 · 한눈에 요약) · 왜 움직였나 0 (390×844)](screenshots/v41263-live-samsung-ai.png)
+![v4.12.63 라이브 — 📉 공매도 현황이 종목 AI 분석 안에 통합: 당일 비중 0.75% · 거래량 9.1만주 · 대금 168억원 · 평단 183,789원 vs 현재가 +0.06% (손실 구간) · 전일 2.09% → 0.75% (-1.34%p) · 10일 평균(1.48%) 하회 · 10거래일 막대](screenshots/v41263-live-samsung-short.png)
+![v4.12.63 라이브 — 삼성전자 공유 이미지(1080×1350): 제목 '삼성전자 (005930) 183,900원 ▲ +1.71%' · 공매도 현황 내장 · 빈 '주의할 점' 0 · '제습기' 테마 0](screenshots/v41263-live-samsung-share.png)
+![v4.12.63 라이브 — NVDA 프리마켓 실제 확장시간 가격 $140.16 ▼ -0.66 -0.47% (ExtendedMktQuote + uslive 1초 · 기준 = 직전 정규장 종가 140.81)](screenshots/v41263-live-nvda-premarket.png)
+![v4.12.63 라이브 — AI 증시비서 답변 복사 버튼 '📋 복사' (copyBtn 원문 키 0)](screenshots/v41263-live-ai-assistant.png)
+![v4.12.63 라이브 — 선물 탭 푸터: US 500·US TECH 100·US 30은 Ostium 실시간, US 2000은 인베스팅닷컴 CFD 기준](screenshots/v41263-live-futures-footer.png)
+![v4.12.63 라이브 — rtyf(US 2000) 부제 'US 2000 · 인베스팅 CFD · 21:38:49 · 지연 6분' (중복 없음)](screenshots/v41263-live-rtyf-sub.png)
+![v4.12.63 라이브 — 12/25 성탄절 휴장 가드(시계 모의): 상단 상태 필 'LIVE · 휴장' · 국장·국내선물 '휴장'](screenshots/v41263-live-holiday.png)
+
+- **① 🤖 종목 AI 분석 통일(사용자 #115183/#115195/#115206/#115218/#115226/#115229)**
+  - **이름 복구**: `ml_stock_brief.js` v1.1.0 — 카드 머리 `🤖 종목 AI 분석` + 부제 `점수 없이 핵심 사실만 · 한눈에 요약`(상세 카드·1080×1350 공유 이미지 동일). 요약 복사문도 `🤖 {종목} ({코드}) 종목 AI 분석`으로.
+  - **'왜 움직였나' 완전 제거**: `mountSheetModules`에서 `MLWhyMoved.renderCard` 마운트 삭제 · `ml_stock_brief.js`의 카드 버튼(`mlbr-why`)·요약문·공유 캔버스 박스 모두 제거 · `ml_why_moved.js`는 호환용으로만 남김(호출 0 · CF 라우트 유지) · `ml_xmas.js` v1.2.2 리본 안내 모달의 기능 목록에서도 제거(상단 리본 문구는 그대로).
+  - **빈 '주의할 점' 숨김 · 소형 테마 필터**: 화면 카드와 공유 캔버스 모두 `긍정 근거`/`주의할 점`은 내용이 있을 때만 제목을 그린다. 테마는 **상위 1~15위이면서 종목 수 10개 이상**만 표시(`THEME_TOP_RANK=15 · THEME_MIN_TOTAL=10`) → 삼성전자의 `제습기`(8종목·27위)·`뉴로모픽 반도체`(7종목)·`NFT` 등 0.
+  - **📉 공매도 현황 내장**: `shortOf()`가 최근 10거래일(최신순)에서 당일 비중·거래량·전체 거래량·거래대금·평단(avg)·전일 비중·10일 평균·증감(%p)을 계산 → **화면 카드(`data-mlbr-sec="short"`)와 공유 이미지에 함께 렌더**. `공매도 평단 183,789원 · 현재가 대비 +0.06% · 공매도 손실 구간`(현재가 ≥ 평단이면 손실/미만이면 이익), `전일 2.09% → 0.75% (-1.34%p) · 10일 평균(1.48%) 하회`, 최근 10거래일 미니 막대(값·날짜), 출처 `한국거래소(KRX) · 공매도 거래 기준`(KIS 표기 0). 공유 이미지 제목은 `삼성전자 (005930)` + `183,900원 ▲ +1.71%`, 지표 상자 `당일 공매도 비중 / 공매도 거래량(전체 1,222.3만주) / 공매도 거래대금(12.24 기준)`.
+  - **상세 시트 `#dShortSec`**: 표·미니 차트는 유지하되 **`data-trcap="stockShort"` 📷 캡처 버튼 삭제**(별도 캡처 0) · 문구 `한국거래소(KRX) · 공매도 거래 기준` · 공매도 캡처 카드 자막도 KRX 표기.
+  - **버튼**: `📋 요약 복사` · `🖼️ 이미지 공유`(깔끔하게) · 모달 제목 `종목 AI 분석 공유 카드`.
+- **② 전수검사 P0 수정(`downloads/marketlive_oracle_full_audit_2026-12-24.md`)**
+  - **copyBtn 원문 키 제거**: `v480_widgets.js` `L.copyBtn = ['복사','Copy','复制','コピー']` 추가 + `T('copyBtn')`가 키를 그대로 돌려주면 `T('복사')`로 폴백 → AI 증시비서 답변 `📋 복사`(원문 키 0).
+  - **옛 푸터 정리**: 선물 탭 `…미국 지수 선물추종(CFD) US 500·US TECH 100·US 30은 Ostium 실시간, US 2000은 인베스팅닷컴 CFD 기준이에요.` · 원자재 탭 `…금·은 현물은 CNBC(XAU=·XAG=) 기준이에요.` · `rtyf` 부제 `US 2000 · 인베스팅 CFD · 시각 · 지연 N분`(`cfdSubSrcTxt` · 중복 0).
+  - **KR/US 휴장일 가드**: `KR_HOLIDAYS = 2026-12-25 · 2026-12-31 · 2027-01-01`, `US_HOLIDAYS = 2026-12-25 · 2027-01-01` — `marketState(KR/KRX/US)` · `futOpenNow`(CME) · `krStockOpen` · `krStatusSession` · `usExtBadge` · `nxtLive`에 반영 → 12/25 10:00 KST 모의 시 국장·국내선물 `휴장`, 상태 필 `LIVE · 휴장`.
+  - **fastTick CNBC 중복 폴링 차단**: `rtOk('us')`가 참이면(SSE `us` 139심볼이 신선) CF 프록시 CNBC 직접 폴링을 건너뛴다(끊기면 즉시 기존 폴링 폴백). 라이브 60초 CF **2.0건/분** · CNBC 프록시 **0건**.
+- **③ Oracle Relay v2 직결(`work_oracle_relay/RELAY_V2_SCHEMA.md` · v2.0.0 라이브)**
+  - **`us` ExtendedMktQuote**: `applyCnbcList`가 `curmktstatus` `PRE_MKT/AFTER_MKT`이고 `ExtendedMktQuote.last>0`이면 그 가격을 현재가로, **등락 기준은 직전 정규장 종가(top-level `last`)**로 계산(`prevOut=regClose`, `ext=1`). ⚠️ `last − change`는 그 전전 거래일 종가이고 `previous_day_closing`은 종종 `last`와 같아 둘 다 쓰지 않는다 — NVDA top 140.81(변화 +5.88) · ext 140.43 → **140.43 ▼ -0.27%**(CNBC `ext.change_pct`와 일치). 프리마켓 high/low(0.00)는 지어내지 않고 `–`.
+  - **`uslive`(Hyperliquid HIP-3 xyz 28종목 ≈1.05초)**: `ml_rt_client.js` v1.1.0이 `/snapshot?ch=uslive`로 채널 지원을 먼저 확인하고(구 릴레이면 기존 7채널로 자동 폴백) `us,uslive`를 구독. `rtApplyUsLive` → `overlayUsLive`가 8초 안 신선한 `mid`를 덮고 **등락률은 CNBC 공식 전일가(`q.prev`)** 대비로만 계산. PRE/AFTER면 `q.prev = top.last`(직전 정규장 종가), REG_MKT면 `top.last − top.change`(전전 거래일 종가). `STALE.uslive=8000` · `CONFIRM_CH`에 `us` 추가.
+  - 실측 라이브 NVDA: top 140.81 / ext 140.16 / uslive 140.155 → 앱 `$140.16 ▼ -0.66 -0.47%` + `프리마켓` 배지.
+- **④ 패치노트 v4.12.63(4개국어 중첩 it 배열 · 금지어 0) · i18n 새 문구 16종 4개국어.**
+- **버전** — 사이트 **v4.12.63 / v4.12.63b**(`index.html ?v=4.12.63` · `ml_stock_brief.js?v=4.12.63b` · `sw.js ml-v4.12.63b` · `app.js` VERSION v4.12.63 · `v480 VERSION/ASSET_V/NOTICE_LATEST 4.12.63` · `ml_rt_client.js` v1.1.0 · `ml_xmas.js` v1.2.2 · `ml_stock_brief.js` v1.1.0 · `verLine v4.12.63`) · 워커 **v1.10.15 유지**(`worker/` 무변경) · 새 JS 파일 없음(CF no-script 라우트 58 그대로).
+- **검증** — 정적 **16/16 PASS** + CF 라우트 58(`tests/verify_v41263.py`) · 라이브 **22/22 PASS**(FAIL 0): SSE `mode sse` · Relay v2 `uslive` 구독·프레임(14/6초) · CF **2.0건/분** · CNBC 프록시 0건 · JS 예외 0 · 자사 4xx 0 · 삼성전자 제목 `종목 AI 분석` · `왜 움직였나` 0 · stockShort 캡처 0 · 공매도 현황 내장(0.75% · 9.1만주 · 168억원 · 평단 183,789원 +0.06% 손실 구간 · 전일 2.09% → 0.75% -1.34%p · 10일 평균 1.48% 하회 · 막대 10) · 빈 `주의할 점` 0 · `제습기` 0 · 공유 PNG 1080×1350 · NVDA 프리마켓 `140.16 ▼ -0.47%`(prev 140.81) · AI 답변 `📋 복사` · 선물/원자재 푸터 · rtyf 부제 · 12/25 휴장 모의 `LIVE · 휴장`. 리포트 `v41263-live-report.json` · `v41263-local-report.json`.
+- **알아둘 점** — ① `fx_live`(Ostium FX·금·은 9종) 채널은 이번에 구독하지 않았다: 금·은(XAU=·XAG=)·FX는 이미 CNBC 1초 피드이고 Ostium과 0.03~0.05% 차이라, 숫자를 조용히 바꾸지 않기 위해(감사 §1.7) 기존 CNBC를 유지. ② 12/25 휴장 가드는 앱 내장 목록(2026-12-25·12-31·2027-01-01)이며 이후 연도 휴장일은 목록에 추가. ③ `ml_xmas.js`는 안내 모달 목록만 바꿨고 상단 리본 문구는 그대로.
+
 ## v4.12.62 📈 미국 지수선물 차트를 Ostium 실시간 봉으로 통일(인베스팅 혼기 제거 · 현재가↔봉 간격 0) + 상세 제목/설명 교정 + 기업·재무 '불러오는 중' (2026-12-24 · 워커 v1.10.15 유지 · sw ml-v4.12.62)
 
 ![v4.12.62 라이브 — 나스닥100 1분봉 — Ostium 실시간 오라클 (CFD) · 1분 · 현재가 점선↔마지막 봉 간격 0pt (390×844)](screenshots/v41262-live-nqf-1m.png)
