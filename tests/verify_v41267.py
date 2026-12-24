@@ -64,10 +64,10 @@ def static_checks():
     idx = read("index.html"); sw = read("sw.js"); app = read("app.js")
     v4 = read("v480_widgets.js"); rt = read("ml_rt_client.js"); st = read("styles.css"); w4c = read("v480_widgets.css")
     lr = read("luna_routine.js"); i18 = read("i18n-data.js"); pt = read("ml_paper_trade.js"); nr = read("v486_news_rank.js")
-    check("[1] index.html ?v=4.12.67b 전면 · 4.12.66 잔존 0 · verLine v4.12.67b",
-          "?v=4.12.67b" in idx and "4.12.66" not in idx and 'id="verLine">v4.12.67b<' in idx, idx.count("?v=4.12.67b"))
-    check("[1] sw.js ml-v4.12.67b · SHELL ?v=4.12.67b", "ml-v4.12.67b" in sw and "./app.js?v=4.12.67b" in sw and "./luna_routine.js?v=4.12.67b" in sw)
-    check("[1] app.js VERSION v4.12.67b", "const VERSION = 'v4.12.67b';" in app)
+    check("[1] index.html ?v=4.12.67c 전면 · 4.12.66 잔존 0 · verLine v4.12.67c",
+          "?v=4.12.67c" in idx and "4.12.66" not in idx and 'id="verLine">v4.12.67c<' in idx, idx.count("?v=4.12.67c"))
+    check("[1] sw.js ml-v4.12.67c · SHELL ?v=4.12.67c", "ml-v4.12.67c" in sw and "./app.js?v=4.12.67c" in sw and "./luna_routine.js?v=4.12.67c" in sw)
+    check("[1] app.js VERSION v4.12.67c", "const VERSION = 'v4.12.67c';" in app)
     check("[1] 🧍 360° 루나 — 12/25부터 즉시 정장(lunaOutfitKind md<=1224) + 루틴 fallback suit",
           "md >= 1201 && md <= 1224" in v4 and "currentOutfit() { try { return outfitFn ? outfitFn() : 'suit'" in lr)
     check("[1] 정장 루나 머리 위 이름표 (lunaHeadTop = 2.62)", "lunaSuitNow ? 2.62" in v4)
@@ -317,11 +317,11 @@ async def en_suite(browser, url):
 
 async def run(args):
     static_checks()
-    url = SITE + "/?v=4.12.67b&qa=" + str(int(time.time())) if args.live else "http://127.0.0.1:8996/index.html?qa=" + str(int(time.time()))
+    url = SITE + "/?v=4.12.67c&qa=" + str(int(time.time())) if args.live else "http://127.0.0.1:8996/index.html?qa=" + str(int(time.time()))
     if args.live:
-        st, body = http_get(SITE + "/app.js?v=4.12.67b")
-        st3, html = http_get(SITE + "/?v=4.12.67b")
-        check("[LIVE] HTML · app.js v4.12.67b · self-applied", st == 200 and "const VERSION = 'v4.12.67b'" in body and "app.js?v=4.12.67b" in html)
+        st, body = http_get(SITE + "/app.js?v=4.12.67c")
+        st3, html = http_get(SITE + "/?v=4.12.67c")
+        check("[LIVE] HTML · app.js v4.12.67c · self-applied", st == 200 and "const VERSION = 'v4.12.67c'" in body and "app.js?v=4.12.67c" in html)
         # SSE 15초 바이트 실측(무필터 vs ?codes=)
         CH_ALL = "futures,inv,kr_stk,kr_idx,heat_kr,heat_us,us,uslive,fx_live,fx_krw,kw_us,coin"
         codes = "kr:005930;us:.IXIC,NVDA,.SPX,.NDX,.VIX,.DJI,.SOX,.RUT,.N225,.HSI,.GDAXI,.FTSE;kw:NVDA;heat:005930,NVDA;kr_idx:KOSPI,KOSDAQ;futures:KOSPI200;inv:US500,USTECH100;fx_krw:KRW=,XAU=,US10Y;fx_live:XAU=;coin:BTC,ETH"
