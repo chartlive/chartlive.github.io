@@ -111,9 +111,9 @@ def static_checks():
           and idx.index("ml_stock_brief.js?v=4.12.59") < idx.index("app.js?v=4.12.59")
           and 'id="pfSec"' in idx and 'id="mlpfSlot"' in idx and 'id="hTrendTitle"' in idx)
     check("sw.js ml-v4.12.59 · SHELL 모듈 4종 + logo-santa-2026.webp + ?v=4.12.59",
-          "const VERSION = 'ml-v4.12.59'" in sw and all(x in sw for x in
+          "const VERSION = 'ml-v4.12.59" in sw and all(x in sw for x in
               ("./ml_why_moved.js?v=4.12.59", "./ml_company_info.js?v=4.12.59", "./ml_portfolio.js?v=4.12.59",
-               "./ml_stock_brief.js?v=4.12.59", "./assets/logo-santa-2026.webp?v=4.12.59", "./app.js?v=4.12.59")))
+               "./ml_stock_brief.js?v=4.12.59", "./assets/logo-santa-2026.webp?v=4.12.59", "./app.js?v=4.12.59", "./ml_xmas.js?v=4.12.59")))
     check("app.js VERSION v4.12.59 · NEWS_AUTO 180000 · 3분 자동 갱신 · 초 카운터/60초 문구 제거",
           "const VERSION = 'v4.12.59'" in app and "const NEWS_AUTO = 180000;" in app
           and "3분 자동 갱신 · <b>" in app and "60초마다 자동 갱신" not in app and "초 전`" not in app)
@@ -130,9 +130,11 @@ def static_checks():
           all(x in app for x in ("function mlWhyCtx()", "function mlPortfolioSync()", "function mountSheetModules(", "async function mountStockBrief(",
                                   '<div class="aicard" id="aiCard"><div id="mlBriefSlot"></div></div>', '<div id="dCompany"></div>',
                                   "function mlFlowRowsEok(", "MLWhyMoved.decorate(el, mlWhyCtx)")))
-    check("ml_xmas.js v1.2.0 — 리본 '이용자 증가로 더 빠른 실시간 서버 개통 완료!' · 닫기 키 srv2 · 로고 교체 · 안내 모달 · '2초' 없음 · 옛 모자 SVG 제거",
-          "var VERSION = '1.2.0'" in xm and "이용자 증가로 더 빠른 실시간 서버 개통 완료!" in xm
-          and "mlx.ribbonDismissed.srv2" in xm and "logo-santa-2026.webp?v=4.12.59" in xm
+    check("ml_xmas.js v1.2.1 — 리본 '🔧 이용자 증가로 실시간 서버 교체 중 · 잠시 불안정할 수 있어요'(이전 문구 그대로) · '개통'·'검수'·'완료' 없음 · 닫기 키 srv3 · 모달 '실시간 서버 교체 진행 중 · 잠시 불안정할 수 있어요' · 로고 교체 · '2초' 없음 · 옛 모자 SVG 제거",
+          "var VERSION = '1.2.1'" in xm and "이용자 증가로 실시간 서버 교체 중 · 잠시 불안정할 수 있어요" in xm
+          and "실시간 서버 교체 진행 중 · 잠시 불안정할 수 있어요" in xm
+          and "개통" not in xm and "검수" not in xm and "완료" not in xm
+          and "mlx.ribbonDismissed.srv3" in xm and "logo-santa-2026.webp?v=4.12.59" in xm
           and "function openNotice()" in xm and "2초" not in xm and "HAT_SVG" not in xm and "mlxHatSway" not in xm)
     check("ml_portfolio.js — 공유 카드 박스 라벨 중복 접두 제거 (최대 비중/최고 수익률 접두 없이 값만)",
           "lines.facts.push(topIt.entry.name + ' ' + topIt.sharePct.toFixed(1) + '%')" in pf
@@ -144,7 +146,9 @@ def static_checks():
     check("v480_widgets.js 4.12.59 — __MLWM_THEMES · rkNoteClosed · 패치노트 v4.12.59(2초 없음)",
           "const VERSION = '4.12.59'" in v4 and "window.__MLWM_THEMES = thAll;" in v4 and "rkNoteClosed" in v4
           and "const NOTICE_LATEST = '4.12.59'" in v4 and '{"ver": "v4.12.59"' in v4
-          and "2초" not in v4[v4.index('{"ver": "v4.12.59"'):v4.index('{"ver": "v4.12.58"')])
+          and "2초" not in v4[v4.index('{"ver": "v4.12.59"'):v4.index('{"ver": "v4.12.58"')]
+          and "개통" not in v4[v4.index('{"ver": "v4.12.59"'):v4.index('{"ver": "v4.12.58"')]
+          and "검수" not in v4[v4.index('{"ver": "v4.12.59"'):v4.index('{"ver": "v4.12.58"')])
     check("worker v1.10.15 — /company/:mkt/:code · Edge 6h cachedJSON · US 리우터스 코드 해석 · KV 쓰기 0 · health site 4.12.59",
           "v1.10.15" in wk and "async function companyBundle(" in wk and "p.startsWith('/company/')" in wk
           and "company_v1_" in wk and "6 * 3600 * 1000" in wk and "reutersCode" in wk
@@ -256,8 +260,9 @@ async def live_checks():
               {"status": home["status"], "dot": home["dotCls"]})
         check("[live] 산타 모자 맞춤 로고 — brand img src=assets/logo-santa-2026.webp · 192 로드 · 옛 .mlx-hat 없음",
               "logo-santa-2026.webp" in home["logo"] and home["logoW"] == 192 and home["logoOk"] and home["oldHat"] is False, home["logo"])
-        check("[live] 상단 리본 — '⚡ 이용자 증가로 더 빠른 실시간 서버 개통 완료!' · ❄️/🎵 2버튼 + ✕ 유지 · '2초' 없음",
-              "이용자 증가로 더 빠른 실시간 서버 개통 완료!" in home["ribbon"] and "⚡" in home["ribbon"]
+        check("[live] 상단 리본 — '🔧 이용자 증가로 실시간 서버 교체 중 · 잠시 불안정할 수 있어요' · '완료'·'검수'·'개통' 없음 · ❄️/🎵 2버튼 + ✕ 유지 · '2초' 없음",
+              "이용자 증가로 실시간 서버 교체 중 · 잠시 불안정할 수 있어요" in home["ribbon"] and "🔧" in home["ribbon"]
+              and "완료" not in home["ribbon"] and "검수" not in home["ribbon"] and "개통" not in home["ribbon"]
               and home["dockBtns"] == 2 and home["hasX"] and "2초" not in home["ribbon"], home["ribbon"])
         # 헤더 겹침/넘침 (320/360/390/430)
         ovf = {}
@@ -279,9 +284,11 @@ async def live_checks():
         await pg.wait_for_timeout(600)
         modal = await pg.evaluate("""() => { const m=document.getElementById('mlx-notice'); if (!m) return null; const r=m.getBoundingClientRect(); return { text: m.innerText.replace(/\\n/g,' | '), visible: r.width > 0 && r.height > 0 && getComputedStyle(m).display !== 'none' }; }""")
         mtxt = (modal or {}).get("text", "")
-        check("[live] 리본 클릭 → 개통 안내 모달 — 새 기능 5개 요약 · 금지어('2초'·'대니'·'오라클') 없음 · 확인으로 닫힘",
-              bool(modal) and modal["visible"] and all(k in mtxt for k in ("실시간 서버 개통 완료", "왜 움직였나", "내 포트폴리오", "기업·재무", "AI 브리핑"))
-              and "2초" not in mtxt and "대니" not in mtxt and "오라클" not in mtxt)
+        check("[live] 리본 클릭 → 진행 안내 모달 — '실시간 서버 교체 진행 중 · 잠시 불안정할 수 있어요' · 새 기능 5개 요약 · '개통'·'검수'·'완료' 없음 · 금지어('2초'·'대니'·'오라클') 없음",
+              bool(modal) and modal["visible"] and "실시간 서버 교체 진행 중 · 잠시 불안정할 수 있어요" in mtxt
+              and all(k in mtxt for k in ("왜 움직였나", "내 포트폴리오", "기업·재무", "AI 브리핑"))
+              and "개통" not in mtxt and "검수" not in mtxt and "완료" not in mtxt
+              and "2초" not in mtxt and "대니" not in mtxt and "오라클" not in mtxt, mtxt[:160])
         await pg.screenshot(path=os.path.join(OUT, "v41259-live-modal-notice.png"))
         await pg.evaluate("() => { const b=document.querySelector('[data-mlx-nt-ok]'); if (b) b.click(); }")
         await pg.wait_for_timeout(300)

@@ -15,13 +15,13 @@
   if (global.MLXmas && global.MLXmas.__mlx) return;   /* 중복 로드 방지 */
 
   /* ───────────── 상수 ───────────── */
-  var VERSION = '1.2.0';   /* v4.12.59 · 상단 리본 = 실시간 서버 개통 완료 공지(누르면 업그레이드 안내) · 헤더 로고 = 맞춤 산타 모자 로고(12/31까지 · 1/1 자동 복원) */
+  var VERSION = '1.2.1';   /* v4.12.59c · 상단 리본 = 실시간 서버 교체 중 안내(이전 문구 그대로 · 사용자 지시 #114557) · 헤더 로고 = 맞춤 산타 모자 로고(12/31까지 · 1/1 자동 복원) */
   var TZ_KST = 9 * 3600 * 1000;
   var X_START = Date.parse('2026-12-24T00:00:00+09:00');
   var X_END   = Date.parse('2027-01-01T00:00:00+09:00');   /* exclusive — 2027-01-01 00:00 KST 자동 해제 */
   var LS_SNOW = 'mlx.snow';                 /* '1' | '0' (기본 ON) */
-  /* v4.12.59 · 리본을 '실시간 서버 개통 완료' 공지로 바꿔 닫기 키를 한 번 더 올린다 — 오늘 이미 닫은 사용자에게도 개통 소식이 다시 보이게 */
-  var LS_RIBBON = 'mlx.ribbonDismissed.srv2';    /* 닫은 날짜 'YYYY-MM-DD' (KST) — 그날만 유지, 다음 날 다시 표시 */
+  /* v4.12.59c · 리본 문구를 '교체 중'으로 되돌리고 닫기 키를 srv3로 올린다 — 이전 문구를 캐시·닫기 상태로 못 본 사용자에게도 다시 보이게 */
+  var LS_RIBBON = 'mlx.ribbonDismissed.srv3';    /* 닫은 날짜 'YYYY-MM-DD' (KST) — 그날만 유지, 다음 날 다시 표시 */
   var DEFAULT_AUDIO = './assets/xmas-cafe-jazz.mp3?v=4.12.54';
   var MP3_VOL = 0.38;
   var MP3_FADE_IN = 500, MP3_FADE_OUT = 400;
@@ -120,8 +120,8 @@
      기존 성탄절·연말 문구는 아래 주석으로 보관 — 서버 안정화 뒤 다시 쓰면 된다.
      · 12/24~25: 🎄 'Merry Christmas · 12/25(금) 성탄절 휴장'
      · 12/26~31: ❄️ 'Happy Winter · 12/31(목) 연말 휴장 / 오늘 휴장' */
-  /* v4.12.59 · 리본 = 개통 완료 공지(공개 문구에 숫자 약속·내부 이름 없음) — 누르면 업그레이드 안내 모달 */
-  var SERVER_NOTICE_RIBBON = { emoji: '⚡', text: '이용자 증가로 더 빠른 실시간 서버 개통 완료!' };
+  /* v4.12.59c · 리본 = 실시간 서버 교체 중 안내(이전 문구 그대로 · 숫자 약속·내부 이름 없음) — 누르면 진행 상황 모달 */
+  var SERVER_NOTICE_RIBBON = { emoji: '🔧', text: '이용자 증가로 실시간 서버 교체 중 · 잠시 불안정할 수 있어요' };
   function ribbonContent(ms) {
     return SERVER_NOTICE_RIBBON;
   }
@@ -166,7 +166,7 @@
     '#' + ID.musicBtn + '[aria-pressed="true"]{background:rgba(245,184,65,.17);box-shadow:0 0 0 1px rgba(245,184,65,.6),0 0 12px rgba(245,184,65,.5);animation:mlxMusicGlow 2.2s ease-in-out infinite;}',
     '@keyframes mlxMusicGlow{0%,100%{box-shadow:0 0 0 1px rgba(245,184,65,.5),0 0 8px rgba(245,184,65,.32);}50%{box-shadow:0 0 0 1px rgba(245,184,65,.8),0 0 16px rgba(245,184,65,.62);}}',
     '@media (prefers-reduced-motion:reduce){#' + ID.musicBtn + '[aria-pressed="true"]{animation:none !important;}}',
-    /* v4.12.59 · 리본 누르면 열리는 개통 안내 모달 */
+    /* v4.12.59c · 리본 누르면 열리는 서버 업그레이드 진행 안내 모달 */
     '#' + ID.ribbon + '{cursor:pointer;}',
     '#' + ID.dock + ',#' + ID.dock + ' .mlx-pill,#' + ID.ribbon + ' .mlx-rb-x{cursor:pointer;}',
     '#' + ID.notice + '{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(4,8,16,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-sizing:border-box;}',
@@ -248,7 +248,7 @@
     el.id = ID.ribbon;
     el.className = 'mlx-ribbon';
     el.setAttribute('role', 'note');
-    el.setAttribute('aria-label', '실시간 서버 개통 완료 안내 — 눌러서 새 기능 보기');
+    el.setAttribute('aria-label', '실시간 서버 교체 중 안내 — 눌러서 새 기능 보기');
     el.innerHTML = '<span class="mlx-rb-e" aria-hidden="true">' + c.emoji + '</span>'
       + '<span class="mlx-rb-t">' + c.text.replace(' · ', ' <span class="mlx-rb-d">·</span> ') + '</span>'
       + '<button type="button" class="mlx-rb-x" aria-label="시즌 안내 닫기" title="오늘 하루 닫기">✕</button>';
@@ -262,9 +262,9 @@
     return true;
   }
 
-  /* ───────────── 개통 안내 모달 (v4.12.59) — 리본을 누르면 새 기능 요약 ───────────── */
+  /* ───────────── 업그레이드 진행 안내 모달 (v4.12.59c) — 리본을 누르면 새 기능 요약 ───────────── */
   var NOTICE_ITEMS = [
-    ['⚡', '빠른 실시간 시세', '시세 서버를 바로 연결해 움직임을 더 빠르게 보여 줘요.'],
+    ['⚡', '빠른 실시간 시세', '시세 서버를 교체하는 중이에요. 교체가 끝나면 움직임을 더 빠르게 보여 줘요.'],
     ['🔎', '왜 움직였나', '급등·급락 종목 아래 한 줄 이유와 타임라인을 보여 줘요.'],
     ['💼', '내 포트폴리오', '보유 종목을 기록해 수익률을 보고, 금액 숨김 카드로 공유해요.'],
     ['🏢', '기업·재무 (E)', '회사 소개·재무제표와 증권사 예상치를 한눈에 봐요.'],
@@ -284,10 +284,10 @@
     bd.id = ID.notice;
     bd.setAttribute('role', 'dialog');
     bd.setAttribute('aria-modal', 'true');
-    bd.setAttribute('aria-label', '실시간 서버 개통 완료 안내');
+    bd.setAttribute('aria-label', '실시간 서버 교체 진행 중 안내');
     bd.innerHTML = '<div class="mlx-nt-card" role="document">'
-      + '<div class="mlx-nt-h"><b>⚡ 더 빠른 실시간 서버 개통 완료!</b></div>'
-      + '<p class="mlx-nt-sub">이용자 증가에 맞춰 시세 서버를 바로 연결했어요. 이번에 새로 생긴 기능도 함께 챙겨 보세요.</p>'
+      + '<div class="mlx-nt-h"><b>🔧 실시간 서버 교체 진행 중 · 잠시 불안정할 수 있어요</b></div>'
+      + '<p class="mlx-nt-sub">이용자 증가에 맞춰 시세 서버를 교체하고 있어요. 작업 중에는 잠시 불안정할 수 있어요. 새로 생긴 기능도 함께 챙겨 보세요.</p>'
       + '<ul>' + NOTICE_ITEMS.map(function (x) { return '<li><i aria-hidden="true">' + x[0] + '</i><span><b>' + x[1] + '</b><em>' + x[2] + '</em></span></li>'; }).join('') + '</ul>'
       + '<button type="button" class="mlx-nt-ok" data-mlx-nt-ok>확인</button></div>';
     bd.addEventListener('click', function (e) { if (e.target === bd || (e.target && e.target.closest && e.target.closest('[data-mlx-nt-ok]'))) closeNotice(); });
