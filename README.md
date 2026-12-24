@@ -76,6 +76,28 @@
 ![v4.12.42 라이브 — 🎅 홈 AI 증시비서 산타룩 루나 (키잉 알파구멍 수정본 · 가슴·퍼 껌뻑임 0 · 390×844)](screenshots/v41242-live-home-santa.png)
 ![v4.12.42 로컬 — 업비트·바이낸스·워커·WS 전부 차단(강제 429) 모의: DEMO 0 · '시세 재연결 중' 오버레이 · 가짜 손익 보호](screenshots/v41242-local-coin-reconnect.png)
 
+## v4.12.56 🥊 스트레스 풀기 최신본(물리·연속성·겹겹이 유리창) + 💸 0원 다이어트(CF 체감 0% 낭비 제거) (2026-12-24 · 워커 v1.10.12 유지 · sw ml-v4.12.56)
+
+![v4.12.56 라이브 — 🥊 스트레스 풀기 허브 10종 (390×844)](screenshots/v41256-live-stress-hub.png)
+![v4.12.56 라이브 — g6 하한가 유리창: 4겹째 유리 · 누적 3겹 파괴 · 콤보 x12 (12연속 탭 120ms · DEAD_BLOCK 0)](screenshots/v41256-live-g6-layers.png)
+![v4.12.56 라이브 — g3 공매도 고래 샌드백: 왼쪽 탭 → 고래 오른쪽(+x) 이동](screenshots/v41256-live-g3-punch.png)
+![v4.12.56 라이브 — 홈 정상 (v4.12.56 · 폴링 33.0건/분 · JS 예외 0)](screenshots/v41256-live-home-ok.png)
+
+- **🥊 스트레스 풀기 = `work_stress_game/ml_stress_game.js` 최신본 교체** (`projects/chartlive-site/ml_stress_game.js` · sha256 `d77d6d77…` 일치 · 216,688B)
+  - **물리·방향·작용반작용 교정** — 왼쪽 탭 → 오른쪽 이동 · 오른쪽 탭 → 왼쪽 이동 (g1 봉 넉백·tilt·파편, g2 키캡, g3 고래 `squashSide`/`dx`/카메라 `kickX`, g4 flyDir, g5 찢기 법선, g8 반사 벡터, g9 반동, g10 흡입 등).
+  - **10종 전수 연속성(끊김 0%)** — 빠른 연속 입력에서 DEAD_BLOCK 0건 (전환 대기 0ms 승격·스폰 즉시 보충).
+  - **g6 겹겹이 다층 유리창** — 항상 앞 1겹 + 뒤 3겹(`layers=4`), 5타 와장창 후 0ms 즉시 승격, 12연속 탭(120ms) → 3겹 연속 파괴·콤보 x12 · DEAD 0.
+  - 라이브 실측 — g3 왼쪽 탭 → `dx` +13.1ms→+55.9px 오른쪽(반동 kickX −1.2) · 오른쪽 탭 → −7.1→−46.2px 왼쪽(kickX +1.2) · g6 layers 4 · 12탭 destroyed 3 · bestCombo 12 · DEAD 0.
+- **💸 0원 다이어트 — 클라우드플레어 체감 0% 낭비만 제거 (선물·현물 실시간 주기 100% 유지)**
+  - **#3 short-route no-script 라우트 10개 추가** — `ml_fortune.js*` `ml_stress_game.js*` `ml_xmas.js*` `fortune/*` `heatmap/*` `kimp/*` `liquidation/*` `lotto/*` `night-futures/*` `paper-trade/*` 를 `script: null` 로 추가 (zone routes 42 → **52** = no-script 51 + `marketlive.kr/*`→`marketlive-short-route` 1 · 기존 라우트 삭제 0 · 10개 경로 라이브 200 확인).
+  - **#5 비가격 60초 → 120초** — `app.js` `SRC.short`/`SRC.nxt` 120000 · `run('nxt')` 장중 floor 120000 · 매매동향(`/kis/trend/market`×3)·경제 캘린더(`/investing/calendar`) `setInterval` 120000 ×2 · `v483_report.js` `loadAuto` 120e3.
+  - **#6 비선물 30초 → 60초** — `SRC.coinall` 60000 · `/kis/hkfront`(항셍 선물) 60초 스로틀(`KIS_OS_MIN_MS`) · `v480_widgets.js` 랭킹 위젯 30e3 → 60e3.
+  - **#7 화면 밖 위젯 타이머 정지** — `v480_widgets.js` `offscreenGuard()` (IntersectionObserver · `rootMargin: 120px 0px` · 미지원/실패 환경은 '항상 보임' 안전 폴백 · 다시 들어오면 마지막 갱신이 주기를 넘겼을 때만 즉시 1회 갱신) → 랭킹·섹터/테마·투표 3위젯 `__guard.tick()`.
+  - **#8 모의투자 `document.hidden` 가드** — `ml_paper_trade.js` `startFeeds()` 의 주식/코인 폴링·WS 보충 타이머 + 차트 갱신 루프에 `document.hidden` 스킵 추가 · 탭 복귀(`visibilitychange`) 시 즉시 1회 갱신 · 포그라운드 주기(3초/8초/20초) 그대로.
+  - **#10 `/kis/futures` 중복 2연발 방지** — `loadKisFutures()` 에 in-flight 락 + 직전 요청 시각(1.5초) 공유(`kisFutDedup`, 같은 키 묶음이면 skip) · `fastTick` 5초 주기 그대로 · `loadKisAll` 의 2배치(3종→나머지)는 정상 유지.
+  - ⛔ **실시간 주기 미변경** — `/kis/futures` 5초 · 네이버 국장 주식·지수 10초 · `/investing/futures` 10초 · 히트맵 `/heatmap/quotes/*` 8초 · 업비트 WebSocket · 모의투자 포그라운드 체결/호가.
+- **검증** — `tests/verify_v41256.py` — 로컬 **21/21 PASS**(정적 11 · CF 라우트 3 · 로컬 브라우저 7) · 라이브 **14/14 PASS**(FAIL 0) · 라이브 홈 1클라이언트 60초 실측 **33.0건/분**(다이어트 전 실측 52.6건/분) · `/kis/futures` 13회/60초(5.4초 간격 · 중복 0) · `/investing/futures` 10.02초 · 네이버 12회/60초 · JS 예외 0 · 자사 4xx 0 · 워커 v1.10.12 무변경.
+
 ## v4.12.55 🤖 트레이딩룸 '실사 루나' 복귀(투명 컷아웃 빌보드) · 🌐 24H 해외가 초기 stale 격리 (2026-12-24 · 워커 v1.10.12 유지 · sw ml-v4.12.55)
 
 ![v4.12.55 라이브 — 트레이딩룸에 선 진짜 실사 루나(산타룩 컷아웃 빌보드 · 발밑 그림자·시안 링·이름표 · 390×844)](screenshots/v41255-live-trading-luna-real.png)

@@ -1,0 +1,43 @@
+{
+ "tag": "live",
+ "pass": [
+  "[live] index.html — ?v=4.12.56 전면 · verLine v4.12.56 · ml_stress_game ?v=4.12.56 · 4.12.55 0",
+  "[live] 라이브 사이트 — app.js/ml_stress_game.js ?v=4.12.56 · verLine v4.12.56 · 스트레스 1.0.0",
+  "[live] 홈 폴링 — /kis/futures 5초 주기 유지(60초에 10회 이상) · 중복 2연발(같은 묶음 1.5초 내 재요청) 0",
+  "[live] 홈 폴링 — /investing/futures 10초 주기 유지(60초에 5회 이상) · 네이버 주식·지수 10초 유지",
+  "[live] 0원 다이어트 — 비가격 60→120초 묶음 60초 창에서 각 1회 이하 · 30→60초 묶음 2회 이하",
+  "[live] 요청/분 실측 — 33.0건/분 (다이어트 전 실측 52.6건/분 대비 감소)",
+  "[live] 🥊 스트레스 풀기 허브 — 10종 카드 · 'stress' 스택 · 스크린샷 v41256-live-stress-hub.png",
+  "[live] g3 왼쪽 탭 → 고래 오른쪽(+x) 이동 — +80ms dx>0 · 최대 변위 >15px · 주먹 side=+1(왼쪽 출발) · 반동 kickX<0",
+  "[live] g3 오른쪽 탭 → 고래 왼쪽(-x) 이동 — +80ms dx<0 · 최대 변위 <-15px · 주먹 side=-1(오른쪽 출발) · 반동 kickX>0",
+  "[live] 스크린샷 v41256-live-g3-punch.png",
+  "[live] g6 겹겹이 유리창 — 처음부터 layers=4(앞 1겹 + 뒤 3겹)",
+  "[live] g6 12연속 탭(120ms) → 3겹 이상 연속 파괴 · DEAD_BLOCK 0 · 콤보 유지",
+  "[live] 스크린샷 v41256-live-g6-layers.png",
+  "[live] JS 예외 0 · 자사 4xx 0"
+ ],
+ "fail": [],
+ "notes": [
+  "live 60s window reqs={\"/investing/futures\": 6, \"/proxy\": 12, \"/kis/futures\": 13, \"/kis/hkfront\": 1, \"/coin/tickers\": 1}",
+  "live 60s req/min = 33.0 (v4.12.55 실측 기준 52.6/분)"
+ ],
+ "g3": {
+  "left_dx": [
+   13.1,
+   55.9,
+   -6.8
+  ],
+  "right_dx": [
+   -7.1,
+   -46.2,
+   -68.5
+  ]
+ },
+ "g6": {
+  "layers0": 4,
+  "destroyed": 3,
+  "dead": 0,
+  "bestCombo": 12
+ },
+ "ts": 1798087269
+}

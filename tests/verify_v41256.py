@@ -27,7 +27,7 @@
   LD_LIBRARY_PATH=/workspace/.chromeruntime/lib python3 tests/verify_v41256.py
   LD_LIBRARY_PATH=/workspace/.chromeruntime/lib python3 tests/verify_v41256.py --live
 """
-import argparse, asyncio, functools, hashlib, http.server, json, os, re, socketserver, threading, time, urllib.request, urllib.error
+import argparse, asyncio, functools, hashlib, http.server, json, os, re, socketserver, threading, time, urllib.request, urllib.error, urllib.parse
 from playwright.async_api import async_playwright
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
@@ -437,11 +437,18 @@ async def live_checks():
         def cnt(sub):
             return sum(1 for (_, u) in win if sub in u)
         kis_fut_times = [t for (t, u) in win if "/kis/futures" in u]
+        kis_fut_urls = [u for (t, u) in win if "/kis/futures" in u]
         inv_times = [t for (t, u) in win if "/investing/futures" in u]
         nv_times = [t for (t, u) in win if "polling.finance.naver.com" in u]
+
+        def ids_of(u):
+            m = re.search(r"ids=([^&]+)", u)
+            return set(urllib.parse.unquote(m.group(1)).split(",")) if m else set()
+
+        # 중복 2연발 = 직전 1.5초 이내에 '이미 받은 묶음(부분집합)'을 또 부른 경우만. loadKisAll 안의 2배치(3종→나머지)는 정상.
         dbl = 0
         for i in range(1, len(kis_fut_times)):
-            if kis_fut_times[i] - kis_fut_times[i - 1] < 1.5:
+            if (kis_fut_times[i] - kis_fut_times[i - 1]) < 1.5 and ids_of(kis_fut_urls[i]) <= ids_of(kis_fut_urls[i - 1]):
                 dbl += 1
         gaps_f = [round(kis_fut_times[i] - kis_fut_times[i - 1], 2) for i in range(1, len(kis_fut_times))]
         gaps_i = [round(inv_times[i] - inv_times[i - 1], 2) for i in range(1, len(inv_times))]
@@ -451,7 +458,7 @@ async def live_checks():
             key = re.sub(r"^https?://[^/]+", "", u).split("?")[0]
             path_cnt[key] = path_cnt.get(key, 0) + 1
         NOTES.append("live 60s window reqs=" + json.dumps(path_cnt, ensure_ascii=False))
-        check("[live] 홈 폴링 — /kis/futures 5초 주기 유지(60초에 10회 이상) · 중복 2연발(1.5초 내 재요청) 0",
+        check("[live] 홈 폴링 — /kis/futures 5초 주기 유지(60초에 10회 이상) · 중복 2연발(같은 묶음 1.5초 내 재요청) 0",
               len(kis_fut_times) >= 10 and dbl == 0, {"n": len(kis_fut_times), "double": dbl, "gaps": gaps_f[:14]})
         check("[live] 홈 폴링 — /investing/futures 10초 주기 유지(60초에 5회 이상) · 네이버 주식·지수 10초 유지",
               len(inv_times) >= 5 and cnt("polling.finance.naver.com") >= 8,
