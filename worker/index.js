@@ -1281,7 +1281,8 @@ async function intradaySnapshot(env, market, finalRow) {
     }
   };
   const phase = marketPhase();
-  if (phase === 'open' && p.mins < 15 * 60 + 30 && Date.now() - st.at > 4 * 60 * 1000) {
+  /* v1.10.13 · 소라 P1-2 — 4분 스로틀이라 홈 수급 카드가 '14:00 기준'에 4~5분 고정됐다 → 60초마다 새 점 + st.at 갱신 */
+  if (phase === 'open' && p.mins < 15 * 60 + 30 && Date.now() - st.at > 60 * 1000) {
     try {
       const hm = pad2(p.date.getUTCHours()) + pad2(p.date.getUTCMinutes());
       let v = null;
@@ -3480,6 +3481,7 @@ function rankShape(list, type, market, limit) {
       market: String(it.marketType || ''), kind: String(it.stockEndType || ''),
       price, change: num(q.changePrice), changePct: num(q.changeRate),
       volume: num(q.tradingVolume), value: num(q.tradingValue),
+      listedAt: String(it.listedAt || ''),
     };
   }).filter(Boolean);
   /* 급등·거래대금 순위는 보통주 위주가 자연스럽다 — 보통주가 10개 미만일 때만 ETF·ETN 을 섞는다 */
@@ -6463,7 +6465,11 @@ function rptDramChgStr(d) {
 }
 function rptDramDateShort(s) {
   const v = String(s || '');
-  return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v.slice(5).replace('-', '.') : v;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
+  /* v1.10.13 · 발표일이 4일 이상 지났으면 '지연' 배지 분리(소라 P2-5) */
+  const t = Date.parse(v + 'T00:00:00+09:00');
+  const age = isFinite(t) ? Math.floor((Date.now() - t) / 86400000) : 0;
+  return v.slice(5).replace('-', '.') + (age >= 4 ? ' · ' + age + '일 지연 발표' : '');
 }
 function rptDir(v) { const n = Number(v); return !isFinite(n) || n === 0 ? 'flat' : (n > 0 ? 'up' : 'down'); }
 function rptEok(v) {
@@ -8127,6 +8133,30 @@ function rptErrata(rep) {
   }
   return rep;
 }
+/* v1.10.13 · 소라 P0-1 — 장중 스냅샷 리포트(저장분 포함)의 잘못된 마감 라벨 정정
+   'KRX 정규장 종가' → 'HH:MM 현재가 (KRX 장중)' · '12.24 확정' → '12.24 잠정 (HH:MM 기준)' (facts.marketPhase === 'open' 일 때만) */
+function rptFixPhaseLabels(rep) {
+  if (!rep || typeof rep !== 'object') return rep;
+  const f = rep.facts || {};
+  const ph = String(f.marketPhase || rep.marketPhase || '');
+  if (ph !== 'open') return rep;
+  const m = String((f.flow && f.flow.at) || '').match(/(\d{1,2}:\d{2})/);
+  const hm = m ? m[1] : '';
+  const fixStr = (s) => {
+    let t = String(s);
+    if (t.indexOf('KRX 정규장 종가') >= 0) t = t.split('KRX 정규장 종가').join(hm ? hm + ' 현재가 (KRX 장중)' : 'KRX 장중 현재가');
+    t = t.replace(/(\d{1,2}\.\d{1,2})([^\n]{0,8})확정(?!치)/g, (all, d, mid) => d + mid + '잠정' + (hm ? ' (' + hm + ' 기준)' : ''));
+    /* 저장된 장중 리포트의 수급 문단 제목에도 '잠정'을 붙인다 — '투자자별 수급 (네이버 금융·한투 KIS · 13:30 KST 기준)' → '투자자별 수급 (잠정 · …)' */
+    t = t.replace(/(^|[^\n])(투자자별 수급)\s*\(([^()]{0,80}기준)\)/g, (all, pre, head, inner) => (/잠정/.test(inner) ? all : pre + head + ' (잠정 · ' + inner + ')'));
+    return t;
+  };
+  const walk = (o) => {
+    if (Array.isArray(o)) { for (let i = 0; i < o.length; i++) { if (typeof o[i] === 'string') o[i] = fixStr(o[i]); else walk(o[i]); } return; }
+    if (o && typeof o === 'object') { for (const k of Object.keys(o)) { if (typeof o[k] === 'string') o[k] = fixStr(o[k]); else walk(o[k]); } }
+  };
+  walk(rep.summary); walk(rep.sections); walk(rep.strategy); walk(rep.preview); walk(rep.title); walk(rep.headlines);
+  return rep;
+}
 /* KV 에 이미 저장된 옛 리포트도 조회 시 가볍게 방어 — 복제본을 정제하고 공유문구를 새로 만든다 */
 function rptServeReport(rep) {
   if (!rep || typeof rep !== 'object') return rep;
@@ -8135,6 +8165,7 @@ function rptServeReport(rep) {
   try {
     if (typeof rptFixPrePrevLabel === 'function') rptFixPrePrevLabel(out);
     rptErrata(out);
+    rptFixPhaseLabels(out);
     rptSanitizeAi(out, out.facts || {});
     out.shareText = rptShareText(out);
   } catch (_) {}
@@ -8179,7 +8210,7 @@ async function rptAiGenerate(env, facts, metrics) {
   const dataForAi = {
     date: facts.date, dateLabel: facts.dateLabel, type: facts.typeLabel, asOf: facts.asOf, marketPhase: facts.marketPhase,
     시장상태: (facts.marketPhase === 'pre' || (facts.kospi && /PREOPEN/.test(facts.kospi.status))) ? '국내 정규장 개장 전 — 국내 지수·종목 수치는 전일 종가' : (facts.marketPhase === 'open' ? '국내 정규장 진행 중(장중) — 국내 지수·종목 수치는 현재가' : (facts.marketPhase === 'closed' ? '국내 정규장 마감' : '휴장')),
-    기준_규칙: '모든 수치 옆에 (기준 기준시각)을 괄호로 붙여 쓴다. 예: "나스닥 (전일 정규장 종가 12/19 06:00 KST)". 전일 종가를 현재가처럼 쓰지 않는다.',
+    기준_규칙: '모든 수치 옆에 (기준 기준시각)을 괄호로 붙여 쓴다. 예: "나스닥 (전일 정규장 종가 12/19 06:00 KST)". 전일 종가를 현재가처럼 쓰지 않는다. 장중(시장상태=장중)에는 수급을 "잠정 (HH:MM 기준)"으로, 국내 주가는 "HH:MM 현재가 (KRX 장중)"으로 쓰고 "확정"·"KRX 정규장 종가" 같은 마감 표현을 쓰지 않는다.',
     us: facts.us.map((x) => {
       const o = { 종목: x.label, 값: rptNum(x.v, x.dp), 등락: rptNum(x.c, x.dp), 등락률: rptPct(x.pc, 2), 기준: x.blong || x.basis || '', 기준시각: x.tLabel || '' };
       if (x.ext && x.ext.p > 0) {
@@ -8392,7 +8423,8 @@ function rptDeterministic(f, metrics) {
       if (futLine) p += `\n${f.fut.label}은 ${rptNum(f.fut.v, 2)} (${rptPct(f.fut.pc, 2)})입니다${futSuffix}.`;
       s1.push(p);
     } else if (futLine) s1.push(`${f.fut.label}은 ${rptNum(f.fut.v, 2)} (${rptPct(f.fut.pc, 2)})입니다${futSuffix}.`);
-    if (flK || flQ || flF) s1.push(bullet('투자자별 수급' + flowTag, [flK, flQ, flF].filter(Boolean)) + (tvBullet ? '\n' + tvBullet : ''));
+    /* v1.10.13 · 장중 수급은 잠정치 — 라벨을 '잠정'으로 통일(소라 P0-1) */
+    if (flK || flQ || flF) s1.push(bullet((intraday ? '투자자별 수급 (잠정)' : '투자자별 수급') + flowTag, [flK, flQ, flF].filter(Boolean)) + (tvBullet ? '\n' + tvBullet : ''));
     if (usIdxItems.length) s1.push(bullet(withT('간밤 미 증시', usIdxTag), usIdxItems) + '\n간밤 미 증시는 위 수치로 마감했습니다.');
     if (usFutHead.length) s1.push(bullet(withT('미국 지수 선물추종 (CFD) · 인베스팅닷컴 기준', cfdTag), usFutHead) + '\n현재 미국 지수 선물추종 (CFD)는 위 수치로 거래 중입니다.');
   } else if (f.type === 'pre') {
@@ -10362,7 +10394,7 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders() });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.10.12', site: '4.12.54b', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.10.13', site: '4.12.57', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           kv: !!env.KIS_KV, d1: !!env.DB, ai: !!env.AI, aiModel: AI_OK_MODEL || '', aiPromptVer: AI_PROMPT_VER, gemini: geminiKeys(env).length, plazaAdmin: !!env.PLAZA_ADMIN_PIN,
           feats: ['hangang', 'lotto', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'ranking/us', 'sectors/kr', 'sectors/us', 'sectors/stocks', 'heatmap/kr', 'heatmap/us', 'heatmap/quotes', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'translate', 'ai/chat', 'ai/search', 'weather/kr', 'share', 'report/daily', 'report/live', 'report/list', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'investing/calendar', 'investing/futures', 'investing/candles', 'kis/trend/market', 'kis/trend/stock', 'nxt/market', 'turnover/daily', 'krx/close', 'short/root', 'short/top', 'short/stock', 'supply/top', 'themes/kr', 'themes/kr/{no}', 'paper/rank', 'lotto/log', 'lotto/hits'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
@@ -10960,6 +10992,13 @@ export default {
             }).map((x) => x.it);
           }
           const shaped = rankShape(list, type, mkey, lim);
+          /* v1.10.13 · 소라 P2-6 — 급등·거래대금 TOP 에도 신규상장 배지(사유) 전파: 국내주식 목록의 listedAt 맵을 붙인다 */
+          try {
+            const sr = await stkKrRaw(env);
+            const lm = {};
+            (sr && sr.list || []).forEach((x) => { if (x && x.code && x.listedAt) lm[x.code] = x.listedAt; });
+            shaped.rows = shaped.rows.map((r) => Object.assign({}, r, { listedAt: lm[r.code] || r.listedAt || '' }));
+          } catch (_) {}
           const pDate = prevDay ? krxExpectedDate() : '';
           const dirTxt = type === 'down' ? '하락률' : '상승률';
           const note = prevDay ? ('장전이라 직전 거래일(' + pDate.slice(4, 6) + '.' + pDate.slice(6, 8) + ') 기준 ' + dirTxt + '이에요(시총 상위 종목)')

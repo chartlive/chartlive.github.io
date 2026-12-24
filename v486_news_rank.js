@@ -544,6 +544,12 @@
     const p = (n) => String(n).padStart(2, '0');
     return p(d.getUTCHours()) + ':' + p(d.getUTCMinutes());
   }
+  /* v4.12.57 · 소라 P2-1 — 기준시각 + 60초 이상 경과 시 '⏱ N분 지연' */
+  function clockFull(ms) {
+    if (!ms) return '';
+    const lag = Math.floor((Date.now() - ms) / 60000);
+    return clockText(ms) + ' 기준' + (lag >= 1 ? ' · ⏱ ' + lag + '분 지연' : '');
+  }
 
   function render(force) {
     const host = ctx.host || (typeof document !== 'undefined' && document.getElementById('newsRank'));
@@ -570,12 +576,18 @@
     ttl.appendChild(el('span', 'nrk-fire', '🔥'));
     ttl.appendChild(el('b', null, '지금 핫한 뉴스'));
     ttl.appendChild(el('span', 'nrk-ten', 'TOP 10'));
-    /* v4.12.43 · 건수 의미 명확화 — 기사 N건을 같은 사건으로 묶은 이슈 M건(랭킹은 상위 10이슈) */
+    /* v4.12.43 · 건수 의미 명확화 — 기사 N건을 같은 사건으로 묶은 이슈 M건(랭킹은 상위 10이슈)
+       v4.12.57 · 소라 P2-1 — 핫이슈 보드의 기사 수는 뉴스 목록(48시간)보다 넓은 풀(종목 뉴스 포함)이라 범위를 명시 */
     const nIssue = state.clusters.filter((c) => c.news).length;
-    ttl.appendChild(el('span', 'nrk-cnt', '이슈 ' + nIssue + '건 · 기사 ' + (items || []).length + '건'));
+    const listN = (ctx.getItems && ctx.getItems() ? ctx.getItems().length : 0);
+    const cntEl = el('span', 'nrk-cnt', '이슈 ' + nIssue + '건 · 기사 ' + (items || []).length + '건(종목 뉴스 포함)');
+    cntEl.title = '핫이슈 보드는 뉴스 목록 ' + listN + '건(48시간) + 종목별 뉴스 ' + Math.max(0, (items || []).length - listN) + '건을 합친 풀에서 묶어요 (뉴스 목록 ' + listN + '건과 집계 범위가 달라요)';
+    ttl.appendChild(cntEl);
     head.appendChild(ttl);
     const when = (ctx.getAt && ctx.getAt()) || state.at;
-    head.appendChild(el('span', 'nrk-clock', when ? clockText(when) + ' 기준' : ''));
+    const ckEl = el('span', 'nrk-clock', when ? clockFull(when) : '');
+    if (when) ckEl.dataset.when = String(when);
+    head.appendChild(ckEl);
     const fold = el('button', 'nrk-fold', state.fold ? '펼치기 ▾' : '접기 ▴');
     fold.type = 'button';
     fold.setAttribute('aria-expanded', String(!state.fold));
@@ -599,7 +611,7 @@
       b.type = 'button';
       b.dataset.sec = s.id;
       b.setAttribute('aria-pressed', String(state.sec === s.id));
-      b.title = s.label + ' 이슈 ' + n + '건 (기사 ' + (items || []).length + '건을 같은 사건끼리 묶은 수)';
+      b.title = s.label + ' 이슈 ' + n + '건 (핫이슈 풀 기사 ' + (items || []).length + '건을 같은 사건끼리 묶은 수 · 뉴스 목록 ' + ((ctx.getItems && ctx.getItems() ? ctx.getItems().length : 0)) + '건과 범위 다름)';
       b.addEventListener('click', () => {
         if (state.sec === s.id) return;
         state.sec = s.id;
@@ -652,6 +664,8 @@
   function tick() {
     const host = ctx.host;
     if (!host || !state.painted) return;
+    const ck = host.querySelector('.nrk-clock[data-when]');
+    if (ck) ck.textContent = clockFull(+ck.dataset.when || 0);   /* v4.12.57 · 지연 배지 갱신 */
     host.querySelectorAll('.nrk-row').forEach((row) => {
       const ts = +row.dataset.ts || 0;
       const t = row.querySelector('.nrk-tm');

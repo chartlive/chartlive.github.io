@@ -9,7 +9,7 @@
    ══════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '4.12.54b';   /* v4.12.49 · 캐시버스팅(주간 모의투자 랭킹 릴리스) */
+  var VERSION = '4.12.57';   /* v4.12.49 · 캐시버스팅(주간 모의투자 랭킹 릴리스) */
   /* v4.12.45 · 공유 카드 하단 검색 유도 한 줄 — 구글·다음에서 "마켓라이브" 검색 */
   var CAP_SEARCH = '🔍 구글·다음에서 "마켓라이브" 검색';
   var ICO = function (n, c, s) { return window.__ML_SVG ? window.__ML_SVG(n, c, s) : ''; };
@@ -956,6 +956,16 @@
     return t;
   }
   function metricMap(rep) { var m = {}; (rep && rep.metrics || []).forEach(function (x) { if (x && x.key && !m[x.key]) m[x.key] = x; }); return m; }
+  /* v4.12.57 · 소라 P0-1 — 리포트 발행 시점의 세션 단계. 장중 스냅샷이면 '잠정/현재가(장중)', 마감 확정 뒤에만 '확정/종가' */
+  function rptPhase(rep) {
+    var f = (rep && rep.facts) || {};
+    var ph = String(f.marketPhase || (rep && rep.marketPhase) || '').toLowerCase();
+    var at = String((f.flow && f.flow.at) || f.asOf || '');
+    var m = at.match(/(\d{1,2}:\d{2})/);
+    var open = (ph === 'open' || ph === 'intraday' || ph === 'live');
+    var closed = (ph === 'close' || ph === 'closed' || ph === 'after');
+    return { ph: ph, open: open, closed: closed, hm: m ? m[1] : '' };
+  }
   function dashKpiKeys(rep) {
     var us = typeMeta(rep.type).market === 'us';
     return us ? ['ixic', 'spx', 'dji', 'sox', 'nqf', 'esf', 'nvda', 'mu']
@@ -994,7 +1004,11 @@
         return '<td class="r"><b class="' + c + '">' + (v > 0 ? '+' : '') + fmt2(v, 0) + '</b><small>' + (v > 0 ? '순매수' : v < 0 ? '순매도' : '보합') + '</small></td>';
       };
       var dd = String(fr[0].d.date || '');
-      parts += '<div class="w483-dcap"><span>투자자별 수급' + (/^\d{8}$/.test(dd) ? ' · ' + dd.slice(4, 6) + '.' + dd.slice(6, 8) + ' 확정' : '') + '</span><span>단위 억원</span></div>'
+      var ph = rptPhase(rep);
+      var flowTag = /^\d{8}$/.test(dd) ? dd.slice(4, 6) + '.' + dd.slice(6, 8) : '';
+      /* 장중 스냅샷이면 '잠정 (13:30 기준)' · 마감 뒤에만 '확정' */
+      if (flowTag) flowTag += ph.open ? ' 잠정' + (ph.hm ? ' (' + ph.hm + ' 기준)' : '') : (ph.closed ? ' 확정' : ' 전일 마감');
+      parts += '<div class="w483-dcap"><span>투자자별 수급' + (flowTag ? ' · ' + flowTag : '') + '</span><span>단위 억원</span></div>'
         + '<div class="w483-dtblwrap"><table class="w483-dtbl"><thead><tr><th>시장</th><th class="r">외국인</th><th class="r">기관</th><th class="r">개인</th></tr></thead><tbody>'
         + fr.map(function (r) { return '<tr><td>' + esc(r.nm) + '</td>' + cell(r.d.foreign) + cell(r.d.institution) + cell(r.d.personal) + '</tr>'; }).join('')
         + '</tbody></table></div>';
@@ -1005,15 +1019,17 @@
     var f = rep.facts || {}, ms = metricMap(rep), rows = '';
     var us = Array.isArray(f.us) ? f.us : [];
     var pick = [['.DJI', 'dji'], ['.SPX', 'spx'], ['.IXIC', 'ixic'], ['.SOX', 'sox']];
+    /* v4.12.57 · 소라 P0-1 — KPI 와 상세가 같은 스냅샷(metrics)의 표시 문자열을 그대로 써서 9,831.26 vs 9,831.27 같은 반올림 차이 제거 */
     var got = pick.map(function (p) {
-      var x = us.filter(function (u) { return u && u.key === p[0]; })[0];
-      if (x) return { nm: x.label || p[1], v: x.v, pc: x.pc, tl: x.tLabel || '' };
       var m = ms[p[1]];
-      return m ? { nm: m.label, v: num2(m.value), pc: m.pctText || m.chgText, tl: m.tLabel || '' } : null;
+      var x = us.filter(function (u) { return u && u.key === p[0]; })[0];
+      if (m) return { nm: (x && x.label) || m.label || p[1], vs: String(m.value == null ? '' : m.value), pc: m.pctText || m.chgText || '', tl: m.tLabel || (x && x.tLabel) || '' };
+      if (x) return { nm: x.label || p[1], vs: fmt2(num2(x.v), 2), pc: pctStr(x.pc), tl: x.tLabel || '' };
+      return null;
     }).filter(Boolean);
     if (got.length) {
       rows += '<div class="w483-dcap"><span>간밤 미 증시 마감' + (got[0].tl ? ' · ' + got[0].tl : '') + '</span><span>현물 정규장</span></div><div class="w483-drows">'
-        + got.map(function (x) { return dRowHtml(x.nm, fmt2(num2(x.v), 2), pctStr(x.pc), ''); }).join('') + '</div>';
+        + got.map(function (x) { return dRowHtml(x.nm, x.vs, x.pc, ''); }).join('') + '</div>';
     }
     var fut = Array.isArray(f.usFut) ? f.usFut.slice(0, 2) : [];
     if (fut.length) {
@@ -1040,7 +1056,10 @@
     }
     var krs = [ms.samsung, ms.skhynix].filter(Boolean);
     if (krs.length) {
-      parts += '<div class="w483-dcap"><span>국내 반도체 대형주</span><span>KRX 정규장 종가</span></div><div class="w483-drows">'
+      var sph = rptPhase(rep);
+      /* v4.12.57 · 소라 P0-1 — 장중 스냅샷이면 'HH:MM 현재가 (KRX 장중)' · 마감 뒤에만 'KRX 정규장 종가' */
+      var krLbl = sph.open ? ((sph.hm ? sph.hm + ' ' : '') + '현재가 (KRX 장중)') : (sph.closed ? 'KRX 정규장 종가' : 'KRX 전일 종가');
+      parts += '<div class="w483-dcap"><span>국내 반도체 대형주</span><span>' + esc(krLbl) + '</span></div><div class="w483-drows">'
         + krs.map(function (m) { return dRowHtml(m.label, m.value, m.pctText || m.chgText || '', (m.basis || '') + (m.tLabel ? ' ' + m.tLabel : '')); }).join('') + '</div>';
     }
     var dram = (rep.facts && Array.isArray(rep.facts.dram)) ? rep.facts.dram.slice(0, 2) : [];
@@ -1051,7 +1070,8 @@
           var pc = dramPctOf(d);
           var md = String(d.date || '').slice(5).replace('-', '.');
           var old = /^\d{4}-\d{2}-\d{2}$/.test(String(d.date || '')) && (Date.parse(d.date + 'T00:00:00+09:00') < Date.now() - 4 * 86400e3);
-          return dRowHtml(String(d.name || '').split(' (')[0].replace(/\s+\d+G.*$/, ''), '$' + fmt2(num2(d.avg), 3), isFinite(pc) ? pctStr(pc) : '보합', md + (old ? ' · 지연' : ''));
+          var dAge = old ? Math.round((Date.now() - Date.parse(d.date + 'T00:00:00+09:00') - 9 * 3600e3) / 86400000) : 0;
+          return dRowHtml(String(d.name || '').split(' (')[0].replace(/\s+\d+G.*$/, ''), '$' + fmt2(num2(d.avg), 3), isFinite(pc) ? pctStr(pc) : '보합', md + (old ? ' 발표 · ' + (dAge > 0 ? dAge + '일 지연' : '지연') : ''));
         }).join('') + '</div>';
     }
     return dCard('💾 반도체 · 시간외 · DRAM 현물', parts, 'w483-dsemi');
