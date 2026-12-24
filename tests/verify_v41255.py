@@ -198,6 +198,30 @@ async def enter_world(pg):
     await pg.wait_for_timeout(1300)
 
 
+
+async def take_shot(pg, path, clip=None, tries=4):
+    """스크린샷 재시도 — 헤드리스 WebGL 컨텍스트 로스트/일시 프로토콜 오류 대비"""
+    for _ in range(tries):
+        try:
+            if clip: await pg.screenshot(path=path, clip=clip)
+            else: await pg.screenshot(path=path)
+            return True
+        except Exception:
+            await pg.wait_for_timeout(1000)
+    return False
+
+
+async def wait_room_ok(pg, tries=40):
+    """WebGL 컨텍스트 로스트(헤드리스 다중 컨텍스트) 복구 대기 — 장면 ready · '다시 불러오는 중' 덮개 없음"""
+    for _ in range(tries):
+        ok = await pg.evaluate("""() => { const t = window.__ML_TRADING3D; if (!t) return false; const s = t.getState();
+            const o = document.querySelector('.w480-sp-pane.on .w480-gl-lost'); const vis = !!(o && !o.hidden);
+            return !!(s && s.ready && s.three) && !vis; }""")
+        if ok: return True
+        await pg.wait_for_timeout(500)
+    return False
+
+
 async def stage_rect(pg):
     return await pg.evaluate("() => { const e = document.querySelector('.w480-sp-pane.on .w480-pr-3d'); if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.max(0, r.left), y: Math.max(0, r.top), width: r.width, height: r.height }; }")
 
@@ -247,9 +271,11 @@ async def luna_flow(pg, tag, shot=None, shot_suit=None, capshot=None, do_cap=Tru
     await pg.wait_for_timeout(500)
     await pg.evaluate("() => { try { window.__ML_TRADING3D.lunaWarp(2.3, 6.55, 0.0); } catch (_) {} }")
     await pg.wait_for_timeout(1100)
+    await wait_room_ok(pg)
+    await pg.wait_for_timeout(400)
     stg = await stage_rect(pg)
     if shot and stg:
-        await pg.screenshot(path=os.path.join(OUT, shot), clip=stg)
+        await take_shot(pg, os.path.join(OUT, shot), clip=stg)
         check(f"[{tag}] 스크린샷 {shot} — 실사 루나(발밑 그림자·투명 배경·이름표)", png_size(os.path.join(OUT, shot)) > 60000, {"png": png_size(os.path.join(OUT, shot))})
 
     # 인사(wave) → 손 흔들기 프레임 / 말하기(talk) → 손 흔들기 프레임
@@ -270,9 +296,12 @@ async def luna_flow(pg, tag, shot=None, shot_suit=None, capshot=None, do_cap=Tru
     await pg.wait_for_timeout(350)
     tk = await pg.evaluate("() => window.__ML_TRADING3D.lunaInfo().sprite.key")
     check(f"[{tag}] 말하기(talk) — 손 흔들기 프레임으로 반응", tk == "santa-wave", {"key": tk})
-    await pg.wait_for_timeout(1600)
+    for _ in range(30):
+        await pg.wait_for_timeout(400)
+        if await pg.evaluate("() => window.__ML_TRADING3D.lunaInfo().sprite.key") == "santa": break
 
-    # 정장(12/26) 수동 전환 → 스프라이트 교체 확인 후 원복
+    # 정장(12/26) 전환 — localStorage override(ml.v480.lunaOutfit='suit') 로 5초 자동 체크와 충돌 없이 고정 후 원복
+    await pg.evaluate("() => { try { localStorage.setItem('ml.v480.lunaOutfit', JSON.stringify('suit')); } catch (_) {} }")
     so = await pg.evaluate("() => window.__ML_TRADING3D.lunaOutfit('suit')")
     await pg.wait_for_timeout(900)
     li2 = await pg.evaluate("() => window.__ML_TRADING3D.lunaInfo()")
@@ -282,7 +311,8 @@ async def luna_flow(pg, tag, shot=None, shot_suit=None, capshot=None, do_cap=Tru
           {"outfit": (li2 or {}).get("outfit"), "sprite": sp2})
     if shot_suit:
         stg2 = await stage_rect(pg)
-        if stg2: await pg.screenshot(path=os.path.join(OUT, shot_suit), clip=stg2)
+        if stg2: await take_shot(pg, os.path.join(OUT, shot_suit), clip=stg2)
+    await pg.evaluate("() => { try { localStorage.setItem('ml.v480.lunaOutfit', JSON.stringify('santa')); } catch (_) {} }")
     await pg.evaluate("() => window.__ML_TRADING3D.lunaOutfit('santa')")
     await pg.wait_for_timeout(400)
 
@@ -312,9 +342,13 @@ async def luna_flow(pg, tag, shot=None, shot_suit=None, capshot=None, do_cap=Tru
     await pg.evaluate("() => { try { window.__ML_TRADING3D.lunaClose(); } catch (_) {} }")
     await pg.wait_for_timeout(400)
 
-    # 캡처 카드
+    # 캡처 카드 — 동전·하트 연출이 끝나고 서 있는 자세로 돌아온 뒤 캡처
     if do_cap:
         try:
+            for _ in range(100):
+                await pg.wait_for_timeout(400)
+                idle = await pg.evaluate("() => { const i = window.__ML_TRADING3D.lunaInfo(); return (!i.act || i.actEl >= i.actDur) && !i.coinVisible && i.hearts === 0; }")
+                if idle: break
             await pg.evaluate("() => { try { window.__ML_TRADING3D.lunaWarp(2.3, 6.55, 0.0); } catch (_) {} }")
             await pg.wait_for_timeout(700)
             await pg.click(".w480-sp-pane.on .w480-pr-capbtn", timeout=6000)
@@ -323,7 +357,8 @@ async def luna_flow(pg, tag, shot=None, shot_suit=None, capshot=None, do_cap=Tru
                 return cv ? { w: cv.width, h: cv.height, text: (CAP.text || '').slice(0, 120), blob: it.blob ? it.blob.size : 0 } : null; }""")
             imgel = await pg.query_selector("#capImg")
             if imgel and capshot:
-                await imgel.screenshot(path=os.path.join(OUT, capshot))
+                try: await imgel.screenshot(path=os.path.join(OUT, capshot))
+                except Exception: pass
             check(f"[{tag}] 트레이딩룸 캡처(snapCard) — 1080×1400 · '개인 트레이딩룸' 1개 · 실사 루나 포함 캡처",
                   bool(card) and card.get("w") == 1080 and card.get("h") == 1400 and (card.get("text") or "").count("개인 트레이딩룸") == 1 and card.get("blob", 0) > 30000,
                   {"card": card, "png": png_size(os.path.join(OUT, capshot)) if capshot else None})
@@ -345,7 +380,7 @@ async def home_ov_fresh(pg, tag, shot=None):
     await pg.evaluate("() => { const w = document.querySelector('#hOvWrap'); if (w) { w.style.scrollMarginTop = '170px'; w.scrollIntoView({ block: 'start' }); } }")
     await pg.wait_for_timeout(500)
     if shot:
-        await pg.screenshot(path=os.path.join(OUT, shot))
+        await take_shot(pg, os.path.join(OUT, shot))
     ok2 = (bool(ok) and bool(s) and s.get("items", 0) >= 20 and s.get("fresh") is True and s.get("fromCache") is False
            and s.get("feed") == "live" and s.get("warn") is False and s.get("tiles", 0) > 0
            and (s.get("miniN", 0) in (0, 3)))
@@ -378,6 +413,8 @@ async def local_browser():
         check("[로컬390] JS 예외 0", not errs, errs[:4])
         check("[로컬390] 자사·워커 4xx 0", not bad4, bad4[:5])
         await ctx.close()
+        await b.close()
+        b = await p.chromium.launch()          # v4.12.55 · PC 는 새 브라우저(헤드리스 GL 컨텍스트 누적 방지)
 
         # ── 1440 PC: 트레이딩룸 루나
         ctx = await b.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=1, user_agent=UA_M)
@@ -440,7 +477,7 @@ async def stale_scenarios():
               and s.get("warnTxt", "").startswith("⏳ 직전 참고값") and s.get("tiles", 0) == 2, s)
         await pg.evaluate("() => { const w = document.querySelector('#hOvWrap'); if (w) { w.style.scrollMarginTop = '170px'; w.scrollIntoView({ block: 'start' }); } }")
         await pg.wait_for_timeout(400)
-        await pg.screenshot(path=os.path.join(OUT, "v41255-local-24h-cache.png"))
+        await take_shot(pg, os.path.join(OUT, "v41255-local-24h-cache.png"))
         cap = await pg.evaluate("""async () => { try { await ovCapture(''); } catch (e) { return 'ERR ' + e; }
             await new Promise((r) => setTimeout(r, 250)); const t = document.querySelector('.toast'); return t ? t.textContent : ''; }""")
         check("[24H-A] 직전 참고값 캡처 차단 — '실시간 값을 불러온 뒤 캡처할 수 있어요' 토스트 · 캡처 실행 0",
@@ -532,6 +569,8 @@ async def live_checks():
         check("라이브390 JS 예외 0", not errs, errs[:4])
         check("라이브390 자사 4xx 0", not bad4, bad4[:5])
         await ctx.close()
+        await b.close()
+        b = await p.chromium.launch()          # v4.12.55 · PC 는 새 브라우저(헤드리스 GL 컨텍스트 누적 방지)
 
         # 1440 PC 라이브
         ctx = await b.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=1, user_agent=UA_M)
