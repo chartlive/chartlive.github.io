@@ -866,6 +866,7 @@
       var sh = m.short;
       L.short = {
         rlim: fmtShortPct(sh.rlim), qty: fmtQtyShort(sh.qty), vol: fmtQtyShort(sh.vol), se: fmtEokShort(sh.se),
+        d: (sh.d && sh.d.length === 8) ? ((+sh.d.slice(4, 6)) + '.' + sh.d.slice(6, 8)) : '',
         avg: fmtKrw(sh.avg), px: isNum(sh.px) ? fmtKrw(sh.px) : '–',
         gapTxt: sh.zone ? ((sh.zone.gap > 0 ? '+' : '') + sh.zone.gap.toFixed(2) + '%') : '',
         zoneTxt: sh.zone ? sh.zone.label : '', loss: !!(sh.zone && sh.zone.loss),
@@ -951,19 +952,19 @@
       g.strokeStyle = 'rgba(255,255,255,.09)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x0, y + 4); g.lineTo(x1, y + 4); g.stroke();
       g.textAlign = 'left'; g.fillStyle = '#eef2f9'; g.font = '850 21px ' + FONT; g.fillText('📉 공매도 현황', x0, y + 30);
       g.textAlign = 'right'; g.fillStyle = '#8e9bb0'; g.font = '700 16px ' + FONT; g.fillText('한국거래소(KRX) · 공매도 거래 기준', x1, y + 30);
-      var sy = y + 48, sw3 = (innerW - 24) / 3, sh3 = 76;
+      var sy = y + 48, sw3 = (innerW - 24) / 3, sh3 = 84;
       var sBox = [
         ['당일 공매도 비중', S.rlim, '거래량 대비'],
         ['공매도 거래량', S.qty, '전체 ' + S.vol],
-        ['공매도 거래대금', S.se, '거래 기준']
+        ['공매도 거래대금', S.se, S.d ? S.d + ' 기준' : '거래 기준']
       ];
       for (var k = 0; k < 3; k++) {
         var bx = x0 + k * (sw3 + 12);
         g.fillStyle = 'rgba(255,255,255,.05)'; roundRect(g, bx, sy, sw3, sh3, 14); g.fill();
         g.strokeStyle = 'rgba(255,255,255,.08)'; g.lineWidth = 1.5; roundRect(g, bx, sy, sw3, sh3, 14); g.stroke();
-        g.textAlign = 'left'; g.fillStyle = '#93a0b8'; g.font = '700 16px ' + FONT; g.fillText(sBox[k][0], bx + 16, sy + 22);
-        fitFont(g, sBox[k][1], 850, 28, sw3 - 32); g.fillStyle = '#ffffff'; g.fillText(sBox[k][1], bx + 16, sy + 46);
-        g.fillStyle = '#7b8799'; g.font = '650 14px ' + FONT; fitFont(g, sBox[k][2], 650, 14, sw3 - 32); g.fillText(sBox[k][2], bx + 16, sy + 64);
+        g.textAlign = 'left'; g.fillStyle = '#93a0b8'; g.font = '700 16px ' + FONT; g.fillText(sBox[k][0], bx + 16, sy + 23);
+        fitFont(g, sBox[k][1], 850, 28, sw3 - 32); g.fillStyle = '#ffffff'; g.fillText(sBox[k][1], bx + 16, sy + 48);
+        g.fillStyle = '#7b8799'; g.font = '650 14px ' + FONT; fitFont(g, sBox[k][2], 650, 14, sw3 - 32); g.fillText(sBox[k][2], bx + 16, sy + 69);
       }
       y = sy + sh3 + 10;
       /* 공매도 평단 vs 현재가 · 누가 손실/이익 구간인지 */

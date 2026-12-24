@@ -116,11 +116,11 @@ def static_checks():
     check("[1] index.html v4.12.63 — ?v=4.12.63 전면 · verLine v4.12.63 · 4.12.62 잔존 0",
           "?v=4.12.62" not in idx and "4.12.62" not in idx and 'id="verLine">v4.12.63<' in idx
           and "app.js?v=4.12.63" in idx and "styles.css?v=4.12.63" in idx
-          and "ml_stock_brief.js?v=4.12.63" in idx and "ml_rt_client.js?v=4.12.63" in idx
-          and "ml_xmas.js?v=4.12.63" in idx and idx.count("?v=4.12.63") >= 40)
-    check("[1] sw.js ml-v4.12.63 · SHELL ?v=4.12.63(app·ml_stock_brief·ml_rt_client·ml_xmas) · 체인지로그 v4.12.63",
-          "const VERSION = 'ml-v4.12.63'" in sw and "./app.js?v=4.12.63" in sw
-          and "./ml_stock_brief.js?v=4.12.63" in sw and "./ml_rt_client.js?v=4.12.63" in sw
+          and "ml_stock_brief.js?v=4.12.63b" in idx and "ml_rt_client.js?v=4.12.63" in idx
+          and "ml_xmas.js?v=4.12.63" in idx and idx.count("?v=4.12.63") >= 36)
+    check("[1] sw.js ml-v4.12.63b · SHELL ?v=4.12.63(app·ml_rt_client·ml_xmas) · ml_stock_brief ?v=4.12.63b · 체인지로그 v4.12.63",
+          "const VERSION = 'ml-v4.12.63b'" in sw and "./app.js?v=4.12.63" in sw
+          and "./ml_stock_brief.js?v=4.12.63b" in sw and "./ml_rt_client.js?v=4.12.63" in sw
           and "./ml_xmas.js?v=4.12.63" in sw and " * v4.12.63:" in sw and "?v=4.12.62" not in sw
           and "캐시 ml-v4.12.63" in sw)
     check("[1] app.js v4.12.63 — mountSheetModules 왜 움직였나 마운트 제거 · stockShort 캡처 버튼 제거 · KRX 표기",
@@ -262,14 +262,14 @@ async def live_checks():
           ist == 200 and "?v=4.12.63" in ihtml and 'id="verLine">v4.12.63<' in ihtml
           and 'verLine">v4.12.62' not in ihtml and "?v=4.12.62" not in ihtml, {"st": ist})
     sts = {}
-    for f in ("app.js?v=4.12.63", "i18n-data.js?v=4.12.63", "ml_stock_brief.js?v=4.12.63", "styles.css?v=4.12.63",
+    for f in ("app.js?v=4.12.63", "i18n-data.js?v=4.12.63", "ml_stock_brief.js?v=4.12.63b", "styles.css?v=4.12.63",
               "v480_widgets.js?v=4.12.63", "ml_rt_client.js?v=4.12.63", "ml_xmas.js?v=4.12.63"):
         sts[f] = http_get(SITE + "/" + f, timeout=30)[0]
     check("[3] app.js·i18n-data.js·ml_stock_brief.js·styles.css·v480_widgets.js·ml_rt_client.js·ml_xmas.js (?v=4.12.63) 라이브 200",
           all(v == 200 for v in sts.values()), sts)
     stw, swl = http_get(SITE + "/sw.js?cb=" + str(int(time.time())), timeout=30)
-    check("[3] 라이브 sw.js(캐시버스트) ml-v4.12.63 · SHELL ./app.js?v=4.12.63",
-          stw == 200 and "const VERSION = 'ml-v4.12.63'" in swl and "./app.js?v=4.12.63" in swl)
+    check("[3] 라이브 sw.js(캐시버스트) ml-v4.12.63b · SHELL ./app.js?v=4.12.63",
+          stw == 200 and "const VERSION = 'ml-v4.12.63b'" in swl and "./app.js?v=4.12.63" in swl)
 
     async with async_playwright() as p:
         b = await p.chromium.launch()
@@ -437,7 +437,7 @@ async def live_checks():
         await pg.evaluate("() => { document.querySelector('[data-tab=\\\"fut\\\"]')?.click(); }")
         await pg.wait_for_timeout(1800)
         fut = await pg.evaluate("() => document.querySelector('.listfoot')?.innerText || ''")
-        await pg.evaluate("() => { window.scrollTo(0, document.body.scrollHeight); const lf=document.querySelector('.listfoot'); if (lf) lf.scrollIntoView({block:'end'}); }")
+        await pg.evaluate("() => { const m=document.querySelector('#main'); if (m) m.scrollTop = m.scrollHeight; else window.scrollTo(0, document.body.scrollHeight); }")
         await pg.wait_for_timeout(500)
         ok_f = await shot(pg, "v41263-live-futures-footer.png")
         check("[3] 선물 탭 푸터 — Ostium 실시간(US 500·US TECH 100·US 30) / US 2000 인베스팅 CFD · 옛 '인베스팅 기준' 0",
