@@ -15,7 +15,7 @@
   'use strict';
   if (typeof window === 'undefined') return;
 
-  var VERSION = '1.2.0';
+  var VERSION = '1.2.1';
   var BASE = 'https://rt.marketlive.kr';
   /* coin 채널은 일부러 구독하지 않는다 — 앱은 업비트 WebSocket 으로 코인 시세를 직접 받고,
      릴레이 coin delta 는 한 번에 ~60KB(10초마다)라 모바일 대역폭에 손해가 크다(설계서 §5-3). */
@@ -111,14 +111,20 @@
     try {
       var ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
       var tmr = ctl ? setTimeout(function () { try { ctl.abort(); } catch (_) {} }, 6000) : 0;
+      var prevCh = CH.join(',');
+      /* v4.12.66b · Relay v2.2(kw_us) 배포 전 구버전은 모르는 채널이 섞이면 400 + {ok:false, channels:[지원 목록]} →
+         그 목록과 교집합만 켠다(uslive·fx_live·fx_krw 는 바로 살고 kw_us 는 v2.2 배포 후 60초 재프로브에서 자동 합류). */
       fetch(BASE + '/snapshot?ch=' + OPT_CH.join(','), { mode: 'cors', cache: 'no-store', signal: ctl ? ctl.signal : undefined })
-        .then(function (r) { if (!r.ok) return null; return r.json(); })
+        .then(function (r) { return r.json().catch(function () { return null; }); })
         .then(function (j) {
           if (tmr) clearTimeout(tmr);
-          var chs = (j && j.ok && j.channels) || null;
-          var prev = CH.join(',');
+          var chs = (j && j.ok && j.channels && !Array.isArray(j.channels)) ? j.channels : null;
+          var sup = (j && Array.isArray(j.channels)) ? j.channels : null;
+          var has = false;
           if (chs) { for (var i = 0; i < OPT_CH.length; i++) { if (chs[OPT_CH[i]]) v2Have[OPT_CH[i]] = true; } }
-          done(!!(chs && (chs.uslive || chs.fx_live || chs.fx_krw || chs.kw_us)), CH.join(',') !== prev);
+          else if (sup) { for (var k = 0; k < OPT_CH.length; k++) { if (sup.indexOf(OPT_CH[k]) >= 0) v2Have[OPT_CH[k]] = true; } }
+          for (var m = 0; m < OPT_CH.length; m++) { if (v2Have[OPT_CH[m]]) has = true; }
+          done(has, CH.join(',') !== prevCh);
         })
         .catch(function () { if (tmr) clearTimeout(tmr); done(false, false); });
     } catch (_) { done(false, false); }

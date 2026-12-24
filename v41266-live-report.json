@@ -1,0 +1,156 @@
+{
+ "pass": [
+  "[1] index.html ?v=4.12.66 전면 · 4.12.65 잔존 0 · verLine",
+  "[1] sw.js ml-v4.12.66 · SHELL ?v=4.12.66 · 체인지로그",
+  "[1] app.js VERSION v4.12.66",
+  "[1] 실폰#1 🔔 종 알림 = 공지+속보만 (ANNOUNCE · inboxList kind==='hot')",
+  "[1] 실폰#3 upbitGate 10.5s + kickCoinSeed + cfFetch ct=0",
+  "[1] 실폰#4 캡처→뒤로가기 (CAP_TRIGGER_SEL · backGuardCapOpened · reserve)",
+  "[1] 리본 '업그레이드 중' · srv4 · 금지어 0",
+  "[1] F01/F02/F03 CSS",
+  "[1] 정장 루나 이름표 머리 위 (lunaHeadTop = 2.62)",
+  "[1] 리포트 2.0 함수",
+  "[1] P0-2 미장 AI 공유카드 채움 · P1-17 (분기 E)/(연간 E)",
+  "[1] P0-4 0종목 포트폴리오 공유 차단",
+  "[1] 모의투자 랭킹 자동 등록(쿨다운 60초 · 문구)",
+  "[1] Relay v2.1/v2.2 (fx_live·fx_krw·kw_us)",
+  "[1] 워커 v1.10.16 · rptFixCloseTimes · ct=0",
+  "[1] P1/P2 소품 (괴리율 nowrap · nrk-cnt · rtyf 문구 · 기업 기준일 마침표 · st-on·24H 배지)",
+  "[LIVE] worker /health v1.10.16 / site 4.12.66",
+  "[LIVE] 홈 헤더 — 리본 '업그레이드 중' · ● LIVE 알약 컴팩트(≤120px) · 추천칩 페이드 · keep-all · 산타 로고",
+  "[LIVE] 🔔 종 알림 — 공지사항·속보만 표시 (패치노트 없음) · 스크린샷 v41266-live-bell-notif.png",
+  "[LIVE] 암호화폐 KRW 즉시 시드 — btc 값 존재 + 3.5초 뒤 ts 전진 · 스크린샷 v41266-live-crypto-tick.png",
+  "[LIVE] 리포트 모달 Escape 닫기",
+  "[LIVE] P1-4 뉴스 핫헤더 — 건수 줄이 접기 버튼과 겹침 0 · 건수 줄 아래로",
+  "[LIVE] P1-5 ETF 괴리율 — 한 줄(높이 ≤ 18px) · 'NAV 12/24 기준' 짧은 라벨",
+  "[PC 1440] 홈 3열 스크린샷 v41266-live-pc-home.png · 문서 높이 900",
+  "[EN] 홈 — '불Calm' 0 · 언어 en · 리본 영문화 · 스크린샷 v41266-live-en-home.png",
+  "[Luna] 정장 360° 루나 이름표 머리 위 확인용 스크린샷 v41266-live-luna-label.png"
+ ],
+ "fail": [
+  "[1] 실폰#2 속보 클릭 → openNewsArticle",
+  "[1] P0-3 EN 불Calm 수정(불안정 사전)",
+  "[LIVE] sw.js ml-v4.12.66",
+  "[LIVE] 속보 알림 → 속보 기사 클릭 → 기사 상세(#artModal) 열림 · 스크린샷 v41266-live-breaking-article.png",
+  "[LIVE] 캡처 모달 → history.back() → 모달만 닫히고 앱 유지 · 스크린샷 v41266-live-capture-back.png",
+  "[LIVE] 🔥 리포트 2.0 — 좌우대칭 카드쌍 · VIX/공탐 · 테마 TOP3 · 공매도 · 일정/휴장 · 날짜칩 .on · '인베스팅' 0 · 스크린샷 v41266-live-report2.png",
+  "[LIVE] P0-2 NVDA AI 공유 카드 — 시총·52주 타일 + 52주 범위 블록 (빈 판 해결) · 스크린샷 v41266-live-nvda-share.png",
+  "[LIVE] JS 예외 0 · 자사 4xx 0 · CF 요청 69건"
+ ],
+ "extra": {
+  "mobile": {
+   "home": {
+    "ribbon": "🔧 이용자 증가로 실시간 서버 업그레이드 중 · 잠시 불안정할 수 있어요 ❄️ 🎵 ✕",
+    "stw": 59,
+    "stflex": "0 0 auto",
+    "chipMask": "linear-gradient(90deg, rgb(0, 0, 0) calc(100% - 30px), rgba(0, 0, 0, 0) 100%)",
+    "chipOverflow": 1123,
+    "keepAll": "keep-all",
+    "text": "",
+    "hasDanny": false
+   },
+   "homeShot": "v41266-live-home-header.png",
+   "bell": {
+    "nrow": 3,
+    "hot": 1,
+    "hasNotice": true,
+    "hasHot": true,
+    "patch": true,
+    "txt": "알림 설정\n📢 공지사항\n공지사항 · 패치노트 ›\n2026.12.25\n🔧 실시간 서버 업그레이드 안내\n이용자 증가로 실시간 서버를 업그레이드하고 있어요. 잠시 불안정할 수 있어요.\n2026.12.25\n🎄 크리스마스 휴장 안내\n12/25(금) 한국·미국 증시가 휴장해요. 12/28(월)부터 정상 운영해요.\n2026.12.25\n⏰ 연말·신정 휴장 안내\n12/31(목) 국내 증시 휴장 · 1/"
+   },
+   "bellShot": "v41266-live-bell-notif.png",
+   "art": {
+    "vis": true,
+    "title": "마켓라이브 검증용 속보\n방금\n연합뉴스\n\n본문을 불러오는 중…\n\n원문이 열리지 않아 요약으로 보여드려요. 아래 `원문 보기`를 눌러주세요.\n\n원문 보기 ↗\n🔗 링크 공유\n기사 카드 공유"
+   },
+   "artShot": "v41266-live-breaking-article.png",
+   "cap": {
+    "before": {
+     "open": false,
+     "on": "modal capmodal"
+    },
+    "after": {
+     "open": false,
+     "alive": true,
+     "href": "https://marketlive.kr/?v=4.12.66&qa=1798143532",
+     "bodyH": 844
+    }
+   },
+   "capShot": "v41266-live-capture-back.png",
+   "crypto": {
+    "t1": {
+     "p": 65000000,
+     "ts": 1798143553408,
+     "src": "업비트 실시간"
+    },
+    "t2": {
+     "p": 65000000,
+     "ts": 1798143557995,
+     "src": "업비트 실시간"
+    }
+   },
+   "cryptoShot": "v41266-live-crypto-tick.png",
+   "report": {
+    "open": true,
+    "pairs": 5,
+    "sent": true,
+    "themes": true,
+    "short": true,
+    "ev": true,
+    "inv": true,
+    "kst06": false,
+    "onChip": 1,
+    "txt": "📰 마켓라이브 시황 리포트\n대상: 12.24(목) 미 정규장 장중(후반) 기준\n발행 2026.12.25 04:00 KST · 자동 정리\n최신\n국장\n🌅 국장장전\n☀️ 국장오전\n⚡ 국장오후\n🌇 국장마감\n미장\n🌙 미장장전\n🌃 미장전반\n🔥 미장후반\n🏁 미장마감\n12.24 🔥 미장후반\n12.24 🌃 미장전반\n12.24 🌙 미장장전\n12.24 🌇 국장마감\n12.24 ⚡ 국장오후\n12.24 ☀️ 국장오전\n12.24 🌅 국장장전\n12.23 🏁 미장마감\n"
+   },
+   "reportShot": "v41266-live-report2.png",
+   "nvda": {
+    "err": "no item",
+    "tiles": [],
+    "w52": null,
+    "trend": 0
+   },
+   "news": {
+    "tr": 160,
+    "fr": 202,
+    "cntTop": 183,
+    "ov": false
+   },
+   "newsShot": "v41266-live-news-etf.png",
+   "etf": [
+    {
+     "t": "괴리율(NAV 12/24 기준)-0.02%",
+     "h": 12
+    },
+    {
+     "t": "괴리율(NAV 12/24 기준)+0.11%",
+     "h": 12
+    },
+    {
+     "t": "괴리율(NAV 12/24 기준)0.00%",
+     "h": 12
+    },
+    {
+     "t": "괴리율(NAV 12/24 기준)-0.04%",
+     "h": 12
+    },
+    {
+     "t": "괴리율(NAV 12/24 기준)+0.12%",
+     "h": 12
+    },
+    {
+     "t": "괴리율(NAV 12/24 기준)-0.03%",
+     "h": 12
+    }
+   ],
+   "etfShot": "v41266-live-etf-nav.png",
+   "cf": 69,
+   "errs": [],
+   "bad4xx": [
+    [
+     400,
+     "https://rt.marketlive.kr/snapshot?ch=uslive,fx_live,fx_krw,kw_us"
+    ]
+   ]
+  }
+ }
+}

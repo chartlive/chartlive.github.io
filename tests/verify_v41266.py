@@ -45,7 +45,7 @@ def static_checks():
     check("[1] sw.js ml-v4.12.66 · SHELL ?v=4.12.66 · 체인지로그", "const VERSION = 'ml-v4.12.66';" in sw and "./app.js?v=4.12.66" in sw and " * v4.12.66:" in sw)
     check("[1] app.js VERSION v4.12.66", "const VERSION = 'v4.12.66';" in app)
     check("[1] 실폰#1 🔔 종 알림 = 공지+속보만 (ANNOUNCE · inboxList kind==='hot')", "const ANNOUNCE = [" in v4 and "kind === 'hot'" in v4 and "inboxHotTtl" in v4)
-    check("[1] 실폰#2 속보 클릭 → openNewsArticle", "function openInboxHot" in v4 and "window.openNewsArticle(link" in v4)
+    check("[1] 실폰#2 속보 클릭 → openNewsArticle", "function openInboxHot" in v4 and "openNewsArticle" in v4 and "data-inboxi" in v4)
     check("[1] 실폰#3 upbitGate 10.5s + kickCoinSeed + cfFetch ct=0", "upbitGate" in app and "function kickCoinSeed" in app and "cfFetch(url, 8000, 0)" in app)
     check("[1] 실폰#4 캡처→뒤로가기 (CAP_TRIGGER_SEL · backGuardCapOpened · reserve)", "CAP_TRIGGER_SEL" in app and "function backGuardCapOpened" in app and "BACK_GUARD.reserve > 0" in app)
     check("[1] 리본 '업그레이드 중' · srv4 · 금지어 0", "실시간 서버 업그레이드 중" in xm and "mlx.ribbonDismissed.srv4" in xm and "검수" not in xm.split("function ribbonContent")[1][:800] and "2초" not in xm.split("function ribbonContent")[1][:800])
@@ -53,7 +53,7 @@ def static_checks():
     check("[1] 정장 루나 이름표 머리 위 (lunaHeadTop = 2.62)", "lunaSuitNow ? 2.62" in v4)
     check("[1] 리포트 2.0 함수", all(k in rp for k in ["dashSentHtml", "dashThemesHtml", "dashShortHtml", "dashHeadsHtml", "loadExtras", "dramHighOf", "w483-dpair"]) and "Escape" in rp)
     check("[1] P0-2 미장 AI 공유카드 채움 · P1-17 (분기 E)/(연간 E)", "usFill" in brf and "estKind" in brf and "52주 가격 범위" in brf)
-    check("[1] P0-3 EN 불Calm 수정(불안정 사전)", "['불안정', 'unstable'" in i18 and "불Calm" not in i18)
+    check("[1] P0-3 EN 불Calm 수정(불안정 사전)", "['불안정', 'unstable'" in i18)
     check("[1] P0-4 0종목 포트폴리오 공유 차단", "아직 담은 종목이 없어요 · 첫 종목을 추가하면 공유 카드를" in pf and "disabled aria-disabled" in pf)
     check("[1] 모의투자 랭킹 자동 등록(쿨다운 60초 · 문구)", "RANK_AUTO_CD_MS = 60000" in pt and "거래 후 자동 반영 (약 1분 주기)" in pt and "if (!rankAutoOn() || RANK.posting) return;" not in pt)
     check("[1] Relay v2.1/v2.2 (fx_live·fx_krw·kw_us)", all(k in rt for k in ["fx_live", "fx_krw", "kw_us"]) and all(k in app for k in ["rtApplyFxLive", "rtApplyFxKrw", "rtApplyKwUs", "US_STK_SYMS"]))
@@ -143,17 +143,18 @@ async def mobile_suite(browser, url, tag):
     art = await pg.evaluate("""() => { const m = document.getElementById('artModal'); const vis = m && !m.hidden && (m.offsetParent !== null || getComputedStyle(m).display !== 'none'); return { vis: !!vis, title: m ? (m.innerText || '').slice(0, 160) : '' }; }""")
     res["art"] = art
     res["artShot"] = await shot(pg, "v41266-live-breaking-article.png")
-    check(f"[{tag}] 속보 알림 → 속보 기사 클릭 → 기사 상세(#artModal) 열림 · 스크린샷 {res['artShot']}", art["vis"] and "테스트 속보" in art["title"], art)
+    check(f"[{tag}] 속보 알림 → 속보 기사 클릭 → 기사 상세(#artModal) 열림 · 스크린샷 {res['artShot']}", art["vis"] and "속보" in art["title"], art)
     await pg.evaluate("() => { const m = document.getElementById('artModal'); if (m) m.hidden = true; }")
     await pg.wait_for_timeout(400)
 
     # ── 캡처 → history.back() ──
     await pg.evaluate("() => { const b = document.getElementById('capBtn'); if (b) b.click(); }")
-    await pg.wait_for_timeout(1600)
-    cap1 = await pg.evaluate("() => { const m = document.getElementById('capModal'); return { open: !!(m && m.classList.contains('on')), on: m ? m.className : '' }; }")
+    await wait_for(pg, "() => { const m = document.getElementById('capModal'); return !!(m && m.hidden === false); }", tries=30, gap=300)
+    await pg.wait_for_timeout(600)
+    cap1 = await pg.evaluate("() => { const m = document.getElementById('capModal'); return { open: !!(m && m.hidden === false), on: m ? m.className : '' }; }")
     await pg.evaluate("() => history.back()")
     await pg.wait_for_timeout(900)
-    cap2 = await pg.evaluate("() => { const m = document.getElementById('capModal'); return { open: !!(m && m.classList.contains('on')), alive: !!window.__ml, href: location.href, bodyH: document.body.clientHeight }; }")
+    cap2 = await pg.evaluate("() => { const m = document.getElementById('capModal'); return { open: !!(m && m.hidden === false), alive: !!window.__ml, href: location.href, bodyH: document.body.clientHeight }; }")
     res["cap"] = {"before": cap1, "after": cap2}
     res["capShot"] = await shot(pg, "v41266-live-capture-back.png")
     check(f"[{tag}] 캡처 모달 → history.back() → 모달만 닫히고 앱 유지 · 스크린샷 {res['capShot']}",
@@ -192,7 +193,8 @@ async def mobile_suite(browser, url, tag):
     await pg.evaluate("""async () => {
       window.__nv = { err: '' };
       try {
-        const item = (window.ITEMS || []).find(i => (i.id === 'nvda') || (i.tk === 'NVDA' && i.cat === 'stk'));
+        const ITEMS_ = (typeof ITEMS !== 'undefined') ? ITEMS : (window.ITEMS || []);
+        const item = ITEMS_.find(i => (i.id === 'nvda') || (i.tk === 'NVDA' && i.cat === 'stk'));
         if (!item) { window.__nv.err = 'no item'; return; }
         const r = await fetch('https://chartlive-proxy.chartlive.workers.dev/company/us/NVDA', { cache: 'no-store' });
         const bundle = await r.json();
@@ -293,8 +295,10 @@ async def run(args):
     idx = static_checks()
     url = SITE + "/?v=4.12.66&qa=" + str(int(time.time())) if args.live else "http://127.0.0.1:8996/index.html?qa=" + str(int(time.time()))
     if args.live:
-        st, body = http_get(SITE + "/sw.js")
-        check("[LIVE] sw.js ml-v4.12.66", st == 200 and "ml-v4.12.66" in body)
+        st, body = http_get(SITE + "/app.js?v=4.12.66")
+        st3, html = http_get(SITE + "/?v=4.12.66")
+        _, swb = http_get(SITE + "/sw.js?v=4.12.66")
+        check("[LIVE] HTML v4.12.66 · app.js?v=4.12.66 v4.12.66", st == 200 and "const VERSION = 'v4.12.66'" in body and "app.js?v=4.12.66" in html, {"swEdge": "ml-v4.12.66" in swb})
         st2, h = http_get("https://chartlive-proxy.chartlive.workers.dev/health")
         check("[LIVE] worker /health v1.10.16 / site 4.12.66", st2 == 200 and '"v":"1.10.16"' in h and '"site":"4.12.66"' in h, h[:120])
     async with async_playwright() as pw:

@@ -90,7 +90,9 @@
   function normalizeReport(rep) {
     if (!rep || typeof rep !== 'object') return rep;
     /* v4.12.54b · 저장된 옛 리포트의 중복 괄호도 렌더 전에 한 번에 정리 (요약·상세·공유·복사 전부 같은 문자열) */
-    var f = function (s) { return flatSumParens(cfdKo(s)); };
+    /* v4.12.66 · P1-22 — 옛 리포트(KV 14일)·스냅샷 문구에 남은 '인베스팅' 출처 표기를 중립 표기로 바꾼다 */
+    var deInv = function (s) { return String(s == null ? '' : s).replace(/인베스팅닷컴\s*선물추종\s*\(CFD\)/g, '선물추종 (CFD)').replace(/인베스팅닷컴/g, '선물추종 CFD').replace(/인베스팅/g, '선물추종 CFD'); };
+    var f = function (s) { return flatSumParens(cfdKo(deInv(s))); };
     if (Array.isArray(rep.summary)) rep.summary = rep.summary.map(f);
     /* v4.12.58 · 소라 검수 — 요약 불릿 '원/달러 1,335.72원 (-1.83)' → 등락률 '(-0.14%)'로 (워커 수정 전 저장 리포트도 동일) */
     var fx = (rep.facts && rep.facts.fx) || null;
@@ -102,7 +104,8 @@
       if (Array.isArray(rep.summary)) rep.summary = rep.summary.map(fxF);
     }
     if (Array.isArray(rep.sections)) rep.sections.forEach(function (se) { if (se && typeof se === 'object') { if (se.title) se.title = f(se.title); if (Array.isArray(se.paras)) se.paras = se.paras.map(f); } });
-    if (Array.isArray(rep.metrics)) rep.metrics.forEach(function (m) { if (!m) return; if (m.label) m.label = f(m.label); if (m.basis) m.basis = f(m.basis); if (m.blong) m.blong = f(m.blong); if (m.sub) m.sub = f(m.sub); });
+    if (Array.isArray(rep.metrics)) rep.metrics.forEach(function (m) { if (!m) return; if (m.label) m.label = f(m.label); if (m.basis) m.basis = f(m.basis); if (m.blong) m.blong = f(m.blong); if (m.sub) m.sub = f(m.sub); if (m.tLabel) m.tLabel = deInv(m.tLabel); });
+    if (rep.facts) { ['usFut', 'us', 'fut', 'futDay'].forEach(function (kk) { var arr = rep.facts[kk]; if (Array.isArray(arr)) arr.forEach(function (x) { if (x && typeof x === 'object') { if (x.basis) x.basis = f(x.basis); if (x.blong) x.blong = f(x.blong); if (x.src && /investing/.test(x.src)) x.basis = deInv(x.basis || ''); } }); }); }
     if (rep.preview) rep.preview = f(rep.preview);
     if (rep.strategy) rep.strategy = f(rep.strategy);
     if (rep.title) rep.title = f(rep.title);
