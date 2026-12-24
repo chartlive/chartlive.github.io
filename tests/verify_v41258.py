@@ -117,7 +117,7 @@ def static_checks():
     check("index.html v4.12.58b — ml_rt_client.js?v=4.12.58e 가 app.js 바로 앞 · ml_xmas.js?v=4.12.58b",
           '<script src="ml_rt_client.js?v=4.12.58e"></script>\n<script src="app.js?v=4.12.58"></script>' in idx
           and '<script src="ml_xmas.js?v=4.12.58b" defer></script>' in idx, "")
-    check("sw.js ml-v4.12.58b · SHELL ml_rt_client ?v=4.12.58b · app ?v=4.12.58 · ml_xmas ?v=4.12.58b",
+    check("sw.js ml-v4.12.58b · SHELL ml_rt_client ?v=4.12.58e · app ?v=4.12.58 · ml_xmas ?v=4.12.58b",
           "const VERSION = 'ml-v4.12.58b';" in sw and "'./ml_rt_client.js?v=4.12.58e'," in sw
           and "'./app.js?v=4.12.58'," in sw and "'./ml_xmas.js?v=4.12.58b'," in sw and " * v4.12.58:" in sw, "")
     app = read("app.js"); v4 = read("v480_widgets.js"); rpt = read("v483_report.js"); wr = read("worker/index.js"); rt = read("ml_rt_client.js"); xm = read("ml_xmas.js"); css = read("styles.css")
@@ -591,8 +591,8 @@ async def live_checks():
         ver = await pg.evaluate("""() => ({ vl: (document.getElementById('verLine')||{}).textContent||'',
             app: (document.querySelector('script[src*="app.js"]')||{}).src||'', rt: (document.querySelector('script[src*="ml_rt_client"]')||{}).src||'',
             v480: (window.ML_V480||{}).version||'', v483: (window.ML_V483||{}).version||'' })""")
-        check("[live] 라이브 페이지 — verLine v4.12.58 · app ?v=4.12.58 · ml_rt_client ?v=4.12.58b · v480 4.12.58 · v483 4.12.58",
-              ver["vl"].startswith("v4.12.58") and "4.12.58" in ver["app"] and "4.12.58c" in ver["rt"] and ver["v480"] == "4.12.58" and ver["v483"] == "4.12.58", ver)
+        check("[live] 라이브 페이지 — verLine v4.12.58 · app ?v=4.12.58 · ml_rt_client ?v=4.12.58e · v480 4.12.58 · v483 4.12.58",
+              ver["vl"].startswith("v4.12.58") and "4.12.58" in ver["app"] and "4.12.58e" in ver["rt"] and ver["v480"] == "4.12.58" and ver["v483"] == "4.12.58", ver)
 
         # 15초 SSE 갱신 수 실측
         t_a = time.time()
