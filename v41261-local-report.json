@@ -14,9 +14,10 @@
   "[1] v480_widgets.js — AI 컨텍스트 Ostium 구분(q.source === 'ostium')",
   "[1] i18n-data.js — 새 라벨 4개국어(실시간 · Ostium · 인베스팅 CFD · Ostium 실시간 오라클 · CFD 기준 · 안내문 · 힌트) · esf/nqf/ymf desc 인베스팅 제거(rtyf 유지)",
   "[1] 패치노트 v4.12.61 — 4개국어 중첩 it 배열 · 금지어('2초'·개통·검수·워커·Cloudflare·대니·오라클) 0 · v4.12.60 유지",
-  "[1] 워커·SSE·Xmas 변경 없음 — worker v1.10.15 / site 4.12.59 유지 · ml_xmas 리본 문구 그대로 · ml_rt_client 그대로"
+  "[1] 워커·SSE·Xmas 변경 없음 — worker v1.10.15 / site 4.12.59 유지 · ml_xmas 리본 문구 그대로 · ml_rt_client 그대로",
+  "[2] Cloudflare routes 58 = no-script 57 + marketlive.kr/* 1 · 새 JS 파일 없음(기존 라우트 그대로)"
  ],
  "fail": [],
  "notes": [],
- "ts": 1798108277
+ "ts": 1798108629
 }

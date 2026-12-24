@@ -1,0 +1,150 @@
+{
+ "tag": "live",
+ "pass": [
+  "[3] index.html 라이브 — ?v=4.12.61 · verLine v4.12.61 · luna_routine.js?v=4.12.61 (v480 앞) · 4.12.60 0",
+  "[3] luna_routine.js·ml_why_moved.js·app.js·v480_widgets.js (?v=4.12.61) 라이브 200",
+  "[3] 라이브 sw.js(캐시버스트) ml-v4.12.61 · SHELL ./luna_routine.js?v=4.12.61",
+  "[3] SSE — mode sse · alive · rt.marketlive.kr/stream(7채널)",
+  "[3] CF 요청/분 — 2.0건/분 (<= 4건/분)",
+  "[3] 상단 리본 — '🔧 이용자 증가로 실시간 서버 교체 중 · 잠시 불안정할 수 있어요' 그대로(v4.12.59 문구 유지)",
+  "[3] 홈 AI 추천칩 — '한강 물' 0 · '🌙 오늘 야간선물 어때?' 포함 · 13칩",
+  "[3] 목록 깔끔 — 관심·선물 탭 .mlwm-rowslot 0 · .mlwm-pill 0 (틱 5초 뒤에도 0) · 행 수 유지",
+  "[3] 미국 지수선물 — us500·ustech100·us30 '실시간 · Ostium'(source ostium · realtime · src Ostium) · us2000 '인베스팅 CFD' · 넘침 0",
+  "[3] esf 상세 — d-sub 'Ostium 실시간 오라클 · CFD 기준' · 기준 행 Ostium · 가로 넘침 0",
+  "[3] 주식 탭 목록 pill 0 · 삼성전자 상세 — '왜 움직였나' 카드(.mlwm-pill · 클릭 타임라인) 정상",
+  "[3] 생활 포즈 'tv' — op.tv>=0.9 · headY 2.03 · 대사 말풍선 · 스크린샷 v41261-live-luna-pose-tv.png · 링 숨김",
+  "[3] 생활 포즈 'bed' — op.bed>=0.9 · headY 1.25 · 대사 말풍선 · 스크린샷 v41261-live-luna-pose-bed.png · 링 숨김",
+  "[3] JS 예외 0 · 자사 4xx 0"
+ ],
+ "fail": [],
+ "notes": [
+  "live 60s CF = 2건 → 2.0건/분 · dist={'/kis/hkfront': 1, '/coin/tickers': 1}"
+ ],
+ "ts": 1798108595,
+ "cf_60s": {
+  "requests": 2,
+  "per_min": 2.0,
+  "dist": {
+   "/kis/hkfront": 1,
+   "/coin/tickers": 1
+  }
+ },
+ "us_rows": [
+  {
+   "id": "esf",
+   "meta": "선물추종·CFD | 실시간 · Ostium",
+   "st": "실시간 · Ostium",
+   "stCls": "r-state open",
+   "clip": false,
+   "q": {
+    "p": 7397.77,
+    "src": "Ostium",
+    "source": "ostium",
+    "realtime": true,
+    "ts": 1798108544078
+   }
+  },
+  {
+   "id": "nqf",
+   "meta": "선물추종·CFD | 실시간 · Ostium",
+   "st": "실시간 · Ostium",
+   "stCls": "r-state open",
+   "clip": false,
+   "q": {
+    "p": 27956.95,
+    "src": "Ostium",
+    "source": "ostium",
+    "realtime": true,
+    "ts": 1798108544067
+   }
+  },
+  {
+   "id": "ymf",
+   "meta": "선물추종·CFD | 실시간 · Ostium",
+   "st": "실시간 · Ostium",
+   "stCls": "r-state open",
+   "clip": false,
+   "q": {
+    "p": 50279.42,
+    "src": "Ostium",
+    "source": "ostium",
+    "realtime": true,
+    "ts": 1798108544065
+   }
+  },
+  {
+   "id": "rtyf",
+   "meta": "선물추종·CFD | 인베스팅 CFD",
+   "st": "인베스팅 CFD",
+   "stCls": "r-state open",
+   "clip": false,
+   "q": {
+    "p": 2697.8,
+    "src": "인베스팅",
+    "source": "",
+    "realtime": false,
+    "ts": 1798108394000
+   }
+  }
+ ],
+ "esf_detail": {
+  "sub": "US 500 · 선물추종·CFD · Ostium 실시간 오라클 · CFD 기준 · 19:35:46",
+  "sw": 274,
+  "cw": 274,
+  "docW": 390,
+  "stats": "전일 종가 | 7,378.50 | 전일 대비 | +19.17 | 고가 | 7,400.80 | 저가 | 7,377.00 | 기준 | Ostium 실시간 오라클 · CFD 기준 | 출처 | Ostium | 갱신 | 19:35:46"
+ },
+ "stk_why": {
+  "pill": true,
+  "open": true,
+  "txt": "💬 | 왜 움직였나 | 🔥 | 제습기 테마 동반 강세 (+1.73%) | 테마 · 19:35 기준 | ›"
+ },
+ "poses_live": {
+  "tv": {
+   "state": {
+    "mode": "action",
+    "act": "tv",
+    "want": "tv",
+    "headY": 2.03,
+    "bubble": "치킨 시킬까 라면 끓일까 최대 고민",
+    "bubbleOn": true,
+    "op": {
+     "idle": 0,
+     "wave": 0,
+     "window": 0,
+     "desk": 0,
+     "tv": 1,
+     "bed": 0
+    }
+   },
+   "ring": false,
+   "shot": {
+    "ok": true,
+    "bytes": 433658
+   }
+  },
+  "bed": {
+   "state": {
+    "mode": "action",
+    "act": "bed",
+    "want": "bed",
+    "headY": 1.25,
+    "bubble": "오늘도 버텼다, 나 자신 칭찬해",
+    "bubbleOn": true,
+    "op": {
+     "idle": 0,
+     "wave": 0,
+     "window": 0,
+     "desk": 0,
+     "tv": 0,
+     "bed": 1
+    }
+   },
+   "ring": false,
+   "shot": {
+    "ok": true,
+    "bytes": 686348
+   }
+  }
+ }
+}

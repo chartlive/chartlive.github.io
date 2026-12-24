@@ -76,6 +76,24 @@
 ![v4.12.42 라이브 — 🎅 홈 AI 증시비서 산타룩 루나 (키잉 알파구멍 수정본 · 가슴·퍼 껌뻑임 0 · 390×844)](screenshots/v41242-live-home-santa.png)
 ![v4.12.42 로컬 — 업비트·바이낸스·워커·WS 전부 차단(강제 429) 모의: DEMO 0 · '시세 재연결 중' 오버레이 · 가짜 손익 보호](screenshots/v41242-local-coin-reconnect.png)
 
+## v4.12.61 🧹 종목목록 '왜 움직였나?' pill 제거 + 루나 소파 TV·침대 클리핑 교정 + 미국 지수선물 실시간 Ostium 라벨(US 2000 인베스팅 CFD · VIX 실시간) + 홈 AI 칩 '🌙 오늘 야간선물 어때?' (2026-12-24 · 워커 v1.10.15 유지 · sw ml-v4.12.61)
+
+![v4.12.61 라이브 — 선물 탭 목록 깔끔(왜 움직였나 pill 0) · 미국 지수선물 실시간 · Ostium / 러셀2000 인베스팅 CFD (390×844)](screenshots/v41261-live-us-ostium.png)
+![v4.12.61 라이브 — 목록 pill 0 (선물 탭 42행 · 틱 5초 뒤에도 0)](screenshots/v41261-live-list-clean.png)
+![v4.12.61 라이브 — 삼성전자 상세 '왜 움직였나' 카드 유지(테마 · 19:35 기준 · 타임라인 클릭)](screenshots/v41261-live-detail-why.png)
+![v4.12.61 라이브 — 루나 소파 TV 포즈 — 쿠션 위에 치마·부츠까지 온전히(base 0.266→0.50)](screenshots/v41261-live-luna-pose-tv.png)
+![v4.12.61 라이브 — 루나 침대 눕기 포즈 — 베개가 어깨·팔을 가로지르지 않음(base 0.90→0.94)](screenshots/v41261-live-luna-pose-bed.png)
+![v4.12.61 라이브 — 홈 AI 추천칩 '🌙 오늘 야간선물 어때?' ('한강 물 온도' 칩 제거)](screenshots/v41261-live-home-chips.png)
+
+- **① Block 1 · 목록 '왜 움직였나?' pill 제거(사용자 #114804)** — 시세 틱마다 목록이 깜빡이던 원인은 `ml_why_moved.js` 의 `decorate()` 가 `[data-id]` 행마다 `.mlwm-rowslot`·`.mlwm-pill` 을 부착·갱신한 것. `app.js` `mlWhyAfterList/mlWhyDecorateSoon` 을 no-op 으로, `rowHtml` 의 `<span class="mlwm-rowslot">` 삽입 제거, `ml_why_moved.js` v1.0.1 의 `decorate()` 를 `return 0` no-op 으로(호환 API 유지 · `.mlwm-rowslot` CSS 삭제). **상세 시트 안 '왜 움직였나' 카드(`renderCard`)와 타임라인(`openTimeline`)** 은 그대로 — 삼성전자 상세에서 카드·pill·클릭 타임라인 정상.
+- **② Block 2 · 루나 포즈 클리핑 교정(`luna_routine.js` v1.0.1 · `work_luna_life/luna_routine.js` 동일)** — **소파 TV** `base 0.266→0.50`(쿠션 상면 0.535 위로 불투명 최하단 0.520 — 쿠션 앞면이 다리·부츠를 가로지르던 것 해소) · `HEAD_Y.tv 1.80→2.03`(이름표·말풍선 앵커) · **침대** `base 0.90→0.94`(베개 상면 기울기 포함 0.878 엄격히 위 — 베개 옆면이 왼쪽 어깨·팔을 가로지르던 것 해소). SPOTS 좌표·다른 포즈·상태머신 로직 변경 0 · QuickJS `work_luna_life/run_tests.py` 27/27 PASS.
+- **③ Block 3 · 미국 지수선물 실시간 Ostium(source ostium · realtime) / US 2000 인베스팅 CFD · VIX 실시간** — `applyInvestingItems` 가 `d.source`/`d.realtime` 을 `q.source`/`q.realtime` 으로 보존하고 `src` 를 `Ostium`|`인베스팅` 으로 구분. `cfdOstium(q)` 로 ① 목록 상태 라벨 `실시간 · Ostium` (US 2000 은 `인베스팅 CFD`) ② 상세 부제·기준 행 `Ostium 실시간 오라클 · CFD 기준 · HH:MM:SS` ③ 안내문·AI 컨텍스트·공유 카드(`실시간 · Ostium CFD`) 분기. `source` 가 없으면(폴백 포함) 자동으로 인베스팅 라벨로 복귀 · `esf/nqf/ymf` desc 에서 '인베스팅닷컴' 문구 제거(rtyf 유지) · i18n 4개국어 추가 · **.VIX** 는 실시간(`q.live`)일 때 `실시간 · CBOE·CNBC` 표기 + 홈 힌트 갱신.
+- **④ Block 4 · 홈 AI 추천칩** — `aiQ4` '한강 물 온도 몇도야?' → **'🌙 오늘 야간선물 어때?'** (4개국어 · `야간\s*선물` → 수급 카드 의도 매칭) · 홈 문구에서 '한강 물 온도' 0.
+- **⑤ 패치노트 v4.12.61(4개국어 중첩 it 배열)** · 금지어('2초'·개통·검수·워커·Cloudflare·대니·오라클) 0 · `data/calendar.json` 정기 갱신분(169건) 동봉.
+- **버전** — 사이트 **v4.12.61**(`index.html` ?v=4.12.61 · `luna_routine.js?v=4.12.61` · `sw.js ml-v4.12.61` · `app.js` VERSION v4.12.61 · `v480 VERSION/ASSET_V/NOTICE_LATEST 4.12.61` · `verLine v4.12.61`) · 워커 **v1.10.15 유지**(`worker/index.js`·`ml_rt_client.js`·`ml_xmas.js` 무변경 — 상단 리본 문구 그대로) · 새 JS 파일 없음(CF no-script 라우트 58 그대로).
+- **검증** — 정적 **15/15 PASS** + CF 라우트 58(`tests/verify_v41261.py`) · 라이브 **14/14 PASS**(FAIL 0): SSE `mode sse` · CF **2.0건/분** · JS 예외 0 · 자사 4xx 0 · 관심·선물·주식 목록 `.mlwm-rowslot` 0 · `.mlwm-pill` 0(틱 5초 뒤에도) · esf/nqf/ymf `실시간 · Ostium`(source ostium · realtime) · rtyf `인베스팅 CFD` · 넘침 0 · esf 상세 `Ostium 실시간 오라클 · CFD 기준` · 삼성전자 상세 '왜 움직였나' 카드 · tv `op 1`/headY 2.03/링 숨김 · bed `op 1`/headY 1.25/링 숨김 · 홈 칩 13개(`🌙 오늘 야간선물 어때?` · '한강 물' 0). 리포트 `v41261-live-report.json`·`v41261-local-report.json`.
+- **알아둘 점** — Ostium 라벨은 실시간 서버가 `inv` 채널에 `source:'ostium'` 을 던질 때만 켜지고, 폴백(CF 인베스팅)이면 자동으로 '인베스팅 CFD' 로 돌아간다. `ml_why_moved.js` 의 `decorate()` 는 호환용 no-op 으로 남겼다(목록 pill 되돌리려면 이 함수와 `mlWhyAfterList` 만 되돌리면 됨).
+
 ## v4.12.60 🧍‍♀️ 트레이딩룸 실사 루나 키 확대(몸 높이 2.56) + 생활 포즈 4종 · 생활 루틴(침대·소파 TV·한강 창가·데스크 + 인사 대사) + 뉴스 점·AI 증시비서 헤더 다듬기 (2026-12-24 · 워커 v1.10.15 유지 · sw ml-v4.12.60c)
 
 ![v4.12.60 라이브 — 트레이딩룸 실사 루나 확대(몸 높이 2.56 · 발밑 시안 링 · 390×844)](screenshots/v41260-live-luna-standing.png)
