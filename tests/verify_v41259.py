@@ -270,7 +270,7 @@ async def live_checks():
         # 리본 클릭 → 안내 모달
         await pg.evaluate("() => { const r=document.querySelector('#mlx-ribbon .mlx-rb-t'); if (r) r.click(); }")
         await pg.wait_for_timeout(600)
-        modal = await pg.evaluate("""() => { const m=document.getElementById('mlx-notice'); return m ? { text: m.innerText.replace(/\\n/g,' | '), visible: m.offsetParent !== null } : null; }""")
+        modal = await pg.evaluate("""() => { const m=document.getElementById('mlx-notice'); if (!m) return null; const r=m.getBoundingClientRect(); return { text: m.innerText.replace(/\\n/g,' | '), visible: r.width > 0 && r.height > 0 && getComputedStyle(m).display !== 'none' }; }""")
         mtxt = (modal or {}).get("text", "")
         check("[live] 리본 클릭 → 개통 안내 모달 — 새 기능 5개 요약 · 금지어('2초'·'대니'·'오라클') 없음 · 확인으로 닫힘",
               bool(modal) and modal["visible"] and all(k in mtxt for k in ("실시간 서버 개통 완료", "왜 움직였나", "내 포트폴리오", "기업·재무", "AI 브리핑"))
@@ -284,9 +284,10 @@ async def live_checks():
         vix = await pg.evaluate("""() => { const e=document.getElementById('vixBox'); return e? { text: e.innerText.replace(/\\n/g,' | '), html: e.innerHTML } : null; }""")
         vt = (vix or {}).get("text", "")
         has_zero = bool(re.search(r"(?<![\d.])0\.00\s*%", vt)) or "0.00%" in vt
-        check("[live] VIX 카드 — 0.00% 없음 · 실제 전일 대비 등락률(-9.63% 등) 또는 등락률 숨김",
-              bool(vix) and (not has_zero) and ("전일 종가" in vt) and (re.search(r"[+-]\d+\.\d{2}%", vt) is not None or "%" not in vt.split("전일 종가")[0]),
-              vt)
+        live_ok = re.search(r"[+-]\d+\.\d{2}% · \d{2}/\d{2} \d{2}:\d{2} 기준", vt) is not None
+        snap_ok = "전일 종가" in vt and (re.search(r"[+-]\d+\.\d{2}%", vt) is not None or "%" not in vt.split("전일 종가")[0])
+        check("[live] VIX 카드 — 0.00% 없음 · 실시간이면 실제 등락률, 전일 종가 스냅샷이면 실제 전일 대비(-9.63% 등) 또는 등락률 숨김",
+              bool(vix) and (not has_zero) and (live_ok or snap_ok), vt)
         await pg.evaluate("() => document.getElementById('vixBox').scrollIntoView({block:'center'})")
         await pg.wait_for_timeout(500)
         await pg.screenshot(path=os.path.join(OUT, "v41259-live-vix-fixed.png"))
@@ -300,7 +301,7 @@ async def live_checks():
 
         # ── 수급 확정/잠정 홈=리포트 (P1-2) ──
         snap = await pg.evaluate("() => { const s=mlFlowSnap(); return s ? { hm:s.hm, confirmed:s.confirmed, d:s.date, k:s.kospi, q:s.kosdaq, f:s.futures } : null; }")
-        home_flow = await pg.evaluate("""() => { const t=(document.getElementById('hTrend')||{}).innerText||''; return t.replace(/\\n/g,' | ').slice(0,300); }""")
+        home_flow = await pg.evaluate("""() => { const t=(document.getElementById('hTrendSec')||{}).innerText||''; return t.replace(/\\n/g,' | ').slice(0, 400); }""")
         check("[live] 홈 수급 — 잠정 (HH:MM 기준) 표기 + 스냅샷 일치",
               bool(snap) and "잠정" in home_flow and (snap["hm"] in home_flow) and snap["confirmed"] is False, {"hm": (snap or {}).get("hm"), "txt": home_flow[:140]})
         await pg.evaluate("() => ML_V483.open()")
@@ -313,7 +314,7 @@ async def live_checks():
         def _fmt(n): return f"{round(abs(n)):,}"
         ok_vals = False
         if snap and rep["snap"]:
-            k = snap["kospi"]
+            k = snap["k"]
             ok_vals = (_fmt(k["f"]) in rep["kr"] and _fmt(k["o"]) in rep["kr"] and _fmt(k["p"]) in rep["kr"]) or (rep["flow"] and not rep["flow"].get("confirmed") and "잠정" in rep["cap"])
         check("[live] 수급 단일화 — 리포트도 '투자자별 수급 · 12.24 잠정 (HH:MM 기준)' · 홈과 같은 스냅샷 값 · '확정' 없음",
               "잠정" in rep["cap"] and "확정" not in rep["cap"] and ok_vals and rep["sum"] and all(("잠정" in s or rep["flow"] is not None) for s in [rep["cap"]])

@@ -1010,6 +1010,8 @@ function applyCnbcList(j) {
       per: pos(q.pe), divy: num(q.dividendyield),
       ts: tsOut, src: 'CNBC', delayed: q.realTime === 'false', barSync,
       mst: q.curmktstatus || '',
+      /* v4.12.59 · 소라 P1-3 — CNBC 이 장 마감·시간외에 change='UNCH' 를 주면 등락률 0.00% 로 계산된다 → 보합 아님 표시 */
+      unch: /UNCH/i.test(String(q.change || '')) || /UNCH/i.test(String(q.change_pct || '')),
       qdate,
       mktcap: capNum(q.mktcapView), exch: String(q.exchange || ''),   /* v4.8.29 · 미국 주식 시총 정렬용 */
     };
@@ -11111,7 +11113,7 @@ function vixPrevFetch(p, qdate) {
         const last = cs[cs.length - 1], prev = cs[cs.length - 2];
         const pc = (last.c / prev.c - 1) * 100;
         if (isNum(pc) && Math.abs(last.c - p) < 0.05) {
-          try { LS.set(VIX_PREV_KEY, { p: last.c, qdate: String(qdate || ''), pc, prevDate: prev.t.slice(0, 8), at: now }); } catch (_) {}
+          try { LS.set(VIX_PREV_KEY, { p: last.c, qdate: String(qdate || ''), pc, prevDate: prev.t.slice(0, 8), lastDate: last.t.slice(0, 8), at: now }); } catch (_) {}
           try { renderSentiment(); } catch (_) {}
         }
       }
@@ -11132,14 +11134,16 @@ function vixView() {
   if (q && isNum(q.p)) {
     const ts = (isNum(q.ts) && q.ts > 0) ? q.ts : 0;
     const qdate = String(q.qdate || '');
-    const live = !!(ts && Date.now() - ts <= 5 * 60e3);
-    let pc = q.pc;
+    /* v4.12.59 · CNBC change='UNCH' 는 보합이 아니라 '직전 정규장 종가 스냅샷' → live 로 치지 않는다 */
+    const live = !!(ts && Date.now() - ts <= 5 * 60e3) && !q.unch;
+    let pc = q.pc, qdOut = qdate;
     if (!live && (!isNum(pc) || Math.abs(pc) < 0.005)) {
       const fx = vixPrevLookup(q.p, qdate);
-      if (fx) pc = fx.pc; else { pc = NaN; try { vixPrevFetch(q.p, qdate); } catch (_) {} }
-    }
-    try { LS.set(VIX_LAST_KEY, { p: q.p, pc, ts, qdate, live, at: Date.now() }); } catch (_) {}
-    return { p: q.p, pc, ts, qdate, live, stale: false };
+      if (fx) { pc = fx.pc; if (fx.lastDate) qdOut = fx.lastDate; }
+      else { pc = NaN; try { vixPrevFetch(q.p, qdate); } catch (_) {} }
+    } else if (!live && q.unch) { pc = NaN; }
+    try { LS.set(VIX_LAST_KEY, { p: q.p, pc, ts: live ? ts : 0, qdate: qdOut, live, at: Date.now() }); } catch (_) {}
+    return { p: q.p, pc, ts: live ? ts : 0, qdate: qdOut, live, stale: false };
   }
   const o = LS.get(VIX_LAST_KEY, null);
   if (o && isNum(o.p)) return { p: o.p, pc: o.pc, ts: o.ts || 0, qdate: o.qdate || '', live: false, stale: true };
