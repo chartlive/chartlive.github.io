@@ -76,6 +76,38 @@
 ![v4.12.42 라이브 — 🎅 홈 AI 증시비서 산타룩 루나 (키잉 알파구멍 수정본 · 가슴·퍼 껌뻑임 0 · 390×844)](screenshots/v41242-live-home-santa.png)
 ![v4.12.42 로컬 — 업비트·바이낸스·워커·WS 전부 차단(강제 429) 모의: DEMO 0 · '시세 재연결 중' 오버레이 · 가짜 손익 보호](screenshots/v41242-local-coin-reconnect.png)
 
+## v4.12.65 🔄 트레이딩룸 정장 루나 16방향 360° 턴테이블 + 홈 지수 카드 정리(원/달러 기준 박스 제거 · 지연 배지 ≥10분 · 스파크라인 겹침 0) + 시가총액 '1,075조' 콤마 + 미장 장전 리포트 공유 카드 좌우 균형 (2026-12-24 · 워커 v1.10.15 유지 · sw ml-v4.12.65)
+
+![v4.12.65 라이브 — 트레이딩룸 정장 루나 0° 정면(16방향 아틀라스 프레임 0 · UV 0, 0.75 · 몸 높이 2.56 · 힐 바닥 y=0) (390×844)](screenshots/v41265-live-luna-turn-0.png)
+![v4.12.65 라이브 — 정장 루나 90° 좌측면 프로필(프레임 4 · UV 0, 0.5) — 카메라를 돌리면 실사 사진처럼 16방향으로 돈다](screenshots/v41265-live-luna-turn-90.png)
+![v4.12.65 라이브 — 정장 루나 180° 뒷모습(프레임 8 · UV 0, 0.25)](screenshots/v41265-live-luna-turn-180.png)
+![v4.12.65 라이브 — 정장 루나 270° 우측면(프레임 12 · UV 0, 0) — 평면 빌보드는 카메라 쪽을 향하고 프레임만 camAz−L.dir 로 고른다](screenshots/v41265-live-luna-turn-270.png)
+![v4.12.65 라이브 — 산타 기본값 회귀: 12/24~25 은 기존 산타 루나(생활 루틴 소파 TV 포즈 · 16방향 suit 아님 · 빌보드 유지). 12/26 자동 정장 전환 때부터 16방향](screenshots/v41265-live-luna-santa-ok.png)
+![v4.12.65 라이브 — 홈 지수 카드 정리: 3줄 '💱 원/달러 등락 기준…' 박스 0 · '⏱ 1분 지연' 배지 0 · 원/달러 스파크라인 위 겹침 0 (390×844)](screenshots/v41265-live-home-grid-clean.png)
+![v4.12.65 라이브 — 원/달러 상세 노트: '💱 원/달러 등락 기준: 전일 종가 1,337.55원 대비 · 기준가 = CNBC 전일 종가(서울외국환 고시와 ±1원 차이 가능) · 12/24 23:04 기준' 한 줄로 이동](screenshots/v41265-live-fx-detail-note.png)
+![v4.12.65 라이브 — 삼성전자 핵심 요약 카드: 시가총액 '1,075조 1,306억'(천 단위 콤마) · 가격 헤더 아래 1줄 하이라이트·목록 시총도 동일 (390×844)](screenshots/v41265-live-samsung-cap-comma.png)
+![v4.12.65 라이브 — 12.24 (목) 미장 장전 리포트 공유 카드(1440×1936): 좌우 칼럼 끝 높이 1593 ↔ 1598(차이 5px) · 지난 '12.24 00:00 신규 주택판매' 일정 제거 · '📰 주요 헤드라인 TOP 3' 가 왼쪽 아래 공백을 메운다](screenshots/v41265-live-report-balanced.png)
+
+- **① 실사 루나 16방향 360° 턴테이블(정장)** — `work_luna_turntable/` 산출물 **`assets/luna_turn16_ivory.webp`**(441,762 B · 1280×2560 · 4×4 아틀라스 320×640 셀 ×16방향 · 22.5° 간격 · RGBA WebP q95) + `assets/luna_turn16_ivory.json` 규격을 편입. **새 로더 0 · GLTF 0 · 번들 증가 0**(three r160 `TextureLoader` 1개 · 기존 `mats.suit` 재사용 · 메시·드로우콜 추가 0).
+  - `v480_widgets.js`: `T16 = { url: 'assets/luna_turn16_ivory.webp?v=' + ASSET_V, step: Math.PI/8, planeH: 2.7307, anchorY: 0.48906 }` → `t16.repeat.set(0.25, 0.25)` · `t16.offset.set(0, 0.75)` · `PlaneGeometry(1.3654, 2.7307)` · `mesh.position.y = 1.33548` → 머리끝~힐 **2.56 world** · 힐 바닥 **y = 0**(기존 키 보정 유지) · LinearFilter·mipmap 끔·anisotropy 4 · ClampToEdge.
+  - `poseLuna()` 빌보드 회전 줄 → `luna.turn16(L, camera, lunaCur.yaw, spin)`. **평면 빌보드 자체는 기존처럼 항상 카메라를 향하고(`rotation.y = billYaw + spin`), 16방향 프레임은 `camAz − L.dir`(루나가 보는 방향 · 댄스 스핀 포함) 차이로 UV offset 만 바꾼다** → `i = round((camAz − face)/22.5°) mod 16` · `offset((i%4)/4, 0.75 − ⌊i/4⌋/4)`.
+    - ※ 통합 문서 원안은 `rotation.y = L.dir` 이었지만 그러면 카메라가 옆(90°/270°)일 때 평면이 엣지온이 되어 루나가 사라졌다(스모크 실측 확인) → 평면은 카메라 쪽 빌보드로 두고 프레임만 돌리는 표준 방식으로 수정. 0° 정면 · 90° 좌측면 · 180° 뒷모습 · 270° 우측면 모두 실사 사진처럼 보인다.
+  - 검수용 `luna.turn16Info()`(idx·deg·UV·크기·loaded) → `lunaInfo().turn`. `disposeLunaChar` 에서 `t16.dispose()`. `sw.js` SHELL 에 `./assets/luna_turn16_ivory.webp?v=4.12.65` 추가.
+  - **공존**: 산타 기간(12/1~12/25)엔 기존 산타 빌보드(`billYaw + spin`) 그대로 — **12/26 자동 정장 전환 때부터** 16방향 아틀라스 자동. 생활 포즈 4종(`luna-pose-{tv,bed,desk,window}` · `luna_routine.js`)은 그대로(정장 기간엔 루틴 양보 → 아틀라스 복귀). 미리 보기: `localStorage.setItem('ml.v480.lunaOutfit', JSON.stringify('suit'))` 후 새로고침(값은 JSON 문자열 `"suit"` — 평문 `suit` 는 JSON.parse 실패로 무시된다).
+  - 검증 실측: 카메라를 루나 중심으로 0°/90°/180°/270° → 프레임 **0/4/8/12** · UV **(0,0.75)/(0,0.5)/(0,0.25)/(0,0)** · `billYawErr` 0.018~0.028 rad · `outfit suit` · sprite key `suit` · planeH 2.7307 · planeW 1.3654 · meshY 1.33548. 산타 기본값은 `outfit santa` · `turn.suit false` · 생활 루틴(tv 포즈) 유지.
+- **② 홈 지수 카드 정리(사용자 지시)**
+  - **3줄 `💱 원/달러 등락 기준…` 박스 제거**: 홈 '🌐 글로벌 마켓' 그리드 아래 `#hFxBasis`(index.html + `paintHome` 페인트) 삭제 → 같은 문구를 **`원/달러` 상세 시트 노트(`#dNote`) 첫 줄**로 이동(환율 탭 상단 `.fxbasis` 는 유지).
+  - **지연 배지 ≥ 10분**(사용자 "1분지연 그런거 빼자…"): 홈 카드 `[data-hlag]` · 24H 해외가 `ovLagHtml/ovPaintLive` · 매매동향 `trLagSpan/trBigCaption/trMarketHtml` · 랭킹 `rkSubTxt` · `fxBasisText` 모두 **10분 이상 얼었을 때만** 표시(1~9분 정상 피드 간격은 숨김). `us2000`(rtyf) 지연은 상세 시트 부제(`cfdSubSrcTxt` · `인베스팅 CFD · HH:MM:SS · 지연 N분`)에 그대로 honest.
+  - **스파크라인 겹침 0**: `.qc .q-lag` 절대 위치(top:2px; right:4px) → `.q-c` 등락줄 **아래 흐름 배치**(`align-self:flex-start; margin-top:3px`) · 템플릿에서 `.q-c` 다음 줄로 이동.
+- **③ 시가총액 조 콤마** — `wonCommaTxt()`: `1075조 1,306억` → **`1,075조 1,306억`**(조 숫자에도 천 단위 콤마 · 표시 전용 보정 — 워커 무변경). `sumCapTxt`(요약 카드 · 가격 헤더 아래 1줄 · AI 카드 `liveCap`) · `sumValTxt` · `krValTxt` · 목록 시총 · 공유 카드 일괄 적용 · `wonEokTxt` 조 숫자 `fmt(jo, 0)`. `ml_company_info.js` **v1.0.2** · `ml_stock_brief.js` **v1.1.2**: 조 금액 `toLocaleString('en-US', {minimumFractionDigits:1, maximumFractionDigits:1})`.
+- **④ 미장 장전 리포트 공유 카드 좌우 칼럼 균형(사용자 지시)** — `v483_report.js` `plan()`: 왼쪽(한눈에 보기 · 국내 증시 & 수급 · 미 증시)과 오른쪽(반도체 & 시간외 · 환율·금리·원자재·코인)의 끝 높이를 잰 뒤 `📅 주요 일정 & 헤드라인` 을 **R(오른쪽 한 덩어리) / splitRL(일정 왼쪽 · 헤드라인 오른쪽) / splitLR(헤드라인 왼쪽 · 일정 오른쪽) / L(왼쪽 한 덩어리)** 중 **끝 높이 차가 가장 작은** 배치로 그린다(차이 8px 이내면 기존 R 우선). 분할 시 각자 제목(`📅 주요 일정` · `📰 주요 헤드라인 TOP N`).
+  - `eventsFor()`: 발행 시점보다 20분 넘게 지난 오늘 일정은 빼고 뒤 일정으로 채운다. **장전 리포트(`pre`·`uspre`)는 지난 오늘 일정을 다시 채우지 않음** → 12/24 22:30 미장 장전 리포트의 `12.24 00:00 신규 주택판매 · (MoM)` 이 빠지고 일정 칸 생략.
+  - 실측: `12.24 (목) 미장 장전 리포트` 카드 **1440×1936 · leftEnd 1593 / rightEnd 1598 → 차이 5px** (직전 1950px · 차이 382px 의 왼쪽 아래 빈 공간 제거).
+- **⑤ 패치노트 v4.12.65(4개국어 · 금지어 0) · NOTICE_LATEST 4.12.65.**
+- **버전** — 사이트 **v4.12.65**(`index.html ?v=4.12.65` · `sw.js ml-v4.12.65` · `app.js` VERSION v4.12.65 · `v480 VERSION/ASSET_V/NOTICE_LATEST 4.12.65` · `ml_company_info.js` v1.0.2 · `ml_stock_brief.js` v1.1.2 · `verLine v4.12.65`) · 워커 **v1.10.15 유지**(`worker/` 무변경) · CF no-script 라우트 **58 그대로**(`marketlive.kr/assets/*` 가 새 webp/json 도 처리 · 새 라우트 0) · 새 JS 파일 없음.
+- **검증** — 정적 **15/15 PASS** + CF 라우트 58 + 로컬 **32/32 PASS**(정적 15 + CF 라우트 + 로컬 16) · 라이브 **21/21 PASS**(FAIL 0, `tests/verify_v41265.py`): SSE `mode sse · uslive` · CF **2.0건/분**(홈 60초) · `assets/luna_turn16_ivory.webp` 200 · 441,762 B · json 200 · JS 예외 0 · 자사 4xx 0 · 홈 지수 카드 `#hFxBasis` 0 · 보이는 지연 배지 0(10분 미만 0) · 원/달러 상세 노트 · 삼성전자 시가총액 `1,075조 1,306억` · 정장 루나 0/90/180/270 프레임 0/4/8/12 · UV (0,0.75)/(0,0.5)/(0,0.25)/(0,0) · 키 보정(2.7307/1.3654/1.33548) · 산타 회귀 · 리포트 카드 차이 5px(1440×1936). 리포트 `v41265-live-report.json` · `v41265-local-report.json`.
+- **알아둘 점** — ① `work_oracle_relay/` · VM · `worker/` · `ml_xmas.js` 상단 리본 문구는 건드리지 않았다. ② `ml_company_info.js`·`ml_stock_brief.js` 는 콤마 보정만(버전 1.0.2 · 1.1.2). ③ `luna_turn16_ivory.json` 은 규격 문서(런타임 로드 0) — 앱은 webp 만 읽는다. ④ 12/25 성탄절까지는 기본이 산타다(사용자 요청대로 크리스마스는 그대로) — 정장 16방향은 12/26 자동 전환부터.
+
 ## v4.12.64 📑 종목 핵심 요약 카드(52주 게이지 · 2열 지표 · 목표가 괴리 · 배당 계산) + 용어 ⓘ 팝오버 + 4탭 상세(차트|AI 분석|수급·공매도|기업·재무) + 반도체 현물가 차트 · 원/달러 1분봉 유령 꼬리 제거 (2026-12-24 · 워커 v1.10.15 유지 · sw ml-v4.12.64)
 
 ![v4.12.64 라이브 — 삼성전자 차트 탭: 고정 4탭(차트|AI 분석|수급·공매도|기업·재무) + 52주 위치 게이지(52주 중 하위 27% · 저점 111,600원 ~ 380,000원 고점) + 2열 핵심 지표(PER 5.78배 2026.09 기준 · 추정PER 4.06배 · PBR 1.98배 · BPS 92,903원 · EPS 31,809원 · 추정EPS 45,205원) (390×844)](screenshots/v41264-live-samsung-chart-tab.png)

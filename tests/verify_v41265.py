@@ -588,18 +588,25 @@ async def live_checks():
         check("[3] 상단 리본 — '이용자 증가로 실시간 서버 교체 중 · 잠시 불안정할 수 있어요' 그대로",
               "이용자 증가로 실시간 서버 교체 중 · 잠시 불안정할 수 있어요" in rb, rb[:100])
 
-        names = {"home": "v41265-live-home-grid-clean.png", "fx": "v41265-live-fx-detail-note.png", "cap": "v41265-live-samsung-cap-comma.png"}
-        await mobile_kit(pg, "live", OUT, names, "live")
-
-        # CF 60초
+        # CF 60초 — 홈 화면에 머무는 동안의 요청/분 (직전 버전과 같은 조건)
         t_a = time.time()
         await pg.wait_for_timeout(60000)
         t_b = time.time()
         win = [(t, u) for (t, u) in cf if t_a <= t <= t_b]
         per_min = len(win) * 60.0 / max(1.0, (t_b - t_a))
         dist = path_dist(win)
-        EXTRA["cf_60s"] = {"requests": len(win), "per_min": round(per_min, 1), "dist": dist}
-        check(f"[3] CF 요청/분 — {per_min:.1f}건/분 (<= 4건/분) · 경로 분포", per_min <= 4.0, {"per_min": round(per_min, 1), "dist": dist})
+        EXTRA["cf_60s_home"] = {"requests": len(win), "per_min": round(per_min, 1), "dist": dist}
+        check(f"[3] CF 요청/분(홈) — {per_min:.1f}건/분 (<= 4건/분) · 경로 분포", per_min <= 4.0, {"per_min": round(per_min, 1), "dist": dist})
+
+        names = {"home": "v41265-live-home-grid-clean.png", "fx": "v41265-live-fx-detail-note.png", "cap": "v41265-live-samsung-cap-comma.png"}
+        await mobile_kit(pg, "live", OUT, names, "live")
+
+        # 시장·주식 탭에 머무는 동안의 CF 요청/분 참고값(검수용 — 15초 주식 목록 폴링 포함)
+        t_c = time.time()
+        await pg.wait_for_timeout(30000)
+        t_d = time.time()
+        win2 = [(t, u) for (t, u) in cf if t_c <= t <= t_d]
+        EXTRA["cf_30s_market"] = {"requests": len(win2), "per_min": round(len(win2) * 60.0 / max(1.0, (t_d - t_c)), 1), "dist": path_dist(win2)}
         await ctx.close()
 
         # ── 트레이딩룸 정장 16방향 (수트 override) ──

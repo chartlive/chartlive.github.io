@@ -1,0 +1,145 @@
+{
+ "tag": "live",
+ "pass": [
+  "[3] index.html 라이브 — ?v=4.12.65 · verLine v4.12.65 · 4.12.64 0 · #hFxBasis 0",
+  "[3] app.js·v480_widgets.js·v483_report.js·styles.css·ml_company_info.js·ml_stock_brief.js·luna_routine.js·ml_xmas.js (?v=4.12.65) 라이브 200",
+  "[3] assets/luna_turn16_ivory.webp 라이브 200 · 441,762 B (RIFF/WEBP) · json 200 · count 16 · 22.5°",
+  "[3] 라이브 sw.js(캐시버스트) ml-v4.12.65 · SHELL ./app.js?v=4.12.65 · luna_turn16_ivory.webp",
+  "[3] SSE — mode sse · alive · Relay uslive 구독",
+  "[3] 상단 리본 — '이용자 증가로 실시간 서버 교체 중 · 잠시 불안정할 수 있어요' 그대로",
+  "[3] CF 요청/분(홈) — 2.0건/분 (<= 4건/분) · 경로 분포",
+  "[3] 홈 지수 카드 — #hFxBasis 제거(3줄 원/달러 기준 박스 0) · 10분 미만 지연 배지 0 · 스크린샷 v41265-live-home-grid-clean.png",
+  "[3] 홈 카드 지연 배지 — 스파크라인↔배지 겹침 0 · CSS 흐름 배치(position != absolute) · 원/달러 카드 배지 0 · 라이브는 보이는 배지 0",
+  "[3] 원/달러 상세 — 노트(#dNote)에 '💱 원/달러 등락 기준: 전일 종가 …원 대비 · 기준가 = CNBC 전일 종가' 한 줄 · 1분 지연 문구 0",
+  "[3] 삼성전자 요약 카드 — 시가총액 '1,075조 1,306억'( 천 단위 콤마 · 1075조 0 · 하이라이트 줄·목록도 동일) · 스크린샷 v41265-live-samsung-cap-comma.png",
+  "[3] 정장 루나 0° — 프레임 0 · UV (0, 0.75) · 빌보드(카메라 쪽) · 스크린샷 v41265-live-luna-turn-0.png",
+  "[3] 정장 루나 90° — 프레임 4 · UV (0, 0.5) · 빌보드(카메라 쪽) · 스크린샷 v41265-live-luna-turn-90.png",
+  "[3] 정장 루나 180° — 프레임 8 · UV (0, 0.25) · 빌보드(카메라 쪽) · 스크린샷 v41265-live-luna-turn-180.png",
+  "[3] 정장 루나 270° — 프레임 12 · UV (0, 0.0) · 빌보드(카메라 쪽) · 스크린샷 v41265-live-luna-turn-270.png",
+  "[3] 정장 루나 키 보정 — planeH 2.7307(몸 높이 2.56) · planeW 1.3654 · meshY 1.33548(힐 바닥 y=0) · repeat 0.25×0.25",
+  "[3] 라이브 트레이딩룸 JS 예외 0 · 자사 4xx 0",
+  "[3] 산타 기본값 회귀 — 12/24~25 기본은 산타(outfit santa · 16방향 suit 아님 · 빌보드 유지 · 생활 루틴 구동) · 스크린샷 v41265-live-luna-santa-ok.png",
+  "[3] 미장 장전 리포트 공유 카드 — 좌우 칼럼 끝 높이 차 5px(≤30) · 1440×1936 · 헤드라인 칸 유지 · 스크린샷 v41265-live-report-balanced.png",
+  "[3] 장전 리포트 — 지난 12.24 00:00 일정 제거(pastEvTxt False · 일정 칸 생략)",
+  "[3] 라이브 모바일 JS 예외 0 · 자사 4xx 0"
+ ],
+ "fail": [],
+ "notes": [],
+ "ts": 1798121217,
+ "rt0": {
+  "v": "1.1.0",
+  "mode": "sse",
+  "alive": true,
+  "uslive": true
+ },
+ "cf_60s_home": {
+  "requests": 2,
+  "per_min": 2.0,
+  "dist": {
+   "/kis/hkfront": 1,
+   "/coin/tickers": 1
+  }
+ },
+ "home_live": {
+  "n": 11,
+  "hfb": false,
+  "anyLagText": false,
+  "fxNoteInHome": false,
+  "lagsShown": []
+ },
+ "home_shot_live": true,
+ "fxnote_live": {
+  "note": "💱 원/달러 등락 기준: 전일 종가 1,337.55원 대비 · 기준가 = CNBC 전일 종가(서울외국환 고시와 ±1원 차이 가능) · 12/24 23:04 기준 | 해외 시세는 CNBC Quote 기준이며, 장 마감 뒤에는 마지막 거래가가 표시돼요. | 차트는 CNBC · 일봉 OHLC 기준이에요. | 시세는 참고용이며 투자 판단의 책임은 본인에게 있어요.",
+  "inNote": true,
+  "hasPrev": true,
+  "hasSrc": true,
+  "lagWord": false,
+  "hFxBasis": false,
+  "detailBasisBox": false
+ },
+ "cap_live": {
+  "capCell": "시가총액 1,075조 1,306억",
+  "strip": "시총 1,075조 1,306억 PER 5.78배 배당률 3.27%",
+  "listTxt": "1,075조 1,306억",
+  "cells": [
+   "시가총액 1,075조 1,306억",
+   "거래대금 3조 4,218억",
+   "PER ⓘ 5.78배 2026.09 기준",
+   "추정PER ⓘ 4.06배 증권사 예상"
+  ]
+ },
+ "cf_30s_market": {
+  "requests": 2,
+  "per_min": 4.0,
+  "dist": {
+   "/stocks/kr": 2
+  }
+ },
+ "luna_turn_live": {
+  "0": {
+   "outfit": "suit",
+   "camYaw": -0.69,
+   "billYawErr": 0.024,
+   "turn": 0
+  },
+  "90": {
+   "outfit": "suit",
+   "camYaw": 0.83,
+   "billYawErr": 0.022,
+   "turn": 4
+  },
+  "180": {
+   "outfit": "suit",
+   "camYaw": 2.4,
+   "billYawErr": 0.023,
+   "turn": 8
+  },
+  "270": {
+   "outfit": "suit",
+   "camYaw": -2.32,
+   "billYawErr": 0.023,
+   "turn": 12
+  }
+ },
+ "santa_live": {
+  "outfit": "santa",
+  "turn": {
+   "idx": 0,
+   "deg": 0,
+   "step": 22.5,
+   "planeH": 2.7307,
+   "planeW": 1.3654,
+   "meshY": 1.33548,
+   "repeat": [
+    0.25,
+    0.25
+   ],
+   "offset": [
+    0,
+    0.75
+   ],
+   "suit": false,
+   "loaded": true,
+   "url": "assets/luna_turn16_ivory.webp?v=4.12.65"
+  },
+  "err": 0.024,
+  "shot": true,
+  "routine": {
+   "mode": "action",
+   "want": "tv",
+   "act": "tv"
+  }
+ },
+ "card_live": {
+  "type": "uspre",
+  "title": "12.24 (목) 미장 장전 리포트",
+  "w": 1440,
+  "h": 1936,
+  "leftEnd": 1593,
+  "rightEnd": 1598,
+  "diff": 5,
+  "hasEventsHead": false,
+  "hasHeadsHead": true,
+  "pastEvTxt": false
+ }
+}
