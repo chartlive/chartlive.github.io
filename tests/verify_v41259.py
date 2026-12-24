@@ -440,6 +440,8 @@ async def live_checks():
         check("[live] 뉴스 탭 — NEWS_AUTO 180000(3분) · '3분 자동 갱신 · HH:MM 업데이트' · '초 전' 카운터 없음",
               nw["auto"] == 180000 and re.search(r"3분 자동 갱신 · \d{2}:\d{2} 업데이트", nw["txt"]) is not None and "초 전" not in nw["txt"],
               nw)
+        await scroll_to(pg, '#newsStatus', -300)
+        await pg.wait_for_timeout(600)
         await pg.screenshot(path=os.path.join(OUT, "v41259-live-news-3min.png"))
 
         check("[live] JS 예외 0 · 자사 4xx 0", len(errs) == 0 and len(bad) == 0, {"errs": errs[:4], "bad": bad[:4]})
