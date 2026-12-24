@@ -82,9 +82,9 @@ window.__ML_SVG = function (name, cls, size) {
 (function () {
   'use strict';
 
-  const VERSION = '4.12.67';   /* v4.12.67 · 360° 정장 루나 즉시 · ?codes= 데이터 절감 · P1/P2/EN 마감 */   /* v4.12.65 · 🔄 트레이딩룸 정장 루나 16방향 360° 턴테이블 아틀라스(4×4·22.5°·로더 0·번들 0) + 홈 지수 카드 정리(원/달러 기준 박스 제거 · 지연 배지 ≥10분) + 시가총액 조 콤마 */   /* v4.12.62 · 미국 지수선물 차트까지 Ostium 봉으로 통일 · 인베스팅 혼기 제거 · 상세 제목 잘림·설명 고아줄 교정 · 기업·재무 '불러오는 중' 표시 */
+  const VERSION = '4.12.67b';   /* v4.12.67 · 360° 정장 루나 즉시 · ?codes= 데이터 절감 · P1/P2/EN 마감 */   /* v4.12.65 · 🔄 트레이딩룸 정장 루나 16방향 360° 턴테이블 아틀라스(4×4·22.5°·로더 0·번들 0) + 홈 지수 카드 정리(원/달러 기준 박스 제거 · 지연 배지 ≥10분) + 시가총액 조 콤마 */   /* v4.12.62 · 미국 지수선물 차트까지 Ostium 봉으로 통일 · 인베스팅 혼기 제거 · 상세 제목 잘림·설명 고아줄 교정 · 기업·재무 '불러오는 중' 표시 */
   /* v4.12.42b · 에셋(루나·레오 영상/포스터 등) URL 캐시버스팅 — 키잉 수정본을 Cloudflare 4시간 캐시 밖으로 */
-  const ASSET_V = '4.12.67';
+  const ASSET_V = '4.12.67b';
   const ICO = (n, c, s) => window.__ML_SVG(n, c, s);
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
@@ -17534,7 +17534,8 @@ window.__ML_SVG = function (name, cls, size) {
       const lx = isNum(LST.x) ? LST.x : LUNA.x, lz = isNum(LST.z) ? LST.z : LUNA.z;
       /* v4.12.66 · 정장 360° 루나 이름표 위치 — 생활 루틴(산타)이 쉬는 정장 모드에서는 LU.headY 가 없거나 옛 포즈 값(tv 2.03 등)이라
          이름표가 가슴·어깨에떴다. 정장 대기 자세의 머리끝(월드 y 2.56) 위로 고정한다. */
-      const lunaSuitNow = !!(luna && luna.outfit === 'suit');
+      /* v4.12.67b · 수정 — mountTrading 스코프엔 luna 객체가 없어 매 프레임 ReferenceError(이름표·말풍선이 렌더되지 않던 원인) → view.lunaInfo() 로 의상 확인 */
+      const lunaSuitNow = (function () { try { const li = (view && view.lunaInfo) ? view.lunaInfo() : null; return !!(li && li.outfit === 'suit'); } catch (_) { return false; } })();
       const lunaHeadTop = lunaSuitNow ? 2.62 : (isNum(LST.headY) ? LST.headY + 0.04 : 2.76);
       const tp = view.project(lx, lunaHeadTop, lz);
       if (lunaTagEl) {

@@ -64,10 +64,10 @@ def static_checks():
     idx = read("index.html"); sw = read("sw.js"); app = read("app.js")
     v4 = read("v480_widgets.js"); rt = read("ml_rt_client.js"); st = read("styles.css"); w4c = read("v480_widgets.css")
     lr = read("luna_routine.js"); i18 = read("i18n-data.js"); pt = read("ml_paper_trade.js"); nr = read("v486_news_rank.js")
-    check("[1] index.html ?v=4.12.67 전면 · 4.12.66 잔존 0 · verLine v4.12.67",
-          "?v=4.12.67" in idx and "4.12.66" not in idx and 'id="verLine">v4.12.67<' in idx, idx.count("?v=4.12.67"))
-    check("[1] sw.js ml-v4.12.67 · SHELL ?v=4.12.67", "ml-v4.12.67" in sw and "./app.js?v=4.12.67" in sw and "./luna_routine.js?v=4.12.67" in sw)
-    check("[1] app.js VERSION v4.12.67", "const VERSION = 'v4.12.67';" in app)
+    check("[1] index.html ?v=4.12.67b 전면 · 4.12.66 잔존 0 · verLine v4.12.67b",
+          "?v=4.12.67b" in idx and "4.12.66" not in idx and 'id="verLine">v4.12.67b<' in idx, idx.count("?v=4.12.67b"))
+    check("[1] sw.js ml-v4.12.67b · SHELL ?v=4.12.67b", "ml-v4.12.67b" in sw and "./app.js?v=4.12.67b" in sw and "./luna_routine.js?v=4.12.67b" in sw)
+    check("[1] app.js VERSION v4.12.67b", "const VERSION = 'v4.12.67b';" in app)
     check("[1] 🧍 360° 루나 — 12/25부터 즉시 정장(lunaOutfitKind md<=1224) + 루틴 fallback suit",
           "md >= 1201 && md <= 1224" in v4 and "currentOutfit() { try { return outfitFn ? outfitFn() : 'suit'" in lr)
     check("[1] 정장 루나 머리 위 이름표 (lunaHeadTop = 2.62)", "lunaSuitNow ? 2.62" in v4)
@@ -136,7 +136,7 @@ async def mobile_suite(browser, url, tag):
     res["rt"] = rtinfo
     if tag == "LIVE":
         check(f"[{tag}] ML_RT v2 직결 · ?codes= 부착 · 채널 {len(rtinfo.get('ch') or [])}개 · coin 포함",
-              rtinfo.get("mode") == "live" and "codes=" in (rtinfo.get("url") or "") and "coin" in (rtinfo.get("ch") or []), rtinfo)
+              rtinfo.get("mode") in ("sse", "live") and rtinfo.get("alive") and "codes=" in (rtinfo.get("url") or "") and "coin" in (rtinfo.get("ch") or []), rtinfo)
     else:
         check(f"[{tag}] ?codes= 생성(로컬은 CORS 로 fallback 정상)", bool(rtinfo.get("qs")), (rtinfo.get("qs") or "")[:180])
     home = await pg.evaluate("() => ({ hasDanny: /대니|Danny/i.test(document.body.innerText || ''), txt: (document.body.innerText||'').slice(0, 60) })")
@@ -235,6 +235,8 @@ async def luna_suite(browser, url, tag="LIVE"):
     ctx = await browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True, user_agent=UA_M)
     await ctx.add_init_script("try { localStorage.removeItem('ml.v480.lunaOutfit'); } catch (_) {}")
     pg = await ctx.new_page()
+    lerrs = []
+    pg.on("pageerror", lambda e: lerrs.append(str(e)))
     await warm(pg, url)
     try:
         await pg.evaluate("() => setNav('extra')")
@@ -262,10 +264,11 @@ async def luna_suite(browser, url, tag="LIVE"):
         out["idxs"] = idxs
         check(f"[{tag}·Luna] 16방향 360° — 0/90/180/270° 에서 프레임 idx 실제 회전(서로 다름)",
               len(set(v for v in idxs.values() if v is not None)) >= 3, idxs)
-        tagn = await pg.evaluate("""() => { const e = [...document.querySelectorAll('div,span')].filter(x => /루나 ?· ?AI 비서/.test((x.innerText||'').trim()) && (x.innerText||'').trim().length < 24);
-            return e.slice(0, 3).map(x => ({ t: x.innerText.trim().slice(0, 30), vis: x.offsetParent !== null, z: getComputedStyle(x).zIndex })); }""")
+        tagn = await pg.evaluate("""() => { const t = document.querySelector('.w480-tr3-luna-tag'); if (!t) return null; const cs = getComputedStyle(t); const r = t.getBoundingClientRect();
+            return { txt: (t.innerText || '').trim(), vis: cs.visibility, op: cs.opacity, tr: t.style.transform, rect: [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)] }; }""")
         out["tagEl"] = tagn
-        check(f"[{tag}·Luna] 머리 위 이름표 '루나 · AI 비서' 요소 존재", len(tagn) >= 1, tagn[:2])
+        check(f"[{tag}·Luna] 머리 위 이름표 '루나 · AI 비서' 실제 표시(visibility visible · 화면 안)", bool(tagn) and tagn.get("vis") == "visible" and "루나" in tagn.get("txt", "") and tagn["rect"][2] > 20, tagn)
+        check(f"[{tag}·Luna] 트레이딩룸 pageerror 0", len(lerrs) == 0, lerrs[:3])
     except Exception as e:
         check(f"[{tag}·Luna] 루나 스위트 실패", False, str(e))
     await ctx.close()
@@ -314,11 +317,11 @@ async def en_suite(browser, url):
 
 async def run(args):
     static_checks()
-    url = SITE + "/?v=4.12.67&qa=" + str(int(time.time())) if args.live else "http://127.0.0.1:8996/index.html?qa=" + str(int(time.time()))
+    url = SITE + "/?v=4.12.67b&qa=" + str(int(time.time())) if args.live else "http://127.0.0.1:8996/index.html?qa=" + str(int(time.time()))
     if args.live:
-        st, body = http_get(SITE + "/app.js?v=4.12.67")
-        st3, html = http_get(SITE + "/?v=4.12.67")
-        check("[LIVE] HTML · app.js v4.12.67 · self-applied", st == 200 and "const VERSION = 'v4.12.67'" in body and "app.js?v=4.12.67" in html)
+        st, body = http_get(SITE + "/app.js?v=4.12.67b")
+        st3, html = http_get(SITE + "/?v=4.12.67b")
+        check("[LIVE] HTML · app.js v4.12.67b · self-applied", st == 200 and "const VERSION = 'v4.12.67b'" in body and "app.js?v=4.12.67b" in html)
         # SSE 15초 바이트 실측(무필터 vs ?codes=)
         CH_ALL = "futures,inv,kr_stk,kr_idx,heat_kr,heat_us,us,uslive,fx_live,fx_krw,kw_us,coin"
         codes = "kr:005930;us:.IXIC,NVDA,.SPX,.NDX,.VIX,.DJI,.SOX,.RUT,.N225,.HSI,.GDAXI,.FTSE;kw:NVDA;heat:005930,NVDA;kr_idx:KOSPI,KOSDAQ;futures:KOSPI200;inv:US500,USTECH100;fx_krw:KRW=,XAU=,US10Y;fx_live:XAU=;coin:BTC,ETH"
