@@ -114,11 +114,11 @@ def static_checks():
     check("index.html v4.12.58 — ?v=4.12.58 전면 · verLine v4.12.58 · 4.12.57 0",
           "?v=4.12.57" not in idx and '<p class="fine dim" id="verLine">v4.12.58</p>' in idx
           and all(f'src="{f}?v=4.12.58"' in idx for f in ("v480_widgets.js", "v483_report.js", "app.js")), "")
-    check("index.html v4.12.58b — ml_rt_client.js?v=4.12.58d 가 app.js 바로 앞 · ml_xmas.js?v=4.12.58b",
-          '<script src="ml_rt_client.js?v=4.12.58d"></script>\n<script src="app.js?v=4.12.58"></script>' in idx
+    check("index.html v4.12.58b — ml_rt_client.js?v=4.12.58e 가 app.js 바로 앞 · ml_xmas.js?v=4.12.58b",
+          '<script src="ml_rt_client.js?v=4.12.58e"></script>\n<script src="app.js?v=4.12.58"></script>' in idx
           and '<script src="ml_xmas.js?v=4.12.58b" defer></script>' in idx, "")
     check("sw.js ml-v4.12.58b · SHELL ml_rt_client ?v=4.12.58b · app ?v=4.12.58 · ml_xmas ?v=4.12.58b",
-          "const VERSION = 'ml-v4.12.58b';" in sw and "'./ml_rt_client.js?v=4.12.58d'," in sw
+          "const VERSION = 'ml-v4.12.58b';" in sw and "'./ml_rt_client.js?v=4.12.58e'," in sw
           and "'./app.js?v=4.12.58'," in sw and "'./ml_xmas.js?v=4.12.58b'," in sw and " * v4.12.58:" in sw, "")
     app = read("app.js"); v4 = read("v480_widgets.js"); rpt = read("v483_report.js"); wr = read("worker/index.js"); rt = read("ml_rt_client.js"); xm = read("ml_xmas.js"); css = read("styles.css")
     check("버전 — app v4.12.58 · v480 4.12.58 · ASSET_V 4.12.58 · v483 4.12.58 · ml_xmas 1.1.1 · 워커 v1.10.14/site 4.12.58",
@@ -557,12 +557,12 @@ async def live_checks():
           st == 200 and hj.get("v") == "1.10.14" and hj.get("site") == "4.12.58" and hj.get("d1") is True and hj.get("keys") is True, hj)
 
     ist, ihtml = http_get(SITE + "/index.html", timeout=40)
-    check("[live] index.html — ?v=4.12.58 전면 · verLine v4.12.58 · ml_rt_client.js?v=4.12.58d · ml_xmas.js?v=4.12.58b · 4.12.57 0",
+    check("[live] index.html — ?v=4.12.58 전면 · verLine v4.12.58 · ml_rt_client.js?v=4.12.58e · ml_xmas.js?v=4.12.58b · 4.12.57 0",
           ist == 200 and "?v=4.12.58" in ihtml and 'id="verLine">v4.12.58<' in ihtml
-          and 'src="ml_rt_client.js?v=4.12.58d"' in ihtml and 'src="ml_xmas.js?v=4.12.58b"' in ihtml and "4.12.57" not in ihtml, {"st": ist})
-    st1, t1 = http_get(SITE + "/ml_rt_client.js?v=4.12.58d", timeout=30)
+          and 'src="ml_rt_client.js?v=4.12.58e"' in ihtml and 'src="ml_xmas.js?v=4.12.58b"' in ihtml and "4.12.57" not in ihtml, {"st": ist})
+    st1, t1 = http_get(SITE + "/ml_rt_client.js?v=4.12.58e", timeout=30)
     st2, t2 = http_get(SITE + "/ml_xmas.js?v=4.12.58b", timeout=30)
-    check("[live] ml_rt_client.js?v=4.12.58d (confirmQuiet) · ml_xmas.js?v=4.12.58b (서버 교체 안내 리본) 200",
+    check("[live] ml_rt_client.js?v=4.12.58e (confirmQuiet) · ml_xmas.js?v=4.12.58b (서버 교체 안내 리본) 200",
           st1 == 200 and "confirmQuiet" in t1 and st2 == 200 and "이용자 증가로 실시간 서버 교체 중 · 잠시 불안정할 수 있어요" in t2, {"rt": st1, "xmas": st2})
 
     rhst, rh = http_get(RT + "/health", timeout=30)
