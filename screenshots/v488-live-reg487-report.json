@@ -1,0 +1,677 @@
+{
+ "checks": [
+  {
+   "name": "앱 버전 v4.8.7~v4.8.8",
+   "ok": true,
+   "detail": "v4.8.8"
+  },
+  {
+   "name": "CAP 규격 W=420 · S=2.5(1050px) · pad=20",
+   "ok": true,
+   "detail": "{'W': 420, 'S': 2.5, 'pad': 20}"
+  },
+  {
+   "name": "최소 세로 높이 CAP_MIN_H = 525 (W×1.25)",
+   "ok": true,
+   "detail": "525"
+  },
+  {
+   "name": "시세·매매동향·일정 데이터 준비",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "name": "홈 캡처 — 1050px 폭 · 세로 비율 1.79 (기준 ≥1.25)",
+   "ok": true,
+   "detail": "1050×1878 · ratio 1.79"
+  },
+  {
+   "name": "홈 메타 표기(1050×1878px)",
+   "ok": true,
+   "detail": "1050×1878px · 473KB"
+  },
+  {
+   "name": "홈 미리보기 확대 ≤60vh · 잘림 없음",
+   "ok": true,
+   "detail": "img 283×506 / vh 844"
+  },
+  {
+   "name": "홈 모달 '공유하기' 버튼 화면 안·클릭 가능",
+   "ok": true,
+   "detail": "{'top': 688, 'bottom': 734, 'h': 46, 'hit': True, 'disabled': True}"
+  },
+  {
+   "name": "홈 모달 '이미지 복사' 버튼 화면 안·클릭 가능",
+   "ok": true,
+   "detail": "{'top': 742, 'bottom': 784, 'h': 42, 'hit': True, 'disabled': False}"
+  },
+  {
+   "name": "홈 모달 '이미지 저장' 버튼 화면 안·클릭 가능",
+   "ok": true,
+   "detail": "{'top': 742, 'bottom': 784, 'h': 42, 'hit': True, 'disabled': False}"
+  },
+  {
+   "name": "홈 캡처 4:5~9:16 비율(0.8~1.80)",
+   "ok": true,
+   "detail": "1.79"
+  },
+  {
+   "name": "홈 파일명 market-live-home",
+   "ok": true,
+   "detail": "market-live-home-20261218-1239.png"
+  },
+  {
+   "name": "시장(지수) 캡처 — 1050px 폭 · 세로 비율 1.71 (기준 ≥1.25)",
+   "ok": true,
+   "detail": "1050×1793 · ratio 1.71"
+  },
+  {
+   "name": "시장(지수) 메타 표기(1050×1793px)",
+   "ok": true,
+   "detail": "1050×1793px · 325KB"
+  },
+  {
+   "name": "시장(지수) 미리보기 확대 ≤60vh · 잘림 없음",
+   "ok": true,
+   "detail": "img 297×506 / vh 844"
+  },
+  {
+   "name": "시장(지수) 모달 '공유하기' 버튼 화면 안·클릭 가능",
+   "ok": true,
+   "detail": "{'top': 688, 'bottom': 734, 'h': 46, 'hit': True, 'disabled': True}"
+  },
+  {
+   "name": "시장(지수) 모달 '이미지 복사' 버튼 화면 안·클릭 가능",
+   "ok": true,
+   "detail": "{'top': 742, 'bottom': 784, 'h': 42, 'hit': True, 'disabled': False}"
+  },
+  {
+   "name": "시장(지수) 모달 '이미지 저장' 버튼 화면 안·클릭 가능",
+   "ok": true,
+   "detail": "{'top': 742, 'bottom': 784, 'h': 42, 'hit': True, 'disabled': False}"
+  },
+  {
+   "name": "시장 캡처 4:5~9:16 비율(0.8~1.82)",
+   "ok": true,
+   "detail": "1.71"
+  },
+  {
+   "name": "시장 파일명 market-live-idx",
+   "ok": true,
+   "detail": "market-live-idx-20261218-1239.png"
+  },
+  {
+   "name": "반도체 탭 · D램 현물가 로드",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "name": "반도체 캡처 — 1050px 폭 · 세로 비율 1.96 (기준 ≥1.25)",
+   "ok": true,
+   "detail": "1050×2058 · ratio 1.96"
+  },
+  {
+   "name": "반도체 메타 표기(1050×2058px)",
+   "ok": true,
+   "detail": "1050×2058px · 522KB"
+  },
+  {
+   "name": "반도체 미리보기 확대 ≤60vh · 잘림 없음",
+   "ok": true,
+   "detail": "img 258×506 / vh 844"
+  },
+  {
+   "name": "반도체 모달 '공유하기' 버튼 화면 안·클릭 가능",
+   "ok": true,
+   "detail": "{'top': 688, 'bottom': 734, 'h': 46, 'hit': True, 'disabled': True}"
+  },
+  {
+   "name": "반도체 모달 '이미지 복사' 버튼 화면 안·클릭 가능",
+   "ok": true,
+   "detail": "{'top': 742, 'bottom': 784, 'h': 42, 'hit': True, 'disabled': False}"
+  },
+  {
+   "name": "반도체 모달 '이미지 저장' 버튼 화면 안·클릭 가능",
+   "ok": true,
+   "detail": "{'top': 742, 'bottom': 784, 'h': 42, 'hit': True, 'disabled': False}"
+  },
+  {
+   "name": "반도체 파일명 market-live-semi",
+   "ok": true,
+   "detail": "market-live-semi-20261218-1239.png"
+  },
+  {
+   "name": "반도체 공유 문구에 DRAMeXchange·기준",
+   "ok": true,
+   "detail": "마켓라이브 · 반도체 · D램·낸드 현물가 (2026-12-18 기준) · DRAMeXchange\nhttps://chartlive.github.io/"
+  },
+  {
+   "name": "캘린더 캡처 — 1050px 폭 · 세로 비율 1.59 (기준 ≥1.25)",
+   "ok": true,
+   "detail": "1050×1665 · ratio 1.59"
+  },
+  {
+   "name": "캘린더 메타 표기(1050×1665px)",
+   "ok": true,
+   "detail": "1050×1665px · 456KB"
+  },
+  {
+   "name": "캘린더 미리보기 확대 ≤60vh · 잘림 없음",
+   "ok": true,
+   "detail": "img 316×501 / vh 844"
+  },
+  {
+   "name": "캘린더 모달 '공유하기' 버튼 화면 안·클릭 가능",
+   "ok": true,
+   "detail": "{'top': 685, 'bottom': 731, 'h': 46, 'hit': True, 'disabled': True}"
+  },
+  {
+   "name": "캘린더 모달 '이미지 복사' 버튼 화면 안·클릭 가능",
+   "ok": true,
+   "detail": "{'top': 739, 'bottom': 781, 'h': 42, 'hit': True, 'disabled': False}"
+  },
+  {
+   "name": "캘린더 모달 '이미지 저장' 버튼 화면 안·클릭 가능",
+   "ok": true,
+   "detail": "{'top': 739, 'bottom': 781, 'h': 42, 'hit': True, 'disabled': False}"
+  },
+  {
+   "name": "캘린더 파일명 market-live-calendar",
+   "ok": true,
+   "detail": "market-live-calendar-all-20261218-1239.png"
+  },
+  {
+   "name": "뉴스 목록 로드",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "name": "뉴스 캡처 — 1050px 폭 · 세로 비율 1.64 (기준 ≥1.25)",
+   "ok": true,
+   "detail": "1050×1718 · ratio 1.64"
+  },
+  {
+   "name": "뉴스 메타 표기(1050×1718px)",
+   "ok": true,
+   "detail": "1050×1718px · 307KB"
+  },
+  {
+   "name": "뉴스 미리보기 확대 ≤60vh · 잘림 없음",
+   "ok": true,
+   "detail": "img 309×506 / vh 844"
+  },
+  {
+   "name": "뉴스 모달 '공유하기' 버튼 화면 안·클릭 가능",
+   "ok": true,
+   "detail": "{'top': 688, 'bottom': 734, 'h': 46, 'hit': True, 'disabled': True}"
+  },
+  {
+   "name": "뉴스 모달 '이미지 복사' 버튼 화면 안·클릭 가능",
+   "ok": true,
+   "detail": "{'top': 742, 'bottom': 784, 'h': 42, 'hit': True, 'disabled': False}"
+  },
+  {
+   "name": "뉴스 모달 '이미지 저장' 버튼 화면 안·클릭 가능",
+   "ok": true,
+   "detail": "{'top': 742, 'bottom': 784, 'h': 42, 'hit': True, 'disabled': False}"
+  },
+  {
+   "name": "뉴스 파일명 market-live-news",
+   "ok": true,
+   "detail": "market-live-news-all-20261218-1239.png"
+  },
+  {
+   "name": "기사 모달 열고 📷 기사 카드 공유 클릭",
+   "ok": true,
+   "detail": "art=True open=True"
+  },
+  {
+   "name": "기사 카드 캡처 — 1050px 폭 · 세로 비율 1.45 (기준 ≥1.25)",
+   "ok": true,
+   "detail": "1050×1518 · ratio 1.45"
+  },
+  {
+   "name": "기사 카드 메타 표기(1050×1518px)",
+   "ok": true,
+   "detail": "1050×1518px · 1344KB"
+  },
+  {
+   "name": "기사 카드 미리보기 확대 ≤60vh · 잘림 없음",
+   "ok": true,
+   "detail": "img 316×457 / vh 844"
+  },
+  {
+   "name": "기사 카드 모달 '공유하기' 버튼 화면 안·클릭 가능",
+   "ok": true,
+   "detail": "{'top': 663, 'bottom': 709, 'h': 46, 'hit': True, 'disabled': True}"
+  },
+  {
+   "name": "기사 카드 모달 '이미지 복사' 버튼 화면 안·클릭 가능",
+   "ok": true,
+   "detail": "{'top': 717, 'bottom': 759, 'h': 42, 'hit': True, 'disabled': False}"
+  },
+  {
+   "name": "기사 카드 모달 '이미지 저장' 버튼 화면 안·클릭 가능",
+   "ok": true,
+   "detail": "{'top': 717, 'bottom': 759, 'h': 42, 'hit': True, 'disabled': False}"
+  },
+  {
+   "name": "기사 카드 — 기사 모달 위 최상단 유지",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "종목 상세(삼성전자) 열고 차트 로드",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "name": "상세 차트 캡처 — 1050px 폭 · 세로 비율 1.57 (기준 ≥1.25)",
+   "ok": true,
+   "detail": "1050×1645 · ratio 1.57"
+  },
+  {
+   "name": "상세 차트 메타 표기(1050×1645px)",
+   "ok": true,
+   "detail": "1050×1645px · 256KB"
+  },
+  {
+   "name": "상세 차트 미리보기 확대 ≤60vh · 잘림 없음",
+   "ok": true,
+   "detail": "img 316×495 / vh 844"
+  },
+  {
+   "name": "상세 차트 모달 '공유하기' 버튼 화면 안·클릭 가능",
+   "ok": true,
+   "detail": "{'top': 682, 'bottom': 728, 'h': 46, 'hit': True, 'disabled': True}"
+  },
+  {
+   "name": "상세 차트 모달 '이미지 복사' 버튼 화면 안·클릭 가능",
+   "ok": true,
+   "detail": "{'top': 736, 'bottom': 778, 'h': 42, 'hit': True, 'disabled': False}"
+  },
+  {
+   "name": "상세 차트 모달 '이미지 저장' 버튼 화면 안·클릭 가능",
+   "ok": true,
+   "detail": "{'top': 736, 'bottom': 778, 'h': 42, 'hit': True, 'disabled': False}"
+  },
+  {
+   "name": "차트 캡처 높이 요구 1550~1700px",
+   "ok": true,
+   "detail": "1050×1645"
+  },
+  {
+   "name": "차트 파일명 samsung·일봉",
+   "ok": true,
+   "detail": "market-live-samsung-D-20261218-1239.png"
+  },
+  {
+   "name": "AI 분석 실행",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "name": "AI 리포트 캡처 — 1050px 폭 · 세로 비율 3.63 (기준 ≥1.25)",
+   "ok": true,
+   "detail": "1050×3815 · ratio 3.63"
+  },
+  {
+   "name": "AI 리포트 메타 표기(1050×3815px)",
+   "ok": true,
+   "detail": "1050×3815px · 1287KB"
+  },
+  {
+   "name": "AI 리포트 미리보기 확대 ≤60vh · 잘림 없음",
+   "ok": true,
+   "detail": "img 139×506 / vh 844"
+  },
+  {
+   "name": "AI 리포트 모달 '공유하기' 버튼 화면 안·클릭 가능",
+   "ok": true,
+   "detail": "{'top': 688, 'bottom': 734, 'h': 46, 'hit': True, 'disabled': True}"
+  },
+  {
+   "name": "AI 리포트 모달 '이미지 복사' 버튼 화면 안·클릭 가능",
+   "ok": true,
+   "detail": "{'top': 742, 'bottom': 784, 'h': 42, 'hit': True, 'disabled': False}"
+  },
+  {
+   "name": "AI 리포트 모달 '이미지 저장' 버튼 화면 안·클릭 가능",
+   "ok": true,
+   "detail": "{'top': 742, 'bottom': 784, 'h': 42, 'hit': True, 'disabled': False}"
+  },
+  {
+   "name": "AI 파일명 market-live-ai-samsung",
+   "ok": true,
+   "detail": "market-live-ai-samsung-20261218-1239.png"
+  },
+  {
+   "name": "관심종목 2개(최소 높이) 캡처 — 1050px 폭 · 세로 비율 1.25 (기준 ≥1.25)",
+   "ok": true,
+   "detail": "1050×1313 · ratio 1.25"
+  },
+  {
+   "name": "관심종목 2개(최소 높이) 메타 표기(1050×1313px)",
+   "ok": true,
+   "detail": "1050×1313px · 194KB"
+  },
+  {
+   "name": "관심종목 2개(최소 높이) 미리보기 확대 ≤60vh · 잘림 없음",
+   "ok": true,
+   "detail": "img 316×395 / vh 844"
+  },
+  {
+   "name": "관심종목 2개(최소 높이) 모달 '공유하기' 버튼 화면 안·클릭 가능",
+   "ok": true,
+   "detail": "{'top': 632, 'bottom': 678, 'h': 46, 'hit': True, 'disabled': True}"
+  },
+  {
+   "name": "관심종목 2개(최소 높이) 모달 '이미지 복사' 버튼 화면 안·클릭 가능",
+   "ok": true,
+   "detail": "{'top': 686, 'bottom': 728, 'h': 42, 'hit': True, 'disabled': False}"
+  },
+  {
+   "name": "관심종목 2개(최소 높이) 모달 '이미지 저장' 버튼 화면 안·클릭 가능",
+   "ok": true,
+   "detail": "{'top': 686, 'bottom': 728, 'h': 42, 'hit': True, 'disabled': False}"
+  },
+  {
+   "name": "390×667 작은 화면에서도 홈 캡처 모달",
+   "ok": true,
+   "detail": "1050×1878"
+  },
+  {
+   "name": "390×667 미리보기 ≤60vh(400px)",
+   "ok": true,
+   "detail": "400px / vh 667"
+  },
+  {
+   "name": "390×667 '공유하기' 버튼 화면 안·클릭 가능",
+   "ok": true,
+   "detail": "{'top': 548, 'bottom': 594, 'h': 46, 'hit': True, 'disabled': True}"
+  },
+  {
+   "name": "390×667 '이미지 저장' 버튼 화면 안·클릭 가능",
+   "ok": true,
+   "detail": "{'top': 602, 'bottom': 644, 'h': 42, 'hit': True, 'disabled': False}"
+  },
+  {
+   "name": "JS pageerror 0",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "콘솔 error 0",
+   "ok": false,
+   "detail": "[\"WebSocket connection to 'wss://api.upbit.com/websocket/v1' failed: Error during WebSocket handshake: Unexpected response code: 429\", \"WebSocket connection to 'wss://api.upbit.com/websocket/v1' failed: Error during WebSocket handshake: Unexpected response code: 429\"]"
+  }
+ ],
+ "captures": {
+  "home": {
+   "w": 1050,
+   "h": 1878,
+   "meta": "1050×1878px · 473KB",
+   "name": "market-live-home-20261218-1239.png",
+   "text": "마켓라이브 · 오늘의 글로벌 증시\nhttps://chartlive.github.io/",
+   "size": 484840,
+   "file": "/workspace/projects/chartlive-site/screenshots/v488-live-reg487-home.png",
+   "imgBox": {
+    "w": 283,
+    "h": 506,
+    "top": 102,
+    "bottom": 609
+   },
+   "modalBox": {
+    "top": 41,
+    "bottom": 803,
+    "h": 761
+   },
+   "prevBox": {
+    "top": 96,
+    "bottom": 615,
+    "h": 518
+   }
+  },
+  "market": {
+   "w": 1050,
+   "h": 1793,
+   "meta": "1050×1793px · 325KB",
+   "name": "market-live-idx-20261218-1239.png",
+   "text": "마켓라이브 · 지수 시세\nhttps://chartlive.github.io/",
+   "size": 332608,
+   "file": "/workspace/projects/chartlive-site/screenshots/v488-live-reg487-market.png",
+   "imgBox": {
+    "w": 297,
+    "h": 506,
+    "top": 102,
+    "bottom": 609
+   },
+   "modalBox": {
+    "top": 41,
+    "bottom": 803,
+    "h": 761
+   },
+   "prevBox": {
+    "top": 96,
+    "bottom": 615,
+    "h": 518
+   }
+  },
+  "semi": {
+   "w": 1050,
+   "h": 2058,
+   "meta": "1050×2058px · 522KB",
+   "name": "market-live-semi-20261218-1239.png",
+   "text": "마켓라이브 · 반도체 · D램·낸드 현물가 (2026-12-18 기준) · DRAMeXchange\nhttps://chartlive.github.io/",
+   "size": 534071,
+   "file": "/workspace/projects/chartlive-site/screenshots/v488-live-reg487-semi.png",
+   "imgBox": {
+    "w": 258,
+    "h": 506,
+    "top": 102,
+    "bottom": 609
+   },
+   "modalBox": {
+    "top": 41,
+    "bottom": 803,
+    "h": 761
+   },
+   "prevBox": {
+    "top": 96,
+    "bottom": 615,
+    "h": 518
+   }
+  },
+  "cal": {
+   "w": 1050,
+   "h": 1665,
+   "meta": "1050×1665px · 456KB",
+   "name": "market-live-calendar-all-20261218-1239.png",
+   "text": "마켓라이브 · 주요 경제지표 일정\nhttps://chartlive.github.io/",
+   "size": 467252,
+   "file": "/workspace/projects/chartlive-site/screenshots/v488-live-reg487-cal.png",
+   "imgBox": {
+    "w": 316,
+    "h": 501,
+    "top": 105,
+    "bottom": 606
+   },
+   "modalBox": {
+    "top": 44,
+    "bottom": 800,
+    "h": 756
+   },
+   "prevBox": {
+    "top": 99,
+    "bottom": 612,
+    "h": 513
+   }
+  },
+  "news": {
+   "w": 1050,
+   "h": 1718,
+   "meta": "1050×1718px · 307KB",
+   "name": "market-live-news-all-20261218-1239.png",
+   "text": "마켓라이브 · 전체 실시간 뉴스\nhttps://chartlive.github.io/",
+   "size": 313863,
+   "file": "/workspace/projects/chartlive-site/screenshots/v488-live-reg487-news.png",
+   "imgBox": {
+    "w": 309,
+    "h": 506,
+    "top": 102,
+    "bottom": 609
+   },
+   "modalBox": {
+    "top": 41,
+    "bottom": 803,
+    "h": 761
+   },
+   "prevBox": {
+    "top": 96,
+    "bottom": 615,
+    "h": 518
+   }
+  },
+  "article": {
+   "w": 1050,
+   "h": 1518,
+   "meta": "1050×1518px · 1344KB",
+   "name": "market-live-news-20261218-1239.png",
+   "text": "Ripple's RLUSD Stablecoin Turns 2 — Here's How It Reached $3 Billion\n🌐 https://chartlive.github.io/",
+   "size": 1376745,
+   "file": "/workspace/projects/chartlive-site/screenshots/v488-live-reg487-article.png",
+   "imgBox": {
+    "w": 316,
+    "h": 457,
+    "top": 127,
+    "bottom": 584
+   },
+   "modalBox": {
+    "top": 66,
+    "bottom": 778,
+    "h": 712
+   },
+   "prevBox": {
+    "top": 121,
+    "bottom": 590,
+    "h": 469
+   }
+  },
+  "chart": {
+   "w": 1050,
+   "h": 1645,
+   "meta": "1050×1645px · 256KB",
+   "name": "market-live-samsung-D-20261218-1239.png",
+   "text": "마켓라이브 · 삼성전자 일봉\nhttps://chartlive.github.io/",
+   "size": 261963,
+   "file": "/workspace/projects/chartlive-site/screenshots/v488-live-reg487-chart.png",
+   "imgBox": {
+    "w": 316,
+    "h": 495,
+    "top": 108,
+    "bottom": 603
+   },
+   "modalBox": {
+    "top": 47,
+    "bottom": 797,
+    "h": 750
+   },
+   "prevBox": {
+    "top": 102,
+    "bottom": 609,
+    "h": 507
+   }
+  },
+  "ai": {
+   "w": 1050,
+   "h": 3815,
+   "meta": "1050×3815px · 1287KB",
+   "name": "market-live-ai-samsung-20261218-1239.png",
+   "text": "마켓라이브 · 삼성전자 AI 종합 분석 67/100\nhttps://chartlive.github.io/",
+   "size": 1317699,
+   "file": "/workspace/projects/chartlive-site/screenshots/v488-live-reg487-ai.png",
+   "imgBox": {
+    "w": 139,
+    "h": 506,
+    "top": 102,
+    "bottom": 609
+   },
+   "modalBox": {
+    "top": 41,
+    "bottom": 803,
+    "h": 761
+   },
+   "prevBox": {
+    "top": 96,
+    "bottom": 615,
+    "h": 518
+   }
+  },
+  "market-min": {
+   "w": 1050,
+   "h": 1313,
+   "meta": "1050×1313px · 194KB",
+   "name": "market-live-watch-20261218-1239.png",
+   "text": "마켓라이브 · 관심종목 시세\nhttps://chartlive.github.io/",
+   "size": 198241,
+   "file": "/workspace/projects/chartlive-site/screenshots/v488-live-reg487-market-min.png",
+   "imgBox": {
+    "w": 316,
+    "h": 395,
+    "top": 158,
+    "bottom": 553
+   },
+   "modalBox": {
+    "top": 97,
+    "bottom": 747,
+    "h": 650
+   },
+   "prevBox": {
+    "top": 152,
+    "bottom": 559,
+    "h": 407
+   }
+  },
+  "home-667": {
+   "w": 1050,
+   "h": 1878,
+   "meta": "1050×1878px · 481KB",
+   "name": "market-live-home-20261218-1239.png",
+   "text": "마켓라이브 · 오늘의 글로벌 증시\nhttps://chartlive.github.io/",
+   "size": 492145,
+   "file": "/workspace/projects/chartlive-site/screenshots/v488-live-reg487-small-home-667.png",
+   "imgBox": {
+    "w": 224,
+    "h": 400,
+    "top": 69,
+    "bottom": 469
+   },
+   "modalBox": {
+    "top": 8,
+    "bottom": 659,
+    "h": 651
+   },
+   "prevBox": {
+    "top": 63,
+    "bottom": 475,
+    "h": 412
+   }
+  }
+ },
+ "base": "https://chartlive.github.io/",
+ "ver": {
+  "app": "v4.8.8",
+  "cap": {
+   "W": 420,
+   "S": 2.5,
+   "pad": 20
+  },
+  "minH": 525,
+  "sw": "on"
+ },
+ "pass": 80,
+ "fail": 1,
+ "failed": [
+  "콘솔 error 0"
+ ]
+}
