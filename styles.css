@@ -845,8 +845,9 @@ main{
   padding:6px 14px 0; font-size:10.5px; font-weight:650; color:var(--tx-3); line-height:1.5;
 }
 .news-status b{ color:var(--tx-2); font-variant-numeric:tabular-nums; font-weight:800; }
-.news-status .dot{ width:5px; height:5px; border-radius:50%; background:var(--tx-3); flex:0 0 auto; }
-.news-status .dot.live{ background:var(--live); animation:pulse 1.6s infinite; }
+/* v4.12.60 · 점 정원 교정 — 전역 .live 칩(padding)과 겹쳐 가로로 찌그러지던 것: 별도 .on 클래스 + 7×7 · padding 0 · flex-shrink 0 */
+.news-status .dot{ display:block; width:7px; height:7px; min-width:7px; padding:0; border:0; border-radius:50%; background:var(--tx-3); flex:0 0 auto; flex-shrink:0; box-sizing:border-box; }
+.news-status .dot.on{ background:var(--live); animation:pulse 1.6s infinite; }
 .news-status .warn{ color:var(--live); font-weight:750; }
 .news-chips{ display:grid; grid-template-columns:repeat(5,1fr); gap:5px; padding:8px 12px; }
 .news-chips button{

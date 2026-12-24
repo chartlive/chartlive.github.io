@@ -82,9 +82,9 @@ window.__ML_SVG = function (name, cls, size) {
 (function () {
   'use strict';
 
-  const VERSION = '4.12.59';   /* v4.12.59 · 신기능 4종(왜 움직였나·포트폴리오·기업·재무·AI 브리핑) + 산타 로고·LIVE 칩·뉴스 3분·소라 7건 */
+  const VERSION = '4.12.60';   /* v4.12.60 · 트레이딩룸 실사 루나 확대(몸 높이 2.56) + 생활 포즈 4종·생활 루틴(침대·소파 TV·데스크·한강 창가) + 뉴스 점·AI 증시비서 헤더 다듬기 */
   /* v4.12.42b · 에셋(루나·레오 영상/포스터 등) URL 캐시버스팅 — 키잉 수정본을 Cloudflare 4시간 캐시 밖으로 */
-  const ASSET_V = '4.12.59';
+  const ASSET_V = '4.12.60';
   const ICO = (n, c, s) => window.__ML_SVG(n, c, s);
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
@@ -148,6 +148,7 @@ window.__ML_SVG = function (name, cls, size) {
     /* 💬 AI 비서 */
     aiTitle: ['AI 증시비서 {name}', '{name} · AI Market Assistant', 'AI 行情助手 {name}', 'AI相場アシスタント {name}'],
     aiSub: ['무료 이용 · 실시간 데이터', 'Free to use · live data', '免费使用 · 实时数据', '無料利用 · 実データ'],
+    aiSubS: ['무료 · 실시간 데이터', 'Free · live data', '免费 · 实时数据', '無料・実データ'],
     aiPh: ['안랩·모더나·코스피 수급·투자 질문 뭐든 물어보세요', 'AhnLab · Moderna · KOSPI flows · any investing question', '安랩·모더나·韩综指供需… 投资问题都可以问', 'アンラップ・モデルナ・コスピ需給… 投資の質問は何でも'],
     aiSend: ['전송', 'Send', '发送', '送信'],
     aiThink: ['분석 중…', 'Analyzing…', '分析中…', '分析中…'],
@@ -3535,7 +3536,7 @@ window.__ML_SVG = function (name, cls, size) {
     root.innerHTML = `
       <div class="w480-hd">
         <span class="w480-ic">💬</span>
-        <div class="w480-hd-t"><b>${esc(T('aiTitle', { name: initNm }))}</b><small>${esc(T('aiSub'))}</small></div>
+        <div class="w480-hd-t"><b>${esc(T('aiTitle', { name: initNm }))}</b><small>${esc(T('aiSubS'))}</small></div>
         <button type="button" class="ml-help-btn" data-help="aiBrief" aria-label="${esc(T('helpAria'))}">?</button>
         <span class="w480-live${aiLiveInfo().cls}"><i></i>${esc(aiLiveInfo().txt)}</span>
         <button type="button" class="ml-capbtn" id="aiChatCap" aria-label="${esc(T('aiCapAria'))}" title="${esc(T('aiCapAria'))}">${ICO('cam', '', 14)} ${esc(T('capBtn'))}</button>
@@ -6791,12 +6792,13 @@ window.__ML_SVG = function (name, cls, size) {
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.12.59';
+  const NOTICE_LATEST = '4.12.60';
   const NOTICE_LS = 'ml.noticeReadVer';
   /* v4.12.23 · 📢 공지사항 대정비(사용자 요청) — 사소한 수정·개발 용어는 다 빼고,
      일반 이용자가 체감하는 굵직한 소식 5건만 짧고 쉽게 4개국어 [한국어, English, 中文, 日本語] */
   const NOTICES = [
-    {"ver": "v4.12.59", "date": "2026.12.24", "t": ["🚀 새 기능 4종 · 산타 모자 로고 · 실시간 서버 교체 진행 중 · 뉴스 3분 갱신", "🚀 Four new features · Santa logo · live server replacement in progress · 3-minute news refresh", "🚀 四项新功能 · 圣诞帽徽标 · 实时服务器更换进行中 · 新闻3分钟刷新", "🚀 新機能4種・サンタ帽ロゴ・リアルタイムサーバー交換中・ニュース3分更新"], "it": ["상단 리본을 누르면 새 기능을 한눈에 볼 수 있어요 — 빠른 실시간 시세, 급등·급락 종목의 ‘왜 움직였나’ 한 줄과 타임라인, 보유 종목을 기록해 수익률을 보고 금액을 숨긴 채 공유하는 ‘내 포트폴리오’, 회사 소개와 재무제표·증권사 예상치를 담은 ‘기업·재무’, 점수를 없앤 ‘종목 AI 브리핑’이 추가됐어요. 홈 로고는 연말까지 산타 모자를 쓴 맞춤 로고로 바뀌고, 좌측 상단은 실시간 서버에 바로 연결되면 초록 점과 함께 ‘LIVE · 장 상태’를 보여줘요. 뉴스는 3분마다 자동 갱신되고, 반도체 화면의 KRX/NXT 배지·수급 확정/잠정 표시·VIX 등락률·ETF NAV 기준일도 정리했어요.", "Tap the ribbon at the top to see what is new — faster live quotes, a one-line ‘Why it moved’ with a timeline for big movers, a personal portfolio that tracks returns and shares a card with amounts hidden, company profiles with financials and analyst estimates, and a score-free AI stock briefing. The home logo wears a fitted Santa hat until the end of the year, and the top-left status shows a green dot and ‘LIVE · market state’ when the live server is connected. News auto-refreshes every 3 minutes, and the KRX/NXT badges, confirmed/preliminary investor flows, VIX change and ETF NAV date labels were cleaned up.", "点击顶部横条即可查看新功能：更快的实时行情、涨跌幅较大个股的“为何波动”一句话与时间线、记录持仓并隐藏金额分享收益卡的“我的投资组合”、包含公司介绍与财报及券商预测的“企业·财务”，以及去掉评分的“个股AI简报”。首页徽标在年底前戴上圣诞帽，左上角连接实时服务器后会显示绿点和“LIVE · 市场状态”。新闻每3分钟自动刷新，并整理了半导体页面的KRX/NXT标签、资金流确定/暂定显示、VIX涨跌幅与ETF NAV基准日。", "上部のリボンを押すと新機能を一覧で確認できます — 速いリアルタイム相場、急騰・急落銘柄の「なぜ動いたか」一行とタイムライン、保有銘柄を記録して収益率を見て金額を隠したまま共有する「マイポートフォリオ」、会社紹介と財務諸表・証券会社の予想を載せた「企業・財務」、点数をなくした「銘柄AIブリーフィング」が加わりました。ホームのロゴは年末までサンタ帽をかぶった専用ロゴに変わり、左上はリアルタイムサーバーに接続すると緑の点と「LIVE · 市場状態」を表示します。ニュースは3分ごとに自動更新され、半導体画面のKRX/NXTバッジ・需給の確定/暫定表示・VIXの変動率・ETF NAV基準日も整理しました。"]},
+    {"ver": "v4.12.60", "date": "2026.12.24", "t": ["🧍‍♀️ 트레이딩룸 루나 — 키가 커지고 방 안에서 생활해요 (침대·소파 TV·한강 창가·데스크)", "🧍‍♀️ Trading-room Luna — taller and living around the room (bed, sofa TV, Han River window, desk)", "🧍‍♀️ 交易室露娜——长高了，还会在房间里四处生活（床·沙发看电视·汉江窗边·书桌）", "🧍‍♀️ トレーディングルームのルナ——背が伸びて、部屋の中で暮らすように（ベッド・ソファでTV・漢江の窓辺・デスク）"], "it": [["트레이딩룸의 루나가 성인 여성 비율에 맞게 훨씬 커졌어요. 이제 방 안을 돌아다니며 침대에 눕거나 소파에 앉아 TV도 보고, 한강 야경이 보이는 창가에 서거나 데스크에서 태블릿을 들고 있기도 해요. 걷다가 자세를 바꿀 때도 자연스럽게 이어지고, 머리 위 말풍선으로 라면·장 이야기를 속삭여요. 루나를 누르거나 가까이 가면 일어나서 손을 흔들며 인사해요. 뉴스의 '3분 자동 갱신' 옆 빨간 점도 동그랗게 다듬고, 홈 AI 증시비서 제목이 잘리지 않게 정리했어요.", "Luna in the trading room is much taller now, in a natural adult proportion. She wanders the room — lying on the bed, sitting on the sofa to watch TV, standing by the Han River window, or holding a tablet at the desk. Poses blend smoothly as she moves, and a speech bubble above her head shares her thoughts on ramen and the market. Tap her or walk close and she gets up to wave hello. The red dot next to 'auto-refresh every 3 minutes' on the news tab is now a crisp circle, and the home AI assistant title no longer gets cut off.", "交易室的露娜按成年女性比例明显长高了。她现在会在房间里走动：躺在床上、坐在沙发上看电视、站在能看到汉江夜景的窗边，或是在书桌前拿着平板。切换姿势时过渡自然，头顶气泡会聊些拉面和行情的小话。点她或走近，她会起身挥手打招呼。新闻页“每3分钟自动刷新”旁边的红点也修成了正圆，首页AI股市助手的标题不再被截断。", "トレーディングルームのルナが大人の女性らしい比率でぐっと大きくなりました。部屋の中を歩き回って、ベッドに寝そべったり、ソファに座ってTVを見たり、漢江の夜景が見える窓辺に立ったり、デスクでタブレットを持ったりします。姿勢の切り替えも自然につながり、頭上の吹き出しでラーメンや相場のひとりごとを話します。ルナをタップするか近づくと、立ち上がって手を振って挨拶します。ニュースの「3分ごとに自動更新」の赤い点も丸く整え、ホームのAI相場アシスタントのタイトルも切れないようにしました。"]]},
+    {"ver": "v4.12.59", "date": "2026.12.24", "t": ["🚀 새 기능 4종 · 산타 모자 로고 · 실시간 서버 교체 진행 중 · 뉴스 3분 갱신", "🚀 Four new features · Santa logo · live server replacement in progress · 3-minute news refresh", "🚀 四项新功能 · 圣诞帽徽标 · 实时服务器更换进行中 · 新闻3分钟刷新", "🚀 新機能4種・サンタ帽ロゴ・リアルタイムサーバー交換中・ニュース3分更新"], "it": [["상단 리본을 누르면 새 기능을 한눈에 볼 수 있어요 — 빠른 실시간 시세, 급등·급락 종목의 ‘왜 움직였나’ 한 줄과 타임라인, 보유 종목을 기록해 수익률을 보고 금액을 숨긴 채 공유하는 ‘내 포트폴리오’, 회사 소개와 재무제표·증권사 예상치를 담은 ‘기업·재무’, 점수를 없앤 ‘종목 AI 브리핑’이 추가됐어요. 홈 로고는 연말까지 산타 모자를 쓴 맞춤 로고로 바뀌고, 좌측 상단은 실시간 서버에 바로 연결되면 초록 점과 함께 ‘LIVE · 장 상태’를 보여줘요. 뉴스는 3분마다 자동 갱신되고, 반도체 화면의 KRX/NXT 배지·수급 확정/잠정 표시·VIX 등락률·ETF NAV 기준일도 정리했어요.", "Tap the ribbon at the top to see what is new — faster live quotes, a one-line ‘Why it moved’ with a timeline for big movers, a personal portfolio that tracks returns and shares a card with amounts hidden, company profiles with financials and analyst estimates, and a score-free AI stock briefing. The home logo wears a fitted Santa hat until the end of the year, and the top-left status shows a green dot and ‘LIVE · market state’ when the live server is connected. News auto-refreshes every 3 minutes, and the KRX/NXT badges, confirmed/preliminary investor flows, VIX change and ETF NAV date labels were cleaned up.", "点击顶部横条即可查看新功能：更快的实时行情、涨跌幅较大个股的“为何波动”一句话与时间线、记录持仓并隐藏金额分享收益卡的“我的投资组合”、包含公司介绍与财报及券商预测的“企业·财务”，以及去掉评分的“个股AI简报”。首页徽标在年底前戴上圣诞帽，左上角连接实时服务器后会显示绿点和“LIVE · 市场状态”。新闻每3分钟自动刷新，并整理了半导体页面的KRX/NXT标签、资金流确定/暂定显示、VIX涨跌幅与ETF NAV基准日。", "上部のリボンを押すと新機能を一覧で確認できます — 速いリアルタイム相場、急騰・急落銘柄の「なぜ動いたか」一行とタイムライン、保有銘柄を記録して収益率を見て金額を隠したまま共有する「マイポートフォリオ」、会社紹介と財務諸表・証券会社の予想を載せた「企業・財務」、点数をなくした「銘柄AIブリーフィング」が加わりました。ホームのロゴは年末までサンタ帽をかぶった専用ロゴに変わり、左上はリアルタイムサーバーに接続すると緑の点と「LIVE · 市場状態」を表示します。ニュースは3分ごとに自動更新され、半導体画面のKRX/NXTバッジ・需給の確定/暫定表示・VIXの変動率・ETF NAV基準日も整理しました。"]]},
     {"ver": "v4.12.58", "date": "2026.12.24", "t": ["⚡ 2초 실시간 시세 직결 · 가격 변동 플래시 · 서버 요청 대폭 절감", "⚡ 2-second live quotes · price-change flash · far fewer server requests", "⚡ 直连2秒实时行情 · 价格变动闪烁 · 服务器请求大幅减少", "⚡ 2秒リアルタイム相場に直結・価格変動フラッシュ・通信を大幅削減"], "it": [["시세가 2초마다 실시간으로 흘러 들어와요. 선물·국장 주식·지수·환율·해외 지수가 바뀌면 해당 가격 칸이 0.35초 빨강(상승)/파랑(하락)으로 살짝 반짝여서 실시간으로 움직이는 걸 바로 느낄 수 있어요. 새 실시간 서버와 연결되면 앱이 서버를 덜 불러도 돼서 더 가볍고 빠르게 돌아가고, 연결이 끊겨도 자동으로 기존 방식으로 돌아가 시세 공백은 없어요. 리포트 요약의 원/달러 등락도 %로 깔끔하게 표시하고, VIX 카드 기준 표기도 한 줄로 정리했어요.", "Quotes now stream in live every 2 seconds. When futures, Korean stocks, indices, FX or US indices move, the price cell briefly flashes red (up) or blue (down) for 0.35s so you can feel the live heartbeat. With the new live server connected, the app makes far fewer requests and runs lighter and faster — and if the connection drops it falls back automatically with no blank prices. Report summaries now show USD/KRW change as a percentage, and the VIX card basis label is cleaned up to a single line.", "行情现在每2秒实时推送。期货、韩股、指数、汇率或美股指数变动时，价格格会短暂闪烁0.35秒红色(上涨)/蓝色(下跌)，实时波动一眼可见。接入新的实时服务器后，应用请求更少、运行更轻更快；连接断开时也会自动回到原有方式，不会出现价格空白。报告摘要中美元/韩元的涨跌改为百分比显示，VIX卡片基准标注也整理为一行。", "相場が2秒ごとにリアルタイムで届くようになりました。先物・韓国株・指数・為替・海外指数が動くと、価格欄が0.35秒だけ赤(上昇)・青(下落)にちらっと光り、リアルタイムの動きがすぐ伝わります。新しいリアルタイムサーバーに接続している間はアプリの通信がぐっと減って軽く速くなり、接続が切れても自動的に従来の方式へ戻るので価格が空くことはありません。レポート要約のウォン/ドル騰落率も%表示に整え、VIXカードの基準表示も1行にまとめました。"]]},
     {"ver": "v4.12.57", "date": "2026.12.24", "t": ["🔥 인기 테마 TOP 20 공유 카드 2열 · 장중 리포트 라벨 · 기준시각 정리", "🔥 Popular themes TOP 20 share card in 2 columns · intraday report labels · time stamps", "🔥 人气主题TOP 20分享卡两栏 · 盘中报告标签 · 基准时间整理", "🔥 人気テーマTOP 20シェアカード2列・場中レポートのラベル・基準時刻整理"], "it": [["🔥 인기 테마 공유 카드가 좌 1~10위·우 11~20위 두 열로 20개 테마를 모두 보여 주고, 제목도 '🔥 인기 테마 TOP 20'으로 바뀌었어요. 급등·급락·거래대금·더보기 캡처 카드도 좌우 같은 행 수의 두 열로 정리했어요. 국장오후 리포트는 장중엔 수급 '잠정 (13:30 기준)'·국내 반도체 '13:30 현재가 (KRX 장중)'로 표시하고, VIX 카드는 '12.23 전일 종가' 기준을 밝혀요. 원/달러는 홈·환율·관심·김프가 같은 스냅샷을 쓰고, 검증이 끝나지 않은 코인(USDS·SKY)은 '검증 중'으로 격리했어요. 뉴스 건수·미국 증시 조기종료 일정·채권 실시간 배지·공매도/거래대금/DRAM 라벨·신규상장 배지·60초 지연 배지도 함께 정리했어요.", "🔥 The Popular themes share card now shows all 20 themes in two columns (1–10 left, 11–20 right) with the title '🔥 인기 테마 TOP 20'. Gainers, losers, turnover and more-list capture cards use two columns with an equal number of rows per side. Intraday reports now label fund flows as 'preliminary (as of 13:30)' and Korean chip stocks as '13:30 current price (KRX session)', while the VIX card states its '12.23 previous close' basis. USD/KRW uses one shared snapshot across Home, FX, Watchlist and Kimchi premium, and coins still under verification (USDS, SKY) are moved to 'verifying'. News counts, the US early-close calendar entry, bond status badges, short-selling/turnover/DRAM labels, new-listing badges and 60-second delay badges were also cleaned up.", "🔥 人气主题分享卡改为左右两栏(左1~10、右11~20)展示全部20个主题，标题也变为“🔥 人气主题 TOP 20”。涨幅·跌幅·成交额·更多列表分享卡同样改为左右行数相同的两栏。盘中报告把资金流标为“暂定(13:30基准)”、韩国半导体标为“13:30现价(KRX盘中)”，VIX卡片标明“12.23前收盘价”基准。美元/韩元在首页·汇率·自选·泡菜溢价共用同一快照，尚未完成验证的币种(USDS·SKY)移入“验证中”。还整理了新闻条数、美股提前收盘日程、债券实时徽章、做空/成交额/DRAM标签、新上市徽章和60秒延迟徽章。", "🔥 人気テーマのシェアカードが左1〜10位・右11〜20位の2列で20テーマをすべて表示し、タイトルも「🔥 인기 테마 TOP 20」になりました。上昇・下落・売買代金・もっと見るカードも左右同数行の2列に整理しました。場中レポートは需給を「暫定(13:30基準)」、韓国半導体を「13:30現在値(KRX場中)」と表示し、VIXカードは「12.23前日終値」基準を明記します。ウォン/ドルはホーム・為替・ウォッチリスト・キムチプレミアムで同じスナップショットを共有し、検証中のコイン(USDS・SKY)は「検証中」に隔離しました。ニュース件数、米国株の早期閉場日程、債券のリアルタイムバッジ、空売り/売買代金/DRAMのラベル、新規上場バッジ、60秒遅延バッジも整理しました。"]]},
     {"ver": "v4.12.56", "date": "2026.12.24", "t": ["🥊 스트레스 풀기 최신본 · 💸 0원 다이어트(체감 변화 0)", "🥊 Stress relief update · 💸 Zero-cost slimming", "🥊 解压小游戏最新版 · 💸 零成本瘦身", "🥊 ストレス解消ゲーム最新版・💸 ゼロ円ダイエット"], "it": [["스트레스 풀기 10종을 최신본으로 바꿔 물리·연속 입력이 끊기지 않게 했어요. 선물·주식·코인의 실시간 시세 주기는 그대로 두고, 화면 밖 위젯을 잠시 멈추는 식으로 불필요한 요청만 줄여 앱이 가벼워졌어요.", "Stress Relief's 10 games were updated for solid physics and continuous input. Live price intervals for futures, stocks and coins are unchanged; only wasteful requests are reduced by pausing widgets off-screen.", "解压小游戏10款更新为最新版，物理反馈与连续操作更顺畅。期货、股票、币种的实时行情周期保持不变，只暂停屏幕外的组件以减少无用请求。", "ストレス解消ゲーム10種を最新版に更新し、物理挙動と連続入力の途切れをなくしました。先物・株式・コインのリアルタイム配信間隔はそのまま、画面外のウィジェットを止めて不要な通信だけを減らしました。"]]},
@@ -15117,9 +15119,11 @@ window.__ML_SVG = function (name, cls, size) {
      · 빌보드(Y축만 카메라 쪽 · 가까우면 플레이어 쪽 살짝) · 발밑 접촉 그림자 + 시안 링 · 걷기 바운스·호흡
      · 방을 나가면 텍스처·재질·지오메트리 dispose ══════════════════════════════════════════════════════ */
   const LUNA_SPR = {
-    /* 크롭 박스 기준 — 그림 키 ≈1.84m(주인공 ≈1.78m 보다 살짝 큰 성인 눈높이) · 발바닥이 y=0 에 정확히 닿게 footGap 보정 */
-    santa: { idle: 'assets/luna-tr-santa.webp', wave: 'assets/luna-tr-santa-wave.webp', w: 280, h: 660, planeH: 1.90, footGap: 8 / 660 },
-    suit:  { idle: 'assets/luna-tr-suit.webp',  wave: '',                                     w: 420, h: 1050, planeH: 1.934, footGap: 9 / 350 },
+    /* v4.12.60 · 키 보정 — 알파(alpha>10) 실측 · 사람 몸 높이(머리끝~발바닥) = 2.56 world units 로 통일
+       · santa  알파 638/660=0.9667 · 몸 597px → planeH 2.830 (뿔 포함 알파키 2.735)
+       · suit   알파 1005/1050=0.9571 · 몸 1004px → planeH 2.677 (알파키 2.562) · footGap 22/1050 정정 */
+    santa: { idle: 'assets/luna-tr-santa.webp', wave: 'assets/luna-tr-santa-wave.webp', w: 280, h: 660, planeH: 2.830, footGap: 7 / 660 },
+    suit:  { idle: 'assets/luna-tr-suit.webp',  wave: '',                                     w: 420, h: 1050, planeH: 2.677, footGap: 22 / 1050 },
   };
   function lunaOutfitKind() {          /* KST 기준 · 12/1~12/25 산타, 그 외 정장. 수동 override: localStorage ml.v480.lunaOutfit = 'santa'|'suit' */
     try { const v = store('lunaOutfit'); if (v === 'santa' || v === 'suit') return v; } catch (_) {}
@@ -16121,11 +16125,24 @@ window.__ML_SVG = function (name, cls, size) {
       { x: 3.62, z: 4.12 }, { x: 3.70, z: 5.60 }, { x: 0.00, z: 0.00 }, { x: -0.10, z: 6.90 }, { x: -4.40, z: -7.55 },
       { x: 1.15, z: -3.70 }, { x: -4.35, z: -1.20 }, { x: 5.85, z: 5.10 }, { x: 6.60, z: 6.60 }, { x: -2.20, z: 1.80 },
     ];
+    /* ══════════ v4.12.60 · 🚶 루나 생활 루틴 — 침대 눕기 · 소파 TV · 데스크 · 한강 창가 자율 순회 + 인사
+       · luna_routine.js (window.ML_LUNA_ROUTINE) 가 상태머신·걷기·포즈 크로스페이드·대사 말풍선을 구동
+       · 산타 기간(12/25까지)에만 구동 · 12/26~ 정장(수트) 전환 시 자동 양보(onSuspend → 기존 정장 스프라이트·홈 복귀)
+       · 좌표 실측: 침대 (-6.25,-1.35) y=0.86 평평히 · 소파 (6.17,3.62) 쿠션 0.535 · 데스크 (1.55,5.15) · 창가 (-3.0,-7.55) */
+    const lunaRT = (window.ML_LUNA_ROUTINE ? window.ML_LUNA_ROUTINE.create({
+      THREE: THREE, scene: scene, luna: luna, S: S, camera: camera,
+      findPath: tr3FindPath, blocked: tr3Blocked, assetV: ASSET_V, reducedMotion: lunaRM,
+      outfit: lunaOutfitKind,
+      onSuspend: function () {
+        try { LU.x = LU.home.x; LU.z = LU.home.z; LU.path = null; LU.moving = false; } catch (_) {}
+        try { luna.setOutfit(luna.outfit); luna.setWave(false); } catch (_) {}
+      },
+    }) : null);
     /* 터치/클릭 판정 — 보이지 않는 구 2개 (상체·하체) — rig.g 자식이라 자동 추적 */
     const lunaHit = [];
     {
       const hm = bas({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false });
-      [[0.62, 0.42], [1.32, 0.44]].forEach(([hy, hr]) => {
+      [[0.95, 0.55], [1.85, 0.62]].forEach(([hy, hr]) => {
         const m = new THREE.Mesh(Sg(hr, 8, 6), hm); m.position.set(0, hy, 0); luna.g.add(m); lunaHit.push(m);
       });
     }
@@ -16135,6 +16152,10 @@ window.__ML_SVG = function (name, cls, size) {
       const act = L.act || ''; const actAt = L.actAt === undefined ? -99 : L.actAt;
       const actDur = L.actDur || 2; const el = t - actAt; const inAct = !!act && el >= 0 && el < actDur; const prog = inAct ? clamp(el / actDur, 0, 1) : 0;
       const pl = S.player; const distP = Math.hypot(pl.x - L.x, pl.z - L.z);
+      /* 1·2) v4.12.60 · 생활 루틴이 구동하면(산타 기간) 걷기·체류·말풍선은 루틴이 맡는다.
+                정장(수트) 기간에는 lunaRT 가 false → 예전 무작위 산책(LUNA_SPOTS) 그대로. */
+      const rtOn = !!(lunaRT && lunaRT.update(t, dt));
+      if (!rtOn) {
       /* 1) 보행 목표 결정: 행동 중·플레이어 근접·시트 열림·정지 시 멈춤 */
       if (L.path && L.path.length) {
         if (inAct || L.open || distP < 0.9 || S.outside) { L.path = null; L.moving = false; }
@@ -16158,6 +16179,7 @@ window.__ML_SVG = function (name, cls, size) {
         L.path = tr3FindPath(L.x, L.z, tgt.x, tgt.z); L.tx = tgt.x; L.tz = tgt.z;
         L.moving = !!(L.path && L.path.length);
       }
+      }
       /* 3) 빌보드 표정·바운스 — 걷기 바운스 · 리액션(인사=손 흔들기 프레임 / 댄스=한 바퀴 스핀 / 하트·동전·점프) */
       const amp = lunaRM ? 0.35 : 1;
       let spin = 0, y = 0, sway = 0;
@@ -16169,7 +16191,7 @@ window.__ML_SVG = function (name, cls, size) {
         else if (act === 'jump') { y = Math.sin(prog * Math.PI) * 0.34; }
       }
       const talk = !!(L.talkUntil && t < L.talkUntil);
-      try { luna.setWave((inAct && (act === 'wave' || act === 'greet')) || talk); } catch (_) {}
+      try { if (!rtOn) luna.setWave((inAct && (act === 'wave' || act === 'greet')) || talk); } catch (_) {}
       if (L.moving) { y += Math.abs(Math.sin(L.walk)) * 0.05; sway = Math.sin(L.walk) * 0.05; }
       y *= amp; sway *= amp; spin *= amp;
       /* 빌보드 — Y축만 카메라 쪽으로. 가까우면 플레이어 쪽으로 살짝 틀어본다 */
@@ -16186,7 +16208,7 @@ window.__ML_SVG = function (name, cls, size) {
       const br = 1 + Math.sin(t * 1.7) * 0.007;            /* 고정 자세에서도 미세한 호흡 */
       luna.tilt.scale.set(br, 1 - (br - 1) * 0.9, 1);
       if (luna.ring) { luna.ring.rotation.z = t * 0.6; luna.ring.material.opacity = 0.32 + 0.16 * Math.abs(Math.sin(t * 1.7)); }
-      if (luna.shadow) { const sh = 1 - Math.min(0.22, lunaCur.y * 0.55); luna.shadow.scale.set(sh, sh, 1); luna.shadow.material.opacity = 0.82 * sh; }
+      if (luna.shadow) { const sh = 1 - Math.min(0.22, lunaCur.y * 0.55); const flatP = !!(rtOn && lunaRT.isPosture()); if (!flatP) luna.shadow.scale.set(sh, sh, 1); luna.shadow.material.opacity = (flatP ? 0.55 : 0.82) * sh; }
       /* 4) 동전/하트 이펙트 */
       const cOn = inAct && act === 'coin' && el < 2.3;
       if (luna.coinG.visible !== cOn) luna.coinG.visible = cOn;
@@ -16762,6 +16784,10 @@ window.__ML_SVG = function (name, cls, size) {
         } catch (_) { return null; }
       },
       lunaOutfit(kind) { try { lunaSetOutfit(luna, kind); return luna.outfit; } catch (_) { return null; } },
+      /* v4.12.60 · 생활 루틴 검수 훅 (view 스코프 — lunaRT 는 createTrading3DView 안에서 생성) */
+      lunaGreet(src) { try { return lunaRT ? lunaRT.greet(src || 'tap') : false; } catch (_) { return false; } },
+      lunaRoutine() { try { return lunaRT ? lunaRT.state() : null; } catch (_) { return null; } },
+      lunaRoutineForce(act) { try { return lunaRT ? lunaRT.forceAct(act, S.time) : false; } catch (_) { return false; } },
       lunaPlayVideo() {},
       lunaSetAssistant(kind) { try { LU.assist = (kind === 'leo' || kind === 'luna') ? kind : aiAssistGet(); return LU.assist; } catch (_) { return aiAssistGet(); } },
       lunaClip(kind) { if (kind !== 'talk') return false; try { LU.talkUntil = S.time + 0.95; return true; } catch (_) { return false; } },
@@ -16792,7 +16818,7 @@ window.__ML_SVG = function (name, cls, size) {
       remoteClear() { remotes.clear(); },
       remoteList() { return remotes.list(); },
       onZone() {},
-      dispose() { try { if (luna.disposeLunaChar) luna.disposeLunaChar(); } catch (_) {} spKillGl(renderer, scene); },
+      dispose() { try { if (lunaRT) lunaRT.dispose(); } catch (_) {} try { if (luna.disposeLunaChar) luna.disposeLunaChar(); } catch (_) {} spKillGl(renderer, scene); },
       snap() { try { renderer.render(scene, camera); } catch (_) {} return canvas; },
       /* v4.12.51 · 📷 공유 카드용 4:3 스냅 — 캡처 순간에만 4:3으로 재렌더(스트레치 0 · 960×720 1:1) */
       snapCard(w, h) {
@@ -17440,7 +17466,7 @@ window.__ML_SVG = function (name, cls, size) {
          근접 배지(‘말 걸기’, 2.62)가 보일 때는 이름표를 숨겨 캐릭터 닉네임·버튼과 겹치지 않게 한다 */
       const poiOn = (function () { try { return poi && poi.active === 'luna'; } catch (_) { return false; } })();
       const lx = isNum(LST.x) ? LST.x : LUNA.x, lz = isNum(LST.z) ? LST.z : LUNA.z;
-      const tp = view.project(lx, 2.04, lz);
+      const tp = view.project(lx, (isNum(LST.headY) ? LST.headY + 0.04 : 2.04), lz);
       if (lunaTagEl) {
         if (tp && tp.visible && !poiOn) {
           /* 무대 좌우 밖으로 잘리지 않게 살짝 클램프 */
@@ -17461,7 +17487,7 @@ window.__ML_SVG = function (name, cls, size) {
           lunaTagEl.style.transform = 'translate3d(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px,0) translate(-50%,-100%)';
         } else lunaTagEl.style.visibility = 'hidden';
       }
-      const lbp = view.project(lx, 2.62, lz);
+      const lbp = view.project(lx, (isNum(LST.headY) ? LST.headY + 0.30 : 2.62), lz);
       const showBub = !!(LST.bub && S.time < LST.bubUntil);
       const cardOn = !!(LST.card && S.time >= LST.cardAt && S.time < LST.cardUntil);
       if (lunaBubEl) {
@@ -17482,7 +17508,9 @@ window.__ML_SVG = function (name, cls, size) {
     S.onLunaTap = function () {
       if (!alive || paused) return;
       if (S.outside) setOutsideView(false);
-      lunaPlay('wave'); lunaSay(T('lunaWave1', { name: lunaNm() }), 2.6);
+      let greeted = false;
+      try { greeted = !!(view && view.lunaGreet && view.lunaGreet('tap')); } catch (_) {}
+      if (!greeted) { lunaPlay('wave'); lunaSay(T('lunaWave1', { name: lunaNm() }), 2.6); }
       lunaOpen('main');
       try { spClack(0.06); } catch (_) {}
     };
@@ -18153,7 +18181,7 @@ window.__ML_SVG = function (name, cls, size) {
     /* v4.10.1 · 근접 상호작용 플로팅 배지 (트레이딩룸) */
     const poi = spMakePois(tagsEl);
     /* v4.12.51 · 🤖 루나 근접 배지 — 걷는 위치를 따라간다(루프에서 x·z 갱신) · 키 1.78 기준 y 2.02 */
-    const lunaPoi = { id: 'luna', x: LUNA.x, z: LUNA.z, y: 2.02, r: 2.35, label: function () { return T('lunaPoi', { name: lunaNm() }); }, run: function () { lunaOpen('main'); }, off: function () { return LST.open || !!(LST.bub && S.time < LST.bubUntil && !(LST.card && S.time >= LST.cardAt)); } };
+    const lunaPoi = { id: 'luna', x: LUNA.x, z: LUNA.z, y: 2.70, r: 2.60, label: function () { return T('lunaPoi', { name: lunaNm() }); }, run: function () { lunaOpen('main'); }, off: function () { return LST.open || !!(LST.bub && S.time < LST.bubUntil && !(LST.card && S.time >= LST.cardAt)); } };
     poi.set([
       { id: 'desk', x: TR3_ZONE.desk.x, z: TR3_ZONE.desk.z, y: 1.45, r: 1.9, label: function () { return T('envDesk'); }, run: function () { goZone('desk'); }, off: function () { return S.zone === 'desk' && S.player.pose !== 'walk'; } },
       { id: 'bed', x: TR3_ZONE.bed.x, z: TR3_ZONE.bed.z, y: 1.35, r: 1.9, label: function () { return T('envBed'); }, run: function () { goZone('bed'); }, off: function () { return S.zone === 'bed' && S.player.pose !== 'walk'; } },
@@ -18219,10 +18247,14 @@ window.__ML_SVG = function (name, cls, size) {
         const lnear = ld < 2.35 && !S.outside;
         if (lnear && !LST.near && !LST.open && S.player.pose !== 'walk' && S.time - LST.greetAt > 9) {
           LST.greetAt = S.time;
-          try { LST.path = null; LST.moving = false; LST.nextAt = S.time + 6; } catch (_) {}
-          lunaPlay('greet');
-          const dd = lunaBriefData();
-          lunaSay(T('lunaGreet', { name: lunaNm() }) + ' ' + lunaBriefOne(dd), 4.8);
+          let greeted = false;
+          try { greeted = !!(view && view.lunaGreet && view.lunaGreet('near')); } catch (_) {}
+          if (!greeted) {
+            try { LST.path = null; LST.moving = false; LST.nextAt = S.time + 6; } catch (_) {}
+            lunaPlay('greet');
+            const dd = lunaBriefData();
+            lunaSay(T('lunaGreet', { name: lunaNm() }) + ' ' + lunaBriefOne(dd), 4.8);
+          }
           try { spClack(0.05); } catch (_) {}
         }
         LST.near = lnear;
@@ -18489,6 +18521,10 @@ window.__ML_SVG = function (name, cls, size) {
       snapData(w, h) { return spSnapData(view, w, h); },
       /* v4.11.3 · 검수용 — 구역 버튼 클릭(걷기 시작) 뒤 도착을 즉시 처리 */
       zoneNow(z) { applyZone(z); return S.zone; },
+      /* v4.12.60 · 생활 루틴 검수 훅 → 3D 뷰로 위임 */
+      lunaGreet(src) { try { return (view && view.lunaGreet) ? view.lunaGreet(src || 'tap') : false; } catch (_) { return false; } },
+      lunaRoutine() { try { return (view && view.lunaRoutine) ? view.lunaRoutine() : null; } catch (_) { return null; } },
+      lunaRoutineForce(act) { try { return (view && view.lunaRoutineForce) ? view.lunaRoutineForce(act) : false; } catch (_) { return false; } },
       /* v4.11.7 · 검수용 — 바닥 탭 이동과 동일(걸어가기 시작 → 추격 카메라 따라오기 확인) */
       walkTo(x, z) { try { S.onFloorTap(Number(x), Number(z)); return true; } catch (_) { return false; } },
       capture,

@@ -2316,6 +2316,7 @@ html.acon-lock, html.acon-lock body{ overflow:hidden; }
    · 홈 AI 증시비서 카드 · 트레이딩룸 3D 홀로그램 · 터치 인터랙션 시트
    · localStorage ml_ai_assistant ('luna' 기본 | 'leo') 토글로 즉시 전환
    ══════════════════════════════════════════════════════════════════════ */
+.w480-ai > .w480-hd{ gap:5px; }   /* v4.12.60 · 390px 에서도 'AI 증시비서 루나' 제목·부제가 잘리지 않게 칸 사이 여백만 9→5px */
 .w480-ai-luna{
   display:flex; align-items:stretch; gap:10px; min-width:0; margin:10px 0 2px; padding:8px 10px 8px 8px; border-radius:var(--ml-radius-sm, 12px);
   background:linear-gradient(115deg, rgba(111,232,255,.10), rgba(255,214,130,.07) 55%, var(--w480-card2));
