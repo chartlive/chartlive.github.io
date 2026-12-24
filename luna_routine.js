@@ -42,8 +42,8 @@
     /* tv: 좌면(엉덩이 밑면) y=640/760 지점이 소파 쿠션 상면 0.535 에 닿도록
        plane 아래변 = 0.535 - (760-640)/760*1.704 = 0.266  (불투명 최하단 0.286) */
     tv:     { file: 'assets/luna-pose-tv.webp',       w: 659,  h: 760,  planeH: 1.704, planeW: 1.478,  footGap: 0,        base: 0.266 },
-    /* bed: 눕는 자세 — 바닥에 평평하게(rotation.x=-90°) 눕히는 별도 월드 메시. base = y 높이(이불 위 0.86) */
-    bed:    { file: 'assets/luna-pose-bed.webp',      w: 1000, h: 430,  planeH: 1.162, planeW: 2.703,  flat: true, base: 0.86 },
+    /* bed: 눕는 자세 — 바닥에 평평하게(rotation.x=-90°) 눕히는 별도 월드 메시. base = y 높이(베개 상면 0.86 위 0.90) */
+    bed:    { file: 'assets/luna-pose-bed.webp',      w: 1000, h: 430,  planeH: 1.162, planeW: 2.703,  flat: true, base: 0.90 },
   };
 
   /* ── 2. 방 안 실제 좌표 ────────────────────────────────────────── */

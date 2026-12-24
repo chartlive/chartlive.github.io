@@ -2,8 +2,8 @@
  "tag": "local",
  "pass": [
   "[1] index.html v4.12.60 — ?v=4.12.60 전면 · verLine v4.12.60 · 4.12.59 잔존 0",
-  "[1] index.html — luna_routine.js?v=4.12.60b 이 v480_widgets.js?v=4.12.60 바로 앞",
-  "[1] sw.js ml-v4.12.60b · SHELL 에 luna_routine.js + luna-pose 4종(?v=4.12.60) · 체인지로그 v4.12.60",
+  "[1] index.html — luna_routine.js?v=4.12.60c 이 v480_widgets.js?v=4.12.60 바로 앞",
+  "[1] sw.js ml-v4.12.60c · SHELL 에 luna_routine.js + luna-pose 4종(?v=4.12.60) · 체인지로그 v4.12.60",
   "[1] v480_widgets.js — VERSION/ASSET_V/NOTICE_LATEST 4.12.60 · LUNA_SPR planeH 2.830/2.677 · footGap 22/1050",
   "[1] v480_widgets.js — LUNA_SPOTS 뒤 lunaRT 생성(ML_LUNA_ROUTINE.create · findPath/blocked/assetV/outfit/onSuspend)",
   "[1] v480_widgets.js — rtOn 가드(걷기 루틴 교체 · setWave · 그림자 투영) · 탭 구체 0.95/1.85 · lunaPoi y 2.70",
@@ -19,7 +19,7 @@
  ],
  "fail": [],
  "notes": [],
- "ts": 1798103884,
+ "ts": 1798104385,
  "poses": {
   "window": {
    "size": [

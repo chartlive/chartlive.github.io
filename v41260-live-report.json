@@ -1,0 +1,164 @@
+{
+ "tag": "live",
+ "pass": [
+  "[3] luna_routine.js + 포즈 4종(?v=4.12.60) + sw.js 라이브 200",
+  "[3] SSE — mode sse · alive · rt.marketlive.kr/stream(7채널)",
+  "[3] CF 요청/분 — 3.0건/분 (<= 4건/분)",
+  "[3] 상단 리본 — '🔧 이용자 증가로 실시간 서버 교체 중 · 잠시 불안정할 수 있어요' 그대로(v4.12.59 문구 유지)",
+  "[3] 홈 AI 증시비서 헤더 — 'AI 증시비서 루나' 잘림 0(제목 폭 ≤ 칸) · '무료 · 실시간 데이터' 잘림 0 · gap 5px",
+  "[3] 트레이딩룸 3D — 생활 루틴 가동(lunaRoutine() state · suspended false · 자동 순회 walk/action)",
+  "[3] 실사 루나 키 확대 — 스프라이트 planeH 2.83(몸 2.56) · planeW 1.20 · 발바닥 접지(y≈0)",
+  "[3] 스크린샷 v41260-live-luna-standing.png — 확대된 실사 루나 서 있기(모바일 390 · 2x)",
+  "[3] 스크린샷 v41260-live-luna-pose-tv.png — 실사 루나 'tv' 포즈(가구 위 착석/눕기/창가)",
+  "[3] 스크린샷 v41260-live-luna-pose-bed.png — 실사 루나 'bed' 포즈(가구 위 착석/눕기/창가)",
+  "[3] 스크린샷 v41260-live-luna-pose-window.png — 실사 루나 'window' 포즈(가구 위 착석/눕기/창가)",
+  "[3] 자세 보정 — tv·bed 에서 바닥 시안 링 숨김(ring=false) · 서 있기일 때 링 표시",
+  "[3] 탭 인사(즉시 기상) — greet=true · mode greet → wave · 침대 발치로 즉시 이동 · headY 2.72 · greet 대사 · wave 스프라이트",
+  "[3] JS 예외 0 · 자사 4xx 0",
+  "[3] PC 1440×900 — 트레이딩룸 3D · 실사 루나 확대(2.83) · JS 예외 0 · 자사 4xx 0"
+ ],
+ "fail": [
+  "[3] index.html 라이브 — ?v=4.12.60 · verLine v4.12.60 · luna_routine.js?v=4.12.60b (v480 앞) · 4.12.59 0",
+  "[3] 라이브 sw.js ml-v4.12.60 · luna_routine.js?v=4.12.60b SHELL 포함",
+  "[3] 뉴스 탭 — 점 정원(7×7 · 가로/세로 비 1 ± 0.05 · padding 0 · border-radius 50% · class 'dot on') · '3분 자동 갱신 · HH:MM 업데이트'",
+  "[3] 생활 포즈 'tv' — 크로스페이드 완료(op.tv>=0.9) · 머리높이 headY (1.8) · 생활 대사 말풍선(대사 뱅크)",
+  "[3] 생활 포즈 'bed' — 크로스페이드 완료(op.bed>=0.9) · 머리높이 headY (1.25) · 생활 대사 말풍선(대사 뱅크)",
+  "[3] 생활 포즈 'window' — 크로스페이드 완료(op.window>=0.9) · 머리높이 headY (2.76) · 생활 대사 말풍선(대사 뱅크)",
+  "[3] 생활 포즈 'desk' — 크로스페이드 완료(op.desk>=0.9) · 머리높이 headY (2.72) · 생활 대사 말풍선(대사 뱅크)"
+ ],
+ "notes": [
+  "live 60s CF = 3건 → 3.0건/분 · dist={'/proxy': 1, '/kis/hkfront': 1, '/coin/tickers': 1}"
+ ],
+ "ts": 1798104208,
+ "cf_60s": {
+  "requests": 3,
+  "per_min": 3.0,
+  "dist": {
+   "/proxy": 1,
+   "/kis/hkfront": 1,
+   "/coin/tickers": 1
+  }
+ },
+ "luna_entry": {
+  "state": {
+   "mode": "walk",
+   "act": "tv",
+   "want": "idle",
+   "headY": 2.72,
+   "x": 4,
+   "z": 4.2,
+   "op": {
+    "idle": 1,
+    "wave": 0,
+    "window": 0,
+    "desk": 0,
+    "tv": 0,
+    "bed": 0
+   }
+  },
+  "sprite": {
+   "key": "santa",
+   "visible": false,
+   "loaded": true,
+   "w": 1.2,
+   "h": 2.83,
+   "footY": 1.38,
+   "shadow": true,
+   "ring": true
+  }
+ },
+ "poses_live": {
+  "tv": {
+   "state": {
+    "mode": "action",
+    "act": "tv",
+    "want": "tv",
+    "headY": 1.8,
+    "bubble": "",
+    "bubbleOn": false,
+    "op": {
+     "idle": 0,
+     "wave": 0,
+     "window": 0,
+     "desk": 0,
+     "tv": 1,
+     "bed": 0
+    }
+   },
+   "ring": false,
+   "shadow": true,
+   "shot": {
+    "ok": true,
+    "bytes": 596977
+   }
+  },
+  "bed": {
+   "state": {
+    "mode": "action",
+    "act": "bed",
+    "want": "bed",
+    "headY": 1.25,
+    "bubble": "아 또 나스닥 얘기뿐이네 ㅎ",
+    "bubbleOn": true,
+    "op": {
+     "idle": 0,
+     "wave": 0,
+     "window": 0,
+     "desk": 0,
+     "tv": 0,
+     "bed": 1
+    }
+   },
+   "ring": false,
+   "shadow": true,
+   "shot": {
+    "ok": true,
+    "bytes": 460881
+   }
+  },
+  "window": {
+   "state": {
+    "mode": "action",
+    "act": "window",
+    "want": "window",
+    "headY": 2.76,
+    "bubble": "침대 밖은 위험해. 특히 20배...",
+    "bubbleOn": true,
+    "op": {
+     "idle": 0,
+     "wave": 0,
+     "window": 1,
+     "desk": 0,
+     "tv": 0,
+     "bed": 0
+    }
+   },
+   "ring": true,
+   "shadow": true,
+   "shot": {
+    "ok": true,
+    "bytes": 868476
+   }
+  },
+  "desk": {
+   "state": {
+    "mode": "action",
+    "act": "desk",
+    "want": "desk",
+    "headY": 2.72,
+    "bubble": "밤바람 쐬면 마이너스도 좀 잊히겠지",
+    "bubbleOn": true,
+    "op": {
+     "idle": 0,
+     "wave": 0,
+     "window": 0,
+     "desk": 1,
+     "tv": 0,
+     "bed": 0
+    }
+   },
+   "ring": true,
+   "shadow": true
+  }
+ }
+}

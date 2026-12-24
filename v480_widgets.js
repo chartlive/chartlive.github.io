@@ -16128,7 +16128,7 @@ window.__ML_SVG = function (name, cls, size) {
     /* ══════════ v4.12.60 · 🚶 루나 생활 루틴 — 침대 눕기 · 소파 TV · 데스크 · 한강 창가 자율 순회 + 인사
        · luna_routine.js (window.ML_LUNA_ROUTINE) 가 상태머신·걷기·포즈 크로스페이드·대사 말풍선을 구동
        · 산타 기간(12/25까지)에만 구동 · 12/26~ 정장(수트) 전환 시 자동 양보(onSuspend → 기존 정장 스프라이트·홈 복귀)
-       · 좌표 실측: 침대 (-6.25,-1.35) y=0.86 평평히 · 소파 (6.17,3.62) 쿠션 0.535 · 데스크 (1.55,5.15) · 창가 (-3.0,-7.55) */
+       · 좌표 실측: 침대 (-6.25,-1.35) y=0.90 평평히 · 소파 (6.17,3.62) 쿠션 0.535 · 데스크 (1.55,5.15) · 창가 (-3.0,-7.55) */
     const lunaRT = (window.ML_LUNA_ROUTINE ? window.ML_LUNA_ROUTINE.create({
       THREE: THREE, scene: scene, luna: luna, S: S, camera: camera,
       findPath: tr3FindPath, blocked: tr3Blocked, assetV: ASSET_V, reducedMotion: lunaRM,

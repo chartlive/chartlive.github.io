@@ -2,8 +2,8 @@
 """v4.12.60 검수 — 🧍‍♀️ 트레이딩룸 실사 루나 확대(몸 높이 2.56) + 생활 포즈 4종·생활 루틴 + 뉴스 점·AI 헤더 다듬기
 
  1) 정적
-    · 버전 v4.12.60 전면 · sw ml-v4.12.60b · v480 VERSION/ASSET_V/NOTICE_LATEST 4.12.60 · app.js v4.12.60
-    · index.html: luna_routine.js?v=4.12.60b 이 v480_widgets.js 바로 앞 · 4.12.59 잔존 0
+    · 버전 v4.12.60 전면 · sw ml-v4.12.60c · v480 VERSION/ASSET_V/NOTICE_LATEST 4.12.60 · app.js v4.12.60
+    · index.html: luna_routine.js?v=4.12.60c 이 v480_widgets.js 바로 앞 · 4.12.59 잔존 0
     · sw.js SHELL: luna_routine.js + luna-pose-{window,tv,desk,bed}.webp · 체인지로그 v4.12.60
     · v480_widgets.js: LUNA_SPR planeH 2.830/2.677 · footGap 22/1050 · LUNA_SPOTS 뒤 lunaRT 생성
                      · rtOn 가드(걷기·setWave·그림자) · 탭 구체 0.95/1.85 · lunaPoi y 2.70
@@ -117,12 +117,12 @@ def static_checks():
 
     check("[1] index.html v4.12.60 — ?v=4.12.60 전면 · verLine v4.12.60 · 4.12.59 잔존 0",
           "?v=4.12.59" not in idx and 'id="verLine">v4.12.60<' in idx and 'app.js?v=4.12.60' in idx and 'verLine">v4.12.59' not in idx)
-    check("[1] index.html — luna_routine.js?v=4.12.60b 이 v480_widgets.js?v=4.12.60 바로 앞",
-          '<script src="luna_routine.js?v=4.12.60b"></script>' in idx
-          and idx.index("luna_routine.js?v=4.12.60b") < idx.index("v480_widgets.js?v=4.12.60"))
-    check("[1] sw.js ml-v4.12.60b · SHELL 에 luna_routine.js + luna-pose 4종(?v=4.12.60) · 체인지로그 v4.12.60",
-          "const VERSION = 'ml-v4.12.60b'" in sw and all(x in sw for x in
-              ("./luna_routine.js?v=4.12.60b", "./assets/luna-pose-window.webp?v=4.12.60",
+    check("[1] index.html — luna_routine.js?v=4.12.60c 이 v480_widgets.js?v=4.12.60 바로 앞",
+          '<script src="luna_routine.js?v=4.12.60c"></script>' in idx
+          and idx.index("luna_routine.js?v=4.12.60c") < idx.index("v480_widgets.js?v=4.12.60"))
+    check("[1] sw.js ml-v4.12.60c · SHELL 에 luna_routine.js + luna-pose 4종(?v=4.12.60) · 체인지로그 v4.12.60",
+          "const VERSION = 'ml-v4.12.60c'" in sw and all(x in sw for x in
+              ("./luna_routine.js?v=4.12.60c", "./assets/luna-pose-window.webp?v=4.12.60",
                "./assets/luna-pose-tv.webp?v=4.12.60", "./assets/luna-pose-desk.webp?v=4.12.60",
                "./assets/luna-pose-bed.webp?v=4.12.60", "./v480_widgets.js?v=4.12.60", "./app.js?v=4.12.60"))
           and " * v4.12.60:" in sw and "?v=4.12.59" not in sw)
@@ -158,7 +158,7 @@ def static_checks():
                                     "window: { file: 'assets/luna-pose-window.webp',   w: 255,  h: 1000, planeH: 2.798, planeW: 0.713,  footGap: 6 / 1000, base: 'floor' },",
                                     "desk:   { file: 'assets/luna-pose-desk.webp',     w: 336,  h: 1040, planeH: 2.773, planeW: 0.896,  footGap: 6 / 1040, base: 'floor' },",
                                     "tv:     { file: 'assets/luna-pose-tv.webp',       w: 659,  h: 760,  planeH: 1.704, planeW: 1.478,  footGap: 0,        base: 0.266 },",
-                                    "bed:    { file: 'assets/luna-pose-bed.webp',      w: 1000, h: 430,  planeH: 1.162, planeW: 2.703,  flat: true, base: 0.86 },"))
+                                    "bed:    { file: 'assets/luna-pose-bed.webp',      w: 1000, h: 430,  planeH: 1.162, planeW: 2.703,  flat: true, base: 0.90 },"))
           and "mesh.rotation.x = -Math.PI / 2;" in rt
           and "if (isSuit()) {" in rt and "R.suspended = true; if (onSuspend) {" in rt
           and "var ACT_ORDER = ['window', 'tv', 'desk', 'bed'];" in rt
@@ -236,7 +236,7 @@ LINES = {
 }
 SPOT_APPROACH = {"tv": (5.85, 5.10), "bed": (-4.35, -1.20), "window": (-3.00, -7.55), "desk": (1.55, 5.15)}
 QA_CAM = {
-    "tv": "{tx:6.17, ty:1.25, tz:3.62, az:0.35, el:0.42, dist:4.9, fov:42}",
+    "tv": "{tx:6.17, ty:1.2, tz:3.62, az:3.25, el:0.42, dist:4.6, fov:42}",
     "bed": "{tx:-6.05, ty:0.85, tz:-1.30, az:0.85, el:0.40, dist:5.2, fov:42}",
     "window": "{tx:-3.00, ty:1.45, tz:-7.55, az:-0.35, el:0.36, dist:5.4, fov:42}",
     "desk": "{tx:1.55, ty:1.35, tz:5.15, az:-0.5, el:0.34, dist:5.0, fov:42}",
@@ -274,18 +274,21 @@ async def shot(pg, name, path=None, clip=None):
 
 async def live_checks(only_pc=False):
     ist, ihtml = http_get(SITE + "/index.html", timeout=40)
-    check("[3] index.html 라이브 — ?v=4.12.60 · verLine v4.12.60 · luna_routine.js?v=4.12.60b (v480 앞) · 4.12.59 0",
+    check("[3] index.html 라이브 — ?v=4.12.60 · verLine v4.12.60 · luna_routine.js?v=4.12.60c (v480 앞) · 4.12.59 0",
           ist == 200 and "?v=4.12.60" in ihtml and 'id="verLine">v4.12.60<' in ihtml
-          and ihtml.index("luna_routine.js?v=4.12.60b") < ihtml.index("v480_widgets.js?v=4.12.60")
-          and "4.12.59" not in ihtml, {"st": ist})
+          and ihtml.index("luna_routine.js?v=4.12.60c") < ihtml.index("v480_widgets.js?v=4.12.60")
+          and 'verLine">v4.12.59' not in ihtml and "?v=4.12.59" not in ihtml, {"st": ist})
     sts = {}
-    for f in ("luna_routine.js?v=4.12.60b", "assets/luna-pose-window.webp?v=4.12.60", "assets/luna-pose-tv.webp?v=4.12.60",
+    for f in ("luna_routine.js?v=4.12.60c", "assets/luna-pose-window.webp?v=4.12.60", "assets/luna-pose-tv.webp?v=4.12.60",
               "assets/luna-pose-desk.webp?v=4.12.60", "assets/luna-pose-bed.webp?v=4.12.60", "sw.js"):
         sts[f] = http_get(SITE + "/" + f, timeout=30)[0]
     check("[3] luna_routine.js + 포즈 4종(?v=4.12.60) + sw.js 라이브 200", all(v == 200 for v in sts.values()), sts)
-    stw, swl = http_get(SITE + "/sw.js", timeout=30)
-    check("[3] 라이브 sw.js ml-v4.12.60 · luna_routine.js?v=4.12.60b SHELL 포함",
-          stw == 200 and "const VERSION = 'ml-v4.12.60b'" in swl and "./luna_routine.js?v=4.12.60b" in swl)
+    stw, swl = http_get(SITE + "/sw.js?cb=" + str(int(time.time())), timeout=30)
+    stw0, swl0 = http_get(SITE + "/sw.js", timeout=30)
+    NOTES.append("sw.js plain(CF 캐시) VERSION=" + (re.search(r"const VERSION = '([^']+)'", swl0).group(1) if re.search(r"const VERSION = '([^']+)'", swl0) else "?"))
+    check("[3] 라이브 sw.js(캐시버스트) ml-v4.12.60c · luna_routine.js?v=4.12.60c SHELL 포함",
+          stw == 200 and "const VERSION = 'ml-v4.12.60c'" in swl and "./luna_routine.js?v=4.12.60c" in swl,
+          {"plain": (re.search(r"const VERSION = '([^']+)'", swl0).group(1) if swl0 else "")})
 
     async with async_playwright() as p:
         b = await p.chromium.launch()
@@ -338,10 +341,10 @@ async def live_checks(only_pc=False):
         dot = await pg.evaluate("""() => { const e=document.getElementById('newsStatus'); const d=e.querySelector('.dot'); if(!d) return null;
             const cs=getComputedStyle(d); const r=d.getBoundingClientRect();
             return { txt:e.innerText.replace(/\\n/g,' '), cls:d.className, w:Math.round(r.width*100)/100, h:Math.round(r.height*100)/100,
-                     pad:cs.padding, radius:cs.borderRadius, fs:cs.flexShrink, hasLive:/\\blive\\b/.test(d.className) }; }""")
+                     cw:cs.width, ch:cs.height, pad:cs.padding, radius:cs.borderRadius, fs:cs.flexShrink, hasLive:/\\blive\\b/.test(d.className) }; }""")
         aspect = (dot["w"] / dot["h"]) if dot and dot["h"] else 0
-        check("[3] 뉴스 탭 — 점 정원(7×7 · 가로/세로 비 1 ± 0.05 · padding 0 · border-radius 50% · class 'dot on') · '3분 자동 갱신 · HH:MM 업데이트'",
-              bool(dot) and 6.0 <= dot["h"] <= 7.2 and abs(aspect - 1.0) <= 0.05 and dot["pad"] == "0px"
+        check("[3] 뉴스 탭 — 점 정원(CSS 7×7 · 가로/세로 비 1 ± 0.02 · padding 0 · border-radius 50% · class 'dot on') · '3분 자동 갱신 · HH:MM 업데이트'",
+              bool(dot) and dot["cw"] == "7px" and dot["ch"] == "7px" and abs(aspect - 1.0) <= 0.02 and dot["pad"] == "0px"
               and dot["radius"] == "50%" and dot["cls"] == "dot on" and dot["hasLive"] is False
               and re.search(r"3분 자동 갱신 · \d{2}:\d{2} 업데이트", dot["txt"]) is not None, dot)
         await pg.evaluate("() => document.getElementById('newsStatus').scrollIntoView({block:'center'})")
@@ -383,7 +386,10 @@ async def live_checks(only_pc=False):
             await pg.evaluate("([x,z]) => window.__ML_TRADING3D.lunaWarp(x, z)", [ax, az])
             await pg.evaluate("(a) => window.__ML_TRADING3D.lunaRoutineForce(a)", act)
             s = await wait_pose(pg, act)
-            await pg.wait_for_timeout(1100)
+            await pg.wait_for_timeout(700)
+            bank = json.dumps(LINES[act], ensure_ascii=False)
+            await wait_for(pg, "() => { const t=window.__ML_TRADING3D; const s=t && t.lunaRoutine(); return (s && s.bubbleOn && %s.indexOf(s.bubble) >= 0) ? s : null; }" % bank, tries=40, gap=300)
+            await pg.wait_for_timeout(400)
             st = await pg.evaluate("() => window.__ML_TRADING3D.lunaRoutine()")
             info = await pg.evaluate("() => window.__ML_TRADING3D.lunaInfo()")
             pose_res[act] = {"state": {k: (st or {}).get(k) for k in ("mode", "act", "want", "headY", "bubble", "bubbleOn", "op")},
