@@ -82,9 +82,9 @@ window.__ML_SVG = function (name, cls, size) {
 (function () {
   'use strict';
 
-  const VERSION = '4.12.55';   /* v4.12.55 · 트레이딩룸 실사 루나 컷아웃 빌보드 복귀 + 24H 스테일 방지 */
+  const VERSION = '4.12.56';   /* v4.12.56 · 0원 다이어트 — 화면 밖 위젯 타이머 정지(IntersectionObserver) · 랭킹 60초 */
   /* v4.12.42b · 에셋(루나·레오 영상/포스터 등) URL 캐시버스팅 — 키잉 수정본을 Cloudflare 4시간 캐시 밖으로 */
-  const ASSET_V = '4.12.55';
+  const ASSET_V = '4.12.56';
   const ICO = (n, c, s) => window.__ML_SVG(n, c, s);
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
@@ -1498,6 +1498,39 @@ window.__ML_SVG = function (name, cls, size) {
   function extraTabOn() {
     const v = document.getElementById('view-extra');
     return v ? !v.hidden : true;
+  }
+  /* v4.12.56 · 0원 다이어트 #7 — 화면 밖 위젯 타이머 정지(IntersectionObserver).
+     · 뷰포트 밖이면 tick() 이 건너뛴다(요청 0). 다시 들어오면 마지막 갱신이 주기(intervalMs)를 넘겼을 때만
+       즉시 1회 갱신한다 — 사용자 체감 0%, 낭비만 제거.
+     · IntersectionObserver 미지원·실패 환경은 '항상 보임'으로 안전 폴백(기존처럼 동작). */
+  function offscreenGuard(el, intervalMs, fn) {
+    let visible = true, lastRun = Date.now(), stopped = false, io = null;
+    const state = {
+      tick() {
+        if (stopped) return;
+        if (document.visibilityState === 'hidden' || document.hidden) return;
+        if (!visible) return;
+        lastRun = Date.now();
+        try { fn(); } catch (_) {}
+      },
+      isVisible() { return visible; },
+      destroy() {
+        stopped = true;
+        if (io) { try { io.disconnect(); } catch (_) {} io = null; }
+      },
+    };
+    if (typeof IntersectionObserver === 'function' && el) {
+      try {
+        io = new IntersectionObserver((ents) => {
+          const en = ents[ents.length - 1];
+          const was = visible;
+          visible = !!(en && en.isIntersecting);
+          if (visible && !was && !stopped && Date.now() - lastRun >= intervalMs) state.tick();
+        }, { rootMargin: '120px 0px' });
+        io.observe(el);
+      } catch (_) { io = null; visible = true; }
+    }
+    return state;
   }
   /* v4.12.38 · 전역 닉네임(ml_nickname.js) — 로드 안 되었으면 빈 문자열(호출부가 기존 값으로 안전 폴백) */
   function globalNick() {
@@ -4157,13 +4190,14 @@ window.__ML_SVG = function (name, cls, size) {
     root.querySelector('.w480-rk-more').addEventListener('click', () => openRank100(type, market));
     syncTabs();
     load(false);
-    const timer = setInterval(() => { if (document.visibilityState !== 'hidden') load(false); }, 30e3);
+    const __guard = offscreenGuard(root, 60e3, () => load(false));   /* v4.12.56 · 화면 밖이면 스킵 · 재진입 시 오래됐으면 즉시 1회 */
+    const timer = setInterval(() => { if (document.visibilityState !== 'hidden') __guard.tick(); }, 60e3);   /* v4.12.56 · 랭킹 30 → 60초 */
 
     box(container).appendChild(root);
     return {
       el: root, type: () => type, market: () => market,
       refresh() { load(true); },
-      destroy() { alive = false; clearInterval(timer); root.remove(); },
+      destroy() { alive = false; clearInterval(timer); __guard.destroy(); root.remove(); },
     };
   }
   /* ══════════════════════════════════════════════════════════════════
@@ -5664,12 +5698,13 @@ window.__ML_SVG = function (name, cls, size) {
     thSyncSort();
     load(false);
     if (mode === 'theme') loadThemes(false);
+    const __guard = offscreenGuard(root, 60e3, () => { if (mode === 'theme') loadThemes(false); else load(false); });   /* v4.12.56 · 화면 밖이면 스킵 */
     const timer = setInterval(() => {
       if (document.visibilityState === 'hidden') return;
-      if (mode === 'theme') loadThemes(false); else load(false);
+      __guard.tick();
     }, 60e3);
     box(container).appendChild(root);
-    return { el: root, market: () => mkt, sort: () => sort, mode: () => mode, refresh() { if (mode === 'theme') loadThemes(true); else load(true); }, destroy() { alive = false; clearInterval(timer); root.remove(); } };
+    return { el: root, market: () => mkt, sort: () => sort, mode: () => mode, refresh() { if (mode === 'theme') loadThemes(true); else load(true); }, destroy() { alive = false; clearInterval(timer); __guard.destroy(); root.remove(); } };
   }
   /* v4.12.25 · 🏭 전체 업종·섹터 모달 — 전체(78/138) | 주요만 토글 + 줄 펼침 대장주 TOP 3 */
   function openSectorAll(initMkt, initSort) {
@@ -5969,13 +6004,14 @@ window.__ML_SVG = function (name, cls, size) {
     form.querySelector('button').addEventListener('click', (e) => { e.preventDefault(); comment(input.value); });
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); comment(input.value); } });
     load();
-    const timer = setInterval(() => { if (document.hidden) return; load(); }, 60e3);
+    const __guard = offscreenGuard(root, 60e3, () => load());   /* v4.12.56 · 화면 밖이면 스킵 */
+    const timer = setInterval(() => { if (document.hidden) return; __guard.tick(); }, 60e3);
 
     box(container).appendChild(root);
     return {
       el: root,
       refresh() { load(); },
-      destroy() { alive = false; clearInterval(timer); root.remove(); },
+      destroy() { alive = false; clearInterval(timer); __guard.destroy(); root.remove(); },
     };
   }
 

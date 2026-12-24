@@ -2009,7 +2009,7 @@
   else setTimeout(init, 0);
   /* v4.12.32 · 배너 자동 갱신 — 1분마다(화면 보일 때)·탭 복귀 시 최신 리포트를 다시 받아, 발행 직후 홈에도 바로 노출 */
   try {
-    setInterval(function () { if (!document.hidden) loadAuto(); }, 60e3);
+    setInterval(function () { if (!document.hidden) loadAuto(); }, 120e3);   /* v4.12.56 · 0원 다이어트 #5 — 리포트 자동 갱신 60 → 120초 */
     document.addEventListener('visibilitychange', function () { if (!document.hidden) loadAuto(); });
   } catch (_) {}  // 슬롯이 나중에 채워져도 배너를 맨 앞에 다시 꽂는다
   window.addEventListener('load', function () { mountBanner(); if (!state.auto) loadAuto(); });

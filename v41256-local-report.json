@@ -1,0 +1,47 @@
+{
+ "tag": "local",
+ "pass": [
+  "index.html v4.12.56 — 스크립트 4개 ?v=4.12.56 · verLine v4.12.56 · 남은 4.12.55 0",
+  "sw.js ml-v4.12.56 · SHELL app/v480/v483/paper/stress ?v=4.12.56 · v4.12.56 주석",
+  "버전 — app v4.12.56 · v480 4.12.56 · ASSET_V 4.12.56 · 워커 무변경(v1.10.12 · site 4.12.54b)",
+  "ml_stress_game.js = work_stress_game 최신본 해시 일치 · 겹겹이 유리창·연속성·물리 _test API 포함",
+  "#5 비가격 60→120초 — SRC.short/nxt 120000 · nxt floor 120000 · trend·calendar setInterval 120000 ×2 · v483 loadAuto 120e3",
+  "#6 비선물 30→60초 — SRC.coinall 60000 · hkfront 스로틀 60000 · 랭킹 위젯 30e3→60e3",
+  "#7 화면 밖 위젯 정지 — offscreenGuard + IntersectionObserver + 미지원 폴백 · 랭킹/섹터·테마/투표 3위젯 __guard.tick",
+  "#8 모의투자 document.hidden 가드 — startFeeds 3콜백 + 차트 갱신 루프 · visibilitychange 즉시 1회 · 포그라운드 주기 그대로",
+  "#10 /kis/futures 중복 2연발 방지 — in-flight + 1.5초 공유 락(같은 키 묶음만 skip) · fastTick 5초 유지",
+  "⛔ 실시간 주기 미변경 — /kis/futures 5초 · nstk/nidx 10초 · investing/futures 10초 · heatmap quotes 8초 · 업비트 WS",
+  "워커 파일 무변경 — worker/index.js 해시가 git HEAD와 동일",
+  "Cloudflare routes 52개 = no-script 51 + marketlive.kr/*(marketlive-short-route) 1 · 기존 라우트 유지",
+  "CF #3 short-route no-script 10개 라우트 추가 확인 (ml_fortune·ml_stress_game·ml_xmas·fortune·heatmap·kimp·liquidation·lotto·night-futures·paper-trade)",
+  "CF #3 추가 경로 10개 라이브 실제 200 응답",
+  "[local] 부팅 — app v4.12.56 · 스트레스 1.0.0 · ml_stress_game.js?v=4.12.56",
+  "[local] 개미놀이터 → 🥊 스트레스 풀기 허브 10종 카드 · 'stress' 스택",
+  "[local] g3 왼쪽 탭 → 고래 오른쪽(+x) 이동 — +80ms dx>0 · 최대 변위 >15px · 주먹 side=+1(왼쪽 출발) · 반동 kickX<0",
+  "[local] g3 오른쪽 탭 → 고래 왼쪽(-x) 이동 — +80ms dx<0 · 최대 변위 <-15px · 주먹 side=-1(오른쪽 출발) · 반동 kickX>0",
+  "[local] g6 겹겹이 유리창 — 처음부터 layers=4(앞 1겹 + 뒤 3겹)",
+  "[local] g6 12연속 탭(120ms) → 3겹 이상 연속 파괴 · DEAD_BLOCK 0 · 콤보 유지",
+  "[local] JS 예외 0 · 자사 4xx 0"
+ ],
+ "fail": [],
+ "notes": [],
+ "g3": {
+  "left_dx": [
+   7.1,
+   51,
+   66.1
+  ],
+  "right_dx": [
+   -12.8,
+   -46.1,
+   -70.6
+  ]
+ },
+ "g6": {
+  "layers0": 4,
+  "destroyed": 3,
+  "dead": 0,
+  "bestCombo": 12
+ },
+ "ts": 1798086810
+}

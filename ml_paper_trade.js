@@ -1193,6 +1193,7 @@
   var RT = { mode: 'none', ws: null, binance: null, symId: '', fallbackTimer: 0, openTimer: 0, pollTimer: 0, ticks: 0, lastTickAt: 0, bRef: 0, bRatio: 1, bRefAt: 0, connectAt: 0 };
   var feedTimers = [];
   var refreshTimer = 0;
+  var visHandler = null;   /* v4.12.56 · 탭 복귀 시 즉시 1회 갱신용 visibilitychange 핸들러 */
   var snapshotTimer = 0;
 
   function proxyUrl(u) { return CF_PROXY + '/proxy?url=' + encodeURIComponent(u) + '&ct=20'; }
@@ -1861,7 +1862,7 @@
   function startRefreshLoop() {
     clearInterval(refreshTimer);
     refreshTimer = setInterval(function () {
-      if (!ui.open) return;
+      if (!ui.open || document.hidden) return;   /* v4.12.56 · 0원 다이어트 #8 — 백그라운드(숨김 탭)면 스킵 */
       var v = (ui.tab === 'coin') ? VIEWS.coin : (ui.tab === 'stock' ? VIEWS.stock : null);
       if (v && v.symId && !v.loading) {
         var age = Date.now() - (v.lastLoadAt || 0);
@@ -1875,7 +1876,7 @@
   function startFeeds() {
     stopFeeds();
     var tick = function () {
-      if (!ui.open) return;
+      if (!ui.open || document.hidden) return;   /* v4.12.56 · 0원 다이어트 #8 — document.hidden 가드(포그라운드 주기 그대로) */
       var needKr = (ui.tab === 'stock' && ui.stockMarket === 'KR') || acc.positions.some(function (p) { return p.kind === 'stock' && SYM[p.symId] && SYM[p.symId].market === 'KR'; })
         || acc.pending.some(function (o) { return o.kind === 'stock' && SYM[o.symId] && SYM[o.symId].market === 'KR'; });
       var needUs = (ui.tab === 'stock' && ui.stockMarket === 'US') || acc.positions.some(function (p) { return p.kind === 'stock' && SYM[p.symId] && SYM[p.symId].market === 'US'; })
@@ -1886,7 +1887,7 @@
     tick();
     feedTimers.push(setInterval(tick, 3000));
     var coinTick = function () {
-      if (!ui.open) return;
+      if (!ui.open || document.hidden) return;   /* v4.12.56 · document.hidden 가드 */
       var needCoin = ui.tab === 'coin' || acc.positions.some(function (p) { return p.kind === 'coin'; }) || acc.pending.some(function (o) { return o.kind === 'coin'; });
       if (needCoin) fetchCoinQuotes().catch(function () {});
     };
@@ -1894,7 +1895,7 @@
     feedTimers.push(setInterval(coinTick, 8000));
     /* 체결이 뜸한 순간에도 2초 안에 가격이 움직이도록 — WS 가 3초 넘게 조용하면 1분봉 최신가로 조용히 보충 */
     feedTimers.push(setInterval(function () {
-      if (!ui.open) return;
+      if (!ui.open || document.hidden) return;   /* v4.12.56 · document.hidden 가드 */
       if (RT.mode === 'upbit-ws' && RT.symId && Date.now() - RT.lastTickAt > 3000) {
         var it = SYM[RT.symId]; if (!it) return;
         fetchJson('https://api.upbit.com/v1/candles/minutes/1?market=KRW-' + it.tk + '&count=1', 5000).then(function (arr) {
@@ -1910,11 +1911,21 @@
       startCoinRealtime(pos ? pos.symId : (pendCoin ? pendCoin.symId : 'btc'));
     }
     startRefreshLoop();
+    /* v4.12.56 · 0원 다이어트 #8 — 탭 복귀(visibilitychange) 시 즉시 1회 갱신 */
+    if (visHandler) { try { document.removeEventListener('visibilitychange', visHandler); } catch (_) {} }
+    visHandler = function () {
+      if (document.hidden || !ui.open) return;
+      try { tick(); coinTick(); } catch (_) {}
+      var v = (ui.tab === 'coin') ? VIEWS.coin : (ui.tab === 'stock' ? VIEWS.stock : null);
+      if (v && v.symId && !v.loading) loadChartData(v, true);
+    };
+    try { document.addEventListener('visibilitychange', visHandler); } catch (_) {}
   }
   function stopFeeds() {
     feedTimers.forEach(function (t) { clearInterval(t); });
     feedTimers = [];
     clearInterval(refreshTimer); refreshTimer = 0;
+    if (visHandler) { try { document.removeEventListener('visibilitychange', visHandler); } catch (_) {} visHandler = null; }
   }
 
   /* ────────────────────────────────────────────────────────────────
