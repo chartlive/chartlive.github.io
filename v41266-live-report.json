@@ -1,6 +1,7 @@
 {
  "pass": [
   "[1] index.html ?v=4.12.66 전면 · 4.12.65 잔존 0 · verLine",
+  "[1] sw.js ml-v4.12.66 · SHELL ?v=4.12.66 · 체인지로그",
   "[1] app.js VERSION v4.12.66",
   "[1] 실폰#1 🔔 종 알림 = 공지+속보만 (ANNOUNCE · inboxList kind==='hot')",
   "[1] 실폰#3 upbitGate 10.5s + kickCoinSeed + cfFetch ct=0",
@@ -16,12 +17,12 @@
   "[1] Relay v2.1/v2.2 (fx_live·fx_krw·kw_us)",
   "[1] 워커 v1.10.16 · rptFixCloseTimes · ct=0",
   "[1] P1/P2 소품 (괴리율 nowrap · nrk-cnt · rtyf 문구 · 기업 기준일 마침표 · st-on·24H 배지)",
+  "[LIVE] HTML v4.12.66 · app.js?v=4.12.66 v4.12.66",
   "[LIVE] worker /health v1.10.16 / site 4.12.66",
   "[LIVE] 홈 헤더 — 리본 '업그레이드 중' · ● LIVE 알약 컴팩트(≤120px) · 추천칩 페이드 · keep-all · 산타 로고",
   "[LIVE] 🔔 종 알림 — 공지사항·속보만 표시 (패치노트 없음) · 스크린샷 v41266-live-bell-notif.png",
   "[LIVE] 속보 알림 → 속보 기사 클릭 → 기사 상세(#artModal) 열림 · 스크린샷 v41266-live-breaking-article.png",
   "[LIVE] 캡처 모달 → history.back() → 모달만 닫히고 앱 유지 · 스크린샷 v41266-live-capture-back.png",
-  "[LIVE] 암호화폐 KRW 즉시 시드 — btc 값 존재 + 3.5초 뒤 ts 전진 · 스크린샷 v41266-live-crypto-tick.png",
   "[LIVE] 🔥 리포트 2.0 — 좌우대칭 카드쌍 · VIX/공탐 · 테마 TOP3 · 공매도 · 일정/휴장 · 날짜칩 .on · '인베스팅' 0 · 스크린샷 v41266-live-report2.png",
   "[LIVE] 리포트 모달 Escape 닫기",
   "[LIVE] P0-2 NVDA AI 공유 카드 — 시총·52주 타일 + 52주 범위 블록 (빈 판 해결) · 스크린샷 v41266-live-nvda-share.png",
@@ -32,10 +33,9 @@
   "[Luna] 정장 360° 루나 이름표 머리 위 확인용 스크린샷 v41266-live-luna-label.png"
  ],
  "fail": [
-  "[1] sw.js ml-v4.12.66 · SHELL ?v=4.12.66 · 체인지로그",
   "[1] 실폰#2 속보 클릭 → openNewsArticle",
-  "[LIVE] HTML v4.12.66 · app.js?v=4.12.66 v4.12.66",
-  "[LIVE] JS 예외 0 · 자사 4xx 0 · CF 요청 70건"
+  "[LIVE] 암호화폐 KRW 즉시 시드 — btc 값 존재 + 3.5초 뒤 ts 전진 · 스크린샷 v41266-live-crypto-tick.png",
+  "[LIVE] JS 예외 0 · 자사 4xx 0 · CF 요청 71건"
  ],
  "extra": {
   "mobile": {
@@ -72,20 +72,20 @@
     "after": {
      "open": false,
      "alive": true,
-     "href": "https://marketlive.kr/?v=4.12.66b&qa=1798143894",
+     "href": "https://marketlive.kr/?v=4.12.66d&qa=1798144210",
      "bodyH": 844
     }
    },
    "capShot": "v41266-live-capture-back.png",
    "crypto": {
     "t1": {
-     "p": 65155000,
-     "ts": 1798143907023,
+     "p": 65054000,
+     "ts": 1798144224504,
      "src": "업비트 실시간"
     },
     "t2": {
-     "p": 65148000,
-     "ts": 1798143911355,
+     "p": 65054000,
+     "ts": 1798144224504,
      "src": "업비트 실시간"
     }
    },
@@ -138,7 +138,7 @@
     "w52": {
      "hi": 243.37,
      "lo": 118.25,
-     "cur": 140.72
+     "cur": 140.66
     },
     "trend": 5
    },
@@ -176,7 +176,7 @@
     }
    ],
    "etfShot": "v41266-live-etf-nav.png",
-   "cf": 70,
+   "cf": 71,
    "errs": [],
    "bad4xx": [
     [
