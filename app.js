@@ -12908,12 +12908,12 @@ function newsTickLabels() {
   if (window.MLNewsRank) window.MLNewsRank.tick();   /* v4.8.6 · 랭킹 보드의 경과 시간만 갱신 */
   newsStatus();
 }
-/* 자동 갱신 — 뉴스 탭을 보는 동안 60초마다 */
+/* 자동 갱신 — 뉴스 탭을 보는 동안 3분마다 (v4.12.59) */
 function newsAutoTick() {
   if (state.nav !== 'news' || document.visibilityState !== 'visible') return;
   const now = Date.now();
   if (now - (NEWS.tickAt || 0) >= 5000) { NEWS.tickAt = now; newsTickLabels(); } // 상대 시간은 5초에 한 번만
-  if (!NEWS.busy && now - NEWS.at >= NEWS_AUTO) loadNews(false, true);            // 60초 자동 갱신
+  if (!NEWS.busy && now - NEWS.at >= NEWS_AUTO) loadNews(false, true);            // 3분 자동 갱신
 }
 function newsAnchor() {
   if (appScrollTop() < 140) return null;   /* v4.8.33 · #main 내부 스크롤 기준 */
@@ -24341,7 +24341,7 @@ function init() {
   const openId = p.get('open');
   if (openId) setTimeout(() => openSheet(openId), 900);
   scheduleTick();   /* v4.10.5 · 자동 5초 주기 (수동이면 시작 안 함) */
-  // 뉴스 탭을 보고 있는 동안 60초마다 자동 갱신 + 상대 시간('방금','3분 전') 갱신
+  // v4.12.59 · 뉴스 탭을 보고 있는 동안 3분마다 자동 갱신 + 상대 시간('방금','3분 전') 갱신
   setInterval(newsAutoTick, 1000);
   // v4.7.0 · 경제 캘린더 실시간 — 캘린더·홈을 보는 동안 120초마다 인베스팅 값을 다시 읽는다 (v4.12.56 · 60s → 120s)
   setInterval(() => {

@@ -1,0 +1,22 @@
+{
+ "tag": "local",
+ "pass": [
+  "index.html v4.12.59 — ?v=4.12.59 전면 · verLine v4.12.59 · 4.12.58 0",
+  "index.html — 모듈 4종(app.js 앞 · defer) + pfSec + hTrendTitle",
+  "sw.js ml-v4.12.59 · SHELL 모듈 4종 + logo-santa-2026.webp + ?v=4.12.59",
+  "app.js VERSION v4.12.59 · NEWS_AUTO 180000 · 3분 자동 갱신 · 초 카운터/60초 문구 제거",
+  "app.js — 좌측 상태 필 LIVE/자동 (중복 시계 제거 · krStatusSession)",
+  "app.js — 소라 P1-1 nxtPxMatch · P1-2 mlFlowConfirmed/mlFlowSnap · P1-3 vixShowPct · P2-4 navBasisTxt · P2-6 usExtBadge · P2-7 nqf",
+  "app.js — 마감 후 라벨(투자자 매매동향 · 마감 기준 · 잠정 (HH:MM 기준))",
+  "app.js — 모듈 훅(mlWhyCtx/mlPortfolioSync/mountSheetModules/mountStockBrief · #mlBriefSlot · #dCompany · mlFlowRowsEok)",
+  "ml_xmas.js v1.2.0 — 리본 '이용자 증가로 더 빠른 실시간 서버 개통 완료!' · 닫기 키 srv2 · 로고 교체 · 안내 모달 · '2초' 없음 · 옛 모자 SVG 제거",
+  "ml_portfolio.js — 공유 카드 박스 라벨 중복 접두 제거 (최대 비중/최고 수익률 접두 없이 값만)",
+  "v483_report.js 4.12.59 — flowStateOf/flowTagOf/applyLiveFlow · 잠정 (HH:MM 기준) · _flowRefresh",
+  "v480_widgets.js 4.12.59 — __MLWM_THEMES · rkNoteClosed · 패치노트 v4.12.59(2초 없음)",
+  "worker v1.10.15 — /company/:mkt/:code · Edge 6h cachedJSON · US 리우터스 코드 해석 · KV 쓰기 0 · health site 4.12.59",
+  "Cloudflare routes 57 = no-script 56 + marketlive.kr/* 1 · 모듈 4개 no-script 라우트 추가 · 기존 유지"
+ ],
+ "fail": [],
+ "notes": [],
+ "ts": 1798100195
+}
