@@ -76,6 +76,24 @@
 ![v4.12.42 라이브 — 🎅 홈 AI 증시비서 산타룩 루나 (키잉 알파구멍 수정본 · 가슴·퍼 껌뻑임 0 · 390×844)](screenshots/v41242-live-home-santa.png)
 ![v4.12.42 로컬 — 업비트·바이낸스·워커·WS 전부 차단(강제 429) 모의: DEMO 0 · '시세 재연결 중' 오버레이 · 가짜 손익 보호](screenshots/v41242-local-coin-reconnect.png)
 
+## v4.12.62 📈 미국 지수선물 차트를 Ostium 실시간 봉으로 통일(인베스팅 혼기 제거 · 현재가↔봉 간격 0) + 상세 제목/설명 교정 + 기업·재무 '불러오는 중' (2026-12-24 · 워커 v1.10.15 유지 · sw ml-v4.12.62)
+
+![v4.12.62 라이브 — 나스닥100 1분봉 — Ostium 실시간 오라클 (CFD) · 1분 · 현재가 점선↔마지막 봉 간격 0pt (390×844)](screenshots/v41262-live-nqf-1m.png)
+![v4.12.62 라이브 — 나스닥100 일봉 — Ostium 실시간 오라클 (CFD) · 일봉 · 581개 (25.02.13 ~ 26.12.24) · 간격 0pt](screenshots/v41262-live-nqf-1d.png)
+![v4.12.62 라이브 — S&P500 1분봉 — 제목 'S&P500 선물추종' 잘림 0 · 설명 한 줄 · Ostium 봉](screenshots/v41262-live-esf-1m.png)
+![v4.12.62 라이브 — 러셀2000(US 2000) — Ostium 에 없어 인베스팅 봉 유지(출처 중복 없이 한 번만)](screenshots/v41262-live-rtyf-fallback.png)
+![v4.12.62 라이브 — 삼성전자 상세 — 기업·재무 응답 전 '불러오는 중…' 스피너('자료 없음' 플래시 제거)](screenshots/v41262-live-samsung-loading.png)
+![v4.12.62 라이브 — 삼성전자 상세 — 응답 뒤 기업 개요·재무(매출액·영업이익·목표주가) 로드 완료](screenshots/v41262-live-samsung-company.png)
+
+- **① 미국 지수선물 3종(esf·nqf·ymf) 차트를 Ostium 실시간 봉으로 통일** — `POST https://builder.prod.bedrock.ostium.io/v1/ohlc`(marketlive.kr 직접 CORS · 무료 · 키 없음)를 `ostiumCandles()` 로 호출. 페어 `esf→SPX-USD · nqf→NDX-USD · ymf→DJI-USD`, 주기 `1m/5m/15m/30m/60m/120m/240m → 1/5/15/30/60/120/240`, `D/W/MO → 1D/1W/1M`, `3m` 은 1분봉을 3개씩 병합(`aggTo`), `Y` 는 월봉을 KST 해 단위로 병합. 한 번에 600봉(일·주·월은 이력 전체 — Ostium 은 2025-02~ · NDX 일봉 581봉) · 1회 10,000봉 한도 안쪽 · 정렬·중복 제거(`mkCandles`) · OHLC 유효성 검사 · `bucketMode:'upbit'` 로 UTC 정렬(현재가 점선과 마지막 봉이 같은 버킷). `chartData` 의 `inv` 분기는 Ostium 시세가 살아 있으면(`cfdOstium(q)`) Ostium 봉을 1순위로 시도하고, 실패·빈 응답이면 기존 인베스팅 차트로 조용히 폴백(`qsrc:'inv' · fallback`). `maybeLiveTick` 은 `CH.qsrc==='ost'` 면 Ostium 시세로만 마지막 봉의 `close/high/low` 를 갱신하고, 인베스팅 폴백 봉에는 Ostium 현재가를 덮지 않는다.
+- **② 차트 캡션·안내문의 '인베스팅닷컴' 혼기 제거** — Ostium 봉이면 부제·캡션이 **`Ostium 실시간 오라클 (CFD) · {주기}`**(예: `Ostium 실시간 오라클 (CFD) · 1분 · 600개 · 20:53:20`)로 통일(시세·캡션·안내문 어디에도 '인베스팅닷컴' 0). 폴백일 때만 `인베스팅 봉 · {주기} · N개 · 현재가 Ostium · HH:MM:SS` + 설명 '시세는 Ostium 실시간 오라클, 차트는 인베스팅 봉이에요'. 상세 한 줄 설명은 `시세·차트 모두 Ostium 기준 · CME 실물 선물과 달라요`(4개국어 · 390px 한 줄), 안내문은 '시세·차트 모두 Ostium 실시간 오라클(현물지수 기반 CFD) 기준…'. `rtyf(US 2000)` 는 Ostium 에 없어 늘 인베스팅 봉이고, 캡션의 출처 중복을 정리해 `인베스팅닷컴 선물추종 (CFD) · 1분 · 500개 · HH:MM:SS · 실시간/지연 N분` 형태로 표기.
+- **③ 상세 제목 잘림·설명 고아줄 교정(390px)** — CFD 상세 제목에서 꼬리 괄호(`(US TECH 100·CFD)` 등 — 바로 아래 부제에 그대로 있음)를 덜어 **`나스닥100 선물추종` · `S&P500 선물추종` · `다우 선물추종` · `러셀2000 선물추종`** 이 잘리지 않고 온전히 읽힌다(`nmTitle`). `.d-desc` 에 `text-wrap:balance` 를 더해 긴 설명이 한 글자('요')만 다음 줄로 떨어지던 고아줄을 없앴다(새 설명은 390px 에서 한 줄).
+- **④ 기업·재무 '자료 없음' 플래시 제거** — 원인은 `ml_stock_brief.js` 가 `/company/{kr|us}/{code}` 응답 전(1차 렌더)에 곧바로 '기업 개요·재무 자료가 없는 종목이에요'를 그리던 것. `app.js` `mountStockBrief` 가 `ctx.companyLoading = true` 로 1차 렌더 → `MLCompanyInfo.fetchCompany` 뒤 `false`. `ml_stock_brief.js` v1.0.1 은 응답 전 **'기업 개요·재무 불러오는 중…' · '실적 요약 불러오는 중…'(스피너 `.mlbr-loading`)** 을 보여 주고 '자료 없음'은 응답이 끝난 뒤에만 표시한다(`#dCompany` 쪽 `ml_company_info.js` 스켈레톤은 기존 그대로).
+- **⑤ 패치노트 v4.12.62(4개국어 중첩 it 배열 · 금지어 '2초'·개통·검수·워커·Cloudflare·대니·오라클 0)** · `i18n-data.js` 새 문구 9종 4개국어.
+- **버전** — 사이트 **v4.12.62**(`index.html` ?v=4.12.62 · `sw.js ml-v4.12.62` · `app.js` VERSION v4.12.62 · `v480 VERSION/ASSET_V/NOTICE_LATEST 4.12.62` · `ml_stock_brief.js` v1.0.1 · `verLine v4.12.62`) · 워커 **v1.10.15 유지**(`worker/index.js`·`ml_rt_client.js`·`ml_xmas.js` 무변경 — 상단 리본 문구 그대로) · 새 JS 파일 없음(CF no-script 라우트 58 그대로).
+- **검증** — 정적 **15/15 PASS** + CF 라우트 58(`tests/verify_v41262.py`) · 라이브 **24/24 PASS**(FAIL 0): SSE `mode sse` · CF **2.0건/분** · JS 예외 0 · 자사 4xx 0 · nqf 1분봉/일봉 = Ostium 봉(`CH.qsrc 'ost'` · 캡션·안내문 '인베스팅닷컴' 0 · 600개/581개) · 현재가 점선↔마지막 봉 종가 간격 **0pt** · 제목 `나스닥100 선물추종`(nmW 146=nmC 146) · 설명 한 줄(고아줄 0) · esf/ymf 도 Ostium 봉·간격 0pt·제목 잘림 0 · rtyf 인베스팅 봉 유지 · 삼성전자 로딩(응답 2.4초 지연 중 '불러오는 중…'·'자료 없음' 0) → 매출액·영업이익·목표주가 로드. 리포트 `v41262-live-report.json`·`v41262-local-report.json`.
+- **알아둘 점** — Ostium OHLC 이력은 2025-02~ 라서 일봉 581개·주봉 98개·월봉 23개·년봉 2개가 최대다(그보다 긴 주기는 봉 수가 적게 보임). Ostium 이 9초 안에 응답하지 않으면 인베스팅 차트로 자동 폴백하며, 그때는 부제·캡션에 `인베스팅 봉` · `현재가 Ostium` 이라고 정직하게 나온다. `rtyf` 캡션의 시각·지연 문구는 이제 `cfdTimeTxt()`(출처 중복 제거)를 쓴다.
+
 ## v4.12.61 🧹 종목목록 '왜 움직였나?' pill 제거 + 루나 소파 TV·침대 클리핑 교정 + 미국 지수선물 실시간 Ostium 라벨(US 2000 인베스팅 CFD · VIX 실시간) + 홈 AI 칩 '🌙 오늘 야간선물 어때?' (2026-12-24 · 워커 v1.10.15 유지 · sw ml-v4.12.61)
 
 ![v4.12.61 라이브 — 선물 탭 목록 깔끔(왜 움직였나 pill 0) · 미국 지수선물 실시간 · Ostium / 러셀2000 인베스팅 CFD (390×844)](screenshots/v41261-live-us-ostium.png)

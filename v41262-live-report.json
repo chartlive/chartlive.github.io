@@ -1,0 +1,254 @@
+{
+ "tag": "live",
+ "pass": [
+  "[3] index.html 라이브 — ?v=4.12.62 · verLine v4.12.62 · 4.12.61 0",
+  "[3] app.js·i18n-data.js·ml_stock_brief.js·styles.css·v480_widgets.js (?v=4.12.62) 라이브 200",
+  "[3] 라이브 sw.js(캐시버스트) ml-v4.12.62 · SHELL ./app.js?v=4.12.62",
+  "[3] SSE — mode sse · alive · rt.marketlive.kr/stream(7채널)",
+  "[3] CF 요청/분 — 2.0건/분 (<= 4건/분)",
+  "[3] 상단 리본 — '🔧 이용자 증가로 실시간 서버 교체 중 · 잠시 불안정할 수 있어요' 그대로(v4.12.59 문구 유지)",
+  "[3] 미국 지수선물 목록 — esf/nqf/ymf '실시간 · Ostium'(source ostium) · rtyf '인베스팅 CFD' · 넘침 0",
+  "[3] nqf 1분봉 — Ostium 봉(CH.qsrc ost · src 'Ostium 실시간 오라클 (CFD) · 1분') · 캡션·안내문 '인베스팅닷컴' 0 · UTC 정렬",
+  "[3] nqf 1분봉 — 현재가 점선↔마지막 봉 종가 간격 0pt (< 1.5pt) · 봉 600개",
+  "[3] nqf 상세 제목 — '나스닥100 선물추종' 잘림 0('(US TE…' 컷오프 없음) · 390px",
+  "[3] nqf 설명 — 고아줄 0('요' 한 글자 줄 없음) · '시세·차트 모두 Ostium' 문구 · 390px",
+  "[3] 스크린샷 v41262-live-nqf-1m.png 저장",
+  "[3] nqf 일봉 — Ostium 봉(‘Ostium 실시간 오라클 (CFD) · 일봉’) · 봉 500+ · 캡션·안내문 '인베스팅닷컴' 0",
+  "[3] nqf 일봉 — 현재가 점선↔마지막 봉 종가 간격 0pt (< 1.5pt) · 범위 25.02.13 ~ 26.12.24",
+  "[3] 스크린샷 v41262-live-nqf-1d.png 저장",
+  "[3] esf 1분봉 — Ostium 봉 · 캡션 '인베스팅닷컴' 0 · 간격 < 1.5pt · 제목 'S&P500 선물추종' 잘림 0",
+  "[3] 스크린샷 v41262-live-esf-1m.png 저장",
+  "[3] ymf 1분봉 — Ostium 봉 · '인베스팅닷컴' 0 · 간격 < 1.5pt · 제목 '다우 선물추종' 잘림 0",
+  "[3] rtyf(러셀2000) — 인베스팅 봉 유지(CH.qsrc inv · CH.src '인베스팅닷컴 선물추종 (CFD) · …') · '현재가 Ostium' 아님 · '인베스팅' 중복 없음",
+  "[3] 스크린샷 v41262-live-rtyf-fallback.png 저장",
+  "[3] 삼성전자 상세 로딩 — '/company/kr/005930' 응답 전 '기업 개요·재무 불러오는 중…'·'실적 요약 불러오는 중…'(스피너) · '자료 없음' 0 · 회사 카드 스켈레톤",
+  "[3] 삼성전자 상세 — 응답 뒤 기업 개요·재무 로드(매출액·영업이익·목표주가) · 로딩 문구 사라짐 · '자료 없음' 0",
+  "[3] 스크린샷 v41262-live-samsung-company.png 저장",
+  "[3] JS 예외 0 · 자사 4xx 0"
+ ],
+ "fail": [],
+ "notes": [
+  "live 60s CF = 2건 → 2.0건/분 · dist={'/kis/hkfront': 1, '/coin/tickers': 1}"
+ ],
+ "ts": 1798113241,
+ "cf_60s": {
+  "requests": 2,
+  "per_min": 2.0,
+  "dist": {
+   "/kis/hkfront": 1,
+   "/coin/tickers": 1
+  }
+ },
+ "us_rows": [
+  {
+   "id": "esf",
+   "st": "실시간 · Ostium",
+   "clip": false,
+   "q": {
+    "p": 7403.67,
+    "src": "Ostium",
+    "source": "ostium",
+    "realtime": true
+   }
+  },
+  {
+   "id": "nqf",
+   "st": "실시간 · Ostium",
+   "clip": false,
+   "q": {
+    "p": 28001.25,
+    "src": "Ostium",
+    "source": "ostium",
+    "realtime": true
+   }
+  },
+  {
+   "id": "ymf",
+   "st": "실시간 · Ostium",
+   "clip": false,
+   "q": {
+    "p": 50278.37,
+    "src": "Ostium",
+    "source": "ostium",
+    "realtime": true
+   }
+  },
+  {
+   "id": "rtyf",
+   "st": "인베스팅 CFD",
+   "clip": false,
+   "q": {
+    "p": 2696.8,
+    "src": "인베스팅",
+    "source": "",
+    "realtime": false
+   }
+  }
+ ],
+ "nqf_1m": {
+  "id": "nqf",
+  "range": "1m",
+  "qsrc": "ost",
+  "src": "Ostium 실시간 오라클 (CFD) · 1분",
+  "srcTxt": "Ostium 실시간 오라클 (CFD) · 1분 · 600개 · 20:53:20",
+  "rng": "12/24 10:54 ~ 12/24 20:53",
+  "name": "나스닥100 선물추종",
+  "nmW": 146,
+  "nmC": 146,
+  "nameRow": "나스닥100 선물추종 | 선물추종·CFD",
+  "desc": "시세·차트 모두 Ostium 기준 · CME 실물 선물과 달라요",
+  "descLines": [
+   "시세·차트 모두 Ostium 기준 · CME 실물 선물과 달라요"
+  ],
+  "sub": "US TECH 100 · 선물추종·CFD · Ostium 실시간 오라클 · CFD 기준 · 20:53:26",
+  "note": "미국 지수 선물추종 (CFD) 시세·차트 모두 Ostium 실시간 오라클(현물지수 기반 CFD) 기준이에요. CME 실물 선물(ES·NQ)과 값이 달라요.\n차트는 Ostium 실시간 오라클 (CFD) · 1분 OHLC 기준이에요.\n시세는 참고용이며 투자 판단의 책임은 본인에게 있어요.",
+  "n": 600,
+  "lastT": 1798113180000,
+  "lastC": 27996.83,
+  "qp": 27996.83,
+  "qsrcQ": "ostium",
+  "gap": 0,
+  "unit": 60000,
+  "mode": "upbit",
+  "busy": false,
+  "docW": 390
+ },
+ "nqf_1d": {
+  "id": "nqf",
+  "range": "D",
+  "qsrc": "ost",
+  "src": "Ostium 실시간 오라클 (CFD) · 일봉",
+  "srcTxt": "Ostium 실시간 오라클 (CFD) · 일봉 · 581개 · 20:53:28",
+  "rng": "25.02.13 ~ 26.12.24",
+  "name": "나스닥100 선물추종",
+  "nmW": 146,
+  "nmC": 146,
+  "nameRow": "나스닥100 선물추종 | 선물추종·CFD",
+  "desc": "시세·차트 모두 Ostium 기준 · CME 실물 선물과 달라요",
+  "descLines": [
+   "시세·차트 모두 Ostium 기준 · CME 실물 선물과 달라요"
+  ],
+  "sub": "US TECH 100 · 선물추종·CFD · Ostium 실시간 오라클 · CFD 기준 · 20:53:30",
+  "note": "미국 지수 선물추종 (CFD) 시세·차트 모두 Ostium 실시간 오라클(현물지수 기반 CFD) 기준이에요. CME 실물 선물(ES·NQ)과 값이 달라요.\n차트는 Ostium 실시간 오라클 (CFD) · 일봉 OHLC 기준이에요.\n시세는 참고용이며 투자 판단의 책임은 본인에게 있어요.",
+  "n": 581,
+  "lastT": 1798070400000,
+  "lastC": 27994.78,
+  "qp": 27994.78,
+  "qsrcQ": "ostium",
+  "gap": 0,
+  "unit": 86400000,
+  "mode": "upbit",
+  "busy": false,
+  "docW": 390
+ },
+ "esf_1m": {
+  "id": "esf",
+  "range": "1m",
+  "qsrc": "ost",
+  "src": "Ostium 실시간 오라클 (CFD) · 1분",
+  "srcTxt": "Ostium 실시간 오라클 (CFD) · 1분 · 600개 · 20:53:34",
+  "rng": "12/24 10:54 ~ 12/24 20:53",
+  "name": "S&P500 선물추종",
+  "nmW": 137,
+  "nmC": 137,
+  "nameRow": "S&P500 선물추종 | 선물추종·CFD",
+  "desc": "시세·차트 모두 Ostium 기준 · CME 실물 선물과 달라요",
+  "descLines": [
+   "시세·차트 모두 Ostium 기준 · CME 실물 선물과 달라요"
+  ],
+  "sub": "US 500 · 선물추종·CFD · Ostium 실시간 오라클 · CFD 기준 · 20:53:38",
+  "note": "미국 지수 선물추종 (CFD) 시세·차트 모두 Ostium 실시간 오라클(현물지수 기반 CFD) 기준이에요. CME 실물 선물(ES·NQ)과 값이 달라요.\n차트는 Ostium 실시간 오라클 (CFD) · 1분 OHLC 기준이에요.\n시세는 참고용이며 투자 판단의 책임은 본인에게 있어요.",
+  "n": 600,
+  "lastT": 1798113180000,
+  "lastC": 7402.75,
+  "qp": 7402.75,
+  "qsrcQ": "ostium",
+  "gap": 0,
+  "unit": 60000,
+  "mode": "upbit",
+  "busy": false,
+  "docW": 390
+ },
+ "ymf_1m": {
+  "id": "ymf",
+  "range": "1m",
+  "qsrc": "ost",
+  "src": "Ostium 실시간 오라클 (CFD) · 1분",
+  "srcTxt": "Ostium 실시간 오라클 (CFD) · 1분 · 600개 · 20:53:43",
+  "rng": "12/24 10:54 ~ 12/24 20:53",
+  "name": "다우 선물추종",
+  "nmW": 97,
+  "nmC": 97,
+  "nameRow": "다우 선물추종 | 선물추종·CFD",
+  "desc": "시세·차트 모두 Ostium 기준 · CME 실물 선물과 달라요",
+  "descLines": [
+   "시세·차트 모두 Ostium 기준 · CME 실물 선물과 달라요"
+  ],
+  "sub": "US 30 · 선물추종·CFD · Ostium 실시간 오라클 · CFD 기준 · 20:53:46",
+  "note": "미국 지수 선물추종 (CFD) 시세·차트 모두 Ostium 실시간 오라클(현물지수 기반 CFD) 기준이에요. CME 실물 선물(ES·NQ)과 값이 달라요.\n차트는 Ostium 실시간 오라클 (CFD) · 1분 OHLC 기준이에요.\n시세는 참고용이며 투자 판단의 책임은 본인에게 있어요.",
+  "n": 600,
+  "lastT": 1798113180000,
+  "lastC": 50270.97,
+  "qp": 50270.97,
+  "qsrcQ": "ostium",
+  "gap": 0,
+  "unit": 60000,
+  "mode": "upbit",
+  "busy": false,
+  "docW": 390
+ },
+ "rtyf": {
+  "id": "rtyf",
+  "range": "1m",
+  "qsrc": "inv",
+  "src": "인베스팅닷컴 선물추종 (CFD) · 1분",
+  "srcTxt": "인베스팅닷컴 선물추종 (CFD) · 1분 · 500개 · 20:51:26 · 지연 2분",
+  "rng": "12/24 12:33 ~ 12/24 20:53",
+  "name": "러셀2000 선물추종",
+  "nmW": 146,
+  "nmC": 146,
+  "nameRow": "러셀2000 선물추종 | 선물추종·CFD",
+  "desc": "러셀2000 선물추종 (US 2000·CFD) · 인베스팅닷컴 실시간 선물추종 (CFD) 호가(현물지수 기반 파생) · CME 실물 선물과 값이 달라요",
+  "descLines": [
+   "러셀2000 선물추종 (US 2000·CFD) · 인베",
+   "스팅닷컴 실시간 선물추종 (CFD) 호가(현물지",
+   "수 기반 파생) · CME 실물 선물과 값이 달라요"
+  ],
+  "sub": "US 2000 · 선물추종·CFD · 인베스팅닷컴 선물추종 (CFD) · 20:51:26 · 지연 2분",
+  "note": "미국 지수 선물추종 (CFD)은 인베스팅닷컴의 현물지수 기반 파생 상품이고, 차트도 인베스팅닷컴 선물추종 (CFD) 봉이에요. CME 실물 선물(ES·NQ)과 값이 달라요.\n차트는 인베스팅닷컴 선물추종 (CFD) · 1분 OHLC 기준이에요.\n시세는 참고용이며 투자 판단의 책임은 본인에게 있어요.",
+  "n": 500,
+  "lastT": 1798113180000,
+  "lastC": 2696.9,
+  "qp": 2696.9,
+  "qsrcQ": "",
+  "gap": 0,
+  "unit": 60000,
+  "mode": "tz",
+  "busy": false,
+  "docW": 390
+ },
+ "samsung_loading": {
+  "loading": true,
+  "earningLoading": true,
+  "noData": false,
+  "spinner": true,
+  "compSkel": 6,
+  "brief": "국장\n삼성전자\n005930\n2026.12.24 20:53 KST\n183,900원\n▲ +1.71%\n네이버\n💬\n왜 움직였나 제습기 테마 동반 강세 (+1.78%)\n테마 · 20:53 기준 ›\n🏢\n뭐 하는 회사 · 밸류\n기업 개요·재무 불러오는 중…\n📊\n실적 요약 (연간 · 분기 + 예상)\n실적 요약 불러오는 중…\n🧲\n"
+ },
+ "samsung_final": {
+  "loading": false,
+  "noData": false,
+  "briefHas": {
+   "자세히": true,
+   "매출액": true,
+   "목표주가": true,
+   "영업이익": true
+  },
+  "compHas": {
+   "매출액": true,
+   "목표주가": true,
+   "영업이익률": true
+  },
+  "briefHead": "국장\n삼성전자\n005930\n2026.12.24 20:53 KST\n183,900원\n▲ +1.71%\n네이버\n💬\n왜 움직였나 외국인 순매도 전환 (-951억) · 기관 +5,515억 순매수\n수급 · 12.24 기준 ›\n🏢\n뭐 하는 회사 · 밸류\n기업·재무 자세히 ›\n동사는 1969년 설립된 글로벌 전자 기업으로, DX 부문과 DS 부문 산하에 여러 해외 지역"
+ }
+}

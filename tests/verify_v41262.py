@@ -340,7 +340,7 @@ async def live_checks():
         EXTRA["nqf_1m"] = d1
         nm_ok = d1["name"] == "나스닥100 선물추종" and d1["nmW"] <= d1["nmC"] + 1 and "(US TE" not in d1["nameRow"] and "…" not in d1["nameRow"]
         desc_lines = d1["descLines"]
-        desc_ok = ("Ostium" in d1["desc"]) and len(desc_lines) <= 2 and len(desc_lines[-1].strip()) >= 5 and " CM" not in desc_lines[-1]
+        desc_ok = ("Ostium" in d1["desc"]) and ("시세·차트 모두" in d1["desc"]) and len(desc_lines) <= 2 and len(desc_lines[-1].strip()) >= 5
         gap_ok = d1["gap"] is not None and d1["gap"] < 1.5
         src_ok = d1["qsrc"] == "ost" and d1["src"].startswith("Ostium 실시간 오라클 (CFD) · 1분") and "인베스팅닷컴" not in d1["srcTxt"] \
                  and "Ostium" in d1["srcTxt"] and "인베스팅닷컴" not in d1["note"] and d1["n"] > 200 \
@@ -442,7 +442,7 @@ async def live_checks():
                      noData: /자료가 없는 종목|재무제표 데이터가 없어요/.test(t), spinner: !!c.querySelector('.mlbr-loading'),
                      compSkel: comp ? comp.querySelectorAll('.mlci-sk').length : -1, brief: t.slice(0, 180) }; }""")
         EXTRA["samsung_loading"] = mid
-        await pg.evaluate("() => { const el=document.querySelector('#mlBriefSlot [data-mlbr-sec=\"company\"]'); if (el) el.scrollIntoView({block:'start'}); else document.querySelector('#dCompany')?.scrollIntoView({block:'start'}); }")
+        await pg.evaluate("() => { const el=document.querySelector('#mlBriefSlot .mlbr-hd'); if (el) el.scrollIntoView({block:'start'}); window.scrollBy(0, 560); }")
         await pg.wait_for_timeout(500)
         ok_l = await shot(pg, "v41262-live-samsung-loading.png")
         check("[3] 삼성전자 상세 로딩 — '/company/kr/005930' 응답 전 '기업 개요·재무 불러오는 중…'·'실적 요약 불러오는 중…'(스피너) · '자료 없음' 0 · 회사 카드 스켈레톤",
