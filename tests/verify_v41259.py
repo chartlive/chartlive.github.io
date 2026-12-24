@@ -72,6 +72,12 @@ async def wait_for(pg, expr, tries=40, gap=300):
     return None
 
 
+async def scroll_to(pg, sel, off=-80):
+    await pg.evaluate("""([sel, off]) => { const el=document.querySelector(sel); if(!el) return; el.scrollIntoView({block:'start'});
+      let p=el.parentElement, sc=null; while(p){ const cs=getComputedStyle(p); if(/(auto|scroll)/.test(cs.overflowY) && p.scrollHeight>p.clientHeight+8){ sc=p; break; } p=p.parentElement; }
+      if (sc) sc.scrollTop += off; }""", [sel, off])
+
+
 def cf_bucket_counter(page, store, pred=None):
     def on_req(r):
         try:
@@ -265,7 +271,8 @@ async def live_checks():
         check("[live] 320~430px 리본 글자 ↔ ❄️/🎵 겹침 0 · 가로 넘침 0",
               all(v["overlap"] <= 0 and v["docW"] <= v["winW"] for v in ovf.values()), ovf)
         await pg.set_viewport_size({"width": 390, "height": 844})
-        await pg.wait_for_timeout(400)
+        await pg.wait_for_timeout(700)
+        await pg.screenshot(path=os.path.join(OUT, "v41259-live-home-header.png"))
 
         # 리본 클릭 → 안내 모달
         await pg.evaluate("() => { const r=document.querySelector('#mlx-ribbon .mlx-rb-t'); if (r) r.click(); }")
@@ -275,7 +282,7 @@ async def live_checks():
         check("[live] 리본 클릭 → 개통 안내 모달 — 새 기능 5개 요약 · 금지어('2초'·'대니'·'오라클') 없음 · 확인으로 닫힘",
               bool(modal) and modal["visible"] and all(k in mtxt for k in ("실시간 서버 개통 완료", "왜 움직였나", "내 포트폴리오", "기업·재무", "AI 브리핑"))
               and "2초" not in mtxt and "대니" not in mtxt and "오라클" not in mtxt)
-        await pg.screenshot(path=os.path.join(OUT, "v41259-live-home-header.png"))
+        await pg.screenshot(path=os.path.join(OUT, "v41259-live-modal-notice.png"))
         await pg.evaluate("() => { const b=document.querySelector('[data-mlx-nt-ok]'); if (b) b.click(); }")
         await pg.wait_for_timeout(300)
         check("[live] 안내 모달 닫힘(확인)", await pg.evaluate("() => !document.getElementById('mlx-notice')"))
@@ -369,19 +376,20 @@ async def live_checks():
         await pg.wait_for_timeout(2500)
         sh = await pg.evaluate("""() => { const t=(s)=>{const e=document.querySelector(s); return e?e.innerText.replace(/\\n/g,' | '):'';};
           return { why:t('#mlwmCardHost'), co:t('#dCompany'), brief:t('#mlBriefSlot'), dPrice:t('#dPrice'), trend:t('#dTrend') }; }""")
-        check("[live] 삼성전자 상세 — 🏢 기업·재무(E) 실데이터(뭐 하는 회사·지표·목표주가·재무제표 · 연간|분기 토글)",
-              "기업·재무" in sh["co"] and any(k in sh["co"] for k in ("매출액", "영업이익")) and "뭐 하는 회사" in sh["co"]
-              and ("연간" in sh["co"] and "분기" in sh["co"]), sh["co"][:160])
+        check("[live] 삼성전자 상세 — 🏢 기업·재무(E) 실데이터(뭐 하는 회사·지표·증권사 컨센서스·재무제표 · 연간|분기 토글 · (E) 예상)",
+              "뭐 하는 회사" in sh["co"] and "재무제표" in sh["co"] and ("매출액" in sh["co"] or "영업이익" in sh["co"])
+              and ("연간" in sh["co"] and "분기" in sh["co"]) and ("증권사 컨센서스" in sh["co"] or "목표주가" in sh["co"])
+              and ("(E)" in sh["co"]), sh["co"][:200])
         check("[live] 삼성전자 상세 — 🤖 점수 없는 AI 브리핑 (실데이터 · '/100'·'점' 점수 없음 · 복사/공유 버튼)",
               "삼성전자" in sh["brief"] and "/100" not in sh["brief"] and ("요약" in sh["brief"] or "복사" in sh["brief"])
               and ("왜 움직였나" in sh["brief"] or "수급" in sh["brief"]), sh["brief"][:150])
         check("[live] 삼성전자 상세 — 💬 왜 움직였나 카드 + 수급 금액 억원 단위 정상(수량 아님)",
               "왜 움직였나" in sh["why"] and "억" in sh["why"] and not re.search(r"\d{3},\d{3},?\d*억", sh["why"]), sh["why"][:160])
-        await pg.evaluate("() => document.getElementById('dCompany').scrollIntoView({block:'start'})")
+        await scroll_to(pg, '#dCompany', -150)
         await pg.wait_for_timeout(600)
         await pg.screenshot(path=os.path.join(OUT, "v41259-live-company-info.png"))
-        await pg.evaluate("() => document.getElementById('mlBriefSlot').scrollIntoView({block:'start'})")
-        await pg.wait_for_timeout(600)
+        await scroll_to(pg, '#aiCard', -96)
+        await pg.wait_for_timeout(700)
         await pg.screenshot(path=os.path.join(OUT, "v41259-live-stock-brief.png"))
 
         # ── 미장 종목 상세 헤더 시간외 배지 (P2-6) ──
@@ -408,8 +416,9 @@ async def live_checks():
               "삼성전자" in pf["txt"] and "비트코인" in pf["txt"] and pf["facts"] and len(pf["facts"]) == 3
               and all(not f.startswith("최대 비중 ") and not f.startswith("최고 수익률 ") for f in pf["facts"])
               and any("%" in f for f in pf["facts"][1:]), pf)
-        await pg.evaluate("() => { const s=document.getElementById('mlpfSlot'); if (s) s.scrollIntoView({block:'center'}); }")
-        await pg.wait_for_timeout(500)
+        await scroll_to(pg, '#pfSec', -70)
+        await pg.wait_for_timeout(600)
+        await pg.screenshot(path=os.path.join(OUT, "v41259-live-portfolio-list.png"))
         await pg.evaluate("() => { try { MLPortfolio.openShareModal(); } catch(_){} }")
         await pg.wait_for_timeout(1200)
         await pg.screenshot(path=os.path.join(OUT, "v41259-live-portfolio.png"))

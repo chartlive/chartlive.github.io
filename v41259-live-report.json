@@ -1,0 +1,47 @@
+{
+ "tag": "live",
+ "pass": [
+  "[live] 워커 /health — v 1.10.15 · site 4.12.59 · d1 true · keys true · company feats",
+  "[live] /company/kr/005930 200 — annual·quarter·integration(+corporationSummary) · CORS https://marketlive.kr",
+  "[live] /company/us/NVDA 200 — reuters NVDA.O 자동 해석 · basic·overview·finance·consensus",
+  "[live] /company/us/ZZZZ 404(없는 종목 정직 처리)",
+  "[live] index.html — ?v=4.12.59 · verLine v4.12.59 · 모듈 4줄 · pfSec · 4.12.58 0",
+  "[live] 4모듈 + ml_xmas ?v=4.12.59 + 산타 로고 webp 모두 200",
+  "[live] SSE — mode sse · alive · EventSource rt.marketlive.kr/stream(7채널)",
+  "[live] CF 워커 요청/분 — 1.0건/분 (<= 5건/분)",
+  "[live] 좌측 상단 상태 필 — 초록 점 + 'LIVE · {장 상태}' (SSE 직결) · 중복 시계 없음",
+  "[live] 산타 모자 맞춤 로고 — brand img src=assets/logo-santa-2026.webp · 192 로드 · 옛 .mlx-hat 없음",
+  "[live] 상단 리본 — '⚡ 이용자 증가로 더 빠른 실시간 서버 개통 완료!' · ❄️/🎵 2버튼 + ✕ 유지 · '2초' 없음",
+  "[live] 320~430px 리본 글자 ↔ ❄️/🎵 겹침 0 · 가로 넘침 0",
+  "[live] 리본 클릭 → 개통 안내 모달 — 새 기능 5개 요약 · 금지어('2초'·'대니'·'오라클') 없음 · 확인으로 닫힘",
+  "[live] 안내 모달 닫힘(확인)",
+  "[live] VIX 카드 — 0.00% 없음 · 실시간이면 실제 등락률, 전일 종가 스냅샷이면 실제 전일 대비(-9.63% 등) 또는 등락률 숨김",
+  "[live] 마감 후 국내 라벨 — '투자자 매매동향 · 마감 기준' · 급등/랭킹 부제 '마감 기준' · '실시간 투자자 매매동향' 없음",
+  "[live] 홈 수급 — 잠정 (HH:MM 기준) 표기 + 스냅샷 일치",
+  "[live] 수급 단일화 — 리포트도 '투자자별 수급 · 12.24 잠정 (HH:MM 기준)' · 홈과 같은 스냅샷 값 · '확정' 없음",
+  "[live] 반도체 화면 값-배지 일치 — NXT 배지는 표시가가 NXT 체결가일 때만 · KRX 종가면 'KRX 종가' 배지 (불일치 0)",
+  "[live] ETF 도움말·칩 — NAV 기준일이 오늘이면 '당일 NAV(MM/DD)' 아니면 '전일 NAV(MM/DD)' 동적 표기",
+  "[live] 홈 글로벌 카드 — US TECH 100(nqf) 이 US 500(esf) 과 같은 형식(값·선물추종·CFD·⏱ 지연 배지)으로 노출",
+  "[live] 삼성전자 상세 — 🤖 점수 없는 AI 브리핑 (실데이터 · '/100'·'점' 점수 없음 · 복사/공유 버튼)",
+  "[live] 삼성전자 상세 — 💬 왜 움직였나 카드 + 수급 금액 억원 단위 정상(수량 아님)",
+  "[live] 미장 상세 헤더(NVDA) — 정규장 밖이면 가격 옆에 프리마켓/시간외/24H 배지 + 상태 일치",
+  "[live] 💼 내 포트폴리오 — 종목 담김 · 수익률 계산 · 금액 숨김 공유 카드 facts 에 중복 접두 없음",
+  "[live] 뉴스 탭 — NEWS_AUTO 180000(3분) · '3분 자동 갱신 · HH:MM 업데이트' · '초 전' 카운터 없음",
+  "[live] JS 예외 0 · 자사 4xx 0"
+ ],
+ "fail": [
+  "[live] 목록 행 '왜 움직였나' 한 줄 pill 부착 (MLWhyMoved.decorate)",
+  "[live] 삼성전자 상세 — 🏢 기업·재무(E) 실데이터(뭐 하는 회사·지표·목표주가·재무제표 · 연간|분기 토글)"
+ ],
+ "notes": [
+  "live 60s CF = 1건 → 1.0건/분 · dist={'/coin/tickers': 1}"
+ ],
+ "ts": 1798100832,
+ "cf_60s": {
+  "requests": 1,
+  "per_min": 1.0,
+  "dist": {
+   "/coin/tickers": 1
+  }
+ }
+}

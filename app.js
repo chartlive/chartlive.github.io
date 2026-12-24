@@ -5871,6 +5871,14 @@ function mlWhyCtx() {
   return { now: Date.now(), quotes: state.quotes, news: (typeof NEWS !== 'undefined' ? NEWS.items : []), themes: mlThemesCache(),
            stockFlow: mlStockFlowMap(), short: mlShortMap(), itemById: (id) => itemById(id) || null };
 }
+function mlWhyAfterList() {
+  try {
+    if (!window.MLWhyMoved) return;
+    const el = $('#list'); if (!el) return;
+    MLWhyMoved.bind(el, mlWhyCtx);
+    MLWhyMoved.decorate(el, mlWhyCtx);
+  } catch (_) {}
+}
 function mlWhyDecorateSoon() {
   clearTimeout(mlWhyDecorateSoon._t);
   mlWhyDecorateSoon._t = setTimeout(() => {
@@ -5936,6 +5944,7 @@ function renderList() {
     if (state.reorder) state.reorder = false;
     renderStkList(host);
     syncOrderUI();
+    mlWhyAfterList();   /* v4.12.59 · 주식 탭 행에도 '왜 움직였나' 한 줄 pill */
     return;
   }
   /* v4.12.40 · 📉 공매도 상위 30 / 🔥 수급주체별 상위 — 시장 탭 전용 뷰 (상태·클릭 자체 바인딩) */
@@ -6039,8 +6048,7 @@ function renderList() {
   });
   /* v4.12.10 · 행 클릭은 #list 부모의 위임 핸들러 하나로 처리(자동 갱신으로 행 DOM 이 바뀌어도 클릭 유실 0) */
   syncOrderUI();
-  try { if (window.MLWhyMoved) MLWhyMoved.bind($('#list'), mlWhyCtx); } catch (_) {}
-  mlWhyDecorateSoon();
+  mlWhyAfterList();
   paint();
 }
 
