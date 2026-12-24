@@ -5869,7 +5869,8 @@ function mlShortMap() {
 }
 function mlWhyCtx() {
   return { now: Date.now(), quotes: state.quotes, news: (typeof NEWS !== 'undefined' ? NEWS.items : []), themes: mlThemesCache(),
-           stockFlow: mlStockFlowMap(), short: mlShortMap(), itemById: (id) => itemById(id) || null };
+           stockFlow: mlStockFlowMap(), short: mlShortMap(), items: ITEMS,
+           resolveItem: (id) => { try { return itemById(id) || null; } catch (_) { return null; } } };   /* decorate 의 findItem 은 resolveItem/items 를 본다 */
 }
 function mlWhyAfterList() {
   try {
