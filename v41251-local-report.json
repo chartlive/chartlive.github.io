@@ -18,25 +18,9 @@
   "⑦ capListCard 2열 그리드 — two = list.length > 6 · 좌 1~ceil(n/2) | 우 나머지 · 1050×1250~1500 · ≤6 이면 1열",
   "⑧ 모의투자 — levChangePlan/changeCoinLev · setLev 자동 적용(증거금 반환/추가) · 즉시 청산 가격 가드 · 하향 현금 부족 차단",
   "⑧ 안내 줄바꿈(390px 잘림 0) — .mlp-sum white-space:normal(말줄임 제거) · .mlp-ohlc flex-wrap + 가운데 정렬",
-  "⑥ 회차식 — 2024-11-16 10:00 UTC → 1146 · 11:35(추첨 시각) → 1146 · 2026-12-24 00:00 UTC → 1256",
-  "[local] ② 트레이딩룸 루나 — 3D 캐릭터(useVideoTex=false·vids 0) · 오늘(12/24) 산타 룩 · 같은 키(has=false) · 이름표 보임",
-  "[local] ② 루나 자유 보행 — 4초 안에 좌표 이동 또는 moving · png",
-  "[local] ③ 캡처 반응 — 탭 즉시 스피너(is-busy, 클릭 처리 0ms대) · 캡처 작업(snapCard+카드) ≤ 500ms · 헤드리스 PNG toBlob 포함 모달 표시 ≤ 3500ms",
-  "[local] ③ 트레이딩 카드 — 1080×1400(1줄 동적 높이) · 제목 '🖥️ 개인 트레이딩룸' 1개 · 증시 스탬프/시세 0 · '🏷️ 닉네임' 1줄 · blob 우선(blob: URL)",
-  "[local] ③ '이미지 저장' → 직접 다운로드(market-live-trading-*.png) · navigator.share 0",
-  "[local] ⑤ 말풍선 키보드(390×480) — .kb-open · --vvh 세팅 · 무대 ≥300px · 독 숨김(display:none) · 입력바 40px",
-  "[local] ⑥ 로또 상단 배지(0건) — '🎯 생성 번호 중 일치 · 아직 없음 (제 1255회 · 1,234세트 대조)' · 회색(zero) · 상시 노출",
-  "[local] ⑥ 로또 배지(>0) — '🏆 생성 번호 중 일치 · 4등 1건 · 5등 3건 (제 1255회)' · zero 해제",
-  "[local] ⑥ 뽑기 → POST /lotto/log 1건(gen 1세트·6번호) · setsText 공유 문구 '생성 번호 중 일치' 포함 · 추첨 결과 정상",
-  "[local] ⑥ 로또 스크린샷 — v41251-live-lotto-hits.png",
-  "[local] ⑦ 모투 1억 BTC 10× 전액 매수 — 증거금 1억 · 현금 0 · 총자산 1억",
-  "[local] ⑦ 상단 20× 버튼 클릭만으로 자동 변경 — 증거금 5천만 · 현금 5천만 반환 · 청산가 9,500만 → 토스트 · 총자산 불변식 유지",
-  "[local] ⑦ 20× 추가 매수 성공 — 포지션 2건(각 5천만) · 현금 0 · 총자산 불변식 유지 · 하향 10×는 현금 부족 차단(유지)",
-  "[local] ⑦-2 390px 안내 줄바꿈 — #mlpCoinSum white-space:normal · 내용이 카드 폭 밖으로 안 넘침(scrollWidth ≤ clientWidth) · .mlp-ohlc flex-wrap:wrap",
-  "[local] ⑦-3 더보기 조건별 캡처 2열 — 1050×1250~1500px · 상위 10~20행 · 파일명 stk-KR-kosdaq-value",
-  "[local] JS 예외 0 · 로컬 4xx/5xx 0"
+  "⑥ 회차식 — 2024-11-16 10:00 UTC → 1146 · 11:35(추첨 시각) → 1146 · 2026-12-24 00:00 UTC → 1256"
  ],
  "fail": [],
  "notes": [],
- "ts": 1798065050
+ "ts": 1798065506
 }
