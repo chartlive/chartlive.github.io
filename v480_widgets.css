@@ -3014,7 +3014,8 @@ html.w480-pr-fslock .w480-luna-panel{ max-width:480px; border-radius:16px; borde
 .w480-guess-asset{display:block;font-size:10px;font-weight:700;color:rgba(230,235,255,.66);margin:1px 0 2px;}
 
 /* v4.12.66 · P0-3 EN 모드 — AI 카드 제목·부제·추천칩이 'L…' 처럼 잘리지 않게 줄바꿈 허용 */
+html[lang="en"] .w480-ai > .w480-hd{ flex-wrap:wrap; row-gap:3px; }
 html[lang="en"] .w480-hd-t{ min-width:0; overflow:visible; }
-html[lang="en"] .w480-hd-t b{ font-size:12.5px; letter-spacing:-.2px; white-space:normal; line-height:1.18; }
+html[lang="en"] .w480-hd-t b{ font-size:13px; letter-spacing:-.2px; white-space:normal; line-height:1.18; }
 html[lang="en"] .w480-hd-t small{ font-size:9.5px; white-space:normal; line-height:1.2; }
 html[lang="en"] .w480-chip{ font-size:10.5px; height:28px; }

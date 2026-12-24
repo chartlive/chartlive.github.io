@@ -3901,8 +3901,8 @@ main{
 }
 
 /* v4.12.66 · P0-3 EN 모드 레이아웃 완충 — 긴 영어 문구로 하단 탭·헤더 칩이 '…' 로 잘리지 않게 */
-html[lang="en"] .tabbar button span{ font-size:9.3px; letter-spacing:-.15px; white-space:normal; line-height:1.1; overflow:visible; text-overflow:clip; max-height:2.3em; }
-html[lang="en"] .tabbar button{ gap:1px; }
+html[lang="en"] .tabbar button span{ font-size:8.6px; letter-spacing:-.35px; white-space:normal; line-height:1.1; overflow:visible; text-overflow:clip; max-height:2.3em; overflow-wrap:anywhere; }
+html[lang="en"] .tabbar button{ gap:1px; padding-left:1px; padding-right:1px; }
 html[lang="en"] .tabs .tab{ font-size:11px; letter-spacing:-.3px; }
 html[lang="en"] .hj-chip{ font-size:11px; }
 

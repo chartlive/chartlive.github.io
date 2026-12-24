@@ -41,9 +41,9 @@ def static_checks():
     v4 = read("v480_widgets.js"); rp = read("v483_report.js"); brf = read("ml_stock_brief.js")
     pf = read("ml_portfolio.js"); pt = read("ml_paper_trade.js"); rt = read("ml_rt_client.js")
     wk = read("worker/index.js"); i18 = read("i18n-data.js"); ci = read("ml_company_info.js")
-    check("[1] index.html ?v=4.12.66 전면 · 4.12.65 잔존 0 · verLine", "?v=4.12.66" in idx and "4.12.65" not in idx and ('id="verLine">v4.12.66<' in idx or 'id="verLine">v4.12.66b<' in idx), idx.count("?v=4.12.66"))
-    check("[1] sw.js ml-v4.12.66 · SHELL ?v=4.12.66 · 체인지로그", "ml-v4.12.66c" in sw and "./app.js?v=4.12.66b" in sw and "ml_rt_client.js?v=4.12.66c" in sw)
-    check("[1] app.js VERSION v4.12.66", ("const VERSION = 'v4.12.66b';" in app or "const VERSION = 'v4.12.66';" in app))
+    check("[1] index.html ?v=4.12.66 전면 · 4.12.65 잔존 0 · verLine", "?v=4.12.66" in idx and "4.12.65" not in idx and ('id="verLine">v4.12.66<' in idx or 'id="verLine">v4.12.66d<' in idx), idx.count("?v=4.12.66"))
+    check("[1] sw.js ml-v4.12.66 · SHELL ?v=4.12.66 · 체인지로그", "ml-v4.12.66d" in sw and "./app.js?v=4.12.66d" in sw and "ml_rt_client.js?v=4.12.66d" in sw)
+    check("[1] app.js VERSION v4.12.66", ("const VERSION = 'v4.12.66d';" in app or "const VERSION = 'v4.12.66';" in app))
     check("[1] 실폰#1 🔔 종 알림 = 공지+속보만 (ANNOUNCE · inboxList kind==='hot')", "const ANNOUNCE = [" in v4 and "kind === 'hot'" in v4 and "inboxHotTtl" in v4)
     check("[1] 실폰#2 속보 클릭 → openNewsArticle", "function openInboxHot" in v4 and "openNewsArticle" in v4 and "data-inboxi" in v4)
     check("[1] 실폰#3 upbitGate 10.5s + kickCoinSeed + cfFetch ct=0", "upbitGate" in app and "function kickCoinSeed" in app and "cfFetch(url, 8000, 0)" in app)
@@ -181,6 +181,9 @@ async def mobile_suite(browser, url, tag):
                short: !!document.querySelector('#reportBody .w483-dshort'), ev: !!document.querySelector('#reportBody .w483-dev2'),
                inv: /인베스팅/.test(t), kst06: /06:00 KST/.test(t), onChip: document.querySelectorAll('#reportDates .w483-dchip.on').length, txt: t.slice(0, 260) }; }""")
     res["report"] = rep
+    await shot(pg, "v41266-live-report2-top.png")
+    await pg.evaluate("() => { const b = document.getElementById('reportBody'); const p = document.querySelector('#reportBody .w483-dpair'); if (b && p) b.scrollTop = p.getBoundingClientRect().top - b.getBoundingClientRect().top + b.scrollTop - 70; }")
+    await pg.wait_for_timeout(800)
     res["reportShot"] = await shot(pg, "v41266-live-report2.png")
     check(f"[{tag}] 🔥 리포트 2.0 — 좌우대칭 카드쌍 · VIX/공탐 · 테마 TOP3 · 공매도 · 일정/휴장 · 날짜칩 .on · '인베스팅' 0 · 스크린샷 {res['reportShot']}",
           rep["open"] and rep["pairs"] >= 3 and rep["sent"] and rep["themes"] and rep["short"] and rep["ev"] and rep["onChip"] >= 1 and not rep["inv"], rep)
@@ -293,12 +296,12 @@ async def luna_suite(browser, url):
 
 async def run(args):
     idx = static_checks()
-    url = SITE + "/?v=4.12.66b&qa=" + str(int(time.time())) if args.live else "http://127.0.0.1:8996/index.html?qa=" + str(int(time.time()))
+    url = SITE + "/?v=4.12.66d&qa=" + str(int(time.time())) if args.live else "http://127.0.0.1:8996/index.html?qa=" + str(int(time.time()))
     if args.live:
-        st, body = http_get(SITE + "/app.js?v=4.12.66b")
-        st3, html = http_get(SITE + "/?v=4.12.66b")
-        _, swb = http_get(SITE + "/sw.js?v=4.12.66b")
-        check("[LIVE] HTML v4.12.66 · app.js?v=4.12.66 v4.12.66", st == 200 and "const VERSION = 'v4.12.66b'" in body and "app.js?v=4.12.66b" in html, {"swEdge": "ml-v4.12.66" in swb})
+        st, body = http_get(SITE + "/app.js?v=4.12.66d")
+        st3, html = http_get(SITE + "/?v=4.12.66d")
+        _, swb = http_get(SITE + "/sw.js?v=4.12.66d")
+        check("[LIVE] HTML v4.12.66 · app.js?v=4.12.66 v4.12.66", st == 200 and "const VERSION = 'v4.12.66d'" in body and "app.js?v=4.12.66d" in html, {"swEdge": "ml-v4.12.66" in swb})
         st2, h = http_get("https://chartlive-proxy.chartlive.workers.dev/health")
         check("[LIVE] worker /health v1.10.16 / site 4.12.66", st2 == 200 and '"v":"1.10.16"' in h and '"site":"4.12.66"' in h, h[:120])
     async with async_playwright() as pw:
