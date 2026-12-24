@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.12.54b';   /* v4.12.49 · 3대장 풀세트 — 폴드(2열)·PC(3열, 최대 1440px) 반응형 홈 · 🗺️ 히트맵 2트랙(구조 15분 캐시 + 8초 가격 덧칠) · 모의투자 UI 대다이어트 · 차트 십자가 바깥 터치 해제 */   /* v4.12.48 · 🏆 주간 모의투자 랭킹(ml_paper_trade v1.5.0 · 워커 v1.10.6 D1) + 회귀 안정화 + 공유 카드 by 닉네임 제거·중앙 marketlive.kr 정렬 + ?v=4.12.48 전면 반영 */   /* v4.12.46 · 🏠 홈 4층 재배치(리포트→AI→지수→관심 / 수급→TOP10→섹터→공매도→심리 / 속보→일정 / 24H→김프·청산) + 점프 칩 1:1 동기화 + 24H 장마감·주말 자동 승격 + 🌊 한강 수온 헤더 미니 칩(카드 제거·워커 서울 열린데이터광장 복구) */   /* v4.12.45 · 🔍 전 공유 카드 하단 워터마크에 구글·다음 "마켓라이브" 검색 유도 한 줄 일괄 적용(정중앙·출처 줄과 충돌 0) */   /* v4.12.44 · 📉 공매도 더보기 캡처 복구(상단 📷 → 종합 공매도 카드) · 📊 공매도 현황 한눈에 1080px 종합 카드(코스피·코스닥 요약 + 대금순/비중순 TOP 10 + 3색 절대 게이지 + 범례·출처) · 📷 캡처·더보기 버튼 전면 통일(캡처=헤더 우측 28px 알약 · 더보기=카드 맨 아래 36px 풀폭) · 상단 'N초 후 갱신' 카운트다운 제거 · 🎟️ 로또 사러 가기(공식 동행복권) */   /* v4.12.43 · 소라 장중 검수 알짜 6건 — 장전 리포트 정정(야간선물 06:00·전일 종가 방향·선물 수급)·24H 등락 기준(전일 종가) 통일·지연 배지·주식 초성 검색·검색 중 24H 카드 접기·원/달러 기준 통일·선물 수급 문구·합계 안내·VIX 결측 유지·ETF 전일 NAV 표기·원자재 계약 연도·뉴스 건수 의미 명확화 */   /* v4.12.42 · 🎮 통합 모의투자 P0 긴급 복구(DEMO 폐지·코인 상단 UI 복구) · 차트 타임프레임 10종 · 현재가 수평선 · 십자가 툴팁·지정가 자동 입력 · 산타룩 홈 AI 비서·로또 루나 v2 */   /* v4.12.41 · 🔥 네이버 테마 264개(자동 확장) · 테마 구성종목 편입 사유 · 공매도 상위 30 대금순·3단 색 · 📷 캡처 6곳 · ⛶ 전체화면 · PC 탭 '모의투자 · 개미놀이터' */   /* v4.12.40 · 📉 공매도 3단 풀세트(홈 TOP 5 · 시장 탭 상위 30 · 종목 상세 현황) · 🔥 수급주체별 상위 · 수급 금액·추정 평단·누적 선그래프·쌍끌이 배지 · 워커 v1.10.2 */   /* v4.12.39 · 🎮 통합 모의투자 '🔍 종목 검색' 버튼을 선택 종목·현재가 카드 오른쪽으로 이동 · 문구 '종목 검색' */   /* v4.12.38 · 💸 Worker 폴링 다이어트 · 🏷️ 전역 닉네임(ml_nickname.js) · 🎮 통합 모의투자 전 종목 검색(v1.3.0) · 🏭 섹터 클릭 관련주 전체 모달 */   /* v4.12.37 · 🎨 홈·개미놀이터 카드 간격 12px·테두리 1px·모서리 16px 전면 통일 · 통합 모의투자 보유 칩 바 가로 버전(종합 1줄 요약 + 2줄 가로 스크롤 칩) */   /* v4.12.36 · 🎮 통합 모의투자 v1.1(고정 보유 칩 바·시장가/지정가·미체결 주문) · 개미놀이터 기도매매 전광판 카드 제거 */   /* v4.12.35 · 로딩 깜빡임 3종(controllerchange 자동 reload 금지·siteFoot hidden·renderHome 시그니처 가드) · 뒤로가기 명언/모의투자 · 통합 모의투자·3D 허브 · 로또 멤트 슬램 · 특급 속보 가림방지 */   /* v4.12.34 · 🔥 차트 정합성 3대 버그(스파크 새 장 리셋·CNBC 분봉↔현재가 통일·국내주식 개장 직후 임시 봉) · 📸 급등·급락·거래대금 TOP 10 2열 통합 공유 카드 · 🧭 홈 점프 칩 바 · 📱 하단 2줄 탭 '모의투자 / 개미놀이터' · 📋 소라 장전 검수 5건+2(장전 리포트 세션·수급·코인 이상값 ±5%·상승률 정렬·청산맵 상단 잘림·-0.00%·검색 24H 접기) */   /* v4.12.33 · 🗑️ K-개미 투자 성향 테스트 삭제(개미놀이터 미니게임 2장 2열 균형) · 🛠️ 국장 장전 리포트 '전일 마감' 날짜 직전 거래일(12.22) 보정(워커 v1.9.36) */   /* v4.12.32 · 최신 리포트 노출·히트맵 종목명·로또 보너스 공 기본 제외·'선물추종 (CFD)' */   /* v4.12.30 · AI 3점+ 핵심 중기 추세선(주황/하늘)+돌파/이탈 · 일별 거래대금 KRX+NXT 스택 막대 · 매동 캡처버튼 강조 · PC 홈 균형 그리드 · 관심종목 통합 관리(검색 추가/선택 삭제/전체 삭제) · 차트 작도 종목코드+봉주기 자동저장 + 빈 화면 탭 선택 해제 · 헤더 로고 → 홈 맨 위 */   /* v4.12.29 · 소라 장중 검수 P0 2건 + P1 5건 — 장중 리포트 국내 반도체 '현재가'가 전일 종가로 표시되던 매핑 수정(워커) · 코인 이상값(괴리 ±10%·스테이블 ±3%·등락 ±30% 초과)을 기본 목록에서 빼고 '가격 검증 중 N종' 접힘 영역으로 격리 · 홈 수급 요약·시장 카드 단일 소스화 · 일별 수급 장중 '장중 잠정' 라벨 · 리포트 스냅샷 '실시간' 문구 제거·미국 전일 종가 날짜(뉴욕 날짜) 수정(워커) · 주식목록 초성 검색·검색 제목 동기화 · 캘린더 12/25 KRX 휴장·해외 휴장 중복 제거·'인베스팅 기준' 문구 */   /* v4.12.23 · 🛡️ 소라 팩트체크 타당 버그 수정 — KRX 정규장 종가·NXT 최종가 분리 표기 · 지수·미국채 일봉 최신 거래일 병합 · 연말 캘린더 배지 정오표 · 코인 교차가격 괴리 격리·통화별 스테이블 판정 · ETF NAV 기준일·괴리율 · 채권 만기순 · 신규상장 배지 · 공유 카드 기준 일시·배지 통일 · 공지사항 다이어트·홈 배너/헤더 확성기 제거·알림 패널 중요 알림 */   /* v4.12.22 · 📰 리포트 가격 기준 배지·발행 일시 · 🔗 기사 공유 초단축 s.marketlive.kr · 🏁 미장 마감 16:10 ET 자동 발행 (이전) v4.12.21 · 📷 매매동향 공유 카드 — 코스피·코스닥·코스피200 선물 3단 누적 선차트 · 글씨체는 앱 기본 FONT(Pretendard) 원복 */   /* v4.11.6 · 🌃 시그니엘 60층 실사 한강 파노라마 + 창밖 모션·장중 날씨·3D 시차 + 🌃 창밖 뷰 보기 · 🔐 풀화면 관제센터(#admin) · 📷 홈 카드 미니 캡처 5곳 */   /* v4.11.4 · 🌐 marketlive.kr 전수 교체(정식 오픈 슬림 배너) · ⚙️ 설정 문의 카드 이동+관리자 숨김 · 🔠 보통 글씨 한 단계 확대 · 🛡️ P0 데이터 신뢰 수정(코스피200 선물 기준·휴장 배지·이상값 주의·뉴스 건수·추천 관심종목) */
+const VERSION = 'v4.12.55';   /* v4.12.49 · 3대장 풀세트 — 폴드(2열)·PC(3열, 최대 1440px) 반응형 홈 · 🗺️ 히트맵 2트랙(구조 15분 캐시 + 8초 가격 덧칠) · 모의투자 UI 대다이어트 · 차트 십자가 바깥 터치 해제 */   /* v4.12.48 · 🏆 주간 모의투자 랭킹(ml_paper_trade v1.5.0 · 워커 v1.10.6 D1) + 회귀 안정화 + 공유 카드 by 닉네임 제거·중앙 marketlive.kr 정렬 + ?v=4.12.48 전면 반영 */   /* v4.12.46 · 🏠 홈 4층 재배치(리포트→AI→지수→관심 / 수급→TOP10→섹터→공매도→심리 / 속보→일정 / 24H→김프·청산) + 점프 칩 1:1 동기화 + 24H 장마감·주말 자동 승격 + 🌊 한강 수온 헤더 미니 칩(카드 제거·워커 서울 열린데이터광장 복구) */   /* v4.12.45 · 🔍 전 공유 카드 하단 워터마크에 구글·다음 "마켓라이브" 검색 유도 한 줄 일괄 적용(정중앙·출처 줄과 충돌 0) */   /* v4.12.44 · 📉 공매도 더보기 캡처 복구(상단 📷 → 종합 공매도 카드) · 📊 공매도 현황 한눈에 1080px 종합 카드(코스피·코스닥 요약 + 대금순/비중순 TOP 10 + 3색 절대 게이지 + 범례·출처) · 📷 캡처·더보기 버튼 전면 통일(캡처=헤더 우측 28px 알약 · 더보기=카드 맨 아래 36px 풀폭) · 상단 'N초 후 갱신' 카운트다운 제거 · 🎟️ 로또 사러 가기(공식 동행복권) */   /* v4.12.43 · 소라 장중 검수 알짜 6건 — 장전 리포트 정정(야간선물 06:00·전일 종가 방향·선물 수급)·24H 등락 기준(전일 종가) 통일·지연 배지·주식 초성 검색·검색 중 24H 카드 접기·원/달러 기준 통일·선물 수급 문구·합계 안내·VIX 결측 유지·ETF 전일 NAV 표기·원자재 계약 연도·뉴스 건수 의미 명확화 */   /* v4.12.42 · 🎮 통합 모의투자 P0 긴급 복구(DEMO 폐지·코인 상단 UI 복구) · 차트 타임프레임 10종 · 현재가 수평선 · 십자가 툴팁·지정가 자동 입력 · 산타룩 홈 AI 비서·로또 루나 v2 */   /* v4.12.41 · 🔥 네이버 테마 264개(자동 확장) · 테마 구성종목 편입 사유 · 공매도 상위 30 대금순·3단 색 · 📷 캡처 6곳 · ⛶ 전체화면 · PC 탭 '모의투자 · 개미놀이터' */   /* v4.12.40 · 📉 공매도 3단 풀세트(홈 TOP 5 · 시장 탭 상위 30 · 종목 상세 현황) · 🔥 수급주체별 상위 · 수급 금액·추정 평단·누적 선그래프·쌍끌이 배지 · 워커 v1.10.2 */   /* v4.12.39 · 🎮 통합 모의투자 '🔍 종목 검색' 버튼을 선택 종목·현재가 카드 오른쪽으로 이동 · 문구 '종목 검색' */   /* v4.12.38 · 💸 Worker 폴링 다이어트 · 🏷️ 전역 닉네임(ml_nickname.js) · 🎮 통합 모의투자 전 종목 검색(v1.3.0) · 🏭 섹터 클릭 관련주 전체 모달 */   /* v4.12.37 · 🎨 홈·개미놀이터 카드 간격 12px·테두리 1px·모서리 16px 전면 통일 · 통합 모의투자 보유 칩 바 가로 버전(종합 1줄 요약 + 2줄 가로 스크롤 칩) */   /* v4.12.36 · 🎮 통합 모의투자 v1.1(고정 보유 칩 바·시장가/지정가·미체결 주문) · 개미놀이터 기도매매 전광판 카드 제거 */   /* v4.12.35 · 로딩 깜빡임 3종(controllerchange 자동 reload 금지·siteFoot hidden·renderHome 시그니처 가드) · 뒤로가기 명언/모의투자 · 통합 모의투자·3D 허브 · 로또 멤트 슬램 · 특급 속보 가림방지 */   /* v4.12.34 · 🔥 차트 정합성 3대 버그(스파크 새 장 리셋·CNBC 분봉↔현재가 통일·국내주식 개장 직후 임시 봉) · 📸 급등·급락·거래대금 TOP 10 2열 통합 공유 카드 · 🧭 홈 점프 칩 바 · 📱 하단 2줄 탭 '모의투자 / 개미놀이터' · 📋 소라 장전 검수 5건+2(장전 리포트 세션·수급·코인 이상값 ±5%·상승률 정렬·청산맵 상단 잘림·-0.00%·검색 24H 접기) */   /* v4.12.33 · 🗑️ K-개미 투자 성향 테스트 삭제(개미놀이터 미니게임 2장 2열 균형) · 🛠️ 국장 장전 리포트 '전일 마감' 날짜 직전 거래일(12.22) 보정(워커 v1.9.36) */   /* v4.12.32 · 최신 리포트 노출·히트맵 종목명·로또 보너스 공 기본 제외·'선물추종 (CFD)' */   /* v4.12.30 · AI 3점+ 핵심 중기 추세선(주황/하늘)+돌파/이탈 · 일별 거래대금 KRX+NXT 스택 막대 · 매동 캡처버튼 강조 · PC 홈 균형 그리드 · 관심종목 통합 관리(검색 추가/선택 삭제/전체 삭제) · 차트 작도 종목코드+봉주기 자동저장 + 빈 화면 탭 선택 해제 · 헤더 로고 → 홈 맨 위 */   /* v4.12.29 · 소라 장중 검수 P0 2건 + P1 5건 — 장중 리포트 국내 반도체 '현재가'가 전일 종가로 표시되던 매핑 수정(워커) · 코인 이상값(괴리 ±10%·스테이블 ±3%·등락 ±30% 초과)을 기본 목록에서 빼고 '가격 검증 중 N종' 접힘 영역으로 격리 · 홈 수급 요약·시장 카드 단일 소스화 · 일별 수급 장중 '장중 잠정' 라벨 · 리포트 스냅샷 '실시간' 문구 제거·미국 전일 종가 날짜(뉴욕 날짜) 수정(워커) · 주식목록 초성 검색·검색 제목 동기화 · 캘린더 12/25 KRX 휴장·해외 휴장 중복 제거·'인베스팅 기준' 문구 */   /* v4.12.23 · 🛡️ 소라 팩트체크 타당 버그 수정 — KRX 정규장 종가·NXT 최종가 분리 표기 · 지수·미국채 일봉 최신 거래일 병합 · 연말 캘린더 배지 정오표 · 코인 교차가격 괴리 격리·통화별 스테이블 판정 · ETF NAV 기준일·괴리율 · 채권 만기순 · 신규상장 배지 · 공유 카드 기준 일시·배지 통일 · 공지사항 다이어트·홈 배너/헤더 확성기 제거·알림 패널 중요 알림 */   /* v4.12.22 · 📰 리포트 가격 기준 배지·발행 일시 · 🔗 기사 공유 초단축 s.marketlive.kr · 🏁 미장 마감 16:10 ET 자동 발행 (이전) v4.12.21 · 📷 매매동향 공유 카드 — 코스피·코스닥·코스피200 선물 3단 누적 선차트 · 글씨체는 앱 기본 FONT(Pretendard) 원복 */   /* v4.11.6 · 🌃 시그니엘 60층 실사 한강 파노라마 + 창밖 모션·장중 날씨·3D 시차 + 🌃 창밖 뷰 보기 · 🔐 풀화면 관제센터(#admin) · 📷 홈 카드 미니 캡처 5곳 */   /* v4.11.4 · 🌐 marketlive.kr 전수 교체(정식 오픈 슬림 배너) · ⚙️ 설정 문의 카드 이동+관리자 숨김 · 🔠 보통 글씨 한 단계 확대 · 🛡️ P0 데이터 신뢰 수정(코스피200 선물 기준·휴장 배지·이상값 주의·뉴스 건수·추천 관심종목) */
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 /* v4.12.10 · 짧은 슬롯(홈 퀵카드·상세 부제 등)용 — it.short 가 있으면 그것 (예: US 500 · CFD) */
@@ -1813,7 +1813,7 @@ function okxWsApplySwap(instId, x) {
   const sod = num(x.sodUtc0), open = num(x.open24h);
   const n = applyOvOkx(new Map([[m[1], { last, sod: sod > 0 ? sod : NaN, open: open > 0 ? open : NaN }]]));
   if (!n) return;
-  OV.at = Date.now();
+  OV.at = Date.now(); OV.freshAt = Date.now(); OV.fromCache = false;   /* v4.12.55 · OKX 실시간 틱 도착 = fresh 확인 */
   ovWsQueuePaint();
 }
 function connectOkxWS() {
@@ -3125,6 +3125,10 @@ const OV_SAY = {
     closeFri: '금요일 종가', vs: '대비', venue: '거래소', ch24: '24시간 변동', lastBar: '최근 봉',
     barsLbl: '봉 주기', barsFmt: '{tf} · {n}봉',
     stale: '직전 값 표시 중', retryB: '다시 시도',
+    waitT: '24시간 해외가를 불러오는 중이에요…',
+    cacheWarn: '직전 참고값 · {t} 기준 ({n}분 지연)',
+    cacheB: '실시간 값을 확인하기 전까지는 순위·헤드라인·캡처에 쓰지 않아요. 곧 새 값으로 바뀌어요.',
+    capWait: '실시간 값을 불러온 뒤 캡처할 수 있어요',
     loadT: '24시간 해외가 차트를 불러오는 중…',
     failT: '24시간 해외가 차트를 불러오지 못했어요', failB: '잠시 뒤 다시 시도해 주세요.', failNo: '24시간 해외가 차트를 제공하지 않아요',
     note2: '차트는 해외 거래소 무기한 선물 봉 그대로예요. 국내 종목은 원/달러 환율로 환산한 원화(코스피200은 포인트), 해외 지수는 포인트, 미국 주식·원자재는 달러, 환율은 환율 그대로 보여줘요.',
@@ -3165,6 +3169,10 @@ const OV_SAY = {
     closeFri: 'Friday close', vs: 'vs', venue: 'Venue', ch24: '24h change', lastBar: 'Last bar',
     barsLbl: 'Timeframe', barsFmt: '{tf} · {n} bars',
     stale: 'showing last value', retryB: 'Retry',
+    waitT: 'Loading 24h global prices…',
+    cacheWarn: 'Last saved reference · {t} ({n}m delayed)',
+    cacheB: 'Until live data is confirmed, these values are excluded from rankings, headlines and capture.',
+    capWait: 'You can capture once live data has loaded',
     loadT: 'Loading the 24h global chart…',
     failT: 'Could not load the 24h global chart', failB: 'Please try again in a moment.', failNo: 'No 24h global chart for this symbol',
     note2: 'The chart plots 24h perpetual futures candles as they are: Korean items converted to KRW (KOSPI 200 in points), global indices in points, US stocks and commodities in USD, FX as the rate.',
@@ -3205,6 +3213,10 @@ const OV_SAY = {
     closeFri: '周五收盘', vs: '较', venue: '交易所', ch24: '24小时变动', lastBar: '最新K线',
     barsLbl: 'K线周期', barsFmt: '{tf} · {n}根',
     stale: '显示上次值', retryB: '重试',
+    waitT: '正在加载24小时海外价…',
+    cacheWarn: '上次保存的参考值 · {t} 基准（延迟 {n} 分钟）',
+    cacheB: '确认实时数据前，不用于排名、标题和截图。稍后会更新为新值。',
+    capWait: '加载实时数据后才能截图',
     loadT: '正在加载24小时海外价图表…',
     failT: '未能加载24小时海外价图表', failB: '请稍后重试。', failNo: '该标的没有24小时海外价图表',
     note2: '图表按海外交易所永续合约K线原样绘制：韩国标的按韩元/美元汇率换算为韩元（KOSPI 200为点位），海外指数为点位，美股、大宗商品为美元，汇率为汇率本身。',
@@ -3245,6 +3257,10 @@ const OV_SAY = {
     closeFri: '金曜終値', vs: '比', venue: '取引所', ch24: '24時間変動', lastBar: '最新足',
     barsLbl: '足種', barsFmt: '{tf} · {n}本',
     stale: '前回の値を表示中', retryB: '再試行',
+    waitT: '24時間海外価格を読み込み中…',
+    cacheWarn: '前回保存の参考値 · {t} 基準（{n}分遅延）',
+    cacheB: 'リアルタイム値を確認するまでは順位・ヘッドライン・キャプチャには使いません。',
+    capWait: 'リアルタイム値を読み込んでからキャプチャできます',
     loadT: '24時間海外価格チャートを読み込み中…',
     failT: '24時間海外価格チャートを読み込めませんでした', failB: '少し後にもう一度お試しください。', failNo: 'この銘柄の24時間海外価格チャートはありません',
     note2: 'チャートは海外取引所の無期限先物の足をそのまま描いています。韓国銘柄はウォン/ドル為替で換算したウォン（KOSPI 200はポイント）、海外指数はポイント、米国株・商品はドル、為替はレートそのままです。',
@@ -3261,8 +3277,12 @@ function ovS(key, vars) {
 }
 function ovTitle() { return ovS('title'); }
 /* v4.12.18 · 24H LIVE 상태 — 실시간 수신 중이면 초록/골드 ● 24H LIVE, 실패·대기·수동일 때만 상태 표시 */
+/* v4.12.55 · freshAt — 이번 세션에 네트워크로 실제 값을 받은 시각. 캐시·stale 값은 절대 LIVE 로 승격하지 않는다 */
+function ovIsFresh() { return OV.freshAt > 0 && !OV.fromCache && (Date.now() - OV.freshAt < 90000); }
 function ovFeedKey() {
   if (state.settings.refresh === 0) return 'manual';
+  if (OV.fromCache) return OV.busy ? 'wait' : 'stale';                 /* 직전 참고값 — 실시간 아님 */
+  if (!OV.freshAt) return OV.busy ? 'wait' : ((OV.items && OV.items.length) ? 'stale' : 'off');   /* fresh 확인 전 */
   if (typeof okxWsHealthy === 'function' && okxWsHealthy()) return 'live';
   if (OV.items && OV.items.length && OV.at && (Date.now() - OV.at < 90000)) return 'live';
   if (OV.busy) return 'wait';
@@ -3310,6 +3330,8 @@ function ovName(x) {
 }
 const OV_KEY = { open: 'ml.ov.open.1', cache: 'ml.ov.cache.2', cat: 'ml.ov.cat.1', uscat: 'ml.ov.uscat.2' };
 const OV = { at: 0, ts: 0, usdkrw: NaN, items: [], err: '', busy: false, seq: 0,
+  /* v4.12.55 · 24H stale 방지 — freshAt(이번 세션에 네트워크로 받은 시각) · fromCache(직전 참고값 격리) · cache(첫 로딩 실패 대비) */
+  freshAt: 0, fromCache: false, cache: null,
   userOpen: LS.get(OV_KEY.open, null) === true ? true : (LS.get(OV_KEY.open, null) === false ? false : null),
   cat: (() => { const c = LS.get(OV_KEY.cat, 'all'); return OV_CAT_KEYS.includes(c) ? c : 'all'; })(),
   /* v4.9.9g · 🏦 주식 > US 미장 탭 카드도 국장과 동일하게 '전체'(40종 중 대표 12종) 기본 — 키를 uscat.2 로 올려 기존 'us' 저장값도 새 기본값으로 정리 */
@@ -3738,6 +3760,7 @@ function applyOvRef(j) {
   OV.at = Date.now();
   OV.ts = num(j && j.ts) || Date.now();
   OV.err = '';
+  OV.freshAt = Date.now(); OV.fromCache = false;     /* v4.12.55 · fresh 확인 — 이제부터 실시간 값 */
   try { LS.set(OV_KEY.cache, { t: OV.at, ts: OV.ts, usdkrw: OV.usdkrw, items: OV.items }); } catch (_) {}
   return true;
 }
@@ -3745,11 +3768,21 @@ function ovLoadCache() {
   const c = LS.get(OV_KEY.cache, null);
   if (!c || !c.t || !Array.isArray(c.items) || !c.items.length) return;
   if (Date.now() - c.t > 12 * 3600 * 1000) return;      // 하루 지난 추정치는 보여주지 않는다
-  OV.items = c.items;
-  OV.ts = num(c.ts) || c.t;
-  OV.usdkrw = num(c.usdkrw);
-  OV.at = 0;                                            // 화면은 바로 그리고, 곧 새로 받는다
+  /* v4.12.55 · stale 초기 노출 방지 — 예전엔 캐시를 곧장 OV.items 에 넣어 새로 받기 전까지
+     'LIVE + 옛 기준시각'처럼 보였다(08:23 삼성 +3.05% 사례). 이제 캐시는 대기 보관만 하고,
+     fresh 확인 전엔 '불러오는 중', 네트워크가 실패했을 때만 '직전 참고'로 격리해 보여준다. */
+  OV.cache = { items: c.items, ts: num(c.ts) || c.t, usdkrw: num(c.usdkrw), t: c.t };
 }
+/* 네트워크 실패 시에만 — 캐시 값을 '직전 참고'로 격리(순위·헤드라인·캡처 제외) */
+function ovUseCacheFallback() {
+  const c = OV.cache;
+  if (!c || !c.items || !c.items.length || OV.items.length) return false;
+  OV.items = c.items; OV.ts = c.ts; OV.usdkrw = c.usdkrw; OV.at = 0;
+  OV.fromCache = true; OV.freshAt = 0;
+  return true;
+}
+/* 순위·헤드라인·캡처용 — fresh 확인된 값만 쓴다(캐시·stale 제외) */
+function ovFreshItems() { return (OV.freshAt > 0 && !OV.fromCache) ? (OV.items || []) : []; }
 async function loadOvRef() {
   if (OV.busy) return OV.items;
   OV.busy = true;
@@ -3767,10 +3800,12 @@ async function loadOvRef() {
     /* OKX 직결 성공 — 실패하면 조용히 워커 응답(기존 폴백) 유지, 에러 토스트 없음 */
     if (okx) {
       const n = applyOvOkx(okx);
-      if (n) { OV.okx = n; OV.at = Date.now(); ovSaveCache(); }
+      if (n) { OV.okx = n; OV.at = Date.now(); OV.freshAt = Date.now(); OV.fromCache = false; ovSaveCache(); }
     }
+    /* v4.12.55 · 워커·OKX 모두 실패했고 fresh 값이 없으면 — 캐시를 '직전 참고'로만 격리해 보여준다 */
+    if (!OV.items.length) { if (ovUseCacheFallback()) OV.err = ''; }
   } catch (e) {
-    if (my === OV.seq && !OV.items.length) OV.err = String((e && e.message) || e);
+    if (my === OV.seq && !OV.items.length) { if (!ovUseCacheFallback()) OV.err = String((e && e.message) || e); }
   } finally {
     if (my === OV.seq) OV.busy = false;
   }
@@ -3827,9 +3862,11 @@ function ovStateHtml() {
       : '';
     const body = vis.length ? ovGridHtml(vis, withSections)
       : `<div class="ov-empty"><b>${escHtml(ovS('emptyT'))}</b></div>`;
-    return ovCatBarHtml() + `<div class="ov-list">${body}</div>` + more;
+    /* v4.12.55 · 직전 참고(캐시) 모드 — 경고 배너는 카드 상단(접힌 상태에서도 보임), 목록은 흐리게 */
+    return ovCatBarHtml() + `<div class="ov-list${OV.fromCache ? ' is-cache' : ''}">${body}</div>` + more;
   }
-  if (OV.busy) return `<div class="ov-skel" aria-hidden="true"><span></span><span></span><span></span><span></span></div>`;
+  /* v4.12.55 · fresh 확인 전(첫 요청 중·요청 전)에는 오류가 아니라 '불러오는 중'으로 — 캐시를 실시간처럼, 오류처럼 보이지 않게 */
+  if (OV.busy || !OV.err) return `<div class="ov-skel" aria-hidden="true"><span></span><span></span><span></span><span></span></div><div class="ov-wait" role="status">⏳ ${escHtml(ovS('waitT'))}</div>`;
   return `<div class="ov-empty">
       <b>${escHtml(ovS('emptyT'))}</b>
       <span>${escHtml(ovS('emptyB'))}</span>
@@ -3864,8 +3901,10 @@ function ovCardHtml() {
     srcSum ? ovS('srcLbl', { s: srcSum }) : '',
     OV.ts ? ovS('asof', { t: ovHM(OV.ts) }) : '',
     isNum(OV.usdkrw) && OV.usdkrw > 0 ? ovS('fx', { v: fmt(OV.usdkrw, 1) }) : ''].filter(Boolean).join(' · ');
-  const mini = (!open && n)
-    ? `<div class="ov-mini">${OV.items.slice(0, 3).map((x) => `<span><b>${escHtml(ovName(x))}</b> ${ovMainTxt(x)} <i class="ov-basis ${ovBasisCls(x)}">${escHtml(ovBasisTag(x))}</i> <em class="${dirOf(x.pct)}">${ovPctTxt(x.pct)}</em></span>`).join('')}</div>`
+  /* v4.12.55 · 상단 헤드라인 3종은 fresh 확인된 값만 — 캐시·stale 값은 순위·헤드라인에 쓰지 않는다 */
+  const minis = (!open) ? ovFreshItems().slice(0, 3) : [];
+  const mini = minis.length
+    ? `<div class="ov-mini">${minis.map((x) => `<span><b>${escHtml(ovName(x))}</b> ${ovMainTxt(x)} <i class="ov-basis ${ovBasisCls(x)}">${escHtml(ovBasisTag(x))}</i> <em class="${dirOf(x.pct)}">${ovPctTxt(x.pct)}</em></span>`).join('')}</div>`
     : '';
   return `<div class="ovcard${open ? '' : ' closed'}${ph.hot ? ' hot' : ''}" data-i18n-skip>
       <div class="ov-h">
@@ -3876,6 +3915,7 @@ function ovCardHtml() {
         <button class="ml-capbtn ov-cap" type="button" data-ovcap="1" aria-label="${escAttr(ovS('cap'))}">${mlSvg('cam', '', 14)} ${escHtml(ovS('cap'))}</button>
       </div>
       <div class="ov-badges">${ovLiveChipHtml('ov-badge ov-live-badge')}<span class="ov-badge">${escHtml(ovS('badge'))}</span>${ovLagHtml()}${sub ? `<span class="ov-sub">${escHtml(sub)}</span>` : ''}</div>
+      ${OV.fromCache ? `<div class="ov-cachewarn ov-cachewarn-top" role="status"><b>⏳ ${escHtml(ovS('cacheWarn', { t: ovHM(OV.ts), n: Math.max(1, ovLagMin()) }))}</b><span>${escHtml(ovS('cacheB'))}</span><button class="ghost tiny" type="button" data-ovretry="1">${escHtml(ovS('retry'))}</button></div>` : ''}
       <p class="ov-tagline">${escHtml(ovS('sub'))}</p>
       <p class="ov-diff" id="ovDiffFut">${escHtml(ovDiffFutTxt())}</p>
       ${n ? ovLegendHtml() : ''}
@@ -3912,6 +3952,7 @@ function bindOv() {
     if (t.hasAttribute('data-ovretry')) {
       e.preventDefault();
       OV.err = ''; OV.busy = false; OV.at = 0;
+      if (OV.fromCache) { OV.fromCache = false; OV.items = []; }   /* v4.12.55 · 다시 시도 → '불러오는 중'부터 */
       ovPaintAll();
       loadOvRef();
       return;
@@ -4251,6 +4292,8 @@ function ovCapCanvas() {
 }
 async function ovCapture(scope) {
   if (!OV.items.length) { toast(ovS('capNone')); return; }
+  /* v4.12.55 · fresh 확인 전(캐시 직전 참고값)에는 캡처 금지 — 옛 값을 실시간 카드처럼 유출하지 않는다 */
+  if (!ovIsFresh()) { toast(ovS('capWait')); return; }
   try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (_) {}
   const prevScope = OV.scope; OV.scope = (scope === 'us') ? 'us' : '';   /* v4.9.9d · 미장 탭 카드 캡처는 그 카드의 필터로 */
   let out = null;
@@ -12708,7 +12751,7 @@ function renderHome() {
   const ovh = $('#hOvWrap');
   if (ovh) {
     /* v4.12.35 · P2 — 데이터가 그대로면 innerHTML 재생성 금지(첫 1.7초 5회·25~30초 주기 전체 교체 = 깜빡임 제거) */
-    const ovSig = [OV.ts, OV.items.length, ovIsOpen() ? 1 : 0, ovPhase().key, OV.usdkrw, OV.err, ovCur(), OV.more ? 1 : 0].join('|');
+    const ovSig = [OV.ts, OV.items.length, ovIsOpen() ? 1 : 0, ovPhase().key, OV.usdkrw, OV.err, ovCur(), OV.more ? 1 : 0, OV.fromCache ? 'c' : (OV.freshAt ? 'f' : 'n')].join('|');   /* v4.12.55 · fresh/직전참고 상태도 서명에 */
     if (ovh.dataset.sig !== ovSig) { ovh.dataset.sig = ovSig; ovh.innerHTML = ovCardHtml(); }
     ovh.hidden = false;
     if (!OV.at && !OV.busy) loadOvRef();

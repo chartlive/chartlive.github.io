@@ -76,6 +76,26 @@
 ![v4.12.42 라이브 — 🎅 홈 AI 증시비서 산타룩 루나 (키잉 알파구멍 수정본 · 가슴·퍼 껌뻑임 0 · 390×844)](screenshots/v41242-live-home-santa.png)
 ![v4.12.42 로컬 — 업비트·바이낸스·워커·WS 전부 차단(강제 429) 모의: DEMO 0 · '시세 재연결 중' 오버레이 · 가짜 손익 보호](screenshots/v41242-local-coin-reconnect.png)
 
+## v4.12.55 🤖 트레이딩룸 '실사 루나' 복귀(투명 컷아웃 빌보드) · 🌐 24H 해외가 초기 stale 격리 (2026-12-24 · 워커 v1.10.12 유지 · sw ml-v4.12.55)
+
+![v4.12.55 라이브 — 트레이딩룸에 선 진짜 실사 루나(산타룩 컷아웃 빌보드 · 발밑 그림자·시안 링·이름표 · 390×844)](screenshots/v41255-live-trading-luna-real.png)
+![v4.12.55 라이브 — 트레이딩룸 실사 루나 PC(1440×900)](screenshots/v41255-live-trading-luna-real-pc.png)
+![v4.12.55 라이브 — 트레이딩룸 캡처 카드에 실사 루나(1080×1400)](screenshots/v41255-live-cap-trading-real.png)
+![v4.12.55 라이브 — 24H 해외가 fresh 로딩(24H LIVE · 미니 헤드라인 3종)](screenshots/v41255-live-24h-fresh.png)
+![v4.12.55 로컬 — 24H 캐시+실패 시 '직전 참고' 격리(지연 수신 · 61분 지연 · 미니/캡처 제외)](screenshots/v41255-local-24h-cache.png)
+
+- **🤖 트레이딩룸 루나 = 홈 화면의 그 실사 루나로 복귀** (사용자 지적 *"트레이딩룸에 루나 왜 여자캐릭으로 바꿔놨어 ㅠ 루나 실제 모습으로 해라니깐.."*) — v4.12.51 의 인형 3D 캐릭터(`tr3BuildLunaChar`)를 **완전히 폐기**하고, 홈 AI 증시비서 영상(`luna-seamless.mp4`)과 같은 원본(산타룩 실사 생성본)의 크로마 누끼에서 뽑은 **투명 WebP 컷아웃 3종**을 `tr3BuildLunaBillboard` 로 세웠다.
+  - `assets/luna-tr-santa.webp`(서 있기 280×660) · `luna-tr-santa-wave.webp`(손 흔들기 280×660) · `luna-tr-suit.webp`(12/26 기본 정장 420×1050) — RGBA · 양 끝 모서리 알파 0 · 초록 스필 despill · 검은 박스/흰 테두리 0 (25KB·27KB·35KB)
+  - `PlaneGeometry` + `THREE.TextureLoader` + `MeshBasicMaterial(transparent · alphaTest 0.01 · toneMapped=false)` — `<video>`·`VideoTexture` **0장**(트레이딩룸 `vids 0`) → 폰·PC 어디서나 100% 깨끗한 알파 · 홈과 같은 색.
+  - **빌보드(Y축만 카메라 쪽)** — `atan2(camera.pos − 루나)` 로 따라보고 가까우면 플레이어 쪽으로 살짝 · 발밑 접촉 그림자 + 시안 링 · 걷기 바운스 · 호흡 미세 스케일 · 인사(wave/greet)·말하기(talk) 때 **손 흔들기 실사 프레임** 전환 · 댄스 한 바퀴 스핀 · 하트/동전 이펙트 유지.
+  - 키: 컷아웃 기준 **≈1.84m**(주인공 ≈1.78m 와 자연스러운 성인 비율 · `planeH 1.90` · `footGap` 로 발바닥 y=0 밀착 · 스프라이트 0.81×1.90m).
+  - 12/1~12/25 산타 ↔ **12/26~ 기본 정장 자동**(`lunaOutfitKind` · `localStorage ml.v480.lunaOutfit` 수동 override) · 10스팟 자유 보행(1.55m/s) · 탭 레이캐스트 → AI 비서 시트 · 공유 캡처(`snapCard`, 1080×1400)에 실사 루나 포함 · 방을 떠나면 텍스처·재질·지오메트리 dispose.
+- **🌐 24H 해외가 초기 stale 값 격리** (v4.12.54 이월 과제 · 소라 QA P2-7) — 예전엔 `ovLoadCache()` 가 저장 캐시를 곧장 `OV.items` 에 넣어, 새 값을 받기 전까지 실시간처럼('61분 지연 07:22 기준' 값이 LIVE·헤드라인에) 보였다.
+  - 이제 캐시는 `OV.cache` 대기 보관만 → fresh 확인 전엔 **`불러오는 중`**(스켈레톤 + ⏳ 문구 · `ovFeedKey` `wait`), 워커·OKX 둘 다 실패했을 때만 **`직전 참고`**로 격리(`OV.fromCache`) · fresh 시각 `OV.freshAt` 은 실제 응답(워커 `applyOvRef` · OKX WS 틱)에서만 세팅.
+  - 직전 참고 모드: LIVE 승격 0(`지연 수신`)·카드 상단 경고 배너(**⏳ 직전 참고값 · HH:MM 기준 (N분 지연)** + 다시 시도)·목록 흐림·**미니 헤드라인 3종·순위·캡처에서 제외**(`ovFreshItems()` · 캡처는 `실시간 값을 불러온 뒤 캡처할 수 있어요` 토스트).
+  - fresh 를 받으면 바로 LIVE·미니 헤드라인 복귀 · 문구 4개국어(`waitT`·`cacheWarn`·`cacheB`·`capWait`) · `.ov-cachewarn`/`.ov-wait`/`.ov-list.is-cache` 스타일.
+- **검증** — `tests/verify_v41255.py` (정적 15 · 로컬 45[390·1440] · 24H stale 시나리오 6 · 라이브 __LIVE_PASS__). `?v=4.12.55` 전면 범프 · `sw.js ml-v4.12.55`(+ 루나 스프라이트 3종 SHELL) · 워커는 변경 없음(v1.10.12 · site 4.12.54b 유지) · `ml_stress_game.js` 무수정.
+
 ## v4.12.54b 🔧 핫픽스 — 섹터 탭 업종 라벨 · 뉴스 캡처 배지 합계 · 모의투자 토스트 · 리포트 중복 괄호 (2026-12-24 · 워커 v1.10.12 · sw ml-v4.12.54b)
 
 - **[🔥 테마 | 🏭 업종] 탭 라벨 분리** — 테마 개수 갱신이 `modeBtns[1]`(업종 버튼)을 덮어써 두 번째 탭이 `🔥 테마 (263)`으로 바뀌던 버그 수정. `data-v="theme"` 버튼만 갱신하고 업종 탭은 실제 업종 수(`🏭 업종 78`)를 표시, 클릭 시 각각 테마/업종 목록 정상 전환.

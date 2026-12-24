@@ -82,9 +82,9 @@ window.__ML_SVG = function (name, cls, size) {
 (function () {
   'use strict';
 
-  const VERSION = '4.12.54b';   /* v4.12.49 · 캐시버스팅(주간 모의투자 랭킹 릴리스 · 공유 카드 by 닉네임 제거) */
+  const VERSION = '4.12.55';   /* v4.12.55 · 트레이딩룸 실사 루나 컷아웃 빌보드 복귀 + 24H 스테일 방지 */
   /* v4.12.42b · 에셋(루나·레오 영상/포스터 등) URL 캐시버스팅 — 키잉 수정본을 Cloudflare 4시간 캐시 밖으로 */
-  const ASSET_V = '4.12.42b';
+  const ASSET_V = '4.12.55';
   const ICO = (n, c, s) => window.__ML_SVG(n, c, s);
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
@@ -14845,13 +14845,21 @@ window.__ML_SVG = function (name, cls, size) {
     if (rig._mats && rig._style) avApplyStyle3(rig, rig._style);
   }
 
+
   /* ══════════════════════════════════════════════════════════════════
-     v4.12.51 · 🤖 트레이딩룸 AI 비서 '루나(LUNA)' — 입체 3D 보행 캐릭터 (주인공과 같은 키 ≈1.78m)
-     · tr3BuildAvatar 여성 골격·긴 웨이브 헤어 그대로 재사용 → 주인공과 같은 보행 포즈·충돌 규칙
-     · 12/1~12/25 KST 산타 룩(레드 벨벳 미니드레스 · 화이트 퍼 · 블랙 니하이 · 토끼귀 머리띠)
-       12/26~ 자동으로 기본 정장(아이보리 트위드 재킷 · 네이비 펜슬 스커트 · 블랙 힐) 전환
-     · 홀로그램 영상(luna-seamless.mp4 / luna-talk.mp4) 미사용 — 자산은 홈 AI 카드·로또 MC 용으로 유지
-     ══════════════════════════════════════════════════════════════════ */
+     v4.12.55 · 🤖 트레이딩룸 AI 비서 '루나(LUNA)' — 실사 컷아웃 빌보드 (홈 화면과 같은 실사 루나)
+     · 홈 AI 증시비서 영상(luna-seamless.mp4)과 같은 원본(산타룩 실사 생성본)의 크로마 누끼를
+       투명 WebP 스프라이트로 뽑아 PlaneGeometry 빌보드로 세운다 — 검은 박스·초록 스필·흰 테두리 0
+       · assets/luna-tr-santa.webp(서 있는 자세) · luna-tr-santa-wave.webp(손 흔들기) · luna-tr-suit.webp(기본 정장)
+     · THREE.TextureLoader + MeshBasicMaterial(toneMapped=false) — 영상·<video> 0 · 홈 화면과 같은 색·얼굴 100% 동일
+     · 12/1~12/25 KST 산타 룩(인사·말할 때 손 흔드는 프레임으로 전환) ↔ 12/26~ 자동 기본 정장(아이보리 트위드)
+     · 빌보드(Y축만 카메라 쪽 · 가까우면 플레이어 쪽 살짝) · 발밑 접촉 그림자 + 시안 링 · 걷기 바운스·호흡
+     · 방을 나가면 텍스처·재질·지오메트리 dispose ══════════════════════════════════════════════════════ */
+  const LUNA_SPR = {
+    /* 크롭 박스 기준 — 그림 키 ≈1.84m(주인공 ≈1.78m 보다 살짝 큰 성인 눈높이) · 발바닥이 y=0 에 정확히 닿게 footGap 보정 */
+    santa: { idle: 'assets/luna-tr-santa.webp', wave: 'assets/luna-tr-santa-wave.webp', w: 280, h: 660, planeH: 1.90, footGap: 8 / 660 },
+    suit:  { idle: 'assets/luna-tr-suit.webp',  wave: '',                                     w: 420, h: 1050, planeH: 1.934, footGap: 9 / 350 },
+  };
   function lunaOutfitKind() {          /* KST 기준 · 12/1~12/25 산타, 그 외 정장. 수동 override: localStorage ml.v480.lunaOutfit = 'santa'|'suit' */
     try { const v = store('lunaOutfit'); if (v === 'santa' || v === 'suit') return v; } catch (_) {}
     const d = kst();
@@ -14862,156 +14870,77 @@ window.__ML_SVG = function (name, cls, size) {
     if (!rig) return;
     const k = kind === 'suit' ? 'suit' : 'santa';
     try {
-      rig.santaOnly.forEach((m) => { m.visible = k === 'santa'; });
-      rig.suitOnly.forEach((m) => { m.visible = k === 'suit'; });
+      if (typeof rig.setOutfit === 'function') { rig.setOutfit(k); return; }
       rig.outfit = k;
     } catch (_) {}
   }
-  function tr3BuildLunaChar(THREE, parent, opt) {
+  function tr3BuildLunaBillboard(THREE, parent, opt) {
     const o2 = opt || {};
-    const SP = (r, a, b) => new THREE.SphereGeometry(r, a || 18, b || 12);
-    const C = (rt, rb, h, seg) => new THREE.CylinderGeometry(rt, rb, h, seg || 16);
-    const B = (w, h, d) => new THREE.BoxGeometry(w, h, d);
-    const g = new THREE.Group();
-    const body = new THREE.Group(); body.position.y = 0.56; g.add(body);
-    const M = {
-      skin: new THREE.MeshStandardMaterial({ color: 0xffd8b8, roughness: 0.62, emissive: 0x3a2010, emissiveIntensity: 0.55 }),
-      skinD: new THREE.MeshStandardMaterial({ color: 0xf2bb96, roughness: 0.7, emissive: 0x2a160a, emissiveIntensity: 0.45 }),
-      hair: new THREE.MeshStandardMaterial({ color: 0x2b1b12, roughness: 0.48 }),
-      hairHi: new THREE.MeshStandardMaterial({ color: 0x3f2a1c, roughness: 0.42 }),
-      velvet: new THREE.MeshStandardMaterial({ color: 0x8f1424, roughness: 0.52, emissive: 0x25060a, emissiveIntensity: 0.35 }),
-      velvetD: new THREE.MeshStandardMaterial({ color: 0x6f0f1c, roughness: 0.56, emissive: 0x1c0407, emissiveIntensity: 0.3 }),
-      red: new THREE.MeshStandardMaterial({ color: 0xb01424, roughness: 0.75 }),
-      fur: new THREE.MeshStandardMaterial({ color: 0xf7f2ea, roughness: 0.95 }),
-      boot: new THREE.MeshStandardMaterial({ color: 0x15151a, roughness: 0.36 }),
-      heel: new THREE.MeshStandardMaterial({ color: 0x0c0c10, roughness: 0.4 }),
-      tweed: new THREE.MeshStandardMaterial({ color: 0xf3ecdd, roughness: 0.85 }),
-      tweedD: new THREE.MeshStandardMaterial({ color: 0xe0d5c0, roughness: 0.88 }),
-      navy: new THREE.MeshStandardMaterial({ color: 0x232838, roughness: 0.8 }),
-      navyL: new THREE.MeshStandardMaterial({ color: 0x2d3347, roughness: 0.82 }),
-      gold: new THREE.MeshStandardMaterial({ color: 0xe9c169, metalness: 0.7, roughness: 0.3, emissive: 0x5a3e10, emissiveIntensity: 0.45 }),
-      white: new THREE.MeshStandardMaterial({ color: 0xf7f5f0, roughness: 0.55 }),
-      eyeW: new THREE.MeshBasicMaterial({ color: 0xffffff }),
-      iris: new THREE.MeshBasicMaterial({ color: 0x6b3d1c }),
-      irisD: new THREE.MeshBasicMaterial({ color: 0x2e1a0c }),
-      pupil: new THREE.MeshBasicMaterial({ color: 0x140a05 }),
-      brow: new THREE.MeshBasicMaterial({ color: 0x4a2f1e }),
-      mouth: new THREE.MeshBasicMaterial({ color: 0x94493d }),
-      blush: new THREE.MeshBasicMaterial({ color: 0xff9a9a, transparent: true, opacity: 0.45, depthWrite: false }),
-      lash: new THREE.MeshBasicMaterial({ color: 0x24140c }),
+    const RM = !!o2.reducedMotion;
+    const g = new THREE.Group();          /* 바닥 좌표 · 빌보드 회전(Y축) */
+    const lift = new THREE.Group();       /* 걷기 바운스·점프(상하) — 그림자는 바닥에 그대로 */
+    g.add(lift);
+    const tilt = new THREE.Group();       /* 좌우 기울기·호흡 스케일 */
+    lift.add(tilt);
+
+    const SPR = {
+      santa: { file: LUNA_SPR.santa.idle, cfg: LUNA_SPR.santa },
+      'santa-wave': { file: LUNA_SPR.santa.wave, cfg: LUNA_SPR.santa },
+      suit: { file: LUNA_SPR.suit.idle, cfg: LUNA_SPR.suit },
     };
-    const santaOnly = [], suitOnly = [];
-    const mk = (geo, mat, x, y, z, rx, ry, rz, par, list) => {
-      const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z);
-      if (rx) m.rotation.x = rx; if (ry) m.rotation.y = ry; if (rz) m.rotation.z = rz;
-      (par || body).add(m); if (list) list.push(m); return m;
-    };
-
-    /* ── 다리 (엉덩이 피벗 y=0.56) — 산타: 블랙 니하이 부츠 / 정장: 블랙 힐 펌프스 ── */
-    function buildLeg(side) {
-      const leg = new THREE.Group(); leg.position.set(side * 0.145, 0.56, 0); g.add(leg);
-      const shaft = new THREE.Mesh(new THREE.CapsuleGeometry(0.098, 0.30, 4, 10), M.boot); shaft.position.y = -0.20; leg.add(shaft); santaOnly.push(shaft);
-      const bFoot = new THREE.Mesh(new THREE.CapsuleGeometry(0.092, 0.13, 4, 10), M.boot); bFoot.rotation.x = Math.PI / 2; bFoot.position.set(0, -0.505, 0.07); leg.add(bFoot); santaOnly.push(bFoot);
-      const bSole = new THREE.Mesh(B(0.19, 0.035, 0.30), M.heel); bSole.position.set(0, -0.545, 0.07); leg.add(bSole); santaOnly.push(bSole);
-      const bHeel = new THREE.Mesh(B(0.055, 0.09, 0.055), M.heel); bHeel.position.set(0, -0.50, -0.055); leg.add(bHeel); santaOnly.push(bHeel);
-      const skinLeg = new THREE.Mesh(new THREE.CapsuleGeometry(0.092, 0.25, 4, 10), M.skin); skinLeg.position.y = -0.20; leg.add(skinLeg); suitOnly.push(skinLeg);
-      const pFoot = new THREE.Mesh(new THREE.CapsuleGeometry(0.09, 0.13, 4, 10), M.heel); pFoot.rotation.x = Math.PI / 2; pFoot.position.set(0, -0.505, 0.07); leg.add(pFoot); suitOnly.push(pFoot);
-      const pHeel = new THREE.Mesh(B(0.05, 0.085, 0.05), M.heel); pHeel.position.set(0, -0.50, -0.04); leg.add(pHeel); suitOnly.push(pHeel);
-      return leg;
+    const texs = {}, mats = {}, meshes = {};
+    function mkTex(key) {
+      if (texs[key]) return texs[key];
+      const sp = SPR[key]; if (!sp || !sp.file) return null;
+      const tx = new THREE.TextureLoader().load(sp.file + '?v=' + ASSET_V, () => { try { tx.needsUpdate = true; } catch (_) {} }, undefined, () => {});
+      try { if (THREE.SRGBColorSpace) tx.colorSpace = THREE.SRGBColorSpace; } catch (_) {}
+      tx.minFilter = THREE.LinearFilter; tx.magFilter = THREE.LinearFilter; tx.generateMipmaps = false;
+      tx.wrapS = tx.wrapT = THREE.ClampToEdgeWrapping;
+      texs[key] = tx;
+      return tx;
     }
-    const legL = buildLeg(-1), legR = buildLeg(1);
-
-    /* ── 몸통: 스타일 A = 산타 벨벳 미니드레스 / 스타일 B = 아이보리 트위드 + 네이비 펜슬 스커트 ── */
-    /* A — 산타 */
-    const dressTop = mk(new THREE.CapsuleGeometry(0.268, 0.16, 4, 14), M.velvet, 0, 0.22, 0, 0, 0, 0, body, santaOnly); dressTop.scale.set(1.02, 1, 0.84);
-    const furSh = mk(new THREE.TorusGeometry(0.30, 0.055, 10, 26), M.fur, 0, 0.40, 0, Math.PI / 2, 0, 0, body, santaOnly); furSh.scale.set(1.02, 0.86, 1);
-    mk(C(0.235, 0.41, 0.34, 24), M.velvet, 0, -0.06, 0, 0, 0, 0, body, santaOnly);
-    for (let i = 0; i < 10; i++) {
-      const a = (i / 10) * Math.PI * 2;
-      mk(B(0.018, 0.33, 0.02), M.velvetD, Math.sin(a) * 0.33, -0.075, Math.cos(a) * 0.33, 0.16, a, 0, body, santaOnly);
+    function mkMat(key) {
+      if (mats[key]) return mats[key];
+      const tx = mkTex(key); if (!tx) return null;
+      const m = new THREE.MeshBasicMaterial({ map: tx, transparent: true, opacity: 1, depthWrite: false, side: THREE.DoubleSide, alphaTest: 0.01 });
+      m.fog = false; try { m.toneMapped = false; } catch (_) {}
+      mats[key] = m;
+      return m;
     }
-    mk(new THREE.TorusGeometry(0.405, 0.03, 8, 28), M.fur, 0, -0.235, 0, Math.PI / 2, 0, 0, body, santaOnly);
-    /* B — 기본 정장 */
-    const jacket = mk(C(0.27, 0.285, 0.30, 16), M.tweed, 0, 0.20, 0, 0, 0, 0, body, suitOnly); jacket.scale.set(1.0, 1, 0.84);
-    [-1, 1].forEach((s) => { mk(B(0.06, 0.22, 0.03), M.tweedD, s * 0.085, 0.31, 0.205, 0, 0, s * 0.35, body, suitOnly); });
-    for (let i = 0; i < 3; i++) mk(C(0.022, 0.022, 0.02, 10), M.gold, 0, 0.27 - i * 0.08, 0.232, Math.PI / 2, 0, 0, body, suitOnly);
-    const blouse = mk(SP(0.115, 12, 8), M.white, 0, 0.37, 0.1, 0, 0, 0, body, suitOnly); blouse.scale.set(1.1, 0.5, 0.7);
-    mk(C(0.235, 0.33, 0.30, 24), M.navy, 0, -0.06, 0, 0, 0, 0, body, suitOnly);
-    mk(C(0.328, 0.333, 0.045, 24), M.navyL, 0, -0.235, 0, 0, 0, 0, body, suitOnly);
+    Object.keys(SPR).forEach((key) => {
+      if (!SPR[key].file) return;
+      const cfg = SPR[key].cfg;
+      const m = mkMat(key); if (!m) return;
+      const geo = new THREE.PlaneGeometry(cfg.planeH * (cfg.w / cfg.h), cfg.planeH);
+      const mesh = new THREE.Mesh(geo, m);
+      mesh.position.set(0, cfg.planeH / 2 - cfg.footGap * cfg.planeH, 0);   /* 발바닥 = y 0 밀착 */
+      mesh.renderOrder = 6; mesh.visible = false;
+      tilt.add(mesh); meshes[key] = mesh;
+    });
 
-    /* ── 팔 (어깨 피벗 y=0.98 → body 기준 0.42) ── */
-    function buildArm(side) {
-      const arm = new THREE.Group(); arm.position.set(side * 0.33, 0.42, 0); body.add(arm);
-      const sArm = new THREE.Mesh(new THREE.CapsuleGeometry(0.09, 0.2, 4, 10), M.skin); sArm.position.y = -0.17; arm.add(sArm); santaOnly.push(sArm);
-      const sCuf = new THREE.Mesh(new THREE.TorusGeometry(0.088, 0.024, 8, 16), M.fur); sCuf.rotation.x = Math.PI / 2; sCuf.position.y = -0.31; arm.add(sCuf); santaOnly.push(sCuf);
-      const jSl = new THREE.Mesh(new THREE.CapsuleGeometry(0.1, 0.2, 4, 10), M.tweed); jSl.position.y = -0.17; arm.add(jSl); suitOnly.push(jSl);
-      const jCu = new THREE.Mesh(C(0.078, 0.078, 0.055, 12), M.tweedD); jCu.position.y = -0.33; arm.add(jCu); suitOnly.push(jCu);
-      const hand = new THREE.Mesh(SP(0.085, 12, 10), M.skin); hand.position.y = -0.4; arm.add(hand);
-      return { arm, hand };
+    let outfit = 'santa', waveOn = false;
+    function curTexKey() { return outfit === 'suit' ? 'suit' : (waveOn ? 'santa-wave' : 'santa'); }
+    function paintSprite() {
+      const on = curTexKey();
+      Object.keys(meshes).forEach((k) => { try { meshes[k].visible = k === on; } catch (_) {} });
     }
-    const AL = buildArm(-1), AR = buildArm(1);
 
-    /* ── 머리 (목 피벗 y=0.5 → world 1.06 · 주인공과 동일 좌표) ── */
-    const head = new THREE.Group(); head.position.set(0, 0.5, 0); body.add(head);
-    const skull = new THREE.Mesh(SP(0.345, 26, 20), M.skin); skull.position.set(0, 0.27, 0); skull.scale.set(1.02, 0.98, 0.96); head.add(skull);
-    [-1, 1].forEach((s) => { const ear = new THREE.Mesh(SP(0.068, 10, 8), M.skinD); ear.position.set(s * 0.335, 0.26, 0.0); ear.scale.set(0.5, 1, 0.85); head.add(ear); });
-    const eyes = [];
-    [-1, 1].forEach((s) => {
-      const eg = new THREE.Group(); eg.position.set(s * 0.138, 0.295, 0.305); eg.rotation.y = s * 0.3; head.add(eg);
-      const W = new THREE.Mesh(new THREE.CircleGeometry(0.092, 24), M.eyeW); W.scale.set(1, 1.14, 1); eg.add(W);
-      const ir2 = new THREE.Mesh(new THREE.CircleGeometry(0.07, 22), M.iris); ir2.position.z = 0.005; ir2.scale.set(1, 1.12, 1); eg.add(ir2);
-      const irD = new THREE.Mesh(new THREE.CircleGeometry(0.042, 18), M.irisD); irD.position.set(0, -0.008, 0.009); eg.add(irD);
-      const pu = new THREE.Mesh(new THREE.CircleGeometry(0.026, 16), M.pupil); pu.position.set(0, -0.008, 0.012); eg.add(pu);
-      const sh1 = new THREE.Mesh(new THREE.CircleGeometry(0.022, 12), M.eyeW); sh1.position.set(0.026, 0.036, 0.016); eg.add(sh1);
-      const sh2 = new THREE.Mesh(new THREE.CircleGeometry(0.011, 10), M.eyeW); sh2.position.set(-0.022, -0.026, 0.016); eg.add(sh2);
-      eyes.push(eg);
-      const lash = new THREE.Mesh(B(0.17, 0.026, 0.02), M.lash); lash.position.set(s * 0.142, 0.405, 0.297); lash.rotation.y = s * 0.3; lash.rotation.z = -s * 0.1; head.add(lash);
-      const brow = new THREE.Mesh(B(0.066, 0.013, 0.014), M.brow); brow.position.set(s * 0.142, 0.418, 0.292); brow.rotation.y = s * 0.3; brow.rotation.z = -s * 0.12; head.add(brow);
-    });
-    const nose = new THREE.Mesh(SP(0.026, 8, 8), M.skinD); nose.position.set(0, 0.205, 0.335); head.add(nose);
-    const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.046, 0.013, 6, 16, Math.PI * 0.82), M.mouth); mouth.position.set(0, 0.165, 0.322); mouth.rotation.z = Math.PI * 1.09; head.add(mouth);
-    const blushes = [];
-    [-1, 1].forEach((s) => { const bl = new THREE.Mesh(new THREE.CircleGeometry(0.052, 16), M.blush); bl.position.set(s * 0.238, 0.185, 0.243); bl.rotation.y = s * 0.62; head.add(bl); blushes.push(bl); });
-
-    /* ── 머리카락: 여성 긴 웨이브 다크브라운 (tr3BuildAvatar 여성 파츠 그대로) ── */
-    const hairF = new THREE.Group(); head.add(hairF);
-    const hfCap = new THREE.Mesh(SP(0.378, 20, 14), M.hair); hfCap.position.set(0, 0.345, -0.08); hfCap.scale.set(1.05, 0.94, 0.96); hairF.add(hfCap);
-    const hfBack = new THREE.Mesh(SP(0.33, 18, 14), M.hair); hfBack.position.set(0, 0.02, -0.19); hfBack.scale.set(1.2, 1.64, 0.7); hairF.add(hfBack);
-    const hfTopCap = new THREE.Mesh(SP(0.348, 18, 12), M.hair); hfTopCap.position.set(0, 0.5, -0.03); hfTopCap.scale.set(1.08, 0.64, 1.04); hairF.add(hfTopCap);
-    [[-0.12, 0.535, 0.185, 0.28, 0.13], [0.12, 0.535, 0.185, -0.28, 0.13], [-0.24, 0.49, 0.115, 0.5, 0.115], [0.24, 0.49, 0.115, -0.5, 0.115], [0, 0.565, 0.165, 0, 0.12]].forEach((a, i) => {
-      const b = new THREE.Mesh(SP(a[4], 12, 10), i % 2 ? M.hairHi : M.hair); b.position.set(a[0], a[1], a[2]); b.scale.set(1.05, 0.78, 0.6); b.rotation.z = a[3]; hairF.add(b);
-    });
-    [-1, 1].forEach((s) => {
-      const sw = new THREE.Mesh(SP(0.11, 12, 10), M.hairHi); sw.position.set(s * 0.31, 0.42, 0.02); sw.scale.set(0.6, 1.1, 0.85); sw.rotation.z = s * 0.1; hairF.add(sw);
-    });
-    [-1, 1].forEach((s) => {
-      const l1 = new THREE.Mesh(new THREE.CapsuleGeometry(0.098, 0.42, 4, 10), M.hair); l1.position.set(s * 0.335, -0.02, 0.0); l1.rotation.z = s * 0.08; hairF.add(l1);
-      const l2 = new THREE.Mesh(new THREE.CapsuleGeometry(0.088, 0.32, 4, 10), M.hairHi); l2.position.set(s * 0.355, -0.33, -0.02); l2.rotation.z = -s * 0.1; hairF.add(l2);
-      const l3 = new THREE.Mesh(SP(0.085, 10, 8), M.hair); l3.position.set(s * 0.32, -0.5, -0.02); l3.scale.set(1, 1.1, 0.9); hairF.add(l3);
-      const wv = new THREE.Mesh(SP(0.13, 12, 10), M.hair); wv.position.set(s * 0.22, -0.2, -0.12); wv.scale.set(1.0, 1.15, 0.8); hairF.add(wv);
-    });
-    const hfTip = new THREE.Mesh(SP(0.17, 14, 10), M.hairHi); hfTip.position.set(0, -0.42, -0.16); hfTip.scale.set(1.55, 0.8, 0.7); hairF.add(hfTip);
-
-    /* ── 산타 토끼귀 머리띠 (산타 룩 전용) ── */
-    mk(new THREE.TorusGeometry(0.20, 0.018, 8, 24), M.red, 0, 0.56, 0, Math.PI / 2, 0, 0, head, santaOnly);
-    [-1, 1].forEach((s) => {
-      const ear = mk(SP(0.07, 12, 10), M.red, s * 0.14, 0.80, 0.02, 0, 0, s * 0.28, head, santaOnly); ear.scale.set(0.7, 1.5, 0.35);
-      const inn = mk(SP(0.038, 10, 8), M.fur, s * 0.14, 0.80, 0.052, 0, 0, s * 0.28, head, santaOnly); inn.scale.set(0.55, 1.25, 0.25);
-    });
-
-    /* ── 그림자 · 발밑 시안 링 (주인공 골드 링과 구분) ── */
+    /* ── 발밑 접촉 그림자(원형 소프트) · 시안 링 (주인공 골드 링과 구분) ── */
     const shadowTex = sp3Tex(THREE, 64, 64, (x) => {
       const gr = x.createRadialGradient(32, 32, 2, 32, 32, 32);
-      gr.addColorStop(0, 'rgba(0,0,0,.55)'); gr.addColorStop(0.6, 'rgba(0,0,0,.28)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      gr.addColorStop(0, 'rgba(0,0,0,.62)'); gr.addColorStop(0.55, 'rgba(0,0,0,.32)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
       x.fillStyle = gr; x.fillRect(0, 0, 64, 64);
     });
-    const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.0), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }));
-    shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.015; g.add(shadow);
-    const ring = new THREE.Mesh(new THREE.RingGeometry(0.44, 0.54, 32), new THREE.MeshBasicMaterial({ color: 0x6fe8ff, transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthWrite: false }));
-    ring.rotation.x = -Math.PI / 2; ring.position.y = 0.02; g.add(ring);
+    const shadowMat = new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: 0.82, depthWrite: false });
+    const shadow = new THREE.Mesh(new THREE.PlaneGeometry(0.78, 0.5), shadowMat);
+    shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.016; shadow.renderOrder = 2; g.add(shadow);
+    const ringMat = new THREE.MeshBasicMaterial({ color: 0x6fe8ff, transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false });
+    ringMat.fog = false; try { ringMat.toneMapped = false; } catch (_) {}
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.34, 0.405, 36), ringMat);
+    ring.rotation.x = -Math.PI / 2; ring.position.y = 0.021; ring.renderOrder = 2; g.add(ring);
 
     /* ── 동전 (롱·숏 던지기 연출) ── */
-    const coinG = new THREE.Group(); coinG.visible = false; g.add(coinG);
+    const coinG = new THREE.Group(); coinG.visible = false; lift.add(coinG);
     const coinSpin = new THREE.Group(); coinG.add(coinSpin);
     const coinFaceTex = sp3Tex(THREE, 128, 128, (x) => {
       x.clearRect(0, 0, 128, 128);
@@ -15041,35 +14970,36 @@ window.__ML_SVG = function (name, cls, size) {
     for (let i = 0; i < 6; i++) {
       const mat = new THREE.SpriteMaterial({ map: heartTex, color: 0xffffff, transparent: true, opacity: 0, depthWrite: false });
       mat.fog = false; try { mat.toneMapped = false; } catch (_) {}
-      const sp = new THREE.Sprite(mat); sp.visible = false; sp.scale.set(0.2, 0.2, 1); g.add(sp);
+      const sp = new THREE.Sprite(mat); sp.visible = false; sp.scale.set(0.2, 0.2, 1); lift.add(sp);
       hearts.push(sp);
     }
 
     function disposeLunaChar() {
       try {
-        g.traverse((o) => {
-          try { if (o.geometry) o.geometry.dispose(); } catch (_) {}
-          try {
-            const mats = Array.isArray(o.material) ? o.material : (o.material ? [o.material] : []);
-            mats.forEach((m) => { try { if (m.map && m.map.dispose) m.map.dispose(); } catch (_) {} try { m.dispose(); } catch (_) {} });
-          } catch (_) {}
-        });
+        Object.keys(meshes).forEach((k) => { try { meshes[k].geometry.dispose(); } catch (_) {} });
+        Object.keys(mats).forEach((k) => { try { mats[k].dispose(); } catch (_) {} });
+        Object.keys(texs).forEach((k) => { try { texs[k].dispose(); } catch (_) {} });
       } catch (_) {}
-      try { if (shadowTex && shadowTex.dispose) shadowTex.dispose(); } catch (_) {}
-      try { if (coinFaceTex && coinFaceTex.dispose) coinFaceTex.dispose(); } catch (_) {}
-      try { if (heartTex && heartTex.dispose) heartTex.dispose(); } catch (_) {}
+      try { shadow.geometry.dispose(); shadowMat.dispose(); shadowTex.dispose(); } catch (_) {}
+      try { ring.geometry.dispose(); ringMat.dispose(); } catch (_) {}
+      try { coinFaceTex.dispose(); coinFace.dispose(); coinSide.dispose(); coinGlowMat.dispose(); } catch (_) {}
+      try { heartTex.dispose(); hearts.forEach((s) => { try { s.material.dispose(); } catch (_) {} }); } catch (_) {}
     }
 
     parent.add(g);
     const rig = {
-      g, body, head, eyes, mouth, blushes, armL: AL.arm, armR: AR.arm, legL, legR, hairF, shadow, ring,
-      santaOnly, suitOnly, outfit: 'santa', isMe: false, sex: 'female',
+      g, lift, tilt, shadow, ring, meshes, texs, mats, outfit: 'santa', waveOn: false, isMe: false, sex: 'female',
       coinG, coinSpin, coinMesh, coinGlowMat, hearts, disposeLunaChar,
       playVideo() {},
-      videoInfo() { return { has: false, reducedMotion: !!o2.reducedMotion, useVideoTex: false, assist: 'luna', vids: 0, source: '3d-char' }; },
-      setOutfit(kind) { lunaSetOutfit(rig, kind); return rig.outfit; },
+      videoInfo() { return { has: false, reducedMotion: RM, useVideoTex: false, assist: 'luna', vids: 0, source: 'sprite', billboard: true, tex: curTexKey() }; },
+      setOutfit(kind) { outfit = kind === 'suit' ? 'suit' : 'santa'; rig.outfit = outfit; if (outfit === 'suit') waveOn = false; paintSprite(); return outfit; },
+      setWave(v) { const nw = !!v; if (nw === waveOn) return waveOn; waveOn = nw; paintSprite(); return waveOn; },
+      spriteInfo() {
+        const key = curTexKey(); const m = meshes[key] || null; const tx = texs[key] || null;
+        return { key: key, visible: !!(m && m.visible), loaded: !!(tx && tx.image), w: m ? Math.round(m.geometry.parameters.width * 100) / 100 : 0, h: m ? Math.round(m.geometry.parameters.height * 100) / 100 : 0, footY: m ? Math.round(m.position.y * 100) / 100 : 0, shadow: !!shadow.visible, ring: !!ring.visible };
+      },
     };
-    lunaSetOutfit(rig, lunaOutfitKind());
+    rig.setOutfit(o2.outfit || lunaOutfitKind());
     return rig;
   }
 
@@ -15909,12 +15839,12 @@ window.__ML_SVG = function (name, cls, size) {
       box(0.2, 0.05, 1.54, M.gold, 8.25, 1.52, 6.6);
     })();
 
-    /* ══════════ v4.12.51 · 🤖 루나(LUNA) — 입체 3D 보행 캐릭터 (주인공과 같은 키 ≈1.78m)
-       · tr3BuildLunaChar — 산타 룩(12/1~12/25) ↔ 기본 정장(12/26~) 자동 전환 · 홀로그램 영상 미사용
+    /* ══════════ v4.12.55 · 🤖 루나(LUNA) — 실사 컷아웃 빌보드 (홈 화면과 같은 실사 루나 · 산타↔정장 자동)
+       · tr3BuildLunaBillboard — 투명 WebP 스프라이트(PlaneGeometry) · 영상 0 · 빌보드(Y축만) · 발밑 그림자·시안 링
        · 10개 스팟 자유 보행(tr3FindPath · 1.55 m/s) · 탭 레이캐스트 → 인터랙션 시트 ══════════ */
     const LUNA = { x: 3.62, z: 4.12, dir: -0.72 };   /* 홈(비서석) 초기 좌표 */
     const lunaRM = (function () { try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (_) { return false; } })();
-    const luna = tr3BuildLunaChar(THREE, scene, { reducedMotion: lunaRM });
+    const luna = tr3BuildLunaBillboard(THREE, scene, { reducedMotion: lunaRM });
     const LU = S.luna || (S.luna = {});
     if (!isNum(LU.x) || !isNum(LU.z)) { LU.x = LUNA.x; LU.z = LUNA.z; LU.dir = LUNA.dir; }
     if (!LU.home) LU.home = { x: LUNA.x, z: LUNA.z };
@@ -15938,7 +15868,7 @@ window.__ML_SVG = function (name, cls, size) {
         const m = new THREE.Mesh(Sg(hr, 8, 6), hm); m.position.set(0, hy, 0); luna.g.add(m); lunaHit.push(m);
       });
     }
-    const lunaCur = { face: 0 };
+    const lunaCur = { yaw: 0, sway: 0, y: 0, sc: 1 };
     function poseLuna(t, dt) {
       const L = LU;
       const act = L.act || ''; const actAt = L.actAt === undefined ? -99 : L.actAt;
@@ -15967,36 +15897,42 @@ window.__ML_SVG = function (name, cls, size) {
         L.path = tr3FindPath(L.x, L.z, tgt.x, tgt.z); L.tx = tgt.x; L.tz = tgt.z;
         L.moving = !!(L.path && L.path.length);
       }
-      /* 3) 포즈 — 보행 스윙(플레이어와 같은 규칙) + 리액션 */
-      const legSw = L.moving ? Math.sin(L.walk) * 0.55 : 0;
-      let aL = L.moving ? -legSw * 0.7 : Math.sin(t * 1.15) * 0.04 + 0.05, aR = L.moving ? legSw * 0.7 : -Math.sin(t * 1.15) * 0.04 - 0.05;
-      let aLz = 0.07, aRz = -0.07, lean = L.moving ? 0.05 : 0, headY = L.moving ? 0 : Math.sin(t * 0.5) * 0.18, headX = 0, y = 0, spin = 0;
+      /* 3) 빌보드 표정·바운스 — 걷기 바운스 · 리액션(인사=손 흔들기 프레임 / 댄스=한 바퀴 스핀 / 하트·동전·점프) */
+      const amp = lunaRM ? 0.35 : 1;
+      let spin = 0, y = 0, sway = 0;
       if (inAct) {
-        if (act === 'wave' || act === 'greet') { aR = -2.5 + Math.sin(t * 9.5) * 0.28; aRz = -0.55; headY = 0.12; y = Math.abs(Math.sin(prog * Math.PI)) * 0.03; }
-        else if (act === 'dance') { spin = (prog < 0.5 ? 1 : -1) * Math.sin(prog * Math.PI * 2) * 0.55; aL = -1.9; aR = -1.9; aLz = 0.5; aRz = -0.5; y = Math.abs(Math.sin(prog * Math.PI * 4)) * 0.10; }
-        else if (act === 'heart') { aL = -2.35; aR = -2.35; aLz = 0.42; aRz = -0.42; y = Math.sin(prog * Math.PI) * 0.04; headY = Math.sin(t * 4) * 0.08; }
-        else if (act === 'coin') { aR = -2.1 - Math.sin(prog * Math.PI) * 0.6; aRz = -0.35; }
-        else if (act === 'jump') { y = Math.sin(prog * Math.PI) * 0.34; aL = -2.0; aR = -2.0; }
+        if (act === 'wave' || act === 'greet') { sway = Math.sin(el * 7.5) * 0.035; y = Math.abs(Math.sin(el * 7.5)) * 0.025; }
+        else if (act === 'dance') { spin = (prog < 0.5 ? 1 : -1) * Math.sin(prog * Math.PI * 2) * 1.15; y = Math.abs(Math.sin(prog * Math.PI * 4)) * 0.10; }
+        else if (act === 'heart') { y = Math.sin(prog * Math.PI) * 0.05; sway = Math.sin(t * 4) * 0.025; }
+        else if (act === 'coin') { y = Math.sin(prog * Math.PI) * 0.03; }
+        else if (act === 'jump') { y = Math.sin(prog * Math.PI) * 0.34; }
       }
-      /* 4) 근접 시 플레이어 쪽으로 고개 */
-      if (!L.moving && distP < 3.4) { const w = Math.atan2(pl.x - L.x, pl.z - L.z); headY = clamp(chAngleDelta(w, L.dir + spin), -0.75, 0.75) * 0.7; }
-      const k = Math.min(1, (dt || 0.016) * 11);
-      lunaCur.face += (headY - lunaCur.face) * k;
-      luna.body.rotation.x += (lean - luna.body.rotation.x) * k;
-      luna.armL.rotation.x += (aL - luna.armL.rotation.x) * k; luna.armL.rotation.z += (aLz - luna.armL.rotation.z) * k;
-      luna.armR.rotation.x += (aR - luna.armR.rotation.x) * k; luna.armR.rotation.z += (aRz - luna.armR.rotation.z) * k;
-      luna.legL.rotation.x = legSw; luna.legR.rotation.x = -legSw;
-      luna.head.rotation.y += (headY - luna.head.rotation.y) * k; luna.head.rotation.x += (headX - luna.head.rotation.x) * k;
-      luna.g.position.set(L.x, y + (L.moving ? Math.abs(Math.sin(L.walk)) * 0.045 : 0), L.z);
-      luna.g.rotation.y = L.dir + spin;
-      if (luna.ring) luna.ring.rotation.z = t * 0.6;
-      /* 5) 동전/하트 이펙트 + 말하는 모션 */
+      const talk = !!(L.talkUntil && t < L.talkUntil);
+      try { luna.setWave((inAct && (act === 'wave' || act === 'greet')) || talk); } catch (_) {}
+      if (L.moving) { y += Math.abs(Math.sin(L.walk)) * 0.05; sway = Math.sin(L.walk) * 0.05; }
+      y *= amp; sway *= amp; spin *= amp;
+      /* 빌보드 — Y축만 카메라 쪽으로. 가까우면 플레이어 쪽으로 살짝 틀어본다 */
+      let yaw = Math.atan2(camera.position.x - L.x, camera.position.z - L.z);
+      if (distP < 3.4) { const w = Math.atan2(pl.x - L.x, pl.z - L.z); yaw += clamp(chAngleDelta(w, yaw), -0.5, 0.5) * 0.35; }
+      const k = Math.min(1, (dt || 0.016) * 9);
+      lunaCur.yaw += chAngleDelta(yaw, lunaCur.yaw) * Math.min(1, (dt || 0.016) * 7);
+      lunaCur.sway += (sway - lunaCur.sway) * k;
+      lunaCur.y += ((y + (talk ? Math.abs(Math.sin(t * 11)) * 0.012 : 0)) - lunaCur.y) * Math.min(1, (dt || 0.016) * 12);
+      luna.g.position.set(L.x, 0, L.z);
+      luna.g.rotation.y = lunaCur.yaw + spin;
+      luna.lift.position.y = lunaCur.y;
+      luna.tilt.rotation.z = lunaCur.sway;
+      const br = 1 + Math.sin(t * 1.7) * 0.007;            /* 고정 자세에서도 미세한 호흡 */
+      luna.tilt.scale.set(br, 1 - (br - 1) * 0.9, 1);
+      if (luna.ring) { luna.ring.rotation.z = t * 0.6; luna.ring.material.opacity = 0.32 + 0.16 * Math.abs(Math.sin(t * 1.7)); }
+      if (luna.shadow) { const sh = 1 - Math.min(0.22, lunaCur.y * 0.55); luna.shadow.scale.set(sh, sh, 1); luna.shadow.material.opacity = 0.82 * sh; }
+      /* 4) 동전/하트 이펙트 */
       const cOn = inAct && act === 'coin' && el < 2.3;
       if (luna.coinG.visible !== cOn) luna.coinG.visible = cOn;
       if (cOn) {
         const rise = clamp(el / 1.0, 0, 1);
-        const ey = 0.66 + rise * 1.0 + (el > 1 ? Math.sin((el - 1) * 4) * 0.035 : 0);
-        luna.coinG.position.set(0, ey, 0.58);
+        const ey = 0.72 + rise * 0.95 + (el > 1 ? Math.sin((el - 1) * 4) * 0.035 : 0);
+        luna.coinG.position.set(0, ey, 0.5);
         luna.coinSpin.rotation.y += (dt || 0.016) * (el < 1.05 ? 17 : 2.4);
         luna.coinGlowMat.opacity = 0.4 + 0.3 * Math.abs(Math.sin(el * 7));
       }
@@ -16007,14 +15943,9 @@ window.__ML_SVG = function (name, cls, size) {
         const kk = clamp((el - i * 0.12) / (actDur * 0.95), 0, 1);
         if (kk <= 0 || kk >= 1) { if (sp.visible) sp.visible = false; continue; }
         sp.visible = true;
-        sp.position.set((i - (luna.hearts.length - 1) / 2) * 0.16 + Math.sin(kk * 6 + i) * 0.07, 0.85 + kk * 1.15, 0.32 + (i % 2) * 0.1);
+        sp.position.set((i - (luna.hearts.length - 1) / 2) * 0.16 + Math.sin(kk * 6 + i) * 0.07, 0.85 + kk * 1.15, 0.3 + (i % 2) * 0.1);
         const s = 0.13 + kk * 0.2; sp.scale.set(s, s, 1);
         sp.material.opacity = Math.sin(Math.min(1, kk * 1.15) * Math.PI) * 0.95;
-      }
-      /* 말하는 모션 — lunaClip('talk') → talkUntil 0.95초 동안 고개·손 제스처 */
-      if (L.talkUntil && t < L.talkUntil) {
-        luna.head.rotation.x += Math.sin(t * 14) * 0.05;
-        luna.armR.rotation.x += Math.sin(t * 9) * 0.12;
       }
       /* 12/25 지나면 자동 정장 — 방을 오래 열어둬도 날짜가 바뀌면 전환 */
       if (!poseLuna._oc || t - poseLuna._oc > 5) { poseLuna._oc = t; try { const ok = lunaOutfitKind(); if (luna.outfit !== ok) lunaSetOutfit(luna, ok); } catch (_) {} }
@@ -16564,9 +16495,12 @@ window.__ML_SVG = function (name, cls, size) {
       lunaInfo() {
         try {
           const L = S.luna || {}; const vi = luna.videoInfo ? luna.videoInfo() : {};
-          return Object.assign({ x: LU.x, z: LU.z, dir: LU.dir, act: L.act || '', actDur: L.actDur || 0, actEl: Math.round(Math.max(0, S.time - (L.actAt === undefined ? -99 : L.actAt)) * 100) / 100, coinVisible: !!luna.coinG.visible, face: Math.round((lunaCur.face || 0) * 100) / 100, hearts: luna.hearts.filter((s) => s.visible).length, moving: !!LU.moving, outfit: luna.outfit, walk: Math.round((LU.walk || 0) * 100) / 100, assist: L.assist || 'luna' }, vi);
+          const camYaw = Math.atan2(camera.position.x - LU.x, camera.position.z - LU.z);
+          const sp = luna.spriteInfo ? luna.spriteInfo() : {};
+          return Object.assign({ x: LU.x, z: LU.z, dir: LU.dir, act: L.act || '', actDur: L.actDur || 0, actEl: Math.round(Math.max(0, S.time - (L.actAt === undefined ? -99 : L.actAt)) * 100) / 100, coinVisible: !!luna.coinG.visible, face: Math.round((lunaCur.yaw || 0) * 100) / 100, yaw: Math.round((luna.g.rotation.y || 0) * 100) / 100, camYaw: Math.round(camYaw * 100) / 100, billYawErr: Math.round(Math.abs(chAngleDelta(camYaw, luna.g.rotation.y || 0)) * 1000) / 1000, bounce: Math.round((luna.lift.position.y || 0) * 1000) / 1000, hearts: luna.hearts.filter((s) => s.visible).length, moving: !!LU.moving, outfit: luna.outfit, walk: Math.round((LU.walk || 0) * 100) / 100, assist: L.assist || 'luna', sprite: sp }, vi);
         } catch (_) { return null; }
       },
+      lunaOutfit(kind) { try { lunaSetOutfit(luna, kind); return luna.outfit; } catch (_) { return null; } },
       lunaPlayVideo() {},
       lunaSetAssistant(kind) { try { LU.assist = (kind === 'leo' || kind === 'luna') ? kind : aiAssistGet(); return LU.assist; } catch (_) { return aiAssistGet(); } },
       lunaClip(kind) { if (kind !== 'talk') return false; try { LU.talkUntil = S.time + 0.95; return true; } catch (_) { return false; } },
@@ -18263,6 +18197,7 @@ window.__ML_SVG = function (name, cls, size) {
       lunaWarp(x, z, dir) { try { if (isNum(x)) LST.x = x; if (isNum(z)) LST.z = z; if (isNum(dir)) LST.dir = dir; LST.path = null; LST.moving = false; LST.nextAt = S.time + 10; return { x: LST.x, z: LST.z, dir: LST.dir }; } catch (_) { return null; } },
       /* v4.12.11 · 🎞️ talk 오버레이 트리거 — 'talk' 만 1회 재생 후 ended 시 심리스 복귀 */
       lunaClip(kind) { lunaClip(kind); return true; },
+      lunaOutfit(kind) { try { return (view && view.lunaOutfit) ? view.lunaOutfit(kind) : null; } catch (_) { return null; } },   /* v4.12.55 · 검수용 — 산타↔정장 스프라이트 전환 */
       refresh() {
         syncChip();
         modeBtns.forEach((b) => { b.textContent = T(b.getAttribute('data-mode') === 'coin' ? 'tr3QuickCoin' : 'tr3QuickStock'); });

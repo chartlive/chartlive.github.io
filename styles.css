@@ -2808,6 +2808,18 @@ main{
 .ov-empty b{ font-size:11.5px; font-weight:800; color:var(--tx-2); letter-spacing:-.3px; }
 .ov-empty span{ font-size:10px; line-height:1.5; color:var(--tx-3); max-width:290px; }
 .ov-empty .ghost{ margin-top:4px; }
+/* v4.12.55 · 24H 직전 참고(캐시) 경고 · 로딩 문구 — stale 값을 실시간처럼 보이지 않게 */
+.ov-wait{ margin-top:6px; text-align:center; font-size:10px; font-weight:700; color:var(--tx-3); letter-spacing:-.2px; }
+.ov-cachewarn{
+  display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; margin:0 0 8px; padding:8px 10px;
+  border-radius:10px; border:1px solid color-mix(in srgb, #f0b90b 42%, var(--line));
+  background:color-mix(in srgb, #f0b90b 12%, var(--card-2));
+}
+.ov-cachewarn b{ font-size:10.5px; font-weight:850; color:#ffd873; letter-spacing:-.2px; }
+.ov-cachewarn span{ flex:1 1 100%; font-size:9.5px; line-height:1.5; font-weight:600; color:var(--tx-2); letter-spacing:-.2px; }
+.ov-cachewarn .ghost{ margin-left:auto; }
+.ov-cachewarn-top{ margin:8px 14px 2px; }
+.ov-list.is-cache .ov-t{ opacity:.72; }
 .ov-note{
   margin:0; padding:0 11px 11px; font-size:9px; line-height:1.55; color:var(--tx-3); letter-spacing:-.2px;
 }
