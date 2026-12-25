@@ -15849,6 +15849,11 @@ function sbApplyLayout(atMs) {
 }
 function sbMore() {
   SB.ovFull = !SB.ovFull;
+  if (SB.ovFull) {
+    /* v4.12.72 · 사용자 실폰 제보 — '🌙 휴일에도 뛰는 해외가 (40종) ›' 로 펼칠 때는
+       저장된 필터(예: 국내)를 무시하고 전체 40종이 한 번에 보이게 (저장값 LS 는 유지) */
+    try { OV.cat = 'all'; OV.more = true; OV.userOpen = true; ovPaintAll(); } catch (_) {}
+  }
   sbApplyLayout(); sbRenderBoard(true);
   if (SB.ovFull) {
     try {
@@ -15878,7 +15883,8 @@ function bindSb() {
       const t = e.target; if (!t || !t.closest) return;
       if (t.closest('[data-sbmore]')) { e.preventDefault(); sbMore(); return; }
       if (t.closest('[data-sbheat]')) { e.preventDefault(); try { const h = $('#homeHeatBtn'); if (h) h.click(); } catch (_) {} return; }
-      if (t.closest('[data-sbcap]')) { e.preventDefault(); try { const c = $('#capHome'); if (c) c.click(); } catch (_) {} return; }
+      /* v4.12.72 · 사용자 실폰 제보 — 24H 카드 우측 '캡처' 버튼은 홈 전체 캡처가 아니라 이 카드(ovCapture)를 찍는다 */
+      if (t.closest('[data-sbcap]')) { e.preventDefault(); try { if (typeof ovCapture === 'function') ovCapture(''); } catch (_) {} return; }
       if (t.closest('[data-sbhelp]')) { e.preventDefault(); return; }
     });
   }
