@@ -179,6 +179,8 @@
     for (let w of normTitle(title).split(/[^0-9a-z가-힣]+/)) {
       if (!w || w.length < 2) continue;
       w = stemEn(stem(w));
+      /* v4.12.74 · 가격 마일스톤 꼬리 '선' 정규화 — '5만달러선' → '5만달러' (같은 사건 묶기 전용 · 숫자 토큰만) */
+      if (w.length > 2 && /[0-9]/.test(w) && /선$/.test(w)) w = w.slice(0, -1);
       if (w.length < 2 || STOP.has(w) || isSnip(w)) continue;
       if (seen.has(w)) continue;
       seen.add(w);
