@@ -53,7 +53,7 @@
     background: radial-gradient(120% 90% at 50% 0%, #141c2e 0%, #0b111e 58%, #070b14 100%); color: #eef2f9;
     font-family: "Pretendard Variable", Pretendard, "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, -apple-system, BlinkMacSystemFont, sans-serif;
     line-height: 1.65; }
-  main { width: min(560px, 100%); padding: 26px 22px 24px; border-radius: 20px;
+  main { width: min(560px, 100%); max-width: 100%; padding: 26px 22px 24px; border-radius: 20px; overflow-wrap: anywhere;
     background: linear-gradient(180deg, rgba(22,29,46,.92), rgba(11,17,30,.96));
     border: 1.5px solid rgba(245,158,11,.72);
     box-shadow: 0 18px 48px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,232,170,.12); text-align: center; }
@@ -61,7 +61,7 @@
     box-shadow: 0 6px 22px rgba(0,0,0,.45), 0 0 0 1.5px rgba(245,196,81,.4); }
   h1 { margin: 0 0 8px; font-size: 23px; letter-spacing: -.3px; color: #fff; }
   h1 b { color: #f5c451; }
-  .lead { margin: 0 0 14px; font-size: 14px; color: #c7d0df; word-break: keep-all; }
+  .lead { margin: 0 0 14px; font-size: 14px; color: #c7d0df; word-break: normal; overflow-wrap: anywhere; line-break: strict; }
   ul { margin: 0 0 18px; padding: 0; list-style: none; display: grid; gap: 6px; text-align: left; font-size: 13px; color: #b8c3d6; }
   li { padding-left: 18px; position: relative; }
   li::before { content: "▲"; position: absolute; left: 0; top: 1px; font-size: 9px; color: #f59e0b; }

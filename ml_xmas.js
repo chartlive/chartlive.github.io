@@ -124,9 +124,12 @@
   var SERVER_NOTICE_RIBBON = { emoji: '🔧', text: '이용자 증가로 실시간 서버 업그레이드 중 · 잠시 불안정할 수 있어요' };   /* v4.12.66 · 교체→업그레이드 */
   function ribbonContent(ms) {
     /* v4.12.66c · EN 모드는 리본 문구를 직접 영문으로 (기계 치환이 '이용자 증가로 … unstable할' 로 섞이던 것 방지) */
+    /* v4.12.77 · P1-6 — EN 은 390px 한 줄에 들어가게 짧게, ZH/JA 는 한국어 대신 각 언어 문구로 */
     var lg = 'ko';
     try { lg = localStorage.getItem('ml.lang') || 'ko'; } catch (_) {}
-    if (lg === 'en') return { emoji: '🔧', text: 'Live server upgrade for growing traffic · may be briefly unstable' };
+    if (lg === 'en') return { emoji: '🔧', text: 'Live server upgrade · may be briefly unstable' };
+    if (lg === 'zh') return { emoji: '🔧', text: '正在升级实时服务器 · 可能短暂不稳定' };
+    if (lg === 'ja') return { emoji: '🔧', text: 'リアルタイムサーバーをアップグレード中 · しばらく不安定な場合があります' };
     return SERVER_NOTICE_RIBBON;
   }
 

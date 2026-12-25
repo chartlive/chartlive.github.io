@@ -541,7 +541,7 @@
 
     var r = buildFields();
     var cur = el('span', 'mlnk-cur');
-    cur.appendChild(document.createTextNode('현재 '));
+    cur.appendChild(document.createTextNode('현재 닉네임 '));
     cur.appendChild(r.curB);
     head.appendChild(cur);
 
