@@ -27245,6 +27245,9 @@ function mlHelpOpen(id, from) {
       </div>`;
     } catch (_) {}
   }
+  /* v4.12.73 · ovref 상세 기준은 팝업 맨 위(첫 섹션 다음)에 배치 — 눌렀을 때 바로 보이게 */
+  const srcTop = (id === 'ovref') ? srcHtml : '';
+  const srcBot = (id === 'ovref') ? '' : srcHtml;
   body.innerHTML = `
       ${(() => {
         const wm = HELP_WHY[id];
@@ -27252,10 +27255,11 @@ function mlHelpOpen(id, from) {
         const hui = HELP_UI2[l] || HELP_UI2.ko;
         return whyTxt ? `<div class="mlhelp-sec mlhelp-one"><span class="mlhelp-k">${escHtml(hui.k1)}</span><p>${escHtml(whyTxt)}</p></div>` : '';
       })()}
+      ${srcTop}
       <div class="mlhelp-sec mlhelp-one"><span class="mlhelp-k">${escHtml(d.k1 || ui.one)}</span><p>${escHtml(d.one || '')}</p></div>
       <div class="mlhelp-sec mlhelp-dir"><span class="mlhelp-k">${escHtml(d.k2 || ui.dir)}</span><p>${escHtml(d.dir || '')}</p></div>
       <div class="mlhelp-sec mlhelp-tip"><span class="mlhelp-k">${escHtml(d.k3 || ui.tip)}</span><p>${escHtml(d.tip || '')}</p></div>
-      ${srcHtml}
+      ${srcBot}
       <div class="mlhelp-glo"><button type="button" id="mlHelpGlo">📖 용어 사전 보기</button></div>`;
   if (ok) ok.textContent = ui.close;
   if (x) x.setAttribute('aria-label', ui.close);

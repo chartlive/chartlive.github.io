@@ -418,7 +418,7 @@ async def main():
         await pg.evaluate("()=>{const b=document.querySelector('#tabbar [data-nav=\"home\"]'); if(b)b.click();}")
         await pg.wait_for_timeout(1500)
         lag = await pg.evaluate("""()=>{const vis=e=>e.offsetParent!==null; const badge=[...document.querySelectorAll('.trbadge.lag, .d-lag, .ov-lag, [data-hlag]')].filter(e=>vis(e) && !e.hidden && /분 지연/.test(e.innerText||'')).map(e=>e.innerText.trim().slice(0,30));
-            const leaves=[]; document.querySelectorAll('body *').forEach(e=>{ if(e.children.length===0 && vis(e)){ const t=(e.textContent||'').trim(); if(/^⏱\s*\d+분 지연$/.test(t)) leaves.push(t); } });
+            const leaves=[]; document.querySelectorAll('body *').forEach(e=>{ if(e.children.length===0 && vis(e)){ const t=(e.textContent||'').trim(); if(/^⏱\\s*\\d+분 지연$/.test(t)) leaves.push(t); } });
             return [...new Set([...badge, ...leaves])].slice(0,10);}""")
         ck("[E2] 신규 '지연' 배지 0 (휴장일 — 표시 중인 N분 지연 배지 없음)", len(lag) == 0, lag)
         ck("[E3] pageerror 0 · 자사 4xx 0", len(pe) == 0 and len(bad) == 0, {'errs': pe[:3], 'bad': bad[:4]})
