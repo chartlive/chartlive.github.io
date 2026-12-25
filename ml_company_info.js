@@ -29,8 +29,8 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (root) {
   'use strict';
 
-  var VERSION = '1.0.2';   /* v4.12.65 · 조 금액 천 단위 콤마(1,075.0조) */
-  var CACHE_PREFIX = 'ml_company_v1:';
+  var VERSION = '1.0.3';   /* v4.12.75 · 🩺 재무 건강검진 4칸(영업이익률·ROE·부채비율·유보율) + 표에 부채비율·유보율 행 추가 */   /* v4.12.65 · 조 금액 천 단위 콤마(1,075.0조) */
+  var CACHE_PREFIX = 'ml_company_v2:';   /* v4.12.75 · health 필드 추가로 구 캐시 폐기 */
   var CFG = { proxyBase: 'https://chartlive-proxy.chartlive.workers.dev/company', ttlMs: 6 * 3600 * 1000 };
   var DOC = (typeof document !== 'undefined') ? document : null;
   var FONT = '"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
@@ -172,7 +172,7 @@
       }).filter(function (r) { return r.title; });
     }
     var hasFinance = !!(annual && annual.rows.length) || !!(quarter && quarter.rows.length);
-    return {
+    var krModel = {
       market: 'kr', code: String(code), name: String(name), currency: 'KRW', unit: '억원',
       summaryLines: summaryLines, summarySource: summarySource,
       industry: (m.map.industryGroupKor && m.map.industryGroupKor.v) || '', employees: null, website: '', hq: '',
@@ -182,6 +182,8 @@
       description: integ && integ.description ? stripHtml(integ.description).trim() : '',
       sourceTxt: '네이버 금융 · KRX', fetchedAt: isNum(bundle.fetchedAt) ? bundle.fetchedAt : Date.now()
     };
+    krModel.health = buildHealth(krModel);   /* v4.12.75 · 🩺 재무 건강검진 4칸 */
+    return krModel;
   }
 
   /* US */
@@ -214,7 +216,7 @@
     }
     var industry = (overview && overview.industry && overview.industry.industryGroupKor) || (m.map.industryGroupKor && m.map.industryGroupKor.v) || '';
     var hasFinance = !!(annual && annual.rows.length) || !!(quarter && quarter.rows.length);
-    return {
+    var usModel = {
       market: 'us', code: String(code), name: String(name), currency: 'USD', unit: 'USD 백만',
       summaryLines: summaryLines, summarySource: summarySource,
       industry: industry,
@@ -224,6 +226,68 @@
       annual: annual, quarter: quarter, hasFinance: hasFinance, description: '',
       sourceTxt: '네이버 금융 · US', fetchedAt: isNum(bundle.fetchedAt) ? bundle.fetchedAt : Date.now()
     };
+    usModel.health = buildHealth(usModel);   /* v4.12.75 · 🩺 재무 건강검진 (미장은 원천에 있는 지표로) */
+    return usModel;
+  }
+
+  /* ───────────────────────── 🩺 재무 건강검진 (v4.12.75) ─────────────────────────
+     원천(네이버 금융 재무제표 rowList)에 이미 있는 영업이익률·ROE·부채비율·유보율을 최근 확정 분기(없으면 연간)에서 뽑는다.
+     미장은 원천에 ROE·부채비율·유보율이 없어 있는 지표(EBIT 마진·ROA·순이익률·PBR)로 정직하게 대체한다. 절대 지어내지 않는다. */
+  function latestActualCol(fin) {
+    if (!fin || !fin.cols) return null;
+    var last = null;
+    for (var i = 0; i < fin.cols.length; i++) if (!fin.cols[i].isEst) last = fin.cols[i];
+    return last;
+  }
+  function rowIn(fin, title) {
+    if (!fin || !fin.rows) return null;
+    for (var i = 0; i < fin.rows.length; i++) if (fin.rows[i].title === title) return fin.rows[i];
+    return null;
+  }
+  function cellOf(row, col) {
+    if (!row || !col) return NaN;
+    var c = row.cells && row.cells[col.key];
+    return c && isNum(c.value) ? c.value : NaN;
+  }
+  function healthRatioTxt(title, v) {
+    if (!isNum(v)) return '–';
+    if (title === '유보율') return v.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%';
+    return v.toFixed(2) + '%';
+  }
+  function buildHealth(model) {
+    if (!model) return [];
+    var market = model.market || 'kr';
+    var q = model.quarter || null, a = model.annual || null;
+    var out = [];
+    function pickRatio(title) {
+      var res = { v: NaN, date: '', kind: '' };
+      if (q) { var cq = latestActualCol(q); var vq = cellOf(rowIn(q, title), cq); if (isNum(vq)) { res.v = vq; res.date = String(cq.title || ''); res.kind = '분기'; return res; } }
+      if (a) { var ca = latestActualCol(a); var va = cellOf(rowIn(a, title), ca); if (isNum(va)) { res.v = va; res.date = String(ca.title || ''); res.kind = '연간'; return res; } }
+      return res;
+    }
+    if (market === 'us') {
+      var cqU = q ? latestActualCol(q) : null;
+      var finU = (q && cqU) ? q : a;
+      var cU = (q && cqU) ? cqU : (a ? latestActualCol(a) : null);
+      var dtU = cU ? String(cU.title || '') : '';
+      var revU = cellOf(rowIn(finU, '매출액'), cU);
+      var opU = cellOf(rowIn(finU, '영업이익'), cU); if (!isNum(opU)) opU = cellOf(rowIn(finU, 'EBIT'), cU);
+      var netU = cellOf(rowIn(finU, '당기순이익'), cU);
+      var roeU = cellOf(rowIn(finU, 'ROE'), cU);
+      var roaU = cellOf(rowIn(finU, 'ROA'), cU);
+      if (isNum(revU) && revU > 0 && isNum(opU)) { var mu = opU / revU * 100; out.push({ key: 'opm', label: '영업이익률(EBIT)', txt: mu.toFixed(2) + '%', value: mu, sub: (dtU ? dtU + ' · ' : '') + 'EBIT ÷ 매출액' }); }
+      if (isNum(roeU)) out.push({ key: 'roe', label: 'ROE', txt: roeU.toFixed(2) + '%', value: roeU, sub: (dtU ? dtU + ' · ' : '') + '순이익 ÷ 자기자본' });
+      else if (isNum(roaU)) out.push({ key: 'roa', label: 'ROA', txt: roaU.toFixed(2) + '%', value: roaU, sub: (dtU ? dtU + ' · ' : '') + '순이익 ÷ 총자산' });
+      if (isNum(revU) && revU > 0 && isNum(netU)) { var nmU = netU / revU * 100; out.push({ key: 'npm', label: '순이익률', txt: nmU.toFixed(2) + '%', value: nmU, sub: (dtU ? dtU + ' · ' : '') + '당기순이익 ÷ 매출액' }); }
+      var pbrV = model.metricMap && model.metricMap.pbr ? num(model.metricMap.pbr.v) : NaN;
+      if (isNum(pbrV)) out.push({ key: 'pbr', label: 'PBR', txt: pbrV.toFixed(2) + '배', value: pbrV, sub: '현재가 기준 · 주가 ÷ 순자산' });
+      return out;
+    }
+    [['opm', '영업이익률', '영업이익 ÷ 매출액'], ['roe', 'ROE', '순이익 ÷ 자기자본'], ['debt', '부채비율', '부채 ÷ 자기자본'], ['reserve', '유보율', '이익유보금 ÷ 자본금']].forEach(function (t) {
+      var p = pickRatio(t[1]);
+      out.push({ key: t[0], label: t[1], txt: healthRatioTxt(t[1], p.v), value: p.v, sub: p.date ? (p.date + ' ' + p.kind + ' · ' + t[2]) : '자료 없음' });
+    });
+    return out;
   }
 
   function buildModel(bundle, meta) {
@@ -259,12 +323,13 @@
     if (kind === 'perShare') return market === 'us' ? '$' + cell.value.toLocaleString('en-US', { maximumFractionDigits: 2 }) : Math.round(cell.value).toLocaleString('en-US') + '원';
     var v = cell.value;
     if (row.title === 'PER' || row.title === 'PBR') return v.toFixed(2) + '배';
-    return v.toFixed(1) + '%';
+    /* v4.12.75 · 유보율(65,323.5%)처럼 큰 % 에도 천 단위 콤마 */
+    return v.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%';
   }
   function fmtMetricNum(v) { return isNum(v) ? v.toLocaleString('ko-KR', { maximumFractionDigits: 2 }) : ''; }
 
-  /* 표시할 핵심 행 */
-  var CORE_ROWS = ['매출액', '영업이익', '당기순이익', '영업이익률', 'ROE', 'EPS', 'EBITDA', 'PBR', 'PER'];
+  /* 표시할 핵심 행 — v4.12.75 · 부채비율·유보율 추가 (네이버 금융 원천 rowList 에 이미 있는 값) */
+  var CORE_ROWS = ['매출액', '영업이익', '당기순이익', '영업이익률', 'ROE', '부채비율', '유보율', 'EPS', 'EBITDA', 'PBR', 'PER'];
 
   /* ───────────────────────── 스타일 ───────────────────────── */
   var CSS = [
@@ -284,6 +349,12 @@
     '.mlci-chip em{display:block;font-style:normal;font-size:10.5px;font-weight:700;color:var(--tx-3,#7b8799)}',
     '.mlci-chip b{display:block;margin-top:2px;font-size:13.5px;font-weight:850;letter-spacing:-.25px;color:var(--tx,#eef2f9)}',
     '.mlci-chip small{display:block;font-size:10px;color:var(--tx-3,#7b8799);font-weight:600;margin-top:1px}',
+    '.mlci-health{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:2px}',
+    '.mlci-hcell{padding:8px 9px;border-radius:11px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06)}',
+    '.mlci-hcell em{display:block;font-style:normal;font-size:10.5px;font-weight:700;color:var(--tx-3,#7b8799)}',
+    '.mlci-hcell b{display:block;font-size:15px;font-weight:850;margin-top:1px;letter-spacing:-.2px}',
+    '.mlci-hcell small{display:block;font-size:9.5px;color:var(--tx-3,#7b8799);font-weight:600;margin-top:1px;line-height:1.35}',
+    '.mlci-hcell.neg b{color:var(--down,#2f7cf6)}',
     '.mlci-cons{margin-top:10px;padding:10px 12px;border-radius:12px;border:1px solid rgba(240,185,11,.30);background:rgba(240,185,11,.08)}',
     '.mlci-cons-k{font-size:11px;font-weight:800;color:#ffe7b0}',
     '.mlci-cons-v{margin-top:3px;font-size:16px;font-weight:900;color:#ffe7b0}',
@@ -416,6 +487,19 @@
   }
 
   /* ───────────────────────── 렌더 ───────────────────────── */
+  /* v4.12.75 · 🩺 재무 건강검진 4칸 — 영업이익률 · ROE · 부채비율 · 유보율 (미장은 원천에 있는 지표로 대체) */
+  function renderHealthHtml(model) {
+    var hs = (model && model.health) || [];
+    if (!hs.length) return '';
+    var html = '<section class="mlci-sec" data-mlci-healthsec="1">' +
+      '<div class="mlci-h"><b>🩺</b> 재무 건강검진 <small>최근 확정 실적 기준 · 참고 지표</small></div>' +
+      '<div class="mlci-health">' + hs.map(function (h) {
+        return '<div class="mlci-hcell' + (isNum(h.value) && h.value < 0 ? ' neg' : '') + '" data-mlci-health="' + esc(h.key) + '"><em>' + esc(h.label) + '</em><b>' + esc(h.txt) + '</b><small>' + esc(h.sub || '') + '</small></div>';
+      }).join('') + '</div>' +
+      '<p class="mlci-note">영업이익률 = 영업이익 ÷ 매출액 · ROE = 자기자본이익률 · 부채비율 = 부채 ÷ 자기자본 · 유보율 = 이익유보금 ÷ 자본금' +
+      (model.market === 'us' ? ' · 미장은 원천에 없는 ROE·부채비율·유보율 대신 있는 지표(ROA·순이익률·PBR)로 표시했어요' : '') + '</p></section>';
+    return html;
+  }
   function coreRowsOf(fin) {
     if (!fin) return [];
     var out = [];
@@ -487,6 +571,9 @@
       html += '<div class="mlci-meta"><span>동일업종: ' + esc(m.peers.slice(0, 4).join(', ')) + '</span></div>';
     }
     html += '</section>';
+
+    /* ①-2 🩺 재무 건강검진 (v4.12.75) */
+    html += renderHealthHtml(m);
 
     /* ② 재무제표 */
     html += '<section class="mlci-sec" data-mlci-fin="1">';
@@ -672,9 +759,10 @@
     formatCell: fmtCell,
     fmtBig: fmtBig,
     stampKst: stampKst,
+    buildHealth: buildHealth,
     _test: {
       num: num, stripHtml: stripHtml, shortPeriodTitle: shortPeriodTitle, rowKind: rowKind,
-      fmtBig: fmtBig, fmtCell: fmtCell, CORE_ROWS: CORE_ROWS, marketCodeOf: marketCodeOf
+      fmtBig: fmtBig, fmtCell: fmtCell, CORE_ROWS: CORE_ROWS, marketCodeOf: marketCodeOf, buildHealth: buildHealth
     }
   };
   return api;
