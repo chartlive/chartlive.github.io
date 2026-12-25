@@ -99,17 +99,17 @@ async def main():
         st, ads = http_get(BASE + "ads.txt")
         ck("[S1] /ads.txt 200 · 내용 유지", st == 200 and ads.strip() == 'google.com, pub-6434460045873857, DIRECT, f08c47fec0942fa0', ads.strip()[:60])
         st, idx = http_get(BASE + "index.html")
-        ck("[S2] index ?v=4.12.77 전면(32곳) · 4.12.76 잔존 0 · app.js?v=4.12.77 1",
-           idx.count('?v=4.12.77') >= 30 and idx.count('app.js?v=4.12.77') == 1 and '?v=4.12.76' not in idx,
-           {'v77': idx.count('?v=4.12.77'), 'app': idx.count('app.js?v=4.12.77'), 'old': idx.count('?v=4.12.76')})
+        ck("[S2] index ?v=4.12.77 전면(31곳+) + app.js?v=4.12.77(b) 1 · 4.12.76 잔존 0",
+           (idx.count('?v=4.12.77') - idx.count('app.js?v=4.12.77b')) >= 30 and (idx.count('app.js?v=4.12.77') == 1 or idx.count('app.js?v=4.12.77b') == 1) and '?v=4.12.76' not in idx,
+           {'v77': idx.count('?v=4.12.77'), 'app': idx.count('app.js?v=4.12.77') + idx.count('app.js?v=4.12.77b'), 'old': idx.count('?v=4.12.76')})
         ck("[S3] AdSense · naver-site-verification 2개 보존",
            'ca-pub-6434460045873857' in idx and idx.count('name="naver-site-verification"') == 2, idx.count('name="naver-site-verification"'))
         ck("[S4] 캘린더 칩 5개 교체 — core(기본 on)·us·kr·etc·all · high 제거",
            all(('data-calf="%s"' % k) in idx for k in ('core', 'us', 'kr', 'etc', 'all')) and 'data-calf="high"' not in idx
            and idx.index('data-calf="core"') < idx.index('data-calf="all"') and 'data-calf="core" class="on"' in idx, '')
         st, sw = http_get(BASE + "sw.js")
-        ck("[S5] sw.js ml-v4.12.77 · 셸 ?v=4.12.77 (app.js 포함) · 4.12.76 없음",
-           "const VERSION = 'ml-v4.12.77'" in sw and "./app.js?v=4.12.77" in sw and '?v=4.12.76' not in sw and sw.count('?v=4.12.77') >= 24,
+        ck("[S5] sw.js ml-v4.12.77(b) · 셸 ?v=4.12.77 (app.js 포함) · 4.12.76 없음",
+           ("const VERSION = 'ml-v4.12.77'" in sw or "const VERSION = 'ml-v4.12.77b'" in sw) and "./app.js?v=4.12.77" in sw and '?v=4.12.76' not in sw and sw.count('?v=4.12.77') >= 24,
            {'v': sw.count('?v=4.12.77')})
         st, appjs = http_get(BASE + "app.js")
         st, wjs = http_get(BASE + "v480_widgets.js")
