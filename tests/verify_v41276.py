@@ -74,15 +74,15 @@ async def main():
         st, ads = http_get(BASE + "ads.txt")
         ck("[S1] /ads.txt 200 · 내용 유지", st == 200 and ads.strip() == 'google.com, pub-6434460045873857, DIRECT, f08c47fec0942fa0', ads.strip()[:60])
         st, idx = http_get(BASE + "index.html")
-        ck("[S2] index ?v=4.12.76 (이전 4.12.75b 0) · statusBar 가 #tabs 위",
-           idx.count('?v=4.12.76') >= 28 and '?v=4.12.75' not in idx and idx.index('id="statusBar"') < idx.index('id="tabs"'),
-           {'v76': idx.count('?v=4.12.76'), 'v75': idx.count('?v=4.12.75')})
+        ck("[S2] index ?v=4.12.76 (app.js 만 4.12.76b 캐시 회피) · 이전 4.12.75b 0 · statusBar 가 #tabs 위",
+           idx.count('?v=4.12.76') >= 28 and idx.count('app.js?v=4.12.76b') == 1 and '?v=4.12.75' not in idx and idx.index('id="statusBar"') < idx.index('id="tabs"'),
+           {'v76': idx.count('?v=4.12.76'), 'v76b': idx.count('?v=4.12.76b'), 'v75': idx.count('?v=4.12.75')})
         ck("[S3] AdSense · naver-site-verification 2개 보존",
            'ca-pub-6434460045873857' in idx and idx.count('name="naver-site-verification"') == 2, idx.count('name="naver-site-verification"'))
         ck("[S4] 상태바 A안 마크업 — #sbPill · #sbStatusTx · #sbNight · .sb-a · .sb-chip 제거",
            all(k in idx for k in ('id="sbPill"', 'id="sbStatusTx"', 'id="sbNight"', 'class="statusbar sb-b sb-a"')) and 'sb-chip' not in idx)
         st, sw = http_get(BASE + "sw.js")
-        ck("[S5] sw.js ml-v4.12.76 · 셸 ?v=4.12.76", "const VERSION = 'ml-v4.12.76'" in sw and sw.count('?v=4.12.76') >= 20, sw.count('?v=4.12.76'))
+        ck("[S5] sw.js ml-v4.12.76b · 셸 ?v=4.12.76(+app.js 4.12.76b)", "const VERSION = 'ml-v4.12.76b'" in sw and sw.count('?v=4.12.76') >= 20 and "./app.js?v=4.12.76b" in sw, {'v': sw.count('?v=4.12.76'), 'appb': sw.count('app.js?v=4.12.76b')})
         st, appjs = http_get(BASE + "app.js")
         st, wjs = http_get(BASE + "v480_widgets.js")
         st, css = http_get(BASE + "styles.css")
@@ -117,7 +117,7 @@ async def main():
         pe, bad = [], []
         pg.on("pageerror", lambda e: pe.append(str(e)[:300]))
         pg.on("response", lambda x: bad.append((x.status, x.url[:140])) if x.status >= 400 and (x.url.startswith(BASE.rstrip('/')) or x.url.startswith(WORKER)) else None)
-        await pg.goto(BASE + "?qa=v41276m", wait_until="domcontentloaded", timeout=90000)
+        await pg.goto(BASE + "?qa=v41276m-" + str(int(time.time())), wait_until="domcontentloaded", timeout=90000)
         await wait_for(pg, "()=>!!(window.state && state.nav==='home' && document.getElementById('sbPill'))", 35)
         await wait_for(pg, "()=>{const c=document.querySelectorAll('.sb-ovc .sb-ovp'); return c.length>=6 && !!document.querySelector('#wxChip:not([hidden])');}", 25)
         await pg.wait_for_timeout(1200)
@@ -314,7 +314,7 @@ async def main():
         pg2 = await ctx2.new_page()
         pe2 = []
         pg2.on("pageerror", lambda e: pe2.append(str(e)[:300]))
-        await pg2.goto(BASE + "?qa=v41276pc", wait_until="domcontentloaded", timeout=90000)
+        await pg2.goto(BASE + "?qa=v41276pc-" + str(int(time.time())), wait_until="domcontentloaded", timeout=90000)
         await wait_for(pg2, "()=>!!(window.state && state.nav==='home' && document.getElementById('sbPill'))", 35)
         await pg2.wait_for_timeout(2500)
         pcsb = await pg2.evaluate("()=>{const s=document.getElementById('statusBar'); return {sw:s.scrollWidth, cw:s.clientWidth, txt:s.innerText.replace(/\\s+/g,' ').trim()};}")
