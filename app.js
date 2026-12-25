@@ -16919,7 +16919,7 @@ function trLatest(key) {
       return { intra: 1, label: `${hm.slice(0, 2)}:${hm.slice(2, 4)}`, d: last.d, p: p.p, f: p.f, o: p.o };
     }
     /* v4.12.72 · 소라 P1-3 — 휴장·주말에는 '오늘' 행이 없다 → 직전 거래일 확정치로 표기 */
-    return { label: homeT('오늘'), d: last.d, p: last.p, f: last.f, o: last.o, prevDay: 1 };
+    return { label: homeT('직전 거래일'), d: last.d, p: last.p, f: last.f, o: last.o, prevDay: 1 };
   }
   const g = trAgg(rows, MKT_TREND.view);
   const t = g[g.length - 1];
@@ -17489,7 +17489,8 @@ function futIntraNorm(intra) {
 function futGroups(rows) {
   if (FUT_VIEW.view === 'today') {
     const t = (rows || [])[0];
-    return t ? [{ label: homeT('오늘'), d: t.d, p: t.p, f: t.f, o: t.o, n: 1 }] : [];
+    const isPrev = !!(t && t.d && String(t.d).slice(0, 8) !== kstToday());
+    return t ? [{ label: isPrev ? homeT('직전 거래일') : homeT('오늘'), d: t.d, p: t.p, f: t.f, o: t.o, n: 1 }] : [];
   }
   return trAgg(rows, FUT_VIEW.view);
 }
@@ -17951,7 +17952,8 @@ window.addEventListener('resize', () => {
 function stkGroups(rows) {
   if (STK_VIEW.view === 'today') {
     const t = (rows || [])[0];
-    return t ? [Object.assign({}, t, { label: homeT('오늘'), n: 1 })] : [];
+    const isPrev = !!(t && t.d && String(t.d).slice(0, 8) !== kstToday());
+    return t ? [Object.assign({}, t, { label: isPrev ? homeT('직전 거래일') : homeT('오늘'), n: 1 })] : [];
   }
   return trAgg(rows, STK_VIEW.view);
 }
@@ -17969,15 +17971,16 @@ function stockTrendHtml(rows) {
     + (isNum(last.r) ? `<span class="trchip">${T('외인 보유')} <b>${last.r.toFixed(2)}%</b></span>` : '')
     + (pair ? `<span class="trchip pair ${pair.dir}">${pair.dir === 'buy' ? '🤝 ' + T('쌍끌이 순매수') : '⚠ ' + T('쌍끌이 순매도')} <b>${pair.n}${T('일')}</b></span>` : '');
   const groups = stkGroups(rows);
+  const stkPrevD0 = (STK_VIEW.view === 'today' && last.d && String(last.d).slice(0, 8) !== today) ? String(last.d).slice(0, 8) : '';
   const showMode = STK_VIEW.view !== 'today';
   const lastG = groups.length ? groups[groups.length - 1] : null;
   const MODES = [['cum', '누적 추세'], ['bar', '일별 막대'], ['amt', '금액(억)'], ['avg', '평단']];
   const tabs = `<div class="trsel">${TR_VIEWS.map(([k, label]) =>
-    `<button type="button" class="trtb ${STK_VIEW.view === k ? 'on' : ''}" data-stv="${k}">${T(label)}</button>`).join('')}</div>`
+    `<button type="button" class="trtb ${STK_VIEW.view === k ? 'on' : ''}" data-stv="${k}">${T(k === 'today' && stkPrevD0 ? '직전 거래일' : label)}</button>`).join('')}</div>`
     + (showMode ? `<div class="trsel trsel-2">${MODES.map(([k, label]) =>
       `<button type="button" class="trtb ${STK_VIEW.mode === k ? 'on' : ''}" data-stm="${k}">${T(label)}</button>`).join('')}</div>` : '');
   const modeNow = STK_VIEW.view === 'today' ? 'bar' : STK_VIEW.mode;
-  const head = `<div class="trsec-h"><b>📊 ${T('투자자별 매매동향')}</b>${bad}<span>${STK_VIEW.view === 'today' ? T('오늘') : STK_VIEW.view === 'day' ? T('최근 10거래일') : STK_VIEW.view === 'week' ? T('최근 8주') : T('최근 6개월')} · ${T('주')}·${T('억원')}</span></div>`;
+  const head = `<div class="trsec-h"><b>📊 ${T('투자자별 매매동향')}</b>${bad}<span>${STK_VIEW.view === 'today' ? (stkPrevD0 ? T('직전 거래일') + '(' + trMMSL(stkPrevD0) + ')' : T('오늘')) : STK_VIEW.view === 'day' ? T('최근 10거래일') : STK_VIEW.view === 'week' ? T('최근 8주') : T('최근 6개월')} · ${T('주')}·${T('억원')}</span></div>`;
   const cell = (v, a) => `<span class="tv">${trQty(v)}</span>${isNum(a) ? `<i class="ta">${trEok(a)}</i>` : ''}`;
   const table = STK_VIEW.view === 'day' ? `<table class="trtab">
         <colgroup><col style="width:20%" /><col style="width:16%" /><col style="width:16%" /><col style="width:17%" /><col style="width:16%" /><col style="width:15%" /></colgroup>
@@ -18002,9 +18005,9 @@ function stockTrendHtml(rows) {
   const qNow = (CH.item && state.quotes[CH.item.id]) || {};
   const curPrice = isNum(qNow.p) ? qNow.p : (isNum(last.c) ? last.c : NaN);
   const avgHtml = stkAvgTableHtml(rows, groups, curPrice);
-  const legend = modeNow === 'amt' ? trLegendHtml(`${T('억원')} · ${stkRangeLabel()}`)
+  const legend = modeNow === 'amt' ? trLegendHtml(`${T('억원')} · ${stkRangeLabel(stkPrevD0)}`)
     : modeNow === 'avg' ? trLegendHtml(`${T('누적 매수 평단')} · ${T('점선')} ${T('현재가')}`)
-    : trLegendHtml(`${T('주')} · ${stkRangeLabel()}`);
+    : trLegendHtml(`${T('주')} · ${stkRangeLabel(stkPrevD0)}`);
   const foot = modeNow === 'avg' ? `<span>${T('누적 매수대금 ÷ 누적 매수수량')}</span><span>${T('누르면 값')}</span>` : `<span>${T('0선 위 + · 아래 −')}</span><span>${T('누르면 값')}</span>`;
   return `<section class="trsec" id="dTrendSec">
       ${head}${tabs}
@@ -18012,7 +18015,7 @@ function stockTrendHtml(rows) {
       <div class="trsum">${chips}</div>
       <div class="trchart">
         ${legend}
-        ${trViewBanner({ view: STK_VIEW.view, stock: 1, intra: 0, mode: modeNow })}
+        ${trViewBanner({ view: STK_VIEW.view, stock: 1, intra: 0, mode: modeNow, prevDay: !!stkPrevD0, prevD: stkPrevD0 })}
         <canvas id="dTrendCv" aria-label="${T('투자자별 순매수 그래프')}"></canvas>
         <div class="trtip" id="dTrendTip" hidden></div>
         <div class="trleg-foot">${foot}</div>
@@ -18024,9 +18027,9 @@ function stockTrendHtml(rows) {
 }
 
 /* 종목 상세 보기 라벨·기준일 */
-function stkRangeLabel() {
+function stkRangeLabel(prevD) {
   const T = AI_TXT, v = STK_VIEW.view;
-  if (v === 'today') return T('오늘');
+  if (v === 'today') return prevD ? T('직전 거래일') : T('오늘');
   if (v === 'day') return T('최근 10거래일');
   if (v === 'week') return T('최근 8주');
   return T('최근 6개월');
@@ -18035,7 +18038,7 @@ function stkBigCaption(g) {
   const T = AI_TXT;
   if (!g) return '';
   const v = STK_VIEW.view;
-  if (v === 'today') return `${T('오늘')} ${T('하루')}`;
+  if (v === 'today') return (g.d && String(g.d).slice(0, 8) !== kstToday()) ? `${T('직전 거래일')}(${trMMSL(g.d)}) ${T('확정치')}` : `${T('오늘')} ${T('하루')}`;
   const wd = g.d ? trWd(g.d) : '';
   if (v === 'day') {
     const prov = String(g.d || '').slice(0, 8) === kstToday() && (MKT_TREND.phase === 'open' || MKT_TREND.phase === 'pre');
