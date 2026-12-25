@@ -32,6 +32,7 @@ PFX = "" if LOCAL else "v41274_"
 RES = []
 PORT = 8991 if LOCAL else 0
 OLD_NEWS_H = 2450   # v4.12.72 뉴스 캡처(1050×2450) 실측
+QV = '4.12.74c'       # 자산 쿼리 버전 (CDN 캐시 키 = URL)
 
 
 def ck(name, ok, info=''):
@@ -140,12 +141,12 @@ async def main():
         r = await req.get(BASE + "ads.txt"); ads = (await r.text()).strip()
         ck("[S1] /ads.txt 200 · 내용 유지", r.status == 200 and ads == 'google.com, pub-6434460045873857, DIRECT, f08c47fec0942fa0', {'status': r.status, 'txt': ads[:60]})
         r = await req.get(BASE + "index.html"); idx = await r.text()
-        ck("[S2] index ?v=4.12.74b · 구버전 쿼리 0 · verLine · 설정행 라벨 · AdSense · naver 인증 2개",
-           idx.count('?v=4.12.74b') >= 25 and '?v=4.12.73' not in idx and '?v=4.12.74&' not in idx and 'id="verLine">v4.12.74' in idx and '(v4.12.74)</span>' in idx
+        ck("[S2] index ?v=4.12.74c · 구버전 쿼리 0 · verLine v4.12.74 · 설정행 라벨 · AdSense · naver 인증 2개",
+           idx.count('?v=' + QV) >= 25 and '?v=4.12.73' not in idx and '?v=4.12.74b' not in idx and '?v=4.12.74&' not in idx and 'id="verLine">v4.12.74' in idx and '(v4.12.74)</span>' in idx
            and 'ca-pub-6434460045873857' in idx and idx.count('name="naver-site-verification"') == 2,
-           {'v74b': idx.count('?v=4.12.74b'), 'v73': idx.count('v4.12.73'), 'naver': idx.count('name="naver-site-verification"')})
+           {'qv': idx.count('?v=' + QV), 'v73': idx.count('v4.12.73'), 'naver': idx.count('name="naver-site-verification"')})
         r = await req.get(BASE + "sw.js"); sw = await r.text()
-        ck("[S3] sw.js ml-v4.12.74b · 셸 ?v=4.12.74b", "const VERSION = 'ml-v4.12.74b'" in sw and sw.count('?v=4.12.74b') >= 20 and '?v=4.12.73' not in sw, {'v74b': sw.count('?v=4.12.74b')})
+        ck("[S3] sw.js ml-v4.12.74c · 셸 ?v=4.12.74c", ("const VERSION = 'ml-v" + QV + "'") in sw and sw.count('?v=' + QV) >= 20 and '?v=4.12.73' not in sw, {'qv': sw.count('?v=' + QV)})
         r = await req.get(BASE + "app.js"); appjs = await r.text()
         r = await req.get(BASE + "v480_widgets.js"); wjs = await r.text()
         r = await req.get(BASE + "v483_report.js"); rjs = await r.text()
@@ -297,7 +298,7 @@ async def main():
         # desc 1줄 요약
         hasDesc = [t for t in tops if t.get('hasDesc')]
         bad_desc = [t['desc'] for t in hasDesc if (not t.get('desc')) or t['desc'].endswith('…') is False and len(t['desc']) < 4
-                    or re.search(r'@|기자\s*=|뉴시스\s*k|후속기사|공감언론|\[.*기자\]', t.get('desc', ''))]
+                    or re.search(r'@|기자\s*=|뉴시스\s*k|후속기사|공감언론|\[.*기자\]|◀|▶|앵커', t.get('desc', ''))]
         ck("[N5] desc 1줄 요약 실노출 — 절반 이상 행에 깨끗한 요약(기자명·이메일·보일러플레이트 0)",
            meta.get('descN', 0) >= max(5, len(tops) // 2) and len(bad_desc) == 0 and meta.get('descN', 0) == len(hasDesc),
            {'descN': meta.get('descN'), 'total': meta.get('total'), 'samples': [(t['title'][:22], t['desc'][:44]) for t in hasDesc[:4]]})
