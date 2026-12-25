@@ -16702,7 +16702,9 @@ function paintHomeTrend(keepSel) {
     } else {
       /* 장중 시계열이 없으면 오늘 하루 3주체만 — 일별(10거래일) 막대와 모양부터 다르게 보여 준다 */
       const last = rows[rows.length - 1];
-      const groups = last ? [{ label: homeT('오늘'), d: last.d, p: last.p, f: last.f, o: last.o }] : [];
+      /* v4.12.72 · 휴장·주말 막대 x축 라벨도 '직전 거래일' */
+      const isPrevBar = !!(last && last.d && String(last.d).slice(0, 8) !== kstToday());
+      const groups = last ? [{ label: isPrevBar ? homeT('직전 거래일') : homeT('오늘'), d: last.d, p: last.p, f: last.f, o: last.o }] : [];
       trDrawBars(cv, groups, 116, keep, null, trBarK);
     }
   } else {
