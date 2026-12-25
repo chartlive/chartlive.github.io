@@ -3985,7 +3985,7 @@ html[lang="en"] .tabbar button.tab2 .tab2-l em{ white-space:normal; overflow:vis
 .statusbar .sb-wx .wxchip:hover{ border-color:var(--accent); color:var(--tx); }
 @media (min-width:1024px){
   .statusbar .sb-wx .wxchip .wx-c{ display:inline; }
-  .statusbar .sb-wx .wxchip .wx-u{ display:inline; }
+  .statusbar .sb-wx .wxchip .wx-u{ display:inline; margin-left:-3px; }
 }
 @media (max-width:400px){ .statusbar.sb-b{ gap:4px; } .sb-chips{ gap:3px; } .sb-chip{ padding:0 7px; font-size:10px; } .statusbar .sb-wx .wxchip{ padding:0 5px; font-size:9.5px; gap:2px; } }
 @media (max-width:360px){ .sb-chip{ font-size:9.5px; padding:0 6px; } .sb-wx .wxchip{ font-size:9.5px; padding:0 5px; } }
