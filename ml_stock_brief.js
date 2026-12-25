@@ -653,6 +653,18 @@
     return (Math.abs(v) >= 10 ? v.toFixed(0) : v.toFixed(1)) + '%';
   }
   function shortDateLbl(d) { d = String(d || ''); return d.length === 8 ? (+d.slice(4, 6)) + '.' + d.slice(6, 8) : d; }
+  /* SVG 텍스트 라벨 뒤 어두운 칩(rect) 크기 추정 — 한글 1em · 숫자/영문 0.58em · 공백 0.3em */
+  function svgTextW(txt, fs) {
+    var w = 0, s = String(txt || '');
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charCodeAt(i);
+      if (c >= 0xAC00 && c <= 0xD7A3) w += fs * 1.0;
+      else if (c === 32) w += fs * 0.3;
+      else if (c === 46 || c === 37 || c === 44) w += fs * 0.5;
+      else w += fs * 0.6;
+    }
+    return w;
+  }
   /* v4.12.75 · 📉 최근 N거래일 공매도 비중 — 넓은 줄그래프(선 + 그라데이션 채움 · Y축 % · 평균 점선 · 최고/최신 % 라벨 · X축 시작·중간·끝) */
   function shortBarsHtml(sh) {
     var rows = (sh.rows || []).slice().reverse();   /* 오래된 날 → 최신 날 왼쪽→오른쪽 */
@@ -703,8 +715,11 @@
     var avgX = avgLeft ? padL + 4 : W - padR - 2;
     var avgAnchor = avgLeft ? 'start' : 'end';
     var avgY = yAvg - 7 >= padT - 12 ? yAvg - 7 : yAvg + 15;
+    var avgW = svgTextW(avgTxt, 9.5) + 8;
+    var avgRX = avgLeft ? avgX - 4 : avgX - avgW + 4;
     var avgLine = '<line x1="' + padL + '" y1="' + yAvg.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + yAvg.toFixed(1) + '" stroke="#e8c87a" stroke-width="1.3" stroke-dasharray="5 4" opacity=".9"/>' +
-      '<text x="' + avgX.toFixed(1) + '" y="' + avgY.toFixed(1) + '" text-anchor="' + avgAnchor + '" font-size="9.5" font-weight="800" fill="#e8c87a" stroke="#0d1424" stroke-width="5" paint-order="stroke" stroke-linejoin="round">' + esc(avgTxt) + '</text>';
+      '<rect x="' + avgRX.toFixed(1) + '" y="' + (avgY - 8.5).toFixed(1) + '" width="' + avgW.toFixed(1) + '" height="12.5" rx="3.5" fill="rgba(13,20,36,.88)"/>' +
+      '<text x="' + avgX.toFixed(1) + '" y="' + avgY.toFixed(1) + '" text-anchor="' + avgAnchor + '" font-size="9.5" font-weight="800" fill="#e8c87a">' + esc(avgTxt) + '</text>';
     /* X축: 시작 · 중간 · 끝 */
     var midI = Math.floor((n - 1) / 2);
     var xl = '<text x="' + padL + '" y="' + (H - 6) + '" text-anchor="start" font-size="8.5" font-weight="700" fill="#7b8799">' + esc(shortDateLbl(rows[0].d)) + '</text>' +
@@ -712,9 +727,9 @@
       '<text x="' + (W - padR) + '" y="' + (H - 6) + '" text-anchor="end" font-size="8.5" font-weight="700" fill="#7b8799">' + esc(shortDateLbl(rows[lastI].d)) + '</text>';
     var svg = '<svg class="mlbr-line" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="최근 ' + n + '거래일 공매도 비중 선그래프 (단위: %)">' +
       '<defs><linearGradient id="mlbrShGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b9dff" stop-opacity=".36"/><stop offset="1" stop-color="#5b9dff" stop-opacity="0"/></linearGradient></defs>' +
-      grid + '<path d="' + areaD + '" fill="url(#mlbrShGrad)"/>' + avgLine +
+      grid + '<path d="' + areaD + '" fill="url(#mlbrShGrad)"/>' +
       '<polyline points="' + pts + '" fill="none" stroke="#5b9dff" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>' +
-      dots + hiLabel + lastLabel + xl + '</svg>';
+      dots + avgLine + hiLabel + lastLabel + xl + '</svg>';   /* v4.12.75 · 평균 라벨은 선·점 위에 그려 줄이 글자를 지나지 않게 */
     return '<div class="mlbr-chart" data-mlbr-shortline="' + n + '">' +
       '<div class="mlbr-chart-t"><span>최근 ' + n + '거래일 공매도 비중 <b>(단위: %)</b></span><small>' + esc(shortDateLbl(rows[lastI].d)) + ' 기준</small></div>' + svg + '</div>';
   }

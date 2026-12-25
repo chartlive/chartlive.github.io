@@ -28,7 +28,7 @@ OUT = SCR if LOCAL else DL
 PFX = "" if LOCAL else "v41275_"
 RES = []
 PORT = 8991 if LOCAL else 0
-QV = '4.12.75'
+QV = '4.12.75b'
 WORKER = "https://chartlive-proxy.chartlive.workers.dev"
 
 
@@ -168,12 +168,12 @@ async def main():
         r = await req.get(BASE + "ads.txt"); ads = (await r.text()).strip()
         ck("[S1] /ads.txt 200 · 내용 유지", r.status == 200 and ads == 'google.com, pub-6434460045873857, DIRECT, f08c47fec0942fa0', {'status': r.status, 'txt': ads[:60]})
         r = await req.get(BASE + "index.html" + PD); idx = await r.text()
-        ck("[S2] index ?v=4.12.75 · 구버전 쿼리 0 · verLine v4.12.75 · AdSense · naver 인증 2개",
-           idx.count('?v=' + QV) >= 25 and '?v=4.12.74' not in idx and 'id="verLine">v4.12.75' in idx and '(v4.12.75)</span>' in idx
+        ck("[S2] index ?v=4.12.75b · 구버전 쿼리 0 · verLine v4.12.75 · AdSense · naver 인증 2개",
+           idx.count('?v=' + QV) >= 25 and '?v=4.12.74' not in idx and '?v=4.12.75"' not in idx and 'id="verLine">v4.12.75' in idx and '(v4.12.75)</span>' in idx
            and 'ca-pub-6434460045873857' in idx and idx.count('name="naver-site-verification"') == 2,
            {'qv': idx.count('?v=' + QV), 'old': idx.count('4.12.74'), 'naver': idx.count('name="naver-site-verification"')})
         r = await req.get(BASE + "sw.js" + PD); sw = await r.text()
-        ck("[S3] sw.js ml-v4.12.75 · 셸 ?v=4.12.75", ("const VERSION = 'ml-v" + QV + "'") in sw and sw.count('?v=' + QV) >= 20 and '4.12.74' not in sw, {'qv': sw.count('?v=' + QV)})
+        ck("[S3] sw.js ml-v4.12.75b · 셸 ?v=4.12.75b", ("const VERSION = 'ml-v" + QV + "'") in sw and sw.count('?v=' + QV) >= 20 and '4.12.74' not in sw, {'qv': sw.count('?v=' + QV)})
         r = await req.get(BASE + "app.js" + PD); appjs = await r.text()
         r = await req.get(BASE + "v480_widgets.js" + PD); wjs = await r.text()
         r = await req.get(BASE + "ml_stock_brief.js" + PD); bjs = await r.text()
