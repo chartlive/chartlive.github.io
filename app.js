@@ -6988,6 +6988,18 @@ function pricePlainHTML(it, q) {
   return `${pre}${fmt(q.p, dpOf(it, q.p))}${suf ? `<em class="sfx">${suf}</em>` : ''}`;
 }
 
+/* v4.12.71 · ⚡ 행 요소 참조 캐시 — paint 마다 행 안 querySelector 12번씩(17행×8회/초) 하던 것을 처음 한 번만 */
+function rowRefsOf(el) {
+  let r = el.__refs;
+  if (!r) {
+    r = el.__refs = {
+      px: el.querySelector('.px'), cg: el.querySelector('.chg'), ext: el.querySelector('.r-ext'), sp: el.querySelector('[data-spark]'),
+      cm: el.querySelector('.r-cm:not(.r-cap):not([data-bd])'), bd: el.querySelector('[data-bd]'), st: el.querySelector('.r-state'),
+      an: el.querySelector('.r-anom'), kb: el.querySelector('[data-krxb]'), nx: el.querySelector('[data-nxtc]'), us: el.querySelector('.r-usdt'),
+    };
+  }
+  return r;
+}
 function paint() {
   for (const id of Object.keys(rowsById)) {
     const it = itemById(id);
@@ -6999,8 +7011,9 @@ function paint() {
     const ch = changePair(it, qv);
     const prevP = shownP[id];
     for (const el of els) {
-      const px = el.querySelector('.px');
-      const cg = el.querySelector('.chg');
+      const RF = rowRefsOf(el);
+      const px = RF.px;
+      const cg = RF.cg;
       /* v4.12.71 · ⚡ paint diff 쓰기 — 값이 그대로인 행은 DOM 에 손대지 않는다(innerHTML 재파싱·스타일 재계산 0) */
       if (px) {
         const phtml = pricePlainHTML(it, qv);
@@ -7015,7 +7028,7 @@ function paint() {
         const ccl = 'chg ' + ch.cls;
         if (cg.className !== ccl) cg.className = ccl;
       }
-      const extEl = el.querySelector('.r-ext');
+      const extEl = RF.ext;
       if (extEl) {
         if (exR) {
           const etxt = usExtTxt(exR, it), ecl = 'r-ext ' + (exR.chg > 0 ? 'up' : exR.chg < 0 ? 'down' : 'flat');
@@ -7025,23 +7038,23 @@ function paint() {
           }
         } else if (!extEl.hidden || extEl.textContent) { extEl.hidden = true; extEl.textContent = ''; extEl.__ex = ''; }
       }
-      const sp = el.querySelector('[data-spark]');
+      const sp = RF.sp;
       if (sp) {
         const vals = state.sparks[id];
         const sh = (vals && vals.length >= 2) ? sparkSvg(vals, ch.cls) : '';
         if (sp.__sh !== sh) { sp.innerHTML = sh; sp.__sh = sh; }
       }
-      const cmEl = el.querySelector('.r-cm:not(.r-cap):not([data-bd])');
+      const cmEl = RF.cm;
       if (cmEl) {
         const cm = cmOf(it); const ctxt = cm ? cmShort(cm.label) : '', cttl = cm ? (cm.title || cm.label) : '';
         if (cmEl.__ct !== ctxt + '|' + cttl) { cmEl.__ct = ctxt + '|' + cttl; cmEl.textContent = ctxt; cmEl.title = cttl; }
       }
-      const bdEl = el.querySelector('[data-bd]');
+      const bdEl = RF.bd;
       if (bdEl) {
         const btxt = (q && isNum(q.ts)) ? nyHMTxt(q.ts) + ' 기준' : '';
         if (bdEl.__bt !== btxt) { bdEl.__bt = btxt; bdEl.textContent = btxt; }
       }
-      const stEl = el.querySelector('.r-state');
+      const stEl = RF.st;
       if (stEl) {
         const st = marketState(it); const ss = rowStateShortOf(st) || '';
         const sst = st.cls + '|' + ss;
@@ -7051,7 +7064,7 @@ function paint() {
           if (ss) stEl.removeAttribute('hidden'); else stEl.setAttribute('hidden', '');
         }
       }
-      const anEl = el.querySelector('.r-anom');
+      const anEl = RF.an;
       if (anEl) {
         const a = anomOf(it, q);
         const asig = a ? ('⚠ ' + anomShort(a) + '|' + anomWhy(a)) : '';
@@ -7061,7 +7074,7 @@ function paint() {
         }
       }
       /* v4.12.23 · 국내주식 목록 — KRX 정규장 종가 기준 칩과 NXT 최종가 보조 줄 */
-      const kbEl = el.querySelector('[data-krxb]');
+      const kbEl = RF.kb;
       if (kbEl) {
         const kb = krBasisChipOf(it, q);
         const ksig = kb ? (kb.label + '|' + kb.cls + '|' + kb.title) : '';
@@ -7070,13 +7083,13 @@ function paint() {
           if (kb) { kbEl.textContent = kb.label; kbEl.className = 'r-basis ' + kb.cls; kbEl.title = kb.title; }
         }
       }
-      const nxcEl = el.querySelector('[data-nxtc]');
+      const nxcEl = RF.nx;
       if (nxcEl) {
         const nf = krNxtChipHtml(it, q);
         if (nxcEl.__nx !== (nf || '')) { nxcEl.__nx = nf || ''; nxcEl.hidden = !nf; if (nf) nxcEl.innerHTML = nf; }
       }
       /* v4.10.4 · OKX USDT 보조 줄 — OKX 현물에 있는 코인만 표시 */
-      const usEl = el.querySelector('.r-usdt');
+      const usEl = RF.us;
       if (usEl) {
         const oq = okxQuoteOf(it);
         const sig = oq ? (oq.p + '|' + oq.pc) : '';
