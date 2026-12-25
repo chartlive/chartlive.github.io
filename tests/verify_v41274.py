@@ -17,7 +17,7 @@
      가변 높이 · 푸터 3줄 겹침 0px(픽셀 실측) · 시세 지연 가능 제거 · 삼성전자/NVDA PNG + 모달 스크린샷
   R  회귀: 24H A안 · 거래대금 3행 분리 · 미국채 10년 keep-all · 신규 '지연' 배지 0 · pageerror 0 · 자사 4xx 0 · 공지 모달 v4.12.74 NEW
 """
-import asyncio, functools, http.server, socketserver, threading, json, os, re, sys, base64, time
+import asyncio, functools, http.server, socketserver, threading, json, os, re, sys, base64, time, random
 from playwright.async_api import async_playwright
 
 ROOT = "/workspace/projects/chartlive-site"
@@ -138,20 +138,21 @@ async def main():
         req = await pw.request.new_context()
 
         # ── S. 정적 ────────────────────────────────────────────
+        PD = "?probe=%d" % random.randint(100000, 999999)   # 정적 검사는 캐시되지 않는 임의 쿼리로 읽는다(자산 ?v= 캐시 키를 건드리지 않게)
         r = await req.get(BASE + "ads.txt"); ads = (await r.text()).strip()
         ck("[S1] /ads.txt 200 · 내용 유지", r.status == 200 and ads == 'google.com, pub-6434460045873857, DIRECT, f08c47fec0942fa0', {'status': r.status, 'txt': ads[:60]})
-        r = await req.get(BASE + "index.html"); idx = await r.text()
+        r = await req.get(BASE + "index.html" + PD); idx = await r.text()
         ck("[S2] index ?v=4.12.74c · 구버전 쿼리 0 · verLine v4.12.74 · 설정행 라벨 · AdSense · naver 인증 2개",
            idx.count('?v=' + QV) >= 25 and '?v=4.12.73' not in idx and '?v=4.12.74b' not in idx and '?v=4.12.74&' not in idx and 'id="verLine">v4.12.74' in idx and '(v4.12.74)</span>' in idx
            and 'ca-pub-6434460045873857' in idx and idx.count('name="naver-site-verification"') == 2,
            {'qv': idx.count('?v=' + QV), 'v73': idx.count('v4.12.73'), 'naver': idx.count('name="naver-site-verification"')})
-        r = await req.get(BASE + "sw.js"); sw = await r.text()
+        r = await req.get(BASE + "sw.js" + PD); sw = await r.text()
         ck("[S3] sw.js ml-v4.12.74c · 셸 ?v=4.12.74c", ("const VERSION = 'ml-v" + QV + "'") in sw and sw.count('?v=' + QV) >= 20 and '?v=4.12.73' not in sw, {'qv': sw.count('?v=' + QV)})
-        r = await req.get(BASE + "app.js"); appjs = await r.text()
-        r = await req.get(BASE + "v480_widgets.js"); wjs = await r.text()
-        r = await req.get(BASE + "v483_report.js"); rjs = await r.text()
-        r = await req.get(BASE + "v486_news_rank.js"); njs = await r.text()
-        r = await req.get(BASE + "ml_stock_brief.js"); bjs = await r.text()
+        r = await req.get(BASE + "app.js" + PD); appjs = await r.text()
+        r = await req.get(BASE + "v480_widgets.js" + PD); wjs = await r.text()
+        r = await req.get(BASE + "v483_report.js" + PD); rjs = await r.text()
+        r = await req.get(BASE + "v486_news_rank.js" + PD); njs = await r.text()
+        r = await req.get(BASE + "ml_stock_brief.js" + PD); bjs = await r.text()
         ck("[S4] 버전 상수 4파일 + 뉴스랭킹/공유카드 소스 반영",
            "const VERSION = 'v4.12.74'" in appjs and "const VERSION = '4.12.74'" in wjs and "const ASSET_V = '4.12.74'" in wjs
            and "const NOTICE_LATEST = '4.12.74'" in wjs and "var VERSION = '4.12.74'" in rjs
