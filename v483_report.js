@@ -9,7 +9,7 @@
    ══════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '4.12.69';   /* v4.12.69 · 휴장일 리포트 배지·대상 라인 (국장 휴장 · 12.24 종가 기준) */
+  var VERSION = '4.12.70';   /* v4.12.69 · 휴장일 리포트 배지·대상 라인 (국장 휴장 · 12.24 종가 기준) */
   /* v4.12.45 · 공유 카드 하단 검색 유도 한 줄 — 구글·다음에서 "마켓라이브" 검색 */
   var CAP_SEARCH = '🔍 구글·다음에서 "마켓라이브" 검색';
   var ICO = function (n, c, s) { return window.__ML_SVG ? window.__ML_SVG(n, c, s) : ''; };
@@ -59,21 +59,28 @@
   function kstNow() { return new Date(Date.now() + 9 * 3600e3); }
   /* v4.12.32 · 'CFD' 표기 통일 — 초보자도 읽게 '선물추종 (CFD)'. 이미 새 표기인 문자열은 건드리지 않는다(멱등) */
   function cfdKo(s) {
+    /* v4.12.70 · 리포트 본문에서 'CFD' 잔여 문구를 정리 — '선물추종 (US TECH 100·CFD)' → '선물추종' */
     var t = String(s == null ? '' : s);
-    if (!t || t.indexOf('CFD') < 0 || t.indexOf('선물추종') >= 0) return t;
+    if (!t || t.indexOf('CFD') < 0) return t;
     return t
-      /* v4.12.66 · P1-22 — 리포트 스냅샷 출처가 앱 라이브(Ostium)와 달라 보이던 '인베스팅' 문구 → 중립 표기 '선물추종 (CFD)' */
-      .replace(/인베스팅닷컴\s*선물추종\s*\(CFD\)/g, '선물추종 (CFD)')
-      .replace(/인베스팅닷컴\s*CFD\s*기준/g, '선물추종 (CFD) 기준')
-      .replace(/CFD\s*기준시각/g, '선물추종 (CFD) 기준시각')
-      .replace(/CFD\s*실시간/g, '선물추종 (CFD)')
-      .replace(/CFD\s*기준/g, '선물추종 (CFD)')
-      .replace(/CFD\s*마감/g, '선물추종 (CFD) 마감')
-      .replace(/미국 지수\s*CFD\s*\(/g, '미국 지수 선물추종 (CFD) (')
-      .replace(/미국 지수\s*CFD/g, '미국 지수 선물추종 (CFD)')
-      .replace(/([가-힣A-Za-z0-9]+)\s*\(([^()]*?)\s*·\s*CFD\)/g, '$1 선물추종 ($2·CFD)')
-      .replace(/CFD\s*방향/g, '선물추종 (CFD) 방향')
-      .replace(/CFD\s*봉/g, '선물추종 (CFD) 봉');
+      .replace(/인베스팅닷컴\s*선물추종\s*\(CFD\)/g, '선물추종')
+      .replace(/인베스팅닷컴\s*CFD\s*기준/g, '선물추종 기준')
+      .replace(/\s*\([^()]*?CFD[^()]*\)/g, '')           /* (US TECH 100·CFD) · (CFD) 괄호 통째로 제거 */
+      .replace(/\s*·\s*CFD/g, '')
+      .replace(/CFD\s*기준시각/g, '선물추종 기준시각')
+      .replace(/CFD\s*실시간/g, '선물추종 실시간')
+      .replace(/CFD\s*기준/g, '선물추종 기준')
+      .replace(/CFD\s*마감/g, '선물추종 마감')
+      .replace(/CFD\s*방향/g, '선물추종 방향')
+      .replace(/CFD\s*봉/g, '선물추종 봉')
+      .replace(/미국 지수\s*CFD/g, '미국 지수 선물추종')
+      .replace(/인베스팅닷컴\s*/g, '')
+      .replace(/인베스팅/g, '선물추종')
+      .replace(/CFD/g, '')
+      .replace(/선물추종\s+선물추종/g, '선물추종')
+      .replace(/\(\s*\)/g, '')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
   }
   /* v4.12.33 · 국장 장전(pre) 리포트 '전일 마감' 라벨 날짜 보정 — 발행 당시 당일(12.23)이 찍힌 옛 저장 리포트도
      실제 직전 거래일(12.22)로 보이게. 우선순위: 수급 확정일(facts.flow) → 직전 평일. */
@@ -91,7 +98,7 @@
     if (!rep || typeof rep !== 'object') return rep;
     /* v4.12.54b · 저장된 옛 리포트의 중복 괄호도 렌더 전에 한 번에 정리 (요약·상세·공유·복사 전부 같은 문자열) */
     /* v4.12.66 · P1-22 — 옛 리포트(KV 14일)·스냅샷 문구에 남은 '인베스팅' 출처 표기를 중립 표기로 바꾼다 */
-    var deInv = function (s) { return String(s == null ? '' : s).replace(/인베스팅닷컴\s*선물추종\s*\(CFD\)/g, '선물추종 (CFD)').replace(/인베스팅닷컴/g, '선물추종 CFD').replace(/인베스팅/g, '선물추종 CFD'); };
+    var deInv = function (s) { return String(s == null ? '' : s).replace(/인베스팅닷컴\s*선물추종\s*\(CFD\)/g, '선물추종').replace(/인베스팅닷컴/g, '선물추종').replace(/인베스팅/g, '선물추종'); };
     var f = function (s) { return flatSumParens(cfdKo(deInv(s))); };
     if (Array.isArray(rep.summary)) rep.summary = rep.summary.map(f);
     /* v4.12.58 · 소라 검수 — 요약 불릿 '원/달러 1,335.72원 (-1.83)' → 등락률 '(-0.14%)'로 (워커 수정 전 저장 리포트도 동일) */
@@ -315,7 +322,8 @@
       + '<div class="w483-dates" id="reportDates" aria-label="최근 발행 리포트"></div>'
       + '<div class="w483-scroll" id="reportBody"></div>'
       + '<div class="w483-acts">'
-      + '  <button type="button" class="w483-act primary" id="reportCopy">📋 단톡방 텍스트 복사</button>'
+      + '  <button type="button" class="w483-act primary" id="reportSumCopy">📋 요약 복사</button>'
+      + '  <button type="button" class="w483-act" id="reportCopy">📋 단톡방 텍스트 복사</button>'
       + '  <button type="button" class="w483-act ml-icbtn" id="reportCard">' + ICO('cam', '', 14) + ' 카드 이미지 저장/공유</button>'
       + '  <button type="button" class="w483-act" id="reportLink">🔗 링크 공유</button>'
       + '</div>';
@@ -344,6 +352,7 @@
       }
       if (e.target.closest && e.target.closest('#reportImgSave')) { onCardSave(); return; }
     });
+    m.querySelector('#reportSumCopy').addEventListener('click', onSumCopy);
     m.querySelector('#reportCopy').addEventListener('click', onCopy);
     m.querySelector('#reportCard').addEventListener('click', onCard);
     m.querySelector('#reportLink').addEventListener('click', onLink);
@@ -1133,7 +1142,7 @@
     }
     var fut = Array.isArray(f.usFut) ? f.usFut.slice(0, 2) : [];
     if (fut.length) {
-      rows += '<div class="w483-dcap"><span>미국 지수 선물추종 (CFD)</span><span>' + esc(fut[0].tLabel || '') + '</span></div><div class="w483-drows">'
+      rows += '<div class="w483-dcap"><span>미국 지수 선물추종</span><span>' + esc(fut[0].tLabel || '') + '</span></div><div class="w483-drows">'
         + fut.map(function (x) { return dRowHtml(String(x.label || '').replace(/\s*\([^()]*\)\s*$/, ''), fmt2(num2(x.v), 2), pctStr(x.pc), ''); }).join('') + '</div>';
     }
     return dCard('🌙 간밤 미 증시 &amp; 선물', rows, 'w483-dus w483-dons');
@@ -1481,7 +1490,7 @@
   }
 
   function setActionsEnabled(on) {
-    ['#reportCopy', '#reportCard', '#reportLink', '#reportImgSave'].forEach(function (s) {
+    ['#reportSumCopy', '#reportCopy', '#reportCard', '#reportLink', '#reportImgSave'].forEach(function (s) {
       var b = $(s);
       if (b) b.disabled = !on;
     });
@@ -1597,6 +1606,104 @@
       if (ok) toast('📋 단톡방에 붙여넣을 텍스트를 복사했어요!', 2400);
       else toast('복사가 안 됐어요 · 길게 눌러 직접 복사해 주세요', 2600);
     });
+  }
+
+  /* ── v4.12.70 · 📋 요약 복사 — 카톡에 붙여넣기 좋은 5줄 요약(📈·🔥·✔·🔺·🔻) + 단일 링크 ── */
+  function rptClip(s, n) {
+    var t = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+    if (t.length <= n) return t;
+    var cut = t.slice(0, n);
+    var i = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('다. '), cut.lastIndexOf(', '), cut.lastIndexOf(' '));
+    if (i > n * 0.55) cut = cut.slice(0, i + 1);
+    return cut.replace(/[\s,·]+$/, '') + '…';
+  }
+  function rptNextKrOpenTxt() {
+    try {
+      var hol = (typeof KR_HOLIDAYS !== 'undefined' && KR_HOLIDAYS) ? KR_HOLIDAYS : null;
+      var DOW = ['일', '월', '화', '수', '목', '금', '토'];
+      for (var i = 0; i < 14; i++) {
+        var d = new Date(Date.now() + i * 86400000 + 9 * 3600e3);
+        var w = d.getUTCDay(); if (w === 0 || w === 6) continue;
+        var ymd = d.getUTCFullYear() + '-' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + d.getUTCDate()).slice(-2);
+        if (i === 0) continue;   /* 오늘 이후 첫 정규 개장 */
+        if (hol && hol.has && hol.has(ymd)) continue;
+        return ('0' + (d.getUTCMonth() + 1)).slice(-2) + '/' + ('0' + d.getUTCDate()).slice(-2) + '(' + DOW[w] + ') 09:00';
+      }
+    } catch (_) {}
+    return '';
+  }
+  function buildSummaryCopy(rep, link) {
+    if (!rep) return '';
+    var meta = typeMeta(rep.type);
+    var isUs = String(rep.market || meta.market || '') === 'us';
+    var ms = metricMap(rep), f = rep.facts || {}, x = dx();
+    var mv = function (k) { var m = ms[k]; if (!m) return null; return { k: k, label: cfdKo(m.label || ''), value: m.value || '', pct: num2(m.pct), pctText: m.pctText || '' }; };
+    var idxKeys = isUs ? ['dji', 'spx', 'ixic', 'ndx', 'sox'] : ['kospi', 'kosdaq', 'kospi200f'];
+    var idxs = idxKeys.map(mv).filter(function (x2) { return x2 && isFinite(x2.pct); }).sort(function (a, b) { return b.pct - a.pct; });
+    var L = [];
+    /* 📈 헤드라인 — 강한 지수 ↔ 약한 지수 대비가 한눈에 */
+    var head = cfdKo(rep.title || (rep.dateLabel || '') + ' 시황 리포트');
+    var strong = idxs.slice(0, 2).map(function (m) { return m.label + (isUs ? ' ' : ' ') + (m.pctText || ((m.pct > 0 ? '+' : '') + m.pct.toFixed(2) + '%')); });
+    var weak = idxs.length ? idxs[idxs.length - 1] : null;
+    var contrast = strong.join(' · ');
+    if (weak && weak.pct < 0 && idxs.length > 2) contrast += ' ↔ ' + weak.label + ' ' + (weak.pctText || (weak.pct.toFixed(2) + '%'));
+    L.push('📈 ' + head + (contrast ? ' — ' + contrast : ''));
+    /* 🔥 핵심 이유 — 리포트 전략 한 줄(없으면 요약 첫 문장) */
+    var reason = cfdKo(rep.strategy || '');
+    if (!reason) { try { var pb = parseSectionBlocks((rep.sections || [])[0] || {}, rep); var pr = pb.filter(function (b) { return b.type === 'prose'; })[0]; reason = pr ? cfdKo(pr.text) : ''; } catch (_) {} }
+    if (!reason) reason = cfdKo((rep.summary || [])[0] || '');
+    if (reason) L.push('🔥 ' + rptClip(reason, 104));
+    /* ✔ 핵심 지표 — 미국: VIX·공탐·다음 개장 / 국내: 수급·테마·공매도 */
+    var okBits = [];
+    var vix = mv('vix'), fng = x && x.fng;
+    if (isUs) {
+      if (vix) okBits.push('VIX ' + vix.value + (vix.pctText ? ' (' + vix.pctText + ')' : ''));
+      if (fng && isFinite(fng.v)) okBits.push('공탐 ' + Math.round(fng.v) + '(' + fngKo(fng.cls) + ')');
+      var nxt = rptNextKrOpenTxt(); if (nxt) okBits.push('다음 개장 ' + nxt);
+      if (vix && vix.pctText) { /* VIX 이미 포함 */ }
+    } else {
+      var fl = (f.flow && f.flow.kospi) || null;
+      if (fl) {
+        var fmtEok = function (v) { v = num2(v); return (v > 0 ? '+' : '') + fmt2(Math.round(v), 0) + '억'; };
+        okBits.push('수급 외국인 ' + fmtEok(fl.foreign) + ' · 기관 ' + fmtEok(fl.institution));
+      }
+      var th = (x && x.themes || []).slice().sort(function (a, b) { return (num2(b.value) || 0) - (num2(a.value) || 0); })[0];
+      if (th) okBits.push('테마 1위 ' + th.name + ' ' + pctStr(th.pct));
+      var sh = (x && x.short || []).slice().sort(function (a, b) { return (num2(b.rlim) || 0) - (num2(a.rlim) || 0); })[0];
+      if (sh) okBits.push('공매도 ' + sh.name + ' ' + (num2(sh.rlim) || 0).toFixed(2) + '%');
+      if (vix) okBits.push('VIX ' + vix.value + (vix.pctText ? ' (' + vix.pctText + ')' : ''));
+    }
+    if (okBits.length) L.push('✔ ' + okBits.join(' · '));
+    /* 🔺 상승 / 🔻 하락 — 종목 등락률 상위 3 */
+    var stockKeys = ['samsung', 'skhynix', 'nvda', 'tsla', 'aapl', 'msft', 'amzn', 'meta', 'googl', 'amd', 'tsm', 'mu'];
+    var stks = stockKeys.map(mv).filter(function (x2) { return x2 && isFinite(x2.pct); });
+    var up = stks.filter(function (x2) { return x2.pct > 0; }).sort(function (a, b) { return b.pct - a.pct; }).slice(0, 3);
+    var dn = stks.filter(function (x2) { return x2.pct < 0; }).sort(function (a, b) { return a.pct - b.pct; }).slice(0, 3);
+    if (up.length) L.push('🔺 ' + up.map(function (x2) { return x2.label + ' ' + (x2.pctText || ((x2.pct > 0 ? '+' : '') + x2.pct.toFixed(2) + '%')); }).join(' · '));
+    if (dn.length) L.push('🔻 ' + dn.map(function (x2) { return x2.label + ' ' + (x2.pctText || ((x2.pct > 0 ? '+' : '') + x2.pct.toFixed(2) + '%')); }).join(' · '));
+    /* 단일 링크 — 다른 홍보·주소 없음 */
+    L.push('더 자세히 보기 · ' + (link || DEEPLINK));
+    return L.join('\n');
+  }
+  function onSumCopy() {
+    var j = state.cur;
+    if (!j || !j.report) { toast('복사할 리포트가 없어요'); return; }
+    var rep = j.report;
+    var doIt = function (link) {
+      var text = buildSummaryCopy(rep, link);
+      copyToClipboard(text).then(function (ok) {
+        if (ok) toast('📋 요약을 복사했어요! 카톡에 붙여넣어 보세요', 2400);
+        else toast('복사가 안 됐어요 · 길게 눌러 직접 복사해 주세요', 2600);
+      });
+    };
+    if (state._sumLink) { doIt(state._sumLink); return; }
+    try {
+      fetch(WORKER + '/s', { method: 'POST', cache: 'no-store', mode: 'cors', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ url: DEEPLINK, title: '📰 마켓라이브 시황 리포트', img: '', src: '마켓라이브' }) })
+        .then(function (r) { return r.json(); })
+        .then(function (jk) { var su = (jk && jk.ok && jk.shortUrl) ? jk.shortUrl : DEEPLINK; state._sumLink = su; doIt(su); })
+        .catch(function () { doIt(DEEPLINK); });
+    } catch (_) { doIt(DEEPLINK); }
   }
 
   /* ── 액션 2 · 📷 카드 이미지 (1080px 다크 네이비 세로 자동) ── */
@@ -1771,7 +1878,7 @@
     }
     var usIdx = [mRow('dji'), mRow('spx'), mRow('ixic'), mRow('sox')].filter(Boolean);
     /* v4.12.10 · 미국 지수 CFD — '선물' 표기 제거, 카드 폭에 맞는 짧은 이름 */
-    /* v4.12.32 · 배지가 '선물추종 (CFD)'로 길어져 카드 행 이름은 짧게 — 제목 '미국 지수 선물추종 (CFD)'와 배지가 구분해 준다(말줄임 … 방지) */
+    /* v4.12.32 · 배지가 '선물추종 (CFD)'로 길어져 카드 행 이름은 짧게 — 제목 '미국 지수 선물추종'와 배지가 구분해 준다(말줄임 … 방지) */
     var usFut = [mRow('nqf', '나스닥100', 20), mRow('esf', 'S&P500', 20)].filter(Boolean);
     var fxRows = [mRow('usdkrw', '원/달러'), mRow('us10y', '미 10년물'), mRow('dxy', '달러인덱스'), mRow('wti', 'WTI'), mRow('btc', '비트코인')].filter(Boolean);
     var kp = '';
@@ -1962,7 +2069,7 @@
       /* 3) US 간밤 미 증시 & 선물 */
       var usRows = usIdx.concat(usFut);
       if (usRows.length) {
-        p.text(lx, ly + 28, meta.market === 'us' ? '🌙 미 증시 마감 & 미국 지수 선물추종 (CFD)' : '🌙 간밤 미 증시 & 미국 지수 선물추종 (CFD)', F(850, 28), BLUE); ly += 44;
+        p.text(lx, ly + 28, meta.market === 'us' ? '🌙 미 증시 마감 & 미국 지수 선물추종' : '🌙 간밤 미 증시 & 미국 지수 선물추종', F(850, 28), BLUE); ly += 44;
         var uh = usRows.length * 34 + 10;
         p.rect(lx, ly, COL, uh, 16, FILL, STROKE);
         usRows.forEach(function (r, i) {
@@ -2187,14 +2294,15 @@
     var cv = document.createElement('canvas');
     cv.width = W; cv.height = H;
     var ctx = cv.getContext('2d');
-    var g = ctx.createLinearGradient(0, 0, W, H * 0.6);
-    g.addColorStop(0, '#0b1226'); g.addColorStop(0.55, '#0d1830'); g.addColorStop(1, '#0b1226');
+    /* v4.12.70 · 🎨 리포트 카드도 네이비 쿨 다크 + 샴페인 골드 포인트로 통일 */
+    var g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#0d1424'); g.addColorStop(0.55, '#111c30'); g.addColorStop(1, '#0c1322');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     var rg = ctx.createRadialGradient(W - 80, 20, 10, W - 80, 20, 560);
-    rg.addColorStop(0, 'rgba(79,124,255,0.32)'); rg.addColorStop(1, 'rgba(79,124,255,0)');
+    rg.addColorStop(0, 'rgba(212,175,95,0.16)'); rg.addColorStop(1, 'rgba(212,175,95,0)');
     ctx.fillStyle = rg; ctx.fillRect(0, 0, W, 560);
     var ag = ctx.createLinearGradient(0, 0, W, 0);
-    ag.addColorStop(0, '#4f7cff'); ag.addColorStop(0.6, '#22d3ee'); ag.addColorStop(1, meta.color || '#a855f7');
+    ag.addColorStop(0, '#c9a24d'); ag.addColorStop(0.6, '#e8c87a'); ag.addColorStop(1, '#d4af5f');
     ctx.fillStyle = ag; ctx.fillRect(0, 0, W, 9);
 
     ctx.textBaseline = 'alphabetic';
@@ -2216,6 +2324,9 @@
         try { if (window.__ML_MARK) window.__ML_MARK(ctx, op.x, op.y, op.r, false); } catch (_) {}
       }
     });
+    /* v4.12.70 · 은은한 샴페인 골드 외곽 얇은 테두리 */
+    ctx.strokeStyle = 'rgba(212,175,95,0.50)'; ctx.lineWidth = 3;
+    ctx.strokeRect(1.5, 1.5, W - 3, H - 3);
     var out = [cv];
     out._pages = [page];
     return out;
@@ -2337,6 +2448,7 @@
     _test: {
       buildCardCanvas: buildCardCanvas, buildCardCanvases: buildCardCanvases, pickCardMetrics: pickCardMetrics, wrapLines: wrapLines, esc: esc, DEEPLINK: DEEPLINK, typeMeta: typeMeta,
       parseSectionBlocks: parseSectionBlocks, parseSummaryItem: parseSummaryItem, buildShareText: buildShareText, splitSentences: splitSentences,
+      buildSummaryCopy: buildSummaryCopy, onSumCopy: onSumCopy,
       rptSlotEpoch: rptSlotEpoch, defaultTab: defaultTab,
     },
   };

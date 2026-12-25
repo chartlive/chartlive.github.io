@@ -82,9 +82,9 @@ window.__ML_SVG = function (name, cls, size) {
 (function () {
   'use strict';
 
-  const VERSION = '4.12.69';   /* v4.12.69 · 고정 산타 루나 영상 누끼 · 휴장일 랭킹 라벨 */   /* v4.12.67 · 360° 정장 루나 즉시 · ?codes= 데이터 절감 · P1/P2/EN 마감 */   /* v4.12.65 · 🔄 트레이딩룸 정장 루나 16방향 360° 턴테이블 아틀라스(4×4·22.5°·로더 0·번들 0) + 홈 지수 카드 정리(원/달러 기준 박스 제거 · 지연 배지 ≥10분) + 시가총액 조 콤마 */   /* v4.12.62 · 미국 지수선물 차트까지 Ostium 봉으로 통일 · 인베스팅 혼기 제거 · 상세 제목 잘림·설명 고아줄 교정 · 기업·재무 '불러오는 중' 표시 */
+  const VERSION = '4.12.70';   /* v4.12.69 · 고정 산타 루나 영상 누끼 · 휴장일 랭킹 라벨 */   /* v4.12.67 · 360° 정장 루나 즉시 · ?codes= 데이터 절감 · P1/P2/EN 마감 */   /* v4.12.65 · 🔄 트레이딩룸 정장 루나 16방향 360° 턴테이블 아틀라스(4×4·22.5°·로더 0·번들 0) + 홈 지수 카드 정리(원/달러 기준 박스 제거 · 지연 배지 ≥10분) + 시가총액 조 콤마 */   /* v4.12.62 · 미국 지수선물 차트까지 Ostium 봉으로 통일 · 인베스팅 혼기 제거 · 상세 제목 잘림·설명 고아줄 교정 · 기업·재무 '불러오는 중' 표시 */
   /* v4.12.42b · 에셋(루나·레오 영상/포스터 등) URL 캐시버스팅 — 키잉 수정본을 Cloudflare 4시간 캐시 밖으로 */
-  const ASSET_V = '4.12.69';
+  const ASSET_V = '4.12.70';
   const ICO = (n, c, s) => window.__ML_SVG(n, c, s);
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
@@ -1110,7 +1110,7 @@ window.__ML_SVG = function (name, cls, size) {
     envChute: ['낙하산 탈출', 'Parachute escape', '降落伞逃生', 'パラシュート脱出'],
     /* ═══ v4.10.2 · 📢 공지사항 / 패치노트 · 💬 말풍선 · 🏅 칭호 · 📸 스탬프 ═══ */
     noticeTitle: ['공지사항 · 패치노트', 'Notice · Patch notes', '公告 · 更新日志', 'お知らせ · パッチノート'],
-    noticeRow: ['공지사항 · 패치노트', 'Notice · Patch notes', '公告 · 更新日志', 'お知らせ · パッチノート'],
+    noticeRow: ['전체 업데이트 기록 보기', 'View all update notes', '查看全部更新记录', '更新履歴をすべて見る'],   /* v4.12.70 · 카드 제목과 똑같던 중복 라벨 제거 */
     noticeHint: ['마켓라이브 업데이트 소식을 모아 두었어요.', 'All MarketLive update news in one place.', '这里汇总了 MarketLive 的更新消息。', 'MarketLive の更新情報をまとめました。'],
     noticeNew: ['NEW', 'NEW', 'NEW', 'NEW'],
     noticeLatest: ['최신', 'Latest', '最新', '最新'],
@@ -3563,7 +3563,7 @@ window.__ML_SVG = function (name, cls, size) {
       <!-- v4.12.11 · AI 비서 심리스 무한 루프 히어로 — 기본은 seamless 1개 loop 재생, talk 는 상호작용 때만 0.5s 페이드인 1회 → ended 시 페이드아웃 복귀 -->
       <div class="w480-ai-luna">
         <div class="w480-ai-lv" data-clip="seamless">
-          <video class="w480-ai-lvid w480-ai-lseam on" data-slot="0" data-clip="${esc(initAssist.seamless)}?v=${ASSET_V}" src="${esc(initAssist.seamless)}?v=${ASSET_V}" poster="${esc(initAssist.poster)}?v=${ASSET_V}" autoplay loop muted playsinline preload="auto" disablepictureinpicture></video>
+          <video class="w480-ai-lvid w480-ai-lseam on" data-slot="0" poster="${esc(initAssist.poster)}?v=${ASSET_V}" autoplay loop muted playsinline preload="none" disablepictureinpicture></video>
           <video class="w480-ai-lvid w480-ai-ltalk" data-slot="1" muted playsinline preload="none" disablepictureinpicture></video>
           <img class="w480-ai-limg" src="${esc(initAssist.poster)}?v=${ASSET_V}" alt="" aria-hidden="true" loading="lazy" />
         </div>
@@ -3650,12 +3650,30 @@ window.__ML_SVG = function (name, cls, size) {
     const aiPickBtns = Array.prototype.slice.call(root.querySelectorAll('.w480-ai-lpb'));
     let curAssist = initAssist.kind;
     function aiReducedMotion() { try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (_) { return false; } }
-    const AI_SEQ = { kind: 'seamless', trans: 0, log: ['seamless'], warm: {}, timers: [], disposed: false,
+    const AI_SEQ = { kind: 'seamless', trans: 0, log: ['seamless'], warm: {}, timers: [], disposed: false, autoOk: false, user: false, seen: false,
       talk: { active: false, ending: false, plays: 0, ends: 0, at: 0, fades: 0, fadeAt: 0, begin: 0, timer: 0, fallback: 0 } };
     try { root.__aiSeq = AI_SEQ; } catch (_) {}
     function aiSeqNow() { try { return (window.performance && performance.now) ? performance.now() : Date.now(); } catch (_) { return Date.now(); } }
     function aiSeqUrl(cfg, kind) { return (kind === 'talk' ? cfg.talk : cfg.seamless) + '?v=' + ASSET_V; }
     function aiSeqLog(kind) { AI_SEQ.log.push(kind); if (AI_SEQ.log.length > 40) AI_SEQ.log.shift(); }
+    /* v4.12.70 · ⚡ 모바일 데이터 다이어트 — 첫 화면은 포스터(42KB)만, 영상(1.2MB)은 페이지 로드 뒤
+       와이파이/데스크톱이거나 사용자가 AI 카드·입력을 건드렸을 때만 받는다(세이브데이터·2G/3G는 스킵). */
+    function aiNetAllowsAuto() {
+      try {
+        const c = navigator.connection || navigator.mozConnection || navigator.webkitConnection || null;
+        if (c) {
+          if (c.saveData) return false;
+          const et = String(c.effectiveType || '').toLowerCase();
+          if (et === 'slow-2g' || et === '2g' || et === '3g') return false;
+          const tp = String(c.type || '').toLowerCase();
+          if (tp === 'cellular') return false;
+          if (tp === 'wifi' || tp === 'ethernet') return true;
+        }
+        const ua = String(navigator.userAgent || '');
+        if (/Mobi|Android|iPhone|iPad|iPod/i.test(ua)) return false;
+        return true;
+      } catch (_) { return true; }
+    }
     /* 기본 심리스 영상 — loop 유지, 소스가 다를 때만 교체 */
     function aiHeroSeamless(cfg, force) {
       if (!aiLseam) return;
@@ -3664,6 +3682,7 @@ window.__ML_SVG = function (name, cls, size) {
         aiLseam.loop = true; aiLseam.muted = true;
         /* v4.12.42 · 루나↔레오 전환 시 포스터(산타룩)도 같이 교체 */
         try { aiLseam.poster = cfg.poster + '?v=' + ASSET_V; } catch (_) {}
+        if (!(AI_SEQ.autoOk || AI_SEQ.user)) { try { aiLseam.setAttribute('data-clip', ''); aiLseam.preload = 'none'; } catch (_) {} return; }
         if (force || aiLseam.getAttribute('data-clip') !== url || !aiLseam.getAttribute('src')) {
           aiLseam.setAttribute('data-clip', url);
           aiLseam.preload = 'auto';
@@ -3676,6 +3695,7 @@ window.__ML_SVG = function (name, cls, size) {
     /* talk 클립은 유휴 시간에 미리 받아 둔다 — 첫 마디부터 바로 부드럽게 페이드인 */
     function aiSeqWarm(cfg) {
       if (AI_SEQ.disposed || aiReducedMotion() || !aiLtalk) return;
+      if (!(AI_SEQ.autoOk || AI_SEQ.user)) return;
       if (AI_SEQ.talk.active) return;
       const url = aiSeqUrl(cfg, 'talk');
       const tag = cfg.kind + '|' + url;
@@ -3752,14 +3772,38 @@ window.__ML_SVG = function (name, cls, size) {
         aiLtalk.addEventListener('ended', aiSeqTalkEnd);
       } catch (_) {}
     }
-    /* 초기: 기본 심리스 루프가 계속 재생 · talk 는 유휴 시간에 백그라운드 preload (임의 타이머 전환·점프 컷 0건) */
+    /* 초기(v4.12.70): 영상은 lazy — 페이지 load + AI 카드가 보일 때 + 네트워크 허용(와이파이/데스크톱)일 때만.
+       모바일 데이터에서는 포스터만 보이고, 사용자가 AI 카드·입력에 닿으면 그때 바로 켜진다. */
     try {
       const warmAt = function () {
         if (AI_SEQ.disposed || aiReducedMotion()) return;
         aiHeroSeamless(aiAssistCfg(curAssist));
         aiSeqWarm(aiAssistCfg(curAssist));
       };
-      if (window.requestIdleCallback) window.requestIdleCallback(warmAt, { timeout: 3000 }); else setTimeout(warmAt, 1200);
+      const arm = function () {
+        if (AI_SEQ.autoOk || AI_SEQ.disposed) return;
+        if (!aiNetAllowsAuto() || !AI_SEQ.seen) return;
+        AI_SEQ.autoOk = true;
+        if (window.requestIdleCallback) window.requestIdleCallback(warmAt, { timeout: 2500 }); else setTimeout(warmAt, 1200);
+      };
+      if (typeof IntersectionObserver === 'function' && aiLvEl) {
+        try {
+          const io = new IntersectionObserver(function (ents) {
+            ents.forEach(function (en) { if (en.isIntersecting) { AI_SEQ.seen = true; arm(); } });
+          }, { rootMargin: '120px' });
+          io.observe(aiLvEl);
+        } catch (_) { AI_SEQ.seen = true; }
+      } else AI_SEQ.seen = true;
+      if (document.readyState === 'complete') setTimeout(arm, 60); else window.addEventListener('load', function () { setTimeout(arm, 60); }, { once: true });
+      const unlock = function () {
+        if (AI_SEQ.user || AI_SEQ.disposed || aiReducedMotion()) return;
+        AI_SEQ.user = true;
+        aiHeroSeamless(aiAssistCfg(curAssist));
+        aiSeqWarm(aiAssistCfg(curAssist));
+      };
+      root.addEventListener('pointerdown', unlock, { passive: true });
+      root.addEventListener('keydown', unlock);
+      root.addEventListener('focusin', unlock);
     } catch (_) { setTimeout(function () { try { aiSeqWarm(aiAssistCfg(curAssist)); } catch (_) {} }, 1200); }
 
     function applyAiAssist(kind, force) {
@@ -4611,34 +4655,34 @@ window.__ML_SVG = function (name, cls, size) {
       const { cv, g } = capBase(W, H);
       capBrandRow(g, W, PAD, 36, kstStamp(Date.now()));
       capGoldTitle(g, title, PAD, 70, 22, inner - 12);
-      g.fillStyle = '#b9a982'; g.font = '700 10px ' + FONT; g.textAlign = 'left';
+      g.fillStyle = '#a9b8d0'; g.font = '700 10px ' + FONT; g.textAlign = 'left';
       g.fillText(capEllipsis(g, sub, inner, 10, 700), PAD, 89);
-      g.strokeStyle = 'rgba(245,196,81,0.22)'; g.lineWidth = 1;
+      g.strokeStyle = 'rgba(212,175,95,0.22)'; g.lineWidth = 1;
       g.beginPath(); g.moveTo(PAD, 97); g.lineTo(W - PAD, 97); g.stroke();
       rows.forEach((r, i) => {
         const yT = topH + i * ROW;
         const pct = num(r.pct), dir = dirOf(pct);
-        if (i % 2 === 0) { capRound(g, PAD - 6, yT + 1, inner + 12, ROW - 2, 7); g.fillStyle = 'rgba(245,196,81,0.035)'; g.fill(); }
+        if (i % 2 === 0) { capRound(g, PAD - 6, yT + 1, inner + 12, ROW - 2, 7); g.fillStyle = 'rgba(212,175,95,0.035)'; g.fill(); }
         if (i < 3) {
           g.beginPath(); g.arc(PAD + 9, yT + 21, 9.3, 0, Math.PI * 2);
-          g.fillStyle = i === 0 ? 'rgba(245,196,81,0.95)' : i === 1 ? 'rgba(211,214,222,0.9)' : 'rgba(201,140,84,0.9)'; g.fill();
+          g.fillStyle = i === 0 ? 'rgba(212,175,95,0.95)' : i === 1 ? 'rgba(211,214,222,0.9)' : 'rgba(201,140,84,0.9)'; g.fill();
           g.fillStyle = '#1a1206'; g.font = '900 10.2px ' + FONT; g.textAlign = 'center';
           g.fillText(String(i + 1), PAD + 9, yT + 24.5);
         } else {
           g.fillStyle = '#9a8b68'; g.font = '800 10.5px ' + FONT; g.textAlign = 'center';
           g.fillText(String(i + 1), PAD + 9, yT + 24.5);
         }
-        g.textAlign = 'left'; g.fillStyle = '#f6eedc'; g.font = '800 12.5px ' + FONT;
+        g.textAlign = 'left'; g.fillStyle = '#eef3fb'; g.font = '800 12.5px ' + FONT;
         g.fillText(capEllipsis(g, themeShortName(r.name), inner - 24 - 10, 12.5, 800), PAD + 24, yT + 17);
         const ld = (Array.isArray(r.leaders) ? r.leaders : []).map((x) => x.name + ' ' + fmtPct(num(x.pct))).join(' · ');
         const up = isNum(num(r.up)) ? num(r.up) : 0, dn = isNum(num(r.dn)) ? num(r.dn) : 0;
         const meta = T('ssUpDn', { u: up, d: dn }) + (ld ? ' · ' + T('thLeadersH') + ' ' + ld : '');
-        g.fillStyle = '#8a7a57'; g.font = '700 8.8px ' + FONT;
+        g.fillStyle = '#7f8fab'; g.font = '700 8.8px ' + FONT;
         g.fillText(capEllipsis(g, meta, inner - 24 - 76, 8.8, 700), PAD + 24, yT + 32);
         g.textAlign = 'right'; g.fillStyle = dir === 'up' ? CAP_UP : dir === 'down' ? CAP_DOWN : '#98a3b6';
         g.font = '850 13px ' + FONT;
         g.fillText(fmtPct(pct), W - PAD, yT + 19);
-        g.fillStyle = '#b9a982'; g.font = '700 9.2px ' + FONT;
+        g.fillStyle = '#a9b8d0'; g.font = '700 9.2px ' + FONT;
         g.fillText(capEllipsis(g, thValTxt(num(r.value)), 74, 9.2, 700), W - PAD, yT + 33);
         g.textAlign = 'left';
       });
@@ -4655,9 +4699,9 @@ window.__ML_SVG = function (name, cls, size) {
     const { cv, g } = capBase(W, H);
     capBrandRow(g, W, PAD, 36, kstStamp(Date.now()));
     capGoldTitle(g, title, PAD, 77, 30, inner - 8);
-    g.fillStyle = '#b9a982'; g.font = '700 11.5px ' + FONT; g.textAlign = 'left';
+    g.fillStyle = '#a9b8d0'; g.font = '700 11.5px ' + FONT; g.textAlign = 'left';
     g.fillText(capEllipsis(g, sub, inner, 11.5, 700), PAD, 99);
-    g.strokeStyle = 'rgba(245,196,81,0.22)'; g.lineWidth = 1;
+    g.strokeStyle = 'rgba(212,175,95,0.22)'; g.lineWidth = 1;
     g.beginPath(); g.moveTo(PAD, 107); g.lineTo(W - PAD, 107); g.stroke();
     rows.forEach((r, i) => {
       const col = i < half ? 0 : 1;
@@ -4665,11 +4709,11 @@ window.__ML_SVG = function (name, cls, size) {
       const x0 = PAD + col * (COLW + GAP);
       const yT = TOPH + rowI * (ROW + RGAP);
       const pct = num(r.pct), dir = dirOf(pct);
-      if (rowI % 2 === 0) { capRound(g, x0 - 5, yT, COLW + 10, ROW - 2, 8); g.fillStyle = 'rgba(245,196,81,0.035)'; g.fill(); }
+      if (rowI % 2 === 0) { capRound(g, x0 - 5, yT, COLW + 10, ROW - 2, 8); g.fillStyle = 'rgba(212,175,95,0.035)'; g.fill(); }
       const rcX = x0 + 12, rcY = yT + (ROW - 2) / 2;
       if (i < 3) {
         g.beginPath(); g.arc(rcX, rcY, 10.2, 0, Math.PI * 2);
-        g.fillStyle = i === 0 ? 'rgba(245,196,81,0.95)' : i === 1 ? 'rgba(211,214,222,0.9)' : 'rgba(201,140,84,0.9)'; g.fill();
+        g.fillStyle = i === 0 ? 'rgba(212,175,95,0.95)' : i === 1 ? 'rgba(211,214,222,0.9)' : 'rgba(201,140,84,0.9)'; g.fill();
         g.fillStyle = '#1a1206'; g.font = '900 11px ' + FONT; g.textAlign = 'center';
         g.fillText(String(i + 1), rcX, rcY + 4);
       } else {
@@ -4684,18 +4728,18 @@ window.__ML_SVG = function (name, cls, size) {
       g.fillText(pctTxt, x0 + COLW, yT + 20);
       const nameX = x0 + 27;
       const nameMax = Math.max(60, x0 + COLW - pctW - 8 - nameX);
-      g.textAlign = 'left'; g.fillStyle = '#f6eedc';
+      g.textAlign = 'left'; g.fillStyle = '#eef3fb';
       const nf = sjFit(g, themeShortName(r.name), nameMax, 13, 800, 9.5);
       g.fillText(nf.text, nameX, yT + 20);
       /* 2줄 — 상승/하락 · 주도주 (말줄임) ↔ 거래대금(우측) */
       const valTxt = thValTxt(num(r.value));
-      g.font = '700 9.6px ' + FONT; g.textAlign = 'right'; g.fillStyle = '#b9a982';
+      g.font = '700 9.6px ' + FONT; g.textAlign = 'right'; g.fillStyle = '#a9b8d0';
       const valW = g.measureText(valTxt).width;
       g.fillText(valTxt, x0 + COLW, yT + 38);
       const ld = (Array.isArray(r.leaders) ? r.leaders : []).map((x) => x.name + ' ' + fmtPct(num(x.pct))).join(' · ');
       const up = isNum(num(r.up)) ? num(r.up) : 0, dn = isNum(num(r.dn)) ? num(r.dn) : 0;
       const meta = T('ssUpDn', { u: up, d: dn }) + (ld ? ' · ' + T('thLeadersH') + ' ' + ld : '');
-      g.textAlign = 'left'; g.fillStyle = '#8a7a57'; g.font = '700 9.2px ' + FONT;
+      g.textAlign = 'left'; g.fillStyle = '#7f8fab'; g.font = '700 9.2px ' + FONT;
       g.fillText(capEllipsis(g, meta, Math.max(40, x0 + COLW - valW - 8 - nameX), 9.2, 700), nameX, yT + 38);
       g.textAlign = 'left';
     });
@@ -4713,17 +4757,17 @@ window.__ML_SVG = function (name, cls, size) {
     const { cv, g } = capBase(W, H);
     capBrandRow(g, W, PAD, 36, kstStamp(Date.now()));
     capGoldTitle(g, String(o.title || ''), PAD, 70, 21, inner - 12);
-    g.fillStyle = '#b9a982'; g.font = '700 10px ' + FONT; g.textAlign = 'left';
+    g.fillStyle = '#a9b8d0'; g.font = '700 10px ' + FONT; g.textAlign = 'left';
     g.fillText(capEllipsis(g, String(o.sub || ''), inner, 10, 700), PAD, 89);
-    g.strokeStyle = 'rgba(245,196,81,0.22)'; g.lineWidth = 1;
+    g.strokeStyle = 'rgba(212,175,95,0.22)'; g.lineWidth = 1;
     g.beginPath(); g.moveTo(PAD, 97); g.lineTo(W - PAD, 97); g.stroke();
     rows.forEach((r, i) => {
       const yT = topH + i * ROW;
       const pct = num(r.pct), dir = dirOf(pct);
-      if (i % 2 === 0) { capRound(g, PAD - 6, yT + 1, inner + 12, ROW - 2, 7); g.fillStyle = 'rgba(245,196,81,0.035)'; g.fill(); }
+      if (i % 2 === 0) { capRound(g, PAD - 6, yT + 1, inner + 12, ROW - 2, 7); g.fillStyle = 'rgba(212,175,95,0.035)'; g.fill(); }
       if (i < 3) {
         g.beginPath(); g.arc(PAD + 9, yT + 16, 8.6, 0, Math.PI * 2);
-        g.fillStyle = i === 0 ? 'rgba(245,196,81,0.95)' : i === 1 ? 'rgba(211,214,222,0.9)' : 'rgba(201,140,84,0.9)'; g.fill();
+        g.fillStyle = i === 0 ? 'rgba(212,175,95,0.95)' : i === 1 ? 'rgba(211,214,222,0.9)' : 'rgba(201,140,84,0.9)'; g.fill();
         g.fillStyle = '#1a1206'; g.font = '900 9.6px ' + FONT; g.textAlign = 'center';
         g.fillText(String(i + 1), PAD + 9, yT + 19.3);
       } else {
@@ -4736,18 +4780,18 @@ window.__ML_SVG = function (name, cls, size) {
       g.fillStyle = '#e9dec2'; g.font = '750 10.2px ' + FONT;
       const pxW = (W - PAD - 58) - (PAD + 22 + 104);
       g.fillText(capEllipsis(g, o.fmtPrice ? o.fmtPrice(num(r.price)) : (isNum(num(r.price)) ? money(num(r.price), 0) : '–'), Math.max(30, pxW), 10.2, 750), W - PAD - 58, yT + 16);
-      g.fillStyle = '#b9a982'; g.font = '700 9.2px ' + FONT;
+      g.fillStyle = '#a9b8d0'; g.font = '700 9.2px ' + FONT;
       g.fillText(capEllipsis(g, o.fmtValue ? o.fmtValue(num(r.value)) : thValTxt(num(r.value)), 62, 9.2, 700), W - PAD, yT + 30);
       const subT = [r.code, r.ex].filter(Boolean).join(' · ');
       g.font = '700 8.4px ' + FONT;
       const subW = subT ? Math.min(86, g.measureText(subT).width + 5) : 0;
       const maxN = inner - 22 - 104 - subW;
-      g.textAlign = 'left'; g.fillStyle = '#f6eedc'; g.font = '800 12px ' + FONT;
+      g.textAlign = 'left'; g.fillStyle = '#eef3fb'; g.font = '800 12px ' + FONT;
       const nmTxt = capEllipsis(g, String(r.name || ''), Math.max(50, maxN), 12, 800);
       g.fillText(nmTxt, PAD + 22, yT + 16);
       if (subT) {
         const nw = g.measureText(nmTxt).width;
-        g.fillStyle = '#8a7a57'; g.font = '700 8.4px ' + FONT;
+        g.fillStyle = '#7f8fab'; g.font = '700 8.4px ' + FONT;
         g.fillText(capEllipsis(g, subT, Math.max(24, subW - 5), 8.4, 700), PAD + 22 + nw + 5, yT + 16);
       }
       if (withReason) {
@@ -4883,8 +4927,9 @@ window.__ML_SVG = function (name, cls, size) {
      · 가운데 1px 세로 구분선 · 좌우 기준선 L(22)·R(410) 칼정렬 · 이름은 말줄임(…)으로 숫자와 절대 안 겹침
      · 푸터: 헤더 시각과 중복되는 날짜·시각 없이 marketlive.kr 주소만 중앙 정렬 */
   function sectorCardRank(r, idx) {
-    const n = isNum(r && r.rank) ? Math.round(r.rank) : 0;
-    return n > 0 ? n : idx + 1;
+    /* v4.12.70 · 🐞 카드 순위는 '이 카드 안 순서' — 시장 전체 rank(2·4·14…)를 쓰면
+       주요 섹터 필터에서 1·3위가 사라졌다(미장 상승 상위에서 #1·#3 누락). 항상 1..N 연속. */
+    return idx + 1;
   }
   /* v4.12.28 · 한 줄 말줄임 — 폰트 크기는 고정하고 폭을 넘으면 끝을 … 로 자른다(숫자와 겹침 0) */
   function capEllipsis(g, text, maxW, size, weight) {
@@ -4913,10 +4958,15 @@ window.__ML_SVG = function (name, cls, size) {
     const bigOnly = !!o.bigOnly;
     const bigC = changeItems.filter((x) => x.big);
     const pctPool = bigOnly ? bigC : (bigC.length >= 12 ? bigC : changeItems);
-    const topN = Math.min(10, pctPool.length);
-    const top10 = pctPool.slice(0, topN);
-    const botN = Math.min(10, Math.max(0, pctPool.length - topN));
-    const bottom10 = botN ? pctPool.slice(-botN).reverse() : [];
+    /* v4.12.70 · 🐞 상승 칸엔 실제 상승(pct>0)만, 하락 칸엔 실제 하락(pct<0)만 —
+       예전엔 풀이 작아 +0.11%/+0.19%/+0.32% 빨간 상승이 '하락 하위'에 섞였다. */
+    const posPool = pctPool.filter((x) => isNum(x.pct) && x.pct > 0);
+    const negPool = pctPool.filter((x) => isNum(x.pct) && x.pct < 0);
+    const topPool = posPool.length ? posPool : pctPool;
+    const topN = Math.min(10, topPool.length);
+    const top10 = topPool.slice(0, topN);
+    const botN = Math.min(10, negPool.length);
+    const bottom10 = botN ? negPool.slice(-botN).reverse() : [];
     const valPool = bigOnly ? valueItems.filter((x) => x.big) : valueItems;
     const val10 = valPool.slice(0, 10);
     const valL = val10.slice(0, 5);
@@ -4939,24 +4989,24 @@ window.__ML_SVG = function (name, cls, size) {
     const mktTxt = String(mkt === 'kr' ? T('rkMktKr') : T('rkMktUs')).replace(/\uD83C[\uDDE6-\uDDFF]/g, '').replace(/\s+/g, ' ').trim();
     const title = '🏭 ' + T('ssCapTitle', { m: mktTxt });
     capGoldTitle(g, title, L, 70, 22, R - L - 12);
-    g.fillStyle = '#b9a982'; g.font = '700 10px ' + FONT; g.textAlign = 'left';
+    g.fillStyle = '#a9b8d0'; g.font = '700 10px ' + FONT; g.textAlign = 'left';
     const sub = T('ssNote') + ' · ' + T(mkt === 'kr' ? 'ssCapCountKr' : 'ssCapCountUs', { n: changeItems.length });
     g.fillText(sjFit(g, sub, R - L - 4, 10, 700, 8).text, L, 87);
-    g.strokeStyle = 'rgba(245,196,81,0.22)'; g.lineWidth = 1;
+    g.strokeStyle = 'rgba(212,175,95,0.22)'; g.lineWidth = 1;
     g.beginPath(); g.moveTo(L, 96); g.lineTo(R, 96); g.stroke();
     /* 가운데 얇은 세로 구분선 — 좌우 2열을 가르고 푸터 구분선 앞에서 끝난다 */
     const footY = H - FOOT_H;
-    g.strokeStyle = 'rgba(245,196,81,0.15)'; g.lineWidth = 1;
+    g.strokeStyle = 'rgba(212,175,95,0.15)'; g.lineWidth = 1;
     g.beginPath(); g.moveTo(MID, TOP_H + 4); g.lineTo(MID, footY - 4); g.stroke();
 
     const lines = [title + ' · ' + kstStamp(at)];
     let y = TOP_H;
 
     function secBar(label) {
-      capRound(g, L, y + 6, 4, 12, 2); g.fillStyle = '#f1c45a'; g.fill();
-      g.textAlign = 'left'; g.fillStyle = '#f1c45a'; g.font = '850 12.5px ' + FONT;
+      capRound(g, L, y + 6, 4, 12, 2); g.fillStyle = '#e8c87a'; g.fill();
+      g.textAlign = 'left'; g.fillStyle = '#e8c87a'; g.font = '850 12.5px ' + FONT;
       g.fillText(label, L + 10, y + 16);
-      g.strokeStyle = 'rgba(245,196,81,0.16)'; g.lineWidth = 1;
+      g.strokeStyle = 'rgba(212,175,95,0.16)'; g.lineWidth = 1;
       g.beginPath(); g.moveTo(L, y + SEC_H - 2); g.lineTo(R, y + SEC_H - 2); g.stroke();
       y += SEC_H;
     }
@@ -4982,12 +5032,12 @@ window.__ML_SVG = function (name, cls, size) {
       const rightX = colX + COLW;
       const pct = isNum(r.pct) ? r.pct : NaN;
       const dir = dirOf(pct);
-      if (i % 2 === 0) { capRound(g, colX - 4, yT + 0.7, COLW + 8, ROW - 1.4, 6); g.fillStyle = 'rgba(245,196,81,0.035)'; g.fill(); }
+      if (i % 2 === 0) { capRound(g, colX - 4, yT + 0.7, COLW + 8, ROW - 1.4, 6); g.fillStyle = 'rgba(212,175,95,0.035)'; g.fill(); }
       const rk = sectorCardRank(r, fbRank - 1);
       const cx = colX + 9, cy = yT + ROW / 2;
       if (rk <= 3) {
         g.beginPath(); g.arc(cx, cy, 7.5, 0, Math.PI * 2);
-        g.fillStyle = rk === 1 ? 'rgba(245,196,81,0.95)' : rk === 2 ? 'rgba(211,214,222,0.9)' : 'rgba(201,140,84,0.9)'; g.fill();
+        g.fillStyle = rk === 1 ? 'rgba(212,175,95,0.95)' : rk === 2 ? 'rgba(211,214,222,0.9)' : 'rgba(201,140,84,0.9)'; g.fill();
         g.fillStyle = '#1a1206'; g.font = '900 9px ' + FONT; g.textAlign = 'center';
         g.fillText(String(rk), cx, cy + 3.2);
       } else {
@@ -4996,22 +5046,22 @@ window.__ML_SVG = function (name, cls, size) {
       }
       /* 우측 숫자(메인)의 실제 폭을 먼저 잰 뒤 — 섹터명은 남는 폭 안에서 … 말줄임 */
       const mainTxt = mode === 'value' ? sectorValTxt(mkt, r.value) : fmtPct(pct);
-      const mainCol = mode === 'value' ? '#f1c45a' : (dir === 'up' ? CAP_UP : dir === 'down' ? CAP_DOWN : '#98a3b6');
+      const mainCol = mode === 'value' ? '#e8c87a' : (dir === 'up' ? CAP_UP : dir === 'down' ? CAP_DOWN : '#98a3b6');
       g.font = '850 11.5px ' + FONT; g.textAlign = 'right'; g.fillStyle = mainCol;
       g.fillText(mainTxt, rightX, yT + 12.8);
       const mainW = g.measureText(mainTxt).width;
       const nameX = colX + 20;
-      g.textAlign = 'left'; g.fillStyle = '#f6eedc';
+      g.textAlign = 'left'; g.fillStyle = '#eef3fb';
       g.fillText(capEllipsis(g, r.name || '', rightX - mainW - 5 - nameX, 11.5, 800), nameX, yT + 12.8);
       /* 보조 숫자(거래대금 / 등락률) + 대장주 1위 — 대장주도 남는 폭 안에서 … 말줄임 */
       const subTxt2 = mode === 'value' ? fmtPct(pct) : sectorValTxt(mkt, r.value);
-      const subCol2 = mode === 'value' ? (dir === 'up' ? CAP_UP : dir === 'down' ? CAP_DOWN : '#98a3b6') : '#b9a982';
+      const subCol2 = mode === 'value' ? (dir === 'up' ? CAP_UP : dir === 'down' ? CAP_DOWN : '#98a3b6') : '#a9b8d0';
       g.font = '800 8.5px ' + FONT; g.textAlign = 'right'; g.fillStyle = subCol2;
       g.fillText(subTxt2, rightX, yT + 22.4);
       const subW = g.measureText(subTxt2).width;
       const ld = (r.leaders && r.leaders.val && r.leaders.val[0]) || null;
       const ldTxt = ld ? (T('ssLeader1') + ' ' + ld.name) : T('ssLeadersNone');
-      g.textAlign = 'left'; g.fillStyle = '#b9a982';
+      g.textAlign = 'left'; g.fillStyle = '#a9b8d0';
       g.fillText(capEllipsis(g, ldTxt, rightX - subW - 5 - nameX, 8.5, 700), nameX, yT + 22.4);
     }
 
@@ -5022,11 +5072,11 @@ window.__ML_SVG = function (name, cls, size) {
         bottom10.length ? '▼ ' + T('ssCapBottom10') : '', CAP_DOWN, 'rgba(91,157,255,0.30)');
       lines.push('▲ ' + T('ssCapTop10'));
       top10.forEach((r, i) => lines.push(sectorCardRank(r, i) + '. ' + r.name + ' ' + fmtPct(r.pct) + ' · ' + sectorValTxt(mkt, r.value)));
-      lines.push('▼ ' + T('ssCapBottom10'));
-      bottom10.forEach((r, i) => lines.push(sectorCardRank(r, pctPool.length - 1 - i) + '. ' + r.name + ' ' + fmtPct(r.pct) + ' · ' + sectorValTxt(mkt, r.value)));
+      if (bottom10.length) lines.push('▼ ' + T('ssCapBottom10'));
+      bottom10.forEach((r, i) => lines.push(sectorCardRank(r, i) + '. ' + r.name + ' ' + fmtPct(r.pct) + ' · ' + sectorValTxt(mkt, r.value)));
       for (let i = 0; i < nRow1; i++) {
         if (top10[i]) row(XL, top10[i], i + 1, i, 'pct');
-        if (bottom10[i]) row(XR, bottom10[i], pctPool.length - i, i, 'pct');
+        if (bottom10[i]) row(XR, bottom10[i], i + 1, i, 'pct');
       }
       y += nRow1 * ROW;
     }
@@ -5034,8 +5084,8 @@ window.__ML_SVG = function (name, cls, size) {
     secBar(T('ssCapVal10'));
     lines.push('[' + T('ssCapVal10') + ']');
     if (nValRows) {
-      grpBar2(T('ssCapValL'), '#e3c47e', 'rgba(245,196,81,0.22)',
-        valR.length ? T('ssCapValR') : '', '#e3c47e', 'rgba(245,196,81,0.22)');
+      grpBar2(T('ssCapValL'), '#e8c87a', 'rgba(212,175,95,0.22)',
+        valR.length ? T('ssCapValR') : '', '#e8c87a', 'rgba(212,175,95,0.22)');
       valL.forEach((r, i) => lines.push((i + 1) + '. ' + r.name + ' ' + sectorValTxt(mkt, r.value) + ' · ' + fmtPct(r.pct)));
       valR.forEach((r, i) => lines.push((i + 6) + '. ' + r.name + ' ' + sectorValTxt(mkt, r.value) + ' · ' + fmtPct(r.pct)));
       for (let i = 0; i < nValRows; i++) {
@@ -5046,9 +5096,9 @@ window.__ML_SVG = function (name, cls, size) {
     }
 
     /* v4.12.28 · 푸터 — 날짜·시각 없이 marketlive.kr 주소만 중앙 정렬(겹침 0) */
-    g.strokeStyle = 'rgba(245,196,81,0.18)'; g.lineWidth = 1;
+    g.strokeStyle = 'rgba(212,175,95,0.18)'; g.lineWidth = 1;
     g.beginPath(); g.moveTo(L, footY + 4); g.lineTo(R, footY + 4); g.stroke();
-    g.textAlign = 'center'; g.fillStyle = '#f0c35a'; g.font = '850 13px ' + FONT;
+    g.textAlign = 'center'; g.fillStyle = '#e8c87a'; g.font = '850 13px ' + FONT;
     g.fillText('marketlive.kr', W / 2, footY + 24);
     /* v4.12.45 · 구글·다음 검색 유도 한 줄 — marketlive.kr 바로 아래 정중앙 */
     capSearchPrompt(g, W / 2, footY + 41, 9.6, R - L - 8);
@@ -5092,24 +5142,24 @@ window.__ML_SVG = function (name, cls, size) {
     const mktTxt = String(mkt === 'kr' ? T('rkMktKr') : T('rkMktUs')).replace(/\uD83C[\uDDE6-\uDDFF]/g, '').replace(/\s+/g, ' ').trim();
     const title = '🏆 ' + T('rkCapTitle', { m: mktTxt });
     capGoldTitle(g, title, L, 70, 22, R - L - 12);
-    g.fillStyle = '#b9a982'; g.font = '700 10px ' + FONT; g.textAlign = 'left';
+    g.fillStyle = '#a9b8d0'; g.font = '700 10px ' + FONT; g.textAlign = 'left';
     const prevMd = String(o.prevDate || '');
     const sub = (mkt === 'kr')
       ? (o.prevDay ? T('rkCapSubPre', { d: prevMd.length === 8 ? prevMd.slice(4, 6) + '.' + prevMd.slice(6, 8) : '' }) : T('rkNote'))
       : T('rkNoteUs');
     g.fillText(sjFit(g, sub, R - L - 4, 10, 700, 8).text, L, 87);
-    g.strokeStyle = 'rgba(245,196,81,0.22)'; g.lineWidth = 1;
+    g.strokeStyle = 'rgba(212,175,95,0.22)'; g.lineWidth = 1;
     g.beginPath(); g.moveTo(L, 96); g.lineTo(R, 96); g.stroke();
     const footY = H - FOOT_H;
-    g.strokeStyle = 'rgba(245,196,81,0.15)'; g.lineWidth = 1;
+    g.strokeStyle = 'rgba(212,175,95,0.15)'; g.lineWidth = 1;
     g.beginPath(); g.moveTo(MID, TOP_H + 4); g.lineTo(MID, footY - 4); g.stroke();
     const lines = [title + ' · ' + kstStamp(at)];
     let y = TOP_H;
     function secBar(label) {
-      capRound(g, L, y + 6, 4, 12, 2); g.fillStyle = '#f1c45a'; g.fill();
-      g.textAlign = 'left'; g.fillStyle = '#f1c45a'; g.font = '850 12.5px ' + FONT;
+      capRound(g, L, y + 6, 4, 12, 2); g.fillStyle = '#e8c87a'; g.fill();
+      g.textAlign = 'left'; g.fillStyle = '#e8c87a'; g.font = '850 12.5px ' + FONT;
       g.fillText(label, L + 10, y + 16);
-      g.strokeStyle = 'rgba(245,196,81,0.16)'; g.lineWidth = 1;
+      g.strokeStyle = 'rgba(212,175,95,0.16)'; g.lineWidth = 1;
       g.beginPath(); g.moveTo(L, y + SEC_H - 2); g.lineTo(R, y + SEC_H - 2); g.stroke();
       y += SEC_H;
     }
@@ -5133,11 +5183,11 @@ window.__ML_SVG = function (name, cls, size) {
       const rightX = colX + COLW;
       const pct = isNum(r.pct) ? r.pct : NaN;
       const dir = dirOf(pct);
-      if (i % 2 === 0) { capRound(g, colX - 4, yT + 0.7, COLW + 8, ROW - 1.4, 6); g.fillStyle = 'rgba(245,196,81,0.035)'; g.fill(); }
+      if (i % 2 === 0) { capRound(g, colX - 4, yT + 0.7, COLW + 8, ROW - 1.4, 6); g.fillStyle = 'rgba(212,175,95,0.035)'; g.fill(); }
       const cx = colX + 9, cy = yT + ROW / 2;
       if (rk <= 3) {
         g.beginPath(); g.arc(cx, cy, 7.5, 0, Math.PI * 2);
-        g.fillStyle = rk === 1 ? 'rgba(245,196,81,0.95)' : rk === 2 ? 'rgba(211,214,222,0.9)' : 'rgba(201,140,84,0.9)'; g.fill();
+        g.fillStyle = rk === 1 ? 'rgba(212,175,95,0.95)' : rk === 2 ? 'rgba(211,214,222,0.9)' : 'rgba(201,140,84,0.9)'; g.fill();
         g.fillStyle = '#1a1206'; g.font = '900 9px ' + FONT; g.textAlign = 'center';
         g.fillText(String(rk), cx, cy + 3.2);
       } else {
@@ -5145,20 +5195,20 @@ window.__ML_SVG = function (name, cls, size) {
         g.fillText(String(rk), cx, cy + 3.4);
       }
       const mainTxt = mode === 'value' ? rkCardValTxt(mkt, r) : fmtPct(pct);
-      const mainCol = mode === 'value' ? '#f1c45a' : (dir === 'up' ? CAP_UP : dir === 'down' ? CAP_DOWN : '#98a3b6');
+      const mainCol = mode === 'value' ? '#e8c87a' : (dir === 'up' ? CAP_UP : dir === 'down' ? CAP_DOWN : '#98a3b6');
       g.font = '850 11.5px ' + FONT; g.textAlign = 'right'; g.fillStyle = mainCol;
       g.fillText(mainTxt, rightX, yT + 12.8);
       const mainW = g.measureText(mainTxt).width;
       const nameX = colX + 20;
-      g.textAlign = 'left'; g.fillStyle = '#f6eedc';
+      g.textAlign = 'left'; g.fillStyle = '#eef3fb';
       g.fillText(capEllipsis(g, r.name || '', rightX - mainW - 5 - nameX, 11.5, 800), nameX, yT + 12.8);
       const mkTxt = /^(1|KOSDAQ)$/i.test(String(r.market || '')) ? 'KOSDAQ' : (/^(0|KOSPI)$/i.test(String(r.market || '')) ? 'KOSPI' : String(r.ex || ''));
       const codeTxt = [String(r.code || ''), mkTxt].filter(Boolean).join(' · ');
-      g.font = '700 8.5px ' + FONT; g.textAlign = 'left'; g.fillStyle = '#8a7a57';
+      g.font = '700 8.5px ' + FONT; g.textAlign = 'left'; g.fillStyle = '#7f8fab';
       g.fillText(capEllipsis(g, codeTxt, COLW - 86, 8.5, 700), nameX, yT + 22.4);
       const sub2 = mode === 'value' ? fmtPct(pct) : rkCardPxTxt(mkt, r);
       g.font = '800 8.5px ' + FONT; g.textAlign = 'right';
-      g.fillStyle = mode === 'value' ? (dir === 'up' ? CAP_UP : dir === 'down' ? CAP_DOWN : '#98a3b6') : '#b9a982';
+      g.fillStyle = mode === 'value' ? (dir === 'up' ? CAP_UP : dir === 'down' ? CAP_DOWN : '#98a3b6') : '#a9b8d0';
       g.fillText(sub2, rightX, yT + 22.4);
     }
     secBar('▲▼ ' + T('rkUp') + ' · ' + T('rkDown') + ' TOP 10');
@@ -5179,7 +5229,7 @@ window.__ML_SVG = function (name, cls, size) {
     secBar(T('rkCapValSec'));
     lines.push('[' + T('rkCapValSec') + ']');
     if (nVal) {
-      grpBar2(T('ssCapValL'), '#e3c47e', 'rgba(245,196,81,0.22)', valR.length ? T('ssCapValR') : '', '#e3c47e', 'rgba(245,196,81,0.22)');
+      grpBar2(T('ssCapValL'), '#e8c87a', 'rgba(212,175,95,0.22)', valR.length ? T('ssCapValR') : '', '#e8c87a', 'rgba(212,175,95,0.22)');
       lines.push(T('ssCapValL'));
       valL.forEach((r, i) => lines.push((i + 1) + '. ' + r.name + ' ' + rkCardValTxt(mkt, r) + ' · ' + fmtPct(r.pct)));
       lines.push(T('ssCapValR'));
@@ -5190,9 +5240,9 @@ window.__ML_SVG = function (name, cls, size) {
       }
       y += nVal * ROW;
     }
-    g.strokeStyle = 'rgba(245,196,81,0.18)'; g.lineWidth = 1;
+    g.strokeStyle = 'rgba(212,175,95,0.18)'; g.lineWidth = 1;
     g.beginPath(); g.moveTo(L, footY + 4); g.lineTo(R, footY + 4); g.stroke();
-    g.textAlign = 'center'; g.fillStyle = '#f0c35a'; g.font = '850 13px ' + FONT;
+    g.textAlign = 'center'; g.fillStyle = '#e8c87a'; g.font = '850 13px ' + FONT;
     g.fillText('marketlive.kr', W / 2, footY + 24);
     /* v4.12.45 · 구글·다음 검색 유도 한 줄 — marketlive.kr 바로 아래 정중앙 */
     capSearchPrompt(g, W / 2, footY + 41, 9.6, R - L - 8);
@@ -6250,16 +6300,16 @@ window.__ML_SVG = function (name, cls, size) {
     g.scale(S, S);
     g.textBaseline = 'alphabetic';
     const bg = g.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, '#0c0906'); bg.addColorStop(0.5, '#151006'); bg.addColorStop(1, '#0a0806');
+    bg.addColorStop(0, '#0d1424'); bg.addColorStop(0.5, '#111c30'); bg.addColorStop(1, '#0c1322');
     g.fillStyle = bg; g.fillRect(0, 0, W, H);
     const gl = g.createRadialGradient(W - 24, 8, 8, W - 24, 8, 300);
-    gl.addColorStop(0, 'rgba(245,196,81,0.20)'); gl.addColorStop(1, 'rgba(245,196,81,0)');
+    gl.addColorStop(0, 'rgba(212,175,95,0.20)'); gl.addColorStop(1, 'rgba(212,175,95,0)');
     g.fillStyle = gl; g.fillRect(0, 0, W, H);
     const gl2 = g.createRadialGradient(10, H - 10, 8, 10, H - 10, 260);
-    gl2.addColorStop(0, 'rgba(245,196,81,0.10)'); gl2.addColorStop(1, 'rgba(245,196,81,0)');
+    gl2.addColorStop(0, 'rgba(212,175,95,0.10)'); gl2.addColorStop(1, 'rgba(212,175,95,0)');
     g.fillStyle = gl2; g.fillRect(0, 0, W, H);
-    capRound(g, 9, 9, W - 18, H - 18, 22); g.strokeStyle = 'rgba(245,196,81,0.42)'; g.lineWidth = 1.2; g.stroke();
-    capRound(g, 15, 15, W - 30, H - 30, 17); g.strokeStyle = 'rgba(245,196,81,0.13)'; g.lineWidth = 0.8; g.stroke();
+    capRound(g, 9, 9, W - 18, H - 18, 22); g.strokeStyle = 'rgba(212,175,95,0.42)'; g.lineWidth = 1.2; g.stroke();
+    capRound(g, 15, 15, W - 30, H - 30, 17); g.strokeStyle = 'rgba(212,175,95,0.13)'; g.lineWidth = 0.8; g.stroke();
     return { cv, g, S };
   }
   /* ══ v4.11.7 · 최종 확정 로고(2번 · 라이브 링 + 3바 + 빨간 점 + ● LIVE) 캔버스 벡터 마크
@@ -6333,9 +6383,9 @@ window.__ML_SVG = function (name, cls, size) {
   function capBrandRow(g, W, PAD, y, rightTxt) {
     /* v4.11.7 · 금색 점 → 최종 로고 마크(라이브 링) */
     mlMarkCanvas(g, PAD + 8, y - 5, 8.2, false);
-    g.textAlign = 'left'; g.fillStyle = '#f2c45c'; g.font = '850 12.5px ' + FONT;
+    g.textAlign = 'left'; g.fillStyle = '#e8c87a'; g.font = '850 12.5px ' + FONT;
     g.fillText(T('brand'), PAD + 22, y);
-    g.fillStyle = '#b9a982'; g.font = '700 11px ' + FONT; g.textAlign = 'right';
+    g.fillStyle = '#a9b8d0'; g.font = '700 11px ' + FONT; g.textAlign = 'right';
     g.fillText(String(rightTxt || ''), W - PAD, y);
     g.textAlign = 'left';
   }
@@ -6354,18 +6404,18 @@ window.__ML_SVG = function (name, cls, size) {
     g.textAlign = 'center'; g.textBaseline = 'alphabetic';
     const f = sjFit(g, CAP_SEARCH, maxW || 380, size || 9.4, 800, 7.5);
     g.font = '800 ' + f.size + 'px ' + FONT;
-    g.fillStyle = '#e3c47e';
+    g.fillStyle = '#e8c87a';
     g.fillText(f.text, cx, y);
     g.restore();
   }
   function capFooter(g, W, PAD, baseY) {
-    g.strokeStyle = 'rgba(245,196,81,0.18)'; g.lineWidth = 1;
+    g.strokeStyle = 'rgba(212,175,95,0.18)'; g.lineWidth = 1;
     g.beginPath(); g.moveTo(PAD, baseY - 20); g.lineTo(W - PAD, baseY - 20); g.stroke();
     g.textAlign = 'center';
     const bf = sjFit(g, T('brand') + ' · marketlive.kr', W - PAD * 2, 13, 850, 9.5);
-    g.fillStyle = '#f0c35a'; g.font = '850 ' + bf.size + 'px ' + FONT;
+    g.fillStyle = '#e8c87a'; g.font = '850 ' + bf.size + 'px ' + FONT;
     g.fillText(bf.text, W / 2, baseY);
-    g.fillStyle = '#8a7a57'; g.font = '600 8.8px ' + FONT;
+    g.fillStyle = '#7f8fab'; g.font = '600 8.8px ' + FONT;
     g.fillText(kstStamp(), W / 2, baseY + 14);
     /* v4.12.45 · 검색 유도 한 줄 — 구글·다음에서 "마켓라이브" 검색 */
     capSearchPrompt(g, W / 2, baseY + 29, 9.4, W - PAD * 2);
@@ -6444,32 +6494,32 @@ window.__ML_SVG = function (name, cls, size) {
     const g = cv.getContext('2d');
     g.scale(S, S); g.textBaseline = 'alphabetic'; g.textAlign = 'left';
     const bg = g.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, '#0c0906'); bg.addColorStop(0.5, '#151006'); bg.addColorStop(1, '#0a0806');
+    bg.addColorStop(0, '#0d1424'); bg.addColorStop(0.5, '#111c30'); bg.addColorStop(1, '#0c1322');
     g.fillStyle = bg; g.fillRect(0, 0, W, H);
     const gl = g.createRadialGradient(W - 24, 8, 8, W - 24, 8, 300);
-    gl.addColorStop(0, 'rgba(245,196,81,0.20)'); gl.addColorStop(1, 'rgba(245,196,81,0)');
+    gl.addColorStop(0, 'rgba(212,175,95,0.20)'); gl.addColorStop(1, 'rgba(212,175,95,0)');
     g.fillStyle = gl; g.fillRect(0, 0, W, H);
     const gl2 = g.createRadialGradient(10, H - 10, 8, 10, H - 10, 260);
-    gl2.addColorStop(0, 'rgba(245,196,81,0.10)'); gl2.addColorStop(1, 'rgba(245,196,81,0)');
+    gl2.addColorStop(0, 'rgba(212,175,95,0.10)'); gl2.addColorStop(1, 'rgba(212,175,95,0)');
     g.fillStyle = gl2; g.fillRect(0, 0, W, H);
-    capRound(g, 9, 9, W - 18, H - 18, 22); g.strokeStyle = 'rgba(245,196,81,0.42)'; g.lineWidth = 1.2; g.stroke();
-    capRound(g, 15, 15, W - 30, H - 30, 17); g.strokeStyle = 'rgba(245,196,81,0.13)'; g.lineWidth = 0.8; g.stroke();
+    capRound(g, 9, 9, W - 18, H - 18, 22); g.strokeStyle = 'rgba(212,175,95,0.42)'; g.lineWidth = 1.2; g.stroke();
+    capRound(g, 15, 15, W - 30, H - 30, 17); g.strokeStyle = 'rgba(212,175,95,0.13)'; g.lineWidth = 0.8; g.stroke();
     /* 헤더 — [로고] 마켓라이브 · AI 증시비서 루나/레오 ↔ 발행 YYYY.MM.DD HH:MM KST */
     mlMarkCanvas(g, PAD + 8, 34, 8.2, false);
-    g.textAlign = 'left'; g.fillStyle = '#f2c45c';
+    g.textAlign = 'left'; g.fillStyle = '#e8c87a';
     const leftTxt = T('brand') + ' · ' + T('aiCapTitle') + ' ' + nm;
     const lf = sjFit(g, leftTxt, inner - 122, 12.6, 850, 8.5);
     g.fillText(lf.text, PAD + 22, 39);
-    g.fillStyle = '#b9a982'; g.font = '700 10.2px ' + FONT; g.textAlign = 'right';
+    g.fillStyle = '#a9b8d0'; g.font = '700 10.2px ' + FONT; g.textAlign = 'right';
     g.fillText('발행 ' + kstStamp(o && o.at ? o.at : Date.now()), W - PAD, 39);
     g.textAlign = 'left';
-    g.strokeStyle = 'rgba(245,196,81,0.20)'; g.lineWidth = 1; g.beginPath(); g.moveTo(PAD, 54); g.lineTo(W - PAD, 54); g.stroke();
+    g.strokeStyle = 'rgba(212,175,95,0.20)'; g.lineWidth = 1; g.beginPath(); g.moveTo(PAD, 54); g.lineTo(W - PAD, 54); g.stroke();
     /* 제목 */
     capGoldTitle(g, '💬 ' + T('aiCapTitle') + ' ' + nm, PAD, headH + 12, 21, inner);
     /* 질문 말풍선 */
     capRound(g, PAD, qTop, inner, qBoxH, 12);
-    g.fillStyle = 'rgba(245,196,81,0.10)'; g.fill();
-    g.strokeStyle = 'rgba(245,196,81,0.34)'; g.lineWidth = 1; g.stroke();
+    g.fillStyle = 'rgba(212,175,95,0.10)'; g.fill();
+    g.strokeStyle = 'rgba(212,175,95,0.34)'; g.lineWidth = 1; g.stroke();
     g.fillStyle = '#d6b263'; g.font = '850 9.2px ' + FONT;
     g.fillText('질문', PAD + 14, qTop + 16);
     g.fillStyle = '#f8f1de'; g.font = qFont;
@@ -6495,7 +6545,7 @@ window.__ML_SVG = function (name, cls, size) {
       g.fillStyle = '#1a1206'; g.font = '900 13px ' + FONT; g.textAlign = 'center'; g.fillText('AI', ax, ay + 4.5); g.textAlign = 'left';
     }
     g.restore();
-    g.beginPath(); g.arc(ax, ay, 15, 0, Math.PI * 2); g.strokeStyle = 'rgba(245,196,81,0.75)'; g.lineWidth = 1.4; g.stroke();
+    g.beginPath(); g.arc(ax, ay, 15, 0, Math.PI * 2); g.strokeStyle = 'rgba(212,175,95,0.75)'; g.lineWidth = 1.4; g.stroke();
     /* 이름 배지 + 답변 본문 */
     g.fillStyle = '#ffe7b0'; g.font = '850 10.8px ' + FONT;
     g.fillText(T('aiCapTitle') + ' ' + nm, PAD + 14 + 38, aTop + 12 + 13);
@@ -6514,8 +6564,8 @@ window.__ML_SVG = function (name, cls, size) {
         let cx = PAD + 13;
         for (const ch of cr2) {
           capRound(g, cx, cy, ch.w, 16, 8);
-          g.fillStyle = 'rgba(245,196,81,0.10)'; g.fill();
-          g.strokeStyle = 'rgba(245,196,81,0.30)'; g.lineWidth = 0.8; g.stroke();
+          g.fillStyle = 'rgba(212,175,95,0.10)'; g.fill();
+          g.strokeStyle = 'rgba(212,175,95,0.30)'; g.lineWidth = 0.8; g.stroke();
           g.fillStyle = '#e9d7ae';
           const cf = sjFit(g, ch.t, ch.w - 10, 9.2, 750, 7.5);
           g.fillText(cf.text, cx + 6, cy + 11.2);
@@ -6526,10 +6576,10 @@ window.__ML_SVG = function (name, cls, size) {
     }
     /* 푸터 — ※ 투자 참고용 · AI 자동 정리 ↔ marketlive.kr */
     const fy = H - 40;
-    g.strokeStyle = 'rgba(245,196,81,0.18)'; g.lineWidth = 1; g.beginPath(); g.moveTo(PAD, fy - 17); g.lineTo(W - PAD, fy - 17); g.stroke();
-    g.textAlign = 'left'; g.fillStyle = '#8a7a57'; g.font = '650 9.4px ' + FONT;
+    g.strokeStyle = 'rgba(212,175,95,0.18)'; g.lineWidth = 1; g.beginPath(); g.moveTo(PAD, fy - 17); g.lineTo(W - PAD, fy - 17); g.stroke();
+    g.textAlign = 'left'; g.fillStyle = '#7f8fab'; g.font = '650 9.4px ' + FONT;
     g.fillText('※ 투자 참고용 · AI 자동 정리', PAD, fy);
-    g.textAlign = 'right'; g.fillStyle = '#f0c35a'; g.font = '850 10.4px ' + FONT;
+    g.textAlign = 'right'; g.fillStyle = '#e8c87a'; g.font = '850 10.4px ' + FONT;
     g.fillText('marketlive.kr', W - PAD, fy);
     /* v4.12.45 · 구글·다음 검색 유도 한 줄 — 정중앙 */
     capSearchPrompt(g, W / 2, fy + 15, 9.4, inner - 8);
@@ -6577,11 +6627,11 @@ window.__ML_SVG = function (name, cls, size) {
       const { cv, g } = capBase(W, H);
       capBrandRow(g, W, PAD, 38, kstStamp(at));
       capGoldTitle(g, '📊 ' + typeLabel + ' TOP ' + rows.length, PAD, 76, 24, inner - 20);
-      g.fillStyle = '#b9a982'; g.font = '700 10.5px ' + FONT; g.textAlign = 'left';
+      g.fillStyle = '#a9b8d0'; g.font = '700 10.5px ' + FONT; g.textAlign = 'left';
       g.fillText(mktLabel + ' · ' + T('rk100Title') + ' · ' + T('asof') + ' ' + kstHM(at), PAD, 96);
-      g.strokeStyle = 'rgba(245,196,81,0.22)'; g.lineWidth = 1;
+      g.strokeStyle = 'rgba(212,175,95,0.22)'; g.lineWidth = 1;
       g.beginPath(); g.moveTo(PAD, 110); g.lineTo(W - PAD, 110); g.stroke();
-      g.fillStyle = '#8a7a57'; g.font = '800 8.8px ' + FONT; g.textAlign = 'left';
+      g.fillStyle = '#7f8fab'; g.font = '800 8.8px ' + FONT; g.textAlign = 'left';
       g.fillText(T('rk100Title'), PAD + 26, 124);
       g.textAlign = 'right';
       g.fillText(T('qPrice') + ' · ' + typeLabel, 320, 124);
@@ -6592,27 +6642,27 @@ window.__ML_SVG = function (name, cls, size) {
         const yT = y0 + i * ROW;
         const pct = isNum(r.pct) ? r.pct : NaN;
         const dir = dirOf(pct);
-        if (i % 2 === 0) { capRound(g, PAD - 7, yT + 1, inner + 14, ROW - 2, 8); g.fillStyle = 'rgba(245,196,81,0.035)'; g.fill(); }
+        if (i % 2 === 0) { capRound(g, PAD - 7, yT + 1, inner + 14, ROW - 2, 8); g.fillStyle = 'rgba(212,175,95,0.035)'; g.fill(); }
         if (i < 3) {
           g.beginPath(); g.arc(PAD + 9, yT + 20, 10, 0, Math.PI * 2);
-          g.fillStyle = i === 0 ? 'rgba(245,196,81,0.95)' : i === 1 ? 'rgba(211,214,222,0.9)' : 'rgba(201,140,84,0.9)'; g.fill();
+          g.fillStyle = i === 0 ? 'rgba(212,175,95,0.95)' : i === 1 ? 'rgba(211,214,222,0.9)' : 'rgba(201,140,84,0.9)'; g.fill();
           g.fillStyle = '#1a1206'; g.font = '900 11px ' + FONT; g.textAlign = 'center';
           g.fillText(String(i + 1), PAD + 9, yT + 24);
         } else {
-          g.fillStyle = '#8a7a57'; g.font = '800 11px ' + FONT; g.textAlign = 'center';
+          g.fillStyle = '#7f8fab'; g.font = '800 11px ' + FONT; g.textAlign = 'center';
           g.fillText(String(i + 1), PAD + 9, yT + 24);
         }
-        g.textAlign = 'left'; g.fillStyle = '#f6eedc'; g.font = '750 13px ' + FONT;
+        g.textAlign = 'left'; g.fillStyle = '#eef3fb'; g.font = '750 13px ' + FONT;
         const nm = sjFit(g, String(r.name || ''), 142, 13, 750, 9);
         g.fillText(nm.text, PAD + 26, yT + 18);
-        g.fillStyle = '#8a7a57'; g.font = '700 8.6px ' + FONT;
+        g.fillStyle = '#7f8fab'; g.font = '700 8.6px ' + FONT;
         g.fillText(subLine(r), PAD + 26, yT + 32);
         g.textAlign = 'right'; g.fillStyle = '#e9dec2'; g.font = '750 11px ' + FONT;
         g.fillText(priceTxt(r), 320, yT + 16);
         g.fillStyle = dir === 'up' ? CAP_UP : dir === 'down' ? CAP_DOWN : '#98a3b6'; g.font = '800 11px ' + FONT;
         g.fillText(fmtPct(pct), 320, yT + 31);
         const vf = sjFit(g, valTxtOf(r), 86, o.type === 'value' ? 11.5 : 10, o.type === 'value' ? 800 : 700, 7.5);
-        g.fillStyle = o.type === 'value' ? '#ffe7b0' : '#b9a982'; g.font = (o.type === 'value' ? '800 ' : '700 ') + vf.size + 'px ' + FONT;
+        g.fillStyle = o.type === 'value' ? '#ffe7b0' : '#a9b8d0'; g.font = (o.type === 'value' ? '800 ' : '700 ') + vf.size + 'px ' + FONT;
         g.fillText(vf.text, W - PAD, yT + 24);
       });
       capFooter(g, W, PAD, H - 48);
@@ -6626,11 +6676,11 @@ window.__ML_SVG = function (name, cls, size) {
     const { cv, g } = capBase(W, H);
     capBrandRow(g, W, PAD, 38, kstStamp(at));
     capGoldTitle(g, '📊 ' + typeLabel + ' TOP ' + rows.length, PAD, 78, 29, inner - 20);
-    g.fillStyle = '#b9a982'; g.font = '700 11px ' + FONT; g.textAlign = 'left';
+    g.fillStyle = '#a9b8d0'; g.font = '700 11px ' + FONT; g.textAlign = 'left';
     g.fillText(capEllipsis(g, mktLabel + ' · ' + T('rk100Title') + ' · ' + T('asof') + ' ' + kstHM(at) + ' KST', inner, 11, 700), PAD, 99);
-    g.strokeStyle = 'rgba(245,196,81,0.22)'; g.lineWidth = 1;
+    g.strokeStyle = 'rgba(212,175,95,0.22)'; g.lineWidth = 1;
     g.beginPath(); g.moveTo(PAD, 108); g.lineTo(W - PAD, 108); g.stroke();
-    g.fillStyle = '#8a7a57'; g.font = '800 9.2px ' + FONT; g.textAlign = 'left';
+    g.fillStyle = '#7f8fab'; g.font = '800 9.2px ' + FONT; g.textAlign = 'left';
     for (const c of [0, 1]) {
       const cx0 = PAD + c * (COLW + GAP);
       const first = c === 0 ? 1 : half + 1;
@@ -6645,15 +6695,15 @@ window.__ML_SVG = function (name, cls, size) {
       const yT = TOPH + rowI * (ROW + RGAP);
       const pct = isNum(r.pct) ? r.pct : NaN;
       const dir = dirOf(pct);
-      if (rowI % 2 === 0) { capRound(g, x0 - 5, yT, COLW + 10, ROW - 2, 7); g.fillStyle = 'rgba(245,196,81,0.035)'; g.fill(); }
+      if (rowI % 2 === 0) { capRound(g, x0 - 5, yT, COLW + 10, ROW - 2, 7); g.fillStyle = 'rgba(212,175,95,0.035)'; g.fill(); }
       const rcX = x0 + 11, rcY = yT + (ROW - 2) / 2;
       if (i < 3) {
         g.beginPath(); g.arc(rcX, rcY, 9, 0, Math.PI * 2);
-        g.fillStyle = i === 0 ? 'rgba(245,196,81,0.95)' : i === 1 ? 'rgba(211,214,222,0.9)' : 'rgba(201,140,84,0.9)'; g.fill();
+        g.fillStyle = i === 0 ? 'rgba(212,175,95,0.95)' : i === 1 ? 'rgba(211,214,222,0.9)' : 'rgba(201,140,84,0.9)'; g.fill();
         g.fillStyle = '#1a1206'; g.font = '900 9.8px ' + FONT; g.textAlign = 'center';
         g.fillText(String(i + 1), rcX, rcY + 3.4);
       } else {
-        g.fillStyle = '#8a7a57'; g.font = '800 9.8px ' + FONT; g.textAlign = 'center';
+        g.fillStyle = '#7f8fab'; g.font = '800 9.8px ' + FONT; g.textAlign = 'center';
         g.fillText(String(i + 1), rcX, rcY + 3.4);
       }
       /* 1줄 우측 — 등락률(맨 끝) + 현재가(그 왼쪽) */
@@ -6668,17 +6718,17 @@ window.__ML_SVG = function (name, cls, size) {
       g.fillText(pxTxt, pxRight, yT + 15);
       /* 2줄 우측 — 거래대금 */
       const vTxt = valTxtOf(r);
-      g.font = '700 9.2px ' + FONT; g.fillStyle = o.type === 'value' ? '#ffe7b0' : '#b9a982';
+      g.font = '700 9.2px ' + FONT; g.fillStyle = o.type === 'value' ? '#ffe7b0' : '#a9b8d0';
       const vW = g.measureText(vTxt).width;
       g.fillText(vTxt, x0 + COLW, yT + 29.5);
       /* 이름(1줄 왼쪽) — sjFit로 잘림 없이 축소 */
       const nameX = x0 + 25;
       const nameMax = Math.max(50, pxRight - pxW - 6 - nameX);
-      g.textAlign = 'left'; g.fillStyle = '#f6eedc';
+      g.textAlign = 'left'; g.fillStyle = '#eef3fb';
       const nf = sjFit(g, String(r.name || ''), nameMax, 12.5, 750, 8.6);
       g.fillText(nf.text, nameX, yT + 15);
       /* 2줄 왼쪽 — 코드·시장(+신규상장) */
-      g.fillStyle = '#8a7a57'; g.font = '700 8.6px ' + FONT;
+      g.fillStyle = '#7f8fab'; g.font = '700 8.6px ' + FONT;
       g.fillText(capEllipsis(g, subLine(r), Math.max(40, x0 + COLW - vW - 8 - nameX), 8.6, 700), nameX, yT + 29.5);
       g.textAlign = 'left';
     });
@@ -6705,7 +6755,7 @@ window.__ML_SVG = function (name, cls, size) {
     const { cv, g } = capBase(W, H);
     capBrandRow(g, W, PAD, 38, T('liqAsOf') + ' ' + kstHMS(ts));
     capGoldTitle(g, '💥 ' + T('liqTitle'), PAD, 76, 22, inner - 12);
-    g.fillStyle = '#b9a982'; g.font = '800 10.5px ' + FONT; g.textAlign = 'left';
+    g.fillStyle = '#a9b8d0'; g.font = '800 10.5px ' + FONT; g.textAlign = 'left';
     g.fillText(sym + '/USDT · ' + tfLabel + ' · ' + T('liqSub'), PAD, 96);
     /* 현재가 · 등락률 · 출처 */
     g.fillStyle = '#fff4d6'; g.font = '900 30px ' + FONT; g.textAlign = 'left';
@@ -6718,19 +6768,19 @@ window.__ML_SVG = function (name, cls, size) {
     g.fillText(fmtPct(chg), PAD + pxW + 8, 129);
     const cw = g.measureText(fmtPct(chg)).width;
     if (a.priceSrc) {
-      g.fillStyle = '#8a7a57'; g.font = '800 8.6px ' + FONT;
+      g.fillStyle = '#7f8fab'; g.font = '800 8.6px ' + FONT;
       capRound(g, PAD + pxW + cw + 16, 115, g.measureText(String(a.priceSrc)).width + 10, 16, 5);
-      g.fillStyle = 'rgba(245,196,81,0.12)'; g.fill();
-      g.fillStyle = '#c9b382'; g.fillText(String(a.priceSrc), PAD + pxW + cw + 21, 126);
+      g.fillStyle = 'rgba(212,175,95,0.12)'; g.fill();
+      g.fillStyle = '#a9b8d0'; g.fillText(String(a.priceSrc), PAD + pxW + cw + 21, 126);
     }
     /* 우측 메타 — OKX 롱숏비율 · OI (두 줄로 겹침 없이) */
     const ratioTxt = T('liqRatio') + ' ' + (a.ratio && isNum(a.ratio.v) ? fmt(a.ratio.v, 2) : '–');
     const oiSrc = (a.oi && a.oi.src) || 'Bitget';
     const oiTxt = oiSrc + ' OI ' + (a.oi && isNum(a.oi.usd) ? usdShort(a.oi.usd) : '–');
     g.textAlign = 'right';
-    g.fillStyle = '#b9a982'; g.font = '700 9.8px ' + FONT;
+    g.fillStyle = '#a9b8d0'; g.font = '700 9.8px ' + FONT;
     g.fillText(ratioTxt, W - PAD, 114);
-    g.fillStyle = '#f6eedc'; g.font = '800 10.5px ' + FONT;
+    g.fillStyle = '#eef3fb'; g.font = '800 10.5px ' + FONT;
     g.fillText(oiTxt, W - PAD, 130);
     g.textAlign = 'left';
     /* 1h / 4h / 24h 청산 카드 */
@@ -6739,13 +6789,13 @@ window.__ML_SVG = function (name, cls, size) {
       const w = m[k] || {};
       const x = PAD + i * (wW + wGap);
       capRound(g, x, wTop, wW, wH, 10);
-      g.fillStyle = 'rgba(245,196,81,0.055)'; g.fill();
-      g.strokeStyle = 'rgba(245,196,81,0.22)'; g.lineWidth = 1; g.stroke();
-      g.fillStyle = '#b9a982'; g.font = '800 9.5px ' + FONT; g.textAlign = 'left';
+      g.fillStyle = 'rgba(212,175,95,0.055)'; g.fill();
+      g.strokeStyle = 'rgba(212,175,95,0.22)'; g.lineWidth = 1; g.stroke();
+      g.fillStyle = '#a9b8d0'; g.font = '800 9.5px ' + FONT; g.textAlign = 'left';
       g.fillText(T(tk), x + 9, wTop + 16);
       g.fillStyle = '#fff4d6'; g.font = '850 15px ' + FONT;
       g.fillText(usdShort(w.totalUsd), x + 9, wTop + 36);
-      g.fillStyle = '#8a7a57'; g.font = '700 8.6px ' + FONT;
+      g.fillStyle = '#7f8fab'; g.font = '700 8.6px ' + FONT;
       g.fillText(T('liqCntUnit', { n: fmt(num(w.count) || 0, 0) }), x + 9, wTop + 50);
       const lp = liqGaugeOf(w);
       const pct = lp == null ? 50 : clamp(lp, 0, 100);
@@ -6753,7 +6803,7 @@ window.__ML_SVG = function (name, cls, size) {
       capRound(g, bx, by, bw, 5, 2.5); g.fillStyle = '#2a2114'; g.fill();
       if (pct > 0) { capRound(g, bx, by, Math.max(2, bw * pct / 100), 5, 2.5); g.fillStyle = '#ef4444'; g.fill(); }
       if (pct < 100) { capRound(g, bx + bw * pct / 100, by, Math.max(2, bw * (100 - pct) / 100), 5, 2.5); g.fillStyle = '#22c55e'; g.fill(); }
-      g.fillStyle = '#b9a982'; g.font = '700 8px ' + FONT;
+      g.fillStyle = '#a9b8d0'; g.font = '700 8px ' + FONT;
       g.fillText(T('liqLong') + ' ' + Math.round(pct) + '% · ' + T('liqShort') + ' ' + (100 - Math.round(pct)) + '%', x + 9, wTop + 75);
     });
     /* 히트맵 제목 — 코인/기간 + 스케일 */
@@ -6761,14 +6811,14 @@ window.__ML_SVG = function (name, cls, size) {
     const mTitle = sym + '/USDT · ' + tfLabel + ' · ' + T('liqMapT');
     g.fillText(mTitle, PAD, mapHeadTop + 12);
     if (inf.maxUsd > 0) {
-      g.fillStyle = '#8a7a57'; g.font = '800 8.8px ' + FONT; g.textAlign = 'right';
+      g.fillStyle = '#7f8fab'; g.font = '800 8.8px ' + FONT; g.textAlign = 'right';
       g.fillText(T('liqLegendNote') + ' · max ' + usdShort(inf.maxUsd), W - PAD, mapHeadTop + 12);
       g.textAlign = 'left';
     }
     /* 히트맵 캔버스 이미지 */
     capRound(g, PAD, mapTop, inner, panelH, 12);
-    g.fillStyle = 'rgba(245,196,81,0.035)'; g.fill();
-    g.strokeStyle = 'rgba(245,196,81,0.22)'; g.lineWidth = 1; g.stroke();
+    g.fillStyle = 'rgba(212,175,95,0.035)'; g.fill();
+    g.strokeStyle = 'rgba(212,175,95,0.22)'; g.lineWidth = 1; g.stroke();
     if (mapCv && mapCv.width && mapCv.height) {
       g.save(); capRound(g, PAD + 6, mapTop + 6, inner - 12, mapH, 8); g.clip();
       g.drawImage(mapCv, 0, 0, mapCv.width, mapCv.height, PAD + 6, mapTop + 6, inner - 12, mapH);
@@ -6781,13 +6831,13 @@ window.__ML_SVG = function (name, cls, size) {
     for (let i = 0; i <= 10; i++) gr.addColorStop(i / 10, lhColorCss(i / 10));
     capRound(g, lx, legendY - 7, gradW, gradH, 3); g.fillStyle = gr; g.fill();
     lx += gradW + 6;
-    g.fillStyle = '#b9a982'; g.font = '700 9px ' + FONT; g.textAlign = 'left';
+    g.fillStyle = '#a9b8d0'; g.font = '700 9px ' + FONT; g.textAlign = 'left';
     g.fillText(T('liqLegendHeat'), lx, legendY);
     lx += g.measureText(T('liqLegendHeat')).width + 12;
     g.fillStyle = '#22c55e'; capRound(g, lx, legendY - 8, 4, 9, 1); g.fill();
     g.fillStyle = '#ef4444'; capRound(g, lx + 5, legendY - 6, 4, 7, 1); g.fill();
     lx += 13;
-    g.fillStyle = '#b9a982'; g.font = '700 9px ' + FONT;
+    g.fillStyle = '#a9b8d0'; g.font = '700 9px ' + FONT;
     g.fillText(T('liqLegendCandle', { src: inf.src || T('liqExAll') }), lx, legendY);
     capFooter(g, W, PAD, H - 48);
     return { cv, name: 'market-live-liq-' + sym.toLowerCase() + '-' + (inf.tfKey || '24h') + '-' + kstYmdCompact() + '-' + kstHM().replace(':', '') + '.png' };
@@ -6811,13 +6861,16 @@ window.__ML_SVG = function (name, cls, size) {
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.12.69';
+  const NOTICE_LATEST = '4.12.70';
   const NOTICE_LS = 'ml.noticeReadVer';
   /* v4.12.23 · 📢 공지사항 대정비(사용자 요청) — 사소한 수정·개발 용어는 다 빼고,
      일반 이용자가 체감하는 굵직한 소식 5건만 짧고 쉽게 4개국어 [한국어, English, 中文, 日本語] */
   const NOTICES = [
-    {"ver": "v4.12.69", "date": "2026.12.25", "t": ["🎄 시세 표시 버그 수정(선물 야간 마감·해외가 등락 기준·테더) · 🏛️ 연준 금리 확률 · 🎅 트레이딩룸 산타 루나가 제자리에 · 24시간 해외가 6카드", "🎄 Fixed quote display bugs (futures night close, overseas basis, USDT) · 🏛️ Fed rate odds · 🎅 Santa Luna stands in place in the trading room · 24H board in 6 cards", "🎄 修复行情显示问题（夜盘收盘价·海外价基准·USDT）· 🏛️ 美联储利率概率 · 🎅 交易室圣诞Luna固定伫立 · 24小时海外价6卡片", "🎄 相場表示の不具合を修正（先物ナイト終値・海外価格の基準・USDT）· 🏛️ FRB金利確率 · 🎅 取引室のサンタLunaがその場に立つ切抜き動画 · 24時間海外価格6カード"]},
-    {"ver": "v4.12.68", "date": "2026.12.25", "t": ["🚨 스크롤하면 화면이 쪼그라들던 버그 수정 · 국장/미장/24시간 해외가 3칩 상태바 · 목록 초심플 · 휴장 중 주문은 장 열리면 체결", "🚨 Fixed the page shrinking when scrolled · 3-chip status bar (KR / US / 24H Global) · cleaner lists · holiday stock orders fill at next open", "🚨 修复滚动后画面变窄的问题 · 韩股/美股/24小时海外价三标签状态栏 · 列表更清爽 · 休市时订单开盘成交", "🚨 スクロールで画面が縮む不具合を修正 · 韓国/米国/24時間海外価格の3チップ状態バー · リストをすっきり · 休場中の注文は開場時に約定"]},
+    {"ver": "v4.12.70", "date": "2026.12.25", "t": ["⚡ 더 빠르고 가벼워진 마켓라이브 · 🌙 24시간 해외가 탭 · 🎨 공유 카드 네이비+골드 통일 · 📊 3시간 뉴스 브리핑", "⚡ Faster, lighter MarketLive · 🌙 24H global prices tab · 🎨 Navy + gold share cards · 📊 3-hour news briefing", "⚡ 更快更轻的 MarketLive · 🌙 24小时海外价标签 · 🎨 分享卡片统一为藏青+金色 · 📊 3小时新闻简报", "⚡ より速く軽くなったマーケットライブ・🌙 24時間海外価格タブ・🎨 共有カードをネイビー+ゴールドに統一・📊 3時間ニュースブリーフィング"], "it": [
+      ["처음 열 때 내려받는 양을 크게 줄였어요(영상·일부 모듈은 필요할 때만 받아요). 시장 탭에 🌙 24시간 해외가가 따로 생겨 장이 마감된 밤·주말·휴일에는 자동으로 열려요. 해외가 등락 기준은 '12/24종가 · 09시대비 · 24h전'처럼 무슨 기준인지 한눈에 알 수 있게 바꿨고, 모든 공유 카드를 네이비+골드로 통일했어요. 뉴스 탭 맨 위에는 📊 3시간 뉴스 브리핑 카드가 새로 생겼고 시황 리포트에는 📋 요약 복사 버튼을 추가했어요.", "We cut what the app downloads on first open — videos and some modules now load only when needed. The Market tab has a new independent 🌙 24H Global sub-tab that opens automatically at night, on weekends and on holidays. Basis labels now say exactly what they compare against (12/24 close · vs 09:00 · vs 24h) and every share card is unified in navy with a subtle gold border. The News tab opens with a 📊 3-hour news briefing card, and reports gained a 📋 Copy summary button.", "首次打开时的下载量大幅减少（视频和部分模块只在需要时加载）。市场标签新增独立的 🌙 24小时海外价，在夜间、周末和休市日会自动打开。涨跌幅基准标注为“12/24收盘 · 较09点 · 较24小时前”，一眼就懂；所有分享卡片统一为藏青色配淡金色。新闻标签最上方新增 📊 3小时新闻简报卡片，行情报告新增 📋 复制摘要按钮。", "初回の読み込み量を大きく減らしました（動画や一部モジュールは必要なときだけ読み込みます）。市場タブに🌙 24時間海外価格が独立して追加され、夜間・週末・休場日は自動で開きます。騰落率の基準は「12/24終値・09時比・24h前」とひと目でわかる表示にし、すべての共有カードをネイビー+ゴールドに統一しました。ニュースタブの先頭には📊 3時間ニュースブリーフィング、レポートには📋 要約コピーボタンを追加しました。"]
+    ]},
+    {"ver": "v4.12.69", "date": "2026.12.25", "t": ["🎄 시세 표시 버그 수정(선물 야간 마감·해외가 등락 기준·테더) · 🏛️ 연준 금리 확률 · 🎅 트레이딩룸 산타 루나가 제자리에 · 24시간 해외가 6카드", "🎄 Fixed quote display bugs (futures night close, overseas basis, USDT) · 🏛️ Fed rate odds · 🎅 Santa Luna stands in place in the trading room · 24H board in 6 cards", "🎄 修复行情显示问题（夜盘收盘价·海外价基准·USDT）· 🏛️ 美联储利率概率 · 🎅 交易室圣诞Luna固定伫立 · 24小时海外价6卡片", "🎄 相場表示の不具合を修正（先物ナイト終値・海外価格の基準・USDT）· 🏛️ FRB金利確率 · 🎅 取引室のサンタLunaがその場に立つ切抜き動画 · 24時間海外価格6カード"], "it": [["시세 표시 버그를 고쳤어요. 선물 야간 마감과 해외가 등락 기준, 테더(USDT) 가격이 다시 정확하게 보여요. 캘린더에 🏛️ 연준 금리 확률(인상·동결·인하)이 새로 들어왔고, 트레이딩룸의 산타 루나가 제자리에 서서 영상으로 움직여요. 홈의 24시간 해외가는 6카드로 깔끔하게 정리했어요.", "Fixed quote display bugs: futures night close, the basis for 24H global changes, and USDT prices are accurate again. The calendar now shows 🏛️ Fed rate odds (hike · hold · cut), Santa Luna stands in place with live video in the trading room, and the Home 24H global board is tidied into 6 cards.", "修复了行情显示问题：期货夜盘收盘价、24小时海外价的涨跌基准和USDT价格重新准确显示。日历新增🏛️美联储利率概率（加息·冻结·降息），交易室的圣诞Luna以视频原地伫立，首页24小时海外价整理为6张卡片。", "相場表示の不具合を修正しました。先物ナイト終値・24時間海外価格の騰落基準・USDT価格が再び正確に表示されます。カレンダーに🏛️FRB金利確率（利上げ・据え置き・利下げ）が加わり、取引室のサンタLunaはその場に立って映像で動きます。ホームの24時間海外価格は6カードにすっきり整理しました。"]]},
+    {"ver": "v4.12.68", "date": "2026.12.25", "t": ["🚨 스크롤하면 화면이 쪼그라들던 버그 수정 · 국장/미장/24시간 해외가 3칩 상태바 · 목록 초심플 · 휴장 중 주문은 장 열리면 체결", "🚨 Fixed the page shrinking when scrolled · 3-chip status bar (KR / US / 24H Global) · cleaner lists · holiday stock orders fill at next open", "🚨 修复滚动后画面变窄的问题 · 韩股/美股/24小时海外价三标签状态栏 · 列表更清爽 · 休市时订单开盘成交", "🚨 スクロールで画面が縮む不具合を修正 · 韓国/米国/24時間海外価格の3チップ状態バー · リストをすっきり · 休場中の注文は開場時に約定"], "it": [["스크롤할 때 화면이 쪼그라들던 버그를 고쳤어요. 상단에 국장·미장·24시간 해외가 3칩 상태바가 생겨 어느 화면에서 눌러도 바로 이동해요. 목록은 더 깔끔해졌고, 휴장 중에 낸 주문은 다음 장이 열리면 체결돼요.", "Fixed the bug where the page shrank when scrolled. A 3-chip status bar (KR · US · 24H Global) at the top jumps to the right screen from anywhere. Lists are cleaner, and orders placed during a holiday fill at the next open.", "修复了滚动后画面变窄的问题。顶部新增韩股·美股·24小时海外价三标签状态栏，在任何画面点击都能直接跳转。列表更清爽，休市时下的订单会在下次开盘时成交。", "スクロールで画面が縮む不具合を修正しました。上部に韓国・米国・24時間海外価格の3チップ状態バーができ、どの画面からでもすぐ移動できます。リストもすっきりし、休場中に出した注文は次の開場時に約定します。"]]},
     {"ver": "v4.12.67", "date": "2026.12.25", "t": ["🧍‍♀️ 트레이딩룸 360° 실사 루나 즉시 적용 · 데이터 사용량 대폭 절감 · 지수 휴장 표기·차트·목록 정리", "🧍‍♀️ Trading-room Luna 360° live now · much less mobile data · cleaner holiday labels, charts and lists", "🧍‍♀️ 交易室露娜360°实拍立即可用 · 手机流量大幅减少 · 休市标注·图表·列表整理", "🧍‍♀️ トレーディングルームのルナ360°実写を即適用 · 通信量を大幅削減 · 休場表記・チャート・リスト整理"], "it": [["트레이딩룸의 루나가 이제 정장 모습으로 카메라를 도는 어느 각도에서도 16방향 360° 실사로 자연스럽게 보여요. 실시간 시세는 지금 보고 있는 화면의 종목만 받아 오도록 바꿔 모바일 데이터 사용이 크게 줄었어요(같은 화면 기준 약 92% 절감). 미국 지수선물은 '실시간 · 선물추종'처럼 쉬운 말로 바꿨고, 휴장일·장마감 뒤 멈춘 해외 지수의 시세에 '장중'이라고 잘못 뜨던 표기를 '휴장·마감'으로 바로잡았어요. 주식 탭 제목·코인 청산맵·홈 빈 열·설정의 데이터 출처 안내도 최신 구조에 맞게 다듬었어요."], ["Luna in the trading room now shows her suit with a smooth 16-direction 360° live look from every camera angle. Live quotes now load only the symbols on the screen you are watching, which cuts mobile data use sharply (about 92% less on the same screen). US index futures are labeled in plain words ('live · futures-tracking'), and overseas indices that stopped on a holiday or after the close no longer say 'open' — they now say 'closed'. The stock tab title, coin liquidation map, empty Home column and the data-sources list in Settings were tidied up too."], ["交易室的露娜现在以正装造型，从任何镜头角度都能看到16方向360°实拍效果。实时行情改为只接收当前画面上的股票，手机流量大幅减少（同一画面约省92%）。美股指数期货改用通俗说法“实时·期货追踪”，休市或收盘后停止更新的海外指数不再误标“交易中”，改为“休市·收盘”。股票标签标题、币种爆仓图、首页空列以及设置中的数据来源说明也按最新结构整理好了。"], ["トレーディングルームのルナがスーツ姿で、カメラを回すどの角度からも16方向360°の実写で自然に見えます。リアルタイム相場は今見ている画面の銘柄だけを受け取るようになり、モバイル通信量が大きく減りました（同じ画面で約92%削減）。米国指数先物は「リアルタイム・先物追従」のような分かりやすい言葉に変え、休場日や取引終了後に止まった海外指数が「取引中」と誤って出ていたのを「休場・終了」に直しました。株式タブの見出し・コインの清算マップ・ホームの空いた列・設定のデータ出典案内も最新の構成に合わせて整えました。"]]},
     {"ver": "v4.12.66", "date": "2026.12.25", "t": ["🔔 알림·속보·코인 가격·뒤로가기 4건 수정 + 🔥 시황 리포트 2.0 + UI 다듬기", "🔔 Fixed 4 phone bugs (notifications, breaking news, crypto-startup, Back button) + 🔥 Report 2.0 + UI polish", "🔔 修复4个手机问题（通知·快讯·加密货币启动·返回键）+ 🔥 行情报告2.0 + 界面优化", "🔔 スマホ不具合4件を修正（通知・速報・暗号資産の起動・戻るボタン）+ 🔥 相場レポート2.0 + UI調整"], "it": [["상단 종(🔔) 알림에는 이제 '공지사항 + 속보'만 보여요. 패치노트는 설정의 공지사항·패치노트 메뉴에서 그대로 볼 수 있어요. 속보 알림을 눌러 들어간 목록에서 속보 기사를 바로 눌러 열 수 있게 고쳤고, 암호화폐 원화 가격이 처음 열 때 멈춰 보이던 문제(첫 화면 즉시 반영), 캡처한 뒤 뒤로가기를 누르면 앱이 한 번에 꺼지던 문제를 고쳤어요. 시황 리포트는 VIX·공포탐욕지수, 인기 테마 TOP 3, 공매도 상위, DRAM 고점 대비, 다가올 일정과 휴장 안내를 좌우대칭 카드로 한눈에 보이게 새로 정리했어요. 미국 주식 AI 분석 공유 카드도 내용이 비지 않게 채웠어요."], ["The bell (🔔) notifications now show only notices and breaking news; patch notes stay in Settings. Fixed: tapping a breaking-news item now opens the article; KRW crypto prices update right away on first open; pressing Back after a capture no longer closes the app. The market report now shows VIX and Fear & Greed, top 3 themes, top short-selling stocks, DRAM vs its high, upcoming events and holiday closures in a balanced two-column layout. US stock AI share cards are filled out too."], ["顶部铃铛(🔔)通知现在只显示公告和快讯，更新日志仍在设置的公告·更新日志菜单中。修复了：快讯提醒里点击快讯可正常打开文章；首次打开时加密货币韩元价格立即更新；截图后按返回键不再直接关闭应用。行情报告改为左右对称卡片，一屏看清 VIX·恐慌贪婪指数、热门主题 TOP 3、卖空前列、DRAM 距高点、 upcoming 日程与休市。美股 AI 分析分享卡也补齐了内容。"], ["上部の鐘(🔔)通知は「お知らせ＋速報」だけになりました。パッチノートは設定内にそのまま。速報通知から入った速報記事が押して開くようになり、暗号資産のウォン価格が最初に開いたとき止まって見える問題、キャプチャ後に戻るを押すとアプリが一気に閉じる問題を修正しました。相場レポートはVIX·恐怖貪欲指数、人気テーマTOP3、空売り上位、DRAMの高値比、今後の日程と休場案内を左右対称のカードで一覧できるようにしました。米国株のAI分析共有カードも充実させました。"]]},
     {"ver": "v4.12.65", "date": "2026.12.24", "t": ["🔄 트레이딩룸 실사 루나 360° 회전(정장) + 홈 지수 카드 정리 + 시가총액 콤마", "🔄 Real-photo Luna rotates 360° in the trading room (suit) + cleaner Home index cards + market-cap commas", "🔄 交易室真人露娜360°旋转（正装）+ 首页指数卡片更清爽 + 市值逗号", "🔄 トレーディングルームの実写ルナが360°回転（スーツ）+ ホーム指数カード整理 + 時価総額のカンマ"], "it": [["트레이딩룸의 정장 루나가 이제 카메라를 도는 각도에 맞춰 16방향 360° 턴테이블로 자연스럽게 보여요. 뒤에서 보면 뒷모습, 옆에서 보면 옆모습까지 실제 사진처럼 이어집니다(산타 기간에는 기존 산타 루나 그대로). 홈 글로벌 마켓 아래에 길게 붙어 있던 원/달러 기준 안내는 지수 카드에서 빼고 원/달러 상세 화면 안으로 옮겼어요. 1~5분 늦다는 '지연' 배지도 10분 이상 크게 늦을 때만 보이도록 정리했고, 시가총액 숫자에도 천 단위 콤마(1,075조 1,306억)를 넣었어요.", "Luna in her suit in the trading room now shows a smooth 16-direction 360° turntable as you move the camera around her — back view from behind and side view from the side, just like real photos (during the Santa period she stays in her Santa look). The long USD/KRW basis note under the Home global market grid has been removed from the index cards and tucked into the USD/KRW detail screen. Delay badges now appear only when a quote is 10 minutes or more behind, and market cap figures get thousands commas (1,075조 1,306억).", "交易室中穿着正装的露娜现在会随着镜头角度以 16 个方向的 360° 转台自然呈现，从后面看是背影，从侧面看是侧影，像真实照片一样连贯（圣诞期间仍显示圣诞造型）。首页全球市场网格下方长长的美元/韩元基准说明已从指数卡片中移出，放进美元/韩元详情页；“延迟”徽章只在落后 10 分钟以上时才显示；市值数字也加上千位逗号（1,075조 1,306억）。", "トレーディングルームのスーツ姿のルナが、カメラの角度に合わせて16方向の360°ターンテーブルで自然に回って見えるようになりました。後ろから見れば後ろ姿、横から見れば横顔まで実写写真のように続きます（サンタ期間は従来のサンタ姿のまま）。ホームのグローバルマーケット下に長く付いていたドル/ウォン基準の案内は指数カードから外し、ドル/ウォンの詳細画面に移しました。「遅延」バッジも10分以上大きく遅れたときだけ表示するように整理し、時価総額の数字にも桁区切りのカンマ（1,075조 1,306억）を入れました。"]]},
@@ -6960,15 +7013,16 @@ window.__ML_SVG = function (name, cls, size) {
     const btn = document.getElementById('noticeBtn');
     if (btn) { btn.setAttribute('aria-label', T('noticeTitle')); btn.title = T('noticeTitle'); }
     const ch = document.getElementById('noticeCardH'); if (ch) ch.textContent = '📢 ' + T('noticeTitle');
-    const rt = document.getElementById('noticeRowTxt'); if (rt) rt.textContent = '📢 ' + T('noticeRow');
+    const rt = document.getElementById('noticeRowTxt'); if (rt) rt.textContent = '📋 ' + T('noticeRow') + ' (v' + NOTICE_LATEST + ')';
     const rh = document.getElementById('noticeRowHint'); if (rh) rh.textContent = T('noticeHint');
     const nw = document.getElementById('noticeRowNew'); if (nw) nw.textContent = T('noticeNew');
   }
   function noticeHtml() {
     const li = LI();
     const rows = NOTICES.map((n, i) => {
-      const ttl = n.t[li] || n.t[0];
-      const items = n.it.map((x) => '<li>' + esc(x[li] || x[0]) + '</li>').join('');
+      const ttl = (n.t && (n.t[li] || n.t[0])) || n.ver || '';
+      /* v4.12.70 · 🐞 패치노트 모달이 안 열리던 버그 — it 없는 항목(v4.12.68·69)에서 .map 이 예외를 던져 모달이 통째로 실패했다 */
+      const items = (n.it || []).map((x) => '<li>' + esc((x && (x[li] || x[0])) || '') + '</li>').join('');
       return '<section class="w480-nt-item' + (i === 0 ? ' is-new' : '') + '">' +
         '<i class="w480-nt-dot" aria-hidden="true"></i>' +
         '<div class="w480-nt-card">' +
@@ -6983,7 +7037,7 @@ window.__ML_SVG = function (name, cls, size) {
   }
   function openNoticeModal() {
     let m = null;
-    try { m = modal(noticeHtml(), { title: '📢 ' + T('noticeTitle') }); } catch (_) {}
+    try { m = modal(noticeHtml(), { title: '📢 ' + T('noticeTitle') }); } catch (e) { try { console.error('notice modal', e); } catch (_) {} }
     try { localStorage.setItem(NOTICE_LS, NOTICE_LATEST); } catch (_) {}
     noticeSyncDots();
     return m;
@@ -7126,9 +7180,9 @@ window.__ML_SVG = function (name, cls, size) {
     capRound(g, cx, cy, cw, ch, 9);
     g.fillStyle = 'rgba(8,10,16,0.78)'; g.fill();
     g.shadowColor = 'transparent'; g.shadowBlur = 0; g.shadowOffsetY = 0;
-    g.strokeStyle = 'rgba(245,196,81,0.9)'; g.lineWidth = 1.1; g.stroke();
+    g.strokeStyle = 'rgba(212,175,95,0.9)'; g.lineWidth = 1.1; g.stroke();
     capRound(g, cx + 3, cy + 3, cw - 6, ch - 6, 6.5);
-    g.strokeStyle = 'rgba(245,196,81,0.24)'; g.lineWidth = 0.7; g.stroke();
+    g.strokeStyle = 'rgba(212,175,95,0.24)'; g.lineWidth = 0.7; g.stroke();
     const f1 = sjFit(g, sl.l1, cw - 18, 10.2, 850, 7.5);
     g.fillStyle = '#ffe7b0'; g.font = '850 ' + f1.size + 'px ' + FONT; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillText(f1.text, cx + cw / 2, cy + 12.5);
@@ -7161,12 +7215,12 @@ window.__ML_SVG = function (name, cls, size) {
     g.font = '850 13px ' + FONT;
     const bw = g.measureText(badge).width + 26;
     capRound(g, PAD, 52, bw, 28, 14);
-    g.fillStyle = 'rgba(245,196,81,0.14)'; g.fill();
-    g.strokeStyle = 'rgba(245,196,81,0.55)'; g.lineWidth = 1.1; g.stroke();
+    g.fillStyle = 'rgba(212,175,95,0.14)'; g.fill();
+    g.strokeStyle = 'rgba(212,175,95,0.55)'; g.lineWidth = 1.1; g.stroke();
     g.fillStyle = '#ffe7b0'; g.font = '850 13px ' + FONT; g.textAlign = 'center';
     g.fillText(badge, PAD + bw / 2, 71);
     g.textAlign = 'left';
-    g.fillStyle = '#b9a982'; g.font = '700 10px ' + FONT; g.textAlign = 'right';
+    g.fillStyle = '#a9b8d0'; g.font = '700 10px ' + FONT; g.textAlign = 'right';
     const subF = sjFit(g, T('chSub'), inner - bw - 14, 10, 700, 7.5);
     g.fillText(subF.text, W - PAD, 70);
     g.textAlign = 'left';
@@ -7174,14 +7228,14 @@ window.__ML_SVG = function (name, cls, size) {
     g.save(); capRound(g, PAD, imgTop, inner, imgH, 14); g.clip();
     try { g.drawImage(snap, 0, 0, sw, sh, PAD, imgTop, inner, imgH); } catch (_) {}
     g.restore();
-    capRound(g, PAD, imgTop, inner, imgH, 14); g.strokeStyle = 'rgba(245,196,81,0.5)'; g.lineWidth = 1.2; g.stroke();
+    capRound(g, PAD, imgTop, inner, imgH, 14); g.strokeStyle = 'rgba(212,175,95,0.5)'; g.lineWidth = 1.2; g.stroke();
     /* v4.10.2 · 📸 포토모드 스탬프 — 캡처 이미지 하단 액자 */
     try { spDrawPhotoStamp(g, PAD, imgTop, inner, imgH, (info && info.stampSpace) || T('spNameChurch')); } catch (_) {}
     /* 기도문 박스 */
     capRound(g, PAD, boxTop, inner, boxH, 12);
-    g.fillStyle = 'rgba(245,196,81,0.06)'; g.fill();
-    g.strokeStyle = 'rgba(245,196,81,0.26)'; g.lineWidth = 1; g.stroke();
-    capRound(g, PAD, boxTop, 4, boxH, 2); g.fillStyle = '#f0c35a'; g.fill();
+    g.fillStyle = 'rgba(212,175,95,0.06)'; g.fill();
+    g.strokeStyle = 'rgba(212,175,95,0.26)'; g.lineWidth = 1; g.stroke();
+    capRound(g, PAD, boxTop, 4, boxH, 2); g.fillStyle = '#e8c87a'; g.fill();
     g.fillStyle = '#ffe7b0'; g.font = '800 12px ' + FONT; g.textAlign = 'left';
     const nick = String(info.nick || T('chMe')).slice(0, 18);
     g.fillText('🙏 ' + nick + ' · ' + T('chCapMyPray'), PAD + 14, boxTop + 22);
@@ -11542,8 +11596,8 @@ window.__ML_SVG = function (name, cls, size) {
     g.font = '850 10.5px ' + FONT;
     const bw = Math.min(inner, g.measureText(badge).width + 24);
     capRound(g, PAD, 90, bw, 24, 12);
-    g.fillStyle = 'rgba(245,196,81,0.13)'; g.fill();
-    g.strokeStyle = 'rgba(245,196,81,0.5)'; g.lineWidth = 1; g.stroke();
+    g.fillStyle = 'rgba(212,175,95,0.13)'; g.fill();
+    g.strokeStyle = 'rgba(212,175,95,0.5)'; g.lineWidth = 1; g.stroke();
     g.fillStyle = '#ffe7b0'; g.textAlign = 'left'; g.textBaseline = 'middle';
     g.fillText(badge, PAD + 12, 102);
     g.textBaseline = 'alphabetic';
@@ -11554,7 +11608,7 @@ window.__ML_SVG = function (name, cls, size) {
       if (!spDrawCover(g, snap, PAD, iy, iw, ih, info.cropX, info.cropY)) { try { g.drawImage(snap, PAD, iy, iw, ih); } catch (_) {} }
       g.restore();
       spRound(g, PAD, iy, iw, ih, 14);
-      g.strokeStyle = 'rgba(245,196,81,0.42)'; g.lineWidth = 1.2; g.stroke();
+      g.strokeStyle = 'rgba(212,175,95,0.42)'; g.lineWidth = 1.2; g.stroke();
       /* v4.10.2 · 📸 포토모드 스탬프 — info.noStamp 면 생략(트레이딩룸 v4.12.51) */
       if (!info.noStamp) { try { spDrawPhotoStamp(g, PAD, iy, iw, ih, (info && info.stampSpace) || T('spNameChurch')); } catch (_) {} }
     }
@@ -15230,7 +15284,7 @@ window.__ML_SVG = function (name, cls, size) {
     /* ═══ v4.12.69 · 🎅 고정 산타 루나 — 기존 산타 영상(luna-seamless.mp4)을 인물 누끼로 뽑은 SBS(컬러|알파) 영상
        · <video> + 2D 캔버스 알파 합성 → CanvasTexture → PlaneGeometry(제자리 고정 빌보드)
        · 영상 생성 크래딪 0 · 박스·시안 링·블루 글로우 없음 · 발밑 그림자만 · 로드 실패 시 WebP 스프라이트로 자동 폴백 */
-    const VID = { src: 'assets/luna-tr-santa-cutout.mp4', poster: 'assets/luna-tr-santa-cutout-poster.webp', w: 480, h: 854, planeH: 2.80, footGap: 6 / 854 };
+    const VID = { src: 'assets/luna-tr-santa-cutout.mp4', poster: 'assets/luna-tr-santa-cutout-poster.webp', w: 480, h: 854, planeH: 2.80, footGap: 6 / 854, dropY: 0.18 };   /* v4.12.70 · 발이 타원 그림자 위에 딱 닿게 살짝 내림(0.18Y) */
     const vidWrap = { on: false };
     let vidEl = null, vidTex = null, vidMesh = null, vidTries = 0;
     try {
@@ -15252,7 +15306,7 @@ window.__ML_SVG = function (name, cls, size) {
       });
       const vgeo = new THREE.PlaneGeometry(VID.planeH * (VID.w / VID.h), VID.planeH);
       vidMesh = new THREE.Mesh(vgeo, vmat);
-      vidMesh.position.set(0, VID.planeH / 2 - VID.footGap * VID.planeH, 0);
+      vidMesh.position.set(0, VID.planeH / 2 - VID.footGap * VID.planeH - (VID.dropY || 0), 0);   /* v4.12.70 · 부츠가 바닥 그림자에 밀착 */
       vidMesh.renderOrder = 6; vidMesh.visible = false;
       tilt.add(vidMesh);
       mats.video = vmat; meshes.video = vidMesh;
@@ -15297,7 +15351,7 @@ window.__ML_SVG = function (name, cls, size) {
     const coinFaceTex = sp3Tex(THREE, 128, 128, (x) => {
       x.clearRect(0, 0, 128, 128);
       const rg = x.createRadialGradient(48, 42, 6, 64, 64, 62);
-      rg.addColorStop(0, '#fff3c4'); rg.addColorStop(0.55, '#f2c45c'); rg.addColorStop(1, '#b8842a');
+      rg.addColorStop(0, '#fff3c4'); rg.addColorStop(0.55, '#e8c87a'); rg.addColorStop(1, '#b8842a');
       x.fillStyle = rg; x.beginPath(); x.arc(64, 64, 60, 0, 7); x.fill();
       x.lineWidth = 5; x.strokeStyle = 'rgba(120,80,16,.85)'; x.beginPath(); x.arc(64, 64, 54, 0, 7); x.stroke();
       x.lineWidth = 2.5; x.beginPath(); x.arc(64, 64, 45, 0, 7); x.stroke();
@@ -26002,13 +26056,13 @@ window.__ML_SVG = function (name, cls, size) {
     const badge = '📜 ' + T('vsCapTitle');
     const bw = g.measureText(badge).width + 28;
     capRound(g, (W - bw) / 2, 54, bw, 30, 15);
-    g.fillStyle = 'rgba(245,196,81,0.14)'; g.fill();
-    g.strokeStyle = 'rgba(245,196,81,0.6)'; g.lineWidth = 1.1; g.stroke();
+    g.fillStyle = 'rgba(212,175,95,0.14)'; g.fill();
+    g.strokeStyle = 'rgba(212,175,95,0.6)'; g.lineWidth = 1.1; g.stroke();
     g.fillStyle = '#ffe7b0'; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillText(badge, W / 2, 70);
     g.textBaseline = 'alphabetic';
     /* 큰 따옴표 장식 */
-    g.fillStyle = 'rgba(245,196,81,0.30)'; g.font = '900 96px ' + FONT; g.textAlign = 'left';
+    g.fillStyle = 'rgba(212,175,95,0.30)'; g.font = '900 96px ' + FONT; g.textAlign = 'left';
     g.fillText('“', PAD - 6, 164);
     g.textAlign = 'right'; g.fillText('”', W - PAD + 4, textTop + textH - 4);
     /* 본문 */
@@ -26019,9 +26073,9 @@ window.__ML_SVG = function (name, cls, size) {
     g.fillText('— ' + v.ref, W - PAD, refY);
     /* 묵상 박스 */
     capRound(g, PAD, medTop, inner, medH, 12);
-    g.fillStyle = 'rgba(245,196,81,0.07)'; g.fill();
-    g.strokeStyle = 'rgba(245,196,81,0.26)'; g.lineWidth = 1; g.stroke();
-    capRound(g, PAD, medTop, 4, medH, 2); g.fillStyle = '#f0c35a'; g.fill();
+    g.fillStyle = 'rgba(212,175,95,0.07)'; g.fill();
+    g.strokeStyle = 'rgba(212,175,95,0.26)'; g.lineWidth = 1; g.stroke();
+    capRound(g, PAD, medTop, 4, medH, 2); g.fillStyle = '#e8c87a'; g.fill();
     g.fillStyle = '#ffe7b0'; g.font = '700 12px ' + FONT; g.textAlign = 'left';
     mlines.forEach((ln, i) => g.fillText(ln, PAD + 16, medTop + 24 + i * 19));
     capFooter(g, W, PAD, footBase);
@@ -26202,18 +26256,18 @@ window.__ML_SVG = function (name, cls, size) {
     g.font = '850 13px ' + FONT;
     const hw = g.measureText(head).width + 28;
     capRound(g, (W - hw) / 2, 54, hw, 30, 15);
-    g.fillStyle = 'rgba(245,196,81,0.14)'; g.fill();
-    g.strokeStyle = 'rgba(245,196,81,0.6)'; g.lineWidth = 1.1; g.stroke();
+    g.fillStyle = 'rgba(212,175,95,0.14)'; g.fill();
+    g.strokeStyle = 'rgba(212,175,95,0.6)'; g.lineWidth = 1.1; g.stroke();
     g.fillStyle = '#ffe7b0'; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillText(head, W / 2, 70);
     g.textBaseline = 'alphabetic';
     /* 메달 */
     const cx = W / 2, cy = 188, r = 78;
     const mg = g.createRadialGradient(cx - 20, cy - 30, 8, cx, cy, r);
-    mg.addColorStop(0, 'rgba(255,246,205,0.30)'); mg.addColorStop(1, 'rgba(245,196,81,0.06)');
+    mg.addColorStop(0, 'rgba(255,246,205,0.30)'); mg.addColorStop(1, 'rgba(212,175,95,0.06)');
     g.fillStyle = mg; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fill();
     g.strokeStyle = info.col || '#f5c451'; g.lineWidth = 3.5; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke();
-    g.setLineDash([3, 4]); g.strokeStyle = 'rgba(245,196,81,0.5)'; g.lineWidth = 1.2; g.beginPath(); g.arc(cx, cy, r - 9, 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
+    g.setLineDash([3, 4]); g.strokeStyle = 'rgba(212,175,95,0.5)'; g.lineWidth = 1.2; g.beginPath(); g.arc(cx, cy, r - 9, 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
     g.font = '900 78px ' + FONT; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff4d6';
     g.fillText('🛡️', cx, cy + 6);
     g.textBaseline = 'alphabetic';
@@ -26221,7 +26275,7 @@ window.__ML_SVG = function (name, cls, size) {
     const gf = sjFit(g, (info.ic || '') + ' ' + T(info.gradeKey || 'brGrade0'), inner - 16, 25, 900, 15);
     g.fillStyle = '#ffe7b0'; g.font = '900 ' + gf.size + 'px ' + FONT; g.textAlign = 'center';
     g.fillText(gf.text, cx, 314);
-    g.fillStyle = '#b9a982'; g.font = '800 10.5px ' + FONT;
+    g.fillStyle = '#a9b8d0'; g.font = '800 10.5px ' + FONT;
     g.fillText(T('brGradeLbl'), cx, 334);
     /* 오늘 방어 횟수 */
     g.fillStyle = '#fff4d6'; g.font = '900 44px ' + FONT;
@@ -26233,14 +26287,14 @@ window.__ML_SVG = function (name, cls, size) {
     if (sit) {
       const sf = sjFit(g, sit.ic + ' ' + T(sit.lbl) + ' — ' + T('brBadgeSit'), inner - 20, 12.5, 800, 8.5);
       capRound(g, PAD, 442, inner, 44, 12);
-      g.fillStyle = 'rgba(245,196,81,0.07)'; g.fill();
-      g.strokeStyle = 'rgba(245,196,81,0.26)'; g.lineWidth = 1; g.stroke();
+      g.fillStyle = 'rgba(212,175,95,0.07)'; g.fill();
+      g.strokeStyle = 'rgba(212,175,95,0.26)'; g.lineWidth = 1; g.stroke();
       g.fillStyle = '#ffe7b0'; g.font = '800 ' + sf.size + 'px ' + FONT; g.textAlign = 'center';
       g.fillText(sf.text, cx, 470);
     }
-    g.fillStyle = '#b9a982'; g.font = '700 11.5px ' + FONT; g.textAlign = 'center';
+    g.fillStyle = '#a9b8d0'; g.font = '700 11.5px ' + FONT; g.textAlign = 'center';
     g.fillText(T('brBadgeQuote'), cx, 514);
-    g.fillStyle = '#8a7a57'; g.font = '700 9.5px' + ' ' + FONT;
+    g.fillStyle = '#7f8fab'; g.font = '700 9.5px' + ' ' + FONT;
     g.fillText(T('brBadgeBest', { n: info.best || 0, t: info.total || 0 }), cx, 536);
     capFooter(g, W, PAD, H - 54);
     const name = 'market-live-brake-badge-' + kstYmdCompact() + '-' + kstHM().replace(':', '') + '.png';
@@ -26732,29 +26786,29 @@ window.__ML_SVG = function (name, cls, size) {
 
     /* 배경 — 다크 + 골드 글로우 */
     const bg = g.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, '#0c0906'); bg.addColorStop(0.5, '#151006'); bg.addColorStop(1, '#0a0806');
+    bg.addColorStop(0, '#0d1424'); bg.addColorStop(0.5, '#111c30'); bg.addColorStop(1, '#0c1322');
     g.fillStyle = bg; g.fillRect(0, 0, W, H);
     const gl = g.createRadialGradient(W - 20, 10, 8, W - 20, 10, 250);
-    gl.addColorStop(0, 'rgba(245,196,81,0.22)'); gl.addColorStop(1, 'rgba(245,196,81,0)');
+    gl.addColorStop(0, 'rgba(212,175,95,0.22)'); gl.addColorStop(1, 'rgba(212,175,95,0)');
     g.fillStyle = gl; g.fillRect(0, 0, W, H);
     const gl2 = g.createRadialGradient(10, H - 10, 8, 10, H - 10, 230);
-    gl2.addColorStop(0, 'rgba(245,196,81,0.12)'); gl2.addColorStop(1, 'rgba(245,196,81,0)');
+    gl2.addColorStop(0, 'rgba(212,175,95,0.12)'); gl2.addColorStop(1, 'rgba(212,175,95,0)');
     g.fillStyle = gl2; g.fillRect(0, 0, W, H);
-    sjRound(g, 9, 9, W - 18, H - 18, 22); g.strokeStyle = 'rgba(245,196,81,0.42)'; g.lineWidth = 1.2; g.stroke();
-    sjRound(g, 15, 15, W - 30, H - 30, 17); g.strokeStyle = 'rgba(245,196,81,0.13)'; g.lineWidth = 0.8; g.stroke();
+    sjRound(g, 9, 9, W - 18, H - 18, 22); g.strokeStyle = 'rgba(212,175,95,0.42)'; g.lineWidth = 1.2; g.stroke();
+    sjRound(g, 15, 15, W - 30, H - 30, 17); g.strokeStyle = 'rgba(212,175,95,0.13)'; g.lineWidth = 0.8; g.stroke();
 
     /* 헤더 — 브랜드 · 날짜 */
     mlMarkCanvas(g, PAD + 8, brandBase - 5, 8.2, false);
-    g.textAlign = 'left'; g.fillStyle = '#f2c45c'; g.font = '850 12.5px ' + FONT;
+    g.textAlign = 'left'; g.fillStyle = '#e8c87a'; g.font = '850 12.5px ' + FONT;
     g.fillText(T('brand'), PAD + 22, brandBase);
-    g.fillStyle = '#b9a982'; g.font = '700 11.5px ' + FONT; g.textAlign = 'right';
+    g.fillStyle = '#a9b8d0'; g.font = '700 11.5px ' + FONT; g.textAlign = 'right';
     g.fillText(dateTxt, W - PAD, brandBase);
     const tf = sjFit(g, T('sjShareTitle'), inner - 34, 30, 900, 18);
     const tg = g.createLinearGradient(PAD, titleBase - 26, PAD + 240, titleBase + 4);
     tg.addColorStop(0, '#fff4d6'); tg.addColorStop(0.55, '#f5c451'); tg.addColorStop(1, '#d99a2b');
     g.fillStyle = tg; g.font = '900 ' + tf.size + 'px ' + FONT; g.textAlign = 'left';
     g.fillText(tf.text, PAD, titleBase);
-    g.fillStyle = 'rgba(245,196,81,0.8)'; g.font = '800 15px ' + FONT;
+    g.fillStyle = 'rgba(212,175,95,0.8)'; g.font = '800 15px ' + FONT;
     g.fillText('✦', W - PAD - 12, titleBase - 20);
 
     /* 날짜 · 일진 필 */
@@ -26763,17 +26817,17 @@ window.__ML_SVG = function (name, cls, size) {
     while (pfs > 8.5) { g.font = '800 ' + pfs + 'px ' + FONT; if (g.measureText(pillTxt).width + 24 <= inner) break; pfs -= 0.5; }
     const pw = Math.min(inner, g.measureText(pillTxt).width + 24);
     sjRound(g, PAD, pillTop, pw, 26, 13);
-    g.fillStyle = 'rgba(245,196,81,0.10)'; g.fill();
-    g.strokeStyle = 'rgba(245,196,81,0.40)'; g.lineWidth = 1; g.stroke();
+    g.fillStyle = 'rgba(212,175,95,0.10)'; g.fill();
+    g.strokeStyle = 'rgba(212,175,95,0.40)'; g.lineWidth = 1; g.stroke();
     g.fillStyle = '#ffe4a8'; g.font = '800 ' + pfs + 'px ' + FONT; g.textAlign = 'left';
     g.fillText(pillTxt, PAD + 12, pillTop + 17.5);
 
     /* 투자운 점수 */
     sjRound(g, PAD, scoreTop, inner, scoreH, 16);
     const sg = g.createLinearGradient(PAD, scoreTop, W - PAD, scoreTop + scoreH);
-    sg.addColorStop(0, 'rgba(245,196,81,0.14)'); sg.addColorStop(1, 'rgba(245,196,81,0.04)');
+    sg.addColorStop(0, 'rgba(212,175,95,0.14)'); sg.addColorStop(1, 'rgba(212,175,95,0.04)');
     g.fillStyle = sg; g.fill();
-    g.strokeStyle = 'rgba(245,196,81,0.30)'; g.lineWidth = 1; g.stroke();
+    g.strokeStyle = 'rgba(212,175,95,0.30)'; g.lineWidth = 1; g.stroke();
     g.textAlign = 'left'; g.fillStyle = '#c7b384'; g.font = '800 11.5px ' + FONT;
     g.fillText(T('sjScore'), PAD + 16, scoreTop + 25);
     const numTxt = String(f.score);
@@ -26782,24 +26836,24 @@ window.__ML_SVG = function (name, cls, size) {
     const ng = g.createLinearGradient(PAD + 16, scoreTop + 38, PAD + 16 + nw, scoreTop + 76);
     ng.addColorStop(0, '#fff1c9'); ng.addColorStop(1, '#f0b93e');
     g.fillStyle = ng; g.fillText(numTxt, PAD + 16, scoreTop + 76);
-    g.fillStyle = '#b9a982'; g.font = '800 13px ' + FONT;
+    g.fillStyle = '#a9b8d0'; g.font = '800 13px ' + FONT;
     g.fillText(T('sjScoreUnit'), PAD + 16 + nw + 6, scoreTop + 76);
-    g.textAlign = 'right'; g.fillStyle = '#f6eedc'; g.font = '800 12.5px ' + FONT;
+    g.textAlign = 'right'; g.fillStyle = '#eef3fb'; g.font = '800 12.5px ' + FONT;
     gradeLines.forEach((ln, i) => g.fillText(ln, W - PAD - 16, scoreTop + 36 + i * 17));
     g.fillStyle = '#c7b384'; g.font = '700 10.5px ' + FONT;
     g.fillText(relTxt, W - PAD - 16, scoreTop + 70);
     const gx = PAD + 16, gw = inner - 32, gy = scoreTop + 82, gh = 6;
-    sjRound(g, gx, gy, gw, gh, 3); g.fillStyle = 'rgba(245,196,81,0.14)'; g.fill();
+    sjRound(g, gx, gy, gw, gh, 3); g.fillStyle = 'rgba(212,175,95,0.14)'; g.fill();
     const fw = Math.max(8, gw * Math.max(0, Math.min(100, f.score)) / 100);
     const gg = g.createLinearGradient(gx, 0, gx + gw, 0);
     gg.addColorStop(0, '#ffe59a'); gg.addColorStop(1, '#e0a233');
     sjRound(g, gx, gy, fw, gh, 3); g.fillStyle = gg; g.fill();
 
     const head = (txt, baseY) => {
-      g.textAlign = 'left'; g.fillStyle = '#f0c35a'; g.font = '850 12px ' + FONT;
+      g.textAlign = 'left'; g.fillStyle = '#e8c87a'; g.font = '850 12px ' + FONT;
       g.fillText(txt, PAD, baseY);
       const tw = g.measureText(txt).width;
-      g.strokeStyle = 'rgba(245,196,81,0.18)'; g.lineWidth = 1;
+      g.strokeStyle = 'rgba(212,175,95,0.18)'; g.lineWidth = 1;
       g.beginPath(); g.moveTo(PAD + tw + 10, baseY - 4); g.lineTo(W - PAD, baseY - 4); g.stroke();
     };
 
@@ -26810,9 +26864,9 @@ window.__ML_SVG = function (name, cls, size) {
     pilDefs.forEach((d, i) => {
       const x = PAD + i * (cw + pgap), cx = x + cw / 2, top = pillarsTop;
       sjRound(g, x, top, cw, pillarsH, 12);
-      g.fillStyle = 'rgba(245,196,81,0.055)'; g.fill();
-      g.strokeStyle = 'rgba(245,196,81,0.24)'; g.lineWidth = 1; g.stroke();
-      g.textAlign = 'center'; g.fillStyle = '#b9a982'; g.font = '800 9.5px ' + FONT;
+      g.fillStyle = 'rgba(212,175,95,0.055)'; g.fill();
+      g.strokeStyle = 'rgba(212,175,95,0.24)'; g.lineWidth = 1; g.stroke();
+      g.textAlign = 'center'; g.fillStyle = '#a9b8d0'; g.font = '800 9.5px ' + FONT;
       g.fillText(d[0], cx, top + 18);
       const c = d[1];
       if (c) {
@@ -26829,12 +26883,12 @@ window.__ML_SVG = function (name, cls, size) {
         const ew1 = g.measureText(e1).width, ew2 = g.measureText(e2).width, dw = g.measureText(dot).width;
         const ex = cx - (ew1 + dw + ew2 + 4) / 2;
         g.fillStyle = SJ_CARD_EL[se]; g.fillText(e1, ex, top + 76);
-        g.fillStyle = '#8a7a57'; g.fillText(dot, ex + ew1 + 2, top + 76);
+        g.fillStyle = '#7f8fab'; g.fillText(dot, ex + ew1 + 2, top + 76);
         g.fillStyle = SJ_CARD_EL[be]; g.fillText(e2, ex + ew1 + 2 + dw + 2, top + 76);
       } else {
         g.textAlign = 'center'; g.fillStyle = '#6f5f42'; g.font = '800 25px ' + FONT;
         g.fillText('–', cx, top + 54);
-        g.fillStyle = '#8a7a57'; g.font = '700 8.6px ' + FONT;
+        g.fillStyle = '#7f8fab'; g.font = '700 8.6px ' + FONT;
         g.fillText(T('sjHourUnknown'), cx, top + 76);
       }
       g.textAlign = 'left';
@@ -26848,10 +26902,10 @@ window.__ML_SVG = function (name, cls, size) {
       g.textAlign = 'left'; g.fillStyle = SJ_CARD_EL[i]; g.font = '800 11.5px ' + FONT;
       g.fillText(ELEM_H[i] + ' ' + elemName(i), PAD, ry + 12);
       const bx = PAD + 70, bw = inner - 70 - 26, bh = 7, by = ry + 5;
-      sjRound(g, bx, by, bw, bh, 3.5); g.fillStyle = 'rgba(245,196,81,0.10)'; g.fill();
+      sjRound(g, bx, by, bw, bh, 3.5); g.fillStyle = 'rgba(212,175,95,0.10)'; g.fill();
       const wv = Math.max(n > 0 ? 8 : 0, bw * n / emax);
       if (wv > 0) { sjRound(g, bx, by, wv, bh, 3.5); g.fillStyle = SJ_CARD_EL[i]; g.fill(); }
-      g.textAlign = 'right'; g.fillStyle = '#f6eedc'; g.font = '800 11.5px ' + FONT;
+      g.textAlign = 'right'; g.fillStyle = '#eef3fb'; g.font = '800 11.5px ' + FONT;
       g.fillText(String(n), W - PAD, ry + 12);
       g.textAlign = 'left';
     });
@@ -26859,9 +26913,9 @@ window.__ML_SVG = function (name, cls, size) {
     /* 사주 풀이 (v4.8.30) */
     head(T('sjRead'), readHead);
     sjRound(g, PAD, readTop, inner, readH, 12);
-    g.fillStyle = 'rgba(245,196,81,0.055)'; g.fill();
-    g.strokeStyle = 'rgba(245,196,81,0.26)'; g.lineWidth = 1; g.stroke();
-    sjRound(g, PAD, readTop, 4, readH, 2); g.fillStyle = '#f0c35a'; g.fill();
+    g.fillStyle = 'rgba(212,175,95,0.055)'; g.fill();
+    g.strokeStyle = 'rgba(212,175,95,0.26)'; g.lineWidth = 1; g.stroke();
+    sjRound(g, PAD, readTop, 4, readH, 2); g.fillStyle = '#e8c87a'; g.fill();
     g.fillStyle = '#f4ecd9'; g.font = '700 11px ' + FONT; g.textAlign = 'left';
     readLines.forEach((ln, i) => g.fillText(ln, PAD + 16, readTop + 21 + i * readLH));
 
@@ -26872,8 +26926,8 @@ window.__ML_SVG = function (name, cls, size) {
       const cy = chipsTop + ri * chipRowH;
       r.forEach((c) => {
         sjRound(g, cx, cy, c.w, chipH, chipH / 2);
-        g.fillStyle = 'rgba(245,196,81,0.09)'; g.fill();
-        g.strokeStyle = 'rgba(245,196,81,0.34)'; g.lineWidth = 1; g.stroke();
+        g.fillStyle = 'rgba(212,175,95,0.09)'; g.fill();
+        g.strokeStyle = 'rgba(212,175,95,0.34)'; g.lineWidth = 1; g.stroke();
         g.fillStyle = '#ffe7b0'; g.font = '800 11.5px ' + FONT; g.textAlign = 'left';
         g.fillText(c.t, cx + 11, cy + 17.5);
         cx += c.w + 6;
@@ -26883,20 +26937,20 @@ window.__ML_SVG = function (name, cls, size) {
     /* 조심할 습관 */
     head(T('sjHabit'), habitHead);
     sjRound(g, PAD, habitTop, inner, habitH, 12);
-    g.fillStyle = 'rgba(245,196,81,0.06)'; g.fill();
-    g.strokeStyle = 'rgba(245,196,81,0.26)'; g.lineWidth = 1; g.stroke();
-    sjRound(g, PAD, habitTop, 4, habitH, 2); g.fillStyle = '#f0c35a'; g.fill();
-    g.fillStyle = '#f6eedc'; g.font = '750 12.2px ' + FONT; g.textAlign = 'left';
+    g.fillStyle = 'rgba(212,175,95,0.06)'; g.fill();
+    g.strokeStyle = 'rgba(212,175,95,0.26)'; g.lineWidth = 1; g.stroke();
+    sjRound(g, PAD, habitTop, 4, habitH, 2); g.fillStyle = '#e8c87a'; g.fill();
+    g.fillStyle = '#eef3fb'; g.font = '750 12.2px ' + FONT; g.textAlign = 'left';
     habitLines.forEach((ln, i) => g.fillText(ln, PAD + 16, habitTop + 23 + i * 18));
 
     /* 푸터 — 마켓라이브 · https://marketlive.kr */
-    g.strokeStyle = 'rgba(245,196,81,0.18)'; g.lineWidth = 1;
+    g.strokeStyle = 'rgba(212,175,95,0.18)'; g.lineWidth = 1;
     g.beginPath(); g.moveTo(PAD, divY); g.lineTo(W - PAD, divY); g.stroke();
     g.textAlign = 'center';
     const bf = sjFit(g, T('brand') + ' · marketlive.kr', inner, 13, 850, 9.5);
-    g.fillStyle = '#f0c35a'; g.font = '850 ' + bf.size + 'px ' + FONT;
+    g.fillStyle = '#e8c87a'; g.font = '850 ' + bf.size + 'px ' + FONT;
     g.fillText(bf.text, W / 2, brandBase2);
-    g.fillStyle = '#8a7a57'; g.font = '600 8.8px ' + FONT;
+    g.fillStyle = '#7f8fab'; g.font = '600 8.8px ' + FONT;
     noteLines.forEach((ln, i) => g.fillText(ln, W / 2, noteBase + i * 12));
     /* v4.12.45 · 구글·다음 검색 유도 한 줄 — 정중앙 */
     capSearchPrompt(g, W / 2, promptY, 9.4, inner - 8);
@@ -27094,26 +27148,31 @@ window.__ML_SVG = function (name, cls, size) {
         </button>
       </div>`;
     const qBtn = root.querySelector('#mgQuoteBtn'), lBtn = root.querySelector('#mgLottoBtn');
-    if (qBtn) qBtn.addEventListener('click', () => {
+    /* v4.12.70 · ⚡ lazy 모듈 — 버튼을 누른 순간에만 해당 스크립트를 받아 연다 */
+    const lazyGo = (key, fn) => {
+      const run = () => { try { fn(); } catch (_) { try { toast(T('mgLoadFail')); } catch (e2) {} } };
+      if (window.__MLLazyLoad) window.__MLLazyLoad(key).then(run); else run();
+    };
+    if (qBtn) qBtn.addEventListener('click', () => lazyGo('quote', () => {
       if (typeof window.openQuoteGame === 'function') window.openQuoteGame();
       else { try { toast(T('mgLoadFail')); } catch (_) {} }
-    });
+    }));
     /* v4.12.31 · 🎱 로또 번호 뽑기 — ml_lotto_game.js 모듈 모달 열기 */
-    if (lBtn) lBtn.addEventListener('click', () => {
+    if (lBtn) lBtn.addEventListener('click', () => lazyGo('lotto', () => {
       if (typeof window.openLottoGame === 'function') window.openLottoGame();
       else { try { toast(T('mgLoadFail')); } catch (_) {} }
-    });
+    }));
     /* v4.12.53 · 🥊 스트레스 풀기 — ml_stress_game.js 모듈 모달 열기 */
     const stBtn = root.querySelector('#mgStressBtn'), foBtn = root.querySelector('#mgFortuneBtn');
-    if (stBtn) stBtn.addEventListener('click', () => {
+    if (stBtn) stBtn.addEventListener('click', () => lazyGo('stress', () => {
       if (window.MLStressGame && typeof MLStressGame.open === 'function') { try { MLStressGame.open(); } catch (_) {} }
       else { try { toast(T('mgLoadFail')); } catch (_) {} }
-    });
+    }));
     /* v4.12.53 · 🔮 오늘의 투자 띠별 운세 — ml_fortune.js 모듈 모달 열기 */
-    if (foBtn) foBtn.addEventListener('click', () => {
+    if (foBtn) foBtn.addEventListener('click', () => lazyGo('fortune', () => {
       if (window.MLFortune && typeof MLFortune.open === 'function') { try { MLFortune.open(); } catch (_) {} }
       else { try { toast(T('mgLoadFail')); } catch (_) {} }
-    });
+    }));
     box(container).appendChild(root);
     return { el: root, refresh() { syncLang(); }, destroy() { root.remove(); } };
   }
@@ -27181,8 +27240,11 @@ window.__ML_SVG = function (name, cls, size) {
     const kids = [mini, prayer, brake, saju];
     const pbtn = hub.querySelector('#paperHeroBtn');
     if (pbtn) pbtn.addEventListener('click', () => {
-      if (typeof window.openPaperTrade === 'function') { try { window.openPaperTrade(); } catch (_) {} }
-      else { try { toast(T('hubPaperFail')); } catch (_) {} }
+      const go = () => {
+        if (typeof window.openPaperTrade === 'function') { try { window.openPaperTrade(); } catch (_) {} }
+        else { try { toast(T('hubPaperFail')); } catch (_) {} }
+      };
+      if (window.__MLLazyLoad) window.__MLLazyLoad('paper').then(go); else go();
     });
     Array.prototype.forEach.call(hub.querySelectorAll('[data-hub3d]'), (b) => b.addEventListener('click', () => {
       prayerEl.hidden = false;   /* 전체화면이 열리기 전에 부모 섹션이 보여야 layout 이 잡힌다 */
@@ -29745,12 +29807,12 @@ window.__ML_SVG = function (name, cls, size) {
      해당 카드 하나만 깔끔한 다크&골드 캡처 카드로 PNG 저장/공유 (하단 🌐 https://marketlive.kr 워터마크)
      ══════════════════════════════════════════════════════════════════ */
   function miniCapFooter(g, W, PAD, baseY, noStamp) {
-    g.strokeStyle = 'rgba(245,196,81,0.18)'; g.lineWidth = 1;
+    g.strokeStyle = 'rgba(212,175,95,0.18)'; g.lineWidth = 1;
     g.beginPath(); g.moveTo(PAD, baseY - 19); g.lineTo(W - PAD, baseY - 19); g.stroke();
     const url = 'marketlive.kr';
     /* v4.11.7 · 금색 점 → 최종 로고 마크(라이브 링) */
     mlMarkCanvas(g, PAD + 8, baseY - 5, 8.0, false);
-    g.textAlign = 'left'; g.font = '650 9.5px ' + FONT; g.fillStyle = '#8a7a57';
+    g.textAlign = 'left'; g.font = '650 9.5px ' + FONT; g.fillStyle = '#7f8fab';
     /* v4.12.18 · noStamp — 상단 헤더에 이미 시각이 있으면 푸터는 브랜드만(시각 중복 제거) */
     g.fillText(T('brand') + (noStamp ? '' : ' · ' + kstStamp()), PAD + 21, baseY);
     g.textAlign = 'right';
@@ -29842,9 +29904,9 @@ window.__ML_SVG = function (name, cls, size) {
     const bw = Math.max(4, Math.min(16, Math.round(step * 0.6)));
     const base = y + top + plotH;
     /* 최대값 기준선 + 라벨 */
-    g.font = '700 8px ' + FONT; g.fillStyle = '#8a7a57'; g.textAlign = 'left';
+    g.font = '700 8px ' + FONT; g.fillStyle = '#7f8fab'; g.textAlign = 'left';
     g.fillText((max / 1e12).toFixed(1) + T('조'), x, y + 7);
-    g.strokeStyle = 'rgba(245,196,81,0.16)'; g.lineWidth = 1; g.setLineDash([3, 3]);
+    g.strokeStyle = 'rgba(212,175,95,0.16)'; g.lineWidth = 1; g.setLineDash([3, 3]);
     g.beginPath(); g.moveTo(x, y + top + 0.5); g.lineTo(x + w, y + top + 0.5); g.stroke(); g.setLineDash([]);
     g.strokeStyle = 'rgba(148,163,184,.28)'; g.lineWidth = 1;
     g.beginPath(); g.moveTo(x, base + 0.5); g.lineTo(x + w, base + 0.5); g.stroke();
@@ -29857,7 +29919,7 @@ window.__ML_SVG = function (name, cls, size) {
       if (hn > 0.5) { capRound(g, bx, base - hk - hn, bw, Math.max(1.2, hn), 1.5); g.fillStyle = '#a78bfa'; g.fill(); }
     }
     /* x 날짜 라벨 — 처음 · 가운데 · 마지막 */
-    g.font = '700 8px ' + FONT; g.fillStyle = '#8a7a57';
+    g.font = '700 8px ' + FONT; g.fillStyle = '#7f8fab';
     const idxs = n >= 3 ? [0, Math.floor((n - 1) / 2), n - 1] : [0, n - 1];
     for (const i of [...new Set(idxs)]) {
       const dd = String(list[i].d);
@@ -30007,9 +30069,9 @@ window.__ML_SVG = function (name, cls, size) {
 
     /* 1) 브랜드 행 */
     mlMarkCanvas(g, L + 8, HDR_BRAND_Y - 5, 8.2, false);
-    g.textAlign = 'left'; g.fillStyle = '#f2c45c'; g.font = fnt(850, 12.5);
+    g.textAlign = 'left'; g.fillStyle = '#e8c87a'; g.font = fnt(850, 12.5);
     g.fillText(T('brand'), L + 22, HDR_BRAND_Y);
-    g.fillStyle = '#b9a982'; g.font = fnt(700, 11); g.textAlign = 'right';
+    g.fillStyle = '#a9b8d0'; g.font = fnt(700, 11); g.textAlign = 'right';
     g.fillText(timeTxt, R, HDR_BRAND_Y);
     g.textAlign = 'left';
 
@@ -30026,7 +30088,7 @@ window.__ML_SVG = function (name, cls, size) {
     for (let i = 0; i < 3; i++) {
       const r = rows[i] || null;
       const cx0 = COLX[i];
-      if (i > 0) { g.strokeStyle = 'rgba(245,196,81,0.14)'; g.lineWidth = 1; g.beginPath(); g.moveTo(Math.round(cx0 - 4) + 0.5, GRID_TOP + 1); g.lineTo(Math.round(cx0 - 4) + 0.5, gridBot - 3); g.stroke(); }
+      if (i > 0) { g.strokeStyle = 'rgba(212,175,95,0.14)'; g.lineWidth = 1; g.beginPath(); g.moveTo(Math.round(cx0 - 4) + 0.5, GRID_TOP + 1); g.lineTo(Math.round(cx0 - 4) + 0.5, gridBot - 3); g.stroke(); }
       if (!r) continue;
       const nm = fit(String(r.name || ''), colW - 8, 12, 850, 8.5);
       g.textAlign = 'left'; g.fillStyle = '#ffe7b0'; g.font = fnt(850, nm.size);
@@ -30050,28 +30112,28 @@ window.__ML_SVG = function (name, cls, size) {
     /* 3-b) 코스피200 선물(야선) 값 기준 한 줄 — 주간장 / 야간선물 / 장마감 확정 + 기준 시각 */
     if (fnFit) {
       const fy = gridBot + 9;
-      g.font = fnt(700, fnFit.size); g.fillStyle = '#e3c47e'; g.textAlign = 'left';
+      g.font = fnt(700, fnFit.size); g.fillStyle = '#e8c87a'; g.textAlign = 'left';
       g.fillText('🌙 ' + fnFit.text, L, fy);
     }
 
     /* 4) 거래대금 박스 (컴팩트 표) */
     if (tv.length) {
       capRound(g, L + 0.5, boxTop + 0.5, inner - 1, boxH - 1, 9);
-      g.fillStyle = 'rgba(245,196,81,0.07)'; g.fill();
-      g.strokeStyle = 'rgba(245,196,81,0.30)'; g.lineWidth = 1; g.stroke();
+      g.fillStyle = 'rgba(212,175,95,0.07)'; g.fill();
+      g.strokeStyle = 'rgba(212,175,95,0.30)'; g.lineWidth = 1; g.stroke();
       const bTitleBase = boxTop + BOXPY + 9;
       [2.6, 4.6, 6.8].forEach((bh, bi) => {
         capRound(g, L + BOXPX + bi * 3.8, bTitleBase + 1 - bh, 2.4, bh, 1.1);
         g.fillStyle = '#f5c451'; g.fill();
       });
-      g.textAlign = 'left'; g.fillStyle = '#e3c47e'; g.font = fnt(800, tvTitleFit.size);
+      g.textAlign = 'left'; g.fillStyle = '#e8c87a'; g.font = fnt(800, tvTitleFit.size);
       g.fillText(tvTitleFit.text, L + BOXPX + 16, bTitleBase);
       const x0 = L + BOXPX;
       const cW = (inner - BOXPX * 2) / 5;
       const anchors = [x0 + cW * 2, x0 + cW * 3, x0 + cW * 4, x0 + cW * 5];
       const hBase = bTitleBase + 11;
       g.textAlign = 'right'; g.font = fnt(750, 8.4);
-      heads.forEach((s, k) => { g.fillStyle = k === 3 ? '#e3c47e' : '#8a7a57'; g.fillText(s, anchors[k], hBase); });
+      heads.forEach((s, k) => { g.fillStyle = k === 3 ? '#e8c87a' : '#7f8fab'; g.fillText(s, anchors[k], hBase); });
       tv.forEach((r, i) => {
         const ry = hBase + 13 + i * 14;
         const nf = fit(String((r && r.name) || ''), cW - 4, 11, 800, 8.2);
@@ -30086,7 +30148,7 @@ window.__ML_SVG = function (name, cls, size) {
         const k1 = String((r && r.krx) || ''), k2 = String((r && r.nxt) || ''), k3 = String((r && r.tot) || '');
         const f1 = fit(k1 || '—', cW - 4, 11, 800, 8.2); g.font = fnt(800, f1.size); g.fillStyle = k1 ? '#f7efdd' : '#6f6148'; g.fillText(f1.text, anchors[1], ry);
         const f2 = fit(k2 || '—', cW - 4, 11, 800, 8.2); g.font = fnt(800, f2.size); g.fillStyle = k2 ? '#f7efdd' : '#6f6148'; g.fillText(f2.text, anchors[2], ry);
-        const f3 = fit(k3 || '—', cW - 4, 11.6, 850, 8.2); g.font = fnt(850, f3.size); g.fillStyle = k3 ? '#f1c45a' : '#6f6148'; g.fillText(f3.text, anchors[3], ry);
+        const f3 = fit(k3 || '—', cW - 4, 11.6, 850, 8.2); g.font = fnt(850, f3.size); g.fillStyle = k3 ? '#e8c87a' : '#6f6148'; g.fillText(f3.text, anchors[3], ry);
         g.textAlign = 'left';
       });
     }
@@ -30107,7 +30169,7 @@ window.__ML_SVG = function (name, cls, size) {
       g.textAlign = 'left';
       miniTvDailyChart(g, L, tvTop + TV_TITLE_H + TV_GAP, inner, TV_CHART_H, tvDaily);
       if (!d.tvDailyNxtOk) {
-        g.fillStyle = '#8a7a57'; g.font = fnt(650, 8.2);
+        g.fillStyle = '#7f8fab'; g.font = fnt(650, 8.2);
         g.fillText('NXT 일별 기록 없음 · 오늘만 반영', L, tvTop + TV_TITLE_H + TV_GAP + TV_CHART_H + 9);
       }
     }
@@ -30120,7 +30182,7 @@ window.__ML_SVG = function (name, cls, size) {
       g.textAlign = 'left'; g.fillStyle = '#ffe7b0'; g.font = fnt(800, ttl.size);
       g.fillText(ttl.text, cx0, chSecTop + CH_T_H - 1);
       if (c.pts.length >= 2) miniTrendChart(g, cx0, chTop, cw, CH_H, c.pts, { fut: c.fut, compact: true });
-      else { g.textAlign = 'left'; g.fillStyle = '#8a7a57'; g.font = fnt(650, 9); g.fillText('데이터 준비 중', cx0, chTop + 24); }
+      else { g.textAlign = 'left'; g.fillStyle = '#7f8fab'; g.font = fnt(650, 9); g.fillText('데이터 준비 중', cx0, chTop + 24); }
     });
 
     /* 7) 안내문 */
@@ -30130,10 +30192,10 @@ window.__ML_SVG = function (name, cls, size) {
     }
 
     /* 8) 푸터 */
-    g.strokeStyle = 'rgba(245,196,81,0.18)'; g.lineWidth = 1;
+    g.strokeStyle = 'rgba(212,175,95,0.18)'; g.lineWidth = 1;
     g.beginPath(); g.moveTo(L, footLine); g.lineTo(R, footLine); g.stroke();
     mlMarkCanvas(g, L + 8, footBase - 5, 8.0, false);
-    g.textAlign = 'left'; g.font = fnt(650, 9.5); g.fillStyle = '#8a7a57';
+    g.textAlign = 'left'; g.font = fnt(650, 9.5); g.fillStyle = '#7f8fab';
     g.fillText(T('brand'), L + 21, footBase);
     const url = 'marketlive.kr';
     g.textAlign = 'right'; g.font = fnt(850, 13.5); g.fillStyle = '#60A5FA';
@@ -30266,17 +30328,17 @@ window.__ML_SVG = function (name, cls, size) {
       g.save(); capRound(g, zx, zy, zw, zh, zh / 2); g.clip();
       zoneG.segs.forEach((sg) => { g.fillStyle = sg[2]; g.fillRect(zx + zw * sg[0] / zoneG.max, zy, zw * (sg[1] - sg[0]) / zoneG.max + 0.6, zh); });
       g.restore();
-      g.font = '700 8px ' + FONT; g.fillStyle = '#8a7a57'; g.textAlign = 'center';
+      g.font = '700 8px ' + FONT; g.fillStyle = '#7f8fab'; g.textAlign = 'center';
       zoneG.ticks.forEach((t) => g.fillText(String(t), zx + Math.min(zw - 8, Math.max(8, zw * t / zoneG.max)), zy + zh + 11));
       const mx = zx + zw * Math.min(1, Math.max(0, zoneG.v / zoneG.max));
-      g.beginPath(); g.moveTo(mx, zy - 1.5); g.lineTo(mx - 4.6, zy - 8); g.lineTo(mx + 4.6, zy - 8); g.closePath(); g.fillStyle = '#f6eedc'; g.fill();
-      g.fillStyle = 'rgba(12,9,6,0.75)'; g.fillRect(mx - 0.8, zy, 1.6, zh);
+      g.beginPath(); g.moveTo(mx, zy - 1.5); g.lineTo(mx - 4.6, zy - 8); g.lineTo(mx + 4.6, zy - 8); g.closePath(); g.fillStyle = '#eef3fb'; g.fill();
+      g.fillStyle = 'rgba(9,15,28,0.75)'; g.fillRect(mx - 0.8, zy, 1.6, zh);
       g.textAlign = 'left';
       y += zoneH;
     }
     for (let i = 0; i < rows.length; i++) {
       const r = rows[i];
-      g.strokeStyle = 'rgba(245,196,81,0.10)'; g.lineWidth = 1;
+      g.strokeStyle = 'rgba(212,175,95,0.10)'; g.lineWidth = 1;
       g.beginPath(); g.moveTo(PAD, y + 1); g.lineTo(W - PAD, y + 1); g.stroke();
       g.textAlign = 'left'; g.font = '700 12.5px ' + FONT; g.fillStyle = '#a89b7f';
       g.fillText(r[0], PAD, y + 22);

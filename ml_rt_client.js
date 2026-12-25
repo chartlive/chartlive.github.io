@@ -31,7 +31,7 @@
   var STALE = { futures: 15000, inv: 20000, kr_stk: 30000, kr_idx: 30000, heat_kr: 30000, heat_us: 30000, us: 35000, uslive: 8000, fx_live: 8000, fx_krw: 6000, kw_us: 8000, coin: 15000 };
   var BACKOFF = [1000, 2000, 4000, 8000, 16000, 30000];   /* 1→2→4→8→16→30s */
   var SLOW_RETRY_MS = 60000;                              /* 6회 연속 실패 뒤엔 60초 간격으로만 */
-  var HIDDEN_PAUSE_MS = 20000;                            /* 탭 숨김 20초 초과 → 연결 정리 */
+  var HIDDEN_PAUSE_MS = 5000;                             /* 탭 숨김 5초 초과 → 연결 정리 */
   var SILENT_MS = 25000;                                  /* 서버 ping 15초 × 2 미수신 → 끊긴 것으로 판정 */
   /* 릴레이는 값이 바뀐 항목이 있을 때만 delta 를 보낸다 — 시장이 잠잠하거나 장 마감 뒤에는
      채널 이벤트가 오래 안 올 수 있다. 그래서 이벤트가 끊긴 채널은 /snapshot(릴레이 자체 HTTP · CF 0)으로

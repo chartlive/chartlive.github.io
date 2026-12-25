@@ -304,93 +304,59 @@
  * v4.12.32: 🛠️ 최신 리포트 노출 버그 근본 수정(워커 v1.9.35 8타임 에폭 통합) · 🗺️ 히트맵 종목명 최소 8px 말줄임 · 🎱 로또 기본 보너스 공 제외 · 💬 '선물추종 (CFD)' 표기 통일 · 리포트 시간외 라벨 애프터마켓 · 단축 링크 KV한도 폴백 · 캐시 ml-v4.12.32
  * v4.12.23: 🛡️ 소라 팩트체크 타당 버그 수정 — KRX 정규장 종가(KIS stck_clpr)·NXT 최종가 분리 표기(워커 v1.9.28 /krx/close·krxClose) · 지수(네이버 일봉 우선)·미국 지수·미국채·원자재 일봉 최신 거래일 병합 · 연말 캘린더 배지(12/28 배당매수 · 12/29 배당락 · 12/30 마지막거래 · 12/31 휴장 · 1/4 개장) · 코인 통화별 스테이블(EURC·JPYC)과 교차가격 괴리(±5%) 하단 격리 · ETF NAV 기준일·괴리율 · 채권 만기순 · 신규상장 배지 · 공유 카드 기준 일시(YYYY.MM.DD HH:MM KST)·자산 배지 통일 · 리포트 카드 나스닥100 제목 잘림 수정 · 공지사항 다이어트(5건)·홈 정식 오픈 배너 제거·헤더 확성기 제거·🔔 알림 패널 '중요 알림' · 캐시 ml-v4.12.23
  */
-const VERSION = 'ml-v4.12.69';   /* v4.12.60 · 트레이딩룸 실사 루나 확대(몸 높이 2.56) + 생활 포즈 4종·생활 루틴(창가·소파 TV·데스크·침대 눕기) + 뉴스 점·AI 증시비서 헤더 다듬기 */   /* v4.12.59 · 신기능 4종(왜 움직였나·내 포트폴리오·기업·재무·종목 AI 브리핑) + 산타 로고·LIVE 칩·뉴스 3분·소라 7건(반도체 배지·수급 확정·VIX 0.00%·ETF NAV·마감 라벨·미장 시간외 배지·US TECH 100) */   /* v4.12.58 · ⚡ 2초 실시간 SSE 직결(rt.marketlive.kr · ml_rt_client.js) + CF 폴링 자동 절감 + 가격 변동 플래시 0.35초 */   /* v4.12.57 · 인기 테마 TOP 20 2열 카드+소라 검수 13건(장중 리포트 라벨·VIX 전일 종가·환율 단일 스냅샷·USDS/SKY 격리·CFD 출처·뉴스/캘린더/채권/공매도/DRAM/김프 라벨·지연 배지) */   /* v4.12.55 · 트레이딩룸 실사 루나 컷아웃 빌보드 복귀(투명 WebP 스프라이트) · 24H 해외가 초기 stale 캐시 격리(로딩 중/직전 참고) */ /*    /* v4.12.48b · 통합 모의투자 재연결 표시 슬림화·LIVE 배지 이동·칩 바 제거·차트 최대 축소 확장(app.js 포함) · */ /* v4.12.48 · 🏆 주간 모의투자 랭킹(ml_paper_trade v1.5.0) + 공유 카드 by 닉네임 제거·중앙 marketlive.kr 정렬 · */ /* v4.12.47 · 🔎 SEO 랜딩 6장 SHELL 캐시 + 오프라인 navigate 폴백에서 랜딩을 홈으로 덮지 않음 · */ /* v4.12.46 · 🔍 전 공유 카드 하단 워터마크에 "구글·다음에서 마켓라이브 검색" 일괄 적용 · */ /* v4.12.43 · 소라 장중 검수 알짜 6건 수정 — 장전 리포트 정정 · 24H 등락 기준(전일 종가) 통일·지연 배지 · 초성 검색·검색 중 24H 카드 접기 · 원/달러 기준 통일·기준명 · 선물 수급 마감 문구·합계 안내 · VIX 결측 유지·ETF 전일 NAV·원자재 계약 연도·뉴스 건수 의미 */
+const VERSION = 'ml-v4.12.70';   /* v4.12.70 · ⚡ 속도·데이터 다이어트 TOP6(셸 다이어트·AI영상 lazy·모듈 lazy·Intl 캐시·LIVE칩 1s 스로틀·OKX SPOT 5분) + 🌐 24H 기준 배지(12/24종가·09시대비·24h전) + 🎨 네이비+골드 캡처 통일·2열 + 📋 요약 복사·3시간 뉴스 브리핑 + 🌙 24H 시장 탭 + 🗺️ 히트맵 빈 타일 0 */   /* v4.12.60 · 트레이딩룸 실사 루나 확대(몸 높이 2.56) + 생활 포즈 4종·생활 루틴(창가·소파 TV·데스크·침대 눕기) + 뉴스 점·AI 증시비서 헤더 다듬기 */   /* v4.12.59 · 신기능 4종(왜 움직였나·내 포트폴리오·기업·재무·종목 AI 브리핑) + 산타 로고·LIVE 칩·뉴스 3분·소라 7건(반도체 배지·수급 확정·VIX 0.00%·ETF NAV·마감 라벨·미장 시간외 배지·US TECH 100) */   /* v4.12.58 · ⚡ 2초 실시간 SSE 직결(rt.marketlive.kr · ml_rt_client.js) + CF 폴링 자동 절감 + 가격 변동 플래시 0.35초 */   /* v4.12.57 · 인기 테마 TOP 20 2열 카드+소라 검수 13건(장중 리포트 라벨·VIX 전일 종가·환율 단일 스냅샷·USDS/SKY 격리·CFD 출처·뉴스/캘린더/채권/공매도/DRAM/김프 라벨·지연 배지) */   /* v4.12.55 · 트레이딩룸 실사 루나 컷아웃 빌보드 복귀(투명 WebP 스프라이트) · 24H 해외가 초기 stale 캐시 격리(로딩 중/직전 참고) */ /*    /* v4.12.48b · 통합 모의투자 재연결 표시 슬림화·LIVE 배지 이동·칩 바 제거·차트 최대 축소 확장(app.js 포함) · */ /* v4.12.48 · 🏆 주간 모의투자 랭킹(ml_paper_trade v1.5.0) + 공유 카드 by 닉네임 제거·중앙 marketlive.kr 정렬 · */ /* v4.12.47 · 🔎 SEO 랜딩 6장 SHELL 캐시 + 오프라인 navigate 폴백에서 랜딩을 홈으로 덮지 않음 · */ /* v4.12.46 · 🔍 전 공유 카드 하단 워터마크에 "구글·다음에서 마켓라이브 검색" 일괄 적용 · */ /* v4.12.43 · 소라 장중 검수 알짜 6건 수정 — 장전 리포트 정정 · 24H 등락 기준(전일 종가) 통일·지연 배지 · 초성 검색·검색 중 24H 카드 접기 · 원/달러 기준 통일·기준명 · 선물 수급 마감 문구·합계 안내 · VIX 결측 유지·ETF 전일 NAV·원자재 계약 연도·뉴스 건수 의미 */
 const SHELL = [
   './',
   './index.html',
   './about.html',
   './privacy.html',
-  './lotto/',
-  './kimp/',
-  './liquidation/',
-  './night-futures/',
-  './paper-trade/',
-  './heatmap/',
-  './fortune/',
-  './styles.css',
-  './ml_rt_client.js?v=4.12.69',
-  './app.js?v=4.12.69',
-  './luna_routine.js?v=4.12.69',
-  './v480_widgets.js?v=4.12.69',
-  './v480_widgets.css',
-  './v483_report.js?v=4.12.69',
-  './v483_report.css',
-  './v486_news_rank.js',
-  './v486_news_rank.css',
-  './ml_quote_game.js?v=4.12.69',
-  './ml_lotto_game.js?v=4.12.69',
-  './ml_paper_trade.js?v=4.12.69',
-  './ml_nickname.js?v=4.12.69',
-  './ml_stress_game.js?v=4.12.69',
-  './ml_fortune.js?v=4.12.69',
-  './ml_why_moved.js?v=4.12.69',
-  './ml_company_info.js?v=4.12.69',
-  './ml_portfolio.js?v=4.12.69',
-  './ml_stock_brief.js?v=4.12.69',
-  './ml_xmas.js?v=4.12.69',
-  './assets/logo-santa-2026.webp?v=4.12.69',
-  './assets/lotto-b-frame.webp',
-  './assets/luna-lotto-cutout.mp4?v=4.12.42b',
-  './assets/luna-lotto-cutout-poster.webp?v=4.12.42b',
-  './assets/leo-lotto-cutout.mp4?v=4.12.42b',
-  './assets/leo-lotto-cutout-poster.webp?v=4.12.42b',
-  './data/calendar.json',
-  './i18n.js',
-  './i18n-data.js',
-  './manifest.json',
-  './manifest.webmanifest',
-  './favicon.ico',
-  './og-banner.png',
-  './assets/penthouse-seoul-night.webp',
-  './assets/penthouse-seoul-day.webp',
-  './assets/luna-idle.mp4',
-  './assets/luna-poster.webp?v=4.12.42b',
-  './assets/leo-idle.mp4',
-  './assets/leo-poster.webp?v=4.12.42b',
-  './assets/luna-calm.mp4',
-  './assets/luna-talk.mp4',
-  './assets/leo-calm.mp4',
-  './assets/leo-talk.mp4',
-  './assets/luna-seamless.mp4?v=4.12.42b',
-  './assets/luna-tr-santa.webp?v=4.12.69',
-  './assets/luna-tr-santa-wave.webp?v=4.12.69',
-  './assets/luna-tr-suit.webp?v=4.12.69',
-  './assets/luna_turn16_ivory.webp?v=4.12.69',
-  './assets/luna-pose-window.webp?v=4.12.69',
-  './assets/luna-pose-tv.webp?v=4.12.69',
-  './assets/luna-pose-desk.webp?v=4.12.69',
-  './assets/luna-pose-bed.webp?v=4.12.69',
-  './assets/leo-seamless.mp4?v=4.12.42b',
-  './icons/icon-16.png',
-  './icons/icon-32.png',
-  './icons/icon-48.png',
-  './icons/icon-96.png',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/apple-touch-icon.png',
-  './icons/favicon-64.png',
-  './icons/icon-maskable-512.png',
-  './icons/og-share.png',
+  /* v4.12.70 · ⚡ SW 셸 다이어트 — 페이지가 실제로 요청하는 키(?v=4.12.70)와 1:1로 맞춘 앱 핵심만.
+     MP4 10개(6.45MB)·무거운 WP/PNG·SEO 랜딩·안 쓰는 모듈은 셸에서 제외 → 필요할 때 받아 캐시한다. */
+  './styles.css?v=4.12.70',
+  './v480_widgets.css?v=4.12.70',
+  './v483_report.css?v=4.12.70',
+  './v486_news_rank.css?v=4.12.70',
+  './i18n.js?v=4.12.70',
+  './i18n-data.js?v=4.12.70',
+  './ml_nickname.js?v=4.12.70',
+  './luna_routine.js?v=4.12.70',
+  './v480_widgets.js?v=4.12.70',
+  './v483_report.js?v=4.12.70',
+  './v486_news_rank.js?v=4.12.70',
+  './ml_rt_client.js?v=4.12.70',
+  './app.js?v=4.12.70',
+  './ml_xmas.js?v=4.12.70',
+  './manifest.json?v=4.12.70',
+  './favicon.ico?v=4.12.70',
+  './icons/icon-16.png?v=4.12.70',
+  './icons/icon-32.png?v=4.12.70',
+  './icons/icon-48.png?v=4.12.70',
+  './icons/icon-96.png?v=4.12.70',
+  './icons/icon-192.png?v=4.12.70',
+  './icons/icon-512.png?v=4.12.70',
+  './icons/apple-touch-icon.png?v=4.12.70',
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(
-    caches.open(VERSION)
-      /* v4.8.8 · 셸을 받을 때도 HTTP 캐시가 아니라 서버에서 새로 받는다 */
-      .then((c) => Promise.all(SHELL.map((u) => c.add(new Request(u, { cache: 'reload' })).catch(() => {}))))
-      .then(() => self.skipWaiting())
-      .catch(() => self.skipWaiting())
-  );
+  e.waitUntil((async () => {
+    try {
+      /* v4.12.70 · 셸 설치는 4개씩 천천히 + HTTP 캐시 재사용(이미 페이지가 받은 파일을 또 받지 않는다) */
+      const cache = await caches.open(VERSION);
+      const urls = SHELL.slice();
+      let i = 0;
+      const worker = async () => {
+        while (i < urls.length) {
+          const u = urls[i++];
+          try {
+            const res = await fetch(u);
+            if (res && res.ok) await cache.put(u, res.clone());
+          } catch (_) {}
+        }
+      };
+      await Promise.all([worker(), worker(), worker(), worker()]);
+    } catch (_) {}
+    try { self.skipWaiting(); } catch (_) {}
+  })());
 });
 
 self.addEventListener('activate', (e) => {
@@ -419,7 +385,22 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;      // 외부 시세 API는 건드리지 않음
 
-  const isStatic = /\.(png|jpg|jpeg|svg|webp|ico|woff2?)$/i.test(url.pathname);
+  const isMedia = /\.(png|jpg|jpeg|svg|webp|ico|woff2?|mp4|webm)$/i.test(url.pathname);
+  /* v4.12.70 · ?v= 버전 자산(JS·CSS·폰트·이미지·영상)은 내용이 불변 → 캐시 우선(재방문 재검증 0) */
+  const isVersioned = url.searchParams.has('v') && /\.(js|css|woff2?|png|jpg|jpeg|svg|webp|ico|mp4|webm)$/i.test(url.pathname);
+  if (isVersioned) {
+    e.respondWith(
+      caches.match(req).then((hit) => hit || fetch(req).then((res) => {
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(VERSION).then((c) => c.put(req, copy)).catch(() => {});
+        }
+        return res;
+      }).catch(() => (isMedia ? caches.match('./icons/icon-192.png?v=4.12.70') : undefined)))
+    );
+    return;
+  }
+  const isStatic = isMedia;
   if (isStatic) {
     e.respondWith(
       caches.match(req).then((hit) => hit || fetch(req).then((res) => {
@@ -428,7 +409,7 @@ self.addEventListener('fetch', (e) => {
           caches.open(VERSION).then((c) => c.put(req, copy)).catch(() => {});
         }
         return res;
-      }).catch(() => caches.match('./icons/icon-192.png')))
+      }).catch(() => caches.match('./icons/icon-192.png?v=4.12.70')))
     );
     return;
   }
