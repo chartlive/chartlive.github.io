@@ -3895,6 +3895,7 @@ function stkKrShape(list, sort, tab, q, limit) {
 }
 
 /* ═══════════════════════════════════════════════════════════════
+   v1.10.18 · site 4.12.71 — 🏛️ /fedwatch 기준금리·목표범위를 뉴욕연은 Markets API(키 없음)에서 받는다(FRED fredgraph 차단 → '마지막 확인값(FRED 연결 실패)' 해소)
    v1.10.17 · site 4.12.69 — 🏛️ 연준 금리 확률 /fedwatch(0원 · ZQ 스트립 자체 계산 · Edge 5분 · KV 0) · KRX 휴장일(12/25·12/31·1/1) 선물 세션=night_close(주간장 없음 → 직전 야간장 마감 795.00) · 24H 해외가 기준가=직전 거래일 KRX 종가(휴장일 a.p − a.c 오류 수정) · 휴장일 marketPhase closed
    v1.10.16 · site 4.12.66 — 리포트 미장 마감 06:00 KST 하루 어긋남 보정(rptFixCloseTimes) · 한국 지수 06:00 KST 오표기 제거 · /proxy ct=0 버그 수정 · CFD 출처 문구 중립화
    v1.10.15 · site 4.12.59 — /company/{kr|us}/{code} 기업·재무 합본(네이버 금융 · Edge 6시간 캐시 · KV 0 · US 리우터스 코드 자동 해석) · 사이트 v4.12.59(신기능 4종·산타 로고·LIVE 칩·뉴스 3분·소라 7건) 헬스 버전 표기
@@ -10501,13 +10502,16 @@ async function companyBundle(mkt, rawCode) {
 
 /* ══ v1.10.17 · site 4.12.69 — 🏛️ 연준 금리 확률 (GET /fedwatch) — 0원 · Edge Cache 5분 · KV 쓰기 0
    · 원천: CME 30일 연방기금선물(ZQ) 월물 시세(Yahoo query1 — 워커가 이미 쓰는 기존 패턴) +
-     FRED EFFR/DFEDTARU CSV(키 없음) + 연준 공식 FOMC 일정(calendar.json tag FED 와 동일 · 10월 전략회의 제외).
+     뉴욕연은 Markets API EFFR(키 없음 · https://markets.newyorkfed.org/api/rates/unsecured/effr/last/1.json — EFFR·목표범위 하한/상한·기준일 포함)
+     + 연준 공식 FOMC 일정(calendar.json tag FED 와 동일 · 10월 전략회의 제외).
+   · v1.10.18 — FRED fredgraph.csv 는 워커(클라우드플레어 IP)에서 연결이 막혀 늘 '마지막 확인값(FRED 연결 실패)'로 떨어졌다.
+     뉴욕연은 API 는 JSON·키 없음·CORS 무관 — 한 번의 요청으로 EFFR 과 목표범위를 함께 받는다.
    · 계산: ZQ 가격 = 100 − 그 달 하루평균 EFFR(기대). 회의가 끼지 않은 다음 달(clean) 계약이 있으면
      그 달 내재 EFFR 이 곧 '회의 직후 EFFR'. 회의가 다음 달에도 있으면 회의월 계약을 일수로 un-blend:
        post = (월 일수 × 내재EFFR(회의월) − 결정일자 × pre) ÷ (월 일수 − 결정일자)
      이동 bp = (post − pre) × 100 · 확률 = min(1, |이동| ÷ 0.25) → 인상/동결/인하 3분류.
    · CME FedWatch 수치를 가져다 쓰지 않는다 — 우리가 계산한 시장 내재확률(±수%p 오차 가능)을 note 에 명시.
-   · FRED 가 응답하지 않으면 마지막 확인값(목표범위 4.00~4.25% · EFFR 4.14%)으로 폴백하고 basis.source 에 표기(가짜 확률은 만들지 않는다) */
+   · 뉴욕연은 API 가 응답하지 않으면 마지막 확인값(목표범위 4.00~4.25% · EFFR 4.14%)으로 폴백하고 basis.source 에 표기(가짜 확률은 만들지 않는다) */
 const FEDWATCH_MEETINGS = [
   { meeting: '2027-01-27', kst: '2027-01-28T04:00:00+09:00' },
   { meeting: '2027-03-17', kst: '2027-03-18T03:00:00+09:00' },
@@ -10534,30 +10538,30 @@ async function fedYahooZQ(sym) {
     return { sym, price: Math.round(p * 1000) / 1000, rate: Math.round((100 - p) * 1000) / 1000, t: num(m && m.regularMarketTime) * 1000 || 0 };
   } catch (_) { return null; } finally { clearTimeout(timer); }
 }
-async function fedFredCsv(id) {
+async function fedNyFedEffr() {
+  /* v1.10.18 · 뉴욕연은 Markets API — EFFR·목표범위(하한/상한)·기준일을 한 번에. 키 없음·JSON */
   const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 9000);
   try {
-    const r = await fetch('https://fred.stlouisfed.org/graph/fredgraph.csv?id=' + id + '&cosd=2026-11-15', {
-      signal: ctl.signal, headers: { 'user-agent': COMPANY_UA, accept: 'text/csv,*/*' },
+    const r = await fetch('https://markets.newyorkfed.org/api/rates/unsecured/effr/last/1.json', {
+      signal: ctl.signal, headers: { 'user-agent': COMPANY_UA, accept: 'application/json' },
     });
     if (!r.ok) return null;
-    const txt = await r.text();
-    const lines = txt.trim().split(/\r?\n/).filter(Boolean);
-    for (let i = lines.length - 1; i >= 1; i--) {
-      const parts = lines[i].split(',');
-      const v = num(parts[1]);
-      if (v > 0) return { v, d: parts[0] };
-    }
-    return null;
+    const j = await r.json();
+    const x = j && Array.isArray(j.refRates) && j.refRates[0];
+    if (!x) return null;
+    const effr = num(x.percentRate), up = num(x.targetRateTo), lo = num(x.targetRateFrom);
+    if (!(effr > 0) || !(up > 0)) return null;
+    return { effr: Math.round(effr * 100) / 100, lower: lo > 0 ? Math.round(lo * 100) / 100 : Math.round((up - 0.25) * 100) / 100,
+      upper: Math.round(up * 100) / 100, date: String(x.effectiveDate || '') };
   } catch (_) { return null; } finally { clearTimeout(timer); }
 }
 async function fedwatchCompute(env) {
   const now = Date.now();
-  const [effrC, upperC] = await Promise.all([fedFredCsv('EFFR'), fedFredCsv('DFEDTARU')]);
-  const effr = (effrC && effrC.v > 0) ? effrC.v : 4.14;
-  const upper = (upperC && upperC.v > 0) ? upperC.v : 4.25;
-  const lower = Math.round((upper - 0.25) * 100) / 100;
-  const basisSrc = (effrC && upperC) ? 'FRED EFFR/DFEDTARU' : '마지막 확인값(FRED 연결 실패)';
+  const ny = await fedNyFedEffr();
+  const effr = ny ? ny.effr : 4.14;
+  const upper = ny ? ny.upper : 4.25;
+  const lower = ny ? ny.lower : Math.round((upper - 0.25) * 100) / 100;
+  const basisSrc = ny ? ('뉴욕연은 EFFR' + (ny.date ? ' ' + ny.date.slice(5).replace('-', '/') : '')) : '마지막 확인값(뉴욕연은 연결 실패)';
   /* 필요한 ZQ 월물 — 회의월의 다음 달에 또 회의가 있으면 '회의월 un-blend', 없으면 '다음 달 clean' */
   const plan = FEDWATCH_MEETINGS.map((mt) => {
     const [y, m, d] = mt.meeting.split('-').map(Number);
@@ -10609,7 +10613,7 @@ async function fedwatchCompute(env) {
   }
   return {
     ok: true, ts: now, asOf: new Date(now).toISOString(),
-    basis: { targetRange: [lower, upper], effr: Math.round(effr * 100) / 100, effrDate: effrC ? effrC.d : '', upperDate: upperC ? upperC.d : '', source: basisSrc },
+    basis: { targetRange: [lower, upper], effr: Math.round(effr * 100) / 100, effrDate: ny ? ny.date : '', upperDate: ny ? ny.date : '', source: basisSrc },
     next,
     meetings,
     quoteTime: lastQT || 0,
@@ -10638,7 +10642,7 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders() });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.10.17', site: '4.12.69', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.10.18', site: '4.12.71', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           kv: !!env.KIS_KV, d1: !!env.DB, ai: !!env.AI, aiModel: AI_OK_MODEL || '', aiPromptVer: AI_PROMPT_VER, gemini: geminiKeys(env).length, plazaAdmin: !!env.PLAZA_ADMIN_PIN,
           feats: ['hangang', 'lotto', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'ranking/us', 'sectors/kr', 'sectors/us', 'sectors/stocks', 'heatmap/kr', 'heatmap/us', 'heatmap/quotes', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'translate', 'ai/chat', 'ai/search', 'weather/kr', 'share', 'report/daily', 'report/live', 'report/list', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'investing/calendar', 'investing/futures', 'investing/candles', 'kis/trend/market', 'kis/trend/stock', 'nxt/market', 'turnover/daily', 'krx/close', 'short/root', 'short/top', 'short/stock', 'supply/top', 'themes/kr', 'themes/kr/{no}', 'company/kr/{code}', 'company/us/{ticker}', 'paper/rank', 'lotto/log', 'lotto/hits', 'fedwatch'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
@@ -10646,19 +10650,19 @@ export default {
       }
 
       if (p === '/fedwatch') {
-        /* v4.12.69 · 🏛️ 연준 금리 확률 — Edge Cache 5분 · KV 쓰기 0 */
+        /* v4.12.69 · 🏛️ 연준 금리 확률 — Edge Cache 5분 · KV 쓰기 0 · v1.10.18 캐시 키 v2(FRED 시절 값 폐기) */
         let d = null;
-        try { d = await edgeGetJson('fedwatch_v1', 300 * 1000); } catch (_) { d = null; }
+        try { d = await edgeGetJson('fedwatch_v2', 300 * 1000); } catch (_) { d = null; }
         if (!d) {
           try { d = await fedwatchCompute(env); } catch (_) { d = null; }
-          if (d && d.ok) { try { await edgePutJson('fedwatch_v1', d, 300); } catch (_) {} }
+          if (d && d.ok) { try { await edgePutJson('fedwatch_v2', d, 300); } catch (_) {} }
         }
         if (!d || !d.ok) {
-          const last = await edgeGetJsonAny('fedwatch_v1_last').catch(() => null);
+          const last = await edgeGetJsonAny('fedwatch_v2_last').catch(() => null);
           if (last && last.ok) d = Object.assign({}, last, { stale: true });
         }
         if (!d) d = { ok: false, error: '연준 금리 확률 데이터를 불러오지 못했어요', ts: Date.now() };
-        if (d && d.ok) { try { await edgePutJson('fedwatch_v1_last', d, 86400); } catch (_) {} }
+        if (d && d.ok) { try { await edgePutJson('fedwatch_v2_last', d, 86400); } catch (_) {} }
         return jbody(d, 200, { 'cache-control': 'public, max-age=' + (d.ok ? 300 : 60) });
       }
 

@@ -628,7 +628,7 @@
 
     /* ① 🤖 종목 AI 분석 헤더 */
     html += '<section class="mlbr-card mlbr-hd">';
-    html += '<div class="mlbr-title"><span class="mlbr-ti" aria-hidden="true">🤖</span><b>종목 AI 분석</b><small>점수 없이 핵심 사실만 · 한눈에 요약</small></div>';
+    html += '<div class="mlbr-title"><span class="mlbr-ti" aria-hidden="true">🤖</span><b>종목 AI 분석</b><small>100점 채점표 · 기술적 요약 · 참고 지표</small></div>';
     html += '<div class="mlbr-top"><span class="mlbr-mk">' + (m.market === 'us' ? '미장' : m.market === 'coin' ? '코인' : '국장') + '</span>' +
       '<span class="mlbr-name">' + esc(m.name) + '</span><span class="mlbr-sym">' + esc(m.symbol) + '</span>' +
       '<span class="mlbr-basis">' + esc(m.basisTxt) + '</span></div>';
@@ -761,7 +761,7 @@
 
     /* ⑦ 팩트 체크포인트 */
     html += '<section class="mlbr-card" data-mlbr-sec="checks">';
-    html += '<div class="mlbr-h"><span class="mlbr-hi">✅</span> 팩트 체크포인트 <small>점수·추천 없음 · 사실만</small></div>';
+    html += '<div class="mlbr-h"><span class="mlbr-hi">✅</span> 팩트 체크포인트 <small>기계적 사실 · 추천 아님</small></div>';
     var pros = (m.checks && m.checks.pros) || [], risks = (m.checks && m.checks.risks) || [];
     if (pros.length) {
       html += '<div class="mlbr-fact-h pro">긍정 근거 ' + pros.length + '</div><ul class="mlbr-fact">' +
@@ -772,7 +772,7 @@
         risks.map(function (x) { return '<li class="risk"><i>⚠</i><span>' + esc(x.text) + '</span></li>'; }).join('') + '</ul>';
     }
     if (!pros.length && !risks.length) html += '<div class="mlbr-none">확인된 수치에서 뚜렷한 신호를 찾지 못했어요.</div>';
-    html += '<p class="mlbr-note">위 숫자에서 기계적으로 뽑은 사실만 정리했어요 · 매수·매도 추천이나 점수가 아니에요 · 투자 판단의 책임은 본인에게 있어요.</p>';
+    html += '<p class="mlbr-note">위 숫자에서 기계적으로 뽑은 사실·지표만 정리했어요 · 매수·매도 추천이 아니에요 · 투자 판단의 책임은 본인에게 있어요.</p>';
     html += '</section>';
 
     /* 버튼 */
@@ -813,7 +813,7 @@
     }
     if (m.checks.pros.length) L.push('✔ ' + m.checks.pros.map(function (x) { return x.text; }).join(' / '));
     if (m.checks.risks.length) L.push('⚠ ' + m.checks.risks.map(function (x) { return x.text; }).join(' / '));
-    L.push('marketlive.kr · 투자 권유 아님 · 점수 없음');
+    L.push('marketlive.kr · 투자 권유 아님 · 참고 지표');
     return L.join('\n');
   }
   function copySummary(m) {
@@ -859,7 +859,7 @@
   }
   function shareLines(m) {
     var L = {
-      brand: '마켓라이브', title: '종목 AI 분석', sub: '🤖 종목 AI 분석 · 점수 없이 핵심 사실만 · 한눈에 요약',
+      brand: '마켓라이브', title: '종목 AI 분석', sub: '🤖 종목 AI 분석 · 100점 채점표 · 기술적 요약 · 투자 권유 아님',
       name: m.name + ' (' + m.symbol + ')',
       price: priceTxt(m) + (isNum(m.pc) ? '  ' + (m.pc > 0 ? '▲ ' : m.pc < 0 ? '▼ ' : '') + fmtPct(m.pc) : ''),
       due: m.basisTxt + ' 기준 · 시세 지연 가능 · 투자 권유 아님',
