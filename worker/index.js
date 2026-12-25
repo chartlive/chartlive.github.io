@@ -1632,6 +1632,48 @@ function ldOf(h) {
   }
   return out;
 }
+/* v4.12.78 · 해외 기사 본문에 새어 들어오던 HTML/JS 쓰레기 정화
+   · AMBCrypto 등: `show = window.scrollY > 200) " class="col-span-full w-full"> Back to Top`, 인라인 x-data/x-init·이벤트 속성,
+     `Reviewed by Reviewed by X Updated 18:00 EST … Share Share https://… Share https://…` 메타·공유 버튼 중복 라인.
+   · 원인 1: `<p[^>]*>` 정규식이 `<path …>`(SVG)·`<picture>` 같은 태그도 <p> 로 오인해 그 안팎을 문단으로 삼았다 → `<p` 뒤 공백/`>` 만 허용.
+   · 원인 2: 깨진 태그 속성(> 가 든 인라인 JS)이 닫는 괄호·따옴표와 함께 글자로 남았다 → cleanArticleText() 로 걷어 내고
+     그래도 조각이 남는 문단은 통째로 버린다. */
+const ART_ATTR = /(?:[\w-]+\s*=\s*(?:"[^"]*"|'[^']*'))/g;
+const ART_JS_JUNK = /(window\.scrollY|addEventListener\s*\(|\bBack\s+to\s+Top\b|x-(?:data|init|show|text|on)\s*=|@click\s*=|\bon(?:click|load|error)\s*=|\bclass\s*=\s*["']|\bstyle\s*=\s*["']|javascript:)/i;
+function cleanArticleText(t) {
+  let v = String(t || '').replace(/\s+/g, ' ').trim();
+  if (!v) return '';
+  /* 인라인 JS 가 <> 밖으로 샌 조각: show = window.scrollY > 200) … */
+  v = v.replace(/(?:[\w$.]+\s*=\s*)?[^.;]{0,80}window\.scrollY[^;)]{0,40}\)?/g, ' ');
+  /* 깨진 태그 속성 파편: ) " class="col-span-full w-full">  ·  x-init="…"  ·  style="…" */
+  v = v.replace(/[)"'\s]*\b(?:class|style|id|href|src|x-[a-z-]+|@click|@[a-z.-]+|on[a-z]+)\s*=\s*(?:"[^"]*"|'[^']*'|\[[^\]]*\])/gi, ' ');
+  v = v.replace(/[)"'\s]*\b(?:class|style|x-[a-z-]+)\s*=\s*[^\s"'>]+(?=\s|$)/gi, ' ');
+  v = v.replace(/\bBack\s+to\s+Top\b/gi, ' ');
+  /* Reviewed by Reviewed by X … / Share Share https://… Share https://… */
+  v = v.replace(/^(?:\s*(?:Reviewed\s+by|Share|Share\s+on\s+\w+|Tweet|Pin)\b[\s:]*)+/i, '');
+  v = v.replace(/\s*(?:Share|Share\s+on\s+\w+|Copy\s+link)\s*(?=https?:\/\/|$)/gi, ' ');
+  v = v.replace(/\bReviewed\s+by\s+Reviewed\s+by\b/gi, 'Reviewed by');
+  v = v.replace(/\s+/g, ' ').trim();
+  /* URL 이 같은 문단 안에서 두 번 이상 되풀이돼 붙어 있으면 한 번만 남긴다 */
+  const urls = v.match(/https?:\/\/[^\s]+/g) || [];
+  if (urls.length > 1) {
+    const first = urls[0];
+    let kept = false;
+    v = v.replace(/https?:\/\/[^\s]+/g, (m) => { if (m === first && !kept) { kept = true; return m; } return ' '; });
+    v = v.replace(/\s+/g, ' ').trim();
+  }
+  return v;
+}
+function articleNoise(t) {
+  const v = String(t || '');
+  if (!v) return true;
+  if (ART_JS_JUNK.test(v)) return true;
+  /* 'Reviewed by Saman Waris Updated 18:00 EST December 24, 2026' 같은 작성·검토 메타 줄 */
+  if (/^Reviewed\s+by\b/i.test(v) || /\bUpdated\b[^.]{0,40}\b(?:EST|EDT|PST|PDT|CST|CDT|GMT|UTC|KST)\b/.test(v)) return true;
+  /* 남는 글자가 거의 없는 공유 버튼·URL 잔재 */
+  const bare = v.replace(/https?:\/\/\S+/g, '').replace(/\b(?:Share|Tweet|Pin|Copy|link|URL)\b/gi, '').replace(/[^0-9A-Za-z\uac00-\ud7af]/g, '');
+  return bare.length < 20;
+}
 function paragraphsOf(h, ldBody) {
   let scope = h;
   const art = h.match(/<article[\s\S]*?<\/article>/i);
@@ -1643,14 +1685,16 @@ function paragraphsOf(h, ldBody) {
   const out = [];
   const seen = new Set();
   const push = (t) => {
-    let v = String(t || '').replace(/\s+/g, ' ').trim();
+    let v = cleanArticleText(String(t || ''));
     if (v.length < 30) return;
+    if (articleNoise(v)) return;
     if (/^(무단전재|ⓒ|ⓒ |Copyright|저작권자|재배포|구독신청|이 기사를|기사제보|자료사진|사진=|▶)/i.test(v)) return;
     v = v.slice(0, 420);
     if (seen.has(v)) return;
     seen.add(v); out.push(v);
   };
-  const ps = scope.match(/<p[^>]*>([\s\S]*?)<\/p>/gi) || [];
+  /* v4.12.78 · `<p[^>]*>` 는 `<path …>`·`<picture>` 도 잡았다 — <p 뒤 공백 또는 > 일 때만 문단으로 */
+  const ps = scope.match(/<p(?:\s(?:[^>"']|"[^"]*"|'[^']*')*)?>([\s\S]*?)<\/p\s*>/gi) || [];
   for (const p of ps) push(stripTags(p));
   if (out.length < 2 && ldBody) {
     for (const s of String(ldBody).split(/(?:\r?\n){1,}|(?<=[.!?。])\s+/)) push(s);
@@ -1671,9 +1715,12 @@ function soupParagraphs(html) {
   const lines = h.split(/\n+/).map((s) => s.replace(/\s+/g, ' ').trim()).filter(Boolean);
   const out = [];
   const seen = new Set();
-  for (const ln of lines) {
+  for (const raw of lines) {
+    /* v4.12.78 · 해외 기사 HTML/JS 쓰레기 정화 — 속성·스크롤 스크립트·공유 버튼 잔재 제거 후 그래도 조각이면 버림 */
+    const ln = cleanArticleText(raw);
     if (ln.length < 60) continue;
     if (BOILER.test(ln)) continue;
+    if (articleNoise(ln)) continue;
     if (/(사진|이미지|자료|그래픽)\s*=/.test(ln) || /재판매|DB 금지/.test(ln)) continue;
     const k = ln.slice(0, 50);
     if (seen.has(k)) continue;
@@ -6149,7 +6196,7 @@ async function shareMeta(target, ctx) {
   if (hit && Date.now() - hit.t < (hit.v.title ? 5 * 60e3 : 45e3)) return hit.v;
   /* 앱이 이미 기사를 열어 본 URL 이면 /news/article 캐시(15분)에 제목·사진이 있다 — 즉시 답한다 */
   let got = null;
-  const pr = cachedJSON('art_v3_' + target, 15 * 60e3, () => newsArticle(target)).catch(() => null);
+  const pr = cachedJSON('art_v4_' + target, 15 * 60e3, () => newsArticle(target)).catch(() => null);   /* v4.12.78 · 본문 정화 캐시 art_v4_ 와 같은 키 */
   try {
     /* 카톡·텔레그램 스크랩은 5초 안에 끊는다 — 4초에 먼저 답하고 수집은 백그라운드로 넘긴다 */
     got = await Promise.race([pr, new Promise((res) => setTimeout(() => res(null), 4000))]);
@@ -10664,7 +10711,7 @@ async function handleFetch(request, env, ctx, origin, acao) {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders(acao) });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.10.19', site: '4.12.76', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.10.20', site: '4.12.78', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           kv: !!env.KIS_KV, d1: !!env.DB, ai: !!env.AI, aiModel: AI_OK_MODEL || '', aiPromptVer: AI_PROMPT_VER, gemini: geminiKeys(env).length, plazaAdmin: !!env.PLAZA_ADMIN_PIN,
           feats: ['hangang', 'lotto', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'ranking/us', 'sectors/kr', 'sectors/us', 'sectors/stocks', 'heatmap/kr', 'heatmap/us', 'heatmap/quotes', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'translate', 'ai/chat', 'ai/search', 'weather/kr', 'share', 'report/daily', 'report/live', 'report/list', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'investing/calendar', 'investing/futures', 'investing/candles', 'kis/trend/market', 'kis/trend/stock', 'nxt/market', 'turnover/daily', 'krx/close', 'short/root', 'short/top', 'short/stock', 'supply/top', 'themes/kr', 'themes/kr/{no}', 'company/kr/{code}', 'company/us/{ticker}', 'paper/rank', 'lotto/log', 'lotto/hits', 'fedwatch'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
@@ -11042,7 +11089,7 @@ async function handleFetch(request, env, ctx, origin, acao) {
         const target = url.searchParams.get('url') || '';
         if (!target) return jbody({ ok: false, error: 'url required' }, 400);
         if (!safeFetchUrl(target)) return jbody({ ok: false, error: 'bad url' }, 400);
-        const key = 'art_v3_' + target;
+        const key = 'art_v4_' + target;
         const d = await cachedJSON(key, 15 * 60 * 1000, () => newsArticle(target));
         return jbody(d, 200, { 'cache-control': 'public, max-age=60' });
       }

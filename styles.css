@@ -4532,3 +4532,101 @@ html[lang="en"] .tabbar button.tab2 .tab2-l em{ white-space:normal; overflow:vis
 /* P1-6 · 글로벌 마켓 헤더 — 제목은 줄이고(…) 버튼은 끝까지 보이게 */
 #hMktSec .hm-h{ gap:6px; }
 #hMktSec .hm-h b{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+/* ══════════════════════════════════════════════════════════════════════
+   v4.12.78 · 인베스팅화 하이브리드 1단계
+   · 상단 카테고리 탭 13→7 압축 + 밑줄형(둥근 알약 제거, 24H 만 골드 점)
+   · 2층 하위 필터(#subTabs) 밑줄형 · 보조 필터(.coinbar .cchip/.trtb) 밑줄형
+   · 진짜 행동 버튼(🗺️ 히트맵 · 캡처 · ● 24H LIVE)만 알약 강조 유지
+   · 종목 리스트 행 다이어트(미니 스파크라인 유지 · 한 화면 더 많이)
+   ══════════════════════════════════════════════════════════════════════ */
+.tabs{ gap:0; padding:2px 0 0; align-items:stretch; }
+.hdr.no-tabs .subtabs{ display:none; }
+.tab{
+  height:36px; padding:0 8px; border-radius:0; background:transparent; border:0; border-bottom:2px solid transparent;
+  font-size:12.5px; font-weight:700; letter-spacing:-.25px; color:var(--tx-2); gap:3px; white-space:nowrap;
+}
+.tab:active{ transform:none; }
+.tab.on{
+  background:transparent; border-color:transparent; border-bottom:2px solid var(--accent);
+  color:var(--tx); font-weight:850;
+}
+:root[data-theme="light"] .tab.on{ color:#13213f; }
+.tab .tab-dot{
+  display:inline-block; width:5px; height:5px; border-radius:50%; margin-left:4px; vertical-align:2px;
+  background:var(--gold); box-shadow:0 0 0 2px color-mix(in srgb, var(--gold) 24%, transparent);
+}
+@media (max-width:400px){ .tab{ padding:0 7px; font-size:12.2px; } }
+.subtabs{
+  display:flex; gap:0; overflow-x:auto; scrollbar-width:none; align-items:stretch;
+  padding:0 0 4px; margin:0 -12px; padding-left:10px; padding-right:10px;
+}
+.subtabs::-webkit-scrollbar{ display:none; }
+.subtabs[hidden]{ display:none; }
+.subtabs.fade-r{ -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent 100%); mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent 100%); }
+.subtabs.fade-l{ -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 22px,#000 100%); mask-image:linear-gradient(90deg,transparent 0,#000 22px,#000 100%); }
+.subtabs.fade-l.fade-r{ -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 22px,#000 calc(100% - 22px),transparent 100%); mask-image:linear-gradient(90deg,transparent 0,#000 22px,#000 calc(100% - 22px),transparent 100%); }
+.stab{
+  position:relative; flex:0 0 auto; height:30px; padding:0 9px; border-radius:0; background:transparent; border:0;
+  font-size:12px; font-weight:650; letter-spacing:-.2px; color:var(--tx-2); white-space:nowrap; cursor:pointer;
+}
+.stab.on{ color:var(--tx); font-weight:850; }
+.stab.on::after{
+  content:''; position:absolute; left:7px; right:7px; bottom:1px; height:2px; border-radius:2px; background:var(--accent);
+}
+
+/* 보조 필터 밑줄화 — 시총순·거래대금·상승률 / 전체·빅테크·반도체 … */
+.coinbar .cchip{
+  height:32px; padding:0 9px; border-radius:0; background:transparent; border:0; border-bottom:2px solid transparent;
+  font-size:12.5px; font-weight:650; letter-spacing:-.2px; color:var(--tx-2);
+}
+.coinbar .cchip:active{ transform:none; }
+.coinbar .cchip.on{
+  background:transparent; border-color:transparent; border-bottom:2px solid var(--accent);
+  color:var(--tx); font-weight:850;
+}
+:root[data-theme="light"] .coinbar .cchip.on{ color:#13213f; }
+.coinbar .cchip.heat-chip{
+  height:30px; padding:0 12px; border-radius:999px; border:1px solid rgba(240,185,11,.40);
+  background:rgba(240,185,11,.10); color:var(--gold); font-weight:800;
+}
+:root[data-theme="light"] .coinbar .cchip.heat-chip{ color:#8a5a00; border-color:rgba(161,98,7,.45); background:#fff3cf; }
+.trsel{ gap:0; align-items:stretch; }
+.trtb{
+  height:28px; padding:0 8px; border-radius:0; background:transparent; border:0; border-bottom:2px solid transparent;
+  color:var(--tx-2); font-weight:650; letter-spacing:-.2px;
+}
+.trtb.on{
+  background:transparent; border-color:transparent; border-bottom:2px solid var(--accent);
+  color:var(--tx); font-weight:850;
+}
+:root[data-theme="light"] .trtb.on{ color:#13213f; }
+
+/* 종목 리스트 행 다이어트 (미니 스파크라인 유지) */
+#list .row{ min-height:52px; padding:6px 14px; }
+#list .r-name{ font-size:13.8px; }
+#list .r-meta{ margin-top:1px; font-size:10px; }
+#list .r-spark{ width:56px; height:24px; }
+#list .px{ font-size:14.5px; }
+#list .chg{ margin-top:1px; font-size:10.2px; }
+#list .sec{ padding:6px 14px 5px; }
+
+/* 뉴스 가독성 업 (v4.12.78) — 기사 본문 15px · 메타 12px · 제목 18.5px · 목록 15/13px */
+.art-title{ font-size:18.5px; }
+.art-text p{ font-size:15px; line-height:1.74; margin:0 0 11px; }
+.art-note{ font-size:12px; line-height:1.55; }
+.art-time{ font-size:12px; }
+.n-title{ font-size:15px; line-height:1.42; }
+.n-desc{ font-size:13px; line-height:1.58; }
+
+/* v4.12.78 · 💬 카카오톡 채널 연동 카드 · 푸터 링크 · CTA 달 SVG */
+.kakaoch{ margin-top:8px; padding:10px 11px; border-radius:12px; background:rgba(254,229,0,.07); border:1px solid rgba(254,229,0,.30); }
+.kakaoch-tx{ display:flex; flex-direction:column; gap:3px; }
+.kakaoch-tx b{ font-size:13px; font-weight:850; color:var(--tx); }
+.kakaoch-id{ font-style:normal; font-size:11px; font-weight:850; color:#3b2f00; background:#fee500; border-radius:5px; padding:1px 5px; margin-left:4px; vertical-align:1px; }
+.kakaoch-tx small{ font-size:10.5px; color:var(--tx-3); line-height:1.5; word-break:keep-all; }
+.kakaoch-btns{ margin-top:7px; }
+.kakaoch-btn{ text-decoration:none; }
+.foot-kakao{ margin:4px 0 0 !important; }
+.foot-kakao a{ margin-right:4px; }
+.sb-cta-m{ vertical-align:-2px; margin-right:3px; flex:0 0 auto; }

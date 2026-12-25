@@ -80,14 +80,14 @@
 .nrk-rk.m3{ color:#2b1808; background:linear-gradient(135deg,#ffc08a,#d98b4a); border-color:#d98b4a; }
 .nrk-bd{ display:flex; flex-direction:column; gap:3px; min-width:0; flex:1 1 auto; }
 .nrk-tt{
-  font-size:13px; font-weight:700; line-height:1.4; letter-spacing:-.35px; color:var(--tx);
+  font-size:14.5px; font-weight:700; line-height:1.4; letter-spacing:-.35px; color:var(--tx);
   word-break:keep-all; overflow:hidden;
   display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;
 }
-.nrk-row.top1 .nrk-tt{ font-weight:850; font-size:13.5px; }
+.nrk-row.top1 .nrk-tt{ font-weight:850; font-size:15px; }
 .nrk-mt{
   display:flex; align-items:center; gap:5px; flex-wrap:wrap;
-  font-size:9.5px; font-weight:700; color:var(--tx-3); min-width:0;
+  font-size:11.5px; font-weight:700; color:var(--tx-3); min-width:0;
 }
 .nrk-badge{
   flex:0 0 auto; padding:2px 5px; border-radius:5px; line-height:1.15;
@@ -108,3 +108,5 @@
 .nrk-card.fold .nrk-list,
 .nrk-card.fold .nrk-note{ display:none; }
 .nrk-card.fold .nrk-head{ padding-bottom:1px; }
+
+/* v4.12.78 · 뉴스 가독성 업 — TOP 10 제목 14.5px · 메타 11.5px (v486_news_rank.js 가 헤더에 자체 스타일을 주입하지 않으면 위 값이 적용) */

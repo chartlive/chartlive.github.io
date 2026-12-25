@@ -82,9 +82,9 @@ window.__ML_SVG = function (name, cls, size) {
 (function () {
   'use strict';
 
-  const VERSION = '4.12.77';   /* v4.12.76 · 예배당 의자 방향 반전 · 화성 3D 비율(resize fitCam) · 상태바 A안(알약 1개) */   /* v4.12.75 · 공매도 30거래일 줄그래프 + 누적 공매도 거래 · 매출·영업이익 2중 막대 · 재무 건강검진 4칸 */   /* v4.12.69 · 고정 산타 루나 영상 누끼 · 휴장일 랭킹 라벨 */   /* v4.12.67 · 360° 정장 루나 즉시 · ?codes= 데이터 절감 · P1/P2/EN 마감 */   /* v4.12.65 · 🔄 트레이딩룸 정장 루나 16방향 360° 턴테이블 아틀라스(4×4·22.5°·로더 0·번들 0) + 홈 지수 카드 정리(원/달러 기준 박스 제거 · 지연 배지 ≥10분) + 시가총액 조 콤마 */   /* v4.12.62 · 미국 지수선물 차트까지 Ostium 봉으로 통일 · 인베스팅 혼기 제거 · 상세 제목 잘림·설명 고아줄 교정 · 기업·재무 '불러오는 중' 표시 */
+  const VERSION = '4.12.78';   /* v4.12.76 · 예배당 의자 방향 반전 · 화성 3D 비율(resize fitCam) · 상태바 A안(알약 1개) */   /* v4.12.75 · 공매도 30거래일 줄그래프 + 누적 공매도 거래 · 매출·영업이익 2중 막대 · 재무 건강검진 4칸 */   /* v4.12.69 · 고정 산타 루나 영상 누끼 · 휴장일 랭킹 라벨 */   /* v4.12.67 · 360° 정장 루나 즉시 · ?codes= 데이터 절감 · P1/P2/EN 마감 */   /* v4.12.65 · 🔄 트레이딩룸 정장 루나 16방향 360° 턴테이블 아틀라스(4×4·22.5°·로더 0·번들 0) + 홈 지수 카드 정리(원/달러 기준 박스 제거 · 지연 배지 ≥10분) + 시가총액 조 콤마 */   /* v4.12.62 · 미국 지수선물 차트까지 Ostium 봉으로 통일 · 인베스팅 혼기 제거 · 상세 제목 잘림·설명 고아줄 교정 · 기업·재무 '불러오는 중' 표시 */
   /* v4.12.42b · 에셋(루나·레오 영상/포스터 등) URL 캐시버스팅 — 키잉 수정본을 Cloudflare 4시간 캐시 밖으로 */
-  const ASSET_V = '4.12.77';
+  const ASSET_V = '4.12.78';
   const ICO = (n, c, s) => window.__ML_SVG(n, c, s);
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
@@ -884,6 +884,20 @@ window.__ML_SVG = function (name, cls, size) {
     liqLegendHeat: ['낮음~높음 청산 추정', 'Low→High liq estimate', '低→高 清算估算', '低〜高 清算推定'],
     liqLegendCandle: ['캔들 ({src})', 'Candles ({src})', 'K线 ({src})', 'ローソク ({src})'],
     liqLegendNote: ['추정치 · 참고용', 'Estimate · reference', '估算 · 仅供参考', '推定値・参考用'],
+    /* v4.12.78 · 청산맵 A안 — 히트맵 토글·초기화·우측 청산 벽 범례·조작 힌트 */
+    liqHeatTgl: ['히트맵', 'Heatmap', '热力图', 'ヒートマップ'],
+    liqResetView: ['초기화', 'Reset', '重置', 'リセット'],
+    liqLegLong: ['롱 청산', 'Long liq', '多头清算', 'ロング清算'],
+    liqLegShort: ['숏 청산', 'Short liq', '空头清算', 'ショート清算'],
+    liqLegendBelow: ['현재가 아래', 'below price', '现价下方', '現在値の下'],
+    liqLegendAbove: ['현재가 위', 'above price', '现价上方', '現在値の上'],
+    liqLegendTop5: ['TOP 5 금액', 'TOP 5', 'TOP 5 金额', 'TOP 5 金額'],
+    liqHintPan: ['드래그로 시간 이동 · 두 손가락/휠 확대 · 두 번 탭 초기화 · 탭하면 십자선 · 축소하면 막대 자동 병합', 'Drag to pan · pinch or wheel to zoom · double-tap to reset · tap for crosshair · bars merge when zoomed out', '拖动移动时间 · 双指/滚轮缩放 · 双击重置 · 点击十字线 · 缩小时柱条自动合并', 'ドラッグで移動・ピンチ/ホイールで拡大・ダブルタップでリセット・タップで十字線・縮小するとバーを自動統合'],
+    liqPinned: ['고정', 'pinned', '已固定', '固定'],
+    liqViewState: ['기본 뷰 · 현재가 ±5% · {n}봉', 'Default view · ±5% of price · {n} bars', '默认视图 · 现价±5% · {n}根', '基本ビュー・現在値±5%・{n}本'],
+    liqViewZoom: ['{dir} ×{z} · {n}봉 · 막대 {k}구간 병합', '{dir} ×{z} · {n} bars · bars merged by {k}', '{dir} ×{z} · {n}根 · 柱条{k}段合并', '{dir} ×{z}・{n}本・バー{k}区間統合'],
+    liqZoomInShort: ['확대', 'Zoom in', '放大', '拡大'],
+    liqZoomOutShort: ['축소', 'Zoom out', '缩小', '縮小'],
     liqOhlcO: ['시', 'O', '开', '始'],
     liqOhlcH: ['고', 'H', '高', '高'],
     liqOhlcL: ['저', 'L', '低', '安'],
@@ -6867,11 +6881,12 @@ window.__ML_SVG = function (name, cls, size) {
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.12.77';
+  const NOTICE_LATEST = '4.12.78';
   const NOTICE_LS = 'ml.noticeReadVer';
   /* v4.12.23 · 📢 공지사항 대정비(사용자 요청) — 사소한 수정·개발 용어는 다 빼고,
      일반 이용자가 체감하는 굵직한 소식 5건만 짧고 쉽게 4개국어 [한국어, English, 中文, 日本語] */
   const NOTICES = [
+    {"ver": "v4.12.78", "date": "2026.12.26", "t": ["🌙 청산맵 새 디자인 + 상단 탭 7개로 정리 + 뉴스 글씨 확대 + 카카오톡 채널", "🌙 Redesigned liquidation map + 7 main tabs + larger news text + KakaoTalk channel", "🌙 清算图全新设计 + 顶部标签精简为7个 + 新闻字号放大 + KakaoTalk 频道", "🌙 清算マップ刷新＋上部タブを7つに整理＋ニュース文字拡大＋KakaoTalkチャンネル"], "it": [["💥 청산맵을 기존 차트와 같은 방식으로 쓸 수 있게 새로 만들었어요. 손가락으로 드래그해 시간을 옮기고, 두 손가락으로 벌리거나 PC 마우스 휠로 확대하고, 두 번 탭하면 처음 크기로 돌아와요. 앱을 열면 현재가 ±5% 부근의 캔들이 크고 선명하게 보이고, 배경 히트맵은 캔들을 가리지 않도록 은은하게 낮췄어요. 오른쪽 전용 칸에는 현재가 아래 롱 청산(빨강)·위 숏 청산(초록) 벽 막대와 가장 큰 청산 TOP 5 금액($12.4M 같은 표시)이 차트를 단 1픽셀도 가리지 않고 그려져요. 축소하면 막대는 자동으로 합쳐져 뭉개지지 않아요. 📱 상단 카테고리는 13개에서 7개(24H · 인기 · 지수 · 선물 · 주식 · 코인 · 원자재·환율·채권)로 정리했어요. 둥근 알약 대신 밑줄 탭으로 바꾸고, 하위 항목(관심종목·국내 ETF·반도체·공매도·수급상위 등)은 두 번째 줄 밑줄 필터로 한 번에 골라요. 목록 한 줄도 더 촘촘해져 한 화면에 더 많이 들어와요. 📰 뉴스 기사 글씨를 키웠어요(본문 15px · 제목 18.5px). 해외 기사 본문에 섞여 나오던 HTML·스크립트 찌꺼기와 'Reviewed by'·'Share' 중복 줄도 없앴어요. 💬 설정의 문의 카드와 아래 소개 푸터에 카카오톡 채널(@marketlive)과 1:1 문의하기 링크를 넣었어요. 홈의 '휴일에도 뛰는 해외가' 버튼도 라이트 모드에서 달 모양이 잘 보이게 다듬었어요.", "💥 The liquidation map now works like the rest of the charts. Drag to move through time, pinch with two fingers (or use the mouse wheel on PC) to zoom, and double-tap to reset. When you open it, candles around ±5% of the current price appear large and clear, while the background heatmap is kept subtle so it never covers the candles. A dedicated column on the right shows long liquidation walls below the price (red), short liquidation walls above it (green), and the TOP 5 largest liquidation amounts (like $12.4M) — without covering a single pixel of the chart. When zoomed out, bars merge automatically. 📱 The top categories went from 13 to 7 (24H · Popular · Indices · Futures · Stocks · Crypto · Commodities·FX·Bonds) with underline tabs instead of pills, and sub-items (watchlist, Korean ETFs, semiconductors, short selling, top flows and more) sit in a second underline filter row. List rows are tighter, so more fit on one screen. 📰 News text is larger (body 15px, headline 18.5px), and leftover HTML/script fragments and duplicated 'Reviewed by' · 'Share' lines in overseas articles are gone. 💬 The Settings contact card and the footer now link to our KakaoTalk channel (@marketlive) and 1:1 chat. The moon icon on the Home 'Overseas live on holidays' button is also clearer in light mode.", "💥 清算图现在可以像其他图表一样操作：拖动移动时间、双指（PC 为鼠标滚轮）缩放、双击恢复。打开后会显示现价 ±5% 附近清晰的大 K 线，背景热力图调淡，不再遮挡 K 线。右侧专用列显示现价下方的多头清算墙（红）、上方的空头清算墙（绿）以及最大的 TOP 5 清算金额（如 $12.4M），不会遮住图表任何一个像素；缩小时柱条会自动合并。📱 顶部分类由 13 个精简为 7 个（24H · 热门 · 指数 · 期货 · 股票 · 加密货币 · 大宗商品·汇率·债券），改用下划线标签；自选、韩国ETF、半导体、卖空、资金流前列等子项放入第二行下划线筛选。列表行更紧凑，一屏能看更多。📰 新闻字号放大（正文 15px、标题 18.5px），海外文章正文中混入的 HTML·脚本残渣和重复的 'Reviewed by'·'Share' 行也已清除。💬 设置中的咨询卡片与页脚新增 KakaoTalk 频道（@marketlive）和 1:1 聊天链接。首页“休市也运转的海外价”按钮的月亮图标在浅色模式下也更清晰。", "💥 清算マップが他のチャートと同じように操作できるようになりました。ドラッグで時間を移動、2本指ピンチ（PCはマウスホイール）で拡大、ダブルタップでリセットします。開くと現在値±5%付近のローソク足が大きくはっきり表示され、背景のヒートマップはローソク足を隠さないよう控えめにしました。右側の専用列には現在値の下のロング清算（赤）・上のショート清算（緑）のバーと、最大のTOP5清算金額（$12.4M など）をチャートを1ピクセルも隠さずに表示します。縮小するとバーは自動で統合されます。📱 上部カテゴリは13個から7個（24H・人気・指数・先物・株式・暗号資産・商品・為替・債券）に整理し、丸いピルから下線タブに変えました。ウォッチリスト・韓国ETF・半導体・空売り・需給上位などの下位項目は2行目の下線フィルターにまとめています。リストの行も詰まり、一画面により多く表示されます。📰 ニュースの文字を大きくしました（本文15px・見出し18.5px）。海外記事の本文に混ざっていた HTML・スクリプトの残骸や重複した 'Reviewed by'・'Share' 行も削除しました。💬 設定のお問い合わせカードとフッターに KakaoTalk チャンネル（@marketlive）と1:1チャットのリンクを追加しました。ホームの「休場日も動く海外価格」ボタンの月アイコンもライトモードではっきり見えます。"]]},
     {"ver": "v4.12.77", "date": "2026.12.26", "t": ["📅 증시캘린더 개편(핵심 필터·한글 태그·TOP 5) + 🏛️ 연준 금리 확률 1초 이해 + 🛠️ 전수 감사 P1 8건", "📅 Calendar overhaul (key filter · Korean tags · TOP 5) + 🏛️ Fed rate odds at a glance + 🛠️ 8 QA P1 fixes", "📅 财经日历改版（核心筛选·韩文标签·TOP 5）+ 🏛️ 美联储利率概率一目了然 + 🛠️ 全数审查 P1 8项", "📅 経済カレンダー刷新（重要フィルター・見出しタグ・TOP 5）＋ 🏛️ FRB金利確率をひと目で ＋ 🛠️ 全数監査 P1 8件"], "it": [["증시 캘린더가 한눈에 읽히도록 바뀌었어요. 기본은 ⚡ '핵심' 필터로 한국·미국 공식 일정(휴장·만기·금통위·FOMC·CPI·고용·PCE 등)과 미국의 주요 지표만 보여 주고, 해외 지표는 '기타', 전부는 '전체' 칩으로 볼 수 있어요. 해외 은행 휴일(Bank Holiday) 안내는 숨기지만 한국·미국 증시 휴장은 절대 숨기지 않아요. 달력 칸에는 점 대신 휴장·조기마감·FOMC·금통위·CPI·PCE·고용·GDP·배당·만기 같은 짧은 한글 태그가 최대 2줄 붙고, 시장 충격이 큰 날은 골드로 강조해요. 달력 아래에는 '다가오는 핵심 TOP 5' 날짜를 먼저 보여 주고, 날짜를 누르면 그날 일정 카드만 보여요. 🏛️ 연준 금리 확률 카드도 '다음 발표 1/28(목) D-34 → 인상 86% 예상' 한 줄 결론과 인하·동결·인상 3칸 카드로 다시 만들었어요(수치는 선물시장에서 자체 계산한 값 그대로이며 CME FedWatch가 아니에요). 회의별 확률은 5개씩 보여 주고 '?'를 누르면 기준금리·EFFR·계산 방식을 볼 수 있어요. 전수 감사에서 나온 P1 8건도 모두 고쳤어요 — 같은 화면의 '52주 위치'가 두 숫자로 나오던 문제(종합 요약 카드와 같은 52주 고저로 통일), 미장 상세 헤더가 장외 가격을 '휴장'으로 표시하던 문제(정규장 종가를 대표값으로, 시간외 가격은 별도 배지), 휴장·조기종료 일정 모달의 '숫자 비교·아직 발표 전' 보일러플레이트 제거, 투자자 매매동향 캡처 카드의 휴장일 '데이터 준비 중'→'휴장일 — 직전 거래일 확정치 기준' 안내와 제목 정리, 라이트 모드의 금색 글씨 대비 개선, 다국어(EN·ZH·JA) 부분 번역·잘림 보강, 국장을 보다가 히트맵을 열면 미장으로 열리던 문제(보고 있는 시장으로 열림), /ja/ 랜딩 페이지 가로 넘침 수정이에요.", "The market calendar now reads at a glance. The default 'Key' filter shows Korean and US official events (holidays, expiries, BOK, FOMC, CPI, jobs, PCE and more) plus major US indicators; overseas releases live under 'Others' and everything under 'All'. Overseas Bank Holiday notices are hidden, but Korean and US market holidays are never hidden. Calendar cells now carry up to two short Korean tags (holiday · early close · FOMC · BOK · CPI · PCE · jobs · GDP · dividend · expiry) instead of dots, with big-impact days highlighted in gold. Below the calendar, 'Upcoming key TOP 5' dates come first, and tapping a date shows just that day's event cards. The 🏛️ Fed rate odds card is rebuilt as a one-line conclusion ('Next 1/28 Thu D-34 → 86% expected hike') with a three-tile cut · hold · hike card (figures are calculated from futures prices, not CME FedWatch). Meeting-by-meeting odds show five at a time, and '?' reveals the policy rate, EFFR and how it is calculated. All eight P1 findings from the full audit are fixed too: the '52-week position' showing two different numbers on one screen (now uses the same 52-week high/low as the Overview card), the US detail header showing an after-hours price labelled 'Closed' (regular close is the headline value, after-hours shown as a separate badge), holiday/early-close calendar modals no longer show the 'Numbers · not released yet' boilerplate, the investor-flow capture card on holidays now says 'Holiday — last session final figures' instead of 'Preparing data' (and the title no longer says 'Live'), light-mode gold-on-gold text contrast is fixed, English/Chinese/Japanese partial translations and clipping are improved, opening the heatmap from the Korean market now opens the Korean heatmap, and the /ja/ landing page no longer overflows horizontally.", "财经日历现在一眼就能看懂。默认用“核心”筛选，只显示韩国·美国官方日程（休市·到期·韩国央行·FOMC·CPI·就业·PCE 等）和美国主要指标；海外指标放在“其他”，全部放在“全部”标签下。海外银行假日通知会隐藏，但韩国·美国股市休市绝不隐藏。日历格子不再显示圆点，而是最多两行简短的韩文标签（休市·提前收盘·FOMC·韩国央行·CPI·PCE·就业·GDP·分红·到期），影响较大的日子用金色强调。日历下方先显示“即将到来的核心 TOP 5”日期，点日期只看当天日程卡。🏛️ 美联储利率概率卡也改为一行结论（“下次发布 1/28(周四) D-34 → 预计加息 86%”）加降息·维持·加息三格卡（数值由期货市场自行计算，并非 CME FedWatch）。各次会议概率每次显示5个，按“?”可查看政策利率·EFFR·计算方式。全数审查的 P1 8项也全部修复——同一画面“52周位置”出现两个数字（统一为与综合摘要卡相同的52周高低价）、美股详情页眉把盘外价格标成“休市”（以正规收盘价为代表值，盘外价格单独徽标）、休市·提前收盘日程弹窗中的“数字比较·尚未发布”套话去除、投资者买卖动向截图卡休市日的“数据准备中”改为“休市日——以上一交易日确定值为准”并整理标题、浅色模式金色文字对比度改善、多语言（EN·ZH·JA）部分翻译与截断补全、看韩股时打开热力图却显示美股（改为按当前所看市场打开）、/ja/ 落地页横向溢出修复。", "経済カレンダーがひと目で読めるようになりました。既定では「重要」フィルターで韓国・米国の公式予定（休場・満期・韓国銀行・FOMC・CPI・雇用・PCEなど）と米国の主要指標だけを表示し、海外指標は「その他」、すべては「すべて」チップで見られます。海外の銀行休日（Bank Holiday）の案内は隠しますが、韓国・米国の株式市場の休場は決して隠しません。カレンダーのマスには点の代わりに休場・短縮取引・FOMC・韓国銀行・CPI・PCE・雇用・GDP・配当・満期などの短い見出しタグが最大2行付き、影響の大きい日はゴールドで強調します。カレンダーの下には「これからの重要 TOP 5」の日付を先に表示し、日付を押すとその日の予定カードだけを表示します。🏛️ FRB金利確率カードも「次回発表 1/28(木) D-34 → 利上げ 86% 予想」の1行結論と、利下げ・据え置き・利上げの3枠カードに作り直しました（数値は先物市場から独自計算したもので CME FedWatch ではありません）。会合別の確率は5件ずつ表示し、「?」を押すと政策金利・EFFR・計算方法を見られます。全数監査の P1 8件もすべて修正しました——同じ画面の「52週位置」が2つの数字になる問題（総合カードと同じ52週高安に統一）、米国株詳細ヘッダーが時間外価格を「休場」と表示する問題（正規取引の終値を代表値に、時間外は別バッジ）、休場・短縮取引の日程モーダルの「数値比較・まだ発表前」という定型文の除去、投資家別売買動向キャプチャカードの休場日の「データ準備中」→「休場日 — 直前取引日の確定値基準」の案内と見出し整理、ライトモードの金色文字のコントラスト改善、多言語（EN・ZH・JA）の部分翻訳・見切れの補強、韓国株を見ていてヒートマップを開くと米国株になる問題（見ている市場で開く）、/ja/ ランディングページの横はみ出し修正です。"]]},
     {"ver": "v4.12.76", "date": "2026.12.26", "t": ["🗂️ 종목 상세 '종합' 탭 개편 + 🤖 헤더 AI 분석 버튼 · 🔧 버그 4건 수정(화성 비율·예배당 의자·상태바 위치·24H 가격)", "🗂️ New 'Overview' tab on stock detail + 🤖 AI Analysis button in the header · 🔧 4 bug fixes (Mars ratio, chapel pews, status bar position, 24H prices)", "🗂️ 个股详情新增“综合”标签 + 页眉 🤖 AI 分析按钮 · 🔧 修复4个问题（火星画面比例·礼拜堂长椅·状态栏位置·24小时价格）", "🗂️ 銘柄詳細に「総合」タブ＋ヘッダー 🤖 AI分析ボタン・🔧 4件の不具合を修正（火星の画面比率・礼拝堂の椅子・ステータスバーの位置・24時間価格）"], "it": [["종목을 누르면 이제 맨 앞의 '종합' 탭에서 52주 위치와 기준가·시가·고가·저가·거래량·거래대금·시가총액, PER·PBR·EPS·BPS·배당 같은 핵심 지표 16칸을 두 열로 한눈에 볼 수 있어요. 그 아래에는 AI 한 줄 요약, 오늘 수급 한 줄, 최근 봉을 그린 미니 차트, 최신 뉴스 3줄이 이어져요. 기존 'AI 분석' 탭은 없애고 상세 헤더의 🤖 AI 분석 버튼을 누르면 바로 열리는 창으로 옮겼어요(내용은 그대로, 같은 종목을 1분 안에 다시 열면 빠르게 표시돼요). 메타버스 화성 화면이 세로 화면에서 위아래로 늘어나 보이던 비율 문제, 예배당 나무 장의자가 제단 쪽으로 거꾸로 놓여 있던 방향, 시장 탭에서 상단 상태바가 한 칸 내려가 있던 위치를 고쳤어요. 홈 24시간 해외가 6개 카드의 가격도 줄이지 않고 끝까지 보여줘요(예: 67,765,000 · $141.83). 상단 상태바는 테두리 있는 칩 5개에서 조용한 글씨와 알약 버튼 1개로 단순해졌어요. 차트의 POC 점선과 라벨은 없애고 매물대 막대만 남겼으며, 24시간 해외가의 'UTC 0시 기준가 $2'처럼 달러 기준가가 반올림되던 문제와 24시간 해외가가 1분봉으로 열리던 문제도 고쳤어요.", "Opening a stock now starts with an 'Overview' tab showing the 52-week range and 16 key figures in two columns — basis price, open, high, low, volume, turnover, market cap, plus PER, PBR, EPS, BPS and dividends. Below it follow a one-line AI summary, today's flow, a mini chart and three recent headlines. The old 'AI Analysis' tab is gone; tap the 🤖 AI Analysis button in the detail header to open the same analysis in a popup (reopening the same stock within a minute is instant). We fixed the Mars metaverse view stretching vertically on portrait screens, chapel pews that faced the wrong way, and the status bar dropping one row on the Market tab. The six 24H global cards on Home now show full prices (e.g. 67,765,000 · $141.83). The top status bar is simplified to quiet text plus one pill button. POC dotted lines and labels are removed from charts (the volume-profile bars stay), and the 24H 'UTC 0 reference price $2' rounding and the 24H chart opening in 1-minute bars are fixed.", "打开个股后，最前面的“综合”标签会以两列显示52周位置和16项核心指标：基准价、开盘、最高、最低、成交量、成交额、市值，以及 PER、PBR、EPS、BPS、股息等。下面依次是 AI 一句话摘要、今日资金流向一行、迷你走势图和3条最新新闻。原来的“AI 分析”标签已取消，改为点击详情页眉的 🤖 AI 分析按钮直接打开弹窗（内容不变，1分钟内再次打开同一只股票会立即显示）。修复了火星元宇宙画面在竖屏下被纵向拉伸、礼拜堂长椅朝向颠倒、市场标签页顶部状态栏下移一行的问题。首页24小时海外价6张卡片的价格现在完整显示（例如 67,765,000 · $141.83）。顶部状态栏由5个带边框的标签简化为安静文字加1个胶囊按钮。图表上的 POC 虚线和标签已移除，只保留筹码分布柱；24小时海外价“UTC 0点基准价 $2”的美元取整问题和24小时图表以1分钟K线打开的问题也已修正。", "銘柄を開くと、いちばん前の「総合」タブで52週の位置と、基準値・始値・高値・安値・出来高・売買代金・時価総額、PER・PBR・EPS・BPS・配当などの主要指標16枠を2列で一覧できます。その下に AI の一文要約、本日の資金流向、直近のローソク足のミニチャート、最新ニュース3件が続きます。これまでの「AI分析」タブはなくなり、詳細ヘッダーの 🤖 AI分析ボタンを押すとすぐ開くウィンドウに移しました（内容はそのまま、同じ銘柄を1分以内に開き直すとすぐ表示されます）。メタバースの火星画面が縦画面で上下に伸びて見えた比率の問題、礼拝堂の木の椅子が祭壇側に向いて逆に置かれていた向き、市場タブで上部ステータスバーが1段下がっていた位置を修正しました。ホームの24時間海外価格6カードの価格も省略せず最後まで表示します（例：67,765,000・$141.83）。上部ステータスバーは枠のあるチップ5個から、静かな文字と1つの丸ボタンに簡素化しました。チャートの POC の点線とラベルはなくし、出来高分布のバーだけを残しました。24時間海外価格の「UTC 0時基準値 $2」のようなドル基準値の丸めと、24時間海外価格が1分足で開く問題も直しました。"]]},
     {"ver": "v4.12.75", "date": "2026.12.25", "t": ["📉 공매도 30거래일 줄그래프 + 누적 공매도 거래 · 📊 매출·영업이익 2중 막대 · 🩺 재무 건강검진 4칸", "📉 30-day short-selling line chart + cumulative short trades · 📊 Revenue & operating profit dual bars · 🩺 4-tile financial check-up", "📉 做空30日折线图＋累计做空交易 · 📊 营收·营业利润双柱图 · 🩺 财务体检4格", "📉 空売り30取引日の折れ線グラフ＋累計空売り取引・📊 売上・営業利益の2重棒グラフ・🩺 財務チェック4枠"], "it": [["종목 AI 분석의 📉 공매도 현황을 크게 바꿨어요. 최근 10거래일 미니 막대 대신 최근 30거래일 공매도 비중을 넓은 줄그래프(선 + 연한 그라데이션 채움)로 보여 줘요. 제목과 Y축에 '단위 %'를 분명히 적고 0%·중간·최고 눈금, 30일 평균 점선, 최고점·최신점 % 라벨, 시작·중간·끝 날짜를 표시해요. 그 아래에는 최근 30거래일 누적 공매도 거래 4칸을 새로 넣었어요 — 누적 거래량, 누적 거래대금, 누적 비중(누적 수량 ÷ 누적 거래량 가중치), 누적 가중 평단(현재가 대비 손실·이익 구간)이에요. 모두 '공매도 거래' 기준이며, 공매도 잔고(T+2)는 KRX 자료가 공개되면 추가할 예정이라 누적 공매도 '거래'로 명확히 표시했어요. 📊 실적 그래프는 매출액(파랑)과 영업이익(골드)을 나란히 세운 2중 막대로 바꾸고 그 위에 영업이익률(%) 꺾은선을 그렸어요. 적자 분기는 0선 아래로 내려가고, (E) 예상 분기는 반투명·점선으로 구분하며, 미국 주식은 EBIT 마진처럼 원천에 있는 지표 이름으로 자동 표시돼요. 🩺 재무 건강검진 4칸(영업이익률·ROE·부채비율·유보율)도 종목 AI 분석과 기업·재무 화면에 새로 넣어 최근 확정 분기 수치와 기준일(예: 2026.09)을 보여 줘요. 미국 주식은 원천에 없는 항목을 지어내지 않고 보유한 지표(EBIT 마진·ROA·순이익률·PBR)로 대신 표시해요. 투자자 매매동향에서 '기관 0만'처럼 단위가 튀던 것도 '0억'으로 통일했어요.", "The 📉 short-selling section of Stock AI Analysis got a big upgrade. Instead of a 10-day mini bar chart, you now see the short-selling ratio for the last 30 trading days as a wide line chart with a soft gradient fill. The title and Y-axis clearly state the unit (%), with 0%, midpoint and max ticks, a 30-day average dashed line, highest and latest % labels, and start · middle · end dates. Below it we added four cumulative short-trading tiles for the last 30 trading days — cumulative short volume, cumulative short value, cumulative ratio (cumulative volume ÷ cumulative total volume, weighted) and cumulative weighted average short price (showing whether short sellers are in loss or profit versus the current price). All of these are trade-based; short balance (T+2) will be added once KRX publishes it, so the label says cumulative short 'trading' explicitly. The earnings chart now shows revenue (blue) and operating profit (gold) as side-by-side dual bars with an operating margin (%) line on top. Loss quarters drop below zero, (E) estimate quarters are translucent with dashed outlines, and US stocks automatically use the source's label such as EBIT margin. A new 🩺 4-tile financial check-up (operating margin · ROE · debt ratio · retained earnings ratio) appears in both the AI Analysis tab and the Company & Financials screen with the latest confirmed quarter and its date (e.g. 2026.09). For US stocks we don't invent missing items — we show what the source provides (EBIT margin · ROA · net margin · PBR) instead. The investor-flow unit glitch ('기관 0만') is also unified to '0억'.", "个股 AI 分析的 📉 做空现状大幅升级。不再显示最近10个交易日的迷你柱状图，而是把最近30个交易日的做空比重画成宽幅折线图（线条＋淡色渐变填充）。标题和 Y 轴明确标注“单位 %”，并有 0%·中间·最高刻度、30日平均虚线、最高点与最新点 % 标签，以及开始·中间·结束日期。其下新增最近30个交易日累计做空交易4格——累计做空量、累计做空成交额、累计比重（累计数量 ÷ 累计成交量，按量加权）和累计加权均价（相对现价的亏损·盈利区间）。这些都是“做空交易”口径；做空余额(T+2)将于 KRX 公开后追加，因此明确标为累计做空“交易”。📊 业绩图表改为营收（蓝）与营业利润（金）并列的双柱图，并在上方绘制营业利润率(%)折线。亏损季度落到0轴下方，(E) 预测季度以半透明＋虚线区分，美股自动使用数据源中的名称（如 EBIT 利润率）。🩺 财务体检4格（营业利润率·ROE·负债比率·留存收益率）也加入个股 AI 分析与“企业·财务”画面，显示最近确定季度数值和基准日（例：2026.09）。美股不会编造数据源中缺失的项目，而是用已有的指标（EBIT 利润率·ROA·净利率·PBR）替代。投资者买卖动向中“机构 0만”这类单位不统一也已统一为“0억”。", "銘柄AI分析の 📉 空売り状況を大きく刷新しました。直近10取引日のミニ棒グラフの代わりに、直近30取引日の空売り比率を幅の広い折れ線グラフ（線＋淡いグラデーション塗り）で表示します。見出しとY軸に「単位: %」をはっきり書き、0%・中間・最大の目盛り、30日平均の破線、最高点・最新点の%ラベル、開始・中間・終了の日付を入れています。その下には直近30取引日の累計空売り取引4枠を新設しました——累計空売り数量、累計空売り代金、累計比率（累計数量 ÷ 累計出来高の加重）、累計加重平均価格（現在値に対する損失・利益の範囲）です。いずれも「空売り取引」基準で、空売り残高(T+2)はKRXの公開後に追加予定のため、累計空売り「取引」と明記しています。📊 業績グラフは売上高（青）と営業利益（金）を並べた2重棒グラフに変え、上に営業利益率(%)の折れ線を描きました。赤字四半期は0線の下に下がり、(E)予想四半期は半透明・破線で区別し、米国株はEBITマージンなどデータ源の指標名を自動で表示します。🩺 財務チェック4枠（営業利益率・ROE・負債比率・留保率）も銘柄AI分析と「企業・財務」画面に追加し、直近の確定四半期の数値と基準日（例: 2026.09）を表示します。米国株はデータ源に無い項目を作らず、持っている指標（EBITマージン・ROA・純利益率・PBR）で代替表示します。投資家別売買動向の「機関 0만」のような単位の不統一も「0억」に揃えました。"]]},
@@ -28052,6 +28067,7 @@ window.__ML_SVG = function (name, cls, size) {
   }
   /* 시간×가격 바이트 매트릭스를 T×bins 픽셀 캔버스로 (위=고가, 아래=저가) */
   function lhHeatCanvas(h) {
+    /* v4.12.78 · 청산맵 A안 — 0값은 완전 투명(alpha 0), 값 비례 alpha. 캔들이 1순위 시선 */
     const T = h.limit, bins = h.bins;
     const cv = document.createElement('canvas');
     cv.width = T; cv.height = bins;
@@ -28063,12 +28079,21 @@ window.__ML_SVG = function (name, cls, size) {
       for (let b = 0; b < bins; b++) {
         const v = bytes[i * bins + b] || 0;
         const o = ((bins - 1 - b) * T + i) * 4;
-        if (v <= 0) { d[o] = 40; d[o + 1] = 9; d[o + 2] = 70; d[o + 3] = 255; continue; }
-        const li = Math.round(Math.pow(v / 255, LH_GAMMA) * 255) * 3;
-        d[o] = lut[li]; d[o + 1] = lut[li + 1]; d[o + 2] = lut[li + 2]; d[o + 3] = 255;
+        if (!v) { d[o + 3] = 0; continue; }
+        const t = Math.pow(v / 255, 1.35);
+        const li = Math.round(t * 255) * 3;
+        d[o] = lut[li]; d[o + 1] = lut[li + 1]; d[o + 2] = lut[li + 2];
+        d[o + 3] = Math.round(255 * Math.min(1, 0.08 + 0.92 * Math.pow(v / 255, 1.1)));
       }
     }
     ctx.putImageData(img, 0, 0);
+    /* 오른쪽 청산 벽 프로파일 = 현재 시점(마지막 열 T-1)에 남아 있는 bin 별 청산 추정 USD */
+    const prof = new Float64Array(bins);
+    for (let b = 0; b < bins; b++) {
+      const v = bytes[(T - 1) * bins + b] || 0;
+      prof[b] = (h.maxUsd || 0) * Math.pow(v / 255, 2);
+    }
+    h._prof = prof;
     return cv;
   }
   function lhNiceStep(raw) {
@@ -28134,8 +28159,12 @@ window.__ML_SVG = function (name, cls, size) {
   function isCoinTabActive() {
     const view = document.getElementById('view-market');
     if (!view || view.hidden) return false;
+    /* v4.12.78 · 상단 탭 7개 압축 — 코인은 'gcoin' 그룹(하위 필터 coin) · 내부 state.tab 이 단일 소스 */
+    try { if (typeof state !== 'undefined' && state && typeof state.tab === 'string') return state.tab === 'coin'; } catch (_) {}
+    const sub = document.querySelector('#subTabs .stab.on');
+    if (sub) return sub.getAttribute('data-subtab') === 'coin';
     const on = document.querySelector('#tabs .tab.on');
-    if (on) return on.getAttribute('data-tab') === 'coin';
+    if (on) { const t = on.getAttribute('data-tab'); return t === 'coin' || t === 'gcoin'; }
     const sec = document.querySelector('#list .sec span');
     return !!(sec && /암호화폐|crypto/i.test(sec.textContent || ''));
   }
@@ -28291,18 +28320,12 @@ window.__ML_SVG = function (name, cls, size) {
             <p class="w480-liq-cap">${esc(T('liqGaugeAll'))}</p>
             <div class="w480-liq-sub"><b>${esc(T('liqMapT'))}</b><span class="w480-liq-mapdesc">${esc(T('liqMapS', { n: 160 }))}</span></div>
             <div class="w480-liq-mapwrap">
-              <div class="w480-liq-zoombar" role="group" aria-label="${esc(T('liqZoomIn'))}/${esc(T('liqZoomOut'))}">
-                <div class="w480-liq-zgrp">
-                  <button type="button" class="w480-liq-zbtn" data-liq-zdir="-1" aria-label="${esc(T('liqZoomLeft'))}" title="${esc(T('liqZoomLeft'))}">${ICO('arrow-left', '', 14)}</button>
-                  <button type="button" class="w480-liq-zbtn" data-liq-zdir="1" aria-label="${esc(T('liqZoomRight'))}" title="${esc(T('liqZoomRight'))}">${ICO('arrow-right', '', 14)}</button>
-                </div>
-                <div class="w480-liq-zgrp">
-                  <button type="button" class="w480-liq-zbtn" data-liq-zact="out" aria-label="${esc(T('liqZoomOut'))}" title="${esc(T('liqZoomOut'))}">${ICO('minus', '', 14)}</button>
-                  <span class="w480-liq-zval" data-liq-zval aria-live="polite">1.0×</span>
-                  <button type="button" class="w480-liq-zbtn" data-liq-zact="in" aria-label="${esc(T('liqZoomIn'))}" title="${esc(T('liqZoomIn'))}">${ICO('plus', '', 14)}</button>
-                  <button type="button" class="w480-liq-zbtn" data-liq-zact="reset" aria-label="${esc(T('liqZoomReset'))}" title="${esc(T('liqZoomReset'))}">${ICO('reset', '', 14)}</button>
-                </div>
-              </div>
+              <div class="w480-liq-maptop">
+              <button type="button" class="w480-liq-tgl on" data-liq-heattgl aria-pressed="true">${esc(T('liqHeatTgl'))} <b>ON</b></button>
+              <button type="button" class="w480-liq-rst" data-liq-reset disabled>↺ ${esc(T('liqResetView'))}</button>
+              <span class="w480-liq-zoomval" data-liq-zoomval aria-live="polite"></span>
+            </div>
+            <div class="w480-liq-mapwrap">
               <canvas class="w480-liq-cv" role="img" aria-label="${esc(T('liqTitle'))} ${esc(T('liqMapT'))}"></canvas>
               <div class="w480-liq-hov" hidden>
                 <div class="h-time"></div>
@@ -28314,11 +28337,12 @@ window.__ML_SVG = function (name, cls, size) {
             </div>
             <div class="w480-liq-legend">
               <span class="heat"><i class="w480-liq-grad"></i>${esc(T('liqLegendHeat'))}</span>
+              <span class="long"><i></i>${esc(T('liqLegLong'))} <em>${esc(T('liqLegendBelow'))}</em></span>
+              <span class="short"><i></i>${esc(T('liqLegShort'))} <em>${esc(T('liqLegendAbove'))}</em></span>
               <span class="candle"><i></i><em class="w480-liq-candleTxt">${esc(T('liqLegendCandle', { src: T('liqExAll') }))}</em></span>
-              <span class="note">${esc(T('liqLegendNote'))}</span>
+              <span class="note">${esc(T('liqLegendTop5'))}</span>
             </div>
-            <p class="w480-liq-tip">${esc(T('liqTapHint'))}</p>
-            <p class="w480-liq-zoomhint" data-liq-zoomhint hidden></p>
+            <p class="w480-liq-tip">${esc(T('liqHintPan'))}</p>
           </div>
           <div class="w480-liq-col w480-liq-right">
             <div class="w480-liq-sub"><b>${esc(T('liqEstT'))}</b><span>${esc(T('liqEstS'))}</span></div>
@@ -28355,10 +28379,9 @@ window.__ML_SVG = function (name, cls, size) {
     const hovEl = q('.w480-liq-hov');
     const wrapEl = q('.w480-liq-mapwrap');
     const candleTxtEl = q('.w480-liq-candleTxt');
-    const zvalEl = q('[data-liq-zval]');
-    const zoomHintEl = q('[data-liq-zoomhint]');
-    const zdirBtns = Array.prototype.slice.call(root.querySelectorAll('[data-liq-zdir]'));
-    const zactBtns = Array.prototype.slice.call(root.querySelectorAll('[data-liq-zact]'));
+    const heatTglEl = q('[data-liq-heattgl]');
+    const resetBtnEl = q('[data-liq-reset]');
+    const zoomValEl = q('[data-liq-zoomval]');
     const helpBtn = q('[data-liq-help]');
     const helpEl = q('#w480LiqHelp');
     const mapDescEl = q('.w480-liq-mapdesc');
@@ -28376,15 +28399,15 @@ window.__ML_SVG = function (name, cls, size) {
     let sym = store('liq.sym') === 'ETH' ? 'ETH' : 'BTC';
     const tfSaved = store('liq.tf');
     let tf = TF_KEYS.indexOf(tfSaved) >= 0 ? tfSaved : '24h';
-    /* v4.9.9p · 가로(시간축) 확대·축소 — zoomZ 1×~4× · zoomL = 보이는 구간 왼쪽 인덱스(소수) */
-    const ZMAX = 4;
-    let zoomZ = 1, zoomL = 0;
+    /* v4.12.78 · 청산맵 A안 — view = { a, b } 봉 인덱스(봉 i 중심 = i, 전체 [-0.5, N-0.5]) · heatOn = 배경 히트맵 토글 */
+    let lv = null;
+    let heatOn = true;
     /* v4.12.67 · P1-19 — 코인 탭 종합 청산맵 카드는 기본 펼침(첫 진입에 차트가 바로 보임). 사용자가 접은 경우만 기억 */
     let fold = store('liq.fold') === true;
     let data = null, fetchedAt = 0, loading = false, alive = true;
     let hov = null, geo = null, heatErr = '', heatLoading = '';
     const heatByKey = {};   /* 'BTC|24h' → { j, at } (디코드·픽셀 캔버스 포함) */
-    let rafDraw = 0, dragging = false;
+    let rafDraw = 0;
 
     function curKey() { return sym + '|' + tf; }
     function curHeat() { const r = heatByKey[curKey()]; return r ? r.j : null; }
@@ -28538,70 +28561,106 @@ window.__ML_SVG = function (name, cls, size) {
       scheduleDraw();
     }
 
-    /* ── v4.9.9p · 가로(시간축) 확대·축소 헬퍼 — 1×~4× · 보이는 구간 [zoomL, zoomL+NT/zoomZ) ── */
-    function zoomLabel() { return zoomZ.toFixed(1) + '×'; }
-    function zoomVisN() { const h = curHeat(); return h ? Math.max(1, Math.round(h.limit / zoomZ)) : 0; }
-    function updateZoomUi() {
-      const h = curHeat();
-      const NT = h ? h.limit : 0;
-      const on = zoomZ > 1.0001 && NT > 0;
-      if (zvalEl) zvalEl.textContent = zoomLabel();
-      root.dataset.zoom = zoomZ.toFixed(2);
-      root.dataset.zooml = zoomL.toFixed(2);
-      root.dataset.zoomvis = String(on ? Math.round(NT / zoomZ) : NT);
-      root.classList.toggle('zoomed', on);
-      if (zoomHintEl) {
-        zoomHintEl.hidden = !on;
-        zoomHintEl.textContent = on ? (T('liqZoomState', { z: zoomZ.toFixed(1), v: String(Math.round(NT / zoomZ)), n: String(NT) }) + ' · ' + T('liqZoomHint')) : '';
+    /* ── v4.12.78 · 청산맵 A안 — 기존 차트와 같은 뷰 조작(드래그 팬 · 핀치/휠 줌 · 두 번 탭 초기화) ── */
+    const HEAT_ALPHA = 0.62, RAIL_FRAC = 0.27, MERGE_PX = 7;
+    const LCOL = { long: 'rgba(244,63,94,0.62)', longHi: 'rgba(251,113,133,0.96)', longTx: '#ffd6dd', longBd: 'rgba(251,113,133,0.88)',
+      short: 'rgba(45,212,191,0.60)', shortHi: 'rgba(110,231,183,0.96)', shortTx: '#c8f7e4', shortBd: 'rgba(110,231,183,0.88)' };
+    function livePrice() {
+      try { const a = data && data.assets && data.assets[sym]; return (a && isNum(a.price) && a.price > 0) ? a.price : 0; } catch (_) { return 0; }
+    }
+    function curPriceOf(h) {
+      const lp = livePrice();
+      if (lp > 0) return lp;
+      if (h && h.price > 0) return h.price;
+      const c = h && h.candles && h.candles[h.limit - 1];
+      return c ? c[4] : 0;
+    }
+    /* 기본 뷰: 현재가 ±5% 구간(누적 캔들 고·저가 ±5%를 넘으면 거기서 멈춤 · 최소 24봉, 일/주/월봉 12봉) */
+    function defaultView() {
+      const h = curHeat(); if (!h) return null;
+      const N = h.limit, c = h.candles || [], curP = curPriceOf(h);
+      let k = 0;
+      if (curP > 0) {
+        const loB = curP * 0.95, hiB = curP * 1.05;
+        let lo = Infinity, hi = -Infinity;
+        for (let i = N - 1; i >= 0; i--) {
+          const cc = c[i]; if (!cc) continue;
+          if (cc[3] < lo) lo = cc[3];
+          if (cc[2] > hi) hi = cc[2];
+          k++;
+          if (lo <= loB || hi >= hiB) break;
+        }
       }
-      zdirBtns.forEach((b) => {
-        const dir = b.getAttribute('data-liq-zdir') === '1' ? 1 : -1;
-        const lim = NT ? NT - NT / zoomZ : 0;
-        b.disabled = !on || (dir < 0 ? zoomL <= 0.001 : zoomL >= lim - 0.001);
-      });
-      zactBtns.forEach((b) => {
-        const act = b.getAttribute('data-liq-zact');
-        b.disabled = act === 'in' ? (on && zoomZ >= ZMAX - 0.001) : act === 'out' ? !on : !on;
-      });
+      const MIN = TF_LONG[tf] ? 12 : 24;
+      k = Math.min(N, Math.max(k || MIN, MIN));
+      return { a: N - k - 0.5, b: N - 0.5 };
     }
-    function setZoomTo(nz, anchorX) {
+    function minBars() { const h = curHeat(); return h ? Math.min(h.limit, 12) : 0; }
+    function maxBars() { const h = curHeat(); return h ? h.limit : 0; }
+    function clampView(a, b) {
+      const N = maxBars(); if (!N) { lv = null; return; }
+      const mn = minBars();
+      let span = b - a;
+      if (!(span > 0)) span = mn;
+      span = Math.max(mn, Math.min(N, span));
+      if (a < -0.5) { a = -0.5; b = a + span; }
+      if (b > N - 0.5) { b = N - 0.5; a = b - span; }
+      if (a < -0.5) { a = -0.5; b = Math.min(N - 0.5, a + span); }
+      lv = { a: a, b: b };
+    }
+    function isDefaultView() {
+      if (!curHeat() || !lv) return true;
+      const d = defaultView(); if (!d) return true;
+      return Math.abs(lv.a - d.a) < 0.02 && Math.abs(lv.b - d.b) < 0.02;
+    }
+    function syncUiForView() {
       const h = curHeat();
-      if (!h || !geo || !(geo.pw > 0)) return;
-      const NT = h.limit;
-      nz = Math.max(1, Math.min(ZMAX, nz));
-      const z0 = zoomZ;
-      if (Math.abs(nz - z0) < 1e-3) return;
-      const span0 = NT / z0;
-      const ax = (anchorX == null) ? (geo.x0 + geo.pw / 2) : Math.max(geo.x0, Math.min(geo.x1, anchorX));
-      const frac = (ax - geo.x0) / geo.pw;
-      const idxA = zoomL + frac * span0;   /* 확대 기준점에 있던 시간 인덱스 */
-      const span1 = NT / nz;
-      zoomZ = nz;
-      if (nz <= 1.0001) { zoomZ = 1; zoomL = 0; }
-      else zoomL = Math.max(0, Math.min(NT - span1, idxA - frac * span1));
-      if (hov) { hov = null; if (hovEl) hovEl.hidden = true; }
-      updateZoomUi();
+      if (resetBtnEl) resetBtnEl.disabled = isDefaultView();
+      if (lv) {
+        root.dataset.view = lv.a.toFixed(2) + ',' + lv.b.toFixed(2);
+        root.dataset.bars = String(Math.max(1, Math.round(lv.b - lv.a)));
+      }
+      if (zoomValEl && h && lv) {
+        const n = Math.max(1, Math.round(lv.b - lv.a));
+        const d = defaultView(), dspan = d ? (d.b - d.a) : n;
+        if (isDefaultView()) zoomValEl.textContent = T('liqViewState', { n: n });
+        else {
+          const zx = dspan / Math.max(0.001, lv.b - lv.a);
+          const km = Number(root.dataset.kmerge) || 1;
+          zoomValEl.textContent = T('liqViewZoom', { dir: T(zx >= 1 ? 'liqZoomInShort' : 'liqZoomOutShort'), z: (zx >= 1 ? zx : (1 / zx)).toFixed(1), n: n, k: km });
+        }
+      }
+    }
+    function clearHover(force) {
+      if (!hov) { if (hovEl) hovEl.hidden = true; return; }
+      if (hov.pinned && !force) return;
+      hov = null;
+      if (hovEl) hovEl.hidden = true;
       scheduleDraw();
     }
-    function resetZoom() {
-      if (zoomZ === 1 && zoomL === 0) return;
-      zoomZ = 1; zoomL = 0;
-      if (hov) { hov = null; if (hovEl) hovEl.hidden = true; }
-      updateZoomUi();
+    function resetView() {
+      const d = defaultView(); if (!d) return;
+      lv = d;
+      clearHover(true);
+      syncUiForView();
       scheduleDraw();
     }
-    function panBy(frac) {
-      if (zoomZ <= 1.0001) return;
-      const h = curHeat();
-      if (!h) return;
-      const NT = h.limit, span = NT / zoomZ;
-      zoomL = Math.max(0, Math.min(NT - span, zoomL + frac * span));
-      if (hov) { hov = null; if (hovEl) hovEl.hidden = true; }
-      updateZoomUi();
+    function zoomAt(frac, factor) {
+      const h = curHeat(); if (!h || !lv) return false;
+      const N = h.limit, a = lv.a, b = lv.b, span = b - a;
+      const ns = clamp(span * factor, minBars(), N);
+      if (Math.abs(ns - span) < 1e-4) return false;
+      const f = clamp(frac, 0, 1);
+      const anchor = a + f * span;
+      const na = anchor - f * ns;
+      clampView(na, na + ns);
+      clearHover(true);
+      syncUiForView();
       scheduleDraw();
+      return true;
     }
 
-    /* ── v4.9.8 · 코인글래스 스타일 청산 히트맵 캔버스 ─────────────────── */
+    /* ── v4.12.78 · 청산맵 A안 캔버스 — 왼쪽 캔들 플롯 + 우측 전용 레일(청산 벽 막대·TOP5 금액 칩) ── */
     function drawMap() {
       if (!cvEl) return;
       paintSrc();
@@ -28625,173 +28684,276 @@ window.__ML_SVG = function (name, cls, size) {
       if (!hdat || !hdat._cv) {
         geo = null;
         root.dataset.heat = '';
+        root.dataset.kmerge = '1'; root.dataset.groups = '0'; root.dataset.top5 = ''; root.dataset.labels = '0';
         g.fillStyle = 'rgba(216,198,246,0.85)'; g.font = '700 10.5px ' + LIQ_FONT;
         g.textAlign = 'center'; g.textBaseline = 'middle';
         g.fillText(heatErr === curKey() ? T('liqHeatErr') : T('liqHeatWait'), w / 2, h / 2);
         g.textAlign = 'left'; g.textBaseline = 'alphabetic';
         return;
       }
-      const NT = hdat.limit, bins = hdat.bins;
+      const N = hdat.limit, bins = hdat.bins, candles = hdat.candles || [];
       const tfk = hdat.tf || tf;
-      root.dataset.heat = (hdat.sym || sym) + '|' + tfk + '|' + (hdat.src || '');
-      /* v4.9.9p · 가로 줌 창 [f0,f1) — 1×면 전체, 확대 시 NT/zoomZ 봉만 보인다 */
-      if (zoomZ < 1) zoomZ = 1;
-      const spanIdx = NT / zoomZ;
-      zoomL = Math.max(0, Math.min(NT - spanIdx, zoomL));
-      const f0 = zoomL, f1 = Math.min(NT, f0 + spanIdx);
-      const visN = f1 - f0;
-      const iA = Math.max(0, Math.floor(f0)), iB = Math.min(NT - 1, Math.ceil(f1) - 1);
-      const candles = hdat.candles || [];
-      /* 확대 상태에서는 보이는 봉들의 고가·저가로 세로 가격 범위를 다시 잡아 우측 Y축도 자연스럽게 맞춘다 */
-      /* v4.12.34 · P1-8 청산맵 상단 잘림 — 현재가(/crypto/liq)가 히트맵 캔들 범위(pMax) 위에 있어도
-         가격축을 현재가까지 자동 확장해 현재가 배지·상방 구간이 축 안에 들어오게 한다 */
-      const liveP = (() => { try { const a = data && data.assets && data.assets[sym]; return (a && isNum(a.price) && a.price > 0) ? a.price : 0; } catch (_) { return 0; } })();
-      const curP = liveP > 0 ? liveP : (hdat.price > 0 ? hdat.price : (hdat.candles[NT - 1] ? hdat.candles[NT - 1][4] : 0));
-      let pMin = hdat.pMin, pMax = hdat.pMax;
-      if (zoomZ > 1.0001) {
-        let vLo = Infinity, vHi = -Infinity;
-        for (let i = iA; i <= iB; i++) { const c = candles[i]; if (!c) continue; if (c[3] < vLo) vLo = c[3]; if (c[2] > vHi) vHi = c[2]; }
-        if (vLo < Infinity && vHi > vLo) {
-          const padV = (vHi - vLo) * 0.07;
-          pMin = Math.max(hdat.pMin, vLo - padV);
-          pMax = Math.min(hdat.pMax, vHi + padV);
-        }
-      }
-      if (curP > 0) {
-        const padC = Math.max((pMax - pMin) * 0.03, curP * 0.004);
-        if (curP > pMax) pMax = curP + padC;
-        if (curP < pMin) pMin = curP - padC;
-      }
-      const span = (pMax - pMin) || 1;
-      const compact = w < 480;
+      root.dataset.heat = heatOn ? 'on' : 'off';
       if (mapDescEl) mapDescEl.textContent = T('liqMapS', { n: bins });
-      /* v4.9.9f · 오른쪽 가격축·현재가 배지 폭을 글자 폭에 맞춰 넉넉히 — $104,998 같은 6~7자리도 절대 안 잘리게 */
-      const fTick = '700 ' + (compact ? 7.4 : 8.8) + 'px ' + LIQ_FONT;
-      const fCur = '850 ' + (compact ? 8 : 9) + 'px ' + LIQ_FONT;
-      const curTxt = pxTxt(curP);
+      if (!lv) lv = defaultView();
+      if (!lv) return;
+
+      const a = lv.a, b = lv.b, vspan = Math.max(1e-6, b - a);
+      const curP = curPriceOf(hdat);
+      /* 보이는 봉 [iA..iB] — 봉 i 는 [i-0.5, i+0.5] 구간 */
+      const iA = clamp(Math.ceil(a - 0.5), 0, N - 1);
+      const iB = clamp(Math.floor(b + 0.5), 0, N - 1);
+
+      /* 보이는 구간 자동 Y축 맞춤 — 기존 차트와 같은 규칙(보이는 봉 고·저 + 8% 여백) */
+      let lo = Infinity, hi = -Infinity;
+      for (let i = iA; i <= iB; i++) { const c = candles[i]; if (!c) continue; if (c[3] < lo) lo = c[3]; if (c[2] > hi) hi = c[2]; }
+      if (!(hi > lo)) { const d = Math.abs(hi || curP || 1) * 0.005 || 1; hi += d; lo -= d; }
+      const padV = (hi - lo) * 0.08;
+      const pLo = lo - padV, pHi = hi + padV, pspan = (pHi - pLo) || 1;
+
+      const compact = w < 480;
+      const fTick = '700 ' + (compact ? 7.6 : 9.6) + 'px ' + LIQ_FONT;
+      const fCur = '850 ' + (compact ? 8.2 : 10.4) + 'px ' + LIQ_FONT;
+      const fLab = '800 ' + (compact ? 9 : 11.2) + 'px ' + LIQ_FONT;
+      const fAxis = '700 ' + (compact ? 7.2 : 9) + 'px ' + LIQ_FONT;
+      const fTag = '850 ' + (compact ? 7.6 : 9.4) + 'px ' + LIQ_FONT;
+      const curTxt = curP > 0 ? pxTxt(curP) : '';
       g.font = fCur; const curTw = curP > 0 ? g.measureText(curTxt).width : 0;
       g.font = fTick;
-      const tickTw = Math.max(g.measureText(lhAxisPx(pMax)).width, g.measureText(lhAxisPx(pMin)).width, g.measureText(lhAxisPx(curP > 0 ? curP : pMax)).width);
-      const padL = compact ? 22 : 28, padT = compact ? 18 : 20, padB = compact ? 24 : 26;
-      const padR = Math.max(compact ? 50 : 62, Math.ceil(Math.max(curTw + 14, tickTw + 12)));
+      const tickTw = Math.max(g.measureText(lhAxisPx(pHi)).width, g.measureText(lhAxisPx(pLo)).width);
+      const padL = compact ? 16 : 22, padT = compact ? 14 : 18, padB = compact ? 24 : 26;
+      const padR = Math.max(compact ? 46 : 60, Math.ceil(Math.max(curTw + 12, tickTw + 10)));
       const x0 = padL, x1 = w - padR, y0 = padT, y1 = h - padB;
       const pw = x1 - x0, ph = y1 - y0;
-      const bh2 = compact ? 14 : 16;
-      const colW = pw / visN;
-      geo = { x0: x0, x1: x1, y0: y0, y1: y1, pw: pw, ph: ph, T: NT, bins: bins, pMin: pMin, pMax: pMax, f0: f0, f1: f1, iA: iA, iB: iB, colW: colW };
-      try { root.__geo = Object.assign({ curP: curP, curInView: (curP >= pMin && curP <= pMax), hMin: hdat.pMin, hMax: hdat.pMax }, geo); } catch (_) {}
-      const yOf = (p) => y0 + ((pMax - p) / span) * ph;
-      const xOf = (i) => x0 + (i - f0) * colW;   /* i번 봉의 왼쪽 가장자리 */
-      const yCur = yOf(curP);
-      const byBadge = clamp(yCur - bh2 / 2, y0, y1 - bh2);
+      if (pw < 90 || ph < 70) return;
+      /* v4.12.78 · 최우선 원칙 "차트는 가리면 안돼" — 오른쪽 전용 레일(약 27%)을 떼어 캔들은 왼쪽에만.
+         캔들 최우측 = xc. 벽 막대·TOP5 금액 칩은 [xc, x1] 안에만 그려 캔들 가림 0px */
+      const railW = Math.max(compact ? 64 : 84, Math.round(pw * RAIL_FRAC));
+      const xc = x1 - railW;
+      const cpw = xc - x0;            /* 캔들 플롯 폭 */
+      if (cpw < 70) return;
+      const colW = cpw / vspan;
+      const xOf = (i) => x0 + (i - a) * colW;
+      const yOf = (p) => y0 + ((pHi - p) / pspan) * ph;
+      const yCur = curP > 0 ? yOf(curP) : NaN;
       const curInView = curP > 0 && yCur >= y0 - 0.5 && yCur <= y1 + 0.5;
-      if (candleTxtEl) candleTxtEl.textContent = T('liqLegendCandle', { src: exNameOf(hdat) });
+      const bhCur = compact ? 14 : 16;
+      const byBadge = clamp(yCur - bhCur / 2, y0, y1 - bhCur);
 
-      /* 1) 히트맵 픽셀 (시간×가격) — 원본 160구간 매트릭스에서 보이는 [f0,f1)×[pMin,pMax]만 잘라 그린다
-         v4.12.34 · 가격축이 히트맵 범위 밖(현재가 확장)까지 넓어졌으면 겹치는 구간만 비례해 그린다(상단 빈칸 = 배경색) */
-      g.imageSmoothingEnabled = false;
-      const fullSpan = (hdat.pMax - hdat.pMin) || 1;
-      const oMin = Math.max(pMin, hdat.pMin), oMax = Math.min(pMax, hdat.pMax);
-      if (oMax > oMin) {
-        const sy0 = Math.max(0, Math.min(bins, ((hdat.pMax - oMax) / fullSpan) * bins));
-        const sy1 = Math.max(0, Math.min(bins, ((hdat.pMax - oMin) / fullSpan) * bins));
-        const sh = sy1 - sy0;
-        if (sh > 0.01) {
-          const dy0 = yOf(oMax), dy1 = yOf(oMin);
-          g.drawImage(hdat._cv, f0, sy0, Math.min(NT - f0, visN), sh, x0, dy0, pw, Math.max(1, dy1 - dy0));
-        }
-      }
-      g.imageSmoothingEnabled = true;
-      g.strokeStyle = 'rgba(190,150,255,0.24)'; g.lineWidth = 1;
-      g.strokeRect(Math.round(x0) + 0.5, Math.round(y0) + 0.5, Math.round(pw) - 1, Math.round(ph) - 1);
+      const GEO = { w: w, h: h, compact: compact, x0: x0, x1: x1, xc: xc, railW: railW, y0: y0, y1: y1, pw: pw, cpw: cpw, ph: ph,
+        pLo: pLo, pHi: pHi, pspan: pspan, a: a, b: b, vspan: vspan, colW: colW, iA: iA, iB: iB, N: N, bins: bins, curP: curP, curInView: curInView };
+      geo = GEO;
+      try {
+        root.__geo = Object.assign({ curP: curP, curInView: curInView, hMin: hdat.pMin, hMax: hdat.pMax,
+          candleRight: xc, railX0: xc, candleLeft: x0, candleTop: y0, candleBottom: y1 }, GEO);
+      } catch (_) {}
 
-      /* 2) 오른쪽 Y축 — 가격 눈금 10~14개 + 은은한 가로 점선 격자 (v4.9.9f 세분화) */
-      const ticks = lhAxisTicks(pMin, pMax, compact ? 13 : 14, 10) || lhAxisTicks(pMin, pMax, compact ? 13 : 14, 5) || lhAxisTicks(pMin, pMax, compact ? 13 : 14, 2);
-      g.textBaseline = 'middle'; g.textAlign = 'left';
-      g.font = fTick;
-      let yDrawn = 0;
-      if (ticks) {
-        for (let k = ticks.k0; k <= ticks.k1; k++) {
-          const v = k * ticks.step;
-          const y = yOf(v);
+      /* 가격 눈금(격자·라벨 공용) */
+      const ticksT = lhAxisTicks(pLo, pHi, compact ? 8 : 10, compact ? 5 : 6) || lhAxisTicks(pLo, pHi, compact ? 8 : 10, 3);
+      const tickList = [];
+      if (ticksT) {
+        for (let k = ticksT.k0; k <= ticksT.k1; k++) {
+          const v = k * ticksT.step, y = yOf(v);
           if (y < y0 + 4 || y > y1 - 4) continue;
-          if (curP > 0 && y > byBadge - 6 && y < byBadge + bh2 + 6) continue;   /* 현재가 배지와 겹치는 눈금 라벨은 비움 */
-          g.save();
-          g.setLineDash([2, 3]); g.strokeStyle = 'rgba(255,255,255,0.06)'; g.lineWidth = 1;
-          g.beginPath(); g.moveTo(x0, Math.round(y) + 0.5); g.lineTo(x1, Math.round(y) + 0.5); g.stroke();
-          g.restore();
-          g.fillStyle = 'rgba(206,188,240,0.92)';
-          g.fillText(lhAxisPx(v), x1 + 5, y);
-          yDrawn++;
+          if (curInView && y > byBadge - 6 && y < byBadge + bhCur + 6) continue;
+          tickList.push({ v: v, y: y });
         }
       }
-      root.dataset.yticks = String(yDrawn);
+      root.dataset.yticks = String(tickList.length);
       root.dataset.padr = String(Math.round(padR));
-      root.dataset.curtw = curTw.toFixed(1);
 
-      /* 3) 캔들스틱 오버레이 (양봉 초록 · 음봉 빨강 · 심지 포함 / 워터마크 없음) — 보이는 구간 [iA,iB]만 */
-      const bw = Math.max(1.2, colW * 0.62), halfBw = bw / 2;
+      /* ── 1) 캔들 플롯 [x0..xc] (클립) ── */
       g.save();
-      g.beginPath(); g.rect(x0, y0, pw, ph); g.clip();
-      for (let i = iA; i <= iB && i < candles.length; i++) {
-        const c = candles[i];
-        const up = c[4] >= c[1];
-        const col = up ? '#22c55e' : '#ef4444';
-        const cx = xOf(i) + colW / 2;
-        const yH = yOf(c[2]), yL = yOf(c[3]), yO = yOf(c[1]), yC = yOf(c[4]);
-        g.strokeStyle = col; g.lineWidth = Math.max(1, Math.min(1.4, colW * 0.28));
-        g.beginPath();
-        g.moveTo(Math.round(cx) + 0.5, clamp(Math.min(yH, yL), y0, y1));
-        g.lineTo(Math.round(cx) + 0.5, clamp(Math.max(yH, yL), y0, y1));
-        g.stroke();
-        const top = Math.min(yO, yC), bh = Math.max(1, Math.abs(yO - yC));
-        g.fillStyle = col;
-        g.fillRect(cx - halfBw, top, bw, bh);
-        g.strokeStyle = 'rgba(18,6,36,0.55)'; g.lineWidth = 0.6;
-        g.strokeRect(cx - halfBw, top, bw, bh);
+      g.beginPath(); g.rect(x0, y0, cpw, ph); g.clip();
+      g.fillStyle = '#1b0534'; g.fillRect(x0, y0, cpw, ph);
+
+      /* 1-1) 은은한 배경 히트맵 (투명도 HEAT_ALPHA · 0값 투명) */
+      if (heatOn) {
+        const hMin = hdat.pMin, hMax = hdat.pMax, hSpan = hMax - hMin;
+        const oMin = Math.max(pLo, hMin), oMax = Math.min(pHi, hMax);
+        if (oMax > oMin && hSpan > 0) {
+          const sy0 = clamp((hMax - oMax) / hSpan * bins, 0, bins);
+          const sy1 = clamp((hMax - oMin) / hSpan * bins, 0, bins);
+          const sx0 = clamp(a + 0.5, 0, N), sx1 = clamp(b + 0.5, 0, N);
+          if (sx1 > sx0 && sy1 > sy0) {
+            const dx = x0 + (sx0 - (a + 0.5)) * colW, dw = (sx1 - sx0) * colW;
+            const dyT = yOf(oMax), dyB = yOf(oMin);
+            g.imageSmoothingEnabled = true;
+            try { g.imageSmoothingQuality = 'medium'; } catch (_) {}
+            g.globalAlpha = HEAT_ALPHA;
+            g.drawImage(hdat._cv, sx0, sy0, sx1 - sx0, sy1 - sy0, dx, dyT, dw, dyB - dyT);
+            g.globalAlpha = 1;
+          }
+        }
+      }
+
+      /* 1-2) 가로 격자 점선 */
+      g.save();
+      g.setLineDash([2, 3]); g.strokeStyle = 'rgba(255,255,255,0.06)'; g.lineWidth = 1;
+      for (let n = 0; n < tickList.length; n++) {
+        const y = Math.round(tickList[n].y) + 0.5;
+        g.beginPath(); g.moveTo(x0, y); g.lineTo(xc, y); g.stroke();
       }
       g.restore();
 
-      /* 4) 현재가 점선 + 오른쪽 가격 배지 (확대 구간에 현재가가 안 보이면 생략) */
-      if (curInView && yCur >= y0 - 1 && yCur <= y1 + 1) {
+      /* 1-3) 캔들스틱 — 보이는 봉 [iA..iB] */
+      const bwid = Math.max(1.6, Math.min(colW * 0.66, 14));
+      const halfBw = bwid / 2;
+      for (let i = iA; i <= iB; i++) {
+        const c = candles[i]; if (!c) continue;
+        const up = c[4] >= c[1];
+        const col = up ? '#22c55e' : '#ef4444';
+        const cx = xOf(i);
+        if (cx < x0 - colW || cx > xc + colW) continue;
+        const yH = yOf(c[2]), yL = yOf(c[3]), yO = yOf(c[1]), yC = yOf(c[4]);
+        g.strokeStyle = col; g.lineWidth = Math.max(1, Math.min(1.5, colW * 0.16));
+        g.beginPath();
+        g.moveTo(Math.round(cx) + 0.5, clamp(Math.min(yH, yL), y0 - 6, y1 + 6));
+        g.lineTo(Math.round(cx) + 0.5, clamp(Math.max(yH, yL), y0 - 6, y1 + 6));
+        g.stroke();
+        const top = Math.min(yO, yC), bh = Math.max(1, Math.abs(yO - yC));
+        g.fillStyle = col;
+        g.fillRect(cx - halfBw, top, bwid, bh);
+        if (bwid >= 3) {
+          g.strokeStyle = 'rgba(18,6,36,0.6)'; g.lineWidth = 0.6;
+          g.strokeRect(cx - halfBw + 0.3, top + 0.3, bwid - 0.6, Math.max(0.6, bh - 0.6));
+        }
+      }
+
+      /* 1-4) 현재가 점선 (캔들 플롯 안에서만) */
+      if (curInView) {
         g.save();
-        g.setLineDash([3, 3]); g.strokeStyle = 'rgba(253,224,71,0.78)'; g.lineWidth = 1;
-        g.beginPath(); g.moveTo(x0, Math.round(yCur) + 0.5); g.lineTo(x1, Math.round(yCur) + 0.5); g.stroke();
+        g.setLineDash([4, 3]); g.strokeStyle = 'rgba(253,224,71,0.82)'; g.lineWidth = 1;
+        g.beginPath(); g.moveTo(x0, Math.round(yCur) + 0.5); g.lineTo(xc, Math.round(yCur) + 0.5); g.stroke();
         g.restore();
       }
+
+      /* 1-5) 십자선(플롯 안쪽) */
+      if (hov && hov.i >= 0 && hov.i < N) {
+        const cx = xOf(hov.i);
+        if (cx >= x0 - 0.5 && cx <= xc + 0.5) {
+          g.save();
+          g.setLineDash([2, 3]); g.strokeStyle = 'rgba(255,255,255,0.55)'; g.lineWidth = 1;
+          g.beginPath(); g.moveTo(Math.round(cx) + 0.5, y0); g.lineTo(Math.round(cx) + 0.5, y1); g.stroke();
+          if (hov.price >= pLo && hov.price <= pHi) {
+            const hy = Math.round(yOf(hov.price)) + 0.5;
+            g.beginPath(); g.moveTo(x0, hy); g.lineTo(xc, hy); g.stroke();
+          }
+          g.restore();
+          const c = candles[hov.i];
+          if (c) {
+            const yT = clamp(yOf(c[2]), y0, y1), yB = clamp(yOf(c[3]), y0, y1);
+            g.strokeStyle = 'rgba(255,255,255,0.26)'; g.lineWidth = 1;
+            g.strokeRect(cx - Math.max(2, colW * 0.5), Math.min(yT, yB), Math.max(3, colW), Math.max(3, Math.abs(yB - yT)));
+          }
+        }
+      }
+      g.restore();   /* 캔들 플롯 클립 해제 */
+
+      /* ── 2) 우측 전용 레일 [xc..x1] — 롱/숏 청산 벽 막대 + TOP 5 금액 칩 (캔들 가림 0) ── */
+      const prof = hdat._prof || new Float64Array(bins);
+      const maxW = Math.max(18, railW - 4);
+      const pg = g.createLinearGradient(xc, 0, x1, 0);
+      pg.addColorStop(0, 'rgba(14,4,30,0)'); pg.addColorStop(1, 'rgba(14,4,30,0.42)');
+      g.fillStyle = pg; g.fillRect(xc, y0, railW, ph);
+
+      const hMin2 = hdat.pMin, hMax2 = hdat.pMax, hSpan2 = Math.max(1e-9, hMax2 - hMin2);
+      const pxPerBin = (hSpan2 / bins) * (ph / pspan);
+      const kMerge = Math.max(1, Math.ceil(MERGE_PX / Math.max(0.4, pxPerBin)));
+      const bVis0 = clamp(Math.floor((pLo - hMin2) / hSpan2 * bins), 0, bins - 1);
+      const bVis1 = clamp(Math.ceil((pHi - hMin2) / hSpan2 * bins) - 1, 0, bins - 1);
+      const gFirst = Math.floor(bVis0 / kMerge), gLast = Math.floor(bVis1 / kMerge);
+      const groups = [];
+      let maxAmt = 0;
+      for (let gi = gFirst; gi <= gLast; gi++) {
+        const bs = gi * kMerge, be = Math.min(bins - 1, bs + kMerge - 1);
+        let amt = 0;
+        for (let bb = bs; bb <= be; bb++) amt += prof[bb] || 0;
+        if (!(amt > 0)) continue;
+        const p0 = hMin2 + (bs / bins) * hSpan2, p1 = hMin2 + ((be + 1) / bins) * hSpan2;
+        if (p1 < pLo || p0 > pHi) continue;
+        const yT = yOf(Math.min(p1, pHi)), yB = yOf(Math.max(p0, pLo));
+        if (yB - yT < 0.5) continue;
+        const mid = (p0 + p1) / 2;
+        const gr = { gi: gi, bs: bs, be: be, amt: amt, p0: p0, p1: p1, pMid: mid, yT: yT, yB: yB, side: mid < curP ? 'long' : 'short', top: false, rank: 0 };
+        if (amt > maxAmt) maxAmt = amt;
+        groups.push(gr);
+      }
+      const top5 = groups.slice().sort((p, q) => q.amt - p.amt).slice(0, 5);
+      top5.forEach((gr, idx) => { gr.top = true; gr.rank = idx + 1; });
+
+      g.save();
+      g.beginPath(); g.rect(xc, y0, railW, ph); g.clip();
+      if (groups.length && maxAmt > 0) {
+        for (let n = 0; n < groups.length; n++) {
+          const gr = groups[n];
+          const bh = Math.max(2, gr.yB - gr.yT - 1);
+          const by = gr.yT + ((gr.yB - gr.yT) - bh) / 2;
+          const wd = Math.max(2, (gr.amt / maxAmt) * maxW);
+          const bx = x1 - 1 - wd;
+          const col = gr.side === 'long' ? (gr.top ? LCOL.longHi : LCOL.long) : (gr.top ? LCOL.shortHi : LCOL.short);
+          liqRoundRect(g, bx, by, wd, bh, Math.min(2.5, bh / 2, wd / 2));
+          g.fillStyle = col; g.fill();
+        }
+      }
+      g.restore();
+
+      /* ── 3) 테두리·축 (클립 밖) ── */
+      g.strokeStyle = 'rgba(190,150,255,0.26)'; g.lineWidth = 1;
+      g.strokeRect(Math.round(x0) + 0.5, Math.round(y0) + 0.5, Math.round(cpw) - 1, Math.round(ph) - 1);
+      g.strokeStyle = 'rgba(190,150,255,0.18)';
+      g.strokeRect(Math.round(xc) + 0.5, Math.round(y0) + 0.5, Math.round(railW) - 1, Math.round(ph) - 1);
+
+      /* 왼쪽 세로 컬러바 스케일 (0 ~ maxUsd) */
+      const cbX = 2, cbW = 6;
+      const grad = g.createLinearGradient(0, y1, 0, y0);
+      for (let k = 0; k <= 24; k++) grad.addColorStop(k / 24, lhColorCss(k / 24));
+      liqRoundRect(g, cbX, y0, cbW, ph, 2.5); g.fillStyle = grad; g.fill();
+      g.strokeStyle = 'rgba(190,150,255,0.25)'; g.lineWidth = 0.8; g.stroke();
+      g.textAlign = 'left'; g.textBaseline = 'bottom';
+      g.font = '850 ' + (compact ? 6.6 : 8) + 'px ' + LIQ_FONT;
+      g.fillStyle = '#fde68a';
+      g.fillText(usdShort(hdat.maxUsd || 0), cbX, y0 - 3);
+      g.textBaseline = 'top'; g.fillStyle = 'rgba(206,188,240,0.9)';
+      g.fillText('0', cbX, y1 + 4);
+
+      /* 가격 눈금 라벨 (오른쪽 가격축) */
+      g.font = fTick; g.textBaseline = 'middle'; g.textAlign = 'left';
+      for (let n = 0; n < tickList.length; n++) {
+        g.fillStyle = 'rgba(206,188,240,0.92)';
+        g.fillText(lhAxisPx(tickList[n].v), x1 + 5, Math.round(tickList[n].y));
+      }
+
+      /* 현재가 배지 */
       if (curP > 0 && curInView) {
         g.font = fCur;
-        const bw2 = Math.min(padR - 4, Math.max(curTw + 10, bh2 + 10));
+        const bw2 = Math.min(padR - 4, Math.max(curTw + 10, bhCur + 10));
         const bx = x1 + 2;
-        liqRoundRect(g, bx, byBadge, bw2, bh2, 3.5); g.fillStyle = '#fbbf24'; g.fill();
+        liqRoundRect(g, bx, byBadge, bw2, bhCur, 3.5); g.fillStyle = '#fbbf24'; g.fill();
         g.fillStyle = '#21103d'; g.textAlign = 'center'; g.textBaseline = 'middle';
-        g.fillText(curTxt, bx + bw2 / 2, byBadge + bh2 / 2 + 0.4);
+        g.fillText(curTxt, bx + bw2 / 2, byBadge + bhCur / 2 + 0.4);
         root.dataset.badge = [Math.round(bx), Math.round(bw2), w, Math.round(bx + bw2)].join(',');
       } else {
         delete root.dataset.badge;
       }
 
-      /* 5) 아래 X축 — KST 시간 라벨 (겹치지 않게 자동 간격 · 일/주/월봉은 날짜 포맷 자동 전환) */
+      /* 아래 X축 — KST 시간 라벨 (캔들 플롯 폭 기준) */
       const stepMs = hdat.stepMs;
-      const gapPx = compact ? 58 : 86;
-      g.font = '700 ' + (compact ? 7.2 : 8.4) + 'px ' + LIQ_FONT;
-      g.textBaseline = 'top'; g.textAlign = 'center';
+      const gapPx = compact ? 60 : 88;
+      g.font = fAxis; g.textBaseline = 'top'; g.textAlign = 'center';
       let xDrawn = 0;
       const drawXLab = (xx, lab) => {
         const tw = g.measureText(lab).width;
-        if (xx < x0 + tw / 2 || xx > x1 - tw / 2) return;
-        g.strokeStyle = 'rgba(206,188,240,0.45)'; g.lineWidth = 1;
+        if (xx < x0 + tw / 2 || xx > xc - tw / 2) return;
+        g.strokeStyle = 'rgba(206,188,240,0.42)'; g.lineWidth = 1;
         g.beginPath(); g.moveTo(Math.round(xx) + 0.5, y1); g.lineTo(Math.round(xx) + 0.5, y1 + 3); g.stroke();
         g.fillStyle = 'rgba(206,188,240,0.88)';
         g.fillText(lab, xx, y1 + 5);
         xDrawn++;
       };
       if (TF_LONG[tfk]) {
-        /* v4.9.9f · 일봉 MM/DD(90봉) · 주봉/월봉 YY.MM(52/36봉) — 봉 시각 기준 균등 간격 */
         const every = Math.max(1, Math.ceil(gapPx / Math.max(0.5, colW)));
-        for (let i = iB; i >= iA; i -= every) {
-          drawXLab(xOf(i) + colW / 2, lhTimeFmt(lhColTime(hdat, i), tfk, false));
-        }
+        for (let i = iB; i >= iA; i -= every) drawXLab(xOf(i), lhTimeFmt(lhColTime(hdat, i), tfk, false));
       } else {
         const candSteps = [stepMs, 15 * 60e3, 30 * 60e3, 3600e3, 2 * 3600e3, 3 * 3600e3, 6 * 3600e3, 12 * 3600e3, 24 * 3600e3, 2 * 86400e3, 3 * 86400e3, 5 * 86400e3, 7 * 86400e3];
         let labStep = candSteps[candSteps.length - 1];
@@ -28801,91 +28963,126 @@ window.__ML_SVG = function (name, cls, size) {
           if ((s / stepMs) * colW >= gapPx) { labStep = s; break; }
         }
         const offK = 9 * 3600e3;
-        const tLo = hdat.t0 + f0 * stepMs, tHi = hdat.t0 + f1 * stepMs;
+        const tLo = hdat.t0 + a * stepMs, tHi = hdat.t0 + b * stepMs;
         let firstT = Math.ceil((tLo + offK) / labStep) * labStep - offK;
         if (firstT < tLo) firstT += labStep;
         for (let t = firstT; t <= tHi; t += labStep) {
-          const xx = x0 + ((((t - hdat.t0) / stepMs) - f0) * colW);
+          const xx = x0 + ((((t - hdat.t0) / stepMs) - a) * colW);
           drawXLab(xx, lhTimeFmt(t, 'intra', false));
         }
       }
       root.dataset.xticks = String(xDrawn);
 
-      /* 6) 왼쪽 세로 컬러바 스케일 (0 ~ maxUsd) */
-      const cbX = 3, cbW = 7;
-      const grad = g.createLinearGradient(0, y1, 0, y0);
-      for (let k = 0; k <= 24; k++) grad.addColorStop(k / 24, lhColorCss(k / 24));
-      liqRoundRect(g, cbX, y0, cbW, ph, 3); g.fillStyle = grad; g.fill();
-      g.strokeStyle = 'rgba(190,150,255,0.25)'; g.lineWidth = 0.8; g.stroke();
-      g.textAlign = 'left'; g.textBaseline = 'bottom';
-      g.font = '850 ' + (compact ? 7 : 8) + 'px ' + LIQ_FONT;
-      g.fillStyle = '#fde68a';
-      g.fillText(usdShort(hdat.maxUsd || 0), cbX, y0 - 4);
-      g.textBaseline = 'top'; g.fillStyle = 'rgba(206,188,240,0.9)';
-      g.fillText('0', cbX, y1 + 5);
+      /* TOP 5 청산 벽 금액 칩 — 반드시 레일 [xc..x1] 안에만! (캔들 가림 0) */
+      const placed = [];
+      const lh = compact ? 13 : 16;
+      g.font = fLab;
+      for (let n = 0; n < top5.length; n++) {
+        const gr = top5[n];
+        const txt = usdShort(gr.amt);
+        const tw = g.measureText(txt).width;
+        const lw = Math.min(railW - 4, Math.round(tw) + (compact ? 8 : 10));
+        const barW = Math.max(2, (gr.amt / maxAmt) * maxW);
+        let lx;
+        if (barW >= lw + 4) lx = x1 - 1 - lw - 2;          /* 막대 안에 들어가면 막대 위에 */
+        else lx = Math.max(xc + 1, x1 - 1 - barW - lw - 3); /* 짧으면 막대 끝 왼쪽 — 단 레일 왼쪽 밖으로는 절대 안 나감 */
+        lx = clamp(lx, xc + 1, x1 - lw - 1);
+        const cy = (gr.yT + gr.yB) / 2;
+        const ly = clamp(cy - lh / 2, y0 + 1, y1 - lh - 1);
+        const offs = [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6];
+        let chosen = null;
+        for (let oi = 0; oi < offs.length; oi++) {
+          const yy = ly + offs[oi] * (lh + 2);
+          if (yy < y0 + 1 || yy + lh > y1 - 1) continue;
+          let hit = false;
+          for (let pi = 0; pi < placed.length; pi++) {
+            const p = placed[pi];
+            if (!(lx + lw + 2 < p.x || lx > p.x + p.w + 2 || yy + lh + 1 < p.y || yy > p.y + p.h + 1)) { hit = true; break; }
+          }
+          if (!hit) { chosen = yy; break; }
+        }
+        if (chosen == null) continue;
+        const box = { x: lx, y: chosen, w: lw, h: lh };
+        placed.push(box);
+        const midY = chosen + lh / 2;
+        if (Math.abs(midY - cy) > lh * 0.75) {
+          g.strokeStyle = gr.side === 'long' ? 'rgba(251,113,133,0.55)' : 'rgba(110,231,183,0.55)';
+          g.lineWidth = 1;
+          g.beginPath(); g.moveTo(box.x + box.w, midY); g.lineTo(Math.min(x1 - 1, box.x + box.w + 8), midY); g.lineTo(Math.min(x1 - 1, box.x + box.w + 8), cy); g.stroke();
+        }
+        liqRoundRect(g, box.x, box.y, box.w, box.h, 4);
+        g.fillStyle = 'rgba(16,6,34,0.92)'; g.fill();
+        g.strokeStyle = gr.side === 'long' ? LCOL.longBd : LCOL.shortBd; g.lineWidth = 1; g.stroke();
+        g.fillStyle = gr.side === 'long' ? LCOL.longTx : LCOL.shortTx;
+        g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.font = fLab;
+        g.fillText(txt, box.x + box.w / 2, box.y + box.h / 2 + 0.6);
+      }
+      root.dataset.labels = String(placed.length);
+      root.dataset.labelboxes = placed.map((p) => [Math.round(p.x), Math.round(p.y), Math.round(p.w), Math.round(p.h)].join(',')).join(';');
 
-      /* 7) 호버 크로스헤어 + 셀 강조 (터치·마우스) — 보이는 구간/보이는 가격 기준으로 정렬 */
-      if (hov && hov.i >= iA && hov.i <= iB && hov.i < NT && hov.b >= 0 && hov.b < bins) {
-        const i = hov.i, b = hov.b;
-        const cx = xOf(i) + colW / 2;
-        const cy = y0 + (1 - (b + 0.5) / bins) * ph;
-        g.strokeStyle = 'rgba(255,255,255,0.55)'; g.lineWidth = 1;
-        g.strokeRect(xOf(i), y0 + (1 - (b + 1) / bins) * ph, colW, ph / bins);
-        g.save();
-        g.setLineDash([2, 3]); g.strokeStyle = 'rgba(255,255,255,0.5)'; g.lineWidth = 1;
-        g.beginPath(); g.moveTo(Math.round(cx) + 0.5, y0); g.lineTo(Math.round(cx) + 0.5, y1); g.stroke();
-        g.beginPath(); g.moveTo(x0, Math.round(cy) + 0.5); g.lineTo(x1, Math.round(cy) + 0.5); g.stroke();
-        g.restore();
-        const hp = pMin + ((b + 0.5) / bins) * span;
-        const htxt = lhAxisPx(hp);
-        g.font = '850 ' + (compact ? 7.4 : 8.6) + 'px ' + LIQ_FONT;
-        const htw = g.measureText(htxt).width;
+      /* 십자선 가격 배지(오른쪽 축) */
+      if (hov && hov.price >= pLo && hov.price <= pHi) {
+        const txt = lhAxisPx(hov.price);
+        g.font = fTag;
+        const tw = g.measureText(txt).width;
         const hbh = compact ? 14 : 16;
-        const hbw = Math.min(padR - 4, Math.max(htw + 10, hbh + 10));
-        const hbx = x1 + 2, hby = clamp(cy - hbh / 2, y0, y1 - hbh);
+        const hbw = Math.min(padR - 4, Math.max(tw + 10, hbh + 10));
+        const hbx = x1 + 2, hby = clamp(yOf(hov.price) - hbh / 2, y0, y1 - hbh);
         liqRoundRect(g, hbx, hby, hbw, hbh, 3.5); g.fillStyle = 'rgba(59,29,110,0.96)'; g.fill();
         g.strokeStyle = 'rgba(216,198,246,0.6)'; g.lineWidth = 0.8; g.stroke();
         g.fillStyle = '#f3e8ff'; g.textAlign = 'center'; g.textBaseline = 'middle';
-        g.fillText(htxt, hbx + hbw / 2, hby + hbh / 2 + 0.4);
+        g.fillText(txt, hbx + hbw / 2, hby + hbh / 2 + 0.4);
       }
       g.textAlign = 'left'; g.textBaseline = 'alphabetic';
-      updateZoomUi();
+
+      /* 검증 훅 — 병합·그룹·상위 5개 금액·캔들 최우측 */
+      root.dataset.kmerge = String(kMerge);
+      root.dataset.groups = String(groups.length);
+      root.dataset.top5 = top5.map((gr) => usdShort(gr.amt)).join(',');
+      root.dataset.candlemaxx = String(Math.round(xc));
+      syncUiForView();
     }
 
-    function clearHover() {
-      if (!hov && (!hovEl || hovEl.hidden)) return;
-      hov = null;
-      if (hovEl) hovEl.hidden = true;
+    function ptOf(e) {
+      const r = cvEl.getBoundingClientRect();
+      return { x: e.clientX - r.left, y: e.clientY - r.top };
+    }
+    function hoverFromPt(pt, pin) {
+      const G = geo, hdat = curHeat();
+      if (!G || !hdat) return;
+      if (pt.x < G.x0 || pt.x > G.xc || pt.y < G.y0 || pt.y > G.y1) {
+        if (!(hov && hov.pinned)) clearHover(true);
+        return;
+      }
+      const i = clamp(Math.round(G.a + ((pt.x - G.x0) / G.cpw) * (G.b - G.a)), 0, G.N - 1);
+      const price = clamp(G.pHi - ((pt.y - G.y0) / G.ph) * G.pspan, G.pLo, G.pHi);
+      hov = { i: i, price: price, pinned: !!pin };
+      updateHoverDom();
       scheduleDraw();
     }
-    function setHoverFromEvent(ev) {
-      const hdat = curHeat();
-      if (!hdat || !geo || !cvEl || !hovEl) return;
-      const rect = cvEl.getBoundingClientRect();
-      const px = ev.clientX - rect.left, py = ev.clientY - rect.top;
-      const G = geo;
-      if (px < G.x0 || px > G.x1 || py < G.y0 || py > G.y1) { clearHover(); return; }
-      const i = clamp(Math.floor(G.f0 + ((px - G.x0) / G.pw) * (G.f1 - G.f0)), Math.max(0, G.iA), Math.min(G.T - 1, G.iB));
-      const b = clamp(Math.floor((1 - (py - G.y0) / G.ph) * G.bins), 0, G.bins - 1);
-      hov = { i: i, b: b };
-      const colW = G.pw / (G.f1 - G.f0);
-      const cx = G.x0 + (i - G.f0 + 0.5) * colW;
-      const cy = G.y0 + (1 - (b + 0.5) / G.bins) * G.ph;
+    function updateHoverDom() {
+      const hv = hov, hdat = curHeat();
+      if (!hovEl) return;
+      if (!hv || !hdat) { hovEl.hidden = true; return; }
+      const i = hv.i;
       const c = (hdat.candles && hdat.candles[i]) || [0, 0, 0, 0, 0];
-      const dtxt = lhTimeFmt(lhColTime(hdat, i), hdat.tf || tf, true);
-      /* 보이는 가격 구간의 b → 원본 데이터 160버킷 인덱스로 환산(1×면 그대로) */
-      const hpx = G.pMin + ((b + 0.5) / G.bins) * (G.pMax - G.pMin);
-      const fullSpan = (hdat.pMax - hdat.pMin) || 1;
-      const bOrig = clamp(Math.floor(((hpx - hdat.pMin) / fullSpan) * hdat.bins), 0, hdat.bins - 1);
-      const byte = (hdat._bytes && hdat._bytes[i * hdat.bins + bOrig]) || 0;
+      const hpx = hv.price;
+      const hSpan = (hdat.pMax - hdat.pMin) || 1;
+      const inHeat = hpx >= hdat.pMin && hpx <= hdat.pMax;
+      const b = clamp(Math.floor(((hpx - hdat.pMin) / hSpan) * hdat.bins), 0, hdat.bins - 1);
+      const byte = inHeat ? ((hdat._bytes && hdat._bytes[i * hdat.bins + b]) || 0) : 0;
       const usd = (hdat.maxUsd || 0) * Math.pow(byte / 255, 2);
-      const et = hovEl.querySelector('.h-time'), ehl = hovEl.querySelector('.h-hl'), eoc = hovEl.querySelector('.h-oc'), elq = hovEl.querySelector('.h-liq b'), epx = hovEl.querySelector('.h-px');
-      if (et) et.textContent = dtxt;
+      const et = hovEl.querySelector('.h-time'), ehl = hovEl.querySelector('.h-hl'), eoc = hovEl.querySelector('.h-oc'),
+        elq = hovEl.querySelector('.h-liq b'), epx = hovEl.querySelector('.h-px');
+      if (et) et.textContent = lhTimeFmt(lhColTime(hdat, i), hdat.tf || tf, true) + (hv.pinned ? ' · ' + T('liqPinned') : '');
       if (epx) epx.textContent = lhAxisPx(hpx);
       if (ehl) ehl.innerHTML = `<em>${esc(T('liqOhlcH'))}</em> ${esc(pxTxt(c[2]))} · <em>${esc(T('liqOhlcL'))}</em> ${esc(pxTxt(c[3]))}`;
       if (eoc) eoc.innerHTML = `<em>${esc(T('liqOhlcO'))}</em> ${esc(pxTxt(c[1]))} · <em>${esc(T('liqOhlcC'))}</em> ${esc(pxTxt(c[4]))}`;
       if (elq) elq.textContent = byte > 0 ? usdShort(usd) : '–';
       hovEl.hidden = false;
+      const G = geo; if (!G) return;
+      const cx = G.x0 + (i - G.a) * G.colW, cy = G.y0 + ((G.pHi - hpx) / G.pspan) * G.ph;
       const ww = wrapEl.clientWidth, wh = wrapEl.clientHeight;
       const tw = hovEl.offsetWidth || 150, th = hovEl.offsetHeight || 56;
       const ox = cvEl.offsetLeft || 0, oy = cvEl.offsetTop || 0;
@@ -28897,7 +29094,6 @@ window.__ML_SVG = function (name, cls, size) {
       top = clamp(top, 4, Math.max(4, wh - th - 4));
       hovEl.style.left = Math.round(left) + 'px';
       hovEl.style.top = Math.round(top) + 'px';
-      scheduleDraw();
     }
 
     async function loadHeat(force) {
@@ -28927,6 +29123,8 @@ window.__ML_SVG = function (name, cls, size) {
           if (heatErr === key) heatErr = '';
           if (key === curKey()) {
             if (hov) { hov = null; if (hovEl) hovEl.hidden = true; }
+            if (!lv) lv = defaultView();     /* v4.12.78 · 첫 진입 = 현재가 ±5% 기본 뷰 */
+            syncUiForView();
             root.classList.remove('heat-err');
             clearTimeout(heatSlowT); hideHeatBtn();
             scheduleDraw();
@@ -28982,14 +29180,23 @@ window.__ML_SVG = function (name, cls, size) {
     }
 
     if (heatBtnEl) heatBtnEl.addEventListener('click', () => { heatErr = ''; heatLoading = ''; root.classList.remove('heat-err'); loadHeat(true); });
+    function paintHeatBtn() {
+      if (!heatTglEl) return;
+      heatTglEl.classList.toggle('on', heatOn);
+      heatTglEl.setAttribute('aria-pressed', heatOn ? 'true' : 'false');
+      heatTglEl.innerHTML = esc(T('liqHeatTgl')) + ' <b>' + (heatOn ? 'ON' : 'OFF') + '</b>';
+      root.classList.toggle('heat-off', !heatOn);
+    }
     segBtns.forEach((b) => b.addEventListener('click', () => {
       const s = b.getAttribute('data-sym') === 'ETH' ? 'ETH' : 'BTC';
       if (s === sym) return;
       sym = s;
       store('liq.sym', sym);
-      if (zoomZ !== 1 || zoomL !== 0) { zoomZ = 1; zoomL = 0; updateZoomUi(); }
+      lv = null;
       if (hov) { hov = null; if (hovEl) hovEl.hidden = true; }
       if (data) paintAll(); else load(false);
+      const h0 = curHeat(); if (h0) lv = defaultView();
+      syncUiForView();
       scheduleDraw();
       loadHeat(false);
     }));
@@ -28998,24 +29205,21 @@ window.__ML_SVG = function (name, cls, size) {
       if (TF_KEYS.indexOf(t) < 0 || t === tf) return;
       tf = t;
       store('liq.tf', tf);
-      if (zoomZ !== 1 || zoomL !== 0) { zoomZ = 1; zoomL = 0; }
+      lv = null;
       if (hov) { hov = null; if (hovEl) hovEl.hidden = true; }
       paintTfBtns();
       ensureTfChipVisible();
-      updateZoomUi();
+      const h0 = curHeat(); if (h0) lv = defaultView();
+      syncUiForView();
       scheduleDraw();
       loadHeat(false);
     }));
-    /* v4.9.9p · 가로 확대·축소 버튼 — ＋/－(1.5배씩) · ↺ 1× 리셋 · ←/→ 보이는 구간의 30%씩 이동 */
-    zactBtns.forEach((b) => b.addEventListener('click', () => {
-      const act = b.getAttribute('data-liq-zact');
-      if (act === 'in') setZoomTo(zoomZ * 1.5);
-      else if (act === 'out') setZoomTo(zoomZ / 1.5);
-      else resetZoom();
-    }));
-    zdirBtns.forEach((b) => b.addEventListener('click', () => {
-      panBy(b.getAttribute('data-liq-zdir') === '1' ? 0.3 : -0.3);
-    }));
+    if (heatTglEl) heatTglEl.addEventListener('click', () => {
+      heatOn = !heatOn;
+      paintHeatBtn();
+      scheduleDraw();
+    });
+    if (resetBtnEl) resetBtnEl.addEventListener('click', () => resetView());
     foldBtn.addEventListener('click', () => {
       fold = !fold;
       store('liq.fold', fold);
@@ -29036,7 +29240,9 @@ window.__ML_SVG = function (name, cls, size) {
       if (!a) { toast(T('liqFail')); return; }
       try { drawMap(); } catch (_) {}
       const tfLabel = T(TF_T[tf]);
-      const zTxt = zoomZ > 1.0001 ? (' · ' + zoomZ.toFixed(1) + '×') : '';
+      const dv0 = defaultView();
+      const zx0 = (dv0 && lv) ? (dv0.b - dv0.a) / Math.max(0.001, lv.b - lv.a) : 1;
+      const zTxt = zx0 > 1.02 ? (' · ' + zx0.toFixed(1) + '×') : '';
       const hdat = curHeat();
       let out = null;
       try { out = liqCardCanvas(data, sym, cvEl, { tfKey: tf, tfLabel: tfLabel + zTxt, maxUsd: hdat ? hdat.maxUsd : 0, src: hdat ? exNameOf(hdat) : T('liqExAll') }); } catch (_) { out = null; }
@@ -29048,152 +29254,145 @@ window.__ML_SVG = function (name, cls, size) {
        포인터/터치 이벤트에서 preventDefault·stopPropagation 으로 스크롤·Pull-to-Refresh·탭 스와이프 차단
        v4.9.9p · 가로 시간축 확대·축소 — 두 손가락 핀치(1×~4×)·두 손가락 이동 팬·마우스 휠·더블탭/더블클릭 1× 리셋
                 확대 상태에서는 한 손가락 가로 드래그 = 가로 팬(과거↔최근) · 1×에서는 기존 십자가 드래그 그대로 */
-    let activePtr = null;
-    const ptrs = new Map();   /* 터치 포인터 id → {x,y} — 2개 이상이면 핀치 줌 */
-    let pinch = null;         /* { d0, z0, idxA } */
-    let panDrag = null;       /* { id, x0, y0, l0, colW, moved } — 확대 상태 한 손가락 가로 팬 */
-    let lastTap = { t: 0, x: 0, y: 0 };
-    const ptrList = () => Array.from(ptrs.values());
-    function startPinch() {
-      const arr = ptrList();
-      const G = geo, hdat = curHeat();
-      if (arr.length < 2 || !G || !hdat) return;
-      const a = arr[0], b = arr[1];
-      const mid = (a.x + b.x) / 2;
-      pinch = {
-        d0: Math.max(14, Math.hypot(a.x - b.x, a.y - b.y)),
-        z0: zoomZ, l0: zoomL, NT: hdat.limit,
-        idxA: zoomL + ((mid - G.x0) / G.pw) * (G.f1 - G.f0),
-      };
-      panDrag = null; dragging = false; lastTap.t = 0;
-      if (hov) { hov = null; if (hovEl) hovEl.hidden = true; }
-    }
-    function movePinch() {
-      const arr = ptrList();
-      if (!pinch || arr.length < 2) return;
-      const G = geo, hdat = curHeat();
-      if (!G || !hdat) return;
-      const a = arr[0], b = arr[1];
-      const dist = Math.max(10, Math.hypot(a.x - b.x, a.y - b.y));
-      const mid = (a.x + b.x) / 2;
-      const NT = hdat.limit;
-      const nz = Math.max(1, Math.min(ZMAX, pinch.z0 * (dist / pinch.d0)));
-      const span = NT / nz;
-      const colW1 = G.pw / span;
-      const nl = pinch.idxA - ((mid - G.x0) / colW1);   /* 손가락 사이 중앙이 가리키던 시간 유지 */
-      zoomZ = nz;
-      zoomL = Math.max(0, Math.min(NT - span, nl));
-      updateZoomUi();
-      scheduleDraw();
-    }
+    /* v4.12.78 · 청산맵 A안 포인터 조작 — 기존 차트와 같은 규약
+       mouse: 이동=호버 십자선 · 클릭=고정/해제 · 드래그=팬 · 휠=줌(커서 기준) · 더블클릭=초기화
+       touch: 탭=십자선 고정/해제 · 드래그=팬 · 두 손가락=핀치(중심 고정) · 두 번 탭=초기화 */
+    let drag = null, pinch = null, lastTap = { t: 0, x: 0, y: 0 };
+    const ptrs = new Map();
+
     cvEl.addEventListener('pointerdown', (e) => {
       if (e.cancelable) e.preventDefault();
       e.stopPropagation();
-      if (e.pointerType === 'mouse') {
-        activePtr = e.pointerId;
-        dragging = true;
-        try { cvEl.setPointerCapture(e.pointerId); } catch (_) {}
-        setHoverFromEvent(e);
-        return;
-      }
-      ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
       try { cvEl.setPointerCapture(e.pointerId); } catch (_) {}
-      if (ptrs.size >= 2) { startPinch(); return; }
-      activePtr = e.pointerId;
-      dragging = true;
-      if (zoomZ > 1.0001 && geo && curHeat()) {
-        panDrag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, l0: zoomL, colW: geo.pw / Math.max(0.001, geo.f1 - geo.f0), moved: false };
-      } else panDrag = null;
-      setHoverFromEvent(e);
+      const pt = ptOf(e);
+      ptrs.set(e.pointerId, pt);
+      if (ptrs.size === 1) {
+        if (hov && hov.pinned) drag = { mode: 'cross', id: e.pointerId, x0: pt.x, y0: pt.y, moved: false, ptr: e.pointerType };
+        else {
+          drag = { mode: 'pan', id: e.pointerId, x0: pt.x, y0: pt.y, a0: lv ? lv.a : 0, b0: lv ? lv.b : 1, moved: false, ptr: e.pointerType };
+          if (e.pointerType === 'mouse') hoverFromPt(pt, false);
+        }
+      } else if (ptrs.size === 2) {
+        const arr = Array.from(ptrs.values());
+        const G = geo, hdat = curHeat();
+        if (G && hdat && lv) {
+          const mid = (arr[0].x + arr[1].x) / 2;
+          const frac = clamp((mid - G.x0) / Math.max(1, G.cpw), 0, 1);
+          pinch = { dist0: Math.max(14, Math.hypot(arr[0].x - arr[1].x, arr[0].y - arr[1].y)), span0: lv.b - lv.a, anchor: lv.a + frac * (lv.b - lv.a), frac: frac };
+          drag = { mode: 'pinch' };
+          clearHover(true);
+        }
+      }
     });
+
     cvEl.addEventListener('pointermove', (e) => {
       if (e.cancelable) e.preventDefault();
       e.stopPropagation();
-      if (e.pointerType === 'mouse') {
-        setHoverFromEvent(e);
+      const pt = ptOf(e);
+      if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, pt);
+      if (ptrs.size >= 2 && pinch && drag && drag.mode === 'pinch') {
+        const arr = Array.from(ptrs.values());
+        const G = geo, hdat = curHeat();
+        if (!G || !hdat) return;
+        const d = Math.max(10, Math.hypot(arr[0].x - arr[1].x, arr[0].y - arr[1].y));
+        const mid = (arr[0].x + arr[1].x) / 2;
+        const ns = clamp(pinch.span0 * (pinch.dist0 / d), minBars(), hdat.limit);
+        const frac = clamp((mid - G.x0) / Math.max(1, G.cpw), 0, 1);
+        const na = pinch.anchor - frac * ns;
+        clampView(na, na + ns);
+        syncUiForView();
+        scheduleDraw();
         return;
       }
-      if (!ptrs.has(e.pointerId)) return;
-      ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      if (ptrs.size >= 2 && pinch) { movePinch(); return; }
-      if (activePtr === e.pointerId && dragging) {
-        /* 확대 상태: 한 손가락 가로 드래그 = 가로 시간축 팬(오른쪽으로 끌면 과거, 왼쪽으로 끌면 최근) */
-        if (panDrag && panDrag.id === e.pointerId && zoomZ > 1.0001) {
-          const dx = e.clientX - panDrag.x0, dy = e.clientY - panDrag.y0;
-          if (!panDrag.moved && Math.abs(dx) > 5 && Math.abs(dx) > Math.abs(dy)) panDrag.moved = true;
-          if (panDrag.moved) {
-            const hdat = curHeat();
-            const NT = hdat ? hdat.limit : 0;
-            if (NT) {
-              const span = NT / zoomZ;
-              zoomL = Math.max(0, Math.min(NT - span, panDrag.l0 - dx / Math.max(0.001, panDrag.colW)));
-              if (hov) { hov = null; if (hovEl) hovEl.hidden = true; }
-              updateZoomUi();
-              scheduleDraw();
-              return;
-            }
-          }
+      if (drag && drag.id === e.pointerId && drag.mode === 'pan') {
+        const dx = pt.x - drag.x0, dy = pt.y - drag.y0;
+        if (!drag.moved && Math.hypot(dx, dy) > 5) drag.moved = true;
+        if (drag.moved) {
+          const G = geo; if (!G) return;
+          const shift = -(dx / Math.max(1, G.cpw)) * (drag.b0 - drag.a0);
+          clampView(drag.a0 + shift, drag.b0 + shift);
+          if (hov) { hov = null; if (hovEl) hovEl.hidden = true; }
+          syncUiForView();
+          scheduleDraw();
         }
-        setHoverFromEvent(e);
+        return;
+      }
+      if (drag && drag.id === e.pointerId && drag.mode === 'cross') {
+        if (Math.abs(pt.x - drag.x0) > 3 || Math.abs(pt.y - drag.y0) > 3) drag.moved = true;
+        if (drag.moved) hoverFromPt(pt, true);
+        return;
+      }
+      if (e.pointerType === 'mouse' && !drag) {
+        if (hov && hov.pinned) return;
+        hoverFromPt(pt, false);
       }
     });
-    const endDrag = (e) => {
-      const id = e && e.pointerId;
-      if (id !== undefined && e.pointerType && e.pointerType !== 'mouse') {
-        if (!ptrs.has(id)) return;
-        ptrs.delete(id);
-        try { if (cvEl.hasPointerCapture && cvEl.hasPointerCapture(id)) cvEl.releasePointerCapture(id); } catch (_) {}
-        if (pinch) {
-          if (ptrs.size < 2) pinch = null;
+
+    function endPointer(e, cancelled) {
+      const id = e.pointerId;
+      if (!ptrs.has(id)) return;
+      ptrs.delete(id);
+      try { if (cvEl.hasPointerCapture && cvEl.hasPointerCapture(id)) cvEl.releasePointerCapture(id); } catch (_) {}
+      if (!drag) return;
+      if (drag.mode === 'pinch') {
+        if (ptrs.size < 2) {
+          pinch = null;
           if (ptrs.size === 1) {
-            /* 한 손가락이 남았다 — 남은 손가락으로 이어서 팬/십자가 가능하게 */
             const rest = Array.from(ptrs.entries())[0];
-            activePtr = rest[0]; dragging = true;
-            panDrag = (zoomZ > 1.0001 && geo && curHeat())
-              ? { id: rest[0], x0: rest[1].x, y0: rest[1].y, l0: zoomL, colW: geo.pw / Math.max(0.001, geo.f1 - geo.f0), moved: true }
-              : null;
-          } else if (ptrs.size === 0) { activePtr = null; dragging = false; panDrag = null; }
-          return;
-        }
-        const wasPan = !!(panDrag && panDrag.moved);
-        if (activePtr === id) { activePtr = null; dragging = false; panDrag = null; }
-        /* v4.9.9p · 더블탭 = 1× 리셋 (확대 상태에서만 · 팬 드래그 뒤에는 제외) */
-        if (e.type === 'pointerup' && !wasPan && zoomZ > 1.0001) {
-          const now = Date.now();
-          if (now - lastTap.t < 330 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 30) {
-            lastTap.t = 0; resetZoom();
-          } else { lastTap.t = now; lastTap.x = e.clientX; lastTap.y = e.clientY; }
+            drag = { mode: 'pan', id: rest[0], x0: rest[1].x, y0: rest[1].y, a0: lv ? lv.a : 0, b0: lv ? lv.b : 1, moved: true, ptr: 'touch' };
+            return;
+          }
+          drag = null;
         }
         return;
       }
-      if (id !== undefined && activePtr !== null && id !== activePtr) return;
-      dragging = false;
-      activePtr = null;
-      panDrag = null;
-      if (id !== undefined) {
-        try { if (cvEl.hasPointerCapture && cvEl.hasPointerCapture(id)) cvEl.releasePointerCapture(id); } catch (_) {}
+      if (drag.id !== id) return;
+      const d = drag; drag = null;
+      if (d.moved) return;
+      if (cancelled) return;
+      /* 이동 없는 탭 — 십자선 고정/해제 (터치 두 번 탭 = 기본 뷰 초기화) */
+      const now = Date.now();
+      if (e.pointerType !== 'mouse' && now - lastTap.t < 330 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 30) {
+        lastTap.t = 0;
+        resetView();
+        return;
       }
-    };
-    cvEl.addEventListener('pointerup', endDrag);
-    cvEl.addEventListener('pointercancel', endDrag);
-    cvEl.addEventListener('lostpointercapture', endDrag);
-    cvEl.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !dragging) clearHover(); });
-    /* v4.9.9p · PC 마우스 휠 = 가로 시간축 확대/축소(커서 위치 기준) · 더블클릭 = 1× 리셋 */
+      lastTap = { t: now, x: e.clientX, y: e.clientY };
+      const G = geo; if (!G) return;
+      const pt = ptOf(e);
+      if (pt.x < G.x0 || pt.x > G.xc || pt.y < G.y0 || pt.y > G.y1) { clearHover(true); return; }
+      const i = clamp(Math.round(G.a + ((pt.x - G.x0) / G.cpw) * (G.b - G.a)), 0, G.N - 1);
+      if (hov && hov.pinned && hov.i === i) clearHover(true);
+      else hoverFromPt(pt, true);
+    }
+    cvEl.addEventListener('pointerup', (e) => endPointer(e, false));
+    cvEl.addEventListener('pointercancel', (e) => endPointer(e, true));
+    cvEl.addEventListener('lostpointercapture', (e) => { if (ptrs.has(e.pointerId)) endPointer(e, true); });
+    cvEl.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !drag && hov && !hov.pinned) clearHover(true); });
+
     cvEl.addEventListener('wheel', (e) => {
-      if (!curHeat() || !geo) return;
+      if (!curHeat() || !geo || !lv) return;
       if (e.cancelable) e.preventDefault();
       e.stopPropagation();
-      const rect = cvEl.getBoundingClientRect();
-      const ax = e.clientX - rect.left;
-      const dy = Math.max(-180, Math.min(180, e.deltaY));
+      const G = geo, pt = ptOf(e);
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY) * 1.2) {
+        const shift = (e.deltaX / Math.max(1, G.cpw)) * (lv.b - lv.a);
+        clampView(lv.a + shift, lv.b + shift);
+        clearHover(true); syncUiForView(); scheduleDraw();
+        return;
+      }
+      const dy = clamp(e.deltaY, -180, 180);
       if (!dy) return;
-      const factor = Math.exp(-dy * 0.0016);   /* 휠 위(음수) = 확대 */
-      setZoomTo(zoomZ * factor, ax);
+      const frac = clamp((pt.x - G.x0) / Math.max(1, G.cpw), 0, 1);
+      zoomAt(frac, dy > 0 ? 1.14 : 0.88);
     }, { passive: false });
+
     cvEl.addEventListener('dblclick', (e) => {
       if (e.cancelable) e.preventDefault();
-      resetZoom();
+      e.stopPropagation();
+      resetView();
     });
+
     /* 터치 기본 동작(세로 스크롤·당겨서 새로고침·시장 탭 가로 스와이프)을 캔버스 안에서 차단 */
     const blockTouch = (e) => {
       if (e.cancelable) e.preventDefault();
@@ -29228,7 +29427,8 @@ window.__ML_SVG = function (name, cls, size) {
     applyFold();
     applyHelp();
     paintTfBtns();
-    updateZoomUi();
+    paintHeatBtn();
+    syncUiForView();
     ensureTfChipVisible();
     syncVisible();
     setTimeout(syncVisible, 600);
@@ -29241,14 +29441,16 @@ window.__ML_SVG = function (name, cls, size) {
       tf: () => tf,
       data: () => data,
       heat: () => curHeat(),
-      setTf(t) { if (TF_KEYS.indexOf(t) >= 0 && t !== tf) { tf = t; store('liq.tf', tf); zoomZ = 1; zoomL = 0; if (hov) { hov = null; if (hovEl) hovEl.hidden = true; } paintTfBtns(); ensureTfChipVisible(); updateZoomUi(); scheduleDraw(); loadHeat(false); } },
-      setSym(s) { if ((s === 'BTC' || s === 'ETH') && s !== sym) { sym = s; store('liq.sym', sym); zoomZ = 1; zoomL = 0; paintTfBtns(); updateZoomUi(); if (data) paintAll(); scheduleDraw(); loadHeat(false); } },
-      hoverAt(i, b) { hov = { i: i, b: b }; scheduleDraw(); },
+      setTf(t) { if (TF_KEYS.indexOf(t) >= 0 && t !== tf) { tf = t; store('liq.tf', tf); lv = null; if (hov) { hov = null; if (hovEl) hovEl.hidden = true; } paintTfBtns(); ensureTfChipVisible(); const h0 = curHeat(); if (h0) lv = defaultView(); syncUiForView(); scheduleDraw(); loadHeat(false); } },
+      setSym(s) { if ((s === 'BTC' || s === 'ETH') && s !== sym) { sym = s; store('liq.sym', sym); lv = null; if (data) paintAll(); const h0 = curHeat(); if (h0) lv = defaultView(); syncUiForView(); scheduleDraw(); loadHeat(false); } },
+      hoverAt(i, price) { if (typeof price !== 'number') price = curPriceOf(curHeat()); hov = { i: i, price: price, pinned: true }; updateHoverDom(); scheduleDraw(); },
       clearHover: clearHover,
-      zoom() { const h = curHeat(); return { z: zoomZ, left: zoomL, visible: h ? h.limit / zoomZ : 0, total: h ? h.limit : 0 }; },
-      setZoom(z) { setZoomTo(z); return zoomZ; },
-      pan(f) { panBy(f); return zoomL; },
-      resetZoom: resetZoom,
+      view() { return lv ? { a: lv.a, b: lv.b } : null; },
+      setView(a, b) { clampView(a, b); clearHover(true); syncUiForView(); scheduleDraw(); return lv; },
+      fullView() { const h0 = curHeat(); if (h0) { clampView(-0.5, h0.limit - 0.5); clearHover(true); syncUiForView(); scheduleDraw(); } return lv; },
+      zoomAt: zoomAt,
+      reset() { resetView(); },
+      heat(on) { heatOn = on === undefined ? !heatOn : !!on; paintHeatBtn(); scheduleDraw(); return heatOn; },
       help(open) { helpOpen = open === undefined ? !helpOpen : !!open; if (helpOpen && fold) { fold = false; store('liq.fold', fold); applyFold(); scheduleDraw(); } applyHelp(); return helpOpen; },
       destroy() {
         alive = false;

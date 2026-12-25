@@ -1042,16 +1042,17 @@ body:has(.w480-rk100-wrap) #capModal{ z-index:260 !important; }
 .w480-liq-mapwrap{ position:relative; margin-top:6px; width:100%; min-width:0; background:#23073f; border:1px solid rgba(160,110,255,.30); border-radius:12px; padding:6px 6px 4px; overflow:hidden; }
 /* v4.9.9o · 십자가 드래그 중 페이지 스크롤·Pull-to-Refresh·탭 스와이프 잠금 — touch-action:none + 선택 방지 */
 .w480-liq-cv{ display:block; width:100%; height:320px; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; cursor:crosshair; border-radius:8px; }
-/* v4.9.9p · 가로 시간축 확대·축소 — 히트맵 상단 플로팅 버튼바(← → / − 1.0× ＋ ↺) */
-.w480-liq-zoombar{ display:flex; align-items:center; justify-content:space-between; gap:6px; padding:1px 2px 6px; }
-.w480-liq-zgrp{ display:inline-flex; align-items:center; gap:4px; }
-.w480-liq-zbtn{ display:inline-flex; align-items:center; justify-content:center; min-width:26px; height:24px; padding:0 6px; border-radius:7px; background:rgba(124,58,237,.24); border:1px solid rgba(190,150,255,.44); color:#f1e8ff; font-size:12px; font-weight:850; line-height:1; cursor:pointer; touch-action:manipulation; }
-.w480-liq-zbtn:active{ transform:scale(.94); }
-.w480-liq-zbtn:disabled{ opacity:.32; cursor:default; }
-.w480-liq-zval{ min-width:36px; text-align:center; font-size:10.5px; font-weight:850; color:#fde68a; font-variant-numeric:tabular-nums; }
-.w480-liq.zoomed .w480-liq-mapwrap{ border-color:rgba(253,224,71,.45); }
-.w480-liq-zoomhint{ margin:5px 0 0; padding:5px 8px; border-radius:8px; background:rgba(124,58,237,.2); border:1px solid rgba(190,150,255,.36); font-size:9.5px; line-height:1.45; font-weight:750; color:#f3e8ff; word-break:keep-all; }
-.w480-liq-zoomhint[hidden]{ display:none; }
+/* v4.12.78 · 청산맵 A안 — 히트맵 토글·초기화·뷰 상태 (기존 ← → − 1.0× ＋ ↺ 버튼바 제거) */
+.w480-liq-maptop{ display:flex; align-items:center; gap:6px; margin:6px 0 0; }
+.w480-liq-tgl{ height:28px; padding:0 10px; border-radius:8px; font-size:10.5px; font-weight:800; background:rgba(124,58,237,.16); border:1px solid rgba(190,150,255,.36); color:var(--w480-tx2); cursor:pointer; touch-action:manipulation; }
+.w480-liq-tgl b{ color:#fde68a; font-weight:850; }
+.w480-liq-tgl.on{ background:rgba(33,158,140,.22); border-color:rgba(94,234,212,.55); color:#c8f7e4; }
+.w480-liq-tgl.on b{ color:#a7f3d0; }
+.w480-liq-rst{ height:28px; padding:0 10px; border-radius:8px; font-size:10.5px; font-weight:800; background:var(--w480-card2); border:1px solid var(--w480-line); color:var(--w480-tx2); cursor:pointer; touch-action:manipulation; }
+.w480-liq-rst:active{ transform:scale(.94); }
+.w480-liq-rst:disabled{ opacity:.35; cursor:default; }
+.w480-liq-zoomval{ margin-left:auto; font-size:9.5px; font-weight:750; color:var(--w480-tx3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.w480-liq.heat-off .w480-liq-mapwrap{ border-color:rgba(160,110,255,.22); }
 .w480-liq-hov{ position:absolute; z-index:3; min-width:136px; max-width:200px; padding:6px 8px 6px; border-radius:9px; background:rgba(24,8,46,.95); border:1px solid rgba(190,150,255,.5); box-shadow:0 8px 22px rgba(0,0,0,.5); color:#f1e8ff; font-size:9.5px; line-height:1.55; font-weight:700; pointer-events:none; }
 .w480-liq-hov[hidden]{ display:none; }
 .w480-liq-hov .h-time{ font-size:10px; font-weight:850; color:#fde68a; letter-spacing:-.1px; font-variant-numeric:tabular-nums; }
@@ -1066,6 +1067,9 @@ body:has(.w480-rk100-wrap) #capModal{ z-index:260 !important; }
 .w480-liq-legend .heat i.w480-liq-grad{ width:36px; height:8px; border-radius:2px; background:linear-gradient(90deg,#280946 0%,#3d2173 18%,#28608e 38%,#219e8c 58%,#67d15f 80%,#fde725 100%); box-shadow:0 0 0 1px rgba(190,150,255,.25) inset; }
 .w480-liq-legend .candle i{ width:9px; height:9px; border-radius:2px; background:linear-gradient(90deg,#22c55e 0 45%, transparent 45% 55%, #ef4444 55% 100%); }
 .w480-liq-legend .candle em{ font-style:normal; }
+.w480-liq-legend .long i{ width:9px; height:9px; border-radius:2px; background:rgba(244,63,94,.85); }
+.w480-liq-legend .short i{ width:9px; height:9px; border-radius:2px; background:rgba(45,212,191,.85); }
+.w480-liq-legend .long em, .w480-liq-legend .short em{ font-style:normal; font-size:8.5px; opacity:.82; }
 .w480-liq-legend .note{ margin-left:auto; font-size:8.5px; font-weight:800; color:#e2d4fb; background:rgba(124,58,237,.24); border:1px solid rgba(190,150,255,.4); border-radius:6px; padding:1px 6px; white-space:nowrap; }
 .w480-liq-tip{ margin:6px 0 0; font-size:9.5px; line-height:1.5; font-weight:700; color:var(--w480-tx2); min-height:14px; word-break:keep-all; overflow-wrap:anywhere; }
 .w480-liq-tip .short{ color:#22c55e; }
@@ -2497,7 +2501,7 @@ html.w480-pr-fslock .w480-luna-panel{ max-width:480px; border-radius:16px; borde
    ══════════════════════════════════════════════════════════════════════ */
 .w480-mini, .w480-modal-x, .w480-game-x, .w480-mon-x, .w480-luna-x,
 .w480-vbox-x, .w480-albanner-x, .w480-bm-dice, .w480-pr-dice,
-.w480-liq-zbtn, .w480-cam-btn, .w480-pr-capbtn, .w480-pr-fsbtn, .w480-pr-mutebtn,
+.w480-liq-tgl, .w480-liq-rst, .w480-cam-btn, .w480-pr-capbtn, .w480-pr-fsbtn, .w480-pr-mutebtn,
 .w480-mon-backbtn, .w480-luna-back, .w483-x, .w480-al-trow button{
   display:inline-flex; align-items:center; justify-content:center; vertical-align:middle;
 }
@@ -2506,7 +2510,7 @@ html.w480-pr-fslock .w480-luna-panel{ max-width:480px; border-radius:16px; borde
 .w480-vbox-x .ml-ic, .w480-albanner-x .ml-ic{ width:13px; height:13px; }
 .w480-mon-backbtn .ml-ic, .w480-luna-back .ml-ic{ width:15px; height:15px; }
 .w480-al-trow button .ml-ic{ width:12px; height:12px; }
-.w480-liq-zbtn .ml-ic, .w480-cam-btn .ml-ic{ width:14px; height:14px; }
+.w480-liq-tgl .ml-ic, .w480-cam-btn .ml-ic{ width:14px; height:14px; }
 .w480-vs-draw, .w480-vs-again, .w480-vs-cap, .w480-br-badgebtn, .w480-mon-auto, .w480-mon-reset,
 .acon-rf, .acon-x, .w480-capbtn, .w480-sj-cap, .w480-sj-reset, .w480-al-del{
   display:inline-flex; align-items:center; justify-content:center; gap:4px;
