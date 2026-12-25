@@ -70,6 +70,31 @@ function kstParts() {
 }
 /* 야간선물(18:00~06:00) 여부 */
 function nightNow() { const m = kstParts().mins; return m >= 1080 || m < 510; }
+/* v4.12.69 · KRX·NXT 휴장일(성탄절·연말·신정) — 앱(app.js KR_HOLIDAYS)과 같은 목록.
+   휴장일에는 주간 정규장이 없고 야간장도 열지 않는다 → 선물 마지막 거래 세션은 직전 야간장 마감, KRX 종가는 직전 거래일 종가. */
+const KR_HOLIDAYS = new Set(['20261225', '20261231', '20270101']);
+function isKrHolYmd(ymd) { return KR_HOLIDAYS.has(String(ymd || '')); }
+/* 평일이면서 휴장이 아닌 거래일인가 */
+function krTradeDay(ymd) {
+  const dow = new Date(Date.UTC(+String(ymd).slice(0, 4), +String(ymd).slice(4, 6) - 1, +String(ymd).slice(6, 8))).getUTCDay();
+  return dow >= 1 && dow <= 5 && !isKrHolYmd(ymd);
+}
+/* 직전 거래일 ymd(주말·휴장 건너뜀) */
+function krPrevTradeYmd(ymd) {
+  let back = 1, d = shiftYmd(ymd, -back);
+  while (!krTradeDay(d) && back < 12) { back++; d = shiftYmd(ymd, -back); }
+  return d;
+}
+/* 지금 KRX 정규장이 열려 있는가 (거래일 09:00~15:30 KST) */
+function krRegularOpenNow(p) {
+  const q = p || kstParts();
+  return krTradeDay(q.ymd) && q.mins >= 9 * 60 && q.mins < 15 * 60 + 30;
+}
+/* 지금 기준 '직전 거래일 KRX 종가' 의 날짜(ymd) — 장 마감 뒤에는 오늘, 장전·주말·휴장이면 직전 거래일 */
+function krLastCloseYmd(p) {
+  const q = p || kstParts();
+  return (krTradeDay(q.ymd) && q.mins >= 15 * 60 + 30) ? q.ymd : krPrevTradeYmd(q.ymd);
+}
 
 /* ═══════════════════════════════════════════════════════════════
    v4.8.31b · KV 다이어트 — 단기 캐시는 무료 Edge Cache(caches.default) + 인메모리(globalThis)
@@ -1020,6 +1045,7 @@ function marketPhase() {
   const p = kstParts();
   const dow = p.date.getUTCDay();
   if (dow === 0 || dow === 6) return 'weekend';
+  if (isKrHolYmd(p.ymd)) return 'closed';   /* v4.12.69 · 휴장일 — 장전/장중 없이 '마감(직전 거래일 기준)' */
   if (p.mins < 9 * 60) return 'pre';
   if (p.mins <= 15 * 60 + 35) return 'open';
   return 'closed';
@@ -1215,6 +1241,8 @@ async function marketTrend(env, market, days, forceIntra) {
   /* v4.8.23 · 선물(FUT) — 야간 미결제(ΔOI) 수급 스냅샷 */
   let night = null;
   if (isFut) { try { night = await futNightView(env); } catch (_) {} }
+  /* v4.12.69 · 휴장일에는 오늘 장중 스냅샷(있더라도)을 내보내지 않는다 — 홈이 '장중 잠정 09:08'을 띄우던 원인 */
+  if (isKrHolYmd(today)) intra = { pts: [], src: '' };
   const latest = rows[0] || null;
   return {
     ok: !!latest, src: src || 'none', market: M, ts: Date.now(),
@@ -2388,11 +2416,15 @@ async function krOvCloses() {
     rptNaverQuotes('stock', stocks).catch(() => []),
     rptNaverQuotes('index', ['KPI200']).catch(() => []),
   ]);
+  /* v4.12.69 · P1-3 — 24H 해외가 등락 기준 = '직전 거래일 KRX 종가'.
+     · 정규장(거래일 09:00~15:30) 중에는 a.p=현재가, a.c=전일 대비 → 기준가 = a.p − a.c (전일 종가).
+     · 장 마감 후·장전·주말·휴장일에는 a.p 자체가 직전 거래일 종가(장전이면 전일 종가) → 기준가 = a.p.
+       (예전엔 휴장일에도 a.p−a.c 를 써서 12/23 종가(삼성 180,800)로 계산 → 부호가 반대로 나왔다) */
+  const regOpen = krRegularOpenNow();
+  const closeDate = krLastCloseYmd();
   for (const a of stk.concat(idx)) if (a && a.code && a.p > 0) {
-    /* v4.12.43 · 24H 등락 기준가 = 직전 거래일 종가(전일 종가) — 장중 현재가(a.p)를 기준가로 쓰면
-       라벨('종가=직전 종가 대비')과 계산이 어긋났다(삼성/SK 방향 반대). 전일 종가 = 현재가(a.p) − 등락(a.c). */
-    const pv = a.p - num(a.c);
-    out[a.code] = { p: pv > 0 ? pv : a.p, cur: a.p, at: Date.now() };
+    const pv = regOpen ? (a.p - num(a.c)) : a.p;
+    out[a.code] = { p: pv > 0 ? pv : a.p, cur: a.p, date: closeDate, at: Date.now() };
   }
   try {
     const j = await krOvFetchJSON('https://query1.finance.yahoo.com/v8/finance/chart/EWY?range=1d&interval=1d&includePrePost=false', 9000);
@@ -2501,6 +2533,7 @@ async function krOverseasRef() {
       prevCloseUnit: prevClose > 0 ? prevCloseUnit : '',
       pctVsClose: pctVsClose == null ? null : Math.round(pctVsClose * 100) / 100,
       basis,
+      closeDate: (c && c.date) ? c.date : null,   /* v4.12.69 · 기준 KRX 종가 날짜(YYYYMMDD) — 화면 'KRX 종가 12/24' 표기용 */
       ts: hit.ts || now,
     });
   }
@@ -2512,7 +2545,8 @@ async function krOverseasRef() {
   return {
     ok: items.length > 0 && fx > 0, v: '4.9.9', ts: now,
     usdkrw: fx > 0 ? { value: Math.round(fx * 100) / 100, src: fxR.src, ts: fxR.ts } : null,
-    weekend, krOpen, phase: weekend ? '주말' : (krOpen ? '정규장' : '장 마감'),
+    weekend, krOpen, krCloseDate: krLastCloseYmd(),
+    phase: weekend ? '주말' : (isKrHolYmd(p.ymd) ? '휴장' : (krOpen ? '정규장' : '장 마감')),
     items, missing,
     groups: ['kr', 'idx', 'cmd', 'us', 'fx'],
     note: '해외 거래소 24시간 무기한 선물(OKX·Gate) 시세 기준 추정가입니다. 국내 종목은 국내 종가 대비, 해외 종목(지수·원자재·미국 주식·환율)은 OKX UTC 0시(한국시간 09:00) 기준 또는 Gate 24시간 변동 기준입니다. KRX 공식 시세가 아닙니다.',
@@ -2889,6 +2923,11 @@ function futNightDow(ymd) { return new Date(Date.UTC(+ymd.slice(0, 4), +ymd.slic
 /* 야간장 창 — 평일 18:00~24:00(오늘 세션) · 화~토 00:00~06:00(어제 세션) */
 function futNightWindow(p) {
   const dow = p.date.getUTCDay(), mins = p.mins;
+  /* v4.12.69 · 휴장일 — 그날 저녁 야간장은 열지 않는다. 새벽(00:00~06:00)은 전일(거래일) 저녁 세션의 연속 */
+  if (isKrHolYmd(p.ymd)) {
+    if (dow >= 2 && dow <= 6 && mins < FUT_NIGHT_CLOSE_MIN && krTradeDay(shiftYmd(p.ymd, -1))) return { on: true, date: shiftYmd(p.ymd, -1), mins: 1440 + mins };
+    return { on: false, date: '', mins: 0 };
+  }
   if (dow >= 1 && dow <= 5 && mins >= FUT_NIGHT_OPEN_MIN) return { on: true, date: p.ymd, mins };
   if (dow >= 2 && dow <= 6 && mins < FUT_NIGHT_CLOSE_MIN) return { on: true, date: shiftYmd(p.ymd, -1), mins: 1440 + mins };
   return { on: false, date: '', mins: 0 };
@@ -2896,18 +2935,18 @@ function futNightWindow(p) {
 /* 지금 보여줄 야간 세션 날짜 — 야간장 밖이면 직전 평일 저녁 세션(주말·월요일 새벽은 금요일 저녁) */
 function futNightSessionOf(p) {
   const dow = p.date.getUTCDay(), mins = p.mins;
-  if (dow >= 1 && dow <= 5 && mins >= FUT_NIGHT_OPEN_MIN) return p.ymd;
-  if (dow >= 2 && dow <= 6 && mins < FUT_NIGHT_CLOSE_MIN) return shiftYmd(p.ymd, -1);
+  if (krTradeDay(p.ymd) && mins >= FUT_NIGHT_OPEN_MIN) return p.ymd;
+  if (dow >= 2 && dow <= 6 && mins < FUT_NIGHT_CLOSE_MIN && krTradeDay(shiftYmd(p.ymd, -1))) return shiftYmd(p.ymd, -1);
   let back = 1, d = shiftYmd(p.ymd, -back);
-  while ([0, 6].includes(futNightDow(d)) && back < 6) { back++; d = shiftYmd(p.ymd, -back); }
+  while ((!krTradeDay(d)) && back < 12) { back++; d = shiftYmd(p.ymd, -back); }
   return d;
 }
 /* 지금 보여줄 주간(정규장) 세션 날짜 — 개장 전·주말이면 직전 평일 */
 function futDaySessionOf(p) {
   const dow = p.date.getUTCDay(), mins = p.mins;
-  if (dow >= 1 && dow <= 5 && mins >= 8 * 60 + 45) return p.ymd;
+  if (krTradeDay(p.ymd) && mins >= 8 * 60 + 45) return p.ymd;
   let back = 1, d = shiftYmd(p.ymd, -back);
-  while ([0, 6].includes(futNightDow(d)) && back < 6) { back++; d = shiftYmd(p.ymd, -back); }
+  while ((!krTradeDay(d)) && back < 12) { back++; d = shiftYmd(p.ymd, -back); }
   return d;
 }
 function ymdDash(ymd) { return ymd.slice(0, 4) + '-' + ymd.slice(4, 6) + '-' + ymd.slice(6, 8); }
@@ -2922,6 +2961,11 @@ function ymdDash(ymd) { return ymd.slice(0, 4) + '-' + ymd.slice(4, 6) + '-' + y
 function futSessionState(p) {
   const q = p || kstParts();
   const dow = q.date.getUTCDay(), mins = q.mins;
+  /* v4.12.69 · 휴장일에는 주간 정규장이 없다 — 새벽(00:00~06:00)은 전일 거래일 야간장 연속(night_live), 그 밖은 직전 야간장 마감(night_close) */
+  if (isKrHolYmd(q.ymd)) {
+    if (dow >= 2 && dow <= 6 && mins < FUT_NIGHT_CLOSE_MIN && krTradeDay(shiftYmd(q.ymd, -1))) return 'night_live';
+    return 'night_close';
+  }
   if (dow >= 1 && dow <= 5 && mins >= 525 && mins < 945) return 'day_live';
   if ((dow >= 1 && dow <= 5 && mins >= 1080) || (dow >= 2 && dow <= 6 && mins < 360)) return 'night_live';
   if (dow >= 1 && dow <= 5 && mins >= 945 && mins < 1080) return 'day_close';
@@ -3851,6 +3895,7 @@ function stkKrShape(list, sort, tab, q, limit) {
 }
 
 /* ═══════════════════════════════════════════════════════════════
+   v1.10.17 · site 4.12.69 — 🏛️ 연준 금리 확률 /fedwatch(0원 · ZQ 스트립 자체 계산 · Edge 5분 · KV 0) · KRX 휴장일(12/25·12/31·1/1) 선물 세션=night_close(주간장 없음 → 직전 야간장 마감 795.00) · 24H 해외가 기준가=직전 거래일 KRX 종가(휴장일 a.p − a.c 오류 수정) · 휴장일 marketPhase closed
    v1.10.16 · site 4.12.66 — 리포트 미장 마감 06:00 KST 하루 어긋남 보정(rptFixCloseTimes) · 한국 지수 06:00 KST 오표기 제거 · /proxy ct=0 버그 수정 · CFD 출처 문구 중립화
    v1.10.15 · site 4.12.59 — /company/{kr|us}/{code} 기업·재무 합본(네이버 금융 · Edge 6시간 캐시 · KV 0 · US 리우터스 코드 자동 해석) · 사이트 v4.12.59(신기능 4종·산타 로고·LIVE 칩·뉴스 3분·소라 7건) 헬스 버전 표기
    v1.10.14 · site 4.12.58 — 리포트 요약 불릿 원/달러 등락을 (-1.83) → (-0.14%) 등락률로 통일(rptPct) · 사이트 v4.12.58(rt.marketlive.kr 2초 SSE 직결) 헬스 버전 표기
@@ -6586,7 +6631,8 @@ function rptDueSlots() {
   for (const t of RPT_TYPE_KEYS) {
     const d = RPT_TYPES[t];
     if (d.market === 'kr') {
-      if (kdow >= 1 && kdow <= 5 && d.kr != null && p.mins >= d.kr && p.mins <= d.kr + 4) out.push({ type: t, ymd: p.ymd });
+      /* v4.12.69 · KRX 휴장일에는 국장 리포트(장전·오전·오후·마감)를 자동 발행하지 않는다 */
+      if (kdow >= 1 && kdow <= 5 && !isKrHolYmd(p.ymd) && d.kr != null && p.mins >= d.kr && p.mins <= d.kr + 4) out.push({ type: t, ymd: p.ymd });
     } else if (ny.dow >= 1 && ny.dow <= 5 && d.ny != null && ny.mins >= d.ny && ny.mins <= d.ny + 4) {
       out.push({ type: t, ymd: ny.ymd });   // 미장 리포트 날짜 = 미국 거래일(뉴욕 날짜)
     }
@@ -6611,11 +6657,11 @@ function rptSlotDate(type) {
   }
   const tgt = d.kr != null ? d.kr : 15 * 60 + 50;
   const dow = p.date.getUTCDay();
-  if (dow >= 1 && dow <= 5 && p.mins >= tgt) return { ymd: p.ymd, pending: false };
+  if (dow >= 1 && dow <= 5 && !isKrHolYmd(p.ymd) && p.mins >= tgt) return { ymd: p.ymd, pending: false };
   let ymd = p.ymd;
-  for (let i = 0; i < 8; i++) {
+  for (let i = 0; i < 12; i++) {
     ymd = rptShiftYmd(ymd, -1);
-    if (rptDow(ymd) >= 1 && rptDow(ymd) <= 5) break;
+    if (rptDow(ymd) >= 1 && rptDow(ymd) <= 5 && !isKrHolYmd(ymd)) break;
   }
   return { ymd, pending: true };
 }
@@ -10453,6 +10499,124 @@ async function companyBundle(mkt, rawCode) {
   return { status: 200, body: out };
 }
 
+/* ══ v1.10.17 · site 4.12.69 — 🏛️ 연준 금리 확률 (GET /fedwatch) — 0원 · Edge Cache 5분 · KV 쓰기 0
+   · 원천: CME 30일 연방기금선물(ZQ) 월물 시세(Yahoo query1 — 워커가 이미 쓰는 기존 패턴) +
+     FRED EFFR/DFEDTARU CSV(키 없음) + 연준 공식 FOMC 일정(calendar.json tag FED 와 동일 · 10월 전략회의 제외).
+   · 계산: ZQ 가격 = 100 − 그 달 하루평균 EFFR(기대). 회의가 끼지 않은 다음 달(clean) 계약이 있으면
+     그 달 내재 EFFR 이 곧 '회의 직후 EFFR'. 회의가 다음 달에도 있으면 회의월 계약을 일수로 un-blend:
+       post = (월 일수 × 내재EFFR(회의월) − 결정일자 × pre) ÷ (월 일수 − 결정일자)
+     이동 bp = (post − pre) × 100 · 확률 = min(1, |이동| ÷ 0.25) → 인상/동결/인하 3분류.
+   · CME FedWatch 수치를 가져다 쓰지 않는다 — 우리가 계산한 시장 내재확률(±수%p 오차 가능)을 note 에 명시.
+   · FRED 가 응답하지 않으면 마지막 확인값(목표범위 4.00~4.25% · EFFR 4.14%)으로 폴백하고 basis.source 에 표기(가짜 확률은 만들지 않는다) */
+const FEDWATCH_MEETINGS = [
+  { meeting: '2027-01-27', kst: '2027-01-28T04:00:00+09:00' },
+  { meeting: '2027-03-17', kst: '2027-03-18T03:00:00+09:00' },
+  { meeting: '2027-04-28', kst: '2027-04-29T03:00:00+09:00' },
+  { meeting: '2027-06-09', kst: '2027-06-10T03:00:00+09:00' },
+  { meeting: '2027-07-28', kst: '2027-07-29T03:00:00+09:00' },
+  { meeting: '2027-09-15', kst: '2027-09-16T03:00:00+09:00' },
+  { meeting: '2027-11-17', kst: '2027-11-18T03:00:00+09:00' },
+];
+const ZQ_MONTH = ['F', 'G', 'H', 'J', 'K', 'M', 'N', 'Q', 'U', 'V', 'X', 'Z'];
+function zqSym(y, m) { return 'ZQ' + ZQ_MONTH[m - 1] + String(y).slice(-2) + '.CBT'; }
+function fedDaysInMonth(y, m) { return new Date(Date.UTC(y, m, 0)).getUTCDate(); }
+async function fedYahooZQ(sym) {
+  const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 9000);
+  try {
+    const r = await fetch('https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(sym) + '?interval=1d&range=5d', {
+      signal: ctl.signal, headers: { 'user-agent': COMPANY_UA, accept: 'application/json' },
+    });
+    if (!r.ok) return null;
+    const j = await r.json();
+    const m = j && j.chart && j.chart.result && j.chart.result[0] && j.chart.result[0].meta;
+    const p = num(m && m.regularMarketPrice);
+    if (!(p > 0)) return null;
+    return { sym, price: Math.round(p * 1000) / 1000, rate: Math.round((100 - p) * 1000) / 1000, t: num(m && m.regularMarketTime) * 1000 || 0 };
+  } catch (_) { return null; } finally { clearTimeout(timer); }
+}
+async function fedFredCsv(id) {
+  const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 9000);
+  try {
+    const r = await fetch('https://fred.stlouisfed.org/graph/fredgraph.csv?id=' + id + '&cosd=2026-11-15', {
+      signal: ctl.signal, headers: { 'user-agent': COMPANY_UA, accept: 'text/csv,*/*' },
+    });
+    if (!r.ok) return null;
+    const txt = await r.text();
+    const lines = txt.trim().split(/\r?\n/).filter(Boolean);
+    for (let i = lines.length - 1; i >= 1; i--) {
+      const parts = lines[i].split(',');
+      const v = num(parts[1]);
+      if (v > 0) return { v, d: parts[0] };
+    }
+    return null;
+  } catch (_) { return null; } finally { clearTimeout(timer); }
+}
+async function fedwatchCompute(env) {
+  const now = Date.now();
+  const [effrC, upperC] = await Promise.all([fedFredCsv('EFFR'), fedFredCsv('DFEDTARU')]);
+  const effr = (effrC && effrC.v > 0) ? effrC.v : 4.14;
+  const upper = (upperC && upperC.v > 0) ? upperC.v : 4.25;
+  const lower = Math.round((upper - 0.25) * 100) / 100;
+  const basisSrc = (effrC && upperC) ? 'FRED EFFR/DFEDTARU' : '마지막 확인값(FRED 연결 실패)';
+  /* 필요한 ZQ 월물 — 회의월의 다음 달에 또 회의가 있으면 '회의월 un-blend', 없으면 '다음 달 clean' */
+  const plan = FEDWATCH_MEETINGS.map((mt) => {
+    const [y, m, d] = mt.meeting.split('-').map(Number);
+    const nm = m === 12 ? 1 : m + 1, ny = m === 12 ? y + 1 : y;
+    const nextHas = FEDWATCH_MEETINGS.some((x) => { const [yy, mm] = x.meeting.split('-').map(Number); return yy === ny && mm === nm; });
+    return Object.assign({}, mt, { y, m, d, clean: !nextHas, sym: nextHas ? zqSym(y, m) : zqSym(ny, nm), monthSym: zqSym(y, m), nextSym: zqSym(ny, nm) });
+  });
+  const syms = Array.from(new Set(plan.flatMap((x) => [x.sym, x.clean ? x.nextSym : x.monthSym])));
+  const got = await Promise.all(syms.map((s) => fedYahooZQ(s).catch(() => null)));
+  const zq = {};
+  got.forEach((x) => { if (x) zq[x.sym] = x; });
+  let pre = effr;
+  const meetings = [];
+  let lastQT = 0;
+  for (const x of plan) {
+    const c = zq[x.sym];
+    if (!c) { meetings.push({ meeting: x.meeting, kst: x.kst, prob: null, missing: true }); continue; }
+    const D = fedDaysInMonth(x.y, x.m);
+    let post;
+    if (x.clean) post = c.rate;
+    else {
+      const after = D - x.d;
+      if (!(after > 0)) { meetings.push({ meeting: x.meeting, kst: x.kst, prob: null, missing: true }); continue; }
+      post = (D * c.rate - x.d * pre) / after;
+    }
+    const diff = post - pre;
+    const bp = diff * 100;
+    let pr = Math.max(0, Math.min(1, Math.abs(diff) / 0.25));
+    if (Math.abs(bp) < 1.5) pr = 0;               /* 1.5bp 미만 잡음은 동결로 */
+    let hike = 0, cut = 0, hold = 0;
+    if (bp >= 1.5) { hike = Math.round(pr * 100); hold = 100 - hike; }
+    else if (bp <= -1.5) { cut = Math.round(pr * 100); hold = 100 - cut; }
+    else { hold = 100; }
+    const move = bp >= 1.5 ? 'hike' : bp <= -1.5 ? 'cut' : 'hold';
+    meetings.push({
+      meeting: x.meeting, kst: x.kst,
+      prob: { cut, hold, hike }, move, sizeBp: 25,
+      pricedFrom: x.clean ? 'clean' : 'un-blend', contract: x.sym.replace('.CBT', ''),
+      moveBp: Math.round(bp * 10) / 10, pre: Math.round(pre * 1000) / 1000, post: Math.round(post * 1000) / 1000,
+      contractPrice: c.price,
+    });
+    if (c.t > lastQT) lastQT = c.t;
+    pre = post;
+  }
+  const upcoming = meetings.filter((m) => m.prob && Date.parse(m.kst) > now);
+  const next = upcoming[0] || meetings.find((m) => m.prob) || null;
+  if (!next) {
+    return { ok: false, error: '연준 금리 선물(ZQ) 시세를 불러오지 못했어요', ts: now };
+  }
+  return {
+    ok: true, ts: now, asOf: new Date(now).toISOString(),
+    basis: { targetRange: [lower, upper], effr: Math.round(effr * 100) / 100, effrDate: effrC ? effrC.d : '', upperDate: upperC ? upperC.d : '', source: basisSrc },
+    next,
+    meetings,
+    quoteTime: lastQT || 0,
+    note: 'CME 30일 연방기금선물(ZQ) 가격으로 자체 계산한 시장 내재확률 · CME FedWatch 수치가 아님 · FOMC 일정 federalreserve.gov(공식 · 확정 전까지 예정) · 선물 시세 Yahoo 기준',
+  };
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -10474,11 +10638,28 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders() });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.10.16', site: '4.12.66', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.10.17', site: '4.12.69', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           kv: !!env.KIS_KV, d1: !!env.DB, ai: !!env.AI, aiModel: AI_OK_MODEL || '', aiPromptVer: AI_PROMPT_VER, gemini: geminiKeys(env).length, plazaAdmin: !!env.PLAZA_ADMIN_PIN,
-          feats: ['hangang', 'lotto', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'ranking/us', 'sectors/kr', 'sectors/us', 'sectors/stocks', 'heatmap/kr', 'heatmap/us', 'heatmap/quotes', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'translate', 'ai/chat', 'ai/search', 'weather/kr', 'share', 'report/daily', 'report/live', 'report/list', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'investing/calendar', 'investing/futures', 'investing/candles', 'kis/trend/market', 'kis/trend/stock', 'nxt/market', 'turnover/daily', 'krx/close', 'short/root', 'short/top', 'short/stock', 'supply/top', 'themes/kr', 'themes/kr/{no}', 'company/kr/{code}', 'company/us/{ticker}', 'paper/rank', 'lotto/log', 'lotto/hits'],
+          feats: ['hangang', 'lotto', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'ranking/us', 'sectors/kr', 'sectors/us', 'sectors/stocks', 'heatmap/kr', 'heatmap/us', 'heatmap/quotes', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'translate', 'ai/chat', 'ai/search', 'weather/kr', 'share', 'report/daily', 'report/live', 'report/list', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'investing/calendar', 'investing/futures', 'investing/candles', 'kis/trend/market', 'kis/trend/stock', 'nxt/market', 'turnover/daily', 'krx/close', 'short/root', 'short/top', 'short/stock', 'supply/top', 'themes/kr', 'themes/kr/{no}', 'company/kr/{code}', 'company/us/{ticker}', 'paper/rank', 'lotto/log', 'lotto/hits', 'fedwatch'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
           keyHint: String(env.KIS_APP_KEY || '').slice(-2), night: nightNow(), t: new Date().toISOString() });
+      }
+
+      if (p === '/fedwatch') {
+        /* v4.12.69 · 🏛️ 연준 금리 확률 — Edge Cache 5분 · KV 쓰기 0 */
+        let d = null;
+        try { d = await edgeGetJson('fedwatch_v1', 300 * 1000); } catch (_) { d = null; }
+        if (!d) {
+          try { d = await fedwatchCompute(env); } catch (_) { d = null; }
+          if (d && d.ok) { try { await edgePutJson('fedwatch_v1', d, 300); } catch (_) {} }
+        }
+        if (!d || !d.ok) {
+          const last = await edgeGetJsonAny('fedwatch_v1_last').catch(() => null);
+          if (last && last.ok) d = Object.assign({}, last, { stale: true });
+        }
+        if (!d) d = { ok: false, error: '연준 금리 확률 데이터를 불러오지 못했어요', ts: Date.now() };
+        if (d && d.ok) { try { await edgePutJson('fedwatch_v1_last', d, 86400); } catch (_) {} }
+        return jbody(d, 200, { 'cache-control': 'public, max-age=' + (d.ok ? 300 : 60) });
       }
 
       /* 국내선물 일괄 현재가 : /kis/futures?ids=kospi200,kosdaq150,... */

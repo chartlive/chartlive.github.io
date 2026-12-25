@@ -82,9 +82,9 @@ window.__ML_SVG = function (name, cls, size) {
 (function () {
   'use strict';
 
-  const VERSION = '4.12.68';   /* v4.12.67 · 360° 정장 루나 즉시 · ?codes= 데이터 절감 · P1/P2/EN 마감 */   /* v4.12.65 · 🔄 트레이딩룸 정장 루나 16방향 360° 턴테이블 아틀라스(4×4·22.5°·로더 0·번들 0) + 홈 지수 카드 정리(원/달러 기준 박스 제거 · 지연 배지 ≥10분) + 시가총액 조 콤마 */   /* v4.12.62 · 미국 지수선물 차트까지 Ostium 봉으로 통일 · 인베스팅 혼기 제거 · 상세 제목 잘림·설명 고아줄 교정 · 기업·재무 '불러오는 중' 표시 */
+  const VERSION = '4.12.69';   /* v4.12.69 · 고정 산타 루나 영상 누끼 · 휴장일 랭킹 라벨 */   /* v4.12.67 · 360° 정장 루나 즉시 · ?codes= 데이터 절감 · P1/P2/EN 마감 */   /* v4.12.65 · 🔄 트레이딩룸 정장 루나 16방향 360° 턴테이블 아틀라스(4×4·22.5°·로더 0·번들 0) + 홈 지수 카드 정리(원/달러 기준 박스 제거 · 지연 배지 ≥10분) + 시가총액 조 콤마 */   /* v4.12.62 · 미국 지수선물 차트까지 Ostium 봉으로 통일 · 인베스팅 혼기 제거 · 상세 제목 잘림·설명 고아줄 교정 · 기업·재무 '불러오는 중' 표시 */
   /* v4.12.42b · 에셋(루나·레오 영상/포스터 등) URL 캐시버스팅 — 키잉 수정본을 Cloudflare 4시간 캐시 밖으로 */
-  const ASSET_V = '4.12.68';
+  const ASSET_V = '4.12.69';
   const ICO = (n, c, s) => window.__ML_SVG(n, c, s);
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
@@ -257,7 +257,7 @@ window.__ML_SVG = function (name, cls, size) {
     refreshFail: ['불러오지 못했어요', 'Could not refresh', '刷新失败', '更新できませんでした'],
 
     /* 🔥 랭킹 */
-    rkTitle: ['오늘의 급등·급락·거래대금 TOP 10', "Today's top movers & turnover TOP 10", '今日涨幅·跌幅·成交额 TOP 10', '本日の上昇・下落・売買代金 TOP 10'],
+    rkTitle: ['급등·급락·거래대금 TOP 10', "Top movers & turnover TOP 10", '涨幅·跌幅·成交额 TOP 10', '上昇・下落・売買代金 TOP 10'],   /* v4.12.69 · 휴장일에 어색한 '오늘의' 제거 */
     rkUp: ['급등', 'Gainers', '涨幅', '上昇率'],
     rkValue: ['거래대금', 'Turnover', '成交额', '売買代金'],
     /* v4.12.25 · 🔥 국장 | 미장 전환 탭 · 미장 하락·시간외·원화 환산 */
@@ -1954,11 +1954,20 @@ window.__ML_SVG = function (name, cls, size) {
     if (!items.length) throw new Error('랭킹 없음');
     return { items, src: 'naver', type: 'value', approx: true, prevDay: false, prevDate: '', note: '' };
   }
+  /* v4.12.69 · KRX 휴장일 (앱 app.js KR_HOLIDAYS 와 동기) — 휴장일엔 '실시간'·'장전' 문구를 쓰지 않는다 */
+  var KR_HOLS_W = { '2026-12-25': 1, '2026-12-31': 1, '2027-01-01': 1 };
+  function krHolTodayW() {
+    try {
+      var x = new Date(Date.now() + 9 * 3600 * 1000);
+      var ymd = x.getUTCFullYear() + '-' + String(x.getUTCMonth() + 1).padStart(2, '0') + '-' + String(x.getUTCDate()).padStart(2, '0');
+      return !!KR_HOLS_W[ymd];
+    } catch (_) { return false; }
+  }
   /* v4.12.3 · 평일 09:00 전(장전)인지 — 빈 급등 랭킹 안내에 쓴다 */
   function isPreMarketKst(t) {
     const d = kst(t || Date.now());
     const dow = d.getUTCDay(), m = d.getUTCHours() * 60 + d.getUTCMinutes();
-    return dow >= 1 && dow <= 5 && m < 540;
+    return dow >= 1 && dow <= 5 && m < 540 && !krHolTodayW();
   }
   /* v4.8.26 · 100위 모달 — 워커 /ranking/kr?limit=100 (전체/코스피/코스닥 × 급등률/거래대금) */
   async function rankingList(type, market) {
@@ -4147,7 +4156,7 @@ window.__ML_SVG = function (name, cls, size) {
       try {
         const x = new Date(Date.now() + 9 * 3600 * 1000);
         const dow = x.getUTCDay(), m = x.getUTCHours() * 60 + x.getUTCMinutes();
-        return dow >= 1 && dow <= 5 && m >= 540 && m < 930;   /* 09:00~15:30 KST */
+        return dow >= 1 && dow <= 5 && m >= 540 && m < 930 && !krHolTodayW();   /* 09:00~15:30 KST · 휴장일 제외 */
       } catch (_) { return true; }
     }
     function rkSubTxt(d) {
@@ -6802,11 +6811,12 @@ window.__ML_SVG = function (name, cls, size) {
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.12.68';
+  const NOTICE_LATEST = '4.12.69';
   const NOTICE_LS = 'ml.noticeReadVer';
   /* v4.12.23 · 📢 공지사항 대정비(사용자 요청) — 사소한 수정·개발 용어는 다 빼고,
      일반 이용자가 체감하는 굵직한 소식 5건만 짧고 쉽게 4개국어 [한국어, English, 中文, 日本語] */
   const NOTICES = [
+    {"ver": "v4.12.69", "date": "2026.12.25", "t": ["🎄 시세 표시 버그 수정(선물 야간 마감·해외가 등락 기준·테더) · 🏛️ 연준 금리 확률 · 🎅 트레이딩룸 산타 루나가 제자리에 · 24시간 해외가 6카드", "🎄 Fixed quote display bugs (futures night close, overseas basis, USDT) · 🏛️ Fed rate odds · 🎅 Santa Luna stands in place in the trading room · 24H board in 6 cards", "🎄 修复行情显示问题（夜盘收盘价·海外价基准·USDT）· 🏛️ 美联储利率概率 · 🎅 交易室圣诞Luna固定伫立 · 24小时海外价6卡片", "🎄 相場表示の不具合を修正（先物ナイト終値・海外価格の基準・USDT）· 🏛️ FRB金利確率 · 🎅 取引室のサンタLunaがその場に立つ切抜き動画 · 24時間海外価格6カード"]},
     {"ver": "v4.12.68", "date": "2026.12.25", "t": ["🚨 스크롤하면 화면이 쪼그라들던 버그 수정 · 국장/미장/24시간 해외가 3칩 상태바 · 목록 초심플 · 휴장 중 주문은 장 열리면 체결", "🚨 Fixed the page shrinking when scrolled · 3-chip status bar (KR / US / 24H Global) · cleaner lists · holiday stock orders fill at next open", "🚨 修复滚动后画面变窄的问题 · 韩股/美股/24小时海外价三标签状态栏 · 列表更清爽 · 休市时订单开盘成交", "🚨 スクロールで画面が縮む不具合を修正 · 韓国/米国/24時間海外価格の3チップ状態バー · リストをすっきり · 休場中の注文は開場時に約定"]},
     {"ver": "v4.12.67", "date": "2026.12.25", "t": ["🧍‍♀️ 트레이딩룸 360° 실사 루나 즉시 적용 · 데이터 사용량 대폭 절감 · 지수 휴장 표기·차트·목록 정리", "🧍‍♀️ Trading-room Luna 360° live now · much less mobile data · cleaner holiday labels, charts and lists", "🧍‍♀️ 交易室露娜360°实拍立即可用 · 手机流量大幅减少 · 休市标注·图表·列表整理", "🧍‍♀️ トレーディングルームのルナ360°実写を即適用 · 通信量を大幅削減 · 休場表記・チャート・リスト整理"], "it": [["트레이딩룸의 루나가 이제 정장 모습으로 카메라를 도는 어느 각도에서도 16방향 360° 실사로 자연스럽게 보여요. 실시간 시세는 지금 보고 있는 화면의 종목만 받아 오도록 바꿔 모바일 데이터 사용이 크게 줄었어요(같은 화면 기준 약 92% 절감). 미국 지수선물은 '실시간 · 선물추종'처럼 쉬운 말로 바꿨고, 휴장일·장마감 뒤 멈춘 해외 지수의 시세에 '장중'이라고 잘못 뜨던 표기를 '휴장·마감'으로 바로잡았어요. 주식 탭 제목·코인 청산맵·홈 빈 열·설정의 데이터 출처 안내도 최신 구조에 맞게 다듬었어요."], ["Luna in the trading room now shows her suit with a smooth 16-direction 360° live look from every camera angle. Live quotes now load only the symbols on the screen you are watching, which cuts mobile data use sharply (about 92% less on the same screen). US index futures are labeled in plain words ('live · futures-tracking'), and overseas indices that stopped on a holiday or after the close no longer say 'open' — they now say 'closed'. The stock tab title, coin liquidation map, empty Home column and the data-sources list in Settings were tidied up too."], ["交易室的露娜现在以正装造型，从任何镜头角度都能看到16方向360°实拍效果。实时行情改为只接收当前画面上的股票，手机流量大幅减少（同一画面约省92%）。美股指数期货改用通俗说法“实时·期货追踪”，休市或收盘后停止更新的海外指数不再误标“交易中”，改为“休市·收盘”。股票标签标题、币种爆仓图、首页空列以及设置中的数据来源说明也按最新结构整理好了。"], ["トレーディングルームのルナがスーツ姿で、カメラを回すどの角度からも16方向360°の実写で自然に見えます。リアルタイム相場は今見ている画面の銘柄だけを受け取るようになり、モバイル通信量が大きく減りました（同じ画面で約92%削減）。米国指数先物は「リアルタイム・先物追従」のような分かりやすい言葉に変え、休場日や取引終了後に止まった海外指数が「取引中」と誤って出ていたのを「休場・終了」に直しました。株式タブの見出し・コインの清算マップ・ホームの空いた列・設定のデータ出典案内も最新の構成に合わせて整えました。"]]},
     {"ver": "v4.12.66", "date": "2026.12.25", "t": ["🔔 알림·속보·코인 가격·뒤로가기 4건 수정 + 🔥 시황 리포트 2.0 + UI 다듬기", "🔔 Fixed 4 phone bugs (notifications, breaking news, crypto-startup, Back button) + 🔥 Report 2.0 + UI polish", "🔔 修复4个手机问题（通知·快讯·加密货币启动·返回键）+ 🔥 行情报告2.0 + 界面优化", "🔔 スマホ不具合4件を修正（通知・速報・暗号資産の起動・戻るボタン）+ 🔥 相場レポート2.0 + UI調整"], "it": [["상단 종(🔔) 알림에는 이제 '공지사항 + 속보'만 보여요. 패치노트는 설정의 공지사항·패치노트 메뉴에서 그대로 볼 수 있어요. 속보 알림을 눌러 들어간 목록에서 속보 기사를 바로 눌러 열 수 있게 고쳤고, 암호화폐 원화 가격이 처음 열 때 멈춰 보이던 문제(첫 화면 즉시 반영), 캡처한 뒤 뒤로가기를 누르면 앱이 한 번에 꺼지던 문제를 고쳤어요. 시황 리포트는 VIX·공포탐욕지수, 인기 테마 TOP 3, 공매도 상위, DRAM 고점 대비, 다가올 일정과 휴장 안내를 좌우대칭 카드로 한눈에 보이게 새로 정리했어요. 미국 주식 AI 분석 공유 카드도 내용이 비지 않게 채웠어요."], ["The bell (🔔) notifications now show only notices and breaking news; patch notes stay in Settings. Fixed: tapping a breaking-news item now opens the article; KRW crypto prices update right away on first open; pressing Back after a capture no longer closes the app. The market report now shows VIX and Fear & Greed, top 3 themes, top short-selling stocks, DRAM vs its high, upcoming events and holiday closures in a balanced two-column layout. US stock AI share cards are filled out too."], ["顶部铃铛(🔔)通知现在只显示公告和快讯，更新日志仍在设置的公告·更新日志菜单中。修复了：快讯提醒里点击快讯可正常打开文章；首次打开时加密货币韩元价格立即更新；截图后按返回键不再直接关闭应用。行情报告改为左右对称卡片，一屏看清 VIX·恐慌贪婪指数、热门主题 TOP 3、卖空前列、DRAM 距高点、 upcoming 日程与休市。美股 AI 分析分享卡也补齐了内容。"], ["上部の鐘(🔔)通知は「お知らせ＋速報」だけになりました。パッチノートは設定内にそのまま。速報通知から入った速報記事が押して開くようになり、暗号資産のウォン価格が最初に開いたとき止まって見える問題、キャプチャ後に戻るを押すとアプリが一気に閉じる問題を修正しました。相場レポートはVIX·恐怖貪欲指数、人気テーマTOP3、空売り上位、DRAMの高値比、今後の日程と休場案内を左右対称のカードで一覧できるようにしました。米国株のAI分析共有カードも充実させました。"]]},
@@ -15157,12 +15167,12 @@ window.__ML_SVG = function (name, cls, size) {
     santa: { idle: 'assets/luna-tr-santa.webp', wave: 'assets/luna-tr-santa-wave.webp', w: 280, h: 660, planeH: 2.830, footGap: 7 / 660 },
     suit:  { idle: 'assets/luna-tr-suit.webp',  wave: '',                                     w: 420, h: 1050, planeH: 2.677, footGap: 22 / 1050 },
   };
-  function lunaOutfitKind() {          /* KST 기준 · 12/1~12/24 산타, 12/25부터 정장(16방향 360° 턴테이블). 수동 override: localStorage ml.v480.lunaOutfit = 'santa'|'suit' */
+  function lunaOutfitKind() {          /* KST 기준 · 12/1~12/25 산타(고정 영상 누끼), 12/26부터 정장(16방향 360° 턴테이블). 수동 override: localStorage ml.v480.lunaOutfit = 'santa'|'suit' */
     try { const v = store('lunaOutfit'); if (v === 'santa' || v === 'suit') return v; } catch (_) {}
     const d = kst();
     const md = (d.getUTCMonth() + 1) * 100 + d.getUTCDate();
-    /* v4.12.67 · 크리스마스 당일(12/25)부터 즉시 정장 — 종이인간(평면 산타 컷아웃) 해소 */
-    return (md >= 1201 && md <= 1224) ? 'santa' : 'suit';
+    /* v4.12.69 · 사용자 — 12/25 성탄절까지 고정 산타 루나(영상 누끼) 유지 */
+    return (md >= 1201 && md <= 1225) ? 'santa' : 'suit';
   }
   function lunaSetOutfit(rig, kind) {
     if (!rig) return;
@@ -15217,25 +15227,69 @@ window.__ML_SVG = function (name, cls, size) {
     });
 
     let outfit = 'santa', waveOn = false;
-    function curTexKey() { return outfit === 'suit' ? 'suit' : (waveOn ? 'santa-wave' : 'santa'); }
+    /* ═══ v4.12.69 · 🎅 고정 산타 루나 — 기존 산타 영상(luna-seamless.mp4)을 인물 누끼로 뽑은 SBS(컬러|알파) 영상
+       · <video> + 2D 캔버스 알파 합성 → CanvasTexture → PlaneGeometry(제자리 고정 빌보드)
+       · 영상 생성 크래딪 0 · 박스·시안 링·블루 글로우 없음 · 발밑 그림자만 · 로드 실패 시 WebP 스프라이트로 자동 폴백 */
+    const VID = { src: 'assets/luna-tr-santa-cutout.mp4', poster: 'assets/luna-tr-santa-cutout-poster.webp', w: 480, h: 854, planeH: 2.80, footGap: 6 / 854 };
+    const vidWrap = { on: false };
+    let vidEl = null, vidTex = null, vidMesh = null, vidTries = 0;
+    try {
+      vidEl = document.createElement('video');
+      vidEl.muted = true; vidEl.loop = true; vidEl.playsInline = true; vidEl.autoplay = true;
+      vidEl.setAttribute('muted', ''); vidEl.setAttribute('playsinline', ''); vidEl.setAttribute('webkit-playsinline', '');
+      vidEl.preload = 'auto'; vidEl.poster = VID.poster + '?v=' + ASSET_V;
+      vidEl.src = VID.src + '?v=' + ASSET_V;
+      /* v4.12.69 · SBS(960×854) 영상 → ShaderMaterial 로 GPU 에서 알파 추출: uv.x<0.5 = 컬러 · 0.5+uv.x/2 = 회색 알파 */
+      vidTex = new THREE.VideoTexture(vidEl);
+      try { if (THREE.SRGBColorSpace) vidTex.colorSpace = THREE.NoColorSpace; } catch (_) {}
+      vidTex.minFilter = THREE.LinearFilter; vidTex.magFilter = THREE.LinearFilter; vidTex.generateMipmaps = false;
+      vidTex.wrapS = vidTex.wrapT = THREE.ClampToEdgeWrapping;
+      const vmat = new THREE.ShaderMaterial({
+        uniforms: { map: { value: vidTex }, uOpacity: { value: 1 } },
+        vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+        fragmentShader: 'uniform sampler2D map; uniform float uOpacity; varying vec2 vUv; void main(){ vec3 c = texture2D(map, vec2(vUv.x * 0.5, vUv.y)).rgb; float a = texture2D(map, vec2(0.5 + vUv.x * 0.5, vUv.y)).r; if (a < 0.04) discard; gl_FragColor = vec4(c, a * uOpacity); }',
+        transparent: true, depthWrite: false, side: THREE.DoubleSide,
+      });
+      const vgeo = new THREE.PlaneGeometry(VID.planeH * (VID.w / VID.h), VID.planeH);
+      vidMesh = new THREE.Mesh(vgeo, vmat);
+      vidMesh.position.set(0, VID.planeH / 2 - VID.footGap * VID.planeH, 0);
+      vidMesh.renderOrder = 6; vidMesh.visible = false;
+      tilt.add(vidMesh);
+      mats.video = vmat; meshes.video = vidMesh;
+      vidEl.addEventListener('loadeddata', () => { try { vidEl.play().catch(() => {}); } catch (_) {} });
+      vidEl.addEventListener('error', () => { vidWrap.on = false; paintSprite(); });
+      try { vidEl.play().catch(() => {}); } catch (_) {}
+    } catch (_) { vidEl = null; }
+    function useVid() { return outfit !== 'suit' && !!vidMesh && vidWrap.on; }
+    function curTexKey() { if (useVid()) return 'video'; return outfit === 'suit' ? 'suit' : (waveOn ? 'santa-wave' : 'santa'); }
     function paintSprite() {
       const on = curTexKey();
       Object.keys(meshes).forEach((k) => { try { meshes[k].visible = k === on; } catch (_) {} });
     }
+    function tickVideo() {
+      if (!vidEl || outfit === 'suit') return;
+      if (vidEl.readyState < 2) return;
+      const vw = vidEl.videoWidth || 0, vh = vidEl.videoHeight || 0;
+      if (!(vw >= VID.w * 2 - 2 && vh >= VID.h - 2)) return;   /* SBS(960×854) 영상 확인 — 아니면 폴백 */
+      if (!vidWrap.on) { vidWrap.on = true; paintSprite(); }
+      if (vidEl.paused && vidTries < 4 && !RM) { vidTries++; try { vidEl.play().catch(() => {}); } catch (_) {} }
+      try { if (vidTex) vidTex.needsUpdate = true; } catch (_) {}
+    }
 
-    /* ── 발밑 접촉 그림자(원형 소프트) · 시안 링 (주인공 골드 링과 구분) ── */
+    /* ── 발밑 접촉 그림자(원형 소프트) — v4.12.69 · 산타 고정 모드에서는 시안 링·블루 글로우를 끈다 ── */
     const shadowTex = sp3Tex(THREE, 64, 64, (x) => {
       const gr = x.createRadialGradient(32, 32, 2, 32, 32, 32);
       gr.addColorStop(0, 'rgba(0,0,0,.62)'); gr.addColorStop(0.55, 'rgba(0,0,0,.32)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
       x.fillStyle = gr; x.fillRect(0, 0, 64, 64);
     });
-    const shadowMat = new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: 0.82, depthWrite: false });
-    const shadow = new THREE.Mesh(new THREE.PlaneGeometry(0.78, 0.5), shadowMat);
+    const shadowMat = new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: 0.86, depthWrite: false });
+    const shadow = new THREE.Mesh(new THREE.PlaneGeometry(0.82, 0.5), shadowMat);
     shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.016; shadow.renderOrder = 2; g.add(shadow);
     const ringMat = new THREE.MeshBasicMaterial({ color: 0x6fe8ff, transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false });
     ringMat.fog = false; try { ringMat.toneMapped = false; } catch (_) {}
     const ring = new THREE.Mesh(new THREE.RingGeometry(0.34, 0.405, 36), ringMat);
     ring.rotation.x = -Math.PI / 2; ring.position.y = 0.021; ring.renderOrder = 2; g.add(ring);
+    ring.visible = false;          /* v4.12.69 · 시안 링(홀로그램 느낌) 제거 — 발밑 그림자만 */
 
     /* ── 동전 (롱·숏 던지기 연출) ── */
     const coinG = new THREE.Group(); coinG.visible = false; lift.add(coinG);
@@ -15280,6 +15334,7 @@ window.__ML_SVG = function (name, cls, size) {
       } catch (_) {}
       try { shadow.geometry.dispose(); shadowMat.dispose(); shadowTex.dispose(); } catch (_) {}
       try { ring.geometry.dispose(); ringMat.dispose(); } catch (_) {}
+      try { if (vidTex) vidTex.dispose(); if (vidMesh) vidMesh.geometry.dispose(); if (mats.video) mats.video.dispose(); if (vidEl) { vidEl.pause(); vidEl.removeAttribute('src'); vidEl.load(); } } catch (_) {}
       try { coinFaceTex.dispose(); coinFace.dispose(); coinSide.dispose(); coinGlowMat.dispose(); } catch (_) {}
       try { heartTex.dispose(); hearts.forEach((s) => { try { s.material.dispose(); } catch (_) {} }); } catch (_) {}
     }
@@ -15289,7 +15344,8 @@ window.__ML_SVG = function (name, cls, size) {
       g, lift, tilt, shadow, ring, meshes, texs, mats, outfit: 'santa', waveOn: false, isMe: false, sex: 'female',
       coinG, coinSpin, coinMesh, coinGlowMat, hearts, disposeLunaChar,
       playVideo() {},
-      videoInfo() { return { has: false, reducedMotion: RM, useVideoTex: false, assist: 'luna', vids: 0, source: 'sprite', billboard: true, tex: curTexKey() }; },
+      videoInfo() { return { has: useVid(), reducedMotion: RM, useVideoTex: useVid(), assist: 'luna', vids: useVid() ? 1 : 0, source: useVid() ? 'video-cutout' : 'sprite', billboard: true, tex: curTexKey(), src: VID.src, ready: !!(vidEl && vidEl.readyState >= 2), paused: !!(vidEl && vidEl.paused), t: vidEl ? Math.round((vidEl.currentTime || 0) * 100) / 100 : 0 }; },
+      tickVideo,
       setOutfit(kind) { outfit = kind === 'suit' ? 'suit' : 'santa'; rig.outfit = outfit; if (outfit === 'suit') waveOn = false; paintSprite(); return outfit; },
       setWave(v) { const nw = !!v; if (nw === waveOn) return waveOn; waveOn = nw; paintSprite(); return waveOn; },
       spriteInfo() {
@@ -16196,7 +16252,9 @@ window.__ML_SVG = function (name, cls, size) {
        · luna_routine.js (window.ML_LUNA_ROUTINE) 가 상태머신·걷기·포즈 크로스페이드·대사 말풍선을 구동
        · 산타 기간(12/25까지)에만 구동 · 12/26~ 정장(수트) 전환 시 자동 양보(onSuspend → 기존 정장 스프라이트·홈 복귀)
        · 좌표 실측: 침대 (-6.25,-1.35) y=0.90 평평히 · 소파 (6.17,3.62) 쿠션 0.535 · 데스크 (1.55,5.15) · 창가 (-3.0,-7.55) */
-    const lunaRT = (window.ML_LUNA_ROUTINE ? window.ML_LUNA_ROUTINE.create({
+    /* v4.12.69 · 사용자 — 생활 루틴/무작위 산책/16방향 턴테이블을 잠시 멈추고, 고정 산타 루나(영상 누끼)가 제자리에 서 있는다 */
+    const lunaPinned = true;
+    const lunaRT = lunaPinned ? null : (window.ML_LUNA_ROUTINE ? window.ML_LUNA_ROUTINE.create({
       THREE: THREE, scene: scene, luna: luna, S: S, camera: camera,
       findPath: tr3FindPath, blocked: tr3Blocked, assetV: ASSET_V, reducedMotion: lunaRM,
       outfit: lunaOutfitKind,
@@ -16222,7 +16280,7 @@ window.__ML_SVG = function (name, cls, size) {
       /* 1·2) v4.12.60 · 생활 루틴이 구동하면(산타 기간) 걷기·체류·말풍선은 루틴이 맡는다.
                 정장(수트) 기간에는 lunaRT 가 false → 예전 무작위 산책(LUNA_SPOTS) 그대로. */
       const rtOn = !!(lunaRT && lunaRT.update(t, dt));
-      if (!rtOn) {
+      if (!rtOn && !lunaPinned) {
       /* 1) 보행 목표 결정: 행동 중·플레이어 근접·시트 열림·정지 시 멈춤 */
       if (L.path && L.path.length) {
         if (inAct || L.open || distP < 0.9 || S.outside) { L.path = null; L.moving = false; }
@@ -16270,6 +16328,8 @@ window.__ML_SVG = function (name, cls, size) {
       lunaCur.y += ((y + (talk ? Math.abs(Math.sin(t * 11)) * 0.012 : 0)) - lunaCur.y) * Math.min(1, (dt || 0.016) * 12);
       luna.g.position.set(L.x, 0, L.z);
       luna.turn16(L, camera, lunaCur.yaw, spin);          /* v4.12.65 · 16방향 아틀라스: 회전 + UV 오프셋 한 번에 (정장) / 산타는 기존 빌보드 그대로 */
+      try { if (luna.tickVideo) luna.tickVideo(); } catch (_) {}   /* v4.12.69 · 🎅 고정 산타 영상 누끼 — 매 프레임 알파 합성 */
+      if (luna.ring) luna.ring.visible = false;           /* v4.12.69 · 시안 링 숨김 */
       luna.lift.position.y = lunaCur.y;
       luna.tilt.rotation.z = lunaCur.sway;
       const br = 1 + Math.sin(t * 1.7) * 0.007;            /* 고정 자세에서도 미세한 호흡 */
@@ -30273,7 +30333,7 @@ window.__ML_SVG = function (name, cls, size) {
   };
   function wxChipEls() {
     const chip = document.getElementById('wxChip');
-    return chip ? { chip: chip, e: chip.querySelector('.wx-e'), t: chip.querySelector('.wx-t') } : null;
+    return chip ? { chip: chip, e: chip.querySelector('.wx-e'), c: chip.querySelector('.wx-c'), t: chip.querySelector('.wx-t') } : null;
   }
   function wxPaintChip(fade) {
     const el = wxChipEls();
@@ -30281,7 +30341,8 @@ window.__ML_SVG = function (name, cls, size) {
     const c = WX.cities[WX.idx % WX.cities.length];
     const apply = () => {
       el.e.textContent = c.emoji || '🌤️';
-      /* v4.12.68 · 시안 B 컴팩트 — 칩에는 온도만(3°), 도시 이름은 aria-label·title 에 */
+      /* v4.12.69 · 사용자 — 샀던 귀여운 날씨 칩 복원: 이모지 + 도시명(넓은 화면) + 온도 */
+      if (el.c) el.c.textContent = c.name || '';
       el.t.textContent = (c.temp === null || c.temp === undefined ? '–' : c.temp + '°');
       { const sep = document.getElementById('sbWxSep'); if (sep) sep.hidden = false; }
       /* v4.12.54 · 도시 로테이션 안내 — 칩이 몇 초마다 도시를 바꿔 보여준다는 걸 툴팁으로 알려준다 */
@@ -30432,7 +30493,7 @@ window.__ML_SVG = function (name, cls, size) {
     const el = hgChipEls();
     if (!el) return;
     const g = HG.data, ok = !!(g && isNum(g.temp) && g.temp > 0);
-    /* v4.12.68 · 시안 B 컴팩트 — 온도만(6.5°) · '한강' 은 title·aria-label 에 */
+    /* v4.12.69 · 사용자 — 샀던 한강 칩 복원: 🌊 + (넓은 화면) 한강 + 6.5°C */
     el.t.textContent = ok ? fmt(g.temp, 1) + '°' : '–';
     { const sep = document.getElementById('sbWxSep'); if (sep) sep.hidden = false; }
     el.chip.setAttribute('aria-label', ok ? ('한강 수온 ' + fmt(g.temp, 1) + '도 · ' + (g.station || '') + ' ' + (g.time || '') + ' 기준 · 상세 보기') : '한강 수온 상세 보기 (결측)');

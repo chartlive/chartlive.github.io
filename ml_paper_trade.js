@@ -4108,7 +4108,24 @@
   function krMarketClosedNow() {
     var d = kstDate(Date.now()), day = d.getUTCDay(), mins = d.getUTCHours() * 60 + d.getUTCMinutes();
     if (day === 0 || day === 6) return true;
+    if (KR_HOL[kstYmd(Date.now())]) return true;   /* v4.12.69 · KRX 휴장일 */
     return mins < 8 * 60 || mins >= 15 * 60 + 45;
+  }
+  /* v4.12.69 · 휴장·마감 상태 배지 — `● LIVE · 네이버` 대신 `휴장 · 12/24 종가` */
+  function krLastSessMMDD() {
+    var t = Date.now() + 9 * 3600e3;   /* KST 날짜를 UTC 날짜로 쓰기 위해 +9h */
+    for (var i = 0; i < 14; i++) {
+      t -= 24 * 3600e3;
+      var d = new Date(t), wd = d.getUTCDay();
+      var ymd = d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate());
+      if (wd !== 0 && wd !== 6 && !KR_HOL[ymd]) return pad2(d.getUTCMonth() + 1) + '/' + pad2(d.getUTCDate());
+    }
+    return '';
+  }
+  function krClosedBadgeTxt() {
+    var d = kstDate(Date.now()), wd = d.getUTCDay();
+    var hol = wd === 0 || wd === 6 || !!KR_HOL[kstYmd(Date.now())];
+    return (hol ? '휴장' : '마감') + ' · ' + krLastSessMMDD() + ' 종가';
   }
   /* v1.5.1 · 아주 얇은 1줄 상태 칩 — 중앙 오버레이 대신 차트 위 상태 줄 왼쪽에만 표시
      · 장 마감 시간대에 캔들 갱신이 잠시 안 되면 '장 마감 · 마지막 체결 기준'으로 명확하게 */
@@ -4144,6 +4161,7 @@
         else { txt = '📡 재연결 중…'; cls += ' warn'; }
       }
       else if (sv && sv.err && !sv.candles.length) { txt = sClosed ? '장 마감 · 마지막 체결 기준' : '📡 재연결 중…'; cls += sClosed ? ' off' : ' warn'; }
+      else if (sClosed) { txt = krClosedBadgeTxt(); cls += ' off'; }   /* v4.12.69 · 휴장·마감 시 `● LIVE · 네이버` 금지 */
       else if (sv && sv.src) { txt = 'LIVE · ' + (sv.src.indexOf('Yahoo') >= 0 ? 'Yahoo' : sv.src.indexOf('네이버') >= 0 ? '네이버' : '실시간'); }
       else { txt = '대기'; cls += ' off'; }
       els.stockLive.className = cls; if (b) b.textContent = txt;

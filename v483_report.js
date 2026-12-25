@@ -9,7 +9,7 @@
    ══════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '4.12.59';   /* v4.12.59 · 소라 P1-2 — 수급 확정/잠정·값을 홈 카드와 같은 단일 기준(mlFlowSnap)으로 통일 */
+  var VERSION = '4.12.69';   /* v4.12.69 · 휴장일 리포트 배지·대상 라인 (국장 휴장 · 12.24 종가 기준) */
   /* v4.12.45 · 공유 카드 하단 검색 유도 한 줄 — 구글·다음에서 "마켓라이브" 검색 */
   var CAP_SEARCH = '🔍 구글·다음에서 "마켓라이브" 검색';
   var ICO = function (n, c, s) { return window.__ML_SVG ? window.__ML_SVG(n, c, s) : ''; };
@@ -154,8 +154,27 @@
   function pubFull(rep) { var p = pubKst(rep && rep.generatedAt); return p ? ('발행 ' + p.y + '.' + p.md + ' ' + p.hm + ' KST') : ''; }
   function pubShort(rep) { var p = pubKst(rep && rep.generatedAt); return p ? ('발행 ' + p.md + ' ' + p.hm) : ''; }
   /* v4.12.22b · 대상 거래일·세션 — 발행 일시와 분리해 '어느 장을 기준한 리포트인지' 명시 */
+  /* v4.12.69 · KRX 휴장일 — 휴장일에 발행된 국장 리포트는 '국장 장전' 대신 '휴장 · 직전 거래일 종가 기준' 으로 정직하게 */
+  var KR_HOLIDAYS = { '2026-12-25': '성탄절', '2026-12-31': '연말 휴장', '2027-01-01': '신정' };
+  function prevKrxYmd(ymd) {
+    var d = new Date(ymd + 'T00:00:00Z');
+    for (var i = 0; i < 12; i++) {
+      d.setUTCDate(d.getUTCDate() - 1);
+      var s = d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
+      if (d.getUTCDay() !== 0 && d.getUTCDay() !== 6 && !KR_HOLIDAYS[s]) return s;
+    }
+    return ymd;
+  }
+  function krHolidayTxt(rep) {
+    if (!rep) return '';
+    var td = typeMeta(rep.type);
+    if (td.market !== 'kr' || !KR_HOLIDAYS[rep.date] || rep.date !== kstTodayYmd()) return '';
+    return '국내 휴장(' + KR_HOLIDAYS[rep.date] + ') · ' + String(prevKrxYmd(rep.date)).slice(5).replace('-', '.') + ' 종가 기준';
+  }
   function targetLine(rep) {
     if (!rep) return '';
+    var htxt = krHolidayTxt(rep);
+    if (htxt) return htxt;
     var td = typeMeta(rep.type);
     var md = String(rep.date || '').slice(5).replace('-', '.');
     var dow = rep.dow ? '(' + rep.dow + ')' : '';
@@ -243,9 +262,10 @@
     }
     var type = j.type || r.type;
     var meta = typeMeta(type);
+    var htxt = krHolidayTxt(r);
     if (badge) {
       badge.hidden = false;
-      badge.textContent = meta.icon + ' ' + meta.label;
+      badge.textContent = htxt ? ('🎄 휴장 · ' + meta.label) : (meta.icon + ' ' + meta.label);
       badge.className = 'w483-bn-badge' + (meta.market === 'us' ? ' us' : '');
       badge.setAttribute('data-t', type);
     }

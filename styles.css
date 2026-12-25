@@ -3973,24 +3973,47 @@ html[lang="en"] .tabbar button.tab2 .tab2-l em{ white-space:normal; overflow:vis
   box-shadow:0 0 10px rgba(240,185,11,.20), inset 0 0 0 1px rgba(240,185,11,.30); }
 .sb-chip.sb-ov.on .sb-dot{ background:#ffd76a; box-shadow:0 0 0 2.5px rgba(255,215,106,.22); animation:pulse 1.5s infinite; }
 .sb-chip.sb-ov:not(.on) .sb-dot{ background:var(--tx-3); }
-/* 날씨·한강 한 알약 (5° | 6.5°) — 오른쪽 컴팩트 */
-.sb-wx{ display:inline-flex; align-items:center; gap:0; flex:0 0 auto; height:22px; padding:0 7px; border-radius:999px;
-  border:1px solid var(--line-2, var(--line)); background:var(--card); color:var(--tx-2); font-size:10px; font-weight:750; font-variant-numeric:tabular-nums; }
-.statusbar .sb-wx .wxchip{ border:0; background:none; height:auto; padding:0 2px; margin:0; font-size:10px; font-weight:750; color:inherit; min-width:0; gap:0; }
-.statusbar .sb-wx .wxchip .wx-e{ display:none; }
-.sb-wxsep{ color:var(--tx-3); opacity:.6; font-weight:600; margin:0 1px; }
-.statusbar .sb-wx .wxchip:hover{ border:0; color:var(--tx); }
-@media (max-width:360px){ .sb-chip{ font-size:9.5px; padding:0 6px; } .sb-wx{ font-size:9.5px; padding:0 5px; } }
+/* 날씨·한강 — v4.12.69 · 귀여운 이모지+색이 있는 알약 2개 (모바일 ☀️ 3° · 🌊 6.5° / 넓은 화면 ☀️ 대구 3° · 🌊 한강 6.5°C) */
+.sb-wx{ display:inline-flex; align-items:center; gap:4px; flex:0 0 auto; height:22px; padding:0; border:0; background:none; font-size:10px; font-weight:750; font-variant-numeric:tabular-nums; }
+.statusbar .sb-wx .wxchip{ display:inline-flex; align-items:center; gap:3px; height:22px; padding:0 7px; margin:0; border-radius:999px;
+  border:1px solid rgba(96,165,250,.34); background:rgba(96,165,250,.12); color:var(--tx-2); font-size:10px; font-weight:750; min-width:0; line-height:1; }
+.statusbar .sb-wx .wxchip.hgchip{ border-color:rgba(56,189,248,.36); background:rgba(56,189,248,.12); }
+.statusbar .sb-wx .wxchip .wx-e{ display:inline; font-size:11px; line-height:1; }
+.statusbar .sb-wx .wxchip .wx-c{ display:none; }
+.statusbar .sb-wx .wxchip .wx-u{ display:none; }
+.sb-wxsep{ display:none; }
+.statusbar .sb-wx .wxchip:hover{ border-color:var(--accent); color:var(--tx); }
+@media (min-width:1024px){
+  .statusbar .sb-wx .wxchip .wx-c{ display:inline; }
+  .statusbar .sb-wx .wxchip .wx-u{ display:inline; }
+}
+@media (max-width:400px){ .statusbar.sb-b{ gap:4px; } .sb-chips{ gap:3px; } .sb-chip{ padding:0 7px; font-size:10px; } .statusbar .sb-wx .wxchip{ padding:0 5px; font-size:9.5px; gap:2px; } }
+@media (max-width:360px){ .sb-chip{ font-size:9.5px; padding:0 6px; } .sb-wx .wxchip{ font-size:9.5px; padding:0 5px; } }
 
-/* 시안 B · 상단 보드 (국장/미장 지수 qgrid 또는 24시간 해외가 3카드) */
-.sb-board{ margin:8px 12px 2px; }
+/* 시안 B · 상단 보드 (국장/미장 지수 qgrid 또는 24시간 해외가 6카드 + CTA) */
+.sb-board{ margin:8px 12px 12px; }
 .sb-board[hidden]{ display:none; }
 .sb-bcap{ display:flex; align-items:center; gap:6px; margin:2px 2px 7px; min-height:20px; font-size:11px; font-weight:750; color:var(--tx-2); letter-spacing:-.2px; }
-.sb-bcap em{ font-style:normal; font-weight:650; color:var(--tx-3); font-size:10px; }
+.sb-bcap b{ white-space:nowrap; flex:0 0 auto; }
+.sb-bcap em{ font-style:normal; font-weight:650; color:var(--tx-3); font-size:10px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+@media (max-width:560px){ .sb-bcap em{ display:none; } .sb-bcap{ gap:5px; } .sb-bcap b{ font-size:11px; } }
 .sb-bcap .sb-more{ margin-left:auto; border:0; background:none; color:var(--tx-3); font-family:inherit; font-size:10.5px; font-weight:750; padding:2px 2px; cursor:pointer; white-space:nowrap; }
 .sb-bcap .hm-heat{ margin-left:auto; }
+.sb-bcap .ml-help-btn{ flex:none; }
+.sb-bcap .sb-hcap{ margin-left:auto; flex:none; display:inline-flex; align-items:center; gap:3px; height:24px; padding:0 8px; border-radius:999px; border:1px solid var(--line); background:none; color:var(--tx-2); font-family:inherit; font-size:10.5px; font-weight:750; cursor:pointer; white-space:nowrap; }
+.sb-bcap .hm-heat + .sb-hcap{ margin-left:0; }
 .sb-board .qgrid{ margin:0; }
 .sb-ovgrid{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; }
+/* v4.12.69 · 24H 해외가 보드 — 모바일 3×2 / PC 6열 풀폭 + 샴페인골드 전체 CTA */
+.sb-ovb{ font-style:normal; font-size:8px; font-weight:750; letter-spacing:-.2px; color:var(--tx-3); margin-left:3px; }
+.sb-cta{ display:flex; align-items:center; justify-content:center; width:100%; min-height:42px; margin:10px 0 2px; padding:0 12px;
+  border-radius:999px; border:1px solid rgba(240,185,11,.62); background:linear-gradient(180deg, rgba(240,185,11,.26) 0%, rgba(240,185,11,.10) 100%);
+  color:#ffe9a8; font-family:inherit; font-size:13px; font-weight:850; letter-spacing:-.2px; cursor:pointer; box-shadow:0 0 14px rgba(240,185,11,.12); }
+.sb-cta:hover{ border-color:rgba(240,185,11,.85); }
+.sb-cta:active{ transform:scale(.985); }
+.sb-cta span{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.semibase{ margin:8px 12px 2px; padding:7px 10px; border-radius:10px; border:1px solid var(--line); background:var(--card); font-size:10.5px; font-weight:650; color:var(--tx-2); }
+.semibase b{ color:var(--tx); font-weight:800; }
 .sb-ovc{ display:flex; flex-direction:column; align-items:flex-start; gap:4px; min-width:0; padding:10px 10px 9px; border-radius:14px;
   border:1px solid var(--line-2, var(--line)); background:linear-gradient(180deg, var(--card-2) 0%, var(--card) 100%); color:var(--tx); text-align:left; font-family:inherit; cursor:pointer; }
 .sb-ovc:active{ transform:scale(.98); }
@@ -4007,9 +4030,41 @@ html[lang="en"] .tabbar button.tab2 .tab2-l em{ white-space:normal; overflow:vis
 .r-meta .r-state[hidden]{ display:none !important; }
 .sb-chip.sb-ov.off .sb-dot{ animation:none; opacity:.55; }
 @media (min-width:1024px){
-  .sb-board{ margin:10px 24px 2px; }
+  .sb-board{ margin:10px 24px 12px; }
   .sb-board .qgrid{ grid-template-columns:repeat(5, minmax(0, 1fr)); gap:10px; }
-  .sb-ovgrid{ grid-template-columns:repeat(3, minmax(0, 280px)); }
+  .sb-ovgrid{ grid-template-columns:repeat(6, minmax(0, 1fr)); gap:10px; }
   .sb-ovc .sb-ovp{ font-size:20px; }
+  .sb-cta{ min-height:44px; font-size:14px; }
 }
 .r-meta .r-state.nightc{ padding:0 4px; border-radius:5px; line-height:14px; font-size:9.5px; }
+
+/* ═════ v4.12.69 · 🏛️ 연준 금리 확률 — 홈 컴팩트 카드 + 캘린더 상단 요약 ═════ */
+.fedwrap{ margin-top:2px; }
+.fedcard{ border:1px solid var(--line); border-radius:14px; background:linear-gradient(180deg, var(--card-2, var(--card)) 0%, var(--card) 100%); padding:12px 12px 10px; }
+.fed-top{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; }
+.fed-when{ font-size:11px; font-weight:750; color:var(--tx-2); letter-spacing:-.2px; }
+.fedhl{ font-size:15px; font-weight:850; letter-spacing:-.3px; white-space:nowrap; }
+.fedhl.hike{ color:#ff6b6b; } .fedhl.cut{ color:#6fa2ff; } .fedhl.flat{ color:var(--tx); }
+.fedbar{ display:flex; height:10px; border-radius:999px; overflow:hidden; background:var(--line); }
+.fedb{ display:block; height:100%; }
+.fedb.cut{ background:#4f8cff; } .fedb.hold{ background:#8a93a6; } .fedb.hike{ background:#ff5a5a; }
+.fedleg{ display:flex; justify-content:space-between; gap:6px; margin-top:6px; font-size:11px; font-weight:750; color:var(--tx-2); }
+.fedleg .cut b{ color:#6fa2ff; } .fedleg .hike b{ color:#ff6b6b; } .fedleg .hold b{ color:var(--tx); }
+.fed-basis{ margin-top:8px; font-size:10px; font-weight:650; color:var(--tx-3); line-height:1.45; }
+.fed-basis b{ color:var(--tx-2); } .fed-note{ margin-top:2px; font-size:9.5px; color:var(--tx-3); opacity:.85; }
+.fedlist{ margin-top:10px; display:flex; flex-direction:column; gap:7px; }
+.fedrow{ display:grid; grid-template-columns:88px minmax(0,1fr); grid-template-areas:"d bar" "p p"; align-items:center; gap:3px 8px; }
+.fedrow .fedbar{ height:8px; }
+.fedrd{ grid-area:d; font-size:10.5px; font-weight:800; color:var(--tx-2); white-space:nowrap; }
+.fedrow .fedbar{ grid-area:bar; }
+.fedrp{ grid-area:p; font-size:10px; font-weight:700; color:var(--tx-3); }
+.fedcal{ margin:8px 12px 10px; }
+.fedcal-h{ display:flex; align-items:baseline; gap:6px; margin:2px 2px 7px; }
+.fedcal-h b{ font-size:12px; font-weight:800; color:var(--tx); }
+.fedcal-h em{ font-style:normal; font-size:10px; font-weight:650; color:var(--tx-3); }
+
+/* ═════ v4.12.69 · 🌙 미장·미국선물 장외(확장) 2줄 — 목록 둘째 줄 (HL xyz 1Hz · ts ≤ 8000ms) ═════ */
+.r-price .r-ext{ display:block; margin-top:2px; font-size:9.5px; font-weight:800; line-height:1.15; letter-spacing:-.2px; white-space:nowrap;
+  font-variant-numeric:tabular-nums; }
+.r-price .r-ext[hidden]{ display:none !important; }
+.r-price .r-ext.up{ color:var(--up); } .r-price .r-ext.down{ color:var(--down); } .r-price .r-ext.flat{ color:var(--tx-2); }
