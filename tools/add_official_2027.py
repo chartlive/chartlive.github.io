@@ -29,12 +29,12 @@ SRC_FED_2027 = '연준 FOMC 2027 회의 일정(2026-11-12 발표 · 날짜 예�
 SRC_DIV = '한국거래소 결산배당 배당락 기준(12/29 배당락 → 12/28 매수)'
 
 
-def ev(date, time_s, all_day, country, tag, impact, ko, en, zh, ja, note_ko, source, note_en=None):
+def ev(date, time_s, all_day, country, tag, impact, ko, en, zh, ja, note_ko, source, note_en=None, note_zh=None, note_ja=None):
     return {
         'date': date, 'time': time_s, 'allDay': all_day, 'country': country, 'tag': tag,
         'impact': impact,
         'title': {'ko': ko, 'en': en, 'zh': zh, 'ja': ja},
-        'note': {'ko': note_ko, 'en': note_en or note_ko, 'zh': note_ko, 'ja': note_ko},
+        'note': {'ko': note_ko, 'en': note_en or note_ko, 'zh': note_zh or note_en or note_ko, 'ja': note_ja or note_en or note_ko},
         'source': source,
     }
 
@@ -45,8 +45,11 @@ ADD.append(ev('2026-12-28', '', True, 'KR', 'KRX', 'Medium',
               '12월 결산 배당 매수 마지막 날 (배당락 전날)',
               'Last day to buy for December dividends (day before ex-dividend)',
               '12月结算分红买入最后一天（除息前日）', '12月決算配当の買付最終日（配当落ち前日）',
-              '내년 1월 결산배당을 받으려면 오늘까지 매수해야 해요. 내일(12/29)은 배당락일.',
-              SRC_DIV))
+              '12월 결산배당을 받으려면 오늘(12/28)까지 매수해야 해요. 내일(12/29)은 배당락일.',
+              SRC_DIV,
+              'To receive the December settlement dividend, buy by today (12/28). Tomorrow (12/29) is ex-dividend day.',
+              '要领取12月结算股息，须在今日（12/28）前买入。明日（12/29）为除息日。',
+              '12月決算配当を受け取るには本日(12/28)までに買付が必要です。明日(12/29)は配当落ち日です。'))
 
 # ── 한국거래소 휴장일 2027 ──
 KR_HOL_2027 = [

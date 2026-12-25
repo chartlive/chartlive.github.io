@@ -82,9 +82,9 @@ window.__ML_SVG = function (name, cls, size) {
 (function () {
   'use strict';
 
-  const VERSION = '4.12.71';   /* v4.12.69 · 고정 산타 루나 영상 누끼 · 휴장일 랭킹 라벨 */   /* v4.12.67 · 360° 정장 루나 즉시 · ?codes= 데이터 절감 · P1/P2/EN 마감 */   /* v4.12.65 · 🔄 트레이딩룸 정장 루나 16방향 360° 턴테이블 아틀라스(4×4·22.5°·로더 0·번들 0) + 홈 지수 카드 정리(원/달러 기준 박스 제거 · 지연 배지 ≥10분) + 시가총액 조 콤마 */   /* v4.12.62 · 미국 지수선물 차트까지 Ostium 봉으로 통일 · 인베스팅 혼기 제거 · 상세 제목 잘림·설명 고아줄 교정 · 기업·재무 '불러오는 중' 표시 */
+  const VERSION = '4.12.72';   /* v4.12.69 · 고정 산타 루나 영상 누끼 · 휴장일 랭킹 라벨 */   /* v4.12.67 · 360° 정장 루나 즉시 · ?codes= 데이터 절감 · P1/P2/EN 마감 */   /* v4.12.65 · 🔄 트레이딩룸 정장 루나 16방향 360° 턴테이블 아틀라스(4×4·22.5°·로더 0·번들 0) + 홈 지수 카드 정리(원/달러 기준 박스 제거 · 지연 배지 ≥10분) + 시가총액 조 콤마 */   /* v4.12.62 · 미국 지수선물 차트까지 Ostium 봉으로 통일 · 인베스팅 혼기 제거 · 상세 제목 잘림·설명 고아줄 교정 · 기업·재무 '불러오는 중' 표시 */
   /* v4.12.42b · 에셋(루나·레오 영상/포스터 등) URL 캐시버스팅 — 키잉 수정본을 Cloudflare 4시간 캐시 밖으로 */
-  const ASSET_V = '4.12.71';
+  const ASSET_V = '4.12.72';
   const ICO = (n, c, s) => window.__ML_SVG(n, c, s);
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
@@ -891,6 +891,10 @@ window.__ML_SVG = function (name, cls, size) {
     liqHoverLiq: ['청산 추정', 'Est. liq', '清算估算', '清算推定'],
     liqHeatWait: ['히트맵 불러오는 중…', 'Loading heatmap…', '正在加载热力图…', 'ヒートマップ読み込み中…'],
     liqHeatErr: ['히트맵을 못 불러왔어요', 'Heatmap unavailable', '无法加载热力图', 'ヒートマップを取得できません'],
+    /* v4.12.72 · 소라 P1-4·P2-10 — 청산맵 등락 기준·히트맵 로딩 지연 재시도 */
+    liqChgBasis: ['24시간 전 대비', 'vs 24h ago', '较24小时前', '24時間前比'],
+    liqHeatRetry: ['🔄 히트맵 다시 불러오기', '🔄 Reload heatmap', '🔄 重新加载热力图', '🔄 ヒートマップ再読み込み'],
+    liqHeatSlow: ['⏳ 오래 걸려요 · 히트맵 다시 불러오기', '⏳ Taking long · reload heatmap', '⏳ 加载较久 · 重新加载热力图', '⏳ 時間がかかっています · ヒートマップ再読み込み'],
     liqLegendShort: ['숏 청산 (현재가 위 · 초록)', 'Short liq (above price · green)', '空头清算（现价上方·绿）', 'ショート清算（現在値の上・緑）'],
     liqLegendLong: ['롱 청산 (현재가 아래 · 빨강)', 'Long liq (below price · red)', '多头清算（现价下方·红）', 'ロング清算（現在値の下・赤）'],
     liqLegendCum: ['누적 청산 곡선', 'Cumulative liq curve', '累计清算曲线', '累積清算カーブ'],
@@ -6768,10 +6772,12 @@ window.__ML_SVG = function (name, cls, size) {
     g.fillText(fmtPct(chg), PAD + pxW + 8, 129);
     const cw = g.measureText(fmtPct(chg)).width;
     if (a.priceSrc) {
+      /* v4.12.72 · 캡처도 화면과 같은 출처 + '24시간 전 대비' 기준 표기 */
+      const srcCap = String(a.priceSrc) + ' · ' + T('liqChgBasis');
       g.fillStyle = '#7f8fab'; g.font = '800 8.6px ' + FONT;
-      capRound(g, PAD + pxW + cw + 16, 115, g.measureText(String(a.priceSrc)).width + 10, 16, 5);
+      capRound(g, PAD + pxW + cw + 16, 115, g.measureText(srcCap).width + 10, 16, 5);
       g.fillStyle = 'rgba(212,175,95,0.12)'; g.fill();
-      g.fillStyle = '#a9b8d0'; g.fillText(String(a.priceSrc), PAD + pxW + cw + 21, 126);
+      g.fillStyle = '#a9b8d0'; g.fillText(srcCap, PAD + pxW + cw + 21, 126);
     }
     /* 우측 메타 — OKX 롱숏비율 · OI (두 줄로 겹침 없이) */
     const ratioTxt = T('liqRatio') + ' ' + (a.ratio && isNum(a.ratio.v) ? fmt(a.ratio.v, 2) : '–');
@@ -6861,11 +6867,12 @@ window.__ML_SVG = function (name, cls, size) {
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.12.71';
+  const NOTICE_LATEST = '4.12.72';
   const NOTICE_LS = 'ml.noticeReadVer';
   /* v4.12.23 · 📢 공지사항 대정비(사용자 요청) — 사소한 수정·개발 용어는 다 빼고,
      일반 이용자가 체감하는 굵직한 소식 5건만 짧고 쉽게 4개국어 [한국어, English, 中文, 日本語] */
   const NOTICES = [
+    {"ver": "v4.12.72", "date": "2026.12.25", "t": ["🧹 휴장일 라벨·캡처·예약 주문·기준 배지 10건 전수 수정 (+ AI 안내문 줄바꿈)", "🧹 10 holiday-day fixes: labels, news capture, reserve orders, basis badges (+ note line-wrap)", "🧹 休市日标签·截图·预约订单·基准徽标10项修正（+ AI说明换行）", "🧹 休場日ラベル・キャプチャ・予約注文・基準バッジ10件修正（＋AI注記の改行）"], "it": [["휴장일 화면을 더 정확하게 다듬었어요. 투자자 매매동향은 휴장·주말에 '오늘 잠정치' 대신 '직전 거래일(12/24) 확정치'로 표시하고, 리포트 목록의 휴장일 국장 리포트는 '휴장'으로 구분해 보여줘요. ETF NAV 기준일도 휴장일 날짜가 아닌 실제 산출일(12/24)로 고치고 가격에 '12/24 종가' 라벨을 붙였어요. 거래대금은 휴장·마감 후 확정 합계(KRX 18.52조 · NXT 7.05조 · 25.57조)로 상단 카드까지 통일했어요. 뉴스 핫이슈 캡처는 누른 순간 화면의 TOP 10과 순위·제목·건수가 똑같이 나와요. 모의투자는 휴장·장외일 때 '예약 전용 모드'로 바뀌어 다음 개장일(12/28)을 안내하고, 버튼도 '휴장 · 예약'으로 표시되며 개장 전에는 체결되지 않아요. 홈 24시간 해외가는 원천(OKX·Gate 무기한)·기준시각과 '선물 마감값과 차이 있을 수 있음' 안내를 넣었고, 선물추종 (CFD)과 미장 목록에는 인베스팅 CFD·정규장 종가(12/24) 기준 배지를 달았어요. VIX 목록 등락률도 -5.48%로 통일, 청산맵에는 '24시간 전 대비' 기준을 밝혔고, 원/달러는 전 화면 같은 스냅샷(전일 종가 대비)을 써요. 미국채 10년 상세의 시가 불일치, 캘린더 배당 문구, 원자재 계약 연도, 기술적 요약 안내문 줄바꿈도 고쳤어요.", "Holiday screens are more accurate now. Investor flows show the last session's confirmed figures (12/24) instead of a provisional 'today' value on holidays and weekends, and holiday Korea reports are marked as closed. ETF NAV dates now use the actual calculation date (12/24) with a '12/24 close' price label, and top turnover cards match the confirmed totals (KRX 18.52T · NXT 7.05T · 25.57T). The news hot-issue capture now matches the on-screen TOP 10 in order, titles and count. Paper trading switches to a reservation-only mode on holidays and off-hours, shows the next open (12/28), labels the buttons 'Holiday · Reserve', and never fills before the open. The Home 24H board now shows its source (OKX·Gate perpetuals), as-of time and a note that futures closing values may differ; futures-tracking (CFD) and US stock rows carry Investing CFD and regular-close (12/24) basis badges. VIX list change is unified at -5.48%, the liquidation map states its 'vs 24h ago' basis, and USD/KRW uses one snapshot (vs previous close) across screens. Also fixed the US 10Y detail open inconsistency, the calendar dividend wording, commodity contract years and note line-wrapping.", "休市日画面更加准确。投资者买卖动向在休市日·周末改为显示上一交易日(12/24)的确定值，而不是“今日暂定值”；报告列表中休市日的韩股报告会标为“休市”。ETF NAV 基准日改为实际计算日(12/24)，价格加上“12/24 收盘”标签；成交额上部卡片与确定合计(KRX 18.52万亿·NXT 7.05万亿·25.57万亿)统一。新闻热门议题截图与按下瞬间画面的 TOP 10 排名·标题·条数完全一致。模拟投资在休市·盘外时切换为“预约专用模式”，显示下一开市日(12/28)，按钮显示“休市·预约”，开市前绝不成交。首页24小时海外价加入来源(OKX·Gate 永续)、基准时间与“可能与期货收盘价不同”的提示，期货追踪(CFD)和美股列表加上 Investing CFD·正规场收盘(12/24)基准徽标。VIX 列表涨跌幅统一为 -5.48%，爆仓地图标明“较24小时前”基准，美元/韩元在所有画面使用同一快照（较前收盘）。同时修正了美债10年期详情开盘价不一致、日历分红文案、大宗商品合约年份及技术摘要说明换行。", "休場日の画面をより正確にしました。投資家別売買動向は休場日・週末に「本日暫定値」ではなく「直前取引日(12/24)確定値」を表示し、レポート一覧の休場日の韓国株レポートは「休場」と表示します。ETFのNAV基準日も実際の算出日(12/24)に直し、価格に「12/24終値」ラベルを付けました。売買代金は休場・引け後の確定合計(KRX 18.52兆・NXT 7.05兆・25.57兆)に上部カードも統一。ニュース注目イシューのキャプチャは押した瞬間の画面TOP 10と順位・見出し・件数が一致します。模擬投資は休場・時間外に「予約専用モード」となり次の開場日(12/28)を案内、ボタンも「休場・予約」と表示し、開場前には約定しません。ホームの24時間海外価格には出典(OKX・Gate無期限)・基準時刻と「先物終値と差が出ることがある」注記を入れ、先物追従(CFD)と米国株リストにはインベスティングCFD・正規場終値(12/24)の基準バッジを付けました。VIXリストの騰落率も-5.48%に統一し、清算マップには「24時間前比」の基準を明記、ドル/ウォンは全画面で同じスナップショット（前日終値比）を使用します。米10年債詳細の始値不一致、カレンダーの配当文言、商品先物の限月年度、テクニカルサマリー注記の改行も直しました。"]]},
     {"ver": "v4.12.71", "date": "2026.12.25", "t": ["🌐 24시간 해외가 공유 카드 개편 · 📐 기술적 요약 게이지 · 🎯 종목 AI 100점 채점표", "🌐 24H Global share card redesign · 📐 Technical summary gauge · 🎯 Stock AI 100-point scorecard", "🌐 24小时海外价分享卡片改版 · 📐 技术摘要半圆仪表 · 🎯 个股 AI 百分制评分表", "🌐 24時間海外価格の共有カード刷新・📐 テクニカルサマリー半円ゲージ・🎯 銘柄AI 100点採点表"], "it": [["24시간 해외가 공유 카드를 새로 디자인했어요. 등락률(%)을 빨강·파랑 배지로 크게 보여 주고 달러 환산 가격은 가격 아래 조용한 회색 줄로 내렸어요. 스파크라인은 폭을 줄이고 높이를 키워 흐름이 더 또렷해졌고, 종목마다 반복되던 '12/24종가' 배지는 상단에 한 번만 표시해요. 잘려 보이던 영문 티커(CSOPSAMSUNG2L 등)는 '2X 레버리지·미국 ETF'처럼 읽기 쉬운 이름으로 바꿨고, 카드 위·아래 시각도 항상 같게 맞췄어요. 종목 상세 AI 분석 탭에는 추세·모멘텀·수급·변동성·위치·밸류 5개 항목을 20점씩 매긴 100점 채점표, 핵심 지지·저항선, 이동평균(5·20·60·120)·RSI·MACD·볼린저로 계산한 반원형 기술적 요약 게이지가 들어갔어요. 차트 탭의 📐 기술적 요약 버튼과 홈 글로벌 마켓의 📐 기술적 버튼에서도 열려요. 모두 기계적으로 계산한 참고 지표이며 투자 권유가 아니에요. 연준 금리 확률은 뉴욕연은 EFFR 기준으로 정상 표시되고, 뉴스 3시간 브리핑 부제가 잘리던 문제와 24시간 탭의 캡처 버튼 중복도 고쳤어요. 가만히 있어도 앱이 덜 바쁘도록 백그라운드 동작도 한 차례 더 가볍게 정리했어요.", "We redesigned the 24H Global share card. The change in % now stands out in a red or blue badge and the USD equivalent sits on a quiet grey line below the price. Sparklines are narrower and taller so the curve reads better, and the repeated '12/24 close' badge is shown once at the top. Truncated tickers like CSOPSAMSUNG2L now read as '2x leverage' or 'US ETF', and the top and bottom timestamps always match. The AI Analysis tab on a stock now includes a 100-point scorecard across trend, momentum, flow, volatility and position/valuation (20 points each), key support and resistance levels, and a half-circle technical summary gauge computed from moving averages (5/20/60/120), RSI(14), MACD and Bollinger Bands. You can also open it from the 📐 Technical button on the chart tab and in the Global Market section of Home. All of these are mechanical reference indicators, not investment advice. Fed rate odds now read the New York Fed EFFR so the policy rate and target range show properly, the cut-off subtitle on the 3-hour news briefing is fixed, and the duplicate Capture button on the 24H tab is removed. Background work was trimmed further so the app idles more lightly.", "重新设计了24小时海外价分享卡片。涨跌幅(%)改用红蓝徽标醒目显示，美元换算价移到价格下方的灰色小字；走势小图变窄变高，曲线更清晰；反复出现的“12/24收盘”徽标只在顶部显示一次。被截断的英文代码（CSOPSAMSUNG2L等）换成“2倍杠杆·美国ETF”等好读的名字，卡片上下时间也完全一致。个股详情的 AI 分析标签页新增了按趋势、动能、供需、波动性、位置与估值各20分计算的百分制评分表，以及核心支撑·阻力位和由均线(5·20·60·120)·RSI·MACD·布林带计算出的半圆形技术摘要仪表。在图表标签页的 📐 技术摘要 按钮和首页全球市场的 📐 技术摘要 按钮中也能打开。均为机械计算的参考指标，不构成投资建议。美联储利率概率改用纽约联储 EFFR 数据，可正常显示政策利率与目标区间；同时修复了新闻3小时简报副标题被截断、24小时标签页截图按钮重复的问题，并进一步减轻了后台运行负担。", "24時間海外価格の共有カードを新しくしました。騰落率(%)は赤青のバッジで大きく目立たせ、ドル換算値は価格の下のグレーの行に移しました。スパークラインは幅を狭く高さを高くして流れが分かりやすくなり、繰り返されていた「12/24終値」バッジは上部に一度だけ表示します。切れていた英字ティッカー（CSOPSAMSUNG2Lなど）は「2倍レバレッジ・米国ETF」のような読みやすい名前に置き換え、カード上下の時刻も常に一致させました。銘柄詳細のAI分析タブには、トレンド・モメンタム・需給・変動性・位置とバリューの5項目×20点の100点採点表、主な支持・抵抗ライン、移動平均(5・20・60・120)・RSI・MACD・ボリンジャーバンドから計算した半円型テクニカルサマリーゲージを追加しました。チャートタブの📐テクニカルサマリーボタン、ホームのグローバルマーケットの📐テクニカルボタンからも開けます。いずれも機械的に算出した参考指標で、投資助言ではありません。FRB金利確率はニューヨーク連銀のEFFRから取得するようになり、政策金利と目標レンジが正常に表示されます。ニュースタブの3時間ブリーフィングの副題切れと、24時間タブのキャプチャボタン重複も修正し、バックグラウンド処理もさらに軽くしました。"]]},
     {"ver": "v4.12.70", "date": "2026.12.25", "t": ["⚡ 더 빠르고 가벼워진 마켓라이브 · 🌙 24시간 해외가 탭 · 🎨 공유 카드 네이비+골드 통일 · 📊 3시간 뉴스 브리핑", "⚡ Faster, lighter MarketLive · 🌙 24H global prices tab · 🎨 Navy + gold share cards · 📊 3-hour news briefing", "⚡ 更快更轻的 MarketLive · 🌙 24小时海外价标签 · 🎨 分享卡片统一为藏青+金色 · 📊 3小时新闻简报", "⚡ より速く軽くなったマーケットライブ・🌙 24時間海外価格タブ・🎨 共有カードをネイビー+ゴールドに統一・📊 3時間ニュースブリーフィング"], "it": [
       ["처음 열 때 내려받는 양을 크게 줄였어요(영상·일부 모듈은 필요할 때만 받아요). 시장 탭에 🌙 24시간 해외가가 따로 생겨 장이 마감된 밤·주말·휴일에는 자동으로 열려요. 해외가 등락 기준은 '12/24종가 · 09시대비 · 24h전'처럼 무슨 기준인지 한눈에 알 수 있게 바꿨고, 모든 공유 카드를 네이비+골드로 통일했어요. 뉴스 탭 맨 위에는 📊 3시간 뉴스 브리핑 카드가 새로 생겼고 시황 리포트에는 📋 요약 복사 버튼을 추가했어요.", "We cut what the app downloads on first open — videos and some modules now load only when needed. The Market tab has a new independent 🌙 24H Global sub-tab that opens automatically at night, on weekends and on holidays. Basis labels now say exactly what they compare against (12/24 close · vs 09:00 · vs 24h) and every share card is unified in navy with a subtle gold border. The News tab opens with a 📊 3-hour news briefing card, and reports gained a 📋 Copy summary button.", "首次打开时的下载量大幅减少（视频和部分模块只在需要时加载）。市场标签新增独立的 🌙 24小时海外价，在夜间、周末和休市日会自动打开。涨跌幅基准标注为“12/24收盘 · 较09点 · 较24小时前”，一眼就懂；所有分享卡片统一为藏青色配淡金色。新闻标签最上方新增 📊 3小时新闻简报卡片，行情报告新增 📋 复制摘要按钮。", "初回の読み込み量を大きく減らしました（動画や一部モジュールは必要なときだけ読み込みます）。市場タブに🌙 24時間海外価格が独立して追加され、夜間・週末・休場日は自動で開きます。騰落率の基準は「12/24終値・09時比・24h前」とひと目でわかる表示にし、すべての共有カードをネイビー+ゴールドに統一しました。ニュースタブの先頭には📊 3時間ニュースブリーフィング、レポートには📋 要約コピーボタンを追加しました。"]
@@ -28292,6 +28299,7 @@ window.__ML_SVG = function (name, cls, size) {
                 <div class="h-oc"></div>
                 <div class="h-liq"><i class="h-px">—</i><span>${esc(T('liqHoverLiq'))}</span> <b>—</b></div>
               </div>
+              <button type="button" class="w480-liq-heatbtn" data-liq-heatretry hidden></button>
             </div>
             <div class="w480-liq-legend">
               <span class="heat"><i class="w480-liq-grad"></i>${esc(T('liqLegendHeat'))}</span>
@@ -28346,6 +28354,8 @@ window.__ML_SVG = function (name, cls, size) {
     const hsrcMEl = q('.w480-liq-hsrc-m');
     const hsrcREl = q('.w480-liq-hsrc-r');
     const srcNoteEl = q('.w480-liq-src');
+    const heatBtnEl = q('[data-liq-heatretry]');
+    let heatSlowT = 0;
 
     /* v4.9.9p · 분봉(5m·15m)·시간봉(1h) 추가 — 가로 시간축 칩 9종 */
     const TF_KEYS = ['5m', '15m', '1h', '24h', '3d', '7d', '1d', '1w', '1m'];
@@ -28494,7 +28504,8 @@ window.__ML_SVG = function (name, cls, size) {
       priceEl.textContent = pxTxt(a.price);
       chgEl.textContent = isNum(a.chg24h) ? fmtPct(a.chg24h) : '—';
       chgEl.className = 'w480-liq-chg ' + (isNum(a.chg24h) ? (a.chg24h > 0 ? 'up' : a.chg24h < 0 ? 'down' : 'flat') : 'flat');
-      pxSrcEl.textContent = a.priceSrc || '';
+      /* v4.12.72 · 소라 P1-4 — 청산맵 등락률은 24시간 전 대비(롤링) 기준임을 출처 옆에 명시 */
+      pxSrcEl.textContent = a.priceSrc ? (a.priceSrc + ' · ' + T('liqChgBasis')) : '';
       meta1El.innerHTML = `${esc(T('liqRatio'))} <b>${a.ratio ? fmt(a.ratio.v, 2) : '–'}</b>`;
       meta2El.innerHTML = `${esc((a.oi && a.oi.src ? a.oi.src : 'Bitget') + ' OI')} <b>${a.oi ? usdShort(a.oi.usd) : '–'}</b><button type="button" class="ml-help-btn" data-help="liqoi" aria-label="${esc(T('helpAria'))}">?</button>`;
       const w1 = a.win && a.win['1h'], w24 = a.win && a.win['24h'];
@@ -28886,6 +28897,15 @@ window.__ML_SVG = function (name, cls, size) {
       if (!force && rec && Date.now() - rec.at < ttl) return;
       if (heatLoading === key) return;
       heatLoading = key;
+      const showHeatBtn = (txt) => { if (heatBtnEl) { heatBtnEl.textContent = txt; heatBtnEl.hidden = false; } };
+      const hideHeatBtn = () => { if (heatBtnEl) heatBtnEl.hidden = true; };
+      clearTimeout(heatSlowT);
+      hideHeatBtn();
+      /* v4.12.72 · 소라 P2-10 — 8초 넘게 걸리면 타임아웃 안내 + 다시 불러오기 버튼 */
+      heatSlowT = setTimeout(() => {
+        /* v4.12.72 · 응답이 영영 안 오면 heatLoading 이 잠겨 다시 불러오기 클릭도 막히므로 잠금을 풀어 준다 */
+        if (alive && heatLoading === key && key === curKey()) { heatLoading = ''; showHeatBtn(T('liqHeatSlow')); }
+      }, 8000);
       try {
         const j = await fetchLiqHeat(s, t, force);
         if (!alive) return;
@@ -28897,6 +28917,7 @@ window.__ML_SVG = function (name, cls, size) {
           if (key === curKey()) {
             if (hov) { hov = null; if (hovEl) hovEl.hidden = true; }
             root.classList.remove('heat-err');
+            clearTimeout(heatSlowT); hideHeatBtn();
             scheduleDraw();
           }
         } else throw new Error('bad heat');
@@ -28905,6 +28926,8 @@ window.__ML_SVG = function (name, cls, size) {
         if (key === curKey()) {
           heatErr = key;
           root.classList.add('heat-err');
+          clearTimeout(heatSlowT);
+          showHeatBtn(T('liqHeatRetry'));
           scheduleDraw();
         }
         setTimeout(() => { if (alive && key === curKey() && host.classList.contains('on')) loadHeat(true); }, 15000);
@@ -28947,6 +28970,7 @@ window.__ML_SVG = function (name, cls, size) {
       if (!was) scheduleDraw();
     }
 
+    if (heatBtnEl) heatBtnEl.addEventListener('click', () => { heatErr = ''; heatLoading = ''; root.classList.remove('heat-err'); loadHeat(true); });
     segBtns.forEach((b) => b.addEventListener('click', () => {
       const s = b.getAttribute('data-sym') === 'ETH' ? 'ETH' : 'BTC';
       if (s === sym) return;

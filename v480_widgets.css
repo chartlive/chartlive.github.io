@@ -1127,6 +1127,9 @@ body:has(.w480-rk100-wrap) #capModal{ z-index:260 !important; }
 
 /* v4.9.8 · 청산 히트맵 — 호버 크로스헤어 툴팁·컬러 범례 */
 .w480-liq.heat-err .w480-liq-mapwrap{ border-color:rgba(255,120,140,.45); }
+/* v4.12.72 · 청산 히트맵 로딩 지연/실패 시 다시 불러오기 버튼 */
+.w480-liq-heatbtn{ position:absolute; left:50%; top:62%; transform:translate(-50%,-50%); z-index:3; padding:7px 12px; border-radius:999px; border:1px solid rgba(253,224,71,.5); background:rgba(35,7,63,.92); color:#fde047; font-family:inherit; font-size:11px; font-weight:800; cursor:pointer; white-space:nowrap; }
+.w480-liq-heatbtn:hover{ background:rgba(61,33,115,.96); }
 
 /* ══════════════════════════════════════════════════════════════════════
    v4.9.4 · 📜 오늘의 말씀 뽑기 · ⏳ 뇌동매매 브레이크 4상황 + 방어 배지

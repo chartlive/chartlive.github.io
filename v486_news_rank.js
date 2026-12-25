@@ -447,6 +447,8 @@
   let state = {
     sec: 'all', fold: false, rev: '', clusters: null, at: 0, painted: false,
     sectorItems: [], secAt: 0, secBusy: false, kb: false, cacheLoaded: false,
+    /* v4.12.72 · 소라 P1-1 — 마지막으로 화면에 그린 TOP10 배열(순서·건수 그대로 뉴스 캡처에 쓴다) */
+    rows: [], rowsSec: 'all', rowsAt: 0, rowsIssueN: 0, rowsPoolN: 0,
   };
 
   function lsGet(k, d) { try { const v = root.localStorage && root.localStorage.getItem(k); return v == null ? d : v; } catch (_) { return d; } }
@@ -627,6 +629,11 @@
     /* 목록 */
     const list = el('div', 'nrk-list');
     const rows = topFor(state.clusters, state.sec, TOPN);
+    /* v4.12.72 · 화면에 실제로 그린 배열을 그대로 보관 — 캡처(capNewsPick)가 이걸 그대로 쓴다 */
+    state.rows = rows.slice(); state.rowsSec = state.sec;
+    state.rowsAt = (ctx.getAt && ctx.getAt()) || state.at || Date.now();
+    state.rowsIssueN = state.clusters.filter((c) => c.news).length;
+    state.rowsPoolN = (items || []).length;
     if (!rows.length) {
       list.appendChild(el('div', 'nrk-empty', items && items.length ? '이 섹터에 최근 이슈가 아직 없어요' : '뉴스를 모으는 중…'));
     }
@@ -675,10 +682,15 @@
     });
   }
 
+  /* v4.12.72 · 소라 P1-1 — 뉴스 핫이슈 캡처가 화면 TOP10 과 1:1 이 되게 마지막 렌더 배열을 돌려준다 */
+  function currentRows() {
+    return { rows: state.rows || [], sec: state.rowsSec || state.sec || 'all', at: state.rowsAt || state.at || 0,
+      issueN: state.rowsIssueN || 0, poolN: state.rowsPoolN || 0 };
+  }
   const API = {
     VERSION, TOPN, SECTORS, SEC,
     tokens, similar, sectorScores, sectorOf, hotScore, isNewsworthy, buildRanking, topFor, SUBJECT, STOP,
-    init, render, tick, markView, markShare, pump,
+    init, render, tick, markView, markShare, pump, currentRows,
     _state: state,
   };
   root.MLNewsRank = API;

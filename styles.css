@@ -4009,6 +4009,7 @@ html[lang="en"] .tabbar button.tab2 .tab2-l em{ white-space:normal; overflow:vis
 .sb-bcap .hm-heat + .sb-hcap{ margin-left:0; }
 .sb-board .qgrid{ margin:0; }
 .sb-ovgrid{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; }
+.sb-ovnote{ margin:7px 2px 0; font-size:10px; line-height:1.45; color:var(--tx-3); word-break:keep-all; }
 /* v4.12.69 · 24H 해외가 보드 — 모바일 3×2 / PC 6열 풀폭 + 샴페인골드 전체 CTA */
 .sb-ovb{ font-style:normal; font-size:8px; font-weight:750; letter-spacing:-.2px; color:var(--tx-3); margin-left:3px; }
 .sb-cta{ display:flex; align-items:center; justify-content:center; width:100%; min-height:42px; margin:10px 0 2px; padding:0 12px;
@@ -4145,7 +4146,13 @@ html[lang="en"] .tabbar button.tab2 .tab2-l em{ white-space:normal; overflow:vis
 .tsig.buy{ color:#ff9aa5; background:rgba(255,93,108,.16); }
 .tsig.sell{ color:#9fc0ff; background:rgba(91,157,255,.16); }
 .tsig.neutral{ color:#a6b2c5; background:rgba(255,255,255,.08); }
-.tech-note{ margin:2px 0 0; font-size:10px; line-height:1.5; color:var(--tx-3,#7b8799); text-align:center; }
+.tech-note{ margin:2px 0 0; font-size:10px; line-height:1.5; color:var(--tx-3,#7b8799); text-align:center; word-break:keep-all; overflow-wrap:anywhere; }
+/* v4.12.72 · 목록 기준 라벨(미장 정규장 종가·CFD 출처·ETF 종가일) */
+.r-usbasis{ color:var(--tx-3); font-size:9.5px; }
+.r-usbasis.close{ color:#d9930b; }
+.r-cfd{ color:var(--tx-3); font-size:9.5px; }
+.r-close{ display:block; text-align:right; font-size:9.5px; font-style:normal; color:var(--tx-3); margin-top:-2px; white-space:nowrap; }
+.listnote{ margin:2px 2px 8px; padding:7px 9px; border:1px solid var(--line); border-radius:9px; font-size:10.5px; line-height:1.5; color:var(--tx-2); background:rgba(148,163,184,.06); word-break:keep-all; }
 
 .tech-total{ display:flex; align-items:center; flex-wrap:wrap; gap:6px 10px; padding:10px 11px; border-radius:12px; background:rgba(240,185,11,.07); border:1px solid rgba(240,185,11,.28); margin-bottom:9px; }
 .tech-total-n{ display:flex; align-items:baseline; gap:2px; }

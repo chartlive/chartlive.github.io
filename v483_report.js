@@ -9,7 +9,7 @@
    ══════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = '4.12.71';   /* v4.12.69 · 휴장일 리포트 배지·대상 라인 (국장 휴장 · 12.24 종가 기준) */
+  var VERSION = '4.12.72';   /* v4.12.69 · 휴장일 리포트 배지·대상 라인 (국장 휴장 · 12.24 종가 기준) */
   /* v4.12.45 · 공유 카드 하단 검색 유도 한 줄 — 구글·다음에서 "마켓라이브" 검색 */
   var CAP_SEARCH = '🔍 구글·다음에서 "마켓라이브" 검색';
   var ICO = function (n, c, s) { return window.__ML_SVG ? window.__ML_SVG(n, c, s) : ''; };
@@ -129,6 +129,26 @@
         if (typeof rep.shareText === 'string') rep.shareText = rep.shareText.split('전일 종가 ' + sameMd).join('전일 종가 ' + pmd);
       }
     }
+    /* v4.12.72 · 소라 P1-3 — 휴장일 국장 리포트(저장분): 단계명 '국장 장전'→휴장 시황, 본문 '현재 시각 실시간'→'발행 시각 기준' */
+    if (isKrHolidayRep(rep)) {
+      var hmd = String(rep.date || '').slice(5).replace('-', '.');
+      var hdow = rep.dow ? '(' + rep.dow + ')' : '';
+      var hprev = krPrevMd(rep);
+      rep.typeLabel = '휴장 시황';
+      rep.title = hmd + ' ' + hdow + ' 휴장 · ' + hprev + ' 종가 기준';
+      rep.dateLabel = hprev + ' 종가 기준';
+      var holFix = function (str) {
+        return String(str == null ? '' : str)
+          .replace(/미국 지수 CFD 현재 시각 실시간 등락률/g, '미국 지수 선물추종 등락률(발행 시각 기준)')
+          .replace(/현재 시각 실시간 등락률/g, '발행 시각 기준 등락률')
+          .replace(/현재 시각 실시간/g, '발행 시각 기준');
+      };
+      if (Array.isArray(rep.summary)) rep.summary = rep.summary.map(holFix);
+      if (Array.isArray(rep.sections)) rep.sections.forEach(function (se) { if (se && Array.isArray(se.paras)) se.paras = se.paras.map(holFix); });
+      if (rep.strategy) rep.strategy = holFix(rep.strategy);
+      if (rep.preview) rep.preview = holFix(rep.preview);
+      if (rep.title) rep.title = holFix(rep.title);
+    }
     return rep;
   }
   function hmOfIso(iso) {
@@ -175,9 +195,16 @@
   function krHolidayTxt(rep) {
     if (!rep) return '';
     var td = typeMeta(rep.type);
-    if (td.market !== 'kr' || !KR_HOLIDAYS[rep.date] || rep.date !== kstTodayYmd()) return '';
+    if (td.market !== 'kr' || !KR_HOLIDAYS[rep.date]) return '';   /* v4.12.72 · 지난 휴장일 리포트도 같은 라벨 */
     return '국내 휴장(' + KR_HOLIDAYS[rep.date] + ') · ' + String(prevKrxYmd(rep.date)).slice(5).replace('-', '.') + ' 종가 기준';
   }
+  /* v4.12.72 · 소라 P1-3 — 휴장일에 발행된 국장 리포트(저장분 포함)는 단계명·제목도 실제 대상 세션에 맞춘다 */
+  function isKrHolidayRep(rep) {
+    if (!rep || !rep.date) return false;
+    var td = typeMeta(rep.type);
+    return td.market === 'kr' && !!KR_HOLIDAYS[rep.date];
+  }
+  function krPrevMd(rep) { return String(prevKrxYmd(rep.date)).slice(5).replace('-', '.'); }
   function targetLine(rep) {
     if (!rep) return '';
     var htxt = krHolidayTxt(rep);
@@ -272,7 +299,7 @@
     var htxt = krHolidayTxt(r);
     if (badge) {
       badge.hidden = false;
-      badge.textContent = htxt ? ('🎄 휴장 · ' + meta.label) : (meta.icon + ' ' + meta.label);
+      badge.textContent = htxt ? '🎄 휴장 · 직전 거래일 종가' : (meta.icon + ' ' + meta.label);
       badge.className = 'w483-bn-badge' + (meta.market === 'us' ? ' us' : '');
       badge.setAttribute('data-t', type);
     }
@@ -460,8 +487,9 @@
       list.forEach(function (x) {
         var meta = typeMeta(x.type);
         var on = curDate === x.date && curType === x.type;
-        html += '<button type="button" class="w483-dchip' + (on ? ' on' : '') + '" data-rdate="' + esc(x.date) + '" data-rtype="' + esc(x.type) + '">'
-          + esc(String(x.date || '').slice(5).replace('-', '.')) + ' ' + meta.icon + ' ' + esc(meta.short) + '</button>';
+        var holK = isKrHolidayRep(x);
+        html += '<button type="button" class="w483-dchip' + (on ? ' on' : '') + (holK ? ' hol' : '') + '" data-rdate="' + esc(x.date) + '" data-rtype="' + esc(x.type) + '">'
+          + esc(String(x.date || '').slice(5).replace('-', '.')) + ' ' + (holK ? '🎄 ' + esc('휴장') : meta.icon + ' ' + esc(meta.short)) + '</button>';
       });
     }
     host.innerHTML = html;
@@ -1264,7 +1292,7 @@
       return '<div class="w483-drow"><span class="w483-dn">' + (i + 1) + '. ' + esc(t.name) + (ld ? ' <i class="w483-dex">' + esc(ld.name) + ' ' + esc(pctStr(ld.pct)) + '</i>' : '') + '</span>'
         + '<em class="w483-dp w483-t' + dcls(t.pct) + '">' + esc(pctStr(t.pct)) + '</em></div>';
     }).join('');
-    return dCard('🔥 인기 테마 TOP 3', '<div class="w483-dcap"><span>거래대금순 · 네이버 테마</span><span>현재</span></div><div class="w483-drows">' + rows + '</div>', 'w483-dthemes');
+    return dCard('🔥 인기 테마 TOP 3', '<div class="w483-dcap"><span>거래대금순 · 네이버 테마</span><span>조회 시점</span></div><div class="w483-drows">' + rows + '</div>', 'w483-dthemes');
   }
   function dashShortHtml(rep) {
     var x = dx();
@@ -1350,7 +1378,7 @@
     });
     var strat = rep.strategy ? '<div class="w483-strat w483-dstrat"><b>🎯 한 줄 전략</b><span>' + fmtInline(flatSumParens(rep.strategy)) + '</span></div>' : '';
     var note = '<p class="w483-note">' + (rep.source === 'ai' ? '🤖 Workers AI 편집 · ' : '⚙️ 수집 수치 자동 정리 · ')
-      + esc((pubFull(rep) ? pubFull(rep) + ' · ' : '') + (rep.date ? rep.date.replace(/-/g, '.') + ' 기준' : '')) + ' · 수치는 발행 시점 수집 기준이며 투자 판단의 책임은 본인에게 있습니다.</p>';
+      + esc((pubFull(rep) ? pubFull(rep) + ' · ' : '') + (rep.date ? rep.date.replace(/-/g, '.') + ' 기준' : '')) + ' · 본문 수치는 발행 시각 기준 스냅샷 · 테마·공매도·공포탐욕 카드는 조회 시점 기준이며 투자 판단의 책임은 본인에게 있습니다.</p>';
     return '<div class="w483-dash" id="reportDash">'
       + corrHtml(rep)
       + '<div class="w483-dkpi" id="reportKpi">' + kpi + '</div>'
@@ -1439,7 +1467,7 @@
       }).join('') + '</div>';
     }
     html += '<p class="w483-note">' + (r.source === 'ai' ? '🤖 Workers AI 편집 · ' : '⚙️ 수집 수치 자동 정리 · ')
-      + esc((pubFull(r) ? pubFull(r) + ' · ' : '') + (r.date ? r.date.replace(/-/g, '.') + ' 기준' : '')) + ' · 수치는 발행 시점 수집 기준이며 투자 판단의 책임은 본인에게 있습니다.</p>';
+      + esc((pubFull(r) ? pubFull(r) + ' · ' : '') + (r.date ? r.date.replace(/-/g, '.') + ' 기준' : '')) + ' · 본문 수치는 발행 시각 기준 스냅샷 · 테마·공매도·공포탐욕 카드는 조회 시점 기준이며 투자 판단의 책임은 본인에게 있습니다.</p>';
     body.innerHTML = html;
     body.scrollTop = 0;
     var moreBtn = $('#reportMetricsMore');
@@ -1959,7 +1987,7 @@
       /* ── 상단 헤더 ── v4.11.7 · 최종 로고 마크(라이브 링) + 타이틀 */
       p.mark(PAD + 17, cy + 17, 15);
       p.text(PAD + 40, cy + 26, '마켓라이브 시황 리포트', F(850, 27), BLUE);
-      var badgeTxt = meta.icon + ' ' + meta.label;
+      var badgeTxt = isKrHolidayRep(rep) ? '🎄 휴장 시황' : (meta.icon + ' ' + meta.label);
       var bw = tw(badgeTxt, F(850, 22)) + 38;
       var bx = W - PAD - bw;
       p.rect(bx, cy - 6, bw, 42, 12, meta.color || '#6d5efc', null);
