@@ -1151,6 +1151,8 @@ window.ML_I18N_DATA = {
     ['코인 공포·탐욕은 alternative.me, VIX는 CBOE·CNBC 기준이에요(미국 정규장 중엔 실시간, 마감 중엔 전일 종가).', 'Coin Fear & Greed comes from alternative.me, and VIX from CBOE·CNBC (live during the US session, previous close when closed).', '加密恐惧与贪婪来自alternative.me，VIX以CBOE·CNBC为准（美股交易时段实时，休市为前收盘）。', '暗号資産の恐怖・強欲指数はalternative.me、VIXはCBOE·CNBC基準です（米国取引時間中はリアルタイム、閉場中は前日終値）。'],
     /* ── v4.12.17 · 코스피·코스닥 거래대금 (KRX / NXT / 통합) ── */
     ['통합', 'Total', '合计', '合計'],
+    /* v4.12.73 · 코스피·코스닥 거래대금 중복 수정 — 전체 거래대금 1줄 */
+    ['전체 거래대금', 'Total turnover', '全体成交额', '全体売買代金'],
     ['거래대금 (단위: 조원)', 'Turnover (tn KRW)', '成交额 (万亿)', '売買代金 (兆)'],
     ['지연', 'Delayed', '延迟', '遅延'],
     ['NXT 연결 대기', 'NXT pending', 'NXT 等待中', 'NXT 接続待ち'],
