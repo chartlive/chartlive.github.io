@@ -13,6 +13,8 @@
   LD_LIBRARY_PATH=/workspace/.chromeruntime/lib python3 tests/verify_v41250.py          # 로컬
   LD_LIBRARY_PATH=/workspace/.chromeruntime/lib python3 tests/verify_v41250.py --live   # 라이브
 """
+# NOTE(v4.12.76): POC 우측 축 배지·paintProfile POC 라벨은 v4.12.76 에서 제거됨(매물대 막대만 유지). 이 스크립트의 POC 라벨 기대값은 이력용이며 v4.12.76 검수는 tests/verify_v41276.py [D3] 를 본다.
+
 import argparse, asyncio, base64, functools, http.server, json, os, socketserver, threading, time, urllib.error, urllib.request, urllib.parse
 from playwright.async_api import async_playwright
 

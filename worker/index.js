@@ -7,13 +7,26 @@
    시크릿은 Cloudflare Worker Secrets(KIS_APP_KEY·KIS_APP_SECRET)에서만 읽는다.
    ═══════════════════════════════════════════════════════════════ */
 
+import { AsyncLocalStorage } from 'node:async_hooks';
+
 const KIS_BASE = 'https://openapi.koreainvestment.com:9443';
 /* ── 오리진 잠금 : 우리 사이트에서만 브라우저 API 를 부를 수 있다 ──
    허용 = 구 도메인(301 호환 · ALLOWED_ORIGINS) · dannyyoon7.github.io(깃허브 리다이렉트) · marketlive.kr / www.marketlive.kr(사용자 도메인 · https 전용) · 로컬 테스트(localhost / 127.0.0.1)
    ※ 2026-12-20 GitHub Pages HTTPS 인증서 발급 + Enforce HTTPS 활성화 완료 → 임시 응급 허용(http://marketlive.kr · http://www.marketlive.kr) 제거(v1.9.15).
    Origin 헤더가 아예 없는 호출(curl·서버·워커 자체)은 브라우저가 아니므로 통과시키고 CORS 헤더만 붙이지 않는다. */
 const ALLOWED_ORIGINS = ['https://chartlive.github.io', 'https://dannyyoon7.github.io', 'https://marketlive.kr', 'https://www.marketlive.kr'];
-let ACAO = 'https://chartlive.github.io';   // 요청마다 fetch() 시작에서 실제 허용 오리진으로 바뀐다
+/* ══ v1.10.19 · P0-1 CORS 경쟁조건 수정 ══
+   이전: 모듈 전역 `let ACAO` 를 요청 시작 때 덮어쓰고 corsHeaders() 가 그 전역값을 읽었다 →
+   핸들러가 여러 await(업스트림 fetch)를 거치는 사이 같은 아이솔레이트로 들어온 다른 요청이
+   전역값을 바꿔 버려, 실사용자 응답에 다른 오리진(localhost 등) ACAO 가 섞였다(80건 중 1건 재현).
+   지금: 요청 진입 시 계산한 오리진을 AsyncLocalStorage(요청별 저장소)에 넣고 corsHeaders() 가
+   그 저장소의 값만 읽는다 — 동시 요청 간 오리진 오염 0건. */
+const ACAO_FALLBACK = 'https://chartlive.github.io';
+const ACAO_ALS = new AsyncLocalStorage();
+function currentAcao() {
+  try { const st = ACAO_ALS.getStore(); if (st && st.acao) return st.acao; } catch (_) {}
+  return ACAO_FALLBACK;
+}
 function originAllowed(o) {
   if (!o) return false;
   if (ALLOWED_ORIGINS.includes(o)) return true;
@@ -22,9 +35,9 @@ function originAllowed(o) {
   if (/^https:\/\/(localhost|127\.0\.0\.1)(:\d{1,5})?$/.test(o)) return true;
   return false;
 }
-function corsHeaders() {
+function corsHeaders(acao) {
   return {
-    'Access-Control-Allow-Origin': ACAO,
+    'Access-Control-Allow-Origin': (acao || currentAcao()),
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
     'Access-Control-Allow-Headers': '*',
     'Access-Control-Max-Age': '86400',
@@ -10623,6 +10636,18 @@ async function fedwatchCompute(env) {
 
 export default {
   async fetch(request, env, ctx) {
+    /* v1.10.19 · P0-1 — 요청마다 오리진을 계산해 AsyncLocalStorage 에 넣고 핸들러를 실행한다.
+       같은 아이솔레이트에서 동시에 들어온 다른 오리진 요청이 하나도 섞이지 않는다. */
+    const origin = request.headers.get('Origin') || '';
+    const acao = (origin && originAllowed(origin)) ? origin : ACAO_FALLBACK;
+    return ACAO_ALS.run({ acao }, () => handleFetch(request, env, ctx, origin, acao));
+  },
+  async scheduled(event, env, ctx) {
+    return handleScheduled(event, env, ctx);
+  },
+};
+
+async function handleFetch(request, env, ctx, origin, acao) {
     const url = new URL(request.url);
     const p = url.pathname;
 
@@ -10630,19 +10655,16 @@ export default {
        Origin 헤더가 있는데 우리 사이트가 아니면 브라우저 요청이므로 즉시 403.
        (헤더가 없으면 curl·서버·워커 자체 호출 → 브라우저 차단과 무관하므로 통과)
        /health 는 상태 확인용이라 예외. */
-    const origin = request.headers.get('Origin') || '';
     const isHealth = p === '/' || p === '/health';
     if (origin) {
       if (!originAllowed(origin)) {
         if (!isHealth) return jbody({ ok: false, error: 'origin not allowed', origin: origin.slice(0, 80) }, 403);
-      } else {
-        ACAO = origin;
       }
     }
-    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders() });
+    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders(acao) });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.10.18', site: '4.12.71', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.10.19', site: '4.12.76', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           kv: !!env.KIS_KV, d1: !!env.DB, ai: !!env.AI, aiModel: AI_OK_MODEL || '', aiPromptVer: AI_PROMPT_VER, gemini: geminiKeys(env).length, plazaAdmin: !!env.PLAZA_ADMIN_PIN,
           feats: ['hangang', 'lotto', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'ranking/us', 'sectors/kr', 'sectors/us', 'sectors/stocks', 'heatmap/kr', 'heatmap/us', 'heatmap/quotes', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'translate', 'ai/chat', 'ai/search', 'weather/kr', 'share', 'report/daily', 'report/live', 'report/list', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'investing/calendar', 'investing/futures', 'investing/candles', 'kis/trend/market', 'kis/trend/stock', 'nxt/market', 'turnover/daily', 'krx/close', 'short/root', 'short/top', 'short/stock', 'supply/top', 'themes/kr', 'themes/kr/{no}', 'company/kr/{code}', 'company/us/{ticker}', 'paper/rank', 'lotto/log', 'lotto/hits', 'fedwatch'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
@@ -12115,15 +12137,15 @@ export default {
     } catch (e) {
       return jbody({ ok: false, error: String((e && e.message) || e) }, 500);
     }
-  },
+}
 
+async function handleScheduled(event, env, ctx) {
   /* ── v1.8.5 · Cron Triggers — 국장 4타임 + 미장 4타임 = 8타임 자동 생성 ──
      단일 크론(*\/5 * * * *)만 등록하고, 실행될 때마다 KST·뉴욕 시계를 읽어
      발행 시각(±4분)이 된 타임만 생성한다. 뉴욕 시계를 읽으므로 서머타임도 자동 대응.
      · 국장: 평일 08:25 장전 · 11:30 오전 · 13:30 오후 · 15:50 마감 (KST)
      · 미장: 뉴욕 거래일 08:30 장전 · 11:30 전반 · 14:00 후반 · 16:15 마감 (ET)
      같은 날짜·타입이 이미 KV 에 있으면 건너뛴다. 실패해도 GET /report/daily 가 안전망. */
-  async scheduled(event, env, ctx) {
     const due = rptDueSlots();
     const job = (async () => {
       const p = kstParts();
@@ -12179,5 +12201,4 @@ export default {
     })();
     if (ctx && ctx.waitUntil) ctx.waitUntil(job);
     else await job;
-  },
-};
+}

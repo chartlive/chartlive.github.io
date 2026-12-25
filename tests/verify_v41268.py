@@ -4,6 +4,8 @@
    · 목록 초심플 다이어트 · ? 아이콘 통일 · esf/nqf 쌍둥이 제거 · US 2000 지연 오표기 · EN Auto Auto summary
   LD_LIBRARY_PATH=/workspace/.chromeruntime/lib python3 tests/verify_v41268.py --live
 """
+# NOTE(v4.12.76): 상단 3칩 상태바(.sb-chip·#sbKr/#sbUs/#sbOv)는 v4.12.76 A안(조용한 텍스트 + 알약 1개 #sbPill)으로 바뀌었다. 이 스크립트의 3칩 셀렉터는 이력용이며 v4.12.76 검수는 tests/verify_v41276.py [A1~B3] 를 본다.
+
 import argparse, asyncio, functools, http.server, json, os, re, socketserver, threading, time, urllib.request, urllib.error
 from playwright.async_api import async_playwright
 

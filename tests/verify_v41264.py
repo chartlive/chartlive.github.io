@@ -35,6 +35,8 @@
   LD_LIBRARY_PATH=/workspace/.chromeruntime/lib python3 tests/verify_v41264.py --local
   LD_LIBRARY_PATH=/workspace/.chromeruntime/lib python3 tests/verify_v41264.py --live
 """
+# NOTE(v4.12.76): 종목 상세의 'AI 분석' 탭은 v4.12.76 에서 없어지고 헤더 [🤖 AI 분석] 버튼 → 모달 #aiBd 로 옮겨졌다. 기본 탭은 '종합'(2열 16칸). 이 스크립트의 4탭(AI 분석) 가정은 이력용이며 v4.12.76 검수는 tests/verify_v41276.py [C1~D2, E1] 를 본다.
+
 import argparse, asyncio, datetime, functools, http.server, json, os, re, socketserver, threading, time, urllib.request, urllib.error
 from playwright.async_api import async_playwright
 

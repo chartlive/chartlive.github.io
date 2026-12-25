@@ -5,6 +5,8 @@
   · 🌙 시장 탭 24시간 독립 탭 + 동적 CTA · 🗺️ 히트맵 빈 타일 0 · v4.12.69 시각 수정 5건 · ads.txt/AdSense
   LD_LIBRARY_PATH=/workspace/.chromeruntime/lib python3 tests/verify_v41270.py [--live]
 """
+# NOTE(v4.12.76): `.sb-chips`·#sbOv/#sbKr 칩은 v4.12.76 A안 #sbPill 로 바뀌었다 — v4.12.76 검수는 tests/verify_v41276.py [A1~B3] 를 본다.
+
 import argparse, asyncio, base64, functools, http.server, json, os, re, socketserver, threading, time, urllib.request, urllib.error
 from playwright.async_api import async_playwright
 

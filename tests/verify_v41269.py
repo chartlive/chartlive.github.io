@@ -5,6 +5,8 @@
   · 탭 어디서나 3칩 동작 · 기존 글로벌 마켓(#hMktSec) 상시 노출
   LD_LIBRARY_PATH=/workspace/.chromeruntime/lib python3 tests/verify_v41269.py --live
 """
+# NOTE(v4.12.76): #sbOv/#sbKr/#sbUs 칩 클릭은 #sbPill(알약 1개)로 바뀌었다 — v4.12.76 검수는 tests/verify_v41276.py [B3] 를 본다.
+
 import argparse, asyncio, functools, http.server, json, os, re, socketserver, threading, time, urllib.request, urllib.error
 from playwright.async_api import async_playwright
 
