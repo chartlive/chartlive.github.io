@@ -14516,7 +14516,7 @@ function news3hData() {
   lines.push('더 자세히 보기 · ' + news3hLink());
   const text = lines.join('\n');
   const html = `<section class="nbrf-card" aria-label="마켓라이브 3시간 뉴스 브리핑">
-      <div class="nbrf-hd"><span class="nbrf-ic" aria-hidden="true">📊</span><b>마켓라이브 3시간 뉴스 브리핑</b><em>${escHtml(sub)}</em></div>
+      <div class="nbrf-hd"><span class="nbrf-ic" aria-hidden="true">📊</span><b>마켓라이브 3시간 뉴스 브리핑</b><em>${escHtml(sub.replace(' KST', ''))}</em></div>
       <ol class="nbrf-list">${pk.list.map((x) => `<li><a href="${escAttr(x.link)}" target="_blank" rel="noopener noreferrer"><i class="nbrf-tag ${escAttr(x.cat || 'kr')}">${escHtml(NEWS_CAT_LABEL[x.cat] || x.tag || '뉴스')}</i><span>${escHtml(String(x.title || '').trim())}</span><small>${escHtml(x.src || '')}</small></a></li>`).join('')}</ol>
       <div class="nbrf-ft">더 자세히 보기 · <span>${escHtml(news3hLink().replace(/^https?:\/\//, ''))}</span></div>
     </section>`;
