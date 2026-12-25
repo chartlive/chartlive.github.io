@@ -170,7 +170,8 @@ def api_checks(live):
         check("[9] LIVE index — v4.12.70 · adsbygoogle 스크립트",
               "v4.12.70" in b and "ca-pub-6434460045873857" in b and "?v=4.12.70" in b, s)
         s, b = http_get(SITE + "/sw.js")
-        check("[9] LIVE sw.js — ml-v4.12.70 · SHELL mp4 0", "ml-v4.12.70" in b and "luna-seamless.mp4" not in b, s)
+        shl = b[b.index("const SHELL = ["):b.index("];", b.index("const SHELL = ["))] if "const SHELL = [" in b else ""
+        check("[9] LIVE sw.js — ml-v4.12.70 · SHELL mp4 0 · ?v=4.12.70 키", "ml-v4.12.70" in b and ".mp4" not in shl and "./app.js?v=4.12.70" in shl, s)
 
 
 async def wait_for(pg, expr, tries=40, gap=300):
