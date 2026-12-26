@@ -2209,6 +2209,7 @@ function lottoCacheTtl(isStats) {
 
 /* ══════════════════════════════════════════════════════════════════
    v1.10.9 · 🎯 로또 "생성 번호 중 일치" 자동 집계 (Cloudflare D1 marketlive-db · 개인정보 0)
+   v1.10.24 · 1·2·3등 일치 세트 lotto_round_hits 저장 + GET /lotto/hits topHits·totalDrawsAllTime·pendingSets·todayDraws
    ─ POST /lotto/log   뽑은 번호 세트 기록 (fire-and-forget · uid·IP·닉 저장 0 · 세트 단위)
    ─ GET  /lotto/hits  회차별 대조 요약 (60초 Edge 캐시 · 문구는 항상 "생성 번호 중 일치")
    · 문장 규칙: 과장 문구(당첨…자 표현) 금지 — "생성 번호 중 일치"만 사용.
@@ -2229,6 +2230,9 @@ async function lottoHitsEnsureTables(env) {
       env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_lotto_draws_round ON lotto_draws (draw_no, id)'),
       env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_lotto_draws_created ON lotto_draws (created_at)'),
       env.DB.prepare('CREATE TABLE IF NOT EXISTS lotto_round_stats (round INTEGER PRIMARY KEY, draw_date TEXT NOT NULL DEFAULT \'\', win_nums TEXT NOT NULL, bonus INTEGER, total_sets INTEGER NOT NULL DEFAULT 0, m1 INTEGER NOT NULL DEFAULT 0, m2 INTEGER NOT NULL DEFAULT 0, m3 INTEGER NOT NULL DEFAULT 0, m4 INTEGER NOT NULL DEFAULT 0, m5 INTEGER NOT NULL DEFAULT 0, checked_at INTEGER NOT NULL, src TEXT NOT NULL DEFAULT \'cron\')'),
+      /* v1.10.24 · 1~3등 일치 세트(익명 · 개인정보 0) — 회차당 최대 50건 */
+      env.DB.prepare('CREATE TABLE IF NOT EXISTS lotto_round_hits (id INTEGER PRIMARY KEY AUTOINCREMENT, round INTEGER NOT NULL, rank INTEGER NOT NULL, nums TEXT NOT NULL, bonus INTEGER, win_nums TEXT NOT NULL, win_bonus INTEGER, matched_at INTEGER NOT NULL)'),
+      env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_lotto_round_hits_round ON lotto_round_hits (round, rank)'),
     ]);
     LOTTO_TABLES_READY = true;
     return true;
@@ -2303,8 +2307,10 @@ function lottoRankOf(nums6, bonusSet, winNums, winBonus) {
   return 0;
 }
 async function lottoAggregateRound(env, draw, src) {
-  const win = draw.numbers.map(Number), bonus = num(draw.bonus) || 0;
+  const win = draw.numbers.map(Number).sort((a, b) => a - b), bonus = num(draw.bonus) || 0;
+  const winCsv = win.join(',');
   const r = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }; let total = 0, lastId = 0;
+  const hits = [];                                           /* v1.10.24 · 1~3등 일치 세트(익명 — uid·IP·닉 저장 0) */
   for (let guard = 0; guard < 40; guard++) {                 /* 최대 20,000세트 */
     const res = await env.DB.prepare('SELECT id, nums, bonus FROM lotto_draws WHERE draw_no=?1 AND id>?2 ORDER BY id LIMIT 500').bind(draw.round, lastId).all();
     const rows = (res && res.results) || [];
@@ -2315,16 +2321,32 @@ async function lottoAggregateRound(env, draw, src) {
       total++;
       const rk = lottoRankOf(ns, row.bonus, win, bonus);
       if (rk) r[rk]++;
+      if (rk >= 1 && rk <= 3) {                              /* 1·2·3등만 저장 후보 */
+        const sorted = ns.slice().sort((a, b) => a - b);
+        let bv = (row.bonus == null || row.bonus === '') ? null : Number(row.bonus);
+        if (bv != null && !(Number.isInteger(bv) && bv >= 1 && bv <= 45)) bv = null;
+        hits.push({ id: num(row.id), rank: rk, nums: sorted.join(','), bonus: bv });
+      }
     }
     lastId = num(rows[rows.length - 1].id);
     if (rows.length < 500) break;
   }
+  const now = Date.now();
+  /* 재대조 멱등 — 같은 회차의 기존 1~3등 기록을 지우고 다시 넣는다(중복 0) · rank ASC(1등→2등→3등) · 회차당 최대 50건 */
+  hits.sort((a, b) => (a.rank - b.rank) || (a.id - b.id));
+  const top = hits.slice(0, 50);
+  const hitStmts = [env.DB.prepare('DELETE FROM lotto_round_hits WHERE round=?1').bind(draw.round)];
+  for (const h of top) {
+    hitStmts.push(env.DB.prepare('INSERT INTO lotto_round_hits(round,rank,nums,bonus,win_nums,win_bonus,matched_at) VALUES (?1,?2,?3,?4,?5,?6,?7)')
+      .bind(draw.round, h.rank, h.nums, h.bonus, winCsv, bonus || null, now));
+  }
+  await env.DB.batch(hitStmts);
   await env.DB.prepare(
     'INSERT INTO lotto_round_stats(round,draw_date,win_nums,bonus,total_sets,m1,m2,m3,m4,m5,checked_at,src) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12) ' +
     'ON CONFLICT(round) DO UPDATE SET draw_date=excluded.draw_date, win_nums=excluded.win_nums, bonus=excluded.bonus, total_sets=excluded.total_sets, ' +
     'm1=excluded.m1, m2=excluded.m2, m3=excluded.m3, m4=excluded.m4, m5=excluded.m5, checked_at=excluded.checked_at, src=excluded.src'
-  ).bind(draw.round, draw.date || '', win.slice().sort((a, b) => a - b).join(','), bonus || null, total, r[1], r[2], r[3], r[4], r[5], Date.now(), src || 'cron').run();
-  return { round: draw.round, total: total, ranks: r };
+  ).bind(draw.round, draw.date || '', winCsv, bonus || null, total, r[1], r[2], r[3], r[4], r[5], now, src || 'cron').run();
+  return { round: draw.round, total: total, ranks: r, topHits: top.length };
 }
 /* 토요일 20:35 추첨 → 20:45부터 대조. 실패 대비 일요일 00:00~03:00·월요일 00:00~00:30 재시도 창 */
 function lottoAggWindow(p) {
@@ -2363,7 +2385,31 @@ async function lottoHitsPayload(env) {
       rounds: Math.round(num(agg.rounds)), from: Math.round(num(agg.frm)), to: Math.round(num(agg.too)), totalSets: Math.round(num(agg.ts)),
       ranks: { '1': Math.round(num(agg.s1)), '2': Math.round(num(agg.s2)), '3': Math.round(num(agg.s3)), '4': Math.round(num(agg.s4)), '5': Math.round(num(agg.s5)) },
     } : { rounds: 0, from: 0, to: 0, totalSets: 0, ranks: { '1': 0, '2': 0, '3': 0, '4': 0, '5': 0 } };
-    return { ok: true, src: 'd1', label: '생성 번호 중 일치', latest: latest, cumulative: cumulative, recent: recent.slice(0, 5), ts: Date.now() };
+    /* ── v1.10.24 · 1~3등 일치 목록(최신순 최대 30건) · 누적 발행 게임 수(관리자 #admin 카드용) ── */
+    const hr = await env.DB.prepare('SELECT h.round, h.rank, h.nums, h.bonus, h.win_nums, h.win_bonus, h.matched_at, COALESCE(s.draw_date, \'\') AS draw_date FROM lotto_round_hits h LEFT JOIN lotto_round_stats s ON s.round = h.round ORDER BY h.round DESC, h.rank ASC, h.id ASC LIMIT 30').all();
+    const csv6 = (csv) => String(csv || '').split(',').map((x) => parseInt(x, 10)).filter((n) => n >= 1 && n <= 45).slice(0, 6);
+    const topHits = ((hr && hr.results) || []).map((h) => ({
+      round: Math.round(num(h.round)), rank: Math.round(num(h.rank)), date: String(h.draw_date || ''),
+      nums: csv6(h.nums), bonus: (h.bonus == null || h.bonus === '') ? null : Math.round(num(h.bonus)),
+      winNums: csv6(h.win_nums), winBonus: (h.win_bonus == null || h.win_bonus === '') ? null : Math.round(num(h.win_bonus)),
+      matchedAt: Math.round(num(h.matched_at)),
+    })).filter((h) => h.round >= 1 && h.rank >= 1 && h.rank <= 3 && h.nums.length === 6 && h.winNums.length === 6);
+    const totRow = await env.DB.prepare('SELECT COUNT(*) AS c FROM lotto_draws').first();
+    const totalDrawsAllTime = Math.round(num(totRow && totRow.c));
+    /* 아직 lotto_round_stats 에 집계되지 않은(추첨 대기 중인) 회차의 발행 게임 수 = pendingSets */
+    const pendRow = await env.DB.prepare('SELECT COUNT(*) AS c FROM lotto_draws WHERE draw_no > COALESCE((SELECT MAX(round) FROM lotto_round_stats), 0)').first();
+    const pendingSets = Math.round(num(pendRow && pendRow.c));
+    /* 오늘(KST) 발행 수 */
+    let todayDraws = 0;
+    try {
+      const kp = kstParts();
+      const dayStart = Date.UTC(+kp.ymd.slice(0, 4), +kp.ymd.slice(4, 6) - 1, +kp.ymd.slice(6, 8)) - 9 * 3600e3;
+      const tdRow = await env.DB.prepare('SELECT COUNT(*) AS c FROM lotto_draws WHERE created_at >= ?1').bind(dayStart).first();
+      todayDraws = Math.round(num(tdRow && tdRow.c));
+    } catch (_) {}
+    return { ok: true, src: 'd1', label: '생성 번호 중 일치', latest: latest, cumulative: cumulative, recent: recent.slice(0, 5),
+      topHits: topHits, hasTopHits: topHits.length > 0,
+      totalDrawsAllTime: totalDrawsAllTime, pendingSets: pendingSets, todayDraws: todayDraws, ts: Date.now() };
   } catch (_) { return null; }
 }
 
@@ -11129,7 +11175,7 @@ async function handleFetch(request, env, ctx, origin, acao) {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders(acao) });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.10.23', site: '4.12.81', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.10.24', site: '4.12.84', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           kv: !!env.KIS_KV, d1: !!env.DB, ai: !!env.AI, aiModel: AI_OK_MODEL || '', aiPromptVer: AI_PROMPT_VER, gemini: geminiKeys(env).length, plazaAdmin: !!env.PLAZA_ADMIN_PIN,
           feats: ['hangang', 'lotto', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'ranking/us', 'sectors/kr', 'sectors/us', 'sectors/stocks', 'heatmap/kr', 'heatmap/us', 'heatmap/quotes', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'translate', 'ai/chat', 'ai/search', 'weather/kr', 'share', 'report/daily', 'report/live', 'report/list', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'investing/calendar', 'investing/futures', 'investing/candles', 'kis/trend/market', 'kis/trend/stock', 'nxt/market', 'turnover/daily', 'krx/close', 'short/root', 'short/top', 'short/stock', 'supply/top', 'themes/kr', 'themes/kr/{no}', 'company/kr/{code}', 'company/us/{ticker}', 'paper/rank', 'lotto/log', 'lotto/hits', 'fedwatch', 'fx/usdkrw'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,

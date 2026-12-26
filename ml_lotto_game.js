@@ -2,6 +2,7 @@
    마켓라이브 · 🎱 로또 번호 뽑기 — 독립 모듈 v1.0.0 (개미놀이터 미니게임)
    ─ 기존 파일(app.js · index.html · v480_widgets.* · sw.js · worker/*)을 전혀 건드리지 않는다.
    ─ 연동: <script src="ml_lotto_game.js?v=1"></script> 한 줄 + window.openLottoGame() 호출
+   ─ v4.12.84: 🏆 1~3등 일치 공지 버튼 + 번호 비교 모달(뒤로가기 LIFO) · 📺 추첨 생방송 공식 링크(토 20:20~20:50 KST LIVE 배지)
    ─ 공개 API: window.openLottoGame() / window.MLLottoGame
        { version, open, close, isOpen, isBusy, drawBatch(count, opts),
          buildCardCanvas(sets, ts) → Promise<canvas>, getState, resetState,
@@ -56,6 +57,10 @@
     var _cs = document.currentScript || document.querySelector('script[src$="ml_lotto_game.js"], script[src*="ml_lotto_game.js"]');
     if (_cs && _cs.src) BASE = _cs.src.replace(/[^/]*$/, '');
   } catch (_) {}
+
+  /* v4.12.84 · 📺 실시간 추첨 방송은 공식 외부 링크만(임베드 금지) + 🏆 1~3등 일치 공지 */
+  var LOTTO_LIVE_URL = 'https://www.youtube.com/@MBC_Lotto645_Pension/streams';
+  var LOTTO_PROG_URL = 'https://program.imbc.com/lotto';
 
   /* ────────────────────────────────────────────────────────────────
      0) 유틸
@@ -467,7 +472,7 @@
   var modalBuilt = false;
   var ui = {
     open: false, busy: false, skip: false, closing: false, tab: 'draw',
-    sets: null, drawn: 0, count: 5, ts: 0, shareOpen: false, nsheet: false, resCleared: false,
+    sets: null, drawn: 0, count: 5, ts: 0, shareOpen: false, nsheet: false, resCleared: false, noticeOpen: false,
     ntab: 'fixed', draftFixed: [], draftExclude: [], lastFocus: null,
     look: { loaded: false, loading: false, data: null, error: null, round: null, tried: 0, statsErr: 0 }
   };
@@ -529,6 +534,10 @@
       + '</nav>'
       + '<div class="mll-body" id="mllBody">'
       +   '<button type="button" class="mll-hitbar" id="mllHitBar" hidden></button>'
+      +   '<a class="mll-livebar" id="mllLiveBar" href="' + LOTTO_LIVE_URL + '" target="_blank" rel="noopener noreferrer" aria-label="MBC 유튜브에서 로또 추첨 생방송 보기">'
+      +     '<span class="mll-livebar-ic" aria-hidden="true">📺</span>'
+      +     '<span class="mll-livebar-tx"><span class="mll-livebar-top"><b id="mllLiveT">추첨 생방송 보기</b><span class="mll-livebar-badge" id="mllLiveBadge" hidden>🔴 LIVE · 토 20:35</span></span><small id="mllLiveSub">매주 토 20:35 KST · MBC 유튜브 ↗</small></span>'
+      +   '</a>'
       +   '<div class="mll-view" id="mllViewDraw">'
       +     '<div class="mll-opts">'
       +       '<div class="mll-seg" role="group" aria-label="게임 수">'
@@ -621,6 +630,10 @@
       +   '</div>'
       +   '<p class="mll-share-hint">저장이 안 되면 미리보기 이미지를 길게 눌러 사진첩에 저장하세요.</p>'
       + '</div>'
+      + '<div class="mll-notice" id="mllNotice" hidden>'
+      +   '<div class="mll-notice-hd"><b>🏆 1~3등 일치 공지</b><button type="button" class="mll-icbtn" id="mllNoticeClose" aria-label="닫기">✕</button></div>'
+      +   '<div class="mll-notice-body" id="mllNoticeBody"></div>'
+      + '</div>'
       + '<div class="mll-toast" id="mllToast" role="status" aria-live="polite"></div>';
     wrap.appendChild(m);
     document.body.appendChild(back);
@@ -652,6 +665,8 @@
       nGrid: $('#mllNGrid', m), numReset: $('#mllNumReset', m), numApply: $('#mllNumApply', m),
       share: $('#mllShare', m), shareClose: $('#mllShareClose', m), sharePrev: $('#mllSharePrev', m),
       shareMeta: $('#mllShareMeta', m), shareGo: $('#mllShareGo', m), shareCopy: $('#mllShareCopy', m), shareSave: $('#mllShareSave', m),
+      liveBar: $('#mllLiveBar', m), liveT: $('#mllLiveT', m), liveSub: $('#mllLiveSub', m), liveBadge: $('#mllLiveBadge', m),
+      notice: $('#mllNotice', m), noticeBody: $('#mllNoticeBody', m), noticeClose: $('#mllNoticeClose', m),
       toast: $('#mllToast', m)
     };
     bindAll();
@@ -689,6 +704,7 @@
     if (state.recent.length && !ui.sets && !ui.resCleared) showRecentResult(0, true);
     try { flushPendingLotto(); } catch (_) {}
     try { loadHitStats(); } catch (_) {}
+    try { paintLiveBar(); } catch (_) {}
     layoutCanvas();
     startLoop();
     initFrameImg();
@@ -706,6 +722,7 @@
     if (!ui.open) return;
     ui.closing = true;
     if (ui.busy) ui.skip = true;
+    if (ui.noticeOpen) closeNotice();
     if (ui.shareOpen) closeShare(true);
     if (ui.nsheet) closeNumSheet(true);
     ui.open = false;
@@ -4001,23 +4018,35 @@
     return out.join(' · ');
   }
   function hitCache() { try { return JSON.parse(localStorage.getItem(HIT_KEY) || 'null'); } catch (_) { return null; } }
+  /* v4.12.84 · 🏆 상단 「1~3등 일치 공지」 버튼 — 평상시 은은한 회색 · 1~3등 발생 시 황금 배지 강조(탭 → 번호 비교 모달) */
+  function topHitsOf(d) { return (d && Array.isArray(d.topHits)) ? d.topHits : []; }
+  function hit6(a) { return Array.isArray(a) ? a.map(Number).filter(function (x) { return x >= 1 && x <= 45; }).slice(0, 6) : []; }
+  function fmtHitDate(str) { return fmtDateStr(str) || ''; }
   function paintHitBar(d) {
     var el = els && els.hitBar; if (!el) return;
     var L = d && d.latest;
-    if (!L) { el.hidden = true; return; }
-    var total = Number(L.totalSets) || 0, hits = hitListOf(L.ranks);
-    if (hits) {
-      el.textContent = '🏆 생성 번호 중 일치 · ' + hits + ' (제 ' + L.round + '회)';
-      el.classList.remove('zero');
+    var top = topHitsOf(d);
+    if (!L && !top.length) { el.hidden = true; try { if (ui.noticeOpen) renderNotice(); } catch (_) {} return; }
+    if (top.length) {
+      var h0 = top[0];
+      el.innerHTML = '<span class="mll-hitbar-t">🏆 제 ' + esc(h0.round) + '회 1·2·3등 일치 번호 나왔어요!</span><em class="mll-hitbar-go">보기 ›</em>';
+      el.classList.add('gold'); el.classList.remove('zero');
+      el.setAttribute('aria-label', '제 ' + esc(h0.round) + '회 1~3등 일치 공지 보기');
     } else {
-      el.textContent = '🎯 생성 번호 중 일치 · 아직 없음 (제 ' + L.round + '회 · ' + total.toLocaleString('ko-KR') + '세트 대조)';
-      el.classList.add('zero');
+      var sub = '제 ' + L.round + '회 · ' + (Number(L.totalSets) || 0).toLocaleString('ko-KR') + '세트 대조';
+      el.innerHTML = '<span class="mll-hitbar-t">🏆 1~3등 일치 공지 · 아직 없음</span><em class="mll-hitbar-go">' + esc(sub) + ' ›</em>';
+      el.classList.add('zero'); el.classList.remove('gold');
+      el.setAttribute('aria-label', '1~3등 일치 공지 보기');
     }
     el.hidden = false;
+    try { if (ui.noticeOpen) renderNotice(); } catch (_) {}
   }
   function loadHitStats(force) {
     try {
-      if (!force) { var c = hitCache(); if (c && c.ts && Date.now() - c.ts < 5 * 60000) { paintHitBar(c); return; } }
+      if (!force) {
+        var c = hitCache();
+        if (c && c.ts && Date.now() - c.ts < 5 * 60000 && Array.isArray(c.topHits) && typeof c.totalDrawsAllTime === 'number') { paintHitBar(c); return; }
+      }
     } catch (_) {}
     fetchJson(lottoApiBase() + '/hits', 6000).then(function (r) {
       if (!r || !r.ok || !r.data || !r.data.ok) return;
@@ -4025,6 +4054,109 @@
       try { localStorage.setItem(HIT_KEY, JSON.stringify(d)); } catch (_) {}
       paintHitBar(d);
     });
+  }
+  /* ── v4.12.84 · 📺 추첨 생방송 공식 링크 · 토 20:20~20:50 KST 라이브 창이면 🔴 LIVE 배지 자동 점등 ── */
+  function isLiveWindow(ms) {
+    var d = kstDate(ms == null ? Date.now() : ms);
+    if (d.getUTCDay() !== 6) return false;                        /* 토요일 */
+    var m = d.getUTCHours() * 60 + d.getUTCMinutes();
+    return m >= 20 * 60 + 20 && m <= 20 * 60 + 50;               /* 20:20 ~ 20:50 KST */
+  }
+  function paintLiveBar() {
+    if (!els || !els.liveBar) return;
+    var live = isLiveWindow();
+    els.liveBar.classList.toggle('live', live);
+    if (els.liveBadge) els.liveBadge.hidden = !live;
+    if (els.liveSub) els.liveSub.textContent = live
+      ? '토 20:35 KST · 편성에 따라 시간이 변동될 수 있어요'
+      : '매주 토 20:35 KST · MBC 유튜브 ↗';
+  }
+  function hitCardHTML(h) {
+    var win = hit6(h.winNums), my = hit6(h.nums);
+    var wset = {}; win.forEach(function (n) { wset[n] = 1; });
+    var matched = 0; my.forEach(function (n) { if (wset[n]) matched++; });
+    var wb = (h.winBonus != null && Number(h.winBonus) >= 1 && Number(h.winBonus) <= 45) ? Number(h.winBonus) : null;
+    var mb = (h.bonus != null && Number(h.bonus) >= 1 && Number(h.bonus) <= 45) ? Number(h.bonus) : null;
+    var bonusHit = !!(mb && wb && mb === wb);
+    var rk = Number(h.rank) || 0;
+    var rkCls = rk === 1 ? 'r1' : (rk === 2 ? 'r2' : 'r3');
+    var html = '<article class="mll-nc-card ' + rkCls + '">'
+      + '<div class="mll-nc-chd"><span class="mll-nc-rank ' + rkCls + '">' + rk + '등</span><b>제 ' + esc(h.round) + '회</b><em>' + esc(fmtHitDate(h.date)) + '</em></div>'
+      + '<div class="mll-nc-row"><span class="mll-nc-lb">당첨 번호</span><div class="mll-balls mll-nc-balls mll-nc-winballs">';
+    for (var i = 0; i < win.length; i++) html += ballHTML(win[i]);
+    if (wb) html += '<span class="mll-plus" aria-hidden="true">+</span>' + ballHTML(wb, 'bn');
+    html += '</div></div>'
+      + '<div class="mll-nc-row"><span class="mll-nc-lb">일치 번호</span><div class="mll-balls mll-nc-balls mll-nc-myballs">';
+    for (var j = 0; j < my.length; j++) html += ballHTML(my[j], wset[my[j]] ? 'hit' : '');
+    if (mb) html += '<span class="mll-plus" aria-hidden="true">+</span>' + ballHTML(mb, 'bn' + (bonusHit ? ' hit' : ''));
+    html += '</div></div>'
+      + '<p class="mll-nc-hnote">' + matched + '개 일치' + (bonusHit ? ' + 보너스 일치' : '') + ' · 생성 번호 대조'
+      + '<i>실제 구매·수령과 무관한 익명 생성 번호 대조 결과예요</i></p>'
+      + '</article>';
+    return html;
+  }
+  function broadcastHTML() {
+    var live = isLiveWindow();
+    return '<div class="mll-nc-live' + (live ? ' on' : '') + '">'
+      + '<a class="mll-nc-livebtn" href="' + LOTTO_LIVE_URL + '" target="_blank" rel="noopener noreferrer">'
+      +   '<span class="mll-nc-liveic" aria-hidden="true">📺</span>'
+      +   '<span class="mll-nc-livetx"><b>추첨 생방송 보기</b><small>' + (live ? '🔴 LIVE · 토 20:35 KST · 편성에 따라 시간이 변동될 수 있어요' : '매주 토 20:35 KST · MBC 유튜브 ↗') + '</small></span>'
+      + '</a>'
+      + '<a class="mll-nc-prog" href="' + LOTTO_PROG_URL + '" target="_blank" rel="noopener noreferrer">MBC 로또6/45 프로그램 페이지 ↗</a>'
+      + '</div>';
+  }
+  function renderNotice() {
+    var body = els && els.noticeBody; if (!body) return;
+    var d = hitCache();
+    var top = topHitsOf(d);
+    var C = d && d.cumulative ? d.cumulative : null;
+    var h = '<div class="mll-nc-hero">'
+      + '<div class="mll-nc-kick">생성 번호 중 일치 · 익명 집계</div>'
+      + '<p class="mll-nc-sum">' + (C && Number(C.rounds) > 0
+          ? '누적 <b>' + esc(C.rounds) + '회차</b> · <b>' + (Number(C.totalSets) || 0).toLocaleString('ko-KR') + '세트</b> 대조'
+          : '아직 누적 대조 기록이 없어요') + '</p>'
+      + '<div class="mll-nc-rks">';
+    ['1', '2', '3', '4', '5'].forEach(function (k) {
+      var n = C && C.ranks ? (Number(C.ranks[k]) || 0) : 0;
+      h += '<div class="mll-nc-rk' + (k === '1' || k === '2' || k === '3' ? ' top' : '') + '"><span>' + k + '등</span><b>' + n.toLocaleString('ko-KR') + '</b></div>';
+    });
+    h += '</div></div>';
+    if (top.length) {
+      h += '<div class="mll-nc-list">';
+      top.forEach(function (x) { h += hitCardHTML(x); });
+      h += '</div>';
+    } else {
+      h += '<div class="mll-nc-empty"><div class="mll-nc-empty-ic" aria-hidden="true">🏆</div>'
+        + '<b>아직 1~3등 일치 번호가 없어요</b>'
+        + '<p>매주 토요일 20:35 추첨 후 자동으로 대조돼요.</p></div>';
+    }
+    var rec = (d && Array.isArray(d.recent)) ? d.recent : [];
+    if (rec.length) {
+      h += '<div class="mll-nc-recent"><div class="mll-nc-recent-h"><b>최근 회차 4·5등 대조 결과</b><em>생성 번호 중 일치</em></div>';
+      rec.slice(0, 4).forEach(function (r) {
+        var rk4 = Number(r.ranks && r.ranks['4']) || 0, rk5 = Number(r.ranks && r.ranks['5']) || 0;
+        h += '<div class="mll-nc-rrow"><span class="mll-nc-rno">제 ' + esc(r.round) + '회</span><span class="mll-nc-rdate">' + esc(fmtHitDate(r.date)) + '</span>'
+          + '<span class="mll-nc-rcnt">' + (Number(r.totalSets) || 0).toLocaleString('ko-KR') + '세트</span>'
+          + '<span class="mll-nc-rb' + (rk4 ? ' on' : '') + '">4등 ' + rk4 + '</span><span class="mll-nc-rb' + (rk5 ? ' on' : '') + '">5등 ' + rk5 + '</span></div>';
+      });
+      h += '</div>';
+    }
+    h += broadcastHTML();
+    h += '<p class="mll-nc-legal">※ 실제 구매·수령 확인이 아니에요 · 마켓라이브에서 익명으로 생성된 번호를 동행복권 당첨번호와 자동 대조한 결과예요 (개인정보 0 · 재미·참고용)</p>';
+    body.innerHTML = h;
+  }
+  function openNotice() {
+    if (!els || !els.notice) return;
+    ui.noticeOpen = true;
+    renderNotice();
+    els.notice.hidden = false;
+    try { els.noticeBody.scrollTop = 0; } catch (_) {}
+    try { loadHitStats(); } catch (_) {}
+  }
+  function closeNotice() {
+    if (!ui.noticeOpen) return;
+    ui.noticeOpen = false;
+    if (els.notice) els.notice.hidden = true;
   }
   function logLottoDraws(rec) {
     if (!rec || !rec.games || !rec.games.length) return;
@@ -4521,6 +4653,80 @@
     '.mll-hitbar{display:flex;align-items:center;justify-content:center;gap:5px;flex:0 0 auto;margin:0 14px 6px;padding:5px 10px;border-radius:10px;font-family:inherit;font-size:11px;font-weight:800;letter-spacing:-.2px;color:#ffe7b0;background:linear-gradient(180deg,rgba(245,196,81,.12),rgba(245,196,81,.05));border:1px solid rgba(245,196,81,.34);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
     '.mll-hitbar.zero{color:#9aa7bd;background:rgba(255,255,255,.035);border-color:rgba(255,255,255,.09);}',
     '.mll-hitbar[hidden]{display:none!important;}',
+    /* v4.12.84 · 🏆 1~3등 일치 공지 버튼(황금 강조) · 📺 추첨 생방송 공식 링크(토 20:35 LIVE) · 번호 비교 모달 */
+    '.mll-hitbar.gold{justify-content:space-between;color:#1a1206;background:linear-gradient(135deg,#ffe7b0,#f5c451 55%,#e0a62e);border-color:rgba(255,231,176,.8);box-shadow:0 6px 18px rgba(245,196,81,.26),inset 0 0 0 1px rgba(255,236,180,.28);animation:mllGoldPulse 1.9s ease-in-out infinite;}',
+    '.mll-hitbar.gold .mll-hitbar-go{color:#3d2a05;}',
+    '.mll-hitbar-t{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
+    '.mll-hitbar-go{flex:0 0 auto;font-style:normal;font-weight:850;font-size:10px;opacity:.86;margin-left:6px;white-space:nowrap;font-variant-numeric:tabular-nums;}',
+    '@keyframes mllGoldPulse{0%,100%{box-shadow:0 6px 18px rgba(245,196,81,.22),inset 0 0 0 1px rgba(255,236,180,.24);}50%{box-shadow:0 6px 24px rgba(245,196,81,.5),inset 0 0 0 1px rgba(255,236,180,.5);}}',
+    '.mll-livebar{display:flex;align-items:center;gap:8px;flex:0 0 auto;margin:0 14px 6px;padding:5px 10px;border-radius:11px;text-decoration:none;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.1);color:#dfe7f5;}',
+    '.mll-livebar:active{transform:scale(.985);}',
+    '.mll-livebar-ic{flex:0 0 auto;font-size:15px;line-height:1;}',
+    '.mll-livebar-tx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px;text-align:left;}',
+    '.mll-livebar-top{display:flex;align-items:center;gap:6px;min-width:0;}',
+    '.mll-livebar-tx b{min-width:0;font-size:11.5px;font-weight:850;color:#e8eefb;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+    '.mll-livebar-tx small{font-size:9.5px;font-weight:700;color:#8e9bb0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+    '.mll-livebar-badge{flex:0 0 auto;padding:3px 7px;border-radius:999px;font-size:9.5px;font-weight:900;color:#fff;background:linear-gradient(135deg,#ff5a5f,#d21f2b);box-shadow:0 0 12px rgba(255,90,95,.55);white-space:nowrap;animation:mllLivePulse 1.2s ease-in-out infinite;}',
+    '.mll-livebar.live{background:linear-gradient(180deg,rgba(255,90,95,.16),rgba(255,90,95,.05));border-color:rgba(255,120,120,.6);}',
+    '.mll-livebar.live .mll-livebar-tx small{color:#ffc9c9;}',
+    '@keyframes mllLivePulse{0%,100%{opacity:1;}50%{opacity:.62;}}',
+    '.mll-notice{position:absolute;inset:0;z-index:32;display:flex;flex-direction:column;background:linear-gradient(180deg,rgba(8,13,26,.985),rgba(6,10,20,.995));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);}',
+    '.mll-notice-hd{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:12px 14px 10px;border-bottom:1px solid rgba(255,255,255,.08);}',
+    '.mll-notice-hd b{flex:1 1 auto;font-size:15px;font-weight:850;color:#ffe7b0;letter-spacing:-.35px;}',
+    '.mll-notice-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:10px 14px calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px;}',
+    '.mll-nc-hero{padding:10px 11px;border-radius:14px;background:linear-gradient(170deg,rgba(245,196,81,.14),rgba(15,23,44,.7) 48%,rgba(10,16,30,.86));border:1px solid rgba(245,196,81,.36);}',
+    '.mll-nc-kick{font-size:10.5px;font-weight:800;color:#9aa7bd;}',
+    '.mll-nc-sum{margin:3px 0 0;font-size:12.5px;font-weight:750;color:#e8eefb;letter-spacing:-.2px;word-break:keep-all;}',
+    '.mll-nc-sum b{color:#ffe7b0;font-weight:900;}',
+    '.mll-nc-rks{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:8px;}',
+    '.mll-nc-rk{display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 0 4px;border-radius:9px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);}',
+    '.mll-nc-rk span{font-size:9.5px;font-weight:750;color:#9aa7bd;}',
+    '.mll-nc-rk b{font-size:13px;font-weight:900;color:#fff3d6;font-variant-numeric:tabular-nums;}',
+    '.mll-nc-rk.top{border-color:rgba(245,196,81,.42);background:rgba(245,196,81,.1);}',
+    '.mll-nc-rk.top b{color:#ffe7b0;}',
+    '.mll-nc-list{display:flex;flex-direction:column;gap:8px;}',
+    '.mll-nc-card{padding:9px 10px 8px;border-radius:14px;background:linear-gradient(170deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid rgba(245,196,81,.3);}',
+    '.mll-nc-card.r1{border-color:rgba(255,207,92,.68);background:linear-gradient(170deg,rgba(245,196,81,.16),rgba(15,23,44,.7) 46%,rgba(10,16,30,.86));}',
+    '.mll-nc-card.r2{border-color:rgba(200,212,230,.5);}',
+    '.mll-nc-card.r3{border-color:rgba(205,140,90,.5);}',
+    '.mll-nc-chd{display:flex;align-items:center;gap:6px;margin-bottom:6px;}',
+    '.mll-nc-rank{flex:0 0 auto;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:900;letter-spacing:-.2px;}',
+    '.mll-nc-rank.r1{color:#1a1206;background:linear-gradient(135deg,#ffe7b0,#f5c451 55%,#e0a62e);}',
+    '.mll-nc-rank.r2{color:#141c2c;background:linear-gradient(135deg,#f2f6ff,#c3cedd 55%,#9aa8bd);}',
+    '.mll-nc-rank.r3{color:#241105;background:linear-gradient(135deg,#ffd9b0,#d8915a 55%,#b06a35);}',
+    '.mll-nc-chd b{font-size:13px;font-weight:900;color:#fff3d6;letter-spacing:-.3px;}',
+    '.mll-nc-chd em{margin-left:auto;font-style:normal;font-size:10px;font-weight:700;color:#9aa7bd;font-variant-numeric:tabular-nums;white-space:nowrap;}',
+    '.mll-nc-row{display:flex;align-items:center;gap:6px;padding:2px 0;}',
+    '.mll-nc-lb{flex:0 0 auto;width:42px;font-size:10px;font-weight:850;color:#9aa7bd;white-space:nowrap;}',
+    '.mll-nc-balls{flex:1 1 auto;gap:3px;}',
+    '.mll-nc-balls .mll-ball{width:24px;height:24px;font-size:11px;}',
+    '.mll-nc-balls .mll-ball.hit{box-shadow:inset -2px -3px 4px rgba(0,0,0,.28),inset 1px 1px 2px rgba(255,255,255,.35),0 0 0 2px #ffe7b0,0 0 10px rgba(245,196,81,.75);}',
+    '.mll-nc-myballs .mll-ball.bn:not(.hit){box-shadow:inset -2px -3px 4px rgba(0,0,0,.28),inset 1px 1px 2px rgba(255,255,255,.35),0 2px 4px rgba(0,0,0,.4);}',   /* v4.12.84 · 보너스 불일치 공은 황금 링 없음(맞은 공만 강조) */
+    '.mll-nc-hnote{margin:4px 0 0;font-size:10.5px;font-weight:750;color:#c7d0e2;}',
+    '.mll-nc-hnote i{display:block;margin-top:1px;font-style:normal;font-size:9.5px;font-weight:650;color:#7d8aa0;}',
+    '.mll-nc-empty{display:flex;flex-direction:column;align-items:center;text-align:center;padding:18px 14px 16px;border-radius:14px;background:rgba(255,255,255,.04);border:1px dashed rgba(245,196,81,.32);}',
+    '.mll-nc-empty-ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:rgba(245,196,81,.1);border:1px solid rgba(245,196,81,.32);margin-bottom:8px;}',
+    '.mll-nc-empty b{font-size:13.5px;font-weight:850;color:#fff3d6;letter-spacing:-.25px;}',
+    '.mll-nc-empty p{margin:5px 0 0;font-size:11.5px;font-weight:650;color:#9aa7bd;line-height:1.5;word-break:keep-all;}',
+    '.mll-nc-recent{padding:9px 10px 7px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);}',
+    '.mll-nc-recent-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px;}',
+    '.mll-nc-recent-h b{font-size:12px;font-weight:850;color:#fff3d6;}',
+    '.mll-nc-recent-h em{font-style:normal;font-size:9.5px;font-weight:700;color:#7d8aa0;white-space:nowrap;}',
+    '.mll-nc-rrow{display:flex;align-items:center;gap:5px;padding:4px 0;border-top:1px solid rgba(255,255,255,.06);font-size:10.5px;font-weight:750;color:#c7d0e2;white-space:nowrap;}',
+    '.mll-nc-rno{font-weight:850;color:#e8eefb;}',
+    '.mll-nc-rdate{color:#7d8aa0;font-size:9.5px;}',
+    '.mll-nc-rcnt{margin-left:auto;color:#8e9bb0;font-size:9.5px;font-variant-numeric:tabular-nums;}',
+    '.mll-nc-rb{padding:2px 6px;border-radius:7px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:#8e9bb0;font-size:9.5px;font-weight:850;}',
+    '.mll-nc-rb.on{color:#ffe7b0;border-color:rgba(245,196,81,.45);background:rgba(245,196,81,.12);}',
+    '.mll-nc-live{display:flex;flex-direction:column;gap:5px;padding:8px 9px 7px;border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.1);}',
+    '.mll-nc-live.on{border-color:rgba(255,120,120,.6);background:linear-gradient(180deg,rgba(255,90,95,.15),rgba(255,90,95,.04));}',
+    '.mll-nc-livebtn{display:flex;align-items:center;gap:8px;text-decoration:none;color:#e8eefb;min-width:0;}',
+    '.mll-nc-liveic{flex:0 0 auto;font-size:17px;}',
+    '.mll-nc-livetx{min-width:0;display:flex;flex-direction:column;gap:1px;text-align:left;}',
+    '.mll-nc-livetx b{font-size:12.5px;font-weight:850;color:#fff3d6;letter-spacing:-.2px;}',
+    '.mll-nc-livetx small{font-size:10px;font-weight:700;color:#9aa7bd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+    '.mll-nc-prog{font-size:10px;font-weight:750;color:#9fb7e8;text-decoration:none;align-self:flex-start;}',
+    '.mll-nc-legal{margin:2px 0 0;font-size:9.5px;font-weight:650;color:#6f7d98;line-height:1.55;word-break:keep-all;text-align:center;}',
     '.mll-hitagg{margin:8px 0 0;padding:7px 9px;border-radius:9px;font-size:10.5px;font-weight:750;line-height:1.5;color:#c7d0e2;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.075);word-break:keep-all;}',
     '.mll-hitagg b{color:#ffe7b0;font-weight:850;}',
     '.mll-hitagg i{display:block;font-style:normal;font-size:9.5px;font-weight:700;color:#7d8aa0;margin-top:3px;}',
@@ -4704,7 +4910,9 @@
       if (state.sound) { ensureAudio(); sndTick(); }
     });
     els.tabs.forEach(function (b) { b.addEventListener('click', function () { switchTab(b.getAttribute('data-mll-tab')); }); });
-    if (els.hitBar) els.hitBar.addEventListener('click', function () { try { switchTab('look'); } catch (_) {} });
+    if (els.hitBar) els.hitBar.addEventListener('click', function () { openNotice(); });
+    if (els.noticeClose) els.noticeClose.addEventListener('click', function () { closeNotice(); });
+    setInterval(function () { if (ui.open) { try { paintLiveBar(); } catch (_) {} } }, 30000);
     els.countBtns.forEach(function (b) {
       b.addEventListener('click', function () {
         if (ui.busy) return;
@@ -4771,6 +4979,7 @@
       if (!ui.open) return;
       if (e.key === 'Escape' || e.key === 'Esc') {
         if (els.qr && !els.qr.hidden) closeQr();
+        else if (ui.noticeOpen) closeNotice();
         else if (ui.shareOpen) closeShare();
         else if (ui.nsheet) closeNumSheet();
         else closeModal();
@@ -4797,8 +5006,8 @@
     /* v4.12.51 · 뒤로가기 LIFO 스택 — QR 카메라·공유 카드·고정수 시트는 모달보다 먼저 한 단계씩 닫힌다 */
     isQrOpen: function () { return !!(els.qr && !els.qr.hidden); },
     closeQr: function () { closeQr(); },
-    isSubOpen: function () { return !!(ui.shareOpen || ui.nsheet); },
-    closeSub: function () { if (ui.shareOpen) closeShare(); else if (ui.nsheet) closeNumSheet(); },
+    isSubOpen: function () { return !!(ui.noticeOpen || ui.shareOpen || ui.nsheet); },
+    closeSub: function () { if (ui.noticeOpen) closeNotice(); else if (ui.shareOpen) closeShare(); else if (ui.nsheet) closeNumSheet(); },
     drawBatch: function (count, opts) {
       if (!ui.open) openModal();
       if (ui.busy) return null;
@@ -4841,6 +5050,7 @@
       heat: function () { return heat; },
       gaugeDrain: function () { return gaugeDrain; },
       loadHitStats: loadHitStats, hitCache: hitCache, logLottoDraws: logLottoDraws,
+      openNotice: openNotice, closeNotice: closeNotice, isLiveWindow: isLiveWindow, paintLiveBar: paintLiveBar, paintHitBar: paintHitBar,
       hostcut: function () { return HOSTCUT; }
     }
   };

@@ -4698,6 +4698,17 @@ html[lang="en"] .tabbar button.tab2 .tab2-l em{ white-space:normal; overflow:vis
 .mlm-item span{ min-width:0; display:flex; flex-direction:column; gap:1px; }
 .mlm-item b{ font-size:12.8px; font-weight:800; letter-spacing:-.3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .mlm-item small{ font-size:9.5px; font-weight:650; color:var(--tx-3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+/* v4.12.84 · ☰ 전체메뉴 1탭 분리 — 🌐 3D 라운지 풀폭 대표 카드(2칸) + 2열 대칭 10개(빈칸 0) */
+.mlm-item.mlm-hero{ grid-column:span 2; min-height:56px; padding:10px 12px; background:linear-gradient(135deg, rgba(240,185,11,.2) 0%, rgba(240,185,11,.07) 44%, var(--card) 100%); border-color:rgba(240,185,11,.48); }
+.mlm-item.mlm-hero:active{ transform:scale(.985); }
+.mlm-item.mlm-hero i{ width:26px; font-size:20px; }
+.mlm-item.mlm-hero span{ flex:1 1 auto; gap:2px; }
+.mlm-item.mlm-hero b{ font-size:14.5px; font-weight:850; letter-spacing:-.35px; }
+.mlm-item.mlm-hero small{ font-size:9px; font-weight:700; color:var(--tx-2); white-space:normal; overflow:visible; line-height:1.34; letter-spacing:-.15px; word-break:keep-all; }
+.mlm-item.mlm-hero .mlm-go{ flex:0 0 auto; font-style:normal; font-size:17px; font-weight:800; line-height:1; color:var(--tx-3); margin-left:2px; }
+/* v4.12.84 · EN/JA 긴 번역 라벨도 2열 155px 안에 1줄로(잘림 0) */
+html[data-lang="en"] .mlmenu .mlm-item:not(.mlm-hero) b, html[data-lang="ja"] .mlmenu .mlm-item:not(.mlm-hero) b{ font-size:11px; letter-spacing:-.35px; }
+html[data-lang="en"] .mlmenu .mlm-item.mlm-hero b, html[data-lang="ja"] .mlmenu .mlm-item.mlm-hero b{ font-size:14px; }
 .mlm-row{ display:flex; align-items:center; gap:9px; width:100%; min-height:44px; padding:8px 10px; border-radius:12px; background:transparent; border:1px solid transparent; color:var(--tx); text-decoration:none; text-align:left; }
 .mlm-row + .mlm-row{ margin-top:3px; }
 .mlm-row:hover, .mlm-row:active{ background:var(--card); border-color:var(--line); }

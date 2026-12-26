@@ -3013,6 +3013,18 @@ html.w480-pr-fslock .w480-luna-panel{ max-width:480px; border-radius:16px; borde
 @keyframes w480Spin{ to{ transform:rotate(360deg); } }
 
 /* ══ v4.12.51 · #admin 🎱 로또 생성 번호 중 일치 카드 ══ */
+/* v4.12.84 · #admin 로또 카드 상단 요약 타일 — 총 발행 게임 수(누적) · 이번 회차 발행 중 · 1~3등 일치 */
+.acon-lt-tiles{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:6px; margin-bottom:8px; }
+.acon-lt-tile{ min-width:0; padding:8px 8px 7px; border-radius:12px; background:rgba(255,255,255,.045); border:1px solid rgba(241,196,90,.2); display:flex; flex-direction:column; gap:1px; }
+.acon-lt-tile span{ font-size:9.5px; font-weight:800; color:#c8b98f; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.acon-lt-tile b{ font-size:20px; font-weight:900; color:#fff3d6; font-variant-numeric:tabular-nums; letter-spacing:-.5px; line-height:1.15; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.acon-lt-tile em{ font-style:normal; font-size:9px; font-weight:700; color:#8a7a57; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.acon-lt-tile.total{ border-color:rgba(255,214,130,.5); background:linear-gradient(180deg, rgba(255,205,110,.13), rgba(255,205,110,.04)); }
+.acon-lt-tile.pend{ border-color:rgba(120,200,255,.32); }
+.acon-lt-tile.hit123.on{ border-color:rgba(255,214,130,.85); background:linear-gradient(180deg, rgba(255,205,110,.28), rgba(255,205,110,.08)); box-shadow:0 0 14px rgba(255,200,90,.25); }
+.acon-lt-tile.hit123.on b{ color:#ffe08a; }
+.acon-lt-today{ margin:0 0 6px; font-size:10px; font-weight:750; color:#9a907c; }
+.acon-lt-today b{ color:#fff3d6; font-weight:900; }
 .acon-lt-head{ margin:0 0 6px; font-size:11.5px; font-weight:800; color:#c7d0e2; }
 .acon-lt-head b{ color:#fff3d6; }
 .acon-lt-rks{ display:grid; grid-template-columns:repeat(5, 1fr); gap:4px; }

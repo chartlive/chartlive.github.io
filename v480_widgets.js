@@ -82,9 +82,9 @@ window.__ML_SVG = function (name, cls, size) {
 (function () {
   'use strict';
 
-  const VERSION = '4.12.83';   /* v4.12.78 · 예배당 의자 방향 반전 · 화성 3D 비율(resize fitCam) · 상태바 A안(알약 1개) */   /* v4.12.75 · 공매도 30거래일 줄그래프 + 누적 공매도 거래 · 매출·영업이익 2중 막대 · 재무 건강검진 4칸 */   /* v4.12.69 · 고정 산타 루나 영상 누끼 · 휴장일 랭킹 라벨 */   /* v4.12.67 · 360° 정장 루나 즉시 · ?codes= 데이터 절감 · P1/P2/EN 마감 */   /* v4.12.65 · 🔄 트레이딩룸 정장 루나 16방향 360° 턴테이블 아틀라스(4×4·22.5°·로더 0·번들 0) + 홈 지수 카드 정리(원/달러 기준 박스 제거 · 지연 배지 ≥10분) + 시가총액 조 콤마 */   /* v4.12.62 · 미국 지수선물 차트까지 Ostium 봉으로 통일 · 인베스팅 혼기 제거 · 상세 제목 잘림·설명 고아줄 교정 · 기업·재무 '불러오는 중' 표시 */
+  const VERSION = '4.12.84';   /* v4.12.78 · 예배당 의자 방향 반전 · 화성 3D 비율(resize fitCam) · 상태바 A안(알약 1개) */   /* v4.12.75 · 공매도 30거래일 줄그래프 + 누적 공매도 거래 · 매출·영업이익 2중 막대 · 재무 건강검진 4칸 */   /* v4.12.69 · 고정 산타 루나 영상 누끼 · 휴장일 랭킹 라벨 */   /* v4.12.67 · 360° 정장 루나 즉시 · ?codes= 데이터 절감 · P1/P2/EN 마감 */   /* v4.12.65 · 🔄 트레이딩룸 정장 루나 16방향 360° 턴테이블 아틀라스(4×4·22.5°·로더 0·번들 0) + 홈 지수 카드 정리(원/달러 기준 박스 제거 · 지연 배지 ≥10분) + 시가총액 조 콤마 */   /* v4.12.62 · 미국 지수선물 차트까지 Ostium 봉으로 통일 · 인베스팅 혼기 제거 · 상세 제목 잘림·설명 고아줄 교정 · 기업·재무 '불러오는 중' 표시 */
   /* v4.12.42b · 에셋(루나·레오 영상/포스터 등) URL 캐시버스팅 — 키잉 수정본을 Cloudflare 4시간 캐시 밖으로 */
-  const ASSET_V = '4.12.83';
+  const ASSET_V = '4.12.84';
   const ICO = (n, c, s) => window.__ML_SVG(n, c, s);
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
@@ -1152,9 +1152,9 @@ window.__ML_SVG = function (name, cls, size) {
     /* v4.12.31 · 🎱 로또 번호 뽑기 — ml_lotto_game.js 모듈 연동 */
     mgLottoTtl: ['로또 번호 뽑기', 'Lotto number draw', '彩票号码抽取', 'ロト番号抽選'],
     mgLottoSub: ['실사 추첨기 · 지난 회차·배출점·통계', 'Draw machine · past rounds · stores · stats', '抽奖机 · 往期·销售点·统计', '抽選機・過去回・販売店・統計'],
-    /* v4.12.53 · 🥊 스트레스 풀기 10종 · 🔮 오늘의 투자 띠별 운세 — ml_stress_game.js / ml_fortune.js 모듈 연동 */
+    /* v4.12.53 · 🥊 스트레스 풀기 8종(v4.12.84 2종 제외) · 🔮 오늘의 투자 띠별 운세 — ml_stress_game.js / ml_fortune.js 모듈 연동 */
     mgStressTtl: ['스트레스 풀기', 'Stress relief', '压力释放', 'ストレス発散'],
-    mgStressSub: ['파란봉·유리창·고래 샌드백 등 10종', '10 games — crash candles, glass, whale bag and more', '10款小游戏 — 暴跌K线·玻璃窗·鲸鱼沙袋等', '暴落ローソク・ガラス窓・クジラサンドバッグなど10種'],
+    mgStressSub: ['파란봉·유리창·고래 샌드백 등 8종', '8 games — crash candles, glass, whale bag and more', '8款小游戏 — 暴跌K线·玻璃窗·鲸鱼沙袋等', '暴落ローソク・ガラス窓・クジラサンドバッグなど8種'],
     mgFortuneTtl: ['오늘의 투자 띠별 운세', 'Daily investing fortune', '今日投资生肖运势', '今日の投資干支運勢'],
     mgFortuneSub: ['매일 자동 갱신 · 단톡방 카드 & 로또 연동', 'Auto daily · chat card & lotto link', '每日自动更新 · 群聊卡片与彩票联动', '毎日自動更新・グループカード＆ロト連携'],
     mgLoadFail: ['게임을 불러오는 중이에요. 잠시 후 다시 눌러 주세요', 'Loading the game — please tap again in a moment', '正在加载游戏，请稍后再点一次', 'ゲームを読み込み中です。少し後にもう一度押してください'],
@@ -29930,7 +29930,19 @@ window.__ML_SVG = function (name, cls, size) {
       if (!(r.ok && j && j.ok)) throw new Error((j && j.error) || ('HTTP ' + r.status));
       const L = j.latest || null, C = j.cumulative || null;
       const rk = (o) => ['1', '2', '3', '4', '5'].map((k) => '<div class="acon-lt-rk"><span>' + k + '등</span><b>' + aconNum(o && o.ranks ? o.ranks[k] : 0) + '</b></div>').join('');
-      box.innerHTML = (L ? '<p class="acon-lt-head">제 ' + L.round + '회 (' + esc(L.date) + ') · 대조 <b>' + aconNum(L.totalSets) + '</b>세트</p><div class="acon-lt-rks">' + rk(L) + '</div>' : '<div class="acon-empty">아직 대조 기록이 없어요 (첫 추첨 후 자동 집계)</div>') +
+      /* v4.12.84 · 상단 요약 타일 — 총 발행 게임 수(누적) · 이번 회차 발행 중 · 1~3등 일치 건수 */
+      const totAll = Number(j.totalDrawsAllTime) || 0, pendSets = Number(j.pendingSets) || 0, todayD = Number(j.todayDraws) || 0;
+      const topHits = Array.isArray(j.topHits) ? j.topHits : [];
+      const hit123 = (C && C.rounds) ? ((Number(C.ranks['1']) || 0) + (Number(C.ranks['2']) || 0) + (Number(C.ranks['3']) || 0)) : topHits.length;
+      const pendRound = L ? (Number(L.round) + 1) : null;
+      const tiles = '<div class="acon-lt-tiles">' +
+        '<div class="acon-lt-tile total"><span>총 발행 게임 수 (누적)</span><b>' + aconNum(totAll) + '</b><em>게임 · 전체 회차</em></div>' +
+        '<div class="acon-lt-tile pend"><span>이번 회차 발행 중</span><b>' + aconNum(pendSets) + '</b><em>' + (pendRound ? ('제 ' + pendRound + '회 추첨 대기') : '추첨 대기') + '</em></div>' +
+        '<div class="acon-lt-tile hit123' + (hit123 > 0 ? ' on' : '') + '"><span>1~3등 일치</span><b>' + aconNum(hit123) + '</b><em>' + (hit123 > 0 ? ('일치 ' + aconNum(hit123) + '건 · 공지 점등') : '1·2·3등 0건') + '</em></div>' +
+        '</div>' +
+        (todayD ? '<p class="acon-lt-today">오늘(KST) 발행 <b>' + aconNum(todayD) + '</b>게임 · 익명 · 개인정보 0</p>' : '');
+      box.innerHTML = tiles +
+        (L ? '<p class="acon-lt-head">제 ' + L.round + '회 (' + esc(L.date) + ') · 대조 <b>' + aconNum(L.totalSets) + '</b>세트</p><div class="acon-lt-rks">' + rk(L) + '</div>' : '<div class="acon-empty">아직 대조 기록이 없어요 (첫 추첨 후 자동 집계)</div>') +
         (C && C.rounds ? '<p class="acon-lt-cum">누적 ' + C.rounds + '회 · ' + aconNum(C.totalSets) + '세트 · 1등 ' + aconNum(C.ranks['1']) + ' · 2등 ' + aconNum(C.ranks['2']) + ' · 3등 ' + aconNum(C.ranks['3']) + ' · 4등 ' + aconNum(C.ranks['4']) + ' · 5등 ' + aconNum(C.ranks['5']) + '</p>' : '') +
         '<p class="acon-lt-note">생성 번호 중 일치 기준 · 개인정보 0</p>';
     } catch (e) { box.innerHTML = '<div class="acon-empty">⚠ 불러오지 못했어요<br><small>' + esc(String((e && e.message) || e).slice(0, 80)) + '</small></div>'; }

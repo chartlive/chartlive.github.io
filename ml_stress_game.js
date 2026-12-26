@@ -1,22 +1,22 @@
 /* ══════════════════════════════════════════════════════════════════════
-   마켓라이브 · 🥊 스트레스 풀기 — 10종 스트레스 해소 미니게임 합본 (v1.0.0)
+   마켓라이브 · 🥊 스트레스 풀기 — 8종 스트레스 해소 미니게임 합본 (v1.1.0 · v4.12.84 2종 제외)
    ─ 개미놀이터용 독립 모듈. 기존 파일(app.js·index.html·sw.js·worker)과
      충돌하지 않는 단일 파일 (CSS 자동 주입 · 외부 라이브러리 0).
    ─ 연동: <script src="ml_stress_game.js"></script> 한 줄 +
      버튼에서 window.MLStressGame.open()
    ─ 저장: localStorage 키 "ml_stress_game_v1"
-       { v, muted, hits(총 해소 타격), totalScore, best:{g1..g10}, plays, played, lastGame }
+       { v, muted, hits(총 해소 타격), totalScore, best:{g1..g6,g9,g10}, plays, played, lastGame }
    ─ 공개 API: window.MLStressGame
        { version, open, close, isOpen, openGame, backToHub,
          getState, resetState, buildShareCard(key, opts), GAMES, _test }
-   ─ 구성: 10종 전부 실제 Canvas 물리·파편·콤보·점수·합성 SFX·진동·
+   ─ 구성: 8종 전부 실제 Canvas 물리·파편·콤보·점수·합성 SFX·진동·
      히트스톱·화면 흔들림 + 1080×1350 공유 카드(이미지 저장은 <a download>)
    ══════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
   if (window.MLStressGame && window.MLStressGame.version) return;
 
-  var VERSION = '1.0.0';
+  var VERSION = '1.1.0';
   var STORE_KEY = 'ml_stress_game_v1';
   var FONT = '"IBM Plex Sans KR","Pretendard Variable",Pretendard,"Noto Sans KR","Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
   var C = {
@@ -81,7 +81,7 @@
       state.best = (o.best && typeof o.best === 'object') ? o.best : {};
       state.plays = (o.plays && typeof o.plays === 'object') ? o.plays : {};
       state.played = (o.played && typeof o.played === 'object') ? o.played : {};
-      state.lastGame = typeof o.lastGame === 'string' ? o.lastGame : '';
+      state.lastGame = (typeof o.lastGame === 'string' && gameByKey(o.lastGame)) ? o.lastGame : '';   /* v4.12.84 · 제외된 게임 lastGame 무시 */
     } catch (_) {}
   }
   function writeStore() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (_) {} }
@@ -1945,402 +1945,6 @@
   });
 
   /* ══════════════════════════════════════════════════════════════
-     7) 🫧 뽁뽁이 무한 터뜨리기
-     ══════════════════════════════════════════════════════════════ */
-  defineGame({
-    key: 'g7', emoji: '🫧', title: '뽁뽁이 무한 터뜨리기', card: '뽁! 뽁! 무한 버블랩 + 황금 상한가', accent: '#5AB0FF',
-    comboWindow: 0.95, tiers: [400, 1200],
-    titles: ['뽁뽁이 입문', '버블팝 달인', '무한 뽁뽁이 신'],
-    init: function (E) {
-      this.cols = 5; this.rows = 6; this.pans = 0; this.left = 0; this.newT = 0; this.boardEnter = 1;
-      this.layout(E); this.newBoard(E, true);
-    },
-    resize: function (E) { this.layout(E); this.relayout(); },
-    layout: function (E) {
-      var W = E.W, H = E.H;
-      this.bw = Math.min(W * 0.92, 420); this.bh = Math.min(H * 0.72, this.bw * 1.24);
-      this.bx = (W - this.bw) / 2; this.by = Math.max(58, (H - this.bh) / 2 + 8);
-      this.cw = this.bw / this.cols; this.ch = this.bh / this.rows;
-      this.br = Math.min(this.cw, this.ch) * 0.405;
-    },
-    relayout: function () {
-      if (!this.bubbles) return;
-      for (var i = 0; i < this.bubbles.length; i++) {
-        var b = this.bubbles[i]; b.x = this.bx + (b.c + 0.5) * this.cw; b.y = this.by + (b.r + 0.5) * this.ch;
-      }
-    },
-    newBoard: function (E, first) {
-      this.layout(E);
-      this.bubbles = [];
-      var total = this.cols * this.rows, idx = [];
-      for (var i = 0; i < total; i++) idx.push(i);
-      shuffle(idx);
-      var goldSet = {};
-      for (var g = 0; g < 3; g++) goldSet[idx[g]] = true;
-      for (var r = 0; r < this.rows; r++) {
-        for (var c = 0; c < this.cols; c++) {
-          var ii = r * this.cols + c;
-          this.bubbles.push({ r: r, c: c, x: this.bx + (c + 0.5) * this.cw, y: this.by + (r + 0.5) * this.ch, popped: false, gold: !!goldSet[ii], popT: 0, rip: 0, ripX: 0, ripY: 0 });
-        }
-      }
-      this.left = total; this.boardEnter = first ? 1 : 0;
-    },
-    down: function (E, x, y) { this.popAt(E, x, y); },
-    move: function (E, x, y) { this.popAt(E, x, y); },
-    popAt: function (E, x, y) {
-      /* 한 판을 다 터뜨린 직후: 새 판 대기(newT 0.09s) 중에 손가락이 먼저 닿으면
-         그 자리에서 새 판을 즉시 깔고 바로 터뜨린다 → 입력 끊김 0ms! */
-      if (this.newT > 0) { this.newT = 0; this.newBoard(E, false); }
-      for (var i = 0; i < this.bubbles.length; i++) {
-        var b = this.bubbles[i]; if (b.popped) continue;
-        if (Math.hypot(x - b.x, y - b.y) <= this.br * 1.04) this.popBubble(E, b);
-      }
-    },
-    popBubble: function (E, b) {
-      b.popped = true; b.popT = 0; this.left--;
-      var m = E.mult(); E.regHit();
-      if (b.gold) {
-        var pts = Math.round(300 * m); E.addScore(pts);
-        E.parts.text(b.x, b.y - 18, '황금 상한가! +' + pts, '#FFE7B0', 25, { life: 1.05, vy: -76 });
-        E.parts.confetti(b.x, b.y, 26, ['#FFE7B0', '#EAC468', '#FF9A9C', '#FFFFFF', '#8FD3FF'], { max: 540 });
-        E.parts.sparks(b.x, b.y, 22, ['#FFE7B0', '#FFFFFF', '#EAC468'], { max: 540 });
-        E.parts.ring(b.x, b.y, '#FFE7B0', 112, 0.42, 6); E.parts.flare(b.x, b.y, 92, '#EAC468', 0.3);
-        E.flashAdd('#EAC468', 0.24); E.shakeAdd(8); E.hitstopFor(0.05); vibrate([18, 30, 50]);
-        AudioFX.fanfare(); AudioFX.pop(0.7);
-      } else {
-        var pts2 = Math.round(10 * m); E.addScore(pts2);
-        AudioFX.pop(rand(0.82, 1.35) * (1 - b.r * 0.03));
-        E.parts.ring(b.x, b.y, '#BFE7FF', this.br * 1.75, 0.24, 3.5);
-        E.parts.dots(b.x, b.y, 3, ['#BFE7FF', '#FFFFFF', '#8FD3FF'], { max: 130, size: 1.5, life: 0.22 });
-        vibrate(7);
-      }
-      // 주변 뽁뽁이 미세 잔물결 반동 — 터진 지점에서 바깥으로 밀려나며 짧게 울림
-      for (var j = 0; j < this.bubbles.length; j++) {
-        var nb = this.bubbles[j]; if (nb.popped || nb === b) continue;
-        var dcc = Math.abs(nb.c - b.c), drr = Math.abs(nb.r - b.r), gdis = dcc + drr;
-        if (gdis > 0 && gdis <= 3 && dcc <= 2 && drr <= 2) {
-          var ddx = nb.x - b.x, ddy = nb.y - b.y, dl = Math.hypot(ddx, ddy) || 1;
-          nb.rip = Math.max(nb.rip || 0, 1 - gdis / 4);
-          nb.ripX = ddx / dl; nb.ripY = ddy / dl;
-        }
-      }
-      if (this.left <= 0) this.panClear(E);
-    },
-    panClear: function (E) {
-      E.addScore(500); this.pans++; this.newT = 0.09;   // 0.09s 뒤 새 시트 교체(시각 전환 0.14s 팝인) · 그 사이 탭하면 즉시 교체
-      var cx = E.W / 2, cy = this.by + this.bh / 2;
-      E.parts.text(cx, cy - 26, '새 판 갈기! +500', '#FFE7B0', 30, { life: 1.1, vy: -56 });
-      E.parts.text(cx, cy + 18, '뽁뽁이 판 #' + (this.pans + 1) + ' 등장!', '#FFFFFF', 19, { life: 1.0 });
-      E.parts.confetti(cx, cy, 34, ['#BFE7FF', '#8FD3FF', '#FFFFFF', '#FFE7B0'], { max: 600 });
-      E.parts.ring(cx, cy, '#BFE7FF', 240, 0.5, 8);
-      E.flashAdd('#BFE7FF', 0.26); E.shakeAdd(7); AudioFX.fanfare(); vibrate([16, 30, 40]);
-    },
-    update: function (E, dt) {
-      this.boardEnter = Math.min(1, this.boardEnter + dt / 0.14);
-      if (this.newT > 0) { this.newT -= dt; if (this.newT <= 0) this.newBoard(E, false); return; }
-      for (var i = 0; i < this.bubbles.length; i++) { var b = this.bubbles[i]; if (b.popped && b.popT < 0.3) b.popT += dt; if (b.rip > 0) b.rip = Math.max(0, b.rip - dt * 4.2); }
-    },
-    draw: function (E, ctx) {
-      var W = E.W, H = E.H, bx = this.bx, by = this.by, bw = this.bw, bh = this.bh, br = this.br;
-      var en = easeOutBack(this.boardEnter);
-      ctx.save();
-      rr(ctx, bx - 8, by - 8, bw + 16, bh + 16, 18); ctx.fillStyle = 'rgba(9,16,34,.8)'; ctx.fill();
-      ctx.strokeStyle = 'rgba(234,196,104,.3)'; ctx.lineWidth = 2; ctx.stroke();
-      ctx.globalAlpha = clamp(this.boardEnter * 1.4, 0, 1);
-      ctx.translate(bx + bw / 2, by + bh / 2); ctx.scale(0.92 + 0.08 * en, 0.92 + 0.08 * en); ctx.translate(-(bx + bw / 2), -(by + bh / 2));
-      for (var i = 0; i < this.bubbles.length; i++) {
-        var b = this.bubbles[i];
-        if (!b.popped) this.drawBubble(ctx, b, br, E);
-        else this.drawPopped(ctx, b, br);
-      }
-      ctx.restore();
-      // 상단 정보
-      rr(ctx, 10, 12, 122, 28, 14); ctx.fillStyle = 'rgba(7,12,24,.72)'; ctx.fill(); ctx.strokeStyle = 'rgba(234,196,104,.3)'; ctx.lineWidth = 1; ctx.stroke();
-      label(ctx, '🫧 뽁뽁이 판 #' + (this.pans + 1), 71, 26.5, 12, '#FFE7B0', 850, 'center');
-      rr(ctx, W - 124, 12, 114, 28, 14); ctx.fillStyle = 'rgba(7,12,24,.72)'; ctx.fill(); ctx.strokeStyle = 'rgba(234,196,104,.3)'; ctx.lineWidth = 1; ctx.stroke();
-      label(ctx, '남은 버블 ' + this.left, W - 67, 26.5, 12, '#FFE7B0', 850, 'center');
-      if (E.hits === 0) guidePill(ctx, W, H, '👆 탭하거나 쓸— 닦아서 뽁뽁이를 다 터뜨리세요!');
-    },
-    drawBubble: function (ctx, b, br, E) {
-      var x = b.x, y = b.y;
-      var rp = b.rip || 0, osc = rp > 0 ? Math.sin((E ? E.t : 0) * 46) * rp : 0;
-      x += (b.ripX || 0) * osc * 4.4; y += (b.ripY || 0) * osc * 4.4;
-      var rs = 1 + 0.07 * osc;
-      ctx.save(); ctx.translate(x, y); ctx.scale(rs, 1 / rs); ctx.translate(-x, -y);
-      ctx.fillStyle = 'rgba(0,0,0,.38)'; ctx.beginPath(); ctx.ellipse(x + 1, y + 3.5, br * 0.98, br * 0.94, 0, 0, TAU); ctx.fill();
-      var g = ctx.createRadialGradient(x - br * 0.35, y - br * 0.4, br * 0.08, x, y, br * 1.05);
-      if (b.gold) { g.addColorStop(0, '#FFFBE0'); g.addColorStop(0.35, '#FFE38A'); g.addColorStop(0.75, '#EAC468'); g.addColorStop(1, '#9C6A16'); }
-      else { g.addColorStop(0, '#EAF8FF'); g.addColorStop(0.35, '#9EDBFF'); g.addColorStop(0.75, '#4D9BFF'); g.addColorStop(1, '#1E4DA8'); }
-      ctx.beginPath(); ctx.arc(x, y, br, 0, TAU); ctx.fillStyle = g; ctx.fill();
-      ctx.strokeStyle = b.gold ? 'rgba(255,243,196,.95)' : 'rgba(200,235,255,.55)'; ctx.lineWidth = b.gold ? 2.5 : 1.5; ctx.stroke();
-      if (b.gold) {
-        ctx.save(); ctx.shadowColor = 'rgba(234,196,104,.95)'; ctx.shadowBlur = 16; ctx.strokeStyle = 'rgba(255,231,176,.9)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, br, 0, TAU); ctx.stroke(); ctx.restore();
-        label(ctx, '▲', x, y + 1, br * 0.72, '#7a4c08', 900, 'center');
-      }
-      ctx.fillStyle = 'rgba(255,255,255,.78)'; ctx.beginPath(); ctx.ellipse(x - br * 0.3, y - br * 0.38, br * 0.3, br * 0.17, -0.55, 0, TAU); ctx.fill();
-      ctx.fillStyle = 'rgba(255,255,255,.42)'; ctx.beginPath(); ctx.arc(x + br * 0.36, y + br * 0.38, br * 0.1, 0, TAU); ctx.fill();
-      ctx.restore();
-    },
-    drawPopped: function (ctx, b, br) {
-      var x = b.x, y = b.y + br * 0.16;
-      ctx.fillStyle = 'rgba(8,16,38,.6)'; ctx.beginPath(); ctx.ellipse(x, y, br * 0.92, br * 0.78, 0, 0, TAU); ctx.fill();
-      ctx.strokeStyle = 'rgba(150,205,255,.28)'; ctx.lineWidth = 2; ctx.stroke();
-      ctx.beginPath(); ctx.ellipse(x, y, br * 0.62, br * 0.5, 0, 0, TAU); ctx.strokeStyle = 'rgba(150,205,255,.18)'; ctx.lineWidth = 1.5; ctx.stroke();
-      if (b.popT < 0.22) {
-        var k = b.popT / 0.22;
-        ctx.save(); ctx.globalAlpha = (1 - k) * 0.8; ctx.strokeStyle = '#BFE7FF'; ctx.lineWidth = 3 * (1 - k);
-        ctx.beginPath(); ctx.arc(x, b.y, br * (1 + k * 1.2), 0, TAU); ctx.stroke(); ctx.restore();
-      }
-    }
-  });
-
-  /* ══════════════════════════════════════════════════════════════
-     8) 🚀 저항선 슬링샷
-     ══════════════════════════════════════════════════════════════ */
-  defineGame({
-    key: 'g8', emoji: '🚀', title: '저항선 슬링샷', card: '로켓을 당겼다 놓아 저항선·물량벽 돌파!', accent: '#FF9A5A',
-    comboWindow: 2.4, tiers: [500, 1500],
-    titles: ['로켓 조종사', '저항선 돌파자', '물량벽 정복왕'],
-    init: function (E) {
-      this.stage = 1; this.blocks = []; this.rocket = { x: 0, y: 0, vx: 0, vy: 0, active: false, r: 11 };
-      this.aiming = false; this.aimStart = null; this.aimCur = null; this.clearT = 0; this.launched = 0; this.hintT = 0;
-      this.layout(E); this.makeStage(E);
-    },
-    resize: function (E) { this.layout(E); },
-    layout: function (E) { this.lx = E.W / 2; this.ly = E.H - 92; this.gravity = 680; },
-    makeStage: function (E) {
-      this.blocks = []; this.rocket.active = false; this.rocket.vx = 0; this.rocket.vy = 0;
-      var W = E.W, H = E.H, cols = 5, rows = 3 + Math.min(2, this.stage - 1);
-      var areaX = W * 0.06, areaW = W * 0.88, gap = 5;
-      var bw = (areaW - gap * (cols - 1)) / cols, bh = Math.max(22, H * 0.045), top = H * 0.14, rgap = 8;
-      for (var r = 0; r < rows; r++) {
-        for (var c = 0; c < cols; c++) {
-          if (c !== 2 && r < rows - 1 && Math.random() < 0.13) continue;
-          var wall = (r === 0);
-          this.blocks.push({ x: areaX + c * (bw + gap), y: top + r * (bh + rgap), w: bw, h: bh, hp: wall ? 2 : 1, maxHp: wall ? 2 : 1, wall: wall, hitT: 0 });
-        }
-      }
-      this.rocket.x = this.lx; this.rocket.y = this.ly;
-    },
-    down: function (E, x, y) {
-      /* 스테이지 클리어 직후: 다음 스테이지가 0.16s 뒤 뜨지만, 그 전에 터치하면 즉시 다음 스테이지 시작 */
-      if (this.clearT > 0) {
-        this.clearT = 0; this.stage++; this.makeStage(E);
-        E.parts.text(E.W / 2, E.H * 0.44, '스테이지 ' + this.stage + ' 시작!', '#FFE7B0', 26, { life: 0.95, vy: -40 });
-      }
-      /* 로켓이 날아가는 중에 화면을 다시 누르면 그 즉시 착지시키고 바로 다음 조준 시작 — 멍때리는 대기 0ms */
-      if (this.rocket.active) this.endShot(E);
-      this.aiming = true; this.aimStart = { x: x, y: y }; this.aimCur = { x: x, y: y };
-    },
-    move: function (E, x, y) { if (!this.aiming) return; this.aimCur = { x: x, y: y }; },
-    up: function (E, x, y) {
-      if (!this.aiming) return;
-      this.aiming = false;
-      var dx = this.aimStart.x - x, dy = this.aimStart.y - y, len = Math.hypot(dx, dy);
-      if (len < 18) { this.hintT = 0.9; return; }
-      var k = 13, vx = dx * k, vy = dy * k, sp = Math.hypot(vx, vy);
-      if (sp > 1500) { vx = vx / sp * 1500; vy = vy / sp * 1500; }
-      // 작용·반작용: 발사 벡터 = -당긴 벡터(정반대). 당긴 벡터와 발사 벡터의 내적은 항상 음수.
-      this.lastAim = { dx: x - this.aimStart.x, dy: y - this.aimStart.y, vx: vx, vy: vy };
-      var r = this.rocket; r.x = this.lx; r.y = this.ly; r.vx = vx; r.vy = vy; r.active = true; this.launched++;
-      this.aimStart = null; this.aimCur = null;
-      AudioFX.whoosh(); AudioFX.rocket(); E.shakeAdd(2.5); E.recoil(vx, vy, 2.8); vibrate(10);
-    },
-    endShot: function (E) {
-      var r = this.rocket; if (!r.active) return;
-      r.active = false; r.vx = 0; r.vy = 0; r.x = this.lx; r.y = this.ly;
-      E.parts.puff(r.x, r.y, 5, 'rgba(200,215,240,.3)');
-    },
-    update: function (E, dt, rdt) {
-      this.hintT = Math.max(0, this.hintT - dt);
-      for (var i = 0; i < this.blocks.length; i++) this.blocks[i].hitT = Math.max(0, this.blocks[i].hitT - dt);
-      if (this.clearT > 0) {
-        this.clearT -= (rdt || dt);
-        if (this.clearT <= 0) {
-          this.stage++; this.makeStage(E);
-          E.parts.text(E.W / 2, E.H * 0.44, '스테이지 ' + this.stage + ' 시작!', '#FFE7B0', 26, { life: 0.95, vy: -40 });
-        }
-        return;
-      }
-      var r = this.rocket;
-      if (r.active) {
-        var steps = 3, h = dt / steps;
-        for (var s = 0; s < steps && r.active; s++) this.stepRocket(E, h);
-      }
-    },
-    stepRocket: function (E, h) {
-      var r = this.rocket, W = E.W, H = E.H;
-      r.vy += this.gravity * h; r.x += r.vx * h; r.y += r.vy * h;
-      if (r.x < r.r) { r.x = r.r; r.vx = Math.abs(r.vx) * 0.9; }
-      if (r.x > W - r.r) { r.x = W - r.r; r.vx = -Math.abs(r.vx) * 0.9; }
-      if (r.y < r.r) { r.y = r.r; r.vy = Math.abs(r.vy) * 0.86; }
-      if (r.y > H - 22 && r.vy > 0) { this.endShot(E); return; }
-      if (Math.random() < 0.55) {
-        E.parts.add({ type: 'dot', x: r.x, y: r.y, vx: rand(-20, 20) - r.vx * 0.05, vy: rand(-20, 20) - r.vy * 0.04, g: 0, drag: 2, life: rand(0.2, 0.42), size: rand(2, 4.4), color: pick(['#FFD166', '#FF9A5C', '#FFE7B0']) });
-      }
-      for (var i = 0; i < this.blocks.length; i++) {
-        var b = this.blocks[i];
-        var cx = clamp(r.x, b.x, b.x + b.w), cy = clamp(r.y, b.y, b.y + b.h);
-        var dx = r.x - cx, dy = r.y - cy, d2 = dx * dx + dy * dy;
-        if (d2 < r.r * r.r) {
-          var nx, ny;
-          if (d2 < 0.01) {
-            // 블록 안쪽: 가장 가까운 면으로 밀어냄
-            var dl = r.x - b.x, dr = b.x + b.w - r.x, dt2 = r.y - b.y, db = b.y + b.h - r.y;
-            var mn = Math.min(dl, dr, dt2, db);
-            if (mn === dl) { nx = -1; ny = 0; r.x = b.x - r.r - 1; }
-            else if (mn === dr) { nx = 1; ny = 0; r.x = b.x + b.w + r.r + 1; }
-            else if (mn === dt2) { nx = 0; ny = -1; r.y = b.y - r.r - 1; }
-            else { nx = 0; ny = 1; r.y = b.y + b.h + r.r + 1; }
-          } else {
-            var d = Math.sqrt(d2); nx = dx / d; ny = dy / d;
-            r.x = cx + nx * (r.r + 0.5); r.y = cy + ny * (r.r + 0.5);
-          }
-          var ivx = r.vx, ivy = r.vy;
-          var vn = r.vx * nx + r.vy * ny;
-          if (vn < 0) { r.vx -= 1.94 * vn * nx; r.vy -= 1.94 * vn * ny; }
-          r.vx *= 0.94; r.vy *= 0.94;
-          // 반사된(튕겨나가는) 속도 벡터 방향으로 파편이 비산
-          var inAng = Math.atan2(ivy, ivx), outAng = Math.atan2(r.vy, r.vx), inSp = Math.hypot(ivx, ivy);
-          this.lastBounce = { nx: nx, ny: ny, inAng: inAng, outAng: outAng, inSp: inSp };
-          if (vn < 0) this.hitBlock(E, b, cx, cy, nx, ny, outAng, inSp);
-          break;
-        }
-      }
-      if (r.active && Math.hypot(r.vx, r.vy) < 36 && r.y > H * 0.55) this.endShot(E);
-    },
-    hitBlock: function (E, b, cx, cy, nx, ny, outAng, inSp) {
-      var m = E.mult(); b.hp--; b.hitT = 0.2; b.hitX = nx; b.hitY = ny;
-      if (outAng === undefined) outAng = Math.atan2(-ny, -nx);
-      if (inSp === undefined) inSp = 300;
-      if (b.hp > 0) {
-        AudioFX.crackle(); E.shakeAdd(4);
-        E.parts.sparks(cx, cy, 8, ['#FFE7B0', '#FFFFFF', '#FF9A5C'], { dir: outAng, spread: 0.95, max: 360 });
-        E.parts.sparks(cx, cy, 3, ['#FFE7B0', '#FFFFFF', '#FF9A5C'], { dir: Math.atan2(ny, nx), spread: 0.5, max: 240 });
-        E.parts.text(cx, cy - 14, '쫙!', '#FFE7B0', 18, { life: 0.45, vy: -70, vx: Math.cos(outAng) * 46 });
-        E.hitstopFor(0.02); return;
-      }
-      var idx = this.blocks.indexOf(b); if (idx >= 0) this.blocks.splice(idx, 1);
-      E.regHit();
-      var pts = Math.round((b.wall ? 160 : 100) * m); E.addScore(pts);
-      var cols = b.wall ? ['#FFE7B0', '#EAC468', '#FF9A5C', '#FFFFFF', '#FF5A5F'] : ['#CFEFFF', '#8FD3FF', '#5AB0FF', '#FFFFFF', '#4D9BFF'];
-      E.parts.shards(b.x + b.w / 2, b.y + b.h / 2, 14, cols, { dir: outAng, spread: 1.15, max: 480, floor: E.H });
-      E.parts.sparks(b.x + b.w / 2, b.y + b.h / 2, 12, cols, { dir: outAng, spread: 1.2, max: 460 });
-      E.parts.flare(b.x + b.w / 2, b.y + b.h / 2, 82, b.wall ? '#EAC468' : '#8FD3FF', 0.22);
-      E.parts.text(b.x + b.w / 2, b.y - 8, '+' + pts, '#FFE7B0', 22, { life: 0.72, vy: -78, vx: Math.cos(outAng) * 36 });
-      E.hitstopFor(0.04); E.shakeAdd(6); E.recoil(Math.cos(outAng), Math.sin(outAng), Math.min(6, 1.6 + inSp / 240)); vibrate(12); AudioFX.crackle(); AudioFX.thud();
-      if (this.blocks.length === 0) this.stageClear(E);
-    },
-    stageClear: function (E) {
-      this.rocket.active = false; this.clearT = 0.16;   // 다음 스테이지 0.16s 전환(그 전에 터치하면 즉시 시작)
-      var bonus = 500 * this.stage; E.addScore(bonus);
-      E.parts.text(E.W / 2, E.H * 0.46, '🎉 저항선 돌파! +' + bonus, '#FFE7B0', 32, { life: 1.2, vy: -40 });
-      E.parts.text(E.W / 2, E.H * 0.52, '스테이지 ' + this.stage + ' 클리어', '#FFFFFF', 20, { life: 1.1 });
-      E.parts.confetti(E.W / 2, E.H * 0.42, 40, ['#FFE7B0', '#EAC468', '#8FD3FF', '#FF9A9C', '#FFFFFF'], { max: 620 });
-      E.parts.ring(E.W / 2, E.H * 0.45, '#FFE7B0', 280, 0.55, 8);
-      E.flashAdd('#EAC468', 0.3); E.shakeAdd(10); E.hitstopFor(0.08); AudioFX.fanfare(); AudioFX.boom(); vibrate([20, 40, 60]);
-    },
-    draw: function (E, ctx) {
-      var W = E.W, H = E.H, lx = this.lx, ly = this.ly;
-      // 저항선 가이드
-      var rows = 3 + Math.min(2, this.stage - 1), bh = Math.max(22, H * 0.045), top = H * 0.14, rgap = 8;
-      ctx.save(); ctx.setLineDash([6, 6]); ctx.strokeStyle = 'rgba(234,196,104,.16)'; ctx.lineWidth = 1.2;
-      for (var r = 0; r < rows; r++) { var gy = top + r * (bh + rgap) + bh / 2; ctx.beginPath(); ctx.moveTo(8, gy); ctx.lineTo(W - 8, gy); ctx.stroke(); }
-      ctx.restore();
-      // 블록
-      for (var i = 0; i < this.blocks.length; i++) {
-        var b = this.blocks[i], jj = b.hitT > 0 ? b.hitT / 0.2 : 0;
-        ctx.save(); ctx.translate((b.hitX || 0) * jj * 3.4 + (jj ? rand(-0.7, 0.7) : 0), (b.hitY || 0) * jj * 3.4);
-        rr(ctx, b.x, b.y, b.w, b.h, 7);
-        var g;
-        if (b.wall) { g = ctx.createLinearGradient(0, b.y, 0, b.y + b.h); g.addColorStop(0, '#FFE7B0'); g.addColorStop(0.5, '#EAC468'); g.addColorStop(1, '#B17F24'); }
-        else { g = ctx.createLinearGradient(0, b.y, 0, b.y + b.h); g.addColorStop(0, '#CFEFFF'); g.addColorStop(0.5, '#6FB6FF'); g.addColorStop(1, '#2A6BD8'); }
-        ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = b.wall ? '#FFF3C4' : 'rgba(230,245,255,.85)'; ctx.lineWidth = 1.5; ctx.stroke();
-        ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(b.x + 5, b.y + 3.5, b.w - 10, 2.5);
-        var txt = b.wall ? '물량벽' : '저항선';
-        label(ctx, txt, b.x + b.w / 2, b.y + b.h / 2 + 0.5, fitSize(ctx, txt, b.w - 10, Math.min(11.5, b.h * 0.46), 850), b.wall ? '#5a3a06' : '#0c2a63', 850, 'center');
-        if (b.hp < b.maxHp) {
-          ctx.strokeStyle = 'rgba(20,20,30,.65)'; ctx.lineWidth = 1.6;
-          ctx.beginPath(); ctx.moveTo(b.x + b.w * 0.3, b.y + 3); ctx.lineTo(b.x + b.w * 0.45, b.y + b.h * 0.5); ctx.lineTo(b.x + b.w * 0.36, b.y + b.h - 3); ctx.moveTo(b.x + b.w * 0.45, b.y + b.h * 0.5); ctx.lineTo(b.x + b.w * 0.66, b.y + b.h * 0.66); ctx.stroke();
-        }
-        ctx.restore();
-      }
-      // 발사대
-      ctx.save();
-      ctx.fillStyle = '#3a4a7c'; rr(ctx, lx - 30, ly + 8, 12, 34, 5); ctx.fill(); rr(ctx, lx + 18, ly + 8, 12, 34, 5); ctx.fill();
-      ctx.fillStyle = '#232d4c'; rr(ctx, lx - 40, ly + 38, 80, 12, 6); ctx.fill();
-      // 고무줄 + 예고 로켓
-      var r = this.rocket;
-      if (this.aiming && this.aimStart && this.aimCur) {
-        var pdx = this.aimCur.x - this.aimStart.x, pdy = this.aimCur.y - this.aimStart.y;
-        var pl = Math.hypot(pdx, pdy);
-        if (pl > 70) { pdx = pdx / pl * 70; pdy = pdy / pl * 70; }
-        if (pdy > 40) pdy = 40; if (pdy < -70) pdy = -70;
-        var rx = lx + pdx, ry = ly + pdy;
-        ctx.strokeStyle = '#8a6a3a'; ctx.lineWidth = 5; ctx.lineCap = 'round';
-        ctx.beginPath(); ctx.moveTo(lx - 24, ly + 14); ctx.lineTo(rx, ry); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(lx + 24, ly + 14); ctx.lineTo(rx, ry); ctx.stroke();
-        this.drawRocketAt(ctx, rx, ry - 6, Math.PI + pdx * 0.01, 0.9, false);
-        // 궤적 예고
-        var dx = this.aimStart.x - this.aimCur.x, dy = this.aimStart.y - this.aimCur.y, k = 13;
-        var vx = dx * k, vy = dy * k, sp = Math.hypot(vx, vy);
-        if (sp > 1500) { vx = vx / sp * 1500; vy = vy / sp * 1500; }
-        if (pl > 18) {
-          for (var d = 1; d <= 13; d++) {
-            var tt = d * 0.07, px2 = lx + vx * tt, py2 = ly + vy * tt + 0.5 * this.gravity * tt * tt;
-            if (py2 > H || px2 < 4 || px2 > W - 4) break;
-            ctx.globalAlpha = 0.7 * (1 - d / 15);
-            ctx.fillStyle = '#FFE7B0'; ctx.beginPath(); ctx.arc(px2, py2, 3.2 - d * 0.12, 0, TAU); ctx.fill();
-          }
-          ctx.globalAlpha = 1;
-        }
-      } else if (!r.active) {
-        this.drawRocketAt(ctx, lx, ly - 8, 0, 1, false);
-      }
-      ctx.restore();
-      // 비행 중 로켓
-      if (r.active) {
-        var ang = Math.atan2(r.vy, r.vx) + Math.PI / 2;
-        glowDot(ctx, r.x, r.y, 30, '#FF9A5C', 0.4);
-        this.drawRocketAt(ctx, r.x, r.y, ang, 1, true);
-      }
-      // 안내
-      ctx.save();
-      rr(ctx, 10, 12, 118, 28, 14); ctx.fillStyle = 'rgba(7,12,24,.72)'; ctx.fill(); ctx.strokeStyle = 'rgba(234,196,104,.3)'; ctx.lineWidth = 1; ctx.stroke();
-      label(ctx, '🎯 스테이지 ' + this.stage, 69, 26.5, 12, '#FFE7B0', 850, 'center');
-      rr(ctx, W - 124, 12, 114, 28, 14); ctx.fillStyle = 'rgba(7,12,24,.72)'; ctx.fill(); ctx.strokeStyle = 'rgba(234,196,104,.3)'; ctx.lineWidth = 1; ctx.stroke();
-      label(ctx, '남은 벽 ' + this.blocks.length, W - 67, 26.5, 12, '#FFE7B0', 850, 'center');
-      ctx.restore();
-      var hintA = 0.6 + 0.3 * Math.sin(E.t * 3);
-      if (!r.active && !this.aiming && this.clearT <= 0) {
-        ctx.save(); ctx.globalAlpha = this.hintT > 0 ? 1 : hintA;
-        label(ctx, this.hintT > 0 ? '👇 더 길게 당겨서 놓아요!' : '👇 화면을 아래로 당겼다 놓기', lx, ly - 44, 13, '#FFE7B0', 800, 'center', 4);
-        ctx.restore();
-      }
-      if (E.hits === 0) guidePillTop(ctx, W, '로켓을 당겨 쏴 저항선·물량벽을 모두 부수세요!');
-    },
-    drawRocketAt: function (ctx, x, y, ang, sc, flame) {
-      ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.scale(sc, sc);
-      if (flame) {
-        var fl = 22 + Math.sin(performance.now() * 0.04) * 7;
-        var fg = ctx.createLinearGradient(0, 14, 0, 14 + fl); fg.addColorStop(0, '#FFF3C4'); fg.addColorStop(0.5, '#FFB03B'); fg.addColorStop(1, 'rgba(255,80,60,0)');
-        ctx.fillStyle = fg; ctx.beginPath(); ctx.moveTo(-8, 13); ctx.quadraticCurveTo(0, 13 + fl, 8, 13); ctx.closePath(); ctx.fill();
-      }
-      // 날개
-      ctx.fillStyle = '#FFD166';
-      ctx.beginPath(); ctx.moveTo(-9, 4); ctx.lineTo(-17, 17); ctx.lineTo(-8, 12); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(9, 4); ctx.lineTo(17, 17); ctx.lineTo(8, 12); ctx.closePath(); ctx.fill();
-      // 몸통
-      ctx.beginPath(); ctx.moveTo(0, -24); ctx.quadraticCurveTo(13, -8, 10, 12); ctx.lineTo(-10, 12); ctx.quadraticCurveTo(-13, -8, 0, -24); ctx.closePath();
-      var bg = ctx.createLinearGradient(-10, 0, 10, 0); bg.addColorStop(0, '#FFFFFF'); bg.addColorStop(0.5, '#DCE7F7'); bg.addColorStop(1, '#9FB2D0');
-      ctx.fillStyle = bg; ctx.fill(); ctx.strokeStyle = '#FF7B5A'; ctx.lineWidth = 2; ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(0, -24); ctx.quadraticCurveTo(8, -15, 8.5, -9); ctx.lineTo(-8.5, -9); ctx.quadraticCurveTo(-8, -15, 0, -24); ctx.closePath(); ctx.fillStyle = '#FF5A5F'; ctx.fill();
-      ctx.beginPath(); ctx.arc(0, 0, 5, 0, TAU); ctx.fillStyle = '#8FD3FF'; ctx.fill(); ctx.strokeStyle = '#1a3a6e'; ctx.lineWidth = 1.6; ctx.stroke();
-      ctx.restore();
-    }
-  });
-
-  /* ══════════════════════════════════════════════════════════════
      9) 🥊 기각! 빨간 도장 찍기
      ══════════════════════════════════════════════════════════════ */
   var BAD_DOCS = ['뇌동매매', '공매도', '야근', '반대매매', '손절', '물타기', '추격매수'];
@@ -3053,7 +2657,7 @@
           '</header>',
           '<section class="mls-hub" id="mlsHub">',
             '<div class="mls-hero">',
-              '<span class="mls-hero-badge">🥊 스트레스 풀기 · 10종</span>',
+              '<span class="mls-hero-badge">🥊 스트레스 풀기 · 8종</span>',
               '<h2>오늘의 스트레스,<br>여기서 다 부숴버려요!</h2>',
               '<p>주식·코인·직장 스트레스 사물만 모았어요. 안전하게, 찰지게!</p>',
               '<div class="mls-hero-stats">',
@@ -3271,7 +2875,7 @@
     label(x, 'marketlive.kr', 540, 1164, 48, '#EAC468', 900, 'center');
     x.restore();
     label(x, '🔍 구글·다음에서 "마켓라이브" 검색', 540, 1228, 31, '#DCE5F2', 750, 'center');
-    label(x, '🥊 파란봉부터 🌪️ 블랙홀까지 · 스트레스 해소 10종', 540, 1276, 22, '#7d8aa0', 650, 'center');
+    label(x, '🥊 파란봉부터 🌪️ 블랙홀까지 · 스트레스 해소 8종', 540, 1276, 22, '#7d8aa0', 650, 'center');
 
     var name = 'marketlive-stress-' + g.key + '.png';
     var text = '#마켓라이브 #스트레스풀기\n[' + g.title + '] ' + fmt(score) + '점 · 최고 콤보 x' + combo + ' · 칭호 "' + title + '"\nmarketlive.kr 에서 무료로!';
@@ -3332,14 +2936,6 @@
         if (g.rc && !g.rc.gone) out.targets.push({ x: Math.round(g.rc.x), y: Math.round(g.rc.y), w: Math.round(g.rc.w), h: Math.round(g.rc.h), ready: g.rc.enter >= 0.85, enter: Math.round(g.rc.enter * 100) / 100 });
       } else if (g.key === 'g6') {
         out.targets.push({ x: Math.round(g.px + g.pw / 2), y: Math.round(g.py + g.ph / 2), broken: g.broken, hitsOn: g.hitsOn, layers: g.stack ? g.stack.length : 0, destroyed: g.destroyed, frontEnter: Math.round((g.frontEnter || 0) * 100) / 100, need: g.maxHits });
-      } else if (g.key === 'g7') {
-        for (var k = 0; k < g.bubbles.length; k++) { var bb = g.bubbles[k]; if (!bb.popped) out.targets.push({ x: Math.round(bb.x), y: Math.round(bb.y), gold: bb.gold, r: Math.round(g.br) }); }
-      } else if (g.key === 'g8') {
-        out.launcher = { x: Math.round(g.lx), y: Math.round(g.ly) };
-        out.dragFrom = { x: Math.round(W / 2), y: Math.round(H * 0.45) };
-        out.dragTo = { x: Math.round(W / 2), y: Math.round(H * 0.45 + 128) };
-        out.targets.push(out.dragFrom);
-        if (g.blocks.length) { var b0 = g.blocks[0]; out.block0 = { x: Math.round(b0.x + b0.w / 2), y: Math.round(b0.y + b0.h / 2) }; }
       } else if (g.key === 'g9') {
         for (var p = 0; p < g.papers.length; p++) {
           var pp = g.papers[p]; if (pp.state !== 'live') continue;
@@ -3398,17 +2994,6 @@
         for (var s = 0; s < E.parts.a.length; s++) { var sp = E.parts.a[s]; if (sp.type === 'shard') out.shards.push({ x: r2(sp.x, 0), y: r2(sp.y, 0), vx: r2(sp.vx, 0), vy: r2(sp.vy, 0) }); }
         out.crackCount = g.pane ? g.pane.cracks.length : 0;
         out.cracks = g.pane ? g.pane.cracks.map(function (cr) { return { x: r2(cr.x, 0), y: r2(cr.y, 0) }; }) : [];
-      } else if (g.key === 'g7') {
-        out.left = g.left; out.newT = r2(g.newT || 0, 3); out.pans = g.pans; out.rips = [];
-        for (var bb = 0; bb < g.bubbles.length; bb++) { var bub = g.bubbles[bb]; if (!bub.popped && bub.rip > 0) out.rips.push({ c: bub.c, r: bub.r, rip: r2(bub.rip, 2), dx: r2(bub.ripX, 2), dy: r2(bub.ripY, 2) }); }
-      } else if (g.key === 'g8') {
-        var rk = g.rocket;
-        out.rocket = { x: r2(rk.x, 1), y: r2(rk.y, 1), vx: r2(rk.vx, 1), vy: r2(rk.vy, 1), active: !!rk.active };
-        out.lastAim = g.lastAim || null; out.lastBounce = g.lastBounce || null;
-        out.launcher = { x: g.lx, y: g.ly }; out.blocks = g.blocks.length; out.stage = g.stage;
-        out.launched = g.launched || 0; out.clearT = r2(g.clearT || 0, 3); out.aiming = !!g.aiming;
-        out.shards = [];
-        for (var s8 = 0; s8 < E.parts.a.length; s8++) { var sp8 = E.parts.a[s8]; if (sp8.type === 'shard') out.shards.push({ vx: r2(sp8.vx, 0), vy: r2(sp8.vy, 0) }); }
       } else if (g.key === 'g9') {
         out.papers = [];
         for (var p2 = 0; p2 < g.papers.length; p2++) { var pp2 = g.papers[p2]; out.papers.push({ state: pp2.state, t: r2(pp2.t, 3), x: r2(pp2.x, 1), y: r2(pp2.y, 1), vx: r2(pp2.vx || 0, 0), vy: r2(pp2.vy || 0, 0) }); }
