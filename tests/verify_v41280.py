@@ -63,14 +63,14 @@ async def part1(br):
     ck("[S3] 워커 /health v1.10.22 · site 4.12.80", hj.get("v") == "1.10.22" and hj.get("site") == "4.12.80", {k: hj.get(k) for k in ("v", "site", "kv", "d1")})
     st4, idx = get(BASE + "index.html?qa=" + str(int(time.time())))
     ck("[S4] 라이브 index.html — ?v=4.12.80 자산 쿼리 32곳 · newsSeg/newsKoTog/newsRest 포함",
-       st4 == 200 and len(re.findall(r"v=4\.12\.80b?", idx)) >= 25 and "newsSeg" in idx and "newsKoTog" in idx and "newsRest" in idx, f"v80={len(re.findall(r'v=4\.12\.80b?', idx))}")
+       st4 == 200 and len(re.findall(r"v=4\.12\.80[bc]?", idx)) >= 25 and "newsSeg" in idx and "newsKoTog" in idx and "newsRest" in idx, f"v80={len(re.findall(r'v=4\.12\.80[bc]?', idx))}")
     st5, appj = get(BASE + "app.js?v=4.12.80")
     ck("[S5] app.js v4.12.80 — VERSION · 뉴스 세그먼트/브리핑 · 40종 UI 문구 제거", st5 == 200 and "v4.12.80" in appj and "nsegRender" in appj and "nsegRender()" in appj and "40종" not in appj.replace("/*", "").split("*/")[-1][:0] )
     stripped = re.sub(r"/\*[\s\S]*?\*/", "", appj); stripped = re.sub(r"(^|[^:])//[^\n]*", " ", stripped)
     n40 = stripped.count("40종") + stripped.count("40 symbols") + stripped.count("40銘柄") + stripped.count("40种")
     ck("[S5b] app.js UI 표시 문구에 '40종' 0건 (잔존은 주석에만)", n40 == 0, f"ui40={n40} commentOnly={appj.count('40종') - n40}")
     st6, swj = get(BASE + "sw.js?v=4.12.80")
-    ck("[S6] sw.js ml-v4.12.80", st6 == 200 and "ml-v4.12.80b" in swj)
+    ck("[S6] sw.js ml-v4.12.80", st6 == 200 and "ml-v4.12.80c" in swj)
     st7, rep = get(BASE + "report/")
     ck("[S7] /report/ 200 (이전 404) · 리포트 리다이렉트 안내", st7 == 200 and "nav=report" in rep, f"status={st7}")
 
