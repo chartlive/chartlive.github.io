@@ -1007,6 +1007,8 @@ window.ML_I18N_DATA = {
     ['전체 ›', 'All ›', '全部 ›', 'すべて ›'],
     ['캘린더 ›', 'Calendar ›', '日历 ›', 'カレンダー ›'],
     ['오늘 주요 일정', "Today's key events", '今日重要日程', '今日の主な予定'],
+    ['다가오는 주요 일정', 'Upcoming key events', '即将到来的主要日程', '今後の主な予定'],
+    ['없는 주소라 홈으로 이동했어요', 'That link does not exist — moved to Home', '该链接不存在，已返回首页', '存在しないリンクのためホームへ移動しました'],
     ['실시간 속보', 'Live breaking news', '实时快讯', '速報'],
     ['오늘의 글로벌 증시 요약', 'Global markets today', '今日全球股市摘要', '本日の世界市場まとめ'],
     ['오늘의 글로벌 증시', 'Global markets today', '今日全球股市', '本日の世界市場'],

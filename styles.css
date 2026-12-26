@@ -4960,3 +4960,20 @@ details.nallacc > summary.nallsum:focus-visible{ outline:2px solid var(--accent)
   .w480-liq-maptop .w480-liq-zoomval{ order:5; flex:1 1 60%; margin-left:0; text-align:left; align-self:center; line-height:30px; }
   .w480-liq-maptop .w480-liq-rst{ order:6; }
 }
+
+/* ═════════════════════ v4.12.88 · 소라 정밀검수 P0/P1 마감 ═════════════════════ */
+/* P1-2 · ↑ 버튼 — 스크롤을 멈추고 2.4초 뒤 흐려져 본문 글자·숫자를 가리지 않는다(app.js markScrollActivity) */
+.scrolltop{ transition:opacity .35s ease; }
+body.st-idle .scrolltop{ opacity:.18; pointer-events:none; }
+/* P0-4 · 다가오는 주요 일정 — 행 날짜 배지(12/28(월)) */
+.hrow .h-mt .h-date{ flex:0 0 auto; font-size:9.5px; font-weight:850; letter-spacing:-.2px; color:var(--gold);
+  background:color-mix(in srgb, var(--gold) 14%, transparent); border:1px solid color-mix(in srgb, var(--gold) 36%, transparent);
+  border-radius:6px; padding:1px 5px; font-variant-numeric:tabular-nums; }
+/* P0-5 · 연준 금리 확률 출처 줄 (뉴욕연은 EFFR 12/23 · CME 연방기금선물 ZQG27 기준 확률) */
+.fed-src{ margin-top:6px; font-size:9.5px; font-weight:700; line-height:1.4; letter-spacing:-.1px; color:var(--tx-3); word-break:keep-all; }
+/* P1-3 · 날씨 칩 자동 순환 인디케이터(3/9) — 380px 이하에서는 숨김 */
+.wxchip .wx-n{ font-style:normal; font-size:8.5px; font-weight:800; color:var(--tx-3); margin-left:2px; letter-spacing:0; line-height:1; }
+@media (max-width:380px){ .wxchip .wx-n{ display:none; } }
+/* P1-5 · 홈 매매동향 헤더 — 390px 에서 캡처 버튼이 잘리지 않게 줄바꿈 허용(2줄 되면 날짜·배지·캡처가 다음 줄 오른쪽) */
+#hTrendSec .hm-h{ flex-wrap:wrap; row-gap:2px; }
+#hTrendSec .hm-h .hm-date{ margin-left:auto; }

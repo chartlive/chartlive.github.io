@@ -82,7 +82,7 @@ window.__ML_SVG = function (name, cls, size) {
 (function () {
   'use strict';
 
-  const VERSION = '4.12.87';   /* v4.12.78 · 예배당 의자 방향 반전 · 화성 3D 비율(resize fitCam) · 상태바 A안(알약 1개) */   /* v4.12.75 · 공매도 30거래일 줄그래프 + 누적 공매도 거래 · 매출·영업이익 2중 막대 · 재무 건강검진 4칸 */   /* v4.12.69 · 고정 산타 루나 영상 누끼 · 휴장일 랭킹 라벨 */   /* v4.12.67 · 360° 정장 루나 즉시 · ?codes= 데이터 절감 · P1/P2/EN 마감 */   /* v4.12.65 · 🔄 트레이딩룸 정장 루나 16방향 360° 턴테이블 아틀라스(4×4·22.5°·로더 0·번들 0) + 홈 지수 카드 정리(원/달러 기준 박스 제거 · 지연 배지 ≥10분) + 시가총액 조 콤마 */   /* v4.12.62 · 미국 지수선물 차트까지 Ostium 봉으로 통일 · 인베스팅 혼기 제거 · 상세 제목 잘림·설명 고아줄 교정 · 기업·재무 '불러오는 중' 표시 */
+  const VERSION = '4.12.88';   /* v4.12.78 · 예배당 의자 방향 반전 · 화성 3D 비율(resize fitCam) · 상태바 A안(알약 1개) */   /* v4.12.75 · 공매도 30거래일 줄그래프 + 누적 공매도 거래 · 매출·영업이익 2중 막대 · 재무 건강검진 4칸 */   /* v4.12.69 · 고정 산타 루나 영상 누끼 · 휴장일 랭킹 라벨 */   /* v4.12.67 · 360° 정장 루나 즉시 · ?codes= 데이터 절감 · P1/P2/EN 마감 */   /* v4.12.65 · 🔄 트레이딩룸 정장 루나 16방향 360° 턴테이블 아틀라스(4×4·22.5°·로더 0·번들 0) + 홈 지수 카드 정리(원/달러 기준 박스 제거 · 지연 배지 ≥10분) + 시가총액 조 콤마 */   /* v4.12.62 · 미국 지수선물 차트까지 Ostium 봉으로 통일 · 인베스팅 혼기 제거 · 상세 제목 잘림·설명 고아줄 교정 · 기업·재무 '불러오는 중' 표시 */
   /* v4.12.42b · 에셋(루나·레오 영상/포스터 등) URL 캐시버스팅 — 키잉 수정본을 Cloudflare 4시간 캐시 밖으로 */
   const ASSET_V = '4.12.85b';
   const ICO = (n, c, s) => window.__ML_SVG(n, c, s);
@@ -251,6 +251,7 @@ window.__ML_SVG = function (name, cls, size) {
     kcPar: ['보합', 'Parity', '持平', 'パリティ'],
     kcNote: ['업비트 원화가 ÷ 환율 ÷ 글로벌가', 'Upbit KRW ÷ FX ÷ global price', 'Upbit 韩元价 ÷ 汇率 ÷ 全球价', 'Upbit ウォン価格 ÷ 為替 ÷ グローバル価格'],
     kcSrc: ['글로벌 {s} · {t} 기준', 'Global {s} · as of {t}', '全球 {s} · {t} 基准', 'グローバル {s} · {t} 基準'],
+    kcFxSrc: ['원/달러 {s} {t} 기준', 'USD/KRW {s} as of {t}', '美元/韩元 {s} {t} 基准', 'ドル/ウォン {s} {t} 基準'],
     refresh: ['새로고침', 'Refresh', '刷新', '更新'],
     /* v4.9.9q · ↻ 새로고침 버튼 피드백 */
     refreshed: ['새로 불러왔어요', 'Refreshed', '已刷新', '更新しました'],
@@ -1879,22 +1880,44 @@ window.__ML_SVG = function (name, cls, size) {
     const prev = (isNum(chg) && chg !== 0) ? p - chg : (prevD > 0 ? prevD : NaN);
     return { p, prev, pc: isNum(prev) && prev ? (p / prev - 1) * 100 : num(String(d.change_pct || '').replace('%', '')), src: 'CNBC' };
   }
-  async function usdkrw() {
-    const q = await cnbcQuote('KRW=');
-    if (!isNum(q.p)) throw new Error('환율 없음');
-    return q;
+  /* ═══ v4.12.88 · 원/달러 '단일 원본' — 김프 전용 CNBC KRW= 폴백 제거 ═══
+     김프·환율은 app.js 의 fxSnap(state.quotes.usdkrw 스냅샷) 하나만 쓴다.
+     아직 환율이 안 왔으면 'ml:fx' 이벤트(또는 짧은 폴링)를 기다렸다가 같은 스냅샷으로 계산한다 →
+     상단 환율 카드와 김프 카드의 환율 숫자가 항상 1원도 다르지 않다. */
+  function fxSnapNow() {
+    const fs = cval('fxSnap', null);
+    if (typeof fs === 'function') { try { const v = fs(); if (v && isNum(num(v.p)) && num(v.p) > 0) return v; } catch (_) {} }
+    const q = cval('quotes', null) || {};
+    const u = q.usdkrw;
+    if (u && isNum(num(u.p)) && num(u.p) > 0) return { p: num(u.p), c: num(u.c), pc: num(u.pc), prev: num(u.prev), ts: num(u.ts) || 0, src: u.src || 'CNBC' };
+    return null;
   }
+  function waitFxSnap(ms) {
+    const s0 = fxSnapNow();
+    if (s0) return Promise.resolve(s0);
+    return new Promise((resolve) => {
+      let done = false;
+      const onFx = () => { const s = fxSnapNow(); if (s) fin(s); };
+      const fin = (v) => { if (done) return; done = true; clearInterval(iv); try { window.removeEventListener('ml:fx', onFx); } catch (_) {} resolve(v); };
+      try { window.addEventListener('ml:fx', onFx); } catch (_) {}
+      const t0 = Date.now();
+      const iv = setInterval(() => {
+        const s = fxSnapNow();
+        if (s) fin(s);
+        else if (Date.now() - t0 > (ms || 7000)) fin(null);
+      }, 200);
+    });
+  }
+  function fxSnapSig(f) { return f ? [f.p, f.prev, f.pc, f.ts, f.src].join('|') : ''; }
 
   /* 💰 김치프리미엄 = 업비트 원화가 ÷ 환율 ÷ 글로벌 달러가 - 1
-     v4.12.57 · 소라 P2-6 — 글로벌 입력을 홈 BTC 카드와 같은 OKX BTC/USDT(없으면 Coinbase)로 통일하고
-     원/달러도 앱 단일 환율 스냅샷(state.quotes.usdkrw)을 우선 써서 화면 간 값이 어긋나지 않게 한다. */
+     v4.12.57 · 글로벌 입력은 홈 BTC 카드와 같은 OKX BTC/USDT(없으면 Coinbase)
+     v4.12.88 · 원/달러는 app.js fxSnap() 단일 원본만 사용(대기 후 재계산) */
   async function kimchi() {
     const ctxUsd = cval('usd', null);
     const ctxOkx = cval('okx', null);
-    const ctxQ = cval('quotes', null);
     const okxSrc = (typeof ctxOkx === 'function') ? ctxOkx('BTC') : (ctxOkx && ctxOkx['BTC']);
     const okx = okxSrc;
-    const qfx = ctxQ && ctxQ.usdkrw;
     let us = (okx && isNum(num(okx.last)) && num(okx.last) > 0)
       ? { p: num(okx.last), pc: num(okx.pc), src: 'OKX BTC/USDT', ts: num(okx.ts) || 0 }
       : ((ctxUsd && ctxUsd.btc && isNum(num(ctxUsd.btc.p)))
@@ -1909,11 +1932,9 @@ window.__ML_SVG = function (name, cls, size) {
       } catch (_) {}
       if (!us) us = Object.assign({}, await yahooQuote('BTC-USD'), { src: 'Yahoo BTC/USD', ts: 0 });
     }
-    const fxJob = (qfx && isNum(num(qfx.p)) && num(qfx.p) > 0)
-      ? Promise.resolve({ p: num(qfx.p), prev: num(qfx.prev), pc: num(qfx.pc), ts: num(qfx.ts) || 0, src: 'CNBC' })
-      : usdkrw();
-    const [kr, fx] = await Promise.all([upbitTicker('KRW-BTC').catch(() => null), fxJob]);
-    if (!kr || !isNum(kr.p) || !isNum(us.p) || !isNum(fx.p)) throw new Error('김프 계산 불가');
+    const [kr, fxs] = await Promise.all([upbitTicker('KRW-BTC').catch(() => null), waitFxSnap(7000)]);
+    if (!kr || !isNum(kr.p) || !isNum(us.p) || !fxs || !isNum(num(fxs.p)) || !(num(fxs.p) > 0)) throw new Error('김프 계산 불가');
+    const fx = { p: num(fxs.p), prev: num(fxs.prev), pc: num(fxs.pc), ts: num(fxs.ts) || 0, src: fxs.src || 'CNBC' };
     const premium = (kr.p / fx.p / us.p - 1) * 100;
     return { kr, us, fx, premium, at: Date.now(), src: us.src || 'Yahoo' };
   }
@@ -2361,7 +2382,7 @@ window.__ML_SVG = function (name, cls, size) {
     if (t.kind === 'item') { const q = await naverStockQuote(t.code); if (!q) throw new Error('시세 없음'); return q; }
     if (t.kind === 'index') { const q = await naverIndexQuote(t.code); if (!q) throw new Error('시세 없음'); return q; }
     if (t.kind === 'coin') return upbitTicker('KRW-' + t.code);
-    if (t.kind === 'fx') return cnbcQuote('KRW=');
+    if (t.kind === 'fx') { const fs = await waitFxSnap(4000); if (fs) return { p: num(fs.p), c: num(fs.c), pc: num(fs.pc), prev: num(fs.prev), at: '', src: fs.src || 'CNBC', ts: num(fs.ts) || 0 }; return cnbcQuote('KRW='); }   /* v4.12.88 · fxSnap 단일 원본 우선 */
     return yahooQuote(t.code);
   }
   async function seriesOf(t) {
@@ -4080,13 +4101,13 @@ window.__ML_SVG = function (name, cls, size) {
     const kcFx = kc.querySelector('.w480-kc-fx');
     const kcSrc = kc.querySelector('.w480-kc-src');
 
-    let alive = true, lastKc = null;
+    let alive = true, lastKc = null, kcFxSig = '';
     async function loadKc(force) {
       if (force) mem.delete('kc');
       try {
         const k = await cached('kc', 60e3, kimchi);
         if (!alive) return;
-        lastKc = k;
+        lastKc = k; kcFxSig = fxSnapSig(k.fx);
         const up = k.premium >= 0;
         kcVal.textContent = fmtPct(k.premium);
         kcVal.className = 'w480-kc-val ' + dirOf(k.premium);
@@ -4095,7 +4116,9 @@ window.__ML_SVG = function (name, cls, size) {
         kcUpbit.textContent = money(k.kr.p, 0);
         kcGlobal.textContent = '$' + fmt(k.us.p, 0);
         kcFx.textContent = money(k.fx.p, 2);
-        if (kcSrc) kcSrc.textContent = T('kcSrc', { s: k.src || 'Yahoo', t: kstHM(k.us.ts || k.at) });
+        /* v4.12.88 · 카드에 쓴 환율 값·출처를 정확히 노출 — 상단 환율 카드와 같은 fxSnap 스냅샷 */
+        if (kcSrc) kcSrc.textContent = T('kcSrc', { s: k.src || 'Yahoo', t: kstHM(k.us.ts || k.at) })
+          + ' · ' + T('kcFxSrc', { s: k.fx.src || 'CNBC', t: k.fx.ts ? kstHM(k.fx.ts) : '' });
         kc.classList.remove('err');
       } catch (_) {
         if (!alive) return;
@@ -4105,6 +4128,16 @@ window.__ML_SVG = function (name, cls, size) {
         kcBadge.className = 'w480-badge w480-kc-badge';
       }
     }
+    /* v4.12.88 · 원/달러 단일 원본(fxSnap)이 바뀌면(CNBC 첫 로드 → 네이버 고시 덮어쓰기 등)
+       캐시를 버리고 이미 받은 kr/us + 새 fx 로 김프를 즉시 다시 계산·리렌더한다. */
+    let kcFxTmr = 0;
+    const kcOnFx = () => {
+      const s2 = fxSnapSig(fxSnapNow());
+      if (!s2 || s2 === kcFxSig) return;
+      clearTimeout(kcFxTmr);
+      kcFxTmr = setTimeout(() => { if (!alive) return; mem.delete('kc'); loadKc(false); }, 120);
+    };
+    try { window.addEventListener('ml:fx', kcOnFx); } catch (_) {}
     const kcCapBtn = kc.querySelector('.w480-minicap');
     if (kcCapBtn) kcCapBtn.addEventListener('click', () => {
       if (!lastKc || !isNum(lastKc.premium)) { try { toast(T('capFail')); } catch (_) {} return; }
@@ -4127,7 +4160,7 @@ window.__ML_SVG = function (name, cls, size) {
     return {
       el: root,
       refresh() { loadKc(true); },
-      destroy() { alive = false; clearInterval(timer); offVis(); root.remove(); },
+      destroy() { alive = false; clearInterval(timer); offVis(); try { window.removeEventListener('ml:fx', kcOnFx); } catch (_) {} root.remove(); },
     };
   }
 
@@ -6931,7 +6964,7 @@ window.__ML_SVG = function (name, cls, size) {
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.12.87';
+  const NOTICE_LATEST = '4.12.88';
   const NOTICE_LS = 'ml.noticeReadVer';
   /* v4.12.23 · 📢 공지사항 대정비(사용자 요청) — 사소한 수정·개발 용어는 다 빼고,
      일반 이용자가 체감하는 굵직한 소식 5건만 짧고 쉽게 4개국어 [한국어, English, 中文, 日本語] */
@@ -7134,25 +7167,29 @@ window.__ML_SVG = function (name, cls, size) {
          '모의투자 차트는 손가락으로 좌우로 밀어 과거 시세를 보고, 꾹 누르면 그 가격으로 지정가 주문이 돼요',
          '뉴스 4칸과 띠별 운세를 좌우로 밀어 넘기고, 띠별 운세·브리핑은 이미지로 바로 공유해요',
          '차트에서 360분·480분 봉까지 더 길게 볼 수 있어요',
-         '명언 카드 60 → 200종 대확장 — 뼈때리는 실전·거장 명언으로 전면 개편'],
+         '명언 카드 60 → 200종 대확장 — 뼈때리는 실전·거장 명언으로 전면 개편',
+         '수급 숫자 부호가 깔끔해지고(▼ 15,564), 주말 홈 일정은 「다가오는 주요 일정」으로 날짜와 함께 보여요'],
         ['Check 1st–3rd place lotto numbers right in the app; the next draw is announced as a notice',
          'Tap the round profile at top right to open the full menu and change your nickname and character look in one place',
          'Drag the paper-trading chart left or right to see past prices, and press and hold to place a limit order at that price',
          'Swipe the four news tabs and the zodiac fortune, and share the briefing or fortune as an image',
          'Charts now go up to 360-minute and 480-minute bars',
-         'Quote cards expand from 60 to 200 — sharp real-world and legendary sayings'],
+         'Quote cards expand from 60 to 200 — sharp real-world and legendary sayings',
+         'Supply figures now read cleanly (▼ 15,564), and weekend home events show as "Upcoming" with dates'],
         ['可在应用内直接查看乐透1~3等奖中奖号码，下一期也会通过公告通知',
          '点右上角的圆形头像打开完整菜单，昵称和角色装扮可在同一处更改',
          '模拟投资图表可用手指左右拖动查看历史行情，长按即可按该价格挂限价单',
          '新闻四栏与生肖运势可左右滑动切换，生肖运势与简报可直接以图片分享',
          '图表还可查看360分钟、480分钟K线',
-         '名言卡片从60种大幅扩充至200种 — 全面改版为犀利实战与巨匠名言'],
+         '名言卡片从60种大幅扩充至200种 — 全面改版为犀利实战与巨匠名言',
+         '资金流向数字标价更规整（▼ 15,564），周末首页日程改为「即将到来的主要日程」并显示日期'],
         ['ロト1〜3等の当せん番号をアプリでそのまま確認でき、次回はお知らせでお伝えします',
          '右上の丸いプロフィールを押すと全体メニューが開き、ニックネームとキャラの着せ替えを一か所で変えられます',
          '模擬投資チャートは左右にドラッグして過去の値動きを見られ、長押しでその価格の指値注文になります',
          'ニュース4枠と干支の運勢は左右にスワイプ、お知らせと運勢は画像でそのまま共有できます',
          'チャートは360分足・480分足まで長く見られます',
-         '名言カードを60種から200種へ大幅拡張 — 痛烈な実戦・巨匠の名言に全面刷新'] ] },
+         '名言カードを60種から200種へ大幅拡張 — 痛烈な実戦・巨匠の名言に全面刷新',
+         '需給の数字表記がすっきり（▼ 15,564）、週末のホーム日程は「今後の主な予定」として日付つきで表示'] ] },
     { date: '2026.12.25',
       title: ['뉴스 캡처·공유 카드 개편 · 24시간 해외가·시장 표시 정리', 'New news capture & share cards · 24H global prices & market labels', '新闻截图与分享卡改版 · 24小时海外行情与市场标注整理', 'ニュースキャプチャ・共有カード刷新・24時間海外価格と表示整理'],
       bullets: [
@@ -13518,13 +13555,9 @@ window.__ML_SVG = function (name, cls, size) {
       let kr = out.btc ? out.btc.p : NaN;
       const usdCtx = cval('usd', null) || {};
       let us = num(usdCtx.btc && usdCtx.btc.p);
-      let fx = NaN;
-      const fq = qs.usdkrw;
-      if (fq && isNum(num(fq.p)) && num(fq.p) > 0 && isNum(num(fq.ts)) && Math.abs(Date.now() - num(fq.ts)) < 180000) fx = num(fq.p);
-      if (!(fx > 0)) {
-        const c = await spCnbcBatch(['KRW='], 3).catch(() => ({}));
-        fx = c['KRW='] ? c['KRW='].p : NaN;
-      }
+      /* v4.12.88 · 원/달러는 fxSnap 단일 원본만 (독자 CNBC KRW= 폴백 제거) */
+      const fsnap = fxSnapNow();
+      let fx = fsnap ? num(fsnap.p) : NaN;
       if (!(us > 0)) {
         const y = await yahooQuote('BTC-USD').catch(() => null);
         us = y ? y.p : NaN;
@@ -28562,11 +28595,11 @@ window.__ML_SVG = function (name, cls, size) {
               <button type="button" class="w480-liq-heatbtn" data-liq-heatretry hidden></button>
             </div>
             <div class="w480-liq-legend">
-              <span class="heat"><i class="w480-liq-grad"></i>${esc(T('liqLegendHeat'))}</span>
+              <span class="heat"><i class="w480-liq-grad"></i>${esc(T('liqLegendHeat'))} <b class="w480-liq-heatv" data-liq-heatv>0 ~ –</b></span>
               <span class="long"><i></i>${esc(T('liqLegLong'))} <em>${esc(T('liqLegendBelow'))}</em></span>
               <span class="short"><i></i>${esc(T('liqLegShort'))} <em>${esc(T('liqLegendAbove'))}</em></span>
               <span class="candle"><i></i><em class="w480-liq-candleTxt">${esc(T('liqLegendCandle', { src: T('liqExAll') }))}</em></span>
-              <span class="note">${esc(T('liqLegendTop5'))}</span>
+              <span class="note"><span data-liq-top5n>${esc(T('liqLegendTop5'))}</span></span>
             </div>
             <p class="w480-liq-tip">${esc(T('liqHintPan'))}</p>
           </div><!-- /w480-liq-mapwrap(outer) -->
@@ -28616,6 +28649,15 @@ window.__ML_SVG = function (name, cls, size) {
     const hsrcREl = q('.w480-liq-hsrc-r');
     const srcNoteEl = q('.w480-liq-src');
     const heatBtnEl = q('[data-liq-heatretry]');
+    const heatValEl = q('[data-liq-heatv]');
+    const top5ValEl = q('[data-liq-top5n]');
+    /* v4.12.88 · 범례 수치 — 실제 렌더 데이터(hdat.maxUsd · top5 금액)에서 동적으로 계산 */
+    function paintLegendNums(hdat, top5) {
+      try {
+        if (heatValEl) heatValEl.textContent = (hdat && isNum(hdat.maxUsd) && hdat.maxUsd > 0) ? ('0 ~ ' + usdShort(hdat.maxUsd)) : '0 ~ –';
+        if (top5ValEl) top5ValEl.textContent = T('liqLegendTop5') + ((top5 && top5.length && top5[0] && top5[0].amt > 0) ? (' · ' + usdShort(top5[0].amt)) : '');
+      } catch (_) {}
+    }
     let heatSlowT = 0;
 
 
@@ -28627,7 +28669,12 @@ window.__ML_SVG = function (name, cls, size) {
     const TF_LONG = { '1d': true, '1w': true, '1m': true };
     function liqTfLabel(t) { return TF_LABEL[t] || String(t || ''); }
     let helpOpen = false;
-    let sym = store('liq.sym') === 'ETH' ? 'ETH' : 'BTC';
+    /* ═══ v4.12.88 · 청산맵 기본 코인 = BTC 고정 (LIQ_DEFAULT_SYM 단일 상수) ═══
+       · store('liq.sym') 자동 복원 제거 — 이전에 ETH를 봤던 유저도 다시 열면 BTC로 시작
+       · 연 상태에서 ETH 탭을 누르면 전환, 다른 탭으로 나갔다 다시 열면 다시 BTC */
+    const LIQ_DEFAULT_SYM = 'BTC';
+    let sym = LIQ_DEFAULT_SYM;
+    try { localStorage.removeItem('ml.v480.liq.sym'); } catch (_) {}
     const tfSaved = store('liq.tf');
     const TF_OLD = { '24h': '15m', '3d': '1h', '7d': '4h' };   /* 예전 9칩 저장값 → 가장 가까운 새 분봉 */
     let tf = TF_KEYS.indexOf(tfSaved) >= 0 ? tfSaved : (TF_OLD[tfSaved] || '15m');
@@ -28648,6 +28695,16 @@ window.__ML_SVG = function (name, cls, size) {
     const heatByKey = {};   /* 'BTC|24h' → { j, at } (디코드·픽셀 캔버스 포함) */
     let rafDraw = 0;
 
+    function resetSymDefault() {
+      if (sym === LIQ_DEFAULT_SYM) return false;
+      sym = LIQ_DEFAULT_SYM;
+      lv = null;
+      if (hov) { hov = null; if (hovEl) hovEl.hidden = true; }
+      if (data) paintAll();
+      const h0 = curHeat(); if (h0) lv = defaultView();
+      syncUiForView(); scheduleDraw(); loadHeat(false);
+      return true;
+    }
     function curKey() { return sym + '|' + tf; }
     function curHeat() { const r = heatByKey[curKey()]; return r ? r.j : null; }
     /* v4.9.9m · 거래소 종합 청산맵 — 거래소 이름은 ❓ 보는 법 안 데이터 출처 한 줄에만. 차트 범례는 '거래소 종합'(1곳만 성공하면 그 거래소명) */
@@ -28922,6 +28979,7 @@ window.__ML_SVG = function (name, cls, size) {
 
       const hdat = curHeat();
       if (!hdat || !hdat._cv) {
+        paintLegendNums(null, null);
         geo = null;
         root.dataset.heat = '';
         root.dataset.kmerge = '1'; root.dataset.groups = '0'; root.dataset.top5 = ''; root.dataset.labels = '0';
@@ -29065,6 +29123,7 @@ window.__ML_SVG = function (name, cls, size) {
       }
       const top5 = groups.slice().sort((p, q) => q.amt - p.amt).slice(0, 5);
       top5.forEach((gr, idx) => { gr.top = true; gr.rank = idx + 1; });
+      paintLegendNums(hdat, top5);   /* v4.12.88 · 범례 수치(0~max · TOP5 최대) 동적 계산 */
       if (groups.length && maxAmt > 0) {
         g.save();
         g.globalAlpha = 0.42;
@@ -29424,6 +29483,7 @@ window.__ML_SVG = function (name, cls, size) {
       if (!on) return;
       if (!data) load(false);
       else if (Date.now() - fetchedAt > 7000) load(false);
+      if (!was) resetSymDefault();   /* v4.12.88 · 청산맵을 다시 열 때마다 기본 코인 BTC 로 */
       loadHeat(false);
       if (!was) scheduleDraw();
     }
@@ -29440,7 +29500,6 @@ window.__ML_SVG = function (name, cls, size) {
       const s = b.getAttribute('data-sym') === 'ETH' ? 'ETH' : 'BTC';
       if (s === sym) return;
       sym = s;
-      store('liq.sym', sym);
       lv = null;
       if (hov) { hov = null; if (hovEl) hovEl.hidden = true; }
       if (data) paintAll(); else load(false);
@@ -29755,7 +29814,7 @@ window.__ML_SVG = function (name, cls, size) {
       data: () => data,
       heat: () => curHeat(),
       setTf(t) { if (TF_KEYS.indexOf(t) >= 0 && t !== tf) { tf = t; store('liq.tf', tf); lv = null; if (hov) { hov = null; if (hovEl) hovEl.hidden = true; } paintTfBtns(); ensureTfChipVisible(); const h0 = curHeat(); if (h0) lv = defaultView(); syncUiForView(); scheduleDraw(); loadHeat(false); } },
-      setSym(s) { if ((s === 'BTC' || s === 'ETH') && s !== sym) { sym = s; store('liq.sym', sym); lv = null; if (data) paintAll(); const h0 = curHeat(); if (h0) lv = defaultView(); syncUiForView(); scheduleDraw(); loadHeat(false); } },
+      setSym(s) { if ((s === 'BTC' || s === 'ETH') && s !== sym) { sym = s; lv = null; if (data) paintAll(); const h0 = curHeat(); if (h0) lv = defaultView(); syncUiForView(); scheduleDraw(); loadHeat(false); } },
       hoverAt(i, price) { if (typeof price !== 'number') price = curPriceOf(curHeat()); hov = { i: i, price: price, pinned: true }; updateHoverDom(); scheduleDraw(); },
       clearHover: clearHover,
       view() { return lv ? { a: lv.a, b: lv.b } : null; },
@@ -30988,7 +31047,7 @@ window.__ML_SVG = function (name, cls, size) {
   };
   function wxChipEls() {
     const chip = document.getElementById('wxChip');
-    return chip ? { chip: chip, e: chip.querySelector('.wx-e'), c: chip.querySelector('.wx-c'), t: chip.querySelector('.wx-t') } : null;
+    return chip ? { chip: chip, e: chip.querySelector('.wx-e'), c: chip.querySelector('.wx-c'), t: chip.querySelector('.wx-t'), n: chip.querySelector('.wx-n') } : null;
   }
   function wxPaintChip(fade) {
     const el = wxChipEls();
@@ -30999,6 +31058,8 @@ window.__ML_SVG = function (name, cls, size) {
       /* v4.12.69 · 사용자 — 샀던 귀여운 날씨 칩 복원: 이모지 + 도시명(넓은 화면) + 온도 */
       if (el.c) el.c.textContent = c.name || '';
       el.t.textContent = (c.temp === null || c.temp === undefined ? '–' : c.temp + '°');
+      /* v4.12.88 · 자동 순환 인디케이터 — 지금 몇 번째 도시인지 '3/9' 로 표시(터치 기기엔 툴팁이 없어서) */
+      if (el.n) el.n.textContent = (WX.idx % WX.cities.length + 1) + '/' + WX.cities.length;
       { const sep = document.getElementById('sbWxSep'); if (sep) sep.hidden = false; }
       /* v4.12.54 · 도시 로테이션 안내 — 칩이 몇 초마다 도시를 바꿔 보여준다는 걸 툴팁으로 알려준다 */
       el.chip.setAttribute('aria-label', c.name + ' ' + (c.temp === null || c.temp === undefined ? '' : c.temp + '도 ') + c.txt + ' · 전국 날씨 보기 (칩은 도시를 순서대로 돌아가며 보여줘요)');
