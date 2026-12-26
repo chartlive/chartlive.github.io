@@ -7215,15 +7215,15 @@ function fxBasisNoteHtml() {
 /* v4.12.57 · 소라 P1-5 — 탭별 실제 시세 출처 푸터 (선물 탭에 인베스팅 CFD가 섞여 있는데 '해외는 CNBC'로만 적혀 있던 문제) */
 function listFootSrc() {
   const t = state.tab;
-  if (t === 'pop') return '🔥 인기 — 많이 찾는 대표 종목을 한데 모은 목록이에요. 국내는 네이버 금융(한국거래소), 해외는 CNBC, 코인은 업비트 기준이에요.';
+  if (t === 'pop') return '🔥 인기 — 많이 찾는 대표 종목을 한데 모은 목록이에요. 국내는 네이버 금융(한국거래소), 해외·지수는 Hyperliquid 24시간·CNBC, 코인은 업비트 기준이에요.';
   if (t === 'fut') return '국내선물은 한국투자증권(KIS) · 해외선물은 CNBC·Yahoo · 미국 지수(S&P500·나스닥100)는 Hyperliquid 24시간 시세, 다우·러셀2000은 CNBC 근월물·지수 기준이에요.';
   if (t === 'bond') return '미 국채 금리는 CNBC(24시간 피드) 기준이에요.';
-  if (t === 'fx') return '환율은 CNBC · 교차 환율은 원/달러에서 계산한 값이에요.';
-  if (t === 'cmd') return '원자재는 CNBC · 금·은 현물은 CNBC(XAU=·XAG=) 기준이에요.';
+  if (t === 'fx') return '환율은 유로·엔·파운드 Hyperliquid 24시간 · 원/달러는 네이버 하나은행 고시 기준이에요.';
+  if (t === 'cmd') return '원자재는 금·은·WTI·구리·백금·팔라듐 Hyperliquid 24시간 · 천연가스·브렌트유는 CNBC 기준이에요.';
   if (t === 'semi') return '반도체 현물가는 DRAMeXchange 기준이에요.';
   if (t === 'etf') return '국내 ETF는 네이버 금융 기준이에요.';
-  if (t === 'coin') return '코인 원화는 업비트(09:00 KST 전일 종가 대비) · USDT 보조 시세는 OKX 현물(UTC 00:00 = 09:00 KST 기준)이에요.';
-  return '국내는 네이버 금융(한국거래소), 해외는 CNBC, 코인은 업비트 기준이에요.';
+  if (t === 'coin') return '코인 원화는 업비트(09:00 KST 전일 종가 대비) · USDT 보조 시세는 Hyperliquid(HL) 기준이에요.';
+  return '국내는 네이버 금융(한국거래소), 해외·지수는 Hyperliquid 24시간·CNBC, 코인은 업비트 기준이에요.';
 }
 /* v4.12.72 · 소라 P1-4 — 목록 탭별 원천·등락 기준 한 줄 안내 (코인 09:00 KST · CFD 원천 · 원자재 계약 연도) */
 function listBasisNoteHtml() {
@@ -15844,7 +15844,7 @@ const DOCS = {
     body: `<p><b>이 앱은 정보 제공용이며 투자 권유가 아닙니다.</b></p>
 <ul>
 <li>표시되는 시세는 각 제공처의 공개 데이터로, 지연·오류·누락이 있을 수 있어요.</li>
-<li>주식·선물·지수는 5초 폴링, 코인·24시간 해외가는 업비트·OKX WebSocket 실시간 기준이며 제공처 사정에 따라 지연될 수 있습니다.</li>
+<li>주식·선물·지수는 5초 폴링, 코인은 업비트 WebSocket, 해외·지수·금·은·환율은 Hyperliquid 24시간 실시간 기준이며 제공처 사정에 따라 지연될 수 있습니다.</li>
 <li>선물 가격은 최근월물 기준이고, 계약월·만기일은 종목 상세에서 확인할 수 있어요.</li>
 <li>기도예배당에 올린 기도 글·함께 기도와 투표는 익명 닉네임과 함께 공개 저장소(KV)에 보관되며, 사주 풀이는 재미용 참고 정보입니다.</li>
 <li>이 앱의 정보로 인한 투자 판단과 결과의 책임은 사용자 본인에게 있습니다.</li>
@@ -29647,12 +29647,12 @@ const ML_HELP_ITEMS_V4102 = {
   setRefresh: helpItem(
     ['자동 갱신', 'Auto refresh', '自动刷新', '自動更新'],
     ['시세를 내 속도와 배터리에 맞게 보시라고 [자동 | 수동] 두 버튼만 두었어요.', 'Just two buttons — Auto or Manual — so quotes fit your pace and battery.', '只留[自动 | 手动]两个按钮，让行情刷新符合你的节奏和电量。', '相場を自分のペースと電池に合わせてもらえるよう、[自動｜手動]の2ボタンだけにしました。'],
-    ['자동은 주식·선물·지수 5초마다, 코인은 업비트·OKX WebSocket 실시간(0.1초), 24시간 해외가는 OKX WebSocket 실시간으로 갱신돼요. 수동은 오른쪽 위 새로고침(↻) 버튼을 누를 때만 갱신되고, 자동 폴링도 WebSocket도 멈춰요.', 'Auto refreshes stocks, futures and indices every 5 seconds, coins live over Upbit·OKX WebSocket (0.1s) and the 24H Global price over OKX WebSocket. Manual refreshes only when you tap ↻ at the top right, and stops both polling and WebSocket.', '自动模式：股票·期货·指数每5秒，币种通过Upbit·OKX WebSocket实时（0.1秒），24小时海外价（加密）通过OKX WebSocket实时更新。手动模式：只有按右上角刷新(↻)才更新，自动轮询和WebSocket都会停止。', '自動は株式・先物・指数を5秒ごと、コインはUpbit・OKX WebSocketでリアルタイム(0.1秒)、24時間海外価格（暗号）はOKX WebSocketでリアルタイム更新。手動は右上の更新(↻)を押したときだけ更新され、自動ポーリングもWebSocketも止まります。'],
+    ['자동은 주식·선물·지수 5초마다, 코인은 업비트 WebSocket 실시간(0.1초), 해외·지수·금·은·환율은 Hyperliquid 24시간 실시간으로 갱신돼요. 수동은 오른쪽 위 새로고침(↻) 버튼을 누를 때만 갱신되고, 자동 폴링도 WebSocket도 멈춰요.', 'Auto refreshes stocks, futures and indices every 5 seconds, coins live over Upbit·OKX WebSocket (0.1s) and the 24H Global price over OKX WebSocket. Manual refreshes only when you tap ↻ at the top right, and stops both polling and WebSocket.', '自动模式：股票·期货·指数每5秒，币种通过Upbit·OKX WebSocket实时（0.1秒），24小时海外价（加密）通过OKX WebSocket实时更新。手动模式：只有按右上角刷新(↻)才更新，自动轮询和WebSocket都会停止。', '自動は株式・先物・指数を5秒ごと、コインはUpbit・OKX WebSocketでリアルタイム(0.1秒)、24時間海外価格（暗号）はOKX WebSocketでリアルタイム更新。手動は右上の更新(↻)を押したときだけ更新され、自動ポーリングもWebSocketも止まります。'],
     ['화면을 벗어나거나 휴장이면 자동 갱신을 잠시 멈춰 배터리와 통신을 아껴요.', 'Leaving the screen or a closed market pauses auto-refresh to save battery and data.', '离开画面或休市时自动刷新会暂停，省电又省流量。', '画面を離れたときや休場のときは自動更新を一時停止して電池と通信を節約します。']),
   setData: helpItem(
     ['데이터 출처', 'Data sources', '数据来源', 'データ出典'],
     ['숫자를 믿고 보셔도 되게, 어디서 온 값인지 투명하게 적어 두었어요.', 'So you can trust the numbers, we list transparently where each value comes from.', '为了让你放心相信数字，我们透明地写明了数据出处。', '数字を信じて見てもらえるよう、どこから来た値かを透明に書いておきました。'],
-    ['국내는 네이버 금융(한국거래소), 해외는 CNBC 5초 폴링, 코인 원화는 업비트 WebSocket, 코인 USDT·24시간 해외가는 OKX WebSocket 실시간, 경제 일정은 연준·BLS·한국은행 기준이에요.', 'Korea uses Naver Finance (KRX), overseas runs on CNBC 5-second polling, KRW coins stream over Upbit WebSocket, coin USDT and the 24H Global price over OKX WebSocket, and economic events follow the Fed, BLS and BOK.', '国内用Naver金融(韩国交易所)，海外用CNBC 5秒轮询，韩元币价通过Upbit WebSocket实时，币种USDT与24小时海外价（加密）通过OKX WebSocket实时，经济日程依据美联储、BLS、韩国银行。', '国内はNaver金融(韓国取引所)、海外はCNBC 5秒ポーリング、コインのウォンはUpbit WebSocket、コインUSDTと24時間海外価格（暗号）はOKX WebSocketでリアルタイム、経済日程はFRB・BLS・韓国銀行基準です。'],
+    ['국내는 네이버 금융(한국거래소), 해외·지수·금·은·환율은 Hyperliquid 24시간 실시간(천연가스·브렌트유·다우·러셀은 CNBC), 코인 원화는 업비트 WebSocket, 코인 USDT는 Hyperliquid(HL) 기준, 경제 일정은 연준·BLS·한국은행 기준이에요.', 'Korea uses Naver Finance (KRX), overseas runs on CNBC 5-second polling, KRW coins stream over Upbit WebSocket, coin USDT and the 24H Global price over OKX WebSocket, and economic events follow the Fed, BLS and BOK.', '国内用Naver金融(韩国交易所)，海外用CNBC 5秒轮询，韩元币价通过Upbit WebSocket实时，币种USDT与24小时海外价（加密）通过OKX WebSocket实时，经济日程依据美联储、BLS、韩国银行。', '国内はNaver金融(韓国取引所)、海外はCNBC 5秒ポーリング、コインのウォンはUpbit WebSocket、コインUSDTと24時間海外価格（暗号）はOKX WebSocketでリアルタイム、経済日程はFRB・BLS・韓国銀行基準です。'],
     ['시세는 참고용이에요. 투자 판단과 책임은 본인에게 있어요.', 'Quotes are for reference only. Investment decisions and responsibility are yours.', '行情仅供参考，投资判断与责任在你自己。', '相場は参考用です。投資判断と責任はご自身にあります。']),
   setDisplay: helpItem(
     ['표시 설정', 'Display settings', '显示设置', '表示設定'],
