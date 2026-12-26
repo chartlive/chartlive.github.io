@@ -437,6 +437,8 @@ window.ML_I18N_DATA = {
     ['아직 관심종목이 없어요.', 'No watchlist items yet.', '自选列表还是空的。', 'ウォッチリストはまだ空です。'],
     ['에서 종목을 찾아 ⭐를 눌러 담아보세요.', 'Find a symbol in Search and tap ⭐ to add it.', '在搜索中找到标的并按⭐添加。', '検索で銘柄を探して⭐を押すと追加できます。'],
     ['국내는 네이버 금융(한국거래소), 해외는 CNBC, 코인은 업비트 기준이에요.', 'Korean quotes from Naver Finance (KRX), global from CNBC, crypto from Upbit.', '韩国行情来自Naver金融（韩国交易所），海外来自CNBC，加密货币来自Upbit。', '韓国はNaverファイナンス（韓国取引所）、海外はCNBC、暗号資産はUpbitが基準です。'],
+    ['국내·지수·수급은 네이버 금융(한국거래소)·한국투자증권(KIS)·키움, 해외·원자재는 Hyperliquid 24시간 / CNBC, 코인은 업비트 기준이에요.', 'Korean stocks, indices and flows: Naver Finance (KRX), KIS and Kiwoom; global stocks and commodities: Hyperliquid 24h / CNBC; crypto: Upbit.', '韩国股票·指数·资金流：Naver金融（韩国交易所）·韩国投资证券(KIS)·Kiwoom；海外·大宗商品：Hyperliquid 24小时 / CNBC；加密货币：Upbit。', '韓国株・指数・需給：Naverファイナンス（韓国取引所）・韓国投資証券(KIS)・Kiwoom、海外・商品：Hyperliquid 24時間 / CNBC、暗号資産：Upbit基準です。'],
+    ['데이터 출처 안내 ›', 'Data sources ›', '数据来源说明 ›', 'データ出典 ›'],
     ['시세는 참고용이며 투자 판단의 책임은 본인에게 있습니다.', 'Quotes are for reference only; investment decisions are your own responsibility.', '行情仅供参考，投资判断的责任在于本人。', '相場は参考情報であり、投資判断の責任はご本人にあります。'],
 
     /* ── 상세 시트 ── */

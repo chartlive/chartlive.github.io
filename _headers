@@ -18,8 +18,6 @@
   Cache-Control: public, max-age=0, must-revalidate
 /
   Cache-Control: public, max-age=0, must-revalidate
-/sw.js
-  Cache-Control: public, max-age=0, must-revalidate
 /sitemap.xml
   Cache-Control: public, max-age=3600, must-revalidate
 /robots.txt
@@ -34,6 +32,13 @@
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 /*.css
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+# v4.12.91 · 서비스워커는 항상 최신을 받아야 한다.
+# Cloudflare Pages 는 매칭되는 규칙의 헤더를 합치므로(/*.js max-age=86400 + /sw.js max-age=0 → 첫 값 86400 이 이김),
+# 넓은 규칙(/*.js) 뒤에서 '! Cache-Control' 로 먼저 분리(detach)한 다음 단독 값으로 다시 지정한다.
+/sw.js
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
 
 # Immutable static media & icons
 /assets/*
