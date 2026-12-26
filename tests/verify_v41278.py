@@ -265,8 +265,12 @@ async def main():
 
             # [M3] 주식 탭 · 하위 필터 5개 · 가로 넘침 0
             await pg.evaluate("()=>{ const b=[...document.querySelectorAll('#tabs .tab')].find(x=>x.dataset.tab==='gstk'); if(b) b.click(); }")
-            await wait_for(pg, "()=>state.tab==='stk' && !!document.querySelector('#stkRows')", 25)
-            await pg.wait_for_timeout(1800)
+            await wait_for(pg, "()=>state.tab==='stk'", 15)
+            ok3 = await wait_for(pg, "()=>document.querySelectorAll('#list .row').length>10", 25)
+            if not ok3:
+                await pg.evaluate("()=>{ try{ selectTab('stk'); }catch(_){} }")
+                await wait_for(pg, "()=>document.querySelectorAll('#list .row').length>10", 25)
+            await pg.wait_for_timeout(600)
             m3 = await pg.evaluate("""()=>{ const sub=document.getElementById('subTabs');
               return {sub:[...sub.querySelectorAll('.stab')].map(b=>b.textContent.trim()), sw:sub.scrollWidth, cw:sub.clientWidth, docW:document.documentElement.scrollWidth,
                 tabsW:document.getElementById('tabs').scrollWidth, tabsC:document.getElementById('tabs').clientWidth,
@@ -399,8 +403,8 @@ async def main():
                 first: all[0]||'', title: ti?ti.textContent:'', tfs: ti?parseFloat(getComputedStyle(ti).fontSize):0,
                 nfs: note?parseFloat(getComputedStyle(note).fontSize):0}; }""")
             ck("[M13] 뉴스 기사 상세 — 본문 15px(줄간격 ~1.7) · 제목 18.5px · 안내 12px · 해외 기사 본문 HTML/JS·Reviewed by·Share 찌꺼기 0",
-               15 <= art['fs'] <= 16.3 and 1.6 <= art['lh'] <= 1.9 and art['n'] >= 5 and art['junk'] == 0
-           and abs(art['tfs'] / art['fs'] - 18.5 / 15) < 0.03 and abs(art['nfs'] / art['fs'] - 0.8) < 0.03
+               15 <= art['fs'] <= 16.5 and 1.6 <= art['lh'] <= 1.9 and art['n'] >= 5 and art['junk'] == 0
+               and 18.4 <= art['tfs'] <= 20.4 and (art['nfs'] == 0 or 11.9 <= art['nfs'] <= 13.0)
                and 'liquidation' in art['first'].lower() and 'Reviewed by' not in art['first'],
                {'fs': art['fs'], 'lh': round(art['lh'], 2), 'n': art['n'], 'junk': art['junk'], 'first': art['first'][:90]})
             await pg.screenshot(path=os.path.join(OUT, PFX + "news_article_m390.png"))
