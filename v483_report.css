@@ -377,5 +377,7 @@
 }
 
 /* v4.12.66 · P0-3 EN 모드 — 리포트 카드 제목 'Mar…' 잘림: 두 줄 허용 */
-html[lang="en"] .w483-bn-t{ white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; line-height:1.25; overflow:hidden; }
-html[lang="en"] .w483-bn-foot > span:first-child{ font-size:9.5px; }
+html[lang="en"] .w483-bn-t, html[lang="ja"] .w483-bn-t, html[lang="zh"] .w483-bn-t, html[lang="zh-CN"] .w483-bn-t{ white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; line-height:1.25; overflow:hidden; }
+html[lang="ja"] .w483-bn-t, html[lang="zh"] .w483-bn-t, html[lang="zh-CN"] .w483-bn-t{ font-size:11px; letter-spacing:-.4px; }   /* v4.12.81 · JA/ZH 리포트 배너 제목 2줄에 들어가게 */
+html[lang="en"] .w483-bn-foot > span:first-child, html[lang="ja"] .w483-bn-foot > span:first-child, html[lang="zh"] .w483-bn-foot > span:first-child{ font-size:9.5px; }
+html[lang="ja"] .w483-bn-sum, html[lang="zh"] .w483-bn-sum, html[lang="zh-CN"] .w483-bn-sum{ font-size:11.5px; line-height:1.5; }

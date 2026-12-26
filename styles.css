@@ -642,7 +642,10 @@ main{
 .chart-legend .lg-i b.up{ color:var(--up); }
 .chart-legend .lg-i b.down{ color:var(--down); }
 .chart-note{ margin:0 2px 5px; padding:5px 7px; border-radius:7px; background:var(--card-2); font-size:9.5px; color:var(--tx-2); line-height:1.45; }
-.chart{ position:relative; height:204px; touch-action:none; user-select:none; -webkit-user-select:none; }
+/* v4.12.81 · 종목차트 조건부 pan-y — 평소 보기: 세로=시트/페이지 스크롤 · 가로=차트 시간이동.
+   십자가 고정 · 그리기 도구 · 도형 선택/끌기 · 핀치 · 전체화면 = .chart.locked → touch-action:none (선 끊김 0) */
+.chart{ position:relative; height:204px; touch-action:pan-y; user-select:none; -webkit-user-select:none; }
+.chart.locked{ touch-action:none; }
 .chart canvas{ display:block; width:100%; height:100%; cursor:crosshair; }
 /* 플로팅 [초기화] 버튼 (v4.2.5) — 줌/팬으로 차트를 움직였을 때만 보이고, 누르면 기본 뷰로 복귀 후 사라진다 */
 .chart-reset{
@@ -1177,6 +1180,11 @@ main{
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
 }
 .instb-tx small{ font-size:10.5px; font-weight:600; color:var(--tx-2); line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+/* v4.12.81 · JA/EN/ZH 설치 배너 제목·부제 둘 다 말줄임(249>90) → 최대 2줄 줄바꿈 + 버튼 글씨 축소 */
+:root:not([data-lang="ko"]) .instb-tx b{ white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; line-height:1.2; font-size:12px; }
+:root:not([data-lang="ko"]) .instb-tx small{ white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; line-height:1.25; font-size:9.8px; }
+:root:not([data-lang="ko"]) .instb-go{ font-size:10.5px; padding:0 9px; }
+:root:not([data-lang="ko"]) .instb{ max-height:180px; }
 .instb-go{
   flex:0 0 auto; height:32px; padding:0 12px; border-radius:10px; white-space:nowrap;
   background:linear-gradient(135deg,#f7cf5c,#e0a32c); color:#1a1305;
@@ -1562,7 +1570,7 @@ main{
 .cb-t{ font-size:11.5px; font-weight:800; color:var(--tx-2); letter-spacing:-.2px; }
 .cb-hd em{ font-style:normal; font-size:10px; font-weight:800; color:var(--tx-3); font-variant-numeric:tabular-nums; }
 .cb-hd .ghost.tiny{ margin-left:auto; }
-.cb-chips{ display:flex; gap:5px; overflow-x:auto; padding-bottom:2px; scrollbar-width:none; }
+.cb-chips{ display:flex; flex-wrap:wrap; gap:5px; padding-bottom:2px; }   /* v4.12.81 · 7번째 칩(원자재·환율·채권)까지 한눈에 — 줄바꿈 허용 */
 .cb-chips::-webkit-scrollbar{ display:none; }
 .cb-chip{
   flex:0 0 auto; height:28px; padding:0 9px; border-radius:999px;
@@ -1713,7 +1721,7 @@ main{
 .trtab td.r{ color:var(--tx-2); font-weight:700; }
 .trtab tr.today td.d{ color:var(--tx); font-weight:800; }
 .capbtn{
-  display:inline-flex; align-items:center; justify-content:center; gap:4px; height:28px; padding:0 10px; border-radius:999px;
+  display:inline-flex; align-items:center; justify-content:center; gap:4px; height:34px; padding:0 11px; border-radius:999px;   /* v4.12.81 · 터치 28 → 34px */
   background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.12); color:var(--tx-2);
   font-size:11.5px; font-weight:700; letter-spacing:-.2px; line-height:1; white-space:nowrap; flex:0 0 auto;
 }
@@ -2118,6 +2126,10 @@ main{
 .stkbar + .etfbar{ padding-top:6px; }
 .stkview .etf-s b[data-stkcap], .stkview .etf-s b[data-stkval]{ font-variant-numeric:tabular-nums; }
 .stkview .row.stkrow .etf-cat{ max-width:92px; overflow:hidden; text-overflow:ellipsis; }
+/* v4.12.81 · 주식 행 배지 한 줄 고정 — LG에너지솔루션 등 섹터명이 길면 'KRX 12/24 종가' 배지가 2줄로 넘어가 행 높이 101px(다른 행 84px)가 되던 문제 */
+.stkview .row.stkrow .r-meta{ flex-wrap:nowrap; gap:3px 3px; letter-spacing:-.15px; }
+.stkview .row.stkrow .r-meta .etf-cat{ flex:0 1 auto; min-width:0; }
+.stkview .row.stkrow .r-basis{ padding:0 4px; }
 
 /* ═════════ v4.8.29 · 📅 캘린더 월간 달력 그리드 ═════════ */
 .calg{ margin:8px 14px 4px; padding:10px 10px 12px; border-radius:14px; background:var(--card); border:1px solid var(--line); }
@@ -2298,9 +2310,11 @@ main{
   #v480HomeTopSlot > .w483-banner .w483-chip b{ font-size:12.5px; font-weight:850; color:var(--w483-tx); }
   #v480HomeTopSlot > .w483-banner .w483-chip em{ font-style:normal; font-size:11.5px; font-weight:850; }
   #v480HomeTopSlot > .w483-banner .w483-bn-more.on{ display:block; padding-bottom:6px; }
+  /* v4.12.81 · PC 리포트 배너 요약줄이 '→ 애프터…'에서 잘리던 것 — 한 줄 고정 대신 최대 2줄 줄바꿈(keep-all) */
   #v480HomeTopSlot > .w483-banner .w483-bn-line{
     margin:0; padding:0 0 2px; font-size:12.5px; line-height:1.5; font-weight:650; color:var(--w483-tx2);
-    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    white-space:normal; word-break:keep-all; overflow-wrap:break-word;
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
   }
   #v480HomeTopSlot > .w483-banner .w483-bn-foot{ font-size:11px; }
   #v480HomeTopSlot > .w483-banner .w483-bn-go{ font-size:12px; }
@@ -2476,22 +2490,15 @@ main{
 
   /* ══════ 4) 뉴스 — 좌 핫뉴스 TOP(고정) + 우 2열 카드 피드 ══════ */
   #view-news{
-    display:grid; grid-template-columns:392px minmax(0,1fr); column-gap:22px;
+    display:grid; grid-template-columns:minmax(0,1fr);
     align-items:start; padding:0 24px 10px;
   }
   #view-news > .news-head{
     grid-column:1 / -1; position:static; padding:16px 0 10px;
     background:none; backdrop-filter:none; -webkit-backdrop-filter:none;
   }
-  #view-news > #newsRank{
-    grid-column:1; grid-row:2 / span 200; position:sticky; top:8px; align-self:start;
-    max-height:calc(100dvh - 110px); overflow-y:auto; scrollbar-width:thin; padding-right:2px;
-  }
-  #view-news > .news-status,
-  #view-news > #newsChips,
-  #view-news > #newsList,
-  #view-news > #newsFoot{ grid-column:2; }
-  #view-news .news-status{ padding:6px 0 0; }
+  #view-news > .nallacc, #view-news > .nseg, #view-news > .nbrf, #view-news > .nrest{ grid-column:1 / -1; }
+  #view-news .news-status{ padding:6px 12px 0; }
   #view-news .news-chips{ grid-template-columns:repeat(6, minmax(0,1fr)); gap:6px; padding:8px 0; }
   #view-news .news-chips button{ height:32px; font-size:12.5px; }
   #view-news .news-list{
@@ -2563,6 +2570,11 @@ main{
 .heat-ttl-tx{ min-width:0; }
 .heat-ttl h2{ font-size:17px; font-weight:850; letter-spacing:-.5px; line-height:1.15; white-space:nowrap; }
 .heat-sub{ margin-top:2px; font-size:10.5px; font-weight:600; color:var(--tx-3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+@media (max-width:560px){
+  .heat-sub{ white-space:normal; word-break:keep-all; line-height:1.35; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }   /* v4.12.81 · 히트맵 부제 말줄임 해소 */
+  .heat-meta{ flex-wrap:wrap; white-space:normal; row-gap:3px; overflow:visible; }
+  .heat-hint{ overflow:visible; text-overflow:clip; }
+}
 .heat-acts{ display:flex; align-items:center; gap:5px; flex:0 0 auto; }
 /* v4.12.26 · 시안 A 골드 포인트 — 히트맵 세그먼트 탭(국장|미장 · 미국식|한국식) */
 .heat-seg{ display:flex; align-items:center; gap:2px; padding:2px; border-radius:11px; background:#0d1322; border:1px solid rgba(148,163,184,.16); }
@@ -3052,6 +3064,7 @@ main{
 .sg-h{ display:flex; align-items:center; gap:4px; }
 .sg-h .ml-help-btn{ width:16px; height:16px; min-width:16px; margin-left:0; padding-bottom:0; font-size:10px; vertical-align:middle; }
 .sec .ml-help-btn{ margin-left:3px; width:16px; height:16px; min-width:16px; padding-bottom:0; font-size:10px; }
+.sec > .ml-help-btn{ margin-left:-4px; }   /* v4.12.81 · span 밖으로 나온 ? 버튼 간격(gap 6 - 4 = 2px) */
 .dram-sh{ align-items:center; }
 .dram-sh b{ display:inline-flex; align-items:center; gap:3px; }
 .dram-sh b .ml-help-btn{ width:15px; height:15px; min-width:15px; margin-left:0; padding-bottom:0; font-size:9.5px; vertical-align:middle; }
@@ -3140,15 +3153,17 @@ main{
 /* v4.10.2 · 📢 공지 버튼이 늘어도 390px 헤더에서 브랜드가 잘리지 않게 */
 @media (max-width:460px){
   .hdr-row{ gap:4px; }
-  .hdr-tools .icon-btn{ width:29px; height:32px; }
+  /* v4.12.81 · 모바일 터치 타겟 <40px 상향 — 헤더 아이콘 4종 29×32 → 38×40 (+::after 히트 40×42) */
+  .hdr-tools .icon-btn{ width:38px; height:40px; position:relative; }
+  .hdr-tools .icon-btn::after{ content:''; position:absolute; inset:-1px; }
   .hdr-tools .noticebtn{ width:24px; height:30px; font-size:15px; }
   .hdr-tools .noticebtn .noticedot{ top:2px; right:3px; width:7px; height:7px; }
   .clock{ margin-right:0; }
   .clock em{ display:none; }
-  .brand-name{ font-size:15px; letter-spacing:-.6px; }
-  /* v4.12.3 · 헤더 아이콘 사이 최소 3px 여백 — 390px 가로 넘침 0 유지(버튼 폭·언어 버튼 여백으로 상쇄) */
-  .hdr-tools{ gap:3px; }
-  .langbtn{ padding:0 5px; }
+  .clock b{ font-size:11px; }
+  .brand-name{ font-size:13px; letter-spacing:-.5px; }
+  .hdr-tools{ gap:0; }
+  .langbtn{ padding:0 4px; }
 }
 
 /* ══════════════════════════════════════════════════════════════════
@@ -3351,6 +3366,7 @@ main{
 }
 .wm-search input:focus{ border-color:color-mix(in srgb, var(--accent) 55%, var(--line-2)); }
 .wm-search input::placeholder{ color:var(--tx-3); font-weight:600; }
+.wm-search input{ padding-right:36px; }   /* v4.12.81 · 검색 아이콘과 placeholder 겹침 해소 */
 .wm-search input::-webkit-search-cancel-button{ -webkit-appearance:none; }
 .wm-search-ic{ position:absolute; right:12px; top:50%; transform:translateY(-50%); font-size:13px; opacity:.65; pointer-events:none; }
 .wm-results{ max-height:176px; overflow-y:auto; margin:0 0 8px; border:1px solid var(--line); border-radius:12px; background:var(--card); }
@@ -3369,6 +3385,10 @@ main{
 .wm-chk input:checked + i{ background:var(--accent); border-color:var(--accent); }
 .wm-chk input:checked + i:after{ content:''; width:9px; height:5px; border-left:2px solid #fff; border-bottom:2px solid #fff; transform:rotate(-45deg) translate(1px, -1px); }
 .wm-x{ flex:0 0 auto; width:28px; height:28px; border-radius:8px; border:1px solid var(--line); background:transparent; color:var(--tx-3); font-size:12px; font-weight:800; display:grid; place-items:center; }
+/* v4.12.81 · 편집 모달 순서 이동 ↑↓ 버튼 */
+.wm-mv{ flex:0 0 auto; width:30px; height:32px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--tx-2); font-size:13px; font-weight:800; line-height:1; display:grid; place-items:center; font-family:inherit; }
+.wm-mv:active{ background:var(--card-2); color:var(--accent); }
+.wm-mv:disabled{ opacity:.28; }
 .wm-x:active{ background:var(--card); color:var(--down); }
 .wm-add{ flex:0 0 auto; height:28px; padding:0 10px; border-radius:9px; border:1px solid color-mix(in srgb, var(--accent) 45%, var(--line)); background:color-mix(in srgb, var(--accent) 12%, transparent); color:var(--accent); font-family:inherit; font-size:11px; font-weight:800; white-space:nowrap; }
 .wm-add.on{ border-color:var(--line); background:var(--card); color:var(--tx-3); }
@@ -3385,15 +3405,18 @@ main{
 .wm-confirm[hidden]{ display:none; }
 .wm-confirm span{ flex:1 1 auto; font-size:11px; font-weight:750; color:var(--tx); line-height:1.35; }
 .wm-confirm b{ color:var(--down); font-weight:850; }
-.wmmodal .hint{ margin:8px 0 0; font-size:10px; line-height:1.45; color:var(--tx-3); }
+.wmmodal .hint{ margin:8px 0 0; font-size:10px; line-height:1.45; color:var(--tx-3); word-break:keep-all; overflow-wrap:break-word; }   /* v4.12.81 · '저 / 장돼요' 단어 중간 줄바꿈 해소 */
 .rowbtn-acts{ display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
 .sec .sec-mng{ margin-left:auto; height:22px; padding:0 8px; border-radius:7px; font-size:10px; font-weight:800; }
 
 /* ═════════ v4.12.30 · PC 1280px+ 홈 최적화 — 글로벌 지수 5열 2행(빈칸 0) · 좌우 열 높이 균형 ═════════ */
 @media (min-width:1280px){
-  #hMktSec .qgrid{ grid-template-columns:repeat(5, minmax(0,1fr)); gap:10px; }
+  /* v4.12.81 · 글로벌 마켓 9장 = 3×3 (5열 마지막 칸 빈칸 제거) */
+  #hMktSec .qgrid{ grid-template-columns:repeat(3, minmax(0,1fr)); gap:10px; }
   #hMktSec .qc{ padding:11px 11px 10px; }
   #hMktSec .qc .q-sp{ width:40px; height:20px; }
+  #hMktSec .qc .q-nm{ font-size:15px; }
+  #hMktSec .qc .q-p{ font-size:17px; }
 }
 
 /* ═════════ v4.12.34 · 🧭 홈 상단 슬림 점프 칩 바 (스크롤해도 따라오며 현재 섹션 골드 활성) ═════════ */
@@ -3418,7 +3441,7 @@ main{
 .hjump-track.fade-l.fade-r{ -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 26px,#000 calc(100% - 30px),transparent 100%); mask-image:linear-gradient(90deg,transparent 0,#000 26px,#000 calc(100% - 30px),transparent 100%); }
 .hj-chip{
   flex:0 0 auto; display:inline-flex; align-items:center; gap:3px;
-  height:28px; padding:0 10px; border-radius:999px;
+  height:36px; padding:0 12px; border-radius:999px;   /* v4.12.81 · 터치 타겟 28 → 36px */
   border:var(--ml-border); background:var(--ml-card-bg);
   color:var(--tx-2); font-size:11.5px; font-weight:750; letter-spacing:-.2px;
   white-space:nowrap; cursor:pointer; -webkit-tap-highlight-color:transparent;
@@ -3434,7 +3457,7 @@ main{
 :root[data-theme="light"] .hj-chip.on{ background:#342b18; border-color:#e8b43e; color:#ffe082; }
 @media (min-width:1024px){
   .hjump{ padding:7px 24px; }
-  .hj-chip{ height:30px; font-size:12px; padding:0 12px; }
+  .hj-chip{ height:36px; font-size:12px; padding:0 14px; }
 }
 
 /* ═════════ v4.12.34 · 📱 하단 탭 2줄 (모의투자 / 개미놀이터) — 아이콘↔글씨 밀착 ═════════ */
@@ -3738,20 +3761,15 @@ main{
   .home > .hm-floor{ grid-column:1 / -1; margin:8px 2px 0; }
   .home > #hMktSec{ grid-column:1 / -1; grid-row:1; }
   .home > #hmFloor2{ grid-row:2; }
-  /* v4.12.67 · P1-6 — PC 3열 빈 기둥 해소: 3행 카드(관심·매매동향·심리)는 행 높이에 맞춰 늘리고,
-     4행의 섹터·테마 강도는 목록만 스크롤(높이 상한)해 옆 카드와 키를 맞춘다 */
-  .home > #hWatchSec{ grid-column:1; grid-row:3; align-self:stretch; }
-  .home > #hWatchSec > .hlist{ flex:1 1 auto; display:flex; flex-direction:column; }
-  .home > #hWatchSec > .hlist > .hrow{ flex:1 1 auto; }
+  /* v4.12.81 · PC 3열 align-items:start — v4.12.67 stretch(행 높이 1189px 일괄 맞춤)로 짧은 카드 아래 큰 빈 백이 생기던 것 해제 */
+  .home > #hWatchSec{ grid-column:1; grid-row:3; }
   .home > #hTrendSec{ grid-column:2; grid-row:3; }
-  .home > #hSentSec{ grid-column:3; grid-row:3; align-self:stretch; }
-  .home > #hSentSec > .sg{ flex:1 1 auto; }
+  .home > #hSentSec{ grid-column:3; grid-row:3; align-self:start; }
+  .home > #hSentSec > .sg{ flex:0 0 auto; }
   .home > #v480HomeBottomSlot{ display:contents; }
   .home > #v480HomeBottomSlot > .w480-ss .w480-ss-list,
   .home > #v480HomeBottomSlot > .w480-ss .w480-th-list{ max-height:560px; overflow-y:auto; overscroll-behavior:contain; }
-  .home > #hShortSec{ align-self:stretch; }
-  .home > #hShortSec > .hlist{ flex:1 1 auto; display:flex; flex-direction:column; }
-  .home > #hShortSec > .hlist > .hrow{ flex:1 1 auto; }
+  .home > #hShortSec{ grid-column:3; grid-row:4; }
   .home > #v480HomeBottomSlot > .w480-rank{ grid-column:1; grid-row:4; }
   .home > #v480HomeBottomSlot > .w480-ss{ grid-column:2; grid-row:4; }
   .home > #hShortSec{ grid-column:3; grid-row:4; }
@@ -3766,8 +3784,8 @@ main{
   .home > .hfine{ grid-column:1 / -1; grid-row:9; margin:0; }
   /* 24H 가 1층 상단으로 승격된 시간대엔 4층 소제목이 빈 껍데기가 되므로 숨긴다 (김프·청산맵은 3층 속보|일정 옆 3번째 열) */
   #view-home.ovprom #hmFloor4{ display:none; }
-  /* 글로벌 마켓 지수 카드 — 3칸 풀폭 5열 */
-  #hMktSec .qgrid{ grid-template-columns:repeat(5, minmax(0,1fr)); gap:10px; }
+  /* 글로벌 마켓 지수 카드 — v4.12.81 · 9장이 5열이면 마지막 칸 빈칸 → 3×3 균형 */
+  #hMktSec .qgrid{ grid-template-columns:repeat(3, minmax(0,1fr)); gap:10px; }
   #hMktSec .qc{ padding:13px 14px 12px; border-radius:14px; }
   #hSentSec .sg.hm-sg{ gap:10px; }
   #hSentSec .sg-item{ padding:12px 14px 10px; }
@@ -4831,11 +4849,31 @@ html[lang="en"] .tabbar button.tab2 .tab2-l em{ white-space:normal; overflow:vis
 .nrest-row em{ flex:0 0 auto; font-style:normal; font-size:9.5px; color:var(--tx-3); }
 
 
+/* ══ v4.12.81 · 뉴스 세그먼트 좌우 스와이프 — 들어올 때 가벼운 슬라이드+페이드 ══ */
+@keyframes nsegInL{ from{ opacity:.35; transform:translate3d(22px,0,0); } to{ opacity:1; transform:none; } }
+@keyframes nsegInR{ from{ opacity:.35; transform:translate3d(-22px,0,0); } to{ opacity:1; transform:none; } }
+.nseg-card.nseg-in-l{ animation:nsegInL .2s cubic-bezier(.22,1,.36,1); }
+.nseg-card.nseg-in-r{ animation:nsegInR .2s cubic-bezier(.22,1,.36,1); }
+
+/* ══ v4.12.81 · 뉴스 탭 초슬림 4층 — 전체 뉴스 더 보기(기본 접힘) 아코디언 ══ */
+.nallacc{ margin:0 0 10px; border:1px solid var(--line); border-radius:12px; background:var(--card); overflow:hidden; }
+.nallacc > summary.nallsum{ list-style:none; display:flex; align-items:center; justify-content:center; gap:6px; height:44px; padding:0 14px; cursor:pointer; font-size:12.5px; font-weight:800; color:var(--tx-2); letter-spacing:-.2px; user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent; }
+.nallacc > summary.nallsum::-webkit-details-marker{ display:none; }
+.nallacc > summary.nallsum i{ font-style:normal; font-size:11px; line-height:1; transition:transform .18s ease; }
+.nallacc[open] > summary.nallsum i{ transform:rotate(180deg); }
+.nallacc[open] > summary.nallsum{ border-bottom:1px solid var(--line); color:var(--tx); }
+.nallacc > .nallbody{ padding:0 0 4px; }
+details.nallacc > summary.nallsum:focus-visible{ outline:2px solid var(--accent); outline-offset:-2px; border-radius:12px; }
+
 /* ══ v4.12.80 · 상단 카테고리 탭(#tabs) 확대 — 14.5px · 최소 높이 44px · 좌우 패딩 확대 · 선택 밑줄 선명 ══ */
-.tabs{ padding:2px 22px 0 12px; gap:2px; }
+.tabs{ padding:2px 22px 0 12px; gap:2px; scroll-padding-left:12px; scroll-padding-right:22px; }
 .tabs .tab{ height:44px; min-height:44px; padding:0 11px; font-size:14.5px; font-weight:700; letter-spacing:-.3px; border-bottom:2.5px solid transparent; gap:4px; }
 .tabs .tab.on{ border-bottom:3px solid var(--accent); font-weight:850; box-shadow:inset 0 -1px 0 color-mix(in srgb, var(--accent) 30%, transparent); }
-@media (max-width:400px){ .tabs .tab{ padding:0 9px; font-size:14px; } }
+/* v4.12.81 · 390px 에서 7개 탭(기존 420px)이 한 화면에 — 좌측 24H 잘림 0 (좌우 패딩·글자·간격 최적화) */
+@media (max-width:430px){
+  .tabs{ padding:2px 14px 0 8px; gap:1px; scroll-padding-left:8px; scroll-padding-right:14px; }
+  .tabs .tab{ padding:0 7px; font-size:13.5px; letter-spacing:-.45px; gap:3px; }
+}
 
 /* v4.12.80 · 뉴스 헤더 — [한글 번역] 버튼 추가로 제목이 '실시간 뉴\n스'로 깨지던 문제 */
 .news-head{ flex-wrap:nowrap; gap:6px; }

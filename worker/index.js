@@ -2489,8 +2489,24 @@ async function krOvKucoin() {
   }
   return m;
 }
-/* 실시간 원/달러 — CNBC(KRW=) 1순위, Yahoo(KRW=X) 2순위 */
+/* v4.12.81 · P1-3 — 네이버 원/달러(하나은행 고시) 실시간 — 주말에도 갱신된다(CNBC KRW= 는 주말에 금요일 값 고정) */
+async function naverUsdkrw() {
+  const j = await krOvFetchJSON('https://m.stock.naver.com/front-api/marketIndex/productDetail?category=exchange&reutersCode=FX_USDKRW', 8000);
+  const r = j && j.result;
+  const p = r ? num(String(r.closePrice || '').replace(/,/g, '')) : 0;
+  if (!(p > 0)) return null;
+  const pctRaw = num(String(r.fluctuationsRatio || '').replace(/[^0-9.\-]/g, ''));
+  const tn = String((r.fluctuationsType && (r.fluctuationsType.name || r.fluctuationsType.text)) || '');
+  const down = /FALL|DOWN|하락/i.test(tn);
+  const ms = r.localTradedAt ? Date.parse(r.localTradedAt) : 0;
+  return { value: p, pct: isFinite(pctRaw) ? (down ? -Math.abs(pctRaw) : pctRaw) : NaN, at: r.localTradedAt || '', ts: (isFinite(ms) && ms > 0) ? ms : Date.now(), src: 'Naver' };
+}
+/* 실시간 원/달러 — Naver(하나은행 고시·주말 갱신) 1순위, CNBC(KRW=) 2순위, Yahoo(KRW=X) 3순위 */
 async function krOvFx() {
+  try {
+    const n = await naverUsdkrw();
+    if (n && n.value > 0) return { value: n.value, pct: n.pct, at: n.at, src: 'Naver', ts: n.ts || Date.now() };
+  } catch (_) {}
   try {
     const q = await rptCnbcQuotes(['KRW=']);
     const p = num(q && q['KRW='] && q['KRW='].p);
@@ -4661,11 +4677,18 @@ async function pollLoad(env, d) {
   const st = pick && typeof pick === 'object' ? pick : {};
   return { v: 1, d, up: num(st.up), down: num(st.down), comments: Array.isArray(st.comments) ? st.comments : [], ids: st.ids && typeof st.ids === 'object' ? st.ids : {}, at: num(st.at) };
 }
+/* v4.12.81 · KV put 절감 — 개미놀이터 투표 1표당 KV.put 1회 → 메모리 최신 상태는 매번, KV 쓰기는 같은 날 20초에 최대 1회(값은 항상 최신) */
+const pollPutAt = new Map();
 async function pollSave(env, st) {
   st.at = Date.now();
   st.total = st.up + st.down;
   memPoll[st.d] = st;
-  if (env.KIS_KV) { try { await env.KIS_KV.put(pollKeyOf(st.d), JSON.stringify(st), { expirationTtl: 7 * 86400 }); } catch (_) {} }
+  if (env.KIS_KV) {
+    const last = pollPutAt.get(st.d) || 0;
+    if (Date.now() - last < 20000) return;   /* 20초 안 재쓰기 생략(메모리 memPoll 이 최신) */
+    pollPutAt.set(st.d, Date.now());
+    try { await env.KIS_KV.put(pollKeyOf(st.d), JSON.stringify(st), { expirationTtl: 7 * 86400 }); } catch (_) {}
+  }
 }
 
 /* ── v4.8.28 · 🎡 개미 놀이터 — 🔥 실시간 한줄 대나무숲 ───────────────
@@ -6807,6 +6830,7 @@ async function rptCnbcQuotes(symbols) {
     if (!(p > 0)) continue;
     const cRaw = String(q.change == null ? '' : q.change);
     const pcRaw = String(q.change_pct == null ? '' : q.change_pct);
+    const isUnch = /unch/i.test(cRaw) || /unch/i.test(pcRaw);
     const c = /unch/i.test(cRaw) ? 0 : num(cRaw);
     const pc = /unch/i.test(pcRaw) ? 0 : num(pcRaw.replace('%', ''));
     /* v4.12.22 · 실제 기준 시각(ms)·거래 상태 — last_time(정규장 마지막 체결) · curmktstatus(REG_MKT/POST_MKT/PRE_MKT) */
@@ -6827,9 +6851,33 @@ async function rptCnbcQuotes(symbols) {
       ext = { type: et, p: num(em.last), c: down ? -ecAbs : (up ? ecAbs : 0), pc: down ? -epcAbs : (up ? epcAbs : 0),
               t: isFinite(etm) ? etm : 0, tStr: em.last_time || '', tText: em.last_timedate || '' };
     }
-    out[q.symbol] = { p, c, pc, name: q.name || '', t: isFinite(pt) ? pt : 0, tStr: q.last_time || '', status: String(q.curmktstatus || ''), ext };
+    out[q.symbol] = { p, c, pc, unch: isUnch, name: q.name || '', t: isFinite(pt) ? pt : 0, tStr: q.last_time || '', status: String(q.curmktstatus || ''), ext };
   }
   return out;
+}
+/* v4.12.81 · P1-5 — CNBC 가 change_pct 'UNCH' 로 주는 지수(.SOX·.VIX·.DXY 등)는
+   Yahoo 일봉의 직전 거래일 종가 대비로 등락률을 보정한다(0.00% 덮어쓰기 금지). */
+async function rptYahooPctFix(list) {
+  const need = (list || []).filter((x) => x && x.unch && !(Math.abs(num(x.pc)) > 0));
+  if (!need.length) return;
+  const MAP = { '.SOX': '^SOX', '.VIX': '^VIX', '.DXY': 'DX-Y.NYB', '.DJI': '^DJI', '.SPX': '^GSPC', '.IXIC': '^IXIC', '.NDX': '^NDX', '.N225': '^N225', '.RUT': '^RUT' };
+  await Promise.all(need.map(async (x) => {
+    const ys = MAP[x.key]; if (!ys) return;
+    try {
+      const r = await fetch('https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(ys) + '?interval=1d&range=5d', { headers: { 'user-agent': NAVER_UA, accept: 'application/json' } });
+      if (!r.ok) return;
+      const j = await r.json();
+      const res = j && j.chart && j.chart.result && j.chart.result[0];
+      const q = res && res.indicators && res.indicators.quote && res.indicators.quote[0] && res.indicators.quote[0].close;
+      const vals = (q || []).filter((v) => typeof v === 'number' && v > 0);
+      if (vals.length < 2) return;
+      const last = vals[vals.length - 1], prev = vals[vals.length - 2];
+      if (!(last > 0) || !(prev > 0)) return;
+      x.pc = Math.round((last / prev - 1) * 10000) / 100;
+      x.c = Math.round((last - prev) * 100) / 100;
+      x.unch = false; x.yfix = 1;
+    } catch (_) {}
+  }));
 }
 async function rptNaverQuotes(kind, codes) {
   const u = 'https://polling.finance.naver.com/api/realtime/domestic/' + kind + '/' + codes.join(',');
@@ -7178,8 +7226,9 @@ async function rptCollect(env, type, ymd) {
   for (const [sym, label, dp, kind] of usDefs) {
     const q = cn && cn[sym];
     if (!q) continue;
-    us.push({ key: sym, label, v: q.p, c: q.c, pc: q.pc, dp, kind, t: q.t || 0, status: q.status || '', ext: q.ext || null });
+    us.push({ key: sym, label, v: q.p, c: q.c, pc: q.pc, dp, kind, t: q.t || 0, status: q.status || '', ext: q.ext || null, unch: !!q.unch });
   }
+  await rptYahooPctFix(us);   /* v4.12.81 · P1-5 — CNBC 'UNCH' 지수(.SOX·.VIX·.DXY) 등락률 보정 */
   const idxOf = (code, label) => {
     const a = nvIdx && nvIdx.find((x) => x.code === code);
     return a ? { code, label, v: a.p, c: a.c, pc: a.pc, status: a.status, at: a.at || '', atMs: a.atMs || 0 } : null;
@@ -7210,7 +7259,15 @@ async function rptCollect(env, type, ymd) {
   const samsung = await krxFixDom(stkOf('005930', '삼성전자'));
   const skhynix = await krxFixDom(stkOf('000660', 'SK하이닉스'));
   const fxQ = cn && cn['KRW='];
-  const fx = fxQ ? { v: fxQ.p, c: fxQ.c, pc: fxQ.pc, t: fxQ.t || 0 } : null;
+  let fx = fxQ ? { v: fxQ.p, c: fxQ.c, pc: fxQ.pc, t: fxQ.t || 0 } : null;
+  /* v4.12.81 · P1-3 — 원/달러는 네이버 하나은행 고시(주말에도 갱신) 우선 */
+  try {
+    const nfx = await naverUsdkrw();
+    if (nfx && nfx.value > 0 && (!fx || fxQ.unch || Math.abs(fx.v - nfx.value) > 0.05 || (Date.now() - (fx.t || 0) > 30 * 60e3))) {
+      const prevV = isFinite(nfx.pct) ? nfx.value / (1 + nfx.pct / 100) : NaN;
+      fx = { v: nfx.value, c: isFinite(prevV) ? Math.round((nfx.value - prevV) * 100) / 100 : NaN, pc: isFinite(nfx.pct) ? nfx.pct : NaN, t: nfx.ts || Date.now(), src: 'Naver' };
+    }
+  } catch (_) {}
   const u10 = cn && cn['US10Y'];
   const us10y = u10 ? { v: u10.p, c: u10.c, pc: u10.pc, t: u10.t || 0 } : null;
   const wtiQ = cn && cn['@CL.1'];
@@ -9114,8 +9171,9 @@ async function rptLiveSnapshot(env) {
   const us = [];
   for (const [sym, label] of defs) {
     const q = cn && cn[sym];
-    if (q) us.push({ key: sym, label, v: q.p, c: q.c, pc: q.pc, dp: 2, kind: sym.charAt(0) === '.' ? 'index' : 'stock', t: q.t || 0, status: q.status || '', ext: q.ext || null });
+    if (q) us.push({ key: sym, label, v: q.p, c: q.c, pc: q.pc, dp: 2, kind: sym.charAt(0) === '.' ? 'index' : 'stock', t: q.t || 0, status: q.status || '', ext: q.ext || null, unch: !!q.unch });
   }
+  await rptYahooPctFix(us);   /* v4.12.81 · P1-5 라이브 스냅샷에도 동일 보정 */
   const idx = (code, label) => {
     const a = nvIdx && nvIdx.find((x) => x.code === code);
     return a ? { code, label, v: a.p, c: a.c, pc: a.pc, status: a.status, atMs: a.atMs || 0 } : null;
@@ -11071,9 +11129,9 @@ async function handleFetch(request, env, ctx, origin, acao) {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders(acao) });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.10.22', site: '4.12.80', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.10.23', site: '4.12.81', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           kv: !!env.KIS_KV, d1: !!env.DB, ai: !!env.AI, aiModel: AI_OK_MODEL || '', aiPromptVer: AI_PROMPT_VER, gemini: geminiKeys(env).length, plazaAdmin: !!env.PLAZA_ADMIN_PIN,
-          feats: ['hangang', 'lotto', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'ranking/us', 'sectors/kr', 'sectors/us', 'sectors/stocks', 'heatmap/kr', 'heatmap/us', 'heatmap/quotes', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'translate', 'ai/chat', 'ai/search', 'weather/kr', 'share', 'report/daily', 'report/live', 'report/list', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'investing/calendar', 'investing/futures', 'investing/candles', 'kis/trend/market', 'kis/trend/stock', 'nxt/market', 'turnover/daily', 'krx/close', 'short/root', 'short/top', 'short/stock', 'supply/top', 'themes/kr', 'themes/kr/{no}', 'company/kr/{code}', 'company/us/{ticker}', 'paper/rank', 'lotto/log', 'lotto/hits', 'fedwatch'],
+          feats: ['hangang', 'lotto', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'ranking/us', 'sectors/kr', 'sectors/us', 'sectors/stocks', 'heatmap/kr', 'heatmap/us', 'heatmap/quotes', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'translate', 'ai/chat', 'ai/search', 'weather/kr', 'share', 'report/daily', 'report/live', 'report/list', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'investing/calendar', 'investing/futures', 'investing/candles', 'kis/trend/market', 'kis/trend/stock', 'nxt/market', 'turnover/daily', 'krx/close', 'short/root', 'short/top', 'short/stock', 'supply/top', 'themes/kr', 'themes/kr/{no}', 'company/kr/{code}', 'company/us/{ticker}', 'paper/rank', 'lotto/log', 'lotto/hits', 'fedwatch', 'fx/usdkrw'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
           keyHint: String(env.KIS_APP_KEY || '').slice(-2), night: nightNow(), t: new Date().toISOString() });
       }
@@ -11093,6 +11151,20 @@ async function handleFetch(request, env, ctx, origin, acao) {
         if (!d) d = { ok: false, error: '연준 금리 확률 데이터를 불러오지 못했어요', ts: Date.now() };
         if (d && d.ok) { try { await edgePutJson('fedwatch_v2_last', d, 86400); } catch (_) {} }
         return jbody(d, 200, { 'cache-control': 'public, max-age=' + (d.ok ? 300 : 60) });
+      }
+
+      /* v4.12.81 · P1-3 — 원/달러 주말·휴장 실시간(네이버 하나은행 고시). 앱이 CNBC KRW= 가 멈춘(UNCH/지연) 때만 호출 */
+      if (p === '/fx/usdkrw') {
+        let d = null;
+        try { d = await edgeGetJson('fx_usdkrw_naver_v1', 30 * 1000); } catch (_) { d = null; }
+        if (!d || !d.ok) {
+          try {
+            const n = await naverUsdkrw();
+            if (n && n.value > 0) { d = { ok: true, value: n.value, pct: isFinite(n.pct) ? n.pct : null, ts: n.ts, at: n.at || '', src: 'Naver' }; try { await edgePutJson('fx_usdkrw_naver_v1', d, 30); } catch (_) {} }
+          } catch (_) {}
+        }
+        if (!d || !d.ok) d = { ok: false, error: 'fx unavailable', ts: Date.now() };
+        return jbody(d, 200, d.ok ? { 'cache-control': 'public, max-age=30' } : {});
       }
 
       /* 국내선물 일괄 현재가 : /kis/futures?ids=kospi200,kosdaq150,... */

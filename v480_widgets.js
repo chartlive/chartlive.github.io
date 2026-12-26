@@ -82,9 +82,9 @@ window.__ML_SVG = function (name, cls, size) {
 (function () {
   'use strict';
 
-  const VERSION = '4.12.80';   /* v4.12.78 · 예배당 의자 방향 반전 · 화성 3D 비율(resize fitCam) · 상태바 A안(알약 1개) */   /* v4.12.75 · 공매도 30거래일 줄그래프 + 누적 공매도 거래 · 매출·영업이익 2중 막대 · 재무 건강검진 4칸 */   /* v4.12.69 · 고정 산타 루나 영상 누끼 · 휴장일 랭킹 라벨 */   /* v4.12.67 · 360° 정장 루나 즉시 · ?codes= 데이터 절감 · P1/P2/EN 마감 */   /* v4.12.65 · 🔄 트레이딩룸 정장 루나 16방향 360° 턴테이블 아틀라스(4×4·22.5°·로더 0·번들 0) + 홈 지수 카드 정리(원/달러 기준 박스 제거 · 지연 배지 ≥10분) + 시가총액 조 콤마 */   /* v4.12.62 · 미국 지수선물 차트까지 Ostium 봉으로 통일 · 인베스팅 혼기 제거 · 상세 제목 잘림·설명 고아줄 교정 · 기업·재무 '불러오는 중' 표시 */
+  const VERSION = '4.12.81';   /* v4.12.78 · 예배당 의자 방향 반전 · 화성 3D 비율(resize fitCam) · 상태바 A안(알약 1개) */   /* v4.12.75 · 공매도 30거래일 줄그래프 + 누적 공매도 거래 · 매출·영업이익 2중 막대 · 재무 건강검진 4칸 */   /* v4.12.69 · 고정 산타 루나 영상 누끼 · 휴장일 랭킹 라벨 */   /* v4.12.67 · 360° 정장 루나 즉시 · ?codes= 데이터 절감 · P1/P2/EN 마감 */   /* v4.12.65 · 🔄 트레이딩룸 정장 루나 16방향 360° 턴테이블 아틀라스(4×4·22.5°·로더 0·번들 0) + 홈 지수 카드 정리(원/달러 기준 박스 제거 · 지연 배지 ≥10분) + 시가총액 조 콤마 */   /* v4.12.62 · 미국 지수선물 차트까지 Ostium 봉으로 통일 · 인베스팅 혼기 제거 · 상세 제목 잘림·설명 고아줄 교정 · 기업·재무 '불러오는 중' 표시 */
   /* v4.12.42b · 에셋(루나·레오 영상/포스터 등) URL 캐시버스팅 — 키잉 수정본을 Cloudflare 4시간 캐시 밖으로 */
-  const ASSET_V = '4.12.80';
+  const ASSET_V = '4.12.81';
   const ICO = (n, c, s) => window.__ML_SVG(n, c, s);
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
@@ -485,6 +485,8 @@ window.__ML_SVG = function (name, cls, size) {
     chSingBub: ['♪ 찬양해요', '♪ Singing praise', '♪ 赞美主', '♪ 賛美します'],
     chMute: ['예배당 소리 끄기', 'Mute chapel sound', '关闭礼拜堂声音', '礼拝堂の音を消す'],
     chUnmute: ['예배당 소리 켜기', 'Unmute chapel sound', '开启礼拜堂声音', '礼拝堂の音を出す'],
+    spMute: ['소리 끄기', 'Mute sound', '关闭声音', '音を消す'],
+    spUnmute: ['소리 켜기', 'Unmute sound', '开启声音', '音を出す'],   /* v4.12.81 · 3D 월드 게임 소리 버튼 aria-label 오타(예배당 소리) 수정 */
     /* v4.9.4 · 📜 오늘의 말씀 뽑기 */
     vsTitle: ['오늘의 말씀 뽑기', "Today's verse draw", '抽取今日经文', '今日のみことば引き'],
     vsSub: ['버튼을 누르면 마음에 힘이 될 말씀이 뽑혀요', 'Tap to draw a verse for today', '点击抽取给你力量的经文', '押すと今日の力をくれるみことばを引きます'],
@@ -6926,13 +6928,14 @@ window.__ML_SVG = function (name, cls, size) {
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.12.80';
+  const NOTICE_LATEST = '4.12.81';
   const NOTICE_LS = 'ml.noticeReadVer';
   /* v4.12.23 · 📢 공지사항 대정비(사용자 요청) — 사소한 수정·개발 용어는 다 빼고,
      일반 이용자가 체감하는 굵직한 소식 5건만 짧고 쉽게 4개국어 [한국어, English, 中文, 日本語] */
   const NOTICES = [
-    {"ver": "v4.12.80", "date": "2026.12.26", "t": ["📰 뉴스 탭 개편(속보·증시·코인·생활경제 4칸) + 📊 브리핑 카드·복사 + 💥 청산맵 분봉·전체화면 + 🧹 대청소", "📰 News tabs rebuilt (Breaking · Markets · Crypto · Living 4-segment card) + 📊 Briefing card & copy + 💥 Liquidation map intervals & fullscreen + 🧹 Clean-up", "📰 新闻标签改版（快讯·股市·加密·生活经济 4格卡片）+ 📊 简报卡与复制 + 💥 清算图分时·全屏 + 🧹 大清理", "📰 ニュースタブ刷新（速報・株式・暗号資産・生活経済の4枠）＋ 📊 ブリーフィングカード・コピー＋ 💥 清算マップの足種・全画面＋ 🧹 整理"], "it": [["뉴스 탭을 새로 만들었어요. 맨 위 4칸(⚡속보 · 증시·경제 · 코인 · 생활경제)을 누르면 각 칸의 1~10위 기사가 보도 건수와 함께 한 줄로 정리되고, 아래로 흐르는 실시간 티커가 다음 기사를 알려줘요. 그 아래 '마켓라이브 브리핑' 카드는 국내 증시·해외·거시·코인에서 핵심 2건씩만 골라 ▸제목 →한 줄 요약 (출처) 순으로 보여 주고, [📋 브리핑 복사]를 누르면 같은 내용이 카톡에 붙여넣기용으로 복사돼요. 뉴스 캡처 이미지도 같은 브리핑을 그대로 그려 화면·이미지·복사본이 1:1로 같아요. 모든 뉴스는 누르면 앱 안에서 먼저 열리고, '원문 보기'를 눌러야 밖으로 나가요(그냥 눌렀다고 새 탭으로 튕기던 문제 수정). 맨 아래에는 ☕ 쉬어가기 · 스포츠·연예 카드가 조용히 붙어 있고, 영문 헤드라인은 [한글 번역] 버튼으로 한 번에 번역할 수 있어요. 💥 청산맵은 종목 차트와 같은 '분봉 1·3·5·15·30·60·120·240분 + 일·주·월' 선택으로 바꾸고, 차트를 화면 가득 보는 ⛶ 전체화면 버튼을 넣었어요. 차트는 오른쪽 전용 칸을 없애 캔들이 100% 폭을 쓰고, 청산 벽 막대는 뒤에 반투명으로 깔려 캔들을 가리지 않아요. 차트 끝에 닿은 채로 계속 밀면 페이지가 자연스럽게 스크롤돼요. 기사 본문은 기자 소개·이메일·구독 박스를 걷어 내고 핵심 2~4문단만 문장이 끝나는 자리에서 깔끔하게 보여 줘요. 홈 위쪽의 '서버 업그레이드 중' 배지는 없앴고, 24시간 해외가에는 대표 코인(비트코인·이더리움)이 추가됐어요. 🧹 자잘한 문제들도 한꺼번에 정리했어요 — 수급 화살표 중복, 공매도 비중 표시, 휴장일 '실시간' 문구, 주식 목록 메타 2줄 통일과 100위 더보기, 지표 칩 좌우 페이드, 검색 인기 급상승 TOP 5, PC 넓은 화면 잘림과 /report/ 주소 오류 등."]]},
-    {"ver": "v4.12.79", "date": "2026.12.26", "t": ["🧭 하단 탭 6개(홈·시장·관심·캘린더·뉴스·모의투자) + 우상단 ☰ 전체메뉴 · 🏠 공식 홈페이지 · 🧹 홈 대청소 · 👥 방문자 D1 실시간", "🧭 6 bottom tabs (Home·Markets·Watchlist·Calendar·News·Paper) + ☰ menu · 🏠 Official website · 🧹 Home cleanup · 👥 Real-time visit stats on D1", "🧭 底部6个标签(首页·市场·自选·日历·新闻·模拟投资) + 右上角 ☰ 菜单 · 🏠 官网 · 🧹 首页大扫除 · 👥 访客统计改为D1实时", "🧭 下部タブ6つ(ホーム・市場・ウォッチ・カレンダー・ニュース・模擬投資)＋右上 ☰ メニュー · 🏠 公式サイト · 🧹 ホーム整理 · 👥 訪問者集計をD1でリアルタイム保存"], "it": [["하단 탭을 6개 한 줄로 정리했어요 — 홈 · 시장 · 관심 · 캘린더 · 뉴스 · 모의투자. 관심종목이 '관심' 탭으로 승격돼 추가·관리·순서 편집·종목 클릭 상세를 한 화면에서 쓸 수 있고, '모의투자' 탭은 통합 모의투자 화면으로 바로 들어가요. 우상단 새로고침 버튼은 없애고 그 자리에 ☰ 전체메뉴를 넣었어요 — 개미놀이터(기도매매·3D 월드·투표)·청산맵·김프·테마·AI 증시비서·로또·명언·사주와 설정·카카오톡 채널·1:1 문의·공지·개인정보처리방침이 두 묶음으로 정리돼 있어요. 종목 상세의 네이버 종토방 옆에는 공식 홈페이지 버튼이 생겼어요(주소가 없는 종목은 버튼이 아예 나오지 않아요). 홈은 1층~4층 같은 내부 용어를 걷어내고 점프 칩을 핵심 7개로 줄였으며, 위 24시간 해외가 보드와 글로벌 마켓의 같은 숫자가 헷갈리지 않게 24H 참고가·정규장 마감을 표시했어요. 휴장일에는 첫 화면에 '다음 개장 12/28(월) 09:00 KST' 한 줄이 뜨고요. 방문자 집계는 이제 D1에 요청 즉시 저장돼 재배포·접속 지역과 상관없이 누락 없이 쌓여요. 청산맵은 PC 넓은 화면에서 차트와 실청산·추정 표를 좌우 2열로 시원하게 보여주고, 공유 이미지 범례에 롱·숏 청산 벽을 표시했어요. 인기 목록의 긴 종목명이 스파크라인에 닿던 문제와 모바일 크롬 글자 자동축소도 고쳤어요.", "The bottom bar is now six tabs in one row — Home · Markets · Watchlist · Calendar · News · Paper trading. Watchlist is promoted to its own 'Watchlist' tab (add, manage, reorder, tap for details), and 'Paper trading' opens the integrated paper-trading screen directly. The refresh button is gone and ☰ opens an all-in-one menu with Ant Playground (prayer trading · 3D world · polls), liquidation map, kimchi premium, themes, AI assistant, lotto, quotes, fortune — plus settings, KakaoTalk channel, 1:1 chat, notices and privacy policy. Stock details now show an Official website button next to Naver's board button (hidden when no site is known). Home dropped the internal 'floor' labels, cut jump chips to seven, and marks the 24H board as reference prices and closed markets as regular-session close so duplicate numbers no longer confuse. On holidays a one-line banner shows the next open (12/28 Mon 09:00 KST). Visit stats are now written to D1 immediately, so nothing is lost across redeploys or regions. On wide PC screens the liquidation map shows chart and live-liq/estimate tables in two columns, and the share card legend now explains long/short liquidation walls. Long names touching the sparkline in the Popular list and mobile Chrome text autosizing are fixed too.", "底部标签整理为一行6个——首页 · 市场 · 自选 · 日历 · 新闻 · 模拟投资。自选股升格为‘自选’标签（添加·管理·调整顺序·点击看详情），‘模拟投资’直接进入综合模拟投资画面。右上角刷新按钮已去掉，换成 ☰ 全部菜单（蚂蚁乐园·清算图·泡菜溢价·主题·AI助手·彩票·名言·八字，以及设置·KakaoTalk频道·1:1咨询·公告·隐私政策）。个股详情在Naver讨论区旁新增官方网站按钮（没有网址的个股不显示）。首页移除了‘1层~4层’等内部用语，跳转标签缩减为7个，24H板和全球市场用‘24H参考价·正规市场已收盘’加以区分，休市日首屏显示一行‘下次开市 12/28(周一) 09:00 KST’。访客统计改为即时写入D1，不再因重新部署或地区而漏记。清算图在PC宽屏改为左右两列（图表+实时清算·估算表），分享图图例新增多空清算墙。热门列表长名称碰到走势线、手机Chrome字体自动缩放的问题也已修复。", "下部タブを1行6つに整理しました——ホーム・市場・ウォッチ・カレンダー・ニュース・模擬投資。ウォッチリストが「ウォッチ」タブに昇格し、追加・管理・並び替え・詳細表示が1画面ででき、「模擬投資」タブは統合模擬投資画面へ直接入ります。右上の更新ボタンをなくして ☰ メニューを置きました——アリの広場・清算マップ・キムチプレミアム・テーマ・AIアシスタント・ロト・名言・四柱、そして設定・KakaoTalkチャンネル・1:1お問い合わせ・お知らせ・プライバシーポリシーを2グループに整理。銘柄詳細のNaver掲示板の隣に公式サイトボタンを追加しました（URLがない銘柄はボタンを表示しません）。ホームは「1層〜4層」の内部表現をなくし、ジャンプチップを7つに絞り、24Hボードとグローバル市場の数字が混同しないよう「24H参考値・通常取引終了」を表示します。休場日の最初の画面には「次の取引開始 12/28(月) 09:00 KST」を1行で出します。訪問者集計はD1へ即時保存するようになり、再デプロイや地域に関係なく漏れなく積み上がります。清算マップはPCの広い画面でチャートと実清算・推定表を左右2列で表示し、共有画像の凡例にロング/ショート清算の壁を追加しました。人気リストの長い銘柄名がスパークラインに接する問題と、モバイルChromeの文字自動縮小も修正しました。"]]},
+    {"ver": "v4.12.81", "date": "2026.12.26", "s": ["뉴스·청산맵이 더 편해졌어요", "News and the liquidation map got easier to use", "新闻和清算图更好用了", "ニュースと清算マップが使いやすくなりました"], "b": [["뉴스 카드를 좌우로 밀어 바로 넘길 수 있어요", "청산맵 확대·축소·스크롤이 매끄러워졌어요", "전체 화면 배치를 깔끔하게 다듬었어요"], ["Swipe the news card left or right to switch", "Zooming, panning and scrolling the liquidation map are smooth now", "We tidied up the layout across screens"], ["新闻卡片可以左右滑动直接切换", "清算图的放大、缩小和滚动都更顺畅了", "全面整理了各画面的排版"], ["ニュースカードを左右にスワイプしてすぐ切り替えられます", "清算マップの拡大・縮小・スクロールが滑らかになりました", "全体の画面レイアウトをすっきり整えました"]], "t": ["뉴스·청산맵이 더 편해졌어요"], "it": []},
+    {"ver": "v4.12.80", "date": "2026.12.26", "s": ["뉴스 탭을 새로 만들었어요", "The News tab has been rebuilt", "新闻标签全新改版", "ニュースタブを刷新しました"], "b": [["뉴스를 속보·증시·코인·생활경제 4칸으로 나눠 봐요", "뉴스 요약 브리핑을 복사해 공유할 수 있어요", "청산맵을 전체 화면으로 크게 볼 수 있어요"], ["News is split into Breaking, Markets, Crypto and Living", "Copy the news briefing and share it", "View the liquidation map full screen"], ["新闻分为快讯、股市、加密、生活经济四栏", "可以复制新闻简报分享出去", "清算图可以全屏放大查看"], ["ニュースが速報・株式・暗号資産・生活経済の4つに分かれました", "ニュースの要約ブリーフィングをコピーして共有できます", "清算マップを全画面で大きく見られます"]], "t": ["📰 뉴스 탭 개편(속보·증시·코인·생활경제 4칸) + 📊 브리핑 카드·복사 + 💥 청산맵 분봉·전체화면 + 🧹 대청소", "📰 News tabs rebuilt (Breaking · Markets · Crypto · Living 4-segment card) + 📊 Briefing card & copy + 💥 Liquidation map intervals & fullscreen + 🧹 Clean-up", "📰 新闻标签改版（快讯·股市·加密·生活经济 4格卡片）+ 📊 简报卡与复制 + 💥 清算图分时·全屏 + 🧹 大清理", "📰 ニュースタブ刷新（速報・株式・暗号資産・生活経済の4枠）＋ 📊 ブリーフィングカード・コピー＋ 💥 清算マップの足種・全画面＋ 🧹 整理"], "it": [["뉴스 탭을 새로 만들었어요. 맨 위 4칸(⚡속보 · 증시·경제 · 코인 · 생활경제)을 누르면 각 칸의 1~10위 기사가 보도 건수와 함께 한 줄로 정리되고, 아래로 흐르는 실시간 티커가 다음 기사를 알려줘요. 그 아래 '마켓라이브 브리핑' 카드는 국내 증시·해외·거시·코인에서 핵심 2건씩만 골라 ▸제목 →한 줄 요약 (출처) 순으로 보여 주고, [📋 브리핑 복사]를 누르면 같은 내용이 카톡에 붙여넣기용으로 복사돼요. 뉴스 캡처 이미지도 같은 브리핑을 그대로 그려 화면·이미지·복사본이 1:1로 같아요. 모든 뉴스는 누르면 앱 안에서 먼저 열리고, '원문 보기'를 눌러야 밖으로 나가요(그냥 눌렀다고 새 탭으로 튕기던 문제 수정). 맨 아래에는 ☕ 쉬어가기 · 스포츠·연예 카드가 조용히 붙어 있고, 영문 헤드라인은 [한글 번역] 버튼으로 한 번에 번역할 수 있어요. 💥 청산맵은 종목 차트와 같은 '분봉 1·3·5·15·30·60·120·240분 + 일·주·월' 선택으로 바꾸고, 차트를 화면 가득 보는 ⛶ 전체화면 버튼을 넣었어요. 차트는 오른쪽 전용 칸을 없애 캔들이 100% 폭을 쓰고, 청산 벽 막대는 뒤에 반투명으로 깔려 캔들을 가리지 않아요. 차트 끝에 닿은 채로 계속 밀면 페이지가 자연스럽게 스크롤돼요. 기사 본문은 기자 소개·이메일·구독 박스를 걷어 내고 핵심 2~4문단만 문장이 끝나는 자리에서 깔끔하게 보여 줘요. 홈 위쪽의 '서버 업그레이드 중' 배지는 없앴고, 24시간 해외가에는 대표 코인(비트코인·이더리움)이 추가됐어요. 🧹 자잘한 문제들도 한꺼번에 정리했어요 — 수급 화살표 중복, 공매도 비중 표시, 휴장일 '실시간' 문구, 주식 목록 메타 2줄 통일과 100위 더보기, 지표 칩 좌우 페이드, 검색 인기 급상승 TOP 5, PC 넓은 화면 잘림과 /report/ 주소 오류 등."]]},
+    {"ver": "v4.12.79", "date": "2026.12.26", "s": ["메뉴와 홈이 더 간단해졌어요", "Simpler menu and home screen", "菜单和首页更简洁了", "メニューとホームがシンプルになりました"], "b": [["아래 탭이 6개로 줄어 찾기 쉬워졌어요", "오른쪽 위 ☰ 버튼에 모든 메뉴를 모았어요", "홈 화면을 깔끔하게 정리했어요"], ["The bottom tabs are down to six", "All menus now live in the ☰ button at top right", "We cleaned up the home screen"], ["底部标签减为6个，更好找了", "所有菜单都集中在右上角 ☰ 按钮", "首页整理得更清爽了"], ["下部タブが6つに減って探しやすくなりました", "右上の ☰ ボタンにすべてのメニューをまとめました", "ホーム画面をすっきり整理しました"]], "t": ["🧭 하단 탭 6개(홈·시장·관심·캘린더·뉴스·모의투자) + 우상단 ☰ 전체메뉴 · 🏠 공식 홈페이지 · 🧹 홈 대청소 · 👥 방문자 D1 실시간", "🧭 6 bottom tabs (Home·Markets·Watchlist·Calendar·News·Paper) + ☰ menu · 🏠 Official website · 🧹 Home cleanup · 👥 Real-time visit stats on D1", "🧭 底部6个标签(首页·市场·自选·日历·新闻·模拟投资) + 右上角 ☰ 菜单 · 🏠 官网 · 🧹 首页大扫除 · 👥 访客统计改为D1实时", "🧭 下部タブ6つ(ホーム・市場・ウォッチ・カレンダー・ニュース・模擬投資)＋右上 ☰ メニュー · 🏠 公式サイト · 🧹 ホーム整理 · 👥 訪問者集計をD1でリアルタイム保存"], "it": [["하단 탭을 6개 한 줄로 정리했어요 — 홈 · 시장 · 관심 · 캘린더 · 뉴스 · 모의투자. 관심종목이 '관심' 탭으로 승격돼 추가·관리·순서 편집·종목 클릭 상세를 한 화면에서 쓸 수 있고, '모의투자' 탭은 통합 모의투자 화면으로 바로 들어가요. 우상단 새로고침 버튼은 없애고 그 자리에 ☰ 전체메뉴를 넣었어요 — 개미놀이터(기도매매·3D 월드·투표)·청산맵·김프·테마·AI 증시비서·로또·명언·사주와 설정·카카오톡 채널·1:1 문의·공지·개인정보처리방침이 두 묶음으로 정리돼 있어요. 종목 상세의 네이버 종토방 옆에는 공식 홈페이지 버튼이 생겼어요(주소가 없는 종목은 버튼이 아예 나오지 않아요). 홈은 1층~4층 같은 내부 용어를 걷어내고 점프 칩을 핵심 7개로 줄였으며, 위 24시간 해외가 보드와 글로벌 마켓의 같은 숫자가 헷갈리지 않게 24H 참고가·정규장 마감을 표시했어요. 휴장일에는 첫 화면에 '다음 개장 12/28(월) 09:00 KST' 한 줄이 뜨고요. 방문자 집계는 이제 D1에 요청 즉시 저장돼 재배포·접속 지역과 상관없이 누락 없이 쌓여요. 청산맵은 PC 넓은 화면에서 차트와 실청산·추정 표를 좌우 2열로 시원하게 보여주고, 공유 이미지 범례에 롱·숏 청산 벽을 표시했어요. 인기 목록의 긴 종목명이 스파크라인에 닿던 문제와 모바일 크롬 글자 자동축소도 고쳤어요.", "The bottom bar is now six tabs in one row — Home · Markets · Watchlist · Calendar · News · Paper trading. Watchlist is promoted to its own 'Watchlist' tab (add, manage, reorder, tap for details), and 'Paper trading' opens the integrated paper-trading screen directly. The refresh button is gone and ☰ opens an all-in-one menu with Ant Playground (prayer trading · 3D world · polls), liquidation map, kimchi premium, themes, AI assistant, lotto, quotes, fortune — plus settings, KakaoTalk channel, 1:1 chat, notices and privacy policy. Stock details now show an Official website button next to Naver's board button (hidden when no site is known). Home dropped the internal 'floor' labels, cut jump chips to seven, and marks the 24H board as reference prices and closed markets as regular-session close so duplicate numbers no longer confuse. On holidays a one-line banner shows the next open (12/28 Mon 09:00 KST). Visit stats are now written to D1 immediately, so nothing is lost across redeploys or regions. On wide PC screens the liquidation map shows chart and live-liq/estimate tables in two columns, and the share card legend now explains long/short liquidation walls. Long names touching the sparkline in the Popular list and mobile Chrome text autosizing are fixed too.", "底部标签整理为一行6个——首页 · 市场 · 自选 · 日历 · 新闻 · 模拟投资。自选股升格为‘自选’标签（添加·管理·调整顺序·点击看详情），‘模拟投资’直接进入综合模拟投资画面。右上角刷新按钮已去掉，换成 ☰ 全部菜单（蚂蚁乐园·清算图·泡菜溢价·主题·AI助手·彩票·名言·八字，以及设置·KakaoTalk频道·1:1咨询·公告·隐私政策）。个股详情在Naver讨论区旁新增官方网站按钮（没有网址的个股不显示）。首页移除了‘1层~4层’等内部用语，跳转标签缩减为7个，24H板和全球市场用‘24H参考价·正规市场已收盘’加以区分，休市日首屏显示一行‘下次开市 12/28(周一) 09:00 KST’。访客统计改为即时写入D1，不再因重新部署或地区而漏记。清算图在PC宽屏改为左右两列（图表+实时清算·估算表），分享图图例新增多空清算墙。热门列表长名称碰到走势线、手机Chrome字体自动缩放的问题也已修复。", "下部タブを1行6つに整理しました——ホーム・市場・ウォッチ・カレンダー・ニュース・模擬投資。ウォッチリストが「ウォッチ」タブに昇格し、追加・管理・並び替え・詳細表示が1画面ででき、「模擬投資」タブは統合模擬投資画面へ直接入ります。右上の更新ボタンをなくして ☰ メニューを置きました——アリの広場・清算マップ・キムチプレミアム・テーマ・AIアシスタント・ロト・名言・四柱、そして設定・KakaoTalkチャンネル・1:1お問い合わせ・お知らせ・プライバシーポリシーを2グループに整理。銘柄詳細のNaver掲示板の隣に公式サイトボタンを追加しました（URLがない銘柄はボタンを表示しません）。ホームは「1層〜4層」の内部表現をなくし、ジャンプチップを7つに絞り、24Hボードとグローバル市場の数字が混同しないよう「24H参考値・通常取引終了」を表示します。休場日の最初の画面には「次の取引開始 12/28(月) 09:00 KST」を1行で出します。訪問者集計はD1へ即時保存するようになり、再デプロイや地域に関係なく漏れなく積み上がります。清算マップはPCの広い画面でチャートと実清算・推定表を左右2列で表示し、共有画像の凡例にロング/ショート清算の壁を追加しました。人気リストの長い銘柄名がスパークラインに接する問題と、モバイルChromeの文字自動縮小も修正しました。"]]},
     {"ver": "v4.12.78", "date": "2026.12.26", "t": ["🌙 청산맵 새 디자인 + 상단 탭 7개로 정리 + 뉴스 글씨 확대 + 카카오톡 채널", "🌙 Redesigned liquidation map + 7 main tabs + larger news text + KakaoTalk channel", "🌙 清算图全新设计 + 顶部标签精简为7个 + 新闻字号放大 + KakaoTalk 频道", "🌙 清算マップ刷新＋上部タブを7つに整理＋ニュース文字拡大＋KakaoTalkチャンネル"], "it": [["💥 청산맵을 기존 차트와 같은 방식으로 쓸 수 있게 새로 만들었어요. 손가락으로 드래그해 시간을 옮기고, 두 손가락으로 벌리거나 PC 마우스 휠로 확대하고, 두 번 탭하면 처음 크기로 돌아와요. 앱을 열면 현재가 ±5% 부근의 캔들이 크고 선명하게 보이고, 배경 히트맵은 캔들을 가리지 않도록 은은하게 낮췄어요. 오른쪽 전용 칸에는 현재가 아래 롱 청산(빨강)·위 숏 청산(초록) 벽 막대와 가장 큰 청산 TOP 5 금액($12.4M 같은 표시)이 차트를 단 1픽셀도 가리지 않고 그려져요. 축소하면 막대는 자동으로 합쳐져 뭉개지지 않아요. 📱 상단 카테고리는 13개에서 7개(24H · 인기 · 지수 · 선물 · 주식 · 코인 · 원자재·환율·채권)로 정리했어요. 둥근 알약 대신 밑줄 탭으로 바꾸고, 하위 항목(관심종목·국내 ETF·반도체·공매도·수급상위 등)은 두 번째 줄 밑줄 필터로 한 번에 골라요. 목록 한 줄도 더 촘촘해져 한 화면에 더 많이 들어와요. 📰 뉴스 기사 글씨를 키웠어요(본문 15px · 제목 18.5px). 해외 기사 본문에 섞여 나오던 HTML·스크립트 찌꺼기와 'Reviewed by'·'Share' 중복 줄도 없앴어요. 💬 설정의 문의 카드와 아래 소개 푸터에 카카오톡 채널(@marketlive)과 1:1 문의하기 링크를 넣었어요. 홈의 '휴일에도 뛰는 해외가' 버튼도 라이트 모드에서 달 모양이 잘 보이게 다듬었어요.", "💥 The liquidation map now works like the rest of the charts. Drag to move through time, pinch with two fingers (or use the mouse wheel on PC) to zoom, and double-tap to reset. When you open it, candles around ±5% of the current price appear large and clear, while the background heatmap is kept subtle so it never covers the candles. A dedicated column on the right shows long liquidation walls below the price (red), short liquidation walls above it (green), and the TOP 5 largest liquidation amounts (like $12.4M) — without covering a single pixel of the chart. When zoomed out, bars merge automatically. 📱 The top categories went from 13 to 7 (24H · Popular · Indices · Futures · Stocks · Crypto · Commodities·FX·Bonds) with underline tabs instead of pills, and sub-items (watchlist, Korean ETFs, semiconductors, short selling, top flows and more) sit in a second underline filter row. List rows are tighter, so more fit on one screen. 📰 News text is larger (body 15px, headline 18.5px), and leftover HTML/script fragments and duplicated 'Reviewed by' · 'Share' lines in overseas articles are gone. 💬 The Settings contact card and the footer now link to our KakaoTalk channel (@marketlive) and 1:1 chat. The moon icon on the Home 'Overseas live on holidays' button is also clearer in light mode.", "💥 清算图现在可以像其他图表一样操作：拖动移动时间、双指（PC 为鼠标滚轮）缩放、双击恢复。打开后会显示现价 ±5% 附近清晰的大 K 线，背景热力图调淡，不再遮挡 K 线。右侧专用列显示现价下方的多头清算墙（红）、上方的空头清算墙（绿）以及最大的 TOP 5 清算金额（如 $12.4M），不会遮住图表任何一个像素；缩小时柱条会自动合并。📱 顶部分类由 13 个精简为 7 个（24H · 热门 · 指数 · 期货 · 股票 · 加密货币 · 大宗商品·汇率·债券），改用下划线标签；自选、韩国ETF、半导体、卖空、资金流前列等子项放入第二行下划线筛选。列表行更紧凑，一屏能看更多。📰 新闻字号放大（正文 15px、标题 18.5px），海外文章正文中混入的 HTML·脚本残渣和重复的 'Reviewed by'·'Share' 行也已清除。💬 设置中的咨询卡片与页脚新增 KakaoTalk 频道（@marketlive）和 1:1 聊天链接。首页“休市也运转的海外价”按钮的月亮图标在浅色模式下也更清晰。", "💥 清算マップが他のチャートと同じように操作できるようになりました。ドラッグで時間を移動、2本指ピンチ（PCはマウスホイール）で拡大、ダブルタップでリセットします。開くと現在値±5%付近のローソク足が大きくはっきり表示され、背景のヒートマップはローソク足を隠さないよう控えめにしました。右側の専用列には現在値の下のロング清算（赤）・上のショート清算（緑）のバーと、最大のTOP5清算金額（$12.4M など）をチャートを1ピクセルも隠さずに表示します。縮小するとバーは自動で統合されます。📱 上部カテゴリは13個から7個（24H・人気・指数・先物・株式・暗号資産・商品・為替・債券）に整理し、丸いピルから下線タブに変えました。ウォッチリスト・韓国ETF・半導体・空売り・需給上位などの下位項目は2行目の下線フィルターにまとめています。リストの行も詰まり、一画面により多く表示されます。📰 ニュースの文字を大きくしました（本文15px・見出し18.5px）。海外記事の本文に混ざっていた HTML・スクリプトの残骸や重複した 'Reviewed by'・'Share' 行も削除しました。💬 設定のお問い合わせカードとフッターに KakaoTalk チャンネル（@marketlive）と1:1チャットのリンクを追加しました。ホームの「休場日も動く海外価格」ボタンの月アイコンもライトモードではっきり見えます。"]]},
     {"ver": "v4.12.77", "date": "2026.12.26", "t": ["📅 증시캘린더 개편(핵심 필터·한글 태그·TOP 5) + 🏛️ 연준 금리 확률 1초 이해 + 🛠️ 전수 감사 P1 8건", "📅 Calendar overhaul (key filter · Korean tags · TOP 5) + 🏛️ Fed rate odds at a glance + 🛠️ 8 QA P1 fixes", "📅 财经日历改版（核心筛选·韩文标签·TOP 5）+ 🏛️ 美联储利率概率一目了然 + 🛠️ 全数审查 P1 8项", "📅 経済カレンダー刷新（重要フィルター・見出しタグ・TOP 5）＋ 🏛️ FRB金利確率をひと目で ＋ 🛠️ 全数監査 P1 8件"], "it": [["증시 캘린더가 한눈에 읽히도록 바뀌었어요. 기본은 ⚡ '핵심' 필터로 한국·미국 공식 일정(휴장·만기·금통위·FOMC·CPI·고용·PCE 등)과 미국의 주요 지표만 보여 주고, 해외 지표는 '기타', 전부는 '전체' 칩으로 볼 수 있어요. 해외 은행 휴일(Bank Holiday) 안내는 숨기지만 한국·미국 증시 휴장은 절대 숨기지 않아요. 달력 칸에는 점 대신 휴장·조기마감·FOMC·금통위·CPI·PCE·고용·GDP·배당·만기 같은 짧은 한글 태그가 최대 2줄 붙고, 시장 충격이 큰 날은 골드로 강조해요. 달력 아래에는 '다가오는 핵심 TOP 5' 날짜를 먼저 보여 주고, 날짜를 누르면 그날 일정 카드만 보여요. 🏛️ 연준 금리 확률 카드도 '다음 발표 1/28(목) D-34 → 인상 86% 예상' 한 줄 결론과 인하·동결·인상 3칸 카드로 다시 만들었어요(수치는 선물시장에서 자체 계산한 값 그대로이며 CME FedWatch가 아니에요). 회의별 확률은 5개씩 보여 주고 '?'를 누르면 기준금리·EFFR·계산 방식을 볼 수 있어요. 전수 감사에서 나온 P1 8건도 모두 고쳤어요 — 같은 화면의 '52주 위치'가 두 숫자로 나오던 문제(종합 요약 카드와 같은 52주 고저로 통일), 미장 상세 헤더가 장외 가격을 '휴장'으로 표시하던 문제(정규장 종가를 대표값으로, 시간외 가격은 별도 배지), 휴장·조기종료 일정 모달의 '숫자 비교·아직 발표 전' 보일러플레이트 제거, 투자자 매매동향 캡처 카드의 휴장일 '데이터 준비 중'→'휴장일 — 직전 거래일 확정치 기준' 안내와 제목 정리, 라이트 모드의 금색 글씨 대비 개선, 다국어(EN·ZH·JA) 부분 번역·잘림 보강, 국장을 보다가 히트맵을 열면 미장으로 열리던 문제(보고 있는 시장으로 열림), /ja/ 랜딩 페이지 가로 넘침 수정이에요.", "The market calendar now reads at a glance. The default 'Key' filter shows Korean and US official events (holidays, expiries, BOK, FOMC, CPI, jobs, PCE and more) plus major US indicators; overseas releases live under 'Others' and everything under 'All'. Overseas Bank Holiday notices are hidden, but Korean and US market holidays are never hidden. Calendar cells now carry up to two short Korean tags (holiday · early close · FOMC · BOK · CPI · PCE · jobs · GDP · dividend · expiry) instead of dots, with big-impact days highlighted in gold. Below the calendar, 'Upcoming key TOP 5' dates come first, and tapping a date shows just that day's event cards. The 🏛️ Fed rate odds card is rebuilt as a one-line conclusion ('Next 1/28 Thu D-34 → 86% expected hike') with a three-tile cut · hold · hike card (figures are calculated from futures prices, not CME FedWatch). Meeting-by-meeting odds show five at a time, and '?' reveals the policy rate, EFFR and how it is calculated. All eight P1 findings from the full audit are fixed too: the '52-week position' showing two different numbers on one screen (now uses the same 52-week high/low as the Overview card), the US detail header showing an after-hours price labelled 'Closed' (regular close is the headline value, after-hours shown as a separate badge), holiday/early-close calendar modals no longer show the 'Numbers · not released yet' boilerplate, the investor-flow capture card on holidays now says 'Holiday — last session final figures' instead of 'Preparing data' (and the title no longer says 'Live'), light-mode gold-on-gold text contrast is fixed, English/Chinese/Japanese partial translations and clipping are improved, opening the heatmap from the Korean market now opens the Korean heatmap, and the /ja/ landing page no longer overflows horizontally.", "财经日历现在一眼就能看懂。默认用“核心”筛选，只显示韩国·美国官方日程（休市·到期·韩国央行·FOMC·CPI·就业·PCE 等）和美国主要指标；海外指标放在“其他”，全部放在“全部”标签下。海外银行假日通知会隐藏，但韩国·美国股市休市绝不隐藏。日历格子不再显示圆点，而是最多两行简短的韩文标签（休市·提前收盘·FOMC·韩国央行·CPI·PCE·就业·GDP·分红·到期），影响较大的日子用金色强调。日历下方先显示“即将到来的核心 TOP 5”日期，点日期只看当天日程卡。🏛️ 美联储利率概率卡也改为一行结论（“下次发布 1/28(周四) D-34 → 预计加息 86%”）加降息·维持·加息三格卡（数值由期货市场自行计算，并非 CME FedWatch）。各次会议概率每次显示5个，按“?”可查看政策利率·EFFR·计算方式。全数审查的 P1 8项也全部修复——同一画面“52周位置”出现两个数字（统一为与综合摘要卡相同的52周高低价）、美股详情页眉把盘外价格标成“休市”（以正规收盘价为代表值，盘外价格单独徽标）、休市·提前收盘日程弹窗中的“数字比较·尚未发布”套话去除、投资者买卖动向截图卡休市日的“数据准备中”改为“休市日——以上一交易日确定值为准”并整理标题、浅色模式金色文字对比度改善、多语言（EN·ZH·JA）部分翻译与截断补全、看韩股时打开热力图却显示美股（改为按当前所看市场打开）、/ja/ 落地页横向溢出修复。", "経済カレンダーがひと目で読めるようになりました。既定では「重要」フィルターで韓国・米国の公式予定（休場・満期・韓国銀行・FOMC・CPI・雇用・PCEなど）と米国の主要指標だけを表示し、海外指標は「その他」、すべては「すべて」チップで見られます。海外の銀行休日（Bank Holiday）の案内は隠しますが、韓国・米国の株式市場の休場は決して隠しません。カレンダーのマスには点の代わりに休場・短縮取引・FOMC・韓国銀行・CPI・PCE・雇用・GDP・配当・満期などの短い見出しタグが最大2行付き、影響の大きい日はゴールドで強調します。カレンダーの下には「これからの重要 TOP 5」の日付を先に表示し、日付を押すとその日の予定カードだけを表示します。🏛️ FRB金利確率カードも「次回発表 1/28(木) D-34 → 利上げ 86% 予想」の1行結論と、利下げ・据え置き・利上げの3枠カードに作り直しました（数値は先物市場から独自計算したもので CME FedWatch ではありません）。会合別の確率は5件ずつ表示し、「?」を押すと政策金利・EFFR・計算方法を見られます。全数監査の P1 8件もすべて修正しました——同じ画面の「52週位置」が2つの数字になる問題（総合カードと同じ52週高安に統一）、米国株詳細ヘッダーが時間外価格を「休場」と表示する問題（正規取引の終値を代表値に、時間外は別バッジ）、休場・短縮取引の日程モーダルの「数値比較・まだ発表前」という定型文の除去、投資家別売買動向キャプチャカードの休場日の「データ準備中」→「休場日 — 直前取引日の確定値基準」の案内と見出し整理、ライトモードの金色文字のコントラスト改善、多言語（EN・ZH・JA）の部分翻訳・見切れの補強、韓国株を見ていてヒートマップを開くと米国株になる問題（見ている市場で開く）、/ja/ ランディングページの横はみ出し修正です。"]]},
     {"ver": "v4.12.76", "date": "2026.12.26", "t": ["🗂️ 종목 상세 '종합' 탭 개편 + 🤖 헤더 AI 분석 버튼 · 🔧 버그 4건 수정(화성 비율·예배당 의자·상태바 위치·24H 가격)", "🗂️ New 'Overview' tab on stock detail + 🤖 AI Analysis button in the header · 🔧 4 bug fixes (Mars ratio, chapel pews, status bar position, 24H prices)", "🗂️ 个股详情新增“综合”标签 + 页眉 🤖 AI 分析按钮 · 🔧 修复4个问题（火星画面比例·礼拜堂长椅·状态栏位置·24小时价格）", "🗂️ 銘柄詳細に「総合」タブ＋ヘッダー 🤖 AI分析ボタン・🔧 4件の不具合を修正（火星の画面比率・礼拝堂の椅子・ステータスバーの位置・24時間価格）"], "it": [["종목을 누르면 이제 맨 앞의 '종합' 탭에서 52주 위치와 기준가·시가·고가·저가·거래량·거래대금·시가총액, PER·PBR·EPS·BPS·배당 같은 핵심 지표 16칸을 두 열로 한눈에 볼 수 있어요. 그 아래에는 AI 한 줄 요약, 오늘 수급 한 줄, 최근 봉을 그린 미니 차트, 최신 뉴스 3줄이 이어져요. 기존 'AI 분석' 탭은 없애고 상세 헤더의 🤖 AI 분석 버튼을 누르면 바로 열리는 창으로 옮겼어요(내용은 그대로, 같은 종목을 1분 안에 다시 열면 빠르게 표시돼요). 메타버스 화성 화면이 세로 화면에서 위아래로 늘어나 보이던 비율 문제, 예배당 나무 장의자가 제단 쪽으로 거꾸로 놓여 있던 방향, 시장 탭에서 상단 상태바가 한 칸 내려가 있던 위치를 고쳤어요. 홈 24시간 해외가 6개 카드의 가격도 줄이지 않고 끝까지 보여줘요(예: 67,765,000 · $141.83). 상단 상태바는 테두리 있는 칩 5개에서 조용한 글씨와 알약 버튼 1개로 단순해졌어요. 차트의 POC 점선과 라벨은 없애고 매물대 막대만 남겼으며, 24시간 해외가의 'UTC 0시 기준가 $2'처럼 달러 기준가가 반올림되던 문제와 24시간 해외가가 1분봉으로 열리던 문제도 고쳤어요.", "Opening a stock now starts with an 'Overview' tab showing the 52-week range and 16 key figures in two columns — basis price, open, high, low, volume, turnover, market cap, plus PER, PBR, EPS, BPS and dividends. Below it follow a one-line AI summary, today's flow, a mini chart and three recent headlines. The old 'AI Analysis' tab is gone; tap the 🤖 AI Analysis button in the detail header to open the same analysis in a popup (reopening the same stock within a minute is instant). We fixed the Mars metaverse view stretching vertically on portrait screens, chapel pews that faced the wrong way, and the status bar dropping one row on the Market tab. The six 24H global cards on Home now show full prices (e.g. 67,765,000 · $141.83). The top status bar is simplified to quiet text plus one pill button. POC dotted lines and labels are removed from charts (the volume-profile bars stay), and the 24H 'UTC 0 reference price $2' rounding and the 24H chart opening in 1-minute bars are fixed.", "打开个股后，最前面的“综合”标签会以两列显示52周位置和16项核心指标：基准价、开盘、最高、最低、成交量、成交额、市值，以及 PER、PBR、EPS、BPS、股息等。下面依次是 AI 一句话摘要、今日资金流向一行、迷你走势图和3条最新新闻。原来的“AI 分析”标签已取消，改为点击详情页眉的 🤖 AI 分析按钮直接打开弹窗（内容不变，1分钟内再次打开同一只股票会立即显示）。修复了火星元宇宙画面在竖屏下被纵向拉伸、礼拜堂长椅朝向颠倒、市场标签页顶部状态栏下移一行的问题。首页24小时海外价6张卡片的价格现在完整显示（例如 67,765,000 · $141.83）。顶部状态栏由5个带边框的标签简化为安静文字加1个胶囊按钮。图表上的 POC 虚线和标签已移除，只保留筹码分布柱；24小时海外价“UTC 0点基准价 $2”的美元取整问题和24小时图表以1分钟K线打开的问题也已修正。", "銘柄を開くと、いちばん前の「総合」タブで52週の位置と、基準値・始値・高値・安値・出来高・売買代金・時価総額、PER・PBR・EPS・BPS・配当などの主要指標16枠を2列で一覧できます。その下に AI の一文要約、本日の資金流向、直近のローソク足のミニチャート、最新ニュース3件が続きます。これまでの「AI分析」タブはなくなり、詳細ヘッダーの 🤖 AI分析ボタンを押すとすぐ開くウィンドウに移しました（内容はそのまま、同じ銘柄を1分以内に開き直すとすぐ表示されます）。メタバースの火星画面が縦画面で上下に伸びて見えた比率の問題、礼拝堂の木の椅子が祭壇側に向いて逆に置かれていた向き、市場タブで上部ステータスバーが1段下がっていた位置を修正しました。ホームの24時間海外価格6カードの価格も省略せず最後まで表示します（例：67,765,000・$141.83）。上部ステータスバーは枠のあるチップ5個から、静かな文字と1つの丸ボタンに簡素化しました。チャートの POC の点線とラベルはなくし、出来高分布のバーだけを残しました。24時間海外価格の「UTC 0時基準値 $2」のようなドル基準値の丸めと、24時間海外価格が1分足で開く問題も直しました。"]]},
@@ -7092,21 +7095,50 @@ window.__ML_SVG = function (name, cls, size) {
     const rh = document.getElementById('noticeRowHint'); if (rh) rh.textContent = T('noticeHint');
     const nw = document.getElementById('noticeRowNew'); if (nw) nw.textContent = T('noticeNew');
   }
+  /* v4.12.81 · [사용자 #122759·#122775·#122777] 공지사항·패치노트 간소화 —
+     기본 전부 접힘 · 버전·날짜·짧은 한 줄 제목 ▾ 만 목록으로, 누르면 2~3줄 짧은 불릿이 펼쳐진다.
+     · 최근 3건(v4.12.81·80·79)은 s(짧은 제목)+b(2~3줄 불릿) 4개국어
+     · 오래된 항목은 긴 글을 문장(마침표) 단위로 잘라 최대 1줄씩 불릿으로 */
+  function noticeBullets(n, li) {
+    if (Array.isArray(n.b) && n.b.length) {
+      const arr = (Array.isArray(n.b[0]) ? (n.b[li] || n.b[0]) : n.b) || [];
+      return arr.map((x) => (typeof x === 'string' ? x : '')) .filter(Boolean);
+    }
+    const raw = (n.it || []).map((x) => (x && (x[li] || x[0])) || '').filter(Boolean);
+    const out = [];
+    for (const para of raw) {
+      const str = String(para).replace(/\s+/g, ' ').trim();
+      if (!str) continue;
+      let cur = '';
+      for (let i = 0; i < str.length; i++) {
+        const ch = str[i]; cur += ch;
+        if ((ch === '.' || ch === '?' || ch === '!' || ch === '。' || ch === '？' || ch === '！') && (i + 1 >= str.length || /\s/.test(str[i + 1]))) {
+          const t = cur.trim(); if (t) out.push(t); cur = '';
+        }
+      }
+      const rest = cur.trim(); if (rest) out.push(rest);
+    }
+    return out;
+  }
   function noticeHtml() {
     const li = LI();
     const rows = NOTICES.map((n, i) => {
-      const ttl = (n.t && (n.t[li] || n.t[0])) || n.ver || '';
-      /* v4.12.70 · 🐞 패치노트 모달이 안 열리던 버그 — it 없는 항목(v4.12.68·69)에서 .map 이 예외를 던져 모달이 통째로 실패했다 */
-      const items = (n.it || []).map((x) => '<li>' + esc((x && (x[li] || x[0])) || '') + '</li>').join('');
+      const ttl = (n.s && (n.s[li] || n.s[0])) || (n.t && (n.t[li] || n.t[0])) || n.ver || '';
+      /* v4.12.70 · 🐞 패치노트 모달이 안 열리던 버그 — it 없는 항목에서 .map 이 예외를 던져 모달이 통째로 실패했다 */
+      const bl = noticeBullets(n, li);
+      const top = '<div class="w480-nt-top"><b class="w480-nt-ver">' + esc(n.ver) + '</b>' +
+        (i === 0 ? '<span class="w480-nt-new">' + esc(T('noticeNew')) + '</span>' : '') +
+        '<span class="w480-nt-date">' + esc(n.date) + '</span></div>';
+      const body = bl.length
+        ? '<details class="w480-nt-card w480-nt-acc">' +
+            '<summary class="w480-nt-sum">' + top +
+              '<h3 class="w480-nt-ttl">' + esc(ttl) + '<i class="w480-nt-ar" aria-hidden="true">▾</i></h3>' +
+            '</summary>' +
+            '<ul class="w480-nt-list">' + bl.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>' +
+          '</details>'
+        : '<div class="w480-nt-card">' + top + '<h3 class="w480-nt-ttl">' + esc(ttl) + '</h3></div>';
       return '<section class="w480-nt-item' + (i === 0 ? ' is-new' : '') + '">' +
-        '<i class="w480-nt-dot" aria-hidden="true"></i>' +
-        '<div class="w480-nt-card">' +
-          '<div class="w480-nt-top"><b class="w480-nt-ver">' + esc(n.ver) + '</b>' +
-            (i === 0 ? '<span class="w480-nt-new">' + esc(T('noticeNew')) + '</span>' : '') +
-            '<span class="w480-nt-date">' + esc(n.date) + '</span></div>' +
-          '<h3 class="w480-nt-ttl">' + esc(ttl) + '</h3>' +
-          '<ul class="w480-nt-list">' + items + '</ul>' +
-        '</div></section>';
+        '<i class="w480-nt-dot" aria-hidden="true"></i>' + body + '</section>';
     }).join('');
     return '<div class="w480-nt">' + rows + '</div>';
   }
@@ -24387,7 +24419,7 @@ window.__ML_SVG = function (name, cls, size) {
               <em class="w480-sp-tool-lb w480-tool-fs">${esc(T('spToolScreen'))}</em>
             </span>
             <span class="w480-sp-tool">
-              <button type="button" class="w480-pr-mutebtn" aria-label="${esc(T('chMute'))}" title="${esc(T('spToolSound'))}" aria-pressed="false">${ICO('sound')}</button>
+              <button type="button" class="w480-pr-mutebtn" aria-label="${esc(T('spMute'))}" title="${esc(T('spMute'))}" aria-pressed="false">${ICO('sound')}</button>
               <em class="w480-sp-tool-lb w480-tool-mute">${esc(T('spToolSound'))}</em>
             </span>
           </div>
@@ -24794,8 +24826,8 @@ window.__ML_SVG = function (name, cls, size) {
       const m = chMuted();
       muteBtn.innerHTML = m ? ICO('mute') : ICO('sound');
       muteBtn.setAttribute('aria-pressed', m ? 'true' : 'false');
-      muteBtn.setAttribute('aria-label', T(m ? 'chUnmute' : 'chMute'));
-      muteBtn.title = T(m ? 'chUnmute' : 'chMute');
+      muteBtn.setAttribute('aria-label', T(m ? 'spUnmute' : 'spMute'));
+      muteBtn.title = T(m ? 'spUnmute' : 'spMute');
     }
     muteBtn.addEventListener('click', () => {
       const next = !chMuted();
@@ -28708,6 +28740,7 @@ window.__ML_SVG = function (name, cls, size) {
       const anchor = a + f * span;
       const na = anchor - f * ns;
       clampView(na, na + ns);
+      if (lv) lv.y = null;   /* v4.12.81 · [사용자 #122730] 확대·축소하면 수동 Y 잠금 해제 → 축소 시 캔들 전체 자동 복귀 */
       clearHover(true);
       syncUiForView();
       scheduleDraw();
@@ -28764,8 +28797,14 @@ window.__ML_SVG = function (name, cls, size) {
       if (!(hi > lo)) { const d = Math.abs(hi || curP || 1) * 0.005 || 1; hi += d; lo -= d; }
       const padV = (hi - lo) * 0.08;
       let pLo = lo - padV, pHi = hi + padV;
-      /* v4.12.80 · 세로(가격) 드래그로 옮긴 가격 범위가 있으면 그대로 유지 */
-      if (lv.y && isNum(lv.y.lo) && isNum(lv.y.hi) && lv.y.hi > lv.y.lo + 1e-9) { pLo = lv.y.lo; pHi = lv.y.hi; }
+      /* v4.12.80 · 세로(가격) 드래그로 옮긴 가격 범위가 있으면 그대로 유지
+         v4.12.81 · 안전장치 [사용자 #122730] — 보이는 봉이 전부 lv.y 밖이면 잠금을 풀고 자동 Y축으로 즉시 복귀(빈 화면 0) */
+      if (lv.y && isNum(lv.y.lo) && isNum(lv.y.hi) && lv.y.hi > lv.y.lo + 1e-9) {
+        let anyVis = false;
+        for (let i = iA; i <= iB; i++) { const cc = candles[i]; if (!cc) continue; if (cc[3] <= lv.y.hi && cc[2] >= lv.y.lo) { anyVis = true; break; } }
+        if (anyVis) { pLo = lv.y.lo; pHi = lv.y.hi; }
+        else { lv.y = null; try { root.dataset.yreset = '1'; } catch (_) {} }
+      }
       const pspan = (pHi - pLo) || 1;
 
       const compact = w < 480;
@@ -29364,7 +29403,7 @@ window.__ML_SVG = function (name, cls, size) {
         if (hov && hov.pinned) drag = { mode: 'cross', id: e.pointerId, x0: pt.x, y0: pt.y, moved: false, ptr: e.pointerType };
         else {
           drag = { mode: 'pan', id: e.pointerId, x0: pt.x, y0: pt.y, a0: lv ? lv.a : 0, b0: lv ? lv.b : 1, moved: false, ptr: e.pointerType,
-            pLo0: geo ? geo.pLo : NaN, pHi0: geo ? geo.pHi : NaN };
+            pLo0: geo ? geo.pLo : NaN, pHi0: geo ? geo.pHi : NaN, prevOver: 0 };
           if (e.pointerType === 'mouse') hoverFromPt(pt, false);
         }
       } else if (ptrs.size === 2) {
@@ -29395,13 +29434,14 @@ window.__ML_SVG = function (name, cls, size) {
         const frac = clamp((mid - G.x0) / Math.max(1, G.cpw), 0, 1);
         const na = pinch.anchor - frac * ns;
         clampView(na, na + ns);
+        if (lv) lv.y = null;   /* v4.12.81 · [사용자 #122730] 핀치 확대·축소 = 수동 Y 잠금 해제(축소해도 복원 안 되던 버그) */
         syncUiForView();
         scheduleDraw();
         return;
       }
       if (drag && drag.id === e.pointerId && drag.mode === 'pan') {
         const dx = pt.x - drag.x0, dy = pt.y - drag.y0;
-        if (!drag.moved && Math.hypot(dx, dy) > 5) drag.moved = true;
+        if (!drag.moved && Math.hypot(dx, dy) > (drag.dead || 5)) drag.moved = true;
         if (drag.moved) {
           const G = geo; if (!G) return;
           const shift = -(dx / Math.max(1, G.cpw)) * (drag.b0 - drag.a0);
@@ -29409,7 +29449,8 @@ window.__ML_SVG = function (name, cls, size) {
           /* v4.12.80 · 세로 드래그 = 가격(Y) 이동 · 데이터 경계(pMin/pMax)를 넘으면 초과분만큼 바깥 페이지가 스크롤되게 체이닝 */
           let over = 0;
           const spanY = drag.pHi0 - drag.pLo0;
-          if (Math.abs(dy) > 6 && isNum(spanY) && spanY > 0) {
+          /* v4.12.81 · [사용자 #122730] lv.y 영구 잠금 방지 — 의도적 세로 드래그(|dy|>14 && |dy|>|dx|*0.8)일 때만 가격(Y) 이동 */
+          if (Math.abs(dy) > 14 && Math.abs(dy) > Math.abs(dx) * 0.8 && isNum(spanY) && spanY > 0) {
             const hd = curHeat();
             const dP = -(dy / Math.max(1, G.ph)) * spanY;
             let nLo = drag.pLo0 + dP, nHi = drag.pHi0 + dP;
@@ -29417,8 +29458,13 @@ window.__ML_SVG = function (name, cls, size) {
             if (nHi > dMax) { over = (nHi - dMax) / spanY * G.ph; nHi = dMax; nLo = dMax - spanY; }
             else if (nLo < dMin) { over = (nLo - dMin) / spanY * G.ph; nLo = dMin; nHi = dMin + spanY; }
             if (lv) lv.y = { lo: nLo, hi: nHi };
-            if (!fsOpen && Math.abs(over) > 0.5) { try { const sc = document.getElementById('main'); if (sc && sc.scrollHeight > sc.clientHeight + 4) sc.scrollBy(0, -over); else window.scrollBy(0, -over); } catch (_) {} }   /* v4.12.80e · 실제 스크롤 컨테이너는 #main(내부 스크롤) */
-            try { root.dataset.chain = String(Math.round(over)); } catch (_) {}
+            /* v4.12.81 · P0 순간이동 수정 — 누적 over 가 아니라 직전 프레임 대비 '증분 delta'만 넘긴다(프레임 ±40px 상한) */
+            const prevOver = isNum(drag.prevOver) ? drag.prevOver : 0;
+            let delta = over - prevOver;
+            if (delta > 40) delta = 40; else if (delta < -40) delta = -40;
+            if (!fsOpen && Math.abs(delta) > 0.5) { try { const sc = document.getElementById('main'); if (sc && sc.scrollHeight > sc.clientHeight + 4) sc.scrollBy(0, -delta); else window.scrollBy(0, -delta); } catch (_) {} }   /* v4.12.80e · 실제 스크롤 컨테이너는 #main(내부 스크롤) */
+            drag.prevOver = over;
+            try { root.dataset.chain = String(Math.round(over)); root.dataset.chainDelta = String(Math.round(delta)); } catch (_) {}
           }
           if (hov) { hov = null; if (hovEl) hovEl.hidden = true; }
           syncUiForView();
@@ -29448,8 +29494,9 @@ window.__ML_SVG = function (name, cls, size) {
           pinch = null;
           if (ptrs.size === 1) {
             const rest = Array.from(ptrs.entries())[0];
-            drag = { mode: 'pan', id: rest[0], x0: rest[1].x, y0: rest[1].y, a0: lv ? lv.a : 0, b0: lv ? lv.b : 1, moved: true, ptr: 'touch',
-              pLo0: geo ? geo.pLo : NaN, pHi0: geo ? geo.pHi : NaN };
+            /* v4.12.81 · [사용자 #122730] 핀치 끝에서 손가락 하나 뗄 때 미세 흔들림으로 차트가 튀지 않게 — moved:false + 8px 데드존 */
+            drag = { mode: 'pan', id: rest[0], x0: rest[1].x, y0: rest[1].y, a0: lv ? lv.a : 0, b0: lv ? lv.b : 1, moved: false, ptr: 'touch',
+              pLo0: geo ? geo.pLo : NaN, pHi0: geo ? geo.pHi : NaN, prevOver: 0, dead: 8 };
             return;
           }
           drag = null;

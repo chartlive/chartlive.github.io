@@ -183,6 +183,41 @@
   /* v4.12.22b · 대상 거래일·세션 — 발행 일시와 분리해 '어느 장을 기준한 리포트인지' 명시 */
   /* v4.12.69 · KRX 휴장일 — 휴장일에 발행된 국장 리포트는 '국장 장전' 대신 '휴장 · 직전 거래일 종가 기준' 으로 정직하게 */
   var KR_HOLIDAYS = { '2026-12-25': '성탄절', '2026-12-31': '연말 휴장', '2027-01-01': '신정' };
+  /* v4.12.81 · P1-1 — 미국 휴장일(성탄절·신정)에 발행된 미장 리포트는 대상일을 직전 실제 거래일로 */
+  var US_HOLIDAYS = { '2026-12-25': '성탄절', '2027-01-01': '신정' };
+  function usHolidayName(rep) {
+    if (!rep || !rep.date) return '';
+    var td = typeMeta(rep.type);
+    if (td.market !== 'us') return '';
+    var d = new Date(rep.date + 'T00:00:00Z'); var w = d.getUTCDay();
+    if (w === 0 || w === 6) return '주말';
+    return US_HOLIDAYS[rep.date] || '';
+  }
+  /* 리포트 지표의 실제 거래일(tLabel 예: '12.24')과 요일 */
+  function usActualMd(rep) {
+    var tl = '';
+    try {
+      var ms = rep.metrics || [];
+      for (var i = 0; i < ms.length; i++) {
+        var m = ms[i];
+        if (m && (m.key === 'ixic' || m.key === 'spx' || m.key === 'dji') && m.tLabel) { tl = String(m.tLabel); break; }
+      }
+    } catch (_) {}
+    if (!tl && rep.facts && rep.facts.us && rep.facts.us.length && rep.facts.us[0].tLabel) tl = String(rep.facts.us[0].tLabel);
+    if (!/^\d{1,2}\.\d{1,2}$/.test(tl)) return null;
+    var y = +String(rep.date || '').slice(0, 4) || (new Date().getFullYear());
+    var mm = tl.split('.'); var dt = new Date(Date.UTC(y, +mm[0] - 1, +mm[1]));
+    if (String(rep.date || '').slice(5, 7) === '01' && +mm[0] === 12) dt = new Date(Date.UTC(y - 1, +mm[0] - 1, +mm[1]));
+    var wd = ['일', '월', '화', '수', '목', '금', '토'][dt.getUTCDay()];
+    return { md: tl, dow: wd };
+  }
+  function usHolidayTxt(rep) {
+    var nm = usHolidayName(rep);
+    if (!nm) return '';
+    var ac = usActualMd(rep);
+    if (!ac) return (nm === '주말' ? '주말 휴장' : '미 휴장(' + nm + ')') + ' · 직전 거래일 종가 기준';
+    return (nm === '주말' ? '주말 휴장' : '미 휴장(' + nm + ')') + ' · ' + ac.md + '(' + ac.dow + ') 정규장 마감 기준';
+  }
   function prevKrxYmd(ymd) {
     var d = new Date(ymd + 'T00:00:00Z');
     for (var i = 0; i < 12; i++) {
@@ -195,6 +230,7 @@
   function krHolidayTxt(rep) {
     if (!rep) return '';
     var td = typeMeta(rep.type);
+    if (td.market === 'us') return usHolidayTxt(rep);   /* v4.12.81 · P1-1 — 미장 휴장일도 직전 거래일 표기 */
     if (td.market !== 'kr' || !KR_HOLIDAYS[rep.date]) return '';   /* v4.12.72 · 지난 휴장일 리포트도 같은 라벨 */
     return '국내 휴장(' + KR_HOLIDAYS[rep.date] + ') · ' + String(prevKrxYmd(rep.date)).slice(5).replace('-', '.') + ' 종가 기준';
   }
