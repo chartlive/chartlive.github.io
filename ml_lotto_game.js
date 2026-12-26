@@ -345,9 +345,13 @@
 
     /* 결과 */
     '.mll-res{margin-top:8px;flex:0 0 auto;}',
-    '.mll-res-hd{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:2px 2px 7px;}',
-    '.mll-res-hd b{font-size:13.5px;font-weight:850;color:#fff3d6;letter-spacing:-.3px;white-space:nowrap;}',
-    '.mll-res-hd span{font-size:10.5px;font-weight:700;color:#8e9bb0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;font-variant-numeric:tabular-nums;}',
+    '.mll-res-hd{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:2px 2px 7px;}',
+    '.mll-res-hd b{flex:0 0 auto;font-size:13.5px;font-weight:850;color:#fff3d6;letter-spacing:-.3px;white-space:nowrap;}',
+    '.mll-res-hd span{flex:1 1 auto;min-width:0;font-size:10.5px;font-weight:700;color:#8e9bb0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right;font-variant-numeric:tabular-nums;}',
+    /* v4.12.83 · ↺ 초기화 — 이번 회차 결과만 비우기(최근 기록·옵션은 유지) */
+    '.mll-res-clr{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;height:28px;padding:0 9px;border-radius:999px;font-size:10.5px;font-weight:800;letter-spacing:-.2px;white-space:nowrap;color:#c6d0e2!important;background:rgba(255,255,255,.055)!important;border:1px solid rgba(255,255,255,.13)!important;box-sizing:border-box;}',
+    '.mll-res-clr:active{transform:scale(.96);}',
+    '.mll-res-clr[disabled]{opacity:.45;pointer-events:none;}',
     '.mll-games{display:flex;flex-direction:column;gap:6px;}',
     '.mll-game{display:flex;align-items:center;gap:6px;padding:7px 8px 7px 9px;border-radius:13px;background:linear-gradient(170deg,rgba(255,255,255,.065),rgba(255,255,255,.02));border:1px solid rgba(245,196,81,.2);min-width:0;animation:mllGameIn .28s cubic-bezier(.2,1.2,.3,1) both;}',
     '@keyframes mllGameIn{0%{opacity:0;transform:translateY(8px) scale(.97);}100%{opacity:1;transform:none;}}',
@@ -387,8 +391,11 @@
     '.mll-btn.ghost{color:#dbe3f2!important;background:rgba(255,255,255,.055)!important;border:1px solid rgba(255,255,255,.11)!important;}',
     '.mll-btn[disabled]{opacity:.62;pointer-events:none;}',
     /* v4.12.44 · 🎟️ 로또 사러 가기 — 공식 동행복권 이동(과도한 베팅 유도 문구 없이 안내 뉘앙스) */
-    '.mll-buy{width:100%;height:38px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px;font-weight:850;letter-spacing:-.25px;text-decoration:none!important;color:#dbe3f2!important;background:rgba(255,255,255,.045)!important;border:1px solid rgba(255,255,255,.13)!important;box-sizing:border-box;}',
-    '.mll-buy small{font-size:10px;font-weight:700;color:#8e9bb0;}',
+    /* v4.12.83 · 🎟️ 로또 사러 가기 + 📍 가까운 판매점(네이버 지도 거리순) 2열 버튼 */
+    '.mll-buy-row{display:grid;grid-template-columns:1fr 1fr;gap:6px;}',
+    '.mll-buy{width:100%;min-width:0;min-height:40px;padding:4px 4px 5px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:12px;font-weight:850;letter-spacing:-.25px;line-height:1.25;text-align:center;white-space:nowrap;text-decoration:none!important;color:#dbe3f2!important;background:rgba(255,255,255,.045)!important;border:1px solid rgba(255,255,255,.13)!important;box-sizing:border-box;}',
+    '.mll-buy-t{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;}',
+    '.mll-buy small{display:block;font-size:9.5px;font-weight:700;color:#8e9bb0;line-height:1.2;letter-spacing:-.1px;}',
     '.mll-buy:active{transform:scale(.985);}',
 
     /* 숫자 선택 미니 시트 (고정수 · 제외수) */
@@ -460,13 +467,25 @@
   var modalBuilt = false;
   var ui = {
     open: false, busy: false, skip: false, closing: false, tab: 'draw',
-    sets: null, drawn: 0, count: 5, ts: 0, shareOpen: false, nsheet: false,
+    sets: null, drawn: 0, count: 5, ts: 0, shareOpen: false, nsheet: false, resCleared: false,
     ntab: 'fixed', draftFixed: [], draftExclude: [], lastFocus: null,
     look: { loaded: false, loading: false, data: null, error: null, round: null, tried: 0, statsErr: 0 }
   };
   var els = {};
   var shareData = null;   /* { canvas, blob, url, name, text } */
   var numSheetTimer = 0;
+  /* v4.12.83 · 📍 가까운 로또 판매점 — 네이버 지도 '거리순' 검색 직행 링크(순수 <a href> · window.open 금지)
+     · 모바일(Android/iOS): m.map.naver.com/search?query=로또판매점&siteSort=1 → '거리순' 정렬 체크된 목록(+ 내위치 버튼으로 GPS 기준)
+     · PC: map.naver.com/p/search/로또판매점 (모바일 UA로 map.naver.com/p/search 를 열면 appLink 페이지로 넘어가고, PC UA로 m.map.naver.com 은 500) */
+  function naverNearbyUrl() {
+    var enc = encodeURIComponent('로또판매점');
+    var ua = (typeof navigator !== 'undefined' && navigator.userAgent) || '';
+    var isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(ua);
+    return isMobile
+      ? ('https://m.map.naver.com/search?query=' + enc + '&siteSort=1')
+      : ('https://map.naver.com/p/search/' + enc);
+  }
+  var NAVER_NEARBY_URL = naverNearbyUrl();
 
   function ballHTML(n, extraCls) {
     return '<span class="mll-ball ' + colorKeyOf(n) + (extraCls ? ' ' + extraCls : '') + '"><i>' + pad2(n) + '</i></span>';
@@ -537,7 +556,7 @@
       +     '</div>'
       +     '<div class="mll-aura" id="mllAura" hidden></div>'
       +     '<div class="mll-res" id="mllRes" hidden>'
-      +       '<div class="mll-res-hd"><b id="mllResTitle">이번 회차 결과</b><span id="mllResSub"></span></div>'
+      +       '<div class="mll-res-hd"><b id="mllResTitle">이번 회차 결과</b><span id="mllResSub"></span><button type="button" class="mll-res-clr" id="mllResClear" aria-label="이번 회차 결과 초기화">↺ 초기화</button></div>'
       +       '<ul class="mll-games" id="mllGames"></ul>'
       +       '<div class="mll-res-acts">'
       +         '<button type="button" class="mll-btn ghost" id="mllCopy">📋 번호 복사</button>'
@@ -570,7 +589,10 @@
       +       '<button type="button" class="mll-btn aura" id="mllAuraBtn">✨ 기운 받기</button>'
       +     '</div>'
       +     '<button type="button" class="mll-btn primary" id="mllDraw">🎱 번호 추첨하기</button>'
-      +     '<a class="mll-buy" id="mllBuy" href="https://www.dhlottery.co.kr/" target="_blank" rel="noopener noreferrer" aria-label="공식 동행복권에서 로또 구매 안내 보기">🎟️ 로또 사러 가기 <small>공식 동행복권 ↗</small></a>'
+      +     '<div class="mll-buy-row">'
+      +       '<a class="mll-buy" id="mllBuy" href="https://www.dhlottery.co.kr/" target="_blank" rel="noopener noreferrer" aria-label="공식 동행복권에서 로또 구매 안내 보기"><span class="mll-buy-t">🎟️ 로또 사러 가기</span><small>동행복권 ↗</small></a>'
+      +       '<a class="mll-buy" id="mllBuyNear" href="' + NAVER_NEARBY_URL + '" target="_blank" rel="noopener noreferrer" aria-label="네이버 지도에서 가까운 로또 판매점 찾기"><span class="mll-buy-t">📍 가까운 판매점</span><small>네이버 지도 ↗</small></a>'
+      +     '</div>'
       +   '</div>'
       + '</footer>'
       + '<div class="mll-nsheet" id="mllNumSheet" hidden>'
@@ -618,7 +640,7 @@
       hostBtns: Array.prototype.slice.call(m.querySelectorAll('[data-mll-host]')),
       badge: $('#mllBadge', m), badgeT: $('#mllBadgeT', m), badgeS: $('#mllBadgeS', m),
       slam: $('#mllSlam', m), slamChip: $('#mllSlamChip', m), slamT: $('#mllSlamT', m), slamS: $('#mllSlamS', m), slamSparks: $('#mllSlamSparks', m),
-      res: $('#mllRes', m), resTitle: $('#mllResTitle', m), resSub: $('#mllResSub', m), games: $('#mllGames', m),
+      res: $('#mllRes', m), resTitle: $('#mllResTitle', m), resSub: $('#mllResSub', m), games: $('#mllGames', m), resClear: $('#mllResClear', m),
       copy: $('#mllCopy', m), shareOpen: $('#mllShareOpen', m), redraw: $('#mllRedraw', m),
       hist: $('#mllHist', m), histToggle: $('#mllHistToggle', m), histCnt: $('#mllHistCnt', m),
       histArrow: $('#mllHistArrow', m), histList: $('#mllHistList', m),
@@ -650,6 +672,7 @@
   function openModal() {
     buildModal();
     injectCSS();
+    try { var _bn = document.getElementById('mllBuyNear'); if (_bn) _bn.setAttribute('href', naverNearbyUrl()); } catch (_) {}
     state = loadState();
     if (ui.open) { syncAllUI(); return; }
     ui.open = true; ui.closing = false; ui.busy = false; ui.skip = false;
@@ -663,7 +686,7 @@
       els.modal.classList.add('on');
     });
     syncAllUI();
-    if (state.recent.length && !ui.sets) showRecentResult(0, true);
+    if (state.recent.length && !ui.sets && !ui.resCleared) showRecentResult(0, true);
     try { flushPendingLotto(); } catch (_) {}
     try { loadHitStats(); } catch (_) {}
     layoutCanvas();
@@ -748,6 +771,7 @@
       els.bonus.disabled = busy;
       els.numBtn.disabled = busy;
       if (els.auraBtn) els.auraBtn.disabled = busy;
+      if (els.resClear) els.resClear.disabled = busy;
     } catch (_) {}
     if (busy) {
       var total = ui.count || (ui.sets ? ui.sets.length : 1);
@@ -786,7 +810,7 @@
       + '</li>';
   }
   function showResult(sets, ts, animate) {
-    ui.sets = sets; ui.ts = ts || Date.now(); ui.count = sets.length;
+    ui.sets = sets; ui.ts = ts || Date.now(); ui.count = sets.length; ui.resCleared = false;
     els.res.hidden = false;
     els.resTitle.textContent = '이번 회차 결과';
     els.resSub.textContent = sets.length + '게임 · ' + kstShort(ui.ts) + (sets[0] && sets[0].bonus ? ' · 보너스 포함' : '');
@@ -797,8 +821,25 @@
     var rec = state.recent[idx];
     if (!rec) return;
     showResult(rec.games, rec.ts);
-    ui.sets = rec.games; ui.ts = rec.ts; ui.count = rec.games.length;
+    ui.sets = rec.games; ui.ts = rec.ts; ui.count = rec.games.length; ui.resCleared = false;
     if (!silent) { try { els.res.scrollIntoView({ block: 'nearest', behavior: reduceMotion() ? 'auto' : 'smooth' }); } catch (_) {} }
+  }
+  /* v4.12.83 · ↺ 초기화 — '이번 회차 결과'만 비운다(최근 기록 · 고정수/제외수 · 진행자 · 기운 배지 유지)
+     · 추첨 중(ui.busy)에는 무시 · 트레이 공은 유리 돔 안으로 복귀(clearTray) · 다시 열어도 비운 상태 유지(같은 세션) */
+  function clearCurrentResult() {
+    if (ui.busy) return;
+    if (!ui.sets && els.res.hidden) return;
+    ui.sets = null; ui.ts = 0; ui.count = 0; ui.drawn = 0;
+    ui.resCleared = true;
+    els.res.hidden = true;
+    els.games.innerHTML = '';
+    if (els.resSub) els.resSub.textContent = '';
+    try { els.res.classList.remove('pop'); } catch (_) {}
+    clearTray();
+    syncDrawBtn();
+    sndTick();
+    toast('↺ 이번 회차 결과를 비웠어요');
+    lunaSay('이번 회차 결과를 비웠어요. 새로 뽑아 볼까요?', 2600);
   }
 
   /* ── 최근 기록 ─────────────────────────────────────────────────── */
@@ -3478,7 +3519,7 @@
   }
   async function runDraw(sets) {
     var count = sets.length;
-    ui.busy = true; ui.skip = false; ui.sets = sets; ui.count = count; ui.drawn = 0;
+    ui.busy = true; ui.skip = false; ui.sets = sets; ui.count = count; ui.drawn = 0; ui.resCleared = false;
     ui.ts = Date.now();
     /* v4.12.49 · 기운 배지·게이지 초기화를 추첨 시작 → 추첨 완료 직후(finishDraw)로 이동 — 뽑는 도중에 게이지가 빠지지 않는다 */
     gaugeDrain = null;
@@ -4638,7 +4679,7 @@
     }
   }
   function resetState() {
-    state = freshState(); ui.sets = null; ui.ts = 0; ui.aura = null;
+    state = freshState(); ui.sets = null; ui.ts = 0; ui.aura = null; ui.resCleared = false;
     ui.look = { loaded: false, loading: false, data: null, error: null, round: null, ticket: null, storesOpen: false, stats: null, statsLoading: false };
     ui.statPick = null; histOpen = false;
     try { localStorage.removeItem(STORE_KEY); } catch (_) {}
@@ -4695,6 +4736,7 @@
     });
     els.auraBtn.addEventListener('click', fireAura);
     els.draw.addEventListener('click', function () { startDraw(); });
+    if (els.resClear) els.resClear.addEventListener('click', clearCurrentResult);
     els.copy.addEventListener('click', copyNumbers);
     els.shareOpen.addEventListener('click', openSharePanel);
     els.redraw.addEventListener('click', function () { if (!ui.busy) startDraw(); });
