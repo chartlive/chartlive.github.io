@@ -29417,7 +29417,7 @@ window.__ML_SVG = function (name, cls, size) {
             if (nHi > dMax) { over = (nHi - dMax) / spanY * G.ph; nHi = dMax; nLo = dMax - spanY; }
             else if (nLo < dMin) { over = (nLo - dMin) / spanY * G.ph; nLo = dMin; nHi = dMin + spanY; }
             if (lv) lv.y = { lo: nLo, hi: nHi };
-            if (!fsOpen && Math.abs(over) > 0.5) { try { window.scrollBy(0, -over); } catch (_) {} }
+            if (!fsOpen && Math.abs(over) > 0.5) { try { const sc = document.getElementById('main'); if (sc && sc.scrollHeight > sc.clientHeight + 4) sc.scrollBy(0, -over); else window.scrollBy(0, -over); } catch (_) {} }   /* v4.12.80e · 실제 스크롤 컨테이너는 #main(내부 스크롤) */
             try { root.dataset.chain = String(Math.round(over)); } catch (_) {}
           }
           if (hov) { hov = null; if (hovEl) hovEl.hidden = true; }
