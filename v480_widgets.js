@@ -1923,8 +1923,8 @@ window.__ML_SVG = function (name, cls, size) {
       : ((ctxUsd && ctxUsd.btc && isNum(num(ctxUsd.btc.p)))
         ? { p: num(ctxUsd.btc.p), pc: num(ctxUsd.btc.pc), src: 'Coinbase BTC/USD', ts: 0 }
         : null);
-    if (!us) {
-      /* 앱 OKX 스팟이 아직 안 왔을 때 — 홈 BTC 카드와 같은 OKX BTC/USDT 를 직접 한 번 받아 온다 */
+    if (!us && !(typeof SOURCE_FLAGS !== 'undefined' && SOURCE_FLAGS && SOURCE_FLAGS.okx === false)) {
+      /* 앱 OKX 스팟이 아직 안 왔을 때 — 홈 BTC 카드와 같은 OKX BTC/USDT 를 직접 한 번 받아 온다 (v4.12.90 · okx 킬스위치 OFF 면 건너뜀) */
       try {
         const j = await jget('https://www.okx.com/api/v5/market/ticker?instId=BTC-USDT', 7000);
         const x = j && j.data && j.data[0];

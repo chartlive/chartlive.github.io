@@ -1912,7 +1912,8 @@ async function loadCoins() {
   // 달러 시세 (김치프리미엄·USD 병기)
   if (Date.now() > coinState.usdUntil) {
     coinState.usdUntil = Date.now() + 20000;
-    const jobs = Object.entries(COIN_USD).map(async ([id, sym]) => {
+    /* v4.12.90 · hlc(Hyperliquid core perp)가 OKX.spot 자리를 채우면 그 달러 값이 1순위 — 비어 있는 코인만 Coinbase 보조 호출 */
+    const jobs = Object.entries(COIN_USD).filter(([id, sym]) => !(OKX.spot[sym.replace(/-USD$/, '')] && OKX.spot[sym.replace(/-USD$/, '')].last > 0)).map(async ([id, sym]) => {
       const j = await getJSON(`https://api.exchange.coinbase.com/products/${sym}/stats`, 6000);
       const p = num(j?.last), o = num(j?.open);
       state.usd[id] = { p, c: isNum(o) ? p - o : NaN, pc: isNum(o) && o ? (p / o - 1) * 100 : NaN };
