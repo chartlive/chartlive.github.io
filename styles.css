@@ -4898,3 +4898,57 @@ details.nallacc > summary.nallsum:focus-visible{ outline:2px solid var(--accent)
 .news-acts{ gap:4px; }
 .news-acts .news-kotog, .news-acts .news-refresh{ padding:5px 8px; font-size:11px; white-space:nowrap; }
 @media (max-width:370px){ .news-head .news-title{ font-size:13px; } .news-acts .news-kotog, .news-acts .news-refresh{ padding:5px 6px; font-size:10.5px; } }
+
+/* ═══════════════════════════════════════════════════════════════════
+   v4.12.86 · 뉴스 4칸 translateX 슬라이드 + 탭 알약 인디케이터 ·
+   브리핑 시세 기준 배지 · 이미지 공유 버튼 네이비+골드 · 헤더 프로필 아바타 · 드로어 프로필 카드
+   ═══════════════════════════════════════════════════════════════════ */
+.nseg-tabs{ position:relative; }
+.nseg-tabs button{ position:relative; z-index:1; transition:color .12s ease; }
+.nseg-tabs button.on{ background:transparent!important; box-shadow:none!important; color:#0b1120!important; }
+.nseg-ul{ position:absolute; left:0; top:3px; bottom:3px; z-index:0; border-radius:999px; background:linear-gradient(135deg,#f4c95d,#d9a738); box-shadow:0 3px 10px rgba(244,201,93,.28); transition:transform .22s cubic-bezier(.22,1,.36,1),width .22s cubic-bezier(.22,1,.36,1); will-change:transform,width; pointer-events:none; }
+.nseg-view{ overflow:hidden; border-radius:18px; touch-action:pan-y; }
+.nseg-track{ display:flex; width:100%; will-change:transform; }
+.nseg-track > .nseg-pane{ flex:0 0 100%; width:100%; min-width:0; box-sizing:border-box; }
+.nbrf-q .nbrf-qb{ margin-left:0; padding:1px 5px; border-radius:5px; background:rgba(255,255,255,.05); border:1px solid rgba(212,175,95,.18); color:#9aa8c0; font-size:9px; font-weight:750; }
+.nbrf-q .nbrf-qb.live{ color:#7fe3c0; border-color:rgba(52,211,153,.3); background:rgba(16,185,129,.1); }
+.nbrf-q .nbrf-qsep{ color:#3a475c; font-weight:800; }
+:root[data-theme="light"] .nbrf-q .nbrf-qb{ color:#5b6779; background:#f4f6fa; border-color:#dfe5ee; }
+:root[data-theme="light"] .nbrf-q .nbrf-qb.live{ color:#047857; background:#e9f9f2; border-color:#bce8d8; }
+/* 캡처 공유 모달 — 브리핑 텍스트 복사 1줄 nowrap · 이미지 공유 버튼 네이비+골드 톤 */
+.cap-row .ghost{ min-width:0; white-space:nowrap; padding:0 6px; font-size:12.5px; letter-spacing:-.3px; }
+#capBriefCopy{ white-space:nowrap!important; padding:0 6px!important; font-size:12px!important; letter-spacing:-.3px; }
+.cap-acts .primary{ background:linear-gradient(135deg,#ffe7b0,#f5c451 55%,#e0a62e); color:#1a1206; border:1px solid rgba(255,231,176,.7); box-shadow:0 6px 16px rgba(232,180,62,.22); }
+/* 우상단 프로필 아바타 + ≡ 배지 */
+.menu-btn-av{ position:relative; padding:0!important; overflow:visible; }
+.menu-av{ display:grid; place-items:center; width:30px; height:30px; border-radius:50%; overflow:hidden; line-height:0; }
+.menu-av svg{ display:block; width:30px; height:30px; }
+.menu-av-badge{ position:absolute; right:-1px; bottom:-1px; width:14px; height:14px; border-radius:50%; background:linear-gradient(135deg,#ffe7b0,#e0a62e); color:#1a1206; font-style:normal; font-size:9px; font-weight:900; line-height:14px; text-align:center; box-shadow:0 0 0 1.5px var(--bg-elev,#0d121b); }
+@media (min-width:520px){ .menu-av, .menu-av svg{ width:32px; height:32px; } }
+/* 드로어 맨 위 프로필 카드 */
+.mlprof{ margin:6px 0 2px; padding:10px; border-radius:14px; background:linear-gradient(165deg,rgba(232,180,62,.14),rgba(232,180,62,.03) 55%,transparent),var(--card); border:1px solid rgba(232,180,62,.34); }
+.mlprof-top{ display:flex; align-items:center; gap:10px; min-width:0; }
+.mlprof-av{ flex:0 0 auto; width:66px; height:66px; border-radius:50%; display:grid; place-items:center; cursor:pointer; }
+.mlprof-av svg{ display:block; }
+.mlprof-info{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:3px; }
+.mlprof-nickrow{ display:flex; align-items:center; gap:3px; min-width:0; }
+.mlprof-nick{ font-size:15px; font-weight:850; color:var(--tx); letter-spacing:-.3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
+.mlprof-ic{ flex:0 0 auto; width:26px; height:26px; border-radius:8px; background:rgba(255,255,255,.06); border:1px solid var(--line-2); font-size:12px; line-height:1; }
+.mlprof-edit{ display:flex; gap:4px; align-items:center; }
+.mlprof-edit[hidden]{ display:none!important; }
+.mlprof-edit input{ flex:1 1 auto; min-width:0; height:30px; padding:0 8px; border-radius:8px; border:1px solid rgba(232,180,62,.45); background:rgba(8,12,24,.55); color:var(--tx); font-size:12px; font-weight:750; font-family:inherit; }
+.mlprof-save{ flex:0 0 auto; height:30px; padding:0 9px; border-radius:8px; font-size:11px; font-weight:850; color:#1a1206; background:linear-gradient(135deg,#ffe7b0,#e0a62e); }
+.mlprof-cancel{ flex:0 0 auto; height:30px; padding:0 8px; border-radius:8px; font-size:11px; font-weight:750; color:var(--tx-2); background:var(--card-2); border:1px solid var(--line-2); }
+.mlprof-title{ display:inline-flex; align-items:center; gap:4px; align-self:flex-start; max-width:100%; padding:3px 8px; border-radius:999px; font-size:10.5px; font-weight:800; color:#ffe7b0; background:rgba(232,180,62,.13); border:1px solid rgba(232,180,62,.34); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.mlprof-cody{ margin-top:8px; width:100%; height:34px; border-radius:10px; font-size:12px; font-weight:850; color:#ffe7b0; background:rgba(232,180,62,.10); border:1px solid rgba(232,180,62,.45); }
+.mlprof-cody:active{ transform:scale(.98); }
+:root[data-theme="light"] .mlprof-title{ color:#8a5a00; background:#fff6df; border-color:#e3c97a; }
+:root[data-theme="light"] .mlprof-cody{ color:#8a5a00; }
+:root[data-theme="light"] .mlprof-edit input{ background:#fff; }
+:root[data-theme="light"] .mlprof-ic{ background:#fff; }
+/* 청산 히트맵 툴바 — 좁은 화면에서 ↺ 초기화·뷰 상태 줄 정렬 (v4.12.86) */
+@media (max-width:560px){
+  .w480-liq-maptop{ align-items:center; row-gap:5px; }
+  .w480-liq-maptop .w480-liq-zoomval{ order:5; flex:1 1 60%; margin-left:0; text-align:left; align-self:center; line-height:30px; }
+  .w480-liq-maptop .w480-liq-rst{ order:6; }
+}

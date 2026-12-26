@@ -6931,7 +6931,7 @@ window.__ML_SVG = function (name, cls, size) {
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.12.81';
+  const NOTICE_LATEST = '4.12.86';
   const NOTICE_LS = 'ml.noticeReadVer';
   /* v4.12.23 · 📢 공지사항 대정비(사용자 요청) — 사소한 수정·개발 용어는 다 빼고,
      일반 이용자가 체감하는 굵직한 소식 5건만 짧고 쉽게 4개국어 [한국어, English, 中文, 日本語] */
@@ -7123,27 +7123,157 @@ window.__ML_SVG = function (name, cls, size) {
     }
     return out;
   }
+  /* v4.12.86 · 📢 공지사항 — 날짜별 1행 묶음 아코디언 (기본 접힘 · 펼치면 그날 핵심 3~5줄 · 개발 용어 0)
+     기존 버전별(v4.12.84, 83…) 나열을 날짜(2026.12.26 · 12.25 · 12.24…)로 통합 */
+  const NOTICE_DAYS = [
+    { date: '2026.12.26',
+      title: ['로또 1~3등 당첨 공지 · 전체메뉴 분리 · 차트·뉴스 개선', 'Lotto 1st–3rd place notices · new full menu · better charts & news', '乐透1~3等奖公告 · 菜单分离 · 图表与新闻改进', 'ロト1〜3等当せん通知・メニュー分離・チャートとニュース改善'],
+      bullets: [
+        ['로또 1~3등 당첨 번호를 앱에서 바로 확인하고, 다음 회차는 공지로 알려드려요',
+         '오른쪽 위 동그란 프로필을 누르면 전체메뉴가 열리고, 닉네임·캐릭터 꾸미기를 한곳에서 바꿔요',
+         '모의투자 차트는 손가락으로 좌우로 밀어 과거 시세를 보고, 꾹 누르면 그 가격으로 지정가 주문이 돼요',
+         '뉴스 4칸과 띠별 운세를 좌우로 밀어 넘기고, 띠별 운세·브리핑은 이미지로 바로 공유해요',
+         '차트에서 360분·480분 봉까지 더 길게 볼 수 있어요'],
+        ['Check 1st–3rd place lotto numbers right in the app; the next draw is announced as a notice',
+         'Tap the round profile at top right to open the full menu and change your nickname and character look in one place',
+         'Drag the paper-trading chart left or right to see past prices, and press and hold to place a limit order at that price',
+         'Swipe the four news tabs and the zodiac fortune, and share the briefing or fortune as an image',
+         'Charts now go up to 360-minute and 480-minute bars'],
+        ['可在应用内直接查看乐透1~3等奖中奖号码，下一期也会通过公告通知',
+         '点右上角的圆形头像打开完整菜单，昵称和角色装扮可在同一处更改',
+         '模拟投资图表可用手指左右拖动查看历史行情，长按即可按该价格挂限价单',
+         '新闻四栏与生肖运势可左右滑动切换，生肖运势与简报可直接以图片分享',
+         '图表还可查看360分钟、480分钟K线'],
+        ['ロト1〜3等の当せん番号をアプリでそのまま確認でき、次回はお知らせでお伝えします',
+         '右上の丸いプロフィールを押すと全体メニューが開き、ニックネームとキャラの着せ替えを一か所で変えられます',
+         '模擬投資チャートは左右にドラッグして過去の値動きを見られ、長押しでその価格の指値注文になります',
+         'ニュース4枠と干支の運勢は左右にスワイプ、お知らせと運勢は画像でそのまま共有できます',
+         'チャートは360分足・480分足まで長く見られます'] ] },
+    { date: '2026.12.25',
+      title: ['뉴스 캡처·공유 카드 개편 · 24시간 해외가·시장 표시 정리', 'New news capture & share cards · 24H global prices & market labels', '新闻截图与分享卡改版 · 24小时海外行情与市场标注整理', 'ニュースキャプチャ・共有カード刷新・24時間海外価格と表示整理'],
+      bullets: [
+        ['뉴스 캡처가 신문 브리핑처럼 한 장으로 정리되고, 종목 AI 분석 공유 카드가 더 풍성해졌어요',
+         '24시간 해외가를 2열 슬림 카드로 바꾸고, 공유 카드 색을 네이비+골드로 통일했어요',
+         '휴장일·마감일 표시와 기준 시각을 더 정확하게 고쳤어요',
+         '스크롤할 때 화면이 좁아지던 문제를 고치고, 장이 열리면 예약 주문이 자동으로 체결돼요'],
+        ['News capture is now one newspaper-style briefing card, and the stock AI share card is richer',
+         '24H global prices became a slim two-column card, and share cards share one navy + gold look',
+         'Holiday and close dates and basis times are more accurate',
+         'Fixed the screen shrinking on scroll; reserved orders now fill when the market opens'],
+        ['新闻截图改为一张报纸简报式卡片，个股AI分析分享卡也更丰富',
+         '24小时海外行情改为双列紧凑卡片，分享卡统一为藏青+金色',
+         '休市日与收盘日标注、基准时间更准确',
+         '修复滚动时画面变窄的问题，开市后预约订单会自动成交'],
+        ['ニュースキャプチャが新聞ブリーフィング風の1枚に、銘柄AI分析の共有カードも充実しました',
+         '24時間海外価格は2列のスリムカードに、共有カードの色はネイビー＋ゴールドに統一',
+         '休場日・取引終了日の表示と基準時刻をより正確にしました',
+         'スクロールで画面が狭くなる問題を修正し、寄り付きで予約注文が自動約定します'] ] },
+    { date: '2026.12.24',
+      title: ['종목 상세 4탭 · 2초 실시간 시세 · 트레이딩룸 루나', 'Stock detail 4 tabs · 2-second live quotes · Luna in the trading room', '个股详情4标签 · 2秒实时行情 · 交易室Luna', '銘柄詳細4タブ・2秒リアルタイム相場・トレーディングルームのルナ'],
+      bullets: [
+        ['종목 상세에 차트·AI 분석·수급·재무 4탭과 핵심 요약 카드를 넣었어요',
+         '시세가 2초마다 실시간으로 갱신되고, 가격이 바뀌면 살짝 반짝여요',
+         '트레이딩룸의 루나가 방 안에서 생활하고 360도로 회전해요',
+         '시황 리포트, 스트레스 풀기, 오늘의 투자 운세를 다듬었어요'],
+        ['Stock detail now has four tabs (chart · AI analysis · flows · financials) and a key summary card',
+         'Quotes refresh live every 2 seconds and flash briefly when the price changes',
+         'Luna lives inside the trading room and turns a full 360 degrees',
+         'Polished the market report, stress games and today\'s investor fortune'],
+        ['个股详情新增图表·AI分析·资金流向·财务4个标签和核心摘要卡',
+         '行情每2秒实时刷新，价格变动时会轻微闪动',
+         '交易室的Luna会在房间里生活并360度旋转',
+         '精简打磨了行情报告、解压小游戏和今日投资运势'],
+        ['銘柄詳細にチャート・AI分析・需給・財務の4タブと要点カードを追加しました',
+         '相場は2秒ごとにリアルタイム更新され、価格が変わると軽く光ります',
+         'トレーディングルームのルナが部屋で暮らし、360度回転します',
+         '相場レポート・ストレス発散・今日の投資運勢を整えました'] ] },
+    { date: '2026.12.23',
+      title: ['모의투자·공매도·수급·테마 기능 확장', 'Expanded paper trading, short selling, flows and themes', '模拟投资·做空·资金流向·主题功能扩展', '模擬投資・空売り・需給・テーマ機能を拡充'],
+      bullets: [
+        ['통합 모의투자에서 국내·미국 주식과 코인을 1억 가상머니로 연습할 수 있어요',
+         '공매도 상위, 투자자별 수급 상위, 인기 테마 264개를 볼 수 있어요',
+         '홈 화면을 폰 1열·폴드 2열·PC 3열로 깔끔하게 정리했어요',
+         '전역 닉네임과 섹터별 관련주 모아보기를 추가했어요'],
+        ['Practice Korean and US stocks and coins in paper trading with 100 million in virtual cash',
+         'See short-selling rankings, investor flows and 264 trending themes',
+         'Home is tidied into one column on phones, two on foldables and three on PC',
+         'Added a global nickname and sector stock lists'],
+        ['综合模拟投资可用1亿虚拟资金练习韩股、美股和加密货币',
+         '可查看做空排行、各类投资者资金流向及264个人气主题',
+         '首页按手机1列、折叠屏2列、电脑3列整齐排布',
+         '新增全局昵称和各板块相关股票汇总'],
+        ['統合模擬投資で国内・米国株と暗号資産を1億の仮想資金で練習できます',
+         '空売り上位、投資家別需給上位、人気テーマ264件を見られます',
+         'ホームはスマホ1列・フォルダブル2列・PC3列に整えました',
+         '共通ニックネームとセクター別関連銘柄まとめを追加しました'] ] },
+    { date: '2026.12.22',
+      title: ['로또 번호 뽑기 · 투자 명언 · 섹터 강도', 'Lotto picker · investing quotes · sector strength', '乐透选号 · 投资名言 · 板块强度', 'ロト番号抽選・投資名言・セクター強度'],
+      bullets: [
+        ['로또 번호 뽑기와 오늘의 투자 명언을 새로 만들었어요',
+         '국내·미국 상위 종목과 섹터별 강도, 세부 히트맵을 한눈에 볼 수 있어요',
+         'AI 증시비서가 최신 뉴스를 찾아 대신 물어봐 줘요',
+         '전국 날씨와 주식 용어 정리를 넣었어요'],
+        ['Added a lotto number picker and today\'s investing quote',
+         'See top Korean and US stocks, sector strength and detailed heatmaps at a glance',
+         'The AI market assistant finds the latest news and answers for you',
+         'Added nationwide weather and a stock glossary'],
+        ['新增乐透选号与今日投资名言',
+         '一眼查看韩美热门个股、板块强度和细分热力图',
+         'AI股市助理会查找最新新闻并代为问答',
+         '加入全国天气与股票术语整理'],
+        ['ロト番号抽選と今日の投資名言を新しく追加しました',
+         '国内・米国の上位銘柄、セクター強度、詳細ヒートマップを一目で確認できます',
+         'AI市場アシスタントが最新ニュースを探して代わりに答えます',
+         '全国の天気と株式用語のまとめを入れました'] ] },
+    { date: '2026.12.21',
+      title: ['24시간 해외가 · AI 증시비서 루나·레오', '24H global prices · AI assistants Luna & Leo', '24小时海外行情 · AI股市助理Luna与Leo', '24時間海外価格・AIアシスタントのルナとレオ'],
+      bullets: [
+        ['국내 주식 거래대금을 KRX·NXT 합산으로 더 정확하게 보여 줘요',
+         '휴일에도 움직이는 해외 시세를 24시간 볼 수 있어요',
+         'AI 증시비서 루나와 레오, AI 종목 분석을 만나 보세요'],
+        ['Korean stock turnover now adds KRX and NXT together for accuracy',
+         'Watch overseas prices that keep moving on holidays, 24 hours a day',
+         'Meet the AI market assistants Luna and Leo and AI stock analysis'],
+        ['国内股票成交额按KRX与NXT合计显示，更加准确',
+         '节假日也在波动的海外行情可以24小时查看',
+         '欢迎体验AI股市助理Luna与Leo以及AI个股分析'],
+        ['国内株の売買代金をKRXとNXTの合算でより正確に表示します',
+         '休日も動く海外相場を24時間見られます',
+         'AI市場アシスタントのルナ・レオとAI銘柄分析をお試しください'] ] },
+    { date: '2026.12.20',
+      title: ['marketlive.kr 정식 오픈', 'marketlive.kr is now live', 'marketlive.kr 正式上线', 'marketlive.kr 正式オープン'],
+      bullets: [
+        ['마켓라이브가 marketlive.kr 로 정식 문을 열었어요',
+         '실시간 국내·미국 지수, 환율, 코인, 뉴스를 한 화면에 담았어요',
+         '설치 없이 브라우저와 홈 화면 추가로 쓰고, 모두 무료예요'],
+        ['MarketLive officially opened at marketlive.kr',
+         'Korean and US indices, FX, coins and news live on one screen in real time',
+         'Use it in a browser or add it to your home screen, free and no install'],
+        ['市场直播在marketlive.kr正式上线',
+         '实时韩美指数、汇率、加密货币与新闻汇聚一屏',
+         '无需安装，用浏览器或添加到主屏幕即可使用，全部免费'],
+        ['マーケットライブが marketlive.kr で正式オープンしました',
+         'リアルタイムの国内・米国指数、為替、暗号資産、ニュースを1画面にまとめました',
+         'インストール不要でブラウザやホーム画面追加から、すべて無料です'] ] }
+  ];
   function noticeHtml() {
     const li = LI();
-    const rows = NOTICES.map((n, i) => {
-      const ttl = (n.s && (n.s[li] || n.s[0])) || (n.t && (n.t[li] || n.t[0])) || n.ver || '';
-      /* v4.12.70 · 🐞 패치노트 모달이 안 열리던 버그 — it 없는 항목에서 .map 이 예외를 던져 모달이 통째로 실패했다 */
-      const bl = noticeBullets(n, li);
-      const top = '<div class="w480-nt-top"><b class="w480-nt-ver">' + esc(n.ver) + '</b>' +
-        (i === 0 ? '<span class="w480-nt-new">' + esc(T('noticeNew')) + '</span>' : '') +
-        '<span class="w480-nt-date">' + esc(n.date) + '</span></div>';
-      const body = bl.length
-        ? '<details class="w480-nt-card w480-nt-acc">' +
-            '<summary class="w480-nt-sum">' + top +
-              '<h3 class="w480-nt-ttl">' + esc(ttl) + '<i class="w480-nt-ar" aria-hidden="true">▾</i></h3>' +
-            '</summary>' +
-            '<ul class="w480-nt-list">' + bl.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>' +
-          '</details>'
-        : '<div class="w480-nt-card">' + top + '<h3 class="w480-nt-ttl">' + esc(ttl) + '</h3></div>';
-      return '<section class="w480-nt-item' + (i === 0 ? ' is-new' : '') + '">' +
-        '<i class="w480-nt-dot" aria-hidden="true"></i>' + body + '</section>';
+    const rows = NOTICE_DAYS.map((d, i) => {
+      const ttl = (d.title && (d.title[li] || d.title[0])) || '';
+      const bl = (d.bullets && (d.bullets[li] || d.bullets[0])) || [];
+      const top = '<div class="w480-nt-top"><b class="w480-nt-ver w480-nday-d">' + esc(d.date) + '</b>' +
+        (i === 0 ? '<span class="w480-nt-new">' + esc(T('noticeNew')) + '</span>' : '') + '</div>';
+      return '<section class="w480-nt-item w480-nday' + (i === 0 ? ' is-new' : '') + '">' +
+        '<i class="w480-nt-dot" aria-hidden="true"></i>' +
+        '<details class="w480-nt-card w480-nt-acc">' +
+          '<summary class="w480-nt-sum">' + top +
+            '<h3 class="w480-nt-ttl">' + esc(ttl) + '<i class="w480-nt-ar" aria-hidden="true">▾</i></h3>' +
+          '</summary>' +
+          '<ul class="w480-nt-list">' + bl.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>' +
+        '</details>' +
+      '</section>';
     }).join('');
-    return '<div class="w480-nt">' + rows + '</div>';
+    return '<div class="w480-nt w480-nt-days">' + rows + '</div>';
   }
   function openNoticeModal() {
     let m = null;
@@ -14162,6 +14292,7 @@ window.__ML_SVG = function (name, cls, size) {
     if (patch && patch.pet !== undefined) s.pet = petNorm(patch.pet);
     avSaveStyle();
     try { if (window.__ML_SPACES && window.__ML_SPACES.applyStyle) window.__ML_SPACES.applyStyle(s); } catch (_) {}
+    try { if (typeof avNotify === 'function') avNotify(); } catch (_) {}
     return s;
   }
   function avRandNpcStyle(seed) {
@@ -27103,7 +27234,7 @@ window.__ML_SVG = function (name, cls, size) {
         <span class="w480-badge">FREE</span>
       </div>
       <form class="w480-sj-form" novalidate>
-        <label class="w480-sj-lab w480-sj-birth"><span>${esc(T('sjBirth'))}</span><input type="date" name="date" min="1920-01-01" max="${esc(maxYmd)}"></label>
+        <label class="w480-sj-lab w480-sj-birth"><span>${esc(T('sjBirth'))}</span><input type="text" name="date" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="YYYY-MM-DD (예: 1990-05-15)" aria-label="${esc(T('sjBirth'))} YYYY-MM-DD"></label>
         <label class="w480-sj-lab"><span>${esc(T('sjTime'))}</span><select name="hour"><option value="-1">${esc(T('sjUnknown'))}</option>${hourOpts}</select></label>
         <div class="w480-sj-lab"><span>${esc(T('sjSex'))}</span><div class="w480-sj-sex" role="group" aria-label="${esc(T('sjSex'))}"><button type="button" data-sex="M">${esc(T('sjMale'))}</button><button type="button" data-sex="F">${esc(T('sjFemale'))}</button></div></div>
         <div class="w480-sj-btns">
@@ -27115,6 +27246,14 @@ window.__ML_SVG = function (name, cls, size) {
       <p class="w480-note w480-sj-note">${esc(T('sjNote'))}</p>`;
     const form = root.querySelector('form');
     const dateEl = form.querySelector('input[name="date"]');
+    /* v4.12.86 · 영문 로케일(mm/dd/yyyy) 문제 제거 — 숫자만 쳐도 YYYY-MM-DD 로 자동 정리 */
+    dateEl.addEventListener('input', function () {
+      var d = String(dateEl.value || '').replace(/[^0-9]/g, '').slice(0, 8);
+      var out = d;
+      if (d.length > 4) out = d.slice(0, 4) + '-' + d.slice(4, Math.min(6, d.length));
+      if (d.length > 6) out += '-' + d.slice(6);
+      if (dateEl.value !== out) dateEl.value = out;
+    });
     const hourEl = form.querySelector('select[name="hour"]');
     const sexBtns = Array.prototype.slice.call(form.querySelectorAll('[data-sex]'));
     const outEl = root.querySelector('.w480-sj-out');
@@ -27258,7 +27397,7 @@ window.__ML_SVG = function (name, cls, size) {
           <span class="w480-mg-go" aria-hidden="true">›</span>
         </button>
         <button type="button" class="w480-mg-item" id="mgFortuneBtn" data-mg="fortune">
-          <span class="w480-mg-ic" aria-hidden="true">🔮</span>
+          <span class="w480-mg-ic" aria-hidden="true">🐉</span>
           <span class="w480-mg-tx"><b>${esc(T('mgFortuneTtl'))}</b><small>${esc(T('mgFortuneSub'))}</small></span>
           <span class="w480-mg-go" aria-hidden="true">›</span>
         </button>
@@ -31236,6 +31375,103 @@ window.__ML_SVG = function (name, cls, size) {
     b.addEventListener('click', (e) => { e.preventDefault(); openGlossary(); });
   }
 
+  /* ══════════════════════════════════════════════════════════════════
+     v4.12.86 · 🎨 프로필 아바타(2D 미니 SVG) + 캐릭터 꾸미기 단독 모달
+     ─ 3D 라운지 아바타 코디(localStorage ml.v480.avatarStyle)와 1:1 실시간 동기화
+     ─ 우상단 동그라미(30px) · 드로어 프로필 카드(64px) · 꾸미기 미리보기(104px) 공용
+     ══════════════════════════════════════════════════════════════════ */
+  function avNotify() {
+    try { window.dispatchEvent(new CustomEvent('ml:avatar-changed', { detail: { style: avLoadStyle() } })); } catch (_) {}
+  }
+  function avHex(n) { return '#' + ('000000' + Number(n).toString(16)).slice(-6); }
+  function avatarSvg(size) {
+    const st = avLoadStyle();
+    const of = AV_OUTFITS[st.outfit] || AV_OUTFITS[0];
+    const hr = AV_HAIRS[st.hair] || AV_HAIRS[0];
+    let female = false; try { female = spSex() === 'female'; } catch (_) {}
+    const acc = avInt(st.acc, 0, AV_ACCS.length - 1);
+    const pet = petNorm(st.pet);
+    const id = 'avg' + Math.random().toString(36).slice(2, 8);
+    const hair = avHex(hr.c), hairHi = avHex(hr.hi);
+    const outfit = avHex(female ? of.female[0] : of.male[0]);
+    const outfitD = avHex(female ? of.female[1] : of.male[1]);
+    const accent = avHex(of.accent);
+    let accSvg = '';
+    if (acc === 0) accSvg = '<path d="M9.4 19.2a10.6 10.6 0 0121.2 0" fill="none" stroke="#1f2937" stroke-width="2.2" stroke-linecap="round"/><rect x="6.4" y="17.8" width="4.8" height="8.2" rx="2.2" fill="#27303f"/><rect x="28.8" y="17.8" width="4.8" height="8.2" rx="2.2" fill="#27303f"/><rect x="7.6" y="19.8" width="2.4" height="4.2" rx="1.2" fill="#e9c169"/>';
+    else if (acc === 1) accSvg = '<circle cx="15.4" cy="19.7" r="3.3" fill="rgba(255,255,255,.14)" stroke="#e6edf8" stroke-width="1.1"/><circle cx="24.6" cy="19.7" r="3.3" fill="rgba(255,255,255,.14)" stroke="#e6edf8" stroke-width="1.1"/><path d="M18.7 19.7h2.6M12.1 19.4L8.4 18.6M27.9 19.4l3.7-.8" stroke="#e6edf8" stroke-width="1.1" fill="none" stroke-linecap="round"/>';
+    else if (acc === 2) accSvg = '<rect x="11.2" y="17.6" width="7.4" height="5.2" rx="2.1" fill="#0b0f18"/><rect x="21.4" y="17.6" width="7.4" height="5.2" rx="2.1" fill="#0b0f18"/><path d="M18.6 19.3h2.8M11.2 19.2L8.8 18.5M28.8 19.2l2.4-.7" stroke="#0b0f18" stroke-width="1.7" stroke-linecap="round"/>';
+    else if (acc === 3) accSvg = '<path d="M11.6 11.2l2.2 4.6 3.2-5 3 5 3-5 3.2 5 2.2-4.6V9.6H11.6z" fill="#f5c451" stroke="#b98415" stroke-width=".7" stroke-linejoin="round"/><circle cx="20" cy="9.8" r="1" fill="#e5484d"/>';
+    else if (acc === 5) accSvg = '<rect x="11.2" y="17.6" width="7.4" height="5.2" rx="2.1" fill="#e8b43e" stroke="#ffe7b0" stroke-width=".6"/><rect x="21.4" y="17.6" width="7.4" height="5.2" rx="2.1" fill="#e8b43e" stroke="#ffe7b0" stroke-width=".6"/><path d="M18.6 19.3h2.8M11.2 19.2L8.8 18.5M28.8 19.2l2.4-.7" stroke="#e8b43e" stroke-width="1.7" stroke-linecap="round"/>';
+    const petSvg = (pet && pet !== 'none')
+      ? '<g><circle cx="32.6" cy="32.6" r="6.4" fill="#101a33" stroke="rgba(232,180,62,.75)" stroke-width="1"/><text x="32.6" y="33.3" text-anchor="middle" dominant-baseline="central" font-size="7.2">' + (PET_EMOJI[pet] || '') + '</text></g>' : '';
+    return '<svg class="mlav-svg" xmlns="http://www.w3.org/2000/svg" width="' + size + '" height="' + size + '" viewBox="0 0 40 40" aria-hidden="true" focusable="false">'
+      + '<defs><clipPath id="' + id + '"><circle cx="20" cy="20" r="20"/></clipPath>'
+      + '<radialGradient id="' + id + 'g" cx="30%" cy="22%" r="88%"><stop offset="0" stop-color="#263a63"/><stop offset="1" stop-color="#0e1729"/></radialGradient></defs>'
+      + '<g clip-path="url(#' + id + ')">'
+      + '<rect width="40" height="40" fill="url(#' + id + 'g)"/>'
+      + '<path d="M4.4 40c.8-7.2 6.6-11 15.6-11s14.8 3.8 15.6 11z" fill="' + outfit + '"/>'
+      + '<path d="M20 29.2l-3.4 10.8h6.8z" fill="' + outfitD + '" opacity=".78"/>'
+      + '<path d="M17 29.4l3 3.3 3-3.3" fill="none" stroke="' + accent + '" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>'
+      + '<rect x="17.2" y="24.2" width="5.6" height="5.2" rx="2.4" fill="#eec3a0"/>'
+      + '<ellipse cx="20" cy="18.7" rx="9.4" ry="10" fill="#f7d8bd"/>'
+      + '<circle cx="10.7" cy="19.7" r="1.7" fill="#f2cdae"/><circle cx="29.3" cy="19.7" r="1.7" fill="#f2cdae"/>'
+      + '<path d="M10.4 17.8c-.4-6.8 3.6-11.2 9.6-11.2s10 4.4 9.6 11.2c-.5-3.2-1.8-5-3.4-6-1.6 1.5-4 2.2-6.2 2.2s-4.6-.7-6.2-2.2c-1.6 1-2.9 2.8-3.4 6z" fill="' + hair + '"/>'
+      + '<path d="M12.4 12.6c1.8-3 4.4-4.4 7.6-4.4s5.8 1.4 7.6 4.4c-2.2-1.5-4.8-2.2-7.6-2.2s-5.4.7-7.6 2.2z" fill="' + hairHi + '" opacity=".75"/>'
+      + '<path d="M14.2 15.8q1.9-1 3.8 0M22 15.8q1.9-1 3.8 0" stroke="' + hair + '" stroke-width="1" fill="none" stroke-linecap="round"/>'
+      + '<ellipse cx="16.4" cy="19.2" rx="1.55" ry="1.8" fill="#1b2233"/><ellipse cx="23.6" cy="19.2" rx="1.55" ry="1.8" fill="#1b2233"/>'
+      + '<circle cx="16.9" cy="18.6" r=".52" fill="#fff"/><circle cx="24.1" cy="18.6" r=".52" fill="#fff"/>'
+      + '<ellipse cx="13.6" cy="22.8" rx="1.7" ry="1" fill="#ff9aa6" opacity=".42"/><ellipse cx="26.4" cy="22.8" rx="1.7" ry="1" fill="#ff9aa6" opacity=".42"/>'
+      + '<path d="M18.4 24.3q1.6 1.3 3.2 0" stroke="#b56b64" stroke-width=".95" fill="none" stroke-linecap="round"/>'
+      + accSvg + petSvg
+      + '</g>'
+      + '<circle cx="20" cy="20" r="19.3" fill="none" stroke="rgba(232,180,62,.78)" stroke-width="1.3"/>'
+      + '</svg>';
+  }
+  function avatarStylePub() { const st = avLoadStyle(); return { outfit: st.outfit, hair: st.hair, acc: st.acc, pet: st.pet }; }
+  function setAvatarStylePub(patch) { return avSetStyle(patch || {}); }
+  /* 🎨 캐릭터 꾸미기 — 3D 라운지 코디 시트와 같은 저장 키 사용, 단독 모달 */
+  function openAvatarCustomize() {
+    syncLang();
+    const body = '<div class="w480-avc" id="w480Avc">'
+      + '<div class="w480-avc-top"><div class="w480-avc-prev" id="w480AvcPrev"></div>'
+      + '<div class="w480-avc-side"><p class="w480-avc-hint">바꾸면 오른쪽 위 프로필·메뉴·3D 라운지에 바로 반영돼요</p>'
+      + '<button type="button" class="w480-avc-rand" data-avc-rand="1">🎲 랜덤 코디</button></div></div>'
+      + '<div class="w480-avc-rows" id="w480AvcRows"></div></div>';
+    const m = modal(body, { title: '🎨 캐릭터 꾸미기' });
+    m.el.classList.add('w480-alone-wrap', 'w480-avc-wrap');
+    const prev = m.el.querySelector('#w480AvcPrev');
+    const rows = m.el.querySelector('#w480AvcRows');
+    function paintPrev() { if (prev) prev.innerHTML = avatarSvg(104); }
+    function build() {
+      const swc = ['#464650', '#1f2a44', '#c2262e', '#2a6fd6', '#d9b78a', '#f5f0e6'];
+      const hsc = ['#47301f', '#1c1a1a', '#7a6a58', '#d9b45a', '#6e2230', '#b8bcc4'];
+      const st = avLoadStyle();
+      const accBtn = (a, i) => { const lk = i === 5 && !streakUnlocked('shades').on; return '<button type="button" class="w480-avc-chip' + (i === st.acc && !lk ? ' on' : '') + (lk ? ' locked' : '') + '" data-avc-acc="' + i + '"' + (lk ? ' aria-disabled="true"' : '') + '>' + (lk ? '🔒 ' : '') + esc(T(a)) + '</button>'; };
+      const petBtn = (k) => { const lk = k === 'dragon' && !streakUnlocked('dragon').on; return '<button type="button" class="w480-avc-chip' + (k === st.pet && !lk ? ' on' : '') + (lk ? ' locked' : '') + '" data-avc-pet="' + k + '"' + (lk ? ' aria-disabled="true"' : '') + '>' + (lk ? '🔒 ' : '') + esc(PET_EMOJI[k] + T(PET_LABEL_KEY[k])) + '</button>'; };
+      rows.innerHTML =
+        '<div class="w480-avc-row"><span class="w480-avc-lbl">' + esc(T('avOutfit')) + '</span><div class="w480-avc-chips">' + AV_OUTFITS.map((of, i) => '<button type="button" class="w480-avc-chip' + (i === st.outfit ? ' on' : '') + '" data-avc-of="' + i + '"><i class="w480-avc-sw" style="background:' + swc[i] + '"></i>' + esc(T(of.k)) + '</button>').join('') + '</div></div>'
+        + '<div class="w480-avc-row"><span class="w480-avc-lbl">' + esc(T('avHair')) + '</span><div class="w480-avc-chips">' + AV_HAIRS.map((h, i) => '<button type="button" class="w480-avc-chip' + (i === st.hair ? ' on' : '') + '" data-avc-hair="' + i + '"><i class="w480-avc-sw" style="background:' + hsc[i] + '"></i>' + esc(T(h.k)) + '</button>').join('') + '</div></div>'
+        + '<div class="w480-avc-row"><span class="w480-avc-lbl">' + esc(T('avAcc')) + '</span><div class="w480-avc-chips">' + AV_ACCS.map(accBtn).join('') + '</div></div>'
+        + '<div class="w480-avc-row"><span class="w480-avc-lbl">' + esc(T('avPet')) + '</span><div class="w480-avc-chips">' + PET_KINDS.map(petBtn).join('') + '</div></div>';
+    }
+    function pickAny(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+    function rnd(max) { return Math.floor(Math.random() * (max + 1)); }
+    rows.addEventListener('click', function (e) {
+      const b = e.target && e.target.closest ? e.target.closest('button') : null;
+      if (!b) return;
+      if (b.hasAttribute('data-avc-rand')) { avSetStyle({ outfit: rnd(5), hair: rnd(5), acc: rnd(4), pet: pickAny(['none', 'bull', 'bear', 'shiba', 'robot']) }); try { spClack(0.06); } catch (_) {} build(); paintPrev(); return; }
+      if (b.hasAttribute('data-avc-of')) avSetStyle({ outfit: Number(b.getAttribute('data-avc-of')) });
+      else if (b.hasAttribute('data-avc-hair')) avSetStyle({ hair: Number(b.getAttribute('data-avc-hair')) });
+      else if (b.hasAttribute('data-avc-acc')) { const i = Number(b.getAttribute('data-avc-acc')); if (i === 5 && !streakUnlocked('shades').on) { toast(T('ciLocked3Toast'), 1800); return; } avSetStyle({ acc: i }); }
+      else if (b.hasAttribute('data-avc-pet')) { const k = b.getAttribute('data-avc-pet'); if (k === 'dragon' && !streakUnlocked('dragon').on) { toast(T('ciLocked7Toast'), 1800); return; } avSetStyle({ pet: k }); }
+      else return;
+      try { spClack(0.06); } catch (_) {}
+      build(); paintPrev();
+    });
+    build(); paintPrev();
+    return { el: m.el, close: m.close };
+  }
+
   window.ML_V480 = {
     version: VERSION,
     setCtx,
@@ -31249,6 +31485,10 @@ window.__ML_SVG = function (name, cls, size) {
     open3DLounge,   /* v4.12.85 · ☰ '3D 라운지' → 3D 공간 7곳만 단독 창 */
     openSaju,       /* v4.12.85 · ☰ '사주 투자운' → 사주 카드 단독 창 */
     openBrake,      /* v4.12.85 · ☰ '뇌동 브레이크' → 뇌동 브레이크 카드 단독 창 */
+    avatarSvg,       /* v4.12.86 · 우상단·드로어 프로필 아바타(2D 미니 SVG · 3D 코디와 실시간 동기화) */
+    avatarStyle: avatarStylePub,
+    setAvatarStyle: setAvatarStylePub,
+    openAvatarCustomize,   /* v4.12.86 · 🎨 캐릭터 꾸미기 단독 모달 */
     mountBamboo,
     mountPrayer,
     mountVerse,

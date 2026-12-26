@@ -3126,3 +3126,25 @@ html.liq-fs-open, html.liq-fs-open body{ overflow:hidden; }
 /* v4.12.85 · 청산맵 캔버스 래퍼·범례 — 보라 → 종목차트와 같은 card/line·up/down 토큰 */
 .w480-liq-mapwrap{ background:var(--card, #111827); border-color:var(--line, #1c2431); }
 .w480-liq-legend .candle i{ background:linear-gradient(90deg, var(--up, #f6465d) 0 45%, transparent 45% 55%, var(--down, #2f7cf6) 55% 100%); }
+
+/* ═══════════════════════════════════════════════════════════════════
+   v4.12.86 · 🎨 캐릭터 꾸미기 단독 모달 · 공지 날짜별 1행 아코디언 · 사주 날짜 입력
+   ═══════════════════════════════════════════════════════════════════ */
+.w480-avc-top{ display:flex; gap:12px; align-items:center; }
+.w480-avc-prev{ flex:0 0 auto; width:104px; height:104px; border-radius:50%; }
+.w480-avc-prev svg{ display:block; }
+.w480-avc-side{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:8px; }
+.w480-avc-hint{ margin:0; font-size:10.5px; font-weight:650; color:var(--w480-tx3,#7f8ca3); line-height:1.45; }
+.w480-avc-rand{ align-self:flex-start; height:32px; padding:0 12px; border-radius:10px; font-size:12px; font-weight:850; color:#1a1206!important; background:linear-gradient(135deg,#ffe7b0,#e0a62e)!important; border:1px solid rgba(255,231,176,.7)!important; }
+.w480-avc-rows{ display:flex; flex-direction:column; gap:10px; margin-top:12px; }
+.w480-avc-row{ display:flex; flex-direction:column; gap:5px; }
+.w480-avc-lbl{ font-size:11px; font-weight:850; color:var(--w480-tx2,#a6b2c5); }
+.w480-avc-chips{ display:flex; flex-wrap:wrap; gap:5px; }
+.w480-avc-chip{ display:inline-flex; align-items:center; gap:4px; height:30px; padding:0 9px; border-radius:9px; background:var(--w480-card2,#141c2e)!important; border:1px solid var(--w480-line,#1e283a)!important; color:var(--w480-tx2,#a6b2c5)!important; font-size:11px; font-weight:750; white-space:nowrap; }
+.w480-avc-chip.on{ background:rgba(232,180,62,.16)!important; border-color:rgba(232,180,62,.7)!important; color:#ffe7b0!important; }
+.w480-avc-chip.locked{ opacity:.45; }
+.w480-avc-sw{ display:inline-block; width:12px; height:12px; border-radius:50%; border:1px solid rgba(255,255,255,.25); }
+.w480-nt-days .w480-nday-d{ font-size:12.5px; letter-spacing:-.2px; }
+.w480-nt-days .w480-nday .w480-nt-top{ gap:6px; }
+.w480-sj-birth input[type="text"]{ font-variant-numeric:tabular-nums; letter-spacing:.2px; }
+.w480-sj-birth input::placeholder{ color:var(--w480-tx3,#7f8ca3); font-weight:600; }

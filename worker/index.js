@@ -1239,7 +1239,7 @@ async function marketTrend(env, market, days, forceIntra) {
     futZeroToday = true;
     let histRows = [];
     try {
-      const raw = env.KIS_KV ? await env.KIS_KV.get(FUT_HIST_KEY, 'json') : null;
+      const raw = await kvD1FirstJson(env, FUT_HIST_KEY, 0);
       const items = (raw && Array.isArray(raw.items) ? raw.items : []).filter((x) => x && /^\d{8}$/.test(String(x.d || '')) && (Math.abs(num(x.p)) + Math.abs(num(x.f)) + Math.abs(num(x.o))) > 0);
       items.sort((a, b) => (a.d < b.d ? 1 : -1));
       histRows = items.slice(0, Math.max(10, Math.min(160, days || 30))).map((x) => ({ d: x.d, p: x.p, f: x.f, o: x.o }));
@@ -1303,7 +1303,7 @@ async function intradaySnapshot(env, market, finalRow) {
   const key = 'tr_in_v2_' + market + '_' + today;
   let curE = null, curK = null;
   try { curE = await edgeGetJsonAny(key); } catch (_) {}
-  try { curK = env.KIS_KV ? await env.KIS_KV.get(key, 'json') : null; } catch (_) {}
+  try { curK = await kvD1FirstJson(env, key, 3 * 86400); } catch (_) {}   /* v1.10.26 · D1 우선 → KV 폴백 */
   /* Edge(콜로별) · KV(전역) 중 더 많은 점을 유니온으로 합친다 — 짧은 쪽이 긴 쪽을 지우지 못한다 */
   const st = {
     pts: trIntraUnionPts(curE && curE.pts, curK && curK.pts),
@@ -1318,7 +1318,8 @@ async function intradaySnapshot(env, market, finalRow) {
     /* v1.9.35 · KV 쓰기 한도 보호 — 장중 5분 점마다 KV 에 쓰던 것을 30분에 한 번(+첫 씨앗·15:30 확정)으로 줄인다. 매 5분 점은 Edge Cache 에 그대로 누적 */
     const km = kstParts().mins;
     if (!curK || st.finAt || km % 30 < 5) {
-      try { if (env.KIS_KV) await env.KIS_KV.put(key, JSON.stringify(st), { expirationTtl: 3 * 86400 }); } catch (_) {}
+      const ok = await d1kvPut(env, key, st, 3 * 86400);
+      if (!ok) { try { if (env.KIS_KV) await env.KIS_KV.put(key, JSON.stringify(st), { expirationTtl: 3 * 86400 }); } catch (_) {} }
     }
   };
   const phase = marketPhase();
@@ -1897,7 +1898,7 @@ async function dramHistory(env, sections) {
   if (!env.KIS_KV || !sections || !sections.length) return false;
   let hist = gmemGet('dram_hist_v1', 5 * 60 * 1000);
   if (!hist) {
-    try { hist = await env.KIS_KV.get('dram_hist_v1', 'json'); } catch (_) {}
+    try { hist = await kvD1FirstJson(env, 'dram_hist_v1', 0); } catch (_) {}
     if (hist) gmemSet('dram_hist_v1', hist);
   }
   const H = hist && hist.items ? hist : { v: 1, items: {} };
@@ -1913,7 +1914,9 @@ async function dramHistory(env, sections) {
     }
   }
   if (changed) {
-    try { await env.KIS_KV.put('dram_hist_v1', JSON.stringify(H)); gmemSet('dram_hist_v1', H); } catch (_) { return false; }
+    const okd = await d1kvPut(env, 'dram_hist_v1', H, 0);
+    if (!okd) { try { await env.KIS_KV.put('dram_hist_v1', JSON.stringify(H)); } catch (_) { return false; } }
+    gmemSet('dram_hist_v1', H);
   }
   return changed;
 }
@@ -3501,7 +3504,7 @@ async function futuresTrend(env) {
   let intra = { date: today, pts: [], at: 0 };
   try { intra = await futIntradayUpdate(env, nv); } catch (_) {}
   let raw = null;
-  try { raw = env.KIS_KV ? await env.KIS_KV.get(FUT_HIST_KEY, 'json') : null; } catch (_) {}
+  try { raw = await kvD1FirstJson(env, FUT_HIST_KEY, 0); } catch (_) {}
   const H = raw && Array.isArray(raw.items) ? raw : { v: 1, items: [], at: 0 };
   let changed = false;
   if (nv && /^\d{8}$/.test(String(nv.d || '')) && (Math.abs(num(nv.p)) + Math.abs(num(nv.f)) + Math.abs(num(nv.o))) > 0) {
@@ -3513,9 +3516,10 @@ async function futuresTrend(env) {
     } else { H.items.push(row); changed = true; }
     H.items.sort((a, b) => (a.d < b.d ? -1 : 1));
     if (H.items.length > FUT_HIST_MAX) { H.items = H.items.slice(-FUT_HIST_MAX); changed = true; }
-    if (env.KIS_KV && changed && (Date.now() - num(H.at) > FUT_WRITE_GAP || H.items.length === 1)) {
+    if ((env.DB || env.KIS_KV) && changed && (Date.now() - num(H.at) > FUT_WRITE_GAP || H.items.length === 1)) {
       H.v = 1; H.at = Date.now();
-      try { await env.KIS_KV.put(FUT_HIST_KEY, JSON.stringify(H)); } catch (_) {}
+      const okw = await d1kvPut(env, FUT_HIST_KEY, H, 0);
+      if (!okw) { try { if (env.KIS_KV) await env.KIS_KV.put(FUT_HIST_KEY, JSON.stringify(H)); } catch (_) {} }
     }
   }
   const rows = H.items.slice().sort((a, b) => (a.d < b.d ? 1 : -1)).map((x) => ({
@@ -3659,7 +3663,7 @@ const RANK_PREV_KEY = 'rank_prev_v1';
 async function rankPrevSnapshot(env) {
   const today = kstParts().ymd;
   let stored = null;
-  try { stored = env.KIS_KV ? await env.KIS_KV.get(RANK_PREV_KEY, 'json') : null; } catch (_) {}
+  try { stored = await kvD1FirstJson(env, RANK_PREV_KEY, 0); } catch (_) {}
   const phase = marketPhase();
   if (phase !== 'pre') {
     const nz = (stored && Array.isArray(stored.items) ? stored.items : []).filter((it) => it && Math.abs(num((it.krx || {}).changeRate)) > 1e-9).length;
@@ -3668,7 +3672,8 @@ async function rankPrevSnapshot(env) {
         const arr = await naverUpPrevFallback('', 120, 'up');
         if (arr && arr.filter((it) => Math.abs(num((it.krx || {}).changeRate)) > 1e-9).length >= 40) {
           const body = { v: 1, date: today, at: Date.now(), items: arr.slice(0, 120) };
-          if (env.KIS_KV) await env.KIS_KV.put(RANK_PREV_KEY, JSON.stringify(body));
+          const okp = await d1kvPut(env, RANK_PREV_KEY, body, 0);
+          if (!okp && env.KIS_KV) await env.KIS_KV.put(RANK_PREV_KEY, JSON.stringify(body));
           return { date: today, items: body.items };
         }
       } catch (_) {}
@@ -4602,15 +4607,18 @@ function krxExpectedDate() {
 const KRX_MEM = globalThis.__mlKrxMem || (globalThis.__mlKrxMem = { at: 0, map: null, miss: {} });
 async function krxCloseLoad(env) {
   if (KRX_MEM.map && Date.now() - KRX_MEM.at < 30000) return KRX_MEM;
-  let v = null;
-  try { v = env.KIS_KV ? await env.KIS_KV.get(KRX_CLOSE_KV, 'json') : null; } catch (_) {}
+  /* v1.10.26 · D1 우선 → KV 폴백 */
+  let v = await kvD1FirstJson(env, KRX_CLOSE_KV, 7 * 86400);
   if (!v || typeof v !== 'object' || !v.map) v = { map: {}, miss: {} };
   KRX_MEM.map = v.map; KRX_MEM.miss = v.miss || {}; KRX_MEM.at = Date.now();
   return KRX_MEM;
 }
 async function krxCloseSave(env, m) {
   m.at = Date.now();
-  try { if (env.KIS_KV) await env.KIS_KV.put(KRX_CLOSE_KV, JSON.stringify({ map: m.map, miss: m.miss, ts: Date.now() }), { expirationTtl: 7 * 86400 }); } catch (_) {}
+  const payload = { map: m.map, miss: m.miss, ts: Date.now() };
+  const ok = await d1kvPut(env, KRX_CLOSE_KV, payload, 7 * 86400);
+  if (ok) return;
+  try { if (env.KIS_KV) await env.KIS_KV.put(KRX_CLOSE_KV, JSON.stringify(payload), { expirationTtl: 7 * 86400 }); } catch (_) {}
 }
 async function krxClosePut(env, code, p, d, prev) {
   code = String(code || '').trim(); p = num(p); d = String(d || '').replace(/[^0-9]/g, '').slice(0, 8);
@@ -4744,10 +4752,11 @@ function pollShape(st, d, clientId) {
   };
 }
 async function pollLoad(env, d) {
+  /* v1.10.26 · D1 우선 → KV 폴백 */
   let kv = null;
-  try { kv = env.KIS_KV ? await env.KIS_KV.get(pollKeyOf(d), 'json') : null; } catch (_) {}
-  /* KV 가 정본. KV 를 못 읽었을 때만 이 인스턴스 메모리로 버틴다
-     (메모리 값을 우선하면 KV 에서 지운 값이 되살아난다) */
+  try { kv = await kvD1FirstJson(env, pollKeyOf(d), 7 * 86400); } catch (_) {}
+  /* D1/KV 가 정본. 못 읽었을 때만 이 인스턴스 메모리로 버틴다
+     (메모리 값을 우선하면 저장소에서 지운 값이 되살아난다) */
   const pick = kv || memPoll[d] || null;
   const st = pick && typeof pick === 'object' ? pick : {};
   return { v: 1, d, up: num(st.up), down: num(st.down), comments: Array.isArray(st.comments) ? st.comments : [], ids: st.ids && typeof st.ids === 'object' ? st.ids : {}, at: num(st.at) };
@@ -4758,11 +4767,12 @@ async function pollSave(env, st) {
   st.at = Date.now();
   st.total = st.up + st.down;
   memPoll[st.d] = st;
-  if (env.KIS_KV) {
+  if (env.DB || env.KIS_KV) {
     const last = pollPutAt.get(st.d) || 0;
     if (Date.now() - last < 20000) return;   /* 20초 안 재쓰기 생략(메모리 memPoll 이 최신) */
     pollPutAt.set(st.d, Date.now());
-    try { await env.KIS_KV.put(pollKeyOf(st.d), JSON.stringify(st), { expirationTtl: 7 * 86400 }); } catch (_) {}
+    const ok = await d1kvPut(env, pollKeyOf(st.d), st, 7 * 86400);
+    if (!ok) { try { if (env.KIS_KV) await env.KIS_KV.put(pollKeyOf(st.d), JSON.stringify(st), { expirationTtl: 7 * 86400 }); } catch (_) {} }
   }
 }
 
@@ -4787,8 +4797,9 @@ const memPlaza = new Map();      // hash → 마지막 글 시각(ms) — KV 없
    같은 데이터를 Edge Cache(kvbackup:{key})에도 함께 저장하고, 읽을 때는 at(저장시각)이 더 새로운 쪽을 쓴다.
    (평소에는 KIS_KV 가 정본 — 한도가 풀리면 다음 저장부터 자동으로 KV 에도 다시 기록된다.) */
 async function kvLoadShared(env, key) {
+  /* v1.10.26 · D1(kv_store) 우선 → KV → Edge 백업 → gmem 중 at 이 가장 최신인 값 */
   let kv = null;
-  try { kv = env.KIS_KV ? await env.KIS_KV.get(key, 'json') : null; } catch (_) {}
+  try { kv = await kvD1FirstJson(env, key, 30 * 86400); } catch (_) {}
   /* 백업은 인메모리(gmem)보다 Cache API 사본을 우선 읽는다 — 다른 isolate 가 쓴 최신본을 보기 위해 */
   let bak = null;
   const cache = edgeStore();
@@ -4806,9 +4817,10 @@ async function kvLoadShared(env, key) {
   return best;
 }
 async function kvSaveShared(env, key, st, opts) {
-  const str = JSON.stringify(st);
-  let ok = false;
-  if (env.KIS_KV) { try { await env.KIS_KV.put(key, str, opts); ok = true; } catch (_) { ok = false; } }
+  const ttl = (opts && opts.expirationTtl) ? opts.expirationTtl : 0;
+  /* v1.10.26 · D1 쓰기 우선(무료 10만/일) — D1 불가 시에만 KV 폴백 */
+  let ok = await d1kvPut(env, key, st, ttl);
+  if (!ok && env.KIS_KV) { try { await env.KIS_KV.put(key, JSON.stringify(st), opts); ok = true; } catch (_) { ok = false; } }
   try { await edgePutJson('kvbackup:' + key, { at: num(st.at) || Date.now(), data: st }, 10 * 86400); } catch (_) {}
   return ok;
 }
@@ -6429,6 +6441,50 @@ async function d1Run(env, sql, ...args) {
   if (!env.DB) return null;
   try { return await env.DB.prepare(sql).bind(...args).run(); } catch (_) { return null; }
 }
+/* ══════════════════════════════════════════════════════════════════
+   v1.10.26 · site 4.12.86 · 🔁 KV put 일 1,000회 초과(429) 0원 영구 해결
+   ─ Cloudflare 무료 Workers KV put 하루 1,000회 한도(초과 시 09:00 KST 해제까지 429).
+   ─ 이미 연결된 D1(env.DB · 무료 쓰기 100,000/일 = KV의 100배)을 제네릭 KV 저장소로 쓴다.
+   ─ 읽기: D1(kv_store) 우선 → 미스 시 기존 KV(json) 폴백. KV 에서 읽은 값은 D1 로 1회 백필(키 100% 하위호환).
+   ─ 쓰기: D1 만 (D1 불가 시에만 KV 폴백 — 그때는 예전과 같이 동작).
+   ══════════════════════════════════════════════════════════════════ */
+let D1KV_READY = false;
+async function d1kvReady(env) {
+  if (!env || !env.DB) return false;
+  if (D1KV_READY) return true;
+  try {
+    await env.DB.prepare('CREATE TABLE IF NOT EXISTS kv_store (k TEXT PRIMARY KEY, v TEXT NOT NULL, exp INTEGER NOT NULL DEFAULT 0, ts INTEGER NOT NULL)').run();
+    D1KV_READY = true;
+    return true;
+  } catch (_) { return false; }
+}
+async function d1kvGet(env, key) {
+  if (!(await d1kvReady(env))) return null;
+  try {
+    const row = await env.DB.prepare('SELECT v, exp FROM kv_store WHERE k=?1').bind(key).first();
+    if (!row || row.v == null) return null;
+    if (num(row.exp) > 0 && num(row.exp) < Date.now()) return null;
+    try { return JSON.parse(row.v); } catch (_) { return null; }
+  } catch (_) { return null; }
+}
+async function d1kvPut(env, key, val, ttlSec) {
+  if (!(await d1kvReady(env))) return false;
+  try {
+    const exp = ttlSec ? Date.now() + ttlSec * 1000 : 0;
+    const v = typeof val === 'string' ? val : JSON.stringify(val);
+    await env.DB.prepare('INSERT INTO kv_store (k,v,exp,ts) VALUES (?1,?2,?3,?4) ON CONFLICT(k) DO UPDATE SET v=?2, exp=?3, ts=?4').bind(key, v, exp, Date.now()).run();
+    return true;
+  } catch (_) { return false; }
+}
+/* D1 우선 → KV(json) 폴백 → 있으면 D1 로 1회 백필 */
+async function kvD1FirstJson(env, key, ttlSec) {
+  const d1 = await d1kvGet(env, key);
+  if (d1 != null) return d1;
+  let kv = null;
+  try { kv = env.KIS_KV ? await env.KIS_KV.get(key, 'json') : null; } catch (_) { kv = null; }
+  if (kv != null) { try { await d1kvPut(env, key, kv, ttlSec || 0); } catch (_) {} }
+  return kv;
+}
 const SHORT_COLS = 'code,url,title,img,src,created_at';
 function shortRecOf(row) {
   return { u: row.url, t: row.title || '', i: row.img || '', s: row.src || '', ts: num(row.created_at) || 0, len: String(row.code || '').length };
@@ -6757,9 +6813,17 @@ const rptSafe = (p, ms = 15000) => Promise.race([
 ]);
 
 async function rptKVGet(env, key) {
-  try { return env.KIS_KV ? await env.KIS_KV.get(key, 'json') : null; } catch (_) { return null; }
+  /* v1.10.26 · D1 우선 → KV 폴백 */
+  const d = await d1kvGet(env, key);
+  if (d != null) return d;
+  let kv = null;
+  try { kv = env.KIS_KV ? await env.KIS_KV.get(key, 'json') : null; } catch (_) { kv = null; }
+  if (kv != null) { try { await d1kvPut(env, key, kv, 14 * 86400); } catch (_) {} }
+  return kv;
 }
 async function rptKVPut(env, key, val, ttl) {
+  const ok = await d1kvPut(env, key, val, ttl || 0);
+  if (ok) return;
   try { if (env.KIS_KV) await env.KIS_KV.put(key, JSON.stringify(val), ttl ? { expirationTtl: ttl } : undefined); } catch (_) {}
 }
 /* v4.12.22 · 타임의 '정기 발행 시각'을 UTC 에폭(ms)으로 — KV 저장 순서와 무관하게 날짜+타임 순서를 비교 */
@@ -7365,7 +7429,7 @@ async function rptCollect(env, type, ymd) {
   if (flF && (Math.abs(num(flF.p)) + Math.abs(num(flF.f)) + Math.abs(num(flF.o))) === 0) flF = null;
   if (!flF) {
     try {
-      const raw = env.KIS_KV ? await env.KIS_KV.get(FUT_HIST_KEY, 'json') : null;
+      const raw = await kvD1FirstJson(env, FUT_HIST_KEY, 0);
       const it = (raw && Array.isArray(raw.items) && raw.items.length)
         ? raw.items.slice().sort((a, b) => (a.d < b.d ? 1 : -1))[0] : null;
       if (it && /^\d{8}$/.test(String(it.d || ''))) flF = { d: it.d, p: it.p, f: it.f, o: it.o };
@@ -7412,7 +7476,7 @@ async function rptCollect(env, type, ymd) {
         KOSDAQ 한 건이 조용히 실패하던 문제(2026-12-24 08:25 pre 코스닥 0.00%) 차단 */
   if (krPhase === 'pre') {
     let idxSaved = null;
-    try { idxSaved = env.KIS_KV ? await env.KIS_KV.get('rpt_idx_close_v1', 'json') : null; } catch (_) {}
+    try { idxSaved = await kvD1FirstJson(env, 'rpt_idx_close_v1', 10 * 86400); } catch (_) {}
     const todayYmd = kstParts().ymd;
     const useSaved = (o, key) => {
       if (!o || num(o.pc) !== 0) return;
@@ -7445,11 +7509,13 @@ async function rptCollect(env, type, ymd) {
   } else if (krPhase === 'closed' && kospi && kosdaq && num(kospi.pc) !== 0 && num(kosdaq.pc) !== 0) {
     /* 15:40 'close' 리포트의 KRX 정규장 확정 종가를 저장 — 다음 거래일 장전(pre)의 0.00% 보정에 재사용(네트워크 0) */
     try {
-      if (env.KIS_KV) await env.KIS_KV.put('rpt_idx_close_v1', JSON.stringify({
+      const idxCloseBody = {
         d: kstParts().ymd,
         kospi: { v: num(kospi.v), c: num(kospi.c), pc: num(kospi.pc) },
         kosdaq: { v: num(kosdaq.v), c: num(kosdaq.c), pc: num(kosdaq.pc) },
-      }), { expirationTtl: 10 * 86400 });
+      };
+      const oki = await d1kvPut(env, 'rpt_idx_close_v1', idxCloseBody, 10 * 86400);
+      if (!oki && env.KIS_KV) await env.KIS_KV.put('rpt_idx_close_v1', JSON.stringify(idxCloseBody), { expirationTtl: 10 * 86400 });
     } catch (_) {}
   }
   /* v1.9.36 · 국내 '전일 마감' 라벨의 기준 거래일 — 장전·휴장에는 네이버 localTradedAt 이 오늘 스냅샷 시각(08:25 등)이라
@@ -9200,17 +9266,18 @@ async function rptGetOrCreate(env, type, ymd, opts = {}) {
       if (hit2 && hit2.ok) return hit2;
       /* 다른 isolate 가 먼저 생성을 시작했으면(KV 소프트 락) 잠깐 기다렸다가 결과를 다시 읽는다 */
       try {
-        if (env.KIS_KV) {
+        if (env.DB || env.KIS_KV) {
           const lockKey = 'daily_report_lock:' + fk;
-          const lk = await env.KIS_KV.get(lockKey);
-          if (lk && Date.now() - (+lk || 0) < 90e3) {
+          const lk = env.DB ? await d1kvGet(env, lockKey) : (env.KIS_KV ? await env.KIS_KV.get(lockKey) : null);
+          if (lk && Date.now() - (num(lk) || 0) < 90e3) {
             for (let i = 0; i < 6; i++) {
               await new Promise((res) => setTimeout(res, 1200));
               const hit3 = await rptKVGet(env, key);
               if (hit3 && hit3.ok) return hit3;
             }
           }
-          await env.KIS_KV.put(lockKey, String(Date.now()), { expirationTtl: 120 });
+          const lok = await d1kvPut(env, lockKey, String(Date.now()), 120);
+          if (!lok && env.KIS_KV) await env.KIS_KV.put(lockKey, String(Date.now()), { expirationTtl: 120 });
         }
       } catch (_) {}
     }
@@ -11208,8 +11275,8 @@ async function handleFetch(request, env, ctx, origin, acao) {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders(acao) });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.10.25', site: '4.12.85', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
-          kv: !!env.KIS_KV, d1: !!env.DB, ai: !!env.AI, aiModel: AI_OK_MODEL || '', aiPromptVer: AI_PROMPT_VER, gemini: geminiKeys(env).length, plazaAdmin: !!env.PLAZA_ADMIN_PIN,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.10.26', site: '4.12.86', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+          kv: !!env.KIS_KV, d1: !!env.DB, d1kv: true, ai: !!env.AI, aiModel: AI_OK_MODEL || '', aiPromptVer: AI_PROMPT_VER, gemini: geminiKeys(env).length, plazaAdmin: !!env.PLAZA_ADMIN_PIN,
           feats: ['hangang', 'lotto', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'ranking/us', 'sectors/kr', 'sectors/us', 'sectors/stocks', 'heatmap/kr', 'heatmap/us', 'heatmap/quotes', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'translate', 'ai/chat', 'ai/search', 'weather/kr', 'share', 'report/daily', 'report/live', 'report/list', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'investing/calendar', 'investing/futures', 'investing/candles', 'kis/trend/market', 'kis/trend/stock', 'nxt/market', 'turnover/daily', 'krx/close', 'short/root', 'short/top', 'short/stock', 'supply/top', 'themes/kr', 'themes/kr/{no}', 'company/kr/{code}', 'company/us/{ticker}', 'paper/rank', 'lotto/log', 'lotto/hits', 'fedwatch', 'fx/usdkrw'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
           keyHint: String(env.KIS_APP_KEY || '').slice(-2), night: nightNow(), t: new Date().toISOString() });
@@ -11639,7 +11706,7 @@ async function handleFetch(request, env, ctx, origin, acao) {
         const days = Math.max(7, Math.min(500, parseInt(url.searchParams.get('days') || '30', 10) || 30));
         let hist = gmemGet('dram_hist_v1', 5 * 60 * 1000);
         if (!hist) {
-          try { hist = env.KIS_KV ? await env.KIS_KV.get('dram_hist_v1', 'json') : null; } catch (_) {}
+          try { hist = await kvD1FirstJson(env, 'dram_hist_v1', 0); } catch (_) {}
           if (hist) gmemSet('dram_hist_v1', hist);
         }
         const H = (hist && hist.items) || {};

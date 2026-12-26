@@ -1945,12 +1945,12 @@
   });
 
   /* ══════════════════════════════════════════════════════════════
-     9) 🥊 기각! 빨간 도장 찍기
+     9) 📛 기각! 빨간 도장 찍기
      ══════════════════════════════════════════════════════════════ */
   var BAD_DOCS = ['뇌동매매', '공매도', '야근', '반대매매', '손절', '물타기', '추격매수'];
   var GOOD_DOCS = ['배당금', '상한가', '월급날', '익절'];
   defineGame({
-    key: 'g9', emoji: '🥊', title: '기각! 빨간 도장 찍기', card: '뇌동매매·야근 서류에 기각! 도장 쾅!', accent: '#FF5A5F',
+    key: 'g9', emoji: '📛', title: '기각! 빨간 도장 찍기', card: '뇌동매매·야근 서류에 기각! 도장 쾅!', accent: '#FF5A5F',
     comboWindow: 2.6, tiers: [500, 1400],
     titles: ['도장 연습생', '기각! 사무관', '책상 위의 판사'],
     init: function (E) {
@@ -2390,7 +2390,14 @@
     '.mls-hero-stats{display:flex;gap:6px;margin-top:8px;position:relative;z-index:1;}',
     '.mls-hero-stats>div{flex:1 1 0;border-radius:10px;background:rgba(6,10,20,.52);border:1px solid rgba(255,255,255,.07);padding:5px 4px 5px;text-align:center;min-width:0;}',
     '.mls-hero-stats b{display:block;font-size:15px;font-weight:900;color:#ffe7b0;font-variant-numeric:tabular-nums;line-height:1.15;}',
-    '.mls-hero-stats span{display:block;margin-top:1px;font-size:9.5px;font-weight:700;color:#8e9bb0;letter-spacing:-.2px;white-space:nowrap;}',
+    '.mls-hero-stats span{display:block;margin-top:1px;font-size:9.5px;font-weight:700;color:#8e9bb0;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+    '.mls-hero-stats b.mls-small{font-size:12px!important;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+    '.mls-hero-stats .mls-st{cursor:pointer;position:relative;}',
+    '.mls-hero-stats .mls-st:active{transform:scale(.97);}',
+    '.mls-hero-stats .mls-st-sub{display:block;margin-top:1px;font-style:normal;font-size:8.5px;font-weight:650;color:#6f7d93;letter-spacing:-.1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+    '.mls-hero-stats .mls-lvbar{display:block;height:3px;border-radius:2px;background:rgba(255,255,255,.1);margin:3px 4px 0;overflow:hidden;}',
+    '.mls-hero-stats .mls-lvbar em{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,#EAC468,#FFE7B0);transition:width .35s ease;}',
+    '.mls-funline{margin:5px 0 0;text-align:center;font-size:8.5px;font-weight:650;color:#6f7d93;letter-spacing:-.1px;position:relative;z-index:1;}',
     '.mls-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}',
     '.mls-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-height:98px;padding:8px 10px 8px 12px;border-radius:14px;background:linear-gradient(165deg,rgba(255,255,255,.08),rgba(255,255,255,.022));border:1px solid rgba(255,255,255,.1);overflow:hidden;transition:transform .1s ease,border-color .15s ease;color:#f4ecd8;}',
     '.mls-card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--acc,#EAC468);opacity:.9;pointer-events:none;}',
@@ -2463,11 +2470,12 @@
   var hudCache = {};
   var toastT = 0;
 
-  function toast(msg) {
+  function toast(msg, opt) {
     if (!els.toast) return;
+    var ms = (opt && opt.ms) ? opt.ms : (typeof opt === 'number' ? opt : 1700);
     els.toast.textContent = msg; els.toast.classList.add('on');
     if (toastT) clearTimeout(toastT);
-    toastT = setTimeout(function () { els.toast.classList.remove('on'); toastT = 0; }, 1700);
+    toastT = setTimeout(function () { els.toast.classList.remove('on'); toastT = 0; }, ms);
   }
 
   function buildGrid() {
@@ -2496,9 +2504,141 @@
         chip.classList.toggle('has', best > 0);
       }
     }
-    els.totalHits.textContent = fmt(state.hits);
-    els.playedCnt.textContent = played + '/' + GAMES.length;
-    els.totalScore.textContent = fmt(state.totalScore);
+    if (els.totalHits) els.totalHits.textContent = fmt(state.hits);
+    if (els.playedCnt) els.playedCnt.textContent = played + '/' + GAMES.length;
+    if (els.totalScore) els.totalScore.textContent = fmt(state.totalScore);
+    refreshHeroTiles(played);
+  }
+  /* ══ v4.12.86 · 상단 3칸 재미 업그레이드 (4개국어) ══
+     ① 화풀이 환산 — 타격 수 → 종이컵→볼펜→마우스→키보드→모니터→책상→트레이딩룸
+     ② 칭호 배지 & 승진 게이지 — 도전 게임 수 + 누적 점수 자동 승진 (Lv.1~6)
+     ③ 뇌동 방어 환산 — 누적 점수 1점 = 100원 (가상 · 재미용) */
+  var HIT_STEPS = [
+    { n: 1, ko: '종이컵', en: 'paper cup', zh: '纸杯', ja: '紙コップ' },
+    { n: 10, ko: '볼펜', en: 'ballpoint pen', zh: '圆珠笔', ja: 'ボールペン' },
+    { n: 30, ko: '마우스', en: 'mouse', zh: '鼠标', ja: 'マウス' },
+    { n: 480, ko: '키보드', en: 'keyboard', zh: '键盘', ja: 'キーボード' },
+    { n: 1500, ko: '모니터', en: 'monitor', zh: '显示器', ja: 'モニター' },
+    { n: 5000, ko: '책상', en: 'desk', zh: '书桌', ja: '机' },
+    { n: 15000, ko: '트레이딩룸', en: 'trading room', zh: '交易室', ja: 'トレーディングルーム' }
+  ];
+  var TITLE_PTS = [0, 500, 3000, 8000, 20000, 50000];
+  var STR = {
+    ko: { hitsLbl: '화풀이 환산', lvLbl: '내 칭호', scLbl: '뇌동 방어 환산', fun: '재미로 보는 환산이에요 · 실제 돈과 무관해요', funShort: '재미용',
+      hits0: '아직 없음', hitsUnder: '아직 멀쩡', hitsSub: '타격 {n}회', hitsDone: '{name} {n}개 완파', hitsOne: '{name} 1개 완파', hitsCnt: '{name} {n}개',
+      lvNames: ['Lv.1 평온한 주린이', 'Lv.2 물타기 견습생', 'Lv.3 키보드 파쇄기', 'Lv.4 공매도 사냥꾼', 'Lv.5 여의도 주먹왕', '👑 Lv.6 분노조절 만렙'],
+      lvMax: '최고 칭호 달성!', lvNext: '다음 칭호까지 {n}점', lvNextName: '{name} 까지 {n}점', playedT:'도전한 게임 {p}개 반영',
+      scShort:'재미용', scUnit:'+{v}만 원', scUnitBig:'+{v}억 원', scUnitSmall:'+{v}원', scToast:'{pts}점 × 100원 = {won} (가상 · 재미용)',
+      lvToast:'{cur} · {name} 까지 {n}점 남았어요 (도전 {p}게임 + 점수 {s}점)', lvToastMax:'{cur} · 최고 칭호 달성!',
+      hitToast:'타격 {h}회 = {conv} · 다음 단계 {next}', hitToastMax:'타격 {h}회 = {conv} · 모든 걸 다 부쉈어요!', hitNext:'{name} 까지 {n}회' },
+    en: { hitsLbl: 'Rage-o-meter', lvLbl: 'My title', scLbl: 'Dip defense', fun: 'Just for fun · not real money', funShort: 'for fun',
+      hits0: 'None yet', hitsUnder: 'Still intact', hitsSub: '{n} hits', hitsDone: '{name} ×{n} smashed', hitsOne: '{name} ×1 smashed', hitsCnt: '{name} ×{n}',
+      lvNames: ['Lv.1 Calm rookie', 'Lv.2 Averaging-down apprentice', 'Lv.3 Keyboard crusher', 'Lv.4 Short-seller hunter', 'Lv.5 Yeouido fist king', '👑 Lv.6 Anger-control max'],
+      lvMax: 'Top title reached!', lvNext: '{n} pts to next title', lvNextName: '{n} pts to {name}', playedT:'{p} games played',
+      scShort:'for fun', scUnit:'+{v}만 원', scUnitBig:'+{v}억 원', scUnitSmall:'+{v}원', scToast:'{pts} pts × 100 won = {won} (virtual)',
+      lvToast:'{cur} · {n} pts left to {name} ({p} games + {s} pts)', lvToastMax:'{cur} · Top title reached!',
+      hitToast:'{h} hits = {conv} · next {next}', hitToastMax:'{h} hits = {conv} · smashed everything!', hitNext:'{n} hits to {name}' },
+    zh: { hitsLbl: '发泄换算', lvLbl: '我的称号', scLbl: '防追高换算', fun: '仅供娱乐的换算 · 与真钱无关', funShort: '娱乐',
+      hits0: '暂无', hitsUnder: '还完好', hitsSub: '打击 {n}次', hitsDone: '{name} 砸坏{n}个', hitsOne: '{name} 砸坏1个', hitsCnt: '{name} {n}个',
+      lvNames: ['Lv.1 平静的小散', 'Lv.2 补仓见习生', 'Lv.3 键盘粉碎机', 'Lv.4 空头猎人', 'Lv.5 汝矣岛拳王', '👑 Lv.6 怒气控制满级'],
+      lvMax: '已达最高称号！', lvNext: '距离下一称号 {n}分', lvNextName: '距离{name} {n}分', playedT:'已挑战{p}款游戏',
+      scShort:'娱乐', scUnit:'+{v}만 원', scUnitBig:'+{v}억 원', scUnitSmall:'+{v}원', scToast:'{pts}分 × 100韩元 = {won}（虚拟）',
+      lvToast:'{cur} · 距{name}还差{n}分（{p}款游戏 + {s}分）', lvToastMax:'{cur} · 已达最高称号！',
+      hitToast:'打击{h}次 = {conv} · 下一级 {next}', hitToastMax:'打击{h}次 = {conv} · 全都砸烂了！', hitNext:'距{name}还差{n}次' },
+    ja: { hitsLbl: 'うっぷん換算', lvLbl: '我的タイトル', scLbl: '狼狽回避換算', fun: 'お楽しみ換算 · 実際のお金とは無関係', funShort: 'お遊び',
+      hits0: 'まだなし', hitsUnder: 'まだ無事', hitsSub: '打撃 {n}回', hitsDone: '{name} ×{n} 破壊', hitsOne: '{name} ×1 破壊', hitsCnt: '{name} ×{n}',
+      lvNames: ['Lv.1 穏やかな初心者', 'Lv.2 ナンピン見習い', 'Lv.3 キーボード粉砕機', 'Lv.4 空売りハンター', 'Lv.5 汝矣島の拳王', '👑 Lv.6 怒り制御マックス'],
+      lvMax: '最高タイトル達成！', lvNext: '次のタイトルまで {n}点', lvNextName: '{name} まで {n}点', playedT:'挑戦 {p}ゲーム',
+      scShort:'お遊び', scUnit:'+{v}만 원', scUnitBig:'+{v}억 원', scUnitSmall:'+{v}원', scToast:'{pts}点 × 100ウォン = {won}（仮想）',
+      lvToast:'{cur} · {name} まであと{n}点（{p}ゲーム + {s}点）', lvToastMax:'{cur} · 最高タイトル達成！',
+      hitToast:'打撃{h}回 = {conv} · 次は {next}', hitToastMax:'打撃{h}回 = {conv} · 全部粉砕！', hitNext:'{name} まであと{n}回' }
+  };
+  function stressLang() {
+    var l = '';
+    try { l = String(localStorage.getItem('ml.lang') || document.documentElement.lang || 'ko').toLowerCase(); } catch (_) {}
+    if (l.indexOf('en') === 0) return 'en';
+    if (l.indexOf('zh') === 0 || l.indexOf('cn') === 0) return 'zh';
+    if (l.indexOf('ja') === 0) return 'ja';
+    return 'ko';
+  }
+  function strOf(lang) { return STR[lang] || STR.ko; }
+  function fmtTpl(t, vars) { return String(t).replace(/\{([a-z]+)\}/g, function (m, k) { return (vars && vars[k] !== undefined) ? String(vars[k]) : m; }); }
+  function hitConvOf(hits) {
+    var h = Math.max(0, Math.round(hits || 0));
+    var cur = null, next = HIT_STEPS[0];
+    for (var i = 0; i < HIT_STEPS.length; i++) {
+      if (h >= HIT_STEPS[i].n) { cur = HIT_STEPS[i]; next = HIT_STEPS[i + 1] || null; }
+      else { next = HIT_STEPS[i]; break; }
+    }
+    return { cur: cur, next: next, n: cur ? Math.floor(h / cur.n) : 0 };
+  }
+  function titleOf(lang, played, score) {
+    var S = strOf(lang);
+    var pts = Math.max(0, Math.round(score || 0)) + Math.max(0, played || 0) * 300;
+    var lv = 0;
+    for (var i = 0; i < TITLE_PTS.length; i++) if (pts >= TITLE_PTS[i]) lv = i;
+    var curPts = pts - TITLE_PTS[Math.min(lv, 5)];
+    var nextAt = lv < TITLE_PTS.length - 1 ? TITLE_PTS[lv + 1] : 0;
+    var ratio = lv >= TITLE_PTS.length - 1 ? 1 : clamp01((pts - TITLE_PTS[lv]) / Math.max(1, nextAt - TITLE_PTS[lv]));
+    return { lv: lv, pts: pts, cur: S.lvNames[lv], next: lv < TITLE_PTS.length - 1 ? S.lvNames[lv + 1] : '', remain: lv < TITLE_PTS.length - 1 ? Math.max(0, nextAt - pts) : 0, ratio: ratio };
+  }
+  function clamp01(v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
+  function wonPhrase(lang, won) {
+    var S = strOf(lang);
+    if (won >= 100000000) return fmtTpl(S.scUnitBig, { v: (won / 100000000).toFixed(1).replace(/\.0$/, '') });
+    if (won >= 10000) return fmtTpl(S.scUnit, { v: fmt(Math.round(won / 10000)) });
+    return fmtTpl(S.scUnitSmall, { v: fmt(won) });
+  }
+  function refreshHeroTiles(playedCount) {
+    var lang = stressLang(), S = strOf(lang);
+    var played = playedCount;
+    if (played === undefined) { played = 0; for (var i = 0; i < GAMES.length; i++) if (state.played[GAMES[i].key]) played++; }
+    var hits = Math.max(0, state.hits || 0), score = Math.max(0, state.totalScore || 0);
+    /* ① 화풀이 환산 */
+    var hc = hitConvOf(hits);
+    if (els.hitsLbl) els.hitsLbl.textContent = S.hitsLbl;
+    if (els.hitsSub) els.hitsSub.textContent = fmtTpl(S.hitsSub, { n: fmt(hits) });
+    if (els.hitsConv) {
+      if (hits <= 0) els.hitsConv.textContent = S.hits0;
+      else if (!hc.cur) els.hitsConv.textContent = S.hitsUnder;
+      else els.hitsConv.textContent = hc.n === 1 ? fmtTpl(S.hitsOne, { name: hc.cur[lang] }) : fmtTpl(S.hitsDone, { name: hc.cur[lang], n: fmt(hc.n) });
+    }
+    /* ② 칭호 & 승진 게이지 */
+    var tt = titleOf(lang, played, score);
+    if (els.lvTitle) els.lvTitle.textContent = tt.cur;
+    if (els.lvLbl) els.lvLbl.textContent = tt.lv >= TITLE_PTS.length - 1 ? S.lvMax : (tt.next ? fmtTpl(S.lvNext, { n: fmt(tt.remain), name: tt.next }) : S.lvLbl);
+    if (els.lvFill) els.lvFill.style.width = Math.round(clamp01(tt.ratio) * 100) + '%';
+    /* ③ 뇌동 방어 환산 (1점 = 100원) */
+    var won = score * 100;
+    if (els.scoreLbl) els.scoreLbl.textContent = S.scLbl;
+    if (els.scoreSub) els.scoreSub.textContent = S.funShort;
+    if (els.scoreConv) els.scoreConv.textContent = wonPhrase(lang, won);
+    if (els.funLine) els.funLine.textContent = S.fun;
+    els._tile = { lang: lang, S: S, played: played, hits: hits, score: score, hc: hc, tt: tt, won: won };
+  }
+  function bindHeroTiles() {
+    function tap(kind) {
+      var d = els._tile; if (!d) { refreshHeroTiles(); d = els._tile; }
+      var S = d.S, lang = d.lang;
+      if (kind === 'hit') {
+        if (d.hits <= 0) { toast(S.hitsLbl + ' · ' + S.hits0); return; }
+        var conv = !d.hc.cur ? S.hitsUnder : fmtTpl(d.hc.n === 1 ? S.hitsOne : S.hitsDone, { name: d.hc.cur[lang], n: fmt(d.hc.n) });
+        if (!d.hc.next) { toast(fmtTpl(S.hitToastMax, { h: fmt(d.hits), conv: conv })); return; }
+        var nxt = fmtTpl(S.hitNext, { name: d.hc.next[lang], n: fmt(Math.max(0, d.hc.next.n - d.hits)) });
+        toast(fmtTpl(S.hitToast, { h: fmt(d.hits), conv: conv, next: nxt }), { ms: 3200 });
+      } else if (kind === 'lv') {
+        if (d.tt.lv >= TITLE_PTS.length - 1) toast(fmtTpl(S.lvToastMax, { cur: d.tt.cur }), { ms: 3000 });
+        else toast(fmtTpl(S.lvToast, { cur: d.tt.cur, name: d.tt.next, n: fmt(d.tt.remain), p: d.played, s: fmt(d.score) }), { ms: 3200 });
+      } else {
+        var w = d.won >= 100000000 ? (fmt(d.won) + '원') : fmt(d.won) + '원';
+        toast(fmtTpl(S.scToast, { pts: fmt(d.score), won: w }), { ms: 3200 });
+      }
+    }
+    [[els.stHit, 'hit'], [els.stLv, 'lv'], [els.stSc, 'sc']].forEach(function (pair) {
+      var el = pair[0]; if (!el) return;
+      el.addEventListener('click', function () { tap(pair[1]); });
+      el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(pair[1]); } });
+    });
   }
 
   function updateMuteBtn() {
@@ -2660,11 +2800,13 @@
               '<span class="mls-hero-badge">🥊 스트레스 풀기 · 8종</span>',
               '<h2>오늘의 스트레스,<br>여기서 다 부숴버려요!</h2>',
               '<p>주식·코인·직장 스트레스 사물만 모았어요. 안전하게, 찰지게!</p>',
+              /* v4.12.86 · 상단 3칸 — 화풀이 환산 · 칭호 승진 게이지 · 뇌동 방어 가상 환산 (탭하면 자세히) */
               '<div class="mls-hero-stats">',
-                '<div><b id="mlsTotalHits">0</b><span>총 해소 타격</span></div>',
-                '<div><b id="mlsPlayedCnt">0/10</b><span>도전한 게임</span></div>',
-                '<div><b id="mlsTotalScore">0</b><span>누적 점수</span></div>',
+                '<div class="mls-st mls-st-hit" id="mlsStHit" role="button" tabindex="0"><b id="mlsHitsConv" class="mls-small">–</b><span id="mlsHitsLbl">화풀이 환산</span><i class="mls-st-sub" id="mlsHitsSub">타격 0회</i></div>',
+                '<div class="mls-st mls-st-lv" id="mlsStLv" role="button" tabindex="0"><b id="mlsLvTitle" class="mls-small">Lv.1 평온한 주린이</b><span id="mlsLvLbl">내 칭호</span><i class="mls-lvbar"><em id="mlsLvFill"></em></i></div>',
+                '<div class="mls-st mls-st-sc" id="mlsStSc" role="button" tabindex="0"><b id="mlsScoreConv" class="mls-small">+0만 원</b><span id="mlsScoreLbl">뇌동 방어 환산</span><i class="mls-st-sub" id="mlsScoreSub">재미용</i></div>',
               '</div>',
+              '<p class="mls-funline" id="mlsFunLine">재미로 보는 환산이에요 · 실제 돈과 무관해요</p>',
             '</div>',
             '<div class="mls-grid" id="mlsGrid"></div>',
             '<footer class="mls-foot">',
@@ -2714,7 +2856,21 @@
     els.totalHits = document.getElementById('mlsTotalHits');
     els.playedCnt = document.getElementById('mlsPlayedCnt');
     els.totalScore = document.getElementById('mlsTotalScore');
+    els.hitsConv = document.getElementById('mlsHitsConv');
+    els.hitsLbl = document.getElementById('mlsHitsLbl');
+    els.hitsSub = document.getElementById('mlsHitsSub');
+    els.lvTitle = document.getElementById('mlsLvTitle');
+    els.lvLbl = document.getElementById('mlsLvLbl');
+    els.lvFill = document.getElementById('mlsLvFill');
+    els.scoreConv = document.getElementById('mlsScoreConv');
+    els.scoreLbl = document.getElementById('mlsScoreLbl');
+    els.scoreSub = document.getElementById('mlsScoreSub');
+    els.funLine = document.getElementById('mlsFunLine');
+    els.stHit = document.getElementById('mlsStHit');
+    els.stLv = document.getElementById('mlsStLv');
+    els.stSc = document.getElementById('mlsStSc');
     els.grid = document.getElementById('mlsGrid');
+    bindHeroTiles();
     els.stage = document.getElementById('mlsStage');
     els.score = document.getElementById('mlsScore');
     els.comboBox = document.getElementById('mlsComboBox');

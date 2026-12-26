@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════════════════════════════════
-   마켓라이브 · 🔮 오늘의 투자 띠별 운세 — 독립 모듈 (v1.0.0)
+   마켓라이브 · 🐉 오늘의 투자 띠별 운세 — 독립 모듈 (v1.0.0)
    ─ 개미놀이터 / 홈 / SEO 랜딩(/fortune/)용. 기존 파일과 충돌하지 않는
      단일 파일 모듈 (CSS 자동 주입 · 외부 라이브러리 0 · 0원 · 저작권 0%).
    ─ 연동: <script src="ml_fortune.js"></script> 한 줄 +
@@ -1006,20 +1006,39 @@
     ui.els.hd.innerHTML =
       '<div class="mlf-hd1">' +
         '<div><div class="mlf-kicker">MARKET LIVE · 마켓라이브</div>' +
-        '<h2 class="mlf-title">🔮 오늘의 투자 띠별 운세</h2></div>' +
+        '<h2 class="mlf-title">🐉 오늘의 투자 띠별 운세</h2></div>' +
         '<button type="button" class="mlf-x" id="mlfCloseBtn" aria-label="닫기">✕</button>' +
       '</div>' +
       '<div class="mlf-date" id="mlfDate"><span>' + esc(d.dateKo) + '</span><i>·</i><span>' + esc(d.ganji.dayLabel) + '</span><i>·</i><span>납음 ' + esc(d.ganji.naeum) + '</span></div>' +
       '<div class="mlf-actions">' +
-        '<button type="button" class="mlf-btn gold" id="mlfCardBtn">📸 12띠 카드 저장</button>' +
+        '<button type="button" class="mlf-btn gold" id="mlfCardBtn">📷 이미지 공유</button>' +
         '<button type="button" class="mlf-btn" id="mlfCopyBtn">📋 카톡 복사</button>' +
       '</div>' +
       '<div class="mlf-mine-row"><span class="mlf-mine-lbl">⭐ 내 띠</span><div class="mlf-chips" id="mlfChips">' + chipsHtml() + '</div></div>';
 
     $('#mlfCloseBtn', ui.els.hd).addEventListener('click', closeModal);
+    /* v4.12.86 · 표준 이미지 공유 미리보기 시트(#capModal · 공유하기/이미지 복사/이미지 저장) 로 통일 */
     $('#mlfCardBtn', ui.els.hd).addEventListener('click', function () {
-      downloadShareCard(ui.date).then(function (r) {
-        toast('📸 12띠 카드 저장 완료! (' + r.name + ')', 2600);
+      var ymd = ui.date;
+      buildShareCard(ymd).then(function (canvas) {
+        var name = 'fortune-card-' + ymd + '.png';
+        var text = getDailyText(ymd);
+        var fallbackDl = function () {
+          downloadShareCard(ymd).then(function (r) {
+            toast('📸 12띠 카드 저장 완료! (' + r.name + ')', 2600);
+          }).catch(function () { toast('카드 저장에 실패했어요 · 잠시 후 다시 시도해 주세요'); });
+        };
+        var open = (typeof window.openCapModal === 'function') ? window.openCapModal : null;
+        if (open && document.getElementById('capModal') && canvas.toBlob) {
+          try {
+            canvas.toBlob(function (blob) {
+              if (!blob) { fallbackDl(); return; }
+              try { open(blob, name, text, canvas); } catch (_) { fallbackDl(); }
+            }, 'image/png');
+            return;
+          } catch (_) {}
+        }
+        fallbackDl();
       }).catch(function () { toast('카드 저장에 실패했어요 · 잠시 후 다시 시도해 주세요'); });
     });
     $('#mlfCopyBtn', ui.els.hd).addEventListener('click', function () {
@@ -1047,7 +1066,7 @@
 
     var html =
       '<div class="mlf-sum">' +
-        '<div class="mlf-sum-ico">🔮</div>' +
+        '<div class="mlf-sum-ico">🐉</div>' +
         '<div class="mlf-sum-tx">' +
           '<b>오늘의 전체 기운 · ' + esc(d.overall.stars) + ' (평균 ' + d.overall.avg + '점)</b>' +
           '<small>오늘의 1위 ' + top.emoji + ' ' + esc(top.label) + ' ' + top.score + '점 · 오늘의 주의: ' + esc(d.caution) + '</small>' +
@@ -1176,7 +1195,7 @@
     var medals = ['🥇', '🥈', '🥉'];
     var sorted = d.zodiacs.slice().sort(function (a, b) { return a.rank - b.rank; });
     var lines = [];
-    lines.push('🔮 오늘의 투자 띠별 운세');
+    lines.push('🐉 오늘의 투자 띠별 운세');
     lines.push(d.date.replace(/-/g, '.') + ' (' + d.weekday + ') · ' + d.ganji.dayLabel + ' · ' + d.overall.stars);
     lines.push('');
     sorted.forEach(function (z) {
@@ -1353,7 +1372,7 @@
 
     /* 타이틀 · 날짜 */
     g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-    var title = '🔮 오늘의 투자 띠별 운세';
+    var title = '🐉 오늘의 투자 띠별 운세';
     var ts = fitFont(g, 700, title, W - 150, 60, 44);
     g.fillStyle = '#FFFFFF';
     g.fillText(title, W / 2, 152);
