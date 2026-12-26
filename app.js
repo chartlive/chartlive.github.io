@@ -12838,14 +12838,15 @@ function updateChartLegend() {
 }
 function syncChartFooter() {
   const src = $('#chartSrc'), rl = $('#chartRange');
+  /* v4.12.80c · P0 핫픽스 — 보이는 봉 범위(visI0/visI1)를 함수 첫머리로 올림(블록 안 선언 → ReferenceError) */
+  let visI0 = 0, visI1 = Math.max(0, (CH.candles || []).length - 1);
+  if (CH.view && CH.candles && CH.candles.length) { visI0 = Math.max(0, Math.min(CH.candles.length - 1, Math.ceil(CH.view.a))); visI1 = Math.max(visI0, Math.min(CH.candles.length - 1, Math.floor(CH.view.b))); }
   if (src) {
     /* v4.12.62 · CFD 차트 캡션 — Ostium 봉이면 'Ostium 실시간 오라클 (CFD) · 주기 · N개 · HH:MM:SS'(인베스팅닷컴 없음).
        Ostium 봉이 실패해 인베스팅 봉으로 내려온 경우에만 '인베스팅 봉 · 주기 · N개 · 현재가 Ostium'.
        rtyf(US 2000)는 시세·봉이 같은 인베스팅이라 출처를 한 번만 쓰고 시각·실시간만 덧붙인다 */
     const it = CH.item, q = it && it.cfd ? state.quotes[it.id] : null;
     /* v4.12.80 · 화면에 실제로 그리는 봉 수(기본 120봉·줌 반영)로 표기 — '176개' 라벨과 120봉 화면 불일치 해소 */
-    let visI0 = 0, visI1 = CH.candles.length - 1;
-    if (CH.view && CH.candles.length) { visI0 = Math.max(0, Math.min(CH.candles.length - 1, Math.ceil(CH.view.a))); visI1 = Math.max(visI0, Math.min(CH.candles.length - 1, Math.floor(CH.view.b))); }
     const visN = visI1 - visI0 + 1;
     let txt = CH.src ? `${CH.src} · ${visN}개` : '';
     if (txt && q) {
