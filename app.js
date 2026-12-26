@@ -4799,7 +4799,8 @@ function ovCapItems() {
   try { ovSyncCoins(); } catch (_) {}
   const MAX = 20;
   let vis;
-  if (ovCur() === 'all' && !OV.more) {
+  /* v4.12.80d · '전체' 캡처는 펼침 상태와 무관하게 대표 12종(BTC·ETH 포함) 1열 카드로 고정 */
+  if (ovCur() === 'all') {
     const p = OV_CAP_PICK.map((c) => (OV.items || []).find((x) => String(x.code).toUpperCase() === c)).filter(Boolean);
     vis = p.length ? p : ovVisibleItems();
   } else vis = ovVisibleItems();

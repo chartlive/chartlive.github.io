@@ -23,25 +23,23 @@ async def main():
         for key, name in targets:
             n0 = len(errs)
             ok = await pg.evaluate("""(q)=>{ try {
-                const pool = (window.state && state.quotes) ? Object.keys(state.quotes) : [];
-                let id = null;
-                if (/[0-9]{6}/.test(q)) id = null;
-                // 파이낸스 함수로 검색
-                if (typeof searchPool === 'function') { const arr = searchPool(q); if (arr && arr.length) id = arr[0].id; }
-                if (!id) { try { const arr = window.searchAllItems ? searchAllItems(q) : null; if (arr && arr.length) id = arr[0].id; } catch(_){} }
-                if (id) { openSheet(id); return 'open:' + id; }
-                return 'noid:' + q;
+                const arr = (typeof searchCatalog === 'function') ? searchCatalog(q) : [];
+                const it = arr && arr.length ? arr[0] : null;
+                if (!it) return 'noid:' + q;
+                openSheet(it.id);
+                return 'open:' + it.id;
             } catch(e){ return 'ERR ' + String(e); } }""", key)
             await pg.wait_for_timeout(3500)
-            st = await pg.evaluate("""()=>{ const m=document.querySelector('#sheet, #detailSheet, .sheet.open, #ds');
-                const rl=document.getElementById('chartRange'); const src=document.getElementById('chartSrc');
-                const mini=document.querySelector('#jonghapMini, .jh-mini, canvas#jhMini, #dsMini, canvas.jh-mini-cv');
-                const ai=document.querySelector('#jonghapAi, .jh-ai, #jhAi');
-                return {range: rl?rl.textContent.trim():'', src: src?src.textContent.trim():'', mini: mini? (mini.innerText||mini.tagName||'') .slice(0,40) : '', ai: ai? (ai.innerText||'').slice(0,60):'', sheetOpen: !!document.querySelector('.sheet.open, #sheet:not([hidden]), #ds:not([hidden])')}; }""")
+            st = await pg.evaluate("""()=>{ const rl=document.getElementById('chartRange'); const src=document.getElementById('chartSrc');
+                const sheet=document.getElementById('sheet')||document.getElementById('ds');
+                const mini=document.querySelector('#dsMini, .ds-mini, .jh-mini, canvas.jh-mini-cv, #miniChart, canvas#miniChart');
+                const ai=[...document.querySelectorAll('.gpt-one, .ds-ai, .jh-ai, [data-dsai], .ds-sum')].map(x=>(x.innerText||'').trim().slice(0,50)).filter(Boolean);
+                const canv=[...document.querySelectorAll('#sheet canvas, #ds canvas, .sheet canvas')].map(c=>c.width+'x'+c.height);
+                return {range: rl?rl.textContent.trim():'', src: src?src.textContent.trim():'', sheetOpen: !!(sheet && !sheet.hidden), canv, ai: ai.slice(0,2)}; }""")
             newerrs = errs[n0:]
             ck(f"[H-{key}] 상세 시트 — {name} · pageerror 0 · 기간 라벨 · 캡션", ok.startswith("open:") and not newerrs and bool(st["range"]), {"open": ok, "errs": newerrs, **st})
             await pg.screenshot(path=os.path.join(DL, f"v41280c_detail_{key.replace(' ', '')}.png"))
-            await pg.evaluate("()=>{ try{ closeSheet && closeSheet(); }catch(_){} const b=document.querySelector('#sheetClose, [data-close-sheet], .sheet .x, .sheet-close'); if(b) b.click(); }")
+            await pg.evaluate("()=>{ try{ if (typeof closeSheet === 'function') closeSheet(); }catch(_){} }")
             await pg.wait_for_timeout(800)
         ck("[H-ALL] 전체 pageerror 0", len(errs) == 0, errs[:5])
         await br.close()

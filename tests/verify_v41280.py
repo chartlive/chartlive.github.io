@@ -96,7 +96,7 @@ async def part2(br):
        n["rest"] >= 1 and "쉬어가기" in n["restT"] and "새 탭에서 열립니다" not in n["foot"] and "원문 보기" in n["foot"], {"rest": n["rest"], "foot": n["foot"][-90:]})
     await pg.screenshot(path=os.path.join(DL, "v41280_news_tabs_m390.png"))
     # 세그먼트 탭 전환 (증시·경제 → 코인 → 생활경제)
-    seg = await pg.evaluate("""()=>{ const out={}; document.querySelector('[data-nseg="mkt"]').click(); out.mktRows=document.querySelectorAll('#newsSeg .nrow.rk').length; out.mktOn=!!document.querySelector('#newsSeg .nrow.rk.hot'); out.mktCnt=!!document.querySelector('#newsSeg .nrow .cnt')||out.mktRows>0; out.tick=!!document.querySelector('#nsegTick .nseg-tbadge'); document.querySelector('[data-nseg="coin"]').click(); out.coin=document.querySelectorAll('#newsSeg .nrow.rk').length; document.querySelector('[data-nseg="life"]').click(); return out; }""")
+    seg = await pg.evaluate("""()=>{ const out={}; document.querySelector('[data-nseg="mkt"]').click(); out.mktRows=document.querySelectorAll('#newsSeg .nrow.rk').length; out.mktOn=!!document.querySelector('#newsSeg .nrow-rk.hot'); out.mktCnt=!!document.querySelector('#newsSeg .nrow .cnt')||out.mktRows>0; out.tick=!!document.querySelector('#nsegTick .nseg-tbadge'); document.querySelector('[data-nseg="coin"]').click(); out.coin=document.querySelectorAll('#newsSeg .nrow.rk').length; document.querySelector('[data-nseg="life"]').click(); return out; }""")
     await pg.wait_for_timeout(3500)
     life = await pg.evaluate("()=>({life: document.querySelectorAll('#newsSeg .nrow.rk').length, cur: (document.querySelector('#newsSeg [data-nseg].on')||{}).textContent||''})")
     ck("[M4] 세그먼트 탭 — 증시·경제/코인 순위 1~3 강조 + 우측 건수 배지 + 하단 롤링 티커 · 생활경제 로딩",
@@ -124,7 +124,7 @@ async def part2(br):
     # 뉴스 캡처 (브리핑 1:1)
     await pg.evaluate(TEXT_HOOK)
     await pg.evaluate("()=>{ const b=document.querySelector('#capNews'); if(b) b.click(); }")
-    okc = await wait_for(pg, "()=>{ const m=document.getElementById('capModal'); return m && !m.hidden && typeof CAP !== "undefined" && CAP.items && CAP.items.length>0; }", 25)
+    okc = await wait_for(pg, "()=>{ const m=document.getElementById('capModal'); return m && !m.hidden && typeof CAP !== 'undefined' && CAP.items && CAP.items.length>0; }", 25)
     await pg.wait_for_timeout(900)
     cap = await pg.evaluate("""()=>{ const cv=CAP.items[0].canvas; const u = cv && cv.toDataURL ? cv.toDataURL('image/png') : (CAP.items[0].dataUrl||'');
       return {w: cv?cv.width:0, h:cv?cv.height:0, url:u, brief:(CAP.briefText||''), txt:(window.__CAPTXT||[]), briefBtn: !document.getElementById('capBriefCopy').hidden}; }""")
@@ -213,7 +213,7 @@ async def part3(br):
     # 청산맵 캡처
     await pg.evaluate(TEXT_HOOK)
     await pg.evaluate("()=>{ const b=document.querySelector('.w480-liq [data-liq-cap]'); if(b) b.click(); }")
-    ok = await wait_for(pg, "()=>{ const m=document.getElementById('capModal'); return m && !m.hidden && typeof CAP !== "undefined" && CAP.items && CAP.items.length>0; }", 25)
+    ok = await wait_for(pg, "()=>{ const m=document.getElementById('capModal'); return m && !m.hidden && typeof CAP !== 'undefined' && CAP.items && CAP.items.length>0; }", 25)
     await pg.wait_for_timeout(800)
     cap2 = await pg.evaluate("""()=>{ const cv=CAP.items[0].canvas; const u=cv&&cv.toDataURL?cv.toDataURL('image/png'):(CAP.items[0].dataUrl||''); return {w:cv?cv.width:0,h:cv?cv.height:0,url:u,txt:(window.__CAPTXT||[])}; }""")
     save_dataurl(cap2.get("url", ""), os.path.join(DL, "v41280_cap_liqmap.png"))
@@ -245,9 +245,15 @@ async def part3(br):
     ck("[L7] 전체화면 닫기 → 카드 원위치 복귀 · 모달 제거", back["inHost"] and not back["fs"], back)
     # 드래그: 가로 팬 → view 변경 / 세로 드래그 경계 체이닝 → scrollY 변화
     box = await (await pg.query_selector('.w480-liq-cv')).bounding_box()
-    v0 = await pg.evaluate("()=>document.querySelector('.w480-liq').dataset.view")
     cx, cy = box["x"] + box["width"] * 0.5, box["y"] + box["height"] * 0.5
-    await pg.mouse.move(cx, cy); await pg.mouse.down(); await pg.mouse.move(cx + 90, cy, steps=8); await pg.mouse.up()
+    # 먼저 휠로 확대(기본 뷰가 전체 구간이면 좌우 이동 여지가 없으므로)
+    await pg.mouse.move(cx, cy)
+    for _ in range(4):
+        await pg.mouse.wheel(0, -120)
+        await pg.wait_for_timeout(120)
+    await pg.wait_for_timeout(500)
+    v0 = await pg.evaluate("()=>document.querySelector('.w480-liq').dataset.view")
+    await pg.mouse.move(cx, cy); await pg.mouse.down(); await pg.mouse.move(cx - 90, cy, steps=8); await pg.mouse.up()
     await pg.wait_for_timeout(600)
     v1 = await pg.evaluate("()=>document.querySelector('.w480-liq').dataset.view")
     ck("[L8] 청산맵 가로 드래그 → 시간축 이동 (data-view 변경)", v0 != v1, {"before": v0, "after": v1})
