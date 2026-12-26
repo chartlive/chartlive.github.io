@@ -10,10 +10,10 @@
 (function(){try{var h=String(location.hostname||'').toLowerCase();if(h==='chartlive.github.io'||h==='www.chartlive.github.io'){location.replace('https://marketlive.kr'+location.pathname+location.search+location.hash);}}catch(_){}})();
 </script>
 <title>마켓라이브 · 실시간 코스피·야간선물·나스닥 선물·코인</title>
-<meta name="description" content="코스피·코스닥·야간선물·나스닥 선물·코인 시세를 실시간으로 한 화면에. 외국인·기관 수급, 청산맵, 경제 캘린더, 뉴스 속보, AI 시황 리포트까지 무료·회원가입 없이." />
+<meta name="description" content="코스피 야간선물·미장·코인 실시간 시세부터 무료 지표·작도 무제한 차트, 수급·예탁금, 청산맵까지 로그인 없이." />
 
 <!-- PWA / 홈 화면 추가 -->
-<link rel="manifest" href="manifest.json?v=4.12.92d" />
+<link rel="manifest" href="manifest.json?v=4.12.93" />
 <!-- v4.12.89 · 홈 AI 히어로 포스터(LCP) 선반입 — v480_widgets.js ASSET_V(4.12.85b)와 같은 주소로 1회만 받는다 -->
 <link rel="preload" as="image" href="assets/luna-poster.webp?v=4.12.85b" fetchpriority="high" />
 <meta name="application-name" content="마켓라이브" />
@@ -23,15 +23,15 @@
 <meta name="apple-mobile-web-app-title" content="마켓라이브" />
 <meta name="format-detection" content="telephone=no" />
 <!-- v4.11.1 · 전 플랫폼 금색 마켓라이브 아이콘 통일 (구글 파비콘 48배수 정사각형 규정 충족) -->
-<link rel="icon" href="/favicon.ico?v=4.12.92d" sizes="any" />
-<link rel="shortcut icon" href="/favicon.ico?v=4.12.92d" />
-<link rel="icon" type="image/png" sizes="16x16" href="/icons/icon-16.png?v=4.12.92d" />
-<link rel="icon" type="image/png" sizes="32x32" href="/icons/icon-32.png?v=4.12.92d" />
-<link rel="icon" type="image/png" sizes="48x48" href="/icons/icon-48.png?v=4.12.92d" />
-<link rel="icon" type="image/png" sizes="96x96" href="/icons/icon-96.png?v=4.12.92d" />
-<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=4.12.92d" />
-<link rel="icon" type="image/png" sizes="512x512" href="/icons/icon-512.png?v=4.12.92d" />
-<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png?v=4.12.92d" />
+<link rel="icon" href="/favicon.ico?v=4.12.93" sizes="any" />
+<link rel="shortcut icon" href="/favicon.ico?v=4.12.93" />
+<link rel="icon" type="image/png" sizes="16x16" href="/icons/icon-16.png?v=4.12.93" />
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/icon-32.png?v=4.12.93" />
+<link rel="icon" type="image/png" sizes="48x48" href="/icons/icon-48.png?v=4.12.93" />
+<link rel="icon" type="image/png" sizes="96x96" href="/icons/icon-96.png?v=4.12.93" />
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=4.12.93" />
+<link rel="icon" type="image/png" sizes="512x512" href="/icons/icon-512.png?v=4.12.93" />
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png?v=4.12.93" />
 <!-- v4.11.1 · [#99166] PWA 스플래시 흰 테두리 방지 — 첫 페인트 전부터 배경을 #0b111e 로 고정 -->
 <style id="splashBg">html,body{background:#0b111e}</style>
 <script>
@@ -62,7 +62,7 @@ window.addEventListener('appinstalled', function () {
 <meta property="og:site_name" content="마켓라이브" />
 <meta property="og:url" content="https://marketlive.kr/" />
 <meta property="og:title" content="마켓라이브 · 실시간 코스피·야간선물·나스닥 선물·코인" />
-<meta property="og:description" content="코스피·코스닥·야간선물·나스닥 선물·코인 시세를 실시간으로 한 화면에. 외국인·기관 수급, 청산맵, 경제 캘린더, 뉴스 속보, AI 시황 리포트까지 무료·회원가입 없이." />
+<meta property="og:description" content="코스피 야간선물·미장·코인 실시간 시세부터 무료 지표·작도 무제한 차트, 수급·예탁금, 청산맵까지 로그인 없이." />
 <meta property="og:image" content="https://marketlive.kr/icons/og-share.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -72,7 +72,7 @@ window.addEventListener('appinstalled', function () {
 <meta name="twitter:site" content="@marketlive_kr" />
 <meta name="twitter:creator" content="@marketlive_kr" />
 <meta name="twitter:title" content="마켓라이브 · 실시간 코스피·야간선물·나스닥 선물·코인" />
-<meta name="twitter:description" content="코스피·코스닥·야간선물·나스닥 선물·코인 시세를 실시간으로 한 화면에. 외국인·기관 수급, 청산맵, 경제 캘린더, 뉴스 속보, AI 시황 리포트까지 무료·회원가입 없이." />
+<meta name="twitter:description" content="코스피 야간선물·미장·코인 실시간 시세부터 무료 지표·작도 무제한 차트, 수급·예탁금, 청산맵까지 로그인 없이." />
 <meta name="twitter:image" content="https://marketlive.kr/icons/og-share.png" />
 
 <!-- 검색엔진 등록 · SEO (v4.8.15 · v4.8.16 고검색 키워드 보강) -->
@@ -199,10 +199,12 @@ window.addEventListener('appinstalled', function () {
 
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="styles.css?v=4.12.92d" />
-<link rel="stylesheet" href="v480_widgets.css?v=4.12.92d" />
-<link rel="stylesheet" href="v483_report.css?v=4.12.92d" />
-<link rel="stylesheet" href="v486_news_rank.css?v=4.12.92d" />
+<link rel="stylesheet" href="styles.css?v=4.12.93" />
+<!-- v4.12.93 · 🌡️ 증시 체온계 4칸 (예탁금·신용융자·미수금/반대매매·CMA) -->
+<link rel="stylesheet" href="ml_market_funds.css?v=4.12.93">
+<link rel="stylesheet" href="v480_widgets.css?v=4.12.93" />
+<link rel="stylesheet" href="v483_report.css?v=4.12.93" />
+<link rel="stylesheet" href="v486_news_rank.css?v=4.12.93" />
 <!-- v4.12.70 · Google AdSense 심사용 비동기 스크립트(async · 렌더 블로킹 0) -->
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6434460045873857" crossorigin="anonymous"></script>
 </head>
@@ -228,7 +230,7 @@ window.addEventListener('appinstalled', function () {
       <a href="/" class="brand" id="brandHome" aria-label="마켓라이브 홈으로 이동" title="홈으로">
         <span class="brand-mark" aria-hidden="true">
           <!-- v4.11.7 · 최종 확정 로고(2번 · 라이브 링 + ● LIVE + 실시간 증시·코인) — icons/icon-192.png 최종 마크 -->
-          <img src="/icons/icon-192.png?v=4.12.92d" width="28" height="28" alt="" decoding="async" />
+          <img src="/icons/icon-192.png?v=4.12.93" width="28" height="28" alt="" decoding="async" />
         </span>
         <h1 class="brand-name">마켓라이브</h1>
         <span class="live" id="liveChip"><i></i>LIVE</span>
@@ -279,6 +281,14 @@ window.addEventListener('appinstalled', function () {
         <button class="icon-btn alertbtn" id="alertBtn" type="button" aria-label="가격 알림" data-mount="v480" hidden>
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3.4a5.6 5.6 0 00-5.6 5.6v3.3l-1.5 2.9a.9.9 0 00.8 1.3h12.6a.9.9 0 00.8-1.3l-1.5-2.9V9A5.6 5.6 0 0012 3.4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.7 19.3a2.5 2.5 0 004.6 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
           <i class="alertdot" id="alertDot" hidden></i>
+        </button>
+        <!-- v4.12.93 · 🧭 메뉴·기능 검색 (PC 전용 · Ctrl+K) -->
+        <button class="icon-btn" id="menuSearchBtn" type="button" aria-label="메뉴·기능 검색" title="메뉴·기능 검색 (Ctrl+K)">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+            <path d="M4 7h11M4 12h7M4 17h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="16" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M18.4 14.4l2.4 2.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
         </button>
         <button class="icon-btn" id="searchBtn" type="button" aria-label="종목 검색">
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 16l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -374,6 +384,10 @@ window.addEventListener('appinstalled', function () {
         <div class="qgrid" id="hQuick"></div>
         <button class="hm-more ml-morebtn" id="hMktMore" type="button">전체 보기 ›</button>
       </div>
+      <!-- v4.12.93 · 🌡️ 증시 체온계 4칸 (예탁금·신용융자·미수금/반대매매·CMA) — ml_market_funds.js -->
+      <div class="hm-sec" id="hFundsSec">
+        <div id="mlmfMount"></div>
+      </div>
       <div class="hm-sec" id="hWatchSec">
         <div class="hm-h"><b id="hWatchTitle">⭐ 추천 관심종목</b><button type="button" class="ml-help-btn" data-help="homeWatch" aria-label="도움말">?</button></div>
         <div class="hlist" id="hWatch"></div>
@@ -457,6 +471,10 @@ window.addEventListener('appinstalled', function () {
         <button class="clearbtn" id="clearSearch" type="button" aria-label="검색 닫기" title="검색 닫기">
           <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
         </button>
+      </div>
+      <!-- v4.12.93 · 🧭 메뉴·기능 검색 안내 버튼 -->
+      <div class="mlos-svbar" id="mlosSvBar">
+        <button type="button" class="mlos-svbtn" id="searchMenuBtn"><b>🔍 메뉴·기능 검색</b><em>청산맵 · 김프 · 복기 …</em></button>
       </div>
     </div>
     <div class="searchbody" id="searchBody"></div>
@@ -686,10 +704,15 @@ window.addEventListener('appinstalled', function () {
 
   <!-- v4.12.31 · 정적 브랜드 소개 푸터 — JS 없이도 읽히는 자연스러운 소개 + 소개 페이지 링크(숨김 텍스트 아님 · 키워드 도배 없음) -->
   <!-- v4.12.35 · P1 — 첫 페인트에 소개 카드가 먼저 보였다가 홈으로 바뀌던 CLS 제거: hidden 으로 시작해 init() setNav 뒤 표시 -->
-  <!-- v4.12.90 · 실제로 보이는 깔끔한 미니 소개 섹션(정적 HTML · 클로킹 오해 0 · 구글·네이버·애드센스 동시 유리) -->
-  <section class="site-intro" id="siteIntro" aria-label="마켓라이브 소개" hidden>
-    <h2>마켓라이브 — 실시간 증시 한눈에</h2>
+  <!-- v4.12.93 · 네이버 검색 권고(80자 이내) 반영 + 첫 HTML 부터 보이는 소개 카드(hidden 제거 · JS 실행 전에도 핵심 무기 3줄·가이드 링크 노출) -->
+  <section class="site-intro" id="siteIntro" aria-label="마켓라이브 소개">
+    <h2>마켓라이브 — 무료 실시간 증시 대시보드</h2>
     <p>코스피·코스닥, 코스피200 선물·야간선물, 나스닥·S&amp;P500, 환율·금·은·비트코인, 외국인·기관 수급, 경제 뉴스와 일정을 회원가입 없이 무료로 보여 주는 증시 대시보드입니다.</p>
+    <ul class="site-intro-feats">
+      <li><b>무료 프로 차트</b> — 지표·그리기 무제한, EMA·일목균형표·스토캐스틱·VWAP, 바 리플레이, 2분할, 작도 1초 공유 (로그인 없이!)</li>
+      <li><b>코스피 야간선물 · 24H 글로벌</b> — 나스닥·S&amp;P500·금·WTI·환율·김프·청산맵</li>
+      <li><b>한국형 수급 · 증시 자금</b> — 외국인·기관 수급, 투자자예탁금·신용융자·공매도, 경제 캘린더·속보</li>
+    </ul>
     <div class="site-intro-links">
       <a href="/guide/">📚 초보자 가이드</a>
       <a href="/data-sources/">📡 데이터 출처 안내</a>
@@ -698,12 +721,9 @@ window.addEventListener('appinstalled', function () {
     <p class="site-intro-note">참고용 시세이며 투자 판단의 책임은 본인에게 있습니다. · 권리침해·삭제 요청: <b>marketlive.kr@gmail.com</b> (확인 후 24시간 내 조치)</p>
   </section>
 
+  <!-- v4.12.93 · 소개 문구는 위 #siteIntro 카드 한 곳으로 통합 — 푸터는 링크·카톡 채널 한 줄만(중복 소개 박스 0) -->
   <footer class="site-foot" id="siteFoot" hidden>
-    <p><b>마켓라이브</b>(마켓 라이브 · MarketLive)는 실시간 코스피·야간선물·나스닥 선물·코인·김프·청산맵을 한 화면에서 보는 무료 증시 대시보드입니다. 회원가입 없이 시세·수급·차트·뉴스·AI 시황 리포트를 바로 볼 수 있어요.</p>
-    <p class="foot-links"><a href="/about.html">마켓라이브 소개</a> · <a href="/guide/">초보자 가이드</a> · <a href="/data-sources/">데이터 출처 안내</a> · <a href="/privacy.html">개인정보처리방침</a></p>
-    <p class="foot-legal">권리침해·삭제 요청: marketlive.kr@gmail.com (확인 후 24시간 내 조치)</p>
-    <!-- v4.12.78 · 💬 카카오톡 공식 채널 · 1:1 문의 -->
-    <p class="foot-kakao"><a href="https://pf.kakao.com/_xoCCkX" target="_blank" rel="noopener noreferrer">💬 카카오톡 채널</a> · <a href="https://pf.kakao.com/_xoCCkX/chat" target="_blank" rel="noopener noreferrer">1:1 문의하기</a></p>
+    <p class="foot-links"><a href="/privacy.html">개인정보처리방침</a> · <a href="https://pf.kakao.com/_xoCCkX" target="_blank" rel="noopener noreferrer">💬 카카오톡 채널</a> · <a href="https://pf.kakao.com/_xoCCkX/chat" target="_blank" rel="noopener noreferrer">1:1 문의하기</a></p>
   </footer>
 </main>
 
@@ -749,6 +769,10 @@ window.addEventListener('appinstalled', function () {
   <div class="mlmenu-hd"><b>☰ 전체메뉴</b><button type="button" class="mlmenu-x" id="mlMenuClose" aria-label="닫기">✕</button></div>
   <div class="mlmenu-in">
     <!-- v4.12.86d · 맨 위 프로필 카드 — 큰 아바타 + 닉네임(✏️·🎲) + 현재 스트레스 칭호 + 🎨 캐릭터 꾸미기 -->
+    <!-- v4.12.93 · 🧭 메뉴·기능 검색 (모바일·PC 공용 진입) -->
+    <button type="button" id="menuSearchRow" class="mlm-row mlos-drawer-search">
+      <i aria-hidden="true">🔍</i><span>메뉴·기능 검색</span><em>청산맵·김프·복기…</em><b aria-hidden="true">›</b>
+    </button>
     <div class="mlprof" id="mlProfileCard"></div>
     <section class="mlmenu-sec">
       <h3>커뮤니티 · 도구</h3>
@@ -770,6 +794,8 @@ window.addEventListener('appinstalled', function () {
     <section class="mlmenu-sec">
       <h3>설정 · 채널</h3>
       <button type="button" class="mlm-row" data-mlmenu="settings"><i aria-hidden="true">⚙️</i><span>설정</span><em>언어 · 알림 · 표시 · 설치</em><b aria-hidden="true">›</b></button>
+      <!-- v4.12.93 · ☁️ 기기 연결 (PC·폰 자동 동기화 · 로그인 없이) -->
+      <button type="button" class="mlm-row" id="drawerSyncRow"><i aria-hidden="true">☁️</i><span>기기 연결</span><em>PC·폰 자동 동기화 (로그인 없이)</em><b aria-hidden="true">›</b></button>
       <a class="mlm-row" href="https://pf.kakao.com/_xoCCkX" target="_blank" rel="noopener noreferrer"><i aria-hidden="true">💬</i><span>공식 카카오톡 채널</span><em>@marketlive</em><b aria-hidden="true">›</b></a>
       <button type="button" class="mlm-row" data-mlmenu="chat"><i aria-hidden="true">💬</i><span>1:1 문의</span><em>앱에서 바로 메시지</em><b aria-hidden="true">›</b></button>
       <a class="mlm-row" href="mailto:marketlive.kr@gmail.com"><i aria-hidden="true">✉️</i><span>marketlive.kr@gmail.com</span><b aria-hidden="true">›</b></a>
@@ -978,12 +1004,12 @@ window.addEventListener('appinstalled', function () {
   <p class="heat-foot" id="heatFoot">타일을 누르면 해당 종목의 상세 차트가 열려요 · 시세 네이버 금융 기준 · 장중 약 1분마다 갱신</p>
 </section>
 
-<script src="i18n-data.js?v=4.12.92d"></script>
-<script src="i18n.js?v=4.12.92d"></script>
+<script src="i18n-data.js?v=4.12.93"></script>
+<script src="i18n.js?v=4.12.93"></script>
 <!-- v4.12.41 · 🏷️ 전역 닉네임(익명개미XXXX) — 설정 카드 · 3D 월드 아바타/채팅 · 기도 작성자 · 모의투자 성적표 · 로또/명언 공유 카드 공용 -->
-<script src="ml_nickname.js?v=4.12.92d"></script>
+<script src="ml_nickname.js?v=4.12.93"></script>
 <!-- v4.12.60 · 🚶 트레이딩룸 실사 루나 생활 루틴(창가 야경·소파 TV·데스크·침대 눕기 + 인사 대사) — v480_widgets.js 보다 먼저 로드 -->
-<script src="luna_routine.js?v=4.12.92d"></script>
+<script src="luna_routine.js?v=4.12.93"></script>
 <!-- v4.12.70 · ⚡ 모듈 lazy 로더 — 개미놀이터 미니게임·종목 상세 모듈은 실제로 열 때만 받는다(첫 로드 −374KB) -->
 <script>
 window.__MLLazyLoad = (function () {
@@ -997,7 +1023,7 @@ window.__MLLazyLoad = (function () {
       if (!P[f]) {
         P[f] = new Promise(function (res) {
           var sc = document.createElement('script');
-          sc.src = f + '?v=4.12.92d'; sc.async = true;
+          sc.src = f + '?v=4.12.93'; sc.async = true;
           sc.onload = function () { res(true); };
           sc.onerror = function () { res(false); };
           document.head.appendChild(sc);
@@ -1010,20 +1036,24 @@ window.__MLLazyLoad = (function () {
 })();
 </script>
 <!-- v4.8.0 · 알림·AI 비서·한강/김프·랭킹·투표·도구 위젯 모듈 (app.js 가 mountIntoSlots 로 붙인다) -->
-<script src="v480_widgets.js?v=4.12.92d"></script>
+<script src="v480_widgets.js?v=4.12.93"></script>
 <!-- v4.8.5 · 📰 마켓라이브 시황 리포트 — 국장 4타임 + 미장 4타임(8타임) · 뉴욕 시계 서머타임 자동 · 상단 지표 실시간 연동 -->
-<script src="v483_report.js?v=4.12.92d"></script>
+<script src="v483_report.js?v=4.12.93"></script>
 <!-- v4.8.6 · 🔥 섹터별 핫뉴스 랭킹 — 규칙 기반 화제도·이슈 클러스터링 (AI 뉴런 0) · app.js 보다 먼저 로드 -->
-<script src="v486_news_rank.js?v=4.12.92d"></script>
+<script src="v486_news_rank.js?v=4.12.93"></script>
 <!-- v4.12.70 · ⚡ 아래 5개(명언·로또·모의투자·스트레스·운세)는 첫 로드에서 빼고 개미놀이터 허브에서 열 때 window.__MLLazyLoad 로 불러온다 -->
 <!-- v4.12.31 · 🍀 오늘의 투자 명언 뽑기(포켓몬 TCG 카드) · 🎱 로또 번호 뽑기 · v4.12.35 🎮 통합 모의투자(1억 가상머니·주식 1×·코인 20×) — lazy 모듈 -->
 <!-- v4.12.53 · 🥊 스트레스 풀기(8종) · 🔮 오늘의 투자 띠별 운세 — lazy 모듈 -->
 <!-- v4.12.54 · 🎄 크리스마스/연말 시즌 에디션(리본·눈송이·카페재즈) — 독립 모듈 · 기간 2026-12-24~12-31 자동 · 2027-01-01 00:00 KST 자동 원복 -->
-<script src="ml_xmas.js?v=4.12.92d" defer></script>
+<script src="ml_xmas.js?v=4.12.93" defer></script>
 <!-- v4.12.59 · ⚡ rt.marketlive.kr 2초 실시간 시세 직결(SSE) — 신선한 채널만 CF 폴링 자동 생략 · 끊기면 즉시 기존 폴링 폴백 -->
-<script src="ml_rt_client.js?v=4.12.92d"></script>
+<script src="ml_rt_client.js?v=4.12.93"></script>
 <!-- v4.12.70 · 독립 모듈 4종(왜 움직였나 · 기업·재무 · 내 포트폴리오 · 종목 AI 브리핑)도 lazy — 종목 상세·설정(도구) 탭을 열 때 window.__MLLazyLoad 로 불러온다 -->
-<script src="app.js?v=4.12.92d"></script>
+<!-- v4.12.93 · 🔍 메뉴·기능 검색(Ctrl+K) + 차트 종목 바로 바꾸기 돋보기 — 독립 모듈 -->
+<script src="ml_omni_search.js?v=4.12.93"></script>
+<!-- v4.12.93 · ☁️ 비로그인 기기 동기화(QR/6자리) · 🔗 작도 포함 차트 공유 링크 · 🎯 차트 프리셋 -->
+<script src="ml_sync_share.js?v=4.12.93" defer></script>
+<script src="app.js?v=4.12.93"></script>
 <!-- v4.8.28 슬롯 · 위젯은 #v480HomeTopSlot · #v480HomeBottomSlot · #v480PlazaSlot · #alertBtn 에만 붙고
      이 파일의 코어 스크립트를 건드리지 않는다. -->
 </body>

@@ -44,6 +44,13 @@ ROOT_FILES=(
   ml_portfolio.js
   ml_quote_game.js
   ml_rt_client.js
+  ml_chart_ind.js
+  ml_chart_extras.js
+  ml_sync_share.js
+  ml_omni_search.js
+  ml_market_funds.js
+  ml_market_funds.css
+  ml_kr_flow_credit.js
   ml_stock_brief.js
   ml_stress_game.js
   ml_why_moved.js

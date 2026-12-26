@@ -12,8 +12,8 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 const KIS_BASE = 'https://openapi.koreainvestment.com:9443';
 
 /* ══ v1.10.28 · 버전 단일 원본 — /health · /ai/chat 응답이 이 상수만 읽는다(낡은 버전 표기 재발 차단) ══ */
-const WORKER_VERSION = '1.10.30';
-const SITE_VERSION = '4.12.92';
+const WORKER_VERSION = '1.10.31';
+const SITE_VERSION = '4.12.93';
 /* v1.10.29 · v4.12.90 — 소스 중앙 킬스위치(SOURCE_FLAGS). 경고가 들어오면 문제 소스만 false 로 바꿔 5분 만에 끈다.
    · kis·kiwoom = 국내 증권사(국내 시세) · hl = Hyperliquid(xyz 42 + core 60) · upbit = 업비트 공식 WS/REST
    · cnbc = 커버 못한 지수·선물·금리·미국주 전일 종가 · fxRef = Frankfurter 일일 기준환율(참고)
@@ -1164,7 +1164,7 @@ async function kisStockDaily(env, code, days) {
   for (let back = 0; back < 6 && !base; back++) {
     const end = shiftYmd(today, -back);
     const r = await kisGet(env, '/uapi/domestic-stock/v1/quotations/investor-trade-by-stock-daily', {
-      FID_COND_MRKT_DIV_CODE: 'J', FID_INPUT_ISCD: code, FID_INPUT_DATE_1: end,
+      FID_COND_MRKT_DIV_CODE: 'J', FID_COND_SCR_DIV_CODE: '20476', FID_INPUT_ISCD: code, FID_INPUT_DATE_1: end,
       FID_ORG_ADJ_PRC: '', FID_ETC_CLS_CODE: '',
     }, 'FHPTJ04160001', 15000);
     const got = (r && r.json) ? investorRows(r.json) : [];
@@ -1176,7 +1176,7 @@ async function kisStockDaily(env, code, days) {
   for (let i = 1; i < nWin && base; i++) {
     const end = shiftYmd(base, -i * 30);
     const r = await kisGet(env, '/uapi/domestic-stock/v1/quotations/investor-trade-by-stock-daily', {
-      FID_COND_MRKT_DIV_CODE: 'J', FID_INPUT_ISCD: code, FID_INPUT_DATE_1: end,
+      FID_COND_MRKT_DIV_CODE: 'J', FID_COND_SCR_DIV_CODE: '20476', FID_INPUT_ISCD: code, FID_INPUT_DATE_1: end,
       FID_ORG_ADJ_PRC: '', FID_ETC_CLS_CODE: '',
     }, 'FHPTJ04160001', 15000);
     const got = (r && r.json) ? investorRows(r.json) : [];
@@ -1507,6 +1507,315 @@ async function shortStock(env, code, days) {
   if (old && old.ok && Array.isArray(old.rows) && old.rows.length) return Object.assign({}, old, { ok: true, stale: 1, ts: Date.now() });
   return { ok: false, code, src: 'kis', ts: Date.now(), phase: marketPhase(), today, rows: [], error: String(err || '').slice(0, 160) };
 }
+
+/* ═══ ML_KR_FUNDS_CORE_START (v4.12.97 · worker/index.js — shortStock() 아래 · SUPPLY_PERIODS 위) ═══
+   🌡️ 증시 체온계 (금융위원회_금융투자협회종합통계정보 · 공공데이터포털 15094809 · 0원 · 공공누리 제1유형)
+   ─ GET /kr/market-funds    : 증시자금추이(getSecuritiesMarketTotalCapitalInfo)
+                             + 신용공여잔고추이(getGrantingOfCreditBalanceInfo)
+                             + CMA 현황(getCMAStatus)  → 60영업일 시계열
+   ─ GET /kr/credit-balance  : KIS FHPST04760000 daily-credit-balance (기존 kisGet·kisToken 재사용)
+   ⚠️ 비밀값은 env.DATA_GO_KR_API_KEY 로만 읽는다(하드코딩·출력 금지).
+   ⚠️ getCMAStatus 는 basDt 마다 '유형별 행 10개 + 합계 행 2개' 를 함께 준다.
+      합계 행은 유형별 행의 합과 같아 전 행을 합산하면 2배가 된다 → mngInvTgt !== '합계' 인 행만 합산한다.
+      (실데이터 60영업일 60/60 일치 검증: sample_kofia_60d.json meta.cmaAggregation)
+   ⚠️ numOfRows 를 생략하면 10건만 온다 → capital·credit 120, cma 1000 으로 고정. */
+const KOFIA_BASE = 'https://apis.data.go.kr/1160100/service/GetKofiaStatisticsInfoService';
+const KOFIA_OPS = {
+  capital: 'getSecuritiesMarketTotalCapitalInfo',
+  credit: 'getGrantingOfCreditBalanceInfo',
+  cma: 'getCMAStatus',
+};
+const KR_FUNDS_DAYS = 60;
+const KR_FUNDS_TTL = 6 * 3600 * 1000;        /* 메모리·Edge 6시간 (영업일 익일 13시 갱신 → 하루 최대 4회 호출) */
+const KR_FUNDS_KEY = 'kr_market_funds_v1';
+const KR_FUNDS_STALE = 'kr_market_funds_v1_stale';
+const KR_CREDIT_TTL_OPEN = 10 * 60 * 1000;   /* 장중 10분 */
+const KR_CREDIT_TTL_CLOSED = 6 * 3600 * 1000;/* 마감 후 6시간 (일별 데이터) */
+const KR_CREDIT_KV_TTL = 3600;               /* KIS_KV 미러 1시간 */
+
+function kofiaNum(v) {
+  if (v == null || v === '') return null;
+  const n = Number(String(v).replace(/,/g, '').trim());
+  return Number.isFinite(n) ? n : null;
+}
+function kofiaYmd(v) { const s = String(v == null ? '' : v).trim(); return /^\d{8}$/.test(s) ? s : ''; }
+function kofiaDash(ymd) { return /^\d{8}$/.test(ymd) ? ymd.slice(0, 4) + '-' + ymd.slice(4, 6) + '-' + ymd.slice(6, 8) : ''; }
+
+/* KOFIA OpenAPI 1회 호출 — serviceKey 는 env(Secret)에서만. URLSearchParams 가 안전하게 인코딩한다. */
+async function kofiaFetch(env, op, page, rows, timeout = 12000) {
+  const key = env && env.DATA_GO_KR_API_KEY;
+  if (!key) throw new Error('DATA_GO_KR_API_KEY secret not bound');
+  const qs = new URLSearchParams({ serviceKey: key, resultType: 'json', pageNo: String(page || 1), numOfRows: String(rows || 100) });
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), timeout);
+  try {
+    const r = await fetch(KOFIA_BASE + '/' + op + '?' + qs.toString(), { signal: ctl.signal, headers: { accept: 'application/json' } });
+    const txt = await r.text();
+    let j = null; try { j = JSON.parse(txt); } catch (_) {}
+    const hdr = j && j.response && j.response.header;
+    if (!r.ok || !hdr || String(hdr.resultCode) !== '00') {
+      throw new Error('kofia ' + op + ' HTTP ' + r.status + ' ' + String((hdr && hdr.resultMsg) || txt).slice(0, 120));
+    }
+    const body = j.response.body || {};
+    let items = body.items && body.items.item;
+    if (items == null) items = [];
+    if (!Array.isArray(items)) items = [items];
+    return { totalCount: kofiaNum(body.totalCount) || 0, items };
+  } finally { clearTimeout(timer); }
+}
+
+/* 한 basDt 의 CMA 행들 → 합계(합계 행 제외). 합계 행만 있으면 방어적으로 합계 행을 쓴다. */
+function kofiaCmaAggregate(rows) {
+  const out = { total: null, personal: null, corp: null, byType: {}, typeRows: 0, totalRows: 0, rows: Array.isArray(rows) ? rows.length : 0 };
+  if (!Array.isArray(rows) || !rows.length) return out;
+  let t = 0, p = 0, c = 0, hasP = false, hasC = false;
+  for (const x of rows) {
+    const kind = String((x && x.mngInvTgt) || '').trim();
+    const v = kofiaNum(x && x.actBal);
+    if (v == null) continue;
+    if (kind === '합계') { out.totalRows++; continue; }
+    out.typeRows++;
+    t += v;
+    out.byType[kind] = (out.byType[kind] || 0) + v;
+    const inv = String((x && x.invrCtg) || '').trim();
+    if (inv === '개인') { p += v; hasP = true; }
+    else if (inv === '기관') { c += v; hasC = true; }
+  }
+  if (out.typeRows > 0) {
+    out.total = t; out.personal = hasP ? p : null; out.corp = hasC ? c : null;
+  } else if (out.totalRows > 0) {
+    let tt = 0, pp = 0, cc = 0, hp = false, hc = false;
+    for (const x of rows) {
+      const kind = String((x && x.mngInvTgt) || '').trim();
+      const v = kofiaNum(x && x.actBal);
+      if (kind !== '합계' || v == null) continue;
+      tt += v;
+      const inv = String((x && x.invrCtg) || '').trim();
+      if (inv === '개인') { pp += v; hp = true; }
+      else if (inv === '기관') { cc += v; hc = true; }
+    }
+    out.total = tt; out.personal = hp ? pp : null; out.corp = hc ? cc : null;
+  }
+  return out;
+}
+
+/* 전일 대비 — 값/전일/증감(원)/증감률(%) · 없으면 null (0으로 나누기 금지) */
+function krDelta(cur, prev) {
+  const v = (typeof cur === 'number' && Number.isFinite(cur)) ? cur : null;
+  const p = (typeof prev === 'number' && Number.isFinite(prev)) ? prev : null;
+  const chg = (v != null && p != null) ? v - p : null;
+  const pct = (chg != null && p !== 0) ? Math.round((chg / p) * 10000) / 100 : null;
+  return { v, prev: p, chg, pct };
+}
+
+/* KOFIA 3종 원본 아이템 → /kr/market-funds 응답 (순수 함수 · 테스트용) */
+function buildKrMarketFunds(capItems, crdItems, cmaItems, opts) {
+  const wantDays = Math.max(2, Math.min(120, (opts && opts.days) || KR_FUNDS_DAYS));
+  const capBy = new Map(), crdBy = new Map(), cmaBy = new Map();
+  for (const x of (Array.isArray(capItems) ? capItems : [])) { const d = kofiaYmd(x && x.basDt); if (d) capBy.set(d, x); }
+  for (const x of (Array.isArray(crdItems) ? crdItems : [])) { const d = kofiaYmd(x && x.basDt); if (d) crdBy.set(d, x); }
+  for (const x of (Array.isArray(cmaItems) ? cmaItems : [])) {
+    const d = kofiaYmd(x && x.basDt); if (!d) continue;
+    if (!cmaBy.has(d)) cmaBy.set(d, []);
+    cmaBy.get(d).push(x);
+  }
+  const allDates = Array.from(capBy.keys()).sort();
+  const pick = allDates.slice(-wantDays);
+  if (!pick.length) return { ok: false, src: 'kofia', ts: Date.now(), error: 'KOFIA 응답에 날짜가 없습니다' };
+
+  const days = pick.map((d) => {
+    const c = capBy.get(d) || {};
+    const cr = crdBy.get(d) || null;
+    const cma = kofiaCmaAggregate(cmaBy.get(d) || []);
+    return {
+      basDt: d,
+      date: kofiaDash(d),
+      deposit: kofiaNum(c.invrDpsgAmt),
+      derivDeposit: kofiaNum(c.onbdDrvPrdTrRcAdvAmt),
+      rpBal: kofiaNum(c.toCstRpchCndBndSlgBal),
+      unpaid: kofiaNum(c.brkTrdUcolMny),
+      oppsAmt: kofiaNum(c.brkTrdUcolMnyVsOppsTrdAmt),
+      oppsPct: kofiaNum(c.ucolMnyVsOppsTrdRlImpt),
+      credit: cr ? kofiaNum(cr.crdTrFingWhl) : null,
+      kospi: cr ? kofiaNum(cr.crdTrFingScrs) : null,
+      kosdaq: cr ? kofiaNum(cr.crdTrFingKosdaq) : null,
+      loan: cr ? kofiaNum(cr.crdTrLndrWhl) : null,
+      dpsgScrt: cr ? kofiaNum(cr.dpsgScrtMogFing) : null,
+      cma: cma.total,
+      cmaPersonal: cma.personal,
+      cmaCorp: cma.corp,
+      cmaRows: cma.typeRows,
+    };
+  });
+  const last = days[days.length - 1];
+  const prev = days.length > 1 ? days[days.length - 2] : null;
+  const P = (k) => (prev ? prev[k] : null);
+  const latest = {
+    deposit: krDelta(last.deposit, P('deposit')),
+    credit: Object.assign(krDelta(last.credit, P('credit')), {
+      kospi: last.kospi, kosdaq: last.kosdaq,
+      kospiPct: (last.kospi != null && last.credit) ? Math.round(last.kospi / last.credit * 1000) / 10 : null,
+      kosdaqPct: (last.kosdaq != null && last.credit) ? Math.round(last.kosdaq / last.credit * 1000) / 10 : null,
+      loan: last.loan, dpsgScrt: last.dpsgScrt,
+    }),
+    unpaid: Object.assign(krDelta(last.unpaid, P('unpaid')), {
+      oppsAmt: last.oppsAmt, oppsPrev: P('oppsAmt'),
+      oppsChg: (last.oppsAmt != null && P('oppsAmt') != null) ? last.oppsAmt - P('oppsAmt') : null,
+      oppsPct: last.oppsPct, oppsPctPrev: P('oppsPct'),
+    }),
+    cma: Object.assign(krDelta(last.cma, P('cma')), { personal: last.cmaPersonal, corp: last.cmaCorp }),
+  };
+  return {
+    ok: true, src: 'kofia',
+    provider: '금융위원회 · 금융투자협회', license: '공공누리 제1유형', updateRule: '영업일 익일 13시 갱신', unit: 'KRW',
+    ts: Date.now(), basDt: last.basDt, date: last.date, prevDate: prev ? prev.date : '', prevBasDt: prev ? prev.basDt : '',
+    latest, days, count: days.length,
+  };
+}
+
+/* KOFIA 3종 병렬 조회 → /kr/market-funds 응답 */
+async function kofiaMarketFundsRaw(env) {
+  const [capRes, crdRes, cmaRes] = await Promise.all([
+    kofiaFetch(env, KOFIA_OPS.capital, 1, 120),   /* basDt 당 1행 → 120거래일 ≈ 6개월 */
+    kofiaFetch(env, KOFIA_OPS.credit, 1, 120),    /* basDt 당 1행 */
+    kofiaFetch(env, KOFIA_OPS.cma, 1, 1000),      /* basDt 당 12행(유형 10 + 합계 2) → 1000행 ≈ 83거래일 ≥ 60 */
+  ]);
+  return buildKrMarketFunds(capRes.items, crdRes.items, cmaRes.items, { days: KR_FUNDS_DAYS });
+}
+
+/* 캐시 3단 : 메모리·Edge(6h) → KIS_KV 미러(6h) → KOFIA 3종 병렬 → 실패 시 stale(7일) */
+async function krMarketFunds(env) {
+  try { const hit = await edgeGetJson(KR_FUNDS_KEY, KR_FUNDS_TTL); if (hit && hit.ok) return hit; } catch (_) {}
+  if (env && env.KIS_KV) {
+    try {
+      const kv = await env.KIS_KV.get(KR_FUNDS_KEY, 'json');
+      if (kv && kv.ok && kv.ts && (Date.now() - kv.ts < KR_FUNDS_TTL)) { try { gmemSet(KR_FUNDS_KEY, kv); } catch (_) {} return kv; }
+    } catch (_) {}
+  }
+  try {
+    const d = await kofiaMarketFundsRaw(env);
+    if (d && d.ok) {
+      try { await edgePutJson(KR_FUNDS_KEY, d, Math.round(KR_FUNDS_TTL / 1000)); } catch (_) {}
+      if (env && env.KIS_KV) { try { await env.KIS_KV.put(KR_FUNDS_KEY, JSON.stringify(d), { expirationTtl: Math.round(KR_FUNDS_TTL / 1000) }); } catch (_) {} }
+      try { await edgePutJson(KR_FUNDS_STALE, d, 7 * 86400); } catch (_) {}
+      return d;
+    }
+    return d || { ok: false, src: 'kofia', ts: Date.now(), error: 'empty' };
+  } catch (e) {
+    try {
+      const old = await edgeGetJsonAny(KR_FUNDS_STALE);
+      if (old && old.ok) return Object.assign({}, old, { stale: true, staleReason: String((e && e.message) || e).slice(0, 120) });
+    } catch (_) {}
+    return { ok: false, src: 'kofia', ts: Date.now(), error: String((e && e.message) || e).slice(0, 160) };
+  }
+}
+
+/* ── 종목별 신용융자 잔고 추이 (KIS FHPST04760000 daily-credit-balance) ── */
+function creditRowsOf(j) {
+  if (!j) return [];
+  for (const k of ['output1', 'output2', 'output']) {
+    const a = j[k];
+    if (Array.isArray(a) && a.length && Object.keys(a[0] || {}).some((x) => /whol_loan|stck_bsop_date/.test(x))) return a;
+  }
+  return [];
+}
+function mapCreditRows(out) {
+  /* v4.12.93 · 실응답(FHPST04760000)은 deal_date(매매일자)·stlm_date(결제일자)·stck_prpr 필드를 준다
+     — 기존 가정(stck_bsop_date·stck_clpr)도 함께 허용 */
+  return (Array.isArray(out) ? out : []).map((o) => ({
+    d: String((o && (o.deal_date || o.stck_bsop_date || o.stlm_date)) || '').slice(0, 8),
+    sd: String((o && o.stlm_date) || '').slice(0, 8),
+    c: num(o && (o.stck_clpr || o.stck_prpr)),
+    qty: num(o && o.whol_loan_rmnd_stcn),   /* 신용융자 잔고 주수 */
+    amt: num(o && o.whol_loan_rmnd_amt) * 10000,    /* KIS 응답 금액 단위는 만원 → 원으로 환산 (실측: 18,461,755주 × ≈19.7만원 = 363,675,652만원) */
+    gvrt: num(o && o.whol_loan_gvrt),       /* 담보비율 % */
+  })).filter((x) => /^\d{8}$/.test(x.d));
+}
+
+async function krCreditBalanceRaw(env, code, days) {
+  const today = kstParts().ymd;
+  const want = Math.max(5, Math.min(120, days || 40));
+  const out = [];
+  let err = '', base = null, todayPending = false;
+  /* 1) 최근 거래일 찾기 — 오늘이 휴장·개장 전이면 하루씩 물러난다(기존 shortStock 과 같은 방식) */
+  for (let back = 0; back < 6 && !base; back++) {
+    const end = shiftYmd(today, -back);
+    const r = await kisGet(env, '/uapi/domestic-stock/v1/quotations/daily-credit-balance', {
+      FID_COND_MRKT_DIV_CODE: 'J', FID_COND_SCR_DIV_CODE: '20476', FID_INPUT_ISCD: code, FID_INPUT_DATE_1: end,
+    }, 'FHPST04760000', 15000);
+    const j = r && r.json ? r.json : null;
+    const got = mapCreditRows(creditRowsOf(j));
+    if (got.length) { base = end; out.push.apply(out, got); }
+    else err = (j && (j.msg1 || j.msg_cd)) || (r ? ('HTTP ' + r.status + ' ' + String(r.text || '').slice(0, 120)) : 'no response');
+    await new Promise((res) => setTimeout(res, 100));
+  }
+  /* 2) 한 번에 ~30거래일 → 모자라면 30일 창을 옮겨 이어 붙인다 */
+  if (base && out.length < want) {
+    const have = new Set(out.map((x) => x.d));
+    let oldest = out.reduce((m, x) => (x.d < m ? x.d : m), out[0].d);
+    for (let i = 0; i < 4 && have.size < want; i++) {
+      /* 결제일자(stlm_date) 기준으로 한 칸 더 물러난다 — deal_date 로 물러나면 stlm_date 창이 겹쳐 같은 행만 다시 온다 */
+      const oRow = out.reduce((m, x) => (x.d < m.d ? x : m), out[0]);
+      const cur = (oRow && oRow.sd && /^\d{8}$/.test(oRow.sd)) ? oRow.sd : shiftYmd(oldest, -3);
+      const end = shiftYmd(cur, -1);
+      const r = await kisGet(env, '/uapi/domestic-stock/v1/quotations/daily-credit-balance', {
+        FID_COND_MRKT_DIV_CODE: 'J', FID_COND_SCR_DIV_CODE: '20476', FID_INPUT_ISCD: code, FID_INPUT_DATE_1: end,
+      }, 'FHPST04760000', 15000);
+      const j = r && r.json ? r.json : null;
+      const got = mapCreditRows(creditRowsOf(j)).filter((x) => !have.has(x.d));
+      if (!got.length) break;
+      got.forEach((x) => { have.add(x.d); out.push(x); });
+      const o2 = got.reduce((m, x) => (x.d < m ? x.d : m), oldest);
+      if (o2 >= oldest) break;
+      oldest = o2;
+      await new Promise((res) => setTimeout(res, 100));
+    }
+  }
+  /* 3) 중복 제거 · 최신순 정렬 · 장중 미완성 오늘 행 제거 */
+  const seen = new Set();
+  let rows = out.filter((x) => (seen.has(x.d) ? false : (seen.add(x.d), true))).sort((a, b) => (a.d < b.d ? 1 : -1));
+  if (rows.length && rows[0].d === today && !(rows[0].amt || rows[0].qty)) { rows.shift(); todayPending = true; }
+  rows = rows.slice(0, want);
+  if (rows.length) {
+    return { ok: true, code, src: 'kis', ts: Date.now(), phase: marketPhase(), today, todayPending, unit: 'KRW',
+      latest: rows[0], rows, note: 'KIS 신용융자 잔고 추이(일별) · 금액 원 · 담보비율 %' };
+  }
+  return { ok: false, code, src: 'kis', ts: Date.now(), phase: marketPhase(), today, rows: [], error: String(err || '').slice(0, 160) };
+}
+
+/* 캐시 3단 : 메모리·Edge(장중 10분 / 마감 6시간) → KIS_KV 미러(1시간) → KIS 호출 → 실패 시 stale(7일) */
+async function krCreditBalance(env, code, days) {
+  const want = Math.max(5, Math.min(120, days || 40));
+  const ttl = marketPhase() === 'open' ? KR_CREDIT_TTL_OPEN : KR_CREDIT_TTL_CLOSED;
+  const key = 'kr_credit_v2_' + code + '_' + want;
+  const kvKey = 'kr_credit_kv_v2_' + code + '_' + want;
+  try { const hit = await edgeGetJson(key, ttl); if (hit && hit.ok) return hit; } catch (_) {}
+  if (env && env.KIS_KV) {
+    try {
+      const kv = await env.KIS_KV.get(kvKey, 'json');
+      if (kv && kv.ok && kv.ts && (Date.now() - kv.ts < KR_CREDIT_KV_TTL * 1000)) { try { gmemSet(key, kv); } catch (_) {} return kv; }
+    } catch (_) {}
+  }
+  try {
+    const d = await krCreditBalanceRaw(env, code, want);
+    if (d && d.ok) {
+      try { await edgePutJson(key, d, Math.round(ttl / 1000)); } catch (_) {}
+      if (env && env.KIS_KV) { try { await env.KIS_KV.put(kvKey, JSON.stringify(d), { expirationTtl: KR_CREDIT_KV_TTL }); } catch (_) {} }
+      try { await edgePutJson('kr_credit_stale_v2_' + code, d, 7 * 86400); } catch (_) {}
+      return d;
+    }
+    const old = await edgeGetJsonAny('kr_credit_stale_v2_' + code);
+    if (old && old.ok && Array.isArray(old.rows) && old.rows.length) return Object.assign({}, old, { stale: true, ts: Date.now() });
+    return d || { ok: false, code, src: 'kis', ts: Date.now(), rows: [], error: 'empty' };
+  } catch (e) {
+    try {
+      const old = await edgeGetJsonAny('kr_credit_stale_v2_' + code);
+      if (old && old.ok) return Object.assign({}, old, { stale: true, ts: Date.now() });
+    } catch (_) {}
+    return { ok: false, code, src: 'kis', ts: Date.now(), rows: [], error: String((e && e.message) || e).slice(0, 160) };
+  }
+}
+/* ═══ ML_KR_FUNDS_CORE_END ═══ */
 
 const SUPPLY_PERIODS = { DAY: 'DAY', WEEK: 'WEEK', MONTH: 'MONTH' };
 const SUPPLY_MKTS = { ALL: 'ALL', KOSPI: 'KOSPI', KOSDAQ: 'KOSDAQ' };
@@ -11190,6 +11499,234 @@ async function fedwatchCompute(env) {
   };
 }
 
+/* ═══════════════════════════════════════════════════════════════════════════
+   v4.12.94 · ☁️ 로그인 없는 PC ↔ 폰 자동 동기화 (익명 번들 · 개인정보 0건)
+   ─ POST /sync/create  { syncKey?, payload?, updatedAt? } → { pairCode:'482-910', expiresAt, syncKey?, syncId, rev, updatedAt }
+   ─ POST /sync/pair    { code:'482910' }                  → { syncKey, syncId, payload?, updatedAt, rev }
+   ─ POST /sync/pull    { syncKey }                        → { payload?, updatedAt, rev, serverAt }
+   ─ POST /sync/push    { syncKey, payload, updatedAt, baseRev } → { rev, updatedAt, serverAt } | 409 conflict
+   ─ POST /sync/rotate  { syncKey }                        → { syncKey(새 키), syncId }
+   · D1 테이블 2개: ml_sync_bundles(key_hash) · ml_sync_pairs(code_hash)
+   · 서버가 아는 것 = 랜덤 키의 SHA-256 해시 + 시장 설정 JSON 뿐. 이메일·이름·IP 원문 저장 0.
+   · 페어링 숫자 6자리 = 10분 만료 일회용 · 사용 즉시 key_sealed='' 로 지운다.
+   · 용량 상한 256KB · 분당 요청 제한(메모리, isolate 단위) · 만료 행은 크론이 정리.
+   ═══════════════════════════════════════════════════════════════════════════ */
+const SYNC_MAX_BYTES = 256 * 1024;
+const SYNC_PAIR_TTL_MS = 10 * 60 * 1000;
+const SYNC_KEY_RE = /^[A-Za-z0-9_-]{32,64}$/;
+const SYNC_RL = globalThis.__mlSyncRL || (globalThis.__mlSyncRL = new Map());
+let SYNC_READY = false;
+
+function syncBase64Url(bytes) {
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function syncRandomKey() {
+  const b = new Uint8Array(32); crypto.getRandomValues(b); return syncBase64Url(b);
+}
+function syncRandomCode() {
+  /* 6자리 숫자 — 앞자리 0 허용(문자열 유지) */
+  const b = new Uint32Array(1); crypto.getRandomValues(b);
+  return String(b[0] % 1000000).padStart(6, '0');
+}
+async function syncSha256Hex(str) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(str)));
+  const u = new Uint8Array(buf);
+  let out = '';
+  for (let i = 0; i < u.length; i++) out += u[i].toString(16).padStart(2, '0');
+  return out;
+}
+function syncFmtCode(code6) { return String(code6).slice(0, 3) + '-' + String(code6).slice(3); }
+function syncNormCode(raw) {
+  const s = String(raw == null ? '' : raw).replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/\D/g, '');
+  return s.length === 6 ? s : '';
+}
+function syncInt(v) { const n = Number(v); return (isFinite(n) && n > 0) ? Math.floor(n) : 0; }
+async function syncEnsure(env) {
+  if (!env.DB) return false;
+  if (SYNC_READY) return true;
+  try {
+    await env.DB.prepare('CREATE TABLE IF NOT EXISTS ml_sync_bundles (sync_id TEXT PRIMARY KEY, key_hash TEXT NOT NULL UNIQUE, payload TEXT NOT NULL DEFAULT \'\', updated_at INTEGER NOT NULL DEFAULT 0, rev INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL, server_at INTEGER NOT NULL)').run();
+    await env.DB.prepare('CREATE TABLE IF NOT EXISTS ml_sync_pairs (code_hash TEXT PRIMARY KEY, sync_id TEXT NOT NULL, key_sealed TEXT NOT NULL DEFAULT \'\', expires_at INTEGER NOT NULL, used_at INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL)').run();
+    try { await env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_ml_sync_pairs_sync ON ml_sync_pairs (sync_id, expires_at)').run(); } catch (_) {}
+    try { await env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_ml_sync_pairs_exp ON ml_sync_pairs (expires_at)').run(); } catch (_) {}
+    SYNC_READY = true;
+    return true;
+  } catch (_) { return false; }
+}
+async function syncCleanup(env) {
+  if (!env.DB) return;
+  try { await env.DB.prepare('DELETE FROM ml_sync_pairs WHERE expires_at < ?1').bind(Date.now() - 86400000).run(); } catch (_) {}
+}
+/* 메모리 요청 제한 — isolate 단위 최선 노력(IP 원문은 저장하지 않는다) */
+function syncRateOk(bucket, ip, limit, windowMs) {
+  const now = Date.now();
+  const k = bucket + '|' + (ip || 'anon');
+  let a = SYNC_RL.get(k);
+  if (!a || now - a.t > windowMs) { a = { t: now, n: 0 }; SYNC_RL.set(k, a); }
+  a.n += 1;
+  if (SYNC_RL.size > 4000) {
+    for (const [kk, vv] of SYNC_RL) if (now - vv.t > 3600000) SYNC_RL.delete(kk);
+    while (SYNC_RL.size > 4000) SYNC_RL.delete(SYNC_RL.keys().next().value);
+  }
+  return a.n <= limit;
+}
+function syncJsonErr(status, error, message, extra) {
+  return jbody(Object.assign({ ok: false, error: error, message: message || '' }, extra || {}), status, { 'cache-control': 'no-store' });
+}
+function syncPayloadSize(payload) {
+  try { return new TextEncoder().encode(JSON.stringify(payload)).length; } catch (_) { return Infinity; }
+}
+function syncParsePayload(txt) {
+  if (!txt) return null;
+  try { const v = JSON.parse(txt); return (v && typeof v === 'object' && !Array.isArray(v)) ? v : null; } catch (_) { return null; }
+}
+function syncValidUpdatedAt(v) {
+  const n = Number(v);
+  return (Number.isFinite(n) && n > 0 && n < 4102444800000) ? Math.round(n) : 0;
+}
+
+async function syncHandle(request, env, url, p) {
+  if (request.method !== 'POST') return syncJsonErr(405, 'method', 'POST 로 불러 주세요.');
+  if (!env.DB) return syncJsonErr(503, 'storage', '저장소를 준비 중이에요. 잠시 뒤 다시 해 주세요.');
+  if (!(await syncEnsure(env))) return syncJsonErr(503, 'storage', '저장소를 준비 중이에요. 잠시 뒤 다시 해 주세요.');
+  const ip = request.headers.get('cf-connecting-ip') || request.headers.get('x-real-ip') || 'anon';
+  const clen = parseInt(request.headers.get('content-length') || '0', 10) || 0;
+  if (clen > SYNC_MAX_BYTES + 4096) return syncJsonErr(413, 'too_large', '옮길 내용이 너무 커요(최대 256KB).');
+  let raw = '';
+  try { raw = await request.text(); } catch (_) { raw = ''; }
+  if (raw.length > SYNC_MAX_BYTES + 4096) return syncJsonErr(413, 'too_large', '옮길 내용이 너무 커요(최대 256KB).');
+  let body = null;
+  try { body = raw ? JSON.parse(raw) : {}; } catch (_) { body = null; }
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return syncJsonErr(400, 'invalid_json', '요청을 읽지 못했어요.');
+
+  /* ── /sync/create ── 새 번들 + 10분 일회용 6자리 코드 (이미 연결된 기기는 기존 번들에 기기를 추가) ── */
+  if (p === '/sync/create') {
+    if (!syncRateOk('create', ip, 20, 10 * 60 * 1000)) return syncJsonErr(429, 'rate', '너무 자주 만들었어요. 잠시 뒤 다시 해 주세요.', { retry: 60 });
+    const now = Date.now();
+    let syncKey = '', syncId = '', rev = 0, curUpdatedAt = 0, row = null;
+    const givenKey = String(body.syncKey || '');
+    if (givenKey) {
+      if (!SYNC_KEY_RE.test(givenKey)) return syncJsonErr(400, 'invalid_key', '연결 정보가 올바르지 않아요.');
+      const kh0 = await syncSha256Hex(givenKey);
+      row = await env.DB.prepare('SELECT sync_id, rev, updated_at FROM ml_sync_bundles WHERE key_hash=?1').bind(kh0).first();
+      if (!row) return syncJsonErr(401, 'invalid_key', '연결이 끊겼어요. 다시 연결해 주세요.');
+      syncId = String(row.sync_id); rev = syncInt(row.rev); curUpdatedAt = Number(row.updated_at) || 0;
+      syncKey = givenKey;
+    } else {
+      syncKey = syncRandomKey();
+      syncId = syncRandomKey().slice(0, 22);
+    }
+    const kh = await syncSha256Hex(syncKey);
+    let payloadRow = null;
+    const atRaw = syncValidUpdatedAt(body.updatedAt) || now;
+    let hasPayload = false;
+    if (body.payload && typeof body.payload === 'object' && !Array.isArray(body.payload)) {
+      const size = syncPayloadSize(body.payload);
+      if (size > SYNC_MAX_BYTES) return syncJsonErr(413, 'too_large', '옮길 내용이 너무 커요(최대 256KB).');
+      hasPayload = true;
+      payloadRow = JSON.stringify(body.payload);
+    }
+    if (!row) {
+      await env.DB.prepare('INSERT INTO ml_sync_bundles(sync_id,key_hash,payload,updated_at,rev,created_at,server_at) VALUES (?1,?2,?3,?4,?5,?6,?7)')
+        .bind(syncId, kh, hasPayload ? payloadRow : '', hasPayload ? atRaw : 0, hasPayload ? 1 : 0, now, now).run();
+      rev = hasPayload ? 1 : 0; curUpdatedAt = hasPayload ? atRaw : 0;
+    } else if (hasPayload && atRaw > curUpdatedAt) {
+      rev += 1;
+      await env.DB.prepare('UPDATE ml_sync_bundles SET payload=?1, updated_at=?2, rev=?3, server_at=?4 WHERE sync_id=?5')
+        .bind(payloadRow, atRaw, rev, now, syncId).run();
+      curUpdatedAt = atRaw;
+    }
+    /* 이 번들의 옛 코드는 즉시 무효화 — 활성 코드는 항상 1개 */
+    try { await env.DB.prepare('UPDATE ml_sync_pairs SET expires_at=?1, key_sealed=\'\' WHERE sync_id=?2 AND used_at=0').bind(now, syncId).run(); } catch (_) {}
+    let code6 = '', codeHash = '', tries = 0;
+    do {
+      code6 = syncRandomCode();
+      codeHash = await syncSha256Hex('mlsync-code:' + code6);
+      const dup = await env.DB.prepare('SELECT 1 AS x FROM ml_sync_pairs WHERE code_hash=?1').bind(codeHash).first();
+      if (!dup) break;
+    } while (++tries < 5);
+    const expiresAt = now + SYNC_PAIR_TTL_MS;
+    await env.DB.prepare('INSERT INTO ml_sync_pairs(code_hash,sync_id,key_sealed,expires_at,used_at,created_at) VALUES (?1,?2,?3,?4,0,?5)')
+      .bind(codeHash, syncId, syncKey, expiresAt, now).run();
+    if (Math.random() < 0.2) { try { await syncCleanup(env); } catch (_) {} }
+    const out = { ok: true, pairCode: syncFmtCode(code6), expiresAt: expiresAt, expiresInMs: SYNC_PAIR_TTL_MS, syncId: syncId, rev: rev, updatedAt: curUpdatedAt, reused: !!row };
+    if (!givenKey) out.syncKey = syncKey;
+    return jbody(out, 200, { 'cache-control': 'no-store' });
+  }
+
+  /* ── /sync/pair ── 6자리 코드(10분·일회용) → syncKey 교환 + 즉시 풀 동기화 ── */
+  if (p === '/sync/pair') {
+    if (!syncRateOk('pair', ip, 20, 10 * 60 * 1000)) return syncJsonErr(429, 'rate', '너무 많이 시도했어요. 잠시 뒤 다시 해 주세요.', { retry: 60 });
+    const code6 = syncNormCode(body.code);
+    if (!code6) return syncJsonErr(400, 'invalid_code', '숫자 6개를 넣어 주세요. 예) 482-910');
+    const codeHash = await syncSha256Hex('mlsync-code:' + code6);
+    const now = Date.now();
+    const pair = await env.DB.prepare('SELECT sync_id, key_sealed, expires_at, used_at FROM ml_sync_pairs WHERE code_hash=?1').bind(codeHash).first();
+    if (!pair) return syncJsonErr(404, 'invalid_code', '번호가 맞지 않아요. PC 화면의 숫자를 다시 확인해 주세요.');
+    if (syncInt(pair.used_at) > 0) return syncJsonErr(410, 'used', '이미 한 번 쓴 번호예요. PC 화면에서 새 번호를 만들어 주세요.');
+    if (Number(pair.expires_at) < now) {
+      await env.DB.prepare('DELETE FROM ml_sync_pairs WHERE code_hash=?1').bind(codeHash).run();
+      return syncJsonErr(410, 'expired', '10분이 지나 번호가 사라졌어요. PC 화면에서 번호를 다시 만들어 주세요.');
+    }
+    const syncKey = String(pair.key_sealed || '');
+    if (!syncKey) return syncJsonErr(410, 'expired', '번호가 사라졌어요. PC 화면에서 번호를 다시 만들어 주세요.');
+    /* 일회용 — 쓰는 즉시 키를 지운다 */
+    await env.DB.prepare('UPDATE ml_sync_pairs SET used_at=?1, key_sealed=\'\' WHERE code_hash=?2').bind(now, codeHash).run();
+    const b = await env.DB.prepare('SELECT sync_id, payload, updated_at, rev FROM ml_sync_bundles WHERE sync_id=?1').bind(String(pair.sync_id)).first();
+    if (!b) return syncJsonErr(410, 'expired', '저장된 설정이 없어요. PC 화면에서 다시 시작해 주세요.');
+    const out = { ok: true, syncKey: syncKey, syncId: String(b.sync_id), rev: syncInt(b.rev), updatedAt: Number(b.updated_at) || 0, serverAt: now, payload: syncParsePayload(b.payload) };
+    return jbody(out, 200, { 'cache-control': 'no-store' });
+  }
+
+  /* ── /sync/pull · /sync/push · /sync/rotate ── 랜덤 syncKey(해시 일치)로만 접근 ── */
+  const key = String(body.syncKey || '');
+  if (!SYNC_KEY_RE.test(key)) return syncJsonErr(400, 'invalid_key', '연결 정보가 올바르지 않아요. 다시 연결해 주세요.');
+  const keyHash = await syncSha256Hex(key);
+  const b = await env.DB.prepare('SELECT sync_id, payload, updated_at, rev FROM ml_sync_bundles WHERE key_hash=?1').bind(keyHash).first();
+  if (!b) return syncJsonErr(401, 'invalid_key', '연결이 끊겼어요. 다시 연결해 주세요.');
+  const syncId = String(b.sync_id);
+  const now = Date.now();
+  const curRev = syncInt(b.rev);
+  const curUpdatedAt = Number(b.updated_at) || 0;
+
+  if (p === '/sync/pull') {
+    if (!syncRateOk('pull|' + syncId, ip, 120, 60 * 1000)) return syncJsonErr(429, 'rate', '잠시 뒤 다시 시도해 주세요.', { retry: 10 });
+    return jbody({ ok: true, syncId: syncId, rev: curRev, updatedAt: curUpdatedAt, serverAt: now, payload: syncParsePayload(b.payload) }, 200, { 'cache-control': 'no-store' });
+  }
+
+  if (p === '/sync/push') {
+    if (!syncRateOk('push|' + syncId, ip, 60, 60 * 1000)) return syncJsonErr(429, 'rate', '잠시 뒤 다시 시도해 주세요.', { retry: 10 });
+    if (!body.payload || typeof body.payload !== 'object' || Array.isArray(body.payload)) return syncJsonErr(400, 'invalid_payload', '저장할 내용이 비어 있어요.');
+    const size = syncPayloadSize(body.payload);
+    if (size > SYNC_MAX_BYTES) return syncJsonErr(413, 'too_large', '옮길 내용이 너무 커요(최대 256KB). 선(작도)을 조금 줄여 주세요.', { bytes: size });
+    const at = syncValidUpdatedAt(body.updatedAt);
+    if (!at) return syncJsonErr(400, 'invalid_time', '시간 값을 읽지 못했어요.');
+    const hasBase = body.baseRev != null && body.baseRev !== '';
+    const baseRev = parseInt(body.baseRev, 10) || 0;
+    /* 낙관적 잠금 — 다른 기기가 먼저 저장했으면 최신 본을 돌려준다(덮어쓰기 방지) */
+    if (hasBase && baseRev !== curRev) {
+      return jbody({ ok: false, error: 'conflict', rev: curRev, updatedAt: curUpdatedAt, serverAt: now, payload: syncParsePayload(b.payload) }, 409, { 'cache-control': 'no-store' });
+    }
+    const nextRev = curRev + 1;
+    await env.DB.prepare('UPDATE ml_sync_bundles SET payload=?1, updated_at=?2, rev=?3, server_at=?4 WHERE sync_id=?5')
+      .bind(JSON.stringify(body.payload), at, nextRev, now, syncId).run();
+    return jbody({ ok: true, syncId: syncId, rev: nextRev, updatedAt: at, serverAt: now }, 200, { 'cache-control': 'no-store' });
+  }
+
+  if (p === '/sync/rotate') {
+    if (!syncRateOk('rotate|' + syncId, ip, 10, 60 * 60 * 1000)) return syncJsonErr(429, 'rate', '너무 자주 바꿨어요. 잠시 뒤 다시 해 주세요.', { retry: 60 });
+    const newKey = syncRandomKey();
+    const newHash = await syncSha256Hex(newKey);
+    await env.DB.prepare('UPDATE ml_sync_bundles SET key_hash=?1, server_at=?2 WHERE sync_id=?3').bind(newHash, now, syncId).run();
+    try { await env.DB.prepare('UPDATE ml_sync_pairs SET expires_at=?1, key_sealed=\'\' WHERE sync_id=?2').bind(now, syncId).run(); } catch (_) {}
+    return jbody({ ok: true, rotated: true, syncKey: newKey, syncId: syncId, revokedAt: now, rev: curRev, updatedAt: curUpdatedAt }, 200, { 'cache-control': 'no-store' });
+  }
+
+  return syncJsonErr(404, 'not_found', '없는 기능이에요.');
+}
+
 export default {
   async fetch(request, env, ctx) {
     /* v1.10.19 · P0-1 — 요청마다 오리진을 계산해 AsyncLocalStorage 에 넣고 핸들러를 실행한다.
@@ -11223,7 +11760,7 @@ async function handleFetch(request, env, ctx, origin, acao) {
         /* v1.10.28 · 공개 /health 에서 운영 정보(keyHint·gemini 키 개수·plazaAdmin 여부) 제거 — 상태 확인에 필요한 필드만 */
         return jbody({ ok: true, service: 'chartlive-proxy', v: WORKER_VERSION, site: SITE_VERSION, keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           kv: !!env.KIS_KV, d1: !!env.DB, d1kv: true, ai: !!env.AI, aiModel: AI_OK_MODEL || '', aiPromptVer: AI_PROMPT_VER,
-          feats: ['hangang', 'lotto', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'ranking/us', 'sectors/kr', 'sectors/us', 'sectors/stocks', 'heatmap/kr', 'heatmap/us', 'heatmap/quotes', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'translate', 'ai/chat', 'ai/search', 'weather/kr', 'share', 'report/daily', 'report/live', 'report/list', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'investing/calendar', 'investing/futures', 'investing/candles', 'kis/trend/market', 'kis/trend/stock', 'nxt/market', 'turnover/daily', 'krx/close', 'short/root', 'short/top', 'short/stock', 'supply/top', 'themes/kr', 'themes/kr/{no}', 'company/kr/{code}', 'company/us/{ticker}', 'paper/rank', 'lotto/log', 'lotto/hits', 'fedwatch', 'fx/usdkrw', 'fx/ref', 'source-flags'],
+          feats: ['hangang', 'lotto', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'ranking/us', 'sectors/kr', 'sectors/us', 'sectors/stocks', 'heatmap/kr', 'heatmap/us', 'heatmap/quotes', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'translate', 'ai/chat', 'ai/search', 'weather/kr', 'share', 'report/daily', 'report/live', 'report/list', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'investing/calendar', 'investing/futures', 'investing/candles', 'kis/trend/market', 'kis/trend/stock', 'nxt/market', 'turnover/daily', 'krx/close', 'short/root', 'short/top', 'short/stock', 'kr/market-funds', 'kr/credit-balance', 'supply/top', 'themes/kr', 'themes/kr/{no}', 'company/kr/{code}', 'company/us/{ticker}', 'paper/rank', 'lotto/log', 'lotto/hits', 'fedwatch', 'fx/usdkrw', 'fx/ref', 'source-flags', 'sync/create', 'sync/pair', 'sync/pull', 'sync/push', 'sync/rotate'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
           flags: SOURCE_FLAGS, night: nightNow(), t: new Date().toISOString() });
       }
@@ -11610,6 +12147,24 @@ async function handleFetch(request, env, ctx, origin, acao) {
         return jbody(d, 200, { 'cache-control': 'public, max-age=' + Math.round(ttls / 1000) });
       }
       /* ── v1.10.2 · 🔥 수급주체별 상위 (네이버 trendForeignOrg · 외국인|기관 · ST만 · >100% 이상치 제외 · Edge Cache · KV 0) ── */
+      /* v4.12.93 · ☁️ 로그인 없는 동기화 — /sync/create · /sync/pair · /sync/pull · /sync/push · /sync/rotate */
+      if (p.indexOf('/sync/') === 0) return await syncHandle(request, env, url, p);
+      /* ── v4.12.93 · 🌡️ 증시 체온계 — 금융위원회·금융투자협회 KOFIA 3종(예탁금·신용융자·반대매매·CMA) · 60영업일 ──
+         메모리·Edge 6h + KIS_KV 6h 미러 · 실패 시 stale 7일 · 공공누리 제1유형(출처 표시) */
+      if (p === '/kr/market-funds') {
+        const d = await krMarketFunds(env);
+        return jbody(d, 200, { 'cache-control': 'public, max-age=' + (d && d.ok ? 21600 : 60) });
+      }
+      /* ── v4.12.93 · 📈 종목별 신용융자 잔고 추이 — 한투 KIS FHPST04760000 daily-credit-balance (기존 KIS 토큰 재사용) ──
+         ?symbol=005930 (또는 ?code=005930) · ?days=40(5~120) · 장중 10분 / 마감 6시간 Edge + KIS_KV 1시간 미러 */
+      if (p === '/kr/credit-balance') {
+        const code = String(url.searchParams.get('symbol') || url.searchParams.get('code') || '').replace(/[^0-9A-Za-z]/g, '');
+        if (!code) return jbody({ ok: false, error: 'symbol required' }, 400);
+        const days = Math.max(5, Math.min(120, parseInt(url.searchParams.get('days') || '40', 10) || 40));
+        const d = await krCreditBalance(env, code, days);
+        const ttlMs = marketPhase() === 'open' ? 600000 : 21600000;
+        return jbody(d, 200, { 'cache-control': 'public, max-age=' + (d && d.ok ? Math.round(ttlMs / 1000) : 60) });
+      }
       if (p === '/supply/top') {
         const who = String(url.searchParams.get('who') || 'foreign').toLowerCase() === 'org' ? 'org' : 'foreign';
         const market = String(url.searchParams.get('market') || 'ALL').toUpperCase();
@@ -12738,6 +13293,8 @@ async function handleScheduled(event, env, ctx) {
       try { if (env.DB && lottoAggWindow(p)) await lottoHitsEnsure(env, 'cron'); } catch (_) {}
       /* v1.10.21 · 👥 방문자 visit_seen 14일 초과 행 정리 (하루 한 번 06:10~06:14 KST) */
       try { if (env.DB && p.mins >= 6 * 60 + 10 && p.mins < 6 * 60 + 15) await visitD1Cleanup(env); } catch (_) {}
+      /* v4.12.93 · ☁️ 동기화 만료 페어링 코드 정리 (하루 한 번 06:15~06:19 KST) */
+      try { if (env.DB && p.mins >= 6 * 60 + 15 && p.mins < 6 * 60 + 20) await syncCleanup(env); } catch (_) {}
       /* v4.8.16 · 선물 장중 5분 꺾은선 누적 — 크론마다 조용히 갱신(장중일 때만) */
       try {
         if (futIntraWindow(p) || futFinalWindow(p)) {

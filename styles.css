@@ -2343,28 +2343,30 @@ main{
   .home > .hm-floor{ grid-column:1 / -1; margin:4px 2px -4px; }
   #view-home > .hm-floor{ margin:2px 24px 0; padding:0; }
   .home > #hMktSec{ grid-column:1 / span 8; grid-row:1; }
+  /* v4.12.93 · 🌡️ 증시 체온계 4칸 — 한 줄 전체 차지 · #hMktSec 바로 아래(2층) — 아래 기존 행은 +1 */
+  .home > #hFundsSec{ grid-column:1 / -1; grid-row:2; }
   .home > #hWatchSec{ grid-column:9 / span 4; grid-row:1; }
-  .home > #hmFloor2{ grid-row:2; }
-  .home > #hTrendSec{ grid-column:1 / span 8; grid-row:3 / span 2; }
-  .home > #hSentSec{ grid-column:9 / span 4; grid-row:3; align-self:stretch; }
+  .home > #hmFloor2{ grid-row:3; }
+  .home > #hTrendSec{ grid-column:1 / span 8; grid-row:4 / span 2; }
+  .home > #hSentSec{ grid-column:9 / span 4; grid-row:4; align-self:stretch; }
   .home > #hSentSec > .sg{ flex:1 1 auto; }
-  .home > #hShortSec{ grid-column:9 / span 4; grid-row:4; }
+  .home > #hShortSec{ grid-column:9 / span 4; grid-row:5; }
   .home > #v480HomeBottomSlot{
-    grid-column:1 / -1; grid-row:5; display:grid;
+    grid-column:1 / -1; grid-row:6; display:grid;
     grid-template-columns:minmax(0,1fr) minmax(0,1.05fr); gap:16px 18px; align-items:start;
   }
   #v480HomeBottomSlot > .w480-rank{ grid-column:1; grid-row:1; }
   #v480HomeBottomSlot > .w480-ss{ grid-column:2; grid-row:1; }
   #v480HomeBottomSlot > .nrk-card{ margin:0; }
-  .home > #hmFloor3{ grid-row:6; }
-  .home > #hNewsSec{ grid-column:1 / span 6; grid-row:7; }
-  .home > #hCalSec{ grid-column:7 / span 6; grid-row:7; }
-  .home > #hmFloor4{ grid-row:8; }
-  .home > #hOvWrap{ grid-column:1 / -1; grid-row:9; padding:0; }
-  .home > #v480HomeFunSlot{ grid-column:1 / -1; grid-row:10; }
+  .home > #hmFloor3{ grid-row:7; }
+  .home > #hNewsSec{ grid-column:1 / span 6; grid-row:8; }
+  .home > #hCalSec{ grid-column:7 / span 6; grid-row:8; }
+  .home > #hmFloor4{ grid-row:9; }
+  .home > #hOvWrap{ grid-column:1 / -1; grid-row:10; padding:0; }
+  .home > #v480HomeFunSlot{ grid-column:1 / -1; grid-row:11; }
   .home > #v480HomeFunSlot .w480-funs{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px 18px; align-items:stretch; }
   .home > #v480HomeFunSlot .w480-liqlink{ height:100%; }
-  .home > .hfine{ grid-column:1 / -1; grid-row:11; margin:0; }
+  .home > .hfine{ grid-column:1 / -1; grid-row:12; margin:0; }
 
   #hMktSec .qgrid{ grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; align-content:stretch; }
   #hMktSec .qc{ padding:13px 14px 12px; border-radius:14px; }
@@ -3492,7 +3494,7 @@ main{
 .boot-skel .bs-tall{ height:132px; }
 .boot-skel .bs-note{ margin:0; text-align:center; font-size:11px; font-weight:700; color:var(--tx-3); letter-spacing:-.2px; }
 @keyframes bsShimmer{ 0%{ background-position:120% 0; } 100%{ background-position:-120% 0; } }
-@media (min-width:1024px){ .boot-skel{ padding:14px 24px 30px; } .boot-skel .bs-grid{ grid-template-columns:repeat(4, minmax(0,1fr)); } }
+@media (min-width:1024px){ .boot-skel{ padding:14px 24px 30px; min-height:calc(100dvh - 30px); } .boot-skel .bs-grid{ grid-template-columns:repeat(4, minmax(0,1fr)); } }   /* v4.12.93 · PC 첫 페인트에서도 #siteIntro(hidden 제거)가 화면 밖 아래에 있어 JS 초기화 시 CLS 0 유지 */
 
 /* ═════════ v4.12.40 · 📉 공매도 3단 (홈 TOP 5 · 시장 탭 상위 30 · 종목 상세 현황) + 🔥 수급주체별 상위 · 📐 추정 평단 ═════════ */
 .shview{ padding:0 12px 4px; }
@@ -3696,27 +3698,29 @@ main{
   .home > .hm-sec > .trcard, .home > .hm-sec > .sg{ flex:0 0 auto; }
   .home > .hm-floor{ grid-column:1 / -1; margin:6px 2px 0; }
   .home > #hMktSec{ grid-column:1 / -1; grid-row:1; }
-  .home > #hmFloor2{ grid-row:2; }
-  .home > #hWatchSec{ grid-column:1; grid-row:3; }
-  .home > #hTrendSec{ grid-column:2; grid-row:3; }
+  /* v4.12.93 · 🌡️ 증시 체온계 4칸 — 한 줄 전체 차지 · #hMktSec 바로 아래(2층) — 아래 기존 행은 +1 */
+  .home > #hFundsSec{ grid-column:1 / -1; grid-row:2; }
+  .home > #hmFloor2{ grid-row:3; }
+  .home > #hWatchSec{ grid-column:1; grid-row:4; }
+  .home > #hTrendSec{ grid-column:2; grid-row:4; }
   .home > #v480HomeBottomSlot{
-    grid-column:1 / -1; grid-row:4; display:grid;
+    grid-column:1 / -1; grid-row:5; display:grid;
     grid-template-columns:minmax(0,1fr) minmax(0,1.05fr); gap:12px 14px; align-items:start;
   }
   .home > #v480HomeBottomSlot > .w480-rank{ grid-column:1; grid-row:1; }
   .home > #v480HomeBottomSlot > .w480-ss{ grid-column:2; grid-row:1; }
-  .home > #hShortSec{ grid-column:1; grid-row:5; }
-  .home > #hSentSec{ grid-column:2; grid-row:5; align-self:stretch; }
+  .home > #hShortSec{ grid-column:1; grid-row:6; }
+  .home > #hSentSec{ grid-column:2; grid-row:6; align-self:stretch; }
   .home > #hSentSec > .sg{ flex:1 1 auto; }
-  .home > #hmFloor3{ grid-row:6; }
-  .home > #hNewsSec{ grid-column:1; grid-row:7; }
-  .home > #hCalSec{ grid-column:2; grid-row:7; }
-  .home > #hmFloor4{ grid-row:8; }
-  .home > #hOvWrap{ grid-column:1 / -1; grid-row:9; padding:0; }
-  .home > #v480HomeFunSlot{ grid-column:1 / -1; grid-row:10; }
+  .home > #hmFloor3{ grid-row:7; }
+  .home > #hNewsSec{ grid-column:1; grid-row:8; }
+  .home > #hCalSec{ grid-column:2; grid-row:8; }
+  .home > #hmFloor4{ grid-row:9; }
+  .home > #hOvWrap{ grid-column:1 / -1; grid-row:10; padding:0; }
+  .home > #v480HomeFunSlot{ grid-column:1 / -1; grid-row:11; }
   .home > #v480HomeFunSlot .w480-funs{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px 14px; align-items:stretch; }
   .home > #v480HomeFunSlot .w480-liqlink{ height:100%; }
-  .home > .hfine{ grid-column:1 / -1; grid-row:11; margin:0; }
+  .home > .hfine{ grid-column:1 / -1; grid-row:12; margin:0; }
   /* 글로벌 마켓 지수 카드 — 2열 풀폭에선 4열 */
   #hMktSec .qgrid{ grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; }
   #hMktSec .qc{ padding:12px 13px 11px; }
@@ -3764,28 +3768,30 @@ main{
   .home > .hm-sec > .trcard, .home > .hm-sec > .sg{ flex:0 0 auto; }
   .home > .hm-floor{ grid-column:1 / -1; margin:8px 2px 0; }
   .home > #hMktSec{ grid-column:1 / -1; grid-row:1; }
-  .home > #hmFloor2{ grid-row:2; }
+  /* v4.12.93 · 🌡️ 증시 체온계 4칸 — 한 줄 전체 차지 · #hMktSec 바로 아래(2층) — 아래 기존 행은 +1 */
+  .home > #hFundsSec{ grid-column:1 / -1; grid-row:2; }
+  .home > #hmFloor2{ grid-row:3; }
   /* v4.12.81 · PC 3열 align-items:start — v4.12.67 stretch(행 높이 1189px 일괄 맞춤)로 짧은 카드 아래 큰 빈 백이 생기던 것 해제 */
-  .home > #hWatchSec{ grid-column:1; grid-row:3; }
-  .home > #hTrendSec{ grid-column:2; grid-row:3; }
-  .home > #hSentSec{ grid-column:3; grid-row:3; align-self:start; }
+  .home > #hWatchSec{ grid-column:1; grid-row:4; }
+  .home > #hTrendSec{ grid-column:2; grid-row:4; }
+  .home > #hSentSec{ grid-column:3; grid-row:4; align-self:start; }
   .home > #hSentSec > .sg{ flex:0 0 auto; }
   .home > #v480HomeBottomSlot{ display:contents; }
   .home > #v480HomeBottomSlot > .w480-ss .w480-ss-list,
   .home > #v480HomeBottomSlot > .w480-ss .w480-th-list{ max-height:560px; overflow-y:auto; overscroll-behavior:contain; }
-  .home > #hShortSec{ grid-column:3; grid-row:4; }
-  .home > #v480HomeBottomSlot > .w480-rank{ grid-column:1; grid-row:4; }
-  .home > #v480HomeBottomSlot > .w480-ss{ grid-column:2; grid-row:4; }
-  .home > #hShortSec{ grid-column:3; grid-row:4; }
-  .home > #hmFloor3{ grid-row:5; }
-  .home > #hNewsSec{ grid-column:1; grid-row:6; }
-  .home > #hCalSec{ grid-column:2; grid-row:6; }
-  .home > #v480HomeFunSlot{ grid-column:3; grid-row:6; }
+  .home > #hShortSec{ grid-column:3; grid-row:5; }
+  .home > #v480HomeBottomSlot > .w480-rank{ grid-column:1; grid-row:5; }
+  .home > #v480HomeBottomSlot > .w480-ss{ grid-column:2; grid-row:5; }
+  .home > #hShortSec{ grid-column:3; grid-row:5; }
+  .home > #hmFloor3{ grid-row:6; }
+  .home > #hNewsSec{ grid-column:1; grid-row:7; }
+  .home > #hCalSec{ grid-column:2; grid-row:7; }
+  .home > #v480HomeFunSlot{ grid-column:3; grid-row:7; }
   .home > #v480HomeFunSlot .w480-funs{ display:flex; flex-direction:column; gap:12px; }
   .home > #v480HomeFunSlot .w480-liqlink{ height:auto; }
-  .home > #hmFloor4{ grid-row:7; }
-  .home > #hOvWrap{ grid-column:1 / -1; grid-row:8; padding:0; }
-  .home > .hfine{ grid-column:1 / -1; grid-row:9; margin:0; }
+  .home > #hmFloor4{ grid-row:8; }
+  .home > #hOvWrap{ grid-column:1 / -1; grid-row:9; padding:0; }
+  .home > .hfine{ grid-column:1 / -1; grid-row:10; margin:0; }
   /* 24H 가 1층 상단으로 승격된 시간대엔 4층 소제목이 빈 껍데기가 되므로 숨긴다 (김프·청산맵은 3층 속보|일정 옆 3번째 열) */
   #view-home.ovprom #hmFloor4{ display:none; }
   /* 글로벌 마켓 지수 카드 — v4.12.81 · 9장이 5열이면 마지막 칸 빈칸 → 3×3 균형 */
@@ -5081,6 +5087,11 @@ body.st-idle .scrolltop{ opacity:.18; pointer-events:none; }
   background: rgba(230,198,117,.10); border: 1px solid rgba(230,198,117,.28); color: #e8c87a; font-size: 12px; font-weight: 700; text-decoration: none; }
 .site-intro-note { font-size: 11px !important; color: #7f8fab !important; margin: 0 !important; }
 .site-intro-note b { color: #a9b8d0; }
+/* v4.12.93 · 소개 카드 핵심 무기 3줄 (첫 HTML 부터 노출) */
+.site-intro-feats { margin: 2px 0 10px; padding: 0; list-style: none; display: grid; gap: 5px; }
+.site-intro-feats li { position: relative; padding-left: 14px; font-size: 12.5px; line-height: 1.55; color: #a9b8d0; word-break: keep-all; }
+.site-intro-feats li::before { content: "✦"; position: absolute; left: 0; top: 0; font-size: 10px; color: #f0b90b; }
+.site-intro-feats li b { color: #e8c87a; font-weight: 800; }
 .foot-links { margin: 6px 0 4px; font-size: 12px; }
 .foot-links a { color: #9db6ff; text-decoration: none; }
 .foot-legal { margin: 4px 0 0; font-size: 11.5px; color: #8c99ae; }
@@ -5103,3 +5114,128 @@ body.st-idle .scrolltop{ opacity:.18; pointer-events:none; }
 
 /* v4.12.90 · 프로필 카드 🎲 비활성(편집 모드에서만 활성) */
 .mlprof-ic[disabled] { opacity: .35; filter: grayscale(1); cursor: not-allowed; }
+
+/* ══════════════════════════════════════════════════════════════
+   v4.12.93 · 차트 프로 코어 — 손맛 7종 + 트레이딩뷰 불편 TOP 6 해결 UI
+   · 상단 1줄 빠른 타임프레임(1m 5m 15m 1H 4H 일 주 월 년) + 1줄 도구 바
+   · 기본 접힘 1줄 그리기 도구(가로 스크롤) + ★ 핀 즐겨찾기 1줄 + 지표 칩 ⚙
+   · 가격축 드래그 오버레이 · Auto/Log 미니 칩 · 선택 도형 플로팅 액션바
+   ══════════════════════════════════════════════════════════════ */
+/* ① 타임프레임 — 차트를 가리지 않는 1줄 빠른 탭 */
+.chart-top{ flex-wrap:nowrap; overflow:hidden; gap:6px; margin-bottom:5px; }
+.chart-top .tfsel{ flex:0 0 auto; }
+.chart-top .tfsel select{ height:30px; padding:0 17px 0 6px; font-size:11px; }
+.chart-top .bigtf{ flex:1 1 auto; min-width:0; flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; gap:1px; padding:2px; }
+.chart-top .bigtf::-webkit-scrollbar{ display:none; }
+.chart-top .bigtf button{ flex:0 0 auto; height:28px; min-width:25px; padding:0 5px; font-size:11px; }
+/* ② 1줄 도구 바 (아이콘 + 짧은 한글 라벨) */
+.chart-tools{ display:flex; flex-wrap:nowrap; align-items:center; gap:5px; margin:0 0 5px; padding:0 2px; }
+.chart-tools .ctbtn{
+  flex:0 0 auto; height:30px; min-width:30px; padding:0 7px; border-radius:9px;
+  display:inline-flex; align-items:center; justify-content:center; gap:4px;
+  background:var(--card-2); border:1px solid var(--line); color:var(--tx-2);
+  font-family:inherit; font-size:11px; font-weight:750; line-height:1; white-space:nowrap;
+}
+.chart-tools .ctbtn:active{ transform:scale(.96); }
+.chart-tools .ctbtn.on{ background:var(--accent-soft); border-color:color-mix(in srgb,var(--accent) 55%,transparent); color:color-mix(in srgb,var(--accent) 72%,#fff); }
+.chart-tools .ctype{ flex:0 0 auto; }
+.chart-tools .ctype button{ height:28px; min-width:24px; padding:0 5px; font-size:11px; }
+.chart-tools #chartLand{ margin-left:auto; }
+.chart-tools .chartcap-first, .chart-tools .chartfs-top{ margin-left:0; width:30px; height:30px; border-radius:9px; }
+.chart-tools .chart-more-btn{ padding:0 7px; }
+.chart-tools .chart-more-btn span{ font-size:10.5px; }
+.chart-tools .cdraw{ position:relative; }
+.chart-tools .cdraw[data-n]:after{
+  content:attr(data-n); position:absolute; top:-3px; right:-3px; min-width:13px; height:13px; padding:0 3px;
+  border-radius:7px; background:var(--accent); color:#fff; font-size:8.5px; font-weight:800; line-height:13px; text-align:center;
+}
+/* ③ 더보기 4종(리플레이·2분할·작도 공유·가격 알림) — 1줄 가로 스크롤 */
+.chart-more, .chart-pinbar{
+  display:flex; align-items:center; gap:5px; padding:0 2px 6px;
+  overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; white-space:nowrap;
+}
+.chart-more::-webkit-scrollbar, .chart-pinbar::-webkit-scrollbar{ display:none; }
+.chart-more[hidden], .chart-pinbar[hidden]{ display:none !important; }
+.chart-more button{
+  flex:0 0 auto; height:26px; padding:0 10px; border-radius:999px;
+  background:rgba(240,185,11,.10); border:1px solid rgba(240,185,11,.42); color:#ffd76a;
+  font-family:inherit; font-size:10.5px; font-weight:800; white-space:nowrap;
+}
+.chart-more button:active{ transform:scale(.97); }
+:root[data-theme="light"] .chart-more button{ color:#8a5a00; background:rgba(240,185,11,.14); }
+/* ④ ★ 핀 고정 즐겨찾기 1줄 — 모바일/PC 별도 저장 */
+.chart-pinbar{ padding-bottom:5px; }
+.chart-pinbar .pin-lb{ flex:0 0 auto; color:#f0b90b; font-size:10px; font-weight:900; }
+.chart-pinbar button{
+  flex:0 0 auto; height:24px; padding:0 8px; border-radius:999px;
+  background:var(--card-2); border:1px solid var(--line); color:var(--tx-2);
+  font-family:inherit; font-size:10.5px; font-weight:750; white-space:nowrap;
+}
+.chart-pinbar button.on{ background:var(--accent-soft); border-color:color-mix(in srgb,var(--accent) 55%,transparent); color:color-mix(in srgb,var(--accent) 72%,#fff); }
+.chart-pinbar .pin-edit{ border-style:dashed; color:var(--tx-3); background:transparent; }
+/* ⑤ 기본 접힘 1줄 그리기 도구 — 가로 스크롤(줄바꿈 0) + ★ 핀 토글 */
+.chart-draw{ flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; gap:4px; padding:0 2px 6px; }
+.chart-draw::-webkit-scrollbar{ display:none; }
+.chart-draw .dw-cell{ flex:0 0 auto; display:inline-flex; align-items:stretch; }
+.chart-draw .dw-cell > button[data-dt]{ border-top-right-radius:0; border-bottom-right-radius:0; border-right:0; }
+.chart-draw .dw-pin{
+  flex:0 0 auto; width:22px; min-width:22px; height:23px; padding:0; margin-left:0;
+  border-top-left-radius:0; border-bottom-left-radius:0;
+  font-size:10px; color:var(--tx-3); opacity:.6;
+}
+.chart-draw .dw-pin.on{ color:#f0b90b; opacity:1; background:rgba(240,185,11,.16); border-color:rgba(240,185,11,.55); }
+.chart-draw button{ height:23px; padding:0 8px; }
+/* ⑥ 지표 칩 — 아이콘+한글 라벨, 켜진 지표 옆 ⚙(기간 설정) */
+.chart-ind .ind-cell{ flex:0 0 auto; display:inline-flex; align-items:stretch; }
+.chart-ind .ind-cell > button[data-ind]{ border-top-right-radius:0; border-bottom-right-radius:0; }
+.chart-ind .ind-cell > button[data-ind]:only-child{ border-top-right-radius:999px; border-bottom-right-radius:999px; }
+.chart-ind .ind-cfg{
+  flex:0 0 auto; width:22px; min-width:22px; padding:0; margin-left:-1px;
+  border-top-left-radius:0; border-bottom-left-radius:0; font-size:10px; opacity:.55;
+}
+.chart-ind .ind-cell > button.on + .ind-cfg{ opacity:1; color:#ffd76a; border-color:rgba(240,185,11,.55); background:rgba(240,185,11,.12); }
+.chart-ind .ind-cell > button[data-ind].on{ border-top-right-radius:0; border-bottom-right-radius:0; }
+/* ⑦ OHLC 고정 1줄 바 — 시/고/저/종/등락 한 줄 고정 */
+.chart-legend{ flex-wrap:nowrap; overflow:hidden; gap:1px 4px; font-size:9px; letter-spacing:-.2px; padding-bottom:4px; }
+.chart-legend .lg-i b.up{ color:var(--up); }
+.chart-legend .lg-i b.down{ color:var(--down); }
+.chart-legend .lg-i b.flat{ color:var(--tx); }
+/* ⑧ 가격축 드래그 오버레이 · Auto/Log 미니 칩 */
+.chart-yaxis{ position:absolute; right:0; top:8px; height:178px; width:52px; z-index:2; touch-action:none; cursor:ns-resize; background:transparent; }
+.chart-scalechips{ position:absolute; right:3px; top:3px; z-index:6; display:flex; gap:3px; }
+.chart-scalechips button{
+  height:17px; padding:0 6px; border-radius:5px; font-family:inherit; font-size:8.5px; font-weight:800; line-height:1;
+  background:color-mix(in srgb,var(--bg-elev) 78%,transparent); border:1px solid var(--line-2); color:var(--tx-3);
+}
+.chart-scalechips button.on{ color:#ffd76a; border-color:rgba(240,185,11,.75); background:rgba(240,185,11,.16); }
+:root[data-theme="light"] .chart-scalechips button.on{ color:#8a5a00; }
+/* ⑨ 선택 도형 플로팅 액션바 — 🗑️ 삭제 · ↩ 되돌리기 · 🎨 색 · ✕ 닫기 */
+.chart-selbar{
+  position:absolute; right:4px; top:4px; z-index:8;
+  display:flex; align-items:center; gap:3px; padding:3px;
+  background:rgba(11,18,32,.95); border:1px solid rgba(240,185,11,.6); border-radius:10px;
+  box-shadow:0 4px 14px rgba(0,0,0,.45); white-space:nowrap; max-width:calc(100% - 70px); overflow-x:auto; scrollbar-width:none;
+}
+.chart-selbar::-webkit-scrollbar{ display:none; }
+.chart-selbar[hidden]{ display:none !important; }
+.chart-selbar button{
+  height:26px; padding:0 8px; border-radius:7px; font-family:inherit; font-size:10.5px; font-weight:800; line-height:1;
+  background:rgba(240,185,11,.14); border:1px solid rgba(240,185,11,.5); color:#ffd76a; white-space:nowrap;
+}
+.chart-selbar button:active{ transform:scale(.96); }
+:root[data-theme="light"] .chart-selbar button{ color:#ffd76a; }
+/* ⑩ 모바일 홈 제스처 충돌 방지 — 시트 하단 safe-area 여유 확보 */
+.sheet-scroll{ padding-bottom:calc(36px + env(safe-area-inset-bottom)); }
+.chart-foot{ padding-bottom:2px; }
+/* 전체화면(세로/가로)에서 차트가 가득 차게 — 추가 바는 슬림 유지 */
+.land-rot .chart-pinbar, .land-port .chart-pinbar, .land-rot .chart-more, .land-port .chart-more{ padding-bottom:4px; }
+@media (min-width:1024px){
+  .chart-top .bigtf{ flex:0 1 auto; }
+  .chart-tools{ gap:6px; }
+  .chart-draw{ flex-wrap:wrap; overflow-x:visible; }
+  .chart-pinbar{ flex-wrap:wrap; }
+}
+@media (max-width:359px){
+  .chart-tools #chartMoreBtn span{ display:none; }
+  .chart-tools .ctbtn{ padding:0 5px; }
+}

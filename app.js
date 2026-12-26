@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.12.92';   /* v4.12.86 · 모의투자 차트 좌우 팬·300ms 꾹 십자가·360/480분·최대 봉·시장 차트 스타일 + 띠별 운세 🐉 이미지 공유 + 뉴스 4칸 translateX 슬라이드 + 브리핑 5대 마감 + 스트레스 3칸 환산·칭호 + 프로필 아바타·드로어 프로필 카드·캐릭터 꾸미기 + 공지 날짜별 아코디언 + 청산맵 초기화 정렬 + 사주 날짜 입력 + 워커 KV→D1 이관(v1.10.26) */   /* v4.12.77 · 📅 증시캘린더 노이즈 제거·한글 태그·TOP 5 + 🏛️ 연준 금리 확률 1초 이해 + 🛠️ 전수 감사 P1 8건(52주 위치 통일·미장 정규장 종가·휴장 모달·매매동향 캡처·라이트 대비·다국어·히트맵 시장 연동·/ja/ 넘침) */   /* v4.12.76 · 🗂️ 종목 상세 '종합' 탭(2열 16칸 핵심표 · AI 한 줄 요약 · 오늘 수급 · 미니 차트 · 뉴스 3줄) + 헤더 🤖 AI 분석 원클릭 모달 · 🔧 4대 버그(화성 3D 비율 · 예배당 의자 방향 · 시장탭 상태바 위치 · 24H 6종 가격 끝까지) · 🧹 전 차트 POC 점선 제거 · 💲 'UTC 0시 기준가 $2' 수정 · ⏱️ 24H 기본 15분봉(1분 미저장) · 🎨 상단 상태바 A안(알약 1개) */   /* v4.12.75 · 📉 공매도 30거래일 넓은 줄그래프(% 단위) + 누적 공매도 거래 4칸(거래 기준) · 📊 매출·영업이익 2중 막대 + 영업이익률 꺾은선 · 🩺 재무 건강검진 4칸(영업이익률·ROE·부채비율·유보율) + 기관 0만→0억 단위 통일 */   /* v4.12.74 · 📰 뉴스 캡처 A안(1열 신문 브리핑형 · 제목+1줄 요약 · 영문 한글 번역 복원 · [속보] 중복 제거) + 🖼️ 종목 AI 분석 공유 카드(100점 채점표·기술적 요약 게이지·3줄 코멘트·매동·뉴스·동적 높이·공통 캡처 모달 통일) + 비트코인 5만달러 중복 묶기 */   /* v4.12.72 · 🌐 24시간 해외가 공유 카드 개편(등락률 배지·$ 회색 보조줄·스파크 −30%·기본 기준 상단 1회·보조명·snapTs 통일·스트라이프·Gate 스무딩) + 📐 기술적 요약 반원 게이지(MA 5·20·60·120·RSI·MACD·볼린저) + 🎯 종목 AI 100점 채점표 + 📏 핵심 지지·저항 + 🏛️ 연준 금리 확률 뉴욕연은 EFFR · 뉴스 브리핑 부제 잘림 0 · 24시간 탭 캡처 1개 + ⚡ MutationObserver 정리·paint diff·flashEl 리플로우 제거(최적화 2차) */   /* v4.12.69 · 🚨 소라 부호반대 수정(선물 야간마감·해외가 12/24 종가·SK 등락률·USDT 격리 해제·휴장일 라벨) + 🌙 미장·미국선물 정규+장외 2줄(uslive HL 1Hz) + 🏛️ 연준 금리 확률 위젯(/fedwatch) + 🎅 트레이딩룸 고정 산타 루나(영상 누끼·발 그림자) + 24H 해외가 상단 보드 6카드+골드 CTA + 휴장일 문구 정리 */   /* v4.12.68 · 🚨 P0 모바일 쪼그라듦(스크롤 시 본문 54px 좁아짐) 수정 + 시안 B 상단 3칩 상태바(국장/미장/24시간 해외가 자동 기본 ON) + 마감·휴장 '지연' 배지 금지 + 카톡 공유링크 뒤로가기 가드(리포트·운세·종목) + 모의투자 휴장 중 주문 '장 열리면 체결(예약)' + 목록 초심플 다이어트(3월물·? 통일·esf/nqf 쌍둥이 제거·US 2000 지연 오표기) */   /* v4.12.66 · 실폰4건(🔔 종=공지+속보만 · 속보 기사 클릭 복구 · 코인 KRW 첫 진입 즉시 시드 · 캡처→뒤로가기 앱 종료 방지) + Relay v2.1/v2.2(fx_live·fx_krw·kw_us·fastTick 중복 폴링 스킵) + 🔥 시황 리포트 2.0(VIX·공탐·테마TOP3·공매도·DRAM 고점대비·일정·휴장·좌우대칭) + F01~F03(상태바 알약·keep-all·추천칩 페이드) + P0/P1/P2(미장마감 06:00 KST 보정 · 미장 AI 공유카드 채움 · EN 불Calm 수정 · 0종목 포트폴리오 공유 차단 · 뉴스 헤더 겹침 · ETF 괴리율 줄바꿈 · rtyf 문구 · ↑버튼 가림) + 모의투자 랭킹 자동 등록(거래 1건+, 60초 쿨다운) */   /* v4.12.65 · 🔄 트레이딩룸 루나 16방향 360°(정장) + 홈 지수 카드 정리(원/달러 기준 박스 → 상세로 이동 · 지연 배지 ≥10분) + 시가총액 조 콤마 */   /* v4.12.64 · 종목 상세 4탭(차트|AI 분석|수급·공매도|기업·재무) + 핵심 요약 카드(52주 게이지·2열 지표·목표가 괴리·배당 계산) + 초보자 용어 ⓘ 팝오버 + AI 카드 가격 헤더 동기화 + 반도체 현물가 차트(현재가 밀착·고점/저점 마커·요약줄) */   /* v4.12.63 · 🤖 종목 AI 분석 통일(왜 움직였나 제거 · 공매도 현황 내장 · 빈 주의할 점 숨김 · 소형 테마 필터) + 전수검사 P0(copyBtn · 옛 푸터 · rtyf 부제 중복 · 휴장 캘린더 · fastTick CNBC 중복 폴링 차단 · ExtendedMktQuote/uslive 실시간 미국주식) */   /* v4.12.62 · 미국 지수선물 3종(esf·nqf·ymf) 차트를 Ostium 실시간 봉으로 통일(인베스팅 혼기 제거·0pt 간격) · 상세 제목 잘림·설명 고아줄 교정 · 기업·재무 불러오는 중 표시 */   /* v4.12.61 · 목록 '왜 움직였나?' pill 제거(상세 카드 유지) · 루나 소파 TV·침대 포즈 클리핑 교정 · 미국 지수선물 실시간 Ostium / US 2000 인베스팅 CFD 라벨 · VIX 실시간 표기 · 홈 AI 추천칩 '오늘 야간선물 어때?' */   /* v4.12.60 · 🧍‍♀️ 트레이딩룸 실사 루나 확대(몸 높이 2.56) + 생활 포즈 4종·생활 루틴(침대·소파 TV·데스크·한강 창가 + 인사 대사) + 뉴스 '3분 자동 갱신' 점 원형 다듬기 + AI 증시비서 헤더 제목 안 잘리게 */   /* v4.12.59 · 🚀 v4.12.59 — 신기능 4종(왜 움직였나·내 포트폴리오·기업·재무(E)·점수 없는 AI 종합 브리핑) + 산타 로고·● LIVE 칩·뉴스 3분·소라 7건(반도체 값-배지 일치·수급 확정/잠정 단일·VIX 0.00% 제거·ETF 당일/전일 NAV·마감 후 라벨·미장 시간외 배지·US TECH 100 홈 카드) */   /* v4.12.58 · ⚡ rt.marketlive.kr 2초 실시간 SSE 직결(ml_rt_client.js) + CF 폴링 자동 절감 + 가격 변동 플래시 0.35초 + VIX 전일 종가 단일 라벨 · 리포트 원/달러 % 표기 */   /* v4.12.57 · 🔥 인기 테마 TOP 20 공유 카드 2열(1~10·11~20) + 소라 14:00 검수 13건(장중 리포트 라벨·VIX 전일 종가·환율 단일 스냅샷·USDS/SKY 격리·CFD 출처·뉴스/캘린더/채권/공매도/거래대금/DRAM/김프 라벨·60초 지연 배지·신규상장 배지) + 2열 목록 캡처 좌우 대칭 상한 30 */   /* v4.12.49 · 3대장 풀세트 — 폴드(2열)·PC(3열, 최대 1440px) 반응형 홈 · 🗺️ 히트맵 2트랙(구조 15분 캐시 + 8초 가격 덧칠) · 모의투자 UI 대다이어트 · 차트 십자가 바깥 터치 해제 */   /* v4.12.48 · 🏆 주간 모의투자 랭킹(ml_paper_trade v1.5.0 · 워커 v1.10.6 D1) + 회귀 안정화 + 공유 카드 by 닉네임 제거·중앙 marketlive.kr 정렬 + ?v=4.12.48 전면 반영 */   /* v4.12.46 · 🏠 홈 4층 재배치(리포트→AI→지수→관심 / 수급→TOP10→섹터→공매도→심리 / 속보→일정 / 24H→김프·청산) + 점프 칩 1:1 동기화 + 24H 장마감·주말 자동 승격 + 🌊 한강 수온 헤더 미니 칩(카드 제거·워커 서울 열린데이터광장 복구) */   /* v4.12.45 · 🔍 전 공유 카드 하단 워터마크에 구글·다음 "마켓라이브" 검색 유도 한 줄 일괄 적용(정중앙·출처 줄과 충돌 0) */   /* v4.12.44 · 📉 공매도 더보기 캡처 복구(상단 📷 → 종합 공매도 카드) · 📊 공매도 현황 한눈에 1080px 종합 카드(코스피·코스닥 요약 + 대금순/비중순 TOP 10 + 3색 절대 게이지 + 범례·출처) · 📷 캡처·더보기 버튼 전면 통일(캡처=헤더 우측 28px 알약 · 더보기=카드 맨 아래 36px 풀폭) · 상단 'N초 후 갱신' 카운트다운 제거 · 🎟️ 로또 사러 가기(공식 동행복권) */   /* v4.12.43 · 소라 장중 검수 알짜 6건 — 장전 리포트 정정(야간선물 06:00·전일 종가 방향·선물 수급)·24H 등락 기준(전일 종가) 통일·지연 배지·주식 초성 검색·검색 중 24H 카드 접기·원/달러 기준 통일·선물 수급 문구·합계 안내·VIX 결측 유지·ETF 전일 NAV 표기·원자재 계약 연도·뉴스 건수 의미 명확화 */   /* v4.12.42 · 🎮 통합 모의투자 P0 긴급 복구(DEMO 폐지·코인 상단 UI 복구) · 차트 타임프레임 10종 · 현재가 수평선 · 십자가 툴팁·지정가 자동 입력 · 산타룩 홈 AI 비서·로또 루나 v2 */   /* v4.12.41 · 🔥 네이버 테마 264개(자동 확장) · 테마 구성종목 편입 사유 · 공매도 상위 30 대금순·3단 색 · 📷 캡처 6곳 · ⛶ 전체화면 · PC 탭 '모의투자 · 개미놀이터' */   /* v4.12.40 · 📉 공매도 3단 풀세트(홈 TOP 5 · 시장 탭 상위 30 · 종목 상세 현황) · 🔥 수급주체별 상위 · 수급 금액·추정 평단·누적 선그래프·쌍끌이 배지 · 워커 v1.10.2 */   /* v4.12.39 · 🎮 통합 모의투자 '🔍 종목 검색' 버튼을 선택 종목·현재가 카드 오른쪽으로 이동 · 문구 '종목 검색' */   /* v4.12.38 · 💸 Worker 폴링 다이어트 · 🏷️ 전역 닉네임(ml_nickname.js) · 🎮 통합 모의투자 전 종목 검색(v1.3.0) · 🏭 섹터 클릭 관련주 전체 모달 */   /* v4.12.37 · 🎨 홈·개미놀이터 카드 간격 12px·테두리 1px·모서리 16px 전면 통일 · 통합 모의투자 보유 칩 바 가로 버전(종합 1줄 요약 + 2줄 가로 스크롤 칩) */   /* v4.12.36 · 🎮 통합 모의투자 v1.1(고정 보유 칩 바·시장가/지정가·미체결 주문) · 개미놀이터 기도매매 전광판 카드 제거 */   /* v4.12.35 · 로딩 깜빡임 3종(controllerchange 자동 reload 금지·siteFoot hidden·renderHome 시그니처 가드) · 뒤로가기 명언/모의투자 · 통합 모의투자·3D 허브 · 로또 멤트 슬램 · 특급 속보 가림방지 */   /* v4.12.34 · 🔥 차트 정합성 3대 버그(스파크 새 장 리셋·CNBC 분봉↔현재가 통일·국내주식 개장 직후 임시 봉) · 📸 급등·급락·거래대금 TOP 10 2열 통합 공유 카드 · 🧭 홈 점프 칩 바 · 📱 하단 2줄 탭 '모의투자 / 개미놀이터' · 📋 소라 장전 검수 5건+2(장전 리포트 세션·수급·코인 이상값 ±5%·상승률 정렬·청산맵 상단 잘림·-0.00%·검색 24H 접기) */   /* v4.12.33 · 🗑️ K-개미 투자 성향 테스트 삭제(개미놀이터 미니게임 2장 2열 균형) · 🛠️ 국장 장전 리포트 '전일 마감' 날짜 직전 거래일(12.22) 보정(워커 v1.9.36) */   /* v4.12.32 · 최신 리포트 노출·히트맵 종목명·로또 보너스 공 기본 제외·'선물추종 (CFD)' */   /* v4.12.30 · AI 3점+ 핵심 중기 추세선(주황/하늘)+돌파/이탈 · 일별 거래대금 KRX+NXT 스택 막대 · 매동 캡처버튼 강조 · PC 홈 균형 그리드 · 관심종목 통합 관리(검색 추가/선택 삭제/전체 삭제) · 차트 작도 종목코드+봉주기 자동저장 + 빈 화면 탭 선택 해제 · 헤더 로고 → 홈 맨 위 */   /* v4.12.29 · 소라 장중 검수 P0 2건 + P1 5건 — 장중 리포트 국내 반도체 '현재가'가 전일 종가로 표시되던 매핑 수정(워커) · 코인 이상값(괴리 ±10%·스테이블 ±3%·등락 ±30% 초과)을 기본 목록에서 빼고 '가격 검증 중 N종' 접힘 영역으로 격리 · 홈 수급 요약·시장 카드 단일 소스화 · 일별 수급 장중 '장중 잠정' 라벨 · 리포트 스냅샷 '실시간' 문구 제거·미국 전일 종가 날짜(뉴욕 날짜) 수정(워커) · 주식목록 초성 검색·검색 제목 동기화 · 캘린더 12/25 KRX 휴장·해외 휴장 중복 제거·'인베스팅 기준' 문구 */   /* v4.12.23 · 🛡️ 소라 팩트체크 타당 버그 수정 — KRX 정규장 종가·NXT 최종가 분리 표기 · 지수·미국채 일봉 최신 거래일 병합 · 연말 캘린더 배지 정오표 · 코인 교차가격 괴리 격리·통화별 스테이블 판정 · ETF NAV 기준일·괴리율 · 채권 만기순 · 신규상장 배지 · 공유 카드 기준 일시·배지 통일 · 공지사항 다이어트·홈 배너/헤더 확성기 제거·알림 패널 중요 알림 */   /* v4.12.22 · 📰 리포트 가격 기준 배지·발행 일시 · 🔗 기사 공유 초단축 s.marketlive.kr · 🏁 미장 마감 16:10 ET 자동 발행 (이전) v4.12.21 · 📷 매매동향 공유 카드 — 코스피·코스닥·코스피200 선물 3단 누적 선차트 · 글씨체는 앱 기본 FONT(Pretendard) 원복 */   /* v4.11.6 · 🌃 시그니엘 60층 실사 한강 파노라마 + 창밖 모션·장중 날씨·3D 시차 + 🌃 창밖 뷰 보기 · 🔐 풀화면 관제센터(#admin) · 📷 홈 카드 미니 캡처 5곳 */   /* v4.11.4 · 🌐 marketlive.kr 전수 교체(정식 오픈 슬림 배너) · ⚙️ 설정 문의 카드 이동+관리자 숨김 · 🔠 보통 글씨 한 단계 확대 · 🛡️ P0 데이터 신뢰 수정(코스피200 선물 기준·휴장 배지·이상값 주의·뉴스 건수·추천 관심종목) */
+const VERSION = 'v4.12.93';   /* v4.12.86 · 모의투자 차트 좌우 팬·300ms 꾹 십자가·360/480분·최대 봉·시장 차트 스타일 + 띠별 운세 🐉 이미지 공유 + 뉴스 4칸 translateX 슬라이드 + 브리핑 5대 마감 + 스트레스 3칸 환산·칭호 + 프로필 아바타·드로어 프로필 카드·캐릭터 꾸미기 + 공지 날짜별 아코디언 + 청산맵 초기화 정렬 + 사주 날짜 입력 + 워커 KV→D1 이관(v1.10.26) */   /* v4.12.77 · 📅 증시캘린더 노이즈 제거·한글 태그·TOP 5 + 🏛️ 연준 금리 확률 1초 이해 + 🛠️ 전수 감사 P1 8건(52주 위치 통일·미장 정규장 종가·휴장 모달·매매동향 캡처·라이트 대비·다국어·히트맵 시장 연동·/ja/ 넘침) */   /* v4.12.76 · 🗂️ 종목 상세 '종합' 탭(2열 16칸 핵심표 · AI 한 줄 요약 · 오늘 수급 · 미니 차트 · 뉴스 3줄) + 헤더 🤖 AI 분석 원클릭 모달 · 🔧 4대 버그(화성 3D 비율 · 예배당 의자 방향 · 시장탭 상태바 위치 · 24H 6종 가격 끝까지) · 🧹 전 차트 POC 점선 제거 · 💲 'UTC 0시 기준가 $2' 수정 · ⏱️ 24H 기본 15분봉(1분 미저장) · 🎨 상단 상태바 A안(알약 1개) */   /* v4.12.75 · 📉 공매도 30거래일 넓은 줄그래프(% 단위) + 누적 공매도 거래 4칸(거래 기준) · 📊 매출·영업이익 2중 막대 + 영업이익률 꺾은선 · 🩺 재무 건강검진 4칸(영업이익률·ROE·부채비율·유보율) + 기관 0만→0억 단위 통일 */   /* v4.12.74 · 📰 뉴스 캡처 A안(1열 신문 브리핑형 · 제목+1줄 요약 · 영문 한글 번역 복원 · [속보] 중복 제거) + 🖼️ 종목 AI 분석 공유 카드(100점 채점표·기술적 요약 게이지·3줄 코멘트·매동·뉴스·동적 높이·공통 캡처 모달 통일) + 비트코인 5만달러 중복 묶기 */   /* v4.12.72 · 🌐 24시간 해외가 공유 카드 개편(등락률 배지·$ 회색 보조줄·스파크 −30%·기본 기준 상단 1회·보조명·snapTs 통일·스트라이프·Gate 스무딩) + 📐 기술적 요약 반원 게이지(MA 5·20·60·120·RSI·MACD·볼린저) + 🎯 종목 AI 100점 채점표 + 📏 핵심 지지·저항 + 🏛️ 연준 금리 확률 뉴욕연은 EFFR · 뉴스 브리핑 부제 잘림 0 · 24시간 탭 캡처 1개 + ⚡ MutationObserver 정리·paint diff·flashEl 리플로우 제거(최적화 2차) */   /* v4.12.69 · 🚨 소라 부호반대 수정(선물 야간마감·해외가 12/24 종가·SK 등락률·USDT 격리 해제·휴장일 라벨) + 🌙 미장·미국선물 정규+장외 2줄(uslive HL 1Hz) + 🏛️ 연준 금리 확률 위젯(/fedwatch) + 🎅 트레이딩룸 고정 산타 루나(영상 누끼·발 그림자) + 24H 해외가 상단 보드 6카드+골드 CTA + 휴장일 문구 정리 */   /* v4.12.68 · 🚨 P0 모바일 쪼그라듦(스크롤 시 본문 54px 좁아짐) 수정 + 시안 B 상단 3칩 상태바(국장/미장/24시간 해외가 자동 기본 ON) + 마감·휴장 '지연' 배지 금지 + 카톡 공유링크 뒤로가기 가드(리포트·운세·종목) + 모의투자 휴장 중 주문 '장 열리면 체결(예약)' + 목록 초심플 다이어트(3월물·? 통일·esf/nqf 쌍둥이 제거·US 2000 지연 오표기) */   /* v4.12.66 · 실폰4건(🔔 종=공지+속보만 · 속보 기사 클릭 복구 · 코인 KRW 첫 진입 즉시 시드 · 캡처→뒤로가기 앱 종료 방지) + Relay v2.1/v2.2(fx_live·fx_krw·kw_us·fastTick 중복 폴링 스킵) + 🔥 시황 리포트 2.0(VIX·공탐·테마TOP3·공매도·DRAM 고점대비·일정·휴장·좌우대칭) + F01~F03(상태바 알약·keep-all·추천칩 페이드) + P0/P1/P2(미장마감 06:00 KST 보정 · 미장 AI 공유카드 채움 · EN 불Calm 수정 · 0종목 포트폴리오 공유 차단 · 뉴스 헤더 겹침 · ETF 괴리율 줄바꿈 · rtyf 문구 · ↑버튼 가림) + 모의투자 랭킹 자동 등록(거래 1건+, 60초 쿨다운) */   /* v4.12.65 · 🔄 트레이딩룸 루나 16방향 360°(정장) + 홈 지수 카드 정리(원/달러 기준 박스 → 상세로 이동 · 지연 배지 ≥10분) + 시가총액 조 콤마 */   /* v4.12.64 · 종목 상세 4탭(차트|AI 분석|수급·공매도|기업·재무) + 핵심 요약 카드(52주 게이지·2열 지표·목표가 괴리·배당 계산) + 초보자 용어 ⓘ 팝오버 + AI 카드 가격 헤더 동기화 + 반도체 현물가 차트(현재가 밀착·고점/저점 마커·요약줄) */   /* v4.12.63 · 🤖 종목 AI 분석 통일(왜 움직였나 제거 · 공매도 현황 내장 · 빈 주의할 점 숨김 · 소형 테마 필터) + 전수검사 P0(copyBtn · 옛 푸터 · rtyf 부제 중복 · 휴장 캘린더 · fastTick CNBC 중복 폴링 차단 · ExtendedMktQuote/uslive 실시간 미국주식) */   /* v4.12.62 · 미국 지수선물 3종(esf·nqf·ymf) 차트를 Ostium 실시간 봉으로 통일(인베스팅 혼기 제거·0pt 간격) · 상세 제목 잘림·설명 고아줄 교정 · 기업·재무 불러오는 중 표시 */   /* v4.12.61 · 목록 '왜 움직였나?' pill 제거(상세 카드 유지) · 루나 소파 TV·침대 포즈 클리핑 교정 · 미국 지수선물 실시간 Ostium / US 2000 인베스팅 CFD 라벨 · VIX 실시간 표기 · 홈 AI 추천칩 '오늘 야간선물 어때?' */   /* v4.12.60 · 🧍‍♀️ 트레이딩룸 실사 루나 확대(몸 높이 2.56) + 생활 포즈 4종·생활 루틴(침대·소파 TV·데스크·한강 창가 + 인사 대사) + 뉴스 '3분 자동 갱신' 점 원형 다듬기 + AI 증시비서 헤더 제목 안 잘리게 */   /* v4.12.59 · 🚀 v4.12.59 — 신기능 4종(왜 움직였나·내 포트폴리오·기업·재무(E)·점수 없는 AI 종합 브리핑) + 산타 로고·● LIVE 칩·뉴스 3분·소라 7건(반도체 값-배지 일치·수급 확정/잠정 단일·VIX 0.00% 제거·ETF 당일/전일 NAV·마감 후 라벨·미장 시간외 배지·US TECH 100 홈 카드) */   /* v4.12.58 · ⚡ rt.marketlive.kr 2초 실시간 SSE 직결(ml_rt_client.js) + CF 폴링 자동 절감 + 가격 변동 플래시 0.35초 + VIX 전일 종가 단일 라벨 · 리포트 원/달러 % 표기 */   /* v4.12.57 · 🔥 인기 테마 TOP 20 공유 카드 2열(1~10·11~20) + 소라 14:00 검수 13건(장중 리포트 라벨·VIX 전일 종가·환율 단일 스냅샷·USDS/SKY 격리·CFD 출처·뉴스/캘린더/채권/공매도/거래대금/DRAM/김프 라벨·60초 지연 배지·신규상장 배지) + 2열 목록 캡처 좌우 대칭 상한 30 */   /* v4.12.49 · 3대장 풀세트 — 폴드(2열)·PC(3열, 최대 1440px) 반응형 홈 · 🗺️ 히트맵 2트랙(구조 15분 캐시 + 8초 가격 덧칠) · 모의투자 UI 대다이어트 · 차트 십자가 바깥 터치 해제 */   /* v4.12.48 · 🏆 주간 모의투자 랭킹(ml_paper_trade v1.5.0 · 워커 v1.10.6 D1) + 회귀 안정화 + 공유 카드 by 닉네임 제거·중앙 marketlive.kr 정렬 + ?v=4.12.48 전면 반영 */   /* v4.12.46 · 🏠 홈 4층 재배치(리포트→AI→지수→관심 / 수급→TOP10→섹터→공매도→심리 / 속보→일정 / 24H→김프·청산) + 점프 칩 1:1 동기화 + 24H 장마감·주말 자동 승격 + 🌊 한강 수온 헤더 미니 칩(카드 제거·워커 서울 열린데이터광장 복구) */   /* v4.12.45 · 🔍 전 공유 카드 하단 워터마크에 구글·다음 "마켓라이브" 검색 유도 한 줄 일괄 적용(정중앙·출처 줄과 충돌 0) */   /* v4.12.44 · 📉 공매도 더보기 캡처 복구(상단 📷 → 종합 공매도 카드) · 📊 공매도 현황 한눈에 1080px 종합 카드(코스피·코스닥 요약 + 대금순/비중순 TOP 10 + 3색 절대 게이지 + 범례·출처) · 📷 캡처·더보기 버튼 전면 통일(캡처=헤더 우측 28px 알약 · 더보기=카드 맨 아래 36px 풀폭) · 상단 'N초 후 갱신' 카운트다운 제거 · 🎟️ 로또 사러 가기(공식 동행복권) */   /* v4.12.43 · 소라 장중 검수 알짜 6건 — 장전 리포트 정정(야간선물 06:00·전일 종가 방향·선물 수급)·24H 등락 기준(전일 종가) 통일·지연 배지·주식 초성 검색·검색 중 24H 카드 접기·원/달러 기준 통일·선물 수급 문구·합계 안내·VIX 결측 유지·ETF 전일 NAV 표기·원자재 계약 연도·뉴스 건수 의미 명확화 */   /* v4.12.42 · 🎮 통합 모의투자 P0 긴급 복구(DEMO 폐지·코인 상단 UI 복구) · 차트 타임프레임 10종 · 현재가 수평선 · 십자가 툴팁·지정가 자동 입력 · 산타룩 홈 AI 비서·로또 루나 v2 */   /* v4.12.41 · 🔥 네이버 테마 264개(자동 확장) · 테마 구성종목 편입 사유 · 공매도 상위 30 대금순·3단 색 · 📷 캡처 6곳 · ⛶ 전체화면 · PC 탭 '모의투자 · 개미놀이터' */   /* v4.12.40 · 📉 공매도 3단 풀세트(홈 TOP 5 · 시장 탭 상위 30 · 종목 상세 현황) · 🔥 수급주체별 상위 · 수급 금액·추정 평단·누적 선그래프·쌍끌이 배지 · 워커 v1.10.2 */   /* v4.12.39 · 🎮 통합 모의투자 '🔍 종목 검색' 버튼을 선택 종목·현재가 카드 오른쪽으로 이동 · 문구 '종목 검색' */   /* v4.12.38 · 💸 Worker 폴링 다이어트 · 🏷️ 전역 닉네임(ml_nickname.js) · 🎮 통합 모의투자 전 종목 검색(v1.3.0) · 🏭 섹터 클릭 관련주 전체 모달 */   /* v4.12.37 · 🎨 홈·개미놀이터 카드 간격 12px·테두리 1px·모서리 16px 전면 통일 · 통합 모의투자 보유 칩 바 가로 버전(종합 1줄 요약 + 2줄 가로 스크롤 칩) */   /* v4.12.36 · 🎮 통합 모의투자 v1.1(고정 보유 칩 바·시장가/지정가·미체결 주문) · 개미놀이터 기도매매 전광판 카드 제거 */   /* v4.12.35 · 로딩 깜빡임 3종(controllerchange 자동 reload 금지·siteFoot hidden·renderHome 시그니처 가드) · 뒤로가기 명언/모의투자 · 통합 모의투자·3D 허브 · 로또 멤트 슬램 · 특급 속보 가림방지 */   /* v4.12.34 · 🔥 차트 정합성 3대 버그(스파크 새 장 리셋·CNBC 분봉↔현재가 통일·국내주식 개장 직후 임시 봉) · 📸 급등·급락·거래대금 TOP 10 2열 통합 공유 카드 · 🧭 홈 점프 칩 바 · 📱 하단 2줄 탭 '모의투자 / 개미놀이터' · 📋 소라 장전 검수 5건+2(장전 리포트 세션·수급·코인 이상값 ±5%·상승률 정렬·청산맵 상단 잘림·-0.00%·검색 24H 접기) */   /* v4.12.33 · 🗑️ K-개미 투자 성향 테스트 삭제(개미놀이터 미니게임 2장 2열 균형) · 🛠️ 국장 장전 리포트 '전일 마감' 날짜 직전 거래일(12.22) 보정(워커 v1.9.36) */   /* v4.12.32 · 최신 리포트 노출·히트맵 종목명·로또 보너스 공 기본 제외·'선물추종 (CFD)' */   /* v4.12.30 · AI 3점+ 핵심 중기 추세선(주황/하늘)+돌파/이탈 · 일별 거래대금 KRX+NXT 스택 막대 · 매동 캡처버튼 강조 · PC 홈 균형 그리드 · 관심종목 통합 관리(검색 추가/선택 삭제/전체 삭제) · 차트 작도 종목코드+봉주기 자동저장 + 빈 화면 탭 선택 해제 · 헤더 로고 → 홈 맨 위 */   /* v4.12.29 · 소라 장중 검수 P0 2건 + P1 5건 — 장중 리포트 국내 반도체 '현재가'가 전일 종가로 표시되던 매핑 수정(워커) · 코인 이상값(괴리 ±10%·스테이블 ±3%·등락 ±30% 초과)을 기본 목록에서 빼고 '가격 검증 중 N종' 접힘 영역으로 격리 · 홈 수급 요약·시장 카드 단일 소스화 · 일별 수급 장중 '장중 잠정' 라벨 · 리포트 스냅샷 '실시간' 문구 제거·미국 전일 종가 날짜(뉴욕 날짜) 수정(워커) · 주식목록 초성 검색·검색 제목 동기화 · 캘린더 12/25 KRX 휴장·해외 휴장 중복 제거·'인베스팅 기준' 문구 */   /* v4.12.23 · 🛡️ 소라 팩트체크 타당 버그 수정 — KRX 정규장 종가·NXT 최종가 분리 표기 · 지수·미국채 일봉 최신 거래일 병합 · 연말 캘린더 배지 정오표 · 코인 교차가격 괴리 격리·통화별 스테이블 판정 · ETF NAV 기준일·괴리율 · 채권 만기순 · 신규상장 배지 · 공유 카드 기준 일시·배지 통일 · 공지사항 다이어트·홈 배너/헤더 확성기 제거·알림 패널 중요 알림 */   /* v4.12.22 · 📰 리포트 가격 기준 배지·발행 일시 · 🔗 기사 공유 초단축 s.marketlive.kr · 🏁 미장 마감 16:10 ET 자동 발행 (이전) v4.12.21 · 📷 매매동향 공유 카드 — 코스피·코스닥·코스피200 선물 3단 누적 선차트 · 글씨체는 앱 기본 FONT(Pretendard) 원복 */   /* v4.11.6 · 🌃 시그니엘 60층 실사 한강 파노라마 + 창밖 모션·장중 날씨·3D 시차 + 🌃 창밖 뷰 보기 · 🔐 풀화면 관제센터(#admin) · 📷 홈 카드 미니 캡처 5곳 */   /* v4.11.4 · 🌐 marketlive.kr 전수 교체(정식 오픈 슬림 배너) · ⚙️ 설정 문의 카드 이동+관리자 숨김 · 🔠 보통 글씨 한 단계 확대 · 🛡️ P0 데이터 신뢰 수정(코스피200 선물 기준·휴장 배지·이상값 주의·뉴스 건수·추천 관심종목) */
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 /* v4.12.10 · 짧은 슬롯(홈 퀵카드·상세 부제 등)용 — it.short 가 있으면 그것 (예: US 500 · CFD) */
@@ -5476,48 +5476,92 @@ async function ovCandles(it, range) {
   };
   return out;
 }
-function ovChartCardHtml() {
-  const ind = CH.ind || {};
-  const inds = [['vol', '거래량'], ['ma', '이평선'], ['bb', '볼린저'], ['rsi', 'RSI'], ['macd', 'MACD'], ['profile', '매물대']];
-  /* v4.12.85 · 시장 종목차트(chartcard)와 100% 같은 chart-top — 분봉 드롭다운(TF_KEYS 10개) + 일·주·월·년 + 같은 버튼 구성 */
-  return `<div class="chartcard ovscard">
-      <div class="chart-top">
+/* ══════════════════════════════════════════════════════════════
+   v4.12.93 · 차트 카드 공통 머리(마켓 종목차트 · 24시간 해외가 차트 공용)
+   · 상단 1줄 타임프레임 빠른 탭(1m 5m 15m 1H 4H 일 주 월 년) — 차트를 가리지 않는다
+   · 1줄 도구 바(✏️ 그리기 · 봉/선 · 회전 · 캡처 · 전체화면 · ⋯ 더보기)
+   · 기본 접힘 그리기 도구(1줄 가로 스크롤) + ★ 핀 고정 즐겨찾기 1줄 + 지표 칩
+   ══════════════════════════════════════════════════════════════ */
+const CHART_TF_QUICK = ['1m', '5m', '15m', '60m', '240m', 'D', 'W', 'MO', 'Y'];
+const CHART_TF_QUICK_LB = { '1m': '1m', '5m': '5m', '15m': '15m', '60m': '1H', '240m': '4H' };
+function chartTfQuickHtml(it) {
+  return CHART_TF_QUICK.filter(k => !(k === 'Y' && it && it.src === 'cf_kis' && it.cat === 'fut')).map(k =>
+    `<button type="button" data-r="${k}" class="${CH.range === k ? 'on' : ''}">${CHART_TF_QUICK_LB[k] || (window.ML ? ML.tfShort(k) : TF[k].label.replace('봉', ''))}</button>`).join('');
+}
+function chartIndChipsHtml() {
+  return IND_CHIPS.map(c => `<span class="ind-cell"><button type="button" data-ind="${c.k}" class="${CH.ind[c.k] ? 'on' : ''}">${c.ic} ${c.lb}</button>` +
+    (c.cfg ? `<button type="button" class="ind-cfg" data-cfg="${c.k}" aria-label="${c.lb} 설정" title="${c.lb} 기간 설정">⚙</button>` : '') + `</span>`).join('') +
+    `<button type="button" class="chart-ind-tech" id="chartTechBtn" data-tech="1" aria-label="기술적 요약 보기" title="기술적 요약 · 반원 게이지">📐 기술적 요약</button>`;
+}
+function chartDrawRowHtml() {
+  return DRAW_TOOLS.map(t => `<span class="dw-cell"><button type="button" data-dt="${t.k}">${t.ic} ${t.lb}</button>` +
+    `<button type="button" class="dw-pin" data-pin="${t.k}" aria-label="${t.lb} 즐겨찾기 고정" title="★ 즐겨찾기 고정">★</button></span>`).join('') +
+    `<span class="dw-sep"></span>` +
+    `<button type="button" data-dt="magnet" id="chartMagnet" class="${CH.drawMagnet ? 'on' : ''}" aria-pressed="${CH.drawMagnet ? 'true' : 'false'}">🧲 자석</button>` +
+    `<button type="button" data-dt="cont" id="drawContBtn" class="${CH.drawCont ? 'on' : ''}" aria-pressed="${CH.drawCont ? 'true' : 'false'}">🔁 연속 그리기</button>` +
+    `<span class="dw-sep"></span>` +
+    `<button type="button" data-dt="del" id="drawDelSel" class="dw-act" disabled>🗑️ 선택 삭제</button>` +
+    `<button type="button" data-dt="undo" class="dw-act">↩ 되돌리기</button>` +
+    `<button type="button" data-dt="clear" class="dw-act">🧹 전체 삭제</button>`;
+}
+function chartCardHeadHtml(it) {
+  return `<div class="chart-top">
         <div class="tfsel">
           <select id="tfSel" aria-label="분봉 주기">
             <option value="">분봉</option>
             ${TF_KEYS.map(k => `<option value="${k}"${CH.range === k ? ' selected' : ''}>${tfLabel(k)}</option>`).join('')}
           </select>
         </div>
-        <div class="bigtf" id="periods" role="group" aria-label="봉 주기">
-          ${TF_BIG.map(k => `<button type="button" data-r="${k}" class="${CH.range === k ? 'on' : ''}">${window.ML ? ML.tfShort(k) : TF[k].label.replace('봉', '')}</button>`).join('')}
-        </div>
-        <button type="button" id="chartCap" class="chartcap-first" data-cap="chart" aria-label="차트 캡처" title="차트 캡처">${mlSvg('cam', '', 18)}</button>
-        <button type="button" id="chartPort" class="cfull chartfs-top" aria-label="세로 전체화면" title="세로로 크게 보기">${mlSvg('full', '', 18)}</button>
+        <div class="bigtf" id="periods" role="group" aria-label="빠른 봉 주기">${chartTfQuickHtml(it)}</div>
+      </div>
+      <div class="chart-tools" id="chartTools">
+        <button type="button" id="drawBtn" class="ctbtn cdraw" aria-label="그리기 도구 펼치기" aria-pressed="false" title="차트에 그리기">${mlSvg('pencil', '', 15)}<span>그리기</span></button>
         <div class="ctype" id="chartType" role="group" aria-label="차트 형식">
           <button type="button" data-ct="candle">봉</button>
           <button type="button" data-ct="line">선</button>
-          <button type="button" id="drawBtn" class="cfull cdraw" aria-label="차트에 그리기" aria-pressed="false" title="차트에 그리기">${mlSvg('pencil', '', 16)}</button>
-          <button type="button" id="chartLand" class="cfull" aria-label="가로 회전 전체화면" title="가로로 돌려 보기">${mlSvg('rotate', '', 16)}</button>
         </div>
+        <button type="button" id="chartLand" class="ctbtn cfull" aria-label="가로 회전 전체화면" title="가로로 돌려 보기">${mlSvg('rotate', '', 16)}</button>
+        <button type="button" id="chartCap" class="ctbtn chartcap-first" data-cap="chart" aria-label="차트 캡처" title="차트 캡처">${mlSvg('cam', '', 18)}</button>
+        <button type="button" id="chartPort" class="ctbtn chartfs-top cfull" aria-label="세로 전체화면" title="세로로 크게 보기">${mlSvg('full', '', 18)}</button>
+        <button type="button" id="chartMoreBtn" class="ctbtn chart-more-btn" aria-expanded="false" aria-controls="chartMore" aria-label="차트 기능 더보기" title="더보기">⋯<span>더보기</span></button>
       </div>
-      <div class="chart-ind" id="chartInd" role="group" aria-label="보조지표">
-        ${inds.map(([k, t]) => `<button type="button" data-ind="${k}" class="${ind[k] ? 'on' : ''}">${t}</button>`).join('')}
+      <div class="chart-sess" id="chartSess" hidden role="group" aria-label="선물 세션">
+        <button type="button" data-fs="day">주간 <em>08:45~15:45</em></button>
+        <button type="button" data-fs="night">야간 <em>18:00~06:00</em></button>
+        <button type="button" data-fs="all">전체</button>
       </div>
-      <div class="chart-draw" id="chartDraw" hidden role="group" aria-label="그리기 도구">
-        <button type="button" data-dt="trend">추세선</button>
-        <button type="button" data-dt="hline">수평선</button>
-        <button type="button" data-dt="vline">수직선</button>
-        <button type="button" data-dt="quarters">4등분선</button>
-        <button type="button" data-dt="fib">피보나치</button>
-        <button type="button" data-dt="del" id="drawDelSel" class="dw-act" disabled>선택 삭제</button>
-        <button type="button" data-dt="undo" class="dw-act">되돌리기</button>
-        <button type="button" data-dt="clear" class="dw-act">전체 삭제</button>
+      <div class="chart-more" id="chartMore" hidden role="group" aria-label="차트 프로 기능">
+        <button type="button" data-more="replay">⏪ 리플레이</button>
+        <button type="button" data-more="split">🪟 2분할</button>
+        <button type="button" data-more="share">📸 작도 공유</button>
+        <button type="button" data-more="alert">🔔 가격 알림</button>
+        <button type="button" data-more="link">🔗 차트 공유</button>
+        <button type="button" data-more="presets">🎯 차트 프리셋</button>
       </div>
+      <div class="chart-pinbar" id="chartPinBar" role="group" aria-label="즐겨찾기 그리기 도구"></div>
+      <div class="chart-draw" id="chartDraw" hidden role="group" aria-label="그리기 도구">${chartDrawRowHtml()}</div>
+      <div class="chart-ind" id="chartInd" role="group" aria-label="보조지표">${chartIndChipsHtml()}</div>`;
+}
+
+function ovChartCardHtml() {
+  return `<div class="chartcard ovscard">
+      ${chartCardHeadHtml(null)}
       <div class="chart-legend" id="chartLegend"></div>
       <div class="chart-indlegend" id="indLegend"></div>
       <div class="chart-note" id="chartNote" hidden></div>
       <div class="chart" id="chartWrap">
         <canvas id="chartCanvas" aria-label="24시간 해외가 차트"></canvas>
+        <div class="chart-yaxis" id="chartYAxis" role="slider" aria-label="가격축 드래그로 확대·축소, 두 번 탭하면 자동 맞춤" title="위아래로 끌어 가격축 조절 · 두 번 탭 Auto"></div>
+        <div class="chart-scalechips" id="chartScaleChips" role="group" aria-label="가격 스케일">
+          <button type="button" data-scale="auto" title="가격축 자동 맞춤(두 번 탭해도 Auto)">Auto</button>
+          <button type="button" data-scale="log" title="로그 스케일(비율 차트)">Log</button>
+        </div>
+        <div class="chart-selbar" id="chartSelBar" hidden role="group" aria-label="선택한 도형 도구">
+          <button type="button" data-selact="del">🗑️ 삭제</button>
+          <button type="button" data-selact="undo">↩ 되돌리기</button>
+          <button type="button" data-selact="style">🎨 색</button>
+          <button type="button" data-selact="close">✕ 닫기</button>
+        </div>
         <button type="button" id="chartResetFab" class="chart-reset" aria-label="차트 초기화" title="차트를 기본 상태로 되돌리기" hidden>초기화</button>
         <div class="chart-tip" id="chartTip" hidden></div>
         <div class="chart-empty" id="chartMsg" hidden></div>
@@ -8052,6 +8096,7 @@ function savedRange() {
 }
 function setRange(range) {
   CH.range = range;
+  try { syncKrFlowCredit(CH.item, CH.range); } catch (_) {}   /* v4.12.93 · 🇰🇷 3대장 일봉 여부 동기화 */
   /* v4.9.6 · 24시간 해외가 시트(ovref)의 주기는 국내 차트 기본 주기(ml.tf)를 덮어쓰지 않는다 */
   /* v4.12.76 · 24H 1분봉은 이번 보기에서만 — 저장하지 않아 다음에 열면 기본 15분으로 돌아온다(G) */
   if (CH.item && CH.item.cat === 'ovref') { if (range !== '1m') LS.set('ml.ov.tf', range); }
@@ -8726,6 +8771,7 @@ function syncSheetSticky() {
 }
 function sheetTabPaint(k) {
   if (k === 'chart') {
+    try { syncKrFlowCredit(CH.item, CH.range); } catch (_) {}   /* v4.12.93 · 🇰🇷 3대장 재부착 */
     requestAnimationFrame(() => {
       try { if (SHEET_TAB.cur === 'chart' && CH.item && sheetOpen) { syncChartHeight(); updateChartLegend(); drawChart(); } } catch (_) {}
       requestAnimationFrame(() => { try { if (SHEET_TAB.cur === 'chart' && CH.item && sheetOpen) { updateChartLegend(); drawChart(); } } catch (_) {} });
@@ -9474,60 +9520,31 @@ function buildSheet(it) {
     </div>` : ''}
     <div class="d-pane" data-pane="chart"${tabKeys.includes('jonghap') ? ' hidden' : ''}>
     <div class="chartcard">
-      <div class="chart-top">
-        <div class="tfsel">
-          <select id="tfSel" aria-label="분봉 주기">
-            <option value="">분봉</option>
-            ${TF_KEYS.map(k => `<option value="${k}"${CH.range === k ? ' selected' : ''}>${tfLabel(k)}</option>`).join('')}
-          </select>
-        </div>
-        <div class="bigtf" id="periods" role="group" aria-label="봉 주기">
-          ${TF_BIG.filter(k => !(k === 'Y' && it.src === 'cf_kis' && it.cat === 'fut')).map(k => `<button type="button" data-r="${k}" class="${CH.range === k ? 'on' : ''}">${window.ML ? ML.tfShort(k) : TF[k].label.replace('봉', '')}</button>`).join('')}
-        </div>
-        <button type="button" id="chartCap" class="chartcap-first" data-cap="chart" aria-label="차트 캡처" title="차트 캡처">${mlSvg('cam', '', 18)}</button>
-        <button type="button" id="chartPort" class="cfull chartfs-top" aria-label="세로 전체화면" title="세로로 크게 보기">${mlSvg('full', '', 18)}</button>
-        <div class="ctype" id="chartType" role="group" aria-label="차트 형식">
-          <button type="button" data-ct="candle">봉</button>
-          <button type="button" data-ct="line">선</button>
-          <button type="button" id="drawBtn" class="cfull cdraw" aria-label="차트에 그리기" aria-pressed="false" title="차트에 그리기">${mlSvg('pencil', '', 16)}</button>
-          <button type="button" id="chartLand" class="cfull" aria-label="가로 회전 전체화면" title="가로로 돌려 보기">${mlSvg('rotate', '', 16)}</button>
-        </div>
-      </div>
-      <div class="chart-sess" id="chartSess" hidden role="group" aria-label="선물 세션">
-        <button type="button" data-fs="day">주간 <em>08:45~15:45</em></button>
-        <button type="button" data-fs="night">야간 <em>18:00~06:00</em></button>
-        <button type="button" data-fs="all">전체</button>
-      </div>
-      <div class="chart-ind" id="chartInd" role="group" aria-label="보조지표">
-        <button type="button" data-ind="vol" class="${CH.ind.vol ? 'on' : ''}">거래량</button>
-        <button type="button" data-ind="ma" class="${CH.ind.ma ? 'on' : ''}">이평선</button>
-        <button type="button" data-ind="bb" class="${CH.ind.bb ? 'on' : ''}">볼린저</button>
-        <button type="button" data-ind="rsi" class="${CH.ind.rsi ? 'on' : ''}">RSI</button>
-        <button type="button" data-ind="macd" class="${CH.ind.macd ? 'on' : ''}">MACD</button>
-        <button type="button" data-ind="profile" class="${CH.ind.profile ? 'on' : ''}">매물대</button>
-        <button type="button" class="chart-ind-tech" id="chartTechBtn" data-tech="1" aria-label="기술적 요약 보기" title="기술적 요약 · 반원 게이지">📐 기술적 요약</button>
-      </div>
-      <div class="chart-draw" id="chartDraw" hidden role="group" aria-label="그리기 도구">
-        <button type="button" data-dt="trend">추세선</button>
-        <button type="button" data-dt="hline">수평선</button>
-        <button type="button" data-dt="vline">수직선</button>
-        <button type="button" data-dt="quarters">4등분선</button>
-        <button type="button" data-dt="fib">피보나치</button>
-        <button type="button" data-dt="del" id="drawDelSel" class="dw-act" disabled>선택 삭제</button>
-        <button type="button" data-dt="undo" class="dw-act">되돌리기</button>
-        <button type="button" data-dt="clear" class="dw-act">전체 삭제</button>
-      </div>
+      ${chartCardHeadHtml(it)}
       <div class="chart-legend" id="chartLegend"></div>
       <div class="chart-indlegend" id="indLegend"></div>
       <div class="chart-note" id="chartNote" hidden></div>
       <div class="chart" id="chartWrap">
         <canvas id="chartCanvas" aria-label="가격 차트"></canvas>
+        <div class="chart-yaxis" id="chartYAxis" role="slider" aria-label="가격축 드래그로 확대·축소, 두 번 탭하면 자동 맞춤" title="위아래로 끌어 가격축 조절 · 두 번 탭 Auto"></div>
+        <div class="chart-scalechips" id="chartScaleChips" role="group" aria-label="가격 스케일">
+          <button type="button" data-scale="auto" title="가격축 자동 맞춤(두 번 탭해도 Auto)">Auto</button>
+          <button type="button" data-scale="log" title="로그 스케일(비율 차트)">Log</button>
+        </div>
+        <div class="chart-selbar" id="chartSelBar" hidden role="group" aria-label="선택한 도형 도구">
+          <button type="button" data-selact="del">🗑️ 삭제</button>
+          <button type="button" data-selact="undo">↩ 되돌리기</button>
+          <button type="button" data-selact="style">🎨 색</button>
+          <button type="button" data-selact="close">✕ 닫기</button>
+        </div>
         <button type="button" id="chartResetFab" class="chart-reset" aria-label="차트 초기화" title="차트를 기본 상태로 되돌리기" hidden>초기화</button>
         <div class="chart-tip" id="chartTip" hidden></div>
         <div class="chart-empty" id="chartMsg" hidden></div>
       </div>
       <div class="chart-foot"><span id="chartSrc">불러오는 중…</span><span id="chartRange"></span></div>
     </div><!-- /chartcard -->
+    <!-- v4.12.93 · 🇰🇷 국내 전용 3대장 [수급][신용][공매도] — 일봉(D)·국내 주식/코스피·코스닥 지수에서만 표시 -->
+    <div id="krFlowCredit"></div>
     <div class="stats" id="dStats"></div>
     <div id="dExtra"></div>
     <p class="d-note" id="dNote"></p>
@@ -9565,12 +9582,270 @@ function buildSheet(it) {
   /* v4.9.6 · 차트카드 공통 바인딩은 bindChartCard() 로 추출 — 24시간 해외가 시트(ovref)와 같은 코드를 쓴다 */
   bindChartCard();
   updateSheet();
+  try { syncKrFlowCredit(it, CH.range); } catch (_) {}   /* v4.12.93 · 🇰🇷 수급·신용·공매도 3대장 */
   if (it.src === 'nstk') { loadStockTrend(it); try { loadStockShortSheet(it); } catch (_) {} }   // v4.7.1 매매동향 · v4.12.40 📉 공매도 현황
   else if (it.id === 'kospi200f') loadFutTrend(it);      // v4.7.1 · 코스피200 선물 오늘의 매매동향
 }
 
 /* v4.9.6 · 상세 시트 차트카드 공통 바인딩 — 국내 종목 시트(buildSheet)와 24시간 해외가 시트(buildOvSheet)가 함께 쓴다.
    주기·보조지표·그리기 도구·봉/선·전체화면·초기화 버튼을 하나하나 연결하고 차트 포인터 이벤트를 붙인다. */
+/* ══════════════════════════════════════════════════════════════
+   v4.12.93 · 차트 프로 — lazy 모듈 로더 · 핀 즐겨찾기 · 툴바/더보기 · 선택 액션바 · 지표 설정
+   · ml_chart_ind.js(모듈 A) · ml_chart_extras.js(모듈 B)는 차트 시트를 열 때만 동적 로드(홈 콜드 LCP 0ms)
+   · 로드 실패해도 기존 차트 기능은 100% 그대로 동작(안전 try/catch)
+   ══════════════════════════════════════════════════════════════ */
+const CHART_PRO_VER = '4.12.93';
+let chartProPromise = null;
+let chartProAlertTimer = 0;
+let chartTickTimer = 0;
+function ensureChartPro() {
+  if (window.MLChartInd && window.MLChartExtras) return Promise.resolve(true);
+  if (chartProPromise) return chartProPromise;
+  const loadOne = (file, test) => new Promise((res) => {
+    try { if (test()) { res(true); return; } } catch (_) {}
+    try {
+      const sc = document.createElement('script');
+      sc.src = file + '?v=' + CHART_PRO_VER;
+      sc.async = true;
+      sc.setAttribute('data-chart-pro', file);
+      sc.onload = () => res(true);
+      sc.onerror = () => { try { sc.remove(); } catch (_) {} res(false); };
+      document.head.appendChild(sc);
+    } catch (_) { res(false); }
+  });
+  chartProPromise = Promise.all([
+    loadOne('ml_chart_ind.js', () => !!window.MLChartInd),
+    loadOne('ml_chart_extras.js', () => !!window.MLChartExtras),
+  ]).then((r) => {
+    const ok = !!(r[0] && r[1]);
+    if (ok) {
+      invalidateChartIndCfg();
+      startChartAlertWatch();
+      /* v4.12.93 · 가격 알림 추가·삭제·토글 → 3초 뒤 자동 동기화(모듈 B alerts 메서드 감싸기) */
+      try {
+        const AA = window.MLChartExtras && window.MLChartExtras.alerts;
+        if (AA && !AA.__mlSyncWrapped) {
+          ['add', 'remove', 'toggle'].forEach((k) => {
+            const f = AA[k];
+            if (typeof f === 'function') AA[k] = function () { const r = f.apply(this, arguments); try { mlSyncSchedule(); } catch (_) {} return r; };
+          });
+          AA.__mlSyncWrap = true;
+        }
+      } catch (_) {}
+      try { updateChartLegend(); scheduleDraw(); } catch (_) {}
+    } else { chartProPromise = null; }
+    return ok;
+  }).catch(() => { chartProPromise = null; return false; });
+  return chartProPromise;
+}
+function startChartAlertWatch() {
+  if (chartProAlertTimer) return;
+  chartProAlertTimer = setInterval(() => {
+    try {
+      const A = window.MLChartExtras && window.MLChartExtras.alerts;
+      if (A && typeof A.checkQuotes === 'function' && state && state.quotes) {
+        /* v4.12.93 · 모듈 B checkQuotes 는 { [종목id]: 가격 } 맵을 받는다(호가 객체 {p} 아님) */
+        const mp = {};
+        for (const id of Object.keys(state.quotes)) { const q = state.quotes[id]; if (q && isNum(q.p) && q.p > 0) mp[id] = q.p; }
+        if (Object.keys(mp).length) A.checkQuotes(mp);
+      }
+    } catch (_) {}
+  }, 2500);
+}
+/* v4.12.93 · 봉 마감 카운트다운 매초 갱신 — 분/시간봉이고 차트가 보일 때만 다시 그린다 */
+function startChartTick() {
+  if (chartTickTimer) return;
+  chartTickTimer = setInterval(() => {
+    try {
+      if (!sheetOpen || document.hidden) return;
+      if (!CH.candles || CH.candles.length < 2 || !CH.view) return;
+      if (!isIntra(CH.range)) return;
+      const cv = $('#chartCanvas');
+      if (!cv || cv.offsetParent === null || !cv.clientWidth) return;
+      drawChart();
+    } catch (_) {}
+  }, 1000);
+}
+
+/* ── ★ 핀 고정 즐겨찾기 — 모바일/PC 별도 localStorage(ml.draw.pins.m.1 / .pc.1) ── */
+function drawPinsKey() {
+  const narrow = (typeof window.matchMedia === 'function') ? window.matchMedia('(max-width: 899px)').matches : ((window.innerWidth || 390) < 900);
+  return 'ml.draw.pins.' + (narrow ? 'm' : 'pc') + '.1';
+}
+function drawPinsLoad() {
+  const key = drawPinsKey();
+  if (CH.drawPinsKey === key && Array.isArray(CH.drawPins)) return CH.drawPins;
+  let arr = null;
+  try { arr = LS.get(key, null); } catch (_) { arr = null; }
+  if (!Array.isArray(arr)) arr = DRAW_PIN_DEFAULTS.slice();
+  arr = arr.filter((k) => !!DRAW_TOOL_MAP[k]);
+  if (arr.length > 8) arr = arr.slice(0, 8);
+  CH.drawPins = arr; CH.drawPinsKey = key;
+  return arr;
+}
+function drawPinsSave() { try { LS.set(drawPinsKey(), CH.drawPins || []); } catch (_) {} }
+function toggleDrawPin(k) {
+  if (!DRAW_TOOL_MAP[k]) return;
+  const pins = drawPinsLoad().slice();
+  const i = pins.indexOf(k);
+  if (i >= 0) { pins.splice(i, 1); toast('★ 즐겨찾기에서 뺐어요'); }
+  else {
+    if (pins.length >= 8) { toast('★ 즐겨찾기는 최대 8개까지 고정할 수 있어요'); return; }
+    pins.push(k); toast('★ 즐겨찾기에 고정했어요');
+  }
+  CH.drawPins = pins; drawPinsSave();
+  renderDrawPins(); syncDrawUI();
+}
+function renderDrawPins() {
+  const bar = $('#chartPinBar'); if (!bar) return;
+  const pins = drawPinsLoad();
+  bar.hidden = !pins.length;
+  bar.innerHTML = pins.length ? `<span class="pin-lb" aria-hidden="true">★</span>` + pins.map((k) => {
+    const t = DRAW_TOOL_MAP[k];
+    return `<button type="button" data-dt="${k}" title="즐겨찾기 · ${t.lb}">${t.ic} ${t.lb}</button>`;
+  }).join('') + `<button type="button" class="pin-edit" data-pinedit="1" title="그리기 도구를 펼쳐 ★로 즐겨찾기를 고르세요">★ 편집</button>` : '';
+  syncDrawUI();
+}
+function syncDrawPinStars() {
+  const pins = drawPinsLoad();
+  $$('#chartDraw [data-pin]').forEach((b) => b.classList.toggle('on', pins.includes(b.dataset.pin)));
+}
+
+/* ── 지표 설정 ⚙ — 켜진 지표 칩 한 번 더/길게 또는 옆 ⚙ 아이콘 → 모듈 A openCfgModal ── */
+function openChartIndCfg(k) {
+  if (!IND_CFG_KEYS[k]) return;
+  const open = () => {
+    const M = window.MLChartInd;
+    if (!M || typeof M.openCfgModal !== 'function') { toast('지표 설정을 불러오지 못했어요'); return; }
+    try {
+      M.openCfgModal({ indKey: k, onChange: () => {
+        invalidateChartIndCfg();
+        try { mlSyncSchedule(); } catch (_) {}   /* v4.12.93 · 지표 기간 설정 저장 동기화 */
+        try { syncChartHeight(); updateChartLegend(); scheduleDraw(); } catch (_) {}
+      } });
+    } catch (_) { toast('지표 설정을 열지 못했어요'); }
+  };
+  if (window.MLChartInd) { open(); return; }
+  ensureChartPro().then((ok) => { if (ok) open(); else toast('지표 설정 모듈을 불러오지 못했어요'); });
+}
+
+/* ── 선택한 도형 플로팅 액션바 — 🗑️ 삭제 · ↩ 되돌리기 · 🎨 색 · ✕ 닫기 ── */
+function chartSelAction(act) {
+  if (act === 'del') { drawDeleteSel(); return; }
+  if (act === 'undo') { drawUndo(); return; }
+  if (act === 'close') { CH.drawSel = null; CH.drawDrag = null; syncDrawUI(); scheduleDraw(); return; }
+  if (act === 'style') {
+    if (CH.drawSel == null || !CH.drawList[CH.drawSel]) return;
+    const d = CH.drawList[CH.drawSel];
+    const cur = String(d.col || DRAW_COL[d.k] || '#4f7cff').toLowerCase();
+    let idx = DRAW_PALETTE.findIndex(c => c.toLowerCase() === cur);
+    d.col = DRAW_PALETTE[(idx + 1) % DRAW_PALETTE.length];
+    drawSave(); scheduleDraw();
+  }
+}
+
+/* ── 더보기 4종: ⏪ 리플레이 · 🪟 2분할 · 📸 작도 공유 · 🔔 가격 알림 (모듈 B) ── */
+function chartMoreAction(act) {
+  /* v4.12.93 · 모듈 C — 🔗 차트 공유 링크 · 🎯 차트 프리셋 (모듈 B 로더 없이도 동작) */
+  if (act === 'link') { mlOpenShareModal(); return; }
+  if (act === 'presets') { mlOpenPresetsModal(); return; }
+  const run = () => {
+    if (act === 'replay') return chartStartReplay();
+    if (act === 'split') return chartOpenSplit();
+    if (act === 'share') return chartShareAnnotated();
+    if (act === 'alert') return chartOpenAlerts();
+  };
+  if (window.MLChartExtras) { try { const r = run(); if (r && r.catch) r.catch(() => {}); } catch (_) {} return; }
+  ensureChartPro().then((ok) => {
+    if (!ok) { toast('차트 프로 모듈을 불러오지 못했어요'); return; }
+    try { const r = run(); if (r && r.catch) r.catch(() => {}); } catch (_) {}
+  });
+}
+function chartStartReplay() {
+  const E = window.MLChartExtras;
+  if (!E || typeof E.createReplay !== 'function') { toast('리플레이 기능을 사용할 수 없어요'); return; }
+  try {
+    if (CH.replay && typeof CH.replay.isActive === 'function' && CH.replay.isActive()) { CH.replay.stop(); return; }
+    const full = (CH.candles || []).slice();
+    if (full.length < 10) { toast('리플레이할 봉이 너무 적어요'); return; }
+    const startIdx = Math.max(5, Math.floor(full.length * 0.4));
+    CH.replayOriginal = CH.candles;
+    CH.replay = E.createReplay({
+      getCandles: () => full,
+      onFrame: (sliced, idx, total) => {
+        try {
+          const arr = Array.isArray(sliced) ? sliced : (sliced && sliced.candles) || full.slice(0, Math.max(1, (isNum(idx) ? idx : 0) + 1));
+          CH.candles = arr;
+          const m = arr.length;
+          const keep = Math.min(m, 90);
+          CH.view = { a: m - keep - 0.5, b: m - 0.5 + chartRightGap() };
+          clampView(CH.view.a, CH.view.b);
+          CH.hover = null; CH.pinned = false; CH.pinIdx = null;
+          updateChartLegend(); syncChartFooter(); scheduleDraw();
+        } catch (_) {}
+      },
+      onExit: () => {
+        try {
+          if (CH.replayOriginal) CH.candles = CH.replayOriginal;
+          CH.replayOriginal = null; CH.replay = null;
+          if (CH.candles && CH.candles.length) { CH.view = defaultView(CH.candles.length, CH.range); clampView(CH.view.a, CH.view.b); }
+          updateChartLegend(); syncChartFooter(); scheduleDraw();
+        } catch (_) {}
+      },
+      mountEl: $('#chartWrap') || document.body,
+    });
+    if (CH.replay && typeof CH.replay.start === 'function') CH.replay.start(startIdx);
+    else toast('리플레이를 시작하지 못했어요');
+  } catch (_) { toast('리플레이를 시작하지 못했어요'); }
+}
+async function chartOpenSplit() {
+  const E = window.MLChartExtras;
+  if (!E || typeof E.openSplitChart !== 'function') { toast('2분할 차트를 사용할 수 없어요'); return; }
+  try {
+    const leftItem = CH.item;
+    const itemsList = (typeof allItems === 'function' ? allItems() : []).slice(0, 700);
+    const rightItem = itemsList.find((it) => it && leftItem && it.id !== leftItem.id && it.cat === leftItem.cat) || itemsList.find((it) => it && leftItem && it.id !== leftItem.id) || leftItem;
+    const fetchCandles = async (item, tf) => {
+      try { const d = await chartData(item, tf || CH.range || 'D', true); return d && d.candles ? d.candles : []; } catch (_) { return []; }
+    };
+    const fmtPrice = (item, v) => (isNum(v) ? chartPrice(item || CH.item, v) : '–');
+    const res = E.openSplitChart({ leftItem, rightItem, fetchCandles, fmtPrice, itemsList, onClose: () => {}, closeSheet: () => {} });
+    if (res && typeof res.catch === 'function') res.catch(() => {});
+  } catch (_) { toast('2분할 차트를 열지 못했어요'); }
+}
+async function chartShareAnnotated() {
+  const E = window.MLChartExtras;
+  if (!E || typeof E.exportAnnotatedCard !== 'function') { toast('작도 공유를 사용할 수 없어요'); return; }
+  const it = CH.item || {};
+  const cv = $('#chartCanvas'); if (!cv) return;
+  try {
+    const q = coinUsdtOn(it) ? (okxQuoteOf(it) || {}) : (state.quotes[it.id] || {});
+    const ch = changePair(it, q);
+    const lastC = (CH.candles && CH.candles.length) ? CH.candles[CH.candles.length - 1].c : NaN;
+    const indLabels = IND_CHIPS.filter((c) => CH.ind[c.k]).map((c) => c.lb);
+    const res = await Promise.resolve(E.exportAnnotatedCard({
+      chartCanvas: cv, item: it,
+      priceText: isNum(q.p) ? chartPrice(it, q.p) : (isNum(lastC) ? chartPrice(it, lastC) : '–'),
+      changeText: (ch && ch.txt) ? String(ch.txt) : '',
+      tf: CH.range,
+      indLabels, drawCount: (CH.drawList || []).length, srcLabel: CH.src || '',
+    }));
+    if (res && typeof res.openPreview === 'function') res.openPreview();
+    else if (res && typeof res.download === 'function') res.download();
+  } catch (_) { toast('작도 공유 카드를 만들지 못했어요'); }
+}
+function chartOpenAlerts() {
+  const E = window.MLChartExtras;
+  if (!E || !E.alerts || typeof E.alerts.openModal !== 'function') { toast('가격 알림을 사용할 수 없어요'); return; }
+  const it = CH.item || {};
+  try {
+    const q = coinUsdtOn(it) ? (okxQuoteOf(it) || {}) : (state.quotes[it.id] || {});
+    let cur = isNum(q.p) ? q.p : NaN;
+    if (!isNum(cur) && CH.candles && CH.candles.length) cur = CH.candles[CH.candles.length - 1].c;
+    E.alerts.openModal({ item: it, curPrice: isNum(cur) ? cur : undefined });
+  } catch (_) { toast('가격 알림을 열지 못했어요'); }
+}
+
 function bindChartCard() {
   const tfSel = $('#tfSel');
   if (tfSel) tfSel.onchange = () => { if (tfSel.value) setRange(tfSel.value); };
@@ -9598,32 +9873,104 @@ function bindChartCard() {
     if (typeof requestAnimationFrame === 'function') requestAnimationFrame(indFade);
     setTimeout(indFade, 150);
   }
+  /* v4.12.93 · 지표 칩: 탭 = 켜기/끄기 · ⚙ 아이콘 또는 켜진 칩 길게 누르기(0.5초) = 설정 기간 모달(모듈 A) */
+  let indLongT = 0, indLongFired = false;
+  if (indBar) {
+    indBar.addEventListener('pointerdown', (e) => {
+      const b = e.target.closest ? e.target.closest('[data-ind]') : null;
+      if (!b || !b.classList.contains('on') || !IND_CFG_KEYS[b.dataset.ind]) return;
+      indLongFired = false;
+      const k = b.dataset.ind;
+      clearTimeout(indLongT);
+      indLongT = setTimeout(() => { indLongFired = true; try { if (navigator.vibrate) navigator.vibrate(8); } catch (_) {} openChartIndCfg(k); }, 550);
+    });
+    const cancelIndLong = () => { clearTimeout(indLongT); indLongT = 0; };
+    indBar.addEventListener('pointerup', cancelIndLong);
+    indBar.addEventListener('pointercancel', cancelIndLong);
+    indBar.addEventListener('pointermove', cancelIndLong);
+  }
   if (indBar) indBar.onclick = (e) => {
+    const cfg = e.target.closest('[data-cfg]');
+    if (cfg) { e.preventDefault(); e.stopPropagation(); openChartIndCfg(cfg.dataset.cfg); return; }
     const b = e.target.closest('[data-ind]');
     if (!b) return;
+    if (indLongFired) { indLongFired = false; return; }
     const k = b.dataset.ind;
     CH.ind[k] = !CH.ind[k];
     LS.set('ml.ind.1', CH.ind);
+    try { mlSyncSchedule(); } catch (_) {}   /* v4.12.93 · 보조지표 변경 동기화 */
     b.classList.toggle('on', !!CH.ind[k]);
     syncChartHeight();
     updateChartLegend(); scheduleDraw();
+    /* v4.12.93 · 모듈 A 신규 지표는 켤 때 모듈이 없으면 먼저 lazy-load 시도 */
+    if (CH.ind[k] && (k === 'ema' || k === 'vwap' || k === 'ichimoku' || k === 'stoch') && !window.MLChartInd) {
+      ensureChartPro().then((ok) => { if (ok) { updateChartLegend(); scheduleDraw(); } else toast('지표 모듈을 불러오지 못했어요'); });
+    }
   };
-  /* v4.6.0 · 그리기 도구 모음 접기/펼치기 + 도구 선택 */
+  /* v4.12.93 · 그리기 도구 1줄 바 접기/펼치기(기본 접힘) + ★ 핀 + 도구 선택 */
+  const openDrawRow = () => { const row = $('#chartDraw'); if (!row) return; row.hidden = false; syncDrawUI(); };
   const drawBtn = $('#drawBtn');
   if (drawBtn) drawBtn.onclick = () => {
     const row = $('#chartDraw'); if (!row) return;
     row.hidden = !row.hidden;
+    drawBtn.setAttribute('aria-expanded', row.hidden ? 'false' : 'true');
     if (row.hidden) drawToolOff(); else { syncDrawUI(); }
   };
-  const drawRow = $('#chartDraw');
-  if (drawRow) drawRow.onclick = (e) => {
+  const onDrawClick = (e) => {
+    const pin = e.target.closest('[data-pin]');
+    if (pin) { e.preventDefault(); toggleDrawPin(pin.dataset.pin); return; }
+    const edit = e.target.closest('[data-pinedit]');
+    if (edit) { openDrawRow(); return; }
     const b = e.target.closest('[data-dt]');
     if (!b) return;
     const k = b.dataset.dt;
     if (k === 'undo') { drawUndo(); return; }
     if (k === 'clear') { drawClearAll(); return; }
     if (k === 'del') { drawDeleteSel(); return; }
+    if (k === 'magnet') {
+      CH.drawMagnet = !CH.drawMagnet; try { LS.set('ml.draw.magnet.1', CH.drawMagnet); } catch (_) {}
+      syncScaleChips(); updateChartLegend(); scheduleDraw();
+      toast(CH.drawMagnet ? '🧲 자석 모드 ON — 가격이 캔들 시·고·저·종에 붙어요' : '🧲 자석 모드 OFF');
+      return;
+    }
+    if (k === 'cont') {
+      CH.drawCont = !CH.drawCont; try { LS.set('ml.draw.cont.1', CH.drawCont); } catch (_) {}
+      syncScaleChips(); syncDrawUI();
+      toast(CH.drawCont ? '🔁 연속 그리기 ON — 도구가 계속 켜져 있어요' : '🔁 연속 그리기 OFF — 1개 그리면 선택 모드로 돌아가요');
+      return;
+    }
     drawToolSet(k);
+  };
+  const drawRow = $('#chartDraw');
+  if (drawRow) drawRow.onclick = onDrawClick;
+  const pinBar = $('#chartPinBar');
+  if (pinBar) pinBar.onclick = onDrawClick;
+  /* 더보기 메뉴(4종) */
+  const moreBtn = $('#chartMoreBtn'), moreRow = $('#chartMore');
+  if (moreBtn && moreRow) {
+    moreBtn.onclick = () => {
+      moreRow.hidden = !moreRow.hidden;
+      moreBtn.setAttribute('aria-expanded', moreRow.hidden ? 'false' : 'true');
+      moreBtn.classList.toggle('on', !moreRow.hidden);
+    };
+    moreRow.onclick = (e) => {
+      const b = e.target.closest('[data-more]'); if (!b) return;
+      chartMoreAction(b.dataset.more);
+    };
+  }
+  /* 선택 도형 플로팅 액션바 */
+  const selBar = $('#chartSelBar');
+  if (selBar) selBar.onclick = (e) => {
+    const b = e.target.closest('[data-selact]'); if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    chartSelAction(b.dataset.selact);
+  };
+  /* 가격축 Auto / Log 미니 칩 */
+  const scaleChips = $('#chartScaleChips');
+  if (scaleChips) scaleChips.onclick = (e) => {
+    const b = e.target.closest('[data-scale]'); if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    setChartYScale(b.dataset.scale === 'log' ? 'log' : 'auto');
   };
   const cp = $('#chartPort');
   if (cp) cp.onclick = () => { if (land.on && land.mode === 'port') closeChartFull(); else openChartFull('port'); };
@@ -9641,10 +9988,16 @@ function bindChartCard() {
   const rf = $('#chartResetFab');
   if (rf) rf.onclick = () => resetView();
   bindChartEvents();
+  renderDrawPins();
+  syncDrawPinStars();
   updateChartTypeUI();
   updateChartLegend();
   syncDrawUI();
   syncFutSessUI();
+  syncScaleChips();
+  /* v4.12.93 · 차트 시트를 실제로 열었을 때만: 카운트다운 타이머 + 차트 프로 모듈 lazy-load */
+  try { startChartTick(); } catch (_) {}
+  try { ensureChartPro(); } catch (_) {}
 }
 
 /* v4.12.77 · P1-2 — 미장 개별주 상세 헤더·차트 병합은 '정규장 종가' 기준(list rowDispQ 와 같은 숫자).
@@ -9953,6 +10306,7 @@ function toggleWatch(id) {
   if (i >= 0) state.watch.splice(i, 1);
   else state.watch.unshift(id);
   LS.set(KEY.watch, state.watch);
+  try { mlSyncSchedule(); } catch (_) {}   /* v4.12.93 · 관심종목 변경 → 3초 뒤 자동 동기화 */
   if (etfAll.reg[id]) etfPersistWatch();   // v4.8.27 · ⭐ 담은 ETF 정의 저장
   if (krAll.reg[id]) krPersistWatch();     // v4.8.29 · ⭐ 담은 국내 주식 정의 저장
   const star = $('#starBtn');
@@ -9990,6 +10344,7 @@ function watchMgrClose() {
 }
 function wmAfterChange() {
   LS.set(KEY.watch, state.watch);
+  try { mlSyncSchedule(); } catch (_) {}   /* v4.12.93 · 관심종목 관리 변경 동기화 */
   try { etfPersistWatch(); } catch (_) {}
   try { krPersistWatch(); } catch (_) {}
   syncWatchLabels();
@@ -10177,7 +10532,7 @@ const tfLabel = (r) => (window.ML ? ML.tfLabel(r) : tfMeta(r).label);
 
 const CH = {
   range: (TF_KEYS.concat(TF_BIG).includes(LS.get('ml.tf', 'D')) ? LS.get('ml.tf', 'D') : 'D'),
-  ind: Object.assign({ vol:false, ma:false, bb:false, rsi:false, macd:false, profile:false }, LS.get('ml.ind.1', {}) || {}),
+  ind: Object.assign({ vol:false, ma:false, ema:false, bb:false, rsi:false, macd:false, stoch:false, ichimoku:false, vwap:false, profile:false }, LS.get('ml.ind.1', {}) || {}),
   candles: [], prev: null, item: null, busy: false, cache: new Map(),
   lineOnly: false, reason: '', src: '', unitMs: 0, bucketMode: 'tz', view: null, follow: true,
   hover: null, pinned: false, pointers: new Map(), drag: null, pinch: null,
@@ -10187,6 +10542,11 @@ const CH = {
   drawing: false, drawPtr: 0, drawStart: null, drawItemId: '',
   /* v4.7.0 · 그린 도형 선택·이동 — drawSel(선택 인덱스)·drawDrag(끌고 있는 핸들/몸통) */
   drawSel: null, drawDrag: null, drawHadP1: false,
+  /* v4.12.93 · 차트 프로 손맛 7종 — Y축 수동/로그 스케일·미래 여백·관성 스크롤·자석/연속 그리기·핀 즐겨찾기 */
+  yScale: (LS.get('ml.chart.scale', 'auto') === 'log' ? 'log' : 'auto'), yManual: null, rightOffset: 8,
+  inertiaRaf: 0, inertiaVx: 0, axisTapAt: 0, axisTapY: 0,
+  drawMagnet: LS.get('ml.draw.magnet.1', false) === true, drawCont: LS.get('ml.draw.cont.1', false) === true,
+  drawPins: null, drawPinsKey: '', indCfgCache: null, replay: null,
   /* v4.10.4 · 코인 상세 통화 전환 — 'KRW'(업비트 원화) | 'USDT'(OKX 현물 테더) */
   coinCur: 'KRW',
 };
@@ -10303,15 +10663,70 @@ function macdOf(vals, fast = 12, slow = 26, sigN = 9) {
   return { line, sig, hist };
 }
 
+/* v4.12.93 · 보조지표 설정(모듈 A ml_chart_ind.js · localStorage 'ml.indcfg.1') 안전 병합 캐시 */
+function chartIndCfg() {
+  if (CH.indCfgCache) return CH.indCfgCache;
+  let cfg = null;
+  try { if (window.MLChartInd && typeof MLChartInd.loadCfg === 'function') cfg = MLChartInd.loadCfg(); } catch (_) { cfg = null; }
+  const out = Object.assign({}, IND_DEF_CFG);
+  if (cfg && typeof cfg === 'object') {
+    for (const k of Object.keys(IND_DEF_CFG)) {
+      if (cfg[k] && typeof cfg[k] === 'object') out[k] = Object.assign({}, IND_DEF_CFG[k], cfg[k]);
+    }
+  }
+  CH.indCfgCache = out;
+  return out;
+}
+function invalidateChartIndCfg() { CH.indCfgCache = null; }
+function cfgLen(v, def) { const n = Math.round(Number(v)); return (isFinite(n) && n > 0) ? n : def; }
+function maLensOf(cfg) {
+  const a = (cfg && Array.isArray(cfg.ma) ? cfg.ma : IND_DEF_CFG.ma).map((v) => cfgLen(v, 0)).filter((v) => v > 0);
+  return a.length ? a.slice(0, 4) : IND_DEF_CFG.ma.slice();
+}
+function emaLensOf(cfg) {
+  const a = (cfg && Array.isArray(cfg.ema) ? cfg.ema : IND_DEF_CFG.ema).map((v) => cfgLen(v, 0)).filter((v) => v > 0);
+  return a.length ? a.slice(0, 4) : IND_DEF_CFG.ema.slice();
+}
+
 /* 보조지표 값 계산 (차트 그리기와 범례가 같은 값을 쓰도록 한 곳에서) */
 function indSeries() {
   const cs = CH.candles || [];
   const closes = cs.map(c => c.c);
+  const cfg = chartIndCfg();
   const out = { closes };
-  if (CH.ind.ma) out.ma = { 5: smaOf(closes, 5), 20: smaOf(closes, 20), 60: smaOf(closes, 60) };
-  if (CH.ind.bb) out.bb = bollOf(closes, 20, 2);
-  if (CH.ind.rsi) out.rsi = rsiOf(closes, 14);
-  if (CH.ind.macd) out.macd = macdOf(closes, 12, 26, 9);
+  if (CH.ind.ma) {
+    const lens = maLensOf(cfg);
+    out.maLens = lens; out.ma = {};
+    for (const len of lens) out.ma[len] = smaOf(closes, len);
+  }
+  if (CH.ind.bb) { const b = cfg.bb || IND_DEF_CFG.bb; out.bb = bollOf(closes, cfgLen(b.len, 20), isNum(Number(b.mult)) && Number(b.mult) > 0 ? Number(b.mult) : 2); }
+  if (CH.ind.rsi) { const r = cfg.rsi || IND_DEF_CFG.rsi; out.rsiLen = cfgLen(r.len, 14); out.rsi = rsiOf(closes, out.rsiLen); }
+  if (CH.ind.macd) {
+    const m = cfg.macd || IND_DEF_CFG.macd;
+    out.macdCfg = { fast: cfgLen(m.fast, 12), slow: cfgLen(m.slow, 26), sig: cfgLen(m.sig, 9) };
+    out.macd = macdOf(closes, out.macdCfg.fast, out.macdCfg.slow, out.macdCfg.sig);
+  }
+  /* v4.12.93 · 모듈 A 신규 지표 — 로드 전/실패 시에도 기존 6종은 그대로 동작(안전 try/catch) */
+  const MI = window.MLChartInd || null;
+  if (MI) {
+    try {
+      if (CH.ind.ema && typeof MI.emaSet === 'function') {
+        out.emaLens = emaLensOf(cfg);
+        const got = MI.emaSet(closes, out.emaLens);
+        if (Array.isArray(got)) out.ema = got.map((s, i) => ({ len: s && s.len != null ? s.len : out.emaLens[i], vals: (s && (s.vals || s.values)) || [] }));
+      }
+      if (CH.ind.vwap && typeof MI.vwap === 'function') {
+        out.vwap = MI.vwap(cs, (cfg.vwap && cfg.vwap.mode) || 'session');
+      }
+      if (CH.ind.ichimoku && typeof MI.ichimoku === 'function') {
+        out.ichimoku = MI.ichimoku(cs, cfg.ichimoku || IND_DEF_CFG.ichimoku);
+      }
+      if (CH.ind.stoch && typeof MI.stoch === 'function') {
+        out.stochCfg = Object.assign({}, IND_DEF_CFG.stoch, cfg.stoch || {});
+        out.stoch = MI.stoch(cs, out.stochCfg);
+      }
+    } catch (_) {}
+  }
   out.hasVol = cs.some(c => isNum(c.v) && c.v > 0);
   return out;
 }
@@ -10877,6 +11292,8 @@ function bucketStart(ts, unitMs, it, mode) {
 /* 시세가 갱신될 때마다 차트 마지막 봉(또는 선차트 끝점)만 살짝 갱신 — 뷰/줌 위치는 유지 */
 function maybeLiveTick() {
   if (!sheetOpen || !CH.item || !CH.candles || CH.candles.length < 2 || CH.busy) return;
+  /* v4.12.93 · 리플레이 중에는 과거 봉 자르기·끝봉 갱신을 건드리지 않는다 */
+  if (CH.replay && typeof CH.replay.isActive === 'function' && CH.replay.isActive()) return;
   const it = CH.item;
   /* v4.10.4 · USDT 차트의 실시간 마지막 봉은 OKX 현물 시세로 맞춘다 */
   let q = coinUsdtOn(it) ? (okxQuoteOf(it) || {}) : state.quotes[it.id];
@@ -10971,6 +11388,7 @@ function maybeLiveTick() {
 /* 뷰/줌을 건드리지 않고 차트 데이터만 조용히 다시 불러오기 (새 날짜 봉·빠진 구간 보충) */
 function scheduleQuietRefresh() {
   if (!sheetOpen || CH.busy || CH._qrBusy) return;
+  if (CH.replay && typeof CH.replay.isActive === 'function' && CH.replay.isActive()) return;   /* v4.12.93 · 리플레이 중 조용한 재요청 금지 */
   const now = Date.now();
   if (CH.qrAt && now - CH.qrAt < 15000) return;
   CH.qrAt = now;
@@ -11922,30 +12340,33 @@ function cnbcBarQuoteSync(it, range, data) {
 }
 
 /* ── 차트 뷰: 기본 구간·클램프·줌·리셋 ─────────────── */
+/* v4.12.93 · 오른쪽 미래 여백(기본 8봉) — 최신 봉 뒤에 작도할 공간을 남긴다 */
+function chartRightGap() { return (CH.rightOffset == null ? 8 : Math.max(0, CH.rightOffset)); }
 function defaultView(n, range) {
   if (!n) return { a: 0, b: 1 };
-  const full = { a: -0.5, b: n - 0.5 };
+  const gap = chartRightGap();
+  const full = { a: -0.5, b: n - 0.5 + gap };
   const t = tfMeta(range);
   const keep = t.kind === 'min' ? 90 : t.kind === 'day' ? 120 : t.kind === 'week' ? 104 : 0;
   if (keep) {
     const k = Math.min(n, keep);
     if (k >= n) return full;
-    return { a: n - k - 0.5, b: n - 0.5 };
+    return { a: n - k - 0.5, b: n - 0.5 + gap };
   }
   return full;
 }
-/* 확대·축소 시 보이는 봉 수 범위 — 최대 확대 10봉, 최대 축소는 로드된 전체 봉(n)까지 한 화면에
+/* 확대·축소 시 보이는 봉 수 범위 — 최대 확대 10봉, 최대 축소는 로드된 전체 봉+미래 여백(n+gap)까지 한 화면에
    (v4.12.48b · 차트 최대 축소 확장 — 봉이 아주 얇으면 1px 수직 라인으로 선명하게 그린다) */
 function chartBarRange(n) {
   const minBars = Math.min(n, 10);
-  const maxBars = Math.max(minBars, n);
+  const maxBars = Math.max(minBars, n + chartRightGap());
   return { minBars, maxBars };
 }
-/* 하단 보조지표 패널 수(거래량·RSI·MACD)에 맞춰 차트 높이 조정 — 가로 채움 모드에서는 CSS가 높이를 꽉 채운다 */
+/* 하단 보조지표 패널 수(거래량·RSI·MACD·스토캐스틱)에 맞춰 차트 높이 조정 — 가로 채움 모드에서는 CSS가 높이를 꽉 채운다 */
 function chartSubCount() {
   const cs = CH.candles || [];
   const hasVol = cs.some(c => isNum(c.v) && c.v > 0);
-  return (CH.ind.vol && hasVol ? 1 : 0) + (CH.ind.rsi ? 1 : 0) + (CH.ind.macd ? 1 : 0);
+  return (CH.ind.vol && hasVol ? 1 : 0) + (CH.ind.rsi ? 1 : 0) + (CH.ind.macd ? 1 : 0) + (CH.ind.stoch ? 1 : 0);
 }
 function syncChartHeight() {
   const wrap = $('#chartWrap'); if (!wrap) return;
@@ -12055,22 +12476,26 @@ function updateFsHead() {
 function clampView(a, b) {
   const n = CH.candles.length;
   if (!n) return;
+  const gap = chartRightGap();
   const { minBars, maxBars } = chartBarRange(n);
+  const maxRight = n - 0.5 + gap;
   let span = b - a;
   if (!(span > 0)) span = minBars;
   span = Math.max(minBars, Math.min(maxBars, span));
   if (a < -0.5) { a = -0.5; b = a + span; }
-  if (b > n - 0.5) { b = n - 0.5; a = b - span; }
-  if (a < -0.5) { a = -0.5; b = Math.min(n - 0.5, a + span); }
+  if (b > maxRight) { b = maxRight; a = b - span; }
+  if (a < -0.5) { a = -0.5; b = Math.min(maxRight, a + span); }
   CH.view = { a, b };
-  CH.follow = b >= n - 0.5 - 1e-6;
+  CH.follow = b >= maxRight - 1e-6;
 }
 function resetView() {
   if (!CH.candles.length) return;
+  stopChartInertia();
+  CH.yManual = null; CH.hover = null; CH.pinned = false; CH.pinIdx = null;
   CH.view = defaultView(CH.candles.length, CH.range);
-  CH.follow = true; CH.hover = null; CH.pinned = false; CH.pinIdx = null;
+  CH.follow = true;
   updateChartLegend(); drawChart();
-  syncResetBtn();
+  syncResetBtn(); syncScaleChips();
 }
 /* 플로팅 [초기화] 버튼(v4.2.5) — 줌/팬으로 기본 뷰에서 벗어났을 때만 보인다 */
 function isViewDefault() {
@@ -12081,12 +12506,13 @@ function isViewDefault() {
 function syncResetBtn() {
   const btn = $('#chartResetFab');
   if (!btn) return;
-  const show = !isViewDefault();
+  const show = !isViewDefault() || !!CH.yManual;
   if (btn.hidden === !show) return;
   btn.hidden = !show;
 }
 function zoomAt(fracX, factor) {
   if (!CH.view) return;
+  stopChartInertia();
   const n = CH.candles.length;
   const a = CH.view.a, b = CH.view.b, span = b - a;
   const { minBars, maxBars } = chartBarRange(n);
@@ -12096,6 +12522,97 @@ function zoomAt(fracX, factor) {
   const na = anchor - fracX * ns;
   clampView(na, na + ns);
   updateChartLegend(); scheduleDraw();
+}
+
+/* ── v4.12.93 · 손맛 ① 관성 스크롤 ────────────────────────
+   손을 떼는 순간의 가로 속도(vx px/ms)를 이어받아 rAF로 감쇠(0.93/16ms) 이동.
+   경계(maxRight/-0.5)에 닿거나 속도가 잦아들면 멈춘다. */
+function stopChartInertia() {
+  if (CH.inertiaRaf) { try { cancelAnimationFrame(CH.inertiaRaf); } catch (_) {} }
+  CH.inertiaRaf = 0; CH.inertiaVx = 0;
+}
+function startChartInertia(vx) {
+  stopChartInertia();
+  if (!CH.view || Math.abs(vx) < 0.05) return;
+  let last = performance.now();
+  CH.inertiaVx = vx;
+  const step = (now) => {
+    CH.inertiaRaf = 0;
+    const dt = Math.max(1, Math.min(36, now - last)); last = now;
+    const m = chartMetrics();
+    if (!m || !CH.view) { stopChartInertia(); return; }
+    const span = CH.view.b - CH.view.a;
+    const shift = -(vx * dt / Math.max(1, m.plotW)) * span;
+    const a0 = CH.view.a, b0 = CH.view.b;
+    clampView(a0 + shift, b0 + shift);
+    const stuck = Math.abs(CH.view.a - (a0 + shift)) < 1e-6;
+    vx *= Math.pow(0.93, dt / 16);
+    CH.inertiaVx = vx;
+    if (CH.hover || CH.pinned) { CH.hover = null; CH.pinned = false; CH.pinIdx = null; }
+    updateChartLegend(); scheduleDraw();
+    if (stuck || Math.abs(vx) < 0.03) { stopChartInertia(); return; }
+    CH.inertiaRaf = requestAnimationFrame(step);
+  };
+  CH.inertiaRaf = requestAnimationFrame(step);
+}
+
+/* ── v4.12.93 · 손맛 ②③ Y축 수동/로그 스케일 ────────────────
+   가격축(x >= plotRight) 위아래 드래그 → CH.yManual(실제 가격 lo/hi)로 세로 확대·축소.
+   축 더블탭/더블클릭 → 수동 해제 + Auto. Log 칩 → Math.log 좌표(양수 가드). */
+function syncScaleChips() {
+  const box = $('#chartScaleChips'); if (!box) return;
+  const log = CH.yScale === 'log';
+  const autoOn = !log && !CH.yManual;
+  box.querySelectorAll('[data-scale]').forEach((b) => {
+    const on = b.dataset.scale === 'log' ? log : autoOn;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  const mt = $('#chartMagnet') || null;
+  if (mt) { mt.classList.toggle('on', !!CH.drawMagnet); }
+  const ct = $('#drawContBtn') || null;
+  if (ct) ct.classList.toggle('on', !!CH.drawCont);
+}
+function saveChartScalePref() { try { LS.set('ml.chart.scale', CH.yScale === 'log' ? 'log' : 'auto'); } catch (_) {} }
+function setChartYScale(mode) {
+  CH.yScale = mode === 'log' ? 'log' : 'auto';
+  CH.yManual = null;
+  saveChartScalePref();
+  syncScaleChips(); syncResetBtn();
+  updateChartLegend(); scheduleDraw();
+  toast(CH.yScale === 'log' ? '📐 로그 스케일 ON' : '가격축 자동 맞춤 (Auto)');
+}
+function resetChartYAxis() {
+  if (!CH.yManual && CH.yScale === 'auto') return;
+  CH.yManual = null; CH.yScale = 'auto';
+  saveChartScalePref();
+  syncScaleChips(); syncResetBtn();
+  updateChartLegend(); scheduleDraw();
+  toast('📐 가격축 자동 맞춤 (Auto)');
+}
+/* v4.12.93 · 가격축 위아래 드래그 — 손가락을 따라 눈금이 움직이고, 아래로 끌수록 확대(세로 늘임) */
+function applyYAxisDrag(d, y) {
+  if (!d || !CH.geo) return;
+  const g = CH.geo;
+  const dy = y - d.y0;
+  if (Math.abs(dy) > 2) d.moved = true;
+  if (!d.moved) return;
+  const ph = Math.max(30, g.priceH || 100);
+  const fac = Math.exp(Math.max(-1.6, Math.min(1.6, -dy * 1.8 / ph)));
+  const fracTopNew = Math.max(-1, Math.min(2, (d.y0 + dy - g.padT) / ph));
+  if (d.log && d.tLo > 0) {
+    const s0 = d.tHi - d.tLo;
+    const ns = Math.max(s0 * 0.08, Math.min(s0 * 12, s0 * fac));
+    const v0log = Math.log(Math.max(1e-12, d.v0));
+    const tHi2 = v0log + fracTopNew * ns, tLo2 = tHi2 - ns;
+    CH.yManual = { lo: Math.exp(tLo2), hi: Math.exp(tHi2) };
+  } else {
+    const s0 = d.hi0 - d.lo0;
+    const ns = Math.max(s0 * 0.08, Math.min(s0 * 12, s0 * fac));
+    const hi2 = d.v0 + fracTopNew * ns, lo2 = hi2 - ns;
+    CH.yManual = { lo: lo2, hi: hi2 };
+  }
+  syncScaleChips(); syncResetBtn(); updateChartLegend(); scheduleDraw();
 }
 
 /* ── 차트 그리기 (Canvas) ─────────────────────────────── */
@@ -12149,6 +12666,22 @@ function niceTicks(lo, hi, want) {
   for (let v = start; v <= hi + step * 1e-6 && out.length < 12; v += step) out.push(Math.abs(v) < step * 1e-9 ? 0 : v);
   return out;
 }
+/* v4.12.93 · 로그 스케일 눈금 — 10^n 등비 간격(1·2·5×10^n). 눈금이 2개 미만이면 선형 눈금으로 안전 폴백 */
+function logNiceTicks(lo, hi, want) {
+  if (!(lo > 0 && hi > lo)) return niceTicks(lo, hi, want);
+  const l0 = Math.log10(lo), l1 = Math.log10(hi);
+  const raw = (l1 - l0) / Math.max(1, want);
+  const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const norm = raw / mag;
+  const step = (norm >= 5 ? 5 : norm >= 2 ? 2 : 1) * mag;
+  const out = [];
+  let e = Math.ceil(l0 / step - 1e-9) * step;
+  for (let k = 0; k < 16 && e <= l1 + 1e-9; k++, e += step) {
+    const v = Math.pow(10, e);
+    if (v >= lo * 0.999 && v <= hi * 1.001) out.push(v);
+  }
+  return out.length >= 2 ? out : niceTicks(lo, hi, want);
+}
 /* 화면 차트 기하 — 캡처(v4.2.3)는 el 대신 W·H를 넘겨 오프스크린 캔버스에 같은 코드로 그린다 */
 function chartGeom(el, w, h) {
   const wrap = el || $('#chartWrap');
@@ -12165,7 +12698,7 @@ function scheduleDraw() {
 }
 /* v4.12.81 · 조건부 pan-y — 잠금 조건: 십자가 고정(CH.pinned) · 그리기 도구 · 도형 끌기 · 핀치(2손가락) · 차트 전체화면 */
 function chartLockedState() {
-  return !!(CH.drawTool || CH.drawDrag || CH.pinned || land.on || CH.pinch || (CH.pointers && CH.pointers.size >= 2));
+  return !!(CH.drawTool || CH.drawDrag || CH.pinned || land.on || CH.pinch || CH.axisDrag || (CH.pointers && CH.pointers.size >= 2));
 }
 function syncChartLock() {
   const wrap = $('#chartWrap');
@@ -12181,7 +12714,29 @@ function yearKeyKst(t) { return String(tzParts(t, 'Asia/Seoul').y); }
    줌·이동·주기 변경 뒤에도 같은 자리에 그려진다. */
 const DRAW_KEY = 'ml.drawings.1';
 const DRAW_MAX = 60;
-const DRAW_COL = { trend:'#4f7cff', hline:'#8fa6c8', vline:'#8fa6c8', quarters:'#f0b90b', fib:'#b07cf6' };
+const DRAW_COL = { trend:'#4f7cff', hline:'#8fa6c8', vline:'#8fa6c8', quarters:'#f0b90b', fib:'#b07cf6', ruler:'#e8c87a', longpos:'#22c55e', shortpos:'#ef4444', rect:'#4f7cff', channel:'#f0b90b' };
+/* v4.12.93 · 그리기 도구 메타(아이콘 + 짧은 한글 라벨) — 도구 바·핀 즐겨찾기·토스트가 함께 쓴다 */
+const DRAW_TOOLS = [
+  { k:'trend', ic:'📈', lb:'추세선' }, { k:'hline', ic:'➖', lb:'수평선' }, { k:'vline', ic:'📍', lb:'수직선' },
+  { k:'quarters', ic:'▦', lb:'4등분선' }, { k:'fib', ic:'🌀', lb:'피보나치' }, { k:'ruler', ic:'📏', lb:'자' },
+  { k:'longpos', ic:'🟢', lb:'롱 손익비' }, { k:'shortpos', ic:'🔴', lb:'숏 손익비' },
+  { k:'rect', ic:'🔲', lb:'직사각형' }, { k:'channel', ic:'📐', lb:'평행채널' },
+];
+const DRAW_TOOL_MAP = {}; for (const t of DRAW_TOOLS) DRAW_TOOL_MAP[t.k] = t;
+const DRAW_PIN_DEFAULTS = ['trend', 'hline', 'ruler', 'fib', 'rect'];
+const DRAW_PALETTE = ['#4f7cff', '#f0b90b', '#b07cf6', '#22c55e', '#ff5b6e', '#e2e8f0'];
+const DRAW_NEED3 = { longpos: true, shortpos: true, channel: true };
+/* v4.12.93 · 보조지표 칩 메타(아이콘 + 한글 라벨 + ⚙ 설정 지원 여부) */
+const IND_CHIPS = [
+  { k:'vol', ic:'📊', lb:'거래량', cfg:false }, { k:'ma', ic:'📈', lb:'이평선', cfg:true }, { k:'ema', ic:'〰️', lb:'EMA', cfg:true },
+  { k:'bb', ic:'🎯', lb:'볼린저', cfg:true }, { k:'rsi', ic:'⚡', lb:'RSI', cfg:true }, { k:'macd', ic:'📊', lb:'MACD', cfg:true },
+  { k:'stoch', ic:'🌀', lb:'스토캐스틱', cfg:true }, { k:'ichimoku', ic:'☁️', lb:'일목균형표', cfg:true }, { k:'vwap', ic:'⚖️', lb:'VWAP', cfg:true },
+  { k:'profile', ic:'📶', lb:'매물대', cfg:false },
+];
+const IND_CFG_KEYS = { ma:1, ema:1, bb:1, rsi:1, macd:1, stoch:1, ichimoku:1, vwap:1 };
+const IND_DEF_CFG = { ma:[5,20,60,120], ema:[9,21,50,200], bb:{ len:20, mult:2 }, rsi:{ len:14 }, macd:{ fast:12, slow:26, sig:9 }, stoch:{ k:14, d:3, smooth:3 }, ichimoku:{ tenkan:9, kijun:26, senkouB:52, disp:26 }, vwap:{ mode:'session' } };
+const MA_COLORS = ['#f0b90b', '#4f7cff', '#b07cf6', '#22c55e'];
+const EMA_COLORS = ['#ff9f43', '#38bdf8', '#a78bfa', '#34d399'];
 const DT = (s) => (window.ML ? ML.t(s) : s);
 
 /* v4.12.30 · 작도 저장 키 = 종목코드(it.tk/key/id) + 봉 주기 — 예: 005930|D · NVDA|W · KRW-BTC|D
@@ -12201,6 +12756,7 @@ function drawSave() {
   const list = CH.drawList.slice(-DRAW_MAX);
   if (list.length) CH.drawings[k] = list; else delete CH.drawings[k];   /* 초기화·전부 삭제 시 저장 키 삭제 */
   try { LS.set(DRAW_KEY, CH.drawings); } catch (_) {}
+  try { mlSyncSchedule(); } catch (_) {}   /* v4.12.93 · 차트 작도 저장 동기화 */
   syncDrawUI();
 }
 function drawLoad(it) {
@@ -12219,8 +12775,13 @@ function drawLoad(it) {
   syncDrawUI();
 }
 function syncDrawUI() {
-  const bar = $('#chartDraw');
-  if (bar) $$('#chartDraw [data-dt]').forEach(b => b.classList.toggle('on', !!CH.drawTool && CH.drawTool === b.dataset.dt));
+  const mark = (sel) => $$(sel + ' [data-dt]').forEach(b => b.classList.toggle('on', !!CH.drawTool && CH.drawTool === b.dataset.dt));
+  mark('#chartDraw'); mark('#chartPinBar');
+  const mag = $('#chartMagnet');
+  if (mag) { mag.classList.toggle('on', !!CH.drawMagnet); mag.setAttribute('aria-pressed', CH.drawMagnet ? 'true' : 'false'); }
+  const cont = $('#drawContBtn');
+  if (cont) { cont.classList.toggle('on', !!CH.drawCont); cont.setAttribute('aria-pressed', CH.drawCont ? 'true' : 'false'); }
+  try { syncDrawPinStars(); } catch (_) {}
   const btn = $('#drawBtn');
   if (btn) {
     const n = CH.drawList.length;
@@ -12239,20 +12800,61 @@ function syncDrawUI() {
   const wrap = $('#chartWrap');
   if (wrap) wrap.classList.toggle('drawing', !!CH.drawTool);
   if (wrap) wrap.classList.toggle('pickable', CH.drawList.length > 0);
+  /* v4.12.93 · 도형을 선택하면 차트 위 작은 플로팅 액션바(🗑️ 삭제 · ↩ 되돌리기 · 🎨 색 · ✕ 닫기) */
+  const selBar = $('#chartSelBar');
+  if (selBar) selBar.hidden = !(CH.drawSel != null && !!CH.drawList[CH.drawSel]);
 }
 function drawToolOff() {
   CH.drawTool = ''; CH.drawPts = []; CH.drawPrev = null; CH.drawing = false; CH.drawPtr = 0;
-  CH.drawDrag = null;
+  CH.drawDrag = null; CH.drawHadP1 = false;
   syncDrawUI(); scheduleDraw();
 }
 function drawToolSet(k) {
+  if (!DRAW_TOOL_MAP[k]) return;
   if (CH.drawTool === k) { drawToolOff(); return; }
-  CH.drawTool = k; CH.drawPts = []; CH.drawPrev = null; CH.drawing = false;
-  CH.hover = null; CH.pinned = false; CH.pinIdx = null;
+  CH.drawTool = k; CH.drawPts = []; CH.drawPrev = null; CH.drawing = false; CH.drawHadP1 = false;
+  CH.hover = null; CH.pinned = false; CH.pinIdx = null; CH.drawSel = null;
   updateChartLegend();
-  const two = (k === 'trend' || k === 'quarters' || k === 'fib');
-  toast(two ? DT('차트에서 끌어서 그리거나, 두 번 탭해 두 점을 찍으세요') : DT('차트에서 끌어서 놓으면 그 자리에 그려져요'));
+  const three = !!DRAW_NEED3[k];
+  const two = (k === 'trend' || k === 'quarters' || k === 'fib' || k === 'ruler' || k === 'rect');
+  let msg;
+  if (k === 'longpos' || k === 'shortpos') msg = '세 번 탭: ① 진입가 ② 목표가 ③ 손절가';
+  else if (k === 'channel') msg = '세 번 탭: ① 기준선 시작 ② 기준선 끝 ③ 평행선 기준';
+  else if (two) msg = '차트에서 끌어서 그리거나, 두 번 탭해 두 점을 찍으세요';
+  else msg = '차트에서 끌어서 놓으면 그 자리에 그려져요';
+  toast(msg);
   syncDrawUI(); scheduleDraw();
+}
+/* v4.12.93 · 자석 스냅 — 가격이 캔들 시·고·저·종에 16px 이내로 붙는다(모듈 A snapToOHLC 있으면 사용) */
+function drawSnapPoint(dp) {
+  if (!CH.drawMagnet || !dp) return dp;
+  const cs = CH.candles || [];
+  const c = cs[dp.i];
+  const g = CH.geo;
+  if (!c || !g) return dp;
+  const yOfG = (typeof g.yOf === 'function') ? g.yOf : null;
+  try {
+    if (window.MLChartInd && typeof MLChartInd.snapToOHLC === 'function' && yOfG) {
+      const r = MLChartInd.snapToOHLC(c, dp.v, 16, yOfG);
+      if (r && r.snapped && isNum(r.price) && r.price > 0) return Object.assign({}, dp, { v: r.price, snapped: r.field || true });
+      return dp;
+    }
+  } catch (_) {}
+  const cands = [['o', c.o], ['h', c.h], ['l', c.l], ['c', c.c]].filter((x) => isNum(x[1]));
+  let best = null;
+  for (const [f, v] of cands) {
+    const d = yOfG ? Math.abs(yOfG(v) - yOfG(dp.v)) : Math.abs(v - dp.v);
+    if (d <= 16 && (!best || d < best.d)) best = { d, v, field: f };
+  }
+  return best ? Object.assign({}, dp, { v: best.v, snapped: best.field }) : dp;
+}
+/* v4.12.93 · 도형 완성 — 자동으로 선택 모드 복귀(새 도형이 선택됨). 🔁 연속 그리기를 켰을 때만 도구 유지 */
+function drawFinishShape(d) {
+  drawAdd(d);
+  CH.drawSel = CH.drawList.length - 1;
+  CH.drawPts = []; CH.drawPrev = null; CH.drawing = false; CH.drawHadP1 = false;
+  if (CH.drawCont) { syncDrawUI(); scheduleDraw(); }
+  else drawToolOff();
 }
 function drawUndo() {
   if (!CH.drawList.length) { toast(DT('지울 그림이 없어요')); return; }
@@ -12287,7 +12889,7 @@ function chartDataAt(x, y) {
   const iF = a + ((x - g.padL) / Math.max(1, g.plotW)) * span;
   const i = Math.max(0, Math.min(cs.length - 1, Math.round(iF)));
   const yy = Math.max(g.padT, Math.min(g.padT + g.priceH, y));
-  const v = g.lo + (1 - (yy - g.padT) / Math.max(1, g.priceH)) * (g.hi - g.lo);
+  const v = (typeof g.vOf === 'function') ? g.vOf(yy) : g.lo + (1 - (yy - g.padT) / Math.max(1, g.priceH)) * (g.hi - g.lo);
   return { t: cs[i].t, v, i };
 }
 function drawAdd(d) {
@@ -12299,16 +12901,34 @@ function drawAdd(d) {
 function drawCommit(p2) {
   const p1 = CH.drawPts && CH.drawPts[0];
   if (!p1 || !p2) return;
+  const k = CH.drawTool;
   const sameX = Math.abs(p1.t - p2.t) < 1;
   const sameY = Math.abs(p1.v - p2.v) < Math.max(1e-9, Math.abs(p1.v) * 1e-5);
-  if (CH.drawTool === 'quarters' || CH.drawTool === 'fib') {
+  if (k === 'quarters' || k === 'fib') {
     if (sameY) { toast(DT('위아래로 조금 더 벌려 주세요')); CH.drawPts = []; CH.drawPrev = null; CH.drawing = false; scheduleDraw(); return; }
+  } else if (k === 'rect') {
+    if (sameX || sameY) { toast('🔲 직사각형은 가로·세로로 조금 더 크게 끌어 주세요'); CH.drawPts = []; CH.drawPrev = null; CH.drawing = false; scheduleDraw(); return; }
+  } else if (k === 'ruler') {
+    if (sameX && sameY) { CH.drawPts = []; CH.drawPrev = null; CH.drawing = false; scheduleDraw(); return; }
   } else if (sameX || sameY) {
     CH.drawPts = []; CH.drawPrev = null; CH.drawing = false; scheduleDraw(); return;   // 거의 안 움직인 손가락 = 무시
   }
-  drawAdd({ k: CH.drawTool, a: { t: p1.t, v: p1.v }, b: { t: p2.t, v: p2.v } });
-  CH.drawSel = CH.drawList.length - 1;
-  drawToolOff();
+  drawFinishShape({ k, a: { t: p1.t, v: p1.v }, b: { t: p2.t, v: p2.v } });
+}
+/* v4.12.93 · 세 점 도형(롱/숏 손익비 · 평행채널) 완성 */
+function drawCommit3(p3) {
+  const k = CH.drawTool;
+  const pts = CH.drawPts || [];
+  if (pts.length < 2 || !p3) return;
+  const a = { t: pts[0].t, v: pts[0].v }, b = { t: pts[1].t, v: pts[1].v }, c = { t: p3.t, v: p3.v };
+  if (k === 'longpos' || k === 'shortpos') {
+    if (Math.abs(b.v - a.v) < 1e-9 || Math.abs(c.v - a.v) < 1e-9) { toast('목표·손절을 진입가와 다르게 찍어 주세요'); CH.drawPts = []; CH.drawPrev = null; CH.drawing = false; scheduleDraw(); return; }
+    drawFinishShape({ k, a, b, c });
+    return;
+  }
+  if (k === 'channel') {
+    drawFinishShape({ k, a, b, c });
+  }
 }
 
 /* ═════════ v4.7.0 · 도형 선택 · 이동 · 핸들 수정 ═════════
@@ -12322,7 +12942,7 @@ function drawXY(t, v) {
   const span = Math.max(1e-9, g.b - g.a);
   const i = drawIdxOf(t);
   const x = i == null ? null : g.padL + ((i - g.a) / span) * g.plotW;
-  const y = g.padT + (1 - (v - g.lo) / Math.max(1e-9, g.hi - g.lo)) * g.priceH;
+  const y = (typeof g.yOf === 'function') ? g.yOf(v) : g.padT + (1 - (v - g.lo) / Math.max(1e-9, g.hi - g.lo)) * g.priceH;
   return { x, y };
 }
 /* 도형의 조절 핸들 위치 — hline 은 선 가운데, vline 은 세로선 가운데, 나머지는 양 끝점 */
@@ -12332,7 +12952,32 @@ function drawHandles(d) {
   if (d.k === 'hline') return [{ key: 'o', x: g.padL + g.plotW * 0.5, y: drawXY(0, d.v).y }];
   if (d.k === 'vline') return [{ key: 'o', x: drawXY(d.t, 0).x, y: g.padT + g.priceH * 0.5 }];
   const a = drawXY(d.a.t, d.a.v), b = drawXY(d.b.t, d.b.v);
-  return [{ key: 'a', x: a.x, y: a.y }, { key: 'b', x: b.x, y: b.y }];
+  const out = [{ key: 'a', x: a.x, y: a.y }, { key: 'b', x: b.x, y: b.y }];
+  /* v4.12.93 · 세 점 도형(롱/숏 손익비 · 평행채널)은 세 번째 점 핸들도 보여 준다 */
+  if (d.c) { const c = drawXY(d.c.t, d.c.v); out.push({ key: 'c', x: c.x, y: c.y }); }
+  return out;
+}
+/* 평행채널 네 번째 꼭짓점 — a→b 와 같음 벡터로 c 에서 평행 이동 */
+function drawChannelP4(d) {
+  if (!d || !d.a || !d.b || !d.c) return null;
+  /* v4.12.93 · 모듈 A parallelChannel 은 캔버스 픽셀 점 3개 {x,y} 를 받는다 → p4 픽셀을 데이터 좌표(t,v)로 되돌림(로그 스케일에서도 화면상 평행) */
+  const g = CH.geo;
+  try {
+    if (g && window.MLChartInd && typeof MLChartInd.parallelChannel === 'function') {
+      const A = drawXY(d.a.t, d.a.v), B = drawXY(d.b.t, d.b.v), Cc = drawXY(d.c.t, d.c.v);
+      if (A.x != null && B.x != null && Cc.x != null) {
+        const r = MLChartInd.parallelChannel({ x: A.x, y: A.y }, { x: B.x, y: B.y }, { x: Cc.x, y: Cc.y });
+        if (r && isNum(r.slope) && r.p4 && isNum(r.p4.x) && isNum(r.p4.y)) {
+          const cs = CH.candles || [];
+          const iF = g.a + ((r.p4.x - g.padL) / Math.max(1e-9, g.plotW)) * (g.b - g.a);
+          const i = Math.max(0, Math.min(cs.length - 1, Math.round(iF)));
+          const vv = (typeof g.vOf === 'function') ? g.vOf(r.p4.y) : g.lo + (1 - (r.p4.y - g.padT) / Math.max(1, g.priceH)) * (g.hi - g.lo);
+          if (cs[i] && isNum(vv)) return { t: cs[i].t, v: vv };
+        }
+      }
+    }
+  } catch (_) {}
+  return { t: d.c.t + (d.b.t - d.a.t), v: d.c.v + (d.b.v - d.a.v) };
 }
 function drawSegDist(px, py, x1, y1, x2, y2) {
   const dx = x2 - x1, dy = y2 - y1;
@@ -12352,10 +12997,31 @@ function drawNearBody(d, x, y) {
     const xx = drawXY(d.t, 0).x;
     return xx != null && Math.abs(x - xx) <= 12 && y >= yTop - 6 && y <= yBot + 6;
   }
-  if (d.k === 'trend') {
+  if (d.k === 'trend' || d.k === 'ruler') {
     const a = drawXY(d.a.t, d.a.v), b = drawXY(d.b.t, d.b.v);
     if (a.x == null || b.x == null) return false;
     return drawSegDist(x, y, a.x, a.y, b.x, b.y) <= 12;
+  }
+  if (d.k === 'rect') {
+    const a = drawXY(d.a.t, d.a.v), b = drawXY(d.b.t, d.b.v);
+    if (a.x == null || b.x == null) return false;
+    return x >= Math.min(a.x, b.x) - 8 && x <= Math.max(a.x, b.x) + 8 && y >= Math.min(a.y, b.y) - 8 && y <= Math.max(a.y, b.y) + 8;
+  }
+  if (d.k === 'longpos' || d.k === 'shortpos') {
+    if (!d.c) return false;
+    const a = drawXY(d.a.t, d.a.v), b = drawXY(d.b.t, d.b.v), c = drawXY(d.c.t, d.c.v);
+    if (a.x == null || b.x == null || c.x == null) return false;
+    const xL = Math.min(a.x, b.x, c.x) - 8, xR = Math.max(a.x, b.x, c.x) + 8;
+    const y1 = Math.min(a.y, b.y, c.y) - 8, y2 = Math.max(a.y, b.y, c.y) + 8;
+    return x >= xL && x <= xR && y >= y1 && y <= y2 && (Math.abs(y - a.y) <= 14 || (y >= Math.min(a.y, b.y) - 8 && y <= Math.max(a.y, b.y) + 8) || (y >= Math.min(a.y, c.y) - 8 && y <= Math.max(a.y, c.y) + 8));
+  }
+  if (d.k === 'channel') {
+    const a = drawXY(d.a.t, d.a.v), b = drawXY(d.b.t, d.b.v);
+    if (a.x == null || b.x == null) return false;
+    if (drawSegDist(x, y, a.x, a.y, b.x, b.y) <= 12) return true;
+    const p4 = drawChannelP4(d);
+    if (p4) { const c = drawXY(d.c.t, d.c.v), p = drawXY(p4.t, p4.v); if (c.x != null && p.x != null && drawSegDist(x, y, c.x, c.y, p.x, p.y) <= 12) return true; }
+    return false;
   }
   /* quarters · fib — 비슷한 높이의 가로선 중 하나에 가까우면 잡힌 것 */
   const rs = d.k === 'quarters' ? [0, 25, 50, 75, 100] : [0, 23.6, 38.2, 50, 61.8, 100];
@@ -12395,6 +13061,7 @@ function drawApplyDrag(dp) {
     else if (d.k === 'vline') d.t = dp.t;
     else if (o.a && o.b) {
       if (dg.key === 'a') d.a = { t: dp.t, v: dp.v };
+      else if (dg.key === 'c' && o.c) d.c = { t: dp.t, v: dp.v };
       else d.b = { t: dp.t, v: dp.v };
     }
     return true;
@@ -12415,12 +13082,14 @@ function drawApplyDrag(dp) {
   if (!o.a || !o.b) return false;
   const iA = drawIdxOf(o.a.t), iB = drawIdxOf(o.b.t);
   if (iA == null || iB == null) return false;
+  const iC = o.c ? drawIdxOf(o.c.t) : null;
   const span = Math.max(1e-9, g.b - g.a);
   const dIdx = Math.round((drawPtrPt.x - dg.x0) / Math.max(1, g.plotW) * span);
   const dV = dp.v - dg.v0;
   const snap = (i) => { const k = Math.max(0, Math.min(cs.length - 1, i + dIdx)); return cs[k].t; };
   d.a = { t: snap(iA), v: o.a.v + dV };
   d.b = { t: snap(iB), v: o.b.v + dV };
+  if (o.c && iC != null) d.c = { t: snap(iC), v: o.c.v + dV };
   return true;
 }
 /* 마지막 포인터 화면 좌표 — 몸통 이동에서 x 이동량을 정확히 계산하려고 둔다 */
@@ -12448,11 +13117,11 @@ function openDrawBar() {
 function drawPointerDown(e, pt) {
   const cv = $('#chartCanvas');
   try { if (cv) cv.setPointerCapture(e.pointerId); } catch (_) {}
-  const dp = chartDataAt(pt.x, pt.y);
+  const dp = drawSnapPoint(chartDataAt(pt.x, pt.y));
   if (!dp) return;
   drawPtrPt.x = pt.x; drawPtrPt.y = pt.y;
-  /* 1) 그려 둔 도형을 잡으면 선택해서 끈다(핸들이면 그 점만, 몸통이면 전체 이동) */
-  if (!(CH.drawPts && CH.drawPts.length)) {
+  /* 1) 그려 둔 도형을 잡으면 선택해서 끈다(핸들이면 그 점만, 몸통이면 전체 이동) — 그리기 도구가 켜져 있으면 작도에 집중 */
+  if (!CH.drawTool && !(CH.drawPts && CH.drawPts.length)) {
     const hit = drawHitTest(pt.x, pt.y);
     if (hit) { drawPick(e, pt, hit); return; }
     if (CH.drawSel != null) { CH.drawSel = null; syncDrawUI(); }
@@ -12479,7 +13148,7 @@ function drawPointerMove(e) {
     return;
   }
   if (!CH.drawing || e.pointerId !== CH.drawPtr) return;
-  const dp = chartDataAt(pt.x, pt.y);
+  const dp = drawSnapPoint(chartDataAt(pt.x, pt.y));
   if (!dp) return;
   CH.drawPrev = dp; scheduleDraw();
 }
@@ -12495,12 +13164,30 @@ function drawPointerUp(e) {
   }
   if (!CH.drawing || e.pointerId !== CH.drawPtr) return;
   CH.drawing = false;
-  const dp = chartDataAt(pt.x, pt.y);
+  const dp = drawSnapPoint(chartDataAt(pt.x, pt.y));
   if (!dp) { CH.drawPrev = null; CH.drawPts = []; scheduleDraw(); return; }
   const moved = CH.drawStart && (Math.abs(pt.x - CH.drawStart.x) > 6 || Math.abs(pt.y - CH.drawStart.y) > 6);
   /* 수평·수직선 — 드디어 손을 뗀 위치에 확정 */
-  if (CH.drawTool === 'hline') { drawAdd({ k: 'hline', v: dp.v }); CH.drawSel = CH.drawList.length - 1; drawToolOff(); return; }
-  if (CH.drawTool === 'vline') { drawAdd({ k: 'vline', t: dp.t }); CH.drawSel = CH.drawList.length - 1; drawToolOff(); return; }
+  if (CH.drawTool === 'hline') { drawFinishShape({ k: 'hline', v: dp.v }); return; }
+  if (CH.drawTool === 'vline') { drawFinishShape({ k: 'vline', t: dp.t }); return; }
+  /* v4.12.93 · 세 점 도형 — ①→②→③ 순서로 찍는다(끌기로도 가능) */
+  const tk = CH.drawTool;
+  if (DRAW_NEED3[tk]) {
+    const hadN = (CH.drawPts || []).length;
+    const step2 = tk === 'channel' ? '② 기준선 끝점을 찍으세요' : '② 목표 가격을 찍으세요';
+    const step3 = tk === 'channel' ? '③ 평행선이 지날 점을 찍으세요' : '③ 손절 가격을 찍으세요';
+    if (hadN === 0) {
+      if (moved) { CH.drawPts = [{ t: dp.t, v: dp.v }]; CH.drawPrev = null; CH.drawHadP1 = false; toast(step2); scheduleDraw(); }
+      else { CH.drawPrev = null; scheduleDraw(); }
+      return;
+    }
+    if (hadN === 1) {
+      if (moved || CH.drawHadP1) { CH.drawPts.push({ t: dp.t, v: dp.v }); CH.drawPrev = null; CH.drawHadP1 = false; toast(step3); scheduleDraw(); }
+      else { CH.drawPrev = null; scheduleDraw(); }
+      return;
+    }
+    if (hadN >= 2) { if (moved || CH.drawHadP1) drawCommit3(dp); return; }
+  }
   /* 두 점 도형 — 이미 앵커가 있으면 이번에 뗀 자리가 두 번째 점,
      앵커가 없으면 끌어서 뗏을 때만 완성하고 짧은 탭이면 첫 점만 찍어 둔다 */
   if (CH.drawHadP1 || moved) drawCommit(dp);
@@ -12509,8 +13196,15 @@ function drawPointerUp(e) {
 /* 그린 그림 렌더 — drawChart 안에서 봉·지표 위에 얹는다 */
 function renderDrawings(ctx, E) {
   const list = CH.drawList || [];
-  const ghost = (CH.drawTool && CH.drawPts && CH.drawPts.length && CH.drawPrev)
-    ? [{ k: CH.drawTool, a: CH.drawPts[0], b: CH.drawPrev, ghost: true }] : [];
+  const ghost = [];
+  if (CH.drawTool && CH.drawPts && CH.drawPts.length) {
+    const gp = CH.drawPts;
+    if (DRAW_NEED3[CH.drawTool]) {
+      if (gp.length >= 2 && CH.drawPrev) ghost.push({ k: CH.drawTool, a: gp[0], b: gp[1], c: CH.drawPrev, ghost: true });
+      else if (gp.length === 1 && CH.drawPrev) ghost.push({ k: CH.drawTool, a: gp[0], b: CH.drawPrev, ghost: true });
+      else if (gp.length === 2) ghost.push({ k: CH.drawTool, a: gp[0], b: gp[1], ghost: true });
+    } else if (CH.drawPrev) ghost.push({ k: CH.drawTool, a: gp[0], b: CH.drawPrev, ghost: true });
+  }
   if (!list.length && !ghost.length) return;
   const g = E.g, priceH = E.priceH;
   const xOfT = (t) => { const i = drawIdxOf(t); return i == null ? null : E.xOf(i); };
@@ -12532,7 +13226,7 @@ function renderDrawings(ctx, E) {
     ctx.restore();
   });
   const drawOne = (d) => {
-    const col = DRAW_COL[d.k] || E.C.accent || '#4f7cff';
+    const col = d.col || DRAW_COL[d.k] || E.C.accent || '#4f7cff';
     const aw = d.ghost ? 0.55 : 0.95;
     if (d.k === 'hline') {
       const y = E.yOf(d.v);
@@ -12578,6 +13272,153 @@ function renderDrawings(ctx, E) {
       for (const [x, y] of [[xa, ya], [xb, yb]]) {
         ctx.beginPath(); ctx.arc(x, y, 2.8, 0, Math.PI * 2);
         ctx.fillStyle = col; ctx.fill(); ctx.strokeStyle = E.C.card || '#111823'; ctx.lineWidth = 1.2; ctx.stroke();
+      }
+      ctx.restore();
+      return;
+    }
+    /* v4.12.93 · 📏 자(측정기) — 두 점 사이 가격·등락률·봉 수 라벨 */
+    if (d.k === 'ruler') {
+      const xa = xOfT(d.a.t), xb = xOfT(d.b.t);
+      if (xa == null || xb == null) return;
+      const ya = E.yOf(d.a.v), yb = E.yOf(d.b.v);
+      ctx.save(); clipPlot();
+      ctx.strokeStyle = col; ctx.lineWidth = d.ghost ? 1.2 : 1.6; ctx.globalAlpha = aw; ctx.setLineDash(d.ghost ? [4, 3] : [6, 4]);
+      ctx.beginPath(); ctx.moveTo(xa, ya); ctx.lineTo(xb, yb); ctx.stroke();
+      ctx.setLineDash([2, 3]); ctx.globalAlpha = aw * 0.55;
+      ctx.beginPath(); ctx.moveTo(xa, yTop); ctx.lineTo(xa, yBot); ctx.moveTo(xb, yTop); ctx.lineTo(xb, yBot); ctx.stroke();
+      ctx.setLineDash([]);
+      for (const [x, y] of [[xa, ya], [xb, yb]]) {
+        ctx.beginPath(); ctx.arc(x, y, 2.8, 0, Math.PI * 2);
+        ctx.fillStyle = col; ctx.fill(); ctx.strokeStyle = E.C.card || '#111823'; ctx.lineWidth = 1.2; ctx.stroke();
+      }
+      ctx.restore();
+      let lbl = '';
+      try {
+        const i1 = drawIdxOf(d.a.t), i2 = drawIdxOf(d.b.t);
+        if (window.MLChartInd && typeof MLChartInd.measureBox === 'function' && i1 != null && i2 != null) {
+          const r = MLChartInd.measureBox(CH.candles[i1], d.a.v, CH.candles[i2], d.b.v, i1, i2);
+          if (r && r.label) lbl = String(r.label);
+        }
+      } catch (_) {}
+      if (!lbl) {
+        const pct = d.a.v ? (d.b.v / d.a.v - 1) * 100 : NaN;
+        const dP = d.b.v - d.a.v;
+        lbl = (isNum(pct) ? (pct > 0 ? '+' : '') + pct.toFixed(2) + '%' : '') + (isNum(dP) ? ' · ' + (dP >= 0 ? '+' : '') + fmt(dP, E.dp) : '');
+      }
+      labelQ.push(() => {
+        ctx.save();
+        ctx.font = '700 9px Pretendard, -apple-system, sans-serif';
+        const tw = ctx.measureText(lbl).width + 10;
+        const mx = (xa + xb) / 2, my = (ya + yb) / 2;
+        const bx = Math.max(g.padL + 1, Math.min(g.padL + g.plotW - tw - 1, mx - tw / 2));
+        const by = Math.max(yTop + 1, Math.min(yBot - 15, my - 18));
+        ctx.fillStyle = 'rgba(11,18,32,.92)'; roundRect(ctx, bx, by, tw, 15, 4); ctx.fill();
+        ctx.strokeStyle = withAlpha(col, 0.8); ctx.lineWidth = 1; roundRect(ctx, bx + 0.5, by + 0.5, tw - 1, 14, 4); ctx.stroke();
+        ctx.fillStyle = col; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        ctx.fillText(lbl, bx + 5, by + 8);
+        ctx.restore();
+      });
+      return;
+    }
+    /* v4.12.93 · 🔲 직사각형 — 박스권·지지/저항 존 */
+    if (d.k === 'rect') {
+      const xa = xOfT(d.a.t), xb = xOfT(d.b.t);
+      if (xa == null || xb == null) return;
+      const ya = E.yOf(d.a.v), yb = E.yOf(d.b.v);
+      const x1 = Math.min(xa, xb), x2 = Math.max(xa, xb), y1 = Math.min(ya, yb), y2 = Math.max(ya, yb);
+      ctx.save(); clipPlot();
+      ctx.globalAlpha = d.ghost ? 0.08 : 0.14; ctx.fillStyle = col;
+      ctx.fillRect(x1, y1, Math.max(1, x2 - x1), Math.max(1, y2 - y1));
+      ctx.globalAlpha = aw; ctx.strokeStyle = col; ctx.lineWidth = d.ghost ? 1.2 : 1.5;
+      ctx.setLineDash(d.ghost ? [4, 3] : []);
+      ctx.strokeRect(x1 + 0.5, y1 + 0.5, Math.max(1, x2 - x1 - 1), Math.max(1, y2 - y1 - 1));
+      ctx.restore();
+      if (!d.ghost) {
+        const hiV = Math.max(d.a.v, d.b.v), loV = Math.min(d.a.v, d.b.v);
+        const lbl = (E.pfx || '') + fmt(loV, E.dp) + ' ~ ' + (E.pfx || '') + fmt(hiV, E.dp);
+        labelQ.push(() => {
+          ctx.save(); ctx.font = '700 9px Pretendard, -apple-system, sans-serif';
+          const tw = ctx.measureText(lbl).width + 8;
+          const bx = Math.max(g.padL + 1, Math.min(g.padL + g.plotW - tw - 1, x1 + 3));
+          const by = Math.max(yTop + 1, Math.min(yBot - 13, y1 + 2));
+          ctx.fillStyle = withAlpha(E.C.card || '#111823', 0.9); roundRect(ctx, bx, by, tw, 13, 3); ctx.fill();
+          ctx.fillStyle = col; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(lbl, bx + 4, by + 7);
+          ctx.restore();
+        });
+      }
+      return;
+    }
+    /* v4.12.93 · 🟢 롱 / 🔴 숏 손익비 박스 — 진입·목표·손절 세 점 → 1:N 자동 계산 */
+    if (d.k === 'longpos' || d.k === 'shortpos') {
+      if (!d.c) return;
+      const xa = xOfT(d.a.t), xb = xOfT(d.b.t), xc = xOfT(d.c.t);
+      if (xa == null || xb == null || xc == null) return;
+      let xL = Math.min(xa, xb, xc), xR = Math.max(xa, xb, xc);
+      if (xR - xL < 8) xR = xL + 56;
+      const yE = E.yOf(d.a.v), yT = E.yOf(d.b.v), yS = E.yOf(d.c.v);
+      const side = d.k === 'longpos' ? 'long' : 'short';
+      let rr = null;
+      try { if (window.MLChartInd && typeof MLChartInd.rrBox === 'function') rr = MLChartInd.rrBox(d.a.v, d.b.v, d.c.v, side); } catch (_) {}
+      if (!rr || !isNum(rr.rr)) {
+        const risk = side === 'long' ? d.a.v - d.c.v : d.c.v - d.a.v;
+        const rew = side === 'long' ? d.b.v - d.a.v : d.a.v - d.b.v;
+        rr = { valid: risk > 0 && rew > 0, rr: risk > 0 ? rew / risk : NaN, riskPct: d.a.v ? risk / d.a.v * 100 : NaN, rewardPct: d.a.v ? rew / d.a.v * 100 : NaN, label: '' };
+        rr.label = '손익비 ' + (isNum(rr.rr) ? '1:' + rr.rr.toFixed(2) : '–');
+      }
+      const PRO = '#22c55e', LOS = '#ef4444';
+      ctx.save(); clipPlot();
+      /* 목표 영역 */
+      ctx.globalAlpha = d.ghost ? 0.10 : 0.18; ctx.fillStyle = PRO;
+      ctx.fillRect(xL, Math.min(yE, yT), Math.max(2, xR - xL), Math.max(1, Math.abs(yT - yE)));
+      /* 손절 영역 */
+      ctx.fillStyle = LOS;
+      ctx.fillRect(xL, Math.min(yE, yS), Math.max(2, xR - xL), Math.max(1, Math.abs(yS - yE)));
+      ctx.globalAlpha = aw; ctx.lineWidth = 1.2;
+      ctx.strokeStyle = PRO; ctx.setLineDash(d.ghost ? [4, 3] : []); ctx.strokeRect(xL + 0.5, Math.min(yE, yT) + 0.5, Math.max(2, xR - xL - 1), Math.max(1, Math.abs(yT - yE) - 1));
+      ctx.strokeStyle = LOS; ctx.strokeRect(xL + 0.5, Math.min(yE, yS) + 0.5, Math.max(2, xR - xL - 1), Math.max(1, Math.abs(yS - yE) - 1));
+      /* 진입선 */
+      ctx.setLineDash([5, 3]); ctx.strokeStyle = '#f0b90b'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(xL, Math.round(yE) + 0.5); ctx.lineTo(xR, Math.round(yE) + 0.5); ctx.stroke();
+      ctx.restore();
+      if (!d.ghost) {
+        const rrTxt = String(rr.label || ('손익비 ' + (isNum(rr.rr) ? '1:' + rr.rr.toFixed(2) : '–')));
+        const pctTxt = (v) => (isNum(v) ? (v > 0 ? '+' : '') + v.toFixed(2) + '%' : '');
+        const mkTag = (txt, yy, colr) => labelQ.push(() => {
+          ctx.save(); ctx.font = '700 8px Pretendard, -apple-system, sans-serif';
+          const tw = ctx.measureText(txt).width + 8;
+          const bx = Math.max(g.padL + 1, Math.min(g.padL + g.plotW - tw - 1, xR - tw - 2));
+          const by = Math.max(yTop + 1, Math.min(yBot - 13, yy - 7));
+          ctx.fillStyle = withAlpha(E.C.card || '#111823', 0.9); roundRect(ctx, bx, by, tw, 13, 3); ctx.fill();
+          ctx.fillStyle = colr; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(txt, bx + 4, by + 7);
+          ctx.restore();
+        });
+        const yMidT = (yE + yT) / 2, yMidS = (yE + yS) / 2;
+        mkTag(rrTxt, Math.abs(yT - yE) > 20 ? yMidT : (yE - 12), '#f0b90b');
+        if (isNum(rr.rewardPct)) mkTag('목표 ' + pctTxt(rr.rewardPct), yMidT, PRO);
+        if (isNum(rr.riskPct)) mkTag('손절 ' + pctTxt(-Math.abs(rr.riskPct)), yMidS, LOS);
+      }
+      return;
+    }
+    /* v4.12.93 · 📐 평행채널 — 세 점으로 두 평행선 + 채널 띠 */
+    if (d.k === 'channel') {
+      const xa = xOfT(d.a.t), xb = xOfT(d.b.t);
+      if (xa == null || xb == null) return;
+      const ya = E.yOf(d.a.v), yb = E.yOf(d.b.v);
+      const p4 = d.c ? drawChannelP4(d) : null;
+      ctx.save(); clipPlot();
+      if (p4) {
+        const xc = xOfT(d.c.t), xp = xOfT(p4.t);
+        if (xc != null && xp != null) {
+          const yc = E.yOf(d.c.v), yp = E.yOf(p4.v);
+          ctx.globalAlpha = d.ghost ? 0.05 : 0.09; ctx.fillStyle = col;
+          ctx.beginPath(); ctx.moveTo(xa, ya); ctx.lineTo(xb, yb); ctx.lineTo(xp, yp); ctx.lineTo(xc, yc); ctx.closePath(); ctx.fill();
+          ctx.globalAlpha = aw; ctx.strokeStyle = col; ctx.lineWidth = d.ghost ? 1.2 : 1.6; ctx.setLineDash(d.ghost ? [4, 3] : []);
+          ctx.beginPath(); ctx.moveTo(xc, yc); ctx.lineTo(xp, yp); ctx.stroke();
+        }
+      }
+      ctx.beginPath(); ctx.moveTo(xa, ya); ctx.lineTo(xb, yb); ctx.stroke();
+      for (const [x, y] of [[xa, ya], [xb, yb]]) {
+        ctx.beginPath(); ctx.arc(x, y, 2.6, 0, Math.PI * 2); ctx.fillStyle = col; ctx.fill();
       }
       ctx.restore();
       return;
@@ -12630,7 +13471,7 @@ function renderDrawings(ctx, E) {
   /* v4.7.0 · 선택한 도형 — 같은 선을 한 번 더 반짝이게 그리고 양 끝에 조절 핸들 */
   const sel = (CH.drawSel != null) ? list[CH.drawSel] : null;
   if (sel) {
-    const col = DRAW_COL[sel.k] || E.C.accent || '#4f7cff';
+    const col = sel.col || DRAW_COL[sel.k] || E.C.accent || '#4f7cff';
     ctx.save(); clipPlot();
     ctx.globalAlpha = 0.95;
     ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3.2; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
@@ -12642,11 +13483,31 @@ function renderDrawings(ctx, E) {
     } else if (sel.k === 'vline') {
       const x = xOfT(sel.t);
       if (x != null) { ctx.globalAlpha = 0.18; ctx.beginPath(); ctx.moveTo(x, yTop); ctx.lineTo(x, yBot); ctx.stroke(); }
-    } else if (sel.k === 'trend') {
+    } else if (sel.k === 'trend' || sel.k === 'ruler') {
       const xa = xOfT(sel.a.t), xb = xOfT(sel.b.t);
       if (xa != null && xb != null) {
         ctx.globalAlpha = 0.18;
         ctx.beginPath(); ctx.moveTo(xa, E.yOf(sel.a.v)); ctx.lineTo(xb, E.yOf(sel.b.v)); ctx.stroke();
+      }
+    } else if (sel.k === 'rect') {
+      const xa = xOfT(sel.a.t), xb = xOfT(sel.b.t);
+      if (xa != null && xb != null) {
+        const ya = E.yOf(sel.a.v), yb = E.yOf(sel.b.v);
+        ctx.globalAlpha = 0.12; ctx.strokeStyle = col; ctx.lineWidth = 3;
+        ctx.strokeRect(Math.min(xa, xb) + 1, Math.min(ya, yb) + 1, Math.max(1, Math.abs(xb - xa) - 2), Math.max(1, Math.abs(yb - ya) - 2));
+      }
+    } else if (sel.k === 'longpos' || sel.k === 'shortpos' || sel.k === 'channel') {
+      ctx.globalAlpha = 0.16;
+      const pa = drawXY(sel.a.t, sel.a.v), pb = drawXY(sel.b.t, sel.b.v);
+      if (pa.x != null && pb.x != null) { ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y); ctx.stroke(); }
+      if (sel.c) {
+        const pc = drawXY(sel.c.t, sel.c.v);
+        if (pc.x != null) {
+          if (sel.k === 'channel') { const p4 = drawChannelP4(sel); const p = p4 ? drawXY(p4.t, p4.v) : null; if (p && p.x != null) { ctx.beginPath(); ctx.moveTo(pc.x, pc.y); ctx.lineTo(p.x, p.y); ctx.stroke(); } }
+          else if (pa.x != null && pb.x != null) {
+            ctx.strokeRect(Math.min(pa.x, pb.x, pc.x) + 1, Math.min(pa.y, pc.y) + 1, Math.max(1, Math.max(pa.x, pb.x, pc.x) - Math.min(pa.x, pb.x, pc.x) - 2), Math.max(1, Math.abs(pc.y - pa.y) - 2));
+          }
+        }
       }
     } else {
       const top = Math.max(sel.a.v, sel.b.v), bot = Math.min(sel.a.v, sel.b.v);
@@ -12764,6 +13625,9 @@ function drawChart(t) {
   const showVol = !!CH.ind.vol && ind.hasVol;
   const showRsi = !!CH.ind.rsi && !!ind.rsi;
   const showMacd = !!CH.ind.macd && !!ind.macd;
+  const stochK = (ind.stoch && (ind.stoch.k || ind.stoch.K)) || null;
+  const stochD = (ind.stoch && (ind.stoch.d || ind.stoch.D)) || null;
+  const showStoch = !!CH.ind.stoch && Array.isArray(stochK);
 
   // 가시 구간 고/저 (보조지표 포함)
   let lo = Infinity, hi = -Infinity;
@@ -12784,15 +13648,44 @@ function drawChart(t) {
       if (v > hi) hi = v;
     }
   };
-  if (ind.ma) { consider(ind.ma[5]); consider(ind.ma[20]); consider(ind.ma[60]); }
+  if (ind.ma) for (const len of (ind.maLens || [5, 20, 60])) consider(ind.ma[len]);
   if (ind.bb) { consider(ind.bb.up); consider(ind.bb.lo); }
+  if (ind.ema) for (const s of ind.ema) consider(s && s.vals);
+  if (ind.vwap) consider(ind.vwap);
+  if (ind.ichimoku) { consider(ind.ichimoku.tenkan); consider(ind.ichimoku.kijun); consider(ind.ichimoku.spanA); consider(ind.ichimoku.spanB); }
   // 전일 종가 기준선은 어디까지나 '보조선' — Y축 범위는 지금 보이는 봉/보조지표만으로 잡는다
   // (전일 종가가 멀리 있으면 확대해도 봉이 납작하게 찌그러지는 원인이었음)
   const showPrev = isIntra(CH.range) && isNum(CH.prev) && CH.prev > 0;
   if (!isFinite(lo) || !isFinite(hi)) return;
   if (hi - lo < 1e-9) { const d = Math.abs(hi) * 0.002 || 1; hi += d; lo -= d; }
-  const padV = (hi - lo) * 0.08;
-  lo -= padV; hi += padV;
+  /* v4.12.93 · Y축 수동(가격축 드래그)·Log 스케일 — 실제 값 lo/hi 는 그대로 두고 yOf만 로그로 바꾼다.
+     양수 가격 안전 가드: lo <= 0 이면 Log를 쓰지 않고 선형 Auto로 내려간다. */
+  let logOn = CH.yScale === 'log' && lo > 0 && hi > lo;
+  const man = CH.yManual;
+  const hasMan = !!(man && isNum(man.lo) && isNum(man.hi) && man.hi > man.lo);
+  if (hasMan) { lo = man.lo; hi = man.hi; if (logOn && lo <= 0) logOn = false; }
+  else if (logOn) { const f = Math.pow(hi / lo, 0.08); lo = lo / f; hi = hi * f; }
+  else { const padV = (hi - lo) * 0.08; lo -= padV; hi += padV; }
+  if (!(hi > lo)) { hi = lo + Math.max(1e-9, Math.abs(lo) * 0.01); }
+  /* v4.12.93 · 손맛 ⑤ 봉 마감 남은 시간 — 분/시간봉에서 마지막 봉 마감 시각(봉 시작 + 봉 길이)까지 카운트다운 */
+  let countdownTxt = '';
+  {
+    const tm = tfMeta(CH.range);
+    const unit = CH.unitMs || tm.unit || 0;
+    if (tm.kind === 'min' && unit > 0 && n) {
+      const lb = cs[n - 1];
+      const closeAt = lb && isNum(lb.t) ? lb.t + unit : 0;
+      if (closeAt > 0) {
+        const left = closeAt - Date.now();
+        if (left > 0) {
+          const sec = Math.floor(left / 1000);
+          const hh = Math.floor(sec / 3600), mm = Math.floor((sec % 3600) / 60), ss = sec % 60;
+          const p2 = (x) => String(x).padStart(2, '0');
+          countdownTxt = (hh > 0 ? p2(hh) + ':' : '') + p2(mm) + ':' + p2(ss) + ' 남음';
+        } else countdownTxt = '마감';
+      }
+    }
+  }
 
   // 오른쪽 가격 라벨 폭에 맞춰 padR 조정
   const dp = chartDp(it, hi);
@@ -12804,28 +13697,30 @@ function drawChart(t) {
   const prevRefLbl = (showPrev && isNum(CH.prev) && CH.prev > 0)
     ? ((it.cat === 'ovref' ? ovPrevLabel(ovRowOf(it.key) || {}, ovPhase()) : '전일') + ' ' + chartPrice(it, CH.prev)) : '';
   ctx.font = '600 9.5px Pretendard, -apple-system, sans-serif';
-  const ticks = niceTicks(lo, hi, 4);
+  const ticks = logOn ? logNiceTicks(lo, hi, 4) : niceTicks(lo, hi, 4);
   let maxTw = 0;
   for (const tv of ticks) maxTw = Math.max(maxTw, ctx.measureText(pfx + fmt(tv, dp) + cmk).width);
   let tagTw = 0;
   ctx.save();
   ctx.font = '700 8px Pretendard, -apple-system, sans-serif';
   if (prevRefLbl) tagTw = Math.max(tagTw, ctx.measureText(prevRefLbl).width);
+  if (countdownTxt) tagTw = Math.max(tagTw, ctx.measureText(countdownTxt).width);
   ctx.restore();
   g.padR = Math.max(44, Math.min(108, Math.ceil(Math.max(maxTw + 10, tagTw + 12))));
   g.plotW = g.W - g.padL - g.padR;
   g.plotH = g.H - g.padT - g.padB;
-  // 하단 서브패널(거래량 · RSI · MACD)을 세로로 고르게 분배 — 켜진 것만, 1·2·3개일 때 높이를 조정
+  // 하단 서브패널(거래량 · RSI · MACD · 스토캐스틱)을 세로로 고르게 분배 — 켜진 것만
   const subs = [];
   if (showVol) subs.push('vol');
   if (showRsi) subs.push('rsi');
   if (showMacd) subs.push('macd');
+  if (showStoch) subs.push('stoch');
   const kSub = subs.length, subGap = kSub ? 6 : 0;
   let subH = 0;
   if (kSub) {
-    const frac = kSub === 1 ? 0.24 : kSub === 2 ? 0.19 : 0.16;
-    const cap = kSub === 1 ? 62 : kSub === 2 ? 50 : 46;
-    subH = Math.max(kSub === 3 ? 26 : 28, Math.min(cap, Math.round(g.plotH * frac)));
+    const frac = kSub === 1 ? 0.24 : kSub === 2 ? 0.19 : kSub === 3 ? 0.16 : 0.13;
+    const cap = kSub === 1 ? 62 : kSub === 2 ? 50 : kSub === 3 ? 46 : 40;
+    subH = Math.max(kSub >= 3 ? 24 : 28, Math.min(cap, Math.round(g.plotH * frac)));
     const maxH = Math.floor((g.plotH - 56 - kSub * subGap) / kSub);
     if (maxH < subH) subH = Math.max(12, maxH);
   }
@@ -12833,14 +13728,29 @@ function drawChart(t) {
   const panelTop = {};
   { let yy = g.padT + priceH + subGap; for (const s of subs) { panelTop[s] = yy; yy += subH + subGap; } }
   const volTop = panelTop.vol ?? 0, volH = showVol ? subH : 0;
+  const tLo = logOn ? Math.log(lo) : lo, tHi = logOn ? Math.log(hi) : hi;
+  const yOf = (v) => {
+    if (logOn) { const vv = Math.max(v, 1e-12); return g.padT + (1 - (Math.log(vv) - tLo) / Math.max(1e-9, tHi - tLo)) * priceH; }
+    return g.padT + (1 - (v - lo) / Math.max(1e-9, hi - lo)) * priceH;
+  };
+  const vOf = (y) => {
+    const f = Math.max(0, Math.min(1, (y - g.padT) / Math.max(1, priceH)));
+    if (logOn) return Math.exp(tHi - f * (tHi - tLo));
+    return hi - f * (hi - lo);
+  };
   const prevGeo = CH.geo;   // 캡처용 임시 캔버스에 그릴 때는 화면 기하(CH.geo)를 건드리지 않는다
   CH.geo = { padL: g.padL, padR: g.padR, plotW: g.plotW, W: g.W, H: g.H, padT: g.padT, padB: g.padB, plotH: g.plotH, priceH, volTop, volH,
              subs, subH, panelTop, rsiTop: panelTop.rsi ?? 0, rsiH: showRsi ? subH : 0, macdTop: panelTop.macd ?? 0, macdH: showMacd ? subH : 0,
-             lo, hi, a, b };
+             stochTop: panelTop.stoch ?? 0, stochH: showStoch ? subH : 0,
+             lo, hi, a, b, log: logOn, tLo, tHi, yOf, vOf };
   if (t) CH.geo = prevGeo;
+  else {
+    /* v4.12.93 · 가격축 드래그 오버레이를 지금 가격축 영역(padR × priceH)에 맞춘다 */
+    const axEl = document.getElementById('chartYAxis');
+    if (axEl) { axEl.style.top = g.padT + 'px'; axEl.style.height = priceH + 'px'; axEl.style.width = g.padR + 'px'; }
+  }
 
   const xOf = (i) => g.padL + ((i - a) / span) * g.plotW;
-  const yOf = (v) => g.padT + (1 - (v - lo) / (hi - lo)) * priceH;
 
   // 그리드 + 가격 눈금
   ctx.textBaseline = 'middle';
@@ -12859,6 +13769,8 @@ function drawChart(t) {
   /* v4.12.51 · 참조 라벨(전일)은 캔들 위에 박지 않고 우측 가격축 알약 배지로 — 나중에 현재가 배지와 겹침 방지 오프셋 */
   const refAxisTags = [];
   if (prevRefLbl) refAxisTags.push({ y: Math.round(yOf(CH.prev)) + 0.5, lbl: prevRefLbl, key: 'prev' });
+  /* v4.12.93 · 가격 패널 클립 — Y축 수동 확대/축소로 캔들이 아래 보조지표·시간축을 침범하지 않게 */
+  ctx.save(); ctx.beginPath(); ctx.rect(g.padL - 1, g.padT - 1, g.plotW + 2, priceH + 2); ctx.clip();
 
   // 볼린저밴드 (봉 뒤쪽)
   if (ind.bb) {
@@ -12945,10 +13857,11 @@ function drawChart(t) {
     }
   }
 
-  // 이동평균선 5 / 20 / 60
+  /* v4.12.93 · 이동평균선 — 설정 ⚙ 길이(기본 5/20/60/120)를 읽어 최대 4줄 */
   if (ind.ma) {
-    const cols = { 5:'#f0b90b', 20:'#4f7cff', 60:'#b07cf6' };
-    for (const k of [60, 20, 5]) {
+    const lens = ind.maLens || [5, 20, 60];
+    for (let li = lens.length - 1; li >= 0; li--) {
+      const k = lens[li];
       const arr = ind.ma[k];
       if (!arr) continue;
       ctx.save();
@@ -12960,11 +13873,67 @@ function drawChart(t) {
         const x = xOf(i), y = yOf(v);
         if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
       }
-      ctx.strokeStyle = cols[k]; ctx.lineWidth = k === 60 ? 1.2 : 1.4;
+      ctx.strokeStyle = MA_COLORS[li % MA_COLORS.length]; ctx.lineWidth = li >= 3 ? 1.1 : 1.4;
       ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.globalAlpha = 0.92;
       ctx.stroke();
       ctx.restore();
     }
+  }
+  /* v4.12.93 · 지표 그리기 헬퍼 — 배열을 봉 인덱스 그대로 좌표로 옮긴다(모듈 A 신규 지표 공통) */
+  const strokeIndArr = (arr, col, lw, dash, alpha) => {
+    if (!Array.isArray(arr)) return;
+    ctx.save();
+    ctx.beginPath();
+    let started = false;
+    for (let i = iStart; i <= iEnd; i++) {
+      const v = arr[i];
+      if (!isNum(v)) { started = false; continue; }
+      const x = xOf(i), y = yOf(v);
+      if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = col; ctx.lineWidth = lw || 1.3; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    ctx.globalAlpha = alpha == null ? 0.92 : alpha;
+    if (dash) ctx.setLineDash(dash);
+    ctx.stroke(); ctx.restore();
+  };
+  /* EMA(9/21/50/200) — 모듈 A MLChartInd.emaSet */
+  if (ind.ema) {
+    ind.ema.forEach((s, i) => { if (s && s.vals && s.vals.length) strokeIndArr(s.vals, EMA_COLORS[i % EMA_COLORS.length], 1.35, null, 0.9); });
+  }
+  /* VWAP — 거래량 가중 평균가(세션/전체) */
+  if (ind.vwap) strokeIndArr(ind.vwap, '#ffd166', 1.7, [5, 3], 0.95);
+  /* 일목균형표 — 전환·기준선 + 구름대(spanA/spanB) + 후행스팬 */
+  if (ind.ichimoku) {
+    const ic = ind.ichimoku;
+    const iEndCloud = Math.min(Math.max(ind.ichimoku.spanA ? ind.ichimoku.spanA.length : n, ind.ichimoku.spanB ? ind.ichimoku.spanB.length : n) - 1, Math.ceil(b) + 1);
+    if (Array.isArray(ic.spanA) && Array.isArray(ic.spanB)) {
+      ctx.save();
+      let run = [];
+      const flushRun = () => {
+        if (run.length > 1) {
+          ctx.beginPath();
+          run.forEach((pt, k) => { if (k) ctx.lineTo(pt.x, pt.a); else ctx.moveTo(pt.x, pt.a); });
+          for (let k = run.length - 1; k >= 0; k--) ctx.lineTo(run[k].x, run[k].b);
+          ctx.closePath();
+          const bull = run[run.length - 1].va >= run[run.length - 1].vb;
+          ctx.fillStyle = withAlpha(bull ? C.up : C.down, 0.11); ctx.fill();
+          ctx.strokeStyle = withAlpha(bull ? C.up : C.down, 0.32); ctx.lineWidth = 1;
+          ctx.beginPath(); run.forEach((pt, k) => { if (k) ctx.lineTo(pt.x, pt.a); else ctx.moveTo(pt.x, pt.a); }); ctx.stroke();
+          ctx.beginPath(); run.forEach((pt, k) => { if (k) ctx.lineTo(pt.x, pt.b); else ctx.moveTo(pt.x, pt.b); }); ctx.stroke();
+        }
+        run = [];
+      };
+      for (let i = iStart; i <= iEndCloud; i++) {
+        const va = ic.spanA[i], vb = ic.spanB[i];
+        if (!isNum(va) || !isNum(vb)) { flushRun(); continue; }
+        run.push({ x: xOf(i), a: yOf(va), b: yOf(vb), va, vb });
+      }
+      flushRun();
+      ctx.restore();
+    }
+    strokeIndArr(ic.tenkan, '#4f7cff', 1.2, null, 0.85);
+    strokeIndArr(ic.kijun, '#f0b90b', 1.2, null, 0.85);
+    strokeIndArr(ic.chikou, '#8fa6c8', 1.1, [3, 3], 0.7);
   }
 
   // 전일 종가 기준선 (분봉에서만) — v4.12.51 · 가격 라벨은 우측 가격축 알약 배지(refAxisTags)로 이동(캔들 위 가림 0)
@@ -12996,6 +13965,7 @@ function drawChart(t) {
   }
 
   // 거래량 막대 (하단 별도 패널)
+  ctx.restore();   /* v4.12.93 · 가격 패널 클립 끝 */
   if (showVol) {
     let maxV = 0;
     for (let i = vi0; i <= vi1; i++) { const v = cs[i].v; if (isNum(v) && v > maxV) maxV = v; }
@@ -13054,7 +14024,7 @@ function drawChart(t) {
     }
     ctx.font = '700 8px Pretendard, -apple-system, sans-serif';
     ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-    const tag = 'RSI 14';
+    const tag = 'RSI ' + (ind.rsiLen || 14);
     const tw = ctx.measureText(tag).width + 8;
     ctx.fillStyle = withAlpha(C.card, 0.94); roundRect(ctx, g.padL + 2, top + 1.5, tw, 12, 3); ctx.fill();
     ctx.fillStyle = C.tx3; ctx.fillText(tag, g.padL + 6, top + 8);
@@ -13104,7 +14074,47 @@ function drawChart(t) {
     ctx.font = '700 8px Pretendard, -apple-system, sans-serif';
     ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     ctx.fillStyle = C.tx3; ctx.fillText('0', g.padL + g.plotW + 5, Math.max(top + 6, Math.min(top + ph - 6, y0)));
-    const tag = 'MACD 12,26,9';
+    const mc = ind.macdCfg || { fast: 12, slow: 26, sig: 9 };
+    const tag = 'MACD ' + mc.fast + ',' + mc.slow + ',' + mc.sig;
+    const tw = ctx.measureText(tag).width + 8;
+    ctx.fillStyle = withAlpha(C.card, 0.94); roundRect(ctx, g.padL + 2, top + 1.5, tw, 12, 3); ctx.fill();
+    ctx.fillStyle = C.tx3; ctx.fillText(tag, g.padL + 6, top + 8);
+    ctx.restore();
+  }
+
+  /* v4.12.93 · 스토캐스틱(14,3,3) 하단 패널 — 0~100 고정, 80/20 기준선, %K 파랑·%D 골드 */
+  if (showStoch) {
+    const top = panelTop.stoch, ph = subH, arrK = stochK, arrD = stochD;
+    const sc = ind.stochCfg || { k: 14, d: 3, smooth: 3 };
+    const yS = (v) => top + (1 - Math.max(0, Math.min(100, v)) / 100) * ph;
+    ctx.save();
+    ctx.strokeStyle = withAlpha(C.grid, 0.8); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(g.padL, Math.round(top - 3.5) + 0.5); ctx.lineTo(g.padL + g.plotW, Math.round(top - 3.5) + 0.5); ctx.stroke();
+    ctx.setLineDash([3, 3]); ctx.lineWidth = 1;
+    ctx.strokeStyle = withAlpha(C.up, 0.55);
+    ctx.beginPath(); ctx.moveTo(g.padL, Math.round(yS(80)) + 0.5); ctx.lineTo(g.padL + g.plotW, Math.round(yS(80)) + 0.5); ctx.stroke();
+    ctx.strokeStyle = withAlpha(C.down, 0.55);
+    ctx.beginPath(); ctx.moveTo(g.padL, Math.round(yS(20)) + 0.5); ctx.lineTo(g.padL + g.plotW, Math.round(yS(20)) + 0.5); ctx.stroke();
+    ctx.setLineDash([]);
+    const strokeSt = (arr, col) => {
+      if (!Array.isArray(arr)) return;
+      let started = false;
+      ctx.beginPath();
+      for (let i = iStart; i <= iEnd; i++) {
+        const v = arr[i];
+        if (!isNum(v)) { started = false; continue; }
+        const x = xOf(i), y = yS(v);
+        if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = col; ctx.lineWidth = 1.4; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke();
+    };
+    strokeSt(arrD, '#f0b90b');
+    strokeSt(arrK, '#4f7cff');
+    ctx.font = '700 8px Pretendard, -apple-system, sans-serif';
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = withAlpha(C.up, 0.9); ctx.fillText('80', g.padL + g.plotW + 5, yS(80));
+    ctx.fillStyle = withAlpha(C.down, 0.9); ctx.fillText('20', g.padL + g.plotW + 5, yS(20));
+    const tag = 'Stoch ' + (Number(sc.k) || 14) + ',' + (Number(sc.d) || 3) + ',' + (Number(sc.smooth) || 3);
     const tw = ctx.measureText(tag).width + 8;
     ctx.fillStyle = withAlpha(C.card, 0.94); roundRect(ctx, g.padL + 2, top + 1.5, tw, 12, 3); ctx.fill();
     ctx.fillStyle = C.tx3; ctx.fillText(tag, g.padL + 6, top + 8);
@@ -13134,6 +14144,58 @@ function drawChart(t) {
   /* v4.6.0 · 사용자가 그린 그림(추세선·수평선·수직선·4등분선·피보나치) — 십자가보다 아래 */
   renderDrawings(ctx, { g, priceH, xOf, yOf, C, dp, cmk, pfx });
 
+  /* v4.12.93 · 손맛 ⑥ 화면 내 최고/최저가 자동 꼬리표 — 보이는 봉의 고가 최고점·저가 최저점에 작은 라벨(겹침 방지) */
+  {
+    const i0 = Math.max(0, Math.ceil(a - 0.5)), i1 = Math.min(n - 1, Math.floor(b + 0.5));
+    let hiPt = null, loPt = null;
+    for (let i = i0; i <= i1; i++) {
+      const c = cs[i]; if (!c) continue;
+      const hv = isLine ? c.c : c.h, lv = isLine ? c.c : c.l;
+      if (!isNum(hv) || !isNum(lv)) continue;
+      if (!hiPt || hv > hiPt.v) hiPt = { i, v: hv };
+      if (!loPt || lv < loPt.v) loPt = { i, v: lv };
+    }
+    if (hiPt && loPt && hiPt.v > loPt.v && i1 - i0 >= 2) {
+      ctx.save();
+      ctx.font = '700 8px Pretendard, -apple-system, sans-serif';
+      ctx.textBaseline = 'middle';
+      const hiTxt = '최고 ' + pfx + fmt(hiPt.v, dp) + cmk;
+      const loTxt = '최저 ' + pfx + fmt(loPt.v, dp) + cmk;
+      const wh = ctx.measureText(hiTxt).width + 10, wl = ctx.measureText(loTxt).width + 10;
+      const xh = xOf(hiPt.i), xl = xOf(loPt.i);
+      const yh = yOf(hiPt.v), yl = yOf(loPt.v);
+      const pillH = 14;
+      const clampX = (x, w) => Math.max(g.padL + 2, Math.min(g.padL + g.plotW - w - 2, x - w / 2));
+      let rx = clampX(xh, wh), ry = Math.max(g.padT + 1, yh - pillH - 7);
+      let rx2 = clampX(xl, wl), ry2 = Math.min(g.padT + priceH - pillH - 1, yl + 7);
+      /* 겹치면 최고는 위로·최저는 아래로, 그래도 같은 높이면 좌우로 비켜 놓는다 */
+      const overlap = (ax, ay, aw, bx, by, bw) => !(ax + aw + 2 < bx || bx + bw + 2 < ax || ay + pillH + 1 < by || by + pillH + 1 < ay);
+      if (overlap(rx, ry, wh, rx2, ry2, wl)) {
+        if (ry - 2 >= g.padT) ry = Math.max(g.padT + 1, ry - 3);
+        if (overlap(rx, ry, wh, rx2, ry2, wl) && ry2 + pillH + 3 <= g.padT + priceH) ry2 = Math.min(g.padT + priceH - pillH - 1, ry2 + 3);
+        if (overlap(rx, ry, wh, rx2, ry2, wl)) {
+          if (rx + wh + 4 + wl <= g.padL + g.plotW) rx2 = rx + wh + 4;
+          else if (rx2 - wl - 4 >= g.padL) rx = Math.max(g.padL + 2, rx2 - wh - 4);
+        }
+      }
+      const drawTag = (txt, x, y, w, col, px, py, up) => {
+        /* 꼬리 점 + 까만 알약 라벨 */
+        ctx.beginPath(); ctx.arc(px, py, 2.4, 0, Math.PI * 2); ctx.fillStyle = col; ctx.fill();
+        ctx.beginPath(); ctx.moveTo(px, py + (up ? -4 : 4)); ctx.lineTo(px - 3.2, py + (up ? 1 : -1)); ctx.lineTo(px + 3.2, py + (up ? 1 : -1)); ctx.closePath();
+        ctx.fillStyle = col; ctx.fill();
+        ctx.fillStyle = withAlpha(C.card || '#111823', 0.92);
+        roundRect(ctx, x, y, w, pillH, 4); ctx.fill();
+        ctx.strokeStyle = withAlpha(col, 0.65); ctx.lineWidth = 1;
+        roundRect(ctx, x + 0.5, y + 0.5, w - 1, pillH - 1, 4); ctx.stroke();
+        ctx.fillStyle = col; ctx.textAlign = 'left';
+        ctx.fillText(txt, x + 5, y + pillH / 2 + 0.5);
+      };
+      drawTag(hiTxt, rx, ry, wh, C.up, xh, yh, true);
+      drawTag(loTxt, rx2, ry2, wl, C.down, xl, yl, false);
+      ctx.restore();
+    }
+  }
+
   // 크로스헤어 + 가격/시간 태그
   if (CH.hover && isNum(CH.hover.idx)) {
     const iF = Math.max(0, Math.min(n - 1, CH.hover.idx));
@@ -13150,7 +14212,7 @@ function drawChart(t) {
       ctx.beginPath(); ctx.moveTo(x, g.padT); ctx.lineTo(x, g.padT + g.plotH); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(g.padL, y); ctx.lineTo(g.padL + g.plotW, y); ctx.stroke();
       ctx.setLineDash([]);
-      const yv = lo + (1 - (y - g.padT) / priceH) * (hi - lo);
+      const yv = vOf(y);
       const ptag = pfx + fmt(yv, dp) + cmk;
       ctx.font = '700 9.5px Pretendard, -apple-system, sans-serif';
       const pw = ctx.measureText(ptag).width + 8;
@@ -13161,17 +14223,20 @@ function drawChart(t) {
         tagY = (tagY <= lastPriceGuide.y ? lastPriceGuide.y - 18 : lastPriceGuide.y + 18);
         tagY = Math.max(g.padT + 9, Math.min(g.padT + priceH - 9, tagY));
       }
-      ctx.fillStyle = upC ? C.up : C.down;
+      /* v4.12.93 · 십자가 축 배지 — 네이비 바탕 + 골드 테두리(가격) · 골드 바탕(시간) 하이라이트 */
+      ctx.fillStyle = '#0b1220';
       roundRect(ctx, g.padL + g.plotW + 3, tagY - 8, Math.max(pw, g.padR - 4), 16, 4); ctx.fill();
-      ctx.fillStyle = '#ffffff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.strokeStyle = '#f0b90b'; ctx.lineWidth = 1.2;
+      roundRect(ctx, g.padL + g.plotW + 3.5, tagY - 7.5, Math.max(pw, g.padR - 4) - 1, 15, 4); ctx.stroke();
+      ctx.fillStyle = upC ? '#ff8a8a' : '#7fb2ff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
       ctx.fillText(ptag, g.padL + g.plotW + 7, tagY);
       const ttxt = crossTimeLabel(c.t, CH.range);
       const tw2 = ctx.measureText(ttxt).width + 10;
       let tx = x - tw2 / 2;
       tx = Math.max(g.padL, Math.min(g.padL + g.plotW - tw2, tx));
-      ctx.fillStyle = withAlpha(C.tx, 0.92);
+      ctx.fillStyle = '#f0b90b';
       roundRect(ctx, tx, g.padT + g.plotH + 2, tw2, 14, 4); ctx.fill();
-      ctx.fillStyle = C.bg; ctx.textAlign = 'center';
+      ctx.fillStyle = '#0b1220'; ctx.textAlign = 'center'; ctx.font = '800 9px Pretendard, -apple-system, sans-serif';
       ctx.fillText(ttxt, tx + tw2 / 2, g.padT + g.plotH + 9.5);
       // 봉 위치 점
       if (isLine) {
@@ -13182,6 +14247,25 @@ function drawChart(t) {
     }
   }
 
+  /* v4.12.93 · Y축 배지 겹침 0 — 현재가 배지 · 봉 마감 카운트다운 배지 · 전일 배지를 한 번에 배치한다.
+     (전에는 카운트다운이 placed 목록 밖에서 따로 그려져 '전일' 알약과 겹쳤다) */
+  let countdownY = null;
+  {
+    const lim = (v) => Math.max(g.padT + 8, Math.min(g.padT + priceH - 8, v));
+    if (countdownTxt && lastPriceGuide) {
+      let cy = lastPriceGuide.y + 20;
+      if (cy > g.padT + priceH - 8) cy = lastPriceGuide.y - 20;
+      cy = lim(cy);
+      for (let pass = 0; pass < 5; pass++) {
+        for (const tg of refAxisTags) {
+          if (!(tg.y > g.padT - 1 && tg.y < g.padT + priceH + 1)) continue;
+          if (Math.abs(cy - tg.y) < 15) cy = lim(cy >= tg.y ? tg.y + 15 : tg.y - 15);
+        }
+        if (Math.abs(cy - lastPriceGuide.y) < 15) cy = lim(cy >= lastPriceGuide.y ? lastPriceGuide.y + 20 : lastPriceGuide.y - 20);
+      }
+      countdownY = cy;
+    }
+  }
   /* v4.12.51 · 참조 라벨(전일) 우측 가격축 알약 배지 — 캔들·매물대 위에 그리지 않는다.
      현재가 배지·서로 간 15px 이하로 겹치면 위/아래로 비켜 그리고 차트 영역 밖으로 나가지 않게 클램프 */
   if (refAxisTags.length) {
@@ -13189,13 +14273,14 @@ function drawChart(t) {
     ctx.font = '700 8px Pretendard, -apple-system, sans-serif';
     ctx.textBaseline = 'middle';
     const placed = lastPriceGuide ? [lastPriceGuide.y] : [];
+    if (countdownY != null) placed.push(countdownY);
     for (const tg of refAxisTags) {
       if (!(tg.y > g.padT - 1 && tg.y < g.padT + priceH + 1)) continue;
       let ty = Math.round(tg.y);
-      for (let pass = 0; pass < 3; pass++) {
+      for (let pass = 0; pass < 5; pass++) {
         for (const py of placed) if (Math.abs(ty - py) < 15) ty = ty <= py ? py - 15 : py + 15;
+        ty = Math.max(g.padT + 8, Math.min(g.padT + priceH - 8, ty));
       }
-      ty = Math.max(g.padT + 8, Math.min(g.padT + priceH - 8, ty));
       placed.push(ty);
       const col = C.tx3 || '#9aa4b2';
       const pw = Math.max(20, g.padR - 4);
@@ -13226,6 +14311,23 @@ function drawChart(t) {
     roundRect(ctx, g.padL + g.plotW + 3.5, lg.y - 8, bw - 1, 16, 4); ctx.stroke();
     ctx.fillStyle = '#ffffff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     ctx.fillText(lg.lbl, g.padL + g.plotW + 8, lg.y);
+    ctx.restore();
+  }
+  /* v4.12.93 · 손맛 ⑤ 현재가 배지 아래 봉 마감 남은 시간 배지(분/시간봉 · 매초 갱신) */
+  if (countdownTxt && lastPriceGuide) {
+    ctx.save();
+    ctx.font = '700 8px Pretendard, -apple-system, sans-serif';
+    ctx.textBaseline = 'middle';
+    const cw = Math.max(ctx.measureText(countdownTxt).width + 10, g.padR - 4);
+    let cy = countdownY != null ? countdownY : lastPriceGuide.y + 20;
+    if (countdownY == null) { if (cy > g.padT + priceH - 8) cy = lastPriceGuide.y - 20; }
+    cy = Math.max(g.padT + 8, Math.min(g.padT + priceH - 8, cy));
+    ctx.fillStyle = withAlpha(C.card || '#111823', 0.94);
+    roundRect(ctx, g.padL + g.plotW + 3, cy - 6.5, cw, 13, 4); ctx.fill();
+    ctx.strokeStyle = 'rgba(240,185,11,.75)'; ctx.lineWidth = 1;
+    roundRect(ctx, g.padL + g.plotW + 3.5, cy - 6, cw - 1, 12, 4); ctx.stroke();
+    ctx.fillStyle = '#ffd76a'; ctx.textAlign = 'left';
+    ctx.fillText(countdownTxt, g.padL + g.plotW + 8, cy + 0.5);
     ctx.restore();
   }
 }
@@ -13268,16 +14370,26 @@ function updateChartLegend() {
   const c = cs[idx];
   const it = CH.item || {};
   const type = effectiveType();
-  const when = whenLabel(c.t, CH.range);
+  /* v4.12.93 · OHLC 고정 1줄 바 폭 최적화 — 분봉은 시:분만, 일·주봉은 MM/DD만 */
+  const kd = tfMeta(CH.range).kind;
+  const when = kd === 'min' ? hm(c.t) : (kd === 'day' || kd === 'week') ? md(c.t) : whenLabel(c.t, CH.range);
+  /* v4.12.93 · 손맛 ⑦ OHLC 고정 1줄 바 — 시/고/저/종 + 전봉 대비 등락을 한 줄로 */
+  const prevBarC = idx > 0 ? cs[idx - 1].c : NaN;
+  const chgPct = (isNum(prevBarC) && prevBarC !== 0 && isNum(c.c)) ? (c.c / prevBarC - 1) * 100 : NaN;
+  const chgCls = isNum(chgPct) ? (chgPct > 0 ? 'up' : chgPct < 0 ? 'down' : 'flat') : 'flat';
+  const chgTxt = isNum(chgPct) ? (chgPct > 0 ? '+' : '') + chgPct.toFixed(2) + '%' : '–';
   if (type === 'line' || CH.lineOnly) {
-    el.innerHTML = `<span class="lg-t">${when}</span><span class="lg-i">종가 <b>${chartPrice(it, c.c)}</b></span>`;
+    el.innerHTML = `<span class="lg-t">${when}</span>` +
+      `<span class="lg-i">종 <b class="${chgCls}">${chartPrice(it, c.c)}</b></span>` +
+      `<span class="lg-i">등락 <b class="${chgCls}">${chgTxt}</b></span>`;
   } else {
     const cls = c.c >= c.o ? 'up' : 'down';
     el.innerHTML = `<span class="lg-t">${when}</span>` +
-      `<span class="lg-i">시가 <b class="${cls}">${chartPrice(it, c.o)}</b></span>` +
-      `<span class="lg-i">고가 <b class="${cls}">${chartPrice(it, c.h)}</b></span>` +
-      `<span class="lg-i">저가 <b class="${cls}">${chartPrice(it, c.l)}</b></span>` +
-      `<span class="lg-i">종가 <b class="${cls}">${chartPrice(it, c.c)}</b></span>`;
+      `<span class="lg-i">시 <b class="${cls}">${chartPrice(it, c.o)}</b></span>` +
+      `<span class="lg-i">고 <b class="${cls}">${chartPrice(it, c.h)}</b></span>` +
+      `<span class="lg-i">저 <b class="${cls}">${chartPrice(it, c.l)}</b></span>` +
+      `<span class="lg-i">종 <b class="${cls}">${chartPrice(it, c.c)}</b></span>` +
+      `<span class="lg-i">등락 <b class="${chgCls}">${chgTxt}</b></span>`;
   }
   el.dataset.idx = String(idx);
   el.dataset.type = type;
@@ -13290,11 +14402,25 @@ function updateChartLegend() {
   if (indEl) {
     const ind = indSeries();
     const parts = [];
+    const pfxI = (v) => chartPrice(it, v);
     if (CH.ind.ma && ind.ma) {
-      for (const k of [5, 20, 60]) {
-        const v = ind.ma[k][idx];
-        if (isNum(v)) parts.push(`<span class="lg-m${k}">MA${k} <b>${chartPrice(it, v)}</b></span>`);
-      }
+      const lens = ind.maLens || [5, 20, 60];
+      lens.forEach((k, ii) => {
+        const v = ind.ma[k] ? ind.ma[k][idx] : NaN;
+        const col = MA_COLORS[ii % MA_COLORS.length];
+        if (isNum(v)) parts.push(`<span class="lg-ma">MA${k} <b style="color:${col}">${pfxI(v)}</b></span>`);
+      });
+    }
+    if (CH.ind.ema && ind.ema) {
+      ind.ema.forEach((s, ii) => {
+        const v = s && s.vals ? s.vals[idx] : NaN;
+        const col = EMA_COLORS[ii % EMA_COLORS.length];
+        if (isNum(v)) parts.push(`<span class="lg-ema">EMA${s.len} <b style="color:${col}">${pfxI(v)}</b></span>`);
+      });
+    }
+    if (CH.ind.vwap && ind.vwap) {
+      const v = ind.vwap[idx];
+      if (isNum(v)) parts.push(`<span class="lg-vwap">VWAP <b style="color:#ffd166">${pfxI(v)}</b></span>`);
     }
     if (CH.ind.bb && ind.bb) {
       const b = ind.bb;
@@ -13306,7 +14432,7 @@ function updateChartLegend() {
     if (CH.ind.rsi) {
       const v = ind.rsi ? ind.rsi[idx] : NaN;
       const cls = isNum(v) ? (v >= 70 ? 'up' : v <= 30 ? 'down' : '') : '';
-      parts.push(`<span class="lg-rsi">RSI(14) <b class="${cls}">${isNum(v) ? v.toFixed(1) : '–'}</b></span>`);
+      parts.push(`<span class="lg-rsi">RSI(${ind.rsiLen || 14}) <b class="${cls}">${isNum(v) ? v.toFixed(1) : '–'}</b></span>`);
     }
     if (CH.ind.macd) {
       const m = ind.macd;
@@ -13317,9 +14443,21 @@ function updateChartLegend() {
       parts.push(`<span class="lg-sig">Signal <b>${fmtM(sv)}</b></span>`);
       parts.push(`<span class="lg-hist">Hist <b class="${isNum(hv) ? (hv >= 0 ? 'up' : 'down') : ''}">${fmtM(hv)}</b></span>`);
     }
+    if (CH.ind.stoch && ind.stoch) {
+      const kv = (ind.stoch.k || ind.stoch.K || [])[idx], dv = (ind.stoch.d || ind.stoch.D || [])[idx];
+      if (isNum(kv) || isNum(dv)) {
+        parts.push(`<span class="lg-stoch">Stoch <b style="color:#5b86ff">${isNum(kv) ? kv.toFixed(1) : '–'}</b> / <b style="color:#f0b90b">${isNum(dv) ? dv.toFixed(1) : '–'}</b></span>`);
+      }
+    }
+    if (CH.ind.ichimoku && ind.ichimoku) {
+      const ic = ind.ichimoku;
+      const tv = ic.tenkan ? ic.tenkan[idx] : NaN, kv = ic.kijun ? ic.kijun[idx] : NaN;
+      if (isNum(tv) || isNum(kv)) parts.push(`<span class="lg-ich">일목 전환 <b>${isNum(tv) ? pfxI(tv) : '–'}</b> 기준 <b>${isNum(kv) ? pfxI(kv) : '–'}</b></span>`);
+    }
     indEl.innerHTML = parts.join('');
   }
   updateChartTip();
+  try { syncScaleChips(); } catch (_) {}
 }
 function syncChartFooter() {
   const src = $('#chartSrc'), rl = $('#chartRange');
@@ -13444,7 +14582,10 @@ function applyChart(it, range, data) {
 async function loadChart(it, range) {
   CH.item = it; CH.range = range;
   const req = ++CH.reqId;
+  try { if (CH.replay && typeof CH.replay.stop === 'function') CH.replay.stop(); } catch (_) {}
   CH.hover = null; CH.pinned = false; CH.pinIdx = null; CH.pointers.clear(); CH.drag = null; CH.pinch = null;
+  /* v4.12.93 · 새 종목·주기에서는 수동 Y축·관성·리플레이를 초기화하고 Auto로 시작 */
+  stopChartInertia(); CH.yManual = null; CH.axisDrag = null; CH.axisTapAt = 0;
   const key = `${it.id}|${range}` + (it.cat === 'coin' && CH.coinCur === 'USDT' ? '|USDT' : '') + (it.id === 'kospi200f' && isIntra(range) ? '|' + futSessActive() : '');
   const hit = chartCachePeek(key);
   const hasCache = !!(hit && hit.data && hit.data.candles && hit.data.candles.length > 1);
@@ -13618,6 +14759,7 @@ function bindChartEvents() {
   if (!cv) return;
   cv.addEventListener('pointerdown', (e) => {
     if (!CH.view) return;
+    stopChartInertia();
     /* 그리기 도구가 켜져 있으면 팬·십자가 대신 그리기 입력만 받는다 */
     if (CH.drawTool) { drawPointerDown(e, chartPoint(e.clientX, e.clientY)); return; }
     /* v4.7.0 · 일반 모드에서도 그려 둔 도형(선·핸들 18px 이내)을 잡으면 선택해서 끈다 */
@@ -13635,7 +14777,7 @@ function bindChartEvents() {
       const m = chartMetrics(); if (!m) return;
       // 십자가 고정돼 있으면 드래그는 십자가를 봉 따라 움직인다(업비트 방식). 아니면 1:1 팬.
       if (CH.pinned && CH.hover) CH.drag = { mode: 'cross', id: e.pointerId, x0: pt.x, y0: pt.y, moved: false };
-      else CH.drag = { mode: 'pan', id: e.pointerId, x0: pt.x, y0: pt.y, a0: CH.view.a, b0: CH.view.b, moved: false };
+      else CH.drag = { mode: 'pan', id: e.pointerId, x0: pt.x, y0: pt.y, a0: CH.view.a, b0: CH.view.b, moved: false, vx: 0, lastX: pt.x, lastT: performance.now() };
       /* v4.12.81 · 터치 길게 누르기(~300ms) → 십자가 ON · 이동 >6px 시 취소 */
       chartLongPressCancel();
       if (e.pointerType !== 'mouse' && !CH.pinned) {
@@ -13644,6 +14786,7 @@ function bindChartEvents() {
       }
     } else if (CH.pointers.size === 2) {
       chartLongPressCancel();
+      stopChartInertia();
       const pts = Array.from(CH.pointers.values());
       const m = chartMetrics(); if (!m) return;
       const midX = (pts[0].x + pts[1].x) / 2;
@@ -13688,6 +14831,12 @@ function bindChartEvents() {
         if (Math.abs(dx) > 5 || Math.abs(pt.y - d.y0) > 5) d.moved = true;
         if (d.moved) {
           const m = chartMetrics(); if (!m) return;
+          const now = performance.now();
+          if (d.lastT && now > d.lastT + 0.5) {
+            const inst = (pt.x - d.lastX) / (now - d.lastT);
+            d.vx = (d.vx || 0) * 0.6 + inst * 0.4;
+          }
+          d.lastX = pt.x; d.lastT = now;
           const span = d.b0 - d.a0;
           const shift = -(dx / m.plotW) * span;
           clampView(d.a0 + shift, d.b0 + shift);
@@ -13749,6 +14898,12 @@ function bindChartEvents() {
         const idx = chartIdxFromX(pt.x);
         if (idx != null) toggleCrosshair(idx, true, pt.y);
       }
+      /* v4.12.93 · 손을 떼는 순간의 속도로 관성 스크롤 시작 */
+      if (!cancelled && d.mode === 'pan' && d.moved && Math.abs(d.vx || 0) > 0.06) {
+        const now = performance.now();
+        const idle = now - (d.lastT || now);
+        if (idle < 220) startChartInertia(d.vx * Math.exp(-idle / 220));
+      }
       CH.drag = null;
     }
     syncChartLock();
@@ -13765,6 +14920,7 @@ function bindChartEvents() {
   cv.addEventListener('wheel', (e) => {
     if (!CH.view) return;
     e.preventDefault();
+    stopChartInertia();
     const m = chartMetrics(); if (!m) return;
     const pt = chartPoint(e.clientX, e.clientY);
     if (Math.abs(e.deltaX) > Math.abs(e.deltaY) * 1.2) {
@@ -13787,10 +14943,41 @@ function bindChartEvents() {
       if (!CH.hover && !CH.pinned && !CH.pinIdx && !CH.pointers.size) return;
       CH.hover = null; CH.pinned = false; CH.pinIdx = null;
       CH.drag = null; CH.pinch = null; CH.pointers.clear();
+      stopChartInertia();
       chartLongPressCancel(); syncChartLock();
       try { updateChartLegend(); scheduleDraw(); } catch (_) {}
       const tip = $('#chartTip'); if (tip) tip.hidden = true;
     }, true);
+  }
+  /* v4.12.93 · 오른쪽 가격축(Y축) 드래그 오버레이 — 세로 드래그로 Y축 확대·축소, 두 번 탭/클릭 → Auto 복귀(touch-action:none) */
+  const ax = $('#chartYAxis');
+  if (ax) {
+    ax.addEventListener('pointerdown', (e) => {
+      if (!CH.view || !CH.geo) return;
+      e.preventDefault(); e.stopPropagation();
+      stopChartInertia();
+      try { ax.setPointerCapture(e.pointerId); } catch (_) {}
+      const pt = chartPoint(e.clientX, e.clientY);
+      const g = CH.geo;
+      const now = performance.now();
+      const isDbl = CH.axisTapAt && (now - CH.axisTapAt) < 360 && Math.abs(pt.y - CH.axisTapY) < 28;
+      CH.axisTapAt = now; CH.axisTapY = pt.y;
+      if (isDbl) { CH.axisTapAt = 0; CH.axisDrag = null; resetChartYAxis(); return; }
+      const v0 = (typeof g.vOf === 'function') ? g.vOf(pt.y) : g.hi - ((pt.y - g.padT) / Math.max(1, g.priceH)) * (g.hi - g.lo);
+      CH.axisDrag = { id: e.pointerId, y0: pt.y, v0, lo0: g.lo, hi0: g.hi, tLo: g.tLo, tHi: g.tHi, log: !!g.log, moved: false };
+      syncChartLock();
+    });
+    ax.addEventListener('pointermove', (e) => {
+      const d = CH.axisDrag; if (!d || d.id !== e.pointerId || !CH.geo) return;
+      e.preventDefault();
+      const pt = chartPoint(e.clientX, e.clientY);
+      applyYAxisDrag(d, pt.y);
+    });
+    const axEnd = (e) => {
+      if (CH.axisDrag && CH.axisDrag.id === e.pointerId) { CH.axisDrag = null; syncChartLock(); }
+    };
+    ax.addEventListener('pointerup', axEnd);
+    ax.addEventListener('pointercancel', axEnd);
   }
   chartEventsBound = true;
 }
@@ -14379,6 +15566,7 @@ function bindSettings() {
   $('#resetWatch').onclick = () => {
     state.watch = DEFAULT_WATCH.slice();
     LS.set(KEY.watch, state.watch);
+    try { mlSyncSchedule(); } catch (_) {}   /* v4.12.93 · 관심종목 초기화 동기화 */
     etfPersistWatch();
     renderList(); paint();
     syncWatchLabels();
@@ -22919,6 +24107,19 @@ function bind() {
   calModalBtn('#calBack', closeCalModal);
   calModalBtn('#calModalMore', () => { closeCalModal(); setNav('calendar'); });
   $('#searchBtn').onclick = () => setNav('search');
+  /* v4.12.93 · 🧭 메뉴·기능 검색(헤더 PC 버튼 · ☰ 드로어 행 · 검색 탭 버튼 · Ctrl+K) + 📈 차트 종목 바로 바꾸기 돋보기((으)로 자동 주입) */
+  try {
+    if (!window.MLOmniSearch) throw 0;
+    const msb = $('#menuSearchBtn');
+    if (msb) msb.onclick = () => { try { window.MLOmniSearch.openMenuSearch(); } catch (_) {} };
+    const msr = $('#menuSearchRow');
+    if (msr) msr.onclick = () => { try { closeMenu(); } catch (_) {} setTimeout(() => { try { window.MLOmniSearch.openMenuSearch(); } catch (_) {} }, 180); };
+    const smb = $('#searchMenuBtn');
+    if (smb) smb.onclick = () => { try { window.MLOmniSearch.openMenuSearch(); } catch (_) {} };
+    window.MLOmniSearch.attachShortcuts();        /* Ctrl+K / Cmd+K — input·textarea·contenteditable 포커스 중엔 가로채지 않음 */
+    window.MLOmniSearch.attachSheetMagnifier();   /* #sheet MutationObserver → .d-head .d-name 옆에 돋보기 자동 주입 */
+    try { mlRegisterOmniMenus(); } catch (_) {}
+  } catch (_) {}
   $('#newsRefresh') && ($('#newsRefresh').onclick = () => loadNews(true));
   $('#landClose') && ($('#landClose').onclick = exitLandscape);
   $('#portClose') && ($('#portClose').onclick = exitLandscape);
@@ -29991,6 +31192,251 @@ function mlHelpClose() {
   if (f && f.focus) { try { f.focus({ preventScroll: true }); } catch (_) {} }
 }
 
+/* ══ v4.12.93 · ☁️ 로그인 없는 동기화 (window.MLSyncShare.sync) — 개인정보 0건 ══
+   · 서버에는 무작위 syncKey 해시 + 시장 설정 JSON 만. 이메일·전화번호·이름 0개.
+   · getPayload → applyPayload 는 아래 함수 두 개만 손대면 된다. */
+function mlSyncPayload() {
+  let alerts = [];
+  try {
+    alerts = (window.MLChartExtras && MLChartExtras.alerts && typeof MLChartExtras.alerts.list === 'function')
+      ? MLChartExtras.alerts.list() : (LS.get('ml.alerts.1', []) || []);
+  } catch (_) { alerts = []; }
+  const userPresets = window.MLSyncShare ? MLSyncShare.presets.list().filter((p) => !p.builtin) : [];
+  return {
+    v: 1,
+    ts: Date.now(),
+    watch: state.watch.slice(),
+    chart: { range: CH.range, ind: CH.ind, indCfg: chartIndCfg(), drawings: CH.drawings || {} },
+    alerts: alerts,
+    presets: userPresets
+  };
+}
+function mlSyncApply(p) {
+  if (!p || typeof p !== 'object') return;
+  try {
+    if (Array.isArray(p.watch) && p.watch.length) {
+      state.watch = p.watch.slice(0, 200);
+      LS.set(KEY.watch, state.watch);
+      if (typeof renderHome === 'function') renderHome();
+    }
+    if (p.chart && typeof p.chart === 'object') {
+      if (p.chart.ind && typeof p.chart.ind === 'object' && window.MLSyncShare) {
+        /* 화이트리스트 통과분만 — 알 수 없는 키·이상값 0 */
+        const n = MLSyncShare.share.normalizeShareState({ sym: 'x', tf: 'D', ind: p.chart.ind }).ind;
+        CH.ind = Object.assign({}, CH.ind, n);
+        LS.set('ml.ind.1', CH.ind);
+      }
+      if (p.chart.indCfg && typeof p.chart.indCfg === 'object' && window.MLChartInd && typeof MLChartInd.saveCfg === 'function') {
+        try { MLChartInd.saveCfg(p.chart.indCfg); invalidateChartIndCfg(); } catch (_) {}
+      }
+      if (p.chart.drawings && typeof p.chart.drawings === 'object') {
+        CH.drawings = p.chart.drawings;
+        LS.set(DRAW_KEY, CH.drawings);
+      }
+      if (p.chart.range && TF_KEYS.concat(TF_BIG).includes(p.chart.range)) {
+        CH.range = p.chart.range; LS.set('ml.tf', CH.range);
+      }
+    }
+    if (Array.isArray(p.alerts)) {
+      try {
+        const A = window.MLChartExtras && MLChartExtras.alerts;
+        if (A && typeof A.replaceAll === 'function') A.replaceAll(p.alerts);   /* 모듈 B 에 일괄 교체가 있으면 사용 */
+        else LS.set('ml.alerts.1', p.alerts);                                   /* 없으면 저장소 키를 직접 교체(모듈 B 는 list() 마다 localStorage 를 읽는다) */
+      } catch (_) {}
+    }
+    if (Array.isArray(p.presets) && window.MLSyncShare) MLSyncShare.presets.replaceUser(p.presets);
+    if (CH.item) { drawLoad(CH.item); updateChartLegend(); scheduleDraw(); }
+  } catch (_) {}
+}
+function mlSyncSchedule() { try { if (window.MLSyncShare && MLSyncShare.sync.getStatus().connected) MLSyncShare.sync.schedulePush(); } catch (_) {} }
+
+/* 앱 시작(init) 끝에서 한 번: 동기화 준비 + 자동 풀 + 링크 진입 처리 */
+function mlSyncBoot() {
+  if (!window.MLSyncShare) return;
+  MLSyncShare.sync.init({
+    workerBase: CF_PROXY,          /* https://chartlive-proxy.chartlive.workers.dev */
+    getPayload: mlSyncPayload,
+    applyPayload: mlSyncApply,
+    debounceMs: 3000               /* 변경 후 3초 디바운스 자동 푸시 */
+  });
+  if (MLSyncShare.sync.getStatus().connected) setTimeout(() => { try { MLSyncShare.sync.pullNow(); } catch (_) {} }, 600);
+  mlHandleShareEntry();            /* ?sync_pair= / ?chart= / ?preset= */
+  const dsr = $('#drawerSyncRow');
+  if (dsr) dsr.onclick = () => { try { closeMenu(); } catch (_) {} setTimeout(() => { try { MLSyncShare.sync.openModal(); } catch (_) {} }, 180); };
+}
+
+/* ══ v4.12.93 · 링크 진입 3종 — QR(폰 카메라) · 공유 차트 · 공유 프리셋 ══ */
+function mlHandleShareEntry() {
+  let u; try { u = new URL(location.href); } catch (_) { return; }
+  const pairCode = u.searchParams.get('sync_pair');
+  const chartParam = u.searchParams.get('chart');
+  const presetParam = u.searchParams.get('preset');
+  if (!pairCode && !chartParam && !presetParam) return;
+  /* 주소창 정리 — 새로고침 때 다시 실행되지 않게 (해시·다른 쿼리는 유지) */
+  u.searchParams.delete('sync_pair'); u.searchParams.delete('chart'); u.searchParams.delete('preset');
+  const qs = u.searchParams.toString();
+  try { history.replaceState(null, '', u.pathname + (qs ? '?' + qs : '') + u.hash); } catch (_) {}
+
+  if (pairCode) {
+    /* 폰 카메라로 PC QR 을 찍어 들어온 경우 — 코드가 이미 URL 에 있다 */
+    const open = () => {
+      MLSyncShare.sync.openModal();
+      MLSyncShare.sync.joinByCode(pairCode).then((r) => {
+        if (r.ok) toast('기기 연결 완료! 이제 자동으로 맞춰져요 ✓');
+        else toast(r.message || '연결하지 못했어요. 번호를 확인해 주세요');
+      });
+    };
+    setTimeout(open, 900);            /* 첫 화면 시세가 뜬 뒤 모달을 연다 */
+    return;
+  }
+  if (chartParam) {
+    const st = MLSyncShare.share.decodeChartState(chartParam);
+    if (!st.ok) { toast(st.message); return; }
+    setTimeout(() => {
+      const view = openSharedChart(st);
+      if (!view) return;
+      MLSyncShare.share.openReceivedModal(st, {
+        onSave: (s) => { view.save(); return { ok: true }; }     /* [💾 내 차트로 저장하기] 1탭 */
+      });
+    }, 900);
+    return;
+  }
+  if (presetParam) {
+    const pr = MLSyncShare.presets.decode(presetParam);
+    if (!pr.ok) { toast(pr.message); return; }
+    setTimeout(() => {
+      MLSyncShare.presets.openModal({
+        curInd: CH.ind, curCfg: chartIndCfg(), shared: pr.preset,
+        baseUrl: location.origin + '/',
+        onApply: mlApplyPreset
+      });
+    }, 900);
+  }
+}
+
+/* 공유받은 차트 미리보기 — [내 차트로 저장하기]를 누를 때만 이 기기에 저장 */
+function openSharedChart(st) {
+  const it = itemById(st.sym) || itemById(String(st.sym).toUpperCase());
+  if (!it) { toast('이 종목을 찾지 못했어요'); return null; }
+  if (!sheetOpen || !CH.item || CH.item.id !== it.id) openSheet(it.id);
+  setRange(MLSyncShare.share.TF_ALLOWED.includes(st.tf) ? st.tf : 'D');   /* 봉 다시 읽기 + drawLoad 호출 */
+  CH.ind = Object.assign({}, CH.ind, st.ind); LS.set('ml.ind.1', CH.ind);
+  if (window.MLChartInd && typeof MLChartInd.saveCfg === 'function' && st.indCfg && Object.keys(st.indCfg).length) {
+    try { MLChartInd.saveCfg(st.indCfg); invalidateChartIndCfg(); } catch (_) {}
+  }
+  const key = drawKeyOf(it, CH.range);
+  const prev = CH.drawings[key];
+  CH.drawings[key] = (st.drawings || []).slice(-DRAW_MAX);
+  drawLoad(it);                                                 /* 보내 준 선 미리보기 (저장소 ml.drawings.1 은 아직 그대로) */
+  updateChartLegend(); scheduleDraw();
+  return { save: () => { drawSave(); }, revert: () => { if (prev) CH.drawings[key] = prev; else delete CH.drawings[key]; drawLoad(it); scheduleDraw(); } };
+}
+
+/* 프리셋 적용 — 지표 플래그 + 설정을 차트에 바로 반영 */
+function mlApplyPreset(p) {
+  if (!p) return;
+  try {
+    CH.ind = Object.assign({}, CH.ind, p.ind || {});
+    LS.set('ml.ind.1', CH.ind);
+    if (p.indCfg && window.MLChartInd && typeof MLChartInd.saveCfg === 'function') { MLChartInd.saveCfg(p.indCfg); invalidateChartIndCfg(); }
+    /* 켜진 지표는 lazy 모듈(ema/vwap/ichimoku/stoch)이 필요하다 */
+    if (window.ensureChartPro && (CH.ind.ema || CH.ind.vwap || CH.ind.ichimoku || CH.ind.stoch)) { try { ensureChartPro(); } catch (_) {} }
+    if (CH.item) { drawLoad(CH.item); updateChartLegend(); scheduleDraw(); }
+    mlSyncSchedule();
+  } catch (_) {}
+}
+
+/* 🔗 차트 공유 링크 모달 · 🎯 차트 프리셋 모달 (차트 더보기 · 옴니 검색에서 호출) */
+function mlOpenShareModal() {
+  if (!window.MLSyncShare) { toast('공유 모듈을 불러오지 못했어요'); return; }
+  if (!CH.item) { toast('차트를 먼저 열어 주세요'); return; }
+  try {
+    MLSyncShare.share.openShareModal({
+      item: CH.item,
+      state: { sym: drawSymOf(CH.item), tf: CH.range, ind: CH.ind, indCfg: chartIndCfg(), drawings: CH.drawList || [] },
+      baseUrl: location.origin + '/'
+    });
+  } catch (_) { toast('공유 링크를 열지 못했어요'); }
+}
+function mlOpenPresetsModal() {
+  if (!window.MLSyncShare) { toast('프리셋 모듈을 불러오지 못했어요'); return; }
+  try { MLSyncShare.presets.openModal({ curInd: CH.ind, curCfg: chartIndCfg(), onApply: mlApplyPreset, baseUrl: location.origin + '/' }); }
+  catch (_) { toast('프리셋을 열지 못했어요'); }
+}
+
+/* v4.12.93 · 🌡️ 증시 체온계 4칸 — 홈이 그려진 뒤 동적 로드(홈 콜드 LCP 0ms) */
+let marketFundsPromise = null;
+function ensureMarketFunds() {
+  if (window.MLMarketFunds) return Promise.resolve(true);
+  if (marketFundsPromise) return marketFundsPromise;
+  marketFundsPromise = new Promise((resolve) => {
+    const sc = document.createElement('script');
+    sc.src = 'ml_market_funds.js?v=4.12.93';
+    sc.async = true;
+    sc.onload = () => resolve(!!window.MLMarketFunds);
+    sc.onerror = () => { try { sc.remove(); } catch (_) {} marketFundsPromise = null; resolve(false); };
+    document.head.appendChild(sc);
+  });
+  return marketFundsPromise;
+}
+function initMarketFunds() {
+  if (!document.getElementById('mlmfMount')) return;
+  ensureMarketFunds().then((ok) => {
+    if (!ok || !window.MLMarketFunds) return;
+    if (window.__mlmfCtrl) return;                       /* 이미 붙음 */
+    try { window.MLMarketFunds.configure({ proxyBase: CF_PROXY }); } catch (_) {}
+    try { window.__mlmfCtrl = window.MLMarketFunds.mount('#mlmfMount', {}); } catch (_) {}
+  }).catch(() => {});
+}
+
+/* v4.12.93 · 🇰🇷 차트 국내 전용 3대장 [수급][신용][공매도] — 차트 시트를 열 때만 동적 로드 */
+let krFlowCreditPromise = null;
+function ensureKrFlowCredit() {
+  if (window.MLKrFlowCredit) return Promise.resolve(true);
+  if (krFlowCreditPromise) return krFlowCreditPromise;
+  krFlowCreditPromise = new Promise((resolve) => {
+    const sc = document.createElement('script');
+    sc.src = 'ml_kr_flow_credit.js?v=4.12.93';
+    sc.async = true;
+    sc.onload = () => resolve(!!window.MLKrFlowCredit);
+    sc.onerror = () => { try { sc.remove(); } catch (_) {} krFlowCreditPromise = null; resolve(false); };
+    document.head.appendChild(sc);
+  });
+  return krFlowCreditPromise;
+}
+/* 차트 아이템/일봉 범위가 바뀔 때마다 호출 — 모듈이 국내·일봉 여부를 스스로 판단해 숨김 안내 1줄까지 그린다 */
+function syncKrFlowCredit(it, range) {
+  const mountEl = document.getElementById('krFlowCredit');
+  if (!sheetOpen || !it || (it.src !== 'nstk' && it.src !== 'nidx') || !mountEl) {
+    if (window.__mlfcCtrl && window.__mlfcCtrl.state) { try { window.__mlfcCtrl.setItem(null, range); } catch (_) {} }
+    return;
+  }
+  ensureKrFlowCredit().then((ok) => {
+    if (!ok || !window.MLKrFlowCredit) return;
+    if (!window.__mlfcCtrl) {
+      try { window.MLKrFlowCredit.configure({ proxyBase: CF_PROXY }); } catch (_) {}
+      try { window.__mlfcCtrl = window.MLKrFlowCredit.mount('#krFlowCredit', { item: it, tf: range }); } catch (_) {}
+    } else if (window.__mlfcCtrl.state.el && !document.body.contains(window.__mlfcCtrl.state.el)) {
+      try { window.__mlfcCtrl = window.MLKrFlowCredit.mount('#krFlowCredit', { item: it, tf: range }); } catch (_) {}   /* 시트 innerHTML 재생성 후 재부착 */
+    } else {
+      try { window.__mlfcCtrl.setItem(it, range); } catch (_) {}
+    }
+  }).catch(() => {});
+}
+
+/* v4.12.93 · 🧭 옴니 검색 예약 메뉴 2개 — 새로 붙은 신용융자 잔고 · QR 기기 연결 */
+function mlRegisterOmniMenus() {
+  try {
+    if (!window.MLOmniSearch || typeof MLOmniSearch.registerMenu !== 'function') return;
+    MLOmniSearch.registerMenu([
+      { id: 'credit', icon: '💳', cat: 'tool', label: '신용융자 잔고', desc: '차트 · 국내주식 일봉 보조지표',
+        alias: ['신용융자', '빚투', '융자', '신용잔고', '융자잔고', 'credit'], action: { t: 'chart', act: 'ind' } },
+      { id: 'syncqr', icon: '📲', cat: 'setting', label: 'QR 기기 연결(동기화)', desc: '로그인 없이 다른 기기와 설정·관심종목 동기화',
+        alias: ['동기화', '기기연결', '기기 동기화', 'QR', '큐알', '싱크', 'sync'], action: { t: 'call', path: 'MLSyncShare.sync.openModal' } }
+    ]);
+  } catch (_) {}
+}
+
 function init() {
   perfMark('init-start');
   trackVisit();
@@ -30285,6 +31731,10 @@ function init() {
     setTimeout(() => loadCalendar(), 900);   // v4.5.0 · 증시 캘린더(도구 탭 요약에도 쓰인다)
     setTimeout(() => loadInvCal(), 1600);    // v4.7.0 · 인베스팅 실시간 실제 값(30초 캐시)
   }
+  /* v4.12.93 · ☁️ 기기 연결 동기화 부트 (MLSyncShare 는 defer 스크립트라 이 시점에 이미 준비됨) */
+  try { mlSyncBoot(); } catch (e) { console.warn('mlSyncBoot', e); }
+  /* v4.12.93 · 🌡️ 증시 체온계 4칸 — 홈 첫 페인트 뒤에 동적 로드(홈 콜드 LCP 0ms) */
+  setTimeout(() => { try { initMarketFunds(); } catch (_) {} }, 350);
 }
 
 document.addEventListener('DOMContentLoaded', init);
