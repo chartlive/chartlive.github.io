@@ -12,8 +12,18 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 const KIS_BASE = 'https://openapi.koreainvestment.com:9443';
 
 /* ══ v1.10.28 · 버전 단일 원본 — /health · /ai/chat 응답이 이 상수만 읽는다(낡은 버전 표기 재발 차단) ══ */
-const WORKER_VERSION = '1.10.28';
-const SITE_VERSION = '4.12.89';
+const WORKER_VERSION = '1.10.29';
+const SITE_VERSION = '4.12.90';
+/* v1.10.29 · v4.12.90 — 소스 중앙 킬스위치(SOURCE_FLAGS). 경고가 들어오면 문제 소스만 false 로 바꿔 5분 만에 끈다.
+   · kis·kiwoom = 국내 증권사(국내 시세) · hl = Hyperliquid(xyz 42 + core 60) · upbit = 업비트 공식 WS/REST
+   · cnbc = 커버 못한 지수·선물·금리·미국주 전일 종가 · fxRef = Frankfurter 일일 기준환율(참고)
+   · ostium·investing·okx = v4.12.90 에서 제거(약관 재배포 금지 · 스크레이핑) → 폴백도 기본 OFF
+   · news_img·news_excerpt = 기사 사진·본문 발췌(저작권 안전선 2022가합558462) → 기본 OFF, 제목+언론사+시각+원문 링크만 */
+const SOURCE_FLAGS = Object.freeze({
+  kis: true, kiwoom: true, hl: true, upbit: true, cnbc: true, fxRef: true,
+  ostium: false, investing: false, okx: false,
+  news_img: false, news_excerpt: false,
+});
 /* ── 오리진 잠금 : 우리 사이트에서만 브라우저 API 를 부를 수 있다 ──
    허용 = 구 도메인(301 호환 · ALLOWED_ORIGINS) · dannyyoon7.github.io(깃허브 리다이렉트) · marketlive.kr / www.marketlive.kr(사용자 도메인 · https 전용) · 로컬 테스트(localhost / 127.0.0.1)
    ※ 2026-12-20 GitHub Pages HTTPS 인증서 발급 + Enforce HTTPS 활성화 완료 → 임시 응급 허용(http://marketlive.kr · http://www.marketlive.kr) 제거(v1.9.15).
@@ -2549,6 +2559,19 @@ async function krOvKucoin() {
   return m;
 }
 /* v4.12.81 · P1-3 — 네이버 원/달러(하나은행 고시) 실시간 — 주말에도 갱신된다(CNBC KRW= 는 주말에 금요일 값 고정) */
+/* v4.12.90 · Frankfurter v2 일일 기준환율 — [{date, base:'USD', quote:'KRW', rate}] → { ok, date, rates:{KRW,...}, src } */
+async function fxRefFrankfurter() {
+  const quotes = 'KRW,EUR,JPY,GBP,CNY,CHF,AUD,CAD';
+  const r = await fetch('https://api.frankfurter.dev/v2/rates?base=USD&quotes=' + quotes, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(8000) });
+  if (!r.ok) throw new Error('frankfurter HTTP ' + r.status);
+  const arr = await r.json();
+  if (!Array.isArray(arr) || !arr.length) throw new Error('frankfurter 형식 오류');
+  const rates = {}; let date = '';
+  for (const x of arr) { if (!x || !x.quote || !(num(x.rate) > 0)) continue; rates[String(x.quote)] = num(x.rate); if (!date && x.date) date = String(x.date); }
+  if (!(rates.KRW > 0)) throw new Error('frankfurter KRW 없음');
+  return { ok: true, date, base: 'USD', rates, src: 'Frankfurter(ECB·중앙은행 블렌딩)', note: '일일 기준환율 · Exchange rates: Frankfurter (frankfurter.dev)', ts: Date.now() };
+}
+
 async function naverUsdkrw() {
   const j = await krOvFetchJSON('https://m.stock.naver.com/front-api/marketIndex/productDetail?category=exchange&reutersCode=FX_USDKRW', 8000);
   const r = j && j.result;
@@ -11312,9 +11335,9 @@ async function handleFetch(request, env, ctx, origin, acao) {
         /* v1.10.28 · 공개 /health 에서 운영 정보(keyHint·gemini 키 개수·plazaAdmin 여부) 제거 — 상태 확인에 필요한 필드만 */
         return jbody({ ok: true, service: 'chartlive-proxy', v: WORKER_VERSION, site: SITE_VERSION, keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           kv: !!env.KIS_KV, d1: !!env.DB, d1kv: true, ai: !!env.AI, aiModel: AI_OK_MODEL || '', aiPromptVer: AI_PROMPT_VER,
-          feats: ['hangang', 'lotto', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'ranking/us', 'sectors/kr', 'sectors/us', 'sectors/stocks', 'heatmap/kr', 'heatmap/us', 'heatmap/quotes', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'translate', 'ai/chat', 'ai/search', 'weather/kr', 'share', 'report/daily', 'report/live', 'report/list', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'investing/calendar', 'investing/futures', 'investing/candles', 'kis/trend/market', 'kis/trend/stock', 'nxt/market', 'turnover/daily', 'krx/close', 'short/root', 'short/top', 'short/stock', 'supply/top', 'themes/kr', 'themes/kr/{no}', 'company/kr/{code}', 'company/us/{ticker}', 'paper/rank', 'lotto/log', 'lotto/hits', 'fedwatch', 'fx/usdkrw'],
+          feats: ['hangang', 'lotto', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'ranking/us', 'sectors/kr', 'sectors/us', 'sectors/stocks', 'heatmap/kr', 'heatmap/us', 'heatmap/quotes', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'translate', 'ai/chat', 'ai/search', 'weather/kr', 'share', 'report/daily', 'report/live', 'report/list', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'investing/calendar', 'investing/futures', 'investing/candles', 'kis/trend/market', 'kis/trend/stock', 'nxt/market', 'turnover/daily', 'krx/close', 'short/root', 'short/top', 'short/stock', 'supply/top', 'themes/kr', 'themes/kr/{no}', 'company/kr/{code}', 'company/us/{ticker}', 'paper/rank', 'lotto/log', 'lotto/hits', 'fedwatch', 'fx/usdkrw', 'fx/ref', 'source-flags'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
-          night: nightNow(), t: new Date().toISOString() });
+          flags: SOURCE_FLAGS, night: nightNow(), t: new Date().toISOString() });
       }
 
       if (p === '/fedwatch') {
@@ -11332,6 +11355,19 @@ async function handleFetch(request, env, ctx, origin, acao) {
         if (!d) d = { ok: false, error: '연준 금리 확률 데이터를 불러오지 못했어요', ts: Date.now() };
         if (d && d.ok) { try { await edgePutJson('fedwatch_v2_last', d, 86400); } catch (_) {} }
         return jbody(d, 200, { 'cache-control': 'public, max-age=' + (d.ok ? 300 : 60) });
+      }
+
+      /* v4.12.90 · /fx/ref — Frankfurter v2 일일 기준환율(참고·교차검증). 상업 이용 무료 · 출처: Exchange rates: Frankfurter (frankfurter.dev)
+         Edge Cache 6시간 · 실시간 아님(각 중앙은행 하루 1회~수회 고시 블렌딩). */
+      if (p === '/fx/ref') {
+        if (!SOURCE_FLAGS.fxRef) return jbody({ ok: false, disabled: true, ts: Date.now() }, 200, { 'cache-control': 'public, max-age=60' });
+        let d = null;
+        try { d = await edgeGetJson('fx_ref_frankfurter_v1', 6 * 3600 * 1000); } catch (_) { d = null; }
+        if (!d || !d.ok) {
+          try { d = await fxRefFrankfurter(); if (d && d.ok) { try { await edgePutJson('fx_ref_frankfurter_v1', d, 6 * 3600); } catch (_) {} } } catch (_) { d = null; }
+        }
+        if (!d || !d.ok) d = { ok: false, error: 'fx ref unavailable', ts: Date.now() };
+        return jbody(d, 200, { 'cache-control': 'public, max-age=' + (d.ok ? 21600 : 300) });
       }
 
       /* v4.12.81 · P1-3 — 원/달러 주말·휴장 실시간(네이버 하나은행 고시). 앱이 CNBC KRW= 가 멈춘(UNCH/지연) 때만 호출 */
@@ -11588,18 +11624,21 @@ async function handleFetch(request, env, ctx, origin, acao) {
 
       /* 인베스팅닷컴 기준 지수 선물 4종 : /investing/futures */
       if (p === '/investing/futures') {
+        if (!SOURCE_FLAGS.investing) return jbody({ ok: false, disabled: true, reason: 'investing scraping removed (v4.12.90) — HL hlq / CNBC 사용', ts: Date.now() }, 200, { 'cache-control': 'public, max-age=300' });
         const d = await investingFutures();
         return jbody(d, 200, { 'cache-control': 'public, max-age=' + (d.ok ? 6 : 2) });
       }
 
       /* v1.9.21 · 인베스팅닷컴 지수 선물 차트 OHLC : /investing/candles?id=nqf&tf=pt15m&limit=500 */
       if (p === '/investing/candles') {
+        if (!SOURCE_FLAGS.investing) return jbody({ ok: false, disabled: true, reason: 'investing scraping removed (v4.12.90) — HL candleSnapshot 사용', ts: Date.now() }, 200, { 'cache-control': 'public, max-age=300' });
         const d = await investingCandles(url.searchParams.get('id') || '', (url.searchParams.get('tf') || 'p1d').toLowerCase(), url.searchParams.get('limit'));
         return jbody(d, 200, { 'cache-control': 'public, max-age=' + (d.ok ? 5 : 2) });
       }
 
       /* 인베스팅닷컴 실시간 경제 캘린더 : /investing/calendar (30초 캐시) */
       if (p === '/investing/calendar') {
+        if (!SOURCE_FLAGS.investing) return jbody({ ok: false, disabled: true, events: [], reason: 'investing calendar removed (v4.12.90)', ts: Date.now() }, 200, { 'cache-control': 'public, max-age=300' });
         const d = await investingCalendar();
         return jbody(d, 200, { 'cache-control': 'public, max-age=' + (d.ok ? 30 : 5) });
       }

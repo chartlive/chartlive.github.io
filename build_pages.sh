@@ -67,6 +67,7 @@ done
 PUB_DIRS=(
   assets
   data
+  data-sources
   en
   ja
   zh
@@ -118,7 +119,7 @@ if find "$OUT" -maxdepth 1 -name 'v412*-report.json' | grep -q .; then
   exit 1
 fi
 
-# v4.12.89b · 내부 스크립트·문서(.py · _worker.js · .sql · .md) 유출 0건 — shortlink-pages/ 는 별도 Pages 프로젝트(s.marketlive.kr) 소스라 제외
+# v4.12.90 · 내부 스크립트·문서(.py · _worker.js · .sql · .md) 유출 0건 — shortlink-pages/ 는 별도 Pages 프로젝트(s.marketlive.kr) 소스라 제외
 if find "$OUT" \( -name '*.py' -o -name '_worker.js' -o -name '*.sql' -o -name '*.md' \) | grep -q .; then
   echo "[FAIL] Internal script/doc leaked into _dist:" >&2
   find "$OUT" \( -name '*.py' -o -name '_worker.js' -o -name '*.sql' -o -name '*.md' \) >&2

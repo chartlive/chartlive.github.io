@@ -13,7 +13,7 @@
 /liq        /  200
 /fedwatch   /  200
 
-# v4.12.89b · 끝 슬래시(/) 변형은 301 로 슬래시 없는 주소로 정규화한다.
+# v4.12.90 · 끝 슬래시(/) 변형은 301 로 슬래시 없는 주소로 정규화한다.
 #   (/supply/ 에 200 rewrite 로 index.html 을 주면 상대 경로 styles.css·app.js·sw.js 가 /supply/styles.css 로 풀려 깨진다)
 /supply/    /supply    301
 /market/    /market    301
@@ -24,7 +24,7 @@
 /liq/       /liq       301
 /fedwatch/  /fedwatch  301
 
-# v4.12.89b · CF Pages 는 .html 을 확장자 없는 주소로 308 자동 이동(pretty URL) 시킨다.
+# v4.12.90 · CF Pages 는 .html 을 확장자 없는 주소로 308 자동 이동(pretty URL) 시킨다.
 #   about.html·privacy.html 은 canonical·예전 색인 주소가 .html 그대로라 200 으로 그대로 서빙한다.
 /about.html   /about    200
 /privacy.html /privacy  200

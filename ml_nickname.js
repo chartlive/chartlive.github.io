@@ -693,6 +693,7 @@
     get: get,
     set: set,
     reset: reset,
+    randomNick: makeDefaultNick,   /* v4.12.90 · 드로어 프로필 카드 🎲 — 저장 없이 입력칸에만 랜덤 닉네임 채우기 */
     renderSettingsCard: renderSettingsCard,
     openModal: openModal,
     closeModal: closeModal,

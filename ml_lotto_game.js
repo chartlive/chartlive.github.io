@@ -377,6 +377,28 @@
     '.mll-hist{margin-top:11px;flex:0 0 auto;}',
     '.mll-hist-t{width:100%;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;gap:5px;font-size:12px;font-weight:800;color:#b9c4d8!important;background:rgba(255,255,255,.045)!important;border:1px solid rgba(255,255,255,.09)!important;}',
     '.mll-hist-t i{display:inline-grid;place-items:center;min-width:17px;height:17px;padding:0 5px;border-radius:999px;font-size:10px;font-weight:850;background:rgba(245,196,81,.18);color:#ffe7b0;}',
+    /* v4.12.90 · ⭐ 번호 보관 UI */
+    '.mll-star{margin-left:auto;flex:0 0 auto;height:26px;padding:0 8px;border-radius:999px;font-size:11px;font-weight:800;color:#ffe7b0!important;background:rgba(245,196,81,.14)!important;border:1px solid rgba(245,196,81,.34)!important;}',
+    '.mll-sv-list{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:8px;}',
+    '.mll-sv-item{border-radius:12px;padding:9px 10px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);}',
+    '.mll-sv-hd{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;}',
+    '.mll-sv-when{font-size:10.5px;font-weight:700;color:#8a97ab;}',
+    '.mll-sv-wait{font-size:11px;font-weight:800;color:#9dc0ff;background:rgba(79,140,255,.14);border:1px solid rgba(79,140,255,.34);border-radius:999px;padding:2px 8px;}',
+    '.mll-sv-win{font-size:11.5px;font-weight:850;color:#181003;background:linear-gradient(180deg,#f8e2a4,#e5c05b);border-radius:999px;padding:2px 9px;}',
+    '.mll-sv-lose{font-size:11px;font-weight:800;color:#8a97ab;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:2px 8px;}',
+    '.mll-sv-near{font-size:11px;font-weight:800;color:#e6c675;background:rgba(230,198,117,.12);border:1px solid rgba(230,198,117,.3);border-radius:999px;padding:2px 8px;}',
+    '.mll-sv-date{font-size:10px;font-weight:600;color:#7f8fab;}',
+    '.mll-sv-del{margin-left:auto;width:24px;height:24px;border-radius:50%;font-size:11px;color:#9aa7bb!important;background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.1)!important;}',
+    '.mll-sv-nums{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:2px 0 6px;}',
+    '.mll-sv-nums .mll-ball{width:22px;height:22px;font-size:10px;}',
+    '.mll-sv-game{display:flex;align-items:center;gap:6px;padding:3px 0;}',
+    '.mll-sv-lb{flex:0 0 auto;font-size:10.5px;font-weight:700;color:#a9b8d0;min-width:38px;}',
+    '.mll-sv-game .mll-balls{flex:1 1 auto;display:flex;gap:3px;flex-wrap:wrap;}',
+    '.mll-sv-rank{flex:0 0 auto;font-size:10.5px;font-weight:850;border-radius:999px;padding:1px 7px;}',
+    '.mll-sv-rank.none{color:#8a97ab;background:rgba(255,255,255,.05);}',
+    '.mll-sv-rank.r1,.mll-sv-rank.r2,.mll-sv-rank.r3{color:#181003;background:linear-gradient(180deg,#f8e2a4,#e5c05b);}',
+    '.mll-sv-rank.r4,.mll-sv-rank.r5{color:#ffe7b0;background:rgba(245,196,81,.16);}',
+    '.mll-ball.wn{box-shadow:inset -2px -3px 4px rgba(0,0,0,.28),inset 1px 1px 2px rgba(255,255,255,.35),0 0 0 1.5px #e6c675;}',
     '.mll-hist-list{margin-top:6px;display:flex;flex-direction:column;gap:5px;}',
     '.mll-hist-item{display:flex;align-items:center;gap:7px;width:100%;text-align:left;padding:8px 10px;border-radius:11px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);min-width:0;}',
     '.mll-hist-item:active{transform:scale(.99);}',
@@ -638,6 +660,7 @@
       +       '<div class="mll-res-hd"><b id="mllResTitle">이번 회차 결과</b><span id="mllResSub"></span><button type="button" class="mll-res-clr" id="mllResClear" aria-label="이번 회차 결과 초기화">↺ 초기화</button></div>'
       +       '<ul class="mll-games" id="mllGames"></ul>'
       +       '<div class="mll-res-acts">'
+      +         '<button type="button" class="mll-btn ghost" id="mllSaveAll">⭐ 전체 보관</button>'
       +         '<button type="button" class="mll-btn ghost" id="mllCopy">📋 번호 복사</button>'
       +         '<button type="button" class="mll-btn ghost" id="mllShareOpen">🖼 공유 카드</button>'
       +         '<button type="button" class="mll-btn ghost" id="mllRedraw">🔄 다시 뽑기</button>'
@@ -646,6 +669,10 @@
       +     '<div class="mll-hist" id="mllHist">'
       +       '<button type="button" class="mll-hist-t" id="mllHistToggle" aria-expanded="false">🕘 최근 기록 <i id="mllHistCnt">0</i> <span id="mllHistArrow">▾</span></button>'
       +       '<ul class="mll-hist-list" id="mllHistList" hidden></ul>'
+      +     '</div>'
+      +     '<div class="mll-hist" id="mllSaved">'
+      +       '<button type="button" class="mll-hist-t" id="mllSavedToggle" aria-expanded="false">⭐ 번호 보관함 <i id="mllSavedCnt">0</i> <span id="mllSavedArrow">▾</span></button>'
+      +       '<ul class="mll-sv-list" id="mllSavedList" hidden></ul>'
       +     '</div>'
       +   '</div>'
       +   '<div class="mll-view" id="mllViewLook" hidden>'
@@ -727,6 +754,8 @@
       copy: $('#mllCopy', m), shareOpen: $('#mllShareOpen', m), redraw: $('#mllRedraw', m),
       hist: $('#mllHist', m), histToggle: $('#mllHistToggle', m), histCnt: $('#mllHistCnt', m),
       histArrow: $('#mllHistArrow', m), histList: $('#mllHistList', m),
+      saveAll: $('#mllSaveAll', m), savedToggle: $('#mllSavedToggle', m), savedCnt: $('#mllSavedCnt', m),
+      savedArrow: $('#mllSavedArrow', m), savedList: $('#mllSavedList', m),
       mix: $('#mllMix', m), auraBtn: $('#mllAuraBtn', m), draw: $('#mllDraw', m),
       lookRound: $('#mllLookRound', m), lookGo: $('#mllLookGo', m), lookLatest: $('#mllLookLatest', m), lookQr: $('#mllLookQr', m), lookBody: $('#mllLookBody', m),
       numSheet: $('#mllNumSheet', m), numClose: $('#mllNumClose', m),
@@ -879,6 +908,7 @@
     syncOptionsUI();
     syncDrawBtn();
     renderHistory();
+    try { savedRender(); } catch (_) {}
   }
 
   /* ── 결과 DOM ──────────────────────────────────────────────────── */
@@ -886,14 +916,15 @@
     if (!els.games) return;
     var n = doneCount == null ? sets.length : doneCount;
     var html = '';
-    for (var i = 0; i < n; i++) html += gameRowHTML(sets[i]);
+    for (var i = 0; i < n; i++) html += gameRowHTML(sets[i], i);
     els.games.innerHTML = html;
     els.res.hidden = !n;
   }
-  function gameRowHTML(g) {
+  function gameRowHTML(g, idx) {
     return '<li class="mll-game">'
       + '<span class="mll-game-lb">' + esc(g.label) + '</span>'
       + '<div class="mll-balls">' + gameBallsHTML(g) + '</div>'
+      + '<button type="button" class="mll-star" data-mll-saveone="' + (idx == null ? 0 : idx) + '" aria-label="이 게임 번호 보관하기" title="⭐ 번호 보관하기">⭐ 보관</button>'
       + '</li>';
   }
   function showResult(sets, ts, animate) {
@@ -927,6 +958,105 @@
     sndTick();
     toast('↺ 이번 회차 결과를 비웠어요');
     lunaSay('이번 회차 결과를 비웠어요. 새로 뽑아 볼까요?', 2600);
+  }
+
+  /* ═══ v4.12.90 · ⭐ 번호 보관하기 + 추첨 발표 후 자동 당첨 판정 ═══
+     · 저장: localStorage ml.lotto.saved.v1 (기기 안에만 · 서버 전송 0)
+     · [{ id, savedAt, targetRound, games:[{label, numbers:[6], bonus}] }]
+     · 추첨 발표 후 GET /lotto?round=N 당첨번호와 자동 대조 → 1~5등 배지 · 일치 공은 골드 테두리(.hit) */
+  var SAVED_KEY = 'ml.lotto.saved.v1';
+  var SAVED_CHK = {};
+  var savedOpen = false, savedBusy = false;
+  function savedList() { try { var a = JSON.parse(localStorage.getItem(SAVED_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (_) { return []; } }
+  function savedWrite(list) { try { localStorage.setItem(SAVED_KEY, JSON.stringify(list.slice(0, 30))); } catch (_) {} }
+  function savedLatestRound() { try { var h = hitCache(); if (h && h.latest && h.latest.round) return Number(h.latest.round) || 0; } catch (_) {} return 0; }
+  function savedDefaultRound() {
+    var lr = savedLatestRound();
+    if (lr) return lr + 1;
+    var base = Date.UTC(2026, 11, 26, 11, 35, 0);   /* 1256회 추첨 = 2026-12-26 20:35 KST */
+    var d = Math.floor((Date.now() - base) / (7 * 86400000));
+    return 1256 + Math.max(0, d) + 1;
+  }
+  function savedJudge(nums, chk) {
+    if (!chk || !chk.numbers) return null;
+    var hit = [], bonusHit = false;
+    (nums || []).forEach(function (n) { if (chk.numbers.indexOf(n) >= 0) hit.push(n); else if (n === chk.bonus) bonusHit = true; });
+    var c = hit.length, rank = 0;
+    if (c === 6) rank = 1; else if (c === 5 && bonusHit) rank = 2; else if (c === 5) rank = 3; else if (c === 4) rank = 4; else if (c === 3) rank = 5;
+    return { rank: rank, hits: hit, c: c, bonusHit: bonusHit };
+  }
+  function savedSummary(it, chk) {
+    var best = 0, anyBonus = false;
+    (it.games || []).forEach(function (g) { var j = savedJudge(g.numbers, chk); if (j) { if (j.rank && (!best || j.rank < best)) best = j.rank; if (j.bonusHit) anyBonus = true; } });
+    return { best: best, bonusMatch: anyBonus };
+  }
+  function savedRender() {
+    if (!els.savedList) return;
+    var list = savedList();
+    if (els.savedCnt) els.savedCnt.textContent = String(list.length);
+    if (!savedOpen) { els.savedList.hidden = true; if (els.savedArrow) els.savedArrow.textContent = '▾'; els.savedToggle.setAttribute('aria-expanded', 'false'); return; }
+    if (els.savedArrow) els.savedArrow.textContent = '▴';
+    els.savedToggle.setAttribute('aria-expanded', 'true');
+    els.savedList.hidden = false;
+    if (!list.length) {
+      els.savedList.innerHTML = '<li class="mll-hist-empty">아직 보관한 번호가 없어요.<br>결과에서 ⭐ 보관을 누르면 추첨 후 당첨 여부를 자동으로 맞춰드려요.</li>';
+      return;
+    }
+    var lr = savedLatestRound(), html = '';
+    list.forEach(function (it, idx) {
+      var chk = it.targetRound ? SAVED_CHK[it.targetRound] : null;
+      var badge = '';
+      if (!chk) {
+        var dd = (lr && it.targetRound) ? Math.max(0, it.targetRound - lr) : 0;
+        badge = '<span class="mll-sv-wait">' + (it.targetRound ? ('제 ' + it.targetRound + '회 · ' + (dd > 0 ? 'D-' + dd : '추첨 대기')) : '추첨 대기') + '</span>';
+      } else {
+        var sm = savedSummary(it, chk);
+        badge = sm.best ? ('<span class="mll-sv-win">🎉 ' + sm.best + '등 당첨</span>') : (sm.bonusMatch ? '<span class="mll-sv-near">보너스 번호 일치 · 낙첨</span>' : '<span class="mll-sv-lose">아쉽지만 낙첨</span>');
+        if (chk.date) badge += '<span class="mll-sv-date">' + esc(String(chk.date).slice(0, 10)) + ' 발표</span>';
+      }
+      html += '<li class="mll-sv-item"><div class="mll-sv-hd"><span class="mll-sv-when">' + esc(kstShort(it.savedAt || Date.now())) + ' 보관</span>' + badge
+        + '<button type="button" class="mll-sv-del" data-mll-svdel="' + idx + '" aria-label="보관 삭제">✕</button></div>';
+      if (chk) html += '<div class="mll-sv-nums">' + chk.numbers.map(function (n) { return ballHTML(n, 'wn'); }).join('') + (chk.bonus ? '<span class="mll-plus">+</span>' + ballHTML(chk.bonus, 'bn wn') : '') + '</div>';
+      (it.games || []).forEach(function (g, gi) {
+        var j = chk ? savedJudge(g.numbers, chk) : null;
+        var rk = j ? (j.rank ? '<span class="mll-sv-rank r' + j.rank + '">' + j.rank + '등</span>' : '<span class="mll-sv-rank none">낙첨</span>') : '';
+        html += '<div class="mll-sv-game"><span class="mll-sv-lb">' + esc(g.label || ((gi + 1) + '게임')) + '</span><div class="mll-balls">' + gameBallsHTML(g, j ? j.hits : null) + '</div>' + rk + '</div>';
+      });
+      html += '</li>';
+    });
+    els.savedList.innerHTML = html;
+  }
+  async function savedCheckAll() {
+    if (savedBusy) return;
+    var list = savedList(); if (!list.length) return;
+    var need = {}; list.forEach(function (it) { if (it.targetRound && !SAVED_CHK[it.targetRound]) need[it.targetRound] = 1; });
+    var rounds = Object.keys(need); if (!rounds.length) return;
+    savedBusy = true;
+    try {
+      var lr = savedLatestRound();
+      for (var i = 0; i < rounds.length; i++) {
+        var rr = Number(rounds[i]);
+        if (lr && rr > lr) continue;                    /* 아직 추첨 전 회차 — 대기 */
+        var res = await fetchJson(lottoApiBase() + '?round=' + rr, 6500);
+        var norm = res.ok ? normalizeRound(res.data) : null;
+        if (norm && norm.numbers) SAVED_CHK[rr] = { numbers: norm.numbers, bonus: norm.bonus, date: norm.date || '' };
+      }
+    } catch (_) {}
+    savedBusy = false;
+    savedRender();
+  }
+  function saveGamesToVault(sets, which) {
+    if (!sets || !sets.length) return;
+    var list = savedList();
+    var round = savedDefaultRound();
+    var games = sets.map(function (g) { return { label: g.label, numbers: g.numbers.slice(), bonus: g.bonus || null }; });
+    if (which != null) games = games[which] ? [games[which]] : games;
+    list.unshift({ id: 'sv' + Date.now() + Math.floor(Math.random() * 1000), savedAt: Date.now(), targetRound: round, games: games });
+    savedWrite(list);
+    savedOpen = true;
+    savedRender();
+    try { toast('⭐ ' + games.length + '게임을 보관했어요 · 제 ' + round + '회 추첨 후 자동으로 맞춰드려요'); } catch (_) {}
+    try { savedCheckAll(); } catch (_) {}
   }
 
   /* ── 최근 기록 ─────────────────────────────────────────────────── */
@@ -5062,6 +5192,23 @@
     els.shareOpen.addEventListener('click', openSharePanel);
     els.redraw.addEventListener('click', function () { if (!ui.busy) startDraw(); });
     els.histToggle.addEventListener('click', function () { histOpen = !histOpen; renderHistory(); sndTick(); });
+    /* v4.12.90 · ⭐ 번호 보관함 — localStorage ml.lotto.saved.v1 · 추첨 발표 후 자동 당첨 판정 */
+    if (els.saveAll) els.saveAll.addEventListener('click', function () { try { saveGamesToVault(ui.sets || state.recent[0] && state.recent[0].games, null); } catch (_) {} sndTick(); });
+    if (els.savedToggle) els.savedToggle.addEventListener('click', function () { savedOpen = !savedOpen; savedRender(); if (savedOpen) { try { savedCheckAll(); } catch (_) {} } sndTick(); });
+    if (els.games) els.games.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('[data-mll-saveone]') : null;
+      if (!b) return;
+      var i = Number(b.getAttribute('data-mll-saveone'));
+      if (ui.sets && ui.sets[i]) { saveGamesToVault(ui.sets, i); sndTick(); }
+    });
+    if (els.savedList) els.savedList.addEventListener('click', function (e) {
+      var d = e.target && e.target.closest ? e.target.closest('[data-mll-svdel]') : null;
+      if (!d) return;
+      var idx = Number(d.getAttribute('data-mll-svdel'));
+      var list = savedList(); if (!list[idx]) return;
+      list.splice(idx, 1); savedWrite(list); savedRender();
+      try { toast('보관한 번호를 삭제했어요'); } catch (_) {}
+    });
     els.histList.addEventListener('click', function (e) {
       var b = e.target && e.target.closest ? e.target.closest('[data-mll-hist]') : null;
       if (!b) return;

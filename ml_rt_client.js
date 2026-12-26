@@ -15,20 +15,20 @@
   'use strict';
   if (typeof window === 'undefined') return;
 
-  var VERSION = '1.2.1';
+  var VERSION = '1.3.0';   /* v4.12.90 · hlq(xyz 42)·hlc(core 60) 추가 · inv·fx_live(Ostium) 구독 해제 */
   var BASE = 'https://rt.marketlive.kr';
   /* coin 채널은 v4.12.67 부터 선택 채널(OPT_CH) — ?codes=coin:BTC,ETH,… 필터로 화면 종목만 받는다(≤64 · 2초 delta).
      필터 없이 308종목 전체를 받으면 델타가 수십 KB라 위험 — app.js 가 항상 coin: 필터를 붙인다. */
-  var CH_BASE = ['futures', 'inv', 'kr_stk', 'kr_idx', 'heat_kr', 'heat_us', 'us'];
+  var CH_BASE = ['futures', 'kr_stk', 'kr_idx', 'heat_kr', 'heat_us', 'us'];   /* v4.12.90 · inv(인베스팅) 제거 */
   /* v1.2.0 · Relay v2.1/v2.2 선택 채널 — /snapshot 으로 존재하는 것만 구독한다(구 릴레이면 무시).
      fx_live(Ostium 1Hz FX·금·은) · fx_krw(CNBC 경량 17심볼 2초) · kw_us(키움 나스닥 토탈뷰 미장 체결) · uslive(HL 1.05초) · coin(업비트 2초 필터) */
-  var OPT_CH = ['uslive', 'fx_live', 'fx_krw', 'kw_us', 'coin'];
+  var OPT_CH = ['uslive', 'hlq', 'hlc', 'fx_krw', 'kw_us', 'coin'];   /* v4.12.90 · hlq·hlc 추가 · fx_live(Ostium) 제거 */
   var CH = CH_BASE.slice();
   var v2Probed = false, v2Probing = false, v2HasLive = false, v2ProbeAt = 0, v2Have = {}, v2Waiters = [];
   var v2Skip = {}, v2SkipAt = 0;   /* v4.12.66b · 구 Relay(v2.1)가 모르는 옵션 채널(400) — 지원 확인 전까지 프로브에서 빼고 5분에 한 번 재확인 */
   var codesQs = '';                                       /* v1.2.0 · 연결별 종목 필터(?codes=…) — 서버 미지원이면 무시된다 */
   /* 채널별 '살아 있는 데이터' 기준(ms) — 이 시간 안에 이벤트가 왔을 때만 그 채널 CF 폴링을 생략한다. */
-  var STALE = { futures: 15000, inv: 20000, kr_stk: 30000, kr_idx: 30000, heat_kr: 30000, heat_us: 30000, us: 35000, uslive: 8000, fx_live: 8000, fx_krw: 6000, kw_us: 8000, coin: 15000 };
+  var STALE = { futures: 15000, inv: 20000, kr_stk: 30000, kr_idx: 30000, heat_kr: 30000, heat_us: 30000, us: 35000, uslive: 8000, hlq: 8000, hlc: 8000, fx_live: 8000, fx_krw: 6000, kw_us: 8000, coin: 15000 };
   var BACKOFF = [1000, 2000, 4000, 8000, 16000, 30000];   /* 1→2→4→8→16→30s */
   var SLOW_RETRY_MS = 60000;                              /* 6회 연속 실패 뒤엔 60초 간격으로만 */
   var HIDDEN_PAUSE_MS = 5000;                             /* 탭 숨김 5초 초과 → 연결 정리 */
@@ -37,7 +37,7 @@
      채널 이벤트가 오래 안 올 수 있다. 그래서 이벤트가 끊긴 채널은 /snapshot(릴레이 자체 HTTP · CF 0)으로
      그 채널이 서버에서 정상 폴링 중인지(ok:true · ageMs 작음) 확인한 뒤에만 CF 폴링 생략을 이어 간다.
      서버가 고장이면 ok:false · ageMs 급증 → 바로 CF 폴백. */
-  var CONFIRM_CH = ['futures', 'inv', 'kr_stk', 'kr_idx', 'us', 'fx_krw'];
+  var CONFIRM_CH = ['futures', 'kr_stk', 'kr_idx', 'us', 'fx_krw', 'hlq', 'hlc'];
   var CONFIRM_MS = 25000;
   var quiet = {};          /* ch -> { until, ageMs, pushSeq } */
   var confirmAt = 0, confirming = false;
