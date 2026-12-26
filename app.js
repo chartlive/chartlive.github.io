@@ -18003,7 +18003,7 @@ function sbOvBoardInner() {
       `<button type="button" class="ml-capbtn sb-hcap" data-sbcap="1" aria-label="캡처">${mlSvg('cam', '', 13)} 캡처</button></div>` +
     `<div class="sb-ovgrid">${tile('NAS100', '나스닥100')}${tile('005930', '삼성전자')}${tile('000660', 'SK하이닉스')}${tile('NVDA', '엔비디아')}${btc}${eth}</div>` +
     /* v4.12.72 · 소라 P1-4 — 원천(OKX·Gate 무기한) · 기준시각 · 선물 마감값과 차이 고지 */
-    `<p class="sb-ovnote">출처 Hyperliquid 24시간 무기한 선물 · <span data-ovnote-at>${escHtml(ovHomeAsofTxt())}</span> · 선물 마감값과 차이 있을 수 있음</p>` +
+    `<p class="sb-ovnote">출처 Hyperliquid 24시간 선물 · <span data-ovnote-at>${escHtml(ovHomeAsofTxt())}</span> · 선물 마감값과 차이 있을 수 있음</p>` +
     `<button type="button" class="sb-cta" data-sbmore="1">${cta}</button>`;
 }
 /* v4.12.69 · 24H 보드 CTA 문구 — 주말·휴일 / 장 마감 후·야간 / 장 시작 전 / 국장 장중에 따라 달라진다 */
