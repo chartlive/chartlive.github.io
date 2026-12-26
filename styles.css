@@ -335,14 +335,15 @@ main{
 .kimp.kimp-off b{ color:var(--tx-3); }
 /* 전광판 · 홈 글로벌 마켓 카드의 선물 세션 배지 */
 .tk-i .s, .qc .q-sess{
-  display:inline-flex; align-items:center; padding:0 4px; border-radius:4px; line-height:13px;
-  font-size:9px; font-weight:800; letter-spacing:.1px; white-space:nowrap;
+  /* v4.12.80 · 배지 토큰 = 관심종목 행 상태 배지(.r-meta .r-state)와 1:1 */
+  display:inline-flex; align-items:center; padding:0 5px; border-radius:5px; line-height:14px;
+  font-size:9.5px; font-weight:750; letter-spacing:.1px; white-space:nowrap;
   color:#f3d48b; background:rgba(240,185,11,.18);
 }
 .tk-i .s[hidden]{ display:none; }
 .tk-i .s.closed, .qc .q-sess.closed{ color:var(--tx-3); background:color-mix(in srgb, var(--tx-3) 15%, transparent); }
 .tk-i .s.open, .qc .q-sess.open{ color:var(--up); background:color-mix(in srgb, var(--up) 15%, transparent); }
-.qc .q-c .q-sess{ margin-left:auto; }
+.qc .q-c .q-sess{ margin-left:auto; flex:0 0 auto; }   /* v4.12.80 · 배지는 한 덩어리로만 줄바꿈 */
 :root[data-theme="light"] .tk-i .s, :root[data-theme="light"] .qc .q-sess{ color:#8a5a00; }
 .r-cm{ padding:1px 4px; border-radius:4px; font-size:9.5px; font-weight:700; line-height:1.15; color:var(--tx-2); background:color-mix(in srgb, var(--tx-3) 13%, transparent); white-space:nowrap; }
 .r-cm:empty{ display:none; }
@@ -748,6 +749,9 @@ main{
 }
 .chart-ind{ display:flex; gap:5px; padding:0 2px 6px; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
 .chart-ind::-webkit-scrollbar{ display:none; }
+.chart-ind.fade-r{ -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent 100%); mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent 100%); }
+.chart-ind.fade-l{ -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 26px,#000 100%); mask-image:linear-gradient(90deg,transparent 0,#000 26px,#000 100%); }
+.chart-ind.fade-l.fade-r{ -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 26px,#000 calc(100% - 26px),transparent 100%); mask-image:linear-gradient(90deg,transparent 0,#000 26px,#000 calc(100% - 26px),transparent 100%); }
 .chart-ind button{ flex:0 0 auto; white-space:nowrap; }
 .chart-ind button{
   height:24px; padding:0 9px; border-radius:999px; background:var(--card-2);
@@ -1630,19 +1634,23 @@ main{
 .qc:active{ background:var(--card-2); border-color:var(--line-2); }
 .qc .q-top{ display:flex; align-items:flex-start; gap:6px; }
 .qc .q-nm{
-  min-width:0; flex:1 1 auto; font-size:11.5px; font-weight:750; color:var(--tx-2);
-  letter-spacing:-.25px; line-height:1.25;
+  /* v4.12.80 · 종목/지표 이름 단일 토큰 = 관심종목 행(.r-name)과 1:1 */
+  min-width:0; flex:1 1 auto; font-size:13.8px; font-weight:650; color:var(--tx);
+  letter-spacing:-.35px; line-height:1.25;
   display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
 }
 .qc .q-sp{ flex:0 0 auto; width:44px; height:20px; opacity:.95; }
 .qc .q-sp svg{ width:100%; height:100%; }
 .qc .q-p{
-  display:block; margin-top:auto; padding-top:4px; font-size:16px; font-weight:800; letter-spacing:-.5px;
+  /* v4.12.80 · 현재가 토큰 = 관심종목 행(.px)과 1:1 */
+  display:block; margin-top:auto; padding-top:4px; font-size:14.5px; font-weight:750; letter-spacing:-.5px;
   font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
 }
 .qc .q-p em{ font-style:normal; font-size:.66em; font-weight:700; opacity:.55; margin-left:2px; }
-.qc .q-c{ display:flex; align-items:center; gap:5px; margin-top:2px; font-size:11px; font-weight:800; font-variant-numeric:tabular-nums; }
-.qc .q-c .pc{ padding:1px 4px; border-radius:5px; font-size:10px; background:color-mix(in srgb, currentColor 15%, transparent); }
+/* v4.12.80 · 등락줄 — ▲ 숫자 / +0.44% 는 절대 중간 줄바꿈 금지(각각 nowrap) · 배지는 필요할 때만 통째로 다음 줄 */
+.qc .q-c{ display:flex; flex-wrap:wrap; align-items:center; gap:2px 5px; margin-top:2px; font-size:10.2px; font-weight:700; letter-spacing:-.2px; font-variant-numeric:tabular-nums; }
+.qc .q-c > i{ font-style:normal; font-weight:700; white-space:nowrap; flex:0 0 auto; }
+.qc .q-c .pc{ padding:1px 4px; border-radius:5px; font-size:10px; font-weight:800; background:color-mix(in srgb, currentColor 15%, transparent); white-space:nowrap; flex:0 0 auto; }
 
 /* 📊 v4.7.1 · 홈 — 코스피·코스닥 투자자 매매동향 */
 .hm-h .hm-unit{ font-size:10px; font-weight:700; color:var(--tx-3); letter-spacing:-.2px; }
@@ -1737,7 +1745,8 @@ main{
 .hrow .h-main{ min-width:0; flex:1 1 auto; }
 .hrow .h-nm{
   display:block;   /* v4.12.5 · inline span 에는 overflow·ellipsis 가 안 먹어 NEW 배지 밑으로 글자가 흘러나옴 */
-  font-size:13px; font-weight:700; letter-spacing:-.3px;
+  /* v4.12.80 · 종목/지표 이름 단일 토큰 = 관심종목 행(.r-name)과 1:1 */
+  font-size:13.8px; font-weight:650; color:var(--tx); letter-spacing:-.35px;
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
 }
 .hrow .h-mt{ display:flex; align-items:center; gap:5px; margin-top:3px; font-size:10px; color:var(--tx-3); }
@@ -2093,7 +2102,7 @@ main{
 .row.etfrow .r-price{ padding-left:6px; }
 .row.etfrow .px{ font-size:15.5px; }
 .etf-cat{ padding:1px 4px; border-radius:4px; font-size:9px; font-weight:800; line-height:1.2; color:var(--tx-2); background:color-mix(in srgb, var(--tx-3) 13%, transparent); white-space:nowrap; }
-.etf-s{ display:flex; flex-wrap:wrap; gap:2px 8px; margin-top:3px; font-size:10px; font-weight:600; color:var(--tx-3); letter-spacing:-.1px; }
+.etf-s{ display:flex; flex-direction:column; flex-wrap:nowrap; gap:1px; margin-top:3px; font-size:10px; font-weight:600; color:var(--tx-3); letter-spacing:-.1px; }   /* v4.12.80 · 주식 행 메타 1줄/2줄 혼재 제거 — 항상 2줄 */
 .etf-s b{ font-weight:800; color:var(--tx-2); font-variant-numeric:tabular-nums; }
 .etf-s b.up{ color:var(--up); }
 .etf-s b.down{ color:var(--down); }
@@ -2342,12 +2351,9 @@ main{
   #hMktSec .qgrid{ grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; align-content:stretch; }
   #hMktSec .qc{ padding:13px 14px 12px; border-radius:14px; }
   #hMktSec .qc:hover{ background:var(--card-2); border-color:var(--line-2); }
-  #hMktSec .qc .q-nm{ font-size:12.5px; }
-  #hMktSec .qc .q-p{ font-size:clamp(15px, 1.35vw, 19px); }
-  #hMktSec .qc .q-c{ font-size:12px; }
+  #hMktSec .qc .q-nm{ font-size:15px; }   /* v4.12.80 · PC 관심종목 행(#list > .row .r-name 15px)과 1:1 */
+  #hMktSec .qc .q-p{ font-size:16.5px; }   /* v4.12.80 · PC 관심종목 행(.px 16.5px)과 1:1 */
   #hMktSec .qc .q-sp{ width:56px; height:24px; }
-  #hMktSec .hm-h b, #hSentSec .hm-h b, #hTrendSec .hm-h b,
-  #hWatchSec .hm-h b, #hCalSec .hm-h b, #hNewsSec .hm-h b{ font-size:14.5px; }
   #hSentSec .sg.hm-sg{ gap:10px; }
   #hSentSec .sg-item{ padding:12px 14px 10px; }
   #hTrendSec .trcard{ gap:10px; }
@@ -3168,7 +3174,7 @@ main{
 
 /* ══════ v4.11.7 · 📱 홈 카드 제목 한 줄 고정 — '실시간 투자자 매매동향' 390px에서 줄바꿈/외톨이 글자 수정 ══════ */
 #hTrendSec .hm-h{ gap:6px; flex-wrap:nowrap; min-width:0; }
-#hTrendSec .hm-h b{ white-space:nowrap; flex:0 0 auto; letter-spacing:-.45px; }
+#hTrendSec .hm-h b{ white-space:nowrap; flex:0 0 auto; }
 #hTrendSec .hm-h .hm-unit{ flex:0 0 auto; white-space:nowrap; }
 #hTrendSec .hm-h .hm-date{ flex:0 0 auto; white-space:nowrap; }
 #hTrendSec .hm-h .hm-date .hm-d-short{ display:none; }
@@ -3184,7 +3190,6 @@ main{
 #hTrendSec .hm-h .capbtn.mini .ml-ic{ width:15px; height:15px; }
 @media (max-width:430px){
   #hTrendSec .hm-h{ gap:4px; }
-  #hTrendSec .hm-h b{ font-size:12.4px; letter-spacing:-.5px; }
   #hTrendSec .hm-h .hm-unit{ font-size:9.5px; }
   #hTrendSec .hm-h .hm-date{ font-size:9.5px; }
   /* v4.12.5 · 좁은 화면에서는 연도 없는 짧은 날짜(12.21)로 — '2026…' 잘림 제거 */
@@ -3389,9 +3394,6 @@ main{
   #hMktSec .qgrid{ grid-template-columns:repeat(5, minmax(0,1fr)); gap:10px; }
   #hMktSec .qc{ padding:11px 11px 10px; }
   #hMktSec .qc .q-sp{ width:40px; height:20px; }
-  #hMktSec .qc .q-nm{ font-size:11.5px; }
-  #hMktSec .qc .q-p{ font-size:16px; }
-  #hMktSec .qc .q-c{ font-size:11px; }
 }
 
 /* ═════════ v4.12.34 · 🧭 홈 상단 슬림 점프 칩 바 (스크롤해도 따라오며 현재 섹션 골드 활성) ═════════ */
@@ -3767,8 +3769,6 @@ main{
   /* 글로벌 마켓 지수 카드 — 3칸 풀폭 5열 */
   #hMktSec .qgrid{ grid-template-columns:repeat(5, minmax(0,1fr)); gap:10px; }
   #hMktSec .qc{ padding:13px 14px 12px; border-radius:14px; }
-  #hMktSec .hm-h b, #hSentSec .hm-h b, #hTrendSec .hm-h b,
-  #hWatchSec .hm-h b, #hCalSec .hm-h b, #hNewsSec .hm-h b{ font-size:14.5px; }
   #hSentSec .sg.hm-sg{ gap:10px; }
   #hSentSec .sg-item{ padding:12px 14px 10px; }
   #hTrendSec .trcard{ gap:10px; }
@@ -3777,7 +3777,7 @@ main{
   #hTrendSec .trbig b{ font-size:17px; }
   .home .hrow{ padding:13px 14px; }
   .home .hrow:hover{ background:var(--card-2); }
-  .home .hrow .h-nm{ font-size:13.5px; }
+  .home .hrow .h-nm{ font-size:15px; }   /* v4.12.80 · PC 관심종목 행 15px과 1:1 */
   .home .hlist{ border-radius:14px; }
   /* 루나 카드 — 1칸(≈450px) 안 우측 빈 공간에 추천 질문 칩 + 입력창 */
   #view-home #v480HomeTopSlot .w480-ai{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.05fr); column-gap:12px; row-gap:6px; align-items:start; }
@@ -4070,23 +4070,26 @@ html[lang="en"] .tabbar button.tab2 .tab2-l em{ white-space:normal; overflow:vis
 .sb-ovgrid{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; }
 .sb-ovnote{ margin:7px 2px 0; font-size:10px; line-height:1.45; color:var(--tx-3); word-break:keep-all; }
 /* v4.12.69 · 24H 해외가 보드 — 모바일 3×2 / PC 6열 풀폭 + 샴페인골드 전체 CTA */
-.sb-ovb{ font-style:normal; font-size:8px; font-weight:750; letter-spacing:-.2px; color:var(--tx-3); margin-left:3px; }
+.sb-ovb{ font-style:normal; display:block; font-size:8px; font-weight:750; letter-spacing:-.2px; color:var(--tx-3); margin-left:0; line-height:1.1; }   /* v4.12.80 · 13.8px 이름 아래 작은 줄 */
 .sb-cta{ display:flex; align-items:center; justify-content:center; width:100%; min-height:42px; margin:10px 0 2px; padding:0 12px;
   border-radius:999px; border:1px solid rgba(240,185,11,.62); background:linear-gradient(180deg, rgba(240,185,11,.26) 0%, rgba(240,185,11,.10) 100%);
-  color:#ffe9a8; font-family:inherit; font-size:13px; font-weight:850; letter-spacing:-.2px; cursor:pointer; box-shadow:0 0 14px rgba(240,185,11,.12); }
+  color:#ffe9a8; font-family:inherit; font-size:13px; font-weight:850; letter-spacing:-.2px; cursor:pointer; box-shadow:0 0 14px rgba(240,185,11,.12);
+  /* v4.12.80 · 달 SVG + 문구 정중앙 1줄(inline-flex · nowrap) */
+  display:inline-flex; align-items:center; justify-content:center; gap:6px; white-space:nowrap; line-height:1; }
 .sb-cta:hover{ border-color:rgba(240,185,11,.85); }
 .sb-cta:active{ transform:scale(.985); }
 .sb-cta span{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.sb-cta .sb-cta-m{ width:16px; height:16px; }
 .semibase{ margin:8px 12px 2px; padding:7px 10px; border-radius:10px; border:1px solid var(--line); background:var(--card); font-size:10.5px; font-weight:650; color:var(--tx-2); }
 .semibase b{ color:var(--tx); font-weight:800; }
 .sb-ovc{ display:flex; flex-direction:column; align-items:flex-start; gap:4px; min-width:0; padding:10px 8px 9px; border-radius:14px;
   border:1px solid var(--line-2, var(--line)); background:linear-gradient(180deg, var(--card-2) 0%, var(--card) 100%); color:var(--tx); text-align:left; font-family:inherit; cursor:pointer; }
 .sb-ovc:active{ transform:scale(.98); }
-.sb-ovc .sb-ovn{ font-size:11px; font-weight:750; color:var(--tx-2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
+.sb-ovc .sb-ovn{ font-size:13.8px; font-weight:650; letter-spacing:-.35px; color:var(--tx); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }   /* v4.12.80 · 이름 토큰 = 관심종목 행 1:1 */
 /* v4.12.76 · 홈 24시간 해외가 6카드 — 가격을 끝까지 보여준다(축약 6,776만 → 67,765,000 · $141 → $141.83).
    390px 3열 카드 안에서 10자리 숫자도 잘리지 않게 viewport 비례 폰트 + 자간 축소 */
-.sb-ovc .sb-ovp{ font-size:clamp(10.5px, 3.25vw, 17px); font-weight:850; letter-spacing:-.5px; line-height:1.12; font-variant-numeric:tabular-nums; white-space:nowrap; max-width:100%; overflow:hidden; text-overflow:clip; }
-.sb-ovc .sb-ovchg{ font-size:11px; font-weight:800; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.sb-ovc .sb-ovp{ font-size:14.5px; font-weight:750; letter-spacing:-.5px; line-height:1.12; font-variant-numeric:tabular-nums; white-space:nowrap; max-width:100%; overflow:hidden; text-overflow:clip; }   /* v4.12.80 · 현재가 토큰 = 관심종목 행 1:1 */
+.sb-ovc .sb-ovchg{ font-size:10.2px; font-weight:700; letter-spacing:-.2px; font-variant-numeric:tabular-nums; white-space:nowrap; }   /* v4.12.80 · 등락 토큰 = 관심종목 행 1:1 */
 .sb-ovc .up{ color:var(--up); }
 .sb-ovc .down{ color:var(--down); }
 .sb-ovc .flat{ color:var(--tx-2); }
@@ -4100,7 +4103,7 @@ html[lang="en"] .tabbar button.tab2 .tab2-l em{ white-space:normal; overflow:vis
   .sb-board{ margin:10px 24px 12px; }
   .sb-board .qgrid{ grid-template-columns:repeat(5, minmax(0, 1fr)); gap:10px; }
   .sb-ovgrid{ grid-template-columns:repeat(6, minmax(0, 1fr)); gap:10px; }
-  .sb-ovc .sb-ovp{ font-size:20px; }
+  .sb-ovc .sb-ovp{ font-size:16.5px; }   /* v4.12.80 · PC 관심종목 행(.px 16.5px)과 1:1 */
   .sb-cta{ min-height:44px; font-size:14px; }
 }
 .r-meta .r-state.nightc{ padding:0 4px; border-radius:5px; line-height:14px; font-size:9.5px; }
@@ -4633,7 +4636,8 @@ html[lang="en"] .tabbar button.tab2 .tab2-l em{ white-space:normal; overflow:vis
 .kakaoch-btn{ text-decoration:none; }
 .foot-kakao{ margin:4px 0 0 !important; }
 .foot-kakao a{ margin-right:4px; }
-.sb-cta-m{ vertical-align:-2px; margin-right:3px; flex:0 0 auto; }
+.sb-cta-m{ flex:0 0 auto; display:block; color:#f8fafc; }   /* v4.12.80 · 단색 초승달 SVG — 다크 밝은 아이보리 */
+:root[data-theme="light"] .sb-cta-m{ color:#1e1b14; }   /* 라이트 골드 바탕 위 짙은 다크브라운 (대비 ≥ 4.5) */
 
 
 /* ══════════════════════════════════════════════════════════════════════
@@ -4704,3 +4708,138 @@ html[lang="en"] .tabbar button.tab2 .tab2-l em{ white-space:normal; overflow:vis
 #artModal .art-title{ font-size:20px; font-weight:850; line-height:1.34; letter-spacing:-.55px; margin:0 0 9px; }
 #artModal .art-text p{ font-size:15px; line-height:1.74; }
 #artModal .art-title, #artModal .art-text p{ -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+
+
+/* ══════════════════════════════════════════════════════════════════════
+   v4.12.80 · 항목이름 글씨 100% 통일 — 섹션 제목(항목 헤더) 단일 토큰
+   · 적용: 홈 hm-h(b) · 목록 .sec · v480 카드 헤더(.w480-hd-t b) · 시황 리포트 배너(.w483-bn-t) · 청산맵 링크(.w480-liqlink-tx b)
+   · 종목/지표 이름 단일 토큰: .r-name / .qc .q-nm / .sb-ovc .sb-ovn / .hrow .h-nm = 13.8px · 650 · -0.35px (PC 15px)
+   ══════════════════════════════════════════════════════════════════════ */
+.hm-h b{ font-size:13px; font-weight:800; letter-spacing:-.3px; color:var(--tx); line-height:1.3; }
+.sec{ font-size:13px; font-weight:800; letter-spacing:-.3px; color:var(--tx); line-height:1.3; }
+.sec > span{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:0 1 auto; }
+.sec > em, .sec > .sec-mng, .sec .ml-help-btn{ flex:0 0 auto; }
+/* 섹션 제목 앞 이모지 아이콘 — 크기 1:1 고정 박스 */
+.hd-ic{ display:inline-flex; align-items:center; justify-content:center; width:1.18em; height:1.18em; font-size:1em; line-height:1; font-style:normal; flex:0 0 auto; vertical-align:-0.18em; }
+.hm-h b .hd-ic, .sec span .hd-ic, .w480-hd-t b .hd-ic, .w483-bn-t .hd-ic{ margin-right:3px; }
+#hMktSec .qc:last-child:nth-child(odd){ grid-column:1 / -1; }   /* v4.12.80 · 2열 홀수 9번째 카드(국제 금) 균형 — 한 줄 전체 폭 */
+@media (min-width:1024px){
+  #hMktSec .qc:last-child:nth-child(odd){ grid-column:auto; }   /* PC 4/5열에선 원래 칸 유지 */
+}
+
+/* ══ v4.12.80 · 공매도 % 캡션 · 수급 막대 매수/매도 색 · 수급 안내 상단 ══ */
+.sh-pct-cap{ font-style:normal; font-size:9px; font-weight:700; opacity:.65; margin-left:4px; letter-spacing:-.1px; }
+.sh-bar.fl.sell i{ background:linear-gradient(90deg, color-mix(in srgb, #3b82f6 50%, transparent), #3b82f6); }
+.flnote-top{ margin:0 2px 8px; }
+
+
+/* ══ v4.12.80 · 토스식 검색 — 인기 급상승 검색어 TOP 5 ══ */
+.poplist{ display:flex; flex-direction:column; gap:6px; margin:6px 0 4px; }
+.poprow{ display:flex; align-items:center; gap:10px; width:100%; min-height:42px; padding:8px 12px; border-radius:12px; border:1px solid var(--line); background:var(--card); color:var(--tx); font-family:inherit; font-size:13.5px; font-weight:700; text-align:left; }
+.poprow:active{ background:var(--card-2); }
+.poprk{ font-style:normal; flex:0 0 auto; width:18px; text-align:center; font-size:13px; font-weight:850; color:var(--tx-2); font-variant-numeric:tabular-nums; }
+.poprk.hot{ color:var(--live); }
+.popq{ flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.pophit{ flex:0 0 auto; font-style:normal; font-size:10.5px; font-weight:750; color:var(--tx-3); }
+.popgo{ flex:0 0 auto; color:var(--tx-3); font-size:15px; font-weight:700; }
+.pop-top5{ font-style:normal; font-size:10px; font-weight:800; color:var(--gold); margin-left:4px; letter-spacing:0; }
+
+
+/* ══════════════════════════════════════════════════════════════════
+   v4.12.80 · 뉴스 탭 전면 개편 — 4칸 세그먼트(네이트 모바일 카드 UI) · 브리핑 · 쉬어가기
+   ══════════════════════════════════════════════════════════════════ */
+.news-kotog.on{ color:#1a1206; background:linear-gradient(180deg,#ffe08a,#f0b94a); border-color:#e0a630; font-weight:800; }
+.nseg{ margin:0 0 10px; }
+.nseg:empty{ display:none; }
+.nseg-tabs{ display:grid; grid-template-columns:0.85fr 1.15fr 0.8fr 1.05fr; gap:2px; padding:3px; margin:0 0 10px;
+  background:var(--card); border:1px solid var(--line); border-radius:999px; }
+.nseg-tabs button{ min-height:34px; padding:6px 3px; border:0; border-radius:999px; background:transparent; color:var(--tx-2);
+  font-family:inherit; font-size:12px; font-weight:750; letter-spacing:-.03em; white-space:nowrap; cursor:pointer; }
+.nseg-tabs button.on{ background:linear-gradient(135deg,#f4c95d,#d9a738); color:#0b1120; font-weight:850; box-shadow:0 3px 10px rgba(244,201,93,.28); }
+.nseg-card{ background:var(--card); border:1px solid var(--line); border-radius:18px; padding:13px 13px 8px; }
+.nseg-hd{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; }
+.nseg-hd b{ display:inline-flex; align-items:center; gap:6px; font-size:13.5px; font-weight:850; color:var(--tx); letter-spacing:-.02em; white-space:nowrap; }
+.nseg-hd span{ font-size:10.5px; font-weight:650; color:var(--tx-3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.nseg-dot{ width:7px; height:7px; border-radius:50%; background:#ff5f6d; box-shadow:0 0 8px #ff5f6d; display:inline-block; flex:0 0 auto; }
+.nseg-list{ display:flex; flex-direction:column; }
+.nseg-empty{ padding:16px 6px; text-align:center; font-size:12px; color:var(--tx-3); }
+.nrow{ display:grid; grid-template-columns:38px minmax(0,1fr) auto; align-items:center; gap:8px; padding:9px 0; border-bottom:1px solid color-mix(in srgb, var(--line) 60%, transparent); text-decoration:none; color:var(--tx); }
+.nrow:last-child{ border-bottom:0; }
+.nrow.rk{ grid-template-columns:22px minmax(0,1fr) auto; }
+.nrow-tm{ font-size:10.5px; font-weight:750; color:var(--tx-3); letter-spacing:-.02em; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.nrow-tm.hot{ color:#ff5f6d; }
+.nrow-rk{ font-style:normal; text-align:center; font-size:12.5px; font-weight:850; color:var(--tx-2); font-variant-numeric:tabular-nums; }
+.nrow-rk.hot{ color:#ff5f6d; }
+.nrow-tt{ font-size:13px; line-height:1.3; color:var(--tx); letter-spacing:-.025em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
+.nrow-tt.b{ font-weight:750; }
+.nrow .cnt{ min-width:24px; height:19px; padding:0 5px; border-radius:5px; background:rgba(59,130,246,.16); border:1px solid rgba(96,165,250,.22); color:#93c5fd; font-size:10px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; }
+.nrow .src-b{ padding:2px 5px; border-radius:5px; font-size:9.5px; font-weight:800; white-space:nowrap; }
+.nrow .src-b.kr{ background:rgba(59,130,246,.16); color:#93c5fd; border:1px solid rgba(96,165,250,.22); }
+.nrow .src-b.us{ background:rgba(244,201,93,.16); color:#f6d371; border:1px solid rgba(244,201,93,.3); }
+.nrow .src-b.co{ background:rgba(16,185,129,.16); color:#6ee7b7; border:1px solid rgba(52,211,153,.26); }
+:root[data-theme="light"] .nrow .cnt{ color:#1d4ed8; }
+:root[data-theme="light"] .nrow .src-b.kr{ color:#1d4ed8; }
+:root[data-theme="light"] .nrow .src-b.us{ color:#8a5a00; }
+:root[data-theme="light"] .nrow .src-b.co{ color:#047857; }
+.nseg-tick{ margin-top:9px; display:flex; align-items:center; gap:7px; min-height:32px; padding:6px 12px; border-radius:999px; background:var(--card-2); border:1px solid var(--line); font-size:11.5px; }
+.nseg-tbadge{ flex:0 0 auto; background:linear-gradient(135deg,#f4c95d,#d9a738); color:#0b1120; font-size:10px; font-weight:850; padding:2px 7px; border-radius:999px; white-space:nowrap; }
+.nseg-trk{ color:#ff5f6d; font-weight:850; font-style:normal; flex:0 0 auto; }
+.nseg-ttx{ flex:1 1 auto; min-width:0; color:var(--tx); font-weight:750; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+/* 브리핑 카드 (v4.12.80) */
+.nbrf-card{ border:1px solid rgba(212,175,95,.34); border-radius:16px; padding:12px 13px 10px; background:linear-gradient(165deg,#111c30 0%,#0c1424 100%); box-shadow:0 0 0 1px rgba(232,200,122,.05) inset; }
+:root[data-theme="light"] .nbrf-card{ background:#fffdf6; border-color:#e3c97a; }
+.nbrf-hd{ display:flex; align-items:center; gap:6px; min-width:0; margin-bottom:8px; }
+.nbrf-logo{ flex:0 0 auto; width:22px; height:22px; border-radius:50%; border:1.5px solid #f4c95d; display:inline-flex; align-items:center; justify-content:center; font-size:8.5px; font-weight:850; color:#f4c95d; letter-spacing:-.3px; }
+.nbrf-hd b{ font-size:13px; font-weight:850; color:#e8c87a; letter-spacing:-.2px; white-space:nowrap; flex:0 0 auto; }
+.nbrf-hd em{ font-style:normal; font-size:10px; font-weight:650; color:#7f8fab; flex:1 1 auto; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.nbrf-copy{ flex:0 0 auto; height:24px; padding:0 8px; border-radius:999px; border:1px solid rgba(212,175,95,.45); background:rgba(212,175,95,.10); color:#e8c87a; font-family:inherit; font-size:10px; font-weight:800; cursor:pointer; white-space:nowrap; }
+.nbrf-copy:active{ transform:scale(.96); }
+.nbrf-q{ display:flex; flex-wrap:wrap; align-items:center; gap:3px 10px; padding:7px 9px; margin-bottom:8px; border-radius:10px; background:rgba(255,255,255,.035); border:1px solid rgba(212,175,95,.16); font-size:10.5px; }
+.nbrf-qi{ white-space:nowrap; color:#cbd5e1; }
+.nbrf-qi em{ font-style:normal; font-weight:700; color:#94a3b8; }
+.nbrf-qi b{ font-weight:800; color:#f4f7ff; font-variant-numeric:tabular-nums; }
+.nbrf-qi i{ font-style:normal; font-weight:800; }
+.nbrf-qi i.up{ color:#ff6b7a; } .nbrf-qi i.down{ color:#6aa8ff; } .nbrf-qi i.flat{ color:#94a3b8; }
+.nbrf-q small{ font-size:9px; font-weight:700; color:#7f8fab; margin-left:auto; white-space:nowrap; }
+.nbrf-sec{ display:flex; align-items:center; gap:6px; margin:8px 0 3px; }
+.nbrf-bar{ display:inline-block; width:3px; height:12px; border-radius:2px; background:#e8c87a; flex:0 0 auto; }
+.nbrf-sec b{ font-size:11.5px; font-weight:850; color:#e8c87a; letter-spacing:-.2px; }
+.nbrf-it{ display:block; padding:5px 0 6px; border-bottom:1px solid rgba(255,255,255,.055); text-decoration:none; color:inherit; }
+.nbrf-it:last-of-type{ border-bottom:0; }
+.nbrf-tt{ display:block; font-size:12.5px; font-weight:750; color:#f1f5f9; line-height:1.35; letter-spacing:-.02em; }
+.nbrf-sm{ display:block; margin-top:2px; font-size:11px; font-weight:500; color:#94a3b8; line-height:1.4; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.nbrf-src{ display:block; margin-top:2px; font-size:9.5px; font-weight:650; color:#7f8fab; }
+.nbrf-ft{ margin-top:8px; padding-top:7px; border-top:1px solid rgba(212,175,95,.18); font-size:10.5px; font-weight:800; color:#c9b27a; text-align:center; }
+.nbrf-ft span{ color:#e8c87a; }
+:root[data-theme="light"] .nbrf-hd b, :root[data-theme="light"] .nbrf-sec b, :root[data-theme="light"] .nbrf-ft span{ color:#8a5a00; }
+:root[data-theme="light"] .nbrf-tt{ color:#0f172a; }
+:root[data-theme="light"] .nbrf-sm{ color:#475569; }
+:root[data-theme="light"] .nbrf-logo{ color:#8a5a00; border-color:#c98a12; }
+:root[data-theme="light"] .nbrf-copy{ color:#8a5a00; }
+
+/* ☕ 쉬어가기 */
+.nrest{ margin:14px 0 0; }
+.nrest:empty{ display:none; }
+.nrest-card{ border:1px solid color-mix(in srgb, var(--line) 85%, transparent); border-radius:14px; padding:10px 12px 8px; background:color-mix(in srgb, var(--card) 70%, transparent); }
+.nrest-hd{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:4px; }
+.nrest-hd b{ font-size:11.5px; font-weight:800; color:var(--tx-2); letter-spacing:-.2px; }
+.nrest-hd span{ font-size:9.5px; font-weight:650; color:var(--tx-3); white-space:nowrap; }
+.nrest-row{ display:flex; align-items:center; gap:8px; padding:6px 0; border-top:1px solid color-mix(in srgb, var(--line) 55%, transparent); text-decoration:none; color:var(--tx); }
+.nrest-row:first-of-type{ border-top:0; }
+.nrest-tt{ flex:1 1 auto; min-width:0; font-size:12px; font-weight:600; color:var(--tx-2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.nrest-row em{ flex:0 0 auto; font-style:normal; font-size:9.5px; color:var(--tx-3); }
+
+
+/* ══ v4.12.80 · 상단 카테고리 탭(#tabs) 확대 — 14.5px · 최소 높이 44px · 좌우 패딩 확대 · 선택 밑줄 선명 ══ */
+.tabs{ padding:2px 22px 0 12px; gap:2px; }
+.tabs .tab{ height:44px; min-height:44px; padding:0 11px; font-size:14.5px; font-weight:700; letter-spacing:-.3px; border-bottom:2.5px solid transparent; gap:4px; }
+.tabs .tab.on{ border-bottom:3px solid var(--accent); font-weight:850; box-shadow:inset 0 -1px 0 color-mix(in srgb, var(--accent) 30%, transparent); }
+@media (max-width:400px){ .tabs .tab{ padding:0 9px; font-size:14px; } }
+
+/* v4.12.80 · 뉴스 헤더 — [한글 번역] 버튼 추가로 제목이 '실시간 뉴\n스'로 깨지던 문제 */
+.news-head{ flex-wrap:nowrap; gap:6px; }
+.news-head .news-title{ flex:0 0 auto; white-space:nowrap; font-size:14px; }
+.news-acts{ gap:4px; }
+.news-acts .news-kotog, .news-acts .news-refresh{ padding:5px 8px; font-size:11px; white-space:nowrap; }
+@media (max-width:370px){ .news-head .news-title{ font-size:13px; } .news-acts .news-kotog, .news-acts .news-refresh{ padding:5px 6px; font-size:10.5px; } }

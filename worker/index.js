@@ -1664,24 +1664,57 @@ function cleanArticleText(t) {
   }
   return v;
 }
+/* v4.12.80 · 한국어 기자 프로필·약력·저서·이메일·출입처·구독 박스 필터 (블록미디어 James Jung 자기소개서 90% 버그) */
+const KR_REPORTER = /(기자는\s*[^.\n]{0,30}(닉네임|블록미디어|미디어|신문|방송|에서\s)|기자입니다|기자\s*=\s*[가-힣A-Za-z]|기자\s*(?:메일|이메일|연락처|전화|메일주소)|졸업했습니다|졸업했다|졸업하고|전공했습니다|전공하고|특파원을\s*역임|특파원으로\s*역임|출입하면서|출입하고\s*있|출입기자|저서로는|저서로\s*「|닉네임은|입사해\s*[^.\n]{0,20}기자|입사한\s*뒤|기자로\s*(?:활동|일해|근무)|취재기자|프리랜서\s*기자|객원\s*(?:기자|칼럼니스트)|편집국\s*[가-힣]{2,4}\s*기자|[가-힣]{2,4}\s*(?:선임|차장|부장|팀장)?\s*기자\s*[=·]|구독(?:을|하기|하면|신청)|뉴스레터\s*(?:구독|신청)|카카오톡\s*채널|제보\s*(?:는|하기|환영)|©|ⓒ\s*[가-힣A-Za-z]+\s*(?:미디어|신문|뉴스|일보)|무단\s*전재|재배포\s*금지|AI\s*학습\s*금지)/;
 function articleNoise(t) {
   const v = String(t || '');
   if (!v) return true;
   if (ART_JS_JUNK.test(v)) return true;
+  if (KR_REPORTER.test(v)) return true;
+  /* 이메일이 들어간 줄은 기자 문의·제보 박스로 본다 */
+  if (/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/.test(v)) return true;
+  /* '이 기사는 … 기자가 썼습니다' 류 자기소개 문단 */
+  if (/(기자가\s*(?:썼|작성)|기자와\s*취재|취재에\s*참여|인턴\s*기자)/.test(v)) return true;
   /* 'Reviewed by Saman Waris Updated 18:00 EST December 24, 2026' 같은 작성·검토 메타 줄 */
   if (/^Reviewed\s+by\b/i.test(v) || /\bUpdated\b[^.]{0,40}\b(?:EST|EDT|PST|PDT|CST|CDT|GMT|UTC|KST)\b/.test(v)) return true;
   /* 남는 글자가 거의 없는 공유 버튼·URL 잔재 */
   const bare = v.replace(/https?:\/\/\S+/g, '').replace(/\b(?:Share|Tweet|Pin|Copy|link|URL)\b/gi, '').replace(/[^0-9A-Za-z\uac00-\ud7af]/g, '');
   return bare.length < 20;
 }
-function paragraphsOf(h, ldBody) {
-  let scope = h;
-  const art = h.match(/<article[\s\S]*?<\/article>/i);
-  if (art) scope = art[0];
-  else {
-    const div = h.match(/<div[^>]+(?:id|class)=["'][^"']*(?:article|news|content|본문|view)[^"']*["'][\s\S]*?<\/div>/i);
-    if (div) scope = div[0];
+/* v4.12.80 · 국내 주요 매체 본문 컨테이너(#article-view-content-div 등)를 중첩 div 균형으로 정확히 잘라낸다.
+   기존 `<div …>…</div>` 비탐욕 매칭은 첫 안쪽 </div> 에서 끊겨 리드 1줄만 잡히곤 했다(블록미디어 1줄 본문 버그). */
+function extractBalanced(h, startRe) {
+  const m = startRe.exec(h);
+  if (!m) return '';
+  const tag = (m[0].match(/^<([a-z0-9]+)/i) || [])[1] || 'div';
+  const inner0 = m.index + m[0].length;
+  const re = new RegExp('<\\/?' + tag + '\\b[^>]*>', 'gi');
+  re.lastIndex = inner0;
+  let depth = 1, mm;
+  while ((mm = re.exec(h))) {
+    if (mm[0][1] === '/') depth--; else depth++;
+    if (depth <= 0) return h.slice(inner0, mm.index);
   }
+  return h.slice(inner0);
+}
+const ART_CONT_RES = [
+  /<div[^>]+id=["']article-view-content-div["'][^>]*>/i,
+  /<div[^>]+id=["'](?:articleBody|articeBody|article-body|newsBody|news_body|content_area|article_content)["'][^>]*>/i,
+  /<div[^>]+(?:class|id)=["'][^"']*(?:article[-_]?(?:body|content|view|txt)|entry-content|news[-_]?body|view[-_]?cont|art[-_]?content)[^"']*["'][^>]*>/i,
+  /<section[^>]+(?:class|id)=["'][^"']*(?:article[-_]?(?:body|content)|entry-content|news[-_]?body)[^"']*["'][^>]*>/i,
+];
+function paragraphsOf(h, ldBody) {
+  let scope = '';
+  /* ① 매체별 본문 컨테이너 우선 — 안에 글자가 충분할 때만 채택(메뉴·헤더 조각 배제) */
+  for (const re of ART_CONT_RES) {
+    const inner = extractBalanced(h, re);
+    if (inner && stripTags(inner).length >= 160) { scope = inner; break; }
+  }
+  if (!scope) {
+    const art = h.match(/<article[\s\S]*?<\/article>/i);
+    if (art) scope = art[0];
+  }
+  if (!scope) scope = h;
   const out = [];
   const seen = new Set();
   const push = (t) => {
@@ -1689,7 +1722,8 @@ function paragraphsOf(h, ldBody) {
     if (v.length < 30) return;
     if (articleNoise(v)) return;
     if (/^(무단전재|ⓒ|ⓒ |Copyright|저작권자|재배포|구독신청|이 기사를|기사제보|자료사진|사진=|▶)/i.test(v)) return;
-    v = v.slice(0, 420);
+    /* v4.12.80 · 420자 중간 절단 폐기 — 문단은 온전히 두고, 앞쪽 핵심 2~4문단만 보낸다(저작권 안전선) */
+    v = v.trim();
     if (seen.has(v)) return;
     seen.add(v); out.push(v);
   };
@@ -1699,7 +1733,7 @@ function paragraphsOf(h, ldBody) {
   if (out.length < 2 && ldBody) {
     for (const s of String(ldBody).split(/(?:\r?\n){1,}|(?<=[.!?。])\s+/)) push(s);
   }
-  return out.slice(0, 9);
+  return out.slice(0, 4);
 }
 const BOILER = /(무단전재|무단 전재|재배포|저작권자|ⓒ|Copyright|구독|로그인|회원가입|댓글|기사제보|카카오톡|텔레그램|광고문의|관련기사|많이 본|추천기사|네이버에서|구글뉴스|클립보드|챗GPT)/;
 /* <p> 가 없는 매체(뉴시스 등)가 많다 — <br>·<div> 로 끊린 긴 줄을 본문으로 쓴다 */
@@ -1725,8 +1759,8 @@ function soupParagraphs(html) {
     const k = ln.slice(0, 50);
     if (seen.has(k)) continue;
     seen.add(k);
-    out.push(ln.slice(0, 420));
-    if (out.length >= 8) break;
+    out.push(ln.trim());   /* v4.12.80 · 420자 중간 절단 폐기 */
+    if (out.length >= 4) break;
   }
   return out;
 }
@@ -6196,7 +6230,7 @@ async function shareMeta(target, ctx) {
   if (hit && Date.now() - hit.t < (hit.v.title ? 5 * 60e3 : 45e3)) return hit.v;
   /* 앱이 이미 기사를 열어 본 URL 이면 /news/article 캐시(15분)에 제목·사진이 있다 — 즉시 답한다 */
   let got = null;
-  const pr = cachedJSON('art_v4_' + target, 15 * 60e3, () => newsArticle(target)).catch(() => null);   /* v4.12.78 · 본문 정화 캐시 art_v4_ 와 같은 키 */
+  const pr = cachedJSON('art_v5_' + target, 15 * 60e3, () => newsArticle(target)).catch(() => null);   /* v4.12.78 · 본문 정화 캐시 art_v4_ 와 같은 키 */
   try {
     /* 카톡·텔레그램 스크랩은 5초 안에 끊는다 — 4초에 먼저 답하고 수집은 백그라운드로 넘긴다 */
     got = await Promise.race([pr, new Promise((res) => setTimeout(() => res(null), 4000))]);
@@ -6413,7 +6447,9 @@ async function shortLinkResponse(env, ctx, code, request) {
     return new Response(shareHtml({ title: '마켓라이브 · 실시간 증시', desc: brandDesc('실시간 시세·수급·차트와 함께 보기'), image: SHARE_FALLBACK_IMG, link: SITE_URL, publisher: 'marketlive.kr' }),
       { status: 404, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
   }
-  const appLink = SITE_URL + '?nav=news&article=' + encodeURIComponent(rec.u);
+  let appLink = SITE_URL + '?nav=news&article=' + encodeURIComponent(rec.u);
+  /* v4.12.80 · 자기참조 방지 — 대상이 우리 앱(marketlive.kr) 내부 주소면 article= 를 붙이지 않는다 */
+  try { const ru = new URL(rec.u); if (/(^|\.)marketlive\.kr$/i.test(ru.hostname)) { const q = new URLSearchParams(ru.search); q.delete('article'); const qs2 = q.toString(); appLink = 'https://marketlive.kr' + (ru.pathname === '/' || !ru.pathname ? '/?nav=news' + (qs2 ? '&' + qs2 : '') : ru.pathname + (qs2 ? '?' + qs2 : '')); } } catch (_) {}
   /* 사람·일반 브라우저 → 앱으로 즉시 이동(봇에게는 절대 302 금지) */
   if (!isBot) return new Response(null, { status: 302, headers: { location: appLink, 'cache-control': 'no-store' } });
   let title = rec.t || '', desc = '', image = shareImgOk(rec.i) ? rec.i : '', pub = rec.s || '';
@@ -10148,9 +10184,15 @@ async function cryptoLiq() {
    ─ v4.9.9q · 기도 시드 PRAYER_SEED_VER v499q — 날것 닉네임 60%↑ · 일상 잡담 글 50% 가까이
    ═══════════════════════════════════════════════════════════════ */
 const LH_TF = {
+  /* v4.12.80 · 종목 차트와 같은 분봉 드롭다운용 — 1분·3분·30분·120분·240분 추가 (기존 '1m'=월봉과 충돌 피해 별도 키) */
+  '1min':  { bar: '1m',  bg: '1m',  gate: '1m',  cb: 60,   limit: 96,  stepMs: 60 * 1000,            ttl: 30000,  keep: 900  },
+  '3min':  { bar: '3m',  bg: '3m',  gate: 0,     cb: 0,    limit: 96,  stepMs: 3 * 60 * 1000,        ttl: 30000,  keep: 900  },
   '5m':  { bar: '5m',  bg: '5m',  gate: '5m',  cb: 300,   limit: 96,  stepMs: 5 * 60 * 1000,         ttl: 30000,  keep: 900  },
   '15m': { bar: '15m', bg: '15m', gate: '15m', cb: 900,   limit: 96,  stepMs: 15 * 60 * 1000,        ttl: 30000,  keep: 900  },
+  '30min': { bar: '30m', bg: '30m', gate: '30m', cb: 900,  limit: 96,  stepMs: 30 * 60 * 1000,       ttl: 30000,  keep: 900  },
   '1h':  { bar: '1H',  bg: '1H',  gate: '1h',  cb: 3600,  limit: 96,  stepMs: 60 * 60 * 1000,        ttl: 60000,  keep: 900  },
+  '2h':  { bar: '2H',  bg: '2H',  gate: 0,     cb: 0,    limit: 96,  stepMs: 120 * 60 * 1000,       ttl: 60000,  keep: 900  },
+  '4h':  { bar: '4H',  bg: '4H',  gate: '4h',  cb: 0,    limit: 96,  stepMs: 240 * 60 * 1000,       ttl: 60000,  keep: 900  },
   '24h': { bar: '15m', bg: '15m', gate: '15m', cb: 900,   limit: 96,  stepMs: 15 * 60 * 1000,        ttl: 30000,  keep: 900  },
   '3d':  { bar: '30m', bg: '30m', gate: '30m', cb: 900,   limit: 144, stepMs: 30 * 60 * 1000,        ttl: 60000,  keep: 900  },
   '7d':  { bar: '1H',  bg: '1H',  gate: '1h',  cb: 3600,  limit: 168, stepMs: 60 * 60 * 1000,        ttl: 120000, keep: 1200 },
@@ -11029,7 +11071,7 @@ async function handleFetch(request, env, ctx, origin, acao) {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders(acao) });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.10.21', site: '4.12.79', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.10.22', site: '4.12.80', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           kv: !!env.KIS_KV, d1: !!env.DB, ai: !!env.AI, aiModel: AI_OK_MODEL || '', aiPromptVer: AI_PROMPT_VER, gemini: geminiKeys(env).length, plazaAdmin: !!env.PLAZA_ADMIN_PIN,
           feats: ['hangang', 'lotto', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'ranking/us', 'sectors/kr', 'sectors/us', 'sectors/stocks', 'heatmap/kr', 'heatmap/us', 'heatmap/quotes', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'translate', 'ai/chat', 'ai/search', 'weather/kr', 'share', 'report/daily', 'report/live', 'report/list', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'investing/calendar', 'investing/futures', 'investing/candles', 'kis/trend/market', 'kis/trend/stock', 'nxt/market', 'turnover/daily', 'krx/close', 'short/root', 'short/top', 'short/stock', 'supply/top', 'themes/kr', 'themes/kr/{no}', 'company/kr/{code}', 'company/us/{ticker}', 'paper/rank', 'lotto/log', 'lotto/hits', 'fedwatch'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
@@ -11407,7 +11449,7 @@ async function handleFetch(request, env, ctx, origin, acao) {
         const target = url.searchParams.get('url') || '';
         if (!target) return jbody({ ok: false, error: 'url required' }, 400);
         if (!safeFetchUrl(target)) return jbody({ ok: false, error: 'bad url' }, 400);
-        const key = 'art_v4_' + target;
+        const key = 'art_v5_' + target;
         const d = await cachedJSON(key, 15 * 60 * 1000, () => newsArticle(target));
         return jbody(d, 200, { 'cache-control': 'public, max-age=60' });
       }
@@ -12352,7 +12394,9 @@ async function handleFetch(request, env, ctx, origin, acao) {
       /* ── v1.7.0 · 🔗 공유 미리보기 — 봇은 OG HTML, 사람은 앱 딥링크로 302 ── */
       if (p === '/s' || p === '/share') {
         const rawTarget = url.searchParams.get('u') || url.searchParams.get('url') || '';
-        const appLink = SITE_URL + '?nav=news&article=' + encodeURIComponent(rawTarget);
+        let appLink = SITE_URL + '?nav=news&article=' + encodeURIComponent(rawTarget);
+        /* v4.12.80 · 자기참조 방지 — 대상이 우리 앱 내부 주소면 article= 없이 */
+        try { const ru = new URL(rawTarget); if (/(^|\.)marketlive\.kr$/i.test(ru.hostname)) { const q = new URLSearchParams(ru.search); q.delete('article'); const qs2 = q.toString(); appLink = 'https://marketlive.kr' + (ru.pathname === '/' || !ru.pathname ? '/?nav=news' + (qs2 ? '&' + qs2 : '') : ru.pathname + (qs2 ? '?' + qs2 : '')); } } catch (_) {}
         const ua = request.headers.get('user-agent') || '';
         const isBot = BOT_UA.test(ua);
         const tu = safeFetchUrl(rawTarget);

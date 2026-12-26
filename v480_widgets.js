@@ -82,9 +82,9 @@ window.__ML_SVG = function (name, cls, size) {
 (function () {
   'use strict';
 
-  const VERSION = '4.12.79';   /* v4.12.78 · 예배당 의자 방향 반전 · 화성 3D 비율(resize fitCam) · 상태바 A안(알약 1개) */   /* v4.12.75 · 공매도 30거래일 줄그래프 + 누적 공매도 거래 · 매출·영업이익 2중 막대 · 재무 건강검진 4칸 */   /* v4.12.69 · 고정 산타 루나 영상 누끼 · 휴장일 랭킹 라벨 */   /* v4.12.67 · 360° 정장 루나 즉시 · ?codes= 데이터 절감 · P1/P2/EN 마감 */   /* v4.12.65 · 🔄 트레이딩룸 정장 루나 16방향 360° 턴테이블 아틀라스(4×4·22.5°·로더 0·번들 0) + 홈 지수 카드 정리(원/달러 기준 박스 제거 · 지연 배지 ≥10분) + 시가총액 조 콤마 */   /* v4.12.62 · 미국 지수선물 차트까지 Ostium 봉으로 통일 · 인베스팅 혼기 제거 · 상세 제목 잘림·설명 고아줄 교정 · 기업·재무 '불러오는 중' 표시 */
+  const VERSION = '4.12.80';   /* v4.12.78 · 예배당 의자 방향 반전 · 화성 3D 비율(resize fitCam) · 상태바 A안(알약 1개) */   /* v4.12.75 · 공매도 30거래일 줄그래프 + 누적 공매도 거래 · 매출·영업이익 2중 막대 · 재무 건강검진 4칸 */   /* v4.12.69 · 고정 산타 루나 영상 누끼 · 휴장일 랭킹 라벨 */   /* v4.12.67 · 360° 정장 루나 즉시 · ?codes= 데이터 절감 · P1/P2/EN 마감 */   /* v4.12.65 · 🔄 트레이딩룸 정장 루나 16방향 360° 턴테이블 아틀라스(4×4·22.5°·로더 0·번들 0) + 홈 지수 카드 정리(원/달러 기준 박스 제거 · 지연 배지 ≥10분) + 시가총액 조 콤마 */   /* v4.12.62 · 미국 지수선물 차트까지 Ostium 봉으로 통일 · 인베스팅 혼기 제거 · 상세 제목 잘림·설명 고아줄 교정 · 기업·재무 '불러오는 중' 표시 */
   /* v4.12.42b · 에셋(루나·레오 영상/포스터 등) URL 캐시버스팅 — 키잉 수정본을 Cloudflare 4시간 캐시 밖으로 */
-  const ASSET_V = '4.12.79';
+  const ASSET_V = '4.12.80';
   const ICO = (n, c, s) => window.__ML_SVG(n, c, s);
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
@@ -360,6 +360,8 @@ window.__ML_SVG = function (name, cls, size) {
     rkPreWait: ['장전에는 급등 순위가 없어요 · 09:00 개장 후 제공돼요', 'No gainers ranking before the open · available after 09:00', '开盘前暂无涨幅榜 · 09:00开盘后提供', '寄り付き前は上昇率ランキングがありません・09:00の開始後に表示'],
     rkNote: ['실시간 · 네이버·한투', 'Live · Naver/KIS', '实时 · Naver/KIS', 'リアルタイム · Naver/KIS'],
     rkNoteClosed: ['마감 기준 · 네이버·한투', 'At the close · Naver/KIS', '收盘基准 · Naver/KIS', '取引終了基準 · Naver/KIS'],
+    rkNoteHoliday: ['직전 거래일 확정 · 네이버·한투', 'Previous session close · Naver/KIS', '上一交易日收盘 · Naver/KIS', '前営業日確定 · Naver/KIS'],
+    rk100MetaClosed: ['1~100위 · 직전 거래일 확정', 'Ranks 1–100 · previous session', '1~100名 · 上一交易日收盘', '1〜100位 · 前営業日確定'],
     lagMinN: ['{n}분 지연', '{n}m delayed', '延迟{n}分钟', '{n}分遅延'],
     /* v4.8.26 · 100위 더보기 모달 */
     rkMore: ['더보기 (100위까지 보기) →', 'See all 100 →', '查看全部 100 名 →', '100位まで見る →'],
@@ -1982,6 +1984,22 @@ window.__ML_SVG = function (name, cls, size) {
       var ymd = x.getUTCFullYear() + '-' + String(x.getUTCMonth() + 1).padStart(2, '0') + '-' + String(x.getUTCDate()).padStart(2, '0');
       return !!KR_HOLS_W[ymd];
     } catch (_) { return false; }
+  }
+  /* v4.12.80 · 국내 정규장 열림 여부 · 주말·휴장일 판정 — '실시간'/'오늘' 잔재 라벨 금지 */
+  function krRankOpenNow() {
+    try {
+      var x = new Date(Date.now() + 9 * 3600 * 1000);
+      var dow = x.getUTCDay(), m = x.getUTCHours() * 60 + x.getUTCMinutes();
+      return dow >= 1 && dow <= 5 && m >= 540 && m < 930 && !krHolTodayW();
+    } catch (_) { return true; }
+  }
+  function krRankClosedLbl() {
+    try {
+      var x = new Date(Date.now() + 9 * 3600 * 1000);
+      var dow = x.getUTCDay();
+      if (dow === 0 || dow === 6 || krHolTodayW()) return T('rkNoteHoliday') || T('rkNoteClosed');
+    } catch (_) {}
+    return T('rkNoteClosed') || T('rkNote');
   }
   /* v4.12.3 · 평일 09:00 전(장전)인지 — 빈 급등 랭킹 안내에 쓴다 */
   function isPreMarketKst(t) {
@@ -4225,7 +4243,7 @@ window.__ML_SVG = function (name, cls, size) {
     }
     function rkSubTxt(d) {
       /* v4.12.59 · 소라 P2-5 — 국내 마감 후에는 '실시간'이 아니라 '마감 기준' (미장 카드는 기존 문구 유지) */
-      const base = market === 'us' ? T('rkNoteUs') : (krRankRegularOpen() ? T('rkNote') : (T('rkNoteClosed') || T('rkNote')));
+      const base = market === 'us' ? T('rkNoteUs') : (krRankRegularOpen() ? T('rkNote') : krRankClosedLbl());
       const ts = num(d && d.ts);
       if (!ts) return base;
       const hmt = kstHM(ts), lag = Math.floor((Date.now() - ts) / 60000);
@@ -4418,7 +4436,7 @@ window.__ML_SVG = function (name, cls, size) {
       root.querySelectorAll('.w480-rk100-mk [data-rmk]').forEach((b) => b.classList.toggle('on', b.getAttribute('data-rmk') === rMkt));
       root.querySelectorAll('.w480-rk100-t [data-rt]').forEach((b) => b.classList.toggle('on', b.getAttribute('data-rt') === rType));
       root.querySelectorAll('.w480-rk100-m [data-rm]').forEach((b) => b.classList.toggle('on', b.getAttribute('data-rm') === rMarket));
-      if (colsEl) colsEl.textContent = rMkt === 'us' ? (T('rkNoteUs') || '1~100') : T('rk100Meta');
+      if (colsEl) colsEl.textContent = rMkt === 'us' ? (T('rkNoteUs') || '1~100') : (krRankOpenNow() ? T('rk100Meta') : (T('rk100MetaClosed') || T('rk100Meta')));
     }
     root.querySelectorAll('.w480-rk100-mk [data-rmk]').forEach((b) => {
       b.addEventListener('click', () => {
@@ -5165,7 +5183,7 @@ window.__ML_SVG = function (name, cls, size) {
     g.fillStyle = '#a9b8d0'; g.font = '700 10px ' + FONT; g.textAlign = 'left';
     const prevMd = String(o.prevDate || '');
     const sub = (mkt === 'kr')
-      ? (o.prevDay ? T('rkCapSubPre', { d: prevMd.length === 8 ? prevMd.slice(4, 6) + '.' + prevMd.slice(6, 8) : '' }) : T('rkNote'))
+      ? (o.prevDay ? T('rkCapSubPre', { d: prevMd.length === 8 ? prevMd.slice(4, 6) + '.' + prevMd.slice(6, 8) : '' }) : (krRankOpenNow() ? T('rkNote') : krRankClosedLbl()))
       : T('rkNoteUs');
     g.fillText(sjFit(g, sub, R - L - 4, 10, 700, 8).text, L, 87);
     g.strokeStyle = 'rgba(212,175,95,0.22)'; g.lineWidth = 1;
@@ -6771,7 +6789,7 @@ window.__ML_SVG = function (name, cls, size) {
     const mapTop = mapHeadTop + 20;
     const panelH = mapH + 12;
     const legendY = mapTop + panelH + 14;
-    const H = Math.round(legendY + 82);   /* v4.12.45 · 하단 검색 한 줄 여백 +24 */
+    const H = Math.round(legendY + (inf.srcNote ? 108 : 82));   /* v4.12.80 · 출처 한 줄 자리 */
     const { cv, g } = capBase(W, H);
     capBrandRow(g, W, PAD, 38, T('liqAsOf') + ' ' + kstHMS(ts));
     capGoldTitle(g, '💥 ' + T('liqTitle'), PAD, 76, 22, inner - 12);
@@ -6864,6 +6882,13 @@ window.__ML_SVG = function (name, cls, size) {
     /* v4.12.79 · 범례 2행 — 오른쪽 롱/숏 청산 벽(막대) 표시 추가 */
     let lx2 = PAD;
     const ly2 = legendY + 17;
+    /* v4.12.80 · P1-4 — 화면과 같은 출처·등락 기준 한 줄 (4대 거래소 실청산 liquidation.lol · 히트맵 추정 거래소 · 등락 기준) */
+    if (inf.srcNote) {
+      g.fillStyle = '#7f8fab'; g.font = '600 7.9px ' + FONT; g.textAlign = 'center';
+      const snl = capFit(g, String(inf.srcNote), inner, 7.9, 600, 6.2);
+      g.fillText(snl.text, W / 2, ly2 + 20);
+      g.textAlign = 'left';
+    }
     g.fillStyle = '#ef4444'; capRound(g, lx2, ly2 - 8, 9, 9, 2); g.fill();
     lx2 += 13;
     g.fillStyle = '#a9b8d0'; g.font = '700 9px ' + FONT; g.textAlign = 'left';
@@ -6881,10 +6906,11 @@ window.__ML_SVG = function (name, cls, size) {
     capFooter(g, W, PAD, H - 48);
     return { cv, name: 'market-live-liq-' + sym.toLowerCase() + '-' + (inf.tfKey || '24h') + '-' + kstYmdCompact() + '-' + kstHM().replace(':', '') + '.png' };
   }
-  function liqShareText(d, sym, tfLabel) {
+  function liqShareText(d, sym, tfLabel, hdat) {
     const a = (d && d.assets && d.assets[sym]) || {};
     const m = (d && d.market) || {};
-    const lines = ['💥 ' + T('liqTitle') + ' · ' + sym + '/USDT' + (tfLabel ? ' · ' + tfLabel : ''), pxTxt(a.price) + ' (' + fmtPct(isNum(a.chg24h) ? a.chg24h : NaN) + ')']; 
+    const lines = ['💥 ' + T('liqTitle') + ' · ' + sym + '/USDT' + (tfLabel ? ' · ' + tfLabel : ''), pxTxt(a.price) + ' (' + fmtPct(isNum(a.chg24h) ? a.chg24h : NaN) + ' · 24시간 전 대비)'];
+    try { const rex = (hdat && hdat.realExchanges && hdat.realExchanges.length) ? hdat.realExchanges.join('·') : 'Binance·Bybit·OKX·Bitget'; const exs = (hdat && hdat.exchanges && hdat.exchanges.length) ? hdat.exchanges.join('·') : 'OKX·Gate·Bitget'; lines.push('출처: 실청산 ' + rex + ' (liquidation.lol) · 히트맵 추정 ' + exs); } catch (_) {}
     lines.push(T('liqRatio') + ' ' + (a.ratio && isNum(a.ratio.v) ? fmt(a.ratio.v, 2) : '–') + ' · ' + T('liqOi') + ' ' + (a.oi && isNum(a.oi.usd) ? usdShort(a.oi.usd) : '–'));
     LIQ_WIN_KEYS.forEach(([k, tk]) => {
       const w = m[k] || {};
@@ -6900,11 +6926,12 @@ window.__ML_SVG = function (name, cls, size) {
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.12.79';
+  const NOTICE_LATEST = '4.12.80';
   const NOTICE_LS = 'ml.noticeReadVer';
   /* v4.12.23 · 📢 공지사항 대정비(사용자 요청) — 사소한 수정·개발 용어는 다 빼고,
      일반 이용자가 체감하는 굵직한 소식 5건만 짧고 쉽게 4개국어 [한국어, English, 中文, 日本語] */
   const NOTICES = [
+    {"ver": "v4.12.80", "date": "2026.12.26", "t": ["📰 뉴스 탭 개편(속보·증시·코인·생활경제 4칸) + 📊 브리핑 카드·복사 + 💥 청산맵 분봉·전체화면 + 🧹 대청소", "📰 News tabs rebuilt (Breaking · Markets · Crypto · Living 4-segment card) + 📊 Briefing card & copy + 💥 Liquidation map intervals & fullscreen + 🧹 Clean-up", "📰 新闻标签改版（快讯·股市·加密·生活经济 4格卡片）+ 📊 简报卡与复制 + 💥 清算图分时·全屏 + 🧹 大清理", "📰 ニュースタブ刷新（速報・株式・暗号資産・生活経済の4枠）＋ 📊 ブリーフィングカード・コピー＋ 💥 清算マップの足種・全画面＋ 🧹 整理"], "it": [["뉴스 탭을 새로 만들었어요. 맨 위 4칸(⚡속보 · 증시·경제 · 코인 · 생활경제)을 누르면 각 칸의 1~10위 기사가 보도 건수와 함께 한 줄로 정리되고, 아래로 흐르는 실시간 티커가 다음 기사를 알려줘요. 그 아래 '마켓라이브 브리핑' 카드는 국내 증시·해외·거시·코인에서 핵심 2건씩만 골라 ▸제목 →한 줄 요약 (출처) 순으로 보여 주고, [📋 브리핑 복사]를 누르면 같은 내용이 카톡에 붙여넣기용으로 복사돼요. 뉴스 캡처 이미지도 같은 브리핑을 그대로 그려 화면·이미지·복사본이 1:1로 같아요. 모든 뉴스는 누르면 앱 안에서 먼저 열리고, '원문 보기'를 눌러야 밖으로 나가요(그냥 눌렀다고 새 탭으로 튕기던 문제 수정). 맨 아래에는 ☕ 쉬어가기 · 스포츠·연예 카드가 조용히 붙어 있고, 영문 헤드라인은 [한글 번역] 버튼으로 한 번에 번역할 수 있어요. 💥 청산맵은 종목 차트와 같은 '분봉 1·3·5·15·30·60·120·240분 + 일·주·월' 선택으로 바꾸고, 차트를 화면 가득 보는 ⛶ 전체화면 버튼을 넣었어요. 차트는 오른쪽 전용 칸을 없애 캔들이 100% 폭을 쓰고, 청산 벽 막대는 뒤에 반투명으로 깔려 캔들을 가리지 않아요. 차트 끝에 닿은 채로 계속 밀면 페이지가 자연스럽게 스크롤돼요. 기사 본문은 기자 소개·이메일·구독 박스를 걷어 내고 핵심 2~4문단만 문장이 끝나는 자리에서 깔끔하게 보여 줘요. 홈 위쪽의 '서버 업그레이드 중' 배지는 없앴고, 24시간 해외가에는 대표 코인(비트코인·이더리움)이 추가됐어요. 🧹 자잘한 문제들도 한꺼번에 정리했어요 — 수급 화살표 중복, 공매도 비중 표시, 휴장일 '실시간' 문구, 주식 목록 메타 2줄 통일과 100위 더보기, 지표 칩 좌우 페이드, 검색 인기 급상승 TOP 5, PC 넓은 화면 잘림과 /report/ 주소 오류 등."]]},
     {"ver": "v4.12.79", "date": "2026.12.26", "t": ["🧭 하단 탭 6개(홈·시장·관심·캘린더·뉴스·모의투자) + 우상단 ☰ 전체메뉴 · 🏠 공식 홈페이지 · 🧹 홈 대청소 · 👥 방문자 D1 실시간", "🧭 6 bottom tabs (Home·Markets·Watchlist·Calendar·News·Paper) + ☰ menu · 🏠 Official website · 🧹 Home cleanup · 👥 Real-time visit stats on D1", "🧭 底部6个标签(首页·市场·自选·日历·新闻·模拟投资) + 右上角 ☰ 菜单 · 🏠 官网 · 🧹 首页大扫除 · 👥 访客统计改为D1实时", "🧭 下部タブ6つ(ホーム・市場・ウォッチ・カレンダー・ニュース・模擬投資)＋右上 ☰ メニュー · 🏠 公式サイト · 🧹 ホーム整理 · 👥 訪問者集計をD1でリアルタイム保存"], "it": [["하단 탭을 6개 한 줄로 정리했어요 — 홈 · 시장 · 관심 · 캘린더 · 뉴스 · 모의투자. 관심종목이 '관심' 탭으로 승격돼 추가·관리·순서 편집·종목 클릭 상세를 한 화면에서 쓸 수 있고, '모의투자' 탭은 통합 모의투자 화면으로 바로 들어가요. 우상단 새로고침 버튼은 없애고 그 자리에 ☰ 전체메뉴를 넣었어요 — 개미놀이터(기도매매·3D 월드·투표)·청산맵·김프·테마·AI 증시비서·로또·명언·사주와 설정·카카오톡 채널·1:1 문의·공지·개인정보처리방침이 두 묶음으로 정리돼 있어요. 종목 상세의 네이버 종토방 옆에는 공식 홈페이지 버튼이 생겼어요(주소가 없는 종목은 버튼이 아예 나오지 않아요). 홈은 1층~4층 같은 내부 용어를 걷어내고 점프 칩을 핵심 7개로 줄였으며, 위 24시간 해외가 보드와 글로벌 마켓의 같은 숫자가 헷갈리지 않게 24H 참고가·정규장 마감을 표시했어요. 휴장일에는 첫 화면에 '다음 개장 12/28(월) 09:00 KST' 한 줄이 뜨고요. 방문자 집계는 이제 D1에 요청 즉시 저장돼 재배포·접속 지역과 상관없이 누락 없이 쌓여요. 청산맵은 PC 넓은 화면에서 차트와 실청산·추정 표를 좌우 2열로 시원하게 보여주고, 공유 이미지 범례에 롱·숏 청산 벽을 표시했어요. 인기 목록의 긴 종목명이 스파크라인에 닿던 문제와 모바일 크롬 글자 자동축소도 고쳤어요.", "The bottom bar is now six tabs in one row — Home · Markets · Watchlist · Calendar · News · Paper trading. Watchlist is promoted to its own 'Watchlist' tab (add, manage, reorder, tap for details), and 'Paper trading' opens the integrated paper-trading screen directly. The refresh button is gone and ☰ opens an all-in-one menu with Ant Playground (prayer trading · 3D world · polls), liquidation map, kimchi premium, themes, AI assistant, lotto, quotes, fortune — plus settings, KakaoTalk channel, 1:1 chat, notices and privacy policy. Stock details now show an Official website button next to Naver's board button (hidden when no site is known). Home dropped the internal 'floor' labels, cut jump chips to seven, and marks the 24H board as reference prices and closed markets as regular-session close so duplicate numbers no longer confuse. On holidays a one-line banner shows the next open (12/28 Mon 09:00 KST). Visit stats are now written to D1 immediately, so nothing is lost across redeploys or regions. On wide PC screens the liquidation map shows chart and live-liq/estimate tables in two columns, and the share card legend now explains long/short liquidation walls. Long names touching the sparkline in the Popular list and mobile Chrome text autosizing are fixed too.", "底部标签整理为一行6个——首页 · 市场 · 自选 · 日历 · 新闻 · 模拟投资。自选股升格为‘自选’标签（添加·管理·调整顺序·点击看详情），‘模拟投资’直接进入综合模拟投资画面。右上角刷新按钮已去掉，换成 ☰ 全部菜单（蚂蚁乐园·清算图·泡菜溢价·主题·AI助手·彩票·名言·八字，以及设置·KakaoTalk频道·1:1咨询·公告·隐私政策）。个股详情在Naver讨论区旁新增官方网站按钮（没有网址的个股不显示）。首页移除了‘1层~4层’等内部用语，跳转标签缩减为7个，24H板和全球市场用‘24H参考价·正规市场已收盘’加以区分，休市日首屏显示一行‘下次开市 12/28(周一) 09:00 KST’。访客统计改为即时写入D1，不再因重新部署或地区而漏记。清算图在PC宽屏改为左右两列（图表+实时清算·估算表），分享图图例新增多空清算墙。热门列表长名称碰到走势线、手机Chrome字体自动缩放的问题也已修复。", "下部タブを1行6つに整理しました——ホーム・市場・ウォッチ・カレンダー・ニュース・模擬投資。ウォッチリストが「ウォッチ」タブに昇格し、追加・管理・並び替え・詳細表示が1画面ででき、「模擬投資」タブは統合模擬投資画面へ直接入ります。右上の更新ボタンをなくして ☰ メニューを置きました——アリの広場・清算マップ・キムチプレミアム・テーマ・AIアシスタント・ロト・名言・四柱、そして設定・KakaoTalkチャンネル・1:1お問い合わせ・お知らせ・プライバシーポリシーを2グループに整理。銘柄詳細のNaver掲示板の隣に公式サイトボタンを追加しました（URLがない銘柄はボタンを表示しません）。ホームは「1層〜4層」の内部表現をなくし、ジャンプチップを7つに絞り、24Hボードとグローバル市場の数字が混同しないよう「24H参考値・通常取引終了」を表示します。休場日の最初の画面には「次の取引開始 12/28(月) 09:00 KST」を1行で出します。訪問者集計はD1へ即時保存するようになり、再デプロイや地域に関係なく漏れなく積み上がります。清算マップはPCの広い画面でチャートと実清算・推定表を左右2列で表示し、共有画像の凡例にロング/ショート清算の壁を追加しました。人気リストの長い銘柄名がスパークラインに接する問題と、モバイルChromeの文字自動縮小も修正しました。"]]},
     {"ver": "v4.12.78", "date": "2026.12.26", "t": ["🌙 청산맵 새 디자인 + 상단 탭 7개로 정리 + 뉴스 글씨 확대 + 카카오톡 채널", "🌙 Redesigned liquidation map + 7 main tabs + larger news text + KakaoTalk channel", "🌙 清算图全新设计 + 顶部标签精简为7个 + 新闻字号放大 + KakaoTalk 频道", "🌙 清算マップ刷新＋上部タブを7つに整理＋ニュース文字拡大＋KakaoTalkチャンネル"], "it": [["💥 청산맵을 기존 차트와 같은 방식으로 쓸 수 있게 새로 만들었어요. 손가락으로 드래그해 시간을 옮기고, 두 손가락으로 벌리거나 PC 마우스 휠로 확대하고, 두 번 탭하면 처음 크기로 돌아와요. 앱을 열면 현재가 ±5% 부근의 캔들이 크고 선명하게 보이고, 배경 히트맵은 캔들을 가리지 않도록 은은하게 낮췄어요. 오른쪽 전용 칸에는 현재가 아래 롱 청산(빨강)·위 숏 청산(초록) 벽 막대와 가장 큰 청산 TOP 5 금액($12.4M 같은 표시)이 차트를 단 1픽셀도 가리지 않고 그려져요. 축소하면 막대는 자동으로 합쳐져 뭉개지지 않아요. 📱 상단 카테고리는 13개에서 7개(24H · 인기 · 지수 · 선물 · 주식 · 코인 · 원자재·환율·채권)로 정리했어요. 둥근 알약 대신 밑줄 탭으로 바꾸고, 하위 항목(관심종목·국내 ETF·반도체·공매도·수급상위 등)은 두 번째 줄 밑줄 필터로 한 번에 골라요. 목록 한 줄도 더 촘촘해져 한 화면에 더 많이 들어와요. 📰 뉴스 기사 글씨를 키웠어요(본문 15px · 제목 18.5px). 해외 기사 본문에 섞여 나오던 HTML·스크립트 찌꺼기와 'Reviewed by'·'Share' 중복 줄도 없앴어요. 💬 설정의 문의 카드와 아래 소개 푸터에 카카오톡 채널(@marketlive)과 1:1 문의하기 링크를 넣었어요. 홈의 '휴일에도 뛰는 해외가' 버튼도 라이트 모드에서 달 모양이 잘 보이게 다듬었어요.", "💥 The liquidation map now works like the rest of the charts. Drag to move through time, pinch with two fingers (or use the mouse wheel on PC) to zoom, and double-tap to reset. When you open it, candles around ±5% of the current price appear large and clear, while the background heatmap is kept subtle so it never covers the candles. A dedicated column on the right shows long liquidation walls below the price (red), short liquidation walls above it (green), and the TOP 5 largest liquidation amounts (like $12.4M) — without covering a single pixel of the chart. When zoomed out, bars merge automatically. 📱 The top categories went from 13 to 7 (24H · Popular · Indices · Futures · Stocks · Crypto · Commodities·FX·Bonds) with underline tabs instead of pills, and sub-items (watchlist, Korean ETFs, semiconductors, short selling, top flows and more) sit in a second underline filter row. List rows are tighter, so more fit on one screen. 📰 News text is larger (body 15px, headline 18.5px), and leftover HTML/script fragments and duplicated 'Reviewed by' · 'Share' lines in overseas articles are gone. 💬 The Settings contact card and the footer now link to our KakaoTalk channel (@marketlive) and 1:1 chat. The moon icon on the Home 'Overseas live on holidays' button is also clearer in light mode.", "💥 清算图现在可以像其他图表一样操作：拖动移动时间、双指（PC 为鼠标滚轮）缩放、双击恢复。打开后会显示现价 ±5% 附近清晰的大 K 线，背景热力图调淡，不再遮挡 K 线。右侧专用列显示现价下方的多头清算墙（红）、上方的空头清算墙（绿）以及最大的 TOP 5 清算金额（如 $12.4M），不会遮住图表任何一个像素；缩小时柱条会自动合并。📱 顶部分类由 13 个精简为 7 个（24H · 热门 · 指数 · 期货 · 股票 · 加密货币 · 大宗商品·汇率·债券），改用下划线标签；自选、韩国ETF、半导体、卖空、资金流前列等子项放入第二行下划线筛选。列表行更紧凑，一屏能看更多。📰 新闻字号放大（正文 15px、标题 18.5px），海外文章正文中混入的 HTML·脚本残渣和重复的 'Reviewed by'·'Share' 行也已清除。💬 设置中的咨询卡片与页脚新增 KakaoTalk 频道（@marketlive）和 1:1 聊天链接。首页“休市也运转的海外价”按钮的月亮图标在浅色模式下也更清晰。", "💥 清算マップが他のチャートと同じように操作できるようになりました。ドラッグで時間を移動、2本指ピンチ（PCはマウスホイール）で拡大、ダブルタップでリセットします。開くと現在値±5%付近のローソク足が大きくはっきり表示され、背景のヒートマップはローソク足を隠さないよう控えめにしました。右側の専用列には現在値の下のロング清算（赤）・上のショート清算（緑）のバーと、最大のTOP5清算金額（$12.4M など）をチャートを1ピクセルも隠さずに表示します。縮小するとバーは自動で統合されます。📱 上部カテゴリは13個から7個（24H・人気・指数・先物・株式・暗号資産・商品・為替・債券）に整理し、丸いピルから下線タブに変えました。ウォッチリスト・韓国ETF・半導体・空売り・需給上位などの下位項目は2行目の下線フィルターにまとめています。リストの行も詰まり、一画面により多く表示されます。📰 ニュースの文字を大きくしました（本文15px・見出し18.5px）。海外記事の本文に混ざっていた HTML・スクリプトの残骸や重複した 'Reviewed by'・'Share' 行も削除しました。💬 設定のお問い合わせカードとフッターに KakaoTalk チャンネル（@marketlive）と1:1チャットのリンクを追加しました。ホームの「休場日も動く海外価格」ボタンの月アイコンもライトモードではっきり見えます。"]]},
     {"ver": "v4.12.77", "date": "2026.12.26", "t": ["📅 증시캘린더 개편(핵심 필터·한글 태그·TOP 5) + 🏛️ 연준 금리 확률 1초 이해 + 🛠️ 전수 감사 P1 8건", "📅 Calendar overhaul (key filter · Korean tags · TOP 5) + 🏛️ Fed rate odds at a glance + 🛠️ 8 QA P1 fixes", "📅 财经日历改版（核心筛选·韩文标签·TOP 5）+ 🏛️ 美联储利率概率一目了然 + 🛠️ 全数审查 P1 8项", "📅 経済カレンダー刷新（重要フィルター・見出しタグ・TOP 5）＋ 🏛️ FRB金利確率をひと目で ＋ 🛠️ 全数監査 P1 8件"], "it": [["증시 캘린더가 한눈에 읽히도록 바뀌었어요. 기본은 ⚡ '핵심' 필터로 한국·미국 공식 일정(휴장·만기·금통위·FOMC·CPI·고용·PCE 등)과 미국의 주요 지표만 보여 주고, 해외 지표는 '기타', 전부는 '전체' 칩으로 볼 수 있어요. 해외 은행 휴일(Bank Holiday) 안내는 숨기지만 한국·미국 증시 휴장은 절대 숨기지 않아요. 달력 칸에는 점 대신 휴장·조기마감·FOMC·금통위·CPI·PCE·고용·GDP·배당·만기 같은 짧은 한글 태그가 최대 2줄 붙고, 시장 충격이 큰 날은 골드로 강조해요. 달력 아래에는 '다가오는 핵심 TOP 5' 날짜를 먼저 보여 주고, 날짜를 누르면 그날 일정 카드만 보여요. 🏛️ 연준 금리 확률 카드도 '다음 발표 1/28(목) D-34 → 인상 86% 예상' 한 줄 결론과 인하·동결·인상 3칸 카드로 다시 만들었어요(수치는 선물시장에서 자체 계산한 값 그대로이며 CME FedWatch가 아니에요). 회의별 확률은 5개씩 보여 주고 '?'를 누르면 기준금리·EFFR·계산 방식을 볼 수 있어요. 전수 감사에서 나온 P1 8건도 모두 고쳤어요 — 같은 화면의 '52주 위치'가 두 숫자로 나오던 문제(종합 요약 카드와 같은 52주 고저로 통일), 미장 상세 헤더가 장외 가격을 '휴장'으로 표시하던 문제(정규장 종가를 대표값으로, 시간외 가격은 별도 배지), 휴장·조기종료 일정 모달의 '숫자 비교·아직 발표 전' 보일러플레이트 제거, 투자자 매매동향 캡처 카드의 휴장일 '데이터 준비 중'→'휴장일 — 직전 거래일 확정치 기준' 안내와 제목 정리, 라이트 모드의 금색 글씨 대비 개선, 다국어(EN·ZH·JA) 부분 번역·잘림 보강, 국장을 보다가 히트맵을 열면 미장으로 열리던 문제(보고 있는 시장으로 열림), /ja/ 랜딩 페이지 가로 넘침 수정이에요.", "The market calendar now reads at a glance. The default 'Key' filter shows Korean and US official events (holidays, expiries, BOK, FOMC, CPI, jobs, PCE and more) plus major US indicators; overseas releases live under 'Others' and everything under 'All'. Overseas Bank Holiday notices are hidden, but Korean and US market holidays are never hidden. Calendar cells now carry up to two short Korean tags (holiday · early close · FOMC · BOK · CPI · PCE · jobs · GDP · dividend · expiry) instead of dots, with big-impact days highlighted in gold. Below the calendar, 'Upcoming key TOP 5' dates come first, and tapping a date shows just that day's event cards. The 🏛️ Fed rate odds card is rebuilt as a one-line conclusion ('Next 1/28 Thu D-34 → 86% expected hike') with a three-tile cut · hold · hike card (figures are calculated from futures prices, not CME FedWatch). Meeting-by-meeting odds show five at a time, and '?' reveals the policy rate, EFFR and how it is calculated. All eight P1 findings from the full audit are fixed too: the '52-week position' showing two different numbers on one screen (now uses the same 52-week high/low as the Overview card), the US detail header showing an after-hours price labelled 'Closed' (regular close is the headline value, after-hours shown as a separate badge), holiday/early-close calendar modals no longer show the 'Numbers · not released yet' boilerplate, the investor-flow capture card on holidays now says 'Holiday — last session final figures' instead of 'Preparing data' (and the title no longer says 'Live'), light-mode gold-on-gold text contrast is fixed, English/Chinese/Japanese partial translations and clipping are improved, opening the heatmap from the Korean market now opens the Korean heatmap, and the /ja/ landing page no longer overflows horizontally.", "财经日历现在一眼就能看懂。默认用“核心”筛选，只显示韩国·美国官方日程（休市·到期·韩国央行·FOMC·CPI·就业·PCE 等）和美国主要指标；海外指标放在“其他”，全部放在“全部”标签下。海外银行假日通知会隐藏，但韩国·美国股市休市绝不隐藏。日历格子不再显示圆点，而是最多两行简短的韩文标签（休市·提前收盘·FOMC·韩国央行·CPI·PCE·就业·GDP·分红·到期），影响较大的日子用金色强调。日历下方先显示“即将到来的核心 TOP 5”日期，点日期只看当天日程卡。🏛️ 美联储利率概率卡也改为一行结论（“下次发布 1/28(周四) D-34 → 预计加息 86%”）加降息·维持·加息三格卡（数值由期货市场自行计算，并非 CME FedWatch）。各次会议概率每次显示5个，按“?”可查看政策利率·EFFR·计算方式。全数审查的 P1 8项也全部修复——同一画面“52周位置”出现两个数字（统一为与综合摘要卡相同的52周高低价）、美股详情页眉把盘外价格标成“休市”（以正规收盘价为代表值，盘外价格单独徽标）、休市·提前收盘日程弹窗中的“数字比较·尚未发布”套话去除、投资者买卖动向截图卡休市日的“数据准备中”改为“休市日——以上一交易日确定值为准”并整理标题、浅色模式金色文字对比度改善、多语言（EN·ZH·JA）部分翻译与截断补全、看韩股时打开热力图却显示美股（改为按当前所看市场打开）、/ja/ 落地页横向溢出修复。", "経済カレンダーがひと目で読めるようになりました。既定では「重要」フィルターで韓国・米国の公式予定（休場・満期・韓国銀行・FOMC・CPI・雇用・PCEなど）と米国の主要指標だけを表示し、海外指標は「その他」、すべては「すべて」チップで見られます。海外の銀行休日（Bank Holiday）の案内は隠しますが、韓国・米国の株式市場の休場は決して隠しません。カレンダーのマスには点の代わりに休場・短縮取引・FOMC・韓国銀行・CPI・PCE・雇用・GDP・配当・満期などの短い見出しタグが最大2行付き、影響の大きい日はゴールドで強調します。カレンダーの下には「これからの重要 TOP 5」の日付を先に表示し、日付を押すとその日の予定カードだけを表示します。🏛️ FRB金利確率カードも「次回発表 1/28(木) D-34 → 利上げ 86% 予想」の1行結論と、利下げ・据え置き・利上げの3枠カードに作り直しました（数値は先物市場から独自計算したもので CME FedWatch ではありません）。会合別の確率は5件ずつ表示し、「?」を押すと政策金利・EFFR・計算方法を見られます。全数監査の P1 8件もすべて修正しました——同じ画面の「52週位置」が2つの数字になる問題（総合カードと同じ52週高安に統一）、米国株詳細ヘッダーが時間外価格を「休場」と表示する問題（正規取引の終値を代表値に、時間外は別バッジ）、休場・短縮取引の日程モーダルの「数値比較・まだ発表前」という定型文の除去、投資家別売買動向キャプチャカードの休場日の「データ準備中」→「休場日 — 直前取引日の確定値基準」の案内と見出し整理、ライトモードの金色文字のコントラスト改善、多言語（EN・ZH・JA）の部分翻訳・見切れの補強、韓国株を見ていてヒートマップを開くと米国株になる問題（見ている市場で開く）、/ja/ ランディングページの横はみ出し修正です。"]]},
@@ -28197,7 +28224,7 @@ window.__ML_SVG = function (name, cls, size) {
     });
   }
   /* v4.9.8 · 청산 히트맵 — 워커 Edge Cache(5m·15m·24h 30초 / 3d 60초 / 1h 60초 / 7d·1d 120초 / 1w 300초 / 1m 600초)를 존중하는 클라이언트 캐시 */
-  const LH_HEAT_TTL = { '5m': 25000, '15m': 25000, '1h': 50000, '24h': 25000, '3d': 50000, '7d': 110000, '1d': 110000, '1w': 280000, '1m': 560000 };
+  const LH_HEAT_TTL = { '1min': 25000, '3min': 25000, '5m': 25000, '15m': 25000, '30min': 25000, '1h': 50000, '2h': 50000, '4h': 50000, '1d': 110000, '1w': 280000, '1m': 560000 };
   async function fetchLiqHeat(s, t, force) {
     const k = 'liqh:' + s + ':' + t;
     if (force) mem.delete(k);
@@ -28275,17 +28302,6 @@ window.__ML_SVG = function (name, cls, size) {
           </div>
           <button type="button" class="w480-liq-helpbtn" data-liq-help aria-expanded="false" aria-controls="w480LiqHelp">${esc(T('liqHelpBtn'))} ▾</button>
           <button type="button" class="w480-liq-fold" data-liq-fold>${esc(T('liqFold'))} ▴</button>
-          <div class="w480-seg w480-liq-tfseg" role="tablist">
-            <button type="button" role="tab" data-tf="5m">${esc(T('liqTf5m'))}</button>
-            <button type="button" role="tab" data-tf="15m">${esc(T('liqTf15m'))}</button>
-            <button type="button" role="tab" data-tf="1h">${esc(T('liqTf1h'))}</button>
-            <button type="button" role="tab" data-tf="24h" class="on">${esc(T('liqTf24'))}</button>
-            <button type="button" role="tab" data-tf="3d">${esc(T('liqTf3d'))}</button>
-            <button type="button" role="tab" data-tf="7d">${esc(T('liqTf7d'))}</button>
-            <button type="button" role="tab" data-tf="1d">${esc(T('liqTf1d'))}</button>
-            <button type="button" role="tab" data-tf="1w">${esc(T('liqTf1w'))}</button>
-            <button type="button" role="tab" data-tf="1m">${esc(T('liqTf1m'))}</button>
-          </div>
         </div>
         <div class="w480-liq-body">
           <div class="w480-liq-help" id="w480LiqHelp" hidden>
@@ -28340,7 +28356,16 @@ window.__ML_SVG = function (name, cls, size) {
             <p class="w480-liq-cap">${esc(T('liqGaugeAll'))}</p>
             <div class="w480-liq-sub"><b>${esc(T('liqMapT'))}</b><span class="w480-liq-mapdesc">${esc(T('liqMapS', { n: 160 }))}</span></div>
             <div class="w480-liq-mapwrap">
-              <div class="w480-liq-maptop">
+              <div class="w480-liq-maptop" role="toolbar" aria-label="청산 히트맵 도구">
+              <div class="w480-liq-tfsel">
+                <button type="button" class="w480-liq-tfbtn w480-liq-tfdrop" data-liq-tfmenu-btn aria-haspopup="true" aria-expanded="false"><span data-liq-tfcur>분봉</span> ▾</button>
+                <div class="w480-liq-tfmenu" role="menu" hidden></div>
+                <button type="button" class="w480-liq-tfbtn" data-liq-tf="1d" role="tab">일</button>
+                <button type="button" class="w480-liq-tfbtn" data-liq-tf="1w" role="tab">주</button>
+                <button type="button" class="w480-liq-tfbtn" data-liq-tf="1m" role="tab">월</button>
+                <button type="button" class="w480-liq-tfbtn" data-liq-tf="1y" role="tab" disabled title="년봉은 데이터 제공처 제한으로 준비 중이에요">년</button>
+              </div>
+              <button type="button" class="w480-liq-fsbtn" data-liq-fs aria-label="${esc(T('liqFullView') || '전체화면')}" title="${esc(T('liqFullView') || '전체화면')}">⛶</button>
               <button type="button" class="w480-liq-tgl on" data-liq-heattgl aria-pressed="true">${esc(T('liqHeatTgl'))} <b>ON</b></button>
               <button type="button" class="w480-liq-rst" data-liq-reset disabled>↺ ${esc(T('liqResetView'))}</button>
               <span class="w480-liq-zoomval" data-liq-zoomval aria-live="polite"></span>
@@ -28395,7 +28420,7 @@ window.__ML_SVG = function (name, cls, size) {
     const feedMetaEl = q('.w480-liq-feedmeta');
     const foldBtn = q('[data-liq-fold]');
     const segBtns = Array.prototype.slice.call(root.querySelectorAll('.w480-liq-seg [data-sym]'));
-    const tfBtns = Array.prototype.slice.call(root.querySelectorAll('.w480-liq-tfseg [data-tf]'));
+    /* 분봉 드롭다운 메뉴 채우기 — 라벨은 간단한 한글(지원 tf 만) */
     const cvEl = q('.w480-liq-cv');
     const hovEl = q('.w480-liq-hov');
     const wrapEl = q('.w480-liq-mapwrap');
@@ -28412,14 +28437,26 @@ window.__ML_SVG = function (name, cls, size) {
     const heatBtnEl = q('[data-liq-heatretry]');
     let heatSlowT = 0;
 
-    /* v4.9.9p · 분봉(5m·15m)·시간봉(1h) 추가 — 가로 시간축 칩 9종 */
-    const TF_KEYS = ['5m', '15m', '1h', '24h', '3d', '7d', '1d', '1w', '1m'];
-    const TF_T = { '5m': 'liqTf5m', '15m': 'liqTf15m', '1h': 'liqTf1h', '24h': 'liqTf24', '3d': 'liqTf3d', '7d': 'liqTf7d', '1d': 'liqTf1d', '1w': 'liqTf1w', '1m': 'liqTf1m' };
+
+    /* v4.12.80 · 종목 차트와 1:1 통일 — 분봉 드롭다운(1·3·5·15·30·60·120·240분) + 일·주·월·년(년봉은 미지원 정직 표기) */
+    const TF_INTRA = [['1min', '1분'], ['3min', '3분'], ['5m', '5분'], ['15m', '15분'], ['30min', '30분'], ['1h', '60분'], ['2h', '120분'], ['4h', '240분']];
+    const TF_KEYS = ['1min', '3min', '5m', '15m', '30min', '1h', '2h', '4h', '1d', '1w', '1m'];
+    const TF_LABEL = { '1min': '1분', '3min': '3분', '5m': '5분', '15m': '15분', '30min': '30분', '1h': '60분', '2h': '120분', '4h': '240분', '1d': '일봉', '1w': '주봉', '1m': '월봉' };
+    const TF_T = { '1min': 'liqTf1m', '3min': 'liqTf3m', '5m': 'liqTf5m', '15m': 'liqTf15m', '30min': 'liqTf30m', '1h': 'liqTf1h', '2h': 'liqTf2h', '4h': 'liqTf4h', '1d': 'liqTf1d', '1w': 'liqTf1w', '1m': 'liqTf1m' };
     const TF_LONG = { '1d': true, '1w': true, '1m': true };
+    function liqTfLabel(t) { return TF_LABEL[t] || String(t || ''); }
     let helpOpen = false;
     let sym = store('liq.sym') === 'ETH' ? 'ETH' : 'BTC';
     const tfSaved = store('liq.tf');
-    let tf = TF_KEYS.indexOf(tfSaved) >= 0 ? tfSaved : '24h';
+    const TF_OLD = { '24h': '15m', '3d': '1h', '7d': '4h' };   /* 예전 9칩 저장값 → 가장 가까운 새 분봉 */
+    let tf = TF_KEYS.indexOf(tfSaved) >= 0 ? tfSaved : (TF_OLD[tfSaved] || '15m');
+    const tfMenuEl = q('.w480-liq-tfmenu');
+    if (tfMenuEl) tfMenuEl.innerHTML = TF_INTRA.map(([k, lab]) => `<button type="button" role="menuitem" class="w480-liq-tfmi" data-liq-tf="${k}">${esc(lab)}</button>`).join('');
+    const tfBtns = Array.prototype.slice.call(root.querySelectorAll('[data-liq-tf]'));
+    const tfMenuBtns = Array.prototype.slice.call(root.querySelectorAll('.w480-liq-tfmenu [data-liq-tf]'));
+    const tfMenuBtn = q('[data-liq-tfmenu-btn]');
+    const tfCurEl = q('[data-liq-tfcur]');
+    const fsBtnEl = q('[data-liq-fs]');
     /* v4.12.78 · 청산맵 A안 — view = { a, b } 봉 인덱스(봉 i 중심 = i, 전체 [-0.5, N-0.5]) · heatOn = 배경 히트맵 토글 */
     let lv = null;
     let heatOn = true;
@@ -28469,22 +28506,16 @@ window.__ML_SVG = function (name, cls, size) {
       helpBtn.innerHTML = esc(T('liqHelpBtn')) + (helpOpen ? ' ▴' : ' ▾');
     }
     function paintTfBtns() {
+      const isIntra = TF_INTRA.some((x) => x[0] === tf);
       tfBtns.forEach((b) => {
-        const on = b.getAttribute('data-tf') === tf;
+        const on = b.getAttribute('data-liq-tf') === tf;
         b.classList.toggle('on', on);
         b.setAttribute('aria-selected', on ? 'true' : 'false');
       });
+      if (tfCurEl) tfCurEl.textContent = isIntra ? liqTfLabel(tf) : '분봉';
+      if (tfMenuBtn) tfMenuBtn.classList.toggle('on', isIntra);
     }
-    /* v4.9.9p · 모바일 가로 스크롤 칩 줄 — 선택된 칩이 보이도록 스크롤 위치 보정 */
-    function ensureTfChipVisible() {
-      const seg = tfBtns[0] && tfBtns[0].parentNode;
-      if (!seg || !(seg.scrollWidth > seg.clientWidth)) return;
-      const b = tfBtns.find((x) => x.getAttribute('data-tf') === tf);
-      if (!b) return;
-      const l = b.offsetLeft, r = l + b.offsetWidth;
-      if (l < seg.scrollLeft) seg.scrollLeft = Math.max(0, l - 4);
-      else if (r > seg.scrollLeft + seg.clientWidth) seg.scrollLeft = r - seg.clientWidth + 4;
-    }
+    function ensureTfChipVisible() { /* v4.12.80 · 드롭다운 전환 — 가로 스크롤 칩 없음 */ }
 
     function gaugeOf(w) {
       if (w && isNum(w.longUsd) && isNum(w.shortUsd) && (w.longUsd + w.shortUsd) > 0) return w.longUsd / (w.longUsd + w.shortUsd) * 100;
@@ -28627,7 +28658,9 @@ window.__ML_SVG = function (name, cls, size) {
       if (a < -0.5) { a = -0.5; b = a + span; }
       if (b > N - 0.5) { b = N - 0.5; a = b - span; }
       if (a < -0.5) { a = -0.5; b = Math.min(N - 0.5, a + span); }
+      const keepY = lv && lv.y ? lv.y : null;   /* v4.12.80 · 세로(가격) 수동 범위 유지 */
       lv = { a: a, b: b };
+      if (keepY) lv.y = keepY;
     }
     function isDefaultView() {
       if (!curHeat() || !lv) return true;
@@ -28730,7 +28763,10 @@ window.__ML_SVG = function (name, cls, size) {
       for (let i = iA; i <= iB; i++) { const c = candles[i]; if (!c) continue; if (c[3] < lo) lo = c[3]; if (c[2] > hi) hi = c[2]; }
       if (!(hi > lo)) { const d = Math.abs(hi || curP || 1) * 0.005 || 1; hi += d; lo -= d; }
       const padV = (hi - lo) * 0.08;
-      const pLo = lo - padV, pHi = hi + padV, pspan = (pHi - pLo) || 1;
+      let pLo = lo - padV, pHi = hi + padV;
+      /* v4.12.80 · 세로(가격) 드래그로 옮긴 가격 범위가 있으면 그대로 유지 */
+      if (lv.y && isNum(lv.y.lo) && isNum(lv.y.hi) && lv.y.hi > lv.y.lo + 1e-9) { pLo = lv.y.lo; pHi = lv.y.hi; }
+      const pspan = (pHi - pLo) || 1;
 
       const compact = w < 480;
       const fTick = '700 ' + (compact ? 7.6 : 9.6) + 'px ' + LIQ_FONT;
@@ -28747,11 +28783,12 @@ window.__ML_SVG = function (name, cls, size) {
       const x0 = padL, x1 = w - padR, y0 = padT, y1 = h - padB;
       const pw = x1 - x0, ph = y1 - y0;
       if (pw < 90 || ph < 70) return;
-      /* v4.12.78 · 최우선 원칙 "차트는 가리면 안돼" — 오른쪽 전용 레일(약 27%)을 떼어 캔들은 왼쪽에만.
-         캔들 최우측 = xc. 벽 막대·TOP5 금액 칩은 [xc, x1] 안에만 그려 캔들 가림 0px */
-      const railW = Math.max(compact ? 64 : 84, Math.round(pw * RAIL_FRAC));
-      const xc = x1 - railW;
-      const cpw = xc - x0;            /* 캔들 플롯 폭 */
+      /* v4.12.80 · 캔들 100% 폭 — 우측 28% 전용 레일 폐지.
+         청산 벽 막대는 오른쪽 끝에서 왼쪽으로 뻗는 반투명 오버레이(0.42)로 깔고(캔들보다 먼저 그려 가림 0px),
+         TOP5 금액 태그는 가격축 안쪽(오른쪽)에 콤팩트하게 */
+      const railW = Math.max(compact ? 46 : 64, Math.round(pw * 0.16));
+      const xc = x1;
+      const cpw = xc - x0;            /* 캔들 플롯 폭 = 전체 */
       if (cpw < 70) return;
       const colW = cpw / vspan;
       const xOf = (i) => x0 + (i - a) * colW;
@@ -28806,6 +28843,50 @@ window.__ML_SVG = function (name, cls, size) {
             g.globalAlpha = 1;
           }
         }
+      }
+
+      /* 1-1b) v4.12.80 · 청산 벽 막대 오버레이 — 오른쪽 끝에서 왼쪽으로 뻗는 반투명 막대(opacity .42)
+         · 캔들보다 먼저 그려 캔들 가림 0px · 우측 전용 레일 없음 */
+      const prof = hdat._prof || new Float64Array(bins);
+      const maxW = Math.max(16, railW - 2);
+      const hMin2 = hdat.pMin, hMax2 = hdat.pMax, hSpan2 = Math.max(1e-9, hMax2 - hMin2);
+      const pxPerBin = (hSpan2 / bins) * (ph / pspan);
+      const kMerge = Math.max(1, Math.ceil(MERGE_PX / Math.max(0.4, pxPerBin)));
+      const bVis0 = clamp(Math.floor((pLo - hMin2) / hSpan2 * bins), 0, bins - 1);
+      const bVis1 = clamp(Math.ceil((pHi - hMin2) / hSpan2 * bins) - 1, 0, bins - 1);
+      const gFirst = Math.floor(bVis0 / kMerge), gLast = Math.floor(bVis1 / kMerge);
+      const groups = [];
+      let maxAmt = 0;
+      for (let gi = gFirst; gi <= gLast; gi++) {
+        const bs = gi * kMerge, be = Math.min(bins - 1, bs + kMerge - 1);
+        let amt = 0;
+        for (let bb = bs; bb <= be; bb++) amt += prof[bb] || 0;
+        if (!(amt > 0)) continue;
+        const p0 = hMin2 + (bs / bins) * hSpan2, p1 = hMin2 + ((be + 1) / bins) * hSpan2;
+        if (p1 < pLo || p0 > pHi) continue;
+        const yT = yOf(Math.min(p1, pHi)), yB = yOf(Math.max(p0, pLo));
+        if (yB - yT < 0.5) continue;
+        const mid = (p0 + p1) / 2;
+        const gr = { gi: gi, bs: bs, be: be, amt: amt, p0: p0, p1: p1, pMid: mid, yT: yT, yB: yB, side: mid < curP ? 'long' : 'short', top: false, rank: 0 };
+        if (amt > maxAmt) maxAmt = amt;
+        groups.push(gr);
+      }
+      const top5 = groups.slice().sort((p, q) => q.amt - p.amt).slice(0, 5);
+      top5.forEach((gr, idx) => { gr.top = true; gr.rank = idx + 1; });
+      if (groups.length && maxAmt > 0) {
+        g.save();
+        g.globalAlpha = 0.42;
+        for (let n = 0; n < groups.length; n++) {
+          const gr = groups[n];
+          const bh = Math.max(2, gr.yB - gr.yT - 1);
+          const by = gr.yT + ((gr.yB - gr.yT) - bh) / 2;
+          const wd = Math.max(2, (gr.amt / maxAmt) * maxW);
+          const bx = x1 - 1 - wd;
+          const col = gr.side === 'long' ? (gr.top ? LCOL.longHi : LCOL.long) : (gr.top ? LCOL.shortHi : LCOL.short);
+          liqRoundRect(g, bx, by, wd, bh, Math.min(2.5, bh / 2, wd / 2));
+          g.fillStyle = col; g.fill();
+        }
+        g.restore();
       }
 
       /* 1-2) 가로 격자 점선 */
@@ -28871,59 +28952,11 @@ window.__ML_SVG = function (name, cls, size) {
       }
       g.restore();   /* 캔들 플롯 클립 해제 */
 
-      /* ── 2) 우측 전용 레일 [xc..x1] — 롱/숏 청산 벽 막대 + TOP 5 금액 칩 (캔들 가림 0) ── */
-      const prof = hdat._prof || new Float64Array(bins);
-      const maxW = Math.max(18, railW - 4);
-      const pg = g.createLinearGradient(xc, 0, x1, 0);
-      pg.addColorStop(0, 'rgba(14,4,30,0)'); pg.addColorStop(1, 'rgba(14,4,30,0.42)');
-      g.fillStyle = pg; g.fillRect(xc, y0, railW, ph);
-
-      const hMin2 = hdat.pMin, hMax2 = hdat.pMax, hSpan2 = Math.max(1e-9, hMax2 - hMin2);
-      const pxPerBin = (hSpan2 / bins) * (ph / pspan);
-      const kMerge = Math.max(1, Math.ceil(MERGE_PX / Math.max(0.4, pxPerBin)));
-      const bVis0 = clamp(Math.floor((pLo - hMin2) / hSpan2 * bins), 0, bins - 1);
-      const bVis1 = clamp(Math.ceil((pHi - hMin2) / hSpan2 * bins) - 1, 0, bins - 1);
-      const gFirst = Math.floor(bVis0 / kMerge), gLast = Math.floor(bVis1 / kMerge);
-      const groups = [];
-      let maxAmt = 0;
-      for (let gi = gFirst; gi <= gLast; gi++) {
-        const bs = gi * kMerge, be = Math.min(bins - 1, bs + kMerge - 1);
-        let amt = 0;
-        for (let bb = bs; bb <= be; bb++) amt += prof[bb] || 0;
-        if (!(amt > 0)) continue;
-        const p0 = hMin2 + (bs / bins) * hSpan2, p1 = hMin2 + ((be + 1) / bins) * hSpan2;
-        if (p1 < pLo || p0 > pHi) continue;
-        const yT = yOf(Math.min(p1, pHi)), yB = yOf(Math.max(p0, pLo));
-        if (yB - yT < 0.5) continue;
-        const mid = (p0 + p1) / 2;
-        const gr = { gi: gi, bs: bs, be: be, amt: amt, p0: p0, p1: p1, pMid: mid, yT: yT, yB: yB, side: mid < curP ? 'long' : 'short', top: false, rank: 0 };
-        if (amt > maxAmt) maxAmt = amt;
-        groups.push(gr);
-      }
-      const top5 = groups.slice().sort((p, q) => q.amt - p.amt).slice(0, 5);
-      top5.forEach((gr, idx) => { gr.top = true; gr.rank = idx + 1; });
-
-      g.save();
-      g.beginPath(); g.rect(xc, y0, railW, ph); g.clip();
-      if (groups.length && maxAmt > 0) {
-        for (let n = 0; n < groups.length; n++) {
-          const gr = groups[n];
-          const bh = Math.max(2, gr.yB - gr.yT - 1);
-          const by = gr.yT + ((gr.yB - gr.yT) - bh) / 2;
-          const wd = Math.max(2, (gr.amt / maxAmt) * maxW);
-          const bx = x1 - 1 - wd;
-          const col = gr.side === 'long' ? (gr.top ? LCOL.longHi : LCOL.long) : (gr.top ? LCOL.shortHi : LCOL.short);
-          liqRoundRect(g, bx, by, wd, bh, Math.min(2.5, bh / 2, wd / 2));
-          g.fillStyle = col; g.fill();
-        }
-      }
-      g.restore();
+      /* ── 2) (v4.12.80 · 레일 폐지 — 벽 막대는 캔들 뒤 오버레이로 이동) ── */
 
       /* ── 3) 테두리·축 (클립 밖) ── */
       g.strokeStyle = 'rgba(190,150,255,0.26)'; g.lineWidth = 1;
       g.strokeRect(Math.round(x0) + 0.5, Math.round(y0) + 0.5, Math.round(cpw) - 1, Math.round(ph) - 1);
-      g.strokeStyle = 'rgba(190,150,255,0.18)';
-      g.strokeRect(Math.round(xc) + 0.5, Math.round(y0) + 0.5, Math.round(railW) - 1, Math.round(ph) - 1);
 
       /* 왼쪽 세로 컬러바 스케일 (0 ~ maxUsd) */
       const cbX = 2, cbW = 6;
@@ -28994,20 +29027,16 @@ window.__ML_SVG = function (name, cls, size) {
       }
       root.dataset.xticks = String(xDrawn);
 
-      /* TOP 5 청산 벽 금액 칩 — 반드시 레일 [xc..x1] 안에만! (캔들 가림 0) */
+      /* v4.12.80 · TOP 5 청산 벽 금액 태그 — 가격축 안쪽(오른쪽)에 콤팩트 · 캔들 가림 최소 */
       const placed = [];
-      const lh = compact ? 13 : 16;
+      const lh = compact ? 12.5 : 15;
       g.font = fLab;
       for (let n = 0; n < top5.length; n++) {
         const gr = top5[n];
         const txt = usdShort(gr.amt);
         const tw = g.measureText(txt).width;
-        const lw = Math.min(railW - 4, Math.round(tw) + (compact ? 8 : 10));
-        const barW = Math.max(2, (gr.amt / maxAmt) * maxW);
-        let lx;
-        if (barW >= lw + 4) lx = x1 - 1 - lw - 2;          /* 막대 안에 들어가면 막대 위에 */
-        else lx = Math.max(xc + 1, x1 - 1 - barW - lw - 3); /* 짧으면 막대 끝 왼쪽 — 단 레일 왼쪽 밖으로는 절대 안 나감 */
-        lx = clamp(lx, xc + 1, x1 - lw - 1);
+        const lw = Math.min(Math.max(46, railW - 2), Math.round(tw) + (compact ? 8 : 10));
+        let lx = clamp(x1 - lw - 1, x0 + 2, x1 - lw - 1);
         const cy = (gr.yT + gr.yB) / 2;
         const ly = clamp(cy - lh / 2, y0 + 1, y1 - lh - 1);
         const offs = [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6];
@@ -29025,20 +29054,15 @@ window.__ML_SVG = function (name, cls, size) {
         if (chosen == null) continue;
         const box = { x: lx, y: chosen, w: lw, h: lh };
         placed.push(box);
-        const midY = chosen + lh / 2;
-        if (Math.abs(midY - cy) > lh * 0.75) {
-          g.strokeStyle = gr.side === 'long' ? 'rgba(251,113,133,0.55)' : 'rgba(110,231,183,0.55)';
-          g.lineWidth = 1;
-          g.beginPath(); g.moveTo(box.x + box.w, midY); g.lineTo(Math.min(x1 - 1, box.x + box.w + 8), midY); g.lineTo(Math.min(x1 - 1, box.x + box.w + 8), cy); g.stroke();
-        }
         liqRoundRect(g, box.x, box.y, box.w, box.h, 4);
-        g.fillStyle = 'rgba(16,6,34,0.92)'; g.fill();
+        g.fillStyle = 'rgba(16,6,34,0.88)'; g.fill();
         g.strokeStyle = gr.side === 'long' ? LCOL.longBd : LCOL.shortBd; g.lineWidth = 1; g.stroke();
         g.fillStyle = gr.side === 'long' ? LCOL.longTx : LCOL.shortTx;
         g.textAlign = 'center'; g.textBaseline = 'middle';
         g.font = fLab;
         g.fillText(txt, box.x + box.w / 2, box.y + box.h / 2 + 0.6);
       }
+      g.textAlign = 'left'; g.textBaseline = 'alphabetic';
       root.dataset.labels = String(placed.length);
       root.dataset.labelboxes = placed.map((p) => [Math.round(p.x), Math.round(p.y), Math.round(p.w), Math.round(p.h)].join(',')).join(';');
 
@@ -29121,7 +29145,7 @@ window.__ML_SVG = function (name, cls, size) {
       if (!alive) return;
       const s = sym, t = tf, key = s + '|' + t;
       const rec = heatByKey[key];
-      const ttl = ({ '5m': 26000, '15m': 26000, '1h': 52000, '24h': 26000, '3d': 52000, '7d': 115000, '1d': 115000, '1w': 290000, '1m': 580000 })[t] || 115000;
+      const ttl = ({ '1min': 26000, '3min': 26000, '5m': 26000, '15m': 26000, '30min': 26000, '1h': 52000, '2h': 52000, '4h': 52000, '1d': 115000, '1w': 290000, '1m': 580000 })[t] || 115000;
       if (!force && rec && Date.now() - rec.at < ttl) return;
       if (heatLoading === key) return;
       heatLoading = key;
@@ -29173,12 +29197,21 @@ window.__ML_SVG = function (name, cls, size) {
         const j = await fetchLiq(force);
         if (!alive) return;
         if (!j || !j.ok) throw new Error('liq fail');
+        /* v4.12.80 · P2-3 — 일시 빈값이면 직전 값·기준시각 유지(깜빡임 방지) */
+        if (data && data.assets && j.assets) {
+          for (const k of Object.keys(data.assets)) {
+            const na = j.assets[k], pa = data.assets[k];
+            if (pa && (!na || !na.price || !isNum(na.price))) { j.assets[k] = Object.assign({}, pa, { stale: true }); }
+          }
+        }
         data = j;
         fetchedAt = Date.now();
         root.classList.remove('err');
+        root.dataset.liqat = String(fetchedAt);
         paintAll();
       } catch (_) {
         if (!alive) return;
+        if (data) { try { root.dataset.stale = '1'; if (asOfEl) asOfEl.textContent = T('liqAsOf') + ' ' + kstHMS(fetchedAt) + ' · 직전 값 유지'; } catch (_) {} }
         if (!data) {
           root.classList.add('err');
           asOfEl.textContent = T('liqFail');
@@ -29221,12 +29254,21 @@ window.__ML_SVG = function (name, cls, size) {
       scheduleDraw();
       loadHeat(false);
     }));
+    function closeTfMenu() { if (tfMenuEl) tfMenuEl.hidden = true; if (tfMenuBtn) tfMenuBtn.setAttribute('aria-expanded', 'false'); }
+    if (tfMenuBtn) tfMenuBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!tfMenuEl) return;
+      tfMenuEl.hidden = !tfMenuEl.hidden;
+      tfMenuBtn.setAttribute('aria-expanded', tfMenuEl.hidden ? 'false' : 'true');
+    });
+    document.addEventListener('click', (e) => { if (tfMenuEl && !tfMenuEl.hidden && !(e.target.closest && e.target.closest('.w480-liq-tfsel'))) closeTfMenu(); });
     tfBtns.forEach((b) => b.addEventListener('click', () => {
-      const t = b.getAttribute('data-tf');
+      const t = b.getAttribute('data-liq-tf');
+      closeTfMenu();
       if (TF_KEYS.indexOf(t) < 0 || t === tf) return;
       tf = t;
       store('liq.tf', tf);
-      lv = null;
+      lv = null;   /* 기간이 바뀌면 Y축 수동 스케일도 초기화 */
       if (hov) { hov = null; if (hovEl) hovEl.hidden = true; }
       paintTfBtns();
       ensureTfChipVisible();
@@ -29260,15 +29302,18 @@ window.__ML_SVG = function (name, cls, size) {
       const a = data && data.assets && data.assets[sym];
       if (!a) { toast(T('liqFail')); return; }
       try { drawMap(); } catch (_) {}
-      const tfLabel = T(TF_T[tf]);
+      const tfLabel = liqTfLabel(tf);
       const dv0 = defaultView();
       const zx0 = (dv0 && lv) ? (dv0.b - dv0.a) / Math.max(0.001, lv.b - lv.a) : 1;
       const zTxt = zx0 > 1.02 ? (' · ' + zx0.toFixed(1) + '×') : '';
       const hdat = curHeat();
       let out = null;
-      try { out = liqCardCanvas(data, sym, cvEl, { tfKey: tf, tfLabel: tfLabel + zTxt, maxUsd: hdat ? hdat.maxUsd : 0, src: hdat ? exNameOf(hdat) : T('liqExAll') }); } catch (_) { out = null; }
+      const _exs = (hdat && Array.isArray(hdat.exchanges) && hdat.exchanges.length) ? hdat.exchanges.join('·') : 'OKX·Gate·Bitget';
+      const _rex = (hdat && Array.isArray(hdat.realExchanges) && hdat.realExchanges.length) ? hdat.realExchanges.join('·') : 'Binance·Bybit·OKX·Bitget';
+      const _srcNote = '출처: 실시간 청산·롱숏비율·OI = ' + _rex + ' 4대 거래소 (liquidation.lol) · 히트맵 추정 = ' + _exs + ' · 등락 기준 24시간 전 대비';
+      try { out = liqCardCanvas(data, sym, cvEl, { tfKey: tf, tfLabel: tfLabel + zTxt, maxUsd: hdat ? hdat.maxUsd : 0, src: T('liqExAll'), srcNote: _srcNote }); } catch (_) { out = null; }
       if (!out) { toast(T('capFail')); return; }
-      openWidgetCap(out.cv, out.name, liqShareText(data, sym, tfLabel + zTxt));
+      openWidgetCap(out.cv, out.name, liqShareText(data, sym, tfLabel + zTxt, hdat));
     });
     /* 호버/드래그 — 마우스는 이동만으로, 터치는 누르거나 끌어서 상세 표시
        v4.9.9o · 십자가 드래그 중 페이지 스크롤 잠금 — 캔버스에 touch-action:none(CSS) +
@@ -29280,6 +29325,34 @@ window.__ML_SVG = function (name, cls, size) {
        touch: 탭=십자선 고정/해제 · 드래그=팬 · 두 손가락=핀치(중심 고정) · 두 번 탭=초기화 */
     let drag = null, pinch = null, lastTap = { t: 0, x: 0, y: 0 };
     const ptrs = new Map();
+    /* v4.12.80 · ⛶ 전체화면 — 같은 카드 DOM 을 모달로 옮겨 상하좌우 2D 패닝·핀치 줌·십자선·봉 선택·히트맵 ON/OFF·닫기 그대로 */
+    let fsEl = null, fsPh = null, fsOpen = false;
+    function openLiqFs() {
+      if (fsOpen) return;
+      const card = root.querySelector('.w480-liq-card'); if (!card) return;
+      fsEl = document.createElement('div'); fsEl.className = 'liq-fs'; fsEl.id = 'liqFs'; fsEl.setAttribute('role', 'dialog'); fsEl.setAttribute('aria-modal', 'true');
+      fsEl.innerHTML = '<div class="liq-fs-in"><div class="liq-fs-hd"><b>💥 ' + esc(T('liqTitle')) + ' · ' + esc(sym) + '/USDT</b><span class="liq-fs-hint">드래그 이동 · 핀치/휠 확대 · 두 번 탭 초기화</span><button type="button" class="liq-fs-close" data-liq-fsclose aria-label="닫기">✕</button></div><div class="liq-fs-body"></div></div>';
+      document.body.appendChild(fsEl);
+      fsPh = document.createComment('liq-fs');
+      card.parentNode.insertBefore(fsPh, card);
+      fsEl.querySelector('.liq-fs-body').appendChild(card);
+      fsEl.querySelector('[data-liq-fsclose]').addEventListener('click', closeLiqFs);
+      document.documentElement.classList.add('liq-fs-open');
+      fsOpen = true;
+      try { history.pushState({ liqFs: 1 }, ''); } catch (_) {}
+      setTimeout(() => { try { drawMap(); } catch (_) {} try { syncUiForView(); } catch (_) {} }, 60);
+    }
+    function closeLiqFs() {
+      if (!fsOpen || !fsEl) return;
+      const card = fsEl.querySelector('.w480-liq-card');
+      if (card && fsPh && fsPh.parentNode) { fsPh.parentNode.insertBefore(card, fsPh); fsPh.remove(); }
+      fsEl.remove(); fsEl = null; fsPh = null; fsOpen = false;
+      document.documentElement.classList.remove('liq-fs-open');
+      setTimeout(() => { try { drawMap(); } catch (_) {} try { syncUiForView(); } catch (_) {} }, 60);
+    }
+    if (fsBtnEl) fsBtnEl.addEventListener('click', () => { if (fsOpen) closeLiqFs(); else openLiqFs(); });
+    document.addEventListener('keydown', (e) => { if ((e.key === 'Escape' || e.key === 'Esc') && fsOpen) closeLiqFs(); });
+    window.addEventListener('popstate', () => { if (fsOpen) closeLiqFs(); });
 
     cvEl.addEventListener('pointerdown', (e) => {
       if (e.cancelable) e.preventDefault();
@@ -29290,7 +29363,8 @@ window.__ML_SVG = function (name, cls, size) {
       if (ptrs.size === 1) {
         if (hov && hov.pinned) drag = { mode: 'cross', id: e.pointerId, x0: pt.x, y0: pt.y, moved: false, ptr: e.pointerType };
         else {
-          drag = { mode: 'pan', id: e.pointerId, x0: pt.x, y0: pt.y, a0: lv ? lv.a : 0, b0: lv ? lv.b : 1, moved: false, ptr: e.pointerType };
+          drag = { mode: 'pan', id: e.pointerId, x0: pt.x, y0: pt.y, a0: lv ? lv.a : 0, b0: lv ? lv.b : 1, moved: false, ptr: e.pointerType,
+            pLo0: geo ? geo.pLo : NaN, pHi0: geo ? geo.pHi : NaN };
           if (e.pointerType === 'mouse') hoverFromPt(pt, false);
         }
       } else if (ptrs.size === 2) {
@@ -29332,6 +29406,20 @@ window.__ML_SVG = function (name, cls, size) {
           const G = geo; if (!G) return;
           const shift = -(dx / Math.max(1, G.cpw)) * (drag.b0 - drag.a0);
           clampView(drag.a0 + shift, drag.b0 + shift);
+          /* v4.12.80 · 세로 드래그 = 가격(Y) 이동 · 데이터 경계(pMin/pMax)를 넘으면 초과분만큼 바깥 페이지가 스크롤되게 체이닝 */
+          let over = 0;
+          const spanY = drag.pHi0 - drag.pLo0;
+          if (Math.abs(dy) > 6 && isNum(spanY) && spanY > 0) {
+            const hd = curHeat();
+            const dP = -(dy / Math.max(1, G.ph)) * spanY;
+            let nLo = drag.pLo0 + dP, nHi = drag.pHi0 + dP;
+            const dMin = (hd && isNum(hd.pMin)) ? hd.pMin : -Infinity, dMax = (hd && isNum(hd.pMax)) ? hd.pMax : Infinity;
+            if (nHi > dMax) { over = (nHi - dMax) / spanY * G.ph; nHi = dMax; nLo = dMax - spanY; }
+            else if (nLo < dMin) { over = (nLo - dMin) / spanY * G.ph; nLo = dMin; nHi = dMin + spanY; }
+            if (lv) lv.y = { lo: nLo, hi: nHi };
+            if (!fsOpen && Math.abs(over) > 0.5) { try { window.scrollBy(0, -over); } catch (_) {} }
+            try { root.dataset.chain = String(Math.round(over)); } catch (_) {}
+          }
           if (hov) { hov = null; if (hovEl) hovEl.hidden = true; }
           syncUiForView();
           scheduleDraw();
@@ -29360,7 +29448,8 @@ window.__ML_SVG = function (name, cls, size) {
           pinch = null;
           if (ptrs.size === 1) {
             const rest = Array.from(ptrs.entries())[0];
-            drag = { mode: 'pan', id: rest[0], x0: rest[1].x, y0: rest[1].y, a0: lv ? lv.a : 0, b0: lv ? lv.b : 1, moved: true, ptr: 'touch' };
+            drag = { mode: 'pan', id: rest[0], x0: rest[1].x, y0: rest[1].y, a0: lv ? lv.a : 0, b0: lv ? lv.b : 1, moved: true, ptr: 'touch',
+              pLo0: geo ? geo.pLo : NaN, pHi0: geo ? geo.pHi : NaN };
             return;
           }
           drag = null;
@@ -30495,7 +30584,7 @@ window.__ML_SVG = function (name, cls, size) {
     d = d || {};
     if (kind === 'trend') return miniTrendCard(d);
     const W = 432, PAD = 22, inner = W - PAD * 2;
-    let icon = '', title = '', sub = '', big = '', bigCol = '#f5c451', rows = [], note = '', footNote = '';
+    let icon = '', title = '', sub = '', big = '', bigCol = '#f5c451', rows = [], note = '', footNote = '', todayLine = '';
     const cUp = '#ff6b7a', cDown = '#6aa8ff', cFlat = '#c9c1ad', cGold = '#f5c451';
     if (kind === 'hangang') {
       icon = '🌊'; title = T('hgTitle');
@@ -30527,6 +30616,10 @@ window.__ML_SVG = function (name, cls, size) {
         ['기준 시각', kcAt, cFlat],
       ];
       note = T('kcNote');
+      /* v4.12.80 · 오늘 한 줄 — 빈 하단 자리를 채우는 한 줄 요약 */
+      todayLine = isNum(pr) ? (pr > 0 ? '오늘 김프 ' + fmtPct(pr) + ' — 업비트가 해외보다 ' + Math.abs(pr).toFixed(1) + '% 비싸요'
+        : pr < 0 ? '오늘 역프 ' + fmtPct(pr) + ' — 업비트가 해외보다 ' + Math.abs(pr).toFixed(1) + '% 싸요'
+        : '오늘 김프 0% — 업비트와 해외 가격이 같아요') : '';
       footNote = 'market-live-kimchi';
     } else if (kind === 'fng') {
       icon = '😨'; title = '코인 공포·탐욕';
@@ -30542,6 +30635,7 @@ window.__ML_SVG = function (name, cls, size) {
         ['출처', 'alternative.me · 공포탐욕지수', cFlat],
       ];
       note = isNum(v) ? ('지금 시장 심리는 "' + (d.label || '') + '" 구간이에요. 0에 가까우면 극단적 공포, 100에 가까우면 극단적 탐욕입니다.') : '';
+      todayLine = isNum(v) ? ('오늘 투자 심리 ' + Math.round(v) + ' — ' + (d.label || '') + ' 구간' + (v < 25 ? ' · 극단적 공포에 가까워요' : v < 45 ? ' · 겁먹은 시장이에요' : v < 55 ? ' · 중립이에요' : v < 75 ? ' · 낙관적인 시장이에요' : ' · 과열에 가까워요')) : '';
       footNote = 'market-live-fng';
     } else if (kind === 'vix') {
       /* v4.12.57 · VIX 캡처 — 실제 공급원 기준일(전일 종가) 표시. 실시간 피드가 없으면 당일 캡처 시각을 기준처럼 쓰지 않는다 */
@@ -30561,6 +30655,7 @@ window.__ML_SVG = function (name, cls, size) {
         ['출처', 'CBOE · CNBC (현물 지수)', cFlat],
       ];
       note = isNum(pv) ? ('VIX ' + fmt(pv, 2) + ' — ' + (d.zone || '') + '. VIX가 갑자기 뛰면 시장이 불안해하고 있다는 신호예요.') : '';
+      todayLine = isNum(pv) ? ('오늘 VIX ' + fmt(pv, 2) + ' — ' + (d.zone || '') + (pv < 17 ? ' · 변동성 낮은 평온한 장세예요' : pv < 26 ? ' · 평소 수준이에요' : pv < 33 ? ' · 주의가 필요한 구간이에요' : ' · 공포 구간이에요')) : '';
       footNote = 'market-live-vix';
     } else {
       icon = '📷'; title = '마켓라이브 캡처'; sub = kstStamp(); big = '';
@@ -30580,7 +30675,10 @@ window.__ML_SVG = function (name, cls, size) {
     meas.font = '650 11.5px ' + FONT;
     const noteLines = note ? sjWrap(meas, note, inner - 4).slice(0, 2) : [];
     const yc = 116 + bigH + zoneH + rows.length * rowH;
-    const H = Math.round(yc + (note ? 56 : 8) + 82);   /* v4.12.45 · 하단 검색 한 줄 여백 +14 */
+    /* v4.12.80 · 실제 내용 높이에 맞춘 카드 높이 — 하단 200~250px 빈 공간 제거 + '오늘 한 줄' 박스 */
+    const noteH2 = noteLines.length ? (noteLines.length * 17 + 10) : 0;
+    const todayH = todayLine ? 52 : 0;
+    const H = Math.round(yc + noteH2 + todayH + 62);
     const { cv, g } = capBase(W, H);
     capBrandRow(g, W, PAD, 38, kstStamp());
     capGoldTitle(g, icon + ' ' + title, PAD, 80, 25, inner - 6);
@@ -30624,6 +30722,18 @@ window.__ML_SVG = function (name, cls, size) {
       const nl = sjWrap(g, note, inner - 4).slice(0, 2);
       g.fillStyle = '#b9ad93'; g.textAlign = 'left';
       nl.forEach((ln, i) => g.fillText(ln, PAD, y + 18 + i * 17)); y += nl.length * 17 + 10;
+    }
+    if (todayLine) {
+      const bx = PAD, by = y + 6, bw = inner, bh = 40;
+      capRound(g, bx, by, bw, bh, 10);
+      g.fillStyle = 'rgba(212,175,95,0.10)'; g.fill();
+      g.strokeStyle = 'rgba(212,175,95,0.34)'; g.lineWidth = 1; g.stroke();
+      g.textAlign = 'left'; g.font = '800 9.5px ' + FONT; g.fillStyle = '#e8c87a';
+      g.fillText('오늘 한 줄', bx + 12, by + 15);
+      const tlf = sjFit(g, todayLine, bw - 24, 12.5, 750, 8.5);
+      g.font = '750 ' + tlf.size + 'px ' + FONT; g.fillStyle = '#f4f7ff';
+      g.fillText(tlf.text, bx + 12, by + 32);
+      y += 52;
     }
     miniCapFooter(g, W, PAD, H - 40, false);
     const name = footNote + '-' + kstYmdCompact() + '-' + kstHM().replace(':', '') + '.png';

@@ -21,6 +21,7 @@
   var X_END   = Date.parse('2027-01-01T00:00:00+09:00');   /* exclusive — 2027-01-01 00:00 KST 자동 해제 */
   var LS_SNOW = 'mlx.snow';                 /* '1' | '0' (기본 ON) */
   /* v4.12.59c · 리본 문구를 '교체 중'으로 되돌리고 닫기 키를 srv3로 올린다 — 이전 문구를 캐시·닫기 상태로 못 본 사용자에게도 다시 보이게 */
+  var RIBBON_DISABLED = true;   /* v4.12.80 · 홈 상단 '이용자 증가로 실시간 서버 업그레이드 중' 리본 내림(A안) — 새 소식은 ☰ 메뉴 공지(ANNOUNCE/NOTICES)에 유지 */
   var LS_RIBBON = 'mlx.ribbonDismissed.srv4';   /* v4.12.66 · 문구 '업그레이드 중' 교체와 함께 키 갱신 */    /* 닫은 날짜 'YYYY-MM-DD' (KST) — 그날만 유지, 다음 날 다시 표시 */
   var DEFAULT_AUDIO = './assets/xmas-cafe-jazz.mp3?v=4.12.54';
   var MP3_VOL = 0.38;
@@ -247,6 +248,7 @@
     return lsGet(LS_RIBBON) === kstDateKey(getNow());
   }
   function buildRibbon() {
+    if (RIBBON_DISABLED) return true;   /* v4.12.80 · 상단 리본 미생성(홈 깔끔) */
     var hdr = byId('hdr') || $('.hdr');
     if (!hdr) return false;
     if (byId(ID.ribbon)) return true;
