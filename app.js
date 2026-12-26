@@ -16306,7 +16306,9 @@ function newsHoldScroll(fn) {
    · [국내 증시] / [해외·거시] / [코인] 각 2건(총 6건) · 비관련 잡기사 0건 · 한산하면 있는 만큼만
    · 모든 기사 클릭은 e.preventDefault → openNewsArticle() (앱 안 리더 모달) · 원문 보기만 외부 이동
    ══════════════════════════════════════════════════════════════ */
-const NEWS_BRIEF_JUNK = /(가구|기부|테니스|치지직|스포츠|야구|축구|배구|농구|골프|올림픽|월드컵|연예|아이돌|드라마|영화|개봉|예능|콘서트|시상식|결혼|열애|컴백|맛집|여행|레시피|축제|전시(?:회)?|박람회|부고|동정|포토|화보|칼럼|사설|만평|인사\s*\])/;
+const NEWS_BRIEF_JUNK = /(가구|기부|테니스|치지직|스포츠|야구|축구|배구|농구|골프|올림픽|월드컵|연예|아이돌|드라마|영화|개봉|예능|콘서트|시상식|결혼|열애|컴백|맛집|여행|레시피|축제|전시(?:회)?|박람회|부고|동정|포토|화보|칼럼|사설|만평|인사\s*\]|자살|자해|사망|숨져|숨진|사고|검거|체포|구속|영장|수사|재판|선고|기소|폭행|음주|마약|살인|성폭|실종|화재|붕괴|참사|국회|의원실|대통령|장관|여당|야당|민주당|국민의힘|선거|출마|파업|집회|시위|날씨|태풍|폭염|한파|미세먼지|cyberattack|cybersecurity|rogue AI|bank account|Editorial|newsletter|Week in Review)/i;
+const NEWS_BRIEF_MKT_EN = /(stock|stocks|market|markets|wall street|nasdaq|s&p|dow|futures|treasury|yield|yields|rate cut|fed|inflation|cpi|jobs report|payroll|oil|crude|gold|dollar|tariff|earnings|bond|recession|rally|selloff|bitcoin|ethereum|crypto|coin)/i;
+const NEWS_BRIEF_KR_NY = /(뉴욕증시|뉴욕 증시|나스닥|다우존스|S&P\s?500|월가)/;
 const NEWS_BRIEF_FIN = /(증시|주식|코스피|코스닥|지수|선물|환율|원\/달러|채권|국채|금리|기준금리|연준|FOMC|반도체|실적|영업이익|매출|공시|인수|합병|상장|배당|외국인|기관|ETF|펀드|시가총액|거래대금|수출|수입|물가|GDP|제조업|수주|투자|자사주|유상증자|파산|회생|관세|유가|WTI|비트코인|이더리움|가상자산|세금|금값|어닝|목표주가|상한가|하한가|급등|급락|폭등|폭락|사이드카|서킷|스태그|인플레|디폴트|달러|위안|리포트|증권|은행|거시|경제|소비|고용|무역|흑자|적자|물류|수출입|제조)/i;
 const NEWS_LIFE_RE = /(물가|장바구니|소비자|카드|할인|마트|편의점|배달|택배|요금|전기료|전기요금|가스요금|통신비|유가|기름값|집값|전세|월세|아파트|분양|청약|대출|금리|예금|적금|보험|연금|연말정산|종합소득세|세금|환급|최저임금|아르바이트|취업|채용|일자리|여행|항공|휴가|건강|병원|약국|의료|식품|먹거리|가계|저축|재테크|난방|구독|멤버십|포인트|적립|개편|출시|인상|인하|생활|서민|무상|지원금|수당|복지|돌봄|육아|출산|주거|임대|전월세|서민금융|햇살론|지자체|지방세|재산세|자동차세|건강보험|국민연금|전기|수도|가스)/;
 const NEWS_LIFE_EXCL = /(사건|사고|검거|체포|구속|영장|수사|재판|선고|기소|폭행|음주|마약|살인|성폭|사망|숨져|숨진|실종|화재|붕괴|참사|논란|고소|고발|정치|대통령|국회|장관|여당|야당|민주당|국민의힘|출마|선거|선정|포토|화보|부고|동정)/;
@@ -16348,7 +16350,13 @@ function newsSegCluster(list, n) {
 function newsIsFinItem(it) {
   if (!it || !it.title) return false;
   if (NEWS_BRIEF_JUNK.test(it.title)) return false;
-  return newsIsFinTitle(it.title) > 0 || NEWS_BRIEF_FIN.test(it.title + ' ' + (it.desc || ''));
+  const t = it.title + ' ' + (it.desc || '');
+  if (it.cat === 'global') {
+    /* 해외 — 시장 키워드(국문·영문) 필수 */
+    return NEWS_BRIEF_FIN.test(t) || (newsIsFinTitle(it.title) > 0 && NEWS_BRIEF_MKT_EN.test(t)) || NEWS_BRIEF_MKT_EN.test(it.title);
+  }
+  if (NEWS_BRIEF_KR_NY.test(it.title)) return false;   /* 국내 섹션에는 뉴욕증시 기사를 넣지 않는다 */
+  return newsIsFinTitle(it.title) > 0 || NEWS_BRIEF_FIN.test(t);
 }
 function newsSegPool(seg) {
   if (seg === 'mkt') return (NEWS.items || []).filter((x) => x && (x.cat === 'kr' || x.cat === 'global') && newsIsFinItem(x));
@@ -16389,7 +16397,9 @@ function newsBriefSummary(it) {
 function newsBriefPick(cat, n) {
   let list = (NEWS.items || []).filter((x) => x && x.title && /^https?:\/\//.test(x.link || '') && x.cat === cat);
   if (cat === 'coin') list = list.filter((x) => !NEWS_BRIEF_JUNK.test(x.title));
-  else list = list.filter(newsIsFinItem);
+  else if (cat === 'global') {
+    list = list.filter((x) => !NEWS_BRIEF_JUNK.test(x.title) && (NEWS_BRIEF_MKT_EN.test(x.title) || NEWS_BRIEF_KR_NY.test(x.title) || (newsIsFinTitle(x.title) > 0 && NEWS_BRIEF_MKT_EN.test(x.title + ' ' + (x.desc || '')))));
+  } else list = list.filter(newsIsFinItem);
   list = list.slice().sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 60);
   return newsSegCluster(list, n).map((r) => r.it);
 }
@@ -16523,6 +16533,17 @@ function nsegRender() {
       <div class="nseg-list">${listHtml}</div>
       ${ticker}
     </div>`;
+  host.onclick = (e) => {
+    const b = e.target && e.target.closest ? e.target.closest('[data-nseg]') : null;
+    if (!b) return;
+    const id = b.getAttribute('data-nseg');
+    if (!id || id === (NEWS.seg || 'brk')) return;
+    NEWS.seg = id;
+    NEWS._segTick = 0;
+    if (id === 'life' && !NEWS.extraAt) { try { loadNewsExtra(); } catch (_) {} }
+    nsegRender();
+    if (NEWS.koAll) newsEnsureKo(id === 'life' ? (NEWS.life || []) : newsSegPool(id));
+  };
 }
 /* ☕ 쉬어가기 · 스포츠·연예 — 맨 아래 스크롤 끝 조용한 카드 (선정·포토·강력 사건 자동 필터 ON) */
 function newsRestRender() {

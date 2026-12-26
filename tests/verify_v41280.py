@@ -124,7 +124,7 @@ async def part2(br):
     # 뉴스 캡처 (브리핑 1:1)
     await pg.evaluate(TEXT_HOOK)
     await pg.evaluate("()=>{ const b=document.querySelector('#capNews'); if(b) b.click(); }")
-    okc = await wait_for(pg, "()=>{ const m=document.getElementById('capModal'); return m && !m.hidden && window.CAP && CAP.items && CAP.items.length>0; }", 25)
+    okc = await wait_for(pg, "()=>{ const m=document.getElementById('capModal'); return m && !m.hidden && typeof CAP !== "undefined" && CAP.items && CAP.items.length>0; }", 25)
     await pg.wait_for_timeout(900)
     cap = await pg.evaluate("""()=>{ const cv=CAP.items[0].canvas; const u = cv && cv.toDataURL ? cv.toDataURL('image/png') : (CAP.items[0].dataUrl||'');
       return {w: cv?cv.width:0, h:cv?cv.height:0, url:u, brief:(CAP.briefText||''), txt:(window.__CAPTXT||[]), briefBtn: !document.getElementById('capBriefCopy').hidden}; }""")
@@ -213,7 +213,7 @@ async def part3(br):
     # 청산맵 캡처
     await pg.evaluate(TEXT_HOOK)
     await pg.evaluate("()=>{ const b=document.querySelector('.w480-liq [data-liq-cap]'); if(b) b.click(); }")
-    ok = await wait_for(pg, "()=>{ const m=document.getElementById('capModal'); return m && !m.hidden && window.CAP && CAP.items && CAP.items.length>0; }", 25)
+    ok = await wait_for(pg, "()=>{ const m=document.getElementById('capModal'); return m && !m.hidden && typeof CAP !== "undefined" && CAP.items && CAP.items.length>0; }", 25)
     await pg.wait_for_timeout(800)
     cap2 = await pg.evaluate("""()=>{ const cv=CAP.items[0].canvas; const u=cv&&cv.toDataURL?cv.toDataURL('image/png'):(CAP.items[0].dataUrl||''); return {w:cv?cv.width:0,h:cv?cv.height:0,url:u,txt:(window.__CAPTXT||[])}; }""")
     save_dataurl(cap2.get("url", ""), os.path.join(DL, "v41280_cap_liqmap.png"))
