@@ -26471,8 +26471,9 @@ async function capNewsImage() {
       if (all.length > 2) { let t = lines[1]; while (t.length > 1 && meas.measureText(t + '…').width > inner - 14) t = t.slice(0, -1); lines[1] = t.trimEnd() + '…'; }
       if (!lines.length) lines = ['▸ 제목 없음'];
       const sumRaw = newsBriefSummary(it);
-      const sum = sumRaw ? capFit(meas, '→ ' + sumRaw, inner - 14, 10.8, 550, 7.5).text : '';
-      return { it, lines, sum, src: '(' + (it.src || it.tag || '뉴스') + ')' };
+      /* v4.12.80f · 요약도 '맞춘 글자 크기'로 그려야 카드 밖으로 넘치지 않는다 */
+      const sumF = sumRaw ? capFit(meas, '→ ' + sumRaw, inner - 14, 10.8, 550, 7.5) : null;
+      return { it, lines, sum: sumF ? sumF.text : '', sumSize: sumF ? sumF.size : 10.8, src: '(' + (it.src || it.tag || '뉴스') + ')' };
     }),
   }));
   const qTxt = (d.quotes || []).map((q) => q.nm + ' ' + q.p + (q.pct ? ' ' + q.pct : '')).join(' · ') + (d.basis ? '  (' + d.basis + ')' : '');
@@ -26542,7 +26543,7 @@ async function capNewsImage() {
       g.fillText(r.src, W - PAD - 2, baseY);
       g.textAlign = 'left';
       let ny = y + r.lines.length * 17;
-      if (r.sum) { g.font = '550 10.8px ' + CAP_FONT; g.fillStyle = '#94a3b8'; g.fillText(r.sum, PAD + 4, ny + 9); ny += 16; }
+      if (r.sum) { g.font = '550 ' + (r.sumSize || 10.8) + 'px ' + CAP_FONT; g.fillStyle = '#94a3b8'; g.fillText(r.sum, PAD + 4, ny + 9); ny += 16; }
       g.strokeStyle = 'rgba(255,255,255,0.06)'; g.lineWidth = 1;
       g.beginPath(); g.moveTo(PAD + 4, ny + 6.5); g.lineTo(W - PAD - 4, ny + 6.5); g.stroke();
       y = ny + 13;
