@@ -2842,10 +2842,16 @@ async function krOvRetry(fns, gaps) {
   }
   throw (lastErr || new Error('fail'));
 }
+/* v4.12.85b · 별칭 조회 — 정식 키('1M'=월봉)를 먼저 본다. 소문자로 바꿔 별칭을 찾으면 '1M'→'1m'(1분)과 충돌한다 */
+function krOvTfk(tfq) {
+  const s = String(tfq || '15m').trim();
+  if (KR_OV_TF[s]) return s;
+  return KR_OV_TF_ALIAS[s.toLowerCase()];
+}
 async function krOverseasCandles(idq, tfq) {
   const def = krOvCodeOf(idq);
   if (!def) return { ok: false, error: 'unknown id', message: 'id 는 /kr/overseas-ref 의 종목 코드(005930·KR200·NAS100·XAU·NVDA 등) 중 하나여야 해요', status: 400 };
-  const tfk = KR_OV_TF_ALIAS[String(tfq || '15m').trim().toLowerCase()];
+  const tfk = krOvTfk(tfq);
   if (!tfk) return { ok: false, error: 'unknown tf', message: 'tf 는 1m·5m·15m·1H·4H·1D 중 하나여야 해요', status: 400 };
   const tf = KR_OV_TF[tfk];
   /* v4.9.9 · 확장 40종 공용 매핑 — group·unit·digits 로 국내(원화 환산) / 해외(포인트·달러·환율 그대로)를 가른다 */
@@ -3001,7 +3007,7 @@ async function krOverseasCandles(idq, tfq) {
 /* Edge Cache 10초 + 인메모리, 실패 시 직전 성공본 — KV 쓰기 0 */
 async function krOverseasCandlesCached(idq, tfq) {
   const def = krOvCodeOf(idq);
-  const tfk = KR_OV_TF_ALIAS[String(tfq || '15m').trim().toLowerCase()];
+  const tfk = krOvTfk(tfq);
   if (!def || !tfk) return krOverseasCandles(idq, tfq);
   const key = krOvcKey(def.code, tfk);
   const fresh = await edgeGetJson(key, 10000);
