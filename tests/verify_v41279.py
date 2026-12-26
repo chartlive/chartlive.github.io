@@ -102,9 +102,9 @@ def static_worker_checks():
     st, ads = http_get(BASE + "ads.txt")
     ck("[S1] /ads.txt 200 · 내용 유지", st == 200 and ads.strip() == 'google.com, pub-6434460045873857, DIRECT, f08c47fec0942fa0', ads.strip()[:60])
     st, idx = http_get(_bust(BASE + "index.html"))
-    ck("[S2] index ?v=4.12.79b 전면(30곳+) + app.js?v=4.12.79b 1곳 · 4.12.78 ?v= 잔존 0 (4시간 캐시 버스트)",
-       idx.count('?v=4.12.79b') >= 30 and idx.count('app.js?v=4.12.79b') == 1 and '?v=4.12.78' not in idx,
-       {'v79b': idx.count('?v=4.12.79b'), 'app': idx.count('app.js?v=4.12.79b'), 'old': idx.count('?v=4.12.78')})
+    ck("[S2] index ?v=4.12.79c 전면(30곳+) + app.js?v=4.12.79c 1곳 · 4.12.78 ?v= 잔존 0 (4시간 캐시 버스트)",
+       idx.count('?v=4.12.79c') >= 30 and idx.count('app.js?v=4.12.79c') == 1 and '?v=4.12.78' not in idx,
+       {'v79b': idx.count('?v=4.12.79c'), 'app': idx.count('app.js?v=4.12.79c'), 'old': idx.count('?v=4.12.78')})
     st, xmas = http_get(_bust(BASE + "ml_xmas.js"))
     ck("[S3] AdSense · naver-site-verification 2개 · 이용자 증가 배지(미답 항목) 미변경 보존",
        'ca-pub-6434460045873857' in idx and idx.count('name="naver-site-verification"') == 2 and '실시간 서버 업그레이드 중' in xmas,
@@ -126,9 +126,9 @@ def static_worker_checks():
        idx.count('class="hj-chip') == 7 and 'hm-floor' not in idx and 'id="homeTicker"' not in idx and 'id="hNextOpen"' in idx,
        {'chips': idx.count('class="hj-chip')})
     st, sw = http_get(_bust(BASE + "sw.js"))
-    ck("[S8] sw.js ml-v4.12.79b · 셸 ?v=4.12.79b(app.js 포함) · 4.12.78 ?v= 없음",
-       "const VERSION = 'ml-v4.12.79b'" in sw and "./app.js?v=4.12.79b" in sw and '?v=4.12.78' not in sw and sw.count('?v=4.12.79b') >= 24,
-       {'v': sw.count('?v=4.12.79b')})
+    ck("[S8] sw.js ml-v4.12.79c · 셸 ?v=4.12.79c(app.js 포함) · 4.12.78 ?v= 없음",
+       "const VERSION = 'ml-v4.12.79c'" in sw and "./app.js?v=4.12.79c" in sw and '?v=4.12.78' not in sw and sw.count('?v=4.12.79c') >= 24,
+       {'v': sw.count('?v=4.12.79c')})
     st, appjs = http_get(_bust(BASE + "app.js"))
     st, wjs = http_get(_bust(BASE + "v480_widgets.js"))
     st, css = http_get(_bust(BASE + "styles.css"))

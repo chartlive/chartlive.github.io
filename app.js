@@ -16511,9 +16511,12 @@ function hjActiveSet(key) {
   bar.querySelectorAll('.hj-chip').forEach((c) => c.classList.toggle('on', c.dataset.hj === key));
   const chip = bar.querySelector('.hj-chip[data-hj="' + key + '"]');
   const tr = $('#homeJumpTrack');
+  /* v4.12.79c · 첫 동기화에서는 줄을 밀지 않는다 — 24H 칩이 활성이라 첫 화면부터 '리포트'가 왼쪽 밖으로 잘리던 문제 */
   if (chip && tr) {
-    const l = chip.offsetLeft - tr.clientWidth / 2 + chip.offsetWidth / 2;
-    try { tr.scrollTo({ left: Math.max(0, l), behavior: 'smooth' }); } catch (_) { tr.scrollLeft = Math.max(0, l); }
+    if (bar.dataset.hjInit === '1') {
+      const l = chip.offsetLeft - tr.clientWidth / 2 + chip.offsetWidth / 2;
+      try { tr.scrollTo({ left: Math.max(0, l), behavior: 'smooth' }); } catch (_) { tr.scrollLeft = Math.max(0, l); }
+    } else { bar.dataset.hjInit = '1'; }
   }
 }
 /* 새로 붙은 섹션(리포트 배너·AI·랭킹·섹터 — 비동기 마운트)도 놓치지 않게 매번 관찰 대상을 맞춘다 */
