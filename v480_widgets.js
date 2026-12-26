@@ -27976,7 +27976,16 @@ window.__ML_SVG = function (name, cls, size) {
     for (const n of take) {
       alMark('news_' + n.title.slice(0, 28));
       const l = alLog(); l.news = (l.news || 0) + 1; store('alertLog', l);
-      const body = n.title + (n.source ? ' · ' + n.source : '');
+      /* v4.12.90 · 영문 헤드라인 특급 속보("Four Hawkish Fed Chiefs…")는 앱의 한글 번역 헬퍼(newsEnsureKo → it._ko)로 한국어로 보여 준다 */
+      let hotTitle = n.title;
+      try {
+        if (typeof newsNeedKoTitle === 'function' && newsNeedKoTitle(hotTitle) && typeof newsEnsureKo === 'function') {
+          const tmp = { title: n.title, link: n.link || '' };
+          await newsEnsureKo([tmp]);
+          if (tmp._ko && /[\uac00-\ud7af]/.test(String(tmp._ko))) hotTitle = String(tmp._ko);
+        }
+      } catch (_) {}
+      const body = hotTitle + (n.source ? ' · ' + n.source : '');
       /* v4.12.35 · 선별 — 진짜 특급 속보(FOMC·금리·CPI·서킷브레이커·전쟁·지수 급변 등)만 토스트로.
          일반 거시·종목 기사는 토스트 없이 알림함(🔔)에만 조용히 저장. */
       if (isHotBreaking(n.title)) await notify(T('alHot'), body, { tag: 'ml480-hot', kind: 'hot', link: n.link || '' });
