@@ -6865,8 +6865,7 @@ window.__ML_SVG = function (name, cls, size) {
     let lx2 = PAD;
     const ly2 = legendY + 17;
     g.fillStyle = '#ef4444'; capRound(g, lx2, ly2 - 8, 9, 9, 2); g.fill();
-    g.fillStyle = '#2dd4bf'; capRound(g, lx2 + 10, ly2 - 8, 5, 9, 2); g.fill();
-    lx2 += 19;
+    lx2 += 13;
     g.fillStyle = '#a9b8d0'; g.font = '700 9px ' + FONT; g.textAlign = 'left';
     const legWL = T('liqCapLegLong');
     g.fillText(legWL, lx2, ly2);
