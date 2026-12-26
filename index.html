@@ -13,7 +13,7 @@
 <meta name="description" content="코스피·코스닥·야간선물·나스닥 선물·코인 시세를 실시간으로 한 화면에. 외국인·기관 수급, 청산맵, 경제 캘린더, 뉴스 속보, AI 시황 리포트까지 무료·회원가입 없이." />
 
 <!-- PWA / 홈 화면 추가 -->
-<link rel="manifest" href="manifest.json?v=4.12.91" />
+<link rel="manifest" href="manifest.json?v=4.12.92" />
 <!-- v4.12.89 · 홈 AI 히어로 포스터(LCP) 선반입 — v480_widgets.js ASSET_V(4.12.85b)와 같은 주소로 1회만 받는다 -->
 <link rel="preload" as="image" href="assets/luna-poster.webp?v=4.12.85b" fetchpriority="high" />
 <meta name="application-name" content="마켓라이브" />
@@ -23,15 +23,15 @@
 <meta name="apple-mobile-web-app-title" content="마켓라이브" />
 <meta name="format-detection" content="telephone=no" />
 <!-- v4.11.1 · 전 플랫폼 금색 마켓라이브 아이콘 통일 (구글 파비콘 48배수 정사각형 규정 충족) -->
-<link rel="icon" href="/favicon.ico?v=4.12.91" sizes="any" />
-<link rel="shortcut icon" href="/favicon.ico?v=4.12.91" />
-<link rel="icon" type="image/png" sizes="16x16" href="/icons/icon-16.png?v=4.12.91" />
-<link rel="icon" type="image/png" sizes="32x32" href="/icons/icon-32.png?v=4.12.91" />
-<link rel="icon" type="image/png" sizes="48x48" href="/icons/icon-48.png?v=4.12.91" />
-<link rel="icon" type="image/png" sizes="96x96" href="/icons/icon-96.png?v=4.12.91" />
-<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=4.12.91" />
-<link rel="icon" type="image/png" sizes="512x512" href="/icons/icon-512.png?v=4.12.91" />
-<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png?v=4.12.91" />
+<link rel="icon" href="/favicon.ico?v=4.12.92" sizes="any" />
+<link rel="shortcut icon" href="/favicon.ico?v=4.12.92" />
+<link rel="icon" type="image/png" sizes="16x16" href="/icons/icon-16.png?v=4.12.92" />
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/icon-32.png?v=4.12.92" />
+<link rel="icon" type="image/png" sizes="48x48" href="/icons/icon-48.png?v=4.12.92" />
+<link rel="icon" type="image/png" sizes="96x96" href="/icons/icon-96.png?v=4.12.92" />
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=4.12.92" />
+<link rel="icon" type="image/png" sizes="512x512" href="/icons/icon-512.png?v=4.12.92" />
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png?v=4.12.92" />
 <!-- v4.11.1 · [#99166] PWA 스플래시 흰 테두리 방지 — 첫 페인트 전부터 배경을 #0b111e 로 고정 -->
 <style id="splashBg">html,body{background:#0b111e}</style>
 <script>
@@ -199,10 +199,10 @@ window.addEventListener('appinstalled', function () {
 
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="styles.css?v=4.12.91" />
-<link rel="stylesheet" href="v480_widgets.css?v=4.12.91" />
-<link rel="stylesheet" href="v483_report.css?v=4.12.91" />
-<link rel="stylesheet" href="v486_news_rank.css?v=4.12.91" />
+<link rel="stylesheet" href="styles.css?v=4.12.92" />
+<link rel="stylesheet" href="v480_widgets.css?v=4.12.92" />
+<link rel="stylesheet" href="v483_report.css?v=4.12.92" />
+<link rel="stylesheet" href="v486_news_rank.css?v=4.12.92" />
 <!-- v4.12.70 · Google AdSense 심사용 비동기 스크립트(async · 렌더 블로킹 0) -->
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6434460045873857" crossorigin="anonymous"></script>
 </head>
@@ -228,7 +228,7 @@ window.addEventListener('appinstalled', function () {
       <a href="/" class="brand" id="brandHome" aria-label="마켓라이브 홈으로 이동" title="홈으로">
         <span class="brand-mark" aria-hidden="true">
           <!-- v4.11.7 · 최종 확정 로고(2번 · 라이브 링 + ● LIVE + 실시간 증시·코인) — icons/icon-192.png 최종 마크 -->
-          <img src="/icons/icon-192.png?v=4.12.91" width="28" height="28" alt="" decoding="async" />
+          <img src="/icons/icon-192.png?v=4.12.92" width="28" height="28" alt="" decoding="async" />
         </span>
         <h1 class="brand-name">마켓라이브</h1>
         <span class="live" id="liveChip"><i></i>LIVE</span>
@@ -618,7 +618,7 @@ window.addEventListener('appinstalled', function () {
           <button type="button" data-val="5000">자동</button>
           <button type="button" data-val="0">수동</button>
         </div>
-        <p class="hint" id="refreshHint">자동 모드예요. 실시간 서버에서 2초마다 받고(연결이 끊기면 5초 폴링), 코인·24시간 해외가는 업비트·OKX WebSocket 실시간이에요.</p>
+        <p class="hint" id="refreshHint">자동 모드예요. 실시간 서버에서 2초마다 받고(연결이 끊기면 5초 폴링), 코인은 업비트 WebSocket 실시간, 24시간 해외가는 Hyperliquid 실시간이에요.</p>
       </section>
 
       <section class="card">
@@ -656,18 +656,18 @@ window.addEventListener('appinstalled', function () {
           <li><b>실시간 시세 서버</b> rt.marketlive.kr SSE — 지금 보는 화면의 종목만 골라 2초 주기로 받아요</li>
           <li><b>국내 주식·지수</b> 네이버 금융 · 한국투자증권(KIS) WebSocket 실시간 · 키움증권 실시간(200종목)</li>
           <li><b>해외 지수·선물·환율·금리·미국 주식</b> CNBC Quote · 키움 미국주식 실시간 체결 · Hyperliquid (실시간 서버 경유)</li>
-          <li><b>미국 지수 선물추종</b> S&amp;P500·나스닥100·다우 실시간(Ostium 제공) · 러셀2000 인베스팅닷컴 기준</li>
+          <li><b>미국 지수 선물</b> S&amp;P500·나스닥100 실시간 Hyperliquid 24시간 · 다우·러셀2000 CNBC 기준</li>
           <li><b>코인 원화</b> 업비트 WebSocket 실시간 + 실시간 서버 2초 보조</li>
-          <li><b>코인 USDT · 24시간 해외가</b> OKX WebSocket 실시간</li>
-          <li><b>코인 달러</b> 코인베이스</li>
-          <li><b>금·은 현물</b> CNBC 현물(XAU/USD·XAG/USD) · Ostium 실시간 (폴백 gold-api)</li>
-          <li><b>차트 OHLC 캔들</b> 업비트·네이버·한국투자증권(KIS)·CNBC bars·Yahoo·Ostium</li>
-          <li><b>시장 심리·경제 일정</b> alternative.me · CBOE · 연준·BLS·한국은행 · Trading Economics</li>
+          <li><b>코인 USDT · 24시간 해외가</b> Hyperliquid 실시간(1Hz)</li>
+          <li><b>코인 달러</b> Hyperliquid (보조 코인베이스)</li>
+          <li><b>금·은</b> Hyperliquid 24시간 (보조 CNBC 현물 XAU/USD·XAG/USD · gold-api)</li>
+          <li><b>차트 OHLC 캔들</b> 업비트·네이버·한국투자증권(KIS)·CNBC bars·Yahoo·Hyperliquid</li>
+          <li><b>시장 심리·경제 일정</b> alternative.me · CBOE · 연준·BLS·한국은행 · 자체 일정 데이터</li>
           <li><b>실시간 경제 뉴스</b> 뉴시스(경제·산업) · CNBC · MarketWatch · 블록미디어 · AMBCrypto · Bitcoin.com News</li>
           <li><b>자동 갱신</b> 실시간 서버 연결 중 2초 · 연결이 끊기면 5초 폴링으로 자동 전환</li>
         </ul>
         <p class="fine">시세는 참고용이에요. 투자 판단과 책임은 본인에게 있습니다.<br />화면을 벗어나면 자동 갱신을 잠시 멈춰요.</p>
-        <p class="fine dim" id="verLine">v4.12.79</p>
+        <p class="fine dim" id="verLine">v4.12.92</p>
       </section>
 
       <section class="card muted-card">
@@ -978,12 +978,12 @@ window.addEventListener('appinstalled', function () {
   <p class="heat-foot" id="heatFoot">타일을 누르면 해당 종목의 상세 차트가 열려요 · 시세 네이버 금융 기준 · 장중 약 1분마다 갱신</p>
 </section>
 
-<script src="i18n-data.js?v=4.12.91"></script>
-<script src="i18n.js?v=4.12.91"></script>
+<script src="i18n-data.js?v=4.12.92"></script>
+<script src="i18n.js?v=4.12.92"></script>
 <!-- v4.12.41 · 🏷️ 전역 닉네임(익명개미XXXX) — 설정 카드 · 3D 월드 아바타/채팅 · 기도 작성자 · 모의투자 성적표 · 로또/명언 공유 카드 공용 -->
-<script src="ml_nickname.js?v=4.12.91"></script>
+<script src="ml_nickname.js?v=4.12.92"></script>
 <!-- v4.12.60 · 🚶 트레이딩룸 실사 루나 생활 루틴(창가 야경·소파 TV·데스크·침대 눕기 + 인사 대사) — v480_widgets.js 보다 먼저 로드 -->
-<script src="luna_routine.js?v=4.12.91"></script>
+<script src="luna_routine.js?v=4.12.92"></script>
 <!-- v4.12.70 · ⚡ 모듈 lazy 로더 — 개미놀이터 미니게임·종목 상세 모듈은 실제로 열 때만 받는다(첫 로드 −374KB) -->
 <script>
 window.__MLLazyLoad = (function () {
@@ -997,7 +997,7 @@ window.__MLLazyLoad = (function () {
       if (!P[f]) {
         P[f] = new Promise(function (res) {
           var sc = document.createElement('script');
-          sc.src = f + '?v=4.12.91'; sc.async = true;
+          sc.src = f + '?v=4.12.92'; sc.async = true;
           sc.onload = function () { res(true); };
           sc.onerror = function () { res(false); };
           document.head.appendChild(sc);
@@ -1010,20 +1010,20 @@ window.__MLLazyLoad = (function () {
 })();
 </script>
 <!-- v4.8.0 · 알림·AI 비서·한강/김프·랭킹·투표·도구 위젯 모듈 (app.js 가 mountIntoSlots 로 붙인다) -->
-<script src="v480_widgets.js?v=4.12.91"></script>
+<script src="v480_widgets.js?v=4.12.92"></script>
 <!-- v4.8.5 · 📰 마켓라이브 시황 리포트 — 국장 4타임 + 미장 4타임(8타임) · 뉴욕 시계 서머타임 자동 · 상단 지표 실시간 연동 -->
-<script src="v483_report.js?v=4.12.91"></script>
+<script src="v483_report.js?v=4.12.92"></script>
 <!-- v4.8.6 · 🔥 섹터별 핫뉴스 랭킹 — 규칙 기반 화제도·이슈 클러스터링 (AI 뉴런 0) · app.js 보다 먼저 로드 -->
-<script src="v486_news_rank.js?v=4.12.91"></script>
+<script src="v486_news_rank.js?v=4.12.92"></script>
 <!-- v4.12.70 · ⚡ 아래 5개(명언·로또·모의투자·스트레스·운세)는 첫 로드에서 빼고 개미놀이터 허브에서 열 때 window.__MLLazyLoad 로 불러온다 -->
 <!-- v4.12.31 · 🍀 오늘의 투자 명언 뽑기(포켓몬 TCG 카드) · 🎱 로또 번호 뽑기 · v4.12.35 🎮 통합 모의투자(1억 가상머니·주식 1×·코인 20×) — lazy 모듈 -->
 <!-- v4.12.53 · 🥊 스트레스 풀기(8종) · 🔮 오늘의 투자 띠별 운세 — lazy 모듈 -->
 <!-- v4.12.54 · 🎄 크리스마스/연말 시즌 에디션(리본·눈송이·카페재즈) — 독립 모듈 · 기간 2026-12-24~12-31 자동 · 2027-01-01 00:00 KST 자동 원복 -->
-<script src="ml_xmas.js?v=4.12.91" defer></script>
+<script src="ml_xmas.js?v=4.12.92" defer></script>
 <!-- v4.12.59 · ⚡ rt.marketlive.kr 2초 실시간 시세 직결(SSE) — 신선한 채널만 CF 폴링 자동 생략 · 끊기면 즉시 기존 폴링 폴백 -->
-<script src="ml_rt_client.js?v=4.12.91"></script>
+<script src="ml_rt_client.js?v=4.12.92"></script>
 <!-- v4.12.70 · 독립 모듈 4종(왜 움직였나 · 기업·재무 · 내 포트폴리오 · 종목 AI 브리핑)도 lazy — 종목 상세·설정(도구) 탭을 열 때 window.__MLLazyLoad 로 불러온다 -->
-<script src="app.js?v=4.12.91"></script>
+<script src="app.js?v=4.12.92"></script>
 <!-- v4.8.28 슬롯 · 위젯은 #v480HomeTopSlot · #v480HomeBottomSlot · #v480PlazaSlot · #alertBtn 에만 붙고
      이 파일의 코어 스크립트를 건드리지 않는다. -->
 </body>

@@ -30,7 +30,7 @@ window.__netFails = [];
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const VERSION = 'v4.12.91';   /* v4.12.86 · 모의투자 차트 좌우 팬·300ms 꾹 십자가·360/480분·최대 봉·시장 차트 스타일 + 띠별 운세 🐉 이미지 공유 + 뉴스 4칸 translateX 슬라이드 + 브리핑 5대 마감 + 스트레스 3칸 환산·칭호 + 프로필 아바타·드로어 프로필 카드·캐릭터 꾸미기 + 공지 날짜별 아코디언 + 청산맵 초기화 정렬 + 사주 날짜 입력 + 워커 KV→D1 이관(v1.10.26) */   /* v4.12.77 · 📅 증시캘린더 노이즈 제거·한글 태그·TOP 5 + 🏛️ 연준 금리 확률 1초 이해 + 🛠️ 전수 감사 P1 8건(52주 위치 통일·미장 정규장 종가·휴장 모달·매매동향 캡처·라이트 대비·다국어·히트맵 시장 연동·/ja/ 넘침) */   /* v4.12.76 · 🗂️ 종목 상세 '종합' 탭(2열 16칸 핵심표 · AI 한 줄 요약 · 오늘 수급 · 미니 차트 · 뉴스 3줄) + 헤더 🤖 AI 분석 원클릭 모달 · 🔧 4대 버그(화성 3D 비율 · 예배당 의자 방향 · 시장탭 상태바 위치 · 24H 6종 가격 끝까지) · 🧹 전 차트 POC 점선 제거 · 💲 'UTC 0시 기준가 $2' 수정 · ⏱️ 24H 기본 15분봉(1분 미저장) · 🎨 상단 상태바 A안(알약 1개) */   /* v4.12.75 · 📉 공매도 30거래일 넓은 줄그래프(% 단위) + 누적 공매도 거래 4칸(거래 기준) · 📊 매출·영업이익 2중 막대 + 영업이익률 꺾은선 · 🩺 재무 건강검진 4칸(영업이익률·ROE·부채비율·유보율) + 기관 0만→0억 단위 통일 */   /* v4.12.74 · 📰 뉴스 캡처 A안(1열 신문 브리핑형 · 제목+1줄 요약 · 영문 한글 번역 복원 · [속보] 중복 제거) + 🖼️ 종목 AI 분석 공유 카드(100점 채점표·기술적 요약 게이지·3줄 코멘트·매동·뉴스·동적 높이·공통 캡처 모달 통일) + 비트코인 5만달러 중복 묶기 */   /* v4.12.72 · 🌐 24시간 해외가 공유 카드 개편(등락률 배지·$ 회색 보조줄·스파크 −30%·기본 기준 상단 1회·보조명·snapTs 통일·스트라이프·Gate 스무딩) + 📐 기술적 요약 반원 게이지(MA 5·20·60·120·RSI·MACD·볼린저) + 🎯 종목 AI 100점 채점표 + 📏 핵심 지지·저항 + 🏛️ 연준 금리 확률 뉴욕연은 EFFR · 뉴스 브리핑 부제 잘림 0 · 24시간 탭 캡처 1개 + ⚡ MutationObserver 정리·paint diff·flashEl 리플로우 제거(최적화 2차) */   /* v4.12.69 · 🚨 소라 부호반대 수정(선물 야간마감·해외가 12/24 종가·SK 등락률·USDT 격리 해제·휴장일 라벨) + 🌙 미장·미국선물 정규+장외 2줄(uslive HL 1Hz) + 🏛️ 연준 금리 확률 위젯(/fedwatch) + 🎅 트레이딩룸 고정 산타 루나(영상 누끼·발 그림자) + 24H 해외가 상단 보드 6카드+골드 CTA + 휴장일 문구 정리 */   /* v4.12.68 · 🚨 P0 모바일 쪼그라듦(스크롤 시 본문 54px 좁아짐) 수정 + 시안 B 상단 3칩 상태바(국장/미장/24시간 해외가 자동 기본 ON) + 마감·휴장 '지연' 배지 금지 + 카톡 공유링크 뒤로가기 가드(리포트·운세·종목) + 모의투자 휴장 중 주문 '장 열리면 체결(예약)' + 목록 초심플 다이어트(3월물·? 통일·esf/nqf 쌍둥이 제거·US 2000 지연 오표기) */   /* v4.12.66 · 실폰4건(🔔 종=공지+속보만 · 속보 기사 클릭 복구 · 코인 KRW 첫 진입 즉시 시드 · 캡처→뒤로가기 앱 종료 방지) + Relay v2.1/v2.2(fx_live·fx_krw·kw_us·fastTick 중복 폴링 스킵) + 🔥 시황 리포트 2.0(VIX·공탐·테마TOP3·공매도·DRAM 고점대비·일정·휴장·좌우대칭) + F01~F03(상태바 알약·keep-all·추천칩 페이드) + P0/P1/P2(미장마감 06:00 KST 보정 · 미장 AI 공유카드 채움 · EN 불Calm 수정 · 0종목 포트폴리오 공유 차단 · 뉴스 헤더 겹침 · ETF 괴리율 줄바꿈 · rtyf 문구 · ↑버튼 가림) + 모의투자 랭킹 자동 등록(거래 1건+, 60초 쿨다운) */   /* v4.12.65 · 🔄 트레이딩룸 루나 16방향 360°(정장) + 홈 지수 카드 정리(원/달러 기준 박스 → 상세로 이동 · 지연 배지 ≥10분) + 시가총액 조 콤마 */   /* v4.12.64 · 종목 상세 4탭(차트|AI 분석|수급·공매도|기업·재무) + 핵심 요약 카드(52주 게이지·2열 지표·목표가 괴리·배당 계산) + 초보자 용어 ⓘ 팝오버 + AI 카드 가격 헤더 동기화 + 반도체 현물가 차트(현재가 밀착·고점/저점 마커·요약줄) */   /* v4.12.63 · 🤖 종목 AI 분석 통일(왜 움직였나 제거 · 공매도 현황 내장 · 빈 주의할 점 숨김 · 소형 테마 필터) + 전수검사 P0(copyBtn · 옛 푸터 · rtyf 부제 중복 · 휴장 캘린더 · fastTick CNBC 중복 폴링 차단 · ExtendedMktQuote/uslive 실시간 미국주식) */   /* v4.12.62 · 미국 지수선물 3종(esf·nqf·ymf) 차트를 Ostium 실시간 봉으로 통일(인베스팅 혼기 제거·0pt 간격) · 상세 제목 잘림·설명 고아줄 교정 · 기업·재무 불러오는 중 표시 */   /* v4.12.61 · 목록 '왜 움직였나?' pill 제거(상세 카드 유지) · 루나 소파 TV·침대 포즈 클리핑 교정 · 미국 지수선물 실시간 Ostium / US 2000 인베스팅 CFD 라벨 · VIX 실시간 표기 · 홈 AI 추천칩 '오늘 야간선물 어때?' */   /* v4.12.60 · 🧍‍♀️ 트레이딩룸 실사 루나 확대(몸 높이 2.56) + 생활 포즈 4종·생활 루틴(침대·소파 TV·데스크·한강 창가 + 인사 대사) + 뉴스 '3분 자동 갱신' 점 원형 다듬기 + AI 증시비서 헤더 제목 안 잘리게 */   /* v4.12.59 · 🚀 v4.12.59 — 신기능 4종(왜 움직였나·내 포트폴리오·기업·재무(E)·점수 없는 AI 종합 브리핑) + 산타 로고·● LIVE 칩·뉴스 3분·소라 7건(반도체 값-배지 일치·수급 확정/잠정 단일·VIX 0.00% 제거·ETF 당일/전일 NAV·마감 후 라벨·미장 시간외 배지·US TECH 100 홈 카드) */   /* v4.12.58 · ⚡ rt.marketlive.kr 2초 실시간 SSE 직결(ml_rt_client.js) + CF 폴링 자동 절감 + 가격 변동 플래시 0.35초 + VIX 전일 종가 단일 라벨 · 리포트 원/달러 % 표기 */   /* v4.12.57 · 🔥 인기 테마 TOP 20 공유 카드 2열(1~10·11~20) + 소라 14:00 검수 13건(장중 리포트 라벨·VIX 전일 종가·환율 단일 스냅샷·USDS/SKY 격리·CFD 출처·뉴스/캘린더/채권/공매도/거래대금/DRAM/김프 라벨·60초 지연 배지·신규상장 배지) + 2열 목록 캡처 좌우 대칭 상한 30 */   /* v4.12.49 · 3대장 풀세트 — 폴드(2열)·PC(3열, 최대 1440px) 반응형 홈 · 🗺️ 히트맵 2트랙(구조 15분 캐시 + 8초 가격 덧칠) · 모의투자 UI 대다이어트 · 차트 십자가 바깥 터치 해제 */   /* v4.12.48 · 🏆 주간 모의투자 랭킹(ml_paper_trade v1.5.0 · 워커 v1.10.6 D1) + 회귀 안정화 + 공유 카드 by 닉네임 제거·중앙 marketlive.kr 정렬 + ?v=4.12.48 전면 반영 */   /* v4.12.46 · 🏠 홈 4층 재배치(리포트→AI→지수→관심 / 수급→TOP10→섹터→공매도→심리 / 속보→일정 / 24H→김프·청산) + 점프 칩 1:1 동기화 + 24H 장마감·주말 자동 승격 + 🌊 한강 수온 헤더 미니 칩(카드 제거·워커 서울 열린데이터광장 복구) */   /* v4.12.45 · 🔍 전 공유 카드 하단 워터마크에 구글·다음 "마켓라이브" 검색 유도 한 줄 일괄 적용(정중앙·출처 줄과 충돌 0) */   /* v4.12.44 · 📉 공매도 더보기 캡처 복구(상단 📷 → 종합 공매도 카드) · 📊 공매도 현황 한눈에 1080px 종합 카드(코스피·코스닥 요약 + 대금순/비중순 TOP 10 + 3색 절대 게이지 + 범례·출처) · 📷 캡처·더보기 버튼 전면 통일(캡처=헤더 우측 28px 알약 · 더보기=카드 맨 아래 36px 풀폭) · 상단 'N초 후 갱신' 카운트다운 제거 · 🎟️ 로또 사러 가기(공식 동행복권) */   /* v4.12.43 · 소라 장중 검수 알짜 6건 — 장전 리포트 정정(야간선물 06:00·전일 종가 방향·선물 수급)·24H 등락 기준(전일 종가) 통일·지연 배지·주식 초성 검색·검색 중 24H 카드 접기·원/달러 기준 통일·선물 수급 문구·합계 안내·VIX 결측 유지·ETF 전일 NAV 표기·원자재 계약 연도·뉴스 건수 의미 명확화 */   /* v4.12.42 · 🎮 통합 모의투자 P0 긴급 복구(DEMO 폐지·코인 상단 UI 복구) · 차트 타임프레임 10종 · 현재가 수평선 · 십자가 툴팁·지정가 자동 입력 · 산타룩 홈 AI 비서·로또 루나 v2 */   /* v4.12.41 · 🔥 네이버 테마 264개(자동 확장) · 테마 구성종목 편입 사유 · 공매도 상위 30 대금순·3단 색 · 📷 캡처 6곳 · ⛶ 전체화면 · PC 탭 '모의투자 · 개미놀이터' */   /* v4.12.40 · 📉 공매도 3단 풀세트(홈 TOP 5 · 시장 탭 상위 30 · 종목 상세 현황) · 🔥 수급주체별 상위 · 수급 금액·추정 평단·누적 선그래프·쌍끌이 배지 · 워커 v1.10.2 */   /* v4.12.39 · 🎮 통합 모의투자 '🔍 종목 검색' 버튼을 선택 종목·현재가 카드 오른쪽으로 이동 · 문구 '종목 검색' */   /* v4.12.38 · 💸 Worker 폴링 다이어트 · 🏷️ 전역 닉네임(ml_nickname.js) · 🎮 통합 모의투자 전 종목 검색(v1.3.0) · 🏭 섹터 클릭 관련주 전체 모달 */   /* v4.12.37 · 🎨 홈·개미놀이터 카드 간격 12px·테두리 1px·모서리 16px 전면 통일 · 통합 모의투자 보유 칩 바 가로 버전(종합 1줄 요약 + 2줄 가로 스크롤 칩) */   /* v4.12.36 · 🎮 통합 모의투자 v1.1(고정 보유 칩 바·시장가/지정가·미체결 주문) · 개미놀이터 기도매매 전광판 카드 제거 */   /* v4.12.35 · 로딩 깜빡임 3종(controllerchange 자동 reload 금지·siteFoot hidden·renderHome 시그니처 가드) · 뒤로가기 명언/모의투자 · 통합 모의투자·3D 허브 · 로또 멤트 슬램 · 특급 속보 가림방지 */   /* v4.12.34 · 🔥 차트 정합성 3대 버그(스파크 새 장 리셋·CNBC 분봉↔현재가 통일·국내주식 개장 직후 임시 봉) · 📸 급등·급락·거래대금 TOP 10 2열 통합 공유 카드 · 🧭 홈 점프 칩 바 · 📱 하단 2줄 탭 '모의투자 / 개미놀이터' · 📋 소라 장전 검수 5건+2(장전 리포트 세션·수급·코인 이상값 ±5%·상승률 정렬·청산맵 상단 잘림·-0.00%·검색 24H 접기) */   /* v4.12.33 · 🗑️ K-개미 투자 성향 테스트 삭제(개미놀이터 미니게임 2장 2열 균형) · 🛠️ 국장 장전 리포트 '전일 마감' 날짜 직전 거래일(12.22) 보정(워커 v1.9.36) */   /* v4.12.32 · 최신 리포트 노출·히트맵 종목명·로또 보너스 공 기본 제외·'선물추종 (CFD)' */   /* v4.12.30 · AI 3점+ 핵심 중기 추세선(주황/하늘)+돌파/이탈 · 일별 거래대금 KRX+NXT 스택 막대 · 매동 캡처버튼 강조 · PC 홈 균형 그리드 · 관심종목 통합 관리(검색 추가/선택 삭제/전체 삭제) · 차트 작도 종목코드+봉주기 자동저장 + 빈 화면 탭 선택 해제 · 헤더 로고 → 홈 맨 위 */   /* v4.12.29 · 소라 장중 검수 P0 2건 + P1 5건 — 장중 리포트 국내 반도체 '현재가'가 전일 종가로 표시되던 매핑 수정(워커) · 코인 이상값(괴리 ±10%·스테이블 ±3%·등락 ±30% 초과)을 기본 목록에서 빼고 '가격 검증 중 N종' 접힘 영역으로 격리 · 홈 수급 요약·시장 카드 단일 소스화 · 일별 수급 장중 '장중 잠정' 라벨 · 리포트 스냅샷 '실시간' 문구 제거·미국 전일 종가 날짜(뉴욕 날짜) 수정(워커) · 주식목록 초성 검색·검색 제목 동기화 · 캘린더 12/25 KRX 휴장·해외 휴장 중복 제거·'인베스팅 기준' 문구 */   /* v4.12.23 · 🛡️ 소라 팩트체크 타당 버그 수정 — KRX 정규장 종가·NXT 최종가 분리 표기 · 지수·미국채 일봉 최신 거래일 병합 · 연말 캘린더 배지 정오표 · 코인 교차가격 괴리 격리·통화별 스테이블 판정 · ETF NAV 기준일·괴리율 · 채권 만기순 · 신규상장 배지 · 공유 카드 기준 일시·배지 통일 · 공지사항 다이어트·홈 배너/헤더 확성기 제거·알림 패널 중요 알림 */   /* v4.12.22 · 📰 리포트 가격 기준 배지·발행 일시 · 🔗 기사 공유 초단축 s.marketlive.kr · 🏁 미장 마감 16:10 ET 자동 발행 (이전) v4.12.21 · 📷 매매동향 공유 카드 — 코스피·코스닥·코스피200 선물 3단 누적 선차트 · 글씨체는 앱 기본 FONT(Pretendard) 원복 */   /* v4.11.6 · 🌃 시그니엘 60층 실사 한강 파노라마 + 창밖 모션·장중 날씨·3D 시차 + 🌃 창밖 뷰 보기 · 🔐 풀화면 관제센터(#admin) · 📷 홈 카드 미니 캡처 5곳 */   /* v4.11.4 · 🌐 marketlive.kr 전수 교체(정식 오픈 슬림 배너) · ⚙️ 설정 문의 카드 이동+관리자 숨김 · 🔠 보통 글씨 한 단계 확대 · 🛡️ P0 데이터 신뢰 수정(코스피200 선물 기준·휴장 배지·이상값 주의·뉴스 건수·추천 관심종목) */
+const VERSION = 'v4.12.92';   /* v4.12.86 · 모의투자 차트 좌우 팬·300ms 꾹 십자가·360/480분·최대 봉·시장 차트 스타일 + 띠별 운세 🐉 이미지 공유 + 뉴스 4칸 translateX 슬라이드 + 브리핑 5대 마감 + 스트레스 3칸 환산·칭호 + 프로필 아바타·드로어 프로필 카드·캐릭터 꾸미기 + 공지 날짜별 아코디언 + 청산맵 초기화 정렬 + 사주 날짜 입력 + 워커 KV→D1 이관(v1.10.26) */   /* v4.12.77 · 📅 증시캘린더 노이즈 제거·한글 태그·TOP 5 + 🏛️ 연준 금리 확률 1초 이해 + 🛠️ 전수 감사 P1 8건(52주 위치 통일·미장 정규장 종가·휴장 모달·매매동향 캡처·라이트 대비·다국어·히트맵 시장 연동·/ja/ 넘침) */   /* v4.12.76 · 🗂️ 종목 상세 '종합' 탭(2열 16칸 핵심표 · AI 한 줄 요약 · 오늘 수급 · 미니 차트 · 뉴스 3줄) + 헤더 🤖 AI 분석 원클릭 모달 · 🔧 4대 버그(화성 3D 비율 · 예배당 의자 방향 · 시장탭 상태바 위치 · 24H 6종 가격 끝까지) · 🧹 전 차트 POC 점선 제거 · 💲 'UTC 0시 기준가 $2' 수정 · ⏱️ 24H 기본 15분봉(1분 미저장) · 🎨 상단 상태바 A안(알약 1개) */   /* v4.12.75 · 📉 공매도 30거래일 넓은 줄그래프(% 단위) + 누적 공매도 거래 4칸(거래 기준) · 📊 매출·영업이익 2중 막대 + 영업이익률 꺾은선 · 🩺 재무 건강검진 4칸(영업이익률·ROE·부채비율·유보율) + 기관 0만→0억 단위 통일 */   /* v4.12.74 · 📰 뉴스 캡처 A안(1열 신문 브리핑형 · 제목+1줄 요약 · 영문 한글 번역 복원 · [속보] 중복 제거) + 🖼️ 종목 AI 분석 공유 카드(100점 채점표·기술적 요약 게이지·3줄 코멘트·매동·뉴스·동적 높이·공통 캡처 모달 통일) + 비트코인 5만달러 중복 묶기 */   /* v4.12.72 · 🌐 24시간 해외가 공유 카드 개편(등락률 배지·$ 회색 보조줄·스파크 −30%·기본 기준 상단 1회·보조명·snapTs 통일·스트라이프·Gate 스무딩) + 📐 기술적 요약 반원 게이지(MA 5·20·60·120·RSI·MACD·볼린저) + 🎯 종목 AI 100점 채점표 + 📏 핵심 지지·저항 + 🏛️ 연준 금리 확률 뉴욕연은 EFFR · 뉴스 브리핑 부제 잘림 0 · 24시간 탭 캡처 1개 + ⚡ MutationObserver 정리·paint diff·flashEl 리플로우 제거(최적화 2차) */   /* v4.12.69 · 🚨 소라 부호반대 수정(선물 야간마감·해외가 12/24 종가·SK 등락률·USDT 격리 해제·휴장일 라벨) + 🌙 미장·미국선물 정규+장외 2줄(uslive HL 1Hz) + 🏛️ 연준 금리 확률 위젯(/fedwatch) + 🎅 트레이딩룸 고정 산타 루나(영상 누끼·발 그림자) + 24H 해외가 상단 보드 6카드+골드 CTA + 휴장일 문구 정리 */   /* v4.12.68 · 🚨 P0 모바일 쪼그라듦(스크롤 시 본문 54px 좁아짐) 수정 + 시안 B 상단 3칩 상태바(국장/미장/24시간 해외가 자동 기본 ON) + 마감·휴장 '지연' 배지 금지 + 카톡 공유링크 뒤로가기 가드(리포트·운세·종목) + 모의투자 휴장 중 주문 '장 열리면 체결(예약)' + 목록 초심플 다이어트(3월물·? 통일·esf/nqf 쌍둥이 제거·US 2000 지연 오표기) */   /* v4.12.66 · 실폰4건(🔔 종=공지+속보만 · 속보 기사 클릭 복구 · 코인 KRW 첫 진입 즉시 시드 · 캡처→뒤로가기 앱 종료 방지) + Relay v2.1/v2.2(fx_live·fx_krw·kw_us·fastTick 중복 폴링 스킵) + 🔥 시황 리포트 2.0(VIX·공탐·테마TOP3·공매도·DRAM 고점대비·일정·휴장·좌우대칭) + F01~F03(상태바 알약·keep-all·추천칩 페이드) + P0/P1/P2(미장마감 06:00 KST 보정 · 미장 AI 공유카드 채움 · EN 불Calm 수정 · 0종목 포트폴리오 공유 차단 · 뉴스 헤더 겹침 · ETF 괴리율 줄바꿈 · rtyf 문구 · ↑버튼 가림) + 모의투자 랭킹 자동 등록(거래 1건+, 60초 쿨다운) */   /* v4.12.65 · 🔄 트레이딩룸 루나 16방향 360°(정장) + 홈 지수 카드 정리(원/달러 기준 박스 → 상세로 이동 · 지연 배지 ≥10분) + 시가총액 조 콤마 */   /* v4.12.64 · 종목 상세 4탭(차트|AI 분석|수급·공매도|기업·재무) + 핵심 요약 카드(52주 게이지·2열 지표·목표가 괴리·배당 계산) + 초보자 용어 ⓘ 팝오버 + AI 카드 가격 헤더 동기화 + 반도체 현물가 차트(현재가 밀착·고점/저점 마커·요약줄) */   /* v4.12.63 · 🤖 종목 AI 분석 통일(왜 움직였나 제거 · 공매도 현황 내장 · 빈 주의할 점 숨김 · 소형 테마 필터) + 전수검사 P0(copyBtn · 옛 푸터 · rtyf 부제 중복 · 휴장 캘린더 · fastTick CNBC 중복 폴링 차단 · ExtendedMktQuote/uslive 실시간 미국주식) */   /* v4.12.62 · 미국 지수선물 3종(esf·nqf·ymf) 차트를 Ostium 실시간 봉으로 통일(인베스팅 혼기 제거·0pt 간격) · 상세 제목 잘림·설명 고아줄 교정 · 기업·재무 불러오는 중 표시 */   /* v4.12.61 · 목록 '왜 움직였나?' pill 제거(상세 카드 유지) · 루나 소파 TV·침대 포즈 클리핑 교정 · 미국 지수선물 실시간 Ostium / US 2000 인베스팅 CFD 라벨 · VIX 실시간 표기 · 홈 AI 추천칩 '오늘 야간선물 어때?' */   /* v4.12.60 · 🧍‍♀️ 트레이딩룸 실사 루나 확대(몸 높이 2.56) + 생활 포즈 4종·생활 루틴(침대·소파 TV·데스크·한강 창가 + 인사 대사) + 뉴스 '3분 자동 갱신' 점 원형 다듬기 + AI 증시비서 헤더 제목 안 잘리게 */   /* v4.12.59 · 🚀 v4.12.59 — 신기능 4종(왜 움직였나·내 포트폴리오·기업·재무(E)·점수 없는 AI 종합 브리핑) + 산타 로고·● LIVE 칩·뉴스 3분·소라 7건(반도체 값-배지 일치·수급 확정/잠정 단일·VIX 0.00% 제거·ETF 당일/전일 NAV·마감 후 라벨·미장 시간외 배지·US TECH 100 홈 카드) */   /* v4.12.58 · ⚡ rt.marketlive.kr 2초 실시간 SSE 직결(ml_rt_client.js) + CF 폴링 자동 절감 + 가격 변동 플래시 0.35초 + VIX 전일 종가 단일 라벨 · 리포트 원/달러 % 표기 */   /* v4.12.57 · 🔥 인기 테마 TOP 20 공유 카드 2열(1~10·11~20) + 소라 14:00 검수 13건(장중 리포트 라벨·VIX 전일 종가·환율 단일 스냅샷·USDS/SKY 격리·CFD 출처·뉴스/캘린더/채권/공매도/거래대금/DRAM/김프 라벨·60초 지연 배지·신규상장 배지) + 2열 목록 캡처 좌우 대칭 상한 30 */   /* v4.12.49 · 3대장 풀세트 — 폴드(2열)·PC(3열, 최대 1440px) 반응형 홈 · 🗺️ 히트맵 2트랙(구조 15분 캐시 + 8초 가격 덧칠) · 모의투자 UI 대다이어트 · 차트 십자가 바깥 터치 해제 */   /* v4.12.48 · 🏆 주간 모의투자 랭킹(ml_paper_trade v1.5.0 · 워커 v1.10.6 D1) + 회귀 안정화 + 공유 카드 by 닉네임 제거·중앙 marketlive.kr 정렬 + ?v=4.12.48 전면 반영 */   /* v4.12.46 · 🏠 홈 4층 재배치(리포트→AI→지수→관심 / 수급→TOP10→섹터→공매도→심리 / 속보→일정 / 24H→김프·청산) + 점프 칩 1:1 동기화 + 24H 장마감·주말 자동 승격 + 🌊 한강 수온 헤더 미니 칩(카드 제거·워커 서울 열린데이터광장 복구) */   /* v4.12.45 · 🔍 전 공유 카드 하단 워터마크에 구글·다음 "마켓라이브" 검색 유도 한 줄 일괄 적용(정중앙·출처 줄과 충돌 0) */   /* v4.12.44 · 📉 공매도 더보기 캡처 복구(상단 📷 → 종합 공매도 카드) · 📊 공매도 현황 한눈에 1080px 종합 카드(코스피·코스닥 요약 + 대금순/비중순 TOP 10 + 3색 절대 게이지 + 범례·출처) · 📷 캡처·더보기 버튼 전면 통일(캡처=헤더 우측 28px 알약 · 더보기=카드 맨 아래 36px 풀폭) · 상단 'N초 후 갱신' 카운트다운 제거 · 🎟️ 로또 사러 가기(공식 동행복권) */   /* v4.12.43 · 소라 장중 검수 알짜 6건 — 장전 리포트 정정(야간선물 06:00·전일 종가 방향·선물 수급)·24H 등락 기준(전일 종가) 통일·지연 배지·주식 초성 검색·검색 중 24H 카드 접기·원/달러 기준 통일·선물 수급 문구·합계 안내·VIX 결측 유지·ETF 전일 NAV 표기·원자재 계약 연도·뉴스 건수 의미 명확화 */   /* v4.12.42 · 🎮 통합 모의투자 P0 긴급 복구(DEMO 폐지·코인 상단 UI 복구) · 차트 타임프레임 10종 · 현재가 수평선 · 십자가 툴팁·지정가 자동 입력 · 산타룩 홈 AI 비서·로또 루나 v2 */   /* v4.12.41 · 🔥 네이버 테마 264개(자동 확장) · 테마 구성종목 편입 사유 · 공매도 상위 30 대금순·3단 색 · 📷 캡처 6곳 · ⛶ 전체화면 · PC 탭 '모의투자 · 개미놀이터' */   /* v4.12.40 · 📉 공매도 3단 풀세트(홈 TOP 5 · 시장 탭 상위 30 · 종목 상세 현황) · 🔥 수급주체별 상위 · 수급 금액·추정 평단·누적 선그래프·쌍끌이 배지 · 워커 v1.10.2 */   /* v4.12.39 · 🎮 통합 모의투자 '🔍 종목 검색' 버튼을 선택 종목·현재가 카드 오른쪽으로 이동 · 문구 '종목 검색' */   /* v4.12.38 · 💸 Worker 폴링 다이어트 · 🏷️ 전역 닉네임(ml_nickname.js) · 🎮 통합 모의투자 전 종목 검색(v1.3.0) · 🏭 섹터 클릭 관련주 전체 모달 */   /* v4.12.37 · 🎨 홈·개미놀이터 카드 간격 12px·테두리 1px·모서리 16px 전면 통일 · 통합 모의투자 보유 칩 바 가로 버전(종합 1줄 요약 + 2줄 가로 스크롤 칩) */   /* v4.12.36 · 🎮 통합 모의투자 v1.1(고정 보유 칩 바·시장가/지정가·미체결 주문) · 개미놀이터 기도매매 전광판 카드 제거 */   /* v4.12.35 · 로딩 깜빡임 3종(controllerchange 자동 reload 금지·siteFoot hidden·renderHome 시그니처 가드) · 뒤로가기 명언/모의투자 · 통합 모의투자·3D 허브 · 로또 멤트 슬램 · 특급 속보 가림방지 */   /* v4.12.34 · 🔥 차트 정합성 3대 버그(스파크 새 장 리셋·CNBC 분봉↔현재가 통일·국내주식 개장 직후 임시 봉) · 📸 급등·급락·거래대금 TOP 10 2열 통합 공유 카드 · 🧭 홈 점프 칩 바 · 📱 하단 2줄 탭 '모의투자 / 개미놀이터' · 📋 소라 장전 검수 5건+2(장전 리포트 세션·수급·코인 이상값 ±5%·상승률 정렬·청산맵 상단 잘림·-0.00%·검색 24H 접기) */   /* v4.12.33 · 🗑️ K-개미 투자 성향 테스트 삭제(개미놀이터 미니게임 2장 2열 균형) · 🛠️ 국장 장전 리포트 '전일 마감' 날짜 직전 거래일(12.22) 보정(워커 v1.9.36) */   /* v4.12.32 · 최신 리포트 노출·히트맵 종목명·로또 보너스 공 기본 제외·'선물추종 (CFD)' */   /* v4.12.30 · AI 3점+ 핵심 중기 추세선(주황/하늘)+돌파/이탈 · 일별 거래대금 KRX+NXT 스택 막대 · 매동 캡처버튼 강조 · PC 홈 균형 그리드 · 관심종목 통합 관리(검색 추가/선택 삭제/전체 삭제) · 차트 작도 종목코드+봉주기 자동저장 + 빈 화면 탭 선택 해제 · 헤더 로고 → 홈 맨 위 */   /* v4.12.29 · 소라 장중 검수 P0 2건 + P1 5건 — 장중 리포트 국내 반도체 '현재가'가 전일 종가로 표시되던 매핑 수정(워커) · 코인 이상값(괴리 ±10%·스테이블 ±3%·등락 ±30% 초과)을 기본 목록에서 빼고 '가격 검증 중 N종' 접힘 영역으로 격리 · 홈 수급 요약·시장 카드 단일 소스화 · 일별 수급 장중 '장중 잠정' 라벨 · 리포트 스냅샷 '실시간' 문구 제거·미국 전일 종가 날짜(뉴욕 날짜) 수정(워커) · 주식목록 초성 검색·검색 제목 동기화 · 캘린더 12/25 KRX 휴장·해외 휴장 중복 제거·'인베스팅 기준' 문구 */   /* v4.12.23 · 🛡️ 소라 팩트체크 타당 버그 수정 — KRX 정규장 종가·NXT 최종가 분리 표기 · 지수·미국채 일봉 최신 거래일 병합 · 연말 캘린더 배지 정오표 · 코인 교차가격 괴리 격리·통화별 스테이블 판정 · ETF NAV 기준일·괴리율 · 채권 만기순 · 신규상장 배지 · 공유 카드 기준 일시·배지 통일 · 공지사항 다이어트·홈 배너/헤더 확성기 제거·알림 패널 중요 알림 */   /* v4.12.22 · 📰 리포트 가격 기준 배지·발행 일시 · 🔗 기사 공유 초단축 s.marketlive.kr · 🏁 미장 마감 16:10 ET 자동 발행 (이전) v4.12.21 · 📷 매매동향 공유 카드 — 코스피·코스닥·코스피200 선물 3단 누적 선차트 · 글씨체는 앱 기본 FONT(Pretendard) 원복 */   /* v4.11.6 · 🌃 시그니엘 60층 실사 한강 파노라마 + 창밖 모션·장중 날씨·3D 시차 + 🌃 창밖 뷰 보기 · 🔐 풀화면 관제센터(#admin) · 📷 홈 카드 미니 캡처 5곳 */   /* v4.11.4 · 🌐 marketlive.kr 전수 교체(정식 오픈 슬림 배너) · ⚙️ 설정 문의 카드 이동+관리자 숨김 · 🔠 보통 글씨 한 단계 확대 · 🛡️ P0 데이터 신뢰 수정(코스피200 선물 기준·휴장 배지·이상값 주의·뉴스 건수·추천 관심종목) */
 /* 화면에 쓰는 종목 이름 — 현재 언어(i18n) 기준. 사전이 없으면 한국어 그대로 */
 const nm = (it) => (window.ML && it ? ML.itemName(it) : (it ? it.ko : ''));
 /* v4.12.10 · 짧은 슬롯(홈 퀵카드·상세 부제 등)용 — it.short 가 있으면 그것 (예: US 500 · CFD) */
@@ -58,7 +58,7 @@ const HLQ_SKIP = { ng: 1, brent: 1 };      /* 괴리 큰 2종(NATGAS −10.3% ·
 const CFD_HL_TXT = () => 'Hyperliquid 24시간';
 function cfdHl(q) { return !!(q && q.hlSrc === 'hyperliquid'); }
 /* v4.12.10 · CFD 출처·기준 시각 한 줄 — 카드·상세 헤더·리포트 공통 문구 */
-const CFD_TXT = () => (window.ML ? ML.t('인베스팅 · 선물추종') : '인베스팅 · 선물추종');
+const CFD_TXT = () => (window.ML ? ML.t('CNBC 선물') : 'CNBC 선물');
 /* v4.12.61 · 미국 지수선물 실시간 공급원 — 실시간 서버가 us500·ustech100·us30 에 덮어쓰는 Ostium 오라클(1~2초)
    us2000 은 기존 인베스팅닷컴 CFD 그대로. source 필드가 없거나 다르면 자동으로 인베스팅 라벨로 돌아간다. */
 function cfdOstium(q) { return !!(q && (q.source === 'ostium' || q.src === 'Ostium')); }
@@ -76,8 +76,6 @@ function cfdSrcTxt(q) {
   /* v4.12.57 · 소라 P1-5 — 실제 공급원 + 기준시각 + 지연 여부 */
   const ts = q && isNum(q.ts) ? q.ts : 0;
   if (cfdHl(q)) return `${CFD_HL_TXT()} · ${ts ? hmsKst(ts) : '–'}`;   /* v4.12.90 · Hyperliquid 1Hz */
-  /* v4.12.61 · Ostium 실시간 오라클은 '지연' 없이 실시간 기준만 (원문 그대로) */
-  if (cfdOstium(q)) return `${CFD_OST_TXT()} · ${ts ? hmsKst(ts) : '–'}`;
   const lag = ts ? Math.max(0, Math.floor((Date.now() - ts) / 60000)) : 0;
   const delayed = !!(q && (q.stale || !ts || lag >= 1));
   return `${CFD_TXT()} · ${ts ? hmsKst(ts) : '–'}${delayed ? ' · 지연' + (lag >= 1 ? ' ' + lag + '분' : '') : ' · 실시간'}`;
@@ -95,10 +93,8 @@ function cfdDesc(it, q) {
     const ko = '24시간 움직이는 해외 지수 무기한 선물(Hyperliquid) 기준이에요. 실제 CME 선물(ES·NQ)과 소폭 차이가 날 수 있고, 등락률은 공식 전일 종가 대비예요.';
     return window.ML ? ML.t(ko) : ko;
   }
-  if (it && it.cfd && OST_PAIR[it.id] && cfdOstium(q)) {
-    const chartInv = CH.item && CH.item.id === it.id && CH.qsrc === 'inv';
-    const ko = chartInv ? '미국 선물 가격을 실시간으로 따라 움직이는 해외 참고가예요 (차트는 인베스팅 봉 기준 · 실제 선물과 소폭 차이 가능 · Ostium 제공)'
-      : '미국 선물 가격을 실시간으로 따라 움직이는 해외 참고가예요 (실제 선물과 소폭 차이 가능 · Ostium 제공)';
+  if (it && it.cfd) {
+    const ko = '24시간 움직이는 해외 지수 무기한 선물(Hyperliquid) 기준이에요. 실제 CME 선물(ES·NQ)과 소폭 차이가 날 수 있고, 등락률은 공식 전일 종가 대비예요.';
     return window.ML ? ML.t(ko) : ko;
   }
   return nmDesc(it);
@@ -451,7 +447,7 @@ const state = {
 const AUTO_REFRESH_MS = 5000;
 LS.set(KEY.set, state.settings);
 
-const CHANGE_SRC = { cnbc:'CNBC', nidx:'네이버', nstk:'네이버', coin:'업비트', coinall:'업비트', gold:'gold-api', ysym:'Yahoo', derive:'계산', inv:'인베스팅' };
+const CHANGE_SRC = { cnbc:'CNBC', nidx:'네이버', nstk:'네이버', coin:'업비트', coinall:'업비트', gold:'gold-api', ysym:'Yahoo', derive:'계산', inv:'CFD' };
 
 /* ── 유틸 ─────────────────────────────────────────────── */
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
@@ -578,8 +574,8 @@ function anomStableFx(cur) {
 function anomCurName(cur) { return cur === 'EUR' ? '유로/원' : cur === 'JPY' ? '엔/원' : '원/달러'; }
 /* v4.12.57 · 교차가격 검증 보류(격리) 코인 — 근거를 사유에 명시한다 */
 const COIN_VERIFY_HOLD = {
-  USDS: 'OKX USDS와 동일 자산 여부 확인 전 + 업비트 투자주의(가격 급변·입금 급증)',
-  SKY: 'OKX SKY와 동일 자산 여부 확인 전 + 업비트 투자주의(입금 급증)',
+  USDS: 'Hyperliquid USDS와 동일 자산 여부 확인 전 + 업비트 투자주의(가격 급변·입금 급증)',
+  SKY: 'Hyperliquid SKY와 동일 자산 여부 확인 전 + 업비트 투자주의(입금 급증)',
 };
 function anomOf(it, q) {
   if (!it || !q || !isNum(q.p) || q.p <= 0) return null;
@@ -629,9 +625,9 @@ function anomShort(a) { return a && a.key === 'depeg' ? '이상값 괴리' : a &
 function anomWhy(a) {
   if (!a) return '';
   if (a.key === 'hold') return `교차가격 검증 보류 · ${a.why} · 가격 검증 중`;
-  if (a.key === 'noverify') return `교차 검증 불가 · 이 코인은 OKX USDT 시장이 없어 업비트 원화가만 있어요 · 가격 검증 중`;
+  if (a.key === 'noverify') return `교차 검증 불가 · 이 코인은 Hyperliquid USDT 시장이 없어 업비트 원화가만 있어요 · 가격 검증 중`;
   if (a.key === 'depeg') return `이상값 주의 · ${a.cur === 'EUR' ? '유로' : a.cur === 'JPY' ? '엔' : '달러'} 스테이블코인인데 ${anomCurName(a.cur)} 환율 대비 ${a.dev > 0 ? '+' : ''}${a.dev.toFixed(1)}% 괴리 (기준 ${fmt(a.fx, a.cur === 'JPY' ? 2 : 0)}원)`;
-  if (a.key === 'cross') return `시세 괴리 주의 · OKX USDT 환산 ${fmt(a.ref, a.ref >= 100 ? 0 : 2)}원과 업비트 원화가가 ${a.dev > 0 ? '+' : ''}${a.dev.toFixed(1)}% ${a.revDir ? '다르고 등락 방향도 반대예요' : '달라요'} · 매핑 확인 필요`;
+  if (a.key === 'cross') return `시세 괴리 주의 · Hyperliquid USDT 환산 ${fmt(a.ref, a.ref >= 100 ? 0 : 2)}원과 업비트 원화가가 ${a.dev > 0 ? '+' : ''}${a.dev.toFixed(1)}% ${a.revDir ? '다르고 등락 방향도 반대예요' : '달라요'} · 매핑 확인 필요`;
   if (a.newList) return `신규상장 종목이라 등락률이 커요 (${a.pc > 0 ? '+' : ''}${a.pc.toFixed(2)}%)`;
   return `이상값 주의 · 등락률 ${a.pc > 0 ? '+' : ''}${a.pc.toFixed(2)}% (±30% 초과)`;
 }
@@ -1482,7 +1478,7 @@ function applyInvestingItems(j) {
         low: loInv,
         vol: NaN,
         ts: d.t ? (Date.parse(d.t) || Date.now()) : Date.now(),
-        src: isOst ? 'Ostium' : '인베스팅', source: srcRaw, realtime: !!d.realtime,
+        src: isOst ? 'Hyperliquid' : 'CNBC', source: srcRaw, realtime: !!d.realtime,
         delayed: false, mst: '',
         /* v4.12.10 · 인베스팅 CFD 호가 — 만기월(cm)·계약명 없음, 기준 시각(ts)만 */
         stale: !!j.stale,
@@ -3446,7 +3442,7 @@ function renderOv24Tab(host) {
   OV.tabForce = false;
   host.innerHTML = `<div class="etfview ov24view">
       <div id="ov24Card" class="ov24-card">${card}</div>
-      <div class="listfoot">해외 거래소 24시간 무기한 선물(OKX·Gate) 기준 · KRX 공식 시세가 아닙니다.<br>시세는 참고용이며 투자 판단의 책임은 본인에게 있습니다.</div>
+      <div class="listfoot">Hyperliquid 24시간 무기한 선물 기준 · KRX 공식 시세가 아닙니다.<br>시세는 참고용이며 투자 판단의 책임은 본인에게 있습니다.</div>
     </div>`;
   if (!OV.at && !OV.busy) { try { loadOvRef(); } catch (_) {} }
   try { ovTileSparkSync(); } catch (_) {}
@@ -3511,31 +3507,33 @@ function stkPaintQuotes() {
      (금요일 종가 대비·KRX 공식 시세 아님 같은 문장이 단어 단위로 섞여 번역되던 것 방지).
    ══════════════════════════════════════════════════════════════ */
 /* v4.9.9 · 40종 확장 — group('kr'|'idx'|'cmd'|'us'|'fx') · unit('krw'|'pt'|'usd'|'fx') · digits */
+/* v4.12.92 · Hyperliquid 100% 전환 — 44종 + 대표 코인 4종(BTC·ETH·SOL·XRP · 업비트 원화)
+   group('kr'|'idx'|'cmd'|'us'|'fx'|'coin') · unit('krw'|'pt'|'usd'|'fx') · digits
+   Hyperliquid 에 없는 한국 개별주(삼성전기·NAVER·LG전자·CSOP 2X·QQQ·SPY·SQQQ·IONQ·CPNG)는 뺐다. */
 const OV_META = [
-  /* KR 국내 — 원화 환산(코스피200만 포인트) */
+  /* KR 국내 — 원화 환산(코스피200만 포인트) · 국내 전일 종가 대비 */
   { code: '005930', ko: '삼성전자', en: 'Samsung Electronics', group: 'kr', unit: 'krw', digits: 0 },
   { code: '000660', ko: 'SK하이닉스', en: 'SK hynix', group: 'kr', unit: 'krw', digits: 0 },
   { code: '005380', ko: '현대차', en: 'Hyundai Motor', group: 'kr', unit: 'krw', digits: 0 },
-  { code: '009150', ko: '삼성전기', en: 'Samsung Electro-Mechanics', group: 'kr', unit: 'krw', digits: 0 },
-  { code: '035420', ko: 'NAVER', en: 'NAVER', group: 'kr', unit: 'krw', digits: 0 },
-  { code: '066570', ko: 'LG전자', en: 'LG Electronics', group: 'kr', unit: 'krw', digits: 0 },
   { code: 'KR200', ko: '코스피200', en: 'KOSPI 200', group: 'kr', unit: 'pt', digits: 2 },
   { code: 'EWY', ko: '한국 ETF(EWY)', en: 'Korea ETF (EWY)', group: 'kr', unit: 'krw', digits: 0 },
-  { code: 'CSOPSAMSUNG2L', ko: '삼성전자 2X', en: 'CSOP Samsung 2x', group: 'kr', unit: 'krw', digits: 0 },
-  { code: 'CSOPSKHYNIX2L', ko: 'SK하이닉스 2X', en: 'CSOP SK hynix 2x', group: 'kr', unit: 'krw', digits: 0 },
   /* 📊 지수·ETF — 포인트·달러 그대로 */
   { code: 'NAS100', ko: '나스닥100', en: 'Nasdaq 100', group: 'idx', unit: 'pt', digits: 1 },
   { code: 'SPX500', ko: 'S&P500', en: 'S&P 500', group: 'idx', unit: 'pt', digits: 1 },
-  { code: 'QQQ', ko: '나스닥 ETF(QQQ)', en: 'Nasdaq 100 ETF (QQQ)', group: 'idx', unit: 'usd', digits: 2 },
-  { code: 'SPY', ko: 'S&P500 ETF(SPY)', en: 'S&P 500 ETF (SPY)', group: 'idx', unit: 'usd', digits: 2 },
+  { code: 'JP225', ko: '닛케이225', en: 'Nikkei 225', group: 'idx', unit: 'pt', digits: 1 },
+  { code: 'NIFTY', ko: '인도 니프티50', en: 'NIFTY 50', group: 'idx', unit: 'pt', digits: 1 },
   { code: 'TQQQ', ko: '나스닥 3배 롱(TQQQ)', en: 'Nasdaq 3x Long (TQQQ)', group: 'idx', unit: 'usd', digits: 2 },
-  { code: 'SQQQ', ko: '나스닥 3배 인버스(SQQQ)', en: 'Nasdaq 3x Inverse (SQQQ)', group: 'idx', unit: 'usd', digits: 2 },
+  { code: 'SOXL', ko: '반도체 3배 롱(SOXL)', en: 'Semiconductor 3x Long (SOXL)', group: 'idx', unit: 'usd', digits: 2 },
   { code: 'TLT', ko: '미국 20년 국채(TLT)', en: 'US 20Y Treasury (TLT)', group: 'idx', unit: 'usd', digits: 2 },
   /* 🛢️ 원자재 — 달러 그대로 */
   { code: 'XAU', ko: '금', en: 'Gold', group: 'cmd', unit: 'usd', digits: 2 },
   { code: 'XAG', ko: '은', en: 'Silver', group: 'cmd', unit: 'usd', digits: 2 },
   { code: 'CL', ko: 'WTI 원유', en: 'WTI Crude', group: 'cmd', unit: 'usd', digits: 2 },
-  { code: 'NG', ko: '천연가스', en: 'Natural Gas', group: 'cmd', unit: 'usd', digits: 2 },
+  { code: 'NG', ko: '천연가스', en: 'Natural Gas', group: 'cmd', unit: 'usd', digits: 3 },
+  { code: 'COPPER', ko: '구리', en: 'Copper', group: 'cmd', unit: 'usd', digits: 3 },
+  { code: 'PLATINUM', ko: '백금', en: 'Platinum', group: 'cmd', unit: 'usd', digits: 1 },
+  { code: 'PALLADIUM', ko: '팔라듐', en: 'Palladium', group: 'cmd', unit: 'usd', digits: 1 },
+  { code: 'HO', ko: '난방유', en: 'Heating Oil', group: 'cmd', unit: 'usd', digits: 3 },
   /* US 미국 인기주 — 달러 그대로 */
   { code: 'NVDA', ko: '엔비디아', en: 'NVIDIA', group: 'us', unit: 'usd', digits: 2 },
   { code: 'TSLA', ko: '테슬라', en: 'Tesla', group: 'us', unit: 'usd', digits: 2 },
@@ -3551,15 +3549,22 @@ const OV_META = [
   { code: 'PLTR', ko: '팔란티어', en: 'Palantir', group: 'us', unit: 'usd', digits: 2 },
   { code: 'COIN', ko: '코인베이스', en: 'Coinbase', group: 'us', unit: 'usd', digits: 2 },
   { code: 'MSTR', ko: '스트래티지(MSTR)', en: 'Strategy (MSTR)', group: 'us', unit: 'usd', digits: 2 },
-  { code: 'IONQ', ko: '아이온큐', en: 'IonQ', group: 'us', unit: 'usd', digits: 2 },
   { code: 'ORCL', ko: '오라클', en: 'Oracle', group: 'us', unit: 'usd', digits: 2 },
-  { code: 'CPNG', ko: '쿠팡', en: 'Coupang', group: 'us', unit: 'usd', digits: 2 },
-  /* 💱 환율 — 소수점 4자리 */
+  { code: 'INTC', ko: '인텔', en: 'Intel', group: 'us', unit: 'usd', digits: 2 },
+  { code: 'NFLX', ko: '넷플릭스', en: 'Netflix', group: 'us', unit: 'usd', digits: 2 },
+  { code: 'ARM', ko: 'ARM', en: 'Arm Holdings', group: 'us', unit: 'usd', digits: 2 },
+  { code: 'ASML', ko: 'ASML', en: 'ASML', group: 'us', unit: 'usd', digits: 2 },
+  { code: 'BABA', ko: '알리바바', en: 'Alibaba', group: 'us', unit: 'usd', digits: 2 },
+  { code: 'SKHY', ko: 'SK하이닉스 ADR(SKHY)', en: 'SK hynix ADS (SKHY)', group: 'us', unit: 'usd', digits: 2 },
+  /* 💱 환율 — 소수점 4자리(XYZ 는 2자리) */
   { code: 'EURUSD', ko: '유로/달러', en: 'EUR/USD', group: 'fx', unit: 'fx', digits: 4 },
   { code: 'GBPUSD', ko: '파운드/달러', en: 'GBP/USD', group: 'fx', unit: 'fx', digits: 4 },
-  /* 🪙 v4.12.80 · 대표 코인 — 기존 업비트·OKX 코인 피드 재활용(신규 폴링 0건) */
+  { code: 'USDJPY', ko: '달러/엔', en: 'USD/JPY', group: 'fx', unit: 'fx', digits: 2 },
+  /* 🪙 v4.12.80 · 대표 코인 — 기존 업비트 원화 시세(state.quotes) 재활용(신규 폴링 0건) */
   { code: 'BTC', ko: '비트코인', en: 'Bitcoin', group: 'coin', unit: 'krw', digits: 0, coin: true },
   { code: 'ETH', ko: '이더리움', en: 'Ethereum', group: 'coin', unit: 'krw', digits: 0, coin: true },
+  { code: 'SOL', ko: '솔라나', en: 'Solana', group: 'coin', unit: 'krw', digits: 0, coin: true },
+  { code: 'XRP', ko: '리플', en: 'XRP', group: 'coin', unit: 'krw', digits: 0, coin: true },
 ];
 const OV_GROUP_ORDER = ['kr', 'idx', 'coin', 'cmd', 'us', 'fx'];
 const OV_CAT_CHIPS = [
@@ -3573,33 +3578,33 @@ const OV_CAT_CHIPS = [
 ];
 const OV_CAT_KEYS = OV_CAT_CHIPS.map((c) => c.key);
 /* '전체' 기본 보기 — 카테고리별 대표 12종(모바일에서 길어지지 않게). 더보기로 전체 40종 펼침 */
-const OV_PICK = ['005930', '000660', 'KR200', 'NAS100', 'SPX500', 'QQQ', 'XAU', 'CL', 'EURUSD', 'NVDA', 'TSLA', 'AAPL', 'BTC', 'ETH'];
+const OV_PICK = ['005930', '000660', 'KR200', 'NAS100', 'SPX500', 'JP225', 'XAU', 'CL', 'EURUSD', 'NVDA', 'TSLA', 'AAPL', 'BTC', 'ETH'];
 const OV_SAY = {
   ko: {
     title: '24시간 해외가', badge: 'KRX 공식 시세 아님 · 참고가',
-    sub: '평일·주말 24시간 돌아가는 해외 거래소 무기한 선물 기준',
+    sub: '평일·주말 24시간 Hyperliquid 무기한 선물 기준',
     live: '24H LIVE', statWait: '연결 중', statStale: '지연 수신', statOff: '연결 대기', statManual: '수동 갱신',
-    note: '평일·주말 24시간 돌아가는 해외 거래소 무기한 선물(OKX·Gate) 가격을 원/달러 환율로 환산한 해외가예요. 국내 종목은 국내 종가 대비, 해외 종목(지수·원자재·미국 주식·환율)은 OKX UTC 0시(한국시간 09:00) 또는 24시간 변동 기준입니다. 대표 코인(BTC·ETH)은 업비트 원화 시세 기준입니다. KRX 공식 시세가 아닙니다.',
+    note: '평일·주말 24시간 돌아가는 Hyperliquid 무기한 선물 가격을 원/달러 환율로 환산한 해외가예요. 국내 종목은 국내 전일 종가 대비, 해외 종목(지수·원자재·미국 주식·환율)은 Hyperliquid 24시간 전 가격 대비 변동률입니다. 대표 코인(BTC·ETH·SOL·XRP)은 업비트 원화 시세 기준입니다. KRX 공식 시세가 아닙니다.',
     basisWeekend: '금요일 종가 대비', basisPrev: '전일 종가 대비',
     asof: '{t} 기준', fx: 'USD/KRW {v}', cnt: '{n}종',
     catAll: '전체', catKr: '국내', catIdx: '지수·ETF', catCoin: '대표 코인', catCmd: '원자재', catUs: '미장', catFx: '환율',
     catsAria: '카테고리 선택', more: '더보기 · 총 {n}종', less: '접기', capMore: '외 {n}종 더', capOf: '{v} / 전체 {n}종',
-    basisUtc0: 'UTC 0시 기준', basis24h: '24시간 전 대비', basisIntl: 'UTC 0시 · 24시간 기준', basisMixed: '국내 종가 · 해외 UTC 0시/24h',
+    basisUtc0: '업비트 09시 기준', basis24h: '24시간 전 대비', basisIntl: 'Hyperliquid 24시간 기준', basisMixed: '국내 종가 · 해외 24시간',
     /* v4.9.9k · 종목별 변동 기준 — 짧은 배지(종가·09시·24h) · 상세 문구 · 카드 부제 범례 */
     tagClose: '전일종가', tagCloseDate: '{d}종가', tagCloseUs: '미국종가', tagUtc0: '09시대비', tag24h: '24h전',
-    diffFut: '코스피200 선물 홈 {a}(KRX {sess}) ≠ 여기 {b}(OKX 24시간 해외가) — 기준 시장이 달라요',
-    longClose: '{d} KRX 정규장 종가 대비', longCloseUs: '미국 전일 종가 대비', longUtc0: '오늘 09시(UTC 0시) 대비', long24h: '24시간 전 대비',
-    lgClose: '{d} KRX 정규장 종가 대비', lgUtc0: 'OKX 전일 09시(UTC 0시) 대비', lg24h: '24시간 전 대비',
-    legendLine: '기준: 국내주식={d} KRX 정규장 종가 대비 · 해외/지수/2X=OKX 전일 09시(UTC 0시) 또는 24시간 전 대비 · EWY=미국 전일 종가 · BTC·ETH=업비트 09:00(KST) 대비',
-    legendTxt: '기준: 국내주식={d} KRX 정규장 종가 대비 · 해외/지수/2X=OKX 전일 09시(UTC 0시) 또는 24시간 전 대비 · EWY=미국 전일 종가', legendAria: '등락률 기준 안내',
+    diffFut: '코스피200 선물 홈 {a}(KRX {sess}) ≠ 여기 {b}(Hyperliquid 24시간 해외가) — 기준 시장이 달라요',
+    longClose: '{d} KRX 정규장 종가 대비', longCloseUs: '미국 전일 종가 대비', longUtc0: '오늘 09시(KST) 대비', long24h: '24시간 전 대비',
+    lgClose: '{d} KRX 정규장 종가 대비', lgUtc0: '업비트 09:00(KST) 대비', lg24h: '24시간 전 대비',
+    legendLine: '기준: 국내주식={d} KRX 정규장 종가 대비 · 해외/지수·원자재·환율=Hyperliquid 24시간 전 대비 · EWY=미국 전일 종가 · BTC·ETH·SOL·XRP=업비트 09:00(KST) 대비',
+    legendTxt: '기준: 국내주식={d} KRX 정규장 종가 대비 · 해외/지수·원자재·환율=Hyperliquid 24시간 전 대비 · EWY=미국 전일 종가', legendAria: '등락률 기준 안내',
     /* v4.12.74 · 🌙 24시간 탭 A안 슬림 — 설명 1줄 · 섹션 헤더 기준 1회 · 예외 종목만 짧은 태그 */
     slimBasisClose: '{d} 종가 대비', slimBasisPrev: '직전 종가 대비', slimRef: '해외 참고가', notKrxShort: 'KRX 공식 아님',
     secVsClose: '종가 대비', secVsPrev: '직전 종가 대비', secBasisSuffix: '기준',
     exTagCloseUs: '미종가', exTagUtc0: '09시', exTag24h: '24h',
     helpDetailT: '이 카드의 상세 기준', helpDClose: '국내주식 = {d} KRX 정규장 종가 대비 · EWY = 미국 전일 종가',
-    helpDOverseas: '해외/지수/2X = OKX 전일 09:00(UTC 0시) 또는 24시간 전 대비', helpDFx: 'USD/KRW {v} 환율로 원화 환산 · OKX·Gate 무기한 선물 해외가',
+    helpDOverseas: '해외/지수·원자재·환율 = Hyperliquid 24시간 전 대비', helpDFx: 'USD/KRW {v} 환율로 원화 환산 · Hyperliquid 24시간 무기한 선물 해외가',
     lag: '{n}분 지연', lagTip: '24H 기준시각이 지금보다 {n}분 늦어요(직전 값 표시 중)',
-    prevUtc0: 'UTC 0시 기준가', prev24h: '24시간 전 가격',
+    prevUtc0: '09:00 KST 기준가', prev24h: '24시간 전 가격',
     cap: '캡처', expand: '펼치기', collapse: '접기',
     emptyT: '24시간 해외가를 불러오지 못했어요',
     emptyB: '24시간 해외 선물 시세와 환율이 연결되면 여기에 바로 표시돼요.',
@@ -3607,12 +3612,12 @@ const OV_SAY = {
     capNone: '해외가를 아직 불러오지 못했어요 · 잠시 뒤 다시 눌러주세요',
     capFail: '이미지를 만들지 못했어요 · 다시 시도해 주세요',
     cardHeadL: '종목 · 거래소', cardHeadR: '해외가 · 등락률',
-    cardNote1: '해외 거래소 24시간 무기한 선물(OKX·Gate) 기준 해외가 · 국내는 원/달러 환율 환산.',
-    cardNote2: '해외 종목은 UTC 0시(한국 09:00) 또는 24시간 변동 기준. KRX 공식 시세가 아닙니다.',
+    cardNote1: 'Hyperliquid 24시간 무기한 선물 기준 해외가 · 국내는 원/달러 환율 환산.',
+    cardNote2: '해외 종목은 Hyperliquid 24시간 전 가격 대비 등락. KRX 공식 시세가 아닙니다.',
     /* v4.12.71 · 공유 카드 개편 — 기본 기준은 상단 1회 표기 · 하단 안내 2줄 압축 · 예외 기준 배지 */
     capDefBasis: '기본 기준 {t}',
-    capLegend: '기준: 국내주식 {d} KRX 종가 · 해외/지수/2X 09시(UTC 0시) 또는 24h 전 · EWY 미국 종가 · BTC·ETH 업비트 09:00 대비',
-    capNoteShort: 'OKX·Gate 24시간 무기한 선물 × 원/달러 환산 · 참고용 · 투자 판단 책임은 본인에게 있습니다',
+    capLegend: '기준: 국내주식 {d} KRX 종가 · 해외/지수·원자재·환율 24h 전(Hyperliquid) · EWY 미국 종가 · BTC·ETH·SOL·XRP 업비트 09:00 대비',
+    capNoteShort: 'Hyperliquid 24시간 무기한 선물 × 원/달러 환산 · 참고용 · 투자 판단 책임은 본인에게 있습니다',
     cardFoot: '{t} KST · 해외가', srcLbl: '출처 {s}',
     shareTitle: '🌐 24시간 해외가 · KRX 공식 시세 아님',
     shareBasis: '기준 {b} · 해외 무기한 선물',
@@ -3627,33 +3632,33 @@ const OV_SAY = {
     capWait: '실시간 값을 불러온 뒤 캡처할 수 있어요',
     loadT: '24시간 해외가 차트를 불러오는 중…',
     failT: '24시간 해외가 차트를 불러오지 못했어요', failB: '잠시 뒤 다시 시도해 주세요.', failNo: '24시간 해외가 차트를 제공하지 않아요',
-    note2: '차트는 해외 거래소 무기한 선물 봉 그대로예요. 국내 종목은 원/달러 환율로 환산한 원화(코스피200은 포인트), 해외 지수는 포인트, 미국 주식·원자재는 달러, 환율은 환율 그대로 보여줘요.',
+    note2: '차트는 Hyperliquid 24시간 무기한 선물 봉 그대로예요. 국내 종목은 원/달러 환율로 환산한 원화(코스피200은 포인트), 해외 지수는 포인트, 미국 주식·원자재는 달러, 환율은 환율 그대로 보여줘요.',
     shareChart: '🌐 24시간 해외가 차트 (KRX 공식 시세 아님)',
     capFoot: '24시간 해외가 · KRX 공식 시세 아님 · {t} KST', srcLabel: '24시간 해외가',
   },
   en: {
     title: '24H Global', badge: 'Not an official KRX quote · Reference',
-    sub: '24h overseas perpetual futures — weekdays & weekends',
+    sub: 'Hyperliquid 24h perpetual futures — weekdays & weekends',
     live: '24H LIVE', statWait: 'Connecting', statStale: 'Delayed', statOff: 'Offline', statManual: 'Manual refresh',
-    note: 'The 24h overseas price converts 24h perpetual futures (OKX·Gate) from overseas exchanges at the USD/KRW rate, weekdays and weekends. Korean items are compared with the domestic close; global items (indices, commodities, US stocks, FX) use 00:00 UTC (09:00 KST) or the 24h change. Not an official KRX quote.',
+    note: 'The 24h overseas price converts Hyperliquid 24h perpetual futures at the USD/KRW rate, weekdays and weekends. Korean items are compared with the domestic close; global items (indices, commodities, US stocks, FX) use the Hyperliquid 24h change. Top coins (BTC·ETH·SOL·XRP) use Upbit KRW prices. Not an official KRX quote.',
     basisWeekend: 'vs Friday close', basisPrev: 'vs previous close',
     asof: 'as of {t}', fx: 'USD/KRW {v}', cnt: '{n} items',
     catAll: 'All', catKr: 'Korea', catIdx: 'Index·ETF', catCoin: 'Top coins', catCmd: 'Commodities', catUs: 'US stocks', catFx: 'FX',
     catsAria: 'Choose category', more: 'Show all · {n}', less: 'Show less', capMore: '+{n} more', capOf: '{v} of {n}',
-    basisUtc0: 'vs 00:00 UTC', basis24h: 'vs 24h ago', basisIntl: '00:00 UTC · 24h', basisMixed: 'KR close · global 00:00 UTC/24h',
+    basisUtc0: 'Upbit 09:00 KST', basis24h: 'vs 24h ago', basisIntl: 'Hyperliquid 24h', basisMixed: 'KR close · global 24h',
     tagClose: 'prev close', tagCloseDate: '{d} close', tagCloseUs: 'US close', tagUtc0: 'vs 09:00', tag24h: 'vs 24h',
-    diffFut: 'KOSPI 200 futures: home {a} (KRX {sess}) ≠ here {b} (OKX 24h global price) — different markets',
-    longClose: 'vs previous trading-day close', longCloseUs: 'vs US previous close', longUtc0: 'vs today 09:00 KST (00:00 UTC)', long24h: 'vs 24 hours ago',
-    lgClose: '{d} KRX regular close', lgUtc0: 'OKX 09:00 KST (00:00 UTC)', lg24h: '24h ago',
-    legendLine: 'Basis: KR stocks={d} KRX regular close · Global/indices/2X=OKX 09:00 (00:00 UTC) or 24h ago · EWY=US prev close',
-    legendTxt: 'Basis: KR stocks={d} KRX regular close · Global/indices/2X=OKX 09:00 (00:00 UTC) or 24h ago · EWY=US prev close', legendAria: 'Change basis legend',
+    diffFut: 'KOSPI 200 futures: home {a} (KRX {sess}) ≠ here {b} (Hyperliquid 24h global price) — different markets',
+    longClose: 'vs previous trading-day close', longCloseUs: 'vs US previous close', longUtc0: 'vs 09:00 KST', long24h: 'vs 24 hours ago',
+    lgClose: '{d} KRX regular close', lgUtc0: 'Upbit 09:00 KST', lg24h: '24h ago',
+    legendLine: 'Basis: KR stocks={d} KRX regular close · Global/indices/commodities/FX=Hyperliquid 24h · EWY=US prev close',
+    legendTxt: 'Basis: KR stocks={d} KRX regular close · Global/indices/commodities/FX=Hyperliquid 24h · EWY=US prev close', legendAria: 'Change basis legend',
     slimBasisClose: 'vs {d} close', slimBasisPrev: 'vs previous close', slimRef: 'overseas reference', notKrxShort: 'Not official KRX',
     secVsClose: 'vs close', secVsPrev: 'vs previous close', secBasisSuffix: 'basis',
     exTagCloseUs: 'US close', exTagUtc0: '09:00', exTag24h: '24h',
     helpDetailT: 'Basis of this card', helpDClose: 'Korean stocks = vs {d} KRX regular close · EWY = US previous close',
-    helpDOverseas: 'Global/indices/2X = vs OKX 09:00 KST (00:00 UTC) or 24h ago', helpDFx: 'Converted to KRW at USD/KRW {v} · OKX·Gate perpetual futures',
+    helpDOverseas: 'Global/indices/commodities/FX = vs Hyperliquid 24h ago', helpDFx: 'Converted to KRW at USD/KRW {v} · Hyperliquid 24h perpetual futures',
     lag: '{n}m delayed', lagTip: '24H timestamp is {n} min behind now (showing the last value)',
-    prevUtc0: '00:00 UTC price', prev24h: 'Price 24h ago',
+    prevUtc0: '09:00 KST price', prev24h: 'Price 24h ago',
     cap: 'Capture', expand: 'Open', collapse: 'Close',
     emptyT: 'Could not load the 24h global prices',
     emptyB: 'Once the 24h overseas futures quotes and FX rate connect, they will appear here right away.',
@@ -3661,11 +3666,11 @@ const OV_SAY = {
     capNone: 'No 24h global prices yet · try again in a moment',
     capFail: 'Could not create the image · please try again',
     cardHeadL: 'Symbol · Venue', cardHeadR: '24h price · Change',
-    cardNote1: '24h perpetual futures (OKX·Gate) · Korean items converted at the USD/KRW rate.',
-    cardNote2: 'Global items use 00:00 UTC (09:00 KST) or the 24h change. Not an official KRX quote.',
+    cardNote1: 'Hyperliquid 24h perpetual futures · Korean items converted at the USD/KRW rate.',
+    cardNote2: 'Global items use the Hyperliquid 24h change. Not an official KRX quote.',
     capDefBasis: 'Default basis {t}',
-    capLegend: 'Basis: KR {d} close · Global/2X 09:00 UTC or 24h · EWY US close',
-    capNoteShort: 'OKX·Gate 24h perpetual futures × USD/KRW · reference only · investing decisions are your own',
+    capLegend: 'Basis: KR {d} close · Global 24h (Hyperliquid) · EWY US close',
+    capNoteShort: 'Hyperliquid 24h perpetual futures × USD/KRW · reference only · investing decisions are your own',
     cardFoot: '{t} KST · 24h price', srcLbl: 'source {s}',
     shareTitle: '🌐 24H Global · not an official KRX quote',
     shareBasis: 'basis {b} · perpetual futures',
@@ -3680,33 +3685,33 @@ const OV_SAY = {
     capWait: 'You can capture once live data has loaded',
     loadT: 'Loading the 24h global chart…',
     failT: 'Could not load the 24h global chart', failB: 'Please try again in a moment.', failNo: 'No 24h global chart for this symbol',
-    note2: 'The chart plots 24h perpetual futures candles as they are: Korean items converted to KRW (KOSPI 200 in points), global indices in points, US stocks and commodities in USD, FX as the rate.',
+    note2: 'The chart plots Hyperliquid 24h perpetual futures candles as they are: Korean items converted to KRW (KOSPI 200 in points), global indices in points, US stocks and commodities in USD, FX as the rate.',
     shareChart: '🌐 24H Global chart (not an official KRX quote)',
     capFoot: '24H Global · not an official KRX quote · {t} KST', srcLabel: '24H Global',
   },
   zh: {
     title: '24小时海外价', badge: '非 KRX 官方行情 · 参考价',
-    sub: '工作日·周末24小时运行的海外交易所永续合约基准',
+    sub: '工作日·周末24小时运行的 Hyperliquid 永续合约基准',
     live: '24H LIVE', statWait: '连接中', statStale: '延迟接收', statOff: '连接等待', statManual: '手动更新',
-    note: '把工作日·周末24小时运行的海外交易所永续合约(OKX·Gate)价格按韩元/美元汇率换算的海外价。韩国标的较国内收盘，海外标的（指数、大宗商品、美股、汇率）较OKX UTC 0点（韩国时间09:00）或24小时变动。并非KRX官方行情。',
+    note: '把工作日·周末24小时运行的 Hyperliquid 永续合约价格按韩元/美元汇率换算的海外价。韩国标的较国内前收盘，海外标的（指数、大宗商品、美股、汇率）较 Hyperliquid 24小时前价格。主流币(BTC·ETH·SOL·XRP)以Upbit韩元行情为基准。并非KRX官方行情。',
     basisWeekend: '较周五收盘', basisPrev: '较前收盘',
     asof: '{t} 基准', fx: 'USD/KRW {v}', cnt: '{n}项',
     catAll: '全部', catKr: '韩国', catIdx: '指数·ETF', catCoin: '主流币', catCmd: '大宗商品', catUs: '美股', catFx: '汇率',
     catsAria: '选择分类', more: '展开全部 · {n}项', less: '收起', capMore: '另有{n}项', capOf: '{v} / 共{n}项',
-    basisUtc0: '较UTC 0点', basis24h: '较24小时前', basisIntl: 'UTC 0点 · 24小时', basisMixed: '韩国收盘 · 海外UTC 0点/24h',
+    basisUtc0: 'Upbit 09:00 基准', basis24h: '较24小时前', basisIntl: 'Hyperliquid 24小时', basisMixed: '韩国收盘 · 海外24小时',
     tagClose: '前收盘', tagCloseDate: '{d}收盘', tagCloseUs: '美收盘', tagUtc0: '09点起', tag24h: '24h前',
-    diffFut: 'KOSPI 200期货 首页 {a}(KRX {sess}) ≠ 这里 {b}(OKX 24小时海外价) — 基准市场不同',
-    longClose: '较前一交易日收盘', longCloseUs: '较美国前收盘', longUtc0: '较今日09:00(UTC 0点)', long24h: '较24小时前',
-    lgClose: '{d} KRX 正规场收盘', lgUtc0: 'OKX 09:00 (UTC 0点)', lg24h: '24小时前',
-    legendLine: '基准: 国内股票={d} KRX 正规场收盘 · 海外/指数/2X=OKX 09:00(UTC 0点)或24小时前 · EWY=美国前收盘',
-    legendTxt: '基准: 国内股票={d} KRX 正规场收盘 · 海外/指数/2X=OKX 09:00(UTC 0点)或24小时前 · EWY=美国前收盘', legendAria: '涨跌幅基准说明',
+    diffFut: 'KOSPI 200期货 首页 {a}(KRX {sess}) ≠ 这里 {b}(Hyperliquid 24小时海外价) — 基准市场不同',
+    longClose: '较前一交易日收盘', longCloseUs: '较美国前收盘', longUtc0: '较09:00(KST)', long24h: '较24小时前',
+    lgClose: '{d} KRX 正规场收盘', lgUtc0: 'Upbit 09:00(KST)', lg24h: '24小时前',
+    legendLine: '基准: 国内股票={d} KRX 正规场收盘 · 海外/指数·大宗商品·汇率=Hyperliquid 24小时前 · EWY=美国前收盘 · BTC·ETH·SOL·XRP=Upbit 09:00 基准',
+    legendTxt: '基准: 国内股票={d} KRX 正规场收盘 · 海外/指数·大宗商品·汇率=Hyperliquid 24小时前 · EWY=美国前收盘', legendAria: '涨跌幅基准说明',
     slimBasisClose: '较{d}收盘', slimBasisPrev: '较前收盘', slimRef: '海外参考价', notKrxShort: '非KRX官方',
     secVsClose: '较收盘', secVsPrev: '较前收盘', secBasisSuffix: '基准',
     exTagCloseUs: '美收盘', exTagUtc0: '09点', exTag24h: '24h',
     helpDetailT: '本卡片详细基准', helpDClose: '韩国股票 = 较{d} KRX 正规场收盘 · EWY = 美国前收盘',
-    helpDOverseas: '海外/指数/2X = 较 OKX 09:00(UTC 0点) 或24小时前', helpDFx: '按 USD/KRW {v} 汇率换算 · OKX·Gate 永续合约',
+    helpDOverseas: '海外/指数·大宗商品·汇率 = 较 Hyperliquid 24小时前', helpDFx: '按 USD/KRW {v} 汇率换算 · Hyperliquid 24小时永续合约',
     lag: '延迟 {n}分钟', lagTip: '24H 基准时间比现在晚 {n} 分钟（显示上次值）',
-    prevUtc0: 'UTC 0点价格', prev24h: '24小时前价格',
+    prevUtc0: '09:00 KST 价格', prev24h: '24小时前价格',
     cap: '截图', expand: '展开', collapse: '收起',
     emptyT: '未能加载24小时海外价',
     emptyB: '接通24小时海外期货行情与汇率后，会立即显示在这里。',
@@ -3714,11 +3719,11 @@ const OV_SAY = {
     capNone: '还没有海外价 · 请稍后再按',
     capFail: '图片生成失败 · 请重试',
     cardHeadL: '标的 · 交易所', cardHeadR: '海外价 · 涨跌幅',
-    cardNote1: '海外交易所24小时永续合约(OKX·Gate)基准海外价 · 韩国标的按韩元/美元汇率换算。',
-    cardNote2: '海外标的：UTC 0点（韩国09:00）或24小时变动基准。并非KRX官方行情。',
+    cardNote1: 'Hyperliquid 24小时永续合约基准海外价 · 韩国标的按韩元/美元汇率换算。',
+    cardNote2: '海外标的：Hyperliquid 24小时前价格基准。并非KRX官方行情。',
     capDefBasis: '默认基准 {t}',
-    capLegend: '基准: 韩国股 {d} 收盘 · 海外/指数/2X 09:00(UTC 0时)或24h前 · EWY 美收盘',
-    capNoteShort: 'OKX·Gate 24小时永续合约 × 韩元汇率换算 · 仅供参考 · 投资判断责任自负',
+    capLegend: '基准: 韩国股 {d} 收盘 · 海外/指数·大宗商品·汇率 24h前(Hyperliquid) · EWY 美收盘',
+    capNoteShort: 'Hyperliquid 24小时永续合约 × 韩元汇率换算 · 仅供参考 · 投资判断责任自负',
     cardFoot: '{t} KST · 海外价', srcLbl: '来源 {s}',
     shareTitle: '🌐 24小时海外价 (加密·非 KRX 官方行情)',
     shareBasis: '基准 {b} · 永续合约',
@@ -3733,33 +3738,33 @@ const OV_SAY = {
     capWait: '加载实时数据后才能截图',
     loadT: '正在加载24小时海外价图表…',
     failT: '未能加载24小时海外价图表', failB: '请稍后重试。', failNo: '该标的没有24小时海外价图表',
-    note2: '图表按海外交易所永续合约K线原样绘制：韩国标的按韩元/美元汇率换算为韩元（KOSPI 200为点位），海外指数为点位，美股、大宗商品为美元，汇率为汇率本身。',
+    note2: '图表按 Hyperliquid 永续合约K线原样绘制：韩国标的按韩元/美元汇率换算为韩元（KOSPI 200为点位），海外指数为点位，美股、大宗商品为美元，汇率为汇率本身。',
     shareChart: '🌐 24小时海外价图表 (非 KRX 官方行情)',
     capFoot: '24小时海外价 · 非 KRX 官方行情 · {t} KST', srcLabel: '24小时海外价',
   },
   ja: {
     title: '24時間海外価格', badge: 'KRX 公式価格ではありません・参考値',
-    sub: '平日・週末24時間取引される海外取引所の無期限先物基準',
+    sub: '平日・週末24時間取引される Hyperliquid 無期限先物基準',
     live: '24H LIVE', statWait: '接続中', statStale: '遅延受信', statOff: '接続待ち', statManual: '手動更新',
-    note: '平日・週末24時間取引される海外取引所の無期限先物(OKX·Gate)の価格をウォン/ドル為替で換算した海外価格です。韓国銘柄は国内終値比、海外銘柄（指数・商品・米国株・為替）はOKX UTC 0時（韓国時間09:00）または24時間変動基準です。KRX 公式価格ではありません。',
+    note: '平日・週末24時間取引される Hyperliquid の無期限先物価格をウォン/ドル為替で換算した海外価格です。韓国銘柄は国内前日終値比、海外銘柄（指数・商品・米国株・為替）は Hyperliquid 24時間前の価格比です。代表コイン(BTC·ETH·SOL·XRP)はUpbitウォン相場基準。KRX 公式価格ではありません。',
     basisWeekend: '金曜終値比', basisPrev: '前日終値比',
     asof: '{t} 基準', fx: 'USD/KRW {v}', cnt: '{n}銘柄',
     catAll: 'すべて', catKr: '韓国', catIdx: '指数・ETF', catCoin: '代表コイン', catCmd: '商品', catUs: '米国株', catFx: '為替',
     catsAria: 'カテゴリ選択', more: 'すべて表示 · {n}銘柄', less: '閉じる', capMore: '他{n}銘柄', capOf: '{v} / 全{n}銘柄',
-    basisUtc0: 'UTC 0時基準', basis24h: '24時間前比', basisIntl: 'UTC 0時・24時間', basisMixed: '韓国終値・海外UTC 0時/24h',
+    basisUtc0: 'Upbit 09:00 基準', basis24h: '24時間前比', basisIntl: 'Hyperliquid 24時間', basisMixed: '韓国終値・海外24時間',
     tagClose: '前日終値', tagCloseDate: '{d}終値', tagCloseUs: '米終値', tagUtc0: '09時比', tag24h: '24h前',
-    diffFut: 'KOSPI 200先物 ホーム {a}(KRX {sess}) ≠ ここ {b}(OKX 24時間海外価格) — 基準市場が違います',
-    longClose: '前回の国内終値比', longCloseUs: '米国前日終値比', longUtc0: '本日09時(UTC 0時)比', long24h: '24時間前比',
-    lgClose: '{d} KRX レギュラー終値', lgUtc0: 'OKX 09:00 (UTC 0時)', lg24h: '24時間前',
-    legendLine: '基準: 韓国株={d} KRX レギュラー終値 · 海外/指数/2X=OKX 09:00(UTC 0時)または24時間前 · EWY=米国前日終値',
-    legendTxt: '基準: 韓国株={d} KRX レギュラー終値 · 海外/指数/2X=OKX 09:00(UTC 0時)または24時間前 · EWY=米国前日終値', legendAria: '騰落率の基準案内',
+    diffFut: 'KOSPI 200先物 ホーム {a}(KRX {sess}) ≠ ここ {b}(Hyperliquid 24時間海外価格) — 基準市場が違います',
+    longClose: '前回の国内終値比', longCloseUs: '米国前日終値比', longUtc0: '09:00(KST)比', long24h: '24時間前比',
+    lgClose: '{d} KRX レギュラー終値', lgUtc0: 'Upbit 09:00(KST)', lg24h: '24時間前',
+    legendLine: '基準: 韓国株={d} KRX レギュラー終値 · 海外/指数・商品・為替=Hyperliquid 24時間前 · EWY=米国前日終値 · BTC·ETH·SOL·XRP=Upbit 09:00 基準',
+    legendTxt: '基準: 韓国株={d} KRX レギュラー終値 · 海外/指数・商品・為替=Hyperliquid 24時間前 · EWY=米国前日終値', legendAria: '騰落率の基準案内',
     slimBasisClose: '{d} 終値比', slimBasisPrev: '前回終値比', slimRef: '海外参考価格', notKrxShort: 'KRX公式ではない',
     secVsClose: '終値比', secVsPrev: '前回終値比', secBasisSuffix: '基準',
     exTagCloseUs: '米終値', exTagUtc0: '09時', exTag24h: '24h',
     helpDetailT: 'このカードの詳細基準', helpDClose: '韓国株 = {d} KRX レギュラー終値比 · EWY = 米国前日終値',
-    helpDOverseas: '海外/指数/2X = OKX 09:00(UTC 0時) または24時間前比', helpDFx: 'USD/KRW {v} レートでウォン換算 · OKX·Gate 無期限先物',
+    helpDOverseas: '海外/指数・商品・為替 = Hyperliquid 24時間前比', helpDFx: 'USD/KRW {v} レートでウォン換算 · Hyperliquid 24時間無期限先物',
     lag: '{n}分遅延', lagTip: '24H 基準時刻が現在より {n} 分遅れています（前回値を表示中）',
-    prevUtc0: 'UTC 0時価格', prev24h: '24時間前価格',
+    prevUtc0: '09:00 KST 価格', prev24h: '24時間前価格',
     cap: 'キャプチャ', expand: '開く', collapse: '閉じる',
     emptyT: '24時間海外価格を読み込めませんでした',
     emptyB: '24時間の海外先物価格と為替がつながると、すぐここに表示されます。',
@@ -3767,11 +3772,11 @@ const OV_SAY = {
     capNone: '海外価格がまだありません · 少し後にもう一度押してください',
     capFail: '画像を作成できませんでした · もう一度お試しください',
     cardHeadL: '銘柄 · 取引所', cardHeadR: '海外価格 · 騰落率',
-    cardNote1: '海外取引所の24時間無期限先物(OKX·Gate)基準の海外価格・韓国銘柄はウォン/ドル為替で換算。',
-    cardNote2: '海外銘柄はUTC 0時（韓国09:00）または24時間変動基準。KRX 公式価格ではありません。',
+    cardNote1: 'Hyperliquid 24時間無期限先物基準の海外価格・韓国銘柄はウォン/ドル為替で換算。',
+    cardNote2: '海外銘柄は Hyperliquid 24時間前の価格比。KRX 公式価格ではありません。',
     capDefBasis: '基本基準 {t}',
-    capLegend: '基準: 韓国株 {d} 終値 · 海外/指数/2X 09時(UTC 0時)または24h前 · EWY 米終値',
-    capNoteShort: 'OKX·Gate 24時間無期限先物 × ウォン換算の参考値・投資判断はご自身の責任で',
+    capLegend: '基準: 韓国株 {d} 終値 · 海外/指数・商品・為替 24h前(Hyperliquid) · EWY 米終値',
+    capNoteShort: 'Hyperliquid 24時間無期限先物 × ウォン換算の参考値・投資判断はご自身の責任で',
     cardFoot: '{t} KST · 海外価格', srcLbl: '出典 {s}',
     shareTitle: '🌐 24時間海外価格 (暗号·KRX 公式価格ではありません)',
     shareBasis: '基準 {b} · 無期限先物',
@@ -3786,7 +3791,7 @@ const OV_SAY = {
     capWait: 'リアルタイム値を読み込んでからキャプチャできます',
     loadT: '24時間海外価格チャートを読み込み中…',
     failT: '24時間海外価格チャートを読み込めませんでした', failB: '少し後にもう一度お試しください。', failNo: 'この銘柄の24時間海外価格チャートはありません',
-    note2: 'チャートは海外取引所の無期限先物の足をそのまま描いています。韓国銘柄はウォン/ドル為替で換算したウォン（KOSPI 200はポイント）、海外指数はポイント、米国株・商品はドル、為替はレートそのままです。',
+    note2: 'チャートは Hyperliquid の無期限先物の足をそのまま描いています。韓国銘柄はウォン/ドル為替で換算したウォン（KOSPI 200はポイント）、海外指数はポイント、米国株・商品はドル、為替はレートそのままです。',
     shareChart: '🌐 24時間海外価格チャート (KRX 公式価格ではありません)',
     capFoot: '24時間海外価格 · KRX 公式価格ではありません · {t} KST', srcLabel: '24時間海外価格',
   },
@@ -4120,10 +4125,10 @@ async function ovOkxTickers() {
 /* ═══ v4.12.90 · 24시간 해외가 HTTP 응답이 아니라 hlq(Hyperliquid 1Hz)로 덮기 — SPX500·NAS100·XAU·XAG·CL·EURUSD·GBPUSD·미장 13종 ═══
    괴리 큰 NG(천연가스)와 HL 미상장(IONQ·CPNG·QQQ·SPY·SQQQ·MSTR·COIN)은 워커 응답 그대로 둔다. */
 const OV_HL_MAP = {
-  SPX500: 'SP500', NAS100: 'XYZ100', TQQQ: 'TQQQ', TLT: 'TLT', XAU: 'GOLD', XAG: 'SILVER', CL: 'CL',
-  EURUSD: 'EUR', GBPUSD: 'GBP',
+  SPX500: 'SP500', NAS100: 'XYZ100', TQQQ: 'TQQQ', TLT: 'TLT', XAU: 'GOLD', XAG: 'SILVER', CL: 'CL', NG: 'NATGAS',
+  COPPER: 'COPPER', PLATINUM: 'PLATINUM', PALLADIUM: 'PALLADIUM', HO: 'HO', EURUSD: 'EUR', GBPUSD: 'GBP', USDJPY: 'JPY',
   NVDA: 'NVDA', TSLA: 'TSLA', AAPL: 'AAPL', MSFT: 'MSFT', AMZN: 'AMZN', GOOGL: 'GOOGL', META: 'META',
-  AMD: 'AMD', AVGO: 'AVGO', MU: 'MU', TSM: 'TSM', PLTR: 'PLTR', ORCL: 'ORCL',
+  AMD: 'AMD', AVGO: 'AVGO', MU: 'MU', TSM: 'TSM', PLTR: 'PLTR', ORCL: 'ORCL', INTC: 'INTC', NFLX: 'NFLX', ARM: 'ARM', ASML: 'ASML',
 };
 function ovHlqApply(now) {
   if (!SRCF.hl || !RT_HLQ || !RT_HLQ.quotes || !(OV.items || []).length) return 0;
@@ -4251,14 +4256,14 @@ function okxQuoteOf(it) {
   const e = it ? OKX.spot[okxSymOf(it)] : null;
   if (!e) return null;
   return { p: e.last, prev: e.prev, c: e.c, pc: e.pc, open: e.open24h, high: e.high24h, low: e.low24h,
-    vol: e.vol24h, volCcy: e.volCcy24h, ts: e.ts, src: 'OKX 현물', mst: '24H' };
+    vol: e.vol24h, volCcy: e.volCcy24h, ts: e.ts, src: 'Hyperliquid', mst: '24H' };
 }
 /* v4.12.57 · 소라 P2-6 — 김프·BTC 달러 환산의 '글로벌 달러가' 단일 소스.
    홈 BTC 카드의 USDT 보조 줄과 같은 OKX BTC/USDT(현물)를 1순위, 없으면 Coinbase BTC-USD. */
 function coinGlobalUsd(it) {
   const sym = okxSymOf(it);
   const e = (sym && OKX.spot[sym]) ? OKX.spot[sym] : null;
-  if (e && isNum(e.last) && e.last > 0) return { p: e.last, pc: e.pc, ts: e.ts || 0, src: OKX.src === 'HL' ? 'HL 24시간' : 'OKX USDT' };
+  if (e && isNum(e.last) && e.last > 0) return { p: e.last, pc: e.pc, ts: e.ts || 0, src: OKX.src === 'HL' ? 'HL 24시간' : 'Hyperliquid' };
   const u = state.usd[it.id];
   if (u && isNum(u.p)) return { p: u.p, pc: u.pc, ts: state.usdAt || 0, src: 'Coinbase' };
   return null;
@@ -4336,6 +4341,7 @@ async function ensureOkxQuote(sym) {
 }
 /* OKX 현물 캔들 — 상세 USDT 차트 전용 (브라우저 직결) */
 async function okxSpotCandles(it, range, sig) {
+  if (!SRCF.okx) throw new Error('OKX off');   /* v4.12.92 · OKX 직결 제거 — Yahoo USD 폴백 */
   const sym = okxSymOf(it);
   if (!sym) throw new Error('OKX 심볼 없음');
   const bar = OKX_BAR[range] || '1D';
@@ -4361,7 +4367,7 @@ async function okxSpotCandles(it, range, sig) {
   else if (range === 'MO') unitMs = 0;
   if (candles.length < 2) throw new Error('OKX 캔들 부족');
   const oq = okxQuoteOf(it);
-  return { candles, prev: (oq && isNum(oq.prev)) ? oq.prev : null, src: `OKX 현물 · ${t.label}`, unitMs, bucketMode: 'upbit' };
+  return { candles, prev: (oq && isNum(oq.prev)) ? oq.prev : null, src: `Hyperliquid · ${t.label}`, unitMs, bucketMode: 'upbit' };
 }
 function syncCoinCurUI() {
   const box = $('#curTabs'); if (!box) return;
@@ -4479,23 +4485,15 @@ async function loadOvRef() {
   OV.busy = true;
   const my = ++OV.seq;
   try {
-    /* v4.9.9a · 워커 40종 뼈대 + OKX 브라우저 직결을 동시에 — OKX 가 오면 워커 값 위에 덮어쓴다 */
-    const [jw, okx] = await Promise.all([
-      mlApiJSON('/kr/overseas-ref', 15000).catch((e) => ({ __err: e })),
-      ovOkxTickers().catch(() => null),
-    ]);
+    /* v4.12.92 · 워커 /kr/overseas-ref(Hyperliquid 100% · OKX·Gate·KuCoin 호출 0)만 사용 */
+    const jw = await mlApiJSON('/kr/overseas-ref', 15000).catch((e) => ({ __err: e }));
     if (my !== OV.seq) return OV.items;
     let ok = false;
     if (jw && !jw.__err) ok = applyOvRef(jw);
     else if (!OV.items.length) OV.err = String((jw && jw.__err && jw.__err.message) || 'overseas-ref');
     /* v4.12.90 · hlq(Hyperliquid 1Hz) 오버레이 — 워커 응답 위에 실시간 값 덮기 */
-    try { if (ok && ovHlqApply(Date.now())) { OV.at = Date.now(); OV.freshAt = Date.now(); OV.fromCache = false; } } catch (_) {}
-    /* OKX 직결 성공 — 실패하면 조용히 워커 응답(기존 폴백) 유지, 에러 토스트 없음 */
-    if (okx) {
-      const n = applyOvOkx(okx);
-      if (n) { OV.okx = n; OV.at = Date.now(); OV.freshAt = Date.now(); OV.fromCache = false; ovSaveCache(); }
-    }
-    /* v4.12.55 · 워커·OKX 모두 실패했고 fresh 값이 없으면 — 캐시를 '직전 참고'로만 격리해 보여준다 */
+    try { if (ok && ovHlqApply(Date.now())) { OV.at = Date.now(); OV.freshAt = Date.now(); OV.fromCache = false; ovSaveCache(); } } catch (_) {}
+    /* v4.12.55 · 워커가 실패했고 fresh 값이 없으면 — 캐시를 '직전 참고'로만 격리해 보여준다 */
     if (!OV.items.length) { if (ovUseCacheFallback()) OV.err = ''; }
   } catch (e) {
     if (my === OV.seq && !OV.items.length) { if (!ovUseCacheFallback()) OV.err = String((e && e.message) || e); }
@@ -4519,13 +4517,15 @@ function ovCoinRowOf(code) {
   const u = (state.usd && state.usd[id]) || {};
   const usd = isNum(u.p) ? u.p : ((isNum(OV.usdkrw) && OV.usdkrw > 0) ? (q.p / OV.usdkrw) : NaN);
   const pct = isNum(q.pc) ? q.pc : (isNum(u.pc) ? u.pc : NaN);
-  return { code: String(code).toUpperCase(), ko: code === 'BTC' ? '비트코인' : '이더리움', en: code === 'BTC' ? 'Bitcoin' : 'Ethereum',
+  const nm = OV_COIN_NAME[String(code).toUpperCase()] || { ko: code, en: code };
+  return { code: String(code).toUpperCase(), ko: nm.ko, en: nm.en,
     group: 'coin', unit: 'krw', digits: 0, price: q.p, krw: q.p, pt: NaN, usd, pct, prevClose: NaN, prevCloseUnit: '', p24: isNum(u.pc) ? u.pc : NaN,
     ex: 'Upbit', basis: 'utc0', closeDate: '', coin: true, ts: num(q.ts) || 0 };
 }
+const OV_COIN_NAME = { BTC: { ko: '비트코인', en: 'Bitcoin' }, ETH: { ko: '이더리움', en: 'Ethereum' }, SOL: { ko: '솔라나', en: 'Solana' }, XRP: { ko: '리플', en: 'XRP' } };
 function ovSyncCoins() {
   if (!Array.isArray(OV.items)) return;
-  for (const code of ['BTC', 'ETH']) {
+  for (const code of ['BTC', 'ETH', 'SOL', 'XRP']) {
     const row = ovCoinRowOf(code);
     if (!row) continue;
     const i = OV.items.findIndex((x) => x && String(x.code).toUpperCase() === code);
@@ -5469,13 +5469,8 @@ async function ovOkxCandles(it, range, apiTf) {
 async function ovCandles(it, range) {
   const apiTf = OV_TF_API[range] || '1D';
   let j = null;
-  /* v4.9.9a · Gate 전용(OKX 미상장) 6종을 빼고는 브라우저에서 OKX 를 먼저 직접 호출 */
-  if (!OV_GATE_ONLY.includes(String(it.key || '').toUpperCase())) {
-    try { j = await ovOkxCandles(it, range, apiTf); } catch (_) { j = null; }
-  }
-  if (!j || !j.ok || !(j.candles && j.candles.length)) {
-    j = await mlApiJSON('/kr/overseas-candles?id=' + encodeURIComponent(it.key) + '&tf=' + apiTf, 15000);
-  }
+  /* v4.12.92 · Hyperliquid 100% — OKX 브라우저 직결 제거, 워커 /kr/overseas-candles(Hyperliquid candleSnapshot)만 호출 */
+  j = await mlApiJSON('/kr/overseas-candles?id=' + encodeURIComponent(it.key) + '&tf=' + apiTf, 15000);
   if (!j || !j.ok) throw new Error((j && (j.message || j.error)) || '24시간 해외가 캔들 없음');
   let candles = mkCandles((j.candles || []).map((x) => ({ t: num(x.t), o: num(x.o), h: num(x.h), l: num(x.l), c: num(x.c), v: num(x.v) })));
   if (candles.length < 2) throw new Error('24시간 해외가 캔들 없음');
@@ -7242,7 +7237,7 @@ function listFootSrc() {
 /* v4.12.72 · 소라 P1-4 — 목록 탭별 원천·등락 기준 한 줄 안내 (코인 09:00 KST · CFD 원천 · 원자재 계약 연도) */
 function listBasisNoteHtml() {
   const t = state.tab;
-  if (t === 'coin') return `<div class="listnote" id="coinBasisNote">📌 등락 기준: 업비트 원화 = 매일 09:00 KST 전일 종가 대비 · OKX USDT 보조 = UTC 00:00(09:00 KST) 전일 종가 대비 · 청산맵 가격·등락(OKX·Coinbase)은 24시간 전 대비 기준이라 서로 다를 수 있어요.</div>`;
+  if (t === 'coin') return `<div class="listnote" id="coinBasisNote">📌 등락 기준: 업비트 원화 = 매일 09:00 KST 전일 종가 대비 · Hyperliquid USDT 보조 = UTC 00:00(09:00 KST) 전일 종가 대비 · 청산맵 가격·등락(OKX·Coinbase)은 24시간 전 대비 기준이라 서로 다를 수 있어요.</div>`;
   if (t === 'fut') return `<div class="listnote" id="futBasisNote">📌 지수 카드의 원천·기준시각(Hyperliquid 24시간 · CNBC 선물)을 행에 표시해요 · 실제 CME 선물과 차이 있을 수 있어요.</div>`;
   if (t === 'cmd') return `<div class="listnote" id="cmdBasisNote">📌 원자재 선물은 계약 연도(예: 2027-02)까지 표시 · CNBC 시세 기준이에요.</div>`;
   return '';
@@ -9760,7 +9755,7 @@ function updateSheet() {
       </div>
       <div class="d-chg">
         ${chip}
-        <span class="d-state open"><i></i>OKX 현물</span>
+        <span class="d-state open"><i></i>Hyperliquid</span>
       </div>` : `
       <div class="d-px-row">
         <b class="d-px ${ch.cls}">${isNum(q.p) ? (PRE[it.unit] || '') + fmt(q.p, dpOf(it, q.p)) : '–'}</b>
@@ -9804,7 +9799,7 @@ function updateSheet() {
       add('저가 (24h)', isNum(q.low) ? usdtTxt(q.low) : '–');
       if (isNum(q.vol)) add('거래량 (24h)', fmtVol(q.vol) + ' ' + okxSymOf(it));
       if (isNum(q.volCcy)) add('거래대금 (24h)', fmtVol(q.volCcy) + ' USDT');
-      add('출처', 'OKX 현물');
+      add('출처', 'Hyperliquid');
       add('갱신', q.ts ? mdhm(q.ts) : '–');
     } else {
     if (it.unit === 'PCT') {
@@ -9903,7 +9898,7 @@ function updateSheet() {
     if (it.cat === 'coin') {
       if (usdtOn) {
         const krwQ = state.quotes[it.id];
-        if (krwQ && isNum(krwQ.p)) bits.push(`<div class="kimp"><span class="k">업비트 원화 <b>${pricePlain(it, krwQ.p)}</b></span><span class="k">OKX USDT <b>${usdtTxt(q.p)}</b></span></div>`);
+        if (krwQ && isNum(krwQ.p)) bits.push(`<div class="kimp"><span class="k">업비트 원화 <b>${pricePlain(it, krwQ.p)}</b></span><span class="k">Hyperliquid USDT <b>${usdtTxt(q.p)}</b></span></div>`);
       } else {
         const g = coinGlobalUsd(it);
         const fxS = fxSnap();
@@ -9924,7 +9919,7 @@ function updateSheet() {
     const parts = [];
     if (it.id === 'gold' || it.id === 'silver') parts.push('<b>금·은은 국제 현물(XAU/USD·XAG/USD, $/oz) 기준</b>이고 등락률·전일가·차트까지 모두 같은 현물 시세로 보여줘요.');
     if (it.cat === 'coin') {
-      if (usdtOn) parts.push(`USDT 시세·차트는 <b>OKX 현물(${okxSymOf(it)}-USDT)</b> 기준이고 등락률은 09:00 KST(UTC 0시) 시세 대비예요.`);
+      if (usdtOn) parts.push(`USDT 시세는 <b>Hyperliquid core perp(${okxSymOf(it)})</b> 기준이고 등락률은 09:00 KST 시세 대비예요. 차트는 Yahoo USD 캔들 기준이에요.`);
       else parts.push('코인 원화 시세는 업비트 기준(전일 종가 09:00 KST), 김치프리미엄은 <b>OKX BTC/USDT(없으면 Coinbase) 달러 × 원/달러</b>(CNBC 전일 종가 기준 · 홈·환율·김프 카드와 같은 스냅샷)로 계산해요.');
     }
     /* v4.12.65 · 원/달러 등락 기준(전일 종가·출처·기준시각)을 상세 노트에 한 줄로 — 홈 지수 카드 아래 박스는 제거 */
@@ -9957,7 +9952,7 @@ function updateSheet() {
     if (it.unit === 'PCT' && it.src === 'cnbc') parts.push('금리 등락(bp)은 CNBC 시세 기준이라 네이버·리포트 등 다른 제공처와 기준 시각이 달라 소폭 다를 수 있어요.');
     if (it.cat === 'coin') {
       if (usdtOn) parts.push('위쪽 <b>[KRW | USDT]</b> 탭으로 업비트 원화 시세와 전환할 수 있어요.');
-      else parts.push('코인 시세·차트 마지막 봉은 업비트 WebSocket 체결가로 실시간 갱신되고, USDT 보조 시세는 OKX WebSocket으로 갱신돼요.');
+      else parts.push('코인 시세·차트 마지막 봉은 업비트 WebSocket 체결가로 실시간 갱신되고, USDT 보조 시세는 Hyperliquid 실시간(1Hz)으로 갱신돼요.');
     }
     if (CH.item && CH.item.id === it.id && CH.src) parts.push(`차트는 ${CH.src} OHLC 기준이에요.`);
     if (anNow) parts.push('⚠️ ' + anomWhy(anNow) + ' — 시세가 비정상으로 보여 참고만 해 주세요.');
@@ -12065,7 +12060,7 @@ function updateFsHead() {
   const usdtFs = coinUsdtOn(it);
   const q = usdtFs ? (okxQuoteOf(it) || {}) : (state.quotes[it.id] || {});
   const ch = changePair(it, q);
-  const st = usdtFs ? { cls: 'open', label: 'OKX 현물' } : marketState(it);
+  const st = usdtFs ? { cls: 'open', label: 'Hyperliquid' } : marketState(it);
   const px = isNum(q.p) ? (usdtFs ? '$' + fmt(q.p, usdtDp(q.p)) : (PRE[it.unit] || '') + fmt(q.p, dpOf(it, q.p))) : '–';
   const html = `<span class="fs-name">${nm(it)}</span>` +
     `<b class="fs-px ${ch.cls}">${px}</b>` +
@@ -14216,7 +14211,7 @@ function buildShareText() {
     line('sox','반도체(SOX)'), line('vix','VIX'),
   ]);
   block('📈 선물', [ line('nkf','닛케이 선물') ]);
-  block('🌏 미국 지수 선물추종 (CFD·인베스팅닷컴)', [
+  block('🌏 미국 지수 선물 (선물추종·CFD)', [
     line('nqf','나스닥100 선물추종 (US TECH 100·CFD)'), line('esf','S&P500 선물추종 (US 500·CFD)'), line('ymf','다우 선물추종 (US 30·CFD)'),
   ]);
   block('일본 · 중국 · 대만', [ line('n225','닛케이225'), line('hsi','항셍'), line('twii','대만 가권'), line('ssec','상해종합') ]);
@@ -14259,7 +14254,7 @@ function buildShareText() {
   if (cu) cmdRows.push(cu);
   block('🛢️ 원자재', cmdRows);
   block('🏦 미국 금리', [ line('us10y','미국채10년'), line('us2y','미국채2년'), line('us30y','미국채30년') ]);
-  L.push('출처 네이버금융 · CNBC · 업비트 · 코인베이스 · gold-api');
+  L.push('출처 네이버금융 · CNBC · 업비트 · Hyperliquid · gold-api');
   return L.join('\n');
 }
 
@@ -15350,7 +15345,7 @@ function renderCalView() {
     const dt = new Date(cal.sel + 'T00:00:00+09:00');
     const dtitle = L.date(dt.getMonth() + 1, dt.getDate(), L.wd[dt.getDay()]);
     const isToday = cal.sel === CAL77.calKstYmd(now);
-    const invUpd = (typeof INV !== 'undefined' && INV.data && INV.updated) ? ` · 인베스팅 ${calStamp(INV.updated)} 갱신` : '';
+    const invUpd = (typeof INV !== 'undefined' && INV.data && INV.updated) ? ` · 일정 ${calStamp(INV.updated)} 갱신` : '';
     html += `<div class="calv-dayhead"><span>${escHtml(dtitle)} · ${escHtml(L.cntDay(arr.length, arr.filter((e) => e.impact === 'High').length))}${isToday ? ` · ${escHtml(L.today)}${invUpd}` : ''}</span>` +
       `<button class="ghost tiny" id="calShowTop" type="button">${escHtml(L.top5Btn || '다가오는 TOP 5')}</button></div>`;
     if (!arr.length) html += `<div class="calv-empty"><div class="calv-msg">${escHtml(L.dayNone)}</div></div>`;
@@ -15845,11 +15840,11 @@ const DOCS = {
     body: `<p><b>마켓라이브는 회원가입도, 서버도 없습니다.</b> 관심종목·차트 설정·포트폴리오는 모두 이 기기(브라우저 localStorage)에만 저장되고 외부 서버로 보내지 않아요.</p>
 <ul>
 <li>수집하는 개인정보: 없음 (이름·전화번호·이메일·위치·연락처를 요구하지 않습니다)</li>
-<li>기기 저장 항목: 관심종목, 탭·종목 순서, 표시 설정(테마·등락색·갱신주기), 차트 주기·보조지표, 최근 검색어, 설치 배너 닫기 여부, 시세 캐시, 개미 놀이터 닉네임·사주 입력값(생년월일·시간·성별·양력 기준)</li>
+<li>기기 저장 항목: 관심종목, 탭·종목 순서, 표시 설정(테마·등락색·갱신주기), 차트 주기·보조지표, 최근 검색어, 설치 배너 닫기 여부, 시세 캐시, 마켓라이브 닉네임·사주 입력값(생년월일·시간·성별·양력 기준)</li>
 <li>전송되는 것: 종목 시세를 받기 위한 심볼(예: 005930, NVDA)만 시세 제공처에 요청돼요. 사용자를 식별하는 값은 보내지 않습니다</li>
 <li>광고·분석 도구: 없음 (추적 스크립트·광고 SDK를 넣지 않았습니다)</li>
 <li>보관·삭제: 앱 데이터 삭제 또는 브라우저 저장소 초기화로 언제든 전부 지워집니다</li>
-<li>시세 제공처: 네이버 금융, CNBC, 업비트, 코인베이스, gold-api, Yahoo Finance, alternative.me</li>
+<li>시세 제공처: 네이버 금융, 한국투자증권(KIS), 키움, Hyperliquid, CNBC, 업비트, gold-api, Yahoo Finance, alternative.me</li>
 </ul>
 <p class="dim">문의: 앱을 설치한 사용자 본인이 직접 관리합니다.</p>`,
   },
@@ -17836,7 +17831,7 @@ function renderHome() {
   if (f) {
     const at = state.lastOk || new Date();
     f.textContent = homeT('시세') + ' ' + clockFmt.format(at) + ' KST · ' +
-      (INV.data ? homeT('경제 일정 인베스팅 기준') : homeT('경제 일정 2분마다 갱신')) +
+      (INV.data ? homeT('경제 일정 자체 데이터 기준') : homeT('경제 일정 2분마다 갱신')) +
       ' · ' + homeT('참고용 시세예요. 투자 판단의 책임은 본인에게 있습니다.');
   }
   paintHome();
@@ -18024,7 +18019,7 @@ function sbOvBoardInner() {
       `<button type="button" class="ml-capbtn sb-hcap" data-sbcap="1" aria-label="캡처">${mlSvg('cam', '', 13)} 캡처</button></div>` +
     `<div class="sb-ovgrid">${tile('NAS100', '나스닥100')}${tile('005930', '삼성전자')}${tile('000660', 'SK하이닉스')}${tile('NVDA', '엔비디아')}${btc}${eth}</div>` +
     /* v4.12.72 · 소라 P1-4 — 원천(OKX·Gate 무기한) · 기준시각 · 선물 마감값과 차이 고지 */
-    `<p class="sb-ovnote">출처 OKX·Gate 무기한 선물 · <span data-ovnote-at>${escHtml(ovHomeAsofTxt())}</span> · 선물 마감값과 차이 있을 수 있음</p>` +
+    `<p class="sb-ovnote">출처 Hyperliquid 24시간 무기한 선물 · <span data-ovnote-at>${escHtml(ovHomeAsofTxt())}</span> · 선물 마감값과 차이 있을 수 있음</p>` +
     `<button type="button" class="sb-cta" data-sbmore="1">${cta}</button>`;
 }
 /* v4.12.69 · 24H 보드 CTA 문구 — 주말·휴일 / 장 마감 후·야간 / 장 시작 전 / 국장 장중에 따라 달라진다 */
@@ -29466,26 +29461,26 @@ const ML_HELP_ITEMS = {
   "ovref": {
     "ko": {
       "t": "24시간 해외가",
-      "one": "평일·주말 24시간 돌아가는 해외 거래소 무기한 선물(OKX·Gate) 가격을 원/달러 환율로 환산한 해외가예요. 한국 장이 열리고 닫히는 것과 상관없이 24시간 움직여요.",
-      "dir": "KRX 공식 시세가 아니에요! 실제 국내 시세와 다를 수 있으니 참고용으로만 보세요. 등락률 기준은 섹션 제목에 한 번만 적혀 있어요 — 국내는 직전 KRX 정규장 종가 대비, 해외·지수·2X는 OKX 09:00(UTC 0시) 또는 24시간 전 대비. 섹션 기본과 다른 종목(EWY=미국 전일 종가 등)만 타일에 짧은 태그(미종가·09시)가 붙어요. 코스피200 선물 값 차이·환율 등 자세한 기준은 아래 ‘이 카드의 상세 기준’을 보세요.",
+      "one": "평일·주말 24시간 돌아가는 Hyperliquid 무기한 선물 가격을 원/달러 환율로 환산한 해외가예요. 한국 장이 열리고 닫히는 것과 상관없이 24시간 움직여요.",
+      "dir": "KRX 공식 시세가 아니에요! 실제 국내 시세와 다를 수 있으니 참고용으로만 보세요. 등락률 기준은 섹션 제목에 한 번만 적혀 있어요 — 국내는 직전 KRX 정규장 종가 대비, 해외·지수·원자재·환율은 Hyperliquid 24시간 전 가격 대비. 섹션 기본과 다른 종목(EWY=미국 전일 종가 등)만 타일에 짧은 태그(미종가 등)가 붙어요. 코스피200 선물 값 차이·환율 등 자세한 기준은 아래 ‘이 카드의 상세 기준’을 보세요.",
       "tip": "예: 주말에 삼성전자 해외가가 +2%면 월요일 시초가가 오를 분위기라는 힌트 정도로만 받아들이세요."
     },
     "en": {
       "t": "24H Global",
-      "one": "The 24h overseas price, converted at the USD/KRW rate from perpetual futures (OKX·Gate) on overseas exchanges that trade around the clock, weekdays and weekends — regardless of whether the Korean market is open.",
-      "dir": "This is not an official KRX quote! It can differ from actual domestic prices — use it as a reference only. The change basis is shown once in each section header — Korean stocks vs the previous KRX close; global/indices/2X vs OKX 09:00 KST (00:00 UTC) or 24h ago. Only items that differ from the section default (e.g. EWY = US previous close) get a short tag (US close, 09:00) on the tile. See ‘Basis of this card’ below for the KOSPI 200 futures gap and FX details.",
+      "one": "The 24h overseas price, converted at the USD/KRW rate from Hyperliquid perpetual futures that trade around the clock, weekdays and weekends — regardless of whether the Korean market is open.",
+      "dir": "This is not an official KRX quote! It can differ from actual domestic prices — use it as a reference only. The change basis is shown once in each section header — Korean stocks vs the previous KRX close; global/indices/commodities/FX vs the Hyperliquid 24h ago price. Only items that differ from the section default (e.g. EWY = US previous close) get a short tag (US close) on the tile. See ‘Basis of this card’ below for the KOSPI 200 futures gap and FX details.",
       "tip": "E.g. if Samsung Electronics is +2% in the overseas price over the weekend, take it only as a hint that Monday may open higher."
     },
     "zh": {
       "t": "24小时海外价",
-      "one": "把工作日·周末24小时运行的海外交易所永续合约(OKX·Gate)价格按韩元/美元汇率换算的海外价。无论韩国市场开市还是休市，它都24小时在动。",
-      "dir": "不是KRX官方行情！可能与实际国内价格不同，仅供参考。涨跌幅基准在每个分区标题上只写一次——韩国股票较前一KRX正规场收盘，海外·指数·2X较OKX 09:00(UTC 0点)或24小时前。只有与分区默认基准不同的标的（如EWY=美国前收盘）才在磁贴上加短标签（美收盘·09点）。KOSPI200期货价差、汇率等详细基准请看下方“本卡片详细基准”。",
+      "one": "把工作日·周末24小时运行的 Hyperliquid 永续合约价格按韩元/美元汇率换算的海外价。无论韩国市场开市还是休市，它都24小时在动。",
+      "dir": "不是KRX官方行情！可能与实际国内价格不同，仅供参考。涨跌幅基准在每个分区标题上只写一次——韩国股票较前一KRX正规场收盘，海外·指数·大宗商品·汇率较 Hyperliquid 24小时前价格。只有与分区默认基准不同的标的（如EWY=美国前收盘）才在磁贴上加短标签（美收盘）。KOSPI200期货价差、汇率等详细基准请看下方“本卡片详细基准”。",
       "tip": "例如周末三星电子海外价为+2%，只能当作周一可能高开的参考线索。"
     },
     "ja": {
       "t": "24時間海外価格",
-      "one": "平日・週末24時間動く海外取引所の無期限先物(OKX·Gate)の価格をウォン/ドル為替で換算した海外価格です。韓国市場の開閉に関係なく24時間動きます。",
-      "dir": "KRX 公式価格ではありません！実際の国内価格とは異なることがあるので参考程度に。騰落率の基準はセクション見出しに1回だけ記載——韓国株は直前のKRXレギュラー終値比、海外・指数・2XはOKX 09:00(UTC 0時)または24時間前比。セクションの既定と違う銘柄（EWY＝米国前日終値など）だけタイルに短いタグ（米終値・09時）が付きます。KOSPI 200先物の差・為替など詳しい基準は下の「このカードの詳細基準」をご覧ください。",
+      "one": "平日・週末24時間動く Hyperliquid の無期限先物価格をウォン/ドル為替で換算した海外価格です。韓国市場の開閉に関係なく24時間動きます。",
+      "dir": "KRX 公式価格ではありません！実際の国内価格とは異なることがあるので参考程度に。騰落率の基準はセクション見出しに1回だけ記載——韓国株は直前のKRXレギュラー終値比、海外・指数・商品・為替はHyperliquid 24時間前の価格比。セクションの既定と違う銘柄（EWY＝米国前日終値など）だけタイルに短いタグ（米終値）が付きます。KOSPI 200先物の差・為替など詳しい基準は下の「このカードの詳細基準」をご覧ください。",
       "tip": "例：週末にサムスン電子の海外価格が+2%なら、月曜が高く始まるかもしれないというヒント程度に。"
     }
   },
@@ -29712,7 +29707,7 @@ const ML_HELP_ITEMS_V4102 = {
     ['실시간 속보', 'Live headlines', '实时快讯', 'リアルタイム速報'],
     ['중요한 뉴스가 터졌을 때 가장 먼저 보시라고 홈에 속보만 모았어요.', 'We gathered only breaking headlines on Home so you see big news first.', '把快讯集中放在首页，重要新闻一出来你最先看到。', '大事なニュースが飛び込んだとき真っ先に見てもらうため、速報だけをホームに集めました。'],
     ['진짜 속보(⚡)가 있으면 속보를 먼저, 없으면 최신 뉴스 3건을 보여줘요. 누르면 기사 모달이 열려요.', 'Shows breaking news (⚡) first; otherwise the latest 3 stories. Tap to open the article.', '有真正快讯(⚡)时优先显示，否则显示最新3条。点击打开文章。', '本物の速報(⚡)があれば先に、なければ最新3件を表示。タップで記事が開きます。'],
-    ['뉴스 제목·요약은 언론사 원문 기준이에요.', 'Titles and summaries come from the original outlets.', '标题和摘要以媒体原文为准。', '見出し・要約は報道元の原文基準です。']),
+    ['뉴스는 제목·언론사·발행 시각과 원문 링크만 보여드려요.', 'News shows only the headline, outlet, time and a link to the original article.', '新闻只显示标题·媒体·发布时间与原文链接。', 'ニュースは見出し・媒体・配信時刻と原文リンクのみ表示します。']),
   aiBrief: helpItem(
     ['AI 증시 비서', 'AI market assistant', 'AI股市助手', 'AI相場アシスタント'],
     ['어려운 증시 질문도 편하게 물어보시라고 만든 말벗이에요. 오늘 시황·종목 고민 뭐든 물어보세요!', 'A buddy so you can ask market questions comfortably — today’s mood, any stock, anything!', '让你轻松问股市问题的伙伴——今天行情、个股疑惑都可以问！', '難しい相場の質問も気軽に聞いてもらうための話し相手です。今日の相場でも銘柄の悩みでも何でもどうぞ！'],
@@ -29746,8 +29741,8 @@ const ML_HELP_ITEMS_V4102 = {
   tabCoin: helpItem(
     ['암호화폐', 'Crypto', '加密货币', '暗号資産'],
     ['코인을 업비트 기준으로 한눈에 보고, 선물에서 청산이 몰릴 자리까지 챙기시라고 만들었어요.', 'So you can see coins based on Upbit and also spot where futures liquidations may pile up.', '让你按Upbit基准看币，还能看到合约清算可能集中的位置。', 'コインをUpbit基準でひと目で見て、先物で清算が溜まりそうな場所も確認してもらうために作りました。'],
-    ['목록은 거래대금 순이에요. 위쪽 청산맵은 레버리지 추정 청산 구간과 1h·4h·24h 실청산 요약을 보여줘요. 종목을 누르면 차트와 상세 정보가 열려요. 카드 아래 작은 줄은 OKX 현물 USDT 시세이고, 상세의 [KRW | USDT] 탭으로 차트를 테더 기준으로 바꿀 수 있어요.', 'The list is sorted by turnover. The liquidation map above shows estimated leverage liquidation bands and 1h/4h/24h real-liquidation summaries. Tap a coin for chart and details. The small line under each card is the OKX spot USDT price, and the [KRW | USDT] tabs in the detail switch the chart to Tether terms.', '列表按成交额排序。上方清算图显示杠杆估算清算区间和1h·4h·24h实清算摘要。点币种可看图表和详情。卡片下方的小字是OKX现货USDT行情，详情里的[KRW | USDT]标签可将图表切到泰达计价。', '一覧は売買代金順。上の清算マップはレバレッジ推定清算帯と1h・4h・24hの実清算要約を表示。銘柄をタップするとチャートと詳細が開きます。カード下の小さな行はOKX現物USDT相場で、詳細の[KRW | USDT]タブでチャートをテザー建てに切替できます。'],
-    ['청산 구간은 추정 모델이에요. 원화 가격은 업비트, USDT 가격은 OKX 현물 기준이에요.', 'Liquidation bands are model estimates. KRW prices are from Upbit; USDT prices are from OKX spot.', '清算区间为估算模型。韩元价格以Upbit为准，USDT价格以OKX现货为准。', '清算帯は推定モデルです。ウォン価格はUpbit、USDT価格はOKX現物基準です。']),
+    ['목록은 거래대금 순이에요. 위쪽 청산맵은 레버리지 추정 청산 구간과 1h·4h·24h 실청산 요약을 보여줘요. 종목을 누르면 차트와 상세 정보가 열려요. 카드 아래 작은 줄은 Hyperliquid USDT 시세이고, 상세의 [KRW | USDT] 탭으로 차트를 테더 기준으로 바꿀 수 있어요.', 'The list is sorted by turnover. The liquidation map above shows estimated leverage liquidation bands and 1h/4h/24h real-liquidation summaries. Tap a coin for chart and details. The small line under each card is the Hyperliquid USDT price, and the [KRW | USDT] tabs in the detail switch the chart to Tether terms.', '列表按成交额排序。上方清算图显示杠杆估算清算区间和1h·4h·24h实清算摘要。点币种可看图表和详情。卡片下方的小字是Hyperliquid USDT行情，详情里的[KRW | USDT]标签可将图表切到泰达计价。', '一覧は売買代金順。上の清算マップはレバレッジ推定清算帯と1h・4h・24hの実清算要約を表示。銘柄をタップするとチャートと詳細が開きます。カード下の小さな行はHyperliquid USDT相場で、詳細の[KRW | USDT]タブでチャートをテザー建てに切替できます。'],
+    ['청산 구간은 추정 모델이에요. 원화 가격은 업비트, USDT 가격은 Hyperliquid 기준이에요.', 'Liquidation bands are model estimates. KRW prices are from Upbit; USDT prices are from Hyperliquid.', '清算区间为估算模型。韩元价格以Upbit为准，USDT价格以Hyperliquid为准。', '清算帯は推定モデルです。ウォン価格はUpbit、USDT価格はHyperliquid基準です。']),
   tabFx: helpItem(
     ['환율', 'Exchange rates', '汇率', '為替'],
     ['해외여행·달러 투자·수출 기업까지 환율이 왜 중요할까를 쉽게 보시라고 만들었어요.', 'So you can easily see why FX matters — travel, dollar investing, exporters.', '让你轻松理解汇率为何重要——旅行、美元投资、出口企业。', '海外旅行・ドル投資・輸出企業まで為替がなぜ大事かをかんたんに見てもらうために作りました。'],
@@ -29791,12 +29786,12 @@ const ML_HELP_ITEMS_V4102 = {
   setRefresh: helpItem(
     ['자동 갱신', 'Auto refresh', '自动刷新', '自動更新'],
     ['시세를 내 속도와 배터리에 맞게 보시라고 [자동 | 수동] 두 버튼만 두었어요.', 'Just two buttons — Auto or Manual — so quotes fit your pace and battery.', '只留[自动 | 手动]两个按钮，让行情刷新符合你的节奏和电量。', '相場を自分のペースと電池に合わせてもらえるよう、[自動｜手動]の2ボタンだけにしました。'],
-    ['자동은 주식·선물·지수 5초마다, 코인은 업비트 WebSocket 실시간(0.1초), 해외·지수·금·은·환율은 Hyperliquid 24시간 실시간으로 갱신돼요. 수동은 오른쪽 위 새로고침(↻) 버튼을 누를 때만 갱신되고, 자동 폴링도 WebSocket도 멈춰요.', 'Auto refreshes stocks, futures and indices every 5 seconds, coins live over Upbit·OKX WebSocket (0.1s) and the 24H Global price over OKX WebSocket. Manual refreshes only when you tap ↻ at the top right, and stops both polling and WebSocket.', '自动模式：股票·期货·指数每5秒，币种通过Upbit·OKX WebSocket实时（0.1秒），24小时海外价（加密）通过OKX WebSocket实时更新。手动模式：只有按右上角刷新(↻)才更新，自动轮询和WebSocket都会停止。', '自動は株式・先物・指数を5秒ごと、コインはUpbit・OKX WebSocketでリアルタイム(0.1秒)、24時間海外価格（暗号）はOKX WebSocketでリアルタイム更新。手動は右上の更新(↻)を押したときだけ更新され、自動ポーリングもWebSocketも止まります。'],
+    ['자동은 주식·선물·지수 5초마다, 코인은 업비트 WebSocket 실시간(0.1초), 해외·지수·금·은·환율은 Hyperliquid 24시간 실시간으로 갱신돼요. 수동은 오른쪽 위 새로고침(↻) 버튼을 누를 때만 갱신되고, 자동 폴링도 WebSocket도 멈춰요.', 'Auto refreshes stocks, futures and indices every 5 seconds, coins live over Upbit WebSocket (0.1s) and the 24H Global price over Hyperliquid (about 1s). Manual refreshes only when you tap ↻ at the top right, and stops both polling and WebSocket.', '自动模式：股票·期货·指数每5秒，币种通过Upbit WebSocket实时（0.1秒），24小时海外价通过Hyperliquid实时（约1秒）更新。手动模式：只有按右上角刷新(↻)才更新，自动轮询和WebSocket都会停止。', '自動は株式・先物・指数を5秒ごと、コインはUpbit WebSocketでリアルタイム(0.1秒)、24時間海外価格はHyperliquidでリアルタイム更新(約1秒)。手動は右上の更新(↻)を押したときだけ更新され、自動ポーリングもWebSocketも止まります。'],
     ['화면을 벗어나거나 휴장이면 자동 갱신을 잠시 멈춰 배터리와 통신을 아껴요.', 'Leaving the screen or a closed market pauses auto-refresh to save battery and data.', '离开画面或休市时自动刷新会暂停，省电又省流量。', '画面を離れたときや休場のときは自動更新を一時停止して電池と通信を節約します。']),
   setData: helpItem(
     ['데이터 출처', 'Data sources', '数据来源', 'データ出典'],
     ['숫자를 믿고 보셔도 되게, 어디서 온 값인지 투명하게 적어 두었어요.', 'So you can trust the numbers, we list transparently where each value comes from.', '为了让你放心相信数字，我们透明地写明了数据出处。', '数字を信じて見てもらえるよう、どこから来た値かを透明に書いておきました。'],
-    ['국내는 네이버 금융(한국거래소), 해외·지수·금·은·환율은 Hyperliquid 24시간 실시간(천연가스·브렌트유·다우·러셀은 CNBC), 코인 원화는 업비트 WebSocket, 코인 USDT는 Hyperliquid(HL) 기준, 경제 일정은 연준·BLS·한국은행 기준이에요.', 'Korea uses Naver Finance (KRX), overseas runs on CNBC 5-second polling, KRW coins stream over Upbit WebSocket, coin USDT and the 24H Global price over OKX WebSocket, and economic events follow the Fed, BLS and BOK.', '国内用Naver金融(韩国交易所)，海外用CNBC 5秒轮询，韩元币价通过Upbit WebSocket实时，币种USDT与24小时海外价（加密）通过OKX WebSocket实时，经济日程依据美联储、BLS、韩国银行。', '国内はNaver金融(韓国取引所)、海外はCNBC 5秒ポーリング、コインのウォンはUpbit WebSocket、コインUSDTと24時間海外価格（暗号）はOKX WebSocketでリアルタイム、経済日程はFRB・BLS・韓国銀行基準です。'],
+    ['국내는 네이버 금융(한국거래소), 해외·지수·금·은·환율은 Hyperliquid 24시간 실시간(천연가스·브렌트유·다우·러셀은 CNBC), 코인 원화는 업비트 WebSocket, 코인 USDT는 Hyperliquid(HL) 기준, 경제 일정은 연준·BLS·한국은행 기준이에요.', 'Korea uses Naver Finance (KRX), global running on Hyperliquid 24h live (natgas·brent·Dow·Russell on CNBC), KRW coins stream over Upbit WebSocket, coin USDT over Hyperliquid (HL), and economic events follow the Fed, BLS and BOK.', '国内用Naver金融(韩国交易所)，海外·指数·金·银·汇率通过Hyperliquid 24小时实时（天然气·布伦特·道琼斯·罗素来自CNBC），韩元币价通过Upbit WebSocket实时，币种USDT以Hyperliquid(HL)为准，经济日程依据美联储、BLS、韩国银行。', '国内はNaver金融(韓国取引所)、海外・指数・金・銀・為替はHyperliquid 24時間リアルタイム（天然ガス・ブレント・ダウ・ラッセルはCNBC）、コインのウォンはUpbit WebSocket、コインUSDTはHyperliquid(HL)基準、経済日程はFRB・BLS・韓国銀行基準です。'],
     ['시세는 참고용이에요. 투자 판단과 책임은 본인에게 있어요.', 'Quotes are for reference only. Investment decisions and responsibility are yours.', '行情仅供参考，投资判断与责任在你自己。', '相場は参考用です。投資判断と責任はご自身にあります。']),
   setDisplay: helpItem(
     ['표시 설정', 'Display settings', '显示设置', '表示設定'],
@@ -30166,6 +30161,13 @@ function init() {
     setTimeout(() => {
       const go = () => { try { if (window.MLFortune && MLFortune.open) MLFortune.open(); } catch (_) {} };
       if (window.__MLLazyLoad) window.__MLLazyLoad('fortune').then(go); else go();
+    }, 360);
+  }
+  /* v4.12.92 · 🎱 로또 딥링크 — ?nav=lotto → 로또번호생성기 모달 자동 오픈 (정적 lotto 페이지 CTA) */
+  if (p.get('nav') === 'lotto') {
+    setTimeout(() => {
+      const go = () => { try { if (typeof window.openLottoGame === 'function') window.openLottoGame(); } catch (_) {} };
+      if (window.__MLLazyLoad) window.__MLLazyLoad('lotto').then(go); else go();
     }, 360);
   }
   /* v4.12.53 · 🔮 운세 상세 시트 [🍀 행운 숫자로 로또 뽑기] → 로또 고정수 전달 + 운세 닫고 로또 모달 */

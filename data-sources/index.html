@@ -155,7 +155,7 @@ footer.ft{margin-top:40px;border-top:1px solid rgba(244,201,93,.16);padding:22px
         <span class="eyebrow">신뢰 · 투명성</span>
         <h1>데이터 출처 안내</h1>
         <p class="lead">마켓라이브에 보이는 모든 숫자는 어디선가 받아온 값입니다. 어떤 숫자가 어디서 오고, 기준 시각이 언제이며, 얼마나 자주 바뀌는지 쉬운 말로 정리했습니다.</p>
-        <p class="meta">업데이트 2026-12-26 · 마켓라이브 · 문의 marketlive.kr@gmail.com</p>
+        <p class="meta">업데이트 2026-12-27 · 마켓라이브 · 문의 marketlive.kr@gmail.com</p>
       </header>
       <div class="art-body">
 
@@ -165,7 +165,7 @@ footer.ft{margin-top:40px;border-top:1px solid rgba(244,201,93,.16);padding:22px
 <thead><tr><th>무엇</th><th>어디서 오나</th><th>얼마나 자주</th><th>기준·주의</th></tr></thead>
 <tbody>
 <tr><td data-label="무엇"><span class="v">코인 원화 시세(업비트 KRW)</span></td><td data-label="어디서"><span class="v">업비트 공식 시세(공개 WS/REST)</span></td><td data-label="자주"><span class="v">실시간(0.25초)</span></td><td data-label="주의"><span class="v">국내 거래소 체결가 · 09:00 KST 전일 종가 기준 등락률</span></td></tr>
-<tr><td data-label="무엇"><span class="v">해외 주식·지수(S&amp;P500·나스닥100)·금·은·WTI·구리·백금·팔라듐·유로/엔/파운드</span></td><td data-label="어디서"><span class="v">Hyperliquid 공개 시세(24시간 무기한 선물)</span></td><td data-label="자주"><span class="v">약 1초</span></td><td data-label="주의"><span class="v">'Hyperliquid 24시간' 라벨 · 실제 거래소 종가·CME 선물과 조금 다를 수 있음 · 등락률은 공식 전일 종가 기준</span></td></tr>
+<tr><td data-label="무엇"><span class="v">해외 주식·지수(S&amp;P500·나스닥100·닛케이225·니프티50)·금·은·WTI·천연가스·구리·백금·팔라듐·난방유·유로/엔/파운드 · 24시간 해외가 48종(한국 대표주 삼성전자·SK하이닉스·현대차·코스피200·EWY 포함)</span></td><td data-label="어디서"><span class="v">Hyperliquid 공개 시세(24시간 무기한 선물 · HIP-3 xyz dex) 단일 소스</span></td><td data-label="자주"><span class="v">약 1초</span></td><td data-label="주의"><span class="v">'Hyperliquid 24시간' 라벨 · 실제 거래소 종가·CME 선물과 조금 다를 수 있음 · 24시간 해외가의 국내 종목은 국내 전일 종가 대비, 해외·지수·원자재·환율은 Hyperliquid 24시간 전(prevDayPx) 대비 · 대표 코인 BTC·ETH·SOL·XRP는 업비트 원화 기준</span></td></tr>
 <tr><td data-label="무엇"><span class="v">국내 지수·국내 주식·ETF</span></td><td data-label="어디서"><span class="v">네이버 금융(한국거래소) · 한국투자증권(KIS) · 키움</span></td><td data-label="자주"><span class="v">실시간~수 초</span></td><td data-label="주의"><span class="v">정규장 종가와 NXT(시간외) 최종가를 나눠 표시</span></td></tr>
 <tr><td data-label="무엇"><span class="v">국내 선물(코스피200·국채·통화·야간선물)</span></td><td data-label="어디서"><span class="v">한국투자증권 KIS OpenAPI</span></td><td data-label="자주"><span class="v">실시간(0.1초~수 초)</span></td><td data-label="주의"><span class="v">주간·야간 세션을 구분해 표시</span></td></tr>
 <tr><td data-label="무엇"><span class="v">해외 지수 12종(다우·러셀·SOX·VIX·닛케이·항셍 등)·미국 주식(일부)·곡물·미국채 금리</span></td><td data-label="어디서"><span class="v">CNBC 공개 시세</span></td><td data-label="자주"><span class="v">3초~30초(장 시간대별)</span></td><td data-label="주의"><span class="v">휴장·장외에는 전일 종가로 표시</span></td></tr>
@@ -180,11 +180,20 @@ footer.ft{margin-top:40px;border-top:1px solid rgba(244,201,93,.16);padding:22px
 </section>
 
 <section class="sec">
+<h2>2026년 12월 27일 바뀐 점</h2>
+<ul class="cl">
+<li><b>24시간 해외가(홈 24H 글로벌 실시간) 48종</b>을 전부 <b>Hyperliquid 24시간 무기한 선물</b> 단일 소스로 바꿨어요. Hyperliquid에 없는 한국 개별주(삼성전기·NAVER·LG전자·CSOP 2X)와 QQQ·SPY 등 미상장 종목은 정리했어요.</li>
+<li>한국 대표주는 <b>삼성전자·SK하이닉스·현대차·코스피200·EWY</b>, 대표 코인은 <b>BTC·ETH·SOL·XRP</b>(업비트 원화)예요. 국내 종목은 국내 전일 종가 대비, 해외 종목은 Hyperliquid 24시간 전 대비 등락률이에요.</li>
+<li><b>코스피 야간선물</b> 페이지에 공식 KRX 야간선물 시간대(평일 18:00~06:00 · KIS)와 휴장·주말 <b>Hyperliquid KR200 24시간 참고가</b> 기준을 나눠 안내해요.</li>
+<li>안내·약관·도움말·다국어의 옛 출처 문구를 실제와 1:1로 정리했어요. 국내 시세(네이버 금융·KIS·키움), 청산맵(OKX·Gate·Bitget·Binance·Bybit), 대표 코인(업비트)은 실제 쓰는 그대로 적었어요.</li>
+<li>문제가 생기면 <b>소스별 스위치(SOURCE_FLAGS)</b>로 그 소스만 5분 안에 끌 수 있어요.</li>
+</ul>
+
 <h2>2026년 12월 26일 바뀐 점</h2>
 <ul class="cl">
 <li><b>해외·지수·금·은·환율</b>을 24시간 움직이는 Hyperliquid 시세(1초)로 바꿨어요. 화면의 'Hyperliquid 24시간' 라벨이 붙은 숫자가 이 값이에요.</li>
 <li><b>천연가스·브렌트유</b>는 Hyperliquid 값이 실제 선물과 차이가 커서(각각 약 10%, 3%) 기존 CNBC 선물 값을 그대로 씁니다.</li>
-<li>약관상 재배포가 어려운 <b>Ostium</b>과 스크래핑이 필요했던 <b>인베스팅닷컴</b>, 브라우저 직결 <b>OKX</b>를 기본에서 뺐어요.</li>
+<li>약관상 재배포가 어려운 해외 소스와 스크래핑이 필요했던 지수선물 소스, 브라우저 직결 거래소 호출을 기본에서 뺐어요.</li>
 <li>문제가 생기면 <b>소스별 스위치(SOURCE_FLAGS)</b>로 그 소스만 5분 안에 끌 수 있어요.</li>
 </ul>
 </section>
