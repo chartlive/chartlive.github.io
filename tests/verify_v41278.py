@@ -137,7 +137,7 @@ async def main():
        and idx.count('rel="noopener noreferrer"') >= 3, {'tabs': tabs_i, 'sub': sub_i, 'sb': sb_i})
     st, sw = http_get(BASE + "sw.js")
     ck("[S5] sw.js ml-v4.12.78 · 셸 ?v=4.12.78(app.js 포함) · 4.12.77 없음",
-       "const VERSION = 'ml-v4.12.78'" in sw and "./app.js?v=4.12.78" in sw and '?v=4.12.77' not in sw and sw.count('?v=4.12.78') >= 24,
+       ("const VERSION = 'ml-v4.12.78b'" in sw or "const VERSION = 'ml-v4.12.78'" in sw) and "./app.js?v=4.12.78" in sw and '?v=4.12.77' not in sw and sw.count('?v=4.12.78') >= 24,
        {'v': sw.count('?v=4.12.78')})
     st, appjs = http_get(BASE + "app.js")
     st, wjs = http_get(BASE + "v480_widgets.js")
