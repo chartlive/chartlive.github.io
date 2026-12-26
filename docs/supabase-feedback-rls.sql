@@ -6,7 +6,9 @@
 --
 --   · 일반 사용자(anon)  : INSERT 만 가능 (SELECT · UPDATE · DELETE 불가)
 --   · 관리자(authenticated) : JWT email 이 관리자 이메일인 경우에만 SELECT · UPDATE · DELETE 가능
---       auth.jwt() ->> 'email' in ('marketlive.kr@gmail.com', 'kangseok1009@gmail.com')
+--     (v4.12.89 · 공개 파일 마스킹 — 아래 k****@gmail.com 자리에 실제 관리자 이메일이 들어간 정책이 Supabase 에 적용돼 있다.
+--      이 파일을 다시 실행할 때는 k****@gmail.com 을 실제 관리자 이메일로 바꿔서 Run 할 것.)
+--       auth.jwt() ->> 'email' in ('marketlive.kr@gmail.com', 'k****@gmail.com')
 --   · 관리자 로그인 계정은 대시보드 → Authentication → Users 에서 위 이메일로 먼저 만들어 둘 것.
 --     (앱에는 비밀번호를 절대 넣지 않는다. 로그인은 Supabase Auth signInWithPassword 로만.)
 --
@@ -68,7 +70,7 @@ create policy "feedback_admin_select"
   for select
   to authenticated
   using (
-    (auth.jwt() ->> 'email') in ('marketlive.kr@gmail.com', 'kangseok1009@gmail.com')
+    (auth.jwt() ->> 'email') in ('marketlive.kr@gmail.com', 'k****@gmail.com')
   );
 
 -- ③ 관리자 이메일만 UPDATE (상태 변경: new / checking / done)
@@ -78,10 +80,10 @@ create policy "feedback_admin_update"
   for update
   to authenticated
   using (
-    (auth.jwt() ->> 'email') in ('marketlive.kr@gmail.com', 'kangseok1009@gmail.com')
+    (auth.jwt() ->> 'email') in ('marketlive.kr@gmail.com', 'k****@gmail.com')
   )
   with check (
-    (auth.jwt() ->> 'email') in ('marketlive.kr@gmail.com', 'kangseok1009@gmail.com')
+    (auth.jwt() ->> 'email') in ('marketlive.kr@gmail.com', 'k****@gmail.com')
     and status in ('new', 'checking', 'done')
   );
 
@@ -92,7 +94,7 @@ create policy "feedback_admin_delete"
   for delete
   to authenticated
   using (
-    (auth.jwt() ->> 'email') in ('marketlive.kr@gmail.com', 'kangseok1009@gmail.com')
+    (auth.jwt() ->> 'email') in ('marketlive.kr@gmail.com', 'k****@gmail.com')
   );
 
 -- ── 적용 확인용 ──────────────────────────────────────────────────────────────

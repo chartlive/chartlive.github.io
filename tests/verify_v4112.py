@@ -161,7 +161,7 @@ def static_checks():
           and "signInWithPassword" not in app and not re.search(r"sb_secret_|service_role", app + wid + idx, re.I))
     check("③ SQL 마이그레이션 docs/supabase-feedback-rls.sql — feedback 테이블 + RLS(anon INSERT 만 / 관리자 이메일 JWT SELECT·UPDATE·DELETE) · 비밀값 0",
           all(s in sql for s in ["create table if not exists public.feedback", "enable row level security", "for insert", "to anon",
-                                 "auth.jwt() ->> 'email'", "marketlive.kr@gmail.com", "kangseok1009@gmail.com", "for select", "for update", "for delete", "to authenticated"])
+                                 "auth.jwt() ->> 'email'", "marketlive.kr@gmail.com", "k****@gmail.com", "for select", "for update", "for delete", "to authenticated"])
           and "service_role" not in sql.replace("service_role", "", 0) and not re.search(r"eyJhbGci", sql)
           and os.path.exists(os.path.join(ROOT, "docs", "supabase-feedback-rls.sql")))
 

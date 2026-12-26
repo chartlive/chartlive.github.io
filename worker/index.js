@@ -10,6 +10,10 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 
 const KIS_BASE = 'https://openapi.koreainvestment.com:9443';
+
+/* ══ v1.10.28 · 버전 단일 원본 — /health · /ai/chat 응답이 이 상수만 읽는다(낡은 버전 표기 재발 차단) ══ */
+const WORKER_VERSION = '1.10.28';
+const SITE_VERSION = '4.12.89';
 /* ── 오리진 잠금 : 우리 사이트에서만 브라우저 API 를 부를 수 있다 ──
    허용 = 구 도메인(301 호환 · ALLOWED_ORIGINS) · dannyyoon7.github.io(깃허브 리다이렉트) · marketlive.kr / www.marketlive.kr(사용자 도메인 · https 전용) · 로컬 테스트(localhost / 127.0.0.1)
    ※ 2026-12-20 GitHub Pages HTTPS 인증서 발급 + Enforce HTTPS 활성화 완료 → 임시 응급 허용(http://marketlive.kr · http://www.marketlive.kr) 제거(v1.9.15).
@@ -2242,17 +2246,23 @@ async function lottoHitsEnsureTables(env) {
   } catch (_) { return false; }
 }
 const LOTTO_LOG = globalThis.__mlLottoLog || (globalThis.__mlLottoLog = { byIp: new Map(), byUid: new Map(), day: { ymd: '', sets: 0 } });
+/* ══ v1.10.28 · 로또 연속 생성 누락 근본 수정 — 게이트 한도 단일 표 ══
+   이전: uid 60초에 10세트 초과면 무조건 429(cool) → 10게임 뽑고 1분 안에 또 뽑으면 전부 튕겨
+         "연속 생성 엄청 했는데 적용이 안 됐다"의 원인.
+   지금: 한 번에 10게임까지 나오는 앱 특성을 반영해 uid 60초 100세트(10게임×10회)까지 허용.
+        전역 일 상한 4,000세트는 그대로 둔다 — D1 무료 쓰기 100,000회/일 안에서 안전한 값. */
+const LOTTO_GATE = { dayCapSets: 4000, ipReqPerMin: 20, ipDaySets: 1000, uidSetsPerMin: 100 };
 function lottoLogGate(ip, uid, nSets) {
   const now = Date.now(); const p = kstParts();
   if (LOTTO_LOG.day.ymd !== p.ymd) LOTTO_LOG.day = { ymd: p.ymd, sets: 0 };
   /* ① 전역 일 상한 4,000세트 — 대량 조합 깔기(어뷰징) 원천 차단 */
-  if (LOTTO_LOG.day.sets + nSets > 4000) return { ok: false, reason: 'cap' };
-  /* ② IP: 분당 20요청 · 일 300세트 */
+  if (LOTTO_LOG.day.sets + nSets > LOTTO_GATE.dayCapSets) return { ok: false, reason: 'cap' };
+  /* ② IP: 분당 20요청 유지 · 일 1,000세트 */
   const k = hash32('ip:' + (ip || 'anon')); const a = LOTTO_LOG.byIp.get(k);
-  if (a && now - a.t < 60000 && a.req >= 20) return { ok: false, reason: 'rate' };
-  if (a && now - a.dayT < 86400000 && a.sets + nSets > 300) return { ok: false, reason: 'rate' };
-  /* ③ uid(있으면): 60초 창에 10세트 초과 시 차단 (중복 연타 방지) */
-  if (uid) { const u = LOTTO_LOG.byUid.get(uid); if (u && now - u.t < 60000 && u.sets + nSets > 10) return { ok: false, reason: 'cool' }; }
+  if (a && now - a.t < 60000 && a.req >= LOTTO_GATE.ipReqPerMin) return { ok: false, reason: 'rate' };
+  if (a && now - a.dayT < 86400000 && a.sets + nSets > LOTTO_GATE.ipDaySets) return { ok: false, reason: 'rate' };
+  /* ③ uid(있으면): 60초 창에 100세트 초과 시 차단 (연속 10게임×10회까지 통과 · 폭주 연타는 차단) */
+  if (uid) { const u = LOTTO_LOG.byUid.get(uid); if (u && now - u.t < 60000 && u.sets + nSets > LOTTO_GATE.uidSetsPerMin) return { ok: false, reason: 'cool' }; }
   const rec = (a && now - a.dayT < 86400000) ? a : { t: now, req: 0, sets: 0, dayT: now };
   if (now - rec.t >= 60000) { rec.t = now; rec.req = 0; }
   rec.req += 1; rec.sets += nSets; LOTTO_LOG.byIp.set(k, rec);
@@ -6442,6 +6452,7 @@ async function d1Run(env, sql, ...args) {
   try { return await env.DB.prepare(sql).bind(...args).run(); } catch (_) { return null; }
 }
 /* ══════════════════════════════════════════════════════════════════
+   v1.10.28 · site 4.12.89 · 🎱 로또 연속 생성 누락 수정(uid 60초 100세트 · IP 일 1,000세트) · /health 운영 정보 제거 · 버전 단일 상수(WORKER_VERSION·SITE_VERSION)
    v1.10.27 · site 4.12.88 · 📰 리포트 헤드라인 관련성(잡기사 제외) · 기준일 괄호 분리 · 직전 세션 시간외 호가 제외
    v1.10.26 · site 4.12.86 · 🔁 KV put 일 1,000회 초과(429) 0원 영구 해결
    ─ Cloudflare 무료 Workers KV put 하루 1,000회 한도(초과 시 09:00 KST 해제까지 429).
@@ -11298,11 +11309,12 @@ async function handleFetch(request, env, ctx, origin, acao) {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders(acao) });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.10.27', site: '4.12.88', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
-          kv: !!env.KIS_KV, d1: !!env.DB, d1kv: true, ai: !!env.AI, aiModel: AI_OK_MODEL || '', aiPromptVer: AI_PROMPT_VER, gemini: geminiKeys(env).length, plazaAdmin: !!env.PLAZA_ADMIN_PIN,
+        /* v1.10.28 · 공개 /health 에서 운영 정보(keyHint·gemini 키 개수·plazaAdmin 여부) 제거 — 상태 확인에 필요한 필드만 */
+        return jbody({ ok: true, service: 'chartlive-proxy', v: WORKER_VERSION, site: SITE_VERSION, keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+          kv: !!env.KIS_KV, d1: !!env.DB, d1kv: true, ai: !!env.AI, aiModel: AI_OK_MODEL || '', aiPromptVer: AI_PROMPT_VER,
           feats: ['hangang', 'lotto', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'ranking/us', 'sectors/kr', 'sectors/us', 'sectors/stocks', 'heatmap/kr', 'heatmap/us', 'heatmap/quotes', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'translate', 'ai/chat', 'ai/search', 'weather/kr', 'share', 'report/daily', 'report/live', 'report/list', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'investing/calendar', 'investing/futures', 'investing/candles', 'kis/trend/market', 'kis/trend/stock', 'nxt/market', 'turnover/daily', 'krx/close', 'short/root', 'short/top', 'short/stock', 'supply/top', 'themes/kr', 'themes/kr/{no}', 'company/kr/{code}', 'company/us/{ticker}', 'paper/rank', 'lotto/log', 'lotto/hits', 'fedwatch', 'fx/usdkrw'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
-          keyHint: String(env.KIS_APP_KEY || '').slice(-2), night: nightNow(), t: new Date().toISOString() });
+          night: nightNow(), t: new Date().toISOString() });
       }
 
       if (p === '/fedwatch') {
@@ -12575,7 +12587,7 @@ async function handleFetch(request, env, ctx, origin, acao) {
           const got = await aiChat(env, query, lang, body.contextData, hist, searchQ);
           AI_CACHE.set(key, { t: Date.now(), text: got.text, model: got.model, news: got.news || [] });
           if (AI_CACHE.size > 200) AI_CACHE.delete(AI_CACHE.keys().next().value);
-          return jbody({ ok: true, text: got.text, model: got.model, news: got.news || [], ms: Date.now() - t0, lang, pv: AI_PROMPT_VER, aiVersion: '1.10.4', siteVersion: '4.12.43', noCache: '1' }, 200, { 'cache-control': 'no-store' });
+          return jbody({ ok: true, text: got.text, model: got.model, news: got.news || [], ms: Date.now() - t0, lang, pv: AI_PROMPT_VER, aiVersion: WORKER_VERSION, siteVersion: SITE_VERSION, noCache: '1' }, 200, { 'cache-control': 'no-store' });
         } catch (e) {
           const em = String((e && e.message) || e);
           const code = /429|RESOURCE_EXHAUSTED/i.test(em) ? 'rate' : (/abort|timeout|timed out/i.test(em) ? 'timeout' : 'ai');

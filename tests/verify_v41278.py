@@ -435,7 +435,7 @@ async def main():
             await pg.wait_for_timeout(1500)
             kk = await pg.evaluate("""()=>{ const b=document.getElementById('kakaoChBox'); b.scrollIntoView({block:'center'}); const a=document.getElementById('kakaoChBtn'), c=document.getElementById('kakaoChatBtn');
               return {ch:a.href, chat:c.href, tgt:a.target, rel:a.rel, tgt2:c.target, rel2:c.rel, txt:a.textContent.trim(), chatTxt:c.textContent.trim(),
-                hasId: /@marketlive/.test(b.textContent), leak: /윤강석|대니|010-|dannylove/.test(b.textContent + b.innerHTML), ft: !!document.querySelector('.foot-kakao a[href="https://pf.kakao.com/_xoCCkX"]')}; }""")
+                hasId: /@marketlive/.test(b.textContent), leak: /윤○○|대○|010-|d******/.test(b.textContent + b.innerHTML), ft: !!document.querySelector('.foot-kakao a[href="https://pf.kakao.com/_xoCCkX"]')}; }""")
             ck("[M15] 설정 문의 카드 — 카카오톡 채널(@marketlive)·1:1 문의하기 링크 = pf.kakao.com/_xoCCkX(/chat) · 새 창 rel=noopener noreferrer · 개인정보 0 · 푸터 링크",
                kk['ch'] == 'https://pf.kakao.com/_xoCCkX' and kk['chat'] == 'https://pf.kakao.com/_xoCCkX/chat' and kk['tgt'] == '_blank' and 'noopener' in kk['rel']
                and kk['tgt2'] == '_blank' and 'noopener' in kk['rel2'] and kk['hasId'] and not kk['leak'] and kk['ft'], kk)

@@ -4072,6 +4072,8 @@
      ──────────────────────────────────────────────────────────────── */
   var HIT_KEY = 'ml_lotto_hits_v1';
   var LOTTO_UID_KEY = 'ml.lotto.uid.v1', PEND_KEY = 'ml_lotto_pending_v1';
+  /* v4.12.89 · 🎱 로또 연속 생성 누락 근본 수정 — 보류 큐 상한 5 → 20 · flush 순차 전송(건당 250ms) · 실패 항목 재보존 */
+  var PEND_MAX = 20, PEND_GAP_MS = 250;
   function lottoUid() {
     try {
       var v = localStorage.getItem(LOTTO_UID_KEY);
@@ -4103,7 +4105,7 @@
       el.classList.add('gold'); el.classList.remove('zero');
       el.setAttribute('aria-label', '제 ' + esc(h0.round) + '회 1~3등 일치 공지 보기');
     } else {
-      var sub = '제 ' + L.round + '회 · ' + (Number(L.totalSets) || 0).toLocaleString('ko-KR') + '세트 대조';
+      var sub = '제 ' + L.round + '회 · ' + (Number(L.totalSets) || 0).toLocaleString('ko-KR') + '게임 대조';
       el.innerHTML = '<span class="mll-hitbar-t">🏆 1~3등 일치 공지 · 아직 없음</span><em class="mll-hitbar-go">' + esc(sub) + ' ›</em>';
       el.classList.add('zero'); el.classList.remove('gold');
       el.setAttribute('aria-label', '1~3등 일치 공지 보기');
@@ -4183,7 +4185,7 @@
     var h = '<div class="mll-nc-hero">'
       + '<div class="mll-nc-kick">생성 번호 중 일치 · 익명 집계</div>'
       + '<p class="mll-nc-sum">' + (C && Number(C.rounds) > 0
-          ? '누적 <b>' + esc(C.rounds) + '회차</b> · <b>' + (Number(C.totalSets) || 0).toLocaleString('ko-KR') + '세트</b> 대조'
+          ? '누적 <b>' + esc(C.rounds) + '회차</b> · <b>' + (Number(C.totalSets) || 0).toLocaleString('ko-KR') + '게임</b> 대조'
           : '아직 누적 대조 기록이 없어요') + '</p>'
       + '<div class="mll-nc-rks">';
     ['1', '2', '3', '4', '5'].forEach(function (k) {
@@ -4206,7 +4208,7 @@
       rec.slice(0, 4).forEach(function (r) {
         var rk4 = Number(r.ranks && r.ranks['4']) || 0, rk5 = Number(r.ranks && r.ranks['5']) || 0;
         h += '<div class="mll-nc-rrow"><span class="mll-nc-rno">제 ' + esc(r.round) + '회</span><span class="mll-nc-rdate">' + esc(fmtHitDate(r.date)) + '</span>'
-          + '<span class="mll-nc-rcnt">' + (Number(r.totalSets) || 0).toLocaleString('ko-KR') + '세트</span>'
+          + '<span class="mll-nc-rcnt">' + (Number(r.totalSets) || 0).toLocaleString('ko-KR') + '게임</span>'
           + '<span class="mll-nc-rb' + (rk4 ? ' on' : '') + '">4등 ' + rk4 + '</span><span class="mll-nc-rb' + (rk5 ? ' on' : '') + '">5등 ' + rk5 + '</span></div>';
       });
       h += '</div>';
@@ -4228,23 +4230,62 @@
     ui.noticeOpen = false;
     if (els.notice) els.notice.hidden = true;
   }
+  /* ── v4.12.89 · 보류 큐(localStorage) · 보낸 결과 해석 단일 헬퍼 ── */
+  function pendList() { try { var q = JSON.parse(localStorage.getItem(PEND_KEY) || '[]'); return Array.isArray(q) ? q : []; } catch (_) { return []; } }
+  function pendSave(q) {
+    try { if (q && q.length) localStorage.setItem(PEND_KEY, JSON.stringify(q.slice(-PEND_MAX))); else localStorage.removeItem(PEND_KEY); } catch (_) {}
+  }
+  function pendPush(body) { var q = pendList(); q.push(body); pendSave(q); }
+  /* 400/413 은 다시 보내도 같은 결과 = 영구 오류(폐기) · 429·5xx·네트워크 오류는 나중에 다시 보낸다(보존) */
+  function lottoLogPermanent(res) { return !!res && (res.status === 400 || res.status === 413); }
+  function lottoLogPost(body) {
+    return fetch(lottoApiBase() + '/log', { method: 'POST', headers: { 'content-type': 'application/json' }, body: body, keepalive: true, cache: 'no-store', mode: 'cors' })
+      .then(function (r) { return { ok: !!r.ok, status: Number(r.status) || 0 }; }, function () { return { ok: false, status: 0 }; });
+  }
+  /* 로그 전송 성공 직후 이 기기의 일치 통계 캐시(5분)를 버려 #admin·공지가 바로 새 숫자를 보게 한다 */
+  var lottoHitReloadTmr = 0;
+  function lottoLogAfterOk() {
+    try { localStorage.removeItem(HIT_KEY); } catch (_) {}
+    if (lottoHitReloadTmr) return;
+    lottoHitReloadTmr = setTimeout(function () { lottoHitReloadTmr = 0; try { loadHitStats(true); } catch (_) {} }, 1200);
+  }
   function logLottoDraws(rec) {
     if (!rec || !rec.games || !rec.games.length) return;
     var sets = rec.games.slice(0, 10).map(function (g) { return { n: g.numbers.slice(0, 6), b: (g.bonus >= 1 && g.bonus <= 45) ? g.bonus : null }; });
     var body = JSON.stringify({ uid: lottoUid(), sets: sets });
-    var url = lottoApiBase() + '/log';
-    var done = function (ok) { if (!ok) { try { var q = JSON.parse(localStorage.getItem(PEND_KEY) || '[]'); q.push(body); localStorage.setItem(PEND_KEY, JSON.stringify(q.slice(-5))); } catch (_) {} } };
-    try {
-      fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: body, keepalive: true, cache: 'no-store', mode: 'cors' })
-        .then(function (r) { done(!!r.ok); }, function () { done(false); });
-    } catch (_) { done(false); }
+    var done = function (res) {
+      if (res && res.ok) { lottoLogAfterOk(); return; }
+      if (lottoLogPermanent(res)) return;              /* 400/413 만 버림 */
+      pendPush(body);                                  /* 429·5xx·네트워크 오류 → 큐에 보존(최대 20건) */
+    };
+    try { lottoLogPost(body).then(done); } catch (_) { done({ ok: false, status: 0 }); }
   }
+  /* v4.12.89 · 이전: 큐를 통째로 지우고 forEach 로 한꺼번에 전송 → 재차 429 맞고 공중분해.
+     지금: 한 건씩 순차 전송(건당 250ms) · 성공분만 제거 · 실패분은 남겨 다음 열람 때 다시 보낸다. */
+  var lottoFlushing = false;
   function flushPendingLotto() {
-    try {
-      var q = JSON.parse(localStorage.getItem(PEND_KEY) || '[]'); if (!q.length) return;
-      localStorage.removeItem(PEND_KEY);
-      q.forEach(function (b) { fetch(lottoApiBase() + '/log', { method: 'POST', headers: { 'content-type': 'application/json' }, body: b, keepalive: true, cache: 'no-store', mode: 'cors' }).catch(function () {}); });
-    } catch (_) {}
+    if (lottoFlushing) return;
+    var q = pendList(); if (!q.length) return;
+    lottoFlushing = true;
+    var i = 0, keep = [];
+    function finish() {
+      lottoFlushing = false;
+      var cur = pendList();
+      var fresh = cur.length > q.length ? cur.slice(q.length) : [];   /* 전송 중 새로 쌓인 실패분 */
+      var out = keep.concat(fresh);
+      if (out.length) pendSave(out); else { try { localStorage.removeItem(PEND_KEY); } catch (_) {} }
+    }
+    function step() {
+      if (i >= q.length) { finish(); return; }
+      var body = q[i++];
+      lottoLogPost(body).then(function (res) {
+        if (res && res.ok) lottoLogAfterOk();
+        else if (lottoLogPermanent(res)) { /* 400/413 영구 오류만 폐기 */ }
+        else keep.push(body);                          /* 429·5xx·네트워크 오류 → 큐에 다시 보존 */
+        setTimeout(step, PEND_GAP_MS);
+      });
+    }
+    step();
   }
   function lastHitForShare() {
     var c = hitCache(); var L = c && c.latest;
@@ -4431,7 +4472,7 @@
       if (!hr && hc && hc.latest && Number(hc.latest.round) === Number(w.round)) hr = hc.latest;
       if (hr) {
         var hlist = hitListOf(hr.ranks), htot = Number(hr.totalSets) || 0;
-        html += '<div class="mll-hitagg">📊 이 회차 <b>생성 번호 중 일치</b> — 전체 <b>' + htot.toLocaleString('ko-KR') + '세트</b> 대조'
+        html += '<div class="mll-hitagg">📊 이 회차 <b>생성 번호 중 일치</b> — 전체 <b>' + htot.toLocaleString('ko-KR') + '게임</b> 대조'
           + (hlist ? ' · <b>' + esc(hlist) + '</b>' : ' · 아직 없음')
           + '<i>※ 마켓라이브에서 생성된 번호 중 동행복권 당첨번호와 일치한 건수 (실제 구매·당첨과 무관)</i></div>';
       }

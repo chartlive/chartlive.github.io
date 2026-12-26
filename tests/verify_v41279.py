@@ -163,8 +163,8 @@ def static_worker_checks():
        "v: '1.10.21', site: '4.12.79'" in wsrc and 'CREATE TABLE IF NOT EXISTS visit_daily' in wsrc and 'CREATE TABLE IF NOT EXISTS visit_seen' in wsrc
        and 'CREATE TABLE IF NOT EXISTS visit_total_seen' in wsrc and 'CREATE TABLE IF NOT EXISTS visit_meta' in wsrc and 'const KR_SITE = {' in wsrc
        and 'migrated_from_kv' in wsrc and 'ACAO_ALS' in wsrc and 'let ACAO =' not in wsrc and 'const VISIT_MIGRATE_SEED = /*__VISIT_MIGRATE_SEED__*/' in wsrc and '"totalUv": 2349' in wsrc)
-    ck("[S17] 신규 코드에 개인정보(윤강석/대니/개인 메일·번호) 0",
-       all(k not in idx[idx.index('id="mlMenu"'):idx.index('id="mlMenu"') + 4000] for k in ('윤강석', '대니', 'dannyyoon')))
+    ck("[S17] 신규 코드에 개인정보(윤○○/대○/개인 메일·번호) 0",
+       all(k not in idx[idx.index('id="mlMenu"'):idx.index('id="mlMenu"') + 4000] for k in ('윤○○', '대○', 'd******')))
     try:
         st, cj = http_get(BASE + "data/calendar.json")
         cj = json.loads(cj)

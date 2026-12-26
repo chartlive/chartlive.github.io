@@ -1,21 +1,57 @@
 # 마켓라이브 · 실시간 증시 — https://marketlive.kr/
 User-agent: *
 Allow: /
+# v4.12.89 · 저장소 내부 문서·테스트·워커 소스·스크린샷·배포 스크립트는 검색에서 제외
+Disallow: /tests/
+Disallow: /docs/
+Disallow: /worker/
+Disallow: /screenshots/
+Disallow: /deploy/
+Disallow: /shortlink-pages/
+Disallow: /README.md
 
 # 네이버 검색 로봇
 User-agent: Yeti
 Allow: /
+Disallow: /tests/
+Disallow: /docs/
+Disallow: /worker/
+Disallow: /screenshots/
+Disallow: /deploy/
+Disallow: /shortlink-pages/
+Disallow: /README.md
 
 # 구글 검색 로봇
 User-agent: Googlebot
 Allow: /
+Disallow: /tests/
+Disallow: /docs/
+Disallow: /worker/
+Disallow: /screenshots/
+Disallow: /deploy/
+Disallow: /shortlink-pages/
+Disallow: /README.md
 
 # 다음 검색 로봇
 User-agent: Daumoa
 Allow: /
+Disallow: /tests/
+Disallow: /docs/
+Disallow: /worker/
+Disallow: /screenshots/
+Disallow: /deploy/
+Disallow: /shortlink-pages/
+Disallow: /README.md
 
 # 빙 검색 로봇
 User-agent: Bingbot
 Allow: /
+Disallow: /tests/
+Disallow: /docs/
+Disallow: /worker/
+Disallow: /screenshots/
+Disallow: /deploy/
+Disallow: /shortlink-pages/
+Disallow: /README.md
 
 Sitemap: https://marketlive.kr/sitemap.xml

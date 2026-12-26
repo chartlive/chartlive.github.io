@@ -82,7 +82,7 @@ window.__ML_SVG = function (name, cls, size) {
 (function () {
   'use strict';
 
-  const VERSION = '4.12.88';   /* v4.12.78 · 예배당 의자 방향 반전 · 화성 3D 비율(resize fitCam) · 상태바 A안(알약 1개) */   /* v4.12.75 · 공매도 30거래일 줄그래프 + 누적 공매도 거래 · 매출·영업이익 2중 막대 · 재무 건강검진 4칸 */   /* v4.12.69 · 고정 산타 루나 영상 누끼 · 휴장일 랭킹 라벨 */   /* v4.12.67 · 360° 정장 루나 즉시 · ?codes= 데이터 절감 · P1/P2/EN 마감 */   /* v4.12.65 · 🔄 트레이딩룸 정장 루나 16방향 360° 턴테이블 아틀라스(4×4·22.5°·로더 0·번들 0) + 홈 지수 카드 정리(원/달러 기준 박스 제거 · 지연 배지 ≥10분) + 시가총액 조 콤마 */   /* v4.12.62 · 미국 지수선물 차트까지 Ostium 봉으로 통일 · 인베스팅 혼기 제거 · 상세 제목 잘림·설명 고아줄 교정 · 기업·재무 '불러오는 중' 표시 */
+  const VERSION = '4.12.89';   /* v4.12.78 · 예배당 의자 방향 반전 · 화성 3D 비율(resize fitCam) · 상태바 A안(알약 1개) */   /* v4.12.75 · 공매도 30거래일 줄그래프 + 누적 공매도 거래 · 매출·영업이익 2중 막대 · 재무 건강검진 4칸 */   /* v4.12.69 · 고정 산타 루나 영상 누끼 · 휴장일 랭킹 라벨 */   /* v4.12.67 · 360° 정장 루나 즉시 · ?codes= 데이터 절감 · P1/P2/EN 마감 */   /* v4.12.65 · 🔄 트레이딩룸 정장 루나 16방향 360° 턴테이블 아틀라스(4×4·22.5°·로더 0·번들 0) + 홈 지수 카드 정리(원/달러 기준 박스 제거 · 지연 배지 ≥10분) + 시가총액 조 콤마 */   /* v4.12.62 · 미국 지수선물 차트까지 Ostium 봉으로 통일 · 인베스팅 혼기 제거 · 상세 제목 잘림·설명 고아줄 교정 · 기업·재무 '불러오는 중' 표시 */
   /* v4.12.42b · 에셋(루나·레오 영상/포스터 등) URL 캐시버스팅 — 키잉 수정본을 Cloudflare 4시간 캐시 밖으로 */
   const ASSET_V = '4.12.85b';
   const ICO = (n, c, s) => window.__ML_SVG(n, c, s);
@@ -2147,8 +2147,9 @@ window.__ML_SVG = function (name, cls, size) {
         /* 1순위: 정적 data/calendar.json (앱과 같은 파일) */
         try {
           let url;
-          try { url = new URL('data/calendar.json', location.href).href; } catch (_) { url = 'data/calendar.json'; }
-          const r = await fetch(url, { cache: 'no-cache' });
+          /* v4.12.89 · app.js 와 같은 버전 쿼리로 통일 — 쿼리 없는 두 번째 다운로드·캐시 두 벌 제거 */
+          try { url = new URL('data/calendar.json?v=' + String(VERSION).replace(/^v/, ''), location.href).href; } catch (_) { url = 'data/calendar.json?v=' + String(VERSION).replace(/^v/, ''); }
+          const r = await fetch(url, { cache: 'default' });   /* v4.12.89 · app.js 와 같은 주소·같은 캐시 모드 → 두 번째 호출은 HTTP 캐시 재사용 */
           if (r.ok) {
             const j = await r.json();
             const arr = ((j && j.events) || []).map(calNorm).filter((e) => e.kst);
@@ -3629,7 +3630,7 @@ window.__ML_SVG = function (name, cls, size) {
         <div class="w480-ai-lv" data-clip="seamless">
           <video class="w480-ai-lvid w480-ai-lseam on" data-slot="0" poster="${esc(initAssist.poster)}?v=${ASSET_V}" autoplay loop muted playsinline preload="none" disablepictureinpicture></video>
           <video class="w480-ai-lvid w480-ai-ltalk" data-slot="1" muted playsinline preload="none" disablepictureinpicture></video>
-          <img class="w480-ai-limg" src="${esc(initAssist.poster)}?v=${ASSET_V}" alt="" aria-hidden="true" loading="lazy" />
+          <img class="w480-ai-limg" src="${esc(initAssist.poster)}?v=${ASSET_V}" alt="" aria-hidden="true" loading="eager" fetchpriority="high" />
         </div>
         <div class="w480-ai-ltx">
           <div class="w480-ai-ltop"><b class="w480-ai-lname">${esc(T('lunaHeroName', { name: initNm }))}</b><span class="w480-ai-lrole">${esc(T('lunaHeroRole'))}</span></div>
@@ -3738,6 +3739,16 @@ window.__ML_SVG = function (name, cls, size) {
         return true;
       } catch (_) { return true; }
     }
+    /* v4.12.89 · 데이터 절약 모드·2G/3G 에서는 사용자가 눌러도 영상을 받지 않는다(포스터만 유지) */
+    function aiDataSaver() {
+      try {
+        const c = navigator.connection || navigator.mozConnection || navigator.webkitConnection || null;
+        if (!c) return false;
+        if (c.saveData) return true;
+        const et = String(c.effectiveType || '').toLowerCase();
+        return et === 'slow-2g' || et === '2g' || et === '3g';
+      } catch (_) { return false; }
+    }
     /* 기본 심리스 영상 — loop 유지, 소스가 다를 때만 교체 */
     function aiHeroSeamless(cfg, force) {
       if (!aiLseam) return;
@@ -3844,23 +3855,32 @@ window.__ML_SVG = function (name, cls, size) {
         aiHeroSeamless(aiAssistCfg(curAssist));
         aiSeqWarm(aiAssistCfg(curAssist));
       };
+      /* v4.12.89 · 첫 화면(포스터)이 그려진 뒤 2.5초 여유를 두고 영상 로드 — 첫 로드 1.28MB 절약
+         (이전: IntersectionObserver 가 보이자마자 arm() 을 바로 불러 영상이 곧장 받아졌다) */
+      const AI_VIDEO_DELAY_MS = 2500;
+      let armTimer = 0;
       const arm = function () {
         if (AI_SEQ.autoOk || AI_SEQ.disposed) return;
         if (!aiNetAllowsAuto() || !AI_SEQ.seen) return;
         AI_SEQ.autoOk = true;
         if (window.requestIdleCallback) window.requestIdleCallback(warmAt, { timeout: 2500 }); else setTimeout(warmAt, 1200);
       };
+      const armSoon = function () {
+        if (armTimer || AI_SEQ.autoOk) return;
+        armTimer = setTimeout(function () { armTimer = 0; arm(); }, AI_VIDEO_DELAY_MS);
+      };
       if (typeof IntersectionObserver === 'function' && aiLvEl) {
         try {
           const io = new IntersectionObserver(function (ents) {
-            ents.forEach(function (en) { if (en.isIntersecting) { AI_SEQ.seen = true; arm(); } });
+            ents.forEach(function (en) { if (en.isIntersecting) { AI_SEQ.seen = true; armSoon(); } });
           }, { rootMargin: '120px' });
           io.observe(aiLvEl);
         } catch (_) { AI_SEQ.seen = true; }
       } else AI_SEQ.seen = true;
-      if (document.readyState === 'complete') setTimeout(arm, 60); else window.addEventListener('load', function () { setTimeout(arm, 60); }, { once: true });
+      if (document.readyState === 'complete') armSoon(); else window.addEventListener('load', function () { armSoon(); }, { once: true });
       const unlock = function () {
         if (AI_SEQ.user || AI_SEQ.disposed || aiReducedMotion()) return;
+        if (aiDataSaver()) return;                      /* v4.12.89 · 세이브데이터·2G/3G 는 손대도 영상 스킵 */
         AI_SEQ.user = true;
         aiHeroSeamless(aiAssistCfg(curAssist));
         aiSeqWarm(aiAssistCfg(curAssist));
@@ -6397,7 +6417,7 @@ window.__ML_SVG = function (name, cls, size) {
   try {
     if (ML_MARK_IMG) {
       ML_MARK_IMG.onload = () => { mlMarkLoaded = true; };
-      ML_MARK_IMG.src = '/icons/icon-192.png';
+      ML_MARK_IMG.src = '/icons/icon-192.png?v=' + VERSION;   /* v4.12.89 · 헤더 아이콘·SW 셸과 같은 키(중복 다운로드 0) */
     }
   } catch (_) {}
   function mlMarkCanvas(g, cx, cy, r, withLive) {
@@ -6964,7 +6984,7 @@ window.__ML_SVG = function (name, cls, size) {
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.12.88';
+  const NOTICE_LATEST = '4.12.89';
   const NOTICE_LS = 'ml.noticeReadVer';
   /* v4.12.23 · 📢 공지사항 대정비(사용자 요청) — 사소한 수정·개발 용어는 다 빼고,
      일반 이용자가 체감하는 굵직한 소식 5건만 짧고 쉽게 4개국어 [한국어, English, 中文, 日本語] */
@@ -7168,28 +7188,32 @@ window.__ML_SVG = function (name, cls, size) {
          '뉴스 4칸과 띠별 운세를 좌우로 밀어 넘기고, 띠별 운세·브리핑은 이미지로 바로 공유해요',
          '차트에서 360분·480분 봉까지 더 길게 볼 수 있어요',
          '명언 카드 60 → 200종 대확장 — 뼈때리는 실전·거장 명언으로 전면 개편',
-         '수급 숫자 부호가 깔끔해지고(▼ 15,564), 주말 홈 일정은 「다가오는 주요 일정」으로 날짜와 함께 보여요'],
+         '수급 숫자 부호가 깔끔해지고(▼ 15,564), 주말 홈 일정은 「다가오는 주요 일정」으로 날짜와 함께 보여요',
+         '첫 화면 로딩 속도를 크게 줄이고, 로또 연속 뽑기 누락을 고쳤어요'],
         ['Check 1st–3rd place lotto numbers right in the app; the next draw is announced as a notice',
          'Tap the round profile at top right to open the full menu and change your nickname and character look in one place',
          'Drag the paper-trading chart left or right to see past prices, and press and hold to place a limit order at that price',
          'Swipe the four news tabs and the zodiac fortune, and share the briefing or fortune as an image',
          'Charts now go up to 360-minute and 480-minute bars',
          'Quote cards expand from 60 to 200 — sharp real-world and legendary sayings',
-         'Supply figures now read cleanly (▼ 15,564), and weekend home events show as "Upcoming" with dates'],
+         'Supply figures now read cleanly (▼ 15,564), and weekend home events show as "Upcoming" with dates',
+         'Much faster first screen load, and fixed missed lotto draws when drawing several times in a row'],
         ['可在应用内直接查看乐透1~3等奖中奖号码，下一期也会通过公告通知',
          '点右上角的圆形头像打开完整菜单，昵称和角色装扮可在同一处更改',
          '模拟投资图表可用手指左右拖动查看历史行情，长按即可按该价格挂限价单',
          '新闻四栏与生肖运势可左右滑动切换，生肖运势与简报可直接以图片分享',
          '图表还可查看360分钟、480分钟K线',
          '名言卡片从60种大幅扩充至200种 — 全面改版为犀利实战与巨匠名言',
-         '资金流向数字标价更规整（▼ 15,564），周末首页日程改为「即将到来的主要日程」并显示日期'],
+         '资金流向数字标价更规整（▼ 15,564），周末首页日程改为「即将到来的主要日程」并显示日期',
+         '大幅缩短首页加载时间，并修复连续抽取乐透时漏记的问题'],
         ['ロト1〜3等の当せん番号をアプリでそのまま確認でき、次回はお知らせでお伝えします',
          '右上の丸いプロフィールを押すと全体メニューが開き、ニックネームとキャラの着せ替えを一か所で変えられます',
          '模擬投資チャートは左右にドラッグして過去の値動きを見られ、長押しでその価格の指値注文になります',
          'ニュース4枠と干支の運勢は左右にスワイプ、お知らせと運勢は画像でそのまま共有できます',
          'チャートは360分足・480分足まで長く見られます',
          '名言カードを60種から200種へ大幅拡張 — 痛烈な実戦・巨匠の名言に全面刷新',
-         '需給の数字表記がすっきり（▼ 15,564）、週末のホーム日程は「今後の主な予定」として日付つきで表示'] ] },
+         '需給の数字表記がすっきり（▼ 15,564）、週末のホーム日程は「今後の主な予定」として日付つきで表示',
+         '最初の画面の読み込みを大きく改善し、ロトを連続で引いたときの記録漏れを修正しました'] ] },
     { date: '2026.12.25',
       title: ['뉴스 캡처·공유 카드 개편 · 24시간 해외가·시장 표시 정리', 'New news capture & share cards · 24H global prices & market labels', '新闻截图与分享卡改版 · 24小时海外行情与市场标注整理', 'ニュースキャプチャ・共有カード刷新・24時間海外価格と表示整理'],
       bullets: [
@@ -27622,8 +27646,18 @@ window.__ML_SVG = function (name, cls, size) {
       } catch (_) { finish('denied'); }
     });
   }
-  /* v4.8.26 · 진동 */
+  /* v4.8.26 · 진동 — v4.12.89 · 사용자 제스처(탭·키) 뒤에만 호출한다(제스처 없는 폴링 토스트에서 navigator.vibrate 경고 0) */
+  let AL_GESTURED = false;
+  try {
+    const markGesture = () => { AL_GESTURED = true; };
+    ['pointerdown', 'touchstart', 'keydown', 'click'].forEach((ev) => window.addEventListener(ev, markGesture, { capture: true, passive: true, once: true }));
+  } catch (_) {}
+  function vibrateAllowed() {
+    try { if (navigator.userActivation && typeof navigator.userActivation.hasBeenActive === 'boolean') return navigator.userActivation.hasBeenActive; } catch (_) {}
+    return AL_GESTURED;
+  }
   function vibrateAlert() {
+    if (!vibrateAllowed()) return;
     try { if (navigator && typeof navigator.vibrate === 'function') navigator.vibrate([100, 50, 100]); } catch (_) {}
   }
   /* ══════════════════════════════════════════════════════════════════
@@ -30159,8 +30193,8 @@ window.__ML_SVG = function (name, cls, size) {
         '</div>' +
         (todayD ? '<p class="acon-lt-today">오늘(KST) 발행 <b>' + aconNum(todayD) + '</b>게임 · 익명 · 개인정보 0</p>' : '');
       box.innerHTML = tiles +
-        (L ? '<p class="acon-lt-head">제 ' + L.round + '회 (' + esc(L.date) + ') · 대조 <b>' + aconNum(L.totalSets) + '</b>세트</p><div class="acon-lt-rks">' + rk(L) + '</div>' : '<div class="acon-empty">아직 대조 기록이 없어요 (첫 추첨 후 자동 집계)</div>') +
-        (C && C.rounds ? '<p class="acon-lt-cum">누적 ' + C.rounds + '회 · ' + aconNum(C.totalSets) + '세트 · 1등 ' + aconNum(C.ranks['1']) + ' · 2등 ' + aconNum(C.ranks['2']) + ' · 3등 ' + aconNum(C.ranks['3']) + ' · 4등 ' + aconNum(C.ranks['4']) + ' · 5등 ' + aconNum(C.ranks['5']) + '</p>' : '') +
+        (L ? '<p class="acon-lt-head">제 ' + L.round + '회 (' + esc(L.date) + ') · 대조 <b>' + aconNum(L.totalSets) + '</b>게임</p><div class="acon-lt-rks">' + rk(L) + '</div>' : '<div class="acon-empty">아직 대조 기록이 없어요 (첫 추첨 후 자동 집계)</div>') +
+        (C && C.rounds ? '<p class="acon-lt-cum">누적 ' + C.rounds + '회 · ' + aconNum(C.totalSets) + '게임 · 1등 ' + aconNum(C.ranks['1']) + ' · 2등 ' + aconNum(C.ranks['2']) + ' · 3등 ' + aconNum(C.ranks['3']) + ' · 4등 ' + aconNum(C.ranks['4']) + ' · 5등 ' + aconNum(C.ranks['5']) + '</p>' : '') +
         '<p class="acon-lt-note">생성 번호 중 일치 기준 · 개인정보 0</p>';
     } catch (e) { box.innerHTML = '<div class="acon-empty">⚠ 불러오지 못했어요<br><small>' + esc(String((e && e.message) || e).slice(0, 80)) + '</small></div>'; }
   }

@@ -189,7 +189,7 @@
 - **② 차트 캡션·안내문의 '인베스팅닷컴' 혼기 제거** — Ostium 봉이면 부제·캡션이 **`Ostium 실시간 오라클 (CFD) · {주기}`**(예: `Ostium 실시간 오라클 (CFD) · 1분 · 600개 · 20:53:20`)로 통일(시세·캡션·안내문 어디에도 '인베스팅닷컴' 0). 폴백일 때만 `인베스팅 봉 · {주기} · N개 · 현재가 Ostium · HH:MM:SS` + 설명 '시세는 Ostium 실시간 오라클, 차트는 인베스팅 봉이에요'. 상세 한 줄 설명은 `시세·차트 모두 Ostium 기준 · CME 실물 선물과 달라요`(4개국어 · 390px 한 줄), 안내문은 '시세·차트 모두 Ostium 실시간 오라클(현물지수 기반 CFD) 기준…'. `rtyf(US 2000)` 는 Ostium 에 없어 늘 인베스팅 봉이고, 캡션의 출처 중복을 정리해 `인베스팅닷컴 선물추종 (CFD) · 1분 · 500개 · HH:MM:SS · 실시간/지연 N분` 형태로 표기.
 - **③ 상세 제목 잘림·설명 고아줄 교정(390px)** — CFD 상세 제목에서 꼬리 괄호(`(US TECH 100·CFD)` 등 — 바로 아래 부제에 그대로 있음)를 덜어 **`나스닥100 선물추종` · `S&P500 선물추종` · `다우 선물추종` · `러셀2000 선물추종`** 이 잘리지 않고 온전히 읽힌다(`nmTitle`). `.d-desc` 에 `text-wrap:balance` 를 더해 긴 설명이 한 글자('요')만 다음 줄로 떨어지던 고아줄을 없앴다(새 설명은 390px 에서 한 줄).
 - **④ 기업·재무 '자료 없음' 플래시 제거** — 원인은 `ml_stock_brief.js` 가 `/company/{kr|us}/{code}` 응답 전(1차 렌더)에 곧바로 '기업 개요·재무 자료가 없는 종목이에요'를 그리던 것. `app.js` `mountStockBrief` 가 `ctx.companyLoading = true` 로 1차 렌더 → `MLCompanyInfo.fetchCompany` 뒤 `false`. `ml_stock_brief.js` v1.0.1 은 응답 전 **'기업 개요·재무 불러오는 중…' · '실적 요약 불러오는 중…'(스피너 `.mlbr-loading`)** 을 보여 주고 '자료 없음'은 응답이 끝난 뒤에만 표시한다(`#dCompany` 쪽 `ml_company_info.js` 스켈레톤은 기존 그대로).
-- **⑤ 패치노트 v4.12.62(4개국어 중첩 it 배열 · 금지어 '2초'·개통·검수·워커·Cloudflare·대니·오라클 0)** · `i18n-data.js` 새 문구 9종 4개국어.
+- **⑤ 패치노트 v4.12.62(4개국어 중첩 it 배열 · 금지어 '2초'·개통·검수·워커·Cloudflare·대○·오라클 0)** · `i18n-data.js` 새 문구 9종 4개국어.
 - **버전** — 사이트 **v4.12.62**(`index.html` ?v=4.12.62 · `sw.js ml-v4.12.62` · `app.js` VERSION v4.12.62 · `v480 VERSION/ASSET_V/NOTICE_LATEST 4.12.62` · `ml_stock_brief.js` v1.0.1 · `verLine v4.12.62`) · 워커 **v1.10.15 유지**(`worker/index.js`·`ml_rt_client.js`·`ml_xmas.js` 무변경 — 상단 리본 문구 그대로) · 새 JS 파일 없음(CF no-script 라우트 58 그대로).
 - **검증** — 정적 **15/15 PASS** + CF 라우트 58(`tests/verify_v41262.py`) · 라이브 **24/24 PASS**(FAIL 0): SSE `mode sse` · CF **2.0건/분** · JS 예외 0 · 자사 4xx 0 · nqf 1분봉/일봉 = Ostium 봉(`CH.qsrc 'ost'` · 캡션·안내문 '인베스팅닷컴' 0 · 600개/581개) · 현재가 점선↔마지막 봉 종가 간격 **0pt** · 제목 `나스닥100 선물추종`(nmW 146=nmC 146) · 설명 한 줄(고아줄 0) · esf/ymf 도 Ostium 봉·간격 0pt·제목 잘림 0 · rtyf 인베스팅 봉 유지 · 삼성전자 로딩(응답 2.4초 지연 중 '불러오는 중…'·'자료 없음' 0) → 매출액·영업이익·목표주가 로드. 리포트 `v41262-live-report.json`·`v41262-local-report.json`.
 - **알아둘 점** — Ostium OHLC 이력은 2025-02~ 라서 일봉 581개·주봉 98개·월봉 23개·년봉 2개가 최대다(그보다 긴 주기는 봉 수가 적게 보임). Ostium 이 9초 안에 응답하지 않으면 인베스팅 차트로 자동 폴백하며, 그때는 부제·캡션에 `인베스팅 봉` · `현재가 Ostium` 이라고 정직하게 나온다. `rtyf` 캡션의 시각·지연 문구는 이제 `cfdTimeTxt()`(출처 중복 제거)를 쓴다.
@@ -207,7 +207,7 @@
 - **② Block 2 · 루나 포즈 클리핑 교정(`luna_routine.js` v1.0.1 · `work_luna_life/luna_routine.js` 동일)** — **소파 TV** `base 0.266→0.50`(쿠션 상면 0.535 위로 불투명 최하단 0.520 — 쿠션 앞면이 다리·부츠를 가로지르던 것 해소) · `HEAD_Y.tv 1.80→2.03`(이름표·말풍선 앵커) · **침대** `base 0.90→0.94`(베개 상면 기울기 포함 0.878 엄격히 위 — 베개 옆면이 왼쪽 어깨·팔을 가로지르던 것 해소). SPOTS 좌표·다른 포즈·상태머신 로직 변경 0 · QuickJS `work_luna_life/run_tests.py` 27/27 PASS.
 - **③ Block 3 · 미국 지수선물 실시간 Ostium(source ostium · realtime) / US 2000 인베스팅 CFD · VIX 실시간** — `applyInvestingItems` 가 `d.source`/`d.realtime` 을 `q.source`/`q.realtime` 으로 보존하고 `src` 를 `Ostium`|`인베스팅` 으로 구분. `cfdOstium(q)` 로 ① 목록 상태 라벨 `실시간 · Ostium` (US 2000 은 `인베스팅 CFD`) ② 상세 부제·기준 행 `Ostium 실시간 오라클 · CFD 기준 · HH:MM:SS` ③ 안내문·AI 컨텍스트·공유 카드(`실시간 · Ostium CFD`) 분기. `source` 가 없으면(폴백 포함) 자동으로 인베스팅 라벨로 복귀 · `esf/nqf/ymf` desc 에서 '인베스팅닷컴' 문구 제거(rtyf 유지) · i18n 4개국어 추가 · **.VIX** 는 실시간(`q.live`)일 때 `실시간 · CBOE·CNBC` 표기 + 홈 힌트 갱신.
 - **④ Block 4 · 홈 AI 추천칩** — `aiQ4` '한강 물 온도 몇도야?' → **'🌙 오늘 야간선물 어때?'** (4개국어 · `야간\s*선물` → 수급 카드 의도 매칭) · 홈 문구에서 '한강 물 온도' 0.
-- **⑤ 패치노트 v4.12.61(4개국어 중첩 it 배열)** · 금지어('2초'·개통·검수·워커·Cloudflare·대니·오라클) 0 · `data/calendar.json` 정기 갱신분(169건) 동봉.
+- **⑤ 패치노트 v4.12.61(4개국어 중첩 it 배열)** · 금지어('2초'·개통·검수·워커·Cloudflare·대○·오라클) 0 · `data/calendar.json` 정기 갱신분(169건) 동봉.
 - **버전** — 사이트 **v4.12.61**(`index.html` ?v=4.12.61 · `luna_routine.js?v=4.12.61` · `sw.js ml-v4.12.61` · `app.js` VERSION v4.12.61 · `v480 VERSION/ASSET_V/NOTICE_LATEST 4.12.61` · `verLine v4.12.61`) · 워커 **v1.10.15 유지**(`worker/index.js`·`ml_rt_client.js`·`ml_xmas.js` 무변경 — 상단 리본 문구 그대로) · 새 JS 파일 없음(CF no-script 라우트 58 그대로).
 - **검증** — 정적 **15/15 PASS** + CF 라우트 58(`tests/verify_v41261.py`) · 라이브 **14/14 PASS**(FAIL 0): SSE `mode sse` · CF **2.0건/분** · JS 예외 0 · 자사 4xx 0 · 관심·선물·주식 목록 `.mlwm-rowslot` 0 · `.mlwm-pill` 0(틱 5초 뒤에도) · esf/nqf/ymf `실시간 · Ostium`(source ostium · realtime) · rtyf `인베스팅 CFD` · 넘침 0 · esf 상세 `Ostium 실시간 오라클 · CFD 기준` · 삼성전자 상세 '왜 움직였나' 카드 · tv `op 1`/headY 2.03/링 숨김 · bed `op 1`/headY 1.25/링 숨김 · 홈 칩 13개(`🌙 오늘 야간선물 어때?` · '한강 물' 0). 리포트 `v41261-live-report.json`·`v41261-local-report.json`.
 - **알아둘 점** — Ostium 라벨은 실시간 서버가 `inv` 채널에 `source:'ostium'` 을 던질 때만 켜지고, 폴백(CF 인베스팅)이면 자동으로 '인베스팅 CFD' 로 돌아간다. `ml_why_moved.js` 의 `decorate()` 는 호환용 no-op 으로 남겼다(목록 pill 되돌리려면 이 함수와 `mlWhyAfterList` 만 되돌리면 됨).
@@ -422,7 +422,7 @@
 - **① 📰 리포트 8종+긴급 공유문구 전면 개선** (`work_report_fix/apply_patch.mjs --write --with-client` · 워커 `v1.10.10` `site 4.12.53`)
   - 워커: `rptSanitizeAi`(문장 정제·이중 괄호 평탄화) · `rptDirectionAudit`(방향·자기모순 감사) · `rptServeReport`(모든 서빙 경로 정제본) · `rptSystemPrompt`/`rptShareText` 교체 · `rptAiGenerate` 숫자/방향 게이트 · `rptBuild` 저장 직전 정제.
   - 클라: `v483_report.js shareTextOf()` — 서버 `shareText` 우선(구 재조합은 폴백).
-  - 2026-12-23 `usclose` · 2026-12-24 `pre` `refresh=1` 재생성: `shareText` 1,396자(usclose·AI mistral 통과) · 1,428자(pre·결정형) · `…` 0 · 이중 괄호 0 · 파편 불릿 0 · `▸ 시간외 시장` 반복 0 · 방향 오류 0 · 검색 문구 포함 · `대니` 0.
+  - 2026-12-23 `usclose` · 2026-12-24 `pre` `refresh=1` 재생성: `shareText` 1,396자(usclose·AI mistral 통과) · 1,428자(pre·결정형) · `…` 0 · 이중 괄호 0 · 파편 불릿 0 · `▸ 시간외 시장` 반복 0 · 방향 오류 0 · 검색 문구 포함 · `대○` 0.
   - **장전 3건 즉시 수정**: ① DRAMeXchange 현물가 `rptDramChgStr` — `DDR5 16Gb`·`DDR5 UDIMM` 모두 `$49.500 (-1.330, -2.62%) (12.23)`처럼 방향·폭·%·날짜 필수(0이면 `보합`, 누락은 `등락 미제공`) ② 장전 `코스닥 0.00%` — 15:40 `close` 리포트가 KV `rpt_idx_close_v1`에 저장한 확정 종가로 우선 보정 + `/api/index/{code}/price` 직전 거래일 행을 순차·재시도(서브리퀘스트 한도로 KOSDAQ만 실패하던 문제 차단) → `코스닥 740.53 (-0.50%)` ③ `rptDeterministic` 시간외 문장 — 실제 부호가 반대인 종목만 이름 언급(예: `AMD이(가)`), 모두 같은 방향이면 `시간외에서도 정규장과 같은 방향이 이어졌습니다.`
 - **② OTHER_SHARE_AUDIT 빠른 저위험 개선**
   - 이중 괄호 정리: 시세 스냅샷 `🌏 미국 지수 선물추종 (CFD·인베스팅닷컴)`(📈 헤딩 중복 해소) · 해외가 `shareTitle` 4개 언어 단일 괄호.
@@ -436,7 +436,7 @@
   - **카톡 복사 2줄 `└` 구조**: 헤더 2줄(`🔮 오늘의 투자 띠별 운세` / `2026.12.24 (목) · 임신일(壬申) · ★ 4.1`) · 띠마다 `🥇 🐵 원숭이띠 · 98점` + `└ 문장`(▫️ 제거) · `👶 오늘 1위 한마디 (1992년생 원숭이띠)` / `└` · `⚠️ 오늘의 주의` / `└` · `※ 재미용 · 투자 판단은 본인 몫` / `👉 marketlive.kr/fortune/`.
   - **로또 고정수 연동**: 상세 시트 `🍀 행운 숫자로 로또 뽑기` → `ml:fortune-lotto` → `MLLottoGame.setOptions({ fixed: [n1,n2] })` + 운세 닫고 로또 모달(`🎯 고정 2 · 제외 0`).
   - LIFO: `fortune-detail`(상세 시트) → `fortune`(모달) · 딥링크 `?nav=fortune` / `#fortune`.
-  - **SEO 랜딩 `/fortune/` 신규**: 다크골드 템플릿 · 한글 3,003자 · `WebApplication`+`FAQPage` JSON-LD · CTA `/?nav=fortune` · 내부 링크 5 · `대니` 0 · `sitemap.xml` 13 URL · `sw.js LANDING_RE`+SHELL · IndexNow 제출.
+  - **SEO 랜딩 `/fortune/` 신규**: 다크골드 템플릿 · 한글 3,003자 · `WebApplication`+`FAQPage` JSON-LD · CTA `/?nav=fortune` · 내부 링크 5 · `대○` 0 · `sitemap.xml` 13 URL · `sw.js LANDING_RE`+SHELL · IndexNow 제출.
 - **⑤ 소라 QA 알짜 2건** — P2-1 하단 버전 표기 `verLine v4.5.4` → `v4.12.53` · P2-2 `/paper-trade/` 랜딩에 `[교차 | 격리]` 2모드(기본값 교차 · 교차 풀 · 10×→20× · 강제청산) 본문·용어·FAQ·JSON-LD 반영(격리 단독 서술 교체).
 - **버전**: `app.js v4.12.53` · `v480_widgets 4.12.53` · `v483_report 4.12.53` · `ml_stress_game 1.0.0` · `ml_fortune 1.0.0` · **워커 v1.10.10 (`site 4.12.53`)** · `sw.js ml-v4.12.53` · `?v=4.12.53`(index·en/ja/zh·SEO 7장·manifest).
 - **검증** (`tests/verify_v41253.py`): 로컬 **39/39 PASS** · 라이브 **18/18 PASS** · 리포트 `v41253-local-report.json` · `v41253-live-report.json` · `/fortune/` 390px 가로 넘침 0.
@@ -589,7 +589,7 @@
   3. **차트 툴바 2줄 → 1줄**: 타임프레임 바(1분~4시간 · LIVE · 네이버 배지) + **`[📐 지표·도구(N)]`** 접기 토글(기본 접힘 · 활성 지표 수 배지 · `aria-expanded`). 펼치면 `MA · 볼린저 · 거래량 · RSI · MACD | 추세 · 수평 · ↶ · 🗑` 스르륵(0.45s).
   4. 주문 박스: **시장가 = 1줄** `[시장가|지정가] + [25%][50%][75%][전액]`, **지정가 = 2줄**(아래줄 `[지정가][−][가격][+]` 30px 슬림 스테퍼 · `지정가` 라벨 탭 = 현재가 복원) · 중복 안내 문구 제거.
   5. **🏆 랭킹**: TOP 1~3 **포디움 확대**(카드 132/162px · 메달 30/44px · 1위 수익률 26px) · 참가자 0~2명이어도 **빈 자리표시자(`1위 대기` · `👑 도전하기`)**로 꽉 채움(가짜 봇 0 · D1 실데이터만) · 리스트는 **4~10위 TOP 10만**(`11위~` 미노출 · 10위 밖은 `내 순위 · TOP 10 밖`) · 참가자 ≤3명이면 리스트 대신 `👑 지금 바로 이번 주 첫 TOP 3에 도전해 보세요!`.
-  6. `v4.12.48b` 완료분(🏆 랭킹 · 차트 최대 줌아웃 · LIVE 배지 위치 · 슬림 `장 마감` 칩 · `by 대니` 제거 · `🔍 종목 검색` · 기본 종목 칩 바 제거) 100% 보존.
+  6. `v4.12.48b` 완료분(🏆 랭킹 · 차트 최대 줌아웃 · LIVE 배지 위치 · 슬림 `장 마감` 칩 · `by 대○` 제거 · `🔍 종목 검색` · 기본 종목 칩 바 제거) 100% 보존.
 
 - **④ [추가] 차트 십자가 바깥 터치 해제** (`app.js` · `ml_paper_trade.js`)
   - `pointerdown` 캡처(document) — 차트 래퍼(`#chartWrap` · `.mlp-cvwrap`) **바깥**을 누르면 십자가·툴팁 즉시 OFF + 다시 그리기. **`preventDefault()` 호출 0** — 누른 버튼·탭·지표는 원래 동작 그대로(RSI 토글·시장가 전환·지정가 전환 모두 라이브 확인).
@@ -605,7 +605,7 @@
 ## v4.12.48 🏆 주간 모의투자 랭킹 (무료 D1) · 회귀 안정화 · 공유 카드 'by 닉네임' 제거→중앙 marketlive.kr · [v4.12.48b] 모의투자 재연결 슬림화 · 차트 최대 축소 확장 (2026-12-23 · 워커 v1.10.6 · sw ml-v4.12.48b)
 
 ![v4.12.48 라이브 — 🏆 주간 모의투자 랭킹 탭(390px 모바일 · 2x): 4탭(주식|코인|내 계좌|🏆 랭킹) · 2026년 12월 4주차 · 참가자 3명 · 내 수익률/순위/닉네임(익명개미5444) · 랭킹 갱신 · TOP 3 금🥇은🥈동🥉 포디움 · 하단 안내](screenshots/v41248-live-paper-ranking.png)
-![v4.12.48 라이브 — TCG 명언 카드(닉네임 '대니'로 생성해도 'by 닉네임' 0): 푸터 중앙 marketlive.kr + 그 아래 검색 한 줄](screenshots/v41248-live-tcg-footer.png)
+![v4.12.48 라이브 — TCG 명언 카드(닉네임 '대○'로 생성해도 'by 닉네임' 0): 푸터 중앙 marketlive.kr + 그 아래 검색 한 줄](screenshots/v41248-live-tcg-footer.png)
 ![v4.12.48b 라이브 — 통합 모의투자 삼성전자 1분봉: 기본 종목 칩 바 제거 · LIVE · 네이버 배지가 타임프레임 바 위 우측으로(가림 0) · 차트 중앙 오버레이 0](screenshots/v41248-live-paper-stock-chart.png)
 ![v4.12.48b 라이브 — 2회 연속 실패 시뮬레이션: 중앙 오버레이 없이 1줄 상태 칩 '장 마감 · 마지막 체결 기준'(calm) · 캔들 유지 · 타임프레임 가림 0](screenshots/v41248-live-paper-stale-chip.png)
 ![v4.12.48b 라이브 — 모의투자 차트 최대 축소: 로드된 420봉 전체를 한 화면에(1px 얇은 봉) + 십자가 툴팁](screenshots/v41248-live-paper-zoomout.png)
@@ -626,7 +626,7 @@
 - **③ 공유 카드 'by 닉네임' 크레딧 제거 + 중앙 marketlive.kr · 운영자 개인 닉네임 노출 정리** (사용자 추가 지시)
   - `ml_quote_game.js` TCG 명언 카드 푸터: 가운데 `by 닉네임` 삭제 → **그 자리 중앙에 `marketlive.kr`**(등급별 금·은·동 그라데이션 · `x=540 align center`) · 아래 `🔍 구글·다음에서 "마켓라이브" 검색` 정중앙 유지 · 공유 문구 `— marketlive.kr` · 오른쪽에 있던 주소 제거(중복 0).
   - `ml_lotto_game.js` 로또 카드: 헤더 오른쪽 `by 닉네임` 삭제(주소는 기존 푸터 중앙 `marketlive.kr` + 검색 한 줄로 통일) · 공유 문구 `· by` 삭제.
-  - 운영자 닉네임 노출: 공개 HTML·JS·manifest·sitemap·SEO 6장 전수 grep → `대니`/`Danny`/`MADE BY` **0건** (워커 AI 프롬프트의 `'대니'` 페르소나도 중립 `마켓라이브 AI 증시 비서`로 교체 · `dannyyoon7.github.io`는 구 도메인 301 화이트리스트 `ALLOWED_ORIGINS`에만 남음). 사용자 익명 닉네임 기능(`ml_nickname.js`)·보유 성적표 제목(`익명개미XXXX의 모의투자 성적표`)은 유지.
+  - 운영자 닉네임 노출: 공개 HTML·JS·manifest·sitemap·SEO 6장 전수 grep → `대○`/`D○○`/`MADE BY` **0건** (워커 AI 프롬프트의 `'대○'` 페르소나도 중립 `마켓라이브 AI 증시 비서`로 교체 · `dannyyoon7.github.io`는 구 도메인 301 화이트리스트 `ALLOWED_ORIGINS`에만 남음). 사용자 익명 닉네임 기능(`ml_nickname.js`)·보유 성적표 제목(`익명개미XXXX의 모의투자 성적표`)은 유지.
 - **④ [v4.12.48b] 실폰 제보 긴급 수정 + UI 정리 + 차트 최대 축소** (18:19 KST 캡처 제보 → 같은 날 반영)
   - **재연결 표시 슬림화**: 차트 한가운데를 가리던 `📡 시세 재연결 중…` 큰 오버레이 **폐지** → 차트 위 상태 줄 왼쪽 **1줄 상태 칩**(`.mlp-stchip`, 높이 16px)만 표시. 정규장 마감 시간대(평일 08:00 이전·15:45 이후·주말)엔 `장 마감 · 마지막 체결 기준`(calm)으로 명확히 표기.
   - **고착 방지**: 국장 1분봉은 **'오늘만' 먼저 요청**(응답 절반 → 타임아웃 예방) 후 실패/빈 응답이면 **이틀 범위 폴백**(`fetchOnce(back)` → `fetchOnce(fb)`). 일시 실패 1회는 조용히 2.5초 뒤 재시도, **2회 연속 실패부터 stale 표시** · 재시도 백오프 **2.5→5→10→15초** · 복구되면 자동 해제.
@@ -638,7 +638,7 @@
   - 라이브 D1 실사용: `POST` 테스트 행 저장 → `GET` 노출·내 순위 확인 → 같은 uid 재제출 **60초 쿨다운** → clamp(99999→1000 · 총자산→11억 · trades→100000) → 닉네임 거부(`관리자`·`시1발`·`ㄱ`) → **테스트 row 전부 삭제(참가자 0명 원복)**.
   - 라이브 UI: 랭킹 탭 실등록(D1 저장 → 포디움 3 · `2위 / 3명` → 스크린샷 `v41248-live-paper-ranking.png` 780×1688) → 쿨다운 토스트 → `닉네임 변경` → 설정 탭 이동.
   - 회귀: 홈 4층 순서(+24H 자동 승격) · 점프 칩 12개 · 🌊 한강 미니 칩·상세 팝업 · 초성 검색 `ㅅㅅㅈㅈ`→삼성전자 · 공매도 더보기 📷 캡처 1080×1565 · 로또 모달 · SEO 6장 200/canonical — 전부 정상.
-  - 공유 카드: `fillText` 후킹으로 닉네임을 `대니`로 두고 생성해도 **`by` 글자 0 · `대니` 0** · TCG `marketlive.kr` `x=540·center` + 검색 한 줄 `y=1318·center` 확인(로컬·라이브) · 스크린샷 `v41248-live-tcg-footer.png`(2160×2800).
+  - 공유 카드: `fillText` 후킹으로 닉네임을 `대○`로 두고 생성해도 **`by` 글자 0 · `대○` 0** · TCG `marketlive.kr` `x=540·center` + 검색 한 줄 `y=1318·center` 확인(로컬·라이브) · 스크린샷 `v41248-live-tcg-footer.png`(2160×2800).
   - 실폰 버그: 라이브 삼성전자 1분봉 420봉 정상 · **중앙 오버레이 0** · 타임프레임 가림 0px² · 실패 시뮬레이션(200 빈 배열) → 1회 조용히 → 2회 연속 상태 칩 `장 마감 · 마지막 체결 기준` → 복구 `LIVE · 네이버`. 최대 축소: 모의투자 420봉 한 화면(`bw 0.7px`), 상세 일봉 177봉 한 화면(`barStep 1.59px`), 1px 얇은 봉 색상 컬럼 ≥ plotW×0.9.
 - **⑥ 버전** — `?v=4.12.48`(변경된 `app.js`·`ml_paper_trade.js`는 `?v=4.12.48b`) · `sw.js ml-v4.12.48b`(LANDING_RE 6장 예외·랜딩 사전 캐시 유지) · `ml_paper_trade.js 1.5.1` · `app.js VERSION v4.12.48` · `v480_widgets/v483_report 4.12.48` · **워커 v1.10.6** · 커밋 `9a7156f`(기능) + `fbdd2a2`(48b) + 이 문서 커밋.
 - **솔직한 한계**: ① 랭킹은 브라우저 익명 uid 기준이라 기기·브라우저를 바꿔도 자동으로 이어지지 않고(닉네임은 전역 `MLNick` 공유), 서버 조작 방지도 clamp·쿨다운·닉네임 검증 수준이지 계좌 증명은 아니다. ② 주 경계는 KST 월요일 00:00이며 이전 주 데이터는 D1에 남지만 화면은 이번 주만 본다(지난주 조회 UI 없음). ③ 18:19 고착의 근본 원인은 그 시각 네이버 분봉 응답 지연/실패로 추정되며(재현 시 현재는 정상), 이번 수정은 **응답 축소·폴백·조용한 백오프·슬림 표시**로 고착과 가림을 막는 방식이다. ④ 해외 지수 분봉(`/kr/overseas-candles`)이 간헐적으로 502를 내는 것은 기존 업스트림 이슈로 이번 범위 밖.
@@ -1604,7 +1604,7 @@
   한계: 터치 전 첫 뒤로가기는 웹 보안 정책(활성화 없는 항목 = skippable)상 막을 수 없다 — 화면을 한 번 만지면 그 순간부터 가드가 산다.
 - **📢 공지사항 간소화** — 28개 버전(2026.12.16 v4.0~ → 2026.12.21 v4.12.1) × 4개국어. 버전마다 제목 + 2~4줄, 쉬운 말만. 한국어 기준 버전당 평균 479자 → 147자. 개발 용어(PASS · forceContextLoss · WebGL · CORS · RLS · heading 등) 0.
 - **❓ 설정 공지사항 옆 물음표 정렬** — `.notice-hd .card-h{ margin-bottom:10px }` 가 flex 중앙정렬을 5px 위로 밀던 문제. 여백을 `.notice-hd` 로 옮기고 `.card-h{ margin-bottom:0 }` · `?` 16px. 글자 중심 vs 버튼 중심 Y 차이 0.2px.
-- **🤖 AI 비서 `askIntent`** — `market` 정규식에 `내일|모레|이번\s*주|전망|어떨까|어때` 추가 → '내일 장 어때?' 도 시장 전체 팩트(선물·환율·수급·BTC·VIX)를 붙여 대니에게. 검수용 `__ML_SPACES.askIntent` 노출.
+- **🤖 AI 비서 `askIntent`** — `market` 정규식에 `내일|모레|이번\s*주|전망|어떨까|어때` 추가 → '내일 장 어때?' 도 시장 전체 팩트(선물·환율·수급·BTC·VIX)를 붙여 대○에게. 검수용 `__ML_SPACES.askIntent` 노출.
 - **검수** (`tests/verify_v4121.py`, 390×844): 로컬 **PASS 35 · FAIL 0** · 라이브 **PASS 41 · FAIL 0**.
 
 ## v4.12.0 🌍 전 7맵 GTA 팔로우캠 통일 · 🔍 핀치줌·항공뷰(최대 81°) · 🗺️ 6개 맵 2× 확장 · 🪙 길바닥 동전 결과 토스트 겹침 제거 (2026-12-20, `2b1ac2c`)
@@ -1840,7 +1840,7 @@
   - **일반 유저 로그인 없음 유지** — 바텀시트에서 유형(`🐞 오류 신고` / `💡 기능 제안` / `❓ 기타 문의`) · 메시지(필수, 500자 카운터) · 회신 연락처/닉네임(선택) → `POST https://fvcoprscemoithxmksoo.supabase.co/rest/v1/feedback`(publishable key · `Prefer: return=minimal`). 기본 욕설 필터(`***`) · 모든 출력 `esc()` 이스케이프.
   - **실패해도 안 깨짐**: 테이블 미생성(404)·네트워크 오류 시 `"전송이 지연됐어요. 아래 메일 복사 버튼으로 바로 보내 주실 수 있어요!"` + `📋 marketlive.kr@gmail.com 복사` · `📧 메일로 보내기` 폴백. 정상(201)이면 `메시지를 보냈어요!` 완료 화면.
   - **`#admin` 해시(또는 설정 맨 아래 아주 작은 `관리자` 링크)**: 메뉴에 노출되지 않는 관리자 인박스. **하드코딩 비밀번호 0건** — Supabase Auth `POST /auth/v1/token?grant_type=password` 로 로그인해 받은 세션 `access_token` 으로만 `feedback` `SELECT` · 상태 변경(`새 글 → 확인 → 완료`) · 삭제(2번 클릭 확인). 세션은 `sessionStorage` 에만.
-  - **SQL 마이그레이션**: `docs/supabase-feedback-rls.sql` — `public.feedback` 테이블 + RLS(`anon` = `INSERT`만 · `SELECT/UPDATE/DELETE` = `auth.jwt() ->> 'email' IN ('marketlive.kr@gmail.com','kangseok1009@gmail.com')` 관리자만) + 권한/시퀀스 grant. 비밀값 없음. (대시보드 SQL Editor 에서 실행, 관리자 계정은 Authentication → Users 에서 생성.)
+  - **SQL 마이그레이션**: `docs/supabase-feedback-rls.sql` — `public.feedback` 테이블 + RLS(`anon` = `INSERT`만 · `SELECT/UPDATE/DELETE` = `auth.jwt() ->> 'email' IN ('marketlive.kr@gmail.com','k****@gmail.com')` 관리자만) + 권한/시퀀스 grant. 비밀값 없음. (대시보드 SQL Editor 에서 실행, 관리자 계정은 Authentication → Users 에서 생성.)
 - **④ 🧭 📍 장소 줄 390px 정렬 수정**
   - `📍 장소` 줄에서 `⚙️ 설정·꾸미기` 를 별도 줄(오른쪽 정렬)로 분리하고 장소 탭 5개를 한 줄 5등분해, 390px에서도 **`예배당 · 법당 · 트레이딩룸 · 화성 · 한강`** 이 잘림 0으로 모두 보인다.
 - **➕ 구글 서치콘솔 소유권 확인 메타태그 추가**: `index.html` `<head>` 의 기존 `google-site-verification` 바로 아래에 `x2qVDKSuSo72_PQH5TFE1jvaGJhVG52ssd29Gg6q4q0` 태그를 추가(기존 태그 유지).
@@ -2426,7 +2426,7 @@
 - `index.html` `<head>` — `description` SEO 문구 교체, `keywords`, JSON-LD(`WebSite`+`WebApplication`, name `마켓라이브`, alternateName `MarketLive`), `google-site-verification`
 - `i18n-data.js` 한국어 `desc`를 같은 SEO 문구로 정렬 — 런타임에 `meta[name=description]`을 되돌리지 않게
 - 버전 범프: `app.js` `v4.8.15` · `index.html` `?v=4.8.15`(10곳) · `sw.js` `ml-v4.8.15`
-- 구글 서치콘솔: URL 접두어 속성 `https://chartlive.github.io/`(계정 unframe77@gmail.com) HTML 태그 소유 확인 → `sitemap.xml` 제출 → `https://chartlive.github.io/` 색인 생성 요청
+- 구글 서치콘솔: URL 접두어 속성 `https://chartlive.github.io/`(계정 u****77@gmail.com) HTML 태그 소유 확인 → `sitemap.xml` 제출 → `https://chartlive.github.io/` 색인 생성 요청
   - 사이트맵 상태는 "가져올 수 없음" — `*.github.io`에서 GSC 사이트맵 가져오기가 실패하는 알려진 사례가 있음(URL 검사 라이브 테스트로는 200·색인 가능 확인). robots.txt `Sitemap:` 줄로도 알리고 루트 URL 색인 생성 요청으로 색인을 유도.
 - 네이버 서치어드바이저: 이 원격 브라우저에서 네이버 로그인이 차단됨("이 환경에서는 로그인할 수 없어요" — 비밀번호·QR 로그인 모두) → 사이트 등록·소유 확인(HTML 태그)·사이트맵 제출은 네이버 로그인이 되는 기기에서 진행 필요.
 - 검증: 라이브 `https://chartlive.github.io/` — `robots.txt` 200 · `sitemap.xml` 200, `keywords`·`google-site-verification`·JSON-LD 존재, `?v=4.8.15`, `sw.js` `ml-v4.8.15`, `app.js` `VERSION v4.8.15`.
