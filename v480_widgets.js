@@ -82,7 +82,7 @@ window.__ML_SVG = function (name, cls, size) {
 (function () {
   'use strict';
 
-  const VERSION = '4.12.85b';   /* v4.12.78 · 예배당 의자 방향 반전 · 화성 3D 비율(resize fitCam) · 상태바 A안(알약 1개) */   /* v4.12.75 · 공매도 30거래일 줄그래프 + 누적 공매도 거래 · 매출·영업이익 2중 막대 · 재무 건강검진 4칸 */   /* v4.12.69 · 고정 산타 루나 영상 누끼 · 휴장일 랭킹 라벨 */   /* v4.12.67 · 360° 정장 루나 즉시 · ?codes= 데이터 절감 · P1/P2/EN 마감 */   /* v4.12.65 · 🔄 트레이딩룸 정장 루나 16방향 360° 턴테이블 아틀라스(4×4·22.5°·로더 0·번들 0) + 홈 지수 카드 정리(원/달러 기준 박스 제거 · 지연 배지 ≥10분) + 시가총액 조 콤마 */   /* v4.12.62 · 미국 지수선물 차트까지 Ostium 봉으로 통일 · 인베스팅 혼기 제거 · 상세 제목 잘림·설명 고아줄 교정 · 기업·재무 '불러오는 중' 표시 */
+  const VERSION = '4.12.86e';   /* v4.12.78 · 예배당 의자 방향 반전 · 화성 3D 비율(resize fitCam) · 상태바 A안(알약 1개) */   /* v4.12.75 · 공매도 30거래일 줄그래프 + 누적 공매도 거래 · 매출·영업이익 2중 막대 · 재무 건강검진 4칸 */   /* v4.12.69 · 고정 산타 루나 영상 누끼 · 휴장일 랭킹 라벨 */   /* v4.12.67 · 360° 정장 루나 즉시 · ?codes= 데이터 절감 · P1/P2/EN 마감 */   /* v4.12.65 · 🔄 트레이딩룸 정장 루나 16방향 360° 턴테이블 아틀라스(4×4·22.5°·로더 0·번들 0) + 홈 지수 카드 정리(원/달러 기준 박스 제거 · 지연 배지 ≥10분) + 시가총액 조 콤마 */   /* v4.12.62 · 미국 지수선물 차트까지 Ostium 봉으로 통일 · 인베스팅 혼기 제거 · 상세 제목 잘림·설명 고아줄 교정 · 기업·재무 '불러오는 중' 표시 */
   /* v4.12.42b · 에셋(루나·레오 영상/포스터 등) URL 캐시버스팅 — 키잉 수정본을 Cloudflare 4시간 캐시 밖으로 */
   const ASSET_V = '4.12.85b';
   const ICO = (n, c, s) => window.__ML_SVG(n, c, s);
@@ -31456,10 +31456,24 @@ window.__ML_SVG = function (name, cls, size) {
     }
     function pickAny(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
     function rnd(max) { return Math.floor(Math.random() * (max + 1)); }
-    rows.addEventListener('click', function (e) {
+    /* v4.12.86e · 🎲 랜덤 코디 버튼은 #w480AvcTop 안에 있어 #w480AvcRows 리스너에 닿지 못하던 버그 수정 — 클릭 위임을 모달 루트(#w480Avc)로 */
+    const root = m.el.querySelector('#w480Avc') || rows;
+    root.addEventListener('click', function (e) {
       const b = e.target && e.target.closest ? e.target.closest('button') : null;
       if (!b) return;
-      if (b.hasAttribute('data-avc-rand')) { avSetStyle({ outfit: rnd(5), hair: rnd(5), acc: rnd(4), pet: pickAny(['none', 'bull', 'bear', 'shiba', 'robot']) }); try { spClack(0.06); } catch (_) {} build(); paintPrev(); return; }
+      if (b.hasAttribute('data-avc-rand')) {
+        /* v4.12.86e · 직전과 완전히 같은 조합은 다시 뽑는다(최대 12회 시도) */
+        const cur = avLoadStyle();
+        const curKey = cur.outfit + '|' + cur.hair + '|' + cur.acc + '|' + cur.pet;
+        let nx = null;
+        for (let k = 0; k < 12; k++) {
+          nx = { outfit: rnd(5), hair: rnd(5), acc: rnd(4), pet: pickAny(['none', 'bull', 'bear', 'shiba', 'robot']) };
+          if ((nx.outfit + '|' + nx.hair + '|' + nx.acc + '|' + nx.pet) !== curKey) break;
+        }
+        avSetStyle(nx);
+        try { spClack(0.06); } catch (_) {}
+        build(); paintPrev(); return;
+      }
       if (b.hasAttribute('data-avc-of')) avSetStyle({ outfit: Number(b.getAttribute('data-avc-of')) });
       else if (b.hasAttribute('data-avc-hair')) avSetStyle({ hair: Number(b.getAttribute('data-avc-hair')) });
       else if (b.hasAttribute('data-avc-acc')) { const i = Number(b.getAttribute('data-avc-acc')); if (i === 5 && !streakUnlocked('shades').on) { toast(T('ciLocked3Toast'), 1800); return; } avSetStyle({ acc: i }); }
