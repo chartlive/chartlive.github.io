@@ -27794,8 +27794,10 @@ window.__ML_SVG = function (name, cls, size) {
     HT.cur = item;
     htPos(host);
     const ttl0 = item.title || T('alTitle');
+    /* v4.12.88 · P2 표기 통일 — 왼쪽 아이콘(.ht-ic)이 이미 ⚡ 라서 제목 앞 ⚡ 를 또 붙이지 않는다(⚡ 중복 0) */
+    const hotT0 = T('alHot');
     host.querySelector('.ht-t').textContent = item.kind === 'hot'
-      ? (ttl0 === T('alHot') || ttl0 === '⚡ ' + T('alHot') ? '⚡ ' + T('alHot') : '⚡ ' + T('alHot') + ' · ' + ttl0)
+      ? (ttl0 === hotT0 || ttl0 === '⚡ ' + hotT0 ? hotT0 : hotT0 + ' · ' + String(ttl0).replace(/^⚡\s*/, ''))
       : '🔔 ' + ttl0;
     host.querySelector('.ht-b').textContent = item.body || '';
     host.classList.toggle('hot', item.kind === 'hot');

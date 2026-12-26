@@ -7363,7 +7363,7 @@ async function rptCollect(env, type, ymd) {
   ]);
 
   const usDefs = [
-    ['.DJI', '다우', 2, 'index'], ['.SPX', 'S&P500', 2, 'index'], ['.IXIC', '나스닥', 2, 'index'], ['.NDX', '나스닥100', 2, 'index'],
+    ['.DJI', '다우', 2, 'index'], ['.SPX', 'S&P500', 2, 'index'], ['.IXIC', '나스닥 종합', 2, 'index'], ['.NDX', '나스닥100', 2, 'index'],   /* v4.12.88 · 지수명 통일(앱 표기 '나스닥 종합') */
     ['.SOX', '필라델피아 반도체', 2, 'index'], ['.VIX', 'VIX', 2, 'index'], ['.N225', '닛케이225', 2, 'index'],
     ['NVDA', '엔비디아', 2, 'stock'], ['MU', '마이크론', 2, 'stock'], ['AAPL', '애플', 2, 'stock'],
     ['MSFT', '마이크로소프트', 2, 'stock'], ['TSLA', '테슬라', 2, 'stock'], ['TSM', 'TSMC', 2, 'stock'], ['AVGO', '브로드컴', 2, 'stock'],
@@ -7817,7 +7817,7 @@ function rptMetrics(f) {
   /* 미국 지수 */
   addIdx('dji', '다우', usMap['.DJI']);
   addIdx('spx', 'S&P500', usMap['.SPX']);
-  addIdx('ixic', '나스닥', usMap['.IXIC']);
+  addIdx('ixic', '나스닥 종합', usMap['.IXIC']);   /* v4.12.88 · 지수명 통일 */
   addIdx('ndx', '나스닥100', usMap['.NDX']);
   addIdx('sox', '필라델피아 반도체', usMap['.SOX']);
   addIdx('vix', 'VIX', usMap['.VIX'], { sub: '공포지수' });
@@ -9111,7 +9111,7 @@ function rptShareText(rep) {
       block('📌 국내 증시', krTop);
     }
     block(usType ? '📌 4대 지수 · 공포지수' : '📌 간밤 미 증시 · 공포지수', [
-      idxRow('.IXIC', 'ixic', '나스닥'), idxRow('.SPX', 'spx', 'S&P500'), idxRow('.DJI', 'dji', '다우'),
+      idxRow('.IXIC', 'ixic', '나스닥 종합'), idxRow('.SPX', 'spx', 'S&P500'), idxRow('.DJI', 'dji', '다우'),
       idxRow('.NDX', 'ndx', '나스닥100'), idxRow('.SOX', 'sox', '필라델피아 반도체'), idxRow('.VIX', 'vix', 'VIX'),
     ]);
     const cfdTime = (futBy['NQ=F'] && futBy['NQ=F'].tLabel) || (f.usFut && f.usFut[0] && f.usFut[0].tLabel) || (mm.nqf && mm.nqf.tLabel) || '';
@@ -9319,7 +9319,7 @@ let RPT_LIVE_MEM = null;
 async function rptLiveSnapshot(env) {
   if (RPT_LIVE_MEM && Date.now() - RPT_LIVE_MEM.t < 20000) return RPT_LIVE_MEM.d;
   const defs = [
-    ['.DJI', '다우'], ['.SPX', 'S&P500'], ['.IXIC', '나스닥'], ['.NDX', '나스닥100'], ['.SOX', '필라델피아 반도체'], ['.VIX', 'VIX'],
+    ['.DJI', '다우'], ['.SPX', 'S&P500'], ['.IXIC', '나스닥 종합'], ['.NDX', '나스닥100'], ['.SOX', '필라델피아 반도체'], ['.VIX', 'VIX'],
     ['NVDA', '엔비디아'], ['MU', '마이크론'], ['TSLA', '테슬라'], ['AAPL', '애플'], ['MSFT', '마이크로소프트'],
     ['AMZN', '아마존'], ['META', '메타'], ['GOOGL', '알파벳'], ['AMD', 'AMD'], ['TSM', 'TSMC'],
   ];
