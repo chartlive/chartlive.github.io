@@ -29992,7 +29992,7 @@ function init() {
 
   /* v4.12.35 · P1 — 소개 푸터는 setNav 로 화면을 정한 뒤에 보인다. 첫 페인트에 푸터(소개 카드)만 먼저 떴다가
      홈으로 통째 교체되며 CLS 1.03(PC)·0.96(모바일) 이 나던 문제 제거(index.html 도 hidden). */
-  { const sf = $('#siteFoot'); if (sf) sf.hidden = false; }
+  { const sf = $('#siteFoot'); if (sf) sf.hidden = false; const si = $('#siteIntro'); if (si) si.hidden = false; }   /* v4.12.90 · 소개 섹션도 siteFoot 과 함께 표시(첫 페인트 CLS 0) */
   /* v4.12.35 · 부팅 스켈레톤 숨김 — setNav 로 홈(또는 복원한 탭)을 그린 순간부터 실제 화면만 보인다 */
   { const bs = $('#bootSkel'); if (bs) bs.hidden = true; }
   /* v4.12.86 · 닉네임 편집은 ☰ 드로어 맨 위 프로필 카드로 이사 — 설정 탭 중복 섹션 제거 (전역 MLNick.get() 100% 유지) */
