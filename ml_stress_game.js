@@ -2398,6 +2398,8 @@
     '.mls-hero-stats .mls-lvbar{display:block;height:3px;border-radius:2px;background:rgba(255,255,255,.1);margin:3px 4px 0;overflow:hidden;}',
     '.mls-hero-stats .mls-lvbar em{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,#EAC468,#FFE7B0);transition:width .35s ease;}',
     '.mls-funline{margin:5px 0 0;text-align:center;font-size:8.5px;font-weight:650;color:#6f7d93;letter-spacing:-.1px;position:relative;z-index:1;}',
+    /* v4.12.86b · 칭호 배지 — 긴 제목(👑 Lv.6 분노조절 만렙)이 잘리지 않게 2줄 허용 */
+    '.mls-hero-stats .mls-st-lv b.mls-small{font-size:10.5px!important;white-space:normal!important;line-height:1.18;min-height:25px;overflow:visible;text-overflow:clip;display:flex;align-items:center;justify-content:center;text-align:center;}',
     '.mls-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}',
     '.mls-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-height:98px;padding:8px 10px 8px 12px;border-radius:14px;background:linear-gradient(165deg,rgba(255,255,255,.08),rgba(255,255,255,.022));border:1px solid rgba(255,255,255,.1);overflow:hidden;transition:transform .1s ease,border-color .15s ease;color:#f4ecd8;}',
     '.mls-card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--acc,#EAC468);opacity:.9;pointer-events:none;}',
