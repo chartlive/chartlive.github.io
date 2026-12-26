@@ -9636,6 +9636,176 @@ async function visitSummary(env) {
 }
 
 /* ═══════════════════════════════════════════════════════════════
+   v1.10.21 · site 4.12.79 · 👥 방문자 집계 D1 실시간 저장 (2026-12-26 사용자 확정)
+   ─ 배경: 기존 visit_v2 KV 번들은 VISIT_FLUSH_GAP(45분) 인메모리 버퍼에 모았다가 저장 →
+     워커 재배포·isolate 교체·다른 PoP 접속 시 버퍼 방문자가 증발하고 #admin 합산과 어긋났다.
+   ─ 해결: 이미 연결된 D1(env.DB · 무료 쓰기 100,000건/일)에 요청 즉시 저장, GET /visit 은 D1 직접 조회.
+   ─ 테이블
+     visit_daily(ymd TEXT PK, uv INTEGER NOT NULL DEFAULT 0, pv INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL)
+     visit_seen(ymd TEXT NOT NULL, h TEXT NOT NULL, last_ts INTEGER NOT NULL, PRIMARY KEY (ymd, h))   당일 UV 판정 + 30분 PV dedup · 14일 초과는 handleScheduled 정리
+     visit_total_seen(h TEXT PRIMARY KEY, first_ymd TEXT NOT NULL)
+     visit_meta(k TEXT PRIMARY KEY, v INTEGER NOT NULL)   total_uv · total_pv · migrated_from_kv · migrated_at · base_uv · base_pv · seed_*
+   ─ 1회 멱등 무손실 이관: KV visit_v2(내용) + 배포 직전 GET /visit 스냅샷(VISIT_MIGRATE_SEED · 버퍼분 포함)을 합쳐 시드.
+     migrated_from_kv=1 이 있으면 다시 하지 않는다. KV visit_v2 는 백업으로 남겨 둔다(삭제 금지).
+   ─ 기존 KV 함수(visitBundle·visitFlush·visitSummary)는 env.DB 가 없을 때 폴백으로만 쓰인다. ═══════════════════════════════════════════════ */
+/* 배포 직전 GET /visit 스냅샷 — { ymd: 20261226, todayUv, todayPv, totalUv, totalPv } (deploy 스크립트가 채운다) */
+const VISIT_MIGRATE_SEED = /*__VISIT_MIGRATE_SEED__*/{"ymd": 20261226, "todayUv": 79, "todayPv": 98, "totalUv": 2349, "totalPv": 3524};
+let VISIT_D1_READY = false;
+const VISIT_DDL = [
+  'CREATE TABLE IF NOT EXISTS visit_daily (ymd TEXT PRIMARY KEY, uv INTEGER NOT NULL DEFAULT 0, pv INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL)',
+  'CREATE TABLE IF NOT EXISTS visit_seen (ymd TEXT NOT NULL, h TEXT NOT NULL, last_ts INTEGER NOT NULL, PRIMARY KEY (ymd, h))',
+  'CREATE TABLE IF NOT EXISTS visit_total_seen (h TEXT PRIMARY KEY, first_ymd TEXT NOT NULL)',
+  'CREATE TABLE IF NOT EXISTS visit_meta (k TEXT PRIMARY KEY, v INTEGER NOT NULL)',
+];
+function visitSqlStr(s) { return "'" + String(s == null ? '' : s).replace(/'/g, "''").slice(0, 80) + "'"; }
+function visitMultiInsert(table, cols, rows) {
+  if (!rows.length) return '';
+  const step = 200;   /* 한 문장에 200행 — D1 SQL 문장 길이(100KB) 안전 */
+  const out = [];
+  for (let i = 0; i < rows.length; i += step) {
+    const vals = rows.slice(i, i + step).map((r) => '(' + r.map((v) => (typeof v === 'number' && isFinite(v) ? String(Math.round(v)) : visitSqlStr(v))).join(',') + ')').join(',');
+    out.push('INSERT OR IGNORE INTO ' + table + ' (' + cols.join(',') + ') VALUES ' + vals);
+  }
+  return out;
+}
+/* KV visit_v2 + 배포 직전 스냅샷 시드 → D1 로 1회 멱등 이관 */
+async function visitMigrateKvToD1(env) {
+  let b = null;
+  try { b = env.KIS_KV ? await env.KIS_KV.get(VISIT_BUNDLE_KEY, 'json') : null; } catch (_) { b = null; }
+  const days = (b && b.days && typeof b.days === 'object') ? b.days : {};
+  const tot = (b && b.total && typeof b.total === 'object') ? b.total : { uv: 0, pv: 0, seen: [] };
+  const totSeen = Array.isArray(tot.seen) ? tot.seen.map(String) : [];
+  const seed = VISIT_MIGRATE_SEED || {};
+  const seedYmd = String(seed.ymd || '');
+  const now = Date.now();
+  const kvDays = Object.keys(days).sort();
+  const dayRows = [];
+  for (const ymd of kvDays) {
+    const D = days[ymd] || {};
+    dayRows.push([String(ymd), num(D.uv), num(D.pv), num(D.at) || now]);
+  }
+  const todaySeenKv = (seedYmd && days[seedYmd] && Array.isArray(days[seedYmd].seen)) ? days[seedYmd].seen.map(String) : [];
+  /* 배포 직전 GET /visit 스냅샷에는 45분 버퍼(아직 KV 에 안 쓰인 방문자)가 포함돼 있다 → 그 차이만큼 패딩 해시로 채워 '한 명도 줄지 않게' */
+  const padTotal = Math.max(0, num(seed.totalUv) - totSeen.length);
+  const pad = [];
+  for (let i = 0; i < padTotal; i++) pad.push('p' + (seedYmd || 'seed') + '_' + i);
+  const padToday = pad.slice(0, Math.max(0, num(seed.todayUv) - todaySeenKv.length));
+  /* first_ymd 추정 — KV days 의 seen 에 처음 나타난 날 */
+  const firstOf = new Map();
+  for (const ymd of kvDays) {
+    const seen = (days[ymd] && Array.isArray(days[ymd].seen)) ? days[ymd].seen : [];
+    for (const h of seen) if (!firstOf.has(String(h))) firstOf.set(String(h), String(ymd));
+  }
+  const totalRows = totSeen.map((h) => [h, firstOf.get(h) || kvDays[0] || '00000000']);
+  for (const h of pad) totalRows.push([h, seedYmd || '00000000']);
+  const todayRows = [];
+  const todaySet = new Set();
+  for (const h of todaySeenKv) { if (!todaySet.has(h)) { todaySet.add(h); todayRows.push([seedYmd || shiftYmd(kstParts().ymd, 0), h, now]); } }
+  for (const h of padToday) { if (!todaySet.has(h)) { todaySet.add(h); todayRows.push([seedYmd || shiftYmd(kstParts().ymd, 0), h, now]); } }
+  const seedDayRow = seedYmd ? [seedYmd, num(seed.todayUv), num(seed.todayPv), now] : null;
+  if (seedDayRow) {
+    const i = dayRows.findIndex((r) => r[0] === seedYmd);
+    if (i >= 0) dayRows[i] = seedDayRow; else dayRows.push(seedDayRow);
+  }
+  const stmts = [];
+  /* daily — 교체(멱등) */
+  if (dayRows.length) {
+    stmts.push('INSERT OR REPLACE INTO visit_daily (ymd,uv,pv,updated_at) VALUES ' +
+      dayRows.map((r) => '(' + visitSqlStr(r[0]) + ',' + Math.round(num(r[1])) + ',' + Math.round(num(r[2])) + ',' + Math.round(num(r[3])) + ')').join(','));
+  }
+  const seenSql = visitMultiInsert('visit_seen', ['ymd', 'h', 'last_ts'], todayRows);
+  for (const s of seenSql) stmts.push(s);
+  const totSql = visitMultiInsert('visit_total_seen', ['h', 'first_ymd'], totalRows);
+  for (const s of totSql) stmts.push(s);
+  const meta = [
+    ['total_uv', Math.round(num(seed.totalUv) || totSeen.length)],
+    ['total_pv', Math.round(num(seed.totalPv) || num(tot.pv))],
+    ['base_uv', totSeen.length], ['base_pv', Math.round(num(tot.pv))],
+    ['migrated_from_kv', 1], ['migrated_at', now],
+    ['seed_ymd', Math.round(num(seedYmd))], ['seed_uv', Math.round(num(seed.totalUv))], ['seed_pv', Math.round(num(seed.totalPv))],
+  ];
+  stmts.push('INSERT OR REPLACE INTO visit_meta (k,v) VALUES ' + meta.map(([k, v]) => '(' + visitSqlStr(k) + ',' + Math.round(v) + ')').join(','));
+  /* D1 무료 쿼리 한도(요청당 50) 안에 넉넉히 — 12~15문장을 batch 하나로 */
+  await env.DB.batch(stmts.map((s) => env.DB.prepare(s)));
+  return { days: dayRows.length, todaySeen: todayRows.length, totalSeen: totalRows.length, pad: pad.length };
+}
+async function visitD1Init(env) {
+  if (!env.DB) return false;
+  if (VISIT_D1_READY) return true;
+  try {
+    await env.DB.batch(VISIT_DDL.map((s) => env.DB.prepare(s)));
+    const fl = await env.DB.prepare("SELECT v FROM visit_meta WHERE k='migrated_from_kv'").first();
+    if (!fl) await visitMigrateKvToD1(env);
+    VISIT_D1_READY = true;
+    return true;
+  } catch (_) { return false; }
+}
+/* POST /visit — 요청 즉시 D1 저장 (봇 UA 제외 · 같은 사람 30분 내 재방문은 PV dedup) */
+async function visitRecordD1(env, body, ua) {
+  if (VBOT_UA.test(ua || '')) return { ok: true, counted: false, bot: true };
+  if (!env.DB) return visitRecord(env, body, ua);
+  if (!(await visitD1Init(env))) return { ok: false, error: 'storage unavailable' };
+  const cid = String((body && body.clientId) || '').slice(0, 128).trim();
+  if (!cid) return { ok: false, error: 'clientId required' };
+  const today = kstParts().ymd;
+  const h = visitHash(cid);
+  const now = Date.now();
+  const prev = await env.DB.prepare('SELECT last_ts FROM visit_seen WHERE ymd=?1 AND h=?2').bind(today, h).first();
+  if (prev && now - num(prev.last_ts) < VISIT_DEDUP_MS) return { ok: true, counted: false, dedup: true, store: 'd1' };
+  const isNewDay = !prev;
+  const totRow = await env.DB.prepare('SELECT h FROM visit_total_seen WHERE h=?1').bind(h).first();
+  const isNewTotal = !totRow;
+  const stmts = [
+    env.DB.prepare('INSERT INTO visit_seen (ymd,h,last_ts) VALUES (?1,?2,?3) ON CONFLICT(ymd,h) DO UPDATE SET last_ts=?3').bind(today, h, now),
+    env.DB.prepare('INSERT OR IGNORE INTO visit_total_seen (h,first_ymd) VALUES (?1,?2)').bind(h, today),
+    env.DB.prepare('INSERT INTO visit_daily (ymd,uv,pv,updated_at) VALUES (?1,?2,?3,?4) ON CONFLICT(ymd) DO UPDATE SET uv=uv+?2, pv=pv+?3, updated_at=?4').bind(today, isNewDay ? 1 : 0, 1, now),
+    env.DB.prepare("UPDATE visit_meta SET v=v+1 WHERE k='total_pv'"),
+  ];
+  if (isNewTotal) stmts.push(env.DB.prepare("UPDATE visit_meta SET v=v+1 WHERE k='total_uv'"));
+  await env.DB.batch(stmts);
+  return { ok: true, counted: true, store: 'd1', today: { date: today } };
+}
+/* GET /visit — D1 직접 조회 (기존 스키마 ok/ts/today/yesterday/total/recent7d 100% 유지 · #admin 호환 · src:'d1') */
+async function visitSummaryD1(env) {
+  if (!env.DB) return visitSummary(env);
+  if (!(await visitD1Init(env))) return visitSummary(env);
+  const today = kstParts().ymd;
+  const yday = shiftYmd(today, -1);
+  const days = [];
+  for (let i = 6; i >= 0; i--) days.push(shiftYmd(today, -i));
+  let rows = [], meta = [];
+  try {
+    const r1 = await env.DB.prepare('SELECT ymd, uv, pv FROM visit_daily WHERE ymd >= ?1').bind(days[0]).all();
+    rows = (r1 && r1.results) || [];
+    const r2 = await env.DB.prepare("SELECT k, v FROM visit_meta WHERE k IN ('total_uv','total_pv')").all();
+    meta = (r2 && r2.results) || [];
+  } catch (_) { return visitSummary(env); }
+  const byDay = {};
+  for (const r of rows) byDay[String(r.ymd)] = { uv: num(r.uv), pv: num(r.pv) };
+  const got = days.map((d) => ({ date: d, uv: (byDay[d] && byDay[d].uv) || 0, pv: (byDay[d] && byDay[d].pv) || 0 }));
+  const todaySt = got[got.length - 1];
+  const ySt = byDay[yday] ? { date: yday, uv: byDay[yday].uv, pv: byDay[yday].pv } : { date: yday, uv: 0, pv: 0 };
+  const mm = {};
+  for (const r of meta) mm[String(r.k)] = num(r.v);
+  return {
+    ok: true, ts: Date.now(), src: 'd1',
+    today: todaySt,
+    yesterday: ySt,
+    total: { uv: mm.total_uv || 0, pv: mm.total_pv || 0 },
+    recent7d: got,
+  };
+}
+/* handleScheduled — 14일 지난 visit_seen 정리 (visit_seen 은 당일 UV 판정·30분 dedup 전용) */
+async function visitD1Cleanup(env) {
+  if (!env.DB) return 0;
+  try {
+    const cutoff = shiftYmd(kstParts().ymd, -14);
+    const r = await env.DB.prepare('DELETE FROM visit_seen WHERE ymd < ?1').bind(cutoff).run();
+    return (r && r.meta && r.meta.changes) || 0;
+  } catch (_) { return 0; }
+}
+
+/* ═══════════════════════════════════════════════════════════════
    v4.9.2 · 💥 BTC·ETH 4대 거래소 종합 청산맵 — GET /crypto/liq
    ─ 소스1: liquidation.lol 공개 API (Binance·OKX·Bybit·Bitget 공개 스트림 종합)
      · /api/stats           1h/4h/24h 4대 거래소 롱·숏 청산 총액·건수
@@ -10516,6 +10686,154 @@ async function paperRankCacheClear(weekKey, uid) {
    네이버 금융 공개 API는 CORS 헤더가 없어 브라우저에서 직접 호출이 막힌다 → 워커가 한 JSON으로 합쳐 준다.
    KR: finance/annual(+예상) · finance/quarter · integration(밸류·컨센서스·리서치·업종비교)
    US: basic(리우터스 코드 자동 해석: 티커+.O → 티커 → 티커+.N) · overview · integration(컨센서스만 추림) · finance/annual·quarter */
+/* ══ v1.10.21 · site 4.12.79 — 🏠 국장 종목 공식 홈페이지 맵 (kr 공식 사이트 · 2026-12-26 실측 검증)
+   ─ 네이버 금융 KR 통합 API 에는 홈페이지 필드가 없다(미장 overview 의 summaries.url 과 달리 빈칸).
+   ─ 국장은 KIND corpList·FnGuide·DART OpenAPI 가 모두 API 키/차단에 걸려 0원 자동 수집이 불가 →
+     상장사 공식 도메인을 검증해 맵으로 둔다. 맵에 없으면 빈 문자열 → 앱은 버튼 자체를 숨긴다(죽은 링크 0).
+   ─ 추가 시 http/https 공식 도메인만. 링크는 앱 ml_company_info.js safeUrl 로 한 번 더 검증한다. */
+const KR_SITE = {
+  '005930': 'https://www.samsung.com/sec/',
+  '000660': 'https://www.skhynix.com/',
+  '373220': 'https://www.lgensol.com/',
+  '207940': 'https://samsungbiologics.com/',
+  '005380': 'https://www.hyundai.com/kr/ko',
+  '000270': 'https://www.kia.com/kr',
+  '068270': 'https://www.celltrion.com/',
+  '005490': 'https://www.posco-inc.com/',
+  '035420': 'https://www.navercorp.com/',
+  '105560': 'https://www.kbfg.com/',
+  '055550': 'https://www.shinhangroup.com/',
+  '035720': 'https://www.kakaocorp.com/',
+  '012330': 'https://www.mobis.co.kr/',
+  '006400': 'https://www.samsungsdi.co.kr/',
+  '086790': 'https://www.hanafn.com/',
+  '009150': 'https://www.samsungsem.com/',
+  '051910': 'https://www.lgchem.com/',
+  '015760': 'https://www.kepco.co.kr/',
+  '000810': 'https://www.samsungfire.com/',
+  '032830': 'https://www.samsunglife.com/',
+  '017670': 'https://www.sktelecom.com/',
+  '030200': 'https://www.kt.com/',
+  '033780': 'https://www.ktng.com/',
+  '028260': 'https://www.samsungcnt.com/',
+  '066570': 'https://www.lge.co.kr/',
+  '003550': 'https://www.lgcorp.com/',
+  '096770': 'https://www.skinnovation.co.kr/',
+  '010130': 'https://www.koreazinc.co.kr/',
+  '011200': 'https://www.hmm21.com/',
+  '003670': 'https://www.poscofuturem.com/',
+  '024110': 'https://www.ibk.co.kr/',
+  '316140': 'https://www.woorifg.com/',
+  '138040': 'https://www.meritzfin.com/',
+  '088350': 'https://www.hanwhalife.com/',
+  '000880': 'https://www.hanwhacorp.co.kr/',
+  '012450': 'https://www.hanwhaaerospace.co.kr/',
+  '064350': 'https://www.hyundai-rotem.co.kr/',
+  '047810': 'https://www.koreaaero.com/',
+  '042660': 'https://www.hanwhaocean.com/',
+  '329180': 'https://www.hd-hhi.co.kr/',
+  '009540': 'https://www.hd-ksoe.com/',
+  '010140': 'https://www.samsungshi.com/',
+  '034020': 'https://www.doosanenerbility.com/',
+  '000150': 'https://www.doosan.com/',
+  '011070': 'https://www.lginnotek.com/',
+  '018260': 'https://www.samsungsds.com/',
+  '036460': 'https://www.kogas.or.kr/',
+  '032640': 'https://www.lguplus.com/',
+  '090430': 'https://www.amorepacific.co.kr/',
+  '004370': 'https://www.nongshim.com/',
+  '097950': 'https://www.cj.co.kr/',
+  '001040': 'https://www.cj.net/',
+  '271560': 'https://www.orionworld.com/',
+  '282330': 'https://www.bgfretail.com/',
+  '139480': 'https://www.emart.com/',
+  '023530': 'https://www.lotteshopping.com/',
+  '004990': 'https://www.lotte.co.kr/',
+  '021240': 'https://www.coway.co.kr/',
+  '010950': 'https://www.s-oil.com/',
+  '078930': 'https://www.gs.co.kr/',
+  '006360': 'https://www.gsenc.com/',
+  '001450': 'https://www.hi.co.kr/',
+  '036570': 'https://www.ncsoft.com/',
+  '259960': 'https://www.krafton.com/',
+  '302440': 'https://www.skbioscience.co.kr/',
+  '326030': 'https://www.skbiopharm.com/',
+  '000100': 'https://www.yuhan.co.kr/',
+  '128940': 'https://www.hanmi.co.kr/',
+  '185750': 'https://www.ckdpharm.com/',
+  '003490': 'https://www.koreanair.com/',
+  '020560': 'https://flyasiana.com/',
+  '035250': 'https://www.high1.com/',
+  '034730': 'https://www.sk-inc.co.kr/',
+  '402340': 'https://www.sksquare.com/',
+  '361610': 'https://www.skit.co.kr/',
+  '011170': 'https://www.lottechem.com/',
+  '011790': 'https://www.skc.kr/',
+  '014680': 'https://www.hansolchem.co.kr/',
+  '004020': 'https://www.hyundai-steel.com/',
+  '012750': 'https://www.s1.co.kr/',
+  '000120': 'https://www.cjlogistics.com/',
+  '005940': 'https://www.nhsec.com/',
+  '006800': 'https://securities.miraeasset.com/',
+  '016360': 'https://www.samsungpop.com/',
+  '029780': 'https://www.samsungcard.com/',
+  '005830': 'https://www.idbins.com/',
+  '000720': 'https://www.hdec.kr/',
+  '047040': 'https://www.daewooenc.com/',
+  '375500': 'https://www.dlenc.co.kr/',
+  '002380': 'https://www.kccworld.co.kr/',
+  '000990': 'https://www.dbhitek.com/',
+  '009830': 'https://www.hanwhasolutions.co.kr/',
+  '018880': 'https://www.hanonsystems.com/',
+  '204320': 'https://www.hl-mando.com/',
+  '161390': 'https://www.hankooktire.com/',
+  '011210': 'https://www.hyundai-wia.com/',
+  '003620': 'https://www.kg-mobility.com/',
+  '000080': 'https://www.hitejinro.com/',
+  '069960': 'https://www.ehyundai.com/',
+  '008770': 'https://www.shillahotels.com/',
+  '034220': 'https://www.lgdisplay.com/',
+  '357780': 'https://www.soulbrain.co.kr/',
+  '017800': 'https://www.hyundaielevator.co.kr/',
+  '272210': 'https://www.hanwhasystems.com/',
+  '247540': 'https://www.ecoprobm.co.kr/',
+  '086520': 'https://www.ecopro.co.kr/',
+  '196170': 'https://www.alteogen.com/',
+  '068760': 'https://www.celltrionpharm.com/',
+  '058470': 'https://www.leeno.co.kr/',
+  '000250': 'https://www.samchundang.com/',
+  '263750': 'https://www.pearlabyss.com/',
+  '112040': 'https://www.wemade.com/',
+  '095340': 'https://www.isc.co.kr/',
+  '403870': 'https://www.hpsp.co.kr/',
+  '039030': 'https://www.eotechnics.co.kr/',
+  '084370': 'https://www.eugenetech.co.kr/',
+  '145720': 'https://www.dentium.com/',
+  '214370': 'https://www.caregen.co.kr/',
+  '237690': 'https://www.stpharm.co.kr/',
+  '041510': 'https://www.smentertainment.com/',
+  '035900': 'https://www.jype.com/',
+  '122870': 'https://www.ygfamily.com/',
+  '352820': 'https://www.hybecorp.com/',
+  '039200': 'https://www.oscotec.com/',
+  '140860': 'https://www.parkafm.com/',
+  '277810': 'https://www.rainbow-robotics.com/',
+  '108490': 'https://www.robotis.com/',
+  '015750': 'https://www.swhitech.com/',
+  '064260': 'https://www.danal.co.kr/',
+  '067310': 'https://www.hanamicro.com/',
+  '036540': 'https://www.sfasemi.com/',
+  '064550': 'https://www.bioneer.com/',
+  '005290': 'https://www.dongjin.com/',
+  '082920': 'https://www.vitzrocell.com/',
+  '293490': 'https://www.kakaogames.com/',
+  '293480': 'https://www.dhflour.co.kr/',
+};
+function krSiteOf(code) {
+  const c = String(code || '').trim();
+  return Object.prototype.hasOwnProperty.call(KR_SITE, c) ? KR_SITE[c] : '';
+}
+
 const COMPANY_UA = 'Mozilla/5.0 (Linux; Android 14; SM-S918N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Mobile Safari/537.36';
 async function companyFetchJson(u) {
   try {
@@ -10529,7 +10847,7 @@ async function companyBundle(mkt, rawCode) {
   const code0 = (() => { try { return decodeURIComponent(String(rawCode || '')).trim(); } catch (_) { return String(rawCode || '').trim(); } })();
   if (market !== 'kr' && market !== 'us') return { status: 400, body: { ok: false, error: '지원하지 않는 시장' } };
   if (!/^[A-Za-z0-9.\-]{1,16}$/.test(code0)) return { status: 400, body: { ok: false, error: '종목 코드 오류' } };
-  const cacheKey = 'company_v1_' + market + '_' + code0.toUpperCase();
+  const cacheKey = 'company_v2_' + market + '_' + code0.toUpperCase();   /* v1.10.21 · website 필드 추가로 구 캐시(company_v1_) 폐기 */
   const out = await cachedJSON(cacheKey, 6 * 3600 * 1000, async () => {
     const ts = Date.now();
     if (market === 'kr') {
@@ -10537,7 +10855,7 @@ async function companyBundle(mkt, rawCode) {
       const [annual, quarter, integration] = await Promise.all([
         companyFetchJson(B + '/finance/annual'), companyFetchJson(B + '/finance/quarter'), companyFetchJson(B + '/integration')]);
       if (!annual && !quarter && !integration) return { ok: false, market, code: code0, ts, error: '데이터 없음' };
-      return { ok: true, market, code: code0, ts, fetchedAt: ts, annual, quarter, integration };
+      return { ok: true, market, code: code0, ts, fetchedAt: ts, annual, quarter, integration, website: krSiteOf(code0) };
     }
     const C = code0.toUpperCase();
     let rc = null, basic = null;
@@ -10711,7 +11029,7 @@ async function handleFetch(request, env, ctx, origin, acao) {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders(acao) });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.10.20', site: '4.12.78', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.10.21', site: '4.12.79', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           kv: !!env.KIS_KV, d1: !!env.DB, ai: !!env.AI, aiModel: AI_OK_MODEL || '', aiPromptVer: AI_PROMPT_VER, gemini: geminiKeys(env).length, plazaAdmin: !!env.PLAZA_ADMIN_PIN,
           feats: ['hangang', 'lotto', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'ranking/us', 'sectors/kr', 'sectors/us', 'sectors/stocks', 'heatmap/kr', 'heatmap/us', 'heatmap/quotes', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'translate', 'ai/chat', 'ai/search', 'weather/kr', 'share', 'report/daily', 'report/live', 'report/list', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'investing/calendar', 'investing/futures', 'investing/candles', 'kis/trend/market', 'kis/trend/stock', 'nxt/market', 'turnover/daily', 'krx/close', 'short/root', 'short/top', 'short/stock', 'supply/top', 'themes/kr', 'themes/kr/{no}', 'company/kr/{code}', 'company/us/{ticker}', 'paper/rank', 'lotto/log', 'lotto/hits', 'fedwatch'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
@@ -11265,10 +11583,11 @@ async function handleFetch(request, env, ctx, origin, acao) {
           let body = null;
           try { const raw = await request.text(); if (raw.length > 4096) return jbody({ ok: false, error: 'payload too large' }, 413); body = raw ? JSON.parse(raw) : {}; } catch (_) { body = null; }
           if (!body || typeof body !== 'object') return jbody({ ok: false, error: 'invalid json' }, 400);
-          const d = await visitRecord(env, body, request.headers.get('user-agent') || '');
+          /* v1.10.21 · 요청 즉시 D1 저장 (D1 없으면 기존 KV 폴백) */
+          const d = env.DB ? await visitRecordD1(env, body, request.headers.get('user-agent') || '') : await visitRecord(env, body, request.headers.get('user-agent') || '');
           return jbody(d, d.ok ? 200 : 503, { 'cache-control': 'no-store' });
         }
-        const d = await visitSummary(env);
+        const d = env.DB ? await visitSummaryD1(env) : await visitSummary(env);
         return jbody(d, 200, { 'cache-control': 'no-store' });
       }
 
@@ -12198,6 +12517,8 @@ async function handleScheduled(event, env, ctx) {
       const p = kstParts();
       /* v1.10.9 · 🎯 로또 생성 번호 대조 — 토요일 추첨(20:45~) 뒤 자동 멱등 집계(일·월 새벽 재시도 창) */
       try { if (env.DB && lottoAggWindow(p)) await lottoHitsEnsure(env, 'cron'); } catch (_) {}
+      /* v1.10.21 · 👥 방문자 visit_seen 14일 초과 행 정리 (하루 한 번 06:10~06:14 KST) */
+      try { if (env.DB && p.mins >= 6 * 60 + 10 && p.mins < 6 * 60 + 15) await visitD1Cleanup(env); } catch (_) {}
       /* v4.8.16 · 선물 장중 5분 꺾은선 누적 — 크론마다 조용히 갱신(장중일 때만) */
       try {
         if (futIntraWindow(p) || futFinalWindow(p)) {

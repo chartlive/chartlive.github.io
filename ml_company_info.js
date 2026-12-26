@@ -29,8 +29,8 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (root) {
   'use strict';
 
-  var VERSION = '1.0.3';   /* v4.12.75 · 🩺 재무 건강검진 4칸(영업이익률·ROE·부채비율·유보율) + 표에 부채비율·유보율 행 추가 */   /* v4.12.65 · 조 금액 천 단위 콤마(1,075.0조) */
-  var CACHE_PREFIX = 'ml_company_v2:';   /* v4.12.75 · health 필드 추가로 구 캐시 폐기 */
+  var VERSION = '1.0.4';   /* v4.12.79 · 🏠 공식 홈페이지(website) — 국장은 worker /company/kr/{code} 의 website, 미장은 overview summaries.url */   /* v4.12.75 · 🩺 재무 건강검진 4칸 */
+  var CACHE_PREFIX = 'ml_company_v3:';   /* v4.12.79 · website 필드 추가로 구 캐시(ml_company_v2:) 폐기 */
   var CFG = { proxyBase: 'https://chartlive-proxy.chartlive.workers.dev/company', ttlMs: 6 * 3600 * 1000 };
   var DOC = (typeof document !== 'undefined') ? document : null;
   var FONT = '"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
@@ -175,7 +175,7 @@
     var krModel = {
       market: 'kr', code: String(code), name: String(name), currency: 'KRW', unit: '억원',
       summaryLines: summaryLines, summarySource: summarySource,
-      industry: (m.map.industryGroupKor && m.map.industryGroupKor.v) || '', employees: null, website: '', hq: '',
+      industry: (m.map.industryGroupKor && m.map.industryGroupKor.v) || '', employees: null, website: safeUrl(bundle.website), hq: '',
       peers: peers,
       metrics: m.list, metricMap: m.map, consensus: cons, researches: researches,
       annual: annual, quarter: quarter, hasFinance: hasFinance,
