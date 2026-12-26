@@ -8749,7 +8749,7 @@ function paintJonghapAi(it) {
     const d0 = JP.daily[it.id];
     const daily = (d0 && d0.candles) || null;
     try {
-      const tech = computeTechFromCandles(daily, num(q.p), Object.assign({ item: it, flow: model && model.flow, metrics: model && model.metrics }, techW52Of(it, model) || {}));
+      const tech = computeTechFromCandles(daily, techPxOf(it, q), Object.assign({ item: it, flow: model && model.flow, metrics: model && model.metrics }, techW52Of(it, model) || {}));
       const bits = [];
       if (tech && tech.ok) {
         const vd = TECH_VD[tech.verdictIdx];
@@ -9872,6 +9872,11 @@ function techPriceTxt(it, v) {
   return fmt(v, Math.abs(v) >= 1000 ? 0 : 2);
 }
 
+/* v4.12.78 · 기술적 요약(채점표·공유 카드) 가격 = 화면 대표값 — 미장 정규장이 닫혀 있으면 정규장 종가(regP)로 계산해
+   같은 화면의 52주 위치·등락이 목록·헤더·공유 카드와 1:1 로 맞는다(시간외 가격은 별도 배지). */
+function techPxOf(it, q) {
+  try { return num(usDetailRegQ(it, q).p); } catch (_) { return num(q && q.p); }
+}
 function computeTechFromCandles(candles, price, opts) {
   const o = opts || {};
   const cs = (candles || []).filter((c) => c && isNum(c.c) && c.c > 0 && isNum(c.o) && isNum(c.h) && isNum(c.l));
@@ -10179,7 +10184,7 @@ function injectBriefTech(host, it, model, ctx) {
   const head = host.querySelector('.mlbr-card.mlbr-hd');
   if (!head || it.cat !== 'stk') return;
   const q = state.quotes[it.id] || {};
-  const tech = computeTechFromCandles(ctx && ctx.daily, num(q.p), Object.assign({ item: it, flow: model && model.flow, metrics: model && model.metrics }, techW52Of(it, model, ctx) || {}));
+  const tech = computeTechFromCandles(ctx && ctx.daily, techPxOf(it, q), Object.assign({ item: it, flow: model && model.flow, metrics: model && model.metrics }, techW52Of(it, model, ctx) || {}));
   const wrap = document.createElement('div');
   wrap.className = 'mlbr-tech-wrap';
   if (!tech.ok) {
@@ -10239,7 +10244,7 @@ async function openTechSummary(it) {
   try { const cd = await chartData(it, 'D'); candles = cd && cd.candles; } catch (_) { candles = null; }
   if (el.hidden) return;
   const q = state.quotes[it.id] || {};
-  const t = computeTechFromCandles(candles, num(q.p), Object.assign({ item: it }, techW52Of(it, null) || {}));
+  const t = computeTechFromCandles(candles, techPxOf(it, q), Object.assign({ item: it }, techW52Of(it, null) || {}));
   if (t.ok) {
     body.innerHTML = techSummarySectionHtml(t, it) + techLevelsCardHtml(t, it) +
       '<div class="tech-macts"><button type="button" class="tech-mbtn" data-techopen="' + escAttr(it.id) + '">📈 차트에서 크게 보기</button><button type="button" class="tech-mbtn" data-techclose="1">닫기</button></div>';
@@ -10259,7 +10264,7 @@ async function openTechBoard() {
     let candles = null;
     try { const cd = await chartData(it, 'D'); candles = cd && cd.candles; } catch (_) {}
     const q = state.quotes[it.id] || {};
-    return { it, t: computeTechFromCandles(candles, num(q.p), Object.assign({ item: it }, techW52Of(it, null) || {})) };
+    return { it, t: computeTechFromCandles(candles, techPxOf(it, q), Object.assign({ item: it }, techW52Of(it, null) || {})) };
   }));
   if (el.hidden) return;
   const okRow = (r) => r.t.ok

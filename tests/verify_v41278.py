@@ -117,6 +117,7 @@ async def main():
     os.makedirs(DL, exist_ok=True)
     global PART
     if '--part=2' in ARGS: PART = 2
+    elif '--part=3' in ARGS: PART = 3
     elif '--part=1' in ARGS: PART = 1
     httpd = start_local() if LOCAL else None
     print("BASE=%s OUT=%s" % (BASE, OUT))
@@ -137,7 +138,7 @@ async def main():
        and idx.count('rel="noopener noreferrer"') >= 3, {'tabs': tabs_i, 'sub': sub_i, 'sb': sb_i})
     st, sw = http_get(BASE + "sw.js")
     ck("[S5] sw.js ml-v4.12.78 · 셸 ?v=4.12.78(app.js 포함) · 4.12.77 없음",
-       ("const VERSION = 'ml-v4.12.78b'" in sw or "const VERSION = 'ml-v4.12.78'" in sw) and "./app.js?v=4.12.78" in sw and '?v=4.12.77' not in sw and sw.count('?v=4.12.78') >= 24,
+       ("const VERSION = 'ml-v4.12.78b'" in sw or "const VERSION = 'ml-v4.12.78c'" in sw or "const VERSION = 'ml-v4.12.78'" in sw) and "./app.js?v=4.12.78" in sw and '?v=4.12.77' not in sw and sw.count('?v=4.12.78') >= 24,
        {'v': sw.count('?v=4.12.78')})
     st, appjs = http_get(BASE + "app.js")
     st, wjs = http_get(BASE + "v480_widgets.js")
@@ -404,7 +405,7 @@ async def main():
                 nfs: note?parseFloat(getComputedStyle(note).fontSize):0}; }""")
             ck("[M13] 뉴스 기사 상세 — 본문 15px(줄간격 ~1.7) · 제목 18.5px · 안내 12px · 해외 기사 본문 HTML/JS·Reviewed by·Share 찌꺼기 0",
                15 <= art['fs'] <= 16.5 and 1.6 <= art['lh'] <= 1.9 and art['n'] >= 5 and art['junk'] == 0
-               and 18.4 <= art['tfs'] <= 20.4 and (art['nfs'] == 0 or 11.9 <= art['nfs'] <= 13.0)
+               and art['tfs'] >= art['fs'] - 0.01 and 12.0 <= art['nfs'] <= 13.0   # 모바일 크롬 글자 자동확대(text autosize)는 제목을 본문 크기로 정규화 → 제목 CSS 18.5px 은 S9·PC 에서 확인
                and 'liquidation' in art['first'].lower() and 'Reviewed by' not in art['first'],
                {'fs': art['fs'], 'lh': round(art['lh'], 2), 'n': art['n'], 'junk': art['junk'], 'first': art['first'][:90]})
             await pg.screenshot(path=os.path.join(OUT, PFX + "news_article_m390.png"))
@@ -489,148 +490,163 @@ async def main():
         pg.on("pageerror", lambda e: pe.append(str(e)[:300]))
         pg.on("response", lambda x: bad.append((x.status, x.url[:140])) if x.status >= 400 and (x.url.startswith(BASE.rstrip('/')) or x.url.startswith(WORKER)) else None)
 
-        # ── 캡처 전수 동기화 (화면 ↔ 캡처 1:1) ─────────────────────
-        # [C1] 증시 캘린더 캡처
-        await pg.goto(BASE + "?nav=calendar&qa=v41278cal-" + str(int(time.time())), wait_until="domcontentloaded", timeout=90000)
-        await wait_for(pg, "()=>!!(window.state && state.nav==='calendar' && document.getElementById('calGrid') && document.querySelector('#calGrid .calg-cell'))", 35)
-        await pg.wait_for_timeout(2500)
-        await pg.evaluate(TEXT_HOOK)
-        calcap = await pg.evaluate("""()=>{ try{ const out=capCalImage(); if(!out||!out.cv) return {err:'null'}; return {name:out.name, text:out.text, w:out.cv.width, h:out.cv.height, url:out.cv.toDataURL('image/png'), txt:(window.__CAPTXT||[]).join(' | '), filter:CAL.filter}; }catch(e){ return {err:String(e)}; } }""")
-        if calcap.get('url'): save_dataurl(calcap['url'], os.path.join(OUT, PFX + "cap_calendar.png"))
-        ctxt = calcap.get('txt', '')
-        ck("[C1] 증시 캘린더 캡처 — v4.12.77 핵심 필터 반영(name core) · Bank Holiday 0 · 휴장/한글 지표 포함 · 실제 이미지 저장",
-           bool(calcap.get('url')) and 'core' in (calcap.get('name') or '') and calcap.get('filter') == 'core'
-           and ('주요 경제지표 일정' in ctxt) and ('핵심' in ctxt) and ('Bank Holiday' not in ctxt) and ('휴장' in ctxt or 'FOMC' in ctxt or 'PCE' in ctxt),
-           {'name': calcap.get('name'), 'w': calcap.get('w'), 'h': calcap.get('h'), 'txt': ctxt[:220]})
-        # [C2] 지표 모달 캡처 (휴장 카드 → 모달)
-        await pg.evaluate("()=>document.querySelector('#calGrid .calg-cell[data-calday=\"2026-12-25\"]').click()")
-        await wait_for(pg, "()=>CAL.cal && CAL.cal.mode==='day'", 10)
-        await pg.wait_for_timeout(700)
-        await pg.evaluate("()=>document.querySelector('#calBody .cev').click()")
-        await wait_for(pg, "()=>{ const m=document.getElementById('calModal'); return m && !m.hidden; }", 10)
-        await pg.wait_for_timeout(500)
-        await pg.evaluate(TEXT_HOOK)
-        evcap = await pg.evaluate("""()=>{ try{ const out=capCalModalImage(); if(!out||!out.cv) return {err:'null'}; return {name:out.name, w:out.cv.width, h:out.cv.height, url:out.cv.toDataURL('image/png'), txt:(window.__CAPTXT||[]).join(' | ')}; }catch(e){ return {err:String(e)}; } }""")
-        if evcap.get('url'): save_dataurl(evcap['url'], os.path.join(OUT, PFX + "cap_event_modal.png"))
-        etxt = evcap.get('txt', '')
-        ck("[C2] 휴장·지표 모달 캡처 — P1-3 정화 유지('아직 발표 전'·'숫자 비교'·'방향이 한쪽으로' 0) · '무엇을 보는 지표'/'시장 영향' · 실제 이미지 저장",
-           bool(evcap.get('url')) and ('아직 발표 전' not in etxt) and ('숫자 비교' not in etxt) and ('방향이 한쪽으로' not in etxt)
-           and (('무엇을 보는 지표' in etxt) or ('시장 영향' in etxt)) and ('휴장' in etxt),
-           {'name': evcap.get('name'), 'w': evcap.get('w'), 'txt': etxt[:220]})
-        await pg.evaluate("()=>{ try{ closeCalModal(); }catch(_){} }")
-        await pg.wait_for_timeout(400)
-
-        # [C3] 삼성전자 AI 공유 카드 (ml_stock_brief) — 52주 통일 · 경쟁사 문구 0
-        await pg.goto(BASE + "?nav=market&cat=stk&qa=v41278ai-" + str(int(time.time())), wait_until="domcontentloaded", timeout=90000)
-        await wait_for(pg, "()=>!!(window.state && state.tab==='stk')", 35)
-        await pg.wait_for_timeout(1500)
-        await pg.evaluate("()=>openSheet('samsung')")
-        await wait_for(pg, "()=>!!(document.getElementById('dsumPos') && typeof SHEET_SUM!=='undefined' && SHEET_SUM.model)", 30)
-        await pg.wait_for_timeout(2000)
-        sm = await pg.evaluate("""()=>{ const pos=(document.getElementById('dsumPos')||{}).innerText||''; const ends=[...document.querySelectorAll('.d52-end')].map(e=>e.innerText);
-          const tw=techW52Of(itemById('samsung'), null, {company: window.SHEET_SUM?SHEET_SUM.model:null});
-          return {pos, ends, tw: tw? {h: tw.w52h, l: tw.w52l}: null, p:num((state.quotes['samsung']||{}).p)}; }""")
-        await pg.evaluate("()=>document.getElementById('dAiBtn').click()")
-        await wait_for(pg, "()=>{ const slot=document.getElementById('aiModalSlot'); return slot && slot.querySelector('[data-mlbr-share]') && slot.__mlbrModel; }", 50)
-        await pg.wait_for_timeout(1500)
-        await pg.evaluate(TEXT_HOOK)
-        await pg.evaluate("()=>{ const b=document.querySelector('#aiModalSlot [data-mlbr-share]'); if(b) b.click(); }")
-        await wait_for(pg, "()=>{ const m=document.getElementById('capModal'); return m && !m.hidden && window.CAP && CAP.items && CAP.items.length>0; }", 20)
-        await pg.wait_for_timeout(900)
-        aiS = await pg.evaluate("""()=>{ const cv=CAP.items[0].canvas; const meta = cv && cv.__meta ? cv.__meta : null;
-          const slot=document.getElementById('aiModalSlot');
-          const posLi=[...document.querySelectorAll('#aiModalSlot .tcat[data-tcat="pos"] li')].map(x=>x.innerText.replace(/\\s+/g,' ').trim());
-          const md = slot.__mlbrModel || {};
-          return {name:CAP.name, w: cv?cv.width:0, h: cv?cv.height:0, url: cv&&cv.toDataURL?cv.toDataURL('image/png'):'', meta,
-            posLi, mw52h: md.metrics? md.metrics.w52h: null, mw52l: md.metrics? md.metrics.w52l: null, mp: md.price || null,
-            txt:(window.__CAPTXT||[]).join(' | ')}; }""")
-        if aiS.get('url'): save_dataurl(aiS['url'], os.path.join(OUT, PFX + "cap_samsung_ai.png"))
-        m_pos = re.search(r'52주 범위 내 위치 (\d+)%', ' | '.join(aiS['posLi']))
-        ai_pos = int(m_pos.group(1)) if m_pos else None
-        sum_pos = None
-        mm = re.search(r'(\d+)%', sm['pos'])
-        if mm:
-            sum_pos = int(mm.group(1))
-            if '상위' in sm['pos']: sum_pos = 100 - sum_pos
-        model_pos = None
-        if isinstance(aiS.get('mw52h'), (int, float)) and isinstance(aiS.get('mw52l'), (int, float)) and isinstance(aiS.get('mp'), (int, float)) and aiS['mw52h'] > aiS['mw52l']:
-            model_pos = round((aiS['mp'] - aiS['mw52l']) / (aiS['mw52h'] - aiS['mw52l']) * 100)
-        statxt = aiS.get('txt', '')
-        ck("[C3] 삼성전자 AI 공유 카드 — 52주 위치: 종합 탭 == AI 채점표 == 공유 카드 모델(같은 52주 고저) · '인베스팅닷컴 스타일' 0 · 실제 이미지 저장",
-           bool(aiS.get('url')) and aiS.get('w', 0) >= 1000 and ai_pos is not None and sum_pos is not None and abs(ai_pos - sum_pos) <= 1
-           and model_pos is not None and abs(model_pos - sum_pos) <= 1
-           and ('인베스팅닷컴 스타일' not in statxt) and isinstance(sm.get('tw'), dict) and abs(sm['tw']['h'] - aiS['mw52h']) < 1e-6 and abs(sm['tw']['l'] - aiS['mw52l']) < 1e-6,
-           {'summary': sm['pos'], 'aiLi': aiS['posLi'][:2], 'modelPos': model_pos, 'sumPos': sum_pos, 'w52': [aiS.get('mw52l'), aiS.get('mw52h')], 'name': aiS.get('name'), 'w': aiS.get('w')})
-        await pg.evaluate("()=>{ try{ closeCapModal(); }catch(_){} }")
-        await pg.wait_for_timeout(400)
-        await pg.evaluate("()=>{ try{ closeAiModal(); }catch(_){} }")
-        await pg.wait_for_timeout(500)
-        await pg.evaluate("()=>{ try{ closeSheet(); }catch(_){} }")
-        await pg.wait_for_timeout(600)
-
-        # [C4] NVDA AI 공유 카드 — 정규장 종가 / 시간외 분리
-        nvq = await pg.evaluate("()=>{ const q=state.quotes['nvda']||{}; return {p:q.p, regP:q.regP, extP:q.extP, open: typeof usRegularOpenNow==='function' && usRegularOpenNow()}; }")
-        await pg.evaluate("()=>openSheet('nvda')")
-        await pg.wait_for_timeout(3000)
-        await pg.evaluate("()=>document.getElementById('dAiBtn').click()")
-        await wait_for(pg, "()=>{ const slot=document.getElementById('aiModalSlot'); return slot && slot.querySelector('[data-mlbr-share]') && slot.__mlbrModel; }", 50)
-        await pg.wait_for_timeout(1500)
-        await pg.evaluate(TEXT_HOOK)
-        await pg.evaluate("()=>{ const b=document.querySelector('#aiModalSlot [data-mlbr-share]'); if(b) b.click(); }")
-        await wait_for(pg, "()=>{ const m=document.getElementById('capModal'); return m && !m.hidden && window.CAP && CAP.items && CAP.items.length>0; }", 20)
-        await pg.wait_for_timeout(900)
-        aiN = await pg.evaluate("""()=>{ const cv=CAP.items[0].canvas; const slot=document.getElementById('aiModalSlot'); const md=slot.__mlbrModel||{};
-          return {name:CAP.name, w:cv?cv.width:0, h:cv?cv.height:0, url:cv&&cv.toDataURL?cv.toDataURL('image/png'):'', mp: md.price||null, basis: md.basisTxt||'', txt:(window.__CAPTXT||[]).join(' | '),
-            w52: md.metrics? {h:md.metrics.w52h, l:md.metrics.w52l}: null, posLi:[...document.querySelectorAll('#aiModalSlot .tcat[data-tcat="pos"] li')].map(x=>x.innerText.replace(/\\s+/g,' ').trim())}; }""")
-        if aiN.get('url'): save_dataurl(aiN['url'], os.path.join(OUT, PFX + "cap_nvda_ai.png"))
-        regp = nvq.get('regP')
-        exp_px = ('$' + format(regp, '.2f')) if isinstance(regp, (int, float)) and not nvq.get('open') else None
-        ntxt = aiN.get('txt', '')
-        npos_ok = True
-        m_n = re.search(r'52주 범위 내 위치 (\d+)%', ' | '.join(aiN['posLi']))
-        if m_n and isinstance(aiN.get('w52', {}).get('h') if isinstance(aiN.get('w52'), dict) else None, (int, float)):
-            p2 = round((aiN['mp'] - aiN['w52']['l']) / (aiN['w52']['h'] - aiN['w52']['l']) * 100)
-            npos_ok = abs(p2 - int(m_n.group(1))) <= 1
-        ck("[C4] NVDA AI 공유 카드 — 가격 = 정규장 종가($141.83, 장외 가격과 분리) · 52주 위치 일치 · 경쟁사 문구 0 · 실제 이미지 저장",
-           bool(aiN.get('url')) and aiN.get('w', 0) >= 1000 and npos_ok and ('인베스팅닷컴 스타일' not in ntxt)
-           and (exp_px is None or (isinstance(aiN.get('mp'), (int, float)) and abs(aiN['mp'] - regp) < 0.011))
-           and (exp_px is None or exp_px in ntxt),
-           {'name': aiN.get('name'), 'w': aiN.get('w'), 'mp': aiN.get('mp'), 'regP': regp, 'extP': nvq.get('extP'), 'open': nvq.get('open'), 'pos': aiN['posLi'][:1], 'exp': exp_px})
-        await pg.evaluate("()=>{ try{ closeCapModal(); }catch(_){} }")
-        await pg.wait_for_timeout(300)
-        await pg.evaluate("()=>{ try{ closeAiModal(); }catch(_){} }")
-        await pg.wait_for_timeout(400)
-        await pg.evaluate("()=>{ try{ closeSheet(); }catch(_){} }")
-        await pg.wait_for_timeout(400)
-
-        # [C5] 투자자 매매동향 캡처 (v4.12.77 P1-4 유지) + [C6] 24H 캡처
-        await pg.goto(BASE + "?nav=home&qa=v41278home-" + str(int(time.time())), wait_until="domcontentloaded", timeout=90000)
-        await wait_for(pg, "()=>!!(window.state && state.nav==='home' && document.getElementById('sbPill'))", 35)
-        await wait_for(pg, "()=>!!(typeof MKT_TREND!=='undefined' && MKT_TREND.data)", 25)
-        await pg.wait_for_timeout(1500)
-        capT = await pg.evaluate("""()=>{ try{ const pl=miniCapPayload('trend'); if(!pl) return {err:'payload null'}; const out=window.__ML_MINI_CAP.canvas('trend', pl);
-            return {text:out.text, name:out.name, url:out.cv.toDataURL('image/png'), live: pl.live, holiday: pl.holiday, phase: MKT_TREND.phase}; }catch(e){ return {err:String(e)}; } }""")
-        if capT.get('url'): save_dataurl(capT['url'], os.path.join(OUT, PFX + "cap_trend.png"))
-        tt = capT.get('text', '')
-        ck("[C5] 투자자 매매동향 캡처 — '데이터 준비 중' 0 · 휴장/마감 확정치 안내 · 제목에 '실시간' 없음",
-           bool(capT.get('url')) and ('데이터 준비 중' not in tt) and ('확정치 기준' in tt) and ('실시간 투자자 매매동향' not in tt) and capT.get('live') is False,
-           {'first': tt.split('\\n')[0][:80] if tt else '', 'phase': capT.get('phase')})
-        await wait_for(pg, "()=>document.querySelectorAll('.sb-ovc').length>=3", 20)
-        await pg.evaluate("()=>{ const b=document.querySelector('[data-sbcap]'); if(b) b.click(); }")
-        try:
-            await wait_for(pg, "()=>{ const m=document.getElementById('capModal'); return m && !m.hidden && window.CAP && CAP.items && CAP.items.length>0; }", 15)
+        if PART == 2:
+            # ── 캡처 전수 동기화 (화면 ↔ 캡처 1:1) ─────────────────────
+            # [C1] 증시 캘린더 캡처
+            await pg.goto(BASE + "?nav=calendar&qa=v41278cal-" + str(int(time.time())), wait_until="domcontentloaded", timeout=90000)
+            await wait_for(pg, "()=>!!(window.state && state.nav==='calendar' && document.getElementById('calGrid') && document.querySelector('#calGrid .calg-cell'))", 35)
+            await pg.wait_for_timeout(2500)
+            await pg.evaluate(TEXT_HOOK)
+            calcap = await pg.evaluate("""()=>{ try{ const out=capCalImage(); if(!out||!out.cv) return {err:'null'}; return {name:out.name, text:out.text, w:out.cv.width, h:out.cv.height, url:out.cv.toDataURL('image/png'), txt:(window.__CAPTXT||[]).join(' | '), filter:CAL.filter}; }catch(e){ return {err:String(e)}; } }""")
+            if calcap.get('url'): save_dataurl(calcap['url'], os.path.join(OUT, PFX + "cap_calendar.png"))
+            ctxt = calcap.get('txt', '')
+            ck("[C1] 증시 캘린더 캡처 — v4.12.77 핵심 필터 반영(name core) · Bank Holiday 0 · 휴장/한글 지표 포함 · 실제 이미지 저장",
+               bool(calcap.get('url')) and 'core' in (calcap.get('name') or '') and calcap.get('filter') == 'core'
+               and ('주요 경제지표 일정' in ctxt) and ('핵심' in ctxt) and ('Bank Holiday' not in ctxt) and ('휴장' in ctxt or 'FOMC' in ctxt or 'PCE' in ctxt),
+               {'name': calcap.get('name'), 'w': calcap.get('w'), 'h': calcap.get('h'), 'txt': ctxt[:220]})
+            # [C2] 지표 모달 캡처 (휴장 카드 → 모달)
+            await pg.evaluate("()=>document.querySelector('#calGrid .calg-cell[data-calday=\"2026-12-25\"]').click()")
+            await wait_for(pg, "()=>CAL.cal && CAL.cal.mode==='day'", 10)
             await pg.wait_for_timeout(700)
-            capO = await pg.evaluate("""()=>{ const cv=CAP.items[0].canvas; return {name:CAP.name, text:CAP.text, w:cv?cv.width:0, h:cv?cv.height:0, url:cv&&cv.toDataURL?cv.toDataURL('image/png'):''}; }""")
-            if capO.get('url'): save_dataurl(capO['url'], os.path.join(OUT, PFX + "cap_ov24.png"))
-            ck("[C6] 24H 글로벌 실시간 캡처 — 실제 생성(세로 카드 w≥900) · 이름 · 'KRX 공식' 고지 유지",
-               bool(capO.get('url')) and capO.get('w', 0) >= 900 and 'ov' in (capO.get('name') or '') and ('KRX' in (capO.get('text') or '') or '공식' in (capO.get('text') or '')),
-               {'name': capO.get('name'), 'w': capO.get('w'), 'h': capO.get('h'), 'text': (capO.get('text') or '')[:100]})
-            await pg.evaluate("()=>{ try{ closeCapModal(); }catch(_){} }")
-        except Exception as e:
-            ck("[C6] 24H 캡처", False, str(e)[:120])
+            await pg.evaluate("()=>document.querySelector('#calBody .cev').click()")
+            await wait_for(pg, "()=>{ const m=document.getElementById('calModal'); return m && !m.hidden; }", 10)
+            await pg.wait_for_timeout(500)
+            await pg.evaluate(TEXT_HOOK)
+            evcap = await pg.evaluate("""()=>{ try{ const out=capCalModalImage(); if(!out||!out.cv) return {err:'null'}; return {name:out.name, w:out.cv.width, h:out.cv.height, url:out.cv.toDataURL('image/png'), txt:(window.__CAPTXT||[]).join(' | ')}; }catch(e){ return {err:String(e)}; } }""")
+            if evcap.get('url'): save_dataurl(evcap['url'], os.path.join(OUT, PFX + "cap_event_modal.png"))
+            etxt = evcap.get('txt', '')
+            ck("[C2] 휴장·지표 모달 캡처 — P1-3 정화 유지('아직 발표 전'·'숫자 비교'·'방향이 한쪽으로' 0) · '무엇을 보는 지표'/'시장 영향' · 실제 이미지 저장",
+               bool(evcap.get('url')) and ('아직 발표 전' not in etxt) and ('숫자 비교' not in etxt) and ('방향이 한쪽으로' not in etxt)
+               and (('무엇을 보는 지표' in etxt) or ('시장 영향' in etxt)) and ('휴장' in etxt),
+               {'name': evcap.get('name'), 'w': evcap.get('w'), 'txt': etxt[:220]})
+            await pg.evaluate("()=>{ try{ closeCalModal(); }catch(_){} }")
+            await pg.wait_for_timeout(400)
 
-        ck("[Z1b] 모바일(PART2) pageerror 0 · 자사 4xx/5xx 0", len(pe) == 0 and len(bad) == 0, {'pe': pe[:3], 'bad': bad[:3]})
-        await ctx.close()
+            # [C3] 삼성전자 AI 공유 카드 (ml_stock_brief) — 52주 통일 · 경쟁사 문구 0
+            await pg.goto(BASE + "?nav=market&cat=stk&qa=v41278ai-" + str(int(time.time())), wait_until="domcontentloaded", timeout=90000)
+            await wait_for(pg, "()=>!!(window.state && state.tab==='stk')", 35)
+            await pg.wait_for_timeout(1500)
+            await pg.evaluate("()=>openSheet('samsung')")
+            await wait_for(pg, "()=>!!(document.getElementById('dsumPos') && typeof SHEET_SUM!=='undefined' && SHEET_SUM.model)", 30)
+            await pg.wait_for_timeout(2000)
+            sm = await pg.evaluate("""()=>{ const pos=(document.getElementById('dsumPos')||{}).innerText||''; const ends=[...document.querySelectorAll('.d52-end')].map(e=>e.innerText);
+              const tw=techW52Of(itemById('samsung'), null, {company: window.SHEET_SUM?SHEET_SUM.model:null});
+              return {pos, ends, tw: tw? {h: tw.w52h, l: tw.w52l}: null, p:num((state.quotes['samsung']||{}).p)}; }""")
+            await pg.evaluate("()=>document.getElementById('dAiBtn').click()")
+            await wait_for(pg, "()=>{ const slot=document.getElementById('aiModalSlot'); return slot && slot.querySelector('[data-mlbr-share]') && slot.__mlbrModel; }", 50)
+            await pg.wait_for_timeout(1500)
+            await pg.evaluate(TEXT_HOOK)
+            await pg.evaluate("()=>{ const b=document.querySelector('#aiModalSlot [data-mlbr-share]'); if(b) b.click(); }")
+            await wait_for(pg, "()=>{ const m=document.getElementById('capModal'); return m && !m.hidden && window.CAP && CAP.items && CAP.items.length>0; }", 20)
+            await pg.wait_for_timeout(900)
+            aiS = await pg.evaluate("""()=>{ const cv=CAP.items[0].canvas; const meta = cv && cv.__meta ? cv.__meta : null;
+              const slot=document.getElementById('aiModalSlot');
+              const posLi=[...document.querySelectorAll('#aiModalSlot .tcat[data-tcat="pos"] li')].map(x=>x.innerText.replace(/\\s+/g,' ').trim());
+              const md = slot.__mlbrModel || {};
+              return {name:CAP.name, w: cv?cv.width:0, h: cv?cv.height:0, url: cv&&cv.toDataURL?cv.toDataURL('image/png'):'', meta,
+                posLi, mw52h: md.metrics? md.metrics.w52h: null, mw52l: md.metrics? md.metrics.w52l: null, mp: md.price || null,
+                txt:(window.__CAPTXT||[]).join(' | ')}; }""")
+            if aiS.get('url'): save_dataurl(aiS['url'], os.path.join(OUT, PFX + "cap_samsung_ai.png"))
+            m_pos = re.search(r'52주 범위 내 위치 (\d+)%', ' | '.join(aiS['posLi']))
+            ai_pos = int(m_pos.group(1)) if m_pos else None
+            sum_pos = None
+            mm = re.search(r'(\d+)%', sm['pos'])
+            if mm:
+                sum_pos = int(mm.group(1))
+                if '상위' in sm['pos']: sum_pos = 100 - sum_pos
+            model_pos = None
+            if isinstance(aiS.get('mw52h'), (int, float)) and isinstance(aiS.get('mw52l'), (int, float)) and isinstance(aiS.get('mp'), (int, float)) and aiS['mw52h'] > aiS['mw52l']:
+                model_pos = round((aiS['mp'] - aiS['mw52l']) / (aiS['mw52h'] - aiS['mw52l']) * 100)
+            statxt = aiS.get('txt', '')
+            ck("[C3] 삼성전자 AI 공유 카드 — 52주 위치: 종합 탭 == AI 채점표 == 공유 카드 모델(같은 52주 고저) · '인베스팅닷컴 스타일' 0 · 실제 이미지 저장",
+               bool(aiS.get('url')) and aiS.get('w', 0) >= 1000 and ai_pos is not None and sum_pos is not None and abs(ai_pos - sum_pos) <= 1
+               and model_pos is not None and abs(model_pos - sum_pos) <= 1
+               and ('인베스팅닷컴 스타일' not in statxt) and isinstance(sm.get('tw'), dict) and abs(sm['tw']['h'] - aiS['mw52h']) < 1e-6 and abs(sm['tw']['l'] - aiS['mw52l']) < 1e-6,
+               {'summary': sm['pos'], 'aiLi': aiS['posLi'][:2], 'modelPos': model_pos, 'sumPos': sum_pos, 'w52': [aiS.get('mw52l'), aiS.get('mw52h')], 'name': aiS.get('name'), 'w': aiS.get('w')})
+            await pg.evaluate("()=>{ try{ closeCapModal(); }catch(_){} }")
+            await pg.wait_for_timeout(400)
+            await pg.evaluate("()=>{ try{ closeAiModal(); }catch(_){} }")
+            await pg.wait_for_timeout(500)
+            await pg.evaluate("()=>{ try{ closeSheet(); }catch(_){} }")
+            await pg.wait_for_timeout(600)
+
+            # [C4] NVDA AI 공유 카드 — 정규장 종가 / 시간외 분리
+            nvq = await pg.evaluate("()=>{ const q=state.quotes['nvda']||{}; return {p:q.p, regP:q.regP, extP:q.extP, open: typeof usRegularOpenNow==='function' && usRegularOpenNow()}; }")
+            await pg.evaluate("()=>openSheet('nvda')")
+            await pg.wait_for_timeout(3000)
+            await pg.evaluate("()=>document.getElementById('dAiBtn').click()")
+            await wait_for(pg, "()=>{ const slot=document.getElementById('aiModalSlot'); return slot && slot.querySelector('[data-mlbr-share]') && slot.__mlbrModel; }", 50)
+            await pg.wait_for_timeout(1500)
+            await pg.evaluate(TEXT_HOOK)
+            await pg.evaluate("()=>{ const b=document.querySelector('#aiModalSlot [data-mlbr-share]'); if(b) b.click(); }")
+            await wait_for(pg, "()=>{ const m=document.getElementById('capModal'); return m && !m.hidden && window.CAP && CAP.items && CAP.items.length>0; }", 20)
+            await pg.wait_for_timeout(900)
+            aiN = await pg.evaluate("""()=>{ const cv=CAP.items[0].canvas; const slot=document.getElementById('aiModalSlot'); const md=slot.__mlbrModel||{};
+              return {name:CAP.name, w:cv?cv.width:0, h:cv?cv.height:0, url:cv&&cv.toDataURL?cv.toDataURL('image/png'):'', mp: md.price||null, basis: md.basisTxt||'', txt:(window.__CAPTXT||[]).join(' | '),
+                w52: md.metrics? {h:md.metrics.w52h, l:md.metrics.w52l}: null, posLi:[...document.querySelectorAll('#aiModalSlot .tcat[data-tcat="pos"] li')].map(x=>x.innerText.replace(/\\s+/g,' ').trim())}; }""")
+            if aiN.get('url'): save_dataurl(aiN['url'], os.path.join(OUT, PFX + "cap_nvda_ai.png"))
+            regp = nvq.get('regP')
+            exp_px = ('$' + format(regp, '.2f')) if isinstance(regp, (int, float)) and not nvq.get('open') else None
+            ntxt = aiN.get('txt', '')
+            npos_ok = True
+            m_n = re.search(r'52주 범위 내 위치 (\d+)%', ' | '.join(aiN['posLi']))
+            if m_n and isinstance(aiN.get('w52', {}).get('h') if isinstance(aiN.get('w52'), dict) else None, (int, float)):
+                p2 = round((aiN['mp'] - aiN['w52']['l']) / (aiN['w52']['h'] - aiN['w52']['l']) * 100)
+                npos_ok = abs(p2 - int(m_n.group(1))) <= 1
+            ck("[C4] NVDA AI 공유 카드 — 가격 = 정규장 종가($141.83, 장외 가격과 분리) · 52주 위치 일치 · 경쟁사 문구 0 · 실제 이미지 저장",
+               bool(aiN.get('url')) and aiN.get('w', 0) >= 1000 and npos_ok and ('인베스팅닷컴 스타일' not in ntxt)
+               and (exp_px is None or (isinstance(aiN.get('mp'), (int, float)) and abs(aiN['mp'] - regp) < 0.011))
+               and (exp_px is None or exp_px in ntxt),
+               {'name': aiN.get('name'), 'w': aiN.get('w'), 'mp': aiN.get('mp'), 'regP': regp, 'extP': nvq.get('extP'), 'open': nvq.get('open'), 'pos': aiN['posLi'][:1], 'exp': exp_px})
+            await pg.evaluate("()=>{ try{ closeCapModal(); }catch(_){} }")
+            await pg.wait_for_timeout(300)
+            await pg.evaluate("()=>{ try{ closeAiModal(); }catch(_){} }")
+            await pg.wait_for_timeout(400)
+            await pg.evaluate("()=>{ try{ closeSheet(); }catch(_){} }")
+            await pg.wait_for_timeout(400)
+
+            # [C5] 투자자 매매동향 캡처 (v4.12.77 P1-4 유지) + [C6] 24H 캡처
+            await pg.goto(BASE + "?nav=home&qa=v41278home-" + str(int(time.time())), wait_until="domcontentloaded", timeout=90000)
+            await wait_for(pg, "()=>!!(window.state && state.nav==='home' && document.getElementById('sbPill'))", 35)
+            await wait_for(pg, "()=>!!(typeof MKT_TREND!=='undefined' && MKT_TREND.data)", 25)
+            await pg.wait_for_timeout(1500)
+            capT = await pg.evaluate("""()=>{ try{ const pl=miniCapPayload('trend'); if(!pl) return {err:'payload null'}; const out=window.__ML_MINI_CAP.canvas('trend', pl);
+                return {text:out.text, name:out.name, url:out.cv.toDataURL('image/png'), live: pl.live, holiday: pl.holiday, phase: MKT_TREND.phase}; }catch(e){ return {err:String(e)}; } }""")
+            if capT.get('url'): save_dataurl(capT['url'], os.path.join(OUT, PFX + "cap_trend.png"))
+            tt = capT.get('text', '')
+            ck("[C5] 투자자 매매동향 캡처 — '데이터 준비 중' 0 · 휴장/마감 확정치 안내 · 제목에 '실시간' 없음",
+               bool(capT.get('url')) and ('데이터 준비 중' not in tt) and ('확정치 기준' in tt) and ('실시간 투자자 매매동향' not in tt) and capT.get('live') is False,
+               {'first': tt.split('\\n')[0][:80] if tt else '', 'phase': capT.get('phase')})
+            await wait_for(pg, "()=>document.querySelectorAll('.sb-ovc').length>=3", 20)
+            await pg.evaluate("()=>{ const b=document.querySelector('[data-sbcap]'); if(b) b.click(); }")
+            try:
+                await wait_for(pg, "()=>{ const m=document.getElementById('capModal'); return m && !m.hidden && window.CAP && CAP.items && CAP.items.length>0; }", 15)
+                await pg.wait_for_timeout(700)
+                capO = await pg.evaluate("""()=>{ const cv=CAP.items[0].canvas; return {name:CAP.name, text:CAP.text, w:cv?cv.width:0, h:cv?cv.height:0, url:cv&&cv.toDataURL?cv.toDataURL('image/png'):''}; }""")
+                if capO.get('url'): save_dataurl(capO['url'], os.path.join(OUT, PFX + "cap_ov24.png"))
+                ck("[C6] 24H 글로벌 실시간 캡처 — 실제 생성(세로 카드 w≥900) · 이름 · 'KRX 공식' 고지 유지",
+                   bool(capO.get('url')) and capO.get('w', 0) >= 900 and 'ov' in (capO.get('name') or '') and ('KRX' in (capO.get('text') or '') or '공식' in (capO.get('text') or '')),
+                   {'name': capO.get('name'), 'w': capO.get('w'), 'h': capO.get('h'), 'text': (capO.get('text') or '')[:100]})
+                await pg.evaluate("()=>{ try{ closeCapModal(); }catch(_){} }")
+            except Exception as e:
+                ck("[C6] 24H 캡처", False, str(e)[:120])
+
+            ck("[Z1b] 모바일(PART2) pageerror 0 · 자사 4xx/5xx 0", len(pe) == 0 and len(bad) == 0, {'pe': pe[:3], 'bad': bad[:3]})
+            await ctx.close()
+            rep_path2 = os.path.join(OUT, ("v41278_local_" if LOCAL else "v41278_") + "verify_report.json")
+            prev2 = []
+            try: prev2 = [x for x in json.load(open(rep_path2, encoding='utf-8')) if not re.match(r'\[(C\d|I\d|PC\d|Z[12]b?)', x['name'])]
+            except Exception: prev2 = []
+            ALL2 = prev2 + RES
+            okn2 = sum(1 for x in ALL2 if x['ok'])
+            print("\n=== PART2 %d/%d PASS (total %d) ===" % (sum(1 for x in RES if x['ok']), len(RES), len(ALL2)))
+            json.dump(ALL2, open(rep_path2, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+            await b.close()
+            if httpd: httpd.shutdown()
+            if okn2 < len(ALL2): print("FAILED:", [x['name'] for x in ALL2 if not x['ok']]); sys.exit(1)
+            return
+
+
 
         # ── 다국어(EN/JA/ZH) ────────────────────────────────────────
         for lg in ('en', 'ja', 'zh'):
@@ -688,7 +704,7 @@ async def main():
         httpd.shutdown()
     rep_path = os.path.join(OUT, ("v41278_local_" if LOCAL else "v41278_") + "verify_report.json")
     prev = []
-    if PART == 2:
+    if PART >= 2:
         try: prev = [x for x in json.load(open(rep_path, encoding='utf-8')) if not re.match(r'\[(C\d|I\d|PC\d|Z2)', x['name'])]
         except Exception: prev = []
     ALL = prev + RES
