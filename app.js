@@ -4797,30 +4797,10 @@ async function ovSparkFetch(code) {
   if (OV_SPK.inf[up]) return OV_SPK.inf[up];
   OV_SPK.inf[up] = (async () => {
     let closes = [];
-    if (!OV_GATE_ONLY.includes(up)) {
-      try {
-        const j = await ovDirectJSON('https://www.okx.com/api/v5/market/candles?instId=' + encodeURIComponent(ovSymOf(up) + '-USDT-SWAP') + '&bar=15m&limit=96', 3200);
-        const rows = (j && Array.isArray(j.data)) ? j.data : [];
-        closes = rows.slice().reverse().map((r) => num(r[4])).filter((v) => v > 0);
-      } catch (_) { closes = []; }
-    }
-    /* v4.12.70 · Gate 직결(CORS *) 보조 — 삼성전기(009150)처럼 Gate 전용 종목은 워커가 공용 IP 429 로 막히면
-       스파크라인이 통째로 비었다. 브라우저에서 Gate 를 한 번 직접 시도해 빈칸을 없앤다(모양만 쓰므로 환율 무관). */
-    if (closes.length < 3) {
-      const gc = ovSymOf(up) + '_USDT';
-      for (const host of ['https://api.gateio.ws', 'https://fx-api.gateio.ws']) {
-        if (closes.length >= 3) break;
-        try {
-          const j = await ovDirectJSON(host + '/api/v4/futures/usdt/candlesticks?contract=' + encodeURIComponent(gc) + '&interval=15m&limit=96', 3600);
-          const arr = Array.isArray(j) ? j : [];
-          const cs = arr.map((x) => num(x.c)).filter((v) => v > 0);
-          if (cs.length > 2) closes = cs.slice(-96);
-        } catch (_) {}
-      }
-    }
-    /* v4.9.9h · Gate 전용·워커 폴백은 거래소 공용 IP 429 로 한 번 실패할 수 있다 — 최대 3번 천천히 다시 시도 */
+    /* v4.12.92 · Hyperliquid 100% — OKX·Gate 브라우저 직결 제거, 워커 /kr/overseas-candles(Hyperliquid candleSnapshot)만
+       호출한다. 거래소 공용 IP 429 로 한 번 실패할 수 있어 최대 3번 천천히 다시 시도. */
     for (let attempt = 0; attempt < 3 && closes.length < 3; attempt++) {
-      if (attempt) await new Promise((res) => setTimeout(res, 700 * attempt));
+      if (attempt) await new Promise((res) => setTimeout(res, 600 * attempt));
       try {
         const j = await mlApiJSON('/kr/overseas-candles?id=' + encodeURIComponent(up) + '&tf=15m', 8000);
         const cs = (j && Array.isArray(j.candles)) ? j.candles : [];
@@ -5386,6 +5366,7 @@ function ovSheetOnRef() {
 }
 /* v4.9.9a · OKX 캔들 브라우저 직결 — 워커 응답과 같은 모양(j)으로 돌려준다. 실패 시 throw → 워커 폴백 */
 async function ovOkxCandles(it, range, apiTf) {
+  if (!SRCF.okx) throw new Error('OKX off');   /* v4.12.92 · OKX 직결 제거(데드 코드 안전핀) */
   const code = String(it.key || '').toUpperCase();
   const meta = OV_META.find((m) => m.code === code) || {};
   const row = ovRowOf(code) || {};
