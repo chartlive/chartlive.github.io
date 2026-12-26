@@ -1,0 +1,25 @@
+# MarketLive Cloudflare Pages _redirects
+# Genuine HTTP 200 rewrites for SPA deep links (replaces GitHub Pages 404.html fallback)
+# Exact matches to ML_ROUTES in app.js — keep in sync!
+# NOTE: /kimp and /report already have static SEO landing pages (kimp/index.html, report/index.html).
+# CF Pages evaluates _redirects before static assets, so keep them un-rewritten to preserve SEO pages.
+
+/supply     /  200
+/market     /  200
+/news       /  200
+/calendar   /  200
+/watch      /  200
+/paper      /  200
+/liq        /  200
+/fedwatch   /  200
+
+# v4.12.89b · 끝 슬래시(/) 변형은 301 로 슬래시 없는 주소로 정규화한다.
+#   (/supply/ 에 200 rewrite 로 index.html 을 주면 상대 경로 styles.css·app.js·sw.js 가 /supply/styles.css 로 풀려 깨진다)
+/supply/    /supply    301
+/market/    /market    301
+/news/      /news      301
+/calendar/  /calendar  301
+/watch/     /watch     301
+/paper/     /paper     301
+/liq/       /liq       301
+/fedwatch/  /fedwatch  301

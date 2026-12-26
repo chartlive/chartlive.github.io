@@ -82,7 +82,7 @@ window.__ML_SVG = function (name, cls, size) {
 (function () {
   'use strict';
 
-  const VERSION = '4.12.89';   /* v4.12.78 · 예배당 의자 방향 반전 · 화성 3D 비율(resize fitCam) · 상태바 A안(알약 1개) */   /* v4.12.75 · 공매도 30거래일 줄그래프 + 누적 공매도 거래 · 매출·영업이익 2중 막대 · 재무 건강검진 4칸 */   /* v4.12.69 · 고정 산타 루나 영상 누끼 · 휴장일 랭킹 라벨 */   /* v4.12.67 · 360° 정장 루나 즉시 · ?codes= 데이터 절감 · P1/P2/EN 마감 */   /* v4.12.65 · 🔄 트레이딩룸 정장 루나 16방향 360° 턴테이블 아틀라스(4×4·22.5°·로더 0·번들 0) + 홈 지수 카드 정리(원/달러 기준 박스 제거 · 지연 배지 ≥10분) + 시가총액 조 콤마 */   /* v4.12.62 · 미국 지수선물 차트까지 Ostium 봉으로 통일 · 인베스팅 혼기 제거 · 상세 제목 잘림·설명 고아줄 교정 · 기업·재무 '불러오는 중' 표시 */
+  const VERSION = '4.12.89b';   /* v4.12.78 · 예배당 의자 방향 반전 · 화성 3D 비율(resize fitCam) · 상태바 A안(알약 1개) */   /* v4.12.75 · 공매도 30거래일 줄그래프 + 누적 공매도 거래 · 매출·영업이익 2중 막대 · 재무 건강검진 4칸 */   /* v4.12.69 · 고정 산타 루나 영상 누끼 · 휴장일 랭킹 라벨 */   /* v4.12.67 · 360° 정장 루나 즉시 · ?codes= 데이터 절감 · P1/P2/EN 마감 */   /* v4.12.65 · 🔄 트레이딩룸 정장 루나 16방향 360° 턴테이블 아틀라스(4×4·22.5°·로더 0·번들 0) + 홈 지수 카드 정리(원/달러 기준 박스 제거 · 지연 배지 ≥10분) + 시가총액 조 콤마 */   /* v4.12.62 · 미국 지수선물 차트까지 Ostium 봉으로 통일 · 인베스팅 혼기 제거 · 상세 제목 잘림·설명 고아줄 교정 · 기업·재무 '불러오는 중' 표시 */
   /* v4.12.42b · 에셋(루나·레오 영상/포스터 등) URL 캐시버스팅 — 키잉 수정본을 Cloudflare 4시간 캐시 밖으로 */
   const ASSET_V = '4.12.85b';
   const ICO = (n, c, s) => window.__ML_SVG(n, c, s);
@@ -6984,7 +6984,7 @@ window.__ML_SVG = function (name, cls, size) {
   /* ══════════════════════════════════════════════════════════════════
      v4.10.2 · 📢 공지사항 / 패치노트 — 실제 git 히스토리 기준 타임라인 (최신→과거)
      ══════════════════════════════════════════════════════════════════ */
-  const NOTICE_LATEST = '4.12.89';
+  const NOTICE_LATEST = '4.12.89b';
   const NOTICE_LS = 'ml.noticeReadVer';
   /* v4.12.23 · 📢 공지사항 대정비(사용자 요청) — 사소한 수정·개발 용어는 다 빼고,
      일반 이용자가 체감하는 굵직한 소식 5건만 짧고 쉽게 4개국어 [한국어, English, 中文, 日本語] */
@@ -7321,8 +7321,19 @@ window.__ML_SVG = function (name, cls, size) {
          'リアルタイムの国内・米国指数、為替、暗号資産、ニュースを1画面にまとめました',
          'インストール不要でブラウザやホーム画面追加から、すべて無料です'] ] }
   ];
+  /* v4.12.89b · ☁️ Cloudflare Pages 무료 이전 사전 공지 — 공지사항 맨 위 짧은 안내 1줄
+     · 전환 완료 확인 후: CF_MIGRATE_NOTICE = false 로 끄거나 문구를 '이전 완료!' 안내로 바꾸면 된다.
+     · 색·여백은 v480_widgets.css 의 .w480-nt-cfmig */
+  const CF_MIGRATE_NOTICE = true;
+  const CF_MIGRATE_TXT = [
+    '☁️ 서버 더 빠른 곳으로 이전 작업 중 (일시 불안정할 수 있음, 주소 동일)',
+    '☁️ Moving to a faster server (brief instability possible, same address)',
+    '☁️ 正在迁移到更快的服务器（可能短暂不稳定，网址不变）',
+    '☁️ より速いサーバーへ移行中（一時的に不安定になる場合あり・URLは同じ）'
+  ];
   function noticeHtml() {
     const li = LI();
+    const cfmig = CF_MIGRATE_NOTICE ? ('<div class="w480-nt-cfmig" role="note">' + esc(CF_MIGRATE_TXT[li] || CF_MIGRATE_TXT[0]) + '</div>') : '';
     const rows = NOTICE_DAYS.map((d, i) => {
       const ttl = (d.title && (d.title[li] || d.title[0])) || '';
       const bl = (d.bullets && (d.bullets[li] || d.bullets[0])) || [];
@@ -7338,7 +7349,7 @@ window.__ML_SVG = function (name, cls, size) {
         '</details>' +
       '</section>';
     }).join('');
-    return '<div class="w480-nt w480-nt-days">' + rows + '</div>';
+    return cfmig + '<div class="w480-nt w480-nt-days">' + rows + '</div>';
   }
   function openNoticeModal() {
     let m = null;

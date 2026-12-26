@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0b111e" />
+<meta name="color-scheme" content="dark" />
+<title>연준 금리 인하 확률(FedWatch·EFFR) 읽는 법 | 마켓라이브</title>
+<meta name="description" content="CME FedWatch, 뉴욕연은 EFFR, 30일 연방기금선물(ZQ)의 차이와 회의별 금리 확률이 계산되는 원리, 확률을 읽는 순서와 흔한 오해를 정리한 가이드." />
+<meta name="robots" content="index,follow,max-image-preview:large" />
+<link rel="canonical" href="https://marketlive.kr/guide/fedwatch/" />
+<link rel="alternate" hreflang="ko" href="https://marketlive.kr/guide/fedwatch/" />
+<link rel="alternate" hreflang="x-default" href="https://marketlive.kr/guide/fedwatch/" />
+<link rel="icon" href="/favicon.ico?v=4.12.54" sizes="any" />
+<link rel="icon" type="image/png" sizes="48x48" href="/icons/icon-48.png?v=4.12.54" />
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png?v=4.12.54" />
+<meta property="og:type" content="article" />
+<meta property="og:locale" content="ko_KR" />
+<meta property="og:site_name" content="마켓라이브" />
+<meta property="og:url" content="https://marketlive.kr/guide/fedwatch/" />
+<meta property="og:title" content="연준 금리 인하 확률(FedWatch·EFFR) 읽는 법 | 마켓라이브" />
+<meta property="og:description" content="CME FedWatch, 뉴욕연은 EFFR, 30일 연방기금선물(ZQ)의 차이와 회의별 금리 확률이 계산되는 원리, 확률을 읽는 순서와 흔한 오해를 정리한 가이드." />
+<meta property="og:image" content="https://marketlive.kr/icons/og-share.png?v=4.12.54" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="마켓라이브 — 실시간 코스피·야간선물·나스닥 선물·코인 시세" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:site" content="@marketlive_kr" />
+<meta name="twitter:creator" content="@marketlive_kr" />
+<meta name="twitter:title" content="연준 금리 인하 확률(FedWatch·EFFR) 읽는 법 | 마켓라이브" />
+<meta name="twitter:description" content="CME FedWatch, 뉴욕연은 EFFR, 30일 연방기금선물(ZQ)의 차이와 회의별 금리 확률이 계산되는 원리, 확률을 읽는 순서와 흔한 오해를 정리한 가이드." />
+<meta name="twitter:image" content="https://marketlive.kr/icons/og-share.png?v=4.12.54" />
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Article",
+   "@id": "https://marketlive.kr/guide/fedwatch/#article",
+   "headline": "연준 금리 확률(FedWatch·EFFR·연방기금선물) 읽는 법",
+   "name": "연준 금리 인하 확률(FedWatch·EFFR) 읽는 법 | 마켓라이브",
+   "description": "CME FedWatch, 뉴욕연은 EFFR, 30일 연방기금선물(ZQ)의 차이와 회의별 금리 확률이 계산되는 원리, 확률을 읽는 순서와 흔한 오해를 정리한 가이드.",
+   "inLanguage": "ko-KR",
+   "articleSection": "거시 · 연준 금리",
+   "datePublished": "2026-12-26",
+   "dateModified": "2026-12-26",
+   "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://marketlive.kr/guide/fedwatch/"
+   },
+   "url": "https://marketlive.kr/guide/fedwatch/",
+   "image": [
+    "https://marketlive.kr/icons/og-share.png?v=4.12.54"
+   ],
+   "author": {
+    "@type": "Organization",
+    "@id": "https://marketlive.kr/#organization",
+    "name": "마켓라이브",
+    "url": "https://marketlive.kr/",
+    "logo": {
+     "@type": "ImageObject",
+     "url": "https://marketlive.kr/icons/icon-192.png"
+    }
+   },
+   "publisher": {
+    "@type": "Organization",
+    "@id": "https://marketlive.kr/#organization",
+    "name": "마켓라이브",
+    "url": "https://marketlive.kr/",
+    "logo": {
+     "@type": "ImageObject",
+     "url": "https://marketlive.kr/icons/icon-192.png"
+    }
+   },
+   "isPartOf": {
+    "@type": "WebSite",
+    "@id": "https://marketlive.kr/#website",
+    "name": "마켓라이브",
+    "url": "https://marketlive.kr/"
+   }
+  },
+  {
+   "@type": "FAQPage",
+   "@id": "https://marketlive.kr/guide/fedwatch/#faq",
+   "inLanguage": "ko-KR",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "마켓라이브 연준 금리 확률은 CME FedWatch와 같은 숫자인가?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "아니다. 마켓라이브는 30일 연방기금선물(ZQ) 가격과 뉴욕연은 EFFR을 기준으로 확률을 직접 계산한다. 계산 방식과 기준 시각이 달라 CME FedWatch 공식 수치와 수 %포인트 차이가 날 수 있다. 카드 하단에 출처와 기준 계약을 표시한다."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "EFFR은 어디서 보나?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "뉴욕 연은이 매 영업일 실효 연방기금금리(EFFR)를 발표한다. 마켓라이브 카드에서는 기준금리 목표범위와 함께 EFFR 값과 날짜를 보여 준다. 기준금리 목표범위는 연준이 정하고, EFFR은 그 범위 안에서 실제 거래로 정해진다는 차이가 있다."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "연방기금선물 가격이 오르면 금리도 오르는 건가?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "반대다. 30일 연방기금선물 가격은 100에서 기대 평균금리를 뺀 값이라, 가격이 오르면 기대 금리가 내려간 것을 의미한다. 금리 인하 기대가 커질수록 선물 가격은 올라간다."
+     }
+    }
+   ]
+  },
+  {
+   "@type": "BreadcrumbList",
+   "@id": "https://marketlive.kr/guide/fedwatch/#breadcrumb",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "마켓라이브",
+     "item": "https://marketlive.kr/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "가이드",
+     "item": "https://marketlive.kr/guide/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "연준 금리 확률",
+     "item": "https://marketlive.kr/guide/fedwatch/"
+    }
+   ]
+  }
+ ]
+}
+</script>
+<!-- Google AdSense 심사용 비동기 스크립트 (about.html·privacy.html 과 동일 방식, 광고 단위 없음) -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6434460045873857" crossorigin="anonymous"></script>
+<style>
+:root{color-scheme:dark;--gold:#f4c95d;--gold2:#ffe2a0;--txt:#eef2f9;--sub:#c3cde0;--mut:#8491a6}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;min-height:100vh;background:radial-gradient(120% 60% at 50% 0%,#162038 0%,#0b111e 52%,#070b14 100%) no-repeat;background-color:#0b111e;color:var(--txt);font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;line-height:1.8;word-break:keep-all;overflow-x:hidden}
+a{color:var(--gold)}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wrap{width:min(900px,100%);margin:0 auto;padding:0 18px}
+.wrap.wide{width:min(1120px,100%)}
+.skip{position:absolute;left:-9999px;top:0;background:var(--gold);color:#1a1206;padding:8px 12px;border-radius:0 0 10px 0;font-weight:800;z-index:99}
+.skip:focus{left:0}
+.hd{position:sticky;top:0;z-index:30;background:rgba(9,14,25,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid rgba(244,201,93,.14)}
+.hd .wrap{display:flex;align-items:center;gap:9px;height:56px}
+.brand{display:flex;align-items:center;gap:9px;color:#fff;font-weight:800;font-size:17px;letter-spacing:-.3px;text-decoration:none;white-space:nowrap}
+.brand img{width:30px;height:30px;border-radius:9px;box-shadow:0 0 0 1px rgba(244,201,93,.35)}
+.brand i{font-style:normal;color:var(--gold)}
+.tag{font-size:10.5px;font-weight:700;color:var(--gold2);border:1px solid rgba(244,201,93,.4);border-radius:999px;padding:2px 8px;white-space:nowrap}
+.hd nav{margin-left:auto;display:flex;align-items:center;gap:12px;font-size:13px}
+.hd nav a{color:#c9d3e4;text-decoration:none;font-weight:600;white-space:nowrap}
+.hd nav a.go{color:#1a1206;background:linear-gradient(120deg,#ffe08a,#f0b94a);padding:7px 13px;border-radius:999px;font-weight:800}
+@media(max-width:520px){.hd .tag{display:none}.hd nav a.lnk{display:none}}
+.crumb{display:flex;flex-wrap:wrap;align-items:center;gap:7px;font-size:12.5px;color:var(--mut);padding:20px 0 0}
+.crumb a{color:#b9c4d8;text-decoration:none}
+.crumb a:hover{color:var(--gold)}
+.crumb .sep{color:#5f6c82}
+.art-hd{padding:18px 0 6px}
+.eyebrow{display:inline-flex;align-items:center;font-size:12px;font-weight:700;color:var(--gold2);background:rgba(244,201,93,.1);border:1px solid rgba(244,201,93,.32);border-radius:999px;padding:4px 11px;margin-bottom:12px}
+h1{margin:0;font-size:clamp(26px,4.8vw,39px);line-height:1.28;letter-spacing:-1px;color:#fff;font-weight:800}
+.lead{margin:14px 0 0;font-size:16px;line-height:1.82;color:#d5deeb}
+.meta{margin:12px 0 0;font-size:12.5px;color:var(--mut)}
+.sec{padding:26px 0 2px;border-top:1px solid rgba(244,201,93,.13);margin-top:24px}
+.sec.first{border-top:0;margin-top:8px;padding-top:14px}
+h2{margin:0 0 10px;font-size:clamp(19px,3vw,24px);line-height:1.4;letter-spacing:-.5px;color:#fff;font-weight:800}
+h3{margin:20px 0 6px;font-size:16.5px;line-height:1.5;color:var(--gold2);font-weight:800}
+p{margin:0 0 12px;font-size:15.3px;line-height:1.86;color:var(--sub)}
+p b,li b{color:#fff}
+.formula{margin:14px 0;padding:14px 16px;border-radius:14px;background:rgba(244,201,93,.07);border:1px solid rgba(244,201,93,.3);color:var(--gold2);font-size:14.5px;font-weight:700;line-height:1.75;letter-spacing:-.2px;overflow-wrap:anywhere}
+.tw{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 14px;border:1px solid rgba(244,201,93,.2);border-radius:14px;background:rgba(13,20,35,.7)}
+table{width:100%;border-collapse:collapse;font-size:13.6px;line-height:1.65}
+th,td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid rgba(255,255,255,.07)}
+thead th{color:var(--gold2);font-weight:800;font-size:12.8px;background:rgba(244,201,93,.07);white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+td:first-child{color:#e8edf6;font-weight:700}
+td.num,th.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tcap{margin:-6px 0 12px;font-size:12px;color:var(--mut)}
+@media(max-width:640px){
+.tw{overflow-x:visible;border:0;background:transparent;border-radius:0}
+.tw table{display:block}
+.tw thead{display:none}
+.tw tbody{display:grid;gap:8px}
+.tw tr{display:block;background:rgba(255,255,255,.03);border:1px solid rgba(244,201,93,.18);border-radius:12px;padding:4px 12px}
+.tw td{display:grid;grid-template-columns:minmax(74px,38%) 1fr;gap:10px;border-bottom:1px solid rgba(255,255,255,.06);padding:8px 0;font-size:13.2px;line-height:1.6;text-align:left}
+.tw td:last-child{border-bottom:0}
+.tw td::before{content:attr(data-label);color:var(--gold2);font-weight:700;font-size:12px}
+.tw td:first-child{color:#fff}
+.tw td.num{white-space:normal}
+.tw td .v{color:#d5deeb;min-width:0;overflow-wrap:anywhere}
+.tw td:first-child .v{color:#fff;font-weight:700}
+}
+ul.cl,ol.st{margin:8px 0 14px;padding:0;list-style:none;display:grid;gap:8px}
+ul.cl li,ol.st li{position:relative;padding:10px 13px 10px 38px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);font-size:14.3px;line-height:1.75;color:var(--sub)}
+ul.cl li::before{content:"\2713";position:absolute;left:13px;top:10px;color:var(--gold);font-weight:800;font-size:13px}
+ol.st{counter-reset:st}
+ol.st li{counter-increment:st}
+ol.st li::before{content:counter(st);position:absolute;left:11px;top:11px;width:20px;height:20px;border-radius:7px;display:grid;place-items:center;background:rgba(244,201,93,.16);border:1px solid rgba(244,201,93,.4);color:var(--gold2);font-size:12px;font-weight:800;line-height:1}
+.note{margin:14px 0;padding:13px 15px;border-radius:14px;background:rgba(244,201,93,.06);border-left:3px solid var(--gold);font-size:14px;color:#d5deeb;line-height:1.8}
+.note b{color:var(--gold2)}
+.example{margin:14px 0;padding:14px 16px;border-radius:14px;background:linear-gradient(180deg,rgba(22,30,50,.85),rgba(12,18,32,.9));border:1px solid rgba(244,201,93,.24)}
+.example .ex-t{display:block;font-size:12px;font-weight:800;color:var(--gold);letter-spacing:.2px;margin-bottom:5px}
+.example p{margin:0;font-size:14.3px;color:#d5deeb}
+.cta{margin:26px 0 4px;padding:22px 18px;border-radius:20px;text-align:center;background:radial-gradient(90% 140% at 50% 0%,rgba(244,201,93,.15),rgba(15,22,38,.96) 62%);border:1px solid rgba(244,201,93,.4)}
+.cta h2{font-size:clamp(18px,2.8vw,22px);margin-bottom:8px}
+.cta p{margin:0 auto;max-width:640px;font-size:14px;color:var(--sub)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:52px;padding:0 22px;margin-top:16px;border-radius:14px;background:linear-gradient(120deg,#ffe08a,#f0b94a);color:#1a1206!important;font-size:16px;font-weight:800;text-decoration:none;letter-spacing:-.2px;border:1px solid rgba(255,236,180,.85);box-shadow:0 10px 26px rgba(244,180,70,.24)}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:scale(.985)}
+.ctanote{margin:9px 0 0;font-size:12px;color:var(--mut)}
+.faq{margin-top:6px;display:grid;gap:8px}
+details{background:rgba(255,255,255,.03);border:1px solid rgba(244,201,93,.18);border-radius:14px}
+summary{cursor:pointer;list-style:none;padding:13px 15px;font-size:14.6px;font-weight:700;color:#eef2f9;line-height:1.55;display:flex;gap:8px}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"Q";flex:0 0 auto;color:var(--gold);font-weight:800}
+details[open] summary{color:var(--gold2)}
+.ans{padding:0 15px 14px 33px;font-size:14px;color:var(--sub);line-height:1.82}
+.disc{margin:22px 0 0;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);font-size:12.4px;color:#96a3b8;line-height:1.7}
+.rel{margin-top:34px}
+.rel h2{font-size:18px;margin-bottom:10px}
+.rel-grid{display:grid;gap:10px}
+@media(min-width:640px){.rel-grid{grid-template-columns:repeat(3,1fr)}}
+.rel-grid a{display:block;text-decoration:none;background:linear-gradient(180deg,rgba(22,30,50,.9),rgba(12,18,32,.95));border:1px solid rgba(244,201,93,.18);border-radius:16px;padding:14px;transition:border-color .15s,transform .15s}
+.rel-grid a:hover{border-color:rgba(244,201,93,.5);transform:translateY(-1px)}
+.rel-grid b{display:block;font-size:14.5px;color:#fff;line-height:1.45}
+.rel-grid span{display:block;margin-top:4px;font-size:12.3px;color:var(--mut);line-height:1.6}
+footer.ft{margin-top:40px;border-top:1px solid rgba(244,201,93,.16);padding:22px 0 34px;font-size:12px;color:var(--mut)}
+.ft .wrap{display:grid;gap:10px;text-align:center}
+.ft nav{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+.ft a{color:#c9d3e4;text-decoration:none}
+.ft a:hover{color:var(--gold)}
+.ft small{line-height:1.75}
+.hub-grid{display:grid;gap:12px;margin-top:18px}
+@media(min-width:640px){.hub-grid{grid-template-columns:1fr 1fr}}
+@media(min-width:960px){.hub-grid{grid-template-columns:repeat(3,1fr)}}
+.hub-card{display:flex;flex-direction:column;text-decoration:none;background:linear-gradient(180deg,rgba(22,30,50,.92),rgba(12,18,32,.96));border:1px solid rgba(244,201,93,.2);border-radius:18px;padding:17px 16px 15px;transition:border-color .15s,transform .15s;min-width:0}
+.hub-card:hover{border-color:rgba(244,201,93,.55);transform:translateY(-2px)}
+.hub-card .em{font-size:20px;line-height:1.2;margin-bottom:8px}
+.hub-card .k{font-size:11px;font-weight:800;color:var(--gold);letter-spacing:.3px}
+.hub-card h2{margin:5px 0 0;font-size:17px;line-height:1.42;letter-spacing:-.3px}
+.hub-card p{margin:7px 0 0;font-size:13.4px;line-height:1.72;color:var(--sub);flex:1}
+.hub-card em{display:inline-block;margin-top:12px;font-style:normal;font-size:12.5px;font-weight:800;color:var(--gold)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문 바로가기</a>
+<header class="hd">
+  <div class="wrap">
+    <a class="brand" href="/"><img src="/icons/icon-192.png" width="30" height="30" alt="마켓라이브 로고" /><span>마켓<i>라이브</i></span></a>
+    <span class="tag">가이드</span>
+    <nav aria-label="가이드 메뉴">
+      <a class="lnk" href="/guide/">가이드 전체</a>
+      <a class="go" href="/">시세 보기 →</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+  <div class="wrap">
+    <nav class="crumb" aria-label="현재 위치"><a href="/">마켓라이브</a><span class="sep" aria-hidden="true">›</span><a href="/guide/">가이드</a><span class="sep" aria-hidden="true">›</span><span>연준 금리 확률</span></nav>
+    <article>
+      <header class="art-hd">
+        <span class="eyebrow">거시 · 연준 금리</span>
+        <h1>연준 금리 확률(FedWatch·EFFR·연방기금선물) 읽는 법</h1>
+        <p class="lead">FOMC를 앞두고 시장이 금리를 동결할지, 내릴지, 올릴지를 확률로 보여 주는 표가 자주 인용된다. 이 숫자가 어디서 나오고 무엇을 뜻하는지, 세 가지 이름을 구분해 정리한다.</p>
+        <p class="meta">업데이트 2026-12-26 · 읽는 시간 약 5분 · 마켓라이브 가이드</p>
+      </header>
+      <div class="art-body">
+<section class="sec first">
+<h2>이름 세 개부터 구분한다</h2>
+<div class="tw"><table>
+<thead><tr><th>이름</th><th>무엇인가</th><th>누가 발표하나</th></tr></thead>
+<tbody>
+<tr><td data-label="이름"><span class="v">기준금리(목표범위)</span></td><td data-label="무엇인가"><span class="v">FOMC가 정하는 연방기금금리의 목표 구간(예: 3.50~3.75%)</span></td><td data-label="누가 발표하나"><span class="v">연준(FOMC)</span></td></tr>
+<tr><td data-label="이름"><span class="v">EFFR</span></td><td data-label="무엇인가"><span class="v">실효 연방기금금리. 은행 간 하루짜리 무담보 대출이 실제로 이뤄진 금리의 거래량 가중 중앙값으로 목표범위 안에서 움직인다</span></td><td data-label="누가 발표하나"><span class="v">뉴욕 연은(매 영업일)</span></td></tr>
+<tr><td data-label="이름"><span class="v">30일 연방기금선물(ZQ)</span></td><td data-label="무엇인가"><span class="v">한 달 평균 연방기금금리를 기초로 하는 CME 선물. 가격이 그 달의 기대 평균금리를 거꾸로 보여 준다</span></td><td data-label="누가 발표하나"><span class="v">CME</span></td></tr>
+<tr><td data-label="이름"><span class="v">FedWatch</span></td><td data-label="무엇인가"><span class="v">연방기금선물 가격으로 FOMC 회의 직후 금리와 인상·동결·인하 확률을 계산해 공개하는 도구</span></td><td data-label="누가 발표하나"><span class="v">CME</span></td></tr>
+</tbody></table></div>
+<p>세 이름이 섞여 쓰이지만 역할이 다르다. EFFR은 지금 실제로 거래되는 금리, 연방기금선물은 시장이 기대하는 앞으로의 평균 금리, FedWatch는 그 선물 가격을 확률로 바꾼 표다.</p>
+</section>
+
+<section class="sec">
+<h2>선물 가격이 기대 금리를 어떻게 담나</h2>
+<p>30일 연방기금선물은 가격이 100에서 기대 평균금리를 뺀 값이다. 예를 들어 가격이 96.35면 그 달의 기대 평균금리는 100 − 96.35 = 3.65%다. 금리 인하 기대가 커지면 기대 금리가 내려가므로 선물 가격은 오른다. 반대로 인상 기대가 커지면 선물 가격이 내려간다.</p>
+<p>회의가 있는 달의 선물 가격에는 회의 전후의 금리가 날짜 비율로 섞여 있다. 그래서 회의가 없는 달(클린 계약)과 비교해 회의 직후 금리를 역산하고, 0.25%p 단위로 나누어 인상·동결·인하 확률을 구한다. 예를 들어 회의 전 EFFR이 3.62%이고 회의 직후 기대 금리가 3.56%로 계산되면 차이는 0.06%p다. 0.25%p의 24%이므로 인하 확률 약 24%, 동결 확률 약 76%로 읽는다.</p>
+<div class="formula">인하 확률 ≈ (회의 전 금리 − 회의 직후 기대 금리) ÷ 0.25%p<br />(기대 금리(%) = 100 − 선물 가격)</div>
+</section>
+
+<section class="sec">
+<h2>확률표를 읽는 순서</h2>
+<ol class="st">
+<li><b>다음 FOMC 날짜</b>와 회의까지 남은 일수를 확인한다.</li>
+<li><b>인하·동결·인상 3분할 확률</b>을 본다. 한쪽이 90%를 넘으면 시장 기대가 굳은 상태다.</li>
+<li><b>회의별 확률</b>을 연달아 본다. 한 회의가 아니라 6개월, 1년 뒤의 경로를 함께 봐야 인하 속도에 대한 기대가 드러난다.</li>
+<li>같은 회의의 확률이 <b>며칠 사이 어떻게 변했는지</b> 본다. 30%에서 60%로 뛰면 그 사이 발표된 물가지표·고용지표가 기대를 바꿨다.</li>
+<li><b>점도표(SEP)와 위원 발언</b>을 비교한다. 시장 기대와 연준 전망이 엇갈리면 이후 지표 발표에 따라 확률이 크게 흔들린다.</li>
+</ol>
+<div class="tw"><table>
+<thead><tr><th>FOMC 회의</th><th class="num">인하</th><th class="num">동결</th><th class="num">인상</th></tr></thead>
+<tbody>
+<tr><td data-label="FOMC 회의"><span class="v">1월</span></td><td class="num" data-label="인하"><span class="v">24%</span></td><td class="num" data-label="동결"><span class="v">76%</span></td><td class="num" data-label="인상"><span class="v">0%</span></td></tr>
+<tr><td data-label="FOMC 회의"><span class="v">3월</span></td><td class="num" data-label="인하"><span class="v">58%</span></td><td class="num" data-label="동결"><span class="v">42%</span></td><td class="num" data-label="인상"><span class="v">0%</span></td></tr>
+<tr><td data-label="FOMC 회의"><span class="v">6월</span></td><td class="num" data-label="인하"><span class="v">81%</span></td><td class="num" data-label="동결"><span class="v">19%</span></td><td class="num" data-label="인상"><span class="v">0%</span></td></tr>
+</tbody></table></div>
+<p class="tcap">설명용 가상 숫자.</p>
+</section>
+
+<section class="sec">
+<h2>자주 생기는 오해</h2>
+<ul class="cl">
+<li><b>FedWatch는 연준의 예측이 아니다.</b> 시장 가격에 반영된 기대다. 연준은 발표 직전까지 금리를 정하지 않는다.</li>
+<li><b>EFFR과 기준금리 목표범위</b>는 다르다. EFFR은 목표범위 안에서 실제 거래로 결정되는 금리다.</li>
+<li>확률 계산은 보통 <b>0.25%p 단위</b>를 전제로 한다. 0.5%p(빅컷) 가능성은 별도로 봐야 한다.</li>
+<li>발표 직전·직후에는 선물 가격이 급하게 움직여 <b>확률이 순식간에 바뀐다</b>.</li>
+<li>마켓라이브의 연준 금리 확률은 <b>CME 공식 수치가 아니다</b>. 30일 연방기금선물(ZQ) 가격과 뉴욕연은 EFFR을 기준으로 직접 계산하므로 CME FedWatch와 수 %포인트 차이가 날 수 있다.</li>
+<li>FOMC 일정과 성명 원문은 <b>federalreserve.gov</b>에서 확인한다.</li>
+</ul>
+</section>
+
+<section class="sec">
+<h2>확률이 움직인 날 무엇을 보나</h2>
+<div class="example"><span class="ex-t">실전 예시</span>
+<p>3월 회의 인하 확률이 30%에서 60%로 오르면 시장이 그만큼 완화 쪽으로 기울었다는 뜻이다. 이때 주식·달러·금 가격이 이미 이 기대를 얼마나 반영했는지 본다. 확률이 오르는 날 달러가 오히려 반등했다면 기대 변화와 가격 반응이 엇갈린 것이므로 이유를 따로 찾아야 한다. 확률 자체를 매매 신호로 쓰기보다 시장 기대가 어디로 쏠려 있고 그 쏠림이 과한지 보는 데 쓴다.</p></div>
+</section>
+</div>
+
+      <section class="sec" id="faq">
+        <h2>자주 묻는 질문</h2>
+        <div class="faq">
+<details><summary>마켓라이브 연준 금리 확률은 CME FedWatch와 같은 숫자인가?</summary><div class="ans">아니다. 마켓라이브는 30일 연방기금선물(ZQ) 가격과 뉴욕연은 EFFR을 기준으로 확률을 직접 계산한다. 계산 방식과 기준 시각이 달라 CME FedWatch 공식 수치와 수 %포인트 차이가 날 수 있다. 카드 하단에 출처와 기준 계약을 표시한다.</div></details>
+<details><summary>EFFR은 어디서 보나?</summary><div class="ans">뉴욕 연은이 매 영업일 실효 연방기금금리(EFFR)를 발표한다. 마켓라이브 카드에서는 기준금리 목표범위와 함께 EFFR 값과 날짜를 보여 준다. 기준금리 목표범위는 연준이 정하고, EFFR은 그 범위 안에서 실제 거래로 정해진다는 차이가 있다.</div></details>
+<details><summary>연방기금선물 가격이 오르면 금리도 오르는 건가?</summary><div class="ans">반대다. 30일 연방기금선물 가격은 100에서 기대 평균금리를 뺀 값이라, 가격이 오르면 기대 금리가 내려간 것을 의미한다. 금리 인하 기대가 커질수록 선물 가격은 올라간다.</div></details>
+        </div>
+      </section>
+
+      <p class="disc">※ 이 글은 정보 제공 목적의 참고 자료이며, 투자 권유나 매매 추천이 아니다. 투자 판단과 결과의 책임은 본인에게 있다.</p>
+
+      <section class="cta" aria-label="마켓라이브 도구 열기">
+        <h2>연준 금리 확률 카드 보기</h2>
+        <p>마켓라이브 홈과 증시 캘린더 화면의 연준 금리 확률 카드에서는 다음 FOMC 날짜, 인하·동결·인상 3분할 확률, 가까운 회의부터 회의별 확률을 볼 수 있다. 기준금리 목표범위와 뉴욕연은 EFFR, 기준 선물 계약을 카드 하단에 함께 표시한다.</p>
+        <a class="btn" href="/fedwatch">연준 금리 확률 카드 열기 →</a>
+        <p class="ctanote">회원가입·로그인·앱 설치 없이 무료 · https://marketlive.kr</p>
+      </section>
+    </article>
+
+    <section class="rel" aria-label="다른 가이드">
+      <h2>다른 가이드</h2>
+      <div class="rel-grid">
+<a href="/guide/kimchi-premium/"><b>김치프리미엄(김프)</b><span>김프 공식, 역프, 환율·기준 시각 함정</span></a>
+<a href="/guide/liquidation-heatmap/"><b>코인 청산 히트맵</b><span>청산가 계산, 롱·숏 스쿼즈, 실청산 읽기</span></a>
+<a href="/guide/night-futures/"><b>야간선물과 시초가</b><span>18:00~06:00 야간선물과 다음 날 시초가</span></a>
+<a href="/guide/supply-flow/"><b>외국인·기관 수급</b><span>외국인·기관 매매동향과 연속 순매수 함정</span></a>
+<a href="/guide/paper-trading-risk/"><b>모의투자·레버리지 리스크</b><span>레버리지 청산 계산, 뇌동매매 신호, 60초 루틴</span></a>
+      </div>
+    </section>
+  </div>
+</main>
+<footer class="ft">
+  <div class="wrap">
+    <nav aria-label="사이트 안내">
+      <a href="/">마켓라이브 홈</a>
+      <a href="/guide/">가이드 전체</a>
+      <a href="/about.html">서비스 소개</a>
+      <a href="/privacy.html">개인정보처리방침</a>
+      <a href="mailto:marketlive.kr@gmail.com">문의</a>
+    </nav>
+    <small>© 2026 마켓라이브 · https://marketlive.kr/ · 문의 marketlive.kr@gmail.com<br />마켓라이브의 모든 시세·통계·수치는 참고용 정보이며 투자 권유가 아닙니다. 투자 판단과 결과의 책임은 본인에게 있습니다.</small>
+  </div>
+</footer>
+</body>
+</html>

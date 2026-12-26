@@ -1,0 +1,44 @@
+# MarketLive Cloudflare Pages _headers
+# Security headers (fixes diagnostic P1-1) + Cache-Control rules
+# NOTE: CSP intentionally starts in Report-Only to avoid breaking AdSense,
+# Google Fonts, WebSockets (rt.marketlive.kr, Hyperliquid, Ostium, Upbit, OKX),
+# or external images. Promote to enforcing CSP after zero-violation check.
+
+/*
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), payment=(), usb=(), geolocation=(self)
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://ep2.adtrafficquality.google https://www.googletagmanager.com https://s3.tradingview.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src 'self' https://cdn.jsdelivr.net https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https://chartlive-proxy.chartlive.workers.dev https://rt.marketlive.kr wss://rt.marketlive.kr wss://api.upbit.com wss://ws.okx.com wss://api.hyperliquid.xyz wss://builder.prod.bedrock.ostium.io https://api.frankfurter.app https://api.dexscreener.com https://open.er-api.com https://pagead2.googlesyndication.com https://ep1.adtrafficquality.google https://www.google-analytics.com; frame-src https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://s.tradingview.com https://www.tradingview-widget.com https://www.investing.com https://pf.kakao.com; worker-src 'self' blob:; manifest-src 'self'
+
+# Always fetch fresh HTML and service worker
+/*.html
+  Cache-Control: public, max-age=0, must-revalidate
+/
+  Cache-Control: public, max-age=0, must-revalidate
+/sw.js
+  Cache-Control: public, max-age=0, must-revalidate
+/sitemap.xml
+  Cache-Control: public, max-age=3600, must-revalidate
+/robots.txt
+  Cache-Control: public, max-age=3600, must-revalidate
+/ads.txt
+  Cache-Control: public, max-age=3600, must-revalidate
+/data/*.json
+  Cache-Control: public, max-age=300, must-revalidate
+
+# Versioned JS/CSS (queried with ?v=...)
+/*.js
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/*.css
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+# Immutable static media & icons
+/assets/*
+  Cache-Control: public, max-age=2592000, immutable
+/icons/*
+  Cache-Control: public, max-age=2592000, immutable
+/og-banner.png
+  Cache-Control: public, max-age=604800

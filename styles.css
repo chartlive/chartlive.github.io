@@ -4725,6 +4725,26 @@ html[data-lang="en"] .mlmenu .mlm-item.mlm-hero b, html[data-lang="ja"] .mlmenu 
 :root[data-theme="light"] .hnext{ background:#fff6d6; border-color:#e8c96a; color:#7a5600; }
 :root[data-theme="light"] .hnext b{ color:#5a4000; }
 
+/* ═════════ v4.12.89b · ☁️ 서버 이전 사전 안내 띠배너 (네이비+골드 · 닫기 ✕ · 390px 1~2줄)
+   · 켜고 끄기: app.js `CF_MIG_BANNER` (false → initCfMigBanner() 가 #cfMigBanner 를 remove)
+   · Cloudflare Pages 전환 완료 확인 후 다음 패치에서 이 블록은 남겨도 무해(요소가 사라짐) */
+.cfmig{ display:flex; align-items:center; gap:8px; margin:8px 12px 0; padding:6px 5px 6px 9px; border-radius:12px; min-height:36px;
+  background:linear-gradient(135deg,#101a2e 0%,#1a2944 100%); border:1px solid rgba(232,180,62,.5);
+  box-shadow:0 4px 14px rgba(3,10,24,.32); color:#f1e2bd; letter-spacing:-.25px; }
+.cfmig[hidden]{ display:none !important; }
+.cfmig-ic{ flex:0 0 auto; width:24px; height:24px; border-radius:8px; display:grid; place-items:center; font-size:13px;
+  background:linear-gradient(145deg,#f7cf5c,#d99a2b); box-shadow:0 2px 8px rgba(232,180,62,.32); }
+.cfmig-tx{ flex:1 1 auto; min-width:0; font-size:11.3px; font-weight:750; line-height:1.42; word-break:keep-all; }
+.cfmig-tx b{ color:#ffd970; font-weight:850; }
+.cfmig-tx span{ color:#c9b78e; font-weight:650; }
+.cfmig-x{ flex:0 0 auto; width:28px; height:28px; border-radius:8px; display:inline-flex; align-items:center; justify-content:center;
+  font-size:11px; font-weight:800; color:#c9b78e; background:transparent; }
+.cfmig-x:active{ background:rgba(255,255,255,.08); color:#fff; }
+:root[data-theme="light"] .cfmig{ background:linear-gradient(135deg,#fff8e6 0%,#fdf0cc 100%); border-color:#e2c068; box-shadow:0 4px 12px rgba(15,23,42,.08); color:#5a4000; }
+:root[data-theme="light"] .cfmig-tx b{ color:#7a4f00; }
+:root[data-theme="light"] .cfmig-tx span{ color:#7c6a45; }
+:root[data-theme="light"] .cfmig-x{ color:#7c6a45; }
+
 /* 글로벌 마켓 카드 — 정규장 마감 배지(24H 보드와 숫자 2벌 혼란 방지) */
 .qc .q-ss{ flex:0 0 auto; align-self:flex-start; margin-left:auto; padding:1px 5px; border-radius:5px; font-style:normal; font-size:8.5px; font-weight:800; line-height:1.35; white-space:nowrap; color:var(--tx-3); background:color-mix(in srgb, var(--tx-3) 14%, transparent); border:1px solid color-mix(in srgb, var(--tx-3) 26%, transparent); letter-spacing:-.1px; }
 .qc .q-ss[hidden]{ display:none; }
