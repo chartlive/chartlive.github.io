@@ -4795,6 +4795,9 @@ async function ovSparkFetch(code) {
   const up = String(code || '').toUpperCase();
   if (ovSparkIsFresh(up)) return OV_SPK.map[up].vals;
   if (OV_SPK.inf[up]) return OV_SPK.inf[up];
+  /* v4.12.92 · 대표 코인(BTC·ETH·SOL·XRP)은 Hyperliquid xyz 캔들 대상이 아니다(업비트 원화 기준) → 스파크라인 생략 */
+  const _om = OV_META.find((m) => String(m.code || '').toUpperCase() === up);
+  if (_om && _om.coin) { OV_SPK.map[up] = { t: Date.now(), vals: [], neg: true }; return []; }
   OV_SPK.inf[up] = (async () => {
     let closes = [];
     /* v4.12.92 · Hyperliquid 100% — OKX·Gate 브라우저 직결 제거, 워커 /kr/overseas-candles(Hyperliquid candleSnapshot)만
