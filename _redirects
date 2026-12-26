@@ -23,3 +23,8 @@
 /paper/     /paper     301
 /liq/       /liq       301
 /fedwatch/  /fedwatch  301
+
+# v4.12.89b · CF Pages 는 .html 을 확장자 없는 주소로 308 자동 이동(pretty URL) 시킨다.
+#   about.html·privacy.html 은 canonical·예전 색인 주소가 .html 그대로라 200 으로 그대로 서빙한다.
+/about.html   /about    200
+/privacy.html /privacy  200
