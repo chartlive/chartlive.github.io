@@ -153,14 +153,14 @@ async def part3(br):
     await wait_for(pg, "()=>document.querySelectorAll('#hMktSec .qc').length>=4", 40)
     await pg.wait_for_timeout(2500)
     home = await pg.evaluate("""()=>{ const rib=document.querySelector('#xmasRibbon, .xmas-ribbon, #mlRibbon'); const body=document.body.innerText;
-      const mk=document.querySelector('#hMktSec .qc .q-nm'), bc=document.querySelector('#hMktSec .qc .q-c'); const cs=mk?getComputedStyle(mk):null; const cs2=bc?getComputedStyle(bc):null;
+      const mk=document.querySelector('#hMktSec .qc .q-nm'), bc=document.querySelector('#hMktSec .qc .q-c .pc')||document.querySelector('#hMktSec .qc .q-c'); const cs=mk?getComputedStyle(mk):null; const cs2=bc?getComputedStyle(bc):null;
       const cta=[...document.querySelectorAll('button')].find(b=>/24H 글로벌 전체 보기/.test(b.textContent));
       const ctacs=cta?getComputedStyle(cta):null;
       return {up: /서버 업그레이드/.test(document.body.innerText), cta: cta?cta.textContent.trim():'', ctaH: cta?cta.getBoundingClientRect().height:0, ctaLh: ctacs?ctacs.lineHeight:'',
-        nmFs: cs?cs.fontSize:'', nmFw: cs?cs.fontWeight:'', cFs: cs2?cs2.fontSize:'', cWrap: cs2?cs2.whiteSpace:'', docW: document.documentElement.scrollWidth}; }""")
+        nmFs: cs?cs.fontSize:'', nmFw: cs?cs.fontWeight:'', cFs: cs2?cs2.fontSize:'', cWrap: cs2?cs2.whiteSpace:'', pcWrap: cs2?cs2.whiteSpace:'', docW: document.documentElement.scrollWidth}; }""")
     ck("[H1] 홈 — '서버 업그레이드' 배지 제거 · 골드 버튼 1줄 '24H 글로벌 전체 보기 ›' (종목수 숫자 없음)",
        (not home["up"]) and "24H 글로벌 전체 보기" in home["cta"] and "종" not in home["cta"], home)
-    ck("[H2] 홈 글로벌 마켓 — 종목명 13.8px/650 · 등락 한 줄(nowrap) · 넘침 0", home["nmFs"] in ("13.8px", "14px") and home["cWrap"] == "nowrap" and home["docW"] <= 390, home)
+    ck("[H2] 홈 글로벌 마켓 — 종목명 650(관심 r-name 동일 토큰) · 등락 칩 nowrap · 넘침 0", home["nmFw"] == "650" and home["pcWrap"] == "nowrap" and home["docW"] <= 390, home)
     await pg.screenshot(path=os.path.join(DL, "v41280_home_m390.png"))
     try:
         await (await pg.query_selector('#hMktSec')).screenshot(path=os.path.join(DL, "v41280_home_market_m390.png"))
@@ -244,6 +244,8 @@ async def part3(br):
     back = await pg.evaluate("()=>{ const h=document.getElementById('w480LiqHost'); return {inHost: !!(h && h.querySelector('.w480-liq-card')), fs: !!document.getElementById('liqFs')}; }")
     ck("[L7] 전체화면 닫기 → 카드 원위치 복귀 · 모달 제거", back["inHost"] and not back["fs"], back)
     # 드래그: 가로 팬 → view 변경 / 세로 드래그 경계 체이닝 → scrollY 변화
+    await pg.evaluate("()=>{ const cv=document.querySelector('.w480-liq-cv'); if(cv) cv.scrollIntoView({block:'center'}); }")
+    await pg.wait_for_timeout(400)
     box = await (await pg.query_selector('.w480-liq-cv')).bounding_box()
     cx, cy = box["x"] + box["width"] * 0.5, box["y"] + box["height"] * 0.5
     # 먼저 휠로 확대(기본 뷰가 전체 구간이면 좌우 이동 여지가 없으므로)
