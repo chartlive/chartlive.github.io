@@ -555,8 +555,8 @@
 .w480-sj-lab{ display:flex; flex-direction:column; gap:3px; min-width:0; }
 .w480-sj-lab > span{ font-size:10px; font-weight:800; color:var(--w480-tx3); }
 .w480-sj-birth{ grid-column:1 / -1; }
-.w480-sj-lab input[type="date"], .w480-sj-lab select{ width:100%; min-width:0; height:34px; padding:0 10px; border-radius:10px; border:var(--ml-border, 1px solid rgba(255,255,255,.08)); background:var(--w480-card2); color:var(--w480-tx); font-size:12px; font-weight:700; font-family:inherit; -webkit-appearance:none; appearance:none; }
-.w480-sj-lab input[type="date"]:focus, .w480-sj-lab select:focus{ outline:none; border-color:var(--w480-accent); }
+.w480-sj-lab input[type="date"], .w480-sj-lab input[type="text"], .w480-sj-lab select{ width:100%; min-width:0; height:34px; padding:0 10px; border-radius:10px; border:var(--ml-border, 1px solid rgba(255,255,255,.08)); background:var(--w480-card2); color:var(--w480-tx); font-size:12px; font-weight:700; font-family:inherit; -webkit-appearance:none; appearance:none; }
+.w480-sj-lab input[type="date"]:focus, .w480-sj-lab input[type="text"]:focus, .w480-sj-lab select:focus{ outline:none; border-color:var(--w480-accent); }
 .w480-sj-sex{ display:flex; gap:4px; height:34px; }
 .w480-sj-sex button{ flex:1 1 0; border-radius:10px; border:var(--ml-border, 1px solid rgba(255,255,255,.08)); background:var(--w480-card2); color:var(--w480-tx2); font-size:12px; font-weight:800; }
 .w480-sj-sex button.on{ background:color-mix(in srgb, var(--w480-accent) 18%, transparent); border-color:color-mix(in srgb, var(--w480-accent) 55%, transparent); color:var(--w480-tx); }
