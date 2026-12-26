@@ -58,6 +58,25 @@
 .w483-bn-badge.close{ background:linear-gradient(135deg,#5b6cff,#7c3aed); }
 .w483-bn-badge.us{ background:linear-gradient(135deg,#0ea5e9,#2563eb); }
 .w483-bn-date{ margin-left:auto; flex:0 0 auto; font-size:10.5px; font-weight:750; color:var(--w483-tx2); font-variant-numeric:tabular-nums; }
+/* v4.12.82 · 390px 홈 리포트 제목 잘림 — 좁은 폭에선 긴 휴장 배지를 '🎄 휴장 · 직전 종가' 로 줄이고 간격·패딩을 미세 조정 */
+.w483-bn-badge .w483-bn-bd-s, .w483-bn-badge .w483-bn-bd-xs{ display:none; }
+@media (max-width: 460px){
+  .w483-bn-badge .w483-bn-bd-l{ display:none; }
+  .w483-bn-badge .w483-bn-bd-s{ display:inline; }
+  .w483-bn-top{ gap:4px; }
+  .w483-bn-badge{ padding:2.5px 5px; font-size:9.5px; letter-spacing:0; }
+  .w483-bn-date{ font-size:9.5px; }
+}
+/* 아주 좁은 폭(≤380px) — 배지를 '🎄 휴장' 만 남겨 제목 자리 확보 */
+@media (max-width: 380px){
+  .w483-bn-badge .w483-bn-bd-s{ display:none; }
+  .w483-bn-badge .w483-bn-bd-xs{ display:inline; }
+}
+/* v4.12.82 · EN 은 단어가 길어 390px 에서도 2줄 제목이 밀림 — '🎄 Closed' 만 남김 */
+@media (max-width: 460px){
+  html[lang="en"] .w483-bn-badge .w483-bn-bd-s{ display:none; }
+  html[lang="en"] .w483-bn-badge .w483-bn-bd-xs{ display:inline; }
+}
 .w483-bn-sum{
   margin:8px 0 7px; font-size:12.5px; font-weight:650; line-height:1.45; color:var(--w483-tx);
   display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
@@ -377,7 +396,7 @@
 }
 
 /* v4.12.66 · P0-3 EN 모드 — 리포트 카드 제목 'Mar…' 잘림: 두 줄 허용 */
-html[lang="en"] .w483-bn-t, html[lang="ja"] .w483-bn-t, html[lang="zh"] .w483-bn-t, html[lang="zh-CN"] .w483-bn-t{ white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; line-height:1.25; overflow:hidden; }
+html[lang="en"] .w483-bn-t, html[lang="ja"] .w483-bn-t, html[lang="zh"] .w483-bn-t, html[lang="zh-CN"] .w483-bn-t{ white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; line-height:1.25; overflow:hidden; word-break:keep-all; overflow-wrap:break-word; }   /* v4.12.82 · 2줄일 때 단어 중간(レ/ポート)에서 끊기지 않게 keep-all */
 html[lang="ja"] .w483-bn-t, html[lang="zh"] .w483-bn-t, html[lang="zh-CN"] .w483-bn-t{ font-size:11px; letter-spacing:-.4px; }   /* v4.12.81 · JA/ZH 리포트 배너 제목 2줄에 들어가게 */
 html[lang="en"] .w483-bn-foot > span:first-child, html[lang="ja"] .w483-bn-foot > span:first-child, html[lang="zh"] .w483-bn-foot > span:first-child{ font-size:9.5px; }
 html[lang="ja"] .w483-bn-sum, html[lang="zh"] .w483-bn-sum, html[lang="zh-CN"] .w483-bn-sum{ font-size:11.5px; line-height:1.5; }

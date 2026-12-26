@@ -335,7 +335,12 @@
     var htxt = krHolidayTxt(r);
     if (badge) {
       badge.hidden = false;
-      badge.textContent = htxt ? '🎄 휴장 · 직전 거래일 종가' : (meta.icon + ' ' + meta.label);
+      if (htxt) {
+        /* v4.12.82 · 390px 좁은 폭 — 긴 휴장 배지가 제목을 밀어내지 않게 컴팩트 문구로 전환(전환은 CSS 미디어쿼리) */
+        badge.innerHTML = '<span class="w483-bn-bd-l">🎄 휴장 · 직전 거래일 종가</span><span class="w483-bn-bd-s">🎄 휴장 · 직전 종가</span><span class="w483-bn-bd-xs">🎄 휴장</span>';
+      } else {
+        badge.textContent = meta.icon + ' ' + meta.label;
+      }
       badge.className = 'w483-bn-badge' + (meta.market === 'us' ? ' us' : '');
       badge.setAttribute('data-t', type);
     }
