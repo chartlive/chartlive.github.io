@@ -29150,7 +29150,7 @@ function init() {
       };
       document.addEventListener('visibilitychange', onHideOnce);
     });
-    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
+    navigator.serviceWorker.register('sw.js?v=4.12.82b', { updateViaCache: 'none' }).then((reg) => {
       try { reg.update(); } catch (_) {}
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') { try { reg.update(); } catch (_) {} }
