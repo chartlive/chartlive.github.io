@@ -48,6 +48,15 @@ def ck(name, ok, info=''):
     return bool(ok)
 
 
+def merge_checks(*lists):
+    """같은 검사 이름은 마지막 결과로 합친다(부분 실행 병합용)."""
+    d = {}
+    for L in lists:
+        for x in L or []:
+            d[x['name']] = x
+    return list(d.values())
+
+
 def start_local():
     class Q(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *a): pass
@@ -468,11 +477,13 @@ async def main():
             await pg.wait_for_timeout(500)
 
         if PART == 1:
+            ck("[Z1] 모바일 pageerror 0 · 자사 4xx/5xx 0", len(pe) == 0 and len(bad) == 0, {'pe': pe[:3], 'bad': bad[:3]})
+            await ctx.close()
             rep_path0 = os.path.join(OUT, ("v41278_local_" if LOCAL else "v41278_") + "verify_report.json")
             prev0 = []
-            try: prev0 = [x for x in json.load(open(rep_path0, encoding='utf-8')) if re.match(r'\[(C\d|I\d|PC\d|Z2)', x['name'])]
+            try: prev0 = [x for x in json.load(open(rep_path0, encoding='utf-8')) if re.match(r'\[(C\d|I\d|PC\d|Z1b|Z2)', x['name'])]
             except Exception: prev0 = []
-            ALL0 = prev0 + RES
+            ALL0 = merge_checks(prev0, RES)
             okn0 = sum(1 for x in ALL0 if x['ok'])
             print("\n=== PART1 %d/%d PASS (total %d) ===" % (sum(1 for x in RES if x['ok']), len(RES), len(ALL0)))
             json.dump(ALL0, open(rep_path0, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
@@ -635,9 +646,9 @@ async def main():
             await ctx.close()
             rep_path2 = os.path.join(OUT, ("v41278_local_" if LOCAL else "v41278_") + "verify_report.json")
             prev2 = []
-            try: prev2 = [x for x in json.load(open(rep_path2, encoding='utf-8')) if not re.match(r'\[(C\d|I\d|PC\d|Z[12]b?)', x['name'])]
+            try: prev2 = [x for x in json.load(open(rep_path2, encoding='utf-8')) if not re.match(r'\[(C\d|I\d|PC\d|Z1b|Z2)', x['name'])]
             except Exception: prev2 = []
-            ALL2 = prev2 + RES
+            ALL2 = merge_checks(prev2, RES)
             okn2 = sum(1 for x in ALL2 if x['ok'])
             print("\n=== PART2 %d/%d PASS (total %d) ===" % (sum(1 for x in RES if x['ok']), len(RES), len(ALL2)))
             json.dump(ALL2, open(rep_path2, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
@@ -705,9 +716,10 @@ async def main():
     rep_path = os.path.join(OUT, ("v41278_local_" if LOCAL else "v41278_") + "verify_report.json")
     prev = []
     if PART >= 2:
-        try: prev = [x for x in json.load(open(rep_path, encoding='utf-8')) if not re.match(r'\[(C\d|I\d|PC\d|Z2)', x['name'])]
+        _selfre = r'\[(I\d|PC\d|Z2)' if PART == 3 else r'\[(C\d|I\d|PC\d|Z1b|Z2)'
+        try: prev = [x for x in json.load(open(rep_path, encoding='utf-8')) if not re.match(_selfre, x['name'])]
         except Exception: prev = []
-    ALL = prev + RES
+    ALL = merge_checks(prev, RES) if PART >= 2 else merge_checks(RES)
     okn = sum(1 for x in ALL if x['ok'])
     print("\n=== %d/%d PASS ===" % (okn, len(ALL)))
     json.dump(ALL, open(rep_path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
