@@ -10,7 +10,7 @@
      mountFunWidgets(container, ctx)   → handle   🌊 한강 수온 + 💰 김치프리미엄
      mountHotRanking(container, ctx)   → handle   🔥 급등·거래대금 TOP 10
      mountMarketPoll(container, ctx)   → handle   🗳️ 내일 증시 1초 투표
-     mountPlaza(container, ctx)        → handle   🎡 개미 놀이터 묶음 (대나무숲 + 뇌동 브레이크 + 사주 투자운)
+     open3DLounge() / openSaju() / openBrake()  → v4.12.85 · 단독 창(개미놀이터 묶음 페이지 폐지)
      mountBamboo(container, ctx)       → handle   🔥 실시간 한줄 대나무숲 (익명)
      mountBrake(container, ctx)        → handle   🧘 뇌동매매 브레이크 (10초 숨 고르기)
      mountSaju(container, ctx)         → handle   🔮 오늘의 주식 운세 · 사주 재물운
@@ -82,9 +82,9 @@ window.__ML_SVG = function (name, cls, size) {
 (function () {
   'use strict';
 
-  const VERSION = '4.12.84';   /* v4.12.78 · 예배당 의자 방향 반전 · 화성 3D 비율(resize fitCam) · 상태바 A안(알약 1개) */   /* v4.12.75 · 공매도 30거래일 줄그래프 + 누적 공매도 거래 · 매출·영업이익 2중 막대 · 재무 건강검진 4칸 */   /* v4.12.69 · 고정 산타 루나 영상 누끼 · 휴장일 랭킹 라벨 */   /* v4.12.67 · 360° 정장 루나 즉시 · ?codes= 데이터 절감 · P1/P2/EN 마감 */   /* v4.12.65 · 🔄 트레이딩룸 정장 루나 16방향 360° 턴테이블 아틀라스(4×4·22.5°·로더 0·번들 0) + 홈 지수 카드 정리(원/달러 기준 박스 제거 · 지연 배지 ≥10분) + 시가총액 조 콤마 */   /* v4.12.62 · 미국 지수선물 차트까지 Ostium 봉으로 통일 · 인베스팅 혼기 제거 · 상세 제목 잘림·설명 고아줄 교정 · 기업·재무 '불러오는 중' 표시 */
+  const VERSION = '4.12.85';   /* v4.12.78 · 예배당 의자 방향 반전 · 화성 3D 비율(resize fitCam) · 상태바 A안(알약 1개) */   /* v4.12.75 · 공매도 30거래일 줄그래프 + 누적 공매도 거래 · 매출·영업이익 2중 막대 · 재무 건강검진 4칸 */   /* v4.12.69 · 고정 산타 루나 영상 누끼 · 휴장일 랭킹 라벨 */   /* v4.12.67 · 360° 정장 루나 즉시 · ?codes= 데이터 절감 · P1/P2/EN 마감 */   /* v4.12.65 · 🔄 트레이딩룸 정장 루나 16방향 360° 턴테이블 아틀라스(4×4·22.5°·로더 0·번들 0) + 홈 지수 카드 정리(원/달러 기준 박스 제거 · 지연 배지 ≥10분) + 시가총액 조 콤마 */   /* v4.12.62 · 미국 지수선물 차트까지 Ostium 봉으로 통일 · 인베스팅 혼기 제거 · 상세 제목 잘림·설명 고아줄 교정 · 기업·재무 '불러오는 중' 표시 */
   /* v4.12.42b · 에셋(루나·레오 영상/포스터 등) URL 캐시버스팅 — 키잉 수정본을 Cloudflare 4시간 캐시 밖으로 */
-  const ASSET_V = '4.12.84';
+  const ASSET_V = '4.12.85';
   const ICO = (n, c, s) => window.__ML_SVG(n, c, s);
   const DEFAULT_WORKER = 'https://chartlive-proxy.chartlive.workers.dev';
 
@@ -1530,8 +1530,11 @@ window.__ML_SVG = function (name, cls, size) {
   }
   /* v4.12.38 · Worker 폴링 다이어트 — 개미놀이터(#view-extra) 탭이 실제로 보일 때만 폴링한다 */
   function extraTabOn() {
+    /* v4.12.85 · 개미놀이터 페이지 폐지 — 3D 라운지 호스트(전체화면 3D)가 보일 때만 폴링 */
+    const lh = document.getElementById('w480LoungeHost');
+    if (lh) return !lh.hidden;
     const v = document.getElementById('view-extra');
-    return v ? !v.hidden : true;
+    return v ? !v.hidden : false;
   }
   /* v4.12.56 · 0원 다이어트 #7 — 화면 밖 위젯 타이머 정지(IntersectionObserver).
      · 뷰포트 밖이면 tick() 이 건너뛴다(요청 0). 다시 들어오면 마지막 갱신이 주기(intervalMs)를 넘겼을 때만
@@ -27290,88 +27293,91 @@ window.__ML_SVG = function (name, cls, size) {
     return { el: root, refresh() { syncLang(); }, destroy() { root.remove(); } };
   }
 
-  /* 🎡 개미 놀이터 묶음 — v4.9.3b: 대나무숲 UI 제거 · ⛪ 기도예배당(기도공간)을 맨 위 메인으로 → 뇌동 브레이크 → 사주 투자운
-     v4.9.5c · 📜 오늘의 말씀 뽑기는 독립 카드에서 ⛪ 예배당 공간 안으로 이동(mountWorld 안에서 마운트)
-     v4.12.26 · 🎮 미니게임(투자 명언 뽑기 · 로또 번호 뽑기)을 맨 위에 추가 (v4.12.33 투자 성향 테스트 삭제) */
-  function mountPlaza(container, ctx) {
-    if (ctx) setCtx(ctx);
-    dropExtraCalCard();
-    /* v4.9.3b · 개미놀이터 머리말 안내문에서 '대나무숲' 문구를 3D 월드로 교체 (index.html 은 건드리지 않는다) */
-    try {
-      const eh = document.querySelector('#view-extra .extra-hd small');
-      if (eh && /대나무숲|bamboo/i.test(eh.textContent || '')) eh.textContent = '3D 월드 · 뇌동 브레이크 · 사주 투자운';
-    } catch (_) {}
-    const root = h('div', 'w480 w480-plaza');
-    /* v4.12.35 · 🎮 개미놀이터 상단 허브 — 통합 모의투자 대표 버튼 + 3D 월드 입장 버튼(💻 트레이딩룸이 1번 대표) */
-    const hub = h('section', 'w480 w480-card w480-hub');
-    const HUB_3D = [
-      { key: 'trading', ic: '💻', name: 'spNameTrading', sub: 'hub3dTrading', main: true },
-      { key: 'church', ic: '⛪', name: 'spNameChurch', sub: 'hub3dChurch' },
-      { key: 'temple', ic: '☸️', name: 'spNameTemple', sub: 'hub3dTemple' },
-      { key: 'hangang', ic: '🌉', name: 'spNameHangang', sub: 'hub3dHangang' },
-      { key: 'hawaii', ic: '🌴', name: 'spNameHawaii', sub: 'hub3dHawaii' },
-      { key: 'mars', ic: '🚀', name: 'spNameMars', sub: 'hub3dMars' },
-      { key: 'street', ic: '📦', name: 'spNameStreet', sub: 'hub3dStreet' },
-    ];
-    hub.innerHTML = `
-      <div class="w480-hd">
-        <span class="w480-ic">🎮</span>
-        <div class="w480-hd-t"><b>${esc(T('hubTitle'))}</b><small>${esc(T('hubSub'))}</small></div>
-      </div>
-      <button type="button" class="w480-paper-hero" id="paperHeroBtn" data-hub-paper="1">
-        <span class="ph-ic" aria-hidden="true">🎮</span>
-        <span class="ph-tx"><b>${esc(T('hubPaperTtl'))}</b><small>${esc(T('hubPaperSub'))}</small></span>
-        <span class="ph-go" aria-hidden="true">${esc(T('hubPaperGo'))} ›</span>
-      </button>
-      <div class="w480-hub3d-hd"><b>${esc(T('hub3dTitle'))}</b><small>${esc(T('hub3dSub'))}</small></div>
-      <div class="w480-hub3d-grid" role="group" aria-label="${esc(T('hub3dTitle'))}">
-        ${HUB_3D.map((m) => `<button type="button" class="w480-hub3d-btn${m.main ? ' main' : ''}" data-hub3d="${m.key}">
-          <i class="h3-ic" aria-hidden="true">${m.ic}</i>
-          <span class="h3-tx"><b>${esc(T(m.name))}</b><small>${esc(T(m.sub))}</small></span>
-          ${m.main ? `<em class="h3-main">${esc(T('hub3dMain'))}</em>` : ''}
-        </button>`).join('')}
+  /* ══════════════════════════════════════════════════════════════════
+     v4.12.85 · 🌐 3D 라운지 · 🔮 사주 투자운 · 🛑 뇌동 브레이크 — 각각 '단독' 창
+     ─ 사용자 지시: "3d라운지만 떠야지" · "단독으로 다 나눠라고" — 개미놀이터 묶음 페이지 완전 제거
+     ─ 세 창 모두 modal() → .w480-modal-wrap → 뒤로가기 LIFO·Escape·✕ 로 1단계씩 닫힘
+     ══════════════════════════════════════════════════════════════════ */
+  const LOUNGE3D_ITEMS = [
+    { key: 'trading', ic: '💻', name: 'spNameTrading', sub: 'hub3dTrading', main: true },
+    { key: 'church', ic: '⛪', name: 'spNameChurch', sub: 'hub3dChurch' },
+    { key: 'temple', ic: '☸️', name: 'spNameTemple', sub: 'hub3dTemple' },
+    { key: 'hangang', ic: '🌉', name: 'spNameHangang', sub: 'hub3dHangang' },
+    { key: 'hawaii', ic: '🌴', name: 'spNameHawaii', sub: 'hub3dHawaii' },
+    { key: 'mars', ic: '🚀', name: 'spNameMars', sub: 'hub3dMars' },
+    { key: 'street', ic: '📦', name: 'spNameStreet', sub: 'hub3dStreet' },
+  ];
+  let LOUNGE3D = null;
+  /* 3D 세계(mountWorld)는 mountPrayer 안에 있다 — 숨은 호스트에 한 번만 만들고, 전체화면(.fs)일 때만 보여 준다 */
+  function lounge3dEnsure() {
+    if (LOUNGE3D) return LOUNGE3D;
+    const host = document.createElement('div');
+    host.className = 'w480-lounge-host'; host.id = 'w480LoungeHost'; host.hidden = true;
+    document.body.appendChild(host);
+    const prayer = mountPrayer(host, null);
+    prayer.el.classList.add('w480-pr-arcade-off');
+    prayer.el.hidden = true;
+    const world = prayer.el.querySelector('.w480-sp-world');
+    const sync = () => {
+      const fsOn = !!(world && world.classList.contains('fs'));
+      host.hidden = !fsOn; prayer.el.hidden = !fsOn;
+    };
+    if (world) { try { new MutationObserver(sync).observe(world, { attributes: true, attributeFilter: ['class'] }); } catch (_) {} }
+    LOUNGE3D = { host: host, prayer: prayer, world: world, sync: sync };
+    return LOUNGE3D;
+  }
+  /* 🌐 3D 라운지 — 7개 3D 공간 버튼만. 다른 기능(명언·로또·운세·사주·스트레스·뇌동) 0건 */
+  function open3DLounge() {
+    syncLang();
+    const body = `
+      <div class="w480-lounge">
+        <div class="w480-lounge-hd"><small>${esc(T('hub3dSub'))}</small></div>
+        <div class="w480-hub3d-grid w480-lounge-grid" role="group" aria-label="${esc(T('hub3dTitle'))}">
+          ${LOUNGE3D_ITEMS.map((m) => `<button type="button" class="w480-hub3d-btn${m.main ? ' main' : ''}" data-hub3d="${m.key}">
+            <i class="h3-ic" aria-hidden="true">${m.ic}</i>
+            <span class="h3-tx"><b>${esc(T(m.name))}</b><small>${esc(T(m.sub))}</small></span>
+            ${m.main ? `<em class="h3-main">${esc(T('hub3dMain'))}</em>` : ''}
+          </button>`).join('')}
+        </div>
       </div>`;
-    root.appendChild(hub);
-    const mini = mountMiniGames(root, ctx);
-    const prayer = mountPrayer(root, ctx);
-    /* v4.12.36 · 개미놀이터 메인 목록에서 '🕯️ 기도매매 전광판' 카드 UI 를 숨긴다(사용자 지시 — 3D 예배당·법당 등 메타버스와 중복).
-       모듈은 그대로 살아 있다: 허브 3D 입장 버튼의 worldHost·기도 데이터·window.__ML_SPACES API 는 건드리지 않는다.
-       카드 root 는 3D 전체화면(.w480-sp-world.fs)이 열렸을 때만 보이고, 전체화면을 닫으면 다시 숨긴다. */
-    const prayerEl = prayer.el, prayerWorld = prayerEl.querySelector('.w480-sp-world');
-    prayerEl.classList.add('w480-pr-arcade-off');
-    const syncPrayerCard = () => { prayerEl.hidden = !(prayerWorld && prayerWorld.classList.contains('fs'));
-      /* v4.12.38 · 3D 전체화면을 나가면 기도 작성 시트도 닫는다 */
-      if (prayerEl.hidden) {
-        prayerEl.classList.remove('w480-pr-write-open');
-        Array.prototype.forEach.call(prayerEl.querySelectorAll('.w480-pr-fswbtn'), (b) => { b.classList.remove('on'); b.setAttribute('aria-expanded', 'false'); });
-      }
-    };
-    syncPrayerCard();
-    if (prayerWorld) { try { new MutationObserver(syncPrayerCard).observe(prayerWorld, { attributes: true, attributeFilter: ['class'] }); } catch (_) {} }
-    const brake = mountBrake(root, ctx);
-    const saju = mountSaju(root, ctx);
-    const kids = [mini, prayer, brake, saju];
-    const pbtn = hub.querySelector('#paperHeroBtn');
-    if (pbtn) pbtn.addEventListener('click', () => {
-      const go = () => {
-        if (typeof window.openPaperTrade === 'function') { try { window.openPaperTrade(); } catch (_) {} }
-        else { try { toast(T('hubPaperFail')); } catch (_) {} }
-      };
-      if (window.__MLLazyLoad) window.__MLLazyLoad('paper').then(go); else go();
+    const m = modal(body, { title: '🌐 ' + T('3D 라운지') });
+    m.el.classList.add('w480-lounge-wrap');
+    const grid = m.el.querySelector('.w480-lounge-grid');
+    if (grid) grid.addEventListener('click', (e) => {
+      const b = e.target && e.target.closest ? e.target.closest('[data-hub3d]') : null;
+      if (!b) return;
+      const key = b.getAttribute('data-hub3d');
+      const L = lounge3dEnsure();
+      m.close();
+      L.host.hidden = false; L.prayer.el.hidden = false;   /* 전체화면 3D 가 크기를 잴 수 있게 먼저 보여 준다 */
+      setTimeout(() => {
+        let wdl = null;
+        try { wdl = L.prayer.enterWorld(key); } catch (_) {}
+        if (!wdl) { try { L.sync(); } catch (_) {} }
+        try { spClack(0.08); } catch (_) {}
+      }, 30);
     });
-    Array.prototype.forEach.call(hub.querySelectorAll('[data-hub3d]'), (b) => b.addEventListener('click', () => {
-      prayerEl.hidden = false;   /* 전체화면이 열리기 전에 부모 섹션이 보여야 layout 이 잡힌다 */
-      try { prayer.enterWorld(b.getAttribute('data-hub3d')); } catch (_) {}
-      if (!(prayerWorld && prayerWorld.classList.contains('fs'))) syncPrayerCard();
-      try { spClack(0.08); } catch (_) {}
-    }));
-    box(container).appendChild(root);
-    return {
-      el: root, hub, children: kids,
-      enterWorld(sp) { return prayer.enterWorld(sp); },
-      refresh() { kids.forEach((k) => k.refresh && k.refresh()); },
-      destroy() { kids.forEach((k) => k.destroy && k.destroy()); root.remove(); },
-    };
+    return m;
+  }
+  /* 🔮 사주 투자운 단독 — mountSaju 카드 하나만 */
+  function openSaju() {
+    syncLang();
+    const m = modal('<div class="w480-alone w480-alone-saju"></div>', { title: T('sjTitle') });
+    m.el.classList.add('w480-alone-wrap', 'w480-alone-saju-wrap');
+    const host = m.el.querySelector('.w480-alone');
+    let h5 = null;
+    try { h5 = mountSaju(host, null); } catch (_) {}
+    return { el: m.el, close: m.close, handle: h5 };
+  }
+  /* 🛑 뇌동 브레이크 단독 — mountBrake 카드 하나만 */
+  function openBrake() {
+    syncLang();
+    const m = modal('<div class="w480-alone w480-alone-brake"></div>', { title: T('brTitle') });
+    m.el.classList.add('w480-alone-wrap', 'w480-alone-brake-wrap');
+    const host = m.el.querySelector('.w480-alone');
+    let h5 = null;
+    try { h5 = mountBrake(host, null); } catch (_) {}
+    return { el: m.el, close: m.close, handle: h5 };
   }
 
   /* ══════════════════════════════════════════════════════════════════
@@ -28471,9 +28477,9 @@ window.__ML_SVG = function (name, cls, size) {
 
 
     /* v4.12.80 · 종목 차트와 1:1 통일 — 분봉 드롭다운(1·3·5·15·30·60·120·240분) + 일·주·월·년(년봉은 미지원 정직 표기) */
-    const TF_INTRA = [['1min', '1분'], ['3min', '3분'], ['5m', '5분'], ['15m', '15분'], ['30min', '30분'], ['1h', '60분'], ['2h', '120분'], ['4h', '240분']];
-    const TF_KEYS = ['1min', '3min', '5m', '15m', '30min', '1h', '2h', '4h', '1d', '1w', '1m'];
-    const TF_LABEL = { '1min': '1분', '3min': '3분', '5m': '5분', '15m': '15분', '30min': '30분', '1h': '60분', '2h': '120분', '4h': '240분', '1d': '일봉', '1w': '주봉', '1m': '월봉' };
+    const TF_INTRA = [['1min', '1분'], ['3min', '3분'], ['5m', '5분'], ['15m', '15분'], ['30min', '30분'], ['1h', '60분'], ['2h', '120분'], ['4h', '240분'], ['6h', '360분'], ['8h', '480분']];
+    const TF_KEYS = ['1min', '3min', '5m', '15m', '30min', '1h', '2h', '4h', '6h', '8h', '1d', '1w', '1m'];
+    const TF_LABEL = { '1min': '1분', '3min': '3분', '5m': '5분', '15m': '15분', '30min': '30분', '1h': '60분', '2h': '120분', '4h': '240분', '6h': '360분', '8h': '480분', '1d': '일봉', '1w': '주봉', '1m': '월봉' };
     const TF_T = { '1min': 'liqTf1m', '3min': 'liqTf3m', '5m': 'liqTf5m', '15m': 'liqTf15m', '30min': 'liqTf30m', '1h': 'liqTf1h', '2h': 'liqTf2h', '4h': 'liqTf4h', '1d': 'liqTf1d', '1w': 'liqTf1w', '1m': 'liqTf1m' };
     const TF_LONG = { '1d': true, '1w': true, '1m': true };
     function liqTfLabel(t) { return TF_LABEL[t] || String(t || ''); }
@@ -28764,7 +28770,11 @@ window.__ML_SVG = function (name, cls, size) {
       if (!g) return;
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       g.clearRect(0, 0, w, h);
-      g.fillStyle = '#23073f'; g.fillRect(0, 0, w, h);
+      /* v4.12.85 · 시장 종목차트와 같은 색 토큰 — app.js chartColors() (다크/라이트·국내/해외 색 설정을 그대로 따라간다) */
+      let SC = null; try { SC = (typeof window.chartColors === 'function') ? window.chartColors() : null; } catch (_) { SC = null; }
+      const TK = { up: (SC && SC.up) || '#f6465d', down: (SC && SC.down) || '#2f7cf6', tx: (SC && SC.tx) || '#eef3fb', tx3: (SC && SC.tx3) || '#7b8799', grid: (SC && SC.grid) || '#1c2431', line: (SC && SC.line) || '#27303f', card: (SC && SC.card) || '#111827', bg: (SC && SC.bg) || '#0d121b' };
+      const tka = (c, a) => { const m = /^#([0-9a-f]{6})$/i.exec(String(c || '')); if (!m) return c; const n = parseInt(m[1], 16); return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; };
+      g.fillStyle = TK.card; g.fillRect(0, 0, w, h);
       g.imageSmoothingEnabled = true;
 
       const hdat = curHeat();
@@ -28772,7 +28782,7 @@ window.__ML_SVG = function (name, cls, size) {
         geo = null;
         root.dataset.heat = '';
         root.dataset.kmerge = '1'; root.dataset.groups = '0'; root.dataset.top5 = ''; root.dataset.labels = '0';
-        g.fillStyle = 'rgba(216,198,246,0.85)'; g.font = '700 10.5px ' + LIQ_FONT;
+        g.fillStyle = TK.tx3; g.font = '600 10.5px ' + LIQ_FONT;
         g.textAlign = 'center'; g.textBaseline = 'middle';
         g.fillText(heatErr === curKey() ? T('liqHeatErr') : T('liqHeatWait'), w / 2, h / 2);
         g.textAlign = 'left'; g.textBaseline = 'alphabetic';
@@ -28862,7 +28872,7 @@ window.__ML_SVG = function (name, cls, size) {
       /* ── 1) 캔들 플롯 [x0..xc] (클립) ── */
       g.save();
       g.beginPath(); g.rect(x0, y0, cpw, ph); g.clip();
-      g.fillStyle = '#1b0534'; g.fillRect(x0, y0, cpw, ph);
+      g.fillStyle = TK.bg; g.fillRect(x0, y0, cpw, ph);   /* v4.12.85 · 플롯 배경 = 종목차트 bg 토큰 */
 
       /* 1-1) 은은한 배경 히트맵 (투명도 HEAT_ALPHA · 0값 투명) */
       if (heatOn) {
@@ -28928,9 +28938,9 @@ window.__ML_SVG = function (name, cls, size) {
         g.restore();
       }
 
-      /* 1-2) 가로 격자 점선 */
+      /* 1-2) 가로 격자 — v4.12.85 · 종목차트와 같이 실선 1px · grid 토큰(alpha .5) */
       g.save();
-      g.setLineDash([2, 3]); g.strokeStyle = 'rgba(255,255,255,0.06)'; g.lineWidth = 1;
+      g.strokeStyle = TK.grid; g.globalAlpha = 0.5; g.lineWidth = 1;
       for (let n = 0; n < tickList.length; n++) {
         const y = Math.round(tickList[n].y) + 0.5;
         g.beginPath(); g.moveTo(x0, y); g.lineTo(xc, y); g.stroke();
@@ -28943,7 +28953,7 @@ window.__ML_SVG = function (name, cls, size) {
       for (let i = iA; i <= iB; i++) {
         const c = candles[i]; if (!c) continue;
         const up = c[4] >= c[1];
-        const col = up ? '#22c55e' : '#ef4444';
+        const col = up ? TK.up : TK.down;   /* v4.12.85 · 종목차트와 같은 봉 색 토큰 */
         const cx = xOf(i);
         if (cx < x0 - colW || cx > xc + colW) continue;
         const yH = yOf(c[2]), yL = yOf(c[3]), yO = yOf(c[1]), yC = yOf(c[4]);
@@ -28956,15 +28966,17 @@ window.__ML_SVG = function (name, cls, size) {
         g.fillStyle = col;
         g.fillRect(cx - halfBw, top, bwid, bh);
         if (bwid >= 3) {
-          g.strokeStyle = 'rgba(18,6,36,0.6)'; g.lineWidth = 0.6;
+          g.strokeStyle = tka(TK.card, 0.6); g.lineWidth = 0.6;
           g.strokeRect(cx - halfBw + 0.3, top + 0.3, bwid - 0.6, Math.max(0.6, bh - 0.6));
         }
       }
 
-      /* 1-4) 현재가 점선 (캔들 플롯 안에서만) */
+      /* 1-4) 현재가 점선 (캔들 플롯 안에서만) — v4.12.85 · 종목차트 현재가 점선과 같은 [4,3] dashed 1.2px · 상승/하락 색 */
+      const lcN = candles[N - 1], pcN = candles[N - 2];
+      const lastCol = (lcN && pcN && lcN[4] < pcN[4]) ? TK.down : TK.up;
       if (curInView) {
         g.save();
-        g.setLineDash([4, 3]); g.strokeStyle = 'rgba(253,224,71,0.82)'; g.lineWidth = 1;
+        g.setLineDash([4, 3]); g.strokeStyle = tka(lastCol, 0.95); g.lineWidth = 1.2;
         g.beginPath(); g.moveTo(x0, Math.round(yCur) + 0.5); g.lineTo(xc, Math.round(yCur) + 0.5); g.stroke();
         g.restore();
       }
@@ -28974,7 +28986,7 @@ window.__ML_SVG = function (name, cls, size) {
         const cx = xOf(hov.i);
         if (cx >= x0 - 0.5 && cx <= xc + 0.5) {
           g.save();
-          g.setLineDash([2, 3]); g.strokeStyle = 'rgba(255,255,255,0.55)'; g.lineWidth = 1;
+          g.setLineDash([2, 2]); g.strokeStyle = tka(TK.tx, 0.68); g.lineWidth = 1;   /* v4.12.85 · 종목차트 십자선과 같은 dashed [2,2] · tx .68 */
           g.beginPath(); g.moveTo(Math.round(cx) + 0.5, y0); g.lineTo(Math.round(cx) + 0.5, y1); g.stroke();
           if (hov.price >= pLo && hov.price <= pHi) {
             const hy = Math.round(yOf(hov.price)) + 0.5;
@@ -28984,7 +28996,7 @@ window.__ML_SVG = function (name, cls, size) {
           const c = candles[hov.i];
           if (c) {
             const yT = clamp(yOf(c[2]), y0, y1), yB = clamp(yOf(c[3]), y0, y1);
-            g.strokeStyle = 'rgba(255,255,255,0.26)'; g.lineWidth = 1;
+            g.strokeStyle = tka(TK.tx, 0.3); g.lineWidth = 1;
             g.strokeRect(cx - Math.max(2, colW * 0.5), Math.min(yT, yB), Math.max(3, colW), Math.max(3, Math.abs(yB - yT)));
           }
         }
@@ -28994,7 +29006,7 @@ window.__ML_SVG = function (name, cls, size) {
       /* ── 2) (v4.12.80 · 레일 폐지 — 벽 막대는 캔들 뒤 오버레이로 이동) ── */
 
       /* ── 3) 테두리·축 (클립 밖) ── */
-      g.strokeStyle = 'rgba(190,150,255,0.26)'; g.lineWidth = 1;
+      g.strokeStyle = TK.line; g.lineWidth = 1;   /* v4.12.85 · 축 테두리 = 종목차트 line 토큰 */
       g.strokeRect(Math.round(x0) + 0.5, Math.round(y0) + 0.5, Math.round(cpw) - 1, Math.round(ph) - 1);
 
       /* 왼쪽 세로 컬러바 스케일 (0 ~ maxUsd) */
@@ -29005,25 +29017,26 @@ window.__ML_SVG = function (name, cls, size) {
       g.strokeStyle = 'rgba(190,150,255,0.25)'; g.lineWidth = 0.8; g.stroke();
       g.textAlign = 'left'; g.textBaseline = 'bottom';
       g.font = '850 ' + (compact ? 6.6 : 8) + 'px ' + LIQ_FONT;
-      g.fillStyle = '#fde68a';
+      g.fillStyle = TK.tx3;
       g.fillText(usdShort(hdat.maxUsd || 0), cbX, y0 - 3);
-      g.textBaseline = 'top'; g.fillStyle = 'rgba(206,188,240,0.9)';
+      g.textBaseline = 'top'; g.fillStyle = TK.tx3;
       g.fillText('0', cbX, y1 + 4);
 
       /* 가격 눈금 라벨 (오른쪽 가격축) */
       g.font = fTick; g.textBaseline = 'middle'; g.textAlign = 'left';
       for (let n = 0; n < tickList.length; n++) {
-        g.fillStyle = 'rgba(206,188,240,0.92)';
+        g.fillStyle = TK.tx3;   /* v4.12.85 · 가격축 라벨 = 종목차트 tx3 */
         g.fillText(lhAxisPx(tickList[n].v), x1 + 5, Math.round(tickList[n].y));
       }
 
-      /* 현재가 배지 */
+      /* 현재가 배지 — v4.12.85 · 종목차트 현재가 배지(상승/하락 색 · 흰 글씨 · 17px · radius 4) */
       if (curP > 0 && curInView) {
-        g.font = fCur;
+        g.font = '800 ' + (compact ? 9.4 : 10.4) + 'px ' + LIQ_FONT;
         const bw2 = Math.min(padR - 4, Math.max(curTw + 10, bhCur + 10));
         const bx = x1 + 2;
-        liqRoundRect(g, bx, byBadge, bw2, bhCur, 3.5); g.fillStyle = '#fbbf24'; g.fill();
-        g.fillStyle = '#21103d'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        liqRoundRect(g, bx, byBadge, bw2, bhCur, 4); g.fillStyle = lastCol; g.fill();
+        g.strokeStyle = tka(TK.bg, 0.9); g.lineWidth = 1; liqRoundRect(g, bx + 0.5, byBadge + 0.5, bw2 - 1, bhCur - 1, 4); g.stroke();
+        g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'middle';
         g.fillText(curTxt, bx + bw2 / 2, byBadge + bhCur / 2 + 0.4);
         root.dataset.badge = [Math.round(bx), Math.round(bw2), w, Math.round(bx + bw2)].join(',');
       } else {
@@ -29038,9 +29051,9 @@ window.__ML_SVG = function (name, cls, size) {
       const drawXLab = (xx, lab) => {
         const tw = g.measureText(lab).width;
         if (xx < x0 + tw / 2 || xx > xc - tw / 2) return;
-        g.strokeStyle = 'rgba(206,188,240,0.42)'; g.lineWidth = 1;
+        g.strokeStyle = tka(TK.tx3, 0.5); g.lineWidth = 1;
         g.beginPath(); g.moveTo(Math.round(xx) + 0.5, y1); g.lineTo(Math.round(xx) + 0.5, y1 + 3); g.stroke();
-        g.fillStyle = 'rgba(206,188,240,0.88)';
+        g.fillStyle = TK.tx3;
         g.fillText(lab, xx, y1 + 5);
         xDrawn++;
       };
@@ -29094,7 +29107,7 @@ window.__ML_SVG = function (name, cls, size) {
         const box = { x: lx, y: chosen, w: lw, h: lh };
         placed.push(box);
         liqRoundRect(g, box.x, box.y, box.w, box.h, 4);
-        g.fillStyle = 'rgba(16,6,34,0.88)'; g.fill();
+        g.fillStyle = tka(TK.card, 0.92); g.fill();
         g.strokeStyle = gr.side === 'long' ? LCOL.longBd : LCOL.shortBd; g.lineWidth = 1; g.stroke();
         g.fillStyle = gr.side === 'long' ? LCOL.longTx : LCOL.shortTx;
         g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -29113,9 +29126,9 @@ window.__ML_SVG = function (name, cls, size) {
         const hbh = compact ? 14 : 16;
         const hbw = Math.min(padR - 4, Math.max(tw + 10, hbh + 10));
         const hbx = x1 + 2, hby = clamp(yOf(hov.price) - hbh / 2, y0, y1 - hbh);
-        liqRoundRect(g, hbx, hby, hbw, hbh, 3.5); g.fillStyle = 'rgba(59,29,110,0.96)'; g.fill();
-        g.strokeStyle = 'rgba(216,198,246,0.6)'; g.lineWidth = 0.8; g.stroke();
-        g.fillStyle = '#f3e8ff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        liqRoundRect(g, hbx, hby, hbw, hbh, 4); g.fillStyle = tka(TK.card, 0.96); g.fill();
+        g.strokeStyle = tka(TK.tx3, 0.7); g.lineWidth = 0.8; g.stroke();
+        g.fillStyle = TK.tx; g.textAlign = 'center'; g.textBaseline = 'middle';
         g.fillText(txt, hbx + hbw / 2, hby + hbh / 2 + 0.4);
       }
       g.textAlign = 'left'; g.textBaseline = 'alphabetic';
@@ -29184,7 +29197,7 @@ window.__ML_SVG = function (name, cls, size) {
       if (!alive) return;
       const s = sym, t = tf, key = s + '|' + t;
       const rec = heatByKey[key];
-      const ttl = ({ '1min': 26000, '3min': 26000, '5m': 26000, '15m': 26000, '30min': 26000, '1h': 52000, '2h': 52000, '4h': 52000, '1d': 115000, '1w': 290000, '1m': 580000 })[t] || 115000;
+      const ttl = ({ '1min': 26000, '3min': 26000, '5m': 26000, '15m': 26000, '30min': 26000, '1h': 52000, '2h': 52000, '4h': 52000, '6h': 60000, '8h': 60000, '1d': 115000, '1w': 290000, '1m': 580000 })[t] || 115000;
       if (!force && rec && Date.now() - rec.at < ttl) return;
       if (heatLoading === key) return;
       heatLoading = key;
@@ -30179,9 +30192,7 @@ window.__ML_SVG = function (name, cls, size) {
     }
     /* v4.12.46 · 4층 — 💰 김치프리미엄 + 💥 청산 히트맵 바로가기 (🌊 한강 수온 카드는 헤더 미니 칩으로 이동) */
     if (funslot && !funslot.dataset.w480) { funslot.dataset.w480 = '1'; out.fun = mountFunWidgets(funslot, ctx); }
-    /* v4.8.28 · 🎡 개미 놀이터 (기타 탭) — 대나무숲 · 뇌동 브레이크 · 사주 투자운 */
-    const plaza = document.getElementById('v480PlazaSlot');
-    if (plaza && !plaza.dataset.w480) { plaza.dataset.w480 = '1'; out.plaza = mountPlaza(plaza, ctx); }
+    /* v4.12.85 · 개미놀이터 묶음 페이지 폐지 — 3D 라운지·사주·뇌동 브레이크는 각각 단독 창(open3DLounge/openSaju/openBrake)으로만 연다 */
     /* v4.9.2 · 💥 BTC·ETH 4대 거래소 종합 청산맵 — 시장 > 암호화폐 탭 (호스트를 #list 바로 위에 꽂는다) */
     if (!LIQ) { try { out.liq = mountLiqMap(null, ctx); } catch (_) {} }
     out.alertBtn = bindAlertButton(ctx);
@@ -31235,7 +31246,9 @@ window.__ML_SVG = function (name, cls, size) {
     openSectorAll,
     openThemeAll,   /* v4.12.79 · ☰ 전체메뉴 '테마' → 테마 전체 모달 */
     mountMarketPoll,
-    mountPlaza,
+    open3DLounge,   /* v4.12.85 · ☰ '3D 라운지' → 3D 공간 7곳만 단독 창 */
+    openSaju,       /* v4.12.85 · ☰ '사주 투자운' → 사주 카드 단독 창 */
+    openBrake,      /* v4.12.85 · ☰ '뇌동 브레이크' → 뇌동 브레이크 카드 단독 창 */
     mountBamboo,
     mountPrayer,
     mountVerse,

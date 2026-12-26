@@ -2731,19 +2731,32 @@ async function krOverseasRefCached() {
    · KV 쓰기 0 · Edge Cache 10초 + 인메모리 · 실패 시 직전 성공본. */
 const KR_OV_TF = {
   '1m':  { okx: '1m',  gate: '1m',  ku: 1,    ms: 60000 },
+  /* v4.12.85 · 24H 차트 주기 확장 — 시장 종목차트와 같은 10분봉(3m·30m 추가) + 2H·6H·1W·1M
+     · 6H(360분) = OKX '6H' 네이티브 · 8H(480분) = OKX 에 없어 '4H' 두 개를 병합(agg:2) — Gate 는 '8h' 네이티브 */
+  '3m':  { okx: '3m',  gate: 0,     ku: 3,    ms: 180000 },
   '5m':  { okx: '5m',  gate: '5m',  ku: 5,    ms: 300000 },
   '15m': { okx: '15m', gate: '15m', ku: 15,   ms: 900000 },
+  '30m': { okx: '30m', gate: '30m', ku: 30,   ms: 1800000 },
   '1H':  { okx: '1H',  gate: '1h',  ku: 60,   ms: 3600000 },
+  '2H':  { okx: '2H',  gate: 0,     ku: 120,  ms: 7200000 },
   '4H':  { okx: '4H',  gate: '4h',  ku: 240,  ms: 14400000 },
+  '6H':  { okx: '6H',  gate: '6h',  ku: 360,  ms: 21600000 },
+  '8H':  { okx: '4H',  gate: '8h',  ku: 480,  ms: 28800000, agg: 2 },
   '1D':  { okx: '1D',  gate: '1d',  ku: 1440, ms: 86400000 },
+  '1W':  { okx: '1W',  gate: '7d',  ku: 10080, ms: 604800000 },
+  '1M':  { okx: '1M',  gate: '30d', ku: 43200, ms: 2592000000 },
 };
 const KR_OV_TF_ALIAS = {
-  '1m': '1m', '1': '1m', '5m': '5m', '5': '5m', '15m': '15m', '15': '15m',
-  '1h': '1H', '60m': '1H', '60': '1H', '4h': '4H', '240m': '4H', '240': '4H',
+  '1m': '1m', '1': '1m', '3m': '3m', '3': '3m', '5m': '5m', '5': '5m', '15m': '15m', '15': '15m',
+  '30m': '30m', '30': '30m',
+  '1h': '1H', '60m': '1H', '60': '1H', '2h': '2H', '120m': '2H', '120': '2H',
+  '4h': '4H', '240m': '4H', '240': '4H', '6h': '6H', '360m': '6H', '360': '6H',
+  '8h': '8H', '480m': '8H', '480': '8H',
   '1d': '1D', 'd': '1D', 'day': '1D', '24h': '1D',
+  '1w': '1W', 'w': '1W', 'week': '1W', '1mo': '1M', '1month': '1M', 'mo': '1M', 'm': '1M', 'month': '1M',
 };
-/* 주기별로 받아올 봉 수 — OKX 는 한 번에 300봉, 1m 만 history-candles 로 앞 구간을 이어 600봉 */
-const KR_OV_BARS = { '1m': 600, '5m': 300, '15m': 300, '1H': 300, '4H': 300, '1D': 300 };
+/* 주기별로 받아올 봉 수 — OKX 는 한 번에 300봉 + history-candles 로 앞 구간을 이어 최대 900봉(3장) */
+const KR_OV_BARS = { '1m': 900, '3m': 900, '5m': 900, '15m': 900, '30m': 900, '1H': 900, '2H': 900, '4H': 900, '6H': 900, '8H': 900, '1D': 900, '1W': 900, '1M': 900 };
 const KR_OV_GATE_LIM = { '1m': 1000, '5m': 600, '15m': 600, '1H': 500, '4H': 500, '1D': 300 };
 const KR_OVC_PREFIX = 'kr_ovc_v3:';
 const krOvcKey = (code, tf) => KR_OVC_PREFIX + code + ':' + tf;
@@ -2899,7 +2912,17 @@ async function krOverseasCandles(idq, tfq) {
   const fx = fxR && fxR.value > 0 ? fxR.value : 0;
   if (isKr && !(fx > 0)) return { ok: false, error: 'fx unavailable', message: '원/달러 환율을 불러오지 못했어요', trace };
   const ex = got.exchange;
-  const raw = got.candles;
+  let raw = got.candles;
+  /* v4.12.85 · 8H(480분) — OKX 에 8시간봉이 없어 4H 두 개를 합친다(UTC 0·8·16시 경계). Gate·KuCoin 은 8h 네이티브라 그대로 */
+  if (tf.agg && tf.agg > 1 && ex === 'OKX') {
+    const step = tf.ms, mm = new Map();
+    for (const c of raw) {
+      const b = Math.floor(c.t / step) * step, gg = mm.get(b);
+      if (!gg) mm.set(b, { t: b, o: c.o, h: c.h, l: c.l, c: c.c, v: c.v || 0 });
+      else { gg.h = Math.max(gg.h, c.h); gg.l = Math.min(gg.l, c.l); gg.c = c.c; gg.v = (gg.v || 0) + (c.v || 0); }
+    }
+    raw = Array.from(mm.values()).sort((a, b) => a.t - b.t);
+  }
   /* 국내: 주식·ETF 는 × usdkrw(원), KR200 은 포인트 그대로(Gate KR200 계약만 '지수÷원달러' 단위라 × usdkrw).
      해외(지수·원자재·미국 주식·환율): 거래소 가격을 그대로(pt/usd/fx) 쓴다 — 환율을 곱하지 않는다 */
   const mul = isKr ? (isPt ? ((ex === 'OKX') ? 1 : fx) : fx) : 1;
@@ -10297,6 +10320,10 @@ const LH_TF = {
   '1h':  { bar: '1H',  bg: '1H',  gate: '1h',  cb: 3600,  limit: 96,  stepMs: 60 * 60 * 1000,        ttl: 60000,  keep: 900  },
   '2h':  { bar: '2H',  bg: '2H',  gate: 0,     cb: 0,    limit: 96,  stepMs: 120 * 60 * 1000,       ttl: 60000,  keep: 900  },
   '4h':  { bar: '4H',  bg: '4H',  gate: '4h',  cb: 0,    limit: 96,  stepMs: 240 * 60 * 1000,       ttl: 60000,  keep: 900  },
+  /* v4.12.85 · 360분(6h)·480분(8h) — 6h 는 OKX '6H' · Bitget '6H' · Gate '6h' 모두 지원.
+     8h 는 OKX 에 없어(Parameter bar error) Gate '8h' 로 받는다 — Bitget 은 8H 미지원(400) */
+  '6h':  { bar: '6H',  bg: '6H',  gate: '6h',  cb: 0,    limit: 96,  stepMs: 360 * 60 * 1000,       ttl: 60000,  keep: 900  },
+  '8h':  { bar: '8H',  bg: 0,     gate: '8h',  cb: 0,    limit: 96,  stepMs: 480 * 60 * 1000,       ttl: 60000,  keep: 900  },
   '24h': { bar: '15m', bg: '15m', gate: '15m', cb: 900,   limit: 96,  stepMs: 15 * 60 * 1000,        ttl: 30000,  keep: 900  },
   '3d':  { bar: '30m', bg: '30m', gate: '30m', cb: 900,   limit: 144, stepMs: 30 * 60 * 1000,        ttl: 60000,  keep: 900  },
   '7d':  { bar: '1H',  bg: '1H',  gate: '1h',  cb: 3600,  limit: 168, stepMs: 60 * 60 * 1000,        ttl: 120000, keep: 1200 },
@@ -11175,7 +11202,7 @@ async function handleFetch(request, env, ctx, origin, acao) {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders(acao) });
     try {
       if (p === '/' || p === '/health') {
-        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.10.24', site: '4.12.84', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
+        return jbody({ ok: true, service: 'chartlive-proxy', v: '1.10.25', site: '4.12.85', keys: !!env.KIS_APP_KEY && !!env.KIS_APP_SECRET,
           kv: !!env.KIS_KV, d1: !!env.DB, ai: !!env.AI, aiModel: AI_OK_MODEL || '', aiPromptVer: AI_PROMPT_VER, gemini: geminiKeys(env).length, plazaAdmin: !!env.PLAZA_ADMIN_PIN,
           feats: ['hangang', 'lotto', 'kr/overseas-ref', 'kr/overseas-candles', 'trend/futures', 'ranking/kr', 'ranking/us', 'sectors/kr', 'sectors/us', 'sectors/stocks', 'heatmap/kr', 'heatmap/us', 'heatmap/quotes', 'etf/kr', 'stocks/kr', 'poll', 'plaza/posts', 'plaza/react', 'prayer/list', 'prayer/add', 'prayer/amen', 'prayer/admin/delete', 'translate', 'ai/chat', 'ai/search', 'weather/kr', 'share', 'report/daily', 'report/live', 'report/list', 'visit', 'crypto/liq', 'crypto/liq-heatmap', 'investing/calendar', 'investing/futures', 'investing/candles', 'kis/trend/market', 'kis/trend/stock', 'nxt/market', 'turnover/daily', 'krx/close', 'short/root', 'short/top', 'short/stock', 'supply/top', 'themes/kr', 'themes/kr/{no}', 'company/kr/{code}', 'company/us/{ticker}', 'paper/rank', 'lotto/log', 'lotto/hits', 'fedwatch', 'fx/usdkrw'],
           sameCred: !!env.KIS_APP_KEY && env.KIS_APP_KEY === env.KIS_APP_SECRET,
@@ -11298,12 +11325,7 @@ async function handleFetch(request, env, ctx, origin, acao) {
             const kept = bars.filter((b) => b.v >= cut);
             if (kept.length >= 5) bars = kept;
           }
-          /* 일봉은 최근 5개월만 — 최근월물의 얇은 상장 초기 호가가 화면을 눌러 세로 폭을 잡아먹지 않게 */
-          if (iv === 'D' && bars.length) {
-            const cutoff = Date.now() - 150 * 86400000;
-            const recent = bars.filter((b) => Date.parse(b.t + 'T00:00:00Z') >= cutoff);
-            if (recent.length >= 20) bars = recent;
-          }
+          /* v4.12.85 · 일봉 5개월 컷 제거 — 상장 초기 호가는 위의 거래량 1% 컷이 이미 걷어낸다(최대 봉 확보) */
           if (iv === 'Y' && bars.length) {
             const byYear = new Map();
             for (const b of bars) {

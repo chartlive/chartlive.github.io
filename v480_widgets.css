@@ -3094,3 +3094,35 @@ html.liq-fs-open, html.liq-fs-open body{ overflow:hidden; }
 .w480-liq-tfsel{ gap:2px; }
 .w480-liq-tfbtn{ padding:0 7px; }
 .w480-liq-fsbtn{ width:28px; }
+
+/* ═══ v4.12.85 · 단독 분리 창 — 🌐 3D 라운지 · 🔮 사주 투자운 · 🛑 뇌동 브레이크 (개미놀이터 묶음 페이지 폐지) ═══ */
+.w480-lounge-host[hidden]{ display:none !important; }
+.w480-lounge-wrap .w480-modal{ width:100%; max-width:520px; border:1px solid rgba(232,180,62,.34); background:linear-gradient(180deg, #0f1626 0%, #0a101c 100%); }
+.w480-lounge-wrap .w480-modal-hd{ border-bottom:1px solid rgba(232,180,62,.22); background:linear-gradient(180deg, rgba(245,196,81,.10), rgba(245,196,81,0)); }
+.w480-lounge-wrap .w480-modal-hd b{ color:#f7e4ad; }
+.w480-lounge{ display:flex; flex-direction:column; gap:10px; }
+.w480-lounge-hd{ display:flex; }
+.w480-lounge-hd small{ font-size:10px; font-weight:650; color:var(--w480-tx3); line-height:1.45; }
+.w480-lounge .w480-lounge-grid{ gap:8px; }
+.w480-alone-wrap .w480-modal{ width:100%; max-width:520px; }
+.w480-alone-wrap .w480-modal-body{ padding:10px 12px 14px; }
+.w480-alone .w480-card{ margin:0; border:0; background:transparent; box-shadow:none; padding:0; }
+.w480-alone .w480-note{ margin-bottom:0; }
+.w480-alone .w480-card > .w480-hd .w480-hd-t b{ display:none; }   /* 제목은 모달 헤더가 하나만 — 카드 헤더는 부제·?·배지만 */
+
+/* ═══ v4.12.85 · 청산맵 툴바 — 시장 종목차트(.chart-top · .bigtf · .tfsel · .ctype)와 같은 톤 ═══ */
+.w480-liq-maptop .w480-liq-tfbtn,
+.w480-liq-maptop .w480-liq-fsbtn,
+.w480-liq-maptop .w480-liq-tgl,
+.w480-liq-maptop .w480-liq-rst{ height:30px; border-radius:8px; font-size:11.5px; font-weight:750; color:var(--w480-tx2); background:var(--w480-card2); border:1px solid var(--w480-line); }
+.w480-liq-maptop .w480-liq-tfbtn{ min-width:26px; padding:0 5px; }
+.w480-liq-maptop .w480-liq-fsbtn{ width:30px; font-size:13px; }
+.w480-liq-maptop .w480-liq-tfbtn.on{ background:var(--bg-elev, #0d121b); color:var(--w480-tx); border-color:var(--w480-line); box-shadow:0 1px 5px rgba(0,0,0,.22); }
+.w480-liq-maptop .w480-liq-tgl{ padding:0 7px; font-size:10.5px; }
+.w480-liq-maptop .w480-liq-rst{ padding:0 7px; font-size:10.5px; }
+.w480-liq-tfmenu{ background:var(--card, #111827); border:1px solid var(--line, #1c2431); }
+.w480-liq-tfmi{ color:var(--tx, #eef3fb); }
+.w480-liq-tfmi.on{ background:rgba(240,185,11,.18); border-color:rgba(240,185,11,.6); color:#fde68a; }
+/* v4.12.85 · 청산맵 캔버스 래퍼·범례 — 보라 → 종목차트와 같은 card/line·up/down 토큰 */
+.w480-liq-mapwrap{ background:var(--card, #111827); border-color:var(--line, #1c2431); }
+.w480-liq-legend .candle i{ background:linear-gradient(90deg, var(--up, #f6465d) 0 45%, transparent 45% 55%, var(--down, #2f7cf6) 55% 100%); }

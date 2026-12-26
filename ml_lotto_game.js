@@ -479,16 +479,86 @@
   var els = {};
   var shareData = null;   /* { canvas, blob, url, name, text } */
   var numSheetTimer = 0;
-  /* v4.12.83 · 📍 가까운 로또 판매점 — 네이버 지도 '거리순' 검색 직행 링크(순수 <a href> · window.open 금지)
-     · 모바일(Android/iOS): m.map.naver.com/search?query=로또판매점&siteSort=1 → '거리순' 정렬 체크된 목록(+ 내위치 버튼으로 GPS 기준)
-     · PC: map.naver.com/p/search/로또판매점 (모바일 UA로 map.naver.com/p/search 를 열면 appLink 페이지로 넘어가고, PC UA로 m.map.naver.com 은 500) */
-  function naverNearbyUrl() {
+  /* v4.12.85 · 📍 가까운 판매점 — '목록'이 아니라 '지도'로 + 내 위치 권한 사용
+     · 개인정보: 좌표는 이 탭 메모리(NEAR.loc)에만 잠깐 둔다 — 서버 전송 0 · localStorage 저장 0
+     · 모바일 + 좌표 확보: 네이버 지도 앱 검색(nmap://search?query=로또판매점) → 앱 내 위치 기준 '지도 + 판매점 핀'
+       Android 는 intent:// + S.browser_fallback_url(지도뷰 URL) — 앱이 없으면 지도뷰로 자동 폴백
+     · 모바일 지도뷰 URL: m.map.naver.com/map?query=로또판매점&lat=…&lng=…&level=14 (내 위치 중심 · 실측 200)
+       ※ 실측: 이 페이지는 좌표를 주소로 바꿔 표시한다(판매점 핀은 앱/검색에서만) — 그래서 앱을 먼저 시도한다
+     · 좌표를 못 구하면(거부·타임아웃·미지원): m.map.naver.com/search?query=로또판매점&siteSort=1 (페이지 안 '내위치' 탭)
+     · PC: map.naver.com/p/search/로또판매점 (브라우저 위치 허용 시 '접속위치' 기준 지도+핀) */
+  var NEAR = { loc: null, busy: false };
+  function nearUa() { return (typeof navigator !== 'undefined' && navigator.userAgent) || ''; }
+  function nearIsMobile() { return /Android|iPhone|iPad|iPod|Mobile/i.test(nearUa()); }
+  function nearIsAndroid() { return /Android/i.test(nearUa()); }
+  function nearWebUrl(loc) {
     var enc = encodeURIComponent('로또판매점');
-    var ua = (typeof navigator !== 'undefined' && navigator.userAgent) || '';
-    var isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(ua);
-    return isMobile
-      ? ('https://m.map.naver.com/search?query=' + enc + '&siteSort=1')
-      : ('https://map.naver.com/p/search/' + enc);
+    if (!nearIsMobile()) return 'https://map.naver.com/p/search/' + enc;
+    if (loc && loc.lat && loc.lng) return 'https://m.map.naver.com/map?query=' + enc + '&lat=' + loc.lat + '&lng=' + loc.lng + '&level=14';
+    return 'https://m.map.naver.com/search?query=' + enc + '&siteSort=1';
+  }
+  function nearAppUrl(loc) {
+    var enc = encodeURIComponent('로또판매점');
+    var appname = encodeURIComponent('https://marketlive.kr');
+    if (nearIsAndroid() && loc) {
+      var fb = encodeURIComponent(nearWebUrl(loc));
+      return 'intent://search?query=' + enc + '&appname=' + appname + '#Intent;scheme=nmap;package=com.nhn.android.nmap;S.browser_fallback_url=' + fb + ';end';
+    }
+    return 'nmap://search?query=' + enc + '&appname=' + appname;
+  }
+  function naverNearbyUrl() { return nearWebUrl(NEAR.loc); }
+  function nearGeoGet() {
+    return new Promise(function (resolve) {
+      if (!navigator.geolocation || !navigator.geolocation.getCurrentPosition) { resolve(null); return; }
+      var done = false;
+      var finish = function (v) { if (done) return; done = true; clearTimeout(tmr); resolve(v); };
+      var tmr = setTimeout(function () { finish(null); }, 4500);
+      try {
+        navigator.geolocation.getCurrentPosition(function (pos) {
+          var c = pos && pos.coords;
+          if (c && isFinite(c.latitude) && isFinite(c.longitude)) {
+            NEAR.loc = { lat: Math.round(c.latitude * 1e5) / 1e5, lng: Math.round(c.longitude * 1e5) / 1e5 };
+            finish(NEAR.loc);
+          } else finish(null);
+        }, function () { finish(null); }, { timeout: 4000, maximumAge: 300000, enableHighAccuracy: false });
+      } catch (_) { finish(null); }
+    });
+  }
+  function nearSyncHref() {
+    try { var a = document.getElementById('mllBuyNear'); if (a) a.setAttribute('href', nearWebUrl(NEAR.loc)); } catch (_) {}
+  }
+  function nearOpen(loc) {
+    if (!nearIsMobile()) { try { window.open(nearWebUrl(loc), '_blank', 'noopener,noreferrer'); } catch (_) {} return; }
+    if (loc) {
+      try { window.location.href = nearAppUrl(loc); } catch (_) {}
+      if (!nearIsAndroid()) setTimeout(function () { if (!document.hidden) { try { window.location.href = nearWebUrl(loc); } catch (_) {} } }, 1400);
+      return;
+    }
+    try { window.location.href = nearWebUrl(null); } catch (_) {}
+  }
+  function nearClick(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    if (NEAR.busy) return;
+    if (NEAR.loc) { nearOpen(NEAR.loc); return; }
+    NEAR.busy = true;
+    try { toast('내 위치로 가까운 판매점 지도를 여는 중…', 1400); } catch (_) {}
+    nearGeoGet().then(function (loc) {
+      NEAR.busy = false;
+      nearSyncHref();
+      if (loc) nearOpen(loc);
+      else { try { toast('위치 권한을 허용하면 내 주변 지도로 열려요', 2400); } catch (_) {} nearOpen(null); }
+    });
+  }
+  /* 모달을 열 때 — 이미 위치 권한이 허용돼 있으면 조용히 좌표를 받아 href 미리 세팅 */
+  function nearOnOpen() {
+    nearSyncHref();
+    try {
+      if (navigator.permissions && navigator.permissions.query) {
+        navigator.permissions.query({ name: 'geolocation' }).then(function (st) {
+          if (st && st.state === 'granted' && !NEAR.loc) nearGeoGet().then(nearSyncHref);
+        }).catch(function () {});
+      }
+    } catch (_) {}
   }
   var NAVER_NEARBY_URL = naverNearbyUrl();
 
@@ -667,7 +737,7 @@
       shareMeta: $('#mllShareMeta', m), shareGo: $('#mllShareGo', m), shareCopy: $('#mllShareCopy', m), shareSave: $('#mllShareSave', m),
       liveBar: $('#mllLiveBar', m), liveT: $('#mllLiveT', m), liveSub: $('#mllLiveSub', m), liveBadge: $('#mllLiveBadge', m),
       notice: $('#mllNotice', m), noticeBody: $('#mllNoticeBody', m), noticeClose: $('#mllNoticeClose', m),
-      toast: $('#mllToast', m)
+      toast: $('#mllToast', m), buyNear: $('#mllBuyNear', m)
     };
     bindAll();
   }
@@ -687,7 +757,7 @@
   function openModal() {
     buildModal();
     injectCSS();
-    try { var _bn = document.getElementById('mllBuyNear'); if (_bn) _bn.setAttribute('href', naverNearbyUrl()); } catch (_) {}
+    try { nearOnOpen(); } catch (_) {}
     state = loadState();
     if (ui.open) { syncAllUI(); return; }
     ui.open = true; ui.closing = false; ui.busy = false; ui.skip = false;
@@ -4894,6 +4964,8 @@
   function bindAll() {
     els.back.addEventListener('click', function () { closeModal(); });
     els.closeBtn.addEventListener('click', function () { closeModal(); });
+    /* v4.12.85 · 📍 가까운 판매점 — 위치 권한 → 지도(앱/지도뷰)로 직행 */
+    if (els.buyNear) els.buyNear.addEventListener('click', nearClick);
     (els.hostBtns || []).forEach(function (b) {
       b.addEventListener('click', function (e) {
         try { e.stopPropagation(); } catch (_) {}
@@ -5051,7 +5123,8 @@
       gaugeDrain: function () { return gaugeDrain; },
       loadHitStats: loadHitStats, hitCache: hitCache, logLottoDraws: logLottoDraws,
       openNotice: openNotice, closeNotice: closeNotice, isLiveWindow: isLiveWindow, paintLiveBar: paintLiveBar, paintHitBar: paintHitBar,
-      hostcut: function () { return HOSTCUT; }
+      hostcut: function () { return HOSTCUT; },
+      near: NEAR, nearWebUrl: nearWebUrl, nearAppUrl: nearAppUrl, nearClick: nearClick, nearGeoGet: nearGeoGet, nearOnOpen: nearOnOpen
     }
   };
 })();
